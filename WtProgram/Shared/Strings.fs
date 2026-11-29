@@ -90,6 +90,13 @@ module Strings =
         let pickToggle = { en="Toggle"; zh="增减选择"; ja="選択切替"; ar="تبديل"; ko="선택 전환" }
         let pickMultiple = { en="Multi-select"; zh="多选"; ja="複数選択"; ar="تحديد متعدد"; ko="다중 선택" }
         let pickRange = { en="Range"; zh="连续选择"; ja="範囲選択"; ar="تحديد نطاق"; ko="범위 선택" }
+        let closeWindows = { en="Close windows…"; zh="关闭窗口…"; ja="ウィンドウを閉じる…"; ar="إغلاق النوافذ…"; ko="창 닫기…" }
+        let addSelectedCount = { en="Add selected ({0})"; zh="添加所选（{0}）"; ja="選択を追加 ({0})"; ar="إضافة المحدد ({0})"; ko="선택한 창 추가 ({0})" }
+        let createGroupCount = { en="New group ({0})"; zh="新建分组（{0}）"; ja="新しいグループ ({0})"; ar="مجموعة جديدة ({0})"; ko="새 그룹 ({0})" }
+        let addToWindowGroup = { en="Add to the group containing: {0}"; zh="添加到此窗口所在的组：{0}"; ja="このウィンドウのグループに追加：{0}"; ar="إضافة إلى مجموعة النافذة: {0}"; ko="이 창이 속한 그룹에 추가: {0}" }
+        let closeSelectedCount = { en="Close selected ({0})"; zh="关闭所选（{0}）"; ja="選択を閉じる ({0})"; ar="إغلاق المحدد ({0})"; ko="선택한 창 닫기 ({0})" }
+        let selectionHidden = { en="{0} selected outside these results"; zh="其中 {0} 个不在当前结果中"; ja="選択した {0} 件は検索結果外です"; ar="{0} محددة خارج هذه النتائج"; ko="선택한 창 중 {0}개가 검색 결과 밖에 있음" }
+        let pinnedProtected = { en="Pinned — protected"; zh="已固定 · 受保护"; ja="固定済み・保護中"; ar="مثبتة — محمية"; ko="고정됨 · 보호됨" }
         let confirmSelection = { en="Confirm"; zh="确认"; ja="確定"; ar="تأكيد"; ko="확인" }
         let addExisting = { en="Add an existing window"; zh="添加已有窗口"; ja="既存のウィンドウを追加"; ar="إضافة نافذة موجودة"; ko="기존 창 추가" }
         let splitSearch = { en="Type a title or app name to fill the pane"; zh="输入标题或应用名，放入这个窗格"; ja="タイトルやアプリ名を入力してペインに配置"; ar="اكتب عنوانًا أو اسم تطبيق لملء الجزء"; ko="제목이나 앱 이름을 입력해 창 영역 채우기" }

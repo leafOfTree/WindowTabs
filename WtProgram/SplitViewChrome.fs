@@ -48,10 +48,13 @@ module SplitMenu =
 
 /// Lists windows for a pane to take. Registered by the program with the settings window's
 /// drop-down; the picker builds its controls on the calling thread.
+type IWindowClosePicker =
+    abstract member show : owner:IntPtr * windows:(IntPtr * string * string) list -> unit
+
 type ISplitPanePicker =
     /// Opens below `anchor`, on screen; `choose` receives the window picked.
     abstract member show : owner:Control * anchor:Rectangle * windows:(IntPtr * string * string) list * choose:(IntPtr -> unit) -> unit
-    abstract member showForMerge : strip:IntPtr * prompt:string * windows:(IntPtr * string * string) list * choose:(IntPtr -> unit) -> unit
+    abstract member showForMerge : strip:IntPtr * prompt:string * confirmText:string * windows:(IntPtr * string * string) list * choose:(IntPtr -> unit) -> unit
     /// Opens over `within`, on screen, as for a group about to split.
     abstract member showWithin : within:Rectangle * prompt:string * windows:(IntPtr * string * string) list * choose:(IntPtr -> unit) -> unit
 

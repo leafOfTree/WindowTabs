@@ -481,7 +481,7 @@ module Commands =
               match Services.tryGet<ISplitPanePicker>() with
               | Some picker when not entries.IsEmpty ->
                   let mutable target : IGroup option = None
-                  picker.showForMerge(owner,prompt,entries,fun hwnd ->
+                  picker.showForMerge(owner,prompt,tr Strings.TabMenu.createGroupCount,entries,fun hwnd ->
                       if WinUserApi.IsWindow hwnd then
                           let group =
                               match target with
@@ -494,6 +494,8 @@ module Commands =
                           Services.desktop.addExistingWindow(group.hwnd,hwnd))
               | Some _ -> Notice.show prompt (tr Strings.TabMenu.splitNoWindows)
               | None -> ()) with scope=Everywhere }
+        { plain "close-windows" { caption=Strings.TabMenu.closeWindows; description=Strings.TabMenu.closeWindows; keywords=Strings.Commands.closeAllTabs.keywords } TabCommands always (fun owner ->
+              Services.tryGet<IWindowClosePicker>() |> Option.iter(fun picker -> picker.show(owner,Services.program.windowCandidates None))) with scope=Everywhere }
         plain "add-existing-window" Strings.Commands.addExisting GroupCommands hasGroup (onGroup(fun g -> g.run AddExistingWindow))
         plain "sort-tabs" Strings.Commands.sortTabs TabCommands hasOtherTabs (onGroup(fun g -> g.run SortTabs))
         plain "close-other-tabs" Strings.Commands.closeOtherTabs TabCommands hasOtherTabs (onTab(fun g hwnd -> g.run(CloseOtherTabs hwnd)))
