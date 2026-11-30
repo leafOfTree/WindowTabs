@@ -515,12 +515,12 @@ type TabStripDecorator(group:WindowGroup) as this =
         | None -> ()
 
     member private this.pickExistingWindow() =
-        let prompt = tr Strings.TabMenu.addExisting
+        let prompt = String.Format(tr Strings.TabMenu.addToWindowGroup,group.tabName group.topWindow)
         let entries = Services.program.windowCandidates (Some this.ts.hwnd)
         match Services.tryGet<ISplitPanePicker>() with
         | Some picker when not entries.IsEmpty ->
             let target = this.ts.hwnd
-            picker.showForMerge(target,prompt,entries,fun hwnd -> Services.desktop.addExistingWindow(target,hwnd))
+            picker.showForMerge(target,prompt,tr Strings.TabMenu.addSelectedCount,entries,fun hwnd -> Services.desktop.addExistingWindow(target,hwnd))
         | Some _ -> Notice.show prompt (tr Strings.TabMenu.splitNoWindows)
         | None -> ()
 

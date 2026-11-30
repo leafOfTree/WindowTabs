@@ -1077,6 +1077,11 @@ let main() =
             let entries = TabSearch.tabs (fun _ -> None) untabbed.Handle [[notesWindow.Handle;untabbed.Handle]]
             check (entries |> List.filter(fun entry -> entry.hwnd=untabbed.Handle) |> List.length = 1)
                   "Global search duplicated a grouped window"
+            let repeated = TabSearch.tabs (fun _ -> None) untabbed.Handle
+                               [[notesWindow.Handle;untabbed.Handle;untabbed.Handle];[notesWindow.Handle;untabbed.Handle]]
+            for hwnd in [notesWindow.Handle;untabbed.Handle] do
+                check (repeated |> List.filter(fun entry -> entry.hwnd=hwnd) |> List.length = 1)
+                      "Native discovery must deduplicate repeated membership before any picker receives candidates"
             let entries = TabSearch.tabs (fun _ -> None) notesWindow.Handle [[notesWindow.Handle]]
             check (entries |> List.exists(fun entry -> entry.hwnd=untabbed.Handle)) "Global search omitted an app without tabs"
             check (entries |> List.exists(fun entry -> entry.hwnd=notesWindow.Handle)) "Global search omitted a grouped tab"
@@ -1254,6 +1259,11 @@ let main() =
     let mutable switched = IntPtr.Zero
     let duplicateA = {mail with title="Home - File Explorer"}
     let duplicateB = {notes with title="Home - File Explorer"}
+    let overlapping = TabSearch.arrange (fun hwnd -> if hwnd=duplicateA.hwnd then 0 else 1) duplicateA.hwnd
+                          [[duplicateA;duplicateB;duplicateB];[duplicateB;duplicateA]]
+    check (overlapping.Length=2 && overlapping |> List.map(fun entry -> entry.hwnd) |> Set.ofList |> Set.count = 2)
+          "Overlapping groups must list each HWND once without collapsing distinct windows with identical titles"
+    check ((List.last overlapping).hwnd=duplicateA.hwnd) "Deduplication must keep the active window last"
     let existingForms = Application.OpenForms |> Seq.cast<Form> |> Seq.toList
     let switching = TabSearchForm([duplicateA;duplicateB],[],pick=(fun hwnd ->
         check (switchingHost |> Option.exists(fun host -> not host.Visible)) "Switch windows activated before hiding its popup"

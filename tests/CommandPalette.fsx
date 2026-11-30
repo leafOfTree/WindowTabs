@@ -136,13 +136,16 @@ let main() =
             member _.show() = calls.Enqueue "settings"
             member _.show(view:SettingsViewType) = calls.Enqueue(sprintf "settings %A" view)
             member _.showSetting id = calls.Enqueue("setting "+id)})
+        let closeRequests = ResizeArray<IntPtr * (IntPtr * string * string) list>()
+        Services.register<IWindowClosePicker>({new IWindowClosePicker with
+            member _.show(owner,windows) = closeRequests.Add(owner,windows)})
         let picks = ConcurrentQueue<int>()
         Services.register<ISplitPanePicker>({new ISplitPanePicker with
             member _.show(_,_,windows,_) = picks.Enqueue windows.Length
             member _.showWithin(_,_,windows,_) = picks.Enqueue windows.Length
-            member _.showForMerge(strip,prompt,windows,choose) =
+            member _.showForMerge(strip,prompt,confirmText,windows,choose) =
                 check (WinUserApi.IsWindow strip) "The merge picker needs its originating tab strip"
-                check (prompt=tr Strings.TabMenu.addExisting || prompt=tr Strings.GroupEditor.newGroup) "Wrong prompt for the merge picker"
+                check (confirmText=tr Strings.TabMenu.addSelectedCount || confirmText=tr Strings.TabMenu.createGroupCount) "Wrong confirmation action for the merge picker"
                 windows |> List.tryHead |> Option.iter(fun (hwnd,_,_) -> choose hwnd)})
         // Groups whose taskbar button would be the real one get a stand-in, as no taskbar is needed here.
         let noTaskbar() = {new IPlugin with member _.init() = ()}
@@ -204,7 +207,7 @@ let main() =
         let needsSplit = set ["split-focus-left";"split-focus-right";"split-focus-up";"split-focus-down";"split-focus-other";"split-swap";"split-equalize";"split-turn";"split-close-pane";"split-end"]
         let needsTab = set [TabCommands;GroupCommands;SplitCommands]
         // Listed with the tab and group commands, but open a box wherever the user is.
-        let anywhere = set ["search-tabs";"switch-groups";"command-palette";"edit-groups";"new-group"]
+        let anywhere = set ["close-windows";"search-tabs";"switch-groups";"command-palette";"edit-groups";"new-group"]
         // Dimmed while there is no workspace to choose.
         let needsWorkspace = set ["restore-workspace-named";"delete-workspace"]
         // Open a system dialog and wait on the user: listed, but not run unattended.
@@ -724,6 +727,10 @@ let main() =
             pumpUntil "Adding the picked window" (fun () ->
                 onGroupOf active (fun g -> g.windows.contains picked) && onGroup groupB (fun g -> not (g.windows.contains picked)))
             note (onGroup groupB (fun g -> g.windows.contains sibling)) "Picking one window moved another tab from its group")
+        attempt "close-windows" (fun () ->
+            runDone "close-windows" active
+            note (closeRequests |> Seq.exists(fun (owner,windows) -> owner=active && windows=candidates)) "Close command did not open the picker with all candidates"
+            note ((Commands.find "close-windows").Value.scope=Everywhere) "Close picker must be available without a tab")
         attempt "new-group" (fun () ->
             let picked = hwndOf "Delta"
             candidates <- [picked,"Delta","app"]
@@ -1293,7 +1300,7 @@ let main() =
         for screen in Screen.AllScreens do
             use strip = new Form(StartPosition=FormStartPosition.Manual,Bounds=Rectangle(screen.WorkingArea.Location,Size(100,50)))
             let before = Application.OpenForms |> Seq.cast<Form> |> Seq.toArray
-            (SplitPanePicker() :> ISplitPanePicker).showForMerge(strip.Handle,"Pick",[(1n,"Window","App")],ignore)
+            (SplitPanePicker() :> ISplitPanePicker).showForMerge(strip.Handle,"Pick",tr Strings.TabMenu.addSelectedCount,[(1n,"Window","App")],ignore)
             let popup = Application.OpenForms |> Seq.cast<Form> |> Seq.find(fun f -> f.Visible && not(Array.contains f before))
             check (Screen.FromHandle(popup.Handle).DeviceName=screen.DeviceName) "Merge picker opened on another strip's monitor"
             popup.Close()
@@ -1384,6 +1391,137 @@ let main() =
         check (picked.IsEmpty && confirm.Enabled) "Clearing all checks must not restore single-click activation"
         confirm.PerformClick()
         check (picked=[1n]) "Confirmation should add only the marked windows"
+        for label in [Strings.TabMenu.addSelectedCount;Strings.TabMenu.createGroupCount] do
+            let mutable merged = []
+            let showMerge() =
+                (SplitPanePicker() :> ISplitPanePicker).showForMerge(active,"Pick",tr label,
+                    [(1n,"First","App");(2n,"Second","App")],fun hwnd -> merged <- merged@[hwnd])
+                let rows = pickerRows()
+                let button = rows.FindForm().Controls |> Seq.cast<Control> |> Seq.collect(fun c -> c.Controls |> Seq.cast<Control>)
+                             |> Seq.pick(function :? SettingsActionButton as b -> Some b | _ -> None)
+                rows,button
+            let rows,button = showMerge()
+            check (button.Visible && not button.Enabled && button.Text=String.Format(tr label,0)) "Merge must begin with an empty selection and visible action"
+            click rows (Dpi.scale 60) (height/2)
+            check (merged.IsEmpty && button.Text=String.Format(tr label,1)) "First merge click must select without executing"
+            let press key = typeof<Control>.GetMethod("OnKeyDown",Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic).Invoke(rows,[|box (KeyEventArgs(key))|]) |> ignore
+            press Keys.Enter
+            check (not button.Enabled && merged.IsEmpty) "Merge Enter must toggle the marked row"
+            press Keys.Enter
+            press Keys.Down
+            press Keys.Enter
+            check (button.Text=String.Format(tr label,2) && merged.IsEmpty) "Merge keyboard selection must accumulate before confirmation"
+            press (Keys.Control ||| Keys.Enter)
+            check (merged=[1n;2n]) "Merge Ctrl+Enter must submit the selected windows"
+            merged <- []
+            let rows,button = showMerge()
+            click rows (Dpi.scale 60) (height/2)
+            rows.FindForm().Close()
+            check merged.IsEmpty "Cancelling merge must not create or change a group"
+            let rows,button = showMerge()
+            click rows (Dpi.scale 60) (height/2)
+            button.PerformClick()
+            check (merged=[1n]) "Merge confirmation must allow just one window"
+        // The three actions share the same keyboard, filtering and confirmation contract.
+        for label in [Strings.TabMenu.addSelectedCount;Strings.TabMenu.createGroupCount;Strings.TabMenu.closeSelectedCount] do
+            let mutable submitted = []
+            let mutable submissions = 0
+            let picker = TabSearchForm(candidates,[],confirmText=(fun count -> String.Format(tr label,count)),
+                                       pickMany=(fun ids -> submitted <- ids; submissions <- submissions+1))
+            picker.Show()
+            let rows = pickerRows()
+            picker.Press(Keys.Control ||| Keys.Enter)
+            check (submissions=0 && rows.FindForm().Visible) "Empty keyboard confirmation must leave every picker open"
+            click rows (Dpi.scale 60) (height/2)
+            picker.ChooseRow(1n)
+            picker.Press(Keys.Enter)
+            check (not(rows.RowSelection.Value rows.Roots.[0]) && submissions=0) "Click and Enter must toggle the same selection without executing"
+            picker.Press(Keys.Enter)
+            picker.ChooseRow(3n)
+            picker.Press(Keys.Shift ||| Keys.Enter)
+            check ([0..2] |> List.forall(fun i -> rows.RowSelection.Value rows.Roots.[i])) "Shift+Enter must select the visible range in every picker"
+            picker.Query <- "6"
+            check (picker.FooterNote=Some(String.Format(tr Strings.TabMenu.selectionHidden,3))) "Search must retain and disclose hidden selections for every action"
+            picker.Press(Keys.Enter)
+            picker.Query <- ""
+            check ([0;1;2;5] |> List.forall(fun i -> rows.RowSelection.Value rows.Roots.[i])) "Clearing search must restore the same selection marks"
+            picker.Query <- "no matching window"
+            check (picker.Results.IsEmpty && picker.FooterNote=Some(String.Format(tr Strings.TabMenu.selectionHidden,4))) "Empty search results must preserve all selections"
+            picker.Press(Keys.Enter)
+            check (submissions=0) "Enter with no results must not submit hidden selections"
+            picker.Press(Keys.Control ||| Keys.Enter)
+            check (submitted=[1n;2n;3n;6n] && submissions=1) "Ctrl+Enter must submit hidden and visible selections exactly once"
+            submitted <- []
+            let single = TabSearchForm(candidates,[],confirmText=(fun count -> String.Format(tr label,count)),pickMany=(fun ids -> submitted <- ids))
+            single.Show()
+            single.ChooseRow(2n)
+            single.Press(Keys.Enter)
+            single.Press(Keys.Control ||| Keys.Enter)
+            check (submitted=[2n]) "Every action must allow keyboard confirmation of one window"
+            submitted <- []
+            let cancel = TabSearchForm(candidates,[],confirmText=(fun count -> String.Format(tr label,count)),pickMany=(fun ids -> submitted <- ids))
+            cancel.Show()
+            cancel.Press(Keys.Enter)
+            cancel.Query <- "no matching window"
+            cancel.Press(Keys.Escape)
+            check submitted.IsEmpty "Escape must cancel hidden selections for every action"
+        picked <- []
+        let closing = TabSearchForm(candidates,[],pickMany=(fun ids -> picked <- ids),confirmText=(fun n -> sprintf "Close (%d)" n),blocked=((=) 3n))
+        closing.Show()
+        let closeRows = pickerRows()
+        let closeButton = closeRows.FindForm().Controls |> Seq.cast<Control> |> Seq.collect(fun c -> c.Controls |> Seq.cast<Control>)
+                          |> Seq.pick(function :? SettingsActionButton as b -> Some b | _ -> None)
+        check (closeButton.Visible && not closeButton.Enabled && closeButton.Text="Close (0)") "Close picker must start with no selection and visible disabled confirmation"
+        check (closeButton.Height=Dpi.scale 28 && closeButton.Top=(closeButton.Parent.ClientSize.Height-closeButton.Height)/2) "Close confirmation must retain compact height and stay vertically centered"
+        check (closing.FooterNote.Value.Contains(tr Strings.TabMenu.click) && closing.FooterNote.Value.Contains("Shift+")) "Close picker must retain click and range hints"
+        closing.Accept()
+        check (picked.IsEmpty && closeRows.FindForm().Visible) "Enter must not close an unmarked window"
+        click closeRows (Dpi.scale 60) (height/2)
+        check (picked.IsEmpty && closeButton.Text="Close (1)") "First click must only select a close target"
+        closing.SelectWindow(3n,Keys.Shift)
+        check (closeButton.Text="Close (2)") "Range selection must exclude protected windows"
+        closing.SelectWindow(3n,Keys.Shift)
+        check (closeButton.Text="Close (0)" && not closeButton.Enabled) "Repeating a range across protected rows must clear all selectable rows"
+        closing.SelectWindow(3n,Keys.Shift)
+        check (closeButton.Text="Close (2)") "A cleared protected range must be selectable again"
+        closing.ChooseRow(2n)
+        closing.Press(Keys.Enter)
+        check (picked.IsEmpty && closeButton.Text="Close (1)") "Enter must unmark the current window without closing"
+        closing.Press(Keys.Enter)
+        check (picked.IsEmpty && closeButton.Text="Close (2)") "Enter must mark the current window without submitting"
+        closing.ChooseRow(3n)
+        closing.Press(Keys.Enter)
+        check (closeButton.Text="Close (2)") "Enter must not mark a protected window"
+        closing.Query <- "6"
+        check (closing.FooterNote=Some(String.Format(tr Strings.TabMenu.selectionHidden,2))) "Filtered-out selections must remain counted and disclosed"
+        closing.SelectWindow(6n,Keys.Control)
+        closing.Press(Keys.Control ||| Keys.Enter)
+        check (picked=[1n;2n;6n]) "Close confirmation must include hidden selections and exclude protected windows"
+        picked <- []
+        let cancelled = TabSearchForm(candidates,[],pickMany=(fun ids -> picked <- ids),confirmText=string)
+        cancelled.Show()
+        cancelled.SelectWindow(1n,Keys.Control)
+        cancelled.Press(Keys.Escape)
+        check picked.IsEmpty "Escape must not submit close targets"
+        use closable = new Form(Text="Close fixture")
+        use refusing = new Form(Text="Unsaved fixture")
+        use protectedWindow = new Form(Text="Pinned fixture")
+        use stale = new Form(Text="Gone fixture")
+        for form in [closable;refusing;protectedWindow;stale] do form.Show()
+        refusing.FormClosing.Add(fun e -> e.Cancel <- true)
+        PinnedTabs.set protectedWindow.Handle true
+        let closeTargets = [closable;refusing;protectedWindow;stale] |> List.map(fun form -> form.Handle,form.Text,"fixture")
+        (SplitPanePicker() :> IWindowClosePicker).show(active,closeTargets)
+        let nativeRows = pickerRows()
+        let nativeButton = nativeRows.FindForm().Controls |> Seq.cast<Control> |> Seq.collect(fun c -> c.Controls |> Seq.cast<Control>)
+                           |> Seq.pick(function :? SettingsActionButton as b -> Some b | _ -> None)
+        for index in 0..3 do click nativeRows (Dpi.scale 60) (index*height+height/2)
+        check (not closable.IsDisposed && not(nativeRows.RowSelection.Value nativeRows.Roots.[2])) "Close picker must defer closing and block pinned windows"
+        stale.Dispose()
+        nativeButton.PerformClick()
+        pump 100
+        check (closable.IsDisposed && not refusing.IsDisposed && not protectedWindow.IsDisposed) "Normal close must honor application cancellation and pinned protection"
+        PinnedTabs.set protectedWindow.Handle false
         let search = TabSearchForm(entries,[active],settings=api)
         search.Show()
         pump 100
