@@ -1428,17 +1428,20 @@ let main() =
                     let followerForm = forms.[handles |> List.findIndex((=)follower)]
                     for command in [ShowWindowCommands.SW_SHOWMAXIMIZED;ShowWindowCommands.SW_SHOWNOACTIVATE] do
                         onHelper(fun () -> OS().windowFromHwnd(source).showWindow(command))
+                        // Drain placement's strip/shadow refresh on the group STA before arming the
+                        // follower pause, so an async shadow sync cannot restack the owner chain mid-check.
+                        onGroup(fun group ->
+                            let top = OS().windowFromHwnd(source)
+                            let field = typeof<WindowGroup>.GetFields(flags) |> Array.find(fun field -> field.Name="placement")
+                            let cell = field.GetValue(group)
+                            cell.GetType().GetMethod("set").Invoke(cell,[|box (Some(top.bounds,top.placement,top.visibleBounds))|]) |> ignore)
+                        onGroup ignore
                         use entered = new ManualResetEventSlim(false)
                         use resume = new ManualResetEventSlim(false)
                         onHelper(fun () -> followerForm.HoldNextPositionChanged(source,entered,resume))
                         let focused = WinUserApi.GetForegroundWindow()
                         try
-                            onGroup(fun group ->
-                                let top = OS().windowFromHwnd(source)
-                                let field = typeof<WindowGroup>.GetFields(flags) |> Array.find(fun field -> field.Name="placement")
-                                let cell = field.GetValue(group)
-                                cell.GetType().GetMethod("set").Invoke(cell,[|box (Some(top.bounds,top.placement,top.visibleBounds))|]) |> ignore
-                                invoke "updatePlacements" group [||] |> ignore)
+                            onGroup(fun group -> invoke "updatePlacements" group [||] |> ignore)
                             check (entered.Wait(10000)) "Follower placement did not enter its stacking-correction phase"
                             let topmost () =
                                 let pid = Diagnostics.Process.GetCurrentProcess().Id

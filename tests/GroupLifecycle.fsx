@@ -12,9 +12,10 @@ open Bemo.Json
 let check condition message = if not condition then failwith message
 /// Checks the state it saw rather than asking again, which can catch a later change.
 let pumpUntil description predicate =
+    let timeoutMs = if TestInit.isCoverage then 20000L else 5000L
     let clock = Diagnostics.Stopwatch.StartNew()
     let mutable satisfied = predicate()
-    while not satisfied && clock.ElapsedMilliseconds < 5000L do
+    while not satisfied && clock.ElapsedMilliseconds < timeoutMs do
         Application.DoEvents()
         Thread.Sleep(5)
         satisfied <- predicate()
@@ -28,6 +29,12 @@ let main() =
     check (SwitchActivation.shouldRetry 1n 2n 1n) "An unchanged foreground should allow one switcher retry"
     check (not(SwitchActivation.shouldRetry 1n 2n 2n)) "A completed activation must not be repeated"
     check (not(SwitchActivation.shouldRetry 1n 2n 3n)) "A switcher retry must not steal focus from another window"
+    check ((GroupSnapshot.mergeOrder (List2([1n;2n])) (List2([1n])) ((=) 2n)).list = [1n;2n])
+          "An earlier tab's order update hid a pending optimistic add"
+    check ((GroupSnapshot.mergeOrder (List2([1n;2n])) (List2([1n])) (fun _ -> false)).list = [1n])
+          "A non-pending tab survived an authoritative order update"
+    check ((GroupSnapshot.mergeOrder (List2([1n;2n])) (List2([2n;1n])) ((=) 2n)).list = [2n;1n])
+          "Merging pending adds duplicated a tab already in the group's order"
     let press = POINT(100,100)
     check (BrowserTabDrag.moved press (POINT(450,200))) "A completed browser drag lost its displacement"
     check (not (BrowserTabDrag.moved press press)) "A browser click looked like a drag"
@@ -180,6 +187,40 @@ let main() =
             pumpUntil "Icon-default fixture did not exit" (fun () -> iconDefaults.isExited)
         let nativeOrder info = onGroup info (fun group -> group.lorder.list)
         let publicOrder (info:GroupInfo) = (info :> IGroup).windows.list
+        // An earlier tab's publishOrder must not hide a second window still queued on the group STA.
+        do
+            let pendingGroup = desktopApi.createGroup(false) :?> GroupInfo
+            use firstWin = new Form(ShowInTaskbar=false,StartPosition=FormStartPosition.Manual,Location=Drawing.Point(-20000,-20000))
+            use secondWin = new Form(ShowInTaskbar=false,StartPosition=FormStartPosition.Manual,Location=Drawing.Point(-20000,-20000))
+            use entered = new ManualResetEventSlim(false)
+            use release = new ManualResetEventSlim(false)
+            use afterFirst = new ManualResetEventSlim(false)
+            use releaseSecond = new ManualResetEventSlim(false)
+            try
+                pendingGroup.invokeGroup(fun () ->
+                    entered.Set()
+                    release.Wait(5000) |> ignore)
+                pumpUntil "Pending-add fixture did not reach the STA gate" (fun () -> entered.IsSet)
+                (pendingGroup :> IGroup).addWindow(firstWin.Handle,false)
+                pendingGroup.invokeGroup(fun () ->
+                    afterFirst.Set()
+                    releaseSecond.Wait(5000) |> ignore)
+                (pendingGroup :> IGroup).addWindow(secondWin.Handle,false)
+                release.Set()
+                pumpUntil "Pending-add fixture did not finish the first add" (fun () -> afterFirst.IsSet)
+                // Pump firstWin's posted publishOrder([firstWin]) while secondWin is still blocked behind releaseSecond.
+                for _ in 1..20 do Application.DoEvents(); Thread.Sleep(5)
+                check (publicOrder pendingGroup = [firstWin.Handle;secondWin.Handle])
+                      (sprintf "publishOrder dropped a pending add: %A" (publicOrder pendingGroup))
+                releaseSecond.Set()
+                pumpUntil "Pending-add fixture did not attach both windows" (fun () ->
+                    nativeOrder pendingGroup = [firstWin.Handle;secondWin.Handle] &&
+                    publicOrder pendingGroup = [firstWin.Handle;secondWin.Handle])
+            finally
+                release.Set()
+                releaseSecond.Set()
+                (pendingGroup :> IGroup).destroy()
+                pumpUntil "Pending-add fixture did not exit" (fun () -> pendingGroup.isExited)
         let checkStripOwner info =
             onGroup info (fun group ->
                 let owner = WinUserApi.GetWindow(group.hwnd, GetWindowConstants.GW_OWNER)

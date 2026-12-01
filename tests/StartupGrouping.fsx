@@ -292,14 +292,16 @@ let main() =
             dispatcher.Post(fun () -> prepared <- true))
         pumpUntil "Restart state was not prepared" (fun () -> prepared)
         let seen = typeof<Program.Program>.GetField("groupedThisRun",Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic).GetValue(program) :?> Collections.Generic.HashSet<IntPtr>
-        // Pause discovery while the old group exits so a timer tick cannot put its windows back
-        // into `seen` before the simulated restart scan runs.
-        restoring <- false
-        (keptGroup :> IGroup).destroy()
-        pumpUntil "The old group did not exit" (fun () -> keptGroup.isExited)
-        for hwnd in [keptA.Handle;keptB.Handle] do seen.Remove hwnd |> ignore
-        restoring <- true
-        program.refresh()
+        // Pause grouping while the old group exits so a timer tick cannot put its windows back
+        // into `seen` before the simulated restart scan runs, without making `apart` untabbable.
+        programApi.suspendTabMonitoring()
+        try
+            (keptGroup :> IGroup).destroy()
+            pumpUntil "The old group did not exit" (fun () ->
+                keptGroup.isExited && not (Services.desktop.groups.contains(fun group -> obj.ReferenceEquals(group,keptGroup))))
+            for hwnd in [keptA.Handle;keptB.Handle] do seen.Remove hwnd |> ignore
+        finally
+            programApi.resumeTabMonitoring()
         pumpUntil "The group's windows were not restored after restart" (fun () ->
             match groupOf keptA.Handle,groupOf keptB.Handle with
             | Some a,Some b -> obj.ReferenceEquals(a,b) && not(obj.ReferenceEquals(a,keptGroup))
