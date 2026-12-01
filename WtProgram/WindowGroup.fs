@@ -819,6 +819,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     /// which a refreshed tab's own minimize and maximize are not the group's to follow.
     let staleFrames = Collections.Generic.HashSet<IntPtr>()
     let refreshing = Collections.Generic.Dictionary<IntPtr,int64>()
+    let tabIconCache = new TabIconCache()
     let iconCache = new WindowIconCache(invoker :> IDispatcher,fun hwnd ->
         Cell.beginUpdate()
         try
@@ -1327,7 +1328,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             isRenamed = this.isRenamed hwnd
             splitTrail = SplitView.trail hwnd groupLayout
             isPinned = PinnedTabs.contains hwnd
-            iconSmall = small
+            iconSmall = tabIconCache.get(hwnd,Services.program.getTabIcon hwnd,small)
             iconBig = big
             // Called off the group's thread too: the tab in front is read from a field, not a cell.
             preview = fun() -> preview None
@@ -2410,6 +2411,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         if not isDestroyed.value then
             match command with
             | ResetTabName hwnd -> if this.windows.contains hwnd then this.setTabName(hwnd,None)
+            | SetTabIcon(hwnd,path) -> if this.windows.contains hwnd then this.setTabIcon(hwnd,path)
             | SetTabColor(hwnd,color) -> if this.windows.contains hwnd then this.setTabColor(hwnd,color)
             | SetTabPinned(hwnd,pinned) -> if this.windows.contains hwnd then this.setTabPinned(hwnd,pinned)
             | MoveTab(hwnd,places) ->
@@ -2673,6 +2675,11 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
 
     member this.isPlacementIdle = FollowerPlacement.queue.isIdle(placementOwner) && not reconcileMinimizeState && not reconcilePlacementState && not splitPending && not emptyReveal
                      
+    member this.setTabIcon(hwnd,path) =
+        Services.program.setTabIcon(hwnd,path)
+        tabIconCache.remove hwnd
+        this.setTabInfo(hwnd)
+
     member this.setTabColor(hwnd,color) =
         Services.program.setTabColorOverride(hwnd,color)
         this.refreshTabColor(hwnd)
@@ -3102,6 +3109,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             removedEvent.Trigger(hwnd)
             pendingMinimizeStates.Remove(hwnd) |> ignore
             requestedMinimizeStates.Remove(hwnd) |> ignore
+            tabIconCache.remove hwnd
             iconCache.remove(hwnd)
             // The successor, not the current foreground: Windows may still show the tab it
             // activated itself while our selection is on its way.
@@ -3241,6 +3249,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         winEventHandler.value.iter <| fun d -> d.Dispose()
         this.windows.items.iter this.releaseGroupTopmost
         exitedEvent.Trigger()
+        (tabIconCache :> IDisposable).Dispose()
         (iconCache :> IDisposable).Dispose()
         (invoker :> IDisposable).Dispose()
 

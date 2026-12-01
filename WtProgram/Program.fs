@@ -97,20 +97,23 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
     let isDroppedAndAwaitingGrouping = Cell.create(Set2())
     let browserDrags = HashSet<IntPtr>()
     let windowColors = WindowTabColors()
+    let mutable windowIcons : Map<IntPtr,string> = Map.empty
     // An immutable map swapped whole on the main thread, so tab strips on group threads
     // read renames without waiting for it: tab text is rebuilt on every title change.
     let mutable windowNameOverride : Map2<IntPtr,string option> = Map2()
     let restoredCustomizations,pendingCustomizationCleanup =
         WindowCustomizations.restore WindowCustomizations.identity settingsManager.settingsJson
     do
-        for hwnd,name,color in restoredCustomizations do
+        for hwnd,name,color,icon in restoredCustomizations do
+            icon |> Option.iter(fun path -> windowIcons <- windowIcons.Add(hwnd,path))
             windowNameOverride <- windowNameOverride.add hwnd name
             windowColors.setOverride hwnd color
     let saveWindowCustomizations() =
         let entries = os.windowsInZorder.toArray |> Array.choose(fun window ->
             let name = windowNameOverride.tryFind(window.hwnd).bind(id)
             let color = windowColors.getOverride window.hwnd
-            if name.IsNone && color.IsNone then None else Some(window.hwnd,name,color)) |> Array.toList
+            let icon = windowIcons.TryFind window.hwnd
+            if name.IsNone && color.IsNone && icon.IsNone then None else Some(window.hwnd,name,color,icon)) |> Array.toList
         let root = settingsManager.settingsJson
         root.["windowCustomizations"] <- WindowCustomizations.write WindowCustomizations.identity entries
         settingsManager.settingsJson <- root
@@ -1095,6 +1098,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
         isDroppedAndAwaitingGrouping.map(fun s -> s.remove hwnd)
         windowNameOverride <- windowNameOverride.remove hwnd
         windowColors.remove hwnd
+        windowIcons <- windowIcons.Remove hwnd
         VirtualDesktop.forget hwnd
         awaitingDesktop.Remove hwnd |> ignore
 
@@ -1817,6 +1821,15 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
         member x.getWindowNameOverride(hwnd) =
             windowNameOverride.tryFind(hwnd).bind(id)
 
+        member _.getTabIcon hwnd = windowIcons.TryFind hwnd
+        member _.setTabIcon(hwnd,path) =
+            windowIcons <- match path with Some path -> windowIcons.Add(hwnd,path) | None -> windowIcons.Remove hwnd
+            saveWindowCustomizations()
+            path |> Option.iter(fun path ->
+                let root = settingsManager.settingsJson
+                TabIconChoices.remember path root
+                settingsManager.settingsJson <- root)
+
         member _.getTabColorOverride hwnd = windowColors.getOverride hwnd
         member _.setTabColorOverride((hwnd,color)) =
             windowColors.setOverride hwnd color
@@ -1903,7 +1916,11 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
         member x.setGroupIcon(hwnd,path) =
             this.groupIconKey hwnd |> Option.iter(fun key ->
                 let icons = settingsManager.groupIcons
-                settingsManager.groupIcons <- match path with Some path -> icons.Add(key,path) | None -> icons.Remove key)
+                settingsManager.groupIcons <- match path with Some path -> icons.Add(key,path) | None -> icons.Remove key
+                path |> Option.iter(fun path ->
+                    let root = settingsManager.settingsJson
+                    TabIconChoices.remember path root
+                    settingsManager.settingsJson <- root))
 
         member x.appWindows =
             os.windowsInZorder.where(this.isAppWindow).map(fun w -> w.hwnd)
