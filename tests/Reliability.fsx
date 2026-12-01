@@ -945,12 +945,14 @@ let main() =
             check (reading.physicalMB>1.0f && float reading.physicalMB<float current.WorkingSet64/1048576.0 && reading.physicalMB<=reading.privateMB*1.05f)
                   (sprintf "Physical memory read %.1f MB, with %.1f MB private and a working set of %d bytes" reading.physicalMB reading.privateMB current.WorkingSet64)
         // A reading costs about a millisecond, a tenth of what Process's figures did.
+        // AltCover instruments Win32.dll's working-set/memory-map loops, so allow headroom under coverage.
         do
             let clock = ResourceMonitor.CpuClock()
             ResourceMonitor.readWith clock (1,1) |> ignore
             let watch = Diagnostics.Stopwatch.StartNew()
             for _ in 1..20 do ResourceMonitor.readWith clock (1,1) |> ignore
-            check (watch.Elapsed.TotalMilliseconds/20.0 < 5.0) (sprintf "A resource reading took %.1f ms" (watch.Elapsed.TotalMilliseconds/20.0))
+            let limitMs = if TestInit.isCoverage then 25.0 else 5.0
+            check (watch.Elapsed.TotalMilliseconds/20.0 < limitMs) (sprintf "A resource reading took %.1f ms" (watch.Elapsed.TotalMilliseconds/20.0))
         // Event hooks are counted while they last, those heard from everywhere apart.
         let os = OS()
         let hooks,desktop = ResourceCounters.hookCount(),ResourceCounters.globalHookCount()
