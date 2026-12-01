@@ -17,15 +17,30 @@ PINNED_COMMANDS = [
 ]
 
 
-def _load_settings() -> dict:
+def _load_settings(request: dict) -> dict:
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "settings.json")
     try:
         with open(path, "r", encoding="utf-8") as f:
-            return json.load(f)
-    except OSError:
-        return {}
-    except json.JSONDecodeError:
-        return {}
+            local = json.load(f)
+    except (OSError, json.JSONDecodeError):
+        local = {}
+    supplied = request.get("settings")
+    return {
+        **(local if isinstance(local, dict) else {}),
+        **(supplied if isinstance(supplied, dict) else {}),
+    }
+
+
+def _find_executable(settings: dict) -> str | None:
+    configured = settings.get("executable_path")
+    return wt_client.find_executable(configured if isinstance(configured, str) else "")
+
+
+def _command_delay(settings: dict) -> int:
+    try:
+        return max(0, int(settings.get("command_delay_ms", 120)))
+    except (TypeError, ValueError, OverflowError):
+        return 120
 
 
 def _score(query: str, text: str) -> int:
@@ -84,8 +99,7 @@ def _download_item() -> dict:
     }
 
 
-def handle_query(raw_query: str, settings: dict) -> list[dict]:
-    exe = wt_client.find_executable(settings.get("executable_path", ""))
+def handle_query(raw_query: str, exe: str | None) -> list[dict]:
     workspaces = wt_client.list_workspaces(exe)
     commands = wt_client.list_commands(exe)
 
@@ -156,20 +170,29 @@ def main() -> None:
     request = json.loads(sys.argv[1]) if len(sys.argv) > 1 else {}
     method = request.get("method", "query")
     params = request.get("parameters", [])
-    settings = _load_settings()
-    exe = wt_client.find_executable(settings.get("executable_path", ""))
-    try:
-        delay_ms = int(settings.get("command_delay_ms", 120))
-    except (TypeError, ValueError):
-        delay_ms = 120
-
     if method == "query":
-        query = params[0] if params else ""
-        print(json.dumps({"result": handle_query(query, settings)}))
+        settings = _load_settings(request)
+        exe = _find_executable(settings)
+        delay_ms = _command_delay(settings)
+        results = handle_query(params[0] if params else "", exe)
+        # Flow supplies settings to queries, but forwards result actions as returned.
+        for result in results:
+            action = result["JsonRPCAction"]
+            if action["method"] == "restore_workspace":
+                action["parameters"].append(exe or "")
+            elif action["method"] == "run_command":
+                action["parameters"].extend([exe or "", delay_ms])
+        print(json.dumps({"result": results}))
     elif method == "restore_workspace" and params:
+        exe = (params[1] or None) if len(params) > 1 else _find_executable(_load_settings(request))
         wt_client.restore_workspace(exe, params[0])
     elif method == "run_command" and params:
         choice = params[1] if len(params) > 1 else ""
+        if len(params) > 3:
+            exe, delay_ms = params[2] or None, params[3]
+        else:
+            settings = _load_settings(request)
+            exe, delay_ms = _find_executable(settings), _command_delay(settings)
         wt_client.run_command(exe, params[0], choice, delay_ms)
     elif method == "launch_app" and params:
         wt_client.launch_app(params[0])
