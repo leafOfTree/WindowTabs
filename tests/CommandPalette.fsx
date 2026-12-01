@@ -68,6 +68,7 @@ let main() =
         let called (text:string) = calls |> Seq.contains text
         let names = ConcurrentDictionary<IntPtr,string>()
         let tabColors = ConcurrentDictionary<IntPtr,TabColorChoice>()
+        let tabIcons = ConcurrentDictionary<IntPtr,string>()
         /// The colour the program keeps for the group, as a group made by hand would.
         let groupColor = ref (None : TabColorChoice option)
         let hotKeys = ConcurrentDictionary<string,int>()
@@ -86,6 +87,11 @@ let main() =
                 | Some name -> names.[hwnd] <- name
                 | None -> names.TryRemove(hwnd) |> ignore
             member _.getWindowNameOverride hwnd = match names.TryGetValue hwnd with | true,name -> Some name | _ -> None
+            member _.getTabIcon hwnd = match tabIcons.TryGetValue hwnd with | true,path -> Some path | _ -> None
+            member _.setTabIcon(hwnd,path) =
+                match path with
+                | Some path -> tabIcons.[hwnd] <- path
+                | None -> tabIcons.TryRemove(hwnd) |> ignore
             member _.getTabColorOverride hwnd = match tabColors.TryGetValue hwnd with | true,color -> Some color | _ -> None
             member _.setTabColorOverride((hwnd,color)) =
                 match color with
@@ -208,7 +214,7 @@ let main() =
         // Dimmed while there is no workspace to choose.
         let needsWorkspace = set ["restore-workspace-named";"delete-workspace"]
         // Open a system dialog and wait on the user: listed, but not run unattended.
-        let interactive = set ["custom-tab-color";"change-group-icon";"new-group"]
+        let interactive = set ["custom-tab-color";"change-group-icon";"change-tab-icon";"new-group"]
         for command in Commands.all do
             let withTab = command.enabled active
             let withNone = command.enabled IntPtr.Zero
@@ -219,7 +225,7 @@ let main() =
             // These wait on the tab's colour or the group's combined taskbar button.
             if needsSplit.Contains command.id then
                 note (not withTab) (sprintf "%s is offered before starting split view" command.id)
-            elif not (needsWorkspace.Contains command.id) && command.id<>"change-group-icon" && command.id<>"restore-group-icon" && command.id<>"remember-tab-color" && command.id<>"remember-group-color" then
+            elif not (needsWorkspace.Contains command.id) && command.id<>"change-group-icon" && command.id<>"restore-group-icon" && command.id<>"remember-tab-color" && command.id<>"remember-group-color" && command.id<>"restore-tab-icon" then
                 note withTab (sprintf "%s is dimmed with a tab in front" command.id)
         for command in Commands.all do
             // Settings toggles are walked below, each turned and turned back.
@@ -280,6 +286,33 @@ let main() =
             settle active
             note (not (tabColors.ContainsKey active)) "Clear tab color left the colour")
         commandsRun.Add "custom-tab-color" |> ignore
+        commandsRun.Add "change-tab-icon" |> ignore
+        attempt "tab-icon" (fun () ->
+            let options = choicesOf "tab-icon" active
+            note ((options |> List.find(fun item -> item.label=tr Strings.TabMenu.restoreTabIcon)).detail="") "Restore icon was shown as a checked state instead of an action"
+            note (options |> List.exists(fun item -> item.label=tr Strings.TabMenu.restoreTabIcon)) "The icon picker omitted restore"
+            match options.Head.run() with
+            | Choose icons ->
+                icons.Head.run() |> ignore
+                settle active
+                note (tabIcons.[active]="builtin:application") "Choosing a built-in icon did not update the tab"
+                let selected = choicesOf "tab-icon" active
+                match selected.Head.run() with
+                | Choose icons -> note (icons.Head.detail=tr Strings.TabMenu.currentIcon) "The selected icon did not use a text status"
+                | _ -> failwith "Missing icon choices"
+                options |> List.find(fun item -> item.label=tr Strings.TabMenu.restoreTabIcon) |> fun item -> item.run() |> ignore
+                settle active
+            | _ -> failwith "Built-in icons did not open a choice list")
+        attempt "restore-tab-icon" (fun () ->
+            note (not ((Commands.find "restore-tab-icon").Value.enabled active)) "Restore tab icon is offered without a custom icon"
+            let group = groups() |> List.find(fun group -> (group :> IGroup).windows.contains((=)active))
+            (group :> IGroup).run(SetTabIcon(active,Some "missing-test-icon.png"))
+            settle active
+            note (tabIcons.ContainsKey active) "Setting a tab icon did not reach the owning service"
+            note ((Commands.find "restore-tab-icon").Value.enabled active) "Restore tab icon is dimmed with a custom icon"
+            runDone "restore-tab-icon" active
+            settle active
+            note (not (tabIcons.ContainsKey active)) "Restore tab icon left the override")
         attempt "move-tab-right" (fun () ->
             let before = lorderOf active |> List.findIndex ((=) active)
             runDone "move-tab-right" active
@@ -545,6 +578,13 @@ let main() =
             pumpUntil "Combining the group's taskbar icons" (fun () -> groupOf active |> Option.exists(fun info -> info.isSuperBarEnabled))
             note ((Commands.find "change-group-icon").Value.enabled active && (Commands.find "restore-group-icon").Value.enabled active)
                  "The group's taskbar icon commands stay dimmed once its icons are combined"
+            let taskbarIcons = choicesOf "change-group-icon" active
+            note (taskbarIcons |> List.exists(fun item -> item.label=tr Strings.TabMenu.commonTabIcons)) "Taskbar picker omitted common icons"
+            note (taskbarIcons |> List.exists(fun item -> item.label=tr Strings.TabMenu.restoreTaskbarIcon && item.detail="")) "Taskbar picker omitted its restore action"
+            match taskbarIcons.Head.run() with
+            | Choose icons -> icons.Head.run() |> ignore
+            | _ -> failwith "Taskbar system icons were not selectable"
+            note (called (sprintf "setGroupIcon %A" (Some "builtin:application"))) "Taskbar picker did not apply the chosen icon"
             runDone "restore-group-icon" active
             note (called "setGroupIcon None") "Restore taskbar icon did not restore it"
             runDone "combine-group-taskbar-icons" active

@@ -78,19 +78,10 @@ module ImgHelper =
 module ApplicationNames =
     /// ApplicationFrameHost.exe hosts every Store (UWP) app, so it stands for them all, under a
     /// name and icon that say so rather than the host's file name and blank icon.
-    let isWindowsApps (path:string) = AppIdentity.key path = "APPLICATIONFRAMEHOST.EXE"
+    let isWindowsApps path = WindowsAppsIcon.matches path
     let label (path:string) = if isWindowsApps path then tr Strings.AppRules.windowsApps else Path.GetFileName path
     /// Four squares in the Windows blue, which reads on light and dark alike.
-    let windowsAppsIcon() : Image =
-        let side = Dpi.scale 16
-        let image = new Bitmap(side,side,Imaging.PixelFormat.Format32bppArgb)
-        use g = Graphics.FromImage(image)
-        use brush = new SolidBrush(Color.FromArgb(0,120,212))
-        let gap = max 1 (side/16)
-        let square = (side-gap)/2
-        for x,y in [0,0;square+gap,0;0,square+gap;square+gap,square+gap] do
-            g.FillRectangle(brush,x,y,square,square)
-        image :> Image
+    let windowsAppsIcon() : Image = WindowsAppsIcon.image (Dpi.scale 16) :> Image
     /// The icon the app shows on the taskbar (one of its windows), else the executable's own:
     /// packaged apps such as Electron ones carry a different icon in the exe than on their
     /// windows. A host without icons of its own (ApplicationFrameHost.exe) gets None rather

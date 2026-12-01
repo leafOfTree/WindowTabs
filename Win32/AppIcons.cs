@@ -13,6 +13,29 @@ namespace Bemo
     /// </summary>
     public static class AppIcons
     {
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        private struct StockIconInfo
+        {
+            public uint Size;
+            public IntPtr Icon;
+            public int SystemIndex, ResourceIndex;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)] public string Path;
+        }
+        [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+        private static extern int SHGetStockIconInfo(uint id, uint flags, ref StockIconInfo info);
+
+        // The caller owns the copy; release the native shell handle immediately.
+        public static Icon GetStockIcon(uint id)
+        {
+            var info = new StockIconInfo { Size = (uint)Marshal.SizeOf(typeof(StockIconInfo)) };
+            try
+            {
+                if (SHGetStockIconInfo(id, 0x100, ref info) < 0 || info.Icon == IntPtr.Zero) return null;
+                return (Icon)Icon.FromHandle(info.Icon).Clone();
+            }
+            finally { if (info.Icon != IntPtr.Zero) WinUserApi.DestroyIcon(info.Icon); }
+        }
+
         private delegate bool EnumWindowsProc(IntPtr hwnd, IntPtr lParam);
 
         [DllImport("shell32.dll", CharSet = CharSet.Unicode)]

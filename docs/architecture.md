@@ -701,3 +701,17 @@ While a themed menu is open, its group STA owns a low-level mouse hook so clicks
 in other processes dismiss it too. The hook posts dismissal to the menu thread,
 always passes input through, and is removed on close or disposal. Hit testing
 includes visible submenus and their rounded regions.
+
+Custom tab icons use the same window lifetime validation and persistence as names
+and colours. The main STA publishes immutable path snapshots; each group owns its
+custom icons and disposes them when replaced, removed, or shut down. The custom
+picture keeps its full size; the renderer adds the original app icon as a bottom-right
+badge with its own overflow space. File loading is shared
+with taskbar icons; missing files fall back to the original. The tab menu and command
+palette share the picker and group command, including restoring the original icon.
+The taskbar icon picker uses the same categories and file validation. Stable `builtin:`
+IDs select Windows stock icons or coloured system-font symbols; file paths select
+custom images. `recentTabIcons` retains ten case-insensitively unique file paths,
+shared between tab and taskbar choices. Restoring an icon is an action; the selected
+choice is labelled Current without covering its preview. Common menu symbols use
+contrast-adjusted colours, or the system menu foreground in high contrast.

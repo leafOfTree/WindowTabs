@@ -23,16 +23,100 @@ type SyncCallWindow(onMessage:unit -> unit) =
         if m.Msg = 0x8001 then onMessage() else base.WndProc(&m)
 
 let main() =
+    let history = JObject()
+    for n in 1..12 do TabIconChoices.remember (sprintf "C:/icons/%d.png" n) history
+    TabIconChoices.remember "c:/ICONS/12.png" history
+    TabIconChoices.remember "builtin:warning" history
+    let recent = TabIconChoices.recent history
+    check (recent.Length=10 && recent.Head="c:/ICONS/12.png") "Recent icons were not bounded and deduplicated"
+    for path,_,_ in TabIconChoices.builtins do
+        match GroupIconFile.load path with
+        | Some icon -> icon.Dispose()
+        | None -> failwith ("Built-in icon did not load: "+path)
+    check (TabIconChoices.windows.Length=12) "Windows icon list must contain twelve choices"
+    for path,_ in TabIconChoices.windows do
+        match GroupIconFile.load path with
+        | Some icon -> icon.Dispose()
+        | None -> failwith ("Windows icon failed: "+path)
+    for path,_,_,color in TabIconChoices.common do
+        match GroupIconFile.load path with
+        | Some icon ->
+            use icon = icon
+            use image = GroupIconFile.menuBitmap 16 icon
+            let pixels = [for y in 0..15 do for x in 0..15 do yield image.GetPixel(x,y)]
+            check ((pixels |> List.filter(fun pixel -> pixel.A>128uy) |> List.length)>=8) "System glyph rendered empty at menu size"
+            use full = icon.ToBitmap()
+            if path="builtin:star" || path="builtin:heart" then
+                check (full.GetPixel(64,64).A=255uy) "A filled system glyph retained its hollow centre"
+            if path="builtin:game" then
+                check (full.GetPixel(35,64).A=0uy && full.GetPixel(90,51).A=0uy && full.GetPixel(64,64).A>128uy) "Game controller lost its controls"
+            if path="builtin:globe" then
+                check (full.GetPixel(42,64).A=0uy && full.GetPixel(64,40).A>128uy && full.GetPixel(43,50).A<128uy) "Globe lost its curved meridian"
+        | None -> failwith ("Common icon failed to load: "+path)
+    use themeIcon = Drawing.SystemIcons.Application.Clone() :?> Drawing.Icon
+    for background in [Drawing.Color.White;Drawing.Color.FromArgb(40,40,40)] do
+        let foreground = GroupIconFile.contrastColor background Drawing.Color.Goldenrod
+        use image = GroupIconFile.menuBitmapOn 16 themeIcon "builtin:star" background
+        let ink = [for y in 0..15 do for x in 0..15 do let pixel = image.GetPixel(x,y) in if pixel.A=255uy then yield pixel]
+        check (not ink.IsEmpty && (ink |> List.filter(fun pixel -> abs(int pixel.R-int foreground.R)<=2 && abs(int pixel.G-int foreground.G)<=2 && abs(int pixel.B-int foreground.B)<=2) |> List.length)*2>=ink.Length) "System icon lost its theme-adapted preset colour"
+        check (foreground.R<>foreground.B) "The coloured system glyph became monochrome"
+    for side in [16;24;32] do
+        for native in [16;32;64] do
+            use icon = new Drawing.Icon(Drawing.SystemIcons.Application,Drawing.Size(native,native))
+            use image = GroupIconFile.menuBitmap side icon
+            check (image.Width=side && image.Height=side) "Menu icon dimensions depended on the source icon size"
+    check (WindowsAppsIcon.matches "C:/Windows/System32/ApplicationFrameHost.exe") "Windows apps host was not recognized"
+    match GroupIconFile.load "C:/Windows/System32/ApplicationFrameHost.exe" with
+    | Some icon ->
+        use icon = icon
+        use bitmap = icon.ToBitmap()
+        check (bitmap.GetPixel(8,8).B=212uy && bitmap.GetPixel(31,31).A=0uy) "Windows apps picker icon differed from App Rules"
+    | None -> failwith "Windows apps icon did not load"
     let customWindow = IntPtr 123
     let identity hwnd = if hwnd=customWindow then Some(42,100L,17L) else None
-    let custom = customWindow,Some "game",Some(PaletteColor 2)
+    let custom = customWindow,Some "game",Some(PaletteColor 2),Some "custom.png"
     let root = JObject(JProperty("windowCustomizations",WindowCustomizations.write identity [custom]))
     check (WindowCustomizations.read identity root=[custom]) "Window name and colour did not survive serialization"
     check ((WindowCustomizations.read (fun _ -> Some(42,101L,17L)) root).IsEmpty) "A reused process inherited a window's custom name or colour"
     check ((WindowCustomizations.read (fun _ -> None) root).IsEmpty) "A closed window's customizations were restored"
     check ((WindowCustomizations.read (fun _ -> Some(42,100L,18L)) root).IsEmpty) "A reused HWND inherited another window's customizations"
-    let cleared = JObject(JProperty("windowCustomizations",WindowCustomizations.write identity [customWindow,None,None]))
+    let cleared = JObject(JProperty("windowCustomizations",WindowCustomizations.write identity [customWindow,None,None,None]))
     check ((WindowCustomizations.read identity cleared).IsEmpty) "Resetting a name and colour left saved overrides"
+
+    let iconOnly = customWindow,None,None,Some "custom.png"
+    let iconRoot = JObject(JProperty("windowCustomizations",WindowCustomizations.write identity [iconOnly]))
+    check (WindowCustomizations.read identity iconRoot=[iconOnly]) "An icon-only customization was lost"
+    let legacy = JObject(JProperty("windowCustomizations",JArray(JObject(JProperty("hwnd",123),JProperty("pid",42),JProperty("started",100L),JProperty("stamp",17L),JProperty("name","legacy")))))
+    check (WindowCustomizations.read identity legacy=[customWindow,Some "legacy",None,None]) "Old customizations without an icon stopped loading"
+    let picture = IO.Path.Combine(IO.Path.GetTempPath(),Guid.NewGuid().ToString()+".png")
+    try
+        use bitmap = new Drawing.Bitmap(64,64)
+        use graphics = Drawing.Graphics.FromImage bitmap
+        graphics.Clear Drawing.Color.Red
+        bitmap.Save(picture,Drawing.Imaging.ImageFormat.Png)
+        use originalBitmap = new Drawing.Bitmap(32,32)
+        use originalGraphics = Drawing.Graphics.FromImage originalBitmap
+        originalGraphics.Clear Drawing.Color.Blue
+        let handle = originalBitmap.GetHicon()
+        use original = try Drawing.Icon.FromHandle(handle).Clone() :?> Drawing.Icon finally WinUserApi.DestroyIcon(handle) |> ignore
+        use cache = new TabIconCache()
+        let custom = cache.get(customWindow,Some picture,original)
+        let render icon =
+            let image = new Drawing.Bitmap(80,80)
+            use ink = Drawing.Graphics.FromImage image
+            TabIconImage.draw ink icon (Drawing.Rectangle(0,0,64,64))
+            image
+        use composed = render custom
+        check (composed.GetPixel(8,8).R>240uy && composed.GetPixel(56,56).B>240uy) "Custom tab icon lost its original bottom-right badge"
+        check (composed.GetPixel(24,24).R>240uy && composed.GetPixel(32,32).B>240uy && composed.GetPixel(60,8).R>240uy && composed.GetPixel(76,76).B>240uy) "The app badge did not project beyond the custom picture at the bottom right"
+        check (obj.ReferenceEquals(custom,cache.get(customWindow,Some picture,original))) "An unchanged tab icon was recreated"
+        check (obj.ReferenceEquals(original,cache.get(customWindow,None,original))) "Restoring a tab icon did not return its original"
+        check (obj.ReferenceEquals(original,cache.get(customWindow,Some(picture+".missing"),original))) "A missing custom icon did not fall back to the original"
+        use transferred = new TabIconCache()
+        use transferredImage = render (transferred.get(customWindow,Some picture,original))
+        check (transferredImage.GetPixel(8,8).R>240uy && transferredImage.GetPixel(56,56).B>240uy) "A new group could not rebuild the custom icon"
+    finally
+        IO.File.Delete picture
 
     let mixed = JObject(JProperty("windowCustomizations",JArray(root.["windowCustomizations"].[0].DeepClone(),JObject(JProperty("hwnd",999),JProperty("pid",42),JProperty("started",100L),JProperty("stamp",17L),JProperty("name","old")))))
     let mutable identityCalls = 0
@@ -45,7 +129,7 @@ let main() =
     check (not(WindowCustomizations.cleanup mixed pending.Value)) "Startup cleanup overwrote a newer reset"
     // Compare the old restore-only scan with restore plus cleanup planning; JSON parsing and disk IO are outside this measurement.
     for count in [100;1000] do
-        let data = [1..count] |> List.map(fun n -> IntPtr n,Some "game",Some(PaletteColor 2))
+        let data = [1..count] |> List.map(fun n -> IntPtr n,Some "game",Some(PaletteColor 2),None)
         let all _ = Some(42,100L,17L)
         let sample = JObject(JProperty("windowCustomizations",WindowCustomizations.write all data))
         for stale in [false;true] do

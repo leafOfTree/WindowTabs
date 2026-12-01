@@ -101,6 +101,8 @@ type DispatchedProgram(inner:IProgram, dispatcher:IDispatcher) =
         member _.setWindowNameOverride value = dispatcher.Send(fun () -> inner.setWindowNameOverride value)
         // Reads an immutable snapshot; called by tab strips on every title change.
         member _.getWindowNameOverride hwnd = inner.getWindowNameOverride hwnd
+        member _.getTabIcon hwnd = inner.getTabIcon hwnd
+        member _.setTabIcon(hwnd,path) = dispatcher.Send(fun () -> inner.setTabIcon(hwnd,path))
         member _.getTabColorOverride hwnd = inner.getTabColorOverride hwnd
         member _.setTabColorOverride value = dispatcher.Send(fun () -> inner.setTabColorOverride value)
         member _.getTabColor(hwnd,peers) = dispatcher.Send(fun () -> inner.getTabColor(hwnd,peers))
