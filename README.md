@@ -2,8 +2,11 @@
 
 # WindowTabs
 
-Browser-style tabs for your desktop windows. Group windows from any apps and switch
+Browser-style tabs, split view, command palette, and workspaces for any Windows 10 or
+Windows 11 desktop app. Free and open source — group windows from any apps and switch
 between them with a click or a shortcut.
+
+Website: [windowtabs.app](https://windowtabs.app/)
 
 [![Downloads](https://img.shields.io/github/downloads/leafoftree/windowtabs/total)](https://github.com/leafOfTree/WindowTabs/releases)
 [![Build](https://github.com/leafOfTree/WindowTabs/actions/workflows/build.yml/badge.svg)](https://github.com/leafOfTree/WindowTabs/actions/workflows/build.yml)
