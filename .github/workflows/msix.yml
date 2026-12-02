@@ -1,0 +1,64 @@
+name: msix
+
+# Build an unsigned MSIX package for Microsoft Store submission.
+# Microsoft Store signs the package automatically upon certification.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: '4-part or 3-part version (e.g. 2026.12.1 or 2026.12.1.0)'
+        required: true
+        default: '2026.12.1'
+
+permissions:
+  contents: read
+
+jobs:
+  package-msix:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Normalize version
+        id: ver
+        shell: pwsh
+        run: |
+          $raw = '${{ inputs.version }}'.Trim()
+          if ($raw -notmatch '^v?(\d+\.\d+\.\d+)(\.\d+)?$') {
+            throw "Invalid version '$raw'. Use MAJOR.MINOR.PATCH or MAJOR.MINOR.PATCH.REVISION."
+          }
+          $clean = $raw -replace '^v', ''
+          $parts = $clean.Split('.')
+          $dotnetVer = "$($parts[0]).$($parts[1]).$($parts[2])"
+          $msixVer = if ($parts.Count -eq 4) { $clean } else { "$dotnetVer.0" }
+          "dotnet=$dotnetVer" >> $env:GITHUB_OUTPUT
+          "msix=$msixVer" >> $env:GITHUB_OUTPUT
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v5
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.fsproj', '**/*.csproj', 'dotnet-tools.json') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Build Release executable
+        run: dotnet build WindowTabs.sln -c Release -p:Version=${{ steps.ver.outputs.dotnet }}
+
+      - name: Smoke test Release executable
+        shell: powershell
+        run: ./tests/Run-ReleaseSmoke.ps1
+
+      - name: Build MSIX package
+        shell: pwsh
+        run: ./packaging/msix/Build-Msix.ps1 -Executable WtProgram/bin/Release/WindowTabs.exe -Version ${{ steps.ver.outputs.msix }} -OutputPath "artifacts/WindowTabs-${{ steps.ver.outputs.msix }}.msix"
+
+      - name: Upload MSIX artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: WindowTabs-${{ steps.ver.outputs.msix }}-msix
+          path: artifacts/WindowTabs-${{ steps.ver.outputs.msix }}.msix
+          if-no-files-found: error

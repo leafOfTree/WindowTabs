@@ -63,6 +63,35 @@ module Strings =
         let group = { en="In group"; zh="组内"; ja="グループ内"; ar="داخل المجموعة"; ko="그룹 내" }
 
     module TabMenu =
+        let taskbarIcon = { en="Taskbar icon"; zh="任务栏图标"; ja="タスクバーアイコン"; ar="أيقونة شريط المهام"; ko="작업 표시줄 아이콘" }
+        let iconDocument = { en="Document"; zh="文档"; ja="ドキュメント"; ar="مستند"; ko="문서" }
+        let iconDrive = { en="Drive"; zh="磁盘"; ja="ドライブ"; ar="قرص"; ko="드라이브" }
+        let iconPrinter = { en="Printer"; zh="打印机"; ja="プリンター"; ar="طابعة"; ko="프린터" }
+        let iconRecycle = { en="Recycle Bin"; zh="回收站"; ja="ごみ箱"; ar="سلة المحذوفات"; ko="휴지통" }
+        let commonTabIcons = { en="Common icons"; zh="常用图标"; ja="よく使うアイコン"; ar="أيقونات شائعة"; ko="일반 아이콘" }
+        let iconStar = { en="Star"; zh="星标"; ja="星"; ar="نجمة"; ko="별" }
+        let iconHeart = { en="Heart"; zh="爱心"; ja="ハート"; ar="قلب"; ko="하트" }
+        let iconHome = { en="Home"; zh="主页"; ja="ホーム"; ar="منزل"; ko="홈" }
+        let iconFolder = { en="Folder"; zh="文件夹"; ja="フォルダー"; ar="مجلد"; ko="폴더" }
+        let iconNote = { en="Notes"; zh="笔记"; ja="メモ"; ar="ملاحظات"; ko="메모" }
+        let iconBook = { en="Reading"; zh="阅读"; ja="読書"; ar="قراءة"; ko="독서" }
+        let iconWork = { en="Work"; zh="工作"; ja="仕事"; ar="عمل"; ko="업무" }
+        let iconTools = { en="Tools"; zh="工具"; ja="ツール"; ar="أدوات"; ko="도구" }
+        let iconMusic = { en="Music"; zh="音乐"; ja="音楽"; ar="موسيقى"; ko="음악" }
+        let iconGame = { en="Games"; zh="游戏"; ja="ゲーム"; ar="ألعاب"; ko="게임" }
+        let iconGlobe = { en="Web"; zh="网络"; ja="ウェブ"; ar="ويب"; ko="웹" }
+        let iconCoffee = { en="Break"; zh="休息"; ja="休憩"; ar="استراحة"; ko="휴식" }
+        let currentIcon = { en="Current"; zh="当前"; ja="現在"; ar="الحالي"; ko="현재" }
+        let tabIcon = { en="Tab icon"; zh="标签图标"; ja="タブアイコン"; ar="أيقونة علامة التبويب"; ko="탭 아이콘" }
+        let systemTabIcons = { en="Windows icons"; zh="Windows 常用图标"; ja="Windows アイコン"; ar="أيقونات Windows"; ko="Windows 아이콘" }
+        let appTabIcons = { en="Open applications"; zh="已打开的应用"; ja="開いているアプリ"; ar="التطبيقات المفتوحة"; ko="열린 앱" }
+        let recentTabIcons = { en="Recent custom icons"; zh="最近使用的自定义图标"; ja="最近のカスタムアイコン"; ar="الأيقونات المخصصة الأخيرة"; ko="최근 사용자 지정 아이콘" }
+        let iconApplication = { en="Application"; zh="应用"; ja="アプリ"; ar="تطبيق"; ko="앱" }
+        let iconInformation = { en="Information"; zh="信息"; ja="情報"; ar="معلومات"; ko="정보" }
+        let iconWarning = { en="Warning"; zh="警告"; ja="警告"; ar="تحذير"; ko="경고" }
+        let iconError = { en="Error"; zh="错误"; ja="エラー"; ar="خطأ"; ko="오류" }
+        let iconQuestion = { en="Question"; zh="问号"; ja="質問"; ar="سؤال"; ko="질문" }
+        let iconShield = { en="Shield"; zh="盾牌"; ja="シールド"; ar="درع"; ko="방패" }
         let closeSelected = { en="Close selected tabs"; zh="关闭选中的标签"; ja="選択したタブを閉じる"; ar="إغلاق علامات التبويب المحددة"; ko="선택한 탭 닫기" }
         let windowBehavior = { en="Window behavior"; zh="窗口行为"; ja="ウィンドウの動作"; ar="سلوك النوافذ"; ko="창 동작" }
         let groupTopmost = { en="Pin group on top"; zh="分组置顶"; ja="グループを常に手前に表示"; ar="إبقاء المجموعة في المقدمة"; ko="그룹을 항상 위에 고정" }
@@ -139,6 +168,10 @@ module Strings =
                                         ar="لم يتم الدمج: لم يسمح Windows بنقل زر شريط المهام إلى سطح المكتب الافتراضي هذا"
                                         ko="합치지 않음: Windows가 작업 표시줄 버튼을 이 가상 데스크톱으로 옮기지 못했습니다" }
         /// For the group's own taskbar button, shown while its icons are combined.
+        let chooseTabIconFile = { en="Choose from file…"; zh="从文件选择…"; ja="ファイルから選択…"; ar="اختيار من ملف…"; ko="파일에서 선택…" }
+        let changeTabIcon = { en="Change tab icon…"; zh="更改标签图标…"; ja="タブアイコンを変更…"; ar="تغيير أيقونة علامة التبويب…"; ko="탭 아이콘 변경…" }
+        let restoreTabIcon = { en="Restore tab icon"; zh="恢复标签图标"; ja="タブアイコンを復元"; ar="استعادة أيقونة علامة التبويب"; ko="탭 아이콘 복원" }
+        let invalidTabIcon = { en="This file could not be read as an icon or image."; zh="无法将此文件读取为图标或图片。"; ja="このファイルをアイコンや画像として読み込めません。"; ar="تعذرت قراءة هذا الملف كأيقونة أو صورة."; ko="이 파일을 아이콘이나 이미지로 읽을 수 없습니다." }
         let changeTaskbarIcon = { en="Change taskbar icon…"; zh="更换任务栏图标…"; ja="タスクバーアイコンを変更…"; ar="تغيير أيقونة شريط المهام…"; ko="작업 표시줄 아이콘 변경…" }
         let restoreTaskbarIcon = { en="Restore taskbar icon"; zh="恢复默认任务栏图标"; ja="タスクバーアイコンを元に戻す"; ar="استعادة أيقونة شريط المهام"; ko="작업 표시줄 아이콘 복원" }
         /// The kinds named with their extensions, so programs are seen to be taken too.
@@ -843,6 +876,10 @@ module Strings =
                              description={ en="Every window of the group from the app of the tab in front, but the pinned ones."; zh="分组中属于当前标签所在应用的所有窗口，固定的标签除外。"; ja="グループ内で、前面のタブのアプリのウィンドウを、固定したタブを除いてすべて。"; ar="كل نوافذ المجموعة من تطبيق علامة التبويب الأمامية، عدا المثبتة."; ko="고정한 탭을 제외하고 그룹에서 현재 탭과 같은 앱의 창을 모두 닫습니다." }
                              keywords=tabWords }
         let private iconNote = { en="For a group with combined taskbar icons."; zh="用于已合并任务栏图标的分组。"; ja="タスクバーアイコンをまとめたグループ用。"; ar="لمجموعة دُمجت أيقونات شريط المهام لها."; ko="작업 표시줄 아이콘을 합친 그룹용입니다." }
+        let private tabIconNote = { en="Customize this tab's picture, keeping the original icon at the bottom right."; zh="自定义此标签的图片，并在右下角保留原图标。"; ja="元のアイコンを右下に残し、このタブの画像を変更します。"; ar="تخصيص صورة علامة التبويب مع إبقاء الأيقونة الأصلية أسفل اليمين."; ko="원래 아이콘을 오른쪽 아래에 유지하며 이 탭의 그림을 변경합니다." }
+        let tabIcon = { caption=TabMenu.tabIcon; description=tabIconNote; keywords=tabWords }
+        let changeTabIcon = { caption=TabMenu.changeTabIcon; description=tabIconNote; keywords=tabWords }
+        let restoreTabIcon = { caption=TabMenu.restoreTabIcon; description=tabIconNote; keywords=tabWords }
         let changeGroupIcon = { caption=TabMenu.changeTaskbarIcon; description=iconNote; keywords={ en="picture image"; zh="图片 图像"; ja="画像 ピクチャ"; ar="صورة"; ko="그림 이미지" } }
         let restoreGroupIcon = { caption=TabMenu.restoreTaskbarIcon; description=iconNote; keywords={ en="default picture"; zh="默认 图片"; ja="既定 画像"; ar="افتراضي صورة"; ko="기본값 그림" } }
         let closeAllTabs = { caption={ en="Close all tabs"; zh="关闭全部标签"; ja="すべてのタブを閉じる"; ar="إغلاق جميع علامات التبويب"; ko="모든 탭 닫기" }

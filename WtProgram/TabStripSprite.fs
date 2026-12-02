@@ -168,16 +168,17 @@ type IconSprite = {
     interface ISprite with
         member this.image =
             let pad = this.padding
-            let bitmap = Img(Sz(this.size.width+2*pad,this.size.height+2*pad))
+            let extra = TabIconImage.overhang this.icon (min this.size.width this.size.height)
+            let bitmap = Img(Sz(this.size.width+2*pad+extra,this.size.height+2*pad+extra))
             use g = bitmap.graphics
             try
                 // WM_GETICON can return a 32/40px icon even for ICON_SMALL.
                 // Scale the whole icon; drawing at its native size clips it.
                 let bounds = Rectangle(pad,pad,this.size.width,this.size.height)
-                if this.opacity>=1.0f && not this.rim then g.DrawIcon(this.icon,bounds)
+                if this.opacity>=1.0f && not this.rim then TabIconImage.draw g this.icon bounds
                 else
-                    use source = new Bitmap(this.size.width+2*pad,this.size.height+2*pad,PixelFormat.Format32bppArgb)
-                    using (Graphics.FromImage(source)) (fun ink -> ink.DrawIcon(this.icon,bounds))
+                    use source = new Bitmap(this.size.width+2*pad+extra,this.size.height+2*pad+extra,PixelFormat.Format32bppArgb)
+                    using (Graphics.FromImage(source)) (fun ink -> TabIconImage.draw ink this.icon bounds)
                     if this.rim then IconRim.add source (min this.size.width this.size.height)
                     let bounds = Rectangle(0,0,source.Width,source.Height)
                     use attributes = new System.Drawing.Imaging.ImageAttributes()

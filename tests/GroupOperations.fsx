@@ -474,6 +474,8 @@ let main() =
             member _.getWindowNameOverride hwnd =
                 Threading.Interlocked.Increment(&nameReads.contents) |> ignore
                 match names.TryGetValue(hwnd) with | true,name -> Some name | _ -> None
+            member _.getTabIcon _ = None
+            member _.setTabIcon(_,_) = ()
             member _.getTabColorOverride _ = None
             member _.setTabColorOverride _ = ()
             member _.getTabColor(_,_) = None
@@ -1426,17 +1428,20 @@ let main() =
                     let followerForm = forms.[handles |> List.findIndex((=)follower)]
                     for command in [ShowWindowCommands.SW_SHOWMAXIMIZED;ShowWindowCommands.SW_SHOWNOACTIVATE] do
                         onHelper(fun () -> OS().windowFromHwnd(source).showWindow(command))
+                        // Drain placement's strip/shadow refresh on the group STA before arming the
+                        // follower pause, so an async shadow sync cannot restack the owner chain mid-check.
+                        onGroup(fun group ->
+                            let top = OS().windowFromHwnd(source)
+                            let field = typeof<WindowGroup>.GetFields(flags) |> Array.find(fun field -> field.Name="placement")
+                            let cell = field.GetValue(group)
+                            cell.GetType().GetMethod("set").Invoke(cell,[|box (Some(top.bounds,top.placement,top.visibleBounds))|]) |> ignore)
+                        onGroup ignore
                         use entered = new ManualResetEventSlim(false)
                         use resume = new ManualResetEventSlim(false)
                         onHelper(fun () -> followerForm.HoldNextPositionChanged(source,entered,resume))
                         let focused = WinUserApi.GetForegroundWindow()
                         try
-                            onGroup(fun group ->
-                                let top = OS().windowFromHwnd(source)
-                                let field = typeof<WindowGroup>.GetFields(flags) |> Array.find(fun field -> field.Name="placement")
-                                let cell = field.GetValue(group)
-                                cell.GetType().GetMethod("set").Invoke(cell,[|box (Some(top.bounds,top.placement,top.visibleBounds))|]) |> ignore
-                                invoke "updatePlacements" group [||] |> ignore)
+                            onGroup(fun group -> invoke "updatePlacements" group [||] |> ignore)
                             check (entered.Wait(10000)) "Follower placement did not enter its stacking-correction phase"
                             let topmost () =
                                 let pid = Diagnostics.Process.GetCurrentProcess().Id
@@ -1836,8 +1841,13 @@ let main() =
                 let closeAllOf hwnd = Localization.tr (Strings.TabMenu.closeAllOf (OS().windowFromHwnd(hwnd).pid.exeName))
                 let alone = menuTexts handles.Head
                 check (List.head alone = Localization.tr Strings.TabMenu.newTab + "\tCtrl+Alt+N") "The tab menu does not start with New tab and its shortcut"
-                // Closing is a submenu: the tab first, with its shortcut of its own, Ctrl+Alt+W.
-                check (List.head (closeTexts handles.Head) = Localization.tr Strings.Settings.closeTab.caption + "\tCtrl+Alt+W") "Close does not start with Close tab and its shortcut"
+                // The current tab is a direct action; bulk close operations stay in their submenu.
+                let closeTabText = Localization.tr Strings.Settings.closeTab.caption + "\tCtrl+Alt+W"
+                check (List.contains closeTabText alone && not(List.contains closeTabText (closeTexts handles.Head))) "Close tab was not moved to the top level with its shortcut"
+                check (List.head (closeTexts handles.Head)=Localization.tr Strings.TabMenu.closeOthers) "Bulk close menu does not start with Close others"
+                let restoreIcon = popupItems Strings.TabMenu.tabIcon handles.Head |> List.find(fun item -> item.text=Localization.tr Strings.TabMenu.restoreTabIcon)
+                check (not(List.contains MenuFlags.MF_CHECKED restoreIcon.flags.list)) "Restore icon is marked as a selected state"
+                check (not(List.contains (Localization.tr Strings.TabMenu.chooseTabIconFile) alone)) "The icon file picker leaked into the top-level menu"
                 // Split view starts with the clicked tab's neighbour, needing no choice; it is
                 // greyed only for a tab with no other tab to take.
                 let splitFirst hwnd = onGroup(fun group ->

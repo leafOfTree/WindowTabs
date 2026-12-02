@@ -29,6 +29,8 @@ module TabShadow =
         let mutable horizontal = Array.empty<float>
         let mutable prefix = Array.empty<int>
         let mutable pixels = Array.empty<byte>
+        let mutable colMinY = Array.empty<int>
+        let mutable colMaxY = Array.empty<int>
         member _.Render(width, height, mask:byte[], padding, direction, ?allSides:bool) =
             let w = width + padding * 2
             let allSides = defaultArg allSides false
@@ -36,37 +38,49 @@ module TabShadow =
             if horizontal.Length < w*h then horizontal <- Array.zeroCreate (max (w*h) (horizontal.Length*2))
             if prefix.Length < width+1 then prefix <- Array.zeroCreate (width+1)
             if pixels.Length < w*4 then pixels <- Array.zeroCreate (w*4)
+            if colMinY.Length < w then colMinY <- Array.zeroCreate w
+            if colMaxY.Length < w then colMaxY <- Array.zeroCreate w
             Array.Clear(horizontal,0,w*h)
+            for x in 0 .. w - 1 do
+                colMinY.[x] <- h
+                colMaxY.[x] <- -1
             let sigma = float padding / 3.0
             let weights = Array.init (padding * 2 + 1) (fun i ->
                 let d = float (i - padding)
                 exp (-d * d / (2.0 * sigma * sigma)))
             let total = Array.sum weights
             let kernel = weights |> Array.map (fun v -> v / total)
-            let sample x y =
-                let sx = x - padding
-                let sy = y - padding
-                if sx < 0 || sx >= width || sy < 0 || sy >= height then 0.0
-                else
-                    let row = if direction=TabDown then height-1-sy else sy
-                    float mask.[row * width + sx] / 255.0
             let mutable solid = 0.0
             for weight in kernel do solid <- solid + weight
+            let fullSum = 255 * kernel.Length
+            let mutable globalMinY = h
+            let mutable globalMaxY = -1
             for y in padding .. padding + height - 1 do
-                let sy = y-padding
-                let row = if direction=TabDown then height-1-sy else sy
+                let sy = y - padding
+                let rowBase = (if direction=TabDown then height-1-sy else sy) * width
                 prefix.[0] <- 0
-                for x in 0..width-1 do prefix.[x+1] <- prefix.[x] + int mask.[row*width+x]
-                for x in 0 .. w - 1 do
-                    let left,right = max 0 (x-padding*2),min width (x+1)
-                    let sum = prefix.[right]-prefix.[min width left]
-                    let mutable v = if sum=255*kernel.Length then solid else 0.0
-                    // Long opaque or empty runs need no convolution. At edges,
-                    // preserve the original kernel and summation order exactly.
-                    if sum<>0 && sum<>255*kernel.Length then
-                        for k in -padding .. padding do
-                            v <- v + sample (x + k) y * kernel.[k + padding]
-                    horizontal.[y * w + x] <- v
+                for x in 0 .. width - 1 do prefix.[x+1] <- prefix.[x] + int mask.[rowBase + x]
+                if prefix.[width] > 0 then
+                    if y < globalMinY then globalMinY <- y
+                    globalMaxY <- y
+                    let rowOffset = y * w
+                    for x in 0 .. w - 1 do
+                        let left,right = max 0 (x-padding*2), min width (x+1)
+                        let sum = prefix.[right] - prefix.[min width left]
+                        if sum <> 0 then
+                            let mutable v = if sum = fullSum then solid else 0.0
+                            // Long opaque or empty runs need no convolution. At edges,
+                            // preserve the original kernel and summation order exactly.
+                            if sum <> fullSum then
+                                let kStart = max -padding (padding - x)
+                                let kEnd = min padding (padding + width - 1 - x)
+                                for k in kStart .. kEnd do
+                                    let m = mask.[rowBase + (x + k - padding)]
+                                    if m <> 0uy then
+                                        v <- v + (float m / 255.0) * kernel.[k + padding]
+                            horizontal.[rowOffset + x] <- v
+                            if y < colMinY.[x] then colMinY.[x] <- y
+                            colMaxY.[x] <- y
             let bitmap = new Bitmap(w, h, PixelFormat.Format32bppArgb)
             let data = bitmap.LockBits(Rectangle(0, 0, w, h), ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb)
             // Fade the side tails into the window junction. No bottom shadow row.
@@ -75,16 +89,29 @@ module TabShadow =
               for y in 0 .. h - 1 do
                 Array.Clear(pixels,0,w*4)
                 let fade = if allSides then 1.0 else min 1.0 (float (h - 1 - y) / float fadeHeight)
-                for x in 0 .. w - 1 do
-                    // The helper is owned by (and above) the strip; cut the tabs out.
-                    let exterior = 1.0 - sample x y
-                    if exterior>0.0 && fade>0.0 then
-                        let mutable v = 0.0
-                        for k in -padding .. padding do
-                            let sy = y + k
-                            if sy >= 0 && sy < h then
-                                v <- v + horizontal.[sy * w + x] * kernel.[k + padding]
-                        pixels.[x * 4 + 3] <- byte (Math.Round(64.0 * v * exterior * fade))
+                if fade > 0.0 && globalMaxY >= 0 && y + padding >= globalMinY && y - padding <= globalMaxY then
+                    let inMaskY = y >= padding && y < padding + height
+                    let maskRowBase =
+                        if inMaskY then (if direction=TabDown then height-1-(y-padding) else y-padding) * width
+                        else 0
+                    for x in 0 .. w - 1 do
+                        let maxY = colMaxY.[x]
+                        if maxY >= 0 && y + padding >= colMinY.[x] && y - padding <= maxY then
+                            // The helper is owned by (and above) the strip; cut the tabs out.
+                            let sx = x - padding
+                            let maskAlpha =
+                                if inMaskY && sx >= 0 && sx < width then mask.[maskRowBase + sx]
+                                else 0uy
+                            if maskAlpha < 255uy then
+                                let exterior = if maskAlpha = 0uy then 1.0 else 1.0 - float maskAlpha / 255.0
+                                let kStart = max -padding (colMinY.[x] - y)
+                                let kEnd = min padding (maxY - y)
+                                let mutable v = 0.0
+                                for k in kStart .. kEnd do
+                                    let hv = horizontal.[(y + k) * w + x]
+                                    if hv <> 0.0 then
+                                        v <- v + hv * kernel.[k + padding]
+                                pixels.[x * 4 + 3] <- byte (Math.Round(64.0 * v * exterior * fade))
                 let targetY = if direction=TabDown then h-1-y else y
                 Marshal.Copy(pixels, 0, IntPtr.Add(data.Scan0, targetY * data.Stride), w * 4)
             finally

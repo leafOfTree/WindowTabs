@@ -5,6 +5,8 @@
 Browser-style tabs for your desktop windows. Group windows from any apps and switch
 between them with a click or a shortcut.
 
+Website: [windowtabs.app](https://windowtabs.app/)
+
 [![Downloads](https://img.shields.io/github/downloads/leafoftree/windowtabs/total)](https://github.com/leafOfTree/WindowTabs/releases)
 [![Build](https://github.com/leafOfTree/WindowTabs/actions/workflows/build.yml/badge.svg)](https://github.com/leafOfTree/WindowTabs/actions/workflows/build.yml)
 
