@@ -1088,6 +1088,7 @@ let main() =
             // click brings it, its other pane with it, rather than being set in front on its own.
             do
                 use input = new Control()
+                let mutable replacedSearchRows = 0
                 let mutable filterRows = ignore
                 let mutable displayedHints : string array = [||]
                 let mutable shownGroupScope = false
@@ -1097,7 +1098,7 @@ let main() =
                     member _.showHints labels = displayedHints <- labels
                     member _.beginSearch(changed,_) = filterRows <- changed
                     member _.navigationSteps = 1,1
-                    member _.replaceRows _ = ()
+                    member _.replaceRows _ = replacedSearchRows <- replacedSearchRows+1
                     member _.show() = ()
                     member _.hide() = switcherHidden <- true
                     member _.select _ = ()
@@ -1124,6 +1125,15 @@ let main() =
                 grouped.releaseAlt()
                 check (activated.[activated.Count-1]=3n) "Alt release did not activate the selected group member"
                 activated.RemoveAt(activated.Count-1)
+                for style in ["List";"Icons";"Magic"] do
+                    let targetGroup = TaskSwitchAction(List2([TaskWindowItem(1n,None);TaskWindowItem(2n,None)]),style,view=view,activate=ignore,origin=1n,
+                        groupWindows=(fun hwnd -> if hwnd=2n then [TaskWindowItem(2n,None);TaskWindowItem(4n,None)] else []))
+                    check (targetGroup.toggleGroup(target=true) && targetGroup.selectedHwnd=2n) "T did not enter the selected target's group"
+                    targetGroup.switchPrev()
+                    check (targetGroup.selectedHwnd=4n) "Target group did not expose its other windows"
+                    check (targetGroup.toggleGroup(target=true) && targetGroup.selectedHwnd=2n) "T did not return to the parent selection"
+                    check (not(targetGroup.toggleGroup())) "G incorrectly used the selected target instead of the original window"
+                    targetGroup.switchEnd(true)
                 let mutable remembered = true
                 let resume origin backward =
                     TaskSwitchAction(List2([TaskWindowItem(9n,None);TaskWindowItem(origin,None)]),"List",view=view,activate=activated.Add,
@@ -1157,6 +1167,7 @@ let main() =
                       "Esc in hint mode should leave the current window active"
                 cancelHints.switchEnd(true)
                 let browse = TaskSwitchAction(List2([TaskWindowItem(1n,None);TaskWindowItem(2n,None)]),"List",view=view,activate=activated.Add,search=(fun () -> fun _ -> [{window=TaskWindowItem(3n,None);title="Matched";highlights=[]}]))
+                let rowsBeforeSearch = replacedSearchRows
                 let chord = SwitchSearchChord()
                 let key message vk alt = chord.Handle(message,int vk,alt,browse.enterSearch)
                 let down,up = Bemo.WindowMessages.WM_KEYDOWN,Bemo.WindowMessages.WM_KEYUP
@@ -1164,6 +1175,9 @@ let main() =
                 check (key down Keys.Q true=Some 1 && key down Keys.Q true=Some 1 && key up Keys.Q false=Some 1)
                       "A competing hotkey could receive the mapped Q press, repeat or release"
                 check (not chord.Held && (key down Keys.Q false).IsNone) "Typing Q after the shortcut remained intercepted"
+                check (replacedSearchRows=rowsBeforeSearch && browse.selectedHwnd=2n) "Entering search rebuilt the stack or reset its selection"
+                filterRows ""
+                check (browse.selectedHwnd=2n) "Empty search moved the selection to the first card"
                 browse.releaseAlt()
                 check (Seq.toList activated=[2n]) "Releasing Alt after entering search activated the browsing selection"
                 filterRows "match"
@@ -1282,6 +1296,220 @@ let main() =
                 finally
                     (mixed :> ITaskSwitchView).hide()
                     (badged :> ITaskSwitchView).hide()
+                for i,window in List.indexed windows do
+                    window.Location <- Point(100+i*30,100+i*30)
+                    window.Size <- Size(900,600)
+                    window.BackColor <- [|Color.SlateBlue;Color.Teal;Color.DarkSlateGray|].[i]
+                    window.Controls.Add(new Label(Text=window.Text,Dock=DockStyle.Fill,ForeColor=Color.White,TextAlign=ContentAlignment.MiddleCenter))
+                    window.Show()
+                settleSwitcherResize()
+                do
+                    use sample = new Bitmap(24,24)
+                    use paint = Graphics.FromImage(sample)
+                    paint.Clear(Color.Coral)
+                    let hwnd = windows.Head.Handle
+                    MagicPreviewCache.save hwnd (MagicPreviewCache.identity hwnd) sample
+                    use cached = MagicPreviewCache.load hwnd |> Option.get
+                    check (cached.GetPixel(5,5).ToArgb()=Color.Coral.ToArgb()) "Magic preview was not retained for reopening"
+                    cached.SetPixel(5,5,Color.Blue)
+                    use independent = MagicPreviewCache.load hwnd |> Option.get
+                    check (independent.GetPixel(5,5).ToArgb()=Color.Coral.ToArgb()) "Magic popup mutates the shared cached bitmap"
+                    use temporary = new Form()
+                    let expired = temporary.Handle
+                    MagicPreviewCache.save expired (MagicPreviewCache.identity expired) sample
+                    temporary.Dispose()
+                    check ((MagicPreviewCache.load expired).IsNone) "Magic retains a destroyed window preview"
+                do
+                    let many = [for _ in 1..20 -> new Form()]
+                    try
+                        let crop = MagicCardLayout.previewSource (Size(3840,2160)) (Size(268,308))
+                        use sample = new Bitmap(int(Math.Ceiling(float crop.Width)),int(Math.Ceiling(float crop.Height)))
+                        for window in many do MagicPreviewCache.save window.Handle (MagicPreviewCache.identity window.Handle) sample
+                        for window in many do
+                            match MagicPreviewCache.load window.Handle with
+                            | Some image -> image.Dispose()
+                            | None -> failwith "Ordinary Magic preview sets evict one another before reopening"
+                    finally for window in many do window.Dispose()
+                let magicCards = TaskSwitchIconView(items 12,magic=true,search=ignore,highlight=TabSearch.highlights)
+                let magicView = magicCards :> ITaskSwitchView
+                try
+                    for progress in [0.0f;0.2f;0.5f;0.7f] do
+                        check (MagicCardLayout.elevation progress=0.0f) "Magic card rises through its neighbour before sliding out"
+                        check (MagicCardLayout.stackOrder 3 ([|0.0f;progress;0.0f|] |> Array.map MagicCardLayout.elevation)=[0;1;2]) "Extracting Magic card jumps above its right neighbour"
+                    check (MagicCardLayout.extraction 0.7f=1.0f && MagicCardLayout.elevation 1.0f=1.0f) "Magic extraction and elevation do not finish in order"
+                    let startZoom,startRise,startAlpha = MagicCardPlay.progressValues 0.0f
+                    let endZoom,endRise,endAlpha = MagicCardPlay.progressValues 1.0f
+                    check (startZoom=1.0f && startRise=0.0f && startAlpha=255uy && endZoom>1.0f && endRise>0.0f && endAlpha=0uy) "Magic played card does not advance and disappear"
+                    let openBeforePlay = Application.OpenForms.Count
+                    let foregroundBeforePlay = Bemo.WinUserApi.GetForegroundWindow()
+                    MagicCardPlay.show (new Bitmap(80,120)) (PointF(200.0f,200.0f)) 1.0f
+                    check (Application.OpenForms.Count=openBeforePlay+1) "Magic play effect did not create its detached overlay"
+                    check (Bemo.WinUserApi.GetForegroundWindow()=foregroundBeforePlay) "Magic play effect steals focus from the target window"
+                    settleSwitcherResize()
+                    check (Application.OpenForms.Count=openBeforePlay) "Magic play effect leaves its overlay open"
+                    let motionValues = [|1.0f;0.0f;0.0f;0.0f|]
+                    let motionStarts = Array.copy motionValues
+                    let motionTimes = Array.zeroCreate<float> 4
+                    MagicCardLayout.retarget motionValues motionStarts motionTimes 0 1 10.0
+                    motionValues.[0] <- 0.9f
+                    motionValues.[1] <- 0.4f
+                    MagicCardLayout.retarget motionValues motionStarts motionTimes 1 2 60.0
+                    MagicCardLayout.retarget motionValues motionStarts motionTimes 2 3 110.0
+                    check (motionTimes.[0]=10.0 && motionStarts.[0]=1.0f && motionTimes.[1]=60.0) "Rapid selection restarts an unrelated outgoing card"
+                    check (MagicCardLayout.transitionValue false motionStarts.[0] (float32((270.0-motionTimes.[0])/260.0))=0.0f) "Older outgoing card misses its original settling deadline"
+                    let halfLowered = MagicCardLayout.transitionValue false 1.0f 0.5f |> MagicCardLayout.elevation
+                    check (abs(halfLowered-0.5f)<0.001f) "Outgoing Magic card drops too quickly during the extraction phase"
+                    for start in [0.2f;0.6f;0.85f;1.0f] do
+                        check (MagicCardLayout.transitionValue false start 0.0f=start && MagicCardLayout.transitionValue true start 0.0f=start) "Retargeting Magic motion jumps from the current pose"
+                        check (MagicCardLayout.transitionValue false start 1.0f=0.0f && MagicCardLayout.transitionValue true start 1.0f=1.0f) "Interrupted Magic transition does not reach its endpoint"
+                    check (MagicCardLayout.glowAmount 0.0f=0.0f && MagicCardLayout.glowAmount 1.0f=1.0f) "Magic border appears before its card moves"
+                    check (MagicCardLayout.stackOrder 5 [|0.00009f;0.0f;0.00004f;0.0f;1.0f|]=[0;1;2;3;4]) "Settled Magic cards retain stale animation depth and conceal neighbours"
+                    check (MagicCardLayout.stackOrder 4 [|0.0f;0.6f;0.4f;0.0f|]=[0;3;2;1]) "Outgoing Magic card drops behind the stack during handoff"
+                    check (MagicCardLayout.stackOrder 4 [|0.0f;0.4f;0.6f;0.0f|]=[0;3;1;2]) "Incoming Magic card and border do not advance together"
+                    check (MagicCardLayout.slideOffset 0.0f=0.0f && MagicCardLayout.slideOffset 0.5f= -8.0f && MagicCardLayout.slideOffset 1.0f= -16.0f) "Magic cards must slide continuously out to the left"
+                    check (MagicCardLayout.fanAngle 1=0.0f && MagicCardLayout.fanAngle 3=1.5f) "Small Magic hands tilt too steeply"
+                    check (MagicCardLayout.fanAngle 5<MagicCardLayout.fanAngle 9 && MagicCardLayout.fanAngle 30=7.0f) "Magic fan angles do not grow gradually within their limit"
+                    let lastOffset = MagicCardLayout.focusOffset 12 120.0f 240.0f 370.0f (Array.init 12 (fun i -> if i=11 then 1.0f else 0.0f)) 11
+                    check (lastOffset< -50.0f) "Last Magic card does not slide left like the rest of the hand"
+                    check (MagicCardLayout.cycleOffset -100.0f 0.0f= -100.0f && MagicCardLayout.cycleOffset -100.0f 0.5f= -50.0f && MagicCardLayout.cycleOffset -100.0f 1.0f=0.0f) "Magic cycle reset jumps or retains parked positions"
+                    let travel = [0.0f;-30.0f;-80.0f;-120.0f;-80.0f;-30.0f;0.0f] |> List.scan MagicCardLayout.retainedOffset 0.0f
+                    check (travel |> List.skip 4 |> List.forall((=) -120.0f)) "Previously selected Magic card returns right while its lift settles"
+                    let anchors = Array.init 12 (MagicCardLayout.restingOffset 12 120.0f 240.0f)
+                    check (anchors.[0]>0.0f && abs(anchors.[11]-1320.0f)<0.01f) "Magic fixed layout loses its outside clearance or screen bounds"
+                    check ([1..10] |> List.forall(fun i -> abs((anchors.[i+1]-anchors.[i])-(anchors.[1]-anchors.[0]))<0.01f)) "Magic first card is separated by a larger internal gap"
+                    for progress in [0.0f;0.25f;0.5f;0.75f;1.0f] do
+                        for active in [0;1;4;11] do
+                            let positions = Array.init 12 (MagicCardLayout.focusOffset 12 120.0f 240.0f 370.0f (Array.init 12 (fun i -> if i=active then progress else 0.0f)))
+                            check ([0..11] |> List.forall(fun i -> i=active || positions.[i]=0.0f)) "Magic selection gradually drags resting cards"
+                            if progress=1.0f && active<11 then
+                                let angle i = (float i/11.0*2.0-1.0)*7.0*Math.PI/180.0
+                                let right = (240.0f*float32(cos(angle active))-370.0f*float32(sin(angle active)))*0.53f
+                                let nextLeft = (-240.0f*float32(cos(angle(active+1)))-370.0f*float32(sin(angle(active+1))))*0.5f
+                                check (anchors.[active]+positions.[active]+right-(anchors.[active+1]+nextLeft)<=6.1f) "Magic selected card obscures the right neighbour, including the first two cards"
+                    let positions active progress = Array.init 10 (fun i -> MagicCardLayout.horizontalPosition 10 160.0f 1000.0f i (if i=active then progress else 0.0f))
+                    let before,after = positions 6 1.0f,positions 7 1.0f
+                    check ([0..9] |> List.filter(fun i -> i<>6 && i<>7) |> List.forall(fun i -> before.[i]=after.[i])) "Changing Magic selection moves unrelated cards"
+                    let midway = positions 7 0.5f
+                    check ([0..9] |> List.filter((<>) 7) |> List.forall(fun i -> midway.[i]=after.[i])) "Magic animation shifts the surrounding stack"
+                    let crop = MagicCardLayout.previewSource (Size(3840,2160)) (Size(240,300))
+                    check (crop.X=0.0f && crop.Y=0.0f && abs(crop.Width-240.0f/0.65f)<0.01f && abs(crop.Height-300.0f/0.65f)<0.01f) "Magic preview shrinks or centers a large window instead of taking a readable top-left crop"
+                    let smallCrop = MagicCardLayout.previewSource (Size(100,80)) (Size(240,300))
+                    check (smallCrop.Width<=100.0f && smallCrop.Height<=80.0f && abs(smallCrop.Width/smallCrop.Height-0.8f)<0.001f) "Magic preview distorts small windows or reads outside their bounds"
+                    check (SettingsCatalog.normalizeChoice "switcherStyle" "Magic"="Magic") "Magic style is not persisted"
+                    check ((SettingsCatalog.choiceLabels "switcher-style").Length=3) "Magic style is missing from shared choices"
+                    magicView.select 11
+                    use image = magicCards.Render()
+                    let picks = [for y in 0..10..image.Height-1 do for x in 0..10..image.Width-1 do match magicCards.IndexAt(Point(x,y)) with Some i -> yield i | _ -> ()]
+                    check (List.contains 11 picks) "Magic selection on later pages is not visible or clickable"
+                    check (image.GetPixel(0,0).A=0uy) "Magic background is not per-pixel transparent"
+                    check ((picks |> List.distinct).Length=12) "Magic stack does not expose every card"
+                    let rim =
+                        [for x in 0..image.Width-1 do
+                            let top = [0..image.Height/2] |> List.tryFind(fun y -> let c=image.GetPixel(x,y) in c.A>180uy && c.G>220uy && c.B>230uy && c.R<150uy)
+                            match top with Some y -> yield x,y | None -> ()] |> List.toArray
+                    check (rim.Length>Dpi.scale 100) "Magic selected rim is not bright and continuous"
+                    let _,leftY = rim.[rim.Length/4]
+                    let _,rightY = rim.[rim.Length*3/4]
+                    check (rightY-leftY>Dpi.scale 5) "Selecting the rightmost Magic card straightens its fan angle"
+                    magicView.select 0
+                    let screen = Screen.FromHandle(magicView.inputControl.Handle).WorkingArea
+                    let cardWidth = min (Dpi.scale 240) (screen.Width/3)
+                    let cardHeight = min (Dpi.scale 370) (screen.Height*2/3)
+                    let exposedLeft = Point(image.Width-Dpi.scale 50-cardWidth+Dpi.scale 30,Dpi.scale 50+cardHeight/2+Dpi.scale 60)
+                    check (magicCards.IndexAt(exposedLeft)=Some 11) "The right-hand stack exposes right edges instead of left edges"
+                    magicView.select 11
+                    image.Save(System.IO.Path.Combine(__SOURCE_DIRECTORY__,"Debug","magic-stack.png"))
+                    magicView.show()
+                    check ((magicView.inputControl :?> Form).TransparencyKey=Color.Empty) "Magic host is not transparent"
+                    use beforeSelection = magicCards.Render()
+                    magicView.select 5
+                    use moving = magicCards.Render()
+                    if SystemInformation.IsMenuAnimationEnabled then
+                        check (seq {for y in 0..3..moving.Height-1 do for x in 0..3..moving.Width-1 do yield moving.GetPixel(x,y)<>beforeSelection.GetPixel(x,y)} |> Seq.exists id)
+                              "Magic selection feedback waits for the extraction animation"
+                    for lift in [0.0f;0.1f;0.5f;1.0f] do
+                        check (MagicCardLayout.selectionGlow true lift=1.0f && MagicCardLayout.selectionGlow false lift<=0.15f) "Rapid Magic switching leaves the new target dimmer than the outgoing card"
+                    let renderClock = Diagnostics.Stopwatch.StartNew()
+                    for _ in 1..12 do
+                        let reused = magicCards.Render(target=moving)
+                        check (Object.ReferenceEquals(moving,reused)) "Magic animation reallocates its frame buffer"
+                    printfn "Magic 12-card animation render: %.2f ms/frame (12 samples, excludes compositor)" (renderClock.Elapsed.TotalMilliseconds/12.0)
+
+                    settleSwitcherResize()
+                    use settled = magicCards.Render()
+                    settled.Save(System.IO.Path.Combine(__SOURCE_DIRECTORY__,"Debug","magic-stack-settled.png"))
+                    if SystemInformation.IsMenuAnimationEnabled then
+                        let changed = seq {for y in 0..5..moving.Height-1 do for x in 0..5..moving.Width-1 do yield moving.GetPixel(x,y)<>settled.GetPixel(x,y)} |> Seq.exists id
+                        check changed "Magic selection does not animate into its raised pose"
+                    check (seq {for y in 0..5..settled.Height-1 do for x in 0..5..settled.Width-1 do let a=settled.GetPixel(x,y).A in yield a>0uy && a<255uy} |> Seq.exists id) "Magic shadows do not contain translucent pixels"
+                    magicView.beginSearch(ignore,ignore)
+                    use idleSearch = magicCards.Render()
+                    check (idleSearch.GetPixel(idleSearch.Width/2,Dpi.scale 5).A>0uy) "Magic search hides its empty input"
+                    let searchInput = controls magicView.inputControl |> Seq.pick(function :? TextBox as input -> Some input | _ -> None)
+                    searchInput.Focus() |> ignore
+                    let mutable caretPoint = Bemo.POINT()
+                    if searchInput.Focused && MagicSearchCaret.GetCaretPos(&caretPoint) then
+                        let caretLocation = magicView.inputControl.PointToClient(searchInput.PointToScreen(Point(caretPoint.X,caretPoint.Y)))
+                        use caretFrame = magicCards.Render()
+                        check (caretFrame.GetPixel(caretLocation.X,caretLocation.Y+searchInput.Font.Height/2).ToArgb()=(SettingsColors.current()).text.ToArgb()) "Magic search omits the native insertion caret"
+                    let displayName = TaskWindowDisplay.name windows.Head.Handle
+                    let searchRows = TabSearch.switcherResults [TabSearch.create windows.Head.Handle "Unrelated title" "Unrelated title" "unrelated"] displayName
+                    check (searchRows.Length=1) "Switcher search does not match the displayed application name"
+                    searchInput.Text <- displayName
+                    use markedName = magicCards.Render()
+                    let differs = seq {for y in 0..4..markedName.Height-1 do for x in 0..4..markedName.Width-1 do yield markedName.GetPixel(x,y)<>idleSearch.GetPixel(x,y)} |> Seq.exists id
+                    check differs "Magic application name search does not repaint its highlights"
+                    searchInput.Text <- "Project"
+                    use activeSearch = magicCards.Render()
+                    check (activeSearch.GetPixel(activeSearch.Width/2,Dpi.scale 5).A>0uy && activeSearch.GetPixel(Dpi.scale 5,Dpi.scale 5).A=0uy) "Magic search is missing or extends across the popup"
+                    let floating = searchInput.Parent.Parent
+                    check (activeSearch.GetPixel(floating.Left,floating.Top).A<100uy) "Magic search still has opaque square corners"
+                    check (not ((searchInput.Parent :?> SettingsSearchBox).Underlined)) "Magic search retains its bottom divider"
+                    activeSearch.Save(System.IO.Path.Combine(__SOURCE_DIRECTORY__,"Debug","magic-search.png"))
+                    searchInput.Text <- ""
+                    magicView.replaceRows []
+                    use empty = magicCards.Render()
+                    check (empty.Width>0) "Empty Magic search failed to render"
+                    settleSwitcherResize()
+                    use disappeared = magicCards.Render()
+                    let cardPixels (picture:Bitmap) = seq {for y in picture.Height/2..12..picture.Height-1 do for x in 0..12..picture.Width-1 do if picture.GetPixel(x,y).A>0uy then yield 1} |> Seq.length
+                    check (cardPixels disappeared=0) "Removed Magic search cards remain visible after their fade"
+                    if SystemInformation.IsMenuAnimationEnabled then check (cardPixels empty>0) "Magic search cards disappear without a fade"
+                    magicView.replaceRows [{window=TaskWindowItem(windows.Head.Handle,None);title=windows.Head.Text;highlights=[]}]
+                    magicView.select 0
+                    use restored = magicCards.Render()
+                    check (restored.Height=image.Height) "Magic filtering changes the popup height"
+                    settleSwitcherResize()
+                    use stableSearch = magicCards.Render()
+                    magicView.replaceRows [{window=TaskWindowItem(windows.Head.Handle,None);title=windows.Head.Text;highlights=[]}]
+                    System.Threading.Thread.Sleep 90
+                    use repeatedSearch = magicCards.Render()
+                    let opaqueSamples = [for y in stableSearch.Height/3..8..stableSearch.Height-1 do for x in 0..8..stableSearch.Width-1 do if stableSearch.GetPixel(x,y).A=255uy then yield x,y]
+                    check (opaqueSamples.Length>0 && opaqueSamples |> List.forall(fun (x,y) -> repeatedSearch.GetPixel(x,y).A=255uy)) "Unchanged Magic search results flash transparent during repaint"
+                    let mutable fadeCompletions = 0
+                    magicCards.FadeOut(fun () -> fadeCompletions <- fadeCompletions+1)
+                    if SystemInformation.IsMenuAnimationEnabled then check (fadeCompletions=0) "Magic confirmation skips its fade transition"
+                    settleSwitcherResize()
+                    check (fadeCompletions=1) "Magic fade does not finish exactly once"
+                    if SystemInformation.IsMenuAnimationEnabled then
+                        magicCards.FadeOut(fun () -> fadeCompletions <- fadeCompletions+1)
+                        magicView.hide()
+                        settleSwitcherResize()
+                        check (fadeCompletions=1) "A closed Magic popup still completes a delayed switch"
+
+                finally
+                    magicView.hide()
+                    for window in windows do
+                        window.Hide()
+                        window.Location <- Point(-20000,-20000)
+                let quickCards = TaskSwitchIconView(items 2,magic=true)
+                let quickView = quickCards :> ITaskSwitchView
+                try
+                    quickView.show()
+                    let mutable finishedQuickly = false
+                    quickCards.FadeOut(fun () -> finishedQuickly <- true)
+                    check finishedQuickly "A quick Alt+Tab still waits for the confirmation fade"
+                finally quickView.hide()
                 let three = TaskSwitchIconView(items 3)
                 let crowd = TaskSwitchIconView(items 60)
                 let wideIcons = TaskSwitchIconView(items 12,search=ignore)
@@ -1294,7 +1522,7 @@ let main() =
                     host.PerformLayout()
                     let field = controls host |> Seq.pick(function :? SettingsSearchBox as box -> Some box | _ -> None)
                     let left = host.PointToClient(field.PointToScreen(Point.Empty)).X
-                    let expected = min (Dpi.scale 768) (host.ClientSize.Width-2*Dpi.scale 20)
+                    let expected = min (Dpi.scale 360) (host.ClientSize.Width-2*Dpi.scale 20)
                     let firstRowY = host.PointToClient(field.PointToScreen(Point(0,field.Height))).Y+Dpi.scale 8
                     let hasIcon y = seq {0..host.ClientSize.Width-1} |> Seq.exists(fun x -> (wideIcons.IndexAt(Point(x,y))).IsSome)
                     check (not (hasIcon (firstRowY-1)) && hasIcon firstRowY) "The search divider needs a gap before the first icon row"
@@ -1346,6 +1574,24 @@ let main() =
                         check (shown.Length=count && (shown |> List.map(fun item -> item.HintKey))=List.ofArray labels)
                               "Replacing switcher rows left stale hints or omitted group members"
                     switcher.hide()
+                use queuedInput = new SwitchInputQueue()
+                let orderedInput = ResizeArray<int>()
+                queuedInput.Post(fun () -> orderedInput.Add 1)
+                queuedInput.Post(fun () -> orderedInput.Add 2)
+                check (orderedInput.Count=0) "Switcher input ran inside the keyboard callback"
+                Application.DoEvents()
+                check (Seq.toList orderedInput=[1;2]) "Switcher input lost rapid press/release ordering"
+                let atomicCards = TaskSwitchIconView(items 2,magic=true)
+                let atomicView = atomicCards :> ITaskSwitchView
+                try
+                    let rows = (items 2).list |> List.map(fun item -> {window=item;title="Group target";highlights=[]})
+                    atomicCards.ReplaceSelected(rows,1)
+                    use initialGroup = atomicCards.Render()
+                    atomicView.select 1
+                    use selectedGroup = atomicCards.Render()
+                    check (seq {for y in 0..4..initialGroup.Height-1 do for x in 0..4..initialGroup.Width-1 do yield initialGroup.GetPixel(x,y)=selectedGroup.GetPixel(x,y)} |> Seq.forall id)
+                          "Group replacement paints a different card before applying the requested selection"
+                finally atomicView.hide()
                 let resizing = TaskSwitchIconView(items 2)
                 let resizingView = resizing :> ITaskSwitchView
                 try
