@@ -1140,7 +1140,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                     let name hwnd = windowNameOverride.tryFind(hwnd).bind(id)
                     let entries = TabSearch.tabs name original groups |> List.filter(fun entry -> eligible.Contains entry.hwnd && entry.desktop="")
                     TabSearch.switcherResults entries
-                taskSwitchCell.set(Some(new TaskSwitcher(settingsManager, tsDesktop,search=search)))
+                taskSwitchCell.set(Some(new TaskSwitcher(settingsManager, tsDesktop,search=search,highlight=TabSearch.highlights)))
         else
             taskSwitchCell.value.iter <| fun s -> (s :> IDisposable).Dispose()
             taskSwitchCell.set(None)

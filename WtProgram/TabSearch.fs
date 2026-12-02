@@ -203,7 +203,7 @@ module TabSearch =
         |> List.map(fun (start,stop) -> start,stop-start)
 
     let switcherResults (entries:TabSearchEntry list) =
-        let rows = entries |> List.map(fun entry -> TaskWindowItem(entry.hwnd,None),entry)
+        let rows = entries |> List.map(fun entry -> TaskWindowItem(entry.hwnd,None),{entry with keywords=(TaskWindowDisplay.name entry.hwnd).ToLowerInvariant()::entry.keywords})
         fun query -> shown query rows |> List.map(fun (window,entry) ->
             { window=window; title=entry.title; highlights=highlights query entry.title })
 

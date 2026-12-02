@@ -55,6 +55,10 @@ module Strings =
                           ko="계속 실행 중입니다. 클릭하면 충돌 로그에서 자세한 내용을 볼 수 있습니다." }
 
     /// Tab context menu.
+    module MagicCards =
+        let fileExplorer = { en="File Explorer"; zh="文件资源管理器"; ja="エクスプローラー"; ar="مستكشف الملفات"; ko="파일 탐색기" }
+        let window = { en="Window"; zh="窗口"; ja="ウィンドウ"; ar="نافذة"; ko="창" }
+
     module SwitchScope =
         let group = { en="In group"; zh="组内"; ja="グループ内"; ar="داخل المجموعة"; ko="그룹 내" }
 
@@ -309,7 +313,7 @@ module Strings =
                               description={ en="Large icons in a row, or a list with full window titles."; zh="一排大图标，或显示完整窗口标题的列表。"; ja="大きなアイコンを横に並べるか、ウィンドウ タイトルを一覧で表示します。"; ar="أيقونات كبيرة في صف، أو قائمة تعرض عناوين النوافذ كاملة."; ko="큰 아이콘을 한 줄로 표시하거나, 전체 창 제목을 목록으로 표시합니다." }
                               keywords={ en="layout"; zh="布局"; ja="レイアウト"; ar="التخطيط"; ko="레이아웃 모양" } }
         let switcherShortcuts = { caption={ en="Use switcher shortcuts"; zh="使用切换器快捷键"; ja="切り替えショートカットを使う"; ar="استخدام اختصارات المبدّل"; ko="전환기 단축키 사용" }
-                                  description={ en="Press Q to search, F to show window keys, and G to toggle group view."; zh="按 Q 搜索，按 F 显示窗口选择键，按 G 切换组内视图。"; ja="Q で検索し、F でウィンドウの選択キーを表示し、G でグループ表示を切り替えます。"; ar="اضغط Q للبحث، وF لعرض مفاتيح اختيار النوافذ، وG لتبديل عرض المجموعة."; ko="Q를 눌러 검색하고, F를 눌러 창 선택 키를 표시하고, G를 눌러 그룹 보기를 전환합니다." }
+                                  description={ en="Press Q to search, F to show window keys, G for the starting window’s group, or T for the selected window’s group. Press G or T again to return."; zh="按 Q 搜索，按 F 显示窗口选择键，按 G 进入起始窗口的分组，按 T 进入选中窗口的分组；再按 G 或 T 返回。"; ja="Q で検索、F で選択キーを表示、G で開始時のウィンドウのグループ、T で選択中のウィンドウのグループを表示します。G または T を再度押すと戻ります。"; ar="اضغط Q للبحث وF لعرض مفاتيح النوافذ وG لمجموعة نافذة البداية أو T لمجموعة النافذة المحددة. اضغط G أو T مجددًا للعودة."; ko="Q로 검색하고 F로 창 선택 키를 표시합니다. G는 시작 창의 그룹, T는 선택한 창의 그룹을 엽니다. G 또는 T를 다시 누르면 돌아갑니다." }
                                   keywords={ en="Alt+Tab"; zh="Alt+Tab"; ja="Alt+Tab"; ar="Alt+Tab"; ko="Alt+Tab" } }
         let groupWindowsInSwitcher = { caption={ en="Group windows in Alt+Tab"; zh="在 Alt+Tab 中按分组显示"; ja="Alt+Tab でグループをまとめる"; ar="تجميع النوافذ في Alt+Tab"; ko="Alt+Tab에서 창 그룹화" }
                                        description={ en="Each group appears as one item, with the icon its taskbar button has."; zh="每个分组只显示一项，图标与任务栏按钮相同。"; ja="各グループを、タスク バーのボタンと同じアイコンの 1 項目として表示します。"; ar="تظهر كل مجموعة كعنصر واحد بالأيقونة نفسها التي يحملها زر شريط المهام."; ko="각 그룹을 작업 표시줄 버튼과 같은 아이콘의 항목 하나로 표시합니다." }
@@ -673,6 +677,7 @@ module Strings =
         let colorPreset = { en="Color preset"; zh="配色预设"; ja="配色プリセット"; ar="مجموعة ألوان جاهزة"; ko="색 프리셋" }
         let custom = { en="Custom"; zh="自定义"; ja="カスタム"; ar="مخصص"; ko="사용자 지정" }
         /// Switcher styles: large icons in a row, or window titles in a column.
+        let switcherMagic = { en="Magic cards"; zh="Magic 卡牌"; ja="Magic カード"; ar="بطاقات Magic"; ko="Magic 카드" }
         let switcherHorizontal = { en="Horizontal"; zh="横向"; ja="横"; ar="أفقي"; ko="가로" }
         let switcherVertical = { en="Vertical"; zh="纵向"; ja="縦"; ar="رأسي"; ko="세로" }
         /// Tab styles, in TabStyle.names order.
