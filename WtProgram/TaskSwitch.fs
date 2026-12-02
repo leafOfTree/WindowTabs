@@ -904,11 +904,14 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?search:unit -> unit, ?ma
             cg.DrawPath(rim,shell)
             let inner = Rectangle(Dpi.scale 9,Dpi.scale 9,cell-Dpi.scale 18,cardHeight-Dpi.scale 18)
             let c1,_ = colors icon
-            let mute (c:Color) = Color.FromArgb((int c.R*3+48)/5,(int c.G*3+44)/5,(int c.B*3+36)/5)
+            let mute (c:Color) =
+                let gray = (int c.R*3+int c.G*6+int c.B)/10
+                let channel value = (int value*55+gray*10)/100+7
+                Color.FromArgb(channel c.R,channel c.G,channel c.B)
             let baseColor = mute c1
-            let light c = min 255 (int c+16)
-            let dark c = int c*2/3
-            use tint = new Drawing2D.LinearGradientBrush(inner,Color.FromArgb(light baseColor.R,light baseColor.G,light baseColor.B),Color.FromArgb(dark baseColor.R,dark baseColor.G,dark baseColor.B),90.0f)
+            let light c = min 255 (int c+22)
+            let dark c = int c*3/4
+            use tint = new Drawing2D.LinearGradientBrush(inner,Color.FromArgb(light baseColor.R,light baseColor.G,light baseColor.B),Color.FromArgb(dark baseColor.R,dark baseColor.G,dark baseColor.B),45.0f)
             use inset = SettingsShapes.rounded (RectangleF(float32 inner.X,float32 inner.Y,float32 inner.Width,float32 inner.Height)) (float32(Dpi.scale 6))
             cg.FillPath(tint,inset)
             let header = Rectangle(Dpi.scale 18,Dpi.scale 18,cell-Dpi.scale 36,Dpi.scale 35)
@@ -922,8 +925,15 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?search:unit -> unit, ?ma
                     cg.FillRectangle((if i%2=0 then light else dark),x,y,max 1 (Dpi.scale 1),max 1 (Dpi.scale 1))
             let frameState = cg.Save()
             cg.SetClip(inset)
-            texture inner (cell*cardHeight/20)
+            texture inner (cell*cardHeight/16)
+            use fiber = new Pen(Color.FromArgb(10,244,232,206),float32(Dpi.scale 1))
+            for _ in 0..cell*cardHeight/280 do
+                let x,y = inner.Left+grain.Next(inner.Width),inner.Top+grain.Next(inner.Height)
+                cg.DrawLine(fiber,x,y,x+Dpi.scale(grain.Next(2,5)),y)
             cg.Restore(frameState)
+            use bevelBrush = new Drawing2D.LinearGradientBrush(inner,Color.FromArgb(85,255,246,224),Color.FromArgb(120,8,10,14),45.0f)
+            use bevel = new Pen(bevelBrush,float32(Dpi.scaleF 1.4))
+            cg.DrawPath(bevel,inset)
             // All three panels share one contour; only the outside corners are rounded.
             let cardFace = RectangleF(float32 header.X,float32 header.Y,float32 header.Width,float32(footer.Bottom-header.Top))
             use faceOutline = SettingsShapes.rounded cardFace (float32(Dpi.scale 5))
@@ -933,7 +943,7 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?search:unit -> unit, ?ma
                 use paper = new Drawing2D.LinearGradientBrush(box,Color.FromArgb(240,230,207),Color.FromArgb(219,204,175),90.0f)
                 cg.FillRectangle(paper,box)
                 texture box (box.Width*box.Height/12)
-            let preview = Rectangle(header.X,header.Bottom+Dpi.scale 2,header.Width,footer.Top-header.Bottom-Dpi.scale 4)
+            let preview = Rectangle(header.X,header.Bottom,header.Width,footer.Top-header.Bottom)
             use bg = new SolidBrush(Color.FromArgb(26,29,34))
             cg.FillRectangle(bg,preview)
             let (TaskWindowItem(hwnd,_)) = sourceWindows.[index]
@@ -950,9 +960,9 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?search:unit -> unit, ?ma
                 use fallbackFormat = new StringFormat(Alignment=StringAlignment.Center,Trimming=StringTrimming.EllipsisWord)
                 cg.DrawString(title,SettingsUi.bodyFont(),Brushes.White,RectangleF(float32(preview.X+Dpi.scale 10),float32(preview.Y+preview.Height/2+Dpi.scale 28),float32(preview.Width-Dpi.scale 20),float32(Dpi.scale 50)),fallbackFormat)
             cg.Restore(faceState)
-            use joiningEdge = new Pen(Color.FromArgb(max 18 (int baseColor.R/3),max 16 (int baseColor.G/3),max 14 (int baseColor.B/3)),float32(Dpi.scaleF 1.1))
+            use joiningEdge = new Pen(Color.FromArgb(max 18 (int baseColor.R*2/5),max 16 (int baseColor.G*2/5),max 14 (int baseColor.B*2/5)),float32(Dpi.scaleF 1.1))
             cg.DrawPath(joiningEdge,faceOutline)
-            for y in [header.Bottom;preview.Top;preview.Bottom;footer.Top] do
+            for y in [header.Bottom;footer.Top] do
                 cg.DrawLine(joiningEdge,header.Left,y,header.Right,y)
             icon |> Option.iter(fun picture -> cg.DrawImage(picture,Rectangle(header.X+Dpi.scale 5,header.Y+Dpi.scale 5,Dpi.scale 25,Dpi.scale 25)))
             let face = SettingsUi.font (SettingsUi.uiSemiboldFamily()) 11.0f FontStyle.Regular
@@ -1302,6 +1312,8 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?search:unit -> unit, ?ma
                         input.TextChanged.Add(fun _ -> refresh())
                     | _ -> for child in control.Controls do wireCaret child
                 wireCaret form
+                caretClock.Restart()
+                caretVisible <- true
             this.present()
         member this.showHints labels = hints <- labels; clearSprites(); this.present()
         member _.navigationSteps = 1,(if magic then 1 elif items.Length>columns then columns else 1)

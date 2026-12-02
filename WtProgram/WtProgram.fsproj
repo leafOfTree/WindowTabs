@@ -150,11 +150,11 @@
     <Compile Include="DesktopPlugins\InputManagerPlugin.fs" />
     <Compile Include="DesktopPlugins\NotifyIconPlugin.fs" />
     <Compile Include="DesktopPlugins\ExceptionHandlerPlugin.fs" />
-    <Compile Include="GroupEditorPreview.fs" />
     <Compile Include="TaskSwitch.fs" />
     <Compile Include="TabSearch.fs" />
     <Compile Include="CommandPalette.fs" />
     <Compile Include="SplitPanePicker.fs" />
+    <Compile Include="GroupEditorPreview.fs" />
     <Compile Include="GroupEditor.fs" />
     <Compile Include="WindowCustomizations.fs" />
     <Compile Include="Program.fs" />

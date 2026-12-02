@@ -31,7 +31,7 @@ type GroupEditorPreviews() =
         thumbnails.Remove hwnd |> ignore
     member _.Clear() = for hwnd in List.ofSeq thumbnails.Keys do release hwnd
     member _.Count = thumbnails.Count
-    member _.Update(owner:IntPtr, crop:bool, viewport:Rectangle, cards:(IntPtr * Rectangle) list, ?clips:Map<IntPtr,Rectangle>) =
+    member _.Update(owner:IntPtr, crop:bool, viewport:Rectangle, cards:(IntPtr * Rectangle) list) =
         let wanted = cards |> List.filter(fun (hwnd,r) -> r.IntersectsWith viewport && WinUserApi.IsWindow hwnd && not(WinUserApi.IsIconic hwnd))
         for hwnd in List.ofSeq thumbnails.Keys do
             if not(wanted |> List.exists(fun (h,_) -> h=hwnd)) then release hwnd
@@ -49,7 +49,7 @@ type GroupEditorPreviews() =
                 let mutable size = SIZE()
                 let projection =
                     if DwmApi.DwmQueryThumbnailSourceSize(thumb,&size)=0 then
-                        GroupEditorPreview.projection crop (Size(size.cx,size.cy)) target (clips |> Option.bind(Map.tryFind hwnd) |> Option.map(fun clip -> Rectangle.Intersect(viewport,clip)) |> Option.defaultValue viewport)
+                        GroupEditorPreview.projection crop (Size(size.cx,size.cy)) target viewport
                     else None
                 let mutable props = DWM_THUMBNAIL_PROPERTIES()
                 props.dwFlags <- 1 ||| 2 ||| 4 ||| 8
