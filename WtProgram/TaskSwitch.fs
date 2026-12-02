@@ -931,9 +931,6 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?search:unit -> unit, ?ma
                 let x,y = inner.Left+grain.Next(inner.Width),inner.Top+grain.Next(inner.Height)
                 cg.DrawLine(fiber,x,y,x+Dpi.scale(grain.Next(2,5)),y)
             cg.Restore(frameState)
-            use bevelBrush = new Drawing2D.LinearGradientBrush(inner,Color.FromArgb(85,255,246,224),Color.FromArgb(120,8,10,14),45.0f)
-            use bevel = new Pen(bevelBrush,float32(Dpi.scaleF 1.4))
-            cg.DrawPath(bevel,inset)
             // All three panels share one contour; only the outside corners are rounded.
             let cardFace = RectangleF(float32 header.X,float32 header.Y,float32 header.Width,float32(footer.Bottom-header.Top))
             use faceOutline = SettingsShapes.rounded cardFace (float32(Dpi.scale 5))
