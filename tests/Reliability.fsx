@@ -770,6 +770,13 @@ let main() =
                    Strings.Notices.restored 2 1; Strings.Notices.saved 2; Strings.Diagnostics.groupsMeaning] do
         check (Localization.all sample |> List.forall (fun label -> not (label.Contains "Windows")))
               ("Window counts and group descriptions must use the common noun for a window: "+sample.en)
+    let missingSuffixes count =
+        let text = Strings.Notices.restored 2 count
+        [text.es; text.fr; text.pt; text.it] |> List.map (fun value -> value.Split(',') |> Array.last)
+    check (missingSuffixes 1 = [" 1 no encontrada"; " 1 introuvable"; " 1 não encontrada"; " 1 non trovata"])
+          "Restore notices must use the singular for one missing window"
+    check (missingSuffixes 2 = [" 2 no encontradas"; " 2 introuvables"; " 2 não encontradas"; " 2 non trovate"])
+          "Restore notices must use the plural for two missing windows"
     let closeLabels =
         ["en","Close";"zh","关闭";"ja","閉じる";"ar","إغلاق";"ko","닫기";"zh-Hant","關閉"
          "es","Cerrar";"fr","Fermer";"de","Schließen";"pt-BR","Fechar";"it","Chiudi";"ru","Закрыть"

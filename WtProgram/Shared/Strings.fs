@@ -6003,11 +6003,11 @@ module Strings =
             { en=(if restored=1 then "Restored 1 window" else sprintf "Restored %d windows" restored)+(if missing=0 then "" else sprintf ", %d not found" missing)
               zh=(sprintf "已恢复 %d 个窗口" restored)+(if missing=0 then "" else sprintf "，%d 个未找到" missing)
               zhHant=(sprintf "已恢復 %d 個視窗" restored)+(if missing=0 then "" else sprintf "，%d 個未找到" missing);
-              es=(if restored=1 then "Se restauró 1 ventana" else sprintf "Se restauraron %d ventanas" restored)+(if missing=0 then "" else sprintf ", %d no encontradas" missing);
-              fr=(if restored=1 then "1 fenêtre restaurée" else sprintf "%d fenêtres restaurées" restored)+(if missing=0 then "" else sprintf ", %d introuvables" missing);
+              es=(if restored=1 then "Se restauró 1 ventana" else sprintf "Se restauraron %d ventanas" restored)+(if missing=0 then "" elif missing=1 then ", 1 no encontrada" else sprintf ", %d no encontradas" missing);
+              fr=(if restored=1 then "1 fenêtre restaurée" else sprintf "%d fenêtres restaurées" restored)+(if missing=0 then "" elif missing=1 then ", 1 introuvable" else sprintf ", %d introuvables" missing);
               de=(if restored=1 then "1 Fenster wiederhergestellt" else sprintf "%d Fenster wiederhergestellt" restored)+(if missing=0 then "" else sprintf ", %d nicht gefunden" missing);
-              pt=(if restored=1 then "1 janela restaurada" else sprintf "%d janelas restauradas" restored)+(if missing=0 then "" else sprintf ", %d não encontradas" missing);
-              it=(if restored=1 then "1 finestra ripristinata" else sprintf "%d finestre ripristinate" restored)+(if missing=0 then "" else sprintf ", %d non trovate" missing);
+              pt=(if restored=1 then "1 janela restaurada" else sprintf "%d janelas restauradas" restored)+(if missing=0 then "" elif missing=1 then ", 1 não encontrada" else sprintf ", %d não encontradas" missing);
+              it=(if restored=1 then "1 finestra ripristinata" else sprintf "%d finestre ripristinate" restored)+(if missing=0 then "" elif missing=1 then ", 1 non trovata" else sprintf ", %d non trovate" missing);
               ru=(if restored=1 then "Восстановлено 1 окно" else sprintf "Восстановлено окон: %d" restored)+(if missing=0 then "" else sprintf ", не найдено: %d" missing);
               hi=(sprintf "%d विंडो बहाल की गईं" restored)+(if missing=0 then "" else sprintf ", %d नहीं मिलीं" missing);
               id=(sprintf "%d jendela dipulihkan" restored)+(if missing=0 then "" else sprintf ", %d tidak ditemukan" missing);

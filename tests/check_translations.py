@@ -8,10 +8,11 @@ import sys
 SHARED = Path(__file__).resolve().parents[1] / "WtProgram" / "Shared"
 CATALOG = SHARED / "Strings.fs"
 TOKENS = re.compile(
-    r'//[^\n]*|"(?:\\.|[^"\\])*"|\bLocalization\s*\.\s*literal\b'
+    r'\(\*|//[^\n]*|"(?:\\.|[^"\\])*"|\bLocalization\s*\.\s*literal\b'
     r'|\blet\s+(?:private\s+)?(\w+)|\b(\w+)\s*=(?!=)|[{}]|[^\s]',
     re.DOTALL,
 )
+COMMENT_DELIMITERS = re.compile(r'\(\*|\*\)')
 
 
 def check(source, languages):
@@ -21,13 +22,25 @@ def check(source, languages):
     field = None
     line = 1
     end = 0
-    for match in TOKENS.finditer(source):
+    while match := TOKENS.search(source, end):
         line += source.count("\n", end, match.start())
         token = match[0]
         end = match.end()
-        if token.startswith("//"):
+        if token == "(*":
+            depth = 1
+            for delimiter in COMMENT_DELIMITERS.finditer(source, end):
+                depth += 1 if delimiter[0] == "(*" else -1
+                if not depth:
+                    end = delimiter.end()
+                    break
+            else:
+                end = len(source)
+            token = source[match.start():end]
+        if token.startswith(("//", "(*")):
             if "TODO(l10n)" in token:
                 findings.append((line, entry, "pending translation review"))
+        elif token == "(" and field:
+            pass  # Grouping parentheses do not supply the field value.
         elif token.startswith("Localization"):
             findings.append((line, entry, "English fallback for " + ", ".join(languages)))
         elif match[1]:
