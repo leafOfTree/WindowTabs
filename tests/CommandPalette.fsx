@@ -1032,7 +1032,7 @@ let main() =
         // longer: the group in front is what the palette was opened over.
         // Every translation of a name outranks a description, even after that command was used.
         try
-            for language in ["en";"zh";"ja";"ar";"ko"] do
+            for language,_,_ in Localization.languages do
                 Localization.setPreference language
                 let entries = (CommandPalette.actionsPage active).entries
                 let edit = entries |> List.find(fun entry -> entry.title=tr Strings.Settings.editGroups.caption)

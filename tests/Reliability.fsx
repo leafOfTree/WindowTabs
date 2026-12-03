@@ -752,7 +752,7 @@ let main() =
            && TabStyle.serialize FloatingTabs="floating")
         "Floating tabs are not stored as floating, or an earlier beta's choice of them was lost"
     check (SettingsCatalog.normalizeChoice "alignment" "invalid"="Center") "Invalid choice was not normalized"
-    check (SettingsCatalog.normalizeChoice "language" "fr"="system") "Unknown language was not normalized"
+    check (SettingsCatalog.normalizeChoice "language" "xx"="system") "Unknown language was not normalized"
     // File icons must resolve for paths outside the ANSI code page (SHGetFileInfo is called as Unicode).
     let unicodeDir = IO.Path.Combine(__SOURCE_DIRECTORY__,"Debug","图标 アイコン")
     IO.Directory.CreateDirectory(unicodeDir) |> ignore
@@ -761,9 +761,25 @@ let main() =
     let fileIcon = Win32Helper.GetFileIcon(unicodeExe)
     check (AppIcons.HasOwnIcon unicodeExe && not (AppIcons.IsGenericIcon fileIcon)) "File icon lost for a non-ASCII path"
     WinUserApi.DestroyIcon(fileIcon) |> ignore
-    for code,expected in ["en","Close";"zh","关闭";"ja","閉じる";"ar","إغلاق";"ko","닫기"] do
+    let windowCount = Strings.TabSearch.windows
+    for count,ru,uk,pl in [1,"1 окно","1 вікно","1 okno"; 2,"2 окна","2 вікна","2 okna"
+                           12,"12 окон","12 вікон","12 okien"; 21,"21 окно","21 вікно","21 okien"] do
+        let label = windowCount count
+        check (label.ru=ru && label.uk=uk && label.pl=pl) (sprintf "Incorrect window count at %d" count)
+    check (Localization.all (windowCount 2) |> List.forall (fun label -> not (label.Contains "Windows")))
+          "Window counts must use the common noun for a window"
+    let closeLabels =
+        ["en","Close";"zh","关闭";"ja","閉じる";"ar","إغلاق";"ko","닫기";"zh-Hant","關閉"
+         "es","Cerrar";"fr","Fermer";"de","Schließen";"pt-BR","Fechar";"it","Chiudi";"ru","Закрыть"
+         "hi","बंद करें";"id","Tutup";"vi","Đóng";"tr","Kapat";"pl","Zamknij";"nl","Sluiten";"th","ปิด";"uk","Закрити"]
+    check (List.map fst closeLabels |> Set.ofList = (Localization.languages |> Array.map (fun (code,_,_) -> code) |> Set.ofArray))
+          "The language picker and the catalog disagree"
+    for code,expected in closeLabels do
         Localization.setPreference code
         check (Localization.plain Strings.TabMenu.close=expected) ("Language override ignored: "+code)
+        let instructions = Localization.plain Strings.Workspaces.help
+        for button in [Strings.Workspaces.saveCurrent; Strings.Workspaces.restoreSelected] do
+            check (instructions.Contains(Localization.plain button)) ("Workspace help uses a different button name: "+code)
         let parts = (Localization.plain Strings.General.settingsImportFiles).Split('|')
         check (parts.Length=4 && parts.[1]="*.json;*.txt" && parts.[3]="*.*") ("Invalid settings import filter: "+code)
         use toggle = new SettingsIconButton(WindowDetailsIcon,"",toggle=true)
@@ -779,12 +795,15 @@ let main() =
         for code,_,_ in Localization.languages do
             thread.CurrentUICulture <- Globalization.CultureInfo.GetCultureInfo(code)
             check (Localization.current()=code) ("Follow Windows missed "+code)
+        for name,expected in ["zh-TW","zh-Hant";"zh-HK","zh-Hant";"zh-CN","zh";"zh-SG","zh";"pt-PT","pt-BR";"fr-CA","fr";"fi-FI","en"] do
+            thread.CurrentUICulture <- Globalization.CultureInfo.GetCultureInfo(name)
+            check (Localization.current()=expected) ("Incorrect regional language for "+name)
     finally thread.CurrentUICulture <- savedCulture
     // Arabic is shown inside a right-to-left embedding; parsed and saved values stay unmarked.
     Localization.setPreference "ar"
     check (tr Strings.TabMenu.close="\u202Bإغلاق\u202C") "Arabic text must read right to left"
     check ((Localization.plain Strings.TabMenu.taskbarIconFiles).EndsWith("|*.*")) "File filter must not carry direction marks"
-    Localization.setPreference "fr"
+    Localization.setPreference "xx"
     check (tr Strings.TabMenu.close="Close") "Unsupported language must fall back to English"
     Localization.setPreference "system"
     // A text is either empty in every language or translated in every language.
@@ -799,6 +818,7 @@ let main() =
     check (SettingsCatalog.all |> List.exists(fun item -> SettingsCatalog.matches "السمة" item)) "Settings search ignores Arabic"
     check (SettingsCatalog.all |> List.exists(fun item -> SettingsCatalog.matches "테마" item)) "Settings search ignores Korean"
     let found query = SettingsCatalog.all |> List.filter (SettingsCatalog.matches query) |> List.map(fun item -> item.id)
+    check (List.contains "palette-preset" (found "預設")) "Traditional Chinese search missed a color preset"
     for query in ["autostart";"自启动";"スタートアップ";"자동 시작";"runAtStartup"] do
         check (List.contains "launch-at-sign-in" (found query)) ("Search keyword missed: "+query)
     // Keywords are synonyms of the setting's own name.

@@ -154,7 +154,7 @@ module SettingsCatalog =
         | "theme" -> [Strings.Appearance.system;Strings.Appearance.light;Strings.Appearance.dark]
         | "language" ->
             Strings.SettingsWindow.followWindows ::
-                [for _,name,_ in Localization.languages -> { en=name; zh=name; ja=name; ar=name; ko=name }]
+                [for _,name,_ in Localization.languages -> Localization.literal name]
         | "restore-session" -> [Strings.General.sessionOff;Strings.General.sessionWindows;Strings.General.sessionApps]
         | "tab-alignment" -> alignmentLabels false
         | "tab-position" -> [Strings.TabMenu.top;Strings.Common.left;Strings.Common.right]
@@ -249,7 +249,12 @@ module SettingsCatalog =
         ([item.text.caption;item.text.keywords;searchContext item] |> List.collect Localization.all) @ [storageKey item]
         |> List.filter((<>) "")
     let private terms (query:string) = query.Split([|' ';'\t'|],StringSplitOptions.RemoveEmptyEntries)
-    let private contains term text = matchRanges term text |> Array.isEmpty |> not
+    /// Filtering checks every language. Collect highlight ranges only when drawing the result.
+    let private contains (term:string) (text:string) =
+        let rec find index =
+            index <= text.Length-term.Length &&
+                (String.Compare(text,index,term,0,term.Length,StringComparison.CurrentCultureIgnoreCase)=0 || find (index+1))
+        term.Length>0 && find 0
     let private inDescription term item = Localization.all item.text.description |> List.exists (contains term)
     /// Every term in the caption, keywords, page name or settings-file key, in any language, or
     /// in the description.
