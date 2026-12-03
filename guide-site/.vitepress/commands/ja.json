@@ -1,0 +1,478 @@
+[
+    {
+        "id":  "next-tab",
+        "category":  "TabCommands",
+        "name":  "次のタブに切り替え",
+        "description":  "このグループで次のタブのウィンドウを表示します。",
+        "keywords":  "ホットキー"
+    },
+    {
+        "id":  "previous-tab",
+        "category":  "TabCommands",
+        "name":  "前のタブに切り替え",
+        "description":  "このグループで前のタブのウィンドウを表示します。",
+        "keywords":  "ホットキー"
+    },
+    {
+        "id":  "last-used-tab",
+        "category":  "TabCommands",
+        "name":  "最後に使ったタブに切り替え",
+        "description":  "現在のタブと直前に使ったタブを切り替えます。",
+        "keywords":  "ホットキー 最近 戻る 交互"
+    },
+    {
+        "id":  "search-tabs",
+        "category":  "TabCommands",
+        "name":  "ウィンドウを切り替え",
+        "description":  "タイトルやアプリ名でウィンドウを探して切り替えます。",
+        "keywords":  "検索"
+    },
+    {
+        "id":  "command-palette",
+        "category":  "TabCommands",
+        "name":  "コマンドパレット",
+        "description":  "名前でコマンドや設定を実行します。",
+        "keywords":  "アクション 検索"
+    },
+    {
+        "id":  "new-tab",
+        "category":  "TabCommands",
+        "name":  "新しいタブ",
+        "description":  "現在のタブのアプリをもう一度起動します。",
+        "keywords":  "新しいウィンドウ"
+    },
+    {
+        "id":  "close-tab",
+        "category":  "TabCommands",
+        "name":  "タブを閉じる",
+        "description":  "前面のタブのウィンドウを閉じます。",
+        "keywords":  "ウィンドウを閉じる"
+    },
+    {
+        "id":  "rename-tab",
+        "category":  "TabCommands",
+        "name":  "タブの名前を変更",
+        "description":  "タブ上で名前を編集します。空にするとウィンドウ自身のタイトルに戻ります。",
+        "keywords":  "タブ"
+    },
+    {
+        "id":  "reset-tab-name",
+        "category":  "TabCommands",
+        "name":  "タブ名をリセット",
+        "description":  "タブはウィンドウのタイトルに再び従います。",
+        "keywords":  "タブ"
+    },
+    {
+        "id":  "pin-tab",
+        "category":  "TabCommands",
+        "name":  "タブを固定",
+        "description":  "固定したタブは先頭に並び、閉じるボタンの代わりにピンを表示します。まとめて閉じるときも残ります。",
+        "keywords":  "固定 固定解除 ピン留め"
+    },
+    {
+        "id":  "tab-color",
+        "category":  "TabCommands",
+        "name":  "タブの色…",
+        "description":  "前面のタブにパレットの色を付けるか、解除します。",
+        "keywords":  "色 カラー"
+    },
+    {
+        "id":  "custom-tab-color",
+        "category":  "TabCommands",
+        "name":  "タブの色をカスタム…",
+        "description":  "前面のタブに好きな色を付けます。",
+        "keywords":  "色 カラー"
+    },
+    {
+        "id":  "remember-tab-color",
+        "category":  "TabCommands",
+        "name":  "このアプリのタブの色を記憶",
+        "description":  "アプリの新しいウィンドウにもこの色を使います。もう一度実行すると忘れます。",
+        "keywords":  "色 カラー"
+    },
+    {
+        "id":  "remember-group-color",
+        "category":  "TabCommands",
+        "name":  "このグループのタブの色を記憶",
+        "description":  "グループのすべてのタブにこの色を使います。アプリをまたぐグループやドラッグで作ったグループが対象。もう一度実行すると忘れます。",
+        "keywords":  "色 カラー"
+    },
+    {
+        "id":  "clear-tab-color",
+        "category":  "TabCommands",
+        "name":  "タブの色を解除",
+        "description":  "前面のタブの色と、そのアプリに記憶した色を解除します。",
+        "keywords":  "色 カラー"
+    },
+    {
+        "id":  "move-tab-left",
+        "category":  "TabCommands",
+        "name":  "タブを左へ移動",
+        "description":  "1 つ分。タブが横にあるときは上へ。",
+        "keywords":  "並べ替え 上"
+    },
+    {
+        "id":  "move-tab-right",
+        "category":  "TabCommands",
+        "name":  "タブを右へ移動",
+        "description":  "1 つ分。タブが横にあるときは下へ。",
+        "keywords":  "並べ替え 下"
+    },
+    {
+        "id":  "new-group",
+        "category":  "GroupCommands",
+        "name":  "新しいグループ",
+        "description":  "開いているウィンドウを選んで、新しいタブグループを作ります。",
+        "keywords":  "ウィンドウを結合"
+    },
+    {
+        "id":  "add-existing-window",
+        "category":  "GroupCommands",
+        "name":  "既存のウィンドウを追加",
+        "description":  "開いているウィンドウを選び、現在のタブグループに追加します。",
+        "keywords":  "ウィンドウを結合"
+    },
+    {
+        "id":  "sort-tabs",
+        "category":  "TabCommands",
+        "name":  "アプリとタイトル順に並べ替え",
+        "description":  "このグループのタブをアプリ別に並べ、同じアプリ内ではウィンドウタイトル順に並べます。",
+        "keywords":  "並べ替え"
+    },
+    {
+        "id":  "close-other-tabs",
+        "category":  "TabCommands",
+        "name":  "他のタブを閉じる",
+        "description":  "グループの他のウィンドウを、固定したタブを除いてすべて閉じます。",
+        "keywords":  "タブ"
+    },
+    {
+        "id":  "close-tabs-after",
+        "category":  "TabCommands",
+        "name":  "右側のタブを閉じる",
+        "description":  "前面のタブより後ろのウィンドウを、固定したタブを除いてすべて閉じます。タブが横にあるときは下側。",
+        "keywords":  "タブ 右 下 後ろ"
+    },
+    {
+        "id":  "close-app-tabs",
+        "category":  "TabCommands",
+        "name":  "このアプリのタブをすべて閉じる",
+        "description":  "グループ内で、前面のタブのアプリのウィンドウを、固定したタブを除いてすべて。",
+        "keywords":  "タブ"
+    },
+    {
+        "id":  "close-all-tabs",
+        "category":  "TabCommands",
+        "name":  "すべてのタブを閉じる",
+        "description":  "グループのウィンドウを、固定したタブを除いてすべて閉じます。",
+        "keywords":  "タブ"
+    },
+    {
+        "id":  "detach-tab",
+        "category":  "TabCommands",
+        "name":  "タブを新しいグループへ",
+        "description":  "タブを単独で取り出します。デスクトップへドラッグするのと同じです。",
+        "keywords":  "分離 グループ解除"
+    },
+    {
+        "id":  "ungroup-tabs",
+        "category":  "GroupCommands",
+        "name":  "このグループを解除",
+        "description":  "手前のタブ以外を、それぞれ単独で取り出します。1 つずつデスクトップへドラッグするのと同じです。",
+        "keywords":  "グループ解除 分離 すべて 取り出す"
+    },
+    {
+        "id":  "group-app",
+        "category":  "GroupCommands",
+        "name":  "このアプリのウィンドウをまとめる",
+        "description":  "手前のアプリのウィンドウを、ほかのグループにあるものも単独のものも、すべてこのグループに入れます。",
+        "keywords":  "結合 まとめる 集める ウィンドウ"
+    },
+    {
+        "id":  "edit-groups",
+        "category":  "GroupCommands",
+        "name":  "グループを編集…",
+        "description":  "グループ間でタブを移動したり、グループごとまとめたりできます。保存すると変更が反映されます。",
+        "keywords":  "グループ エディター レイアウト 整理"
+    },
+    {
+        "id":  "move-tab-to-group",
+        "category":  "TabCommands",
+        "name":  "タブをグループへ移動…",
+        "description":  "現在のタブの移動先を選びます。各グループは先頭のタブ名で表示されます。",
+        "keywords":  "参加 結合"
+    },
+    {
+        "id":  "group-icons-only",
+        "category":  "GroupCommands",
+        "name":  "アイコンのみ表示（このグループ）",
+        "description":  "もう一度実行するとタイトルが戻ります。",
+        "keywords":  "タイトル コンパクト"
+    },
+    {
+        "id":  "group-tab-position",
+        "category":  "GroupCommands",
+        "name":  "タブを配置（このグループ）…",
+        "description":  "このグループのみ。設定は新しいグループに適用されます。",
+        "keywords":  "移動 上 左 右"
+    },
+    {
+        "id":  "group-always-on-top",
+        "category":  "GroupCommands",
+        "name":  "ウィンドウまたはグループを最前面に固定",
+        "description":  "現在のウィンドウまたはグループを最前面に表示します。もう一度実行すると解除できます。",
+        "keywords":  "最前面 ウィンドウの動作"
+    },
+    {
+        "id":  "group-keep-window-sizes",
+        "category":  "GroupCommands",
+        "name":  "各ウィンドウのサイズと位置を保持",
+        "description":  "タブを切り替えると、各ウィンドウがそれぞれのサイズと位置で表示されます。",
+        "keywords":  "独立ウィンドウ ウィンドウの動作"
+    },
+    {
+        "id":  "group-inactive-off-screen",
+        "category":  "GroupCommands",
+        "name":  "グループ内の非アクティブなウィンドウを画面外に置く",
+        "description":  "非アクティブなウィンドウを画面外に移し、透明なウィンドウ越しに見えないようにします。",
+        "keywords":  "ウィンドウの動作"
+    },
+    {
+        "id":  "group-tab-alignment",
+        "category":  "GroupCommands",
+        "name":  "タブを揃える（このグループ）…",
+        "description":  "このグループのみ。設定は新しいグループに適用されます。",
+        "keywords":  "移動 配置 中央"
+    },
+    {
+        "id":  "group-auto-hide",
+        "category":  "GroupCommands",
+        "name":  "タブを自動的に隠す（このグループ）…",
+        "description":  "このグループのみ。設定は新しいグループに適用されます。",
+        "keywords":  "折りたたみ"
+    },
+    {
+        "id":  "combine-group-taskbar-icons",
+        "category":  "GroupCommands",
+        "name":  "タスクバーアイコンをまとめる（このグループ）",
+        "description":  "このグループのみ。設定は新しいグループに適用されます。",
+        "keywords":  "結合 タスクバー"
+    },
+    {
+        "id":  "change-group-icon",
+        "category":  "GroupCommands",
+        "name":  "タスクバーアイコンを変更…",
+        "description":  "タスクバーアイコンをまとめたグループ用。",
+        "keywords":  "画像 ピクチャ"
+    },
+    {
+        "id":  "restore-group-icon",
+        "category":  "GroupCommands",
+        "name":  "タスクバーアイコンを元に戻す",
+        "description":  "タスクバーアイコンをまとめたグループ用。",
+        "keywords":  "既定 画像"
+    },
+    {
+        "id":  "tabs-for-app",
+        "category":  "GroupCommands",
+        "name":  "このアプリでタブを使う",
+        "description":  "前面のウィンドウのアプリでタブをオン／オフにします。",
+        "keywords":  "有効 無効 アプリ"
+    },
+    {
+        "id":  "auto-group-app",
+        "category":  "GroupCommands",
+        "name":  "このアプリを自動グループ化",
+        "description":  "このアプリで開いたウィンドウを自動でまとめます。",
+        "keywords":  "アプリ グループ化"
+    },
+    {
+        "id":  "number-shortcut-for-app",
+        "category":  "GroupCommands",
+        "name":  "このアプリのタブを番号で切り替え",
+        "description":  "このアプリで数字のショートカットを使い、指定した位置のタブを表示します。",
+        "keywords":  "数字 アプリ"
+    },
+    {
+        "id":  "tab-shortcuts-for-app",
+        "category":  "GroupCommands",
+        "name":  "このアプリでタブのショートカットを使う",
+        "description":  "オフにすると、Ctrl+Tab などのタブショートカットをこのアプリが処理します。",
+        "keywords":  "除外 ブラックリスト アプリ キー"
+    },
+    {
+        "id":  "mouse-gestures-for-app",
+        "category":  "GroupCommands",
+        "name":  "このアプリでジェスチャーを使う",
+        "description":  "オフにすると、右クリックと右ドラッグをこのアプリが処理します。このアプリでは共通のジェスチャーも無効になります。",
+        "keywords":  "マウスジェスチャー 除外 右クリック"
+    },
+    {
+        "id":  "split-next",
+        "category":  "SplitCommands",
+        "name":  "次のタブと分割表示",
+        "description":  "手前のタブとその次のタブを左右に並べます。",
+        "keywords":  "分割 ペイン"
+    },
+    {
+        "id":  "split-pick-right",
+        "category":  "SplitCommands",
+        "name":  "右側にウィンドウを配置…",
+        "description":  "開いているウィンドウを選び、現在のウィンドウの右に配置します。",
+        "keywords":  "分割 ペイン"
+    },
+    {
+        "id":  "split-pick-below",
+        "category":  "SplitCommands",
+        "name":  "下側にウィンドウを配置…",
+        "description":  "開いているウィンドウを選び、現在のウィンドウの下に配置します。",
+        "keywords":  "分割 ペイン"
+    },
+    {
+        "id":  "split-pick-left",
+        "category":  "SplitCommands",
+        "name":  "左側にウィンドウを配置…",
+        "description":  "開いているウィンドウを選び、現在のウィンドウの左に配置します。",
+        "keywords":  "分割 ペイン"
+    },
+    {
+        "id":  "split-pick-above",
+        "category":  "SplitCommands",
+        "name":  "上側にウィンドウを配置…",
+        "description":  "開いているウィンドウを選び、現在のウィンドウの上に配置します。",
+        "keywords":  "分割 ペイン"
+    },
+    {
+        "id":  "split-focus-left",
+        "category":  "SplitCommands",
+        "name":  "左のペインにフォーカス",
+        "description":  "現在のペインの左にあるペインでキーボード入力できるようにします。",
+        "keywords":  "分割 ペイン"
+    },
+    {
+        "id":  "split-focus-right",
+        "category":  "SplitCommands",
+        "name":  "右のペインにフォーカス",
+        "description":  "現在のペインの右にあるペインでキーボード入力できるようにします。",
+        "keywords":  "分割 ペイン"
+    },
+    {
+        "id":  "split-focus-up",
+        "category":  "SplitCommands",
+        "name":  "上のペインにフォーカス",
+        "description":  "現在のペインの上にあるペインでキーボード入力できるようにします。",
+        "keywords":  "分割 ペイン"
+    },
+    {
+        "id":  "split-focus-down",
+        "category":  "SplitCommands",
+        "name":  "下のペインにフォーカス",
+        "description":  "現在のペインの下にあるペインでキーボード入力できるようにします。",
+        "keywords":  "分割 ペイン"
+    },
+    {
+        "id":  "split-focus-other",
+        "category":  "SplitCommands",
+        "name":  "次のペインにフォーカス",
+        "description":  "ペインを順に巡ります。しまわれたペインは元に戻します。",
+        "keywords":  "分割 ペイン"
+    },
+    {
+        "id":  "split-swap",
+        "category":  "SplitCommands",
+        "name":  "ペインを入れ替え",
+        "description":  "フォーカスしているペインの分割の両側を入れ替えます。",
+        "keywords":  "分割 ペイン"
+    },
+    {
+        "id":  "split-equalize",
+        "category":  "SplitCommands",
+        "name":  "均等に分割",
+        "description":  "フォーカスしているペインの分割の両側を同じ広さにします。",
+        "keywords":  "分割 ペイン"
+    },
+    {
+        "id":  "split-turn",
+        "category":  "SplitCommands",
+        "name":  "分割の向きを切り替え",
+        "description":  "左右を上下に、またその逆に切り替えます。",
+        "keywords":  "分割 ペイン"
+    },
+    {
+        "id":  "split-close-pane",
+        "category":  "SplitCommands",
+        "name":  "ペインを閉じる",
+        "description":  "フォーカスしているペインを分割から外し、隣のペインがその場所を使います。ウィンドウはタブとして残ります。",
+        "keywords":  "分割 ペイン"
+    },
+    {
+        "id":  "split-end",
+        "category":  "SplitCommands",
+        "name":  "分割表示を終了",
+        "description":  "すべてのウィンドウをタブに戻します。",
+        "keywords":  "分割 ペイン"
+    },
+    {
+        "id":  "save-workspace",
+        "category":  "WorkspaceCommands",
+        "name":  "ワークスペースを保存",
+        "description":  "現在のウィンドウ、グループ、位置を新しいワークスペースに保存します。",
+        "keywords":  "ワークスペース 配置"
+    },
+    {
+        "id":  "restore-workspace",
+        "category":  "WorkspaceCommands",
+        "name":  "ワークスペースを復元",
+        "description":  "最後に保存または復元したワークスペースを復元します。",
+        "keywords":  "ワークスペース 配置"
+    },
+    {
+        "id":  "restore-workspace-named",
+        "category":  "WorkspaceCommands",
+        "name":  "ワークスペースを復元…",
+        "description":  "保存したワークスペースを選び、ウィンドウと配置を復元します。",
+        "keywords":  "配置"
+    },
+    {
+        "id":  "delete-workspace",
+        "category":  "WorkspaceCommands",
+        "name":  "ワークスペースを削除…",
+        "description":  "削除するワークスペースを選びます。",
+        "keywords":  "削除 配置"
+    },
+    {
+        "id":  "swap-tab-colors",
+        "category":  "SettingsCommands",
+        "name":  "アクティブと非アクティブのタブの色を入れ替え",
+        "description":  "前面のタブをほかより明るく、またはその逆にします。",
+        "keywords":  "色 カラー"
+    },
+    {
+        "id":  "reset-tab-colors",
+        "category":  "SettingsCommands",
+        "name":  "タブの配色をリセット",
+        "description":  "選んだプリセット本来の色に戻します。",
+        "keywords":  "色 カラー"
+    },
+    {
+        "id":  "open-settings",
+        "category":  "SettingsCommands",
+        "name":  "設定を開く",
+        "description":  "WindowTabs の設定を開き、外観やショートカット、アプリのルールを変更します。",
+        "keywords":  "環境設定 オプション"
+    },
+    {
+        "id":  "refresh-windows",
+        "category":  "AppCommands",
+        "name":  "ウィンドウを再スキャン",
+        "description":  "見落とされたウィンドウをグループに入れます。",
+        "keywords":  "更新 再読み込み"
+    },
+    {
+        "id":  "exit",
+        "category":  "AppCommands",
+        "name":  "WindowTabs を終了",
+        "description":  "すべてのウィンドウが元の枠に戻ります。",
+        "keywords":  "終了"
+    }
+]

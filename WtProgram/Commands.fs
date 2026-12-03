@@ -478,7 +478,7 @@ module Commands =
         plain "clear-tab-color" Strings.Commands.clearTabColor TabCommands hasGroup clearTabColor
         plain "move-tab-left" Strings.Commands.moveTabLeft TabCommands hasOtherTabs (onTab(fun g hwnd -> g.run(MoveTab(hwnd,-1))))
         plain "move-tab-right" Strings.Commands.moveTabRight TabCommands hasOtherTabs (onTab(fun g hwnd -> g.run(MoveTab(hwnd,1))))
-        { plain "new-group" { caption=Strings.GroupEditor.newGroup; description=Strings.GroupEditor.newGroup; keywords=Strings.Commands.addExisting.keywords } GroupCommands always (fun owner ->
+        { plain "new-group" { caption=Strings.GroupEditor.newGroup; description=Strings.Commands.newGroupDescription; keywords=Strings.Commands.addExisting.keywords } GroupCommands always (fun owner ->
               let entries = Services.program.windowCandidates None
               let prompt = tr Strings.GroupEditor.newGroup
               match Services.tryGet<ISplitPanePicker>() with

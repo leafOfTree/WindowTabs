@@ -1,0 +1,55 @@
+:root {
+  scrollbar-gutter: stable;
+  --vp-font-family-base: "Segoe UI", system-ui, sans-serif;
+  --vp-c-brand-1: #006cb5;
+  --vp-c-brand-2: #0078d4;
+  --guide-body: #50545b;
+  --guide-emphasis: #494d54;
+}
+.dark {
+  --vp-c-brand-1: #78beef;
+  --vp-c-brand-2: #58a9e2;
+  --guide-body: #c2c4ca;
+  --guide-emphasis: #dcdde2;
+}
+.vp-doc :is(p, li, td) { color: var(--guide-body); }
+.vp-doc :is(p, li, td) strong {
+  color: var(--guide-emphasis);
+  font-weight: 700;
+  font-synthesis-weight: auto;
+}
+.vp-doc :is(p, li, td) a strong { color: inherit; }
+.vp-doc a:not(.header-anchor) {
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: 3px;
+}
+.vp-doc a:not(.header-anchor):is(:hover, :focus-visible) { text-decoration-color: currentColor; }
+.drag-demo { margin: 20px 0; }
+.drag-demo video { display: block; width: 100%; height: auto; border-radius: 12px; }
+.drag-demo figcaption { margin-block-start: 8px; font-size: 14px; color: var(--vp-c-text-2); }
+[dir=rtl] .vp-doc code { direction: ltr; unicode-bidi: isolate; }
+.guide-next {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 12px;
+  margin-block: 18px;
+}
+.vp-doc .guide-next a {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 18px 20px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 12px;
+  color: var(--vp-c-text-1);
+  text-decoration: none;
+}
+.guide-next span { color: var(--vp-c-text-2); font-size: 14px; font-weight: 400; line-height: 1.6; }
+.vp-doc .guide-next a:is(:hover, :focus-visible) { background: var(--vp-c-bg-soft); border-color: var(--vp-c-brand-1); }
+
+/* The dialog already provides a localized reset button. */
+#localsearch-input::-webkit-search-cancel-button { display: none; }
+.clear-button .vpi-delete {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 6 12 12M18 6 6 18' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+}

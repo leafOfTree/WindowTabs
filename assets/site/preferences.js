@@ -1,4 +1,5 @@
 const translations = {
+  "Docs": ["文档", "ガイド", "가이드", "الدليل"],
   "Browser-style tabs for your desktop windows": [
     "像切换浏览器标签一样切换桌面窗口",
     "デスクトップのウィンドウをブラウザーのタブ感覚で操作",
@@ -53,7 +54,7 @@ const translations = {
     "익숙한 탭으로 창 전환",
     "تنقّل بين النوافذ عبر التبويبات"
   ],
-  "Click a tab to bring its window forward. Reorder tabs, pin the ones you need, and keep your task in one place.": [
+  "Click a tab to switch windows. Drag tabs to reorder them, or pin a tab to keep it at the front.": [
     "点击标签即可切换窗口。调整标签顺序，或固定常用标签，方便随时返回。",
     "タブをクリックしてウィンドウを手前に表示。タブの並べ替えやピン留めもできます。",
     "탭을 클릭해 해당 창을 앞으로 가져오세요. 탭 순서를 바꾸거나 자주 쓰는 탭을 고정할 수 있습니다.",
@@ -77,11 +78,11 @@ const translations = {
     "창을 끌어서 그룹화",
     "اجمع النوافذ بالسحب"
   ],
-  "Drag a window into a group or pull a tab out.": [
-    "拖入窗口即可分组，也可以将标签拖出。",
-    "ウィンドウをグループにドラッグしたり、タブを引き出したりできます。",
-    "창을 그룹에 끌어다 놓거나 탭을 그룹 밖으로 끌어낼 수 있습니다.",
-    "اسحب نافذة إلى المجموعة أو اسحب تبويبًا خارجها."
+  "Drag a tab into another window’s tab bar to group them. Drag it out to separate it.": [
+    "把标签拖到另一个窗口的标签栏即可分组。拖出标签即可分开。",
+    "タブを別のウィンドウのタブバーにドラッグすると、ひとつのグループになります。タブを外にドラッグすると分離できます。",
+    "탭을 다른 창의 탭 표시줄로 끌면 두 창이 한 그룹이 됩니다. 탭을 밖으로 끌면 분리됩니다.",
+    "اسحب التبويب إلى شريط تبويبات نافذة أخرى لجمع النافذتين. ولفصل نافذة، اسحب تبويبها إلى الخارج."
   ],
   "Keep your workspace organized": [
     "整理你的工作区",
@@ -95,7 +96,7 @@ const translations = {
     "새 창 자동 그룹화",
     "اجمع النوافذ الجديدة تلقائيًا"
   ],
-  "Enable auto-grouping for an app. New windows join its group, so you do not have to organize them each time.": [
+  "Turn on auto-grouping for an app. Its new windows join the same group.": [
     "为应用开启自动分组，新打开的窗口就会加入同一组。",
     "アプリの自動グループ化を有効にすると、新しいウィンドウがそのグループに加わります。",
     "앱의 자동 그룹화를 켜면 새 창이 해당 그룹에 자동으로 추가됩니다.",
@@ -297,18 +298,22 @@ const originalDescription = description.content;
 const descriptions = {zh:'将桌面窗口归组为标签页，并排工作，随时恢复工作区布局。',ja:'デスクトップのウィンドウをタブにまとめ、並べて作業し、いつもの配置を保存できます。',ko:'데스크톱 창을 탭으로 묶고 나란히 작업하며 익숙한 배치를 저장하세요.',ar:'اجمع نوافذ سطح المكتب في تبويبات واعمل جنبًا إلى جنب واحفظ ترتيب نوافذك.'};
 
 const themeSwitch = document.querySelector('#site-theme');
-const languageSelect = document.querySelector('#site-language');
+const picker = document.querySelector('.language-picker');
+const trigger = picker.querySelector('summary');
+const choices = picker.querySelectorAll('[data-language]');
+let preference = 'auto';
 function applyTheme(dark) {
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   themeSwitch.setAttribute('aria-checked', String(dark));
 }
 function applyLanguage() {
-  language = languageSelect.value;
+  language = preference;
+  for (const choice of choices) choice.setAttribute('aria-pressed', String(choice.dataset.language === preference));
   if (language === 'auto') {
     language = [...(navigator.languages || []), navigator.language]
       .map(tag => tag?.split('-')[0].toLowerCase()).find(tag => Object.hasOwn(languages, tag)) || 'en';
   }
-  document.querySelector('.language-short').textContent = {en:'EN', zh:'中', ja:'日', ko:'한', ar:'ع'}[language];
+  document.getElementById('guide-link').href = language === 'en' ? 'guide/' : `guide/${language}/`;
   document.documentElement.lang = language === 'zh' ? 'zh-Hans' : language;
   document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
   for (const {node, original, key} of textEntries) node.data = original.replace(key, translate(key));
@@ -317,18 +322,48 @@ function applyLanguage() {
   document.title = 'WindowTabs — ' + translate('Browser-style tabs for your desktop windows');
   description.content = descriptions[language] || originalDescription;
   themeSwitch.title = translate('Dark mode');
-  languageSelect.title = translate('Language');
   document.dispatchEvent(new Event('site-languagechange'));
 }
 try {
-  const saved = localStorage.getItem(languageSelect.id);
-  if ([...languageSelect.options].some(option => option.value === saved)) languageSelect.value = saved;
+  const saved = localStorage.getItem('site-language');
+  if (Object.hasOwn(languages, saved)) preference = saved;
 } catch { /* Storage may be disabled. */ }
-languageSelect.addEventListener('change', () => {
-  try { localStorage.setItem(languageSelect.id, languageSelect.value); } catch { /* Apply for this visit. */ }
-  applyLanguage();
+let closeTimer;
+picker.addEventListener('pointerenter', event => {
+  clearTimeout(closeTimer);
+  if (event.pointerType === 'mouse') picker.open = true;
 });
+picker.addEventListener('pointerleave', event => {
+  if (event.pointerType === 'mouse' && !picker.querySelector(':focus-visible')) {
+    closeTimer = setTimeout(() => { picker.open = false; }, 160);
+  }
+});
+picker.addEventListener('focusin', () => clearTimeout(closeTimer));
+picker.addEventListener('focusout', event => {
+  if (!picker.contains(event.relatedTarget)) picker.open = false;
+});
+document.addEventListener('pointerdown', event => {
+  if (!picker.contains(event.target)) picker.open = false;
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && picker.open) {
+    if (picker.contains(document.activeElement)) trigger.focus();
+    picker.open = false;
+  }
+});
+for (const choice of choices) {
+  choice.addEventListener('click', () => {
+    preference = choice.dataset.language;
+    try { localStorage.setItem('site-language', preference); } catch { /* Apply for this visit. */ }
+    applyLanguage();
+    trigger.focus();
+    picker.open = false;
+  });
+}
 applyTheme(matchMedia('(prefers-color-scheme: dark)').matches);
 applyLanguage();
+document.getElementById('guide-link').addEventListener('click', () => {
+  try { localStorage.setItem('vitepress-theme-appearance', document.documentElement.dataset.theme); } catch { /* Storage may be disabled. */ }
+});
 themeSwitch.addEventListener('click', () => applyTheme(themeSwitch.getAttribute('aria-checked') !== 'true'));
-window.addEventListener('languagechange', () => { if (languageSelect.value === 'auto') applyLanguage(); });
+window.addEventListener('languagechange', () => { if (preference === 'auto') applyLanguage(); });

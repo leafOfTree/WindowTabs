@@ -14,3 +14,6 @@ CppProperties.json
 # NuGet packages are restored to the user cache (PackageReference), never into the repository.
 packages/
 tests/coverage/
+
+# Local homepage preview of the built VitePress guide
+/guide/

@@ -275,13 +275,13 @@ module Strings =
                                        description={ en="Each group appears as one item, with the icon its taskbar button has."; zh="每个分组只显示一项，图标与任务栏按钮相同。"; ja="各グループを、タスク バーのボタンと同じアイコンの 1 項目として表示します。"; ar="تظهر كل مجموعة كعنصر واحد بالأيقونة نفسها التي يحملها زر شريط المهام."; ko="각 그룹을 작업 표시줄 버튼과 같은 아이콘의 항목 하나로 표시합니다." }
                                        keywords={ en="switcher"; zh="切换器"; ja="切り替え"; ar="المبدّل"; ko="작업 전환 그룹" } }
         let nextTab = { caption={ en="Switch to next tab"; zh="切换到下一个标签"; ja="次のタブに切り替え"; ar="الانتقال إلى علامة التبويب التالية"; ko="다음 탭으로 전환" }
-                        description=none
+                        description={ en="Show the next window in this tab group."; zh="显示当前组中下一个标签的窗口。"; ja="このグループで次のタブのウィンドウを表示します。"; ar="اعرض النافذة التالية في مجموعة التبويبات الحالية."; ko="현재 그룹에서 다음 탭의 창을 표시합니다." }
                         keywords=hotkeyWords }
         let previousTab = { caption={ en="Switch to previous tab"; zh="切换到上一个标签"; ja="前のタブに切り替え"; ar="الانتقال إلى علامة التبويب السابقة"; ko="이전 탭으로 전환" }
-                            description=none
+                            description={ en="Show the previous window in this tab group."; zh="显示当前组中上一个标签的窗口。"; ja="このグループで前のタブのウィンドウを表示します。"; ar="اعرض النافذة السابقة في مجموعة التبويبات الحالية."; ko="현재 그룹에서 이전 탭의 창을 표시합니다." }
                             keywords=hotkeyWords }
         let lastUsedTab = { caption={ en="Switch to last used tab"; zh="切换到上次使用的标签"; ja="最後に使ったタブに切り替え"; ar="الانتقال إلى آخر علامة تبويب مستخدمة"; ko="마지막으로 사용한 탭으로 전환" }
-                            description={ en="The tab that was in front before this one; again, and back."; zh="回到此标签之前所在的标签；再按一次则返回。"; ja="このタブの前に表示していたタブへ。もう一度押すと戻ります。"; ar="علامة التبويب التي كانت في المقدمة قبل هذه؛ مرة أخرى وتعود."; ko="바로 전에 보던 탭으로 이동합니다. 다시 누르면 돌아옵니다." }
+                            description={ en="Switch between this tab and the one you last used."; zh="在当前标签和上次使用的标签之间切换。"; ja="現在のタブと直前に使ったタブを切り替えます。"; ar="بدّل بين التبويب الحالي وآخر تبويب استخدمته."; ko="현재 탭과 직전에 사용한 탭 사이를 전환합니다." }
                             keywords={ en="hotkey recent back toggle alternate"; zh="热键 最近 返回 来回"; ja="ホットキー 最近 戻る 交互"; ar="مفتاح الاختصار الأخيرة رجوع تبديل"; ko="단축키 최근 뒤로 번갈아" } }
         let searchTabs = { caption={ en="Switch windows"; zh="切换窗口"; ja="ウィンドウを切り替え"; ar="التبديل بين النوافذ"; ko="창 전환" }
                            description={ en="Switch to a window by title or app name."; zh="按标题或应用名查找并切换窗口。"; ja="タイトルやアプリ名でウィンドウを探して切り替えます。"; ar="الانتقال إلى نافذة باستخدام عنوانها أو اسم التطبيق."; ko="제목이나 앱 이름으로 창을 찾아 전환합니다." }
@@ -302,21 +302,21 @@ module Strings =
                                            ko="명령 팔레트와 창 검색에서만 ↑ 키처럼 선택 항목을 위로 옮깁니다." }
                              keywords={ en="previous up select move palette search"; zh="上一项 向上 选择 移动 面板 搜索"; ja="前 上 選択 移動 パレット 検索"; ar="السابق أعلى تحديد نقل لوحة بحث"; ko="이전 위 선택 팔레트 검색" } }
         let commandPalette = { caption={ en="Command palette"; zh="命令面板"; ja="コマンドパレット"; ar="لوحة الأوامر"; ko="명령 팔레트" }
-                               description={ en="Run any command or setting by name."
-                                             zh="按名称运行任意命令或设置。"
+                               description={ en="Find commands and settings by name. Choose one to run it or change its value."
+                                             zh="按名称查找命令或设置，选中后执行命令或修改设置。"
                                              ja="名前でコマンドや設定を実行します。"
                                              ar="شغّل أي أمر أو إعداد باسمه."
                                              ko="이름으로 명령이나 설정을 실행합니다." }
                                keywords={ en="actions search everywhere"; zh="动作 全局搜索"; ja="アクション 検索"; ar="إجراءات بحث شامل"; ko="동작 명령 검색" } }
         let newTab = { caption={ en="New tab"; zh="新建标签"; ja="新しいタブ"; ar="علامة تبويب جديدة"; ko="새 탭" }
-                       description={ en="Starts the current tab's app again."
+                       description={ en="Open another window of the active tab’s app."
                                      zh="再次启动当前标签的应用。"
                                      ja="現在のタブのアプリをもう一度起動します。"
                                      ar="يشغّل نسخة جديدة من تطبيق علامة التبويب الحالية."
                                      ko="현재 탭의 앱을 다시 실행합니다." }
                        keywords={ en="new window"; zh="新建窗口"; ja="新しいウィンドウ"; ar="نافذة جديدة"; ko="새 창 열기" } }
         let closeTab = { caption={ en="Close tab"; zh="关闭标签"; ja="タブを閉じる"; ar="إغلاق علامة التبويب"; ko="탭 닫기" }
-                         description={ en="Closes the window of the tab in front."
+                         description={ en="Close the window shown in the active tab."
                                        zh="关闭当前标签的窗口。"
                                        ja="前面のタブのウィンドウを閉じます。"
                                        ar="يغلق نافذة علامة التبويب الأمامية."
@@ -324,14 +324,10 @@ module Strings =
                          keywords={ en="close window"; zh="关闭窗口"; ja="ウィンドウを閉じる"; ar="إغلاق النافذة"; ko="창 닫기" } }
         let private workspaceWords = { en="workspace layout"; zh="工作区 布局"; ja="ワークスペース 配置"; ar="مساحة العمل التخطيط"; ko="작업 공간 레이아웃 배치" }
         let saveWorkspace = { caption={ en="Save workspace"; zh="保存工作区"; ja="ワークスペースを保存"; ar="حفظ مساحة العمل"; ko="작업 공간 저장" }
-                              description={ en="Saves the windows as they are as a new workspace, as Save layout does."
-                                            zh="将当前窗口保存为新的工作区，与“保存布局”相同。"
-                                            ja="現在のウィンドウを新しいワークスペースとして保存します（「配置を保存」と同じ）。"
-                                            ar="يحفظ النوافذ بحالتها الحالية كمساحة عمل جديدة، كما يفعل «حفظ التخطيط»."
-                                            ko="현재 창 상태를 새 작업 공간으로 저장합니다(‘작업 공간 저장’과 같음)." }
+                              description={ en="Save the current windows, groups and positions as a new workspace."; zh="将当前窗口、分组和位置保存为一个新工作区。"; ja="現在のウィンドウ、グループ、位置を新しいワークスペースに保存します。"; ar="احفظ النوافذ الحالية ومجموعاتها ومواضعها في مساحة عمل جديدة."; ko="현재 창과 그룹, 창 위치를 새 작업 공간으로 저장합니다." }
                               keywords=workspaceWords }
         let restoreWorkspace = { caption={ en="Restore workspace"; zh="恢复工作区"; ja="ワークスペースを復元"; ar="استعادة مساحة العمل"; ko="작업 공간 복원" }
-                                 description={ en="Restores the workspace last saved or restored."
+                                 description={ en="Restore the workspace you most recently saved or restored."
                                                zh="恢复最近一次保存或恢复的工作区。"
                                                ja="最後に保存または復元したワークスペースを復元します。"
                                                ar="يستعيد آخر مساحة عمل تم حفظها أو استعادتها."
@@ -339,35 +335,31 @@ module Strings =
                                  keywords=workspaceWords }
         let private splitWords = { en="split view pane"; zh="分屏 窗格"; ja="分割 ペイン"; ar="عرض مقسّم جزء"; ko="분할 보기 창 영역" }
         let editGroups = { caption={ en="Edit groups…"; zh="编辑分组…"; ja="グループを編集…"; ar="تحرير المجموعات…"; ko="그룹 편집…" }
-                           description={ en="A picture of the group in front to rearrange its tabs and panes, applied when saved."
-                                         zh="以图示方式编辑当前分组的标签和窗格，保存后一次性生效。"
-                                         ja="手前のグループのタブとペインを図で編集し、保存時にまとめて適用します。"
-                                         ar="صورة للمجموعة الأمامية لإعادة ترتيب علاماتها وأجزائها، تُطبَّق عند الحفظ."
-                                         ko="현재 그룹의 탭과 창 영역을 그림에서 재배치합니다. 저장하면 적용됩니다." }
+                           description={ en="Move tabs between groups or merge entire groups. Save to apply your changes."; zh="可以在组之间移动标签，也可以合并整个组。保存后生效。"; ja="グループ間でタブを移動したり、グループごとまとめたりできます。保存すると変更が反映されます。"; ar="انقل التبويبات بين المجموعات أو ادمج مجموعات كاملة. احفظ لتطبيق التغييرات."; ko="그룹 간에 탭을 옮기거나 그룹 전체를 합칠 수 있습니다. 저장하면 변경 사항이 적용됩니다." }
                            keywords={ en="group editor layout rearrange organize"; zh="分组编辑器 布局 整理 重排"; ja="グループ エディター レイアウト 整理"; ar="محرر المجموعات تخطيط ترتيب"; ko="그룹 편집기 레이아웃 정리 재배치" } }
         let splitPickRight = { caption={ en="Window on the right…"; zh="在右侧放入窗口…"; ja="右側にウィンドウを配置…"; ar="نافذة على اليمين…"; ko="오른쪽에 창 배치…" }
-                               description={ en="Lists the windows to put beside the tab in front."; zh="列出可放到当前标签旁边的窗口。"; ja="前面のタブの隣に置くウィンドウを一覧表示します。"; ar="يعرض النوافذ التي يمكن وضعها بجانب علامة التبويب الأمامية."; ko="현재 탭 옆에 둘 창 목록을 표시합니다." }
+                               description={ en="Choose an open window to place to the right of the current window."; zh="选择一个已打开的窗口，放在当前窗口右侧。"; ja="開いているウィンドウを選び、現在のウィンドウの右に配置します。"; ar="اختر نافذة مفتوحة لوضعها يمين النافذة الحالية."; ko="열려 있는 창을 선택해 현재 창 오른쪽에 배치합니다." }
                                keywords=splitWords }
         let splitPickBelow = { caption={ en="Window below…"; zh="在下方放入窗口…"; ja="下側にウィンドウを配置…"; ar="نافذة في الأسفل…"; ko="아래쪽에 창 배치…" }
-                               description=none
+                               description={ en="Choose an open window to place below the current window."; zh="选择一个已打开的窗口，放在当前窗口下方。"; ja="開いているウィンドウを選び、現在のウィンドウの下に配置します。"; ar="اختر نافذة مفتوحة لوضعها أسفل النافذة الحالية."; ko="열려 있는 창을 선택해 현재 창 아래쪽에 배치합니다." }
                                keywords=splitWords }
         let splitPickLeft = { caption={ en="Window on the left…"; zh="在左侧放入窗口…"; ja="左側にウィンドウを配置…"; ar="نافذة على اليسار…"; ko="왼쪽에 창 배치…" }
-                              description=none
+                              description={ en="Choose an open window to place to the left of the current window."; zh="选择一个已打开的窗口，放在当前窗口左侧。"; ja="開いているウィンドウを選び、現在のウィンドウの左に配置します。"; ar="اختر نافذة مفتوحة لوضعها يسار النافذة الحالية."; ko="열려 있는 창을 선택해 현재 창 왼쪽에 배치합니다." }
                               keywords=splitWords }
         let splitPickAbove = { caption={ en="Window above…"; zh="在上方放入窗口…"; ja="上側にウィンドウを配置…"; ar="نافذة في الأعلى…"; ko="위쪽에 창 배치…" }
-                               description=none
+                               description={ en="Choose an open window to place above the current window."; zh="选择一个已打开的窗口，放在当前窗口上方。"; ja="開いているウィンドウを選び、現在のウィンドウの上に配置します。"; ar="اختر نافذة مفتوحة لوضعها أعلى النافذة الحالية."; ko="열려 있는 창을 선택해 현재 창 위쪽에 배치합니다." }
                                keywords=splitWords }
         let splitFocusLeft = { caption={ en="Focus the pane to the left"; zh="焦点切到左边的窗格"; ja="左のペインにフォーカス"; ar="التركيز على الجزء الأيسر"; ko="왼쪽 창 영역에 포커스" }
-                               description=none
+                               description={ en="Send keyboard input to the pane to the left of the current pane."; zh="将输入焦点移到当前窗格左侧的窗格。"; ja="現在のペインの左にあるペインでキーボード入力できるようにします。"; ar="انقل تركيز لوحة المفاتيح إلى الجزء الواقع يسار الجزء الحالي."; ko="현재 창 영역의 왼쪽 영역으로 키보드 포커스를 옮깁니다." }
                                keywords=splitWords }
         let splitFocusRight = { caption={ en="Focus the pane to the right"; zh="焦点切到右边的窗格"; ja="右のペインにフォーカス"; ar="التركيز على الجزء الأيمن"; ko="오른쪽 창 영역에 포커스" }
-                                description=none
+                                description={ en="Send keyboard input to the pane to the right of the current pane."; zh="将输入焦点移到当前窗格右侧的窗格。"; ja="現在のペインの右にあるペインでキーボード入力できるようにします。"; ar="انقل تركيز لوحة المفاتيح إلى الجزء الواقع يمين الجزء الحالي."; ko="현재 창 영역의 오른쪽 영역으로 키보드 포커스를 옮깁니다." }
                                 keywords=splitWords }
         let splitFocusUp = { caption={ en="Focus the pane above"; zh="焦点切到上边的窗格"; ja="上のペインにフォーカス"; ar="التركيز على الجزء الأعلى"; ko="위쪽 창 영역에 포커스" }
-                             description=none
+                             description={ en="Send keyboard input to the pane above the current pane."; zh="将输入焦点移到当前窗格上方的窗格。"; ja="現在のペインの上にあるペインでキーボード入力できるようにします。"; ar="انقل تركيز لوحة المفاتيح إلى الجزء الواقع أعلى الجزء الحالي."; ko="현재 창 영역의 위쪽 영역으로 키보드 포커스를 옮깁니다." }
                              keywords=splitWords }
         let splitFocusDown = { caption={ en="Focus the pane below"; zh="焦点切到下边的窗格"; ja="下のペインにフォーカス"; ar="التركيز على الجزء الأسفل"; ko="아래쪽 창 영역에 포커스" }
-                               description=none
+                               description={ en="Send keyboard input to the pane below the current pane."; zh="将输入焦点移到当前窗格下方的窗格。"; ja="現在のペインの下にあるペインでキーボード入力できるようにします。"; ar="انقل تركيز لوحة المفاتيح إلى الجزء الواقع أسفل الجزء الحالي."; ko="현재 창 영역의 아래쪽 영역으로 키보드 포커스를 옮깁니다." }
                                keywords=splitWords }
         let switchTabsByNumber = { caption={ en="Switch tabs by number"; zh="按数字切换标签"; ja="番号でタブを切り替え"; ar="التبديل بين علامات التبويب باستخدام الأرقام"; ko="번호로 탭 전환" }
                                    description={ en="Hold a modifier key and press 1–9."; zh="按住修饰键再按 1–9。"; ja="修飾キーを押しながら 1～9 を押します。"; ar="اضغط باستمرار على مفتاح تعديل ثم اضغط على رقم من 1 إلى 9."; ko="보조 키를 누른 채 1–9를 누릅니다." }
@@ -718,41 +710,41 @@ module Strings =
     module Commands =
         let private splitWords = { en="split view pane"; zh="分屏 窗格"; ja="分割 ペイン"; ar="عرض مقسّم جزء"; ko="분할 보기 창 영역" }
         let splitSwap = { caption={ en="Swap panes"; zh="交换窗格"; ja="ペインを入れ替え"; ar="تبديل الأجزاء"; ko="창 영역 바꾸기" }
-                          description={ en="The two halves of the focused pane's split change places."
+                          description={ en="Swap the two sides of the split that contains the focused pane."
                                         zh="当前窗格所在分屏的两个窗格互换位置。"
                                         ja="フォーカスしているペインの分割の両側を入れ替えます。"
                                         ar="يتبادل نصفا التقسيم الذي يحتوي على الجزء المركّز مكانيهما."
                                         ko="포커스가 있는 창 영역의 분할에서 양쪽 위치를 서로 바꿉니다." }
                           keywords=splitWords }
         let splitEqualize = { caption={ en="Equal panes"; zh="均分窗格"; ja="均等に分割"; ar="أجزاء متساوية"; ko="창 영역 균등 분할" }
-                              description={ en="Gives both halves of the focused pane's split the same room."
-                                            zh="让当前窗格所在分屏的两个窗格占同样的空间。"
+                              description={ en="Give both sides of the current split equal space."
+                                            zh="将当前分屏的两侧调成相同大小。"
                                             ja="フォーカスしているペインの分割の両側を同じ広さにします。"
                                             ar="يمنح نصفي التقسيم الذي يحتوي على الجزء المركّز المساحة نفسها."
                                             ko="포커스가 있는 창 영역의 분할 양쪽을 같은 크기로 맞춥니다." }
                               keywords=splitWords }
         let splitTurn = { caption={ en="Toggle split direction"; zh="切换分屏方向"; ja="分割の向きを切り替え"; ar="تدوير التقسيم"; ko="분할 방향 전환" }
-                          description={ en="Side by side becomes top and bottom, and back."
-                                        zh="左右变为上下，再按一次变回。"
+                          description={ en="Switch the current split between side-by-side and stacked panes."
+                                        zh="在左右并排和上下排列之间切换。"
                                         ja="左右を上下に、またその逆に切り替えます。"
                                         ar="يتحول العرض جنبًا إلى جنب إلى أعلى وأسفل، والعكس."
                                         ko="좌우 배치를 위아래로, 또는 그 반대로 바꿉니다." }
                           keywords=splitWords }
         let splitClosePane = { caption={ en="Close the pane"; zh="关闭当前窗格"; ja="ペインを閉じる"; ar="إغلاق الجزء"; ko="창 영역 닫기" }
-                               description={ en="The focused pane leaves the split and its neighbour takes its room; the window stays a tab."
-                                             zh="当前窗格退出分屏，空间让给相邻的窗格；窗口仍保留为标签。"
+                               description={ en="Remove the focused pane and expand its neighbor. The window stays open as a tab."
+                                             zh="移除当前窗格，相邻窗格会扩展。原窗口仍可通过标签打开。"
                                              ja="フォーカスしているペインを分割から外し、隣のペインがその場所を使います。ウィンドウはタブとして残ります。"
                                              ar="يغادر الجزء المركّز التقسيم ويأخذ جاره مكانه؛ وتبقى النافذة علامة تبويب."
                                              ko="포커스가 있는 창 영역을 분할에서 빼고 옆 창 영역이 그 자리를 채웁니다. 창은 탭으로 남습니다." }
                                keywords=splitWords }
         let splitWithNext = { caption={ en="Split with the next tab"; zh="与下一个标签分屏"; ja="次のタブと分割表示"; ar="تقسيم مع علامة التبويب التالية"; ko="다음 탭과 분할" }
-                              description={ en="The tab in front and the one after it, side by side."; zh="当前标签和它后面的标签左右并排。"; ja="手前のタブとその次のタブを左右に並べます。"; ar="العلامة الأمامية والتي تليها جنبًا إلى جنب."; ko="현재 탭과 그다음 탭을 나란히 놓습니다." }
+                              description={ en="Show the active tab and the next tab side by side."; zh="当前标签和它后面的标签左右并排。"; ja="手前のタブとその次のタブを左右に並べます。"; ar="العلامة الأمامية والتي تليها جنبًا إلى جنب."; ko="현재 탭과 그다음 탭을 나란히 놓습니다." }
                               keywords=splitWords }
         let splitEnd = { caption={ en="End split view"; zh="结束分屏"; ja="分割表示を終了"; ar="إنهاء العرض المقسّم"; ko="분할 보기 종료" }
-                         description={ en="Every window becomes a tab again."; zh="所有窗口恢复为标签。"; ja="すべてのウィンドウをタブに戻します。"; ar="تعود كل نافذة إلى علامة تبويب."; ko="모든 창이 다시 탭으로 돌아갑니다." }
+                         description={ en="Return to tabs so you can view one window at a time."; zh="所有窗口恢复为标签。"; ja="すべてのウィンドウをタブに戻します。"; ar="تعود كل نافذة إلى علامة تبويب."; ko="모든 창이 다시 탭으로 돌아갑니다." }
                          keywords=splitWords }
         let splitFocusOther = { caption={ en="Focus the next pane"; zh="焦点切到下一个窗格"; ja="次のペインにフォーカス"; ar="التركيز على الجزء التالي"; ko="다음 창 영역으로 포커스" }
-                                description={ en="Around the panes in turn; brings parked panes back."
+                                description={ en="Move focus to the next pane, bringing parked panes back into view."
                                               zh="按顺序在各窗格之间轮换；已收起的窗格会重新显示。"
                                               ja="ペインを順に巡ります。しまわれたペインは元に戻します。"
                                               ar="يتنقل بين الأجزاء بالتناوب، ويعيد الأجزاء المخفية."
@@ -760,19 +752,19 @@ module Strings =
                                 keywords=splitWords }
         let private tabWords = { en="tab"; zh="标签"; ja="タブ"; ar="علامة تبويب"; ko="탭" }
         let renameTab = { caption={ en="Rename tab"; zh="重命名标签"; ja="タブの名前を変更"; ar="إعادة تسمية علامة التبويب"; ko="탭 이름 바꾸기" }
-                          description={ en="Edits the name on the tab; an empty name brings the window's own back."
-                                        zh="在标签上编辑名称；留空则恢复窗口自己的标题。"
+                          description={ en="Give the active tab a name. Leave it blank to use the window title again."
+                                        zh="给当前标签改名。留空可恢复窗口原标题。"
                                         ja="タブ上で名前を編集します。空にするとウィンドウ自身のタイトルに戻ります。"
                                         ar="يحرر الاسم على علامة التبويب؛ ويعيد الاسم الفارغ عنوان النافذة نفسها."
                                         ko="탭에서 이름을 편집합니다. 비워 두면 창의 원래 제목으로 돌아갑니다." }
                           keywords=tabWords }
         let resetTabName = { caption={ en="Reset tab name"; zh="重置标签名称"; ja="タブ名をリセット"; ar="إعادة تعيين اسم علامة التبويب"; ko="탭 이름 초기화" }
-                             description={ en="The tab follows the window's title again."; zh="标签重新跟随窗口标题。"; ja="タブはウィンドウのタイトルに再び従います。"; ar="تتبع علامة التبويب عنوان النافذة من جديد."; ko="탭이 다시 창 제목을 따릅니다." }
+                             description={ en="Remove the custom name so the tab follows the window title again."; zh="标签重新跟随窗口标题。"; ja="タブはウィンドウのタイトルに再び従います。"; ar="تتبع علامة التبويب عنوان النافذة من جديد."; ko="탭이 다시 창 제목을 따릅니다." }
                              keywords=tabWords }
         let private pinWords = { en="pin unpin keep"; zh="固定 取消固定 置顶 钉住"; ja="固定 固定解除 ピン留め"; ar="تثبيت إلغاء"; ko="고정 고정 해제 핀" }
         let pinTab = { caption={ en="Pin tab"; zh="固定标签"; ja="タブを固定"; ar="تثبيت علامة التبويب"; ko="탭 고정" }
-                       description={ en="A pinned tab stays first and shows a pin for its close button; closing tabs together leaves it."
-                                     zh="固定的标签排在最前，关闭按钮处显示图钉；批量关闭标签时保留。"
+                       description={ en="Pin or unpin the active tab. Pinned tabs stay at the start of the group, show a pin instead of a close button, and stay open when you close tabs in bulk."
+                                     zh="固定后，标签排在组内最前面，关闭按钮变为图钉。批量关闭窗口时会保留固定标签。"
                                      ja="固定したタブは先頭に並び、閉じるボタンの代わりにピンを表示します。まとめて閉じるときも残ります。"
                                      ar="تبقى علامة التبويب المثبتة أولًا وتعرض دبوسًا مكان زر الإغلاق؛ ولا تُغلق عند إغلاق علامات التبويب معًا."
                                      ko="고정한 탭은 맨 앞에 유지되며 닫기 버튼 자리에 핀이 표시됩니다. 탭을 한꺼번에 닫아도 남습니다." }
@@ -780,88 +772,89 @@ module Strings =
         /// The same command, for a tab already pinned.
         let unpinTab = { pinTab with caption={ en="Unpin tab"; zh="取消固定标签"; ja="タブの固定を解除"; ar="إلغاء تثبيت علامة التبويب"; ko="탭 고정 해제" } }
         let tabColor = { caption={ en="Tab color…"; zh="标签颜色…"; ja="タブの色…"; ar="لون علامة التبويب…"; ko="탭 색…" }
-                         description={ en="A color of the palette for the tab in front, or none."; zh="为当前标签选一种调色板颜色，或清除。"; ja="前面のタブにパレットの色を付けるか、解除します。"; ar="لون من اللوحة لعلامة التبويب الأمامية، أو لا شيء."; ko="현재 탭에 팔레트 색을 지정하거나 해제합니다." }
+                         description={ en="Choose a color for the active tab, or clear its color."; zh="为当前标签选一种调色板颜色，或清除。"; ja="前面のタブにパレットの色を付けるか、解除します。"; ar="لون من اللوحة لعلامة التبويب الأمامية، أو لا شيء."; ko="현재 탭에 팔레트 색을 지정하거나 해제합니다." }
                          keywords={ en="colour"; zh="颜色 着色"; ja="色 カラー"; ar="لون"; ko="색 색상 컬러" } }
         let private colorWords = { en="colour color"; zh="颜色 着色"; ja="色 カラー"; ar="لون"; ko="색 색상 컬러" }
         let swapTabColors = { caption={ en="Swap active and inactive tab colors"; zh="互换激活与非激活标签颜色"; ja="アクティブと非アクティブのタブの色を入れ替え"; ar="تبديل ألوان علامات التبويب النشطة وغير النشطة"; ko="활성 탭과 비활성 탭 색 바꾸기" }
-                              description={ en="For a front tab lighter than the rest, or the other way round."; zh="让前台标签比其他标签更亮，或反过来。"; ja="前面のタブをほかより明るく、またはその逆にします。"; ar="لعلامة تبويب أمامية أفتح من البقية، أو العكس."; ko="현재 탭을 다른 탭보다 밝게, 또는 그 반대로 바꿉니다." }
+                              description={ en="Exchange the colors used for active and inactive tabs."; zh="交换选中标签与未选中标签的颜色。"; ja="前面のタブをほかより明るく、またはその逆にします。"; ar="لعلامة تبويب أمامية أفتح من البقية، أو العكس."; ko="현재 탭을 다른 탭보다 밝게, 또는 그 반대로 바꿉니다." }
                               keywords=colorWords }
         let resetTabColors = { caption={ en="Reset tab colors"; zh="重置标签配色"; ja="タブの配色をリセット"; ar="إعادة تعيين ألوان علامات التبويب"; ko="탭 색 초기화" }
-                               description={ en="The chosen preset's own colors again."; zh="恢复所选预设本来的颜色。"; ja="選んだプリセット本来の色に戻します。"; ar="ألوان المجموعة المختارة الأصلية من جديد."; ko="선택한 프리셋의 원래 색으로 돌아갑니다." }
+                               description={ en="Restore the tab colors from the selected preset."; zh="恢复所选预设本来的颜色。"; ja="選んだプリセット本来の色に戻します。"; ar="ألوان المجموعة المختارة الأصلية من جديد."; ko="선택한 프리셋의 원래 색으로 돌아갑니다." }
                                keywords=colorWords }
         let customTabColor = { caption={ en="Custom tab color…"; zh="自定义标签颜色…"; ja="タブの色をカスタム…"; ar="لون مخصص لعلامة التبويب…"; ko="사용자 지정 탭 색…" }
-                               description={ en="A color of your own for the tab in front."; zh="为当前标签选择自定义颜色。"; ja="前面のタブに好きな色を付けます。"; ar="لون من اختيارك لعلامة التبويب الأمامية."; ko="현재 탭에 원하는 색을 지정합니다." }
+                               description={ en="Choose a custom color for the active tab."; zh="为当前标签选择自定义颜色。"; ja="前面のタブに好きな色を付けます。"; ar="لون من اختيارك لعلامة التبويب الأمامية."; ko="현재 탭에 원하는 색을 지정합니다." }
                                keywords=colorWords }
         let rememberTabColor = { caption={ en="Remember tab color for this app"; zh="为此应用记住标签颜色"; ja="このアプリのタブの色を記憶"; ar="تذكّر لون علامة التبويب لهذا التطبيق"; ko="이 앱의 탭 색 기억" }
-                                 description={ en="New windows of the app take the tab's color; again, and the app forgets it."
-                                               zh="此应用的新窗口沿用该标签颜色；再执行一次则忘记。"
+                                 description={ en="Use this tab’s color for new windows of the same app. Run again to stop remembering the color."
+                                               zh="让同一应用的新窗口沿用当前标签的颜色。再次执行可取消记忆。"
                                                ja="アプリの新しいウィンドウにもこの色を使います。もう一度実行すると忘れます。"
                                                ar="تأخذ نوافذ التطبيق الجديدة لون علامة التبويب؛ ومرة أخرى ينساه التطبيق."
                                                ko="앱의 새 창에도 이 탭 색을 씁니다. 한 번 더 실행하면 기억한 색을 지웁니다." }
                                  keywords=colorWords }
         let rememberGroupColor = { caption={ en="Remember tab color for this group"; zh="为此分组记住标签颜色"; ja="このグループのタブの色を記憶"; ar="تذكّر لون علامة التبويب لهذه المجموعة"; ko="이 그룹의 탭 색 기억" }
-                                   description={ en="Every tab in the group takes the tab's color, for a group across apps or one made by dragging; again, and the group forgets it."
-                                                 zh="分组中的每个标签沿用该颜色，适用于跨应用分组或拖拽形成的分组；再执行一次则忘记。"
+                                   description={ en="Use this tab’s color throughout a cross-app or manually created group. Run again to stop remembering the group color."
+                                                 zh="让跨应用分组或手动拖成的分组统一使用当前标签的颜色。再次执行可取消记忆。"
                                                  ja="グループのすべてのタブにこの色を使います。アプリをまたぐグループやドラッグで作ったグループが対象。もう一度実行すると忘れます。"
                                                  ar="تأخذ كل علامات التبويب في المجموعة لون علامة التبويب، لمجموعة عبر التطبيقات أو مجموعة أُنشئت بالسحب؛ ومرة أخرى تنساه المجموعة."
                                                  ko="그룹의 모든 탭에 이 색을 씁니다. 여러 앱에 걸친 그룹이나 끌어다 놓아 만든 그룹에 유용합니다. 한 번 더 실행하면 기억한 색을 지웁니다." }
                                    keywords=colorWords }
         let clearTabColor = { caption={ en="Clear tab color"; zh="清除标签颜色"; ja="タブの色を解除"; ar="مسح لون علامة التبويب"; ko="탭 색 지우기" }
-                              description={ en="No color on the tab in front, nor kept for its app."; zh="清除当前标签的颜色，并取消为其应用记住的颜色。"; ja="前面のタブの色と、そのアプリに記憶した色を解除します。"; ar="لا لون لعلامة التبويب الأمامية، ولا لون محفوظ لتطبيقها."; ko="현재 탭의 색과 그 앱에 기억한 색을 지웁니다." }
+                              description={ en="Clear the active tab’s color and any color remembered for its app."; zh="清除当前标签的颜色，并取消为其应用记住的颜色。"; ja="前面のタブの色と、そのアプリに記憶した色を解除します。"; ar="لا لون لعلامة التبويب الأمامية، ولا لون محفوظ لتطبيقها."; ko="현재 탭의 색과 그 앱에 기억한 색을 지웁니다." }
                               keywords=colorWords }
         let moveTabLeft = { caption={ en="Move tab left"; zh="向左移动标签"; ja="タブを左へ移動"; ar="نقل علامة التبويب إلى اليسار"; ko="탭을 왼쪽으로 이동" }
-                            description={ en="One place; up, with tabs at the side."; zh="移动一格；标签在侧边时为向上。"; ja="1 つ分。タブが横にあるときは上へ。"; ar="موضعًا واحدًا؛ إلى الأعلى عندما تكون علامات التبويب على الجانب."; ko="한 칸 이동합니다. 탭이 측면에 있으면 위로 이동합니다." }
+                            description={ en="Move the active tab one place left, or up on a vertical tab bar."; zh="将当前标签向左移动一格。竖排时向上移动。"; ja="1 つ分。タブが横にあるときは上へ。"; ar="موضعًا واحدًا؛ إلى الأعلى عندما تكون علامات التبويب على الجانب."; ko="한 칸 이동합니다. 탭이 측면에 있으면 위로 이동합니다." }
                             keywords={ en="reorder up"; zh="排序 上移"; ja="並べ替え 上"; ar="ترتيب أعلى"; ko="순서 위로" } }
         let moveTabRight = { caption={ en="Move tab right"; zh="向右移动标签"; ja="タブを右へ移動"; ar="نقل علامة التبويب إلى اليمين"; ko="탭을 오른쪽으로 이동" }
-                             description={ en="One place; down, with tabs at the side."; zh="移动一格；标签在侧边时为向下。"; ja="1 つ分。タブが横にあるときは下へ。"; ar="موضعًا واحدًا؛ إلى الأسفل عندما تكون علامات التبويب على الجانب."; ko="한 칸 이동합니다. 탭이 측면에 있으면 아래로 이동합니다." }
+                             description={ en="Move the active tab one place right, or down on a vertical tab bar."; zh="将当前标签向右移动一格。竖排时向下移动。"; ja="1 つ分。タブが横にあるときは下へ。"; ar="موضعًا واحدًا؛ إلى الأسفل عندما تكون علامات التبويب على الجانب."; ko="한 칸 이동합니다. 탭이 측면에 있으면 아래로 이동합니다." }
                              keywords={ en="reorder down"; zh="排序 下移"; ja="並べ替え 下"; ar="ترتيب أسفل"; ko="순서 아래로" } }
-        let sortTabs = { caption=TabMenu.sortTabs; description=none; keywords={ en="order"; zh="排序"; ja="並べ替え"; ar="ترتيب"; ko="정렬 순서" } }
+        let sortTabs = { caption=TabMenu.sortTabs; description={ en="Sort this group’s tabs by app, then by window title."; zh="先按应用排列当前组的标签，同一应用的标签再按窗口标题排列。"; ja="このグループのタブをアプリ別に並べ、同じアプリ内ではウィンドウタイトル順に並べます。"; ar="رتّب تبويبات المجموعة حسب التطبيق ثم حسب عنوان النافذة."; ko="현재 그룹의 탭을 앱별로 정렬하고 같은 앱 안에서는 창 제목순으로 정렬합니다." }; keywords={ en="order"; zh="排序"; ja="並べ替え"; ar="ترتيب"; ko="정렬 순서" } }
         let closeOtherTabs = { caption={ en="Close other tabs"; zh="关闭其他标签"; ja="他のタブを閉じる"; ar="إغلاق علامات التبويب الأخرى"; ko="다른 탭 닫기" }
-                               description={ en="Closes every other window of the group but the pinned ones."; zh="关闭分组中的其他窗口，固定的标签除外。"; ja="グループの他のウィンドウを、固定したタブを除いてすべて閉じます。"; ar="يغلق كل النوافذ الأخرى في المجموعة عدا المثبتة."; ko="고정한 탭을 제외하고 그룹의 다른 창을 모두 닫습니다." }
+                               description={ en="Close the other windows in this group. Pinned tabs stay open."; zh="关闭分组中的其他窗口，固定的标签除外。"; ja="グループの他のウィンドウを、固定したタブを除いてすべて閉じます。"; ar="يغلق كل النوافذ الأخرى في المجموعة عدا المثبتة."; ko="고정한 탭을 제외하고 그룹의 다른 창을 모두 닫습니다." }
                                keywords=tabWords }
         let closeTabsAfter = { caption=TabMenu.closeToRight
-                               description={ en="Closes every window after the tab in front, but the pinned ones; below, with tabs at the side."; zh="关闭当前标签之后的所有窗口，固定的标签除外；标签在侧边时为下方。"; ja="前面のタブより後ろのウィンドウを、固定したタブを除いてすべて閉じます。タブが横にあるときは下側。"; ar="يغلق كل النوافذ بعد علامة التبويب الأمامية عدا المثبتة؛ وأسفلها عندما تكون علامات التبويب على الجانب."; ko="고정한 탭을 제외하고 현재 탭 뒤의 창을 모두 닫습니다. 탭이 측면에 있으면 아래쪽 창을 닫습니다." }
+                               description={ en="Close the windows after the active tab, or below it on a vertical tab bar. Pinned tabs stay open."; zh="关闭当前标签之后的所有窗口，固定的标签除外；标签在侧边时为下方。"; ja="前面のタブより後ろのウィンドウを、固定したタブを除いてすべて閉じます。タブが横にあるときは下側。"; ar="يغلق كل النوافذ بعد علامة التبويب الأمامية عدا المثبتة؛ وأسفلها عندما تكون علامات التبويب على الجانب."; ko="고정한 탭을 제외하고 현재 탭 뒤의 창을 모두 닫습니다. 탭이 측면에 있으면 아래쪽 창을 닫습니다." }
                                keywords={ en="tab right below after"; zh="标签 右侧 下方 之后"; ja="タブ 右 下 後ろ"; ar="علامة تبويب يمين أسفل بعد"; ko="탭 오른쪽 아래 뒤" } }
         let closeAppTabs = { caption={ en="Close all tabs of this app"; zh="关闭此应用的全部标签"; ja="このアプリのタブをすべて閉じる"; ar="إغلاق جميع علامات تبويب هذا التطبيق"; ko="이 앱의 탭 모두 닫기" }
-                             description={ en="Every window of the group from the app of the tab in front, but the pinned ones."; zh="分组中属于当前标签所在应用的所有窗口，固定的标签除外。"; ja="グループ内で、前面のタブのアプリのウィンドウを、固定したタブを除いてすべて。"; ar="كل نوافذ المجموعة من تطبيق علامة التبويب الأمامية، عدا المثبتة."; ko="고정한 탭을 제외하고 그룹에서 현재 탭과 같은 앱의 창을 모두 닫습니다." }
+                             description={ en="Close this app’s windows in the current group. Pinned tabs stay open."; zh="关闭当前组中与所选标签属于同一应用的窗口。已固定的标签会保留。"; ja="グループ内で、前面のタブのアプリのウィンドウを、固定したタブを除いてすべて。"; ar="كل نوافذ المجموعة من تطبيق علامة التبويب الأمامية، عدا المثبتة."; ko="고정한 탭을 제외하고 그룹에서 현재 탭과 같은 앱의 창을 모두 닫습니다." }
                              keywords=tabWords }
-        let private iconNote = { en="For a group with combined taskbar icons."; zh="用于已合并任务栏图标的分组。"; ja="タスクバーアイコンをまとめたグループ用。"; ar="لمجموعة دُمجت أيقونات شريط المهام لها."; ko="작업 표시줄 아이콘을 합친 그룹용입니다." }
+        let private iconNote = { en="Available when the group shares a single taskbar icon."; zh="用于已合并任务栏图标的分组。"; ja="タスクバーアイコンをまとめたグループ用。"; ar="لمجموعة دُمجت أيقونات شريط المهام لها."; ko="작업 표시줄 아이콘을 합친 그룹용입니다." }
         let changeGroupIcon = { caption=TabMenu.changeTaskbarIcon; description=iconNote; keywords={ en="picture image"; zh="图片 图像"; ja="画像 ピクチャ"; ar="صورة"; ko="그림 이미지" } }
         let restoreGroupIcon = { caption=TabMenu.restoreTaskbarIcon; description=iconNote; keywords={ en="default picture"; zh="默认 图片"; ja="既定 画像"; ar="افتراضي صورة"; ko="기본값 그림" } }
         let closeAllTabs = { caption={ en="Close all tabs"; zh="关闭全部标签"; ja="すべてのタブを閉じる"; ar="إغلاق جميع علامات التبويب"; ko="모든 탭 닫기" }
-                             description={ en="Closes every window of the group but the pinned ones."; zh="关闭分组中的所有窗口，固定的标签除外。"; ja="グループのウィンドウを、固定したタブを除いてすべて閉じます。"; ar="يغلق كل نوافذ المجموعة عدا المثبتة."; ko="고정한 탭을 제외하고 그룹의 창을 모두 닫습니다." }
+                             description={ en="Close all windows in this group except those with pinned tabs."; zh="关闭分组中的所有窗口，固定的标签除外。"; ja="グループのウィンドウを、固定したタブを除いてすべて閉じます。"; ar="يغلق كل نوافذ المجموعة عدا المثبتة."; ko="고정한 탭을 제외하고 그룹의 창을 모두 닫습니다." }
                              keywords=tabWords }
         let detachTab = { caption={ en="Move tab to a new group"; zh="拆出到新分组"; ja="タブを新しいグループへ"; ar="نقل علامة التبويب إلى مجموعة جديدة"; ko="탭을 새 그룹으로 이동" }
-                          description={ en="Takes the tab out on its own, as dragging it to the desktop does."; zh="把标签单独拆出来，与拖到桌面上相同。"; ja="タブを単独で取り出します。デスクトップへドラッグするのと同じです。"; ar="يخرج علامة التبويب وحدها، كما يفعل سحبها إلى سطح المكتب."; ko="탭을 따로 떼어 냅니다. 바탕 화면으로 끌어다 놓는 것과 같습니다." }
+                          description={ en="Move the active tab into a group of its own."; zh="把标签单独拆出来，与拖到桌面上相同。"; ja="タブを単独で取り出します。デスクトップへドラッグするのと同じです。"; ar="يخرج علامة التبويب وحدها، كما يفعل سحبها إلى سطح المكتب."; ko="탭을 따로 떼어 냅니다. 바탕 화면으로 끌어다 놓는 것과 같습니다." }
                           keywords={ en="detach split ungroup"; zh="分离 取消分组"; ja="分離 グループ解除"; ar="فصل إلغاء التجميع"; ko="분리 떼어내기 그룹 해제" } }
         let ungroupTabs = { caption={ en="Ungroup this group"; zh="解除此分组"; ja="このグループを解除"; ar="إلغاء تجميع هذه المجموعة"; ko="이 그룹 해제" }
-                            description={ en="Takes every other tab out on its own, as dragging each to the desktop does. The tab in front stays."
-                                          zh="把其他标签都各自拆出来，与逐个拖到桌面上相同。当前标签留在原处。"
+                            description={ en="Separate the group into individual windows. The active window stays in place."
+                                          zh="将组内窗口逐个拆开，当前窗口留在原位。"
                                           ja="手前のタブ以外を、それぞれ単独で取り出します。1 つずつデスクトップへドラッグするのと同じです。"
                                           ar="يُخرج كل علامة تبويب أخرى وحدها، كما يفعل سحب كل منها إلى سطح المكتب. وتبقى علامة التبويب الأمامية."
                                           ko="다른 탭을 모두 하나씩 떼어 냅니다. 각각 바탕 화면으로 끌어다 놓는 것과 같습니다. 현재 탭은 남습니다." }
                             keywords={ en="ungroup break apart separate detach all split"; zh="打散 取消分组 拆分 全部拆出 分离"; ja="グループ解除 分離 すべて 取り出す"; ar="فصل تفكيك الكل إلغاء التجميع"; ko="그룹 해제 분리 모두 떼어내기" } }
         let groupApp = { caption={ en="Group this app"; zh="合并此应用的窗口"; ja="このアプリのウィンドウをまとめる"; ar="تجميع نوافذ هذا التطبيق"; ko="이 앱의 창 모으기" }
-                         description={ en="Brings every window of the app in front into this group, from other groups or on their own."
+                         description={ en="Bring this app’s other windows into the current group, including windows in other groups."
                                        zh="把当前应用的所有窗口都并入这个分组，不论它们在别的分组里还是单独一个。"
                                        ja="手前のアプリのウィンドウを、ほかのグループにあるものも単独のものも、すべてこのグループに入れます。"
                                        ar="يضم كل نوافذ التطبيق الأمامي إلى هذه المجموعة، سواء كانت في مجموعات أخرى أو منفردة."
                                        ko="현재 탭과 같은 앱의 창을 다른 그룹에 있든 따로 있든 모두 이 그룹으로 모읍니다." }
                          keywords={ en="merge gather combine join windows"; zh="合并 归组 汇总 加入 窗口"; ja="結合 まとめる 集める ウィンドウ"; ar="دمج جمع ضم نوافذ"; ko="병합 합치기 모으기 창" } }
-        let addExisting = { caption=TabMenu.addExisting; description=TabMenu.addExisting; keywords={ en="merge join window"; zh="合并窗口 加入分组"; ja="ウィンドウを結合"; ar="دمج نافذة"; ko="창 합치기 그룹 추가" } }
+        let newGroupDescription = { en="Choose open windows to put in a new tab group."; zh="选择已打开的窗口，组成一个新的标签组。"; ja="開いているウィンドウを選んで、新しいタブグループを作ります。"; ar="اختر النوافذ المفتوحة التي تريد جمعها في مجموعة تبويبات جديدة."; ko="열려 있는 창을 선택해 새 탭 그룹을 만듭니다." }
+        let addExisting = { caption=TabMenu.addExisting; description={ en="Choose an open window to add to the current tab group."; zh="选择一个已打开的窗口，加入当前标签组。"; ja="開いているウィンドウを選び、現在のタブグループに追加します。"; ar="اختر نافذة مفتوحة لإضافتها إلى مجموعة التبويبات الحالية."; ko="열려 있는 창을 선택해 현재 탭 그룹에 추가합니다." }; keywords={ en="merge join window"; zh="合并窗口 加入分组"; ja="ウィンドウを結合"; ar="دمج نافذة"; ko="창 합치기 그룹 추가" } }
         let moveTabToGroup = { caption={ en="Move tab to group…"; zh="移动标签到分组…"; ja="タブをグループへ移動…"; ar="نقل علامة التبويب إلى مجموعة…"; ko="탭을 그룹으로 이동…" }
-                               description={ en="Lists the other groups by their first tab."; zh="按各分组的第一个标签列出其他分组。"; ja="他のグループを先頭のタブで一覧表示します。"; ar="يعرض المجموعات الأخرى بعلامة التبويب الأولى لكل منها."; ko="다른 그룹을 각 그룹의 첫 탭으로 표시합니다." }
+                               description={ en="Choose a group for the current tab. Each group is listed by its first tab."; zh="选择当前标签要移入的组。列表用各组的第一个标签标识分组。"; ja="現在のタブの移動先を選びます。各グループは先頭のタブ名で表示されます。"; ar="اختر مجموعة لنقل التبويب الحالي إليها. يظهر كل اسم مجموعة باسم تبويبها الأول."; ko="현재 탭을 옮길 그룹을 선택합니다. 각 그룹은 첫 번째 탭 이름으로 표시됩니다." }
                                keywords={ en="join"; zh="加入 合并"; ja="参加 結合"; ar="انضمام"; ko="합치기 추가" } }
-        let private groupNote = { en="For this group; the setting is for new groups."; zh="只对当前分组有效；设置项针对新分组。"; ja="このグループのみ。設定は新しいグループに適用されます。"; ar="لهذه المجموعة؛ أما الإعداد فللمجموعات الجديدة."; ko="이 그룹에만 적용되며, 설정 창의 값은 새 그룹에 적용됩니다." }
+        let private groupNote = { en="Change only this group. To change the default for new groups, use Settings."; zh="只更改当前组。要调整新分组的默认值，请打开设置。"; ja="このグループのみ。設定は新しいグループに適用されます。"; ar="لهذه المجموعة؛ أما الإعداد فللمجموعات الجديدة."; ko="이 그룹에만 적용되며, 설정 창의 값은 새 그룹에 적용됩니다." }
         /// A setting's own name for the group in front alone: listed and found beside the setting,
         /// and told apart from it.
         let private forThisGroup (setting:LocalizedText) (more:string) =
             { en=setting.en+" for this group"+more; zh=setting.zh+"（此分组）"+more; ja=setting.ja+"（このグループ）"+more; ar=setting.ar+" لهذه المجموعة"+more; ko=setting.ko+" (이 그룹)"+more }
-        let iconsOnly = { caption=forThisGroup TabMenu.showIconsOnly ""; description={ en="Again, and the titles come back."; zh="再次执行则恢复标题。"; ja="もう一度実行するとタイトルが戻ります。"; ar="مرة أخرى، وتعود العناوين."; ko="한 번 더 실행하면 제목이 돌아옵니다." }; keywords={ en="titles compact"; zh="标题 紧凑"; ja="タイトル コンパクト"; ar="عناوين مضغوط"; ko="제목 간단히" } }
-        let groupTopmost = { caption={ en="Pin window or group on top"; zh="窗口或分组置顶"; ja="ウィンドウまたはグループを最前面に固定"; ar="إبقاء النافذة أو المجموعة في المقدمة"; ko="창 또는 그룹을 항상 위에 고정" }; description=TabMenu.windowBehavior; keywords={ en="always on top"; zh="始终置顶"; ja="最前面"; ar="دائما في المقدمة"; ko="항상 위" } }
-        let keepWindowSizes = { caption=TabMenu.keepWindowSizes; description=TabMenu.windowBehavior
-                                keywords={ en="independent windows"; zh="独立窗口"; ja="独立ウィンドウ"; ar="نوافذ مستقلة"; ko="독립 창 크기" } }
-        let inactiveOffScreen = { caption=TabMenu.transparentMode; description=TabMenu.transparentModeNote; keywords=TabMenu.windowBehavior }
+        let iconsOnly = { caption=forThisGroup TabMenu.showIconsOnly ""; description={ en="Hide tab titles in this group. Run again to show them."; zh="隐藏当前组的标签标题，只显示图标。再次执行可恢复标题。"; ja="もう一度実行するとタイトルが戻ります。"; ar="مرة أخرى، وتعود العناوين."; ko="한 번 더 실행하면 제목이 돌아옵니다." }; keywords={ en="titles compact"; zh="标题 紧凑"; ja="タイトル コンパクト"; ar="عناوين مضغوط"; ko="제목 간단히" } }
+        let groupTopmost = { caption={ en="Pin window or group on top"; zh="窗口或分组置顶"; ja="ウィンドウまたはグループを最前面に固定"; ar="إبقاء النافذة أو المجموعة في المقدمة"; ko="창 또는 그룹을 항상 위에 고정" }; description={ en="Keep the current window or tab group above other windows. Run again to unpin it."; zh="让当前窗口或标签组保持在其他窗口上方。再次执行可取消置顶。"; ja="現在のウィンドウまたはグループを最前面に表示します。もう一度実行すると解除できます。"; ar="أبقِ النافذة أو المجموعة الحالية فوق النوافذ الأخرى. نفّذ الأمر مجددًا لإلغاء التثبيت."; ko="현재 창이나 그룹을 다른 창 위에 표시합니다. 다시 실행하면 고정이 해제됩니다." }; keywords={ en="always on top window behavior"; zh="始终置顶 窗口行为"; ja="最前面 ウィンドウの動作"; ar="دائما في المقدمة سلوك النافذة"; ko="항상 위 창 동작" } }
+        let keepWindowSizes = { caption=TabMenu.keepWindowSizes; description={ en="When you switch tabs, each window returns to its own size and position."; zh="切换标签时，每个窗口使用各自的大小和位置。"; ja="タブを切り替えると、各ウィンドウがそれぞれのサイズと位置で表示されます。"; ar="عند تبديل التبويبات، تظهر كل نافذة بحجمها وفي موضعها الخاص."; ko="탭을 전환하면 각 창이 고유한 크기와 위치로 표시됩니다." }
+                                keywords={ en="independent windows window behavior"; zh="独立窗口 窗口行为"; ja="独立ウィンドウ ウィンドウの動作"; ar="نوافذ مستقلة سلوك النافذة"; ko="독립 창 크기 창 동작" } }
+        let inactiveOffScreen = { caption=TabMenu.transparentMode; description={ en="Move inactive windows off-screen so they do not show through a transparent window."; zh="把组内未选中的窗口移到屏幕外，避免它们透过当前的透明窗口显示出来。"; ja="非アクティブなウィンドウを画面外に移し、透明なウィンドウ越しに見えないようにします。"; ar="انقل النوافذ غير النشطة خارج الشاشة كي لا تظهر من خلف النافذة الشفافة."; ko="비활성 창을 화면 밖으로 옮겨 투명한 창 뒤로 비치지 않게 합니다." }; keywords=TabMenu.windowBehavior }
         let groupTabPosition = { caption=forThisGroup Settings.tabPosition.caption "…"; description=groupNote; keywords={ en="move top left right side"; zh="移动 顶部 左侧 右侧"; ja="移動 上 左 右"; ar="نقل أعلى يسار يمين"; ko="이동 위쪽 왼쪽 오른쪽" } }
         let groupTabAlignment = { caption=forThisGroup Settings.tabAlignment.caption "…"; description=groupNote; keywords={ en="move alignment center"; zh="移动 对齐 居中"; ja="移動 配置 中央"; ar="نقل محاذاة وسط"; ko="이동 정렬 가운데" } }
         let groupAutoHide = { caption=forThisGroup Settings.autoHide.caption "…"; description=groupNote; keywords={ en="collapse"; zh="收起"; ja="折りたたみ"; ar="طيّ"; ko="접기 숨기기" } }
@@ -870,25 +863,25 @@ module Strings =
                            description={ en="Turns tabs on or off for the app of the window in front."; zh="为当前窗口所属的应用开启或关闭标签。"; ja="前面のウィンドウのアプリでタブをオン／オフにします。"; ar="يشغّل علامات التبويب أو يوقفها لتطبيق النافذة الأمامية."; ko="현재 창의 앱에서 탭을 켜거나 끕니다." }
                            keywords={ en="enable disable application"; zh="启用 禁用 应用"; ja="有効 無効 アプリ"; ar="تمكين تعطيل تطبيق"; ko="켜기 끄기 앱" } }
         let autoGroupApp = { caption={ en="Auto-group this app"; zh="自动分组此应用"; ja="このアプリを自動グループ化"; ar="تجميع هذا التطبيق تلقائيًا"; ko="이 앱 자동 그룹화" }
-                             description={ en="On or off for the app of the window in front."; zh="为当前窗口所属的应用开启或关闭。"; ja="前面のウィンドウのアプリでオン／オフにします。"; ar="تشغيل أو إيقاف لتطبيق النافذة الأمامية."; ko="현재 창의 앱에서 켜거나 끕니다." }
+                             description={ en="Automatically group windows opened by the current app."; zh="让当前应用新打开的窗口自动归组。"; ja="このアプリで開いたウィンドウを自動でまとめます。"; ar="اجمع نوافذ التطبيق الحالي تلقائيًا عند فتحها."; ko="현재 앱에서 여는 창을 자동으로 그룹화합니다." }
                              keywords={ en="application grouping"; zh="应用 分组"; ja="アプリ グループ化"; ar="تطبيق تجميع"; ko="앱 그룹화" } }
         let numberShortcutForApp = { caption={ en="Switch tabs by number in this app"; zh="在此应用中按数字切换标签"; ja="このアプリのタブを番号で切り替え"; ar="التبديل بين علامات التبويب باستخدام الأرقام في هذا التطبيق"; ko="이 앱에서 번호로 탭 전환" }
-                                     description={ en="On or off for the app of the window in front."; zh="为当前窗口所属的应用开启或关闭。"; ja="前面のウィンドウのアプリでオン／オフにします。"; ar="تشغيل أو إيقاف لتطبيق النافذة الأمامية."; ko="현재 창의 앱에서 켜거나 끕니다." }
+                                     description={ en="Use numbered shortcuts to select a tab by its position in this app."; zh="在当前应用中，用数字快捷键切换到对应位置的标签。"; ja="このアプリで数字のショートカットを使い、指定した位置のタブを表示します。"; ar="استخدم اختصارات الأرقام للانتقال إلى التبويب حسب موضعه في هذا التطبيق."; ko="현재 앱에서 숫자 단축키로 해당 위치의 탭을 선택합니다." }
                                      keywords={ en="digit application"; zh="数字 应用"; ja="数字 アプリ"; ar="رقم تطبيق"; ko="숫자 번호 앱" } }
         let tabShortcutsForApp = { caption={ en="Use tab shortcuts in this app"; zh="在此应用中使用标签快捷键"; ja="このアプリでタブのショートカットを使う"; ar="استخدام اختصارات علامات التبويب في هذا التطبيق"; ko="이 앱에서 탭 단축키 사용" }
-                                   description={ en="Off, the app keeps keys such as Ctrl+Tab for itself."; zh="关闭后，Ctrl+Tab 这类按键留给应用自己。"; ja="オフにすると Ctrl+Tab などのキーはアプリに渡されます。"; ar="عند الإيقاف يحتفظ التطبيق بمفاتيح مثل Ctrl+Tab لنفسه."; ko="끄면 Ctrl+Tab 같은 키를 앱이 직접 사용합니다." }
+                                   description={ en="Turn this off to let the app handle tab shortcuts such as Ctrl+Tab."; zh="关闭后，Ctrl+Tab 等标签快捷键由这个应用处理。"; ja="オフにすると、Ctrl+Tab などのタブショートカットをこのアプリが処理します。"; ar="أوقف هذا الخيار ليتولى التطبيق اختصارات التبويبات مثل Ctrl+Tab."; ko="끄면 이 앱이 Ctrl+Tab 같은 탭 단축키를 처리합니다." }
                                    keywords={ en="exclude blacklist application keys"; zh="排除 黑名单 应用 按键"; ja="除外 ブラックリスト アプリ キー"; ar="استبعاد قائمة سوداء تطبيق مفاتيح"; ko="제외 차단 앱 키" } }
         let mouseGesturesForApp = { caption={ en="Use gestures in this app"; zh="在此应用中使用手势"; ja="このアプリでジェスチャーを使う"; ar="استخدام الإيماءات في هذا التطبيق"; ko="이 앱에서 제스처 사용" }
-                                    description={ en="Off, the app keeps the right button, the gestures for all apps included."; zh="关闭后，右键留给应用自己，全局手势也不生效。"; ja="オフにすると右ボタンはアプリに渡され、全体のジェスチャーも使われません。"; ar="عند الإيقاف يحتفظ التطبيق بالزر الأيمن، بما في ذلك إيماءات كل التطبيقات."; ko="끄면 오른쪽 버튼을 앱이 직접 사용하며, 모든 앱용 제스처도 작동하지 않습니다." }
+                                    description={ en="Turn this off to let the app handle right-clicks and right-button drags. Global gestures will also be disabled in this app."; zh="关闭后，右键点击和右键拖动都由这个应用处理。全局手势在这个应用中也会停用。"; ja="オフにすると、右クリックと右ドラッグをこのアプリが処理します。このアプリでは共通のジェスチャーも無効になります。"; ar="أوقف هذا الخيار ليتولى التطبيق النقر والسحب بزر الفأرة الأيمن. ستتوقف الإيماءات العامة أيضًا داخل هذا التطبيق."; ko="끄면 이 앱이 마우스 오른쪽 버튼 클릭과 드래그를 처리합니다. 이 앱에서는 공통 제스처도 꺼집니다." }
                                     keywords={ en="mouse gestures exclude right click"; zh="鼠标手势 排除 右键"; ja="マウスジェスチャー 除外 右クリック"; ar="إيماءات الماوس استبعاد نقرة يمين"; ko="마우스 제스처 제외 오른쪽 클릭" } }
         let restoreWorkspaceNamed = { caption={ en="Restore workspace…"; zh="恢复工作区…"; ja="ワークスペースを復元…"; ar="استعادة مساحة عمل…"; ko="작업 공간 복원…" }
-                                      description={ en="Lists the saved workspaces."; zh="列出已保存的工作区。"; ja="保存済みのワークスペースを一覧表示します。"; ar="يعرض مساحات العمل المحفوظة."; ko="저장한 작업 공간 목록을 표시합니다." }
+                                      description={ en="Choose a saved workspace to restore its windows and layout."; zh="选择一个已保存的工作区，恢复其中的窗口和布局。"; ja="保存したワークスペースを選び、ウィンドウと配置を復元します。"; ar="اختر مساحة عمل محفوظة لاستعادة نوافذها وتخطيطها."; ko="저장한 작업 공간을 선택해 창과 배치를 복원합니다." }
                                       keywords={ en="layout"; zh="布局"; ja="配置"; ar="تخطيط"; ko="레이아웃 배치" } }
         let deleteWorkspace = { caption={ en="Delete workspace…"; zh="删除工作区…"; ja="ワークスペースを削除…"; ar="حذف مساحة عمل…"; ko="작업 공간 삭제…" }
-                                description={ en="Lists the saved workspaces; the one chosen is forgotten."; zh="列出已保存的工作区；选中的会被删除。"; ja="保存済みのワークスペースを一覧表示し、選んだものを削除します。"; ar="يعرض مساحات العمل المحفوظة؛ وتُنسى المختارة."; ko="저장한 작업 공간 목록을 표시하고 선택한 항목을 삭제합니다." }
+                                description={ en="Choose which saved workspace to delete."; zh="选择要删除的工作区。"; ja="削除するワークスペースを選びます。"; ar="اختر مساحة العمل المحفوظة التي تريد حذفها."; ko="삭제할 작업 공간을 선택합니다." }
                                 keywords={ en="remove layout"; zh="移除 布局"; ja="削除 配置"; ar="إزالة تخطيط"; ko="제거 레이아웃" } }
         let openSettings = { caption={ en="Open settings"; zh="打开设置"; ja="設定を開く"; ar="فتح الإعدادات"; ko="설정 열기" }
-                             description=none
+                             description={ en="Open WindowTabs settings to change appearance, shortcuts and app rules."; zh="打开 WindowTabs 设置，调整外观、快捷键和应用规则。"; ja="WindowTabs の設定を開き、外観やショートカット、アプリのルールを変更します。"; ar="افتح إعدادات WindowTabs لتغيير المظهر والاختصارات وقواعد التطبيقات."; ko="WindowTabs 설정에서 모양, 단축키, 앱 규칙을 변경합니다." }
                              keywords={ en="preferences options"; zh="偏好 选项"; ja="環境設定 オプション"; ar="التفضيلات الخيارات"; ko="환경 설정 옵션" } }
         /// One settings page by name, as "Settings: General".
         let settingsPage (page:LocalizedText) =
@@ -896,10 +889,10 @@ module Strings =
               description=none
               keywords={ en="open page"; zh="打开 页面"; ja="開く ページ"; ar="فتح صفحة"; ko="열기 페이지" } }
         let exit = { caption=Tray.exit
-                     description={ en="Every window gets its own frame back."; zh="所有窗口恢复各自的边框。"; ja="すべてのウィンドウが元の枠に戻ります。"; ar="تستعيد كل نافذة إطارها الخاص."; ko="모든 창이 원래 테두리로 돌아갑니다." }
+                     description={ en="Quit WindowTabs and return each window to its own frame."; zh="退出 WindowTabs，让各窗口恢复独立显示。"; ja="すべてのウィンドウが元の枠に戻ります。"; ar="تستعيد كل نافذة إطارها الخاص."; ko="모든 창이 원래 테두리로 돌아갑니다." }
                      keywords={ en="quit close"; zh="退出 关闭"; ja="終了"; ar="إنهاء إغلاق"; ko="종료 끝내기 닫기" } }
         let refreshWindows = { caption={ en="Rescan windows"; zh="重新扫描窗口"; ja="ウィンドウを再スキャン"; ar="إعادة فحص النوافذ"; ko="창 다시 검색" }
-                               description={ en="Groups any window that was missed."; zh="把漏掉的窗口加入分组。"; ja="見落とされたウィンドウをグループに入れます。"; ar="يضيف أي نافذة فاتها البرنامج إلى مجموعة."; ko="빠진 창을 그룹에 넣습니다." }
+                               description={ en="Check for open windows that WindowTabs missed and group eligible windows."; zh="把漏掉的窗口加入分组。"; ja="見落とされたウィンドウをグループに入れます。"; ar="يضيف أي نافذة فاتها البرنامج إلى مجموعة."; ko="빠진 창을 그룹에 넣습니다." }
                                keywords={ en="rescan refresh reload"; zh="刷新 重新加载"; ja="更新 再読み込み"; ar="تحديث إعادة تحميل"; ko="새로 고침 다시 로드" } }
 
     /// Written to the console a command line was given from.

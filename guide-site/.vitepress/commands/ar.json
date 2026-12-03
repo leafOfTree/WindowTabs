@@ -1,0 +1,478 @@
+[
+    {
+        "id":  "next-tab",
+        "category":  "TabCommands",
+        "name":  "الانتقال إلى علامة التبويب التالية",
+        "description":  "اعرض النافذة التالية في مجموعة التبويبات الحالية.",
+        "keywords":  "مفتاح الاختصار"
+    },
+    {
+        "id":  "previous-tab",
+        "category":  "TabCommands",
+        "name":  "الانتقال إلى علامة التبويب السابقة",
+        "description":  "اعرض النافذة السابقة في مجموعة التبويبات الحالية.",
+        "keywords":  "مفتاح الاختصار"
+    },
+    {
+        "id":  "last-used-tab",
+        "category":  "TabCommands",
+        "name":  "الانتقال إلى آخر علامة تبويب مستخدمة",
+        "description":  "بدّل بين التبويب الحالي وآخر تبويب استخدمته.",
+        "keywords":  "مفتاح الاختصار الأخيرة رجوع تبديل"
+    },
+    {
+        "id":  "search-tabs",
+        "category":  "TabCommands",
+        "name":  "التبديل بين النوافذ",
+        "description":  "الانتقال إلى نافذة باستخدام عنوانها أو اسم التطبيق.",
+        "keywords":  "بحث"
+    },
+    {
+        "id":  "command-palette",
+        "category":  "TabCommands",
+        "name":  "لوحة الأوامر",
+        "description":  "شغّل أي أمر أو إعداد باسمه.",
+        "keywords":  "إجراءات بحث شامل"
+    },
+    {
+        "id":  "new-tab",
+        "category":  "TabCommands",
+        "name":  "علامة تبويب جديدة",
+        "description":  "يشغّل نسخة جديدة من تطبيق علامة التبويب الحالية.",
+        "keywords":  "نافذة جديدة"
+    },
+    {
+        "id":  "close-tab",
+        "category":  "TabCommands",
+        "name":  "إغلاق علامة التبويب",
+        "description":  "يغلق نافذة علامة التبويب الأمامية.",
+        "keywords":  "إغلاق النافذة"
+    },
+    {
+        "id":  "rename-tab",
+        "category":  "TabCommands",
+        "name":  "إعادة تسمية علامة التبويب",
+        "description":  "يحرر الاسم على علامة التبويب؛ ويعيد الاسم الفارغ عنوان النافذة نفسها.",
+        "keywords":  "علامة تبويب"
+    },
+    {
+        "id":  "reset-tab-name",
+        "category":  "TabCommands",
+        "name":  "إعادة تعيين اسم علامة التبويب",
+        "description":  "تتبع علامة التبويب عنوان النافذة من جديد.",
+        "keywords":  "علامة تبويب"
+    },
+    {
+        "id":  "pin-tab",
+        "category":  "TabCommands",
+        "name":  "تثبيت علامة التبويب",
+        "description":  "تبقى علامة التبويب المثبتة أولًا وتعرض دبوسًا مكان زر الإغلاق؛ ولا تُغلق عند إغلاق علامات التبويب معًا.",
+        "keywords":  "تثبيت إلغاء"
+    },
+    {
+        "id":  "tab-color",
+        "category":  "TabCommands",
+        "name":  "لون علامة التبويب…",
+        "description":  "لون من اللوحة لعلامة التبويب الأمامية، أو لا شيء.",
+        "keywords":  "لون"
+    },
+    {
+        "id":  "custom-tab-color",
+        "category":  "TabCommands",
+        "name":  "لون مخصص لعلامة التبويب…",
+        "description":  "لون من اختيارك لعلامة التبويب الأمامية.",
+        "keywords":  "لون"
+    },
+    {
+        "id":  "remember-tab-color",
+        "category":  "TabCommands",
+        "name":  "تذكّر لون علامة التبويب لهذا التطبيق",
+        "description":  "تأخذ نوافذ التطبيق الجديدة لون علامة التبويب؛ ومرة أخرى ينساه التطبيق.",
+        "keywords":  "لون"
+    },
+    {
+        "id":  "remember-group-color",
+        "category":  "TabCommands",
+        "name":  "تذكّر لون علامة التبويب لهذه المجموعة",
+        "description":  "تأخذ كل علامات التبويب في المجموعة لون علامة التبويب، لمجموعة عبر التطبيقات أو مجموعة أُنشئت بالسحب؛ ومرة أخرى تنساه المجموعة.",
+        "keywords":  "لون"
+    },
+    {
+        "id":  "clear-tab-color",
+        "category":  "TabCommands",
+        "name":  "مسح لون علامة التبويب",
+        "description":  "لا لون لعلامة التبويب الأمامية، ولا لون محفوظ لتطبيقها.",
+        "keywords":  "لون"
+    },
+    {
+        "id":  "move-tab-left",
+        "category":  "TabCommands",
+        "name":  "نقل علامة التبويب إلى اليسار",
+        "description":  "موضعًا واحدًا؛ إلى الأعلى عندما تكون علامات التبويب على الجانب.",
+        "keywords":  "ترتيب أعلى"
+    },
+    {
+        "id":  "move-tab-right",
+        "category":  "TabCommands",
+        "name":  "نقل علامة التبويب إلى اليمين",
+        "description":  "موضعًا واحدًا؛ إلى الأسفل عندما تكون علامات التبويب على الجانب.",
+        "keywords":  "ترتيب أسفل"
+    },
+    {
+        "id":  "new-group",
+        "category":  "GroupCommands",
+        "name":  "مجموعة جديدة",
+        "description":  "اختر النوافذ المفتوحة التي تريد جمعها في مجموعة تبويبات جديدة.",
+        "keywords":  "دمج نافذة"
+    },
+    {
+        "id":  "add-existing-window",
+        "category":  "GroupCommands",
+        "name":  "إضافة نافذة موجودة",
+        "description":  "اختر نافذة مفتوحة لإضافتها إلى مجموعة التبويبات الحالية.",
+        "keywords":  "دمج نافذة"
+    },
+    {
+        "id":  "sort-tabs",
+        "category":  "TabCommands",
+        "name":  "ترتيب حسب التطبيق والعنوان",
+        "description":  "رتّب تبويبات المجموعة حسب التطبيق ثم حسب عنوان النافذة.",
+        "keywords":  "ترتيب"
+    },
+    {
+        "id":  "close-other-tabs",
+        "category":  "TabCommands",
+        "name":  "إغلاق علامات التبويب الأخرى",
+        "description":  "يغلق كل النوافذ الأخرى في المجموعة عدا المثبتة.",
+        "keywords":  "علامة تبويب"
+    },
+    {
+        "id":  "close-tabs-after",
+        "category":  "TabCommands",
+        "name":  "إغلاق علامات التبويب على اليمين",
+        "description":  "يغلق كل النوافذ بعد علامة التبويب الأمامية عدا المثبتة؛ وأسفلها عندما تكون علامات التبويب على الجانب.",
+        "keywords":  "علامة تبويب يمين أسفل بعد"
+    },
+    {
+        "id":  "close-app-tabs",
+        "category":  "TabCommands",
+        "name":  "إغلاق جميع علامات تبويب هذا التطبيق",
+        "description":  "كل نوافذ المجموعة من تطبيق علامة التبويب الأمامية، عدا المثبتة.",
+        "keywords":  "علامة تبويب"
+    },
+    {
+        "id":  "close-all-tabs",
+        "category":  "TabCommands",
+        "name":  "إغلاق جميع علامات التبويب",
+        "description":  "يغلق كل نوافذ المجموعة عدا المثبتة.",
+        "keywords":  "علامة تبويب"
+    },
+    {
+        "id":  "detach-tab",
+        "category":  "TabCommands",
+        "name":  "نقل علامة التبويب إلى مجموعة جديدة",
+        "description":  "يخرج علامة التبويب وحدها، كما يفعل سحبها إلى سطح المكتب.",
+        "keywords":  "فصل إلغاء التجميع"
+    },
+    {
+        "id":  "ungroup-tabs",
+        "category":  "GroupCommands",
+        "name":  "إلغاء تجميع هذه المجموعة",
+        "description":  "يُخرج كل علامة تبويب أخرى وحدها، كما يفعل سحب كل منها إلى سطح المكتب. وتبقى علامة التبويب الأمامية.",
+        "keywords":  "فصل تفكيك الكل إلغاء التجميع"
+    },
+    {
+        "id":  "group-app",
+        "category":  "GroupCommands",
+        "name":  "تجميع نوافذ هذا التطبيق",
+        "description":  "يضم كل نوافذ التطبيق الأمامي إلى هذه المجموعة، سواء كانت في مجموعات أخرى أو منفردة.",
+        "keywords":  "دمج جمع ضم نوافذ"
+    },
+    {
+        "id":  "edit-groups",
+        "category":  "GroupCommands",
+        "name":  "تحرير المجموعات…",
+        "description":  "انقل التبويبات بين المجموعات أو ادمج مجموعات كاملة. احفظ لتطبيق التغييرات.",
+        "keywords":  "محرر المجموعات تخطيط ترتيب"
+    },
+    {
+        "id":  "move-tab-to-group",
+        "category":  "TabCommands",
+        "name":  "نقل علامة التبويب إلى مجموعة…",
+        "description":  "اختر مجموعة لنقل التبويب الحالي إليها. يظهر كل اسم مجموعة باسم تبويبها الأول.",
+        "keywords":  "انضمام"
+    },
+    {
+        "id":  "group-icons-only",
+        "category":  "GroupCommands",
+        "name":  "إظهار الأيقونات فقط لهذه المجموعة",
+        "description":  "مرة أخرى، وتعود العناوين.",
+        "keywords":  "عناوين مضغوط"
+    },
+    {
+        "id":  "group-tab-position",
+        "category":  "GroupCommands",
+        "name":  "موضع علامات التبويب لهذه المجموعة…",
+        "description":  "لهذه المجموعة؛ أما الإعداد فللمجموعات الجديدة.",
+        "keywords":  "نقل أعلى يسار يمين"
+    },
+    {
+        "id":  "group-always-on-top",
+        "category":  "GroupCommands",
+        "name":  "إبقاء النافذة أو المجموعة في المقدمة",
+        "description":  "أبقِ النافذة أو المجموعة الحالية فوق النوافذ الأخرى. نفّذ الأمر مجددًا لإلغاء التثبيت.",
+        "keywords":  "دائما في المقدمة سلوك النافذة"
+    },
+    {
+        "id":  "group-keep-window-sizes",
+        "category":  "GroupCommands",
+        "name":  "الاحتفاظ بحجم كل نافذة وموضعها",
+        "description":  "عند تبديل التبويبات، تظهر كل نافذة بحجمها وفي موضعها الخاص.",
+        "keywords":  "نوافذ مستقلة سلوك النافذة"
+    },
+    {
+        "id":  "group-inactive-off-screen",
+        "category":  "GroupCommands",
+        "name":  "إبقاء النوافذ غير النشطة في المجموعة خارج الشاشة",
+        "description":  "انقل النوافذ غير النشطة خارج الشاشة كي لا تظهر من خلف النافذة الشفافة.",
+        "keywords":  "سلوك النوافذ"
+    },
+    {
+        "id":  "group-tab-alignment",
+        "category":  "GroupCommands",
+        "name":  "محاذاة علامات التبويب لهذه المجموعة…",
+        "description":  "لهذه المجموعة؛ أما الإعداد فللمجموعات الجديدة.",
+        "keywords":  "نقل محاذاة وسط"
+    },
+    {
+        "id":  "group-auto-hide",
+        "category":  "GroupCommands",
+        "name":  "إخفاء علامات التبويب تلقائيًا لهذه المجموعة…",
+        "description":  "لهذه المجموعة؛ أما الإعداد فللمجموعات الجديدة.",
+        "keywords":  "طيّ"
+    },
+    {
+        "id":  "combine-group-taskbar-icons",
+        "category":  "GroupCommands",
+        "name":  "دمج أيقونات شريط المهام لهذه المجموعة",
+        "description":  "لهذه المجموعة؛ أما الإعداد فللمجموعات الجديدة.",
+        "keywords":  "دمج شريط المهام"
+    },
+    {
+        "id":  "change-group-icon",
+        "category":  "GroupCommands",
+        "name":  "تغيير أيقونة شريط المهام…",
+        "description":  "لمجموعة دُمجت أيقونات شريط المهام لها.",
+        "keywords":  "صورة"
+    },
+    {
+        "id":  "restore-group-icon",
+        "category":  "GroupCommands",
+        "name":  "استعادة أيقونة شريط المهام",
+        "description":  "لمجموعة دُمجت أيقونات شريط المهام لها.",
+        "keywords":  "افتراضي صورة"
+    },
+    {
+        "id":  "tabs-for-app",
+        "category":  "GroupCommands",
+        "name":  "استخدام علامات التبويب لهذا التطبيق",
+        "description":  "يشغّل علامات التبويب أو يوقفها لتطبيق النافذة الأمامية.",
+        "keywords":  "تمكين تعطيل تطبيق"
+    },
+    {
+        "id":  "auto-group-app",
+        "category":  "GroupCommands",
+        "name":  "تجميع هذا التطبيق تلقائيًا",
+        "description":  "اجمع نوافذ التطبيق الحالي تلقائيًا عند فتحها.",
+        "keywords":  "تطبيق تجميع"
+    },
+    {
+        "id":  "number-shortcut-for-app",
+        "category":  "GroupCommands",
+        "name":  "التبديل بين علامات التبويب باستخدام الأرقام في هذا التطبيق",
+        "description":  "استخدم اختصارات الأرقام للانتقال إلى التبويب حسب موضعه في هذا التطبيق.",
+        "keywords":  "رقم تطبيق"
+    },
+    {
+        "id":  "tab-shortcuts-for-app",
+        "category":  "GroupCommands",
+        "name":  "استخدام اختصارات علامات التبويب في هذا التطبيق",
+        "description":  "أوقف هذا الخيار ليتولى التطبيق اختصارات التبويبات مثل Ctrl+Tab.",
+        "keywords":  "استبعاد قائمة سوداء تطبيق مفاتيح"
+    },
+    {
+        "id":  "mouse-gestures-for-app",
+        "category":  "GroupCommands",
+        "name":  "استخدام الإيماءات في هذا التطبيق",
+        "description":  "أوقف هذا الخيار ليتولى التطبيق النقر والسحب بزر الفأرة الأيمن. ستتوقف الإيماءات العامة أيضًا داخل هذا التطبيق.",
+        "keywords":  "إيماءات الماوس استبعاد نقرة يمين"
+    },
+    {
+        "id":  "split-next",
+        "category":  "SplitCommands",
+        "name":  "تقسيم مع علامة التبويب التالية",
+        "description":  "العلامة الأمامية والتي تليها جنبًا إلى جنب.",
+        "keywords":  "عرض مقسّم جزء"
+    },
+    {
+        "id":  "split-pick-right",
+        "category":  "SplitCommands",
+        "name":  "نافذة على اليمين…",
+        "description":  "اختر نافذة مفتوحة لوضعها يمين النافذة الحالية.",
+        "keywords":  "عرض مقسّم جزء"
+    },
+    {
+        "id":  "split-pick-below",
+        "category":  "SplitCommands",
+        "name":  "نافذة في الأسفل…",
+        "description":  "اختر نافذة مفتوحة لوضعها أسفل النافذة الحالية.",
+        "keywords":  "عرض مقسّم جزء"
+    },
+    {
+        "id":  "split-pick-left",
+        "category":  "SplitCommands",
+        "name":  "نافذة على اليسار…",
+        "description":  "اختر نافذة مفتوحة لوضعها يسار النافذة الحالية.",
+        "keywords":  "عرض مقسّم جزء"
+    },
+    {
+        "id":  "split-pick-above",
+        "category":  "SplitCommands",
+        "name":  "نافذة في الأعلى…",
+        "description":  "اختر نافذة مفتوحة لوضعها أعلى النافذة الحالية.",
+        "keywords":  "عرض مقسّم جزء"
+    },
+    {
+        "id":  "split-focus-left",
+        "category":  "SplitCommands",
+        "name":  "التركيز على الجزء الأيسر",
+        "description":  "انقل تركيز لوحة المفاتيح إلى الجزء الواقع يسار الجزء الحالي.",
+        "keywords":  "عرض مقسّم جزء"
+    },
+    {
+        "id":  "split-focus-right",
+        "category":  "SplitCommands",
+        "name":  "التركيز على الجزء الأيمن",
+        "description":  "انقل تركيز لوحة المفاتيح إلى الجزء الواقع يمين الجزء الحالي.",
+        "keywords":  "عرض مقسّم جزء"
+    },
+    {
+        "id":  "split-focus-up",
+        "category":  "SplitCommands",
+        "name":  "التركيز على الجزء الأعلى",
+        "description":  "انقل تركيز لوحة المفاتيح إلى الجزء الواقع أعلى الجزء الحالي.",
+        "keywords":  "عرض مقسّم جزء"
+    },
+    {
+        "id":  "split-focus-down",
+        "category":  "SplitCommands",
+        "name":  "التركيز على الجزء الأسفل",
+        "description":  "انقل تركيز لوحة المفاتيح إلى الجزء الواقع أسفل الجزء الحالي.",
+        "keywords":  "عرض مقسّم جزء"
+    },
+    {
+        "id":  "split-focus-other",
+        "category":  "SplitCommands",
+        "name":  "التركيز على الجزء التالي",
+        "description":  "يتنقل بين الأجزاء بالتناوب، ويعيد الأجزاء المخفية.",
+        "keywords":  "عرض مقسّم جزء"
+    },
+    {
+        "id":  "split-swap",
+        "category":  "SplitCommands",
+        "name":  "تبديل الأجزاء",
+        "description":  "يتبادل نصفا التقسيم الذي يحتوي على الجزء المركّز مكانيهما.",
+        "keywords":  "عرض مقسّم جزء"
+    },
+    {
+        "id":  "split-equalize",
+        "category":  "SplitCommands",
+        "name":  "أجزاء متساوية",
+        "description":  "يمنح نصفي التقسيم الذي يحتوي على الجزء المركّز المساحة نفسها.",
+        "keywords":  "عرض مقسّم جزء"
+    },
+    {
+        "id":  "split-turn",
+        "category":  "SplitCommands",
+        "name":  "تدوير التقسيم",
+        "description":  "يتحول العرض جنبًا إلى جنب إلى أعلى وأسفل، والعكس.",
+        "keywords":  "عرض مقسّم جزء"
+    },
+    {
+        "id":  "split-close-pane",
+        "category":  "SplitCommands",
+        "name":  "إغلاق الجزء",
+        "description":  "يغادر الجزء المركّز التقسيم ويأخذ جاره مكانه؛ وتبقى النافذة علامة تبويب.",
+        "keywords":  "عرض مقسّم جزء"
+    },
+    {
+        "id":  "split-end",
+        "category":  "SplitCommands",
+        "name":  "إنهاء العرض المقسّم",
+        "description":  "تعود كل نافذة إلى علامة تبويب.",
+        "keywords":  "عرض مقسّم جزء"
+    },
+    {
+        "id":  "save-workspace",
+        "category":  "WorkspaceCommands",
+        "name":  "حفظ مساحة العمل",
+        "description":  "احفظ النوافذ الحالية ومجموعاتها ومواضعها في مساحة عمل جديدة.",
+        "keywords":  "مساحة العمل التخطيط"
+    },
+    {
+        "id":  "restore-workspace",
+        "category":  "WorkspaceCommands",
+        "name":  "استعادة مساحة العمل",
+        "description":  "يستعيد آخر مساحة عمل تم حفظها أو استعادتها.",
+        "keywords":  "مساحة العمل التخطيط"
+    },
+    {
+        "id":  "restore-workspace-named",
+        "category":  "WorkspaceCommands",
+        "name":  "استعادة مساحة عمل…",
+        "description":  "اختر مساحة عمل محفوظة لاستعادة نوافذها وتخطيطها.",
+        "keywords":  "تخطيط"
+    },
+    {
+        "id":  "delete-workspace",
+        "category":  "WorkspaceCommands",
+        "name":  "حذف مساحة عمل…",
+        "description":  "اختر مساحة العمل المحفوظة التي تريد حذفها.",
+        "keywords":  "إزالة تخطيط"
+    },
+    {
+        "id":  "swap-tab-colors",
+        "category":  "SettingsCommands",
+        "name":  "تبديل ألوان علامات التبويب النشطة وغير النشطة",
+        "description":  "لعلامة تبويب أمامية أفتح من البقية، أو العكس.",
+        "keywords":  "لون"
+    },
+    {
+        "id":  "reset-tab-colors",
+        "category":  "SettingsCommands",
+        "name":  "إعادة تعيين ألوان علامات التبويب",
+        "description":  "ألوان المجموعة المختارة الأصلية من جديد.",
+        "keywords":  "لون"
+    },
+    {
+        "id":  "open-settings",
+        "category":  "SettingsCommands",
+        "name":  "فتح الإعدادات",
+        "description":  "افتح إعدادات WindowTabs لتغيير المظهر والاختصارات وقواعد التطبيقات.",
+        "keywords":  "التفضيلات الخيارات"
+    },
+    {
+        "id":  "refresh-windows",
+        "category":  "AppCommands",
+        "name":  "إعادة فحص النوافذ",
+        "description":  "يضيف أي نافذة فاتها البرنامج إلى مجموعة.",
+        "keywords":  "تحديث إعادة تحميل"
+    },
+    {
+        "id":  "exit",
+        "category":  "AppCommands",
+        "name":  "إنهاء WindowTabs",
+        "description":  "تستعيد كل نافذة إطارها الخاص.",
+        "keywords":  "إنهاء إغلاق"
+    }
+]

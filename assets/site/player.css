@@ -57,21 +57,23 @@ html[data-theme=light], :where(html[data-theme=light]) body, :where(html[data-th
 
 #wt-claude .pref-control {position:relative;display:grid;place-items:center;width:36px;height:36px;border-radius:8px}
 #wt-claude .pref-control svg {width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6}
-#wt-claude .pref-control select {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-#wt-claude .pref-control:has(.language-short) {display:flex;justify-content:center;align-items:center;gap:5px;width:auto;padding-inline:8px}
-#wt-claude .language-short {font-size:14px;font-weight:500}
-#site-theme {display:inline-flex;align-items:center;gap:2px;padding:3px;border:0;border-radius:18px;background:color-mix(in srgb,currentColor 10%,transparent);cursor:pointer}
-#site-theme svg {width:24px;height:24px;padding:4px;border-radius:50%;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
-#site-theme[aria-checked=false] svg:first-child,#site-theme[aria-checked=true] svg:last-child {background:light-dark(white,#53575b);box-shadow:0 1px 3px #0002}
+#wt-claude .pref-control {display:flex;justify-content:center;align-items:center;gap:4px;width:42px}
+#wt-claude .pref-control .chevron {width:12px;height:12px}
+.navlinks .nav-divider {flex:0 0 1px;height:18px;margin-inline:-5px;background:color-mix(in srgb,currentColor 32%,transparent)}
+#wt-claude .navlinks #guide-link {gap:5px}
+@media (max-width:540px) {
+  #wt-claude .nav {flex-wrap:wrap}
+  #wt-claude .navlinks {margin-inline-start:auto}
+}
+#site-theme {position:relative;width:40px;height:22px;flex:none;border:1px solid color-mix(in srgb,currentColor 25%,transparent);border-radius:11px;background:light-dark(#edf0f2,#26292e);padding:0;cursor:pointer}
+#site-theme svg {position:absolute;top:1px;left:1px;width:18px;height:18px;padding:3px;border-radius:50%;background:light-dark(white,#121315);fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;box-shadow:0 1px 3px #0002}
+#site-theme svg:last-child {left:19px}
+#site-theme[aria-checked=true] svg:first-child,#site-theme[aria-checked=false] svg:last-child {visibility:hidden}
 #site-theme:focus-visible {outline:2px solid #479cec;outline-offset:2px}
-@media (hover:hover) {
-  #site-theme:hover {background:color-mix(in srgb,currentColor 20%,transparent)}
-}
-@media (prefers-reduced-motion:no-preference) {
-  #site-theme {transition:background-color .15s ease}
-}
+@media (hover:hover) {#site-theme:hover {border-color:light-dark(#006cb5,#78beef)}}
+@media (prefers-reduced-motion:no-preference) {#site-theme {transition:border-color .15s ease}}
 #wt-claude .pref-control:is(:hover,:has(:focus-visible)) {background:color-mix(in srgb,currentColor 12%,transparent)}
-#wt-claude .pref-control:has(:focus-visible) {outline:2px solid #479cec}
+#wt-claude .pref-control:focus-visible {outline:2px solid #479cec}
 #wt-claude .media-controls {direction:ltr}
 html[dir=rtl] #wt-claude .walk-copy {text-align:start}
 
@@ -91,28 +93,11 @@ html[data-theme=light] #wt-claude .walk-copy article p {color:var(--body)}
   #wt-claude .walk-tabs button:not([aria-pressed=true]):hover {background:#40474e;color:#fff}
   html[data-theme=light] #wt-claude .walk-tabs button:not([aria-pressed=true]):hover {background:#eef3f8;color:#23394a}
 }
-@supports (appearance:base-select) {
-  #wt-claude .pref-control select,
-  #wt-claude .pref-control select::picker(select) {appearance:base-select}
-  #wt-claude .pref-control select {
-    opacity:1;font-size:0;color:transparent;border:0;background:transparent;padding:0;border-radius:inherit
-  }
-  #wt-claude .pref-control select::picker-icon {display:none}
-  #wt-claude .pref-control select::picker(select) {
-    inset:auto;top:anchor(bottom);inset-inline-end:anchor(end);margin-top:6px;
-    min-width:10rem;max-width:calc(100vw - 24px);padding:6px;border-radius:10px;
-    color-scheme:inherit;color:CanvasText;background:light-dark(#fff,#303030);border:1px solid color-mix(in srgb,CanvasText 12%,Canvas);
-    box-shadow:0 6px 20px #0002;font:400 14px/1.5 var(--site-font)
-  }
-  #wt-claude .pref-control option {
-    position:relative;display:flex;align-items:center;min-height:36px;padding:5px 16px;border-radius:5px;
-    color:CanvasText;font:400 14px/1.5 var(--site-font);cursor:pointer
-  }
-  #wt-claude .pref-control option:checked {background:light-dark(#edf0f3,#404040)}
-  #wt-claude .pref-control option:is(:hover,:focus-visible) {background:light-dark(#e5e9ed,#484848)}
-  @media (forced-colors:none) {
-    #wt-claude .pref-control option:focus {outline:none}
-  }
-  #wt-claude .pref-control option::checkmark {display:none}
-  #wt-claude .pref-control option:checked::before {content:"";position:absolute;inset-inline-start:4px;top:50%;transform:translateY(-50%);width:3px;height:16px;border-radius:3px;background:light-dark(#0073bd,#80c7ff)}
-}
+.language-picker {position:relative}
+.language-picker summary {list-style:none;cursor:pointer}
+.language-picker summary::-webkit-details-marker {display:none}
+.language-panel {position:absolute;top:100%;inset-inline-end:0;z-index:5;min-width:10rem;padding:6px;border-radius:10px;background:light-dark(#fff,#303030);box-shadow:0 6px 20px #0002}
+#wt-claude .language-panel button {display:block;position:relative;width:100%;min-height:36px;padding:5px 16px;text-align:start;cursor:pointer;border:0;border-radius:5px;background:transparent;color:CanvasText}
+#wt-claude .language-panel button[aria-pressed=true] {background:light-dark(#edf0f3,#404040)}
+#wt-claude .language-panel button:is(:hover,:focus-visible) {background:light-dark(#e5e9ed,#484848)}
+.language-panel button[aria-pressed=true]::before {content:"";position:absolute;inset-inline-start:4px;top:50%;transform:translateY(-50%);width:3px;height:16px;border-radius:3px;background:light-dark(#0073bd,#80c7ff)}

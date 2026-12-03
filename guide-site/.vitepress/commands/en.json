@@ -1,0 +1,478 @@
+[
+    {
+        "id":  "next-tab",
+        "category":  "TabCommands",
+        "name":  "Switch to next tab",
+        "description":  "Show the next window in this tab group.",
+        "keywords":  "hotkey"
+    },
+    {
+        "id":  "previous-tab",
+        "category":  "TabCommands",
+        "name":  "Switch to previous tab",
+        "description":  "Show the previous window in this tab group.",
+        "keywords":  "hotkey"
+    },
+    {
+        "id":  "last-used-tab",
+        "category":  "TabCommands",
+        "name":  "Switch to last used tab",
+        "description":  "Switch between this tab and the one you last used.",
+        "keywords":  "hotkey recent back toggle alternate"
+    },
+    {
+        "id":  "search-tabs",
+        "category":  "TabCommands",
+        "name":  "Switch windows",
+        "description":  "Switch to a window by title or app name.",
+        "keywords":  "find"
+    },
+    {
+        "id":  "command-palette",
+        "category":  "TabCommands",
+        "name":  "Command palette",
+        "description":  "Find commands and settings by name. Choose one to run it or change its value.",
+        "keywords":  "actions search everywhere"
+    },
+    {
+        "id":  "new-tab",
+        "category":  "TabCommands",
+        "name":  "New tab",
+        "description":  "Open another window of the active tab’s app.",
+        "keywords":  "new window"
+    },
+    {
+        "id":  "close-tab",
+        "category":  "TabCommands",
+        "name":  "Close tab",
+        "description":  "Close the window shown in the active tab.",
+        "keywords":  "close window"
+    },
+    {
+        "id":  "rename-tab",
+        "category":  "TabCommands",
+        "name":  "Rename tab",
+        "description":  "Give the active tab a name. Leave it blank to use the window title again.",
+        "keywords":  "tab"
+    },
+    {
+        "id":  "reset-tab-name",
+        "category":  "TabCommands",
+        "name":  "Reset tab name",
+        "description":  "Remove the custom name so the tab follows the window title again.",
+        "keywords":  "tab"
+    },
+    {
+        "id":  "pin-tab",
+        "category":  "TabCommands",
+        "name":  "Pin tab",
+        "description":  "Pin or unpin the active tab. Pinned tabs stay at the start of the group, show a pin instead of a close button, and stay open when you close tabs in bulk.",
+        "keywords":  "pin unpin keep"
+    },
+    {
+        "id":  "tab-color",
+        "category":  "TabCommands",
+        "name":  "Tab color…",
+        "description":  "Choose a color for the active tab, or clear its color.",
+        "keywords":  "colour"
+    },
+    {
+        "id":  "custom-tab-color",
+        "category":  "TabCommands",
+        "name":  "Custom tab color…",
+        "description":  "Choose a custom color for the active tab.",
+        "keywords":  "colour color"
+    },
+    {
+        "id":  "remember-tab-color",
+        "category":  "TabCommands",
+        "name":  "Remember tab color for this app",
+        "description":  "Use this tab’s color for new windows of the same app. Run again to stop remembering the color.",
+        "keywords":  "colour color"
+    },
+    {
+        "id":  "remember-group-color",
+        "category":  "TabCommands",
+        "name":  "Remember tab color for this group",
+        "description":  "Use this tab’s color throughout a cross-app or manually created group. Run again to stop remembering the group color.",
+        "keywords":  "colour color"
+    },
+    {
+        "id":  "clear-tab-color",
+        "category":  "TabCommands",
+        "name":  "Clear tab color",
+        "description":  "Clear the active tab’s color and any color remembered for its app.",
+        "keywords":  "colour color"
+    },
+    {
+        "id":  "move-tab-left",
+        "category":  "TabCommands",
+        "name":  "Move tab left",
+        "description":  "Move the active tab one place left, or up on a vertical tab bar.",
+        "keywords":  "reorder up"
+    },
+    {
+        "id":  "move-tab-right",
+        "category":  "TabCommands",
+        "name":  "Move tab right",
+        "description":  "Move the active tab one place right, or down on a vertical tab bar.",
+        "keywords":  "reorder down"
+    },
+    {
+        "id":  "new-group",
+        "category":  "GroupCommands",
+        "name":  "New group",
+        "description":  "Choose open windows to put in a new tab group.",
+        "keywords":  "merge join window"
+    },
+    {
+        "id":  "add-existing-window",
+        "category":  "GroupCommands",
+        "name":  "Add an existing window",
+        "description":  "Choose an open window to add to the current tab group.",
+        "keywords":  "merge join window"
+    },
+    {
+        "id":  "sort-tabs",
+        "category":  "TabCommands",
+        "name":  "Sort by app and title",
+        "description":  "Sort this group’s tabs by app, then by window title.",
+        "keywords":  "order"
+    },
+    {
+        "id":  "close-other-tabs",
+        "category":  "TabCommands",
+        "name":  "Close other tabs",
+        "description":  "Close the other windows in this group. Pinned tabs stay open.",
+        "keywords":  "tab"
+    },
+    {
+        "id":  "close-tabs-after",
+        "category":  "TabCommands",
+        "name":  "Close tabs to the right",
+        "description":  "Close the windows after the active tab, or below it on a vertical tab bar. Pinned tabs stay open.",
+        "keywords":  "tab right below after"
+    },
+    {
+        "id":  "close-app-tabs",
+        "category":  "TabCommands",
+        "name":  "Close all tabs of this app",
+        "description":  "Close this app’s windows in the current group. Pinned tabs stay open.",
+        "keywords":  "tab"
+    },
+    {
+        "id":  "close-all-tabs",
+        "category":  "TabCommands",
+        "name":  "Close all tabs",
+        "description":  "Close all windows in this group except those with pinned tabs.",
+        "keywords":  "tab"
+    },
+    {
+        "id":  "detach-tab",
+        "category":  "TabCommands",
+        "name":  "Move tab to a new group",
+        "description":  "Move the active tab into a group of its own.",
+        "keywords":  "detach split ungroup"
+    },
+    {
+        "id":  "ungroup-tabs",
+        "category":  "GroupCommands",
+        "name":  "Ungroup this group",
+        "description":  "Separate the group into individual windows. The active window stays in place.",
+        "keywords":  "ungroup break apart separate detach all split"
+    },
+    {
+        "id":  "group-app",
+        "category":  "GroupCommands",
+        "name":  "Group this app",
+        "description":  "Bring this app’s other windows into the current group, including windows in other groups.",
+        "keywords":  "merge gather combine join windows"
+    },
+    {
+        "id":  "edit-groups",
+        "category":  "GroupCommands",
+        "name":  "Edit groups…",
+        "description":  "Move tabs between groups or merge entire groups. Save to apply your changes.",
+        "keywords":  "group editor layout rearrange organize"
+    },
+    {
+        "id":  "move-tab-to-group",
+        "category":  "TabCommands",
+        "name":  "Move tab to group…",
+        "description":  "Choose a group for the current tab. Each group is listed by its first tab.",
+        "keywords":  "join"
+    },
+    {
+        "id":  "group-icons-only",
+        "category":  "GroupCommands",
+        "name":  "Show icons only for this group",
+        "description":  "Hide tab titles in this group. Run again to show them.",
+        "keywords":  "titles compact"
+    },
+    {
+        "id":  "group-tab-position",
+        "category":  "GroupCommands",
+        "name":  "Position tabs for this group…",
+        "description":  "Change only this group. To change the default for new groups, use Settings.",
+        "keywords":  "move top left right side"
+    },
+    {
+        "id":  "group-always-on-top",
+        "category":  "GroupCommands",
+        "name":  "Pin window or group on top",
+        "description":  "Keep the current window or tab group above other windows. Run again to unpin it.",
+        "keywords":  "always on top window behavior"
+    },
+    {
+        "id":  "group-keep-window-sizes",
+        "category":  "GroupCommands",
+        "name":  "Keep each window’s size and position",
+        "description":  "When you switch tabs, each window returns to its own size and position.",
+        "keywords":  "independent windows window behavior"
+    },
+    {
+        "id":  "group-inactive-off-screen",
+        "category":  "GroupCommands",
+        "name":  "Keep inactive windows off-screen",
+        "description":  "Move inactive windows off-screen so they do not show through a transparent window.",
+        "keywords":  "Window behavior"
+    },
+    {
+        "id":  "group-tab-alignment",
+        "category":  "GroupCommands",
+        "name":  "Align tabs for this group…",
+        "description":  "Change only this group. To change the default for new groups, use Settings.",
+        "keywords":  "move alignment center"
+    },
+    {
+        "id":  "group-auto-hide",
+        "category":  "GroupCommands",
+        "name":  "Auto-hide tabs for this group…",
+        "description":  "Change only this group. To change the default for new groups, use Settings.",
+        "keywords":  "collapse"
+    },
+    {
+        "id":  "combine-group-taskbar-icons",
+        "category":  "GroupCommands",
+        "name":  "Combine taskbar icons for this group",
+        "description":  "Change only this group. To change the default for new groups, use Settings.",
+        "keywords":  "merge taskbar"
+    },
+    {
+        "id":  "change-group-icon",
+        "category":  "GroupCommands",
+        "name":  "Change taskbar icon…",
+        "description":  "Available when the group shares a single taskbar icon.",
+        "keywords":  "picture image"
+    },
+    {
+        "id":  "restore-group-icon",
+        "category":  "GroupCommands",
+        "name":  "Restore taskbar icon",
+        "description":  "Available when the group shares a single taskbar icon.",
+        "keywords":  "default picture"
+    },
+    {
+        "id":  "tabs-for-app",
+        "category":  "GroupCommands",
+        "name":  "Use tabs for this app",
+        "description":  "Turns tabs on or off for the app of the window in front.",
+        "keywords":  "enable disable application"
+    },
+    {
+        "id":  "auto-group-app",
+        "category":  "GroupCommands",
+        "name":  "Auto-group this app",
+        "description":  "Automatically group windows opened by the current app.",
+        "keywords":  "application grouping"
+    },
+    {
+        "id":  "number-shortcut-for-app",
+        "category":  "GroupCommands",
+        "name":  "Switch tabs by number in this app",
+        "description":  "Use numbered shortcuts to select a tab by its position in this app.",
+        "keywords":  "digit application"
+    },
+    {
+        "id":  "tab-shortcuts-for-app",
+        "category":  "GroupCommands",
+        "name":  "Use tab shortcuts in this app",
+        "description":  "Turn this off to let the app handle tab shortcuts such as Ctrl+Tab.",
+        "keywords":  "exclude blacklist application keys"
+    },
+    {
+        "id":  "mouse-gestures-for-app",
+        "category":  "GroupCommands",
+        "name":  "Use gestures in this app",
+        "description":  "Turn this off to let the app handle right-clicks and right-button drags. Global gestures will also be disabled in this app.",
+        "keywords":  "mouse gestures exclude right click"
+    },
+    {
+        "id":  "split-next",
+        "category":  "SplitCommands",
+        "name":  "Split with the next tab",
+        "description":  "Show the active tab and the next tab side by side.",
+        "keywords":  "split view pane"
+    },
+    {
+        "id":  "split-pick-right",
+        "category":  "SplitCommands",
+        "name":  "Window on the right…",
+        "description":  "Choose an open window to place to the right of the current window.",
+        "keywords":  "split view pane"
+    },
+    {
+        "id":  "split-pick-below",
+        "category":  "SplitCommands",
+        "name":  "Window below…",
+        "description":  "Choose an open window to place below the current window.",
+        "keywords":  "split view pane"
+    },
+    {
+        "id":  "split-pick-left",
+        "category":  "SplitCommands",
+        "name":  "Window on the left…",
+        "description":  "Choose an open window to place to the left of the current window.",
+        "keywords":  "split view pane"
+    },
+    {
+        "id":  "split-pick-above",
+        "category":  "SplitCommands",
+        "name":  "Window above…",
+        "description":  "Choose an open window to place above the current window.",
+        "keywords":  "split view pane"
+    },
+    {
+        "id":  "split-focus-left",
+        "category":  "SplitCommands",
+        "name":  "Focus the pane to the left",
+        "description":  "Send keyboard input to the pane to the left of the current pane.",
+        "keywords":  "split view pane"
+    },
+    {
+        "id":  "split-focus-right",
+        "category":  "SplitCommands",
+        "name":  "Focus the pane to the right",
+        "description":  "Send keyboard input to the pane to the right of the current pane.",
+        "keywords":  "split view pane"
+    },
+    {
+        "id":  "split-focus-up",
+        "category":  "SplitCommands",
+        "name":  "Focus the pane above",
+        "description":  "Send keyboard input to the pane above the current pane.",
+        "keywords":  "split view pane"
+    },
+    {
+        "id":  "split-focus-down",
+        "category":  "SplitCommands",
+        "name":  "Focus the pane below",
+        "description":  "Send keyboard input to the pane below the current pane.",
+        "keywords":  "split view pane"
+    },
+    {
+        "id":  "split-focus-other",
+        "category":  "SplitCommands",
+        "name":  "Focus the next pane",
+        "description":  "Move focus to the next pane, bringing parked panes back into view.",
+        "keywords":  "split view pane"
+    },
+    {
+        "id":  "split-swap",
+        "category":  "SplitCommands",
+        "name":  "Swap panes",
+        "description":  "Swap the two sides of the split that contains the focused pane.",
+        "keywords":  "split view pane"
+    },
+    {
+        "id":  "split-equalize",
+        "category":  "SplitCommands",
+        "name":  "Equal panes",
+        "description":  "Give both sides of the current split equal space.",
+        "keywords":  "split view pane"
+    },
+    {
+        "id":  "split-turn",
+        "category":  "SplitCommands",
+        "name":  "Toggle split direction",
+        "description":  "Switch the current split between side-by-side and stacked panes.",
+        "keywords":  "split view pane"
+    },
+    {
+        "id":  "split-close-pane",
+        "category":  "SplitCommands",
+        "name":  "Close the pane",
+        "description":  "Remove the focused pane and expand its neighbor. The window stays open as a tab.",
+        "keywords":  "split view pane"
+    },
+    {
+        "id":  "split-end",
+        "category":  "SplitCommands",
+        "name":  "End split view",
+        "description":  "Return to tabs so you can view one window at a time.",
+        "keywords":  "split view pane"
+    },
+    {
+        "id":  "save-workspace",
+        "category":  "WorkspaceCommands",
+        "name":  "Save workspace",
+        "description":  "Save the current windows, groups and positions as a new workspace.",
+        "keywords":  "workspace layout"
+    },
+    {
+        "id":  "restore-workspace",
+        "category":  "WorkspaceCommands",
+        "name":  "Restore workspace",
+        "description":  "Restore the workspace you most recently saved or restored.",
+        "keywords":  "workspace layout"
+    },
+    {
+        "id":  "restore-workspace-named",
+        "category":  "WorkspaceCommands",
+        "name":  "Restore workspace…",
+        "description":  "Choose a saved workspace to restore its windows and layout.",
+        "keywords":  "layout"
+    },
+    {
+        "id":  "delete-workspace",
+        "category":  "WorkspaceCommands",
+        "name":  "Delete workspace…",
+        "description":  "Choose which saved workspace to delete.",
+        "keywords":  "remove layout"
+    },
+    {
+        "id":  "swap-tab-colors",
+        "category":  "SettingsCommands",
+        "name":  "Swap active and inactive tab colors",
+        "description":  "Exchange the colors used for active and inactive tabs.",
+        "keywords":  "colour color"
+    },
+    {
+        "id":  "reset-tab-colors",
+        "category":  "SettingsCommands",
+        "name":  "Reset tab colors",
+        "description":  "Restore the tab colors from the selected preset.",
+        "keywords":  "colour color"
+    },
+    {
+        "id":  "open-settings",
+        "category":  "SettingsCommands",
+        "name":  "Open settings",
+        "description":  "Open WindowTabs settings to change appearance, shortcuts and app rules.",
+        "keywords":  "preferences options"
+    },
+    {
+        "id":  "refresh-windows",
+        "category":  "AppCommands",
+        "name":  "Rescan windows",
+        "description":  "Check for open windows that WindowTabs missed and group eligible windows.",
+        "keywords":  "rescan refresh reload"
+    },
+    {
+        "id":  "exit",
+        "category":  "AppCommands",
+        "name":  "Exit WindowTabs",
+        "description":  "Quit WindowTabs and return each window to its own frame.",
+        "keywords":  "quit close"
+    }
+]
