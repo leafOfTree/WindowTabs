@@ -58,9 +58,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "& ./tests/Run-Tests.ps1 
   group runs its own STA. Cross-thread calls go through the `Dispatched*` adapters in
   `Shared/Services.fs`. Group threads may `Send` to the main thread, never the other
   way round (except group creation). A new service method needs a line in its adapter.
-- **Text.** Every user-visible string is a `LocalizedText` in `Shared/Strings.fs` with
-  every language in `Localization.languages` filled in. Use `tr` for display,
-  including accessible names and descriptions.
+- **Text.** Keep user-visible strings in `Shared/Strings.fs`. During feature development,
+  English is sufficient. For a new entry, use `Localization.literal "English text"`
+  with a `// TODO(l10n)` comment so all interface languages display the English text.
+  When changing existing English copy, mark the entry if its translations need updating.
+  Follow the [release checklist](docs/releasing.md) to finish translations before tagging.
+  Use `tr` for display, including accessible names and descriptions.
   Use `Localization.plain` for parsed strings such as file-dialog filters, and
   `Localization.all` for multilingual search. Keep option names in command examples
   and wildcard patterns in filters valid in every translation.

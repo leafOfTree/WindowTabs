@@ -29,6 +29,9 @@ jobs:
           if ($tag -notmatch '^v(\d+\.\d+\.\d+)(-[0-9A-Za-z.-]+)?$') { throw "Tag $tag is not vMAJOR.MINOR.PATCH, e.g. v2025.10.01" }
           "number=$($tag.Substring(1))" >> $env:GITHUB_OUTPUT
 
+      - name: Check release translations
+        run: python tests/check_translations.py
+
       - name: Cache NuGet packages
         uses: actions/cache@v5
         with:
