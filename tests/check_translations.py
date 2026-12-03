@@ -39,10 +39,16 @@ def check(source, languages):
             field = None
         elif token == "}" and records:
             values = records.pop()
-            if "en" in values and not values["en"][0]:
-                for name, (blank, location) in values.items():
-                    if blank and name in languages:
-                        findings.append((location, entry, "empty translation for " + name))
+            if "en" in values:
+                en_blank, en_location = values["en"]
+                if not en_blank:
+                    for name, (blank, location) in values.items():
+                        if blank and name in languages:
+                            findings.append((location, entry, "empty translation for " + name))
+                else:
+                    for name, (blank, location) in values.items():
+                        if not blank and name in languages:
+                            findings.append((en_location, entry, "empty English text with translation for " + name))
             field = None
         else:
             if records and field:

@@ -766,8 +766,10 @@ let main() =
                            12,"12 окон","12 вікон","12 okien"; 21,"21 окно","21 вікно","21 okien"] do
         let label = windowCount count
         check (label.ru=ru && label.uk=uk && label.pl=pl) (sprintf "Incorrect window count at %d" count)
-    check (Localization.all (windowCount 2) |> List.forall (fun label -> not (label.Contains "Windows")))
-          "Window counts must use the common noun for a window"
+    for sample in [windowCount 2; Strings.GroupEditor.summary 2 2; Strings.GroupEditor.applied 2 2 2 2
+                   Strings.Notices.restored 2 1; Strings.Notices.saved 2; Strings.Diagnostics.groupsMeaning] do
+        check (Localization.all sample |> List.forall (fun label -> not (label.Contains "Windows")))
+              ("Window counts and group descriptions must use the common noun for a window: "+sample.en)
     let closeLabels =
         ["en","Close";"zh","关闭";"ja","閉じる";"ar","إغلاق";"ko","닫기";"zh-Hant","關閉"
          "es","Cerrar";"fr","Fermer";"de","Schließen";"pt-BR","Fechar";"it","Chiudi";"ru","Закрыть"

@@ -32,7 +32,8 @@ module Localization =
            "uk","Українська","UK"
            "hi","हिन्दी","HI"
            "th","ไทย","TH" |]
-    /// Native language names appear the same in every translation.
+    /// Uses the same string in every language: for invariant labels such as native language names,
+    /// and as a temporary English fallback in Strings.fs during development (rejected by check_translations.py).
     let literal value =
         { en=value; zh=value; ja=value; ar=value; ko=value; zhHant=value; es=value; fr=value; de=value; pt=value
           it=value; ru=value; hi=value; id=value; vi=value; tr=value; pl=value; nl=value; th=value; uk=value }

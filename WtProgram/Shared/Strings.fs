@@ -268,108 +268,108 @@ module Strings =
 
     module Messages =
         let alreadyRunning = { en="WindowTabs is already running."; zh="WindowTabs 已在运行。"; zhHant="WindowTabs 已在執行。";
-                               es="WindowTabs Ya está corriendo.";
-                               fr="WindowTabs Il est déjà en cours.";
-                               de="WindowTabs Er läuft bereits.";
-                               pt="WindowTabs Já está correndo.";
-                               it="WindowTabs Si sta già correndo.";
-                               ru="WindowTabs Он уже бежит.";
+                               es="WindowTabs ya se está ejecutando.";
+                               fr="WindowTabs est déjà en cours d’exécution.";
+                               de="WindowTabs wird bereits ausgeführt.";
+                               pt="O WindowTabs já está em execução.";
+                               it="WindowTabs è già in esecuzione.";
+                               ru="WindowTabs уже запущен.";
                                hi="WindowTabs पहले से चल रहा है।";
                                id="WindowTabs sudah berjalan.";
                                vi="WindowTabs đang chạy.";
-                               tr="WindowTabs zaten koşuyor.";
-                               pl="WindowTabs Teraz już biega.";
-                               nl="WindowTabs Hij loopt al.";
+                               tr="WindowTabs zaten çalışıyor.";
+                               pl="WindowTabs jest już uruchomiony.";
+                               nl="WindowTabs wordt al uitgevoerd.";
                                th="WindowTabs ทำงานอยู่แล้ว";
-                               uk="WindowTabs Він вже біжить.";
+                               uk="WindowTabs уже запущено.";
                                ja="WindowTabs は既に実行中です。"; ar="برنامج WindowTabs قيد التشغيل بالفعل."; ko="WindowTabs가 이미 실행 중입니다." }
         let couldNotContinue = { en="WindowTabs could not continue"; zh="WindowTabs 无法继续运行"; zhHant="WindowTabs 無法繼續執行";
-                                 es="WindowTabs No podía continuar";
-                                 fr="WindowTabs ne pouvait pas continuer";
-                                 de="WindowTabs kann nicht fortgesetzt werden";
-                                 pt="WindowTabs Não poderia continuar";
-                                 it="WindowTabs Non poteva continuare";
-                                 ru="WindowTabs не может продолжать";
-                                 hi="WindowTabs जारी नहीं हो सकता";
-                                 id="WindowTabs Tidak bisa melanjutkan";
-                                 vi="WindowTabs Không thể tiếp tục";
+                                 es="WindowTabs no pudo continuar";
+                                 fr="WindowTabs n’a pas pu continuer";
+                                 de="WindowTabs konnte nicht fortgesetzt werden";
+                                 pt="O WindowTabs não pôde continuar";
+                                 it="WindowTabs non ha potuto continuare";
+                                 ru="WindowTabs не может продолжить работу";
+                                 hi="WindowTabs आगे नहीं बढ़ सका";
+                                 id="WindowTabs tidak dapat melanjutkan";
+                                 vi="WindowTabs không thể tiếp tục";
                                  tr="WindowTabs devam edemedi";
-                                 pl="WindowTabs Nie można kontynuować";
-                                 nl="WindowTabs Kan niet doorgaan";
-                                 th="WindowTabs ไม่สามารถดําเนินการได้";
-                                 uk="WindowTabs Не можна продовжувати";
+                                 pl="WindowTabs nie może kontynuować";
+                                 nl="WindowTabs kan niet doorgaan";
+                                 th="WindowTabs ไม่สามารถดำเนินการต่อได้";
+                                 uk="WindowTabs не може продовжити роботу";
                                  ja="WindowTabs を続行できません"; ar="تعذّر على WindowTabs المتابعة"; ko="WindowTabs를 계속 실행할 수 없습니다" }
         let settingsSaveFailed = { en="Settings save failed"; zh="设置保存失败"; zhHant="設定儲存失敗";
-                                   es="Configuraciones salvo fracasado";
-                                   fr="Les paramètres de sauvegarde échouent";
-                                   de="Einstellungen save failed";
-                                   pt="Configuração Save Fail";
-                                   it="Impostazioni salvare fallito";
-                                   ru="Настройки Save Failed";
+                                   es="No se pudo guardar la configuración";
+                                   fr="Échec de l’enregistrement des paramètres";
+                                   de="Speichern der Einstellungen fehlgeschlagen";
+                                   pt="Falha ao salvar as configurações";
+                                   it="Salvataggio delle impostazioni non riuscito";
+                                   ru="Не удалось сохранить настройки";
                                    hi="सेटिंग सहेजी नहीं जा सकीं";
                                    id="Gagal menyimpan pengaturan";
                                    vi="Không thể lưu cài đặt";
-                                   tr="Settings Save Başarısız";
-                                   pl="Ustawienia przechowywania nie powiodły się";
-                                   nl="Settings Save mislukte";
+                                   tr="Ayarlar kaydedilemedi";
+                                   pl="Nie udało się zapisać ustawień";
+                                   nl="Opslaan van instellingen mislukt";
                                    th="บันทึกการตั้งค่าไม่สำเร็จ";
-                                   uk="Налаштування зберегти невдало";
+                                   uk="Не вдалося зберегти налаштування";
                                    ja="設定を保存できませんでした"; ar="فشل حفظ الإعدادات"; ko="설정을 저장하지 못했습니다" }
         let unableToSaveSettings path details =
             { en=sprintf "Unable to save settings to %s.\nYour changes remain in memory and will be retried on the next edit or exit.\n\n%s" path details
               zh=sprintf "无法保存设置到 %s。\n更改仍保留在内存中，下次修改或退出时会重试。\n\n%s" path details
               zhHant=sprintf "無法儲存設定到 %s。\n更改仍保留在記憶體中，下次修改或退出時會重試。\n\n%s" path details;
-              es=sprintf "No puede guardar las configuraciones para %s.\nSus cambios permanecen en la memoria y serán retirados en la siguiente edición o salida.\n\n%s" path details;
-              fr=sprintf "Incapable de sauvegarder les paramètres à %s.\nVos modifications restent en mémoire et seront retirées lors de la prochaine édition ou sortie.\n\n%s" path details;
-              de=sprintf "Unfähig, die Einstellungen zu sparen %s.\nIhre Änderungen bleiben im Gedächtnis und werden auf der nächsten Edit oder Exit zurückgezogen.\n\n%s" path details;
-              pt=sprintf "Não é possível salvar as configurações para %s.\nAs suas alterações permanecem em memória e serão retiradas na próxima edição ou saída.\n\n%s" path details;
-              it=sprintf "Non è possibile salvare le impostazioni per %s.\nI tuoi cambiamenti rimangono in memoria e saranno ritirati nella prossima modifica o uscita.\n\n%s" path details;
-              ru=sprintf "Неспособность сохранить настройки для %s.\nВаши изменения останутся в памяти и будут отозваны на следующем редактировании или выходе.\n\n%s" path details;
-              hi=sprintf "नहीं बचाने के लिए संभव है %s.\nआपके परिवर्तन स्मृति में रहते हैं और अगले संपादन या बाहर निकलने पर वापस कर दिया जाएगा।\n\n%s" path details;
-              id=sprintf "Tidak dapat menyimpan pengaturan untuk %s.\nPerubahan Anda tetap dalam ingatan dan akan ditarik balik pada edit berikutnya atau keluar.\n\n%s" path details;
-              vi=sprintf "Không thể tiết kiệm các thiết lập để %s.\nNhững thay đổi của bạn vẫn còn trong bộ nhớ và sẽ được rút lại trong phiên bản sau hoặc xuất.\n\n%s" path details;
-              tr=sprintf "ayarları kaydetmek için yetersiz %s.\nDeğişiklikleriniz hafızada kalır ve bir sonraki edit veya çıkışta geri çekilecektir.\n\n%s" path details;
-              pl=sprintf "Nie jest w stanie zaoszczędzić ustawień %s.\nTwoje zmiany pozostają w pamięci i zostaną wycofane w następnym edycji lub wyjściu.\n\n%s" path details;
-              nl=sprintf "Onmogelijk om instellingen te redden voor %s.\nUw wijzigingen blijven in het geheugen en zullen op de volgende edit of exit worden teruggetrokken.\n\n%s" path details;
-              th=sprintf "ไม่สามารถบันทึกการตั้งค่าเพื่อ %s.\nการเปลี่ยนแปลงของคุณจะยังคงอยู่ในหน่วยความจําและจะถูกยกเลิกในแก้ไขหรือออกต่อไป\n\n%s" path details;
-              uk=sprintf "Неможливість зберегти налаштування %s.\nВаші зміни залишаються в пам'яті і будуть відкликані на наступному редагуванні або виходу.\n\n%s" path details;
+              es=sprintf "No se pudo guardar la configuración en %s.\nTus cambios permanecen en memoria y se volverá a intentar al editar de nuevo o al salir.\n\n%s" path details;
+              fr=sprintf "Impossible d’enregistrer les paramètres dans %s.\nVos modifications restent en mémoire et seront réessayées lors de la prochaine modification ou à la fermeture.\n\n%s" path details;
+              de=sprintf "Einstellungen konnten nicht in %s gespeichert werden.\nIhre Änderungen bleiben im Arbeitsspeicher und werden bei der nächsten Änderung oder beim Beenden erneut gespeichert.\n\n%s" path details;
+              pt=sprintf "Não foi possível salvar as configurações em %s.\nSuas alterações permanecem na memória e serão salvas novamente na próxima edição ou ao sair.\n\n%s" path details;
+              it=sprintf "Impossibile salvare le impostazioni in %s.\nLe modifiche restano in memoria e verranno salvate nuovamente alla prossima modifica o all’uscita.\n\n%s" path details;
+              ru=sprintf "Не удалось сохранить настройки в %s.\nИзменения останутся в памяти; повторная попытка сохранения произойдёт при следующем изменении или выходе.\n\n%s" path details;
+              hi=sprintf "%s में सेटिंग सहेजी नहीं जा सकीं।\nआपके बदलाव मेमोरी में बने रहेंगे और अगले संपादन या बाहर निकलने पर फिर से सहेजने की कोशिश की जाएगी।\n\n%s" path details;
+              id=sprintf "Tidak dapat menyimpan pengaturan ke %s.\nPerubahan Anda tetap di memori dan akan dicoba disimpan lagi saat pengeditan berikutnya atau saat keluar.\n\n%s" path details;
+              vi=sprintf "Không thể lưu cài đặt vào %s.\nCác thay đổi của bạn vẫn được giữ trong bộ nhớ và sẽ được thử lưu lại ở lần chỉnh sửa tiếp theo hoặc khi thoát.\n\n%s" path details;
+              tr=sprintf "Ayarlar %s konumuna kaydedilemedi.\nDeğişiklikleriniz bellekte kalır ve bir sonraki düzenlemede veya çıkışta yeniden denenir.\n\n%s" path details;
+              pl=sprintf "Nie można zapisać ustawień do %s.\nZmiany pozostają w pamięci i zostaną ponownie zapisane przy następnej edycji lub przy zamykaniu.\n\n%s" path details;
+              nl=sprintf "Kan instellingen niet opslaan naar %s.\nUw wijzigingen blijven in het geheugen en worden bij de volgende bewerking of bij afsluiten opnieuw geprobeerd.\n\n%s" path details;
+              th=sprintf "ไม่สามารถบันทึกการตั้งค่าไปยัง %s ได้\nการเปลี่ยนแปลงของคุณจะยังคงอยู่ในหน่วยความจำและจะลองบันทึกอีกครั้งเมื่อแก้ไขครั้งถัดไปหรือเมื่อออก\n\n%s" path details;
+              uk=sprintf "Не вдалося зберегти налаштування до %s.\nЗміни залишаються в пам’яті; повторна спроба відбудеться під час наступного редагування або виходу.\n\n%s" path details;
               ja=sprintf "設定を %s に保存できませんでした。\n変更はメモリに保持され、次の編集時または終了時に再試行されます。\n\n%s" path details
               ar=sprintf "تعذّر حفظ الإعدادات في %s.\nستظل تغييراتك في الذاكرة وستتم إعادة المحاولة عند التعديل التالي أو عند الخروج.\n\n%s" path details
               ko=sprintf "설정을 %s에 저장할 수 없습니다.\n변경 내용은 메모리에 유지되며, 다음에 편집하거나 종료할 때 다시 저장합니다.\n\n%s" path details }
         let settingsError = { en="Settings error"; zh="设置错误"; zhHant="設定錯誤";
-                              es="Errores de configuración";
-                              fr="Erreur de configuration";
+                              es="Error de configuración";
+                              fr="Erreur de paramètres";
                               de="Einstellungsfehler";
                               pt="Erro de configuração";
-                              it="errore di impostazione";
-                              ru="Ошибка настройки";
+                              it="Errore delle impostazioni";
+                              ru="Ошибка настроек";
                               hi="सेटिंग में त्रुटि";
                               id="Kesalahan pengaturan";
                               vi="Lỗi cài đặt";
-                              tr="Settings Hatası";
-                              pl="błąd ustawień";
-                              nl="Settings fout";
+                              tr="Ayar hatası";
+                              pl="Błąd ustawień";
+                              nl="Instellingsfout";
                               th="การตั้งค่ามีข้อผิดพลาด";
-                              uk="Помилка в налаштуванні";
+                              uk="Помилка налаштувань";
                               ja="設定エラー"; ar="خطأ في الإعدادات"; ko="설정 오류" }
         let errorLoadingSettings path details =
             { en=sprintf "Error loading settings.\n\nFix or remove the file %s.\n\nDetails: %s" path details
               zh=sprintf "读取设置出错。\n\n请修复或删除文件 %s。\n\n详细信息：%s" path details
               zhHant=sprintf "讀取設定出錯。\n\n請修復或刪除檔案 %s。\n\n詳細資訊：%s" path details;
-              es=sprintf "Configuraciones de carga erróneas.\n\nRectificar o eliminar el archivo %s.\n\nLos detalles: %s" path details;
-              fr=sprintf "Erreur de réglages de chargement.\n\nFixer ou supprimer le fichier %s.\n\nLes détails : %s" path details;
-              de=sprintf "Fehler Laden Einstellungen.\n\nFix oder löschen Sie die Datei %s.\n\nDetails zu: %s" path details;
-              pt=sprintf "Erro em configurações de carga.\n\nCorrigir ou remover o arquivo %s.\n\nDetalhes : %s" path details;
-              it=sprintf "errore di caricamento.\n\nFissare o rimuovere il file %s.\n\nI dettagli: %s" path details;
-              ru=sprintf "Ошибка в настройках загрузки.\n\nРемонт или удаление файла %s.\n\nПодробности → %s" path details;
-              hi=sprintf "त्रुटि लोड सेटिंग्स\n\nफ़ाइल को ठीक करें या हटा दें %s.\n\nविवरण : %s" path details;
-              id=sprintf "Kesalahan pengaturan beban.\n\nPerbaiki atau menghapus file %s.\n\nDetailnya : %s" path details;
-              vi=sprintf "Lỗi cài đặt tải.\n\nsửa hoặc xóa file %s.\n\nchi tiết : %s" path details;
-              tr=sprintf "Yanlış yükleme ayarları.\n\nDosyayı düzeltmek veya kaldırmak %s.\n\nDetaylar için : %s" path details;
-              pl=sprintf "Błędy w ustawieniach ładowania.\n\nNaprawić lub usunąć plik %s.\n\nSzczegóły : %s" path details;
-              nl=sprintf "Ernstige laadinstellingen.\n\nFix of remove de bestand %s.\n\nDe details: %s" path details;
-              th=sprintf "ข้อผิดพลาดการตั้งค่าโหลด\n\nแก้ไขหรือลบไฟล์ %s.\n\nรายละเอียด: %s" path details;
-              uk=sprintf "Помилка в установці завантаження.\n\nВиправити або видалити файл %s.\n\nДетальніше : %s" path details;
+              es=sprintf "Error al cargar la configuración.\n\nCorrige o elimina el archivo %s.\n\nDetalles: %s" path details;
+              fr=sprintf "Erreur lors du chargement des paramètres.\n\nCorrigez ou supprimez le fichier %s.\n\nDétails : %s" path details;
+              de=sprintf "Fehler beim Laden der Einstellungen.\n\nKorrigieren oder entfernen Sie die Datei %s.\n\nDetails: %s" path details;
+              pt=sprintf "Erro ao carregar as configurações.\n\nCorrija ou remova o arquivo %s.\n\nDetalhes: %s" path details;
+              it=sprintf "Errore durante il caricamento delle impostazioni.\n\nCorreggi o rimuovi il file %s.\n\nDettagli: %s" path details;
+              ru=sprintf "Ошибка загрузки настроек.\n\nИсправьте или удалите файл %s.\n\nПодробности: %s" path details;
+              hi=sprintf "सेटिंग लोड करने में त्रुटि।\n\nफ़ाइल %s को ठीक करें या हटाएँ।\n\nविवरण: %s" path details;
+              id=sprintf "Kesalahan saat memuat pengaturan.\n\nPerbaiki atau hapus berkas %s.\n\nDetail: %s" path details;
+              vi=sprintf "Lỗi khi tải cài đặt.\n\nHãy sửa hoặc xóa tệp %s.\n\nChi tiết: %s" path details;
+              tr=sprintf "Ayarlar yüklenirken hata oluştu.\n\n%s dosyasını düzeltin veya silin.\n\nAyrıntılar: %s" path details;
+              pl=sprintf "Błąd wczytywania ustawień.\n\nNapraw lub usuń plik %s.\n\nSzczegóły: %s" path details;
+              nl=sprintf "Fout bij het laden van instellingen.\n\nHerstel of verwijder het bestand %s.\n\nDetails: %s" path details;
+              th=sprintf "เกิดข้อผิดพลาดในการโหลดการตั้งค่า\n\nโปรดแก้ไขหรือลบไฟล์ %s\n\nรายละเอียด: %s" path details;
+              uk=sprintf "Помилка завантаження налаштувань.\n\nВиправте або видаліть файл %s.\n\nПодробиці: %s" path details;
               ja=sprintf "設定の読み込み中にエラーが発生しました。\n\nファイル %s を修正または削除してください。\n\n詳細: %s" path details
               ar=sprintf "حدث خطأ أثناء تحميل الإعدادات.\n\nأصلح الملف %s أو احذفه.\n\nالتفاصيل: %s" path details
               ko=sprintf "설정을 불러오는 중 오류가 발생했습니다.\n\n%s 파일을 수정하거나 삭제하세요.\n\n세부 정보: %s" path details }
@@ -393,20 +393,20 @@ module Strings =
                      uk="Вийти з WindowTabs";
                      ja="WindowTabs を終了"; ar="إنهاء WindowTabs"; ko="WindowTabs 종료" }
         let errorTitle = { en="WindowTabs ran into a problem"; zh="WindowTabs 遇到了问题"; zhHant="WindowTabs 遇到了問題";
-                           es="WindowTabs Corriendo en un problema";
-                           fr="WindowTabs Rendez-vous dans un problème";
-                           de="WindowTabs In ein Problem fliegen";
-                           pt="WindowTabs Correndo em um problema";
-                           it="WindowTabs Correndo in un problema";
-                           ru="WindowTabs Раскрыв в проблему";
+                           es="WindowTabs encontró un problema";
+                           fr="WindowTabs a rencontré un problème";
+                           de="Bei WindowTabs ist ein Problem aufgetreten";
+                           pt="O WindowTabs encontrou um problema";
+                           it="WindowTabs ha riscontrato un problema";
+                           ru="В WindowTabs возникла проблема";
                            hi="WindowTabs में समस्या आई";
                            id="WindowTabs mengalami masalah";
                            vi="WindowTabs gặp sự cố";
-                           tr="WindowTabs Bir sorun içinde koştu";
-                           pl="WindowTabs Uciekają do problemu";
-                           nl="WindowTabs Rennen in een probleem";
+                           tr="WindowTabs bir sorunla karşılaştı";
+                           pl="WindowTabs napotkał problem";
+                           nl="WindowTabs heeft een probleem ondervonden";
                            th="WindowTabs พบปัญหา";
-                           uk="WindowTabs Втікає в проблему";
+                           uk="У WindowTabs виникла проблема";
                            ja="WindowTabs で問題が発生しました"; ar="واجه WindowTabs مشكلة"; ko="WindowTabs에 문제가 발생했습니다" }
         let errorText = { en="It kept running. The details are in the crash log; click to show it."
                           zh="程序仍在运行。详细信息已写入崩溃日志，点击查看。"
@@ -4071,20 +4071,20 @@ module Strings =
                                  description={ en="Restores the workspace last saved or restored."
                                                zh="恢复最近一次保存或恢复的工作区。"
                                                zhHant="恢復最近一次儲存或恢復的工作區。";
-                                               es="Restaurar el espacio de trabajo que fue salvado o restaurado.";
-                                               fr="Récupérer le dernier espace de travail sauvé ou restauré.";
-                                               de="Wiederherstellen des letzten gespeicherten oder restaurierten Arbeitsplatzes.";
-                                               pt="Restaura o espaço de trabalho mais recente salvo ou restaurado.";
-                                               it="Ristrutturare lo spazio di lavoro salvato o ripristinato.";
-                                               ru="Восстановить последнее сохранившееся или восстановленное рабочее пространство.";
-                                               hi="आखिरी बार बचाया या पुनर्स्थापित कार्यक्षेत्र को पुनर्स्थापित करें।";
+                                               es="Restaura el último espacio de trabajo guardado o restaurado.";
+                                               fr="Restaure le dernier espace de travail enregistré ou restauré.";
+                                               de="Stellt den zuletzt gespeicherten oder wiederhergestellten Arbeitsbereich wieder her.";
+                                               pt="Restaura o último espaço de trabalho salvo ou restaurado.";
+                                               it="Ripristina l’ultimo spazio di lavoro salvato o ripristinato.";
+                                               ru="Восстанавливает последнее сохранённое или восстановленное рабочее пространство.";
+                                               hi="अंतिम बार सहेजे या बहाल किए गए कार्यक्षेत्र को बहाल करता है।";
                                                id="Memulihkan ruang kerja yang terakhir disimpan atau dipulihkan.";
-                                               vi="Khôi phục lại không gian làm việc được tiết kiệm hoặc khôi phục lần cuối.";
-                                               tr="Son kurtarılan veya kurtarılan çalışma alanını geri yükleme.";
-                                               pl="Przywróć ostatnio zaoszczędzone lub przywrócone miejsce pracy.";
-                                               nl="Herstellen van de laatste bewaard of hersteld werkruimte.";
-                                               th="การกู้คืนพื้นที่ทํางานที่บันทึกหรือกู้คืนครั้งสุดท้าย";
-                                               uk="Відновлення останнього збереженого або відновленого робочого простору.";
+                                               vi="Khôi phục không gian làm việc được lưu hoặc khôi phục gần nhất.";
+                                               tr="En son kaydedilen veya geri yüklenen çalışma alanını geri yükler.";
+                                               pl="Przywraca ostatnio zapisany lub przywrócony obszar roboczy.";
+                                               nl="Herstelt de laatst opgeslagen of herstelde werkruimte.";
+                                               th="คืนค่าพื้นที่ทำงานที่บันทึกหรือคืนค่าล่าสุด";
+                                               uk="Відновлює останній збережений або відновлений робочий простір.";
                                                ja="最後に保存または復元したワークスペースを復元します。"
                                                ar="يستعيد آخر مساحة عمل تم حفظها أو استعادتها."
                                                ko="마지막으로 저장하거나 복원한 작업 공간을 다시 불러옵니다." }
@@ -4124,20 +4124,20 @@ module Strings =
                            description={ en="A picture of the group in front to rearrange its tabs and panes, applied when saved."
                                          zh="以图示方式编辑当前分组的标签和窗格，保存后一次性生效。"
                                          zhHant="以圖示方式編輯目前分組的分頁和窗格，儲存後一次性生效。";
-                                         es="Una imagen del grupo delante para rearrendar sus carpetas y paneles, aplicado cuando se salvó.";
-                                         fr="Une image du groupe devant pour réorganiser ses panneaux et les panneaux, appliqué lorsqu'il a été sauvé.";
-                                         de="Ein Bild der Gruppe vorne, um ihre Tabs und Panels neu zu arrangieren, angewendet, wenn er gerettet wurde.";
-                                         pt="Uma imagem do grupo à frente para rearrendar suas tabas e painéis, aplicado quando salvo.";
-                                         it="Un'immagine del gruppo di fronte per riorganizzare le schede e i pannelli, applicato quando salvato.";
-                                         ru="Снимка передней группы, чтобы перерегулировать ее клавиши и панели, применив, когда спасены.";
-                                         hi="सामने के समूह की एक तस्वीर अपने टैब और पैनलों को फिर से व्यवस्थित करने के लिए, जब बचाया गया था तो लागू किया।";
-                                         id="Sebuah gambar kelompok di depan untuk mengatur ulang tab dan panel, diterapkan ketika disimpan.";
-                                         vi="Một hình ảnh của nhóm phía trước để sắp xếp lại các tab và bảng, được áp dụng khi được tiết kiệm.";
-                                         tr="Önündeki grubun tablarını ve panolarını yeniden düzenlemek için bir resim, kurtarıldığında uygulandı.";
-                                         pl="Zdjęcie grupy na czele, aby ponownie uregulować jej zakładki i panele, stosowane, gdy zostało uratowane.";
-                                         nl="Een afbeelding van de groep in de voorkant om zijn tabs en panelen te herstellen, toegepast toen ze gereserveerd werden.";
-                                         th="รูปภาพของกลุ่มด้านหน้าเพื่อจัดตั้งแถบและแผงที่ใช้งานเมื่อบันทึกไว้";
-                                         uk="Зображення групи напередодні, щоб переорієнтувати свої таблиці та панелі, застосовані, коли збереглися.";
+                                         es="Muestra el grupo activo para reorganizar sus pestañas y paneles; los cambios se aplican al guardar.";
+                                         fr="Affiche le groupe actif pour réorganiser ses onglets et volets ; les modifications s’appliquent à l’enregistrement.";
+                                         de="Zeigt die aktive Gruppe zum Neuordnen ihrer Tabs und Bereiche; Änderungen werden beim Speichern übernommen.";
+                                         pt="Mostra o grupo ativo para reorganizar suas abas e painéis; as alterações são aplicadas ao salvar.";
+                                         it="Mostra il gruppo attivo per riorganizzare schede e riquadri; le modifiche vengono applicate al salvataggio.";
+                                         ru="Схема текущей группы для перестановки вкладок и панелей; изменения применяются при сохранении.";
+                                         hi="सामने वाले समूह के टैब और फलक को फिर से व्यवस्थित करने का दृश्य; सहेजने पर लागू होता है।";
+                                         id="Tampilan grup di depan untuk mengatur ulang tab dan panelnya, diterapkan saat disimpan.";
+                                         vi="Sơ đồ của nhóm đang mở để sắp xếp lại các thẻ và ngăn, áp dụng khi lưu.";
+                                         tr="Ön plandaki grubun sekmelerini ve bölmelerini yeniden düzenleme görünümü; kaydedilince uygulanır.";
+                                         pl="Podgląd aktywnej grupy do zmiany układu kart i paneli; zmiany są stosowane po zapisaniu.";
+                                         nl="Overzicht van de actieve groep om tabbladen en deelvensters te herschikken; wordt toegepast bij opslaan.";
+                                         th="แผนผังของกลุ่มที่เปิดอยู่เพื่อจัดเรียงแท็บและบานหน้าต่างใหม่ โดยจะมีผลเมื่อบันทึก";
+                                         uk="Схема активної групи для перевпорядкування вкладок і панелей; зміни застосовуються після збереження.";
                                          ja="手前のグループのタブとペインを図で編集し、保存時にまとめて適用します。"
                                          ar="صورة للمجموعة الأمامية لإعادة ترتيب علاماتها وأجزائها، تُطبَّق عند الحفظ."
                                          ko="현재 그룹의 탭과 창 영역을 그림에서 재배치합니다. 저장하면 적용됩니다." }
@@ -6003,94 +6003,94 @@ module Strings =
             { en=(if restored=1 then "Restored 1 window" else sprintf "Restored %d windows" restored)+(if missing=0 then "" else sprintf ", %d not found" missing)
               zh=(sprintf "已恢复 %d 个窗口" restored)+(if missing=0 then "" else sprintf "，%d 个未找到" missing)
               zhHant=(sprintf "已恢復 %d 個視窗" restored)+(if missing=0 then "" else sprintf "，%d 個未找到" missing);
-              es=(if restored=1 then "Restaurado 1 ventana" else sprintf "Restaurado %d Windows" restored)+(if missing=0 then "" else sprintf ", %d No encontrado" missing);
-              fr=(if restored=1 then "Récupération 1 fenêtre" else sprintf "restauré %d Windows" restored)+(if missing=0 then "" else sprintf ", %d Pas trouvé" missing);
-              de=(if restored=1 then "Wiederherstellung 1 Fenster" else sprintf "Wiederherstellung %d Windows" restored)+(if missing=0 then "" else sprintf ", %d nicht gefunden" missing);
-              pt=(if restored=1 then "1 janela restaurada" else sprintf "Restaurado %d janelas" restored)+(if missing=0 then "" else sprintf ", %d Não encontrado" missing);
-              it=(if restored=1 then "Ristrutturazione 1 finestra" else sprintf "Ristrutturato %d Windows" restored)+(if missing=0 then "" else sprintf ", %d Non trovati" missing);
-              ru=(if restored=1 then "Реставрация 1 окна" else sprintf "восстанавливается %d windows" restored)+(if missing=0 then "" else sprintf ", %d Не нашли" missing);
-              hi=(if restored=1 then "1 विंडो को पुनर्स्थापित करें" else sprintf "पुनर्स्थापित %d विंडोज" restored)+(if missing=0 then "" else sprintf ", %d नहीं पाया" missing);
-              id=(if restored=1 then "1 Tingkap Terbuka" else sprintf "Restorasi %d Windows" restored)+(if missing=0 then "" else sprintf ", %d Tidak ditemukan" missing);
-              vi=(if restored=1 then "Đặt lại 1 cửa sổ" else sprintf "phục hồi %d windows" restored)+(if missing=0 then "" else sprintf ", %d Không tìm thấy" missing);
-              tr=(if restored=1 then "1 penceresi kurtarma" else sprintf "Yeniden Yapılandırma %d Windows için" restored)+(if missing=0 then "" else sprintf ", %d bulamadı" missing);
-              pl=(if restored=1 then "Odbudowany okno 1" else sprintf "odbudowany %d Windowsy" restored)+(if missing=0 then "" else sprintf ", %d Nie znaleziono" missing);
-              nl=(if restored=1 then "Herstel 1 venster" else sprintf "hersteld %d windows" restored)+(if missing=0 then "" else sprintf ", %d Niet gevonden" missing);
-              th=(if restored=1 then "กู้คืนหน้าต่าง 1" else sprintf "การกู้คืน %d หน้าต่าง" restored)+(if missing=0 then "" else sprintf ", %d ไม่พบ" missing);
-              uk=(if restored=1 then "Відновлення 1 вікна" else sprintf "Відновлення %d Windows" restored)+(if missing=0 then "" else sprintf ", %d Не знайдено" missing);
+              es=(if restored=1 then "Se restauró 1 ventana" else sprintf "Se restauraron %d ventanas" restored)+(if missing=0 then "" else sprintf ", %d no encontradas" missing);
+              fr=(if restored=1 then "1 fenêtre restaurée" else sprintf "%d fenêtres restaurées" restored)+(if missing=0 then "" else sprintf ", %d introuvables" missing);
+              de=(if restored=1 then "1 Fenster wiederhergestellt" else sprintf "%d Fenster wiederhergestellt" restored)+(if missing=0 then "" else sprintf ", %d nicht gefunden" missing);
+              pt=(if restored=1 then "1 janela restaurada" else sprintf "%d janelas restauradas" restored)+(if missing=0 then "" else sprintf ", %d não encontradas" missing);
+              it=(if restored=1 then "1 finestra ripristinata" else sprintf "%d finestre ripristinate" restored)+(if missing=0 then "" else sprintf ", %d non trovate" missing);
+              ru=(if restored=1 then "Восстановлено 1 окно" else sprintf "Восстановлено окон: %d" restored)+(if missing=0 then "" else sprintf ", не найдено: %d" missing);
+              hi=(sprintf "%d विंडो बहाल की गईं" restored)+(if missing=0 then "" else sprintf ", %d नहीं मिलीं" missing);
+              id=(sprintf "%d jendela dipulihkan" restored)+(if missing=0 then "" else sprintf ", %d tidak ditemukan" missing);
+              vi=(sprintf "Đã khôi phục %d cửa sổ" restored)+(if missing=0 then "" else sprintf ", không tìm thấy %d" missing);
+              tr=(sprintf "%d pencere geri yüklendi" restored)+(if missing=0 then "" else sprintf ", %d bulunamadı" missing);
+              pl=(if restored=1 then "Przywrócono 1 okno" else sprintf "Przywrócono okna: %d" restored)+(if missing=0 then "" else sprintf ", nie znaleziono: %d" missing);
+              nl=(if restored=1 then "1 venster hersteld" else sprintf "%d vensters hersteld" restored)+(if missing=0 then "" else sprintf ", %d niet gevonden" missing);
+              th=(sprintf "คืนค่า %d หน้าต่างแล้ว" restored)+(if missing=0 then "" else sprintf ", ไม่พบ %d" missing);
+              uk=(if restored=1 then "Відновлено 1 вікно" else sprintf "Відновлено вікон: %d" restored)+(if missing=0 then "" else sprintf ", не знайдено: %d" missing);
               ja=(sprintf "%d 個のウィンドウを復元しました" restored)+(if missing=0 then "" else sprintf "（%d 個は見つかりません）" missing)
               ar=(sprintf "تمت استعادة %d نافذة" restored)+(if missing=0 then "" else sprintf "، %d غير موجودة" missing)
               ko=(sprintf "창 %d개를 복원했습니다" restored)+(if missing=0 then "" else sprintf "(%d개는 찾지 못함)" missing) }
         /// An error notice, with the reason the system gave.
         let restoreFailed reason =
             { en=sprintf "Could not restore. %s" reason; zh=sprintf "恢复失败。%s" reason; zhHant=sprintf "恢復失敗。%s" reason;
-              es=sprintf "No podía restaurar. %s" reason;
-              fr=sprintf "Il ne pouvait pas récupérer. %s" reason;
-              de=sprintf "konnte nicht wiederherstellen. %s" reason;
-              pt=sprintf "Não poderia restaurar. %s" reason;
-              it=sprintf "Non poteva ripristinare. %s" reason;
-              ru=sprintf "Не мог восстановить. %s" reason;
-              hi=sprintf "फिर से नहीं कर सकते। %s" reason;
-              id=sprintf "Tidak bisa memulihkan. %s" reason;
-              vi=sprintf "Không thể khôi phục được. %s" reason;
-              tr=sprintf "Yeniden kurtaramazdım. %s" reason;
-              pl=sprintf "Nie mogła odzyskać. %s" reason;
+              es=sprintf "No se pudo restaurar. %s" reason;
+              fr=sprintf "Impossible de restaurer. %s" reason;
+              de=sprintf "Wiederherstellung fehlgeschlagen. %s" reason;
+              pt=sprintf "Não foi possível restaurar. %s" reason;
+              it=sprintf "Impossibile ripristinare. %s" reason;
+              ru=sprintf "Не удалось восстановить. %s" reason;
+              hi=sprintf "बहाल नहीं किया जा सका। %s" reason;
+              id=sprintf "Tidak dapat memulihkan. %s" reason;
+              vi=sprintf "Không thể khôi phục. %s" reason;
+              tr=sprintf "Geri yüklenemedi. %s" reason;
+              pl=sprintf "Nie udało się przywrócić. %s" reason;
               nl=sprintf "Kan niet herstellen. %s" reason;
-              th=sprintf "ไม่สามารถกู้คืนได้ %s" reason;
-              uk=sprintf "Не можна було відновити. %s" reason;
+              th=sprintf "ไม่สามารถคืนค่าได้ %s" reason;
+              uk=sprintf "Не вдалося відновити. %s" reason;
               ja=sprintf "復元できませんでした。%s" reason; ar=sprintf "تعذّرت الاستعادة. %s" reason; ko=sprintf "복원하지 못했습니다. %s" reason }
         let saveFailed reason =
             { en=sprintf "Could not save. %s" reason; zh=sprintf "保存失败。%s" reason; zhHant=sprintf "儲存失敗。%s" reason;
-              es=sprintf "No podía salvar. %s" reason;
-              fr=sprintf "On ne pouvait pas sauver. %s" reason;
-              de=sprintf "Kann nicht retten. %s" reason;
-              pt=sprintf "Não poderia salvar. %s" reason;
-              it=sprintf "Non poteva salvare. %s" reason;
-              ru=sprintf "Не мог спасти. %s" reason;
+              es=sprintf "No se pudo guardar. %s" reason;
+              fr=sprintf "Impossible d’enregistrer. %s" reason;
+              de=sprintf "Speichern fehlgeschlagen. %s" reason;
+              pt=sprintf "Não foi possível salvar. %s" reason;
+              it=sprintf "Impossibile salvare. %s" reason;
+              ru=sprintf "Не удалось сохранить. %s" reason;
               hi=sprintf "सहेजा नहीं जा सका। %s" reason;
               id=sprintf "Tidak dapat menyimpan. %s" reason;
               vi=sprintf "Không thể lưu. %s" reason;
-              tr=sprintf "kurtaramazdı bile. %s" reason;
-              pl=sprintf "Nie mogła się uratować. %s" reason;
-              nl=sprintf "Kan niet redden. %s" reason;
+              tr=sprintf "Kaydedilemedi. %s" reason;
+              pl=sprintf "Nie udało się zapisać. %s" reason;
+              nl=sprintf "Kan niet opslaan. %s" reason;
               th=sprintf "บันทึกไม่สำเร็จ %s" reason;
-              uk=sprintf "Не можна було врятувати. %s" reason;
+              uk=sprintf "Не вдалося зберегти. %s" reason;
               ja=sprintf "保存できませんでした。%s" reason; ar=sprintf "تعذّر الحفظ. %s" reason; ko=sprintf "저장하지 못했습니다. %s" reason }
         let saved windows =
             { en=(if windows=1 then "Saved with 1 window" else sprintf "Saved with %d windows" windows)
               zh=sprintf "已保存，共 %d 个窗口" windows
               zhHant=sprintf "已儲存，共 %d 個視窗" windows;
-              es=(if windows=1 then "Salvo con 1 ventana" else sprintf "Salvo con %d Windows" windows);
-              fr=(if windows=1 then "Réserver avec 1 fenêtre" else sprintf "Sauvé avec %d Windows" windows);
-              de=(if windows=1 then "Mit 1 Fenster gerettet" else sprintf "mit gerettet %d Windows" windows);
-              pt=(if windows=1 then "Salvação com 1 janela" else sprintf "Salvo com %d janelas" windows);
-              it=(if windows=1 then "Conservato con 1 finestra" else sprintf "Salvato con %d Windows" windows);
-              ru=(if windows=1 then "Спасен с 1 окном" else sprintf "Спасены с %d windows" windows);
-              hi=(if windows=1 then "1 खिड़की के साथ बचाया गया" else sprintf "बचाए गए %d विंडोज" windows);
-              id=(if windows=1 then "Disimpan dengan 1 jendela" else sprintf "diselamatkan dengan %d Windows" windows);
-              vi=(if windows=1 then "Tiết kiệm với 1 cửa sổ" else sprintf "được tiết kiệm với %d windows" windows);
-              tr=(if windows=1 then "1 pencere ile kurtarıldı" else sprintf "kurtarıldı ile %d Windows için" windows);
-              pl=(if windows=1 then "Został zaopatrzony w 1 okno" else sprintf "Zbawiony z %d Windowsy" windows);
-              nl=(if windows=1 then "Geheugen met 1 raam" else sprintf "gered met %d windows" windows);
-              th=(if windows=1 then "เก็บด้วยหน้าต่าง 1" else sprintf "เก็บด้วย %d หน้าต่าง" windows);
-              uk=(if windows=1 then "Збережений з 1 вікном" else sprintf "Збережений з %d Windows" windows);
+              es=(if windows=1 then "Guardado con 1 ventana" else sprintf "Guardado con %d ventanas" windows);
+              fr=(if windows=1 then "Enregistré avec 1 fenêtre" else sprintf "Enregistré avec %d fenêtres" windows);
+              de=(if windows=1 then "Mit 1 Fenster gespeichert" else sprintf "Mit %d Fenstern gespeichert" windows);
+              pt=(if windows=1 then "Salvo com 1 janela" else sprintf "Salvo com %d janelas" windows);
+              it=(if windows=1 then "Salvato con 1 finestra" else sprintf "Salvato con %d finestre" windows);
+              ru=(if windows=1 then "Сохранено (1 окно)" else sprintf "Сохранено (окон: %d)" windows);
+              hi=(sprintf "%d विंडो के साथ सहेजा गया" windows);
+              id=(sprintf "Disimpan dengan %d jendela" windows);
+              vi=(sprintf "Đã lưu cùng %d cửa sổ" windows);
+              tr=(sprintf "%d pencere ile kaydedildi" windows);
+              pl=(if windows=1 then "Zapisano (1 okno)" else sprintf "Zapisano (okna: %d)" windows);
+              nl=(if windows=1 then "Opgeslagen met 1 venster" else sprintf "Opgeslagen met %d vensters" windows);
+              th=(sprintf "บันทึกพร้อม %d หน้าต่างแล้ว" windows);
+              uk=(if windows=1 then "Збережено (1 вікно)" else sprintf "Збережено (вікон: %d)" windows);
               ja=sprintf "保存しました（ウィンドウ %d 個）" windows
               ar=sprintf "تم الحفظ (%d نافذة)" windows
               ko=sprintf "저장했습니다(창 %d개)" windows }
         let deleted = { en="Deleted"; zh="已删除"; zhHant="已刪除";
                         es="Eliminado";
-                        fr="supprimé";
-                        de="gelöscht";
-                        pt="Eliminado";
+                        fr="Supprimé";
+                        de="Gelöscht";
+                        pt="Excluído";
                         it="Eliminato";
-                        ru="Изъяты";
-                        hi="हटाए गए";
-                        id="dihapus";
-                        vi="xóa";
-                        tr="Kaldırılmış";
-                        pl="usunięte";
-                        nl="verwijderd";
-                        th="ลบ";
-                        uk="Знято";
+                        ru="Удалено";
+                        hi="हटाया गया";
+                        id="Dihapus";
+                        vi="Đã xóa";
+                        tr="Silindi";
+                        pl="Usunięto";
+                        nl="Verwijderd";
+                        th="ลบแล้ว";
+                        uk="Видалено";
                         ja="削除しました"; ar="تم الحذف"; ko="삭제됨" }
         let groupNotOpen = { en="Group is not open"; zh="该分组未打开"; zhHant="群組尚未開啟";
                              es="El grupo no está abierto";
@@ -6110,20 +6110,20 @@ module Strings =
                              ja="このグループは開いていません"; ar="المجموعة غير مفتوحة"; ko="그룹이 열려 있지 않습니다" }
         /// Why a saved window was not found, after its app in the restore notice and log.
         let unknownApp = { en="Saved without its app"; zh="保存时未记录应用"; zhHant="儲存時未記錄應用";
-                           es="Salvo sin su app";
-                           fr="Sauver sans son app";
-                           de="Sparen Sie ohne Ihre App";
-                           pt="Salvo sem sua aplicação";
-                           it="Salvataggio senza app";
-                           ru="Спасен без приложения";
+                           es="Guardado sin su aplicación";
+                           fr="Enregistré sans son application";
+                           de="Ohne App gespeichert";
+                           pt="Salvo sem o aplicativo";
+                           it="Salvato senza la sua app";
+                           ru="Сохранено без указания приложения";
                            hi="ऐप की जानकारी के बिना सहेजा गया";
                            id="Disimpan tanpa informasi aplikasi";
                            vi="Đã lưu mà không có thông tin ứng dụng";
-                           tr="Uygulaması olmadan kurtarıldı";
-                           pl="Został zaoszczędzony bez aplikacji";
-                           nl="Bewaard zonder de app";
+                           tr="Uygulaması olmadan kaydedildi";
+                           pl="Zapisano bez informacji o aplikacji";
+                           nl="Opgeslagen zonder bijbehorende app";
                            th="บันทึกโดยไม่มีข้อมูลแอป";
-                           uk="Збережений без своєї програми";
+                           uk="Збережено без зазначення програми";
                            ja="アプリが記録されていません"; ar="حُفظت دون تطبيقها"; ko="앱 정보 없이 저장됨" }
         /// The reason, then what to do about it as a sentence of its own, so the two do not read as one.
         let storeApp = { en="Store app, cannot be started. Please open it and restore again"; zh="应用商店应用无法自动启动。请手动打开后再恢复"; zhHant="無法自動啟動此 Microsoft Store 應用程式。請先開啟，再試一次還原。";
@@ -6143,52 +6143,52 @@ module Strings =
                          uk="Не вдалося автоматично запустити програму з Microsoft Store. Відкрийте її та повторіть відновлення.";
                          ja="ストア アプリは起動できません。開いてから再度復元してください"; ar="تطبيق من المتجر لا يمكن تشغيله. من فضلك افتحه ثم استعد مجددًا"; ko="스토어 앱은 시작할 수 없습니다. 앱을 연 다음 다시 복원하세요" }
         let noWindowLeft = { en="App is open, but no window of it matches"; zh="应用已打开，但没有可对应的窗口"; zhHant="應用已開啟，但沒有可對應的視窗";
-                             es="La aplicación está abierta, pero ninguna ventana de la misma coincide";
-                             fr="L'application est ouverte, mais aucune fenêtre ne correspond";
-                             de="Die App ist geöffnet, aber kein Fenster passt";
-                             pt="A aplicação está aberta, mas nenhuma janela dela se encaixa";
-                             it="App è aperta, ma nessuna finestra di esso corrisponde";
+                             es="La aplicación está abierta, pero ninguna de sus ventanas coincide";
+                             fr="L’application est ouverte, mais aucune de ses fenêtres ne correspond";
+                             de="Die App ist geöffnet, aber keines ihrer Fenster passt";
+                             pt="O aplicativo está aberto, mas nenhuma janela dele corresponde";
+                             it="L’app è aperta, ma nessuna delle sue finestre corrisponde";
                              ru="Приложение запущено, но подходящих окон нет";
-                             hi="एप्लिकेशन खुला है, लेकिन इसका कोई खिड़की नहीं मिलती";
-                             id="Aplikasi ini terbuka, tapi tidak ada jendela yang sepadan";
-                             vi="Ứng dụng mở nhưng không có cửa sổ nào phù hợp với nó";
+                             hi="ऐप खुला है, लेकिन इसकी कोई विंडो मेल नहीं खाती";
+                             id="Aplikasi terbuka, tetapi tidak ada jendelanya yang cocok";
+                             vi="Ứng dụng đang mở nhưng không có cửa sổ nào khớp";
                              tr="Uygulama açık ancak eşleşen penceresi yok";
                              pl="Aplikacja działa, ale żadne z jej okien nie pasuje";
-                             nl="De app is open, maar er komt geen raam aan";
-                             th="แอปพลิเคชันเปิด แต่ไม่มีหน้าต่างที่ตรงกัน";
+                             nl="De app is geopend, maar geen enkel venster komt overeen";
+                             th="แอปเปิดอยู่ แต่ไม่มีหน้าต่างที่ตรงกัน";
                              uk="Програму запущено, але відповідних вікон немає";
                              ja="アプリは開いていますが、対応するウィンドウがありません"; ar="التطبيق قيد التشغيل، لكن لا توجد نافذة مطابقة"; ko="앱은 열려 있지만 일치하는 창이 없습니다" }
         let noWindowAfterStart = { en="App started, but showed no window in time"; zh="应用已启动，但未及时出现窗口"; zhHant="應用已啟動，但未及時出現視窗";
-                                   es="La aplicación comenzó, pero no mostró ventanas en el tiempo";
-                                   fr="L'application a démarré, mais n'a pas montré de fenêtre en temps";
-                                   de="Die App begann, aber keine Fenster in der Zeit angezeigt";
-                                   pt="A aplicação começou, mas não mostrou janela no tempo";
-                                   it="L’app è iniziata, ma non ha visualizzato una finestra in tempo";
+                                   es="La aplicación se inició, pero no mostró ninguna ventana a tiempo";
+                                   fr="L’application a démarré, mais n’a affiché aucune fenêtre à temps";
+                                   de="Die App wurde gestartet, hat aber rechtzeitig kein Fenster angezeigt";
+                                   pt="O aplicativo foi iniciado, mas não exibiu nenhuma janela a tempo";
+                                   it="L’app si è avviata, ma non ha mostrato alcuna finestra in tempo";
                                    ru="Приложение запустилось, но окно не появилось за отведённое время";
-                                   hi="एप्लिकेशन शुरू हुआ, लेकिन समय पर कोई खिड़की नहीं दिखाई दी";
-                                   id="Aplikasi dimulai, tetapi tidak menunjukkan jendela pada waktu";
-                                   vi="Ứng dụng bắt đầu, nhưng không hiển thị cửa sổ trong thời gian";
+                                   hi="ऐप शुरू हुआ, लेकिन समय पर कोई विंडो दिखाई नहीं दी";
+                                   id="Aplikasi dimulai, tetapi tidak menampilkan jendela tepat waktu";
+                                   vi="Ứng dụng đã khởi động, nhưng không hiển thị cửa sổ kịp thời";
                                    tr="Uygulama başlatıldı ancak süre dolmadan bir pencere açılmadı";
                                    pl="Aplikacja została uruchomiona, ale jej okno nie pojawiło się w wyznaczonym czasie";
-                                   nl="De app is gestart, maar heeft geen venster op tijd getoond";
-                                   th="แอปเริ่มต้น แต่ไม่แสดงหน้าต่างในเวลา";
+                                   nl="De app is gestart, maar heeft niet op tijd een venster getoond";
+                                   th="แอปเริ่มทำงานแล้ว แต่ไม่แสดงหน้าต่างภายในเวลาที่กำหนด";
                                    uk="Програма запустилася, але вікно не з’явилося за відведений час";
                                    ja="アプリは起動しましたが、時間内にウィンドウが現れません"; ar="بدأ تشغيل التطبيق لكن لم تظهر نافذة قبل انتهاء المهلة"; ko="앱이 시작되었지만 제한 시간 내에 창이 나타나지 않았습니다" }
         let startFailed reason = { en=sprintf "App would not start: %s" reason; zh=sprintf "应用启动失败：%s" reason; zhHant=sprintf "應用啟動失敗：%s" reason;
-                                   es=sprintf "La aplicación no se inicia: %s" reason;
-                                   fr=sprintf "L’application ne démarre pas : %s" reason;
-                                   de=sprintf "Die App wird nicht starten: %s" reason;
-                                   pt=sprintf "O aplicativo não começa: %s" reason;
-                                   it=sprintf "L’app non si avvia: %s" reason;
-                                   ru=sprintf "Приложение не начинается: %s" reason;
-                                   hi=sprintf "एप्लिकेशन शुरू नहीं होगा: %s" reason;
-                                   id=sprintf "Aplikasi ini tidak akan dimulai: %s" reason;
-                                   vi=sprintf "App sẽ không bắt đầu: %s" reason;
-                                   tr=sprintf "Uygulama başlatılmayacak: %s" reason;
-                                   pl=sprintf "Aplikacja nie zaczyna się: %s" reason;
-                                   nl=sprintf "De app zal niet beginnen: %s" reason;
-                                   th=sprintf "App จะไม่เริ่มต้น: %s" reason;
-                                   uk=sprintf "Пристрій не може бути запущений: %s" reason;
+                                   es=sprintf "No se pudo iniciar la aplicación: %s" reason;
+                                   fr=sprintf "Impossible de démarrer l’application : %s" reason;
+                                   de=sprintf "App konnte nicht gestartet werden: %s" reason;
+                                   pt=sprintf "Não foi possível iniciar o aplicativo: %s" reason;
+                                   it=sprintf "Impossibile avviare l’app: %s" reason;
+                                   ru=sprintf "Не удалось запустить приложение: %s" reason;
+                                   hi=sprintf "ऐप शुरू नहीं हो सका: %s" reason;
+                                   id=sprintf "Gagal memulai aplikasi: %s" reason;
+                                   vi=sprintf "Không thể mở ứng dụng: %s" reason;
+                                   tr=sprintf "Uygulama başlatılamadı: %s" reason;
+                                   pl=sprintf "Nie udało się uruchomić aplikacji: %s" reason;
+                                   nl=sprintf "Kan de app niet starten: %s" reason;
+                                   th=sprintf "ไม่สามารถเปิดแอปได้: %s" reason;
+                                   uk=sprintf "Не вдалося запустити програму: %s" reason;
                                    ja=sprintf "アプリを起動できません: %s" reason; ar=sprintf "تعذّر تشغيل التطبيق: %s" reason; ko=sprintf "앱을 시작하지 못했습니다: %s" reason }
         let appGone = { en="App file no longer exists"; zh="应用文件已不存在"; zhHant="應用檔案已不存在";
                         es="El archivo de la app ya no existe";
@@ -6207,53 +6207,53 @@ module Strings =
                         uk="Файлу програми більше не існує";
                         ja="アプリのファイルがありません"; ar="ملف التطبيق لم يعد موجودًا"; ko="앱 파일이 더 이상 없습니다" }
         let notRunning = { en="App is not running"; zh="应用未运行"; zhHant="應用未執行";
-                           es="La app no funciona";
-                           fr="L’app n’est pas en cours";
-                           de="Die App läuft nicht";
-                           pt="A app não está correndo";
-                           it="App non funziona";
+                           es="La aplicación no está en ejecución";
+                           fr="L’application n’est pas en cours d’exécution";
+                           de="Die App wird nicht ausgeführt";
+                           pt="O aplicativo não está em execução";
+                           it="L’app non è in esecuzione";
                            ru="Приложение не запущено";
                            hi="ऐप नहीं चल रहा है";
                            id="Aplikasi tidak berjalan";
                            vi="Ứng dụng chưa chạy";
                            tr="Uygulama çalışmıyor";
                            pl="Aplikacja nie jest uruchomiona";
-                           nl="App werkt niet";
+                           nl="De app wordt niet uitgevoerd";
                            th="แอปไม่ได้ทำงานอยู่";
                            uk="Програму не запущено";
                            ja="アプリが実行されていません"; ar="التطبيق ليس قيد التشغيل"; ko="앱이 실행 중이 아닙니다" }
         let more count = { en=sprintf "…and %d more" count; zh=sprintf "…另有 %d 个" count; zhHant=sprintf "…另有 %d 個" count;
-                           es=sprintf "... y %d Más" count;
-                           fr=sprintf "... et %d plus" count;
-                           de=sprintf "... und %d mehr" count;
-                           pt=sprintf "... e %d mais" count;
-                           it=sprintf "... e %d di più" count;
-                           ru=sprintf "... и %d Больше" count;
-                           hi=sprintf "और %d और अधिक" count;
-                           id=sprintf "...dan %d Lebih banyak" count;
-                           vi=sprintf "... và %d nhiều hơn" count;
-                           tr=sprintf "... ve %d daha fazla" count;
-                           pl=sprintf "... i %d Więcej" count;
-                           nl=sprintf "... en %d meer" count;
-                           th=sprintf "...และ %d มากกว่า" count;
-                           uk=sprintf "... і %d Більше" count;
+                           es=sprintf "…y %d más" count;
+                           fr=sprintf "…et %d de plus" count;
+                           de=sprintf "…und %d weitere" count;
+                           pt=sprintf "…e mais %d" count;
+                           it=sprintf "…e altri %d" count;
+                           ru=sprintf "…и ещё %d" count;
+                           hi=sprintf "…और %d अन्य" count;
+                           id=sprintf "…dan %d lainnya" count;
+                           vi=sprintf "…và %d mục khác" count;
+                           tr=sprintf "…ve %d tane daha" count;
+                           pl=sprintf "…i jeszcze %d" count;
+                           nl=sprintf "…en nog %d" count;
+                           th=sprintf "…และอีก %d รายการ" count;
+                           uk=sprintf "…і ще %d" count;
                            ja=sprintf "…ほか %d 個" count; ar=sprintf "…و%d أخرى" count; ko=sprintf "…외 %d개" count }
         /// The apps whose windows came back, each with how many, at the end of the restore notice.
         let restoredApps apps = { en="Restored: "+apps; zh="已恢复："+apps; zhHant="已恢復："+apps;
-                                  es="Recuperación : "+apps;
-                                  fr="Récupérée : "+apps;
-                                  de="Wiederherstellung : "+apps;
-                                  pt="Restauração : "+apps;
-                                  it="Ristrutturato : "+apps;
-                                  ru="Реставрировать : "+apps;
-                                  hi="पुनर्स्थापित करें : "+apps;
-                                  id="Kembalinya : "+apps;
-                                  vi="phục hồi : "+apps;
-                                  tr="Yeniden Yapılandırma : "+apps;
-                                  pl="Odtworzone : "+apps;
-                                  nl="hersteld : "+apps;
-                                  th="การกู้คืน: "+apps;
-                                  uk="Відновлюється : "+apps;
+                                  es="Restaurado: "+apps;
+                                  fr="Restauré : "+apps;
+                                  de="Wiederhergestellt: "+apps;
+                                  pt="Restaurado: "+apps;
+                                  it="Ripristinato: "+apps;
+                                  ru="Восстановлено: "+apps;
+                                  hi="बहाल किए गए: "+apps;
+                                  id="Dipulihkan: "+apps;
+                                  vi="Đã khôi phục: "+apps;
+                                  tr="Geri yüklendi: "+apps;
+                                  pl="Przywrócono: "+apps;
+                                  nl="Hersteld: "+apps;
+                                  th="คืนค่าแล้ว: "+apps;
+                                  uk="Відновлено: "+apps;
                                   ja="復元済み: "+apps; ar="تمت الاستعادة: "+apps; ko="복원됨: "+apps }
 
     module General =
@@ -6516,107 +6516,107 @@ module Strings =
             { en=sprintf "Settings were reset. WindowTabs will now restart.\n\nYour previous settings were saved to:\n%s" path
               zh=sprintf "设置已重置。WindowTabs 将重新启动。\n\n原来的设置已保存到：\n%s" path
               zhHant=sprintf "設定已重置。WindowTabs 將重新啟動。\n\n原來的設定已儲存到：\n%s" path;
-              es=sprintf "Las configuraciones fueron resetadas. WindowTabs Ahora volverá a comenzar.\n\nSus anteriores configuraciones se salvaron a:\n%s" path;
-              fr=sprintf "Les paramètres ont été réinitialisés. WindowTabs Il va maintenant redémarrer.\n\nVos précédents paramètres ont été sauvés pour :\n%s" path;
-              de=sprintf "Die Einstellungen wurden neu eingestellt. WindowTabs Jetzt wird es wieder gestartet.\n\nIhre vorherigen Einstellungen wurden gespeichert:\n%s" path;
-              pt=sprintf "As configurações foram resetadas. WindowTabs Agora vai reiniciar.\n\nSuas configurações anteriores foram salvas para:\n%s" path;
-              it=sprintf "Le impostazioni sono state ripristinate. WindowTabs Ora si riavvia.\n\nLe tue precedenti impostazioni sono state salvate a:\n%s" path;
-              ru=sprintf "Настройки были восстановлены. WindowTabs Теперь он будет рестартировать.\n\nВаши предыдущие настройки были сохранены для:\n%s" path;
-              hi=sprintf "सेटिंग्स को फिर से स्थापित किया गया है। WindowTabs अब फिर से शुरू होगा।\n\nआपके पिछले सेटिंग्स को बचाया गया था:\n%s" path;
-              id=sprintf "Settings telah diatur kembali. WindowTabs Sekarang akan dimulai kembali.\n\nSeting Anda sebelumnya disimpan untuk:\n%s" path;
-              vi=sprintf "Cài đặt đã được cài đặt lại. WindowTabs Bây giờ sẽ khởi động lại.\n\nCác cài đặt trước của bạn đã được tiết kiệm để:\n%s" path;
-              tr=sprintf "Settings yeniden ayarlanmıştır. WindowTabs Şimdi yeniden başlatılacak.\n\nÖnceki ayarlarınız şu şekilde kaydedildi:\n%s" path;
-              pl=sprintf "Ustawienia zostały ponownie ustawione. WindowTabs Teraz będzie ponownie rozpoczynać.\n\nTwoje poprzednie ustawienia zostały uratowane do:\n%s" path;
-              nl=sprintf "De instellingen zijn hersteld. WindowTabs Nu zal het weer beginnen.\n\nUw eerdere instellingen zijn gered voor:\n%s" path;
-              th=sprintf "การตั้งค่าได้รับการตั้งค่าใหม่ WindowTabs ตอนนี้จะเริ่มใหม่\n\nการตั้งค่าก่อนหน้านี้ของคุณถูกบันทึกไว้เพื่อ:\n%s" path;
-              uk=sprintf "Налаштування були відновлені. WindowTabs Тепер буде відновлено.\n\nВаші попередні налаштування були збережені до:\n%s" path;
+              es=sprintf "Se restableció la configuración. WindowTabs se reiniciará ahora.\n\nTu configuración anterior se guardó en:\n%s" path;
+              fr=sprintf "Les paramètres ont été réinitialisés. WindowTabs va maintenant redémarrer.\n\nVos paramètres précédents ont été enregistrés dans :\n%s" path;
+              de=sprintf "Die Einstellungen wurden zurückgesetzt. WindowTabs wird jetzt neu gestartet.\n\nIhre vorherigen Einstellungen wurden gespeichert unter:\n%s" path;
+              pt=sprintf "As configurações foram redefinidas. O WindowTabs será reiniciado agora.\n\nSuas configurações anteriores foram salvas em:\n%s" path;
+              it=sprintf "Le impostazioni sono state ripristinate. WindowTabs verrà riavviato ora.\n\nLe impostazioni precedenti sono state salvate in:\n%s" path;
+              ru=sprintf "Настройки сброшены. WindowTabs сейчас перезапустится.\n\nПредыдущие настройки сохранены в:\n%s" path;
+              hi=sprintf "सेटिंग रीसेट हो गई हैं। WindowTabs अब फिर से शुरू होगा।\n\nआपकी पिछली सेटिंग यहाँ सहेजी गई हैं:\n%s" path;
+              id=sprintf "Pengaturan telah diatur ulang. WindowTabs akan dimulai ulang sekarang.\n\nPengaturan sebelumnya disimpan di:\n%s" path;
+              vi=sprintf "Đã đặt lại cài đặt. WindowTabs sẽ khởi động lại ngay bây giờ.\n\nCài đặt trước đó của bạn đã được lưu tại:\n%s" path;
+              tr=sprintf "Ayarlar sıfırlandı. WindowTabs şimdi yeniden başlatılacak.\n\nÖnceki ayarlarınız şuraya kaydedildi:\n%s" path;
+              pl=sprintf "Ustawienia zostały zresetowane. WindowTabs zostanie teraz uruchomiony ponownie.\n\nPoprzednie ustawienia zapisano w:\n%s" path;
+              nl=sprintf "De instellingen zijn opnieuw ingesteld. WindowTabs wordt nu opnieuw gestart.\n\nUw vorige instellingen zijn opgeslagen in:\n%s" path;
+              th=sprintf "รีเซ็ตการตั้งค่าแล้ว WindowTabs จะเริ่มทำงานใหม่ในตอนนี้\n\nบันทึกการตั้งค่าก่อนหน้าของคุณไว้ที่:\n%s" path;
+              uk=sprintf "Налаштування скинуто. WindowTabs зараз перезапуститься.\n\nПопередні налаштування збережено у:\n%s" path;
               ja=sprintf "設定をリセットしました。WindowTabs を再起動します。\n\n以前の設定の保存先:\n%s" path
               ar=sprintf "تمت إعادة تعيين الإعدادات. سيُعاد تشغيل WindowTabs الآن.\n\nتم حفظ الإعدادات السابقة في:\n%s" path
               ko=sprintf "설정을 초기화했습니다. WindowTabs를 다시 시작합니다.\n\n이전 설정 저장 위치:\n%s" path }
         let importTitle = { en="Import settings"; zh="导入设置"; zhHant="匯入設定";
-                            es="Importación de configuraciones";
-                            fr="Les paramètres d'importation";
-                            de="Einfuhrinstellungen";
-                            pt="Importação de configurações";
-                            it="Importazione impostazioni";
-                            ru="Импортные настройки";
+                            es="Importar configuración";
+                            fr="Importer les paramètres";
+                            de="Einstellungen importieren";
+                            pt="Importar configurações";
+                            it="Importa impostazioni";
+                            ru="Импорт настроек";
                             hi="सेटिंग आयात करें";
                             id="Impor pengaturan";
                             vi="Nhập cài đặt";
-                            tr="İhracat ayarları";
-                            pl="Importowane ustawienia";
-                            nl="Importiestellen";
+                            tr="Ayarları içe aktar";
+                            pl="Importuj ustawienia";
+                            nl="Instellingen importeren";
                             th="นำเข้าการตั้งค่า";
-                            uk="Ввезення налаштувань";
+                            uk="Імпорт налаштувань";
                             ja="設定のインポート"; ar="استيراد الإعدادات"; ko="설정 가져오기" }
         let notSettingsFile = { en="This file does not contain WindowTabs settings."; zh="此文件不包含 WindowTabs 设置。"; zhHant="此檔案不包含 WindowTabs 設定。";
-                                es="Este archivo no contiene WindowTabs Los establecimientos.";
-                                fr="Ce fichier ne contient pas WindowTabs Les réglages.";
-                                de="Diese Datei enthält nicht WindowTabs Einrichtungen .";
-                                pt="Este arquivo não contém WindowTabs As definições.";
-                                it="Questo file non contiene WindowTabs di impostazione.";
-                                ru="Этот файл не содержит WindowTabs и установки .";
+                                es="Este archivo no contiene la configuración de WindowTabs.";
+                                fr="Ce fichier ne contient pas de paramètres WindowTabs.";
+                                de="Diese Datei enthält keine WindowTabs-Einstellungen.";
+                                pt="Este arquivo não contém configurações do WindowTabs.";
+                                it="Questo file non contiene impostazioni di WindowTabs.";
+                                ru="Этот файл не содержит настроек WindowTabs.";
                                 hi="इस फ़ाइल में WindowTabs की सेटिंग नहीं हैं।";
                                 id="Berkas ini tidak berisi pengaturan WindowTabs.";
                                 vi="Tệp này không chứa cài đặt WindowTabs.";
-                                tr="Bu dosya içermez WindowTabs ayarları .";
-                                pl="Ten plik nie zawiera WindowTabs i ustawień .";
-                                nl="Dit bestand bevat niet WindowTabs De instellingen.";
+                                tr="Bu dosya WindowTabs ayarlarını içermiyor.";
+                                pl="Ten plik nie zawiera ustawień programu WindowTabs.";
+                                nl="Dit bestand bevat geen WindowTabs-instellingen.";
                                 th="ไฟล์นี้ไม่มีการตั้งค่าของ WindowTabs";
-                                uk="Цей файл не містить WindowTabs Налаштування .";
+                                uk="Цей файл не містить налаштувань WindowTabs.";
                                 ja="このファイルには WindowTabs の設定が含まれていません。"; ar="لا يحتوي هذا الملف على إعدادات WindowTabs."; ko="이 파일에는 WindowTabs 설정이 없습니다." }
         let importedRestarting path =
             { en=sprintf "Settings imported. WindowTabs will now restart to apply them.\n\nYour previous settings were saved to:\n%s" path
               zh=sprintf "设置已导入。WindowTabs 将重新启动以应用这些设置。\n\n原来的设置已保存到：\n%s" path
               zhHant=sprintf "設定已匯入。WindowTabs 將重新啟動以應用這些設定。\n\n原來的設定已儲存到：\n%s" path;
-              es=sprintf "Importación de configuraciones. WindowTabs Ahora volverá a aplicarlas.\n\nSus anteriores configuraciones se salvaron a:\n%s" path;
-              fr=sprintf "Les paramètres importés. WindowTabs Ils vont maintenant revenir pour les appliquer.\n\nVos précédents paramètres ont été sauvés pour :\n%s" path;
-              de=sprintf "Die Einstellungen werden importiert. WindowTabs Jetzt wird es wieder angefangen, sie anzuwenden.\n\nIhre vorherigen Einstellungen wurden gespeichert:\n%s" path;
-              pt=sprintf "As configurações importadas. WindowTabs Agora, eles vão reiniciar a sua aplicação.\n\nSuas configurações anteriores foram salvas para:\n%s" path;
-              it=sprintf "Le impostazioni importate. WindowTabs Ora ricominciamo a applicarli.\n\nLe tue precedenti impostazioni sono state salvate a:\n%s" path;
-              ru=sprintf "Настройки импортируются. WindowTabs Теперь они будут перенаправляться в их применение.\n\nВаши предыдущие настройки были сохранены для:\n%s" path;
-              hi=sprintf "सेटअप आयात किया गया है। WindowTabs अब उन्हें लागू करने के लिए फिर से शुरू किया जाएगा।\n\nआपके पिछले सेटिंग्स को बचाया गया था:\n%s" path;
-              id=sprintf "Pengaturan yang diimpor. WindowTabs Sekarang mereka akan mulai menerapkan kembali.\n\nSeting Anda sebelumnya disimpan untuk:\n%s" path;
-              vi=sprintf "Cài đặt nhập khẩu WindowTabs Bây giờ sẽ bắt đầu lại để áp dụng chúng.\n\nCác cài đặt trước của bạn đã được tiết kiệm để:\n%s" path;
-              tr=sprintf "İthal edilen ayarlar WindowTabs Şimdilerde bunları uygulamak için yeniden başlatacağız.\n\nÖnceki ayarlarınız şu şekilde kaydedildi:\n%s" path;
-              pl=sprintf "Ustawienia są importowane. WindowTabs Teraz zaczniemy je ponownie zastosować.\n\nTwoje poprzednie ustawienia zostały uratowane do:\n%s" path;
-              nl=sprintf "De instellingen worden geïmporteerd. WindowTabs Nu gaat het weer aan de slag om ze toe te passen.\n\nUw eerdere instellingen zijn gered voor:\n%s" path;
-              th=sprintf "การตั้งค่าที่นําเข้า WindowTabs ตอนนี้จะเริ่มต้นใหม่เพื่อใช้พวกเขา\n\nการตั้งค่าก่อนหน้านี้ของคุณถูกบันทึกไว้เพื่อ:\n%s" path;
-              uk=sprintf "Налаштування імпортується. WindowTabs Тепер вони будуть відновлені для їх застосування.\n\nВаші попередні налаштування були збережені до:\n%s" path;
+              es=sprintf "Configuración importada. WindowTabs se reiniciará ahora para aplicarla.\n\nTu configuración anterior se guardó en:\n%s" path;
+              fr=sprintf "Paramètres importés. WindowTabs va maintenant redémarrer pour les appliquer.\n\nVos paramètres précédents ont été enregistrés dans :\n%s" path;
+              de=sprintf "Einstellungen importiert. WindowTabs wird jetzt neu gestartet, um sie anzuwenden.\n\nIhre vorherigen Einstellungen wurden gespeichert unter:\n%s" path;
+              pt=sprintf "Configurações importadas. O WindowTabs será reiniciado agora para aplicá-las.\n\nSuas configurações anteriores foram salvas em:\n%s" path;
+              it=sprintf "Impostazioni importate. WindowTabs verrà riavviato ora per applicarle.\n\nLe impostazioni precedenti sono state salvate in:\n%s" path;
+              ru=sprintf "Настройки импортированы. WindowTabs сейчас перезапустится, чтобы применить их.\n\nПредыдущие настройки сохранены в:\n%s" path;
+              hi=sprintf "सेटिंग आयात हो गई हैं। उन्हें लागू करने के लिए WindowTabs अब फिर से शुरू होगा।\n\nआपकी पिछली सेटिंग यहाँ सहेजी गई हैं:\n%s" path;
+              id=sprintf "Pengaturan diimpor. WindowTabs akan dimulai ulang sekarang untuk menerapkannya.\n\nPengaturan sebelumnya disimpan di:\n%s" path;
+              vi=sprintf "Đã nhập cài đặt. WindowTabs sẽ khởi động lại ngay bây giờ để áp dụng.\n\nCài đặt trước đó của bạn đã được lưu tại:\n%s" path;
+              tr=sprintf "Ayarlar içe aktarıldı. WindowTabs bunları uygulamak için şimdi yeniden başlatılacak.\n\nÖnceki ayarlarınız şuraya kaydedildi:\n%s" path;
+              pl=sprintf "Ustawienia zostały zaimportowane. WindowTabs zostanie teraz uruchomiony ponownie, aby je zastosować.\n\nPoprzednie ustawienia zapisano w:\n%s" path;
+              nl=sprintf "Instellingen geïmporteerd. WindowTabs wordt nu opnieuw gestart om ze toe te passen.\n\nUw vorige instellingen zijn opgeslagen in:\n%s" path;
+              th=sprintf "นำเข้าการตั้งค่าแล้ว WindowTabs จะเริ่มทำงานใหม่เพื่อนำการตั้งค่าไปใช้\n\nบันทึกการตั้งค่าก่อนหน้าของคุณไว้ที่:\n%s" path;
+              uk=sprintf "Налаштування імпортовано. WindowTabs зараз перезапуститься, щоб застосувати їх.\n\nПопередні налаштування збережено у:\n%s" path;
               ja=sprintf "設定をインポートしました。適用するために WindowTabs を再起動します。\n\n以前の設定の保存先:\n%s" path
               ar=sprintf "تم استيراد الإعدادات. سيُعاد تشغيل WindowTabs لتطبيقها.\n\nتم حفظ الإعدادات السابقة في:\n%s" path
               ko=sprintf "설정을 가져왔습니다. WindowTabs를 다시 시작하여 적용합니다.\n\n이전 설정 저장 위치:\n%s" path }
         let tabMenuHint = { en="Change it for one group from the tab menu."; zh="可在标签菜单中为单个分组修改。"; zhHant="可在分頁選單中為單個分組修改。";
-                            es="Cambiarlo para un grupo desde el menú de la tabla.";
-                            fr="Changez-le pour un groupe dans le menu tab.";
-                            de="Ändern Sie es für eine Gruppe aus dem Tab-Menü.";
-                            pt="Mude-o para um grupo do menu da tab.";
-                            it="Cambiare per un gruppo dal menu tab.";
-                            ru="Изменить его для одной группы из меню клавиатуры.";
-                            hi="इसे टैब मेनू से एक समूह के लिए परिवर्तित करें।";
-                            id="Mengubahnya untuk satu kelompok dari menu tab.";
-                            vi="Thay đổi nó cho một nhóm từ menu tab.";
-                            tr="Tab menüsünden bir grup için değiştirin.";
-                            pl="Zmień go dla jednej grupy z menu zakładki.";
-                            nl="Verander het voor één groep uit het tabmenu.";
-                            th="เปลี่ยนสําหรับกลุ่มหนึ่งจากเมนูแท็บ";
-                            uk="Змінюйте його для однієї групи з меню клавіатури.";
+                            es="Cámbialo para un grupo desde el menú de la pestaña.";
+                            fr="Modifiez-le pour un groupe depuis le menu de l’onglet.";
+                            de="Ändern Sie dies für eine Gruppe über das Tab-Menü.";
+                            pt="Altere para um grupo no menu da aba.";
+                            it="Modificalo per un gruppo dal menu della scheda.";
+                            ru="Измените это для одной группы через меню вкладки.";
+                            hi="इसे टैब मेनू से किसी एक समूह के लिए बदलें।";
+                            id="Ubah untuk satu grup dari menu tab.";
+                            vi="Thay đổi cho một nhóm từ menu thẻ.";
+                            tr="Bunu sekme menüsünden tek bir grup için değiştirin.";
+                            pl="Zmień to dla jednej grupy w menu karty.";
+                            nl="Wijzig dit voor één groep via het tabbladmenu.";
+                            th="เปลี่ยนสำหรับกลุ่มเดียวได้จากเมนูแท็บ";
+                            uk="Змініть це для однієї групи через меню вкладки.";
                             ja="タブメニューでグループごとに変更できます。"; ar="غيّره لمجموعة واحدة من قائمة علامة التبويب."; ko="탭 메뉴에서 그룹별로 바꿀 수 있습니다." }
         let startup = { en="Startup"; zh="启动"; zhHant="啟動";
                         es="Inicio";
                         fr="Démarrage";
-                        de="Startup";
-                        pt="Iniciando";
-                        it="Il Startup";
-                        ru="стартап";
+                        de="Start";
+                        pt="Inicialização";
+                        it="Avvio";
+                        ru="Запуск";
                         hi="स्टार्टअप";
-                        id="Saat aplikasi dimulai";
+                        id="Saat mulai";
                         vi="Khởi động";
                         tr="Başlangıç";
-                        pl="Startupy";
-                        nl="Startup";
+                        pl="Uruchamianie";
+                        nl="Opstarten";
                         th="การเริ่มต้นระบบ";
-                        uk="Стартує";
+                        uk="Запуск";
                         ja="起動"; ar="بدء التشغيل"; ko="시작" }
         let tabBehavior = { en="Tab behavior"; zh="标签行为"; zhHant="分頁行為";
                             es="Comportamiento de las pestañas";
@@ -7276,19 +7276,19 @@ module Strings =
         let keyboardNote = { en="Click a shortcut, then press the new combination. Esc cancels. The command palette sets one too: Alt+Enter on a command."
                              zh="点击快捷键后按下新的组合键。按 Esc 取消。在命令面板中选中命令后按 Alt+Enter 也可设置。"
                              zhHant="點選快速鍵後按下新的組合鍵。按 Esc 取消。在命令面板中選取命令後按 Alt+Enter 也可設定。";
-                             es="Clica un cortometraje, y luego presiona la nueva combinación. Esc cancela. La paleta de comando también establece uno: Alt+Enter en un comando.";
-                             fr="Cliquez sur un raccourci, puis appuyez sur la nouvelle combinaison. Esc annule. La palette de commande met également une : Alt+Enter sur un commandement.";
-                             de="Klicken Sie auf einen Schnitt, drücken Sie dann die neue Kombination. Esc kündigt. Die Kommandopalette setzt auch eine: Alt+Enter auf eine Befehl.";
-                             pt="Clique em uma abreviatura e, em seguida, pressione a nova combinação. Esc cancela. A paleta de comando coloca também: Alt+Enter em um comando.";
-                             it="Clicca su un taglio, quindi premere la nuova combinazione. Esc cancella. La paletta di comando mette uno anche: Alt+Enter su un comando.";
+                             es="Haz clic en un atajo y pulsa la nueva combinación. Esc cancela. También puedes asignarlo desde la paleta de comandos con Alt+Enter.";
+                             fr="Cliquez sur un raccourci, puis appuyez sur la nouvelle combinaison. Échap annule. La palette de commandes permet aussi d’en définir un avec Alt+Entrée.";
+                             de="Klicken Sie auf ein Tastenkürzel und drücken Sie die neue Kombination. Esc bricht ab. Auch in der Befehlspalette per Alt+Enter festlegbar.";
+                             pt="Clique em um atalho e pressione a nova combinação. Esc cancela. A paleta de comandos também define um com Alt+Enter em um comando.";
+                             it="Fai clic su una scorciatoia, poi premi la nuova combinazione. Esc annulla. Puoi impostarla anche nella tavolozza dei comandi con Alt+Invio.";
                              ru="Щёлкните сочетание клавиш и нажмите новую комбинацию. Для отмены нажмите Esc. В палитре команд выберите команду и нажмите Alt+Enter, чтобы назначить ей сочетание.";
-                             hi="एक कटौती पर क्लिक करें, फिर नए संयोजन को दबाएं. Esc रद्द करता है. कमांड पैलेट में भी एक सेट होता है: Alt+Enter एक कमांड पर।";
-                             id="Klik singkatan, kemudian tekan kombinasi baru. Esc dibatalkan. Palet perintah juga menetapkan satu: Alt+Enter dengan satu perintah.";
-                             vi="Nhấn một shortcut, sau đó nhấn kết hợp mới. Esc hủy bỏ. bảng lệnh đặt một: Alt+Enter trên một lệnh.";
+                             hi="किसी शॉर्टकट पर क्लिक करें, फिर नया संयोजन दबाएँ। Esc रद्द करता है। कमांड पैलेट में किसी कमांड पर Alt+Enter से भी इसे सेट किया जा सकता है।";
+                             id="Klik pintasan, lalu tekan kombinasi baru. Esc untuk membatalkan. Palet perintah juga bisa mengaturnya dengan Alt+Enter pada perintah.";
+                             vi="Nhấp vào phím tắt rồi nhấn tổ hợp phím mới. Nhấn Esc để hủy. Bạn cũng có thể đặt trong bảng lệnh bằng Alt+Enter trên một lệnh.";
                              tr="Bir kısayola tıklayıp yeni tuş birleşimine basın. İptal etmek için Esc tuşuna basın. Komut paletinde de bir komut seçip Alt+Enter tuşlarına basarak kısayol atayabilirsiniz.";
                              pl="Kliknij skrót i naciśnij nową kombinację klawiszy. Aby anulować, naciśnij Esc. Możesz też wybrać polecenie w palecie poleceń i nacisnąć Alt+Enter, aby przypisać mu skrót.";
-                             nl="Klik op een kortsluiting en druk vervolgens op de nieuwe combinatie. Esc annuleert. De bestellingspalet stelt ook één: Alt+Enter op een bevel.";
-                             th="คลิกที่สั้น ๆ แล้วกดตัวรวมใหม่ Esc ปิด แพลิเคชันแพลตฟอร์มตั้งค่าหนึ่ง: Alt+Enter โดยคําสั่ง";
+                             nl="Klik op een sneltoets en druk op de nieuwe combinatie. Esc annuleert. Ook in het opdrachtenpalet in te stellen met Alt+Enter op een opdracht.";
+                             th="คลิกที่ปุ่มลัดแล้วกดชุดปุ่มใหม่ กด Esc เพื่อยกเลิก หรือตั้งค่าในแผงคำสั่งได้โดยกด Alt+Enter ที่คำสั่ง";
                              uk="Клацніть сполучення клавіш і натисніть нову комбінацію. Щоб скасувати, натисніть Esc. У палітрі команд виберіть команду й натисніть Alt+Enter, щоб призначити їй сполучення.";
                              ja="ショートカットをクリックして、新しいキーの組み合わせを押します。Esc でキャンセルします。コマンドパレットでコマンドを選んで Alt+Enter でも設定できます。"
                              ar="انقر على اختصار ثم اضغط على مجموعة المفاتيح الجديدة. اضغط على Esc للإلغاء. ويمكنك أيضًا تحديد أمر في لوحة الأوامر والضغط على Alt+Enter لتعيين اختصار له."
@@ -9201,13 +9201,13 @@ module Strings =
                          pt="Prévias das janelas";
                          it="Anteprime delle finestre";
                          ru="Предпросмотр окон";
-                         hi="खिड़की प्रीमियम";
-                         id="Jendela Preview";
-                         vi="cửa sổ dự báo";
+                         hi="विंडो पूर्वावलोकन";
+                         id="Pratinjau jendela";
+                         vi="Xem trước cửa sổ";
                          tr="Pencere önizlemeleri";
                          pl="Podgląd okien";
                          nl="Venstervoorbeelden";
-                         th="หน้าต่างหน้าต่าง";
+                         th="ตัวอย่างหน้าต่าง";
                          uk="Попередній перегляд вікон";
                          ja="ウィンドウのプレビュー"; ar="معاينات النوافذ"; ko="창 미리 보기" }
         let previewSetting = {
@@ -9218,13 +9218,13 @@ module Strings =
                       pt="Prévias das janelas no editor de grupos";
                       it="Anteprime delle finestre nell’editor dei gruppi";
                       ru="Предпросмотр окон в редакторе групп";
-                      hi="विंडो पूर्वावलोकन में Edit समूहों";
-                      id="Pencarian jendela di Edit Groups";
-                      vi="Windows Preview trong Edit Groups";
+                      hi="समूह संपादक में विंडो पूर्वावलोकन";
+                      id="Pratinjau jendela di Edit grup";
+                      vi="Xem trước cửa sổ trong Chỉnh sửa nhóm";
                       tr="Grup düzenleyicisinde pencere önizlemeleri";
                       pl="Podgląd okien w edytorze grup";
                       nl="Venstervoorbeelden in de groepseditor";
-                      th="หน้าต่างหน้าจอในกลุ่ม Edit";
+                      th="ตัวอย่างหน้าต่างในแก้ไขกลุ่ม";
                       uk="Попередній перегляд вікон у редакторі груп";
                       ja="グループ編集のウィンドウプレビュー"; ar="معاينات النوافذ في محرر المجموعات"; ko="그룹 편집에서 창 미리 보기" }
             description={ en="Show wrapping preview cards in the group editor."; zh="在分组编辑器中显示自动换行的预览卡片。"; zhHant="在分組編輯器中顯示自動換行的預覽卡片。";
@@ -9233,11 +9233,11 @@ module Strings =
                           de="Zeigt Vorschaukarten im Gruppeneditor an, bei Bedarf in mehreren Zeilen.";
                           pt="Mostra prévias no editor de grupos e as distribui em várias linhas quando necessário.";
                           it="Mostra le anteprime nell’editor dei gruppi, disponendole su più righe se necessario.";
-                          ru="Показать встроенные карты предварительного просмотра в групповом редакторе.";
-                          hi="समूह संपादक में लपेटे हुए पूर्वावलोकन कार्ड प्रदर्शित करें।";
-                          id="Tampilkan kartu preview yang tertutup di grup editor.";
-                          vi="Hiển thị các thẻ dự báo bao gồm trong biên tập nhóm.";
-                          tr="Grup editöründe yerleşik önizleme kartlarını gösterin.";
+                          ru="Показывать карточки предпросмотра с переносом строк в редакторе групп.";
+                          hi="समूह संपादक में पंक्ति बदलने वाले पूर्वावलोकन कार्ड दिखाएँ।";
+                          id="Tampilkan kartu pratinjau yang membungkus baris di editor grup.";
+                          vi="Hiển thị các thẻ xem trước tự động xuống dòng trong trình chỉnh sửa nhóm.";
+                          tr="Grup düzenleyicisinde satır kaydıran önizleme kartlarını gösterir.";
                           pl="Pokaż włączone karty przeglądu w edytorze grupy.";
                           nl="Toont voorbeeldkaarten in de groepseditor, zo nodig verdeeld over meerdere rijen.";
                           th="แสดงการ์ดการแสดงผลก่อนหน้านี้ในตัวแก้ไขกลุ่ม";
@@ -9361,21 +9361,66 @@ module Strings =
                                      if detached<>0 then yield sprintf "移出了 %d 个窗口" detached
                                      if made<>0 then yield sprintf "新建了 %d 个分组" made
                                      if closed<>0 then yield sprintf "关闭了 %d 个窗口" closed ]
-              zhHant=String.concat "，" [ if moved<>0 then yield sprintf "移動了 %d 個視窗" moved ;                                      if detached<>0 then yield sprintf "移出了 %d 個視窗" detached ;                                      if made<>0 then yield sprintf "新建了 %d 個分組" made ;                                      if closed<>0 then yield sprintf "關閉了 %d 個視窗" closed ];
-              es=parts ", " [ (if moved=0 then "" elif moved=1 then "1 ventana movida" else sprintf "%d Windows Moviendo" moved) ;                               (if detached=0 then "" elif detached=1 then "1 ventana eliminada" else sprintf "%d Windows eliminado" detached) ;                               (if made=0 then "" elif made=1 then "1 grupo hecho" else sprintf "%d Grupos realizados" made) ;                               (if closed=0 then "" elif closed=1 then "1 ventana cerrada" else sprintf "%d Las ventanas cerradas" closed) ];
-              fr=parts ", " [ (if moved=0 then "" elif moved=1 then "1 fenêtre déplacé" else sprintf "%d Windows Mouvement" moved) ;                               (if detached=0 then "" elif detached=1 then "1 fenêtre enlevée" else sprintf "%d Windows déposé" detached) ;                               (if made=0 then "" elif made=1 then "1 groupe fait" else sprintf "%d Les groupes réalisés" made) ;                               (if closed=0 then "" elif closed=1 then "1 fenêtre fermée" else sprintf "%d Windows fermé" closed) ];
-              de=parts ", " [ (if moved=0 then "" elif moved=1 then "1 Fenster bewegt" else sprintf "%d Windows bewegt" moved) ;                               (if detached=0 then "" elif detached=1 then "1 Fenster abgeschlossen" else sprintf "%d Windows abgeschlossen" detached) ;                               (if made=0 then "" elif made=1 then "1 Gruppe gemacht" else sprintf "%d Gruppen gemacht" made) ;                               (if closed=0 then "" elif closed=1 then "1 Fenster geschlossen" else sprintf "%d Windows geschlossen" closed) ];
-              pt=parts ", " [ (if moved=0 then "" elif moved=1 then "1 janela movida" else sprintf "%d Windows Movidos" moved) ;                               (if detached=0 then "" elif detached=1 then "1 janela retirada" else sprintf "%d Windows foi retirado" detached) ;                               (if made=0 then "" elif made=1 then "1 grupo feito" else sprintf "%d Grupos feitos" made) ;                               (if closed=0 then "" elif closed=1 then "1 janela fechada" else sprintf "%d janelas fechadas" closed) ];
-              it=parts ", " [ (if moved=0 then "" elif moved=1 then "1 finestra spostata" else sprintf "%d Windows spostato" moved) ;                               (if detached=0 then "" elif detached=1 then "1 finestra rimossa" else sprintf "%d Windows uscito" detached) ;                               (if made=0 then "" elif made=1 then "1 Gruppo realizzato" else sprintf "%d Gruppi realizzati" made) ;                               (if closed=0 then "" elif closed=1 then "1 finestra chiusa" else sprintf "%d Windows chiuso" closed) ];
-              ru=parts ", " [ (if moved=0 then "" elif moved=1 then "1 окна перемещены" else sprintf "%d Windows перемещается" moved) ;                               (if detached=0 then "" elif detached=1 then "1 окна выведены" else sprintf "%d Windows выведены" detached) ;                               (if made=0 then "" elif made=1 then "1 группа сделана" else sprintf "%d Группы сделанные" made) ;                               (if closed=0 then "" elif closed=1 then "1 окна закрыты" else sprintf "%d окна закрыты" closed) ];
-              hi=parts ", " [ (if moved=0 then "" elif moved=1 then "1 विंडो स्थानांतरित" else sprintf "%d विंडोज स्थानांतरित" moved) ;                               (if detached=0 then "" elif detached=1 then "1 खिड़की से बाहर" else sprintf "%d विंडोज हटाए गए" detached) ;                               (if made=0 then "" elif made=1 then "1 समूह बनाया गया" else sprintf "%d बनाए गए समूह" made) ;                               (if closed=0 then "" elif closed=1 then "1 खिड़की बंद" else sprintf "%d विंडोज बंद" closed) ];
-              id=parts ", " [ (if moved=0 then "" elif moved=1 then "1 jendela bergerak" else sprintf "%d Windows bergerak" moved) ;                               (if detached=0 then "" elif detached=1 then "1 Jendela yang dihapus" else sprintf "%d windows yang keluar" detached) ;                               (if made=0 then "" elif made=1 then "1 kelompok yang dibuat" else sprintf "%d kelompok yang dibuat" made) ;                               (if closed=0 then "" elif closed=1 then "1 jendela tertutup" else sprintf "%d Windows Tertutup" closed) ];
-              vi=parts ", " [ (if moved=0 then "" elif moved=1 then "1 cửa sổ di chuyển" else sprintf "%d Windows chuyển đổi" moved) ;                               (if detached=0 then "" elif detached=1 then "1 cửa sổ được rút ra" else sprintf "%d windows đã ra đi" detached) ;                               (if made=0 then "" elif made=1 then "1 Nhóm được thực hiện" else sprintf "%d Nhóm được tạo" made) ;                               (if closed=0 then "" elif closed=1 then "1 cửa sổ đóng" else sprintf "%d windows đóng cửa" closed) ];
-              tr=parts ", " [ (if moved=0 then "" elif moved=1 then "1 pencere hareketli" else sprintf "%d windows hareketli" moved) ;                               (if detached=0 then "" elif detached=1 then "1 pencere çıkış" else sprintf "%d windows çıkış" detached) ;                               (if made=0 then "" elif made=1 then "1 Grup Yapılmış" else sprintf "%d Yapılan gruplar" made) ;                               (if closed=0 then "" elif closed=1 then "1 pencere kapalı" else sprintf "%d windows kapalı" closed) ];
-              pl=parts ", " [ (if moved=0 then "" elif moved=1 then "1 okno poruszane" else sprintf "%d Windows przesuwa się" moved) ;                               (if detached=0 then "" elif detached=1 then "1 wyciągnięte okno" else sprintf "%d Windows wyciągnięty" detached) ;                               (if made=0 then "" elif made=1 then "1 grupa wykonana" else sprintf "%d Grupy wykonane" made) ;                               (if closed=0 then "" elif closed=1 then "1 okno zamknięte" else sprintf "%d Windows zamknięty" closed) ];
-              nl=parts ", " [ (if moved=0 then "" elif moved=1 then "1 venster verplaatst" else sprintf "%d Windows verplaatst" moved) ;                               (if detached=0 then "" elif detached=1 then "1 Fenster verwijderd" else sprintf "%d Windows verwijderd" detached) ;                               (if made=0 then "" elif made=1 then "1 groep gemaakt" else sprintf "%d Groepen gemaakt" made) ;                               (if closed=0 then "" elif closed=1 then "1 venster gesloten" else sprintf "%d Windows gesloten" closed) ];
-              th=parts ", " [ (if moved=0 then "" elif moved=1 then "1 หน้าต่างย้าย" else sprintf "%d หน้าต่างย้าย" moved) ;                               (if detached=0 then "" elif detached=1 then "1 หน้าต่างที่ถอดออก" else sprintf "%d windows ระยํา" detached) ;                               (if made=0 then "" elif made=1 then "1 กลุ่มทํา" else sprintf "%d กลุ่มทํา" made) ;                               (if closed=0 then "" elif closed=1 then "1 หน้าต่างปิด" else sprintf "%d หน้าต่างปิด" closed) ];
-              uk=parts ", " [ (if moved=0 then "" elif moved=1 then "1 вікно переміщено" else sprintf "%d Windows переміщається" moved) ;                               (if detached=0 then "" elif detached=1 then "1 Витягнуто вікно" else sprintf "%d Windows витягнуто" detached) ;                               (if made=0 then "" elif made=1 then "1 Група зроблена" else sprintf "%d Групи створені" made) ;                               (if closed=0 then "" elif closed=1 then "1 Закрито вікно" else sprintf "%d Вікна закриті" closed) ];
+              zhHant=String.concat "，" [ if moved<>0 then yield sprintf "移動了 %d 個視窗" moved
+                                         if detached<>0 then yield sprintf "移出了 %d 個視窗" detached
+                                         if made<>0 then yield sprintf "新建了 %d 個分組" made
+                                         if closed<>0 then yield sprintf "關閉了 %d 個視窗" closed ];
+              es=parts ", " [ (if moved=0 then "" elif moved=1 then "1 ventana movida" else sprintf "%d ventanas movidas" moved)
+                              (if detached=0 then "" elif detached=1 then "1 ventana separada" else sprintf "%d ventanas separadas" detached)
+                              (if made=0 then "" elif made=1 then "1 grupo creado" else sprintf "%d grupos creados" made)
+                              (if closed=0 then "" elif closed=1 then "1 ventana cerrada" else sprintf "%d ventanas cerradas" closed) ];
+              fr=parts ", " [ (if moved=0 then "" elif moved=1 then "1 fenêtre déplacée" else sprintf "%d fenêtres déplacées" moved)
+                              (if detached=0 then "" elif detached=1 then "1 fenêtre détachée" else sprintf "%d fenêtres détachées" detached)
+                              (if made=0 then "" elif made=1 then "1 groupe créé" else sprintf "%d groupes créés" made)
+                              (if closed=0 then "" elif closed=1 then "1 fenêtre fermée" else sprintf "%d fenêtres fermées" closed) ];
+              de=parts ", " [ (if moved=0 then "" elif moved=1 then "1 Fenster verschoben" else sprintf "%d Fenster verschoben" moved)
+                              (if detached=0 then "" elif detached=1 then "1 Fenster herausgelöst" else sprintf "%d Fenster herausgelöst" detached)
+                              (if made=0 then "" elif made=1 then "1 Gruppe erstellt" else sprintf "%d Gruppen erstellt" made)
+                              (if closed=0 then "" elif closed=1 then "1 Fenster geschlossen" else sprintf "%d Fenster geschlossen" closed) ];
+              pt=parts ", " [ (if moved=0 then "" elif moved=1 then "1 janela movida" else sprintf "%d janelas movidas" moved)
+                              (if detached=0 then "" elif detached=1 then "1 janela removida do grupo" else sprintf "%d janelas removidas do grupo" detached)
+                              (if made=0 then "" elif made=1 then "1 grupo criado" else sprintf "%d grupos criados" made)
+                              (if closed=0 then "" elif closed=1 then "1 janela fechada" else sprintf "%d janelas fechadas" closed) ];
+              it=parts ", " [ (if moved=0 then "" elif moved=1 then "1 finestra spostata" else sprintf "%d finestre spostate" moved)
+                              (if detached=0 then "" elif detached=1 then "1 finestra separata" else sprintf "%d finestre separate" detached)
+                              (if made=0 then "" elif made=1 then "1 gruppo creato" else sprintf "%d gruppi creati" made)
+                              (if closed=0 then "" elif closed=1 then "1 finestra chiusa" else sprintf "%d finestre chiuse" closed) ];
+              ru=parts ", " [ (if moved=0 then "" else sprintf "перемещено окон: %d" moved)
+                              (if detached=0 then "" else sprintf "выведено окон: %d" detached)
+                              (if made=0 then "" else sprintf "создано групп: %d" made)
+                              (if closed=0 then "" else sprintf "закрыто окон: %d" closed) ];
+              hi=parts ", " [ (if moved=0 then "" else sprintf "%d विंडो स्थानांतरित" moved)
+                              (if detached=0 then "" else sprintf "%d विंडो अलग की गईं" detached)
+                              (if made=0 then "" else sprintf "%d समूह बनाए गए" made)
+                              (if closed=0 then "" else sprintf "%d विंडो बंद की गईं" closed) ];
+              id=parts ", " [ (if moved=0 then "" else sprintf "%d jendela dipindahkan" moved)
+                              (if detached=0 then "" else sprintf "%d jendela dipisahkan" detached)
+                              (if made=0 then "" else sprintf "%d grup dibuat" made)
+                              (if closed=0 then "" else sprintf "%d jendela ditutup" closed) ];
+              vi=parts ", " [ (if moved=0 then "" else sprintf "đã chuyển %d cửa sổ" moved)
+                              (if detached=0 then "" else sprintf "đã tách %d cửa sổ" detached)
+                              (if made=0 then "" else sprintf "đã tạo %d nhóm" made)
+                              (if closed=0 then "" else sprintf "đã đóng %d cửa sổ" closed) ];
+              tr=parts ", " [ (if moved=0 then "" else sprintf "%d pencere taşındı" moved)
+                              (if detached=0 then "" else sprintf "%d pencere ayrıldı" detached)
+                              (if made=0 then "" else sprintf "%d grup oluşturuldu" made)
+                              (if closed=0 then "" else sprintf "%d pencere kapatıldı" closed) ];
+              pl=parts ", " [ (if moved=0 then "" else sprintf "przeniesione okna: %d" moved)
+                              (if detached=0 then "" else sprintf "odłączone okna: %d" detached)
+                              (if made=0 then "" else sprintf "utworzone grupy: %d" made)
+                              (if closed=0 then "" else sprintf "zamknięte okna: %d" closed) ];
+              nl=parts ", " [ (if moved=0 then "" elif moved=1 then "1 venster verplaatst" else sprintf "%d vensters verplaatst" moved)
+                              (if detached=0 then "" elif detached=1 then "1 venster losgemaakt" else sprintf "%d vensters losgemaakt" detached)
+                              (if made=0 then "" elif made=1 then "1 groep gemaakt" else sprintf "%d groepen gemaakt" made)
+                              (if closed=0 then "" elif closed=1 then "1 venster gesloten" else sprintf "%d vensters gesloten" closed) ];
+              th=parts ", " [ (if moved=0 then "" else sprintf "ย้าย %d หน้าต่าง" moved)
+                              (if detached=0 then "" else sprintf "แยก %d หน้าต่าง" detached)
+                              (if made=0 then "" else sprintf "สร้าง %d กลุ่ม" made)
+                              (if closed=0 then "" else sprintf "ปิด %d หน้าต่าง" closed) ];
+              uk=parts ", " [ (if moved=0 then "" else sprintf "переміщено вікон: %d" moved)
+                              (if detached=0 then "" else sprintf "відокремлено вікон: %d" detached)
+                              (if made=0 then "" else sprintf "створено груп: %d" made)
+                              (if closed=0 then "" else sprintf "закрито вікон: %d" closed) ];
               ja=parts "。" [ (if moved=0 then "" else sprintf "%d 個のウィンドウを移動しました" moved); (if detached=0 then "" else sprintf "%d 個のウィンドウを外しました" detached); (if made=0 then "" else sprintf "%d 個のグループを作成しました" made); (if closed=0 then "" else sprintf "%d 個のウィンドウを閉じました" closed) ]
               ar=parts "، " [ (if moved=0 then "" else sprintf "نُقلت %d نافذة" moved); (if detached=0 then "" else sprintf "أُخرجت %d نافذة" detached); (if made=0 then "" else sprintf "أُنشئت %d مجموعة" made); (if closed=0 then "" else sprintf "أُغلقت %d نافذة" closed) ]
               ko=parts ". " [ (if moved=0 then "" else sprintf "창 %d개를 이동했습니다" moved); (if detached=0 then "" else sprintf "창 %d개를 그룹에서 분리했습니다" detached); (if made=0 then "" else sprintf "그룹 %d개를 만들었습니다" made); (if closed=0 then "" else sprintf "창 %d개를 닫았습니다" closed) ] }
@@ -9451,23 +9496,33 @@ module Strings =
                             ja="このペインを分割"; ar="تقسيم هذا الجزء"; ko="이 창 영역 분할" }
         /// The title's count of rows and of windows in all.
         let summary groups windows =
+            let slavic count one several many =
+                let last = count % 10
+                let teen = count % 100 >= 11 && count % 100 <= 14
+                let noun = if last=1 && not teen then one elif last>=2 && last<=4 && not teen then several else many
+                sprintf "%d %s" count noun
+            let polish count one several many =
+                let last = count % 10
+                let teen = count % 100 >= 11 && count % 100 <= 14
+                let noun = if count=1 then one elif last>=2 && last<=4 && not teen then several else many
+                sprintf "%d %s" count noun
             { en=sprintf "%d %s, %d %s" groups (if groups=1 then "group" else "groups") windows (if windows=1 then "window" else "windows")
               zh=sprintf "%d 个分组，共 %d 个窗口" groups windows
               zhHant=sprintf "%d 個分組，共 %d 個視窗" groups windows;
-              es=sprintf "%d %s, %d %s" groups (if groups=1 then "Grupo" else "Grupos") windows (if windows=1 then "ventanas" else "Windows");
-              fr=sprintf "%d %s, %d %s" groups (if groups=1 then "Groupe" else "Les groupes") windows (if windows=1 then "fenêtre" else "Windows");
-              de=sprintf "%d %s, %d %s" groups (if groups=1 then "Gruppe" else "Gruppen") windows (if windows=1 then "Fenster" else "Windows");
-              pt=sprintf "%d %s, %d %s" groups (if groups=1 then "Grupo" else "Grupos") windows (if windows=1 then "janela" else "janelas");
-              it=sprintf "%d %s, %d %s" groups (if groups=1 then "Gruppo" else "Gruppi") windows (if windows=1 then "finestra" else "Windows");
-              ru=sprintf "%d %s, %d %s" groups (if groups=1 then "Группа" else "Группы") windows (if windows=1 then "окно" else "windows");
-              hi=sprintf "%d %s, %d %s" groups (if groups=1 then "समूह" else "समूहों") windows (if windows=1 then "खिड़की" else "विंडोज");
-              id=sprintf "%d %s, %d %s" groups (if groups=1 then "kelompok" else "kelompok") windows (if windows=1 then "jendela" else "Windows");
-              vi=sprintf "%d %s, %d %s" groups (if groups=1 then "Nhóm" else "Nhóm") windows (if windows=1 then "cửa sổ" else "windows");
-              tr=sprintf "%d %s, %d %s" groups (if groups=1 then "Grup" else "Gruplar") windows (if windows=1 then "pencere" else "Windows için");
-              pl=sprintf "%d %s, %d %s" groups (if groups=1 then "Grupa" else "Grupy") windows (if windows=1 then "okno" else "Windowsy");
-              nl=sprintf "%d %s, %d %s" groups (if groups=1 then "Groep" else "groepen") windows (if windows=1 then "Fenster" else "windows");
-              th=sprintf "%d %s, %d %s" groups (if groups=1 then "กลุ่ม" else "กลุ่ม") windows (if windows=1 then "หน้าต่าง" else "หน้าต่าง");
-              uk=sprintf "%d %s, %d %s" groups (if groups=1 then "Група" else "Групи") windows (if windows=1 then "вікно" else "Windows");
+              es=sprintf "%d %s, %d %s" groups (if groups=1 then "grupo" else "grupos") windows (if windows=1 then "ventana" else "ventanas");
+              fr=sprintf "%d %s, %d %s" groups (if groups=1 then "groupe" else "groupes") windows (if windows=1 then "fenêtre" else "fenêtres");
+              de=sprintf "%d %s, %d Fenster" groups (if groups=1 then "Gruppe" else "Gruppen") windows;
+              pt=sprintf "%d %s, %d %s" groups (if groups=1 then "grupo" else "grupos") windows (if windows=1 then "janela" else "janelas");
+              it=sprintf "%d %s, %d %s" groups (if groups=1 then "gruppo" else "gruppi") windows (if windows=1 then "finestra" else "finestre");
+              ru=sprintf "%s, %s" (slavic groups "группа" "группы" "групп") (slavic windows "окно" "окна" "окон");
+              hi=sprintf "%d समूह, %d विंडो" groups windows;
+              id=sprintf "%d grup, %d jendela" groups windows;
+              vi=sprintf "%d nhóm, %d cửa sổ" groups windows;
+              tr=sprintf "%d grup, %d pencere" groups windows;
+              pl=sprintf "%s, %s" (polish groups "grupa" "grupy" "grup") (polish windows "okno" "okna" "okien");
+              nl=sprintf "%d %s, %d %s" groups (if groups=1 then "groep" else "groepen") windows (if windows=1 then "venster" else "vensters");
+              th=sprintf "%d กลุ่ม, %d หน้าต่าง" groups windows;
+              uk=sprintf "%s, %s" (slavic groups "група" "групи" "груп") (slavic windows "вікно" "вікна" "вікон");
               ja=sprintf "グループ %d、ウィンドウ %d" groups windows
               ar=sprintf "%d مجموعة، %d نافذة" groups windows
               ko=sprintf "그룹 %d개, 창 %d개" groups windows }
@@ -9765,85 +9820,85 @@ module Strings =
                       ar="الاستخدام: WindowTabs [خيار]\n\nالخيارات:\n  -c, --command <id> [اختيار]   يشغّل أمرًا في WindowTabs العامل. الأمر الذي يعرض خيارات\n                                يأخذ المسمّى منها كما تسرده اللوحة.\n  -w, --workspace <اسم>         يستعيد مساحة عمل محفوظة.\n  -g, --group <برنامج>...       يشغّل البرامج ويضع النوافذ التي تفتحها في مجموعة واحدة.\n      --commands                يعرض الأوامر ومعرّفاتها.\n      --workspaces              يعرض أسماء مساحات العمل المحفوظة.\n  -h, --help                    يعرض هذه المساعدة.\n\nبدون خيار، يبدأ WindowTabs ويحل محل النسخة العاملة.\n\nأمثلة:\n  WindowTabs --commands\n  WindowTabs --workspaces\n  WindowTabs --command next-tab\n  WindowTabs --command tab-color Blue\n  WindowTabs --command group-tab-position Left\n  WindowTabs --command restore-workspace-named \"Project A\"\n  WindowTabs --workspace \"Project A\"\n  WindowTabs --group notepad.exe \"C:\\Program Files\\App\\app.exe\"\n\nيعمل الأمر على النافذة الأمامية كما يفعل مفتاحه: شغّله من اختصار أو من أداة مفاتيح\nتشغيل سريع. من الطرفية، الطرفية نفسها هي النافذة الأمامية."
                       ko="사용법: WindowTabs [옵션]\n\n옵션:\n  -c, --command <id> [선택]     실행 중인 WindowTabs에서 명령을 실행합니다. 선택 항목이 있는\n                                명령은 팔레트에 표시되는 이름으로 하나를 고릅니다.\n  -w, --workspace <이름>        저장된 작업 공간을 복원합니다.\n  -g, --group <프로그램>...     프로그램을 시작하고, 열린 창을 하나의 그룹으로 묶습니다.\n      --commands                명령과 해당 id를 나열합니다.\n      --workspaces              저장된 작업 공간 이름을 나열합니다.\n  -h, --help                    이 도움말을 표시합니다.\n\n옵션 없이 실행하면 WindowTabs를 시작하고, 이미 실행 중인 복사본을 대체합니다.\n\n예:\n  WindowTabs --commands\n  WindowTabs --workspaces\n  WindowTabs --command next-tab\n  WindowTabs --command tab-color Blue\n  WindowTabs --command group-tab-position Left\n  WindowTabs --command restore-workspace-named \"Project A\"\n  WindowTabs --workspace \"Project A\"\n  WindowTabs --group notepad.exe \"C:\\Program Files\\App\\app.exe\"\n\n명령은 해당 키와 마찬가지로 현재 창에 적용됩니다. 바로 가기나 단축키\n도구에서 실행하세요. 터미널에서 실행하면 현재 창은 터미널입니다." }
         let unknownCommand id = { en=sprintf "No command is called %s. --commands lists them." id; zh=sprintf "没有名为 %s 的命令。--commands 可列出全部命令。" id; zhHant=sprintf "沒有名為 %s 的命令。--commands 可列出全部命令。" id;
-                                  es=sprintf "No se llama ningún comando %s. --commands Los listamos." id;
-                                  fr=sprintf "Aucun commandement n'est appelé %s. --commands Les listes !" id;
-                                  de=sprintf "Kein Befehl wird angerufen %s. --commands Listen Sie sie auf." id;
-                                  pt=sprintf "Nenhum comando é chamado %s. --commands listam os" id;
-                                  it=sprintf "Nessun comando è chiamato %s. --commands li elenca." id;
-                                  ru=sprintf "Приказ не называется %s. --commands Список их ." id;
-                                  hi=sprintf "कोई आदेश नहीं दिया गया %s. --commands उन्हें सूचीबद्ध करें।" id;
-                                  id=sprintf "Tidak ada perintah yang dipanggil %s. --commands daftar mereka." id;
-                                  vi=sprintf "Không có lệnh được gọi %s. --commands Danh sách chúng." id;
-                                  tr=sprintf "Komutlar çağırılmıyor %s. --commands Onları listelenir." id;
-                                  pl=sprintf "Nie ma żadnego polecenia %s. --commands Zaznacz je ." id;
-                                  nl=sprintf "Geen opdracht wordt geroepen %s. --commands Lijst ze op." id;
-                                  th=sprintf "ไม่มีคําสั่งที่เรียก %s. --commands รายการไว้" id;
-                                  uk=sprintf "Командування не називається %s. --commands Список їх є." id;
+                                  es=sprintf "No existe ningún comando llamado %s. --commands muestra la lista." id;
+                                  fr=sprintf "Aucune commande ne s’appelle %s. --commands les liste." id;
+                                  de=sprintf "Es gibt keinen Befehl namens %s. --commands listet alle auf." id;
+                                  pt=sprintf "Não existe nenhum comando chamado %s. --commands lista todos." id;
+                                  it=sprintf "Nessun comando si chiama %s. --commands li elenca." id;
+                                  ru=sprintf "Команда %s не найдена. --commands выводит список команд." id;
+                                  hi=sprintf "%s नाम का कोई कमांड नहीं है। --commands सभी की सूची दिखाता है।" id;
+                                  id=sprintf "Tidak ada perintah bernama %s. --commands menampilkan daftarnya." id;
+                                  vi=sprintf "Không có lệnh nào tên là %s. Dùng --commands để xem danh sách." id;
+                                  tr=sprintf "%s adında bir komut yok. --commands tüm komutları listeler." id;
+                                  pl=sprintf "Nie ma polecenia o nazwie %s. --commands wyświetla ich listę." id;
+                                  nl=sprintf "Er bestaat geen opdracht met de naam %s. --commands geeft een overzicht." id;
+                                  th=sprintf "ไม่มีคำสั่งชื่อ %s ใช้ --commands เพื่อดูรายการทั้งหมด" id;
+                                  uk=sprintf "Команди %s не існує. --commands виводить список команд." id;
                                   ja=sprintf "%s というコマンドはありません。--commands で一覧表示できます。" id; ar=sprintf "لا يوجد أمر باسم %s. يعرض --commands الأوامر." id; ko=sprintf "%s(이)라는 명령이 없습니다. --commands로 목록을 볼 수 있습니다." id }
         let unavailable caption = { en=sprintf "%s has nothing to act on for the window in front." caption; zh=sprintf "当前前台窗口无法使用“%s”。" caption; zhHant=sprintf "目前的前景視窗無法使用「%s」。" caption;
-                                    es=sprintf "%s No hay nada que hacer para la ventana delante." caption;
-                                    fr=sprintf "%s Il n'y a rien à faire pour la fenêtre en avant." caption;
-                                    de=sprintf "%s Es gibt nichts zu tun für das Fenster vorne." caption;
-                                    pt=sprintf "%s Não há nada a agir para a janela em frente." caption;
-                                    it=sprintf "%s Non c’è niente da fare per la finestra davanti." caption;
-                                    ru=sprintf "%s У него нет ничего, что бы действовать за окно впереди." caption;
-                                    hi=sprintf "%s सामने के खिड़की के लिए कुछ भी नहीं है।" caption;
-                                    id=sprintf "%s Tidak ada apa-apa yang harus dilakukan untuk jendela di depan." caption;
-                                    vi=sprintf "%s Không có gì để hành động cho cửa sổ phía trước." caption;
-                                    tr=sprintf "%s Ön pencereden hiçbir şey yapmamız gerekmiyor." caption;
-                                    pl=sprintf "%s Nie ma nic do zrobienia dla okna z przodu." caption;
-                                    nl=sprintf "%s Er is niets aan te doen voor het raam in de voorkant." caption;
-                                    th=sprintf "%s ไม่มีอะไรที่จะดําเนินการสําหรับหน้าต่างด้านหน้า" caption;
-                                    uk=sprintf "%s Не має нічого спільного з вікном на передній стороні." caption;
+                                    es=sprintf "%s no tiene nada sobre lo que actuar en la ventana activa." caption;
+                                    fr=sprintf "%s ne peut pas s’appliquer à la fenêtre au premier plan." caption;
+                                    de=sprintf "%s kann auf das vorderste Fenster nicht angewendet werden." caption;
+                                    pt=sprintf "%s não tem efeito na janela em primeiro plano." caption;
+                                    it=sprintf "%s non può essere applicato alla finestra in primo piano." caption;
+                                    ru=sprintf "Команде «%s» нечего выполнить для активного окна." caption;
+                                    hi=sprintf "सामने वाली विंडो के लिए %s कुछ नहीं कर सकता।" caption;
+                                    id=sprintf "%s tidak dapat diterapkan pada jendela di depan." caption;
+                                    vi=sprintf "%s không có tác dụng với cửa sổ đang ở phía trước." caption;
+                                    tr=sprintf "%s ön plandaki pencere için uygulanamaz." caption;
+                                    pl=sprintf "Polecenie „%s” nie ma zastosowania do aktywnego okna." caption;
+                                    nl=sprintf "%s kan niet worden toegepast op het voorste venster." caption;
+                                    th=sprintf "%s ไม่มีผลกับหน้าต่างที่อยู่ด้านหน้า" caption;
+                                    uk=sprintf "Команді «%s» немає до чого застосуватися в активному вікні." caption;
                                     ja=sprintf "「%s」は前面のウィンドウに対して実行できる操作がありません。" caption; ar=sprintf "لا يجد «%s» ما يعمل عليه في النافذة الأمامية." caption; ko=sprintf "현재 창에서는 ‘%s’을(를) 실행할 수 없습니다." caption }
         /// A command line that is not one: what was wrong, and where to look.
         let unknownOption word = { en=sprintf "Unknown option %s." word; zh=sprintf "未知选项 %s。" word; zhHant=sprintf "未知選項 %s。" word;
-                                   es=sprintf "Opción desconocida %s." word;
-                                   fr=sprintf "Options inconnues %s." word;
+                                   es=sprintf "Opción desconocida: %s." word;
+                                   fr=sprintf "Option inconnue : %s." word;
                                    de=sprintf "Unbekannte Option %s." word;
-                                   pt=sprintf "Opções desconhecidas %s." word;
-                                   it=sprintf "Opzione sconosciuta %s." word;
-                                   ru=sprintf "Неизвестный вариант %s." word;
-                                   hi=sprintf "अज्ञात विकल्प %s." word;
-                                   id=sprintf "Pilihan yang tidak diketahui %s." word;
-                                   vi=sprintf "Lựa chọn không rõ %s." word;
-                                   tr=sprintf "Bilinmeyen seçenekler %s." word;
+                                   pt=sprintf "Opção desconhecida: %s." word;
+                                   it=sprintf "Opzione sconosciuta: %s." word;
+                                   ru=sprintf "Неизвестный параметр %s." word;
+                                   hi=sprintf "अज्ञात विकल्प %s।" word;
+                                   id=sprintf "Opsi tidak dikenal: %s." word;
+                                   vi=sprintf "Tùy chọn không xác định: %s." word;
+                                   tr=sprintf "Bilinmeyen seçenek: %s." word;
                                    pl=sprintf "Nieznana opcja %s." word;
                                    nl=sprintf "Onbekende optie %s." word;
-                                   th=sprintf "ตัวเลือกที่ไม่รู้จัก %s." word;
-                                   uk=sprintf "Невідомий варіант %s." word;
+                                   th=sprintf "ตัวเลือกที่ไม่รู้จัก %s" word;
+                                   uk=sprintf "Невідомий параметр %s." word;
                                    ja=sprintf "不明なオプション %s です。" word; ar=sprintf "خيار غير معروف %s." word; ko=sprintf "알 수 없는 옵션 %s입니다." word }
         let didYouMean option = { en=sprintf "Did you mean %s?" option; zh=sprintf "是否想输入 %s？" option; zhHant=sprintf "是否想輸入 %s？" option;
-                                  es=sprintf "¿Quieres decir %s?" option;
-                                  fr=sprintf "Tu veux dire %s?" option;
-                                  de=sprintf "Du meintest %s?" option;
-                                  pt=sprintf "Você significou %s?" option;
-                                  it=sprintf "Tu hai detto %s?" option;
-                                  ru=sprintf "Вы имеете в виду %s?" option;
-                                  hi=sprintf "तुमने कहा था %s?" option;
-                                  id=sprintf "Apakah kamu bermaksud %s?" option;
-                                  vi=sprintf "Bạn có nghĩa là %s?" option;
-                                  tr=sprintf "Sen anlamışsın %s?" option;
-                                  pl=sprintf "Czy znaczyłeś %s?" option;
-                                  nl=sprintf "Je bedoelde %s?" option;
-                                  th=sprintf "คุณหมายถึง %s?" option;
-                                  uk=sprintf "Ви маєте на увазі %s?" option;
+                                  es=sprintf "¿Quisiste decir %s?" option;
+                                  fr=sprintf "Vouliez-vous dire %s ?" option;
+                                  de=sprintf "Meinten Sie %s?" option;
+                                  pt=sprintf "Você quis dizer %s?" option;
+                                  it=sprintf "Intendevi %s?" option;
+                                  ru=sprintf "Вы имели в виду %s?" option;
+                                  hi=sprintf "क्या आपका मतलब %s था?" option;
+                                  id=sprintf "Apakah maksud Anda %s?" option;
+                                  vi=sprintf "Ý bạn là %s?" option;
+                                  tr=sprintf "%s mi demek istediniz?" option;
+                                  pl=sprintf "Czy chodziło o %s?" option;
+                                  nl=sprintf "Bedoelde u %s?" option;
+                                  th=sprintf "คุณหมายถึง %s หรือไม่?" option;
+                                  uk=sprintf "Ви мали на увазі %s?" option;
                                   ja=sprintf "%s のことですか?" option; ar=sprintf "هل تقصد %s؟" option; ko=sprintf "%s을(를) 입력하려고 하셨나요?" option }
         let needsValue option = { en=sprintf "%s needs a value, as the examples in --help show." option; zh=sprintf "%s 需要一个值，参见 --help 中的示例。" option; zhHant=sprintf "%s 需要一個值，參見 --help 中的示例。" option;
-                                  es=sprintf "%s Necesita un valor, como los ejemplos de --help El espectáculo ." option;
-                                  fr=sprintf "%s Il a besoin d’une valeur, comme les exemples --help Le spectacle." option;
-                                  de=sprintf "%s Sie brauchen einen Wert, wie die Beispiele in --help Die Show ." option;
-                                  pt=sprintf "%s necessita de um valor, como os exemplos --help Apresentação ." option;
-                                  it=sprintf "%s che ha bisogno di un valore, come gli esempi in --help Lo spettacolo." option;
-                                  ru=sprintf "%s Нужна ценность, как примеры в --help И шоу." option;
-                                  hi=sprintf "%s उदाहरणों की जरूरत है, उदाहरणों के रूप में --help शो है।" option;
-                                  id=sprintf "%s yang membutuhkan nilai, seperti contoh-contoh --help menunjukkan ." option;
-                                  vi=sprintf "%s cần có giá trị, như các ví dụ trong --help show ạ" option;
-                                  tr=sprintf "%s Örnekler gibi, değerleri de gerektirir --help gösterisi için." option;
-                                  pl=sprintf "%s Wymagają one wartości, jak przykłady --help i show." option;
-                                  nl=sprintf "%s Een waarde is nodig, zoals de voorbeelden in --help De show." option;
-                                  th=sprintf "%s ต้องใช้ค่าเช่นตัวอย่างใน --help แสดง" option;
-                                  uk=sprintf "%s Потрібна цінність, як і приклади --help І шоу." option;
+                                  es=sprintf "%s requiere un valor, como muestran los ejemplos de --help." option;
+                                  fr=sprintf "%s nécessite une valeur, comme le montrent les exemples de --help." option;
+                                  de=sprintf "%s benötigt einen Wert, wie die Beispiele in --help zeigen." option;
+                                  pt=sprintf "%s precisa de um valor, como mostram os exemplos em --help." option;
+                                  it=sprintf "%s richiede un valore, come mostrano gli esempi in --help." option;
+                                  ru=sprintf "Для %s требуется значение, как показано в примерах --help." option;
+                                  hi=sprintf "%s के लिए मान आवश्यक है, जैसा --help के उदाहरणों में दिखाया गया है।" option;
+                                  id=sprintf "%s memerlukan nilai, seperti yang ditunjukkan contoh di --help." option;
+                                  vi=sprintf "%s cần một giá trị, như các ví dụ trong --help." option;
+                                  tr=sprintf "%s bir değer gerektirir; --help içindeki örneklere bakın." option;
+                                  pl=sprintf "Opcja %s wymaga wartości, jak pokazano w przykładach --help." option;
+                                  nl=sprintf "%s vereist een waarde, zoals de voorbeelden in --help laten zien." option;
+                                  th=sprintf "%s ต้องระบุค่า ตามตัวอย่างใน --help" option;
+                                  uk=sprintf "Для %s потрібне значення, як показано у прикладах --help." option;
                                   ja=sprintf "%s には値が必要です。--help の例を参照してください。" option; ar=sprintf "يحتاج %s إلى قيمة، كما تُظهر أمثلة --help." option; ko=sprintf "%s에는 값이 필요합니다. --help의 예를 참고하세요." option }
         let seeHelp = { en="WindowTabs --help lists the options."; zh="WindowTabs --help 会列出所有选项。"; zhHant="執行 WindowTabs --help 可列出選項。";
                         es="Ejecuta WindowTabs --help para ver las opciones.";
@@ -9864,52 +9919,52 @@ module Strings =
         let noSuchChoice wanted (choices:string list) =
             let listed = System.String.Join(", ",choices)
             { en=sprintf "No choice is called %s. The choices are: %s" wanted listed; zh=sprintf "没有名为 %s 的选项。可选：%s" wanted listed; zhHant=sprintf "沒有名為 %s 的選項。可選：%s" wanted listed;
-              es=sprintf "No se llama elección %sLas opciones son: %s" wanted listed;
-              fr=sprintf "Aucun choix n’est appelé %sLes choix sont : %s" wanted listed;
-              de=sprintf "Keine Wahl wird angerufen %sDie Entscheidungen sind: %s" wanted listed;
-              pt=sprintf "Nenhuma escolha é chamada %sAs escolhas são: %s" wanted listed;
-              it=sprintf "Nessuna scelta è chiamata %sLe scelte sono: %s" wanted listed;
-              ru=sprintf "Никакого выбора не называют %sВыборы являются: %s" wanted listed;
-              hi=sprintf "कोई विकल्प नहीं कहा जाता है %sविकल्पों में शामिल हैं: %s" wanted listed;
-              id=sprintf "Tidak ada pilihan yang dipanggil %sPilihan tersebut adalah : %s" wanted listed;
-              vi=sprintf "Không có lựa chọn được gọi %sCác lựa chọn là: %s" wanted listed;
-              tr=sprintf "Seçim yapılmıyor %sSeçenekler şunlardır: %s" wanted listed;
-              pl=sprintf "Nie ma wyboru %sWybory są: %s" wanted listed;
-              nl=sprintf "Geen keus wordt geroepen %sDe keuzes zijn: %s" wanted listed;
-              th=sprintf "ไม่มีการเลือก %sการเลือกคือ: %s" wanted listed;
-              uk=sprintf "Вибір не викликається %sВибір є: %s" wanted listed;
+              es=sprintf "No existe ninguna opción llamada %s. Las opciones son: %s" wanted listed;
+              fr=sprintf "Aucun choix ne s’appelle %s. Les choix sont : %s" wanted listed;
+              de=sprintf "Es gibt keine Auswahl namens %s. Mögliche Werte: %s" wanted listed;
+              pt=sprintf "Não existe nenhuma opção chamada %s. As opções são: %s" wanted listed;
+              it=sprintf "Nessuna scelta si chiama %s. Le scelte sono: %s" wanted listed;
+              ru=sprintf "Вариант %s не найден. Доступные варианты: %s" wanted listed;
+              hi=sprintf "%s नाम का कोई विकल्प नहीं है। उपलब्ध विकल्प: %s" wanted listed;
+              id=sprintf "Tidak ada pilihan bernama %s. Pilihan yang tersedia: %s" wanted listed;
+              vi=sprintf "Không có lựa chọn nào tên là %s. Các lựa chọn gồm: %s" wanted listed;
+              tr=sprintf "%s adında bir seçenek yok. Seçenekler: %s" wanted listed;
+              pl=sprintf "Nie ma opcji o nazwie %s. Dostępne opcje: %s" wanted listed;
+              nl=sprintf "Er is geen keuze met de naam %s. De keuzes zijn: %s" wanted listed;
+              th=sprintf "ไม่มีตัวเลือกชื่อ %s ตัวเลือกที่ใช้ได้: %s" wanted listed;
+              uk=sprintf "Варіант %s не знайдено. Доступні варіанти: %s" wanted listed;
               ja=sprintf "%s という選択肢はありません。選択肢: %s" wanted listed; ar=sprintf "لا يوجد خيار باسم %s. الخيارات: %s" wanted listed; ko=sprintf "%s(이)라는 선택 항목이 없습니다. 선택 항목: %s" wanted listed }
         let noSuchWorkspace name = { en=sprintf "No workspace is called %s." name; zh=sprintf "没有名为 %s 的工作区。" name; zhHant=sprintf "沒有名為 %s 的工作區。" name;
-                                     es=sprintf "No se llama espacio de trabajo %s." name;
-                                     fr=sprintf "Aucun espace de travail n'est appelé %s." name;
-                                     de=sprintf "Kein Arbeitsplatz wird angerufen %s." name;
-                                     pt=sprintf "Não há espaço de trabalho chamado %s." name;
-                                     it=sprintf "Nessun spazio di lavoro è chiamato %s." name;
-                                     ru=sprintf "Не называется рабочее пространство %s." name;
-                                     hi=sprintf "कोई कार्यक्षेत्र नहीं बुलाया जाता है %s." name;
-                                     id=sprintf "Tidak ada ruang kerja yang dipanggil %s." name;
-                                     vi=sprintf "Không có phòng làm việc được gọi %s." name;
-                                     tr=sprintf "Çalışma alanı çağrısı yapılmıyor %s." name;
-                                     pl=sprintf "Nie ma miejsca pracy nazywane %s." name;
-                                     nl=sprintf "Geen werkruimte wordt genoemd %s." name;
-                                     th=sprintf "ไม่มีพื้นที่ทํางานที่เรียกว่า %s." name;
-                                     uk=sprintf "Не називається робочий простір %s." name;
+                                     es=sprintf "No existe ningún espacio de trabajo llamado %s." name;
+                                     fr=sprintf "Aucun espace de travail ne s’appelle %s." name;
+                                     de=sprintf "Es gibt keinen Arbeitsbereich namens %s." name;
+                                     pt=sprintf "Não existe nenhum espaço de trabalho chamado %s." name;
+                                     it=sprintf "Nessuno spazio di lavoro si chiama %s." name;
+                                     ru=sprintf "Рабочее пространство %s не найдено." name;
+                                     hi=sprintf "%s नाम का कोई कार्यक्षेत्र नहीं है।" name;
+                                     id=sprintf "Tidak ada ruang kerja bernama %s." name;
+                                     vi=sprintf "Không có không gian làm việc nào tên là %s." name;
+                                     tr=sprintf "%s adında bir çalışma alanı yok." name;
+                                     pl=sprintf "Nie ma obszaru roboczego o nazwie %s." name;
+                                     nl=sprintf "Er bestaat geen werkruimte met de naam %s." name;
+                                     th=sprintf "ไม่มีพื้นที่ทำงานชื่อ %s" name;
+                                     uk=sprintf "Робочий простір %s не знайдено." name;
                                      ja=sprintf "%s というワークスペースはありません。" name; ar=sprintf "لا توجد مساحة عمل باسم %s." name; ko=sprintf "%s(이)라는 작업 공간이 없습니다." name }
         let notListening = { en="WindowTabs is running but does not take command lines; start it again first."; zh="WindowTabs 正在运行，但不接收命令行；请先重新启动它。"; zhHant="WindowTabs 正在執行，但不接收命令列；請先重新啟動它。";
-                             es="WindowTabs está corriendo pero no toma líneas de mando; empieza de nuevo primero.";
-                             fr="WindowTabs Il est en cours mais ne prend pas les lignes de commande; commencez à nouveau d'abord.";
-                             de="WindowTabs läuft, aber nimmt keine Befehlslinien; beginnt es erstmals wieder.";
-                             pt="WindowTabs está correndo, mas não toma linhas de comando; começa novamente primeiro.";
-                             it="WindowTabs è in esecuzione ma non prende linee di comando; riprendere prima.";
-                             ru="WindowTabs Он работает, но не принимает командные линии; начинать снова сначала.";
-                             hi="WindowTabs यह चल रहा है लेकिन कमांड लाइनों को नहीं लेता है; इसे फिर से शुरू करें।";
-                             id="WindowTabs Berjalan tetapi tidak mengambil garis perintah; memulai lagi terlebih dahulu.";
-                             vi="WindowTabs đang chạy nhưng không thực hiện các dòng lệnh; bắt đầu lại trước.";
-                             tr="WindowTabs Yürüyüş yapıyor ama komut çizgilerini almıyor; yeniden başlatın.";
-                             pl="WindowTabs biegnie, ale nie bierze linii polecenia; zacznij od nowa.";
-                             nl="WindowTabs is aan de gang maar neemt geen commandlijnen; begin het eerst opnieuw.";
-                             th="WindowTabs มีการทํางาน แต่ไม่ได้รับสายคําสั่ง; เริ่มต้นอีกครั้งก่อน";
-                             uk="WindowTabs Він працює, але не приймає командні лінії; почати його знову першим.";
+                             es="WindowTabs se está ejecutando, pero no acepta comandos desde la línea de comandos; vuelve a iniciarlo primero.";
+                             fr="WindowTabs est en cours d’exécution, mais n’accepte pas les commandes en ligne de commande ; relancez-le d’abord.";
+                             de="WindowTabs wird ausgeführt, nimmt aber keine Befehlszeilen an; starten Sie es zuerst neu.";
+                             pt="O WindowTabs está em execução, mas não aceita linhas de comando; reinicie-o primeiro.";
+                             it="WindowTabs è in esecuzione, ma non accetta comandi da riga di comando; riavvialo prima.";
+                             ru="WindowTabs запущен, но не принимает команды из командной строки; сначала перезапустите его.";
+                             hi="WindowTabs चल रहा है लेकिन कमांड लाइन स्वीकार नहीं करता; पहले इसे फिर से शुरू करें।";
+                             id="WindowTabs sedang berjalan tetapi tidak menerima perintah baris perintah; mulai ulang terlebih dahulu.";
+                             vi="WindowTabs đang chạy nhưng không nhận dòng lệnh; hãy khởi động lại trước.";
+                             tr="WindowTabs çalışıyor ancak komut satırı komutlarını kabul etmiyor; önce yeniden başlatın.";
+                             pl="WindowTabs działa, ale nie obsługuje poleceń wiersza poleceń; najpierw uruchom go ponownie.";
+                             nl="WindowTabs wordt uitgevoerd, maar accepteert geen opdrachtregels; start het eerst opnieuw.";
+                             th="WindowTabs กำลังทำงานอยู่แต่ไม่รับคำสั่งจากบรรทัดคำสั่ง โปรดเริ่มโปรแกรมใหม่ก่อน";
+                             uk="WindowTabs запущено, але він не приймає команди командного рядка; спочатку перезапустіть його.";
                              ja="WindowTabs は実行中ですが、コマンド ラインを受け付けません。先に起動し直してください。"; ar="WindowTabs يعمل لكنه لا يقبل سطور الأوامر؛ أعد تشغيله أولًا."; ko="WindowTabs가 실행 중이지만 명령줄 명령을 처리할 수 없습니다. 먼저 다시 시작하세요." }
 
     /// The tab search box.
@@ -10342,36 +10397,36 @@ module Strings =
                            ja="ジェスチャーを追加"; ar="إضافة إيماءة"; ko="제스처 추가" }
         /// The link under the tiles that puts out the box to draw a gesture in, and away again.
         let drawInstead = { en="Draw it with the mouse"; zh="用鼠标画出手势"; zhHant="用滑鼠畫出手勢";
-                            es="Toma con el ratón";
-                            fr="Tirez-le avec la souris";
-                            de="Schneiden Sie es mit der Maus";
-                            pt="Coloque com o mouse";
-                            it="Rimuovere con il mouse";
-                            ru="Нажмите его мышей";
-                            hi="इसे माउस के साथ डालें";
-                            id="Cetaknya dengan tetikus";
-                            vi="Nhấn nó bằng chuột";
-                            tr="Fare ile yapıştırın";
-                            pl="Wyciągnij go z myszy";
-                            nl="Draai het met de muis";
-                            th="ลําดับมันด้วยเมาส์";
-                            uk="Натисніть його мишкою";
+                            es="Dibújalo con el ratón";
+                            fr="Dessinez-le avec la souris";
+                            de="Mit der Maus zeichnen";
+                            pt="Desenhe com o mouse";
+                            it="Disegnalo con il mouse";
+                            ru="Нарисовать мышью";
+                            hi="माउस से बनाएँ";
+                            id="Gambar dengan tetikus";
+                            vi="Vẽ bằng chuột";
+                            tr="Fareyle çizin";
+                            pl="Narysuj myszą";
+                            nl="Teken met de muis";
+                            th="วาดด้วยเมาส์";
+                            uk="Намалювати мишею";
                             ja="マウスで描く"; ar="ارسمها بالفأرة"; ko="마우스로 그리기" }
         let hideDrawing = { en="Hide the drawing box"; zh="收起手绘区域"; zhHant="收起手繪區域";
-                            es="Esconde la caja de dibujo";
-                            fr="Cache la boîte de dessin";
-                            de="Verbergen Sie die Zeichnungsbox";
-                            pt="Esconde a caixa de desenho";
-                            it="nascondere la scatola di disegno";
-                            ru="Скрыть чертежную коробку";
-                            hi="ड्राइंग बॉक्स को छिपाएं";
-                            id="Menutup kotak lukisan";
-                            vi="Ẩn hộp vẽ";
-                            tr="Çizim kutusunu saklayın";
-                            pl="Ukryj pudełko rysowania";
-                            nl="Verbergen de schilderbox";
-                            th="ซ่อนกล่องวาด";
-                            uk="Закрийте малюнкову коробку";
+                            es="Ocultar el área de dibujo";
+                            fr="Masquer la zone de dessin";
+                            de="Zeichenbereich ausblenden";
+                            pt="Ocultar a área de desenho";
+                            it="Nascondi l’area di disegno";
+                            ru="Скрыть область рисования";
+                            hi="ड्राइंग क्षेत्र छिपाएँ";
+                            id="Sembunyikan area gambar";
+                            vi="Ẩn khung vẽ";
+                            tr="Çizim alanını gizle";
+                            pl="Ukryj pole rysowania";
+                            nl="Tekenveld verbergen";
+                            th="ซ่อนพื้นที่วาด";
+                            uk="Сховати область малювання";
                             ja="描画エリアを閉じる"; ar="إخفاء مربع الرسم"; ko="그리기 영역 숨기기" }
         /// The dialog's title when a gesture of the list is opened in it, filled in.
         let editGesture = { en="Edit gesture"; zh="编辑手势"; zhHant="編輯手勢";
@@ -10391,20 +10446,20 @@ module Strings =
                             uk="Редагувати жест";
                             ja="ジェスチャーを編集"; ar="تعديل الإيماءة"; ko="제스처 편집" }
         let gesture = { en="Gesture"; zh="手势"; zhHant="手勢";
-                        es="Gestión";
-                        fr="Gestion";
-                        de="Gestaltung";
-                        pt="Gestão";
-                        it="Gestione";
-                        ru="Гестюр";
-                        hi="प्रबंधन";
-                        id="Gejala";
-                        vi="hướng dẫn";
-                        tr="Yönlendirme";
-                        pl="gesty";
-                        nl="Gestuur";
-                        th="การจัดการ";
-                        uk="Гестюр";
+                        es="Gesto";
+                        fr="Geste";
+                        de="Geste";
+                        pt="Gesto";
+                        it="Gesto";
+                        ru="Жест";
+                        hi="जेस्चर";
+                        id="Gestur";
+                        vi="Cử chỉ";
+                        tr="Hareket";
+                        pl="Gest";
+                        nl="Gebaar";
+                        th="ท่าทาง";
+                        uk="Жест";
                         ja="ジェスチャー"; ar="الإيماءة"; ko="제스처" }
         let action = { en="Action"; zh="动作"; zhHant="動作";
                        es="Acción";
@@ -11164,15 +11219,15 @@ module Strings =
                               de="Anwendung hinzufügen";
                               pt="Adicionar aplicativo";
                               it="Aggiungi applicazione";
-                              ru="Добавить заявку";
-                              hi="आवेदन जोड़ें";
+                              ru="Добавить приложение";
+                              hi="ऐप जोड़ें";
                               id="Tambahkan aplikasi";
                               vi="Thêm ứng dụng";
-                              tr="Uygulama ekleyin";
+                              tr="Uygulama ekle";
                               pl="Dodaj aplikację";
                               nl="Toepassing toevoegen";
-                              th="เพิ่มแอพลิเคชัน";
-                              uk="Додати заявку";
+                              th="เพิ่มแอปพลิเคชัน";
+                              uk="Додати програму";
                               ja="アプリを追加"; ar="إضافة تطبيق"; ko="앱 추가" }
         let deleteRule = { en="Delete"; zh="删除"; zhHant="刪除";
                            es="Eliminar";
@@ -11196,15 +11251,15 @@ module Strings =
                                       de="Für diese Anwendung ist bereits eine Gruppierungsregel vorhanden.";
                                       pt="Este aplicativo já tem uma regra de agrupamento.";
                                       it="Questa applicazione ha già una regola di raggruppamento.";
-                                      ru="В настоящее время у этой организации есть правило группировки.";
+                                      ru="Для этого приложения уже есть правило группировки.";
                                       hi="इस ऐप के लिए पहले से एक समूहीकरण नियम है।";
                                       id="Aplikasi ini sudah memiliki aturan pengelompokan.";
                                       vi="Ứng dụng này đã có quy tắc nhóm.";
-                                      tr="Bu uygulamada zaten grup kuralları vardır.";
-                                      pl="Ta aplikacja ma już zasadę grupowania.";
+                                      tr="Bu uygulama için zaten bir gruplama kuralı var.";
+                                      pl="Ta aplikacja ma już regułę grupowania.";
                                       nl="Voor deze toepassing bestaat al een groeperingsregel.";
                                       th="แอปนี้มีกฎการจัดกลุ่มอยู่แล้ว";
-                                      uk="Ця заявка вже має правило групи.";
+                                      uk="Для цієї програми вже існує правило групування.";
                                       ja="このアプリには既にグループ化ルールがあります。既存の行を編集してください。"; ar="لدى هذا التطبيق قاعدة تجميع بالفعل."; ko="이 앱에는 이미 그룹화 규칙이 있습니다." }
         /// Several apps sharing one named group, as opposed to each app's windows grouping by themselves.
         let groupingRules = { en="Groups across apps"; zh="跨应用分组"; zhHant="跨應用分組";
@@ -12552,34 +12607,34 @@ module Strings =
                                  uk="Не вказано розташування вікна.";
                                  ja="ウィンドウの配置がありません。"; ar="موضع النافذة غير محدد."; ko="창 배치 정보가 없습니다." }
         let invalidTabLayout = { en="Invalid saved tab layout; the group will use current defaults."; zh="保存的标签布局无效；该分组将使用当前默认设置。"; zhHant="儲存的分頁佈局無效；該分組將使用目前預設設定。";
-                                 es="Invalida el layout de la tabla salvada; el grupo utilizará los estándares actuales.";
-                                 fr="Invalid sauvé tab layout; le groupe utilisera les défauts actuels.";
-                                 de="Invalid gespeicherte Tab-Layout; die Gruppe wird aktuelle Vorwahl verwenden.";
-                                 pt="Invalida layout de tabela salvo; o grupo usará padrões atuais.";
-                                 it="Invalid salvo tab layout; il gruppo utilizzerà le impostazioni attuali.";
+                                 es="El diseño de pestañas guardado no es válido; el grupo usará los valores predeterminados actuales.";
+                                 fr="La disposition d’onglets enregistrée n’est pas valide ; le groupe utilisera les réglages par défaut actuels.";
+                                 de="Ungültiges gespeichertes Tab-Layout; die Gruppe verwendet die aktuellen Standardeinstellungen.";
+                                 pt="Layout de abas salvo inválido; o grupo usará os padrões atuais.";
+                                 it="Layout delle schede salvato non valido; il gruppo userà le impostazioni predefinite attuali.";
                                  ru="Сохранённое расположение вкладок недействительно. Для группы будут использованы текущие настройки по умолчанию.";
                                  hi="सहेजा गया टैब लेआउट अमान्य है। समूह मौजूदा डिफ़ॉल्ट सेटिंग का उपयोग करेगा।";
                                  id="Tata letak tab tersimpan tidak valid. Grup akan memakai pengaturan bawaan saat ini.";
                                  vi="Bố cục thẻ đã lưu không hợp lệ. Nhóm sẽ dùng cài đặt mặc định hiện tại.";
                                  tr="Kaydedilen sekme düzeni geçersiz. Grup için geçerli varsayılan ayarlar kullanılacak.";
                                  pl="Zapisany układ kart jest nieprawidłowy. Grupa użyje bieżących ustawień domyślnych.";
-                                 nl="Invalid bewaard tab layout; de groep zal gebruik maken van de huidige standaarden.";
+                                 nl="Ongeldige opgeslagen tabbladindeling; de groep gebruikt de huidige standaardwaarden.";
                                  th="เค้าโครงแท็บที่บันทึกไว้ไม่ถูกต้อง กลุ่มจะใช้ค่าเริ่มต้นปัจจุบัน";
                                  uk="Збережене розташування вкладок некоректне. Для групи буде застосовано поточні типові налаштування.";
                                  ja="保存されたタブ配置が無効です。グループには現在の既定値を使用します。"; ar="تخطيط علامات التبويب المحفوظ غير صالح. ستستخدم المجموعة الإعدادات الافتراضية الحالية."; ko="저장된 탭 레이아웃이 잘못되었습니다. 이 그룹은 현재 기본값을 사용합니다." }
         let invalidSplit = { en="Invalid saved split view; the group will restore without it."; zh="保存的分屏无效；该分组恢复时不带分屏。"; zhHant="儲存的分割檢視無效；該分組恢復時不帶分割檢視。";
-                             es="Invalido salvó una visión dividida; el grupo se restaurará sin ella.";
-                             fr="Invalid a sauvé la vue divisée; le groupe se rétablira sans elle.";
-                             de="Invalid gerettet split-view; die Gruppe wird ohne sie wiederherstellen.";
-                             pt="Invalido salvou a visão dividida; o grupo restaurará sem ela.";
-                             it="Invalido salvato vista divisa; il gruppo riprenderà senza di essa.";
+                             es="La vista dividida guardada no es válida; el grupo se restaurará sin ella.";
+                             fr="La vue fractionnée enregistrée n’est pas valide ; le groupe sera restauré sans elle.";
+                             de="Ungültige gespeicherte geteilte Ansicht; die Gruppe wird ohne sie wiederhergestellt.";
+                             pt="Exibição dividida salva inválida; o grupo será restaurado sem ela.";
+                             it="Vista divisa salvata non valida; il gruppo verrà ripristinato senza di essa.";
                              ru="Сохранённый разделённый вид недействителен. Группа будет восстановлена без разделения.";
                              hi="सहेजा गया विभाजित दृश्य अमान्य है। समूह को उसके बिना बहाल किया जाएगा।";
                              id="Tampilan terbagi yang disimpan tidak valid. Grup akan dipulihkan tanpa tampilan tersebut.";
                              vi="Chế độ chia ngăn đã lưu không hợp lệ. Nhóm sẽ được khôi phục mà không chia ngăn.";
                              tr="Kaydedilen bölünmüş görünüm geçersiz. Grup bölünmeden geri yüklenecek.";
                              pl="Zapisany widok dzielony jest nieprawidłowy. Grupa zostanie przywrócona bez podziału.";
-                             nl="Invalid heeft een verdeelde visie gered; de groep zal zonder dat herstellen.";
+                             nl="Ongeldige opgeslagen gesplitste weergave; de groep wordt zonder deze hersteld.";
                              th="มุมมองแบบแบ่งที่บันทึกไว้ไม่ถูกต้อง ระบบจะคืนค่ากลุ่มโดยไม่แบ่งมุมมอง";
                              uk="Збережений розділений вигляд некоректний. Групу буде відновлено без поділу.";
                              ja="保存された分割表示が無効です。グループは分割なしで復元されます。"; ar="العرض المقسّم المحفوظ غير صالح. ستُستعاد المجموعة من دون تقسيم."; ko="저장된 분할 보기가 잘못되었습니다. 이 그룹은 분할 보기 없이 복원됩니다." }
@@ -12602,20 +12657,20 @@ module Strings =
         let unsupportedVersion = { en="Unsupported workspace version; saved workspaces will not be modified."
                                    zh="不支持此工作区版本；已保存的工作区不会被修改。"
                                    zhHant="不支援此工作區版本；已儲存的工作區不會被修改。";
-                                   es="Versión de espacio de trabajo no soportada; los espacios de trabajo salvados no se modificarán.";
-                                   fr="Version d'espace de travail non supportée ; les espaces de travail sauvés ne seront pas modifiés.";
-                                   de="Nicht unterstützte Arbeitsplätze Version; gespeicherte Arbeitsplätze werden nicht geändert.";
-                                   pt="Versão de espaço de trabalho não suportado; espaços de trabalho salvos não serão modificados.";
-                                   it="Versione dello spazio di lavoro non supportata; lo spazio di lavoro salvato non sarà modificato.";
-                                   ru="Не поддерживаемая версия рабочего пространства; сохранившиеся рабочие пространства не будут модифицированы.";
+                                   es="Versión de espacio de trabajo no compatible; los espacios guardados no se modificarán.";
+                                   fr="Version d’espace de travail non prise en charge ; les espaces enregistrés ne seront pas modifiés.";
+                                   de="Nicht unterstützte Arbeitsbereichsversion; gespeicherte Arbeitsbereiche werden nicht geändert.";
+                                   pt="Versão de espaço de trabalho incompatível; os espaços salvos não serão modificados.";
+                                   it="Versione dello spazio di lavoro non supportata; gli spazi salvati non verranno modificati.";
+                                   ru="Неподдерживаемая версия рабочего пространства; сохранённые рабочие пространства не будут изменены.";
                                    hi="कार्यस्थान का यह संस्करण समर्थित नहीं है। सहेजे गए कार्यस्थान नहीं बदले जाएँगे।";
                                    id="Versi ruang kerja ini tidak didukung. Ruang kerja tersimpan tidak akan diubah.";
                                    vi="Phiên bản không gian làm việc này không được hỗ trợ. Các không gian làm việc đã lưu sẽ được giữ nguyên.";
-                                   tr="Desteklenmemiş çalışma alanı versiyonu; kaydedilen çalışma alanları değiştirilmeyecektir.";
-                                   pl="Nie obsługiwana wersja przestrzeni roboczej; przechowywane przestrzenia robocze nie zostaną zmienione.";
-                                   nl="Niet ondersteund werkruimte versie; gereserveerde werkruimten worden niet gewijzigd.";
+                                   tr="Desteklenmeyen çalışma alanı sürümü; kaydedilen çalışma alanları değiştirilmeyecek.";
+                                   pl="Nieobsługiwana wersja obszaru roboczego; zapisane obszary robocze nie zostaną zmienione.";
+                                   nl="Niet-ondersteunde werkruimteversie; opgeslagen werkruimten worden niet gewijzigd.";
                                    th="ไม่รองรับพื้นที่ทำงานรุ่นนี้ พื้นที่ทำงานที่บันทึกไว้จะคงเดิม";
-                                   uk="Не підтримується версія робочого простору; збережені робочі місця не будуть змінені.";
+                                   uk="Непідтримувана версія робочого простору; збережені робочі простори не будуть змінені.";
                                    ja="このワークスペースのバージョンには対応していません。保存済みのワークスペースは変更されません。"
                                    ar="إصدار مساحة العمل غير مدعوم؛ لن يتم تعديل مساحات العمل المحفوظة."
                                    ko="지원하지 않는 작업 공간 버전입니다. 저장된 작업 공간은 수정되지 않습니다." }
@@ -13194,40 +13249,40 @@ module Strings =
         let privateMemoryMeaning = { en="Memory WindowTabs alone uses, in RAM or paged out. A leak shows here."
                                      zh="只属于 WindowTabs 的内存，含已换出的部分。内存泄漏会体现在这里。"
                                      zhHant="只屬於 WindowTabs 的記憶體，含已換出的部分。記憶體洩漏會體現在這裡。";
-                                     es="Memoria WindowTabs Solo se usa, en RAM ¿Qué es lo que está pasando? aquí se muestra una caída.";
-                                     fr="mémoire WindowTabs Seulement utilisé, en RAM Ou bien, un coup d'envoi est ici.";
-                                     de="Gedächtnis WindowTabs allein verwendet, in RAM oder ausgeladen. ein Leak zeigt hier.";
-                                     pt="Memória WindowTabs Só usamos, em RAM ou embalado. um leque mostra aqui.";
-                                     it="Memoria WindowTabs Solo utilizzando, in RAM o pagato fuori. un'eccellenza mostra qui.";
-                                     ru="Память WindowTabs в ОЗУ или файле подкачки. Её рост может указывать на утечку.";
-                                     hi="केवल WindowTabs द्वारा उपयोग की जाने वाली मेमोरी, चाहे वह RAM में हो या पेज फ़ाइल में। मेमोरी लीक का असर यहाँ दिखता है।";
-                                     id="Memori khusus WindowTabs, baik di RAM maupun di berkas halaman. Kebocoran memori terlihat di sini.";
-                                     vi="Bộ nhớ dành riêng cho WindowTabs, dù nằm trong RAM hay tệp hoán trang. Rò rỉ bộ nhớ thể hiện ở đây.";
-                                     tr="WindowTabs’e özel RAM ve disk belleği. Sürekli artış bellek sızıntısına işaret edebilir.";
-                                     pl="Pamięć prywatna WindowTabs w RAM lub pliku stronicowania. Jej wzrost może wskazywać na wyciek.";
-                                     nl="geheugen WindowTabs alleen gebruikt, in RAM Of uitgegeven. een leek toont hier.";
-                                     th="หน่วยความจำที่ WindowTabs ใช้เพียงแอปเดียว ทั้งใน RAM และในไฟล์เพจ หากมีหน่วยความจำรั่วจะเห็นได้ที่นี่";
-                                     uk="Власна пам’ять WindowTabs в ОЗП або файлі підкачки. Її зростання може вказувати на витік.";
+                                     es="Memoria privada de WindowTabs en RAM o paginada; aquí se ven las fugas.";
+                                     fr="Mémoire propre à WindowTabs en RAM ou paginée ; une fuite y apparaît.";
+                                     de="Eigener Speicher von WindowTabs in RAM oder Auslagerung; Lecks zeigen sich hier.";
+                                     pt="Memória exclusiva do WindowTabs em RAM ou paginada; vazamentos aparecem aqui.";
+                                     it="Memoria privata di WindowTabs in RAM o paginata; eventuali perdite appaiono qui.";
+                                     ru="Память WindowTabs в ОЗУ или файле подкачки. Её рост указывает на утечку.";
+                                     hi="WindowTabs की निजी मेमोरी (RAM या पेज फ़ाइल में); लीक यहाँ दिखती है।";
+                                     id="Memori khusus WindowTabs di RAM atau berkas halaman; kebocoran tampak di sini.";
+                                     vi="Bộ nhớ riêng của WindowTabs trong RAM hoặc tệp hoán trang; rò rỉ hiện ở đây.";
+                                     tr="WindowTabs’e özel RAM ve disk belleği; sızıntılar burada görünür.";
+                                     pl="Pamięć prywatna WindowTabs w RAM lub pliku stronicowania; tu widać wycieki.";
+                                     nl="Eigen geheugen van WindowTabs in RAM of wisselbestand; een lek blijkt hier.";
+                                     th="หน่วยความจำส่วนตัวของ WindowTabs ใน RAM หรือไฟล์เพจ การรั่วไหลจะเห็นได้ที่นี่";
+                                     uk="Власна пам’ять WindowTabs в ОЗП або файлі підкачки; витоки видно тут.";
                                      ja="WindowTabs だけが使うメモリ（ページアウト分も含む）。リークはここに表れます。"
                                      ar="الذاكرة التي يستخدمها WindowTabs وحده، سواء في الذاكرة الفعلية أو في ملف الترحيل. يظهر التسرب هنا."
                                      ko="WindowTabs만 쓰는 메모리(페이지 아웃 포함). 누수는 여기에 보입니다." }
         let dotNetObjectsMeaning = { en="Objects of WindowTabs' own code in use, freed by .NET's garbage collector."
                                      zh="WindowTabs 自身代码正在使用的对象，由 .NET 垃圾回收释放。"
                                      zhHant="WindowTabs 自身程式碼正在使用的物件，由 .NET 垃圾回收釋放。";
-                                     es="Objetos de WindowTabscódigo propio en uso, liberado por .NETEl colector de lavandería.";
-                                     fr="Objets de WindowTabscode en utilisation, libéré par .NETLe collecteur de déchets.";
-                                     de="Objekte von WindowTabseigener Code in Gebrauch, freigegeben durch .NETDer Müllkollektor.";
-                                     pt="Objetos de WindowTabsO próprio código em uso, liberado por .NETO coletor de lixo.";
-                                     it="Gli oggetti di WindowTabscodice in uso, liberato da .NETIl collezionista di rifiuti.";
-                                     ru="Объекты кода WindowTabs, которые сейчас используются. Освобождает их сборщик мусора .NET.";
-                                     hi="WindowTabs के कोड में उपयोग हो रहे ऑब्जेक्ट। ज़रूरत खत्म होने पर .NET का गार्बेज कलेक्टर उनकी मेमोरी खाली करता है।";
-                                     id="Objek yang digunakan WindowTabs. .NET membebaskan memorinya saat objek tak lagi dipakai.";
-                                     vi="Các đối tượng WindowTabs đang dùng. .NET thu hồi bộ nhớ khi không còn dùng đến.";
-                                     tr="WindowTabs kodunun kullanımda olan nesneleri. Bu nesneleri .NET çöp toplayıcısı serbest bırakır.";
-                                     pl="Obiekty kodu WindowTabs, które są obecnie w użyciu. Zwalnia je moduł odśmiecania pamięci .NET.";
-                                     nl="Objecten van WindowTabs' eigen code in gebruik, vrijgegeven door .NETDe stofverzamelaar.";
-                                     th="ออบเจ็กต์ที่โค้ดของ WindowTabs ใช้งาน ตัวเก็บกวาดขยะของ .NET จะคืนหน่วยความจำเมื่อเลิกใช้ออบเจ็กต์เหล่านี้";
-                                     uk="Об’єкти коду WindowTabs, що зараз використовуються. Їх звільняє збирач сміття .NET.";
+                                     es="Objetos en uso del código de WindowTabs, liberados por el recolector de .NET.";
+                                     fr="Objets utilisés par le code de WindowTabs, libérés par le ramasse-miettes .NET.";
+                                     de="Aktive Objekte von WindowTabs, die der .NET-Garbage Collector freigibt.";
+                                     pt="Objetos em uso do código do WindowTabs, liberados pelo coletor de lixo .NET.";
+                                     it="Oggetti in uso del codice di WindowTabs, liberati dal garbage collector .NET.";
+                                     ru="Активные объекты кода WindowTabs, освобождаемые сборщиком мусора .NET.";
+                                     hi="WindowTabs कोड के सक्रिय ऑब्जेक्ट, जिन्हें .NET गार्बेज कलेक्टर मुक्त करता है।";
+                                     id="Objek aktif milik WindowTabs yang dibebaskan pengumpul sampah .NET.";
+                                     vi="Đối tượng đang dùng của WindowTabs, do trình dọn rác .NET giải phóng.";
+                                     tr="WindowTabs kodunun kullanımdaki nesneleri; .NET çöp toplayıcısı serbest bırakır.";
+                                     pl="Aktywne obiekty kodu WindowTabs zwalniane przez odśmiecacz pamięci .NET.";
+                                     nl="Actieve objecten van WindowTabs, vrijgegeven door de .NET-garbage collector.";
+                                     th="ออบเจ็กต์ที่โค้ด WindowTabs ใช้งานอยู่ ซึ่งตัวเก็บขยะ .NET จะคืนหน่วยความจำ";
+                                     uk="Активні об’єкти коду WindowTabs, які звільняє збирач сміття .NET.";
                                      ja="WindowTabs 自身のコードが使用中のオブジェクト。.NET のガベージ コレクターが解放します。"
                                      ar="كائنات شيفرة WindowTabs نفسها قيد الاستخدام، يحررها جامع البيانات المهملة في .NET."
                                      ko="사용 중인 WindowTabs 자체 코드의 개체로, .NET 가비지 수집기가 해제합니다." }
@@ -13274,60 +13329,60 @@ module Strings =
         let compiledCodeMeaning = { en="WindowTabs' code as .NET compiled it for this processor while it ran."
                                     zh=".NET 在运行时为这台处理器编译出的 WindowTabs 代码。"
                                     zhHant=".NET 在執行時為這臺處理器編譯出的 WindowTabs 程式碼。";
-                                    es="WindowTabsEl código como .NET Compiló para este procesador mientras se dirigió.";
-                                    fr="WindowTabsLe code comme .NET Il l'a compilé pour ce processeur pendant qu'il fonctionne.";
-                                    de="WindowTabsDer Code als .NET Sie versammelte es für diesen Prozessor, während er laufen konnte.";
-                                    pt="WindowTabsCódigo como .NET compilou-o para esse processador enquanto ele corre.";
-                                    it="WindowTabsIl codice come .NET La compilò per questo processore mentre stava correndo.";
-                                    ru="WindowTabsКод как .NET Сделал его для этого процессора, пока он работал.";
-                                    hi="WindowTabsकोड के रूप में .NET इस प्रसंस्करण के लिए इसे संकलित किया जब यह चल रहा था।";
-                                    id="WindowTabskode sebagai .NET mengumpulkan untuk prosesor ini saat ia berjalan.";
-                                    vi="WindowTabscode như .NET đã thu thập nó cho bộ xử lý này trong khi nó chạy.";
-                                    tr="WindowTabsKodu gibi .NET Bu işlemci çalıştığı sürece bu işlemci hazırladı.";
-                                    pl="WindowTabsKod jako .NET Przez ten procesor w trakcie jego pracy.";
-                                    nl="WindowTabsDe code als .NET Ik heb het voor deze processor gecompileerd terwijl het loopt.";
-                                    th="WindowTabsรหัสเป็น .NET เข้ารวบรวมสําหรับเครื่องประมวลผลนี้ในขณะที่มันทํางาน";
-                                    uk="WindowTabsКодекс як .NET Використовуйте цей процесор, коли він працює.";
+                                    es="Código de WindowTabs compilado por .NET para este procesador al ejecutarse.";
+                                    fr="Code de WindowTabs compilé par .NET pour ce processeur lors de l’exécution.";
+                                    de="Von .NET zur Laufzeit für diesen Prozessor kompilierter WindowTabs-Code.";
+                                    pt="Código do WindowTabs compilado pelo .NET para este processador em execução.";
+                                    it="Codice di WindowTabs compilato da .NET per questo processore in esecuzione.";
+                                    ru="Код WindowTabs, скомпилированный .NET для этого процессора при работе.";
+                                    hi="चलते समय इस प्रोसेसर के लिए .NET द्वारा संकलित WindowTabs का कोड।";
+                                    id="Kode WindowTabs yang dikompilasi .NET untuk prosesor ini saat berjalan.";
+                                    vi="Mã WindowTabs do .NET biên dịch cho bộ xử lý này khi chạy.";
+                                    tr="WindowTabs çalışırken .NET’in bu işlemci için derlediği kod.";
+                                    pl="Kod WindowTabs skompilowany przez .NET dla tego procesora w czasie pracy.";
+                                    nl="Code van WindowTabs die .NET tijdens het uitvoeren voor deze processor compileerde.";
+                                    th="โค้ดของ WindowTabs ที่ .NET คอมไพล์สำหรับโปรเซสเซอร์นี้ขณะทำงาน";
+                                    uk="Код WindowTabs, скомпільований .NET для цього процесора під час роботи.";
                                     ja=".NET が実行中にこのプロセッサ向けにコンパイルした WindowTabs のコード。"
                                     ar="شيفرة WindowTabs كما ترجمها .NET لهذا المعالج أثناء التشغيل."
                                     ko="실행 중에 .NET이 이 프로세서용으로 컴파일한 WindowTabs 코드입니다." }
         let libraryDataMeaning = { en="Writable data of the Windows and .NET libraries WindowTabs loaded."
                                    zh="WindowTabs 加载的 Windows 和 .NET 库的可写数据。"
                                    zhHant="WindowTabs 載入的 Windows 與 .NET 程式庫的可寫入資料。";
-                                   es="Datos de las bibliotecas de Windows y .NET cargadas por WindowTabs que se pueden modificar.";
+                                   es="Datos modificables de las bibliotecas de Windows y .NET cargadas por WindowTabs.";
                                    fr="Données modifiables des bibliothèques Windows et .NET chargées par WindowTabs.";
                                    de="Beschreibbare Daten der von WindowTabs geladenen Windows- und .NET-Bibliotheken.";
-                                   pt="Dados graváveis das bibliotecas do Windows e do .NET carregadas pelo WindowTabs.";
+                                   pt="Dados graváveis das bibliotecas do Windows e .NET carregadas pelo WindowTabs.";
                                    it="Dati modificabili delle librerie Windows e .NET caricate da WindowTabs.";
-                                   ru="Письменные данные Windows и .NET Библиотеки WindowTabs Загруженный";
-                                   hi="Windows के लिखित डेटा और .NET पुस्तकालय WindowTabs लोड हो गया।";
-                                   id="Data yang dapat ditulis dari Windows dan .NET Perpustakaan WindowTabs yang terisi";
-                                   vi="Dữ liệu viết của Windows và .NET Thư viện WindowTabs tải .";
-                                   tr="Windows'un yazılı verileri ve .NET Kütüphaneler WindowTabs yüklü";
-                                   pl="Dane pisemne systemu Windows i .NET Biblioteki WindowTabs i ładowane .";
-                                   nl="Beschrijfbare gegevens van de Windows- en .NET-bibliotheken die WindowTabs heeft geladen.";
-                                   th="ข้อมูลการเขียนของ Windows และ .NET ห้องสมุด WindowTabs โหลด";
-                                   uk="Використання даних Windows та .NET Бібліотеки WindowTabs Завантажено";
+                                   ru="Изменяемые данные библиотек Windows и .NET, загруженных WindowTabs.";
+                                   hi="WindowTabs द्वारा लोड की गई Windows और .NET लाइब्रेरी का लिखने योग्य डेटा।";
+                                   id="Data yang dapat ditulis dari pustaka Windows dan .NET yang dimuat WindowTabs.";
+                                   vi="Dữ liệu ghi được của các thư viện Windows và .NET mà WindowTabs đã tải.";
+                                   tr="WindowTabs’in yüklediği Windows ve .NET kitaplıklarının yazılabilir verileri.";
+                                   pl="Zapisywalne dane bibliotek Windows i .NET załadowanych przez WindowTabs.";
+                                   nl="Beschrijfbare gegevens van de Windows- en .NET-bibliotheken die WindowTabs laadde.";
+                                   th="ข้อมูลที่เขียนได้ของไลบรารี Windows และ .NET ที่ WindowTabs โหลดไว้";
+                                   uk="Змінювані дані бібліотек Windows і .NET, завантажених WindowTabs.";
                                    ja="WindowTabs が読み込んだ Windows と .NET のライブラリの書き込み可能なデータ。"
                                    ar="البيانات القابلة للكتابة لمكتبات Windows و.NET التي حمّلها WindowTabs."
                                    ko="WindowTabs가 로드한 Windows 및 .NET 라이브러리의 쓰기 가능한 데이터입니다." }
         let threadStacksMeaning = { en="Each thread's working memory: a group's thread has one, as has each of the app's."
                                     zh="每个线程的工作内存：每个组的线程一份，程序自己的线程也各一份。"
                                     zhHant="每個執行緒的工作記憶體：每個組的執行緒一份，程式自己的執行緒也各一份。";
-                                    es="Memoria de trabajo de cada hilo. Tanto el hilo de cada grupo como los de la aplicación tienen su propia pila.";
-                                    fr="Mémoire de travail des threads. Chaque thread de l’application ou d’un groupe a sa propre pile.";
-                                    de="Arbeitsspeicher der einzelnen Threads. Jeder Gruppenthread und jeder Thread der App hat einen eigenen Stapel.";
-                                    pt="Memória de trabalho de cada thread. A thread de cada grupo e cada thread do aplicativo têm sua própria pilha.";
-                                    it="Memoria di lavoro di ciascun thread. Il thread di ogni gruppo e ciascun thread dell’app hanno uno stack dedicato.";
-                                    ru="Рабочая память каждого потока. Свой стек есть и у потока каждой группы, и у каждого потока приложения.";
-                                    hi="प्रत्येक तार का काम करने वाला स्मृति: एक समूह के तार में एक है, जैसा कि ऐप के प्रत्येक के पास है।";
-                                    id="Memori kerja setiap thread: thread kelompok memiliki satu, seperti yang dimiliki oleh masing-masing aplikasi.";
-                                    vi="Bộ nhớ làm việc của mỗi thread: một thread của một nhóm có một, giống như mỗi ứng dụng.";
+                                    es="Memoria de trabajo de cada hilo: uno por grupo y por cada hilo de la app.";
+                                    fr="Mémoire de travail de chaque thread : un par groupe et par thread de l’app.";
+                                    de="Arbeitsspeicher je Thread: einer pro Gruppe sowie für jeden App-Thread.";
+                                    pt="Memória de trabalho por thread: uma por grupo e por cada thread do app.";
+                                    it="Memoria di lavoro di ogni thread: uno per gruppo e per ogni thread dell’app.";
+                                    ru="Рабочая память потоков: по стеку на каждую группу и каждый поток приложения.";
+                                    hi="हर थ्रेड की कार्य मेमोरी: प्रत्येक समूह और ऐप के हर थ्रेड का अपना स्टैक।";
+                                    id="Memori kerja tiap thread: satu untuk setiap grup dan setiap thread aplikasi.";
+                                    vi="Bộ nhớ làm việc của mỗi luồng: mỗi nhóm và mỗi luồng ứng dụng có một ngăn xếp.";
                                     tr="Her grubun ve uygulamanın diğer iş parçacıklarının kendi çalışma yığını vardır.";
-                                    pl="Pamięć robocza każdego wątku. Osobny stos ma zarówno wątek każdej grupy, jak i każdy wątek aplikacji.";
-                                    nl="Werkgeheugen per thread. De thread van elke groep en elke thread van de app hebben een eigen stack.";
-                                    th="การทํางานของหน่วยความจําของแต่ละสาย: สายของกลุ่มมีหนึ่งเช่นเดียวกับแอปแต่ละ";
-                                    uk="Робоча пам’ять кожного потоку. Власний стек має і потік кожної групи, і кожен потік програми.";
+                                    pl="Pamięć robocza każdego wątku: osobny stos dla każdej grupy i wątku aplikacji.";
+                                    nl="Werkgeheugen per thread: een eigen stack voor elke groep en app-thread.";
+                                    th="หน่วยความจำทำงานของแต่ละเธรด ทั้งของแต่ละกลุ่มและของแอปเอง";
+                                    uk="Робоча пам’ять потоків: власний стек для кожної групи й кожного потоку програми.";
                                     ja="各スレッドの作業用メモリ。グループごとのスレッドとアプリのスレッドに 1 つずつ。"
                                     ar="ذاكرة العمل لكل خيط تنفيذ. لكل مجموعة خيط له مكدّسه الخاص، وكذلك لكل خيط من خيوط التطبيق."
                                     ko="각 스레드의 작업 메모리입니다. 그룹의 스레드마다 하나씩, 앱의 스레드에도 하나씩 있습니다." }
@@ -13354,40 +13409,40 @@ module Strings =
         let cpuMeaning = { en="Share of all processors over the last 5 seconds, as Task Manager shows it."
                            zh="最近 5 秒的 CPU 使用率，按任务管理器的方式计算。"
                            zhHant="過去 5 秒的 CPU 使用率，計算方式與工作管理員相同。";
-                           es="Compartir todos los procesadores en los últimos 5 segundos, como muestra el Task Manager.";
-                           fr="Partager tous les processeurs au cours des 5 dernières secondes, comme le montre Task Manager.";
-                           de="Teilen Sie alle Prozessoren in den letzten 5 Sekunden, wie Task Manager zeigt.";
-                           pt="Compartilhe todos os processadores nos últimos 5 segundos, como o Task Manager mostra.";
-                           it="Condividi tutti i processori negli ultimi 5 secondi, come lo mostra Task Manager.";
-                           ru="Поделите все процессоры за последние 5 секунд, как показывает Task Manager.";
-                           hi="पिछले 5 सेकंड में सभी प्रोसेसरों की कुल क्षमता का उपयोग किया गया हिस्सा, जैसा टास्क मैनेजर में दिखता है।";
-                           id="Persentase kapasitas seluruh prosesor yang digunakan selama 5 detik terakhir, seperti di Pengelola Tugas.";
-                           vi="Tỷ lệ sử dụng tổng công suất các bộ xử lý trong 5 giây vừa qua, như trong Trình quản lý tác vụ.";
-                           tr="Task Manager'ın gösterdiği gibi, son 5 saniye boyunca tüm işlemciler paylaşın.";
-                           pl="Podziel się wszystkimi procesorami w ciągu ostatnich 5 sekund, jak pokazuje Task Manager.";
-                           nl="Deel alle processoren in de afgelopen 5 seconden, zoals Task Manager dit toont.";
-                           th="สัดส่วนการใช้ CPU เทียบกับความจุรวมของทุกตัวประมวลผลในช่วง 5 วินาทีที่ผ่านมา ตามที่แสดงในตัวจัดการงาน";
-                           uk="Поділитися всіма процесорами протягом останніх 5 секунд, як показує Task Manager.";
+                           es="Porcentaje de todos los procesadores en los últimos 5 s, como el Administrador de tareas.";
+                           fr="Part de tous les processeurs sur les 5 dernières secondes, comme le Gestionnaire des tâches.";
+                           de="Anteil aller Prozessoren der letzten 5 Sekunden, wie im Task-Manager.";
+                           pt="Uso de todos os processadores nos últimos 5 s, como no Gerenciador de Tarefas.";
+                           it="Quota di tutti i processori negli ultimi 5 secondi, come in Gestione attività.";
+                           ru="Доля всех процессоров за последние 5 секунд, как в Диспетчере задач.";
+                           hi="पिछले 5 सेकंड में सभी प्रोसेसरों का हिस्सा, जैसा टास्क मैनेजर दिखाता है।";
+                           id="Porsi semua prosesor selama 5 detik terakhir, seperti di Pengelola Tugas.";
+                           vi="Tỷ lệ sử dụng mọi bộ xử lý trong 5 giây qua, như Trình quản lý tác vụ.";
+                           tr="Son 5 saniyedeki tüm işlemci payı, Görev Yöneticisi’nde gösterildiği gibi.";
+                           pl="Udział wszystkich procesorów z ostatnich 5 sekund, jak w Menedżerze zadań.";
+                           nl="Aandeel van alle processors in de laatste 5 seconden, zoals in Taakbeheer.";
+                           th="สัดส่วนการใช้ซีพียูทั้งหมดใน 5 วินาทีล่าสุด ตามที่แสดงในตัวจัดการงาน";
+                           uk="Частка всіх процесорів за останні 5 секунд, як у Диспетчері завдань.";
                            ja="直近 5 秒間の全プロセッサに対する割合。タスク マネージャーと同じ計算です。"
                            ar="الحصة من جميع المعالجات خلال آخر 5 ثوانٍ، كما يعرضها مدير المهام."
                            ko="최근 5초 동안 전체 프로세서 중 사용한 비율로, 작업 관리자와 같은 방식입니다." }
         let physicalMemoryMeaning = { en="Private memory now in RAM, as in Task Manager's Memory column; falls when idle."
                                       zh="专用内存中当前在物理内存里的部分，同任务管理器“内存”列；闲置时会变小。"
                                       zhHant="專用記憶體中目前在實體記憶體裡的部分，同工作管理員“記憶體”列；閒置時會變小。";
-                                      es="Memoria privada ahora en RAM, como en la columna Memoria del Task Manager; cae cuando se desvanece.";
-                                      fr="La mémoire privée en RAM, comme dans la colonne de mémoire du Task Manager ; tombe quand il s'écroule.";
-                                      de="Privater Erinnerung jetzt in RAM, wie im Task Manager-Memory Column; fällt, wenn idle.";
-                                      pt="A memória privada agora em RAM, como na coluna Memória do Task Manager; cai quando idle.";
-                                      it="La memoria privata è ora RAM, come nella colonna Memory del Task Manager; cadere quando idle.";
-                                      ru="частная память сейчас в RAM, как и в колоне памяти Управителя заданий; падает, когда идл.";
-                                      hi="निजी स्मृति में अब RAM, Task Manager के मेमोरी स्तंभ में की तरह; जब idle गिरता है।";
-                                      id="Memori pribadi saat ini RAM, seperti dalam kolom Memori Task Manager; jatuh ketika idle.";
-                                      vi="Bộ nhớ tư nhân hiện tại RAM, như trong cột Bộ nhớ của Task Manager; rơi khi idle.";
-                                      tr="Özel anıları şimdi RAM, Task Manager'ın Hafıza sütununda olduğu gibi; idle olduğunda düşer.";
-                                      pl="Pamięć prywatna w RAM, podobnie jak w kolumnie pamięci Menedżera zadań; spada, gdy idle.";
-                                      nl="Privé herinnering nu in RAM, zoals in de Memory kolom van Task Manager; valt wanneer idle.";
-                                      th="ความจําส่วนตัวในขณะนี้ RAM, เช่นเดียวกับคอลัมน์หน่วยความจําของ Task Manager; ปิดเมื่อ idle.";
-                                      uk="Приватна пам'ять зараз RAM, як і в колоні Меморіату менеджера завдань; падає, коли ідле.";
+                                      es="Memoria privada en RAM, como la columna Memoria del Administrador; baja al inactivar.";
+                                      fr="Mémoire privée en RAM (colonne Mémoire du Gestionnaire) ; baisse au repos.";
+                                      de="Privater Speicher im RAM, wie im Task-Manager unter Arbeitsspeicher; sinkt im Leerlauf.";
+                                      pt="Memória privada na RAM, como na coluna Memória do Gerenciador; cai em inatividade.";
+                                      it="Memoria privata in RAM, come nella colonna Memoria di Gestione attività; cala a riposo.";
+                                      ru="Частная память в ОЗУ, как в столбце «Память» Диспетчера задач; снижается при простое.";
+                                      hi="RAM में निजी मेमोरी (टास्क मैनेजर के मेमोरी कॉलम जैसी); निष्क्रिय होने पर घटती है।";
+                                      id="Memori pribadi di RAM seperti kolom Memori Pengelola Tugas; turun saat diam.";
+                                      vi="Bộ nhớ riêng trong RAM như cột Bộ nhớ của Trình quản lý tác vụ; giảm khi rảnh.";
+                                      tr="RAM’deki özel bellek (Görev Yöneticisi Bellek sütunu); boştayken düşer.";
+                                      pl="Pamięć prywatna w RAM (kolumna Pamięć Menedżera zadań); spada w bezczynności.";
+                                      nl="Privégeheugen in RAM, zoals in Taakbeheer; daalt bij inactiviteit.";
+                                      th="หน่วยความจำส่วนตัวใน RAM เหมือนคอลัมน์หน่วยความจำของตัวจัดการงาน ลดลงเมื่อว่าง";
+                                      uk="Приватна пам’ять в ОЗП (стовпець «Пам’ять» Диспетчера завдань); падає під час простою.";
                                       ja="物理メモリ上のプライベート メモリ。タスク マネージャーの「メモリ」列と同じで、アイドル時に減ります。"
                                       ar="الذاكرة الخاصة الموجودة في الذاكرة الفعلية الآن، كعمود «الذاكرة» في مدير المهام؛ تنخفض عند الخمول."
                                       ko="현재 RAM에 있는 개인 메모리로, 작업 관리자의 메모리 열과 같습니다. 유휴 시 줄어듭니다." }
@@ -13454,19 +13509,19 @@ module Strings =
         let userObjectsMeaning = { en="Windows, menus and icons. Windows allows 10,000 per app."
                                    zh="窗口、菜单和图标。Windows 允许每个程序最多 10,000 个。"
                                    zhHant="視窗、選單和圖示。Windows 允許每個程式最多 10,000 個。";
-                                   es="Windows, menús y iconos.Windows permite 10.000 por aplicación.";
-                                   fr="Windows, menus et icônes. Windows permet 10 000 par application.";
-                                   de="Windows, Menüs und Ikonen.Windows ermöglicht 10.000 pro App.";
-                                   pt="Windows, menus e ícones.Windows permite 10.000 por aplicação.";
-                                   it="Windows, menu e icone. Windows consente 10.000 per app.";
+                                   es="Ventanas, menús e iconos. Windows permite 10 000 por aplicación.";
+                                   fr="Fenêtres, menus et icônes. Windows autorise 10 000 objets par application.";
+                                   de="Fenster, Menüs und Symbole. Windows erlaubt 10.000 pro App.";
+                                   pt="Janelas, menus e ícones. O Windows permite 10.000 por aplicativo.";
+                                   it="Finestre, menu e icone. Windows consente 10.000 oggetti per app.";
                                    ru="Окна, меню и значки. Лимит Windows — 10 000 на приложение.";
-                                   hi="विंडोज, मेनू और आइकन. विंडोज अनुप्रयोग के लिए 10,000 की अनुमति देता है.";
-                                   id="Windows, menu dan ikon. Windows memungkinkan 10.000 per aplikasi.";
-                                   vi="Windows, menu và biểu tượng.Windows cho phép 10,000 mỗi ứng dụng.";
+                                   hi="विंडो, मेनू और आइकन। Windows प्रति ऐप 10,000 की अनुमति देता है।";
+                                   id="Jendela, menu, dan ikon. Windows mengizinkan 10.000 per aplikasi.";
+                                   vi="Cửa sổ, menu và biểu tượng. Windows cho phép 10.000 mỗi ứng dụng.";
                                    tr="Pencereler, menüler ve simgeler. Windows uygulama başına 10.000 nesneye izin verir.";
                                    pl="Okna, menu i ikony. W systemie Windows limit wynosi 10 000 na aplikację.";
-                                   nl="Windows, menu's en icons.Windows toelaat 10.000 per app.";
-                                   th="Windows, menus และไอคอน Windows ช่วยให้ 10,000 ต่อแอป";
+                                   nl="Vensters, menu’s en pictogrammen. Windows staat er 10.000 per app toe.";
+                                   th="หน้าต่าง เมนู และไอคอน Windows อนุญาต 10,000 รายการต่อแอป";
                                    uk="Вікна, меню й піктограми. Обмеження Windows — 10 000 на програму.";
                                    ja="ウィンドウ、メニュー、アイコン。上限は 1 アプリ 10,000 個。"
                                    ar="النوافذ والقوائم والأيقونات. يسمح Windows بـ 10,000 لكل تطبيق."
@@ -13474,20 +13529,20 @@ module Strings =
         let eventHooksMeaning = { en="What WindowTabs listens to in other apps' windows, about ten for each tab."
                                   zh="WindowTabs 在其他程序窗口上监听的事件，每个标签页约 10 个。"
                                   zhHant="WindowTabs 在其他程式視窗上監聽的事件，每個分頁約 10 個。";
-                                  es="¿Qué WindowTabs listas a las ventanas de otras aplicaciones, alrededor de diez para cada tab.";
-                                  fr="Qu’est ce WindowTabs dans les fenêtres d'autres applications, environ dix pour chaque panneau.";
-                                  de="Was ist WindowTabs in den Fenstern anderer Apps aufgeführt, etwa zehn für jede Tab.";
-                                  pt="O que WindowTabs listas para nas janelas de outras aplicações, cerca de dez para cada tab.";
-                                  it="Che cosa WindowTabs elencano nelle finestre di altre app, circa dieci per ciascuna scheda.";
-                                  ru="Что WindowTabs перечислены в окнах других приложений, примерно десять для каждой клавиши.";
-                                  hi="क्या WindowTabs अन्य ऐप्स के विंडो में सूचीबद्ध, प्रत्येक टैब के लिए लगभग दस।";
-                                  id="Apa yang WindowTabs disenaraikan di jendela aplikasi lain, sekitar sepuluh untuk setiap tab.";
-                                  vi="cái gì WindowTabs được liệt kê trong các cửa sổ của các ứng dụng khác, khoảng mười cho mỗi tab.";
-                                  tr="ne ne WindowTabs diğer uygulamaların pencerelerinde listelenir, her sekme yaklaşık on.";
-                                  pl="Co WindowTabs listuje się w oknach innych aplikacji, około dziesięciu dla każdej karty.";
-                                  nl="Wat WindowTabs lijst naar in andere apps-vensters, ongeveer tien voor elke tab.";
-                                  th="สิ่งที่ WindowTabs รายการลงในหน้าต่างของแอปอื่น ๆ ประมาณสิบสําหรับแต่ละแท็บ";
-                                  uk="Що WindowTabs В інших вікнах додатків, приблизно десять за кожну картку.";
+                                  es="Eventos que WindowTabs escucha en ventanas de otras apps, unos diez por pestaña.";
+                                  fr="Événements écoutés par WindowTabs dans les autres fenêtres, environ dix par onglet.";
+                                  de="Ereignisse, die WindowTabs in fremden Fenstern abhört, etwa zehn pro Tab.";
+                                  pt="Eventos que o WindowTabs monitora nas janelas de outros apps, cerca de dez por aba.";
+                                  it="Eventi ascoltati da WindowTabs nelle finestre di altre app, circa dieci per scheda.";
+                                  ru="События окон других приложений, которые отслеживает WindowTabs (~10 на вкладку).";
+                                  hi="अन्य ऐप की विंडो में WindowTabs जिन इवेंट को सुनता है, प्रति टैब लगभग दस।";
+                                  id="Peristiwa jendela aplikasi lain yang dipantau WindowTabs, sekitar sepuluh per tab.";
+                                  vi="Sự kiện trên cửa sổ ứng dụng khác mà WindowTabs lắng nghe, khoảng mười mỗi thẻ.";
+                                  tr="WindowTabs’in diğer uygulama pencerelerinde dinlediği olaylar; sekme başına yaklaşık on.";
+                                  pl="Zdarzenia w oknach innych aplikacji nasłuchiwane przez WindowTabs (~10 na kartę).";
+                                  nl="Gebeurtenissen die WindowTabs volgt in vensters van andere apps, circa tien per tab.";
+                                  th="เหตุการณ์ในหน้าต่างแอปอื่นที่ WindowTabs คอยฟัง ประมาณสิบรายการต่อแท็บ";
+                                  uk="Події вікон інших програм, які відстежує WindowTabs (~10 на вкладку).";
                                   ja="WindowTabs がほかのアプリのウィンドウで受け取るイベント。タブ 1 つに約 10 個。"
                                   ar="ما يستمع إليه WindowTabs في نوافذ التطبيقات الأخرى، نحو عشرة لكل علامة تبويب."
                                   ko="WindowTabs가 다른 앱의 창에서 수신하는 이벤트로, 탭당 약 10개입니다." }
@@ -13514,20 +13569,20 @@ module Strings =
         let groupsMeaning = { en="Groups with a tab strip, including groups with only one window."
                               zh="带标签栏的窗口组，单独一个窗口的组也算。"
                               zhHant="帶分頁列的視窗組，單獨一個視窗的組也算。";
-                              es="Grupos de ventanas con barra de pestañas, incluidos los que solo tienen una ventana.";
-                              fr="Groupes de fenêtres munies d’une barre d’onglets, y compris ceux qui ne contiennent qu’une fenêtre.";
+                              es="Grupos de ventanas con barra de pestañas, incluidos los de una sola ventana.";
+                              fr="Groupes de fenêtres avec barre d’onglets, y compris ceux d’une seule fenêtre.";
                               de="Fenstergruppen mit Tableiste, einschließlich Gruppen mit nur einem Fenster.";
                               pt="Grupos de janelas com barra de abas, incluindo os de uma única janela.";
                               it="Gruppi di finestre con barra delle schede, inclusi quelli con una sola finestra.";
-                              ru="Windows с полосой клавиатуры, каждый окно только в одном также рассчитывается.";
-                              hi="टैब पट्टी वाली विंडो के समूह। अकेली विंडो का समूह भी गिना जाता है।";
-                              id="Grup jendela dengan bilah tab. Grup berisi satu jendela juga dihitung.";
+                              ru="Группы окон с панелью вкладок, включая группы из одного окна.";
+                              hi="टैब पट्टी वाले विंडो के समूह, एक विंडो वाले समूह भी शामिल हैं।";
+                              id="Grup jendela dengan bilah tab, termasuk grup berisi satu jendela.";
                               vi="Các nhóm cửa sổ có thanh thẻ, kể cả nhóm chỉ có một cửa sổ.";
-                              tr="Windows bir sekme çubuğu ile, her pencere tek başına bir sayılır da.";
-                              pl="Windows z paskiem kart, każde okno tylko w jednym liczyło się również.";
-                              nl="Groepen vensters met een tabbladbalk, inclusief groepen met slechts één venster.";
+                              tr="Sekme çubuğuna sahip pencere grupları; tek pencereli gruplar da dahil.";
+                              pl="Grupy okien z paskiem kart, w tym grupy z jednym oknem.";
+                              nl="Groepen vensters met een tabbladbalk, ook met slechts één venster.";
                               th="กลุ่มหน้าต่างที่มีแถบแท็บ นับรวมกลุ่มที่มีเพียงหน้าต่างเดียว";
-                              uk="Windows з клавішною смугою, кожен вікно тільки в одному також рахували.";
+                              uk="Групи вікон із панеллю вкладок, включно з групами з одного вікна.";
                               ja="タブ バーの付いたグループ。ウィンドウ 1 つだけのグループも数えます。"
                               ar="المجموعات ذات شريط علامات التبويب، وتُحسب النافذة المنفردة في مجموعة أيضًا."
                               ko="탭 표시줄이 있는 창 그룹으로, 창이 하나뿐인 그룹도 포함합니다." }
