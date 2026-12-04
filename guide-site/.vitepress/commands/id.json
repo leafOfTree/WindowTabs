@@ -1,0 +1,513 @@
+[
+    {
+        "id":  "next-tab",
+        "category":  "TabCommands",
+        "name":  "Beralih ke tab berikutnya",
+        "description":  "Tampilkan jendela tab berikutnya dalam grup ini.",
+        "keywords":  "pintasan tombol pintas hotkey"
+    },
+    {
+        "id":  "previous-tab",
+        "category":  "TabCommands",
+        "name":  "Beralih ke tab sebelumnya",
+        "description":  "Tampilkan jendela tab sebelumnya dalam grup ini.",
+        "keywords":  "pintasan tombol pintas hotkey"
+    },
+    {
+        "id":  "last-used-tab",
+        "category":  "TabCommands",
+        "name":  "Beralih ke tab yang terakhir digunakan",
+        "description":  "Kembali ke tab aktif sebelumnya; tekan lagi untuk kembali ke tab ini.",
+        "keywords":  "pintasan terbaru kembali beralih"
+    },
+    {
+        "id":  "search-tabs",
+        "category":  "TabCommands",
+        "name":  "Beralih jendela",
+        "description":  "Beralih ke jendela berdasarkan judul atau nama aplikasi.",
+        "keywords":  "cari temukan"
+    },
+    {
+        "id":  "switch-groups",
+        "category":  "TabCommands",
+        "name":  "Beralih grup",
+        "description":  "Beralih ke grup jendela berdasarkan nama, judul, atau aplikasi.",
+        "keywords":  "cari grup tab"
+    },
+    {
+        "id":  "command-palette",
+        "category":  "TabCommands",
+        "name":  "Palet perintah",
+        "description":  "Jalankan perintah atau pengaturan apa pun berdasarkan nama.",
+        "keywords":  "tindakan cari semua"
+    },
+    {
+        "id":  "new-tab",
+        "category":  "TabCommands",
+        "name":  "Tab baru",
+        "description":  "Menjalankan ulang aplikasi dari tab saat ini.",
+        "keywords":  "jendela baru"
+    },
+    {
+        "id":  "close-tab",
+        "category":  "TabCommands",
+        "name":  "Tutup tab",
+        "description":  "Menutup jendela tab yang aktif.",
+        "keywords":  "tutup jendela"
+    },
+    {
+        "id":  "rename-tab",
+        "category":  "TabCommands",
+        "name":  "Ubah nama tab",
+        "description":  "Mengubah nama tab. Kosongkan nama untuk kembali menggunakan judul jendela.",
+        "keywords":  "tab"
+    },
+    {
+        "id":  "reset-tab-name",
+        "category":  "TabCommands",
+        "name":  "Atur ulang nama tab",
+        "description":  "Tab kembali menampilkan judul jendela.",
+        "keywords":  "tab"
+    },
+    {
+        "id":  "pin-tab",
+        "category":  "TabCommands",
+        "name":  "Sematkan tab",
+        "description":  "Tab yang disematkan tetap di awal dan menampilkan ikon pin sebagai pengganti tombol tutup. Tab ini tetap terbuka saat beberapa tab ditutup sekaligus.",
+        "keywords":  "sematkan lepas pertahankan"
+    },
+    {
+        "id":  "tab-color",
+        "category":  "TabCommands",
+        "name":  "Warna tab…",
+        "description":  "Pilih warna untuk tab saat ini, atau hapus warnanya.",
+        "keywords":  "warna"
+    },
+    {
+        "id":  "tab-icon",
+        "category":  "TabCommands",
+        "name":  "Ikon tab",
+        "description":  "Sesuaikan gambar tab ini dengan tetap menampilkan ikon asli di kanan bawah.",
+        "keywords":  "tab"
+    },
+    {
+        "id":  "change-tab-icon",
+        "category":  "TabCommands",
+        "name":  "Ubah ikon tab…",
+        "description":  "Sesuaikan gambar tab ini dengan tetap menampilkan ikon asli di kanan bawah.",
+        "keywords":  "tab"
+    },
+    {
+        "id":  "restore-tab-icon",
+        "category":  "TabCommands",
+        "name":  "Pulihkan ikon tab",
+        "description":  "Sesuaikan gambar tab ini dengan tetap menampilkan ikon asli di kanan bawah.",
+        "keywords":  "tab"
+    },
+    {
+        "id":  "custom-tab-color",
+        "category":  "TabCommands",
+        "name":  "Warna tab kustom…",
+        "description":  "Pilih warna kustom untuk tab saat ini.",
+        "keywords":  "warna pewarnaan"
+    },
+    {
+        "id":  "remember-tab-color",
+        "category":  "TabCommands",
+        "name":  "Ingat warna tab untuk aplikasi ini",
+        "description":  "Jendela baru dari aplikasi ini akan menggunakan warna tab ini. Jalankan lagi perintah ini untuk menghapus warna yang diingat.",
+        "keywords":  "warna pewarnaan"
+    },
+    {
+        "id":  "remember-group-color",
+        "category":  "TabCommands",
+        "name":  "Ingat warna tab untuk grup ini",
+        "description":  "Menerapkan warna tab aktif ke semua tab dalam grup ini, baik grup lintas aplikasi maupun yang dibuat dengan menyeret. Jalankan lagi perintah ini untuk menghapus warna yang diingat.",
+        "keywords":  "warna pewarnaan"
+    },
+    {
+        "id":  "clear-tab-color",
+        "category":  "TabCommands",
+        "name":  "Hapus warna tab",
+        "description":  "Menghapus warna tab saat ini dan warna yang disimpan untuk aplikasinya.",
+        "keywords":  "warna pewarnaan"
+    },
+    {
+        "id":  "move-tab-left",
+        "category":  "TabCommands",
+        "name":  "Pindahkan tab ke kiri",
+        "description":  "Memindahkan tab satu posisi ke kiri, atau ke atas jika bilah tab vertikal.",
+        "keywords":  "urutkan ulang atas"
+    },
+    {
+        "id":  "move-tab-right",
+        "category":  "TabCommands",
+        "name":  "Pindahkan tab ke kanan",
+        "description":  "Memindahkan tab satu posisi ke kanan, atau ke bawah jika bilah tab vertikal.",
+        "keywords":  "urutkan ulang bawah"
+    },
+    {
+        "id":  "new-group",
+        "category":  "GroupCommands",
+        "name":  "Grup baru",
+        "description":  "Pilih jendela yang terbuka untuk membuat grup tab baru.",
+        "keywords":  "gabung tambah jendela"
+    },
+    {
+        "id":  "close-windows",
+        "category":  "TabCommands",
+        "name":  "Tutup jendela…",
+        "description":  "Tutup jendela…",
+        "keywords":  "tab"
+    },
+    {
+        "id":  "add-existing-window",
+        "category":  "GroupCommands",
+        "name":  "Tambahkan jendela yang ada",
+        "description":  "Pilih jendela terbuka untuk ditambahkan ke grup ini.",
+        "keywords":  "gabung tambah jendela"
+    },
+    {
+        "id":  "sort-tabs",
+        "category":  "TabCommands",
+        "name":  "Urutkan menurut aplikasi dan judul",
+        "description":  "Urutkan tab grup menurut aplikasi, lalu judul jendela.",
+        "keywords":  "urutan urutkan"
+    },
+    {
+        "id":  "close-other-tabs",
+        "category":  "TabCommands",
+        "name":  "Tutup tab lain",
+        "description":  "Menutup jendela lain dalam grup. Tab aktif dan tab yang disematkan tetap terbuka.",
+        "keywords":  "tab"
+    },
+    {
+        "id":  "close-tabs-after",
+        "category":  "TabCommands",
+        "name":  "Tutup tab di sebelah kanan",
+        "description":  "Menutup jendela setelah tab aktif kecuali yang disematkan. Pada bilah samping, tab tersebut berada di bawah tab aktif.",
+        "keywords":  "tab kanan bawah setelah"
+    },
+    {
+        "id":  "close-app-tabs",
+        "category":  "TabCommands",
+        "name":  "Tutup semua tab aplikasi ini",
+        "description":  "Menutup jendela dalam grup ini yang berasal dari aplikasi yang sama dengan tab aktif, kecuali yang disematkan.",
+        "keywords":  "tab"
+    },
+    {
+        "id":  "close-all-tabs",
+        "category":  "TabCommands",
+        "name":  "Tutup semua tab",
+        "description":  "Menutup semua jendela dalam grup kecuali yang tabnya disematkan.",
+        "keywords":  "tab"
+    },
+    {
+        "id":  "detach-tab",
+        "category":  "TabCommands",
+        "name":  "Pindahkan tab ke grup baru",
+        "description":  "Memindahkan tab ke grup tersendiri, seperti menyeretnya ke desktop.",
+        "keywords":  "lepas pisah pecah grup"
+    },
+    {
+        "id":  "ungroup-tabs",
+        "category":  "GroupCommands",
+        "name":  "Pisahkan jendela dalam grup ini",
+        "description":  "Memindahkan setiap tab lain ke grup tersendiri, seperti menyeretnya ke desktop. Tab aktif tetap di tempatnya.",
+        "keywords":  "pisahkan lepas semua pecah grup"
+    },
+    {
+        "id":  "group-app",
+        "category":  "GroupCommands",
+        "name":  "Kelompokkan jendela aplikasi ini",
+        "description":  "Mengumpulkan semua jendela aplikasi aktif ke grup ini, baik jendela tersendiri maupun yang ada di grup lain.",
+        "keywords":  "gabung kumpulkan satukan jendela"
+    },
+    {
+        "id":  "edit-groups",
+        "category":  "GroupCommands",
+        "name":  "Edit grup…",
+        "description":  "Tampilan grup di depan untuk mengatur ulang tab dan panelnya, diterapkan saat disimpan.",
+        "keywords":  "editor grup tata letak atur ulang kelola"
+    },
+    {
+        "id":  "move-tab-to-group",
+        "category":  "TabCommands",
+        "name":  "Pindahkan tab ke grup…",
+        "description":  "Menampilkan daftar grup lain berdasarkan tab pertamanya.",
+        "keywords":  "gabung pindah"
+    },
+    {
+        "id":  "group-icons-only",
+        "category":  "GroupCommands",
+        "name":  "Tampilkan ikon saja (grup ini)",
+        "description":  "Jalankan lagi untuk menampilkan kembali judul tab.",
+        "keywords":  "judul ringkas"
+    },
+    {
+        "id":  "group-tab-position",
+        "category":  "GroupCommands",
+        "name":  "Posisi tab (grup ini)…",
+        "description":  "Hanya berlaku untuk grup ini. Nilai bawaan di Pengaturan berlaku untuk grup baru.",
+        "keywords":  "pindah atas kiri kanan sisi"
+    },
+    {
+        "id":  "group-always-on-top",
+        "category":  "GroupCommands",
+        "name":  "Tampilkan jendela atau grup selalu di atas",
+        "description":  "Pertahankan jendela atau grup aktif di atas jendela lain. Jalankan lagi untuk membatalkan.",
+        "keywords":  "selalu di atas"
+    },
+    {
+        "id":  "group-keep-window-sizes",
+        "category":  "GroupCommands",
+        "name":  "Pertahankan ukuran dan posisi setiap jendela",
+        "description":  "Setiap jendela mempertahankan ukuran dan posisinya saat berpindah tab.",
+        "keywords":  "jendela terpisah independen"
+    },
+    {
+        "id":  "group-inactive-off-screen",
+        "category":  "GroupCommands",
+        "name":  "Simpan jendela tidak aktif di luar layar",
+        "description":  "Pindahkan jendela nonaktif ke luar layar agar tidak terlihat melalui jendela transparan.",
+        "keywords":  "Perilaku jendela"
+    },
+    {
+        "id":  "group-tab-alignment",
+        "category":  "GroupCommands",
+        "name":  "Perataan tab (grup ini)…",
+        "description":  "Hanya berlaku untuk grup ini. Nilai bawaan di Pengaturan berlaku untuk grup baru.",
+        "keywords":  "pindah perataan tengah"
+    },
+    {
+        "id":  "group-auto-hide",
+        "category":  "GroupCommands",
+        "name":  "Sembunyikan tab secara otomatis (grup ini)…",
+        "description":  "Hanya berlaku untuk grup ini. Nilai bawaan di Pengaturan berlaku untuk grup baru.",
+        "keywords":  "ciutkan sembunyikan"
+    },
+    {
+        "id":  "combine-group-taskbar-icons",
+        "category":  "GroupCommands",
+        "name":  "Gabungkan ikon di bilah tugas (grup ini)",
+        "description":  "Hanya berlaku untuk grup ini. Nilai bawaan di Pengaturan berlaku untuk grup baru.",
+        "keywords":  "gabung taskbar"
+    },
+    {
+        "id":  "change-group-icon",
+        "category":  "GroupCommands",
+        "name":  "Ubah ikon bilah tugas…",
+        "description":  "Untuk grup dengan ikon taskbar gabungan.",
+        "keywords":  "gambar ikon"
+    },
+    {
+        "id":  "restore-group-icon",
+        "category":  "GroupCommands",
+        "name":  "Pulihkan ikon bilah tugas",
+        "description":  "Untuk grup dengan ikon taskbar gabungan.",
+        "keywords":  "ikon bawaan"
+    },
+    {
+        "id":  "tabs-for-app",
+        "category":  "GroupCommands",
+        "name":  "Gunakan tab di aplikasi ini",
+        "description":  "Mengaktifkan atau menonaktifkan tab untuk aplikasi dari jendela aktif.",
+        "keywords":  "aktifkan nonaktifkan aplikasi"
+    },
+    {
+        "id":  "auto-group-app",
+        "category":  "GroupCommands",
+        "name":  "Kelompokkan jendela aplikasi ini secara otomatis",
+        "description":  "Aktifkan atau nonaktifkan untuk aplikasi dari jendela yang aktif.",
+        "keywords":  "aplikasi pengelompokan grup"
+    },
+    {
+        "id":  "number-shortcut-for-app",
+        "category":  "GroupCommands",
+        "name":  "Beralih tab berdasarkan nomor di aplikasi ini",
+        "description":  "Aktifkan atau nonaktifkan untuk aplikasi dari jendela yang aktif.",
+        "keywords":  "angka nomor aplikasi"
+    },
+    {
+        "id":  "tab-shortcuts-for-app",
+        "category":  "GroupCommands",
+        "name":  "Gunakan pintasan papan ketik untuk tab di aplikasi ini",
+        "description":  "Jika dinonaktifkan, kombinasi seperti Ctrl+Tab ditangani oleh aplikasi.",
+        "keywords":  "kecualikan daftar hitam aplikasi tombol"
+    },
+    {
+        "id":  "mouse-gestures-for-app",
+        "category":  "GroupCommands",
+        "name":  "Gunakan gestur tetikus di aplikasi ini",
+        "description":  "Nonaktifkan agar aplikasi menangani klik kanan dan menonaktifkan gestur global di aplikasi ini.",
+        "keywords":  "gestur tetikus mouse kecualikan klik kanan"
+    },
+    {
+        "id":  "split-next",
+        "category":  "SplitCommands",
+        "name":  "Bagi tampilan dengan tab berikutnya",
+        "description":  "Menampilkan tab aktif dan tab berikutnya secara berdampingan.",
+        "keywords":  "tampilan terbagi panel"
+    },
+    {
+        "id":  "split-pick-right",
+        "category":  "SplitCommands",
+        "name":  "Tambahkan jendela di kanan…",
+        "description":  "Menampilkan daftar jendela yang dapat diletakkan di samping tab aktif.",
+        "keywords":  "tampilan terbagi panel"
+    },
+    {
+        "id":  "split-pick-below",
+        "category":  "SplitCommands",
+        "name":  "Tambahkan jendela di bawah…",
+        "description":  "Pilih jendela terbuka untuk ditempatkan di bawah jendela aktif.",
+        "keywords":  "tampilan terbagi panel"
+    },
+    {
+        "id":  "split-pick-left",
+        "category":  "SplitCommands",
+        "name":  "Tambahkan jendela di kiri…",
+        "description":  "Pilih jendela terbuka untuk ditempatkan di kiri jendela aktif.",
+        "keywords":  "tampilan terbagi panel"
+    },
+    {
+        "id":  "split-pick-above",
+        "category":  "SplitCommands",
+        "name":  "Tambahkan jendela di atas…",
+        "description":  "Pilih jendela terbuka untuk ditempatkan di atas jendela aktif.",
+        "keywords":  "tampilan terbagi panel"
+    },
+    {
+        "id":  "split-focus-left",
+        "category":  "SplitCommands",
+        "name":  "Beralih ke panel di sebelah kiri",
+        "description":  "Pindahkan fokus ke panel di kiri panel aktif.",
+        "keywords":  "tampilan terbagi panel"
+    },
+    {
+        "id":  "split-focus-right",
+        "category":  "SplitCommands",
+        "name":  "Beralih ke panel di sebelah kanan",
+        "description":  "Pindahkan fokus ke panel di kanan panel aktif.",
+        "keywords":  "tampilan terbagi panel"
+    },
+    {
+        "id":  "split-focus-up",
+        "category":  "SplitCommands",
+        "name":  "Beralih ke panel di atas",
+        "description":  "Pindahkan fokus ke panel di atas panel aktif.",
+        "keywords":  "tampilan terbagi panel"
+    },
+    {
+        "id":  "split-focus-down",
+        "category":  "SplitCommands",
+        "name":  "Beralih ke panel di bawah",
+        "description":  "Pindahkan fokus ke panel di bawah panel aktif.",
+        "keywords":  "tampilan terbagi panel"
+    },
+    {
+        "id":  "split-focus-other",
+        "category":  "SplitCommands",
+        "name":  "Beralih ke panel berikutnya",
+        "description":  "Berpindah antarpanel secara bergantian dan menampilkan kembali panel yang tersembunyi.",
+        "keywords":  "tampilan terbagi panel"
+    },
+    {
+        "id":  "split-swap",
+        "category":  "SplitCommands",
+        "name":  "Tukar posisi panel",
+        "description":  "Menukar kedua sisi pembagian yang memuat panel aktif.",
+        "keywords":  "tampilan terbagi panel"
+    },
+    {
+        "id":  "split-equalize",
+        "category":  "SplitCommands",
+        "name":  "Samakan ukuran panel",
+        "description":  "Menyamakan ukuran kedua sisi pembagian yang memuat panel aktif.",
+        "keywords":  "tampilan terbagi panel"
+    },
+    {
+        "id":  "split-turn",
+        "category":  "SplitCommands",
+        "name":  "Ubah arah pembagian",
+        "description":  "Beralih antara panel berdampingan dan panel atas-bawah.",
+        "keywords":  "tampilan terbagi panel"
+    },
+    {
+        "id":  "split-close-pane",
+        "category":  "SplitCommands",
+        "name":  "Tutup panel saat ini",
+        "description":  "Panel aktif keluar dari tampilan terbagi dan panel di sebelahnya mengisi ruang tersebut. Jendela tetap terbuka sebagai tab.",
+        "keywords":  "tampilan terbagi panel"
+    },
+    {
+        "id":  "split-end",
+        "category":  "SplitCommands",
+        "name":  "Akhiri tampilan terbagi",
+        "description":  "Semua jendela kembali ditampilkan sebagai tab.",
+        "keywords":  "tampilan terbagi panel"
+    },
+    {
+        "id":  "save-workspace",
+        "category":  "WorkspaceCommands",
+        "name":  "Simpan ruang kerja",
+        "description":  "Simpan grup dan posisi jendela saat ini sebagai ruang kerja baru.",
+        "keywords":  "ruang kerja tata letak"
+    },
+    {
+        "id":  "restore-workspace",
+        "category":  "WorkspaceCommands",
+        "name":  "Pulihkan ruang kerja",
+        "description":  "Memulihkan ruang kerja yang terakhir disimpan atau dipulihkan.",
+        "keywords":  "ruang kerja tata letak"
+    },
+    {
+        "id":  "restore-workspace-named",
+        "category":  "WorkspaceCommands",
+        "name":  "Pulihkan ruang kerja…",
+        "description":  "Menampilkan ruang kerja tersimpan.",
+        "keywords":  "tata letak layout"
+    },
+    {
+        "id":  "delete-workspace",
+        "category":  "WorkspaceCommands",
+        "name":  "Hapus ruang kerja…",
+        "description":  "Menampilkan ruang kerja tersimpan agar Anda dapat memilih yang akan dihapus.",
+        "keywords":  "hapus tata letak layout"
+    },
+    {
+        "id":  "swap-tab-colors",
+        "category":  "SettingsCommands",
+        "name":  "Tukar warna tab aktif dan tidak aktif",
+        "description":  "Menukar warna tab aktif dan tidak aktif.",
+        "keywords":  "warna pewarnaan"
+    },
+    {
+        "id":  "reset-tab-colors",
+        "category":  "SettingsCommands",
+        "name":  "Atur ulang warna tab",
+        "description":  "Mengembalikan warna dari prasetel yang dipilih.",
+        "keywords":  "warna pewarnaan"
+    },
+    {
+        "id":  "open-settings",
+        "category":  "SettingsCommands",
+        "name":  "Buka pengaturan",
+        "description":  "Buka pengaturan WindowTabs untuk mengubah tampilan, pintasan, dan aturan aplikasi.",
+        "keywords":  "preferensi opsi pilihan"
+    },
+    {
+        "id":  "refresh-windows",
+        "category":  "AppCommands",
+        "name":  "Pindai ulang jendela",
+        "description":  "Mengelompokkan jendela yang sebelumnya terlewat.",
+        "keywords":  "pindai ulang segarkan muat ulang"
+    },
+    {
+        "id":  "exit",
+        "category":  "AppCommands",
+        "name":  "Keluar dari WindowTabs",
+        "description":  "Setiap jendela mendapatkan kembali bingkainya sendiri.",
+        "keywords":  "keluar tutup"
+    }
+]

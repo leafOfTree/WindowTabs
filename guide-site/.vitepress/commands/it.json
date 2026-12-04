@@ -1,0 +1,513 @@
+[
+    {
+        "id":  "next-tab",
+        "category":  "TabCommands",
+        "name":  "Passa alla scheda successiva",
+        "description":  "Mostra la finestra della scheda successiva del gruppo.",
+        "keywords":  "scorciatoia tasto di scelta rapida hotkey"
+    },
+    {
+        "id":  "previous-tab",
+        "category":  "TabCommands",
+        "name":  "Passa alla scheda precedente",
+        "description":  "Mostra la finestra della scheda precedente del gruppo.",
+        "keywords":  "scorciatoia tasto di scelta rapida hotkey"
+    },
+    {
+        "id":  "last-used-tab",
+        "category":  "TabCommands",
+        "name":  "Torna all’ultima scheda usata",
+        "description":  "Torna alla scheda attiva precedente; premi di nuovo per tornare a questa.",
+        "keywords":  "scorciatoia recente indietro alterna"
+    },
+    {
+        "id":  "search-tabs",
+        "category":  "TabCommands",
+        "name":  "Cambia finestra",
+        "description":  "Passa a una finestra cercandola per titolo o nome dell’app.",
+        "keywords":  "cerca trova"
+    },
+    {
+        "id":  "switch-groups",
+        "category":  "TabCommands",
+        "name":  "Cambia gruppo",
+        "description":  "Passa a un gruppo di finestre per nome, titolo o app.",
+        "keywords":  "trova gruppo schede"
+    },
+    {
+        "id":  "command-palette",
+        "category":  "TabCommands",
+        "name":  "Tavolozza dei comandi",
+        "description":  "Esegue qualsiasi comando o impostazione cercandolo per nome.",
+        "keywords":  "azioni cerca ovunque"
+    },
+    {
+        "id":  "new-tab",
+        "category":  "TabCommands",
+        "name":  "Nuova scheda",
+        "description":  "Avvia una nuova istanza dell’app della scheda corrente.",
+        "keywords":  "nuova finestra"
+    },
+    {
+        "id":  "close-tab",
+        "category":  "TabCommands",
+        "name":  "Chiudi scheda",
+        "description":  "Chiude la finestra della scheda attiva.",
+        "keywords":  "chiudi finestra"
+    },
+    {
+        "id":  "rename-tab",
+        "category":  "TabCommands",
+        "name":  "Rinomina scheda",
+        "description":  "Modifica il nome della scheda. Lascia il campo vuoto per ripristinare il titolo della finestra.",
+        "keywords":  "scheda"
+    },
+    {
+        "id":  "reset-tab-name",
+        "category":  "TabCommands",
+        "name":  "Ripristina il nome della scheda",
+        "description":  "La scheda torna a mostrare il titolo della finestra.",
+        "keywords":  "scheda"
+    },
+    {
+        "id":  "pin-tab",
+        "category":  "TabCommands",
+        "name":  "Fissa scheda",
+        "description":  "Le schede fissate restano all’inizio e mostrano una puntina al posto del pulsante di chiusura. Restano aperte quando chiudi più schede insieme.",
+        "keywords":  "fissa sblocca mantieni"
+    },
+    {
+        "id":  "tab-color",
+        "category":  "TabCommands",
+        "name":  "Colore della scheda…",
+        "description":  "Scegli un colore dalla tavolozza per la scheda attiva oppure lasciala senza colore.",
+        "keywords":  "colore"
+    },
+    {
+        "id":  "tab-icon",
+        "category":  "TabCommands",
+        "name":  "Icona della scheda",
+        "description":  "Personalizza l’immagine di questa scheda. L’icona originale rimane visibile in basso a destra.",
+        "keywords":  "scheda"
+    },
+    {
+        "id":  "change-tab-icon",
+        "category":  "TabCommands",
+        "name":  "Cambia icona della scheda…",
+        "description":  "Personalizza l’immagine di questa scheda. L’icona originale rimane visibile in basso a destra.",
+        "keywords":  "scheda"
+    },
+    {
+        "id":  "restore-tab-icon",
+        "category":  "TabCommands",
+        "name":  "Ripristina icona della scheda",
+        "description":  "Personalizza l’immagine di questa scheda. L’icona originale rimane visibile in basso a destra.",
+        "keywords":  "scheda"
+    },
+    {
+        "id":  "custom-tab-color",
+        "category":  "TabCommands",
+        "name":  "Colore personalizzato della scheda…",
+        "description":  "Scegli un colore personalizzato per la scheda attiva.",
+        "keywords":  "colore colori"
+    },
+    {
+        "id":  "remember-tab-color",
+        "category":  "TabCommands",
+        "name":  "Memorizza il colore della scheda per questa app",
+        "description":  "Le nuove finestre di questa app useranno il colore della scheda attiva. Esegui di nuovo il comando per rimuovere il colore salvato.",
+        "keywords":  "colore colori"
+    },
+    {
+        "id":  "remember-group-color",
+        "category":  "TabCommands",
+        "name":  "Memorizza il colore della scheda per questo gruppo",
+        "description":  "Applica il colore della scheda attiva a tutto il gruppo. Funziona con i gruppi di più app e con quelli creati trascinando le schede. Esegui di nuovo il comando per rimuovere il colore salvato.",
+        "keywords":  "colore colori"
+    },
+    {
+        "id":  "clear-tab-color",
+        "category":  "TabCommands",
+        "name":  "Rimuovi il colore della scheda",
+        "description":  "Rimuove il colore della scheda attiva e quello salvato per la sua app.",
+        "keywords":  "colore colori"
+    },
+    {
+        "id":  "move-tab-left",
+        "category":  "TabCommands",
+        "name":  "Sposta scheda a sinistra",
+        "description":  "Sposta la scheda di un posto a sinistra, o in alto se la barra è verticale.",
+        "keywords":  "riordina alto"
+    },
+    {
+        "id":  "move-tab-right",
+        "category":  "TabCommands",
+        "name":  "Sposta scheda a destra",
+        "description":  "Sposta la scheda di un posto a destra, o in basso se la barra è verticale.",
+        "keywords":  "riordina basso"
+    },
+    {
+        "id":  "new-group",
+        "category":  "GroupCommands",
+        "name":  "Nuovo gruppo",
+        "description":  "Scegli le finestre aperte da riunire in un nuovo gruppo.",
+        "keywords":  "unire aggiungere finestra"
+    },
+    {
+        "id":  "close-windows",
+        "category":  "TabCommands",
+        "name":  "Chiudi finestre…",
+        "description":  "Chiudi finestre…",
+        "keywords":  "scheda"
+    },
+    {
+        "id":  "add-existing-window",
+        "category":  "GroupCommands",
+        "name":  "Aggiungi una finestra esistente",
+        "description":  "Scegli una finestra aperta da aggiungere al gruppo attuale.",
+        "keywords":  "unire aggiungere finestra"
+    },
+    {
+        "id":  "sort-tabs",
+        "category":  "TabCommands",
+        "name":  "Ordina per app e titolo",
+        "description":  "Ordina le schede del gruppo per app e poi per titolo della finestra.",
+        "keywords":  "ordine"
+    },
+    {
+        "id":  "close-other-tabs",
+        "category":  "TabCommands",
+        "name":  "Chiudi le altre schede",
+        "description":  "Chiude le altre finestre del gruppo, mantenendo aperte la scheda attiva e quelle fissate.",
+        "keywords":  "scheda"
+    },
+    {
+        "id":  "close-tabs-after",
+        "category":  "TabCommands",
+        "name":  "Chiudi le schede a destra",
+        "description":  "Chiude le finestre dopo la scheda attiva, tranne quelle fissate. Nella barra laterale sono quelle sottostanti.",
+        "keywords":  "scheda destra sotto dopo"
+    },
+    {
+        "id":  "close-app-tabs",
+        "category":  "TabCommands",
+        "name":  "Chiudi tutte le schede di questa app",
+        "description":  "Chiude le finestre del gruppo che appartengono alla stessa app della scheda attiva, tranne quelle fissate.",
+        "keywords":  "scheda"
+    },
+    {
+        "id":  "close-all-tabs",
+        "category":  "TabCommands",
+        "name":  "Chiudi tutte le schede",
+        "description":  "Chiude tutte le finestre del gruppo tranne quelle con una scheda fissata.",
+        "keywords":  "scheda"
+    },
+    {
+        "id":  "detach-tab",
+        "category":  "TabCommands",
+        "name":  "Sposta la scheda in un nuovo gruppo",
+        "description":  "Sposta la scheda in un gruppo a sé, come trascinandola sul desktop.",
+        "keywords":  "separa dividi scollega"
+    },
+    {
+        "id":  "ungroup-tabs",
+        "category":  "GroupCommands",
+        "name":  "Separa le finestre di questo gruppo",
+        "description":  "Sposta ciascuna delle altre schede in un gruppo separato, come trascinandola sul desktop. La scheda attiva resta al suo posto.",
+        "keywords":  "separa scollega dividi sciogli gruppo"
+    },
+    {
+        "id":  "group-app",
+        "category":  "GroupCommands",
+        "name":  "Raggruppa le finestre di questa app",
+        "description":  "Riunisce in questo gruppo tutte le finestre dell’app attiva, sia quelle singole sia quelle di altri gruppi.",
+        "keywords":  "unire raccogliere combinare finestre"
+    },
+    {
+        "id":  "edit-groups",
+        "category":  "GroupCommands",
+        "name":  "Modifica gruppi…",
+        "description":  "Mostra il gruppo attivo per riorganizzare schede e riquadri; le modifiche vengono applicate al salvataggio.",
+        "keywords":  "editor gruppi layout riorganizza organizza"
+    },
+    {
+        "id":  "move-tab-to-group",
+        "category":  "TabCommands",
+        "name":  "Sposta la scheda in un gruppo…",
+        "description":  "Elenca gli altri gruppi con il nome della loro prima scheda.",
+        "keywords":  "unire aggiungere"
+    },
+    {
+        "id":  "group-icons-only",
+        "category":  "GroupCommands",
+        "name":  "Mostra solo le icone (questo gruppo)",
+        "description":  "Esegui di nuovo il comando per mostrare i titoli delle schede.",
+        "keywords":  "titoli compatto"
+    },
+    {
+        "id":  "group-tab-position",
+        "category":  "GroupCommands",
+        "name":  "Posizione delle schede (questo gruppo)…",
+        "description":  "Vale solo per questo gruppo. L’opzione nelle impostazioni si applica ai nuovi gruppi.",
+        "keywords":  "spostare alto sinistra destra lato"
+    },
+    {
+        "id":  "group-always-on-top",
+        "category":  "GroupCommands",
+        "name":  "Mantieni la finestra o il gruppo in primo piano",
+        "description":  "Mantiene in primo piano la finestra o il gruppo. Ripeti per annullare.",
+        "keywords":  "sempre in primo piano"
+    },
+    {
+        "id":  "group-keep-window-sizes",
+        "category":  "GroupCommands",
+        "name":  "Mantieni dimensioni e posizione di ogni finestra",
+        "description":  "Ogni finestra mantiene dimensioni e posizione quando cambi scheda.",
+        "keywords":  "finestre indipendenti"
+    },
+    {
+        "id":  "group-inactive-off-screen",
+        "category":  "GroupCommands",
+        "name":  "Mantieni le finestre inattive fuori dallo schermo",
+        "description":  "Sposta le finestre inattive fuori dallo schermo per evitare che si vedano attraverso una finestra trasparente.",
+        "keywords":  "Comportamento delle finestre"
+    },
+    {
+        "id":  "group-tab-alignment",
+        "category":  "GroupCommands",
+        "name":  "Allineamento delle schede (questo gruppo)…",
+        "description":  "Vale solo per questo gruppo. L’opzione nelle impostazioni si applica ai nuovi gruppi.",
+        "keywords":  "spostare allineamento centro"
+    },
+    {
+        "id":  "group-auto-hide",
+        "category":  "GroupCommands",
+        "name":  "Nascondi automaticamente le schede (questo gruppo)…",
+        "description":  "Vale solo per questo gruppo. L’opzione nelle impostazioni si applica ai nuovi gruppi.",
+        "keywords":  "comprimi nascondi"
+    },
+    {
+        "id":  "combine-group-taskbar-icons",
+        "category":  "GroupCommands",
+        "name":  "Raggruppa le icone sulla barra delle applicazioni (questo gruppo)",
+        "description":  "Vale solo per questo gruppo. L’opzione nelle impostazioni si applica ai nuovi gruppi.",
+        "keywords":  "combina barra delle applicazioni"
+    },
+    {
+        "id":  "change-group-icon",
+        "category":  "GroupCommands",
+        "name":  "Cambia icona della barra delle applicazioni…",
+        "description":  "Per i gruppi con le icone combinate nella barra delle applicazioni.",
+        "keywords":  "immagine icona"
+    },
+    {
+        "id":  "restore-group-icon",
+        "category":  "GroupCommands",
+        "name":  "Ripristina icona della barra delle applicazioni",
+        "description":  "Per i gruppi con le icone combinate nella barra delle applicazioni.",
+        "keywords":  "icona predefinita"
+    },
+    {
+        "id":  "tabs-for-app",
+        "category":  "GroupCommands",
+        "name":  "Usa le schede in questa app",
+        "description":  "Attiva o disattiva le schede per l’app della finestra attiva.",
+        "keywords":  "attiva disattiva app applicazione"
+    },
+    {
+        "id":  "auto-group-app",
+        "category":  "GroupCommands",
+        "name":  "Raggruppa automaticamente le finestre di questa app",
+        "description":  "Attiva o disattiva per l’app della finestra in primo piano.",
+        "keywords":  "applicazione app raggruppamento"
+    },
+    {
+        "id":  "number-shortcut-for-app",
+        "category":  "GroupCommands",
+        "name":  "Passa alle schede per numero in questa app",
+        "description":  "Attiva o disattiva per l’app della finestra in primo piano.",
+        "keywords":  "cifra numero applicazione app"
+    },
+    {
+        "id":  "tab-shortcuts-for-app",
+        "category":  "GroupCommands",
+        "name":  "Usa le scorciatoie da tastiera delle schede in questa app",
+        "description":  "Se disattivata, l’app gestisce direttamente le combinazioni come Ctrl+Tab.",
+        "keywords":  "escludere lista nera applicazione app tasti"
+    },
+    {
+        "id":  "mouse-gestures-for-app",
+        "category":  "GroupCommands",
+        "name":  "Usa i gesti del mouse in questa app",
+        "description":  "Disattiva per lasciare che l’app gestisca il clic destro e disabilitare i gesti globali in questa app.",
+        "keywords":  "gesti mouse escludere clic destro"
+    },
+    {
+        "id":  "split-next",
+        "category":  "SplitCommands",
+        "name":  "Dividi la vista con la scheda successiva",
+        "description":  "Mostra affiancate la scheda attiva e quella successiva.",
+        "keywords":  "vista divisa riquadro"
+    },
+    {
+        "id":  "split-pick-right",
+        "category":  "SplitCommands",
+        "name":  "Aggiungi una finestra a destra…",
+        "description":  "Elenca le finestre che puoi affiancare alla scheda attiva.",
+        "keywords":  "vista divisa riquadro"
+    },
+    {
+        "id":  "split-pick-below",
+        "category":  "SplitCommands",
+        "name":  "Aggiungi una finestra sotto…",
+        "description":  "Scegli una finestra aperta da affiancare al di sotto di quella attiva.",
+        "keywords":  "vista divisa riquadro"
+    },
+    {
+        "id":  "split-pick-left",
+        "category":  "SplitCommands",
+        "name":  "Aggiungi una finestra a sinistra…",
+        "description":  "Scegli una finestra aperta da affiancare a sinistra di quella attiva.",
+        "keywords":  "vista divisa riquadro"
+    },
+    {
+        "id":  "split-pick-above",
+        "category":  "SplitCommands",
+        "name":  "Aggiungi una finestra sopra…",
+        "description":  "Scegli una finestra aperta da affiancare al di sopra di quella attiva.",
+        "keywords":  "vista divisa riquadro"
+    },
+    {
+        "id":  "split-focus-left",
+        "category":  "SplitCommands",
+        "name":  "Passa al riquadro a sinistra",
+        "description":  "Sposta il focus sul riquadro a sinistra di quello attivo.",
+        "keywords":  "vista divisa riquadro"
+    },
+    {
+        "id":  "split-focus-right",
+        "category":  "SplitCommands",
+        "name":  "Passa al riquadro a destra",
+        "description":  "Sposta il focus sul riquadro a destra di quello attivo.",
+        "keywords":  "vista divisa riquadro"
+    },
+    {
+        "id":  "split-focus-up",
+        "category":  "SplitCommands",
+        "name":  "Passa al riquadro in alto",
+        "description":  "Sposta il focus sul riquadro al di sopra di quello attivo.",
+        "keywords":  "vista divisa riquadro"
+    },
+    {
+        "id":  "split-focus-down",
+        "category":  "SplitCommands",
+        "name":  "Passa al riquadro in basso",
+        "description":  "Sposta il focus sul riquadro al di sotto di quello attivo.",
+        "keywords":  "vista divisa riquadro"
+    },
+    {
+        "id":  "split-focus-other",
+        "category":  "SplitCommands",
+        "name":  "Passa al riquadro successivo",
+        "description":  "Passa ai riquadri uno alla volta e mostra di nuovo quelli nascosti.",
+        "keywords":  "vista divisa riquadro"
+    },
+    {
+        "id":  "split-swap",
+        "category":  "SplitCommands",
+        "name":  "Scambia i riquadri",
+        "description":  "Scambia i due lati della divisione che contiene il riquadro attivo.",
+        "keywords":  "vista divisa riquadro"
+    },
+    {
+        "id":  "split-equalize",
+        "category":  "SplitCommands",
+        "name":  "Rendi uguali i riquadri",
+        "description":  "Assegna lo stesso spazio ai due lati della divisione che contiene il riquadro attivo.",
+        "keywords":  "vista divisa riquadro"
+    },
+    {
+        "id":  "split-turn",
+        "category":  "SplitCommands",
+        "name":  "Cambia l’orientamento della divisione",
+        "description":  "Alterna tra riquadri affiancati e sovrapposti.",
+        "keywords":  "vista divisa riquadro"
+    },
+    {
+        "id":  "split-close-pane",
+        "category":  "SplitCommands",
+        "name":  "Chiudi il riquadro attivo",
+        "description":  "Il riquadro attivo esce dalla vista divisa e quello accanto ne occupa lo spazio. La finestra resta aperta come scheda.",
+        "keywords":  "vista divisa riquadro"
+    },
+    {
+        "id":  "split-end",
+        "category":  "SplitCommands",
+        "name":  "Esci dalla vista divisa",
+        "description":  "Tutte le finestre tornano a essere schede.",
+        "keywords":  "vista divisa riquadro"
+    },
+    {
+        "id":  "save-workspace",
+        "category":  "WorkspaceCommands",
+        "name":  "Salva area di lavoro",
+        "description":  "Salva i gruppi e le posizioni delle finestre in una nuova area di lavoro.",
+        "keywords":  "area di lavoro layout"
+    },
+    {
+        "id":  "restore-workspace",
+        "category":  "WorkspaceCommands",
+        "name":  "Ripristina area di lavoro",
+        "description":  "Ripristina l’ultima area di lavoro salvata o ripristinata.",
+        "keywords":  "area di lavoro layout"
+    },
+    {
+        "id":  "restore-workspace-named",
+        "category":  "WorkspaceCommands",
+        "name":  "Ripristina area di lavoro…",
+        "description":  "Elenca le aree di lavoro salvate.",
+        "keywords":  "layout disposizione"
+    },
+    {
+        "id":  "delete-workspace",
+        "category":  "WorkspaceCommands",
+        "name":  "Elimina area di lavoro…",
+        "description":  "Elenca le aree di lavoro salvate per scegliere quella da eliminare.",
+        "keywords":  "rimuovi elimina layout disposizione"
+    },
+    {
+        "id":  "swap-tab-colors",
+        "category":  "SettingsCommands",
+        "name":  "Scambia i colori delle schede attive e inattive",
+        "description":  "Scambia i colori delle schede attive e inattive.",
+        "keywords":  "colore colori"
+    },
+    {
+        "id":  "reset-tab-colors",
+        "category":  "SettingsCommands",
+        "name":  "Ripristina i colori delle schede",
+        "description":  "Ripristina i colori della preimpostazione selezionata.",
+        "keywords":  "colore colori"
+    },
+    {
+        "id":  "open-settings",
+        "category":  "SettingsCommands",
+        "name":  "Apri impostazioni",
+        "description":  "Apre le impostazioni di WindowTabs per modificare aspetto, scorciatoie e regole delle app.",
+        "keywords":  "preferenze opzioni"
+    },
+    {
+        "id":  "refresh-windows",
+        "category":  "AppCommands",
+        "name":  "Cerca di nuovo le finestre",
+        "description":  "Raggruppa le finestre che erano sfuggite.",
+        "keywords":  "cerca aggiorna ricarica"
+    },
+    {
+        "id":  "exit",
+        "category":  "AppCommands",
+        "name":  "Esci da WindowTabs",
+        "description":  "Ogni finestra recupera la propria cornice.",
+        "keywords":  "esci chiudi"
+    }
+]

@@ -1,0 +1,513 @@
+[
+    {
+        "id":  "next-tab",
+        "category":  "TabCommands",
+        "name":  "切換到下一個分頁",
+        "description":  "顯示此群組中的下一個標籤視窗。",
+        "keywords":  "熱鍵 快速鍵"
+    },
+    {
+        "id":  "previous-tab",
+        "category":  "TabCommands",
+        "name":  "切換到上一個分頁",
+        "description":  "顯示此群組中的上一個標籤視窗。",
+        "keywords":  "熱鍵 快速鍵"
+    },
+    {
+        "id":  "last-used-tab",
+        "category":  "TabCommands",
+        "name":  "切換到上次使用的分頁",
+        "description":  "回到此分頁之前所在的分頁；再按一次則返回。",
+        "keywords":  "熱鍵 快速鍵 最近 返回 來回"
+    },
+    {
+        "id":  "search-tabs",
+        "category":  "TabCommands",
+        "name":  "切換視窗",
+        "description":  "依標題或應用程式名稱搜尋並切換視窗。",
+        "keywords":  "尋找 搜尋"
+    },
+    {
+        "id":  "switch-groups",
+        "category":  "TabCommands",
+        "name":  "切換群組",
+        "description":  "依群組名稱、標題或應用程式名稱切換視窗群組。",
+        "keywords":  "尋找 群組 分組 分頁"
+    },
+    {
+        "id":  "command-palette",
+        "category":  "TabCommands",
+        "name":  "命令面板",
+        "description":  "依名稱執行任意命令或設定。",
+        "keywords":  "動作 全域搜尋"
+    },
+    {
+        "id":  "new-tab",
+        "category":  "TabCommands",
+        "name":  "新建分頁",
+        "description":  "再次啟動目前分頁的應用程式。",
+        "keywords":  "新增視窗"
+    },
+    {
+        "id":  "close-tab",
+        "category":  "TabCommands",
+        "name":  "關閉分頁",
+        "description":  "關閉目前分頁的視窗。",
+        "keywords":  "關閉視窗"
+    },
+    {
+        "id":  "rename-tab",
+        "category":  "TabCommands",
+        "name":  "重新命名分頁",
+        "description":  "變更分頁顯示的名稱。留白即可還原視窗標題。",
+        "keywords":  "分頁"
+    },
+    {
+        "id":  "reset-tab-name",
+        "category":  "TabCommands",
+        "name":  "重置分頁名稱",
+        "description":  "分頁會再次顯示視窗本身的標題。",
+        "keywords":  "分頁"
+    },
+    {
+        "id":  "pin-tab",
+        "category":  "TabCommands",
+        "name":  "釘選分頁",
+        "description":  "釘選的分頁會排在最前面，關閉按鈕會換成圖釘。一次關閉多個分頁時，會保留釘選的分頁。",
+        "keywords":  "釘選 取消釘選 保留"
+    },
+    {
+        "id":  "tab-color",
+        "category":  "TabCommands",
+        "name":  "分頁顏色…",
+        "description":  "為目前分頁選一種調色盤顏色，或清除。",
+        "keywords":  "顏色 著色"
+    },
+    {
+        "id":  "tab-icon",
+        "category":  "TabCommands",
+        "name":  "分頁圖示",
+        "description":  "自訂此分頁的圖片，並在右下角保留原圖示。",
+        "keywords":  "分頁"
+    },
+    {
+        "id":  "change-tab-icon",
+        "category":  "TabCommands",
+        "name":  "變更分頁圖示…",
+        "description":  "自訂此分頁的圖片，並在右下角保留原圖示。",
+        "keywords":  "分頁"
+    },
+    {
+        "id":  "restore-tab-icon",
+        "category":  "TabCommands",
+        "name":  "還原分頁圖示",
+        "description":  "自訂此分頁的圖片，並在右下角保留原圖示。",
+        "keywords":  "分頁"
+    },
+    {
+        "id":  "custom-tab-color",
+        "category":  "TabCommands",
+        "name":  "自訂分頁顏色…",
+        "description":  "為目前分頁選擇自訂顏色。",
+        "keywords":  "顏色 著色"
+    },
+    {
+        "id":  "remember-tab-color",
+        "category":  "TabCommands",
+        "name":  "記住此應用程式的分頁顏色",
+        "description":  "此應用程式的新視窗會沿用目前分頁的顏色。再次執行即可取消。",
+        "keywords":  "顏色 著色"
+    },
+    {
+        "id":  "remember-group-color",
+        "category":  "TabCommands",
+        "name":  "記住此群組的分頁顏色",
+        "description":  "將此顏色套用到群組中的所有分頁。適用於包含多個應用程式或以拖曳建立的群組。再次執行即可取消。",
+        "keywords":  "顏色 著色"
+    },
+    {
+        "id":  "clear-tab-color",
+        "category":  "TabCommands",
+        "name":  "清除分頁顏色",
+        "description":  "清除目前分頁的顏色，以及為此應用程式儲存的顏色。",
+        "keywords":  "顏色 著色"
+    },
+    {
+        "id":  "move-tab-left",
+        "category":  "TabCommands",
+        "name":  "向左移動分頁",
+        "description":  "向前移一格；分頁列在側邊時，則向上移一格。",
+        "keywords":  "排序 上移"
+    },
+    {
+        "id":  "move-tab-right",
+        "category":  "TabCommands",
+        "name":  "向右移動分頁",
+        "description":  "向後移一格；分頁列在側邊時，則向下移一格。",
+        "keywords":  "排序 下移"
+    },
+    {
+        "id":  "new-group",
+        "category":  "GroupCommands",
+        "name":  "新增群組",
+        "description":  "選擇已開啟的視窗，建立新的分頁群組。",
+        "keywords":  "合併視窗 加入群組"
+    },
+    {
+        "id":  "close-windows",
+        "category":  "TabCommands",
+        "name":  "關閉視窗…",
+        "description":  "關閉視窗…",
+        "keywords":  "分頁"
+    },
+    {
+        "id":  "add-existing-window",
+        "category":  "GroupCommands",
+        "name":  "新增現有視窗",
+        "description":  "選擇已開啟的視窗，加入目前的分頁群組。",
+        "keywords":  "合併視窗 加入群組"
+    },
+    {
+        "id":  "sort-tabs",
+        "category":  "TabCommands",
+        "name":  "依應用程式及視窗標題排序",
+        "description":  "先依應用程式排序，再依視窗標題排列分頁。",
+        "keywords":  "排序"
+    },
+    {
+        "id":  "close-other-tabs",
+        "category":  "TabCommands",
+        "name":  "關閉其他分頁",
+        "description":  "保留目前分頁和已釘選的分頁，關閉群組中的其他視窗。",
+        "keywords":  "分頁"
+    },
+    {
+        "id":  "close-tabs-after",
+        "category":  "TabCommands",
+        "name":  "關閉右側分頁",
+        "description":  "關閉目前分頁之後的視窗，保留釘選的分頁。分頁列在側邊時，會關閉下方的視窗。",
+        "keywords":  "分頁 右側 下方 之後"
+    },
+    {
+        "id":  "close-app-tabs",
+        "category":  "TabCommands",
+        "name":  "關閉此應用程式的所有分頁",
+        "description":  "關閉此群組中和目前分頁屬於同一應用程式的視窗，保留已釘選的分頁。",
+        "keywords":  "分頁"
+    },
+    {
+        "id":  "close-all-tabs",
+        "category":  "TabCommands",
+        "name":  "關閉全部分頁",
+        "description":  "關閉群組中所有未釘選的視窗。",
+        "keywords":  "分頁"
+    },
+    {
+        "id":  "detach-tab",
+        "category":  "TabCommands",
+        "name":  "將分頁移至新群組",
+        "description":  "將目前分頁移到獨立的群組，就像把它拖曳到桌面。",
+        "keywords":  "拆出 分開 解散群組"
+    },
+    {
+        "id":  "ungroup-tabs",
+        "category":  "GroupCommands",
+        "name":  "解散這個群組",
+        "description":  "將其他分頁各自移到獨立的群組，就像逐一拖曳到桌面。目前分頁留在原處。",
+        "keywords":  "打散 取消分組 拆分 全部拆出 分離"
+    },
+    {
+        "id":  "group-app",
+        "category":  "GroupCommands",
+        "name":  "將此應用程式的視窗合併為一組",
+        "description":  "將前景應用程式的所有視窗移入此群組，包括獨立視窗及其他群組中的視窗。",
+        "keywords":  "合併 歸組 彙總 加入 視窗"
+    },
+    {
+        "id":  "edit-groups",
+        "category":  "GroupCommands",
+        "name":  "編輯群組…",
+        "description":  "以圖示方式編輯目前群組的分頁和窗格，儲存後一次性生效。",
+        "keywords":  "群組編輯器 佈局 整理 重排"
+    },
+    {
+        "id":  "move-tab-to-group",
+        "category":  "TabCommands",
+        "name":  "將分頁移至群組…",
+        "description":  "依各群組的第一個分頁列出其他群組。",
+        "keywords":  "加入 合併"
+    },
+    {
+        "id":  "group-icons-only",
+        "category":  "GroupCommands",
+        "name":  "只顯示圖示（此群組）",
+        "description":  "再次執行即可顯示分頁標題。",
+        "keywords":  "標題 精簡"
+    },
+    {
+        "id":  "group-tab-position",
+        "category":  "GroupCommands",
+        "name":  "分頁列位置（此群組）…",
+        "description":  "這項變更只套用到目前群組。新群組會使用設定中的預設值。",
+        "keywords":  "移動 頂部 左側 右側"
+    },
+    {
+        "id":  "group-always-on-top",
+        "category":  "GroupCommands",
+        "name":  "將視窗或群組保持在最上層",
+        "description":  "讓目前的視窗或群組保持在最上層。再次執行即可取消。",
+        "keywords":  "保持在最上層"
+    },
+    {
+        "id":  "group-keep-window-sizes",
+        "category":  "GroupCommands",
+        "name":  "保留各視窗的大小和位置",
+        "description":  "切換分頁時，各視窗保留自己的大小和位置。",
+        "keywords":  "獨立視窗"
+    },
+    {
+        "id":  "group-inactive-off-screen",
+        "category":  "GroupCommands",
+        "name":  "將非作用中視窗移出螢幕",
+        "description":  "將非使用中的視窗移出螢幕，避免透過透明視窗看到它們。",
+        "keywords":  "視窗行為"
+    },
+    {
+        "id":  "group-tab-alignment",
+        "category":  "GroupCommands",
+        "name":  "分頁對齊方式（此群組）…",
+        "description":  "這項變更只套用到目前群組。新群組會使用設定中的預設值。",
+        "keywords":  "移動 對齊 置中"
+    },
+    {
+        "id":  "group-auto-hide",
+        "category":  "GroupCommands",
+        "name":  "自動隱藏分頁（此群組）…",
+        "description":  "這項變更只套用到目前群組。新群組會使用設定中的預設值。",
+        "keywords":  "收起"
+    },
+    {
+        "id":  "combine-group-taskbar-icons",
+        "category":  "GroupCommands",
+        "name":  "合併工作列圖示（此群組）",
+        "description":  "這項變更只套用到目前群組。新群組會使用設定中的預設值。",
+        "keywords":  "合併 工作列"
+    },
+    {
+        "id":  "change-group-icon",
+        "category":  "GroupCommands",
+        "name":  "變更工作列圖示…",
+        "description":  "用於已合併工作列圖示的群組。",
+        "keywords":  "圖片 圖示"
+    },
+    {
+        "id":  "restore-group-icon",
+        "category":  "GroupCommands",
+        "name":  "還原工作列圖示",
+        "description":  "用於已合併工作列圖示的群組。",
+        "keywords":  "預設 圖示"
+    },
+    {
+        "id":  "tabs-for-app",
+        "category":  "GroupCommands",
+        "name":  "在此應用程式中使用分頁",
+        "description":  "為目前視窗所屬的應用程式開啟或關閉分頁。",
+        "keywords":  "啟用 停用 應用程式"
+    },
+    {
+        "id":  "auto-group-app",
+        "category":  "GroupCommands",
+        "name":  "自動將此應用程式的視窗分組",
+        "description":  "為目前視窗所屬的應用程式開啟或關閉。",
+        "keywords":  "應用程式 應用 分組"
+    },
+    {
+        "id":  "number-shortcut-for-app",
+        "category":  "GroupCommands",
+        "name":  "在此應用程式中依編號切換分頁",
+        "description":  "為目前視窗所屬的應用程式開啟或關閉。",
+        "keywords":  "數字 編號 應用程式"
+    },
+    {
+        "id":  "tab-shortcuts-for-app",
+        "category":  "GroupCommands",
+        "name":  "在此應用程式中使用分頁快速鍵",
+        "description":  "關閉後，Ctrl+Tab 等按鍵會交由應用程式處理。",
+        "keywords":  "排除 黑名單 應用程式 按鍵"
+    },
+    {
+        "id":  "mouse-gestures-for-app",
+        "category":  "GroupCommands",
+        "name":  "在此應用程式中使用滑鼠手勢",
+        "description":  "關閉後，右鍵交由應用程式處理，且在此應用程式中停用全域手勢。",
+        "keywords":  "滑鼠手勢 排除 右鍵"
+    },
+    {
+        "id":  "split-next",
+        "category":  "SplitCommands",
+        "name":  "與下一個分頁並排顯示",
+        "description":  "並排顯示目前分頁和下一個分頁。",
+        "keywords":  "分割檢視 窗格"
+    },
+    {
+        "id":  "split-pick-right",
+        "category":  "SplitCommands",
+        "name":  "在右側加入視窗…",
+        "description":  "列出可放到目前分頁旁邊的視窗。",
+        "keywords":  "分割檢視 窗格"
+    },
+    {
+        "id":  "split-pick-below",
+        "category":  "SplitCommands",
+        "name":  "在下方加入視窗…",
+        "description":  "選擇已開啟的視窗，放在目前視窗的下方。",
+        "keywords":  "分割檢視 窗格"
+    },
+    {
+        "id":  "split-pick-left",
+        "category":  "SplitCommands",
+        "name":  "在左側加入視窗…",
+        "description":  "選擇已開啟的視窗，放在目前視窗的左側。",
+        "keywords":  "分割檢視 窗格"
+    },
+    {
+        "id":  "split-pick-above",
+        "category":  "SplitCommands",
+        "name":  "在上方加入視窗…",
+        "description":  "選擇已開啟的視窗，放在目前視窗的上方。",
+        "keywords":  "分割檢視 窗格"
+    },
+    {
+        "id":  "split-focus-left",
+        "category":  "SplitCommands",
+        "name":  "切換到左側窗格",
+        "description":  "將輸入焦點移至左側的窗格。",
+        "keywords":  "分割檢視 窗格"
+    },
+    {
+        "id":  "split-focus-right",
+        "category":  "SplitCommands",
+        "name":  "切換到右側窗格",
+        "description":  "將輸入焦點移至右側的窗格。",
+        "keywords":  "分割檢視 窗格"
+    },
+    {
+        "id":  "split-focus-up",
+        "category":  "SplitCommands",
+        "name":  "切換到上方窗格",
+        "description":  "將輸入焦點移至上方的窗格。",
+        "keywords":  "分割檢視 窗格"
+    },
+    {
+        "id":  "split-focus-down",
+        "category":  "SplitCommands",
+        "name":  "切換到下方窗格",
+        "description":  "將輸入焦點移至下方的窗格。",
+        "keywords":  "分割檢視 窗格"
+    },
+    {
+        "id":  "split-focus-other",
+        "category":  "SplitCommands",
+        "name":  "切換到下一個窗格",
+        "description":  "按順序在各窗格之間輪換；已收起的窗格會重新顯示。",
+        "keywords":  "分割檢視 窗格"
+    },
+    {
+        "id":  "split-swap",
+        "category":  "SplitCommands",
+        "name":  "交換窗格位置",
+        "description":  "交換目前窗格與同一分割區另一側的位置。",
+        "keywords":  "分割檢視 窗格"
+    },
+    {
+        "id":  "split-equalize",
+        "category":  "SplitCommands",
+        "name":  "均分窗格大小",
+        "description":  "將目前窗格所在的分割區等分為兩半。",
+        "keywords":  "分割檢視 窗格"
+    },
+    {
+        "id":  "split-turn",
+        "category":  "SplitCommands",
+        "name":  "切換分割方向",
+        "description":  "在左右並排與上下排列之間切換。",
+        "keywords":  "分割檢視 窗格"
+    },
+    {
+        "id":  "split-close-pane",
+        "category":  "SplitCommands",
+        "name":  "關閉目前窗格",
+        "description":  "目前窗格會移出分割檢視，相鄰窗格將填滿空間。視窗仍保留為分頁。",
+        "keywords":  "分割檢視 窗格"
+    },
+    {
+        "id":  "split-end",
+        "category":  "SplitCommands",
+        "name":  "結束分割檢視",
+        "description":  "所有視窗都會還原為分頁。",
+        "keywords":  "分割檢視 窗格"
+    },
+    {
+        "id":  "save-workspace",
+        "category":  "WorkspaceCommands",
+        "name":  "儲存工作區",
+        "description":  "將目前的視窗群組和位置儲存為新的工作區。",
+        "keywords":  "工作區 佈局"
+    },
+    {
+        "id":  "restore-workspace",
+        "category":  "WorkspaceCommands",
+        "name":  "還原工作區",
+        "description":  "還原最近一次儲存或還原的工作區。",
+        "keywords":  "工作區 佈局"
+    },
+    {
+        "id":  "restore-workspace-named",
+        "category":  "WorkspaceCommands",
+        "name":  "還原工作區…",
+        "description":  "列出已儲存的工作區。",
+        "keywords":  "佈局 配置"
+    },
+    {
+        "id":  "delete-workspace",
+        "category":  "WorkspaceCommands",
+        "name":  "刪除工作區…",
+        "description":  "列出已儲存的工作區，供你選擇要刪除的項目。",
+        "keywords":  "移除 佈局"
+    },
+    {
+        "id":  "swap-tab-colors",
+        "category":  "SettingsCommands",
+        "name":  "互換作用中與非作用中分頁顏色",
+        "description":  "交換作用中與非作用中分頁的顏色。",
+        "keywords":  "顏色 著色"
+    },
+    {
+        "id":  "reset-tab-colors",
+        "category":  "SettingsCommands",
+        "name":  "重置分頁配色",
+        "description":  "還原所選預設的配色。",
+        "keywords":  "顏色 著色"
+    },
+    {
+        "id":  "open-settings",
+        "category":  "SettingsCommands",
+        "name":  "開啟設定",
+        "description":  "開啟 WindowTabs 設定，調整外觀、快速鍵和應用程式規則。",
+        "keywords":  "偏好 選項"
+    },
+    {
+        "id":  "refresh-windows",
+        "category":  "AppCommands",
+        "name":  "重新掃描視窗",
+        "description":  "將先前漏掉的視窗加入群組。",
+        "keywords":  "重新掃描 重新整理 重新載入"
+    },
+    {
+        "id":  "exit",
+        "category":  "AppCommands",
+        "name":  "結束 WindowTabs",
+        "description":  "所有視窗還原各自的邊框。",
+        "keywords":  "退出 結束 關閉"
+    }
+]

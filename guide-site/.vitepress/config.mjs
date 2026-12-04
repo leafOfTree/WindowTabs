@@ -6,10 +6,10 @@ import search from './search.mjs'
 
 // Most sidebar entries use the article heading.
 const sections = [
-  [['Getting started', '快速上手', 'はじめに', '시작하기', 'الخطوات الأولى'], ['install', 'index', 'appearance', 'app-tabs', 'faq']],
-  [['Windows and tabs', '管理窗口和标签', 'ウィンドウとタブ', '창 및 탭 관리', 'إدارة النوافذ والتبويبات'], ['tabs', 'edit', 'split', 'search', 'taskbar']],
-  [['Automation', '自动整理', '自動整理', '자동 정리', 'التنظيم التلقائي'], ['auto-group', 'rules', 'workspace', 'backup']],
-  [['Commands and shortcuts', '命令与快捷键', 'コマンドとショートカット', '명령 및 단축키', 'الأوامر والاختصارات'], ['palette', 'shortcuts', 'gestures', 'cli', 'commands']]
+  [['Getting started', '快速上手', 'はじめに', '시작하기', 'الخطوات الأولى', '快速入門', 'Primeros pasos', 'Premiers pas', 'Erste Schritte', 'Primeiros passos', 'Primi passi', 'Aan de slag', 'Pierwsze kroki', 'Langkah awal', 'İlk adımlar', 'Bắt đầu', 'Начало работы', 'Початок роботи', 'शुरुआत करें', 'เริ่มต้นใช้งาน'], ['install', 'index', 'appearance', 'app-tabs', 'faq']],
+  [['Windows and tabs', '管理窗口和标签', 'ウィンドウとタブ', '창 및 탭 관리', 'إدارة النوافذ والتبويبات', '管理視窗與分頁', 'Ventanas y pestañas', 'Fenêtres et onglets', 'Fenster und Tabs', 'Janelas e abas', 'Finestre e schede', 'Vensters en tabbladen', 'Okna i karty', 'Jendela dan tab', 'Pencereler ve sekmeler', 'Cửa sổ và thẻ', 'Окна и вкладки', 'Вікна й вкладки', 'विंडो और टैब', 'หน้าต่างและแท็บ'], ['tabs', 'edit', 'split', 'search', 'taskbar']],
+  [['Automation', '自动整理', '自動整理', '자동 정리', 'التنظيم التلقائي', '自動整理', 'Automatización', 'Automatisation', 'Automatisierung', 'Automação', 'Automazione', 'Automatisering', 'Automatyzacja', 'Otomatisasi', 'Otomasyon', 'Tự động hóa', 'Автоматизация', 'Автоматизація', 'अपने आप व्यवस्थित करें', 'จัดระเบียบอัตโนมัติ'], ['auto-group', 'rules', 'workspace', 'backup']],
+  [['Commands and shortcuts', '命令与快捷键', 'コマンドとショートカット', '명령 및 단축키', 'الأوامر والاختصارات', '命令與快速鍵', 'Comandos y atajos', 'Commandes et raccourcis', 'Befehle und Tastenkürzel', 'Comandos e atalhos', 'Comandi e scorciatoie', 'Opdrachten en sneltoetsen', 'Polecenia i skróty', 'Perintah dan pintasan', 'Komutlar ve kısayollar', 'Lệnh và phím tắt', 'Команды и сочетания клавиш', 'Команди та сполучення клавіш', 'कमांड और शॉर्टकट', 'คำสั่งและแป้นพิมพ์ลัด'], ['palette', 'shortcuts', 'gestures', 'cli', 'commands']]
 ]
 
 function sidebar(prefix, localeIndex) {
@@ -19,7 +19,7 @@ function sidebar(prefix, localeIndex) {
     items: pages.map(page => {
       const source = new URL(`..${prefix}${page}.md`, import.meta.url)
       const title = page === 'rules'
-        ? ['Cross-app group rules', '跨应用分组规则', 'アプリ間のグループ化ルール', '앱 간 그룹 규칙', 'قواعد التجميع بين التطبيقات'][localeIndex]
+        ? ['Cross-app group rules', '跨应用分组规则', 'アプリ間のグループ化ルール', '앱 간 그룹 규칙', 'قواعد التجميع بين التطبيقات', '跨應用程式群組規則', 'Reglas entre aplicaciones', 'Règles multi-applications', 'App-übergreifende Regeln', 'Regras entre aplicativos', 'Regole tra app', 'Regels voor meerdere apps', 'Reguły dla wielu aplikacji', 'Aturan lintas aplikasi', 'Uygulamalar arası kurallar', 'Quy tắc nhóm ứng dụng', 'Правила группировки', 'Правила групування', 'अलग-अलग ऐप के नियम', 'กฎกลุ่มหลายแอป'][localeIndex]
         : readFileSync(source, 'utf8').match(/^# (.+)$/m)[1].trim()
       return { text: title, link: prefix + (page === 'index' ? '' : page) }
     })
@@ -29,6 +29,7 @@ function sidebar(prefix, localeIndex) {
 export default defineConfig({
   title: 'WindowTabs',
   base: '/guide/',
+  sitemap: { hostname: 'https://windowtabs.app/guide/' },
   vite: {
     resolve: { alias: [{ find: './VPNavBarTitle.vue', replacement: fileURLToPath(new URL('./theme/GuideTitle.vue', import.meta.url)) }] },
     plugins: [{
@@ -69,6 +70,186 @@ export default defineConfig({
         "langMenuLabel": "切换语言",
         "darkModeSwitchLabel": "外观",
         "returnToTopLabel": "返回顶部"
+      }
+    },
+    "zh-Hant": {
+      "label": "繁體中文",
+      "lang": "zh-Hant",
+      "themeConfig": {
+        "siteTitle": "文件",
+        "sidebar": sidebar('/zh-Hant/', 5),
+        "sidebarMenuLabel": "目錄",
+        "langMenuLabel": "切換語言",
+        "darkModeSwitchLabel": "外觀",
+        "returnToTopLabel": "回到頁首"
+      }
+    },
+    "th": {
+      "label": "ไทย",
+      "lang": "th",
+      "themeConfig": {
+        "siteTitle": "คู่มือ",
+        "sidebar": sidebar('/th/', 19),
+        "sidebarMenuLabel": "เมนู",
+        "langMenuLabel": "เปลี่ยนภาษา",
+        "darkModeSwitchLabel": "ธีม",
+        "returnToTopLabel": "กลับขึ้นด้านบน"
+      }
+    },
+    "hi": {
+      "label": "हिन्दी",
+      "lang": "hi",
+      "themeConfig": {
+        "siteTitle": "दस्तावेज़",
+        "sidebar": sidebar('/hi/', 18),
+        "sidebarMenuLabel": "मेन्यू",
+        "langMenuLabel": "भाषा बदलें",
+        "darkModeSwitchLabel": "थीम",
+        "returnToTopLabel": "ऊपर जाएँ"
+      }
+    },
+    "uk": {
+      "label": "Українська",
+      "lang": "uk",
+      "themeConfig": {
+        "siteTitle": "Документація",
+        "sidebar": sidebar('/uk/', 17),
+        "sidebarMenuLabel": "Меню",
+        "langMenuLabel": "Вибрати мову",
+        "darkModeSwitchLabel": "Оформлення",
+        "returnToTopLabel": "Нагору"
+      }
+    },
+    "ru": {
+      "label": "Русский",
+      "lang": "ru",
+      "themeConfig": {
+        "siteTitle": "Документация",
+        "sidebar": sidebar('/ru/', 16),
+        "sidebarMenuLabel": "Меню",
+        "langMenuLabel": "Выбрать язык",
+        "darkModeSwitchLabel": "Оформление",
+        "returnToTopLabel": "Наверх"
+      }
+    },
+    "vi": {
+      "label": "Tiếng Việt",
+      "lang": "vi",
+      "themeConfig": {
+        "siteTitle": "Tài liệu",
+        "sidebar": sidebar('/vi/', 15),
+        "sidebarMenuLabel": "Danh mục",
+        "langMenuLabel": "Đổi ngôn ngữ",
+        "darkModeSwitchLabel": "Giao diện",
+        "returnToTopLabel": "Về đầu trang"
+      }
+    },
+    "tr": {
+      "label": "Türkçe",
+      "lang": "tr",
+      "themeConfig": {
+        "siteTitle": "Belgeler",
+        "sidebar": sidebar('/tr/', 14),
+        "sidebarMenuLabel": "Menü",
+        "langMenuLabel": "Dili değiştir",
+        "darkModeSwitchLabel": "Görünüm",
+        "returnToTopLabel": "Başa dön"
+      }
+    },
+    "id": {
+      "label": "Bahasa Indonesia",
+      "lang": "id",
+      "themeConfig": {
+        "siteTitle": "Panduan",
+        "sidebar": sidebar('/id/', 13),
+        "sidebarMenuLabel": "Menu",
+        "langMenuLabel": "Ganti bahasa",
+        "darkModeSwitchLabel": "Tampilan",
+        "returnToTopLabel": "Kembali ke atas"
+      }
+    },
+    "pl": {
+      "label": "Polski",
+      "lang": "pl",
+      "themeConfig": {
+        "siteTitle": "Dokumentacja",
+        "sidebar": sidebar('/pl/', 12),
+        "sidebarMenuLabel": "Menu",
+        "langMenuLabel": "Zmień język",
+        "darkModeSwitchLabel": "Wygląd",
+        "returnToTopLabel": "Wróć na górę"
+      }
+    },
+    "nl": {
+      "label": "Nederlands",
+      "lang": "nl",
+      "themeConfig": {
+        "siteTitle": "Documentatie",
+        "sidebar": sidebar('/nl/', 11),
+        "sidebarMenuLabel": "Menu",
+        "langMenuLabel": "Taal wijzigen",
+        "darkModeSwitchLabel": "Weergave",
+        "returnToTopLabel": "Terug naar boven"
+      }
+    },
+    "it": {
+      "label": "Italiano",
+      "lang": "it",
+      "themeConfig": {
+        "siteTitle": "Documentazione",
+        "sidebar": sidebar('/it/', 10),
+        "sidebarMenuLabel": "Menu",
+        "langMenuLabel": "Cambia lingua",
+        "darkModeSwitchLabel": "Aspetto",
+        "returnToTopLabel": "Torna in alto"
+      }
+    },
+    "pt-BR": {
+      "label": "Português (Brasil)",
+      "lang": "pt-BR",
+      "themeConfig": {
+        "siteTitle": "Documentação",
+        "sidebar": sidebar('/pt-BR/', 9),
+        "sidebarMenuLabel": "Menu",
+        "langMenuLabel": "Alterar idioma",
+        "darkModeSwitchLabel": "Aparência",
+        "returnToTopLabel": "Voltar ao topo"
+      }
+    },
+    "de": {
+      "label": "Deutsch",
+      "lang": "de",
+      "themeConfig": {
+        "siteTitle": "Dokumentation",
+        "sidebar": sidebar('/de/', 8),
+        "sidebarMenuLabel": "Menü",
+        "langMenuLabel": "Sprache wechseln",
+        "darkModeSwitchLabel": "Darstellung",
+        "returnToTopLabel": "Nach oben"
+      }
+    },
+    "fr": {
+      "label": "Français",
+      "lang": "fr",
+      "themeConfig": {
+        "siteTitle": "Documentation",
+        "sidebar": sidebar('/fr/', 7),
+        "sidebarMenuLabel": "Menu",
+        "langMenuLabel": "Changer de langue",
+        "darkModeSwitchLabel": "Apparence",
+        "returnToTopLabel": "Retour en haut"
+      }
+    },
+    "es": {
+      "label": "Español",
+      "lang": "es",
+      "themeConfig": {
+        "siteTitle": "Documentación",
+        "sidebar": sidebar('/es/', 6),
+        "sidebarMenuLabel": "Menú",
+        "langMenuLabel": "Cambiar de idioma",
+        "darkModeSwitchLabel": "Apariencia",
+        "returnToTopLabel": "Volver arriba"
       }
     },
     "ja": {

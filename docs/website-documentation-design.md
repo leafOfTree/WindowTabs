@@ -36,16 +36,12 @@ Each article starts with a task and its outcome. Follow with prerequisites when 
 
 ## Language, theme and links
 
-Use stable topic keys and explicit paths such as `/guide/en/group-windows/` and `/guide/zh/group-windows/`. The neutral `/guide/` entry matches browser language preferences. A direct localized URL always wins. A language picker opens the same topic and remembers the choice for future neutral entry visits. Use English as the fallback, with a short notice when the requested translation is unavailable.
-
-Plan for the app's five languages: English, simplified Chinese, Japanese, Arabic and Korean. Start with reviewed English and simplified Chinese. Enable each additional locale as its core articles are reviewed. Set document language and direction, use logical CSS spacing, and keep keyboard combinations and command examples left-to-right on Arabic pages. Follow the system color scheme using the same palette as the homepage.
+The homepage offers every language in the desktop app. It matches the browser's language preferences on first visit and remembers a manual language choice. Its Docs link opens the first guide in the selected language. English articles live at `/guide/`; other languages use paths such as `/guide/zh/`. The VitePress language menu keeps the current article when switching languages. Arabic pages use right-to-left layout.
 
 ## Authoring and publication
 
-Write Markdown with a topic key, locale, title, summary and last-reviewed app version. One ordered manifest defines sidebar order, related topics and locale availability. Generate ordinary HTML pages with working links and readable content before JavaScript runs. Keep the homepage at the root and generate guide pages under `guide/` to fit the current GitHub Pages deployment from main. For the first release, commit the generated pages alongside the Markdown and check for stale output in CI.
+Edit the Markdown under `guide-site/`. Keep topic filenames and explicit section anchors consistent across languages. The sidebar uses the article headings and the section order in `guide-site/.vitepress/config.mjs`. After changing desktop commands, build the Debug app and run `guide-site/.vitepress/commands/export.ps1` with 32-bit Windows PowerShell to refresh the localized command reference.
 
-## Delivery
+The Website workflow installs dependencies from the lockfile, builds static HTML with VitePress, and checks the assembled Pages artifact for language coverage, links, media, and search entries. Pull requests run the build and checks. Deployments use the artifact built from `main`.
 
-1. Ship the opening article and the three everyday-use guides in English and simplified Chinese. Check download links, keyboard navigation, narrow screens and both themes. Verify each task against a stable executable.
-2. Add automation, reference and troubleshooting. Check that locale switches preserve the topic, page anchors resolve and untranslated pages have a working fallback.
-3. Add Japanese, Arabic and Korean with review of localized product terms. Introduce per-language search once navigation alone becomes cumbersome. Index article titles, headings and shortcut names first.
+Before the first deployment, select **GitHub Actions** under **Settings → Pages → Build and deployment → Source**. Keep the custom domain configured as `windowtabs.app`. Run the Website workflow on `main` after merging if a deployment has not already started. Check the homepage, a localized guide, and the stable download on the custom domain.

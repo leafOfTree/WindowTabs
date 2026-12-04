@@ -96,8 +96,13 @@ html[data-theme=light] #wt-claude .walk-copy article p {color:var(--body)}
 .language-picker {position:relative}
 .language-picker summary {list-style:none;cursor:pointer}
 .language-picker summary::-webkit-details-marker {display:none}
-.language-panel {position:absolute;top:100%;inset-inline-end:0;z-index:5;min-width:10rem;padding:6px;border-radius:10px;background:light-dark(#fff,#303030);box-shadow:0 6px 20px #0002}
-#wt-claude .language-panel button {display:block;position:relative;width:100%;min-height:36px;padding:5px 16px;text-align:start;cursor:pointer;border:0;border-radius:5px;background:transparent;color:CanvasText}
+.language-panel {max-height:min(65vh,30rem);overflow-y:auto;overscroll-behavior:contain;position:absolute;top:100%;inset-inline-end:0;z-index:5;width:max-content;min-width:13rem;scrollbar-gutter:stable;padding:6px;border-radius:10px;background:light-dark(#fff,#303030);box-shadow:0 6px 20px #0002}
+@media (max-width:540px) {
+  #wt-claude .nav {position:relative}
+  .language-picker {position:static}
+  .language-panel {max-width:100%}
+}
+#wt-claude .language-panel button {display:block;position:relative;width:100%;min-height:36px;padding:5px 16px;white-space:nowrap;text-align:start;cursor:pointer;border:0;border-radius:5px;background:transparent;color:CanvasText}
 #wt-claude .language-panel button[aria-pressed=true] {background:light-dark(#edf0f3,#404040)}
 #wt-claude .language-panel button:is(:hover,:focus-visible) {background:light-dark(#e5e9ed,#484848)}
 .language-panel button[aria-pressed=true]::before {content:"";position:absolute;inset-inline-start:4px;top:50%;transform:translateY(-50%);width:3px;height:16px;border-radius:3px;background:light-dark(#0073bd,#80c7ff)}
