@@ -780,6 +780,8 @@ let main() =
     for restored,missing,expected in [1,0,"1 विंडो बहाल की गई"; 1,2,"1 विंडो बहाल की गई, 2 नहीं मिलीं"
                                       2,1,"2 विंडो बहाल की गईं, 1 नहीं मिली"] do
         check ((Strings.Notices.restored restored missing).hi=expected) "Incorrect Hindi restore notice"
+    check (Strings.AppRules.handMadeHelp.zhHant.Contains(Strings.AppRules.ungroup.zhHant))
+          "Traditional Chinese group help must name the Ungroup action shown in the UI"
     let closeLabels =
         ["en","Close";"zh","关闭";"ja","閉じる";"ar","إغلاق";"ko","닫기";"zh-Hant","關閉"
          "es","Cerrar";"fr","Fermer";"de","Schließen";"pt-BR","Fechar";"it","Chiudi";"ru","Закрыть"

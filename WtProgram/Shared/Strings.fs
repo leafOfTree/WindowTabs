@@ -1,4 +1,4 @@
-﻿namespace Bemo
+namespace Bemo
 
 /// Caption, description and extra search words (synonyms not already in the caption or
 /// description) of one entry in SettingsCatalog.
@@ -11419,7 +11419,7 @@ module Strings =
                                       ja=sprintf "手動グループ（%d）" count; ar=sprintf "مجموعات يدوية (%d)" count; ko=sprintf "수동 그룹(%d)" count }
         let handMadeHelp = { en="Groups you created with New group or by dragging tabs together. They are restored when WindowTabs restarts while their windows remain open. Ungroup forgets the group and separates its open windows."
                              zh="通过“新建组”或拖拽标签合并创建的分组。窗口仍打开时，重启 WindowTabs 会恢复这些分组。“解除分组”会忘记该组并拆开它打开的窗口。"
-                             zhHant="透過「新增群組」或拖拽分頁合併建立的群組。視窗仍開啟時，重啟 WindowTabs 會還原這些群組。「取消群組」會忘記該群組並拆開它開啟的視窗。";
+                             zhHant="這些群組是透過「新增群組」或拖曳分頁建立的。如果群組中的視窗仍開啟，重新啟動 WindowTabs 時就會還原群組。選擇「解散群組」會移除群組記錄，並將目前開啟的視窗分開。";
                              es="Son los grupos creados con «Nuevo grupo» o al arrastrar pestañas para juntarlas. WindowTabs los restaura al reiniciarse si sus ventanas siguen abiertas. «Desagrupar» elimina el grupo y separa sus ventanas abiertas.";
                              fr="Ces groupes ont été créés avec « Nouveau groupe » ou en faisant glisser des onglets les uns sur les autres. WindowTabs les restaure au redémarrage si leurs fenêtres sont encore ouvertes. « Dissocier » supprime le groupe et sépare ses fenêtres ouvertes.";
                              de="Diese Gruppen wurden mit „Neue Gruppe“ oder durch Zusammenziehen von Tabs erstellt. WindowTabs stellt sie beim Neustart wieder her, wenn ihre Fenster noch geöffnet sind. „Gruppierung aufheben“ entfernt die Gruppe und trennt ihre geöffneten Fenster.";
