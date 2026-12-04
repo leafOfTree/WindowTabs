@@ -343,6 +343,13 @@ let main() =
         let named (text:LocalizedText) (en:string) (zh:string) =
             text.en.IndexOf(en,StringComparison.OrdinalIgnoreCase)>=0 && text.zh.Contains zh
         check (Strings.Workspaces.saveCurrent=Strings.Settings.saveWorkspace.caption) "The workspaces page saves a workspace under another name"
+        for menu,command in [Strings.TabMenu.splitSwap,Strings.Commands.splitSwap
+                             Strings.TabMenu.splitEqual,Strings.Commands.splitEqualize
+                             Strings.TabMenu.splitMerge,Strings.Commands.splitEnd] do
+            check (menu=command.caption) (sprintf "The menu and palette disagree on %s" menu.en)
+        let appTabs = Strings.TabMenu.closeAllOf "Editor"
+        check (appTabs.es="Cerrar todas las pestañas de Editor" && Strings.Settings.colorsOff.de="Aus")
+              "Closing an app's tabs or disabling tab colors no longer describes the action"
         check (named (Strings.TabMenu.closeAllOf "App") "tabs" "标签" && named Strings.Commands.closeAppTabs.caption "tabs" "标签") "Closing an app's tabs is named after windows somewhere"
         check (named Strings.Settings.rememberTabColor "this app" "此应用" && named Strings.Commands.rememberTabColor.caption "this app" "此应用") "Remembering a colour names the app another way"
         check (named Strings.Settings.enableNumberLeader.caption Strings.Settings.numberLeader.caption.en Strings.Settings.numberLeader.caption.zh) "The leader key is named another way by its shortcut"
@@ -1470,11 +1477,7 @@ let main() =
     check ((CommandLine.invalid "--command").Contains (tr (Strings.CommandLine.needsValue "--command"))) "An option missing its value was not said to need one"
     check (not ((CommandLine.invalid "--zzzzzz").Contains (tr (Strings.CommandLine.didYouMean "--commands")))) "An option far from any was given a guess"
     // Every example the help gives is read as it says, in every language, its commands real ones.
-    for language in ["en";"zh";"ja";"ar";"ko"] do
-        let help =
-            match language with
-            | "zh" -> Strings.CommandLine.usage.zh | "ja" -> Strings.CommandLine.usage.ja
-            | "ar" -> Strings.CommandLine.usage.ar | "ko" -> Strings.CommandLine.usage.ko | _ -> Strings.CommandLine.usage.en
+    for (language,_,_),help in List.zip (Array.toList Localization.languages) (Localization.all Strings.CommandLine.usage) do
         let examples = help.Split('\n') |> Array.filter(fun line -> line.StartsWith "  WindowTabs ")
         check (examples.Length>=5) (sprintf "The %s help gives too few examples" language)
         for example in examples do

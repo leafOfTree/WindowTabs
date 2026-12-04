@@ -371,7 +371,11 @@ let main() =
         check (api.hotKey "nextTab" = Some 0x2DD && int api.root.["hotKeys"].["nextTab"] = 0x2DD) "Shortcut not saved"
         api.setValue("language",box "zh")
         check (string api.root.["language"]="zh" && api.getValue("language")=box "zh") "Language setting not saved"
-        api.setValue("language",box "fr")
+        for code,_,_ in Localization.languages do
+            api.setValue("language",box code)
+            settings.clearCaches()
+            check (string api.root.["language"]=code && api.getValue("language")=box code) ("Language setting not saved: "+code)
+        api.setValue("language",box "xx")
         check (api.getValue("language")=box "system") "Invalid language not normalized"
         api.setValue("tabThemeMode",box "dark")
         api.setValue("tabDarkColors",box custom)
@@ -2026,17 +2030,20 @@ let main() =
         check (SettingsCatalog.all |> List.map(fun item -> item.id) |> List.distinct |> List.length = SettingsCatalog.all.Length) "Duplicate setting identifiers"
         let oldCulture = Globalization.CultureInfo.CurrentUICulture
         try
-            Globalization.CultureInfo.CurrentUICulture <- Globalization.CultureInfo.GetCultureInfo("zh-CN")
-            let zhGeneral = GeneralView() :> ISettingsView
-            let zhAppearance = AppearanceView() :> ISettingsView
-            let zh = DesktopManagerForm(views=[zhGeneral;zhAppearance])
-            use zhForm = zh.window
-            zhForm.ShowInTaskbar <- false
-            zhForm.StartPosition <- FormStartPosition.Manual
-            zhForm.Location <- Point(-12000,-12000)
-            WinUserApi.ShowWindow(zhForm.Handle,ShowWindowCommands.SW_SHOWNOACTIVATE) |> ignore
-            Application.DoEvents()
-            check ((zhGeneral.control :?> SettingsPage).contentTable.Height>500) "Chinese page did not lay out"
+            for code,_,_ in Localization.languages do
+                Globalization.CultureInfo.CurrentUICulture <- Globalization.CultureInfo.GetCultureInfo(code)
+                let localizedGeneral = GeneralView() :> ISettingsView
+                let localizedAppearance = AppearanceView() :> ISettingsView
+                let manager = DesktopManagerForm(views=[localizedGeneral;localizedAppearance])
+                use localizedForm = manager.window
+                localizedForm.ShowInTaskbar <- false
+                localizedForm.StartPosition <- FormStartPosition.Manual
+                localizedForm.Location <- Point(-12000,-12000)
+                WinUserApi.ShowWindow(localizedForm.Handle,ShowWindowCommands.SW_SHOWNOACTIVATE) |> ignore
+                Application.DoEvents()
+                check (Localization.current()=code && localizedForm.AccessibleName=tr Strings.SettingsWindow.title)
+                      ("Settings did not open in "+code)
+                check ((localizedGeneral.control :?> SettingsPage).contentTable.Height>500) ("Page did not lay out in "+code)
         finally Globalization.CultureInfo.CurrentUICulture <- oldCulture
         printfn "Theme resolution, custom migration, round-trip, UI notification and settings window checks passed."
     finally

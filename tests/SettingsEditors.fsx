@@ -126,15 +126,17 @@ let main() =
     assertTrue (SettingsCatalog.searchRank "start" (SettingsCatalog.find "settings-reset") = 0) "A match inside a description word is not ranked last"
     assertTrue (List.head (ranked "TART") = "launch-at-sign-in") "Substrings ignore case and can start inside words"
     assertTrue (found "启动" |> List.contains "launch-at-sign-in") "Chinese searches work across languages"
-    assertTrue (found "start windows" = ["launch-at-sign-in"]) "All query terms must match"
+    let bothTerms = Set.intersect (set (found "start")) (set (found "windows"))
+    assertTrue (bothTerms.Contains "launch-at-sign-in" && set (found "start windows") = bothTerms)
+               "All query terms must match"
     assertTrue (SettingsCatalog.matchRanges "start" "Start and restart" = [|0,5;12,5|]) "Highlight includes matches inside words"
     let general = SettingsCatalog.all |> List.filter(fun item -> item.page=GeneralSettings && item.id<>"language") |> List.map(fun item -> item.id)
     assertTrue (found "general" = general) "Page names find their settings but not the sidebar language picker"
     assertTrue (general |> List.forall(fun id -> found "ge" |> List.contains id)) "Page names support partial matching"
     assertTrue (SettingsCatalog.matchRanges "ge" "General" = [|0,2|]) "Page-name matches are highlighted"
     assertTrue (found "runAtStartup" = ["launch-at-sign-in"]) "Settings-file keys find their setting"
-    assertTrue (found "system" |> List.contains "launch-at-sign-in") "Description words are not searched"
-    assertTrue (SettingsCatalog.searchRank "system" (SettingsCatalog.find "launch-at-sign-in") = 0) "A description-only match is not ranked last"
+    assertTrue (found "tray" |> List.contains "launch-at-sign-in") "Description words are not searched"
+    assertTrue (SettingsCatalog.searchRank "tray" (SettingsCatalog.find "launch-at-sign-in") = 0) "A description-only match is not ranked last"
     assertTrue (found "边距" |> List.contains "tabIndentNormal") "Chinese captions or descriptions are not searched"
     Localization.setPreference "en"
     try
@@ -142,9 +144,9 @@ let main() =
         assertTrue (SettingsCatalog.searchEvidence "start" startup = []) "A match the caption shows is repeated below it"
         assertTrue (SettingsCatalog.searchEvidence "windows auto" startup = ["autostart"]) "A second term's keyword is not shown on its own"
         assertTrue (SettingsCatalog.searchEvidence "runatstartup" startup = ["runAtStartup"]) "A settings-file key match is not shown"
-        assertTrue (SettingsCatalog.searchEvidence "system" startup = [tr startup.text.description]) "A short description match is not shown whole"
+        assertTrue (SettingsCatalog.searchEvidence "tray" startup = [tr startup.text.description]) "A short description match is not shown whole"
         let margin = SettingsCatalog.find "tabIndentNormal"
-        let longDescription = {en="Distance from the window edges. Centered tabs use it only once they fill the row.";zh="";ja="";ar="";ko=""}
+        let longDescription = { Localization.literal "" with en="Distance from the window edges. Centered tabs use it only once they fill the row." }
         let margin = {margin with text={margin.text with description=longDescription}}
         match SettingsCatalog.searchEvidence "row" margin with
         | [part] -> assertTrue (part.StartsWith("…") && part.EndsWith("they fill the row.") && part.Length<longDescription.en.Length)
