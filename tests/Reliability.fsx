@@ -777,6 +777,9 @@ let main() =
           "Restore notices must use the singular for one missing window"
     check (missingSuffixes 2 = [" 2 no encontradas"; " 2 introuvables"; " 2 não encontradas"; " 2 non trovate"])
           "Restore notices must use the plural for two missing windows"
+    for restored,missing,expected in [1,0,"1 विंडो बहाल की गई"; 1,2,"1 विंडो बहाल की गई, 2 नहीं मिलीं"
+                                      2,1,"2 विंडो बहाल की गईं, 1 नहीं मिली"] do
+        check ((Strings.Notices.restored restored missing).hi=expected) "Incorrect Hindi restore notice"
     let closeLabels =
         ["en","Close";"zh","关闭";"ja","閉じる";"ar","إغلاق";"ko","닫기";"zh-Hant","關閉"
          "es","Cerrar";"fr","Fermer";"de","Schließen";"pt-BR","Fechar";"it","Chiudi";"ru","Закрыть"

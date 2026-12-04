@@ -1,4 +1,4 @@
-﻿namespace Bemo
+namespace Bemo
 
 /// Caption, description and extra search words (synonyms not already in the caption or
 /// description) of one entry in SettingsCatalog.
@@ -6009,7 +6009,7 @@ module Strings =
               pt=(if restored=1 then "1 janela restaurada" else sprintf "%d janelas restauradas" restored)+(if missing=0 then "" elif missing=1 then ", 1 não encontrada" else sprintf ", %d não encontradas" missing);
               it=(if restored=1 then "1 finestra ripristinata" else sprintf "%d finestre ripristinate" restored)+(if missing=0 then "" elif missing=1 then ", 1 non trovata" else sprintf ", %d non trovate" missing);
               ru=(if restored=1 then "Восстановлено 1 окно" else sprintf "Восстановлено окон: %d" restored)+(if missing=0 then "" else sprintf ", не найдено: %d" missing);
-              hi=(sprintf "%d विंडो बहाल की गईं" restored)+(if missing=0 then "" else sprintf ", %d नहीं मिलीं" missing);
+              hi=(if restored=1 then "1 विंडो बहाल की गई" else sprintf "%d विंडो बहाल की गईं" restored)+(if missing=0 then "" elif missing=1 then ", 1 नहीं मिली" else sprintf ", %d नहीं मिलीं" missing);
               id=(sprintf "%d jendela dipulihkan" restored)+(if missing=0 then "" else sprintf ", %d tidak ditemukan" missing);
               vi=(sprintf "Đã khôi phục %d cửa sổ" restored)+(if missing=0 then "" else sprintf ", không tìm thấy %d" missing);
               tr=(sprintf "%d pencere geri yüklendi" restored)+(if missing=0 then "" else sprintf ", %d bulunamadı" missing);
@@ -7236,26 +7236,26 @@ module Strings =
                           th="เริ่มต้นที่นี่";
                           uk="Почніть тут";
                           ja="ここから始める"; ar="ابدأ من هنا"; ko="여기서 시작" }
-        let startHereNote = { en="Type a few letters to find any window or group, or to run any command or setting."
-                              zh="输入几个字，即可找到任意窗口或分组，或运行任意命令和设置。"
-                              zhHant="輸入幾個字，即可找到任意視窗或群組，或執行任意命令和設定。";
-                              es="Escribe unas pocas letras para encontrar cualquier ventana o grupo, o para ejecutar cualquier comando o configuración.";
-                              fr="Tapez quelques lettres pour trouver une fenêtre ou un groupe, ou pour exécuter une commande ou un paramètre.";
-                              de="Geben Sie ein paar Buchstaben ein, um ein beliebiges Fenster oder eine Gruppe zu finden oder einen Befehl bzw. eine Einstellung auszuführen.";
-                              pt="Digite algumas letras para encontrar qualquer janela ou grupo, ou para executar qualquer comando ou configuração.";
-                              it="Digita alcune lettere per trovare qualsiasi finestra o gruppo, oppure per eseguire qualsiasi comando o impostazione.";
-                              ru="Введите несколько букв, чтобы найти любое окно или группу, либо выполнить любую команду или изменить настройку.";
-                              hi="किसी भी विंडो या समूह को खोजने, या कोई भी कमांड या सेटिंग चलाने के लिए कुछ अक्षर टाइप करें।";
-                              id="Ketik beberapa huruf untuk menemukan jendela atau grup, atau untuk menjalankan perintah atau pengaturan.";
-                              vi="Nhập vài ký tự để tìm bất kỳ cửa sổ hay nhóm nào, hoặc chạy bất kỳ lệnh hay cài đặt nào.";
-                              tr="Herhangi bir pencere veya grup bulmak ya da bir komut veya ayar çalıştırmak için birkaç harf yazın.";
-                              pl="Wpisz kilka liter, aby znaleźć dowolne okno lub grupę albo uruchomić dowolne polecenie lub ustawienie.";
-                              nl="Typ een paar letters om een venster of groep te vinden, of om een opdracht of instelling uit te voeren.";
-                              th="พิมพ์ตัวอักษรไม่กี่ตัวเพื่อค้นหาหน้าต่างหรือกลุ่ม หรือเรียกใช้คำสั่งหรือการตั้งค่าใดก็ได้";
-                              uk="Введіть кілька літер, щоб знайти будь-яке вікно чи групу або виконати будь-яку команду чи налаштування.";
-                              ja="数文字入力するだけで、任意のウィンドウやグループを探したり、コマンドや設定を実行したりできます。"
-                              ar="اكتب بضعة أحرف للعثور على أي نافذة أو مجموعة، أو لتشغيل أي أمر أو إعداد."
-                              ko="몇 글자만 입력하면 원하는 창이나 그룹을 찾거나 명령과 설정을 실행할 수 있습니다." }
+        let startHereNote = { en="Type a few letters to find a window or group, run a command, or change a setting."
+                              zh="输入几个字即可查找窗口或分组、执行命令或更改设置。"
+                              zhHant="輸入幾個字即可尋找視窗或群組、執行命令或變更設定。";
+                              es="Escribe unas letras para buscar una ventana o un grupo, ejecutar un comando o cambiar un ajuste.";
+                              fr="Tapez quelques lettres pour rechercher une fenêtre ou un groupe, exécuter une commande ou modifier un paramètre.";
+                              de="Geben Sie ein paar Buchstaben ein, um ein Fenster oder eine Gruppe zu finden, einen Befehl auszuführen oder eine Einstellung zu ändern.";
+                              pt="Digite algumas letras para encontrar uma janela ou um grupo, executar um comando ou alterar uma configuração.";
+                              it="Digita alcune lettere per trovare una finestra o un gruppo, eseguire un comando o modificare un’impostazione.";
+                              ru="Введите несколько букв, чтобы найти окно или группу, выполнить команду или изменить настройку.";
+                              hi="विंडो या समूह ढूँढने, कमांड चलाने या सेटिंग बदलने के लिए कुछ अक्षर टाइप करें।";
+                              id="Ketik beberapa huruf untuk mencari jendela atau grup, menjalankan perintah, atau mengubah pengaturan.";
+                              vi="Nhập vài ký tự để tìm cửa sổ hoặc nhóm, chạy lệnh hoặc thay đổi cài đặt.";
+                              tr="Bir pencere veya grup bulmak, komut çalıştırmak ya da bir ayarı değiştirmek için birkaç harf yazın.";
+                              pl="Wpisz kilka liter, aby znaleźć okno lub grupę, wykonać polecenie albo zmienić ustawienie.";
+                              nl="Typ een paar letters om een venster of groep te zoeken, een opdracht uit te voeren of een instelling te wijzigen.";
+                              th="พิมพ์ตัวอักษรสองสามตัวเพื่อค้นหาหน้าต่างหรือกลุ่ม เรียกใช้คำสั่ง หรือเปลี่ยนการตั้งค่า";
+                              uk="Введіть кілька літер, щоб знайти вікно чи групу, виконати команду або змінити налаштування.";
+                              ja="数文字入力すると、ウィンドウやグループの検索、コマンドの実行、設定の変更ができます。"
+                              ar="اكتب بضعة أحرف للبحث عن نافذة أو مجموعة أو لتنفيذ أمر أو تغيير إعداد."
+                              ko="몇 글자만 입력하면 창이나 그룹을 찾거나 명령을 실행하거나 설정을 변경할 수 있습니다." }
         let mouse = { en="Mouse"; zh="鼠标"; zhHant="滑鼠";
                       es="Ratón";
                       fr="Souris";
