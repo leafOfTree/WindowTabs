@@ -254,7 +254,6 @@ let main() =
         let snapped = Rect(Pt(work.Left+work.Width/2,work.Top),Sz(work.Width/2,work.Height))
         sourceWindow.move(snapped)
         sourceWindow.setForeground(false)
-        let snapForeground = WinUserApi.GetForegroundWindow()
         check (WinUserApi.GetActiveWindow()=snapSource.Handle) "Snap fixture did not activate its source"
         do
             use fixedForm = new Form(FormBorderStyle=FormBorderStyle.FixedSingle,MinimizeBox=true,MaximizeBox=false)
@@ -394,6 +393,10 @@ let main() =
                       (sprintf "Windows with different borders were aligned by their window bounds: %A vs %A" follower.visibleBounds source.visibleBounds)
             finally FollowerPlacement.queue.release(frameOwner,narrow.Handle)
         try
+            // Disposing the preceding fixture windows can clear this thread's active window.
+            WinUserApi.SetActiveWindow(snapSource.Handle)
+            check (WinUserApi.GetActiveWindow()=snapSource.Handle) "Snap fixture did not reactivate its source"
+            let snapForeground = WinUserApi.GetForegroundWindow()
             FollowerPlacement.queue.submit(snapQueueOwner,snapFollower.Handle,
                 FollowerPlacement.request snapFollower.Handle snapped normalPlacement)
             pumpUntil "Snapped follower placement did not finish" (fun () -> FollowerPlacement.queue.isIdle(snapQueueOwner))
