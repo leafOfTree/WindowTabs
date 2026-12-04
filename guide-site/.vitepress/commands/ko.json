@@ -28,6 +28,13 @@
         "keywords":  "찾기 검색"
     },
     {
+        "id":  "switch-groups",
+        "category":  "TabCommands",
+        "name":  "그룹 전환",
+        "description":  "그룹 이름, 제목 또는 앱 이름으로 그룹을 찾아 전환합니다.",
+        "keywords":  "찾기 검색 그룹 탭"
+    },
+    {
         "id":  "command-palette",
         "category":  "TabCommands",
         "name":  "명령 팔레트",
@@ -77,6 +84,27 @@
         "keywords":  "색 색상 컬러"
     },
     {
+        "id":  "tab-icon",
+        "category":  "TabCommands",
+        "name":  "탭 아이콘",
+        "description":  "원래 아이콘을 오른쪽 아래에 유지하며 이 탭의 그림을 변경합니다.",
+        "keywords":  "탭"
+    },
+    {
+        "id":  "change-tab-icon",
+        "category":  "TabCommands",
+        "name":  "탭 아이콘 변경…",
+        "description":  "원래 아이콘을 오른쪽 아래에 유지하며 이 탭의 그림을 변경합니다.",
+        "keywords":  "탭"
+    },
+    {
+        "id":  "restore-tab-icon",
+        "category":  "TabCommands",
+        "name":  "탭 아이콘 복원",
+        "description":  "원래 아이콘을 오른쪽 아래에 유지하며 이 탭의 그림을 변경합니다.",
+        "keywords":  "탭"
+    },
+    {
         "id":  "custom-tab-color",
         "category":  "TabCommands",
         "name":  "사용자 지정 탭 색…",
@@ -124,6 +152,13 @@
         "name":  "새 그룹",
         "description":  "열려 있는 창을 선택해 새 탭 그룹을 만듭니다.",
         "keywords":  "창 합치기 그룹 추가"
+    },
+    {
+        "id":  "close-windows",
+        "category":  "TabCommands",
+        "name":  "창 닫기…",
+        "description":  "창 닫기…",
+        "keywords":  "탭"
     },
     {
         "id":  "add-existing-window",
@@ -444,7 +479,7 @@
         "id":  "swap-tab-colors",
         "category":  "SettingsCommands",
         "name":  "활성 탭과 비활성 탭 색 바꾸기",
-        "description":  "현재 탭을 다른 탭보다 밝게, 또는 그 반대로 바꿉니다.",
+        "description":  "활성 탭과 비활성 탭의 색을 서로 바꿉니다.",
         "keywords":  "색 색상 컬러"
     },
     {

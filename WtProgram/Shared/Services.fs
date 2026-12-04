@@ -101,6 +101,8 @@ type DispatchedProgram(inner:IProgram, dispatcher:IDispatcher) =
         member _.setWindowNameOverride value = dispatcher.Send(fun () -> inner.setWindowNameOverride value)
         // Reads an immutable snapshot; called by tab strips on every title change.
         member _.getWindowNameOverride hwnd = inner.getWindowNameOverride hwnd
+        member _.getTabIcon hwnd = inner.getTabIcon hwnd
+        member _.setTabIcon(hwnd,path) = dispatcher.Send(fun () -> inner.setTabIcon(hwnd,path))
         member _.getTabColorOverride hwnd = inner.getTabColorOverride hwnd
         member _.setTabColorOverride value = dispatcher.Send(fun () -> inner.setTabColorOverride value)
         member _.getTabColor(hwnd,peers) = dispatcher.Send(fun () -> inner.getTabColor(hwnd,peers))
@@ -133,6 +135,14 @@ type DispatchedProgram(inner:IProgram, dispatcher:IDispatcher) =
         member _.editGroups hwnd = dispatcher.Post(fun () -> inner.editGroups hwnd)
         member _.windowShortcuts() = dispatcher.Send(fun () -> inner.windowShortcuts())
         member _.setWindowShortcut shortcut = dispatcher.Send(fun () -> inner.setWindowShortcut shortcut)
+        member _.groupShortcuts() = dispatcher.Send(fun () -> inner.groupShortcuts())
+        member _.setGroupShortcut shortcut = dispatcher.Send(fun () -> inner.setGroupShortcut shortcut)
+        member _.shortcutHolder code =
+            dispatcher.Send(fun () -> inner.shortcutHolder code)
+            |> Option.map(fun holder ->
+                { holder with
+                    release=(fun () -> dispatcher.Send(fun () -> holder.release()))
+                    restore=(fun () -> dispatcher.Send(fun () -> holder.restore())) })
 
 type DispatchedFilterService(inner:IFilterService, dispatcher:IDispatcher) =
     interface IFilterService with

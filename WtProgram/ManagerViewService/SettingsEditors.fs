@@ -21,6 +21,7 @@ type SettingsActionButton() as this =
     let mutable mousePressed = false
     let mutable keyPressed = false
     let mutable kind = SettingsButtonKind.Standard
+    let mutable shortcutText = ""
     /// A − or + drawn as strokes on the button's middle: as text, the font's ascent and side
     /// bearings set them a pixel or two off it.
     let mutable sign : char option = None
@@ -29,6 +30,8 @@ type SettingsActionButton() as this =
         this.FlatAppearance.BorderSize <- 0
         this.SetStyle(ControlStyles.UserPaint ||| ControlStyles.OptimizedDoubleBuffer ||| ControlStyles.AllPaintingInWmPaint,true)
     member this.Kind with get() = kind and set value = kind <- value; this.Invalidate()
+    /// An optional keyboard hint, separate from the action label.
+    member this.ShortcutText with get() = shortcutText and set value = shortcutText <- value; this.Invalidate()
     /// '−' or '+', drawn in place of the text, which stays for screen readers.
     member this.Sign with get() = defaultArg sign ' ' and set (value:char) = sign <- (if value='−' || value='+' then Some value else None); this.Invalidate()
     /// Held down by the mouse while over the button, or by Space, as a click is about to happen.
@@ -117,6 +120,31 @@ type SettingsActionButton() as this =
                 if symbol='+' then
                     let down = 2*arm+h%2
                     e.Graphics.FillRectangle(ink,(w-stroke)/2,(h-down)/2,stroke,down)
+        | None when shortcutText<>"" ->
+            use hintFont = new Font(this.Font.FontFamily,this.Font.SizeInPoints*0.9f,FontStyle.Regular,GraphicsUnit.Point)
+            let padding = Dpi.scale 8
+            let gap = Dpi.scale 4
+            let capHeight = min (Dpi.scale 20) (this.Height-Dpi.scale 8)
+            let keys = shortcutText.Split([|'+'|],StringSplitOptions.RemoveEmptyEntries) |> Array.map(fun key -> key.Trim())
+            let flags = TextFormatFlags.NoPrefix ||| TextFormatFlags.NoPadding ||| TextFormatFlags.SingleLine
+            let widths = keys |> Array.map(fun key -> max capHeight (TextRenderer.MeasureText(key,hintFont,Size.Empty,flags).Width+Dpi.scale 10))
+            let hintWidth = Array.sum widths + max 0 (keys.Length-1)*gap
+            let mutable x = this.Width-padding-hintWidth
+            let textBounds = Rectangle(Dpi.scale 10,0,max 0 (x-Dpi.scale 18),this.Height)
+            TextRenderer.DrawText(e.Graphics,this.Text,this.Font,textBounds,textColor,
+                TextFormatFlags.NoPrefix ||| TextFormatFlags.VerticalCenter ||| TextFormatFlags.SingleLine ||| TextFormatFlags.EndEllipsis)
+            let capColor = if highContrast then fillColor else mix fillColor textColor (if this.Enabled then 0.16f else 0.07f)
+            use capFill = new SolidBrush(capColor)
+            for key,width in Array.zip keys widths do
+                let bounds = Rectangle(x,(this.Height-capHeight)/2,width,capHeight)
+                use cap = SettingsShapes.rounded (RectangleF(float32 bounds.X,float32 bounds.Y,float32 bounds.Width,float32 bounds.Height)) (float32 (Dpi.scale 4))
+                e.Graphics.FillPath(capFill,cap)
+                if highContrast then
+                    use border = new Pen(textColor)
+                    e.Graphics.DrawPath(border,cap)
+                TextRenderer.DrawText(e.Graphics,key,hintFont,bounds,textColor,
+                    flags ||| TextFormatFlags.HorizontalCenter ||| TextFormatFlags.VerticalCenter)
+                x <- x+width+gap
         | None ->
             TextRenderer.DrawText(e.Graphics,this.Text,this.Font,this.ClientRectangle,textColor,
                 TextFormatFlags.NoPrefix ||| TextFormatFlags.HorizontalCenter ||| TextFormatFlags.VerticalCenter ||| TextFormatFlags.EndEllipsis)
@@ -378,6 +406,7 @@ type SettingsShortcutInput() as this =
     let mutable heldAtStart = Keys.None
     /// The last combination pressed while recording, taken or not, to name beside a refusal.
     let mutable lastPressed = 0
+    let mutable conflictCapture : ShortcutConflictCapture option = None
     let messageTimer = new Timer(Interval=2500)
     let clearMessage() =
         messageTimer.Stop()
@@ -390,13 +419,23 @@ type SettingsShortcutInput() as this =
             recording <- value
             takenThisTime <- false
             pauseTimer.Stop()
-            if value then ShortcutRecording.start() else ShortcutRecording.stop()
+            if value then
+                ShortcutRecording.start()
+                if not this.AnyKey then
+                    conflictCapture <- Some(new ShortcutConflictCapture(this,fun keys ->
+                        lastPressed <- SettingsShortcut.encode keys
+                        showMessage true (tr Strings.Shortcuts.inUseByAnotherApp)))
+            else
+                conflictCapture |> Option.iter(fun capture -> (capture :> IDisposable).Dispose())
+                conflictCapture <- None
+                ShortcutRecording.stop()
     let stopRecording() = if recording then setRecording false; focusCue <- false; this.Invalidate()
     /// The × shows while the pointer is on the box, or it has the keyboard focus, so it takes no
     /// room the rest of the time.
     let canClear() = shortcut<>0 && not recording && message.IsNone && (hovering || this.Focused)
     let commit next =
         // The keys come back before the new one is taken, so a key held elsewhere is still refused.
+        clearMessage()
         setRecording false
         focusCue <- false
         if next<>shortcut then

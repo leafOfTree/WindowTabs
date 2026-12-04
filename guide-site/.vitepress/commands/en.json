@@ -28,6 +28,13 @@
         "keywords":  "find"
     },
     {
+        "id":  "switch-groups",
+        "category":  "TabCommands",
+        "name":  "Switch groups",
+        "description":  "Switch to a window group by name, title or app.",
+        "keywords":  "find group tabs"
+    },
+    {
         "id":  "command-palette",
         "category":  "TabCommands",
         "name":  "Command palette",
@@ -52,7 +59,7 @@
         "id":  "rename-tab",
         "category":  "TabCommands",
         "name":  "Rename tab",
-        "description":  "Give the active tab a name. Leave it blank to use the window title again.",
+        "description":  "Edit the active tab\u0027s name. Leave it blank to use the window title again.",
         "keywords":  "tab"
     },
     {
@@ -75,6 +82,27 @@
         "name":  "Tab color…",
         "description":  "Choose a color for the active tab, or clear its color.",
         "keywords":  "colour"
+    },
+    {
+        "id":  "tab-icon",
+        "category":  "TabCommands",
+        "name":  "Tab icon",
+        "description":  "Customize this tab\u0027s picture, keeping the original icon at the bottom right.",
+        "keywords":  "tab"
+    },
+    {
+        "id":  "change-tab-icon",
+        "category":  "TabCommands",
+        "name":  "Change tab icon…",
+        "description":  "Customize this tab\u0027s picture, keeping the original icon at the bottom right.",
+        "keywords":  "tab"
+    },
+    {
+        "id":  "restore-tab-icon",
+        "category":  "TabCommands",
+        "name":  "Restore tab icon",
+        "description":  "Customize this tab\u0027s picture, keeping the original icon at the bottom right.",
+        "keywords":  "tab"
     },
     {
         "id":  "custom-tab-color",
@@ -124,6 +152,13 @@
         "name":  "New group",
         "description":  "Choose open windows to put in a new tab group.",
         "keywords":  "merge join window"
+    },
+    {
+        "id":  "close-windows",
+        "category":  "TabCommands",
+        "name":  "Close windows…",
+        "description":  "Close windows…",
+        "keywords":  "tab"
     },
     {
         "id":  "add-existing-window",

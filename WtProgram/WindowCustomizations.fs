@@ -26,7 +26,8 @@ module WindowCustomizations =
             if identify hwnd<>Some expected then None else
             let name = item.["name"] |> Option.ofObj |> Option.map(fun value -> value.Value<string>()) |> Option.filter(String.IsNullOrEmpty >> not)
             let color = item.["color"] |> Option.ofObj |> Option.bind(fun value -> Theme.parseTabColor(value.Value<string>()))
-            if name.IsNone && color.IsNone then None else Some(hwnd,name,color)
+            let icon = item.["icon"] |> Option.ofObj |> Option.map(fun value -> value.Value<string>()) |> Option.filter(String.IsNullOrWhiteSpace >> not)
+            if name.IsNone && color.IsNone && icon.IsNone then None else Some(hwnd,name,color,icon)
         with _ -> None
 
     let read identify (root:JObject) =
@@ -56,11 +57,12 @@ module WindowCustomizations =
         root.["windowCustomizations"] <- JArray(kept)
         true
 
-    let write identify (entries:(IntPtr * string option * TabColorChoice option) list) =
-        JArray(entries |> List.choose(fun (hwnd,name,color) ->
-            if name.IsNone && color.IsNone then None else
+    let write identify (entries:(IntPtr * string option * TabColorChoice option * string option) list) =
+        JArray(entries |> List.choose(fun (hwnd,name,color,icon) ->
+            if name.IsNone && color.IsNone && icon.IsNone then None else
             identify hwnd |> Option.map(fun (pid,started,stamp) ->
                 let entry = JObject(JProperty("hwnd",hwnd.ToInt64()),JProperty("pid",pid),JProperty("started",started),JProperty("stamp",stamp))
                 name |> Option.iter(fun value -> entry.Add("name",JValue(value)))
                 color |> Option.iter(fun value -> entry.Add("color",JValue(Theme.formatTabColor value)))
+                icon |> Option.iter(fun value -> entry.Add("icon",JValue(value)))
                 entry)))

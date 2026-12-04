@@ -28,6 +28,13 @@
         "keywords":  "検索"
     },
     {
+        "id":  "switch-groups",
+        "category":  "TabCommands",
+        "name":  "グループを切り替え",
+        "description":  "グループ名、タイトル、アプリ名でグループを探して切り替えます。",
+        "keywords":  "検索 グループ タブ"
+    },
+    {
         "id":  "command-palette",
         "category":  "TabCommands",
         "name":  "コマンドパレット",
@@ -77,6 +84,27 @@
         "keywords":  "色 カラー"
     },
     {
+        "id":  "tab-icon",
+        "category":  "TabCommands",
+        "name":  "タブアイコン",
+        "description":  "元のアイコンを右下に残し、このタブの画像を変更します。",
+        "keywords":  "タブ"
+    },
+    {
+        "id":  "change-tab-icon",
+        "category":  "TabCommands",
+        "name":  "タブアイコンを変更…",
+        "description":  "元のアイコンを右下に残し、このタブの画像を変更します。",
+        "keywords":  "タブ"
+    },
+    {
+        "id":  "restore-tab-icon",
+        "category":  "TabCommands",
+        "name":  "タブアイコンを復元",
+        "description":  "元のアイコンを右下に残し、このタブの画像を変更します。",
+        "keywords":  "タブ"
+    },
+    {
         "id":  "custom-tab-color",
         "category":  "TabCommands",
         "name":  "タブの色をカスタム…",
@@ -124,6 +152,13 @@
         "name":  "新しいグループ",
         "description":  "開いているウィンドウを選んで、新しいタブグループを作ります。",
         "keywords":  "ウィンドウを結合"
+    },
+    {
+        "id":  "close-windows",
+        "category":  "TabCommands",
+        "name":  "ウィンドウを閉じる…",
+        "description":  "ウィンドウを閉じる…",
+        "keywords":  "タブ"
     },
     {
         "id":  "add-existing-window",
@@ -444,7 +479,7 @@
         "id":  "swap-tab-colors",
         "category":  "SettingsCommands",
         "name":  "アクティブと非アクティブのタブの色を入れ替え",
-        "description":  "前面のタブをほかより明るく、またはその逆にします。",
+        "description":  "アクティブなタブと非アクティブなタブの色を入れ替えます。",
         "keywords":  "色 カラー"
     },
     {

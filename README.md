@@ -5,6 +5,8 @@
 Browser-style tabs for your desktop windows. Group windows from any apps and switch
 between them with a click or a shortcut.
 
+Website: [windowtabs.app](https://windowtabs.app/)
+
 [![Downloads](https://img.shields.io/github/downloads/leafoftree/windowtabs/total)](https://github.com/leafOfTree/WindowTabs/releases)
 [![Build](https://github.com/leafOfTree/WindowTabs/actions/workflows/build.yml/badge.svg)](https://github.com/leafOfTree/WindowTabs/actions/workflows/build.yml)
 
@@ -106,7 +108,7 @@ right-drag asks, and **Ctrl + Z** in Explorer undoes it.
   menu.
 - **Taskbar:** optionally combine each group into one taskbar button, which shows every
   app in the group.
-- **Languages:** English, 中文, 日本語, العربية, 한국어.
+- **Languages:** 20 interface languages. Follow Windows or choose a language in Settings.
 
 <a href="docs/images/settings.png"><img src="docs/images/settings.png" width="600" alt="WindowTabs settings" /></a>
 
@@ -118,10 +120,10 @@ with its shortcut beside it. A setting that is on or off shows a switch and is t
 place; a choice is picked from its list, a size typed and saved as you type, a colour picked,
 and anything else opens the settings window on it. **Restore workspace…** lists the saved
 workspaces. Alt + Enter on an action sets its shortcut, as **Settings → Shortcuts** does; a
-setting's shortcut opens the palette on its choices or its box. The window search (**Ctrl + Alt + T**) is a box
-of its own, over the group's tabs or every window.
+setting's shortcut opens the palette on its choices or its box. The window search (**Ctrl + Alt + T**) and group search (**Ctrl + Alt + G**) are boxes
+of their own: Switch windows searches the group's tabs or every window, and Switch groups lists open groups (with **Alt + Enter** to bind a global shortcut to a whole group).
 
-Searching works the same in both boxes:
+Searching works the same in all three boxes:
 
 - Type words in any order; each can be part of a name, an app or a word a command is known
   by, so `color tab` finds **Tab color…** and `merge` finds **Group this app**.
@@ -142,11 +144,13 @@ Run the same commands from PowerShell in the folder containing `WindowTabs.exe`:
 .\WindowTabs.exe --workspace "Project A"
 .\WindowTabs.exe --group "C:\Program Files\App\app.exe" notepad.exe
 .\WindowTabs.exe --commands
+.\WindowTabs.exe --workspaces
 ```
 
 `--group` starts the programs and puts the windows they open into one group, and
 `--workspace` restores a saved workspace; either also starts WindowTabs when it is not
-running. `--commands` lists every command with its id.
+running. `--commands` lists every command with its id, and `--workspaces` lists every saved
+workspace name.
 
 ## Settings and updates
 

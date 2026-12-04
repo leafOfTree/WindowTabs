@@ -93,6 +93,7 @@ type SettingsRec = {
     enableMiddleClickClose: bool
     /// A picture of a tab's window while the pointer rests on the tab.
     tabHoverPreview: bool
+    groupEditorPreviews: bool
     /// While a full-screen app is in front, shortcuts let go of their keys and notices wait.
     pauseInFullScreen: bool
     /// The Support page's charts: a reading every five seconds in the background, kept in memory.
@@ -154,10 +155,16 @@ type IManagerView =
     /// Opens the window on the page of a setting, scrolled to it, as choosing it in the search does.
     abstract member showSetting : string -> unit
 
-/// Which rows the palette lists: the active group's tabs, every window, or one of its pages.
+/// What has a shortcut key already: its name, its settings key for a command or a key of the
+/// lists, and how to take the key from it, and give it back when the key cannot be taken.
+type ShortcutHolder = { name:string; key:string; release:unit -> unit; restore:unit -> unit }
+
+/// Which rows the palette lists: the active group's tabs, every window, every group, or one of its pages.
 type PaletteScope =
     | GroupTabs
     | AllTabs
+    /// Open window groups, to switch to or bind a shortcut to.
+    | GroupScope
     /// The commands and the settings, as one list.
     | ActionScope
 
@@ -172,6 +179,8 @@ type IProgram =
     abstract member shutdown : unit -> unit
     abstract member setWindowNameOverride : (IntPtr * Option<string>) -> unit
     abstract member getWindowNameOverride : IntPtr -> Option<string>
+    abstract member getTabIcon : IntPtr -> string option
+    abstract member setTabIcon : IntPtr * string option -> unit
     abstract member getTabColorOverride : IntPtr -> TabColorChoice option
     abstract member setTabColorOverride : (IntPtr * TabColorChoice option) -> unit
     abstract member getTabColor : IntPtr * IntPtr list -> TabColorChoice option
@@ -232,6 +241,13 @@ type IProgram =
     /// Gives a window its key, or with a code of 0 takes it away; false when another program
     /// holds the key.
     abstract member setWindowShortcut : WindowShortcut -> bool
+    /// The keys given to groups from Switch groups.
+    abstract member groupShortcuts : unit -> GroupShortcut list
+    /// Gives a group its key, or with a code of 0 takes it away; false when another program
+    /// holds the key.
+    abstract member setGroupShortcut : GroupShortcut -> bool
+    /// The window or group shortcut currently holding `code`, if any, releasing only that single key.
+    abstract member shortcutHolder : int -> ShortcutHolder option
 
 /// Whether a group set to combine its taskbar icons has its one button, and if not, why its
 /// windows keep their own: else the setting looked on while nothing was combined.
@@ -274,6 +290,7 @@ type GroupCommand =
     /// The strip's order: the windows named, in that order, then any not named in the order
     /// they had; the pinned ones kept first either way.
     | SetTabOrder of IntPtr list
+    | SetTabIcon of IntPtr * string option
     | SetTabColor of IntPtr * TabColorChoice option
     | SetTabPinned of IntPtr * bool
     | ToggleIconsOnly

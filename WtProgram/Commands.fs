@@ -73,10 +73,6 @@ type Command = {
     chooses:bool
     run:IntPtr -> CommandOutcome }
 
-/// What has a shortcut key already: its name, its settings key for a command or a key of the
-/// lists, and how to take the key from it, and give it back when the key cannot be taken.
-type ShortcutHolder = { name:string; key:string; release:unit -> unit; restore:unit -> unit }
-
 /// What a setting's row in the palette does, which its own shortcut does too: its values listed
 /// to pick from, a value typed, a colour picked, or its page opened.
 module SettingRows =
@@ -414,12 +410,27 @@ module Commands =
               let current = Services.settings.getValue key :?> bool
               Services.settings.setValue(key,box (not current)))
           with listed=false }
+    let private iconChoices hwnd title restore current apply =
+        let pick (path,label) = choice label (if current=Some path then tr Strings.TabMenu.currentIcon else "") (fun () -> apply (Some path))
+        let section label entries = { choice (tr label) "" ignore with concealed=false; run=fun () -> Choose(List.map pick entries) }
+        [ section Strings.TabMenu.systemTabIcons (TabIconChoices.windows |> List.map(fun (path,label) -> path,tr label))
+          section Strings.TabMenu.commonTabIcons (TabIconChoices.common |> List.map(fun (path,label,_,_) -> path,tr label))
+          let applications = TabIconChoices.applications()
+          if not applications.IsEmpty then section Strings.TabMenu.appTabIcons applications
+          let recent = TabIconChoices.recent Services.settings.root |> List.filter IO.File.Exists |> List.map(fun path -> path,IO.Path.GetFileName path)
+          if not recent.IsEmpty then section Strings.TabMenu.recentTabIcons recent
+          choice (tr Strings.TabMenu.chooseTabIconFile) "" (fun () ->
+              TabIconPicker.chooseFor title {new System.Windows.Forms.IWin32Window with member _.Handle=hwnd}
+                  apply)
+          choice (tr restore) "" (fun () -> apply None) ]
+
     let all : Command list = [
         fromCatalog "next-tab" TabCommands hasOtherTabs (onGroup(fun g -> g.switchWindow(true,false)))
         fromCatalog "previous-tab" TabCommands hasOtherTabs (onGroup(fun g -> g.switchWindow(false,false)))
         fromCatalog "last-used-tab" TabCommands hasOtherTabs (onGroup(fun g -> g.switchToLastActive false))
         // Opened over any window, so their keys are held everywhere.
         { fromCatalog "search-tabs" TabCommands always (fun _ -> Services.program.toggleSearch None) with scope=Everywhere }
+        { fromCatalog "switch-groups" TabCommands always (fun _ -> Services.program.toggleSearch (Some GroupScope)) with scope=Everywhere }
         { fromCatalog "command-palette" TabCommands always (fun _ -> Services.program.toggleSearch (Some ActionScope)) with scope=Everywhere }
         fromCatalog "new-tab" TabCommands hasGroup (fun hwnd -> Services.program.newTab hwnd)
         // As the tab menu's Close: the window of the tab in front, and only a tab's.
@@ -472,6 +483,14 @@ module Commands =
               if canRememberGroupColor hwnd then
                   yield choice (tr Strings.Settings.rememberGroupColor) (if (Services.program.getGroupColor hwnd).IsSome then "✓" else "") (fun () -> rememberGroupColor hwnd)
               yield choice (tr Strings.Settings.clearTabColor) "" (fun () -> clearTabColor hwnd) ])
+        choosing "tab-icon" Strings.Commands.tabIcon TabCommands hasGroup (fun hwnd ->
+            iconChoices hwnd Strings.TabMenu.tabIcon Strings.TabMenu.restoreTabIcon (Services.program.getTabIcon hwnd)
+                (fun path -> onTab (fun g hwnd -> g.run(SetTabIcon(hwnd,path))) hwnd))
+        plain "change-tab-icon" Strings.Commands.changeTabIcon TabCommands hasGroup (onTab(fun group hwnd ->
+            TabIconPicker.choose {new System.Windows.Forms.IWin32Window with member _.Handle=hwnd}
+                (fun path -> group.run(SetTabIcon(hwnd,path)))))
+        plain "restore-tab-icon" Strings.Commands.restoreTabIcon TabCommands (fun hwnd -> hasGroup hwnd && (Services.program.getTabIcon hwnd).IsSome)
+            (onTab (fun g hwnd -> g.run(SetTabIcon(hwnd,None))))
         plain "custom-tab-color" Strings.Commands.customTabColor TabCommands hasGroup customTabColor
         plain "remember-tab-color" Strings.Commands.rememberTabColor TabCommands canRememberTabColor rememberTabColor
         plain "remember-group-color" Strings.Commands.rememberGroupColor TabCommands canRememberGroupColor rememberGroupColor
@@ -484,7 +503,7 @@ module Commands =
               match Services.tryGet<ISplitPanePicker>() with
               | Some picker when not entries.IsEmpty ->
                   let mutable target : IGroup option = None
-                  picker.showForMerge(owner,prompt,entries,fun hwnd ->
+                  picker.showForMerge(owner,prompt,tr Strings.TabMenu.createGroupCount,entries,fun hwnd ->
                       if WinUserApi.IsWindow hwnd then
                           let group =
                               match target with
@@ -497,6 +516,8 @@ module Commands =
                           Services.desktop.addExistingWindow(group.hwnd,hwnd))
               | Some _ -> Notice.show prompt (tr Strings.TabMenu.splitNoWindows)
               | None -> ()) with scope=Everywhere }
+        { plain "close-windows" { caption=Strings.TabMenu.closeWindows; description=Strings.TabMenu.closeWindows; keywords=Strings.Commands.closeAllTabs.keywords } TabCommands always (fun owner ->
+              Services.tryGet<IWindowClosePicker>() |> Option.iter(fun picker -> picker.show(owner,Services.program.windowCandidates None))) with scope=Everywhere }
         plain "add-existing-window" Strings.Commands.addExisting GroupCommands hasGroup (onGroup(fun g -> g.run AddExistingWindow))
         plain "sort-tabs" Strings.Commands.sortTabs TabCommands hasOtherTabs (onGroup(fun g -> g.run SortTabs))
         plain "close-other-tabs" Strings.Commands.closeOtherTabs TabCommands hasOtherTabs (onTab(fun g hwnd -> g.run(CloseOtherTabs hwnd)))
@@ -592,10 +613,9 @@ module Commands =
               | _ -> ()))
           with state=fun hwnd -> if hasGroup hwnd then Some(combinesIcons hwnd) else None }
         // Only a group with combined icons has a taskbar button of its own to change.
-        plain "change-group-icon" Strings.Commands.changeGroupIcon GroupCommands combinesIcons (fun hwnd ->
-            use dialog = new System.Windows.Forms.OpenFileDialog(Title=tr Strings.TabMenu.changeTaskbarIcon,
-                                                                 Filter=Localization.plain Strings.TabMenu.taskbarIconFiles,CheckFileExists=true)
-            if dialog.ShowDialog()=System.Windows.Forms.DialogResult.OK then Services.program.setGroupIcon(hwnd,Some dialog.FileName))
+        choosing "change-group-icon" Strings.Commands.changeGroupIcon GroupCommands combinesIcons (fun hwnd ->
+            iconChoices hwnd Strings.TabMenu.taskbarIcon Strings.TabMenu.restoreTaskbarIcon (Services.program.groupIcon hwnd)
+                (fun path -> Services.program.setGroupIcon(hwnd,path)))
         plain "restore-group-icon" Strings.Commands.restoreGroupIcon GroupCommands combinesIcons (fun hwnd -> Services.program.setGroupIcon(hwnd,None))
         // The app's own switches: each shows whether it is on for the app in front, with or
         // without tabs, so their keys are held everywhere.
@@ -726,3 +746,9 @@ module Commands =
             listKeys |> List.tryFind(fun k -> k<>key && getHotKey k=code) |> Option.bind(fun other ->
                 listKeyName other |> Option.map(fun name ->
                     { name=name; key=other; release=(fun () -> setListKey other 0); restore=(fun () -> setListKey other code) }))
+    /// Any holder of `code` besides `key`, including shortcuts bound to windows or groups.
+    let anyHolderOf key code =
+        match holderOf Services.program.getHotKey Services.program.setHotKey Services.settings.setHotKey key code with
+        | Some holder -> Some holder
+        | None when code=0 -> None
+        | None -> Services.program.shortcutHolder code

@@ -351,6 +351,10 @@ preserves the working shortcut and does not persist the rejected value. While an
 records (`ShortcutRecording`), every hotkey is released, as Windows would otherwise hand a
 registered key to the program before the box saw it and run its command; they are registered
 again as the last recording ends, before the recorded key is taken.
+While a shortcut box has focus and records, a temporary keyboard hook detects chords
+already registered elsewhere before Windows dispatches them. A brief registration probe
+distinguishes a conflict from an ordinary key; only conflicts are swallowed and reported
+on the next UI turn. Ending recording disposes the hook and invalidates queued notices.
 
 Each command has a scope (`CommandScope`): a tab, group or split command's key is held only
 while the command is `enabled` for the window in front, one with tabs, and more than one for
@@ -502,6 +506,21 @@ already in progress. Generation checks discard queued stale results, and stale n
 trees release their owned icons. Closing the view cancels its worker.
 
 ## Settings and diagnostics
+
+The group editor's `groupEditorPreviews` preference is shared with the command
+palette through `SettingsCatalog`. Adjacent preview groups that fit within half
+the available width share a line without reordering groups. Larger groups use the
+full width. Expanding a group keeps both preview bands and all cards in their
+original positions. A separate full-width content panel opens below their shared
+line, pushing only subsequent lines down without changing draft order. Preview
+drags only show a destination until release, so changing membership cannot resize
+or remove a drop target mid-drag. Preview cards wrap in the existing tab order
+and preserve the draft, expanded split and scroll anchor when toggled. Only visible
+cards register DWM thumbnails; their source rectangles are clipped with the viewport
+so scrolling does not distort the image. Hovering never opens a separate window
+preview. Clicking a card expands or collapses the split editor with a short
+transition; subsequent rows and their inline thumbnails move together while the
+selected row's cards stay in place. Closing releases all DWM registrations.
 
 Taskbar button visibility is remembered per HWND, so unchanged z-order
 notifications do not repeatedly call Explorer to add or delete a button.
@@ -682,3 +701,17 @@ While a themed menu is open, its group STA owns a low-level mouse hook so clicks
 in other processes dismiss it too. The hook posts dismissal to the menu thread,
 always passes input through, and is removed on close or disposal. Hit testing
 includes visible submenus and their rounded regions.
+
+Custom tab icons use the same window lifetime validation and persistence as names
+and colours. The main STA publishes immutable path snapshots; each group owns its
+custom icons and disposes them when replaced, removed, or shut down. The custom
+picture keeps its full size; the renderer adds the original app icon as a bottom-right
+badge with its own overflow space. File loading is shared
+with taskbar icons; missing files fall back to the original. The tab menu and command
+palette share the picker and group command, including restoring the original icon.
+The taskbar icon picker uses the same categories and file validation. Stable `builtin:`
+IDs select Windows stock icons or coloured system-font symbols; file paths select
+custom images. `recentTabIcons` retains ten case-insensitively unique file paths,
+shared between tab and taskbar choices. Restoring an icon is an action; the selected
+choice is labelled Current without covering its preview. Common menu symbols use
+contrast-adjusted colours, or the system menu foreground in high contrast.
