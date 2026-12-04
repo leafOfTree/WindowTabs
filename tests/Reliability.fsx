@@ -770,6 +770,23 @@ let main() =
                    Strings.Notices.restored 2 1; Strings.Notices.saved 2; Strings.Diagnostics.groupsMeaning] do
         check (Localization.all sample |> List.forall (fun label -> not (label.Contains "Windows")))
               ("Window counts and group descriptions must use the common noun for a window: "+sample.en)
+    check (Strings.AppRules.addGroup.zhHant="新增群組" &&
+           Strings.AppRules.noGroups.zhHant.Contains("「"+Strings.AppRules.addGroup.zhHant+"」"))
+          "Traditional Chinese empty-state help must quote the Add group button"
+    for count,windows,groups in [1,"نافذة واحدة","مجموعة واحدة"; 2,"نافذتان","مجموعتان"
+                                 3,"3 نوافذ","3 مجموعات"; 11,"11 نافذة","11 مجموعة"] do
+        check ((windowCount count).ar=windows) "Incorrect Arabic window count"
+        check ((Strings.GroupEditor.summary count 2).ar=sprintf "عدد المجموعات: %d، عدد النوافذ: 2" count)
+              "Incorrect Arabic group summary"
+        let edits = sprintf "نُقلت %s، فُصلت %s، أُنشئت %s، أُغلقت %s" windows windows groups windows
+        check ((Strings.GroupEditor.applied count count count count).ar=edits)
+              "Incorrect Arabic counts after editing groups"
+        check ((Strings.Notices.saved count).ar=sprintf "تم الحفظ (عدد النوافذ: %d)" count)
+              "Incorrect Arabic saved window count"
+        check ((Strings.Notices.restored count 0).ar="استُعيدت "+windows &&
+               (Strings.Notices.restored 2 count).ar=sprintf "استُعيدت نافذتان، عدد النوافذ التي لم يُعثر عليها: %d" count)
+              "Incorrect Arabic restored or missing window count"
+    check ((Strings.GroupEditor.applied 0 0 2 0).ar="أُنشئت مجموعتان") "Arabic group edits must omit zero counts"
     let missingSuffixes count =
         let text = Strings.Notices.restored 2 count
         [text.es; text.fr; text.pt; text.it] |> List.map (fun value -> value.Split(',') |> Array.last)

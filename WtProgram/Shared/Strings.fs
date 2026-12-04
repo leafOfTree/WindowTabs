@@ -5945,6 +5945,16 @@ module Strings =
     /// What letting go of a dragged tab here would do, on the preview.
     /// Notices: a bold title naming what is restored or saved (the last session, or a workspace
     /// by its name), and below it what is happening to it.
+    let private arabicCount singular dual plural count =
+        match count with
+        | 1 -> singular + " واحدة"
+        | 2 -> dual
+        | n when n >= 3 && n <= 10 -> sprintf "%d %s" n plural
+        | n -> sprintf "%d %s" n singular
+
+    let private arabicWindows = arabicCount "نافذة" "نافذتان" "نوافذ"
+    let private arabicGroups = arabicCount "مجموعة" "مجموعتان" "مجموعات"
+
     module Notices =
         let lastSession = { en="Last session"; zh="上次会话"; zhHant="上次工作階段";
                             es="Última sesión";
@@ -6018,7 +6028,7 @@ module Strings =
               th=(sprintf "คืนค่า %d หน้าต่างแล้ว" restored)+(if missing=0 then "" else sprintf ", ไม่พบ %d" missing);
               uk=(if restored=1 then "Відновлено 1 вікно" else sprintf "Відновлено вікон: %d" restored)+(if missing=0 then "" else sprintf ", не знайдено: %d" missing);
               ja=(sprintf "%d 個のウィンドウを復元しました" restored)+(if missing=0 then "" else sprintf "（%d 個は見つかりません）" missing)
-              ar=(sprintf "تمت استعادة %d نافذة" restored)+(if missing=0 then "" else sprintf "، %d غير موجودة" missing)
+              ar=("استُعيدت " + arabicWindows restored) + (if missing=0 then "" else sprintf "، عدد النوافذ التي لم يُعثر عليها: %d" missing)
               ko=(sprintf "창 %d개를 복원했습니다" restored)+(if missing=0 then "" else sprintf "(%d개는 찾지 못함)" missing) }
         /// An error notice, with the reason the system gave.
         let restoreFailed reason =
@@ -6074,7 +6084,7 @@ module Strings =
               th=(sprintf "บันทึกพร้อม %d หน้าต่างแล้ว" windows);
               uk=(if windows=1 then "Збережено (1 вікно)" else sprintf "Збережено (вікон: %d)" windows);
               ja=sprintf "保存しました（ウィンドウ %d 個）" windows
-              ar=sprintf "تم الحفظ (%d نافذة)" windows
+              ar=sprintf "تم الحفظ (عدد النوافذ: %d)" windows
               ko=sprintf "저장했습니다(창 %d개)" windows }
         let deleted = { en="Deleted"; zh="已删除"; zhHant="已刪除";
                         es="Eliminado";
@@ -9297,7 +9307,7 @@ module Strings =
               nl=(if count=1 then "1 venster" else sprintf "%d vensters" count);
               th=(sprintf "%d หน้าต่าง" count);
               uk=(slavic "вікно" "вікна" "вікон");
-              ja=sprintf "%d 個のウィンドウ" count; ar=(match count with 1 -> "نافذة واحدة" | 2 -> "نافذتان" | n when n>=3 && n<=10 -> sprintf "%d نوافذ" n | n -> sprintf "%d نافذة" n); ko=sprintf "창 %d개" count }
+              ja=sprintf "%d 個のウィンドウ" count; ar=arabicWindows count; ko=sprintf "창 %d개" count }
         let save = { en="Save"; zh="保存"; zhHant="儲存";
                      es="Guardar";
                      fr="Enregistrer";
@@ -9422,7 +9432,10 @@ module Strings =
                               (if made=0 then "" else sprintf "створено груп: %d" made)
                               (if closed=0 then "" else sprintf "закрито вікон: %d" closed) ];
               ja=parts "。" [ (if moved=0 then "" else sprintf "%d 個のウィンドウを移動しました" moved); (if detached=0 then "" else sprintf "%d 個のウィンドウを外しました" detached); (if made=0 then "" else sprintf "%d 個のグループを作成しました" made); (if closed=0 then "" else sprintf "%d 個のウィンドウを閉じました" closed) ]
-              ar=parts "، " [ (if moved=0 then "" else sprintf "نُقلت %d نافذة" moved); (if detached=0 then "" else sprintf "أُخرجت %d نافذة" detached); (if made=0 then "" else sprintf "أُنشئت %d مجموعة" made); (if closed=0 then "" else sprintf "أُغلقت %d نافذة" closed) ]
+              ar=String.concat "، " [ if moved<>0 then yield "نُقلت " + arabicWindows moved
+                                      if detached<>0 then yield "فُصلت " + arabicWindows detached
+                                      if made<>0 then yield "أُنشئت " + arabicGroups made
+                                      if closed<>0 then yield "أُغلقت " + arabicWindows closed ]
               ko=parts ". " [ (if moved=0 then "" else sprintf "창 %d개를 이동했습니다" moved); (if detached=0 then "" else sprintf "창 %d개를 그룹에서 분리했습니다" detached); (if made=0 then "" else sprintf "그룹 %d개를 만들었습니다" made); (if closed=0 then "" else sprintf "창 %d개를 닫았습니다" closed) ] }
         let nothingChanged = { en="Nothing changed."; zh="没有改动。"; zhHant="沒有改動。";
                                es="Nada cambió.";
@@ -9524,7 +9537,7 @@ module Strings =
               th=sprintf "%d กลุ่ม, %d หน้าต่าง" groups windows;
               uk=sprintf "%s, %s" (slavic groups "група" "групи" "груп") (slavic windows "вікно" "вікна" "вікон");
               ja=sprintf "グループ %d、ウィンドウ %d" groups windows
-              ar=sprintf "%d مجموعة، %d نافذة" groups windows
+              ar=sprintf "عدد المجموعات: %d، عدد النوافذ: %d" groups windows
               ko=sprintf "그룹 %d개, 창 %d개" groups windows }
         /// The bin's label, and what it says while empty.
         let closeBin = { en="Close on save"; zh="保存时关闭"; zhHant="儲存時關閉";
@@ -11294,7 +11307,7 @@ module Strings =
                              th="แอปพลิเคชัน";
                              uk="Програми";
                              ja="アプリ"; ar="التطبيقات"; ko="앱" }
-        let addGroup = { en="Add group"; zh="添加组"; zhHant="新增組";
+        let addGroup = { en="Add group"; zh="添加组"; zhHant="新增群組";
                          es="Añadir grupo";
                          fr="Ajouter un groupe";
                          de="Gruppe hinzufügen";
