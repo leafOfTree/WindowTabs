@@ -1,4 +1,4 @@
-namespace Bemo
+﻿namespace Bemo
 
 /// Caption, description and extra search words (synonyms not already in the caption or
 /// description) of one entry in SettingsCatalog.
@@ -2446,7 +2446,7 @@ module Strings =
                           th="แป้นพิมพ์ลัด";
                           uk="Сполучення клавіш";
                           ja="ショートカット"; ar="الاختصارات"; ko="단축키" }
-        let appRules = { en="App rules"; zh="应用规则"; zhHant="應用規則";
+        let appRules = { en="App rules"; zh="应用规则"; zhHant="應用程式規則";
                          es="Reglas de aplicaciones";
                          fr="Règles des applications";
                          de="Anwendungsregeln";
@@ -2466,7 +2466,7 @@ module Strings =
                            es="Espacios de trabajo";
                            fr="Espaces de travail";
                            de="Arbeitsbereiche";
-                           pt="Áreas de trabalho";
+                           pt="Espaços de trabalho";
                            it="Aree di lavoro";
                            ru="Рабочие пространства";
                            hi="कार्यस्थान";
@@ -2750,7 +2750,7 @@ module Strings =
                                // One line beside the choice, which says whether apps are started.
                                description={ en="Puts windows back into their groups, places and splits."
                                              zh="将窗口放回原来的分组、位置和分屏。"
-                                             zhHant="將視窗放回原來的分組、位置和分割檢視。";
+                                             zhHant="將視窗放回原來的群組、位置和分割檢視。";
                                              es="Restaura los grupos, las posiciones y las vistas divididas de las ventanas.";
                                              fr="Rétablit les groupes, les positions et les vues fractionnées des fenêtres.";
                                              de="Stellt Fenstergruppen, Fensterpositionen und geteilte Ansichten wieder her.";
@@ -4039,7 +4039,7 @@ module Strings =
                                             de="Speichert die aktuellen Fenstergruppen und Fensterpositionen als neuen Arbeitsbereich.";
                                             pt="Salva os grupos e as posições das janelas atuais em um novo espaço de trabalho.";
                                             it="Salva i gruppi e le posizioni delle finestre in una nuova area di lavoro.";
-                                            ru="Сохранить текущие группы и расположение окон в новой рабочей области.";
+                                            ru="Сохранить текущие группы и расположение окон в новом рабочем пространстве.";
                                             hi="विंडो के मौजूदा समूह और उनकी स्थितियाँ एक नए कार्यस्थान में सहेजें।";
                                             id="Simpan grup dan posisi jendela saat ini sebagai ruang kerja baru.";
                                             vi="Lưu các nhóm và vị trí cửa sổ hiện tại thành một không gian làm việc mới.";
@@ -4047,7 +4047,7 @@ module Strings =
                                             pl="Zapisuje bieżące grupy i położenie okien jako nowy obszar roboczy.";
                                             nl="Sla de huidige venstergroepen en vensterposities op als een nieuwe werkruimte.";
                                             th="บันทึกกลุ่มและตำแหน่งหน้าต่างปัจจุบันเป็นพื้นที่ทำงานใหม่";
-                                            uk="Зберегти поточні групи та розташування вікон у новій робочій області.";
+                                            uk="Зберегти поточні групи та розташування вікон у новому робочому просторі.";
                                             ja="現在のウィンドウのグループと配置を新しいワークスペースとして保存します。"
                                             ar="يحفظ مجموعات النوافذ الحالية ومواضعها في مساحة عمل جديدة."
                                             ko="현재 창 그룹과 창 위치를 새 작업 공간으로 저장합니다." }
@@ -4056,7 +4056,7 @@ module Strings =
                                            es="Restaurar espacio de trabajo";
                                            fr="Restaurer l’espace de travail";
                                            de="Arbeitsbereich wiederherstellen";
-                                           pt="Restaurar área de trabalho";
+                                           pt="Restaurar espaço de trabalho";
                                            it="Ripristina area di lavoro";
                                            ru="Восстановить рабочее пространство";
                                            hi="कार्यस्थान पुनर्स्थापित करें";
@@ -4070,14 +4070,14 @@ module Strings =
                                            ja="ワークスペースを復元"; ar="استعادة مساحة العمل"; ko="작업 공간 복원" }
                                  description={ en="Restores the workspace last saved or restored."
                                                zh="恢复最近一次保存或恢复的工作区。"
-                                               zhHant="恢復最近一次儲存或恢復的工作區。";
+                                               zhHant="還原最近一次儲存或還原的工作區。";
                                                es="Restaura el último espacio de trabajo guardado o restaurado.";
                                                fr="Restaure le dernier espace de travail enregistré ou restauré.";
                                                de="Stellt den zuletzt gespeicherten oder wiederhergestellten Arbeitsbereich wieder her.";
                                                pt="Restaura o último espaço de trabalho salvo ou restaurado.";
-                                               it="Ripristina l’ultimo spazio di lavoro salvato o ripristinato.";
+                                               it="Ripristina l’ultima area di lavoro salvata o ripristinata.";
                                                ru="Восстанавливает последнее сохранённое или восстановленное рабочее пространство.";
-                                               hi="अंतिम बार सहेजे या बहाल किए गए कार्यक्षेत्र को बहाल करता है।";
+                                               hi="अंतिम बार सहेजे या बहाल किए गए कार्यस्थान को बहाल करता है।";
                                                id="Memulihkan ruang kerja yang terakhir disimpan atau dipulihkan.";
                                                vi="Khôi phục không gian làm việc được lưu hoặc khôi phục gần nhất.";
                                                tr="En son kaydedilen veya geri yüklenen çalışma alanını geri yükler.";
@@ -4105,7 +4105,7 @@ module Strings =
                                    th="มุมมองแบบแบ่ง บานหน้าต่าง";
                                    uk="розділений вигляд панель";
                                    ja="分割 ペイン"; ar="عرض مقسّم جزء"; ko="분할 보기 창 영역" }
-        let editGroups = { caption={ en="Edit groups…"; zh="编辑分组…"; zhHant="編輯分組…";
+        let editGroups = { caption={ en="Edit groups…"; zh="编辑分组…"; zhHant="編輯群組…";
                                      es="Editar grupos…";
                                      fr="Modifier les groupes…";
                                      de="Gruppen bearbeiten…";
@@ -4123,7 +4123,7 @@ module Strings =
                                      ja="グループを編集…"; ar="تحرير المجموعات…"; ko="그룹 편집…" }
                            description={ en="A picture of the group in front to rearrange its tabs and panes, applied when saved."
                                          zh="以图示方式编辑当前分组的标签和窗格，保存后一次性生效。"
-                                         zhHant="以圖示方式編輯目前分組的分頁和窗格，儲存後一次性生效。";
+                                         zhHant="以圖示方式編輯目前群組的分頁和窗格，儲存後一次性生效。";
                                          es="Muestra el grupo activo para reorganizar sus pestañas y paneles; los cambios se aplican al guardar.";
                                          fr="Affiche le groupe actif pour réorganiser ses onglets et volets ; les modifications s’appliquent à l’enregistrement.";
                                          de="Zeigt die aktive Gruppe zum Neuordnen ihrer Tabs und Bereiche; Änderungen werden beim Speichern übernommen.";
@@ -5004,7 +5004,7 @@ module Strings =
                                       ja="Shift + スクロールでタブを切り替え"; ar="التبديل بين علامات التبويب باستخدام Shift والتمرير"; ko="Shift + 스크롤로 탭 전환" }
                             description={ en="Works anywhere over a grouped window. Over the tab bar, Shift isn't needed."
                                           zh="在分组窗口的任意位置均可使用；在标签栏上滚动时无需按 Shift。"
-                                          zhHant="在分組視窗的任意位置均可使用；在分頁列上滾動時無需按 Shift。";
+                                          zhHant="在群組視窗的任意位置均可使用；在分頁列上滾動時無需按 Shift。";
                                           es="Funciona en cualquier parte de una ventana agrupada. Sobre la barra de pestañas no hace falta Mayús.";
                                           fr="Fonctionne partout sur une fenêtre groupée. Sur la barre d’onglets, la touche Maj n’est pas nécessaire.";
                                           de="Funktioniert überall über einem gruppierten Fenster. Über der Tableiste ist die Umschalttaste nicht erforderlich.";
@@ -5914,9 +5914,9 @@ module Strings =
                                             fr="Redémarre ensuite. Les règles d’application et les espaces de travail peuvent être conservés.";
                                             de="Startet danach neu. App-Regeln und Arbeitsbereiche können beibehalten werden.";
                                             pt="Reinicia em seguida. Regras de aplicativos e espaços de trabalho podem ser mantidos.";
-                                            it="Poi si riavvia. Le regole delle app e gli spazi di lavoro possono essere conservati.";
+                                            it="Poi si riavvia. Le regole delle app e le aree di lavoro possono essere conservate.";
                                             ru="Затем приложение перезапустится. Правила приложений и рабочие пространства можно сохранить.";
-                                            hi="इसके बाद पुनः प्रारंभ होगा। ऐप नियम और कार्यक्षेत्र सुरक्षित रखे जा सकते हैं।";
+                                            hi="इसके बाद पुनः प्रारंभ होगा। ऐप नियम और कार्यस्थान सुरक्षित रखे जा सकते हैं।";
                                             id="Lalu mulai ulang. Aturan aplikasi dan ruang kerja dapat dipertahankan.";
                                             vi="Sau đó khởi động lại. Quy tắc ứng dụng và không gian làm việc có thể được giữ lại.";
                                             tr="Ardından yeniden başlatılır. Uygulama kuralları ve çalışma alanları korunabilir.";
@@ -7346,7 +7346,7 @@ module Strings =
                       th="มีการใช้แป้นพิมพ์ลัดนี้อยู่แล้ว";
                       uk="Це сполучення клавіш уже використовується";
                       ja="ショートカットは使用中です"; ar="اختصار لوحة المفاتيح هذا مستخدم بالفعل"; ko="이미 사용 중인 단축키" }
-        let inUseByAnotherApp = { en="Shortcut is used by another application"; zh="快捷键已被其他应用占用"; zhHant="快速鍵已被其他應用佔用";
+        let inUseByAnotherApp = { en="Shortcut is used by another application"; zh="快捷键已被其他应用占用"; zhHant="快速鍵已被其他應用程式佔用";
                                   es="Otra aplicación usa este atajo";
                                   fr="Une autre application utilise ce raccourci";
                                   de="Eine andere Anwendung verwendet dieses Tastenkürzel";
@@ -7684,7 +7684,7 @@ module Strings =
                                             ja="手前のタブとその次のタブを左右に並べます。"; ar="يعرض علامة التبويب النشطة والتالية لها جنبًا إلى جنب."; ko="현재 탭과 그다음 탭을 나란히 놓습니다." }
                               keywords=splitWords }
         let splitEnd = { caption=TabMenu.splitMerge
-                         description={ en="Every window becomes a tab again."; zh="所有窗口恢复为标签。"; zhHant="所有視窗都會恢復為分頁。";
+                         description={ en="Every window becomes a tab again."; zh="所有窗口恢复为标签。"; zhHant="所有視窗都會還原為分頁。";
                                        es="Todas las ventanas vuelven a mostrarse como pestañas.";
                                        fr="Chaque fenêtre redevient un onglet.";
                                        de="Alle Fenster werden wieder als Tabs angezeigt.";
@@ -8949,7 +8949,7 @@ module Strings =
                                                 es="Restaurar espacio de trabajo…";
                                                 fr="Restaurer l’espace de travail…";
                                                 de="Arbeitsbereich wiederherstellen…";
-                                                pt="Restaurar área de trabalho…";
+                                                pt="Restaurar espaço de trabalho…";
                                                 it="Ripristina area di lavoro…";
                                                 ru="Восстановить рабочее пространство…";
                                                 hi="कार्यस्थान पुनर्स्थापित करें…";
@@ -8965,7 +8965,7 @@ module Strings =
                                                     es="Muestra los espacios de trabajo guardados.";
                                                     fr="Affiche les espaces de travail enregistrés.";
                                                     de="Listet gespeicherte Arbeitsbereiche auf.";
-                                                    pt="Lista as áreas de trabalho salvas.";
+                                                    pt="Lista os espaços de trabalho salvos.";
                                                     it="Elenca le aree di lavoro salvate.";
                                                     ru="Показывает сохранённые рабочие пространства.";
                                                     hi="सहेजे गए कार्यस्थान दिखाता है।";
@@ -8997,7 +8997,7 @@ module Strings =
                                           es="Eliminar espacio de trabajo…";
                                           fr="Supprimer un espace de travail…";
                                           de="Arbeitsbereich löschen…";
-                                          pt="Excluir área de trabalho…";
+                                          pt="Excluir espaço de trabalho…";
                                           it="Elimina area di lavoro…";
                                           ru="Удалить рабочее пространство…";
                                           hi="कार्यस्थान हटाएँ…";
@@ -9013,7 +9013,7 @@ module Strings =
                                               es="Muestra los espacios de trabajo guardados para que elijas cuál eliminar.";
                                               fr="Affiche les espaces de travail enregistrés pour choisir celui à supprimer.";
                                               de="Zeigt die gespeicherten Arbeitsbereiche zur Auswahl des zu löschenden Arbeitsbereichs an.";
-                                              pt="Lista as áreas de trabalho salvas para você escolher qual excluir.";
+                                              pt="Lista os espaços de trabalho salvos para você escolher qual excluir.";
                                               it="Elenca le aree di lavoro salvate per scegliere quella da eliminare.";
                                               ru="Показывает сохранённые рабочие пространства для выбора удаляемого.";
                                               hi="सहेजे गए कार्यस्थान दिखाता है, ताकि आप चुन सकें कि किसे हटाना है।";
@@ -9110,7 +9110,7 @@ module Strings =
                          uk="відкрити сторінка";
                          ja="開く ページ"; ar="فتح صفحة"; ko="열기 페이지" } }
         let exit = { caption=Tray.exit
-                     description={ en="Every window gets its own frame back."; zh="所有窗口恢复各自的边框。"; zhHant="所有視窗恢復各自的邊框。";
+                     description={ en="Every window gets its own frame back."; zh="所有窗口恢复各自的边框。"; zhHant="所有視窗還原各自的邊框。";
                                    es="Cada ventana recupera su propio marco.";
                                    fr="Chaque fenêtre retrouve son propre cadre.";
                                    de="Jedes Fenster erhält seinen eigenen Rahmen zurück.";
@@ -9211,7 +9211,7 @@ module Strings =
                          uk="Попередній перегляд вікон";
                          ja="ウィンドウのプレビュー"; ar="معاينات النوافذ"; ko="창 미리 보기" }
         let previewSetting = {
-            caption={ en="Window previews in Edit groups"; zh="编辑分组中的窗口预览"; zhHant="編輯分組中的視窗預覽";
+            caption={ en="Window previews in Edit groups"; zh="编辑分组中的窗口预览"; zhHant="編輯群組中的視窗預覽";
                       es="Vistas previas de ventanas al editar grupos";
                       fr="Aperçus des fenêtres dans l’éditeur de groupes";
                       de="Fenstervorschauen im Gruppeneditor";
@@ -9227,7 +9227,7 @@ module Strings =
                       th="ตัวอย่างหน้าต่างในแก้ไขกลุ่ม";
                       uk="Попередній перегляд вікон у редакторі груп";
                       ja="グループ編集のウィンドウプレビュー"; ar="معاينات النوافذ في محرر المجموعات"; ko="그룹 편집에서 창 미리 보기" }
-            description={ en="Show wrapping preview cards in the group editor."; zh="在分组编辑器中显示自动换行的预览卡片。"; zhHant="在分組編輯器中顯示自動換行的預覽卡片。";
+            description={ en="Show wrapping preview cards in the group editor."; zh="在分组编辑器中显示自动换行的预览卡片。"; zhHant="在群組編輯器中顯示自動換行的預覽卡片。";
                           es="Muestra tarjetas de vista previa en el editor de grupos, distribuidas en varias filas si es necesario.";
                           fr="Affiche les aperçus dans l’éditeur de groupes sur plusieurs lignes si nécessaire.";
                           de="Zeigt Vorschaukarten im Gruppeneditor an, bei Bedarf in mehreren Zeilen.";
@@ -9243,7 +9243,7 @@ module Strings =
                           th="แสดงการ์ดตัวอย่างแบบขึ้นบรรทัดใหม่อัตโนมัติในตัวแก้ไขกลุ่ม";
                           uk="Показувати картки попереднього перегляду з перенесенням рядків у редакторі груп.";
                           ja="グループ編集で折り返すプレビューカードを表示します。"; ar="عرض بطاقات معاينة تلتف تلقائيًا في محرر المجموعات."; ko="그룹 편집기에서 줄 바꿈되는 미리 보기 카드를 표시합니다." }
-            keywords={ en="group editor thumbnail preview"; zh="分组编辑器 缩略图 预览"; zhHant="分組編輯器 縮圖 預覽";
+            keywords={ en="group editor thumbnail preview"; zh="分组编辑器 缩略图 预览"; zhHant="群組編輯器 縮圖 預覽";
                        es="editor grupos miniatura vista previa";
                        fr="éditeur groupes miniature aperçu";
                        de="Gruppeneditor Miniaturansicht Vorschau";
@@ -9259,7 +9259,7 @@ module Strings =
                        th="แก้ไขกลุ่ม ตัวแก้ไขกลุ่ม ภาพขนาดย่อ ตัวอย่าง";
                        uk="редактор груп мініатюра попередній перегляд";
                        ja="グループ 編集 サムネイル プレビュー"; ar="مجموعة محرر مصغرة معاينة"; ko="그룹 편집기 썸네일 미리 보기" } }
-        let title = { en="Edit groups"; zh="编辑分组"; zhHant="編輯分組";
+        let title = { en="Edit groups"; zh="编辑分组"; zhHant="編輯群組";
                       es="Editar grupos";
                       fr="Modifier les groupes";
                       de="Gruppen bearbeiten";
@@ -9334,7 +9334,7 @@ module Strings =
                      ja="タブをストリップに沿って、またはペインへドラッグ。ペイン隅のボタンで分割、タブの右クリックで他の操作、Esc で戻ります。"
                      ar="اسحب علامات التبويب على طول الشريط أو إلى أحد الأجزاء. يقسم الزر في الزاوية الجزء إلى قسمين. انقر بزر الفأرة الأيمن على علامة تبويب لعرض خيارات إضافية. اضغط على Esc للرجوع."
                      ko="탭을 탭 표시줄에서 옮기거나 창 영역에 끌어다 놓으세요. 모서리 버튼으로 창 영역을 분할하고, 탭을 오른쪽 클릭하면 메뉴가 열립니다. Esc를 누르면 돌아갑니다." }
-        let noGroup = { en="The window in front is in no group."; zh="当前窗口不在任何分组里。"; zhHant="目前視窗不在任何分組裡。";
+        let noGroup = { en="The window in front is in no group."; zh="当前窗口不在任何分组里。"; zhHant="目前視窗不在任何群組裡。";
                         es="La ventana activa no pertenece a ningún grupo.";
                         fr="La fenêtre active ne fait partie d’aucun groupe.";
                         de="Das aktive Fenster gehört zu keiner Gruppe.";
@@ -9508,7 +9508,7 @@ module Strings =
                 sprintf "%d %s" count noun
             { en=sprintf "%d %s, %d %s" groups (if groups=1 then "group" else "groups") windows (if windows=1 then "window" else "windows")
               zh=sprintf "%d 个分组，共 %d 个窗口" groups windows
-              zhHant=sprintf "%d 個分組，共 %d 個視窗" groups windows;
+              zhHant=sprintf "%d 個群組，共 %d 個視窗" groups windows;
               es=sprintf "%d %s, %d %s" groups (if groups=1 then "grupo" else "grupos") windows (if windows=1 then "ventana" else "ventanas");
               fr=sprintf "%d %s, %d %s" groups (if groups=1 then "groupe" else "groupes") windows (if windows=1 then "fenêtre" else "fenêtres");
               de=sprintf "%d %s, %d Fenster" groups (if groups=1 then "Gruppe" else "Gruppen") windows;
@@ -9577,7 +9577,7 @@ module Strings =
                          uk="Закрити вікна групи під час збереження";
                          ja="保存時にこれらのウィンドウを閉じる"; ar="إغلاق نوافذ المجموعة عند الحفظ"; ko="저장 시 이 창들 닫기" }
         /// The band under the rows that starts a row of one, and the tab menu's item for it.
-        let newGroup = { en="New group"; zh="新建组"; zhHant="新增分組";
+        let newGroup = { en="New group"; zh="新建组"; zhHant="新增群組";
                          es="Nuevo grupo";
                          fr="Nouveau groupe";
                          de="Neue Gruppe";
@@ -9801,14 +9801,14 @@ module Strings =
         /// Shown for --help: the options, then examples to copy.
         let usage = { en="Usage: WindowTabs [option]\n\nOptions:\n  -c, --command <id> [choice]   Run a command in the running WindowTabs. A command that offers\n                                choices takes the one named, as the palette lists it.\n  -w, --workspace <name>        Restore a saved workspace.\n  -g, --group <program>...      Start the programs and put the windows they open into one group.\n      --commands                List the commands and their ids.\n      --workspaces              List the saved workspace names.\n  -h, --help                    Show this help.\n\nWith no option, WindowTabs starts, replacing a copy already running.\n\nExamples:\n  WindowTabs --commands\n  WindowTabs --workspaces\n  WindowTabs --command next-tab\n  WindowTabs --command tab-color Blue\n  WindowTabs --command group-tab-position Left\n  WindowTabs --command restore-workspace-named \"Project A\"\n  WindowTabs --workspace \"Project A\"\n  WindowTabs --group notepad.exe \"C:\\Program Files\\App\\app.exe\"\n\nA command acts on the window in front, as its key does: run it from a shortcut or a hotkey\ntool. From a terminal, the terminal is the window in front."
                       zh="用法：WindowTabs [选项]\n\n选项：\n  -c, --command <id> [选项名]   在运行中的 WindowTabs 里执行命令。有选项的命令按面板中\n                                列出的名称选择其中一项。\n  -w, --workspace <名称>        恢复已保存的工作区。\n  -g, --group <程序>...         启动这些程序，并把它们打开的窗口编成一个分组。\n      --commands                列出所有命令及其 id。\n      --workspaces              列出所有已保存的工作区名称。\n  -h, --help                    显示本帮助。\n\n不带选项时启动 WindowTabs，并替换正在运行的副本。\n\n示例：\n  WindowTabs --commands\n  WindowTabs --workspaces\n  WindowTabs --command next-tab\n  WindowTabs --command tab-color Blue\n  WindowTabs --command group-tab-position Left\n  WindowTabs --command restore-workspace-named \"Project A\"\n  WindowTabs --workspace \"Project A\"\n  WindowTabs --group notepad.exe \"C:\\Program Files\\App\\app.exe\"\n\n命令作用于前台窗口，与它的快捷键相同：请从快捷方式或热键工具中运行。\n在终端中运行时，前台窗口就是终端本身。"
-                      zhHant="用法：WindowTabs [選項]\n\n選項：\n  -c, --command <id> [選項名]   在執行中的 WindowTabs 裡執行命令。有選項的命令按面板中\n                                列出的名稱選擇其中一項。\n  -w, --workspace <名稱>        還原已儲存的工作區。\n  -g, --group <程式>...         啟動這些程式，並把它們開啟的視窗編成一個分組。\n      --commands                列出所有命令及其 id。\n      --workspaces              列出所有已儲存的工作區名稱。\n  -h, --help                    顯示此說明。\n\n不帶選項時啟動 WindowTabs，並替換正在執行的副本。\n\n範例：\n  WindowTabs --commands\n  WindowTabs --workspaces\n  WindowTabs --command next-tab\n  WindowTabs --command tab-color Blue\n  WindowTabs --command group-tab-position Left\n  WindowTabs --command restore-workspace-named \"Project A\"\n  WindowTabs --workspace \"Project A\"\n  WindowTabs --group notepad.exe \"C:\\Program Files\\App\\app.exe\"\n\n命令作用於前景視窗，與它的快速鍵相同：請從捷徑或熱鍵工具中執行。\n在終端機中執行時，前景視窗就是終端機本身。";
+                      zhHant="用法：WindowTabs [選項]\n\n選項：\n  -c, --command <id> [選項名]   在執行中的 WindowTabs 裡執行命令。有選項的命令按面板中\n                                列出的名稱選擇其中一項。\n  -w, --workspace <名稱>        還原已儲存的工作區。\n  -g, --group <程式>...         啟動這些程式，並把它們開啟的視窗編成一個群組。\n      --commands                列出所有命令及其 id。\n      --workspaces              列出所有已儲存的工作區名稱。\n  -h, --help                    顯示此說明。\n\n不帶選項時啟動 WindowTabs，並替換正在執行的副本。\n\n範例：\n  WindowTabs --commands\n  WindowTabs --workspaces\n  WindowTabs --command next-tab\n  WindowTabs --command tab-color Blue\n  WindowTabs --command group-tab-position Left\n  WindowTabs --command restore-workspace-named \"Project A\"\n  WindowTabs --workspace \"Project A\"\n  WindowTabs --group notepad.exe \"C:\\Program Files\\App\\app.exe\"\n\n命令作用於前景視窗，與它的快速鍵相同：請從捷徑或熱鍵工具中執行。\n在終端機中執行時，前景視窗就是終端機本身。";
                       es="Uso: WindowTabs [option]\n\nOpciones:\n  -c, --command <id> [choice]   Ejecuta un comando en la instancia activa de WindowTabs. Si admite opciones, usa el nombre que aparece en la paleta.\n  -w, --workspace <name>        Restaura un espacio de trabajo guardado.\n  -g, --group <program>...      Inicia los programas y agrupa las ventanas que abran.\n      --commands                Muestra los comandos y sus identificadores.\n      --workspaces              Muestra los nombres de los espacios de trabajo guardados.\n  -h, --help                    Muestra esta ayuda.\n\nSin opciones, WindowTabs se inicia y reemplaza la instancia que ya esté en ejecución.\n\nEjemplos:\n  WindowTabs --commands\n  WindowTabs --workspaces\n  WindowTabs --command next-tab\n  WindowTabs --command tab-color Blue\n  WindowTabs --command group-tab-position Left\n  WindowTabs --command restore-workspace-named \"Project A\"\n  WindowTabs --workspace \"Project A\"\n  WindowTabs --group notepad.exe \"C:\\Program Files\\App\\app.exe\"\n\nEl comando actúa sobre la ventana en primer plano. Ejecútalo desde un acceso directo o mediante un atajo de teclado. Si lo ejecutas desde un terminal, actuará sobre el terminal.";
                       fr="Utilisation : WindowTabs [option]\n\nOptions :\n  -c, --command <id> [choice]   Exécute une commande dans l’instance active de WindowTabs. Si elle accepte un choix, utilisez le nom affiché dans la palette.\n  -w, --workspace <name>        Restaure un espace de travail enregistré.\n  -g, --group <program>...      Lance les programmes et regroupe les fenêtres qu’ils ouvrent.\n      --commands                Affiche les commandes et leurs identifiants.\n      --workspaces              Affiche les noms des espaces de travail enregistrés.\n  -h, --help                    Affiche cette aide.\n\nSans option, WindowTabs démarre et remplace l’instance déjà en cours d’exécution.\n\nExemples :\n  WindowTabs --commands\n  WindowTabs --workspaces\n  WindowTabs --command next-tab\n  WindowTabs --command tab-color Blue\n  WindowTabs --command group-tab-position Left\n  WindowTabs --command restore-workspace-named \"Project A\"\n  WindowTabs --workspace \"Project A\"\n  WindowTabs --group notepad.exe \"C:\\Program Files\\App\\app.exe\"\n\nLa commande agit sur la fenêtre au premier plan. Lancez-la depuis un raccourci ou avec un raccourci clavier. Si vous la lancez depuis un terminal, elle agit sur le terminal.";
                       de="Aufruf: WindowTabs [option]\n\nOptionen:\n  -c, --command <id> [choice]   Führt einen Befehl in der laufenden WindowTabs-Instanz aus. Bei Befehlen mit Auswahl geben Sie den Namen aus der Befehlspalette an.\n  -w, --workspace <name>        Stellt einen gespeicherten Arbeitsbereich wieder her.\n  -g, --group <program>...      Startet die Programme und fasst die von ihnen geöffneten Fenster in einer Gruppe zusammen.\n      --commands                Zeigt die Befehle und ihre IDs an.\n      --workspaces              Zeigt die Namen der gespeicherten Arbeitsbereiche an.\n  -h, --help                    Zeigt diese Hilfe an.\n\nOhne Optionen startet WindowTabs und ersetzt eine bereits laufende Instanz.\n\nBeispiele:\n  WindowTabs --commands\n  WindowTabs --workspaces\n  WindowTabs --command next-tab\n  WindowTabs --command tab-color Blue\n  WindowTabs --command group-tab-position Left\n  WindowTabs --command restore-workspace-named \"Project A\"\n  WindowTabs --workspace \"Project A\"\n  WindowTabs --group notepad.exe \"C:\\Program Files\\App\\app.exe\"\n\nDer Befehl wirkt auf das Vordergrundfenster. Führen Sie ihn über eine Verknüpfung oder ein Tastenkürzel aus. Beim Aufruf im Terminal wirkt er auf das Terminalfenster.";
                       pt="Uso: WindowTabs [option]\n\nOpções:\n  -c, --command <id> [choice]   Executa um comando na instância ativa do WindowTabs. Se o comando aceitar uma opção, use o nome exibido na paleta.\n  -w, --workspace <name>        Restaura um espaço de trabalho salvo.\n  -g, --group <program>...      Inicia os programas e agrupa as janelas que eles abrirem.\n      --commands                Lista os comandos e seus identificadores.\n      --workspaces              Lista os nomes dos espaços de trabalho salvos.\n  -h, --help                    Mostra esta ajuda.\n\nSem opções, o WindowTabs é iniciado e substitui a instância que já estiver em execução.\n\nExemplos:\n  WindowTabs --commands\n  WindowTabs --workspaces\n  WindowTabs --command next-tab\n  WindowTabs --command tab-color Blue\n  WindowTabs --command group-tab-position Left\n  WindowTabs --command restore-workspace-named \"Project A\"\n  WindowTabs --workspace \"Project A\"\n  WindowTabs --group notepad.exe \"C:\\Program Files\\App\\app.exe\"\n\nO comando atua sobre a janela em primeiro plano. Use um atalho ou uma tecla de atalho para executá-lo. Se você o executar em um terminal, ele atuará sobre a janela do terminal.";
                       it="Uso: WindowTabs [option]\n\nOpzioni:\n  -c, --command <id> [choice]   Esegue un comando nell’istanza attiva di WindowTabs. Se il comando prevede una scelta, usa il nome che compare nella tavolozza dei comandi.\n  -w, --workspace <name>        Ripristina un’area di lavoro salvata.\n  -g, --group <program>...      Avvia i programmi e raggruppa le finestre che aprono.\n      --commands                Elenca i comandi e i relativi identificatori.\n      --workspaces              Elenca i nomi delle aree di lavoro salvate.\n  -h, --help                    Mostra questa guida.\n\nSenza opzioni, WindowTabs si avvia e sostituisce l’istanza eventualmente già in esecuzione.\n\nEsempi:\n  WindowTabs --commands\n  WindowTabs --workspaces\n  WindowTabs --command next-tab\n  WindowTabs --command tab-color Blue\n  WindowTabs --command group-tab-position Left\n  WindowTabs --command restore-workspace-named \"Project A\"\n  WindowTabs --workspace \"Project A\"\n  WindowTabs --group notepad.exe \"C:\\Program Files\\App\\app.exe\"\n\nIl comando agisce sulla finestra in primo piano. Eseguilo da un collegamento o con una scorciatoia da tastiera. Se lo esegui da un terminale, agirà sulla finestra del terminale.";
                       ru="Использование: WindowTabs [option]\n\nПараметры:\n  -c, --command <id> [choice]   Выполнить команду в запущенном WindowTabs. Для команды с вариантами\n                                укажите название варианта из палитры команд.\n  -w, --workspace <name>        Восстановить сохранённое рабочее пространство.\n  -g, --group <program>...      Запустить программы и объединить открытые ими окна в одну группу.\n      --commands                Вывести список команд и их идентификаторов.\n      --workspaces              Вывести список названий сохранённых рабочих пространств.\n  -h, --help                    Показать эту справку.\n\nБез параметров WindowTabs запускается и заменяет уже запущенный экземпляр.\n\nПримеры:\n  WindowTabs --commands\n  WindowTabs --workspaces\n  WindowTabs --command next-tab\n  WindowTabs --command tab-color Blue\n  WindowTabs --command group-tab-position Left\n  WindowTabs --command restore-workspace-named \"Project A\"\n  WindowTabs --workspace \"Project A\"\n  WindowTabs --group notepad.exe \"C:\\Program Files\\App\\app.exe\"\n\nКоманда действует на окно на переднем плане. Запустите её с помощью ярлыка или сочетания клавиш. При запуске из терминала активным окном будет сам терминал.";
-                      hi="उपयोग: WindowTabs [option]\n\nविकल्प:\n  -c, --command <id> [choice]   चल रहे WindowTabs में कोई कमांड चलाएँ। विकल्प वाली कमांड के लिए\n                                पैलेट में सूचीबद्ध नाम का उपयोग करें।\n  -w, --workspace <name>        सहेजा गया कार्यक्षेत्र पुनर्स्थापित करें।\n  -g, --group <program>...      प्रोग्राम शुरू करें और उनसे खुलने वाली विंडो को एक समूह में रखें।\n      --commands                सभी कमांड और उनकी ID सूचीबद्ध करें।\n      --workspaces              सहेजे गए कार्यक्षेत्रों के नाम सूचीबद्ध करें।\n  -h, --help                    यह सहायता दिखाएँ।\n\nबिना किसी विकल्प के, WindowTabs शुरू होता है और पहले से चल रहे इंस्टेंस को बदल देता है।\n\nउदाहरण:\n  WindowTabs --commands\n  WindowTabs --workspaces\n  WindowTabs --command next-tab\n  WindowTabs --command tab-color Blue\n  WindowTabs --command group-tab-position Left\n  WindowTabs --command restore-workspace-named \"Project A\"\n  WindowTabs --workspace \"Project A\"\n  WindowTabs --group notepad.exe \"C:\\Program Files\\App\\app.exe\"\n\nकमांड सामने वाली विंडो पर लागू होती है। इसे शॉर्टकट या हॉटकी टूल से चलाएँ। टर्मिनल से चलाने पर कमांड टर्मिनल विंडो पर लागू होगी।";
+                      hi="उपयोग: WindowTabs [option]\n\nविकल्प:\n  -c, --command <id> [choice]   चल रहे WindowTabs में कोई कमांड चलाएँ। विकल्प वाली कमांड के लिए\n                                पैलेट में सूचीबद्ध नाम का उपयोग करें।\n  -w, --workspace <name>        सहेजा गया कार्यस्थान पुनर्स्थापित करें।\n  -g, --group <program>...      प्रोग्राम शुरू करें और उनसे खुलने वाली विंडो को एक समूह में रखें।\n      --commands                सभी कमांड और उनकी ID सूचीबद्ध करें।\n      --workspaces              सहेजे गए कार्यस्थानों के नाम सूचीबद्ध करें।\n  -h, --help                    यह सहायता दिखाएँ।\n\nबिना किसी विकल्प के, WindowTabs शुरू होता है और पहले से चल रहे इंस्टेंस को बदल देता है।\n\nउदाहरण:\n  WindowTabs --commands\n  WindowTabs --workspaces\n  WindowTabs --command next-tab\n  WindowTabs --command tab-color Blue\n  WindowTabs --command group-tab-position Left\n  WindowTabs --command restore-workspace-named \"Project A\"\n  WindowTabs --workspace \"Project A\"\n  WindowTabs --group notepad.exe \"C:\\Program Files\\App\\app.exe\"\n\nकमांड सामने वाली विंडो पर लागू होती है। इसे शॉर्टकट या हॉटकी टूल से चलाएँ। टर्मिनल से चलाने पर कमांड टर्मिनल विंडो पर लागू होगी।";
                       id="Penggunaan: WindowTabs [option]\n\nOpsi:\n  -c, --command <id> [choice]   Menjalankan perintah di WindowTabs yang sedang berjalan. Untuk perintah\n                                dengan pilihan, gunakan nama seperti yang tercantum di palet.\n  -w, --workspace <name>        Memulihkan ruang kerja yang disimpan.\n  -g, --group <program>...      Memulai program dan mengelompokkan jendela yang dibukanya ke satu grup.\n      --commands                Menampilkan daftar perintah beserta ID-nya.\n      --workspaces              Menampilkan daftar nama ruang kerja yang disimpan.\n  -h, --help                    Menampilkan bantuan ini.\n\nTanpa opsi, WindowTabs akan dimulai dan menggantikan instans yang sudah berjalan.\n\nContoh:\n  WindowTabs --commands\n  WindowTabs --workspaces\n  WindowTabs --command next-tab\n  WindowTabs --command tab-color Blue\n  WindowTabs --command group-tab-position Left\n  WindowTabs --command restore-workspace-named \"Project A\"\n  WindowTabs --workspace \"Project A\"\n  WindowTabs --group notepad.exe \"C:\\Program Files\\App\\app.exe\"\n\nPerintah berlaku untuk jendela terdepan. Jalankan melalui pintasan atau tombol pintas. Jika dijalankan dari terminal, perintah akan berlaku untuk jendela terminal.";
                       vi="Cách dùng: WindowTabs [option]\n\nTùy chọn:\n  -c, --command <id> [choice]   Chạy một lệnh trong WindowTabs đang hoạt động. Với lệnh có lựa chọn,\n                                hãy dùng tên hiển thị trong bảng lệnh.\n  -w, --workspace <name>        Khôi phục không gian làm việc đã lưu.\n  -g, --group <program>...      Khởi chạy các chương trình và gộp cửa sổ chúng mở vào một nhóm.\n      --commands                Liệt kê các lệnh và ID của chúng.\n      --workspaces              Liệt kê tên các không gian làm việc đã lưu.\n  -h, --help                    Hiển thị trợ giúp này.\n\nNếu không có tùy chọn, WindowTabs sẽ khởi chạy và thay thế phiên bản đang chạy.\n\nVí dụ:\n  WindowTabs --commands\n  WindowTabs --workspaces\n  WindowTabs --command next-tab\n  WindowTabs --command tab-color Blue\n  WindowTabs --command group-tab-position Left\n  WindowTabs --command restore-workspace-named \"Project A\"\n  WindowTabs --workspace \"Project A\"\n  WindowTabs --group notepad.exe \"C:\\Program Files\\App\\app.exe\"\n\nLệnh tác động lên cửa sổ ở phía trước. Hãy chạy lệnh từ lối tắt hoặc bằng phím tắt. Khi chạy từ cửa sổ dòng lệnh, chính cửa sổ đó sẽ chịu tác động.";
                       tr="Kullanım: WindowTabs [option]\n\nSeçenekler:\n  -c, --command <id> [choice]   Çalışan WindowTabs örneğinde bir komut çalıştırır. Seçenek sunan bir komut\n                                için komut paletinde listelenen adı kullanın.\n  -w, --workspace <name>        Kaydedilmiş bir çalışma alanını geri yükler.\n  -g, --group <program>...      Programları başlatır ve açtıkları pencereleri tek bir grupta toplar.\n      --commands                Komutları ve kimliklerini listeler.\n      --workspaces              Kaydedilmiş çalışma alanı adlarını listeler.\n  -h, --help                    Bu yardımı gösterir.\n\nSeçenek verilmezse WindowTabs başlatılır ve hâlihazırda çalışan örneğin yerini alır.\n\nÖrnekler:\n  WindowTabs --commands\n  WindowTabs --workspaces\n  WindowTabs --command next-tab\n  WindowTabs --command tab-color Blue\n  WindowTabs --command group-tab-position Left\n  WindowTabs --command restore-workspace-named \"Project A\"\n  WindowTabs --workspace \"Project A\"\n  WindowTabs --group notepad.exe \"C:\\Program Files\\App\\app.exe\"\n\nKomut ön plandaki pencereye uygulanır. Komutu bir kısayoldan veya kısayol tuşuyla çalıştırın. Terminalden çalıştırırsanız komut terminal penceresine uygulanır.";
@@ -9939,9 +9939,9 @@ module Strings =
                                      fr=sprintf "Aucun espace de travail ne s’appelle %s." name;
                                      de=sprintf "Es gibt keinen Arbeitsbereich namens %s." name;
                                      pt=sprintf "Não existe nenhum espaço de trabalho chamado %s." name;
-                                     it=sprintf "Nessuno spazio di lavoro si chiama %s." name;
+                                     it=sprintf "Nessuna area di lavoro si chiama %s." name;
                                      ru=sprintf "Рабочее пространство %s не найдено." name;
-                                     hi=sprintf "%s नाम का कोई कार्यक्षेत्र नहीं है।" name;
+                                     hi=sprintf "%s नाम का कोई कार्यस्थान नहीं है।" name;
                                      id=sprintf "Tidak ada ruang kerja bernama %s." name;
                                      vi=sprintf "Không có không gian làm việc nào tên là %s." name;
                                      tr=sprintf "%s adında bir çalışma alanı yok." name;
@@ -10034,7 +10034,7 @@ module Strings =
                              th="เดสก์ท็อปอื่น";
                              uk="Інший робочий стіл";
                              ja="別のデスクトップ"; ar="سطح مكتب آخر"; ko="다른 데스크톱" }
-        let groupTabs count = { en=sprintf "This group · %d" count; zh=sprintf "当前分组 · %d" count; zhHant=sprintf "目前分組 · %d" count;
+        let groupTabs count = { en=sprintf "This group · %d" count; zh=sprintf "当前分组 · %d" count; zhHant=sprintf "目前群組 · %d" count;
                                 es=sprintf "Este grupo · %d" count;
                                 fr=sprintf "Ce groupe · %d" count;
                                 de=sprintf "Diese Gruppe · %d" count;
@@ -10083,7 +10083,7 @@ module Strings =
                         th="การทำงาน";
                         uk="Дії";
                         ja="アクション"; ar="الإجراءات"; ko="동작" }
-        let groups = { en="Groups"; zh="分组"; zhHant="分組";
+        let groups = { en="Groups"; zh="分组"; zhHant="群組";
                        es="Grupos";
                        fr="Groupes";
                        de="Gruppen";
@@ -10575,7 +10575,7 @@ module Strings =
                                    th=sprintf "ใช้ท่าทางใน %s" app;
                                    uk=sprintf "Використовувати жести в %s" app;
                                    ja=sprintf "%s でジェスチャーを使う" app; ar=sprintf "استخدام الإيماءات في %s" app; ko=sprintf "%s에서 제스처 사용" app }
-        let resetEverywhere = { en="Restore the default gestures for all apps"; zh="恢复默认的全局手势"; zhHant="恢復預設的全域手勢";
+        let resetEverywhere = { en="Restore the default gestures for all apps"; zh="恢复默认的全局手势"; zhHant="還原預設的全域手勢";
                                 es="Restaurar los gestos predeterminados para todas las aplicaciones";
                                 fr="Restaurer les gestes par défaut pour toutes les applications";
                                 de="Standardgesten für alle Apps wiederherstellen";
@@ -10591,7 +10591,7 @@ module Strings =
                                 th="คืนค่าท่าทางเริ่มต้นสำหรับทุกแอป";
                                 uk="Відновити стандартні жести для всіх програм";
                                 ja="全体のジェスチャーを既定に戻す"; ar="استعادة الإيماءات الافتراضية لكل التطبيقات"; ko="모든 앱의 제스처를 기본값으로 복원" }
-        let resetApp = { en="Restore this app's default gestures"; zh="恢复这个程序的默认手势"; zhHant="恢復這個程式的預設手勢";
+        let resetApp = { en="Restore this app's default gestures"; zh="恢复这个程序的默认手势"; zhHant="還原這個程式的預設手勢";
                          es="Restaurar los gestos predeterminados de esta aplicación";
                          fr="Restaurer les gestes par défaut de cette application";
                          de="Standardgesten dieser App wiederherstellen";
@@ -10623,7 +10623,7 @@ module Strings =
                        th="กดปุ่มขวาที่วงกลม แล้วปล่อยที่ลูกศร";
                        uk="Натисніть праву кнопку на колі й відпустіть на стрілці";
                        ja="円で右ボタンを押し、矢印で離します"; ar="اضغط الزر الأيمن عند الدائرة وحرّره عند السهم"; ko="원에서 오른쪽 버튼을 누르고 화살표에서 놓으세요" }
-        let holdToDrag = { en="Hold still a moment, or hold Shift, Ctrl or Alt, for the app's own right button"; zh="按住不动片刻，或按住 Shift、Ctrl、Alt，右键就交给应用"; zhHant="按住不動片刻，或按住 Shift、Ctrl、Alt，右鍵就交給應用";
+        let holdToDrag = { en="Hold still a moment, or hold Shift, Ctrl or Alt, for the app's own right button"; zh="按住不动片刻，或按住 Shift、Ctrl、Alt，右键就交给应用"; zhHant="按住不動片刻，或按住 Shift、Ctrl、Alt，右鍵就交給應用程式";
                            es="Mantén quieto un momento, o mantén pulsada Shift, Ctrl o Alt, para usar el botón derecho de la aplicación";
                            fr="Restez immobile un instant, ou maintenez Shift, Ctrl ou Alt, pour le bouton droit de l’application";
                            de="Kurz stillhalten oder Shift, Ctrl oder Alt gedrückt halten, um die rechte Maustaste der App zu verwenden";
@@ -10641,7 +10641,7 @@ module Strings =
                            ja="少し止めるか Shift・Ctrl・Alt を押すと、右ボタンはアプリのものになります"; ar="اثبت لحظة أو اضغط Shift أو Ctrl أو Alt ليصبح الزر الأيمن للتطبيق"; ko="잠시 멈추거나 Shift, Ctrl, Alt를 누르면 오른쪽 버튼이 앱으로 전달됩니다" }
         /// By the pointer once a right press held still is given back to the app: dragging is then
         /// the app's right-drag, and letting go its menu.
-        let passedToApp = { en="Right-click passed to the app"; zh="右键已交给应用"; zhHant="右鍵已交給應用";
+        let passedToApp = { en="Right-click passed to the app"; zh="右键已交给应用"; zhHant="右鍵已交給應用程式";
                             es="Clic derecho pasado a la aplicación";
                             fr="Clic droit transmis à l’application";
                             de="Rechtsklick an die App weitergegeben";
@@ -10741,7 +10741,7 @@ module Strings =
         let offIn (app:string) =
             { en=sprintf "Gestures are off in %s, those for all apps included. Turn its switch on to use them again." app
               zh=sprintf "已在 %s 中关闭手势，包括全局手势。打开左边的开关即可恢复。" app
-              zhHant=sprintf "已在 %s 中關閉手勢，包括全域手勢。開啟左邊的開關即可恢復。" app;
+              zhHant=sprintf "已在 %s 中關閉手勢，包括全域手勢。開啟左邊的開關即可還原。" app;
               es=sprintf "Los gestos están desactivados en %s, incluidos los de todas las aplicaciones. Activa su interruptor para volver a usarlos." app;
               fr=sprintf "Les gestes sont désactivés dans %s, y compris ceux pour toutes les applications. Activez son interrupteur pour les réutiliser." app;
               de=sprintf "Gesten sind in %s deaktiviert, einschließlich der Gesten für alle Apps. Schalten Sie den Schalter ein, um sie wieder zu verwenden." app;
@@ -10761,7 +10761,7 @@ module Strings =
               ko=sprintf "%s에서는 모든 앱용 제스처까지 모두 꺼져 있습니다. 스위치를 켜면 다시 사용할 수 있습니다." app }
         let everywhereOff = { en="The gestures for all apps are off; apps on the list use only their own. Turn its switch on to use them again."
                               zh="全局手势已关闭，列表中的程序只用自己的手势。打开左边的开关即可恢复。"
-                              zhHant="全域手勢已關閉，清單中的程式只用自己的手勢。開啟左邊的開關即可恢復。";
+                              zhHant="全域手勢已關閉，清單中的程式只用自己的手勢。開啟左邊的開關即可還原。";
                               es="Los gestos para todas las aplicaciones están desactivados; las aplicaciones de la lista usan solo los suyos. Activa su interruptor para volver a usarlos.";
                               fr="Les gestes pour toutes les applications sont désactivés ; les applications de la liste utilisent uniquement les leurs. Activez l’interrupteur pour les réutiliser.";
                               de="Die Gesten für alle Apps sind deaktiviert; Apps in der Liste verwenden nur ihre eigenen. Schalten Sie den Schalter ein, um sie wieder zu verwenden.";
@@ -11213,7 +11213,7 @@ module Strings =
                          ja="ショートカット欄をクリックして、送るキーを押してください。"; ar="انقر مربع الاختصار واضغط المفاتيح المطلوب إرسالها."; ko="단축키 상자를 클릭하고 보낼 키를 누르세요." }
 
     module AppRules =
-        let addApplication ={ en="Add application"; zh="添加应用"; zhHant="新增應用";
+        let addApplication ={ en="Add application"; zh="添加应用"; zhHant="新增應用程式";
                               es="Añadir aplicación";
                               fr="Ajouter une application";
                               de="Anwendung hinzufügen";
@@ -11245,7 +11245,7 @@ module Strings =
                            th="ลบ";
                            uk="Видалити";
                            ja="削除"; ar="حذف"; ko="삭제" }
-        let applicationRuleExists = { en="This application already has a grouping rule."; zh="这个应用已有分组规则，请编辑已有行。"; zhHant="這個應用已有分組規則，請編輯已有行。";
+        let applicationRuleExists = { en="This application already has a grouping rule."; zh="这个应用已有分组规则，请编辑已有行。"; zhHant="這個應用程式已有群組規則，請編輯已有行。";
                                       es="Esta aplicación ya tiene una regla de agrupación.";
                                       fr="Cette application a déjà une règle de regroupement.";
                                       de="Für diese Anwendung ist bereits eine Gruppierungsregel vorhanden.";
@@ -11262,7 +11262,7 @@ module Strings =
                                       uk="Для цієї програми вже існує правило групування.";
                                       ja="このアプリには既にグループ化ルールがあります。既存の行を編集してください。"; ar="لدى هذا التطبيق قاعدة تجميع بالفعل."; ko="이 앱에는 이미 그룹화 규칙이 있습니다." }
         /// Several apps sharing one named group, as opposed to each app's windows grouping by themselves.
-        let groupingRules = { en="Groups across apps"; zh="跨应用分组"; zhHant="跨應用分組";
+        let groupingRules = { en="Groups across apps"; zh="跨应用分组"; zhHant="跨應用程式群組";
                               es="Grupos entre aplicaciones";
                               fr="Groupes multi-applications";
                               de="App-übergreifende Gruppen";
@@ -11278,7 +11278,7 @@ module Strings =
                               th="กลุ่มที่รวมหลายแอป";
                               uk="Групи з різних програм";
                               ja="アプリをまたぐグループ"; ar="مجموعات تضم تطبيقات مختلفة"; ko="여러 앱을 묶는 그룹" }
-        let applications = { en="Applications"; zh="应用"; zhHant="應用";
+        let applications = { en="Applications"; zh="应用"; zhHant="應用程式";
                              es="Aplicaciones";
                              fr="Applications";
                              de="Anwendungen";
@@ -11313,7 +11313,7 @@ module Strings =
         /// Shown while Groups across apps is empty.
         let noGroups = { en="Add a group to put several apps together, or drag tabs onto each other: the groups show here"
                          zh="点“添加组”把多个应用放在一起，或拖拽标签合并窗口，分组会显示在这里"
-                         zhHant="點「新增組」把多個應用放在一起，或拖曳分頁合併視窗，分組會顯示在這裡";
+                         zhHant="點「新增群組」把多個應用程式放在一起，或拖曳分頁合併視窗，群組會顯示在這裡";
                          es="Añade un grupo para reunir varias aplicaciones o arrastra pestañas unas sobre otras: los grupos aparecerán aquí";
                          fr="Ajoutez un groupe pour réunir plusieurs applications ou faites glisser des onglets les uns sur les autres : les groupes s’affichent ici";
                          de="Fügen Sie eine Gruppe hinzu, um mehrere Apps zusammenzufassen, oder ziehen Sie Tabs aufeinander: Die Gruppen erscheinen hier";
@@ -11382,7 +11382,7 @@ module Strings =
                         ja="新しいルール"; ar="قاعدة جديدة"; ko="새 규칙" }
         let groupRulesHelp = { en="Put windows of different apps into one named group. Apps added here always have tabs, leave the list above and don't use Auto-group. Click an app to take only some of its windows, by title, window class or command line, or to remove it."
                                zh="把不同应用的窗口放进同一个命名组。加入这里的应用会始终启用标签，不再出现在上面的列表里，也不再使用“自动分组”。点击应用可只收纳它的部分窗口（按标题、窗口类名或命令行），或将其移除。"
-                               zhHant="把不同應用的視窗放進同一個命名組。加入這裡的應用會始終啟用分頁，不再出現在上面的清單裡，也不再使用「自動分組」。點選應用可只收納它的部分視窗（按標題、視窗類名或命令列），或將其移除。";
+                               zhHant="把不同應用程式的視窗放進同一個命名群組。加入這裡的應用程式會始終啟用分頁，不再出現在上面的清單裡，也不再使用「自動分組」。點選應用程式可只收納它的部分視窗（按標題、視窗類名或命令列），或將其移除。";
                                es="Reúne las ventanas de varias aplicaciones en un grupo con nombre. Las aplicaciones que añadas aquí siempre tendrán pestañas, desaparecerán de la lista superior y dejarán de usar la agrupación automática. Haz clic en una aplicación para quitarla o filtrar sus ventanas por título, clase de ventana o línea de comandos.";
                                fr="Réunissez les fenêtres de plusieurs applications dans un groupe nommé. Les applications ajoutées ici ont toujours des onglets, quittent la liste ci-dessus et n’utilisent plus le regroupement automatique. Cliquez sur une application pour la retirer ou filtrer ses fenêtres par titre, classe de fenêtre ou ligne de commande.";
                                de="Fassen Sie Fenster verschiedener Apps in einer benannten Gruppe zusammen. Hier hinzugefügte Apps haben immer Tabs, verschwinden aus der oberen Liste und verwenden die automatische Gruppierung nicht mehr. Klicken Sie auf eine App, um sie zu entfernen oder ihre Fenster nach Titel, Fensterklasse oder Befehlszeile zu filtern.";
@@ -11419,7 +11419,7 @@ module Strings =
                                       ja=sprintf "手動グループ（%d）" count; ar=sprintf "مجموعات يدوية (%d)" count; ko=sprintf "수동 그룹(%d)" count }
         let handMadeHelp = { en="Groups you created with New group or by dragging tabs together. They are restored when WindowTabs restarts while their windows remain open. Ungroup forgets the group and separates its open windows."
                              zh="通过“新建组”或拖拽标签合并创建的分组。窗口仍打开时，重启 WindowTabs 会恢复这些分组。“解除分组”会忘记该组并拆开它打开的窗口。"
-                             zhHant="透過“新建組”或拖拽分頁合併建立的分組。視窗仍開啟時，重啟 WindowTabs 會恢復這些分組。“解除分組”會忘記該組並拆開它開啟的視窗。";
+                             zhHant="透過「新增群組」或拖拽分頁合併建立的群組。視窗仍開啟時，重啟 WindowTabs 會還原這些群組。「取消群組」會忘記該群組並拆開它開啟的視窗。";
                              es="Son los grupos creados con «Nuevo grupo» o al arrastrar pestañas para juntarlas. WindowTabs los restaura al reiniciarse si sus ventanas siguen abiertas. «Desagrupar» elimina el grupo y separa sus ventanas abiertas.";
                              fr="Ces groupes ont été créés avec « Nouveau groupe » ou en faisant glisser des onglets les uns sur les autres. WindowTabs les restaure au redémarrage si leurs fenêtres sont encore ouvertes. « Dissocier » supprime le groupe et sépare ses fenêtres ouvertes.";
                              de="Diese Gruppen wurden mit „Neue Gruppe“ oder durch Zusammenziehen von Tabs erstellt. WindowTabs stellt sie beim Neustart wieder her, wenn ihre Fenster noch geöffnet sind. „Gruppierung aufheben“ entfernt die Gruppe und trennt ihre geöffneten Fenster.";
@@ -11437,7 +11437,7 @@ module Strings =
                              ja="「新しいグループ」またはタブのドラッグで作成したグループです。ウィンドウが開いたままであれば、WindowTabs の再起動後に復元されます。「グループを解除」を選ぶと、グループの情報が削除され、開いているウィンドウは個別に戻ります。"
                              ar="تظهر هنا المجموعات التي أنشأتها باستخدام «مجموعة جديدة» أو بسحب علامات التبويب بعضها إلى بعض. يستعيدها WindowTabs عند إعادة تشغيله إذا كانت نوافذها لا تزال مفتوحة. يزيل الأمر «فك التجميع» المجموعة ويفصل نوافذها المفتوحة."
                              ko="‘새 그룹’이나 탭 끌기로 만든 그룹입니다. 창이 열린 상태에서 WindowTabs를 다시 시작하면 복원됩니다. ‘그룹 해제’를 누르면 그룹이 삭제되고 열린 창이 분리됩니다." }
-        let application = { en="Application"; zh="应用"; zhHant="應用";
+        let application = { en="Application"; zh="应用"; zhHant="應用程式";
                             es="Aplicación";
                             fr="Application";
                             de="Anwendung";
@@ -11453,7 +11453,7 @@ module Strings =
                             th="แอปพลิเคชัน";
                             uk="Програма";
                             ja="アプリ"; ar="التطبيق"; ko="앱" }
-        let chooseApplication = { en="Add an app"; zh="添加应用"; zhHant="新增應用";
+        let chooseApplication = { en="Add an app"; zh="添加应用"; zhHant="新增應用程式";
                                   es="Añadir una app";
                                   fr="Ajouter une application";
                                   de="Eine App hinzufügen";
@@ -11630,7 +11630,7 @@ module Strings =
                         th="เพิ่มกฎ";
                         uk="Додати правило";
                         ja="ルールを追加"; ar="إضافة قاعدة"; ko="규칙 추가" }
-        let invalidRule = { en="Invalid grouping rule"; zh="分组规则无效"; zhHant="分組規則無效";
+        let invalidRule = { en="Invalid grouping rule"; zh="分组规则无效"; zhHant="群組規則無效";
                             es="Regla de agrupación no válida";
                             fr="Règle de regroupement non valide";
                             de="Ungültige Gruppierungsregel";
@@ -11979,7 +11979,7 @@ module Strings =
               ja=sprintf "%s %s「%s」" field method pattern; ar=sprintf "%s %s «%s»" field method pattern; ko=sprintf "%s %s “%s”" field method pattern }
         let description = { en="Choose which apps get tabs. Auto-group puts the windows of an app into one group. Expand an app to see its windows."
                             zh="选择哪些应用使用标签。勾选“自动分组”后，同一应用的窗口会合在一个组里。展开应用可查看它的窗口。"
-                            zhHant="選擇哪些應用程式使用分頁。勾選「自動分組」後，同一應用程式的視窗會合併在一個分組裡。展開應用程式可檢視其視窗。";
+                            zhHant="選擇哪些應用程式使用分頁。勾選「自動分組」後，同一應用程式的視窗會合併在一個群組裡。展開應用程式可檢視其視窗。";
                             es="Elige qué aplicaciones tendrán pestañas. La agrupación automática reúne las ventanas de una aplicación en un solo grupo. Despliega una aplicación para ver sus ventanas.";
                             fr="Choisissez les applications qui auront des onglets. Le regroupement automatique réunit les fenêtres d’une application dans un même groupe. Développez une application pour voir ses fenêtres.";
                             de="Wählen Sie aus, welche Apps Tabs erhalten. Die automatische Gruppierung fasst die Fenster einer App in einer Gruppe zusammen. Klappen Sie eine App auf, um ihre Fenster zu sehen.";
@@ -12052,7 +12052,7 @@ module Strings =
         /// An open window of a group made by hand that will not be put back in it after a restart.
         let notKept = { en="Won't come back to this group after a restart: another window has had the same title"
                         zh="重启后不会回到这个分组：有其他窗口用过同样的标题"
-                        zhHant="重新啟動後不會回到此分組：有其他視窗使用過相同的標題";
+                        zhHant="重新啟動後不會回到此群組：有其他視窗使用過相同的標題";
                         es="No volverá a este grupo tras reiniciar: otra ventana ha tenido el mismo título";
                         fr="Ne reviendra pas dans ce groupe après un redémarrage : une autre fenêtre a eu le même titre";
                         de="Kehrt nach einem Neustart nicht in diese Gruppe zurück: Ein anderes Fenster hatte denselben Titel";
@@ -12121,7 +12121,7 @@ module Strings =
 
     module Workspaces =
         /// The page's two parts: the groups as they are, to rearrange, over the saved workspaces.
-        let groupsNow = { en="Groups now"; zh="当前分组"; zhHant="目前分組";
+        let groupsNow = { en="Groups now"; zh="当前分组"; zhHant="目前群組";
                           es="Grupos actuales";
                           fr="Groupes actuels";
                           de="Aktuelle Gruppen";
@@ -12173,7 +12173,7 @@ module Strings =
                                 th="พื้นที่ทำงานที่บันทึกไว้";
                                 uk="Збережені робочі простори";
                                 ja="保存したワークスペース"; ar="مساحات العمل المحفوظة"; ko="저장된 작업 공간" }
-        let savedDescription = { en="Save groups and positions to restore later."; zh="保存分组和位置，以后恢复。"; zhHant="儲存分組和位置，以後恢復。";
+        let savedDescription = { en="Save groups and positions to restore later."; zh="保存分组和位置，以后恢复。"; zhHant="儲存群組和位置，以後還原。";
                                  es="Guarda los grupos y sus posiciones para restaurarlos más tarde.";
                                  fr="Enregistrez vos groupes et leurs positions pour les restaurer plus tard.";
                                  de="Speichern Sie Gruppen und Positionen, um sie später wiederherzustellen.";
@@ -12191,7 +12191,7 @@ module Strings =
                                  ja="グループと位置を保存し、あとで復元します。"; ar="احفظ المجموعات ومواضع النوافذ لاستعادتها لاحقًا."; ko="그룹과 위치를 저장해 나중에 복원합니다." }
         let help = { en="How to use\n1  Group and position your windows, then click Save workspace.\n2  Select a workspace and click Restore selected.\n3  To change an item's name or window title matching, double-click it, or point at it and click its edit button.\nA window whose title has changed since it was saved is still matched by its app.\nRestore uses open windows. If an app is not running, the result offers to launch it."
                      zh="使用说明\n1  将窗口分组并调整位置，然后点击“保存工作区”。\n2  选中工作区，点击“恢复所选”。\n3  双击任意项，或将鼠标移到该项上点击编辑按钮，可修改名称或窗口标题的匹配方式。\n保存后标题发生变化的窗口，仍会按其所属应用匹配。\n恢复使用已打开的窗口；应用未运行时，可在结果中启动它。"
-                     zhHant="使用說明\n1  將視窗分組並調整位置，然後點選「儲存工作區」。\n2  選取工作區，點選「恢復所選」。\n3  按兩下任意項，或將滑鼠移到該項上點選編輯按鈕，可修改名稱或視窗標題的匹配方式。\n儲存後標題發生變化的視窗，仍會按其所屬應用匹配。\n恢復使用已開啟的視窗；應用未執行時，可在結果中啟動它。";
+                     zhHant="使用說明\n1  將視窗分組並調整位置，然後點選「儲存工作區」。\n2  選取工作區，點選「還原所選」。\n3  按兩下任意項，或將滑鼠移到該項上點選編輯按鈕，可修改名稱或視窗標題的匹配方式。\n儲存後標題發生變化的視窗，仍會按其所屬應用程式匹配。\n還原使用已開啟的視窗；應用程式未執行時，可在結果中啟動它。";
                      es="Cómo se usa\n1  Agrupa y coloca las ventanas. Haz clic en «Guardar espacio de trabajo».\n2  Elige un espacio de trabajo y haz clic en «Restaurar selección».\n3  Para cambiar el nombre de un elemento o la forma de buscar una ventana por su título, haz doble clic en el elemento o pasa el puntero por encima y haz clic en el botón de edición.\nSi el título de una ventana ha cambiado, WindowTabs puede identificarla por su aplicación.\nLa restauración utiliza las ventanas abiertas. Si una aplicación no se está ejecutando, podrás iniciarla desde el resultado.";
                      fr="Mode d’emploi\n1  Regroupez et placez vos fenêtres, puis cliquez sur « Enregistrer l’espace de travail ».\n2  Choisissez un espace de travail et cliquez sur « Restaurer la sélection ».\n3  Pour renommer un élément ou modifier la façon dont le titre d’une fenêtre est reconnu, double-cliquez sur l’élément ou survolez-le et cliquez sur le bouton de modification.\nSi le titre d’une fenêtre a changé, WindowTabs peut la retrouver grâce à son application.\nLa restauration utilise les fenêtres ouvertes. Si une application n’est pas en cours d’exécution, vous pourrez la lancer depuis le résultat.";
                      de="Anleitung\n1  Gruppieren und positionieren Sie die Fenster. Klicken Sie dann auf „Arbeitsbereich speichern“.\n2  Wählen Sie einen Arbeitsbereich und klicken Sie auf „Auswahl wiederherstellen“.\n3  Um einen Eintrag umzubenennen oder den Abgleich des Fenstertitels zu ändern, doppelklicken Sie auf den Eintrag. Alternativ zeigen Sie darauf und klicken auf die Schaltfläche zum Bearbeiten.\nHat sich ein Fenstertitel geändert, kann WindowTabs das Fenster anhand seiner App zuordnen.\nZum Wiederherstellen werden offene Fenster verwendet. Läuft eine App nicht, können Sie sie in der Ergebnisansicht starten.";
@@ -12226,7 +12226,7 @@ module Strings =
                             th="บันทึกพื้นที่ทำงาน";
                             uk="Зберегти робочий простір";
                             ja="ワークスペースを保存"; ar="حفظ مساحة العمل"; ko="작업 공간 저장" }
-        let restoreSelected = { en="Restore selected"; zh="恢复所选"; zhHant="恢復所選";
+        let restoreSelected = { en="Restore selected"; zh="恢复所选"; zhHant="還原所選";
                                 es="Restaurar selección";
                                 fr="Restaurer la sélection";
                                 de="Auswahl wiederherstellen";
@@ -12354,7 +12354,7 @@ module Strings =
                                   th="นิพจน์ปรกติ";
                                   uk="Регулярний вираз";
                                   ja="正規表現"; ar="تعبير نمطي"; ko="정규식" }
-        let restoreTitle = { en="Workspace restore"; zh="恢复工作区"; zhHant="恢復工作區";
+        let restoreTitle = { en="Workspace restore"; zh="恢复工作区"; zhHant="還原工作區";
                              es="Restauración del espacio de trabajo";
                              fr="Restauration de l’espace de travail";
                              de="Arbeitsbereich wiederherstellen";
@@ -12371,7 +12371,7 @@ module Strings =
                              uk="Відновлення робочого простору";
                              ja="ワークスペースの復元"; ar="استعادة مساحة العمل"; ko="작업 공간 복원" }
         /// The result counts windows in three states, each with its mark.
-        let restoredState = { en="Restored"; zh="已恢复"; zhHant="已恢復";
+        let restoredState = { en="Restored"; zh="已恢复"; zhHant="已還原";
                               es="Restaurado";
                               fr="Restauré";
                               de="Wiederhergestellt";
@@ -12420,7 +12420,7 @@ module Strings =
                             uk="Не вдалося відновити";
                             ja="失敗"; ar="تعذرت الاستعادة"; ko="실패" }
         /// Windows are matched by app when their title changed, so one not found is closed.
-        let notFoundHint = { en="These windows are closed, or their app is not running."; zh="这些窗口已关闭，或其应用未运行。"; zhHant="這些視窗已關閉，或其應用未執行。";
+        let notFoundHint = { en="These windows are closed, or their app is not running."; zh="这些窗口已关闭，或其应用未运行。"; zhHant="這些視窗已關閉，或其應用程式未執行。";
                              es="Estas ventanas están cerradas o su aplicación no se está ejecutando.";
                              fr="Ces fenêtres sont fermées ou leur application n’est pas en cours d’exécution.";
                              de="Diese Fenster sind geschlossen oder die zugehörige App läuft nicht.";
@@ -12439,7 +12439,7 @@ module Strings =
         let launchApps count =
             { en=(if count=1 then "Launch the app and retry" else sprintf "Launch %d apps and retry" count)
               zh=sprintf "启动 %d 个应用并重试" count
-              zhHant=sprintf "啟動 %d 個應用並重試" count;
+              zhHant=sprintf "啟動 %d 個應用程式並重試" count;
               es=(if count=1 then "Iniciar la aplicación y reintentar" else sprintf "Iniciar %d aplicaciones y reintentar" count);
               fr=(if count=1 then "Lancer l’application et réessayer" else sprintf "Lancer %d applications et réessayer" count);
               de=(if count=1 then "App starten und erneut versuchen" else sprintf "%d Apps starten und erneut versuchen" count);
@@ -12460,7 +12460,7 @@ module Strings =
         let launchingApps count =
             { en=(if count=1 then "Launching the app…" else sprintf "Launching %d apps…" count)
               zh=sprintf "正在启动 %d 个应用…" count
-              zhHant=sprintf "正在啟動 %d 個應用…" count;
+              zhHant=sprintf "正在啟動 %d 個應用程式…" count;
               es=(if count=1 then "Iniciando la aplicación…" else sprintf "Iniciando %d aplicaciones…" count);
               fr=(if count=1 then "Lancement de l’application…" else sprintf "Lancement de %d applications…" count);
               de=(if count=1 then "App wird gestartet…" else sprintf "%d Apps werden gestartet…" count);
@@ -12606,7 +12606,7 @@ module Strings =
                                  th="ไม่มีข้อมูลตำแหน่งหน้าต่าง";
                                  uk="Не вказано розташування вікна.";
                                  ja="ウィンドウの配置がありません。"; ar="موضع النافذة غير محدد."; ko="창 배치 정보가 없습니다." }
-        let invalidTabLayout = { en="Invalid saved tab layout; the group will use current defaults."; zh="保存的标签布局无效；该分组将使用当前默认设置。"; zhHant="儲存的分頁佈局無效；該分組將使用目前預設設定。";
+        let invalidTabLayout = { en="Invalid saved tab layout; the group will use current defaults."; zh="保存的标签布局无效；该分组将使用当前默认设置。"; zhHant="儲存的分頁佈局無效；該群組將使用目前預設設定。";
                                  es="El diseño de pestañas guardado no es válido; el grupo usará los valores predeterminados actuales.";
                                  fr="La disposition d’onglets enregistrée n’est pas valide ; le groupe utilisera les réglages par défaut actuels.";
                                  de="Ungültiges gespeichertes Tab-Layout; die Gruppe verwendet die aktuellen Standardeinstellungen.";
@@ -12622,7 +12622,7 @@ module Strings =
                                  th="เค้าโครงแท็บที่บันทึกไว้ไม่ถูกต้อง กลุ่มจะใช้ค่าเริ่มต้นปัจจุบัน";
                                  uk="Збережене розташування вкладок некоректне. Для групи буде застосовано поточні типові налаштування.";
                                  ja="保存されたタブ配置が無効です。グループには現在の既定値を使用します。"; ar="تخطيط علامات التبويب المحفوظ غير صالح. ستستخدم المجموعة الإعدادات الافتراضية الحالية."; ko="저장된 탭 레이아웃이 잘못되었습니다. 이 그룹은 현재 기본값을 사용합니다." }
-        let invalidSplit = { en="Invalid saved split view; the group will restore without it."; zh="保存的分屏无效；该分组恢复时不带分屏。"; zhHant="儲存的分割檢視無效；該分組恢復時不帶分割檢視。";
+        let invalidSplit = { en="Invalid saved split view; the group will restore without it."; zh="保存的分屏无效；该分组恢复时不带分屏。"; zhHant="儲存的分割檢視無效；該群組還原時不帶分割檢視。";
                              es="La vista dividida guardada no es válida; el grupo se restaurará sin ella.";
                              fr="La vue fractionnée enregistrée n’est pas valide ; le groupe sera restauré sans elle.";
                              de="Ungültige gespeicherte geteilte Ansicht; die Gruppe wird ohne sie wiederhergestellt.";
@@ -12638,7 +12638,7 @@ module Strings =
                              th="มุมมองแบบแบ่งที่บันทึกไว้ไม่ถูกต้อง ระบบจะคืนค่ากลุ่มโดยไม่แบ่งมุมมอง";
                              uk="Збережений розділений вигляд некоректний. Групу буде відновлено без поділу.";
                              ja="保存された分割表示が無効です。グループは分割なしで復元されます。"; ar="العرض المقسّم المحفوظ غير صالح. ستُستعاد المجموعة من دون تقسيم."; ko="저장된 분할 보기가 잘못되었습니다. 이 그룹은 분할 보기 없이 복원됩니다." }
-        let noValidWindows = { en="No valid windows in this group."; zh="此分组中没有有效窗口。"; zhHant="此分組中沒有有效視窗。";
+        let noValidWindows = { en="No valid windows in this group."; zh="此分组中没有有效窗口。"; zhHant="此群組中沒有有效視窗。";
                                es="No hay ventanas válidas en este grupo.";
                                fr="Aucune fenêtre valide dans ce groupe.";
                                de="Keine gültigen Fenster in dieser Gruppe.";
@@ -12708,7 +12708,7 @@ module Strings =
                                th="การจัดกลุ่มบนแถบงาน";
                                uk="Групування на панелі завдань";
                                ja="タスクバーのグループ化"; ar="تجميع شريط المهام"; ko="작업 표시줄 그룹화" }
-        let combinedCount a b = { en=sprintf "Combined groups: %d/%d" a b; zh=sprintf "已合并 %d/%d 个分组" a b; zhHant=sprintf "已合併 %d/%d 個分組" a b;
+        let combinedCount a b = { en=sprintf "Combined groups: %d/%d" a b; zh=sprintf "已合并 %d/%d 个分组" a b; zhHant=sprintf "已合併 %d/%d 個群組" a b;
                                   es=sprintf "Grupos combinados: %d/%d" a b;
                                   fr=sprintf "Groupes combinés : %d/%d" a b;
                                   de=sprintf "Kombinierte Gruppen: %d/%d" a b;
@@ -12724,7 +12724,7 @@ module Strings =
                                   th=sprintf "กลุ่มที่รวมแล้ว: %d/%d" a b;
                                   uk=sprintf "Об'єднані групи: %d/%d" a b;
                                   ja=sprintf "結合済みグループ: %d/%d" a b; ar=sprintf "المجموعات المدمجة: %d/%d" a b; ko=sprintf "합쳐진 그룹: %d/%d" a b }
-        let noGroups = { en="No multi-window groups"; zh="没有多窗口分组"; zhHant="沒有多視窗分組";
+        let noGroups = { en="No multi-window groups"; zh="没有多窗口分组"; zhHant="沒有多視窗群組";
                          es="No hay grupos con varias ventanas";
                          fr="Aucun groupe multifenêtre";
                          de="Keine Gruppen mit mehreren Fenstern";
@@ -12740,7 +12740,7 @@ module Strings =
                          th="ไม่มีกลุ่มที่มีหลายหน้าต่าง";
                          uk="Немає груп із кількома вікнами";
                          ja="複数ウィンドウのグループなし"; ar="لا توجد مجموعات متعددة النوافذ"; ko="창이 여러 개인 그룹 없음" }
-        let groupLine i n = { en=sprintf "Group %d (%d windows)" i n; zh=sprintf "分组 %d（%d 个窗口）" i n; zhHant=sprintf "分組 %d（%d 個視窗）" i n;
+        let groupLine i n = { en=sprintf "Group %d (%d windows)" i n; zh=sprintf "分组 %d（%d 个窗口）" i n; zhHant=sprintf "群組 %d（%d 個視窗）" i n;
                               es=sprintf "Grupo %d (ventanas: %d)" i n;
                               fr=sprintf "Groupe %d (fenêtres : %d)" i n;
                               de=sprintf "Gruppe %d (%d Fenster)" i n;
