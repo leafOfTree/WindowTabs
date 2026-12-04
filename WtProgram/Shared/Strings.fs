@@ -7975,21 +7975,21 @@ module Strings =
                                         uk="Поміняти місцями кольори активних і неактивних вкладок";
                                         ja="アクティブと非アクティブのタブの色を入れ替え"; ar="تبديل ألوان علامات التبويب النشطة وغير النشطة"; ko="활성 탭과 비활성 탭 색 바꾸기" }
                               description={ en="Swap the active and inactive tab colors."; zh="交换当前标签与非活动标签的颜色。"; zhHant="交換作用中與非作用中分頁的顏色。";
-                                            es="Permite que la pestaña activa sea más clara o más oscura que las demás.";
-                                            fr="Permet de rendre l’onglet actif plus clair ou plus sombre que les autres.";
-                                            de="Damit kann der aktive Tab heller oder dunkler als die übrigen Tabs sein.";
-                                            pt="Permite deixar a aba ativa mais clara ou mais escura que as demais.";
-                                            it="Permette di rendere la scheda attiva più chiara o più scura delle altre.";
-                                            ru="Делает активную вкладку светлее остальных или наоборот.";
+                                            es="Intercambia los colores de las pestañas activas e inactivas.";
+                                            fr="Permute les couleurs des onglets actifs et inactifs.";
+                                            de="Tauscht die Farben aktiver und inaktiver Tabs.";
+                                            pt="Troca as cores das abas ativas e inativas entre si.";
+                                            it="Scambia i colori delle schede attive e inattive.";
+                                            ru="Меняет местами цвета активных и неактивных вкладок.";
                                             hi="सक्रिय और निष्क्रिय टैब के रंगों को आपस में बदलें।";
                                             id="Menukar warna tab aktif dan tidak aktif.";
                                             vi="Hoán đổi màu giữa thẻ đang hoạt động và thẻ không hoạt động.";
-                                            tr="Etkin sekmenin diğerlerinden daha açık renkte görünmesini sağlar veya bunun tersini yapar.";
-                                            pl="Aktywna karta może być jaśniejsza od pozostałych lub odwrotnie.";
-                                            nl="Maakt het actieve tabblad lichter of donkerder dan de overige tabbladen.";
+                                            tr="Etkin sekmenin rengiyle etkin olmayan sekmelerin rengini birbiriyle değiştirir.";
+                                            pl="Zamienia miejscami kolory kart aktywnych i nieaktywnych.";
+                                            nl="Verwisselt de kleuren van actieve en inactieve tabbladen.";
                                             th="สลับสีของแท็บที่ใช้งานกับแท็บที่ไม่ได้ใช้งาน";
-                                            uk="Робить активну вкладку світлішою за решту або навпаки.";
-                                            ja="前面のタブをほかより明るく、またはその逆にします。"; ar="لعلامة تبويب أمامية أفتح من البقية، أو العكس."; ko="현재 탭을 다른 탭보다 밝게, 또는 그 반대로 바꿉니다." }
+                                            uk="Міняє місцями кольори активних і неактивних вкладок.";
+                                            ja="アクティブなタブと非アクティブなタブの色を入れ替えます。"; ar="يبدّل لون علامة التبويب النشطة بلون علامات التبويب غير النشطة."; ko="활성 탭과 비활성 탭의 색을 서로 바꿉니다." }
                               keywords=colorWords }
         let resetTabColors = { caption={ en="Reset tab colors"; zh="重置标签配色"; zhHant="重置分頁配色";
                                          es="Restablecer los colores de las pestañas";
@@ -11435,7 +11435,7 @@ module Strings =
                              th="กลุ่มที่สร้างด้วยคำสั่งสร้างกลุ่มใหม่หรือโดยการลากแท็บมารวมกัน เมื่อเริ่ม WindowTabs ใหม่ ระบบจะคืนค่ากลุ่มเหล่านี้หากหน้าต่างยังเปิดอยู่ การยกเลิกกลุ่มจะลบกลุ่มและแยกหน้าต่างที่ยังเปิดอยู่ออกจากกัน";
                              uk="Тут показано групи, створені командою «Нова група» або перетягуванням вкладок одна до одної. Після перезапуску WindowTabs ці групи відновлюються, якщо їхні вікна ще відкриті. Команда «Розгрупувати» видаляє групу й розділяє її відкриті вікна.";
                              ja="「新しいグループ」またはタブのドラッグで作成したグループです。ウィンドウが開いたままであれば、WindowTabs の再起動後に復元されます。「グループを解除」を選ぶと、グループの情報が削除され、開いているウィンドウは個別に戻ります。"
-                             ar="تظهر هنا المجموعات التي أنشأتها باستخدام «مجموعة جديدة» أو بسحب علامات التبويب بعضها إلى بعض. يستعيدها WindowTabs عند إعادة تشغيله إذا كانت نوافذها لا تزال مفتوحة. يزيل الأمر «فك التجميع» المجموعة ويفصل نوافذها المفتوحة."
+                             ar="تظهر هنا المجموعات التي أنشأتها باستخدام «مجموعة جديدة» أو بسحب علامات التبويب بعضها إلى بعض. يستعيدها WindowTabs عند إعادة تشغيله إذا كانت نوافذها لا تزال مفتوحة. يزيل الأمر «إلغاء التجميع» المجموعة ويفصل نوافذها المفتوحة."
                              ko="‘새 그룹’이나 탭 끌기로 만든 그룹입니다. 창이 열린 상태에서 WindowTabs를 다시 시작하면 복원됩니다. ‘그룹 해제’를 누르면 그룹이 삭제되고 열린 창이 분리됩니다." }
         let application = { en="Application"; zh="应用"; zhHant="應用程式";
                             es="Aplicación";

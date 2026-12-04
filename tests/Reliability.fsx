@@ -780,6 +780,14 @@ let main() =
     for restored,missing,expected in [1,0,"1 विंडो बहाल की गई"; 1,2,"1 विंडो बहाल की गई, 2 नहीं मिलीं"
                                       2,1,"2 विंडो बहाल की गईं, 1 नहीं मिली"] do
         check ((Strings.Notices.restored restored missing).hi=expected) "Incorrect Hindi restore notice"
+    check (Strings.AppRules.handMadeHelp.ar.Contains("«"+Strings.AppRules.ungroup.ar+"»"))
+          "Arabic group help must quote the Ungroup action shown in the UI"
+    let swap = Strings.Commands.swapTabColors.description
+    for text,action in [swap.es,"Intercambia"; swap.fr,"Permute"; swap.de,"Tauscht"; swap.pt,"Troca"
+                        swap.it,"Scambia"; swap.ru,"Меняет местами"; swap.tr,"birbiriyle değiştirir"
+                        swap.pl,"Zamienia miejscami"; swap.nl,"Verwisselt"; swap.uk,"Міняє місцями"
+                        swap.ja,"入れ替え"; swap.ar,"يبدّل"; swap.ko,"서로 바꿉니다"] do
+        check (text.Contains(action:string)) ("Tab color help must describe swapping the colors: "+text)
     check (Strings.AppRules.handMadeHelp.zhHant.Contains(Strings.AppRules.ungroup.zhHant))
           "Traditional Chinese group help must name the Ungroup action shown in the UI"
     let closeLabels =
