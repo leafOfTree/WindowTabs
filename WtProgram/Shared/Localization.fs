@@ -28,10 +28,10 @@ module Localization =
            "pt-BR","Português (Brasil)","PT"
            "vi","Tiếng Việt","VI"
            "tr","Türkçe","TR"
-           "ru","Русский","RU"
-           "uk","Українська","UK"
-           "hi","हिन्दी","HI"
-           "th","ไทย","TH" |]
+           "ru","Русский","РУ"
+           "uk","Українська","УК"
+           "hi","हिन्दी","हिन्दी"
+           "th","ไทย","ไทย" |]
     /// Uses the same string in every language: for invariant labels such as native language names,
     /// and as a temporary English fallback in Strings.fs during development (rejected by check_translations.py).
     let literal value =
