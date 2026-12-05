@@ -280,27 +280,25 @@ type InputManagerPlugin(msgSet:Set2<Int32>) as this =
         | None -> false
 
     member this.registerKeyboardLLHook() =
-        let rawSwallowed = Collections.Generic.HashSet<int>()
+        let rawKeys = ShortcutRecording.RawKeys()
         kbHook <- OS.registerKeyboardLLHook <| fun(key, data) ->
-            // A full-screen game keeps its keys, Ctrl+1 to 9 among them.
+            let msg = int key
+            let down = msg=WindowMessages.WM_KEYDOWN || msg=WindowMessages.WM_SYSKEYDOWN
+            let up = msg=WindowMessages.WM_KEYUP || msg=WindowMessages.WM_SYSKEYUP
+            let capture() =
+                let alt = (data.flags &&& LlKeyboardHookFlags.LLKHF_ALTDOWN) <> 0
+                let ctrl = Win32Helper.IsKeyPressed(VirtualKeyCodes.VK_CONTROL)
+                let shift = Win32Helper.IsKeyPressed(VirtualKeyCodes.VK_SHIFT)
+                let win = Win32Helper.IsKeyPressed(int System.Windows.Forms.Keys.LWin) || Win32Helper.IsKeyPressed(int System.Windows.Forms.Keys.RWin)
+                let taken = ShortcutRecording.tryCaptureRaw(data.vkCode,ctrl,alt,shift,win)
+                // Mask Win/Alt so releasing them does not open the Start menu or menu bar.
+                if taken && (win || alt) then AltMenuMask.send()
+                taken
             if data.dwExtraInfo = AltMenuMask.marker then None
-            elif ShortcutRecording.hasRawCapture() then
-                let msg = int key
-                let down = msg=WindowMessages.WM_KEYDOWN || msg=WindowMessages.WM_SYSKEYDOWN
-                let up = msg=WindowMessages.WM_KEYUP || msg=WindowMessages.WM_SYSKEYUP
-                if up && rawSwallowed.Remove data.vkCode then Some 1
-                elif down then
-                    let alt = (data.flags &&& LlKeyboardHookFlags.LLKHF_ALTDOWN) <> 0
-                    let ctrl = Win32Helper.IsKeyPressed(VirtualKeyCodes.VK_CONTROL)
-                    let shift = Win32Helper.IsKeyPressed(VirtualKeyCodes.VK_SHIFT)
-                    let win = Win32Helper.IsKeyPressed(int System.Windows.Forms.Keys.LWin) || Win32Helper.IsKeyPressed(int System.Windows.Forms.Keys.RWin)
-                    if ShortcutRecording.tryCaptureRaw(data.vkCode,ctrl,alt,shift,win) then
-                        rawSwallowed.Add data.vkCode |> ignore
-                        // Mask Win/Alt so releasing them does not open the Start menu or menu bar.
-                        if win || alt then AltMenuMask.send()
-                        Some 1
-                    else None
-                else None
+            elif rawKeys.take(data.vkCode,down,up,capture) then Some 1
+            // A box recording keeps the rest from the app's own key handling.
+            elif ShortcutRecording.hasRawCapture() then None
+            // A full-screen game keeps its keys, Ctrl+1 to 9 among them.
             elif FullScreenPause.isPaused() then None
             else
             // The group runs asynchronously; Ctrl may be released before it handles

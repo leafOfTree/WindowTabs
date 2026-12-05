@@ -247,6 +247,39 @@ let triggersAndKeys() =
           "Releasing an older raw capture token cleared a newer active handler"
     ShortcutRecording.releaseRawCapture t2
     check (not (ShortcutRecording.hasRawCapture())) "Releasing the active raw capture token left it registered"
+    // A key whose press a recording took has its repeats and release taken too, even when taking it
+    // ended the recording; a later recording takes nothing of a press it let through.
+    let s = 0x53
+    let keys = ShortcutRecording.RawKeys()
+    let mutable offered = 0
+    let mutable token = ShortcutRecording.registerRawCapture (fun _ -> true)
+    let taking() =
+        offered <- offered+1
+        // Taking the third key of a sequence ends the recording in the same press.
+        ShortcutRecording.releaseRawCapture token
+        true
+    check (keys.take(s,true,false,taking) && offered=1) "A Win chord pressed while recording was not taken"
+    check (keys.take(s,false,true,taking)) "The release of a key taken as recording ended reached Windows"
+    token <- ShortcutRecording.registerRawCapture (fun _ -> true)
+    check (not (keys.take(s,true,false,(fun () -> false)))) "A press the box did not take was kept from Windows"
+    check (not (keys.take(s,false,true,(fun () -> false)))) "A later recording took the release of a press it let through"
+    // Held down, a taken key repeats: recorded once.
+    offered <- 0
+    let counting() = offered <- offered+1; true
+    for _ in 1..3 do keys.take(s,true,false,counting) |> ignore
+    check (offered=1) (sprintf "A held key was recorded %d times" offered)
+    check (keys.take(s,false,true,counting)) "The release of a held taken key reached Windows"
+    // A release that never came, as across a locked screen, does not take the next one.
+    keys.take(s,true,false,counting) |> ignore
+    ShortcutRecording.releaseRawCapture token
+    check (not (keys.take(s,true,false,counting)) && not (keys.take(s,false,true,counting)))
+          "After a lost release, the next press's release was kept from Windows"
+    // An entry written by hand without an id reads back with the same one each time, so its
+    // shortcut can be found and let go.
+    let handWritten = JToken.Parse("""[{"target":"notepad.exe","code":1617},{"target":"calc.exe"}]""")
+    let ids() = CustomCommands.read handWritten |> List.map(fun c -> c.id)
+    check (ids()=ids() && (ids() |> List.distinct |> List.length)=2) (sprintf "Custom commands without ids read back as %A, then %A" (ids()) (ids()))
+    check (CustomCommands.tryExecute "  " "" false=Result.Error None) "A blank target was not reported for the caller to word"
 
 let main() =
     recognizer()
@@ -282,10 +315,20 @@ let main() =
         do
             use trail = new GestureTrail()
             let origin = Screen.PrimaryScreen.WorkingArea.Location
-            trail.show([origin.X+40,origin.Y+40; origin.X+140,origin.Y+40; origin.X+140,origin.Y+140])
+            let stroke = ResizeArray [origin.X+40,origin.Y+40; origin.X+140,origin.Y+40; origin.X+140,origin.Y+140]
+            trail.show(stroke)
             check trail.isVisible "GestureTrail did not show"
+            // A stroke that goes on adds to the surface it has rather than painting a new one each tick.
+            let surface() =
+                typeof<GestureTrail>.GetField("surface",Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic).GetValue(trail)
+                :?> (Bitmap * Rectangle) option
+            let first = surface()
+            stroke.Add((origin.X+150,origin.Y+150))
+            trail.show(stroke)
+            check (first.IsSome && surface().IsSome && obj.ReferenceEquals(fst first.Value,fst (surface().Value)))
+                  "GestureTrail allocated a new surface for a stroke that stayed within it"
             trail.hide()
-            check (not trail.isVisible) "GestureTrail did not hide"
+            check (not trail.isVisible && (surface()).IsNone) "GestureTrail did not hide, or kept its surface after the stroke"
         check (MouseGestureRules.table()=MouseGestures.empty) "A new settings file did not start with the default gestures"
         // The app's switch, as the palette turns it, lists the app with its preset.
         MouseGestureRules.setEnabled @"C:\Program Files\Mozilla Firefox\firefox.exe" false
@@ -299,6 +342,30 @@ let main() =
               "The gestures switch is called what its page is"
         check ((Commands.find "mouse-gestures-for-app").IsSome && (Commands.find "toggle-mouse-gestures").IsSome && (Commands.find "open-settings-mouse-gestures").IsSome)
               "The palette cannot reach the gestures, their switch or their page"
+        // Each edge's scroll and each corner is set from the palette, as on the page.
+        let triggers() = api.getValue("mouseTriggers") :?> MouseTriggerTable
+        check ([for edge in ["top";"bottom";"left";"right"] do for way in ["up";"down"] -> "edge-"+edge+"-"+way] @ ["corner-top-left";"corner-top-right";"corner-bottom-left";"corner-bottom-right"]
+               |> List.forall(fun id -> (Commands.find id) |> Option.exists(fun command -> command.listed && command.chooses)))
+              "The palette cannot set every screen edge's scroll and every corner"
+        let corner = (Commands.find "corner-top-left").Value
+        let nextTab = tr (Commands.find "next-tab").Value.text.caption
+        match corner.run IntPtr.Zero with
+        | Choose choices ->
+            (choices |> List.find(fun choice -> choice.label=nextTab)).run() |> ignore
+            check (MouseTriggers.cornerAction (triggers()) CornerTopLeft=Some(GestureCommand "next-tab") && corner.current IntPtr.Zero=nextTab)
+                  "Choosing a command for a corner in the palette did not set it"
+        | _ -> failwith "A corner's palette row did not list what it can be set to"
+        match (Commands.find "edge-left-down").Value.run IntPtr.Zero with
+        | Choose choices ->
+            (choices |> List.find(fun choice -> choice.label=nextTab)).run() |> ignore
+            check ((MouseTriggers.edgeBinding (triggers()) EdgeLeft).down=Some(GestureCommand "next-tab")) "Choosing a command for an edge's scroll in the palette did not set it"
+        | _ -> failwith "An edge's palette row did not list what it can be set to"
+        match corner.run IntPtr.Zero with
+        | Choose(none::_) ->
+            none.run() |> ignore
+            check ((MouseTriggers.cornerAction (triggers()) CornerTopLeft).IsNone) "Choosing None for a corner in the palette left its action"
+        | _ -> failwith "A corner's palette row did not offer None first"
+        api.setValue("mouseTriggers",box MouseTriggers.empty)
         // A reset keeps the gestures, as the user's own records, unless app rules are cleared.
         check (not (isNull (SettingsCatalog.resetRoot api.root false false).["mouseGestures"])) "A reset lost the mouse gestures"
         check (isNull (SettingsCatalog.resetRoot api.root true false).["mouseGestures"]) "Clearing app rules kept the mouse gestures"

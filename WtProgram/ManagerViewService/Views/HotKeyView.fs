@@ -316,6 +316,10 @@ type HotKeyView() =
             savingCustomKey <- true
             try Services.program.saveCustomCommand cmd
             finally savingCustomKey <- false
+        /// Saved from the add or edit dialog, saying so when the program is not kept.
+        let saveFromDialog (command:CustomCommand) =
+            if not (Services.program.saveCustomCommand command) then
+                Notice.error (CustomCommands.displayName command.name command.target) (tr Strings.Shortcuts.inUse)
         let rec rebuildCustom() =
             customCard.SuspendLayout()
             for key in [for KeyValue(k,_) in shown do if k.StartsWith("custom:",StringComparison.Ordinal) then yield k] do
@@ -363,7 +367,7 @@ type HotKeyView() =
                         let latest = Services.program.customCommands() |> List.tryFind(fun c -> c.id=command.id) |> Option.defaultValue command
                         use dialog = new CustomCommandDialog(latest)
                         if dialog.ShowDialog(panel.FindForm())=DialogResult.OK then
-                            dialog.Result |> Option.iter(fun updated -> Services.program.saveCustomCommand updated |> ignore))
+                            dialog.Result |> Option.iter saveFromDialog)
                     let delBtn = SettingsUi.button (tr Strings.AppRules.deleteRule)
                     delBtn.Kind <- SettingsButtonKind.Danger
                     delBtn.Margin <- Padding(Dpi.scale 6,0,0,0)
@@ -382,8 +386,19 @@ type HotKeyView() =
         addCustom.Click.Add(fun _ ->
             use dialog = new CustomCommandDialog()
             if dialog.ShowDialog(panel.FindForm())=DialogResult.OK then
-                dialog.Result |> Option.iter(fun created -> Services.program.saveCustomCommand created |> ignore))
-        let customSub = Services.settings.notifyValue "customCommands" (fun _ -> if not savingCustomKey && not customCard.IsDisposed then rebuildCustom())
+                dialog.Result |> Option.iter saveFromDialog)
+        // Rebuilt on the next turn: the rows' own Edit and Delete buttons set this off from their
+        // Click, and are among the controls the rebuild disposes.
+        let mutable rebuildPending = false
+        let scheduleRebuild() =
+            if not rebuildPending && not customCard.IsDisposed then
+                if customCard.IsHandleCreated then
+                    rebuildPending <- true
+                    customCard.BeginInvoke(Action(fun () ->
+                        rebuildPending <- false
+                        if not customCard.IsDisposed then rebuildCustom())) |> ignore
+                else rebuildCustom()
+        let customSub = Services.settings.notifyValue "customCommands" (fun _ -> if not savingCustomKey then scheduleRebuild())
         customCard.Disposed.Add(fun _ -> customSub.Dispose())
         restore.Click.Add(fun _ -> restoreDefaults(); rebuildCustom(); updateRestore())
         rebuildCustom()

@@ -1168,7 +1168,8 @@ module Strings =
         let cornerBottomLeft = { en="Bottom-left corner"; zh="左下角"; ja="左下隅"; ar="الزاوية السفلية اليسرى"; ko="왼쪽 아래 모서리" }
         let cornerBottomRight = { en="Bottom-right corner"; zh="右下角"; ja="右下隅"; ar="الزاوية السفلية اليمنى"; ko="오른쪽 아래 모서리" }
         let chooseAction = { en="Choose action"; zh="选择动作"; ja="動作を選択"; ar="اختر إجراءً"; ko="동작 선택" }
-        let clearAction = { en="None"; zh="无"; ja="なし"; ar="لا شيء"; ko="없음" }
+        let noAction = { en="None"; zh="无"; ja="なし"; ar="لا شيء"; ko="없음" }
+        let removeAction = { en="Remove action"; zh="移除动作"; ja="動作を削除"; ar="إزالة الإجراء"; ko="동작 제거" }
         let customCommandsHeading = { en="Custom programs and commands"; zh="自定义程序与命令"; ja="カスタムプログラムとコマンド"; ar="برامج وأوامر مخصصة"; ko="사용자 지정 프로그램 및 명령" }
         let customCommandsNote = { en="Launch apps, scripts or system tools with a shortcut, the command palette or a gesture."; zh="通过快捷键、命令面板或鼠标手势直接启动常用程序、脚本或系统工具。"; ja="ショートカット、コマンドパレット、ジェスチャーからアプリやスクリプトを起動します。"; ar="شغّل التطبيقات أو السكربتات أو أدوات النظام عبر اختصار أو لوحة الأوامر أو إيماءة."; ko="단축키, 명령 팔레트 또는 제스처로 앱, 스크립트, 시스템 도구를 실행합니다." }
         let addCustomCommand = { en="Add program or command"; zh="添加程序或命令"; ja="プログラムまたはコマンドを追加"; ar="إضافة برنامج أو أمر"; ko="프로그램 또는 명령 추가" }

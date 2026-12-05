@@ -24,10 +24,16 @@ module CustomCommands =
                 let file = Path.GetFileNameWithoutExtension trimmed
                 if String.IsNullOrWhiteSpace file then trimmed else file
             with _ -> trimmed
+    /// An id for an entry written by hand without one: the same on every read of the same file,
+    /// so its shortcut can still be found and let go.
+    let private derivedId (index:int) (target:string) (args:string) (name:string) =
+        use sha = Security.Cryptography.SHA1.Create()
+        let bytes = Text.Encoding.UTF8.GetBytes(sprintf "%d\n%s\n%s\n%s" index target args name)
+        "auto-"+BitConverter.ToString(sha.ComputeHash bytes, 0, 8).Replace("-","").ToLowerInvariant()
     let read (token:JToken) =
         match token with
         | :? JArray as items ->
-            items |> Seq.choose(fun item ->
+            items |> Seq.mapi(fun index item -> index,item) |> Seq.choose(fun (index,item) ->
                 try
                     match item with
                     | :? JObject as obj ->
@@ -39,7 +45,7 @@ module CustomCommands =
                             let args = match obj.Value<string>("args") with null -> "" | value -> value
                             let hidden = match obj.["hidden"] with null -> false | _ -> obj.Value<bool>("hidden")
                             let code = match obj.["code"] with null -> 0 | _ -> obj.Value<int>("code")
-                            Some { id=(if String.IsNullOrWhiteSpace id then Guid.NewGuid().ToString("N") else id)
+                            Some { id=(if String.IsNullOrWhiteSpace id then derivedId index target args name else id)
                                    name=name; target=target; args=args; hidden=hidden; code=code }
                     | _ -> None
                 with _ -> None)
@@ -59,11 +65,12 @@ module CustomCommands =
     let remove (commands:CustomCommand list) (id:string) =
         commands |> List.filter(fun other -> other.id<>id)
     /// Runs an external program, script, folder or URI. When `hidden` is set, starts without a
-    /// console window; errors are returned for the caller to report rather than thrown.
-    let tryExecute (target:string) (args:string) (hidden:bool) =
+    /// console window; errors are returned for the caller to report rather than thrown: the
+    /// system's message, or none for a blank target, which the caller words.
+    let tryExecute (target:string) (args:string) (hidden:bool) : Result<unit,string option> =
         let target = if isNull target then "" else target.Trim()
         let args = if isNull args then "" else args.Trim()
-        if String.IsNullOrWhiteSpace target then Result.Error "No target specified."
+        if String.IsNullOrWhiteSpace target then Result.Error None
         else
             try
                 let startInfo = ProcessStartInfo(target,args)
@@ -82,5 +89,5 @@ module CustomCommands =
                         let fallback = ProcessStartInfo(target,args,UseShellExecute=true,WindowStyle=ProcessWindowStyle.Hidden)
                         Process.Start(fallback) |> ignore
                         Result.Ok()
-                    with fallbackError -> Result.Error fallbackError.Message
-                else Result.Error error.Message
+                    with fallbackError -> Result.Error(Some fallbackError.Message)
+                else Result.Error(Some error.Message)

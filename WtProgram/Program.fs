@@ -1450,9 +1450,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
     member private this.customCommands() : CustomCommand list = CustomCommands.read (Services.settings.root.["customCommands"])
 
     member private this.runCustomCommand(command:CustomCommand) =
-        match CustomCommands.tryExecute command.target command.args command.hidden with
-        | Result.Ok() -> ()
-        | Result.Error message -> Notice.error (CustomCommands.displayName command.name command.target) message
+        Commands.runProgram command.name command.target command.args command.hidden
 
     member private this.registerCustomCommand(command:CustomCommand) =
         let key = CustomCommands.key command
@@ -1461,7 +1459,9 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
             true
         else
             let chord = HotKeyShortcut(HotKeyControlCode=int16 command.code)
-            hotKeyManager.register key (chord.RegisterHotKeyModifierFlags,chord.RegisterHotKeyVirtualKeyCode) (fun () -> this.runCustomCommand command)
+            // Looked up when pressed: a key kept from an earlier registration runs what is saved now.
+            hotKeyManager.register key (chord.RegisterHotKeyModifierFlags,chord.RegisterHotKeyVirtualKeyCode) (fun () ->
+                this.customCommands() |> List.tryFind(fun other -> other.id=command.id) |> Option.iter this.runCustomCommand)
 
     member private this.saveCustomCommand(command:CustomCommand) =
         let existing = this.customCommands()
@@ -1471,11 +1471,16 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
             else existing |> List.filter(fun other -> other.id<>command.id && other.code=command.code)
         for other in displaced do hotKeyManager.unregister (CustomCommands.key other)
         previous |> Option.iter(fun old -> if old.code<>command.code then hotKeyManager.unregister (CustomCommands.key old))
-        if this.registerCustomCommand command then
+        let write() =
             let root = Services.settings.root
             root.["customCommands"] <- CustomCommands.write (CustomCommands.upsert existing command)
             Services.settings.root <- root
             settingsManager.announce "customCommands"
+        // The same key it already had, that another program still holds: what else changed is
+        // kept all the same, the key staying as it was at start.
+        let keepsKey = previous |> Option.exists(fun old -> old.code=command.code)
+        if this.registerCustomCommand command || keepsKey then
+            write()
             true
         else
             previous |> Option.iter(fun old -> this.registerCustomCommand old |> ignore)

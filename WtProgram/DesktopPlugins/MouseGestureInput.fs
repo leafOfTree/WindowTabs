@@ -84,9 +84,7 @@ module GestureActionRunner =
                 wait.Start()
             else sendKeys codes
         | GestureRun(program,args,hidden,name) ->
-            match CustomCommands.tryExecute program args hidden with
-            | Result.Ok() -> ()
-            | Result.Error message -> Notice.error (CustomCommands.displayName name program) message
+            Commands.runProgram name program args hidden
 
 /// Holding the right button and drawing a stroke. The low-level mouse hook hands each event here
 /// first, on the main thread, and nothing slow happens in it: what a gesture does runs after.
@@ -188,7 +186,7 @@ type MouseGestureInput(pathFor:IntPtr -> string) =
             | Drawing(_,path) when showHint || showTrail ->
                 if showTrail && points.Count<>trailed && points.Count>=2 then
                     trailed <- points.Count
-                    (trailWindow()).show(List.ofSeq points)
+                    (trailWindow()).show(points)
                 if showHint then
                     let now = points.Count,Cursor.Position
                     if now<>hinted then

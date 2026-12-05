@@ -771,6 +771,17 @@ let main() =
             // Opens Windows Snipping Tool externally: verify it is listed and enabled everywhere.
             note ((Commands.find "open-system-screenshot").Value.enabled IntPtr.Zero) "Take screenshot should be enabled everywhere"
             commandsRun.Add "open-system-screenshot" |> ignore)
+        // Each screen edge's scroll and each corner: set to a command, then to nothing again.
+        attempt "screen edges and corners" (fun () ->
+            for command in Commands.all |> List.filter(fun c -> c.id.StartsWith "edge-" || c.id.StartsWith "corner-") do
+                match command.run IntPtr.Zero with
+                | Choose(none::target::_) ->
+                    target.run() |> ignore
+                    note (command.current IntPtr.Zero=target.label) (sprintf "%s did not take %s" command.id target.label)
+                    none.run() |> ignore
+                    note (command.current IntPtr.Zero=tr Strings.MouseGestures.noAction) (sprintf "%s kept its action after None" command.id)
+                | _ -> note false (sprintf "%s listed nothing to choose" command.id)
+                commandsRun.Add command.id |> ignore)
         for command in Commands.all do
             note (commandsRun.Contains command.id || command.id.StartsWith "open-settings-" || command.id.StartsWith "toggle-" || command.id.StartsWith "setting-")
                  (sprintf "%s was never run by this walk: add it" command.id)

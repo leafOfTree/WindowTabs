@@ -37,6 +37,25 @@ module ShortcutRecording =
         match rawCapture.Value with
         | Some(_,handler) -> handler(vk,ctrl,alt,shift,win)
         | None -> false
+    /// The keys whose press a recording took from Windows. Their repeats and their release are
+    /// taken too, even once taking the key ended the recording, so Windows never keeps a key down
+    /// whose release it did not see, nor gets a release whose press it did not.
+    type RawKeys() =
+        let taken = Collections.Generic.HashSet<int>()
+        /// Whether to take this key event from Windows; `capture` offers the press to the box.
+        member _.take(vk:int, down:bool, up:bool, capture:unit -> bool) =
+            let capturing = hasRawCapture()
+            // A press with no recording means the release of one taken earlier never came, as
+            // across a locked screen: this key's next release is Windows' again.
+            if down && not capturing then taken.Remove vk |> ignore
+            if up then taken.Remove vk
+            elif not (down && capturing) then false
+            // Held down, a taken key repeats: recorded once, not once per repeat.
+            elif taken.Contains vk then true
+            elif capture() then
+                taken.Add vk |> ignore
+                true
+            else false
 
 /// Shortcuts use the hotkey control's encoding: virtual key in the low byte,
 /// HOTKEYF_* modifier flags in the high byte.

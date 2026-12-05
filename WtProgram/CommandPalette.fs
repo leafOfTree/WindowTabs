@@ -107,6 +107,8 @@ module CommandPalette =
                 match action with
                 | AChoice(item,key,values) -> choiceNow item key values
                 | ANumberKeys _ -> numberKeyLabel()
+                // What a choosing command is set to, as a group's side or a corner's action.
+                | ACommand command -> command.current active
                 | ASetting item ->
                     match item.binding with
                     | _ when item.id=presetId -> presetNow()
@@ -164,9 +166,7 @@ module CommandPalette =
               | ACommand command when (command.state active).IsSome -> command.run active |> ignore; Stay
               | ACommand command -> command.run active
               | ACustom command ->
-                  match CustomCommands.tryExecute command.target command.args command.hidden with
-                  | Result.Ok() -> ()
-                  | Result.Error message -> Notice.error (CustomCommands.displayName command.name command.target) message
+                  Commands.runProgram command.name command.target command.args command.hidden
                   Done
               | ANumberKeys item -> fresh (SettingRows.run item)
               | ASwitch(_,_,command) -> command.run active |> ignore; asides.Remove chosen.hwnd |> ignore; Stay

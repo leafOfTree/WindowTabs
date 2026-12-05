@@ -245,6 +245,39 @@ module Commands =
     let private choosing id text category enabled (options:IntPtr -> CommandChoice list) =
         { id=id; text=text; category=category; scope=categoryScope category; shortcut=Some id; listed=true; enabled=enabled; current=(fun _ -> ""); state=(fun _ -> None); chooses=true; run=fun hwnd -> Choose(options hwnd) }
     let private choice label detail action = { label=label; detail=detail; swatch=None; windows=[]; run=(fun () -> action(); Done); preview=None; undo=None; concealed=true }
+    /// What an edge or corner can be set to from the palette, and how an action is said: filled
+    /// in once the commands are all known, as the list offers them.
+    let private triggerTargets : (unit -> (string * GestureAction) list) ref = ref (fun () -> [])
+    let private triggerText : (GestureAction -> string) ref = ref (fun _ -> "")
+    let private triggersNow() = Services.settings.getValue "mouseTriggers" :?> MouseTriggerTable
+    let private both (a:LocalizedText) (b:LocalizedText) =
+        { en=a.en+" · "+b.en; zh=a.zh+" · "+b.zh; ja=a.ja+" · "+b.ja; ar=a.ar+" · "+b.ar; ko=a.ko+" · "+b.ko }
+    /// Each edge's scroll up and down, then each corner: its id, its name, what it holds and how
+    /// to set it, as the Mouse Gestures page has them.
+    let private triggerSettings =
+        let edges =
+            [ EdgeTop,Strings.MouseGestures.edgeTop; EdgeBottom,Strings.MouseGestures.edgeBottom
+              EdgeLeft,Strings.MouseGestures.edgeLeft; EdgeRight,Strings.MouseGestures.edgeRight ]
+        let corners =
+            [ CornerTopLeft,Strings.MouseGestures.cornerTopLeft; CornerTopRight,Strings.MouseGestures.cornerTopRight
+              CornerBottomLeft,Strings.MouseGestures.cornerBottomLeft; CornerBottomRight,Strings.MouseGestures.cornerBottomRight ]
+        [ for edge,name in edges do
+            for up,direction in [true,Strings.MouseGestures.scrollUp;false,Strings.MouseGestures.scrollDown] do
+                let read table = let b = MouseTriggers.edgeBinding table edge in if up then b.up else b.down
+                let write table next =
+                    let b = MouseTriggers.edgeBinding table edge
+                    MouseTriggers.setEdge table edge (if up then { b with up=next } else { b with down=next })
+                let text = { Strings.Settings.edgeScroll with caption=both name direction }
+                yield sprintf "edge-%s-%s" (MouseTriggers.edgeKey edge) (if up then "up" else "down"),text,read,write
+          for corner,name in corners do
+            let text = { Strings.Settings.hotCorners with caption=name }
+            let id = match corner with CornerTopLeft -> "top-left" | CornerTopRight -> "top-right" | CornerBottomLeft -> "bottom-left" | CornerBottomRight -> "bottom-right"
+            yield "corner-"+id,text,(fun table -> MouseTriggers.cornerAction table corner),(fun table next -> MouseTriggers.setCorner table corner next) ]
+    let private triggerOptions (read:MouseTriggerTable -> GestureAction option) write =
+        let now = read (triggersNow())
+        let pick next = fun () -> Services.settings.setValue("mouseTriggers",box (write (triggersNow()) next))
+        choice (tr Strings.MouseGestures.noAction) (if now.IsNone then "✓" else "") (pick None)
+        :: [ for label,action in triggerTargets.Value() -> choice label (if now=Some action then "✓" else "") (pick (Some action)) ]
     /// The group's side, alignment and auto-hide mode as last read, and reading them again once a
     /// command has changed one, so the palette shows the value now the next time.
     let private shownChoices hwnd =
@@ -734,12 +767,24 @@ module Commands =
                 (match item.binding with Choice _ | Number _ | Colour -> true | Text(key,_) -> key="numberLeaderKeys" | _ -> false)
             { plain (SettingRows.commandId item) item.text SettingsCommands always ignore
                 with listed=false; chooses=asks; run=fun _ -> SettingRows.run item }
+        // Each screen edge's scroll and each corner, set from the palette as on the Mouse Gestures
+        // page: to nothing, a command or one of the user's programs.
+        for id,text,read,write in triggerSettings do
+            { choosing id text SettingsCommands always (fun _ -> triggerOptions read write)
+                with current=fun _ -> match read (triggersNow()) with Some action -> triggerText.Value action | None -> tr Strings.MouseGestures.noAction }
         plain "open-system-screenshot" Strings.Commands.systemScreenshot AppCommands always (fun _ ->
             try Diagnostics.Process.Start(Diagnostics.ProcessStartInfo("ms-screenclip:",UseShellExecute=true)) |> ignore
             with error -> Notice.error (tr Strings.Commands.systemScreenshot.caption) error.Message)
         plain "refresh-windows" Strings.Commands.refreshWindows AppCommands always (fun _ -> Services.program.refresh())
         plain "exit" Strings.Commands.exit AppCommands always (fun _ -> Services.program.shutdown()) ]
     let find id = all |> List.tryFind(fun command -> command.id=id)
+    /// Starts a program of the user's, from a shortcut, the palette or a gesture, saying why not
+    /// when it cannot.
+    let runProgram (name:string) (target:string) (args:string) (hidden:bool) =
+        match CustomCommands.tryExecute target args hidden with
+        | Result.Ok() -> ()
+        | Result.Error message ->
+            Notice.error (CustomCommands.displayName name target) (message |> Option.defaultWith(fun () -> tr Strings.MouseGestures.needTarget))
     /// What a gesture action does, in words: the command's name, the keys', or the program's.
     let gestureActionText (action:GestureAction) =
         match action with
@@ -750,6 +795,12 @@ module Commands =
     let gestureAction (binding:GestureBinding) = gestureActionText binding.action
     /// The commands a mouse gesture can run: those listed that run at once, as a key would.
     let forGestures() = all |> List.filter(fun command -> command.listed && not command.chooses)
+    do
+        triggerText.Value <- gestureActionText
+        triggerTargets.Value <- fun () ->
+            [ for command in forGestures() -> tr command.text.caption,GestureCommand command.id
+              for custom in (match Services.tryGet<IProgram>() with Some program -> program.customCommands() | None -> []) ->
+                  CustomCommands.displayName custom.name custom.target,GestureRun(custom.target,custom.args,custom.hidden,custom.name) ]
     /// What a command is called for the window in front: pinning says which way it goes.
     let textFor (command:Command) (hwnd:IntPtr) =
         if command.id="pin-tab" && PinnedTabs.contains hwnd then Strings.Commands.unpinTab

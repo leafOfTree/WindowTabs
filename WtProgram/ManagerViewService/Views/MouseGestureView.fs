@@ -1118,7 +1118,7 @@ type GestureActionDialog(title:string, ?initial:GestureAction) as this =
     let actionArea = new Panel(Margin=Padding(0,Dpi.scale 8,0,0))
     let problem = new Label(AutoSize=false,UseMnemonic=false,Margin=Padding(0,Dpi.scale 8,0,0))
     let save = SettingsUi.button (tr Strings.Common.save)
-    let clear = SettingsUi.button (tr Strings.MouseGestures.clearAction)
+    let clear = SettingsUi.button (tr Strings.MouseGestures.removeAction)
     let cancel = SettingsUi.button (tr Strings.Common.cancel)
     let showKind() =
         let idx = kind.SelectedIndex
@@ -1273,7 +1273,7 @@ type MouseGestureView() =
     let actionLabel (action:GestureAction option) =
         match action with
         | Some act -> Commands.gestureActionText act
-        | None -> tr Strings.MouseGestures.clearAction
+        | None -> tr Strings.MouseGestures.noAction
     let pickAction title current apply =
         use dialog =
             match current with
