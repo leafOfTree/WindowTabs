@@ -194,6 +194,8 @@ module MouseGestures =
                         | :? JArray as codes -> codes |> Seq.map(fun code -> code.ToObject<int>()) |> List.ofSeq
                         | null -> []
                         | code -> [code.ToObject<int>()]
+                    // Older recordings could append the menu mask after an Alt or Win chord.
+                    let codes = codes |> List.filter (AltMenuMask.isMaskKey >> not)
                     if codes.IsEmpty || List.contains 0 codes then None
                     else Some(GestureKeys(codes,(if isNull name then "" else name)))
         with _ -> None

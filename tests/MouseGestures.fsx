@@ -169,6 +169,9 @@ let table() =
     // One key is kept as a number, as before sequences, so an older version still reads it.
     let written = MouseGestures.writeTable added
     check (written.ToString().Contains("\"keys\":628") || written.ToString().Contains("\"keys\": 628")) (sprintf "One key was not kept as a number: %s" (written.ToString()))
+    // Alt+Tab, Alt+menu mask, Alt+Down. The real arrow survives a reload.
+    let masked = JToken.Parse """{"keys":[1033,1256,3112],"name":"Switch"}"""
+    check (MouseGestures.readAction masked=Some(GestureKeys([0x0409;0x0C28],"Switch"))) "A saved menu mask was replayed or a real key was removed"
     let legacy = MouseGestures.readTable (JToken.Parse """{"global":[{"gesture":"UD","keys":116,"name":""}],"apps":[],"dismissed":[]}""")
     check (legacy.everywhere=[{ samples=[]; gesture="UD"; action=GestureKeys([0x74],"") }]) (sprintf "A key kept as a number was read as %A" legacy.everywhere)
     check (MouseGesturePresets.keysName [0x024B;0x0243] ""="Ctrl+K, Ctrl+C") "Keys one after another were not named in order"
@@ -763,6 +766,14 @@ let main() =
                 let release vk = raw.take(vk,false,true,fun () -> false)
                 dialog.Keys.StartRecording()
                 check (ShortcutRecording.routesToRecorder tab && not (press tab false false false)) "Unmodified Tab stopped navigating"
+                check (press tab false true false && release tab) "Alt+Tab was not recorded"
+                let mask = int (AltMenuMask.inputs()).[0].mkhi.ki.wVk
+                check (not (press mask false true false)) "The recording hook swallowed the menu mask"
+                check (pressKey dialog.Keys (Keys.Alt ||| enum<Keys> mask) && dialog.Keys.Sequence=[0x0409] && dialog.Keys.IsRecording)
+                      "The menu mask following Alt+Tab added a second shortcut"
+                check (press (int Keys.Down) false true false && release (int Keys.Down) && dialog.Keys.Sequence=[0x0409;0x0C28])
+                      "A real Alt+Down after the menu mask was lost"
+                dialog.Keys.StartRecording()
                 check (press tab false true true && release tab) "Alt+Shift+Tab escaped the focused recorder"
                 check (press (int Keys.Escape) true false false && release (int Keys.Escape)) "Ctrl+Esc escaped the focused recorder"
                 check (press tab false true false) "Alt+Tab escaped the focused recorder"

@@ -427,7 +427,7 @@ type SettingsShortcutInput() as this =
                 if this.AnyKey then
                     rawToken <- ShortcutRecording.registerRawCapture (fun (vk,ctrl,alt,shift,win) ->
                         let key = enum<Keys>(vk &&& 0xFF)
-                        if not recording || not this.Focused then false
+                        if not recording || not this.Focused || AltMenuMask.isMaskKey vk then false
                         elif SettingsShortcut.isModifier key then this.Invalidate(); false
                         // Tab alone moves focus; its chords must be taken before the shell handles them.
                         elif key=Keys.Tab && not (ctrl || alt || shift || win) then false
@@ -585,6 +585,8 @@ type SettingsShortcutInput() as this =
         if not recording then
             if (key=Keys.Enter || key=Keys.Space) && keyData=key then this.StartRecording(); true
             else base.ProcessCmdKey(&msg,keyData)
+        // The low-level hook lets the menu mask reach Windows; WinForms delivers it here too.
+        elif AltMenuMask.isMaskKey (int key) then true
         elif this.AnyKey && key=Keys.Tab && keyData=key then stopRecording(); base.ProcessCmdKey(&msg,keyData)
         elif this.AnyKey && not (SettingsShortcut.isModifier key) then
             takeAnyCode (SettingsShortcut.encodeWithWin keyData (isWinPressed()))
