@@ -94,7 +94,7 @@ type GestureHint() =
     /// Shown below and to the right of the pointer, kept on its screen, at the scale of the monitor
     /// it is on; `quiet` greys the text, for a stroke that is no gesture or does nothing. `following`
     /// are the gestures a further stroke would make, with what each does.
-    member this.show(reading:string option,caption:string,quiet:bool,following:(string * string) list,pointer:Point) =
+    member this.show(reading:string option,caption:string,quiet:bool,following:(string * string) list,pointer:Point,?sample:GestureSample) =
         let dpi = Dpi.forPoint pointer.X pointer.Y
         scale <- float32 dpi/96.0f
         if not styled then
@@ -112,7 +112,10 @@ type GestureHint() =
             if not (isNull previousBold) then previousBold.Dispose()
         // The picture sits in its square at the left, centred on its row.
         let glyph drawn (middle:int) = GestureGlyph.route drawn (glyphSize*scale) (float32(px (12.0f+glyphSize/2.0f))) (float32 middle)
-        gesture <- reading |> Option.map(fun drawn -> glyph drawn (px first/2))
+        gesture <-
+            match sample with
+            | Some points -> Some(GestureGlyph.sampleRoute points (glyphSize*scale) (float32(px (12.0f+glyphSize/2.0f))) (float32(px first/2)))
+            | None -> reading |> Option.map(fun drawn -> glyph drawn (px first/2))
         text <- caption
         muted <- quiet
         next <- following |> List.mapi(fun index (drawn,caption) -> glyph drawn (rowTop index+px row/2),caption)

@@ -67,6 +67,7 @@
     <Compile Include="Shared\WindowShortcuts.fs" />
     <Compile Include="Shared\CustomCommands.fs" />
     <Compile Include="Shared\GroupShortcuts.fs" />
+    <Compile Include="Shared\FreehandGesture.fs" />
     <Compile Include="Shared\MouseGestures.fs" />
     <Compile Include="Shared\MouseTriggers.fs" />
     <Compile Include="Shared\ProgramTypes.fs" />

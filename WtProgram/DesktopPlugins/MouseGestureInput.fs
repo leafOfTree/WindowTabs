@@ -140,15 +140,17 @@ type MouseGestureInput(pathFor:IntPtr -> string) =
     let target (x:int) (y:int) =
         if not enabled || FullScreenPause.isPaused() || Services.desktop.isDragging then None
         else
-            let hwnd = WinUserApi.GetAncestor(WinUserApi.WindowFromPoint(POINT(x,y)),GetAncestorConstants.GA_ROOT)
+            let hit = WinUserApi.WindowFromPoint(POINT(x,y))
+            let hwnd = WinUserApi.GetAncestor(hit,GetAncestorConstants.GA_ROOT)
             let own = hwnd<>IntPtr.Zero && Win32Helper.GetWindowProcessId(hwnd)=currentProcess
             let style index = WinUserApi.GetWindowLong(hwnd,index).ToInt64()
-            if hwnd=IntPtr.Zero || (own && not (GestureTargets.ordinary (style WindowLongFieldOffset.GWL_STYLE) (style WindowLongFieldOffset.GWL_EXSTYLE))) then None
+            let recording = own && (Control.FromHandle(hit) :? GesturePad)
+            if hwnd=IntPtr.Zero || recording || (own && not (GestureTargets.ordinary (style WindowLongFieldOffset.GWL_STYLE) (style WindowLongFieldOffset.GWL_EXSTYLE))) then None
             else
                 let shell = try List.contains (OS().windowFromHwnd(hwnd).className) ["Shell_TrayWnd";"Shell_SecondaryTrayWnd";"Progman";"WorkerW"] with _ -> true
                 let path = if shell then "" else pathFor hwnd
                 if shell || path="" || not (MouseGestures.takesPresses table path) then None else Some(hwnd,path)
-    let reading() = MouseGestures.read scale (List.ofSeq points)
+    let reading path = MouseGestures.recognize (MouseGestures.effective table path) scale (List.ofSeq points)
     let hintWindow() = match hint with Some window -> window | None -> (let window = new GestureHint() in hint <- Some window; window)
     let trailWindow() = match trail with Some window -> window | None -> (let window = new GestureTrail() in trail <- Some window; window)
     let hideHint() =
@@ -192,7 +194,7 @@ type MouseGestureInput(pathFor:IntPtr -> string) =
                     if now<>hinted then
                         hinted <- now
                         let window = hintWindow()
-                        match reading() with
+                        match reading path with
                         | NoGesture | Unrecognized -> window.hide()
                         | Gesture gesture ->
                             // After one stroke, where a second one would lead, so the gestures can be
@@ -201,7 +203,7 @@ type MouseGestureInput(pathFor:IntPtr -> string) =
                             // A stroke that does nothing shows nothing: no note saying so. Only where a
                             // further stroke would do something, the stroke and those, with no caption.
                             match MouseGestures.resolve table path gesture with
-                            | Some binding -> window.show(Some gesture,Commands.gestureAction binding,false,next,snd now)
+                            | Some binding -> window.show(Some gesture,Commands.gestureAction binding,false,next,snd now,?sample=List.tryHead binding.samples)
                             | None when not next.IsEmpty -> window.show(Some gesture,"",true,next,snd now)
                             | None -> window.hide()
             | _ -> hideHint())
@@ -253,9 +255,13 @@ type MouseGestureInput(pathFor:IntPtr -> string) =
             | Drawing(hwnd,path) ->
                 state <- Idle
                 hideHint()
-                match reading() with
-                | Gesture gesture -> post(fun () -> run gesture hwnd path)
-                | _ -> ()
+                if points.Count<4096 && points.[points.Count-1]<>(x,y) then points.Add((x,y))
+                let finished = List.ofSeq points
+                let dpiScale = scale
+                post(fun () ->
+                    match MouseGestures.recognize (MouseGestures.effective table path) dpiScale finished with
+                    | Gesture gesture -> run gesture hwnd path
+                    | _ -> ())
                 true
             | Cancelled -> state <- Idle; true
             | Passed ->

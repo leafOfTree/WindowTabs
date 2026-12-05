@@ -32,6 +32,13 @@ module GestureGlyph =
                   if index<count-1 then yield PointF(a.X*0.25f+b.X*0.75f,a.Y*0.25f+b.Y*0.75f) ]) |> List.concat
             first :: cut @ [last]
 
+    let private measured (points:PointF[]) =
+        let along = Array.zeroCreate points.Length
+        for index in 1..points.Length-1 do
+            let a,b = points.[index-1],points.[index]
+            along.[index] <- along.[index-1]+float32(Math.Sqrt(float((b.X-a.X)*(b.X-a.X)+(b.Y-a.Y)*(b.Y-a.Y))))
+        { points=points; along=along; length=along.[along.Length-1] }
+
     /// The path in a square of `size` centred on (cx,cy): one stroke 62% of the square, clear of
     /// the edge with its start circle and arrowhead, two strokes 56% each; a stroke back the way
     /// it came runs beside the first, a quarter apart.
@@ -54,11 +61,20 @@ module GestureGlyph =
         let points =
             [1..4] |> List.fold(fun points _ -> chaikin points) (corners |> List.map(fun (x,y) -> PointF(x+ox,y+oy)))
             |> Array.ofList
-        let along = Array.zeroCreate points.Length
-        for index in 1..points.Length-1 do
-            let a,b = points.[index-1],points.[index]
-            along.[index] <- along.[index-1]+float32(Math.Sqrt(float((b.X-a.X)*(b.X-a.X)+(b.Y-a.Y)*(b.Y-a.Y))))
-        { points=points; along=along; length=along.[along.Length-1] }
+        measured points
+
+    let sampleRoute (sample:GestureSample) (size:float32) cx cy =
+        let lo f = sample |> Array.minBy f |> f
+        let hi f = sample |> Array.maxBy f |> f
+        let mid f = float32(lo f+hi f)/2.0f
+        let mx,my = mid fst,mid snd
+        let factor = size*0.7f / float32(max 1 (max (hi fst-lo fst) (hi snd-lo snd)))
+        sample |> Array.map(fun (x,y) -> PointF(cx+(float32 x-mx)*factor,cy+(float32 y-my)*factor)) |> measured
+
+    let bindingRoute binding =
+        match binding.samples with
+        | sample::_ -> sampleRoute sample
+        | [] -> route binding.gesture
 
     let private at (route:GestureRoute) (distance:float32) =
         let distance = max 0.0f (min route.length distance)
