@@ -14,7 +14,7 @@ type GestureStroke(start:PointF, scale:float32) =
     let mutable filtered = start
     let mutable lastVertex = start
     let length dx dy = float32(sqrt(float(dx*dx+dy*dy)))
-    let advance (target:PointF) finish (draw:PointF -> PointF -> unit) =
+    let advance (target:PointF) (draw:PointF -> PointF -> unit) =
         let dx,dy = target.X-lastVertex.X,target.Y-lastVertex.Y
         let distance = length dx dy
         if distance>0.0f then
@@ -26,15 +26,15 @@ type GestureStroke(start:PointF, scale:float32) =
                 draw previous next
                 previous <- next
             lastVertex <- previous
-            if finish && previous<>target then draw previous target
     member _.add(point:PointF,draw) =
         let dx,dy = point.X-filtered.X,point.Y-filtered.Y
         let distance = length dx dy
         if distance>radius then
             filtered <- PointF(point.X-radius*(dx/distance),point.Y-radius*(dy/distance))
-            advance filtered false draw
-    /// Finish the final partial segment at the release point.
-    member _.finish(point,draw) = if filtered<>start || lastVertex<>start then advance point true draw
+            advance filtered draw
+    /// Join the smoothed path to this frame's pointer without committing its jitter to the path.
+    member _.drawTip(point,draw) =
+        if (filtered<>start || lastVertex<>start) && lastVertex<>point then draw lastVertex point
 
 /// Translucent click-through overlay that renders the mouse stroke trail on screen while drawing a
 /// gesture. Drawn on the main STA on the gesture timer, never inside the low-level mouse hook.
@@ -58,7 +58,13 @@ type GestureTrail() =
     /// How many of the stroke's points are on the surface.
     let mutable drawn = 0
     let mutable stroke : GestureStroke option = None
+    // Pixels underneath the temporary tip, relative to the current surface.
+    let mutable underTip : (Bitmap * Point) option = None
+    let clearTip() =
+        underTip |> Option.iter(fun (patch,_) -> patch.Dispose())
+        underTip <- None
     let release() =
+        clearTip()
         surface |> Option.iter(fun (bitmap,_) -> bitmap.Dispose())
         surface <- None
         drawn <- 0
@@ -89,6 +95,14 @@ type GestureTrail() =
         if not disposed && points.Count>=2 then
             // Fewer points than drawn: a new stroke.
             if points.Count<drawn then release()
+            // Restore first so growing the surface cannot carry an old tip into the permanent stroke.
+            match underTip,surface with
+            | Some(patch,location),Some(bitmap,_) ->
+                use g = Graphics.FromImage(bitmap)
+                g.CompositingMode <- CompositingMode.SourceCopy
+                g.DrawImageUnscaled(patch,location)
+                clearTip()
+            | _ -> ()
             let x0,y0 = points.[0]
             let scale = float32(Dpi.forPoint x0 y0)/96.0f
             let pad = max 16 (int(Math.Ceiling(float(14.0f*scale))))
@@ -139,6 +153,13 @@ type GestureTrail() =
                 anchor.AddEllipse(start.X-r,start.Y-r,2.0f*r,2.0f*r)
                 g.SetClip(anchor,CombineMode.Exclude)
                 for i in max 1 drawn..points.Count-1 do path.add(at points.[i],draw)
+                path.drawTip(at points.[points.Count-1],fun a b ->
+                    let left,top = int (floor (min a.X b.X))-area.X-pad,int (floor (min a.Y b.Y))-area.Y-pad
+                    let right,bottom = int (ceil (max a.X b.X))-area.X+pad+1,int (ceil (max a.Y b.Y))-area.Y+pad+1
+                    let patch = Rectangle.Intersect(Rectangle.FromLTRB(left,top,right,bottom),Rectangle(Point.Empty,bitmap.Size))
+                    if patch.Width>0 && patch.Height>0 then
+                        underTip <- Some(bitmap.Clone(patch,bitmap.PixelFormat),patch.Location)
+                        draw a b)
                 drawn <- points.Count
                 Win32Helper.UpdateLayeredWindow(helper.hwnd,Point(area.X,area.Y),bitmap,255uy)
                 if not visible then

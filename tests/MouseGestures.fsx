@@ -37,7 +37,7 @@ let smoothTrail() =
         let lines = ResizeArray<PointF * PointF>()
         let draw a b = lines.Add(a,b)
         for point in points.Tail do path.add(at point,draw)
-        path.finish(at (List.last points),draw)
+        path.drawTip(at (List.last points),draw)
         List.ofSeq lines
     let jitter = [0,0;3,2;-2,3;1,-2;0,0]
     check (List.isEmpty (segments 1.0f jitter)) "Small stationary movements left ink outside the anchor"
@@ -391,9 +391,14 @@ let main() =
             let surface() =
                 typeof<GestureTrail>.GetField("surface",Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic).GetValue(trail)
                 :?> (Bitmap * Rectangle) option
+            let tipVisible (x,y) =
+                let bitmap,area = surface().Value
+                bitmap.GetPixel(x-area.X,y-area.Y).A>0uy
+            check (tipVisible cornerStroke.[cornerStroke.Count-1]) "The live overlay stopped short of the mouse"
             let first = surface()
             cornerStroke.Add((origin.X+150,origin.Y+150))
             trail.show(cornerStroke)
+            check (tipVisible cornerStroke.[cornerStroke.Count-1]) "The live tip missed a change of direction"
             check (first.IsSome && surface().IsSome && obj.ReferenceEquals(fst first.Value,fst (surface().Value)))
                   "GestureTrail allocated a new surface for a stroke that stayed within it"
             trail.hide()
@@ -637,7 +642,11 @@ let main() =
                         WinUserApi.SendMessage(pad.Handle,msg,IntPtr(if msg=0x202 then 0 else 1),IntPtr((y <<< 16) ||| x)) |> ignore
                     send 0x201 (List.head points)
                     for point in List.tail points do send 0x200 point
-                    send 0x202 (List.last points)
+                    let x,y = List.last points
+                    use live = new Bitmap(pad.Width,pad.Height)
+                    pad.DrawToBitmap(live,pad.ClientRectangle)
+                    check (live.GetPixel(x,y)<>live.GetPixel(pad.Width-10,pad.Height-10)) "The drawing pad left a gap before release"
+                    send 0x202 (x,y)
                 let z = [10,10;130,10;10,90;130,90]
                 record.Keys.Sequence <- [0x250]
                 record.AddButton.PerformClick()

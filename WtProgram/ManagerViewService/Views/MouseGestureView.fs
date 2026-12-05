@@ -264,7 +264,7 @@ type GesturePad() as this =
             let at (p:Point) = PointF(float32 p.X,float32 p.Y)
             let path = GestureStroke(at first,scale)
             for i in 1..points.Count-1 do path.add(at points.[i],draw)
-            if not drawing then path.finish(at points.[points.Count-1],draw)
+            path.drawTip(at points.[points.Count-1],draw)
             let r = float32(Dpi.scaleF 6.0)
             use fill = new SolidBrush(GestureUi.cellFill p)
             g.FillEllipse(fill,float32 first.X-r,float32 first.Y-r,2.0f*r,2.0f*r)
