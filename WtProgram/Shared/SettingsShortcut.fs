@@ -8,8 +8,8 @@ open System.Windows.Forms
 module ShortcutRecording =
     let private count = ref 0
     let private changed = Event<bool>()
-    /// Raw low-level capture while a SendKeys box is recording, so Win+key chords and media keys
-    /// reach the box instead of being taken by Windows. Each registration gets a token so a box
+    /// Raw capture lets the SendKeys editor receive shortcuts before Windows dispatches them.
+    /// Each registration gets a token so a box
     /// losing focus never clears a newer box's handler.
     let private rawToken = ref 0
     let private rawCapture : (int * (int * bool * bool * bool * bool -> bool)) option ref = ref None
@@ -44,6 +44,7 @@ module ShortcutRecording =
         let taken = Collections.Generic.HashSet<int>()
         /// A release on a different input desktop never reaches our hook.
         member _.reset() = taken.Clear()
+        member _.contains vk = taken.Contains vk
         /// Whether to take this key event from Windows; `capture` offers the press to the box.
         member _.take(vk:int, down:bool, up:bool, capture:unit -> bool) =
             if up then taken.Remove vk
@@ -53,6 +54,10 @@ module ShortcutRecording =
                 taken.Add vk |> ignore
                 true
             else false
+
+    let rawKeys = RawKeys()
+    /// Another hook may run before the input manager, even for repeats after recording has ended.
+    let routesToRecorder vk = hasRawCapture() || rawKeys.contains vk
 
 /// Shortcuts use the hotkey control's encoding: virtual key in the low byte,
 /// HOTKEYF_* modifier flags in the high byte.

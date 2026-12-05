@@ -429,11 +429,11 @@ type SettingsShortcutInput() as this =
                         let key = enum<Keys>(vk &&& 0xFF)
                         if not recording || not this.Focused then false
                         elif SettingsShortcut.isModifier key then this.Invalidate(); false
-                        // Only take Win chords and media/PrintScreen keys at hook level; ordinary keys go through ProcessCmdKey.
-                        elif win || (vk>=0xA6 && vk<=0xB7) || key=Keys.PrintScreen then
+                        // Tab alone moves focus; its chords must be taken before the shell handles them.
+                        elif key=Keys.Tab && not (ctrl || alt || shift || win) then false
+                        else
                             recordRawCode (SettingsShortcut.encodeVk vk ctrl alt shift win)
-                            true
-                        else false)
+                            true)
                 else
                     conflictCapture <- Some(new ShortcutConflictCapture(this,fun keys ->
                         lastPressed <- SettingsShortcut.encode keys

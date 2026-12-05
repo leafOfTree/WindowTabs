@@ -753,6 +753,22 @@ let main() =
             pump 50
             check (placed()=first) (sprintf "Another gesture moved the dialog from %A to %A" first (placed()))
             check (TextRenderer.MeasureText(tr Strings.MouseGestures.runCommand,dialog.Kind.Font).Width+Dpi.scale 60<=dialog.Kind.Width) "The kind list cuts its choices short"
+            // Offer the same presses as the low-level hook, including Alt+Tab as the third key.
+            // Its repeat and release stay with the recorder after the sequence has finished.
+            do
+                let raw = ShortcutRecording.rawKeys
+                let tab = int Keys.Tab
+                let press vk ctrl alt shift =
+                    raw.take(vk,true,false,fun () -> ShortcutRecording.tryCaptureRaw(vk,ctrl,alt,shift,false))
+                let release vk = raw.take(vk,false,true,fun () -> false)
+                dialog.Keys.StartRecording()
+                check (ShortcutRecording.routesToRecorder tab && not (press tab false false false)) "Unmodified Tab stopped navigating"
+                check (press tab false true true && release tab) "Alt+Shift+Tab escaped the focused recorder"
+                check (press (int Keys.Escape) true false false && release (int Keys.Escape)) "Ctrl+Esc escaped the focused recorder"
+                check (press tab false true false) "Alt+Tab escaped the focused recorder"
+                check (dialog.Keys.Sequence=[0x0509;0x021B;0x0409] && not dialog.Keys.IsRecording) "System shortcuts were encoded incorrectly"
+                check (ShortcutRecording.routesToRecorder tab && press tab false true false && release tab) "A held Alt+Tab reached the switcher as recording ended"
+                check (not (ShortcutRecording.routesToRecorder tab) && not (press tab false true false)) "Alt+Tab stayed captured after release"
             // Keys to send may be any key: Esc, Delete and Home alone are taken, not read as
             // cancel, clear or refused for lacking Ctrl or Alt, and Esc leaves the dialog open.
             for key in [Keys.Escape;Keys.Delete;Keys.Home;Keys.Enter;Keys.Back] do
