@@ -10381,6 +10381,7 @@ module Strings =
         // TODO(l10n): freehand gesture recording and recognition.
         // TODO(l10n): gesture families and screen position picker.
         let pointerGestures = { (Localization.literal "Pointer gestures") with zh="鼠标轨迹" }
+        let addScreenGesture = { (Localization.literal "Add screen gesture") with zh="添加屏幕手势" }
         let screenGestures = { (Localization.literal "Screen gestures") with zh="屏幕手势" }
         let edgeWheel = { (Localization.literal "Edge scroll") with zh="边缘滚轮" }
         let cornerDwell = { (Localization.literal "Hot corner") with zh="屏幕热角" }

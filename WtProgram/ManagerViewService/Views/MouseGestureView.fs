@@ -819,7 +819,9 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
         let run = runRow.GetPreferredSize(Size.Empty)
         actionArea.Size <- Size(max command.Width (max row.Width run.Width),max command.Height (max row.Height run.Height))
     do
-        this.Text <- tr (if editing.IsSome || screenSlot.IsSome then Strings.MouseGestures.editGesture else Strings.MouseGestures.addGesture)
+        this.Text <- tr (if editing.IsSome || screenSlot.IsSome then Strings.MouseGestures.editGesture
+                         elif defaultArg screenOnly false then Strings.MouseGestures.addScreenGesture
+                         else Strings.MouseGestures.addGesture)
         this.Font <- SettingsUi.bodyFont()
         this.FormBorderStyle <- FormBorderStyle.FixedDialog
         this.MaximizeBox <- false
@@ -1006,6 +1008,7 @@ type MouseGestureEditor() as this =
     let hover = SettingsPartHover(this)
     let icons = Collections.Generic.Dictionary<string,Image>(StringComparer.OrdinalIgnoreCase)
     let addApp = SettingsUi.button ("+ "+tr Strings.MouseGestures.addApp)
+    let addScreen = SettingsUi.button ("+ "+tr Strings.MouseGestures.addScreenGesture)
     let addGesture = SettingsUi.button ("+ "+tr Strings.MouseGestures.addGesture)
     let hintToggle = SettingsBindings.settingToggle "showGestureHint"
     let trailToggle = SettingsBindings.settingToggle "showGestureTrail"
@@ -1072,7 +1075,10 @@ type MouseGestureEditor() as this =
     let screenRows = ResizeArray<SettingsActionButton>()
     let rowsShown() = max 1 ((bindings()).Length + (if scope.IsNone then screenRows.Count else 0))
     let tableActionTop() = rowsTop()+rowsShown()*rowHeight()+m 8
-    let noticeRect() = Rectangle(tableLeft(),tableActionTop()+addGesture.Height+m 8,this.Width-tableLeft(),m 30)
+    let stackAddButtons() = scope.IsNone && addScreen.Width+m 8+addGesture.Width>this.Width-tableLeft()
+    let buttonsTop() = tableActionTop()+(if scope.IsNone && not (isOn None) then m 24 else 0)
+    let addGestureTop() = buttonsTop()+(if stackAddButtons() then addScreen.Height+m 4 else 0)
+    let noticeRect() = Rectangle(tableLeft(),addGestureTop()+addGesture.Height+m 8,this.Width-tableLeft(),m 30)
     let blankRect = ref Rectangle.Empty
     /// Where the Action and Does columns start in a row: close together while the widest row needs
     /// the room, spread out by the width it leaves over, so the rows do not crowd to the left.
@@ -1096,7 +1102,7 @@ type MouseGestureEditor() as this =
         m 62+min (m 50) (spare/3),m 140+min (m 120) (spare*2/3)
     let contentBottom() =
         let list = (itemRect (List.length (entries()))).Top+m 8+addApp.Height
-        let rows = tableActionTop()+addGesture.Height+(match scope with Some path when notices.ContainsKey path -> m 40 | _ -> 0)
+        let rows = addGestureTop()+addGesture.Height+(match scope with Some path when notices.ContainsKey path -> m 40 | _ -> 0)
         max list rows
     /// The height the page has room for, so the footer sits at the bottom of a page taller than the
     /// table; on a shorter one it follows the table and the page scrolls.
@@ -1134,7 +1140,10 @@ type MouseGestureEditor() as this =
         resetApp.Visible <- scope.IsSome
         reset.Location <- Point(this.Width-reset.Width-m 2,(rowsTop()-reset.Height)/2)
         reset.Offered <- bindings()<>defaults()
-        addGesture.Location <- Point(this.Width-addGesture.Width,tableActionTop())
+        addGesture.Location <- Point(this.Width-addGesture.Width,addGestureTop())
+        addScreen.Visible <- scope.IsNone
+        let right = if stackAddButtons() then this.Width else addGesture.Left-m 8
+        addScreen.Location <- Point(right-addScreen.Width,buttonsTop())
         let footer = footerTop()
         let body = SettingsUi.bodyFont()
         let hintCaptionWidth = GestureUi.measure (tr Strings.Settings.gestureHint.caption) body
@@ -1152,8 +1161,8 @@ type MouseGestureEditor() as this =
             hoverRow <- -1
             settle()
             relayout()
-    let openGesture slot =
-        use dialog = new MouseGestureDialog(scope,table(),?screenSlot=slot,screenOnly=not active)
+    let openGesture screenOnly slot =
+        use dialog = new MouseGestureDialog(scope,table(),?screenSlot=slot,screenOnly=screenOnly)
         if dialog.ShowDialog(this.FindForm())=DialogResult.OK then
             match dialog.ScreenResult,dialog.Result with
             | Some(position,action),_ ->
@@ -1178,7 +1187,7 @@ type MouseGestureEditor() as this =
                 button.AutoSize <- false
                 button.MinimumSize <- Size.Empty
                 button.Kind <- SettingsButtonKind.Subtle
-                button.Click.Add(fun _ -> openGesture (Some slot))
+                button.Click.Add(fun _ -> openGesture true (Some slot))
                 screenRows.Add button
                 this.Controls.Add button
             | None -> ()
@@ -1196,8 +1205,9 @@ type MouseGestureEditor() as this =
         trailToggle.Name <- "gesture-trail"
         trailToggle.AccessibleName <- tr Strings.Settings.gestureTrail.caption
         addApp.Name <- "add-gesture-app"
+        addScreen.Name <- "add-screen-gesture"
         addGesture.Name <- "add-gesture"
-        for control in [addApp :> Control; addGesture :> Control; hintToggle :> Control; trailToggle :> Control; resetEverywhere :> Control; resetApp :> Control] do
+        for control in [addApp :> Control; addScreen :> Control; addGesture :> Control; hintToggle :> Control; trailToggle :> Control; resetEverywhere :> Control; resetApp :> Control] do
             this.Controls.Add(control)
         menu.Owner <- this
         this.HandleCreated.Add(fun _ -> menu.Scan())
@@ -1210,7 +1220,8 @@ type MouseGestureEditor() as this =
         resetApp.Click.Add(fun _ ->
             scope |> Option.iter(fun path -> notices.Remove path |> ignore)
             saveBindings (fun _ -> defaults()))
-        addGesture.Click.Add(fun _ -> openGesture None)
+        addScreen.Click.Add(fun _ -> openGesture true None)
+        addGesture.Click.Add(fun _ -> openGesture (not active) None)
         addApp.Click.Add(fun _ ->
             menu.OpenFresh(addApp.RectangleToScreen(addApp.ClientRectangle),apps() |> List.map(fun app -> app.path)))
         menu.Picked.Add(fun path ->
@@ -1375,7 +1386,9 @@ type MouseGestureEditor() as this =
             g.FillRectangle(veil,Rectangle(left,rowsTop(),this.Width-left,rowsShown()*rowHeight()))
         let actionTop = tableActionTop()
         if off then
-            GestureUi.text g (tr (match scope with None -> Strings.MouseGestures.everywhereOff | Some _ -> Strings.MouseGestures.offIn (GestureUi.scopeName scope))) small (Rectangle(left+m 8,actionTop,max 0 (addGesture.Left-left-m 16),addGesture.Height)) p.muted
+            let bounds = if scope.IsNone then Rectangle(left+m 8,actionTop,max 0 (this.Width-left-m 16),buttonsTop()-actionTop)
+                         else Rectangle(left+m 8,actionTop,max 0 (addGesture.Left-left-m 16),addGesture.Height)
+            GestureUi.text g (tr (match scope with None -> Strings.MouseGestures.everywhereOff | Some _ -> Strings.MouseGestures.offIn (GestureUi.scopeName scope))) small bounds p.muted
         blankRect.Value <- Rectangle.Empty
         match scope with
         | Some path when notices.ContainsKey path ->

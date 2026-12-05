@@ -574,6 +574,9 @@ let main() =
             let field (d:MouseGestureDialog) key = d.Controls.Find(key,true).[0]
             let click (d:MouseGestureDialog) key = (field d key :?> Button).PerformClick()
             let radio (d:MouseGestureDialog) key = (field d key :?> RadioButton).PerformClick()
+            let addScreen = editor.Controls.Find("add-screen-gesture",false).[0] :?> Button
+            check (addScreen.Visible && addScreen.Enabled && addScreen.Right<editor.AddGestureButton.Left && addScreen.Top=editor.AddGestureButton.Top)
+                  "The global screen shortcut did not appear to the left of Add gesture"
             check (editor.AddGestureButton.Enabled && not editor.AddAppButton.Enabled) "Screen gestures were inaccessible with pointer gestures off"
             check ((screenRow "edge-left-up").Length=1 && (screenRow "edge-left-down").Length=0) "The global list did not show just the configured screen triggers"
             interact editor.AddGestureButton (fun d ->
@@ -601,9 +604,16 @@ let main() =
             api.setValue("enableMouseGestures",box true)
             pump 100
             check (editor.AddGestureButton.Enabled && editor.AddAppButton.Enabled) "Turning gestures on left the page greyed"
+            interact addScreen (fun d ->
+                let family = field d "gesture-family" :?> SettingsCombo
+                check (d.Text=tr Strings.MouseGestures.addScreenGesture && family.SelectedIndex=1 && (field d "screen-edge-scroll").Visible)
+                      "The dedicated global shortcut opened the pointer picker"
+                radio d "screen-hot-corner"
+                click d "screen-target-2-2"
+                check (d.Kind.Enabled) "The dedicated shortcut did not offer corners")
             let previousBindings = MouseGestureRules.table()
             editor.Scope <- Some previousBindings.apps.Head.path
-            check (not (screenRow "edge-left-up").[0].Visible) "A global screen binding appeared as an app binding"
+            check (not addScreen.Visible && not (screenRow "edge-left-up").[0].Visible) "A global screen binding appeared as an app binding"
             interact editor.AddGestureButton (fun d ->
                 let family = field d "gesture-family" :?> SettingsCombo
                 d.Keys.Sequence <- [0x251]
@@ -618,7 +628,7 @@ let main() =
                 d.Command.SelectedIndex <- 1
                 render d ("mouse-gestures-screen-corner-"+name)
                 d.AddButton.PerformClick())
-            check (editor.Scope.IsNone && MouseGestureRules.table()=previousBindings && (screenRow "corner-top-left").[0].Visible)
+            check (editor.Scope.IsNone && addScreen.Visible && MouseGestureRules.table()=previousBindings && (screenRow "corner-top-left").[0].Visible)
                   "Saving from an app scope did not select the global binding"
             let cornerBefore = MouseTriggers.action (triggers()) upperLeft
             interact ((screenRow "corner-top-left").[0] :?> Button) (fun d ->
