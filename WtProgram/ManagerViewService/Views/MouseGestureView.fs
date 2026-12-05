@@ -235,27 +235,19 @@ type GestureGrid(scope:string option, table:MouseGestureTable) as this =
             e.SuppressKeyPress <- true
         | None -> ()
 
-/// The box a gesture is drawn in with the mouse, either button: still until drawn in, as the
-/// tiles above already play the gestures; the stroke is read as it is drawn, and once let go it
-/// stands as the gesture read.
+/// A freehand sample can be drawn with either mouse button.
 type GesturePad() as this =
     inherit Control()
-    let live = Event<GestureReading>()
-    let released = Event<GestureReading>()
+    let released = Event<(int * int) list>()
     let points = ResizeArray<Point>()
     let mutable drawing = false
     let scale() = Dpi.currentFactor()
-    let reading() = MouseGestures.read (scale()) (points |> Seq.map(fun point -> point.X,point.Y) |> List.ofSeq)
     do
         this.SetStyle(ControlStyles.UserPaint ||| ControlStyles.OptimizedDoubleBuffer ||| ControlStyles.AllPaintingInWmPaint ||| ControlStyles.ResizeRedraw,true)
         this.Cursor <- Cursors.Cross
         this.AccessibleRole <- AccessibleRole.Graphic
-        this.AccessibleName <- tr Strings.MouseGestures.orDraw
-    member val Freehand = false with get,set
-    member _.Points = points |> Seq.map(fun point -> point.X,point.Y) |> List.ofSeq
-    member _.Live = live.Publish
+        this.AccessibleName <- tr Strings.MouseGestures.drawSample
     member _.Released = released.Publish
-    /// Empties the box, as when a gesture is picked among the tiles instead.
     member this.Clear() =
         points.Clear()
         this.Invalidate()
@@ -284,7 +276,7 @@ type GesturePad() as this =
             g.DrawEllipse(ring,float32 first.X-r,float32 first.Y-r,2.0f*r,2.0f*r)
         else
             // Said in the box itself, so no line above it is needed.
-            TextRenderer.DrawText(g,tr (if this.Freehand then Strings.MouseGestures.drawSample else Strings.MouseGestures.orDraw),GestureUi.smallFont(),this.ClientRectangle,p.muted,
+            TextRenderer.DrawText(g,tr Strings.MouseGestures.drawSample,GestureUi.smallFont(),this.ClientRectangle,p.muted,
                                   TextFormatFlags.HorizontalCenter ||| TextFormatFlags.VerticalCenter ||| TextFormatFlags.NoPrefix)
     override this.OnMouseDown(e) =
         base.OnMouseDown(e)
@@ -292,13 +284,11 @@ type GesturePad() as this =
         this.Capture <- true
         points.Clear()
         points.Add(e.Location)
-        live.Trigger NoGesture
         this.Invalidate()
     override this.OnMouseMove(e) =
         base.OnMouseMove(e)
         if drawing && points.Count<4096 then
             points.Add(e.Location)
-            if not this.Freehand then live.Trigger(reading())
             this.Invalidate()
     override this.OnMouseUp(e) =
         base.OnMouseUp(e)
@@ -306,9 +296,7 @@ type GesturePad() as this =
             drawing <- false
             this.Capture <- false
             if points.Count<4096 && points.[points.Count-1]<>e.Location then points.Add(e.Location)
-            let read = if this.Freehand then Unrecognized else reading()
-            released.Trigger read
-            if read=NoGesture then points.Clear()
+            released.Trigger(points |> Seq.map(fun point -> point.X,point.Y) |> List.ofSeq)
             this.Invalidate()
 
 /// The first drawing is a sample. Subsequent drawings only test it until explicitly added.
@@ -319,7 +307,7 @@ type FreehandEditor(width:int, existing:GestureBinding list, editing:GestureBind
     let mutable samples = initial |> Option.map(fun b -> b.samples) |> Option.defaultValue []
     let mutable trial : GestureSample option = None
     let mutable compared : GestureBinding option = None
-    let pad = new GesturePad(Freehand=true,Name="freehand-pad",AccessibleName=tr Strings.MouseGestures.drawSample,Size=Size(width,Dpi.scale 132),Margin=Padding.Empty)
+    let pad = new GesturePad(Name="freehand-pad",Size=Size(width,Dpi.scale 132),Margin=Padding.Empty)
     let status = new Label(AutoSize=true,MaximumSize=Size(width,0),UseMnemonic=false,Name="freehand-status",Margin=Padding(0,Dpi.scale 4,0,0))
     let previews = new Panel(Size=Size(width,Dpi.scale 50),Margin=Padding.Empty)
     let add = SettingsUi.button (tr Strings.MouseGestures.extraSample)
@@ -375,8 +363,7 @@ type FreehandEditor(width:int, existing:GestureBinding list, editing:GestureBind
             | Some sample -> draw (GestureGlyph.sampleRoute sample) (size/2.0f)
             | None -> ()
             compared |> Option.iter(fun b -> draw (GestureGlyph.bindingRoute b) (size*1.7f)))
-        pad.Released.Add(fun _ ->
-            let points = pad.Points
+        pad.Released.Add(fun points ->
             match FreehandGesture.sample (Dpi.currentFactor()) points with
             | Some sample -> recorded sample points
             | None ->
@@ -399,8 +386,6 @@ type FreehandEditor(width:int, existing:GestureBinding list, editing:GestureBind
     member _.Samples = samples
     member _.GestureId = id
 
-/// Adds a gesture to everything or to one app: chosen among the 16, or drawn in the box, and
-/// what it does, a WindowTabs command or a key sent to the window.
 /// Adds a gesture, or, given one of the list, opens filled in with it to change it.
 type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:GestureBinding) as this =
     inherit Form()
@@ -412,7 +397,11 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
     let layout = new TableLayoutPanel(ColumnCount=1,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Padding=Padding(Dpi.scale 20,Dpi.scale 14,Dpi.scale 20,Dpi.scale 16))
     let label text muted = new Label(Text=text,AutoSize=true,UseMnemonic=false,Tag=(if muted then "muted" else null),Margin=Padding(0,Dpi.scale 10,0,Dpi.scale 4))
     let grid = new GestureGrid(scope,table,Name="gesture-grid",Margin=Padding(0,Dpi.scale 4,0,0))
-    let mode = SettingsUi.choice [|tr Strings.MouseGestures.directions; tr Strings.MouseGestures.freehand|]
+    let modes = new FlowLayoutPanel(AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,WrapContents=false,
+                                    Margin=Padding(0,Dpi.scale 6,0,Dpi.scale 4),AccessibleRole=AccessibleRole.Grouping,AccessibleName=tr Strings.MouseGestures.pickOne)
+    let directionMode = new RadioButton(Text=tr Strings.MouseGestures.directions,Name="gesture-mode-directions",AutoSize=true,UseMnemonic=false,
+                                        Margin=Padding(0,0,Dpi.scale 18,0))
+    let freehandMode = new RadioButton(Text=tr Strings.MouseGestures.freehand,Name="gesture-mode-freehand",AutoSize=true,UseMnemonic=false,Margin=Padding.Empty)
     let available =
         match scope with
         | None -> table.everywhere
@@ -420,7 +409,6 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
             let app = MouseGestures.appFor table path |> Option.map(fun a -> a.bindings) |> Option.defaultValue []
             app @ MouseGestures.everywhereInUse table |> List.distinctBy(fun b -> b.gesture)
     let freehand = new FreehandEditor(grid.Width,available,editing)
-    let pad = new GesturePad(Name="gesture-pad",Margin=Padding(0,0,0,0))
     let caption = new Label(AutoSize=false,TextAlign=ContentAlignment.MiddleCenter,UseMnemonic=false,Tag="muted",Margin=Padding(0,Dpi.scale 4,0,0))
     /// Sending a shortcut first, as it is what is picked unless changed.
     let kind = SettingsUi.choice [|tr Strings.MouseGestures.sendKeys;tr Strings.MouseGestures.runCommand;tr Strings.MouseGestures.runProgram|]
@@ -449,28 +437,9 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
     let actionArea = new Panel(Margin=Padding(0,Dpi.scale 8,0,0))
     let problem = new Label(AutoSize=false,UseMnemonic=false,Margin=Padding(0,Dpi.scale 8,0,0))
     let add = SettingsUi.button (tr (if editing.IsSome then Strings.Common.save else Strings.MouseGestures.add))
-    /// The box to draw in, put away until asked for: the tiles pick any gesture, and the box took
-    /// most of the dialog.
-    /// At the right, under the tiles' corner, as an aside to the caption centred over it.
-    let drawToggle = new LinkLabel(AutoSize=true,UseMnemonic=false,Name="gesture-draw-toggle",Margin=Padding(0,Dpi.scale 2,0,0),
-                                   LinkBehavior=LinkBehavior.HoverUnderline,Anchor=AnchorStyles.Right)
-    let mutable drawing = false
-    let showDrawing shown =
-        drawing <- shown
-        pad.Visible <- shown
-        drawToggle.Text <- tr (if shown then Strings.MouseGestures.hideDrawing else Strings.MouseGestures.drawInstead)
-    /// In the accent, as the settings' other links, for the theme in use.
-    let colorLink() =
-        let p = SettingsColors.current()
-        let ink = if SystemInformation.HighContrast then SystemColors.HotTrack else p.accentText
-        drawToggle.LinkColor <- ink
-        drawToggle.ActiveLinkColor <- ink
-        drawToggle.VisitedLinkColor <- ink
     let cancel = SettingsUi.button (tr Strings.Common.cancel)
-    let chosen gesture (drawn:bool) =
+    let chosen gesture =
         grid.Select(Some gesture)
-        // A drawn gesture stays in the box as drawn; one picked among the tiles empties it.
-        if not drawn then pad.Clear()
         // The tiles' dots say a gesture is taken; only what adding would replace is said here,
         // after the gesture's words.
         let words = tr (Strings.MouseGestures.drawn gesture)
@@ -506,7 +475,6 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
         this.AutoSizeMode <- AutoSizeMode.GrowAndShrink
         this.KeyPreview <- true
         let width = grid.Width
-        pad.Size <- Size(width,Dpi.scale 130)
         caption.Size <- Size(width,Dpi.scale 22)
         caption.AutoEllipsis <- true
         let lines count = Size(width,TextRenderer.MeasureText("X",this.Font).Height*count+Dpi.scale 4)
@@ -514,28 +482,22 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
         problem.AutoEllipsis <- true
         let heading = label (tr (Strings.MouseGestures.appliesTo (GestureUi.scopeName scope))) true
         heading.Margin <- Padding.Empty
-        pad.Margin <- Padding(0,Dpi.scale 10,0,0)
-        for control in [heading :> Control; mode :> Control; freehand :> Control; grid :> Control; pad :> Control; caption :> Control; drawToggle :> Control
+        modes.Controls.AddRange [|directionMode;freehandMode|]
+        for control in [heading :> Control; modes :> Control; freehand :> Control; grid :> Control; caption :> Control
                         label (tr Strings.MouseGestures.action) true :> Control; kind :> Control; actionArea :> Control; problem :> Control] do
             layout.Controls.Add(control)
-        mode.Margin <- Padding(0,Dpi.scale 4,0,Dpi.scale 4)
-        mode.Width <- width
-        mode.Name <- "gesture-input-mode"
-        mode.AccessibleName <- tr Strings.MouseGestures.pickOne
         let syncMode() =
-            let free = mode.SelectedIndex=1
+            let free = freehandMode.Checked
             freehand.Visible <- free
             grid.Visible <- not free
             caption.Visible <- not free
-            drawToggle.Visible <- not free
-            showDrawing false
             problem.Text <- ""
         problem.Name <- "gesture-problem"
         freehand.StrokeEnded.Add(fun _ -> if not freehand.Samples.IsEmpty then problem.Text <- "")
-        mode.SelectedIndexChanged.Add(fun _ -> syncMode())
-        mode.SelectedIndex <- if editing |> Option.exists(fun b -> not b.samples.IsEmpty) then 1 else 0
+        freehandMode.CheckedChanged.Add(fun _ -> syncMode())
+        if editing |> Option.exists(fun b -> not b.samples.IsEmpty) then freehandMode.Checked <- true
+        else directionMode.Checked <- true
         syncMode()
-        drawToggle.LinkClicked.Add(fun _ -> showDrawing (not drawing))
         kind.SelectedIndex <- 0
         kind.Margin <- Padding.Empty
         // As wide as the dialog, so the choices and the commands' names show in full.
@@ -621,25 +583,10 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
         kind.SelectedIndexChanged.Add(fun _ -> showKind(); problem.Text <- "")
         command.SelectedIndexChanged.Add(fun _ -> problem.Text <- "")
         keys.Changed.Add(fun _ -> problem.Text <- "")
-        grid.Changed.Add(fun gesture -> chosen gesture false)
-        pad.Live.Add(fun reading ->
-            caption.ForeColor <- (SettingsColors.current()).text
-            caption.Text <-
-                match reading with
-                | NoGesture -> tr Strings.MouseGestures.keepGoing
-                | Unrecognized -> tr Strings.MouseGestures.tooMany
-                | Gesture gesture -> tr (Strings.MouseGestures.drawn gesture))
-        pad.Released.Add(fun reading ->
-            match reading with
-            | Gesture gesture -> chosen gesture true
-            | NoGesture -> caption.ForeColor <- (SettingsColors.current()).muted; caption.Text <- tr Strings.MouseGestures.tooShort
-            | Unrecognized ->
-                caption.ForeColor <- GestureUi.error()
-                caption.Text <- tr Strings.MouseGestures.notRecognized
-                grid.Select None)
+        grid.Changed.Add chosen
         add.Click.Add(fun _ ->
             let fail (text:LocalizedText) = problem.ForeColor <- GestureUi.error(); problem.Text <- tr text
-            let free = mode.SelectedIndex=1
+            let free = freehandMode.Checked
             let samples = if free then freehand.Samples else []
             let selected = if free then (if samples.IsEmpty then None else Some freehand.GestureId) else grid.Selected
             match selected with
@@ -662,7 +609,7 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
                     this.DialogResult <- DialogResult.OK)
         // Changing one: its gesture picked, what it does set as it is, as adding would leave them.
         editing |> Option.iter(fun binding ->
-            if binding.samples.IsEmpty then chosen binding.gesture false
+            if binding.samples.IsEmpty then chosen binding.gesture
             match binding.action with
             | GestureCommand id ->
                 kind.SelectedIndex <- 1
@@ -679,22 +626,18 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
                 runNameBox.Text <- name
             showKind())
         fitAction()
-        this.HandleCreated.Add(fun _ -> SettingsUi.apply this; colorLink(); fitAction())
-        ThemeBinding.watch this (fun () -> SettingsUi.apply this; colorLink(); fitAction())
+        this.HandleCreated.Add(fun _ -> SettingsUi.apply this; fitAction())
+        ThemeBinding.watch this (fun () -> SettingsUi.apply this; fitAction())
     /// The gesture added, once Add is chosen.
     member _.Result = result
     member _.Grid = grid
-    member _.Pad = pad
-    /// Whether the box to draw in is out, as the link under the tiles puts it.
-    member _.DrawingShown = drawing
-    member _.DrawToggle = drawToggle
     member _.Kind = kind
     member _.Command = command
     member _.Keys = keys
     member _.NameBox = nameBox
     member _.AddButton = add
     /// Picks a gesture as a click on its tile does.
-    member _.Choose(gesture:string) = chosen gesture false
+    member _.Choose(gesture:string) = chosen gesture
 
 /// The gestures, for everything or for one app picked on the left, with its own switch: each
 /// gesture played as a picture, what it does, and a mark where it takes the place of the one

@@ -11256,22 +11256,22 @@ module Strings =
                     th="เพิ่ม";
                     uk="Додати";
                     ja="追加"; ar="إضافة"; ko="추가" }
-        let needGesture = { en="Pick a gesture above, or draw one in the box."; zh="先在上面选一个手势，或者在框里划一个。"; zhHant="先在上面選一個手勢，或在框裡畫一個。";
-                            es="Elige un gesto arriba o dibuja uno en el recuadro.";
-                            fr="Choisissez un geste ci-dessus ou dessinez-en un dans le cadre.";
-                            de="Wählen Sie oben eine Geste aus oder zeichnen Sie eine in das Feld.";
-                            pt="Escolha um gesto acima ou desenhe um na caixa.";
-                            it="Scegli un gesto qui sopra oppure disegnane uno nel riquadro.";
-                            ru="Выберите жест выше или нарисуйте его в поле.";
-                            hi="ऊपर से कोई जेस्चर चुनें या बॉक्स में एक बनाएँ।";
-                            id="Pilih gestur di atas, atau gambar satu di dalam kotak.";
-                            vi="Chọn một cử chỉ ở trên hoặc vẽ một cử chỉ vào ô.";
-                            tr="Yukarıdan bir hareket seçin veya kutunun içine bir hareket çizin.";
-                            pl="Wybierz gest powyżej lub narysuj go w polu.";
-                            nl="Kies hierboven een gebaar of teken er een in het vak.";
-                            th="เลือกท่าทางด้านบน หรือวาดท่าทางลงในกล่อง";
-                            uk="Виберіть жест вище або намалюйте його в полі.";
-                            ja="上でジェスチャーを選ぶか、枠内に描いてください。"; ar="اختر إيماءة أعلاه، أو ارسم واحدة داخل المربع."; ko="위에서 제스처를 선택하거나 상자에 그리세요." }
+        let needGesture = { en="Pick a gesture above."; zh="先在上面选一个手势。"; zhHant="先在上面選一個手勢。";
+                            es="Elige un gesto arriba.";
+                            fr="Choisissez un geste ci-dessus.";
+                            de="Wählen Sie oben eine Geste aus.";
+                            pt="Escolha um gesto acima.";
+                            it="Scegli un gesto qui sopra.";
+                            ru="Выберите жест выше.";
+                            hi="ऊपर से कोई जेस्चर चुनें।";
+                            id="Pilih gestur di atas.";
+                            vi="Chọn một cử chỉ ở trên.";
+                            tr="Yukarıdan bir hareket seçin.";
+                            pl="Wybierz gest powyżej.";
+                            nl="Kies hierboven een gebaar.";
+                            th="เลือกท่าทางด้านบน";
+                            uk="Виберіть жест вище.";
+                            ja="上のジェスチャーを選んでください。"; ar="اختر إيماءة أعلاه."; ko="위에서 제스처를 선택하세요." }
         let needCommand = { en="Choose the command to run."; zh="选择要执行的命令。"; zhHant="選擇要執行的命令。";
                             es="Elige el comando que deseas ejecutar.";
                             fr="Choisissez la commande à exécuter.";

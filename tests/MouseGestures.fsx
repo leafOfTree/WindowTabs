@@ -630,10 +630,6 @@ let main() =
                 check (changing.Text=tr Strings.MouseGestures.editGesture && changing.AddButton.Text=tr Strings.Common.save) "Changing a gesture did not say so"
                 check (changing.Grid.Selected=Some "DR" && changing.Kind.SelectedIndex=1 && changing.Command.Text=tr command.text.caption)
                       (sprintf "The gesture opened to change was not filled in: %A, %d, %s" changing.Grid.Selected changing.Kind.SelectedIndex changing.Command.Text)
-                // The link to the drawing box sits at the right, under the tiles' corner.
-                changing.PerformLayout()
-                let toggle = changing.Controls.Find("gesture-draw-toggle",true).[0]
-                check (toggle.Right=changing.Grid.Right && toggle.Left>changing.Grid.Left) "The link to draw a gesture is not at the right edge of the tiles"
                 // The keys box is as wide from the start as three combinations need, so it and the
                 // name beside it stay put as keys are added.
                 use blank = new MouseGestureDialog(None,table)
@@ -642,13 +638,6 @@ let main() =
                 let one = blank.Keys.Width
                 blank.Keys.Sequence <- [0x241;0x242;0x243]
                 check (empty=one && one=blank.Keys.Width) (sprintf "The keys box changed width as keys were added: %d, %d, %d" empty one blank.Keys.Width)
-                // The box to draw in is put away until its link asks for it, and goes again.
-                check (not blank.DrawingShown && blank.DrawToggle.Text=tr Strings.MouseGestures.drawInstead) "The drawing box is out as the dialog opens"
-                let click = typeof<LinkLabel>.GetMethod("OnLinkClicked",Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic)
-                click.Invoke(blank.DrawToggle,[|box (LinkLabelLinkClickedEventArgs(blank.DrawToggle.Links.[0]))|]) |> ignore
-                check (blank.DrawingShown && blank.DrawToggle.Text=tr Strings.MouseGestures.hideDrawing) "The link did not put out the drawing box"
-                click.Invoke(blank.DrawToggle,[|box (LinkLabelLinkClickedEventArgs(blank.DrawToggle.Links.[0]))|]) |> ignore
-                check (not blank.DrawingShown) "The link did not put the drawing box away again"
                 // A gesture an app has of its own that every app has too shows both dots: the app's
                 // in its colour, every app's grey beside it.
                 do
@@ -678,9 +667,14 @@ let main() =
                 use record = new MouseGestureDialog(None,table)
                 record.Show()
                 let get name = record.Controls.Find(name,true).[0]
-                let mode = get "gesture-input-mode" :?> SettingsCombo
-                mode.SelectedIndex <- 1
+                let directions = get "gesture-mode-directions" :?> RadioButton
+                let freehand = get "gesture-mode-freehand" :?> RadioButton
                 let pad = get "freehand-pad" :?> GesturePad
+                check (directions.Checked && not freehand.Checked && record.Grid.Visible && not pad.Visible) "The dialog did not start in direction mode"
+                check (record.Controls.Find("gesture-draw-toggle",true).Length=0) "A second gesture drawing entry point is still shown"
+                record.Choose "UR"
+                freehand.PerformClick()
+                check (freehand.Checked && not directions.Checked && pad.Visible && not record.Grid.Visible) "The two gesture modes did not switch together"
                 let editor = pad.Parent :?> FreehandEditor
                 let add = get "freehand-add-sample" :?> Button
                 let status = get "freehand-status"
@@ -701,6 +695,10 @@ let main() =
                 draw z
                 check ((get "gesture-problem").Text="") "The empty-sample error remained after recording a valid gesture"
                 check (editor.Samples.Length=1 && not add.Enabled) "The first drawing was not recorded exactly once"
+                directions.PerformClick()
+                check (record.Grid.Visible && record.Grid.Selected=Some "UR" && not pad.Visible) "Switching back lost the selected direction"
+                freehand.PerformClick()
+                check (editor.Samples.Length=1 && record.Keys.Sequence=[0x250]) "Switching modes lost the freehand draft or its action"
                 let flatter = [10,10;130,10;10,45;130,45]
                 draw flatter
                 check (status.Text.Contains(tr Strings.MouseGestures.trialMiss)) "The default trial threshold accepted a flattened Z"
@@ -718,7 +716,7 @@ let main() =
                 let saved = record.Result.Value
                 use reopened = new MouseGestureDialog(None,{ table with everywhere=[saved] },saved)
                 reopened.Show()
-                check ((reopened.Controls.Find("gesture-input-mode",true).[0] :?> SettingsCombo).SelectedIndex=1) "Editing a freehand gesture opened the direction grid"
+                check ((reopened.Controls.Find("gesture-mode-freehand",true).[0] :?> RadioButton).Checked && not reopened.Grid.Visible) "Editing a freehand gesture opened the direction grid"
                 reopened.AddButton.PerformClick()
                 check (reopened.Result=Some saved) "Editing changed the gesture ID, samples or action"
                 use competing = new FreehandEditor(pad.Width,[saved],None)
