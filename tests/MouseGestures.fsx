@@ -61,9 +61,14 @@ let freehandRecognition() =
     let z = [0,0;100,0;0,90;100,90]
     let sample points = (FreehandGesture.sample 1.0 points).Value
     let binding = { gesture="free:z"; samples=[sample z]; action=GestureKeys([0x250],"Test") }
+    // This flatter Z scores about 83% against the template.
+    let flat = [0,0;100,0;0,50;100,50]
+    let matches minimum = MouseGestures.recognize minimum [binding] 1.0 flat=Gesture binding.gesture
+    check (matches 80 && not (matches 87)) "Changing the minimum did not change the same drawing's outcome"
+    check (MouseGestures.meetsSimilarity 87 0.13 && not (MouseGestures.meetsSimilarity 87 0.1301)) "The exact cutoff used rounded similarity"
     let right = { gesture="R"; samples=[]; action=GestureCommand "next-tab" }
     let bindings = [right;binding]
-    let read = MouseGestures.recognize bindings 1.0
+    let read = MouseGestures.recognize SettingsCatalog.freehandSimilarityDefault bindings 1.0
     let transformed =
         stroke z 1 |> List.map(fun (x,y) ->
             let px,py = float x,float y
@@ -74,13 +79,14 @@ let freehandRecognition() =
     check (read [0,0;0,100;80,60;40,0;-30,90]<>Gesture binding.gesture) "An unrelated shape ran the custom action"
     check (read (stroke [10,100;120,101] 1)=Gesture "R") "A freehand binding hid the right gesture"
     let ambiguous = { binding with gesture="free:other"; action=GestureCommand "previous-tab" }
-    check (MouseGestures.recognize [binding;ambiguous] 1.0 z=Unrecognized) "Ambiguous freehand actions ran"
+    check (MouseGestures.recognize SettingsCatalog.freehandSimilarityDefault [binding;ambiguous] 1.0 z=Unrecognized) "Ambiguous freehand actions ran"
+    check (MouseGestures.recognize 80 [binding;ambiguous] 1.0 flat=Unrecognized) "Lowering similarity let two competing shapes trigger"
     let line = { binding with samples=[sample [0,0;100,0]] }
-    check (MouseGestures.recognize [right;line] 1.0 [0,0;100,0]=Unrecognized) "An identical direction and freehand shape ran an action"
+    check (MouseGestures.recognize SettingsCatalog.freehandSimilarityDefault [right;line] 1.0 [0,0;100,0]=Unrecognized) "An identical direction and freehand shape ran an action"
     let other = [0,0;5,80;55,30;100,85;110,0]
     let trained = { binding with samples=[sample z;sample transformed;sample other] }
     for points in [z;other] do
-        check (MouseGestures.recognize [trained] 1.0 points=Gesture binding.gesture) "Examples of the same action competed or were ignored"
+        check (MouseGestures.recognize SettingsCatalog.freehandSimilarityDefault [trained] 1.0 points=Gesture binding.gesture) "Examples of the same action competed or were ignored"
     let config = { MouseGestures.empty with everywhere=[right]; apps=[{ path="editor.exe"; enabled=true; bindings=[trained] }] }
     let restored = MouseGestures.writeTable config |> string |> JToken.Parse |> MouseGestures.readTable
     check (restored=config) "Freehand samples, keys or scope were lost when reopening settings"
@@ -374,6 +380,15 @@ let main() =
         check (api.getValue("showGestureTrail") :?> bool) "The gesture trail was off to begin with"
         check (not (api.getValue("enableEdgeScroll") :?> bool)) "Edge scroll was on before being asked for"
         check (not (api.getValue("enableHotCorners") :?> bool)) "Hot corners were on before being asked for"
+        let minimum() = api.getValue("freehandSimilarity") :?> int
+        check (minimum()=87) "The default freehand similarity changed"
+        for input,expected in [-1,0;101,100;80,80] do
+            api.setValue("freehandSimilarity",box input)
+            check (minimum()=expected) "The saved similarity is outside the setting's range"
+        settings.Flush() |> ignore
+        settings.clearCaches()
+        check (minimum()=80) "The selected similarity did not survive a settings reload"
+        api.setValue("freehandSimilarity",box 87)
         check ((api.getValue("hotCornerDelay") :?> int)=200) "Hot corner delay did not default to 200 ms"
         api.setValue("hotCornerDelay",box 9999)
         check ((api.getValue("hotCornerDelay") :?> int)=snd SettingsCatalog.hotCornerDelayRange) "Hot corner delay was not clamped to upper bound on setValue"
@@ -494,6 +509,12 @@ let main() =
             form.Show()
             pump 200
             let editor = view.Editor
+            let similarity = form.Controls.Find("freehandSimilarity",true).[0] :?> SettingsNumberInput
+            match (Commands.find "setting-freehand-similarity").Value.run IntPtr.Zero with
+            | Ask question -> check ((question.accept "82").IsNone && similarity.Value=82M) "Changing similarity in the palette missed the settings page"
+            | _ -> failwith "Similarity could not be changed from the palette"
+            similarity.Value <- 87M
+            check (minimum()=87) "Editing similarity on the settings page did not change the setting"
             check (form.Controls.Find("mouse-gestures",true).Length=1 && form.Controls.Find("gesture-hint",true).Length=1 && form.Controls.Find("gesture-trail",true).Length=1 && form.Controls.Find("edge-scroll",true).Length=1 && form.Controls.Find("hot-corners",true).Length=1) "The page lacks the switches the search goes to"
             check (editor.Height>Dpi.scale 300) (sprintf "The gesture editor is too short to show its table: %d" editor.Height)
             // Off, the page below the switch is greyed and takes no input; on, it is usable.
@@ -654,6 +675,13 @@ let main() =
                 draw z
                 check ((get "gesture-problem").Text="") "The empty-sample error remained after recording a valid gesture"
                 check (editor.Samples.Length=1 && not add.Enabled) "The first drawing was not recorded exactly once"
+                let flatter = [10,10;130,10;10,45;130,45]
+                draw flatter
+                check (status.Text.Contains(tr Strings.MouseGestures.trialMiss)) "The default trial threshold accepted a flattened Z"
+                similarity.Value <- 80M
+                draw flatter
+                check (status.Text.Contains(tr Strings.MouseGestures.trialMatch)) "Trial drawing did not pick up the lower threshold"
+                similarity.Value <- 87M
                 draw [12,12;142,15;14,98;144,97]
                 check (editor.Samples.Length=1 && add.Enabled && status.Text.Contains(tr Strings.MouseGestures.trialMatch))
                     "A test stroke changed the training set or missed the saved shape"

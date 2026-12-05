@@ -108,6 +108,8 @@ right-drag asks, and **Ctrl + Z** in Explorer undoes it.
   the like. For your own shape, choose **Add gesture → Freehand gesture** and draw it in one
   stroke. Draw again to test it, or add the new drawing as another sample for the same action.
   Use the same starting point on the shape and draw in the same direction each time.
+  Under **Settings → Gestures**, lower **Minimum freehand gesture similarity (%)** from its
+  default of 87 to accept more variation.
   While drawing, a live trail and pointer hint show your stroke. A right click without
   dragging still opens the app's menu. Optional **Screen edge scroll** and **Screen corners**
   triggers live on the same page (off by default).

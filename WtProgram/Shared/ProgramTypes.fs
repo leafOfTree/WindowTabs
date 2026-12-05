@@ -76,6 +76,7 @@ type SettingsRec = {
     /// Rest pointer in outer screen corners to trigger an action.
     enableHotCorners: bool
     /// Dwell delay in milliseconds before a hot corner fires.
+    freehandSimilarity: int
     hotCornerDelay: int
     mouseTriggers: MouseTriggerTable
     combineIconsInTaskbar: bool

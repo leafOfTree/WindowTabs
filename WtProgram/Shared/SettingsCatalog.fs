@@ -29,6 +29,8 @@ module SettingsCatalog =
     let opacityDefault = 100
     let hotCornerDelayRange = 0,1000
     let hotCornerDelayDefault = 200
+    let freehandSimilarityRange = 0,100
+    let freehandSimilarityDefault = 87
     let leaderKeyPresets = List.zip ["123456789";"QWERTYUIOP";"ASDFGHJKL;"] (Array.toList Strings.Settings.leaderKeyPresets)
     let all = [
         { id="group-editor-previews"; page=GeneralSettings; text=Strings.GroupEditor.previewSetting; binding=Toggle("groupEditorPreviews",false,false) }
@@ -107,6 +109,7 @@ module SettingsCatalog =
         { id="gesture-trail"; page=MouseGestureSettings; text=Strings.Settings.gestureTrail; binding=Toggle("showGestureTrail",true,true) }
         { id="edge-scroll"; page=MouseGestureSettings; text=Strings.Settings.edgeScroll; binding=Toggle("enableEdgeScroll",false,false) }
         { id="hot-corners"; page=MouseGestureSettings; text=Strings.Settings.hotCorners; binding=Toggle("enableHotCorners",false,false) }
+        { id="freehandSimilarity"; page=MouseGestureSettings; text=Strings.Settings.freehandSimilarity; binding=Number(freehandSimilarityRange) }
         { id="hotCornerDelay"; page=MouseGestureSettings; text=Strings.Settings.hotCornerDelay; binding=Number(hotCornerDelayRange) }
         { id="tabTextColor"; page=AppearanceSettings; text=Strings.Settings.tabTextColor; binding=Colour }
         { id="tabNormalBgColor"; page=AppearanceSettings; text=Strings.Settings.tabNormalBgColor; binding=Colour }

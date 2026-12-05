@@ -199,6 +199,7 @@ type Settings(isStandAlone, ?saveDelay:int) as this =
                         mouseGestures = MouseGestures.readTable settingsJson.["mouseGestures"]
                         enableEdgeScroll = settingsJson.getBool("enableEdgeScroll").def(SettingsCatalog.toggleDefault "enableEdgeScroll" hasExistingSettings)
                         enableHotCorners = settingsJson.getBool("enableHotCorners").def(SettingsCatalog.toggleDefault "enableHotCorners" hasExistingSettings)
+                        freehandSimilarity = settingsJson.getInt32("freehandSimilarity").def(SettingsCatalog.freehandSimilarityDefault) |> between SettingsCatalog.freehandSimilarityRange
                         hotCornerDelay = settingsJson.getInt32("hotCornerDelay").def(SettingsCatalog.hotCornerDelayDefault) |> between SettingsCatalog.hotCornerDelayRange
                         mouseTriggers = MouseTriggers.read settingsJson.["mouseTriggers"]
                         numberLeaderKeys = settingsJson.getString("numberLeaderKeys").def(SettingsCatalog.textDefault "numberLeaderKeys") |> NumberLeaderKeys.normalize
@@ -318,6 +319,7 @@ type Settings(isStandAlone, ?saveDelay:int) as this =
             settingsJson.["mouseGestures"] <- MouseGestures.writeTable settings.mouseGestures
             settingsJson.setBool("enableEdgeScroll", settings.enableEdgeScroll)
             settingsJson.setBool("enableHotCorners", settings.enableHotCorners)
+            settingsJson.setInt32("freehandSimilarity", settings.freehandSimilarity)
             settingsJson.setInt32("hotCornerDelay", settings.hotCornerDelay)
             settingsJson.["mouseTriggers"] <- MouseTriggers.write settings.mouseTriggers
             settingsJson.setString("numberLeaderKeys",settings.numberLeaderKeys)
@@ -393,6 +395,7 @@ type Settings(isStandAlone, ?saveDelay:int) as this =
             let value = if key="alignment" || key="language" || key="autoHideMode" || key="titleBarDrop" || key="switcherStyle" || key="numberHotKeyModifier" || key="tabColorStyle" || key="tabColorMode" || key="tabPosition" || key="sessionRestore" || key="tabAddButton" || key="tabCloseButton" || key="tabTextWeight" then box(SettingsCatalog.normalizeChoice key (unbox value)) else value
             let value = if key="tabColumnWidth" then box(between SettingsCatalog.columnWidthRange (unbox<int> value)) else value
             let value = if key="tabOpacity" then box(between SettingsCatalog.opacityRange (unbox<int> value)) else value
+            let value = if key="freehandSimilarity" then box(between SettingsCatalog.freehandSimilarityRange (unbox<int> value)) else value
             let value = if key="hotCornerDelay" then box(between SettingsCatalog.hotCornerDelayRange (unbox<int> value)) else value
             match key with
             | "tabAppearance" ->

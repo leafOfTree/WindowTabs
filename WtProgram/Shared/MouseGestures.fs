@@ -125,16 +125,16 @@ module MouseGestures =
             | _ -> Some(examples |> List.map(FreehandGesture.distance sample) |> List.min,binding))
         |> List.sortBy fst
 
-    let matchLimit = 0.13
-    let recognize bindings scale points =
+    let meetsSimilarity minimum distance = distance<=float (100-minimum)/100.0
+    let recognize minimum bindings scale points =
         let direction = read scale points
         if bindings |> List.forall(fun binding -> binding.samples.IsEmpty) then direction else
         match FreehandGesture.sample scale points with
         | None -> NoGesture
         | Some sample ->
             match ranked bindings direction sample with
-            | (best,_)::(second,_)::_ when best<=matchLimit && second-best<0.035 -> Unrecognized
-            | (best,binding)::_ when best<=matchLimit -> Gesture binding.gesture
+            | (best,_)::(second,_)::_ when meetsSimilarity minimum best && second-best<0.035 -> Unrecognized
+            | (best,binding)::_ when meetsSimilarity minimum best -> Gesture binding.gesture
             // The direction reader already rejects scribbles and supports rounded or uneven turns.
             | _ -> direction
 

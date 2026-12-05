@@ -322,14 +322,15 @@ type FreehandEditor(width:int, existing:GestureBinding list, editing:GestureBind
         previews.Visible <- not samples.IsEmpty
         previews.Invalidate()
     let recorded sample points =
+        let minimum = Services.settings.getValue("freehandSimilarity") :?> int
         let direction = MouseGestures.read (Dpi.currentFactor()) points
         compared <- MouseGestures.ranked candidates direction sample |> List.tryHead
-                    |> Option.bind(fun (distance,b) -> if distance<=MouseGestures.matchLimit then Some b else None)
+                    |> Option.bind(fun (distance,b) -> if MouseGestures.meetsSimilarity minimum distance then Some b else None)
         let conflict = compared |> Option.map(fun b -> tr Strings.MouseGestures.similarShape+" · "+Commands.gestureAction b)
         let first = samples.IsEmpty
         if first then samples <- [sample]
         trial <- if first || List.contains sample samples then None else Some sample
-        let result = MouseGestures.recognize (draft()::candidates) (Dpi.currentFactor()) points
+        let result = MouseGestures.recognize minimum (draft()::candidates) (Dpi.currentFactor()) points
         let feedback =
             match result with
             | Gesture key when key=id -> tr (if first then Strings.MouseGestures.sampleReady else Strings.MouseGestures.trialMatch)
@@ -1400,6 +1401,7 @@ type MouseGestureView() =
         let card = new SettingsCard(Name="mouse-gestures-card")
         SettingsUi.add table card
         SettingsBindings.toggleRow card "mouse-gestures"
+        SettingsBindings.numberRow card "freehandSimilarity" |> ignore
         SettingsUi.add card editor
         // Screen edge scroll section, collapsed while off.
         let edgeCard = new SettingsCard(Name="edge-scroll-card",Margin=Padding(0,Dpi.scale 12,0,0))

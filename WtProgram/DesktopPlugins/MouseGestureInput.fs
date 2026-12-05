@@ -101,6 +101,7 @@ type MouseGestureInput(pathFor:IntPtr -> string) =
     let heldUp = Collections.Generic.HashSet<int>()
     let mutable scale = 1.0
     let mutable enabled = Services.settings.getValue("enableMouseGestures") :?> bool
+    let mutable similarity = Services.settings.getValue("freehandSimilarity") :?> int
     let mutable showHint = Services.settings.getValue("showGestureHint") :?> bool
     let mutable showTrail = Services.settings.getValue("showGestureTrail") :?> bool
     let mutable table = MouseGestureRules.table()
@@ -117,6 +118,7 @@ type MouseGestureInput(pathFor:IntPtr -> string) =
     let currentProcess = Diagnostics.Process.GetCurrentProcess().Id
     let subscriptions = [
         Services.settings.notifyValue "enableMouseGestures" (fun value -> enabled <- unbox value)
+        Services.settings.notifyValue "freehandSimilarity" (fun value -> similarity <- unbox value)
         Services.settings.notifyValue "showGestureHint" (fun value -> showHint <- unbox value)
         Services.settings.notifyValue "showGestureTrail" (fun value ->
             showTrail <- unbox value
@@ -150,7 +152,7 @@ type MouseGestureInput(pathFor:IntPtr -> string) =
                 let shell = try List.contains (OS().windowFromHwnd(hwnd).className) ["Shell_TrayWnd";"Shell_SecondaryTrayWnd";"Progman";"WorkerW"] with _ -> true
                 let path = if shell then "" else pathFor hwnd
                 if shell || path="" || not (MouseGestures.takesPresses table path) then None else Some(hwnd,path)
-    let reading path = MouseGestures.recognize (MouseGestures.effective table path) scale (List.ofSeq points)
+    let reading path = MouseGestures.recognize similarity (MouseGestures.effective table path) scale (List.ofSeq points)
     let hintWindow() = match hint with Some window -> window | None -> (let window = new GestureHint() in hint <- Some window; window)
     let trailWindow() = match trail with Some window -> window | None -> (let window = new GestureTrail() in trail <- Some window; window)
     let hideHint() =
@@ -259,7 +261,7 @@ type MouseGestureInput(pathFor:IntPtr -> string) =
                 let finished = List.ofSeq points
                 let dpiScale = scale
                 post(fun () ->
-                    match MouseGestures.recognize (MouseGestures.effective table path) dpiScale finished with
+                    match MouseGestures.recognize similarity (MouseGestures.effective table path) dpiScale finished with
                     | Gesture gesture -> run gesture hwnd path
                     | _ -> ())
                 true

@@ -2993,6 +2993,10 @@ module Strings =
                            description={ (Localization.literal "Rest the pointer in an outer corner of the screen to run an action.") with zh="将鼠标移到屏幕外侧四个角落并短暂停留，触发指定动作。"; ja="画面の外側の四隅にポインターを少し置くと動作を実行します。"; ar="أبقِ المؤشر في إحدى الزوايا الخارجية للشاشة لتشغيل إجراء."; ko="화면 바깥쪽 네 모서리에 포인터를 잠시 두면 동작을 실행합니다." }
                            keywords={ (Localization.literal "mouse gesture hot corner trigger") with zh="鼠标手势 屏幕四角 触发角 角落"; ja="マウスジェスチャー ホットコーナー 四隅"; ar="إيماءة الماوس زوايا الشاشة"; ko="마우스 제스처 핫 코너 모서리" } }
         // TODO(l10n)
+        let freehandSimilarity = { caption={ (Localization.literal "Minimum freehand gesture similarity (%)") with zh="自由绘制最低相似度（%）" }
+                                   description={ (Localization.literal "Lower values accept more variation in your drawing.") with zh="调低后，画法差异较大时也能识别。" }
+                                   keywords={ (Localization.literal "mouse gesture shape match threshold sensitivity") with zh="鼠标 手势 自定义 形状 匹配 门槛 阈值 灵敏度" } }
+        // TODO(l10n)
         let hotCornerDelay = { caption={ (Localization.literal "Corner trigger delay (ms)") with zh="四角触发延迟（毫秒）"; ja="コーナー反応遅延 (ミリ秒)"; ar="تأخير تفعيل الزاوية (مللي ثانية)"; ko="모서리 트리거 지연(ms)" }
                                description={ (Localization.literal "How long the pointer stays in a corner before the action runs.") with zh="鼠标停留在屏幕角落多久后触发动作，防止误触。"; ja="誤作動を防ぐため、角にポインターを置いてから実行するまでの時間。"; ar="مدة بقاء المؤشر في الزاوية قبل تنفيذ الإجراء."; ko="오작동을 막기 위해 모서리에 머문 뒤 동작을 실행할 시간입니다." }
                                keywords={ (Localization.literal "hot corner delay dwell timeout ms") with zh="触发角 延迟 停留 毫秒"; ja="コーナー 遅延 待機 ミリ秒"; ar="زاوية تأخير مهلة"; ko="모서리 지연 시간 밀리초" } }
