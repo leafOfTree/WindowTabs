@@ -10391,7 +10391,8 @@ module Strings =
         let trialOther = { (Localization.literal "Recognized") with zh="识别为" }
         let trialMiss = { (Localization.literal "No clear match") with zh="未能明确识别" }
         let extraSample = { (Localization.literal "Save this variation") with zh="收录这次画法" }
-        let startOver = { (Localization.literal "Record again") with zh="重新录入手势" }
+        let newSample = { (Localization.literal "Record another drawing") with zh="新增画法" }
+        let removeSample = { (Localization.literal "Remove this drawing") with zh="删除这张画法" }
         let similarShape = { (Localization.literal "Similar gesture") with zh="相似手势" }
         let recordedSamples count =
             if count=1 then { (Localization.literal "Saved drawing") with zh="已录入的画法" }
