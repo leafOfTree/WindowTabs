@@ -275,7 +275,6 @@ type GesturePad(?reference:GestureSample) as this =
     let started = Event<unit>()
     let mutable closest = false
     let released = Event<(int * int) list>()
-    let mutable preview = reference
     let points = ResizeArray<Point>()
     let mutable drawing = false
     let scale() = Dpi.currentFactor()
@@ -285,7 +284,6 @@ type GesturePad(?reference:GestureSample) as this =
         this.AccessibleRole <- AccessibleRole.Graphic
         this.AccessibleName <- tr Strings.MouseGestures.drawSample
     member val Hint = tr Strings.MouseGestures.drawSample with get,set
-    member _.ShowSample(sample) = preview <- Some sample; this.Invalidate()
     member _.Closest
         with get() = closest
         and set value =
@@ -295,7 +293,6 @@ type GesturePad(?reference:GestureSample) as this =
     member _.Started = started.Publish
     member _.Released = released.Publish
     member this.Clear() =
-        preview <- reference
         points.Clear()
         this.Invalidate()
     override this.OnPaint(e) =
@@ -310,13 +307,13 @@ type GesturePad(?reference:GestureSample) as this =
         if reference.IsNone && not drawing then frame.DashStyle <- DashStyle.Dash
         use outline = SettingsShapes.rounded (SettingsShapes.outlineRect this.Width this.Height) (SettingsShapes.overlayRadius())
         g.DrawPath(frame,outline)
-        if preview.IsSome || points.Count>0 then
+        if reference.IsSome || points.Count>0 then
             let scale = float32(scale())
             use pen = new Pen(Color.FromArgb(200,accent),2.0f*scale,StartCap=LineCap.Round,EndCap=LineCap.Round)
             let draw (a:PointF) (b:PointF) = g.DrawLine(pen,a,b)
             let at (p:Point) = PointF(float32 p.X,float32 p.Y)
             let first =
-                match preview with
+                match reference with
                 | Some sample ->
                     let route = GestureGlyph.sampleRoute sample (float32 (min this.Width this.Height)) (float32 this.Width/2.0f) (float32 this.Height/2.0f)
                     g.DrawLines(pen,route.points)
@@ -343,7 +340,6 @@ type GesturePad(?reference:GestureSample) as this =
         base.OnMouseDown(e)
         if reference.IsNone && this.Enabled then
             started.Trigger()
-            preview <- None
             drawing <- true
             this.Capture <- true
             points.Clear()
@@ -480,7 +476,6 @@ type FreehandEditor(width:int, existing:GestureBinding list, editing:GestureBind
                 showSaved sample
             recording <- false
             testPad.Clear()
-        else testPad.ShowSample sample
         trial <- if saving || List.contains sample samples then None else Some sample
         let result = MouseGestures.recognize minimum (draft()::candidates) (Dpi.currentFactor()) points
         let nearest,distance = samples |> List.mapi(fun i saved -> i,FreehandGesture.distance sample saved) |> List.minBy snd

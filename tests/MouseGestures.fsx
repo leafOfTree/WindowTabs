@@ -725,7 +725,16 @@ let main() =
                         use live = new Bitmap(pad.Width,pad.Height)
                         pad.DrawToBitmap(live,pad.ClientRectangle)
                         check (live.GetPixel(x,y)<>live.GetPixel(pad.Width-10,pad.Height-10)) "The drawing pad left a gap before release"
-                    send 0x202 (x,y)
+                        send 0x202 (x,y)
+                        if pad.Visible then
+                            use released = new Bitmap(pad.Width,pad.Height)
+                            pad.DrawToBitmap(released,pad.ClientRectangle)
+                            // The pad's border changes on release. The ink inside must stay in place.
+                            let inset = Dpi.scale 10
+                            for py in inset..pad.Height-inset-1 do
+                                for px in inset..pad.Width-inset-1 do
+                                    check (live.GetPixel(px,py)=released.GetPixel(px,py)) "Releasing the mouse moved or resized the practice stroke"
+                    else send 0x202 (x,y)
                 let draw = drawOn pad
                 let z = [10,10;130,10;10,90;130,90]
                 let alternate = [12,12;142,15;14,98;144,97]
