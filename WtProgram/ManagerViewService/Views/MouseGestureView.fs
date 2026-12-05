@@ -47,6 +47,14 @@ module GestureUi =
                 with _ -> IO.Path.GetFileNameWithoutExtension path
             names.[path] <- name
             name
+    /// The table already shows sent keys in a keycap; only a distinct action name belongs beside it.
+    let rowText binding =
+        let name = Commands.gestureAction binding
+        match binding.action with
+        | GestureKeys(codes,_) ->
+            let keys = SettingsShortcut.sequenceText codes
+            Some keys,(if String.Equals(keys,name.Trim(),StringComparison.OrdinalIgnoreCase) then "" else name)
+        | _ -> None,name
     let scopeName (scope:string option) = match scope with None -> tr Strings.MouseGestures.everywhere | Some path -> appName path
     /// Where an animation stands for a row: `start` in the clock's milliseconds, never started
     /// (infinity) when it is shown whole.
@@ -736,9 +744,10 @@ type MouseGestureEditor() as this =
             let rows = (current.everywhere |> List.map(fun binding -> binding,false)) @ (current.apps |> List.collect(fun app -> app.bindings |> List.map(fun binding -> binding,true)))
             widestRow <-
                 rows |> List.fold (fun widest (binding,inApp) ->
-                    let key = match binding.action with GestureKeys(codes,_) -> GestureUi.measure (SettingsShortcut.sequenceText codes) mono+m 20 | GestureCommand _ | GestureRun _ -> 0
+                    let keys,name = GestureUi.rowText binding
+                    let key = keys |> Option.map(fun text -> GestureUi.measure text mono+m 12+(if name="" then 0 else m 8)) |> Option.defaultValue 0
                     let mark = if inApp && (MouseGestures.overrides current binding).IsSome then m 24 else 0
-                    max widest (key+GestureUi.measure (Commands.gestureAction binding) body+mark)) 0
+                    max widest (key+GestureUi.measure name body+mark)) 0
         let widest = widestRow
         let spare = max 0 (this.Width-tableLeft()-m 140-widest-m 36-m 24)
         m 62+min (m 50) (spare/3),m 140+min (m 120) (spare*2/3)
@@ -953,18 +962,17 @@ type MouseGestureEditor() as this =
             // Room for the name, and for the mark after it where the gesture overrides.
             let execRight = (deleteRect row).Left-m 6-(if overridden.IsSome then m 24 else 0)
             let mutable x = row.X+doesLeft
-            let name = Commands.gestureAction binding
-            match binding.action with
-            | GestureCommand _ | GestureRun _ -> ()
-            | GestureKeys(codes,_) ->
-                let keyText = SettingsShortcut.sequenceText codes
+            let keys,name = GestureUi.rowText binding
+            match keys with
+            | None -> ()
+            | Some keyText ->
                 let mono = GestureUi.monoFont()
                 let key = Rectangle(x,row.Y+(row.Height-m 22)/2,GestureUi.measure keyText mono+m 12,m 22)
                 use keyShape = SettingsShapes.rounded (RectangleF(float32 key.X,float32 key.Y,float32(key.Width-1),float32(key.Height-1))) (float32(m 4))
                 use keyPen = new Pen(p.muted)
                 g.DrawPath(keyPen,keyShape)
                 GestureUi.text g keyText mono (Rectangle(key.X+m 6,key.Y,key.Width-m 6,key.Height)) p.text
-                x <- key.Right+m 8
+                x <- key.Right+(if name="" then 0 else m 8)
             let nameWidth = min (GestureUi.measure name body) (max 0 (execRight-x))
             GestureUi.text g name body (Rectangle(x,row.Y,max 0 (execRight-x),row.Height)) p.text
             let overrideRect = overridden |> Option.map(fun _ -> Rectangle(x+nameWidth+m 8,row.Y+(row.Height-m 16)/2,m 16,m 16))
