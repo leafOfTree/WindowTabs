@@ -343,17 +343,23 @@ type FreehandEditor(width:int, existing:GestureBinding list, editing:GestureBind
     let mutable compared : GestureBinding option = None
     let pad = new GesturePad(Name="freehand-pad",Size=Size(width,Dpi.scale 132),Margin=Padding.Empty)
     let status = new Label(AutoSize=true,MaximumSize=Size(width,0),UseMnemonic=false,Name="freehand-status",Margin=Padding(0,Dpi.scale 4,0,0))
-    let previews = new Panel(Size=Size(width,Dpi.scale 50),Margin=Padding.Empty)
+    let previewSize = Dpi.scale 34
+    let previews = new Panel(Size=Size(previewSize,previewSize),Margin=Padding.Empty)
+    let count = new Label(Name="freehand-count",AutoSize=true,UseMnemonic=false,Tag="muted",Anchor=AnchorStyles.Left,
+                          Margin=Padding(Dpi.scale 5,0,0,0))
     let add = SettingsUi.button (tr Strings.MouseGestures.extraSample)
     let reset = SettingsUi.button (tr Strings.MouseGestures.startOver)
-    let buttons = new FlowLayoutPanel(AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,WrapContents=false,Margin=Padding.Empty)
+    let footer = new TableLayoutPanel(ColumnCount=4,RowCount=1,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,
+                                      MinimumSize=Size(width,0),Margin=Padding(0,Dpi.scale 4,0,0))
     let candidates = existing |> List.filter(fun b -> b.gesture<>id)
     let draft() = { gesture=id; samples=samples; action=GestureCommand "" }
     let message text =
-        status.Text <- sprintf "%s %d  ·  %s" (tr Strings.MouseGestures.samplesLabel) samples.Length text
-        reset.Enabled <- not samples.IsEmpty
-        add.Enabled <- trial.IsSome
-        previews.Visible <- not samples.IsEmpty
+        status.Text <- text
+        status.Visible <- text<>""
+        footer.Visible <- not samples.IsEmpty
+        count.Text <- sprintf "%s %d" (tr Strings.MouseGestures.samplesLabel) samples.Length
+        add.Visible <- trial.IsSome
+        previews.Width <- if compared.IsSome then previewSize*2 else previewSize
         previews.Invalidate()
     let recorded sample points =
         let minimum = Services.settings.getValue("freehandSimilarity") :?> int
@@ -382,21 +388,29 @@ type FreehandEditor(width:int, existing:GestureBinding list, editing:GestureBind
     do
         this.Controls.Add pad
         this.Controls.Add status
-        this.Controls.Add previews
-        this.Controls.Add buttons
-        buttons.Controls.Add add
-        buttons.Controls.Add reset
+        this.Controls.Add footer
+        footer.ColumnStyles.Add(ColumnStyle(SizeType.AutoSize)) |> ignore
+        footer.ColumnStyles.Add(ColumnStyle(SizeType.Percent,100.0f)) |> ignore
+        footer.ColumnStyles.Add(ColumnStyle(SizeType.AutoSize)) |> ignore
+        footer.ColumnStyles.Add(ColumnStyle(SizeType.AutoSize)) |> ignore
+        footer.Controls.Add(previews,0,0)
+        footer.Controls.Add(count,1,0)
+        footer.Controls.Add(add,2,0)
+        footer.Controls.Add(reset,3,0)
+        reset.Kind <- SettingsButtonKind.Subtle
+        reset.Margin <- Padding.Empty
+        add.Margin <- Padding(0,0,Dpi.scale 6,0)
         add.Name <- "freehand-add-sample"
         reset.Name <- "freehand-reset"
         previews.Paint.Add(fun e ->
             let p = SettingsColors.current()
-            let size = float32 (Dpi.scale 50)
+            let size = float32 previewSize
             let draw route x =
                 GestureGlyph.draw e.Graphics (route size x (size/2.0f)) GestureGlyph.cell (float32(Dpi.currentFactor())) 1.0 0.0 (GestureUi.accent p) p.surface
             match trial |> Option.orElse (List.tryHead samples) with
             | Some sample -> draw (GestureGlyph.sampleRoute sample) (size/2.0f)
             | None -> ()
-            compared |> Option.iter(fun b -> draw (GestureGlyph.bindingRoute b) (size*1.7f)))
+            compared |> Option.iter(fun b -> draw (GestureGlyph.bindingRoute b) (size*1.5f)))
         pad.Released.Add(fun points ->
             match FreehandGesture.sample (Dpi.currentFactor()) points with
             | Some sample -> recorded sample points
@@ -409,13 +423,13 @@ type FreehandEditor(width:int, existing:GestureBinding list, editing:GestureBind
             trial <- None
             compared <- None
             pad.Clear()
-            message (tr Strings.MouseGestures.drawSample))
+            message "")
         add.Click.Add(fun _ ->
             trial |> Option.iter(fun sample ->
                 samples <- samples @ [sample]
                 trial <- None
                 message (match compared with Some b -> tr Strings.MouseGestures.similarShape+" · "+Commands.gestureAction b | None -> tr Strings.MouseGestures.sampleReady)))
-        message (tr (if samples.IsEmpty then Strings.MouseGestures.drawSample else Strings.MouseGestures.sampleReady))
+        message (if samples.IsEmpty then "" else tr Strings.MouseGestures.sampleReady)
     member _.StrokeEnded = pad.Released
     member _.Samples = samples
     member _.GestureId = id
@@ -527,7 +541,7 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
             caption.Visible <- not free
             problem.Text <- ""
         problem.Name <- "gesture-problem"
-        freehand.StrokeEnded.Add(fun _ -> if not freehand.Samples.IsEmpty then problem.Text <- "")
+        freehand.StrokeEnded.Add(fun _ -> problem.Text <- "")
         freehandMode.CheckedChanged.Add(fun _ -> syncMode())
         if editing |> Option.exists(fun b -> not b.samples.IsEmpty) then freehandMode.Checked <- true
         else directionMode.Checked <- true

@@ -10382,12 +10382,12 @@ module Strings =
         let directions = { (Localization.literal "Direction gestures") with zh="方向手势" }
         let freehand = { (Localization.literal "Freehand gesture") with zh="自由绘制" }
         let drawSample = { (Localization.literal "Draw a shape in one stroke") with zh="按住鼠标，一笔画出形状" }
-        let sampleReady = { (Localization.literal "Sample recorded. Draw again to try it.") with zh="已录入样本，再画一次即可试识别。" }
-        let sampleSimilarity = { (Localization.literal "Similarity to your samples") with zh="与当前样本的相似度" }
+        let sampleReady = { (Localization.literal "Draw again to test this gesture.") with zh="再画一次，测试识别效果。" }
+        let sampleSimilarity = { (Localization.literal "Sample similarity") with zh="样本相似度" }
         let trialMatch = { (Localization.literal "Recognized this gesture") with zh="已识别为当前手势" }
         let trialOther = { (Localization.literal "Recognized") with zh="识别为" }
         let trialMiss = { (Localization.literal "No clear match") with zh="未能明确识别" }
-        let extraSample = { (Localization.literal "Add this drawing as a sample") with zh="把这次画法加入样本" }
+        let extraSample = { (Localization.literal "Add sample") with zh="加入样本" }
         let startOver = { (Localization.literal "Redraw samples") with zh="重新录入" }
         let similarShape = { (Localization.literal "Similar gesture") with zh="相似手势" }
         let samplesLabel = { (Localization.literal "Samples") with zh="样本" }

@@ -693,23 +693,30 @@ let main() =
                 let editor = pad.Parent :?> FreehandEditor
                 let add = get "freehand-add-sample" :?> Button
                 let status = get "freehand-status"
+                let count = get "freehand-count"
+                let reset = get "freehand-reset" :?> Button
+                let emptyFooter() = not (add.Visible || reset.Visible || count.Visible)
+                check (emptyFooter() && not status.Visible) "The empty pad repeated its instructions or showed unavailable sample actions"
                 let draw points =
                     let send msg (x:int,y:int) =
                         WinUserApi.SendMessage(pad.Handle,msg,IntPtr(if msg=0x202 then 0 else 1),IntPtr((y <<< 16) ||| x)) |> ignore
                     send 0x201 (List.head points)
                     for point in List.tail points do send 0x200 point
                     let x,y = List.last points
-                    use live = new Bitmap(pad.Width,pad.Height)
-                    pad.DrawToBitmap(live,pad.ClientRectangle)
-                    check (live.GetPixel(x,y)<>live.GetPixel(pad.Width-10,pad.Height-10)) "The drawing pad left a gap before release"
+                    if points.Length>2 then
+                        use live = new Bitmap(pad.Width,pad.Height)
+                        pad.DrawToBitmap(live,pad.ClientRectangle)
+                        check (live.GetPixel(x,y)<>live.GetPixel(pad.Width-10,pad.Height-10)) "The drawing pad left a gap before release"
                     send 0x202 (x,y)
                 let z = [10,10;130,10;10,90;130,90]
                 record.Keys.Sequence <- [0x250]
                 record.AddButton.PerformClick()
                 check (record.Result.IsNone && pad.Visible) "Freehand mode accepted an empty sample or hid the pad"
+                draw [12,12;13,12]
+                check (emptyFooter() && status.Visible && status.Text=tr Strings.MouseGestures.validSample) "A short stroke did not show just its correction"
                 draw z
                 check ((get "gesture-problem").Text="") "The empty-sample error remained after recording a valid gesture"
-                check (editor.Samples.Length=1 && not add.Enabled) "The first drawing was not recorded exactly once"
+                check (editor.Samples.Length=1 && count.Visible && reset.Visible && not add.Visible) "The first drawing was not recorded exactly once"
                 directions.PerformClick()
                 check (record.Grid.Visible && record.Grid.Selected=Some "UR" && not pad.Visible) "Switching back lost the selected direction"
                 freehand.PerformClick()
@@ -722,11 +729,18 @@ let main() =
                 check (status.Text.Contains(tr Strings.MouseGestures.trialMatch)) "Trial drawing did not pick up the lower threshold"
                 similarity.Value <- 87M
                 draw [12,12;142,15;14,98;144,97]
-                check (editor.Samples.Length=1 && add.Enabled && status.Text.Contains(tr Strings.MouseGestures.trialMatch))
+                check (editor.Samples.Length=1 && add.Visible && status.Text.Contains(tr Strings.MouseGestures.trialMatch))
                     "A test stroke changed the training set or missed the saved shape"
                 add.PerformClick()
-                check (editor.Samples.Length=2 && not add.Enabled) "Explicitly adding a second example failed"
+                check (editor.Samples.Length=2 && not add.Visible) "Explicitly adding a second example failed"
+                let savedSamples = editor.Samples
                 render record ("mouse-gestures-freehand-"+name)
+                reset.PerformClick()
+                check (emptyFooter() && not status.Visible && editor.Samples.IsEmpty) "Reset did not restore the empty pad"
+                draw z
+                draw [12,12;142,15;14,98;144,97]
+                add.PerformClick()
+                check (editor.Samples=savedSamples) "Re-recording after reset lost an example"
                 record.AddButton.PerformClick()
                 let saved = record.Result.Value
                 use reopened = new MouseGestureDialog(None,{ table with everywhere=[saved] },saved)
