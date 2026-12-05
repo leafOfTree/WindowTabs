@@ -1328,6 +1328,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                                                  release=(fun () -> replace keys [] |> ignore)
                                                  restore=(fun () -> replace [] keys |> ignore) })
                                            |> Option.orElseWith(fun () -> this.groupShortcutHolder(code))
+                                           |> Option.orElseWith(fun () -> this.customCommandHolder(code))
                                // The row's keys give way to this one, which goes to this window.
                                set=fun code -> replace (landing entry.hwnd) [{ path=path; title=entry.title; code=code },Some entry.hwnd]
                                inList=false }
@@ -1395,6 +1396,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                                             release=(fun () -> replace keys [] |> ignore)
                                             restore=(fun () -> replace [] keys |> ignore) })
                                       |> Option.orElseWith(fun () -> this.windowShortcutHolder(code))
+                                      |> Option.orElseWith(fun () -> this.customCommandHolder(code))
                           set=fun code ->
                               replace (replaceable group.groupToken code)
                                       [{ ruleGroupId=defaultArg group.ruleGroupId ""; groupToken=group.groupToken; paths=group.paths; titles=group.titles; label=group.label; code=code },Some group.groupToken]
@@ -1560,6 +1562,63 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                 hotKeyManager.register key (shortcut.RegisterHotKeyModifierFlags, shortcut.RegisterHotKeyVirtualKeyCode) (this.runCommand command) |> ignore)
         for shortcut in this.windowShortcuts() do this.registerWindowShortcut shortcut |> ignore
         for shortcut in this.groupShortcuts() do this.registerGroupShortcut shortcut |> ignore
+        for command in this.customCommands() do this.registerCustomCommand command |> ignore
+
+    member private this.customCommands() : CustomCommand list = CustomCommands.read (Services.settings.root.["customCommands"])
+
+    member private this.runCustomCommand(command:CustomCommand) =
+        Commands.runProgram command.name command.target command.args command.hidden
+
+    member private this.registerCustomCommand(command:CustomCommand) =
+        let key = CustomCommands.key command
+        if command.code=0 then
+            hotKeyManager.unregister key
+            true
+        else
+            let chord = HotKeyShortcut(HotKeyControlCode=int16 command.code)
+            // Looked up when pressed: a key kept from an earlier registration runs what is saved now.
+            hotKeyManager.register key (chord.RegisterHotKeyModifierFlags,chord.RegisterHotKeyVirtualKeyCode) (fun () ->
+                this.customCommands() |> List.tryFind(fun other -> other.id=command.id) |> Option.iter this.runCustomCommand)
+
+    member private this.saveCustomCommand(command:CustomCommand) =
+        let existing = this.customCommands()
+        let previous = existing |> List.tryFind(fun other -> other.id=command.id)
+        let displaced =
+            if command.code=0 then []
+            else existing |> List.filter(fun other -> other.id<>command.id && other.code=command.code)
+        for other in displaced do hotKeyManager.unregister (CustomCommands.key other)
+        previous |> Option.iter(fun old -> if old.code<>command.code then hotKeyManager.unregister (CustomCommands.key old))
+        let write() =
+            let root = Services.settings.root
+            root.["customCommands"] <- CustomCommands.write (CustomCommands.upsert existing command)
+            Services.settings.root <- root
+            settingsManager.announce "customCommands"
+        // The same key it already had, that another program still holds: what else changed is
+        // kept all the same, the key staying as it was at start.
+        let keepsKey = previous |> Option.exists(fun old -> old.code=command.code)
+        if this.registerCustomCommand command || keepsKey then
+            write()
+            true
+        else
+            previous |> Option.iter(fun old -> this.registerCustomCommand old |> ignore)
+            for other in displaced do this.registerCustomCommand other |> ignore
+            false
+
+    /// The program of the user's holding `code`, giving up only that key.
+    member private this.customCommandHolder(code:int) : ShortcutHolder option =
+        this.customCommands() |> List.tryFind(fun other -> other.code=code)
+        |> Option.map(fun other ->
+            { name=CustomCommands.displayName other.name other.target; key=CustomCommands.key other
+              release=(fun () -> this.saveCustomCommand { other with code=0 } |> ignore)
+              restore=(fun () -> this.saveCustomCommand other |> ignore) })
+
+    member private this.deleteCustomCommand(id:string) =
+        let existing = this.customCommands()
+        existing |> List.tryFind(fun other -> other.id=id) |> Option.iter(fun old -> hotKeyManager.unregister (CustomCommands.key old))
+        let root = Services.settings.root
+        root.["customCommands"] <- CustomCommands.write (CustomCommands.remove existing id)
+        Services.settings.root <- root
+        settingsManager.announce "customCommands"
 
     member private this.windowShortcuts() : WindowShortcut list = WindowShortcuts.read (Services.settings.root.["windowShortcuts"])
 
@@ -1992,6 +2051,9 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
             let old = this.windowShortcuts() |> List.filter(fun other -> WindowShortcuts.same other shortcut || (shortcut.code<>0 && other.code=shortcut.code))
             this.replaceWindowShortcuts (old |> List.map(fun other -> other,this.boundWindow other))
                                         (if shortcut.code=0 then [] else [shortcut,None])
+        member x.customCommands() = this.customCommands()
+        member x.saveCustomCommand command = this.saveCustomCommand command
+        member x.deleteCustomCommand id = this.deleteCustomCommand id
         member x.groupShortcuts() = this.groupShortcuts()
         member x.setGroupShortcut shortcut =
             let old = this.groupShortcuts() |> List.filter(fun other -> GroupShortcuts.same other shortcut || (shortcut.code<>0 && other.code=shortcut.code))
@@ -1999,7 +2061,10 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                                        (if shortcut.code=0 then [] else [shortcut,None])
         member x.shortcutHolder code =
             if code=0 then None
-            else this.windowShortcutHolder(code) |> Option.orElseWith(fun () -> this.groupShortcutHolder(code))
+            else
+                this.windowShortcutHolder(code)
+                |> Option.orElseWith(fun () -> this.groupShortcutHolder(code))
+                |> Option.orElseWith(fun () -> this.customCommandHolder(code))
 
         // As a tab dragged out onto the desktop: marked as dropped, it starts a group by hand when
         // the next scan finds it on its own.

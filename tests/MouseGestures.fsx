@@ -30,6 +30,70 @@ let stroke (corners:(int * int) list) wobble =
             x0+(x1-x0)*step/steps+random.Next(-wobble,wobble+1),y0+(y1-y0)*step/steps+random.Next(-wobble,wobble+1) ])
     |> fun points -> points @ [List.last corners]
 
+let smoothTrail() =
+    let segments scale (points:(int * int) list) =
+        let at (x,y) = PointF(float32 x*scale,float32 y*scale)
+        let path = GestureStroke(at points.Head,scale)
+        let lines = ResizeArray<PointF * PointF>()
+        let draw a b = lines.Add(a,b)
+        for point in points.Tail do path.add(at point,draw)
+        path.drawTip(at (List.last points),draw)
+        List.ofSeq lines
+    let jitter = [0,0;3,2;-2,3;1,-2;0,0]
+    check (List.isEmpty (segments 1.0f jitter)) "Small stationary movements left ink outside the anchor"
+    let straight = segments 1.0f [0,0;110,0]
+    check (straight=segments 1.0f [for x in 0..110 -> x,0]) "The straight stroke changed with mouse sampling frequency"
+    check (fst straight.Head=PointF.Empty && snd (List.last straight)=PointF(110.0f,0.0f)) "The line missed a stroke endpoint"
+    check (straight |> List.pairwise |> List.forall(fun ((_,tip),(next,_)) -> tip=next)) "The line has gaps between segments"
+    let wobble = [yield 0,0
+                  for x in 1..120 -> x,(if x%2=0 then 3 else -3)]
+    let lines = segments 1.0f wobble
+    check (lines.Length>=10 && (lines |> List.take 9 |> List.forall(fun (a,b) -> abs a.Y<1.0f && abs b.Y<1.0f)))
+          "An otherwise horizontal stroke followed the full height of the hand tremor"
+    let turn = [0,0;100,0;100,100;30,100]
+    let corners = segments 1.0f turn
+    let near x y = corners |> List.exists(fun (_,b) -> abs(b.X-x)<15.0f && abs(b.Y-y)<15.0f)
+    check (near 100.0f 0.0f && near 100.0f 100.0f && near 30.0f 100.0f) "Smoothing cut across an intentional turn"
+    let twice (p:PointF) = PointF(2.0f*p.X,2.0f*p.Y)
+    check (segments 2.0f turn=(corners |> List.map(fun (a,b) -> twice a,twice b))) "The trail changed shape at 200% DPI"
+
+let freehandRecognition() =
+    let z = [0,0;100,0;0,90;100,90]
+    let sample points = (FreehandGesture.sample 1.0 points).Value
+    let binding = { gesture="free:z"; samples=[sample z]; action=GestureKeys([0x250],"Test") }
+    // This flatter Z scores about 83% against the template.
+    let flat = [0,0;100,0;0,50;100,50]
+    let matches minimum = MouseGestures.recognize minimum [binding] 1.0 flat=Gesture binding.gesture
+    check (matches 80 && not (matches 87)) "Changing the minimum did not change the same drawing's outcome"
+    check (MouseGestures.meetsSimilarity 87 0.13 && not (MouseGestures.meetsSimilarity 87 0.1301)) "The exact cutoff used rounded similarity"
+    let right = { gesture="R"; samples=[]; action=GestureCommand "next-tab" }
+    let bindings = [right;binding]
+    let read = MouseGestures.recognize SettingsCatalog.freehandSimilarityDefault bindings 1.0
+    let transformed =
+        stroke z 1 |> List.map(fun (x,y) ->
+            let px,py = float x,float y
+            350+int (1.8*px-0.2*py),160+int (0.2*px+1.8*py))
+    check (read transformed=Gesture binding.gesture) "A resized, tilted and unevenly sampled Z was lost"
+    check (read (List.rev z)<>Gesture binding.gesture) "Drawing backwards ran the same custom gesture"
+    check (read [80,90;82,91;80,90]=NoGesture) "A tiny movement ran a custom gesture"
+    check (read [0,0;0,100;80,60;40,0;-30,90]<>Gesture binding.gesture) "An unrelated shape ran the custom action"
+    check (read (stroke [10,100;120,101] 1)=Gesture "R") "A freehand binding hid the right gesture"
+    let ambiguous = { binding with gesture="free:other"; action=GestureCommand "previous-tab" }
+    check (MouseGestures.recognize SettingsCatalog.freehandSimilarityDefault [binding;ambiguous] 1.0 z=Unrecognized) "Ambiguous freehand actions ran"
+    check (MouseGestures.recognize 80 [binding;ambiguous] 1.0 flat=Unrecognized) "Lowering similarity let two competing shapes trigger"
+    let line = { binding with samples=[sample [0,0;100,0]] }
+    check (MouseGestures.recognize SettingsCatalog.freehandSimilarityDefault [right;line] 1.0 [0,0;100,0]=Unrecognized) "An identical direction and freehand shape ran an action"
+    let other = [0,0;5,80;55,30;100,85;110,0]
+    let trained = { binding with samples=[sample z;sample transformed;sample other] }
+    for points in [z;other] do
+        check (MouseGestures.recognize SettingsCatalog.freehandSimilarityDefault [trained] 1.0 points=Gesture binding.gesture) "Examples of the same action competed or were ignored"
+    let config = { MouseGestures.empty with everywhere=[right]; apps=[{ path="editor.exe"; enabled=true; bindings=[trained] }] }
+    let restored = MouseGestures.writeTable config |> string |> JToken.Parse |> MouseGestures.readTable
+    check (restored=config) "Freehand samples, keys or scope were lost when reopening settings"
+    check (MouseGestures.effective restored "EDITOR.EXE"=[trained;right] && MouseGestures.effective restored "other.exe"=[right]) "Freehand gesture escaped its app scope"
+    let paused = MouseGestures.updateApp restored "editor.exe" (fun app -> { app with enabled=false })
+    check ((MouseGestures.effective paused "editor.exe").IsEmpty) "A disabled app still recognizes freehand gestures"
+
 let recognizer() =
     let read corners wobble = MouseGestures.read 1.0 (stroke corners wobble)
     check (read [0,0;0,-120] 0=Gesture "U") "A stroke up was not read as up"
@@ -65,18 +129,18 @@ let recognizer() =
 let table() =
     let chrome = @"C:\Program Files\Google\Chrome\Application\chrome.exe"
     let editor = @"C:\Tools\editor.exe"
-    let back = { gesture="L"; action=GestureKeys([MouseGesturePresets.altLeft],"") }
-    let close = { gesture="DR"; action=GestureKeys([MouseGesturePresets.ctrlW],"") }
-    let mine = { gesture="RD"; action=GestureKeys([0x0274],"Mine") }
+    let back = { samples=[]; gesture="L"; action=GestureKeys([MouseGesturePresets.altLeft],"") }
+    let close = { samples=[]; gesture="DR"; action=GestureKeys([MouseGesturePresets.ctrlW],"") }
+    let mine = { samples=[]; gesture="RD"; action=GestureKeys([0x0274],"Mine") }
     // Ctrl+K, Ctrl+C, one after another.
-    let comment = { gesture="RU"; action=GestureKeys([0x024B;0x0243],"") }
+    let comment = { samples=[]; gesture="RU"; action=GestureKeys([0x024B;0x0243],"") }
     let start = { MouseGestures.empty with apps=[{ path=chrome; enabled=true; bindings=[back;close] }; { path=editor; enabled=false; bindings=[] }] }
     // An app's own binding wins; others fall back to everything's; an app switched off has none.
     check (MouseGestures.resolve start chrome "L"=Some back) "Chrome's own gesture was not used"
     check (MouseGestures.resolve start "CHROME.EXE" "DR"=Some close) "An app's binding did not override everything's for the same gesture"
-    check (MouseGestures.resolve start chrome "UR"=Some { gesture="UR"; action=GestureCommand "next-tab" }) "An app lost the gestures every app has"
+    check (MouseGestures.resolve start chrome "UR"=Some { samples=[]; gesture="UR"; action=GestureCommand "next-tab" }) "An app lost the gestures every app has"
     check (MouseGestures.resolve start editor "UR"=None && not (MouseGestures.enabledFor start editor)) "An app switched off still had gestures"
-    check (MouseGestures.resolve start @"C:\other.exe" "U"=Some { gesture="U"; action=GestureCommand "search-tabs" }) "An unlisted app lacked everything's gestures"
+    check (MouseGestures.resolve start @"C:\other.exe" "U"=Some { samples=[]; gesture="U"; action=GestureCommand "search-tabs" }) "An unlisted app lacked everything's gestures"
     check ((MouseGestures.overrides start close).IsSome && (MouseGestures.overrides start back).IsNone) "Overrides were not told apart"
     // A right press is held back only where a gesture does something: with gestures for one app
     // alone, another app's right-drag reaches it.
@@ -105,8 +169,11 @@ let table() =
     // One key is kept as a number, as before sequences, so an older version still reads it.
     let written = MouseGestures.writeTable added
     check (written.ToString().Contains("\"keys\":628") || written.ToString().Contains("\"keys\": 628")) (sprintf "One key was not kept as a number: %s" (written.ToString()))
+    // Alt+Tab, Alt+menu mask, Alt+Down. The real arrow survives a reload.
+    let masked = JToken.Parse """{"keys":[1033,1256,3112],"name":"Switch"}"""
+    check (MouseGestures.readAction masked=Some(GestureKeys([0x0409;0x0C28],"Switch"))) "A saved menu mask was replayed or a real key was removed"
     let legacy = MouseGestures.readTable (JToken.Parse """{"global":[{"gesture":"UD","keys":116,"name":""}],"apps":[],"dismissed":[]}""")
-    check (legacy.everywhere=[{ gesture="UD"; action=GestureKeys([0x74],"") }]) (sprintf "A key kept as a number was read as %A" legacy.everywhere)
+    check (legacy.everywhere=[{ samples=[]; gesture="UD"; action=GestureKeys([0x74],"") }]) (sprintf "A key kept as a number was read as %A" legacy.everywhere)
     check (MouseGesturePresets.keysName [0x024B;0x0243] ""="Ctrl+K, Ctrl+C") "Keys one after another were not named in order"
     check (MouseGestures.readTable null=MouseGestures.empty) "A settings file without gestures did not start with the defaults"
     // After one stroke, what a second would do there: everything's up-left and up-right.
@@ -134,6 +201,11 @@ let table() =
     check (MouseGesturePresets.explorer |> List.exists(fun binding -> binding.gesture="UD" && binding.action=GestureKeys([MouseGesturePresets.f5],""))) "File Explorer's preset has no refresh"
     // Keys are named by the preset, the user's name, or else the keys.
     check (MouseGesturePresets.keysName [MouseGesturePresets.altLeft] ""=tr Strings.MouseGestures.back) "Alt+Left was not called Back"
+    let row codes name = GestureUi.rowText { gesture="R"; samples=[]; action=GestureKeys(codes,name) }
+    check (row [0x0409] ""=(Some "Alt+Tab","") && row [0x0409] "Alt+Tab"=(Some "Alt+Tab","")) "Alt+Tab appeared beside its own keycap"
+    check (row [0x024B;0x0243] ""=(Some "Ctrl+K, Ctrl+C","")) "A sequence repeated its keycap"
+    check (row [0x0409] "Switch windows"=(Some "Alt+Tab","Switch windows")) "The keycap lost its custom name"
+    check (snd (row [MouseGesturePresets.altLeft] "")=tr Strings.MouseGestures.back) "The keycap lost its preset name"
     check (MouseGesturePresets.keysName [MouseGesturePresets.altLeft] "Mine"="Mine") "A name of the user's was not kept"
     check (MouseGesturePresets.keysName [0x0274] ""=SettingsShortcut.text 0x0274) "Keys without a name did not show as keys"
     check (tr (Strings.MouseGestures.drawn "UR")<>"" && Localization.all (Strings.MouseGestures.drawn "LD") |> List.forall(fun text -> text<>"")) "A gesture had no words"
@@ -186,9 +258,116 @@ let render (control:Control) name =
     control.DrawToBitmap(image,Rectangle(Point.Empty,image.Size))
     image.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug",name+".png"),ImageFormat.Png)
 
+let triggersAndKeys() =
+    // Win modifier & media key encoding round-trip (backwards-compatible with HOTKEYF_*).
+    let winShiftS = SettingsShortcut.encodeVk (int Keys.S) false false true true
+    check (SettingsShortcut.hasWin winShiftS && SettingsShortcut.text winShiftS="Shift+Win+S")
+          (sprintf "Win+Shift+S encoded as %x (%s)" winShiftS (SettingsShortcut.text winShiftS))
+    let hk = Bemo.Win32.HotKeyShortcut(HotKeyControlCode=int16 winShiftS)
+    check (hk.IsWinModifier && hk.IsShiftModifier && (hk.RegisterHotKeyModifierFlags &&& HotKeyConstants.MOD_WIN)<>0)
+          "HotKeyShortcut lost Win modifier flag"
+    let volUp = SettingsShortcut.encodeVk (int Keys.VolumeUp) false false false false
+    check (SettingsShortcut.text volUp="Vol+") (sprintf "VolumeUp was named %s" (SettingsShortcut.text volUp))
+    // CustomCommands CRUD & JSON round-trip.
+    let cmd1 = { id="c1"; name="OCR"; target="Umi-OCR.exe"; args="--screenshot"; hidden=true; code=0x064F }
+    let cmd2 = { id="c2"; name=""; target = @"C:\Tools\calc.exe"; args=""; hidden=false; code=0x064F }
+    let list1 = CustomCommands.upsert [] cmd1
+    let list2 = CustomCommands.upsert list1 cmd2
+    check (list2.Length=2 && list2.[0].code=0 && list2.[1].code=0x064F) "Conflicting custom command shortcut was not cleared"
+    check (CustomCommands.displayName "" @"C:\Tools\calc.exe"="calc" && CustomCommands.displayName "OCR" "Umi-OCR.exe"="OCR") "CustomCommand display name mismatch"
+    check (CustomCommands.read (CustomCommands.write list2)=list2) "CustomCommands did not survive JSON round-trip"
+    // GestureRun JSON round-trip.
+    let runBinding = { samples=[]; gesture="DL"; action=GestureRun("Umi-OCR.exe","--screenshot",true,"OCR") }
+    let runTable = { MouseGestures.empty with everywhere=MouseGestures.bind MouseGestures.empty.everywhere runBinding }
+    check (MouseGestures.readTable (MouseGestures.writeTable runTable)=runTable) "GestureRun did not survive JSON round-trip"
+    check (Commands.gestureAction runBinding="OCR") "GestureRun was not named properly"
+    // MouseTriggers JSON round-trip.
+    let trig =
+        MouseTriggers.empty
+        |> fun t -> MouseTriggers.setEdge t EdgeLeft { up=Some(GestureKeys([volUp],"")); down=Some(GestureCommand "previous-tab") }
+        |> fun t -> MouseTriggers.setCorner t CornerTopLeft (Some(GestureCommand "search-tabs"))
+    check (MouseTriggers.read (MouseTriggers.write trig)=trig) "MouseTriggers did not survive JSON round-trip"
+    // Multi-monitor outer edges & corners ignore shared internal borders.
+    let leftScreen = Rectangle(-1920,0,1920,1080)
+    let mainScreen = Rectangle(0,0,1920,1080)
+    let dual = [leftScreen;mainScreen]
+    check (MouseTriggers.edgeAt dual 4 -1920 500=Some EdgeLeft) "Outer left edge on negative-coord monitor not detected"
+    check (MouseTriggers.edgeAt dual 4 1919 500=Some EdgeRight) "Outer right edge on main monitor not detected"
+    check (MouseTriggers.edgeAt dual 4 0 500=None) "Shared internal left edge on main monitor misfired"
+    check (MouseTriggers.edgeAt dual 4 -1 500=None) "Shared internal right edge on left monitor misfired"
+    check (MouseTriggers.cornerAt dual 6 -1920 0=Some CornerTopLeft) "Outer top-left corner not detected"
+    check (MouseTriggers.cornerAt dual 6 1919 1079=Some CornerBottomRight) "Outer bottom-right corner not detected"
+    check (MouseTriggers.cornerAt dual 6 0 0=None) "Internal shared top-left corner on main monitor misfired"
+    check (MouseTriggers.cornerAt dual 6 -1 0=None) "Internal shared top-right corner on left monitor misfired"
+    let wheel = EdgeWheelDelta()
+    check ([for _ in 1..4 -> wheel.steps(EdgeLeft,30)] = [0;0;0;1]) "One high-resolution notch fired more than once"
+    check (wheel.steps(EdgeLeft,-270)=2 && wheel.steps(EdgeLeft,-90)=1) "A multi-notch wheel event lost steps or its remainder"
+    check (wheel.steps(EdgeLeft,90)=0 && wheel.steps(EdgeLeft,-90)=0) "Reversing a partial notch fired a step"
+    check (wheel.steps(EdgeLeft,90)=0 && wheel.steps(EdgeRight,30)=0) "A different edge inherited fractional movement"
+    wheel.reset()
+    check (wheel.steps(EdgeRight,90)=0) "An inactive binding retained fractional movement"
+    // HotCornerTracker dwell delay & leave hysteresis.
+    let tracker = HotCornerTracker()
+    let t0 = DateTime(2026,1,1,0,0,0,DateTimeKind.Utc)
+    check ((tracker.update dual 6 32 200 -1920 0 t0).IsNone) "Hot corner fired immediately before dwell delay"
+    check ((tracker.update dual 6 32 200 -1919 1 (t0.AddMilliseconds 150.0)).IsNone) "Hot corner fired early"
+    check (tracker.update dual 6 32 200 -1919 1 (t0.AddMilliseconds 220.0)=Some CornerTopLeft) "Hot corner did not fire after dwell delay"
+    check ((tracker.update dual 6 32 200 -1919 1 (t0.AddMilliseconds 500.0)).IsNone) "Hot corner fired twice without leaving"
+    check ((tracker.update dual 6 32 200 -1910 10 (t0.AddMilliseconds 600.0)).IsNone) "Hot corner reset inside leave radius"
+    check ((tracker.update dual 6 32 200 -1800 100 (t0.AddMilliseconds 700.0)).IsNone) "Leaving corner fired unexpectedly"
+    check ((tracker.update dual 6 32 200 -1920 0 (t0.AddMilliseconds 800.0)).IsNone) "Re-entering corner fired before delay"
+    check (tracker.update dual 6 32 200 -1920 0 (t0.AddMilliseconds 1050.0)=Some CornerTopLeft) "Hot corner did not re-fire after leaving and dwelling again"
+    // Raw capture token ownership: releasing a stale token must not clear a newer active handler.
+    let mutable seen = 0
+    let t1 = ShortcutRecording.registerRawCapture (fun _ -> seen <- 1; true)
+    let t2 = ShortcutRecording.registerRawCapture (fun _ -> seen <- 2; true)
+    ShortcutRecording.releaseRawCapture t1
+    check (ShortcutRecording.hasRawCapture() && ShortcutRecording.tryCaptureRaw(0x53,false,false,true,true) && seen=2)
+          "Releasing an older raw capture token cleared a newer active handler"
+    ShortcutRecording.releaseRawCapture t2
+    check (not (ShortcutRecording.hasRawCapture())) "Releasing the active raw capture token left it registered"
+    // A key whose press a recording took has its repeats and release taken too, even when taking it
+    // ended the recording; a later recording takes nothing of a press it let through.
+    let s = 0x53
+    let keys = ShortcutRecording.RawKeys()
+    let mutable offered = 0
+    let mutable token = ShortcutRecording.registerRawCapture (fun _ -> true)
+    let taking() =
+        offered <- offered+1
+        // Taking the third key of a sequence ends the recording in the same press.
+        ShortcutRecording.releaseRawCapture token
+        true
+    check (keys.take(s,true,false,taking) && offered=1) "A Win chord pressed while recording was not taken"
+    check (keys.take(s,true,false,taking) && offered=1) "A repeat reached Windows after capture ended"
+    check (keys.take(s,false,true,taking)) "The release of a key taken as recording ended reached Windows"
+    token <- ShortcutRecording.registerRawCapture (fun _ -> true)
+    check (not (keys.take(s,true,false,(fun () -> false)))) "A press the box did not take was kept from Windows"
+    check (not (keys.take(s,false,true,(fun () -> false)))) "A later recording took the release of a press it let through"
+    // Held down, a taken key repeats: recorded once.
+    offered <- 0
+    let counting() = offered <- offered+1; true
+    for _ in 1..3 do keys.take(s,true,false,counting) |> ignore
+    check (offered=1) (sprintf "A held key was recorded %d times" offered)
+    check (keys.take(s,false,true,counting)) "The release of a held taken key reached Windows"
+    // A release that never came, as across a locked screen, does not take the next one.
+    keys.take(s,true,false,counting) |> ignore
+    ShortcutRecording.releaseRawCapture token
+    keys.reset()
+    check (not (keys.take(s,true,false,counting)) && not (keys.take(s,false,true,counting)))
+          "After a lost release, the next press's release was kept from Windows"
+    // An entry written by hand without an id reads back with the same one each time, so its
+    // shortcut can be found and let go.
+    let handWritten = JToken.Parse("""[{"target":"notepad.exe","code":1617},{"target":"calc.exe"}]""")
+    let ids() = CustomCommands.read handWritten |> List.map(fun c -> c.id)
+    check (ids()=ids() && (ids() |> List.distinct |> List.length)=2) (sprintf "Custom commands without ids read back as %A, then %A" (ids()) (ids()))
+    check (CustomCommands.tryExecute "  " "" false=Result.Error None) "A blank target was not reported for the caller to word"
+
 let main() =
+    smoothTrail()
+    freehandRecognition()
     recognizer()
     table()
+    triggersAndKeys()
     let isolated = Path.Combine(__SOURCE_DIRECTORY__,"Debug","gesture-test-"+Guid.NewGuid().ToString("N"))
     Directory.CreateDirectory(isolated) |> ignore
     let original = Environment.CurrentDirectory
@@ -206,6 +385,73 @@ let main() =
             member _.getIsTabbingEnabledForProcess _ = true })
         check (not (api.getValue("enableMouseGestures") :?> bool)) "Mouse gestures were on before being asked for"
         check (api.getValue("showGestureHint") :?> bool) "The hint by the pointer was off to begin with"
+        check (api.getValue("showGestureTrail") :?> bool) "The gesture trail was off to begin with"
+        check (not (api.getValue("enableEdgeScroll") :?> bool)) "Edge scroll was on before being asked for"
+        check (not (api.getValue("enableHotCorners") :?> bool)) "Hot corners were on before being asked for"
+        let minimum() = api.getValue("freehandSimilarity") :?> int
+        check (minimum()=87) "The default freehand similarity changed"
+        for input,expected in [-1,0;101,100;80,80] do
+            api.setValue("freehandSimilarity",box input)
+            check (minimum()=expected) "The saved similarity is outside the setting's range"
+        settings.Flush() |> ignore
+        settings.clearCaches()
+        check (minimum()=80) "The selected similarity did not survive a settings reload"
+        api.setValue("freehandSimilarity",box 87)
+        check ((api.getValue("hotCornerDelay") :?> int)=200) "Hot corner delay did not default to 200 ms"
+        api.setValue("hotCornerDelay",box 9999)
+        check ((api.getValue("hotCornerDelay") :?> int)=snd SettingsCatalog.hotCornerDelayRange) "Hot corner delay was not clamped to upper bound on setValue"
+        api.setValue("hotCornerDelay",box -25)
+        check ((api.getValue("hotCornerDelay") :?> int)=fst SettingsCatalog.hotCornerDelayRange) "Hot corner delay was not clamped to lower bound on setValue"
+        api.setValue("hotCornerDelay",box 200)
+        // GestureTrail renders and hides without taking focus or leaking.
+        do
+            use trail = new GestureTrail()
+            let origin = Screen.PrimaryScreen.WorkingArea.Location
+            let cornerStroke = ResizeArray [origin.X+40,origin.Y+40; origin.X+140,origin.Y+40; origin.X+140,origin.Y+140]
+            trail.show(cornerStroke)
+            check trail.isVisible "GestureTrail did not show"
+            // A stroke that goes on adds to the surface it has rather than painting a new one each tick.
+            let surface() =
+                typeof<GestureTrail>.GetField("surface",Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic).GetValue(trail)
+                :?> (Bitmap * Rectangle) option
+            let tipVisible (x,y) =
+                let bitmap,area = surface().Value
+                bitmap.GetPixel(x-area.X,y-area.Y).A>0uy
+            check (tipVisible cornerStroke.[cornerStroke.Count-1]) "The live overlay stopped short of the mouse"
+            let first = surface()
+            cornerStroke.Add((origin.X+150,origin.Y+150))
+            trail.show(cornerStroke)
+            check (tipVisible cornerStroke.[cornerStroke.Count-1]) "The live tip missed a change of direction"
+            check (first.IsSome && surface().IsSome && obj.ReferenceEquals(fst first.Value,fst (surface().Value)))
+                  "GestureTrail allocated a new surface for a stroke that stayed within it"
+            trail.hide()
+            let screen = SystemInformation.VirtualScreen
+            let edge = ResizeArray [screen.Left+30,screen.Top;screen.Left+32,screen.Top]
+            trail.show(edge)
+            let initial = fst (surface()).Value
+            for x in 33..48 do
+                edge.Add((screen.Left+x,screen.Top))
+                trail.show(edge)
+                check (obj.ReferenceEquals(initial,fst (surface()).Value)) "A stroke along the screen edge reallocated the trail"
+            trail.hide()
+            check (not trail.isVisible && (surface()).IsNone) "GestureTrail did not hide, or kept its surface after the stroke"
+            let x,y = screen.Left+20,screen.Top+20
+            let route = stroke [x+22,y+83;x+88,y+39;x+164,y+36;x+218,y+66;x+248,y+89;x+296,y+87;x+353,y+33] 3
+            let snapshot() =
+                let bitmap,area = (surface()).Value
+                bitmap.Clone(Rectangle(x-area.X,y-area.Y,380,120),PixelFormat.Format32bppPArgb)
+            trail.show(ResizeArray route)
+            use whole = snapshot()
+            trail.hide()
+            let samples = ResizeArray()
+            for group in List.chunkBySize 7 route do
+                samples.AddRange group
+                trail.show(samples)
+            use incremental = snapshot()
+            for row in 0..whole.Height-1 do
+                for col in 0..whole.Width-1 do
+                    check (whole.GetPixel(col,row)=incremental.GetPixel(col,row)) "The solid line changed between timer ticks"
+            incremental.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug","gesture-trail-smooth.png"),ImageFormat.Png)
         check (MouseGestureRules.table()=MouseGestures.empty) "A new settings file did not start with the default gestures"
         // The app's switch, as the palette turns it, lists the app with its preset.
         MouseGestureRules.setEnabled @"C:\Program Files\Mozilla Firefox\firefox.exe" false
@@ -219,6 +465,30 @@ let main() =
               "The gestures switch is called what its page is"
         check ((Commands.find "mouse-gestures-for-app").IsSome && (Commands.find "toggle-mouse-gestures").IsSome && (Commands.find "open-settings-mouse-gestures").IsSome)
               "The palette cannot reach the gestures, their switch or their page"
+        // Each edge's scroll and each corner is set from the palette, as on the page.
+        let triggers() = api.getValue("mouseTriggers") :?> MouseTriggerTable
+        check ([for edge in ["top";"bottom";"left";"right"] do for way in ["up";"down"] -> "edge-"+edge+"-"+way] @ ["corner-top-left";"corner-top-right";"corner-bottom-left";"corner-bottom-right"]
+               |> List.forall(fun id -> (Commands.find id) |> Option.exists(fun command -> command.listed && command.chooses)))
+              "The palette cannot set every screen edge's scroll and every corner"
+        let corner = (Commands.find "corner-top-left").Value
+        let nextTab = tr (Commands.find "next-tab").Value.text.caption
+        match corner.run IntPtr.Zero with
+        | Choose choices ->
+            (choices |> List.find(fun choice -> choice.label=nextTab)).run() |> ignore
+            check (MouseTriggers.cornerAction (triggers()) CornerTopLeft=Some(GestureCommand "next-tab") && corner.current IntPtr.Zero=nextTab)
+                  "Choosing a command for a corner in the palette did not set it"
+        | _ -> failwith "A corner's palette row did not list what it can be set to"
+        match (Commands.find "edge-left-down").Value.run IntPtr.Zero with
+        | Choose choices ->
+            (choices |> List.find(fun choice -> choice.label=nextTab)).run() |> ignore
+            check ((MouseTriggers.edgeBinding (triggers()) EdgeLeft).down=Some(GestureCommand "next-tab")) "Choosing a command for an edge's scroll in the palette did not set it"
+        | _ -> failwith "An edge's palette row did not list what it can be set to"
+        match corner.run IntPtr.Zero with
+        | Choose(none::_) ->
+            none.run() |> ignore
+            check ((MouseTriggers.cornerAction (triggers()) CornerTopLeft).IsNone) "Choosing None for a corner in the palette left its action"
+        | _ -> failwith "A corner's palette row did not offer None first"
+        api.setValue("mouseTriggers",box MouseTriggers.empty)
         // A reset keeps the gestures, as the user's own records, unless app rules are cleared.
         check (not (isNull (SettingsCatalog.resetRoot api.root false false).["mouseGestures"])) "A reset lost the mouse gestures"
         check (isNull (SettingsCatalog.resetRoot api.root true false).["mouseGestures"]) "Clearing app rules kept the mouse gestures"
@@ -236,9 +506,40 @@ let main() =
         check (listed.Head="close-tab" && listed.Tail=byCategory) (sprintf "The gesture commands were not in the palette's order: %A" listed)
         check (List.findIndex ((=) "previous-tab") listed+1=List.findIndex ((=) "next-tab") listed || List.findIndex ((=) "next-tab") listed+1=List.findIndex ((=) "previous-tab") listed)
               "The next and previous tab commands were not side by side"
+        try
+            Localization.setPreference "zh"
+            use dialog = new MouseGestureDialog(None,MouseGestureRules.table())
+            dialog.Show()
+            dialog.Choose "DR"
+            dialog.Kind.SelectedIndex <- 1
+            use popup = dialog.Command.CreateDropDown().Value
+            let input = ((popup.Items.[0] :?> ToolStripControlHost).Control :?> SettingsSearchBox).Controls.[0] :?> TextBox
+            let list = ((popup.Items.[1] :?> ToolStripControlHost).Control :?> SettingsListFrame).List
+            let caption = (Commands.find "close-tab").Value.text.caption
+            let labels() = list.Items |> Seq.cast<string> |> List.ofSeq
+            let all = labels()
+            check (all |> List.contains caption.zh) "The Chinese command picker did not show the translated label"
+            for query in [caption.zh;"  "+caption.en.ToUpperInvariant()+"  "] do
+                input.Text <- query
+                check (labels() |> List.contains caption.zh) "A localized or English query missed Close tab in Chinese"
+                check (not (labels() |> List.contains caption.en)) "English search replaced the displayed translation"
+            input.Text <- ""
+            check (labels()=all) "Clearing bilingual search changed the command order"
+            input.Text <- caption.en
+            list.SelectedIndex <- list.Items.IndexOf(caption.zh)
+            let keyDown = typeof<Control>.GetMethod("OnKeyDown",Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic)
+            keyDown.Invoke(input,[|box (KeyEventArgs(Keys.Enter))|]) |> ignore
+            dialog.AddButton.PerformClick()
+            check (dialog.Result |> Option.exists(fun b -> b.action=GestureCommand "close-tab")) "Choosing an English match saved a different command"
+        finally Localization.setPreference (api.getValue "language" :?> string)
         for mode,name in [DarkTheme,"dark";LightTheme,"light"] do
             api.updateAppearance(fun appearance -> { appearance with mode=mode })
             use form = new Form(ClientSize=Size(900,720),StartPosition=FormStartPosition.Manual,Location=Point(-20000,-20000),ShowInTaskbar=false,Font=SettingsUi.bodyFont())
+            let leftUp = EdgeWheel(EdgeLeft,true)
+            let leftDown = EdgeWheel(EdgeLeft,false)
+            let upperLeft = HotCorner CornerTopLeft
+            let savedUp = GestureRun("tool.exe","--test",true,"Tool")
+            api.setValue("mouseTriggers",box (MouseTriggers.setAction MouseTriggers.empty leftUp (Some savedUp)))
             let view = MouseGestureView()
             let page = (view :> ISettingsView).control
             page.Dock <- DockStyle.Fill
@@ -247,14 +548,94 @@ let main() =
             form.Show()
             pump 200
             let editor = view.Editor
-            check (form.Controls.Find("mouse-gestures",true).Length=1 && form.Controls.Find("gesture-hint",true).Length=1) "The page lacks the switches the search goes to"
+            let similarity = form.Controls.Find("freehandSimilarity",true).[0] :?> SettingsNumberInput
+            match (Commands.find "setting-freehand-similarity").Value.run IntPtr.Zero with
+            | Ask question -> check ((question.accept "82").IsNone && similarity.Value=82M) "Changing similarity in the palette missed the settings page"
+            | _ -> failwith "Similarity could not be changed from the palette"
+            similarity.Value <- 87M
+            check (minimum()=87) "Editing similarity on the settings page did not change the setting"
+            check (form.Controls.Find("mouse-gestures",true).Length=1 && form.Controls.Find("gesture-hint",true).Length=1 && form.Controls.Find("gesture-trail",true).Length=1 && form.Controls.Find("edge-scroll",true).Length=1 && form.Controls.Find("hot-corners",true).Length=1) "The page lacks the switches the search goes to"
             check (editor.Height>Dpi.scale 300) (sprintf "The gesture editor is too short to show its table: %d" editor.Height)
-            // Off, the page below the switch is greyed and takes no input; on, it is usable.
-            check (not editor.AddGestureButton.Enabled && not editor.AddAppButton.Enabled) "The gestures could be edited while they were off"
+            let screenRow id = editor.Controls.Find("gesture-row-"+id,false)
+            let interact (button:Button) inspect =
+                let mutable failure = None
+                let mutable opened = false
+                form.BeginInvoke(MethodInvoker(fun () ->
+                    let dialog = Application.OpenForms |> Seq.cast<Form> |> Seq.pick(function :? MouseGestureDialog as d -> Some d | _ -> None)
+                    opened <- true
+                    try
+                        try inspect dialog
+                        with ex -> failure <- Some ex
+                    finally
+                        if dialog.DialogResult=DialogResult.None then dialog.DialogResult <- DialogResult.Cancel)) |> ignore
+                button.PerformClick()
+                failure |> Option.iter raise
+                check opened "The gesture editor did not open"
+            let field (d:MouseGestureDialog) key = d.Controls.Find(key,true).[0]
+            let click (d:MouseGestureDialog) key = (field d key :?> Button).PerformClick()
+            let radio (d:MouseGestureDialog) key = (field d key :?> RadioButton).PerformClick()
+            let addScreen = editor.Controls.Find("add-screen-gesture",false).[0] :?> Button
+            check (addScreen.Visible && addScreen.Enabled && addScreen.Right<editor.AddGestureButton.Left && addScreen.Top=editor.AddGestureButton.Top)
+                  "The global screen shortcut did not appear to the left of Add gesture"
+            check (editor.AddGestureButton.Enabled && not editor.AddAppButton.Enabled) "Screen gestures were inaccessible with pointer gestures off"
+            check ((screenRow "edge-left-up").Length=1 && (screenRow "edge-left-down").Length=0) "The global list did not show just the configured screen triggers"
+            interact editor.AddGestureButton (fun d ->
+                check ((field d "gesture-family" :?> SettingsCombo).SelectedIndex=1 && not d.Grid.Visible)
+                      "Add did not offer screen gestures with pointer gestures off"
+                d.AddButton.PerformClick()
+                check (d.DialogResult=DialogResult.None && not d.Kind.Enabled) "A screen gesture was accepted without choosing a position"
+                click d "screen-target-0-1"
+                check (d.Kind.SelectedIndex=2 && (field d "remove-screen-action").Visible) "Picking a configured edge did not load its program"
+                radio d "screen-scroll-down"
+                check (d.Kind.SelectedIndex=0 && not (field d "remove-screen-action").Visible) "Changing direction kept the other direction's binding"
+                d.Keys.Sequence <- [0x250]
+                click d "screen-target-0-1"
+                check (d.Keys.Sequence=[0x250]) "Clicking the selected edge discarded the edited action"
+                render d ("mouse-gestures-screen-edge-"+name)
+                d.AddButton.PerformClick())
+            check (MouseTriggers.action (triggers()) leftUp=Some savedUp && MouseTriggers.action (triggers()) leftDown=Some(GestureKeys([0x250],"")))
+                  "Saving one wheel direction changed the other"
+            interact ((screenRow "edge-left-down").[0] :?> Button) (fun d ->
+                check (d.Keys.Sequence=[0x250]) "The main list did not open the configured wheel direction"
+                click d "remove-screen-action")
+            check ((screenRow "edge-left-down").Length=0 && MouseTriggers.action (triggers()) leftUp=Some savedUp)
+                  "Removing a wheel direction did not update the list independently"
             render form ("mouse-gestures-off-"+name)
             api.setValue("enableMouseGestures",box true)
             pump 100
             check (editor.AddGestureButton.Enabled && editor.AddAppButton.Enabled) "Turning gestures on left the page greyed"
+            interact addScreen (fun d ->
+                let family = field d "gesture-family" :?> SettingsCombo
+                check (d.Text=tr Strings.MouseGestures.addScreenGesture && family.SelectedIndex=1 && (field d "screen-edge-scroll").Visible)
+                      "The dedicated global shortcut opened the pointer picker"
+                radio d "screen-hot-corner"
+                click d "screen-target-2-2"
+                check (d.Kind.Enabled) "The dedicated shortcut did not offer corners")
+            let previousBindings = MouseGestureRules.table()
+            editor.Scope <- Some previousBindings.apps.Head.path
+            check (not addScreen.Visible && not (screenRow "edge-left-up").[0].Visible) "A global screen binding appeared as an app binding"
+            interact editor.AddGestureButton (fun d ->
+                let family = field d "gesture-family" :?> SettingsCombo
+                d.Keys.Sequence <- [0x251]
+                family.SelectedIndex <- 1
+                family.SelectedIndex <- 0
+                check (d.Keys.Sequence=[0x251]) "Returning to pointer gestures lost the action draft"
+                family.SelectedIndex <- 1
+                radio d "screen-hot-corner"
+                click d "screen-target-0-0"
+                check (not (field d "screen-scroll-down").Visible) "The wheel direction appeared for a corner"
+                d.Kind.SelectedIndex <- 1
+                d.Command.SelectedIndex <- 1
+                render d ("mouse-gestures-screen-corner-"+name)
+                d.AddButton.PerformClick())
+            check (editor.Scope.IsNone && addScreen.Visible && MouseGestureRules.table()=previousBindings && (screenRow "corner-top-left").[0].Visible)
+                  "Saving from an app scope did not select the global binding"
+            let cornerBefore = MouseTriggers.action (triggers()) upperLeft
+            interact ((screenRow "corner-top-left").[0] :?> Button) (fun d ->
+                check (d.Kind.SelectedIndex=1 && d.Command.SelectedIndex=1) "The corner did not reopen with its command"
+                d.Kind.SelectedIndex <- 0)
+            check (cornerBefore.IsSome && MouseTriggers.action (triggers()) upperLeft=cornerBefore) "Cancel changed a global screen binding"
+            api.setValue("mouseTriggers",box MouseTriggers.empty)
             render form ("mouse-gestures-"+name)
             // After one stroke, the hint lists where a second would lead, a row each, under it.
             do
@@ -299,9 +680,12 @@ let main() =
             // Still and whole at once: nothing plays until the pointer is on a row.
             pump 100
             render form ("mouse-gestures-firefox-"+name)
-            // The hint switch and Add gesture sit at the bottom of a page with room to spare.
-            let footerGap = page.ClientSize.Height-page.PointToClient(editor.AddGestureButton.PointToScreen(Point(0,editor.AddGestureButton.Height))).Y
-            check (footerGap>=0 && footerGap<=Dpi.scale 48) (sprintf "Add gesture sits %d px above the bottom of the page" footerGap)
+            // Add gesture now sits right under the gesture rows, above the footer toggles.
+            let hintToggle = form.Controls.Find("gesture-hint",true).[0]
+            let trailToggle = form.Controls.Find("gesture-trail",true).[0]
+            let addBottom = editor.AddGestureButton.Bottom
+            check (addBottom<hintToggle.Top && hintToggle.Top=trailToggle.Top && hintToggle.Right<trailToggle.Left)
+                  (sprintf "Add gesture (%d) did not sit above side-by-side footer toggles (%A, %A)" addBottom hintToggle.Bounds trailToggle.Bounds)
             // Hovering the override mark points its tip at the mark, from below it.
             let rows = (MouseGestures.appFor (MouseGestureRules.table()) "firefox.exe").Value.bindings
             let marked = rows |> List.findIndex(fun binding -> binding.gesture="DR")
@@ -328,15 +712,11 @@ let main() =
             do
                 let table = MouseGestureRules.table()
                 let command = Commands.forGestures() |> List.head
-                let byCommand = { gesture="DR"; action=GestureCommand command.id }
+                let byCommand = { samples=[]; gesture="DR"; action=GestureCommand command.id }
                 use changing = new MouseGestureDialog(None,{ table with everywhere=[byCommand] },byCommand)
                 check (changing.Text=tr Strings.MouseGestures.editGesture && changing.AddButton.Text=tr Strings.Common.save) "Changing a gesture did not say so"
                 check (changing.Grid.Selected=Some "DR" && changing.Kind.SelectedIndex=1 && changing.Command.Text=tr command.text.caption)
                       (sprintf "The gesture opened to change was not filled in: %A, %d, %s" changing.Grid.Selected changing.Kind.SelectedIndex changing.Command.Text)
-                // The link to the drawing box sits at the right, under the tiles' corner.
-                changing.PerformLayout()
-                let toggle = changing.Controls.Find("gesture-draw-toggle",true).[0]
-                check (toggle.Right=changing.Grid.Right && toggle.Left>changing.Grid.Left) "The link to draw a gesture is not at the right edge of the tiles"
                 // The keys box is as wide from the start as three combinations need, so it and the
                 // name beside it stay put as keys are added.
                 use blank = new MouseGestureDialog(None,table)
@@ -345,19 +725,12 @@ let main() =
                 let one = blank.Keys.Width
                 blank.Keys.Sequence <- [0x241;0x242;0x243]
                 check (empty=one && one=blank.Keys.Width) (sprintf "The keys box changed width as keys were added: %d, %d, %d" empty one blank.Keys.Width)
-                // The box to draw in is put away until its link asks for it, and goes again.
-                check (not blank.DrawingShown && blank.DrawToggle.Text=tr Strings.MouseGestures.drawInstead) "The drawing box is out as the dialog opens"
-                let click = typeof<LinkLabel>.GetMethod("OnLinkClicked",Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic)
-                click.Invoke(blank.DrawToggle,[|box (LinkLabelLinkClickedEventArgs(blank.DrawToggle.Links.[0]))|]) |> ignore
-                check (blank.DrawingShown && blank.DrawToggle.Text=tr Strings.MouseGestures.hideDrawing) "The link did not put out the drawing box"
-                click.Invoke(blank.DrawToggle,[|box (LinkLabelLinkClickedEventArgs(blank.DrawToggle.Links.[0]))|]) |> ignore
-                check (not blank.DrawingShown) "The link did not put the drawing box away again"
                 // A gesture an app has of its own that every app has too shows both dots: the app's
                 // in its colour, every app's grey beside it.
                 do
                     let app = @"C:\Apps\both.exe"
-                    let both = { table with everywhere=[{ gesture="U"; action=GestureCommand "next-tab" }]
-                                            apps=[{ path=app; enabled=true; bindings=[{ gesture="U"; action=GestureCommand "close-tab" }] }] }
+                    let both = { table with everywhere=[{ samples=[]; gesture="U"; action=GestureCommand "next-tab" }]
+                                            apps=[{ path=app; enabled=true; bindings=[{ samples=[]; gesture="U"; action=GestureCommand "close-tab" }] }] }
                     use grid = new GestureGrid(Some app,both)
                     use image = new Bitmap(grid.Width,grid.Height)
                     grid.DrawToBitmap(image,Rectangle(Point.Empty,image.Size))
@@ -372,10 +745,199 @@ let main() =
                     let every = image.GetPixel(tileRight-Dpi.scale 5-dot-Dpi.scale 3-dot/2,y)
                     check (near own (GestureUi.warning()) && near every (SettingsColors.current()).muted)
                           (sprintf "A gesture of the app and of every app does not show both dots: %A, %A" own every)
-                let byKeys = { gesture="UL"; action=GestureKeys([0x254],"Find") }
+                let byKeys = { samples=[]; gesture="UL"; action=GestureKeys([0x254],"Find") }
                 use keyed = new MouseGestureDialog(None,{ table with everywhere=[byKeys] },byKeys)
                 check (keyed.Kind.SelectedIndex=0 && keyed.Keys.Sequence=[0x254] && keyed.NameBox.Text="Find")
                       (sprintf "The keys of the gesture opened to change were not filled in: %A %s" keyed.Keys.Sequence keyed.NameBox.Text)
+            do
+                let table = { MouseGestures.empty with everywhere=[] }
+                use record = new MouseGestureDialog(None,table)
+                record.Show()
+                let get name = record.Controls.Find(name,true).[0]
+                let directions = get "gesture-mode-directions" :?> RadioButton
+                let freehand = get "gesture-mode-freehand" :?> RadioButton
+                let hasAccent (radio:RadioButton) =
+                    use image = new Bitmap(radio.Width,radio.Height)
+                    radio.DrawToBitmap(image,radio.ClientRectangle)
+                    let accent = (SettingsColors.current()).accent.ToArgb()
+                    image.GetPixel(1+(Dpi.scale 15)/2,image.Height/2).ToArgb()=accent
+                let pad = get "freehand-pad" :?> GesturePad
+                check (hasAccent directions && not (hasAccent freehand)) "The selected direction mode did not use the gesture accent"
+                check (directions.Checked && not freehand.Checked && record.Grid.Visible && not pad.Visible) "The dialog did not start in direction mode"
+                check (record.Controls.Find("gesture-draw-toggle",true).Length=0) "A second gesture drawing entry point is still shown"
+                record.Choose "UR"
+                freehand.PerformClick()
+                check (hasAccent freehand && not (hasAccent directions)) "The gesture accent did not move to freehand mode"
+                check (freehand.Checked && not directions.Checked && not pad.Visible && not record.Grid.Visible) "Freehand mode opened a canvas without a request"
+                let editor = get "freehand-editor" :?> FreehandEditor
+                let gallery = get "freehand-samples"
+                let status = get "freehand-record-status"
+                let count = get "freehand-count"
+                let plus = get "freehand-new-sample" :?> Button
+                let practice = get "freehand-open-practice" :?> Button
+                let cancelSample = get "freehand-cancel-sample" :?> Button
+                let emptyStrip() = plus.Visible && plus.Enabled && gallery.Controls.Count=0 && not (practice.Visible || pad.Visible || cancelSample.Visible)
+                check (emptyStrip() && not status.Visible) "The empty sample row did not offer just the add button"
+                let withPractice (button:Button) inspect =
+                    let mutable completed = false
+                    let mutable failure = None
+                    button.BeginInvoke(MethodInvoker(fun () ->
+                        let popup = Application.OpenForms.["freehand-practice"]
+                        try
+                            try
+                                check (not (isNull popup) && popup.Visible && popup.Owner=button.FindForm()) "Practice did not open an owned dialog"
+                                inspect popup
+                                completed <- true
+                            with ex -> failure <- Some ex
+                        finally
+                            if not (isNull popup) then popup.Close())) |> ignore
+                    button.PerformClick()
+                    failure |> Option.iter raise
+                    check completed "Practice did not open from its button"
+                let drawOn (pad:GesturePad) points =
+                    let send msg (x:int,y:int) =
+                        WinUserApi.SendMessage(pad.Handle,msg,IntPtr(if msg=0x202 then 0 else 1),IntPtr((y <<< 16) ||| x)) |> ignore
+                    send 0x201 (List.head points)
+                    for point in List.tail points do send 0x200 point
+                    let x,y = List.last points
+                    if points.Length>2 && pad.Cursor=Cursors.Cross then
+                        use live = new Bitmap(pad.Width,pad.Height)
+                        pad.DrawToBitmap(live,pad.ClientRectangle)
+                        check (live.GetPixel(x,y)<>live.GetPixel(pad.Width-10,pad.Height-10)) "The drawing pad left a gap before release"
+                        send 0x202 (x,y)
+                        if pad.Visible then
+                            use released = new Bitmap(pad.Width,pad.Height)
+                            pad.DrawToBitmap(released,pad.ClientRectangle)
+                            // The pad's border changes on release. The ink inside must stay in place.
+                            let inset = Dpi.scale 10
+                            for py in inset..pad.Height-inset-1 do
+                                for px in inset..pad.Width-inset-1 do
+                                    check (live.GetPixel(px,py)=released.GetPixel(px,py)) "Releasing the mouse moved or resized the practice stroke"
+                    else send 0x202 (x,y)
+                let draw = drawOn pad
+                let z = [10,10;130,10;10,90;130,90]
+                let alternate = [12,12;142,15;14,98;144,97]
+                record.Keys.Sequence <- [0x250]
+                record.AddButton.PerformClick()
+                check (record.Result.IsNone && emptyStrip()) "An empty gesture was accepted or opened a canvas"
+                plus.PerformClick()
+                check (pad.Visible && cancelSample.Visible && not practice.Visible) "Adding the first sample did not open recording"
+                draw [12,12;13,12]
+                check (pad.Visible && status.Visible && status.Text=tr Strings.MouseGestures.validSample) "An invalid recording ended the drawing"
+                draw z
+                check ((get "gesture-problem").Text="") "The empty-sample error remained after recording a valid gesture"
+                check (editor.Samples.Length=1 && plus.Visible && practice.Visible && not pad.Visible && not cancelSample.Visible)
+                      "The sample row did not collapse after recording"
+                directions.PerformClick()
+                check (record.Grid.Visible && record.Grid.Selected=Some "UR" && not pad.Visible) "Switching back lost the selected direction"
+                freehand.PerformClick()
+                check (editor.Samples.Length=1 && record.Keys.Sequence=[0x250]) "Switching modes lost the freehand draft or its action"
+                check (count.Text=tr (Strings.MouseGestures.recordedSamples 1) && not (count.Text.Contains("1"))) "The first sample was displayed as a numbered item"
+                check (plus.Visible && plus.Left>=gallery.Right && record.Controls.Find("freehand-test-pad",true).Length=0)
+                      "The trailing add button or the opt-in practice entry point was missing"
+                let reference = gallery.Controls.[0] :?> GesturePad
+                let mouseEvent name (tile:Control) =
+                    typeof<Control>.GetMethod(name,Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic).Invoke(tile,[|EventArgs.Empty|]) |> ignore
+                let remove (tile:Control) = tile.Controls.Find("freehand-remove-sample",false).[0] :?> Button
+                reference.Focus() |> ignore
+                check (not (remove reference).Visible && plus.Visible) "Focusing a thumbnail exposed the hover-only remove button"
+                mouseEvent "OnMouseEnter" reference
+                check ((remove reference).Visible) "Hovering a thumbnail did not reveal its remove button"
+                mouseEvent "OnMouseLeave" reference
+                check (not (remove reference).Visible && plus.Visible) "Leaving a thumbnail did not hide just the remove button"
+                plus.PerformClick()
+                cancelSample.PerformClick()
+                check (editor.Samples.Length=1 && practice.Visible && not pad.Visible) "Cancelling a new drawing changed the samples"
+                let firstSample = editor.Samples
+                let flatter = [10,10;130,10;10,45;130,45]
+                drawOn reference flatter
+                check (editor.Samples=firstSample && not status.Visible) "Drawing on a thumbnail changed the draft"
+                withPractice practice (fun popup ->
+                    let field name = popup.Controls.Find(name,true).[0]
+                    let testPad = field "freehand-test-pad" :?> GesturePad
+                    let feedback = field "freehand-status"
+                    let keep = field "freehand-add-sample" :?> Button
+                    let row = field "freehand-practice-samples"
+                    let caption = field "freehand-practice-count"
+                    check (row.Controls.Count=1 && row.Visible && row.Bottom<=testPad.Top && caption.Text=count.Text)
+                          "Practice did not show the saved sample above its canvas"
+                    check (row.Controls.[0].Controls.Count=0 && keep.Text=tr Strings.MouseGestures.saveAsSample)
+                          "Practice offered editing on a reference or mislabeled the save action"
+                    drawOn testPad flatter
+                    check (feedback.Text.Contains(tr Strings.MouseGestures.trialMiss) && not reference.Closest) "An unmatched trial was marked as matched"
+                    similarity.Value <- 80M
+                    drawOn testPad flatter
+                    check (feedback.Text.Contains(tr Strings.MouseGestures.trialMatch) && reference.Closest) "Practice did not use the updated threshold"
+                    similarity.Value <- 87M
+                    drawOn testPad alternate
+                    check (editor.Samples=firstSample && keep.Visible) "Practicing changed the saved samples"
+                    check (row.Controls.Count=1 && (row.Controls.[0] :?> GesturePad).Closest) "Practice altered its references during a trial"
+                    render popup ("mouse-gestures-practice-"+name)
+                    keep.PerformClick()
+                    check (row.Controls.Count=2 && caption.Text=tr (Strings.MouseGestures.recordedSamples 2))
+                          "Saving a trial did not immediately update the practice sample list"
+                    check (editor.Samples.Length=2 && not keep.Visible) "Explicitly keeping a trial did not add one sample"
+                    drawOn testPad alternate
+                    check (not reference.Closest && (gallery.Controls.[1] :?> GesturePad).Closest && (row.Controls.[1] :?> GesturePad).Closest) "Practice highlighted the wrong drawing"
+                    drawOn testPad [12,12;13,12]
+                    check (not (gallery.Controls.[1] :?> GesturePad).Closest) "A short stroke left the previous match highlighted")
+                check (count.Text=tr (Strings.MouseGestures.recordedSamples 2) && plus.Visible && not pad.Visible) "Closing practice did not restore the sample row"
+                withPractice practice (fun popup ->
+                    check (not (popup.Controls.Find("freehand-status",true).[0].Visible || popup.Controls.Find("freehand-add-sample",true).[0].Visible))
+                          "Reopening practice reused the previous trial")
+                let savedSamples = editor.Samples
+                render record ("mouse-gestures-freehand-"+name)
+                mouseEvent "OnMouseEnter" reference
+                check (not (remove gallery.Controls.[1]).Visible) "Hovering a sample revealed another sample's remove button"
+                (remove reference).PerformClick()
+                check (editor.Samples=[savedSamples.[1]] && not status.Visible) "Deleting the first thumbnail removed the wrong drawing"
+                withPractice practice (fun popup ->
+                    check (popup.Controls.Find("freehand-practice-samples",true).[0].Controls.Count=1)
+                          "Practice retained a sample removed in the editor")
+                let last = gallery.Controls.[0]
+                typeof<Control>.GetMethod("OnKeyDown",Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic).Invoke(last,[|KeyEventArgs(Keys.Delete)|]) |> ignore
+                check (emptyStrip() && editor.Samples.IsEmpty) "Deleting the last sample did not restore the idle plus button"
+                for points in [z;alternate;z] do
+                    plus.PerformClick()
+                    draw points
+                check (editor.Samples=savedSamples && not pad.Visible) "Explicit recording did not keep only distinct samples"
+                record.AddButton.PerformClick()
+                let saved = record.Result.Value
+                use reopened = new MouseGestureDialog(None,{ table with everywhere=[saved] },saved)
+                reopened.Show()
+                check ((reopened.Controls.Find("gesture-mode-freehand",true).[0] :?> RadioButton).Checked && not reopened.Grid.Visible) "Editing a freehand gesture opened the direction grid"
+                reopened.AddButton.PerformClick()
+                check ((reopened.Controls.Find("freehand-samples",true).[0]).Controls.Count=2) "The saved references were missing on reopen"
+                check (reopened.Result=Some saved) "Editing changed the gesture ID, samples or action"
+                for total in [6;15] do
+                    let examples = List.init total (fun i -> saved.samples.[i%2])
+                    use many = new MouseGestureDialog(None,table,{ saved with samples=examples })
+                    many.Show()
+                    let openPractice = many.Controls.Find("freehand-open-practice",true).[0] :?> Button
+                    let grid = many.Controls.Find("freehand-samples",true).[0] :?> Panel
+                    check (grid.Controls.Count=total && (grid.Controls |> Seq.cast<Control> |> Seq.forall(fun tile -> tile.Top=0))) "Saved thumbnails did not stay on a single row"
+                    check (grid.HorizontalScroll.Visible=(total=15) && not grid.VerticalScroll.Visible) "The sample grid overflowed in the wrong direction"
+                    if total=15 then
+                        grid.ScrollControlIntoView(grid.Controls.[total-1])
+                        withPractice openPractice (fun popup ->
+                            let row = popup.Controls.Find("freehand-practice-samples",true).[0] :?> Panel
+                            row.ScrollControlIntoView(row.Controls.[total-1])
+                            check (row.HorizontalScroll.Visible && row.ClientRectangle.Contains(row.Controls.[total-1].Bounds))
+                                  "The last practice reference was unreachable"
+                            drawOn (popup.Controls.Find("freehand-test-pad",true).[0] :?> GesturePad) z
+                            check (row.ClientRectangle.Contains(row.Controls.[0].Bounds) && (row.Controls.[0] :?> GesturePad).Closest)
+                                  "The closest sample was offscreen in the practice window"
+                            check ((grid.Controls.[0] :?> GesturePad).Closest && grid.ClientRectangle.Contains(grid.Controls.[0].Bounds))
+                                  "The closest saved drawing stayed offscreen")
+                    grid.ScrollControlIntoView(grid.Controls.[total-1])
+                    check (grid.ClientRectangle.Contains(grid.Controls.[total-1].Bounds)) "The last saved drawing could not be seen"
+                use competing = new FreehandEditor(pad.Width,[saved],None)
+                (competing.Controls.Find("freehand-new-sample",true).[0] :?> Button).PerformClick()
+                let competingPad = competing.Controls.Find("freehand-pad",true).[0]
+                for msg,(x,y) in [0x201,z.Head;0x200,z.[1];0x200,z.[2];0x202,z.[3]] do
+                    WinUserApi.SendMessage(competingPad.Handle,msg,IntPtr(1),IntPtr((y <<< 16) ||| x)) |> ignore
+                check (competing.Controls.Find("freehand-record-status",true).[0].Text.Contains(tr Strings.MouseGestures.similarShape))
+                    "Recording a duplicate shape omitted the conflict warning"
             use dialog = new MouseGestureDialog(editor.Scope,MouseGestureRules.table())
             dialog.StartPosition <- FormStartPosition.Manual
             dialog.Location <- Point(-20000,-20000)
@@ -393,12 +955,67 @@ let main() =
             dialog.Kind.SelectedIndex <- 1
             pump 50
             check (placed()=first) (sprintf "Picking a command moved the dialog from %A to %A" first (placed()))
+            dialog.Kind.SelectedIndex <- 2
+            pump 50
+            check (placed()=first) (sprintf "Picking Run program moved the dialog from %A to %A" first (placed()))
+            let rec visibleChildren (parent:Control) = seq {
+                for child in parent.Controls |> Seq.cast<Control> |> Seq.filter(fun c -> c.Visible) do
+                    yield child
+                    yield! visibleChildren child }
+            let fields = visibleChildren dialog |> Seq.toList
+            let field caption = fields |> List.find(fun c -> c :? TextBox && c.AccessibleName=tr caption)
+            let bounds (control:Control) = control.RectangleToScreen(control.ClientRectangle)
+            let target = bounds (field Strings.MouseGestures.programTarget).Parent
+            let programName = bounds (field Strings.MouseGestures.name).Parent
+            let args = bounds (field Strings.MouseGestures.programArgs).Parent
+            let browse = fields |> List.find(fun c -> c :? Button && c.Text=tr Strings.MouseGestures.browse) |> bounds
+            let toggle = fields |> List.find(fun c -> c :? SettingsToggle && c.AccessibleName=tr Strings.MouseGestures.runHidden)
+            let help = fields |> List.find(fun c -> c :? SettingsHelpButton && c.Parent=toggle.Parent)
+            check (target.Right<=browse.Left && target.Bottom<=programName.Top && programName.Bottom<=args.Top &&
+                   programName.Left=args.Left && programName.Right=args.Right && args.Right=browse.Right &&
+                   args.Bottom<=(bounds toggle).Top && (bounds toggle).Left=args.Left)
+                  "Program fields did not align in separate rows above the Run hidden switch"
+            check (help.AccessibleDescription=tr Strings.MouseGestures.runHiddenHelp && toggle.AccessibleDescription=help.AccessibleDescription)
+                  "Run hidden did not explain the startup window beside the switch"
+            render dialog ("mouse-gestures-run-program-"+name)
+            let label = toggle.Parent.Controls |> Seq.cast<Control> |> Seq.find(fun c -> c :? Label)
+            for control in [toggle;label;help] do
+                typeof<Control>.GetMethod("OnMouseEnter",Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic).Invoke(control,[|EventArgs.Empty|]) |> ignore
+                let popup = Application.OpenForms |> Seq.cast<Form> |> Seq.tryFind(fun f -> f.GetType().Name="SettingsHelpPopup" && f.Visible)
+                check (popup.IsSome=(control=help)) "Only the Run hidden info icon should show the hint"
+                popup |> Option.iter(fun window -> window.Hide())
+            dialog.Kind.SelectedIndex <- 1
+            pump 50
             render dialog ("mouse-gestures-dialog-command-"+name)
             dialog.Choose "RL"
             dialog.Kind.SelectedIndex <- 0
             pump 50
             check (placed()=first) (sprintf "Another gesture moved the dialog from %A to %A" first (placed()))
             check (TextRenderer.MeasureText(tr Strings.MouseGestures.runCommand,dialog.Kind.Font).Width+Dpi.scale 60<=dialog.Kind.Width) "The kind list cuts its choices short"
+            // Offer the same presses as the low-level hook, including Alt+Tab as the third key.
+            // Its repeat and release stay with the recorder after the sequence has finished.
+            do
+                let raw = ShortcutRecording.rawKeys
+                let tab = int Keys.Tab
+                let press vk ctrl alt shift =
+                    raw.take(vk,true,false,fun () -> ShortcutRecording.tryCaptureRaw(vk,ctrl,alt,shift,false))
+                let release vk = raw.take(vk,false,true,fun () -> false)
+                dialog.Keys.StartRecording()
+                check (ShortcutRecording.routesToRecorder tab && not (press tab false false false)) "Unmodified Tab stopped navigating"
+                check (press tab false true false && release tab) "Alt+Tab was not recorded"
+                let mask = int (AltMenuMask.inputs()).[0].mkhi.ki.wVk
+                check (not (press mask false true false)) "The recording hook swallowed the menu mask"
+                check (pressKey dialog.Keys (Keys.Alt ||| enum<Keys> mask) && dialog.Keys.Sequence=[0x0409] && dialog.Keys.IsRecording)
+                      "The menu mask following Alt+Tab added a second shortcut"
+                check (press (int Keys.Down) false true false && release (int Keys.Down) && dialog.Keys.Sequence=[0x0409;0x0C28])
+                      "A real Alt+Down after the menu mask was lost"
+                dialog.Keys.StartRecording()
+                check (press tab false true true && release tab) "Alt+Shift+Tab escaped the focused recorder"
+                check (press (int Keys.Escape) true false false && release (int Keys.Escape)) "Ctrl+Esc escaped the focused recorder"
+                check (press tab false true false) "Alt+Tab escaped the focused recorder"
+                check (dialog.Keys.Sequence=[0x0509;0x021B;0x0409] && not dialog.Keys.IsRecording) "System shortcuts were encoded incorrectly"
+                check (ShortcutRecording.routesToRecorder tab && press tab false true false && release tab) "A held Alt+Tab reached the switcher as recording ended"
+                check (not (ShortcutRecording.routesToRecorder tab) && not (press tab false true false)) "Alt+Tab stayed captured after release"
             // Keys to send may be any key: Esc, Delete and Home alone are taken, not read as
             // cancel, clear or refused for lacking Ctrl or Alt, and Esc leaves the dialog open.
             for key in [Keys.Escape;Keys.Delete;Keys.Home;Keys.Enter;Keys.Back] do
@@ -487,7 +1104,7 @@ let main() =
             api.setValue("enableMouseGestures",box false)
         // Picking a gesture over one the app has and adding it replaces that one.
         let before = (MouseGestures.appFor (MouseGestureRules.table()) "firefox.exe").Value.bindings
-        MouseGestureRules.save (MouseGestures.updateApp (MouseGestureRules.table()) "firefox.exe" (fun app -> { app with bindings=MouseGestures.bind app.bindings { gesture="L"; action=GestureCommand "previous-tab" } }))
+        MouseGestureRules.save (MouseGestures.updateApp (MouseGestureRules.table()) "firefox.exe" (fun app -> { app with bindings=MouseGestures.bind app.bindings { samples=[]; gesture="L"; action=GestureCommand "previous-tab" } }))
         let after = (MouseGestures.appFor (MouseGestureRules.table()) "firefox.exe").Value.bindings
         check (after.Length=before.Length && after.Head.action=GestureCommand "previous-tab") "Adding a gesture the app had did not replace it"
     finally Environment.CurrentDirectory <- original

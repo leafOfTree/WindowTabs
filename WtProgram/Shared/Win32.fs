@@ -6,6 +6,28 @@ open System.Runtime.InteropServices
 open System.Text
 open System.Windows.Forms
 
+/// Let Windows see a neutral key while Alt or Win is down so releasing it does not open a menu.
+module AltMenuMask =
+    let private virtualKey = 0xE8
+    /// A recorder may see this unused virtual key in a window message or in an older saved chord.
+    let isMaskKey code = (code &&& 0xFF)=virtualKey
+    let marker = 0x57544D
+    let inputs() =
+        [| for flags in [0; SendInputConstants.KEYEVENTF_KEYUP] do
+            let mutable keyboard = KEYBDINPUT()
+            keyboard.wVk <- int16 virtualKey
+            keyboard.dwFlags <- flags
+            keyboard.dwExtraInfo <- IntPtr(marker)
+            let mutable union = MOUSEKEYBDHARDWAREINPUT()
+            union.ki <- keyboard
+            let mutable input = INPUT()
+            input.``type`` <- 1
+            input.mkhi <- union
+            yield input |]
+    let send() =
+        let events = inputs()
+        WinUserApi.SendInput(events.Length, events, Marshal.SizeOf(typeof<INPUT>)) |> ignore
+
 /// What WindowTabs holds that the process's own counters do not tell apart, for the Support
 /// page's resources: event hooks, and the pictures kept for covered tabs.
 module WindowActivationTrace =
@@ -96,6 +118,7 @@ type WinEvent =
     | EVENT_SYSTEM_MOVESIZEEND = 0x000B
     | EVENT_SYSTEM_SWITCHSTART = 0x0014
     | EVENT_SYSTEM_SWITCHEND = 0x0015
+    | EVENT_SYSTEM_DESKTOPSWITCH = 0x0020
     | EVENT_OBJECT_CREATE = 0x8000
     | EVENT_OBJECT_DESTROY = 0x8001
     | EVENT_OBJECT_SHOW = 0x8002

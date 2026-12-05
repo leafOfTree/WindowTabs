@@ -68,7 +68,17 @@ type SettingsRec = {
     enableMouseGestures: bool
     /// A small note by the pointer while drawing says what the stroke will do.
     showGestureHint: bool
+    /// Draws the stroke line on screen while drawing a gesture.
+    showGestureTrail: bool
     mouseGestures: MouseGestureTable
+    /// Scroll along outer screen edges to trigger an action.
+    enableEdgeScroll: bool
+    /// Rest pointer in outer screen corners to trigger an action.
+    enableHotCorners: bool
+    /// Dwell delay in milliseconds before a hot corner fires.
+    freehandSimilarity: int
+    hotCornerDelay: int
+    mouseTriggers: MouseTriggerTable
     combineIconsInTaskbar: bool
     enableHoverActivate: bool
     /// Which tab titles are bold: "Never", "Active" or "All".
@@ -154,6 +164,7 @@ type IManagerView =
     abstract member show : SettingsViewType -> unit
     /// Opens the window on the page of a setting, scrolled to it, as choosing it in the search does.
     abstract member showSetting : string -> unit
+    abstract member editGestureAction : string -> GestureAction option -> (GestureAction option -> unit) -> unit
 
 /// What has a shortcut key already: its name, its settings key for a command or a key of the
 /// lists, and how to take the key from it, and give it back when the key cannot be taken.
@@ -241,6 +252,12 @@ type IProgram =
     /// Gives a window its key, or with a code of 0 takes it away; false when another program
     /// holds the key.
     abstract member setWindowShortcut : WindowShortcut -> bool
+    /// User-defined programs and commands that can be launched from shortcuts or the palette.
+    abstract member customCommands : unit -> CustomCommand list
+    /// Adds or updates a custom command and its global shortcut; false when another program holds the key.
+    abstract member saveCustomCommand : CustomCommand -> bool
+    /// Removes a custom command and unregisters its shortcut.
+    abstract member deleteCustomCommand : string -> unit
     /// The keys given to groups from Switch groups.
     abstract member groupShortcuts : unit -> GroupShortcut list
     /// Gives a group its key, or with a code of 0 takes it away; false when another program

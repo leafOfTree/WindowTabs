@@ -414,6 +414,9 @@ type SettingsShortcutInput() as this =
     let showMessage error text = message <- Some(text,error); messageTimer.Stop(); messageTimer.Start(); messageChanged.Trigger(Some text); this.Invalidate()
     /// Recording or not, with the app's own global shortcuts standing aside meanwhile, so the keys
     /// pressed reach the box rather than run what they are bound to.
+    let mutable rawToken = 0
+    let isWinPressed() = Win32Helper.IsKeyPressed(int Keys.LWin) || Win32Helper.IsKeyPressed(int Keys.RWin)
+    let mutable recordRawCode : (int -> unit) = ignore
     let setRecording value =
         if value<>recording then
             recording <- value
@@ -421,11 +424,24 @@ type SettingsShortcutInput() as this =
             pauseTimer.Stop()
             if value then
                 ShortcutRecording.start()
-                if not this.AnyKey then
+                if this.AnyKey then
+                    rawToken <- ShortcutRecording.registerRawCapture (fun (vk,ctrl,alt,shift,win) ->
+                        let key = enum<Keys>(vk &&& 0xFF)
+                        if not recording || not this.Focused || AltMenuMask.isMaskKey vk then false
+                        elif SettingsShortcut.isModifier key then this.Invalidate(); false
+                        // Tab alone moves focus; its chords must be taken before the shell handles them.
+                        elif key=Keys.Tab && not (ctrl || alt || shift || win) then false
+                        else
+                            recordRawCode (SettingsShortcut.encodeVk vk ctrl alt shift win)
+                            true)
+                else
                     conflictCapture <- Some(new ShortcutConflictCapture(this,fun keys ->
                         lastPressed <- SettingsShortcut.encode keys
                         showMessage true (tr Strings.Shortcuts.inUseByAnotherApp)))
             else
+                if rawToken<>0 then
+                    ShortcutRecording.releaseRawCapture rawToken
+                    rawToken <- 0
                 conflictCapture |> Option.iter(fun capture -> (capture :> IDisposable).Dispose())
                 conflictCapture <- None
                 ShortcutRecording.stop()
@@ -445,6 +461,19 @@ type SettingsShortcutInput() as this =
             if next<>0 then showMessage false (tr Strings.Shortcuts.alreadySet)
             unchanged.Trigger(EventArgs.Empty)
         this.Invalidate()
+    let takeAnyCode code =
+        lastPressed <- code
+        if sequential then
+            // The first keys of a recording start the sequence again; the next are added.
+            let current = if shortcut=0 then [] else shortcut::following
+            let keys = if takenThisTime then current @ [lastPressed] else [lastPressed]
+            takenThisTime <- true
+            this.Sequence <- keys
+            changed.Trigger(EventArgs.Empty)
+            pauseTimer.Stop()
+            if keys.Length>=3 then stopRecording() else pauseTimer.Start()
+        else commit code
+    do recordRawCode <- takeAnyCode
     /// Key caps padded tightly, so three keys and the clear button fit the editors' width.
     let capHeight() = this.Height-Dpi.scale 14
     let capWidth (label:string) = max (capHeight()) (TextRenderer.MeasureText(label,this.Font,Size.Empty,TextFormatFlags.NoPadding).Width+Dpi.scale 8)
@@ -556,18 +585,11 @@ type SettingsShortcutInput() as this =
         if not recording then
             if (key=Keys.Enter || key=Keys.Space) && keyData=key then this.StartRecording(); true
             else base.ProcessCmdKey(&msg,keyData)
+        // The low-level hook lets the menu mask reach Windows; WinForms delivers it here too.
+        elif AltMenuMask.isMaskKey (int key) then true
         elif this.AnyKey && key=Keys.Tab && keyData=key then stopRecording(); base.ProcessCmdKey(&msg,keyData)
         elif this.AnyKey && not (SettingsShortcut.isModifier key) then
-            lastPressed <- SettingsShortcut.encode keyData
-            if sequential then
-                // The first keys of a recording start the sequence again; the next are added.
-                let keys = if takenThisTime then codes() @ [lastPressed] else [lastPressed]
-                takenThisTime <- true
-                this.Sequence <- keys
-                changed.Trigger(EventArgs.Empty)
-                pauseTimer.Stop()
-                if keys.Length>=3 then stopRecording() else pauseTimer.Start()
-            else commit lastPressed
+            takeAnyCode (SettingsShortcut.encodeWithWin keyData (isWinPressed()))
             true
         elif key=Keys.Escape && keyData=key then stopRecording(); true
         elif (key=Keys.Back || key=Keys.Delete) && keyData=key then commit 0; true
@@ -641,7 +663,7 @@ type SettingsShortcutInput() as this =
         match (if this.ShowsMessage then message else None) with
         | Some(text,isError) -> TextRenderer.DrawText(g,text,this.Font,textArea (Dpi.scale 12),(if isError then error else p.muted),flags)
         | None when recording ->
-            let held = SettingsShortcut.heldParts (Control.ModifierKeys &&& ~~~heldAtStart)
+            let held = SettingsShortcut.heldPartsWithWin (Control.ModifierKeys &&& ~~~heldAtStart) (this.AnyKey && isWinPressed())
             // Keys already taken in a sequence stay, with room for the next after them.
             if takenThisTime then
                 let x = comma (sequence())

@@ -102,10 +102,24 @@ right-drag asks, and **Ctrl + Z** in Explorer undoes it.
   and **Restore workspace** have no shortcuts by default; assign them with
   **Alt + Enter** in the command palette.
 - **Mouse gestures:** turn them on under **Settings → Gestures**, then hold the right
-  button and drag, such as up then right for the next tab. A gesture runs a WindowTabs command
-  or sends a shortcut to the window, and an app can have its own: browsers and File Explorer
-  start with back, forward and the like. A right click without dragging still opens the app's
-  menu.
+  button and drag, such as up then right for the next tab. A gesture runs a WindowTabs command,
+  sends a shortcut (including `Win` combinations and media keys), or runs a custom program or
+  command; an app can have its own, and browsers and File Explorer start with back, forward and
+  the like. For your own shape, choose **Add gesture → Freehand gesture** and draw it in one
+  stroke. Draw again to test it, or add the new drawing as another sample for the same action.
+  Use the same starting point on the shape and draw in the same direction each time.
+  Under **Settings → Gestures**, lower **Minimum freehand gesture similarity (%)** from its
+  default of 87 to accept more variation.
+  While drawing, a live trail and pointer hint show your stroke. A right click without
+  dragging still opens the app's menu. Under **Add gesture → Screen gestures**, pick an outer
+  edge and scroll direction or a hot corner, then choose its action. These bindings appear
+  under **Everywhere**. Enable **Screen edge scroll** or **Screen corners** on the Gestures
+  page to activate them. The corner delay is set on the same page.
+- **Custom programs and commands:** under **Settings → Shortcuts**, add apps, scripts or URIs
+  to launch directly from a global shortcut, the command palette or a gesture — useful for
+  common apps as well as linking external tools such as Windows Snipping Tool (`Win + Shift + S`
+  or `ms-screenclip:`), PowerToys Text Extractor (`Win + Shift + T`), or offline OCR tools like
+  Umi-OCR (`Umi-OCR.exe --screenshot`).
 - **Taskbar:** optionally combine each group into one taskbar button, which shows every
   app in the group.
 - **Languages:** 20 interface languages. Follow Windows or choose a language in Settings.

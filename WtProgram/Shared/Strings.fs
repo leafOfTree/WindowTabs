@@ -73,6 +73,8 @@ module Strings =
                      th="บันทึก";
                      uk="Зберегти";
                      ja="保存"; ar="حفظ"; ko="저장" }
+        // TODO(l10n)
+        let edit = { (Localization.literal "Edit") with zh="编辑"; ja="編集"; ar="تعديل"; ko="편집" }
         let refresh = { en="Refresh"; zh="刷新"; zhHant="重新整理";
                         es="Actualizar";
                         fr="Actualiser";
@@ -2978,6 +2980,26 @@ module Strings =
                                        th="คำแนะนำ ทูลทิป ท่าทางเมาส์ การตอบสนอง tooltip";
                                        uk="підказка жест миші відгук tooltip";
                                        ja="ツールチップ マウスジェスチャー"; ar="تلميح إيماءة الماوس"; ko="도구 설명 힌트 마우스 제스처" } }
+        // TODO(l10n)
+        let gestureTrail = { caption={ (Localization.literal "Show trail while drawing") with zh="划动时显示轨迹"; ja="描いている間軌跡を表示"; ar="إظهار المسار أثناء الرسم"; ko="그리는 동안 궤적 표시" }
+                             description={ (Localization.literal "Draws the stroke line on screen while holding the right button.") with zh="按住右键划动手势时在屏幕上绘制轨迹线。"; ja="右ボタンを押して描いている間、画面上に軌跡の線を表示します。"; ar="يرسم خط المسار على الشاشة أثناء الضغط على الزر الأيمن."; ko="오른쪽 버튼을 누르고 그리는 동안 화면에 궤적 선을 표시합니다." }
+                             keywords={ (Localization.literal "mouse gesture trail line path stroke") with zh="鼠标手势 轨迹 线条 路径 划动"; ja="マウスジェスチャー 軌跡 線 ストローク"; ar="إيماءة الماوس مسار خط"; ko="마우스 제스처 궤적 선 경로" } }
+        // TODO(l10n)
+        let edgeScroll = { caption={ (Localization.literal "Screen edge scroll") with zh="屏幕边缘滚动"; ja="画面端スクロール"; ar="التمرير عند حافة الشاشة"; ko="화면 가장자리 스크롤" }
+                           description={ (Localization.literal "Scroll the mouse wheel along an outer screen edge to run an action.") with zh="将鼠标移到屏幕外侧边缘并滚动滚轮，触发指定动作。"; ja="画面の外側の端でホイールを回して動作を実行します。"; ar="مرّر عجلة الفأرة عند الحافة الخارجية للشاشة لتشغيل إجراء."; ko="화면 바깥쪽 가장자리에서 휠을 돌려 동작을 실행합니다." }
+                           keywords={ (Localization.literal "mouse gesture edge wheel border volume") with zh="鼠标手势 屏幕边缘 滚轮 音量"; ja="マウスジェスチャー 画面端 ホイール 音量"; ar="إيماءة الماوس حافة الشاشة تمرير"; ko="마우스 제스처 화면 가장자리 휠 볼륨" } }
+        // TODO(l10n)
+        let hotCorners = { caption={ (Localization.literal "Screen corners") with zh="屏幕四角触发"; ja="画面コーナーのトリガー"; ar="زوايا الشاشة"; ko="화면 모서리 트리거" }
+                           description={ (Localization.literal "Rest the pointer in an outer corner of the screen to run an action.") with zh="将鼠标移到屏幕外侧四个角落并短暂停留，触发指定动作。"; ja="画面の外側の四隅にポインターを少し置くと動作を実行します。"; ar="أبقِ المؤشر في إحدى الزوايا الخارجية للشاشة لتشغيل إجراء."; ko="화면 바깥쪽 네 모서리에 포인터를 잠시 두면 동작을 실행합니다." }
+                           keywords={ (Localization.literal "mouse gesture hot corner trigger") with zh="鼠标手势 屏幕四角 触发角 角落"; ja="マウスジェスチャー ホットコーナー 四隅"; ar="إيماءة الماوس زوايا الشاشة"; ko="마우스 제스처 핫 코너 모서리" } }
+        // TODO(l10n)
+        let freehandSimilarity = { caption={ (Localization.literal "Minimum freehand gesture similarity (%)") with zh="自由绘制最低相似度（%）" }
+                                   description={ (Localization.literal "Lower values accept more variation in your drawing.") with zh="调低后，画法差异较大时也能识别。" }
+                                   keywords={ (Localization.literal "mouse gesture shape match threshold sensitivity") with zh="鼠标 手势 自定义 形状 匹配 门槛 阈值 灵敏度" } }
+        // TODO(l10n)
+        let hotCornerDelay = { caption={ (Localization.literal "Corner trigger delay (ms)") with zh="四角触发延迟（毫秒）"; ja="コーナー反応遅延 (ミリ秒)"; ar="تأخير تفعيل الزاوية (مللي ثانية)"; ko="모서리 트리거 지연(ms)" }
+                               description={ (Localization.literal "How long the pointer stays in a corner before the action runs.") with zh="鼠标停留在屏幕角落多久后触发动作，防止误触。"; ja="誤作動を防ぐため、角にポインターを置いてから実行するまでの時間。"; ar="مدة بقاء المؤشر في الزاوية قبل تنفيذ الإجراء."; ko="오작동을 막기 위해 모서리에 머문 뒤 동작을 실행할 시간입니다." }
+                               keywords={ (Localization.literal "hot corner delay dwell timeout ms") with zh="触发角 延迟 停留 毫秒"; ja="コーナー 遅延 待機 ミリ秒"; ar="زاوية تأخير مهلة"; ko="모서리 지연 시간 밀리초" } }
         let pauseInFullScreen = { caption={ en="Pause while a full-screen app runs"; zh="全屏应用运行时暂停"; zhHant="使用全螢幕應用程式時暫停";
                                             es="Pausar mientras una aplicación esté a pantalla completa";
                                             fr="Suspendre lorsqu’une application est en plein écran";
@@ -9200,6 +9222,34 @@ module Strings =
                                           th="สแกนใหม่ รีเฟรช โหลดใหม่";
                                           uk="повторити пошук оновити перезавантажити";
                                           ja="更新 再読み込み"; ar="تحديث إعادة تحميل"; ko="새로 고침 다시 로드" } }
+        // TODO(l10n)
+        let minimizeWindow = { caption={ (Localization.literal "Minimize window") with zh="最小化窗口"; ja="ウィンドウを最小化"; ar="تصغير النافذة"; ko="창 최소화" }
+                               description={ (Localization.literal "Minimizes the window in front.") with zh="最小化当前窗口。"; ja="前面のウィンドウを最小化します。"; ar="يصغّر النافذة الأمامية."; ko="현재 창을 최소화합니다." }
+                               keywords={ (Localization.literal "window hide minimize") with zh="窗口 最小化 隐藏"; ja="ウィンドウ 最小化"; ar="نافذة تصغير"; ko="창 최소화 숨기기" } }
+        // TODO(l10n)
+        let toggleMaximizeWindow = { caption={ (Localization.literal "Maximize or restore window") with zh="最大化或还原窗口"; ja="ウィンドウを最大化／元に戻す"; ar="تكبير النافذة أو استعادتها"; ko="창 최대화 또는 복원" }
+                                     description={ (Localization.literal "Maximizes the window in front, or restores it if already maximized.") with zh="最大化当前窗口；如果已最大化则还原。"; ja="前面のウィンドウを最大化します。既に最大化されている場合は元に戻します。"; ar="يكبّر النافذة الأمامية أو يستعيدها إن كانت مكبّرة."; ko="현재 창을 최대화하거나 이미 최대화된 경우 원래 크기로 되돌립니다." }
+                                     keywords={ (Localization.literal "window maximize restore zoom") with zh="窗口 最大化 还原 恢复"; ja="ウィンドウ 最大化 元に戻す"; ar="نافذة تكبير استعادة"; ko="창 최대화 복원" } }
+        // TODO(l10n)
+        let snapWindowLeft = { caption={ (Localization.literal "Snap window to left half") with zh="贴靠窗口到左半屏幕"; ja="ウィンドウを左半分に配置"; ar="محاذاة النافذة إلى النصف الأيسر"; ko="창을 왼쪽 절반에 맞추기" }
+                               description={ (Localization.literal "Places the window in front on the left half of its screen.") with zh="将当前窗口放到所在屏幕的左半边。"; ja="前面のウィンドウを画面の左半分に配置します。"; ar="يضع النافذة الأمامية في النصف الأيسر من شاشتها."; ko="현재 창을 화면의 왼쪽 절반에 배치합니다." }
+                               keywords={ (Localization.literal "window snap left half tile") with zh="窗口 左半屏 左半屏幕 贴靠 分屏"; ja="ウィンドウ 左半分 スナップ 配置"; ar="نافذة يسار نصف محاذاة"; ko="창 왼쪽 절반 스냅 배치" } }
+        // TODO(l10n)
+        let snapWindowRight = { caption={ (Localization.literal "Snap window to right half") with zh="贴靠窗口到右半屏幕"; ja="ウィンドウを右半分に配置"; ar="محاذاة النافذة إلى النصف الأيمن"; ko="창을 오른쪽 절반에 맞추기" }
+                                description={ (Localization.literal "Places the window in front on the right half of its screen.") with zh="将当前窗口放到所在屏幕的右半边。"; ja="前面のウィンドウを画面の右半分に配置します。"; ar="يضع النافذة الأمامية في النصف الأيمن من شاشتها."; ko="현재 창을 화면의 오른쪽 절반에 배치합니다." }
+                                keywords={ (Localization.literal "window snap right half tile") with zh="窗口 右半屏 右半屏幕 贴靠 分屏"; ja="ウィンドウ 右半分 スナップ 配置"; ar="نافذة يمين نصف محاذاة"; ko="창 오른쪽 절반 스냅 배치" } }
+        // TODO(l10n)
+        let moveWindowNextMonitor = { caption={ (Localization.literal "Move window to next monitor") with zh="移动窗口到下一个显示器"; ja="ウィンドウを次のモニターへ移動"; ar="نقل النافذة إلى الشاشة التالية"; ko="창을 다음 모니터로 이동" }
+                                      description={ (Localization.literal "Moves the window in front to the next display.") with zh="将当前窗口移到下一块屏幕。"; ja="前面のウィンドウを次のディスプレイへ移動します。"; ar="ينقل النافذة الأمامية إلى الشاشة التالية."; ko="현재 창을 다음 디스플레이로 옮깁니다." }
+                                      keywords={ (Localization.literal "window monitor display screen move next") with zh="窗口 显示器 屏幕 移动 副屏"; ja="ウィンドウ モニター 画面 ディスプレイ 移動"; ar="نافذة شاشة عرض نقل"; ko="창 모니터 화면 디스플레이 이동" } }
+        // TODO(l10n)
+        let closeWindow = { caption={ (Localization.literal "Close window") with zh="关闭窗口"; ja="ウィンドウを閉じる"; ar="إغلاق النافذة"; ko="창 닫기" }
+                            description={ (Localization.literal "Closes the window in front, whether it has tabs or not.") with zh="关闭当前窗口（无论是否有标签）。"; ja="タブの有無にかかわらず前面のウィンドウを閉じます。"; ar="يغلق النافذة الأمامية سواء كانت بها علامات تبويب أم لا."; ko="탭이 있든 없든 현재 창을 닫습니다." }
+                            keywords={ (Localization.literal "window close exit") with zh="窗口 关闭"; ja="ウィンドウ 閉じる"; ar="نافذة إغلاق"; ko="창 닫기" } }
+        // TODO(l10n)
+        let systemScreenshot = { caption={ (Localization.literal "Take screenshot") with zh="系统截图"; ja="スクリーンショットを撮る"; ar="التقاط لقطة شاشة"; ko="스크린샷 찍기" }
+                                 description={ (Localization.literal "Opens Windows Snipping Tool (ms-screenclip:).") with zh="打开 Windows 自带截图工具（Win11 内置文字识别）。"; ja="Windows の画面切り取りツールを開きます。"; ar="يفتح أداة القص في Windows."; ko="Windows 캡처 도구(ms-screenclip:)를 엽니다." }
+                                 keywords={ (Localization.literal "screenshot snip capture ocr screenclip") with zh="截图 截屏 识字 OCR"; ja="スクリーンショット 切り取り OCR"; ar="لقطة شاشة قص"; ko="스크린샷 캡처 OCR" } }
 
     /// Written to the console a command line was given from.
     /// The group editor's popup.
@@ -10328,6 +10378,35 @@ module Strings =
 
     /// The Gestures page, its add-gesture dialog and the note by the pointer.
     module MouseGestures =
+        // TODO(l10n): freehand gesture recording and recognition.
+        // TODO(l10n): gesture families and screen position picker.
+        let pointerGestures = { (Localization.literal "Pointer gestures") with zh="鼠标轨迹" }
+        let addScreenGesture = { (Localization.literal "Add screen gesture") with zh="添加屏幕手势" }
+        let screenGestures = { (Localization.literal "Screen gestures") with zh="屏幕手势" }
+        let edgeWheel = { (Localization.literal "Edge scroll") with zh="边缘滚轮" }
+        let cornerDwell = { (Localization.literal "Hot corner") with zh="屏幕热角" }
+        let pickScreenPosition = { (Localization.literal "Choose a position on the screen outline.") with zh="请在屏幕示意图上选择触发位置。" }
+        let edgeDisabled = { (Localization.literal "Turn on Screen edge scroll in Settings to use this gesture.") with zh="在设置中启用「屏幕边缘滚动」后即可使用。" }
+        let cornersDisabled = { (Localization.literal "Turn on Screen corners in Settings to use this gesture.") with zh="在设置中启用「屏幕四角触发」后即可使用。" }
+        let directions = { (Localization.literal "Direction gestures") with zh="方向手势" }
+        let freehand = { (Localization.literal "Freehand gesture") with zh="自由绘制" }
+        let samplesLabel = { (Localization.literal "Gesture samples") with zh="手势样本" }
+        let testGesture = { (Localization.literal "Test gesture") with zh="试画" }
+        let testHint = { (Localization.literal "Draw again to test") with zh="在这里再画一次，测试识别效果" }
+        let drawSample = { (Localization.literal "Hold the mouse button and draw in one stroke") with zh="按住鼠标，一笔画出手势" }
+        let sampleSimilarity percent =
+            { (Localization.literal (sprintf "%d%% similarity to saved drawings" percent)) with zh=sprintf "与已录入画法的相似度 %d%%" percent }
+        let trialMatch = { (Localization.literal "Matched") with zh="已匹配" }
+        let trialOther = { (Localization.literal "Recognized") with zh="识别为" }
+        let trialMiss = { (Localization.literal "No clear match") with zh="未能明确识别" }
+        let saveAsSample = { (Localization.literal "Save as sample") with zh="保存为样本" }
+        let newSample = { (Localization.literal "Record another drawing") with zh="新增画法" }
+        let removeSample = { (Localization.literal "Remove this drawing") with zh="删除这张画法" }
+        let similarShape = { (Localization.literal "Similar gesture") with zh="相似手势" }
+        let recordedSamples count =
+            if count=1 then { (Localization.literal "Saved sample") with zh="已录入的样本" }
+            else { (Localization.literal (sprintf "Saved samples (%d)" count)) with zh=sprintf "已录入的样本（%d）" count }
+        let validSample = { (Localization.literal "Draw a longer stroke to record a sample.") with zh="请画长一些，再松开鼠标。" }
         let scopes = { en="Applies to"; zh="作用于"; zhHant="套用於";
                        es="Se aplica a";
                        fr="S’applique à";
@@ -10538,6 +10617,8 @@ module Strings =
                          th="แป้นพิมพ์ลัด";
                          uk="Сполучення клавіш";
                          ja="ショートカット"; ar="اختصار"; ko="단축키" }
+        // TODO(l10n)
+        let runKind = { (Localization.literal "Program") with zh="程序"; ja="プログラム"; ar="برنامج"; ko="프로그램" }
         let overridesEverywhere arrows (action:string) =
             { en=sprintf "Overrides %s for all apps: %s" arrows action; zh=sprintf "覆盖了全局的 %s：%s" arrows action
               zhHant=sprintf "覆寫所有應用程式的 %s：%s" arrows action;
@@ -11128,6 +11209,8 @@ module Strings =
                          th="ส่งปุ่มลัด";
                          uk="Надіслати сполучення клавіш";
                          ja="ショートカットを送る"; ar="إرسال اختصار"; ko="단축키 보내기" }
+        // TODO(l10n)
+        let runProgram = { (Localization.literal "Run a program or command") with zh="运行程序或命令"; ja="プログラムまたはコマンドを実行"; ar="تشغيل برنامج أو أمر"; ko="프로그램 또는 명령 실행" }
         let chooseCommand = { en="Choose a command…"; zh="选择命令…"; zhHant="選擇命令…";
                               es="Elegir un comando…";
                               fr="Choisir une commande…";
@@ -11144,6 +11227,21 @@ module Strings =
                               th="เลือกคำสั่ง…";
                               uk="Виберіть команду…";
                               ja="コマンドを選択…"; ar="اختر أمرًا…"; ko="명령 선택…" }
+        // TODO(l10n)
+        let programTarget = { (Localization.literal "Program, script or URI") with zh="程序、脚本或命令"; ja="プログラム、スクリプト、または URI"; ar="البرنامج أو السكربت أو الرابط"; ko="프로그램, 스크립트 또는 URI" }
+        // TODO(l10n)
+        let programArgs = { (Localization.literal "Arguments (optional)") with zh="参数（可选）"; ja="引数 (省略可)"; ar="المعاملات (اختياري)"; ko="인수(선택 사항)" }
+        // TODO(l10n)
+        let runHidden = { (Localization.literal "Run hidden") with zh="后台静默运行"; ja="非表示で実行"; ar="تشغيل في الخلفية"; ko="숨겨서 실행" }
+        // TODO(l10n): translate the startup-window hint.
+        let runHiddenHelp = { (Localization.literal "Hide the program’s startup window. For example, a script can run without flashing a console window.") with
+                                zh="隐藏程序的启动窗口。例如，运行脚本时可以避免弹出黑色命令行窗口。" }
+        // TODO(l10n)
+        let browse = { (Localization.literal "Browse…") with zh="浏览…"; ja="参照…"; ar="استعراض…"; ko="찾아보기…" }
+        // TODO(l10n)
+        let chooseProgram = { (Localization.literal "Choose a program") with zh="选择程序"; ja="プログラムを選択"; ar="اختر برنامجًا"; ko="프로그램 선택" }
+        // TODO(l10n)
+        let executableFiles = { (Localization.literal "Programs (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|All files (*.*)|*.*") with zh="程序 (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|所有文件 (*.*)|*.*"; ja="プログラム (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|すべてのファイル (*.*)|*.*"; ar="البرامج (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|كل الملفات (*.*)|*.*"; ko="프로그램 (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|모든 파일 (*.*)|*.*" }
         let name = { en="Name (optional)"; zh="名称（可选）"; zhHant="名稱（可選）";
                      es="Nombre (opcional)";
                      fr="Nom (facultatif)";
@@ -11176,22 +11274,22 @@ module Strings =
                     th="เพิ่ม";
                     uk="Додати";
                     ja="追加"; ar="إضافة"; ko="추가" }
-        let needGesture = { en="Pick a gesture above, or draw one in the box."; zh="先在上面选一个手势，或者在框里划一个。"; zhHant="先在上面選一個手勢，或在框裡畫一個。";
-                            es="Elige un gesto arriba o dibuja uno en el recuadro.";
-                            fr="Choisissez un geste ci-dessus ou dessinez-en un dans le cadre.";
-                            de="Wählen Sie oben eine Geste aus oder zeichnen Sie eine in das Feld.";
-                            pt="Escolha um gesto acima ou desenhe um na caixa.";
-                            it="Scegli un gesto qui sopra oppure disegnane uno nel riquadro.";
-                            ru="Выберите жест выше или нарисуйте его в поле.";
-                            hi="ऊपर से कोई जेस्चर चुनें या बॉक्स में एक बनाएँ।";
-                            id="Pilih gestur di atas, atau gambar satu di dalam kotak.";
-                            vi="Chọn một cử chỉ ở trên hoặc vẽ một cử chỉ vào ô.";
-                            tr="Yukarıdan bir hareket seçin veya kutunun içine bir hareket çizin.";
-                            pl="Wybierz gest powyżej lub narysuj go w polu.";
-                            nl="Kies hierboven een gebaar of teken er een in het vak.";
-                            th="เลือกท่าทางด้านบน หรือวาดท่าทางลงในกล่อง";
-                            uk="Виберіть жест вище або намалюйте його в полі.";
-                            ja="上でジェスチャーを選ぶか、枠内に描いてください。"; ar="اختر إيماءة أعلاه، أو ارسم واحدة داخل المربع."; ko="위에서 제스처를 선택하거나 상자에 그리세요." }
+        let needGesture = { en="Pick a gesture above."; zh="先在上面选一个手势。"; zhHant="先在上面選一個手勢。";
+                            es="Elige un gesto arriba.";
+                            fr="Choisissez un geste ci-dessus.";
+                            de="Wählen Sie oben eine Geste aus.";
+                            pt="Escolha um gesto acima.";
+                            it="Scegli un gesto qui sopra.";
+                            ru="Выберите жест выше.";
+                            hi="ऊपर से कोई जेस्चर चुनें।";
+                            id="Pilih gestur di atas.";
+                            vi="Chọn một cử chỉ ở trên.";
+                            tr="Yukarıdan bir hareket seçin.";
+                            pl="Wybierz gest powyżej.";
+                            nl="Kies hierboven een gebaar.";
+                            th="เลือกท่าทางด้านบน";
+                            uk="Виберіть жест вище.";
+                            ja="上のジェスチャーを選んでください。"; ar="اختر إيماءة أعلاه."; ko="위에서 제스처를 선택하세요." }
         let needCommand = { en="Choose the command to run."; zh="选择要执行的命令。"; zhHant="選擇要執行的命令。";
                             es="Elige el comando que deseas ejecutar.";
                             fr="Choisissez la commande à exécuter.";
@@ -11224,6 +11322,45 @@ module Strings =
                          th="คลิกที่กล่องปุ่มลัดแล้วกดปุ่มที่ต้องการส่ง";
                          uk="Натисніть поле сполучення клавіш і натисніть потрібні клавіші.";
                          ja="ショートカット欄をクリックして、送るキーを押してください。"; ar="انقر مربع الاختصار واضغط المفاتيح المطلوب إرسالها."; ko="단축키 상자를 클릭하고 보낼 키를 누르세요." }
+        // TODO(l10n)
+        let needTarget = { (Localization.literal "Enter a program path, script or command to run.") with zh="请输入要运行的程序路径、脚本或命令。"; ja="実行するプログラムのパス、スクリプト、またはコマンドを入力してください。"; ar="أدخل مسار برنامج أو سكربت أو أمر لتشغيله."; ko="실행할 프로그램 경로, 스크립트 또는 명령을 입력하세요." }
+        // Edge scroll & screen corners.
+        // TODO(l10n)
+        let edgeTop = { (Localization.literal "Top edge") with zh="屏幕上边缘"; ja="画面の上端"; ar="الحافة العلوية"; ko="위쪽 가장자리" }
+        // TODO(l10n)
+        let edgeBottom = { (Localization.literal "Bottom edge") with zh="屏幕下边缘"; ja="画面の下端"; ar="الحافة السفلية"; ko="아래쪽 가장자리" }
+        // TODO(l10n)
+        let edgeLeft = { (Localization.literal "Left edge") with zh="屏幕左边缘"; ja="画面の左端"; ar="الحافة اليسرى"; ko="왼쪽 가장자리" }
+        // TODO(l10n)
+        let edgeRight = { (Localization.literal "Right edge") with zh="屏幕右边缘"; ja="画面の右端"; ar="الحافة اليمنى"; ko="오른쪽 가장자리" }
+        // TODO(l10n)
+        let scrollUp = { (Localization.literal "Scroll up") with zh="向上滚"; ja="上スクロール"; ar="تمرير لأعلى"; ko="위로 스크롤" }
+        // TODO(l10n)
+        let scrollDown = { (Localization.literal "Scroll down") with zh="向下滚"; ja="下スクロール"; ar="تمرير لأسفل"; ko="아래로 스크롤" }
+        // TODO(l10n)
+        let cornerTopLeft = { (Localization.literal "Top-left corner") with zh="左上角"; ja="左上隅"; ar="الزاوية العلوية اليسرى"; ko="왼쪽 위 모서리" }
+        // TODO(l10n)
+        let cornerTopRight = { (Localization.literal "Top-right corner") with zh="右上角"; ja="右上隅"; ar="الزاوية العلوية اليمنى"; ko="오른쪽 위 모서리" }
+        // TODO(l10n)
+        let cornerBottomLeft = { (Localization.literal "Bottom-left corner") with zh="左下角"; ja="左下隅"; ar="الزاوية السفلية اليسرى"; ko="왼쪽 아래 모서리" }
+        // TODO(l10n)
+        let cornerBottomRight = { (Localization.literal "Bottom-right corner") with zh="右下角"; ja="右下隅"; ar="الزاوية السفلية اليمنى"; ko="오른쪽 아래 모서리" }
+        // TODO(l10n)
+        let chooseAction = { (Localization.literal "Choose action") with zh="选择动作"; ja="動作を選択"; ar="اختر إجراءً"; ko="동작 선택" }
+        // TODO(l10n)
+        let noAction = { (Localization.literal "None") with zh="无"; ja="なし"; ar="لا شيء"; ko="없음" }
+        // TODO(l10n)
+        let removeAction = { (Localization.literal "Remove action") with zh="移除动作"; ja="動作を削除"; ar="إزالة الإجراء"; ko="동작 제거" }
+        // TODO(l10n)
+        let customCommandsHeading = { (Localization.literal "Custom programs and commands") with zh="自定义程序与命令"; ja="カスタムプログラムとコマンド"; ar="برامج وأوامر مخصصة"; ko="사용자 지정 프로그램 및 명령" }
+        // TODO(l10n)
+        let customCommandsNote = { (Localization.literal "Launch apps, scripts or system tools with a shortcut, the command palette or a gesture.") with zh="通过快捷键、命令面板或鼠标手势直接启动常用程序、脚本或系统工具。"; ja="ショートカット、コマンドパレット、ジェスチャーからアプリやスクリプトを起動します。"; ar="شغّل التطبيقات أو السكربتات أو أدوات النظام عبر اختصار أو لوحة الأوامر أو إيماءة."; ko="단축키, 명령 팔레트 또는 제스처로 앱, 스크립트, 시스템 도구를 실행합니다." }
+        // TODO(l10n)
+        let addCustomCommand = { (Localization.literal "Add program or command") with zh="添加程序或命令"; ja="プログラムまたはコマンドを追加"; ar="إضافة برنامج أو أمر"; ko="프로그램 또는 명령 추가" }
+        // TODO(l10n)
+        let editCustomCommand = { (Localization.literal "Edit program or command") with zh="编辑程序或命令"; ja="プログラムまたはコマンドを編集"; ar="تعديل برنامج أو أمر"; ko="프로그램 또는 명령 편집" }
+        // TODO(l10n)
+        let customCommandsEmpty = { (Localization.literal "No custom programs or commands yet.") with zh="还没有自定义程序或命令。"; ja="カスタムプログラムやコマンドはまだありません。"; ar="لا توجد برامج أو أوامر مخصصة بعد."; ko="아직 사용자 지정 프로그램이나 명령이 없습니다." }
 
     module AppRules =
         let addApplication ={ en="Add application"; zh="添加应用"; zhHant="新增應用程式";

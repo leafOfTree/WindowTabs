@@ -2,16 +2,16 @@ namespace Bemo
 open System
 open Bemo.Json
 
-/// What a gesture does: a WindowTabs command by id, or keys sent to the window it was drawn over,
-/// one after another in the hotkey control's encoding, under a name of the user's (empty for the
-/// keys' own names).
+/// What a gesture does: a WindowTabs command by id, keys sent to the window it was drawn over,
+/// one after another in the hotkey control's encoding, or an external program/command to run,
+/// under a name of the user's (empty for the keys' or target's own name).
 type GestureAction =
     | GestureCommand of string
     | GestureKeys of codes:int list * name:string
+    | GestureRun of target:string * args:string * hidden:bool * name:string
 
-/// A gesture, written as the directions it is drawn in ("U", "D", "L", "R"; one or two), and what
-/// it does.
-type GestureBinding = { gesture:string; action:GestureAction }
+/// A direction code or a stable freehand ID, its normalized examples and the action to run.
+type GestureBinding = { gesture:string; samples:GestureSample list; action:GestureAction }
 
 /// An app's own gestures, by executable, over the ones every app has. Switched off, the app keeps
 /// the right button to itself, the gestures every app has included.
@@ -41,10 +41,10 @@ module MouseGestures =
     let arrow direction = match direction with 'U' -> "↑" | 'D' -> "↓" | 'L' -> "←" | _ -> "→"
     let arrows (gesture:string) = String.Join("",gesture |> Seq.map arrow)
     let defaults = [
-        { gesture="UL"; action=GestureCommand "previous-tab" }
-        { gesture="UR"; action=GestureCommand "next-tab" }
-        { gesture="DR"; action=GestureCommand "close-tab" }
-        { gesture="U"; action=GestureCommand "search-tabs" } ]
+        { samples=[]; gesture="UL"; action=GestureCommand "previous-tab" }
+        { samples=[]; gesture="UR"; action=GestureCommand "next-tab" }
+        { samples=[]; gesture="DR"; action=GestureCommand "close-tab" }
+        { samples=[]; gesture="U"; action=GestureCommand "search-tabs" } ]
     let empty = { everywhere=defaults; everywhereEnabled=true; apps=[]; dismissed=[] }
 
     /// Runs the same way next to each other as one, their lengths added.
@@ -108,6 +108,36 @@ module MouseGestures =
         | found ->
             found |> Option.bind(fun app -> app.bindings |> List.tryFind(fun binding -> binding.gesture=gesture))
             |> Option.orElse (everywhereInUse table |> List.tryFind(fun binding -> binding.gesture=gesture))
+    let effective table path =
+        match appFor table path with
+        | Some app when not app.enabled -> []
+        | Some app -> app.bindings @ everywhereInUse table |> List.distinctBy(fun binding -> binding.gesture)
+        | None -> everywhereInUse table
+
+    let ranked bindings direction sample =
+        bindings |> List.choose(fun binding ->
+            let examples =
+                if binding.samples.IsEmpty && direction=Gesture binding.gesture then
+                    FreehandGesture.directionSample binding.gesture sample |> Option.toList
+                else binding.samples
+            match examples with
+            | [] -> None
+            | _ -> Some(examples |> List.map(FreehandGesture.distance sample) |> List.min,binding))
+        |> List.sortBy fst
+
+    let meetsSimilarity minimum distance = distance<=float (100-minimum)/100.0
+    let recognize minimum bindings scale points =
+        let direction = read scale points
+        if bindings |> List.forall(fun binding -> binding.samples.IsEmpty) then direction else
+        match FreehandGesture.sample scale points with
+        | None -> NoGesture
+        | Some sample ->
+            match ranked bindings direction sample with
+            | (best,_)::(second,_)::_ when meetsSimilarity minimum best && second-best<0.035 -> Unrecognized
+            | (best,binding)::_ when meetsSimilarity minimum best -> Gesture binding.gesture
+            // The direction reader already rejects scribbles and supports rounded or uneven turns.
+            | _ -> direction
+
     /// Where a stroke drawn so far can still go over an app: the gestures of two strokes that start
     /// with it and do something there.
     let continuations table path (gesture:string) =
@@ -145,13 +175,18 @@ module MouseGestures =
         | Some bindings when (appFor table path).IsNone && not (table.dismissed |> List.exists(AppIdentity.same path)) -> Some(addApp table path bindings)
         | _ -> None
 
-    let private readBinding (item:JToken) =
+    let readAction (item:JToken) =
         try
-            let gesture = item.Value<string>("gesture")
-            if isNull gesture || not (List.contains gesture all) then None
-            else
-                match item.Value<string>("command") with
-                | null ->
+            match item.Value<string>("command") with
+            | command when not (String.IsNullOrEmpty command) -> Some(GestureCommand command)
+            | _ ->
+                match item.Value<string>("run") with
+                | target when not (String.IsNullOrWhiteSpace target) ->
+                    let args = match item.Value<string>("args") with null -> "" | value -> value
+                    let hidden = match item.["hidden"] with null -> false | _ -> item.Value<bool>("hidden")
+                    let name = match item.Value<string>("name") with null -> "" | value -> value
+                    Some(GestureRun(target,args,hidden,name))
+                | _ ->
                     let name = item.Value<string>("name")
                     // One key as a number, as before there could be more; several as a list.
                     let codes =
@@ -159,20 +194,53 @@ module MouseGestures =
                         | :? JArray as codes -> codes |> Seq.map(fun code -> code.ToObject<int>()) |> List.ofSeq
                         | null -> []
                         | code -> [code.ToObject<int>()]
+                    // Older recordings could append the menu mask after an Alt or Win chord.
+                    let codes = codes |> List.filter (AltMenuMask.isMaskKey >> not)
                     if codes.IsEmpty || List.contains 0 codes then None
-                    else Some { gesture=gesture; action=GestureKeys(codes,(if isNull name then "" else name)) }
-                | command -> Some { gesture=gesture; action=GestureCommand command }
+                    else Some(GestureKeys(codes,(if isNull name then "" else name)))
+        with _ -> None
+    let writeActionProps (action:GestureAction) =
+        match action with
+        | GestureCommand command -> [JProperty("command",command)]
+        | GestureKeys(codes,name) ->
+            let keys = match codes with [code] -> box code | _ -> box (JArray(codes |> List.map(fun code -> box (JValue(int64 code))) |> Array.ofList))
+            [JProperty("keys",keys);JProperty("name",name)]
+        | GestureRun(target,args,hidden,name) ->
+            [JProperty("run",target);JProperty("args",args);JProperty("hidden",hidden);JProperty("name",name)]
+    let writeAction (action:GestureAction) =
+        let obj = JObject()
+        for prop in writeActionProps action do obj.Add(prop)
+        obj
+    let private readBinding (item:JToken) =
+        try
+            let gesture = item.Value<string>("gesture")
+            let samples =
+                match item.["samples"] with
+                | :? JArray as examples ->
+                    let valid (v:JToken) = v.Type=JTokenType.Integer && abs (v.ToObject<float>())<=1000.0
+                    examples |> Seq.choose(function
+                        | :? JArray as coords when coords.Count=2*FreehandGesture.count && Seq.forall valid coords ->
+                            let values = coords |> Seq.map(fun v -> v.ToObject<int>()) |> Array.ofSeq
+                            let sample = Array.init FreehandGesture.count (fun i -> values.[2*i],values.[2*i+1])
+                            if Array.distinct sample |> Array.length>1 then Some sample else None
+                        | _ -> None) |> List.ofSeq
+                | _ -> []
+            if List.contains gesture all then readAction item |> Option.map(fun action -> { gesture=gesture; samples=[]; action=action })
+            elif not (isNull gesture) && gesture.StartsWith("free:") && not samples.IsEmpty then
+                readAction item |> Option.map(fun action -> { gesture=gesture; samples=samples; action=action })
+            else None
         with _ -> None
     let private readBindings (token:JToken) =
         match token with
         | :? JArray as items -> items |> Seq.choose readBinding |> Seq.distinctBy(fun binding -> binding.gesture) |> List.ofSeq
         | _ -> []
     let private writeBinding (binding:GestureBinding) =
-        match binding.action with
-        | GestureCommand command -> JObject(JProperty("gesture",binding.gesture),JProperty("command",command))
-        | GestureKeys(codes,name) ->
-            let keys = match codes with [code] -> box code | _ -> box (JArray(codes |> List.map(fun code -> box (JValue(int64 code))) |> Array.ofList))
-            JObject(JProperty("gesture",binding.gesture),JProperty("keys",keys),JProperty("name",name))
+        let obj = JObject(JProperty("gesture",binding.gesture))
+        if not binding.samples.IsEmpty then
+            obj.["samples"] <- JArray(binding.samples |> List.map(fun sample ->
+                JArray(sample |> Array.collect(fun (x,y) -> [|box x;box y|])) :> JToken))
+        for prop in writeActionProps binding.action do obj.Add(prop)
+        obj
     /// The table as kept in the settings file; missing, the gestures every app starts with.
     let readTable (token:JToken) =
         match token with

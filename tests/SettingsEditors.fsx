@@ -528,6 +528,9 @@ let main() =
         member _.setWindowShortcut shortcut =
             windowKeys.Value <- WindowShortcuts.set windowKeys.Value shortcut
             true
+        member _.customCommands() = [{ id="demo"; name="Demo"; target="demo.exe"; args=""; hidden=false; code=0 }]
+        member _.saveCustomCommand command = command.code<>rejected
+        member _.deleteCustomCommand _ = ()
         member _.groupShortcuts() = groupKeys.Value
         member _.setGroupShortcut shortcut =
             groupKeys.Value <- GroupShortcuts.set groupKeys.Value shortcut
@@ -549,6 +552,14 @@ let main() =
         let restoreButton = form.Controls.Find("restore-shortcuts",true).[0] :?> Button
         Application.DoEvents()
         let next = view.control.Controls.Find("next-tab",true).[0] :?> SettingsShortcutInput
+        let customCard = form.Controls.Find("custom-commands",true).[0]
+        let rec shortcutBox (parent:Control) =
+            parent.Controls |> Seq.cast<Control> |> Seq.tryPick(function :? SettingsShortcutInput as box -> Some box | child -> shortcutBox child)
+        let custom = (shortcutBox customCard).Value
+        custom.StartRecording()
+        command custom (Keys.Control ||| Keys.B) |> ignore
+        assertTrue (custom.Shortcut=0 && custom.ShowsMessage && custom.Message=Some(tr Strings.Shortcuts.inUse))
+                   "The custom command did not show why Windows refused its shortcut"
         // The palette and the window search lead the page on a card of their own, listed once,
         // the palette first.
         do

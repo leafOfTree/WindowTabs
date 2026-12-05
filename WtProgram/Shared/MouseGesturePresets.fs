@@ -6,7 +6,7 @@ open System
 module MouseGesturePresets =
     /// Alt+Left, Alt+Right, Alt+Up, Ctrl+W and F5 in the hotkey control's encoding.
     let altLeft,altRight,altUp,ctrlW,f5 = 0x0C25,0x0C27,0x0C26,0x0257,0x74
-    let private keys gesture code = { gesture=gesture; action=GestureKeys([code],"") }
+    let private keys gesture code = { samples=[]; gesture=gesture; action=GestureKeys([code],"") }
     let browser = [keys "L" altLeft; keys "R" altRight; keys "DR" ctrlW; keys "UD" f5]
     /// Refresh as in a browser: up and back down.
     let explorer = [keys "L" altLeft; keys "R" altRight; keys "U" altUp; keys "UD" f5]
