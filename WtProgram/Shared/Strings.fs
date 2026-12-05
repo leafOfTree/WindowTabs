@@ -11224,6 +11224,9 @@ module Strings =
         let programArgs = { (Localization.literal "Arguments (optional)") with zh="参数（可选）"; ja="引数 (省略可)"; ar="المعاملات (اختياري)"; ko="인수(선택 사항)" }
         // TODO(l10n)
         let runHidden = { (Localization.literal "Run hidden") with zh="后台静默运行"; ja="非表示で実行"; ar="تشغيل في الخلفية"; ko="숨겨서 실행" }
+        // TODO(l10n): translate the startup-window hint.
+        let runHiddenHelp = { (Localization.literal "Hide the program’s startup window. For example, a script can run without flashing a console window.") with
+                                zh="隐藏程序的启动窗口。例如，运行脚本时可以避免弹出黑色命令行窗口。" }
         // TODO(l10n)
         let browse = { (Localization.literal "Browse…") with zh="浏览…"; ja="参照…"; ar="استعراض…"; ko="찾아보기…" }
         // TODO(l10n)

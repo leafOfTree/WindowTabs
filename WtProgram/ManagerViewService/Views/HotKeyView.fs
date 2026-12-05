@@ -17,9 +17,7 @@ type CustomCommandDialog(?editing:CustomCommand) as this =
     let argsInput = new SettingsTextInput(argsBox,Width=width)
     let nameBox = new TextBox(Font=SettingsUi.bodyFont(),AccessibleName=tr Strings.MouseGestures.name)
     let nameInput = new SettingsTextInput(nameBox,Width=width)
-    let hiddenToggle = new SettingsToggle(AccessibleName=tr Strings.MouseGestures.runHidden,Margin=Padding(0,0,Dpi.scale 8,0))
-    let hiddenLabel = new Label(Text=tr Strings.MouseGestures.runHidden,AutoSize=true,UseMnemonic=false,Cursor=Cursors.Hand,Margin=Padding(0,Dpi.scale 2,0,0))
-    let hiddenRow = new FlowLayoutPanel(AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,WrapContents=false,Margin=Padding(0,Dpi.scale 10,0,0))
+    let hiddenRow,hiddenToggle = SettingsUi.runHiddenRow()
     let problem = new Label(AutoSize=false,UseMnemonic=false,Margin=Padding(0,Dpi.scale 8,0,0))
     let save = SettingsUi.button (tr (if editing.IsSome then Strings.Common.save else Strings.MouseGestures.add))
     let cancel = SettingsUi.button (tr Strings.Common.cancel)
@@ -34,9 +32,6 @@ type CustomCommandDialog(?editing:CustomCommand) as this =
         this.StartPosition <- FormStartPosition.CenterParent
         this.AutoSize <- true
         this.AutoSizeMode <- AutoSizeMode.GrowAndShrink
-        hiddenLabel.Click.Add(fun _ -> hiddenToggle.Checked <- not hiddenToggle.Checked)
-        hiddenRow.Controls.Add(hiddenToggle)
-        hiddenRow.Controls.Add(hiddenLabel)
         let targetRow = new TableLayoutPanel(ColumnCount=2,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Margin=Padding.Empty)
         targetRow.ColumnStyles.Add(ColumnStyle(SizeType.Percent,100.0f)) |> ignore
         targetRow.ColumnStyles.Add(ColumnStyle(SizeType.AutoSize)) |> ignore

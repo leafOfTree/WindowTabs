@@ -32,6 +32,42 @@ module GestureUi =
         combo.PromptFirst <- true
         combo.SelectedIndex <- 0
         commands,combo
+    let programFields width (target:Control) (browse:Button) (nameInput:Control) (hiddenRow:Control) (args:Control) =
+        let stretch = AnchorStyles.Left ||| AnchorStyles.Right
+        let label caption =
+            new Label(Text=tr caption,AutoSize=true,UseMnemonic=false,Tag="muted",Anchor=AnchorStyles.Left,Margin=Padding.Empty)
+        let pair (left:Control) (right:Control) flexibleColumn =
+            let row = new TableLayoutPanel(ColumnCount=2,RowCount=1,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Margin=Padding.Empty,Anchor=stretch)
+            for column in 0..1 do
+                let style = if column=flexibleColumn then ColumnStyle(SizeType.Percent,100.0f) else ColumnStyle(SizeType.AutoSize)
+                row.ColumnStyles.Add(style) |> ignore
+            left.Margin <- Padding(0,0,Dpi.scale 6,0)
+            right.Margin <- Padding.Empty
+            row.Controls.Add(left,0,0)
+            row.Controls.Add(right,1,0)
+            row
+        let fields = new TableLayoutPanel(ColumnCount=2,RowCount=4,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,
+                                          MinimumSize=Size(width,0),MaximumSize=Size(width,0),Margin=Padding.Empty)
+        fields.ColumnStyles.Add(ColumnStyle(SizeType.Percent,100.0f)) |> ignore
+        fields.ColumnStyles.Add(ColumnStyle(SizeType.AutoSize)) |> ignore
+        target.Anchor <- stretch
+        nameInput.Anchor <- stretch
+        args.Anchor <- stretch
+        browse.MinimumSize <- Size(Dpi.scale 72,target.Height)
+        let title = label Strings.MouseGestures.programTarget
+        title.Margin <- Padding(0,0,0,Dpi.scale 4)
+        let path = pair target browse 0
+        let name = pair (label Strings.MouseGestures.name) nameInput 1
+        let arguments = pair (label Strings.MouseGestures.programArgs) args 1
+        name.Margin <- Padding(0,Dpi.scale 6,Dpi.scale 10,0)
+        arguments.Margin <- Padding(0,Dpi.scale 6,0,0)
+        fields.Controls.Add(title,0,0)
+        fields.Controls.Add(path,0,1)
+        fields.Controls.Add(name,0,2)
+        fields.Controls.Add(hiddenRow,1,2)
+        fields.Controls.Add(arguments,0,3)
+        for control in [title :> Control;path :> Control;arguments :> Control] do fields.SetColumnSpan(control,2)
+        fields
     /// With the system's animations off, the pictures stand still, whole.
     let animate() = SystemInformation.UIEffectsEnabled
     let private names = Collections.Generic.Dictionary<string,string>(StringComparer.OrdinalIgnoreCase)
@@ -642,9 +678,8 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
     let argsInput = new SettingsTextInput(argsBox,Width=Dpi.scale 140)
     let runNameBox = new TextBox(Font=SettingsUi.bodyFont(),AccessibleName=tr Strings.MouseGestures.name)
     let runNameInput = new SettingsTextInput(runNameBox,Width=Dpi.scale 180)
-    let hiddenToggle = new SettingsToggle(AccessibleName=tr Strings.MouseGestures.runHidden,Margin=Padding(0,Dpi.scale 6,Dpi.scale 8,0))
-    let hiddenLabel = new Label(Text=tr Strings.MouseGestures.runHidden,AutoSize=true,UseMnemonic=false,Cursor=Cursors.Hand,Margin=Padding(0,Dpi.scale 8,0,0))
-    let runRow = new TableLayoutPanel(ColumnCount=2,RowCount=3,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Margin=Padding.Empty)
+    let hiddenRow,hiddenToggle = SettingsUi.runHiddenRow()
+    let runRow = GestureUi.programFields grid.Width targetInput browseBtn runNameInput hiddenRow argsInput
     /// The command list, keys row, or run row, in one place as tall as the tallest, so the buttons
     /// stay put as the kind changes.
     let actionArea = new Panel(Margin=Padding(0,Dpi.scale 8,0,0))
@@ -731,44 +766,6 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
         keysRow.ColumnStyles.Add(ColumnStyle(SizeType.Percent,100.0f)) |> ignore
         nameInput.Anchor <- AnchorStyles.Left ||| AnchorStyles.Right
         nameBox.Text <- ""
-        // Compact two-row program layout: (Target + Browse | Args) above (Name | Run hidden switch).
-        hiddenLabel.Click.Add(fun _ -> hiddenToggle.Checked <- not hiddenToggle.Checked)
-        let targetBar = new TableLayoutPanel(ColumnCount=2,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Margin=Padding(0,0,Dpi.scale 10,0),Anchor=(AnchorStyles.Left ||| AnchorStyles.Right))
-        targetBar.ColumnStyles.Add(ColumnStyle(SizeType.Percent,100.0f)) |> ignore
-        targetBar.ColumnStyles.Add(ColumnStyle(SizeType.AutoSize)) |> ignore
-        targetInput.Anchor <- AnchorStyles.Left ||| AnchorStyles.Right
-        targetInput.Margin <- Padding(0,0,Dpi.scale 6,0)
-        browseBtn.Margin <- Padding.Empty
-        browseBtn.MinimumSize <- Size(Dpi.scale 72,targetInput.Height)
-        targetBar.Controls.Add(targetInput,0,0)
-        targetBar.Controls.Add(browseBtn,1,0)
-        argsInput.Anchor <- AnchorStyles.Left ||| AnchorStyles.Right
-        argsInput.Margin <- Padding.Empty
-        let hiddenFlow = new FlowLayoutPanel(AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,WrapContents=false,Margin=Padding(0,Dpi.scale 6,0,0),Anchor=AnchorStyles.Left)
-        hiddenFlow.Controls.Add(hiddenToggle)
-        hiddenFlow.Controls.Add(hiddenLabel)
-        let nameFlow = new TableLayoutPanel(ColumnCount=2,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Margin=Padding(0,Dpi.scale 6,Dpi.scale 10,0),Anchor=(AnchorStyles.Left ||| AnchorStyles.Right))
-        nameFlow.ColumnStyles.Add(ColumnStyle(SizeType.AutoSize)) |> ignore
-        nameFlow.ColumnStyles.Add(ColumnStyle(SizeType.Percent,100.0f)) |> ignore
-        let nameLbl = new Label(Text=tr Strings.MouseGestures.name,AutoSize=true,UseMnemonic=false,Tag="muted",Anchor=AnchorStyles.Left,Margin=Padding(0,0,Dpi.scale 8,0))
-        runNameInput.Anchor <- AnchorStyles.Left ||| AnchorStyles.Right
-        runNameInput.Margin <- Padding.Empty
-        nameFlow.Controls.Add(nameLbl,0,0)
-        nameFlow.Controls.Add(runNameInput,1,0)
-        let targetLbl = label (tr Strings.MouseGestures.programTarget) true
-        targetLbl.Margin <- Padding(0,0,0,Dpi.scale 4)
-        let argsLbl = label (tr Strings.MouseGestures.programArgs) true
-        argsLbl.Margin <- Padding(0,0,0,Dpi.scale 4)
-        runRow.MinimumSize <- Size(width,0)
-        runRow.MaximumSize <- Size(width,0)
-        runRow.ColumnStyles.Add(ColumnStyle(SizeType.Percent,62.0f)) |> ignore
-        runRow.ColumnStyles.Add(ColumnStyle(SizeType.Percent,38.0f)) |> ignore
-        runRow.Controls.Add(targetLbl,0,0)
-        runRow.Controls.Add(argsLbl,1,0)
-        runRow.Controls.Add(targetBar,0,1)
-        runRow.Controls.Add(argsInput,1,1)
-        runRow.Controls.Add(nameFlow,0,2)
-        runRow.Controls.Add(hiddenFlow,1,2)
         command.Location <- Point.Empty
         keysRow.Location <- Point.Empty
         runRow.Location <- Point.Empty
@@ -1394,9 +1391,8 @@ type GestureActionDialog(title:string, ?initial:GestureAction) as this =
     let argsInput = new SettingsTextInput(argsBox,Width=Dpi.scale 140)
     let runNameBox = new TextBox(Font=SettingsUi.bodyFont(),AccessibleName=tr Strings.MouseGestures.name)
     let runNameInput = new SettingsTextInput(runNameBox,Width=Dpi.scale 180)
-    let hiddenToggle = new SettingsToggle(AccessibleName=tr Strings.MouseGestures.runHidden,Margin=Padding(0,Dpi.scale 6,Dpi.scale 8,0))
-    let hiddenLabel = new Label(Text=tr Strings.MouseGestures.runHidden,AutoSize=true,UseMnemonic=false,Cursor=Cursors.Hand,Margin=Padding(0,Dpi.scale 8,0,0))
-    let runRow = new TableLayoutPanel(ColumnCount=2,RowCount=3,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Margin=Padding.Empty)
+    let hiddenRow,hiddenToggle = SettingsUi.runHiddenRow()
+    let runRow = GestureUi.programFields width targetInput browseBtn runNameInput hiddenRow argsInput
     let actionArea = new Panel(Margin=Padding(0,Dpi.scale 8,0,0))
     let problem = new Label(AutoSize=false,UseMnemonic=false,Margin=Padding(0,Dpi.scale 8,0,0))
     let save = SettingsUi.button (tr Strings.Common.save)
@@ -1437,43 +1433,6 @@ type GestureActionDialog(title:string, ?initial:GestureAction) as this =
         keysRow.ColumnStyles.Add(ColumnStyle(SizeType.AutoSize)) |> ignore
         keysRow.ColumnStyles.Add(ColumnStyle(SizeType.Percent,100.0f)) |> ignore
         nameInput.Anchor <- AnchorStyles.Left ||| AnchorStyles.Right
-        hiddenLabel.Click.Add(fun _ -> hiddenToggle.Checked <- not hiddenToggle.Checked)
-        let targetBar = new TableLayoutPanel(ColumnCount=2,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Margin=Padding(0,0,Dpi.scale 10,0),Anchor=(AnchorStyles.Left ||| AnchorStyles.Right))
-        targetBar.ColumnStyles.Add(ColumnStyle(SizeType.Percent,100.0f)) |> ignore
-        targetBar.ColumnStyles.Add(ColumnStyle(SizeType.AutoSize)) |> ignore
-        targetInput.Anchor <- AnchorStyles.Left ||| AnchorStyles.Right
-        targetInput.Margin <- Padding(0,0,Dpi.scale 6,0)
-        browseBtn.Margin <- Padding.Empty
-        browseBtn.MinimumSize <- Size(Dpi.scale 72,targetInput.Height)
-        targetBar.Controls.Add(targetInput,0,0)
-        targetBar.Controls.Add(browseBtn,1,0)
-        argsInput.Anchor <- AnchorStyles.Left ||| AnchorStyles.Right
-        argsInput.Margin <- Padding.Empty
-        let hiddenFlow = new FlowLayoutPanel(AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,WrapContents=false,Margin=Padding(0,Dpi.scale 6,0,0),Anchor=AnchorStyles.Left)
-        hiddenFlow.Controls.Add(hiddenToggle)
-        hiddenFlow.Controls.Add(hiddenLabel)
-        let nameFlow = new TableLayoutPanel(ColumnCount=2,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Margin=Padding(0,Dpi.scale 6,Dpi.scale 10,0),Anchor=(AnchorStyles.Left ||| AnchorStyles.Right))
-        nameFlow.ColumnStyles.Add(ColumnStyle(SizeType.AutoSize)) |> ignore
-        nameFlow.ColumnStyles.Add(ColumnStyle(SizeType.Percent,100.0f)) |> ignore
-        let nameLbl = new Label(Text=tr Strings.MouseGestures.name,AutoSize=true,UseMnemonic=false,Tag="muted",Anchor=AnchorStyles.Left,Margin=Padding(0,0,Dpi.scale 8,0))
-        runNameInput.Anchor <- AnchorStyles.Left ||| AnchorStyles.Right
-        runNameInput.Margin <- Padding.Empty
-        nameFlow.Controls.Add(nameLbl,0,0)
-        nameFlow.Controls.Add(runNameInput,1,0)
-        let targetLbl = label (tr Strings.MouseGestures.programTarget)
-        targetLbl.Margin <- Padding(0,0,0,Dpi.scale 4)
-        let argsLbl = label (tr Strings.MouseGestures.programArgs)
-        argsLbl.Margin <- Padding(0,0,0,Dpi.scale 4)
-        runRow.MinimumSize <- Size(width,0)
-        runRow.MaximumSize <- Size(width,0)
-        runRow.ColumnStyles.Add(ColumnStyle(SizeType.Percent,62.0f)) |> ignore
-        runRow.ColumnStyles.Add(ColumnStyle(SizeType.Percent,38.0f)) |> ignore
-        runRow.Controls.Add(targetLbl,0,0)
-        runRow.Controls.Add(argsLbl,1,0)
-        runRow.Controls.Add(targetBar,0,1)
-        runRow.Controls.Add(argsInput,1,1)
-        runRow.Controls.Add(nameFlow,0,2)
-        runRow.Controls.Add(hiddenFlow,1,2)
         command.Location <- Point.Empty
         keysRow.Location <- Point.Empty
         runRow.Location <- Point.Empty

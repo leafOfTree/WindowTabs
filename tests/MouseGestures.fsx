@@ -879,6 +879,29 @@ let main() =
             dialog.Kind.SelectedIndex <- 2
             pump 50
             check (placed()=first) (sprintf "Picking Run program moved the dialog from %A to %A" first (placed()))
+            let rec visibleChildren (parent:Control) = seq {
+                for child in parent.Controls |> Seq.cast<Control> |> Seq.filter(fun c -> c.Visible) do
+                    yield child
+                    yield! visibleChildren child }
+            let fields = visibleChildren dialog |> Seq.toList
+            let field caption = fields |> List.find(fun c -> c :? TextBox && c.AccessibleName=tr caption)
+            let bounds (control:Control) = control.RectangleToScreen(control.ClientRectangle)
+            let target = bounds (field Strings.MouseGestures.programTarget).Parent
+            let args = bounds (field Strings.MouseGestures.programArgs).Parent
+            let browse = fields |> List.find(fun c -> c :? Button && c.Text=tr Strings.MouseGestures.browse) |> bounds
+            let toggle = fields |> List.find(fun c -> c :? SettingsToggle && c.AccessibleName=tr Strings.MouseGestures.runHidden)
+            let help = fields |> List.find(fun c -> c :? SettingsHelpButton && c.Parent=toggle.Parent)
+            check (target.Right<=browse.Left && args.Top>=(bounds toggle).Bottom && args.Top>=target.Bottom && args.Right=browse.Right)
+                  "The target and Browse did not share the full row above the optional arguments"
+            check (help.AccessibleDescription=tr Strings.MouseGestures.runHiddenHelp && toggle.AccessibleDescription=help.AccessibleDescription)
+                  "Run hidden did not explain the startup window beside the switch"
+            render dialog ("mouse-gestures-run-program-"+name)
+            let label = toggle.Parent.Controls |> Seq.cast<Control> |> Seq.find(fun c -> c :? Label)
+            for control in [toggle;label;help] do
+                typeof<Control>.GetMethod("OnMouseEnter",Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic).Invoke(control,[|EventArgs.Empty|]) |> ignore
+                let popup = Application.OpenForms |> Seq.cast<Form> |> Seq.tryFind(fun f -> f.GetType().Name="SettingsHelpPopup" && f.Visible)
+                check popup.IsSome "Pointing at the Run hidden setting did not show its hint"
+                popup.Value.Hide()
             dialog.Kind.SelectedIndex <- 1
             pump 50
             render dialog ("mouse-gestures-dialog-command-"+name)
