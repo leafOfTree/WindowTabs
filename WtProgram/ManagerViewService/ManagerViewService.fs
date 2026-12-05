@@ -33,3 +33,5 @@ type ManagerViewService() =
 
         member x.showSetting id =
             (getForm()).showSetting(id)
+
+        member _.editGestureAction title current apply = GestureActionDialog.pick null title current apply

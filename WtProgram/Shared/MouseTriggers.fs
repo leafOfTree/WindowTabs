@@ -148,6 +148,20 @@ module MouseTriggers =
             | CornerBottomRight -> screen.Right-1,screen.Bottom-1
         max (abs(x-cx)) (abs(y-cy))
 
+/// Keeps fractional wheel movement on the edge where it began.
+type EdgeWheelDelta() =
+    let mutable previous = None
+    let mutable remainder = 0
+    member _.reset() =
+        previous <- None
+        remainder <- 0
+    member _.steps(edge:ScreenEdge, delta:int) =
+        if previous<>Some edge then remainder <- 0
+        previous <- Some edge
+        let total = remainder+delta
+        remainder <- total % 120
+        abs (total / 120)
+
 /// Tracks hot-corner dwell time and leave-hysteresis so a corner fires once per visit.
 type HotCornerTracker() =
     let mutable entered : (ScreenCorner * DateTime) option = None

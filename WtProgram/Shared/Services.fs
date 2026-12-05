@@ -164,6 +164,7 @@ type DispatchedManagerView(inner:IManagerView, dispatcher:IDispatcher) =
         member _.show() = dispatcher.Send(fun () -> inner.show())
         member _.show(view:SettingsViewType) = dispatcher.Send(fun () -> inner.show(view))
         member _.showSetting id = dispatcher.Send(fun () -> inner.showSetting id)
+        member _.editGestureAction title current apply = dispatcher.Send(fun () -> inner.editGestureAction title current apply)
 
 type WtServiceProvider() =
     inherit ServiceProvider()

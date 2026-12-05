@@ -42,17 +42,14 @@ module ShortcutRecording =
     /// whose release it did not see, nor gets a release whose press it did not.
     type RawKeys() =
         let taken = Collections.Generic.HashSet<int>()
+        /// A release on a different input desktop never reaches our hook.
+        member _.reset() = taken.Clear()
         /// Whether to take this key event from Windows; `capture` offers the press to the box.
         member _.take(vk:int, down:bool, up:bool, capture:unit -> bool) =
-            let capturing = hasRawCapture()
-            // A press with no recording means the release of one taken earlier never came, as
-            // across a locked screen: this key's next release is Windows' again.
-            if down && not capturing then taken.Remove vk |> ignore
             if up then taken.Remove vk
-            elif not (down && capturing) then false
-            // Held down, a taken key repeats: recorded once, not once per repeat.
+            elif not down then false
             elif taken.Contains vk then true
-            elif capture() then
+            elif hasRawCapture() && capture() then
                 taken.Add vk |> ignore
                 true
             else false

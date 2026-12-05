@@ -154,10 +154,12 @@ let main() =
             member _.setIsTabbingEnabledForProcess path enabled = tabbing.[path] <- enabled
             member _.setIsTabbingEnabledForProcesses paths enabled = for path in paths do tabbing.[path] <- enabled
             member _.getIsTabbingEnabledForProcess path = match tabbing.TryGetValue path with | true,on -> on | _ -> true})
+        let mutable editTrigger : string -> GestureAction option -> (GestureAction option -> unit) -> unit = fun _ _ _ -> ()
         Services.register<IManagerView>({new IManagerView with
             member _.show() = calls.Enqueue "settings"
             member _.show(view:SettingsViewType) = calls.Enqueue(sprintf "settings %A" view)
-            member _.showSetting id = calls.Enqueue("setting "+id)})
+            member _.showSetting id = calls.Enqueue("setting "+id)
+            member _.editGestureAction title current apply = editTrigger title current apply})
         let closeRequests = ResizeArray<IntPtr * (IntPtr * string * string) list>()
         Services.register<IWindowClosePicker>({new IWindowClosePicker with
             member _.show(owner,windows) = closeRequests.Add(owner,windows)})
@@ -833,6 +835,32 @@ let main() =
             // Opens Windows Snipping Tool externally: verify it is listed and enabled everywhere.
             note ((Commands.find "open-system-screenshot").Value.enabled IntPtr.Zero) "Take screenshot should be enabled everywhere"
             commandsRun.Add "open-system-screenshot" |> ignore)
+        attempt "snap a busy window" (fun () ->
+            let scratch,h = helper.invoke(fun () ->
+                let f = new HelperWindow("Busy scratch")
+                f.Show()
+                f,f.Handle)
+            try
+                for maximized in [false;true] do
+                    helper.invoke(fun () -> scratch.WindowState <- if maximized then FormWindowState.Maximized else FormWindowState.Normal)
+                    let area = Screen.FromHandle(h).WorkingArea
+                    use started = new ManualResetEventSlim(false)
+                    use resume = new ManualResetEventSlim(false)
+                    helper.asyncInvoke(fun () ->
+                        started.Set()
+                        let timeout = Stopwatch.StartNew()
+                        while not resume.IsSet && timeout.ElapsedMilliseconds<4000L do Thread.Sleep(5))
+                    check (started.Wait(3000)) "The scratch window did not start its busy section"
+                    let elapsed = Stopwatch.StartNew()
+                    try runDone (if maximized then "snap-window-right" else "snap-window-left") h
+                    finally resume.Set()
+                    note (elapsed.ElapsedMilliseconds<2000L) "Snap waited for the target window to pump messages"
+                    let left = if maximized then area.Left+area.Width/2 else area.Left
+                    pumpUntil "Busy window applying its snap" (fun () ->
+                        let rect = OS().windowFromHwnd(h).visibleBounds
+                        abs(rect.x-left)<=4 && abs(rect.width-area.Width/2)<=4)
+                    helper.invoke ignore
+            finally helper.invoke(fun () -> scratch.Dispose()))
         // Each screen edge's scroll and each corner: set to a command, then to nothing again.
         attempt "screen edges and corners" (fun () ->
             for command in Commands.all |> List.filter(fun c -> c.id.StartsWith "edge-" || c.id.StartsWith "corner-") do
@@ -840,6 +868,14 @@ let main() =
                 | Choose(none::target::_) ->
                     target.run() |> ignore
                     note (command.current IntPtr.Zero=target.label) (sprintf "%s did not take %s" command.id target.label)
+                    for next in [GestureKeys([0x1153],"Clip");GestureRun("demo.exe","--clip",true,"Clip tool")] do
+                        let previous = command.current IntPtr.Zero
+                        editTrigger <- fun title initial apply ->
+                            check (title=tr command.text.caption && (initial |> Option.map Commands.gestureActionText)=Some previous) "The trigger editor lost its title or current action"
+                            apply (Some next)
+                        let edit = choicesOf command.id IntPtr.Zero |> List.find(fun option -> option.label=tr Strings.Common.edit)
+                        edit.run() |> ignore
+                        note (command.current IntPtr.Zero=Commands.gestureActionText next) "The palette editor did not save the trigger"
                     none.run() |> ignore
                     note (command.current IntPtr.Zero=tr Strings.MouseGestures.noAction) (sprintf "%s kept its action after None" command.id)
                 | _ -> note false (sprintf "%s listed nothing to choose" command.id)

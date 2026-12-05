@@ -341,7 +341,6 @@ type HotKeyView() =
                     let ownKey = CustomCommands.key command
                     let editor = new SettingsShortcutInput(Font=SettingsUi.bodyFont(),Shortcut=command.code)
                     shown.[ownKey] <- editor
-                    noteBelow editor
                     editor.Changed.Add(fun _ ->
                         let latest = Services.program.customCommands() |> List.tryFind(fun c -> c.id=command.id) |> Option.defaultValue command
                         let previous = latest.code

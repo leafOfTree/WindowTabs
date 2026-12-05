@@ -281,6 +281,7 @@ type InputManagerPlugin(msgSet:Set2<Int32>) as this =
 
     member this.registerKeyboardLLHook() =
         let rawKeys = ShortcutRecording.RawKeys()
+        owned.Own(OS.setSingleWinEvent WinEvent.EVENT_SYSTEM_DESKTOPSWITCH (fun _ -> rawKeys.reset())) |> ignore
         kbHook <- OS.registerKeyboardLLHook <| fun(key, data) ->
             let msg = int key
             let down = msg=WindowMessages.WM_KEYDOWN || msg=WindowMessages.WM_SYSKEYDOWN

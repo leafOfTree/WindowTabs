@@ -1094,7 +1094,6 @@ type MouseGestureEditor() as this =
 type GestureActionDialog(title:string, ?initial:GestureAction) as this =
     inherit Form()
     let mutable result : GestureAction option = None
-    let mutable cleared = false
     let layout = new TableLayoutPanel(ColumnCount=1,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Padding=Padding(Dpi.scale 20,Dpi.scale 14,Dpi.scale 20,Dpi.scale 16))
     let label text = new Label(Text=text,AutoSize=true,UseMnemonic=false,Tag="muted",Margin=Padding(0,Dpi.scale 8,0,Dpi.scale 4))
     let width = Dpi.scale 420
@@ -1231,7 +1230,7 @@ type GestureActionDialog(title:string, ?initial:GestureAction) as this =
         command.SelectedIndexChanged.Add(fun _ -> problem.Text <- "")
         keys.Changed.Add(fun _ -> problem.Text <- "")
         targetBox.TextChanged.Add(fun _ -> problem.Text <- "")
-        clear.Click.Add(fun _ -> cleared <- true; result <- None; this.DialogResult <- DialogResult.OK)
+        clear.Click.Add(fun _ -> result <- None; this.DialogResult <- DialogResult.OK)
         save.Click.Add(fun _ ->
             let fail (text:LocalizedText) = problem.ForeColor <- GestureUi.error(); problem.Text <- tr text
             if kind.SelectedIndex=1 then
@@ -1263,7 +1262,9 @@ type GestureActionDialog(title:string, ?initial:GestureAction) as this =
         this.HandleCreated.Add(fun _ -> SettingsUi.apply this; fitAction())
         ThemeBinding.watch this (fun () -> SettingsUi.apply this; fitAction())
     member _.Result = result
-    member _.Cleared = cleared
+    static member pick (owner:IWin32Window) title current apply =
+        use dialog = new GestureActionDialog(title,?initial=current)
+        if dialog.ShowDialog(owner)=DialogResult.OK then apply dialog.Result
 
 type MouseGestureView() =
     let panel,table = SettingsUi.page()
@@ -1274,14 +1275,7 @@ type MouseGestureView() =
         match action with
         | Some act -> Commands.gestureActionText act
         | None -> tr Strings.MouseGestures.noAction
-    let pickAction title current apply =
-        use dialog =
-            match current with
-            | Some act -> new GestureActionDialog(title,act)
-            | None -> new GestureActionDialog(title)
-        if dialog.ShowDialog(panel.FindForm())=DialogResult.OK then
-            if dialog.Cleared then apply None
-            else dialog.Result |> Option.iter(fun act -> apply (Some act))
+    let pickAction title current apply = GestureActionDialog.pick (panel.FindForm()) title current apply
     do
         let card = new SettingsCard(Name="mouse-gestures-card")
         SettingsUi.add table card

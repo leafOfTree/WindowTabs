@@ -273,11 +273,14 @@ module Commands =
             let text = { Strings.Settings.hotCorners with caption=name }
             let id = match corner with CornerTopLeft -> "top-left" | CornerTopRight -> "top-right" | CornerBottomLeft -> "bottom-left" | CornerBottomRight -> "bottom-right"
             yield "corner-"+id,text,(fun table -> MouseTriggers.cornerAction table corner),(fun table next -> MouseTriggers.setCorner table corner next) ]
-    let private triggerOptions (read:MouseTriggerTable -> GestureAction option) write =
+    let private triggerOptions title (read:MouseTriggerTable -> GestureAction option) write =
         let now = read (triggersNow())
-        let pick next = fun () -> Services.settings.setValue("mouseTriggers",box (write (triggersNow()) next))
-        choice (tr Strings.MouseGestures.noAction) (if now.IsNone then "✓" else "") (pick None)
-        :: [ for label,action in triggerTargets.Value() -> choice label (if now=Some action then "✓" else "") (pick (Some action)) ]
+        let save next = Services.settings.setValue("mouseTriggers",box (write (triggersNow()) next))
+        choice (tr Strings.MouseGestures.noAction) (if now.IsNone then "✓" else "") (fun () -> save None)
+        :: [ for label,action in triggerTargets.Value() do
+                 yield choice label (if now=Some action then "✓" else "") (fun () -> save (Some action))
+             yield choice (tr Strings.Common.edit) "" (fun () ->
+                 Services.managerView.editGestureAction title (read (triggersNow())) save) ]
     /// The group's side, alignment and auto-hide mode as last read, and reading them again once a
     /// command has changed one, so the palette shows the value now the next time.
     let private shownChoices hwnd =
@@ -330,11 +333,26 @@ module Commands =
         canManageWindow hwnd &&
         (OS().windowFromHwnd(hwnd).isMaximized ||
          ((WinUserApi.GetWindowLong(hwnd,WindowLongFieldOffset.GWL_STYLE).ToInt64() &&& int64 WindowsStyles.WS_MAXIMIZEBOX)<>0L))
+    let private windowIdentity hwnd =
+        let mutable pid = 0
+        let tid = WinUserApi.GetWindowThreadProcessId(hwnd,&pid)
+        pid,tid
+    /// Keep restore, move and maximize in order for each HWND, even when its thread is busy.
+    let private placements = WindowPlacementQueue(fun _ place current -> place current)
+    let private placeWindow hwnd place =
+        let identity = windowIdentity hwnd
+        if snd identity<>0 then
+            let owner = obj()
+            placements.claim(owner,hwnd)
+            placements.submit(owner,hwnd,fun current ->
+                let valid() = current() && windowIdentity hwnd=identity
+                try
+                    if valid() then place valid
+                finally placements.release(owner,hwnd))
+
     /// Places a window so its visible frame (excluding invisible DWM resize borders) matches `target`.
     let private placeVisible (hwnd:IntPtr) (target:Drawing.Rectangle) =
         let window = OS().windowFromHwnd hwnd
-        if window.isMaximized || window.isMinimized then
-            WinUserApi.ShowWindow(hwnd,ShowWindowCommands.SW_RESTORE) |> ignore
         let bounds,visible = window.bounds,window.visibleBounds
         let padL = max 0 (visible.x-bounds.x)
         let padT = max 0 (visible.y-bounds.y)
@@ -349,7 +367,11 @@ module Commands =
             let target =
                 if rightHalf then Drawing.Rectangle(area.Left+leftWidth,area.Top,area.Width-leftWidth,area.Height)
                 else Drawing.Rectangle(area.Left,area.Top,leftWidth,area.Height)
-            placeVisible hwnd target
+            placeWindow hwnd (fun valid ->
+                let window = OS().windowFromHwnd hwnd
+                if window.isMaximized || window.isMinimized then
+                    WinUserApi.ShowWindow(hwnd,ShowWindowCommands.SW_RESTORE) |> ignore
+                if valid() then placeVisible hwnd target)
     let private moveWindowNextMonitor (hwnd:IntPtr) =
         let screens = System.Windows.Forms.Screen.AllScreens
         if canManageWindow hwnd && screens.Length>1 then
@@ -358,20 +380,21 @@ module Commands =
             let index = screens |> Array.tryFindIndex(fun s -> s.DeviceName=current.DeviceName) |> Option.defaultValue 0
             let next = screens.[(index+1) % screens.Length]
             let wasMaximized = window.isMaximized
-            if wasMaximized || window.isMinimized then
-                WinUserApi.ShowWindow(hwnd,ShowWindowCommands.SW_RESTORE) |> ignore
-            let visible = window.visibleBounds
-            // After SW_RESTORE, a window maximized on another monitor returns to its restore monitor:
-            // compute the relative offset against the screen `visible` actually sits on now.
-            let src = (System.Windows.Forms.Screen.FromRectangle(Drawing.Rectangle(visible.x,visible.y,max 1 visible.width,max 1 visible.height))).WorkingArea
-            let dst = next.WorkingArea
-            let w = min visible.width dst.Width
-            let h = min visible.height dst.Height
-            let x = max dst.Left (min (dst.Right-w) (dst.Left+(visible.x-src.Left)))
-            let y = max dst.Top (min (dst.Bottom-h) (dst.Top+(visible.y-src.Top)))
-            placeVisible hwnd (Drawing.Rectangle(x,y,w,h))
-            if wasMaximized then
-                WinUserApi.ShowWindow(hwnd,ShowWindowCommands.SW_SHOWMAXIMIZED) |> ignore
+            placeWindow hwnd (fun valid ->
+                if wasMaximized || window.isMinimized then
+                    WinUserApi.ShowWindow(hwnd,ShowWindowCommands.SW_RESTORE) |> ignore
+                let visible = window.visibleBounds
+                // After SW_RESTORE, a window maximized on another monitor returns to its restore monitor:
+                // compute the relative offset against the screen `visible` actually sits on now.
+                let src = (System.Windows.Forms.Screen.FromRectangle(Drawing.Rectangle(visible.x,visible.y,max 1 visible.width,max 1 visible.height))).WorkingArea
+                let dst = next.WorkingArea
+                let w = min visible.width dst.Width
+                let h = min visible.height dst.Height
+                let x = max dst.Left (min (dst.Right-w) (dst.Left+(visible.x-src.Left)))
+                let y = max dst.Top (min (dst.Bottom-h) (dst.Top+(visible.y-src.Top)))
+                if valid() then placeVisible hwnd (Drawing.Rectangle(x,y,w,h))
+                if wasMaximized && valid() then
+                    WinUserApi.ShowWindow(hwnd,ShowWindowCommands.SW_SHOWMAXIMIZED) |> ignore)
     let private hasMultipleMonitors hwnd = canManageWindow hwnd && System.Windows.Forms.Screen.AllScreens.Length>1
     let private processPath (hwnd:IntPtr) = try OS().windowFromHwnd(hwnd).pid.processPath with _ -> ""
     let private hasApp hwnd = hwnd<>IntPtr.Zero && processPath hwnd<>""
@@ -794,7 +817,7 @@ module Commands =
         // Each screen edge's scroll and each corner, set from the palette as on the Mouse Gestures
         // page: to nothing, a command or one of the user's programs.
         for id,text,read,write in triggerSettings do
-            { choosing id text SettingsCommands always (fun _ -> triggerOptions read write)
+            { choosing id text SettingsCommands always (fun _ -> triggerOptions (tr text.caption) read write)
                 with current=fun _ -> match read (triggersNow()) with Some action -> triggerText.Value action | None -> tr Strings.MouseGestures.noAction }
         plain "open-system-screenshot" Strings.Commands.systemScreenshot AppCommands always (fun _ ->
             try Diagnostics.Process.Start(Diagnostics.ProcessStartInfo("ms-screenclip:",UseShellExecute=true)) |> ignore

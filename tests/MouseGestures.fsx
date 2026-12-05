@@ -227,6 +227,13 @@ let triggersAndKeys() =
     check (MouseTriggers.cornerAt dual 6 1919 1079=Some CornerBottomRight) "Outer bottom-right corner not detected"
     check (MouseTriggers.cornerAt dual 6 0 0=None) "Internal shared top-left corner on main monitor misfired"
     check (MouseTriggers.cornerAt dual 6 -1 0=None) "Internal shared top-right corner on left monitor misfired"
+    let wheel = EdgeWheelDelta()
+    check ([for _ in 1..4 -> wheel.steps(EdgeLeft,30)] = [0;0;0;1]) "One high-resolution notch fired more than once"
+    check (wheel.steps(EdgeLeft,-270)=2 && wheel.steps(EdgeLeft,-90)=1) "A multi-notch wheel event lost steps or its remainder"
+    check (wheel.steps(EdgeLeft,90)=0 && wheel.steps(EdgeLeft,-90)=0) "Reversing a partial notch fired a step"
+    check (wheel.steps(EdgeLeft,90)=0 && wheel.steps(EdgeRight,30)=0) "A different edge inherited fractional movement"
+    wheel.reset()
+    check (wheel.steps(EdgeRight,90)=0) "An inactive binding retained fractional movement"
     // HotCornerTracker dwell delay & leave hysteresis.
     let tracker = HotCornerTracker()
     let t0 = DateTime(2026,1,1,0,0,0,DateTimeKind.Utc)
@@ -259,6 +266,7 @@ let triggersAndKeys() =
         ShortcutRecording.releaseRawCapture token
         true
     check (keys.take(s,true,false,taking) && offered=1) "A Win chord pressed while recording was not taken"
+    check (keys.take(s,true,false,taking) && offered=1) "A repeat reached Windows after capture ended"
     check (keys.take(s,false,true,taking)) "The release of a key taken as recording ended reached Windows"
     token <- ShortcutRecording.registerRawCapture (fun _ -> true)
     check (not (keys.take(s,true,false,(fun () -> false)))) "A press the box did not take was kept from Windows"
@@ -272,6 +280,7 @@ let triggersAndKeys() =
     // A release that never came, as across a locked screen, does not take the next one.
     keys.take(s,true,false,counting) |> ignore
     ShortcutRecording.releaseRawCapture token
+    keys.reset()
     check (not (keys.take(s,true,false,counting)) && not (keys.take(s,false,true,counting)))
           "After a lost release, the next press's release was kept from Windows"
     // An entry written by hand without an id reads back with the same one each time, so its
@@ -327,6 +336,15 @@ let main() =
             trail.show(stroke)
             check (first.IsSome && surface().IsSome && obj.ReferenceEquals(fst first.Value,fst (surface().Value)))
                   "GestureTrail allocated a new surface for a stroke that stayed within it"
+            trail.hide()
+            let screen = SystemInformation.VirtualScreen
+            let edge = ResizeArray [screen.Left+30,screen.Top;screen.Left+32,screen.Top]
+            trail.show(edge)
+            let initial = fst (surface()).Value
+            for x in 33..48 do
+                edge.Add((screen.Left+x,screen.Top))
+                trail.show(edge)
+                check (obj.ReferenceEquals(initial,fst (surface()).Value)) "A stroke along the screen edge reallocated the trail"
             trail.hide()
             check (not trail.isVisible && (surface()).IsNone) "GestureTrail did not hide, or kept its surface after the stroke"
         check (MouseGestureRules.table()=MouseGestures.empty) "A new settings file did not start with the default gestures"

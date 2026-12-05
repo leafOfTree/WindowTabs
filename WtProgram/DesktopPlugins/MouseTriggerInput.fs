@@ -11,6 +11,7 @@ type MouseTriggerInput() =
     let mutable hotCornerDelay = Services.settings.getValue("hotCornerDelay") :?> int
     let mutable table = Services.settings.getValue("mouseTriggers") :?> MouseTriggerTable
     let tracker = HotCornerTracker()
+    let wheel = EdgeWheelDelta()
     let cornerTimer = new Timer(Interval=50)
     let post action = (InvokerService.invoker :> IDispatcher).Post action
     let syncTimer() =
@@ -20,10 +21,10 @@ type MouseTriggerInput() =
             if cornerTimer.Enabled then cornerTimer.Stop()
             tracker.reset()
     let subscriptions = [
-        Services.settings.notifyValue "enableEdgeScroll" (fun value -> edgeScrollEnabled <- unbox value)
+        Services.settings.notifyValue "enableEdgeScroll" (fun value -> edgeScrollEnabled <- unbox value; wheel.reset())
         Services.settings.notifyValue "enableHotCorners" (fun value -> hotCornersEnabled <- unbox value; syncTimer())
         Services.settings.notifyValue "hotCornerDelay" (fun value -> hotCornerDelay <- unbox value)
-        Services.settings.notifyValue "mouseTriggers" (fun value -> table <- unbox value; syncTimer()) ]
+        Services.settings.notifyValue "mouseTriggers" (fun value -> table <- unbox value; wheel.reset(); syncTimer()) ]
     let screens() = Screen.AllScreens |> Array.map(fun s -> s.Bounds) |> List.ofArray
     let anyButtonDown() =
         [VirtualKeyCodes.VK_LBUTTON;VirtualKeyCodes.VK_RBUTTON;0x04]
@@ -51,7 +52,7 @@ type MouseTriggerInput() =
 
     /// Handles a low-level WM_MOUSEWHEEL event; returns true when consumed by an outer edge action.
     member _.handleWheel(x:int, y:int, mouseData:int) =
-        if not edgeScrollEnabled || table.edges.IsEmpty || FullScreenPause.isPaused() || Services.desktop.isDragging then false
+        if not edgeScrollEnabled || table.edges.IsEmpty || FullScreenPause.isPaused() || Services.desktop.isDragging then wheel.reset(); false
         else
             let delta = int16 ((mouseData >>> 16) &&& 0xFFFF)
             if delta=0s then false
@@ -64,12 +65,11 @@ type MouseTriggerInput() =
                     let action = if delta>0s then binding.up else binding.down
                     match action with
                     | Some act ->
-                        post(fun () ->
-                            DebugLog.writef "Edge scroll %A (%s): %s" edge (if delta>0s then "up" else "down") (Commands.gestureActionText act)
-                            GestureActionRunner.run act IntPtr.Zero)
+                        for _ in 1..wheel.steps(edge,int delta) do
+                            post(fun () -> GestureActionRunner.run act IntPtr.Zero)
                         true
-                    | None -> false
-                | None -> false
+                    | None -> wheel.reset(); false
+                | None -> wheel.reset(); false
 
     interface IDisposable with
         member _.Dispose() =

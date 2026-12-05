@@ -34,17 +34,15 @@ type GestureTrail() =
     /// A surface holding `needed`, with room to spare so the next ticks fit: the old one's
     /// drawing is carried over.
     let fit (needed:Rectangle) (scale:float32) =
+        let screen = SystemInformation.VirtualScreen
+        let needed = Rectangle.Intersect(needed,screen)
         match surface with
+        | _ when needed.IsEmpty -> ()
         | Some(_,area) when area.Contains needed -> ()
         | current ->
-            let screen = SystemInformation.VirtualScreen
             let spare = max 256 (int(Math.Ceiling(float(160.0f*scale))))
-            let wanted =
-                match current with
-                | Some(_,area) -> Rectangle.Union(area,needed)
-                | None -> needed
-            let area = Rectangle.Intersect(Rectangle.Inflate(wanted,spare,spare),screen)
-            let area = if area.Width>0 && area.Height>0 then area else needed
+            let padded = Rectangle.Intersect(Rectangle.Inflate(needed,spare,spare),screen)
+            let area = match current with Some(_,old) -> Rectangle.Union(old,padded) | None -> padded
             let bitmap = new Bitmap(max 1 area.Width,max 1 area.Height,PixelFormat.Format32bppPArgb)
             use g = Graphics.FromImage(bitmap)
             g.Clear(Color.Transparent)

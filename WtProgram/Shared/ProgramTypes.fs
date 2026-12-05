@@ -163,6 +163,7 @@ type IManagerView =
     abstract member show : SettingsViewType -> unit
     /// Opens the window on the page of a setting, scrolled to it, as choosing it in the search does.
     abstract member showSetting : string -> unit
+    abstract member editGestureAction : string -> GestureAction option -> (GestureAction option -> unit) -> unit
 
 /// What has a shortcut key already: its name, its settings key for a command or a key of the
 /// lists, and how to take the key from it, and give it back when the key cannot be taken.
