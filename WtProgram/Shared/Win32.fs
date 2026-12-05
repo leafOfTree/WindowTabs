@@ -27,6 +27,19 @@ module ResourceCounters =
     let globalHookCount() = Threading.Volatile.Read(&globalHooks)
     let captureByteCount() = Threading.Interlocked.Read(&captureBytes)
 
+/// Tracks windows temporarily parked off-screen by Window.hideOffScreen so discovery
+/// does not evict them from their groups while a move or tab drag is in flight.
+module OffScreenHiding =
+    let private locations = Collections.Concurrent.ConcurrentDictionary<IntPtr, Pt>()
+    let mark hwnd (pt:Pt) = locations.[hwnd] <- pt
+    let isHidden hwnd (location:Pt) =
+        match locations.TryGetValue(hwnd) with
+        | true, saved when saved = location -> true
+        | true, _ ->
+            locations.TryRemove(hwnd) |> ignore
+            false
+        | _ -> false
+
 module FullScreenWindow =
     /// The window covers its whole monitor, as one in full screen does; by the same rule as the
     /// full-screen pause, so a maximized window over an auto-hidden taskbar is not taken for one.
@@ -700,26 +713,30 @@ and
         tme.hwndTrack <- hwnd
         WinUserApi.TrackMouseEvent(ref tme) |> ignore
 
-    member this.hideOffScreen (size:Sz option) =
-        let corners = Mon.all.map <| fun monitor -> monitor.workRect.BR.sub(monitor.workRect.location)
-        let corner = corners.fold (Pt()) <| fun maxCorner corner ->
-            if maxCorner.x < corner.x then maxCorner else corner
+    static member offScreenPoint(monitors:List<Rect>) =
+        match monitors with
+        | [] -> Pt(10000, 10000)
+        | _ ->
+            let right = monitors |> List.map(fun r -> r.right) |> List.max
+            let bottom = monitors |> List.map(fun r -> r.bottom) |> List.max
+            Pt(right + 100, bottom + 100)
 
-        let corner = corners.fold corner <| fun maxCorner corner ->
-            if  maxCorner.x = corner.x && 
-                maxCorner.y < corner.y then
-                maxCorner
-            else
-                corner
-        let corner = Pt(corner.x-1, corner.y-1)
-        this.setPlacement({
-            this.placement with
-                showCmd = ShowWindowCommands.SW_SHOWNOACTIVATE
-                rcNormalPosition = Rect(
-                    corner,
-                    if size.IsSome then size.Value else this.placement.rcNormalPosition.size
-                )
-        }) 
+    /// Moves the window outside every display with SetWindowPos; SetWindowPlacement
+    /// clamps off-screen coordinates back onto a monitor.
+    member this.hideOffScreen (size:Sz option) =
+        if this.isMinimized then
+            this.showWindow(ShowWindowCommands.SW_SHOWNOACTIVATE)
+        let corner = Window.offScreenPoint (Mon.all.list |> List.map(fun monitor -> monitor.displayRect))
+        OffScreenHiding.mark hwnd corner
+        let flags =
+            SetWindowPosFlags.SWP_NOACTIVATE ||| SetWindowPosFlags.SWP_NOZORDER ||| SetWindowPosFlags.SWP_NOOWNERZORDER
+        match size with
+        | Some sz ->
+            WinUserApi.SetWindowPos(hwnd, IntPtr.Zero, corner.x, corner.y, sz.width, sz.height, flags) |> ignore
+        | None ->
+            WinUserApi.SetWindowPos(hwnd, IntPtr.Zero, corner.x, corner.y, 0, 0, flags ||| SetWindowPosFlags.SWP_NOSIZE) |> ignore
+        if this.mon.IsNone then
+            OffScreenHiding.mark hwnd this.bounds.location
 
     override this.Equals(yobj) =
         match yobj with

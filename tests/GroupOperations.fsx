@@ -1327,7 +1327,7 @@ let main() =
                         let away = OS().windowFromHwnd(foreign)
                         away.hideOffScreen(None)
                         for hwnd in onGroup(fun group -> group.windows.items.list) do OS().windowFromHwnd(hwnd).insertAfter(foreign)
-                        check (OS().isOnScreen away.bounds) "The test put the joining window wholly off screen"
+                        check (not (OS().isOnScreen away.bounds)) "hideOffScreen left the joining window on screen"
                         onGroup(fun group -> group.dropTab(foreign,SplitAt([],SideBySide,Second),shown))
                         waitSplit()
                         check (onGroup(fun group -> group.layoutFrame)=frameBefore)

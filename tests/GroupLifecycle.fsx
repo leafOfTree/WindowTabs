@@ -422,6 +422,25 @@ let main() =
                 FollowerPlacement.alignBelowRequest snapFollower.Handle sourceWindow.bounds sourceWindow.placement snapSource.Handle)
             pumpUntil "Repeated placement did not finish" (fun () -> FollowerPlacement.queue.isIdle(snapQueueOwner))
             check (sourceWindow.zorder<followerWindow.zorder) "An already-sized follower stayed over the selected tab"
+            // hideOffScreen must place windows strictly past every display (even with staggered
+            // multi-monitor layouts) and must not rely on SetWindowPlacement clamping them back.
+            let staggered = [Rect(Pt(0,0),Sz(1920,1080)); Rect(Pt(1920,400),Sz(1920,1080))]
+            let offStaggered = Window.offScreenPoint staggered
+            check (staggered |> List.forall(fun r -> offStaggered.x>r.right && offStaggered.y>r.bottom))
+                  "Off-screen point overlapped a staggered secondary display"
+            let leftSecondary = [Rect(Pt(-2048,0),Sz(2048,1152)); Rect(Pt(0,0),Sz(2048,1152))]
+            let offLeft = Window.offScreenPoint leftSecondary
+            check (leftSecondary |> List.forall(fun r -> offLeft.x>r.right && offLeft.y>r.bottom))
+                  "Off-screen point overlapped a display with a left secondary monitor"
+            followerWindow.hideOffScreen(None)
+            check (Mon.fromHwnd(snapFollower.Handle).IsNone) "hideOffScreen left a maximized follower on a display"
+            check (OffScreenHiding.isHidden snapFollower.Handle followerWindow.bounds.location)
+                  "hideOffScreen did not mark the hidden window for discovery"
+            FollowerPlacement.queue.submit(snapQueueOwner,snapFollower.Handle,
+                FollowerPlacement.alignBelowRequest snapFollower.Handle sourceWindow.bounds sourceWindow.placement snapSource.Handle)
+            pumpUntil "Restoring an off-screen maximized follower did not finish" (fun () -> FollowerPlacement.queue.isIdle(snapQueueOwner))
+            check (Mon.fromHwnd(snapFollower.Handle).IsSome && followerWindow.isMaximized)
+                  "AlignWindow left an off-screen maximized follower off screen"
             // Combined Peek uses one preview owner per tab, below a common taskbar root.
             use sourcePreview = new Form(ShowInTaskbar=false)
             use followerPreview = new Form(ShowInTaskbar=false)
@@ -1795,7 +1814,10 @@ let main() =
                         window.bounds=beforeCancel && onGroup dragTarget (fun group -> group.topWindow=b))
                 if sourceDock=TabDockTop && targetDock=TabDockLeft then
                     let incoming = OS().windowFromHwnd b
-                    pumpUntil "A tab dropped into an independent group did not land at its destination at its own size" (fun () ->
+                    pumpUntilShowing "A tab dropped into an independent group did not land at its destination at its own size"
+                      (fun () -> sprintf "visible=%A target=%A bounds=%A incomingSize=%A max=%b layoutFrame=%A"
+                                    incoming.visibleBounds targetFrame incoming.bounds incomingSize incoming.isMaximized
+                                    (onGroup dragTarget (fun group -> group.layoutFrame))) (fun () ->
                         incoming.visibleBounds.location=targetFrame.location && incoming.bounds.size=incomingSize &&
                         onGroup dragTarget (fun group -> group.layoutFrame=incoming.visibleBounds))
                 pumpUntil "The destination did not select the dropped tab" (fun () -> onGroup dragTarget (fun group -> group.topWindow=b))
