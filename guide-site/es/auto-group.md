@@ -6,7 +6,9 @@
 
 <RuleSettings mode="auto" page="Reglas de aplicaciones" :labels='["Nombre", "Pestañas", "Agrupación automática"]' caption="En Configuración → Reglas de aplicaciones, marca Pestañas y Agrupación automática en la fila de explorer.exe." />
 
-Si el Explorador ya pertenece a un [grupo entre aplicaciones](./rules.md), se aplicará primero la regla de ese grupo.
+Si una ventana nueva cumple una [regla entre aplicaciones](./rules.md), se une al grupo indicado. Para las demás se aplica el ajuste de agrupación automática de la aplicación.
+
+Con la agrupación automática activada, una ventana nueva del Explorador busca primero un grupo automático del Explorador en el mismo escritorio virtual. Si no lo hay, puede unirse a un grupo manual que ya contenga una ventana del Explorador. Cambiar el ajuste no devuelve las ventanas abiertas a un grupo manual.
 
 <ProductDemo kind="auto-group" label="Las ventanas del Explorador se reúnen en un grupo. La animación de la transición se añadió al vídeo." />
 

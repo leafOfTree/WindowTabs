@@ -1,6 +1,8 @@
 # Sekme kullanacak uygulamaları seçin
 
-**Ayarlar → Uygulama kuralları** bölümünü açın. Uygulamanın satırındaki **Sekmeler** kutusunu işaretleyerek pencerelerinde sekme çubuğunu gösterin. Gizlemek için işareti kaldırın. Uygulama listede yoksa bir penceresini açın. Bir [uygulamalar arası gruba](./rules.md) eklenmişse onu ilgili grubun içinde bulabilirsiniz.
+**Ayarlar → Uygulama kuralları** bölümünü açın. Uygulamanın satırındaki **Sekmeler** kutusunu işaretleyerek pencerelerinde sekme çubuğunu gösterin. Gizlemek için işareti kaldırın. Uygulama listede yoksa bir penceresini açın.
+
+Bir kural uygulamanın tüm pencerelerini kapsıyorsa yukarıdaki listede o uygulamanın satırı devre dışı kalır. [Uygulamalar arası gruplar](./rules.md)
 
 Yeni pencerelerin de aynı grupta açılması için [**Otomatik gruplandırma**](./auto-group.md) kutusunu işaretleyin.
 

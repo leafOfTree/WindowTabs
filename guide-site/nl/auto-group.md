@@ -6,7 +6,9 @@
 
 <RuleSettings mode="auto" page="App-regels" :labels='["Naam", "Tabbladen", "Automatisch groeperen"]' caption="Vink onder Instellingen → App-regels op de regel van explorer.exe zowel Tabbladen als Automatisch groeperen aan." />
 
-Hoort Verkenner al bij een [groep met meerdere apps](./rules.md), dan heeft de regel voor die groep voorrang.
+Voldoet een nieuw venster aan een [regel voor meerdere apps](./rules.md), dan komt het in de opgegeven groep. Voor de overige vensters geldt de instelling voor automatisch groeperen van de app.
+
+Als automatisch groeperen aanstaat, zoekt een nieuw Verkenner-venster eerst een automatische Verkenner-groep op hetzelfde virtuele bureaublad. Is die er niet, dan kan het aansluiten bij een handmatig gemaakte groep die al een Verkenner-venster bevat. Als je de instelling wijzigt, gaan bestaande vensters niet terug naar een handmatige groep.
 
 <ProductDemo kind="auto-group" label="De Verkenner-vensters komen samen in één groep. De overgang is voor de duidelijkheid aan de video toegevoegd." />
 

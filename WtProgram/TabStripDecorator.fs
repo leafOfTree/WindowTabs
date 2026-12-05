@@ -802,13 +802,13 @@ type TabStripDecorator(group:WindowGroup) as this =
         let numberEnabled = NumberShortcutRules.enabled processPath
         let numberItem = CmiRegular({ text=tr Strings.TabMenu.numberShortcut; image=None; flags=checkedFlag numberEnabled
                                       click=fun() -> NumberShortcutRules.setEnabled processPath (not numberEnabled) })
-        let isGrouped = Services.program.getAutoGroupingEnabled processPath
+        let grouping = Services.program.autoGroupingForApp processPath
         let groupTabsItem =
             CmiRegular({
                 text = tr Strings.TabMenu.autoGroupWindows
                 image = None
-                click = fun() -> Services.program.setAutoGroupingEnabled processPath isGrouped.not
-                flags = checkedFlag(isGrouped)
+                click = fun() -> Services.program.setAutoGroupingEnabled processPath (not grouping.selected)
+                flags = (checkedFlag grouping.selected).appendList(grayed (not grouping.editable))
             })
                  
         let closeTabItem = 

@@ -505,7 +505,9 @@ let main() =
         member _.groupIcon _ = None
         member _.setGroupIcon(_,_) = ()
         member _.appWindows = List2()
-        member _.getAutoGroupingEnabled path = lock grouping (fun () -> grouping.Contains path)
+        member _.autoGroupingForApp path =
+            { selected=lock grouping (fun () -> grouping.Contains path)
+              editable=not (AppGroupingRules.hasEnabled (settingValues.["appGroupingRules"] :?> AppGroupingRule list) path) }
         member _.setAutoGroupingEnabled path enabled =
             lock grouping (fun () -> (if enabled then grouping.Add path else grouping.Remove path) |> ignore)
         member _.tabAppearanceInfo = ThemeService.currentAppearance()
@@ -1252,6 +1254,25 @@ let main() =
         assertTrue (apps() |> List.forall(fun app -> app.check tabs=Some true) && isOn installed.Head) "Turning on each app's tabs did not save them"
         form.PerformLayout()
         Application.DoEvents()
+        let allWindows = {id="locked";enabled=true;processPath=installed.Head;title="";matchType= -1;field=AppOnly;groupId="project";groupName="Project"}
+        grouping.Add installed.Head |> ignore
+        let scanRule (rule:AppGroupingRule) dimmed =
+            settingValues.["appGroupingRules"] <- box [rule]
+            typeof<ProgramView>.GetMethod("populateNodes",BindingFlags.Instance ||| BindingFlags.NonPublic).Invoke(view,[||]) |> ignore
+            clock.Restart()
+            while not (listed installed.Head |> Option.exists(fun row -> row.Dimmed=dimmed)) && clock.ElapsedMilliseconds<5000L do
+                Application.DoEvents()
+                Threading.Thread.Sleep(20)
+            (listed installed.Head).Value
+        let locked = scanRule allWindows true
+        assertTrue (locked.Dimmed && not (locked.checkEnabled tabs) && not (locked.checkEnabled 2) && locked.check 2=Some true)
+                   "An app covered by an all-windows rule lost its read-only row or saved preference"
+        group locked
+        assertTrue (locked.check 2=Some true) "A disabled auto-group box was toggled"
+        let editable = scanRule {allWindows with field=WindowTitle;title="Home";matchType=3} false
+        assertTrue (not editable.Dimmed && editable.checkEnabled tabs && editable.checkEnabled 2) "A title rule left the app row disabled"
+        settingValues.["appGroupingRules"] <- box ([] : AppGroupingRule list)
+        grouping.Remove installed.Head |> ignore
         appWindow.Value <- IntPtr.Zero
         typeof<ProgramView>.GetMethod("populateNodes",BindingFlags.Instance ||| BindingFlags.NonPublic).Invoke(view,[||]) |> ignore
         clock.Restart()
@@ -1516,10 +1537,9 @@ otepad.exe"]},
         let appList = descendants view.control |> Seq.pick(function :? SettingsTreeList as list -> Some list | _ -> None)
         let clock = Diagnostics.Stopwatch.StartNew()
         let mapped() = appList.Roots |> Seq.tryFind(fun row -> match row.Tag with :? string as path -> AppIdentity.same path selectedPath | _ -> false)
-        // An app in a group is set there: it has tabs, and App rules no longer lists it, where its
-        // tabs could be turned off and contradict the group.
-        while (mapped()).IsSome && clock.ElapsedMilliseconds<5000L do Application.DoEvents(); Threading.Thread.Sleep(20)
-        assertTrue ((mapped()).IsNone && rules.Value.getIsTabbingEnabledForProcess selectedPath) "An app added to a group stayed in App rules or has no tabs"
+        let locked() = mapped() |> Option.exists(fun row -> row.Dimmed && not (row.checkEnabled 1) && not (row.checkEnabled 2))
+        while not (locked()) && clock.ElapsedMilliseconds<5000L do Application.DoEvents(); Threading.Thread.Sleep(20)
+        assertTrue (locked() && rules.Value.getIsTabbingEnabledForProcess selectedPath) "Adding an app to a group did not keep its row read-only with tabs enabled"
         (button groupView (tr Strings.AppRules.addGroup)).PerformClick()
         assertTrue (tree.Roots.Count=2 && tree.Roots.[1].Text="" && targets().[1].name=Localization.plain (Strings.AppRules.newGroup 2))
                    "A second group is not stored numbered after the first"
@@ -1648,8 +1668,8 @@ otepad.exe"]},
             assertTrue (tip=tr Strings.AppRules.enabled && point.X>tree.ClientSize.Width-Dpi.scale 100)
                        (sprintf "The Enabled box is not beside the buttons or has no hover tip: %A at %A" tip point)
         clock.Restart()
-        while (mapped()).IsNone && clock.ElapsedMilliseconds<5000L do Application.DoEvents(); Threading.Thread.Sleep(20)
-        assertTrue (mapped() |> Option.exists(fun row -> row.check 1=Some true && row.check 2=Some false)) "An app whose group was turned off did not come back to App rules"
+        while (mapped() |> Option.forall(fun row -> row.Dimmed)) && clock.ElapsedMilliseconds<5000L do Application.DoEvents(); Threading.Thread.Sleep(20)
+        assertTrue (mapped() |> Option.exists(fun row -> not row.Dimmed && row.checkEnabled 2 && row.check 1=Some true && row.check 2=Some false)) "Disabling the group did not unlock the app row"
         form.PerformLayout()
         Application.DoEvents()
         assertTrue (not tree.ShowHeader && tree.ItemAt(Point(Dpi.scale 20,Dpi.scale 4)).IsSome) "Groups across apps still opens with a heading row"

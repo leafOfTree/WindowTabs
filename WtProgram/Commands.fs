@@ -623,10 +623,10 @@ module Commands =
               let path = processPath hwnd
               Services.filter.setIsTabbingEnabledForProcess path (not (Services.filter.getIsTabbingEnabledForProcess path)))
           with scope=Everywhere; state=appState (fun path -> Services.filter.getIsTabbingEnabledForProcess path) }
-        { plain "auto-group-app" Strings.Commands.autoGroupApp GroupCommands hasApp (fun hwnd ->
+        { plain "auto-group-app" Strings.Commands.autoGroupApp GroupCommands (fun hwnd -> hasApp hwnd && (Services.program.autoGroupingForApp (processPath hwnd)).editable) (fun hwnd ->
               let path = processPath hwnd
-              Services.program.setAutoGroupingEnabled path (not (Services.program.getAutoGroupingEnabled path)))
-          with scope=Everywhere; state=appState (fun path -> Services.program.getAutoGroupingEnabled path) }
+              Services.program.setAutoGroupingEnabled path (not (Services.program.autoGroupingForApp path).selected))
+          with scope=Everywhere; state=appState (fun path -> (Services.program.autoGroupingForApp path).selected) }
         { plain "number-shortcut-for-app" Strings.Commands.numberShortcutForApp GroupCommands hasApp (fun hwnd ->
               let path = processPath hwnd
               NumberShortcutRules.setEnabled path (not (NumberShortcutRules.enabled path)))

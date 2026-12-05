@@ -74,7 +74,6 @@ module AppGroupingRules =
     /// list above leave it alone. A rule for some of its windows claims only those.
     let hasEnabled rules path =
         rules |> List.exists(fun rule -> rule.enabled && not (isConditioned rule) && AppIdentity.same rule.processPath path)
-    let withoutAutoGrouping rules paths = paths |> List.filter(fun path -> not(hasEnabled rules path))
     /// Why a rule cannot be kept, said as the settings say it, or nothing.
     let problem (rule:AppGroupingRule) =
         if isConditioned rule then

@@ -6,7 +6,9 @@
 
 <RuleSettings mode="auto" page="Regras de aplicativos" :labels='["Nome", "Abas", "Agrupamento automático"]' caption="Em Configurações → Regras de aplicativos, marque Abas e Agrupamento automático na linha explorer.exe." />
 
-Se o Explorador já fizer parte de um [grupo entre aplicativos](./rules.md), a regra desse grupo tem prioridade.
+Se uma nova janela corresponder a uma [regra entre aplicativos](./rules.md), ela entrará no grupo indicado. Para as demais, vale a configuração de agrupamento automático do aplicativo.
+
+Com o agrupamento automático ativado, uma nova janela do Explorador procura primeiro um grupo automático do Explorador na mesma área de trabalho virtual. Se não encontrar, ela pode entrar em um grupo manual que já contenha uma janela do Explorador. Alterar essa configuração não leva as janelas já abertas de volta a um grupo manual.
 
 <ProductDemo kind="auto-group" label="As janelas do Explorador passam a formar um grupo. A transição foi acrescentada ao vídeo para ilustrar o agrupamento." />
 

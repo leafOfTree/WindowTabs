@@ -6,7 +6,9 @@
 
 <RuleSettings mode="auto" page="Aturan aplikasi" :labels='["Nama", "Tab", "Pengelompokan otomatis"]' caption="Di Pengaturan → Aturan aplikasi, centang Tab dan Pengelompokan otomatis pada baris explorer.exe." />
 
-Jika File Explorer sudah masuk dalam [grup lintas aplikasi](./rules.md), aturan grup tersebut didahulukan.
+Jika jendela baru cocok dengan [aturan lintas aplikasi](./rules.md), jendela itu masuk ke grup yang ditentukan. Jendela lainnya mengikuti pengaturan pengelompokan otomatis aplikasi.
+
+Jika pengelompokan otomatis aktif, jendela Explorer yang baru akan mencari grup otomatis Explorer di desktop virtual yang sama. Jika tidak ada, jendela itu bisa bergabung dengan grup manual yang sudah berisi jendela Explorer. Mengubah pengaturan ini tidak mengembalikan jendela yang sudah terbuka ke grup manual.
 
 <ProductDemo kind="auto-group" label="Jendela File Explorer bergabung dalam satu grup. Animasi penggabungan ditambahkan saat penyuntingan agar perpindahannya mudah diikuti." />
 

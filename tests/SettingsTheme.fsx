@@ -50,10 +50,17 @@ let main() =
         settings.clearCaches()
         check (api.getValue("appGroupingRules") :?> AppGroupingRule list=[rule]) "Grouping rules did not survive settings reload"
         let automatic = api.getValue("autoGroupingPaths") :?> Set2<string>
-        check (not(automatic.contains rule.processPath) && automatic.contains @"C:\Other.exe") "Saving an application mapping retained overlapping automatic grouping or erased other apps"
+        check (automatic.contains rule.processPath && automatic.contains @"C:\Other.exe") "An all-windows rule erased the saved auto-group preference"
+        let titled = {rule with field=WindowTitle;title="Atlas";matchType=3}
+        api.setValue("appGroupingRules",box [titled])
+        settings.Flush() |> ignore
+        settings.clearCaches()
+        let fallback = api.getValue("autoGroupingPaths") :?> Set2<string>
+        check (fallback.contains rule.processPath && not (AppGroupingRules.hasEnabled settings.settings.appGroupingRules rule.processPath))
+              "Narrowing an all-windows rule did not restore the app's auto-group preference"
         api.setValue("hideInactiveTabs",box true)
         settings.clearCaches()
-        check (api.getValue("appGroupingRules") :?> AppGroupingRule list=[rule]) "Updating a preference erased grouping rules"
+        check (api.getValue("appGroupingRules") :?> AppGroupingRule list=[titled]) "Updating a preference erased grouping rules"
         do
             use first = new Form()
             use second = new Form()

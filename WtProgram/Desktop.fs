@@ -10,8 +10,8 @@ module AutoGroup =
     /// starts its own group rather than pulling the group across desktops. Unknown membership
     /// cannot establish that two windows share a desktop. The program's own automatic group comes
     /// first, so a window of it dragged into a group by hand does not take in every new one; with
-    /// none, a group made by hand that holds the program does, as an image an app opens joins it.
-    let pick (windowsOf:'g -> List2<IntPtr>) (isHandMade:'g -> bool) (processPath:IntPtr -> string) (desktopOf:IntPtr -> Guid option) (groups:List2<'g>) (hwnd:IntPtr) =
+    /// none, a newly opened window can join a manual group. Regrouping existing windows skips that fallback.
+    let pick allowManualFallback (windowsOf:'g -> List2<IntPtr>) (isHandMade:'g -> bool) (processPath:IntPtr -> string) (desktopOf:IntPtr -> Guid option) (groups:List2<'g>) (hwnd:IntPtr) =
         let path = processPath hwnd
         let desktop = desktopOf hwnd
         let sameDesktop other =
@@ -23,7 +23,8 @@ module AutoGroup =
             windows.any(fun w -> AppIdentity.same (processPath w) path) && windows.any sameDesktop
         match groups.tryFind(fun g -> not (isHandMade g) && holds g) with
         | Some g -> Some g
-        | None -> groups.tryFind holds
+        | None when allowManualFallback -> groups.tryFind holds
+        | None -> None
 
     /// Two automatic groups of one program that have come to share a virtual desktop, as (the one
     /// kept, the one that joins it): the smaller joins the larger. A group whose program or desktop
@@ -188,7 +189,8 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
     /// or empty for none; None until one is chosen, when its record's colour holds. Main thread only.
     member val groupColor : string option = None with get,set
     /// A temporary singleton can join its automatic target once its desktop is known.
-    member val awaitsGroupingDesktop = false with get,set
+    member val pendingDesktopPlacement : (IntPtr * bool) option = None with get,set
+    member this.awaitsGroupingDesktop = this.pendingDesktopPlacement.IsSome
     member this.isExited = System.Threading.Volatile.Read(&_isExited)=1
     member this.exited = _group.exited
     member this.removed = _group.removed
@@ -376,7 +378,7 @@ type Desktop(notify:IDesktopNotification, settings:ISettings, dispatcher:IDispat
                         newGroup.isTaskbarChosen <- isTaskbarChosen
                         newGroup.ruleGroupId <- old.ruleGroupId
                         newGroup.groupColor <- old.groupColor
-                        newGroup.awaitsGroupingDesktop <- old.awaitsGroupingDesktop
+                        newGroup.pendingDesktopPlacement <- old.pendingDesktopPlacement
                         newGroup.group.groupToken <- old.group.groupToken
                         newGroup.invokeGroup(fun() -> newGroup.group.applyMenuChoices choices)
                         // The split comes back once every window has arrived or is known not to:

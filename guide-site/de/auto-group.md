@@ -6,7 +6,9 @@
 
 <RuleSettings mode="auto" page="Anwendungsregeln" :labels='["Name", "Tabs", "Automatische Gruppierung"]' caption="Setze unter Einstellungen → Anwendungsregeln in der Zeile explorer.exe bei beiden Optionen ein Häkchen." />
 
-Gehört der Explorer bereits zu einer [App-übergreifenden Gruppe](./rules.md), hat deren Regel Vorrang.
+Passt ein neues Fenster zu einer [appübergreifenden Regel](./rules.md), kommt es in die dort festgelegte Gruppe. Für die übrigen Fenster gilt die automatische Gruppierung der App.
+
+Bei aktivierter Gruppierung kommt ein neues Explorer-Fenster bevorzugt in eine automatische Explorer-Gruppe auf demselben virtuellen Desktop. Gibt es dort keine, kann es einer manuellen Gruppe mit einem Explorer-Fenster beitreten. Beim Ändern der Einstellung kehren bereits geöffnete Fenster nicht in eine manuelle Gruppe zurück.
 
 <ProductDemo kind="auto-group" label="Die Explorer-Fenster bilden eine Gruppe. Der animierte Übergang wurde zur Veranschaulichung ins Video eingefügt." />
 

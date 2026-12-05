@@ -525,11 +525,6 @@ type AppGroupingRulesView() as this =
         let root = Services.settings.root
         root.["appGroupingRules"] <- AppGroupingRules.write rules
         root.["appGroupingTargets"] <- AppGroupingRules.writeTargets groups
-        let automatic =
-            match root.["autoGroupingPaths"] with
-            | :? JArray as paths -> paths |> Seq.map(fun path -> path.ToObject<string>()) |> Seq.toList
-            | _ -> []
-        root.["autoGroupingPaths"] <- JArray(AppGroupingRules.withoutAutoGrouping rules automatic)
         Services.settings.root <- root
         previous |> Option.iter(fun before ->
             // An app whose rule changed, in what it takes or where to, has its windows grouped

@@ -161,7 +161,7 @@ type Settings(isStandAlone, ?saveDelay:int) as this =
                     let settings = {
                         includedPaths = Set2(settingsJson.getStringArray("includedPaths").def(List2()))
                         excludedPaths = Set2(settingsJson.getStringArray("excludedPaths").def(List2()))
-                        autoGroupingPaths = Set2(settingsJson.getStringArray("autoGroupingPaths").def(List2()).where(fun path -> not(AppGroupingRules.hasEnabled (AppGroupingRules.read settingsJson) path)))
+                        autoGroupingPaths = Set2(settingsJson.getStringArray("autoGroupingPaths").def(List2()))
                         appGroupingRules = AppGroupingRules.read settingsJson
                         appGroupingTargets = AppGroupingRules.readTargets settingsJson
                         tabSearchScope = settingsJson.getString("tabSearchScope").def(SettingsCatalog.tabSearchScopeDefault) |> SettingsCatalog.normalizeTabSearchScope
@@ -267,7 +267,6 @@ type Settings(isStandAlone, ?saveDelay:int) as this =
             cachedSettingsRec.Value
 
         and set(settings) =
-            let settings = {settings with autoGroupingPaths=Set2(settings.autoGroupingPaths.items.where(fun path -> not(AppGroupingRules.hasEnabled settings.appGroupingRules path)))}
             let settingsJson = this.settingsJson
             settingsJson.setString("version", settings.version)
             settingsJson.setString("alignment", settings.alignment)

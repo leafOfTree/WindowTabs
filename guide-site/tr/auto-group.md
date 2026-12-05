@@ -6,7 +6,9 @@
 
 <RuleSettings mode="auto" page="Uygulama kuralları" :labels='["Ad", "Sekmeler", "Otomatik gruplandırma"]' caption="Ayarlar → Uygulama kuralları bölümünde explorer.exe satırındaki iki kutuyu da işaretleyin." />
 
-Dosya Gezgini zaten bir [uygulamalar arası gruba](./rules.md) atanmışsa o grubun kuralı önceliklidir.
+Yeni pencere [uygulamalar arası bir kuralla](./rules.md) eşleşirse belirtilen gruba katılır. Diğer pencereler için uygulamanın otomatik gruplama ayarı geçerlidir.
+
+Otomatik gruplama açıkken yeni bir Dosya Gezgini penceresi önce aynı sanal masaüstünde otomatik bir Dosya Gezgini grubu arar. Böyle bir grup yoksa içinde zaten bir Dosya Gezgini penceresi bulunan elle oluşturulmuş bir gruba katılabilir. Ayarı değiştirdiğinizde açık pencereler elle oluşturulmuş gruba geri dönmez.
 
 <ProductDemo kind="auto-group" label="Dosya Gezgini pencereleri tek bir grupta toplanır. Birleşme hareketi, gruplandırmayı göstermek için videoya sonradan eklenmiştir." />
 

@@ -1,6 +1,8 @@
 # Elige qué aplicaciones usan pestañas
 
-Abre **Configuración → Reglas de aplicaciones**. Busca la aplicación y marca **Pestañas** para mostrar la barra en sus ventanas. Desmarca la casilla para ocultarla. Si la aplicación no figura en la lista, abre una de sus ventanas. Si pertenece a un [grupo entre aplicaciones](./rules.md), búscala dentro de ese grupo.
+Abre **Configuración → Reglas de aplicaciones**. Busca la aplicación y marca **Pestañas** para mostrar la barra en sus ventanas. Desmarca la casilla para ocultarla. Si la aplicación no figura en la lista, abre una de sus ventanas.
+
+Si una regla abarca todas las ventanas de una aplicación, su fila en la lista superior queda desactivada. [Grupos entre aplicaciones](./rules.md)
 
 Para reunir las nuevas ventanas en un mismo grupo, activa también [**Agrupación automática**](./auto-group.md).
 

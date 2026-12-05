@@ -870,7 +870,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             let paths = this.windows.items.list |> List.map(fun hwnd -> try this.os.windowFromHwnd(hwnd).pid.processPath with _ -> "")
             let automatic =
                 match paths |> List.map AppIdentity.key |> List.distinct with
-                | [app] when app<>"" -> Services.program.getAutoGroupingEnabled paths.Head
+                | [app] when app<>"" -> (Services.program.autoGroupingForApp paths.Head).effective
                 | _ -> false
             if not automatic then this.isManual <- true
     /// The group became one made by hand, after the tabs that made it so had joined.

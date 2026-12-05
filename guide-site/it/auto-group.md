@@ -6,7 +6,9 @@
 
 <RuleSettings mode="auto" page="Regole delle app" :labels='["Nome", "Schede", "Raggruppamento automatico"]' caption="In Impostazioni → Regole delle app, seleziona entrambe le caselle sulla riga explorer.exe." />
 
-Se Esplora file appartiene già a un [gruppo tra app](./rules.md), la regola di quel gruppo ha la precedenza.
+Se una nuova finestra soddisfa una [regola tra app](./rules.md), entra nel gruppo indicato. Per le altre vale l’impostazione di raggruppamento automatico dell’app.
+
+Con il raggruppamento automatico attivo, una nuova finestra di Esplora file cerca prima un gruppo automatico di Esplora file sullo stesso desktop virtuale. Se non lo trova, può unirsi a un gruppo manuale che contiene già una finestra di Esplora file. Cambiare questa impostazione non riporta le finestre già aperte in un gruppo manuale.
 
 <ProductDemo kind="auto-group" label="Le finestre di Esplora file formano un gruppo. La transizione animata è stata aggiunta al video per illustrare il raggruppamento." />
 

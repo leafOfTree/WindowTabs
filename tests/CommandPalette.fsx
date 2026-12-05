@@ -73,6 +73,7 @@ let main() =
         let groupColor = ref (None : TabColorChoice option)
         let hotKeys = ConcurrentDictionary<string,int>()
         let heldElsewhere = SettingsShortcut.encode (Keys.Control ||| Keys.Alt ||| Keys.F12)
+        let mutable groupingEditable = true
         let autoGrouped = ConcurrentDictionary<string,bool>(StringComparer.OrdinalIgnoreCase)
         let mouse = Event<int * IntPtr>()
         let mutable candidates : (IntPtr * string * string) list = []
@@ -107,7 +108,7 @@ let main() =
             member _.groupIcon _ = None
             member _.setGroupIcon(_,path) = calls.Enqueue(sprintf "setGroupIcon %A" path)
             member _.appWindows = List2()
-            member _.getAutoGroupingEnabled path = match autoGrouped.TryGetValue path with | true,on -> on | _ -> false
+            member _.autoGroupingForApp path = { selected=(match autoGrouped.TryGetValue path with | true,on -> on | _ -> false); editable=groupingEditable }
             member _.setAutoGroupingEnabled path enabled = autoGrouped.[path] <- enabled
             member _.tabAppearanceInfo = ThemeService.currentAppearance()
             member _.setHotKey key code = if code=heldElsewhere then false else (hotKeys.[key] <- code; true)
@@ -552,9 +553,13 @@ let main() =
             runDone "tabs-for-app" active)
         attempt "auto-group-app" (fun () ->
             runDone "auto-group-app" active
-            note (Services.program.getAutoGroupingEnabled path) "Auto-group this app did not turn auto-grouping on"
+            note ((Services.program.autoGroupingForApp path).selected) "Auto-group this app did not turn auto-grouping on"
+            let toggle = (Commands.find "auto-group-app").Value
+            groupingEditable <- false
+            note (toggle.state active=Some true && not (toggle.enabled active)) "A covered preference must remain checked and unavailable"
+            groupingEditable <- true
             runDone "auto-group-app" active
-            note (not (Services.program.getAutoGroupingEnabled path)) "Auto-group this app run again did not turn it off")
+            note (not ((Services.program.autoGroupingForApp path).selected)) "Auto-group this app run again did not turn it off")
         attempt "number-shortcut-for-app" (fun () ->
             let before = NumberShortcutRules.enabled path
             runDone "number-shortcut-for-app" active

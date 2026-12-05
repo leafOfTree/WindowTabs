@@ -106,7 +106,12 @@ let main() =
             [{ id=5151; seen=DateTime.UtcNow; members=rememberedTitles |> List.map(fun title -> { app=app; title=title }); paths=Map.empty; color="" }]
         check ((runtimeSettings.rememberedGroups |> List.map(fun group -> group.id)) = [5151]) "Remembered groups were not kept in the settings"
         use lifetime = new LifetimeScope(fun error -> raise error)
-        let program = Program.Program(lifetime,settings=runtimeSettings)
+        let desktopAnswers = Collections.Generic.Dictionary<IntPtr,Guid option>()
+        let desktopOf hwnd =
+            match desktopAnswers.TryGetValue hwnd with
+            | true,answer -> answer
+            | _ -> VirtualDesktop.groupingDesktopId hwnd
+        let program = Program.Program(lifetime,settings=runtimeSettings,groupingDesktopId=desktopOf)
         // From the command line, a command that has nothing to act on for the window in front says
         // so, rather than doing nothing or offering choices that do nothing; no group exists yet.
         let closeTab = (Commands.find "close-tab").Value
@@ -249,10 +254,10 @@ let main() =
         let mutable discovering = true
         let filter = FilterService() :> IFilterService
         let fixtureFilter = {new IFilterService with
-            member _.isAppWindow hwnd = List.contains hwnd handles || List.contains hwnd restoredHandles || List.contains hwnd (reopenedHandles @ twinHandles.Value)
-            member _.isAppWindowStyle hwnd = List.contains hwnd handles || List.contains hwnd restoredHandles || List.contains hwnd (reopenedHandles @ twinHandles.Value)
+            member _.isAppWindow hwnd = desktopAnswers.ContainsKey hwnd || List.contains hwnd handles || List.contains hwnd restoredHandles || List.contains hwnd (reopenedHandles @ twinHandles.Value)
+            member _.isAppWindowStyle hwnd = desktopAnswers.ContainsKey hwnd || List.contains hwnd handles || List.contains hwnd restoredHandles || List.contains hwnd (reopenedHandles @ twinHandles.Value)
             member _.isTabbableWindow hwnd =
-                (discovering && List.contains hwnd handles || restoring && List.contains hwnd restoredHandles ||
+                (desktopAnswers.ContainsKey hwnd || discovering && List.contains hwnd handles || restoring && List.contains hwnd restoredHandles ||
                  restoring && List.contains hwnd (reopenedHandles @ twinHandles.Value)) &&
                 filter.getIsTabbingEnabledForProcess path
             member _.isTabbingEnabledForAllProcessesByDefault with get()=false and set _=()
@@ -269,6 +274,44 @@ let main() =
             pumpUntil "Runtime group did not answer its membership request" (fun () -> result.IsSome || group.isExited)
             result |> Option.defaultValue []
         let groupOf hwnd = Services.desktop.groups.list |> List.tryFind(fun group -> group.windows.contains((=)hwnd))
+        do
+            use anchor = new Form(ShowInTaskbar=false)
+            use arrival = new Form(ShowInTaskbar=false)
+            let id = Some(Guid.NewGuid())
+            let hwnd = arrival.Handle
+            let window = OS().windowFromHwnd hwnd
+            let saved = api.getValue("autoGroupingPaths")
+            programApi.suspendTabMonitoring()
+            try
+                desktopAnswers.[anchor.Handle] <- id
+                desktopAnswers.[hwnd] <- None
+                api.setValue("autoGroupingPaths",box(Set2(List2([path]))))
+                let manual = Services.desktop.createGroup(false)
+                (manual :?> GroupInfo).group.isManual <- true
+                manual.addWindow(anchor.Handle,false)
+                pumpUntil "Manual window was not registered" (fun () -> (groupOf anchor.Handle).IsSome)
+                program.addWindowToGroup window
+                let interim = (groupOf hwnd).Value :?> GroupInfo
+                check (interim.pendingDesktopPlacement=Some(hwnd,true)) "A provisional group lost the new window's first placement"
+                desktopAnswers.[hwnd] <- id
+                program.ensureWindowIsGrouped window
+                pumpUntil "Delayed desktop lookup did not place the new window into the manual group" (fun () -> nativeWindows (manual :?> GroupInfo) |> List.contains hwnd)
+                manual.removeWindow hwnd
+                pumpUntil "Window stayed in its manual group" (fun () -> (groupOf hwnd).IsNone)
+                desktopAnswers.[hwnd] <- None
+                program.addWindowToGroup window
+                let regrouped = (groupOf hwnd).Value :?> GroupInfo
+                check (regrouped.pendingDesktopPlacement=Some(hwnd,false)) "An existing window received first placement again"
+                desktopAnswers.[hwnd] <- id
+                program.ensureWindowIsGrouped window
+                check (regrouped.pendingDesktopPlacement.IsNone && (regrouped :> IGroup).windows.contains((=)hwnd))
+                      "An existing window was sent back to the manual group"
+                for group in [manual;regrouped :> IGroup] do group.destroy()
+                pumpUntil "Delayed placement fixtures did not exit" (fun () -> (manual :?> GroupInfo).isExited && regrouped.isExited)
+            finally
+                desktopAnswers.Clear()
+                api.setValue("autoGroupingPaths",saved)
+                programApi.resumeTabMonitoring()
         for form in [keptA;keptB;apart] do form.Show()
         program.refresh()
         pumpUntil "Windows grouped before a restart were not put back together" (fun () ->
@@ -457,6 +500,14 @@ let main() =
             let firstTarget = (api.getValue("appGroupingTargets") :?> AppGroupingTarget list).Head.id
             selectApp firstTarget
             waitForTarget firstTarget
+            let beforeLock = api.getValue("autoGroupingPaths")
+            for selected in [true;false] do
+                api.setValue("autoGroupingPaths",box(Set2(List2(if selected then [path] else []))))
+                programApi.setAutoGroupingEnabled path (not selected)
+                let state = programApi.autoGroupingForApp path
+                check (state.selected=selected && not state.editable && not state.effective)
+                      "An all-windows rule failed to preserve the stored auto-group choice"
+            api.setValue("autoGroupingPaths",beforeLock)
             click (tr Strings.AppRules.addGroup)
             let secondTarget = (api.getValue("appGroupingTargets") :?> AppGroupingTarget list) |> List.last |> fun group -> group.id
             selectApp secondTarget

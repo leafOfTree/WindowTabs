@@ -488,7 +488,7 @@ let main() =
             member _.groupIcon _ = None
             member _.setGroupIcon(_,_) = ()
             member _.appWindows = List2()
-            member _.getAutoGroupingEnabled _ = false
+            member _.autoGroupingForApp _ = { selected=false; editable=true }
             member _.setAutoGroupingEnabled _ _ = ()
             member _.tabAppearanceInfo = ThemeService.currentAppearance()
             member _.setHotKey _ _ = true

@@ -8,7 +8,9 @@ Keep File Explorer windows together as you open them.
 
 <RuleSettings mode="auto" page="App rules" :labels='["Name", "Tabs", "Auto-group"]' caption="In Settings → App rules, enable Tabs and Auto-group on the explorer.exe row." />
 
-If Explorer is already assigned to a [group across apps](./rules.md), that rule takes precedence over auto-grouping.
+A matching [cross-app rule](./rules.md) takes priority. Other new windows use the app’s Auto-group setting.
+
+With auto-grouping on, a new Explorer window looks first for an automatic Explorer group on the same virtual desktop. If there is none, it can join a manual group there that already contains Explorer. Changing the setting does not send existing windows back to a manual group.
 
 <ProductDemo kind="auto-group" label="File Explorer windows join one group. The merge animation was added for illustration." />
 

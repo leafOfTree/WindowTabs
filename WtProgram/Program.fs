@@ -59,7 +59,8 @@ module DiscoveryEvents =
         [WinEvent.EVENT_OBJECT_SHOW;WinEvent.EVENT_OBJECT_HIDE;WinEvent.EVENT_OBJECT_UNCLOAKED] @
         (if fullScreen then [WinEvent.EVENT_OBJECT_LOCATIONCHANGE] else [])
 
-type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
+type Program(lifetime:LifetimeScope, ?settings:Settings, ?groupingDesktopId:(IntPtr -> Guid option)) as this =
+    let groupingDesktopId = defaultArg groupingDesktopId VirtualDesktop.groupingDesktopId
     let version = AssemblyInfo.informationalVersion
     let isStandAlone = System.Diagnostics.Debugger.IsAttached 
 
@@ -346,8 +347,8 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                 Some(Some(group :> IGroup))
             | None -> None
 
-    member this.tryAutoGroup(window:Window) =
-        if (this :> IProgram).getAutoGroupingEnabled(window.pid.processPath) then
+    member this.tryAutoGroup firstPlacement (window:Window) =
+        if ((this :> IProgram).autoGroupingForApp(window.pid.processPath)).effective then
             let hwndZorders = this.hwndZorders()
             let groups = this.desktop.groups
             let groups = groups.where(fun g ->
@@ -356,7 +357,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                 not (g :?> GroupInfo).awaitsGroupingDesktop)
             let groups = groups.sortBy(fun g -> g.windows.map(fun hwnd -> hwndZorders.tryFind(hwnd).def(Int32.MaxValue)).minBy(id))
             let processPath hwnd = os.windowFromHwnd(hwnd).pid.processPath
-            Some(AutoGroup.pick (fun (g:IGroup) -> g.windows) (fun g -> this.isHandMade(g :?> GroupInfo)) processPath VirtualDesktop.groupingDesktopId groups window.hwnd)
+            Some(AutoGroup.pick firstPlacement (fun (g:IGroup) -> g.windows) (fun g -> this.isHandMade(g :?> GroupInfo)) processPath groupingDesktopId groups window.hwnd)
         else None
 
     /// A window that was in a group before WindowTabs restarted goes back to it, ahead of rules
@@ -535,12 +536,12 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
 
     /// A window joins a group on another virtual desktop only if neither desktop is known.
     member private this.sameDesktop (group:GroupInfo) (hwnd:IntPtr) =
-        match VirtualDesktop.groupingDesktopId hwnd with
+        match groupingDesktopId hwnd with
         | None -> true
         | Some desktop ->
             (group :> IGroup).windows.isEmpty ||
             (group :> IGroup).windows.any(fun other ->
-                match VirtualDesktop.groupingDesktopId other with
+                match groupingDesktopId other with
                 | Some known -> known=desktop
                 | None -> true)
 
@@ -760,7 +761,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                                            not info.awaitsGroupingDesktop && not ((info :> IGroup).windows.contains((=)window.hwnd)) -> Some info
                 | _ -> None)
             let found = AppGroupingRules.pick (fun (group:GroupInfo) -> (group :> IGroup).windows.list)
-                            (fun group -> group.ruleGroupId) VirtualDesktop.groupingDesktopId groups target window.hwnd
+                            (fun group -> group.ruleGroupId) groupingDesktopId groups target window.hwnd
             Some(found |> Option.map(fun group -> group :> IGroup))
 
     member this.updateAppWindows() = RuntimeMetrics.measure(fun () ->
@@ -833,13 +834,15 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
             | None -> if not (this.awaitsDesktop window) then this.addWindowToGroup(window)
             | Some group ->
                 let info = group :?> GroupInfo
-                if info.awaitsGroupingDesktop then
-                    if group.windows.count<>1 then info.awaitsGroupingDesktop <- false
-                    elif (VirtualDesktop.groupingDesktopId window.hwnd).IsSome then
-                        info.awaitsGroupingDesktop <- false
-                        this.findGroupForWindow(window) |> Option.iter(fun target ->
+                match info.pendingDesktopPlacement with
+                | Some(hwnd,_) when group.windows.count<>1 || hwnd<>window.hwnd ->
+                    info.pendingDesktopPlacement <- None
+                | Some(_,firstPlacement) ->
+                    if (groupingDesktopId window.hwnd).IsSome then
+                        info.pendingDesktopPlacement <- None
+                        this.findGroupForWindow firstPlacement window |> Option.iter(fun target ->
                             (target :?> GroupInfo).addAfterDetaching(info,window.hwnd))
-                else mergeSoon.Request()
+                | None -> mergeSoon.Request()
 
     /// What keeps the group of a window recognisable for its taskbar picture: a named group's id,
     /// a group made by hand's token, else the one app of an automatic group, so each of that
@@ -871,7 +874,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
             | Some _ -> None
             | None ->
                 match windows |> List.map(fun hwnd -> AppIdentity.key (this.appKey hwnd)) |> List.distinct with
-                | [app] when app<>"" && (this :> IProgram).getAutoGroupingEnabled(this.appKey windows.Head) -> Some("app:"+app)
+                | [app] when app<>"" && ((this :> IProgram).autoGroupingForApp(this.appKey windows.Head)).effective -> Some("app:"+app)
                 | _ -> None
         let auto =
             this.desktop.groups.list |> List.choose(function
@@ -903,7 +906,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
         let hwnd = window.hwnd
         let waiting =
             (this.savedPlacement window).IsNone &&
-            ((this :> IProgram).getAutoGroupingEnabled(window.pid.processPath) ||
+            (((this :> IProgram).autoGroupingForApp(window.pid.processPath)).effective ||
              this.groupingRule window <> NoGroupingRule) &&
             not (VirtualDesktop.isPlacedForGrouping hwnd) &&
             (match awaitingDesktop.TryGetValue hwnd with
@@ -1007,14 +1010,14 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
     /// Done once the first scan is over, as the windows are in their groups by then.
     member this.queueRequest(request:CommandLineRequest) = startupRequest <- Some request
 
-    member this.findGroupForWindow(window:Window) : IGroup option =
+    member this.findGroupForWindow firstPlacement (window:Window) : IGroup option =
         let handlers = List2([
             this.tryDropped
             this.tryNewTab
             this.tryLaunched
             this.tryRestoredGroup
             this.tryGroupingRule
-            this.tryAutoGroup
+            this.tryAutoGroup firstPlacement
             ])
         handlers.tryPick(fun f -> f(window)).def(None)
 
@@ -1022,8 +1025,10 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
         let hwnd = window.hwnd
         let restored = this.savedPlacement window
         let taskbarChoice = if restored.IsSome then GroupRestartState.taskbar hwnd else None
-        let group,isNewGroup = 
-            match this.findGroupForWindow(window) with
+        let firstGrouping = not (groupedThisRun.Contains hwnd)
+        let desktopUnknown = restored.IsNone && (groupingDesktopId hwnd).IsNone
+        let group,isNewGroup =
+            match this.findGroupForWindow firstGrouping window with
             | Some(group) -> (group, false)
             | None -> (Services.desktop.createGroup(taskbarChoice |> Option.defaultWith(fun () -> Services.settings.getValue("combineIconsInTaskbar").cast<bool>())), true)
         let isDropped = isDroppedAndAwaitingGrouping.value.contains(hwnd)
@@ -1042,11 +1047,10 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
         // A tab dragged out onto the desktop starts a group by hand.
         if isNewGroup && isDropped then (group :?> GroupInfo).group.isManual <- true
         // A restored group is where the window was put, so it does not wait to join another.
-        if isNewGroup && not isDropped && restored.IsNone then
-            (group :?> GroupInfo).awaitsGroupingDesktop <-
-                (VirtualDesktop.groupingDesktopId hwnd).IsNone &&
-                ((this :> IProgram).getAutoGroupingEnabled(window.pid.processPath) ||
-                 this.groupingRule window <> NoGroupingRule)
+        if isNewGroup && not isDropped && desktopUnknown &&
+           (((this :> IProgram).autoGroupingForApp(window.pid.processPath)).effective || this.groupingRule window <> NoGroupingRule) then
+            // A desktop lookup may finish after the provisional group already owns this window.
+            (group :?> GroupInfo).pendingDesktopPlacement <- Some(hwnd,firstGrouping)
         if isNewGroup && not isDropped then
             match this.groupingRule window with
             | GroupingTarget target -> (group :?> GroupInfo).ruleGroupId <- Some target
@@ -1060,7 +1064,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
             newTabAnchors.Remove hwnd |> ignore
             group.run(PlaceTabAfter(hwnd,anchor))
         | _ -> ()
-        if restored.IsNone && not isDropped && RememberedGroups.hasApp remembered (AppIdentity.key (this.appKey hwnd)) then
+        if firstGrouping && restored.IsNone && not isDropped && RememberedGroups.hasApp remembered (AppIdentity.key (this.appKey hwnd)) then
             settling.[hwnd] <- (DateTime.UtcNow,group :?> GroupInfo)
             if initialDiscoveryComplete then settleTimer.Start()
 
@@ -1925,18 +1929,17 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
         member x.appWindows =
             os.windowsInZorder.where(this.isAppWindow).map(fun w -> w.hwnd)
 
-        member x.getAutoGroupingEnabled procPath =
-            not(AppGroupingRules.hasEnabled settingsManager.settings.appGroupingRules procPath) &&
-            AppIdentity.contains settingsManager.settings.autoGroupingPaths procPath
+        member _.autoGroupingForApp procPath =
+            let settings = settingsManager.settings
+            { selected=AppIdentity.contains settings.autoGroupingPaths procPath
+              editable=not (AppGroupingRules.hasEnabled settings.appGroupingRules procPath) }
 
         member x.setAutoGroupingEnabled procPath enabled =
-            if enabled && not(AppGroupingRules.hasEnabled settingsManager.settings.appGroupingRules procPath) then
+            let state = (this :> IProgram).autoGroupingForApp procPath
+            if not state.editable then ()
+            elif enabled then
                 this.saveSettingsAndUpdateAppWindows <| fun s -> { s with autoGroupingPaths = (AppIdentity.without s.autoGroupingPaths procPath).add procPath }
-               //toggle tabbing for the process to force regrouping
-                Services.filter.setIsTabbingEnabledForProcess procPath false
-                this.refresh()
-                Services.filter.setIsTabbingEnabledForProcess procPath true
-                this.refresh()
+                (this :> IProgram).regroupApplications [procPath]
             else
                 this.saveSettingsAndUpdateAppWindows <| fun s -> { s with autoGroupingPaths = AppIdentity.without s.autoGroupingPaths procPath }
   

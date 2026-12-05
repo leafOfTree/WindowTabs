@@ -168,6 +168,10 @@ type PaletteScope =
     /// The commands and the settings, as one list.
     | ActionScope
 
+type AutoGroupingState =
+    { selected:bool; editable:bool }
+    member state.effective = state.selected && state.editable
+
 type IProgram =
     abstract member version : string
     abstract member isFirstRun : bool
@@ -209,7 +213,7 @@ type IProgram =
     /// Chooses, or with None clears, the picture for the taskbar button of a window's group.
     abstract member setGroupIcon : IntPtr * string option -> unit
     abstract member appWindows : List2<IntPtr>
-    abstract member getAutoGroupingEnabled : string -> bool
+    abstract member autoGroupingForApp : string -> AutoGroupingState
     abstract member setAutoGroupingEnabled : string -> bool -> unit
     abstract member tabAppearanceInfo : TabAppearanceInfo
     abstract member setHotKey: string -> int -> bool

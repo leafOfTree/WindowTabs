@@ -6,7 +6,9 @@
 
 <RuleSettings mode="auto" page="Reguły aplikacji" :labels='["Nazwa", "Karty", "Automatyczne grupowanie"]' caption="W sekcji Ustawienia → Reguły aplikacji zaznacz oba pola w wierszu explorer.exe." />
 
-Jeśli Eksplorator należy już do [grupy między aplikacjami](./rules.md), reguła tej grupy ma pierwszeństwo.
+Jeśli nowe okno spełnia [regułę grupowania różnych aplikacji](./rules.md), trafia do wskazanej grupy. Pozostałe okna są grupowane zgodnie z ustawieniem aplikacji.
+
+Przy włączonym grupowaniu automatycznym nowe okno Eksploratora trafia w pierwszej kolejności do automatycznej grupy Eksploratora na tym samym pulpicie wirtualnym. Jeśli takiej grupy nie ma, okno może dołączyć do grupy utworzonej ręcznie, która zawiera już okno Eksploratora. Zmiana ustawienia nie przenosi otwartych okien z powrotem do grupy ręcznej.
 
 <ProductDemo kind="auto-group" label="Okna Eksploratora trafiają do wspólnej grupy. Animację przejścia dodano do filmu, aby pokazać efekt grupowania." />
 
