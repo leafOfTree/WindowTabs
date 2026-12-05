@@ -365,11 +365,31 @@ type FreehandEditor(width:int, existing:GestureBinding list, editing:GestureBind
     let testPad = new GesturePad(Name="freehand-test-pad",Size=Size(width-leftWidth-gap,height),Margin=Padding.Empty,
                                  AccessibleName=tr Strings.MouseGestures.testGesture)
     let testHeading = new Label(AutoSize=true,Text=tr Strings.MouseGestures.testGesture,UseMnemonic=false,Tag="muted",Margin=Padding(0,0,0,Dpi.scale 4))
-    let showSaved sample =
-        let view = new GesturePad(sample,Dock=DockStyle.Top,Height=height,AccessibleName=tr (Strings.MouseGestures.recordedSamples 1))
+    let addPreview sample =
+        let view = new GesturePad(sample,AccessibleName=tr (Strings.MouseGestures.recordedSamples 1))
         gallery.Controls.Add view
-        view.BringToFront()
-        gallery.AutoScrollPosition <- Point.Empty
+    let arrangePreviews() =
+        let total = gallery.Controls.Count
+        if total>0 then
+            let gutter = Dpi.scale 4
+            let columns = min 3 (int (ceil (sqrt (float total))))
+            let rows = (total+columns-1)/columns
+            let tileHeight = max (Dpi.scale 40) ((height+gutter)/rows-gutter)
+            let contentHeight = rows*(tileHeight+gutter)-gutter
+            let gridWidth = leftWidth-(if contentHeight>height then SystemInformation.VerticalScrollBarWidth else 0)
+            gallery.SuspendLayout()
+            gallery.AutoScrollPosition <- Point.Empty
+            gallery.AutoScrollMinSize <- Size(0,contentHeight)
+            for i in 0..total-1 do
+                let column = i%columns
+                let x = column*(gridWidth+gutter)/columns
+                let right = (column+1)*(gridWidth+gutter)/columns-gutter
+                gallery.Controls.[i].SetBounds(x,(i/columns)*(tileHeight+gutter),right-x,tileHeight)
+            gallery.ResumeLayout(true)
+    let showSaved sample =
+        addPreview sample
+        arrangePreviews()
+        gallery.ScrollControlIntoView(gallery.Controls.[gallery.Controls.Count-1])
     let status = new Label(AutoSize=true,MaximumSize=Size(width,0),UseMnemonic=false,Name="freehand-status",Margin=Padding(0,Dpi.scale 4,0,0))
     let previewSize = Dpi.scale 34
     let previews = new Panel(Size=Size(previewSize,previewSize),Margin=Padding.Empty)
@@ -478,7 +498,8 @@ type FreehandEditor(width:int, existing:GestureBinding list, editing:GestureBind
                 showSaved sample
                 trial <- None
                 message (match compared with Some b -> tr Strings.MouseGestures.similarShape+" · "+Commands.gestureAction b | None -> tr Strings.MouseGestures.sampleReady)))
-        samples |> List.iter showSaved
+        samples |> List.iter addPreview
+        arrangePreviews()
         message (if samples.IsEmpty then "" else tr Strings.MouseGestures.sampleReady)
     member _.StrokeEnded = Event.merge pad.Released testPad.Released
     member _.Samples = samples

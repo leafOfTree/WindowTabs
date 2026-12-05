@@ -751,6 +751,10 @@ let main() =
                 add.PerformClick()
                 check (editor.Samples.Length=2 && gallery.Controls.Count=2 && not add.Visible) "Explicitly adding a second example failed"
                 check (count.Text=tr (Strings.MouseGestures.recordedSamples 2) && count.Text.Contains("2")) "The second sample did not update the total"
+                let tiles = gallery.Controls |> Seq.cast<Control> |> Seq.toArray
+                check (tiles.[0]=reference && tiles.[0].Right<=tiles.[1].Left &&
+                       tiles |> Array.forall(fun tile -> gallery.ClientRectangle.Contains tile.Bounds))
+                      "The first two saved drawings did not share a visible row in recording order"
                 let savedSamples = editor.Samples
                 render record ("mouse-gestures-freehand-"+name)
                 reset.PerformClick()
@@ -767,6 +771,15 @@ let main() =
                 reopened.AddButton.PerformClick()
                 check ((reopened.Controls.Find("freehand-samples",true).[0]).Controls.Count=2) "The saved references were missing on reopen"
                 check (reopened.Result=Some saved) "Editing changed the gesture ID, samples or action"
+                for total in [6;15] do
+                    let examples = List.init total (fun i -> saved.samples.[i%2])
+                    use many = new MouseGestureDialog(None,table,{ saved with samples=examples })
+                    many.Show()
+                    let grid = many.Controls.Find("freehand-samples",true).[0] :?> Panel
+                    check (grid.Controls.Count=total && grid.Controls.[3].Top>grid.Controls.[0].Bottom) "Saved drawings did not wrap into rows"
+                    check (not grid.HorizontalScroll.Visible && grid.VerticalScroll.Visible=(total=15)) "The sample grid overflowed in the wrong direction"
+                    grid.ScrollControlIntoView(grid.Controls.[total-1])
+                    check (grid.ClientRectangle.Contains(grid.Controls.[total-1].Bounds)) "The last saved drawing could not be seen"
                 use competing = new FreehandEditor(pad.Width,[saved],None)
                 let competingPad = competing.Controls.Find("freehand-pad",true).[0]
                 for msg,(x,y) in [0x201,z.Head;0x200,z.[1];0x200,z.[2];0x202,z.[3]] do
