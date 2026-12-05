@@ -31,30 +31,31 @@ let stroke (corners:(int * int) list) wobble =
     |> fun points -> points @ [List.last corners]
 
 let smoothTrail() =
-    let marks scale (points:(int * int) list) =
+    let segments scale (points:(int * int) list) =
         let at (x,y) = PointF(float32 x*scale,float32 y*scale)
         let path = GestureStroke(at points.Head,scale)
-        let dashes = ResizeArray<PointF * PointF>()
-        let draw a b = dashes.Add(a,b)
+        let lines = ResizeArray<PointF * PointF>()
+        let draw a b = lines.Add(a,b)
         for point in points.Tail do path.add(at point,draw)
         path.finish(at (List.last points),draw)
-        List.ofSeq dashes
+        List.ofSeq lines
     let jitter = [0,0;3,2;-2,3;1,-2;0,0]
-    check (List.isEmpty (marks 1.0f jitter)) "Small stationary movements left ink outside the anchor"
-    let straight = marks 1.0f [0,0;110,0]
-    check (straight=marks 1.0f [for x in 0..110 -> x,0]) "The dash pattern changed with mouse sampling frequency"
-    check (straight.Length=10 && snd straight.[9]=PointF(110.0f,0.0f)) "The last dash missed the end of the stroke"
+    check (List.isEmpty (segments 1.0f jitter)) "Small stationary movements left ink outside the anchor"
+    let straight = segments 1.0f [0,0;110,0]
+    check (straight=segments 1.0f [for x in 0..110 -> x,0]) "The straight stroke changed with mouse sampling frequency"
+    check (fst straight.Head=PointF.Empty && snd (List.last straight)=PointF(110.0f,0.0f)) "The line missed a stroke endpoint"
+    check (straight |> List.pairwise |> List.forall(fun ((_,tip),(next,_)) -> tip=next)) "The line has gaps between segments"
     let wobble = [yield 0,0
                   for x in 1..120 -> x,(if x%2=0 then 3 else -3)]
-    let dashes = marks 1.0f wobble
-    check (dashes.Length>=10 && (dashes |> List.take 9 |> List.forall(fun (a,b) -> abs a.Y<1.0f && abs b.Y<1.0f)))
+    let lines = segments 1.0f wobble
+    check (lines.Length>=10 && (lines |> List.take 9 |> List.forall(fun (a,b) -> abs a.Y<1.0f && abs b.Y<1.0f)))
           "An otherwise horizontal stroke followed the full height of the hand tremor"
     let turn = [0,0;100,0;100,100;30,100]
-    let corners = marks 1.0f turn
+    let corners = segments 1.0f turn
     let near x y = corners |> List.exists(fun (_,b) -> abs(b.X-x)<15.0f && abs(b.Y-y)<15.0f)
     check (near 100.0f 0.0f && near 100.0f 100.0f && near 30.0f 100.0f) "Smoothing cut across an intentional turn"
     let twice (p:PointF) = PointF(2.0f*p.X,2.0f*p.Y)
-    check (marks 2.0f turn=(corners |> List.map(fun (a,b) -> twice a,twice b))) "The trail changed shape at 200% DPI"
+    check (segments 2.0f turn=(corners |> List.map(fun (a,b) -> twice a,twice b))) "The trail changed shape at 200% DPI"
 
 let recognizer() =
     let read corners wobble = MouseGestures.read 1.0 (stroke corners wobble)
@@ -389,7 +390,7 @@ let main() =
             use incremental = snapshot()
             for row in 0..whole.Height-1 do
                 for col in 0..whole.Width-1 do
-                    check (whole.GetPixel(col,row)=incremental.GetPixel(col,row)) "The dash pattern changed between timer ticks"
+                    check (whole.GetPixel(col,row)=incremental.GetPixel(col,row)) "The solid line changed between timer ticks"
             incremental.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug","gesture-trail-smooth.png"),ImageFormat.Png)
         check (MouseGestureRules.table()=MouseGestures.empty) "A new settings file did not start with the default gestures"
         // The app's switch, as the palette turns it, lists the app with its preset.

@@ -257,7 +257,7 @@ type GesturePad() as this =
         if points.Count>0 then
             let scale = float32(scale())
             let first = points.[0]
-            use pen = new Pen(Color.FromArgb(200,accent),2.5f*scale,StartCap=LineCap.Round,EndCap=LineCap.Round)
+            use pen = new Pen(Color.FromArgb(200,accent),2.0f*scale,StartCap=LineCap.Round,EndCap=LineCap.Round)
             let draw (a:PointF) (b:PointF) = g.DrawLine(pen,a,b)
             let at (p:Point) = PointF(float32 p.X,float32 p.Y)
             let path = GestureStroke(at first,scale)

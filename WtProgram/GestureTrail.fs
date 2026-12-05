@@ -7,36 +7,34 @@ open System.Drawing.Imaging
 open System.Windows.Forms
 
 /// The displayed stroke follows the pointer once it moves outside a small radius.
-/// Dashes are spaced by distance, so neither the mouse report rate nor the paint timer sets their rhythm.
+/// Join points at regular distances so slow mouse movement stays smooth across paint ticks.
 type GestureStroke(start:PointF, scale:float32) =
     let radius = 7.0f*scale
-    let spacing = 11.0f*scale
-    let ink = 3.5f*scale
+    let spacing = 6.0f*scale
     let mutable filtered = start
-    let mutable lastDash = start
+    let mutable lastVertex = start
     let length dx dy = float32(sqrt(float(dx*dx+dy*dy)))
     let advance (target:PointF) finish (draw:PointF -> PointF -> unit) =
-        let dx,dy = target.X-lastDash.X,target.Y-lastDash.Y
+        let dx,dy = target.X-lastVertex.X,target.Y-lastVertex.Y
         let distance = length dx dy
         if distance>0.0f then
-            let at offset = PointF(lastDash.X+dx*(offset/distance),lastDash.Y+dy*(offset/distance))
+            let at offset = PointF(lastVertex.X+dx*(offset/distance),lastVertex.Y+dy*(offset/distance))
             let count = int(distance/spacing)
+            let mutable previous = lastVertex
             for i in 1..count do
-                let tip = float32 i*spacing
-                draw (at (tip-ink)) (at tip)
-            let complete = float32 count*spacing
-            if finish then
-                let next = complete+spacing-ink
-                if distance>next then draw (at next) target
-            else lastDash <- at complete
+                let next = at (float32 i*spacing)
+                draw previous next
+                previous <- next
+            lastVertex <- previous
+            if finish && previous<>target then draw previous target
     member _.add(point:PointF,draw) =
         let dx,dy = point.X-filtered.X,point.Y-filtered.Y
         let distance = length dx dy
         if distance>radius then
             filtered <- PointF(point.X-radius*(dx/distance),point.Y-radius*(dy/distance))
             advance filtered false draw
-    /// On release, finish at the actual pointer while preserving the last dash's spacing.
-    member _.finish(point,draw) = advance point true draw
+    /// Finish the final partial segment at the release point.
+    member _.finish(point,draw) = if filtered<>start || lastVertex<>start then advance point true draw
 
 /// Translucent click-through overlay that renders the mouse stroke trail on screen while drawing a
 /// gesture. Drawn on the main STA on the gesture timer, never inside the low-level mouse hook.
@@ -115,9 +113,9 @@ type GestureTrail() =
                 let at (x:int,y:int) = PointF(float32 x,float32 y)
                 let p = SettingsColors.current()
                 let accent = if SystemInformation.HighContrast then SystemColors.Highlight else p.accent
-                let lineWidth = 2.5f*scale
+                let lineWidth = 2.0f*scale
                 use pen = new Pen(Color.FromArgb(225,accent),lineWidth,StartCap=LineCap.Round,EndCap=LineCap.Round)
-                use backing = new Pen(Color.FromArgb(100,0,0,0),lineWidth+1.5f*scale,StartCap=LineCap.Round,EndCap=LineCap.Round)
+                use backing = new Pen(Color.FromArgb(100,0,0,0),lineWidth+1.5f*scale,StartCap=LineCap.Flat,EndCap=LineCap.Round)
                 let draw (a:PointF) (b:PointF) =
                     if not SystemInformation.HighContrast then g.DrawLine(backing,a,b)
                     g.DrawLine(pen,a,b)
@@ -129,13 +127,17 @@ type GestureTrail() =
                         stroke <- Some path
                         path
                 // Small anchor ring at the starting point, drawn once.
+                let r = max 3.0f (4.5f*scale)
+                let start = at points.[0]
                 if drawn=0 then
-                    let r = max 3.0f (4.5f*scale)
-                    let start = at points.[0]
                     use fill = new SolidBrush(Color.FromArgb(230,p.surface))
                     g.FillEllipse(fill,start.X-r,start.Y-r,2.0f*r,2.0f*r)
                     use ring = new Pen(accent,max 1.5f (1.8f*scale))
                     g.DrawEllipse(ring,start.X-r,start.Y-r,2.0f*r,2.0f*r)
+                // Keep the centre hollow even when a later segment crosses the anchor.
+                use anchor = new GraphicsPath()
+                anchor.AddEllipse(start.X-r,start.Y-r,2.0f*r,2.0f*r)
+                g.SetClip(anchor,CombineMode.Exclude)
                 for i in max 1 drawn..points.Count-1 do path.add(at points.[i],draw)
                 drawn <- points.Count
                 Win32Helper.UpdateLayeredWindow(helper.hwnd,Point(area.X,area.Y),bitmap,255uy)
