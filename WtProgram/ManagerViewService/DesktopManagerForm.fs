@@ -167,7 +167,7 @@ type DesktopManagerForm(?views:ISettingsView list, ?viewFactories:(SettingsViewT
                 suppressSearch <- false
                 select page.key)
         let footer = new Panel(Dock=DockStyle.Bottom,Height=Dpi.scale 72,
-                               Padding=Padding(Dpi.scale 12,Dpi.scale 12,Dpi.scale 8,Dpi.scale 8))
+                               Padding=Padding(Dpi.scale 4,Dpi.scale 12,0,Dpi.scale 8))
         let brand = new Label(Text="WindowTabs",Font=SettingsUi.sectionFont(),AutoSize=false,
                               Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleLeft,UseMnemonic=false)
         // WinForms leaves a font set on the label at the old scale; it takes the new one's.

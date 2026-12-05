@@ -350,7 +350,7 @@ type TaskSwitchListControl(windows:List2<TaskWindowItem>) =
 module private SwitchSearchField =
     let height() = Dpi.scale 28
     let add (form:Form) inset maxWidth changed keyDown =
-        let input = new TextBox(Font=SettingsUi.bodyFont(),BorderStyle=BorderStyle.None,BackColor=form.BackColor,
+        let input = new TextBox(Font=SettingsUi.defaultBodyFont(),BorderStyle=BorderStyle.None,BackColor=form.BackColor,
                                 ForeColor=(SettingsColors.current()).text,AccessibleName=tr Strings.TabSearch.prompt)
         let field = new SettingsSearchBox(input,Dock=DockStyle.Fill,Underlined=true)
         let inset =
@@ -418,7 +418,7 @@ type TaskSwitchForm(control:ITaskSwitchListControl, ?search:unit -> unit) =
         f.AutoScaleMode <- AutoScaleMode.None
         // The list reserves a scroll bar column. Let it occupy the right padding.
         f.Padding <- Padding(padding,padding,1,padding)
-        f.Font <- SettingsUi.bodyFont()
+        f.Font <- SettingsUi.defaultBodyFont()
         f.ShowInTaskbar <- false
         f.StartPosition <- FormStartPosition.Manual
         f.FormBorderStyle <- FormBorderStyle.None
@@ -800,7 +800,7 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?search:unit -> unit, ?ma
     let caretClock = Diagnostics.Stopwatch.StartNew()
     let mutable caretVisible = true
     let caretInterval = MagicSearchCaret.GetCaretBlinkTime()
-    let titleFont = SettingsUi.font (SettingsUi.uiFamily()) 11.0f FontStyle.Regular
+    let titleFont = SettingsUi.font (SettingsUi.defaultFamily()) 11.0f FontStyle.Regular
     let mutable selected = 0
     let mutable closed = false
     let mutable shadow : TaskSwitchShadow option = None
@@ -955,14 +955,14 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?search:unit -> unit, ?ma
                 cg.FillRectangle(backdrop,preview)
                 icon |> Option.iter(fun picture -> cg.DrawImage(picture,Rectangle(preview.X+(preview.Width-iconSize)/2,preview.Y+(preview.Height-iconSize)/2-Dpi.scale 18,iconSize,iconSize)))
                 use fallbackFormat = new StringFormat(Alignment=StringAlignment.Center,Trimming=StringTrimming.EllipsisWord)
-                cg.DrawString(title,SettingsUi.bodyFont(),Brushes.White,RectangleF(float32(preview.X+Dpi.scale 10),float32(preview.Y+preview.Height/2+Dpi.scale 28),float32(preview.Width-Dpi.scale 20),float32(Dpi.scale 50)),fallbackFormat)
+                cg.DrawString(title,SettingsUi.defaultBodyFont(),Brushes.White,RectangleF(float32(preview.X+Dpi.scale 10),float32(preview.Y+preview.Height/2+Dpi.scale 28),float32(preview.Width-Dpi.scale 20),float32(Dpi.scale 50)),fallbackFormat)
             cg.Restore(faceState)
             use joiningEdge = new Pen(Color.FromArgb(max 18 (int baseColor.R*2/5),max 16 (int baseColor.G*2/5),max 14 (int baseColor.B*2/5)),float32(Dpi.scaleF 1.1))
             cg.DrawPath(joiningEdge,faceOutline)
             for y in [header.Bottom;footer.Top] do
                 cg.DrawLine(joiningEdge,header.Left,y,header.Right,y)
             icon |> Option.iter(fun picture -> cg.DrawImage(picture,Rectangle(header.X+Dpi.scale 5,header.Y+Dpi.scale 5,Dpi.scale 25,Dpi.scale 25)))
-            let face = SettingsUi.font (SettingsUi.uiSemiboldFamily()) 11.0f FontStyle.Regular
+            let face = SettingsUi.font (UiFace.semibold()) 11.0f FontStyle.Regular
             use format = new StringFormat(Trimming=StringTrimming.EllipsisCharacter,FormatFlags=StringFormatFlags.NoWrap,LineAlignment=StringAlignment.Center)
             let marked (value:string) runs font (box:RectangleF) (layout:StringFormat) =
                 let state = cg.Save()
@@ -984,7 +984,7 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?search:unit -> unit, ?ma
             marked (appName index) (highlight query (appName index)) face nameBox format
             use titleFormat = new StringFormat(Trimming=StringTrimming.EllipsisWord,LineAlignment=StringAlignment.Center,FormatFlags=StringFormatFlags.LineLimit)
             let titleBox = RectangleF(float32(footer.X+Dpi.scale 7),float32(footer.Y+Dpi.scale 3),float32(footer.Width-Dpi.scale 14),float32(footer.Height-Dpi.scale 6))
-            marked title titleRuns (SettingsUi.font (SettingsUi.uiFamily()) 10.5f FontStyle.Regular) titleBox titleFormat
+            marked title titleRuns (SettingsUi.font (SettingsUi.defaultFamily()) 10.5f FontStyle.Regular) titleBox titleFormat
             if index<hints.Length && hints.[index]<>"" then
                 let label = hints.[index]
                 let badgeWidth = max (Dpi.scale 28) (int(Math.Ceiling(float(cg.MeasureString(label,face).Width)))+Dpi.scale 12)

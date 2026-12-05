@@ -207,8 +207,8 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
     let palette = SettingsColors.current()
     let highContrast = SystemInformation.HighContrast
     let scale = Dpi.scale
-    let bodyFont = SettingsUi.bodyFont()
-    let hintFont = SettingsUi.font (SettingsUi.smallFamily()) 9.0f FontStyle.Regular
+    let bodyFont = SettingsUi.defaultBodyFont()
+    let hintFont = SettingsUi.font (UiFace.small (SettingsUi.defaultFamily())) 9.0f FontStyle.Regular
     let before = draft
     let mutable previews = defaultArg previews (SettingsCatalog.toggleDefault "groupEditorPreviews" false)
     let mutable pendingPreviews : bool option = None

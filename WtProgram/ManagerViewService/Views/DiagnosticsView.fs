@@ -240,7 +240,7 @@ type ResourceOverview() as this =
         g.SmoothingMode <- Drawing2D.SmoothingMode.AntiAlias
         let rowFont = SettingsUi.rowFont()
         let captionFont = SettingsUi.font (SettingsUi.uiFamily()) 9.5f FontStyle.Regular
-        let totalFont = SettingsUi.font (SettingsUi.uiSemiboldFamily()) 16.0f FontStyle.Regular
+        let totalFont = SettingsUi.emphasizedFont 16.0f
         // Everything below is drawn inside the padding, moved there once.
         let inset = Dpi.scale pad
         g.TranslateTransform(float32 inset,float32 inset)
@@ -453,7 +453,7 @@ type ResourceCharts() as this =
         g.Clear(this.BackColor)
         g.SmoothingMode <- Drawing2D.SmoothingMode.AntiAlias
         let captionFont = SettingsUi.font (SettingsUi.uiFamily()) 9.5f FontStyle.Regular
-        let valueFont = SettingsUi.font (SettingsUi.uiSemiboldFamily()) 14.0f FontStyle.Regular
+        let valueFont = SettingsUi.emphasizedFont 14.0f
         let headingFont = SettingsUi.subsectionFont()
         let flags = TextFormatFlags.NoPrefix ||| TextFormatFlags.SingleLine ||| TextFormatFlags.EndEllipsis
         let all,byMinute,_,span = recorded()

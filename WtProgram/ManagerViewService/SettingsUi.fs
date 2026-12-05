@@ -27,16 +27,33 @@ module SettingsUi =
         fonts.GetOrAdd(struct(family,points,style,dpi),fun _ ->
             new Font(family,points*float32 dpi/float32(Dpi.system()),style))
     /// Windows 11's face, as WinUI sets its text; Segoe UI where it is missing, as on Windows 10.
-    let uiFamily() = UiFace.text "Segoe UI"
-    let uiSemiboldFamily() = UiFace.semibold()
-    /// The face for captions and other small text, in the optical size Windows sets them in.
-    let smallFamily() = UiFace.small (uiFamily())
+    let defaultFamily() = UiFace.text "Segoe UI"
+    let defaultBodyFont() = font (defaultFamily()) 10.5f FontStyle.Regular
+    let private languageFaces = lazy (
+        [ "zh","Microsoft YaHei UI"; "zh-Hant","Microsoft JhengHei UI"; "ja","Yu Gothic UI"
+          "ko","Malgun Gothic"; "hi","Nirmala UI"; "th","Leelawadee UI"; "ar","Segoe UI" ]
+        |> List.choose(fun (code,name) ->
+            try
+                use family = new FontFamily(name:string)
+                if family.IsStyleAvailable(FontStyle.Regular) && family.IsStyleAvailable(FontStyle.Bold) then Some(code,name) else None
+            with :? ArgumentException -> None)
+        |> Map.ofList)
+    let private languageFace() = languageFaces.Value |> Map.tryFind (Localization.current())
+    let uiFamily() = defaultArg (languageFace()) (defaultFamily())
+    let emphasizedFont points =
+        match languageFace() with
+        | Some family -> font family points FontStyle.Bold
+        | None -> font (UiFace.semibold()) points FontStyle.Regular
+    /// Keep the language-specific face at caption sizes, including classic Segoe UI for Arabic.
+    let smallTextFamily family =
+        if languageFace()=Some family then family else UiFace.small family
+    let smallFamily() = smallTextFamily (uiFamily())
     let bodyFont() = font (uiFamily()) 10.5f FontStyle.Regular
     let rowFont() = bodyFont()
-    /// Semibold, as WinUI heads its sections, not Bold.
-    let sectionFont() = font (uiSemiboldFamily()) 11.0f FontStyle.Regular
+    /// An explicit weight also applies when Windows substitutes glyphs from another script.
+    let sectionFont() = font (uiFamily()) 11.0f FontStyle.Bold
     /// A part of a page's section: the body size, a step smaller than the section heading.
-    let subsectionFont() = font (uiSemiboldFamily()) 10.5f FontStyle.Regular
+    let subsectionFont() = font (uiFamily()) 10.5f FontStyle.Bold
     /// A setting's description under its name: the name's own size, told apart by its grey.
     let descriptionFont() = rowFont()
 

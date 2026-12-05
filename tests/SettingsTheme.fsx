@@ -744,12 +744,36 @@ let main() =
                     (folder Strings.Diagnostics.reportTitle).PerformClick()
                     Application.DoEvents()
                     check (not expander.Open && not report.Visible && page.ScrollOffset<=page.ScrollMaximum) "Folding the charts or the report left them shown"
-        // Text in Windows 11's face where it is installed, sections headed in Semibold, not Bold.
         let variable = FontFamily.Families |> Array.exists(fun family -> family.Name="Segoe UI Variable Text")
-        check (SettingsUi.bodyFont().Name=(if variable then "Segoe UI Variable Text" else "Segoe UI")) (sprintf "Settings text is set in %s" (SettingsUi.bodyFont().Name))
-        // Small text in the face's small optical size, as Windows sets its captions, so it stays clear.
-        check (SettingsUi.smallFamily()=(if variable then "Segoe UI Variable Small" else "Segoe UI")) (sprintf "Small text is set in %s" (SettingsUi.smallFamily()))
-        check (not (SettingsUi.sectionFont().Bold) && SettingsUi.sectionFont().Name.EndsWith("Semibold")) (sprintf "Section headings are set in %A" (SettingsUi.sectionFont()))
+        // A language change rebuilds the page and must pick the face for its new text.
+        let preference = api.getValue("language") :?> string
+        let thread = System.Threading.Thread.CurrentThread
+        let originalCulture = thread.CurrentUICulture
+        let installed = FontFamily.Families |> Array.map(fun f -> f.GetName(1033)) |> Set.ofArray
+        let verifyFace code =
+            let face =
+                match code with
+                | "zh" -> "Microsoft YaHei UI" | "zh-Hant" -> "Microsoft JhengHei UI" | "ja" -> "Yu Gothic UI"
+                | "ko" -> "Malgun Gothic" | "th" -> "Leelawadee UI" | "hi" -> "Nirmala UI" | "ar" -> "Segoe UI"
+                | _ -> SettingsUi.defaultFamily()
+            let expected = if installed.Contains face then face else SettingsUi.defaultFamily()
+            let heading,body = SettingsUi.sectionFont(),SettingsUi.bodyFont()
+            check (heading.FontFamily.GetName(1033)=expected && heading.Bold && body.FontFamily.GetName(1033)=expected && not body.Bold)
+                  (sprintf "Unexpected settings fonts for %s: %A / %A" code heading body)
+            let small = if expected=SettingsUi.defaultFamily() && variable then "Segoe UI Variable Small" else expected
+            check (SettingsUi.smallFamily()=small) (sprintf "Unexpected small text face for %s" code)
+        try
+            for code,_,_ in Localization.languages do
+                Localization.setPreference code
+                verifyFace code
+            Localization.setPreference "system"
+            for culture,code in ["zh-TW","zh-Hant"; "ar-SA","ar"; "en-US","en"] do
+                thread.CurrentUICulture <- System.Globalization.CultureInfo.GetCultureInfo(culture)
+                verifyFace code
+        finally
+            thread.CurrentUICulture <- originalCulture
+            Localization.setPreference preference
+        check (SettingsUi.sectionFont().Bold && SettingsUi.subsectionFont().Bold && not (SettingsUi.bodyFont().Bold)) (sprintf "Section headings are set in %A" (SettingsUi.sectionFont()))
         check (form.Font.Name=SettingsUi.bodyFont().Name) (sprintf "The settings window's text is set in %s" form.Font.Name)
         // Tabs too, while the menu font is Windows' own; a menu font the user chose stays.
         do

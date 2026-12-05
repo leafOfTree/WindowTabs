@@ -1365,7 +1365,7 @@ otepad.exe"]},
                    "App rules or Groups across apps has no explanation beside its heading"
         // Groups across apps is part of App rules: its heading is a step below the page's.
         let groupingCaption = descendants groupView |> Seq.find(fun control -> control.Name="grouping-caption")
-        assertTrue (groupingCaption.Font.Size < SettingsUi.sectionFont().Size && not groupingCaption.Font.Bold)
+        assertTrue (groupingCaption.Font.Size < SettingsUi.sectionFont().Size && groupingCaption.Font.Bold)
                    "Groups across apps has a heading as large as the page's"
         let tree = descendants groupView |> Seq.pick(function :? SettingsTreeList as list when list.Name<>"dragged-groups" -> Some list | _ -> None)
         // A dragged condition reserves its full height and pushes the add button beyond the slot.

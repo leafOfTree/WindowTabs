@@ -1671,7 +1671,7 @@ type SettingsCombo(items:string[]) as this =
             graphics.DrawLine(pen,globe.Left,globe.Y+globe.Height/2.0f,globe.Right,globe.Y+globe.Height/2.0f)
         let textLeft = int globe.Right+Dpi.scale 5
         TextRenderer.DrawText(graphics,label,this.Font,Rectangle(textLeft,0,this.Width-textLeft,this.Height),foreground,
-            TextFormatFlags.NoPrefix ||| TextFormatFlags.VerticalCenter)
+            TextFormatFlags.NoPrefix ||| TextFormatFlags.SingleLine ||| TextFormatFlags.VerticalCenter)
 
 /// Hands mouse-wheel turns to its container instead of scrolling itself.
 type private WheelForwardingTextBox() =

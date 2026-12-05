@@ -186,6 +186,12 @@ let main() =
             let language = window.Controls.Find("language",true).[0]
             check (version.Cursor=language.Cursor && version.AccessibleRole=AccessibleRole.PushButton)
                   "Version button does not share the language picker's cursor or button semantics"
+            let brand = language.Parent.Controls |> Seq.cast<Control> |> Seq.find(fun c -> c.Text="WindowTabs")
+            check (brand.Top=language.Top && brand.Height=language.Height && brand.Right<=language.Left)
+                  "The brand and language picker do not share a centered row"
+            let brandSize = brand.GetPreferredSize(Size(0,0))
+            check (brandSize.Width<=brand.Width && brandSize.Height<=brand.Height)
+                  (sprintf "The brand cannot fit on one line: %A in %A" brandSize brand.Size)
             let previousText = version.Text
             try
                 version.Text <- "v2026.10.10-beta.1"
@@ -211,9 +217,9 @@ let main() =
         Application.DoEvents()
         let expected = 10.5f*float32 target/float32(Dpi.system())
         let shown = Seq.append (labels settingsForm) (settingsForm.Controls.Find("tabStyle",true) |> Seq.cast<Control>)
-                    |> Seq.filter(fun c -> c.Visible && c.Font.Style=FontStyle.Regular) |> List.ofSeq
-        // Headings are in the Semibold face: sections a step larger than the body, parts at its size.
-        let isHeading (c:Control) = c.Font.Name=SettingsUi.sectionFont().Name
+                    |> Seq.filter(fun c -> c.Visible && (c.Font.Style=FontStyle.Regular || c.Font.Bold)) |> List.ofSeq
+        // Heading weight survives script fallback, while point sizes follow the monitor DPI.
+        let isHeading (c:Control) = c.Font.Bold
         // Descriptions a step smaller than the body, as WinUI's captions.
         let described = 9.0f*float32 target/float32(Dpi.system())
         let sizes = shown |> List.filter(isHeading >> not) |> List.map(fun c -> c.Font.Size) |> List.distinct

@@ -428,7 +428,7 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
         | None,_::_,_ -> tr Strings.TabSearch.noChoices
         | None,[],Some page -> if page.entries.IsEmpty && String.IsNullOrWhiteSpace query then page.noEntries else page.noMatches
         | None,[],None -> tr Strings.TabSearch.noMatches
-    let input = new TextBox(Font=SettingsUi.bodyFont(),BorderStyle=BorderStyle.None,Tag="search-input",
+    let input = new TextBox(Font=SettingsUi.defaultBodyFont(),BorderStyle=BorderStyle.None,Tag="search-input",
                             BackColor=palette.surface,ForeColor=palette.text,
                             AccessibleName=windowPrompt)
     // No outline: a line under it parts the box from the rows, as a launcher's search does.
@@ -436,7 +436,7 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
     /// Room between that line and the first row's highlight.
     let underGap = Dpi.scale 6
     /// Smaller than the segments' text, as key caps are.
-    let keyFont = SettingsUi.font (SettingsUi.uiFamily()) 8.5f FontStyle.Regular
+    let keyFont = SettingsUi.font (SettingsUi.defaultFamily()) 8.5f FontStyle.Regular
     let caption target =
         match target with
         | GroupTabs -> tr (Strings.TabSearch.groupTabs groupItems.Length)
@@ -451,7 +451,7 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
     let segments() =
         let height = scopeHeight-Dpi.scale 8
         let top = (scopeHeight-height)/2
-        let width text = TextRenderer.MeasureText(text,SettingsUi.bodyFont(),Size.Empty,TextFormatFlags.NoPadding).Width+Dpi.scale 24
+        let width text = TextRenderer.MeasureText(text,SettingsUi.defaultBodyFont(),Size.Empty,TextFormatFlags.NoPadding).Width+Dpi.scale 24
         let inset = Dpi.scale 2
         let placed,right =
             scopes |> List.mapFold(fun x target ->
@@ -467,7 +467,7 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
     let breadcrumb() =
         let text = match choices with (caption,_,_,_)::_ -> caption | [] -> ""
         let left = rowNameLeft()
-        let width = TextRenderer.MeasureText(text,SettingsUi.bodyFont(),Size.Empty,TextFormatFlags.SingleLine).Width
+        let width = TextRenderer.MeasureText(text,SettingsUi.defaultBodyFont(),Size.Empty,TextFormatFlags.SingleLine).Width
         Rectangle(left,0,width,scopeHeight),keyCap (left+width+Dpi.scale 8) "Esc"
     /// The chosen row, once the list below is made.
     let mutable chosenRow : unit -> obj = fun () -> null
@@ -499,7 +499,7 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
                 match choices with
                 | (caption,_,_,_)::_ ->
                     let bounds,key = breadcrumb()
-                    TextRenderer.DrawText(g,caption,SettingsUi.bodyFont(),bounds,p.text,
+                    TextRenderer.DrawText(g,caption,SettingsUi.defaultBodyFont(),bounds,p.text,
                                           TextFormatFlags.NoPrefix ||| TextFormatFlags.VerticalCenter ||| (if explicitSelection then TextFormatFlags.WordBreak else TextFormatFlags.SingleLine ||| TextFormatFlags.EndEllipsis))
                     // A chevron a little shorter than the text's capitals, in the margin before the names.
                     let s = float32(Dpi.scaleF 3.5)
@@ -524,7 +524,7 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
                             if current && SystemInformation.HighContrast then SystemColors.HighlightText
                             elif current || hovered=Some target then p.text
                             else p.muted
-                        TextRenderer.DrawText(g,caption target,SettingsUi.bodyFont(),bounds,color,centred)
+                        TextRenderer.DrawText(g,caption target,SettingsUi.defaultBodyFont(),bounds,color,centred)
                     key |> Option.iter(fun cap -> drawKey cap "Tab") }
     let pickerHints multiSelect =
         let click = tr Strings.TabMenu.click
@@ -540,7 +540,7 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
     let hintRowHeight = Dpi.scale (if pickMany.IsSome then 24 else 28)
     let confirmWidth =
         match confirmText with
-        | Some label -> max (Dpi.scale 120) (TextRenderer.MeasureText(label 9999,SettingsUi.bodyFont()).Width+TextRenderer.MeasureText("Ctrl + ↵",SettingsUi.bodyFont()).Width+Dpi.scale 36)
+        | Some label -> max (Dpi.scale 120) (TextRenderer.MeasureText(label 9999,SettingsUi.defaultBodyFont()).Width+TextRenderer.MeasureText("Ctrl + ↵",SettingsUi.defaultBodyFont()).Width+Dpi.scale 36)
         | None -> Dpi.scale 76
     /// Keep each gesture beside its caption when the footer needs another line.
     let hintGap = 4
@@ -644,12 +644,12 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
     do rowNameLeft <- fun () -> match Seq.tryHead list.Roots with Some item -> list.NameLeft item | None -> Dpi.scale 10
     do chosenRow <- fun () -> box list.SelectedItem
     let empty = new Label(Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleCenter,Visible=false,
-                          Font=SettingsUi.bodyFont(),BackColor=palette.surface,ForeColor=palette.muted,
+                          Font=SettingsUi.defaultBodyFont(),BackColor=palette.surface,ForeColor=palette.muted,
                           Text=tr Strings.TabSearch.noMatches)
     /// Where a value is typed, under the line naming what asks for it: the settings pages' box,
     /// with what is accepted under it, or why the last value was not.
     let askPanel = new Panel(Dock=DockStyle.Fill,Visible=false,BackColor=palette.surface)
-    let askNote = new Label(AutoSize=false,Font=SettingsUi.bodyFont(),BackColor=palette.surface,ForeColor=palette.muted,
+    let askNote = new Label(AutoSize=false,Font=SettingsUi.defaultBodyFont(),BackColor=palette.surface,ForeColor=palette.muted,
                             UseMnemonic=false,TextAlign=ContentAlignment.TopLeft)
     /// The box the value is typed in, and its text.
     let mutable askBox : (SettingsInputFrame * TextBox) option = None
@@ -686,7 +686,7 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
         f.ShowInTaskbar <- false
         f.StartPosition <- FormStartPosition.Manual
         f.TopMost <- true
-        f.Font <- SettingsUi.bodyFont()
+        f.Font <- SettingsUi.defaultBodyFont()
         f.BackColor <- palette.surface
         f.ForeColor <- palette.text
         f.Padding <- Padding(padding,padding,padding,bottomPadding)
@@ -1016,14 +1016,14 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
         let frame,text =
             match question.kind with
             | NumberQuestion(low,high) ->
-                let number = new SettingsNumberInput(Minimum=decimal low,Maximum=decimal high,Font=SettingsUi.bodyFont())
+                let number = new SettingsNumberInput(Minimum=decimal low,Maximum=decimal high,Font=SettingsUi.defaultBodyFont())
                 number.Value <- (match Decimal.TryParse question.value with | true,value -> value | _ -> decimal low)
                 (number :> SettingsInputFrame),number.TextBox
             | TextQuestion ->
-                let text = new TextBox(Font=SettingsUi.bodyFont(),Text=question.value)
+                let text = new TextBox(Font=SettingsUi.defaultBodyFont(),Text=question.value)
                 (new SettingsTextInput(text,Width=Dpi.scale SettingsShapes.editorWidth) :> SettingsInputFrame),text
             | ColorQuestion ->
-                let color = new SettingsColorInput(Font=SettingsUi.bodyFont())
+                let color = new SettingsColorInput(Font=SettingsUi.defaultBodyFont())
                 (color :> IPropEditor).value <- box (try ColorTranslator.FromHtml question.value with _ -> Color.White)
                 colorBox <- Some color
                 // Back to the palette once a colour is picked, so a click elsewhere still closes it.
@@ -1178,7 +1178,7 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
                     assignment |> Option.map(fun assignment -> entry,assignment))
                 |> Option.iter(fun (entry,assignment) ->
                     // A size under the rows' text, as the shortcuts beside the names are.
-                    let editor = new SettingsShortcutInput(Font=SettingsUi.font (SettingsUi.smallFamily()) 9.0f FontStyle.Regular,Shortcut=assignment.current,ForeColor=palette.text,InList=assignment.inList)
+                    let editor = new SettingsShortcutInput(Font=SettingsUi.font (UiFace.small (SettingsUi.defaultFamily())) 9.0f FontStyle.Regular,Shortcut=assignment.current,ForeColor=palette.text,InList=assignment.inList)
                     // On the chosen row: round its corners the row's highlight shows, not the
                     // list's surface, which showed as dark corners.
                     editor.PlaceOn(if SystemInformation.HighContrast then SystemColors.Highlight else palette.selection)
