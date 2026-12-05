@@ -66,6 +66,7 @@
     <Compile Include="Shared\WindowTitle.fs" />
     <Compile Include="Shared\WindowShortcuts.fs" />
     <Compile Include="Shared\CustomCommands.fs" />
+    <Compile Include="Shared\GroupShortcuts.fs" />
     <Compile Include="Shared\MouseGestures.fs" />
     <Compile Include="Shared\MouseTriggers.fs" />
     <Compile Include="Shared\ProgramTypes.fs" />
@@ -79,6 +80,7 @@
     <Compile Include="Shared\Serialize.fs" />
     <Compile Include="Shared\Win32Menu.fs" />
     <Compile Include="Shared\Services.fs" />
+    <Compile Include="Shared\TabIcons.fs" />
     <Compile Include="Shared\NumberShortcutRules.fs" />
     <Compile Include="Shared\ShortcutRules.fs" />
     <Compile Include="Shared\AppGroupingRules.fs" />
@@ -157,6 +159,7 @@
     <Compile Include="TabSearch.fs" />
     <Compile Include="CommandPalette.fs" />
     <Compile Include="SplitPanePicker.fs" />
+    <Compile Include="GroupEditorPreview.fs" />
     <Compile Include="GroupEditor.fs" />
     <Compile Include="WindowCustomizations.fs" />
     <Compile Include="Program.fs" />

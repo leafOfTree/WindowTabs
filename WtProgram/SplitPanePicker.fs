@@ -22,9 +22,26 @@ type SplitPanePicker() =
         let search = TabSearchForm(entries,[],pick=choose,within=within,prompt=prompt,
                                    rows=rows,width=width)
         search.Show()
+    interface IWindowClosePicker with
+        member _.show(owner,windows) =
+            let identity hwnd =
+                let mutable pid = 0
+                let tid = WinUserApi.GetWindowThreadProcessId(hwnd,&pid)
+                pid,tid
+            let identities = windows |> List.map(fun (hwnd,_,_) -> hwnd,identity hwnd) |> Map.ofList
+            let close selected =
+                for hwnd in selected do
+                    if WinUserApi.IsWindow hwnd && not(PinnedTabs.contains hwnd) && identity hwnd=identities.[hwnd] then
+                        OS().windowFromHwnd(hwnd).close()
+            let search = TabSearchForm(SplitPaneList.entries windows,[],pickMany=close,
+                                       confirmText=(fun count -> String.Format(tr Strings.TabMenu.closeSelectedCount,count)),
+                                       blocked=PinnedTabs.contains,prompt=tr Strings.TabMenu.closeWindows,screen=Screen.FromHandle(owner))
+            search.Show()
     interface ISplitPanePicker with
         member _.show(owner,_,windows,choose) = open' (owner.RectangleToScreen(owner.ClientRectangle)) (tr Strings.TabMenu.splitSearch) windows choose
-        member _.showForMerge(strip,prompt,windows,choose) =
-            let search = TabSearchForm(SplitPaneList.entries windows,[],pickMany=List.iter choose,prompt=prompt,screen=Screen.FromHandle(strip))
+        member _.showForMerge(strip,prompt,confirmText,windows,choose) =
+            let search = TabSearchForm(SplitPaneList.entries windows,[],pickMany=List.iter choose,
+                                       confirmText=(fun count -> String.Format(confirmText,count)),
+                                       prompt=prompt,screen=Screen.FromHandle(strip))
             search.Show()
         member _.showWithin(within,prompt,windows,choose) = open' within prompt windows choose

@@ -181,40 +181,6 @@ type TaskbarBadgedIcon(icon:Icon, ?stacked:Icon list) =
             badged.Dispose()
             WinUserApi.DestroyIcon(handle) |> ignore
 
-/// A picture the user chose for a group's taskbar button, read as an icon.
-module GroupIconFile =
-    let private pictures = set [".png";".jpg";".jpeg";".bmp";".gif"]
-    /// An icon that owns its own copy of the bitmap's handle.
-    let private fromBitmap (bitmap:Bitmap) =
-        let handle = bitmap.GetHicon()
-        try (Icon.FromHandle(handle).Clone() :?> Icon) finally WinUserApi.DestroyIcon(handle) |> ignore
-    /// An .ico, a picture (square and whole, centred), or a program's or library's icon; None when
-    /// the file is gone or unreadable.
-    let load (path:string) : Icon option =
-        try
-            if not (IO.File.Exists path) then None
-            else
-                match IO.Path.GetExtension(path).ToLowerInvariant() with
-                | ".ico" -> Some(new Icon(path,Size(64,64)))
-                | extension when pictures.Contains extension ->
-                    use source = new Bitmap(path)
-                    let side = 128
-                    use square = new Bitmap(side,side,PixelFormat.Format32bppArgb)
-                    do
-                        use g = Graphics.FromImage(square)
-                        g.InterpolationMode <- Drawing2D.InterpolationMode.HighQualityBicubic
-                        let scale = float side/float (max source.Width source.Height)
-                        let width,height = max 1 (int(float source.Width*scale)),max 1 (int(float source.Height*scale))
-                        g.DrawImage(source,Rectangle((side-width)/2,(side-height)/2,width,height))
-                    Some(fromBitmap square)
-                | _ ->
-                    match AppIcons.GetFileIcon(path,64) with
-                    | null -> Some(Icon.ExtractAssociatedIcon(path))
-                    | bitmap ->
-                        use shell = bitmap
-                        Some(fromBitmap shell)
-        with _ -> None
-
 type TbButton = {
     icon : Icon
     /// The icons of the group's other apps, front-most first.

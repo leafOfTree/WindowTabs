@@ -45,10 +45,27 @@ type GroupChoicesShown = {
 module SwitchActivation =
     let shouldRetry previous target current = current=previous && current<>target
 
+module GroupSnapshot =
+    /// Keep optimistically added HWNDs until the group STA finishes their queued add,
+    /// so an earlier tab's order update cannot hide a later tab from discovery scans.
+    let mergeOrder (current:List2<IntPtr>) (order:List2<IntPtr>) (isPending:IntPtr -> bool) =
+        let extras =
+            current.list
+            |> List.filter(fun hwnd -> isPending hwnd && not (order.contains((=) hwnd)))
+        if extras.IsEmpty then order else List2(order.list @ extras)
+
 type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher, ?taskbarPlugin:unit -> IPlugin) as this =
     let Cell = CellScope(true, true)
     let windowsCell = Cell.create(List2())
     let stagedAdds = Collections.Generic.Dictionary<IntPtr,obj>()
+    let pendingAdds = Collections.Generic.Dictionary<IntPtr,obj>()
+    let isPendingAdd hwnd = pendingAdds.ContainsKey hwnd || stagedAdds.ContainsKey hwnd
+    let finishPendingAdd hwnd (token:obj) (dropOnMiss:bool) =
+        match pendingAdds.TryGetValue hwnd with
+        | true, current when obj.ReferenceEquals(current, token) ->
+            pendingAdds.Remove hwnd |> ignore
+            if dropOnMiss then windowsCell.map(fun windows -> windows.where((<>) hwnd))
+        | _ -> ()
     let mutable _isExited = 0
     let shownChoicesChangedEvent = Event<unit>()
     let initialAppearance = ThemeService.currentAppearance()
@@ -71,13 +88,15 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
         // Insertion and restart restoration can reorder tabs before the added notification.
         let publishOrder() =
             let order = _group.lorder
-            desktopDispatcher.Post(fun () -> windowsCell.set order)
+            desktopDispatcher.Post(fun () ->
+                windowsCell.set (GroupSnapshot.mergeOrder windowsCell.value order isPendingAdd))
         _group.added.Add(fun _ -> publishOrder())
         _group.moved.Add(fun _ -> publishOrder())
 
         _group.removed.Add <| fun hwnd ->
             desktopDispatcher.Post <| fun() ->
-                windowsCell.map <| fun l -> l.where((<>) hwnd)
+                if not (isPendingAdd hwnd) then
+                    windowsCell.map <| fun l -> l.where((<>) hwnd)
 
     do _group.foregroundChanged.Add(fun () ->
         TaskbarPreviewTrace.write "group-foreground" (WinUserApi.GetForegroundWindow()) "" (sprintf "top=%d" (_group.topWindow.ToInt64())))
@@ -182,11 +201,16 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
         // must not introduce a duplicate in the optimistic desktop snapshot either.
         if not (windowsCell.value.contains((=) hwnd)) then
             windowsCell.map <| fun l -> l.append hwnd
+        let token = obj()
+        pendingAdds.[hwnd] <- token
         // Still queue the operation: a preceding asynchronous remove may not
         // have updated this snapshot yet, and remove-then-add must reattach it.
         VirtualDesktop.groupingDesktopId hwnd |> ignore
-        this.invokeGroup <| fun() -> StartupTrace.measure "group.add" (fun () -> this.group.addWindow(hwnd, withDelay))
+        this.invokeGroup <| fun() ->
+            try StartupTrace.measure "group.add" (fun () -> this.group.addWindow(hwnd, withDelay))
+            finally desktopDispatcher.Post(fun () -> finishPendingAdd hwnd token false)
     member private this.removeWindow hwnd =
+        pendingAdds.Remove hwnd |> ignore
         if stagedAdds.Remove hwnd then
             windowsCell.map(fun windows -> windows.where((<>)hwnd))
         this.invokeGroup <| fun() -> this.group.removeWindow(hwnd)
@@ -206,10 +230,14 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
                 match stagedAdds.TryGetValue hwnd with
                 | true,current when obj.ReferenceEquals(current,token) ->
                     stagedAdds.Remove hwnd |> ignore
+                    let addToken = obj()
+                    pendingAdds.[hwnd] <- addToken
                     this.invokeGroup(fun () ->
                         let added = not this.isExited && WinUserApi.IsWindow hwnd
-                        if added then this.group.addWindow(hwnd,false)
-                        else desktopDispatcher.Post(fun () -> windowsCell.map(fun windows -> windows.where((<>)hwnd)))
+                        try
+                            if added then this.group.addWindow(hwnd,false)
+                        finally
+                            desktopDispatcher.Post(fun () -> finishPendingAdd hwnd addToken (not added))
                         afterAdd |> Option.iter(fun action -> action added))
                 | _ -> afterAdd |> Option.iter(fun action -> this.invokeGroup(fun () -> action false))
         subscription <- Some(source.exited.Subscribe(fun () -> desktopDispatcher.Post attach))

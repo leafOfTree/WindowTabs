@@ -299,7 +299,7 @@ type TabStripDecorator(group:WindowGroup) as this =
             let placement,span = this.shownPlacement(frame,group.isMaximized.value)
             // A column dragged along the side needs its room to know where it is let go.
             span |> Option.iter(fun span -> this.ts.columnSpan <- span)
-            this.ts.setPlacement(placement, ?owner=(group.zorder.value.tryHead |> Option.map Tab), ownerRight=frame.right)
+            this.ts.setPlacement(placement, ?owner=(group.zorder.value.tryHead |> Option.map Tab), frame=frame)
             this.ts.visible <- not shownElsewhere
         // An empty pane keeps clear of tabs shown inside the title bars, wherever they now are.
         group.refreshSplitChrome()
@@ -515,12 +515,12 @@ type TabStripDecorator(group:WindowGroup) as this =
         | None -> ()
 
     member private this.pickExistingWindow() =
-        let prompt = tr Strings.TabMenu.addExisting
+        let prompt = String.Format(tr Strings.TabMenu.addToWindowGroup,group.tabName group.topWindow)
         let entries = Services.program.windowCandidates (Some this.ts.hwnd)
         match Services.tryGet<ISplitPanePicker>() with
         | Some picker when not entries.IsEmpty ->
             let target = this.ts.hwnd
-            picker.showForMerge(target,prompt,entries,fun hwnd -> Services.desktop.addExistingWindow(target,hwnd))
+            picker.showForMerge(target,prompt,tr Strings.TabMenu.addSelectedCount,entries,fun hwnd -> Services.desktop.addExistingWindow(target,hwnd))
         | Some _ -> Notice.show prompt (tr Strings.TabMenu.splitNoWindows)
         | None -> ()
 
@@ -571,6 +571,15 @@ type TabStripDecorator(group:WindowGroup) as this =
         let pid = window.pid
         let exeName = pid.exeName
         let processPath = pid.processPath
+
+        let pinned = PinnedTabs.contains hwnd
+        let pinTabItem =
+            CmiRegular({
+                text = tr (if pinned then Strings.Commands.unpinTab.caption else Strings.Commands.pinTab.caption)
+                image = None
+                click = fun() -> group.setTabPinned(hwnd, not pinned)
+                flags = List2()
+            })
 
         let windowBehaviorMenu =
             let item label enabled command =
@@ -713,23 +722,6 @@ type TabStripDecorator(group:WindowGroup) as this =
 
         // Only a group with combined icons has a taskbar button of its own to change.
         let customIcon = if group.isSuperBarEnabled then Services.program.groupIcon hwnd else None
-        let changeIconItem =
-            CmiRegular({
-                text = tr Strings.TabMenu.changeTaskbarIcon
-                image = None
-                flags = List2()
-                click = fun() ->
-                    use dialog = new OpenFileDialog(Title=tr Strings.TabMenu.changeTaskbarIcon,Filter=Localization.plain Strings.TabMenu.taskbarIconFiles,CheckFileExists=true)
-                    let owner = {new IWin32Window with member _.Handle=group.hwnd}
-                    if dialog.ShowDialog(owner)=DialogResult.OK then Services.program.setGroupIcon(hwnd,Some dialog.FileName)
-            })
-        let restoreIconItem =
-            CmiRegular({
-                text = tr Strings.TabMenu.restoreTaskbarIcon
-                image = None
-                flags = List2()
-                click = fun() -> Services.program.setGroupIcon(hwnd,None)
-            })
         let renameTabItem =
             CmiRegular({
                 text = tr Strings.TabMenu.renameTab
@@ -795,15 +787,6 @@ type TabStripDecorator(group:WindowGroup) as this =
                 click = fun() -> group.setTabName(hwnd, None)
                 flags = List2()
             })
-        let pinned = PinnedTabs.contains hwnd
-        let pinTabItem =
-            CmiRegular({
-                text = tr (if pinned then Strings.Commands.unpinTab.caption else Strings.Commands.pinTab.caption)
-                image = None
-                click = fun() -> group.setTabPinned(hwnd, not pinned)
-                flags = List2()
-            })
-
         let isTabbingEnabled = Services.filter.getIsTabbingEnabledForProcess processPath
         let enableTabsItem =
             CmiRegular({
@@ -879,7 +862,7 @@ type TabStripDecorator(group:WindowGroup) as this =
         // the app's (in a group of several apps) and all.
         let closeMenu =
             CmiPopUp({text=tr Strings.TabMenu.close;image=None
-                      items=List2([ Some closeTabItem; Some closeOtherTabsItem; Some closeTabsAfterItem
+                      items=List2([ Some closeOtherTabsItem; Some closeTabsAfterItem
                                     (if mixesApps then Some closeAllExeTabsItem else None); Some closeAllTabsItem ] |> List.choose id)})
 
         let managerItem =
@@ -890,14 +873,38 @@ type TabStripDecorator(group:WindowGroup) as this =
                 flags = List2()
             })
 
+        let makeIconMenu title restore currentIcon apply =
+            let iconItem (path,label) =
+                let image = GroupIconFile.load path |> Option.map(fun icon ->
+                    use icon = icon
+                    let image = Img(GroupIconFile.menuBitmapOn (Dpi.scale 16) icon path (SettingsColors.current().surface))
+                    images.Add(image)
+                    image)
+                CmiRegular({text=(if currentIcon=Some path then label+" ("+tr Strings.TabMenu.currentIcon+")" else label);image=image;flags=List2()
+                            click=fun() -> apply (Some path)})
+            let iconSection label choices =
+                if List.isEmpty choices then None else
+                Some(CmiPopUp({text=tr label;image=None;items=List2(List.map iconItem choices)}))
+            CmiPopUp({text=tr title;image=None;items=List2([
+                iconSection Strings.TabMenu.systemTabIcons (TabIconChoices.windows |> List.map(fun (path,label) -> path,tr label))
+                iconSection Strings.TabMenu.commonTabIcons (TabIconChoices.common |> List.map(fun (path,label,_,_) -> path,tr label))
+                iconSection Strings.TabMenu.appTabIcons (TabIconChoices.applications())
+                iconSection Strings.TabMenu.recentTabIcons (TabIconChoices.recent Services.settings.root |> List.filter IO.File.Exists |> List.map(fun path -> path,IO.Path.GetFileName path))
+                Some CmiSeparator
+                Some(CmiRegular({text=tr Strings.TabMenu.chooseTabIconFile;image=None;flags=List2();click=fun() ->
+                    TabIconPicker.chooseFor title {new IWin32Window with member _.Handle=group.hwnd} apply}))
+                Some(CmiRegular({text=tr restore;image=None;flags=List2();click=fun() -> apply None}))
+                ] |> List.choose id)})
+
+        let iconMenu = makeIconMenu Strings.TabMenu.tabIcon Strings.TabMenu.restoreTabIcon
+                            (Services.program.getTabIcon hwnd) (fun path -> group.setTabIcon(hwnd,path))
+
         List2([
             Some(newTabItem)
             Some(renameTabItem)
             (if group.isRenamed(hwnd) then Some(restoreTabNameItem) else None)
-            Some(pinTabItem)
-            Some(CmiRegular({ text=tr Strings.TabMenu.groupTopmost; image=None; flags=checkedFlag group.alwaysOnTop
-                              click=fun () -> group.run ToggleGroupTopmost }))
             Some(colorMenu)
+            Some(iconMenu)
             Some(splitMenu)
             Some(CmiSeparator)
             Some(positionItem)
@@ -905,14 +912,19 @@ type TabStripDecorator(group:WindowGroup) as this =
             Some(autoHideItem)
             Some(iconOnlyItem)
             Some(CmiSeparator)
+            Some(pinTabItem)
+            Some(CmiRegular({ text=tr Strings.TabMenu.groupTopmost; image=None; flags=checkedFlag group.alwaysOnTop
+                              click=fun () -> group.run ToggleGroupTopmost }))
             Some(windowBehaviorMenu)
             Some(CmiSeparator)
             Some(sortTabsItem)
             Some(combineIconsInTaskbar)
             combineBlockedItem
-            (if group.isSuperBarEnabled then Some(changeIconItem) else None)
-            (if customIcon.IsSome then Some(restoreIconItem) else None)
+            (if group.isSuperBarEnabled then
+                Some(makeIconMenu Strings.TabMenu.taskbarIcon Strings.TabMenu.restoreTaskbarIcon customIcon
+                        (fun path -> Services.program.setGroupIcon(hwnd,path))) else None)
             Some(CmiSeparator)
+            Some(closeTabItem)
             Some(closeMenu)
             // Named after the program itself, since these choices apply to all its windows.
             Some(CmiSection(pid.appName))

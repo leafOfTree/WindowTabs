@@ -8,10 +8,10 @@ module CommandPalette =
     open SettingRows
     let private words (texts:LocalizedText list) (extra:string list) =
         (texts |> List.collect Localization.all) @ extra |> List.filter((<>) "") |> List.distinct |> List.map(fun text -> text.ToLowerInvariant())
-    let private row index title texts extra group =
-        { hwnd=IntPtr(index+1); title=title; program=""; keywords=words texts extra; keys=[]; group=group; recency=index; desktop="" }
+    let private row index (caption:LocalizedText) texts extra group =
+        { hwnd=IntPtr(index+1); title=tr caption; names=Localization.all caption; program=""; keywords=words texts extra; keys=[]; group=group; recency=index; desktop="" }
     /// What has a key besides `key`, which gives it up as the Shortcuts page's boxes do.
-    let holderOf key code = Commands.holderOfServices key code
+    let holderOf key code = Commands.anyHolderOf key code
     /// Setting a command's shortcut from its row, as the Shortcuts page does.
     let assignment (command:Command) =
         command.shortcut |> Option.map(fun key ->
@@ -94,7 +94,7 @@ module CommandPalette =
             | ASwitch(item,_,_) | AChoice(item,_,_) | ASetting item | ANumberKeys item -> Commands.categories.Length+(match item.page with GeneralSettings -> 0 | AppearanceSettings -> 1 | HotKeySettings -> 2 | MouseGestureSettings -> 3 | ProgramSettings -> 4 | LayoutSettings -> 5 | DiagnosticsSettings -> 6)
         let customText (command:CustomCommand) =
             let title = CustomCommands.displayName command.name command.target
-            let same (value:string) = { en=value; zh=value; ja=value; ar=value; ko=value }
+            let same (value:string) = Localization.literal value
             { caption=same title; description=same command.target; keywords=same (command.target+" "+command.args) }
         let text action =
             match action with
@@ -132,7 +132,7 @@ module CommandPalette =
              | ASwitch(item,_,_) | AChoice(item,_,_) | ASetting item | ANumberKeys item -> [SettingsCatalog.storageKey item])
             @ [shownValue action]
         { scope=ActionScope; caption=tr Strings.TabSearch.actions; prompt=tr Strings.TabSearch.actionPrompt
-          noMatches=tr Strings.TabSearch.noActions; noEntries=tr Strings.TabSearch.noActions; glyph=NoGlyph
+          noMatches=tr Strings.TabSearch.noActions; noEntries=tr Strings.TabSearch.noActions; glyph=NoGlyph; icons=(fun _ -> [])
           entries=listed |> Array.mapi(fun index action ->
                       let text = text action
                       let recency = rank action
@@ -143,7 +143,7 @@ module CommandPalette =
                           | ASetting item when item.id=presetId -> Strings.Appearance.custom :: List.ofArray ThemePresets.names
                           | ANumberKeys _ -> numberKeyOptions() |> List.map fst
                           | _ -> []
-                      { row index (tr text.caption) (text.caption::text.keywords::text.description::options) (extra action)
+                      { row index text.caption (text.caption::text.keywords::text.description::options) (extra action)
                             (if recency<recentLimit then -1 else group action)
                         with recency=recency*listed.Length+index; keys=(if key="" then [] else [key]) })
                   |> Array.sortBy(fun entry -> entry.recency) |> List.ofArray
@@ -200,7 +200,7 @@ module CommandPalette =
               | ACustom command ->
                   let latest() = Services.program.customCommands() |> List.tryFind(fun c -> c.id=command.id) |> Option.defaultValue command
                   Some { current=(latest()).code
-                         usedBy=Commands.holderOfServices (CustomCommands.key command)
+                         usedBy=Commands.anyHolderOf (CustomCommands.key command)
                          set=fun code ->
                              let taken = Services.program.saveCustomCommand { latest() with code=code }
                              if taken then asides.Clear()
@@ -266,4 +266,5 @@ module CommandPalette =
                   | Number _ | Colour | Shortcut _ -> false
                   | Text(key,_) when key="numberLeaderKeys" -> false
                   | _ -> true
-              | _ -> false }
+              | _ -> false
+          hideOnChoose=false }

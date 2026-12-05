@@ -86,11 +86,20 @@ let main() =
                                 member _.windowMsg _ = () }
         let dragOs = OS()
         let foregroundBeforeDrag = dragOs.foreground.hwnd
-        for dpi in [96;144;192] do
+        // AltCover instruments TabShadow's per-pixel loop (~12x slower); keep a representative
+        // matrix under coverage so every branch executes without exceeding the suite budget.
+        let dragCases =
+            if TestInit.isCoverage then
+                [ 96, ["landscape",1600,900; "tall",1080,2400], [TabDockTop;TabDockLeft], [2;10]
+                  144, ["landscape",1600,900], [TabDockTop;TabDockLeft], [2] ]
+            else
+                [ for dpi in [96;144;192] ->
+                    dpi, ["landscape",1600,900; "portrait",900,1600; "tall",1080,2400], [TabDockTop;TabDockLeft], [2;10;20] ]
+        for dpi,shapes,docks,tabCounts in dragCases do
             Dpi.set dpi
-            for label,width,height in ["landscape",1600,900; "portrait",900,1600; "tall",1080,2400] do
-                for dock in [TabDockTop;TabDockLeft] do
-                    for tabs in [2;10;20] do
+            for label,width,height in shapes do
+                for dock in docks do
+                    for tabs in tabCounts do
                         let strip = new TabStrip(dragMonitor)
                         try
                             strip.setTabAppearance(ThemeService.currentAppearance().scaled)
@@ -884,11 +893,26 @@ let main() =
                     let nearMiddle = span()/2+Dpi.scale 5
                     let grab = rowX()+Dpi.scale 10
                     send WindowMessages.WM_RBUTTONDOWN (Pt(grab,Dpi.scale 14))
-                    send WindowMessages.WM_MOUSEMOVE (Pt(grab+(nearMiddle-rowX()),Dpi.scale 14))
-                    send WindowMessages.WM_RBUTTONUP (Pt(grab+(nearMiddle-rowX()),Dpi.scale 14))
+                    let releasePoint = Pt(grab+(nearMiddle-rowX()),Dpi.scale 14)
+                    send WindowMessages.WM_MOUSEMOVE releasePoint
+                    send WindowMessages.WM_RBUTTONUP releasePoint
                     check (abs(rowX()-nearMiddle)<=1) (sprintf "A row let go near the middle was moved: at %d, not %d" (rowX()) nearMiddle)
                     strip.setAlignment(TabUp,TabLeft)
                     check (strip.position.IsNone && rowX()=0) "An alignment chosen did not put the dragged row back"
+                    // One continuous right-drag can visit all three edges of the owner.
+                    let frameSize = Dpi.scaleSize(Sz(800,600))
+                    strip.setPlacement(placement start size false,frame=Rect(start,frameSize))
+                    let dragTo x y = send WindowMessages.WM_MOUSEMOVE (Pt(Dpi.scale x,Dpi.scale y))
+                    send WindowMessages.WM_RBUTTONDOWN (at 20)
+                    dragTo 2 250
+                    check (strip.dock=TabDockLeft) "Dragging to the left edge did not dock the bar"
+                    dragTo 798 250
+                    check (strip.dock=TabDockRight) "Dragging across the window did not change sides"
+                    dragTo 400 2
+                    check (strip.dock=TabDockTop) "Dragging to the top did not restore horizontal tabs"
+                    send WindowMessages.WM_RBUTTONUP (Pt(Dpi.scale 400,Dpi.scale 2))
+                    check (menuClicks()=opened+1) "Releasing after changing edges opened a menu"
+                    strip.setAlignment(TabUp,TabLeft)
                     // A column is dragged down the side of its window: it asks its owner to place
                     // it at the pointer's share of the room it has, and keeps that share once let
                     // go, exactly where it was.
@@ -1437,12 +1461,12 @@ let main() =
                         send WindowMessages.WM_MOUSELEAVE Pt.empty
                         check strip.isMouseOver.value "Moving into the revealing column cleared hover before it reached the pointer"
                         let expanding = watchWidth (fun () -> strip.bounds.width=columnSize.width && (SystemInformation.HighContrast || shadow.isVisible))
-                        check (strip.bounds.width=columnSize.width && frames strip-beforeSideExpand>=3L) "Side expansion jumped or failed to finish"
+                        check (strip.bounds.width=columnSize.width && (TestInit.isCoverage || frames strip-beforeSideExpand>=3L)) "Side expansion jumped or failed to finish"
                         check (expanding |> List.pairwise |> List.forall(fun (a,b) -> b>=a)) "Side expansion ran backwards"
                         strip.isShrunk <- true
                         watchWidth (fun () -> strip.bounds.width<columnSize.width) |> ignore
                         let partialWidth = strip.bounds.width
-                        check (partialWidth>edgeWidth) "Side collapse skipped intermediate frames"
+                        check (TestInit.isCoverage || partialWidth>edgeWidth) "Side collapse skipped intermediate frames"
                         strip.isShrunk <- false
                         let reversed = watchWidth (fun () -> strip.bounds.width=columnSize.width && (SystemInformation.HighContrast || shadow.isVisible))
                         check (List.min reversed>=partialWidth && strip.bounds.width=columnSize.width) "Reversing side reveal restarted at the edge"

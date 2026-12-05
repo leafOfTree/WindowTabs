@@ -20,6 +20,9 @@ Application.EnableVisualStyles()
 // touched from a thread not its own.
 if Environment.GetEnvironmentVariable("WINDOWTABS_CHECK_THREADS")="1" then Control.CheckForIllegalCrossThreadCalls <- true
 
+/// True while Run-Tests.ps1 runs the suites under AltCover instrumentation.
+let isCoverage = Environment.GetEnvironmentVariable("WINDOWTABS_COVERAGE")="1"
+
 /// Run-Tests.ps1 kills a suite that runs past its time with nothing to say where it was: a
 /// little before then, the main thread's stack is written out.
 let private watchForHang () =
