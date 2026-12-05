@@ -357,7 +357,7 @@ type FreehandEditor(width:int, existing:GestureBinding list, editing:GestureBind
         status.Text <- text
         status.Visible <- text<>""
         footer.Visible <- not samples.IsEmpty
-        count.Text <- sprintf "%s %d" (tr Strings.MouseGestures.samplesLabel) samples.Length
+        count.Text <- tr (Strings.MouseGestures.recordedSamples samples.Length)
         add.Visible <- trial.IsSome
         previews.Width <- if compared.IsSome then previewSize*2 else previewSize
         previews.Invalidate()

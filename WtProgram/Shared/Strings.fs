@@ -10390,7 +10390,9 @@ module Strings =
         let extraSample = { (Localization.literal "Add sample") with zh="加入样本" }
         let startOver = { (Localization.literal "Redraw samples") with zh="重新录入" }
         let similarShape = { (Localization.literal "Similar gesture") with zh="相似手势" }
-        let samplesLabel = { (Localization.literal "Samples") with zh="样本" }
+        let recordedSamples count =
+            if count=1 then { (Localization.literal "Sample recorded") with zh="已录入样本" }
+            else { (Localization.literal (sprintf "%d samples" count)) with zh=sprintf "已录入 %d 个样本" count }
         let validSample = { (Localization.literal "Draw a longer stroke to record a sample.") with zh="请画长一些，再松开鼠标。" }
         let scopes = { en="Applies to"; zh="作用于"; zhHant="套用於";
                        es="Se aplica a";

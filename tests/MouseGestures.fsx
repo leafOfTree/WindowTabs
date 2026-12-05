@@ -721,6 +721,7 @@ let main() =
                 check (record.Grid.Visible && record.Grid.Selected=Some "UR" && not pad.Visible) "Switching back lost the selected direction"
                 freehand.PerformClick()
                 check (editor.Samples.Length=1 && record.Keys.Sequence=[0x250]) "Switching modes lost the freehand draft or its action"
+                check (count.Text=tr (Strings.MouseGestures.recordedSamples 1) && not (count.Text.Contains("1"))) "The first sample was displayed as a numbered item"
                 let flatter = [10,10;130,10;10,45;130,45]
                 draw flatter
                 check (status.Text.Contains(tr Strings.MouseGestures.trialMiss)) "The default trial threshold accepted a flattened Z"
@@ -733,6 +734,7 @@ let main() =
                     "A test stroke changed the training set or missed the saved shape"
                 add.PerformClick()
                 check (editor.Samples.Length=2 && not add.Visible) "Explicitly adding a second example failed"
+                check (count.Text=tr (Strings.MouseGestures.recordedSamples 2) && count.Text.Contains("2")) "The second sample did not update the total"
                 let savedSamples = editor.Samples
                 render record ("mouse-gestures-freehand-"+name)
                 reset.PerformClick()
