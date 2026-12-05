@@ -693,7 +693,7 @@ let main() =
                 let editor = get "freehand-editor" :?> FreehandEditor
                 let testPad = get "freehand-test-pad" :?> GesturePad
                 let gallery = get "freehand-samples"
-                check (not testPad.Enabled && pad.PointToScreen(Point.Empty).X+pad.Width<=testPad.PointToScreen(Point.Empty).X) "Sample and trial pads were not arranged left to right"
+                check (not testPad.Visible && pad.Width=editor.Width) "The first drawing did not get a single full-width recording area"
                 let add = get "freehand-add-sample" :?> Button
                 let status = get "freehand-status"
                 let count = get "freehand-count"
@@ -727,6 +727,9 @@ let main() =
                 check (editor.Samples.Length=1 && record.Keys.Sequence=[0x250]) "Switching modes lost the freehand draft or its action"
                 check (count.Text=tr (Strings.MouseGestures.recordedSamples 1) && not (count.Text.Contains("1"))) "The first sample was displayed as a numbered item"
                 check (gallery.Visible && gallery.Controls.Count=1 && not pad.Visible && testPad.Enabled) "The first sample did not lock the left panel and enable testing on the right"
+                check (gallery.PointToScreen(Point.Empty).X+gallery.Width<=testPad.PointToScreen(Point.Empty).X && testPad.Visible)
+                      "Saved drawings and the trial canvas were not arranged left to right"
+                check (reset.PointToScreen(Point.Empty).X=gallery.PointToScreen(Point.Empty).X) "Record again was detached from the saved drawings"
                 let reference = gallery.Controls.[0] :?> GesturePad
                 let snapshot() =
                     let image = new Bitmap(reference.Width,reference.Height)
@@ -744,6 +747,7 @@ let main() =
                 similarity.Value <- 80M
                 draw flatter
                 check (status.Text.Contains(tr Strings.MouseGestures.trialMatch)) "Trial drawing did not pick up the lower threshold"
+                check reference.Closest "The recognized trial did not mark its saved drawing"
                 similarity.Value <- 87M
                 draw [12,12;142,15;14,98;144,97]
                 check (editor.Samples.Length=1 && add.Visible && status.Text.Contains(tr Strings.MouseGestures.trialMatch))
@@ -756,7 +760,13 @@ let main() =
                        tiles |> Array.forall(fun tile -> gallery.ClientRectangle.Contains tile.Bounds))
                       "The first two saved drawings did not share a visible row in recording order"
                 let savedSamples = editor.Samples
+                draw [12,12;142,15;14,98;144,97]
+                check (not reference.Closest && (tiles.[1] :?> GesturePad).Closest && not add.Visible)
+                      "The trial did not identify its closest saved variation"
+                check (status.PointToScreen(Point.Empty).X>=testPad.PointToScreen(Point.Empty).X) "Trial feedback was detached from the trial canvas"
                 render record ("mouse-gestures-freehand-"+name)
+                draw [12,12;13,12]
+                check (tiles |> Array.forall(fun tile -> not (tile :?> GesturePad).Closest)) "A short trial left the previous match highlighted"
                 reset.PerformClick()
                 check (emptyFooter() && not status.Visible && editor.Samples.IsEmpty) "Reset did not restore the empty pad"
                 draw z
@@ -778,6 +788,12 @@ let main() =
                     let grid = many.Controls.Find("freehand-samples",true).[0] :?> Panel
                     check (grid.Controls.Count=total && grid.Controls.[3].Top>grid.Controls.[0].Bottom) "Saved drawings did not wrap into rows"
                     check (not grid.HorizontalScroll.Visible && grid.VerticalScroll.Visible=(total=15)) "The sample grid overflowed in the wrong direction"
+                    if total=15 then
+                        grid.ScrollControlIntoView(grid.Controls.[total-1])
+                        let practice = many.Controls.Find("freehand-test-pad",true).[0] :?> GesturePad
+                        drawOn practice z
+                        check ((grid.Controls.[0] :?> GesturePad).Closest && grid.ClientRectangle.Contains(grid.Controls.[0].Bounds))
+                              "The closest saved drawing stayed offscreen"
                     grid.ScrollControlIntoView(grid.Controls.[total-1])
                     check (grid.ClientRectangle.Contains(grid.Controls.[total-1].Bounds)) "The last saved drawing could not be seen"
                 use competing = new FreehandEditor(pad.Width,[saved],None)

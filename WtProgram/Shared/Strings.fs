@@ -10381,21 +10381,21 @@ module Strings =
         // TODO(l10n): freehand gesture recording and recognition.
         let directions = { (Localization.literal "Direction gestures") with zh="方向手势" }
         let freehand = { (Localization.literal "Freehand gesture") with zh="自由绘制" }
-        let recordSample = { (Localization.literal "Record sample") with zh="录入样本" }
-        let testGesture = { (Localization.literal "Test gesture") with zh="试画" }
-        let recordFirst = { (Localization.literal "Record a sample first") with zh="请先在左侧录入样本" }
-        let drawSample = { (Localization.literal "Draw a shape in one stroke") with zh="按住鼠标，一笔画出形状" }
-        let sampleReady = { (Localization.literal "Draw again to test this gesture.") with zh="再画一次，测试识别效果。" }
-        let sampleSimilarity = { (Localization.literal "Sample similarity") with zh="样本相似度" }
-        let trialMatch = { (Localization.literal "Recognized this gesture") with zh="已识别为当前手势" }
+        let recordSample = { (Localization.literal "Draw your gesture") with zh="录入手势" }
+        let testGesture = { (Localization.literal "Try it here") with zh="试画区" }
+        let testHint = { (Localization.literal "Draw again to test") with zh="在这里再画一次，测试识别效果" }
+        let drawSample = { (Localization.literal "Hold the mouse button and draw in one stroke") with zh="按住鼠标，一笔画出手势" }
+        let sampleSimilarity percent =
+            { (Localization.literal (sprintf "%d%% similarity to saved drawings" percent)) with zh=sprintf "与已录入画法的相似度 %d%%" percent }
+        let trialMatch = { (Localization.literal "Matched") with zh="已匹配" }
         let trialOther = { (Localization.literal "Recognized") with zh="识别为" }
         let trialMiss = { (Localization.literal "No clear match") with zh="未能明确识别" }
-        let extraSample = { (Localization.literal "Add sample") with zh="加入样本" }
-        let startOver = { (Localization.literal "Redraw samples") with zh="重新录入" }
+        let extraSample = { (Localization.literal "Save this variation") with zh="收录这次画法" }
+        let startOver = { (Localization.literal "Record again") with zh="重新录入手势" }
         let similarShape = { (Localization.literal "Similar gesture") with zh="相似手势" }
         let recordedSamples count =
-            if count=1 then { (Localization.literal "Sample recorded") with zh="已录入样本" }
-            else { (Localization.literal (sprintf "%d samples" count)) with zh=sprintf "已录入 %d 个样本" count }
+            if count=1 then { (Localization.literal "Saved drawing") with zh="已录入的画法" }
+            else { (Localization.literal (sprintf "Saved drawings (%d)" count)) with zh=sprintf "已录入的画法（%d）" count }
         let validSample = { (Localization.literal "Draw a longer stroke to record a sample.") with zh="请画长一些，再松开鼠标。" }
         let scopes = { en="Applies to"; zh="作用于"; zhHant="套用於";
                        es="Se aplica a";
