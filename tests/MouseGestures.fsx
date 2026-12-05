@@ -689,18 +689,32 @@ let main() =
                 record.Choose "UR"
                 freehand.PerformClick()
                 check (hasAccent freehand && not (hasAccent directions)) "The gesture accent did not move to freehand mode"
-                check (freehand.Checked && not directions.Checked && pad.Visible && not record.Grid.Visible) "The two gesture modes did not switch together"
+                check (freehand.Checked && not directions.Checked && not pad.Visible && not record.Grid.Visible) "Freehand mode opened a canvas without a request"
                 let editor = get "freehand-editor" :?> FreehandEditor
-                let testPad = get "freehand-test-pad" :?> GesturePad
                 let gallery = get "freehand-samples"
-                check (not testPad.Visible && pad.Width=editor.Width) "The first drawing did not get a single full-width recording area"
-                let add = get "freehand-add-sample" :?> Button
-                let status = get "freehand-status"
+                let status = get "freehand-record-status"
                 let count = get "freehand-count"
                 let plus = get "freehand-new-sample" :?> Button
+                let practice = get "freehand-open-practice" :?> Button
                 let cancelSample = get "freehand-cancel-sample" :?> Button
-                let emptyFooter() = not (add.Visible || plus.Visible || gallery.Visible || testPad.Enabled)
-                check (emptyFooter() && not status.Visible) "The empty pad repeated its instructions or showed unavailable sample actions"
+                let emptyStrip() = plus.Visible && plus.Enabled && gallery.Controls.Count=0 && not (practice.Visible || pad.Visible || cancelSample.Visible)
+                check (emptyStrip() && not status.Visible) "The empty sample row did not offer just the add button"
+                let withPractice (button:Button) inspect =
+                    let mutable completed = false
+                    let mutable failure = None
+                    button.BeginInvoke(MethodInvoker(fun () ->
+                        let popup = Application.OpenForms.["freehand-practice"]
+                        try
+                            try
+                                check (not (isNull popup) && popup.Visible && popup.Owner=button.FindForm()) "Practice did not open an owned dialog"
+                                inspect popup
+                                completed <- true
+                            with ex -> failure <- Some ex
+                        finally
+                            if not (isNull popup) then popup.Close())) |> ignore
+                    button.PerformClick()
+                    failure |> Option.iter raise
+                    check completed "Practice did not open from its button"
                 let drawOn (pad:GesturePad) points =
                     let send msg (x:int,y:int) =
                         WinUserApi.SendMessage(pad.Handle,msg,IntPtr(if msg=0x202 then 0 else 1),IntPtr((y <<< 16) ||| x)) |> ignore
@@ -712,84 +726,80 @@ let main() =
                         pad.DrawToBitmap(live,pad.ClientRectangle)
                         check (live.GetPixel(x,y)<>live.GetPixel(pad.Width-10,pad.Height-10)) "The drawing pad left a gap before release"
                     send 0x202 (x,y)
-                let draw points = drawOn (if pad.Visible then pad else testPad) points
+                let draw = drawOn pad
                 let z = [10,10;130,10;10,90;130,90]
+                let alternate = [12,12;142,15;14,98;144,97]
                 record.Keys.Sequence <- [0x250]
                 record.AddButton.PerformClick()
-                check (record.Result.IsNone && pad.Visible) "Freehand mode accepted an empty sample or hid the pad"
+                check (record.Result.IsNone && emptyStrip()) "An empty gesture was accepted or opened a canvas"
+                plus.PerformClick()
+                check (pad.Visible && cancelSample.Visible && not practice.Visible) "Adding the first sample did not open recording"
                 draw [12,12;13,12]
-                check (emptyFooter() && status.Visible && status.Text=tr Strings.MouseGestures.validSample) "A short stroke did not show just its correction"
+                check (pad.Visible && status.Visible && status.Text=tr Strings.MouseGestures.validSample) "An invalid recording ended the drawing"
                 draw z
                 check ((get "gesture-problem").Text="") "The empty-sample error remained after recording a valid gesture"
-                check (editor.Samples.Length=1 && count.Visible && not cancelSample.Visible && not add.Visible) "The first drawing was not recorded exactly once"
+                check (editor.Samples.Length=1 && plus.Visible && practice.Visible && not pad.Visible && not cancelSample.Visible)
+                      "The sample row did not collapse after recording"
                 directions.PerformClick()
                 check (record.Grid.Visible && record.Grid.Selected=Some "UR" && not pad.Visible) "Switching back lost the selected direction"
                 freehand.PerformClick()
                 check (editor.Samples.Length=1 && record.Keys.Sequence=[0x250]) "Switching modes lost the freehand draft or its action"
                 check (count.Text=tr (Strings.MouseGestures.recordedSamples 1) && not (count.Text.Contains("1"))) "The first sample was displayed as a numbered item"
-                check (gallery.Visible && gallery.Controls.Count=1 && not pad.Visible && testPad.Enabled) "The first sample did not lock the left panel and enable testing on the right"
-                check (gallery.PointToScreen(Point.Empty).Y+gallery.Height<=testPad.PointToScreen(Point.Empty).Y && testPad.Width=editor.Width)
-                      "The sample strip did not sit above a full-width trial canvas"
+                check (plus.Visible && plus.Left>=gallery.Right && record.Controls.Find("freehand-test-pad",true).Length=0)
+                      "The trailing add button or the opt-in practice entry point was missing"
                 let reference = gallery.Controls.[0] :?> GesturePad
-                check (reference.Width<testPad.Width/4 && reference.Height<testPad.Height/2) "The reference was not a compact thumbnail"
-                let hover (tile:Control) =
-                    typeof<Control>.GetMethod("OnMouseEnter",Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic).Invoke(tile,[|EventArgs.Empty|]) |> ignore
+                let mouseEvent name (tile:Control) =
+                    typeof<Control>.GetMethod(name,Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic).Invoke(tile,[|EventArgs.Empty|]) |> ignore
                 let remove (tile:Control) = tile.Controls.Find("freehand-remove-sample",false).[0] :?> Button
-                hover reference
-                check (plus.Visible && (remove reference).Visible) "Hovering a drawing did not reveal its management controls"
+                reference.Focus() |> ignore
+                check (not (remove reference).Visible && plus.Visible) "Focusing a thumbnail exposed the hover-only remove button"
+                mouseEvent "OnMouseEnter" reference
+                check ((remove reference).Visible) "Hovering a thumbnail did not reveal its remove button"
+                mouseEvent "OnMouseLeave" reference
+                check (not (remove reference).Visible && plus.Visible) "Leaving a thumbnail did not hide just the remove button"
                 plus.PerformClick()
-                check (cancelSample.Visible && editor.Samples.Length=1 && not add.Visible) "Starting a recording changed the saved drawings"
                 cancelSample.PerformClick()
-                check (not cancelSample.Visible && editor.Samples.Length=1) "Cancelling a new drawing changed the samples"
+                check (editor.Samples.Length=1 && practice.Visible && not pad.Visible) "Cancelling a new drawing changed the samples"
                 let firstSample = editor.Samples
                 let flatter = [10,10;130,10;10,45;130,45]
                 drawOn reference flatter
-                check (editor.Samples=firstSample && not status.Visible) "Drawing on a saved thumbnail changed the draft"
-                draw flatter
-                check (status.Text.Contains(tr Strings.MouseGestures.trialMiss) && not reference.Closest && editor.Samples=firstSample)
-                      "An unmatched trial changed the locked reference or marked it as matched"
-                similarity.Value <- 80M
-                draw flatter
-                check (status.Text.Contains(tr Strings.MouseGestures.trialMatch)) "Trial drawing did not pick up the lower threshold"
-                check reference.Closest "The recognized trial did not mark its saved drawing"
-                similarity.Value <- 87M
-                draw [12,12;142,15;14,98;144,97]
-                check (editor.Samples.Length=1 && add.Visible && status.Text.Contains(tr Strings.MouseGestures.trialMatch))
-                    "A test stroke changed the training set or missed the saved shape"
-                add.PerformClick()
-                check (editor.Samples.Length=2 && gallery.Controls.Count=2 && not add.Visible) "Explicitly adding a second example failed"
-                check (count.Text=tr (Strings.MouseGestures.recordedSamples 2) && count.Text.Contains("2")) "The second sample did not update the total"
-                let tiles = gallery.Controls |> Seq.cast<Control> |> Seq.toArray
-                check (tiles.[0]=reference && tiles.[0].Right<=tiles.[1].Left &&
-                       tiles |> Array.forall(fun tile -> gallery.ClientRectangle.Contains tile.Bounds))
-                      "The first two saved drawings did not share a visible row in recording order"
+                check (editor.Samples=firstSample && not status.Visible) "Drawing on a thumbnail changed the draft"
+                withPractice practice (fun popup ->
+                    let field name = popup.Controls.Find(name,true).[0]
+                    let testPad = field "freehand-test-pad" :?> GesturePad
+                    let feedback = field "freehand-status"
+                    let keep = field "freehand-add-sample" :?> Button
+                    drawOn testPad flatter
+                    check (feedback.Text.Contains(tr Strings.MouseGestures.trialMiss) && not reference.Closest) "An unmatched trial was marked as matched"
+                    similarity.Value <- 80M
+                    drawOn testPad flatter
+                    check (feedback.Text.Contains(tr Strings.MouseGestures.trialMatch) && reference.Closest) "Practice did not use the updated threshold"
+                    similarity.Value <- 87M
+                    drawOn testPad alternate
+                    check (editor.Samples=firstSample && keep.Visible) "Practicing changed the saved samples"
+                    keep.PerformClick()
+                    check (editor.Samples.Length=2 && not keep.Visible) "Explicitly keeping a trial did not add one sample"
+                    drawOn testPad alternate
+                    check (not reference.Closest && (gallery.Controls.[1] :?> GesturePad).Closest) "Practice highlighted the wrong drawing"
+                    drawOn testPad [12,12;13,12]
+                    check (not (gallery.Controls.[1] :?> GesturePad).Closest) "A short stroke left the previous match highlighted")
+                check (count.Text=tr (Strings.MouseGestures.recordedSamples 2) && plus.Visible && not pad.Visible) "Closing practice did not restore the sample row"
+                withPractice practice (fun popup ->
+                    check (not (popup.Controls.Find("freehand-status",true).[0].Visible || popup.Controls.Find("freehand-add-sample",true).[0].Visible))
+                          "Reopening practice reused the previous trial")
                 let savedSamples = editor.Samples
-                draw [12,12;142,15;14,98;144,97]
-                check (not reference.Closest && (tiles.[1] :?> GesturePad).Closest && not add.Visible)
-                      "The trial did not identify its closest saved variation"
-                check (status.PointToScreen(Point.Empty).X>=testPad.PointToScreen(Point.Empty).X) "Trial feedback was detached from the trial canvas"
                 render record ("mouse-gestures-freehand-"+name)
-                draw [12,12;13,12]
-                check (tiles |> Array.forall(fun tile -> not (tile :?> GesturePad).Closest)) "A short trial left the previous match highlighted"
-                hover reference
+                mouseEvent "OnMouseEnter" reference
+                check (not (remove gallery.Controls.[1]).Visible) "Hovering a sample revealed another sample's remove button"
                 (remove reference).PerformClick()
-                check (editor.Samples=[savedSamples.[1]] && gallery.Controls.[0]=tiles.[1] && not status.Visible)
-                      "Deleting the first thumbnail removed the wrong drawing or left stale feedback"
-                tiles.[1].Focus() |> ignore
-                check ((remove tiles.[1]).Visible && plus.Visible) "Keyboard focus did not reveal sample actions"
-                (remove tiles.[1]).PerformClick()
-                check (emptyFooter() && pad.Visible && not status.Visible && editor.Samples.IsEmpty) "Deleting the last sample did not restore recording"
-                draw z
-                hover gallery.Controls.[0]
-                plus.PerformClick()
-                draw [12,12;13,12]
-                check (cancelSample.Visible && editor.Samples.Length=1) "An invalid new sample ended recording"
-                draw [12,12;142,15;14,98;144,97]
-                check (editor.Samples=savedSamples && not cancelSample.Visible) "Explicit recording did not append one sample and return to practice"
-                hover gallery.Controls.[0]
-                plus.PerformClick()
-                draw z
-                check (editor.Samples=savedSamples) "Recording an identical sample created a duplicate"
+                check (editor.Samples=[savedSamples.[1]] && not status.Visible) "Deleting the first thumbnail removed the wrong drawing"
+                let last = gallery.Controls.[0]
+                typeof<Control>.GetMethod("OnKeyDown",Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic).Invoke(last,[|KeyEventArgs(Keys.Delete)|]) |> ignore
+                check (emptyStrip() && editor.Samples.IsEmpty) "Deleting the last sample did not restore the idle plus button"
+                for points in [z;alternate;z] do
+                    plus.PerformClick()
+                    draw points
+                check (editor.Samples=savedSamples && not pad.Visible) "Explicit recording did not keep only distinct samples"
                 record.AddButton.PerformClick()
                 let saved = record.Result.Value
                 use reopened = new MouseGestureDialog(None,{ table with everywhere=[saved] },saved)
@@ -802,22 +812,24 @@ let main() =
                     let examples = List.init total (fun i -> saved.samples.[i%2])
                     use many = new MouseGestureDialog(None,table,{ saved with samples=examples })
                     many.Show()
+                    let openPractice = many.Controls.Find("freehand-open-practice",true).[0] :?> Button
                     let grid = many.Controls.Find("freehand-samples",true).[0] :?> Panel
                     check (grid.Controls.Count=total && (grid.Controls |> Seq.cast<Control> |> Seq.forall(fun tile -> tile.Top=0))) "Saved thumbnails did not stay on a single row"
                     check (grid.HorizontalScroll.Visible=(total=15) && not grid.VerticalScroll.Visible) "The sample grid overflowed in the wrong direction"
                     if total=15 then
                         grid.ScrollControlIntoView(grid.Controls.[total-1])
-                        let practice = many.Controls.Find("freehand-test-pad",true).[0] :?> GesturePad
-                        drawOn practice z
-                        check ((grid.Controls.[0] :?> GesturePad).Closest && grid.ClientRectangle.Contains(grid.Controls.[0].Bounds))
-                              "The closest saved drawing stayed offscreen"
+                        withPractice openPractice (fun popup ->
+                            drawOn (popup.Controls.Find("freehand-test-pad",true).[0] :?> GesturePad) z
+                            check ((grid.Controls.[0] :?> GesturePad).Closest && grid.ClientRectangle.Contains(grid.Controls.[0].Bounds))
+                                  "The closest saved drawing stayed offscreen")
                     grid.ScrollControlIntoView(grid.Controls.[total-1])
                     check (grid.ClientRectangle.Contains(grid.Controls.[total-1].Bounds)) "The last saved drawing could not be seen"
                 use competing = new FreehandEditor(pad.Width,[saved],None)
+                (competing.Controls.Find("freehand-new-sample",true).[0] :?> Button).PerformClick()
                 let competingPad = competing.Controls.Find("freehand-pad",true).[0]
                 for msg,(x,y) in [0x201,z.Head;0x200,z.[1];0x200,z.[2];0x202,z.[3]] do
                     WinUserApi.SendMessage(competingPad.Handle,msg,IntPtr(1),IntPtr((y <<< 16) ||| x)) |> ignore
-                check (competing.Controls.Find("freehand-status",true).[0].Text.Contains(tr Strings.MouseGestures.similarShape))
+                check (competing.Controls.Find("freehand-record-status",true).[0].Text.Contains(tr Strings.MouseGestures.similarShape))
                     "Recording a duplicate shape omitted the conflict warning"
             use dialog = new MouseGestureDialog(editor.Scope,MouseGestureRules.table())
             dialog.StartPosition <- FormStartPosition.Manual

@@ -10381,8 +10381,8 @@ module Strings =
         // TODO(l10n): freehand gesture recording and recognition.
         let directions = { (Localization.literal "Direction gestures") with zh="方向手势" }
         let freehand = { (Localization.literal "Freehand gesture") with zh="自由绘制" }
-        let recordSample = { (Localization.literal "Draw your gesture") with zh="录入手势" }
-        let testGesture = { (Localization.literal "Try it here") with zh="试画区" }
+        let samplesLabel = { (Localization.literal "Gesture samples") with zh="手势样本" }
+        let testGesture = { (Localization.literal "Test gesture") with zh="试画" }
         let testHint = { (Localization.literal "Draw again to test") with zh="在这里再画一次，测试识别效果" }
         let drawSample = { (Localization.literal "Hold the mouse button and draw in one stroke") with zh="按住鼠标，一笔画出手势" }
         let sampleSimilarity percent =
