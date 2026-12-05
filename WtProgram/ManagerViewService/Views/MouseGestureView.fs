@@ -255,10 +255,14 @@ type GesturePad() as this =
         g.DrawPath(frame,outline)
         let accent = GestureUi.accent p
         if points.Count>0 then
-            use pen = new Pen(Color.FromArgb(200,accent),float32(Dpi.scaleF 2.5),DashCap=DashCap.Round,StartCap=LineCap.Round,EndCap=LineCap.Round,LineJoin=LineJoin.Round)
-            pen.DashPattern <- [|2.4f;2.0f|]
-            if points.Count>1 then g.DrawLines(pen,points.ToArray())
+            let scale = float32(scale())
             let first = points.[0]
+            use pen = new Pen(Color.FromArgb(200,accent),2.5f*scale,StartCap=LineCap.Round,EndCap=LineCap.Round)
+            let draw (a:PointF) (b:PointF) = g.DrawLine(pen,a,b)
+            let at (p:Point) = PointF(float32 p.X,float32 p.Y)
+            let path = GestureStroke(at first,scale)
+            for i in 1..points.Count-1 do path.add(at points.[i],draw)
+            if not drawing then path.finish(at points.[points.Count-1],draw)
             let r = float32(Dpi.scaleF 6.0)
             use fill = new SolidBrush(GestureUi.cellFill p)
             g.FillEllipse(fill,float32 first.X-r,float32 first.Y-r,2.0f*r,2.0f*r)
@@ -290,8 +294,9 @@ type GesturePad() as this =
             let read = reading()
             released.Trigger read
             match read with
-            | NoGesture -> points.Clear(); this.Invalidate()
+            | NoGesture -> points.Clear()
             | _ -> ()
+            this.Invalidate()
 
 /// Adds a gesture to everything or to one app: chosen among the 16, or drawn in the box, and
 /// what it does, a WindowTabs command or a key sent to the window.

@@ -6,6 +6,38 @@ open System.Drawing.Drawing2D
 open System.Drawing.Imaging
 open System.Windows.Forms
 
+/// The displayed stroke follows the pointer once it moves outside a small radius.
+/// Dashes are spaced by distance, so neither the mouse report rate nor the paint timer sets their rhythm.
+type GestureStroke(start:PointF, scale:float32) =
+    let radius = 7.0f*scale
+    let spacing = 11.0f*scale
+    let ink = 3.5f*scale
+    let mutable filtered = start
+    let mutable lastDash = start
+    let length dx dy = float32(sqrt(float(dx*dx+dy*dy)))
+    let advance (target:PointF) finish (draw:PointF -> PointF -> unit) =
+        let dx,dy = target.X-lastDash.X,target.Y-lastDash.Y
+        let distance = length dx dy
+        if distance>0.0f then
+            let at offset = PointF(lastDash.X+dx*(offset/distance),lastDash.Y+dy*(offset/distance))
+            let count = int(distance/spacing)
+            for i in 1..count do
+                let tip = float32 i*spacing
+                draw (at (tip-ink)) (at tip)
+            let complete = float32 count*spacing
+            if finish then
+                let next = complete+spacing-ink
+                if distance>next then draw (at next) target
+            else lastDash <- at complete
+    member _.add(point:PointF,draw) =
+        let dx,dy = point.X-filtered.X,point.Y-filtered.Y
+        let distance = length dx dy
+        if distance>radius then
+            filtered <- PointF(point.X-radius*(dx/distance),point.Y-radius*(dy/distance))
+            advance filtered false draw
+    /// On release, finish at the actual pointer while preserving the last dash's spacing.
+    member _.finish(point,draw) = advance point true draw
+
 /// Translucent click-through overlay that renders the mouse stroke trail on screen while drawing a
 /// gesture. Drawn on the main STA on the gesture timer, never inside the low-level mouse hook.
 /// Each tick adds only the new part of the stroke to a surface kept for the whole stroke, which
@@ -27,10 +59,12 @@ type GestureTrail() =
     let mutable surface : (Bitmap * Rectangle) option = None
     /// How many of the stroke's points are on the surface.
     let mutable drawn = 0
+    let mutable stroke : GestureStroke option = None
     let release() =
         surface |> Option.iter(fun (bitmap,_) -> bitmap.Dispose())
         surface <- None
         drawn <- 0
+        stroke <- None
     /// A surface holding `needed`, with room to spare so the next ticks fit: the old one's
     /// drawing is carried over.
     let fit (needed:Rectangle) (scale:float32) =
@@ -77,19 +111,23 @@ type GestureTrail() =
                 use g = Graphics.FromImage(bitmap)
                 g.SmoothingMode <- SmoothingMode.AntiAlias
                 g.PixelOffsetMode <- PixelOffsetMode.HighQuality
-                let at (x,y) = PointF(float32(x-area.X),float32(y-area.Y))
+                g.TranslateTransform(float32 -area.X,float32 -area.Y)
+                let at (x:int,y:int) = PointF(float32 x,float32 y)
                 let p = SettingsColors.current()
                 let accent = if SystemInformation.HighContrast then SystemColors.Highlight else p.accent
-                let lineWidth = max 2.0f (3.5f*scale)
-                let fresh = [| for i in first..points.Count-1 -> at points.[i] |]
-                // Soft dark backing keeps the stroke legible over light and dark windows alike.
-                if not SystemInformation.HighContrast then
-                    use backing = new Pen(Color.FromArgb(95,0,0,0),lineWidth+2.0f*scale,StartCap=LineCap.Round,EndCap=LineCap.Round,LineJoin=LineJoin.Round)
-                    g.DrawLines(backing,fresh)
-                // The line from one point back as well, so the new backing does not cover its end.
-                let joined = if first>0 then Array.append [| at points.[first-1] |] fresh else fresh
-                use pen = new Pen(Color.FromArgb(225,accent),lineWidth,StartCap=LineCap.Round,EndCap=LineCap.Round,LineJoin=LineJoin.Round)
-                g.DrawLines(pen,joined)
+                let lineWidth = 2.5f*scale
+                use pen = new Pen(Color.FromArgb(225,accent),lineWidth,StartCap=LineCap.Round,EndCap=LineCap.Round)
+                use backing = new Pen(Color.FromArgb(100,0,0,0),lineWidth+1.5f*scale,StartCap=LineCap.Round,EndCap=LineCap.Round)
+                let draw (a:PointF) (b:PointF) =
+                    if not SystemInformation.HighContrast then g.DrawLine(backing,a,b)
+                    g.DrawLine(pen,a,b)
+                let path =
+                    match stroke with
+                    | Some path -> path
+                    | None ->
+                        let path = GestureStroke(at points.[0],scale)
+                        stroke <- Some path
+                        path
                 // Small anchor ring at the starting point, drawn once.
                 if drawn=0 then
                     let r = max 3.0f (4.5f*scale)
@@ -98,6 +136,7 @@ type GestureTrail() =
                     g.FillEllipse(fill,start.X-r,start.Y-r,2.0f*r,2.0f*r)
                     use ring = new Pen(accent,max 1.5f (1.8f*scale))
                     g.DrawEllipse(ring,start.X-r,start.Y-r,2.0f*r,2.0f*r)
+                for i in max 1 drawn..points.Count-1 do path.add(at points.[i],draw)
                 drawn <- points.Count
                 Win32Helper.UpdateLayeredWindow(helper.hwnd,Point(area.X,area.Y),bitmap,255uy)
                 if not visible then

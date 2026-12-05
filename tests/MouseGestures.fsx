@@ -30,6 +30,32 @@ let stroke (corners:(int * int) list) wobble =
             x0+(x1-x0)*step/steps+random.Next(-wobble,wobble+1),y0+(y1-y0)*step/steps+random.Next(-wobble,wobble+1) ])
     |> fun points -> points @ [List.last corners]
 
+let smoothTrail() =
+    let marks scale (points:(int * int) list) =
+        let at (x,y) = PointF(float32 x*scale,float32 y*scale)
+        let path = GestureStroke(at points.Head,scale)
+        let dashes = ResizeArray<PointF * PointF>()
+        let draw a b = dashes.Add(a,b)
+        for point in points.Tail do path.add(at point,draw)
+        path.finish(at (List.last points),draw)
+        List.ofSeq dashes
+    let jitter = [0,0;3,2;-2,3;1,-2;0,0]
+    check (List.isEmpty (marks 1.0f jitter)) "Small stationary movements left ink outside the anchor"
+    let straight = marks 1.0f [0,0;110,0]
+    check (straight=marks 1.0f [for x in 0..110 -> x,0]) "The dash pattern changed with mouse sampling frequency"
+    check (straight.Length=10 && snd straight.[9]=PointF(110.0f,0.0f)) "The last dash missed the end of the stroke"
+    let wobble = [yield 0,0
+                  for x in 1..120 -> x,(if x%2=0 then 3 else -3)]
+    let dashes = marks 1.0f wobble
+    check (dashes.Length>=10 && (dashes |> List.take 9 |> List.forall(fun (a,b) -> abs a.Y<1.0f && abs b.Y<1.0f)))
+          "An otherwise horizontal stroke followed the full height of the hand tremor"
+    let turn = [0,0;100,0;100,100;30,100]
+    let corners = marks 1.0f turn
+    let near x y = corners |> List.exists(fun (_,b) -> abs(b.X-x)<15.0f && abs(b.Y-y)<15.0f)
+    check (near 100.0f 0.0f && near 100.0f 100.0f && near 30.0f 100.0f) "Smoothing cut across an intentional turn"
+    let twice (p:PointF) = PointF(2.0f*p.X,2.0f*p.Y)
+    check (marks 2.0f turn=(corners |> List.map(fun (a,b) -> twice a,twice b))) "The trail changed shape at 200% DPI"
+
 let recognizer() =
     let read corners wobble = MouseGestures.read 1.0 (stroke corners wobble)
     check (read [0,0;0,-120] 0=Gesture "U") "A stroke up was not read as up"
@@ -291,6 +317,7 @@ let triggersAndKeys() =
     check (CustomCommands.tryExecute "  " "" false=Result.Error None) "A blank target was not reported for the caller to word"
 
 let main() =
+    smoothTrail()
     recognizer()
     table()
     triggersAndKeys()
@@ -324,16 +351,16 @@ let main() =
         do
             use trail = new GestureTrail()
             let origin = Screen.PrimaryScreen.WorkingArea.Location
-            let stroke = ResizeArray [origin.X+40,origin.Y+40; origin.X+140,origin.Y+40; origin.X+140,origin.Y+140]
-            trail.show(stroke)
+            let cornerStroke = ResizeArray [origin.X+40,origin.Y+40; origin.X+140,origin.Y+40; origin.X+140,origin.Y+140]
+            trail.show(cornerStroke)
             check trail.isVisible "GestureTrail did not show"
             // A stroke that goes on adds to the surface it has rather than painting a new one each tick.
             let surface() =
                 typeof<GestureTrail>.GetField("surface",Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic).GetValue(trail)
                 :?> (Bitmap * Rectangle) option
             let first = surface()
-            stroke.Add((origin.X+150,origin.Y+150))
-            trail.show(stroke)
+            cornerStroke.Add((origin.X+150,origin.Y+150))
+            trail.show(cornerStroke)
             check (first.IsSome && surface().IsSome && obj.ReferenceEquals(fst first.Value,fst (surface().Value)))
                   "GestureTrail allocated a new surface for a stroke that stayed within it"
             trail.hide()
@@ -347,6 +374,23 @@ let main() =
                 check (obj.ReferenceEquals(initial,fst (surface()).Value)) "A stroke along the screen edge reallocated the trail"
             trail.hide()
             check (not trail.isVisible && (surface()).IsNone) "GestureTrail did not hide, or kept its surface after the stroke"
+            let x,y = screen.Left+20,screen.Top+20
+            let route = stroke [x+22,y+83;x+88,y+39;x+164,y+36;x+218,y+66;x+248,y+89;x+296,y+87;x+353,y+33] 3
+            let snapshot() =
+                let bitmap,area = (surface()).Value
+                bitmap.Clone(Rectangle(x-area.X,y-area.Y,380,120),PixelFormat.Format32bppPArgb)
+            trail.show(ResizeArray route)
+            use whole = snapshot()
+            trail.hide()
+            let samples = ResizeArray()
+            for group in List.chunkBySize 7 route do
+                samples.AddRange group
+                trail.show(samples)
+            use incremental = snapshot()
+            for row in 0..whole.Height-1 do
+                for col in 0..whole.Width-1 do
+                    check (whole.GetPixel(col,row)=incremental.GetPixel(col,row)) "The dash pattern changed between timer ticks"
+            incremental.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug","gesture-trail-smooth.png"),ImageFormat.Png)
         check (MouseGestureRules.table()=MouseGestures.empty) "A new settings file did not start with the default gestures"
         // The app's switch, as the palette turns it, lists the app with its preset.
         MouseGestureRules.setEnabled @"C:\Program Files\Mozilla Firefox\firefox.exe" false
