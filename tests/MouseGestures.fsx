@@ -677,11 +677,20 @@ let main() =
                 let get name = record.Controls.Find(name,true).[0]
                 let directions = get "gesture-mode-directions" :?> RadioButton
                 let freehand = get "gesture-mode-freehand" :?> RadioButton
+                let hasAccent (radio:RadioButton) =
+                    use image = new Bitmap(radio.Width,radio.Height)
+                    radio.DrawToBitmap(image,radio.ClientRectangle)
+                    let accent = (SettingsColors.current()).accent.ToArgb()
+                    seq { for x in 0..Dpi.scale 17 do
+                              for y in 0..image.Height-1 -> image.GetPixel(x,y).ToArgb() }
+                    |> Seq.contains accent
                 let pad = get "freehand-pad" :?> GesturePad
+                check (hasAccent directions && not (hasAccent freehand)) "The selected direction mode did not use the gesture accent"
                 check (directions.Checked && not freehand.Checked && record.Grid.Visible && not pad.Visible) "The dialog did not start in direction mode"
                 check (record.Controls.Find("gesture-draw-toggle",true).Length=0) "A second gesture drawing entry point is still shown"
                 record.Choose "UR"
                 freehand.PerformClick()
+                check (hasAccent freehand && not (hasAccent directions)) "The gesture accent did not move to freehand mode"
                 check (freehand.Checked && not directions.Checked && pad.Visible && not record.Grid.Visible) "The two gesture modes did not switch together"
                 let editor = pad.Parent :?> FreehandEditor
                 let add = get "freehand-add-sample" :?> Button

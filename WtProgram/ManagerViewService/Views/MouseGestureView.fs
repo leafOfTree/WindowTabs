@@ -75,6 +75,34 @@ module GestureUi =
     let smallFont() = SettingsUi.font (SettingsUi.smallFamily()) 9.0f FontStyle.Regular
     let monoFont() = SettingsUi.font "Consolas" 9.5f FontStyle.Regular
 
+/// A native radio button for keyboard and accessibility, painted with the gesture palette.
+type private GestureModeRadio() as this =
+    inherit RadioButton()
+    let textOffset() = Dpi.scale 22
+    do this.SetStyle(ControlStyles.UserPaint ||| ControlStyles.OptimizedDoubleBuffer ||| ControlStyles.ResizeRedraw,true)
+    override this.GetPreferredSize(_) =
+        let label = TextRenderer.MeasureText(this.Text,this.Font,Size.Empty,TextFormatFlags.SingleLine ||| TextFormatFlags.NoPrefix)
+        Size(textOffset()+label.Width,max (Dpi.scale 22) (label.Height+Dpi.scale 2))
+    override this.OnPaint(e) =
+        let p = SettingsColors.current()
+        let g = e.Graphics
+        g.Clear(this.BackColor)
+        g.SmoothingMode <- SmoothingMode.AntiAlias
+        let size = Dpi.scale 15
+        let disk = RectangleF(1.0f,float32 (this.Height-size)/2.0f,float32 size,float32 size)
+        if this.Checked then
+            use fill = new SolidBrush(if this.Enabled then p.accent else p.disabledText)
+            g.FillEllipse(fill,disk)
+            use dot = new SolidBrush(p.onAccent)
+            g.FillEllipse(dot,RectangleF.Inflate(disk,-disk.Width*0.30f,-disk.Height*0.30f))
+        else
+            use rim = new Pen((if this.Enabled then p.muted else p.disabledText),float32(Dpi.scaleF 1.25))
+            g.DrawEllipse(rim,disk)
+        let label = Rectangle(textOffset(),0,max 0 (this.Width-textOffset()),this.Height)
+        let ink = if this.Enabled then p.text else p.disabledText
+        GestureUi.text g this.Text this.Font label ink
+        if this.Focused && this.ShowFocusCues then ControlPaint.DrawFocusRectangle(g,label,ink,this.BackColor)
+
 /// The 16 gestures to pick from, each played while the pointer or the keyboard is on it, with a
 /// dot on those in use: orange for this app's own, grey for those of every app.
 type GestureGrid(scope:string option, table:MouseGestureTable) as this =
@@ -407,9 +435,9 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
     let grid = new GestureGrid(scope,table,Name="gesture-grid",Margin=Padding(0,Dpi.scale 4,0,0))
     let modes = new FlowLayoutPanel(AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,WrapContents=false,
                                     Margin=Padding(0,Dpi.scale 6,0,Dpi.scale 4),AccessibleRole=AccessibleRole.Grouping,AccessibleName=tr Strings.MouseGestures.pickOne)
-    let directionMode = new RadioButton(Text=tr Strings.MouseGestures.directions,Name="gesture-mode-directions",AutoSize=true,UseMnemonic=false,
+    let directionMode = new GestureModeRadio(Text=tr Strings.MouseGestures.directions,Name="gesture-mode-directions",AutoSize=true,UseMnemonic=false,
                                         Margin=Padding(0,0,Dpi.scale 18,0))
-    let freehandMode = new RadioButton(Text=tr Strings.MouseGestures.freehand,Name="gesture-mode-freehand",AutoSize=true,UseMnemonic=false,Margin=Padding.Empty)
+    let freehandMode = new GestureModeRadio(Text=tr Strings.MouseGestures.freehand,Name="gesture-mode-freehand",AutoSize=true,UseMnemonic=false,Margin=Padding.Empty)
     let available =
         match scope with
         | None -> table.everywhere
