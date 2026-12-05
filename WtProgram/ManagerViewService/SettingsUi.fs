@@ -161,8 +161,6 @@ module SettingsUi =
         let label = new Label(Text=caption,AutoSize=true,UseMnemonic=false,Cursor=Cursors.Hand,Anchor=AnchorStyles.Left,Margin=Padding.Empty)
         let help = new SettingsHelpButton(hint,AccessibleName=caption,Anchor=AnchorStyles.Left,Margin=Padding(Dpi.scale 4,0,0,0))
         label.Click.Add(fun _ -> toggle.Checked <- not toggle.Checked)
-        SettingsHover(toggle,hint) |> ignore
-        SettingsHover(label,hint) |> ignore
         let row = new FlowLayoutPanel(AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,WrapContents=false,Anchor=AnchorStyles.Left,
                                       Margin=Padding(0,Dpi.scale 6,0,0))
         row.Controls.AddRange [|toggle :> Control;label :> Control;help :> Control|]

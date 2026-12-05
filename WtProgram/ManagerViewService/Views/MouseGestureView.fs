@@ -36,37 +36,34 @@ module GestureUi =
         let stretch = AnchorStyles.Left ||| AnchorStyles.Right
         let label caption =
             new Label(Text=tr caption,AutoSize=true,UseMnemonic=false,Tag="muted",Anchor=AnchorStyles.Left,Margin=Padding.Empty)
-        let pair (left:Control) (right:Control) flexibleColumn =
-            let row = new TableLayoutPanel(ColumnCount=2,RowCount=1,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Margin=Padding.Empty,Anchor=stretch)
-            for column in 0..1 do
-                let style = if column=flexibleColumn then ColumnStyle(SizeType.Percent,100.0f) else ColumnStyle(SizeType.AutoSize)
-                row.ColumnStyles.Add(style) |> ignore
-            left.Margin <- Padding(0,0,Dpi.scale 6,0)
-            right.Margin <- Padding.Empty
-            row.Controls.Add(left,0,0)
-            row.Controls.Add(right,1,0)
-            row
-        let fields = new TableLayoutPanel(ColumnCount=2,RowCount=4,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,
+        let fields = new TableLayoutPanel(ColumnCount=2,RowCount=5,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,
                                           MinimumSize=Size(width,0),MaximumSize=Size(width,0),Margin=Padding.Empty)
-        fields.ColumnStyles.Add(ColumnStyle(SizeType.Percent,100.0f)) |> ignore
         fields.ColumnStyles.Add(ColumnStyle(SizeType.AutoSize)) |> ignore
-        target.Anchor <- stretch
-        nameInput.Anchor <- stretch
-        args.Anchor <- stretch
-        browse.MinimumSize <- Size(Dpi.scale 72,target.Height)
+        fields.ColumnStyles.Add(ColumnStyle(SizeType.Percent,100.0f)) |> ignore
         let title = label Strings.MouseGestures.programTarget
         title.Margin <- Padding(0,0,0,Dpi.scale 4)
-        let path = pair target browse 0
-        let name = pair (label Strings.MouseGestures.name) nameInput 1
-        let arguments = pair (label Strings.MouseGestures.programArgs) args 1
-        name.Margin <- Padding(0,Dpi.scale 6,Dpi.scale 10,0)
-        arguments.Margin <- Padding(0,Dpi.scale 6,0,0)
+        let path = new TableLayoutPanel(ColumnCount=2,RowCount=1,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Anchor=stretch,Margin=Padding.Empty)
+        path.ColumnStyles.Add(ColumnStyle(SizeType.Percent,100.0f)) |> ignore
+        path.ColumnStyles.Add(ColumnStyle(SizeType.AutoSize)) |> ignore
+        target.Anchor <- stretch
+        target.Margin <- Padding(0,0,Dpi.scale 6,0)
+        browse.MinimumSize <- Size(Dpi.scale 72,target.Height)
+        browse.Margin <- Padding.Empty
+        path.Controls.Add(target,0,0)
+        path.Controls.Add(browse,1,0)
         fields.Controls.Add(title,0,0)
         fields.Controls.Add(path,0,1)
-        fields.Controls.Add(name,0,2)
-        fields.Controls.Add(hiddenRow,1,2)
-        fields.Controls.Add(arguments,0,3)
-        for control in [title :> Control;path :> Control;arguments :> Control] do fields.SetColumnSpan(control,2)
+        fields.SetColumnSpan(title,2)
+        fields.SetColumnSpan(path,2)
+        let gap = Dpi.scale 6
+        for row,caption,input in [2,Strings.MouseGestures.name,nameInput;3,Strings.MouseGestures.programArgs,args] do
+            let fieldLabel = label caption
+            fieldLabel.Margin <- Padding(0,gap,Dpi.scale 8,0)
+            input.Anchor <- stretch
+            input.Margin <- Padding(0,gap,0,0)
+            fields.Controls.Add(fieldLabel,0,row)
+            fields.Controls.Add(input,1,row)
+        fields.Controls.Add(hiddenRow,1,4)
         fields
     /// With the system's animations off, the pictures stand still, whole.
     let animate() = SystemInformation.UIEffectsEnabled
