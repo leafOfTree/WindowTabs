@@ -10390,13 +10390,13 @@ module Strings =
         let trialMatch = { (Localization.literal "Matched") with zh="已匹配" }
         let trialOther = { (Localization.literal "Recognized") with zh="识别为" }
         let trialMiss = { (Localization.literal "No clear match") with zh="未能明确识别" }
-        let extraSample = { (Localization.literal "Save this variation") with zh="收录这次画法" }
+        let saveAsSample = { (Localization.literal "Save as sample") with zh="保存为样本" }
         let newSample = { (Localization.literal "Record another drawing") with zh="新增画法" }
         let removeSample = { (Localization.literal "Remove this drawing") with zh="删除这张画法" }
         let similarShape = { (Localization.literal "Similar gesture") with zh="相似手势" }
         let recordedSamples count =
-            if count=1 then { (Localization.literal "Saved drawing") with zh="已录入的画法" }
-            else { (Localization.literal (sprintf "Saved drawings (%d)" count)) with zh=sprintf "已录入的画法（%d）" count }
+            if count=1 then { (Localization.literal "Saved sample") with zh="已录入的样本" }
+            else { (Localization.literal (sprintf "Saved samples (%d)" count)) with zh=sprintf "已录入的样本（%d）" count }
         let validSample = { (Localization.literal "Draw a longer stroke to record a sample.") with zh="请画长一些，再松开鼠标。" }
         let scopes = { en="Applies to"; zh="作用于"; zhHant="套用於";
                        es="Se aplica a";

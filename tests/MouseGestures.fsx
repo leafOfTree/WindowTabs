@@ -769,6 +769,12 @@ let main() =
                     let testPad = field "freehand-test-pad" :?> GesturePad
                     let feedback = field "freehand-status"
                     let keep = field "freehand-add-sample" :?> Button
+                    let row = field "freehand-practice-samples"
+                    let caption = field "freehand-practice-count"
+                    check (row.Controls.Count=1 && row.Visible && row.Bottom<=testPad.Top && caption.Text=count.Text)
+                          "Practice did not show the saved sample above its canvas"
+                    check (row.Controls.[0].Controls.Count=0 && keep.Text=tr Strings.MouseGestures.saveAsSample)
+                          "Practice offered editing on a reference or mislabeled the save action"
                     drawOn testPad flatter
                     check (feedback.Text.Contains(tr Strings.MouseGestures.trialMiss) && not reference.Closest) "An unmatched trial was marked as matched"
                     similarity.Value <- 80M
@@ -777,10 +783,14 @@ let main() =
                     similarity.Value <- 87M
                     drawOn testPad alternate
                     check (editor.Samples=firstSample && keep.Visible) "Practicing changed the saved samples"
+                    check (row.Controls.Count=1 && (row.Controls.[0] :?> GesturePad).Closest) "Practice altered its references during a trial"
+                    render popup ("mouse-gestures-practice-"+name)
                     keep.PerformClick()
+                    check (row.Controls.Count=2 && caption.Text=tr (Strings.MouseGestures.recordedSamples 2))
+                          "Saving a trial did not immediately update the practice sample list"
                     check (editor.Samples.Length=2 && not keep.Visible) "Explicitly keeping a trial did not add one sample"
                     drawOn testPad alternate
-                    check (not reference.Closest && (gallery.Controls.[1] :?> GesturePad).Closest) "Practice highlighted the wrong drawing"
+                    check (not reference.Closest && (gallery.Controls.[1] :?> GesturePad).Closest && (row.Controls.[1] :?> GesturePad).Closest) "Practice highlighted the wrong drawing"
                     drawOn testPad [12,12;13,12]
                     check (not (gallery.Controls.[1] :?> GesturePad).Closest) "A short stroke left the previous match highlighted")
                 check (count.Text=tr (Strings.MouseGestures.recordedSamples 2) && plus.Visible && not pad.Visible) "Closing practice did not restore the sample row"
@@ -793,6 +803,9 @@ let main() =
                 check (not (remove gallery.Controls.[1]).Visible) "Hovering a sample revealed another sample's remove button"
                 (remove reference).PerformClick()
                 check (editor.Samples=[savedSamples.[1]] && not status.Visible) "Deleting the first thumbnail removed the wrong drawing"
+                withPractice practice (fun popup ->
+                    check (popup.Controls.Find("freehand-practice-samples",true).[0].Controls.Count=1)
+                          "Practice retained a sample removed in the editor")
                 let last = gallery.Controls.[0]
                 typeof<Control>.GetMethod("OnKeyDown",Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic).Invoke(last,[|KeyEventArgs(Keys.Delete)|]) |> ignore
                 check (emptyStrip() && editor.Samples.IsEmpty) "Deleting the last sample did not restore the idle plus button"
@@ -819,7 +832,13 @@ let main() =
                     if total=15 then
                         grid.ScrollControlIntoView(grid.Controls.[total-1])
                         withPractice openPractice (fun popup ->
+                            let row = popup.Controls.Find("freehand-practice-samples",true).[0] :?> Panel
+                            row.ScrollControlIntoView(row.Controls.[total-1])
+                            check (row.HorizontalScroll.Visible && row.ClientRectangle.Contains(row.Controls.[total-1].Bounds))
+                                  "The last practice reference was unreachable"
                             drawOn (popup.Controls.Find("freehand-test-pad",true).[0] :?> GesturePad) z
+                            check (row.ClientRectangle.Contains(row.Controls.[0].Bounds) && (row.Controls.[0] :?> GesturePad).Closest)
+                                  "The closest sample was offscreen in the practice window"
                             check ((grid.Controls.[0] :?> GesturePad).Closest && grid.ClientRectangle.Contains(grid.Controls.[0].Bounds))
                                   "The closest saved drawing stayed offscreen")
                     grid.ScrollControlIntoView(grid.Controls.[total-1])
