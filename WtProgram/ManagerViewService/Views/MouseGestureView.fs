@@ -93,8 +93,6 @@ type private GestureModeRadio() as this =
         if this.Checked then
             use fill = new SolidBrush(if this.Enabled then p.accent else p.disabledText)
             g.FillEllipse(fill,disk)
-            use dot = new SolidBrush(p.onAccent)
-            g.FillEllipse(dot,RectangleF.Inflate(disk,-disk.Width*0.30f,-disk.Height*0.30f))
         else
             use rim = new Pen((if this.Enabled then p.muted else p.disabledText),float32(Dpi.scaleF 1.25))
             g.DrawEllipse(rim,disk)

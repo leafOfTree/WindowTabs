@@ -681,9 +681,7 @@ let main() =
                     use image = new Bitmap(radio.Width,radio.Height)
                     radio.DrawToBitmap(image,radio.ClientRectangle)
                     let accent = (SettingsColors.current()).accent.ToArgb()
-                    seq { for x in 0..Dpi.scale 17 do
-                              for y in 0..image.Height-1 -> image.GetPixel(x,y).ToArgb() }
-                    |> Seq.contains accent
+                    image.GetPixel(1+(Dpi.scale 15)/2,image.Height/2).ToArgb()=accent
                 let pad = get "freehand-pad" :?> GesturePad
                 check (hasAccent directions && not (hasAccent freehand)) "The selected direction mode did not use the gesture accent"
                 check (directions.Checked && not freehand.Checked && record.Grid.Visible && not pad.Visible) "The dialog did not start in direction mode"
