@@ -270,19 +270,23 @@ type GestureGrid(scope:string option, table:MouseGestureTable) as this =
         | None -> ()
 
 /// A freehand sample can be drawn with either mouse button.
-type GesturePad() as this =
+type GesturePad(?reference:GestureSample) as this =
     inherit Control()
     let released = Event<(int * int) list>()
+    let mutable preview = reference
     let points = ResizeArray<Point>()
     let mutable drawing = false
     let scale() = Dpi.currentFactor()
     do
         this.SetStyle(ControlStyles.UserPaint ||| ControlStyles.OptimizedDoubleBuffer ||| ControlStyles.AllPaintingInWmPaint ||| ControlStyles.ResizeRedraw,true)
-        this.Cursor <- Cursors.Cross
+        this.Cursor <- if reference.IsSome then Cursors.Default else Cursors.Cross
         this.AccessibleRole <- AccessibleRole.Graphic
         this.AccessibleName <- tr Strings.MouseGestures.drawSample
+    member val Hint = tr Strings.MouseGestures.drawSample with get,set
+    member _.ShowSample(sample) = preview <- Some sample; this.Invalidate()
     member _.Released = released.Publish
     member this.Clear() =
+        preview <- reference
         points.Clear()
         this.Invalidate()
     override this.OnPaint(e) =
@@ -294,15 +298,23 @@ type GesturePad() as this =
         use outline = SettingsShapes.rounded (SettingsShapes.outlineRect this.Width this.Height) (SettingsShapes.overlayRadius())
         g.DrawPath(frame,outline)
         let accent = GestureUi.accent p
-        if points.Count>0 then
+        if preview.IsSome || points.Count>0 then
             let scale = float32(scale())
-            let first = points.[0]
             use pen = new Pen(Color.FromArgb(200,accent),2.0f*scale,StartCap=LineCap.Round,EndCap=LineCap.Round)
             let draw (a:PointF) (b:PointF) = g.DrawLine(pen,a,b)
             let at (p:Point) = PointF(float32 p.X,float32 p.Y)
-            let path = GestureStroke(at first,scale)
-            for i in 1..points.Count-1 do path.add(at points.[i],draw)
-            path.drawTip(at points.[points.Count-1],draw)
+            let first =
+                match preview with
+                | Some sample ->
+                    let route = GestureGlyph.sampleRoute sample (float32 (min this.Width this.Height)) (float32 this.Width/2.0f) (float32 this.Height/2.0f)
+                    g.DrawLines(pen,route.points)
+                    route.points.[0]
+                | None ->
+                    let origin = at points.[0]
+                    let path = GestureStroke(origin,scale)
+                    for i in 1..points.Count-1 do path.add(at points.[i],draw)
+                    path.drawTip(at points.[points.Count-1],draw)
+                    origin
             let r = float32(Dpi.scaleF 6.0)
             use fill = new SolidBrush(GestureUi.cellFill p)
             g.FillEllipse(fill,float32 first.X-r,float32 first.Y-r,2.0f*r,2.0f*r)
@@ -310,15 +322,17 @@ type GesturePad() as this =
             g.DrawEllipse(ring,float32 first.X-r,float32 first.Y-r,2.0f*r,2.0f*r)
         else
             // Said in the box itself, so no line above it is needed.
-            TextRenderer.DrawText(g,tr Strings.MouseGestures.drawSample,GestureUi.smallFont(),this.ClientRectangle,p.muted,
+            TextRenderer.DrawText(g,this.Hint,GestureUi.smallFont(),this.ClientRectangle,p.muted,
                                   TextFormatFlags.HorizontalCenter ||| TextFormatFlags.VerticalCenter ||| TextFormatFlags.NoPrefix)
     override this.OnMouseDown(e) =
         base.OnMouseDown(e)
-        drawing <- true
-        this.Capture <- true
-        points.Clear()
-        points.Add(e.Location)
-        this.Invalidate()
+        if reference.IsNone && this.Enabled then
+            preview <- None
+            drawing <- true
+            this.Capture <- true
+            points.Clear()
+            points.Add(e.Location)
+            this.Invalidate()
     override this.OnMouseMove(e) =
         base.OnMouseMove(e)
         if drawing && points.Count<4096 then
@@ -341,12 +355,26 @@ type FreehandEditor(width:int, existing:GestureBinding list, editing:GestureBind
     let mutable samples = initial |> Option.map(fun b -> b.samples) |> Option.defaultValue []
     let mutable trial : GestureSample option = None
     let mutable compared : GestureBinding option = None
-    let pad = new GesturePad(Name="freehand-pad",Size=Size(width,Dpi.scale 132),Margin=Padding.Empty)
+    let gap = Dpi.scale 10
+    let height = Dpi.scale 132
+    let leftWidth = (width-gap)/2
+    let panes = new TableLayoutPanel(ColumnCount=2,RowCount=2,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Margin=Padding.Empty)
+    let left = new Panel(Size=Size(leftWidth,height),Margin=Padding(0,0,gap,0))
+    let gallery = new Panel(Name="freehand-samples",Dock=DockStyle.Fill,AutoScroll=true)
+    let pad = new GesturePad(Name="freehand-pad",Dock=DockStyle.Fill,Margin=Padding.Empty)
+    let testPad = new GesturePad(Name="freehand-test-pad",Size=Size(width-leftWidth-gap,height),Margin=Padding.Empty,
+                                 AccessibleName=tr Strings.MouseGestures.testGesture)
+    let testHeading = new Label(AutoSize=true,Text=tr Strings.MouseGestures.testGesture,UseMnemonic=false,Tag="muted",Margin=Padding(0,0,0,Dpi.scale 4))
+    let showSaved sample =
+        let view = new GesturePad(sample,Dock=DockStyle.Top,Height=height,AccessibleName=tr (Strings.MouseGestures.recordedSamples 1))
+        gallery.Controls.Add view
+        view.BringToFront()
+        gallery.AutoScrollPosition <- Point.Empty
     let status = new Label(AutoSize=true,MaximumSize=Size(width,0),UseMnemonic=false,Name="freehand-status",Margin=Padding(0,Dpi.scale 4,0,0))
     let previewSize = Dpi.scale 34
     let previews = new Panel(Size=Size(previewSize,previewSize),Margin=Padding.Empty)
     let count = new Label(Name="freehand-count",AutoSize=true,UseMnemonic=false,Tag="muted",Anchor=AnchorStyles.Left,
-                          Margin=Padding(Dpi.scale 5,0,0,0))
+                          Margin=Padding(0,0,0,Dpi.scale 4))
     let add = SettingsUi.button (tr Strings.MouseGestures.extraSample)
     let reset = SettingsUi.button (tr Strings.MouseGestures.startOver)
     let footer = new TableLayoutPanel(ColumnCount=4,RowCount=1,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,
@@ -357,7 +385,14 @@ type FreehandEditor(width:int, existing:GestureBinding list, editing:GestureBind
         status.Text <- text
         status.Visible <- text<>""
         footer.Visible <- not samples.IsEmpty
-        count.Text <- tr (Strings.MouseGestures.recordedSamples samples.Length)
+        let saved = not samples.IsEmpty
+        count.Text <- tr (if saved then Strings.MouseGestures.recordedSamples samples.Length else Strings.MouseGestures.recordSample)
+        gallery.Visible <- saved
+        pad.Visible <- not saved
+        testPad.Enabled <- saved
+        testPad.Hint <- tr (if saved then Strings.MouseGestures.drawSample else Strings.MouseGestures.recordFirst)
+        testPad.Invalidate()
+        previews.Visible <- compared.IsSome
         add.Visible <- trial.IsSome
         previews.Width <- if compared.IsSome then previewSize*2 else previewSize
         previews.Invalidate()
@@ -368,7 +403,10 @@ type FreehandEditor(width:int, existing:GestureBinding list, editing:GestureBind
                     |> Option.bind(fun (distance,b) -> if MouseGestures.meetsSimilarity minimum distance then Some b else None)
         let conflict = compared |> Option.map(fun b -> tr Strings.MouseGestures.similarShape+" · "+Commands.gestureAction b)
         let first = samples.IsEmpty
-        if first then samples <- [sample]
+        if first then
+            samples <- [sample]
+            showSaved sample
+        else testPad.ShowSample sample
         trial <- if first || List.contains sample samples then None else Some sample
         let result = MouseGestures.recognize minimum (draft()::candidates) (Dpi.currentFactor()) points
         let feedback =
@@ -386,7 +424,14 @@ type FreehandEditor(width:int, existing:GestureBinding list, editing:GestureBind
             sprintf "%s  ·  %s %d%%" feedback (tr Strings.MouseGestures.sampleSimilarity) percent
         message (match conflict with Some note -> feedback+"  ·  "+note | None -> feedback)
     do
-        this.Controls.Add pad
+        this.Name <- "freehand-editor"
+        left.Controls.Add gallery
+        left.Controls.Add pad
+        panes.Controls.Add(count,0,0)
+        panes.Controls.Add(testHeading,1,0)
+        panes.Controls.Add(left,0,1)
+        panes.Controls.Add(testPad,1,1)
+        this.Controls.Add panes
         this.Controls.Add status
         this.Controls.Add footer
         footer.ColumnStyles.Add(ColumnStyle(SizeType.AutoSize)) |> ignore
@@ -394,7 +439,6 @@ type FreehandEditor(width:int, existing:GestureBinding list, editing:GestureBind
         footer.ColumnStyles.Add(ColumnStyle(SizeType.AutoSize)) |> ignore
         footer.ColumnStyles.Add(ColumnStyle(SizeType.AutoSize)) |> ignore
         footer.Controls.Add(previews,0,0)
-        footer.Controls.Add(count,1,0)
         footer.Controls.Add(add,2,0)
         footer.Controls.Add(reset,3,0)
         reset.Kind <- SettingsButtonKind.Subtle
@@ -411,26 +455,32 @@ type FreehandEditor(width:int, existing:GestureBinding list, editing:GestureBind
             | Some sample -> draw (GestureGlyph.sampleRoute sample) (size/2.0f)
             | None -> ()
             compared |> Option.iter(fun b -> draw (GestureGlyph.bindingRoute b) (size*1.5f)))
-        pad.Released.Add(fun points ->
+        let finish points =
             match FreehandGesture.sample (Dpi.currentFactor()) points with
             | Some sample -> recorded sample points
             | None ->
                 trial <- None
                 compared <- None
-                message (tr Strings.MouseGestures.validSample))
+                message (tr Strings.MouseGestures.validSample)
+        pad.Released.Add finish
+        testPad.Released.Add finish
         reset.Click.Add(fun _ ->
             samples <- []
             trial <- None
             compared <- None
+            while gallery.Controls.Count>0 do gallery.Controls.[0].Dispose()
             pad.Clear()
+            testPad.Clear()
             message "")
         add.Click.Add(fun _ ->
             trial |> Option.iter(fun sample ->
                 samples <- samples @ [sample]
+                showSaved sample
                 trial <- None
                 message (match compared with Some b -> tr Strings.MouseGestures.similarShape+" · "+Commands.gestureAction b | None -> tr Strings.MouseGestures.sampleReady)))
+        samples |> List.iter showSaved
         message (if samples.IsEmpty then "" else tr Strings.MouseGestures.sampleReady)
-    member _.StrokeEnded = pad.Released
+    member _.StrokeEnded = Event.merge pad.Released testPad.Released
     member _.Samples = samples
     member _.GestureId = id
 

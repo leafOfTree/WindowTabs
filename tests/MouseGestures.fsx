@@ -690,24 +690,28 @@ let main() =
                 freehand.PerformClick()
                 check (hasAccent freehand && not (hasAccent directions)) "The gesture accent did not move to freehand mode"
                 check (freehand.Checked && not directions.Checked && pad.Visible && not record.Grid.Visible) "The two gesture modes did not switch together"
-                let editor = pad.Parent :?> FreehandEditor
+                let editor = get "freehand-editor" :?> FreehandEditor
+                let testPad = get "freehand-test-pad" :?> GesturePad
+                let gallery = get "freehand-samples"
+                check (not testPad.Enabled && pad.PointToScreen(Point.Empty).X+pad.Width<=testPad.PointToScreen(Point.Empty).X) "Sample and trial pads were not arranged left to right"
                 let add = get "freehand-add-sample" :?> Button
                 let status = get "freehand-status"
                 let count = get "freehand-count"
                 let reset = get "freehand-reset" :?> Button
-                let emptyFooter() = not (add.Visible || reset.Visible || count.Visible)
+                let emptyFooter() = not (add.Visible || reset.Visible || gallery.Visible || testPad.Enabled)
                 check (emptyFooter() && not status.Visible) "The empty pad repeated its instructions or showed unavailable sample actions"
-                let draw points =
+                let drawOn (pad:GesturePad) points =
                     let send msg (x:int,y:int) =
                         WinUserApi.SendMessage(pad.Handle,msg,IntPtr(if msg=0x202 then 0 else 1),IntPtr((y <<< 16) ||| x)) |> ignore
                     send 0x201 (List.head points)
                     for point in List.tail points do send 0x200 point
                     let x,y = List.last points
-                    if points.Length>2 then
+                    if points.Length>2 && pad.Cursor=Cursors.Cross then
                         use live = new Bitmap(pad.Width,pad.Height)
                         pad.DrawToBitmap(live,pad.ClientRectangle)
                         check (live.GetPixel(x,y)<>live.GetPixel(pad.Width-10,pad.Height-10)) "The drawing pad left a gap before release"
                     send 0x202 (x,y)
+                let draw points = drawOn (if pad.Visible then pad else testPad) points
                 let z = [10,10;130,10;10,90;130,90]
                 record.Keys.Sequence <- [0x250]
                 record.AddButton.PerformClick()
@@ -722,9 +726,21 @@ let main() =
                 freehand.PerformClick()
                 check (editor.Samples.Length=1 && record.Keys.Sequence=[0x250]) "Switching modes lost the freehand draft or its action"
                 check (count.Text=tr (Strings.MouseGestures.recordedSamples 1) && not (count.Text.Contains("1"))) "The first sample was displayed as a numbered item"
+                check (gallery.Visible && gallery.Controls.Count=1 && not pad.Visible && testPad.Enabled) "The first sample did not lock the left panel and enable testing on the right"
+                let reference = gallery.Controls.[0] :?> GesturePad
+                let snapshot() =
+                    let image = new Bitmap(reference.Width,reference.Height)
+                    reference.DrawToBitmap(image,reference.ClientRectangle)
+                    image
+                use original = snapshot()
                 let flatter = [10,10;130,10;10,45;130,45]
+                drawOn reference flatter
                 draw flatter
                 check (status.Text.Contains(tr Strings.MouseGestures.trialMiss)) "The default trial threshold accepted a flattened Z"
+                use after = snapshot()
+                for x in 0..after.Width-1 do
+                    for y in 0..after.Height-1 do
+                        check (after.GetPixel(x,y)=original.GetPixel(x,y)) "Trying a different shape changed the locked reference"
                 similarity.Value <- 80M
                 draw flatter
                 check (status.Text.Contains(tr Strings.MouseGestures.trialMatch)) "Trial drawing did not pick up the lower threshold"
@@ -733,7 +749,7 @@ let main() =
                 check (editor.Samples.Length=1 && add.Visible && status.Text.Contains(tr Strings.MouseGestures.trialMatch))
                     "A test stroke changed the training set or missed the saved shape"
                 add.PerformClick()
-                check (editor.Samples.Length=2 && not add.Visible) "Explicitly adding a second example failed"
+                check (editor.Samples.Length=2 && gallery.Controls.Count=2 && not add.Visible) "Explicitly adding a second example failed"
                 check (count.Text=tr (Strings.MouseGestures.recordedSamples 2) && count.Text.Contains("2")) "The second sample did not update the total"
                 let savedSamples = editor.Samples
                 render record ("mouse-gestures-freehand-"+name)
@@ -749,6 +765,7 @@ let main() =
                 reopened.Show()
                 check ((reopened.Controls.Find("gesture-mode-freehand",true).[0] :?> RadioButton).Checked && not reopened.Grid.Visible) "Editing a freehand gesture opened the direction grid"
                 reopened.AddButton.PerformClick()
+                check ((reopened.Controls.Find("freehand-samples",true).[0]).Controls.Count=2) "The saved references were missing on reopen"
                 check (reopened.Result=Some saved) "Editing changed the gesture ID, samples or action"
                 use competing = new FreehandEditor(pad.Width,[saved],None)
                 let competingPad = competing.Controls.Find("freehand-pad",true).[0]
