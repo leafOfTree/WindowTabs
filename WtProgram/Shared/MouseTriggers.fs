@@ -15,6 +15,10 @@ type ScreenCorner =
     | CornerBottomLeft
     | CornerBottomRight
 
+type ScreenGestureSlot =
+    | EdgeWheel of ScreenEdge * bool
+    | HotCorner of ScreenCorner
+
 type EdgeScrollBinding = {
     up: GestureAction option
     down: GestureAction option }
@@ -52,6 +56,19 @@ module MouseTriggers =
             | Some a -> table.corners |> Map.add corner a
             | None -> table.corners |> Map.remove corner
         { table with corners=corners }
+
+    let action table = function
+        | EdgeWheel(edge,up) ->
+            let binding = edgeBinding table edge
+            if up then binding.up else binding.down
+        | HotCorner corner -> cornerAction table corner
+
+    let setAction table slot next =
+        match slot with
+        | EdgeWheel(edge,up) ->
+            let binding = edgeBinding table edge
+            setEdge table edge (if up then { binding with up=next } else { binding with down=next })
+        | HotCorner corner -> setCorner table corner next
 
     let read (token:JToken) =
         match token with

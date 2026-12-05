@@ -535,6 +535,11 @@ let main() =
         for mode,name in [DarkTheme,"dark";LightTheme,"light"] do
             api.updateAppearance(fun appearance -> { appearance with mode=mode })
             use form = new Form(ClientSize=Size(900,720),StartPosition=FormStartPosition.Manual,Location=Point(-20000,-20000),ShowInTaskbar=false,Font=SettingsUi.bodyFont())
+            let leftUp = EdgeWheel(EdgeLeft,true)
+            let leftDown = EdgeWheel(EdgeLeft,false)
+            let upperLeft = HotCorner CornerTopLeft
+            let savedUp = GestureRun("tool.exe","--test",true,"Tool")
+            api.setValue("mouseTriggers",box (MouseTriggers.setAction MouseTriggers.empty leftUp (Some savedUp)))
             let view = MouseGestureView()
             let page = (view :> ISettingsView).control
             page.Dock <- DockStyle.Fill
@@ -551,12 +556,76 @@ let main() =
             check (minimum()=87) "Editing similarity on the settings page did not change the setting"
             check (form.Controls.Find("mouse-gestures",true).Length=1 && form.Controls.Find("gesture-hint",true).Length=1 && form.Controls.Find("gesture-trail",true).Length=1 && form.Controls.Find("edge-scroll",true).Length=1 && form.Controls.Find("hot-corners",true).Length=1) "The page lacks the switches the search goes to"
             check (editor.Height>Dpi.scale 300) (sprintf "The gesture editor is too short to show its table: %d" editor.Height)
-            // Off, the page below the switch is greyed and takes no input; on, it is usable.
-            check (not editor.AddGestureButton.Enabled && not editor.AddAppButton.Enabled) "The gestures could be edited while they were off"
+            let screenRow id = editor.Controls.Find("gesture-row-"+id,false)
+            let interact (button:Button) inspect =
+                let mutable failure = None
+                let mutable opened = false
+                form.BeginInvoke(MethodInvoker(fun () ->
+                    let dialog = Application.OpenForms |> Seq.cast<Form> |> Seq.pick(function :? MouseGestureDialog as d -> Some d | _ -> None)
+                    opened <- true
+                    try
+                        try inspect dialog
+                        with ex -> failure <- Some ex
+                    finally
+                        if dialog.DialogResult=DialogResult.None then dialog.DialogResult <- DialogResult.Cancel)) |> ignore
+                button.PerformClick()
+                failure |> Option.iter raise
+                check opened "The gesture editor did not open"
+            let field (d:MouseGestureDialog) key = d.Controls.Find(key,true).[0]
+            let click (d:MouseGestureDialog) key = (field d key :?> Button).PerformClick()
+            let radio (d:MouseGestureDialog) key = (field d key :?> RadioButton).PerformClick()
+            check (editor.AddGestureButton.Enabled && not editor.AddAppButton.Enabled) "Screen gestures were inaccessible with pointer gestures off"
+            check ((screenRow "edge-left-up").Length=1 && (screenRow "edge-left-down").Length=0) "The global list did not show just the configured screen triggers"
+            interact editor.AddGestureButton (fun d ->
+                check ((field d "gesture-family" :?> SettingsCombo).SelectedIndex=1 && not d.Grid.Visible)
+                      "Add did not offer screen gestures with pointer gestures off"
+                d.AddButton.PerformClick()
+                check (d.DialogResult=DialogResult.None && not d.Kind.Enabled) "A screen gesture was accepted without choosing a position"
+                click d "screen-target-0-1"
+                check (d.Kind.SelectedIndex=2 && (field d "remove-screen-action").Visible) "Picking a configured edge did not load its program"
+                radio d "screen-scroll-down"
+                check (d.Kind.SelectedIndex=0 && not (field d "remove-screen-action").Visible) "Changing direction kept the other direction's binding"
+                d.Keys.Sequence <- [0x250]
+                click d "screen-target-0-1"
+                check (d.Keys.Sequence=[0x250]) "Clicking the selected edge discarded the edited action"
+                render d ("mouse-gestures-screen-edge-"+name)
+                d.AddButton.PerformClick())
+            check (MouseTriggers.action (triggers()) leftUp=Some savedUp && MouseTriggers.action (triggers()) leftDown=Some(GestureKeys([0x250],"")))
+                  "Saving one wheel direction changed the other"
+            interact ((screenRow "edge-left-down").[0] :?> Button) (fun d ->
+                check (d.Keys.Sequence=[0x250]) "The main list did not open the configured wheel direction"
+                click d "remove-screen-action")
+            check ((screenRow "edge-left-down").Length=0 && MouseTriggers.action (triggers()) leftUp=Some savedUp)
+                  "Removing a wheel direction did not update the list independently"
             render form ("mouse-gestures-off-"+name)
             api.setValue("enableMouseGestures",box true)
             pump 100
             check (editor.AddGestureButton.Enabled && editor.AddAppButton.Enabled) "Turning gestures on left the page greyed"
+            let previousBindings = MouseGestureRules.table()
+            editor.Scope <- Some previousBindings.apps.Head.path
+            check (not (screenRow "edge-left-up").[0].Visible) "A global screen binding appeared as an app binding"
+            interact editor.AddGestureButton (fun d ->
+                let family = field d "gesture-family" :?> SettingsCombo
+                d.Keys.Sequence <- [0x251]
+                family.SelectedIndex <- 1
+                family.SelectedIndex <- 0
+                check (d.Keys.Sequence=[0x251]) "Returning to pointer gestures lost the action draft"
+                family.SelectedIndex <- 1
+                radio d "screen-hot-corner"
+                click d "screen-target-0-0"
+                check (not (field d "screen-scroll-down").Visible) "The wheel direction appeared for a corner"
+                d.Kind.SelectedIndex <- 1
+                d.Command.SelectedIndex <- 1
+                render d ("mouse-gestures-screen-corner-"+name)
+                d.AddButton.PerformClick())
+            check (editor.Scope.IsNone && MouseGestureRules.table()=previousBindings && (screenRow "corner-top-left").[0].Visible)
+                  "Saving from an app scope did not select the global binding"
+            let cornerBefore = MouseTriggers.action (triggers()) upperLeft
+            interact ((screenRow "corner-top-left").[0] :?> Button) (fun d ->
+                check (d.Kind.SelectedIndex=1 && d.Command.SelectedIndex=1) "The corner did not reopen with its command"
+                d.Kind.SelectedIndex <- 0)
+            check (cornerBefore.IsSome && MouseTriggers.action (triggers()) upperLeft=cornerBefore) "Cancel changed a global screen binding"
+            api.setValue("mouseTriggers",box MouseTriggers.empty)
             render form ("mouse-gestures-"+name)
             // After one stroke, the hint lists where a second would lead, a row each, under it.
             do

@@ -137,6 +137,91 @@ type private GestureModeRadio() as this =
         GestureUi.text g this.Text this.Font label ink
         if this.Focused && this.ShowFocusCues then ControlPaint.DrawFocusRectangle(g,label,ink,this.BackColor)
 
+module private ScreenGestureSettings =
+    let table() = Services.settings.getValue("mouseTriggers") :?> MouseTriggerTable
+    let save slot action =
+        let next = MouseTriggers.setAction (table()) slot action
+        Services.settings.setValue("mouseTriggers",box next)
+
+/// Native focusable targets occupy their physical positions on the monitor outline.
+type private ScreenGesturePicker(width:int, initial:ScreenGestureSlot option) as this =
+    inherit TableLayoutPanel(ColumnCount=1,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Margin=Padding.Empty)
+    let changed = Event<unit>()
+    let group() = new FlowLayoutPanel(AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,WrapContents=false,Margin=Padding(0,0,0,Dpi.scale 4))
+    let radio key caption =
+        new GestureModeRadio(Name=key,Text=tr caption,AutoSize=true,UseMnemonic=false,Margin=Padding(0,0,Dpi.scale 12,0))
+    let edge = radio "screen-edge-scroll" Strings.MouseGestures.edgeWheel
+    let corner = radio "screen-hot-corner" Strings.MouseGestures.cornerDwell
+    let up = radio "screen-scroll-up" Strings.MouseGestures.scrollUp
+    let down = radio "screen-scroll-down" Strings.MouseGestures.scrollDown
+    let ways = group()
+    let monitor = new TableLayoutPanel(ColumnCount=3,RowCount=3,Size=Size(width,Dpi.scale 116),Padding=Padding(Dpi.scale 5),
+                                       Margin=Padding(0,Dpi.scale 2,0,Dpi.scale 6))
+    let notice = new Label(AutoSize=true,Tag="muted",UseMnemonic=false,MaximumSize=Size(width,0),Margin=Padding.Empty)
+    let mutable selectedEdge = initial |> Option.bind(function EdgeWheel(e,_) -> Some e | _ -> None)
+    let mutable selectedCorner = initial |> Option.bind(function HotCorner c -> Some c | _ -> None)
+    let locations = [
+        EdgeWheel(EdgeTop,true),Strings.MouseGestures.edgeTop,1,0
+        EdgeWheel(EdgeBottom,true),Strings.MouseGestures.edgeBottom,1,2
+        EdgeWheel(EdgeLeft,true),Strings.MouseGestures.edgeLeft,0,1
+        EdgeWheel(EdgeRight,true),Strings.MouseGestures.edgeRight,2,1
+        HotCorner CornerTopLeft,Strings.MouseGestures.cornerTopLeft,0,0
+        HotCorner CornerTopRight,Strings.MouseGestures.cornerTopRight,2,0
+        HotCorner CornerBottomLeft,Strings.MouseGestures.cornerBottomLeft,0,2
+        HotCorner CornerBottomRight,Strings.MouseGestures.cornerBottomRight,2,2 ]
+    let slot() =
+        if corner.Checked then selectedCorner |> Option.map HotCorner
+        else selectedEdge |> Option.map(fun e -> EdgeWheel(e,up.Checked))
+    let targets = locations |> List.map(fun (position,label,x,y) ->
+        let button = SettingsUi.button (tr label)
+        button.Name <- sprintf "screen-target-%d-%d" x y
+        button.AutoSize <- false
+        button.MinimumSize <- Size.Empty
+        button.Dock <- DockStyle.Fill
+        button.Margin <- Padding(Dpi.scale 2)
+        monitor.Controls.Add(button,x,y)
+        position,button)
+    let sync() =
+        for position,button in targets do
+            let visible,selected =
+                match position with
+                | EdgeWheel(e,_) -> not corner.Checked,selectedEdge=Some e
+                | HotCorner c -> corner.Checked,selectedCorner=Some c
+            button.Visible <- visible
+            button.Kind <- if selected then SettingsButtonKind.Primary else SettingsButtonKind.Subtle
+        ways.Visible <- not corner.Checked
+        let key,hint = if corner.Checked then "enableHotCorners",Strings.MouseGestures.cornersDisabled else "enableEdgeScroll",Strings.MouseGestures.edgeDisabled
+        notice.Text <- tr hint
+        notice.Visible <- not (unbox<bool>(Services.settings.getValue key))
+        changed.Trigger()
+    do
+        for _ in 1..3 do
+            monitor.ColumnStyles.Add(ColumnStyle(SizeType.Percent,1.0f)) |> ignore
+            monitor.RowStyles.Add(RowStyle(SizeType.Percent,1.0f)) |> ignore
+        monitor.Paint.Add(fun e ->
+            let p = SettingsColors.current()
+            use outline = SettingsShapes.rounded (SettingsShapes.outlineRect monitor.Width monitor.Height) (SettingsShapes.controlRadius())
+            use pen = new Pen(p.muted,float32(Dpi.scale 1))
+            e.Graphics.SmoothingMode <- SmoothingMode.AntiAlias
+            e.Graphics.DrawPath(pen,outline))
+        let types = group()
+        types.Controls.AddRange [|edge;corner|]
+        ways.Controls.AddRange [|up;down|]
+        for control in [types :> Control;monitor :> Control;ways :> Control;notice :> Control] do this.Controls.Add control
+        for position,button in targets do
+            button.Click.Add(fun _ ->
+                match position with
+                | EdgeWheel(e,_) when selectedEdge<>Some e -> selectedEdge <- Some e; sync()
+                | HotCorner c when selectedCorner<>Some c -> selectedCorner <- Some c; sync()
+                | _ -> ())
+        match initial with Some(HotCorner _) -> corner.Checked <- true | _ -> edge.Checked <- true
+        match initial with Some(EdgeWheel(_,false)) -> down.Checked <- true | _ -> up.Checked <- true
+        corner.CheckedChanged.Add(fun _ -> sync())
+        up.CheckedChanged.Add(fun _ -> sync())
+        sync()
+    member _.Slot = slot()
+    member _.Changed = changed.Publish
+
 /// The 16 gestures to pick from, each played while the pointer or the keyboard is on it, with a
 /// dot on those in use: orange for this app's own, grey for those of every app.
 type GestureGrid(scope:string option, table:MouseGestureTable) as this =
@@ -636,9 +721,10 @@ type FreehandEditor(width:int, existing:GestureBinding list, editing:GestureBind
     member _.GestureId = id
 
 /// Adds a gesture, or, given one of the list, opens filled in with it to change it.
-type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:GestureBinding) as this =
+type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:GestureBinding, ?screenSlot:ScreenGestureSlot, ?screenOnly:bool) as this =
     inherit Form()
     let mutable result : GestureBinding option = None
+    let mutable screenResult : (ScreenGestureSlot * GestureAction option) option = None
     /// The gestures a choice would replace: the one being changed is not among them.
     let own =
         (match scope with None -> table.everywhere | Some path -> MouseGestures.appFor table path |> Option.map(fun app -> app.bindings) |> Option.defaultValue [])
@@ -651,6 +737,9 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
     let directionMode = new GestureModeRadio(Text=tr Strings.MouseGestures.directions,Name="gesture-mode-directions",AutoSize=true,UseMnemonic=false,
                                         Margin=Padding(0,0,Dpi.scale 18,0))
     let freehandMode = new GestureModeRadio(Text=tr Strings.MouseGestures.freehand,Name="gesture-mode-freehand",AutoSize=true,UseMnemonic=false,Margin=Padding.Empty)
+    let family = SettingsUi.choice [|tr Strings.MouseGestures.pointerGestures;tr Strings.MouseGestures.screenGestures|]
+    let screen = new ScreenGesturePicker(grid.Width,screenSlot)
+    let isScreen() = family.SelectedIndex=1
     let available =
         match scope with
         | None -> table.everywhere
@@ -686,6 +775,28 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
     let problem = new Label(AutoSize=false,UseMnemonic=false,Margin=Padding(0,Dpi.scale 8,0,0))
     let add = SettingsUi.button (tr (if editing.IsSome then Strings.Common.save else Strings.MouseGestures.add))
     let cancel = SettingsUi.button (tr Strings.Common.cancel)
+    let remove = SettingsUi.button (tr Strings.MouseGestures.removeAction)
+    let loadAction action =
+        keys.Sequence <- []
+        nameBox.Text <- ""
+        command.SelectedIndex <- 0
+        targetBox.Text <- ""
+        argsBox.Text <- ""
+        hiddenToggle.Checked <- false
+        runNameBox.Text <- ""
+        kind.SelectedIndex <- 0
+        match action with
+        | Some(GestureCommand id) ->
+            kind.SelectedIndex <- 1
+            commands |> List.tryFindIndex(fun each -> each.id=id) |> Option.iter(fun index -> command.SelectedIndex <- index+1)
+        | Some(GestureKeys(codes,name)) -> keys.Sequence <- codes; nameBox.Text <- name
+        | Some(GestureRun(target,args,hidden,name)) ->
+            kind.SelectedIndex <- 2
+            targetBox.Text <- target
+            argsBox.Text <- args
+            hiddenToggle.Checked <- hidden
+            runNameBox.Text <- name
+        | None -> ()
     let chosen gesture =
         grid.Select(Some gesture)
         // The tiles' dots say a gesture is taken; only what adding would replace is said here,
@@ -711,7 +822,7 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
         let run = runRow.GetPreferredSize(Size.Empty)
         actionArea.Size <- Size(max command.Width (max row.Width run.Width),max command.Height (max row.Height run.Height))
     do
-        this.Text <- tr (if editing.IsSome then Strings.MouseGestures.editGesture else Strings.MouseGestures.addGesture)
+        this.Text <- tr (if editing.IsSome || screenSlot.IsSome then Strings.MouseGestures.editGesture else Strings.MouseGestures.addGesture)
         this.Font <- SettingsUi.bodyFont()
         this.FormBorderStyle <- FormBorderStyle.FixedDialog
         this.MaximizeBox <- false
@@ -730,15 +841,25 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
         problem.AutoEllipsis <- true
         let heading = label (tr (Strings.MouseGestures.appliesTo (GestureUi.scopeName scope))) true
         heading.Margin <- Padding.Empty
+        family.Name <- "gesture-family"
+        family.Width <- width
+        family.Margin <- Padding(0,0,0,Dpi.scale 6)
+        family.SelectedIndex <- if screenSlot.IsSome || defaultArg screenOnly false then 1 else 0
+        family.Enabled <- screenSlot.IsNone && not (defaultArg screenOnly false)
+        family.Visible <- editing.IsNone
         modes.Controls.AddRange [|directionMode;freehandMode|]
-        for control in [heading :> Control; modes :> Control; freehand :> Control; grid :> Control; caption :> Control
+        for control in [family :> Control;heading :> Control; modes :> Control;screen :> Control; freehand :> Control; grid :> Control; caption :> Control
                         label (tr Strings.MouseGestures.action) true :> Control; kind :> Control; actionArea :> Control; problem :> Control] do
             layout.Controls.Add(control)
         let syncMode() =
             let free = freehandMode.Checked
-            freehand.Visible <- free
-            grid.Visible <- not free
-            caption.Visible <- not free
+            let pointer = not (isScreen())
+            heading.Text <- tr (Strings.MouseGestures.appliesTo (GestureUi.scopeName (if pointer then scope else None)))
+            modes.Visible <- pointer
+            screen.Visible <- not pointer
+            freehand.Visible <- pointer && free
+            grid.Visible <- pointer && not free
+            caption.Visible <- pointer && not free
             problem.Text <- ""
         problem.Name <- "gesture-problem"
         freehand.StrokeEnded.Add(fun _ -> problem.Text <- "")
@@ -785,6 +906,9 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
         add.Margin <- Padding.Empty
         buttons.Controls.Add(add)
         buttons.Controls.Add(cancel)
+        remove.Name <- "remove-screen-action"
+        remove.Kind <- SettingsButtonKind.Subtle
+        buttons.Controls.Add(remove)
         layout.Controls.Add(buttons)
         this.Controls.Add(layout)
         this.CancelButton <- cancel
@@ -799,47 +923,66 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
             let free = freehandMode.Checked
             let samples = if free then freehand.Samples else []
             let selected = if free then (if samples.IsEmpty then None else Some freehand.GestureId) else grid.Selected
-            match selected with
-            | None -> fail (if free then Strings.MouseGestures.validSample else Strings.MouseGestures.needGesture)
-            | Some gesture ->
-                if kind.SelectedIndex=1 then
-                    if command.SelectedIndex<=0 then fail Strings.MouseGestures.needCommand
-                    else
-                        result <- Some { samples=samples; gesture=gesture; action=GestureCommand commands.[command.SelectedIndex-1].id }
-                        this.DialogResult <- DialogResult.OK
-                elif kind.SelectedIndex=2 then
-                    let target = targetBox.Text.Trim()
-                    if String.IsNullOrWhiteSpace target then fail Strings.MouseGestures.needTarget
-                    else
-                        result <- Some { samples=samples; gesture=gesture; action=GestureRun(target,argsBox.Text.Trim(),hiddenToggle.Checked,runNameBox.Text.Trim()) }
-                        this.DialogResult <- DialogResult.OK
-                elif keys.Shortcut=0 then fail Strings.MouseGestures.needKeys
-                else
-                    result <- Some { samples=samples; gesture=gesture; action=GestureKeys(keys.Sequence,nameBox.Text.Trim()) }
-                    this.DialogResult <- DialogResult.OK)
-        // Changing one: its gesture picked, what it does set as it is, as adding would leave them.
+            let commit action =
+                if isScreen() then screenResult <- screen.Slot |> Option.map(fun slot -> slot,Some action)
+                else result <- Some { samples=samples; gesture=selected.Value; action=action }
+                this.DialogResult <- DialogResult.OK
+            if isScreen() && screen.Slot.IsNone then fail Strings.MouseGestures.pickScreenPosition
+            elif not (isScreen()) && selected.IsNone then fail (if free then Strings.MouseGestures.validSample else Strings.MouseGestures.needGesture)
+            elif kind.SelectedIndex=1 then
+                if command.SelectedIndex<=0 then fail Strings.MouseGestures.needCommand
+                else commit (GestureCommand commands.[command.SelectedIndex-1].id)
+            elif kind.SelectedIndex=2 then
+                let target = targetBox.Text.Trim()
+                if String.IsNullOrWhiteSpace target then fail Strings.MouseGestures.needTarget
+                else commit (GestureRun(target,argsBox.Text.Trim(),hiddenToggle.Checked,runNameBox.Text.Trim()))
+            elif keys.Shortcut=0 then fail Strings.MouseGestures.needKeys
+            else commit (GestureKeys(keys.Sequence,nameBox.Text.Trim())))
+        let loadScreen() =
+            kind.Enabled <- screen.Slot.IsSome
+            actionArea.Enabled <- screen.Slot.IsSome
+            let action = screen.Slot |> Option.bind(MouseTriggers.action (ScreenGestureSettings.table()))
+            loadAction action
+            remove.Visible <- action.IsSome
+            add.Text <- tr (if action.IsSome then Strings.Common.save else Strings.MouseGestures.add)
+            problem.Text <- ""
+        remove.Click.Add(fun _ ->
+            screenResult <- screen.Slot |> Option.map(fun slot -> slot,None)
+            this.DialogResult <- DialogResult.OK)
+        screen.Changed.Add(fun () -> if isScreen() then loadScreen())
+        let mutable restorePointer = ignore
+        family.SelectedIndexChanged.Add(fun _ ->
+            if isScreen() then
+                let k,cmd,seq,name = kind.SelectedIndex,command.SelectedIndex,keys.Sequence,nameBox.Text
+                let target,args,hidden,runName = targetBox.Text,argsBox.Text,hiddenToggle.Checked,runNameBox.Text
+                restorePointer <- fun () ->
+                    kind.SelectedIndex <- k
+                    command.SelectedIndex <- cmd
+                    keys.Sequence <- seq
+                    nameBox.Text <- name
+                    targetBox.Text <- target
+                    argsBox.Text <- args
+                    hiddenToggle.Checked <- hidden
+                    runNameBox.Text <- runName
+                loadScreen()
+            else
+                kind.Enabled <- true
+                actionArea.Enabled <- true
+                restorePointer()
+                remove.Visible <- false
+                add.Text <- tr Strings.MouseGestures.add
+            syncMode())
+        remove.Visible <- false
+        if isScreen() then loadScreen()
         editing |> Option.iter(fun binding ->
             if binding.samples.IsEmpty then chosen binding.gesture
-            match binding.action with
-            | GestureCommand id ->
-                kind.SelectedIndex <- 1
-                commands |> List.tryFindIndex(fun each -> each.id=id) |> Option.iter(fun index -> command.SelectedIndex <- index+1)
-            | GestureKeys(codes,name) ->
-                kind.SelectedIndex <- 0
-                keys.Sequence <- codes
-                nameBox.Text <- name
-            | GestureRun(target,args,hidden,name) ->
-                kind.SelectedIndex <- 2
-                targetBox.Text <- target
-                argsBox.Text <- args
-                hiddenToggle.Checked <- hidden
-                runNameBox.Text <- name
-            showKind())
+            loadAction (Some binding.action))
         fitAction()
         this.HandleCreated.Add(fun _ -> SettingsUi.apply this; fitAction())
         ThemeBinding.watch this (fun () -> SettingsUi.apply this; fitAction())
     /// The gesture added, once Add is chosen.
     member _.Result = result
+    member _.ScreenResult = screenResult
     member _.Grid = grid
     member _.Kind = kind
     member _.Command = command
@@ -872,7 +1015,7 @@ type MouseGestureEditor() as this =
     let resetEverywhere = new SettingsResetButton(tr Strings.MouseGestures.resetEverywhere,Name="reset-gestures")
     let resetApp = new SettingsResetButton(tr Strings.MouseGestures.resetApp,Name="reset-app-gestures")
     let menu = new GroupingApplicationMenu()
-    /// With gestures off, everything below the switch is greyed and takes no input.
+    /// Screen triggers keep their own switches when pointer gestures are off.
     let mutable active = Services.settings.getValue("enableMouseGestures") :?> bool
     let table() = MouseGestureRules.table()
     let apps() = (table()).apps
@@ -929,7 +1072,8 @@ type MouseGestureEditor() as this =
     /// Where each row's mark of a gesture that takes the place of everything's was last drawn,
     /// after the row's name.
     let mutable overrideMarks : Rectangle array = [||]
-    let rowsShown() = max 1 (List.length (bindings()))
+    let screenRows = ResizeArray<SettingsActionButton>()
+    let rowsShown() = max 1 ((bindings()).Length + (if scope.IsNone then screenRows.Count else 0))
     let tableActionTop() = rowsTop()+rowsShown()*rowHeight()+m 8
     let noticeRect() = Rectangle(tableLeft(),tableActionTop()+addGesture.Height+m 8,this.Width-tableLeft(),m 30)
     let blankRect = ref Rectangle.Empty
@@ -980,6 +1124,11 @@ type MouseGestureEditor() as this =
     let relayout() =
         widestRow <- -1
         if scope.IsSome && (app()).IsNone then scope <- None
+        let offset = (bindings()).Length
+        screenRows |> Seq.iteri(fun i button ->
+            button.Visible <- scope.IsNone
+            let row = rowRect (offset+i)
+            button.SetBounds(row.Left+m 6,row.Top+m 6,max 1 (row.Width-m 12),row.Height-m 12))
         let count = List.length (entries())
         addApp.Location <- Point(0,(itemRect count).Top+m 8)
         addApp.Width <- listWidth()
@@ -1006,6 +1155,38 @@ type MouseGestureEditor() as this =
             hoverRow <- -1
             settle()
             relayout()
+    let openGesture slot =
+        use dialog = new MouseGestureDialog(scope,table(),?screenSlot=slot,screenOnly=not active)
+        if dialog.ShowDialog(this.FindForm())=DialogResult.OK then
+            match dialog.ScreenResult,dialog.Result with
+            | Some(position,action),_ ->
+                ScreenGestureSettings.save position action
+                select None
+            | _,Some binding ->
+                scope |> Option.iter(fun path -> notices.Remove path |> ignore)
+                saveBindings (fun bindings -> MouseGestures.bind bindings binding)
+            | _ -> ()
+    let syncScreenRows() =
+        let current = ScreenGestureSettings.table()
+        this.SuspendLayout()
+        let previous = screenRows.ToArray()
+        screenRows.Clear()
+        for button in previous do button.Dispose()
+        for id,text,slot in Commands.screenTriggerSettings do
+            match MouseTriggers.action current slot with
+            | Some action ->
+                let button = SettingsUi.button (tr text.caption+"  →  "+Commands.gestureActionText action)
+                button.Name <- "gesture-row-"+id
+                button.AccessibleName <- button.Text
+                button.AutoSize <- false
+                button.MinimumSize <- Size.Empty
+                button.Kind <- SettingsButtonKind.Subtle
+                button.Click.Add(fun _ -> openGesture (Some slot))
+                screenRows.Add button
+                this.Controls.Add button
+            | None -> ()
+        this.ResumeLayout(false)
+        relayout()
     do
         this.SetStyle(ControlStyles.UserPaint ||| ControlStyles.OptimizedDoubleBuffer ||| ControlStyles.AllPaintingInWmPaint ||| ControlStyles.Selectable ||| ControlStyles.ResizeRedraw,true)
         this.TabStop <- true
@@ -1032,12 +1213,7 @@ type MouseGestureEditor() as this =
         resetApp.Click.Add(fun _ ->
             scope |> Option.iter(fun path -> notices.Remove path |> ignore)
             saveBindings (fun _ -> defaults()))
-        addGesture.Click.Add(fun _ ->
-            use dialog = new MouseGestureDialog(scope,table())
-            if dialog.ShowDialog(this.FindForm())=DialogResult.OK then
-                dialog.Result |> Option.iter(fun binding ->
-                    scope |> Option.iter(fun path -> notices.Remove path |> ignore)
-                    saveBindings (fun bindings -> MouseGestures.bind bindings binding)))
+        addGesture.Click.Add(fun _ -> openGesture None)
         addApp.Click.Add(fun _ ->
             menu.OpenFresh(addApp.RectangleToScreen(addApp.ClientRectangle),apps() |> List.map(fun app -> app.path)))
         menu.Picked.Add(fun path ->
@@ -1048,8 +1224,11 @@ type MouseGestureEditor() as this =
             let listed = MouseGestures.appFor (table()) path |> Option.map(fun app -> app.path)
             select listed)
         SettingsBindings.follow this "mouseGestures" (fun _ -> refresh())
+        syncScreenRows()
+        SettingsBindings.follow this "mouseTriggers" (fun _ -> syncScreenRows())
         let applyActive() =
-            for control in [addApp :> Control; addGesture :> Control; hintToggle :> Control; trailToggle :> Control; resetEverywhere :> Control; resetApp :> Control] do
+            if not active then select None
+            for control in [addApp :> Control; hintToggle :> Control; trailToggle :> Control; resetEverywhere :> Control; resetApp :> Control] do
                 control.Enabled <- active
             this.TabStop <- active
             hoverItem <- -1
@@ -1128,7 +1307,7 @@ type MouseGestureEditor() as this =
         overrideMarks <- Array.create current.Length Rectangle.Empty
         let off = not (isOn scope)
         let now = clock.Elapsed.TotalMilliseconds
-        if current.IsEmpty then
+        if current.IsEmpty && (scope.IsSome || screenRows.Count=0) then
             let row = rowRect 0
             GestureUi.text g (tr Strings.MouseGestures.noOwnGestures) small (Rectangle(row.X+m 8,row.Y,row.Width-m 16,row.Height)) p.muted
             g.DrawLine(rule,row.X,row.Bottom-1,row.Right,row.Bottom-1)
@@ -1507,57 +1686,16 @@ type GestureActionDialog(title:string, ?initial:GestureAction) as this =
 type MouseGestureView() =
     let panel,table = SettingsUi.page()
     let editor = new MouseGestureEditor()
-    let readTriggers() = Services.settings.getValue("mouseTriggers") :?> MouseTriggerTable
-    let saveTriggers (next:MouseTriggerTable) = Services.settings.setValue("mouseTriggers",box next)
-    let actionLabel (action:GestureAction option) =
-        match action with
-        | Some act -> Commands.gestureActionText act
-        | None -> tr Strings.MouseGestures.noAction
-    let pickAction title current apply = GestureActionDialog.pick (panel.FindForm()) title current apply
     do
         let card = new SettingsCard(Name="mouse-gestures-card")
         SettingsUi.add table card
         SettingsBindings.toggleRow card "mouse-gestures"
         SettingsBindings.numberRow card "freehandSimilarity" |> ignore
         SettingsUi.add card editor
-        // Screen edge scroll section, collapsed while off.
         let edgeCard = new SettingsCard(Name="edge-scroll-card",Margin=Padding(0,Dpi.scale 12,0,0))
         SettingsUi.add table edgeCard
         let edgeToggle = SettingsBindings.settingToggle "enableEdgeScroll"
         SettingsUi.settingRow edgeCard "edge-scroll" edgeToggle
-        let edgeRows = ResizeArray<SettingsRow>()
-        let edgeButtons = ResizeArray<ScreenEdge * bool * SettingsActionButton>()
-        let edgeDefs = [
-            EdgeTop,Strings.MouseGestures.edgeTop
-            EdgeBottom,Strings.MouseGestures.edgeBottom
-            EdgeLeft,Strings.MouseGestures.edgeLeft
-            EdgeRight,Strings.MouseGestures.edgeRight ]
-        for edge,name in edgeDefs do
-            let upBtn = SettingsUi.button ""
-            let downBtn = SettingsUi.button ""
-            upBtn.Kind <- SettingsButtonKind.Subtle
-            downBtn.Kind <- SettingsButtonKind.Subtle
-            upBtn.MaximumSize <- Size(Dpi.scale 210,0)
-            downBtn.MaximumSize <- Size(Dpi.scale 210,0)
-            upBtn.Margin <- Padding(0,0,Dpi.scale 6,0)
-            downBtn.Margin <- Padding.Empty
-            upBtn.Click.Add(fun _ ->
-                let b = MouseTriggers.edgeBinding (readTriggers()) edge
-                pickAction (tr name+" · "+tr Strings.MouseGestures.scrollUp) b.up (fun next ->
-                    saveTriggers (MouseTriggers.setEdge (readTriggers()) edge { b with up=next })))
-            downBtn.Click.Add(fun _ ->
-                let b = MouseTriggers.edgeBinding (readTriggers()) edge
-                pickAction (tr name+" · "+tr Strings.MouseGestures.scrollDown) b.down (fun next ->
-                    saveTriggers (MouseTriggers.setEdge (readTriggers()) edge { b with down=next })))
-            let pair = new FlowLayoutPanel(AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,WrapContents=false,Margin=Padding.Empty)
-            pair.Controls.Add(upBtn)
-            pair.Controls.Add(downBtn)
-            let row = SettingsUi.rowControl edgeCard (tr name) "" pair
-            SettingsUi.indentDependentRow row
-            edgeRows.Add row
-            edgeButtons.Add(edge,true,upBtn)
-            edgeButtons.Add(edge,false,downBtn)
-        // Screen corners section, collapsed while off.
         let cornerCard = new SettingsCard(Name="hot-corners-card",Margin=Padding(0,Dpi.scale 12,0,0))
         SettingsUi.add table cornerCard
         let cornerToggle = SettingsBindings.settingToggle "enableHotCorners"
@@ -1565,44 +1703,9 @@ type MouseGestureView() =
         let delayEditor = SettingsBindings.numberRow cornerCard "hotCornerDelay"
         let delayRow = delayEditor.Parent :?> SettingsRow
         SettingsUi.indentDependentRow delayRow
-        let cornerRows = ResizeArray<SettingsRow>([delayRow])
-        let cornerButtons = ResizeArray<ScreenCorner * SettingsActionButton>()
-        let cornerDefs = [
-            CornerTopLeft,Strings.MouseGestures.cornerTopLeft
-            CornerTopRight,Strings.MouseGestures.cornerTopRight
-            CornerBottomLeft,Strings.MouseGestures.cornerBottomLeft
-            CornerBottomRight,Strings.MouseGestures.cornerBottomRight ]
-        for corner,name in cornerDefs do
-            let btn = SettingsUi.button ""
-            btn.Kind <- SettingsButtonKind.Subtle
-            btn.MaximumSize <- Size(Dpi.scale 320,0)
-            btn.Margin <- Padding.Empty
-            btn.Click.Add(fun _ ->
-                let current = MouseTriggers.cornerAction (readTriggers()) corner
-                pickAction (tr name) current (fun next ->
-                    saveTriggers (MouseTriggers.setCorner (readTriggers()) corner next)))
-            let row = SettingsUi.rowControl cornerCard (tr name) "" btn
-            SettingsUi.indentDependentRow row
-            cornerRows.Add row
-            cornerButtons.Add(corner,btn)
-        let syncLabels() =
-            let current = readTriggers()
-            for edge,isUp,btn in edgeButtons do
-                let b = MouseTriggers.edgeBinding current edge
-                let prefix = tr (if isUp then Strings.MouseGestures.scrollUp else Strings.MouseGestures.scrollDown)
-                let label = actionLabel (if isUp then b.up else b.down)
-                btn.Text <- prefix+": "+label
-            for corner,btn in cornerButtons do
-                btn.Text <- actionLabel (MouseTriggers.cornerAction current corner)
-        let syncVisibility() =
-            for row in edgeRows do row.Collapsed <- not edgeToggle.Checked
-            for row in cornerRows do row.Collapsed <- not cornerToggle.Checked
-        edgeToggle.CheckedChanged.Add(fun _ -> syncVisibility())
-        cornerToggle.CheckedChanged.Add(fun _ -> syncVisibility())
-        let triggerSub = Services.settings.notifyValue "mouseTriggers" (fun _ -> if not panel.IsDisposed then syncLabels())
-        panel.Disposed.Add(fun _ -> triggerSub.Dispose())
-        syncLabels()
-        syncVisibility()
+        let syncDelay() = delayRow.Collapsed <- not cornerToggle.Checked
+        cornerToggle.CheckedChanged.Add(fun _ -> syncDelay())
+        syncDelay()
         // The editor fills remaining room when extra sections are collapsed; never shrinks below its own content.
         let fit _ =
             let page = panel :?> SettingsPage

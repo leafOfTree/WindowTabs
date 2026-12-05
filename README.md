@@ -111,8 +111,10 @@ right-drag asks, and **Ctrl + Z** in Explorer undoes it.
   Under **Settings → Gestures**, lower **Minimum freehand gesture similarity (%)** from its
   default of 87 to accept more variation.
   While drawing, a live trail and pointer hint show your stroke. A right click without
-  dragging still opens the app's menu. Optional **Screen edge scroll** and **Screen corners**
-  triggers live on the same page (off by default).
+  dragging still opens the app's menu. Under **Add gesture → Screen gestures**, pick an outer
+  edge and scroll direction or a hot corner, then choose its action. These bindings appear
+  under **Everywhere**. Enable **Screen edge scroll** or **Screen corners** on the Gestures
+  page to activate them. The corner delay is set on the same page.
 - **Custom programs and commands:** under **Settings → Shortcuts**, add apps, scripts or URIs
   to launch directly from a global shortcut, the command palette or a gesture — useful for
   common apps as well as linking external tools such as Windows Snipping Tool (`Win + Shift + S`

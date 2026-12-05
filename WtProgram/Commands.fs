@@ -254,7 +254,7 @@ module Commands =
           tr=join a.tr b.tr; pl=join a.pl b.pl; nl=join a.nl b.nl; th=join a.th b.th; uk=join a.uk b.uk }
     /// Each edge's scroll up and down, then each corner: its id, its name, what it holds and how
     /// to set it, as the Mouse Gestures page has them.
-    let private triggerSettings =
+    let screenTriggerSettings =
         let edges =
             [ EdgeTop,Strings.MouseGestures.edgeTop; EdgeBottom,Strings.MouseGestures.edgeBottom
               EdgeLeft,Strings.MouseGestures.edgeLeft; EdgeRight,Strings.MouseGestures.edgeRight ]
@@ -263,16 +263,12 @@ module Commands =
               CornerBottomLeft,Strings.MouseGestures.cornerBottomLeft; CornerBottomRight,Strings.MouseGestures.cornerBottomRight ]
         [ for edge,name in edges do
             for up,direction in [true,Strings.MouseGestures.scrollUp;false,Strings.MouseGestures.scrollDown] do
-                let read table = let b = MouseTriggers.edgeBinding table edge in if up then b.up else b.down
-                let write table next =
-                    let b = MouseTriggers.edgeBinding table edge
-                    MouseTriggers.setEdge table edge (if up then { b with up=next } else { b with down=next })
                 let text = { Strings.Settings.edgeScroll with caption=both name direction }
-                yield sprintf "edge-%s-%s" (MouseTriggers.edgeKey edge) (if up then "up" else "down"),text,read,write
+                yield sprintf "edge-%s-%s" (MouseTriggers.edgeKey edge) (if up then "up" else "down"),text,EdgeWheel(edge,up)
           for corner,name in corners do
             let text = { Strings.Settings.hotCorners with caption=name }
             let id = match corner with CornerTopLeft -> "top-left" | CornerTopRight -> "top-right" | CornerBottomLeft -> "bottom-left" | CornerBottomRight -> "bottom-right"
-            yield "corner-"+id,text,(fun table -> MouseTriggers.cornerAction table corner),(fun table next -> MouseTriggers.setCorner table corner next) ]
+            yield "corner-"+id,text,HotCorner corner ]
     let private triggerOptions title (read:MouseTriggerTable -> GestureAction option) write =
         let now = read (triggersNow())
         let save next = Services.settings.setValue("mouseTriggers",box (write (triggersNow()) next))
@@ -816,7 +812,9 @@ module Commands =
                 with listed=false; chooses=asks; run=fun _ -> SettingRows.run item }
         // Each screen edge's scroll and each corner, set from the palette as on the Mouse Gestures
         // page: to nothing, a command or one of the user's programs.
-        for id,text,read,write in triggerSettings do
+        for id,text,slot in screenTriggerSettings do
+            let read table = MouseTriggers.action table slot
+            let write table next = MouseTriggers.setAction table slot next
             { choosing id text SettingsCommands always (fun _ -> triggerOptions (tr text.caption) read write)
                 with current=fun _ -> match read (triggersNow()) with Some action -> triggerText.Value action | None -> tr Strings.MouseGestures.noAction }
         plain "open-system-screenshot" Strings.Commands.systemScreenshot AppCommands always (fun _ ->
