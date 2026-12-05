@@ -1353,6 +1353,8 @@ type SettingsCombo(items:string[]) as this =
     member val DropDownAnchor : Rectangle option = None with get,set
     /// Set, the choices open under a search box with this cue, which narrows them as one types.
     member val SearchCue : string option = None with get,set
+    /// Additional searchable names for an item, indexed like the displayed labels.
+    member val SearchAliases : int -> string list = (fun _ -> []) with get,set
     /// The most rows shown at once; more scroll.
     member val MaxRows : int option = None with get,set
     /// Each row's height in logical pixels, where a long list should show whole: tighter than the
@@ -1503,7 +1505,9 @@ type SettingsCombo(items:string[]) as this =
                         words <- input.Text.Trim()
                         shown.Clear()
                         for index in first..items.Length-1 do
-                            if words="" || items.[index].IndexOf(words,StringComparison.CurrentCultureIgnoreCase)>=0 then shown.Add index
+                            if words="" || items.[index].IndexOf(words,StringComparison.CurrentCultureIgnoreCase)>=0 ||
+                               (this.SearchAliases index |> List.exists(fun alias -> alias.IndexOf(words,StringComparison.OrdinalIgnoreCase)>=0)) then
+                                shown.Add index
                         hovered <- -1
                         list.BeginUpdate()
                         list.Items.Clear()

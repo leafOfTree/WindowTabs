@@ -20,6 +20,18 @@ module GestureUi =
         elif ThemeService.currentIsDark() then p.surface else Color.FromRGB(0xF7F7F6)
     let accent (p:SettingsPalette) = if SystemInformation.HighContrast then SystemColors.Highlight else p.accent
     let accentText (p:SettingsPalette) = if SystemInformation.HighContrast then SystemColors.Highlight else p.accentText
+    /// Keep the translated labels, search aliases and saved command IDs in the same order.
+    let commandChoice() =
+        let commands = Commands.forGestures() |> Commands.inPaletteOrder
+        let captions = Array.ofList (Strings.MouseGestures.chooseCommand :: (commands |> List.map(fun cmd -> cmd.text.caption)))
+        let combo = SettingsUi.choice (captions |> Array.map tr)
+        let aliases = captions |> Array.map Localization.all
+        combo.SearchAliases <- Array.get aliases
+        combo.SearchCue <- Some(tr Strings.MouseGestures.findCommand)
+        combo.MaxRows <- Some 10
+        combo.PromptFirst <- true
+        combo.SelectedIndex <- 0
+        commands,combo
     /// With the system's animations off, the pictures stand still, whole.
     let animate() = SystemInformation.UIEffectsEnabled
     let private names = Collections.Generic.Dictionary<string,string>(StringComparer.OrdinalIgnoreCase)
@@ -414,8 +426,7 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
     let kind = SettingsUi.choice [|tr Strings.MouseGestures.sendKeys;tr Strings.MouseGestures.runCommand;tr Strings.MouseGestures.runProgram|]
     /// As the palette lists them, the ones used last first, so they are where the palette taught
     /// them to be, related ones side by side.
-    let commands = Commands.forGestures() |> Commands.inPaletteOrder
-    let command = SettingsUi.choice (Array.append [|tr Strings.MouseGestures.chooseCommand|] (commands |> List.map(fun c -> tr c.text.caption) |> Array.ofList))
+    let commands,command = GestureUi.commandChoice()
     /// Any key may be sent, Esc or Delete alone among them, as it is not caught desktop-wide, and
     /// several one after another, as Ctrl+K, Ctrl+C.
     let keys = new SettingsShortcutInput(Font=SettingsUi.bodyFont(),Name="gesture-keys",AnyKey=true,Sequential=true)
@@ -530,10 +541,6 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
         // As wide as the dialog, so the choices and the commands' names show in full.
         kind.Width <- width
         command.Width <- width
-        command.SearchCue <- Some(tr Strings.MouseGestures.findCommand)
-        command.MaxRows <- Some 10
-        command.PromptFirst <- true
-        command.SelectedIndex <- 0
         keysRow.Controls.Add(label (tr Strings.MouseGestures.keysKind) true,0,0)
         keysRow.Controls.Add(label (tr Strings.MouseGestures.name) true,1,0)
         keysRow.Controls.Add(keys,0,1)
@@ -1219,8 +1226,7 @@ type GestureActionDialog(title:string, ?initial:GestureAction) as this =
     let label text = new Label(Text=text,AutoSize=true,UseMnemonic=false,Tag="muted",Margin=Padding(0,Dpi.scale 8,0,Dpi.scale 4))
     let width = Dpi.scale 420
     let kind = SettingsUi.choice [|tr Strings.MouseGestures.sendKeys;tr Strings.MouseGestures.runCommand;tr Strings.MouseGestures.runProgram|]
-    let commands = Commands.forGestures() |> Commands.inPaletteOrder
-    let command = SettingsUi.choice (Array.append [|tr Strings.MouseGestures.chooseCommand|] (commands |> List.map(fun c -> tr c.text.caption) |> Array.ofList))
+    let commands,command = GestureUi.commandChoice()
     let keys = new SettingsShortcutInput(Font=SettingsUi.bodyFont(),AnyKey=true,Sequential=true)
     let nameBox = new TextBox(Font=SettingsUi.bodyFont(),AccessibleName=tr Strings.MouseGestures.name)
     let nameInput = new SettingsTextInput(nameBox,Width=Dpi.scale 180)
@@ -1264,10 +1270,6 @@ type GestureActionDialog(title:string, ?initial:GestureAction) as this =
         kind.Margin <- Padding.Empty
         kind.Width <- width
         command.Width <- width
-        command.SearchCue <- Some(tr Strings.MouseGestures.findCommand)
-        command.MaxRows <- Some 10
-        command.PromptFirst <- true
-        command.SelectedIndex <- 0
         keysRow.Controls.Add(label (tr Strings.MouseGestures.keysKind),0,0)
         keysRow.Controls.Add(label (tr Strings.MouseGestures.name),1,0)
         keysRow.Controls.Add(keys,0,1)

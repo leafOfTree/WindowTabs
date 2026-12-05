@@ -498,6 +498,32 @@ let main() =
         check (listed.Head="close-tab" && listed.Tail=byCategory) (sprintf "The gesture commands were not in the palette's order: %A" listed)
         check (List.findIndex ((=) "previous-tab") listed+1=List.findIndex ((=) "next-tab") listed || List.findIndex ((=) "next-tab") listed+1=List.findIndex ((=) "previous-tab") listed)
               "The next and previous tab commands were not side by side"
+        try
+            Localization.setPreference "zh"
+            use dialog = new MouseGestureDialog(None,MouseGestureRules.table())
+            dialog.Show()
+            dialog.Choose "DR"
+            dialog.Kind.SelectedIndex <- 1
+            use popup = dialog.Command.CreateDropDown().Value
+            let input = ((popup.Items.[0] :?> ToolStripControlHost).Control :?> SettingsSearchBox).Controls.[0] :?> TextBox
+            let list = ((popup.Items.[1] :?> ToolStripControlHost).Control :?> SettingsListFrame).List
+            let caption = (Commands.find "close-tab").Value.text.caption
+            let labels() = list.Items |> Seq.cast<string> |> List.ofSeq
+            let all = labels()
+            check (all |> List.contains caption.zh) "The Chinese command picker did not show the translated label"
+            for query in [caption.zh;"  "+caption.en.ToUpperInvariant()+"  "] do
+                input.Text <- query
+                check (labels() |> List.contains caption.zh) "A localized or English query missed Close tab in Chinese"
+                check (not (labels() |> List.contains caption.en)) "English search replaced the displayed translation"
+            input.Text <- ""
+            check (labels()=all) "Clearing bilingual search changed the command order"
+            input.Text <- caption.en
+            list.SelectedIndex <- list.Items.IndexOf(caption.zh)
+            let keyDown = typeof<Control>.GetMethod("OnKeyDown",Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic)
+            keyDown.Invoke(input,[|box (KeyEventArgs(Keys.Enter))|]) |> ignore
+            dialog.AddButton.PerformClick()
+            check (dialog.Result |> Option.exists(fun b -> b.action=GestureCommand "close-tab")) "Choosing an English match saved a different command"
+        finally Localization.setPreference (api.getValue "language" :?> string)
         for mode,name in [DarkTheme,"dark";LightTheme,"light"] do
             api.updateAppearance(fun appearance -> { appearance with mode=mode })
             use form = new Form(ClientSize=Size(900,720),StartPosition=FormStartPosition.Manual,Location=Point(-20000,-20000),ShowInTaskbar=false,Font=SettingsUi.bodyFont())
