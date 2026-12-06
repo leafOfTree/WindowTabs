@@ -514,7 +514,7 @@ type FreehandEditor(width:int, existing:GestureBinding list, editing:GestureBind
     let mutable samples = initial |> Option.map(fun b -> b.samples) |> Option.defaultValue []
     let mutable trial : GestureSample option = None
     let mutable compared : GestureBinding option = None
-    let mutable recording = false
+    let mutable recording = samples.IsEmpty
     let tileWidth,tileHeight,gap = Dpi.scale 54,Dpi.scale 40,Dpi.scale 5
     let strip = new Panel(Width=width,Margin=Padding(0,0,0,Dpi.scale 7))
     let gallery = new Panel(Name="freehand-samples",AutoScroll=true)

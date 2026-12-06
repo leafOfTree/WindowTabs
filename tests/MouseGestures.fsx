@@ -940,7 +940,7 @@ let main() =
                 record.Choose "UR"
                 freehand.PerformClick()
                 check (hasAccent freehand && not (hasAccent directions)) "The gesture accent did not move to freehand mode"
-                check (freehand.Checked && not directions.Checked && not pad.Visible && not record.Grid.Visible) "Freehand mode opened a canvas without a request"
+                check (freehand.Checked && not directions.Checked && pad.Visible && not record.Grid.Visible) "A new freehand gesture did not start ready to draw"
                 let editor = get "freehand-editor" :?> FreehandEditor
                 let gallery = get "freehand-samples"
                 let status = get "freehand-record-status"
@@ -949,6 +949,8 @@ let main() =
                 let practice = get "freehand-open-practice" :?> Button
                 let cancelSample = get "freehand-cancel-sample" :?> Button
                 let emptyStrip() = plus.Visible && plus.Enabled && gallery.Controls.Count=0 && not (practice.Visible || pad.Visible || cancelSample.Visible)
+                check (not plus.Enabled && cancelSample.Visible && gallery.Controls.Count=0) "First-sample recording was not active"
+                cancelSample.PerformClick()
                 check (emptyStrip() && not status.Visible) "The empty sample row did not offer just the add button"
                 let withPractice (button:Button) inspect =
                     let mutable completed = false
