@@ -782,7 +782,6 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
     let problem = new Label(AutoSize=false,UseMnemonic=false,Margin=Padding(0,Dpi.scale 8,0,0))
     let add = SettingsUi.button (tr (if editing.IsSome then Strings.Common.save else Strings.MouseGestures.add))
     let cancel = SettingsUi.button (tr Strings.Common.cancel)
-    let remove = SettingsUi.button (tr Strings.MouseGestures.removeAction)
     let loadAction action =
         keys.Sequence <- []
         nameBox.Text <- ""
@@ -921,10 +920,6 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
             add.SizeChanged.Add(fun _ -> slot.Size <- add.Size)
         else buttons.Controls.Add(add)
         buttons.Controls.Add(cancel)
-        remove.Name <- "remove-screen-action"
-        remove.Kind <- SettingsButtonKind.Subtle
-        remove.Margin <- Padding(0,0,Dpi.scale 8,0)
-        buttons.Controls.Add(remove)
         layout.Controls.Add(buttons)
         this.Controls.Add(layout)
         this.CancelButton <- cancel
@@ -960,13 +955,8 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
                 control.Visible <- selected
             let action = screen.Slot |> Option.bind(MouseTriggers.action (ScreenGestureSettings.table()))
             loadAction action
-            remove.Visible <- action.IsSome
             add.Text <- tr (if action.IsSome then Strings.Common.save else Strings.MouseGestures.add)
             problem.Text <- ""
-        remove.Click.Add(fun _ ->
-            screenResult <- screen.Slot |> Option.map(fun slot -> slot,None)
-            this.DialogResult <- DialogResult.OK)
-        remove.Visible <- false
         if isScreen then
             screen.Changed.Add loadScreen
             loadScreen()
@@ -1005,6 +995,17 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
 
 module private GestureTableRow =
     let private m (n:int) = Dpi.scale n
+    /// An action button as the settings' lists draw theirs: the shared glyph, shaded under the pointer.
+    let drawRowButton (g:Graphics) (p:SettingsPalette) glyph (button:Rectangle) pointed =
+        let highContrast = SystemInformation.HighContrast
+        if pointed then
+            use shape = SettingsShapes.rounded (RectangleF(float32 button.X,float32 button.Y,float32 button.Width,float32 button.Height)) (float32(m 4))
+            use fill = new SolidBrush(if highContrast then SystemColors.Highlight else Color.FromArgb(36,p.text))
+            g.FillPath(fill,shape)
+        let color = if pointed && highContrast then SystemColors.HighlightText elif pointed || highContrast then p.text else p.muted
+        let side = m 16
+        SettingsTreeList.drawGlyph(g,glyph,Rectangle(button.X+(button.Width-side)/2,button.Y+(button.Height-side)/2,side,side),color)
+    let deleteRect (row:Rectangle) = Rectangle(row.Right-m 30,row.Top+(row.Height-m 24)/2,m 24,m 24)
     let drawCell (g:Graphics) (p:SettingsPalette) (row:Rectangle) =
         use rule = new Pen(p.border)
         let cell = Rectangle(row.X+m 8,row.Y+(row.Height-m 40)/2,m 40,m 40)
@@ -1081,19 +1082,37 @@ type private ScreenGestureRow(slot,caption,action,columns) as this =
     inherit Button()
     let hover = SettingsPartHover(this)
     let mutable pointed = false
+    let remove =
+        { new Button(Name="delete-screen-binding",AccessibleName=tr Strings.MouseGestures.deleteBinding,Visible=false) with
+            override button.OnPaint(e) =
+                let p = SettingsColors.current()
+                e.Graphics.Clear(p.hover)
+                let hot = button.Focused || button.ClientRectangle.Contains(button.PointToClient(Cursor.Position))
+                GestureTableRow.drawRowButton e.Graphics p DeleteGlyph button.ClientRectangle hot }
+    let syncRemove() =
+        let inside = this.ClientRectangle.Contains(this.PointToClient(Cursor.Position))
+        remove.Visible <- inside || this.ContainsFocus
+        this.Invalidate()
     do
         this.SetStyle(ControlStyles.UserPaint ||| ControlStyles.OptimizedDoubleBuffer ||| ControlStyles.ResizeRedraw,true)
+        this.Controls.Add(remove)
+        this.SizeChanged.Add(fun _ -> remove.Bounds <- GestureTableRow.deleteRect this.ClientRectangle)
+        this.GotFocus.Add(fun _ -> remove.Visible <- true)
+        this.Leave.Add(fun _ -> if not (this.ClientRectangle.Contains(this.PointToClient(Cursor.Position))) then remove.Visible <- false)
+        remove.MouseLeave.Add(fun _ -> syncRemove())
+        remove.Click.Add(fun _ -> ScreenGestureSettings.save slot None)
         this.AccessibleName <- caption+"  →  "+Commands.gestureActionText action
         this.Cursor <- Cursors.Hand
     member _.Action = action
     override this.OnMouseEnter(e) =
         base.OnMouseEnter(e)
+        remove.Visible <- true
         pointed <- true
         this.Invalidate()
     override this.OnMouseLeave(e) =
         base.OnMouseLeave(e)
         pointed <- false
-        this.Invalidate()
+        syncRemove()
     override this.OnMouseMove(e) =
         base.OnMouseMove(e)
         let cell = Rectangle(Dpi.scale 8,(this.Height-Dpi.scale 40)/2,Dpi.scale 40,Dpi.scale 40)
@@ -1102,11 +1121,11 @@ type private ScreenGestureRow(slot,caption,action,columns) as this =
         let g = e.Graphics
         let p = SettingsColors.current()
         let row = this.ClientRectangle
-        let background = if pointed then p.hover elif isNull this.Parent then p.background else this.Parent.BackColor
+        let background = if pointed || remove.Visible then p.hover elif isNull this.Parent then p.background else this.Parent.BackColor
         g.Clear(background)
         g.SmoothingMode <- SmoothingMode.AntiAlias
         GestureTableRow.drawScreenGlyph g p (GestureTableRow.drawCell g p row) slot
-        GestureTableRow.drawAction g p row (columns()) (row.Right-Dpi.scale 8) action |> ignore
+        GestureTableRow.drawAction g p row (columns()) ((GestureTableRow.deleteRect row).Left-Dpi.scale 6) action |> ignore
         use rule = new Pen(p.border)
         g.DrawLine(rule,row.Left,row.Bottom-1,row.Right,row.Bottom-1)
         if this.Focused && this.ShowFocusCues then ControlPaint.DrawFocusRectangle(g,Rectangle.Inflate(row,-1,-1),p.text,background)
@@ -1178,17 +1197,6 @@ type MouseGestureEditor() as this =
     /// Taking an app off the list, over its gestures beside their reset: away from the app's
     /// switch, where a press meant for the switch took the app away.
     let removeAppRect() = Rectangle(resetApp.Left-m 28,resetApp.Top+(resetApp.Height-m 24)/2,m 24,m 24)
-    /// An action button as the settings' lists draw theirs: the shared glyph, shaded under the pointer.
-    let drawAction (g:Graphics) (p:SettingsPalette) glyph (button:Rectangle) pointed =
-        let highContrast = SystemInformation.HighContrast
-        if pointed then
-            use shape = SettingsShapes.rounded (RectangleF(float32 button.X,float32 button.Y,float32 button.Width,float32 button.Height)) (float32(m 4))
-            use fill = new SolidBrush(if highContrast then SystemColors.Highlight else Color.FromArgb(36,p.text))
-            g.FillPath(fill,shape)
-        let color = if pointed && highContrast then SystemColors.HighlightText elif pointed || highContrast then p.text else p.muted
-        let side = m 16
-        SettingsTreeList.drawGlyph(g,glyph,Rectangle(button.X+(button.Width-side)/2,button.Y+(button.Height-side)/2,side,side),color)
-    let deleteRect (row:Rectangle) = Rectangle(row.Right-m 30,row.Top+(row.Height-m 24)/2,m 24,m 24)
     /// Where each row's mark of a gesture that takes the place of everything's was last drawn,
     /// after the row's name.
     let mutable overrideMarks : Rectangle array = [||]
@@ -1449,7 +1457,7 @@ type MouseGestureEditor() as this =
             let drawn,press = GestureUi.progress now start loop
             GestureGlyph.draw g route GestureGlyph.cell (float32(Dpi.currentFactor())) drawn press accent (GestureUi.cellFill p)
             let overridden = if scope.IsSome then MouseGestures.overrides (table()) binding else None
-            let execRight = (deleteRect row).Left-m 6-(if overridden.IsSome then m 24 else 0)
+            let execRight = (GestureTableRow.deleteRect row).Left-m 6-(if overridden.IsSome then m 24 else 0)
             let nameEnd = GestureTableRow.drawAction g p row (actionLeft,doesLeft) execRight binding.action
             let overrideRect = overridden |> Option.map(fun _ -> Rectangle(nameEnd+m 8,row.Y+(row.Height-m 16)/2,m 16,m 16))
             if index<overrideMarks.Length then overrideMarks.[index] <- defaultArg overrideRect Rectangle.Empty
@@ -1463,10 +1471,10 @@ type MouseGestureEditor() as this =
                 use front = SettingsShapes.rounded (RectangleF(float32 r.X+1.0f,float32 r.Bottom-card-1.0f,card,card)) (float32(Dpi.scaleF 2.0))
                 use fill = new SolidBrush(color)
                 g.FillPath(fill,front))
-            if index=hoverRow then drawAction g p DeleteGlyph (deleteRect row) (hoverPart="delete")
+            if index=hoverRow then GestureTableRow.drawRowButton g p DeleteGlyph (GestureTableRow.deleteRect row) (hoverPart="delete")
             g.DrawLine(rule,row.X,row.Bottom-1,row.Right,row.Bottom-1))
         // An app picked: taking it off the list, beside its gestures' reset.
-        if scope.IsSome then drawAction g p DeleteGlyph (removeAppRect()) (hoverPart="remove")
+        if scope.IsSome then GestureTableRow.drawRowButton g p DeleteGlyph (removeAppRect()) (hoverPart="remove")
         if off then
             // Switched off: the rows show through, dimmed, and the reason is said under them.
             use veil = new SolidBrush(Color.FromArgb(150,background))
@@ -1525,7 +1533,7 @@ type MouseGestureEditor() as this =
             | Some index ->
                 let row = rowRect index
                 let part =
-                    if (deleteRect row).Contains(point) then "delete"
+                    if (GestureTableRow.deleteRect row).Contains(point) then "delete"
                     elif Rectangle(row.X+m 8,row.Y+(row.Height-m 40)/2,m 40,m 40).Contains(point) then "cell"
                     elif scope.IsSome && index<overrideMarks.Length && not overrideMarks.[index].IsEmpty && Rectangle.Inflate(overrideMarks.[index],m 4,m 4).Contains(point) && (MouseGestures.overrides (table()) (bindings()).[index]).IsSome then "override"
                     else "row"

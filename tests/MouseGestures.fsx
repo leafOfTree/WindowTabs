@@ -654,11 +654,11 @@ let main() =
                 stable()
                 click d "screen-target-0-1"
                 check ((target 0 1).Kind=SettingsButtonKind.Primary && d.Kind.Visible && d.AddButton.Visible && (field d "screen-middle-click").Visible) "Choosing an edge did not highlight its button and enable its editors"
-                check (d.Kind.SelectedIndex=2 && (field d "remove-screen-action").Visible) "Picking a configured edge did not load its program"
+                check (d.Kind.SelectedIndex=2 && d.Controls.Find("remove-screen-action",true).Length=0) "Picking a configured edge did not load its program"
                 stable()
                 radio d "screen-scroll-down"
                 stable()
-                check (d.Kind.SelectedIndex=0 && not (field d "remove-screen-action").Visible) "Changing direction kept the other direction's binding"
+                check (d.Kind.SelectedIndex=0) "Changing direction kept the other direction's binding"
                 d.Keys.Sequence <- [0x250]
                 click d "screen-target-0-1"
                 check (d.Keys.Sequence=[0x250]) "Clicking the selected edge discarded the edited action"
@@ -691,14 +691,22 @@ let main() =
             check (MouseTriggers.action (triggers()) middleSlot=Some(GestureKeys([0x251],"")) &&
                    MouseTriggers.action (triggers()) leftUp=Some savedUp && MouseTriggers.action (triggers()) leftDown=Some(GestureKeys([0x250],"")))
                   "Saving middle click changed a wheel binding"
+            let deleteScreenRow id =
+                let row = (screenRow id).[0]
+                row.Focus() |> ignore
+                let button = row.Controls.Find("delete-screen-binding",false).[0] :?> Button
+                check (button.Visible && button.Right<=row.Width) "The row did not expose its delete button"
+                button.PerformClick()
             interact ((screenRow "edge-left-middle").[0] :?> Button) (fun d ->
                 check ((field d "screen-middle-click" :?> RadioButton).Checked && d.Keys.Sequence=[0x251]) "Middle click reopened as another trigger"
-                click d "remove-screen-action")
+                ())
+            deleteScreenRow "edge-left-middle"
             check ((screenRow "edge-left-middle").Length=0 && (screenRow "edge-left-down").Length=1 && (screenRow "edge-left-up").Length=1)
                   "Removing middle click removed a scroll binding"
             interact ((screenRow "edge-left-down").[0] :?> Button) (fun d ->
                 check (d.Keys.Sequence=[0x250]) "The main list did not open the configured wheel direction"
-                click d "remove-screen-action")
+                ())
+            deleteScreenRow "edge-left-down"
             check ((screenRow "edge-left-down").Length=0 && MouseTriggers.action (triggers()) leftUp=Some savedUp)
                   "Removing a wheel direction did not update the list independently"
             render form ("mouse-gestures-off-"+name)
@@ -738,7 +746,7 @@ let main() =
                 check (d.Kind.SelectedIndex=1 && d.Command.SelectedIndex=1) "The corner did not reopen with its command"
                 d.Kind.SelectedIndex <- 0)
             check (cornerBefore.IsSome && MouseTriggers.action (triggers()) upperLeft=cornerBefore) "Cancel changed a global screen binding"
-            interact ((screenRow "corner-top-left").[0] :?> Button) (fun d -> click d "remove-screen-action")
+            deleteScreenRow "corner-top-left"
             check (not delay.Visible && (triggers()).corners.IsEmpty && MouseTriggers.action (triggers()) leftUp=Some savedUp)
                   "Removing the last corner did not hide its delay independently of the edge binding"
             check ((api.getValue("hotCornerDelay") :?> int)=350) "Removing the last corner lost the chosen delay"

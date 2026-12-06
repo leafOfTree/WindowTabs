@@ -11346,6 +11346,7 @@ module Strings =
         // TODO(l10n)
         let noAction = { (Localization.literal "None") with zh="无"; ja="なし"; ar="لا شيء"; ko="없음" }
         // TODO(l10n)
+        let deleteBinding = { (Localization.literal "Delete binding") with zh="删除绑定" } // TODO(l10n)
         let removeAction = { (Localization.literal "Remove action") with zh="移除动作"; ja="動作を削除"; ar="إزالة الإجراء"; ko="동작 제거" }
         // TODO(l10n)
         let customCommandsHeading = { (Localization.literal "Custom programs and commands") with zh="自定义程序与命令"; ja="カスタムプログラムとコマンド"; ar="برامج وأوامر مخصصة"; ko="사용자 지정 프로그램 및 명령" }
