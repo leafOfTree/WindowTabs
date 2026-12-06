@@ -625,6 +625,9 @@ let main() =
                       "The gesture entry point showed the wrong picker"
             interact editor.AddGestureButton (fun d ->
                 checkDirectEntry d false
+                check (isNull d.CancelButton && d.ControlBox) "The pointer editor still had a Cancel button or lacked the title-bar close button"
+                let key = typeof<GestureDialogForm>.GetMethod("ProcessDialogKey",Reflection.BindingFlags.Public ||| Reflection.BindingFlags.NonPublic ||| Reflection.BindingFlags.Instance)
+                check (d.Grid.Visible && unbox<bool>(key.Invoke(d,[|box Keys.Escape|])) && d.DialogResult=DialogResult.Cancel && d.Result.IsNone) "Escape did not discard the new gesture"
                 check d.Grid.Visible "Add gesture did not open the pointer picker with pointer gestures off")
             interact addScreen (fun d ->
                 checkDirectEntry d true

@@ -108,6 +108,15 @@ module GestureUi =
     let smallFont() = SettingsUi.font (SettingsUi.smallFamily()) 9.0f FontStyle.Regular
     let monoFont() = SettingsUi.font "Consolas" 9.5f FontStyle.Regular
 
+/// Child editors handle captured keys before Escape reaches the dialog.
+type GestureDialogForm() =
+    inherit Form()
+    override this.ProcessDialogKey(key) =
+        if key=Keys.Escape then
+            this.DialogResult <- DialogResult.Cancel
+            true
+        else base.ProcessDialogKey(key)
+
 /// A native radio button for keyboard and accessibility, painted with the gesture palette.
 type private GestureModeRadio() as this =
     inherit RadioButton()
@@ -517,7 +526,7 @@ type FreehandEditor(width:int, existing:GestureBinding list, editing:GestureBind
                                  Hint=tr Strings.MouseGestures.testHint,AccessibleName=tr Strings.MouseGestures.testGesture)
     let practiceButton = SettingsUi.button (tr Strings.MouseGestures.testGesture)
     let cancel = SettingsUi.button (tr Strings.Common.cancel)
-    let practice = new Form(Name="freehand-practice",Text=practiceButton.Text,FormBorderStyle=FormBorderStyle.FixedDialog,
+    let practice = new GestureDialogForm(Name="freehand-practice",Text=practiceButton.Text,FormBorderStyle=FormBorderStyle.FixedDialog,
                             StartPosition=FormStartPosition.CenterParent,MinimizeBox=false,MaximizeBox=false,ShowIcon=false,
                             ShowInTaskbar=false,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Font=SettingsUi.bodyFont())
     let signButton name sign caption size =
@@ -658,17 +667,11 @@ type FreehandEditor(width:int, existing:GestureBinding list, editing:GestureBind
         this.Controls.Add(recordStatus,0,3)
         this.Controls.Add(cancel,0,4)
         let body = new TableLayoutPanel(ColumnCount=1,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Padding=Padding(Dpi.scale 12))
-        let close = SettingsUi.button (tr Strings.TabMenu.close)
-        close.DialogResult <- DialogResult.Cancel
-        close.Anchor <- AnchorStyles.Right
-        close.Margin <- Padding(0,Dpi.scale 8,0,0)
         body.Controls.Add(practiceCount,0,0)
         body.Controls.Add(practiceGallery,0,1)
         body.Controls.Add(testPad,0,2)
         body.Controls.Add(feedbackPane,0,3)
-        body.Controls.Add(close,0,4)
         practice.Controls.Add body
-        practice.CancelButton <- close
         practice.HandleCreated.Add(fun _ -> SettingsUi.apply practice)
         ThemeBinding.watch practice (fun () -> SettingsUi.apply practice)
         feedbackPane.Controls.AddRange [|status :> Control;previews :> Control;add :> Control|]
@@ -739,7 +742,7 @@ type FreehandEditor(width:int, existing:GestureBinding list, editing:GestureBind
 
 /// Adds a gesture, or, given one of the list, opens filled in with it to change it.
 type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:GestureBinding, ?screenSlot:ScreenGestureSlot, ?screenOnly:bool) as this =
-    inherit Form()
+    inherit GestureDialogForm()
     let mutable result : GestureBinding option = None
     let mutable screenResult : (ScreenGestureSlot * GestureAction option) option = None
     /// The gestures a choice would replace: the one being changed is not among them.
@@ -925,13 +928,7 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
             slot.Controls.Add(add)
             buttons.Controls.Add(slot)
             add.SizeChanged.Add(fun _ -> slot.Size <- add.Size)
-        else
-            let cancel = SettingsUi.button (tr Strings.Common.cancel)
-            cancel.Margin <- Padding(0,0,Dpi.scale 8,0)
-            buttons.Controls.Add(add)
-            buttons.Controls.Add(cancel)
-            this.CancelButton <- cancel
-            cancel.DialogResult <- DialogResult.Cancel
+        else buttons.Controls.Add(add)
         layout.Controls.Add(buttons)
         this.Controls.Add(layout)
         showKind()
@@ -991,11 +988,6 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
         fitDialog()
         this.Load.Add(fun _ -> fitDialog())
         ThemeBinding.watch this fitDialog
-    override this.ProcessDialogKey(key) =
-        if isScreen && key=Keys.Escape then
-            this.DialogResult <- DialogResult.Cancel
-            true
-        else base.ProcessDialogKey(key)
     /// The gesture added, once Add is chosen.
     member _.Result = result
     member _.ScreenResult = screenResult
@@ -1672,7 +1664,7 @@ type MouseGestureEditor() as this =
 /// Picks an action (SendKeys, WindowTabs command, or Run program/command) or clears it, used by
 /// screen edge scroll and screen corner triggers.
 type GestureActionDialog(title:string, ?initial:GestureAction) as this =
-    inherit Form()
+    inherit GestureDialogForm()
     let mutable result : GestureAction option = None
     let layout = new TableLayoutPanel(ColumnCount=1,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Padding=Padding(Dpi.scale 20,Dpi.scale 14,Dpi.scale 20,Dpi.scale 16))
     let label text = new Label(Text=text,AutoSize=true,UseMnemonic=false,Tag="muted",Margin=Padding(0,Dpi.scale 8,0,Dpi.scale 4))
@@ -1696,7 +1688,6 @@ type GestureActionDialog(title:string, ?initial:GestureAction) as this =
     let problem = new Label(AutoSize=false,UseMnemonic=false,Margin=Padding(0,Dpi.scale 8,0,0))
     let save = SettingsUi.button (tr Strings.Common.save)
     let clear = SettingsUi.button (tr Strings.MouseGestures.removeAction)
-    let cancel = SettingsUi.button (tr Strings.Common.cancel)
     let showKind() =
         let idx = kind.SelectedIndex
         keysRow.Visible <- (idx=0)
@@ -1747,16 +1738,12 @@ type GestureActionDialog(title:string, ?initial:GestureAction) as this =
         let buttons = new FlowLayoutPanel(FlowDirection=FlowDirection.RightToLeft,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Dock=DockStyle.Fill,Margin=Padding(0,Dpi.scale 12,0,0))
         save.Kind <- SettingsButtonKind.Primary
         save.Margin <- Padding.Empty
-        cancel.Margin <- Padding(0,0,Dpi.scale 8,0)
         clear.Margin <- Padding(0,0,Dpi.scale 8,0)
         clear.Kind <- SettingsButtonKind.Subtle
         buttons.Controls.Add(save)
-        buttons.Controls.Add(cancel)
         if initial.IsSome then buttons.Controls.Add(clear)
         layout.Controls.Add(buttons)
         this.Controls.Add(layout)
-        this.CancelButton <- cancel
-        cancel.DialogResult <- DialogResult.Cancel
         browseBtn.Click.Add(fun _ ->
             use picker = new OpenFileDialog(Title=tr Strings.MouseGestures.chooseProgram,Filter=Localization.plain Strings.MouseGestures.executableFiles,CheckFileExists=true)
             if picker.ShowDialog(this)=DialogResult.OK then
