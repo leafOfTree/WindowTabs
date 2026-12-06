@@ -1115,6 +1115,9 @@ let main() =
                     WinUserApi.SendMessage(competingPad.Handle,msg,IntPtr(1),IntPtr((y <<< 16) ||| x)) |> ignore
                 check (competing.Controls.Find("freehand-record-status",true).[0].Text.Contains(tr Strings.MouseGestures.similarShape))
                     "Recording a duplicate shape omitted the conflict warning"
+                let comparison = competing.Controls.Find("freehand-record-comparison",true).[0]
+                check (comparison.Visible && comparison.Controls.Count=saved.samples.Length)
+                    "The conflict warning did not show all saved samples of the similar gesture"
             use dialog = new MouseGestureDialog(editor.Scope,MouseGestureRules.table())
             dialog.StartPosition <- FormStartPosition.Manual
             dialog.Location <- Point(-20000,-20000)

@@ -513,7 +513,7 @@ type GesturePad(?reference:GestureSample) as this =
 
 /// The first drawing is a sample. Subsequent drawings only test it until explicitly added.
 type FreehandEditor(width:int, existing:GestureBinding list, editing:GestureBinding option) as this =
-    inherit TableLayoutPanel(ColumnCount=1,RowCount=5,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Margin=Padding.Empty)
+    inherit TableLayoutPanel(ColumnCount=1,RowCount=6,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Margin=Padding.Empty)
     let initial = editing |> Option.filter(fun binding -> not binding.samples.IsEmpty)
     let id = initial |> Option.map(fun b -> b.gesture) |> Option.defaultWith(fun () -> "free:"+Guid.NewGuid().ToString("N"))
     let mutable samples = initial |> Option.map(fun b -> b.samples) |> Option.defaultValue []
@@ -584,8 +584,9 @@ type FreehandEditor(width:int, existing:GestureBinding list, editing:GestureBind
         for row in [gallery;practiceGallery] do
             row.ScrollControlIntoView(row.Controls.[row.Controls.Count-1])
     let status = new Label(AutoSize=true,MaximumSize=Size(width,0),UseMnemonic=false,Name="freehand-status",Margin=Padding(0,Dpi.scale 4,0,0))
-    let previewSize = Dpi.scale 34
-    let previews = new Panel(Size=Size(previewSize,previewSize),Margin=Padding.Empty)
+    let comparison name = new Panel(Name=name,AutoScroll=true,Visible=false,Margin=Padding.Empty)
+    let recordComparison = comparison "freehand-record-comparison"
+    let practiceComparison = comparison "freehand-practice-comparison"
     let count = new Label(Name="freehand-count",AutoSize=true,UseMnemonic=false,Anchor=AnchorStyles.Left,
                           Margin=Padding(0,0,0,Dpi.scale 4))
     let add = SettingsUi.button (tr Strings.MouseGestures.saveAsSample)
@@ -606,12 +607,22 @@ type FreehandEditor(width:int, existing:GestureBinding list, editing:GestureBind
         practiceButton.Visible <- saved && not recording
         pad.Visible <- recording
         cancel.Visible <- recording
-        previews.Visible <- compared.IsSome
         add.Visible <- trial.IsSome
-        previews.Width <- if compared.IsSome then previewSize*2 else previewSize
-        previews.Invalidate()
     let message testing text =
         let label = if testing then status else recordStatus
+        let row = if testing then practiceComparison else recordComparison
+        row.SuspendLayout()
+        while row.Controls.Count>0 do row.Controls.[0].Dispose()
+        compared |> Option.iter(fun binding ->
+            let references =
+                if binding.samples.IsEmpty then
+                    trial |> Option.orElse (List.tryLast samples)
+                          |> Option.bind (FreehandGesture.directionSample binding.gesture) |> Option.toList
+                else binding.samples
+            for sample in references do row.Controls.Add(thumbnail sample false))
+        arrangeRow row width
+        row.Visible <- row.Controls.Count>0
+        row.ResumeLayout(true)
         label.Text <- text
         label.Visible <- text<>""
         refresh()
@@ -654,6 +665,7 @@ type FreehandEditor(width:int, existing:GestureBinding list, editing:GestureBind
         message testing description
     do
         this.Name <- "freehand-editor"
+        plus.Kind <- SettingsButtonKind.Primary
         strip.Controls.AddRange [|gallery :> Control;plus :> Control|]
         practiceButton.Name <- "freehand-open-practice"
         practiceButton.Kind <- SettingsButtonKind.Subtle
@@ -678,7 +690,8 @@ type FreehandEditor(width:int, existing:GestureBinding list, editing:GestureBind
         this.Controls.Add(strip,0,1)
         this.Controls.Add(pad,0,2)
         this.Controls.Add(recordStatus,0,3)
-        this.Controls.Add(cancel,0,4)
+        this.Controls.Add(recordComparison,0,4)
+        this.Controls.Add(cancel,0,5)
         let body = new TableLayoutPanel(ColumnCount=1,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Padding=Padding(Dpi.scale 12))
         body.Controls.Add(practiceCount,0,0)
         body.Controls.Add(practiceGallery,0,1)
@@ -687,18 +700,9 @@ type FreehandEditor(width:int, existing:GestureBinding list, editing:GestureBind
         practice.Controls.Add body
         practice.HandleCreated.Add(fun _ -> SettingsUi.apply practice)
         ThemeBinding.watch practice (fun () -> SettingsUi.apply practice)
-        feedbackPane.Controls.AddRange [|status :> Control;previews :> Control;add :> Control|]
+        feedbackPane.Controls.AddRange [|status :> Control;practiceComparison :> Control;add :> Control|]
         add.Margin <- Padding(0,Dpi.scale 4,0,0)
         add.Name <- "freehand-add-sample"
-        previews.Paint.Add(fun e ->
-            let p = SettingsColors.current()
-            let size = float32 previewSize
-            let draw route x =
-                GestureGlyph.draw e.Graphics (route size x (size/2.0f)) GestureGlyph.cell (float32(Dpi.currentFactor())) 1.0 0.0 (GestureUi.accent p) p.surface
-            match trial |> Option.orElse (List.tryHead samples) with
-            | Some sample -> draw (GestureGlyph.sampleRoute sample) (size/2.0f)
-            | None -> ()
-            compared |> Option.iter(fun b -> draw (GestureGlyph.bindingRoute b) (size*1.5f)))
         let finish testing points =
             match FreehandGesture.sample (Dpi.currentFactor()) points with
             | Some sample -> recorded testing sample points
