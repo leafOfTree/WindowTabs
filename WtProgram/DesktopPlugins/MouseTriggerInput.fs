@@ -22,9 +22,9 @@ module ScreenGestureCue =
                     let bounds =
                         match edge with
                         | EdgeTop | EdgeBottom ->
-                            Rectangle(along pt.X r.Left r.Right,(if edge=EdgeTop then r.Top+inset else r.Bottom-inset-thin),length,thin)
+                            Rectangle(along pt.X r.Left r.Right,(if edge=EdgeTop then r.Top else r.Bottom-thin),length,thin)
                         | EdgeLeft | EdgeRight ->
-                            Rectangle((if edge=EdgeLeft then r.Left+inset else r.Right-inset-thin),along pt.Y r.Top r.Bottom,thin,length)
+                            Rectangle((if edge=EdgeLeft then r.Left else r.Right-thin),along pt.Y r.Top r.Bottom,thin,length)
                     bounds,None))
 
 type private ScreenGestureIndicator() =

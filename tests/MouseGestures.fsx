@@ -316,8 +316,13 @@ let triggersAndKeys() =
 
     let cueAt x y = ScreenGestureCue.at trig offset 1.0 3 5 (Point(x,y))
     check ((cueAt 0 500).IsNone && (cueAt 200 100).IsNone) "An internal seam or the desktop interior showed a screen cue"
-    check (cueAt 0 100=Some(Rectangle(5,84,3,32),None)) "A configured exposed edge lacked its inset marker"
+    check (cueAt 0 100=Some(Rectangle(0,84,3,32),None)) "A configured exposed edge lacked its flush marker"
     check (cueAt 0 0=Some(Rectangle(5,5,15,15),Some CornerTopLeft)) "A bound corner did not take precedence over the edge marker"
+    for edge,pt,expected in [EdgeRight,Point(1919,500),Rectangle(1917,484,3,32)
+                             EdgeTop,Point(500,0),Rectangle(484,0,32,3)
+                             EdgeBottom,Point(500,1079),Rectangle(484,1077,32,3)] do
+        let bound = MouseTriggers.setAction trig (EdgeInput(edge,ScrollUp)) (Some(GestureCommand "next-tab"))
+        check (ScreenGestureCue.at bound offset 1.0 3 5 pt=Some(expected,None)) "The edge marker missed the outermost pixel"
     check ((cueAt 1919 500).IsNone) "An unbound outer edge showed a marker"
     let target x y =
         MouseTriggers.edgeAt offset 4 x y |> Option.bind(fun edge ->
