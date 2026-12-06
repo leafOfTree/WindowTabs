@@ -81,9 +81,9 @@ module GestureUi =
             names.[path] <- name
             name
     /// The table already shows sent keys in a keycap; only a distinct action name belongs beside it.
-    let rowText binding =
-        let name = Commands.gestureAction binding
-        match binding.action with
+    let rowText action =
+        let name = Commands.gestureActionText action
+        match action with
         | GestureKeys(codes,_) ->
             let keys = SettingsShortcut.sequenceText codes
             Some keys,(if String.Equals(keys,name.Trim(),StringComparison.OrdinalIgnoreCase) then "" else name)
@@ -957,6 +957,107 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
     /// Picks a gesture as a click on its tile does.
     member _.Choose(gesture:string) = chosen gesture
 
+module private GestureTableRow =
+    let private m (n:int) = Dpi.scale n
+    let drawCell (g:Graphics) (p:SettingsPalette) (row:Rectangle) =
+        use rule = new Pen(p.border)
+        let cell = Rectangle(row.X+m 8,row.Y+(row.Height-m 40)/2,m 40,m 40)
+        use cellShape = SettingsShapes.rounded (RectangleF(float32 cell.X,float32 cell.Y,float32(cell.Width-1),float32(cell.Height-1))) (SettingsShapes.controlRadius())
+        use cellFill = new SolidBrush(GestureUi.cellFill p)
+        g.FillPath(cellFill,cellShape)
+        g.DrawPath(rule,cellShape)
+        cell
+
+    let drawAction (g:Graphics) (p:SettingsPalette) (row:Rectangle) (actionLeft,doesLeft) execRight action =
+        let body = SettingsUi.bodyFont()
+        let small = GestureUi.smallFont()
+        let accent = GestureUi.accent p
+        let kind = match action with GestureCommand _ -> Strings.MouseGestures.commandKind | GestureKeys _ -> Strings.MouseGestures.keysKind | GestureRun _ -> Strings.MouseGestures.runKind
+        let kindText = tr kind
+        let tag = Rectangle(row.X+actionLeft,row.Y+(row.Height-m 20)/2,GestureUi.measure kindText small+m 12,m 20)
+        // In full colour, as a label rather than a greyed control: a command in the accent,
+        // WindowTabs' own; a shortcut in the text colour, as the app's; a program in warning tint.
+        let tagFill,tagText =
+            if SystemInformation.HighContrast then SystemColors.Control,SystemColors.ControlText
+            else
+                match action with
+                | GestureCommand _ -> Color.FromArgb(36,accent),p.accentText
+                | GestureKeys _ -> Color.FromArgb(24,p.text),p.text
+                | GestureRun _ -> Color.FromArgb(36,GestureUi.warning()),GestureUi.warning()
+        GestureUi.pill g tag tagFill
+        GestureUi.text g kindText small (Rectangle(tag.X+m 6,tag.Y,tag.Width-m 6,tag.Height)) tagText
+        let mutable x = row.X+doesLeft
+        let keys,name = GestureUi.rowText action
+        match keys with
+        | None -> ()
+        | Some keyText ->
+            let mono = GestureUi.monoFont()
+            let key = Rectangle(x,row.Y+(row.Height-m 22)/2,GestureUi.measure keyText mono+m 12,m 22)
+            use keyShape = SettingsShapes.rounded (RectangleF(float32 key.X,float32 key.Y,float32(key.Width-1),float32(key.Height-1))) (float32(m 4))
+            use keyPen = new Pen(p.muted)
+            g.DrawPath(keyPen,keyShape)
+            GestureUi.text g keyText mono (Rectangle(key.X+m 6,key.Y,key.Width-m 6,key.Height)) p.text
+            x <- key.Right+(if name="" then 0 else m 8)
+        let nameWidth = min (GestureUi.measure name body) (max 0 (execRight-x))
+        GestureUi.text g name body (Rectangle(x,row.Y,max 0 (execRight-x),row.Height)) p.text
+        x+nameWidth
+
+    let drawScreenGlyph (g:Graphics) (p:SettingsPalette) (cell:Rectangle) slot =
+        let point x y = Point(cell.Left+m x,cell.Top+m y)
+        let tl,tr,bl,br = point 7 10,point 32 10,point 7 29,point 32 29
+        use outline = new Pen(p.muted,float32(Dpi.scaleF 1.2))
+        g.DrawPolygon(outline,[|tl;tr;br;bl|])
+        let accent = GestureUi.accent p
+        use pen = new Pen(accent,float32(Dpi.scaleF 2.2),StartCap=LineCap.Round,EndCap=LineCap.Round,LineJoin=LineJoin.Round)
+        match slot with
+        | EdgeWheel(edge,up) ->
+            let start,finish = match edge with EdgeTop -> tl,tr | EdgeBottom -> bl,br | EdgeLeft -> tl,bl | EdgeRight -> tr,br
+            g.DrawLine(pen,start,finish)
+            let tip,tail = if up then 15,24 else 24,15
+            g.DrawLine(pen,point 20 tail,point 20 tip)
+            let wing = if up then tip+4 else tip-4
+            g.DrawLines(pen,[|point 16 wing;point 20 tip;point 24 wing|])
+        | HotCorner corner ->
+            let pt = match corner with CornerTopLeft -> tl | CornerTopRight -> tr | CornerBottomLeft -> bl | CornerBottomRight -> br
+            let radius = m 3
+            use fill = new SolidBrush(accent)
+            g.FillEllipse(fill,pt.X-radius,pt.Y-radius,radius*2,radius*2)
+
+/// A screen binding stays keyboard-accessible even while drawn gestures are disabled.
+type private ScreenGestureRow(slot,caption,action,columns) as this =
+    inherit Button()
+    let hover = SettingsPartHover(this)
+    let mutable pointed = false
+    do
+        this.SetStyle(ControlStyles.UserPaint ||| ControlStyles.OptimizedDoubleBuffer ||| ControlStyles.ResizeRedraw,true)
+        this.AccessibleName <- caption+"  →  "+Commands.gestureActionText action
+        this.Cursor <- Cursors.Hand
+    member _.Action = action
+    override this.OnMouseEnter(e) =
+        base.OnMouseEnter(e)
+        pointed <- true
+        this.Invalidate()
+    override this.OnMouseLeave(e) =
+        base.OnMouseLeave(e)
+        pointed <- false
+        this.Invalidate()
+    override this.OnMouseMove(e) =
+        base.OnMouseMove(e)
+        let cell = Rectangle(Dpi.scale 8,(this.Height-Dpi.scale 40)/2,Dpi.scale 40,Dpi.scale 40)
+        if cell.Contains(e.Location) then hover.Show(caption,cell) else hover.Hide()
+    override this.OnPaint(e) =
+        let g = e.Graphics
+        let p = SettingsColors.current()
+        let row = this.ClientRectangle
+        let background = if pointed then p.hover elif isNull this.Parent then p.background else this.Parent.BackColor
+        g.Clear(background)
+        g.SmoothingMode <- SmoothingMode.AntiAlias
+        GestureTableRow.drawScreenGlyph g p (GestureTableRow.drawCell g p row) slot
+        GestureTableRow.drawAction g p row (columns()) (row.Right-Dpi.scale 8) action |> ignore
+        use rule = new Pen(p.border)
+        g.DrawLine(rule,row.Left,row.Bottom-1,row.Right,row.Bottom-1)
+        if this.Focused && this.ShowFocusCues then ControlPaint.DrawFocusRectangle(g,Rectangle.Inflate(row,-1,-1),p.text,background)
+
 /// The gestures, for everything or for one app picked on the left, with its own switch: each
 /// gesture played as a picture, what it does, and a mark where it takes the place of the one
 /// every app has. Drawn on its own, as the list and the table share rows of their own height.
@@ -981,7 +1082,7 @@ type MouseGestureEditor() as this =
     let resetEverywhere = new SettingsResetButton(tr Strings.MouseGestures.resetEverywhere,Name="reset-gestures")
     let resetApp = new SettingsResetButton(tr Strings.MouseGestures.resetApp,Name="reset-app-gestures")
     let menu = new GroupingApplicationMenu()
-    /// Screen triggers keep their own switches when pointer gestures are off.
+    /// Screen bindings remain available while drawn gestures are off.
     let mutable active = Services.settings.getValue("enableMouseGestures") :?> bool
     let table() = MouseGestureRules.table()
     let apps() = (table()).apps
@@ -1038,7 +1139,7 @@ type MouseGestureEditor() as this =
     /// Where each row's mark of a gesture that takes the place of everything's was last drawn,
     /// after the row's name.
     let mutable overrideMarks : Rectangle array = [||]
-    let screenRows = ResizeArray<SettingsActionButton>()
+    let screenRows = ResizeArray<ScreenGestureRow>()
     let rowsShown() = max 1 ((bindings()).Length + (if scope.IsNone then screenRows.Count else 0))
     let tableActionTop() = rowsTop()+rowsShown()*rowHeight()+m 8
     let stackAddButtons() = scope.IsNone && addScreen.Width+m 8+addGesture.Width>this.Width-tableLeft()
@@ -1057,12 +1158,15 @@ type MouseGestureEditor() as this =
             let mono = GestureUi.monoFont()
             let current = table()
             let rows = (current.everywhere |> List.map(fun binding -> binding,false)) @ (current.apps |> List.collect(fun app -> app.bindings |> List.map(fun binding -> binding,true)))
+            let actionWidth action =
+                let keys,name = GestureUi.rowText action
+                let key = keys |> Option.map(fun text -> GestureUi.measure text mono+m 12+(if name="" then 0 else m 8)) |> Option.defaultValue 0
+                key+GestureUi.measure name body
+            let screenWidth = screenRows |> Seq.fold (fun widest row -> max widest (actionWidth row.Action)) 0
             widestRow <-
                 rows |> List.fold (fun widest (binding,inApp) ->
-                    let keys,name = GestureUi.rowText binding
-                    let key = keys |> Option.map(fun text -> GestureUi.measure text mono+m 12+(if name="" then 0 else m 8)) |> Option.defaultValue 0
                     let mark = if inApp && (MouseGestures.overrides current binding).IsSome then m 24 else 0
-                    max widest (key+GestureUi.measure name body+mark)) 0
+                    max widest (actionWidth binding.action+mark)) screenWidth
         let widest = widestRow
         let spare = max 0 (this.Width-tableLeft()-m 140-widest-m 36-m 24)
         m 62+min (m 50) (spare/3),m 140+min (m 120) (spare*2/3)
@@ -1097,7 +1201,8 @@ type MouseGestureEditor() as this =
         screenRows |> Seq.iteri(fun i button ->
             button.Visible <- scope.IsNone
             let row = rowRect (offset+i)
-            button.SetBounds(row.Left+m 6,row.Top+m 6,max 1 (row.Width-m 12),row.Height-m 12))
+            button.Bounds <- row
+            button.Invalidate())
         let count = List.length (entries())
         addApp.Location <- Point(0,(itemRect count).Top+m 8)
         addApp.Width <- listWidth()
@@ -1147,12 +1252,7 @@ type MouseGestureEditor() as this =
         for id,text,slot in Commands.screenTriggerSettings do
             match MouseTriggers.action current slot with
             | Some action ->
-                let button = SettingsUi.button (tr text.caption+"  →  "+Commands.gestureActionText action)
-                button.Name <- "gesture-row-"+id
-                button.AccessibleName <- button.Text
-                button.AutoSize <- false
-                button.MinimumSize <- Size.Empty
-                button.Kind <- SettingsButtonKind.Subtle
+                let button = new ScreenGestureRow(slot,tr text.caption,action,columns,Name="gesture-row-"+id)
                 button.Click.Add(fun _ -> openGesture true (Some slot))
                 screenRows.Add button
                 this.Controls.Add button
@@ -1290,47 +1390,15 @@ type MouseGestureEditor() as this =
             if index=hoverRow then
                 use fill = new SolidBrush(p.hover)
                 g.FillRectangle(fill,row)
-            let cell = Rectangle(row.X+m 8,row.Y+(row.Height-m 40)/2,m 40,m 40)
-            use cellShape = SettingsShapes.rounded (RectangleF(float32 cell.X,float32 cell.Y,float32(cell.Width-1),float32(cell.Height-1))) (SettingsShapes.controlRadius())
-            use cellFill = new SolidBrush(GestureUi.cellFill p)
-            g.FillPath(cellFill,cellShape)
-            g.DrawPath(rule,cellShape)
+            let cell = GestureTableRow.drawCell g p row
             let route = GestureGlyph.bindingRoute binding (float32 cell.Width) (float32 cell.X+float32 cell.Width/2.0f) (float32 cell.Y+float32 cell.Height/2.0f)
             let start,loop = if index<plays.Length then plays.[index] else Double.PositiveInfinity,false
             let drawn,press = GestureUi.progress now start loop
             GestureGlyph.draw g route GestureGlyph.cell (float32(Dpi.currentFactor())) drawn press accent (GestureUi.cellFill p)
-            let kind = match binding.action with GestureCommand _ -> Strings.MouseGestures.commandKind | GestureKeys _ -> Strings.MouseGestures.keysKind | GestureRun _ -> Strings.MouseGestures.runKind
-            let kindText = tr kind
-            let tag = Rectangle(row.X+actionLeft,row.Y+(row.Height-m 20)/2,GestureUi.measure kindText small+m 12,m 20)
-            // In full colour, as a label rather than a greyed control: a command in the accent,
-            // WindowTabs' own; a shortcut in the text colour, as the app's; a program in warning tint.
-            let tagFill,tagText =
-                if SystemInformation.HighContrast then SystemColors.Control,SystemColors.ControlText
-                else
-                    match binding.action with
-                    | GestureCommand _ -> Color.FromArgb(36,accent),p.accentText
-                    | GestureKeys _ -> Color.FromArgb(24,p.text),p.text
-                    | GestureRun _ -> Color.FromArgb(36,GestureUi.warning()),GestureUi.warning()
-            GestureUi.pill g tag tagFill
-            GestureUi.text g kindText small (Rectangle(tag.X+m 6,tag.Y,tag.Width-m 6,tag.Height)) tagText
             let overridden = if scope.IsSome then MouseGestures.overrides (table()) binding else None
-            // Room for the name, and for the mark after it where the gesture overrides.
             let execRight = (deleteRect row).Left-m 6-(if overridden.IsSome then m 24 else 0)
-            let mutable x = row.X+doesLeft
-            let keys,name = GestureUi.rowText binding
-            match keys with
-            | None -> ()
-            | Some keyText ->
-                let mono = GestureUi.monoFont()
-                let key = Rectangle(x,row.Y+(row.Height-m 22)/2,GestureUi.measure keyText mono+m 12,m 22)
-                use keyShape = SettingsShapes.rounded (RectangleF(float32 key.X,float32 key.Y,float32(key.Width-1),float32(key.Height-1))) (float32(m 4))
-                use keyPen = new Pen(p.muted)
-                g.DrawPath(keyPen,keyShape)
-                GestureUi.text g keyText mono (Rectangle(key.X+m 6,key.Y,key.Width-m 6,key.Height)) p.text
-                x <- key.Right+(if name="" then 0 else m 8)
-            let nameWidth = min (GestureUi.measure name body) (max 0 (execRight-x))
-            GestureUi.text g name body (Rectangle(x,row.Y,max 0 (execRight-x),row.Height)) p.text
-            let overrideRect = overridden |> Option.map(fun _ -> Rectangle(x+nameWidth+m 8,row.Y+(row.Height-m 16)/2,m 16,m 16))
+            let nameEnd = GestureTableRow.drawAction g p row (actionLeft,doesLeft) execRight binding.action
+            let overrideRect = overridden |> Option.map(fun _ -> Rectangle(nameEnd+m 8,row.Y+(row.Height-m 16)/2,m 16,m 16))
             if index<overrideMarks.Length then overrideMarks.[index] <- defaultArg overrideRect Rectangle.Empty
             // Two cards, the front one filled: this app's gesture laid over everything's.
             overrideRect |> Option.iter(fun r ->
