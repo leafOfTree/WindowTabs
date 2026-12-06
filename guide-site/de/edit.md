@@ -4,6 +4,8 @@
 2. Ziehe einen Tab auf die Leiste einer anderen Zeile oder auf **Neue Gruppe**. Um ganze Gruppen zusammenzuführen, ziehe eine freie Stelle der ersten Zeile auf die zweite.
 3. Prüfe die Anordnung und klicke auf **Speichern**. Jetzt übernehmen die Fenster auf dem Desktop die neue Gruppierung.
 
+<GuideScreenshot kind="edit" caption="Englische Oberfläche. Jede Zeile ist eine Gruppe. Jeder Tab darin steht für ein Fenster." />
+
 <GuideDiagram kind="edit" caption="Lege den markierten Tab in der Lücke auf der anderen Leiste ab." />
 
 <GuideDiagram kind="merge-rows" caption="Ziehe die freie Fläche rechts neben A und B auf die Zeile mit C und D. Danach gehören alle vier Tabs zu einer Gruppe." />

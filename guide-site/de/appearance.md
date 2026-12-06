@@ -22,6 +22,8 @@ Wähle unter **Einstellungen → Darstellung** einen Tabstil. Eine einzelne **Ta
 
 Unter **Einstellungen → Allgemein → Tabs automatisch ausblenden** legst du fest, wann die Leiste verschwindet.
 
+Für eine einzelne Gruppe klickst du mit der rechten Maustaste auf einen ihrer WindowTabs-Tabs und wählst **Tabs automatisch ausblenden**.
+
 <GuideDiagram kind="reveal" caption="Bewege den Zeiger an den bisherigen Rand der Tableiste, um sie wieder einzublenden." />
 
 ## Die Tableiste fehlt? {#troubleshooting}

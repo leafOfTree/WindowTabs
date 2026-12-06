@@ -1,10 +1,10 @@
 # Vensters van verschillende apps groeperen met een regel
 
 1. Open **Instellingen → App-regels → Groepen met meerdere apps**. Maak een groep en voeg de apps toe die je voor dezelfde taak gebruikt.
-2. Wil je alleen bepaalde vensters opnemen, klik dan op de app in de groepsrij. Stel een voorwaarde in voor de venstertitel, vensterklasse of opdrachtregel.
-3. Open een venster dat aan de voorwaarde voldoet en controleer het tabblad. Bij een titelregel kun je ook een venster met een andere titel openen. Dat hoort buiten de groep te blijven.
+2. Klik op de app in de groep en kies een voorwaarde om alleen bepaalde vensters op te nemen: **Venstertitel…**, **Opdrachtregel…**, **Vensterklasse…**, **Tabbladtitel…**.
+3. Als je de regel wijzigt, worden ook de geopende vensters van die app opnieuw gegroepeerd. Open een venster dat aan de voorwaarde voldoet en controleer het tabblad. Bij een titelregel kun je ook een venster met een andere titel openen. Dat hoort buiten de groep te blijven.
 
-<RuleSettings mode="cross" page="App-regels" :labels='["Groepen met meerdere apps", "Groep toevoegen", "Venstertitel", "Vensterklasse", "Opdrachtregel"]' caption="Kies Groep toevoegen. Voeg apps toe met + in de groepsrij. Klik op een app om te kiezen welke vensters je wilt opnemen." />
+<GuideScreenshot kind="cross" caption="Engelstalige interface. Kies Groep toevoegen. Voeg apps toe met + in de groepsrij. Klik op een app om te kiezen welke vensters je wilt opnemen." />
 
 <GuideDiagram kind="rule" caption="Met Atlas als titelvoorwaarde komen beide Atlas-vensters in de groep. Notes blijft erbuiten." />
 

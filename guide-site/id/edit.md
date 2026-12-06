@@ -4,6 +4,8 @@
 2. Seret tab ke bilah pada baris lain, atau ke **Grup baru**. Untuk menggabungkan dua grup utuh, seret bagian kosong pada baris pertama ke baris kedua.
 3. Periksa susunannya, lalu klik **Simpan** untuk menerapkannya pada jendela di desktop.
 
+<GuideScreenshot kind="edit" caption="Antarmuka berbahasa Inggris. Setiap baris adalah satu grup. Setiap tab dalam baris mewakili satu jendela." />
+
 <GuideDiagram kind="edit" caption="Lepaskan tab yang disorot pada celah yang ditunjukkan di bilah lain." />
 
 <GuideDiagram kind="merge-rows" caption="Seret area kosong di kanan A dan B ke baris C dan D. Keempat tab akan berada dalam satu grup." />

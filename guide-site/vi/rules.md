@@ -1,10 +1,10 @@
 # Nhóm cửa sổ của nhiều ứng dụng theo quy tắc
 
 1. Mở **Cài đặt → Quy tắc ứng dụng → Nhóm gồm nhiều ứng dụng**. Tạo nhóm rồi thêm các ứng dụng bạn thường dùng cho cùng một công việc.
-2. Nếu chỉ muốn nhóm một số cửa sổ, nhấp vào ứng dụng trong hàng của nhóm. Đặt điều kiện theo tiêu đề cửa sổ, lớp cửa sổ hoặc dòng lệnh.
-3. Mở một cửa sổ phù hợp và kiểm tra thẻ của nó. Nếu điều kiện dựa trên tiêu đề, thử mở thêm cửa sổ có tiêu đề khác. Cửa sổ này sẽ nằm ngoài nhóm.
+2. Để chỉ lấy một số cửa sổ, nhấp vào ứng dụng trong nhóm rồi chọn điều kiện: **Tiêu đề cửa sổ…**, **Dòng lệnh…**, **Lớp cửa sổ…**, **Tiêu đề thẻ…**.
+3. Khi bạn đổi quy tắc, những cửa sổ đang mở của ứng dụng cũng được nhóm lại. Mở một cửa sổ phù hợp và kiểm tra thẻ của nó. Nếu điều kiện dựa trên tiêu đề, thử mở thêm cửa sổ có tiêu đề khác. Cửa sổ này sẽ nằm ngoài nhóm.
 
-<RuleSettings mode="cross" page="Quy tắc ứng dụng" :labels='["Nhóm gồm nhiều ứng dụng", "Thêm nhóm", "Tiêu đề cửa sổ", "Lớp cửa sổ", "Dòng lệnh"]' caption="Chọn Thêm nhóm, sau đó nhấn + trên hàng của nhóm để thêm ứng dụng. Nhấp vào tên ứng dụng để đặt điều kiện." />
+<GuideScreenshot kind="cross" caption="Giao diện tiếng Anh. Chọn Thêm nhóm, sau đó nhấn + trên hàng của nhóm để thêm ứng dụng. Nhấp vào tên ứng dụng để đặt điều kiện." />
 
 <GuideDiagram kind="rule" caption="Điều kiện tiêu đề Atlas đưa hai cửa sổ Atlas vào cùng một nhóm. Cửa sổ Notes vẫn nằm ngoài." />
 

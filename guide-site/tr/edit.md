@@ -4,6 +4,8 @@
 2. Bir sekmeyi başka satırın çubuğuna veya **Yeni grup** alanına sürükleyin. İki grubun tamamını birleştirmek için ilk satırdaki boş bir alanı diğer satıra sürükleyin.
 3. Düzeni kontrol edin ve masaüstündeki pencerelere uygulamak için **Kaydet** düğmesine tıklayın.
 
+<GuideScreenshot kind="edit" caption="Arayüz İngilizcedir. Her satır bir grubu, satırdaki her sekme bir pencereyi gösterir." />
+
 <GuideDiagram kind="edit" caption="Vurgulanan sekmeyi diğer çubukta gösterilen boşluğa bırakın." />
 
 <GuideDiagram kind="merge-rows" caption="A ve B’nin sağındaki boş alanı C ve D’nin satırına sürükleyin. Dört sekme tek bir grupta birleşir." />

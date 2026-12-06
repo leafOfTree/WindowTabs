@@ -4,7 +4,7 @@
 2. Abra outra janela do Explorador. A nova aba entra no grupo existente.
 3. Para que as próximas janelas voltem a abrir separadas, desative a mesma opção.
 
-<RuleSettings mode="auto" page="Regras de aplicativos" :labels='["Nome", "Abas", "Agrupamento automático"]' caption="Em Configurações → Regras de aplicativos, marque Abas e Agrupamento automático na linha explorer.exe." />
+<GuideScreenshot kind="auto" caption="Interface em inglês. Em Configurações → Regras de aplicativos, marque Abas e Agrupamento automático na linha explorer.exe." />
 
 Se uma nova janela corresponder a uma [regra entre aplicativos](./rules.md), ela entrará no grupo indicado. Para as demais, vale a configuração de agrupamento automático do aplicativo.
 

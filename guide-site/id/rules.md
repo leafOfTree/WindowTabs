@@ -1,10 +1,10 @@
 # Satukan aplikasi berbeda dengan aturan
 
 1. Buka **Pengaturan → Aturan aplikasi → Grup lintas aplikasi**. Buat grup, lalu tambahkan aplikasi yang Anda gunakan untuk satu tugas.
-2. Jika hanya jendela tertentu yang perlu masuk, klik aplikasi pada baris grup. Tetapkan kondisi berdasarkan judul jendela, kelas jendela, atau baris perintah.
-3. Buka jendela yang memenuhi kondisi dan periksa tabnya. Untuk kondisi judul, coba juga jendela dengan judul berbeda. Jendela itu seharusnya tetap terpisah.
+2. Untuk menyertakan jendela tertentu saja, klik aplikasi di dalam grup dan pilih kondisi: **Judul jendela…**, **Baris perintah…**, **Kelas jendela…**, **Judul tab…**.
+3. Saat aturan diubah, jendela aplikasi yang sudah terbuka juga dikelompokkan ulang. Buka jendela yang memenuhi kondisi dan periksa tabnya. Untuk kondisi judul, coba juga jendela dengan judul berbeda. Jendela itu seharusnya tetap terpisah.
 
-<RuleSettings mode="cross" page="Aturan aplikasi" :labels='["Grup lintas aplikasi", "Tambah grup", "Judul jendela", "Kelas jendela", "Baris perintah"]' caption="Pilih Tambah grup, lalu gunakan + pada baris grup untuk menambahkan aplikasi. Klik sebuah aplikasi untuk memilih jendela mana yang disertakan." />
+<GuideScreenshot kind="cross" caption="Antarmuka berbahasa Inggris. Pilih Tambah grup, lalu gunakan + pada baris grup untuk menambahkan aplikasi. Klik sebuah aplikasi untuk memilih jendela mana yang disertakan." />
 
 <GuideDiagram kind="rule" caption="Kondisi judul Atlas menyatukan kedua jendela Atlas. Jendela Notes tetap di luar grup." />
 

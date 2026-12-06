@@ -4,7 +4,7 @@
 2. Bir Dosya Gezgini penceresi daha açın. Yeni sekme mevcut gruba katılır.
 3. Bundan sonra açacağınız pencerelerin ayrı kalması için aynı seçeneği kapatın.
 
-<RuleSettings mode="auto" page="Uygulama kuralları" :labels='["Ad", "Sekmeler", "Otomatik gruplandırma"]' caption="Ayarlar → Uygulama kuralları bölümünde explorer.exe satırındaki iki kutuyu da işaretleyin." />
+<GuideScreenshot kind="auto" caption="Arayüz İngilizcedir. Ayarlar → Uygulama kuralları bölümünde explorer.exe satırındaki iki kutuyu da işaretleyin." />
 
 Yeni pencere [uygulamalar arası bir kuralla](./rules.md) eşleşirse belirtilen gruba katılır. Diğer pencereler için uygulamanın otomatik gruplama ayarı geçerlidir.
 

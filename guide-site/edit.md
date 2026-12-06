@@ -6,6 +6,8 @@ Move windows between groups, then save your changes.
 2. Drag a tab onto the tab strip of another row to join that group, or onto **New group** to start a group. To merge entire groups, drag an empty part of one row onto the other row.
 3. Review the tabs in each row, then choose **Save**. The desktop windows move into their new groups when you save.
 
+<GuideScreenshot kind="edit" caption="Each row is a group. Each tab in the row represents one window." />
+
 <GuideDiagram kind="edit" caption="Drop the highlighted tab into the outlined slot on the other group’s tab bar." />
 
 <GuideDiagram kind="merge-rows" caption="Press and hold the blank space to the right of A and B. Drag to the highlighted row containing C and D, then release. Both A and B join that group." />

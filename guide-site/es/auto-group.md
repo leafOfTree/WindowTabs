@@ -4,7 +4,7 @@
 2. Abre otra ventana del Explorador. Aparecerá como una pestaña más del mismo grupo.
 3. Para que las ventanas nuevas vuelvan a abrirse por separado, desactiva la opción en el mismo menú.
 
-<RuleSettings mode="auto" page="Reglas de aplicaciones" :labels='["Nombre", "Pestañas", "Agrupación automática"]' caption="En Configuración → Reglas de aplicaciones, marca Pestañas y Agrupación automática en la fila de explorer.exe." />
+<GuideScreenshot kind="auto" caption="Interfaz en inglés. En Configuración → Reglas de aplicaciones, marca Pestañas y Agrupación automática en la fila de explorer.exe." />
 
 Si una ventana nueva cumple una [regla entre aplicaciones](./rules.md), se une al grupo indicado. Para las demás se aplica el ajuste de agrupación automática de la aplicación.
 

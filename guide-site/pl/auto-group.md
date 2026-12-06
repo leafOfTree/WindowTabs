@@ -4,7 +4,7 @@
 2. Otwórz kolejne okno Eksploratora. Jego karta dołączy do istniejącej grupy.
 3. Aby nowe okna znów otwierały się osobno, wyłącz tę samą opcję.
 
-<RuleSettings mode="auto" page="Reguły aplikacji" :labels='["Nazwa", "Karty", "Automatyczne grupowanie"]' caption="W sekcji Ustawienia → Reguły aplikacji zaznacz oba pola w wierszu explorer.exe." />
+<GuideScreenshot kind="auto" caption="Interfejs w języku angielskim. W sekcji Ustawienia → Reguły aplikacji zaznacz oba pola w wierszu explorer.exe." />
 
 Jeśli nowe okno spełnia [regułę grupowania różnych aplikacji](./rules.md), trafia do wskazanej grupy. Pozostałe okna są grupowane zgodnie z ustawieniem aplikacji.
 

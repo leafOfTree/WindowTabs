@@ -22,6 +22,8 @@ Scegli lo stile in **Impostazioni → Aspetto**. Per cambiare il colore di una s
 
 Per scegliere quando nascondere la barra, apri **Impostazioni → Generali → Nascondi automaticamente le schede**.
 
+Per cambiare questa impostazione per un solo gruppo, fai clic con il tasto destro su una delle sue schede WindowTabs e scegli **Nascondi automaticamente le schede**.
+
 <GuideDiagram kind="reveal" caption="Avvicina il puntatore al bordo in cui si trovava la barra per farla riapparire." />
 
 ## Non vedi la barra? {#troubleshooting}

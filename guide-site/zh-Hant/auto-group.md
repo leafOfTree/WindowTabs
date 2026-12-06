@@ -8,7 +8,7 @@
 
 也可以開啟**設定 → 應用程式規則**，找到 `explorer.exe`，勾選這一行的**自動分組**。
 
-![應用程式規則列表中，explorer.exe 的「分頁」和「自動分組」均已勾選；下方 notepad.exe 僅勾選了「分頁」。（簡體中文介面）](../zh/images/explorer-auto-group.png)
+<GuideScreenshot kind="auto" caption="英文介面。explorer.exe 已勾選 Tabs（分頁）與 Auto-group（自動群組）。" />
 
 新開的視窗若符合[跨應用程式分組規則](./rules.md)，會加入指定群組；其餘視窗依此應用程式的自動分組設定處理。
 

@@ -4,6 +4,8 @@
 2. Faites glisser un onglet sur la barre d’une autre ligne ou sur **Nouveau groupe**. Pour fusionner deux groupes entiers, faites glisser une zone vide de la première ligne sur la seconde.
 3. Cliquez sur **Enregistrer** pour appliquer la nouvelle disposition au bureau.
 
+<GuideScreenshot kind="edit" caption="Interface en anglais. Chaque ligne est un groupe. Chaque onglet de la ligne représente une fenêtre." />
+
 <GuideDiagram kind="edit" caption="Déposez l’onglet sélectionné dans l’espace indiqué sur l’autre barre." />
 
 <GuideDiagram kind="merge-rows" caption="Faites glisser l’espace vide à droite de A et B sur la ligne de C et D pour réunir les quatre onglets." />

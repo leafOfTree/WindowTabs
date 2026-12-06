@@ -6,7 +6,7 @@ Keep File Explorer windows together as you open them.
 2. Open another Explorer window. Its tab should join the existing Explorer group.
 3. To stop collecting new windows, turn off the same option in the tab menu.
 
-<RuleSettings mode="auto" page="App rules" :labels='["Name", "Tabs", "Auto-group"]' caption="In Settings → App rules, enable Tabs and Auto-group on the explorer.exe row." />
+<GuideScreenshot kind="auto" caption="In Settings → App rules, enable Tabs and Auto-group on the explorer.exe row." />
 
 A matching [cross-app rule](./rules.md) takes priority. Other new windows use the app’s Auto-group setting.
 

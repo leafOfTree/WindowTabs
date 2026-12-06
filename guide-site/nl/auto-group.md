@@ -4,7 +4,7 @@
 2. Open nog een Verkenner-venster. Het nieuwe tabblad komt bij het eerste in de groep.
 3. Wil je nieuwe vensters weer los openen, schakel dan dezelfde optie uit.
 
-<RuleSettings mode="auto" page="App-regels" :labels='["Naam", "Tabbladen", "Automatisch groeperen"]' caption="Vink onder Instellingen → App-regels op de regel van explorer.exe zowel Tabbladen als Automatisch groeperen aan." />
+<GuideScreenshot kind="auto" caption="Engelstalige interface. Vink onder Instellingen → App-regels op de regel van explorer.exe zowel Tabbladen als Automatisch groeperen aan." />
 
 Voldoet een nieuw venster aan een [regel voor meerdere apps](./rules.md), dan komt het in de opgegeven groep. Voor de overige vensters geldt de instelling voor automatisch groeperen van de app.
 

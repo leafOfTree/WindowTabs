@@ -4,7 +4,7 @@
 2. Apri una seconda finestra di Esplora file. La nuova scheda si aggiunge al gruppo esistente.
 3. Per tornare ad aprire le nuove finestre separatamente, disattiva la stessa opzione.
 
-<RuleSettings mode="auto" page="Regole delle app" :labels='["Nome", "Schede", "Raggruppamento automatico"]' caption="In Impostazioni → Regole delle app, seleziona entrambe le caselle sulla riga explorer.exe." />
+<GuideScreenshot kind="auto" caption="Interfaccia in inglese. In Impostazioni → Regole delle app, seleziona entrambe le caselle sulla riga explorer.exe." />
 
 Se una nuova finestra soddisfa una [regola tra app](./rules.md), entra nel gruppo indicato. Per le altre vale l’impostazione di raggruppamento automatico dell’app.
 

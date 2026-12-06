@@ -4,6 +4,8 @@
 2. Arrastra una pestaña a la barra de otra fila para incorporarla a ese grupo, o a **Nuevo grupo** para crear uno. Para unir dos grupos completos, arrastra una zona vacía de una fila sobre la otra.
 3. Revisa la distribución y pulsa **Guardar**. En ese momento las ventanas del escritorio cambian de grupo.
 
+<GuideScreenshot kind="edit" caption="Interfaz en inglés. Cada fila es un grupo y cada pestaña de la fila representa una ventana." />
+
 <GuideDiagram kind="edit" caption="Suelta la pestaña resaltada en el hueco marcado de la otra barra." />
 
 <GuideDiagram kind="merge-rows" caption="Arrastra el espacio vacío a la derecha de A y B hasta la fila de C y D. Al soltar, las cuatro pestañas quedan juntas." />

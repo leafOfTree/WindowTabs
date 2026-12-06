@@ -1,10 +1,10 @@
 # Agrupa ventanas de distintas aplicaciones con una regla
 
 1. Abre **Configuración → Reglas de aplicaciones → Grupos entre aplicaciones**. Crea un grupo y añade las aplicaciones que usas para la misma tarea.
-2. Si solo necesitas algunas de sus ventanas, abre el menú de la aplicación en la fila del grupo. Elige una condición por título, clase de ventana o línea de comandos.
-3. Abre una ventana que cumpla la condición y comprueba que se incorpore al grupo. Si has elegido un título, abre también una ventana con otro título. Debería quedar fuera.
+2. Para incluir solo algunas ventanas, haz clic en la aplicación del grupo y elige una condición: **Título de la ventana…**, **Línea de comandos…**, **Clase de ventana…**, **Título de la pestaña…**.
+3. Al cambiar la regla, también se vuelven a agrupar las ventanas que la aplicación ya tiene abiertas. Abre una ventana que cumpla la condición y comprueba que se incorpore al grupo. Si has elegido un título, abre también una ventana con otro título. Debería quedar fuera.
 
-<RuleSettings mode="cross" page="Reglas de aplicaciones" :labels='["Grupos entre aplicaciones", "Añadir grupo", "Título de la ventana", "Clase de ventana", "Línea de comandos"]' caption="Elige Añadir grupo y pulsa + en su fila para añadir aplicaciones. Haz clic en una aplicación de la fila para elegir qué ventanas incluir." />
+<GuideScreenshot kind="cross" caption="Interfaz en inglés. Elige Añadir grupo y pulsa + en su fila para añadir aplicaciones. Haz clic en una aplicación de la fila para elegir qué ventanas incluir." />
 
 <GuideDiagram kind="rule" caption="La regla por título reúne las dos ventanas de Atlas. La ventana Notes queda fuera." />
 

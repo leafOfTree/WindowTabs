@@ -1,10 +1,10 @@
 # Raggruppa app diverse con una regola
 
 1. Apri **Impostazioni → Regole delle app → Gruppi tra app**. Crea un gruppo e aggiungi le app che usi per la stessa attività.
-2. Per includere solo alcune finestre, fai clic sull’app nella riga del gruppo e imposta una condizione sul titolo, sulla classe della finestra o sulla riga di comando.
-3. Apri una finestra che soddisfa la condizione e controlla che la scheda entri nel gruppo. Per una regola sul titolo, prova anche una finestra con un altro titolo: dovrebbe rimanere separata.
+2. Per includere solo alcune finestre, fai clic sull’app nel gruppo e scegli una condizione: **Titolo della finestra…**, **Riga di comando…**, **Classe della finestra…**, **Titolo della scheda…**.
+3. Quando modifichi la regola, vengono raggruppate di nuovo anche le finestre già aperte dell’app. Apri una finestra che soddisfa la condizione e controlla che la scheda entri nel gruppo. Per una regola sul titolo, prova anche una finestra con un altro titolo: dovrebbe rimanere separata.
 
-<RuleSettings mode="cross" page="Regole delle app" :labels='["Gruppi tra app", "Aggiungi gruppo", "Titolo della finestra", "Classe della finestra", "Riga di comando"]' caption="Scegli Aggiungi gruppo e usa + sulla riga per aggiungere le app. Fai clic su un’app per scegliere quali finestre includere." />
+<GuideScreenshot kind="cross" caption="Interfaccia in inglese. Scegli Aggiungi gruppo e usa + sulla riga per aggiungere le app. Fai clic su un’app per scegliere quali finestre includere." />
 
 <GuideDiagram kind="rule" caption="La condizione sul titolo Atlas riunisce entrambe le finestre Atlas. Notes rimane fuori dal gruppo." />
 

@@ -4,6 +4,8 @@
 2. Trascina una scheda sulla barra di un’altra riga o su **Nuovo gruppo**. Per unire due gruppi interi, trascina una zona vuota della prima riga sulla seconda.
 3. Controlla la disposizione e fai clic su **Salva** per applicarla alle finestre del desktop.
 
+<GuideScreenshot kind="edit" caption="Interfaccia in inglese. Ogni riga è un gruppo e ogni scheda nella riga rappresenta una finestra." />
+
 <GuideDiagram kind="edit" caption="Rilascia la scheda evidenziata nello spazio indicato sull’altra barra." />
 
 <GuideDiagram kind="merge-rows" caption="Trascina lo spazio libero a destra di A e B sulla riga di C e D per riunire le quattro schede." />

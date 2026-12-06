@@ -4,7 +4,7 @@
 2. Mở thêm một cửa sổ File Explorer. Thẻ mới sẽ xuất hiện trong nhóm đang có.
 3. Khi muốn dừng tự động thêm cửa sổ, tắt tùy chọn đó trong menu của thẻ.
 
-<RuleSettings mode="auto" page="Quy tắc ứng dụng" :labels='["Tên", "Thẻ", "Tự động nhóm"]' caption="Trong Cài đặt → Quy tắc ứng dụng, chọn Thẻ và Tự động nhóm ở hàng explorer.exe." />
+<GuideScreenshot kind="auto" caption="Giao diện tiếng Anh. Trong Cài đặt → Quy tắc ứng dụng, chọn Thẻ và Tự động nhóm ở hàng explorer.exe." />
 
 Nếu cửa sổ mới khớp với [quy tắc nhóm nhiều ứng dụng](./rules.md), nó sẽ vào nhóm đã chỉ định. Các cửa sổ còn lại dùng thiết lập tự động nhóm của ứng dụng.
 

@@ -22,6 +22,8 @@ Pour choisir le style, ouvrez **Paramètres → Apparence**. Pour changer la cou
 
 Pour choisir quand la barre se masque, ouvrez **Paramètres → Général → Masquer automatiquement les onglets**.
 
+Pour modifier ce réglage pour un seul groupe, faites un clic droit sur un de ses onglets WindowTabs et choisissez **Masquer automatiquement les onglets**.
+
 <GuideDiagram kind="reveal" caption="Placez le pointeur au bord où se trouvait la barre pour la faire réapparaître." />
 
 ## La barre reste invisible ? {#troubleshooting}

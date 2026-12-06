@@ -4,7 +4,7 @@
 2. Öffne ein weiteres Explorer-Fenster. Es erscheint als neuer Tab in derselben Gruppe.
 3. Sollen neue Fenster wieder einzeln bleiben, schalte die Option im selben Menü aus.
 
-<RuleSettings mode="auto" page="Anwendungsregeln" :labels='["Name", "Tabs", "Automatische Gruppierung"]' caption="Setze unter Einstellungen → Anwendungsregeln in der Zeile explorer.exe bei beiden Optionen ein Häkchen." />
+<GuideScreenshot kind="auto" caption="Englische Oberfläche. Setze unter Einstellungen → Anwendungsregeln in der Zeile explorer.exe bei beiden Optionen ein Häkchen." />
 
 Passt ein neues Fenster zu einer [appübergreifenden Regel](./rules.md), kommt es in die dort festgelegte Gruppe. Für die übrigen Fenster gilt die automatische Gruppierung der App.
 

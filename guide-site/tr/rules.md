@@ -1,10 +1,10 @@
 # Farklı uygulamaları kuralla gruplayın
 
 1. **Ayarlar → Uygulama kuralları → Uygulamalar arası gruplar** bölümünü açın. Bir grup oluşturup aynı iş için kullandığınız uygulamaları ekleyin.
-2. Yalnızca belirli pencereler gruba katılacaksa grubun satırındaki uygulamaya tıklayın. Pencere başlığı, pencere sınıfı veya komut satırı için koşul belirleyin.
-3. Koşulu karşılayan bir pencere açıp sekmesini kontrol edin. Başlık koşulu kullanıyorsanız farklı başlıklı bir pencere de açın. Bu pencere grubun dışında kalmalıdır.
+2. Yalnızca belirli pencereleri almak için gruptaki uygulamaya tıklayıp bir koşul seçin: **Pencere başlığı…**, **Komut satırı…**, **Pencere sınıfı…**, **Sekme başlığı…**.
+3. Kuralı değiştirdiğinizde uygulamanın açık pencereleri de yeniden gruplandırılır. Koşulu karşılayan bir pencere açıp sekmesini kontrol edin. Başlık koşulu kullanıyorsanız farklı başlıklı bir pencere de açın. Bu pencere grubun dışında kalmalıdır.
 
-<RuleSettings mode="cross" page="Uygulama kuralları" :labels='["Uygulamalar arası gruplar", "Grup ekle", "Pencere başlığı", "Pencere sınıfı", "Komut satırı"]' caption="Grup ekle seçeneğiyle bir grup oluşturun. Satırdaki + ile uygulama ekleyin. Hangi pencerelerin katılacağını belirlemek için uygulamaya tıklayın." />
+<GuideScreenshot kind="cross" caption="Arayüz İngilizcedir. Grup ekle seçeneğiyle bir grup oluşturun. Satırdaki + ile uygulama ekleyin. Hangi pencerelerin katılacağını belirlemek için uygulamaya tıklayın." />
 
 <GuideDiagram kind="rule" caption="Atlas başlık koşulu iki Atlas penceresini bir araya getirir. Notes penceresi dışarıda kalır." />
 

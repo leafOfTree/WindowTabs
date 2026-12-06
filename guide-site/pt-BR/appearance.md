@@ -22,6 +22,8 @@ Escolha o estilo em **Configurações → Aparência**. Para mudar a cor de uma 
 
 Em **Configurações → Geral → Ocultar abas automaticamente**, escolha quando a barra deve sumir.
 
+Para mudar essa opção em apenas um grupo, clique com o botão direito em uma das abas do WindowTabs nesse grupo e escolha **Ocultar abas automaticamente**.
+
 <GuideDiagram kind="reveal" caption="Passe o ponteiro sobre a borda onde a barra costuma ficar para exibi-la novamente." />
 
 ## A barra não aparece? {#troubleshooting}

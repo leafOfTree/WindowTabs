@@ -1,10 +1,10 @@
 # Regrouper plusieurs applications par règle
 
 1. Ouvrez **Paramètres → Règles des applications → Groupes multi-applications**. Créez un groupe et ajoutez les applications que vous utilisez ensemble.
-2. Si seules certaines fenêtres doivent le rejoindre, cliquez sur l’application dans la ligne du groupe. Choisissez une condition de titre, de classe de fenêtre ou de ligne de commande.
-3. Ouvrez une fenêtre qui remplit la condition et vérifiez son onglet. Pour une condition de titre, ouvrez aussi une fenêtre portant un autre titre : elle devrait rester à part.
+2. Pour inclure certaines fenêtres seulement, cliquez sur l’application dans le groupe et choisissez un critère: **Titre de la fenêtre…**, **Ligne de commande…**, **Classe de fenêtre…**, **Titre de l’onglet…**.
+3. Une modification de la règle regroupe aussi les fenêtres déjà ouvertes de cette application. Ouvrez une fenêtre qui remplit la condition et vérifiez son onglet. Pour une condition de titre, ouvrez aussi une fenêtre portant un autre titre : elle devrait rester à part.
 
-<RuleSettings mode="cross" page="Règles des applications" :labels='["Groupes multi-applications", "Ajouter un groupe", "Titre de la fenêtre", "Classe de fenêtre", "Ligne de commande"]' caption="Choisissez Ajouter un groupe, puis utilisez + sur sa ligne pour ajouter des applications. Cliquez sur une application pour choisir les fenêtres à inclure." />
+<GuideScreenshot kind="cross" caption="Interface en anglais. Choisissez Ajouter un groupe, puis utilisez + sur sa ligne pour ajouter des applications. Cliquez sur une application pour choisir les fenêtres à inclure." />
 
 <GuideDiagram kind="rule" caption="Une condition sur le titre Atlas réunit les deux fenêtres Atlas. Notes reste à part." />
 

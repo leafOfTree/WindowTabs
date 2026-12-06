@@ -3,10 +3,10 @@
 Set a rule so windows from different apps join the same group.
 
 1. Open **Settings → App rules → Groups across apps**. Create a group and add the apps you want to collect.
-2. If only some windows belong there, open the app’s menu in the group and set a title, window class or command-line condition.
-3. Open a matching window and check its tab. If your rule matches a title, open a window with a title that doesn’t match. It should stay outside the group.
+2. To match only some windows, click the app in its group and choose a condition: **Window title…**, **Command line…**, **Window class…**, **Tab title…**.
+3. Changing a rule also regroups windows of that app that are already open. Open a matching window and check its tab. If your rule matches a title, open a window with a title that doesn’t match. It should stay outside the group.
 
-<RuleSettings mode="cross" page="App rules" :labels='["Groups across apps", "Add group", "Window title", "Window class", "Command line"]' caption="Choose Add group, then use + in the group row to add apps. Click an app in the row to choose which of its windows to include." />
+<GuideScreenshot kind="cross" caption="Choose Add group, then use + in the group row to add apps. Click an app in the row to choose which of its windows to include." />
 
 <GuideDiagram kind="rule" caption="A title condition for Atlas collects both Atlas windows. Notes stays outside the group." />
 

@@ -4,6 +4,8 @@
 2. Arraste uma aba para a barra de outra linha ou para **Novo grupo**. Para juntar dois grupos inteiros, arraste uma área vazia da primeira linha até a segunda.
 3. Confira a distribuição e clique em **Salvar** para aplicá-la às janelas da área de trabalho.
 
+<GuideScreenshot kind="edit" caption="Interface em inglês. Cada linha é um grupo, e cada aba da linha representa uma janela." />
+
 <GuideDiagram kind="edit" caption="Solte a aba destacada no espaço indicado na outra barra." />
 
 <GuideDiagram kind="merge-rows" caption="Arraste o espaço vazio à direita de A e B para a linha de C e D. As quatro abas passam a formar um grupo." />

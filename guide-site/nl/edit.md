@@ -4,6 +4,8 @@
 2. Sleep een tabblad naar de balk van een andere rij of naar **Nieuwe groep**. Wil je twee hele groepen samenvoegen, sleep dan een leeg gedeelte van de eerste rij naar de tweede.
 3. Controleer de indeling en klik op **Opslaan**. De vensters op je bureaublad nemen de nieuwe indeling over.
 
+<GuideScreenshot kind="edit" caption="Engelstalige interface. Elke rij is een groep. Elk tabblad in de rij staat voor één venster." />
+
 <GuideDiagram kind="edit" caption="Laat het gemarkeerde tabblad los in de aangegeven ruimte op de andere balk." />
 
 <GuideDiagram kind="merge-rows" caption="Sleep het lege gedeelte rechts van A en B naar de rij van C en D. De vier tabbladen vormen nu één groep." />

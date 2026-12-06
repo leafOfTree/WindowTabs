@@ -4,6 +4,8 @@
 2. Kéo thẻ đến thanh thẻ của hàng khác để chuyển nhóm, hoặc đến **Nhóm mới** để tạo nhóm. Để gộp hai nhóm, kéo phần trống của một hàng đến hàng còn lại.
 3. Kiểm tra các hàng rồi chọn **Lưu**. Lúc này các cửa sổ trên màn hình mới chuyển đến nhóm mới.
 
+<GuideScreenshot kind="edit" caption="Giao diện tiếng Anh. Mỗi hàng là một nhóm. Mỗi thẻ trong hàng tương ứng với một cửa sổ." />
+
 <GuideDiagram kind="edit" caption="Thả thẻ đang kéo vào vị trí được đánh dấu trên thanh thẻ của hàng khác." />
 
 <GuideDiagram kind="merge-rows" caption="Giữ phần trống bên phải A và B, kéo đến hàng có C và D rồi thả. Cả A và B sẽ nhập vào nhóm đó." />

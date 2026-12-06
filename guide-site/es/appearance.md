@@ -22,6 +22,8 @@ Elige el estilo en **Configuración → Apariencia**. Para cambiar una pestaña 
 
 Para elegir cuándo se oculta la barra, abre **Configuración → General → Ocultar pestañas automáticamente**.
 
+Para cambiarlo solo en un grupo, haz clic derecho en una de sus pestañas de WindowTabs y elige **Ocultar pestañas automáticamente**.
+
 <GuideDiagram kind="reveal" caption="Acerca el puntero al borde donde estaba la barra para que vuelva a aparecer." />
 
 ## ¿No ves la barra? {#troubleshooting}

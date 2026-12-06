@@ -4,7 +4,7 @@
 2. Ouvrez une autre fenêtre de l’Explorateur. Son onglet rejoint le premier.
 3. Pour ouvrir à nouveau les fenêtres séparément, désactivez la même option.
 
-<RuleSettings mode="auto" page="Règles des applications" :labels='["Nom", "Onglets", "Regroupement automatique"]' caption="Dans Paramètres → Règles des applications, cochez les deux cases sur la ligne explorer.exe." />
+<GuideScreenshot kind="auto" caption="Interface en anglais. Dans Paramètres → Règles des applications, cochez les deux cases sur la ligne explorer.exe." />
 
 Si une nouvelle fenêtre correspond à une [règle multi-applications](./rules.md), elle rejoint le groupe prévu. Les autres fenêtres suivent le réglage de regroupement automatique de l’application.
 

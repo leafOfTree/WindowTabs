@@ -22,6 +22,8 @@ Pilih gaya di **Pengaturan → Tampilan**. Untuk mengubah warna satu tab, klik k
 
 Buka **Pengaturan → Umum → Sembunyikan tab secara otomatis** untuk memilih kapan bilah disembunyikan.
 
+Untuk mengubahnya hanya pada satu grup, klik kanan salah satu tab WindowTabs di grup tersebut, lalu pilih **Sembunyikan tab secara otomatis**.
+
 <GuideDiagram kind="reveal" caption="Arahkan penunjuk ke tepi tempat bilah biasanya berada untuk memunculkannya kembali." />
 
 ## Bilah tab tidak terlihat? {#troubleshooting}

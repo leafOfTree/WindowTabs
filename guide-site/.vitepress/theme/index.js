@@ -2,7 +2,7 @@ import DefaultTheme from 'vitepress/theme'
 import { onMounted, onUnmounted } from 'vue'
 import ProductDemo from './ProductDemo.vue'
 import GuideDiagram from './GuideDiagram.vue'
-import RuleSettings from './RuleSettings.vue'
+import GuideScreenshot from './GuideScreenshot.vue'
 import './style.css'
 
 export default {
@@ -25,6 +25,6 @@ export default {
   enhanceApp({ app }) {
     app.component('ProductDemo', ProductDemo)
     app.component('GuideDiagram', GuideDiagram)
-    app.component('RuleSettings', RuleSettings)
+    app.component('GuideScreenshot', GuideScreenshot)
   }
 }

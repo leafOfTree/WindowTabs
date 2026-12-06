@@ -4,7 +4,7 @@
 2. Buka jendela File Explorer lain. Tab baru akan bergabung dengan grup yang sudah ada.
 3. Agar jendela berikutnya kembali terbuka secara terpisah, nonaktifkan opsi yang sama.
 
-<RuleSettings mode="auto" page="Aturan aplikasi" :labels='["Nama", "Tab", "Pengelompokan otomatis"]' caption="Di Pengaturan → Aturan aplikasi, centang Tab dan Pengelompokan otomatis pada baris explorer.exe." />
+<GuideScreenshot kind="auto" caption="Antarmuka berbahasa Inggris. Di Pengaturan → Aturan aplikasi, centang Tab dan Pengelompokan otomatis pada baris explorer.exe." />
 
 Jika jendela baru cocok dengan [aturan lintas aplikasi](./rules.md), jendela itu masuk ke grup yang ditentukan. Jendela lainnya mengikuti pengaturan pengelompokan otomatis aplikasi.
 

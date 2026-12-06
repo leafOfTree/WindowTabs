@@ -22,6 +22,8 @@ Kies een stijl onder **Instellingen → Vormgeving**. Om één tabblad een kleur
 
 Onder **Instellingen → Algemeen → Tabbladen automatisch verbergen** kies je wanneer de balk verdwijnt.
 
+Wil je dit voor één groep instellen? Klik met de rechtermuisknop op een WindowTabs-tabblad in die groep en kies **Tabbladen automatisch verbergen**.
+
 <GuideDiagram kind="reveal" caption="Beweeg de aanwijzer naar de rand waar de balk zat om hem weer te zien." />
 
 ## Zie je de balk niet? {#troubleshooting}

@@ -4,6 +4,8 @@
 2. Przeciągnij kartę na pasek innego wiersza lub na **Nowa grupa**. Aby połączyć dwie całe grupy, przeciągnij pusty fragment pierwszego wiersza na drugi.
 3. Sprawdź układ i kliknij **Zapisz**, aby zastosować go do okien na pulpicie.
 
+<GuideScreenshot kind="edit" caption="Interfejs w języku angielskim. Każdy wiersz to grupa, a każda karta w wierszu odpowiada jednemu oknu." />
+
 <GuideDiagram kind="edit" caption="Upuść wyróżnioną kartę we wskazanym miejscu na drugim pasku." />
 
 <GuideDiagram kind="merge-rows" caption="Przeciągnij puste miejsce po prawej stronie A i B na wiersz C i D. Wszystkie cztery karty znajdą się w jednej grupie." />

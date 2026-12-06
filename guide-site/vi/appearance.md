@@ -22,6 +22,8 @@ Chọn kiểu thẻ trong **Cài đặt → Giao diện**. Để đổi màu m�
 
 Để chọn khi nào thanh thẻ ẩn đi, mở **Cài đặt → Chung → Tự động ẩn thẻ**.
 
+Để đổi riêng cho một nhóm, nhấp chuột phải vào một thẻ WindowTabs trong nhóm đó rồi chọn **Tự động ẩn thẻ**.
+
 <GuideDiagram kind="reveal" caption="Di chuột đến cạnh cửa sổ nơi thường có thanh thẻ để hiện lại các thẻ." />
 
 ## Không thấy thanh thẻ? {#troubleshooting}

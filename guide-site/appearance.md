@@ -26,6 +26,8 @@ For an individual tab, open **Tab color** in its context menu. You can remember 
 
 To change when tabs hide, open **Settings → General → Auto-hide tabs**.
 
+To change this for just one group, right-click a WindowTabs tab in that group and choose **Auto-hide tabs**.
+
 <GuideDiagram kind="reveal" caption="With auto-hide enabled, move the pointer to the window edge where the bar normally sits to reveal it." />
 
 ## Can’t see the tab bar? {#troubleshooting}

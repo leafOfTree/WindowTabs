@@ -22,6 +22,8 @@ Wybierz styl w **Ustawienia → Wygląd**. Aby zmienić kolor pojedynczej karty,
 
 W **Ustawienia → Ogólne → Automatycznie ukrywaj karty** wybierz, kiedy pasek ma znikać.
 
+Aby zmienić to ustawienie tylko dla jednej grupy, kliknij prawym przyciskiem myszy jedną z jej kart WindowTabs i wybierz **Automatycznie ukrywaj karty**.
+
 <GuideDiagram kind="reveal" caption="Najedź na krawędź, przy której znajdował się pasek, aby ponownie go wyświetlić." />
 
 ## Nie widać paska kart? {#troubleshooting}

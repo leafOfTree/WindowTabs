@@ -1,10 +1,10 @@
 # Agrupe aplicativos diferentes por regra
 
 1. Abra **Configurações → Regras de aplicativos → Grupos entre aplicativos**. Crie um grupo e adicione os aplicativos que você usa na mesma tarefa.
-2. Para incluir apenas algumas janelas, clique no aplicativo na linha do grupo e escolha uma condição por título, classe da janela ou linha de comando.
-3. Abra uma janela que atenda à condição e veja se ela entra no grupo. Para testar uma regra de título, abra também uma janela com outro título. Ela deve ficar fora do grupo.
+2. Para incluir apenas algumas janelas, clique no aplicativo dentro do grupo e escolha uma condição: **Título da janela…**, **Linha de comando…**, **Classe da janela…**, **Título da aba…**.
+3. Ao alterar a regra, as janelas do aplicativo que já estão abertas também são reagrupadas. Abra uma janela que atenda à condição e veja se ela entra no grupo. Para testar uma regra de título, abra também uma janela com outro título. Ela deve ficar fora do grupo.
 
-<RuleSettings mode="cross" page="Regras de aplicativos" :labels='["Grupos entre aplicativos", "Adicionar grupo", "Título da janela", "Classe da janela", "Linha de comando"]' caption="Escolha Adicionar grupo e use o + na linha para incluir aplicativos. Clique em um deles para escolher quais janelas incluir." />
+<GuideScreenshot kind="cross" caption="Interface em inglês. Escolha Adicionar grupo e use o + na linha para incluir aplicativos. Clique em um deles para escolher quais janelas incluir." />
 
 <GuideDiagram kind="rule" caption="A condição de título Atlas reúne as duas janelas Atlas. A janela Notes permanece separada." />
 

@@ -22,6 +22,8 @@ Sekmenin menüsünde **Yalnızca simgeleri göster** seçeneğini işaretleyin. 
 
 Çubuğun ne zaman gizleneceğini **Ayarlar → Genel → Sekmeleri otomatik gizle** bölümünde belirleyin.
 
+Bu ayarı yalnızca bir grup için değiştirmek isterseniz o gruptaki bir WindowTabs sekmesine sağ tıklayıp **Sekmeleri otomatik gizle** seçeneğini seçin.
+
 <GuideDiagram kind="reveal" caption="Çubuğun yeniden görünmesi için imleci genellikle bulunduğu kenara getirin." />
 
 ## Sekme çubuğu görünmüyor mu? {#troubleshooting}
