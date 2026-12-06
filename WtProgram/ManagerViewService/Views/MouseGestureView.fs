@@ -1521,7 +1521,8 @@ type MouseGestureEditor() as this =
         g.DrawEllipse(ringPen,cx-r,cy-r,2.0f*r,2.0f*r)
         let tip = float32(m 32)
         let wing = float32(m 4)
-        g.DrawLine(ringPen,cx+r,cy,tip,cy)
+        use shaft = GestureGlyph.strokePen accent (float32(Dpi.currentFactor())*GestureGlyph.cell.line)
+        g.DrawLine(shaft,cx+r,cy,tip,cy)
         g.DrawLines(ringPen,[|PointF(tip-wing,cy-wing);PointF(tip,cy);PointF(tip-wing,cy+wing)|])
         GestureUi.text g (tr Strings.MouseGestures.legend) small (Rectangle(m 40,legend,max 0 (this.Width-m 40),m 20)) p.muted
         GestureUi.text g (tr Strings.MouseGestures.holdToDrag) small (Rectangle(m 40,legend+m 22,max 0 (this.Width-m 40),m 20)) p.muted
