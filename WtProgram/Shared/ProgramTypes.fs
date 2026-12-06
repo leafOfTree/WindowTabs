@@ -71,12 +71,8 @@ type SettingsRec = {
     /// Draws the stroke line on screen while drawing a gesture.
     showGestureTrail: bool
     mouseGestures: MouseGestureTable
-    /// Scroll along outer screen edges to trigger an action.
-    enableEdgeScroll: bool
-    /// Rest pointer in outer screen corners to trigger an action.
-    enableHotCorners: bool
-    /// Dwell delay in milliseconds before a hot corner fires.
     freehandSimilarity: int
+    /// Dwell delay in milliseconds before a hot corner fires.
     hotCornerDelay: int
     mouseTriggers: MouseTriggerTable
     combineIconsInTaskbar: bool

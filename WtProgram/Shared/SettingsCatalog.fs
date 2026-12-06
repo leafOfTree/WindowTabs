@@ -107,8 +107,6 @@ module SettingsCatalog =
         { id="mouse-gestures"; page=MouseGestureSettings; text=Strings.Settings.mouseGestures; binding=Toggle("enableMouseGestures",false,false) }
         { id="gesture-hint"; page=MouseGestureSettings; text=Strings.Settings.gestureHint; binding=Toggle("showGestureHint",true,true) }
         { id="gesture-trail"; page=MouseGestureSettings; text=Strings.Settings.gestureTrail; binding=Toggle("showGestureTrail",true,true) }
-        { id="edge-scroll"; page=MouseGestureSettings; text=Strings.Settings.edgeScroll; binding=Toggle("enableEdgeScroll",false,false) }
-        { id="hot-corners"; page=MouseGestureSettings; text=Strings.Settings.hotCorners; binding=Toggle("enableHotCorners",false,false) }
         { id="freehandSimilarity"; page=MouseGestureSettings; text=Strings.Settings.freehandSimilarity; binding=Number(freehandSimilarityRange) }
         { id="hotCornerDelay"; page=MouseGestureSettings; text=Strings.Settings.hotCornerDelay; binding=Number(hotCornerDelayRange) }
         { id="tabTextColor"; page=AppearanceSettings; text=Strings.Settings.tabTextColor; binding=Colour }
@@ -193,7 +191,7 @@ module SettingsCatalog =
         | "number-leader" | "leader-keys" -> Some "enable-number-leader"
         | "show-tabs-on-switch" -> Some "auto-hide-tabs"
         | "group-windows-in-the-switcher" -> Some "use-windowtabs-for-alt-tab"
-        | "hotCornerDelay" -> Some "hot-corners"
+        | "hotCornerDelay" -> Some "add-screen-gesture"
         | _ -> None
     let toggleKey id = match (find id).binding with Toggle(key,_,_) -> key | _ -> invalidArg "id" "Not a toggle"
     /// Every toggle's value on a fresh install. A reset writes these: a missing toggle in an

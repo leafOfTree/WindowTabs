@@ -197,8 +197,6 @@ type Settings(isStandAlone, ?saveDelay:int) as this =
                         showGestureHint = settingsJson.getBool("showGestureHint").def(SettingsCatalog.toggleDefault "showGestureHint" hasExistingSettings)
                         showGestureTrail = settingsJson.getBool("showGestureTrail").def(SettingsCatalog.toggleDefault "showGestureTrail" hasExistingSettings)
                         mouseGestures = MouseGestures.readTable settingsJson.["mouseGestures"]
-                        enableEdgeScroll = settingsJson.getBool("enableEdgeScroll").def(SettingsCatalog.toggleDefault "enableEdgeScroll" hasExistingSettings)
-                        enableHotCorners = settingsJson.getBool("enableHotCorners").def(SettingsCatalog.toggleDefault "enableHotCorners" hasExistingSettings)
                         freehandSimilarity = settingsJson.getInt32("freehandSimilarity").def(SettingsCatalog.freehandSimilarityDefault) |> between SettingsCatalog.freehandSimilarityRange
                         hotCornerDelay = settingsJson.getInt32("hotCornerDelay").def(SettingsCatalog.hotCornerDelayDefault) |> between SettingsCatalog.hotCornerDelayRange
                         mouseTriggers = MouseTriggers.read settingsJson.["mouseTriggers"]
@@ -317,8 +315,6 @@ type Settings(isStandAlone, ?saveDelay:int) as this =
             settingsJson.setBool("showGestureHint", settings.showGestureHint)
             settingsJson.setBool("showGestureTrail", settings.showGestureTrail)
             settingsJson.["mouseGestures"] <- MouseGestures.writeTable settings.mouseGestures
-            settingsJson.setBool("enableEdgeScroll", settings.enableEdgeScroll)
-            settingsJson.setBool("enableHotCorners", settings.enableHotCorners)
             settingsJson.setInt32("freehandSimilarity", settings.freehandSimilarity)
             settingsJson.setInt32("hotCornerDelay", settings.hotCornerDelay)
             settingsJson.["mouseTriggers"] <- MouseTriggers.write settings.mouseTriggers

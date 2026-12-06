@@ -154,7 +154,6 @@ type private ScreenGesturePicker(width:int, initial:ScreenGestureSlot option) as
     let ways = group()
     let monitor = new TableLayoutPanel(ColumnCount=3,RowCount=3,Size=Size(width,Dpi.scale 116),Padding=Padding(Dpi.scale 5),
                                        Margin=Padding(0,Dpi.scale 2,0,Dpi.scale 6))
-    let notice = new Label(AutoSize=true,Tag="muted",UseMnemonic=false,MaximumSize=Size(width,0),Margin=Padding.Empty)
     let mutable selectedEdge = initial |> Option.bind(function EdgeWheel(e,_) -> Some e | _ -> None)
     let mutable selectedCorner = initial |> Option.bind(function HotCorner c -> Some c | _ -> None)
     let locations = [
@@ -187,9 +186,6 @@ type private ScreenGesturePicker(width:int, initial:ScreenGestureSlot option) as
             button.Visible <- visible
             button.Kind <- if selected then SettingsButtonKind.Primary else SettingsButtonKind.Subtle
         ways.Visible <- not corner.Checked
-        let key,hint = if corner.Checked then "enableHotCorners",Strings.MouseGestures.cornersDisabled else "enableEdgeScroll",Strings.MouseGestures.edgeDisabled
-        notice.Text <- tr hint
-        notice.Visible <- not (unbox<bool>(Services.settings.getValue key))
         changed.Trigger()
     do
         for _ in 1..3 do
@@ -204,7 +200,7 @@ type private ScreenGesturePicker(width:int, initial:ScreenGestureSlot option) as
         let types = group()
         types.Controls.AddRange [|edge;corner|]
         ways.Controls.AddRange [|up;down|]
-        for control in [types :> Control;monitor :> Control;ways :> Control;notice :> Control] do this.Controls.Add control
+        for control in [types :> Control;monitor :> Control;ways :> Control] do this.Controls.Add control
         for position,button in targets do
             button.Click.Add(fun _ ->
                 match position with
@@ -1672,38 +1668,11 @@ type MouseGestureView() =
         SettingsBindings.toggleRow card "mouse-gestures"
         SettingsBindings.numberRow card "freehandSimilarity" |> ignore
         SettingsUi.add card editor
-        let help = [Strings.Settings.edgeScroll;Strings.Settings.hotCorners] |> List.map(fun text -> tr text.description) |> String.concat Environment.NewLine
-        let screenCard = SettingsUi.sectionCardWithHelp table (tr Strings.MouseGestures.screenGestures) help
-        let toggle id =
-            let control = SettingsBindings.settingToggle (SettingsCatalog.toggleKey id)
-            let text = (SettingsCatalog.find id).text
-            control.Name <- id
-            control.AccessibleName <- tr text.caption
-            control.AccessibleDescription <- tr text.description
-            control
-        let edge = toggle "edge-scroll"
-        SettingsUi.row screenCard (tr Strings.MouseGestures.edgeWheel) "" edge
-        let corner = toggle "hot-corners"
         let delay = SettingsBindings.number "hotCornerDelay"
-        let delayText = (SettingsCatalog.find "hotCornerDelay").text
-        delay.Name <- "hotCornerDelay"
-        delay.AccessibleName <- tr delayText.caption
-        delay.AccessibleDescription <- tr delayText.description
-        let cornerRow = SettingsUi.rowControl screenCard (tr Strings.MouseGestures.cornerDwell) "" corner
-        let timing = new SettingsRow(ColumnCount=2,RowCount=1,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,
-                                     Anchor=AnchorStyles.Right,Margin=Padding(0,0,Dpi.scale 12,0))
-        let label = new Label(Text=tr Strings.MouseGestures.dwellTime,AutoSize=true,UseMnemonic=false,Tag="muted",
-                              Anchor=AnchorStyles.Left,Margin=Padding(0,0,Dpi.scale 6,0))
-        delay.Margin <- Padding.Empty
-        timing.Controls.Add(label,0,0)
-        timing.Controls.Add(delay,1,0)
-        cornerRow.ColumnCount <- 3
-        cornerRow.ColumnStyles.Add(ColumnStyle(SizeType.AutoSize)) |> ignore
-        cornerRow.SetColumn(corner,2)
-        cornerRow.Controls.Add(timing,1,0)
-        let syncDelay() = timing.Collapsed <- not corner.Checked
-        corner.CheckedChanged.Add(fun _ -> syncDelay())
-        syncDelay()
+        let delayRow = SettingsUi.settingRowWithHelp card "hotCornerDelay" "" (Some(tr Strings.Settings.hotCornerDelay.description)) delay
+        let syncDelay (bindings:MouseTriggerTable) = delayRow.Collapsed <- bindings.corners.IsEmpty
+        SettingsBindings.follow delay "mouseTriggers" (fun value -> syncDelay (unbox value))
+        syncDelay (ScreenGestureSettings.table())
         // The editor fills remaining room when extra sections are collapsed; never shrinks below its own content.
         let fit _ =
             let page = panel :?> SettingsPage

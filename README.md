@@ -113,8 +113,8 @@ right-drag asks, and **Ctrl + Z** in Explorer undoes it.
   While drawing, a live trail and pointer hint show your stroke. A right click without
   dragging still opens the app's menu. Under **Everywhere → Add screen gesture**, pick an outer
   edge and scroll direction or a hot corner, then choose its action. These bindings appear
-  under **Everywhere**. Enable **Screen edge scroll** or **Screen corners** on the Gestures
-  page to activate them. The corner delay is set on the same page.
+  under **Everywhere** and take effect when saved. Removing the last binding of either
+  kind turns that kind off. The corner delay appears once a hot corner is configured.
 - **Custom programs and commands:** under **Settings → Shortcuts**, add apps, scripts or URIs
   to launch directly from a global shortcut, the command palette or a gesture — useful for
   common apps as well as linking external tools such as Windows Snipping Tool (`Win + Shift + S`

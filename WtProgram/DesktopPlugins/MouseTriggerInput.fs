@@ -4,10 +4,8 @@ open System.Drawing
 open System.Windows.Forms
 
 /// Handles screen edge scrolling (from the low-level mouse wheel hook) and outer screen corner
-/// dwell triggers (from a lightweight 50ms main-STA timer, only active when enabled).
+/// dwell triggers (from a lightweight 50ms main-STA timer, only active while a corner has an action).
 type MouseTriggerInput() =
-    let mutable edgeScrollEnabled = Services.settings.getValue("enableEdgeScroll") :?> bool
-    let mutable hotCornersEnabled = Services.settings.getValue("enableHotCorners") :?> bool
     let mutable hotCornerDelay = Services.settings.getValue("hotCornerDelay") :?> int
     let mutable table = Services.settings.getValue("mouseTriggers") :?> MouseTriggerTable
     let tracker = HotCornerTracker()
@@ -15,14 +13,12 @@ type MouseTriggerInput() =
     let cornerTimer = new Timer(Interval=50)
     let post action = (InvokerService.invoker :> IDispatcher).Post action
     let syncTimer() =
-        if hotCornersEnabled && not table.corners.IsEmpty then
+        if not table.corners.IsEmpty then
             if not cornerTimer.Enabled then cornerTimer.Start()
         else
             if cornerTimer.Enabled then cornerTimer.Stop()
             tracker.reset()
     let subscriptions = [
-        Services.settings.notifyValue "enableEdgeScroll" (fun value -> edgeScrollEnabled <- unbox value; wheel.reset())
-        Services.settings.notifyValue "enableHotCorners" (fun value -> hotCornersEnabled <- unbox value; syncTimer())
         Services.settings.notifyValue "hotCornerDelay" (fun value -> hotCornerDelay <- unbox value)
         Services.settings.notifyValue "mouseTriggers" (fun value -> table <- unbox value; wheel.reset(); syncTimer()) ]
     let screens() = Screen.AllScreens |> Array.map(fun s -> s.Bounds) |> List.ofArray
@@ -32,7 +28,7 @@ type MouseTriggerInput() =
 
     do
         cornerTimer.Tick.Add(fun _ ->
-            if not hotCornersEnabled || table.corners.IsEmpty || FullScreenPause.isPaused() || Services.desktop.isDragging || anyButtonDown() then
+            if table.corners.IsEmpty || FullScreenPause.isPaused() || Services.desktop.isDragging || anyButtonDown() then
                 tracker.reset()
             else
                 let pt = Cursor.Position
@@ -48,11 +44,11 @@ type MouseTriggerInput() =
         syncTimer()
 
     /// Whether edge scrolling should inspect wheel messages right now.
-    member _.handlesWheel = edgeScrollEnabled && not table.edges.IsEmpty
+    member _.handlesWheel = not table.edges.IsEmpty
 
     /// Handles a low-level WM_MOUSEWHEEL event; returns true when consumed by an outer edge action.
     member _.handleWheel(x:int, y:int, mouseData:int) =
-        if not edgeScrollEnabled || table.edges.IsEmpty || FullScreenPause.isPaused() || Services.desktop.isDragging then wheel.reset(); false
+        if table.edges.IsEmpty || FullScreenPause.isPaused() || Services.desktop.isDragging then wheel.reset(); false
         else
             let delta = int16 ((mouseData >>> 16) &&& 0xFFFF)
             if delta=0s then false

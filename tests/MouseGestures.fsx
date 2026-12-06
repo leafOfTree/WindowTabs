@@ -386,8 +386,7 @@ let main() =
         check (not (api.getValue("enableMouseGestures") :?> bool)) "Mouse gestures were on before being asked for"
         check (api.getValue("showGestureHint") :?> bool) "The hint by the pointer was off to begin with"
         check (api.getValue("showGestureTrail") :?> bool) "The gesture trail was off to begin with"
-        check (not (api.getValue("enableEdgeScroll") :?> bool)) "Edge scroll was on before being asked for"
-        check (not (api.getValue("enableHotCorners") :?> bool)) "Hot corners were on before being asked for"
+        check ((api.getValue("mouseTriggers") :?> MouseTriggerTable)=MouseTriggers.empty) "New settings had active screen triggers"
         let minimum() = api.getValue("freehandSimilarity") :?> int
         check (minimum()=87) "The default freehand similarity changed"
         for input,expected in [-1,0;101,100;80,80] do
@@ -489,6 +488,27 @@ let main() =
             check ((MouseTriggers.cornerAction (triggers()) CornerTopLeft).IsNone) "Choosing None for a corner in the palette left its action"
         | _ -> failwith "A corner's palette row did not offer None first"
         api.setValue("mouseTriggers",box MouseTriggers.empty)
+        // Start from saved bindings, then change each kind while the input listener is running.
+        do
+            let action = Some(GestureCommand "next-tab")
+            let edge = EdgeWheel(EdgeLeft,false)
+            let corner = HotCorner CornerTopLeft
+            let bind slot value = api.setValue("mouseTriggers",box (MouseTriggers.setAction (triggers()) slot value))
+            bind corner action
+            use input = new MouseTriggerInput()
+            let timerField = typeof<MouseTriggerInput>.GetFields(Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic)
+                             |> Array.find(fun field -> field.FieldType=typeof<System.Windows.Forms.Timer>)
+            let timer = timerField.GetValue(input) :?> System.Windows.Forms.Timer
+            check (timer.Enabled && not input.handlesWheel) "A saved corner did not start corner tracking independently"
+            bind edge action
+            check (timer.Enabled && input.handlesWheel) "Adding an edge while tracking corners did not enable wheel handling"
+            bind corner None
+            check (not timer.Enabled && input.handlesWheel) "Removing the last corner did not stop only its timer"
+            bind corner action
+            bind edge None
+            check (timer.Enabled && not input.handlesWheel) "Removing the last edge also affected corner tracking"
+            bind corner None
+            check (not timer.Enabled && not input.handlesWheel) "Removing all bindings left screen gestures active"
         // A reset keeps the gestures, as the user's own records, unless app rules are cleared.
         check (not (isNull (SettingsCatalog.resetRoot api.root false false).["mouseGestures"])) "A reset lost the mouse gestures"
         check (isNull (SettingsCatalog.resetRoot api.root true false).["mouseGestures"]) "Clearing app rules kept the mouse gestures"
@@ -554,24 +574,10 @@ let main() =
             | _ -> failwith "Similarity could not be changed from the palette"
             similarity.Value <- 87M
             check (minimum()=87) "Editing similarity on the settings page did not change the setting"
-            check (form.Controls.Find("mouse-gestures",true).Length=1 && form.Controls.Find("gesture-hint",true).Length=1 && form.Controls.Find("gesture-trail",true).Length=1 && form.Controls.Find("edge-scroll",true).Length=1 && form.Controls.Find("hot-corners",true).Length=1) "The page lacks the switches the search goes to"
-            let cornerToggle = form.Controls.Find("hot-corners",true).[0] :?> SettingsToggle
-            let edgeToggle = form.Controls.Find("edge-scroll",true).[0] :?> SettingsToggle
+            for id in ["mouse-gestures";"gesture-hint";"gesture-trail"] do
+                check (form.Controls.Find(id,true).Length=1) ("Missing gesture switch: "+id)
             let delay = form.Controls.Find("hotCornerDelay",true).[0] :?> SettingsNumberInput
-            check (not delay.Visible && edgeToggle.Visible && cornerToggle.Visible) "Disabled hot corners showed the dwell time"
-            api.setValue("enableHotCorners",box true)
-            pump 40
-            let bounds (c:Control) = c.RectangleToScreen(c.ClientRectangle)
-            let cornerBounds,delayBounds = bounds cornerToggle,bounds delay
-            check (delay.Visible && delayBounds.Right<=cornerBounds.Left && delayBounds.Top<=cornerBounds.Top &&
-                   delayBounds.Bottom>=cornerBounds.Bottom && cornerBounds.Right=(bounds edgeToggle).Right)
-                  "The dwell time did not sit beside the aligned hot corner switch"
-            render edgeToggle.Parent.Parent ("mouse-gestures-screen-options-"+name)
-            delay.Value <- 350M
-            check ((api.getValue("hotCornerDelay") :?> int)=350 && not edgeToggle.Checked) "Editing the delay changed an unrelated setting"
-            cornerToggle.Checked <- false
-            check (not delay.Visible && (api.getValue("hotCornerDelay") :?> int)=350) "Disabling hot corners lost the delay"
-            api.setValue("hotCornerDelay",box 200)
+            check (not delay.Visible) "An edge binding showed the corner delay"
             check (editor.Height>Dpi.scale 300) (sprintf "The gesture editor is too short to show its table: %d" editor.Height)
             let screenRow id = editor.Controls.Find("gesture-row-"+id,false)
             let interact (button:Button) inspect =
@@ -635,6 +641,7 @@ let main() =
                 radio d "screen-hot-corner"
                 click d "screen-target-2-2"
                 check (d.Kind.Enabled) "The dedicated shortcut did not offer corners")
+            check (not delay.Visible && (triggers()).corners.IsEmpty) "Cancelling a new corner activated it"
             let previousBindings = MouseGestureRules.table()
             editor.Scope <- Some previousBindings.apps.Head.path
             check (not addScreen.Visible && not (screenRow "edge-left-up").[0].Visible) "A global screen binding appeared as an app binding"
@@ -653,11 +660,18 @@ let main() =
                 d.AddButton.PerformClick())
             check (editor.Scope.IsNone && addScreen.Visible && MouseGestureRules.table()=previousBindings && (screenRow "corner-top-left").[0].Visible)
                   "Saving a screen gesture did not keep it in the global list"
+            check delay.Visible "Saving the first corner did not show the delay"
+            delay.Value <- 350M
             let cornerBefore = MouseTriggers.action (triggers()) upperLeft
             interact ((screenRow "corner-top-left").[0] :?> Button) (fun d ->
                 check (d.Kind.SelectedIndex=1 && d.Command.SelectedIndex=1) "The corner did not reopen with its command"
                 d.Kind.SelectedIndex <- 0)
             check (cornerBefore.IsSome && MouseTriggers.action (triggers()) upperLeft=cornerBefore) "Cancel changed a global screen binding"
+            interact ((screenRow "corner-top-left").[0] :?> Button) (fun d -> click d "remove-screen-action")
+            check (not delay.Visible && (triggers()).corners.IsEmpty && MouseTriggers.action (triggers()) leftUp=Some savedUp)
+                  "Removing the last corner did not hide its delay independently of the edge binding"
+            check ((api.getValue("hotCornerDelay") :?> int)=350) "Removing the last corner lost the chosen delay"
+            api.setValue("hotCornerDelay",box 200)
             api.setValue("mouseTriggers",box MouseTriggers.empty)
             render form ("mouse-gestures-"+name)
             // After one stroke, the hint lists where a second would lead, a row each, under it.
