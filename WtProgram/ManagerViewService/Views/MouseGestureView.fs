@@ -1529,6 +1529,7 @@ type MouseGestureEditor() as this =
         if not active then
             use veil = new SolidBrush(Color.FromArgb(160,background))
             g.FillRectangle(veil,this.ClientRectangle)
+        g.DrawLine(rule,0,this.Height-1,this.Width,this.Height-1)
 
     member private this.hit(point:Point) =
         let items = entries()
@@ -1809,7 +1810,7 @@ type MouseGestureView() =
         for key in ["enableMouseGestures";"mouseGestures"] do SettingsBindings.follow similarity key syncSimilarity
         syncSimilarity ()
         let delay = SettingsBindings.number "hotCornerDelay"
-        let delayRow = SettingsUi.settingRowWithHelp card "hotCornerDelay" "" (Some(tr Strings.Settings.hotCornerDelay.description)) delay
+        let delayRow = SettingsUi.settingRowControl card "hotCornerDelay" delay
         let syncDelay (bindings:MouseTriggerTable) = delayRow.Collapsed <- bindings.corners.IsEmpty
         SettingsBindings.follow delay "mouseTriggers" (fun value -> syncDelay (unbox value))
         syncDelay (ScreenGestureSettings.table())
