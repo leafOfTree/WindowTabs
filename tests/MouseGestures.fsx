@@ -645,6 +645,15 @@ let main() =
             check (upRow.Height=Dpi.scale 52 && downRow.Top=upRow.Bottom && upRow.Right=editor.ClientSize.Width)
                   "Screen bindings did not fill adjacent gesture-table rows"
             check (downRow.AccessibleName.Contains(SettingsShortcut.sequenceText [0x250])) "The screen row lost its shortcut description"
+            use rowImage = new Bitmap(upRow.Width,upRow.Height)
+            upRow.DrawToBitmap(rowImage,upRow.ClientRectangle)
+            let cellTop = (upRow.Height-Dpi.scale 40)/2
+            let inkAt x y = rowImage.GetPixel(Dpi.scale 8+Dpi.scale x,cellTop+y).ToArgb()
+            let ground = inkAt 10 (Dpi.scale 13)
+            let scanSide x = [for y in Dpi.scale 13..Dpi.scale 26 -> inkAt x y<>ground]
+            check (scanSide 7 |> List.forall id) "The active left edge was interrupted"
+            let guide = scanSide 32
+            check (List.contains true guide && List.contains false guide) "The opposite edge lacked visible gaps in its guide"
             render editor ("mouse-gestures-screen-rows-"+name)
             interact addScreen (fun d ->
                 click d "screen-target-0-1"

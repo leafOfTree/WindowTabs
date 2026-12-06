@@ -1009,7 +1009,8 @@ module private GestureTableRow =
     let drawScreenGlyph (g:Graphics) (p:SettingsPalette) (cell:Rectangle) slot =
         let point x y = Point(cell.Left+m x,cell.Top+m y)
         let tl,tr,bl,br = point 7 10,point 32 10,point 7 29,point 32 29
-        use outline = new Pen(p.muted,float32(Dpi.scaleF 1.2))
+        let guide = if SystemInformation.HighContrast then SystemColors.WindowText else Color.FromArgb(100,p.muted)
+        use outline = new Pen(guide,float32(Dpi.scaleF 1.0),DashPattern=[|2.0f;3.0f|])
         g.DrawPolygon(outline,[|tl;tr;br;bl|])
         let accent = GestureUi.accent p
         use pen = new Pen(accent,float32(Dpi.scaleF 2.2),StartCap=LineCap.Round,EndCap=LineCap.Round,LineJoin=LineJoin.Round)
