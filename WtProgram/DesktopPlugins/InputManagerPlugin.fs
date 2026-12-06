@@ -246,13 +246,21 @@ type InputManagerPlugin(msgSet:Set2<Int32>) as this =
                 input.handle(msg,hookStruct.pt.X,hookStruct.pt.Y,hookStruct.dwExtraInfo)
             | _ -> false
         if gesture then 1 else
-        let edgeScrolled =
+        let edgeHandled =
             match triggers with
             | Some input when nCode>=0 && msg=WindowMessages.WM_MOUSEWHEEL && input.handlesWheel ->
                 let hookStruct = unbox<MSLLHOOKSTRUCT>(Marshal.PtrToStructure(lParam, typeof<MSLLHOOKSTRUCT>))
                 input.handleWheel(hookStruct.pt.X,hookStruct.pt.Y,int hookStruct.mouseData)
+            | Some input when nCode>=0 && msg=WindowMessages.WM_MBUTTONUP && input.middlePending ->
+                let data = Marshal.PtrToStructure<MSLLHOOKSTRUCT>(lParam)
+                input.middleUp(data.pt.X,data.pt.Y)
+                true
+            | Some input when nCode>=0 && msg=WindowMessages.WM_MBUTTONDOWN && input.handlesMiddle &&
+                              not (gestures |> Option.exists(fun gesture -> gesture.busy)) ->
+                let data = Marshal.PtrToStructure<MSLLHOOKSTRUCT>(lParam)
+                input.middleDown(data.pt.X,data.pt.Y)
             | _ -> false
-        if edgeScrolled then 1 else
+        if edgeHandled then 1 else
         if nCode>=0 && button then this.cancelLeader()
         if nCode>=0 && msgSet.contains(msg) then
             this.foregroundGroup.iter <| fun group ->

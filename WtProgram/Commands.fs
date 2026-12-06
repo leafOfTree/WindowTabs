@@ -252,7 +252,7 @@ module Commands =
           zhHant=join a.zhHant b.zhHant; es=join a.es b.es; fr=join a.fr b.fr; de=join a.de b.de; pt=join a.pt b.pt
           it=join a.it b.it; ru=join a.ru b.ru; hi=join a.hi b.hi; id=join a.id b.id; vi=join a.vi b.vi
           tr=join a.tr b.tr; pl=join a.pl b.pl; nl=join a.nl b.nl; th=join a.th b.th; uk=join a.uk b.uk }
-    /// Each edge's scroll up and down, then each corner: its id, its name, what it holds and how
+    /// Each edge input, then each corner: its id, its name, what it holds and how
     /// to set it, as the Mouse Gestures page has them.
     let screenTriggerSettings =
         let edges =
@@ -262,9 +262,11 @@ module Commands =
             [ CornerTopLeft,Strings.MouseGestures.cornerTopLeft; CornerTopRight,Strings.MouseGestures.cornerTopRight
               CornerBottomLeft,Strings.MouseGestures.cornerBottomLeft; CornerBottomRight,Strings.MouseGestures.cornerBottomRight ]
         [ for edge,name in edges do
-            for up,direction in [true,Strings.MouseGestures.scrollUp;false,Strings.MouseGestures.scrollDown] do
-                let text = { Strings.Settings.edgeScroll with caption=both name direction }
-                yield sprintf "edge-%s-%s" (MouseTriggers.edgeKey edge) (if up then "up" else "down"),text,EdgeWheel(edge,up)
+            for key,input,caption in ["up",ScrollUp,Strings.MouseGestures.scrollUp
+                                      "down",ScrollDown,Strings.MouseGestures.scrollDown
+                                      "middle",MiddleClick,Strings.MouseGestures.middleClick] do
+                let text = { Strings.Settings.screenEdge with caption=both name caption }
+                yield sprintf "edge-%s-%s" (MouseTriggers.edgeKey edge) key,text,EdgeInput(edge,input)
           for corner,name in corners do
             let text = { Strings.Settings.hotCorners with caption=name }
             let id = match corner with CornerTopLeft -> "top-left" | CornerTopRight -> "top-right" | CornerBottomLeft -> "bottom-left" | CornerBottomRight -> "bottom-right"

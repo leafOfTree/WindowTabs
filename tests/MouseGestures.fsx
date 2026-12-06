@@ -284,9 +284,14 @@ let triggersAndKeys() =
     // MouseTriggers JSON round-trip.
     let trig =
         MouseTriggers.empty
-        |> fun t -> MouseTriggers.setEdge t EdgeLeft { up=Some(GestureKeys([volUp],"")); down=Some(GestureCommand "previous-tab") }
+        |> fun t -> MouseTriggers.setEdge t EdgeLeft { up=Some(GestureKeys([volUp],"")); down=Some(GestureCommand "previous-tab"); middle=Some runBinding.action }
         |> fun t -> MouseTriggers.setCorner t CornerTopLeft (Some(GestureCommand "search-tabs"))
     check (MouseTriggers.read (MouseTriggers.write trig)=trig) "MouseTriggers did not survive JSON round-trip"
+    let old = MouseTriggers.write trig
+    let left = old.["edges"].["left"] :?> JObject
+    left.Remove("middle") |> ignore
+    let wheelOnly = MouseTriggers.setAction trig (EdgeInput(EdgeLeft,MiddleClick)) None
+    check (MouseTriggers.read old=wheelOnly) "Loading wheel-only bindings changed an existing scroll action"
     // Multi-monitor outer edges & corners ignore shared internal borders.
     let leftScreen = Rectangle(-1920,0,1920,1080)
     let mainScreen = Rectangle(0,0,1920,1080)
@@ -299,6 +304,17 @@ let triggersAndKeys() =
     check (MouseTriggers.cornerAt dual 6 1919 1079=Some CornerBottomRight) "Outer bottom-right corner not detected"
     check (MouseTriggers.cornerAt dual 6 0 0=None) "Internal shared top-left corner on main monitor misfired"
     check (MouseTriggers.cornerAt dual 6 -1 0=None) "Internal shared top-right corner on left monitor misfired"
+    let offset = [Rectangle(-1280,180,1280,720); mainScreen]
+    let target x y =
+        MouseTriggers.edgeAt offset 4 x y |> Option.bind(fun edge ->
+            MouseTriggers.action trig (EdgeInput(edge,MiddleClick)) |> Option.map(fun action -> edge,action))
+    let click = EdgeMiddleClick()
+    check (not (click.down(target 0 500)) && not click.pending) "A middle press on a shared seam was claimed"
+    check (click.down(target 0 100) && click.up(target 0 100)=Some runBinding.action && not click.pending)
+          "The exposed part of a partially shared edge did not accept a middle click"
+    check ((click.up(target 0 100)).IsNone) "An unmatched release repeated the edge action"
+    check (click.down(target 0 100) && (click.up(target 0 500)).IsNone && not click.pending) "Dragging away still triggered a click"
+    check (click.down(target 0 100) && (click.up(None)).IsNone && not click.pending) "Removing a binding during a click fired the old action"
     let wheel = EdgeWheelDelta()
     check ([for _ in 1..4 -> wheel.steps(EdgeLeft,30)] = [0;0;0;1]) "One high-resolution notch fired more than once"
     check (wheel.steps(EdgeLeft,-270)=2 && wheel.steps(EdgeLeft,-90)=1) "A multi-notch wheel event lost steps or its remainder"
@@ -466,7 +482,7 @@ let main() =
               "The palette cannot reach the gestures, their switch or their page"
         // Each edge's scroll and each corner is set from the palette, as on the page.
         let triggers() = api.getValue("mouseTriggers") :?> MouseTriggerTable
-        check ([for edge in ["top";"bottom";"left";"right"] do for way in ["up";"down"] -> "edge-"+edge+"-"+way] @ ["corner-top-left";"corner-top-right";"corner-bottom-left";"corner-bottom-right"]
+        check ([for edge in ["top";"bottom";"left";"right"] do for way in ["up";"down";"middle"] -> "edge-"+edge+"-"+way] @ ["corner-top-left";"corner-top-right";"corner-bottom-left";"corner-bottom-right"]
                |> List.forall(fun id -> (Commands.find id) |> Option.exists(fun command -> command.listed && command.chooses)))
               "The palette cannot set every screen edge's scroll and every corner"
         let corner = (Commands.find "corner-top-left").Value
@@ -491,7 +507,7 @@ let main() =
         // Start from saved bindings, then change each kind while the input listener is running.
         do
             let action = Some(GestureCommand "next-tab")
-            let edge = EdgeWheel(EdgeLeft,false)
+            let edge = EdgeInput(EdgeLeft,ScrollDown)
             let corner = HotCorner CornerTopLeft
             let bind slot value = api.setValue("mouseTriggers",box (MouseTriggers.setAction (triggers()) slot value))
             bind corner action
@@ -555,8 +571,8 @@ let main() =
         for mode,name in [DarkTheme,"dark";LightTheme,"light"] do
             api.updateAppearance(fun appearance -> { appearance with mode=mode })
             use form = new Form(ClientSize=Size(900,720),StartPosition=FormStartPosition.Manual,Location=Point(-20000,-20000),ShowInTaskbar=false,Font=SettingsUi.bodyFont())
-            let leftUp = EdgeWheel(EdgeLeft,true)
-            let leftDown = EdgeWheel(EdgeLeft,false)
+            let leftUp = EdgeInput(EdgeLeft,ScrollUp)
+            let leftDown = EdgeInput(EdgeLeft,ScrollDown)
             let upperLeft = HotCorner CornerTopLeft
             let savedUp = GestureRun("tool.exe","--test",true,"Tool")
             api.setValue("mouseTriggers",box (MouseTriggers.setAction MouseTriggers.empty leftUp (Some savedUp)))
@@ -605,7 +621,7 @@ let main() =
             let checkDirectEntry (d:MouseGestureDialog) screen =
                 check (d.Controls.Find("gesture-family",true).Length=0) "The gesture dialog still showed a family selector"
                 check ((field d "gesture-mode-directions").Visible<>screen && (field d "gesture-mode-freehand").Visible<>screen &&
-                       (field d "screen-edge-scroll").Visible=screen && (field d "screen-hot-corner").Visible=screen)
+                       (field d "screen-edge").Visible=screen && (field d "screen-hot-corner").Visible=screen)
                       "The gesture entry point showed the wrong picker"
             interact editor.AddGestureButton (fun d ->
                 checkDirectEntry d false
@@ -630,6 +646,22 @@ let main() =
                   "Screen bindings did not fill adjacent gesture-table rows"
             check (downRow.AccessibleName.Contains(SettingsShortcut.sequenceText [0x250])) "The screen row lost its shortcut description"
             render editor ("mouse-gestures-screen-rows-"+name)
+            interact addScreen (fun d ->
+                click d "screen-target-0-1"
+                radio d "screen-scroll-down"
+                radio d "screen-middle-click"
+                check (d.Keys.Sequence.IsEmpty) "Middle click inherited the scroll-down shortcut"
+                d.Keys.Sequence <- [0x251]
+                d.AddButton.PerformClick())
+            let middleSlot = EdgeInput(EdgeLeft,MiddleClick)
+            check (MouseTriggers.action (triggers()) middleSlot=Some(GestureKeys([0x251],"")) &&
+                   MouseTriggers.action (triggers()) leftUp=Some savedUp && MouseTriggers.action (triggers()) leftDown=Some(GestureKeys([0x250],"")))
+                  "Saving middle click changed a wheel binding"
+            interact ((screenRow "edge-left-middle").[0] :?> Button) (fun d ->
+                check ((field d "screen-middle-click" :?> RadioButton).Checked && d.Keys.Sequence=[0x251]) "Middle click reopened as another trigger"
+                click d "remove-screen-action")
+            check ((screenRow "edge-left-middle").Length=0 && (screenRow "edge-left-down").Length=1 && (screenRow "edge-left-up").Length=1)
+                  "Removing middle click removed a scroll binding"
             interact ((screenRow "edge-left-down").[0] :?> Button) (fun d ->
                 check (d.Keys.Sequence=[0x250]) "The main list did not open the configured wheel direction"
                 click d "remove-screen-action")
@@ -641,7 +673,7 @@ let main() =
             check (editor.AddGestureButton.Enabled && editor.AddAppButton.Enabled) "Turning gestures on left the page greyed"
             interact addScreen (fun d ->
                 checkDirectEntry d true
-                check (d.Text=tr Strings.MouseGestures.addScreenGesture && (field d "screen-edge-scroll").Visible)
+                check (d.Text=tr Strings.MouseGestures.addScreenGesture && (field d "screen-edge").Visible)
                       "The dedicated global shortcut opened the pointer picker"
                 radio d "screen-hot-corner"
                 click d "screen-target-2-2"

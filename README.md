@@ -112,7 +112,8 @@ right-drag asks, and **Ctrl + Z** in Explorer undoes it.
   default of 87 to accept more variation.
   While drawing, a live trail and pointer hint show your stroke. A right click without
   dragging still opens the app's menu. Under **Everywhere → Add screen gesture**, pick an outer
-  edge and scroll direction or a hot corner, then choose its action. These bindings appear
+  screen edge and choose scroll up, scroll down, or middle click, or pick a hot corner.
+  Assign each trigger its own action. Shared seams between displays are ignored. Bindings appear
   under **Everywhere** and take effect when saved. Removing the last binding of either
   kind turns that kind off. The corner delay appears once a hot corner is configured.
 - **Custom programs and commands:** under **Settings → Shortcuts**, add apps, scripts or URIs

@@ -2985,9 +2985,9 @@ module Strings =
                              description={ (Localization.literal "Draws the stroke line on screen while holding the right button.") with zh="按住右键划动手势时在屏幕上绘制轨迹线。"; ja="右ボタンを押して描いている間、画面上に軌跡の線を表示します。"; ar="يرسم خط المسار على الشاشة أثناء الضغط على الزر الأيمن."; ko="오른쪽 버튼을 누르고 그리는 동안 화면에 궤적 선을 표시합니다." }
                              keywords={ (Localization.literal "mouse gesture trail line path stroke") with zh="鼠标手势 轨迹 线条 路径 划动"; ja="マウスジェスチャー 軌跡 線 ストローク"; ar="إيماءة الماوس مسار خط"; ko="마우스 제스처 궤적 선 경로" } }
         // TODO(l10n)
-        let edgeScroll = { caption={ (Localization.literal "Screen edge scroll") with zh="屏幕边缘滚动"; ja="画面端スクロール"; ar="التمرير عند حافة الشاشة"; ko="화면 가장자리 스크롤" }
-                           description={ (Localization.literal "Scroll the mouse wheel along an outer screen edge to run an action.") with zh="将鼠标移到屏幕外侧边缘并滚动滚轮，触发指定动作。"; ja="画面の外側の端でホイールを回して動作を実行します。"; ar="مرّر عجلة الفأرة عند الحافة الخارجية للشاشة لتشغيل إجراء."; ko="화면 바깥쪽 가장자리에서 휠을 돌려 동작을 실행합니다." }
-                           keywords={ (Localization.literal "mouse gesture edge wheel border volume") with zh="鼠标手势 屏幕边缘 滚轮 音量"; ja="マウスジェスチャー 画面端 ホイール 音量"; ar="إيماءة الماوس حافة الشاشة تمرير"; ko="마우스 제스처 화면 가장자리 휠 볼륨" } }
+        let screenEdge = { caption={ (Localization.literal "Screen edge") with zh="屏幕边缘"; ja="画面端"; ar="حافة الشاشة"; ko="화면 가장자리" }
+                           description={ (Localization.literal "Scroll or middle-click at an outer screen edge to run an action.") with zh="在屏幕外侧边缘滚动滚轮或点击中键，触发指定动作。"; ja="画面の外側の端でスクロールまたは中クリックして動作を実行します。"; ar="مرّر العجلة أو انقر بالزر الأوسط عند الحافة الخارجية للشاشة لتنفيذ إجراء."; ko="화면 바깥쪽 가장자리에서 스크롤하거나 가운데 버튼을 클릭하여 동작을 실행합니다." }
+                           keywords={ (Localization.literal "mouse gesture edge wheel middle click border volume") with zh="鼠标手势 屏幕边缘 滚轮 中键 点击 音量"; ja="マウスジェスチャー 画面端 ホイール 中クリック 音量"; ar="إيماءة الماوس حافة الشاشة تمرير الزر الأوسط"; ko="마우스 제스처 화면 가장자리 휠 가운데 클릭 볼륨" } }
         // TODO(l10n)
         let hotCorners = { caption={ (Localization.literal "Screen corners") with zh="屏幕四角触发"; ja="画面コーナーのトリガー"; ar="زوايا الشاشة"; ko="화면 모서리 트리거" }
                            description={ (Localization.literal "Rest the pointer in an outer corner of the screen to run an action.") with zh="将鼠标移到屏幕外侧四个角落并短暂停留，触发指定动作。"; ja="画面の外側の四隅にポインターを少し置くと動作を実行します。"; ar="أبقِ المؤشر في إحدى الزوايا الخارجية للشاشة لتشغيل إجراء."; ko="화면 바깥쪽 네 모서리에 포인터를 잠시 두면 동작을 실행합니다." }
@@ -10381,7 +10381,7 @@ module Strings =
         // TODO(l10n): freehand gesture recording and recognition.
         // TODO(l10n): screen gesture entry point and position picker.
         let addScreenGesture = { (Localization.literal "Add screen gesture") with zh="添加屏幕手势" }
-        let edgeWheel = { (Localization.literal "Edge scroll") with zh="边缘滚轮" }
+        let middleClick = { (Localization.literal "Middle click") with zh="中键点击" } // TODO(l10n)
         let cornerDwell = { (Localization.literal "Hot corner") with zh="屏幕热角" }
         let pickScreenPosition = { (Localization.literal "Choose a position on the screen outline.") with zh="请在屏幕示意图上选择触发位置。" }
         let directions = { (Localization.literal "Direction gestures") with zh="方向手势" }

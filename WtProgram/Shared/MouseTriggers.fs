@@ -15,16 +15,19 @@ type ScreenCorner =
     | CornerBottomLeft
     | CornerBottomRight
 
+type ScreenEdgeInput = ScrollUp | ScrollDown | MiddleClick
+
 type ScreenGestureSlot =
-    | EdgeWheel of ScreenEdge * bool
+    | EdgeInput of ScreenEdge * ScreenEdgeInput
     | HotCorner of ScreenCorner
 
-type EdgeScrollBinding = {
+type ScreenEdgeBinding = {
     up: GestureAction option
-    down: GestureAction option }
+    down: GestureAction option
+    middle: GestureAction option }
 
 type MouseTriggerTable = {
-    edges: Map<ScreenEdge, EdgeScrollBinding>
+    edges: Map<ScreenEdge, ScreenEdgeBinding>
     corners: Map<ScreenCorner, GestureAction> }
 
 /// Pure geometry, persistence, and dwell state machine for screen edge scrolling and hot corners.
@@ -33,7 +36,7 @@ type MouseTriggerTable = {
 module MouseTriggers =
     let allEdges = [EdgeTop;EdgeBottom;EdgeLeft;EdgeRight]
     let allCorners = [CornerTopLeft;CornerTopRight;CornerBottomLeft;CornerBottomRight]
-    let emptyEdge = { up=None; down=None }
+    let emptyEdge = { up=None; down=None; middle=None }
     let empty = { edges=Map.empty; corners=Map.empty }
 
     let edgeKey = function EdgeTop -> "top" | EdgeBottom -> "bottom" | EdgeLeft -> "left" | EdgeRight -> "right"
@@ -44,9 +47,9 @@ module MouseTriggers =
     let edgeBinding (table:MouseTriggerTable) edge = table.edges |> Map.tryFind edge |> Option.defaultValue emptyEdge
     let cornerAction (table:MouseTriggerTable) corner = table.corners |> Map.tryFind corner
 
-    let setEdge (table:MouseTriggerTable) edge (binding:EdgeScrollBinding) =
+    let setEdge (table:MouseTriggerTable) edge (binding:ScreenEdgeBinding) =
         let edges =
-            if binding.up.IsNone && binding.down.IsNone then table.edges |> Map.remove edge
+            if binding=emptyEdge then table.edges |> Map.remove edge
             else table.edges |> Map.add edge binding
         { table with edges=edges }
 
@@ -58,16 +61,21 @@ module MouseTriggers =
         { table with corners=corners }
 
     let action table = function
-        | EdgeWheel(edge,up) ->
+        | EdgeInput(edge,input) ->
             let binding = edgeBinding table edge
-            if up then binding.up else binding.down
+            match input with ScrollUp -> binding.up | ScrollDown -> binding.down | MiddleClick -> binding.middle
         | HotCorner corner -> cornerAction table corner
 
     let setAction table slot next =
         match slot with
-        | EdgeWheel(edge,up) ->
+        | EdgeInput(edge,input) ->
             let binding = edgeBinding table edge
-            setEdge table edge (if up then { binding with up=next } else { binding with down=next })
+            let updated =
+                match input with
+                | ScrollUp -> { binding with up=next }
+                | ScrollDown -> { binding with down=next }
+                | MiddleClick -> { binding with middle=next }
+            setEdge table edge updated
         | HotCorner corner -> setCorner table corner next
 
     let read (token:JToken) =
@@ -80,9 +88,9 @@ module MouseTriggers =
                         parseEdge prop.Name |> Option.bind(fun edge ->
                             match prop.Value with
                             | :? JObject as item ->
-                                let up = if isNull item.["up"] then None else MouseGestures.readAction item.["up"]
-                                let down = if isNull item.["down"] then None else MouseGestures.readAction item.["down"]
-                                if up.IsNone && down.IsNone then None else Some(edge,{ up=up; down=down })
+                                let read name = match item.[name:string] with null -> None | value -> MouseGestures.readAction value
+                                let binding = { up=read "up"; down=read "down"; middle=read "middle" }
+                                if binding=emptyEdge then None else Some(edge,binding)
                             | _ -> None))
                     |> Map.ofSeq
                 | _ -> Map.empty
@@ -101,10 +109,11 @@ module MouseTriggers =
         let edges = JObject()
         for edge in allEdges do
             let b = edgeBinding table edge
-            if b.up.IsSome || b.down.IsSome then
+            if b<>emptyEdge then
                 let item = JObject()
                 b.up |> Option.iter(fun a -> item.["up"] <- MouseGestures.writeAction a)
                 b.down |> Option.iter(fun a -> item.["down"] <- MouseGestures.writeAction a)
+                b.middle |> Option.iter(fun a -> item.["middle"] <- MouseGestures.writeAction a)
                 edges.[edgeKey edge] <- item
         let corners = JObject()
         for corner in allCorners do
@@ -164,6 +173,18 @@ module MouseTriggers =
             | CornerBottomLeft -> screen.Left,screen.Bottom-1
             | CornerBottomRight -> screen.Right-1,screen.Bottom-1
         max (abs(x-cx)) (abs(y-cy))
+
+/// Keep both halves of a claimed click, even if the pointer leaves the edge or its binding changes.
+type EdgeMiddleClick() =
+    let mutable pressed : (ScreenEdge * GestureAction) option = None
+    member _.pending = pressed.IsSome
+    member _.down(target) =
+        pressed <- target
+        pressed.IsSome
+    member _.up(target) =
+        let start = pressed
+        pressed <- None
+        if start=target then start |> Option.map snd else None
 
 /// Keeps fractional wheel movement on the edge where it began.
 type EdgeWheelDelta() =

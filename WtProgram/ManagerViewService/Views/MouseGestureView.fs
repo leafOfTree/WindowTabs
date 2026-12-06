@@ -147,27 +147,28 @@ type private ScreenGesturePicker(width:int, initial:ScreenGestureSlot option) as
     let group() = new FlowLayoutPanel(AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,WrapContents=false,Margin=Padding(0,0,0,Dpi.scale 4))
     let radio key caption =
         new GestureModeRadio(Name=key,Text=tr caption,AutoSize=true,UseMnemonic=false,Margin=Padding(0,0,Dpi.scale 12,0))
-    let edge = radio "screen-edge-scroll" Strings.MouseGestures.edgeWheel
+    let edge = radio "screen-edge" Strings.Settings.screenEdge.caption
     let corner = radio "screen-hot-corner" Strings.MouseGestures.cornerDwell
     let up = radio "screen-scroll-up" Strings.MouseGestures.scrollUp
     let down = radio "screen-scroll-down" Strings.MouseGestures.scrollDown
+    let middle = radio "screen-middle-click" Strings.MouseGestures.middleClick
     let ways = group()
     let monitor = new TableLayoutPanel(ColumnCount=3,RowCount=3,Size=Size(width,Dpi.scale 116),Padding=Padding(Dpi.scale 5),
                                        Margin=Padding(0,Dpi.scale 2,0,Dpi.scale 6))
-    let mutable selectedEdge = initial |> Option.bind(function EdgeWheel(e,_) -> Some e | _ -> None)
+    let mutable selectedEdge = initial |> Option.bind(function EdgeInput(e,_) -> Some e | _ -> None)
     let mutable selectedCorner = initial |> Option.bind(function HotCorner c -> Some c | _ -> None)
     let locations = [
-        EdgeWheel(EdgeTop,true),Strings.MouseGestures.edgeTop,1,0
-        EdgeWheel(EdgeBottom,true),Strings.MouseGestures.edgeBottom,1,2
-        EdgeWheel(EdgeLeft,true),Strings.MouseGestures.edgeLeft,0,1
-        EdgeWheel(EdgeRight,true),Strings.MouseGestures.edgeRight,2,1
+        EdgeInput(EdgeTop,ScrollUp),Strings.MouseGestures.edgeTop,1,0
+        EdgeInput(EdgeBottom,ScrollUp),Strings.MouseGestures.edgeBottom,1,2
+        EdgeInput(EdgeLeft,ScrollUp),Strings.MouseGestures.edgeLeft,0,1
+        EdgeInput(EdgeRight,ScrollUp),Strings.MouseGestures.edgeRight,2,1
         HotCorner CornerTopLeft,Strings.MouseGestures.cornerTopLeft,0,0
         HotCorner CornerTopRight,Strings.MouseGestures.cornerTopRight,2,0
         HotCorner CornerBottomLeft,Strings.MouseGestures.cornerBottomLeft,0,2
         HotCorner CornerBottomRight,Strings.MouseGestures.cornerBottomRight,2,2 ]
     let slot() =
         if corner.Checked then selectedCorner |> Option.map HotCorner
-        else selectedEdge |> Option.map(fun e -> EdgeWheel(e,up.Checked))
+        else selectedEdge |> Option.map(fun e -> EdgeInput(e,if middle.Checked then MiddleClick elif down.Checked then ScrollDown else ScrollUp))
     let targets = locations |> List.map(fun (position,label,x,y) ->
         let button = SettingsUi.button (tr label)
         button.Name <- sprintf "screen-target-%d-%d" x y
@@ -181,7 +182,7 @@ type private ScreenGesturePicker(width:int, initial:ScreenGestureSlot option) as
         for position,button in targets do
             let visible,selected =
                 match position with
-                | EdgeWheel(e,_) -> not corner.Checked,selectedEdge=Some e
+                | EdgeInput(e,_) -> not corner.Checked,selectedEdge=Some e
                 | HotCorner c -> corner.Checked,selectedCorner=Some c
             button.Visible <- visible
             button.Kind <- if selected then SettingsButtonKind.Primary else SettingsButtonKind.Subtle
@@ -199,18 +200,21 @@ type private ScreenGesturePicker(width:int, initial:ScreenGestureSlot option) as
             e.Graphics.DrawPath(pen,outline))
         let types = group()
         types.Controls.AddRange [|edge;corner|]
-        ways.Controls.AddRange [|up;down|]
+        ways.Controls.AddRange [|up;down;middle|]
         for control in [types :> Control;monitor :> Control;ways :> Control] do this.Controls.Add control
         for position,button in targets do
             button.Click.Add(fun _ ->
                 match position with
-                | EdgeWheel(e,_) when selectedEdge<>Some e -> selectedEdge <- Some e; sync()
+                | EdgeInput(e,_) when selectedEdge<>Some e -> selectedEdge <- Some e; sync()
                 | HotCorner c when selectedCorner<>Some c -> selectedCorner <- Some c; sync()
                 | _ -> ())
         match initial with Some(HotCorner _) -> corner.Checked <- true | _ -> edge.Checked <- true
-        match initial with Some(EdgeWheel(_,false)) -> down.Checked <- true | _ -> up.Checked <- true
+        match initial with
+        | Some(EdgeInput(_,ScrollDown)) -> down.Checked <- true
+        | Some(EdgeInput(_,MiddleClick)) -> middle.Checked <- true
+        | _ -> up.Checked <- true
         corner.CheckedChanged.Add(fun _ -> sync())
-        up.CheckedChanged.Add(fun _ -> sync())
+        for input in [up;down;middle] do input.CheckedChanged.Add(fun _ -> if input.Checked then sync())
         sync()
     member _.Slot = slot()
     member _.Changed = changed.Publish
@@ -1010,13 +1014,19 @@ module private GestureTableRow =
         let accent = GestureUi.accent p
         use pen = new Pen(accent,float32(Dpi.scaleF 2.2),StartCap=LineCap.Round,EndCap=LineCap.Round,LineJoin=LineJoin.Round)
         match slot with
-        | EdgeWheel(edge,up) ->
+        | EdgeInput(edge,input) ->
             let start,finish = match edge with EdgeTop -> tl,tr | EdgeBottom -> bl,br | EdgeLeft -> tl,bl | EdgeRight -> tr,br
             g.DrawLine(pen,start,finish)
-            let tip,tail = if up then 15,24 else 24,15
-            g.DrawLine(pen,point 20 tail,point 20 tip)
-            let wing = if up then tip+4 else tip-4
-            g.DrawLines(pen,[|point 16 wing;point 20 tip;point 24 wing|])
+            match input with
+            | MiddleClick ->
+                let center = point 20 20
+                let radius = m 3
+                use fill = new SolidBrush(accent)
+                g.FillEllipse(fill,center.X-radius,center.Y-radius,radius*2,radius*2)
+            | ScrollUp | ScrollDown ->
+                let tip,tail,wing = if input=ScrollUp then 15,24,19 else 24,15,20
+                g.DrawLine(pen,point 20 tail,point 20 tip)
+                g.DrawLines(pen,[|point 16 wing;point 20 tip;point 24 wing|])
         | HotCorner corner ->
             let pt = match corner with CornerTopLeft -> tl | CornerTopRight -> tr | CornerBottomLeft -> bl | CornerBottomRight -> br
             let radius = m 3
