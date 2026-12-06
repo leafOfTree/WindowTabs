@@ -15,6 +15,12 @@ module ShortcutRules =
 module MouseGestureRules =
     let table() = Services.settings.getValue("mouseGestures") :?> MouseGestureTable
     let save (table:MouseGestureTable) = Services.settings.setValue("mouseGestures",box table)
+    let freehandActive() =
+        let hasSamples bindings = bindings |> List.exists(fun binding -> not binding.samples.IsEmpty)
+        let gestures = table()
+        (Services.settings.getValue("enableMouseGestures") :?> bool) &&
+        (hasSamples (MouseGestures.everywhereInUse gestures) ||
+         gestures.apps |> List.exists(fun app -> app.enabled && hasSamples app.bindings))
     let enabled path = MouseGestures.enabledFor (table()) path
     /// An app not listed yet joins the list to be switched, with its preset if it has one.
     let setEnabled path enabled =

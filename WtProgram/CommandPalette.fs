@@ -213,7 +213,7 @@ module CommandPalette =
                          set=fun code -> Services.settings.setHotKey key code; asides.Clear(); true
                          inList=true }
               | AChoice _ | ASetting _ | ANumberKeys _ -> None)
-          dimmed=(fun chosen -> match action chosen with ACommand command -> not (command.enabled active) | _ -> false)
+          dimmed=(fun chosen -> match action chosen with ACommand command -> not (command.enabled active) | ASetting item -> not (SettingRows.available item) | _ -> false)
           assignOnEnter=(fun chosen -> match action chosen with ASetting { binding=Shortcut _ } -> true | _ -> false)
           aside=(fun _ chosen ->
               match action chosen,asides.TryGetValue chosen.hwnd with

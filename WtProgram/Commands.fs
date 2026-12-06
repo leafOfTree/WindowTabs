@@ -183,9 +183,11 @@ module SettingRows =
         | _ when item.id="number-shortcut" || runsInPlace.Contains item.id -> false
         | Shortcut _ | Toggle _ -> false
         | _ -> true
+    let available (item:SettingDefinition) = item.id<>"freehandSimilarity" || MouseGestureRules.freehandActive()
     /// Choosing the row: what is listed, asked for or opened.
     let run (item:SettingDefinition) : CommandOutcome =
         match item.binding with
+        | _ when not (available item) -> Stay
         | _ when item.id="switch-tabs-by-number" ->
             let now = numberKeysNow()
             let options = numberKeyOptions()
@@ -810,7 +812,7 @@ module Commands =
             let asks =
                 item.id="switch-tabs-by-number" || item.id=SettingRows.presetId ||
                 (match item.binding with Choice _ | Number _ | Colour -> true | Text(key,_) -> key="numberLeaderKeys" | _ -> false)
-            { plain (SettingRows.commandId item) item.text SettingsCommands always ignore
+            { plain (SettingRows.commandId item) item.text SettingsCommands (fun _ -> SettingRows.available item) ignore
                 with listed=false; chooses=asks; run=fun _ -> SettingRows.run item }
         // Each screen edge's scroll and each corner, set from the palette as on the Mouse Gestures
         // page: to nothing, a command or one of the user's programs.

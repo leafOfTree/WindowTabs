@@ -239,12 +239,14 @@ let main() =
         for command in Commands.all do
             let withTab = command.enabled active
             let withNone = command.enabled IntPtr.Zero
-            if needsWorkspace.Contains command.id then ()
+            if command.id="setting-freehand-similarity" then note (not withNone) "Similarity was offered without freehand bindings"
+            elif needsWorkspace.Contains command.id then ()
             elif needsTab.Contains command.category && not (anywhere.Contains command.id) then
                 note (not withNone) (sprintf "%s is offered with no tab in front" command.id)
             else note withNone (sprintf "%s is dimmed with no tab in front, though it needs none" command.id)
             // These wait on the tab's colour or the group's combined taskbar button.
-            if needsSplit.Contains command.id then
+            if command.id="setting-freehand-similarity" then note (not withTab) "An active tab alone enabled similarity"
+            elif needsSplit.Contains command.id then
                 note (not withTab) (sprintf "%s is offered before starting split view" command.id)
             elif command.id="move-window-next-monitor" && Screen.AllScreens.Length<=1 then
                 note (not withTab) "move-window-next-monitor is offered on a single monitor"
@@ -995,6 +997,7 @@ let main() =
             | Some item ->
                 attempt ("setting "+item.id) (fun () ->
                     match item.binding,page.choose entry with
+                    | Number _,Stay when item.id="freehandSimilarity" -> note (page.dimmed entry) "Inactive similarity was not dimmed"
                     | Toggle(key,_,_),Stay ->
                         let after = api.getValue key :?> bool
                         page.choose entry |> ignore

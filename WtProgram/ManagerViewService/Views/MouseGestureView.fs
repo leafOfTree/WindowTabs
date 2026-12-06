@@ -1797,8 +1797,11 @@ type MouseGestureView() =
         let card = new SettingsCard(Name="mouse-gestures-card")
         SettingsUi.add table card
         SettingsBindings.toggleRow card "mouse-gestures"
-        SettingsBindings.numberRow card "freehandSimilarity" |> ignore
         SettingsUi.add card editor
+        let similarity = SettingsBindings.numberRow card "freehandSimilarity"
+        let syncSimilarity _ = similarity.Enabled <- MouseGestureRules.freehandActive()
+        for key in ["enableMouseGestures";"mouseGestures"] do SettingsBindings.follow similarity key syncSimilarity
+        syncSimilarity ()
         let delay = SettingsBindings.number "hotCornerDelay"
         let delayRow = SettingsUi.settingRowWithHelp card "hotCornerDelay" "" (Some(tr Strings.Settings.hotCornerDelay.description)) delay
         let syncDelay (bindings:MouseTriggerTable) = delayRow.Collapsed <- bindings.corners.IsEmpty

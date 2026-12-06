@@ -585,11 +585,21 @@ let main() =
             pump 200
             let editor = view.Editor
             let similarity = form.Controls.Find("freehandSimilarity",true).[0] :?> SettingsNumberInput
+            let originalGestures = MouseGestureRules.table()
+            let drawn = { gesture="free:test"; samples=[(FreehandGesture.sample 1.0 (stroke [0,0;100,0;0,90;100,90] 0)).Value]; action=GestureCommand "next-tab" }
+            check (similarity.Visible && not similarity.Enabled && similarity.Parent.Top>=editor.Bottom) "Inactive similarity was not below the gesture list"
+            api.setValue("enableMouseGestures",box true)
+            check (not similarity.Enabled) "Direction gestures alone enabled freehand similarity"
+            MouseGestureRules.save {originalGestures with everywhereEnabled=true; everywhere=drawn::originalGestures.everywhere}
+            check similarity.Enabled "Adding a freehand gesture did not enable similarity"
             match (Commands.find "setting-freehand-similarity").Value.run IntPtr.Zero with
             | Ask question -> check ((question.accept "82").IsNone && similarity.Value=82M) "Changing similarity in the palette missed the settings page"
             | _ -> failwith "Similarity could not be changed from the palette"
             similarity.Value <- 87M
             check (minimum()=87) "Editing similarity on the settings page did not change the setting"
+            api.setValue("enableMouseGestures",box false)
+            check (not similarity.Enabled && minimum()=87) "Disabling gestures lost or enabled similarity"
+            MouseGestureRules.save originalGestures
             for id in ["mouse-gestures";"gesture-hint";"gesture-trail"] do
                 check (form.Controls.Find(id,true).Length=1) ("Missing gesture switch: "+id)
             let delay = form.Controls.Find("hotCornerDelay",true).[0] :?> SettingsNumberInput
