@@ -642,10 +642,24 @@ let main() =
                 render d ("mouse-gestures-screen-unselected-"+name)
                 let prompt = field d "screen-position-prompt"
                 check (prompt.Visible && prompt.PointToScreen(Point.Empty).Y >= monitor.RectangleToScreen(monitor.ClientRectangle).Bottom) "The position prompt was not below the screen"
+                let choice = field d "screen-hot-corner" :?> RadioButton
+                let background() =
+                    use image = new Bitmap(choice.Width,choice.Height)
+                    choice.DrawToBitmap(image,choice.ClientRectangle)
+                    image.GetPixel(choice.Width/2,1)
+                let simulate event =
+                    typeof<Control>.GetMethod(event,Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic).Invoke(choice,[|box EventArgs.Empty|]) |> ignore
+                simulate "OnMouseLeave"
+                let resting = background()
+                simulate "OnMouseEnter"
+                check (background()<>resting && not choice.Checked) "Hover did not highlight the unselected radio independently"
+                simulate "OnMouseLeave"
+                check (background()=resting) "Hover colouring remained after the pointer left"
                 let height = d.Height
-                let cancel = d.CancelButton :?> Control
-                let footer = cancel.PointToScreen(Point.Empty)
-                let stable() = check (d.Height=height && cancel.PointToScreen(Point.Empty)=footer) (sprintf "Changing the screen gesture moved the dialog footer: height %d -> %d, position %A -> %A" height d.Height footer (cancel.PointToScreen(Point.Empty)))
+                check (isNull d.CancelButton) "The screen editor still had a redundant Cancel button"
+                let footerSlot = d.AddButton.Parent
+                let footer = footerSlot.PointToScreen(Point.Empty)
+                let stable() = check (d.Height=height && footerSlot.PointToScreen(Point.Empty)=footer) (sprintf "Changing the screen gesture moved the dialog footer: height %d -> %d, position %A -> %A" height d.Height footer (footerSlot.PointToScreen(Point.Empty)))
                 radio d "screen-hot-corner"
                 click d "screen-target-2-2"
                 check (not prompt.Visible) "A chosen corner still asked for a position"
@@ -744,7 +758,9 @@ let main() =
             let cornerBefore = MouseTriggers.action (triggers()) upperLeft
             interact ((screenRow "corner-top-left").[0] :?> Button) (fun d ->
                 check (d.Kind.SelectedIndex=1 && d.Command.SelectedIndex=1) "The corner did not reopen with its command"
-                d.Kind.SelectedIndex <- 0)
+                d.Kind.SelectedIndex <- 0
+                let dialogKey = typeof<MouseGestureDialog>.GetMethod("ProcessDialogKey",Reflection.BindingFlags.Public ||| Reflection.BindingFlags.NonPublic ||| Reflection.BindingFlags.Instance)
+                check (unbox<bool>(dialogKey.Invoke(d,[|box Keys.Escape|])) && d.DialogResult=DialogResult.Cancel) "Escape did not cancel the screen editor")
             check (cornerBefore.IsSome && MouseTriggers.action (triggers()) upperLeft=cornerBefore) "Cancel changed a global screen binding"
             deleteScreenRow "corner-top-left"
             check (not delay.Visible && (triggers()).corners.IsEmpty && MouseTriggers.action (triggers()) leftUp=Some savedUp)

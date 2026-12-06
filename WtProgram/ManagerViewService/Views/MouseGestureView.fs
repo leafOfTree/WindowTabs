@@ -111,8 +111,11 @@ module GestureUi =
 /// A native radio button for keyboard and accessibility, painted with the gesture palette.
 type private GestureModeRadio() as this =
     inherit RadioButton()
+    let mutable hot = false
     let textOffset() = Dpi.scale 22
     do this.SetStyle(ControlStyles.UserPaint ||| ControlStyles.OptimizedDoubleBuffer ||| ControlStyles.ResizeRedraw,true)
+    override this.OnMouseEnter(e) = base.OnMouseEnter(e); hot <- true; this.Invalidate()
+    override this.OnMouseLeave(e) = base.OnMouseLeave(e); hot <- false; this.Invalidate()
     override this.GetPreferredSize(_) =
         let label = TextRenderer.MeasureText(this.Text,this.Font,Size.Empty,TextFormatFlags.SingleLine ||| TextFormatFlags.NoPrefix)
         Size(textOffset()+label.Width,max (Dpi.scale 22) (label.Height+Dpi.scale 2))
@@ -121,16 +124,22 @@ type private GestureModeRadio() as this =
         let g = e.Graphics
         g.Clear(this.BackColor)
         g.SmoothingMode <- SmoothingMode.AntiAlias
+        let hovered = hot && this.Enabled
+        let contrast = hovered && SystemInformation.HighContrast
+        if hovered then
+            use shape = SettingsShapes.rounded (SettingsShapes.outlineRect this.Width this.Height) (SettingsShapes.controlRadius())
+            use fill = new SolidBrush(if contrast then SystemColors.Highlight else p.hover)
+            g.FillPath(fill,shape)
         let size = Dpi.scale 15
         let disk = RectangleF(1.0f,float32 (this.Height-size)/2.0f,float32 size,float32 size)
         if this.Checked then
-            use fill = new SolidBrush(if this.Enabled then p.accent else p.disabledText)
+            use fill = new SolidBrush(if contrast then SystemColors.HighlightText elif this.Enabled then p.accent else p.disabledText)
             g.FillEllipse(fill,disk)
         else
-            use rim = new Pen((if this.Enabled then p.muted else p.disabledText),float32(Dpi.scaleF 1.25))
+            use rim = new Pen((if contrast then SystemColors.HighlightText elif hovered then p.accent elif this.Enabled then p.muted else p.disabledText),float32(Dpi.scaleF 1.25))
             g.DrawEllipse(rim,disk)
         let label = Rectangle(textOffset(),0,max 0 (this.Width-textOffset()),this.Height)
-        let ink = if this.Enabled then p.text else p.disabledText
+        let ink = if contrast then SystemColors.HighlightText elif this.Enabled then p.text else p.disabledText
         GestureUi.text g this.Text this.Font label ink
         if this.Focused && this.ShowFocusCues then ControlPaint.DrawFocusRectangle(g,label,ink,this.BackColor)
 
@@ -781,7 +790,6 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
     let actionArea = new Panel(Margin=Padding(0,Dpi.scale 8,0,0))
     let problem = new Label(AutoSize=false,UseMnemonic=false,Margin=Padding(0,Dpi.scale 8,0,0))
     let add = SettingsUi.button (tr (if editing.IsSome then Strings.Common.save else Strings.MouseGestures.add))
-    let cancel = SettingsUi.button (tr Strings.Common.cancel)
     let loadAction action =
         keys.Sequence <- []
         nameBox.Text <- ""
@@ -911,19 +919,21 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
         targetBox.TextChanged.Add(fun _ -> problem.Text <- "")
         let buttons = new FlowLayoutPanel(FlowDirection=FlowDirection.RightToLeft,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Dock=DockStyle.Fill,Margin=Padding(0,Dpi.scale 14,0,0))
         add.Name <- "add-gesture-confirm"
-        cancel.Margin <- Padding(0,0,Dpi.scale 8,0)
         add.Margin <- Padding.Empty
         if isScreen then
             let slot = new Panel(Size=add.Size,Margin=Padding.Empty)
             slot.Controls.Add(add)
             buttons.Controls.Add(slot)
             add.SizeChanged.Add(fun _ -> slot.Size <- add.Size)
-        else buttons.Controls.Add(add)
-        buttons.Controls.Add(cancel)
+        else
+            let cancel = SettingsUi.button (tr Strings.Common.cancel)
+            cancel.Margin <- Padding(0,0,Dpi.scale 8,0)
+            buttons.Controls.Add(add)
+            buttons.Controls.Add(cancel)
+            this.CancelButton <- cancel
+            cancel.DialogResult <- DialogResult.Cancel
         layout.Controls.Add(buttons)
         this.Controls.Add(layout)
-        this.CancelButton <- cancel
-        cancel.DialogResult <- DialogResult.Cancel
         showKind()
         kind.SelectedIndexChanged.Add(fun _ -> showKind(); problem.Text <- "")
         command.SelectedIndexChanged.Add(fun _ -> problem.Text <- "")
@@ -981,6 +991,11 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
         fitDialog()
         this.Load.Add(fun _ -> fitDialog())
         ThemeBinding.watch this fitDialog
+    override this.ProcessDialogKey(key) =
+        if isScreen && key=Keys.Escape then
+            this.DialogResult <- DialogResult.Cancel
+            true
+        else base.ProcessDialogKey(key)
     /// The gesture added, once Add is chosen.
     member _.Result = result
     member _.ScreenResult = screenResult
