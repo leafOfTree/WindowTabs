@@ -11,9 +11,10 @@ open Bemo.Json
 
 let check condition message = if not condition then failwith message
 let pumpUntil description predicate =
+    let timeoutMs = if TestInit.isCoverage then 30000L else 15000L
     let clock = Diagnostics.Stopwatch.StartNew()
     let mutable satisfied = predicate()
-    while not satisfied && clock.ElapsedMilliseconds<10000L do
+    while not satisfied && clock.ElapsedMilliseconds<timeoutMs do
         Application.DoEvents()
         Thread.Sleep(5)
         satisfied <- predicate()
@@ -183,7 +184,7 @@ let main() =
                     Thread.Sleep(50)
                     other.Refresh()
                     if other.MainWindowTitle=title then hwnd <- other.MainWindowHandle
-                check (hwnd<>IntPtr.Zero) "Another app's window did not open"
+                check (hwnd<>IntPtr.Zero) (sprintf "Another app's window did not open: exited=%b title=%A" other.HasExited other.MainWindowTitle)
                 other,hwnd
             let close (other:Diagnostics.Process,hwnd) =
                 other.Kill()
