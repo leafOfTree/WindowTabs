@@ -1286,8 +1286,8 @@ type MouseGestureEditor() as this =
         let footer = footerTop()
         let body = SettingsUi.bodyFont()
         let hintCaptionWidth = GestureUi.measure (tr Strings.Settings.gestureHint.caption) body
-        hintToggle.Location <- Point(0,footer+m 12)
-        trailToggle.Location <- Point(hintToggle.Right+m 6+hintCaptionWidth+m 24,footer+m 12)
+        hintToggle.Location <- Point(0,footer+m 12+m 44+m 10)
+        trailToggle.Location <- Point(hintToggle.Right+m 6+hintCaptionWidth+m 24,hintToggle.Top)
         let height = footer+footerBlock()
         if this.Height<>height then this.Height <- height
         this.Invalidate()
@@ -1507,19 +1507,24 @@ type MouseGestureEditor() as this =
         | _ -> ()
         let footer = footerTop()
         g.DrawLine(rule,0,footer,this.Width,footer)
-        // The hint and trail switches side by side on the first footer row.
+        // The hint and trail switches side by side on the last footer row.
         let hintLeft = hintToggle.Right+m 6
         GestureUi.text g (tr Strings.Settings.gestureHint.caption) body (Rectangle(hintLeft,hintToggle.Top,max 0 (trailToggle.Left-hintLeft-m 8),hintToggle.Height)) p.muted
         let trailLeft = trailToggle.Right+m 6
         GestureUi.text g (tr Strings.Settings.gestureTrail.caption) body (Rectangle(trailLeft,trailToggle.Top,max 0 (this.Width-trailLeft),trailToggle.Height)) p.muted
-        // The right-click drawing legend spans the full width below the switches.
-        let legend = hintToggle.Bottom+m 10
+        // The right-click drawing legend spans the full width above the switches.
+        let legend = footer+m 8
+        g.DrawLine(rule,0,hintToggle.Top-m 8,this.Width,hintToggle.Top-m 8)
         let r = float32(Dpi.scaleF 3.4)
         let cx,cy = float32(m 6),float32(legend+m 10)
         use ringPen = new Pen(accent,float32(Dpi.scaleF 1.4))
         g.DrawEllipse(ringPen,cx-r,cy-r,2.0f*r,2.0f*r)
-        GestureUi.text g (tr Strings.MouseGestures.legend) small (Rectangle(m 16,legend,max 0 (this.Width-m 16),m 20)) p.muted
-        GestureUi.text g (tr Strings.MouseGestures.holdToDrag) small (Rectangle(m 16,legend+m 22,max 0 (this.Width-m 16),m 20)) p.muted
+        let tip = float32(m 32)
+        let wing = float32(m 4)
+        g.DrawLine(ringPen,cx+r,cy,tip,cy)
+        g.DrawLines(ringPen,[|PointF(tip-wing,cy-wing);PointF(tip,cy);PointF(tip-wing,cy+wing)|])
+        GestureUi.text g (tr Strings.MouseGestures.legend) small (Rectangle(m 40,legend,max 0 (this.Width-m 40),m 20)) p.muted
+        GestureUi.text g (tr Strings.MouseGestures.holdToDrag) small (Rectangle(m 40,legend+m 22,max 0 (this.Width-m 40),m 20)) p.muted
         if not active then
             use veil = new SolidBrush(Color.FromArgb(160,background))
             g.FillRectangle(veil,this.ClientRectangle)

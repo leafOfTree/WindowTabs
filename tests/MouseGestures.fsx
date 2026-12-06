@@ -856,7 +856,7 @@ let main() =
             let hintToggle = form.Controls.Find("gesture-hint",true).[0]
             let trailToggle = form.Controls.Find("gesture-trail",true).[0]
             let addBottom = editor.AddGestureButton.Bottom
-            check (addBottom<hintToggle.Top && hintToggle.Top=trailToggle.Top && hintToggle.Right<trailToggle.Left)
+            check (addBottom+Dpi.scale 44<hintToggle.Top && hintToggle.Top=trailToggle.Top && hintToggle.Right<trailToggle.Left)
                   (sprintf "Add gesture (%d) did not sit above side-by-side footer toggles (%A, %A)" addBottom hintToggle.Bounds trailToggle.Bounds)
             // Hovering the override mark points its tip at the mark, from below it.
             let rows = (MouseGestures.appFor (MouseGestureRules.table()) "firefox.exe").Value.bindings
