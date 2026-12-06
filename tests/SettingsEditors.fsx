@@ -1572,9 +1572,10 @@ otepad.exe"]},
                         && conditionMenu.Choice.Value.ItemText(2).StartsWith(tr Strings.AppRules.commandLine)
                         && conditionMenu.Choice.Value.ItemText(3).StartsWith(tr Strings.AppRules.windowClass)
                         && conditionMenu.Choice.Value.ItemText(2)=tr (Strings.AppRules.conditionChoice (tr Strings.AppRules.commandLine))
-                        && (conditionMenu.DropDown.Value.Items |> Seq.cast<ToolStripItem>
+                        && conditionMenu.DropDown.Value.AccessibleName=tr Strings.AppRules.menuHeading
+                        && not (conditionMenu.DropDown.Value.Items |> Seq.cast<ToolStripItem>
                             |> Seq.exists(function :? ToolStripControlHost as host -> (host.Control :? Label) && host.Control.Text=tr Strings.AppRules.menuHeading | _ -> false)))
-                       "Pressing a chip did not open its menu under a heading, the menu cannot remove the app, that is not set apart, the current choice is not marked, or the fields are out of order"
+                       "Pressing a chip did not open its menu directly on the choices, the menu cannot remove the app, that is not set apart, the current choice is not marked, or the fields are out of order"
             // Taken as from the list, so the current choice acts again.
             conditionMenu.Choice.Value.Choose index
         /// Drives the modal condition dialog once it opens, from a timer inside its loop; the
@@ -1712,6 +1713,13 @@ otepad.exe"]},
                     && tree.Roots |> Seq.forall(fun row -> row.Glyph<>TabsGlyph))
                    "Dragged groups are not in a folded panel of their own with a counted heading"
         // The heading's chevron is a button of its own, pointing the way the panel is.
+        let caption = descendants draggedHeader |> Seq.find(fun control -> control.Name="dragged-caption")
+        let captionEvent name =
+            typeof<Control>.GetMethod(name,BindingFlags.Instance ||| BindingFlags.NonPublic).Invoke(caption,[|box EventArgs.Empty|]) |> ignore
+        captionEvent "OnMouseEnter"
+        assertTrue (caption.ForeColor=(if SystemInformation.HighContrast then SystemColors.HotTrack else (SettingsColors.current()).accentText)) "The clickable heading did not highlight on hover"
+        captionEvent "OnMouseLeave"
+        assertTrue (caption.ForeColor=(SettingsColors.current()).text && not groupView.DraggedOpen) "Leaving the heading did not restore its resting state"
         let draggedToggle = descendants draggedHeader |> Seq.pick(function :? SettingsExpanderButton as button when button.Name="dragged-toggle" -> Some button | _ -> None)
         assertTrue (not draggedToggle.Open) "The folded panel's chevron points as if it were open"
         groupView.DraggedOpen <- true

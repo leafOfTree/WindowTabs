@@ -11867,7 +11867,7 @@ module Strings =
                                 ar="الوسائط التي بدأ بها برنامج النافذة؛ تميز التطبيقات التي تشترك في برنامج واحد مثل pythonw أو java."
                                 ko="창의 프로그램이 시작될 때 받은 인수입니다. pythonw나 java처럼 하나의 프로그램을 공유하는 앱을 구분합니다." }
         /// Over the chip's menu: what its choices decide.
-        let menuHeading = { en="Which windows join"; zh="收纳哪些窗口"; zhHant="收納哪些視窗";
+        let menuHeading = { en="Which windows join"; zh="窗口范围"; zhHant="視窗範圍";
                             es="Ventanas que se incluirán";
                             fr="Fenêtres à inclure";
                             de="Einzubeziehende Fenster";

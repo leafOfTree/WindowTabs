@@ -257,13 +257,12 @@ type ChipConditionMenu() =
     member _.DropDown = dropDown
     /// The index of the choice taken.
     member _.Picked = picked.Publish
-    /// Opens below a box on screen under a heading that says what the choices are, the current
+    /// Opens below the app with the current
     /// one marked; chosen again, it still acts, as a condition's dialog opens to change the pattern.
     member _.Open(anchor:Rectangle, labels:string[], heading:string, separatorsBefore:int list, current:int) =
         retire()
         let next = SettingsUi.choice labels
         next.AccessibleName <- heading
-        next.Heading <- Some heading
         next.SeparatorsBefore <- separatorsBefore
         next.DropDownAnchor <- Some anchor
         next.Visible <- false
@@ -272,6 +271,7 @@ type ChipConditionMenu() =
         next.Chosen.Add(fun index -> if index>=0 then picked.Trigger index)
         choice <- Some next
         dropDown <- next.CreateDropDown() |> Option.map(fun window ->
+            window.AccessibleName <- heading
             window.Show(window.Location)
             window.Items |> Seq.cast<ToolStripItem> |> Seq.iter(function
                 | :? ToolStripControlHost as host -> (match host.Control with :? SettingsListFrame as frame -> frame.List.Focus() |> ignore | _ -> ())
@@ -627,6 +627,9 @@ type AppGroupingRulesView() as this =
             draggedChevron.Location <- Point(draggedCaption.Right+Dpi.scale 4,draggedCaption.Top+(draggedCaption.Height-draggedChevron.Height)/2)
             draggedHelp.Location <- Point(draggedChevron.Right+Dpi.scale 4,draggedCaption.Top-Dpi.scale 2)
         draggedCaption.SizeChanged.Add(fun _ -> placeDraggedHeading())
+        draggedCaption.MouseEnter.Add(fun _ ->
+            draggedCaption.ForeColor <- if SystemInformation.HighContrast then SystemColors.HotTrack else (SettingsColors.current()).accentText)
+        draggedCaption.MouseLeave.Add(fun _ -> draggedCaption.ForeColor <- (SettingsColors.current()).text)
         let toggleDragged () = this.DraggedOpen <- not draggedOpen
         for control in [draggedHeader :> Control;draggedCaption;draggedChevron] do control.Click.Add(fun _ -> toggleDragged())
         dragged.RowActions <- [NoGlyph;UngroupGlyph]
