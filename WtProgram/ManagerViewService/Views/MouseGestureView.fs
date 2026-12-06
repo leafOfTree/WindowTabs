@@ -734,9 +734,8 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
     let directionMode = new GestureModeRadio(Text=tr Strings.MouseGestures.directions,Name="gesture-mode-directions",AutoSize=true,UseMnemonic=false,
                                         Margin=Padding(0,0,Dpi.scale 18,0))
     let freehandMode = new GestureModeRadio(Text=tr Strings.MouseGestures.freehand,Name="gesture-mode-freehand",AutoSize=true,UseMnemonic=false,Margin=Padding.Empty)
-    let family = SettingsUi.choice [|tr Strings.MouseGestures.pointerGestures;tr Strings.MouseGestures.screenGestures|]
+    let isScreen = screenSlot.IsSome || defaultArg screenOnly false
     let screen = new ScreenGesturePicker(grid.Width,screenSlot)
-    let isScreen() = family.SelectedIndex=1
     let available =
         match scope with
         | None -> table.everywhere
@@ -820,7 +819,7 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
         actionArea.Size <- Size(max command.Width (max row.Width run.Width),max command.Height (max row.Height run.Height))
     do
         this.Text <- tr (if editing.IsSome || screenSlot.IsSome then Strings.MouseGestures.editGesture
-                         elif defaultArg screenOnly false then Strings.MouseGestures.addScreenGesture
+                         elif isScreen then Strings.MouseGestures.addScreenGesture
                          else Strings.MouseGestures.addGesture)
         this.Font <- SettingsUi.bodyFont()
         this.FormBorderStyle <- FormBorderStyle.FixedDialog
@@ -838,27 +837,19 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
         let lines count = Size(width,TextRenderer.MeasureText("X",this.Font).Height*count+Dpi.scale 4)
         problem.Size <- lines 1
         problem.AutoEllipsis <- true
-        let heading = label (tr (Strings.MouseGestures.appliesTo (GestureUi.scopeName scope))) true
+        let heading = label (tr (Strings.MouseGestures.appliesTo (GestureUi.scopeName (if isScreen then None else scope)))) true
         heading.Margin <- Padding.Empty
-        family.Name <- "gesture-family"
-        family.Width <- width
-        family.Margin <- Padding(0,0,0,Dpi.scale 6)
-        family.SelectedIndex <- if screenSlot.IsSome || defaultArg screenOnly false then 1 else 0
-        family.Enabled <- screenSlot.IsNone && not (defaultArg screenOnly false)
-        family.Visible <- editing.IsNone
+        modes.Visible <- not isScreen
+        screen.Visible <- isScreen
         modes.Controls.AddRange [|directionMode;freehandMode|]
-        for control in [family :> Control;heading :> Control; modes :> Control;screen :> Control; freehand :> Control; grid :> Control; caption :> Control
+        for control in [heading :> Control; modes :> Control;screen :> Control; freehand :> Control; grid :> Control; caption :> Control
                         label (tr Strings.MouseGestures.action) true :> Control; kind :> Control; actionArea :> Control; problem :> Control] do
             layout.Controls.Add(control)
         let syncMode() =
             let free = freehandMode.Checked
-            let pointer = not (isScreen())
-            heading.Text <- tr (Strings.MouseGestures.appliesTo (GestureUi.scopeName (if pointer then scope else None)))
-            modes.Visible <- pointer
-            screen.Visible <- not pointer
-            freehand.Visible <- pointer && free
-            grid.Visible <- pointer && not free
-            caption.Visible <- pointer && not free
+            freehand.Visible <- not isScreen && free
+            grid.Visible <- not isScreen && not free
+            caption.Visible <- not isScreen && not free
             problem.Text <- ""
         problem.Name <- "gesture-problem"
         freehand.StrokeEnded.Add(fun _ -> problem.Text <- "")
@@ -923,11 +914,11 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
             let samples = if free then freehand.Samples else []
             let selected = if free then (if samples.IsEmpty then None else Some freehand.GestureId) else grid.Selected
             let commit action =
-                if isScreen() then screenResult <- screen.Slot |> Option.map(fun slot -> slot,Some action)
+                if isScreen then screenResult <- screen.Slot |> Option.map(fun slot -> slot,Some action)
                 else result <- Some { samples=samples; gesture=selected.Value; action=action }
                 this.DialogResult <- DialogResult.OK
-            if isScreen() && screen.Slot.IsNone then fail Strings.MouseGestures.pickScreenPosition
-            elif not (isScreen()) && selected.IsNone then fail (if free then Strings.MouseGestures.validSample else Strings.MouseGestures.needGesture)
+            if isScreen && screen.Slot.IsNone then fail Strings.MouseGestures.pickScreenPosition
+            elif not isScreen && selected.IsNone then fail (if free then Strings.MouseGestures.validSample else Strings.MouseGestures.needGesture)
             elif kind.SelectedIndex=1 then
                 if command.SelectedIndex<=0 then fail Strings.MouseGestures.needCommand
                 else commit (GestureCommand commands.[command.SelectedIndex-1].id)
@@ -948,31 +939,10 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
         remove.Click.Add(fun _ ->
             screenResult <- screen.Slot |> Option.map(fun slot -> slot,None)
             this.DialogResult <- DialogResult.OK)
-        screen.Changed.Add(fun () -> if isScreen() then loadScreen())
-        let mutable restorePointer = ignore
-        family.SelectedIndexChanged.Add(fun _ ->
-            if isScreen() then
-                let k,cmd,seq,name = kind.SelectedIndex,command.SelectedIndex,keys.Sequence,nameBox.Text
-                let target,args,hidden,runName = targetBox.Text,argsBox.Text,hiddenToggle.Checked,runNameBox.Text
-                restorePointer <- fun () ->
-                    kind.SelectedIndex <- k
-                    command.SelectedIndex <- cmd
-                    keys.Sequence <- seq
-                    nameBox.Text <- name
-                    targetBox.Text <- target
-                    argsBox.Text <- args
-                    hiddenToggle.Checked <- hidden
-                    runNameBox.Text <- runName
-                loadScreen()
-            else
-                kind.Enabled <- true
-                actionArea.Enabled <- true
-                restorePointer()
-                remove.Visible <- false
-                add.Text <- tr Strings.MouseGestures.add
-            syncMode())
         remove.Visible <- false
-        if isScreen() then loadScreen()
+        if isScreen then
+            screen.Changed.Add loadScreen
+            loadScreen()
         editing |> Option.iter(fun binding ->
             if binding.samples.IsEmpty then chosen binding.gesture
             loadAction (Some binding.action))
@@ -1221,7 +1191,7 @@ type MouseGestureEditor() as this =
             scope |> Option.iter(fun path -> notices.Remove path |> ignore)
             saveBindings (fun _ -> defaults()))
         addScreen.Click.Add(fun _ -> openGesture true None)
-        addGesture.Click.Add(fun _ -> openGesture (not active) None)
+        addGesture.Click.Add(fun _ -> openGesture false None)
         addApp.Click.Add(fun _ ->
             menu.OpenFresh(addApp.RectangleToScreen(addApp.ClientRectangle),apps() |> List.map(fun app -> app.path)))
         menu.Picked.Add(fun path ->

@@ -10379,10 +10379,8 @@ module Strings =
     /// The Gestures page, its add-gesture dialog and the note by the pointer.
     module MouseGestures =
         // TODO(l10n): freehand gesture recording and recognition.
-        // TODO(l10n): gesture families and screen position picker.
-        let pointerGestures = { (Localization.literal "Pointer gestures") with zh="鼠标轨迹" }
+        // TODO(l10n): screen gesture entry point and position picker.
         let addScreenGesture = { (Localization.literal "Add screen gesture") with zh="添加屏幕手势" }
-        let screenGestures = { (Localization.literal "Screen gestures") with zh="屏幕手势" }
         let edgeWheel = { (Localization.literal "Edge scroll") with zh="边缘滚轮" }
         let cornerDwell = { (Localization.literal "Hot corner") with zh="屏幕热角" }
         let pickScreenPosition = { (Localization.literal "Choose a position on the screen outline.") with zh="请在屏幕示意图上选择触发位置。" }

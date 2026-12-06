@@ -111,7 +111,7 @@ right-drag asks, and **Ctrl + Z** in Explorer undoes it.
   Under **Settings → Gestures**, lower **Minimum freehand gesture similarity (%)** from its
   default of 87 to accept more variation.
   While drawing, a live trail and pointer hint show your stroke. A right click without
-  dragging still opens the app's menu. Under **Add gesture → Screen gestures**, pick an outer
+  dragging still opens the app's menu. Under **Everywhere → Add screen gesture**, pick an outer
   edge and scroll direction or a hot corner, then choose its action. These bindings appear
   under **Everywhere**. Enable **Screen edge scroll** or **Screen corners** on the Gestures
   page to activate them. The corner delay is set on the same page.

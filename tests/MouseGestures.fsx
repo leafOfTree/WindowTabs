@@ -579,9 +579,16 @@ let main() =
                   "The global screen shortcut did not appear to the left of Add gesture"
             check (editor.AddGestureButton.Enabled && not editor.AddAppButton.Enabled) "Screen gestures were inaccessible with pointer gestures off"
             check ((screenRow "edge-left-up").Length=1 && (screenRow "edge-left-down").Length=0) "The global list did not show just the configured screen triggers"
+            let checkDirectEntry (d:MouseGestureDialog) screen =
+                check (d.Controls.Find("gesture-family",true).Length=0) "The gesture dialog still showed a family selector"
+                check ((field d "gesture-mode-directions").Visible<>screen && (field d "gesture-mode-freehand").Visible<>screen &&
+                       (field d "screen-edge-scroll").Visible=screen && (field d "screen-hot-corner").Visible=screen)
+                      "The gesture entry point showed the wrong picker"
             interact editor.AddGestureButton (fun d ->
-                check ((field d "gesture-family" :?> SettingsCombo).SelectedIndex=1 && not d.Grid.Visible)
-                      "Add did not offer screen gestures with pointer gestures off"
+                checkDirectEntry d false
+                check d.Grid.Visible "Add gesture did not open the pointer picker with pointer gestures off")
+            interact addScreen (fun d ->
+                checkDirectEntry d true
                 d.AddButton.PerformClick()
                 check (d.DialogResult=DialogResult.None && not d.Kind.Enabled) "A screen gesture was accepted without choosing a position"
                 click d "screen-target-0-1"
@@ -605,8 +612,8 @@ let main() =
             pump 100
             check (editor.AddGestureButton.Enabled && editor.AddAppButton.Enabled) "Turning gestures on left the page greyed"
             interact addScreen (fun d ->
-                let family = field d "gesture-family" :?> SettingsCombo
-                check (d.Text=tr Strings.MouseGestures.addScreenGesture && family.SelectedIndex=1 && (field d "screen-edge-scroll").Visible)
+                checkDirectEntry d true
+                check (d.Text=tr Strings.MouseGestures.addScreenGesture && (field d "screen-edge-scroll").Visible)
                       "The dedicated global shortcut opened the pointer picker"
                 radio d "screen-hot-corner"
                 click d "screen-target-2-2"
@@ -615,12 +622,11 @@ let main() =
             editor.Scope <- Some previousBindings.apps.Head.path
             check (not addScreen.Visible && not (screenRow "edge-left-up").[0].Visible) "A global screen binding appeared as an app binding"
             interact editor.AddGestureButton (fun d ->
-                let family = field d "gesture-family" :?> SettingsCombo
-                d.Keys.Sequence <- [0x251]
-                family.SelectedIndex <- 1
-                family.SelectedIndex <- 0
-                check (d.Keys.Sequence=[0x251]) "Returning to pointer gestures lost the action draft"
-                family.SelectedIndex <- 1
+                checkDirectEntry d false
+                radio d "gesture-mode-freehand"
+                check ((field d "freehand-editor").Visible && not d.Grid.Visible) "Add gesture did not offer freehand drawing")
+            editor.Scope <- None
+            interact addScreen (fun d ->
                 radio d "screen-hot-corner"
                 click d "screen-target-0-0"
                 check (not (field d "screen-scroll-down").Visible) "The wheel direction appeared for a corner"
@@ -629,7 +635,7 @@ let main() =
                 render d ("mouse-gestures-screen-corner-"+name)
                 d.AddButton.PerformClick())
             check (editor.Scope.IsNone && addScreen.Visible && MouseGestureRules.table()=previousBindings && (screenRow "corner-top-left").[0].Visible)
-                  "Saving from an app scope did not select the global binding"
+                  "Saving a screen gesture did not keep it in the global list"
             let cornerBefore = MouseTriggers.action (triggers()) upperLeft
             interact ((screenRow "corner-top-left").[0] :?> Button) (fun d ->
                 check (d.Kind.SelectedIndex=1 && d.Command.SelectedIndex=1) "The corner did not reopen with its command"
