@@ -1672,19 +1672,37 @@ type MouseGestureView() =
         SettingsBindings.toggleRow card "mouse-gestures"
         SettingsBindings.numberRow card "freehandSimilarity" |> ignore
         SettingsUi.add card editor
-        let edgeCard = new SettingsCard(Name="edge-scroll-card",Margin=Padding(0,Dpi.scale 12,0,0))
-        SettingsUi.add table edgeCard
-        let edgeToggle = SettingsBindings.settingToggle "enableEdgeScroll"
-        SettingsUi.settingRow edgeCard "edge-scroll" edgeToggle
-        let cornerCard = new SettingsCard(Name="hot-corners-card",Margin=Padding(0,Dpi.scale 12,0,0))
-        SettingsUi.add table cornerCard
-        let cornerToggle = SettingsBindings.settingToggle "enableHotCorners"
-        SettingsUi.settingRow cornerCard "hot-corners" cornerToggle
-        let delayEditor = SettingsBindings.numberRow cornerCard "hotCornerDelay"
-        let delayRow = delayEditor.Parent :?> SettingsRow
-        SettingsUi.indentDependentRow delayRow
-        let syncDelay() = delayRow.Collapsed <- not cornerToggle.Checked
-        cornerToggle.CheckedChanged.Add(fun _ -> syncDelay())
+        let help = [Strings.Settings.edgeScroll;Strings.Settings.hotCorners] |> List.map(fun text -> tr text.description) |> String.concat Environment.NewLine
+        let screenCard = SettingsUi.sectionCardWithHelp table (tr Strings.MouseGestures.screenGestures) help
+        let toggle id =
+            let control = SettingsBindings.settingToggle (SettingsCatalog.toggleKey id)
+            let text = (SettingsCatalog.find id).text
+            control.Name <- id
+            control.AccessibleName <- tr text.caption
+            control.AccessibleDescription <- tr text.description
+            control
+        let edge = toggle "edge-scroll"
+        SettingsUi.row screenCard (tr Strings.MouseGestures.edgeWheel) "" edge
+        let corner = toggle "hot-corners"
+        let delay = SettingsBindings.number "hotCornerDelay"
+        let delayText = (SettingsCatalog.find "hotCornerDelay").text
+        delay.Name <- "hotCornerDelay"
+        delay.AccessibleName <- tr delayText.caption
+        delay.AccessibleDescription <- tr delayText.description
+        let cornerRow = SettingsUi.rowControl screenCard (tr Strings.MouseGestures.cornerDwell) "" corner
+        let timing = new SettingsRow(ColumnCount=2,RowCount=1,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,
+                                     Anchor=AnchorStyles.Right,Margin=Padding(0,0,Dpi.scale 12,0))
+        let label = new Label(Text=tr Strings.MouseGestures.dwellTime,AutoSize=true,UseMnemonic=false,Tag="muted",
+                              Anchor=AnchorStyles.Left,Margin=Padding(0,0,Dpi.scale 6,0))
+        delay.Margin <- Padding.Empty
+        timing.Controls.Add(label,0,0)
+        timing.Controls.Add(delay,1,0)
+        cornerRow.ColumnCount <- 3
+        cornerRow.ColumnStyles.Add(ColumnStyle(SizeType.AutoSize)) |> ignore
+        cornerRow.SetColumn(corner,2)
+        cornerRow.Controls.Add(timing,1,0)
+        let syncDelay() = timing.Collapsed <- not corner.Checked
+        corner.CheckedChanged.Add(fun _ -> syncDelay())
         syncDelay()
         // The editor fills remaining room when extra sections are collapsed; never shrinks below its own content.
         let fit _ =

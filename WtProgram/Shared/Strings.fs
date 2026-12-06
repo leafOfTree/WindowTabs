@@ -10380,6 +10380,8 @@ module Strings =
     module MouseGestures =
         // TODO(l10n): freehand gesture recording and recognition.
         // TODO(l10n): screen gesture entry point and position picker.
+        let screenGestures = { (Localization.literal "Screen gestures") with zh="屏幕手势" }
+        let dwellTime = { (Localization.literal "Dwell time (ms)") with zh="停留时间（毫秒）" }
         let addScreenGesture = { (Localization.literal "Add screen gesture") with zh="添加屏幕手势" }
         let edgeWheel = { (Localization.literal "Edge scroll") with zh="边缘滚轮" }
         let cornerDwell = { (Localization.literal "Hot corner") with zh="屏幕热角" }

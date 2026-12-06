@@ -555,6 +555,23 @@ let main() =
             similarity.Value <- 87M
             check (minimum()=87) "Editing similarity on the settings page did not change the setting"
             check (form.Controls.Find("mouse-gestures",true).Length=1 && form.Controls.Find("gesture-hint",true).Length=1 && form.Controls.Find("gesture-trail",true).Length=1 && form.Controls.Find("edge-scroll",true).Length=1 && form.Controls.Find("hot-corners",true).Length=1) "The page lacks the switches the search goes to"
+            let cornerToggle = form.Controls.Find("hot-corners",true).[0] :?> SettingsToggle
+            let edgeToggle = form.Controls.Find("edge-scroll",true).[0] :?> SettingsToggle
+            let delay = form.Controls.Find("hotCornerDelay",true).[0] :?> SettingsNumberInput
+            check (not delay.Visible && edgeToggle.Visible && cornerToggle.Visible) "Disabled hot corners showed the dwell time"
+            api.setValue("enableHotCorners",box true)
+            pump 40
+            let bounds (c:Control) = c.RectangleToScreen(c.ClientRectangle)
+            let cornerBounds,delayBounds = bounds cornerToggle,bounds delay
+            check (delay.Visible && delayBounds.Right<=cornerBounds.Left && delayBounds.Top<=cornerBounds.Top &&
+                   delayBounds.Bottom>=cornerBounds.Bottom && cornerBounds.Right=(bounds edgeToggle).Right)
+                  "The dwell time did not sit beside the aligned hot corner switch"
+            render edgeToggle.Parent.Parent ("mouse-gestures-screen-options-"+name)
+            delay.Value <- 350M
+            check ((api.getValue("hotCornerDelay") :?> int)=350 && not edgeToggle.Checked) "Editing the delay changed an unrelated setting"
+            cornerToggle.Checked <- false
+            check (not delay.Visible && (api.getValue("hotCornerDelay") :?> int)=350) "Disabling hot corners lost the delay"
+            api.setValue("hotCornerDelay",box 200)
             check (editor.Height>Dpi.scale 300) (sprintf "The gesture editor is too short to show its table: %d" editor.Height)
             let screenRow id = editor.Controls.Find("gesture-row-"+id,false)
             let interact (button:Button) inspect =

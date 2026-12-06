@@ -57,11 +57,15 @@ module SettingsBindings =
         SettingsUi.settingRow table id choice
         choice
 
-    let numberRow table id =
+    let number id =
         let low,high = SettingsCatalog.range id
         let editor = new SettingsNumberInput(Minimum=decimal low,Maximum=decimal high,Value=decimal (Services.settings.getValue id :?> int))
         editor.ValueChanged.Add(fun _ -> Services.settings.setValue(id,box (int editor.Value)))
         follow editor id (fun value -> match value with :? int as v when int editor.Value<>v -> editor.Value <- decimal v | _ -> ())
+        editor
+
+    let numberRow table id =
+        let editor = number id
         SettingsUi.settingRow table id editor
         editor
 
