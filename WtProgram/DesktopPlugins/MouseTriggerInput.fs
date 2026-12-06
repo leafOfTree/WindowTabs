@@ -3,22 +3,76 @@ open System
 open System.Drawing
 open System.Windows.Forms
 
+/// A small, non-activating surface for the configured part of the outer monitor boundary.
+module ScreenGestureCue =
+    let at table screens scale band cornerSize (pt:Point) =
+        let px n = max 1 (int(Math.Round(float n*scale)))
+        screens |> List.tryFind(fun (r:Rectangle) -> r.Contains pt) |> Option.bind(fun r ->
+            let inset,arm,thin = px 5,px 15,px 3
+            let corner = MouseTriggers.cornerAt screens cornerSize pt.X pt.Y |> Option.filter table.corners.ContainsKey
+            match corner with
+            | Some c ->
+                let x = if c=CornerTopLeft || c=CornerBottomLeft then r.Left+inset else r.Right-inset-arm
+                let y = if c=CornerTopLeft || c=CornerTopRight then r.Top+inset else r.Bottom-inset-arm
+                Some(Rectangle(x,y,arm,arm),Some c)
+            | None ->
+                MouseTriggers.edgeAt screens band pt.X pt.Y |> Option.filter table.edges.ContainsKey |> Option.map(fun edge ->
+                    let length = px 32
+                    let along pos low high = max low (min (high-length) (pos-length/2))
+                    let bounds =
+                        match edge with
+                        | EdgeTop | EdgeBottom ->
+                            Rectangle(along pt.X r.Left r.Right,(if edge=EdgeTop then r.Top+inset else r.Bottom-inset-thin),length,thin)
+                        | EdgeLeft | EdgeRight ->
+                            Rectangle((if edge=EdgeLeft then r.Left+inset else r.Right-inset-thin),along pt.Y r.Top r.Bottom,thin,length)
+                    bounds,None))
+
+type private ScreenGestureIndicator() =
+    let window = lazy (OS().createWindow (fun msg -> msg.def()) WindowsStyles.WS_POPUP
+                          (WindowsExtendedStyles.WS_EX_LAYERED ||| WindowsExtendedStyles.WS_EX_TOOLWINDOW |||
+                           WindowsExtendedStyles.WS_EX_TOPMOST ||| WindowsExtendedStyles.WS_EX_NOACTIVATE ||| WindowsExtendedStyles.WS_EX_TRANSPARENT))
+    let mutable shown = None
+    member _.hide() =
+        if shown.IsSome then WinUserApi.ShowWindow(window.Value.hwnd,ShowWindowCommands.SW_HIDE) |> ignore
+        shown <- None
+    member _.show(bounds:Rectangle,corner) =
+        let color = (SettingsColors.current()).accent
+        let next = Some(bounds,corner,color)
+        if shown<>next then
+            use bitmap = new Bitmap(bounds.Width,bounds.Height,Imaging.PixelFormat.Format32bppPArgb)
+            use g = Graphics.FromImage bitmap
+            match corner with
+            | None -> g.Clear color
+            | Some c ->
+                use brush = new SolidBrush(color)
+                let w,h = bounds.Width,bounds.Height
+                let t = max 2 (w/5)
+                g.FillRectangle(brush,(if c=CornerTopLeft || c=CornerBottomLeft then 0 else w-t),0,t,h)
+                g.FillRectangle(brush,0,(if c=CornerTopLeft || c=CornerTopRight then 0 else h-t),w,t)
+            Win32Helper.UpdateLayeredWindow(window.Value.hwnd,bounds.Location,bitmap,235uy)
+            if shown.IsNone then WinUserApi.ShowWindow(window.Value.hwnd,ShowWindowCommands.SW_SHOWNOACTIVATE) |> ignore
+            shown <- next
+    interface IDisposable with
+        member _.Dispose() = if window.IsValueCreated then (window.Value :?> IDisposable).Dispose()
+
 /// Handles wheel and middle-button input at outer screen edges and outer screen corner
-/// dwell triggers (from a lightweight 50ms main-STA timer, only active while a corner has an action).
+/// dwell triggers (from a lightweight 50ms main-STA timer, only active while a screen binding exists).
 type MouseTriggerInput() =
     let mutable hotCornerDelay = Services.settings.getValue("hotCornerDelay") :?> int
     let mutable table = Services.settings.getValue("mouseTriggers") :?> MouseTriggerTable
     let tracker = HotCornerTracker()
     let wheel = EdgeWheelDelta()
     let middle = EdgeMiddleClick()
+    let cue = new ScreenGestureIndicator()
     let cornerTimer = new Timer(Interval=50)
     let post action = (InvokerService.invoker :> IDispatcher).Post action
     let syncTimer() =
-        if not table.corners.IsEmpty then
+        if table.corners.IsEmpty then tracker.reset()
+        if not table.edges.IsEmpty || not table.corners.IsEmpty then
             if not cornerTimer.Enabled then cornerTimer.Start()
         else
             if cornerTimer.Enabled then cornerTimer.Stop()
-            tracker.reset()
+            cue.hide()
     let subscriptions = [
         Services.settings.notifyValue "hotCornerDelay" (fun value -> hotCornerDelay <- unbox value)
         Services.settings.notifyValue "mouseTriggers" (fun value -> table <- unbox value; wheel.reset(); syncTimer()) ]
@@ -35,14 +89,20 @@ type MouseTriggerInput() =
 
     do
         cornerTimer.Tick.Add(fun _ ->
-            if table.corners.IsEmpty || FullScreenPause.isPaused() || Services.desktop.isDragging || anyButtonDown() then
+            if FullScreenPause.isPaused() || Services.desktop.isDragging || anyButtonDown() then
                 tracker.reset()
+                cue.hide()
             else
                 let pt = Cursor.Position
                 let scale = float(Dpi.forPoint pt.X pt.Y)/96.0
                 let size = max 4 (int(Math.Round(5.0*scale)))
                 let leave = max 24 (int(Math.Round(32.0*scale)))
-                match tracker.update (screens()) size leave hotCornerDelay pt.X pt.Y DateTime.UtcNow with
+                let displays = screens()
+                let band = max 2 (int(Math.Round(3.0*scale)))
+                match ScreenGestureCue.at table displays scale band size pt with
+                | Some(bounds,corner) -> cue.show(bounds,corner)
+                | None -> cue.hide()
+                match (if table.corners.IsEmpty then None else tracker.update displays size leave hotCornerDelay pt.X pt.Y DateTime.UtcNow) with
                 | Some corner ->
                     MouseTriggers.cornerAction table corner |> Option.iter(fun action ->
                         DebugLog.writef "Hot corner %A: %s" corner (Commands.gestureActionText action)
@@ -82,3 +142,4 @@ type MouseTriggerInput() =
             for subscription in subscriptions do subscription.Dispose()
             cornerTimer.Stop()
             cornerTimer.Dispose()
+            (cue :> IDisposable).Dispose()

@@ -305,6 +305,11 @@ let triggersAndKeys() =
     check (MouseTriggers.cornerAt dual 6 0 0=None) "Internal shared top-left corner on main monitor misfired"
     check (MouseTriggers.cornerAt dual 6 -1 0=None) "Internal shared top-right corner on left monitor misfired"
     let offset = [Rectangle(-1280,180,1280,720); mainScreen]
+    let cueAt x y = ScreenGestureCue.at trig offset 1.0 3 5 (Point(x,y))
+    check ((cueAt 0 500).IsNone && (cueAt 200 100).IsNone) "An internal seam or the desktop interior showed a screen cue"
+    check (cueAt 0 100=Some(Rectangle(5,84,3,32),None)) "A configured exposed edge lacked its inset marker"
+    check (cueAt 0 0=Some(Rectangle(5,5,15,15),Some CornerTopLeft)) "A bound corner did not take precedence over the edge marker"
+    check ((cueAt 1919 500).IsNone) "An unbound outer edge showed a marker"
     let target x y =
         MouseTriggers.edgeAt offset 4 x y |> Option.bind(fun edge ->
             MouseTriggers.action trig (EdgeInput(edge,MiddleClick)) |> Option.map(fun action -> edge,action))
@@ -519,7 +524,7 @@ let main() =
             bind edge action
             check (timer.Enabled && input.handlesWheel) "Adding an edge while tracking corners did not enable wheel handling"
             bind corner None
-            check (not timer.Enabled && input.handlesWheel) "Removing the last corner did not stop only its timer"
+            check (timer.Enabled && input.handlesWheel) "Removing the last corner disabled edge feedback"
             bind corner action
             bind edge None
             check (timer.Enabled && not input.handlesWheel) "Removing the last edge also affected corner tracking"
