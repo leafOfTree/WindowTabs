@@ -1150,7 +1150,7 @@ let main() =
             let help = fields |> List.find(fun c -> c :? SettingsHelpButton && c.Parent=toggle.Parent)
             check (target.Right<=browse.Left && target.Bottom<=programName.Top && programName.Bottom<=args.Top &&
                    programName.Left=args.Left && programName.Right=args.Right && args.Right=browse.Right &&
-                   args.Bottom<=(bounds toggle).Top && (bounds toggle).Left=args.Left)
+                   args.Bottom<=(bounds toggle).Top && (bounds help).Right=args.Right)
                   "Program fields did not align in separate rows above the Run hidden switch"
             check (help.AccessibleDescription=tr Strings.MouseGestures.runHiddenHelp && toggle.AccessibleDescription=help.AccessibleDescription)
                   "Run hidden did not explain the startup window beside the switch"

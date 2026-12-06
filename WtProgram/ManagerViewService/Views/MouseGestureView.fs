@@ -63,6 +63,7 @@ module GestureUi =
             input.Margin <- Padding(0,gap,0,0)
             fields.Controls.Add(fieldLabel,0,row)
             fields.Controls.Add(input,1,row)
+        hiddenRow.Anchor <- AnchorStyles.Right
         fields.Controls.Add(hiddenRow,1,4)
         fields
     /// With the system's animations off, the pictures stand still, whole.
