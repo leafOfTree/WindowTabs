@@ -431,7 +431,7 @@ let main() =
         check (api.getValue("showGestureTrail") :?> bool) "The gesture trail was off to begin with"
         check ((api.getValue("mouseTriggers") :?> MouseTriggerTable)=MouseTriggers.empty) "New settings had active screen triggers"
         let minimum() = api.getValue("freehandSimilarity") :?> int
-        check (minimum()=87) "The default freehand similarity changed"
+        check (minimum()=70) "The default freehand similarity changed"
         for input,expected in [-1,0;101,100;80,80] do
             api.setValue("freehandSimilarity",box input)
             check (minimum()=expected) "The saved similarity is outside the setting's range"

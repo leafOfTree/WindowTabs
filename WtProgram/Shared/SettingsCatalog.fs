@@ -30,7 +30,7 @@ module SettingsCatalog =
     let hotCornerDelayRange = 0,1000
     let hotCornerDelayDefault = 200
     let freehandSimilarityRange = 0,100
-    let freehandSimilarityDefault = 87
+    let freehandSimilarityDefault = 70
     let leaderKeyPresets = List.zip ["123456789";"QWERTYUIOP";"ASDFGHJKL;"] (Array.toList Strings.Settings.leaderKeyPresets)
     let all = [
         { id="group-editor-previews"; page=GeneralSettings; text=Strings.GroupEditor.previewSetting; binding=Toggle("groupEditorPreviews",false,false) }
