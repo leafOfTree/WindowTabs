@@ -203,7 +203,12 @@ type private ScreenGesturePicker(width:int, initial:ScreenGestureSlot option) as
         let types = group()
         types.Controls.AddRange [|edge;corner|]
         ways.Controls.AddRange [|up;down;middle|]
-        for control in [types :> Control;monitor :> Control;ways :> Control] do this.Controls.Add control
+        let inputSlot = new Panel(Margin=ways.Margin)
+        let fitInputs() = inputSlot.Size <- Size(width,up.GetPreferredSize(Size.Empty).Height+up.Margin.Vertical)
+        up.FontChanged.Add(fun _ -> fitInputs())
+        fitInputs()
+        inputSlot.Controls.Add(ways)
+        for control in [types :> Control;monitor :> Control;inputSlot :> Control] do this.Controls.Add(control)
         for position,button in targets do
             button.Click.Add(fun _ ->
                 match position with
@@ -847,8 +852,16 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
         let prompt = label (tr Strings.MouseGestures.pickScreenPosition) true
         prompt.Visible <- isScreen
         let actionLabel = label (tr Strings.MouseGestures.action) true
-        for control in [heading :> Control; modes :> Control;prompt :> Control;screen :> Control; freehand :> Control; grid :> Control; caption :> Control
-                        actionLabel :> Control; kind :> Control; actionArea :> Control; problem :> Control] do
+        let fields = [actionLabel :> Control;kind :> Control;actionArea :> Control;problem :> Control]
+        let slots =
+            if isScreen then fields |> List.map(fun control ->
+                let panel = new Panel(Margin=control.Margin)
+                panel.Controls.Add(control)
+                control.Location <- Point.Empty
+                control,panel)
+            else []
+        let editors = if isScreen then slots |> List.map(fun (_,panel) -> panel :> Control) else fields
+        for control in [heading :> Control;modes :> Control;prompt :> Control;screen :> Control;freehand :> Control;grid :> Control;caption :> Control] @ editors do
             layout.Controls.Add(control)
         let syncMode() =
             let free = freehandMode.Checked
@@ -899,10 +912,16 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
         add.Name <- "add-gesture-confirm"
         cancel.Margin <- Padding(0,0,Dpi.scale 8,0)
         add.Margin <- Padding.Empty
-        buttons.Controls.Add(add)
+        if isScreen then
+            let slot = new Panel(Size=add.Size,Margin=Padding.Empty)
+            slot.Controls.Add(add)
+            buttons.Controls.Add(slot)
+            add.SizeChanged.Add(fun _ -> slot.Size <- add.Size)
+        else buttons.Controls.Add(add)
         buttons.Controls.Add(cancel)
         remove.Name <- "remove-screen-action"
         remove.Kind <- SettingsButtonKind.Subtle
+        remove.Margin <- Padding(0,0,Dpi.scale 8,0)
         buttons.Controls.Add(remove)
         layout.Controls.Add(buttons)
         this.Controls.Add(layout)
@@ -935,7 +954,6 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
             else commit (GestureKeys(keys.Sequence,nameBox.Text.Trim())))
         let loadScreen() =
             let selected = screen.Slot.IsSome
-            prompt.Visible <- not selected
             for control in [actionLabel :> Control;kind :> Control;actionArea :> Control;problem :> Control;add :> Control] do
                 control.Visible <- selected
             let action = screen.Slot |> Option.bind(MouseTriggers.action (ScreenGestureSettings.table()))
@@ -954,8 +972,23 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
             if binding.samples.IsEmpty then chosen binding.gesture
             loadAction (Some binding.action))
         fitAction()
-        this.HandleCreated.Add(fun _ -> SettingsUi.apply this; fitAction())
-        ThemeBinding.watch this (fun () -> SettingsUi.apply this; fitAction())
+        let fitDialog() =
+            SettingsUi.apply this
+            if isScreen then
+                // Measure both detail forms with their children participating in WinForms layout.
+                actionArea.Visible <- true
+                keysRow.Visible <- true
+                runRow.Visible <- true
+            fitAction()
+            for control,panel in slots do panel.Size <- control.Size
+            if isScreen then
+                showKind()
+                actionArea.Visible <- screen.Slot.IsSome
+                this.AutoSize <- false
+                this.ClientSize <- layout.GetPreferredSize(Size.Empty)
+        fitDialog()
+        this.Load.Add(fun _ -> fitDialog())
+        ThemeBinding.watch this fitDialog
     /// The gesture added, once Add is chosen.
     member _.Result = result
     member _.ScreenResult = screenResult

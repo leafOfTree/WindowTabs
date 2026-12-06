@@ -640,10 +640,21 @@ let main() =
                 check (not d.Kind.Visible && not d.Keys.Visible && not d.AddButton.Visible && not (field d "screen-middle-click").Visible)
                       "The screen editor offered a later step before choosing a position"
                 render d ("mouse-gestures-screen-unselected-"+name)
+                let height = d.Height
+                let cancel = d.CancelButton :?> Control
+                let footer = cancel.PointToScreen(Point.Empty)
+                let stable() = check (d.Height=height && cancel.PointToScreen(Point.Empty)=footer) (sprintf "Changing the screen gesture moved the dialog footer: height %d -> %d, position %A -> %A" height d.Height footer (cancel.PointToScreen(Point.Empty)))
+                radio d "screen-hot-corner"
+                click d "screen-target-2-2"
+                stable()
+                radio d "screen-edge"
+                stable()
                 click d "screen-target-0-1"
                 check ((target 0 1).Kind=SettingsButtonKind.Primary && d.Kind.Visible && d.AddButton.Visible && (field d "screen-middle-click").Visible) "Choosing an edge did not highlight its button and enable its editors"
                 check (d.Kind.SelectedIndex=2 && (field d "remove-screen-action").Visible) "Picking a configured edge did not load its program"
+                stable()
                 radio d "screen-scroll-down"
+                stable()
                 check (d.Kind.SelectedIndex=0 && not (field d "remove-screen-action").Visible) "Changing direction kept the other direction's binding"
                 d.Keys.Sequence <- [0x250]
                 click d "screen-target-0-1"
