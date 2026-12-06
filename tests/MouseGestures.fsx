@@ -317,7 +317,13 @@ let triggersAndKeys() =
     let cueAt x y = ScreenGestureCue.at trig offset 1.0 3 5 (Point(x,y))
     check ((cueAt 0 500).IsNone && (cueAt 200 100).IsNone) "An internal seam or the desktop interior showed a screen cue"
     check (cueAt 0 100=Some(Rectangle(0,84,3,32),None)) "A configured exposed edge lacked its flush marker"
-    check (cueAt 0 0=Some(Rectangle(5,5,15,15),Some CornerTopLeft)) "A bound corner did not take precedence over the edge marker"
+    check (cueAt 0 0=Some(Rectangle(0,0,15,15),Some CornerTopLeft)) "A bound corner did not take precedence over the edge marker"
+    for corner,pt,origin in [CornerTopLeft,Point(0,0),Point(0,0)
+                             CornerTopRight,Point(1919,0),Point(1905,0)
+                             CornerBottomLeft,Point(-1280,899),Point(-1280,885)
+                             CornerBottomRight,Point(1919,1079),Point(1905,1065)] do
+        let bound = MouseTriggers.setCorner trig corner (Some(GestureCommand "next-tab"))
+        check (ScreenGestureCue.at bound offset 1.0 3 5 pt=Some(Rectangle(origin,Size(15,15)),Some corner)) "The corner cue missed an outer edge"
     for edge,pt,expected in [EdgeRight,Point(1919,500),Rectangle(1917,484,3,32)
                              EdgeTop,Point(500,0),Rectangle(484,0,32,3)
                              EdgeBottom,Point(500,1079),Rectangle(484,1077,32,3)] do

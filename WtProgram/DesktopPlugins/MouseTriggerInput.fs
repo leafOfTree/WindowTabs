@@ -8,12 +8,12 @@ module ScreenGestureCue =
     let at table screens scale band cornerSize (pt:Point) =
         let px n = max 1 (int(Math.Round(float n*scale)))
         screens |> List.tryFind(fun (r:Rectangle) -> r.Contains pt) |> Option.bind(fun r ->
-            let inset,arm,thin = px 5,px 15,px 3
+            let arm,thin = px 15,px 3
             let corner = MouseTriggers.cornerAt screens cornerSize pt.X pt.Y |> Option.filter table.corners.ContainsKey
             match corner with
             | Some c ->
-                let x = if c=CornerTopLeft || c=CornerBottomLeft then r.Left+inset else r.Right-inset-arm
-                let y = if c=CornerTopLeft || c=CornerTopRight then r.Top+inset else r.Bottom-inset-arm
+                let x = if c=CornerTopLeft || c=CornerBottomLeft then r.Left else r.Right-arm
+                let y = if c=CornerTopLeft || c=CornerTopRight then r.Top else r.Bottom-arm
                 Some(Rectangle(x,y,arm,arm),Some c)
             | None ->
                 MouseTriggers.edgeAt screens band pt.X pt.Y |> Option.filter table.edges.ContainsKey |> Option.map(fun edge ->
