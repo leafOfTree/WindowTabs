@@ -332,7 +332,9 @@ let triggersAndKeys() =
     let t0 = DateTime(2026,1,1,0,0,0,DateTimeKind.Utc)
     check ((tracker.update dual 6 32 200 -1920 0 t0).IsNone) "Hot corner fired immediately before dwell delay"
     check ((tracker.update dual 6 32 200 -1919 1 (t0.AddMilliseconds 150.0)).IsNone) "Hot corner fired early"
+    check (tracker.progress(200,t0.AddMilliseconds 100.0)=0.5) "The corner cue did not track half of the configured dwell"
     check (tracker.update dual 6 32 200 -1919 1 (t0.AddMilliseconds 220.0)=Some CornerTopLeft) "Hot corner did not fire after dwell delay"
+    check (tracker.progress(200,t0.AddMilliseconds 221.0)=0.0) "A fired corner kept charging its cue"
     check ((tracker.update dual 6 32 200 -1919 1 (t0.AddMilliseconds 500.0)).IsNone) "Hot corner fired twice without leaving"
     check ((tracker.update dual 6 32 200 -1910 10 (t0.AddMilliseconds 600.0)).IsNone) "Hot corner reset inside leave radius"
     check ((tracker.update dual 6 32 200 -1800 100 (t0.AddMilliseconds 700.0)).IsNone) "Leaving corner fired unexpectedly"

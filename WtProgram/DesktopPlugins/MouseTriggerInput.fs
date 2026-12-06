@@ -35,9 +35,10 @@ type private ScreenGestureIndicator() =
     member _.hide() =
         if shown.IsSome then WinUserApi.ShowWindow(window.Value.hwnd,ShowWindowCommands.SW_HIDE) |> ignore
         shown <- None
-    member _.show(bounds:Rectangle,corner) =
+    member _.show(bounds:Rectangle,corner,opacity:byte,flash) =
         let color = (SettingsColors.current()).accent
-        let next = Some(bounds,corner,color)
+        let color = if flash then Color.FromArgb((int color.R+510)/3,(int color.G+510)/3,(int color.B+510)/3) else color
+        let next = Some(bounds,corner,color,opacity)
         if shown<>next then
             use bitmap = new Bitmap(bounds.Width,bounds.Height,Imaging.PixelFormat.Format32bppPArgb)
             use g = Graphics.FromImage bitmap
@@ -49,7 +50,7 @@ type private ScreenGestureIndicator() =
                 let t = max 2 (w/5)
                 g.FillRectangle(brush,(if c=CornerTopLeft || c=CornerBottomLeft then 0 else w-t),0,t,h)
                 g.FillRectangle(brush,0,(if c=CornerTopLeft || c=CornerTopRight then 0 else h-t),w,t)
-            Win32Helper.UpdateLayeredWindow(window.Value.hwnd,bounds.Location,bitmap,235uy)
+            Win32Helper.UpdateLayeredWindow(window.Value.hwnd,bounds.Location,bitmap,opacity)
             if shown.IsNone then WinUserApi.ShowWindow(window.Value.hwnd,ShowWindowCommands.SW_SHOWNOACTIVATE) |> ignore
             shown <- next
     interface IDisposable with
@@ -66,12 +67,17 @@ type MouseTriggerInput() =
     let cue = new ScreenGestureIndicator()
     let cornerTimer = new Timer(Interval=50)
     let post action = (InvokerService.invoker :> IDispatcher).Post action
+    let mutable flashUntil = DateTime.MinValue
+    let flash (now:DateTime) (bounds,corner) =
+        flashUntil <- now.AddMilliseconds(170.0)
+        cue.show(bounds,corner,255uy,true)
     let syncTimer() =
         if table.corners.IsEmpty then tracker.reset()
         if not table.edges.IsEmpty || not table.corners.IsEmpty then
             if not cornerTimer.Enabled then cornerTimer.Start()
         else
             if cornerTimer.Enabled then cornerTimer.Stop()
+            flashUntil <- DateTime.MinValue
             cue.hide()
     let subscriptions = [
         Services.settings.notifyValue "hotCornerDelay" (fun value -> hotCornerDelay <- unbox value)
@@ -83,6 +89,14 @@ type MouseTriggerInput() =
     let middleTarget x y =
         if FullScreenPause.isPaused() || Services.desktop.isDragging then None
         else edgeAt x y |> Option.bind(fun edge -> (MouseTriggers.edgeBinding table edge).middle |> Option.map(fun action -> edge,action))
+    let postEdge x y action =
+        post(fun () ->
+            let scale = float(Dpi.forPoint x y)/96.0
+            let band = max 2 (int(Math.Round(3.0*scale)))
+            if cornerTimer.Enabled then
+                ScreenGestureCue.at {table with corners=Map.empty} (screens()) scale band 1 (Point(x,y))
+                |> Option.iter (flash DateTime.UtcNow)
+            GestureActionRunner.run action IntPtr.Zero)
     let anyButtonDown() =
         [VirtualKeyCodes.VK_LBUTTON;VirtualKeyCodes.VK_RBUTTON;0x04]
         |> List.exists(fun key -> WinUserApi.GetAsyncKeyState(key)<0s)
@@ -91,6 +105,7 @@ type MouseTriggerInput() =
         cornerTimer.Tick.Add(fun _ ->
             if FullScreenPause.isPaused() || Services.desktop.isDragging || anyButtonDown() then
                 tracker.reset()
+                flashUntil <- DateTime.MinValue
                 cue.hide()
             else
                 let pt = Cursor.Position
@@ -99,12 +114,19 @@ type MouseTriggerInput() =
                 let leave = max 24 (int(Math.Round(32.0*scale)))
                 let displays = screens()
                 let band = max 2 (int(Math.Round(3.0*scale)))
-                match ScreenGestureCue.at table displays scale band size pt with
-                | Some(bounds,corner) -> cue.show(bounds,corner)
-                | None -> cue.hide()
-                match (if table.corners.IsEmpty then None else tracker.update displays size leave hotCornerDelay pt.X pt.Y DateTime.UtcNow) with
+                let now = DateTime.UtcNow
+                let target = ScreenGestureCue.at table displays scale band size pt
+                let fired = if table.corners.IsEmpty then None else tracker.update displays size leave hotCornerDelay pt.X pt.Y now
+                if now>=flashUntil then
+                    match target with
+                    | Some(bounds,corner) ->
+                        let opacity = if corner.IsSome then byte (80.0+140.0*tracker.progress(hotCornerDelay,now)) else 175uy
+                        cue.show(bounds,corner,opacity,false)
+                    | None -> cue.hide()
+                match fired with
                 | Some corner ->
                     MouseTriggers.cornerAction table corner |> Option.iter(fun action ->
+                        target |> Option.iter (flash now)
                         DebugLog.writef "Hot corner %A: %s" corner (Commands.gestureActionText action)
                         GestureActionRunner.run action IntPtr.Zero)
                 | None -> ())
@@ -116,7 +138,7 @@ type MouseTriggerInput() =
     member _.middlePending = middle.pending
     member _.middleDown(x,y) = middle.down(middleTarget x y)
     member _.middleUp(x,y) =
-        middle.up(middleTarget x y) |> Option.iter(fun action -> post(fun () -> GestureActionRunner.run action IntPtr.Zero))
+        middle.up(middleTarget x y) |> Option.iter(postEdge x y)
 
     /// Handles a low-level WM_MOUSEWHEEL event; returns true when consumed by an outer edge action.
     member _.handleWheel(x:int, y:int, mouseData:int) =
@@ -132,7 +154,7 @@ type MouseTriggerInput() =
                     match action with
                     | Some act ->
                         for _ in 1..wheel.steps(edge,int delta) do
-                            post(fun () -> GestureActionRunner.run act IntPtr.Zero)
+                            postEdge x y act
                         true
                     | None -> wheel.reset(); false
                 | None -> wheel.reset(); false
