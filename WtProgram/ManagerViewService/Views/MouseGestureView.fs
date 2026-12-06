@@ -153,7 +153,7 @@ type private ScreenGesturePicker(width:int, initial:ScreenGestureSlot option) as
     let down = radio "screen-scroll-down" Strings.MouseGestures.scrollDown
     let middle = radio "screen-middle-click" Strings.MouseGestures.middleClick
     let ways = group()
-    let monitor = new TableLayoutPanel(ColumnCount=3,RowCount=3,Size=Size(width,Dpi.scale 116),Padding=Padding(Dpi.scale 5),
+    let monitor = new TableLayoutPanel(ColumnCount=3,RowCount=3,Size=Size(width,Dpi.scale 116),Padding=Padding.Empty,
                                        Margin=Padding(0,Dpi.scale 2,0,Dpi.scale 6))
     let mutable selectedEdge = initial |> Option.bind(function EdgeInput(e,_) -> Some e | _ -> None)
     let mutable selectedCorner = initial |> Option.bind(function HotCorner c -> Some c | _ -> None)
@@ -175,7 +175,9 @@ type private ScreenGesturePicker(width:int, initial:ScreenGestureSlot option) as
         button.AutoSize <- false
         button.MinimumSize <- Size.Empty
         button.Dock <- DockStyle.Fill
-        button.Margin <- Padding(Dpi.scale 2)
+        let gap = Dpi.scale 3
+        button.Margin <- Padding((if x=0 then 0 else gap),(if y=0 then 0 else gap),
+                                 (if x=2 then 0 else gap),(if y=2 then 0 else gap))
         monitor.Controls.Add(button,x,y)
         position,button)
     let sync() =
@@ -185,7 +187,7 @@ type private ScreenGesturePicker(width:int, initial:ScreenGestureSlot option) as
                 | EdgeInput(e,_) -> not corner.Checked,selectedEdge=Some e
                 | HotCorner c -> corner.Checked,selectedCorner=Some c
             button.Visible <- visible
-            button.Kind <- if selected then SettingsButtonKind.Primary else SettingsButtonKind.Subtle
+            button.Kind <- if selected then SettingsButtonKind.Primary else SettingsButtonKind.Standard
         ways.Visible <- not corner.Checked
         changed.Trigger()
     do
@@ -195,7 +197,7 @@ type private ScreenGesturePicker(width:int, initial:ScreenGestureSlot option) as
         monitor.Paint.Add(fun e ->
             let p = SettingsColors.current()
             use outline = SettingsShapes.rounded (SettingsShapes.outlineRect monitor.Width monitor.Height) (SettingsShapes.controlRadius())
-            use pen = new Pen(p.muted,float32(Dpi.scale 1))
+            use pen = new Pen((if SystemInformation.HighContrast then SystemColors.WindowText else p.border),float32(Dpi.scaleF 1.0))
             e.Graphics.SmoothingMode <- SmoothingMode.AntiAlias
             e.Graphics.DrawPath(pen,outline))
         let types = group()
@@ -929,8 +931,9 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
             elif keys.Shortcut=0 then fail Strings.MouseGestures.needKeys
             else commit (GestureKeys(keys.Sequence,nameBox.Text.Trim())))
         let loadScreen() =
-            kind.Enabled <- screen.Slot.IsSome
-            actionArea.Enabled <- screen.Slot.IsSome
+            // Native labels inherit the disabled colour of their parent, even in dark mode.
+            for editor in [kind :> Control;keys :> Control;nameInput :> Control;command :> Control;runRow :> Control] do
+                editor.Enabled <- screen.Slot.IsSome
             let action = screen.Slot |> Option.bind(MouseTriggers.action (ScreenGestureSettings.table()))
             loadAction action
             remove.Visible <- action.IsSome

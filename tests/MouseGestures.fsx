@@ -628,9 +628,21 @@ let main() =
                 check d.Grid.Visible "Add gesture did not open the pointer picker with pointer gestures off")
             interact addScreen (fun d ->
                 checkDirectEntry d true
+                let target x y = field d (sprintf "screen-target-%d-%d" x y) :?> SettingsActionButton
+                let monitor = (target 1 0).Parent
+                check ((target 1 0).Top=0 && (target 0 1).Left=0 && (target 2 1).Right=monitor.ClientSize.Width &&
+                       (target 1 2).Bottom=monitor.ClientSize.Height && (target 1 0).Kind=SettingsButtonKind.Standard)
+                      "Unselected targets did not sit on their screen edges as filled buttons"
+                let captions = (d.Keys.Parent :?> TableLayoutPanel)
+                for column in [0;1] do
+                    let label = captions.GetControlFromPosition(column,0)
+                    check (label.Enabled && label.ForeColor=(SettingsColors.current()).description) "An unselected screen position dimmed its field caption"
+                check (not d.Keys.Enabled && not d.NameBox.Enabled) "A shortcut could be edited before choosing its position"
+                render d ("mouse-gestures-screen-unselected-"+name)
                 d.AddButton.PerformClick()
                 check (d.DialogResult=DialogResult.None && not d.Kind.Enabled) "A screen gesture was accepted without choosing a position"
                 click d "screen-target-0-1"
+                check ((target 0 1).Kind=SettingsButtonKind.Primary && d.Keys.Enabled && d.NameBox.Enabled) "Choosing an edge did not highlight its button and enable its editors"
                 check (d.Kind.SelectedIndex=2 && (field d "remove-screen-action").Visible) "Picking a configured edge did not load its program"
                 radio d "screen-scroll-down"
                 check (d.Kind.SelectedIndex=0 && not (field d "remove-screen-action").Visible) "Changing direction kept the other direction's binding"
