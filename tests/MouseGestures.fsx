@@ -305,6 +305,15 @@ let triggersAndKeys() =
     check (MouseTriggers.cornerAt dual 6 0 0=None) "Internal shared top-left corner on main monitor misfired"
     check (MouseTriggers.cornerAt dual 6 -1 0=None) "Internal shared top-right corner on left monitor misfired"
     let offset = [Rectangle(-1280,180,1280,720); mainScreen]
+    let buffer = EdgeTriggerBuffer()
+    for edge,atEdge,jitter,away in [EdgeTop,0,8,16;EdgeBottom,1079,1071,1063] do
+        let band y = buffer.band dual 1.0 200 y
+        check (band jitter=3) "Hover alone widened the edge"
+        buffer.claim dual 200 atEdge edge
+        check (band jitter=12 && band away=3 && band jitter=3) "An edge did not tolerate jitter and then release"
+    buffer.claim offset 0 100 EdgeLeft
+    check (buffer.band offset 1.0 6 500=3) "A buffered edge activated on a shared seam"
+
     let cueAt x y = ScreenGestureCue.at trig offset 1.0 3 5 (Point(x,y))
     check ((cueAt 0 500).IsNone && (cueAt 200 100).IsNone) "An internal seam or the desktop interior showed a screen cue"
     check (cueAt 0 100=Some(Rectangle(5,84,3,32),None)) "A configured exposed edge lacked its inset marker"

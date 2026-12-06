@@ -174,6 +174,20 @@ module MouseTriggers =
             | CornerBottomRight -> screen.Right-1,screen.Bottom-1
         max (abs(x-cx)) (abs(y-cy))
 
+/// A claimed outer edge tolerates small inward movements on the same monitor.
+type EdgeTriggerBuffer() =
+    let mutable held : (Rectangle * ScreenEdge) option = None
+    member _.reset() = held <- None
+    member _.claim screens x y edge =
+        held <- screens |> List.tryFind(fun (r:Rectangle) -> r.Contains(x,y)) |> Option.map(fun r -> r,edge)
+    member _.band screens scale x y =
+        let narrow = max 2 (int(Math.Round(3.0*scale)))
+        let wide = max narrow (int(Math.Round(12.0*scale)))
+        match held with
+        | Some(r,edge) when r.Contains(x,y) && List.contains r screens &&
+                            MouseTriggers.edgeAt screens wide x y=Some edge -> wide
+        | _ -> held <- None; narrow
+
 /// Keep both halves of a claimed click, even if the pointer leaves the edge or its binding changes.
 type EdgeMiddleClick() =
     let mutable pressed : (ScreenEdge * GestureAction) option = None

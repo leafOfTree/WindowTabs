@@ -62,6 +62,7 @@ type MouseTriggerInput() =
     let mutable hotCornerDelay = Services.settings.getValue("hotCornerDelay") :?> int
     let mutable table = Services.settings.getValue("mouseTriggers") :?> MouseTriggerTable
     let tracker = HotCornerTracker()
+    let buffer = EdgeTriggerBuffer()
     let wheel = EdgeWheelDelta()
     let middle = EdgeMiddleClick()
     let cue = new ScreenGestureIndicator()
@@ -81,20 +82,21 @@ type MouseTriggerInput() =
             cue.hide()
     let subscriptions = [
         Services.settings.notifyValue "hotCornerDelay" (fun value -> hotCornerDelay <- unbox value)
-        Services.settings.notifyValue "mouseTriggers" (fun value -> table <- unbox value; wheel.reset(); syncTimer()) ]
+        Services.settings.notifyValue "mouseTriggers" (fun value -> table <- unbox value; buffer.reset(); wheel.reset(); syncTimer()) ]
     let screens() = Screen.AllScreens |> Array.map(fun s -> s.Bounds) |> List.ofArray
     let edgeAt x y =
         let scale = float(Dpi.forPoint x y)/96.0
-        MouseTriggers.edgeAt (screens()) (max 2 (int(Math.Round(3.0*scale)))) x y
+        let displays = screens()
+        let band = buffer.band displays scale x y
+        MouseTriggers.edgeAt displays band x y |> Option.map(fun edge -> edge,displays,scale,band)
     let middleTarget x y =
         if FullScreenPause.isPaused() || Services.desktop.isDragging then None
-        else edgeAt x y |> Option.bind(fun edge -> (MouseTriggers.edgeBinding table edge).middle |> Option.map(fun action -> edge,action))
-    let postEdge x y action =
+        else edgeAt x y |> Option.bind(fun (edge,displays,scale,band) ->
+            (MouseTriggers.edgeBinding table edge).middle |> Option.map(fun action -> (edge,action),(displays,scale,band)))
+    let postEdge x y displays scale band action =
         post(fun () ->
-            let scale = float(Dpi.forPoint x y)/96.0
-            let band = max 2 (int(Math.Round(3.0*scale)))
             if cornerTimer.Enabled then
-                ScreenGestureCue.at {table with corners=Map.empty} (screens()) scale band 1 (Point(x,y))
+                ScreenGestureCue.at {table with corners=Map.empty} displays scale band 1 (Point(x,y))
                 |> Option.iter (flash DateTime.UtcNow)
             GestureActionRunner.run action IntPtr.Zero)
     let anyButtonDown() =
@@ -104,6 +106,7 @@ type MouseTriggerInput() =
     do
         cornerTimer.Tick.Add(fun _ ->
             if FullScreenPause.isPaused() || Services.desktop.isDragging || anyButtonDown() then
+                if not middle.pending then buffer.reset()
                 tracker.reset()
                 flashUntil <- DateTime.MinValue
                 cue.hide()
@@ -113,7 +116,7 @@ type MouseTriggerInput() =
                 let size = max 4 (int(Math.Round(5.0*scale)))
                 let leave = max 24 (int(Math.Round(32.0*scale)))
                 let displays = screens()
-                let band = max 2 (int(Math.Round(3.0*scale)))
+                let band = buffer.band displays scale pt.X pt.Y
                 let now = DateTime.UtcNow
                 let target = ScreenGestureCue.at table displays scale band size pt
                 let fired = if table.corners.IsEmpty then None else tracker.update displays size leave hotCornerDelay pt.X pt.Y now
@@ -136,9 +139,15 @@ type MouseTriggerInput() =
     member _.handlesWheel = table.edges |> Map.exists(fun _ binding -> binding.up.IsSome || binding.down.IsSome)
     member _.handlesMiddle = table.edges |> Map.exists(fun _ binding -> binding.middle.IsSome)
     member _.middlePending = middle.pending
-    member _.middleDown(x,y) = middle.down(middleTarget x y)
+    member _.middleDown(x,y) =
+        let target = middleTarget x y
+        target |> Option.iter(fun ((edge,_),(displays,_,_)) -> buffer.claim displays x y edge)
+        middle.down(target |> Option.map fst)
     member _.middleUp(x,y) =
-        middle.up(middleTarget x y) |> Option.iter(postEdge x y)
+        let target = middleTarget x y
+        match middle.up(target |> Option.map fst),target with
+        | Some action,Some(_, (displays,scale,band)) -> postEdge x y displays scale band action
+        | _ -> buffer.reset()
 
     /// Handles a low-level WM_MOUSEWHEEL event; returns true when consumed by an outer edge action.
     member _.handleWheel(x:int, y:int, mouseData:int) =
@@ -148,13 +157,14 @@ type MouseTriggerInput() =
             if delta=0s then false
             else
                 match edgeAt x y with
-                | Some edge ->
+                | Some(edge,displays,scale,band) ->
                     let binding = MouseTriggers.edgeBinding table edge
                     let action = if delta>0s then binding.up else binding.down
                     match action with
                     | Some act ->
                         for _ in 1..wheel.steps(edge,int delta) do
-                            postEdge x y act
+                            buffer.claim displays x y edge
+                            postEdge x y displays scale band act
                         true
                     | None -> wheel.reset(); false
                 | None -> wheel.reset(); false
