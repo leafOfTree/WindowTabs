@@ -11206,7 +11206,7 @@ module Strings =
                          uk="Надіслати сполучення клавіш";
                          ja="ショートカットを送る"; ar="إرسال اختصار"; ko="단축키 보내기" }
         // TODO(l10n)
-        let runProgram = { (Localization.literal "Run a program or command") with zh="运行程序或命令"; ja="プログラムまたはコマンドを実行"; ar="تشغيل برنامج أو أمر"; ko="프로그램 또는 명령 실행" }
+        let runProgram = { (Localization.literal "Run a program or script") with zh="运行程序或脚本"; ja="プログラムまたはスクリプトを実行"; ar="تشغيل برنامج أو برنامج نصي"; ko="프로그램 또는 스크립트 실행" }
         let chooseCommand = { en="Choose a command…"; zh="选择命令…"; zhHant="選擇命令…";
                               es="Elegir un comando…";
                               fr="Choisir une commande…";
