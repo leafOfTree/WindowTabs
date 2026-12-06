@@ -188,7 +188,7 @@ type private ScreenGesturePicker(width:int, initial:ScreenGestureSlot option) as
                 | HotCorner c -> corner.Checked,selectedCorner=Some c
             button.Visible <- visible
             button.Kind <- if selected then SettingsButtonKind.Primary else SettingsButtonKind.Standard
-        ways.Visible <- not corner.Checked
+        ways.Visible <- not corner.Checked && selectedEdge.IsSome
         changed.Trigger()
     do
         for _ in 1..3 do
@@ -844,8 +844,11 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
         modes.Visible <- not isScreen
         screen.Visible <- isScreen
         modes.Controls.AddRange [|directionMode;freehandMode|]
-        for control in [heading :> Control; modes :> Control;screen :> Control; freehand :> Control; grid :> Control; caption :> Control
-                        label (tr Strings.MouseGestures.action) true :> Control; kind :> Control; actionArea :> Control; problem :> Control] do
+        let prompt = label (tr Strings.MouseGestures.pickScreenPosition) true
+        prompt.Visible <- isScreen
+        let actionLabel = label (tr Strings.MouseGestures.action) true
+        for control in [heading :> Control; modes :> Control;prompt :> Control;screen :> Control; freehand :> Control; grid :> Control; caption :> Control
+                        actionLabel :> Control; kind :> Control; actionArea :> Control; problem :> Control] do
             layout.Controls.Add(control)
         let syncMode() =
             let free = freehandMode.Checked
@@ -931,9 +934,10 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
             elif keys.Shortcut=0 then fail Strings.MouseGestures.needKeys
             else commit (GestureKeys(keys.Sequence,nameBox.Text.Trim())))
         let loadScreen() =
-            // Native labels inherit the disabled colour of their parent, even in dark mode.
-            for editor in [kind :> Control;keys :> Control;nameInput :> Control;command :> Control;runRow :> Control] do
-                editor.Enabled <- screen.Slot.IsSome
+            let selected = screen.Slot.IsSome
+            prompt.Visible <- not selected
+            for control in [actionLabel :> Control;kind :> Control;actionArea :> Control;problem :> Control;add :> Control] do
+                control.Visible <- selected
             let action = screen.Slot |> Option.bind(MouseTriggers.action (ScreenGestureSettings.table()))
             loadAction action
             remove.Visible <- action.IsSome

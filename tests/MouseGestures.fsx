@@ -637,12 +637,11 @@ let main() =
                 for column in [0;1] do
                     let label = captions.GetControlFromPosition(column,0)
                     check (label.Enabled && label.ForeColor=(SettingsColors.current()).description) "An unselected screen position dimmed its field caption"
-                check (not d.Keys.Enabled && not d.NameBox.Enabled) "A shortcut could be edited before choosing its position"
+                check (not d.Kind.Visible && not d.Keys.Visible && not d.AddButton.Visible && not (field d "screen-middle-click").Visible)
+                      "The screen editor offered a later step before choosing a position"
                 render d ("mouse-gestures-screen-unselected-"+name)
-                d.AddButton.PerformClick()
-                check (d.DialogResult=DialogResult.None && not d.Kind.Enabled) "A screen gesture was accepted without choosing a position"
                 click d "screen-target-0-1"
-                check ((target 0 1).Kind=SettingsButtonKind.Primary && d.Keys.Enabled && d.NameBox.Enabled) "Choosing an edge did not highlight its button and enable its editors"
+                check ((target 0 1).Kind=SettingsButtonKind.Primary && d.Kind.Visible && d.AddButton.Visible && (field d "screen-middle-click").Visible) "Choosing an edge did not highlight its button and enable its editors"
                 check (d.Kind.SelectedIndex=2 && (field d "remove-screen-action").Visible) "Picking a configured edge did not load its program"
                 radio d "screen-scroll-down"
                 check (d.Kind.SelectedIndex=0 && not (field d "remove-screen-action").Visible) "Changing direction kept the other direction's binding"
