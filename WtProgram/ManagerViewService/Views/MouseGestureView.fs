@@ -153,6 +153,8 @@ type private ScreenGesturePicker(width:int, initial:ScreenGestureSlot option) as
     let down = radio "screen-scroll-down" Strings.MouseGestures.scrollDown
     let middle = radio "screen-middle-click" Strings.MouseGestures.middleClick
     let ways = group()
+    let prompt = new Label(Text=tr Strings.MouseGestures.pickScreenPosition,Name="screen-position-prompt",Tag="muted",
+                           AutoSize=true,MaximumSize=Size(width,0),UseMnemonic=false,Margin=Padding.Empty)
     let monitor = new TableLayoutPanel(ColumnCount=3,RowCount=3,Size=Size(width,Dpi.scale 116),Padding=Padding.Empty,
                                        Margin=Padding(0,Dpi.scale 2,0,Dpi.scale 6))
     let mutable selectedEdge = initial |> Option.bind(function EdgeInput(e,_) -> Some e | _ -> None)
@@ -189,6 +191,7 @@ type private ScreenGesturePicker(width:int, initial:ScreenGestureSlot option) as
             button.Visible <- visible
             button.Kind <- if selected then SettingsButtonKind.Primary else SettingsButtonKind.Standard
         ways.Visible <- not corner.Checked && selectedEdge.IsSome
+        prompt.Visible <- (slot()).IsNone
         changed.Trigger()
     do
         for _ in 1..3 do
@@ -204,10 +207,11 @@ type private ScreenGesturePicker(width:int, initial:ScreenGestureSlot option) as
         types.Controls.AddRange [|edge;corner|]
         ways.Controls.AddRange [|up;down;middle|]
         let inputSlot = new Panel(Margin=ways.Margin)
-        let fitInputs() = inputSlot.Size <- Size(width,up.GetPreferredSize(Size.Empty).Height+up.Margin.Vertical)
+        let fitInputs() = inputSlot.Size <- Size(width,max (prompt.GetPreferredSize(Size(width,0)).Height) (up.GetPreferredSize(Size.Empty).Height+up.Margin.Vertical))
+        prompt.FontChanged.Add(fun _ -> fitInputs())
         up.FontChanged.Add(fun _ -> fitInputs())
         fitInputs()
-        inputSlot.Controls.Add(ways)
+        inputSlot.Controls.AddRange [|ways :> Control;prompt :> Control|]
         for control in [types :> Control;monitor :> Control;inputSlot :> Control] do this.Controls.Add(control)
         for position,button in targets do
             button.Click.Add(fun _ ->
@@ -849,8 +853,6 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
         modes.Visible <- not isScreen
         screen.Visible <- isScreen
         modes.Controls.AddRange [|directionMode;freehandMode|]
-        let prompt = label (tr Strings.MouseGestures.pickScreenPosition) true
-        prompt.Visible <- isScreen
         let actionLabel = label (tr Strings.MouseGestures.action) true
         let fields = [actionLabel :> Control;kind :> Control;actionArea :> Control;problem :> Control]
         let slots =
@@ -861,7 +863,7 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
                 control,panel)
             else []
         let editors = if isScreen then slots |> List.map(fun (_,panel) -> panel :> Control) else fields
-        for control in [heading :> Control;modes :> Control;prompt :> Control;screen :> Control;freehand :> Control;grid :> Control;caption :> Control] @ editors do
+        for control in [heading :> Control;modes :> Control;screen :> Control;freehand :> Control;grid :> Control;caption :> Control] @ editors do
             layout.Controls.Add(control)
         let syncMode() =
             let free = freehandMode.Checked

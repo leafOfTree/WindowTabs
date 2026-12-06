@@ -640,12 +640,15 @@ let main() =
                 check (not d.Kind.Visible && not d.Keys.Visible && not d.AddButton.Visible && not (field d "screen-middle-click").Visible)
                       "The screen editor offered a later step before choosing a position"
                 render d ("mouse-gestures-screen-unselected-"+name)
+                let prompt = field d "screen-position-prompt"
+                check (prompt.Visible && prompt.PointToScreen(Point.Empty).Y >= monitor.RectangleToScreen(monitor.ClientRectangle).Bottom) "The position prompt was not below the screen"
                 let height = d.Height
                 let cancel = d.CancelButton :?> Control
                 let footer = cancel.PointToScreen(Point.Empty)
                 let stable() = check (d.Height=height && cancel.PointToScreen(Point.Empty)=footer) (sprintf "Changing the screen gesture moved the dialog footer: height %d -> %d, position %A -> %A" height d.Height footer (cancel.PointToScreen(Point.Empty)))
                 radio d "screen-hot-corner"
                 click d "screen-target-2-2"
+                check (not prompt.Visible) "A chosen corner still asked for a position"
                 stable()
                 radio d "screen-edge"
                 stable()
