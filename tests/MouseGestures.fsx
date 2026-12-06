@@ -996,9 +996,12 @@ let main() =
                 check (record.Result.IsNone && emptyStrip()) "An empty gesture was accepted or opened a canvas"
                 plus.PerformClick()
                 check (pad.Visible && cancelSample.Visible && not practice.Visible) "Adding the first sample did not open recording"
+                let layoutBefore() = gallery.PointToScreen(Point.Empty),record.Kind.PointToScreen(Point.Empty),record.Size
+                let recordingLayout = layoutBefore()
                 draw [12,12;13,12]
                 check (pad.Visible && status.Visible && status.Text=tr Strings.MouseGestures.validSample) "An invalid recording ended the drawing"
                 draw z
+                check (layoutBefore()=recordingLayout) "Saving a sample shifted the gallery, action picker or dialog"
                 check ((get "gesture-problem").Text="") "The empty-sample error remained after recording a valid gesture"
                 check (editor.Samples.Length=1 && plus.Visible && practice.Visible && not pad.Visible && not cancelSample.Visible)
                       "The sample row did not collapse after recording"

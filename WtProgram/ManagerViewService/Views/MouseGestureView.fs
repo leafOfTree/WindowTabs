@@ -457,7 +457,6 @@ type GesturePad(?reference:GestureSample) as this =
         if reference.IsSome || points.Count>0 then
             let scale = float32(scale())
             use pen = new Pen(Color.FromArgb(200,accent),2.0f*scale,StartCap=LineCap.Round,EndCap=LineCap.Round)
-            let draw (a:PointF) (b:PointF) = g.DrawLine(pen,a,b)
             let at (p:Point) = PointF(float32 p.X,float32 p.Y)
             let first =
                 match reference with
@@ -468,8 +467,13 @@ type GesturePad(?reference:GestureSample) as this =
                 | None ->
                     let origin = at points.[0]
                     let path = GestureStroke(origin,scale)
-                    for i in 1..points.Count-1 do path.add(at points.[i],draw)
-                    path.drawTip(at points.[points.Count-1],draw)
+                    let vertices = ResizeArray<PointF>()
+                    vertices.Add origin
+                    let append _ tip = if tip<>vertices.[vertices.Count-1] then vertices.Add tip
+                    for i in 1..points.Count-1 do path.add(at points.[i],append)
+                    path.drawTip(at points.[points.Count-1],append)
+                    if vertices.Count=2 then g.DrawLine(pen,origin,vertices.[1])
+                    elif vertices.Count>2 then g.DrawCurve(pen,vertices.ToArray(),0.35f)
                     origin
             let r = float32(Dpi.scaleF (if reference.IsSome then 2.5 else 6.0))
             use fill = new SolidBrush(ground)
@@ -571,7 +575,7 @@ type FreehandEditor(width:int, existing:GestureBinding list, editing:GestureBind
     let arrangePreviews() =
         arrangeRow gallery (width-plus.Width-gap)
         arrangeRow practiceGallery width
-        strip.Height <- gallery.Height
+        strip.Height <- tileHeight+SystemInformation.HorizontalScrollBarHeight
         plus.Location <- Point((if gallery.Controls.Count=0 then 0 else gallery.Width+gap),(tileHeight-plus.Height)/2)
     let showSaved sample =
         addPreview sample
@@ -655,6 +659,14 @@ type FreehandEditor(width:int, existing:GestureBinding list, editing:GestureBind
         practiceButton.Margin <- Padding.Empty
         let heading = new TableLayoutPanel(ColumnCount=2,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,
                                            MinimumSize=Size(width,0),Margin=Padding(0,0,0,Dpi.scale 4))
+        // Keep the sample header and the action fields anchored when recording controls disappear.
+        let reserveSpace() =
+            heading.MinimumSize <- Size(width,max (count.GetPreferredSize(Size.Empty).Height+count.Margin.Vertical) practiceButton.Height)
+            let height = heading.MinimumSize.Height+heading.Margin.Vertical+tileHeight+SystemInformation.HorizontalScrollBarHeight+
+                         strip.Margin.Vertical+pad.Height+cancel.Height+cancel.Margin.Vertical+2*recordStatus.Font.Height
+            this.MinimumSize <- Size(width,height)
+        this.FontChanged.Add(fun _ -> reserveSpace())
+        reserveSpace()
         heading.ColumnStyles.Add(ColumnStyle(SizeType.Percent,100.0f)) |> ignore
         heading.ColumnStyles.Add(ColumnStyle(SizeType.AutoSize)) |> ignore
         heading.Controls.Add(count,0,0)
