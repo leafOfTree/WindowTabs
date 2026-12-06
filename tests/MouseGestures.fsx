@@ -52,12 +52,19 @@ let smoothTrail() =
           "An otherwise horizontal stroke followed the full height of the hand tremor"
     let turn = [0,0;100,0;100,100;30,100]
     let corners = segments 1.0f turn
-    let near x y = corners |> List.exists(fun (_,b) -> abs(b.X-x)<15.0f && abs(b.Y-y)<15.0f)
-    check (near 100.0f 0.0f && near 100.0f 100.0f && near 30.0f 100.0f) "Smoothing cut across an intentional turn"
+    let includesCorner lines (x,y) =
+        lines |> List.exists(fun (_,b) -> b=PointF(float32 x,float32 y))
+    check (turn.Tail |> List.forall (includesCorner corners)) "The trail missed a fast turn or its endpoint"
+    let dense = [for x in 0..100 -> x,0] @ [for y in 1..100 -> 100,y]
+    check (includesCorner (segments 1.0f dense) (100,0)) "Small pointer steps erased a right-angle corner"
+    check (includesCorner (segments 1.0f [0,0;100,0;50,0]) (100,0)) "Reversing erased the tip of the stroke"
     let twice (p:PointF) = PointF(2.0f*p.X,2.0f*p.Y)
     check (segments 2.0f turn=(corners |> List.map(fun (a,b) -> twice a,twice b))) "The trail changed shape at 200% DPI"
 
 let freehandRecognition() =
+    check (GestureUi.emptyMessage true false true=Strings.MouseGestures.appGesturesOff) "A disabled app claimed to inherit global gestures"
+    check (GestureUi.emptyMessage true true true=Strings.MouseGestures.noOwnGestures) "An enabled app omitted its inherited gestures"
+
     let z = [0,0;100,0;0,90;100,90]
     let sample points = (FreehandGesture.sample 1.0 points).Value
     let binding = { gesture="free:z"; samples=[sample z]; action=GestureKeys([0x250],"Test") }
@@ -943,15 +950,15 @@ let main() =
                 check (freehand.Checked && not directions.Checked && pad.Visible && not record.Grid.Visible) "A new freehand gesture did not start ready to draw"
                 let editor = get "freehand-editor" :?> FreehandEditor
                 let gallery = get "freehand-samples"
+                for action in [1;2;0] do
+                    record.Kind.SelectedIndex <- action
+                    check (pad.Height=Dpi.scale 200) "Selecting an action changed the recording canvas height"
                 let status = get "freehand-record-status"
                 let count = get "freehand-count"
                 let plus = get "freehand-new-sample" :?> Button
                 let practice = get "freehand-open-practice" :?> Button
-                let cancelSample = get "freehand-cancel-sample" :?> Button
-                let emptyStrip() = plus.Visible && plus.Enabled && gallery.Controls.Count=0 && not (practice.Visible || pad.Visible || cancelSample.Visible)
-                check (not plus.Enabled && cancelSample.Visible && gallery.Controls.Count=0) "First-sample recording was not active"
-                cancelSample.PerformClick()
-                check (emptyStrip() && not status.Visible) "The empty sample row did not offer just the add button"
+                let emptyStrip() = plus.Visible && plus.Enabled && gallery.Controls.Count=0 && practice.Visible && not practice.Enabled && not pad.Visible
+                check (not plus.Enabled && pad.Visible && gallery.Controls.Count=0) "First-sample recording was not active"
                 let withPractice (button:Button) inspect =
                     let mutable completed = false
                     let mutable failure = None
@@ -988,22 +995,37 @@ let main() =
                                 for px in inset..pad.Width-inset-1 do
                                     check (live.GetPixel(px,py)=released.GetPixel(px,py)) "Releasing the mouse moved or resized the practice stroke"
                     else send 0x202 (x,y)
+                // A turn must leave the ink behind the temporary cursor tip untouched.
+                use turning = new GesturePad(Size=pad.Size)
+                let move msg (x:int) (y:int) =
+                    WinUserApi.SendMessage(turning.Handle,msg,IntPtr(1),IntPtr((y <<< 16) ||| x)) |> ignore
+                move 0x201 20 40
+                move 0x200 120 40
+                use beforeTurn = new Bitmap(turning.Width,turning.Height)
+                turning.DrawToBitmap(beforeTurn,turning.ClientRectangle)
+                move 0x200 120 100
+                use afterTurn = new Bitmap(turning.Width,turning.Height)
+                turning.DrawToBitmap(afterTurn,turning.ClientRectangle)
+                let stableEnd = 120-Dpi.scale 14-2
+                for x in 30..stableEnd do
+                    for y in 35..45 do
+                        check (beforeTurn.GetPixel(x,y)=afterTurn.GetPixel(x,y)) "Turning the pointer changed the committed stroke"
+                move 0x202 120 100
                 let draw = drawOn pad
                 let z = [10,10;130,10;10,90;130,90]
                 let alternate = [12,12;142,15;14,98;144,97]
                 record.Keys.Sequence <- [0x250]
                 record.AddButton.PerformClick()
-                check (record.Result.IsNone && emptyStrip()) "An empty gesture was accepted or opened a canvas"
-                plus.PerformClick()
-                check (pad.Visible && cancelSample.Visible && not practice.Visible) "Adding the first sample did not open recording"
-                let layoutBefore() = gallery.PointToScreen(Point.Empty),record.Kind.PointToScreen(Point.Empty),record.Size
+                check (record.Result.IsNone && pad.Visible) "An empty recording was accepted or closed"
+                check (practice.Visible && not practice.Enabled && practice.Parent=record.AddButton.Parent && practice.Left<record.AddButton.Left) "Practice did not start disabled at the left of the footer"
+                let layoutBefore() = practice.PointToScreen(Point.Empty),gallery.PointToScreen(Point.Empty),record.Kind.PointToScreen(Point.Empty),record.Size
                 let recordingLayout = layoutBefore()
                 draw [12,12;13,12]
                 check (pad.Visible && status.Visible && status.Text=tr Strings.MouseGestures.validSample) "An invalid recording ended the drawing"
                 draw z
                 check (layoutBefore()=recordingLayout) "Saving a sample shifted the gallery, action picker or dialog"
                 check ((get "gesture-problem").Text="") "The empty-sample error remained after recording a valid gesture"
-                check (editor.Samples.Length=1 && plus.Visible && practice.Visible && not pad.Visible && not cancelSample.Visible)
+                check (editor.Samples.Length=1 && plus.Visible && practice.Enabled && not pad.Visible)
                       "The sample row did not collapse after recording"
                 directions.PerformClick()
                 check (record.Grid.Visible && record.Grid.Selected=Some "UR" && not pad.Visible) "Switching back lost the selected direction"
@@ -1022,9 +1044,6 @@ let main() =
                 check ((remove reference).Visible) "Hovering a thumbnail did not reveal its remove button"
                 mouseEvent "OnMouseLeave" reference
                 check (not (remove reference).Visible && plus.Visible) "Leaving a thumbnail did not hide just the remove button"
-                plus.PerformClick()
-                cancelSample.PerformClick()
-                check (editor.Samples.Length=1 && practice.Visible && not pad.Visible) "Cancelling a new drawing changed the samples"
                 let firstSample = editor.Samples
                 let flatter = [10,10;130,10;10,45;130,45]
                 drawOn reference flatter
@@ -1032,6 +1051,7 @@ let main() =
                 withPractice practice (fun popup ->
                     let field name = popup.Controls.Find(name,true).[0]
                     let testPad = field "freehand-test-pad" :?> GesturePad
+                    check (testPad.Height=pad.Height) "Practice and recording canvases had different heights"
                     let feedback = field "freehand-status"
                     let keep = field "freehand-add-sample" :?> Button
                     let row = field "freehand-practice-samples"
@@ -1083,6 +1103,8 @@ let main() =
                 use reopened = new MouseGestureDialog(None,{ table with everywhere=[saved] },saved)
                 reopened.Show()
                 check ((reopened.Controls.Find("gesture-mode-freehand",true).[0] :?> RadioButton).Checked && not reopened.Grid.Visible) "Editing a freehand gesture opened the direction grid"
+                (reopened.Controls.Find("freehand-new-sample",true).[0] :?> Button).PerformClick()
+                check (reopened.Controls.Find("freehand-pad",true).[0].Visible) "The optional sample canvas was not open"
                 reopened.AddButton.PerformClick()
                 check ((reopened.Controls.Find("freehand-samples",true).[0]).Controls.Count=2) "The saved references were missing on reopen"
                 check (reopened.Result=Some saved) "Editing changed the gesture ID, samples or action"
@@ -1113,9 +1135,14 @@ let main() =
                 let competingPad = competing.Controls.Find("freehand-pad",true).[0]
                 for msg,(x,y) in [0x201,z.Head;0x200,z.[1];0x200,z.[2];0x202,z.[3]] do
                     WinUserApi.SendMessage(competingPad.Handle,msg,IntPtr(1),IntPtr((y <<< 16) ||| x)) |> ignore
-                check (competing.Controls.Find("freehand-record-status",true).[0].Text.Contains(tr Strings.MouseGestures.similarShape))
+                check (competing.Controls.Find("freehand-record-comparison-warning",true).[0].Text.Contains(tr Strings.MouseGestures.similarShape))
                     "Recording a duplicate shape omitted the conflict warning"
+                check (competing.Controls.Find("freehand-record-comparison-warning",true).[0].Text.EndsWith("100%"))
+                    "The identical competing sample did not show its similarity"
                 let comparison = competing.Controls.Find("freehand-record-comparison",true).[0]
+                let warning = competing.Controls.Find("freehand-record-comparison-warning",true).[0]
+                check (warning.Parent=comparison.Parent && warning.Top=comparison.Top && warning.Right<=comparison.Left)
+                    "The warning and reference samples did not share one row"
                 check (comparison.Visible && comparison.Controls.Count=saved.samples.Length)
                     "The conflict warning did not show all saved samples of the similar gesture"
             use dialog = new MouseGestureDialog(editor.Scope,MouseGestureRules.table())

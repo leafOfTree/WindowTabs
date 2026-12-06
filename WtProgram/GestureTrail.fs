@@ -13,6 +13,8 @@ type GestureStroke(start:PointF, scale:float32) =
     let spacing = 6.0f*scale
     let mutable filtered = start
     let mutable lastVertex = start
+    let mutable tip = start
+    let mutable approach = PointF.Empty
     let length dx dy = float32(sqrt(float(dx*dx+dy*dy)))
     let advance (target:PointF) (draw:PointF -> PointF -> unit) =
         let dx,dy = target.X-lastVertex.X,target.Y-lastVertex.Y
@@ -27,14 +29,28 @@ type GestureStroke(start:PointF, scale:float32) =
                 previous <- next
             lastVertex <- previous
     member _.add(point:PointF,draw) =
-        let dx,dy = point.X-filtered.X,point.Y-filtered.Y
-        let distance = length dx dy
+        let dx,dy = point.X-tip.X,point.Y-tip.Y
+        let outgoing = length dx dy
+        let turning = filtered<>start && approach.X*dx+approach.Y*dy < 0.5f * length approach.X approach.Y * outgoing
+        let confirmed = turning && outgoing>radius
+        if confirmed then
+            if lastVertex<>tip then draw lastVertex tip
+            lastVertex <- tip
+            filtered <- tip
+        // Filter every input, even while a possible corner waits for enough movement.
+        let fx,fy = point.X-filtered.X,point.Y-filtered.Y
+        let distance = length fx fy
         if distance>radius then
-            filtered <- PointF(point.X-radius*(dx/distance),point.Y-radius*(dy/distance))
+            filtered <- PointF(point.X-radius*(fx/distance),point.Y-radius*(fy/distance))
+        if not turning || confirmed then
             advance filtered draw
+            tip <- point
+            approach <- PointF(tip.X-filtered.X,tip.Y-filtered.Y)
     /// Join the smoothed path to this frame's pointer without committing its jitter to the path.
     member _.drawTip(point,draw) =
-        if (filtered<>start || lastVertex<>start) && lastVertex<>point then draw lastVertex point
+        if filtered<>start || lastVertex<>start then
+            if lastVertex<>tip then draw lastVertex tip
+            if tip<>point then draw tip point
 
 /// Translucent click-through overlay that renders the mouse stroke trail on screen while drawing a
 /// gesture. Drawn on the main STA on the gesture timer, never inside the low-level mouse hook.
@@ -153,13 +169,18 @@ type GestureTrail() =
                 anchor.AddEllipse(start.X-r,start.Y-r,2.0f*r,2.0f*r)
                 g.SetClip(anchor,CombineMode.Exclude)
                 for i in max 1 drawn..points.Count-1 do path.add(at points.[i],draw)
+                let tipLines = ResizeArray<PointF * PointF>(2)
+                let mutable patch = Rectangle.Empty
                 path.drawTip(at points.[points.Count-1],fun a b ->
                     let left,top = int (floor (min a.X b.X))-area.X-pad,int (floor (min a.Y b.Y))-area.Y-pad
                     let right,bottom = int (ceil (max a.X b.X))-area.X+pad+1,int (ceil (max a.Y b.Y))-area.Y+pad+1
-                    let patch = Rectangle.Intersect(Rectangle.FromLTRB(left,top,right,bottom),Rectangle(Point.Empty,bitmap.Size))
-                    if patch.Width>0 && patch.Height>0 then
-                        underTip <- Some(bitmap.Clone(patch,bitmap.PixelFormat),patch.Location)
-                        draw a b)
+                    let bounds = Rectangle.FromLTRB(left,top,right,bottom)
+                    patch <- if patch.IsEmpty then bounds else Rectangle.Union(patch,bounds)
+                    tipLines.Add(a,b))
+                patch <- Rectangle.Intersect(patch,Rectangle(Point.Empty,bitmap.Size))
+                if patch.Width>0 && patch.Height>0 then
+                    underTip <- Some(bitmap.Clone(patch,bitmap.PixelFormat),patch.Location)
+                    for a,b in tipLines do draw a b
                 drawn <- points.Count
                 Win32Helper.UpdateLayeredWindow(helper.hwnd,Point(area.X,area.Y),bitmap,255uy)
                 if not visible then

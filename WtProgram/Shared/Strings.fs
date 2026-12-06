@@ -10380,7 +10380,7 @@ module Strings =
     module MouseGestures =
         // TODO(l10n): freehand gesture recording and recognition.
         // TODO(l10n): screen gesture entry point and position picker.
-        let addScreenGesture = { (Localization.literal "Add screen gesture") with zh="添加屏幕手势" }
+        let addScreenGesture = { (Localization.literal "Add edge or corner action") with zh="添加边缘或热角动作" }
         let middleClick = { (Localization.literal "Middle click") with zh="中键点击" } // TODO(l10n)
         let cornerDwell = { (Localization.literal "Hot corner") with zh="屏幕热角" }
         let pickScreenPosition = { (Localization.literal "Choose a position on the screen outline.") with zh="请在屏幕示意图上选择触发位置。" }
@@ -10812,6 +10812,10 @@ module Strings =
                            th="เริ่มต้นแบบว่าง";
                            uk="Почати з порожнього";
                            ja="空にする"; ar="البدء فارغًا"; ko="빈 상태로 시작" }
+        // TODO(l10n)
+        let noGesturesAdded = { (Localization.literal "No gestures added yet.") with zh="还没有添加手势。" }
+        // TODO(l10n)
+        let appGesturesOff = { (Localization.literal "Gestures are off for this app, including global gestures.") with zh="此应用已关闭手势，包括全局手势。" }
         let noOwnGestures = { en="This app has no gestures of its own; the ones for all apps work here."; zh="这个程序还没有单独的手势，全局手势照常生效。"; zhHant="這個程式還沒有單獨的手勢，全域手勢照常生效。";
                               es="Esta aplicación no tiene gestos propios; aquí funcionan los gestos para todas las aplicaciones.";
                               fr="Cette application n’a pas de gestes propres ; ceux pour toutes les applications fonctionnent ici.";
@@ -11205,8 +11209,26 @@ module Strings =
                          th="ส่งปุ่มลัด";
                          uk="Надіслати сполучення клавіш";
                          ja="ショートカットを送る"; ar="إرسال اختصار"; ko="단축키 보내기" }
-        // TODO(l10n)
-        let runProgram = { (Localization.literal "Run a program or script") with zh="运行程序或脚本"; ja="プログラムまたはスクリプトを実行"; ar="تشغيل برنامج أو برنامج نصي"; ko="프로그램 또는 스크립트 실행" }
+        let runProgram = { en="Run a program or script";
+                           zh="运行程序或脚本";
+                           zhHant="執行程式或指令碼";
+                           ja="プログラムまたはスクリプトを実行";
+                           ar="تشغيل برنامج أو برنامج نصي";
+                           ko="프로그램 또는 스크립트 실행";
+                           es="Ejecutar un programa o script";
+                           fr="Exécuter un programme ou un script";
+                           de="Programm oder Skript ausführen";
+                           pt="Executar um programa ou script";
+                           it="Esegui un programma o uno script";
+                           ru="Запустить программу или скрипт";
+                           hi="प्रोग्राम या स्क्रिप्ट चलाएँ";
+                           id="Jalankan program atau skrip";
+                           vi="Chạy chương trình hoặc tập lệnh";
+                           tr="Program veya betik çalıştır";
+                           pl="Uruchom program lub skrypt";
+                           nl="Programma of script uitvoeren";
+                           th="เรียกใช้โปรแกรมหรือสคริปต์";
+                           uk="Запустити програму або скрипт" }
         let chooseCommand = { en="Choose a command…"; zh="选择命令…"; zhHant="選擇命令…";
                               es="Elegir un comando…";
                               fr="Choisir une commande…";
@@ -11223,8 +11245,26 @@ module Strings =
                               th="เลือกคำสั่ง…";
                               uk="Виберіть команду…";
                               ja="コマンドを選択…"; ar="اختر أمرًا…"; ko="명령 선택…" }
-        // TODO(l10n)
-        let programTarget = { (Localization.literal "Program, script or URI") with zh="程序、脚本或命令"; ja="プログラム、スクリプト、または URI"; ar="البرنامج أو السكربت أو الرابط"; ko="프로그램, 스크립트 또는 URI" }
+        let programTarget = { en="Program, script or link";
+                              zh="程序、脚本或链接";
+                              zhHant="程式、指令碼或連結";
+                              ja="プログラム、スクリプト、またはリンク";
+                              ar="برنامج أو برنامج نصي أو رابط";
+                              ko="프로그램, 스크립트 또는 링크";
+                              es="Programa, script o enlace";
+                              fr="Programme, script ou lien";
+                              de="Programm, Skript oder Link";
+                              pt="Programa, script ou link";
+                              it="Programma, script o collegamento";
+                              ru="Программа, скрипт или ссылка";
+                              hi="प्रोग्राम, स्क्रिप्ट या लिंक";
+                              id="Program, skrip, atau tautan";
+                              vi="Chương trình, tập lệnh hoặc liên kết";
+                              tr="Program, betik veya bağlantı";
+                              pl="Program, skrypt lub odnośnik";
+                              nl="Programma, script of link";
+                              th="โปรแกรม สคริปต์ หรือลิงก์";
+                              uk="Програма, скрипт або посилання" }
         // TODO(l10n)
         let programArgs = { (Localization.literal "Arguments (optional)") with zh="参数（可选）"; ja="引数 (省略可)"; ar="المعاملات (اختياري)"; ko="인수(선택 사항)" }
         // TODO(l10n)
