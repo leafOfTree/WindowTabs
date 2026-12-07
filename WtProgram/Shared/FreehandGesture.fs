@@ -45,7 +45,7 @@ module FreehandGesture =
         Some(samples |> Array.map(fun (x,y) -> int(round ((x-cx)*1000.0/side)),int(round ((y-cy)*1000.0/side))))
 
     /// RMS distance at the best rotation within twelve degrees; ordered points retain drawing direction.
-    let distance (a:GestureSample) (b:GestureSample) =
+    let private alignedDistance (a:GestureSample) (b:GestureSample) =
         let mutable dot,cross,energy = 0.0,0.0,0.0
         for i in 0..count-1 do
             let x,y = a.[i]
@@ -55,7 +55,81 @@ module FreehandGesture =
             energy <- energy+float(x*x+y*y+u*u+v*v)
         let limit = Math.PI/15.0
         let angle = max -limit (min limit (atan2 cross dot))
-        sqrt(max 0.0 ((energy-2.0*(dot*cos angle+cross*sin angle))/float count))/1000.0
+        sqrt(max 0.0 ((energy-2.0*(dot*cos angle+cross*sin angle))/float count))/1000.0,angle
+
+    let distance a b = alignedDistance a b |> fst
+
+    let private rotate angle points =
+        let c,s = cos angle,sin angle
+        points |> Array.map(fun (x,y) -> x*c-y*s,x*s+y*c)
+
+    let private coordinates (sample:GestureSample) =
+        sample |> Array.map(fun (x,y) -> float x/1000.0,float y/1000.0)
+
+    /// Symmetric DTW steps; each alignment traverses a total weight of 2 * count.
+    let constrainedDtw a b =
+        let _,angle = alignedDistance a b
+        let left,right = coordinates a |> rotate angle,coordinates b
+        let mutable previous = Array.create (count+1) infinity
+        let mutable current = Array.create (count+1) infinity
+        previous.[0] <- 0.0
+        for i in 1..count do
+            let x,y = left.[i-1]
+            Array.fill current 0 current.Length infinity
+            for j in max 1 (i-6)..min count (i+6) do
+                let u,v = right.[j-1]
+                let cost = (x-u)*(x-u)+(y-v)*(y-v)
+                current.[j] <- min (previous.[j-1]+2.0*cost) ((min current.[j-1] previous.[j])+cost)
+            let completed = current
+            current <- previous
+            previous <- completed
+        sqrt(previous.[count]/float(2*count))
+
+    /// Simplify only for counting turns; DTW still compares all 48 points. Excursions
+    /// within 2.5% of the longest side are absorbed into the same straight segment.
+    let private reversals (points:GestureSample) =
+        let vertices = ResizeArray<int * int>()
+        vertices.Add(points.[0])
+        let rec simplify first last =
+            let x,y = points.[first]
+            let u,v = points.[last]
+            let dx,dy = u-x,v-y
+            let span = float (max 1 (dx*dx+dy*dy))
+            let mutable maxError = 25.0*25.0
+            let mutable split = first
+            for i in first+1..last-1 do
+                let px,py = points.[i]
+                let ax,ay = px-x,py-y
+                let t = max 0.0 (min 1.0 (float (ax*dx+ay*dy)/span))
+                let ex,ey = float ax-t*float dx,float ay-t*float dy
+                let error = ex*ex+ey*ey
+                if error>maxError then
+                    maxError <- error
+                    split <- i
+            if split=first then vertices.Add(points.[last])
+            else
+                simplify first split
+                simplify split last
+        simplify 0 (points.Length-1)
+        let mutable turns = 0
+        for i in 1..vertices.Count-2 do
+            let x,y = vertices.[i]
+            let px,py = vertices.[i-1]
+            let nx,ny = vertices.[i+1]
+            let ax,ay = px-x,py-y
+            let bx,by = nx-x,ny-y
+            let a2,b2 = ax*ax+ay*ay,bx*bx+by*by
+            let dot = float (ax*bx+ay*by)
+            // Both arms must span 8% of the stroke and reverse direction by at least 120 degrees.
+            if min a2 b2>=80*80 && dot>0.0 && 4.0*dot*dot>=float a2*float b2 then
+                turns <- turns+1
+        turns
+
+    let matchDistance drawn =
+        let drawnTurns = reversals drawn
+        fun saved ->
+            let extra = max 0 (drawnTurns-reversals saved)
+            constrainedDtw drawn saved + 0.04*float extra
 
     /// Compare a direction gesture using the actual lengths of its legs, including a reversal.
     let directionSample (gesture:string) (points:GestureSample) =

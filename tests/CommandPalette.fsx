@@ -120,6 +120,7 @@ let main() =
             member _.resumeTabMonitoring() = ()
             member _.llMouse = mouse.Publish
             member _.windowCandidates _ = candidates
+            member _.switchGroupWindows hwnd = calls.Enqueue(sprintf "switchGroupWindows %A" hwnd)
             member _.toggleSearch scope = calls.Enqueue(sprintf "toggleSearch %A" scope)
             member _.saveWorkspace() = calls.Enqueue "saveWorkspace"
             member _.restoreWorkspace() = calls.Enqueue "restoreWorkspace"
@@ -208,6 +209,21 @@ let main() =
         let groupAll = makeGroup ["All one";"All two"]
         let active = hwndOf "Alpha"
         let path = OS().windowFromHwnd(active).pid.processPath
+        do
+            let original = MouseGestureRules.table()
+            let wasEnabled = api.getValue("enableMouseGestures")
+            let code = SettingsShortcut.encode Keys.F5
+            let binding = { gesture=MouseGestures.keyId code; samples=[]; action=GestureCommand "sort-tabs" }
+            use outside = new Form()
+            use input = new MouseGestureInput(fun _ -> path)
+            try
+                api.setValue("enableMouseGestures",box true)
+                MouseGestureRules.save { MouseGestures.empty with everywhere=[binding] }
+                check (input.keyBinding code active=Some binding && (input.keyBinding code outside.Handle).IsNone)
+                      "F5 must run Sort tabs inside the group and pass through outside it"
+            finally
+                MouseGestureRules.save original
+                api.setValue("enableMouseGestures",wasEnabled)
         candidates <- [hwndOf "Delta","Delta","app"]
         let lorderOf hwnd = onGroupOf hwnd (fun group -> group.lorder.list)
         let tabTitles hwnd = lorderOf hwnd |> List.map(fun tab -> windows |> List.find(fun (_,h) -> h=tab) |> fst)
@@ -246,6 +262,9 @@ let main() =
             else note withNone (sprintf "%s is dimmed with no tab in front, though it needs none" command.id)
             // These wait on the tab's colour or the group's combined taskbar button.
             if command.id="setting-freehand-similarity" then note (not withTab) "An active tab alone enabled similarity"
+            elif command.id.StartsWith "switch-to-tab-" then
+                let position = int (command.id.Substring("switch-to-tab-".Length))
+                note (withTab=(position<=(lorderOf active).Length)) (sprintf "%s availability ignored the group size" command.id)
             elif needsSplit.Contains command.id then
                 note (not withTab) (sprintf "%s is offered before starting split view" command.id)
             elif command.id="move-window-next-monitor" && Screen.AllScreens.Length<=1 then
@@ -267,7 +286,21 @@ let main() =
         // 2. Every command with a tab in front, its effect checked where one can be seen.
         attempt "next-tab" (fun () -> runDone "next-tab" active; settle active)
         attempt "previous-tab" (fun () -> runDone "previous-tab" active; settle active)
+        attempt "switch to a numbered tab" (fun () ->
+            let order = lorderOf active
+            let gestureCommands = Commands.forGestures() |> List.map(fun command -> command.id)
+            for number in 1..9 do
+                let id = $"switch-to-tab-{number}"
+                note (List.contains id gestureCommands) (id+" is missing from gesture actions")
+                let before = onGroupOf active (fun group -> group.topWindow)
+                runDone id active
+                settle active
+                let expected = order |> List.tryItem (number-1) |> Option.defaultValue before
+                note (onGroupOf active (fun group -> group.topWindow)=expected) (id+" did not respect tab order or group size"))
         attempt "last-used-tab" (fun () -> runDone "last-used-tab" active; settle active)
+        attempt "switch-group-windows" (fun () ->
+            runDone "switch-group-windows" active
+            note (called (sprintf "switchGroupWindows %A" active)) "The group window picker lost its target")
         attempt "search-tabs" (fun () -> runDone "search-tabs" active; note (called "toggleSearch None") "Switch windows did not open the window search")
         attempt "switch-groups" (fun () -> runDone "switch-groups" active; note (called (sprintf "toggleSearch %A" (Some GroupScope))) "Switch groups did not open the group search")
         attempt "command-palette" (fun () -> runDone "command-palette" active; note (called (sprintf "toggleSearch %A" (Some ActionScope))) "Command palette did not open the palette")

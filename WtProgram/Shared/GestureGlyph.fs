@@ -9,7 +9,7 @@ type GestureRoute = { points:PointF[]; along:float32[]; length:float32 }
 
 /// How heavy a gesture's picture is drawn, in logical pixels: the dashed line, the arrowhead's
 /// length and half width, and the circle it starts from.
-type GlyphStyle = { line:float32; head:float32; headWidth:float32; ring:float32 }
+type GlyphStyle = { solid:bool; line:float32; head:float32; headWidth:float32; ring:float32 }
 
 /// A gesture drawn as a dashed line from a circle, where the right button goes down, to an
 /// arrowhead, where it comes up. The settings page, its dialog and the note by the pointer
@@ -19,9 +19,10 @@ module GestureGlyph =
     let strokePen color width =
         new Pen((color:Color),width,DashCap=DashCap.Round,StartCap=LineCap.Round,EndCap=LineCap.Round,
                 LineJoin=LineJoin.Round,DashPattern=[|1.7f;1.4f|])
-    let cell = { line=2.0f; head=6.5f; headWidth=4.3f; ring=3.4f }
-    let small = { line=1.7f; head=5.4f; headWidth=3.7f; ring=2.9f }
-    let large = { line=2.5f; head=11.0f; headWidth=7.0f; ring=6.0f }
+    let cell = { solid=false; line=2.0f; head=6.5f; headWidth=4.3f; ring=3.4f }
+    let small = { solid=false; line=1.7f; head=5.4f; headWidth=3.7f; ring=2.9f }
+    let freehand = { solid=true; line=1.25f; ring=2.1f; head=4.5f; headWidth=2.25f }
+    let large = { solid=false; line=2.5f; head=11.0f; headWidth=7.0f; ring=6.0f }
 
     let private chaikin (points:PointF list) =
         match points with
@@ -96,7 +97,7 @@ module GestureGlyph =
         let line,head,headWidth,ring = style.line*scale,style.head*scale,style.headWidth*scale,style.ring*scale
         let drawn = route.length*float32(max 0.0 (min 1.0 progress))
         if drawn>0.5f*scale then
-            let withHead = drawn>=head+1.5f*scale
+            let withHead = head>0.0f && drawn>=head+1.5f*scale
             let lineEnd = if withHead then drawn-head*0.55f else drawn
             let points =
                 [| yield route.points.[0]
@@ -104,6 +105,7 @@ module GestureGlyph =
                    yield at route lineEnd |]
             if points.Length>=2 then
                 use pen = strokePen color line
+                if style.solid then pen.DashStyle <- DashStyle.Solid
                 g.DrawLines(pen,points)
             if withHead then
                 let tip,back = at route drawn,at route (drawn-3.0f*scale)
@@ -127,6 +129,15 @@ module GestureGlyph =
     /// The button going down, the stroke drawn, and a pause on the whole, in milliseconds.
     let press,stroke,hold = 380.0,850.0,700.0
     let period = press+stroke+hold
+    /// Measure at the hovered tile's logical size so display scaling does not change replay speed.
+    let replayDuration binding =
+        let path = bindingRoute binding 48.0f 0.0f 0.0f
+        max stroke (min 4500.0 (float path.length*30.0))
+
+    let replayFrame elapsed duration =
+        if elapsed<press then 0.0,max 0.0 elapsed/press
+        else min 1.0 ((elapsed-press)/duration),0.0
+
     /// Where an animation is after `elapsed` milliseconds: how much of the path is drawn, eased
     /// in and out as a hand moves, and how far the ring has spread.
     let frame (elapsed:float) =

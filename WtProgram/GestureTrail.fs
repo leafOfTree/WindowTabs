@@ -143,12 +143,9 @@ type GestureTrail() =
                 let at (x:int,y:int) = PointF(float32 x,float32 y)
                 let p = SettingsColors.current()
                 let accent = if SystemInformation.HighContrast then SystemColors.Highlight else p.accent
-                let lineWidth = 2.0f*scale
-                use pen = new Pen(Color.FromArgb(225,accent),lineWidth,StartCap=LineCap.Round,EndCap=LineCap.Round)
-                use backing = new Pen(Color.FromArgb(100,0,0,0),lineWidth+1.5f*scale,StartCap=LineCap.Flat,EndCap=LineCap.Round)
-                let draw (a:PointF) (b:PointF) =
-                    if not SystemInformation.HighContrast then g.DrawLine(backing,a,b)
-                    g.DrawLine(pen,a,b)
+                // One opaque ink keeps adjacent segments the same colour where their round caps overlap.
+                use pen = new Pen(accent,2.25f*scale,StartCap=LineCap.Round,EndCap=LineCap.Round)
+                let draw (a:PointF) (b:PointF) = g.DrawLine(pen,a,b)
                 let path =
                     match stroke with
                     | Some path -> path
@@ -160,8 +157,6 @@ type GestureTrail() =
                 let r = max 3.0f (4.5f*scale)
                 let start = at points.[0]
                 if drawn=0 then
-                    use fill = new SolidBrush(Color.FromArgb(230,p.surface))
-                    g.FillEllipse(fill,start.X-r,start.Y-r,2.0f*r,2.0f*r)
                     use ring = new Pen(accent,max 1.5f (1.8f*scale))
                     g.DrawEllipse(ring,start.X-r,start.Y-r,2.0f*r,2.0f*r)
                 // Keep the centre hollow even when a later segment crosses the anchor.

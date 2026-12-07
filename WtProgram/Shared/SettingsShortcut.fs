@@ -42,12 +42,20 @@ module ShortcutRecording =
     /// whose release it did not see, nor gets a release whose press it did not.
     type RawKeys() =
         let taken = Collections.Generic.HashSet<int>()
+        let held = Collections.Generic.HashSet<int>()
+        let released = Event<unit>()
+        member _.HasHeldKeys = held.Count>0
+        member _.Released = released.Publish
         /// A release on a different input desktop never reaches our hook.
-        member _.reset() = taken.Clear()
+        member _.reset() = taken.Clear(); held.Clear()
         member _.contains vk = taken.Contains vk
         /// Whether to take this key event from Windows; `capture` offers the press to the box.
         member _.take(vk:int, down:bool, up:bool, capture:unit -> bool) =
-            if up then taken.Remove vk
+            if down && hasRawCapture() then held.Add vk |> ignore
+            if up then
+                let consume = taken.Remove vk
+                if held.Remove vk then released.Trigger()
+                consume
             elif not down then false
             elif taken.Contains vk then true
             elif hasRawCapture() && capture() then
@@ -59,6 +67,26 @@ module ShortcutRecording =
     /// Another hook may run before the input manager, even for repeats after recording has ended.
     let routesToRecorder vk = hasRawCapture() || rawKeys.contains vk
 
+/// A held key belongs to whoever received its first press, even if the app or modifiers change.
+type KeyGestureCapture() =
+    let held = Collections.Generic.Dictionary<int,bool>()
+    member _.reset() = held.Clear()
+    member _.previous vk = match held.TryGetValue vk with true,taken -> Some taken | _ -> None
+    member _.take(vk,down,up,firstPress:unit -> bool) =
+        match held.TryGetValue vk with
+        | true,taken ->
+            if up then held.Remove vk |> ignore
+            taken
+        | _ when down ->
+            let taken = firstPress()
+            held.[vk] <- taken
+            taken
+        | _ -> false
+
+/// An earlier task-switcher hook can defer its Alt chords to a configured key gesture.
+module KeyGestureRouting =
+    let mutable claims : (int -> bool -> bool) = fun _ _ -> false
+
 /// Shortcuts use the hotkey control's encoding: virtual key in the low byte,
 /// HOTKEYF_* modifier flags in the high byte.
 module SettingsShortcut =
@@ -67,7 +95,7 @@ module SettingsShortcut =
     let private shiftFlag,controlFlag,altFlag,extendedFlag,winFlag = 1,2,4,8,16
     let private extendedKeys =
         set [Keys.Insert;Keys.Delete;Keys.Home;Keys.End;Keys.PageUp;Keys.PageDown
-             Keys.Left;Keys.Right;Keys.Up;Keys.Down;Keys.Divide;Keys.NumLock;Keys.PrintScreen]
+             Keys.Left;Keys.Right;Keys.Up;Keys.Down;Keys.Divide;Keys.NumLock;Keys.PrintScreen;Keys.LWin;Keys.RWin]
     let isModifier key =
         key=Keys.ControlKey || key=Keys.ShiftKey || key=Keys.Menu ||
         key=Keys.LControlKey || key=Keys.RControlKey || key=Keys.LShiftKey ||
@@ -95,6 +123,8 @@ module SettingsShortcut =
         | Keys.Insert -> "Ins" | Keys.Delete -> "Del" | Keys.Back -> "Backspace" | Keys.Return -> "Enter"
         | Keys.Space -> "Space" | Keys.Tab -> "Tab" | Keys.Escape -> "Esc" | Keys.PrintScreen -> "PrtSc"
         | Keys.Left -> "←" | Keys.Right -> "→" | Keys.Up -> "↑" | Keys.Down -> "↓"
+        | Keys.LWin | Keys.RWin -> "Win"
+        | Keys.ShiftKey -> "Shift"
         | Keys.VolumeMute -> "Mute" | Keys.VolumeDown -> "Vol-" | Keys.VolumeUp -> "Vol+"
         | Keys.MediaPlayPause -> "Play/Pause" | Keys.MediaStop -> "Stop"
         | Keys.MediaNextTrack -> "Next" | Keys.MediaPreviousTrack -> "Prev"

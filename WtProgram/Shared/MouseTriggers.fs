@@ -148,7 +148,7 @@ module MouseTriggers =
 
     /// Which outer screen corner `(x, y)` lies in, within `size` physical pixels of both edges,
     /// excluding corners touching an adjacent display.
-    let cornerAt (screens:Rectangle list) (size:int) (x:int) (y:int) =
+    let cornerTargetAt (screens:Rectangle list) (size:int) (x:int) (y:int) =
         let size = max 1 size
         screens |> List.tryFind(fun s -> s.Contains(x,y)) |> Option.bind(fun screen ->
             let nearTop = y-screen.Top<size
@@ -162,7 +162,10 @@ module MouseTriggers =
             elif nearTop && nearRight && outer EdgeTop EdgeRight then Some CornerTopRight
             elif nearBottom && nearLeft && outer EdgeBottom EdgeLeft then Some CornerBottomLeft
             elif nearBottom && nearRight && outer EdgeBottom EdgeRight then Some CornerBottomRight
-            else None)
+            else None
+            |> Option.map(fun corner -> corner,screen))
+
+    let cornerAt screens size x y = cornerTargetAt screens size x y |> Option.map fst
 
     /// Distance from `(x, y)` to the given corner of `screen`, for leave-hysteresis.
     let cornerDistance (screen:Rectangle) corner x y =
@@ -216,8 +219,19 @@ type EdgeWheelDelta() =
 
 /// Tracks hot-corner dwell time and leave-hysteresis so a corner fires once per visit.
 type HotCornerTracker() =
-    let mutable entered : (ScreenCorner * DateTime) option = None
+    let mutable entered : ((ScreenCorner * Rectangle) * DateTime) option = None
     let mutable fired : (ScreenCorner * Rectangle) option = None
+
+    let observeLeave leaveRadius (x:int) (y:int) =
+        match fired with
+        | Some(corner,screen) when not (screen.Contains(x,y)) || MouseTriggers.cornerDistance screen corner x y>=leaveRadius ->
+            fired <- None
+        | _ -> ()
+
+    /// A held button cancels an unfinished dwell. A corner already fired still needs a real exit.
+    member _.pause leaveRadius x y =
+        entered <- None
+        observeLeave leaveRadius x y
 
     member _.progress(delayMs:int,now:DateTime) =
         match entered with
@@ -232,31 +246,23 @@ type HotCornerTracker() =
     /// should fire.
     member _.update (screens:Rectangle list) (cornerSize:int) (leaveRadius:int) (delayMs:int) (x:int) (y:int) (now:DateTime) =
         match fired with
-        | Some(corner,screen) ->
-            // Must move clear of the corner's leave radius before the same corner can trigger again.
-            if not (screen.Contains(x,y)) || MouseTriggers.cornerDistance screen corner x y >= leaveRadius then
-                fired <- None
+        | Some _ ->
+            observeLeave leaveRadius x y
             None
         | None ->
-            match MouseTriggers.cornerAt screens cornerSize x y with
+            match MouseTriggers.cornerTargetAt screens cornerSize x y with
             | None ->
                 entered <- None
                 None
-            | Some corner ->
-                match entered with
-                | Some(prev,since) when prev=corner ->
-                    if (now-since).TotalMilliseconds>=float (max 0 delayMs) then
-                        let screen = screens |> List.find(fun s -> s.Contains(x,y))
-                        entered <- None
-                        fired <- Some(corner,screen)
-                        Some corner
-                    else None
-                | _ ->
-                    if delayMs<=0 then
-                        let screen = screens |> List.find(fun s -> s.Contains(x,y))
-                        entered <- None
-                        fired <- Some(corner,screen)
-                        Some corner
-                    else
-                        entered <- Some(corner,now)
-                        None
+            | Some target ->
+                let since =
+                    match entered with
+                    | Some(previous,since) when previous=target -> since
+                    | _ -> now
+                if (now-since).TotalMilliseconds>=float (max 0 delayMs) then
+                    entered <- None
+                    fired <- Some target
+                    Some(fst target)
+                else
+                    entered <- Some(target,since)
+                    None

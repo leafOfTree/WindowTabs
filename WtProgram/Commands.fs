@@ -540,7 +540,13 @@ module Commands =
     let all : Command list = [
         fromCatalog "next-tab" TabCommands hasOtherTabs (onGroup(fun g -> g.switchWindow(true,false)))
         fromCatalog "previous-tab" TabCommands hasOtherTabs (onGroup(fun g -> g.switchWindow(false,false)))
+        for number in 1..9 do
+            let available hwnd = groupOf hwnd |> Option.exists(fun group -> group.windows.count>=number)
+            plain $"switch-to-tab-{number}" (Strings.Commands.switchToTab number) TabCommands available
+                (onGroup(fun group -> group.run(ActivateTabAt(number-1))))
         fromCatalog "last-used-tab" TabCommands hasOtherTabs (onGroup(fun g -> g.switchToLastActive false))
+        plain "switch-group-windows" Strings.Commands.switchGroupWindows TabCommands hasOtherTabs
+            (fun hwnd -> Services.program.switchGroupWindows hwnd)
         // Opened over any window, so their keys are held everywhere.
         { fromCatalog "search-tabs" TabCommands always (fun _ -> Services.program.toggleSearch None) with scope=Everywhere }
         { fromCatalog "switch-groups" TabCommands always (fun _ -> Services.program.toggleSearch (Some GroupScope)) with scope=Everywhere }
@@ -842,6 +848,15 @@ module Commands =
         | GestureRun(target,_,_,name) -> CustomCommands.displayName name target
     /// What a mouse gesture does, in words: the command's name, the keys', or the program's.
     let gestureAction (binding:GestureBinding) = gestureActionText binding.action
+    let gestureScoreRows name scores =
+        scores |> List.truncate 2 |> List.mapi(fun index (distance,binding) ->
+            binding,sprintf "%d. %s · %.1f%%" (index+1) (name binding) (100.0 * max 0.0 (1.0-distance)))
+    let gestureSummary name minimum result matched scores =
+        match matched,scores with
+        | Some binding,_ -> name binding
+        | None,(best,_)::_ when not (MouseGestures.meetsSimilarity minimum best) -> tr (Strings.MouseGestures.lowMatch minimum)
+        | None,_::_::_ when result=Unrecognized -> tr Strings.MouseGestures.ambiguousMatch
+        | _ -> tr Strings.MouseGestures.trialMiss
     /// The commands a mouse gesture can run: those listed that run at once, as a key would.
     let forGestures() = all |> List.filter(fun command -> command.listed && not command.chooses)
     do

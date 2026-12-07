@@ -479,6 +479,32 @@ let main() =
                 let source = Services.desktop.groups.list |> List.find(fun group -> group.windows.contains((=)hwnd)) :?> GroupInfo
                 dragged.addAfterDetaching(source,hwnd)
             pumpUntil "The manual drag fixture did not settle" (fun () -> nativeWindows dragged |> List.length = handles.Length)
+            let cellField = typeof<Program.Program>.GetFields(Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic) |> Array.find(fun field -> field.Name.StartsWith "tabSearchCell")
+            let currentSearch() =
+                let cell = cellField.GetValue(program)
+                cell.GetType().GetProperty("value").GetValue(cell) :?> TabSearchForm option
+            pumpUntil "The two-tab group did not publish its membership" (fun () -> (dragged :> IGroup).windows.count=handles.Length)
+            do
+                let settings = runtimeSettings :> ISettings
+                let preference = settings.getValue "tabSearchScope"
+                settings.setValue("tabSearchScope",box "All")
+                try
+                    let memberWindow = handles.Head
+                    let group = dragged :> IGroup
+                    programApi.switchGroupWindows memberWindow
+                    let picker = currentSearch() |> Option.defaultWith(fun () -> failwith "No window picker opened for the two-tab group")
+                    let results = picker.Results |> List.map(fun entry -> entry.hwnd)
+                    check (picker.FixedGroup=Some group.hwnd && picker.Scope=GroupTabs && Set.ofList results=Set.ofList group.windows.list)
+                          "The dedicated window picker did not show exactly the target group's tabs"
+                    picker.SwitchScope()
+                    check (picker.Scope=GroupTabs && not (picker.HasScope AllTabs)) "The dedicated window picker escaped to all windows"
+                    picker.Query <- "group-only filter"
+                    program.togglePalette None
+                    let normal = currentSearch().Value
+                    check (normal.FixedGroup.IsNone && normal.Scope=AllTabs && normal.Query<>"group-only filter" &&
+                           settings.getValue "tabSearchScope"=box "All") "The group picker changed regular window search"
+                    normal.Close()
+                finally settings.setValue("tabSearchScope",preference)
             (program :> IProgram).ungroupHandMade draggedId
             waitForTarget secondTarget
             let ruleGroups = Services.desktop.groups.list |> List.filter(fun group -> group.windows.list |> List.exists(fun hwnd -> List.contains hwnd handles))
@@ -488,10 +514,6 @@ let main() =
             // Switch groups: a live named rule group is listed, Alt+Enter binds a shortcut carrying
             // its ruleGroupId, and toggling between Command palette and Switch groups replaces cleanly.
             do
-                let cellField = typeof<Program.Program>.GetFields(Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic) |> Array.find(fun field -> field.Name.StartsWith "tabSearchCell")
-                let currentSearch() =
-                    let cell = cellField.GetValue(program)
-                    cell.GetType().GetProperty("value").GetValue(cell) :?> TabSearchForm option
                 program.togglePalette (Some ActionScope)
                 program.togglePalette (Some GroupScope)
                 let search = currentSearch().Value

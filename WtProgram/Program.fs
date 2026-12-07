@@ -1262,25 +1262,42 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
         match tabSearchCell.value with
         // The window search, group search and command palette are separate boxes: the key of the
         // one open closes it, another's puts its box up instead.
-        | Some search when (match scope with None -> not search.HasWindows | Some wanted -> search.HasWindows || not (search.HasScope wanted)) ->
+        | Some search when search.FixedGroup.IsSome || (match scope with None -> not search.HasWindows | Some wanted -> search.HasWindows || not (search.HasScope wanted)) ->
             search.Close()
             (this.openPalette(scope) : TabSearchForm).Show()
         | Some search when (match scope with None -> true | Some wanted -> search.Scope=wanted) -> search.Close()
         | Some search -> scope |> Option.iter search.SetScope
         | None -> (this.openPalette(scope) : TabSearchForm).Show()
 
+    member private this.switchGroupWindows(hwnd:IntPtr) =
+        match this.desktop.groups.tryFind(fun group -> group.windows.contains((=)hwnd) && group.windows.count>1) with
+        | Some group ->
+            match tabSearchCell.value with
+            | Some search when search.FixedGroup=Some group.hwnd -> search.Close()
+            | current ->
+                current |> Option.iter(fun search -> search.Close())
+                this.openPalette(Some GroupTabs,groupTarget=(hwnd,group)).Show()
+        | None -> ()
+
     /// The box over the window in front, built but not shown: the window search for no scope,
     /// else Switch groups or the command palette on that scope.
-    member private this.openPalette(scope:PaletteScope option) : TabSearchForm =
-        let active = WinUserApi.GetForegroundWindow()
+    member private this.openPalette(scope:PaletteScope option, ?groupTarget:IntPtr*IGroup) : TabSearchForm =
+        let active = groupTarget |> Option.map fst |> Option.defaultWith WinUserApi.GetForegroundWindow
         let mutable activeGroupId = IntPtr.Zero
         let search =
             match scope with
-            | None ->
+            | None | Some GroupTabs ->
                 let nameOverride hwnd = windowNameOverride.tryFind(hwnd).bind(id)
                 // The desktop keeps each group's windows in tab order.
-                let groups = this.desktop.groups.list |> List.map(fun group -> group.windows.list)
-                let group = this.desktop.foregroundGroup |> Option.map(fun group -> group.windows.list) |> Option.defaultValue []
+                let group,rows =
+                    match groupTarget with
+                    | Some(_,target) ->
+                        let members = target.windows.list
+                        members,TabSearch.groupTabs nameOverride active members
+                    | None ->
+                        let groups = this.desktop.groups.list |> List.map(fun group -> group.windows.list)
+                        let members = this.desktop.foregroundGroup |> Option.map(fun group -> group.windows.list) |> Option.defaultValue []
+                        members,TabSearch.tabs nameOverride active groups
                 // The windows' keys read once for all the rows, and again once one is set.
                 let known : WindowShortcut list option ref = ref None
                 let shortcuts() =
@@ -1337,11 +1354,13 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                     shortcutOf entry path |> Option.map(fun s -> SettingsShortcut.text s.code) |> Option.defaultValue ""
                 // A window's key finds it, as a command's does in the palette.
                 let entries =
-                    TabSearch.tabs nameOverride active groups |> List.map(fun entry ->
+                    rows |> List.map(fun entry ->
                         match windowShortcutText entry with
                         | "" -> entry
                         | key -> { entry with keys=[key.ToLowerInvariant()] })
                 TabSearchForm(entries,group,settings=(settingsManager :> ISettings),pick=this.activateWindow,
+                              ?fixedGroup=(groupTarget |> Option.map(fun (_,g) -> g.hwnd)),
+                              ?screen=(groupTarget |> Option.map(fun (hwnd,_) -> Screen.FromHandle hwnd)),
                               windowShortcut=windowShortcut,windowShortcutText=windowShortcutText)
             | Some GroupScope ->
                 let snapshots = this.groupSnapshots()
@@ -1453,6 +1472,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                 | _ -> ()
                 palette
         match scope with
+        | Some GroupTabs -> search.SelectFirst()
         | None ->
             search.Query <- lastWindowQuery
             search.SelectFirst(?preferred=(lastWindowRow |> Option.filter((<>) active)))
@@ -1464,6 +1484,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
             lastPaletteRow |> Option.iter search.ChooseRow
         search.Ended.Add(fun () ->
             match scope with
+            | Some GroupTabs -> ()
             | None ->
                 lastWindowQuery <- search.BaseQuery
                 lastWindowRow <- search.BaseRow
@@ -2041,6 +2062,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
             |> fun entries -> if target.IsSome then entries else List.sortBy(fun entry -> entry.recency) entries
             |> List.map(fun entry -> entry.hwnd,entry.title,entry.program)
 
+        member x.switchGroupWindows hwnd = this.switchGroupWindows hwnd
         member x.toggleSearch scope = this.togglePalette scope
         member x.saveWorkspace() = this.saveWorkspace()
         member x.restoreWorkspace() = this.restoreWorkspace()

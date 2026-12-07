@@ -124,6 +124,7 @@ let main() =
             member _.resumeTabMonitoring() = ()
             member _.llMouse = mouse.Publish
             member _.windowCandidates _ = []
+            member _.switchGroupWindows _ = ()
             member _.toggleSearch _ = ()
             member _.saveWorkspace() = ()
             member _.restoreWorkspace() = ()

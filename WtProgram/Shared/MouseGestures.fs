@@ -10,7 +10,7 @@ type GestureAction =
     | GestureKeys of codes:int list * name:string
     | GestureRun of target:string * args:string * hidden:bool * name:string
 
-/// A direction code or a stable freehand ID, its normalized examples and the action to run.
+/// A direction, key trigger or stable freehand ID, its normalized examples and the action to run.
 type GestureBinding = { gesture:string; samples:GestureSample list; action:GestureAction }
 
 /// An app's own gestures, by executable, over the ones every app has. Switched off, the app keeps
@@ -40,6 +40,12 @@ module MouseGestures =
     let all = ["U";"D";"L";"R";"UL";"UR";"DL";"DR";"LU";"LD";"RU";"RD";"UD";"DU";"LR";"RL"]
     let arrow direction = match direction with 'U' -> "↑" | 'D' -> "↓" | 'L' -> "←" | _ -> "→"
     let arrows (gesture:string) = String.Join("",gesture |> Seq.map arrow)
+    let keyId (code:int) = sprintf "key:%04X" code
+    let tryKey (id:string) =
+        if isNull id || id.Length<>8 || not (id.StartsWith("key:",StringComparison.Ordinal)) then None else
+        match Int32.TryParse(id.Substring(4),Globalization.NumberStyles.AllowHexSpecifier,Globalization.CultureInfo.InvariantCulture) with
+        | true,code when code<0x2000 && (code &&& 255)>0 && not (AltMenuMask.isMaskKey code) && id=keyId code -> Some code
+        | _ -> None
     let defaults = [
         { samples=[]; gesture="UL"; action=GestureCommand "previous-tab" }
         { samples=[]; gesture="UR"; action=GestureCommand "next-tab" }
@@ -97,10 +103,11 @@ module MouseGestures =
     /// gesture does something there. With gestures set for one app alone, every other app's
     /// right-drag, a brush in an image editor say, was taken for a stroke and never reached it.
     let takesPresses table path =
+        let hasStroke = List.exists(fun binding -> (tryKey binding.gesture).IsNone)
         let everywhere = everywhereInUse table
         match appFor table path with
-        | Some app -> app.enabled && not(app.bindings.IsEmpty && everywhere.IsEmpty)
-        | None -> not everywhere.IsEmpty
+        | Some app -> app.enabled && (hasStroke app.bindings || hasStroke everywhere)
+        | None -> hasStroke everywhere
     /// What a gesture does over an app's window: its own binding, else the one every app has.
     let resolve table path gesture =
         match appFor table path with
@@ -114,35 +121,66 @@ module MouseGestures =
         | Some app -> app.bindings @ everywhereInUse table |> List.distinctBy(fun binding -> binding.gesture)
         | None -> everywhereInUse table
 
+    let comparisonSamples direction sample binding =
+        if binding.samples.IsEmpty && direction=Gesture binding.gesture then
+            FreehandGesture.directionSample binding.gesture sample |> Option.toList
+        else binding.samples
+
     let ranked bindings direction sample =
+        let distanceTo = FreehandGesture.matchDistance sample
         bindings |> List.choose(fun binding ->
-            let examples =
-                if binding.samples.IsEmpty && direction=Gesture binding.gesture then
-                    FreehandGesture.directionSample binding.gesture sample |> Option.toList
-                else binding.samples
+            let examples = comparisonSamples direction sample binding
             match examples with
             | [] -> None
-            | _ -> Some(examples |> List.map(FreehandGesture.distance sample) |> List.min,binding))
+            | _ ->
+                let distance,closest =
+                    examples |> List.map(fun saved -> distanceTo saved,saved) |> List.minBy fst
+                Some(distance,(binding,closest)))
         |> List.sortBy fst
 
     let meetsSimilarity minimum distance = distance<=float (100-minimum)/100.0
-    let recognize minimum bindings scale points =
-        let direction = read scale points
-        if bindings |> List.forall(fun binding -> binding.samples.IsEmpty) then direction else
+    let selectRanked minimum scores =
+        match scores with
+        | (best,_)::(second,_)::_ when best=second -> Unrecognized
+        | (best,binding)::_ when meetsSimilarity minimum best -> Gesture binding.gesture
+        | _ -> Unrecognized
+
+    let private rankStroke minimum bindings scale points direction =
+        if bindings |> List.forall(fun binding -> binding.samples.IsEmpty) then direction,[] else
         match FreehandGesture.sample scale points with
-        | None -> NoGesture
+        | None -> NoGesture,[]
         | Some sample ->
-            match ranked bindings direction sample with
-            | (best,_)::(second,_)::_ when meetsSimilarity minimum best && second-best<0.035 -> Unrecognized
-            | (best,binding)::_ when meetsSimilarity minimum best -> Gesture binding.gesture
-            // The direction reader already rejects scribbles and supports rounded or uneven turns.
-            | _ -> direction
+            let scores = ranked bindings direction sample
+            let bindingsByScore = scores |> List.map(fun (distance,(binding,_)) -> distance,binding)
+            selectRanked minimum bindingsByScore,scores
+
+    let recognitionDetails minimum bindings scale points = rankStroke minimum bindings scale points (read scale points)
+
+    let recognize minimum bindings scale points = recognitionDetails minimum bindings scale points |> fst
 
     /// Where a stroke drawn so far can still go over an app: the gestures of two strokes that start
     /// with it and do something there.
     let continuations table path (gesture:string) =
         if gesture.Length<>1 then []
         else all |> List.filter(fun other -> other.Length=2 && other.[0]=gesture.[0]) |> List.choose(resolve table path)
+    /// A direction prefix can suggest a second leg even when the stroke has no winning action yet.
+    let drawingHint minimum table path scale points =
+        let direction = read scale points
+        let result,scores = rankStroke minimum (effective table path) scale points direction
+        let next = match direction with Gesture prefix -> continuations table path prefix | _ -> []
+        let binding = match result with Gesture id -> resolve table path id | _ -> None
+        match binding with
+        | Some winnerBinding ->
+            let sample =
+                match scores with
+                | (_,(winner,saved))::_ when not winner.samples.IsEmpty -> Some saved
+                | _ -> None
+            Some(winnerBinding.gesture,binding,sample,next)
+        | _ ->
+            match direction with
+            | Gesture prefix when not next.IsEmpty -> Some(prefix,None,None,next)
+            | _ -> None
+
     /// An app's binding that takes the place of the one every app has for its gesture.
     let overrides table (binding:GestureBinding) = table.everywhere |> List.tryFind(fun other -> other.gesture=binding.gesture)
     /// The bindings with this one in, replacing one for the same gesture where it was.
@@ -225,7 +263,7 @@ module MouseGestures =
                             if Array.distinct sample |> Array.length>1 then Some sample else None
                         | _ -> None) |> List.ofSeq
                 | _ -> []
-            if List.contains gesture all then readAction item |> Option.map(fun action -> { gesture=gesture; samples=[]; action=action })
+            if List.contains gesture all || (tryKey gesture).IsSome then readAction item |> Option.map(fun action -> { gesture=gesture; samples=[]; action=action })
             elif not (isNull gesture) && gesture.StartsWith("free:") && not samples.IsEmpty then
                 readAction item |> Option.map(fun action -> { gesture=gesture; samples=samples; action=action })
             else None

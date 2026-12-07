@@ -544,7 +544,12 @@ namespace Bemo
 
         public void Update(IntPtr hwnd, Point location, byte alpha)
         {
-            if (dc == IntPtr.Zero) return;
+            TryUpdate(hwnd, location, alpha);
+        }
+
+        public bool TryUpdate(IntPtr hwnd, Point location, byte alpha)
+        {
+            if (dc == IntPtr.Zero) return false;
             BLENDFUNCTION blend = new BLENDFUNCTION();
             blend.BlendOp = AlphaChannelFlags.AC_SRC_OVER;
             blend.BlendFlags = 0;
@@ -553,7 +558,7 @@ namespace Bemo
             POINT srcLocation = new POINT();
             POINT dstLocation = POINT.FromPoint(location);
             SIZE dstSize = SIZE.FromSize(size);
-            WinUserApi.UpdateLayeredWindow(hwnd, IntPtr.Zero, ref dstLocation, ref dstSize, dc, ref srcLocation, 0, ref blend, UpdateLayeredWindowFlags.ULW_ALPHA);
+            return WinUserApi.UpdateLayeredWindow(hwnd, IntPtr.Zero, ref dstLocation, ref dstSize, dc, ref srcLocation, 0, ref blend, UpdateLayeredWindowFlags.ULW_ALPHA);
         }
 
         void Release()

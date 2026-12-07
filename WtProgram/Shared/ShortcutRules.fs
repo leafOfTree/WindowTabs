@@ -15,8 +15,11 @@ module ShortcutRules =
 module MouseGestureRules =
     let table() = Services.settings.getValue("mouseGestures") :?> MouseGestureTable
     let save (table:MouseGestureTable) = Services.settings.setValue("mouseGestures",box table)
+    let private hasSamples bindings = bindings |> List.exists(fun binding -> not binding.samples.IsEmpty)
+    let hasSavedFreehand() =
+        let gestures = table()
+        hasSamples gestures.everywhere || gestures.apps |> List.exists(fun app -> hasSamples app.bindings)
     let freehandActive() =
-        let hasSamples bindings = bindings |> List.exists(fun binding -> not binding.samples.IsEmpty)
         let gestures = table()
         (Services.settings.getValue("enableMouseGestures") :?> bool) &&
         (hasSamples (MouseGestures.everywhereInUse gestures) ||

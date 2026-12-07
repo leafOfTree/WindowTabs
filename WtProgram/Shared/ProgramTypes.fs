@@ -232,6 +232,7 @@ type IProgram =
     abstract member windowCandidates : targetGroup:IntPtr option -> (IntPtr * string * string) list
     /// Opens the palette on a scope, the windows when none is given, or closes it when it is
     /// open on that scope already; open on another, it switches. Posted to the UI thread.
+    abstract member switchGroupWindows : IntPtr -> unit
     abstract member toggleSearch : PaletteScope option -> unit
     /// Saves the windows as a new workspace, as the Save workspace button does. Posted to the UI thread.
     abstract member saveWorkspace : unit -> unit
@@ -286,6 +287,7 @@ module TaskbarCombineStates =
 /// What the tab menu does, asked for from outside the group, such as from the palette or a
 /// hotkey; the window is the tab's, where one is needed.
 type GroupCommand =
+    | ActivateTabAt of index:int
     | RenameTab of IntPtr
     | ResetTabName of IntPtr
     | CloseOtherTabs of IntPtr

@@ -10,6 +10,7 @@ open System.Windows.Forms
 type GestureHint() =
     inherit Form()
     let mutable gesture : GestureRoute option = None
+    let mutable glyphStyle = GestureGlyph.small
     let mutable text = ""
     let mutable muted = false
     let mutable next : (GestureRoute * string) list = []
@@ -77,7 +78,7 @@ type GestureHint() =
         let left =
             match gesture with
             | Some route ->
-                GestureGlyph.draw e.Graphics route GestureGlyph.small scale 1.0 0.0 (if ready && SystemInformation.HighContrast then readyInk else accent)
+                GestureGlyph.draw e.Graphics route glyphStyle scale 1.0 0.0 (if ready && SystemInformation.HighContrast then readyInk else accent)
                     (if ready && SystemInformation.HighContrast then SystemColors.Highlight else p.surface)
                 px textLeft
             | None -> px 12.0f
@@ -112,6 +113,7 @@ type GestureHint() =
             if not (isNull previousBold) then previousBold.Dispose()
         // The picture sits in its square at the left, centred on its row.
         let glyph drawn (middle:int) = GestureGlyph.route drawn (glyphSize*scale) (float32(px (12.0f+glyphSize/2.0f))) (float32 middle)
+        glyphStyle <- if sample.IsSome then GestureGlyph.freehand else GestureGlyph.small
         gesture <-
             match sample with
             | Some points -> Some(GestureGlyph.sampleRoute points (glyphSize*scale) (float32(px (12.0f+glyphSize/2.0f))) (float32(px first/2)))

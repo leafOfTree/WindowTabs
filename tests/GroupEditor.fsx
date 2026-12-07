@@ -1264,6 +1264,7 @@ let main() =
             member _.resumeTabMonitoring() = suspended.Value <- suspended.Value-1
             member _.llMouse = mouse.Publish
             member _.windowCandidates _ = []
+            member _.switchGroupWindows _ = ()
             member _.toggleSearch _ = ()
             member _.saveWorkspace() = ()
             member _.restoreWorkspace() = ()

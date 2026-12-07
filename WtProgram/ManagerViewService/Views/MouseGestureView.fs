@@ -13,6 +13,12 @@ module GestureUi =
         elif appScope && inherits then Strings.MouseGestures.noOwnGestures
         else Strings.MouseGestures.noGesturesAdded
     /// "Overrides" and a gesture taken in this app: orange, which reads on light and dark alike.
+    let drawCheck (g:Graphics) (color:Color) right top =
+        let state = g.Save()
+        g.SmoothingMode <- SmoothingMode.AntiAlias
+        use pen = new Pen(color,float32(Dpi.scale 2),StartCap=LineCap.Round,EndCap=LineCap.Round)
+        g.DrawLines(pen,[|Point(right-Dpi.scale 9,top+Dpi.scale 4);Point(right-Dpi.scale 6,top+Dpi.scale 7);Point(right,top)|])
+        g.Restore(state)
     let warning() =
         if SystemInformation.HighContrast then SystemColors.Highlight
         elif ThemeService.currentIsDark() then Color.FromRGB(0xE8A33D) else Color.FromRGB(0xB06A00)
@@ -37,6 +43,99 @@ module GestureUi =
         combo.PromptFirst <- true
         combo.SelectedIndex <- 0
         commands,combo
+    let shortcutColumns width (row:TableLayoutPanel) (input:SettingsShortcutInput) =
+        row.MinimumSize <- Size(width,0)
+        row.MaximumSize <- Size(width,0)
+        for _ in 1..2 do row.ColumnStyles.Add(ColumnStyle(SizeType.Percent,50.f)) |> ignore
+        input.Dock <- DockStyle.Fill
+        input.Margin <- Padding(0,0,Dpi.scale 6,0)
+
+    let shortcutFields width (row:TableLayoutPanel) (keys:SettingsShortcutInput) (nameBox:TextBox) (nameInput:Control) (keysLabel:Control) (nameLabel:Control) =
+        let win chord = SettingsShortcut.encodeWithWin chord true
+        let key = SettingsShortcut.encode
+        let common =
+            [| key (Keys.Alt ||| Keys.Tab), Strings.Settings.searchTabs.caption
+               win (Keys.Shift ||| Keys.S), Strings.Commands.systemScreenshot.caption
+               win Keys.S, Strings.SettingsWindow.search
+               win Keys.E, Strings.MagicCards.fileExplorer
+               win Keys.D, Strings.MouseGestures.showDesktop
+               win Keys.Tab, Strings.MouseGestures.taskView
+               key (Keys.Control ||| Keys.Shift ||| Keys.Escape), Strings.MouseGestures.taskManager
+               win Keys.V, Strings.MouseGestures.clipboardHistory
+               win Keys.I, Strings.MouseGestures.windowsSettings
+               win Keys.R, Strings.MouseGestures.runDialog
+               win Keys.Left, Strings.MouseGestures.snapLeft
+               win Keys.Right, Strings.MouseGestures.snapRight
+               win Keys.Up, Strings.WindowsShortcuts.maximizeWindow
+               win Keys.Down, Strings.WindowsShortcuts.restoreOrMinimize
+               win (Keys.Shift ||| Keys.Left), Strings.WindowsShortcuts.moveMonitorLeft
+               win (Keys.Shift ||| Keys.Right), Strings.WindowsShortcuts.moveMonitorRight
+               key (Keys.Control ||| Keys.C), Strings.DropMenu.copy
+               key (Keys.Control ||| Keys.V), Strings.MouseGestures.paste
+               key (Keys.Control ||| Keys.Z), Strings.MouseGestures.undo |]
+        let title = tr Strings.MouseGestures.quickAddShortcut
+        let presets = [|
+            for code,caption in common do
+                yield code,caption,Strings.WindowsShortcuts.common
+            for group,entries in Strings.WindowsShortcuts.groups do
+                for win,chord,caption in entries do
+                    yield SettingsShortcut.encodeWithWin chord win,caption,group |]
+        let columns = presets |> Array.map(fun (code,caption,_) -> SettingsShortcut.text code,tr caption)
+        let choices = columns |> Array.map(fun (keys,action) -> keys+" · "+action)
+        let chordAliases code =
+            let key = enum<Keys>(code &&& 0xff)
+            let names = SettingsShortcut.parts code
+            let mods = names |> List.take (names.Length-1)
+            let canonical = (mods |> List.filter ((=) "Win")) @ (mods |> List.filter ((<>) "Win"))
+            let keyNames = [SettingsShortcut.keyName key; key.ToString()]
+            [ for name in keyNames do
+                  for modifiers in [mods;canonical] do
+                      let chord = String.concat "+" (modifiers @ [name])
+                      yield chord
+                      yield chord.Replace("+"," + ")
+                      yield chord.Replace("Win","Windows key") ]
+        let aliases = presets |> Array.map(fun (code,caption,group) ->
+            [ yield! Localization.all caption
+              yield! Localization.all group
+              yield! chordAliases code ]
+            |> List.distinct)
+        let combo = SettingsUi.choice (Array.append [|title|] choices)
+        combo.DropDownColumns <- Some(fun index -> columns.[index-1])
+        combo.SearchCue <- Some(tr Strings.WindowsShortcuts.find)
+        combo.SearchAliases <- fun index -> if index>0 then aliases.[index-1] else []
+        combo.Name <- "gesture-shortcut-presets"
+        combo.AccessibleName <- title
+        combo.PromptFirst <- true
+        combo.SelectedIndex <- 0
+        combo.Borderless <- true
+        combo.Cursor <- Cursors.Hand
+        combo.Size <- Size(TextRenderer.MeasureText(title,combo.Font).Width+Dpi.scale 32,Dpi.scale 28)
+        combo.Anchor <- AnchorStyles.Left
+        combo.MatchDropDownWidth <- Some row
+        combo.MaxRows <- Some 18
+        combo.GroupForItem <- fun index ->
+            let _,_,group = presets.[index-1]
+            Some(tr group)
+        combo.Margin <- Padding(0,Dpi.scale 6,0,0)
+        combo.SelectedIndexChanged.Add(fun _ ->
+            if combo.SelectedIndex>0 then
+                let code,caption,_ = presets.[combo.SelectedIndex-1]
+                keys.SelectPreset(code)
+                nameBox.Text <- tr caption
+                combo.SelectedIndex <- 0)
+        shortcutColumns width row keys
+        let gap = keys.Margin.Right
+        keys.AccessibleName <- keysLabel.Text
+        nameInput.Anchor <- AnchorStyles.Left ||| AnchorStyles.Right
+        nameInput.Margin <- Padding(gap,0,0,0)
+        nameLabel.Margin <- Padding(gap,nameLabel.Margin.Top,0,nameLabel.Margin.Bottom)
+        row.Controls.Add(keysLabel,0,0)
+        row.Controls.Add(nameLabel,1,0)
+        row.Controls.Add(keys,0,1)
+        row.Controls.Add(nameInput,1,1)
+        row.Controls.Add(combo,0,2)
+        row.SetColumnSpan(combo,2)
+
     let programFields width (target:Control) (browse:Button) (nameInput:Control) (hiddenRow:Control) (args:Control) =
         let stretch = AnchorStyles.Left ||| AnchorStyles.Right
         let label caption =
@@ -94,6 +193,12 @@ module GestureUi =
             let keys = SettingsShortcut.sequenceText codes
             Some keys,(if String.Equals(keys,name.Trim(),StringComparison.OrdinalIgnoreCase) then "" else name)
         | _ -> None,name
+    let drawingCanvasSize() = Size(Dpi.scale 640,Dpi.scale 320)
+    let centerDialog (dialog:Form) (anchor:Rectangle) (area:Rectangle) =
+        let x = anchor.Left+(anchor.Width-dialog.Width)/2
+        let y = anchor.Top+(anchor.Height-dialog.Height)/2
+        dialog.Location <- Point(max area.Left (min x (area.Right-dialog.Width)),
+                                 max area.Top (min y (area.Bottom-dialog.Height)))
     let scopeName (scope:string option) = match scope with None -> tr Strings.MouseGestures.everywhere | Some path -> appName path
     /// Where an animation stands for a row: `start` in the clock's milliseconds, never started
     /// (infinity) when it is shown whole.
@@ -117,6 +222,16 @@ module GestureUi =
 /// Child editors handle captured keys before Escape reaches the dialog.
 type GestureDialogForm() =
     inherit Form()
+    member this.AddConfirmationButtons(row:FlowLayoutPanel,confirm:SettingsActionButton) =
+        let cancel = SettingsUi.button (tr Strings.Common.cancel)
+        cancel.Margin <- Padding(0,0,Dpi.scale 8,0)
+        cancel.DialogResult <- DialogResult.Cancel
+        confirm.Kind <- SettingsButtonKind.Primary
+        confirm.Margin <- Padding.Empty
+        row.Controls.Add(confirm)
+        row.Controls.Add(cancel)
+        this.CancelButton <- cancel
+        cancel
     override this.ProcessDialogKey(key) =
         if key=Keys.Escape then
             this.DialogResult <- DialogResult.Cancel
@@ -147,12 +262,17 @@ type private GestureModeRadio() as this =
             g.FillPath(fill,shape)
         let size = Dpi.scale 15
         let disk = RectangleF(1.0f,float32 (this.Height-size)/2.0f,float32 size,float32 size)
+        let color =
+            if contrast then SystemColors.HighlightText
+            elif not this.Enabled then p.disabledText
+            elif this.Checked || hovered then p.accent
+            else p.muted
+        use rim = new Pen(color,float32(Dpi.scaleF 1.25))
+        g.DrawEllipse(rim,disk)
         if this.Checked then
-            use fill = new SolidBrush(if contrast then SystemColors.HighlightText elif this.Enabled then p.accent else p.disabledText)
-            g.FillEllipse(fill,disk)
-        else
-            use rim = new Pen((if contrast then SystemColors.HighlightText elif hovered then p.accent elif this.Enabled then p.muted else p.disabledText),float32(Dpi.scaleF 1.25))
-            g.DrawEllipse(rim,disk)
+            let inset = disk.Width/4.0f
+            use fill = new SolidBrush(color)
+            g.FillEllipse(fill,RectangleF.Inflate(disk,-inset,-inset))
         let label = Rectangle(textOffset(),0,max 0 (this.Width-textOffset()),this.Height)
         let ink = if contrast then SystemColors.HighlightText elif this.Enabled then p.text else p.disabledText
         GestureUi.text g this.Text this.Font label ink
@@ -274,12 +394,16 @@ type GestureGrid(scope:string option, table:MouseGestureTable) as this =
         | None -> None
     /// An app's own gesture that every app has too: it takes that one's place in the app.
     let alsoEverywhere gesture = scope.IsSome && table.everywhere |> List.exists(fun binding -> binding.gesture=gesture)
-    let tile = 48
+    let mutable tile = 48
+    let mutable columns = 8
     let gap = 6
     let header = 26
     let tileRect index =
-        let column,row = index % 8,index / 8
+        let column,row = index % columns,index / columns
         Rectangle(Dpi.scale(column*(tile+gap)),Dpi.scale(header+row*(tile+gap)),Dpi.scale tile,Dpi.scale tile)
+    let gridSize() =
+        let rows = MouseGestures.all.Length / columns
+        Size(Dpi.scale(columns*(tile+gap)-gap+4),Dpi.scale(header+rows*(tile+gap)-gap+4))
     let play index =
         if index<>playing then
             playing <- index
@@ -299,13 +423,19 @@ type GestureGrid(scope:string option, table:MouseGestureTable) as this =
     do
         this.SetStyle(ControlStyles.UserPaint ||| ControlStyles.OptimizedDoubleBuffer ||| ControlStyles.AllPaintingInWmPaint ||| ControlStyles.Selectable ||| ControlStyles.ResizeRedraw,true)
         this.TabStop <- true
-        this.Size <- Size(Dpi.scale(8*tile+7*gap+4),Dpi.scale(header+2*tile+gap+4))
+        this.Size <- gridSize()
         this.AccessibleRole <- AccessibleRole.List
         this.AccessibleName <- tr Strings.MouseGestures.pickOne
         timer.Tick.Add(fun _ -> if playing<0 then timer.Stop() else this.Invalidate())
         this.Disposed.Add(fun _ -> timer.Dispose())
     member _.Changed = changed.Publish
     member _.Selected = selected
+    member this.Fit(width,height) =
+        let logical pixels = int (float pixels / Dpi.currentFactor())
+        columns <- if logical height >= header+4*48+3*gap+4 then 4 else 8
+        let rows = MouseGestures.all.Length / columns
+        tile <- max 1 (min 76 (min ((logical width-(columns-1)*gap-4)/columns) ((logical height-header-(rows-1)*gap-4)/rows)))
+        this.Size <- gridSize()
     /// Marks a gesture as chosen, as one drawn in the box is; None clears the mark.
     member this.Select(gesture:string option) =
         selected <- gesture
@@ -401,7 +531,7 @@ type GestureGrid(scope:string option, table:MouseGestureTable) as this =
         base.OnKeyDown(e)
         let move =
             match e.KeyCode with
-            | Keys.Left -> Some -1 | Keys.Right -> Some 1 | Keys.Up -> Some -8 | Keys.Down -> Some 8
+            | Keys.Left -> Some -1 | Keys.Right -> Some 1 | Keys.Up -> Some -columns | Keys.Down -> Some columns
             | _ -> None
         match move with
         | Some step ->
@@ -435,8 +565,9 @@ type GesturePad(?reference:GestureSample) as this =
         this.SetStyle(ControlStyles.UserPaint ||| ControlStyles.OptimizedDoubleBuffer ||| ControlStyles.AllPaintingInWmPaint ||| ControlStyles.ResizeRedraw,true)
         this.Cursor <- if reference.IsSome then Cursors.Default else Cursors.Cross
         this.AccessibleRole <- AccessibleRole.Graphic
-        this.AccessibleName <- tr Strings.MouseGestures.drawSample
-    member val Hint = tr Strings.MouseGestures.drawSample with get,set
+        if reference.IsNone then
+            this.AccessibleName <- tr Strings.MouseGestures.addSample
+            this.AccessibleDescription <- tr Strings.MouseGestures.drawSample
     member _.Closest
         with get() = closest
         and set value =
@@ -452,48 +583,62 @@ type GesturePad(?reference:GestureSample) as this =
         let g = e.Graphics
         let p = SettingsColors.current()
         let ground = if reference.IsSome then GestureUi.cellFill p else p.background
-        g.Clear(ground)
+        g.Clear(if reference.IsSome && not (isNull this.Parent) then this.Parent.BackColor else ground)
         g.SmoothingMode <- SmoothingMode.AntiAlias
         let accent = GestureUi.accent p
         let border = if closest || drawing then accent elif reference.IsSome then p.border else p.muted
         use frame = new Pen(border,(if closest then float32(Dpi.scale 2) else 1.0f),Alignment=PenAlignment.Inset)
         if reference.IsNone && not drawing then frame.DashStyle <- DashStyle.Dash
-        use outline = SettingsShapes.rounded (SettingsShapes.outlineRect this.Width this.Height) (SettingsShapes.overlayRadius())
+        let radius = if reference.IsSome then SettingsShapes.controlRadius() else SettingsShapes.overlayRadius()
+        use outline = SettingsShapes.rounded (SettingsShapes.outlineRect this.Width this.Height) radius
+        if reference.IsSome then
+            use fill = new SolidBrush(ground)
+            g.FillPath(fill,outline)
         g.DrawPath(frame,outline)
         if reference.IsSome || points.Count>0 then
             let scale = float32(scale())
-            use pen = new Pen(Color.FromArgb(200,accent),2.0f*scale,StartCap=LineCap.Round,EndCap=LineCap.Round)
+            let inkColor = Color.FromArgb(200,accent)
             let at (p:Point) = PointF(float32 p.X,float32 p.Y)
-            let first =
-                match reference with
-                | Some sample ->
-                    let route = GestureGlyph.sampleRoute sample (float32 (min this.Width this.Height)) (float32 this.Width/2.0f) (float32 this.Height/2.0f)
-                    g.DrawLines(pen,route.points)
-                    route.points.[0]
-                | None ->
-                    let origin = at points.[0]
-                    let path = GestureStroke(origin,scale)
-                    let vertices = ResizeArray<PointF>()
-                    vertices.Add origin
-                    let append _ tip = if tip<>vertices.[vertices.Count-1] then vertices.Add tip
-                    for i in 1..points.Count-1 do path.add(at points.[i],append)
-                    path.drawTip(at points.[points.Count-1],append)
-                    if vertices.Count>=2 then
-                        pen.LineJoin <- LineJoin.Round
-                        g.DrawLines(pen,vertices.ToArray())
-                    origin
-            let r = float32(Dpi.scaleF (if reference.IsSome then 2.5 else 6.0))
-            use fill = new SolidBrush(ground)
-            g.FillEllipse(fill,float32 first.X-r,float32 first.Y-r,2.0f*r,2.0f*r)
-            use ring = new Pen(accent,float32(Dpi.scaleF 1.8))
-            g.DrawEllipse(ring,float32 first.X-r,float32 first.Y-r,2.0f*r,2.0f*r)
+            match reference with
+            | Some sample ->
+                let route = GestureGlyph.sampleRoute sample (float32 (min this.Width this.Height)) (float32 this.Width/2.0f) (float32 this.Height/2.0f)
+                let style = GestureGlyph.freehand
+                // Centre the visible ink, including the ring at the start of the sample.
+                let start = route.points.[0]
+                let ringExtent = 2.7f*scale
+                let centre axis =
+                    let low = route.points |> Array.minBy axis |> axis
+                    let high = route.points |> Array.maxBy axis |> axis
+                    (min (low-(style.line*scale)/2.0f) (axis start-ringExtent) + max (high+(style.line*scale)/2.0f) (axis start+ringExtent))/2.0f
+                let dx = float32 this.Width/2.0f-centre (fun p -> p.X)
+                let dy = float32 this.Height/2.0f-centre (fun p -> p.Y)
+                let ink = route.points |> Array.map(fun p -> PointF(p.X+dx,p.Y+dy))
+                GestureGlyph.draw g { route with points=ink } style scale 1.0 0.0 inkColor ground
+            | None ->
+                let origin = at points.[0]
+                let path = GestureStroke(origin,scale)
+                let vertices = ResizeArray<PointF>()
+                vertices.Add origin
+                let append _ tip = if tip<>vertices.[vertices.Count-1] then vertices.Add tip
+                for i in 1..points.Count-1 do path.add(at points.[i],append)
+                path.drawTip(at points.[points.Count-1],append)
+                if vertices.Count>=2 then
+                    use pen = new Pen(inkColor,2.0f*scale,StartCap=LineCap.Round,EndCap=LineCap.Round,LineJoin=LineJoin.Round)
+                    g.DrawLines(pen,vertices.ToArray())
+                let r = float32(Dpi.scaleF 6.0)
+                use fill = new SolidBrush(ground)
+                g.FillEllipse(fill,float32 origin.X-r,float32 origin.Y-r,2.0f*r,2.0f*r)
+                use ring = new Pen(accent,float32(Dpi.scaleF 1.8))
+                g.DrawEllipse(ring,float32 origin.X-r,float32 origin.Y-r,2.0f*r,2.0f*r)
         else
-            TextRenderer.DrawText(g,this.Hint,GestureUi.smallFont(),this.ClientRectangle,p.muted,
-                                  TextFormatFlags.HorizontalCenter ||| TextFormatFlags.VerticalCenter ||| TextFormatFlags.NoPrefix)
+            let hintFont = GestureUi.smallFont()
+            let gap = Dpi.scale 4
+            let top = (this.Height-this.Font.Height-gap-hintFont.Height)/2
+            let flags = TextFormatFlags.HorizontalCenter ||| TextFormatFlags.VerticalCenter ||| TextFormatFlags.SingleLine ||| TextFormatFlags.NoPrefix
+            TextRenderer.DrawText(g,this.AccessibleName,this.Font,Rectangle(0,top,this.Width,this.Font.Height),p.text,flags)
+            TextRenderer.DrawText(g,this.AccessibleDescription,hintFont,Rectangle(0,top+this.Font.Height+gap,this.Width,hintFont.Height),p.muted,flags)
         if closest then
-            let right = this.Width-Dpi.scale 7
-            use tick = new Pen(GestureUi.accentText p,float32(Dpi.scale 2),StartCap=LineCap.Round,EndCap=LineCap.Round)
-            g.DrawLines(tick,[|Point(right-Dpi.scale 9,Dpi.scale 10);Point(right-Dpi.scale 6,Dpi.scale 13);Point(right,Dpi.scale 6)|])
+            GestureUi.drawCheck g (GestureUi.accentText p) (this.Width-Dpi.scale 7) (Dpi.scale 6)
     override this.OnMouseDown(e) =
         base.OnMouseDown(e)
         if reference.IsNone && this.Enabled then
@@ -517,21 +662,15 @@ type GesturePad(?reference:GestureSample) as this =
             released.Trigger(points |> Seq.map(fun point -> point.X,point.Y) |> List.ofSeq)
             this.Invalidate()
 
-/// The first drawing is a sample. Subsequent drawings only test it until explicitly added.
+/// The editor collects samples; drawings in the practice dialog are saved only on request.
 type FreehandEditor(width:int, existing:GestureBinding list, editing:GestureBinding option) as this =
-    inherit TableLayoutPanel(ColumnCount=1,RowCount=6,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Margin=Padding.Empty)
+    inherit TableLayoutPanel(ColumnCount=1,RowCount=4,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Margin=Padding.Empty)
     let initial = editing |> Option.filter(fun binding -> not binding.samples.IsEmpty)
     let id = initial |> Option.map(fun b -> b.gesture) |> Option.defaultWith(fun () -> "free:"+Guid.NewGuid().ToString("N"))
     let mutable samples = initial |> Option.map(fun b -> b.samples) |> Option.defaultValue []
     let mutable trial : GestureSample option = None
-    let mutable compared : (float * GestureBinding) option = None
     let similarityPercent distance = int (round (100.0 * max 0.0 (1.0-distance)))
-    let conflictText() =
-        compared |> Option.map(fun (distance,binding) ->
-            sprintf "%s · %s · %d%%" (tr Strings.MouseGestures.similarShape) (Commands.gestureAction binding) (similarityPercent distance))
-    let mutable recording = samples.IsEmpty
-    let tileWidth,tileHeight,gap = Dpi.scale 54,Dpi.scale 40,Dpi.scale 5
-    let strip = new Panel(Width=width,Margin=Padding(0,0,0,Dpi.scale 7))
+    let tileSide,gap = Dpi.scale 52,Dpi.scale 5
     let sampleRow name =
         let row = new Panel(Name=name,AutoScroll=true)
         ThemeBinding.watch row (fun () ->
@@ -542,31 +681,36 @@ type FreehandEditor(width:int, existing:GestureBinding list, editing:GestureBind
             UxThemeApi.SetWindowTheme(row.Handle,theme,null) |> ignore)
         row
     let gallery = sampleRow "freehand-samples"
+    do gallery.Margin <- Padding(0,0,0,Dpi.scale 7)
     let practiceGallery = sampleRow "freehand-practice-samples"
     do practiceGallery.Margin <- Padding(0,0,0,Dpi.scale 8)
     let practiceCount = new Label(Name="freehand-practice-count",AutoSize=true,UseMnemonic=false,Margin=Padding(0,0,0,Dpi.scale 4))
     let canvasSize = Size(width,Dpi.scale 200)
-    let pad = new GesturePad(Name="freehand-pad",Size=canvasSize,Margin=Padding.Empty)
+    let pad = new GesturePad(Name="freehand-pad",Size=canvasSize,Margin=Padding(0,Dpi.scale 10,0,0))
     let testPad = new GesturePad(Name="freehand-test-pad",Size=canvasSize,Margin=Padding.Empty,
-                                 Hint=tr Strings.MouseGestures.testHint,AccessibleName=tr Strings.MouseGestures.testGesture)
+                                 AccessibleName=tr Strings.MouseGestures.testGestureHeading,AccessibleDescription=tr Strings.MouseGestures.testHint)
     let practiceButton = SettingsUi.button (tr Strings.MouseGestures.testGesture)
     let practice = new GestureDialogForm(Name="freehand-practice",Text=practiceButton.Text,FormBorderStyle=FormBorderStyle.FixedDialog,
-                            StartPosition=FormStartPosition.CenterParent,MinimizeBox=false,MaximizeBox=false,ShowIcon=false,
-                            ShowInTaskbar=false,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Font=SettingsUi.bodyFont())
+                            StartPosition=FormStartPosition.Manual,MinimizeBox=false,MaximizeBox=false,ShowIcon=false,
+                            ShowInTaskbar=false,AutoScroll=true,Font=SettingsUi.bodyFont())
     let signButton name sign caption size =
         let help = tr caption
         let button = new SettingsActionButton(Name=name,Text=help,AccessibleName=help,Sign=sign,Cursor=Cursors.Hand,
                                               Size=Size(size,size),Kind=SettingsButtonKind.Subtle)
         button
-    let plus = signButton "freehand-new-sample" '+' Strings.MouseGestures.newSample (Dpi.scale 26)
     let removeRequested = Event<GesturePad>()
     let inside (host:Control) = host.ClientRectangle.Contains(host.PointToClient(Cursor.Position))
     let thumbnail sample editable =
-        new GesturePad(sample,Size=Size(tileWidth,tileHeight),TabStop=editable,AccessibleName=tr (Strings.MouseGestures.recordedSamples 1))
-    let addPreview sample =
+        new GesturePad(sample,Size=Size(tileSide,tileSide),TabStop=editable,AccessibleName=tr (Strings.MouseGestures.recordedSamples 1))
+    let candidates = existing |> List.filter(fun b -> b.gesture<>id)
+    let savedDirection sample = MouseGestures.read 1.0 (List.ofArray sample)
+    let addPreview direction sample =
         let view = thumbnail sample true
         let remove = signButton "freehand-remove-sample" '−' Strings.MouseGestures.removeSample (Dpi.scale 18)
-        remove.Location <- Point(tileWidth-remove.Width,0)
+        let inset = Dpi.scale 2
+        remove.Location <- Point(tileSide-remove.Width-inset,inset)
+        use buttonOutline = SettingsShapes.rounded (RectangleF(0.0f,0.0f,float32 remove.Width,float32 remove.Height)) (SettingsShapes.controlRadius())
+        remove.Region <- new Region(buttonOutline)
         remove.Kind <- SettingsButtonKind.Danger
         remove.Visible <- false
         view.Controls.Add remove
@@ -578,43 +722,61 @@ type FreehandEditor(width:int, existing:GestureBinding list, editing:GestureBind
                 e.SuppressKeyPress <- true
                 removeRequested.Trigger view)
         remove.Click.Add(fun _ -> removeRequested.Trigger view)
+        let minimum = Services.settings.getValue("freehandSimilarity") :?> int
+        MouseGestures.ranked candidates direction sample |> List.tryHead
+        |> Option.filter(fun (distance,_) -> MouseGestures.meetsSimilarity minimum distance)
+        |> Option.iter(fun (distance,(binding,closest)) ->
+            let action = Commands.gestureAction binding
+            let help = sprintf "%s · %s · %d%%" (tr Strings.MouseGestures.similarShape) action (similarityPercent distance)
+            let badge =
+                { new Button() with
+                    override button.OnPaint(e) =
+                        let palette = SettingsColors.current()
+                        e.Graphics.Clear(GestureUi.cellFill palette)
+                        TextRenderer.DrawText(e.Graphics,"⚠",button.Font,button.ClientRectangle,GestureUi.warning(),
+                                              TextFormatFlags.HorizontalCenter ||| TextFormatFlags.VerticalCenter ||| TextFormatFlags.NoPadding)
+                        if button.Focused && button.ShowFocusCues then ControlPaint.DrawFocusRectangle(e.Graphics,button.ClientRectangle) }
+            badge.Name <- "freehand-record-comparison-warning"
+            badge.AccessibleName <- help
+            badge.Cursor <- Cursors.Hand
+            let side = Dpi.scale 19
+            badge.Bounds <- Rectangle(tileSide-side-inset,tileSide-side-inset,side,side)
+            let preview() =
+                let tile = thumbnail closest false
+                tile.Name <- "freehand-record-comparison"
+                tile.AccessibleName <- action
+                tile :> Control
+            let hover = SettingsHover(badge,help,preview=preview)
+            badge.Click.Add(fun _ -> hover.Show())
+            view.Controls.Add badge)
         gallery.Controls.Add view
         practiceGallery.Controls.Add(thumbnail sample false)
     let arrangeRow (row:Panel) available =
         let total = row.Controls.Count
-        let content = max 0 (total*(tileWidth+gap)-gap)
-        let height = tileHeight+(if content>available then SystemInformation.HorizontalScrollBarHeight else 0)
+        let content = max 0 (total*(tileSide+gap)-gap)
+        let height = tileSide+(if content>available then SystemInformation.HorizontalScrollBarHeight else 0)
         row.SuspendLayout()
         row.AutoScrollPosition <- Point.Empty
         row.Size <- Size(min available content,height)
-        row.AutoScrollMinSize <- Size(content,tileHeight)
+        row.AutoScrollMinSize <- Size(content,tileSide)
         for i in 0..total-1 do
-            row.Controls.[i].Location <- Point(i*(tileWidth+gap),0)
+            row.Controls.[i].Location <- Point(i*(tileSide+gap),0)
         row.ResumeLayout(true)
     let arrangePreviews() =
-        arrangeRow gallery (width-plus.Width-gap)
-        arrangeRow practiceGallery width
-        strip.Height <- gallery.Height
-        plus.Location <- Point((if gallery.Controls.Count=0 then 0 else gallery.Width+gap),(tileHeight-plus.Height)/2)
-    let showSaved sample =
-        addPreview sample
+        arrangeRow gallery pad.Width
+        arrangeRow practiceGallery testPad.Width
+    let showSaved direction sample =
+        addPreview direction sample
         arrangePreviews()
         for row in [gallery;practiceGallery] do
             row.ScrollControlIntoView(row.Controls.[row.Controls.Count-1])
-    let status = new Label(AutoSize=true,MaximumSize=Size(width,0),UseMnemonic=false,Name="freehand-status",Margin=Padding(0,Dpi.scale 4,0,0))
-    let comparison name =
-        let frame = new Panel(Visible=false,Margin=Padding(0,gap,0,gap))
-        let label = new Label(Name=name+"-warning",TextAlign=ContentAlignment.MiddleLeft,UseMnemonic=false,AutoEllipsis=true)
-        let row = sampleRow name
-        frame.Controls.AddRange [|label :> Control;row :> Control|]
-        frame.Paint.Add(fun e ->
-            use pen = new Pen(GestureUi.warning())
-            e.Graphics.DrawRectangle(pen,0,0,frame.Width-1,frame.Height-1))
-        frame,label,row
-    let recordFrame,recordWarning,recordComparison = comparison "freehand-record-comparison"
-    let practiceFrame,practiceWarning,practiceComparison = comparison "freehand-practice-comparison"
+    let rankingHeading = new Label(Name="freehand-ranking-heading",Text=tr Strings.MouseGestures.candidateRanking,AutoSize=true,
+                                   Visible=false,UseMnemonic=false,Tag="muted",Margin=Padding(0,Dpi.scale 12,0,Dpi.scale 4))
+    let rankedSamples = new FlowLayoutPanel(Name="freehand-ranked-samples",FlowDirection=FlowDirection.TopDown,WrapContents=false,
+                                            AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Margin=Padding.Empty)
+    let status = new Label(Width=width,AutoEllipsis=true,UseMnemonic=false,Name="freehand-status",Margin=Padding(0,Dpi.scale 10,0,0))
     let count = new Label(Name="freehand-count",AutoSize=true,UseMnemonic=false,Anchor=AnchorStyles.Left,
-                          Margin=Padding(0,0,0,Dpi.scale 4))
+                          Margin=Padding(0,Dpi.scale 6,0,Dpi.scale 4))
     let add = SettingsUi.button (tr Strings.MouseGestures.saveAsSample)
     let feedbackPane = new FlowLayoutPanel(FlowDirection=FlowDirection.TopDown,WrapContents=false,AutoSize=true,
                                            AutoSizeMode=AutoSizeMode.GrowAndShrink,Margin=Padding.Empty)
@@ -622,58 +784,46 @@ type FreehandEditor(width:int, existing:GestureBinding list, editing:GestureBind
         for row in [gallery;practiceGallery] do
             row.Controls |> Seq.cast<GesturePad> |> Seq.iteri(fun i tile -> tile.Closest <- (closest=Some i))
             closest |> Option.iter(fun i -> row.ScrollControlIntoView(row.Controls.[i]))
-    let candidates = existing |> List.filter(fun b -> b.gesture<>id)
     let draft() = { gesture=id; samples=samples; action=GestureCommand "" }
     let recordStatus = new Label(Name="freehand-record-status",AutoSize=true,MaximumSize=Size(width,0),UseMnemonic=false,Margin=Padding.Empty)
+    let recordingOverhead() =
+        pad.Margin.Vertical+count.GetPreferredSize(Size.Empty).Height+count.Margin.Vertical+
+        tileSide+gallery.Margin.Vertical+recordStatus.Font.Height
     let refresh() =
         let saved = not samples.IsEmpty
         count.Text <- tr (if saved then Strings.MouseGestures.recordedSamples samples.Length else Strings.MouseGestures.samplesLabel)
         practiceCount.Text <- count.Text
-        plus.Enabled <- not recording
+        count.Visible <- saved
+        gallery.Visible <- saved
         practiceButton.Enabled <- saved
-        pad.Visible <- recording
         add.Visible <- trial.IsSome
+    let mutable practiceMatched = false
     let message testing text =
+        if testing then
+            while rankedSamples.Controls.Count>0 do rankedSamples.Controls.[0].Dispose()
+            rankedSamples.Visible <- false
+            rankingHeading.Visible <- false
         let label = if testing then status else recordStatus
-        let frame,warning,row =
-            if testing then practiceFrame,practiceWarning,practiceComparison else recordFrame,recordWarning,recordComparison
-        row.SuspendLayout()
-        while row.Controls.Count>0 do row.Controls.[0].Dispose()
-        compared |> Option.iter(fun (_,binding) ->
-            let references =
-                if binding.samples.IsEmpty then
-                    trial |> Option.orElse (List.tryLast samples)
-                          |> Option.bind (FreehandGesture.directionSample binding.gesture) |> Option.toList
-                else binding.samples
-            for sample in references do row.Controls.Add(thumbnail sample false))
-        warning.Text <- conflictText() |> Option.defaultValue ""
-        let labelWidth = min (width-tileWidth-4*gap) (warning.GetPreferredSize(Size.Empty).Width)
-        arrangeRow row (width-labelWidth-3*gap)
-        warning.Bounds <- Rectangle(gap,gap,labelWidth,row.Height)
-        row.Location <- Point(labelWidth+2*gap,gap)
-        frame.Size <- Size(row.Right+gap,row.Height+2*gap)
-        frame.Visible <- compared.IsSome
-        row.ResumeLayout(true)
         label.Text <- text
         label.Visible <- text<>""
         refresh()
     let recorded testing sample points =
         let minimum = Services.settings.getValue("freehandSimilarity") :?> int
         let direction = MouseGestures.read (Dpi.currentFactor()) points
-        compared <- MouseGestures.ranked candidates direction sample |> List.tryHead
-                    |> Option.filter(fun (distance,_) -> MouseGestures.meetsSimilarity minimum distance)
         let saving = not testing
         if saving then
             if not (List.contains sample samples) then
                 samples <- samples @ [sample]
-                showSaved sample
-            recording <- false
+                showSaved direction sample
+            pad.Clear()
             testPad.Clear()
         trial <- if saving || List.contains sample samples then None else Some sample
-        let result = MouseGestures.recognize minimum (draft()::candidates) (Dpi.currentFactor()) points
-        let nearest,distance = samples |> List.mapi(fun i saved -> i,FreehandGesture.distance sample saved) |> List.minBy snd
+        let bindings = draft()::candidates
+        let result,scores = MouseGestures.recognitionDetails minimum bindings (Dpi.currentFactor()) points
         let matched = result=Gesture id
-        markClosest (if matched && not saving then Some nearest else None)
+        match scores with
+        | (_,(_,closest))::_ when matched && not saving -> markClosest (List.tryFindIndex ((=) closest) samples)
+        | _ -> markClosest None
         let feedback =
             match result with
             | Gesture key when key=id -> if saving then "" else tr Strings.MouseGestures.trialMatch
@@ -682,75 +832,111 @@ type FreehandEditor(width:int, existing:GestureBinding list, editing:GestureBind
                 | Some b -> tr Strings.MouseGestures.trialOther+" · "+Commands.gestureAction b
                 | None -> tr Strings.MouseGestures.trialMiss
             | _ -> tr Strings.MouseGestures.trialMiss
-        let feedback =
-            if saving then feedback else
-            let percent = similarityPercent distance
-            let score = if matched then sprintf "%d%%" percent else tr (Strings.MouseGestures.sampleSimilarity percent)
-            feedback+"  ·  "+score
-        message testing feedback
+        if saving then message false "" else
+        let name binding = if binding.gesture=id then tr Strings.MouseGestures.currentGesture else Commands.gestureAction binding
+        let winner = match result with Gesture key -> bindings |> List.tryFind(fun b -> b.gesture=key) | _ -> None
+        let summary =
+            if winner.IsSome then feedback
+            else Commands.gestureSummary name minimum result winner scores
+        practiceMatched <- matched
+        message true summary
+        status.Invalidate()
+        for (_,closest),caption in Commands.gestureScoreRows (fst >> name) scores do
+            let row = new FlowLayoutPanel(AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,WrapContents=false,Margin=Padding.Empty)
+            let text = new Label(Text=caption,AutoSize=true,MaximumSize=Size(testPad.Width-tileSide-3*gap,0),
+                                 UseMnemonic=false,Anchor=AnchorStyles.Left,ForeColor=(SettingsColors.current()).text)
+            row.Controls.Add(thumbnail closest false)
+            row.Controls.Add(text)
+            rankedSamples.Controls.Add(row)
+        rankedSamples.Visible <- rankedSamples.Controls.Count>0
+        rankingHeading.Visible <- rankedSamples.Controls.Count>0
+        feedbackPane.Controls.SetChildIndex(status,0)
+        feedbackPane.Controls.SetChildIndex(rankingHeading,1)
+        feedbackPane.Controls.SetChildIndex(rankedSamples,2)
     do
         this.Name <- "freehand-editor"
-        plus.Kind <- SettingsButtonKind.Primary
-        strip.Controls.AddRange [|gallery :> Control;plus :> Control|]
         practiceButton.Name <- "freehand-open-practice"
         practiceButton.Kind <- SettingsButtonKind.Subtle
         practiceButton.Margin <- Padding.Empty
-        let heading = new TableLayoutPanel(ColumnCount=2,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,
-                                           MinimumSize=Size(width,0),Margin=Padding(0,0,0,Dpi.scale 4))
-        // Keep the sample header and the action fields anchored when recording controls disappear.
+        // Reserve the sample row so the first saved drawing leaves the canvas and action picker in place.
         let reserveSpace() =
-            heading.MinimumSize <- Size(width,count.GetPreferredSize(Size.Empty).Height+count.Margin.Vertical)
-            let height = heading.MinimumSize.Height+heading.Margin.Vertical+tileHeight+
-                         strip.Margin.Vertical+pad.Height+recordStatus.Font.Height
-            this.MinimumSize <- Size(width,height)
-        pad.SizeChanged.Add(fun _ -> reserveSpace())
+            this.MinimumSize <- Size(pad.Width,pad.Height+recordingOverhead())
+        pad.SizeChanged.Add(fun _ ->
+            recordStatus.MaximumSize <- Size(pad.Width,0)
+            arrangePreviews()
+            reserveSpace())
         this.FontChanged.Add(fun _ -> reserveSpace())
         reserveSpace()
-        heading.ColumnStyles.Add(ColumnStyle(SizeType.Percent,100.0f)) |> ignore
-        heading.ColumnStyles.Add(ColumnStyle(SizeType.AutoSize)) |> ignore
-        heading.Controls.Add(count,0,0)
-        this.Controls.Add(heading,0,0)
-        this.Controls.Add(strip,0,1)
-        this.Controls.Add(pad,0,2)
+        this.Controls.Add(pad,0,0)
+        this.Controls.Add(count,0,1)
+        this.Controls.Add(gallery,0,2)
         this.Controls.Add(recordStatus,0,3)
-        this.Controls.Add(recordFrame,0,4)
         let body = new TableLayoutPanel(ColumnCount=1,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Padding=Padding(Dpi.scale 12))
         body.Controls.Add(practiceCount,0,0)
         body.Controls.Add(practiceGallery,0,1)
         body.Controls.Add(testPad,0,2)
         body.Controls.Add(feedbackPane,0,3)
         practice.Controls.Add body
+        let sizePractice() =
+            let area = Screen.FromControl(this.FindForm()).WorkingArea
+            let maxClient = area.Size - (practice.Size-practice.ClientSize)
+            // Reserve the second thumbnail row before drawing so results do not crowd the canvas.
+            let feedbackHeight = Dpi.scale 176 + 2*tileSide + (if candidates.IsEmpty then 0 else tileSide+Dpi.scale 6)
+            let preferred = GestureUi.drawingCanvasSize()
+            let boardWidth = max 1 (min preferred.Width (maxClient.Width-body.Padding.Horizontal-SystemInformation.VerticalScrollBarWidth))
+            let boardHeight = min preferred.Height (max (Dpi.scale 160) (maxClient.Height-feedbackHeight))
+            testPad.Size <- Size(boardWidth,boardHeight)
+            status.Width <- boardWidth
+            arrangeRow practiceGallery boardWidth
+            practice.ClientSize <- Size(boardWidth+body.Padding.Horizontal+(if boardHeight+feedbackHeight>maxClient.Height then SystemInformation.VerticalScrollBarWidth else 0),
+                                        min maxClient.Height (boardHeight+feedbackHeight))
+        let positionPractice() =
+            let owner = this.FindForm()
+            GestureUi.centerDialog practice owner.Bounds (Screen.FromControl(owner).WorkingArea)
+        practice.Load.Add(fun _ -> positionPractice())
+        let iconWidth = Dpi.scale 20
+        status.Padding <- Padding(iconWidth,0,0,0)
+        let fitStatus() = status.Height <- status.Font.Height+Dpi.scale 2
+        status.FontChanged.Add(fun _ -> fitStatus())
+        fitStatus()
+        status.Paint.Add(fun e ->
+            let color =
+                if SystemInformation.HighContrast then SystemColors.WindowText
+                elif practiceMatched then Color.FromRGB(if ThemeService.currentIsDark() then 0x79D68C else 0x18763B)
+                else Color.FromRGB(if ThemeService.currentIsDark() then 0xF4CE46 else 0x826400)
+            if practiceMatched then
+                GestureUi.drawCheck e.Graphics color (Dpi.scale 12) ((status.Font.Height-Dpi.scale 7)/2)
+            else
+                let bounds = Rectangle(0,0,iconWidth,status.Font.Height+Dpi.scale 2)
+                TextRenderer.DrawText(e.Graphics,"⚠",status.Font,bounds,color,TextFormatFlags.NoPadding ||| TextFormatFlags.VerticalCenter))
         practice.HandleCreated.Add(fun _ -> SettingsUi.apply practice)
         ThemeBinding.watch practice (fun () -> SettingsUi.apply practice)
-        feedbackPane.Controls.AddRange [|status :> Control;practiceFrame :> Control;add :> Control|]
-        add.Margin <- Padding(0,Dpi.scale 4,0,0)
+        feedbackPane.Controls.AddRange [|status :> Control;rankingHeading :> Control;rankedSamples :> Control;add :> Control|]
+        add.Margin <- Padding(0,Dpi.scale 10,0,0)
         add.Name <- "freehand-add-sample"
+        add.Kind <- SettingsButtonKind.Primary
         let finish testing points =
             match FreehandGesture.sample (Dpi.currentFactor()) points with
             | Some sample -> recorded testing sample points
             | None ->
                 trial <- None
-                compared <- None
-                message testing (tr Strings.MouseGestures.validSample)
+                let hint = tr Strings.MouseGestures.validSample
+                practiceMatched <- false
+                message testing hint
+                status.Invalidate()
         let start testing =
             trial <- None
-            compared <- None
             markClosest None
             message testing ""
         pad.Started.Add(fun () -> start false)
         testPad.Started.Add(fun () -> start true)
         pad.Released.Add(finish false)
         testPad.Released.Add(finish true)
-        let setRecording value =
-            recording <- value
-            pad.Clear()
-            start false
-        plus.Click.Add(fun _ ->
-            setRecording true
-            pad.Focus() |> ignore)
         practiceButton.Click.Add(fun _ ->
             testPad.Clear()
             start true
+            sizePractice()
+            positionPractice()
             practice.ShowDialog(this.FindForm()) |> ignore
             start true)
         removeRequested.Publish.Add(fun view ->
@@ -759,16 +945,17 @@ type FreehandEditor(width:int, existing:GestureBinding list, editing:GestureBind
             view.Dispose()
             practiceGallery.Controls.[index].Dispose()
             arrangePreviews()
-            setRecording false)
+            pad.Clear()
+            start false)
         add.Click.Add(fun _ ->
             trial |> Option.iter(fun sample ->
                 samples <- samples @ [sample]
-                showSaved sample
+                showSaved (savedDirection sample) sample
                 trial <- None
                 markClosest None
                 testPad.Clear()
                 message true ""))
-        samples |> List.iter addPreview
+        samples |> List.iter(fun sample -> addPreview (savedDirection sample) sample)
         arrangePreviews()
         message false ""
     override _.Dispose(disposing) =
@@ -776,13 +963,15 @@ type FreehandEditor(width:int, existing:GestureBinding list, editing:GestureBind
             practice.Dispose()
             practiceButton.Dispose()
         base.Dispose(disposing)
+    member _.RecordingOverhead = recordingOverhead()
+    member _.RecordingSize with get() = pad.Size and set value = pad.Size <- value
     member _.PracticeButton = practiceButton
     member _.StrokeEnded = pad.Released
     member _.Samples = samples
     member _.GestureId = id
 
 /// Adds a gesture, or, given one of the list, opens filled in with it to change it.
-type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:GestureBinding, ?screenSlot:ScreenGestureSlot, ?screenOnly:bool) as this =
+type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:GestureBinding, ?screenSlot:ScreenGestureSlot) as this =
     inherit GestureDialogForm()
     let mutable result : GestureBinding option = None
     let mutable screenResult : (ScreenGestureSlot * GestureAction option) option = None
@@ -798,14 +987,19 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
     let directionMode = new GestureModeRadio(Text=tr Strings.MouseGestures.directions,Name="gesture-mode-directions",AutoSize=true,UseMnemonic=false,
                                         Margin=Padding(0,0,Dpi.scale 18,0))
     let freehandMode = new GestureModeRadio(Text=tr Strings.MouseGestures.freehand,Name="gesture-mode-freehand",AutoSize=true,UseMnemonic=false,Margin=Padding.Empty)
-    let isScreen = screenSlot.IsSome || defaultArg screenOnly false
+    let keyMode = new GestureModeRadio(Text=tr Strings.MouseGestures.keyPress,Name="gesture-mode-key",AutoSize=true,UseMnemonic=false,Margin=Padding(Dpi.scale 18,0,0,0))
+    let triggerLabel = label (tr Strings.MouseGestures.triggerKey) true
+    let trigger = new SettingsShortcutInput(Name="gesture-trigger-key",AnyKey=true,CaptureTab=true,AccessibleName=triggerLabel.Text,Margin=Padding.Empty)
+    let triggerFields = new TableLayoutPanel(ColumnCount=2,RowCount=2,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Margin=Padding.Empty)
+    let editingKey = editing |> Option.bind(fun b -> MouseGestures.tryKey b.gesture)
+    let screenMode = new GestureModeRadio(Text=tr Strings.MouseGestures.edgeOrCorner,Name="gesture-mode-screen",AutoSize=true,
+                                          UseMnemonic=false,Margin=keyMode.Margin,Enabled=scope.IsNone,Visible=editing.IsNone)
+    let isScreen() = screenSlot.IsSome || screenMode.Checked
     let screen = new ScreenGesturePicker(grid.Width,screenSlot)
     let available =
         match scope with
-        | None -> table.everywhere
-        | Some path ->
-            let app = MouseGestures.appFor table path |> Option.map(fun a -> a.bindings) |> Option.defaultValue []
-            app @ MouseGestures.everywhereInUse table |> List.distinctBy(fun b -> b.gesture)
+        | None -> own
+        | Some _ -> own @ MouseGestures.everywhereInUse table |> List.distinctBy(fun b -> b.gesture)
     let freehand = new FreehandEditor(grid.Width,available,editing)
     let caption = new Label(AutoSize=false,TextAlign=ContentAlignment.MiddleCenter,UseMnemonic=false,Tag="muted",Margin=Padding(0,Dpi.scale 4,0,0))
     /// Sending a shortcut first, as it is what is picked unless changed.
@@ -818,7 +1012,7 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
     let keys = new SettingsShortcutInput(Font=SettingsUi.bodyFont(),Name="gesture-keys",AnyKey=true,Sequential=true)
     let nameBox = new TextBox(Font=SettingsUi.bodyFont(),AccessibleName=tr Strings.MouseGestures.name)
     let nameInput = new SettingsTextInput(nameBox,Width=Dpi.scale 200)
-    let keysRow = new TableLayoutPanel(ColumnCount=2,RowCount=2,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Margin=Padding.Empty)
+    let keysRow = new TableLayoutPanel(ColumnCount=2,RowCount=3,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Margin=Padding.Empty)
     // Run an external program, script or URI.
     let targetBox = new TextBox(Font=SettingsUi.bodyFont(),AccessibleName=tr Strings.MouseGestures.programTarget)
     let targetInput = new SettingsTextInput(targetBox,Width=Dpi.scale 180)
@@ -881,9 +1075,7 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
         let tallest = max command.Height (max row.Height run.Height)
         actionArea.Size <- Size(max command.Width (max row.Width run.Width),tallest)
     do
-        this.Text <- tr (if editing.IsSome || screenSlot.IsSome then Strings.MouseGestures.editGesture
-                         elif isScreen then Strings.MouseGestures.addScreenGesture
-                         else Strings.MouseGestures.addGesture)
+        this.Text <- tr (if editing.IsSome || screenSlot.IsSome then Strings.MouseGestures.editAction else Strings.MouseGestures.addAction)
         this.Font <- SettingsUi.bodyFont()
         this.FormBorderStyle <- FormBorderStyle.FixedDialog
         this.MaximizeBox <- false
@@ -891,7 +1083,7 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
         this.ShowIcon <- false
         this.ShowInTaskbar <- false
         this.StartPosition <- FormStartPosition.CenterParent
-        this.AutoSize <- true
+        this.AutoSize <- false
         this.AutoSizeMode <- AutoSizeMode.GrowAndShrink
         this.KeyPreview <- true
         let width = grid.Width
@@ -900,33 +1092,48 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
         let lines count = Size(width,TextRenderer.MeasureText("X",this.Font).Height*count+Dpi.scale 4)
         problem.Size <- lines 1
         problem.AutoEllipsis <- true
-        let heading = label (tr (Strings.MouseGestures.appliesTo (GestureUi.scopeName (if isScreen then None else scope)))) true
+        let heading = label (tr (Strings.MouseGestures.appliesTo (GestureUi.scopeName scope))) true
         heading.Margin <- Padding.Empty
-        modes.Visible <- not isScreen
-        screen.Visible <- isScreen
-        modes.Controls.AddRange [|directionMode;freehandMode|]
+        modes.Visible <- screenSlot.IsNone
+        modes.Controls.AddRange [|directionMode;freehandMode;keyMode;screenMode|]
+        GestureUi.shortcutColumns width triggerFields trigger
+        triggerFields.Controls.Add(triggerLabel,0,0)
+        triggerFields.Controls.Add(trigger,0,1)
         let actionLabel = label (tr Strings.MouseGestures.action) true
-        let fields = [actionLabel :> Control;kind :> Control;actionArea :> Control;problem :> Control]
-        let slots =
-            if isScreen then fields |> List.map(fun control ->
-                let panel = new Panel(Margin=control.Margin)
-                panel.Controls.Add(control)
-                control.Location <- Point.Empty
-                control,panel)
-            else []
-        let editors = if isScreen then slots |> List.map(fun (_,panel) -> panel :> Control) else fields |> List.filter(fun control -> control <> (problem :> Control))
-        for control in [heading :> Control;modes :> Control;screen :> Control;freehand :> Control;grid :> Control;caption :> Control] @ editors do
+        for control in [heading :> Control;modes;screen;freehand;grid;triggerFields;caption;actionLabel;kind;actionArea] do
             layout.Controls.Add(control)
+        let keyCaption() =
+            own |> List.tryFind(fun binding -> binding.gesture=MouseGestures.keyId trigger.Shortcut)
+                |> Option.map(fun binding -> tr (Strings.MouseGestures.replaces (Commands.gestureAction binding)))
+                |> Option.defaultValue ""
         let syncMode() =
             let free = freehandMode.Checked
-            freehand.Visible <- not isScreen && free
-            grid.Visible <- not isScreen && not free
-            caption.Visible <- not isScreen && not free
+            // Measure the replacement picker only after the previous one is hidden.
+            layout.SuspendLayout()
+            let onScreen = isScreen()
+            screen.Visible <- onScreen
+            freehand.Visible <- not onScreen && free
+            grid.Visible <- not onScreen && directionMode.Checked
+            triggerFields.Visible <- not onScreen && keyMode.Checked
+            caption.Visible <- not onScreen && not free
+            if keyMode.Checked then
+                caption.Text <- keyCaption()
+                caption.ForeColor <- GestureUi.warning()
+            elif directionMode.Checked then
+                match grid.Selected with Some id -> chosen id | None -> caption.Text <- ""
             problem.Text <- ""
+            layout.ResumeLayout(true)
         problem.Name <- "gesture-problem"
         freehand.StrokeEnded.Add(fun _ -> problem.Text <- "")
+        screenMode.CheckedChanged.Add(fun _ -> syncMode())
         freehandMode.CheckedChanged.Add(fun _ -> syncMode())
-        if editing |> Option.exists(fun b -> not b.samples.IsEmpty) then freehandMode.Checked <- true
+        keyMode.CheckedChanged.Add(fun _ -> syncMode())
+        directionMode.CheckedChanged.Add(fun _ -> syncMode())
+        trigger.Changed.Add(fun _ -> caption.Text <- keyCaption(); problem.Text <- "")
+        if editingKey.IsSome then
+            trigger.Shortcut <- editingKey.Value
+            keyMode.Checked <- true
+        elif editing |> Option.exists(fun b -> not b.samples.IsEmpty) then freehandMode.Checked <- true
         else directionMode.Checked <- true
         syncMode()
         kind.SelectedIndex <- 0
@@ -934,20 +1141,8 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
         // As wide as the dialog, so the choices and the commands' names show in full.
         kind.Width <- width
         command.Width <- width
-        keysRow.Controls.Add(label (tr Strings.MouseGestures.keysKind) true,0,0)
-        keysRow.Controls.Add(label (tr Strings.MouseGestures.name) true,1,0)
-        keysRow.Controls.Add(keys,0,1)
-        keysRow.Controls.Add(nameInput,1,1)
-        keys.Margin <- Padding(0,0,Dpi.scale 12,0)
-        nameInput.Margin <- Padding.Empty
-        // As wide as the lists above, the name taking what the keys leave, so both rows end
-        // at the same right edge.
-        keysRow.MinimumSize <- Size(width,0)
-        // Keys added one after another widen their box; the name gives up the room.
-        keysRow.MaximumSize <- Size(width,0)
-        keysRow.ColumnStyles.Add(ColumnStyle(SizeType.AutoSize)) |> ignore
-        keysRow.ColumnStyles.Add(ColumnStyle(SizeType.Percent,100.0f)) |> ignore
-        nameInput.Anchor <- AnchorStyles.Left ||| AnchorStyles.Right
+        GestureUi.shortcutFields width keysRow keys nameBox nameInput
+            (label (tr Strings.MouseGestures.shortcutSequence) true) (label (tr Strings.MouseGestures.name) true)
         nameBox.Text <- ""
         command.Location <- Point.Empty
         keysRow.Location <- Point.Empty
@@ -964,27 +1159,38 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
         targetBox.TextChanged.Add(fun _ -> problem.Text <- "")
         let buttons = new FlowLayoutPanel(FlowDirection=FlowDirection.RightToLeft,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Dock=DockStyle.Fill,Margin=Padding(0,Dpi.scale 14,0,0))
         add.Name <- "add-gesture-confirm"
-        add.Margin <- Padding.Empty
-        if isScreen then
-            let slot = new Panel(Size=add.Size,Margin=Padding.Empty)
-            slot.Controls.Add(add)
-            buttons.Controls.Add(slot)
-            add.SizeChanged.Add(fun _ -> slot.Size <- add.Size)
-        else
-            buttons.Controls.Add(add)
-            problem.Anchor <- AnchorStyles.Left
-            problem.Margin <- Padding(0,0,Dpi.scale 8,0)
-            buttons.Controls.Add(problem)
-            let practice = freehand.PracticeButton
-            buttons.Controls.Add(practice)
-            let fitFooter() =
-                practice.Visible <- freehandMode.Checked
-                problem.Width <- max 0 (width-add.Width-problem.Margin.Horizontal-(if freehandMode.Checked then practice.Width else 0))
-            freehandMode.CheckedChanged.Add(fun _ -> fitFooter())
-            practice.SizeChanged.Add(fun _ -> fitFooter())
-            fitFooter()
-        layout.Controls.Add(buttons)
-        this.Controls.Add(layout)
+        let cancel = this.AddConfirmationButtons(buttons,add)
+        problem.Anchor <- AnchorStyles.Left
+        problem.Margin <- Padding(0,0,Dpi.scale 8,0)
+        buttons.Controls.Add(problem)
+        let practice = freehand.PracticeButton
+        buttons.Controls.Add(practice)
+        let fitFooter() =
+            practice.Visible <- freehandMode.Checked
+            problem.Width <- max 0 (kind.Width-add.Width-cancel.Width-cancel.Margin.Horizontal-problem.Margin.Horizontal-(if freehandMode.Checked then practice.Width else 0))
+        freehandMode.CheckedChanged.Add(fun _ -> fitFooter())
+        kind.SizeChanged.Add(fun _ -> fitFooter())
+        practice.SizeChanged.Add(fun _ -> fitFooter())
+        cancel.SizeChanged.Add(fun _ -> fitFooter())
+        add.SizeChanged.Add(fun _ -> fitFooter())
+        fitFooter()
+        let pagePadding = layout.Padding
+        let body = new Panel(Dock=DockStyle.Fill)
+        // Leave the right margin on the viewport so a vertical scrollbar can use it.
+        layout.Padding <- Padding(pagePadding.Left,pagePadding.Top,0,pagePadding.Bottom)
+        layout.Dock <- DockStyle.Top
+        body.Controls.Add(layout)
+        let fitScroll() =
+            let overflow = layout.Height>body.Height
+            if body.AutoScroll<>overflow then body.AutoScroll <- overflow
+        layout.SizeChanged.Add(fun _ -> fitScroll())
+        body.SizeChanged.Add(fun _ -> fitScroll())
+        let footer = new Panel(Dock=DockStyle.Bottom,Padding=Padding(pagePadding.Left,Dpi.scale 8,pagePadding.Right,pagePadding.Bottom))
+        footer.Controls.Add(buttons)
+        grid.Anchor <- AnchorStyles.Top
+        caption.Anchor <- AnchorStyles.Top
+        this.Controls.Add(body)
+        this.Controls.Add(footer)
         showKind()
         kind.SelectedIndexChanged.Add(fun _ -> showKind(); problem.Text <- "")
         command.SelectedIndexChanged.Add(fun _ -> problem.Text <- "")
@@ -994,13 +1200,16 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
             let fail (text:LocalizedText) = problem.ForeColor <- GestureUi.error(); problem.Text <- tr text
             let free = freehandMode.Checked
             let samples = if free then freehand.Samples else []
-            let selected = if free then (if samples.IsEmpty then None else Some freehand.GestureId) else grid.Selected
+            let selected =
+                if keyMode.Checked then (if trigger.Shortcut=0 then None else Some(MouseGestures.keyId trigger.Shortcut))
+                elif free then (if samples.IsEmpty then None else Some freehand.GestureId)
+                else grid.Selected
             let commit action =
-                if isScreen then screenResult <- screen.Slot |> Option.map(fun slot -> slot,Some action)
+                if isScreen() then screenResult <- screen.Slot |> Option.map(fun slot -> slot,Some action)
                 else result <- Some { samples=samples; gesture=selected.Value; action=action }
                 this.DialogResult <- DialogResult.OK
-            if isScreen && screen.Slot.IsNone then fail Strings.MouseGestures.pickScreenPosition
-            elif not isScreen && selected.IsNone then fail (if free then Strings.MouseGestures.validSample else Strings.MouseGestures.needGesture)
+            if isScreen() && screen.Slot.IsNone then fail Strings.MouseGestures.pickScreenPosition
+            elif not (isScreen()) && selected.IsNone then fail (if keyMode.Checked then Strings.MouseGestures.needTriggerKey elif free then Strings.MouseGestures.validSample else Strings.MouseGestures.needGesture)
             elif kind.SelectedIndex=1 then
                 if command.SelectedIndex<=0 then fail Strings.MouseGestures.needCommand
                 else commit (GestureCommand commands.[command.SelectedIndex-1].id)
@@ -1018,29 +1227,77 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
             loadAction action
             add.Text <- tr (if action.IsSome then Strings.Common.save else Strings.MouseGestures.add)
             problem.Text <- ""
-        if isScreen then
-            screen.Changed.Add loadScreen
-            loadScreen()
+        // Each picker keeps its unfinished action when the user switches trigger types.
+        let rememberAction() =
+            let actionKind,cmd,shortcut,name = kind.SelectedIndex,command.SelectedIndex,keys.Sequence,nameBox.Text
+            let target,args,hidden,runName = targetBox.Text,argsBox.Text,hiddenToggle.Checked,runNameBox.Text
+            fun () ->
+                kind.SelectedIndex <- actionKind
+                command.SelectedIndex <- cmd
+                keys.Sequence <- shortcut
+                nameBox.Text <- name
+                targetBox.Text <- target
+                argsBox.Text <- args
+                hiddenToggle.Checked <- hidden
+                runNameBox.Text <- runName
+        let mutable restoreGesture = ignore
+        let mutable restoreScreen : (unit -> unit) option = None
+        screenMode.CheckedChanged.Add(fun _ ->
+            if screenMode.Checked then
+                restoreGesture <- rememberAction()
+                loadScreen()
+                restoreScreen |> Option.iter(fun restore -> restore())
+            else
+                restoreScreen <- Some(rememberAction())
+                for control in [actionLabel :> Control;kind;actionArea;problem;add] do control.Visible <- true
+                add.Text <- tr Strings.MouseGestures.add
+                restoreGesture()
+                fitFooter())
+        screen.Changed.Add(fun () -> if isScreen() then loadScreen())
+        if screenSlot.IsSome then loadScreen()
         editing |> Option.iter(fun binding ->
-            if binding.samples.IsEmpty then chosen binding.gesture
+            if binding.samples.IsEmpty && editingKey.IsNone then chosen binding.gesture
             loadAction (Some binding.action))
         fitAction()
         let fitDialog() =
             SettingsUi.apply this
-            if isScreen then
-                // Measure both detail forms with their children participating in WinForms layout.
-                actionArea.Visible <- true
-                keysRow.Visible <- true
-                runRow.Visible <- true
             fitAction()
-            for control,panel in slots do panel.Size <- control.Size
-            if isScreen then
-                showKind()
-                actionArea.Visible <- screen.Slot.IsSome
-                this.AutoSize <- false
-                this.ClientSize <- layout.GetPreferredSize(Size.Empty)
+        let sizeGestureDialog() =
+            if this.Visible then
+                let owner = this.Owner
+                let area = Screen.FromControl(if isNull owner then this :> Form else owner).WorkingArea
+                let anchor = if isNull owner then area else owner.Bounds
+                let chrome = this.Size-this.ClientSize
+                let preferred = GestureUi.drawingCanvasSize()
+                let maxClient = area.Size-chrome
+                let fieldWidth = min preferred.Width (max 1 (maxClient.Width-pagePadding.Horizontal))
+                this.SuspendLayout()
+                layout.MaximumSize <- Size(pagePadding.Left+fieldWidth,0)
+                kind.Width <- fieldWidth
+                command.Width <- fieldWidth
+                for fields in [keysRow;runRow;triggerFields] do
+                    fields.MaximumSize <- Size(fieldWidth,0)
+                    fields.MinimumSize <- Size(fieldWidth,0)
+                fitAction()
+                let footer = buttons.Parent
+                footer.Height <- footer.Padding.Vertical+buttons.GetPreferredSize(Size.Empty).Height
+                // Measure the same recording layout for Add and Edit, including when the direction grid is shown.
+                let rowHeight (c:Control) = c.Height+c.Margin.Vertical
+                let otherHeight = layout.Padding.Vertical + rowHeight heading + rowHeight modes +
+                                  freehand.RecordingOverhead + freehand.Margin.Vertical +
+                                  rowHeight actionLabel + rowHeight kind + rowHeight actionArea + footer.Height + SystemInformation.HorizontalScrollBarHeight
+                let boardHeight = min preferred.Height (max (Dpi.scale 120) (maxClient.Height-otherHeight))
+                freehand.RecordingSize <- Size(fieldWidth,boardHeight)
+                let sectionHeight = freehand.MinimumSize.Height-caption.Height-caption.Margin.Vertical
+                grid.Fit(fieldWidth,sectionHeight-Dpi.scale 4)
+                let above = max 0 ((sectionHeight-grid.Height)/2)
+                grid.Margin <- Padding(0,above,0,max 0 (sectionHeight-grid.Height-above))
+                this.ClientSize <- Size(fieldWidth+pagePadding.Horizontal,min maxClient.Height (boardHeight+otherHeight))
+                this.ResumeLayout(true)
+                GestureUi.centerDialog this anchor area
         fitDialog()
         this.Load.Add(fun _ -> fitDialog())
+        this.VisibleChanged.Add(fun _ -> sizeGestureDialog())
         ThemeBinding.watch this fitDialog
     /// The gesture added, once Add is chosen.
     member _.Result = result
@@ -1067,9 +1324,10 @@ module private GestureTableRow =
         let side = m 16
         SettingsTreeList.drawGlyph(g,glyph,Rectangle(button.X+(button.Width-side)/2,button.Y+(button.Height-side)/2,side,side),color)
     let deleteRect (row:Rectangle) = Rectangle(row.Right-m 30,row.Top+(row.Height-m 24)/2,m 24,m 24)
-    let drawCell (g:Graphics) (p:SettingsPalette) (row:Rectangle) =
+    let drawCell (g:Graphics) (p:SettingsPalette) (row:Rectangle) enlarged =
         use rule = new Pen(p.border)
-        let cell = Rectangle(row.X+m 8,row.Y+(row.Height-m 40)/2,m 40,m 40)
+        let side = m (if enlarged then 48 else 40)
+        let cell = Rectangle(row.X+m 28-side/2,row.Y+(row.Height-side)/2,side,side)
         use cellShape = SettingsShapes.rounded (RectangleF(float32 cell.X,float32 cell.Y,float32(cell.Width-1),float32(cell.Height-1))) (SettingsShapes.controlRadius())
         use cellFill = new SolidBrush(GestureUi.cellFill p)
         g.FillPath(cellFill,cellShape)
@@ -1185,7 +1443,7 @@ type private ScreenGestureRow(slot,caption,action,columns) as this =
         let background = if pointed || remove.Visible then p.hover elif isNull this.Parent then p.background else this.Parent.BackColor
         g.Clear(background)
         g.SmoothingMode <- SmoothingMode.AntiAlias
-        GestureTableRow.drawScreenGlyph g p (GestureTableRow.drawCell g p row) slot
+        GestureTableRow.drawScreenGlyph g p (GestureTableRow.drawCell g p row false) slot
         GestureTableRow.drawAction g p row (columns()) ((GestureTableRow.deleteRect row).Left-Dpi.scale 6) action |> ignore
         use rule = new Pen(p.border)
         g.DrawLine(rule,row.Left,row.Bottom-1,row.Right,row.Bottom-1)
@@ -1201,19 +1459,20 @@ type MouseGestureEditor() as this =
     let notices = Collections.Generic.Dictionary<string,LocalizedText>(StringComparer.OrdinalIgnoreCase)
     let clock = Diagnostics.Stopwatch.StartNew()
     let timer = new Timer(Interval=16)
-    let mutable plays : (float * bool) array = [||]
+    let mutable plays : (float * float) array = [||]
     let mutable hoverItem = -1
     let mutable hoverRow = -1
     let mutable hoverPart = ""
     let hover = SettingsPartHover(this)
     let icons = Collections.Generic.Dictionary<string,Image>(StringComparer.OrdinalIgnoreCase)
     let addApp = SettingsUi.button ("+ "+tr Strings.MouseGestures.addApp)
-    let addScreen = SettingsUi.button ("+ "+tr Strings.MouseGestures.addScreenGesture)
-    let addGesture = SettingsUi.button ("+ "+tr Strings.MouseGestures.addGesture)
+    let addGesture = SettingsUi.button ("+ "+tr Strings.MouseGestures.addAction)
     let hintToggle = SettingsBindings.settingToggle "showGestureHint"
     let trailToggle = SettingsBindings.settingToggle "showGestureTrail"
     let resetEverywhere = new SettingsResetButton(tr Strings.MouseGestures.resetEverywhere,Name="reset-gestures")
     let resetApp = new SettingsResetButton(tr Strings.MouseGestures.resetApp,Name="reset-app-gestures")
+    let dismissNotice = new SettingsActionButton(Name="dismiss-gesture-preset",Text="×",AccessibleName=tr Strings.TabMenu.close,
+                                                Kind=SettingsButtonKind.Subtle,Cursor=Cursors.Hand)
     let menu = new GroupingApplicationMenu()
     /// Screen bindings remain available while drawn gestures are off.
     let mutable active = Services.settings.getValue("enableMouseGestures") :?> bool
@@ -1264,16 +1523,17 @@ type MouseGestureEditor() as this =
     let screenRows = ResizeArray<ScreenGestureRow>()
     let rowsShown() = max 1 ((bindings()).Length + (if scope.IsNone then screenRows.Count else 0))
     let tableActionTop() = rowsTop()+rowsShown()*rowHeight()+m 8
-    let stackAddButtons() = scope.IsNone && addScreen.Width+m 8+addGesture.Width>this.Width-tableLeft()
     let buttonsTop() = tableActionTop()+(if scope.IsNone && not (isOn None) then m 24 else 0)
-    let addGestureTop() = buttonsTop()+(if stackAddButtons() then addScreen.Height+m 4 else 0)
-    let noticeRect() = Rectangle(tableLeft(),addGestureTop()+addGesture.Height+m 8,this.Width-tableLeft(),m 30)
+    let noticeRect() = Rectangle(tableLeft(),buttonsTop()+addGesture.Height+m 8,this.Width-tableLeft(),m 30)
     let blankRect = ref Rectangle.Empty
     /// Where the Action and Does columns start in a row: close together while the widest row needs
     /// the room, spread out by the width it leaves over, so the rows do not crowd to the left.
     /// Measured over every app's rows, so the columns stay put when another app is picked, and
     /// once between layouts: a row's picture plays at many frames a second.
     let mutable widestRow = -1
+    let mutable sampleCountWidth = 0
+    let mutable keyWidth = 0
+    let countText count = "×"+string count
     let columns() =
         if widestRow<0 then
             let body = SettingsUi.bodyFont()
@@ -1284,22 +1544,29 @@ type MouseGestureEditor() as this =
                 let keys,name = GestureUi.rowText action
                 let key = keys |> Option.map(fun text -> GestureUi.measure text mono+m 12+(if name="" then 0 else m 8)) |> Option.defaultValue 0
                 key+GestureUi.measure name body
+            keyWidth <- rows |> List.choose(fun (binding,_) -> MouseGestures.tryKey binding.gesture)
+                             |> List.fold(fun widest code -> max widest (GestureUi.measure (SettingsShortcut.text code) mono+m 16)) 0
+            let maxSamples = rows |> List.fold (fun count (binding,_) -> max count binding.samples.Length) 0
+            sampleCountWidth <- if maxSamples>1 then GestureUi.measure (countText maxSamples) (GestureUi.smallFont()) else 0
             let screenWidth = screenRows |> Seq.fold (fun widest row -> max widest (actionWidth row.Action)) 0
             widestRow <-
                 rows |> List.fold (fun widest (binding,inApp) ->
                     let mark = if inApp && (MouseGestures.overrides current binding).IsSome then m 24 else 0
                     max widest (actionWidth binding.action+mark)) screenWidth
         let widest = widestRow
-        let spare = max 0 (this.Width-tableLeft()-m 140-widest-m 36-m 24)
-        m 62+min (m 50) (spare/3),m 140+min (m 120) (spare*2/3)
+        let extra = max sampleCountWidth (keyWidth-m 54)
+        let spare = max 0 (this.Width-tableLeft()-m 140-extra-widest-m 36-m 24)
+        m 62+extra+min (m 50) (spare/3),m 140+extra+min (m 120) (spare*2/3)
     let contentBottom() =
         let list = (itemRect (List.length (entries()))).Top+m 8+addApp.Height
-        let rows = addGestureTop()+addGesture.Height+(match scope with Some path when notices.ContainsKey path -> m 40 | _ -> 0)
+        let rows = buttonsTop()+addGesture.Height+(match scope with Some path when notices.ContainsKey path -> m 40 | _ -> 0)
         max list rows
     /// The height the page has room for, so the footer sits at the bottom of a page taller than the
     /// table; on a shorter one it follows the table and the page scrolls.
     let mutable fill = 0
-    let footerBlock() = m 12+hintToggle.Height+m 10+m 44+m 6
+    let instructions = [Strings.MouseGestures.legend;Strings.MouseGestures.targetWindow;Strings.MouseGestures.holdToDrag]
+    let toggleOffset() = m 12+instructions.Length*m 22+m 10
+    let footerBlock() = toggleOffset()+hintToggle.Height+m 6
     let footerTop() = max (contentBottom()+m 16) (fill-footerBlock())
     let icon (path:string option) =
         match path with
@@ -1314,7 +1581,7 @@ type MouseGestureEditor() as this =
     /// Every row still and whole, as the page or another app is shown; a row plays only while the
     /// pointer is on it, as the pictures are read at a glance and need no show of their own.
     let settle() =
-        plays <- Array.create (List.length (bindings())) (Double.PositiveInfinity,false)
+        plays <- Array.create (List.length (bindings())) (Double.PositiveInfinity,0.0)
         timer.Stop()
     let relayout() =
         widestRow <- -1
@@ -1333,14 +1600,15 @@ type MouseGestureEditor() as this =
         resetApp.Visible <- scope.IsSome
         reset.Location <- Point(this.Width-reset.Width-m 2,(rowsTop()-reset.Height)/2)
         reset.Offered <- bindings()<>defaults()
-        addGesture.Location <- Point(this.Width-addGesture.Width,addGestureTop())
-        addScreen.Visible <- scope.IsNone
-        let right = if stackAddButtons() then this.Width else addGesture.Left-m 8
-        addScreen.Location <- Point(right-addScreen.Width,buttonsTop())
+        addGesture.Location <- Point(this.Width-addGesture.Width,buttonsTop())
+        dismissNotice.Visible <- scope |> Option.exists notices.ContainsKey
+        let notice = noticeRect()
+        let side = m 22
+        dismissNotice.Bounds <- Rectangle(notice.Right-side-m 4,notice.Top+(notice.Height-side)/2,side,side)
         let footer = footerTop()
         let body = SettingsUi.bodyFont()
         let hintCaptionWidth = GestureUi.measure (tr Strings.Settings.gestureHint.caption) body
-        hintToggle.Location <- Point(0,footer+m 12+m 44+m 10)
+        hintToggle.Location <- Point(0,footer+toggleOffset())
         trailToggle.Location <- Point(hintToggle.Right+m 6+hintCaptionWidth+m 24,hintToggle.Top)
         let height = footer+footerBlock()
         if this.Height<>height then this.Height <- height
@@ -1354,8 +1622,8 @@ type MouseGestureEditor() as this =
             hoverRow <- -1
             settle()
             relayout()
-    let openGesture screenOnly slot =
-        use dialog = new MouseGestureDialog(scope,table(),?screenSlot=slot,screenOnly=screenOnly)
+    let openGesture slot =
+        use dialog = new MouseGestureDialog(scope,table(),?screenSlot=slot)
         if dialog.ShowDialog(this.FindForm())=DialogResult.OK then
             match dialog.ScreenResult,dialog.Result with
             | Some(position,action),_ ->
@@ -1375,7 +1643,7 @@ type MouseGestureEditor() as this =
             match MouseTriggers.action current slot with
             | Some action ->
                 let button = new ScreenGestureRow(slot,tr text.caption,action,columns,Name="gesture-row-"+id)
-                button.Click.Add(fun _ -> openGesture true (Some slot))
+                button.Click.Add(fun _ -> openGesture (Some slot))
                 screenRows.Add button
                 this.Controls.Add button
             | None -> ()
@@ -1387,29 +1655,32 @@ type MouseGestureEditor() as this =
         this.Name <- "mouse-gesture-editor"
         this.AccessibleRole <- AccessibleRole.List
         this.AccessibleName <- tr Strings.MouseGestures.scopes
+        this.AccessibleDescription <- instructions |> List.map tr |> String.concat Environment.NewLine
         this.Margin <- Padding(0,m 8,0,m 8)
         hintToggle.Name <- "gesture-hint"
         hintToggle.AccessibleName <- tr Strings.Settings.gestureHint.caption
         trailToggle.Name <- "gesture-trail"
         trailToggle.AccessibleName <- tr Strings.Settings.gestureTrail.caption
         addApp.Name <- "add-gesture-app"
-        addScreen.Name <- "add-screen-gesture"
         addGesture.Name <- "add-gesture"
-        for control in [addApp :> Control; addScreen :> Control; addGesture :> Control; hintToggle :> Control; trailToggle :> Control; resetEverywhere :> Control; resetApp :> Control] do
+        for control in [addApp :> Control; addGesture :> Control; hintToggle :> Control; trailToggle :> Control; resetEverywhere :> Control; resetApp :> Control] do
             this.Controls.Add(control)
+        this.Controls.Add dismissNotice
+        dismissNotice.Click.Add(fun _ ->
+            scope |> Option.iter(fun path -> notices.Remove path |> ignore)
+            relayout())
         menu.Owner <- this
         this.HandleCreated.Add(fun _ -> menu.Scan())
         timer.Tick.Add(fun _ ->
             let now = clock.Elapsed.TotalMilliseconds
-            let running = plays |> Array.exists(fun (start,loop) -> not (Double.IsInfinity start) && (loop || now-start<GestureGlyph.period))
+            let running = plays |> Array.exists(fun (start,duration) -> now>=start && now-start<GestureGlyph.press+duration)
             if not running then timer.Stop()
             this.Invalidate(Rectangle(tableLeft(),rowsTop(),m 56,rowsShown()*rowHeight())))
         resetEverywhere.Click.Add(fun _ -> save { table() with everywhere=MouseGestures.defaults })
         resetApp.Click.Add(fun _ ->
             scope |> Option.iter(fun path -> notices.Remove path |> ignore)
             saveBindings (fun _ -> defaults()))
-        addScreen.Click.Add(fun _ -> openGesture true None)
-        addGesture.Click.Add(fun _ -> openGesture false None)
+        addGesture.Click.Add(fun _ -> openGesture None)
         addApp.Click.Add(fun _ ->
             menu.OpenFresh(addApp.RectangleToScreen(addApp.ClientRectangle),apps() |> List.map(fun app -> app.path)))
         menu.Picked.Add(fun path ->
@@ -1515,11 +1786,22 @@ type MouseGestureEditor() as this =
             if index=hoverRow then
                 use fill = new SolidBrush(p.hover)
                 g.FillRectangle(fill,row)
-            let cell = GestureTableRow.drawCell g p row
-            let route = GestureGlyph.bindingRoute binding (float32 cell.Width) (float32 cell.X+float32 cell.Width/2.0f) (float32 cell.Y+float32 cell.Height/2.0f)
-            let start,loop = if index<plays.Length then plays.[index] else Double.PositiveInfinity,false
-            let drawn,press = GestureUi.progress now start loop
-            GestureGlyph.draw g route GestureGlyph.cell (float32(Dpi.currentFactor())) drawn press accent (GestureUi.cellFill p)
+            match MouseGestures.tryKey binding.gesture with
+            | Some code ->
+                let text = SettingsShortcut.text code
+                let mono = GestureUi.monoFont()
+                let badge = Rectangle(row.X+m 8,row.Y+(row.Height-m 22)/2,GestureUi.measure text mono+m 12,m 22)
+                GestureUi.pill g badge p.surface
+                GestureUi.text g text mono (Rectangle.Inflate(badge,-m 6,0)) p.text
+            | None ->
+                let cell = GestureTableRow.drawCell g p row (index=hoverRow && hoverPart="cell")
+                let route = GestureGlyph.bindingRoute binding (float32 cell.Width) (float32 cell.X+float32 cell.Width/2.0f) (float32 cell.Y+float32 cell.Height/2.0f)
+                let start,duration = if index<plays.Length then plays.[index] else Double.PositiveInfinity,0.0
+                let drawn,press = if duration>0.0 && GestureUi.animate() then GestureGlyph.replayFrame (now-start) duration else 1.0,0.0
+                let style = if binding.samples.IsEmpty then GestureGlyph.cell else GestureGlyph.freehand
+                GestureGlyph.draw g route style (float32(Dpi.currentFactor())) drawn press accent (GestureUi.cellFill p)
+            if binding.samples.Length>1 then
+                GestureUi.text g (countText binding.samples.Length) small (Rectangle(row.X+m 54,row.Y,sampleCountWidth,row.Height)) p.muted
             let overridden = if scope.IsSome then MouseGestures.overrides (table()) binding else None
             let execRight = (GestureTableRow.deleteRect row).Left-m 6-(if overridden.IsSome then m 24 else 0)
             let nameEnd = GestureTableRow.drawAction g p row (actionLeft,doesLeft) execRight binding.action
@@ -1581,8 +1863,9 @@ type MouseGestureEditor() as this =
         use shaft = GestureGlyph.strokePen accent (float32(Dpi.currentFactor())*GestureGlyph.cell.line)
         g.DrawLine(shaft,cx+r,cy,tip,cy)
         g.DrawLines(ringPen,[|PointF(tip-wing,cy-wing);PointF(tip,cy);PointF(tip-wing,cy+wing)|])
-        GestureUi.text g (tr Strings.MouseGestures.legend) small (Rectangle(m 40,legend,max 0 (this.Width-m 40),m 20)) p.muted
-        GestureUi.text g (tr Strings.MouseGestures.holdToDrag) small (Rectangle(m 40,legend+m 22,max 0 (this.Width-m 40),m 20)) p.muted
+        instructions |> List.iteri(fun index instruction ->
+            let bounds = Rectangle(m 40,legend+index*m 22,max 0 (this.Width-m 40),m 20)
+            GestureUi.text g (tr instruction) small bounds p.muted)
         if not active then
             use veil = new SolidBrush(Color.FromArgb(160,background))
             g.FillRectangle(veil,this.ClientRectangle)
@@ -1605,11 +1888,11 @@ type MouseGestureEditor() as this =
                 let row = rowRect index
                 let part =
                     if (GestureTableRow.deleteRect row).Contains(point) then "delete"
-                    elif Rectangle(row.X+m 8,row.Y+(row.Height-m 40)/2,m 40,m 40).Contains(point) then "cell"
+                    elif Rectangle(row.X+m 8,row.Y+(row.Height-m 40)/2,m 40,m 40).Contains(point) && (MouseGestures.tryKey (bindings()).[index].gesture).IsNone then "cell"
                     elif scope.IsSome && index<overrideMarks.Length && not overrideMarks.[index].IsEmpty && Rectangle.Inflate(overrideMarks.[index],m 4,m 4).Contains(point) && (MouseGestures.overrides (table()) (bindings()).[index]).IsSome then "override"
                     else "row"
                 -1,index,part
-            | None -> -1,-1,(if blankRect.Value.Contains(point) then "blank" else "")
+            | None -> -1,-1,(if (scope |> Option.exists notices.ContainsKey) && blankRect.Value.Contains(point) then "blank" else "")
     override this.OnMouseMove(e) =
         base.OnMouseMove(e)
         let item,row,part = if active then this.hit e.Location else -1,-1,""
@@ -1619,9 +1902,9 @@ type MouseGestureEditor() as this =
             let playing = if part="cell" then row else -1
             if playing<>was then
                 let now = clock.Elapsed.TotalMilliseconds
-                if was>=0 && was<plays.Length then plays.[was] <- Double.PositiveInfinity,false
+                if was>=0 && was<plays.Length then plays.[was] <- Double.PositiveInfinity,0.0
                 if playing>=0 && playing<plays.Length then
-                    plays.[playing] <- now,true
+                    plays.[playing] <- now,GestureGlyph.replayDuration (bindings()).[playing]
                     if GestureUi.animate() then timer.Start()
             hoverItem <- item
             hoverRow <- row
@@ -1641,14 +1924,14 @@ type MouseGestureEditor() as this =
                 | "override" ->
                     let binding = (bindings()).[row]
                     MouseGestures.overrides (table()) binding |> Option.map(fun other ->
-                        tr (Strings.MouseGestures.overridesEverywhere (if binding.samples.IsEmpty then MouseGestures.arrows binding.gesture else tr Strings.MouseGestures.freehand) (Commands.gestureAction other)),overrideMarks.[row])
+                        tr (Strings.MouseGestures.overridesEverywhere (match MouseGestures.tryKey binding.gesture with Some code -> SettingsShortcut.text code | None when binding.samples.IsEmpty -> MouseGestures.arrows binding.gesture | _ -> tr Strings.MouseGestures.freehand) (Commands.gestureAction other)),overrideMarks.[row])
                 | _ -> None
             match tip with
             | Some(text,bounds) -> hover.Show(text,bounds)
             | None -> hover.Hide()
     override this.OnMouseLeave(e) =
         base.OnMouseLeave(e)
-        if hoverRow>=0 && hoverRow<plays.Length then plays.[hoverRow] <- Double.PositiveInfinity,false
+        if hoverRow>=0 && hoverRow<plays.Length then plays.[hoverRow] <- Double.PositiveInfinity,0.0
         hoverItem <- -1
         hoverRow <- -1
         hoverPart <- ""
@@ -1738,7 +2021,7 @@ type GestureActionDialog(title:string, ?initial:GestureAction) as this =
     let keys = new SettingsShortcutInput(Font=SettingsUi.bodyFont(),AnyKey=true,Sequential=true)
     let nameBox = new TextBox(Font=SettingsUi.bodyFont(),AccessibleName=tr Strings.MouseGestures.name)
     let nameInput = new SettingsTextInput(nameBox,Width=Dpi.scale 180)
-    let keysRow = new TableLayoutPanel(ColumnCount=2,RowCount=2,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Margin=Padding.Empty)
+    let keysRow = new TableLayoutPanel(ColumnCount=2,RowCount=3,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Margin=Padding.Empty)
     let targetBox = new TextBox(Font=SettingsUi.bodyFont(),AccessibleName=tr Strings.MouseGestures.programTarget)
     let targetInput = new SettingsTextInput(targetBox,Width=Dpi.scale 180)
     let browseBtn = SettingsUi.button (tr Strings.MouseGestures.browse)
@@ -1776,17 +2059,8 @@ type GestureActionDialog(title:string, ?initial:GestureAction) as this =
         kind.Margin <- Padding.Empty
         kind.Width <- width
         command.Width <- width
-        keysRow.Controls.Add(label (tr Strings.MouseGestures.keysKind),0,0)
-        keysRow.Controls.Add(label (tr Strings.MouseGestures.name),1,0)
-        keysRow.Controls.Add(keys,0,1)
-        keysRow.Controls.Add(nameInput,1,1)
-        keys.Margin <- Padding(0,0,Dpi.scale 12,0)
-        nameInput.Margin <- Padding.Empty
-        keysRow.MinimumSize <- Size(width,0)
-        keysRow.MaximumSize <- Size(width,0)
-        keysRow.ColumnStyles.Add(ColumnStyle(SizeType.AutoSize)) |> ignore
-        keysRow.ColumnStyles.Add(ColumnStyle(SizeType.Percent,100.0f)) |> ignore
-        nameInput.Anchor <- AnchorStyles.Left ||| AnchorStyles.Right
+        GestureUi.shortcutFields width keysRow keys nameBox nameInput
+            (label (tr Strings.MouseGestures.shortcutSequence)) (label (tr Strings.MouseGestures.name))
         command.Location <- Point.Empty
         keysRow.Location <- Point.Empty
         runRow.Location <- Point.Empty
@@ -1800,11 +2074,9 @@ type GestureActionDialog(title:string, ?initial:GestureAction) as this =
         for control in [actionLbl :> Control; kind :> Control; actionArea :> Control; problem :> Control] do
             layout.Controls.Add(control)
         let buttons = new FlowLayoutPanel(FlowDirection=FlowDirection.RightToLeft,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Dock=DockStyle.Fill,Margin=Padding(0,Dpi.scale 12,0,0))
-        save.Kind <- SettingsButtonKind.Primary
-        save.Margin <- Padding.Empty
+        this.AddConfirmationButtons(buttons,save) |> ignore
         clear.Margin <- Padding(0,0,Dpi.scale 8,0)
         clear.Kind <- SettingsButtonKind.Subtle
-        buttons.Controls.Add(save)
         if initial.IsSome then buttons.Controls.Add(clear)
         layout.Controls.Add(buttons)
         this.Controls.Add(layout)
@@ -1862,8 +2134,11 @@ type MouseGestureView() =
         SettingsUi.add table card
         SettingsBindings.toggleRow card "mouse-gestures"
         SettingsUi.add card editor
-        let similarity = SettingsBindings.numberRow card "freehandSimilarity"
-        let syncSimilarity _ = similarity.Enabled <- MouseGestureRules.freehandActive()
+        let similarity = SettingsBindings.number "freehandSimilarity"
+        let similarityRow = SettingsUi.settingRowControl card "freehandSimilarity" similarity
+        let syncSimilarity _ =
+            similarityRow.Collapsed <- not (MouseGestureRules.hasSavedFreehand())
+            similarityRow.Enabled <- MouseGestureRules.freehandActive()
         for key in ["enableMouseGestures";"mouseGestures"] do SettingsBindings.follow similarity key syncSimilarity
         syncSimilarity ()
         let delay = SettingsBindings.number "hotCornerDelay"

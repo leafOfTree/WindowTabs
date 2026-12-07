@@ -127,6 +127,7 @@ type DispatchedProgram(inner:IProgram, dispatcher:IDispatcher) =
         member _.resumeTabMonitoring() = dispatcher.Send(fun () -> inner.resumeTabMonitoring())
         member _.llMouse = dispatcher.Send(fun () -> inner.llMouse)
         member _.windowCandidates target = dispatcher.Send(fun () -> inner.windowCandidates target)
+        member _.switchGroupWindows hwnd = dispatcher.Post(fun () -> inner.switchGroupWindows hwnd)
         member _.toggleSearch scope = dispatcher.Post(fun () -> inner.toggleSearch scope)
         member _.saveWorkspace() = dispatcher.Post(fun () -> inner.saveWorkspace())
         member _.restoreWorkspace() = dispatcher.Post(fun () -> inner.restoreWorkspace())

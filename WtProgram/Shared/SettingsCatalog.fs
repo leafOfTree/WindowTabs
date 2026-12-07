@@ -30,7 +30,7 @@ module SettingsCatalog =
     let hotCornerDelayRange = 0,1000
     let hotCornerDelayDefault = 200
     let freehandSimilarityRange = 0,100
-    let freehandSimilarityDefault = 70
+    let freehandSimilarityDefault = 80
     let leaderKeyPresets = List.zip ["123456789";"QWERTYUIOP";"ASDFGHJKL;"] (Array.toList Strings.Settings.leaderKeyPresets)
     let all = [
         { id="group-editor-previews"; page=GeneralSettings; text=Strings.GroupEditor.previewSetting; binding=Toggle("groupEditorPreviews",false,false) }
@@ -191,7 +191,7 @@ module SettingsCatalog =
         | "number-leader" | "leader-keys" -> Some "enable-number-leader"
         | "show-tabs-on-switch" -> Some "auto-hide-tabs"
         | "group-windows-in-the-switcher" -> Some "use-windowtabs-for-alt-tab"
-        | "hotCornerDelay" -> Some "add-screen-gesture"
+        | "freehandSimilarity" | "hotCornerDelay" -> Some "add-gesture"
         | _ -> None
     let toggleKey id = match (find id).binding with Toggle(key,_,_) -> key | _ -> invalidArg "id" "Not a toggle"
     /// Every toggle's value on a fresh install. A reset writes these: a missing toggle in an

@@ -105,14 +105,15 @@ right-drag asks, and **Ctrl + Z** in Explorer undoes it.
   button and drag, such as up then right for the next tab. A gesture runs a WindowTabs command,
   sends a shortcut (including `Win` combinations and media keys), or runs a custom program or
   command; an app can have its own, and browsers and File Explorer start with back, forward and
-  the like. For your own shape, choose **Add gesture → Freehand gesture** and draw it in one
-  stroke. Draw again to test it, or add the new drawing as another sample for the same action.
-  Use the same starting point on the shape and draw in the same direction each time.
-  Under **Settings → Gestures**, lower **Minimum freehand gesture similarity (%)** from its
-  default of 87 to accept more variation.
-  While drawing, a live trail and pointer hint show your stroke. A right click without
-  dragging still opens the app's menu. Under **Everywhere → Add screen gesture**, pick an outer
-  screen edge and choose scroll up, scroll down, or middle click, or pick a hot corner.
+  the like. Choose **Add action → Freehand gesture** and draw in one stroke. Each drawing
+  adds a sample beneath the canvas. Use **Test gesture** to try a variation and choose
+  **Save as sample** to keep it. Start at the same point on the shape and draw in the same
+  direction each time. The **Freehand gesture similarity threshold (%)** defaults to **80%**
+  and applies to both practice and desktop gestures.
+  A live trail follows the pointer, and the hint shows possible second strokes while drawing.
+  A right click without dragging still opens the app's menu. Under
+  **Everywhere → Add action → Edge or corner**, pick an outer screen edge and choose
+  scroll up, scroll down, or middle click, or pick a hot corner.
   Assign each trigger its own action. Shared seams between displays are ignored. Bindings appear
   under **Everywhere** and take effect when saved. Removing the last binding of either
   kind turns that kind off. The corner delay appears once a hot corner is configured.
@@ -120,7 +121,9 @@ right-drag asks, and **Ctrl + Z** in Explorer undoes it.
   to launch directly from a global shortcut, the command palette or a gesture — useful for
   common apps as well as linking external tools such as Windows Snipping Tool (`Win + Shift + S`
   or `ms-screenclip:`), PowerToys Text Extractor (`Win + Shift + T`), or offline OCR tools like
-  Umi-OCR (`Umi-OCR.exe --screenshot`).
+  Umi-OCR (`Umi-OCR.exe --screenshot`). For Windows power actions, choose
+  `shutdown.exe` as the program and enter `/r /t 0` to restart, `/s /t 0` to shut down,
+  or `/l` to sign out. Bind each action to its own shortcut.
 - **Taskbar:** optionally combine each group into one taskbar button, which shows every
   app in the group.
 - **Languages:** 20 interface languages. Follow Windows or choose a language in Settings.

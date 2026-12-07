@@ -27,34 +27,56 @@ module ScreenGestureCue =
                             Rectangle((if edge=EdgeLeft then r.Left else r.Right-thin),along pt.Y r.Top r.Bottom,thin,length)
                     bounds,None))
 
+    let draw (g:Graphics) (size:Size) corner color =
+        use brush = new SolidBrush(color)
+        let w,h = size.Width,size.Height
+        match corner with
+        | None ->
+            g.SmoothingMode <- Drawing2D.SmoothingMode.AntiAlias
+            g.PixelOffsetMode <- Drawing2D.PixelOffsetMode.Half
+            use capsule = DrawingPaths.rounded (RectangleF(0.0f,0.0f,float32 w,float32 h)) (float32(min w h)/2.0f)
+            g.FillPath(brush,capsule)
+        | Some c ->
+            let t = max 2 (w/5)
+            g.FillRectangle(brush,(if c=CornerTopLeft || c=CornerBottomLeft then 0 else w-t),0,t,h)
+            g.FillRectangle(brush,0,(if c=CornerTopLeft || c=CornerTopRight then 0 else h-t),w,t)
+
 type private ScreenGestureIndicator() =
     let window = lazy (OS().createWindow (fun msg -> msg.def()) WindowsStyles.WS_POPUP
                           (WindowsExtendedStyles.WS_EX_LAYERED ||| WindowsExtendedStyles.WS_EX_TOOLWINDOW |||
                            WindowsExtendedStyles.WS_EX_TOPMOST ||| WindowsExtendedStyles.WS_EX_NOACTIVATE ||| WindowsExtendedStyles.WS_EX_TRANSPARENT))
+    let surface = new LayeredSurface()
+    let mutable artwork = None
     let mutable shown = None
     member _.hide() =
         if shown.IsSome then WinUserApi.ShowWindow(window.Value.hwnd,ShowWindowCommands.SW_HIDE) |> ignore
         shown <- None
-    member _.show(bounds:Rectangle,corner,opacity:byte,flash) =
+    member this.show(bounds:Rectangle,corner,opacity:byte,flash) =
         let color = (SettingsColors.current()).accent
         let color = if flash then Color.FromArgb((int color.R+510)/3,(int color.G+510)/3,(int color.B+510)/3) else color
-        let next = Some(bounds,corner,color,opacity)
-        if shown<>next then
+        let image = bounds.Size,corner,color
+        let redraw = artwork<>Some image
+        if redraw then
             use bitmap = new Bitmap(bounds.Width,bounds.Height,Imaging.PixelFormat.Format32bppPArgb)
             use g = Graphics.FromImage bitmap
-            match corner with
-            | None -> g.Clear color
-            | Some c ->
-                use brush = new SolidBrush(color)
-                let w,h = bounds.Width,bounds.Height
-                let t = max 2 (w/5)
-                g.FillRectangle(brush,(if c=CornerTopLeft || c=CornerBottomLeft then 0 else w-t),0,t,h)
-                g.FillRectangle(brush,0,(if c=CornerTopLeft || c=CornerTopRight then 0 else h-t),w,t)
-            Win32Helper.UpdateLayeredWindow(window.Value.hwnd,bounds.Location,bitmap,opacity)
-            if shown.IsNone then WinUserApi.ShowWindow(window.Value.hwnd,ShowWindowCommands.SW_SHOWNOACTIVATE) |> ignore
-            shown <- next
+            ScreenGestureCue.draw g bitmap.Size corner color
+            g.Flush()
+            surface.Render(bitmap)
+            artwork <- Some image
+        let hwnd = window.Value.hwnd
+        let displaced = Win32Helper.GetWindowRectangle(hwnd)<>bounds
+        if redraw || displaced || shown<>Some(bounds,opacity) then
+            if surface.TryUpdate(hwnd,bounds.Location,opacity) then
+                // A monitor transition or the shell can reposition or cover the layered window.
+                let flags = SetWindowPosFlags.SWP_NOACTIVATE ||| SetWindowPosFlags.SWP_NOOWNERZORDER ||| SetWindowPosFlags.SWP_SHOWWINDOW
+                if WinUserApi.SetWindowPos(hwnd,WindowHandleTypes.HWND_TOPMOST,bounds.X,bounds.Y,bounds.Width,bounds.Height,flags) then
+                    shown <- Some(bounds,opacity)
+                else this.hide()
+            else this.hide()
     interface IDisposable with
-        member _.Dispose() = if window.IsValueCreated then (window.Value :?> IDisposable).Dispose()
+        member _.Dispose() =
+            surface.Dispose()
+            if window.IsValueCreated then (window.Value :?> IDisposable).Dispose()
 
 /// Handles wheel and middle-button input at outer screen edges and outer screen corner
 /// dwell triggers (from a lightweight 50ms main-STA timer, only active while a screen binding exists).
@@ -83,7 +105,11 @@ type MouseTriggerInput() =
     let subscriptions = [
         Services.settings.notifyValue "hotCornerDelay" (fun value -> hotCornerDelay <- unbox value)
         Services.settings.notifyValue "mouseTriggers" (fun value -> table <- unbox value; buffer.reset(); wheel.reset(); syncTimer()) ]
-    let screens() = Screen.AllScreens |> Array.map(fun s -> s.Bounds) |> List.ofArray
+    let screens() =
+        Win32Helper.GetMonitorHandles()
+        |> Array.map(fun monitor -> (Win32Helper.GetMonitorInfo monitor).rcMonitor.ToRectangle())
+        |> Array.filter(fun r -> r.Width>0 && r.Height>0)
+        |> List.ofArray
     let edgeAt x y =
         let scale = float(Dpi.forPoint x y)/96.0
         let displays = screens()
@@ -98,23 +124,23 @@ type MouseTriggerInput() =
             if cornerTimer.Enabled then
                 ScreenGestureCue.at {table with corners=Map.empty} displays scale band 1 (Point(x,y))
                 |> Option.iter (flash DateTime.UtcNow)
-            GestureActionRunner.run action IntPtr.Zero)
+            GestureActionRunner.runScreen action)
     let anyButtonDown() =
         [VirtualKeyCodes.VK_LBUTTON;VirtualKeyCodes.VK_RBUTTON;0x04]
         |> List.exists(fun key -> WinUserApi.GetAsyncKeyState(key)<0s)
 
     do
         cornerTimer.Tick.Add(fun _ ->
+            let pt = Cursor.Position
+            let scale = float(Dpi.forPoint pt.X pt.Y)/96.0
+            let leave = max 24 (int(Math.Round(32.0*scale)))
             if FullScreenPause.isPaused() || Services.desktop.isDragging || anyButtonDown() then
                 if not middle.pending then buffer.reset()
-                tracker.reset()
+                tracker.pause leave pt.X pt.Y
                 flashUntil <- DateTime.MinValue
                 cue.hide()
             else
-                let pt = Cursor.Position
-                let scale = float(Dpi.forPoint pt.X pt.Y)/96.0
                 let size = max 4 (int(Math.Round(5.0*scale)))
-                let leave = max 24 (int(Math.Round(32.0*scale)))
                 let displays = screens()
                 let band = buffer.band displays scale pt.X pt.Y
                 let now = DateTime.UtcNow
@@ -131,7 +157,7 @@ type MouseTriggerInput() =
                     MouseTriggers.cornerAction table corner |> Option.iter(fun action ->
                         target |> Option.iter (flash now)
                         DebugLog.writef "Hot corner %A: %s" corner (Commands.gestureActionText action)
-                        GestureActionRunner.run action IntPtr.Zero)
+                        GestureActionRunner.runScreen action)
                 | None -> ())
         syncTimer()
 
