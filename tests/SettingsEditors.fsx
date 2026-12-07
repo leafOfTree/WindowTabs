@@ -1254,7 +1254,7 @@ let main() =
         assertTrue (apps() |> List.forall(fun app -> app.check tabs=Some true) && isOn installed.Head) "Turning on each app's tabs did not save them"
         form.PerformLayout()
         Application.DoEvents()
-        let allWindows = {id="locked";enabled=true;processPath=installed.Head;title="";matchType= -1;field=AppOnly;groupId="project";groupName="Project"}
+        let allWindows = {id="locked";enabled=true;processPath=installed.Head;title="";alternatives=[];matchType= -1;field=AppOnly;groupId="project";groupName="Project"}
         grouping.Add installed.Head |> ignore
         let scanRule (rule:AppGroupingRule) dimmed =
             settingValues.["appGroupingRules"] <- box [rule]
@@ -1595,6 +1595,17 @@ otepad.exe"]},
             act()
             driven
         let press (button:IButtonControl) = (button :?> Button).PerformClick()
+        use alternatives = new RuleConditionDialog("Rules","Window title","","",["Store";"Settings";"Calculator"],3,"",fun _ _ -> None)
+        let clickExample (example:LinkLabel) =
+            let args = LinkLabelLinkClickedEventArgs(example.Links.[0])
+            typeof<LinkLabel>.GetMethod("OnLinkClicked",BindingFlags.Instance ||| BindingFlags.NonPublic).Invoke(example,[|box args|]) |> ignore
+        clickExample alternatives.Examples.[0]
+        clickExample alternatives.Examples.[2]
+        clickExample alternatives.Examples.[0]
+        assertTrue (alternatives.Pattern.Lines=[|"Store";"Calculator"|] && alternatives.Patterns=["Store";"Calculator"])
+                   "Clicking titles did not append distinct editable lines in order"
+        alternatives.Pattern.Text <- "Calc"
+        assertTrue (alternatives.Patterns=["Calc"]) "Editing the input left a hidden alternative"
         // No tip on hover: the heading's (i) says what the chips do.
         assertTrue (tree.Roots.[1].ChipMenu && tree.Roots.[1].ChipTip=""
                     && descendants groupView |> Seq.forall(fun control -> control.Name<>"rule-condition"))
@@ -1615,22 +1626,29 @@ otepad.exe"]},
                 assertTrue (heading.Text=tr (if dialog.Examples.IsEmpty then Strings.AppRules.noOpenWindows else Strings.AppRules.openWindowsNow) && heading.Text<>"")
                            "The dialog does not say whose values it lists, or that there are none"
                 dialog.Examples |> List.tryHead |> Option.iter(fun example ->
-                    typeof<Label>.GetMethod("OnClick",BindingFlags.Instance ||| BindingFlags.NonPublic).Invoke(example,[|box EventArgs.Empty|]) |> ignore
+                    clickExample example
                     assertTrue (dialog.Pattern.Text=example.Text && example.Text<>"") "Clicking a listed value did not put it in the pattern"
                     dialog.Pattern.Text <- "")
                 press dialog.AcceptButton
                 assertTrue (dialog.Visible && dialog.Status.Text=tr Strings.AppRules.requiredTitle && saved().Head.field=AppOnly)
                            "OK with no pattern closed the dialog, saved, or did not ask for one"
-                dialog.Pattern.Text <- "Anki"
+                dialog.Pattern.Lines <- [|"Anki";"Settings";"Calculator";"Notepad"|]
+                let bar = descendants dialog |> Seq.pick(fun control -> match control with :? SettingsScrollBar as bar -> Some bar | _ -> None)
+                assertTrue (bar.Visible && dialog.Pattern.ScrollBars=ScrollBars.None) "Overflowing conditions should use the settings scrollbar"
+                key bar Keys.End
+                assertTrue (WinUserApi.SendMessage(dialog.Pattern.Handle,EditControlMessages.EM_GETFIRSTVISIBLELINE,IntPtr.Zero,IntPtr.Zero).ToInt32()>0) "The settings scrollbar did not move the text"
+                dialog.Pattern.Lines <- [|"Anki";"Settings";"Calculator"|]
+                assertTrue (not bar.Visible) "A scrollbar remained for three visible conditions"
+                assertTrue (dialog.Pattern.ClientSize.Height >= 3 * dialog.Pattern.Font.Height) "Three patterns do not fit in the editor"
                 press dialog.AcceptButton) (fun () -> chooseCondition 1)
-        assertTrue (opened && saved().Length=1 && saved().Head.field=WindowTitle && saved().Head.title="Anki" && saved().Head.matchType=3
+        assertTrue (opened && saved().Length=1 && saved().Head.alternatives=["Settings";"Calculator"] && saved().Head.field=WindowTitle && saved().Head.title="Anki" && saved().Head.matchType=3
                     && tree.Roots.[1].Chips.Head.Note<>"")
                    (sprintf "A title condition was not saved from the dialog: %A" (saved() |> List.map(fun rule -> rule.field,rule.title,rule.matchType)))
         // The field it has comes back as saved; a pattern that cannot be compiled is refused and
         // said, and Cancel leaves the rule as it was.
         let opened =
             withDialog (fun dialog ->
-                assertTrue (dialog.MatchType=3 && dialog.Pattern.Text="Anki" && dialog.Status.Text="") "A chip's condition did not come back as saved"
+                assertTrue (dialog.MatchType=3 && dialog.Pattern.Lines=[|"Anki";"Settings";"Calculator"|] && dialog.Status.Text="") "A chip's condition did not come back as saved"
                 dialog.Pattern.Text <- "("
                 dialog.Method.SelectedIndex <- 4
                 assertTrue (dialog.MatchType=4) "The last way offered is not the regular expression"

@@ -11900,23 +11900,22 @@ module Strings =
                             th="หน้าต่างของแอปที่เปิดอยู่ในขณะนี้เริ่มทำงานโดยไม่มีอาร์กิวเมนต์";
                             uk="Відкриті зараз вікна цієї програми запущено без аргументів.";
                             ja="今開いているウィンドウは引数なしで起動されています。"; ar="نوافذه المفتوحة الآن بدأت بلا وسائط."; ko="지금 열려 있는 창은 인수 없이 시작되었습니다." }
-        /// Over the values of the app's open windows, which a click puts in the pattern.
-        let openWindowsNow = { en="From the app's windows open now, to click:"; zh="该应用当前打开的窗口，点击填入："; zhHant="該應用程式目前開啟的視窗，點選填入：";
-                               es="De las ventanas abiertas de la aplicación (haz clic para rellenar):";
-                               fr="Fenêtres actuellement ouvertes de l’application (cliquez pour remplir) :";
-                               de="Aus den derzeit geöffneten Fenstern der App (zum Übernehmen klicken):";
-                               pt="Das janelas abertas do aplicativo (clique para preencher):";
-                               it="Dalle finestre attualmente aperte dell’app (fai clic per inserire):";
-                               ru="Из открытых сейчас окон приложения (нажмите, чтобы вставить):";
-                               hi="ऐप की अभी खुली विंडो से चुनने के लिए क्लिक करें:";
-                               id="Dari jendela aplikasi yang sedang terbuka (klik untuk mengisi):";
-                               vi="Từ các cửa sổ đang mở của ứng dụng (nhấp để điền):";
-                               tr="Uygulamanın şu anda açık pencerelerinden (eklemek için tıklayın):";
-                               pl="Z obecnie otwartych okien aplikacji (kliknij, aby wstawić):";
-                               nl="Uit de momenteel geopende vensters van de app (klik om in te vullen):";
-                               th="จากหน้าต่างของแอปที่เปิดอยู่ในขณะนี้ (คลิกเพื่อเลือก):";
-                               uk="Із відкритих зараз вікон програми (натисніть, щоб вставити):";
-                               ja="このアプリで今開いているウィンドウ（クリックで入力）："; ar="من نوافذ التطبيق المفتوحة الآن، انقر للإدخال:"; ko="지금 열려 있는 이 앱의 창(클릭하여 입력):" }
+        let openWindowsNow = { en="Click to add a value. Any line can match."; zh="点击下方的值即可填入，每行一个，匹配任意一行即可。"; zhHant="點選下方的值即可填入，每行一個，符合任一行即可。";
+                               es="Selecciona valores de las ventanas abiertas. Basta con que coincida uno.";
+                               fr="Sélectionnez des valeurs parmi les fenêtres ouvertes. Une seule correspondance suffit.";
+                               de="Werte aus geöffneten Fenstern auswählen. Eine Übereinstimmung genügt.";
+                               pt="Selecione valores das janelas abertas. Basta que um deles corresponda.";
+                               it="Seleziona i valori dalle finestre aperte. Basta una corrispondenza.";
+                               ru="Выберите значения из открытых окон. Достаточно одного совпадения.";
+                               hi="खुली विंडो से एक या अधिक मान चुनें। किसी एक का मिलान काफ़ी है।";
+                               id="Pilih nilai dari jendela yang terbuka. Cukup satu nilai yang cocok.";
+                               vi="Chọn giá trị từ các cửa sổ đang mở. Chỉ cần khớp một giá trị.";
+                               tr="Açık pencerelerden değer seçin. Tek bir eşleşme yeterlidir.";
+                               pl="Wybierz wartości z otwartych okien. Wystarczy jedno dopasowanie.";
+                               nl="Kies waarden uit de geopende vensters. Eén overeenkomst is genoeg.";
+                               th="เลือกค่าจากหน้าต่างที่เปิดอยู่ ตรงกับค่าใดค่าหนึ่งก็เพียงพอ";
+                               uk="Виберіть значення з відкритих вікон. Достатньо одного збігу.";
+                               ja="開いているウィンドウから値を選びます。いずれか一つに一致すると対象になります。"; ar="اختر قيمًا من النوافذ المفتوحة. يكفي تطابق قيمة واحدة."; ko="열린 창에서 값을 선택하세요. 하나만 일치해도 됩니다." }
         let noOpenWindows = { en="The app has no window open now."; zh="该应用现在没有打开的窗口。"; zhHant="該應用程式目前沒有開啟的視窗。";
                               es="La aplicación no tiene ninguna ventana abierta.";
                               fr="L’application n’a aucune fenêtre ouverte.";

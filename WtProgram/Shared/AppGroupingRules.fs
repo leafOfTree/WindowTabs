@@ -74,12 +74,13 @@ module AppGroupingRules =
     /// list above leave it alone. A rule for some of its windows claims only those.
     let hasEnabled rules path =
         rules |> List.exists(fun rule -> rule.enabled && not (isConditioned rule) && AppIdentity.same rule.processPath path)
+    let patterns (rule:AppGroupingRule) = rule.title :: rule.alternatives
     /// Why a rule cannot be kept, said as the settings say it, or nothing.
     let problem (rule:AppGroupingRule) =
         if isConditioned rule then
-            if String.IsNullOrWhiteSpace rule.title || rule.matchType<0 || rule.matchType>4 then Some(tr Strings.AppRules.requiredTitle)
+            if (patterns rule |> List.exists String.IsNullOrWhiteSpace) || rule.matchType<0 || rule.matchType>4 then Some(tr Strings.AppRules.requiredTitle)
             else
-                try WindowTitleMatcher.compileIgnoringCase rule.matchType rule.title |> ignore; None
+                try patterns rule |> List.iter(fun value -> WindowTitleMatcher.compileIgnoringCase rule.matchType value |> ignore); None
                 with error -> Some(tr (Strings.AppRules.invalidPattern error.Message))
         else None
     let validate (rule:AppGroupingRule) =
@@ -91,7 +92,7 @@ module AppGroupingRules =
 
     /// A rule for the app's every window has no pattern, whatever an older file said.
     let private normalize (rule:AppGroupingRule) =
-        if isConditioned rule then rule else {rule with title="";matchType= -1}
+        if isConditioned rule then rule else {rule with title="";alternatives=[];matchType= -1}
 
     /// Invalid imported entries cannot turn into broad application rules. A file from before
     /// conditions names no field: its rules are for the app's every window, the way they worked.
@@ -115,14 +116,23 @@ module AppGroupingRules =
                         match item.["matchType"] with
                         | value when field<>AppOnly && not (isNull value) && value.Type=JTokenType.Integer -> value.Value<int>()
                         | _ -> -1
-                    let rule = { id=text "id";enabled=item.["enabled"].Value<bool>();processPath=text "processPath"
+                    let alternatives =
+                        match item.["alternatives"] with
+                        | _ when field=AppOnly -> []
+                        | null -> []
+                        | :? JArray as values ->
+                            values |> Seq.map(fun value ->
+                                if value.Type<>JTokenType.String then invalidArg "alternatives" "Invalid grouping rule"
+                                value.Value<string>()) |> Seq.toList
+                        | _ -> invalidArg "alternatives" "Invalid grouping rule"
+                    let rule = { alternatives=alternatives;id=text "id";enabled=item.["enabled"].Value<bool>();processPath=text "processPath"
                                  title=(if field=AppOnly then "" else text "title");matchType=matchType;field=field
                                  groupId=text "groupId";groupName=text "groupName" }
                     validate rule
                     Some rule
                 with _ -> None)
             // One destination for an app's every window; a rule for some of them is one per condition.
-            |> Seq.distinctBy(fun rule -> AppIdentity.key rule.processPath,rule.field,rule.matchType,rule.title.ToUpperInvariant())
+            |> Seq.distinctBy(fun rule -> AppIdentity.key rule.processPath,rule.field,rule.matchType,(patterns rule |> List.map(fun value -> value.ToUpperInvariant()) |> Set.ofList))
             |> Seq.toList
         | _ -> []
 
@@ -130,9 +140,11 @@ module AppGroupingRules =
         JArray(rules |> List.map(fun (rule:AppGroupingRule) ->
             validate rule
             let rule = normalize rule
-            JObject(JProperty("id",rule.id),JProperty("enabled",rule.enabled),JProperty("processPath",rule.processPath),
+            let item = JObject(JProperty("id",rule.id),JProperty("enabled",rule.enabled),JProperty("processPath",rule.processPath),
                     JProperty("title",rule.title),JProperty("matchType",rule.matchType),JProperty("field",RuleField.serialize rule.field),
-                    JProperty("groupId",rule.groupId),JProperty("groupName",rule.groupName))))
+                    JProperty("groupId",rule.groupId),JProperty("groupName",rule.groupName))
+            if not rule.alternatives.IsEmpty then item.Add("alternatives",JArray(rule.alternatives))
+            item))
 
     /// Old rules already identify their groups; merge them with explicit, possibly empty groups.
     /// A group's colour is kept as written; one from before colours, or a value that is not a
@@ -169,19 +181,18 @@ module AppGroupingRules =
         match rule.field with
         | AppOnly -> true
         | field ->
-            let matcher =
-                matchers.GetOrAdd(struct(rule.matchType,rule.title),fun (struct(kind,target)) ->
+            let value =
+                match field with
+                | WindowTitle -> window.title
+                | TabTitle -> window.tabTitle
+                | WindowClass -> window.className
+                | _ -> CommandLineText.arguments (window.commandLine())
+            patterns rule |> List.exists(fun pattern ->
+                let matcher = matchers.GetOrAdd(struct(rule.matchType,pattern),fun (struct(kind,target)) ->
                     try Some(WindowTitleMatcher.compileIgnoringCase kind target) with _ -> None)
-            match matcher with
-            | None -> false
-            | Some test ->
-                let value =
-                    match field with
-                    | WindowTitle -> window.title
-                    | TabTitle -> window.tabTitle
-                    | WindowClass -> window.className
-                    | _ -> CommandLineText.arguments (window.commandLine())
-                try test (if isNull value then "" else value) with _ -> false
+                match matcher with
+                | Some test -> try test (if isNull value then "" else value) with _ -> false
+                | None -> false)
 
     /// The group a window goes to by the rules: a rule for some of its app's windows, the first
     /// that holds, comes before the app's rule for all of them.

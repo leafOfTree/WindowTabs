@@ -290,20 +290,24 @@ type RuleConditionDialog(title:string, field:string, hint:string, examplesNote:s
     /// the way's own number.
     let ways = [|3;0;1;2;4|]
     let methodChoice = SettingsUi.choice (ways |> Array.map(fun way -> tr WindowTitleMatcher.labels.[way]))
-    let patternBox = new TextBox(Name="rule-pattern")
+    let scroll = new SettingsScrollBar(Name="rule-pattern-scroll",TabStop=false,Visible=false)
+    let mutable syncScroll = ignore
+    let patternBox =
+        { new TextBox(Name="rule-pattern",Multiline=true,AcceptsReturn=true,WordWrap=true,AutoSize=false,Font=SettingsUi.bodyFont()) with
+            override editor.WndProc(message) =
+                base.WndProc(&message)
+                // The native editor also scrolls the caret after typing, selection or a drag.
+                if message.Msg=WindowMessages.WM_PAINT then syncScroll() }
     let patternInput = new SettingsTextInput(patternBox)
     let width = Dpi.scale 440
     let hintLabel = new Label(Text=hint,AutoSize=true,UseMnemonic=false,Tag="muted",Name="rule-hint",MaximumSize=Size(width,0),Margin=Padding(0,0,0,Dpi.scale 12))
     let status = new Label(AutoSize=true,UseMnemonic=false,Tag="muted",Name="rule-status",MaximumSize=Size(width,0),Margin=Padding(0,Dpi.scale 8,0,0))
-    /// One label a value, the whole value as its text, cut short on screen to the dialog's width.
-    let exampleLabels =
+    let choices =
         examples |> List.map(fun value ->
-            new Label(Text=value,AutoSize=false,AutoEllipsis=true,UseMnemonic=false,Cursor=Cursors.Hand,Tag="link",
-                      Size=Size(width,SettingsUi.bodyFont().Height+Dpi.scale 6),TextAlign=ContentAlignment.MiddleLeft,Margin=Padding.Empty))
-    /// The values in the accent, as links are, which the theme's pass over the labels does not give.
-    let colourExamples() =
-        let p = SettingsColors.current()
-        for label in exampleLabels do label.ForeColor <- (if SystemInformation.HighContrast then SystemColors.HotTrack else p.accentText)
+            new LinkLabel(Text=value,AutoEllipsis=true,UseMnemonic=false,LinkBehavior=LinkBehavior.HoverUnderline,
+                          Size=Size(width,SettingsUi.bodyFont().Height+Dpi.scale 8),Margin=Padding.Empty))
+    let examplePattern methodId value =
+        if methodId=4 then System.Text.RegularExpressions.Regex.Escape(value) else value
     do
         this.Text <- title
         this.Font <- SettingsUi.bodyFont()
@@ -328,7 +332,6 @@ type RuleConditionDialog(title:string, field:string, hint:string, examplesNote:s
         methodChoice.SelectedIndex <- ways |> Array.tryFindIndex ((=) matchType) |> Option.defaultValue 0
         methodChoice.FitToItems()
         methodChoice.Margin <- Padding(0,0,0,Dpi.scale 8)
-        patternBox.Text <- pattern
         patternInput.Size <- Size(width,methodChoice.Height)
         patternInput.Margin <- Padding.Empty
         row methodChoice 2
@@ -337,18 +340,45 @@ type RuleConditionDialog(title:string, field:string, hint:string, examplesNote:s
         row (new Label(Text=examplesNote,AutoSize=true,UseMnemonic=false,Tag="muted",Name="rule-examples-heading",MaximumSize=Size(width,0),Margin=Padding(0,Dpi.scale 14,0,Dpi.scale 4))) 4
         let exampleList = new FlowLayoutPanel(AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,FlowDirection=FlowDirection.TopDown,
                                               WrapContents=false,Margin=Padding.Empty,Name="rule-examples")
-        let plain = SettingsUi.bodyFont()
-        let underlined = SettingsUi.font plain.FontFamily.Name plain.SizeInPoints FontStyle.Underline
-        for label in exampleLabels do
-            // Underlined while pointed at, as a link is; the value goes in whole, cut or not.
-            label.MouseEnter.Add(fun _ -> label.Font <- underlined)
-            label.MouseLeave.Add(fun _ -> label.Font <- plain)
-            label.Click.Add(fun _ ->
-                patternBox.Text <- label.Text
-                status.Text <- ""
+        let sizeInput() =
+            patternBox.Height <- 3 * patternBox.Font.Height + Dpi.scale 6
+            patternInput.Height <- patternBox.Height + Dpi.scale 12
+        let firstLine() =
+            WinUserApi.SendMessage(patternBox.Handle,EditControlMessages.EM_GETFIRSTVISIBLELINE,IntPtr.Zero,IntPtr.Zero).ToInt32()
+        syncScroll <- fun () ->
+            if patternBox.IsHandleCreated then
+                let lines = 1 + patternBox.GetLineFromCharIndex(patternBox.TextLength)
+                let visible = max 1 (patternBox.ClientSize.Height / patternBox.Font.Height)
+                scroll.configure(lines-visible,visible,firstLine())
+        patternInput.Controls.Add(scroll)
+        patternInput.Layout.Add(fun _ ->
+            let inset = Dpi.scale 2
+            scroll.SetBounds(patternBox.Right,patternBox.Top, max 1 (patternInput.Width-patternBox.Right-inset),patternBox.Height))
+        scroll.changed.Add(fun line ->
+            WinUserApi.SendMessage(patternBox.Handle,EditControlMessages.EM_LINESCROLL,IntPtr.Zero,IntPtr(line-firstLine())) |> ignore
+            syncScroll())
+        patternBox.FontChanged.Add(fun _ -> sizeInput(); syncScroll())
+        this.Shown.Add(fun _ -> sizeInput(); syncScroll())
+        patternBox.TextChanged.Add(fun _ -> status.Text <- ""; syncScroll())
+        for choice in choices do
+            choice.LinkClicked.Add(fun _ ->
+                let value = examplePattern this.MatchType choice.Text
+                if not (this.Patterns |> List.contains value) then
+                    let current = patternBox.Text.TrimEnd([|'\r';'\n'|])
+                    patternBox.Text <- if current="" then value else current+Environment.NewLine+value
                 patternBox.Focus() |> ignore
-                patternBox.SelectAll())
-            exampleList.Controls.Add(label)
+                patternBox.SelectionStart <- patternBox.TextLength
+                patternBox.ScrollToCaret())
+            exampleList.Controls.Add(choice)
+        let mutable previousMethod = ways.[methodChoice.SelectedIndex]
+        methodChoice.Chosen.Add(fun _ ->
+            if previousMethod=4 || this.MatchType=4 then
+                patternBox.Lines <- patternBox.Lines |> Array.map(fun line ->
+                    examples |> List.tryFind(fun value -> examplePattern previousMethod value=line)
+                    |> Option.map (examplePattern this.MatchType) |> Option.defaultValue line)
+            previousMethod <- this.MatchType)
+        patternBox.Text <- pattern
+        sizeInput()
         row exampleList 5
         row status 6
         let buttons = new FlowLayoutPanel(AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,WrapContents=false,
@@ -365,7 +395,8 @@ type RuleConditionDialog(title:string, field:string, hint:string, examplesNote:s
         this.Controls.Add(layout)
         // A pattern that cannot be used is said under it and the dialog stays.
         ok.Click.Add(fun _ ->
-            match problem this.MatchType (patternBox.Text.Trim()) with
+            let patterns = this.Patterns
+            match (if patterns.IsEmpty then [""] else patterns) |> List.tryPick (problem this.MatchType) with
             | Some text ->
                 status.Text <- text
                 patternBox.Focus() |> ignore
@@ -373,16 +404,22 @@ type RuleConditionDialog(title:string, field:string, hint:string, examplesNote:s
         this.AcceptButton <- ok
         this.CancelButton <- cancel
         this.Shown.Add(fun _ -> patternBox.Focus() |> ignore; patternBox.SelectAll())
-        ThemeBinding.watch this (fun () -> SettingsUi.apply this; colourExamples())
+        ThemeBinding.watch this (fun () ->
+            SettingsUi.apply this
+            let color = if SystemInformation.HighContrast then SystemColors.HotTrack else (SettingsColors.current()).accentText
+            for choice in choices do
+                choice.LinkColor <- color
+                choice.ActiveLinkColor <- color)
     member _.Method = methodChoice
     member _.Pattern = patternBox
     member _.Status = status
     member _.Hint = hintLabel
-    /// The values listed, one label each, in the order given.
-    member _.Examples = exampleLabels
+    /// Open-window values selected as alternatives to the typed pattern.
+    member _.Examples = choices
     /// The way to match chosen, by its own number, once OK is pressed.
     member _.MatchType = ways.[max 0 methodChoice.SelectedIndex]
-    member _.PatternText = patternBox.Text.Trim()
+    member _.Patterns : string list =
+        patternBox.Lines |> Array.toList |> List.map(fun line -> line.Trim()) |> List.filter ((<>) "") |> List.distinct
 
 /// A named group, or a group made by dragging tabs.
 type private GroupApplicationNode = GroupNode of string | HandMadeNode of int
@@ -428,7 +465,7 @@ type AppGroupingRulesView() as this =
     /// A chip's note: the condition it takes its windows by, or nothing for the app's every window.
     let describe (rule:AppGroupingRule) =
         if not (AppGroupingRules.isConditioned rule) then ""
-        else tr (Strings.AppRules.conditionNote (tr (RuleField.label rule.field)) (tr WindowTitleMatcher.labels.[max 0 (min 4 rule.matchType)]) rule.title)
+        else tr (Strings.AppRules.conditionNote (tr (RuleField.label rule.field)) (tr WindowTitleMatcher.labels.[max 0 (min 4 rule.matchType)]) (String.concat " / " (AppGroupingRules.patterns rule)))
     let selected() = if isNull tree.SelectedItem then None else Some(tree.SelectedItem.Tag :?> GroupApplicationNode)
     /// Groups show in order with no name; the settings file numbers them by their place, Group 1,
     /// Group 2…, which a deletion closes up.
@@ -532,7 +569,7 @@ type AppGroupingRulesView() as this =
             // group at once rather than at the next restart.
             let same (old:AppGroupingRule) (rule:AppGroupingRule) =
                 old.id=rule.id && old.enabled && rule.enabled && old.processPath=rule.processPath && old.groupId=rule.groupId
-                && old.field=rule.field && old.title=rule.title && old.matchType=rule.matchType
+                && old.field=rule.field && old.title=rule.title && old.alternatives=rule.alternatives && old.matchType=rule.matchType
             let changed = rules |> List.filter(fun rule -> rule.enabled && not(before |> List.exists(fun old -> same old rule)))
             let gone = before |> List.filter(fun old -> old.enabled && not(rules |> List.exists(fun rule -> same old rule)))
             changed@gone |> List.map(fun rule -> rule.processPath) |> Services.program.regroupApplications)
@@ -567,7 +604,7 @@ type AppGroupingRulesView() as this =
         with _ -> []
     let askCondition (rule:AppGroupingRule) (field:RuleField) =
         let kept = AppGroupingRules.isConditioned rule && rule.field=field
-        let withCondition matchType pattern = {rule with field=field;title=pattern;matchType=matchType}
+        let withCondition matchType pattern = {rule with field=field;title=pattern;alternatives=[];matchType=matchType}
         let values = valuesOf rule field
         let examples = values |> List.filter((<>) "") |> List.distinct |> List.truncate 8
         let examplesNote =
@@ -577,16 +614,19 @@ type AppGroupingRulesView() as this =
             else Strings.AppRules.noOpenWindows
         use dialog = new RuleConditionDialog(tr (Strings.AppRules.conditionFor (ApplicationNames.label rule.processPath) (tr (RuleField.label field))),
                                              tr (RuleField.label field),tr (RuleField.hint field),tr examplesNote,examples,
-                                             (if kept then rule.matchType else 3),(if kept then rule.title else ""),
+                                             (if kept then rule.matchType else 3),(if kept then String.concat Environment.NewLine (AppGroupingRules.patterns rule) else ""),
                                              (fun matchType pattern -> AppGroupingRules.problem (withCondition matchType pattern)))
         let result = match this.FindForm() with null -> dialog.ShowDialog() | owner -> dialog.ShowDialog(owner)
-        if result=DialogResult.OK then replaceRule rule (withCondition dialog.MatchType dialog.PatternText)
+        if result=DialogResult.OK then
+            match dialog.Patterns with
+            | first::rest -> replaceRule rule {(withCondition dialog.MatchType first) with alternatives=rest}
+            | [] -> ()
     /// What the chip's menu chose: the app's every window, kept at once, or a field to match on,
     /// asked for in a dialog.
     let pickCondition (rule:AppGroupingRule) index =
         let field = fields.[max 0 (min (fields.Length-1) index)]
         if field<>AppOnly then askCondition rule field
-        else replaceRule rule {rule with field=AppOnly;title="";matchType= -1}
+        else replaceRule rule {rule with field=AppOnly;title="";alternatives=[];matchType= -1}
     let delete() =
         match selected() with
         | Some(GroupNode id) ->
@@ -605,7 +645,7 @@ type AppGroupingRulesView() as this =
                 // The app's rule for its every window moves here; rules for some of its windows stay.
                 let forApp (rule:AppGroupingRule) = not (AppGroupingRules.isConditioned rule) && AppIdentity.same rule.processPath path
                 let existing = rules |> List.tryFind forApp
-                let rule = {id=existing |> Option.map(fun rule -> rule.id) |> Option.defaultWith(fun () -> Guid.NewGuid().ToString("N"));enabled=true;processPath=path;title="";matchType= -1;field=AppOnly;groupId=group.id;groupName=group.name}
+                let rule = {id=existing |> Option.map(fun rule -> rule.id) |> Option.defaultWith(fun () -> Guid.NewGuid().ToString("N"));enabled=true;processPath=path;title="";alternatives=[];matchType= -1;field=AppOnly;groupId=group.id;groupName=group.name}
                 rules <- (rules |> List.filter(forApp >> not)) @ [rule]
                 // A group only gathers windows with tabs; the app leaves App rules, where its tabs
                 // could be turned off.

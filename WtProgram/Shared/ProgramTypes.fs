@@ -28,6 +28,8 @@ type AppGroupingRule = {
     processPath: string
     /// The pattern a window's `field` is matched against; empty for the app's every window.
     title: string
+    /// Additional patterns for the same field and match method. Any one can match.
+    alternatives: string list
     /// How `title` is matched (`WindowTitleMatcher` kinds); -1 for the app's every window.
     matchType: int
     field: RuleField
