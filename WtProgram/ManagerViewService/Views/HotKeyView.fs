@@ -69,7 +69,7 @@ type CustomCommandDialog(?editing:CustomCommand) as this =
         save.Click.Add(fun _ ->
             let target = targetBox.Text.Trim()
             if String.IsNullOrWhiteSpace target then
-                problem.ForeColor <- if SystemInformation.HighContrast then SystemColors.WindowText elif ThemeService.currentIsDark() then Color.FromRGB(0xFF99A4) else Color.FromRGB(0xC42B1C)
+                problem.ForeColor <- (SettingsColors.current()).error
                 problem.Text <- tr Strings.MouseGestures.needTarget
             else
                 let id = editing |> Option.map(fun c -> c.id) |> Option.defaultWith(fun () -> Guid.NewGuid().ToString("N"))
@@ -104,8 +104,7 @@ type HotKeyView() =
                 note.Font <- editor.Font
                 note.ForeColor <-
                     if not editor.MessageIsError then p.muted
-                    elif System.Windows.Forms.SystemInformation.HighContrast then System.Drawing.SystemColors.WindowText
-                    elif ThemeService.currentIsDark() then System.Drawing.Color.FromRGB(0xFF99A4) else System.Drawing.Color.FromRGB(0xC42B1C)
+                    else p.error
                 if not (row.Controls.Contains note) then row.Controls.Add(note,1,1)
                 note.Visible <- true
             | _ -> note.Visible <- false)

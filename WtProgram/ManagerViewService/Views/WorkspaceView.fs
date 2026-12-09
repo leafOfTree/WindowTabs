@@ -20,16 +20,13 @@ type RestoreMark(state:RestoreState, active:bool) as this =
     member _.Active = active
     override this.OnPaint(e) =
         let p = SettingsColors.current()
-        let contrast = SystemInformation.HighContrast
-        let dark = ThemeService.currentIsDark() && not contrast
         let fill,ink =
-            if contrast then (if active then SystemColors.WindowText else SystemColors.GrayText),SystemColors.Window
-            elif not active then p.disabledText,p.background
+            if not active then p.disabledText,p.background
             else
                 match state with
-                | Restored -> if dark then Color.FromRGB(0x6CCB5F),Color.Black else Color.FromRGB(0x0F7B0F),Color.White
-                | NotFound -> if dark then Color.FromRGB(0xFCE100),Color.Black else Color.FromRGB(0x9D5D00),Color.White
-                | Failed -> if dark then Color.FromRGB(0xFF99A4),Color.Black else Color.FromRGB(0xC42B1C),Color.White
+                | Restored -> p.success,p.onStatus
+                | NotFound -> p.warning,p.onStatus
+                | Failed -> p.error,p.onStatus
         let g = e.Graphics
         g.Clear(this.BackColor)
         g.SmoothingMode <- Drawing2D.SmoothingMode.AntiAlias

@@ -11,12 +11,11 @@ type private AlertGlyph(kind:AlertKind) as this =
         this.SetStyle(ControlStyles.UserPaint ||| ControlStyles.OptimizedDoubleBuffer ||| ControlStyles.AllPaintingInWmPaint,true)
     override this.OnPaint(e) =
         let p = SettingsColors.current()
-        let dark = ThemeService.currentIsDark() && not SystemInformation.HighContrast
         let fill,ink =
             match kind with
             | AlertKind.Info -> p.accent,p.onAccent
-            | AlertKind.Warning -> if dark then Color.FromRGB(0xFCE100),Color.Black else Color.FromRGB(0x9D5D00),Color.White
-            | AlertKind.Error -> if dark then Color.FromRGB(0xFF99A4),Color.Black else Color.FromRGB(0xC42B1C),Color.White
+            | AlertKind.Warning -> p.warning,p.onStatus
+            | AlertKind.Error -> p.error,p.onStatus
         let g = e.Graphics
         g.Clear(this.BackColor)
         g.SmoothingMode <- Drawing2D.SmoothingMode.AntiAlias

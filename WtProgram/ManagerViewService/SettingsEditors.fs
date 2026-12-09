@@ -89,7 +89,7 @@ type SettingsActionButton() as this =
                     red,red,Color.White
                 else
                     let fill,border = neutral()
-                    fill,border,(if light then Color.FromRGB(0xC42B1C) else Color.FromRGB(0xFF99A4))
+                    fill,border,p.error
             // The label softens while held, the way a Windows button acknowledges the press.
             | _ -> let fill,border = neutral() in fill,border,(if pressed then p.muted else p.text)
         use fill = new SolidBrush(fillColor)
@@ -649,7 +649,6 @@ type SettingsShortcutInput() as this =
         let left = Dpi.scale 8
         let flags = TextFormatFlags.NoPrefix ||| TextFormatFlags.VerticalCenter ||| TextFormatFlags.SingleLine ||| TextFormatFlags.EndEllipsis
         let textArea x = Rectangle(x,0,max 1 (this.Width-x-Dpi.scale 8),this.Height)
-        let error = if ThemeService.currentIsDark() then Color.FromRGB(0xFF99A4) else Color.FromRGB(0xC42B1C)
         let chipsFrom start (labels:string list) =
             let height = capHeight()
             let top = (this.Height-height)/2
@@ -692,7 +691,7 @@ type SettingsShortcutInput() as this =
                 let bounds = Rectangle(left,0,max 0 (right-left),this.Height)
                 TextRenderer.DrawText(g,SettingsShortcut.sequenceText (codes()),this.Font,bounds,p.text,flags)
         match (if this.ShowsMessage then message else None) with
-        | Some(text,isError) -> TextRenderer.DrawText(g,text,this.Font,textArea (Dpi.scale 12),(if isError then error else p.muted),flags)
+        | Some(text,isError) -> TextRenderer.DrawText(g,text,this.Font,textArea (Dpi.scale 12),(if isError then p.error else p.muted),flags)
         | None when recording && sequential && takenThisTime -> sequence()
         | None when recording ->
             let held = SettingsShortcut.heldPartsWithWin (Control.ModifierKeys &&& ~~~heldAtStart) (this.AnyKey && isWinPressed())

@@ -624,7 +624,7 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
                     let color =
                         if SystemInformation.HighContrast then SystemColors.WindowText
                         elif not refused then p.muted
-                        elif ThemeService.currentIsDark() then Color.FromRGB(0xFF99A4) else Color.FromRGB(0xC42B1C)
+                        else p.error
                     let left = Dpi.scale 4
                     TextRenderer.DrawText(g,text,keyFont,Rectangle(left,0,max 0 (hintLeft-Dpi.scale 16-left),this.ClientSize.Height),color,
                                           TextFormatFlags.NoPrefix ||| TextFormatFlags.VerticalCenter ||| (if explicitSelection then TextFormatFlags.WordBreak else TextFormatFlags.SingleLine ||| TextFormatFlags.EndEllipsis))
@@ -968,8 +968,7 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
             askNote.Text <- error |> Option.defaultValue question.hint
             askNote.ForeColor <-
                 if error.IsNone then palette.muted
-                elif SystemInformation.HighContrast then SystemColors.WindowText
-                elif ThemeService.currentIsDark() then Color.FromRGB(0xFF99A4) else Color.FromRGB(0xC42B1C)
+                else palette.error
         | None -> ()
     /// Takes the value's box away and gives the keys back to the search.
     let endAsk() =

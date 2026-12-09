@@ -1139,14 +1139,23 @@ let main() =
         assertTrue (not button.IsPressed) "A disabled button looks pressed"
     do
         let mode = preferences.mode
-        use dialog = new SettingsAlertDialog(AlertKind.Info,tr Strings.Common.ok,tr Strings.General.exported,false)
+        use dialog = new SettingsAlertDialog(AlertKind.Warning,tr Strings.Common.ok,tr Strings.General.exported,false)
         dialog.StartPosition <- FormStartPosition.Manual
         dialog.Location <- Point(-20000,-20000)
         dialog.Show()
         for theme in [LightTheme;DarkTheme;LightTheme] do
             settings.updateAppearance(fun p -> {p with mode=theme})
             Application.DoEvents()
-            assertTrue (dialog.BackColor=(SettingsColors.current()).background && dialog.ForeColor=(SettingsColors.current()).text) "An open alert did not follow the theme"
+            let p = SettingsColors.current()
+            assertTrue (dialog.BackColor=p.background && dialog.ForeColor=p.text) "An open alert did not follow the theme"
+            let layout = dialog.Controls |> Seq.cast<Control> |> Seq.pick(function :? TableLayoutPanel as panel -> Some panel | _ -> None)
+            let glyph = layout.GetControlFromPosition(0,0)
+            use image = new Bitmap(glyph.Width,glyph.Height)
+            glyph.DrawToBitmap(image,Rectangle(Point.Empty,image.Size))
+            assertTrue (image.GetPixel(image.Width/3,image.Height/2).ToArgb()=p.warning.ToArgb()) "The alert did not paint the theme's warning colour"
+            if not SystemInformation.HighContrast then
+                let amber = Color.FromRGB(if theme=DarkTheme then 0xE8A33D else 0xB06A00)
+                assertTrue (p.usedGesture=amber && p.usedGesture<>p.warning) "Used gestures lost their distinct amber colour"
         dialog.Close()
         settings.updateAppearance(fun p -> {p with mode=mode})
     // App rules: a choice made for an app outlasts a change of the default for new apps.

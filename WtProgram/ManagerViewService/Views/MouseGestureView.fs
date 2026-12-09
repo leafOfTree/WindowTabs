@@ -12,19 +12,12 @@ module GestureUi =
             if appScope then Strings.MouseGestures.appGesturesOff else Strings.MouseGestures.everywhereOff
         elif appScope && inherits then Strings.MouseGestures.noOwnGestures
         else Strings.MouseGestures.noGesturesAdded
-    /// "Overrides" and a gesture taken in this app: orange, which reads on light and dark alike.
     let drawCheck (g:Graphics) (color:Color) right top =
         let state = g.Save()
         g.SmoothingMode <- SmoothingMode.AntiAlias
         use pen = new Pen(color,float32(Dpi.scale 2),StartCap=LineCap.Round,EndCap=LineCap.Round)
         g.DrawLines(pen,[|Point(right-Dpi.scale 9,top+Dpi.scale 4);Point(right-Dpi.scale 6,top+Dpi.scale 7);Point(right,top)|])
         g.Restore(state)
-    let warning() =
-        if SystemInformation.HighContrast then SystemColors.Highlight
-        elif ThemeService.currentIsDark() then Color.FromRGB(0xE8A33D) else Color.FromRGB(0xB06A00)
-    let error() =
-        if SystemInformation.HighContrast then SystemColors.WindowText
-        elif ThemeService.currentIsDark() then Color.FromRGB(0xFF99A4) else Color.FromRGB(0xC42B1C)
     /// The gesture cells' ground, a step off the page's.
     let cellFill (p:SettingsPalette) =
         if SystemInformation.HighContrast then p.surface
@@ -43,7 +36,7 @@ module GestureUi =
             match index with
             | CommandIndex -> Color.FromArgb(36,p.accent),p.accentText
             | ShortcutIndex -> Color.FromArgb(24,p.text),p.text
-            | _ -> let tint = warning() in Color.FromArgb(36,tint),tint
+            | _ -> Color.FromArgb(36,p.programAction),p.programAction
     let drawActionGlyph index (g:Graphics) (bounds:Rectangle) (color:Color) =
         let state = g.Save()
         g.SmoothingMode <- SmoothingMode.AntiAlias
@@ -551,8 +544,8 @@ type GestureGrid(scope:string option, table:MouseGestureTable) as this =
         let contrast = SystemInformation.HighContrast
         let tileFill own =
             if not own then GestureUi.cellFill p
-            elif contrast then SystemColors.Highlight
-            else Theme.blend 0.16 (GestureUi.warning()) (GestureUi.cellFill p)
+            elif contrast then p.usedGesture
+            else Theme.blend 0.16 p.usedGesture (GestureUi.cellFill p)
         let drawTile (rect:RectangleF) fillColor inherited ink =
             use shape = SettingsShapes.rounded rect (min (SettingsShapes.controlRadius()) (rect.Width/6.f))
             use fill = new SolidBrush(fillColor:Color)
@@ -835,7 +828,7 @@ type FreehandEditor(width:int, existing:GestureBinding list, editing:GestureBind
                     override button.OnPaint(e) =
                         let palette = SettingsColors.current()
                         e.Graphics.Clear(GestureUi.cellFill palette)
-                        TextRenderer.DrawText(e.Graphics,"⚠",button.Font,button.ClientRectangle,GestureUi.warning(),
+                        TextRenderer.DrawText(e.Graphics,"⚠",button.Font,button.ClientRectangle,palette.warning,
                                               TextFormatFlags.HorizontalCenter ||| TextFormatFlags.VerticalCenter ||| TextFormatFlags.NoPadding)
                         if button.Focused && button.ShowFocusCues then ControlPaint.DrawFocusRectangle(e.Graphics,button.ClientRectangle) }
             badge.Name <- "freehand-record-comparison-warning"
@@ -1002,10 +995,8 @@ type FreehandEditor(width:int, existing:GestureBinding list, editing:GestureBind
         status.FontChanged.Add(fun _ -> fitStatus())
         fitStatus()
         status.Paint.Add(fun e ->
-            let color =
-                if SystemInformation.HighContrast then SystemColors.WindowText
-                elif practiceMatched then Color.FromRGB(if ThemeService.currentIsDark() then 0x79D68C else 0x18763B)
-                else Color.FromRGB(if ThemeService.currentIsDark() then 0xF4CE46 else 0x826400)
+            let p = SettingsColors.current()
+            let color = if practiceMatched then p.success else p.warning
             if practiceMatched then
                 GestureUi.drawCheck e.Graphics color (Dpi.scale 12) ((status.Font.Height-Dpi.scale 7)/2)
             else
@@ -1152,7 +1143,7 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
         let words = tr (Strings.MouseGestures.drawn gesture)
         match own |> List.tryFind(fun binding -> binding.gesture=gesture) with
         | Some binding ->
-            caption.ForeColor <- GestureUi.warning()
+            caption.ForeColor <- (SettingsColors.current()).warning
             caption.Text <- words+"  ·  "+tr (Strings.MouseGestures.replaces (Commands.gestureAction binding))
         | None ->
             caption.ForeColor <- (SettingsColors.current()).text
@@ -1219,7 +1210,7 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
             caption.Visible <- not onScreen && not free
             if keyMode.Checked then
                 caption.Text <- keyCaption()
-                caption.ForeColor <- GestureUi.warning()
+                caption.ForeColor <- (SettingsColors.current()).warning
             elif directionMode.Checked then
                 match grid.Selected with Some id -> chosen id | None -> caption.Text <- ""
             problem.Text <- ""
@@ -1293,7 +1284,7 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
         keys.Changed.Add(fun _ -> problem.Text <- "")
         grid.Changed.Add chosen
         add.Click.Add(fun _ ->
-            let fail (text:LocalizedText) = problem.ForeColor <- GestureUi.error(); problem.Text <- tr text
+            let fail (text:LocalizedText) = problem.ForeColor <- (SettingsColors.current()).error; problem.Text <- tr text
             let free = freehandMode.Checked
             let samples = if free then freehand.Samples else []
             let selected =
@@ -1341,7 +1332,7 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
             add.Text <- tr (if isEditing || action.IsSome then Strings.Common.save else Strings.MouseGestures.add)
             match action with
             | Some existing when keepDraft && screen.Slot<>screenSlot ->
-                problem.ForeColor <- GestureUi.warning()
+                problem.ForeColor <- (SettingsColors.current()).warning
                 problem.Text <- tr (Strings.MouseGestures.replaces (Commands.gestureActionText existing))
             | _ -> problem.Text <- ""
         // Each picker keeps its unfinished action when the user switches trigger types.
@@ -2009,7 +2000,7 @@ type MouseGestureEditor() as this =
             if index<overrideMarks.Length then overrideMarks.[index] <- defaultArg overrideRect Rectangle.Empty
             // Two cards, the front one filled: this app's gesture laid over everything's.
             overrideRect |> Option.iter(fun r ->
-                let color = GestureUi.warning()
+                let color = p.usedGesture
                 let card = float32 r.Width*0.62f
                 use pen = new Pen(color,float32(Dpi.scaleF 1.3))
                 use back = SettingsShapes.rounded (RectangleF(float32 r.Right-card-1.0f,float32 r.Y+1.0f,card,card)) (float32(Dpi.scaleF 2.0))
@@ -2324,7 +2315,7 @@ type GestureActionDialog(title:string, ?initial:GestureAction) as this =
         targetBox.TextChanged.Add(fun _ -> problem.Text <- "")
         clear.Click.Add(fun _ -> result <- None; this.DialogResult <- DialogResult.OK)
         save.Click.Add(fun _ ->
-            let fail (text:LocalizedText) = problem.ForeColor <- GestureUi.error(); problem.Text <- tr text
+            let fail (text:LocalizedText) = problem.ForeColor <- (SettingsColors.current()).error; problem.Text <- tr text
             if kind.SelectedIndex=GestureUi.CommandIndex then
                 if command.SelectedIndex<=0 then fail Strings.MouseGestures.needCommand
                 else result <- Some(GestureCommand commands.[command.SelectedIndex-1].id); this.DialogResult <- DialogResult.OK

@@ -358,9 +358,7 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
     let looseFill = if highContrast then SystemColors.Control else tint palette.surface palette.background 0.5
     /// The bin's edge, and what lights it under a drag: the red Windows warns in, as a refusal is
     /// said in the palette, since what goes in it closes.
-    let warning =
-        if highContrast then SystemColors.WindowText
-        elif ThemeService.currentIsDark() then Color.FromRGB(0xFF99A4) else Color.FromRGB(0xC42B1C)
+    let warning = palette.error
     let tabFill = if highContrast then SystemColors.Window else palette.selection
     /// The content's colour, which the selected tab takes to join it: a tab is lit no other way.
     let contentFill = if highContrast then SystemColors.Control else palette.background
