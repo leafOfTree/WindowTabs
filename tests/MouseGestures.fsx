@@ -375,8 +375,10 @@ let table() =
     check (MouseGesturePresets.keysName [MouseGesturePresets.altLeft] ""=tr Strings.MouseGestures.back) "Alt+Left was not called Back"
     let row codes name = GestureUi.rowText (GestureKeys(codes,name))
     let program args name = GestureUi.rowText (GestureRun("shutdown.exe",args,true,name))
-    check (program "/r /t 300" ""=(None,"shutdown /r /t 300") && program "/l" "Sign out"=(None,"Sign out /l") &&
+    check (program "/r /t 60" ""=(None,"shutdown.exe /r /t 60") && program "/l" "Sign out"=(None,"Sign out /l") &&
            program "" "Shutdown"=(None,"Shutdown")) "Program rows did not display their name and configured arguments"
+    check (GestureUi.rowText (GestureRun(@"""C:\Tools\my.tool.exe""","",false,""))=(None,"my.tool.exe"))
+          "An unnamed program lost its filename extension or included its directory"
     check (row [0x0409] ""=(Some "Alt+Tab","") && row [0x0409] "Alt+Tab"=(Some "Alt+Tab","")) "Alt+Tab appeared beside its own keycap"
     check (row [0x024B;0x0243] ""=(Some "Ctrl+K, Ctrl+C","")) "A sequence repeated its keycap"
     check (row [0x0409] "Switch windows"=(Some "Alt+Tab","Switch windows")) "The keycap lost its custom name"
@@ -814,6 +816,19 @@ let triggersAndKeys() =
     check (launch hidden true=Result.Ok() && grants.Count=0) "A hidden shell fallback requested foreground permission"
 
 let main() =
+    let desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory)
+    let userPrograms = Environment.GetFolderPath(Environment.SpecialFolder.Programs)
+    use newProgram = SettingsUi.programFileDialog None
+    check (newProgram.InitialDirectory=desktop && not newProgram.DereferenceLinks &&
+           (newProgram.CustomPlaces |> Seq.exists(fun place -> place.Path=userPrograms)))
+          "Browsing for a new program lost the desktop or personal Programs shortcut, or followed the selected shortcut"
+    for target,expected in [Path.Combine(__SOURCE_DIRECTORY__,"Anki.lnk"),__SOURCE_DIRECTORY__
+                            "shutdown.exe",desktop
+                            Path.Combine(Environment.SystemDirectory,"shutdown.exe"),Environment.SystemDirectory
+                            "ms-settings:display",desktop] do
+        use edited = SettingsUi.programFileDialog (Some target)
+        check (String.Equals(edited.InitialDirectory,expected,StringComparison.OrdinalIgnoreCase))
+              (sprintf "Browsing for %s started in %s instead of %s" target edited.InitialDirectory expected)
     smoothTrail()
     shortcutBadges()
     freehandRecognition()
@@ -1020,7 +1035,7 @@ let main() =
             use dialog = new MouseGestureDialog(None,MouseGestureRules.table())
             dialog.Show()
             dialog.Choose "DR"
-            dialog.Kind.SelectedIndex <- 1
+            dialog.Kind.SelectedIndex <- GestureUi.CommandIndex
             use popup = dialog.Command.CreateDropDown().Value
             let input = ((popup.Items.[0] :?> ToolStripControlHost).Control :?> SettingsSearchBox).Controls.[0] :?> TextBox
             let list = ((popup.Items.[1] :?> ToolStripControlHost).Control :?> SettingsListFrame).List
@@ -1152,9 +1167,11 @@ let main() =
                 check ((target 1 0).Top=0 && (target 0 1).Left=0 && (target 2 1).Right=monitor.ClientSize.Width &&
                        (target 1 2).Bottom=monitor.ClientSize.Height && (target 1 0).Kind=SettingsButtonKind.Standard)
                       "Unselected targets did not sit on their screen edges as filled buttons"
+                check (d.Kind.SelectedIndex = -1 && not d.Keys.Visible) "A new screen action preselected a shortcut"
+                d.Kind.SelectedIndex <- GestureUi.ShortcutIndex
                 let captions = (d.Keys.Parent :?> TableLayoutPanel)
-                for labelRow in [0;2] do
-                    let label = captions.GetControlFromPosition(0,labelRow)
+                for column in [0;1] do
+                    let label = captions.GetControlFromPosition(column,1)
                     check label.Visible "A shortcut field caption disappeared before selecting a screen position"
                 check (d.Kind.Visible && d.Keys.Visible && d.AddButton.Visible && d.Kind.Enabled && d.Keys.Enabled && d.AddButton.Enabled && not (field d "screen-middle-click").Visible)
                       "The screen editor must allow editing the action before choosing a position"
@@ -1192,6 +1209,7 @@ let main() =
                 stable()
                 d.Keys.Sequence <- []
                 d.NameBox.Text <- ""
+                d.Kind.SelectedIndex <- -1
                 radio d "screen-edge"
                 stable()
                 click d "screen-target-0-1"
@@ -1201,11 +1219,12 @@ let main() =
                 let actionTitle = d.Kind.Parent.Controls |> Seq.cast<Control> |> Seq.find(fun c -> c :? Label && c.Text=tr Strings.MouseGestures.action)
                 check (gap (field d "screen-middle-click") actionTitle >= Dpi.scale 50)
                       "The screen input choices crowded the Action heading"
-                check (d.Kind.SelectedIndex=2 && d.Controls.Find("remove-screen-action",true).Length=0) "Picking a configured edge did not load its program"
+                check (d.Kind.SelectedIndex=GestureUi.ProgramIndex && d.Controls.Find("remove-screen-action",true).Length=0) "Picking a configured edge did not load its program"
                 stable()
                 radio d "screen-scroll-down"
                 stable()
-                check (d.Kind.SelectedIndex=0) "Changing direction kept the other direction's binding"
+                check (d.Kind.SelectedIndex = -1 && d.Kind.Text=tr Strings.MouseGestures.chooseAction) "An unbound direction did not return to the action prompt"
+                d.Kind.SelectedIndex <- GestureUi.ShortcutIndex
                 d.Keys.Sequence <- [0x250]
                 click d "screen-target-0-1"
                 check (d.Keys.Sequence=[0x250]) "Clicking the selected edge discarded the edited action"
@@ -1224,6 +1243,18 @@ let main() =
             check (downRow.AccessibleName.Contains(SettingsShortcut.sequenceText [0x250])) "The screen row lost its shortcut description"
             use rowImage = new Bitmap(upRow.Width,upRow.Height)
             upRow.DrawToBitmap(rowImage,upRow.ClientRectangle)
+            let iconLeft = snd editor.Columns
+            let iconSide = Dpi.scale 16
+            let iconTop = (upRow.Height-iconSide)/2
+            let iconGround = rowImage.GetPixel(iconLeft-1,iconTop).ToArgb()
+            let iconInk x y = rowImage.GetPixel(iconLeft+x,iconTop+y).ToArgb()<>iconGround
+            check (seq { for x in 0..iconSide-1 do for y in 0..iconSide-1 -> iconInk x y } |> Seq.exists id)
+                  "The saved program row did not draw its target icon before the name"
+            let inkRows = [for y in 0..iconSide-1 do if [0..iconSide-1] |> List.exists(fun x -> iconInk x y) then yield y]
+            check (abs(List.head inkRows - (iconSide-1-List.last inkRows)) <= 1)
+                  "The generic program icon was not vertically centered beside the action name"
+            check ([0..iconSide-1] |> List.forall(fun y -> not (iconInk (iconSide+Dpi.scale 2) y)))
+                  "The program name was painted over its target icon"
             let cellTop = (upRow.Height-Dpi.scale 40)/2
             let inkAt x y = rowImage.GetPixel(Dpi.scale 8+Dpi.scale x,cellTop+y).ToArgb()
             let ground = inkAt 10 (Dpi.scale 13)
@@ -1237,6 +1268,7 @@ let main() =
                 radio d "screen-scroll-down"
                 radio d "screen-middle-click"
                 check (d.Keys.Sequence.IsEmpty) "Middle click inherited the scroll-down shortcut"
+                d.Kind.SelectedIndex <- GestureUi.ShortcutIndex
                 d.Keys.Sequence <- [0x251]
                 d.AddButton.PerformClick())
             let middleSlot = EdgeInput(EdgeLeft,MiddleClick)
@@ -1259,6 +1291,7 @@ let main() =
                 check (d.Keys.Sequence=[0x250]) "The main list did not open the configured wheel direction"
                 ())
             interactScreen (fun d ->
+                d.Kind.SelectedIndex <- GestureUi.ShortcutIndex
                 d.Keys.Sequence <- [0x252]
                 d.NameBox.Text <- "New shortcut"
                 click d "screen-target-0-1"
@@ -1310,11 +1343,13 @@ let main() =
                       "The dedicated global shortcut opened the pointer picker"
                 radio d "screen-hot-corner"
                 click d "screen-target-2-2"
+                d.Kind.SelectedIndex <- GestureUi.ShortcutIndex
                 d.Keys.Sequence <- [0x251]
                 let actionBounds() =
                     [d.Kind :> Control;d.Keys;d.NameBox] |> List.map(fun c -> c.RectangleToScreen(c.ClientRectangle))
                 let screenBounds = actionBounds()
                 radio d "gesture-mode-key"
+                d.Kind.SelectedIndex <- GestureUi.ShortcutIndex
                 check (actionBounds()=screenBounds) "Switching from a screen trigger to a key moved the action fields"
                 check (d.Kind.Visible && d.AddButton.Visible && d.Keys.Sequence.IsEmpty) "Screen settings leaked into the key action"
                 d.Keys.Sequence <- [0x252]
@@ -1338,7 +1373,7 @@ let main() =
                 radio d "screen-hot-corner"
                 click d "screen-target-0-0"
                 check (not (field d "screen-scroll-down").Visible) "The wheel direction appeared for a corner"
-                d.Kind.SelectedIndex <- 1
+                d.Kind.SelectedIndex <- GestureUi.CommandIndex
                 d.Command.SelectedIndex <- 1
                 render d ("mouse-gestures-screen-corner-"+name)
                 d.AddButton.PerformClick())
@@ -1351,9 +1386,9 @@ let main() =
             let cornerBefore = MouseTriggers.action (triggers()) upperLeft
             interact ((screenRow "corner-top-left").[0] :?> Button) (fun d ->
                 check ((field d "gesture-mode-screen" :?> RadioButton).Checked && (field d "gesture-mode-key").Visible &&
-                       d.Kind.SelectedIndex=1 && d.Command.SelectedIndex=1) "The corner did not reopen with its trigger and command"
+                       d.Kind.SelectedIndex=GestureUi.CommandIndex && d.Command.SelectedIndex=1) "The corner did not reopen with its trigger and command"
                 radio d "gesture-mode-key"
-                d.Kind.SelectedIndex <- 0
+                d.Kind.SelectedIndex <- GestureUi.ShortcutIndex
                 (d.CancelButton :?> Button).PerformClick()
                 check (d.DialogResult=DialogResult.Cancel && d.ScreenResult.IsNone) "Cancel committed the edited corner")
             check (cornerBefore.IsSome && MouseTriggers.action (triggers()) upperLeft=cornerBefore) "Cancel changed a global screen binding"
@@ -1362,7 +1397,7 @@ let main() =
             interact ((screenRow "corner-top-left").[0] :?> Button) (fun d ->
                 radio d "gesture-mode-key"
                 (field d "gesture-trigger-key" :?> SettingsShortcutInput).Shortcut <- code
-                check (d.Kind.SelectedIndex=1 && d.Command.SelectedIndex=1 && d.AddButton.Text=tr Strings.Common.save)
+                check (d.Kind.SelectedIndex=GestureUi.CommandIndex && d.Command.SelectedIndex=1 && d.AddButton.Text=tr Strings.Common.save)
                       "Changing a corner to a key lost its action or changed Save to Add"
                 d.AddButton.PerformClick())
             check (order()=(beforeConversion |> List.map(fun id -> if id=MouseTriggers.slotId upperLeft then keyId else id)))
@@ -1380,7 +1415,7 @@ let main() =
                 radio d "gesture-mode-screen"
                 click d "screen-target-0-1"
                 check (actionPosition()=keyPosition) "Selecting an edge moved the edited Action selector"
-                check (d.Kind.SelectedIndex=1 && d.Command.SelectedIndex=1) "An occupied edge replaced the edited command"
+                check (d.Kind.SelectedIndex=GestureUi.CommandIndex && d.Command.SelectedIndex=1) "An occupied edge replaced the edited command"
                 radio d "screen-middle-click"
                 d.AddButton.PerformClick())
             check (MouseTriggers.action (triggers()) middleSlot=cornerBefore && MouseGestureRules.table()=previousBindings)
@@ -1530,7 +1565,7 @@ let main() =
                 let byCommand = { samples=[]; gesture="DR"; action=GestureCommand command.id }
                 use changing = new MouseGestureDialog(None,{ table with everywhere=[byCommand] },byCommand)
                 check (changing.Text=tr Strings.MouseGestures.editAction && changing.AddButton.Text=tr Strings.Common.save) "Changing a gesture did not say so"
-                check (changing.Grid.Selected=Some "DR" && changing.Kind.SelectedIndex=1 && changing.Command.Text=tr command.text.caption)
+                check (changing.Grid.Selected=Some "DR" && changing.Kind.SelectedIndex=GestureUi.CommandIndex && changing.Command.Text=tr command.text.caption)
                       (sprintf "The gesture opened to change was not filled in: %A, %d, %s" changing.Grid.Selected changing.Kind.SelectedIndex changing.Command.Text)
                 let triggerCode = SettingsShortcut.encode Keys.F8
                 let mapped = { byCommand with gesture=MouseGestures.keyId triggerCode }
@@ -1542,6 +1577,7 @@ let main() =
                 let triggerTitle = (trigger.Parent :?> TableLayoutPanel).GetControlFromPosition(0,0)
                 let screenBounds (c:Control) = c.RectangleToScreen(c.ClientRectangle)
                 let inputBounds,titleBounds = screenBounds trigger,screenBounds triggerTitle
+                mapping.Kind.SelectedIndex <- GestureUi.ShortcutIndex
                 let destination = screenBounds mapping.Keys
                 check (titleBounds.Top >= (screenBounds keyRadio).Bottom+Dpi.scale 6 &&
                        titleBounds.Bottom <= inputBounds.Top-Dpi.scale 3 && titleBounds.Left=inputBounds.Left)
@@ -1549,9 +1585,9 @@ let main() =
                 check (inputBounds.Left=destination.Left && abs(inputBounds.Width-destination.Width)<=1 &&
                        abs(2*(inputBounds.Width+trigger.Margin.Right)-mapping.Kind.Width)<=2)
                       "The trigger key must align with the half-width destination shortcut"
-                check ((mapping.Keys.Parent :?> TableLayoutPanel).GetControlFromPosition(0,0).Text=tr Strings.MouseGestures.shortcutSequence)
+                check ((mapping.Keys.Parent :?> TableLayoutPanel).GetControlFromPosition(0,1).Text=tr Strings.MouseGestures.shortcutSequence)
                       "The send-shortcut field did not explain the sequence limit"
-                mapping.Kind.SelectedIndex <- 1
+                mapping.Kind.SelectedIndex <- GestureUi.CommandIndex
                 mapping.Command.SelectedIndex <- changing.Command.SelectedIndex
                 mapping.AddButton.PerformClick()
                 check (mapping.Result.IsNone && trigger.Visible && not mapping.Grid.Visible) "A key gesture without a source was saved"
@@ -1572,7 +1608,7 @@ let main() =
                 mapping.Close()
                 use editKey = new MouseGestureDialog(Some "app.exe",table,mapped)
                 let source = editKey.Controls.Find("gesture-trigger-key",true).[0] :?> SettingsShortcutInput
-                check (source.Shortcut=triggerCode && editKey.Kind.SelectedIndex=1 &&
+                check (source.Shortcut=triggerCode && editKey.Kind.SelectedIndex=GestureUi.CommandIndex &&
                        (editKey.Controls.Find("gesture-mode-key",true).[0] :?> RadioButton).Checked)
                       "Editing a key binding did not restore its source and action"
                 // The keys box is as wide from the start as three combinations need, so it and the
@@ -1605,7 +1641,7 @@ let main() =
                           (sprintf "A gesture of the app and of every app does not show both dots: %A, %A" own every)
                 let byKeys = { samples=[]; gesture="UL"; action=GestureKeys([0x254],"Find") }
                 use keyed = new MouseGestureDialog(None,{ table with everywhere=[byKeys] },byKeys)
-                check (keyed.Kind.SelectedIndex=0 && keyed.Keys.Sequence=[0x254] && keyed.NameBox.Text="Find")
+                check (keyed.Kind.SelectedIndex=GestureUi.ShortcutIndex && keyed.Keys.Sequence=[0x254] && keyed.NameBox.Text="Find")
                       (sprintf "The keys of the gesture opened to change were not filled in: %A %s" keyed.Keys.Sequence keyed.NameBox.Text)
             do
                 let table = { MouseGestures.empty with everywhere=[] }
@@ -1631,6 +1667,8 @@ let main() =
                 check (directions.Checked && not freehand.Checked && record.Grid.Visible && not pad.Visible) "The dialog did not start in direction mode"
                 check (record.Controls.Find("gesture-draw-toggle",true).Length=0) "A second gesture drawing entry point is still shown"
                 record.Choose "UR"
+                let description = record.Grid.Parent.Controls |> Seq.cast<Control> |> Seq.find(fun c -> c :? Label && c.Visible)
+                check (description.Top-record.Grid.Bottom=Dpi.scale 4) "The direction description was separated from the gesture tiles"
                 let directionActionTop = record.Kind.Top
                 check (record.Grid.Height>=record.Grid.Width/2 || record.Height<Dpi.scale 680)
                       "The direction grid left the large drawing area unused"
@@ -1683,7 +1721,7 @@ let main() =
                        (work.Width<Dpi.scale 740 || boardSize.Width=Dpi.scale 640) &&
                        (work.Height<Dpi.scale 900 || boardSize.Height=Dpi.scale 320) && work.Contains(record.Bounds))
                       "The freehand editor did not fit its large recording canvas to the monitor"
-                for action in [1;2;0] do
+                for action in [GestureUi.CommandIndex;GestureUi.ProgramIndex;GestureUi.ShortcutIndex] do
                     record.Kind.SelectedIndex <- action
                     checkScrollbars()
                     check (pad.Size=boardSize && record.Kind.Width=pad.Width) "Selecting an action changed the recording canvas or misaligned its fields"
@@ -1991,26 +2029,45 @@ let main() =
             let placed() = dialog.ClientSize,dialog.PointToClient(dialog.AddButton.PointToScreen(Point.Empty))
             dialog.Choose "DR"
             pump 50
-            // A shortcut to send, the first choice, is picked as the dialog opens.
-            check (dialog.Kind.SelectedIndex=0 && dialog.Kind.Text=tr Strings.MouseGestures.sendKeys) "The dialog did not open on sending a shortcut, the first choice"
+            check (dialog.Kind.SelectedIndex = -1 && dialog.Kind.Text=tr Strings.MouseGestures.chooseAction &&
+                   not dialog.Keys.Visible && not dialog.Command.Visible)
+                  "A new action should show the action prompt without an editor"
+            dialog.AddButton.PerformClick()
+            check (dialog.Result.IsNone && dialog.DialogResult=DialogResult.None &&
+                   dialog.Controls.Find("gesture-problem",true).[0].Text=tr Strings.MouseGestures.chooseAction)
+                  "An unset action was treated as a shortcut on submission"
             let first = placed()
+            for index,caption in [0,Strings.MouseGestures.runCommand;1,Strings.MouseGestures.sendKeys;2,Strings.MouseGestures.runProgram] do
+                dialog.Kind.SelectedIndex <- index
+                check (dialog.Kind.Text=tr caption) "Unexpected action menu order"
             let glyphs = dialog.Kind.ItemGlyph.Value
             let pixels index =
                 use bitmap = new Bitmap(24,24)
                 use g = Graphics.FromImage(bitmap)
                 glyphs index g (Rectangle(0,0,24,24)) Color.White
-                [for x in 0..23 do for y in 0..23 do yield bitmap.GetPixel(x,y).A]
+                let colors = [for x in 0..23 do for y in 0..23 do yield bitmap.GetPixel(x,y)]
+                let expected = if SystemInformation.HighContrast then Color.White else snd (GestureUi.actionColors (SettingsColors.current()) index)
+                check (colors |> List.exists(fun pixel -> pixel.ToArgb()=expected.ToArgb())) "Menu glyph did not use its action row colour"
+                colors |> List.map(fun pixel -> pixel.A)
             let marks = [for index in 0..2 -> pixels index]
-            let alpha x y = marks.[1].[x*24+y]
+            let alpha x y = marks.[GestureUi.CommandIndex].[x*24+y]
             check (alpha 5 3>0uy && alpha 5 3<alpha 20 10 && alpha 20 3=0uy)
                   "The WindowTabs command icon lost its overlapping rear and front tabs"
             check (marks |> List.forall(List.exists ((<) 0uy)) && (List.distinct marks).Length=3)
                   "Action choices must have three distinct, visible icons"
+            let formBody = dialog.Kind.Parent
+            let heading = formBody.Controls |> Seq.cast<Control> |> Seq.find(fun c -> c :? Label && c.Text=tr Strings.MouseGestures.action)
+            use bodyImage = new Bitmap(formBody.Width,formBody.Height)
+            formBody.DrawToBitmap(bodyImage,formBody.ClientRectangle)
+            let lineY = heading.Top-heading.Margin.Top
+            for x in [dialog.Kind.Left;dialog.Kind.Left+dialog.Kind.Width/2;dialog.Kind.Right-1] do
+                check (bodyImage.GetPixel(x,lineY).ToArgb()=(SettingsColors.current()).border.ToArgb())
+                      "The divider above Action did not span the action field in the theme border colour"
             let actionTop = dialog.Kind.Top
-            dialog.Kind.SelectedIndex <- 1
+            dialog.Kind.SelectedIndex <- GestureUi.CommandIndex
             pump 50
             check (placed()=first && dialog.Kind.Top=actionTop) "Switching to a command moved the dialog controls"
-            dialog.Kind.SelectedIndex <- 2
+            dialog.Kind.SelectedIndex <- GestureUi.ProgramIndex
             pump 50
             check (placed()=first && dialog.Kind.Top=actionTop) "Switching to a program moved the dialog controls"
             let rec visibleChildren (parent:Control) = seq {
@@ -2023,7 +2080,50 @@ let main() =
             let target = bounds (field Strings.MouseGestures.programTarget).Parent
             let programName = bounds (field Strings.MouseGestures.name).Parent
             let args = bounds (field Strings.MouseGestures.programArgs).Parent
-            let browse = fields |> List.find(fun c -> c :? Button && c.Text=tr Strings.MouseGestures.browse) |> bounds
+            let picker = fields |> List.find(fun c -> c.Name="program-picker")
+            let browse = bounds picker
+            let choose = picker.Controls.[0] :?> Button
+            let more = picker.Controls.[1] :?> SettingsCombo
+            check (choose.Text=tr Strings.MouseGestures.chooseApp && more.ItemText(0)=tr Strings.MouseGestures.browseFile &&
+                   more.Left-choose.Right=Dpi.scale 6) "The program picker lost its app or file entry point"
+            let installed = Shell.installedApplications()
+            if installed.Length>0 then
+                choose.PerformClick()
+                let menu = choose.Controls.[0] :?> SettingsCombo
+                check (menu.SearchCue=Some(tr Strings.AppRules.findApplication)) "The installed app menu did not offer search"
+                let caption = menu.ItemText(0)
+                menu.Choose(0)
+                let launchTarget = (field Strings.MouseGestures.programTarget).Text
+                check ((field Strings.MouseGestures.name).Text=caption && Array.contains (caption,launchTarget) installed)
+                      "Selecting an installed app did not fill its target and display name"
+                let targetField = field Strings.MouseGestures.programTarget
+                let friendly = targetField.Parent.Controls.["program-app-name"]
+                for packaged in [false;true] do
+                    installed |> Array.tryFindIndex(fun (_,path) -> path.StartsWith(@"shell:AppsFolder\")=packaged)
+                    |> Option.iter(fun index ->
+                        let title,path = installed.[index]
+                        use image = new Bitmap(16,16)
+                        use graphics = Graphics.FromImage(image)
+                        menu.ItemGlyph.Value index graphics (Rectangle(0,0,16,16)) Color.White
+                        check (seq { for x in 0..15 do for y in 0..15 -> image.GetPixel(x,y).A } |> Seq.exists ((<) 0uy))
+                              "The installed app icon was blank"
+                        menu.Choose(index)
+                        choose.Focus() |> ignore
+                        check (targetField.Text=path && friendly.Visible=packaged &&
+                               (not packaged || friendly.Text=title))
+                              "The app target did not retain its launch path and display its Shell name"
+                        let frame = targetField.Parent
+                        let side = Dpi.scale 16
+                        check (targetField.Left>=Dpi.scale 12+side && friendly.Bounds=targetField.Bounds)
+                              "The selected program text overlapped its icon"
+                        use preview = new Bitmap(frame.Width,frame.Height)
+                        frame.DrawToBitmap(preview,frame.ClientRectangle)
+                        let background = preview.GetPixel(Dpi.scale 12-1,frame.Height/2)
+                        let pixel x y = preview.GetPixel(Dpi.scale 12+x,(frame.Height-side)/2+y)
+                        check (seq { for x in 0..side-1 do for y in 0..side-1 -> pixel x y } |> Seq.exists ((<>) background))
+                              "The selected app icon was blank"
+                        targetField.Focus() |> ignore
+                        check (not friendly.Visible && targetField.Text=path) "The raw target was unavailable for editing")
             let toggle = fields |> List.find(fun c -> c :? SettingsToggle && c.AccessibleName=tr Strings.MouseGestures.runHidden)
             let help = fields |> List.find(fun c -> c :? SettingsHelpButton && c.Parent=toggle.Parent)
             check (target.Right<=browse.Left && target.Bottom<=programName.Top && programName.Bottom<=args.Top &&
@@ -2033,6 +2133,11 @@ let main() =
             check (help.AccessibleDescription=tr Strings.MouseGestures.runHiddenHelp && toggle.AccessibleDescription=help.AccessibleDescription)
                   "Run hidden did not explain the startup window beside the switch"
             let programPicker = dialog.Controls.Find("gesture-program-presets",true).[0] :?> SettingsCombo
+            let presetBounds = bounds programPicker
+            let title = fields |> List.find(fun c -> c :? Label && c.Text=tr Strings.MouseGestures.programTarget) |> bounds
+            check (presetBounds.Right=browse.Right && presetBounds.Bottom<=target.Top &&
+                   title.Right<=presetBounds.Left && title.Top<presetBounds.Bottom && title.Bottom>presetBounds.Top)
+                  "The Windows command picker did not line up with the program heading above Browse"
             do
                 use popup = programPicker.CreateDropDown().Value
                 let search = ((popup.Items.[0] :?> ToolStripControlHost).Control :?> SettingsSearchBox).Controls.[0] :?> TextBox
@@ -2062,6 +2167,15 @@ let main() =
             selectProgram "notepad.exe" ""
             selectProgram "mstsc.exe" ""
             selectProgram "ms-settings:startupapps" ""
+            let programTarget = field Strings.MouseGestures.programTarget
+            let displayName = field Strings.MouseGestures.name
+            programTarget.Text <- @"C:\Apps\Vivaldi.lnk"
+            check (displayName.Text="Vivaldi") "Changing the target kept a preset's generated name"
+            programTarget.Text <- @"C:\Apps\GitHub Copilot.lnk"
+            check (displayName.Text="GitHub Copilot") "Changing the target kept the previous shortcut's generated name"
+            displayName.Text <- "My assistant"
+            programTarget.Text <- @"C:\Apps\Assistant.exe"
+            check (displayName.Text="My assistant") "Changing the target overwrote a custom name"
             render dialog ("mouse-gestures-run-program-"+name)
             let label = toggle.Parent.Controls |> Seq.cast<Control> |> Seq.find(fun c -> c :? Label)
             for control in [toggle;label;help] do
@@ -2069,11 +2183,11 @@ let main() =
                 let popup = Application.OpenForms |> Seq.cast<Form> |> Seq.tryFind(fun f -> f.GetType().Name="SettingsHelpPopup" && f.Visible)
                 check (popup.IsSome=(control=help)) "Only the Run hidden info icon should show the hint"
                 popup |> Option.iter(fun window -> window.Hide())
-            dialog.Kind.SelectedIndex <- 1
+            dialog.Kind.SelectedIndex <- GestureUi.CommandIndex
             pump 50
             render dialog ("mouse-gestures-dialog-command-"+name)
             dialog.Choose "RL"
-            dialog.Kind.SelectedIndex <- 0
+            dialog.Kind.SelectedIndex <- GestureUi.ShortcutIndex
             pump 50
             check (placed()=first) (sprintf "Another gesture moved the dialog from %A to %A" first (placed()))
             check (TextRenderer.MeasureText(tr Strings.MouseGestures.runCommand,dialog.Kind.Font).Width+Dpi.scale 60<=dialog.Kind.Width) "The kind list cuts its choices short"
@@ -2213,14 +2327,14 @@ let main() =
                 check (list.Items.Count=all) "Clearing the search did not bring every command back"
             let checkShortcutLayout (picker:SettingsCombo) (popup:ToolStripDropDown) =
                 let row = picker.Parent :?> TableLayoutPanel
-                let keys,nameField = row.GetControlFromPosition(0,1),row.GetControlFromPosition(0,3)
-                let nameLabel = row.GetControlFromPosition(0,2)
-                check (row.GetControlFromPosition(1,1)=picker && picker.Left>keys.Right &&
-                       abs((2*keys.Top+keys.Height)-(2*picker.Top+picker.Height))<=1)
-                      "Quick add did not sit beside the shortcut recorder"
-                check (nameLabel.Top>=keys.Bottom && nameLabel.Bottom<=nameField.Top &&
-                       keys.Left=nameField.Left && keys.Width=nameField.Width)
-                      "The shortcut name did not line up below the recorder"
+                let keys,nameField = row.GetControlFromPosition(0,2),row.GetControlFromPosition(1,2)
+                let keysLabel,nameLabel = row.GetControlFromPosition(0,1),row.GetControlFromPosition(1,1)
+                check (row.GetColumnSpan(picker)=2 && picker.Right=nameField.Right &&
+                       picker.Bottom<=min keysLabel.Top nameLabel.Top)
+                      "Quick add did not occupy its own right-aligned row above the labels"
+                check (keysLabel.Left=keys.Left && nameLabel.Left=nameField.Left && keysLabel.Top=nameLabel.Top &&
+                       keys.Top=nameField.Top && keys.Right<nameField.Left && abs(keys.Width-nameField.Width)<=1)
+                      "The shortcut recorder and name did not share equal columns under their labels"
                 let area = Screen.FromControl(row).WorkingArea
                 let anchor = picker.RectangleToScreen(picker.ClientRectangle)
                 let room = max (anchor.Top-area.Top) (area.Bottom-anchor.Bottom)-Dpi.scale 4
@@ -2336,7 +2450,7 @@ let main() =
                       "The catalogue selected the wrong shortcut or name"
             for index,code,caption in [3,0x1154,Strings.WindowsShortcuts.screenOcr;14,0x1826,Strings.WindowsShortcuts.maximizeWindow;15,0x1828,Strings.WindowsShortcuts.restoreOrMinimize] do
                 presets.Choose(index)
-                check (dialog.Kind.SelectedIndex=0 && dialog.Keys.Sequence=[code] && dialog.NameBox.Text=tr caption)
+                check (dialog.Kind.SelectedIndex=GestureUi.ShortcutIndex && dialog.Keys.Sequence=[code] && dialog.NameBox.Text=tr caption)
                       "Choosing a Windows shortcut did not fill its expected chord and name"
             dialog.NameBox.Clear()
             presets.Choose(2)

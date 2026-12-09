@@ -11651,7 +11651,10 @@ module Strings =
         let runHiddenHelp = { (Localization.literal "Use this for background scripts to hide their console window. Leave it off for apps you want to see and interact with.") with
                                 zh="运行后台脚本时可开启，避免弹出命令行窗口。需要显示窗口并操作的应用请保持关闭。" }
         // TODO(l10n)
-        let browse = { (Localization.literal "Browse…") with zh="浏览…"; ja="参照…"; ar="استعراض…"; ko="찾아보기…" }
+        // TODO(l10n)
+        let chooseApp = { (Localization.literal "Choose app") with zh="选择应用"; zhHant="選擇應用程式" }
+        let browseFile = { (Localization.literal "Browse file…") with zh="浏览文件…"; zhHant="瀏覽檔案…" }
+        let noInstalledApps = { (Localization.literal "No apps found. Use Browse file… to choose a file.") with zh="没有找到应用，请使用「浏览文件…」选择文件。" }
         // TODO(l10n)
         let chooseProgram = { (Localization.literal "Choose a program") with zh="选择程序"; ja="プログラムを選択"; ar="اختر برنامجًا"; ko="프로그램 선택" }
         // TODO(l10n)
@@ -11760,7 +11763,7 @@ module Strings =
         // TODO(l10n)
         let cornerBottomRight = { (Localization.literal "Bottom-right corner") with zh="右下角"; ja="右下隅"; ar="الزاوية السفلية اليمنى"; ko="오른쪽 아래 모서리" }
         // TODO(l10n)
-        let chooseAction = { (Localization.literal "Choose action") with zh="选择动作"; ja="動作を選択"; ar="اختر إجراءً"; ko="동작 선택" }
+        let chooseAction = { (Localization.literal "Choose an action") with zh="请选择动作"; zhHant="請選擇動作"; ja="動作を選択"; ar="اختر إجراءً"; ko="동작 선택" }
         // TODO(l10n)
         let noAction = { (Localization.literal "None") with zh="无"; ja="なし"; ar="لا شيء"; ko="없음" }
         // TODO(l10n)

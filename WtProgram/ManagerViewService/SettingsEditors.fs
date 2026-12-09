@@ -237,7 +237,9 @@ type SettingsTextInput(editor:Control) as this =
         editor.SizeChanged.Add(fun _ -> this.PerformLayout())
         editor.HandleCreated.Add(fun _ -> this.PerformLayout())
         this.Layout.Add(fun _ ->
-            editor.SetBounds(Dpi.scale 12,max 0 ((this.Height-editor.Height)/2),max 1 (this.Width-Dpi.scale 24),editor.Height))
+            editor.SetBounds(Dpi.scale 12+this.LeadingSpace,max 0 ((this.Height-editor.Height)/2),
+                             max 1 (this.Width-Dpi.scale 24-this.LeadingSpace),editor.Height))
+    member val LeadingSpace = 0 with get,set
     /// A press on the frame round the text lands in the text, as on a native box's own margin:
     /// it takes the focus, the caret goes to the nearest place and shows at once, and a drag
     /// selects from there. Missed, the press left the caret mid-blink, hidden for a moment.

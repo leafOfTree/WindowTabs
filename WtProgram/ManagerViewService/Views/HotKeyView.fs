@@ -11,17 +11,18 @@ type CustomCommandDialog(?editing:CustomCommand) as this =
     let label text = new Label(Text=text,AutoSize=true,UseMnemonic=false,Tag="muted",Margin=Padding(0,Dpi.scale 8,0,Dpi.scale 4))
     let width = Dpi.scale 420
     let targetBox = new TextBox(Font=SettingsUi.bodyFont(),AccessibleName=tr Strings.MouseGestures.programTarget)
-    let targetInput = new SettingsTextInput(targetBox,Width=width-Dpi.scale 92)
-    let browse = SettingsUi.button (tr Strings.MouseGestures.browse)
+    let targetInput = SettingsUi.programTargetInput (width-Dpi.scale 92) targetBox
     let argsBox = new TextBox(Font=SettingsUi.bodyFont(),AccessibleName=tr Strings.MouseGestures.programArgs)
     let argsInput = new SettingsTextInput(argsBox,Width=width)
     let nameBox = new TextBox(Font=SettingsUi.bodyFont(),AccessibleName=tr Strings.MouseGestures.name)
+    let browse = SettingsUi.programPicker editing.IsSome targetBox nameBox
     let nameInput = new SettingsTextInput(nameBox,Width=width)
     let hiddenRow,hiddenToggle = SettingsUi.runHiddenRow()
     let problem = new Label(AutoSize=false,UseMnemonic=false,Margin=Padding(0,Dpi.scale 8,0,0))
     let save = SettingsUi.button (tr (if editing.IsSome then Strings.Common.save else Strings.MouseGestures.add))
     let cancel = SettingsUi.button (tr Strings.Common.cancel)
     do
+        SettingsUi.followProgramName targetBox nameBox
         this.Text <- tr (if editing.IsSome then Strings.MouseGestures.editCustomCommand else Strings.MouseGestures.addCustomCommand)
         this.Font <- SettingsUi.bodyFont()
         this.FormBorderStyle <- FormBorderStyle.FixedDialog
@@ -67,12 +68,6 @@ type CustomCommandDialog(?editing:CustomCommand) as this =
             nameBox.Text <- c.name
             hiddenToggle.Checked <- c.hidden)
         targetBox.TextChanged.Add(fun _ -> problem.Text <- "")
-        browse.Click.Add(fun _ ->
-            use picker = new OpenFileDialog(Title=tr Strings.MouseGestures.chooseProgram,Filter=Localization.plain Strings.MouseGestures.executableFiles,CheckFileExists=true)
-            if picker.ShowDialog(this)=DialogResult.OK then
-                targetBox.Text <- picker.FileName
-                if String.IsNullOrWhiteSpace nameBox.Text then
-                    nameBox.Text <- IO.Path.GetFileNameWithoutExtension picker.FileName)
         save.Click.Add(fun _ ->
             let target = targetBox.Text.Trim()
             if String.IsNullOrWhiteSpace target then

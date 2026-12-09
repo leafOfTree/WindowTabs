@@ -1747,7 +1747,7 @@ type SettingsCombo(items:string[]) as this =
             elif this.Borderless then p.accentText
             else p.text
         // The borderless picker names an action even while it shows its prompt.
-        let label = if this.Enabled && not this.Borderless && this.PromptFirst && selected<=0 then p.muted else foreground
+        let label = if this.Enabled && not this.Borderless && (selected<0 || (this.PromptFirst && selected=0)) then p.muted else foreground
         let offset = drawDot graphics this.ClientRectangle selected label
         let left = (if this.Borderless then Dpi.scale 2 else Dpi.scale 12)+offset
         TextRenderer.DrawText(graphics,this.Text,this.Font,Rectangle(left,0,this.Width-left-Dpi.scale 28,this.Height),label,
