@@ -1214,6 +1214,8 @@ let main() =
             check (MouseTriggers.action (triggers()) leftUp=Some savedUp && MouseTriggers.action (triggers()) leftDown=Some(GestureKeys([0x250],"")))
                   "Saving one wheel direction changed the other"
             let upRow,downRow = (screenRow "edge-left-up").[0],(screenRow "edge-left-down").[0]
+            check (upRow.AccessibleName.Contains(tr Strings.MouseGestures.runKind) && downRow.AccessibleName.Contains(tr Strings.MouseGestures.keysKind))
+                  "Icon-only action types were not named for assistive technology"
             check (upRow.AccessibleName.EndsWith("Tool --test")) "The screen action description omitted the program arguments"
             check (upRow.AccessibleDescription=tr Strings.MouseGestures.runHidden && downRow.AccessibleDescription<>upRow.AccessibleDescription)
                   "The hidden program indicator was missing or also applied to a shortcut"
@@ -1999,6 +2001,9 @@ let main() =
                 glyphs index g (Rectangle(0,0,24,24)) Color.White
                 [for x in 0..23 do for y in 0..23 do yield bitmap.GetPixel(x,y).A]
             let marks = [for index in 0..2 -> pixels index]
+            let alpha x y = marks.[1].[x*24+y]
+            check (alpha 5 3>0uy && alpha 5 3<alpha 20 10 && alpha 20 3=0uy)
+                  "The WindowTabs command icon lost its overlapping rear and front tabs"
             check (marks |> List.forall(List.exists ((<) 0uy)) && (List.distinct marks).Length=3)
                   "Action choices must have three distinct, visible icons"
             let actionTop = dialog.Kind.Top

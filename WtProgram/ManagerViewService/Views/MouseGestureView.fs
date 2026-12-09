@@ -43,9 +43,21 @@ module GestureUi =
             for x in [4;7;10] do g.DrawLine(pen,x,6,x+1,6)
             g.DrawLine(pen,4,10,12,10)
         | 1 ->
-            g.DrawRectangle(pen,1,4,14,10)
-            g.DrawLines(pen,[|Point(2,4);Point(2,2);Point(7,2);Point(8,4)|])
-            g.DrawLine(pen,1,7,15,7)
+            // The logo has two overlapping windows, with the rear tab on the left and the front tab on the right.
+            use tab = new GraphicsPath()
+            tab.AddArc(1,1,2,2,180.f,90.f)
+            tab.AddArc(4,1,2,2,270.f,90.f)
+            tab.AddLine(6,2,6,3)
+            tab.AddArc(11,3,2,2,270.f,90.f)
+            tab.AddArc(11,9,2,2,0.f,90.f)
+            tab.AddArc(1,9,2,2,90.f,90.f)
+            tab.CloseFigure()
+            use rear = new SolidBrush(Color.FromArgb(148,color))
+            use front = new SolidBrush(color)
+            g.FillPath(rear,tab)
+            use flip = new Matrix(-1.f,0.f,0.f,1.f,16.f,4.f)
+            tab.Transform(flip)
+            g.FillPath(front,tab)
         | _ ->
             g.DrawRectangle(pen,1,2,14,12)
             g.DrawLines(pen,[|Point(4,5);Point(7,8);Point(4,11)|])
@@ -1413,6 +1425,12 @@ module private GestureTableRow =
         SettingsTreeList.drawGlyph(g,glyph,Rectangle(button.X+(button.Width-side)/2,button.Y+(button.Height-side)/2,side,side),color)
     let deleteRect (row:Rectangle) = Rectangle(row.Right-m 30,row.Top+(row.Height-m 24)/2,m 24,m 24)
     let hiddenWidth = function GestureRun(_,_,true,_) -> m 22 | _ -> 0
+    let kind = function
+        | GestureKeys _ -> 0,Strings.MouseGestures.keysKind
+        | GestureCommand _ -> 1,Strings.MouseGestures.commandKind
+        | GestureRun _ -> 2,Strings.MouseGestures.runKind
+    let kindName action = tr (snd (kind action))
+    let kindRect (row:Rectangle) left = Rectangle(row.Left+left,row.Top+(row.Height-m 24)/2,m 28,m 24)
     let hiddenMark (row:Rectangle) action =
         if hiddenWidth action=0 then Rectangle.Empty
         else Rectangle((deleteRect row).Left-m 6-m 16,row.Y+(row.Height-m 16)/2,m 16,m 16)
@@ -1428,11 +1446,8 @@ module private GestureTableRow =
 
     let drawAction (g:Graphics) (p:SettingsPalette) (row:Rectangle) (actionLeft,doesLeft) execRight action =
         let body = SettingsUi.bodyFont()
-        let small = GestureUi.smallFont()
         let accent = GestureUi.accent p
-        let index,kind = match action with GestureCommand _ -> 1,Strings.MouseGestures.commandKind | GestureKeys _ -> 0,Strings.MouseGestures.keysKind | GestureRun _ -> 2,Strings.MouseGestures.runKind
-        let kindText = tr kind
-        let tag = Rectangle(row.X+actionLeft,row.Y+(row.Height-m 20)/2,GestureUi.measure kindText small+m 30,m 20)
+        let tag = kindRect row actionLeft
         // In full colour, as a label rather than a greyed control: a command in the accent,
         // WindowTabs' own; a shortcut in the text colour, as the app's; a program in warning tint.
         let tagFill,tagText =
@@ -1443,8 +1458,8 @@ module private GestureTableRow =
                 | GestureKeys _ -> Color.FromArgb(24,p.text),p.text
                 | GestureRun _ -> Color.FromArgb(36,GestureUi.warning()),GestureUi.warning()
         GestureUi.pill g tag tagFill
-        GestureUi.drawActionGlyph index g (Rectangle(tag.X+m 5,tag.Y+(tag.Height-m 14)/2,m 14,m 14)) tagText
-        GestureUi.text g kindText small (Rectangle(tag.X+m 24,tag.Y,tag.Width-m 24,tag.Height)) tagText
+        let side = m 18
+        GestureUi.drawActionGlyph (fst (kind action)) g (Rectangle(tag.X+(tag.Width-side)/2,tag.Y+(tag.Height-side)/2,side,side)) tagText
         let mutable x = row.X+doesLeft
         let mark = hiddenMark row action
         if not mark.IsEmpty then
@@ -1522,7 +1537,7 @@ type private ScreenGestureRow(slot,caption,action,columns) as this =
         this.Leave.Add(fun _ -> if not (this.ClientRectangle.Contains(this.PointToClient(Cursor.Position))) then remove.Visible <- false)
         remove.MouseLeave.Add(fun _ -> syncRemove())
         remove.Click.Add(fun _ -> ScreenGestureSettings.save slot None)
-        this.AccessibleName <- caption+"  →  "+GestureUi.rowActionName action
+        this.AccessibleName <- caption+"  →  "+GestureTableRow.kindName action+" · "+GestureUi.rowActionName action
         if GestureTableRow.hiddenWidth action>0 then this.AccessibleDescription <- tr Strings.MouseGestures.runHidden
         this.Cursor <- Cursors.Hand
     member _.Slot = slot
@@ -1540,7 +1555,9 @@ type private ScreenGestureRow(slot,caption,action,columns) as this =
         base.OnMouseMove(e)
         let cell = Rectangle(Dpi.scale 8,(this.Height-Dpi.scale 40)/2,Dpi.scale 40,Dpi.scale 40)
         let mark = GestureTableRow.hiddenMark this.ClientRectangle action
+        let kind = GestureTableRow.kindRect this.ClientRectangle (fst (columns()))
         if cell.Contains(e.Location) then hover.Show(caption,cell)
+        elif kind.Contains(e.Location) then hover.Show(GestureTableRow.kindName action,kind)
         elif mark.Contains(e.Location) then hover.Show(tr Strings.MouseGestures.runHidden,mark)
         else hover.Hide()
     override this.OnPaint(e) =
@@ -1653,16 +1670,12 @@ type MouseGestureEditor() as this =
     /// Measured over every app's rows, so the columns stay put when another app is picked, and
     /// once between layouts: a row's picture plays at many frames a second.
     let mutable widestRow = -1
-    let mutable kindWidth = 0
     let mutable sampleCountWidth = 0
     let mutable keyWidth = 0
     let countText count = "×"+string count
     let columns() =
         if widestRow<0 then
             let body = SettingsUi.bodyFont()
-            kindWidth <- [Strings.MouseGestures.commandKind;Strings.MouseGestures.keysKind;Strings.MouseGestures.runKind]
-                         |> List.map(fun caption -> GestureUi.measure (tr caption) (GestureUi.smallFont())+m 38)
-                         |> List.max
             let mono = GestureUi.monoFont()
             let current = table()
             let rows = (current.everywhere |> List.map(fun binding -> binding,false)) @ (current.apps |> List.collect(fun app -> app.bindings |> List.map(fun binding -> binding,true)))
@@ -1681,7 +1694,7 @@ type MouseGestureEditor() as this =
                     max widest (actionWidth binding.action+mark)) screenWidth
         let widest = widestRow
         let extra = max sampleCountWidth (keyWidth-m 54)
-        let details = m 62+max (m 78) kindWidth+extra
+        let details = m 62+max (m 40) (GestureUi.measure (tr Strings.MouseGestures.action) (GestureUi.smallFont())+m 12)+extra
         let spare = max 0 (this.Width-tableLeft()-details-widest-m 36-m 24)
         m 62+extra+min (m 50) (spare/3),details+min (m 120) (spare*2/3)
     let contentBottom() =
@@ -1718,7 +1731,7 @@ type MouseGestureEditor() as this =
                     | Some key -> SettingsShortcut.text key
                     | None when binding.samples.IsEmpty -> tr (Strings.MouseGestures.drawn binding.gesture)
                     | _ -> tr Strings.MouseGestures.freehand
-                trigger+"  →  "+GestureUi.rowActionName binding.action) |> Option.defaultValue ""
+                trigger+"  →  "+GestureTableRow.kindName binding.action+" · "+GestureUi.rowActionName binding.action) |> Option.defaultValue ""
     let relayout() =
         widestRow <- -1
         if scope.IsSome && (app()).IsNone then scope <- None
@@ -2055,6 +2068,7 @@ type MouseGestureEditor() as this =
                 let row = bindingRect index
                 let part =
                     if (GestureTableRow.deleteRect row).Contains(point) then "delete"
+                    elif (GestureTableRow.kindRect row (fst (columns()))).Contains(point) then "kind"
                     elif (GestureTableRow.hiddenMark row (bindings()).[index].action).Contains(point) then "hidden"
                     elif Rectangle(row.X+m 8,row.Y+(row.Height-m 40)/2,m 40,m 40).Contains(point) && (MouseGestures.tryKey (bindings()).[index].gesture).IsNone then "cell"
                     elif scope.IsSome && index<overrideMarks.Length && not overrideMarks.[index].IsEmpty && Rectangle.Inflate(overrideMarks.[index],m 4,m 4).Contains(point) && (MouseGestures.overrides (table()) (bindings()).[index]).IsSome then "override"
@@ -2077,7 +2091,7 @@ type MouseGestureEditor() as this =
             hoverItem <- item
             hoverRow <- row
             hoverPart <- part
-            this.Cursor <- if part="toggle" || part="remove" || part="delete" || part="blank" || part="item" || part="row" || part="cell" || part="hidden" then Cursors.Hand else Cursors.Default
+            this.Cursor <- if part="toggle" || part="remove" || part="delete" || part="blank" || part="item" || part="row" || part="cell" || part="kind" || part="hidden" then Cursors.Hand else Cursors.Default
             this.Invalidate()
             // Only parts whose meaning is not plain from their look: a row's bin and the drawn
             // gestures say what they are already; the bin over the table names the app it takes off.
@@ -2089,6 +2103,7 @@ type MouseGestureEditor() as this =
                               | entry -> Strings.MouseGestures.useIn (GestureUi.scopeName entry)
                     Some(tr tip,toggleRect (itemRect item))
                 | "remove" -> Some(tr (Strings.MouseGestures.removeApp (GestureUi.scopeName scope)),removeAppRect())
+                | "kind" -> Some(GestureTableRow.kindName (bindings()).[row].action,GestureTableRow.kindRect (bindingRect row) (fst (columns())))
                 | "hidden" -> Some(tr Strings.MouseGestures.runHidden,GestureTableRow.hiddenMark (bindingRect row) (bindings()).[row].action)
                 | "override" ->
                     let binding = (bindings()).[row]
@@ -2127,7 +2142,7 @@ type MouseGestureEditor() as this =
                 scope |> Option.iter(fun path -> notices.Remove path |> ignore)
                 saveBindings (fun _ -> [])
             // Anywhere else on a row opens it, filled in, to change it.
-            | "row" | "cell" | "override" | "hidden" -> this.Edit row
+            | "row" | "cell" | "kind" | "override" | "hidden" -> this.Edit row
             | _ -> ()
     /// The row's gesture in the dialog that adds one, filled in; saved where it was in the list.
     member this.Edit(row:int) =
