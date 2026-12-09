@@ -180,7 +180,8 @@ type InputManagerPlugin(msgSet:Set2<Int32>) as this =
     let hookProcDelegate = HOOKPROC(this.llHook)
     let mutable kbHook = null
     let OS = OS()
-    let keyGestures = KeyGestureCapture()
+    let keySources = KeyGestureSources()
+    let mappedModifiers = MappedModifiers()
     let keys = ShortcutKeys((fun () -> Services.dragDrop.cancelDrag()),(fun () -> this.closeEmptyPane()))
     let leader = keys.leader
     let mutable leaderGroup : GroupInfo option = None
@@ -291,51 +292,55 @@ type InputManagerPlugin(msgSet:Set2<Int32>) as this =
     member this.registerKeyboardLLHook() =
         let rawKeys = ShortcutRecording.rawKeys
         rawKeys.reset()
-        owned.Own(OS.setSingleWinEvent WinEvent.EVENT_SYSTEM_DESKTOPSWITCH (fun _ -> rawKeys.reset(); keyGestures.reset())) |> ignore
-        let resolve vk alt =
+        owned.Own(OS.setSingleWinEvent WinEvent.EVENT_SYSTEM_DESKTOPSWITCH (fun _ -> rawKeys.reset(); keySources.reset(); mappedModifiers.reset())) |> ignore
+        let resolve (data:KBDLLHOOKSTRUCT) =
+            let vk = data.vkCode
             match gestures with
             | Some input when input.HasKeyTriggers && not (ShortcutRecording.isActive()) &&
                               not (enum<System.Windows.Forms.Keys>(vk) |> SettingsShortcut.isModifier) && not (FullScreenPause.isPaused()) ->
-                let pressed key = Win32Helper.IsKeyPressed key
-                let win = pressed 0x5B || pressed 0x5C
-                let code = SettingsShortcut.encodeVk vk (pressed 0x11) alt (pressed 0x10) win
+                let ctrl,alt,shift,win = SettingsShortcut.hookModifiers data
+                let code = SettingsShortcut.encodeVk vk ctrl alt shift win
                 let hwnd = GestureTargets.foreground()
-                input.keyBinding code hwnd |> Option.map(fun binding -> binding.action,hwnd,win)
+                input.keyBinding code hwnd |> Option.map(fun binding -> binding.action,hwnd,(win || alt))
             | _ -> None
-        KeyGestureRouting.claims <- fun vk alt ->
-            match keyGestures.previous vk with Some taken -> taken | None -> (resolve vk alt).IsSome
+        KeyGestureRouting.claims <- fun data ->
+            KeyGestureRouting.accepts data &&
+            (match (keySources.capture data.flags).previous data.vkCode with
+             | Some taken -> taken
+             | None -> (resolve data).IsSome)
         kbHook <- OS.registerKeyboardLLHook <| fun(key, data) ->
             let msg = int key
             let down = msg=WindowMessages.WM_KEYDOWN || msg=WindowMessages.WM_SYSKEYDOWN
             let up = msg=WindowMessages.WM_KEYUP || msg=WindowMessages.WM_SYSKEYUP
             let capture() =
-                let alt = (data.flags &&& LlKeyboardHookFlags.LLKHF_ALTDOWN) <> 0
-                let ctrl = Win32Helper.IsKeyPressed(VirtualKeyCodes.VK_CONTROL)
-                let shift = Win32Helper.IsKeyPressed(VirtualKeyCodes.VK_SHIFT)
-                let win = Win32Helper.IsKeyPressed(int System.Windows.Forms.Keys.LWin) || Win32Helper.IsKeyPressed(int System.Windows.Forms.Keys.RWin)
+                let ctrl,alt,shift,win = SettingsShortcut.hookModifiers data
                 let taken = ShortcutRecording.tryCaptureRaw(data.vkCode,ctrl,alt,shift,win)
                 // Mask Win/Alt so releasing them does not open the Start menu or menu bar.
                 if taken && (win || alt) then AltMenuMask.send()
                 taken
             let remap() =
-                let alt = (data.flags &&& LlKeyboardHookFlags.LLKHF_ALTDOWN)<>0
-                match resolve data.vkCode alt with
+                match resolve data with
                 | None -> false
-                | Some(action,hwnd,win) ->
-                    if win || alt then AltMenuMask.send()
-                    (InvokerService.invoker :> IDispatcher).Post(fun () -> GestureActionRunner.runMapped action hwnd)
+                | Some(action,hwnd,maskMenu) ->
+                    if maskMenu then AltMenuMask.send()
+                    let fromAutoHotkey = KeyGestureRouting.hasAutoHotkeySendMarker data
+                    (InvokerService.invoker :> IDispatcher).Post(fun () -> GestureActionRunner.runMapped fromAutoHotkey action hwnd)
                     true
-            let physical = data.flags &&& LlKeyboardHookFlags.LLKHF_INJECTED=0
-            if data.dwExtraInfo = AltMenuMask.marker then None
-            elif physical && keyGestures.previous data.vkCode=Some true then
+            let canMap = KeyGestureRouting.accepts data
+            let keyGestures = keySources.capture data.flags
+            if canMap && (up || down) then mappedModifiers.observe(data.vkCode,up)
+            if data.dwExtraInfo=unativeint KeyGestureRouting.restoreModifierMarker then
+                if mappedModifiers.shouldRestore data.vkCode then None else Some 1
+            elif data.dwExtraInfo = unativeint AltMenuMask.marker || KeyGestureRouting.isRemappedKey data then None
+            elif canMap && keyGestures.previous data.vkCode=Some true then
                 keyGestures.take(data.vkCode,down,up,remap) |> ignore
                 Some 1
-            elif rawKeys.take(data.vkCode,down,up,capture) then
-                if physical && up then keyGestures.take(data.vkCode,false,true,remap) |> ignore
+            elif rawKeys.take(data.vkCode,down,up,capture,injected=(data.flags &&& LlKeyboardHookFlags.LLKHF_INJECTED<>0)) then
+                if canMap && up then keyGestures.take(data.vkCode,false,true,remap) |> ignore
                 Some 1
-            elif physical && keyGestures.take(data.vkCode,down,up,remap) then Some 1
+            elif canMap && keyGestures.take(data.vkCode,down,up,remap) then Some 1
             // A box recording keeps the rest from the app's own key handling.
-            elif ShortcutRecording.hasRawCapture() then None
+            elif ShortcutRecording.isActive() then None
             // A full-screen game keeps its keys, Ctrl+1 to 9 among them.
             elif FullScreenPause.isPaused() then None
             else
@@ -403,7 +408,7 @@ type InputManagerPlugin(msgSet:Set2<Int32>) as this =
         member _.Dispose() =
             this.cancelLeader()
             timer.Dispose()
-            KeyGestureRouting.claims <- fun _ _ -> false
+            KeyGestureRouting.claims <- fun _ -> false
             (owned :> IDisposable).Dispose()
             if mouseHook<>IntPtr.Zero then WinUserApi.UnhookWindowsHookEx(mouseHook) |> ignore
             if not (isNull kbHook) then kbHook.Dispose()

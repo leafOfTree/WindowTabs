@@ -511,8 +511,8 @@ and
             else
                 //this is the most reliable way to ensure we can set foreground, case #729
                 //does not matter what key code we send
-                WinUserApi.keybd_event(0x3A, 0, 0, 0)              
-                WinUserApi.keybd_event(0x3A, 0, SendInputConstants.KEYEVENTF_KEYUP, 0)
+                WinUserApi.keybd_event(0x3A, 0, 0, AltMenuMask.marker)
+                WinUserApi.keybd_event(0x3A, 0, SendInputConstants.KEYEVENTF_KEYUP, AltMenuMask.marker)
                 activate()
         else
             activate()

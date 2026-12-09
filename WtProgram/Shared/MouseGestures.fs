@@ -152,7 +152,14 @@ module MouseGestures =
         | Some sample ->
             let scores = ranked bindings direction sample
             let bindingsByScore = scores |> List.map(fun (distance,(binding,_)) -> distance,binding)
-            selectRanked minimum bindingsByScore,scores
+            // The similarity threshold belongs to freehand samples. A configured direction
+            // still works on its own when none of those samples qualifies.
+            let result =
+                if bindingsByScore |> List.exists(fun (distance,binding) -> not binding.samples.IsEmpty && meetsSimilarity minimum distance) then
+                    selectRanked minimum bindingsByScore
+                elif bindings |> List.exists(fun binding -> binding.samples.IsEmpty && direction=Gesture binding.gesture) then direction
+                else Unrecognized
+            result,scores
 
     let recognitionDetails minimum bindings scale points = rankStroke minimum bindings scale points (read scale points)
 
@@ -173,7 +180,7 @@ module MouseGestures =
         | Some winnerBinding ->
             let sample =
                 match scores with
-                | (_,(winner,saved))::_ when not winner.samples.IsEmpty -> Some saved
+                | (_,(winner,saved))::_ when winner.gesture=winnerBinding.gesture && not winner.samples.IsEmpty -> Some saved
                 | _ -> None
             Some(winnerBinding.gesture,binding,sample,next)
         | _ ->

@@ -835,11 +835,13 @@ module Commands =
     let find id = all |> List.tryFind(fun command -> command.id=id)
     /// Starts a program of the user's, from a shortcut, the palette or a gesture, saying why not
     /// when it cannot.
-    let runProgram (name:string) (target:string) (args:string) (hidden:bool) =
-        match CustomCommands.tryExecute target args hidden with
+    let runProgramWith launch (name:string) (target:string) (args:string) (hidden:bool) =
+        match launch target args hidden with
         | Result.Ok() -> ()
         | Result.Error message ->
             Notice.error (CustomCommands.displayName name target) (message |> Option.defaultWith(fun () -> tr Strings.MouseGestures.needTarget))
+    let runProgram = runProgramWith CustomCommands.tryExecute
+    let runProgramFromShortcut origin = runProgramWith (CustomCommands.tryExecuteFromShortcut origin)
     /// What a gesture action does, in words: the command's name, the keys', or the program's.
     let gestureActionText (action:GestureAction) =
         match action with

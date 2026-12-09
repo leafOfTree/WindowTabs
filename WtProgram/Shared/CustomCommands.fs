@@ -67,7 +67,7 @@ module CustomCommands =
     /// Runs an external program, script, folder or URI. When `hidden` is set, starts without a
     /// console window; errors are returned for the caller to report rather than thrown: the
     /// system's message, or none for a blank target, which the caller words.
-    let tryExecute (target:string) (args:string) (hidden:bool) : Result<unit,string option> =
+    let tryExecuteWith (start:ProcessStartInfo -> Process) (allowForeground:int -> bool) (target:string) (args:string) (hidden:bool) : Result<unit,string option> =
         let target = if isNull target then "" else target.Trim()
         let args = if isNull args then "" else args.Trim()
         if String.IsNullOrWhiteSpace target then Result.Error None
@@ -80,14 +80,62 @@ module CustomCommands =
                     startInfo.WindowStyle <- ProcessWindowStyle.Hidden
                 else
                     startInfo.UseShellExecute <- true
-                Process.Start(startInfo) |> ignore
+                use launched = start startInfo
+                // The shortcut runs in a background process. Pass foreground permission to
+                // the launched app before it creates its window, when Windows permits it.
+                if not hidden && not (isNull launched) then allowForeground launched.Id |> ignore
                 Result.Ok()
             with error ->
                 if hidden then
                     // Fall back to ShellExecute when the target is a shell verb or document.
                     try
                         let fallback = ProcessStartInfo(target,args,UseShellExecute=true,WindowStyle=ProcessWindowStyle.Hidden)
-                        Process.Start(fallback) |> ignore
+                        use launched = start fallback
                         Result.Ok()
                     with fallbackError -> Result.Error(Some fallbackError.Message)
                 else Result.Error(Some error.Message)
+    let tryExecute target args hidden =
+        tryExecuteWith Process.Start WinUserApi.AllowSetForegroundWindow target args hidden
+
+    /// A shortcut can start a process before it has a window. Stop watching if the user
+    /// switches away, and activate only a visible window owned by that launched process.
+    let finishShortcutLaunch foreground origin pid (mainWindow:unit -> IntPtr) =
+        if origin=IntPtr.Zero || foreground()<>origin then true
+        else
+            let hwnd = mainWindow()
+            if hwnd=IntPtr.Zero then false
+            else
+                let window = OS().windowFromHwnd hwnd
+                if Win32Helper.GetWindowProcessId(hwnd)<>pid then true
+                elif not window.isVisible || window.hasStyleEx WindowsExtendedStyles.WS_EX_NOACTIVATE then false
+                else
+                    if not window.isMinimized && foreground()=origin then window.setForeground(true)
+                    true
+
+    let mutable private launchRequest = 0
+    let tryExecuteFromShortcut origin target args hidden =
+        launchRequest <- launchRequest+1
+        let request = launchRequest
+        let onStarted pid =
+            let granted = WinUserApi.AllowSetForegroundWindow(pid)
+            if origin<>IntPtr.Zero then
+                try
+                    let child = Process.GetProcessById(pid)
+                    let timer = new Windows.Forms.Timer(Interval=100)
+                    let elapsed = Stopwatch.StartNew()
+                    let stop() =
+                        timer.Dispose()
+                        child.Dispose()
+                    timer.Tick.Add(fun _ ->
+                        try
+                            if request<>launchRequest || elapsed.ElapsedMilliseconds>=5000L || child.HasExited ||
+                               finishShortcutLaunch WinUserApi.GetForegroundWindow origin pid (fun () -> child.Refresh(); child.MainWindowHandle) then stop()
+                        with
+                        | :? InvalidOperationException | :? ComponentModel.Win32Exception -> stop())
+                    try
+                        child.Handle |> ignore // Pin this process identity before the shell's handle is released.
+                        timer.Start()
+                    with :? InvalidOperationException | :? ComponentModel.Win32Exception -> stop()
+                with :? ArgumentException -> () // A launcher may already have exited.
+            granted
+        tryExecuteWith Process.Start onStarted target args hidden

@@ -1588,7 +1588,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
     member private this.customCommands() : CustomCommand list = CustomCommands.read (Services.settings.root.["customCommands"])
 
     member private this.runCustomCommand(command:CustomCommand) =
-        Commands.runProgram command.name command.target command.args command.hidden
+        Commands.runProgramFromShortcut (GestureTargets.foreground()) command.name command.target command.args command.hidden
 
     member private this.registerCustomCommand(command:CustomCommand) =
         let key = CustomCommands.key command

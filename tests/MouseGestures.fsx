@@ -30,6 +30,26 @@ let stroke (corners:(int * int) list) wobble =
             x0+(x1-x0)*step/steps+random.Next(-wobble,wobble+1),y0+(y1-y0)*step/steps+random.Next(-wobble,wobble+1) ])
     |> fun points -> points @ [List.last corners]
 
+let shortcutBadges() =
+    let font = GestureUi.monoFont()
+    for chord in ["Alt+,";"Ctrl+Alt+Shift+PgDn";"Win+S"] do
+        let width = GestureUi.shortcutWidth chord font
+        let height = Dpi.scale 26
+        use actual = new Bitmap(width,height)
+        use reference = new Bitmap(width+80,height)
+        for image in [actual;reference] do
+            use g = Graphics.FromImage(image)
+            g.Clear(Color.Black)
+            let bounds = Rectangle(0,0,image.Width,height)
+            if image=actual then GestureUi.drawShortcut g chord font bounds Color.White
+            else
+                TextRenderer.DrawText(g,chord,font,bounds,Color.White,
+                    TextFormatFlags.NoPrefix ||| TextFormatFlags.NoPadding ||| TextFormatFlags.SingleLine |||
+                    TextFormatFlags.HorizontalCenter ||| TextFormatFlags.VerticalCenter)
+        for x in 0..width-1 do
+            for y in 0..height-1 do
+                check (actual.GetPixel(x,y)=reference.GetPixel(x+40,y)) ("Truncated shortcut badge: "+chord)
+
 let smoothTrail() =
     let segments scale (points:(int * int) list) =
         let at (x,y) = PointF(float32 x*scale,float32 y*scale)
@@ -212,11 +232,68 @@ let table() =
     check (take true true && take true false && take false false && fired=1) "A held mapped key repeated its action or leaked its release"
     check (not (take true false) && not (take true true) && not (take false true) && take true true && fired=2)
           "A key already held when the foreground changed was remapped"
-    let remap = GestureActionRunner.chordInputs [int Keys.RControlKey,true] [int Keys.A]
+    let sources = KeyGestureSources()
+    let a = int Keys.A
+    let injected = LlKeyboardHookFlags.LLKHF_INJECTED
+    let event flags extra =
+        let mutable key = KBDLLHOOKSTRUCT()
+        key.vkCode <- a
+        key.flags <- flags
+        key.dwExtraInfo <- UIntPtr(uint32 extra)
+        key
+    check (KeyGestureRouting.accepts(event 0 0) && KeyGestureRouting.accepts(event injected 0) &&
+           not (KeyGestureRouting.accepts(event injected AltMenuMask.marker)) &&
+           not (KeyGestureRouting.accepts(event (injected ||| LlKeyboardHookFlags.LLKHF_LOWER_IL_INJECTED) 0)))
+          "Key remaps must accept ordinary remapper output and skip our own or lower-integrity input"
+    let hardware,script = sources.capture 0,sources.capture injected
+    let mutable sends = 0
+    let send() = sends <- sends+1; true
+    check (not (hardware.take(a,true,false,fun () -> false)) && script.take(a,true,false,send) &&
+           not (hardware.take(a,false,true,send)) && script.take(a,true,false,send) &&
+           script.take(a,false,true,send) && sends=1)
+          "A physical A used by a remapper interfered with its simulated Ctrl+A"
+    let remap = GestureActionRunner.chordInputs false [int Keys.RControlKey,true] [int Keys.A]
     let keyEvents = remap |> Array.map(fun input -> int input.mkhi.ki.wVk,input.mkhi.ki.dwFlags)
     check (keyEvents=[|int Keys.RControlKey,3;int Keys.A,0;int Keys.A,2;int Keys.RControlKey,1|] &&
-           remap |> Array.forall(fun input -> input.mkhi.ki.dwExtraInfo=IntPtr(AltMenuMask.marker)))
+           (remap |> Array.map(fun input -> input.mkhi.ki.dwExtraInfo.ToInt32())) =
+               [|AltMenuMask.marker;AltMenuMask.marker;AltMenuMask.marker;KeyGestureRouting.restoreModifierMarker|])
           "Ctrl leaked into the destination, was not restored, or a mapped key could trigger itself"
+    let edgeTab = GestureActionRunner.isolatedChordInputs ((=) (int Keys.LControlKey)) false [int Keys.Tab]
+    check ((edgeTab |> Array.map(fun input -> int input.mkhi.ki.wVk,input.mkhi.ki.dwFlags)) =
+              [|int Keys.LControlKey,2;int Keys.Tab,0;int Keys.Tab,2;int Keys.LControlKey,0|])
+          "An edge shortcut sent Ctrl+Tab or left the held Ctrl released"
+    let winS = SettingsShortcut.encodeVk (int Keys.S) false false false true
+    let destination flags extra =
+        let fromAutoHotkey = KeyGestureRouting.hasAutoHotkeySendMarker (event flags extra)
+        GestureActionRunner.chordInputs fromAutoHotkey [] [winS]
+    let levelZero = 0xFFC3D44Du
+    let output = destination injected (int levelZero)
+    let tag = KeyGestureRouting.remappedKeyMarker
+    check (output |> Array.map(fun i -> i.mkhi.ki.dwExtraInfo) = [|IntPtr AltMenuMask.marker;tag;tag;IntPtr AltMenuMask.marker|])
+          "Both edges of the destination S must bypass the active remapper while Win passes normally"
+    check (uint32 (tag.ToInt64())=0xFFC3D44Fu && (IntPtr.Size=4 || tag.ToInt64()=int64 0xFFC3D44Fu) &&
+           not (KeyGestureRouting.accepts(event injected (int 0xFFC3D44Fu))) &&
+           KeyGestureRouting.accepts(event injected (int 0xFFC3D44Du)))
+          "Remapped output must pass through without blocking AutoHotkey's ordinary Send input"
+    for level in [1;50;100] do
+        check ((destination injected (int (levelZero - uint32 level))).[1].mkhi.ki.dwExtraInfo=tag)
+              "An AutoHotkey send level lost its compatible output"
+    for flags,extra in [injected,0; injected,1234; 0,int levelZero; injected,int (levelZero+1u); injected,int (levelZero-101u)] do
+        check ((destination flags extra).[1].mkhi.ki.dwExtraInfo=IntPtr AltMenuMask.marker)
+              "A key without an AutoHotkey Send marker got AutoHotkey-specific output"
+    if UIntPtr.Size=8 then
+        let mutable other = event injected 0
+        other.dwExtraInfo <- UIntPtr(0x100000000UL + uint64 levelZero)
+        check (not (KeyGestureRouting.hasAutoHotkeySendMarker other)) "A partial 64-bit marker matched AutoHotkey"
+    let modifiers = MappedModifiers()
+    let ctrl = int Keys.LControlKey
+    for _ in 1..3 do
+        modifiers.observe(ctrl,false)
+        check (modifiers.shouldRestore ctrl) "A Ctrl that remained held would not be restored"
+        modifiers.observe(ctrl,true)
+        check (not (modifiers.shouldRestore ctrl) && modifiers.shouldRestore (int Keys.RControlKey) &&
+               not (KeyGestureRouting.accepts(event injected KeyGestureRouting.restoreModifierMarker)))
+              "A queued restore pressed a released Ctrl again or ran another key mapping"
     // A right press is held back only where a gesture does something: with gestures for one app
     // alone, another app's right-drag reaches it.
     let one = { start with everywhere=[] }
@@ -261,6 +338,13 @@ let table() =
            MouseGestures.recognize 80 mixed.everywhere 1.0 up=Unrecognized)
           "An unrelated freehand sample hid a direction continuation or made the prefix trigger an action"
     let exact = { otherShape with samples=[(FreehandGesture.sample 1.0 up).Value] }
+    let right = { rightTurn with gesture="R" }
+    let diagonal = [0,0;100,99]
+    let withFreehand = { mixed with everywhere=[right;exact] }
+    check (MouseGestures.recognize 80 [right] 1.0 diagonal=Gesture "R" &&
+           MouseGestures.recognize 80 withFreehand.everywhere 1.0 diagonal=Gesture "R" &&
+           MouseGestures.drawingHint 80 withFreehand "" 1.0 diagonal=Some("R",Some right,None,[]))
+          "An unrelated freehand binding subjected a configured direction to the freehand threshold"
     let matching = { mixed with everywhere=[rightTurn;exact] }
     check (MouseGestures.drawingHint 80 matching "" 1.0 up=Some(exact.gesture,Some exact,Some exact.samples.Head,[rightTurn]))
           "A matching freehand preview lost its sample or hid the next direction"
@@ -416,10 +500,24 @@ let cancelling() =
     let before = setting()
     let front = GestureTargets.foreground()
     let background = if front=other.Handle then underlying.Handle else other.Handle
-    GestureActionRunner.runMapped command background
+    GestureActionRunner.runMapped false command background
     check (GestureTargets.foreground()=front && setting()=before)
           "A stale keyboard mapping ran against a different foreground window"
-    GestureActionRunner.runScreen command
+    let pid = Win32Helper.GetWindowProcessId(background)
+    let complete origin owner window = CustomCommands.finishShortcutLaunch WinUserApi.GetForegroundWindow origin owner (fun () -> window)
+    use loading = new Form(ShowInTaskbar=false)
+    let waiting origin = CustomCommands.finishShortcutLaunch (fun () -> other.Handle) origin pid (fun () -> loading.Handle)
+    check (not (waiting other.Handle) && waiting underlying.Handle)
+          "Shortcut launch should wait through an invisible startup window unless foreground ownership changes"
+    if front<>IntPtr.Zero then
+        check (not (complete front pid IntPtr.Zero)) "Shortcut activation stopped before the program had a window"
+        check (complete front -1 background && GestureTargets.foreground()=front) "A shortcut activated another process's window"
+        check (complete background pid background && GestureTargets.foreground()=front) "A delayed shortcut launch took focus after a window switch"
+        check (complete front pid background && GestureTargets.foreground()=background) "The launched window did not receive foreground activation"
+        OS().windowFromHwnd(front).setForeground(true)
+    GestureActionRunner.runScreen command background
+    check (setting()=before) "An edge action followed focus to a different window while queued"
+    GestureActionRunner.runScreen command front
     check (setting()<>before) "A screen action lost its foreground dispatch"
     Services.settings.setValue("showGestureTrail",box before)
     let start = underlying.PointToScreen(Point(75,65))
@@ -674,6 +772,12 @@ let triggersAndKeys() =
     for _ in 1..3 do keys.take(s,true,false,counting) |> ignore
     check (offered=1) (sprintf "A held key was recorded %d times" offered)
     check (keys.take(s,false,true,counting)) "The release of a held taken key reached Windows"
+    // A remapper can synthesize the same main key while its physical source stays down.
+    check (not (keys.take(s,true,false,(fun () -> false))) &&
+           keys.take(s,true,false,counting,injected=true) &&
+           not (keys.take(s,false,true,counting)) && keys.HasHeldKeys &&
+           keys.take(s,false,true,counting,injected=true) && not keys.HasHeldKeys)
+          "Physical release stole ownership of a remapped key while recording"
     // A release that never came, as across a locked screen, does not take the next one.
     keys.take(s,true,false,counting) |> ignore
     ShortcutRecording.releaseRawCapture token
@@ -686,9 +790,25 @@ let triggersAndKeys() =
     let ids() = CustomCommands.read handWritten |> List.map(fun c -> c.id)
     check (ids()=ids() && (ids() |> List.distinct |> List.length)=2) (sprintf "Custom commands without ids read back as %A, then %A" (ids()) (ids()))
     check (CustomCommands.tryExecute "  " "" false=Result.Error None) "A blank target was not reported for the caller to word"
+    // A shell link may start a process, reuse one, or need a shell fallback when hidden.
+    use child = Diagnostics.Process.GetCurrentProcess()
+    let grants = ResizeArray<int>()
+    let launch start hidden = CustomCommands.tryExecuteWith start (fun pid -> grants.Add(pid); false) "app.lnk" "" hidden
+    let visible (info:Diagnostics.ProcessStartInfo) =
+        check (info.UseShellExecute && info.WindowStyle=Diagnostics.ProcessWindowStyle.Normal) "A visible shortcut lost its shell launch"
+        Diagnostics.Process.GetProcessById(child.Id)
+    check (launch visible false=Result.Ok() && Seq.toList grants=[child.Id]) "A visible launch did not offer foreground permission to its process"
+    grants.Clear()
+    check (launch (fun _ -> null) false=Result.Ok() && grants.Count=0) "A reused shell handler needed a new process"
+    let hidden (info:Diagnostics.ProcessStartInfo) =
+        check (info.WindowStyle=Diagnostics.ProcessWindowStyle.Hidden) "A hidden launch requested a visible window"
+        if not info.UseShellExecute then raise (ComponentModel.Win32Exception(193))
+        Diagnostics.Process.GetProcessById(child.Id)
+    check (launch hidden true=Result.Ok() && grants.Count=0) "A hidden shell fallback requested foreground permission"
 
 let main() =
     smoothTrail()
+    shortcutBadges()
     freehandRecognition()
     recognizer()
     table()
@@ -970,7 +1090,7 @@ let main() =
             check (not delay.Visible) "An edge binding showed the corner delay"
             check (editor.Height>Dpi.scale 300) (sprintf "The gesture editor is too short to show its table: %d" editor.Height)
             let screenRow id = editor.Controls.Find("gesture-row-"+id,false)
-            let interact (button:Button) inspect =
+            let interactWith openDialog inspect =
                 let mutable failure = None
                 let mutable opened = false
                 form.BeginInvoke(MethodInvoker(fun () ->
@@ -981,9 +1101,10 @@ let main() =
                         with ex -> failure <- Some ex
                     finally
                         if dialog.DialogResult=DialogResult.None then dialog.DialogResult <- DialogResult.Cancel)) |> ignore
-                button.PerformClick()
+                openDialog()
                 failure |> Option.iter raise
                 check opened "The gesture editor did not open"
+            let interact (button:Button) inspect = interactWith button.PerformClick inspect
             let field (d:MouseGestureDialog) key = d.Controls.Find(key,true).[0]
             let click (d:MouseGestureDialog) key = (field d key :?> Button).PerformClick()
             let radio (d:MouseGestureDialog) key = (field d key :?> RadioButton).PerformClick()
@@ -1016,15 +1137,20 @@ let main() =
                 checkDirectEntry d true
                 let target x y = field d (sprintf "screen-target-%d-%d" x y) :?> SettingsActionButton
                 let monitor = (target 1 0).Parent
+                let gap (upper:Control) (lower:Control) =
+                    lower.PointToScreen(Point.Empty).Y - upper.RectangleToScreen(upper.ClientRectangle).Bottom
+                let edgeType = field d "screen-edge"
+                check (gap (field d "gesture-mode-screen") edgeType >= Dpi.scale 18 && gap edgeType monitor >= Dpi.scale 18)
+                      "The edge and corner choices crowded the trigger types or monitor outline"
                 check ((target 1 0).Top=0 && (target 0 1).Left=0 && (target 2 1).Right=monitor.ClientSize.Width &&
                        (target 1 2).Bottom=monitor.ClientSize.Height && (target 1 0).Kind=SettingsButtonKind.Standard)
                       "Unselected targets did not sit on their screen edges as filled buttons"
                 let captions = (d.Keys.Parent :?> TableLayoutPanel)
                 for column in [0;1] do
                     let label = captions.GetControlFromPosition(column,0)
-                    check (label.Enabled && label.ForeColor=(SettingsColors.current()).description) "An unselected screen position dimmed its field caption"
-                check (not d.Kind.Visible && not d.Keys.Visible && not d.AddButton.Visible && not (field d "screen-middle-click").Visible)
-                      "The screen editor offered a later step before choosing a position"
+                    check label.Visible "A shortcut field caption disappeared before selecting a screen position"
+                check (d.Kind.Visible && d.Keys.Visible && d.AddButton.Visible && d.Kind.Enabled && d.Keys.Enabled && d.AddButton.Enabled && not (field d "screen-middle-click").Visible)
+                      "The screen editor must allow editing the action before choosing a position"
                 render d ("mouse-gestures-screen-unselected-"+name)
                 let prompt = field d "screen-position-prompt"
                 check (prompt.Visible && prompt.PointToScreen(Point.Empty).Y >= monitor.RectangleToScreen(monitor.ClientRectangle).Bottom) "The position prompt was not below the screen"
@@ -1041,19 +1167,33 @@ let main() =
                 check (background()<>resting && not choice.Checked) "Hover did not highlight the unselected radio independently"
                 simulate "OnMouseLeave"
                 check (background()=resting) "Hover colouring remained after the pointer left"
-                let height = d.Height
                 check ((d.CancelButton :?> Button).Visible) "The screen editor must offer Cancel before an edge or corner is selected"
-                let footerSlot = d.AddButton.Parent
-                let footer = footerSlot.PointToScreen(Point.Empty)
-                let stable() = check (d.Height=height && footerSlot.PointToScreen(Point.Empty)=footer) (sprintf "Changing the screen gesture moved the dialog footer: height %d -> %d, position %A -> %A" height d.Height footer (footerSlot.PointToScreen(Point.Empty)))
+                let monitorTop = monitor.PointToScreen(Point.Empty).Y-d.Top
+                let footerPosition() = d.Bounds,d.Kind.PointToScreen(Point.Empty),d.AddButton.PointToScreen(Point.Empty)
+                let startPosition = footerPosition()
+                let stable() = check (monitor.PointToScreen(Point.Empty).Y-d.Top=monitorTop && footerPosition()=startPosition) "Changing the screen trigger moved the picker, dialog or footer"
+                d.Keys.Sequence <- [0x251]
+                d.NameBox.Text <- "Draft shortcut"
+                d.AddButton.PerformClick()
+                check (d.DialogResult=DialogResult.None && d.ScreenResult.IsNone && (field d "gesture-problem").Text=tr Strings.MouseGestures.pickScreenPosition)
+                      "Submitting without a screen position did not prompt for the missing trigger"
                 radio d "screen-hot-corner"
                 click d "screen-target-2-2"
-                check (not prompt.Visible) "A chosen corner still asked for a position"
+                check (d.Keys.Sequence=[0x251] && d.NameBox.Text="Draft shortcut")
+                      "Choosing the first empty position discarded the action entered beforehand"
+                check (not prompt.Visible && d.Kind.Enabled && d.AddButton.Enabled) "Choosing a corner did not enable its action"
                 stable()
+                d.Keys.Sequence <- []
+                d.NameBox.Text <- ""
                 radio d "screen-edge"
                 stable()
                 click d "screen-target-0-1"
-                check ((target 0 1).Kind=SettingsButtonKind.Primary && d.Kind.Visible && d.AddButton.Visible && (field d "screen-middle-click").Visible) "Choosing an edge did not highlight its button and enable its editors"
+                check ((target 0 1).Kind=SettingsButtonKind.Primary && d.Kind.Enabled && d.AddButton.Enabled && (field d "screen-middle-click").Visible) "Choosing an edge did not highlight its button and enable its editors"
+                check (gap monitor (field d "screen-scroll-up") >= Dpi.scale 18)
+                      "The edge input choices crowded the monitor outline"
+                let actionTitle = d.Kind.Parent.Controls |> Seq.cast<Control> |> Seq.find(fun c -> c :? Label && c.Text=tr Strings.MouseGestures.action)
+                check (gap (field d "screen-middle-click") actionTitle >= Dpi.scale 50)
+                      "The screen input choices crowded the Action heading"
                 check (d.Kind.SelectedIndex=2 && d.Controls.Find("remove-screen-action",true).Length=0) "Picking a configured edge did not load its program"
                 stable()
                 radio d "screen-scroll-down"
@@ -1067,6 +1207,8 @@ let main() =
             check (MouseTriggers.action (triggers()) leftUp=Some savedUp && MouseTriggers.action (triggers()) leftDown=Some(GestureKeys([0x250],"")))
                   "Saving one wheel direction changed the other"
             let upRow,downRow = (screenRow "edge-left-up").[0],(screenRow "edge-left-down").[0]
+            check (upRow.AccessibleDescription=tr Strings.MouseGestures.runHidden && downRow.AccessibleDescription<>upRow.AccessibleDescription)
+                  "The hidden program indicator was missing or also applied to a shortcut"
             check (upRow.Height=Dpi.scale 52 && downRow.Top=upRow.Bottom && upRow.Right=editor.ClientSize.Width)
                   "Screen bindings did not fill adjacent gesture-table rows"
             check (downRow.AccessibleName.Contains(SettingsShortcut.sequenceText [0x250])) "The screen row lost its shortcut description"
@@ -1106,6 +1248,30 @@ let main() =
             interact ((screenRow "edge-left-down").[0] :?> Button) (fun d ->
                 check (d.Keys.Sequence=[0x250]) "The main list did not open the configured wheel direction"
                 ())
+            interactScreen (fun d ->
+                d.Keys.Sequence <- [0x252]
+                d.NameBox.Text <- "New shortcut"
+                click d "screen-target-0-1"
+                radio d "screen-scroll-down"
+                check (d.Keys.Sequence=[0x252] && d.NameBox.Text="New shortcut" && d.AddButton.Text=tr Strings.Common.save)
+                      "Selecting an occupied input replaced the draft"
+                let original = MouseTriggers.action (triggers()) leftDown
+                let save replace =
+                    let mutable message = None
+                    d.BeginInvoke(MethodInvoker(fun () ->
+                        let alert = Application.OpenForms |> Seq.cast<Form> |> Seq.tryPick(function :? SettingsAlertDialog as a -> Some a | _ -> None)
+                        alert |> Option.iter(fun a ->
+                            message <- a.Controls.[0].Controls |> Seq.cast<Control> |> Seq.tryPick(function :? Label as l -> Some l.Text | _ -> None)
+                            (if replace then a.AcceptButton else a.CancelButton).PerformClick()))) |> ignore
+                    d.AddButton.PerformClick()
+                    check (message=Some(tr (Strings.MouseGestures.confirmReplacement (Commands.gestureActionText original.Value) "New shortcut")))
+                          "Save did not identify the existing and proposed actions"
+                save false
+                check (d.DialogResult=DialogResult.None && d.ScreenResult.IsNone && d.NameBox.Text="New shortcut" && MouseTriggers.action (triggers()) leftDown=original)
+                      "Cancelling replacement changed the binding or discarded the draft"
+                save true)
+            check (MouseTriggers.action (triggers()) leftDown=Some(GestureKeys([0x252],"New shortcut")) && MouseTriggers.action (triggers()) leftUp=Some savedUp)
+                  "Confirming replacement did not update just the selected input"
             deleteScreenRow "edge-left-down"
             check ((screenRow "edge-left-down").Length=0 && MouseTriggers.action (triggers()) leftUp=Some savedUp)
                   "Removing a wheel direction did not update the list independently"
@@ -1135,11 +1301,15 @@ let main() =
                 radio d "screen-hot-corner"
                 click d "screen-target-2-2"
                 d.Keys.Sequence <- [0x251]
+                let actionBounds() =
+                    [d.Kind :> Control;d.Keys;d.NameBox] |> List.map(fun c -> c.RectangleToScreen(c.ClientRectangle))
+                let screenBounds = actionBounds()
                 radio d "gesture-mode-key"
+                check (actionBounds()=screenBounds) "Switching from a screen trigger to a key moved the action fields"
                 check (d.Kind.Visible && d.AddButton.Visible && d.Keys.Sequence.IsEmpty) "Screen settings leaked into the key action"
                 d.Keys.Sequence <- [0x252]
                 radio d "gesture-mode-screen"
-                check (d.Keys.Sequence=[0x251]) "Returning to the corner lost its unfinished action"
+                check (actionBounds()=screenBounds && d.Keys.Sequence=[0x251]) "Returning to the corner moved or reset the action fields"
                 radio d "gesture-mode-key"
                 check (d.Keys.Sequence=[0x252]) "Returning to the key lost its unfinished action"
                 check (d.Kind.Enabled) "The dedicated shortcut did not offer corners")
@@ -1168,11 +1338,45 @@ let main() =
             delay.Value <- 350M
             let cornerBefore = MouseTriggers.action (triggers()) upperLeft
             interact ((screenRow "corner-top-left").[0] :?> Button) (fun d ->
-                check (d.Kind.SelectedIndex=1 && d.Command.SelectedIndex=1) "The corner did not reopen with its command"
+                check ((field d "gesture-mode-screen" :?> RadioButton).Checked && (field d "gesture-mode-key").Visible &&
+                       d.Kind.SelectedIndex=1 && d.Command.SelectedIndex=1) "The corner did not reopen with its trigger and command"
+                radio d "gesture-mode-key"
                 d.Kind.SelectedIndex <- 0
                 (d.CancelButton :?> Button).PerformClick()
                 check (d.DialogResult=DialogResult.Cancel && d.ScreenResult.IsNone) "Cancel committed the edited corner")
             check (cornerBefore.IsSome && MouseTriggers.action (triggers()) upperLeft=cornerBefore) "Cancel changed a global screen binding"
+            let code = SettingsShortcut.encode (Keys.Control ||| Keys.F10)
+            let keyId = MouseGestures.keyId code
+            interact ((screenRow "corner-top-left").[0] :?> Button) (fun d ->
+                radio d "gesture-mode-key"
+                (field d "gesture-trigger-key" :?> SettingsShortcutInput).Shortcut <- code
+                check (d.Kind.SelectedIndex=1 && d.Command.SelectedIndex=1 && d.AddButton.Text=tr Strings.Common.save)
+                      "Changing a corner to a key lost its action or changed Save to Add"
+                d.AddButton.PerformClick())
+            let globals = (MouseGestureRules.table()).everywhere
+            let index = globals |> List.findIndex(fun binding -> binding.gesture=keyId)
+            check (Some globals.[index].action=cornerBefore && MouseTriggers.action (triggers()) upperLeft=None)
+                  "Saving a corner as a key kept the old corner or lost its action"
+            interactWith (fun () -> editor.Edit index) (fun d ->
+                let actionPosition() = d.Kind.PointToScreen(Point.Empty)
+                let keyPosition = actionPosition()
+                for mode in ["gesture-mode-directions";"gesture-mode-freehand"] do
+                    radio d mode
+                    check (actionPosition()=keyPosition) "Changing the edited trigger type moved the Action selector"
+                radio d "gesture-mode-screen"
+                click d "screen-target-0-1"
+                check (actionPosition()=keyPosition) "Selecting an edge moved the edited Action selector"
+                check (d.Kind.SelectedIndex=1 && d.Command.SelectedIndex=1) "An occupied edge replaced the edited command"
+                radio d "screen-middle-click"
+                d.AddButton.PerformClick())
+            check (MouseTriggers.action (triggers()) middleSlot=cornerBefore && MouseGestureRules.table()=previousBindings)
+                  "Saving the key as an edge duplicated the original binding"
+            interact ((screenRow "edge-left-middle").[0] :?> Button) (fun d ->
+                radio d "screen-hot-corner"
+                click d "screen-target-0-0"
+                d.AddButton.PerformClick())
+            check (MouseTriggers.action (triggers()) middleSlot=None && MouseTriggers.action (triggers()) upperLeft=cornerBefore)
+                  "Moving a screen binding to another slot left the old binding active"
             deleteScreenRow "corner-top-left"
             check (not delay.Visible && (triggers()).corners.IsEmpty && MouseTriggers.action (triggers()) leftUp=Some savedUp)
                   "Removing the last corner did not hide its delay independently of the edge binding"
@@ -1217,6 +1421,18 @@ let main() =
                       "The action that runs on release does not stand out from a stroke still on its way"
                 render hint ("mouse-gestures-hint-"+name)
                 hint.hide()
+            let list = editor.Controls.Find("gesture-bindings",false).[0]
+            let beforeKeys = MouseGestureRules.table()
+            let rows = beforeKeys.everywhere
+            check (rows.Length>=2 && editor.Focus() && form.SelectNextControl(editor,true,true,true,true) && list.Focused)
+                  "Tab from the scope selector did not reach the binding list"
+            check (pressKey list Keys.Home && pressKey list Keys.Down) "Arrow keys did not navigate the bindings"
+            interactWith (fun () -> pressKey list Keys.Enter |> ignore) (fun d ->
+                check (d.Result.IsNone && d.Grid.Selected=Some rows.[1].gesture) "Enter opened the wrong binding")
+            list.Focus() |> ignore
+            check (pressKey list Keys.Delete && (MouseGestureRules.table()).everywhere=MouseGestures.unbind rows rows.[1].gesture)
+                  "Delete did not remove just the selected binding"
+            MouseGestureRules.save beforeKeys
             let everywhereColumns = editor.Columns
             editor.Scope <- Some @"C:\Program Files\Mozilla Firefox\firefox.exe"
             check (editor.Columns=everywhereColumns) (sprintf "The columns moved from %A to %A when another app was picked" everywhereColumns editor.Columns)
@@ -1251,6 +1467,14 @@ let main() =
                   (sprintf "The override tip at %A is not under its mark at %A" tip markOnScreen)
             WinUserApi.SendMessage(editor.Handle,0x2A3,IntPtr.Zero,IntPtr.Zero) |> ignore
             pump 50
+            let moveEditor (x:int) (y:int) =
+                WinUserApi.SendMessage(editor.Handle,0x200,IntPtr.Zero,IntPtr((y <<< 16) ||| x)) |> ignore
+            moveEditor (Dpi.scale 20) (Dpi.scale 45)
+            check (editor.Cursor=Cursors.Hand) "A clickable scope did not show the hand cursor"
+            WinUserApi.SendMessage(editor.Handle,0x2A3,IntPtr.Zero,IntPtr.Zero) |> ignore
+            check (editor.Cursor=Cursors.Default) "Leaving a clickable item kept the hand cursor"
+            moveEditor 1 1
+            check (editor.Cursor=Cursors.Default) "Re-entering the empty header restored a stale cursor"
             // A gesture of the list opens in the same dialog, filled in: its gesture picked, what it
             // does set, saved rather than added, and not said to replace itself.
             do
@@ -1284,6 +1508,13 @@ let main() =
                 mapping.Command.SelectedIndex <- changing.Command.SelectedIndex
                 mapping.AddButton.PerformClick()
                 check (mapping.Result.IsNone && trigger.Visible && not mapping.Grid.Visible) "A key gesture without a source was saved"
+                trigger.StartRecording()
+                check (not (ShortcutRecording.tryCaptureRaw(int Keys.CapsLock,false,false,false,false)) &&
+                       not (ShortcutRecording.tryCaptureRaw(int Keys.A,false,false,false,false)) && trigger.IsRecording)
+                      "The gesture recorder swallowed a remapper's source before it could send Ctrl+A"
+                pressKey trigger (Keys.Control ||| Keys.A) |> ignore
+                check (trigger.Shortcut=SettingsShortcut.encode (Keys.Control ||| Keys.A) && not trigger.IsRecording)
+                      "The gesture trigger did not record the same logical Ctrl+A as Shortcuts"
                 trigger.StartRecording()
                 pressKey trigger Keys.Tab |> ignore
                 check (trigger.Shortcut=int Keys.Tab) "The key mapping recorder lost Tab to focus navigation"
@@ -1656,7 +1887,7 @@ let main() =
                     many.Show(settingsOwner)
                     let editPad = many.Controls.Find("freehand-pad",true).[0]
                     let editBounds = many.Bounds
-                    check (many.Size=addBounds.Size) (sprintf "Edit gesture opened at %A instead of the Add gesture size %A" many.Size addBounds.Size)
+                    check (many.Size=addBounds.Size) "Editing a gesture changed the dialog size"
                     let editArea = Screen.FromControl(many).WorkingArea
                     let expectedX = settingsOwner.Left+(settingsOwner.Width-many.Width)/2
                     let expectedY = settingsOwner.Top+(settingsOwner.Height-many.Height)/2
@@ -1709,19 +1940,20 @@ let main() =
             dialog.Grid.Select(Some "DR")
             pump 1500
             render dialog ("mouse-gestures-dialog-"+name)
-            // What the dialog says and which kind is picked leave its buttons where they are.
+            // The action heading and footer stay in place for all three action types.
             let placed() = dialog.ClientSize,dialog.PointToClient(dialog.AddButton.PointToScreen(Point.Empty))
             dialog.Choose "DR"
             pump 50
             // A shortcut to send, the first choice, is picked as the dialog opens.
             check (dialog.Kind.SelectedIndex=0 && dialog.Kind.Text=tr Strings.MouseGestures.sendKeys) "The dialog did not open on sending a shortcut, the first choice"
             let first = placed()
+            let actionTop = dialog.Kind.Top
             dialog.Kind.SelectedIndex <- 1
             pump 50
-            check (placed()=first) (sprintf "Picking a command moved the dialog from %A to %A" first (placed()))
+            check (placed()=first && dialog.Kind.Top=actionTop) "Switching to a command moved the dialog controls"
             dialog.Kind.SelectedIndex <- 2
             pump 50
-            check (placed()=first) (sprintf "Picking Run program moved the dialog from %A to %A" first (placed()))
+            check (placed()=first && dialog.Kind.Top=actionTop) "Switching to a program moved the dialog controls"
             let rec visibleChildren (parent:Control) = seq {
                 for child in parent.Controls |> Seq.cast<Control> |> Seq.filter(fun c -> c.Visible) do
                     yield child
@@ -1766,20 +1998,28 @@ let main() =
                 let release vk = raw.take(vk,false,true,fun () -> false)
                 dialog.Keys.StartRecording()
                 let ctrl = int Keys.LControlKey
-                check (not (press ctrl false false false) && press (int Keys.A) true false false && release (int Keys.A))
-                      "Ctrl+A was not captured while leaving Ctrl held"
+                let pressCtrlChord key =
+                    let claimed = press (int key) true false false
+                    if not claimed then
+                        check (pressKey dialog.Keys (Keys.Control ||| key)) "The focused recorder missed the chord"
+                    claimed
+                check (not (press ctrl false false false)) "The recorder swallowed Ctrl by itself"
+                let claimedA = pressCtrlChord Keys.A
+                check (release (int Keys.A)=claimedA && dialog.Keys.Sequence=[0x0241])
+                      "Ctrl+A was not captured once while leaving Ctrl held"
                 pump 3200
-                check (dialog.Keys.IsRecording && press (int Keys.F1) true false false && not (release ctrl))
-                      "Holding Ctrl across the pause ended the sequence"
+                check dialog.Keys.IsRecording "Holding Ctrl across the pause ended the sequence"
+                let claimedF1 = pressCtrlChord Keys.F1
+                check (not (release ctrl)) "Releasing the modifier was swallowed"
                 pump 3200
-                check (dialog.Keys.IsRecording && release (int Keys.F1) && dialog.Keys.Sequence=[0x0241;0x0270])
+                check (dialog.Keys.IsRecording && release (int Keys.F1)=claimedF1 && dialog.Keys.Sequence=[0x0241;0x0270])
                       "Releasing Ctrl while F1 was still down ended the sequence"
                 pump 2100
                 check dialog.Keys.IsRecording "Releasing the last key did not start a fresh pause"
                 pump 1200
                 check (not dialog.Keys.IsRecording) "Recording did not end after the release pause"
                 dialog.Keys.StartRecording()
-                check (ShortcutRecording.routesToRecorder tab && not (press tab false false false)) "Unmodified Tab stopped navigating"
+                check (ShortcutRecording.routesToRecorder tab 0 && not (press tab false false false) && not (release tab)) "Unmodified Tab stopped navigating"
                 check (press tab false true false && release tab) "Alt+Tab was not recorded"
                 let mask = int (AltMenuMask.inputs()).[0].mkhi.ki.wVk
                 check (not (press mask false true false)) "The recording hook swallowed the menu mask"
@@ -1793,8 +2033,8 @@ let main() =
                 check (press (int Keys.Escape) true false false && release (int Keys.Escape)) "Ctrl+Esc escaped the focused recorder"
                 check (press tab false true false) "Alt+Tab escaped the focused recorder"
                 check (dialog.Keys.Sequence=[0x0509;0x021B;0x0409] && dialog.Keys.IsRecording) "Holding the third chord ended recording early"
-                check (ShortcutRecording.routesToRecorder tab && press tab false true false && release tab) "A held Alt+Tab reached the switcher as recording ended"
-                check (not (ShortcutRecording.routesToRecorder tab) && not (press tab false true false)) "Alt+Tab stayed captured after release"
+                check (ShortcutRecording.routesToRecorder tab 0 && press tab false true false && release tab) "A held Alt+Tab reached the switcher as recording ended"
+                check (not (ShortcutRecording.routesToRecorder tab 0) && not (press tab false true false)) "Alt+Tab stayed captured after release"
             // Keys to send may be any key: Esc, Delete and Home alone are taken, not read as
             // cancel, clear or refused for lacking Ctrl or Alt, and Esc leaves the dialog open.
             for key in [Keys.Escape;Keys.Delete;Keys.Home;Keys.Enter;Keys.Back] do

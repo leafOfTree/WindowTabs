@@ -432,8 +432,15 @@ type SettingsShortcutInput() as this =
                         // Tab alone moves focus; its chords must be taken before the shell handles them.
                         elif key=Keys.Tab && not this.CaptureTab && not (ctrl || alt || shift || win) then false
                         else
-                            recordRawCode (SettingsShortcut.encodeVk vk ctrl alt shift win)
-                            true)
+                            let code = SettingsShortcut.encodeVk vk ctrl alt shift win
+                            // Ordinary keys reach ProcessCmdKey after keyboard remappers have run.
+                            // Shell chords and registered hotkeys can bypass the focused control.
+                            if win || alt || (ctrl && key=Keys.Escape) || key=Keys.PrintScreen ||
+                               (key>=Keys.BrowserBack && key<=Keys.LaunchApplication2) ||
+                               SettingsShortcut.registeredElsewhere this.Handle code then
+                                recordRawCode code
+                                true
+                            else false)
                 else
                     conflictCapture <- Some(new ShortcutConflictCapture(this,fun keys ->
                         lastPressed <- SettingsShortcut.encode keys
@@ -684,9 +691,7 @@ type SettingsShortcutInput() as this =
                 TextRenderer.DrawText(g,SettingsShortcut.sequenceText (codes()),this.Font,bounds,p.text,flags)
         match (if this.ShowsMessage then message else None) with
         | Some(text,isError) -> TextRenderer.DrawText(g,text,this.Font,textArea (Dpi.scale 12),(if isError then error else p.muted),flags)
-        | None when recording && sequential ->
-            if takenThisTime then sequence()
-            else TextRenderer.DrawText(g,tr (prompt()),this.Font,textArea (Dpi.scale 12),p.muted,flags)
+        | None when recording && sequential && takenThisTime -> sequence()
         | None when recording ->
             let held = SettingsShortcut.heldPartsWithWin (Control.ModifierKeys &&& ~~~heldAtStart) (this.AnyKey && isWinPressed())
             if held.IsEmpty then TextRenderer.DrawText(g,tr (prompt()),this.Font,textArea (Dpi.scale 12),p.muted,flags)

@@ -41,31 +41,31 @@ module ShortcutRecording =
     /// taken too, even once taking the key ended the recording, so Windows never keeps a key down
     /// whose release it did not see, nor gets a release whose press it did not.
     type RawKeys() =
-        let taken = Collections.Generic.HashSet<int>()
-        let held = Collections.Generic.HashSet<int>()
+        let taken = Collections.Generic.HashSet<struct (int * bool)>()
+        let held = Collections.Generic.HashSet<struct (int * bool)>()
         let released = Event<unit>()
         member _.HasHeldKeys = held.Count>0
         member _.Released = released.Publish
         /// A release on a different input desktop never reaches our hook.
         member _.reset() = taken.Clear(); held.Clear()
-        member _.contains vk = taken.Contains vk
+        member _.contains(vk,injected) = taken.Contains(struct (vk,injected))
         /// Whether to take this key event from Windows; `capture` offers the press to the box.
-        member _.take(vk:int, down:bool, up:bool, capture:unit -> bool) =
-            if down && hasRawCapture() then held.Add vk |> ignore
+        member _.take(vk:int, down:bool, up:bool, capture:unit -> bool, ?injected:bool) =
+            let key = struct (vk,defaultArg injected false)
             if up then
-                let consume = taken.Remove vk
-                if held.Remove vk then released.Trigger()
+                let consume = taken.Remove key
+                if held.Remove key then released.Trigger()
                 consume
             elif not down then false
-            elif taken.Contains vk then true
-            elif hasRawCapture() && capture() then
-                taken.Add vk |> ignore
+            elif taken.Contains key then true
+            elif hasRawCapture() && held.Add key && capture() then
+                taken.Add key |> ignore
                 true
             else false
 
     let rawKeys = RawKeys()
     /// Another hook may run before the input manager, even for repeats after recording has ended.
-    let routesToRecorder vk = hasRawCapture() || rawKeys.contains vk
+    let routesToRecorder vk flags = hasRawCapture() || rawKeys.contains(vk,flags &&& LlKeyboardHookFlags.LLKHF_INJECTED<>0)
 
 /// A held key belongs to whoever received its first press, even if the app or modifiers change.
 type KeyGestureCapture() =
@@ -83,9 +83,39 @@ type KeyGestureCapture() =
             taken
         | _ -> false
 
+/// A remapper can send A while the physical A that invoked it is still held.
+type KeyGestureSources() =
+    let physical,simulated = KeyGestureCapture(),KeyGestureCapture()
+    member _.capture flags = if flags &&& LlKeyboardHookFlags.LLKHF_INJECTED=0 then physical else simulated
+    member _.reset() = physical.reset(); simulated.reset()
+
+/// Modifier releases from the original keyboard stream can already be queued ahead of SendInput.
+type MappedModifiers() =
+    let released = Collections.Generic.HashSet<int>()
+    member _.reset() = released.Clear()
+    member _.observe(vk,up) =
+        if (vk>=0xA0 && vk<=0xA5) || vk=0x5B || vk=0x5C then
+            if up then released.Add vk |> ignore else released.Remove vk |> ignore
+    member _.shouldRestore vk = not (released.Contains vk)
+
 /// An earlier task-switcher hook can defer its Alt chords to a configured key gesture.
 module KeyGestureRouting =
-    let mutable claims : (int -> bool -> bool) = fun _ _ -> false
+    let restoreModifierMarker = 0x575452
+    // AutoHotkey v2's KEY_IGNORE passes the event on without firing another hook hotkey.
+    // Its ordinary Send events use a different marker and remain eligible triggers.
+    let private ahkIgnore = 0xFFC3D44Fu
+    let remappedKeyMarker = if IntPtr.Size=8 then IntPtr(int64 ahkIgnore) else IntPtr(int ahkIgnore)
+    // AutoHotkey encodes SendLevel 0..100 as KEY_IGNORE - 2 - level.
+    let hasAutoHotkeySendMarker (data:KBDLLHOOKSTRUCT) =
+        let levelZero = uint64 ahkIgnore - 2UL
+        let marker = data.dwExtraInfo.ToUInt64()
+        data.flags &&& LlKeyboardHookFlags.LLKHF_INJECTED<>0 && marker>=levelZero-100UL && marker<=levelZero
+    let isRemappedKey (data:KBDLLHOOKSTRUCT) =
+        data.flags &&& LlKeyboardHookFlags.LLKHF_INJECTED<>0 && data.dwExtraInfo.ToUInt64()=uint64 ahkIgnore
+    let accepts (data:KBDLLHOOKSTRUCT) =
+        not (isRemappedKey data) && data.dwExtraInfo<>unativeint AltMenuMask.marker && data.dwExtraInfo<>unativeint restoreModifierMarker &&
+        data.flags &&& LlKeyboardHookFlags.LLKHF_LOWER_IL_INJECTED=0
+    let mutable claims : (KBDLLHOOKSTRUCT -> bool) = fun _ -> false
 
 /// Shortcuts use the hotkey control's encoding: virtual key in the low byte,
 /// HOTKEYF_* modifier flags in the high byte.
@@ -100,6 +130,10 @@ module SettingsShortcut =
         key=Keys.ControlKey || key=Keys.ShiftKey || key=Keys.Menu ||
         key=Keys.LControlKey || key=Keys.RControlKey || key=Keys.LShiftKey ||
         key=Keys.RShiftKey || key=Keys.LMenu || key=Keys.RMenu || key=Keys.LWin || key=Keys.RWin
+    let hookModifiers (data:KBDLLHOOKSTRUCT) =
+        let pressed = Win32Helper.IsKeyPressed
+        pressed VirtualKeyCodes.VK_CONTROL, data.flags &&& LlKeyboardHookFlags.LLKHF_ALTDOWN<>0,
+        pressed VirtualKeyCodes.VK_SHIFT, (pressed (int Keys.LWin) || pressed (int Keys.RWin))
     let isFunctionKey key = key>=Keys.F1 && key<=Keys.F24
     let encodeVk (vk:int) (ctrl:bool) (alt:bool) (shift:bool) (win:bool) =
         let key = enum<Keys>(vk &&& 0xFF)
@@ -167,6 +201,15 @@ module SettingsShortcut =
     let isAcceptableInList (keyData:Keys) =
         isAcceptable keyData || (keyData &&& Keys.KeyCode)=Keys.Tab && (keyData &&& Keys.Modifiers &&& ~~~Keys.Shift)=Keys.None
 
+    /// A registered hotkey bypasses the focused input control.
+    let registeredElsewhere handle code =
+        let chord = Bemo.Win32.HotKeyShortcut(HotKeyControlCode=int16 code)
+        let id = 0x5371
+        if WinUserApi.RegisterHotKey(handle,id,chord.RegisterHotKeyModifierFlags,chord.RegisterHotKeyVirtualKeyCode) then
+            WinUserApi.UnregisterHotKey(handle,id) |> ignore
+            false
+        else Runtime.InteropServices.Marshal.GetLastWin32Error()=1409
+
 /// Registered hotkeys never reach a focused control. Catch conflicts before Windows dispatches
 /// them, so recording can explain the refusal without activating the other application.
 type ShortcutConflictCapture(owner:Control, refused:Keys -> unit) as this =
@@ -174,12 +217,12 @@ type ShortcutConflictCapture(owner:Control, refused:Keys -> unit) as this =
     let captured = Collections.Generic.HashSet<int>()
     let hook =
         OS().registerKeyboardLLHook(fun (message,data) ->
-            let modifier key flag = if Win32Helper.IsKeyPressed key then flag else Keys.None
+            let ctrl,alt,shift,win = SettingsShortcut.hookModifiers data
             let keys = enum<Keys> data.vkCode
-                       ||| modifier VirtualKeyCodes.VK_CONTROL Keys.Control
-                       ||| modifier VirtualKeyCodes.VK_SHIFT Keys.Shift
-                       ||| (if data.flags &&& LlKeyboardHookFlags.LLKHF_ALTDOWN<>0 then Keys.Alt else Keys.None)
-            if Win32Helper.IsKeyPressed(int Keys.LWin) || Win32Helper.IsKeyPressed(int Keys.RWin) then None
+                       ||| (if ctrl then Keys.Control else Keys.None)
+                       ||| (if shift then Keys.Shift else Keys.None)
+                       ||| (if alt then Keys.Alt else Keys.None)
+            if win then None
             elif this.Handle(message.ToInt32(),keys) then Some 1 else None)
 
     /// The same event path is exercised with a real competing registration on the test desktop.
@@ -190,17 +233,11 @@ type ShortcutConflictCapture(owner:Control, refused:Keys -> unit) as this =
         elif message<>WindowMessages.WM_KEYDOWN && message<>WindowMessages.WM_SYSKEYDOWN then false
         elif captured.Contains key then true
         elif not (SettingsShortcut.isAcceptable keys) then false
-        else
-            let chord = Bemo.Win32.HotKeyShortcut(HotKeyControlCode=int16(SettingsShortcut.encode keys))
-            let id = 0x5371
-            if WinUserApi.RegisterHotKey(owner.Handle,id,chord.RegisterHotKeyModifierFlags,chord.RegisterHotKeyVirtualKeyCode) then
-                WinUserApi.UnregisterHotKey(owner.Handle,id) |> ignore
-                false
-            elif Runtime.InteropServices.Marshal.GetLastWin32Error()<>1409 then false
-            else
-                captured.Add key |> ignore
-                owner.BeginInvoke(Action(fun () -> if active && not owner.IsDisposed && owner.Focused then refused keys)) |> ignore
-                true
+        elif SettingsShortcut.registeredElsewhere owner.Handle (SettingsShortcut.encode keys) then
+            captured.Add key |> ignore
+            owner.BeginInvoke(Action(fun () -> if active && not owner.IsDisposed && owner.Focused then refused keys)) |> ignore
+            true
+        else false
 
     interface IDisposable with
         member _.Dispose() =

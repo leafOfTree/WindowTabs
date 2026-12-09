@@ -212,6 +212,11 @@ module GestureUi =
     let text (g:Graphics) (value:string) (font:Font) (bounds:Rectangle) (color:Color) =
         TextRenderer.DrawText(g,value,font,bounds,color,TextFormatFlags.NoPrefix ||| TextFormatFlags.VerticalCenter ||| TextFormatFlags.SingleLine ||| TextFormatFlags.EndEllipsis)
     let measure (value:string) (font:Font) = TextRenderer.MeasureText(value,font,Size.Empty,TextFormatFlags.NoPrefix ||| TextFormatFlags.SingleLine).Width
+    let private shortcutFlags = TextFormatFlags.NoPrefix ||| TextFormatFlags.NoPadding ||| TextFormatFlags.SingleLine
+    let shortcutWidth text (font:Font) =
+        TextRenderer.MeasureText(text,font,Size.Empty,shortcutFlags).Width + 2*Dpi.scale 6
+    let drawShortcut (g:Graphics) text (font:Font) (badge:Rectangle) color =
+        TextRenderer.DrawText(g,text,font,badge,color,shortcutFlags ||| TextFormatFlags.HorizontalCenter ||| TextFormatFlags.VerticalCenter)
     let pill (g:Graphics) (bounds:Rectangle) (fill:Color) =
         use shape = SettingsShapes.rounded (RectangleF(float32 bounds.X,float32 bounds.Y,float32 bounds.Width,float32 bounds.Height)) (float32(Dpi.scale 4))
         use brush = new SolidBrush(fill)
@@ -280,13 +285,19 @@ type private GestureModeRadio() as this =
 
 module private ScreenGestureSettings =
     let table() = Services.settings.getValue("mouseTriggers") :?> MouseTriggerTable
-    let save slot action =
-        let next = MouseTriggers.setAction (table()) slot action
+    let move original slot action =
+        let current = table()
+        let remaining =
+            match original with
+            | Some old when old<>slot -> MouseTriggers.setAction current old None
+            | _ -> current
+        let next = MouseTriggers.setAction remaining slot action
         Services.settings.setValue("mouseTriggers",box next)
+    let save = move None
 
 /// Native focusable targets occupy their physical positions on the monitor outline.
 type private ScreenGesturePicker(width:int, initial:ScreenGestureSlot option) as this =
-    inherit TableLayoutPanel(ColumnCount=1,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Margin=Padding.Empty)
+    inherit TableLayoutPanel(ColumnCount=1,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Margin=Padding(0,Dpi.scale 16,0,Dpi.scale 38))
     let changed = Event<unit>()
     let group() = new FlowLayoutPanel(AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,WrapContents=false,Margin=Padding(0,0,0,Dpi.scale 4))
     let radio key caption =
@@ -300,7 +311,7 @@ type private ScreenGesturePicker(width:int, initial:ScreenGestureSlot option) as
     let prompt = new Label(Text=tr Strings.MouseGestures.pickScreenPosition,Name="screen-position-prompt",Tag="muted",
                            AutoSize=true,MaximumSize=Size(width,0),UseMnemonic=false,Margin=Padding.Empty)
     let monitor = new TableLayoutPanel(ColumnCount=3,RowCount=3,Size=Size(width,Dpi.scale 116),Padding=Padding.Empty,
-                                       Margin=Padding(0,Dpi.scale 2,0,Dpi.scale 6))
+                                       Margin=Padding(0,Dpi.scale 16,0,Dpi.scale 20))
     let mutable selectedEdge = initial |> Option.bind(function EdgeInput(e,_) -> Some e | _ -> None)
     let mutable selectedCorner = initial |> Option.bind(function HotCorner c -> Some c | _ -> None)
     let locations = [
@@ -508,7 +519,11 @@ type GestureGrid(scope:string option, table:MouseGestureTable) as this =
             hovered <- index
             this.Cursor <- if index>=0 then Cursors.Hand else Cursors.Default
             play (if index>=0 then index elif this.keyed then focused else -1)
-    override this.OnMouseLeave(e) = base.OnMouseLeave(e); hovered <- -1; play (if this.keyed then focused else -1)
+    override this.OnMouseLeave(e) =
+        base.OnMouseLeave(e)
+        hovered <- -1
+        this.Cursor <- Cursors.Default
+        play (if this.keyed then focused else -1)
     override this.OnChangeUICues(e) =
         base.OnChangeUICues(e)
         if hovered<0 then play (if this.keyed then focused else -1)
@@ -973,6 +988,7 @@ type FreehandEditor(width:int, existing:GestureBinding list, editing:GestureBind
 /// Adds a gesture, or, given one of the list, opens filled in with it to change it.
 type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:GestureBinding, ?screenSlot:ScreenGestureSlot) as this =
     inherit GestureDialogForm()
+    let isEditing = editing.IsSome || screenSlot.IsSome
     let mutable result : GestureBinding option = None
     let mutable screenResult : (ScreenGestureSlot * GestureAction option) option = None
     /// The gestures a choice would replace: the one being changed is not among them.
@@ -989,12 +1005,12 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
     let freehandMode = new GestureModeRadio(Text=tr Strings.MouseGestures.freehand,Name="gesture-mode-freehand",AutoSize=true,UseMnemonic=false,Margin=Padding.Empty)
     let keyMode = new GestureModeRadio(Text=tr Strings.MouseGestures.keyPress,Name="gesture-mode-key",AutoSize=true,UseMnemonic=false,Margin=Padding(Dpi.scale 18,0,0,0))
     let triggerLabel = label (tr Strings.MouseGestures.triggerKey) true
-    let trigger = new SettingsShortcutInput(Name="gesture-trigger-key",AnyKey=true,CaptureTab=true,AccessibleName=triggerLabel.Text,Margin=Padding.Empty)
+    let trigger = new SettingsShortcutInput(Font=SettingsUi.bodyFont(),Name="gesture-trigger-key",AnyKey=true,CaptureTab=true,AccessibleName=triggerLabel.Text,Margin=Padding.Empty)
     let triggerFields = new TableLayoutPanel(ColumnCount=2,RowCount=2,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Margin=Padding.Empty)
     let editingKey = editing |> Option.bind(fun b -> MouseGestures.tryKey b.gesture)
     let screenMode = new GestureModeRadio(Text=tr Strings.MouseGestures.edgeOrCorner,Name="gesture-mode-screen",AutoSize=true,
-                                          UseMnemonic=false,Margin=keyMode.Margin,Enabled=scope.IsNone,Visible=editing.IsNone)
-    let isScreen() = screenSlot.IsSome || screenMode.Checked
+                                          UseMnemonic=false,Margin=keyMode.Margin,Enabled=scope.IsNone)
+    let isScreen() = screenMode.Checked
     let screen = new ScreenGesturePicker(grid.Width,screenSlot)
     let available =
         match scope with
@@ -1023,11 +1039,9 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
     let runNameInput = new SettingsTextInput(runNameBox,Width=Dpi.scale 180)
     let hiddenRow,hiddenToggle = SettingsUi.runHiddenRow()
     let runRow = GestureUi.programFields grid.Width targetInput browseBtn runNameInput hiddenRow argsInput
-    /// The command list, keys row, or run row, in one place as tall as the tallest, so the buttons
-    /// stay put as the kind changes.
     let actionArea = new Panel(Margin=Padding(0,Dpi.scale 8,0,0))
     let problem = new Label(AutoSize=false,UseMnemonic=false,Margin=Padding(0,Dpi.scale 8,0,0))
-    let add = SettingsUi.button (tr (if editing.IsSome then Strings.Common.save else Strings.MouseGestures.add))
+    let add = SettingsUi.button (tr (if isEditing then Strings.Common.save else Strings.MouseGestures.add))
     let loadAction action =
         keys.Sequence <- []
         nameBox.Text <- ""
@@ -1067,15 +1081,13 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
         keysRow.Visible <- (idx=0)
         command.Visible <- (idx=1)
         runRow.Visible <- (idx=2)
-    /// The table lays the area out by what it shows, so its size is set by all three: the tallest,
-    /// measured again whenever the fonts are.
+    /// Reserve the tallest form so selecting another action leaves the footer in place.
     let fitAction() =
         let row = keysRow.GetPreferredSize(Size.Empty)
         let run = runRow.GetPreferredSize(Size.Empty)
-        let tallest = max command.Height (max row.Height run.Height)
-        actionArea.Size <- Size(max command.Width (max row.Width run.Width),tallest)
+        actionArea.Size <- Size(max command.Width (max row.Width run.Width),max command.Height (max row.Height run.Height))
     do
-        this.Text <- tr (if editing.IsSome || screenSlot.IsSome then Strings.MouseGestures.editAction else Strings.MouseGestures.addAction)
+        this.Text <- tr (if isEditing then Strings.MouseGestures.editAction else Strings.MouseGestures.addAction)
         this.Font <- SettingsUi.bodyFont()
         this.FormBorderStyle <- FormBorderStyle.FixedDialog
         this.MaximizeBox <- false
@@ -1094,13 +1106,15 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
         problem.AutoEllipsis <- true
         let heading = label (tr (Strings.MouseGestures.appliesTo (GestureUi.scopeName scope))) true
         heading.Margin <- Padding.Empty
-        modes.Visible <- screenSlot.IsNone
         modes.Controls.AddRange [|directionMode;freehandMode;keyMode;screenMode|]
         GestureUi.shortcutColumns width triggerFields trigger
         triggerFields.Controls.Add(triggerLabel,0,0)
         triggerFields.Controls.Add(trigger,0,1)
         let actionLabel = label (tr Strings.MouseGestures.action) true
-        for control in [heading :> Control;modes;screen;freehand;grid;triggerFields;caption;actionLabel;kind;actionArea] do
+        let triggerArea = new TableLayoutPanel(ColumnCount=1,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Margin=Padding.Empty)
+        for control in [screen :> Control;freehand;grid;triggerFields;caption] do
+            triggerArea.Controls.Add(control)
+        for control in [heading :> Control;modes;triggerArea;actionLabel;kind;actionArea] do
             layout.Controls.Add(control)
         let keyCaption() =
             own |> List.tryFind(fun binding -> binding.gesture=MouseGestures.keyId trigger.Shortcut)
@@ -1110,6 +1124,7 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
             let free = freehandMode.Checked
             // Measure the replacement picker only after the previous one is hidden.
             layout.SuspendLayout()
+            triggerArea.SuspendLayout()
             let onScreen = isScreen()
             screen.Visible <- onScreen
             freehand.Visible <- not onScreen && free
@@ -1122,6 +1137,7 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
             elif directionMode.Checked then
                 match grid.Selected with Some id -> chosen id | None -> caption.Text <- ""
             problem.Text <- ""
+            triggerArea.ResumeLayout(true)
             layout.ResumeLayout(true)
         problem.Name <- "gesture-problem"
         freehand.StrokeEnded.Add(fun _ -> problem.Text <- "")
@@ -1130,7 +1146,8 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
         keyMode.CheckedChanged.Add(fun _ -> syncMode())
         directionMode.CheckedChanged.Add(fun _ -> syncMode())
         trigger.Changed.Add(fun _ -> caption.Text <- keyCaption(); problem.Text <- "")
-        if editingKey.IsSome then
+        if screenSlot.IsSome then screenMode.Checked <- true
+        elif editingKey.IsSome then
             trigger.Shortcut <- editingKey.Value
             keyMode.Checked <- true
         elif editing |> Option.exists(fun b -> not b.samples.IsEmpty) then freehandMode.Checked <- true
@@ -1205,9 +1222,22 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
                 elif free then (if samples.IsEmpty then None else Some freehand.GestureId)
                 else grid.Selected
             let commit action =
-                if isScreen() then screenResult <- screen.Slot |> Option.map(fun slot -> slot,Some action)
-                else result <- Some { samples=samples; gesture=selected.Value; action=action }
-                this.DialogResult <- DialogResult.OK
+                if isScreen() then
+                    let slot = screen.Slot.Value
+                    let existing = MouseTriggers.action (ScreenGestureSettings.table()) slot
+                    let confirmed =
+                        match existing with
+                        | Some old when old<>action && Some slot<>screenSlot ->
+                            let message = tr (Strings.MouseGestures.confirmReplacement (Commands.gestureActionText old) (Commands.gestureActionText action))
+                            use dialog = new SettingsAlertDialog(AlertKind.Warning,tr Strings.MouseGestures.replaceAction,message,true,tr Strings.MouseGestures.replaceAction)
+                            dialog.ShowDialog(this)=DialogResult.OK
+                        | _ -> true
+                    if confirmed then
+                        screenResult <- Some(slot,Some action)
+                        this.DialogResult <- DialogResult.OK
+                else
+                    result <- Some { samples=samples; gesture=selected.Value; action=action }
+                    this.DialogResult <- DialogResult.OK
             if isScreen() && screen.Slot.IsNone then fail Strings.MouseGestures.pickScreenPosition
             elif not (isScreen()) && selected.IsNone then fail (if keyMode.Checked then Strings.MouseGestures.needTriggerKey elif free then Strings.MouseGestures.validSample else Strings.MouseGestures.needGesture)
             elif kind.SelectedIndex=1 then
@@ -1219,18 +1249,24 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
                 else commit (GestureRun(target,argsBox.Text.Trim(),hiddenToggle.Checked,runNameBox.Text.Trim()))
             elif keys.Shortcut=0 then fail Strings.MouseGestures.needKeys
             else commit (GestureKeys(keys.Sequence,nameBox.Text.Trim())))
-        let loadScreen() =
-            let selected = screen.Slot.IsSome
-            for control in [actionLabel :> Control;kind :> Control;actionArea :> Control;problem :> Control;add :> Control] do
-                control.Visible <- selected
+        let actionFields() =
+            kind.SelectedIndex,command.SelectedIndex,keys.Sequence,nameBox.Text,targetBox.Text,argsBox.Text,hiddenToggle.Checked,runNameBox.Text
+        let mutable loadedFields = actionFields()
+        let loadScreen enteringMode =
             let action = screen.Slot |> Option.bind(MouseTriggers.action (ScreenGestureSettings.table()))
-            loadAction action
-            add.Text <- tr (if action.IsSome then Strings.Common.save else Strings.MouseGestures.add)
-            problem.Text <- ""
+            let keepDraft = isEditing || (not enteringMode && actionFields()<>loadedFields)
+            if not keepDraft then
+                loadAction action
+                loadedFields <- actionFields()
+            add.Text <- tr (if isEditing || action.IsSome then Strings.Common.save else Strings.MouseGestures.add)
+            match action with
+            | Some existing when keepDraft && screen.Slot<>screenSlot ->
+                problem.ForeColor <- GestureUi.warning()
+                problem.Text <- tr (Strings.MouseGestures.replaces (Commands.gestureActionText existing))
+            | _ -> problem.Text <- ""
         // Each picker keeps its unfinished action when the user switches trigger types.
         let rememberAction() =
-            let actionKind,cmd,shortcut,name = kind.SelectedIndex,command.SelectedIndex,keys.Sequence,nameBox.Text
-            let target,args,hidden,runName = targetBox.Text,argsBox.Text,hiddenToggle.Checked,runNameBox.Text
+            let actionKind,cmd,shortcut,name,target,args,hidden,runName = actionFields()
             fun () ->
                 kind.SelectedIndex <- actionKind
                 command.SelectedIndex <- cmd
@@ -1244,17 +1280,19 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
         let mutable restoreScreen : (unit -> unit) option = None
         screenMode.CheckedChanged.Add(fun _ ->
             if screenMode.Checked then
-                restoreGesture <- rememberAction()
-                loadScreen()
-                restoreScreen |> Option.iter(fun restore -> restore())
+                if not isEditing then restoreGesture <- rememberAction()
+                match restoreScreen with
+                | Some restore -> restore(); loadScreen false
+                | None -> loadScreen true
             else
-                restoreScreen <- Some(rememberAction())
-                for control in [actionLabel :> Control;kind;actionArea;problem;add] do control.Visible <- true
-                add.Text <- tr Strings.MouseGestures.add
-                restoreGesture()
+                if not isEditing then restoreScreen <- Some(rememberAction())
+                add.Text <- tr (if isEditing then Strings.Common.save else Strings.MouseGestures.add)
+                if not isEditing then restoreGesture()
                 fitFooter())
-        screen.Changed.Add(fun () -> if isScreen() then loadScreen())
-        if screenSlot.IsSome then loadScreen()
+        screen.Changed.Add(fun () -> if isScreen() then loadScreen false)
+        screenSlot |> Option.iter(fun slot ->
+            loadAction (MouseTriggers.action (ScreenGestureSettings.table()) slot)
+            loadScreen true)
         editing |> Option.iter(fun binding ->
             if binding.samples.IsEmpty && editingKey.IsNone then chosen binding.gesture
             loadAction (Some binding.action))
@@ -1288,11 +1326,15 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
                                   rowHeight actionLabel + rowHeight kind + rowHeight actionArea + footer.Height + SystemInformation.HorizontalScrollBarHeight
                 let boardHeight = min preferred.Height (max (Dpi.scale 120) (maxClient.Height-otherHeight))
                 freehand.RecordingSize <- Size(fieldWidth,boardHeight)
-                let sectionHeight = freehand.MinimumSize.Height-caption.Height-caption.Margin.Vertical
+                // Reserve the tallest picker even when only the single trigger-key field is visible.
+                let screenHeight = screen.GetPreferredSize(Size(fieldWidth,0)).Height + screen.Margin.Vertical
+                let triggerHeight = max freehand.MinimumSize.Height screenHeight
+                triggerArea.MinimumSize <- Size(fieldWidth,triggerHeight)
+                let sectionHeight = triggerHeight-caption.Height-caption.Margin.Vertical
                 grid.Fit(fieldWidth,sectionHeight-Dpi.scale 4)
                 let above = max 0 ((sectionHeight-grid.Height)/2)
                 grid.Margin <- Padding(0,above,0,max 0 (sectionHeight-grid.Height-above))
-                this.ClientSize <- Size(fieldWidth+pagePadding.Horizontal,min maxClient.Height (boardHeight+otherHeight))
+                this.ClientSize <- Size(fieldWidth+pagePadding.Horizontal,min maxClient.Height (boardHeight+otherHeight+triggerHeight-freehand.MinimumSize.Height))
                 this.ResumeLayout(true)
                 GestureUi.centerDialog this anchor area
         fitDialog()
@@ -1324,6 +1366,10 @@ module private GestureTableRow =
         let side = m 16
         SettingsTreeList.drawGlyph(g,glyph,Rectangle(button.X+(button.Width-side)/2,button.Y+(button.Height-side)/2,side,side),color)
     let deleteRect (row:Rectangle) = Rectangle(row.Right-m 30,row.Top+(row.Height-m 24)/2,m 24,m 24)
+    let hiddenWidth = function GestureRun(_,_,true,_) -> m 22 | _ -> 0
+    let hiddenMark (row:Rectangle) doesLeft action =
+        if hiddenWidth action=0 then Rectangle.Empty
+        else Rectangle(row.X+doesLeft,row.Y+(row.Height-m 16)/2,m 16,m 16)
     let drawCell (g:Graphics) (p:SettingsPalette) (row:Rectangle) enlarged =
         use rule = new Pen(p.border)
         let side = m (if enlarged then 48 else 40)
@@ -1353,16 +1399,25 @@ module private GestureTableRow =
         GestureUi.pill g tag tagFill
         GestureUi.text g kindText small (Rectangle(tag.X+m 6,tag.Y,tag.Width-m 6,tag.Height)) tagText
         let mutable x = row.X+doesLeft
+        let mark = hiddenMark row doesLeft action
+        if not mark.IsEmpty && mark.Right<=execRight then
+            let point x y = PointF(float32 mark.X+float32 mark.Width*x,float32 mark.Y+float32 mark.Height*y)
+            use pen = new Pen(p.muted,float32(Dpi.scaleF 1.4),StartCap=LineCap.Round,EndCap=LineCap.Round)
+            let left,right = point 0.05f 0.5f,point 0.95f 0.5f
+            g.DrawBezier(pen,left,point 0.33f 0.08f,point 0.67f 0.08f,right)
+            g.DrawBezier(pen,right,point 0.67f 0.92f,point 0.33f 0.92f,left)
+            g.DrawLine(pen,point 0.10f 0.10f,point 0.90f 0.90f)
+            x <- x+hiddenWidth action
         let keys,name = GestureUi.rowText action
         match keys with
         | None -> ()
         | Some keyText ->
             let mono = GestureUi.monoFont()
-            let key = Rectangle(x,row.Y+(row.Height-m 22)/2,GestureUi.measure keyText mono+m 12,m 22)
+            let key = Rectangle(x,row.Y+(row.Height-m 22)/2,GestureUi.shortcutWidth keyText mono,m 22)
             use keyShape = SettingsShapes.rounded (RectangleF(float32 key.X,float32 key.Y,float32(key.Width-1),float32(key.Height-1))) (float32(m 4))
             use keyPen = new Pen(p.muted)
             g.DrawPath(keyPen,keyShape)
-            GestureUi.text g keyText mono (Rectangle(key.X+m 6,key.Y,key.Width-m 6,key.Height)) p.text
+            GestureUi.drawShortcut g keyText mono key p.text
             x <- key.Right+(if name="" then 0 else m 8)
         let nameWidth = min (GestureUi.measure name body) (max 0 (execRight-x))
         GestureUi.text g name body (Rectangle(x,row.Y,max 0 (execRight-x),row.Height)) p.text
@@ -1421,6 +1476,7 @@ type private ScreenGestureRow(slot,caption,action,columns) as this =
         remove.MouseLeave.Add(fun _ -> syncRemove())
         remove.Click.Add(fun _ -> ScreenGestureSettings.save slot None)
         this.AccessibleName <- caption+"  →  "+Commands.gestureActionText action
+        if GestureTableRow.hiddenWidth action>0 then this.AccessibleDescription <- tr Strings.MouseGestures.runHidden
         this.Cursor <- Cursors.Hand
     member _.Action = action
     override this.OnMouseEnter(e) =
@@ -1435,7 +1491,10 @@ type private ScreenGestureRow(slot,caption,action,columns) as this =
     override this.OnMouseMove(e) =
         base.OnMouseMove(e)
         let cell = Rectangle(Dpi.scale 8,(this.Height-Dpi.scale 40)/2,Dpi.scale 40,Dpi.scale 40)
-        if cell.Contains(e.Location) then hover.Show(caption,cell) else hover.Hide()
+        let mark = GestureTableRow.hiddenMark this.ClientRectangle (snd (columns())) action
+        if cell.Contains(e.Location) then hover.Show(caption,cell)
+        elif mark.Contains(e.Location) then hover.Show(tr Strings.MouseGestures.runHidden,mark)
+        else hover.Hide()
     override this.OnPaint(e) =
         let g = e.Graphics
         let p = SettingsColors.current()
@@ -1461,6 +1520,14 @@ type MouseGestureEditor() as this =
     let timer = new Timer(Interval=16)
     let mutable plays : (float * float) array = [||]
     let mutable hoverItem = -1
+    let mutable selectedRow = 0
+    // One tab stop for the owner-drawn list. Arrow keys move within it.
+    let bindingList =
+        { new Control(Name="gesture-bindings",TabStop=true,AccessibleRole=AccessibleRole.List,
+                      AccessibleName=tr Strings.MouseGestures.gesture) with
+            override heading.OnPaint(e) =
+                let p = SettingsColors.current()
+                GestureUi.text e.Graphics (tr Strings.MouseGestures.gesture) (GestureUi.smallFont()) heading.ClientRectangle p.muted }
     let mutable hoverRow = -1
     let mutable hoverPart = ""
     let hover = SettingsPartHover(this)
@@ -1503,6 +1570,9 @@ type MouseGestureEditor() as this =
         match scope with
         | None -> save { current with everywhere=update current.everywhere }
         | Some path -> save (MouseGestures.updateApp current path (fun app -> { app with bindings=update app.bindings }))
+    let removeBinding (binding:GestureBinding) =
+        scope |> Option.iter(fun path -> notices.Remove path |> ignore)
+        saveBindings (fun rows -> MouseGestures.unbind rows binding.gesture)
     let m (value:int) = Dpi.scale value
     /// A third of the width, so app names fit beside their switches; the table keeps the rest,
     /// more than its text needs.
@@ -1542,10 +1612,10 @@ type MouseGestureEditor() as this =
             let rows = (current.everywhere |> List.map(fun binding -> binding,false)) @ (current.apps |> List.collect(fun app -> app.bindings |> List.map(fun binding -> binding,true)))
             let actionWidth action =
                 let keys,name = GestureUi.rowText action
-                let key = keys |> Option.map(fun text -> GestureUi.measure text mono+m 12+(if name="" then 0 else m 8)) |> Option.defaultValue 0
-                key+GestureUi.measure name body
+                let key = keys |> Option.map(fun text -> GestureUi.shortcutWidth text mono+(if name="" then 0 else m 8)) |> Option.defaultValue 0
+                key+GestureUi.measure name body+GestureTableRow.hiddenWidth action
             keyWidth <- rows |> List.choose(fun (binding,_) -> MouseGestures.tryKey binding.gesture)
-                             |> List.fold(fun widest code -> max widest (GestureUi.measure (SettingsShortcut.text code) mono+m 16)) 0
+                             |> List.fold(fun widest code -> max widest (GestureUi.shortcutWidth (SettingsShortcut.text code) mono+m 4)) 0
             let maxSamples = rows |> List.fold (fun count (binding,_) -> max count binding.samples.Length) 0
             sampleCountWidth <- if maxSamples>1 then GestureUi.measure (countText maxSamples) (GestureUi.smallFont()) else 0
             let screenWidth = screenRows |> Seq.fold (fun widest row -> max widest (actionWidth row.Action)) 0
@@ -1583,10 +1653,24 @@ type MouseGestureEditor() as this =
     let settle() =
         plays <- Array.create (List.length (bindings())) (Double.PositiveInfinity,0.0)
         timer.Stop()
+    let describeSelection (current:GestureBinding list) =
+        bindingList.AccessibleDescription <-
+            current |> List.tryItem selectedRow |> Option.map(fun binding ->
+                let trigger =
+                    match MouseGestures.tryKey binding.gesture with
+                    | Some key -> SettingsShortcut.text key
+                    | None when binding.samples.IsEmpty -> tr (Strings.MouseGestures.drawn binding.gesture)
+                    | _ -> tr Strings.MouseGestures.freehand
+                trigger+"  →  "+Commands.gestureAction binding) |> Option.defaultValue ""
     let relayout() =
         widestRow <- -1
         if scope.IsSome && (app()).IsNone then scope <- None
-        let offset = (bindings()).Length
+        let current = bindings()
+        let offset = current.Length
+        selectedRow <- max 0 (min selectedRow (offset-1))
+        bindingList.Bounds <- Rectangle(tableLeft()+m 8,0,m 60,rowsTop()-1)
+        bindingList.Enabled <- active && offset>0
+        describeSelection current
         screenRows |> Seq.iteri(fun i button ->
             button.Visible <- scope.IsNone
             let row = rowRect (offset+i)
@@ -1619,19 +1703,25 @@ type MouseGestureEditor() as this =
     let select (next:string option) =
         if next<>scope then
             scope <- next
+            selectedRow <- 0
             hoverRow <- -1
             settle()
             relayout()
-    let openGesture slot =
-        use dialog = new MouseGestureDialog(scope,table(),?screenSlot=slot)
+    let openGesture editing slot =
+        use dialog = new MouseGestureDialog(scope,table(),?editing=editing,?screenSlot=slot)
         if dialog.ShowDialog(this.FindForm())=DialogResult.OK then
             match dialog.ScreenResult,dialog.Result with
             | Some(position,action),_ ->
-                ScreenGestureSettings.save position action
+                ScreenGestureSettings.move slot position action
+                editing |> Option.iter(fun old -> saveBindings (fun bindings -> MouseGestures.unbind bindings old.gesture))
                 select None
             | _,Some binding ->
                 scope |> Option.iter(fun path -> notices.Remove path |> ignore)
-                saveBindings (fun bindings -> MouseGestures.bind bindings binding)
+                saveBindings (fun bindings ->
+                    match editing with
+                    | Some old -> MouseGestures.rebind bindings old.gesture binding
+                    | None -> MouseGestures.bind bindings binding)
+                slot |> Option.iter(fun old -> ScreenGestureSettings.save old None)
             | _ -> ()
     let syncScreenRows() =
         let current = ScreenGestureSettings.table()
@@ -1643,7 +1733,7 @@ type MouseGestureEditor() as this =
             match MouseTriggers.action current slot with
             | Some action ->
                 let button = new ScreenGestureRow(slot,tr text.caption,action,columns,Name="gesture-row-"+id)
-                button.Click.Add(fun _ -> openGesture (Some slot))
+                button.Click.Add(fun _ -> openGesture None (Some slot))
                 screenRows.Add button
                 this.Controls.Add button
             | None -> ()
@@ -1653,6 +1743,9 @@ type MouseGestureEditor() as this =
         this.SetStyle(ControlStyles.UserPaint ||| ControlStyles.OptimizedDoubleBuffer ||| ControlStyles.AllPaintingInWmPaint ||| ControlStyles.Selectable ||| ControlStyles.ResizeRedraw,true)
         this.TabStop <- true
         this.Name <- "mouse-gesture-editor"
+        this.Controls.Add(bindingList)
+        bindingList.GotFocus.Add(fun _ -> this.RevealSelectedBinding(); this.Invalidate())
+        bindingList.LostFocus.Add(fun _ -> this.Invalidate())
         this.AccessibleRole <- AccessibleRole.List
         this.AccessibleName <- tr Strings.MouseGestures.scopes
         this.AccessibleDescription <- instructions |> List.map tr |> String.concat Environment.NewLine
@@ -1680,7 +1773,7 @@ type MouseGestureEditor() as this =
         resetApp.Click.Add(fun _ ->
             scope |> Option.iter(fun path -> notices.Remove path |> ignore)
             saveBindings (fun _ -> defaults()))
-        addGesture.Click.Add(fun _ -> openGesture None)
+        addGesture.Click.Add(fun _ -> openGesture None None)
         addApp.Click.Add(fun _ ->
             menu.OpenFresh(addApp.RectangleToScreen(addApp.ClientRectangle),apps() |> List.map(fun app -> app.path)))
         menu.Picked.Add(fun path ->
@@ -1698,6 +1791,7 @@ type MouseGestureEditor() as this =
             for control in [addApp :> Control; hintToggle :> Control; trailToggle :> Control; resetEverywhere :> Control; resetApp :> Control] do
                 control.Enabled <- active
             this.TabStop <- active
+            bindingList.Enabled <- active && not (bindings()).IsEmpty
             hoverItem <- -1
             hoverRow <- -1
             hoverPart <- ""
@@ -1764,7 +1858,6 @@ type MouseGestureEditor() as this =
             SettingsShapes.drawSwitch g (RectangleF.op_Implicit switch) (if on then 1.0f else 0.0f) (index=hoverItem && hoverPart="toggle") true p)
         // The table: its heading, then a row for each gesture.
         let left = tableLeft()
-        GestureUi.text g (tr Strings.MouseGestures.gesture) small (Rectangle(left+m 8,0,m 60,rowsTop())) p.muted
         let actionLeft,doesLeft = columns()
         GestureUi.text g (tr Strings.MouseGestures.action) small (Rectangle(left+actionLeft+m 4,0,doesLeft-actionLeft-m 4,rowsTop())) p.muted
         GestureUi.text g (tr Strings.MouseGestures.does) small (Rectangle(left+doesLeft,0,m 120,rowsTop())) p.muted
@@ -1783,16 +1876,17 @@ type MouseGestureEditor() as this =
             g.DrawLine(rule,row.X,row.Bottom-1,row.Right,row.Bottom-1)
         current |> List.iteri(fun index binding ->
             let row = rowRect index
-            if index=hoverRow then
-                use fill = new SolidBrush(p.hover)
+            let focused = bindingList.Focused && index=selectedRow
+            if index=hoverRow || focused then
+                use fill = new SolidBrush(if focused then p.selection else p.hover)
                 g.FillRectangle(fill,row)
             match MouseGestures.tryKey binding.gesture with
             | Some code ->
                 let text = SettingsShortcut.text code
                 let mono = GestureUi.monoFont()
-                let badge = Rectangle(row.X+m 8,row.Y+(row.Height-m 22)/2,GestureUi.measure text mono+m 12,m 22)
+                let badge = Rectangle(row.X+m 8,row.Y+(row.Height-m 22)/2,GestureUi.shortcutWidth text mono,m 22)
                 GestureUi.pill g badge p.surface
-                GestureUi.text g text mono (Rectangle.Inflate(badge,-m 6,0)) p.text
+                GestureUi.drawShortcut g text mono badge p.text
             | None ->
                 let cell = GestureTableRow.drawCell g p row (index=hoverRow && hoverPart="cell")
                 let route = GestureGlyph.bindingRoute binding (float32 cell.Width) (float32 cell.X+float32 cell.Width/2.0f) (float32 cell.Y+float32 cell.Height/2.0f)
@@ -1825,6 +1919,9 @@ type MouseGestureEditor() as this =
             // Switched off: the rows show through, dimmed, and the reason is said under them.
             use veil = new SolidBrush(Color.FromArgb(150,background))
             g.FillRectangle(veil,Rectangle(left,rowsTop(),this.Width-left,rowsShown()*rowHeight()))
+        if bindingList.Focused && not current.IsEmpty then
+            let bounds = Rectangle.Inflate(rowRect selectedRow,-1,-1)
+            ControlPaint.DrawFocusRectangle(g,bounds,p.text,background)
         let actionTop = tableActionTop()
         if off && not empty then
             let bounds = if scope.IsNone then Rectangle(left+m 8,actionTop,max 0 (this.Width-left-m 16),buttonsTop()-actionTop)
@@ -1888,6 +1985,7 @@ type MouseGestureEditor() as this =
                 let row = rowRect index
                 let part =
                     if (GestureTableRow.deleteRect row).Contains(point) then "delete"
+                    elif (GestureTableRow.hiddenMark row (snd (columns())) (bindings()).[index].action).Contains(point) then "hidden"
                     elif Rectangle(row.X+m 8,row.Y+(row.Height-m 40)/2,m 40,m 40).Contains(point) && (MouseGestures.tryKey (bindings()).[index].gesture).IsNone then "cell"
                     elif scope.IsSome && index<overrideMarks.Length && not overrideMarks.[index].IsEmpty && Rectangle.Inflate(overrideMarks.[index],m 4,m 4).Contains(point) && (MouseGestures.overrides (table()) (bindings()).[index]).IsSome then "override"
                     else "row"
@@ -1909,7 +2007,7 @@ type MouseGestureEditor() as this =
             hoverItem <- item
             hoverRow <- row
             hoverPart <- part
-            this.Cursor <- if part="toggle" || part="remove" || part="delete" || part="blank" || part="item" || part="row" || part="cell" then Cursors.Hand else Cursors.Default
+            this.Cursor <- if part="toggle" || part="remove" || part="delete" || part="blank" || part="item" || part="row" || part="cell" || part="hidden" then Cursors.Hand else Cursors.Default
             this.Invalidate()
             // Only parts whose meaning is not plain from their look: a row's bin and the drawn
             // gestures say what they are already; the bin over the table names the app it takes off.
@@ -1921,6 +2019,7 @@ type MouseGestureEditor() as this =
                               | entry -> Strings.MouseGestures.useIn (GestureUi.scopeName entry)
                     Some(tr tip,toggleRect (itemRect item))
                 | "remove" -> Some(tr (Strings.MouseGestures.removeApp (GestureUi.scopeName scope)),removeAppRect())
+                | "hidden" -> Some(tr Strings.MouseGestures.runHidden,GestureTableRow.hiddenMark (rowRect row) (snd (columns())) (bindings()).[row].action)
                 | "override" ->
                     let binding = (bindings()).[row]
                     MouseGestures.overrides (table()) binding |> Option.map(fun other ->
@@ -1935,6 +2034,7 @@ type MouseGestureEditor() as this =
         hoverItem <- -1
         hoverRow <- -1
         hoverPart <- ""
+        this.Cursor <- Cursors.Default
         hover.Hide()
         this.Invalidate()
     override this.OnMouseDown(e) =
@@ -1952,25 +2052,45 @@ type MouseGestureEditor() as this =
                     save (MouseGestures.removeApp (table()) path (MouseGesturePresets.forApp path).IsSome))
             | "item" -> select items.[item]
             | "delete" ->
-                let gesture = (bindings()).[row].gesture
-                scope |> Option.iter(fun path -> notices.Remove path |> ignore)
-                saveBindings (fun bindings -> MouseGestures.unbind bindings gesture)
+                removeBinding (bindings()).[row]
             | "blank" ->
                 scope |> Option.iter(fun path -> notices.Remove path |> ignore)
                 saveBindings (fun _ -> [])
             // Anywhere else on a row opens it, filled in, to change it.
-            | "row" | "cell" | "override" -> this.Edit row
+            | "row" | "cell" | "override" | "hidden" -> this.Edit row
             | _ -> ()
     /// The row's gesture in the dialog that adds one, filled in; saved where it was in the list.
     member this.Edit(row:int) =
-        match bindings() |> List.tryItem row with
-        | Some binding ->
-            use dialog = new MouseGestureDialog(scope,table(),binding)
-            if dialog.ShowDialog(this.FindForm())=DialogResult.OK then
-                dialog.Result |> Option.iter(fun next ->
-                    scope |> Option.iter(fun path -> notices.Remove path |> ignore)
-                    saveBindings (fun bindings -> MouseGestures.rebind bindings binding.gesture next))
-        | None -> ()
+        bindings() |> List.tryItem row |> Option.iter(fun binding -> openGesture (Some binding) None)
+    member private this.RevealSelectedBinding() =
+        let rec reveal (control:Control) =
+            match control with
+            | null -> ()
+            | :? SettingsPage as page -> page.reveal(this,rowRect selectedRow)
+            | parent -> reveal parent.Parent
+        reveal this.Parent
+    override this.ProcessCmdKey(msg,key) =
+        if not bindingList.Focused then base.ProcessCmdKey(&msg,key) else
+        let current = bindings()
+        match key with
+        | Keys.Up | Keys.Down | Keys.Home | Keys.End when not current.IsEmpty ->
+            selectedRow <-
+                match key with
+                | Keys.Home -> 0
+                | Keys.End -> current.Length-1
+                | Keys.Up -> max 0 (selectedRow-1)
+                | _ -> min (current.Length-1) (selectedRow+1)
+            describeSelection current
+            this.Invalidate()
+            this.RevealSelectedBinding()
+            true
+        | Keys.Enter -> this.Edit selectedRow; true
+        | Keys.Delete ->
+            current |> List.tryItem selectedRow |> Option.iter removeBinding
+            if (bindings()).IsEmpty then addGesture.Focus() |> ignore
+            else this.RevealSelectedBinding()
+            true
+        | _ -> base.ProcessCmdKey(&msg,key)
     override this.IsInputKey(key) =
         match key &&& Keys.KeyCode with
         | Keys.Up | Keys.Down -> true

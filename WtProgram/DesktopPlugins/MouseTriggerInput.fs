@@ -120,11 +120,12 @@ type MouseTriggerInput() =
         else edgeAt x y |> Option.bind(fun (edge,displays,scale,band) ->
             (MouseTriggers.edgeBinding table edge).middle |> Option.map(fun action -> (edge,action),(displays,scale,band)))
     let postEdge x y displays scale band action =
+        let expected = GestureTargets.foreground()
         post(fun () ->
             if cornerTimer.Enabled then
                 ScreenGestureCue.at {table with corners=Map.empty} displays scale band 1 (Point(x,y))
                 |> Option.iter (flash DateTime.UtcNow)
-            GestureActionRunner.runScreen action)
+            GestureActionRunner.runScreen action expected)
     let anyButtonDown() =
         [VirtualKeyCodes.VK_LBUTTON;VirtualKeyCodes.VK_RBUTTON;0x04]
         |> List.exists(fun key -> WinUserApi.GetAsyncKeyState(key)<0s)
@@ -157,7 +158,7 @@ type MouseTriggerInput() =
                     MouseTriggers.cornerAction table corner |> Option.iter(fun action ->
                         target |> Option.iter (flash now)
                         DebugLog.writef "Hot corner %A: %s" corner (Commands.gestureActionText action)
-                        GestureActionRunner.runScreen action)
+                        GestureActionRunner.runScreen action (GestureTargets.foreground()))
                 | None -> ())
         syncTimer()
 

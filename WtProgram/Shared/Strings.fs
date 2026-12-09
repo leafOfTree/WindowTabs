@@ -11489,6 +11489,10 @@ module Strings =
                      th="ใช้งานอยู่";
                      uk="Використовується";
                      ja="使用中"; ar="مستخدمة"; ko="사용 중" }
+        let replaceAction = { (Localization.literal "Replace action") with zh="替换动作" } // TODO(l10n)
+        let confirmReplacement oldAction newAction =
+            { (Localization.literal (sprintf "Replace “%s” with “%s” at this position?" oldAction newAction)) with
+                zh=sprintf "要将这个位置的“%s”替换为“%s”吗？" oldAction newAction } // TODO(l10n)
         let replaces (action:string) =
             { en=sprintf "replaces “%s”" action; zh=sprintf "将替换“%s”" action
               zhHant=sprintf "將替換「%s」" action;
@@ -11598,10 +11602,10 @@ module Strings =
         // TODO(l10n)
         let programArgs = { (Localization.literal "Arguments (optional)") with zh="参数（可选）"; ja="引数 (省略可)"; ar="المعاملات (اختياري)"; ko="인수(선택 사항)" }
         // TODO(l10n)
-        let runHidden = { (Localization.literal "Run hidden") with zh="后台静默运行"; ja="非表示で実行"; ar="تشغيل في الخلفية"; ko="숨겨서 실행" }
+        let runHidden = { (Localization.literal "Hide startup window") with zh="隐藏启动窗口"; ja="非表示で実行"; ar="تشغيل في الخلفية"; ko="숨겨서 실행" }
         // TODO(l10n): translate the startup-window hint.
-        let runHiddenHelp = { (Localization.literal "Hide the program’s startup window. For example, a script can run without flashing a console window.") with
-                                zh="隐藏程序的启动窗口。例如，运行脚本时可以避免弹出黑色命令行窗口。" }
+        let runHiddenHelp = { (Localization.literal "Use this for background scripts to hide their console window. Leave it off for apps you want to see and interact with.") with
+                                zh="运行后台脚本时可开启，避免弹出命令行窗口。需要显示窗口并操作的应用请保持关闭。" }
         // TODO(l10n)
         let browse = { (Localization.literal "Browse…") with zh="浏览…"; ja="参照…"; ar="استعراض…"; ko="찾아보기…" }
         // TODO(l10n)

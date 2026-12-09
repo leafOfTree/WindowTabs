@@ -57,19 +57,20 @@ module GestureActionRunner =
     let private send (inputs:INPUT[]) = WinUserApi.SendInput(inputs.Length,inputs,Marshal.SizeOf(typeof<INPUT>)) |> ignore
     /// Keys in the hotkey control's encoding, each pressed and let go with its modifiers, one
     /// after another.
-    let chordInputs (held:(int * bool) list) (codes:int list) =
-        let key vk up extended =
+    let chordInputs fromAutoHotkey (held:(int * bool) list) (codes:int list) =
+        let key marker vk up extended =
             let mutable keyboard = KEYBDINPUT()
             keyboard.wVk <- int16 vk
             keyboard.dwFlags <- (if up then SendInputConstants.KEYEVENTF_KEYUP else 0) ||| (if extended then SendInputConstants.KEYEVENTF_EXTENDEDKEY else 0)
-            // As the Alt mask does: the keyboard hook passes it by.
-            keyboard.dwExtraInfo <- IntPtr(AltMenuMask.marker)
+            keyboard.dwExtraInfo <- marker
             let mutable union = MOUSEKEYBDHARDWAREINPUT()
             union.ki <- keyboard
             let mutable input = INPUT()
             input.``type`` <- 1
             input.mkhi <- union
             input
+        let chordKey = key (IntPtr AltMenuMask.marker)
+        let destinationKey = if fromAutoHotkey then key KeyGestureRouting.remappedKeyMarker else chordKey
         let press code =
             let flags = (code >>> 8) &&& 0xFF
             let modifiers = [ if flags &&& 2<>0 then yield 0x11,false
@@ -78,18 +79,20 @@ module GestureActionRunner =
                               if flags &&& 16<>0 then yield 0x5B,true ]
             let vk = code &&& 0xFF
             [| if vk<>0 then
-                for modifier,ext in modifiers do yield key modifier false ext
-                yield key vk false (flags &&& 8<>0)
-                yield key vk true (flags &&& 8<>0)
-                for modifier,ext in List.rev modifiers do yield key modifier true ext |]
-        [| for vk,extended in held do yield key vk true extended
+                for modifier,ext in modifiers do yield chordKey modifier false ext
+                yield destinationKey vk false (flags &&& 8<>0)
+                yield destinationKey vk true (flags &&& 8<>0)
+                for modifier,ext in List.rev modifiers do yield chordKey modifier true ext |]
+        [| for vk,extended in held do yield chordKey vk true extended
            for code in codes do yield! press code
-           for vk,extended in List.rev held do yield key vk false extended
+           for vk,extended in List.rev held do yield key (IntPtr KeyGestureRouting.restoreModifierMarker) vk false extended
            if held |> List.exists(fun (vk,_) -> List.contains vk [0x5B;0x5C;0xA4;0xA5]) then yield! AltMenuMask.inputs() |]
-    let private sendChords held codes =
-        let inputs = chordInputs held codes
+    let isolatedChordInputs isPressed fromAutoHotkey codes =
+        let modifiers = [0xA0,false;0xA1,false;0xA2,false;0xA3,true;0xA4,false;0xA5,true;0x5B,true;0x5C,true]
+        chordInputs fromAutoHotkey (modifiers |> List.filter(fun (vk,_) -> isPressed vk)) codes
+    let private sendKeys fromAutoHotkey codes =
+        let inputs = isolatedChordInputs Win32Helper.IsKeyPressed fromAutoHotkey codes
         if inputs.Length>0 then send inputs
-    let sendKeys codes = sendChords [] codes
     let private execute sendShortcut action target =
         match action with
         | GestureCommand id ->
@@ -98,22 +101,25 @@ module GestureActionRunner =
         | GestureKeys(codes,_) -> sendShortcut codes
         | GestureRun(program,args,hidden,name) -> Commands.runProgram name program args hidden
 
-    let runScreen action = execute sendKeys action (GestureTargets.foreground())
+    let runScreen action expected =
+        // System-wide commands can also run on a desktop with no foreground window.
+        if GestureTargets.foreground()=expected then
+            execute (sendKeys false) action expected
 
     let runDrawn action target =
         if WinUserApi.IsWindow target then
             let sendToTarget codes =
                 if GestureTargets.foreground()<>target then
                     WinUserApi.SetForegroundWindow(target) |> ignore
-                if GestureTargets.foreground()=target then sendKeys codes
+                if GestureTargets.foreground()=target then sendKeys false codes
             execute sendToTarget action target
 
-    let runMapped action expected =
-        let sendShortcut codes =
-            // Send the destination chord in isolation, then restore the user's held modifiers.
-            let modifiers = [0xA0,false;0xA1,false;0xA2,false;0xA3,true;0xA4,false;0xA5,true;0x5B,true;0x5C,true]
-            sendChords (modifiers |> List.filter(fun (vk,_) -> Win32Helper.IsKeyPressed vk)) codes
-        if expected<>IntPtr.Zero && GestureTargets.foreground()=expected then execute sendShortcut action expected
+    let runMapped fromAutoHotkey action expected =
+        if expected<>IntPtr.Zero && GestureTargets.foreground()=expected then
+            match action with
+            | GestureRun(program,args,hidden,name) ->
+                Commands.runProgramFromShortcut expected name program args hidden
+            | _ -> execute (sendKeys fromAutoHotkey) action expected
 
 /// Holding the right button and drawing a stroke. The low-level mouse hook hands each event here
 /// first, on the main thread, and nothing slow happens in it: what a gesture does runs after.
