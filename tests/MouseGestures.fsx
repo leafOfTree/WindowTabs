@@ -374,6 +374,9 @@ let table() =
     // Keys are named by the preset, the user's name, or else the keys.
     check (MouseGesturePresets.keysName [MouseGesturePresets.altLeft] ""=tr Strings.MouseGestures.back) "Alt+Left was not called Back"
     let row codes name = GestureUi.rowText (GestureKeys(codes,name))
+    let program args name = GestureUi.rowText (GestureRun("shutdown.exe",args,true,name))
+    check (program "/r /t 300" ""=(None,"shutdown /r /t 300") && program "/l" "Sign out"=(None,"Sign out /l") &&
+           program "" "Shutdown"=(None,"Shutdown")) "Program rows did not display their name and configured arguments"
     check (row [0x0409] ""=(Some "Alt+Tab","") && row [0x0409] "Alt+Tab"=(Some "Alt+Tab","")) "Alt+Tab appeared beside its own keycap"
     check (row [0x024B;0x0243] ""=(Some "Ctrl+K, Ctrl+C","")) "A sequence repeated its keycap"
     check (row [0x0409] "Switch windows"=(Some "Alt+Tab","Switch windows")) "The keycap lost its custom name"
@@ -606,8 +609,12 @@ let render (control:Control) name =
 let triggersAndKeys() =
     // Win modifier & media key encoding round-trip (backwards-compatible with HOTKEYF_*).
     let winShiftS = SettingsShortcut.encodeVk (int Keys.S) false false true true
-    check (SettingsShortcut.hasWin winShiftS && SettingsShortcut.text winShiftS="Shift+Win+S")
+    check (SettingsShortcut.hasWin winShiftS && SettingsShortcut.text winShiftS="Win+Shift+S")
           (sprintf "Win+Shift+S encoded as %x (%s)" winShiftS (SettingsShortcut.text winShiftS))
+    let held = Keys.Control ||| Keys.Alt ||| Keys.Shift
+    check (SettingsShortcut.heldPartsWithWin held true=["Win";"Ctrl";"Alt";"Shift"] &&
+           SettingsShortcut.parts (SettingsShortcut.encodeWithWin (held ||| Keys.T) true)=["Win";"Ctrl";"Alt";"Shift";"T"])
+          "The recorder and saved shortcut used different modifier orders"
     let hk = Bemo.Win32.HotKeyShortcut(HotKeyControlCode=int16 winShiftS)
     check (hk.IsWinModifier && hk.IsShiftModifier && (hk.RegisterHotKeyModifierFlags &&& HotKeyConstants.MOD_WIN)<>0)
           "HotKeyShortcut lost Win modifier flag"
@@ -1207,6 +1214,7 @@ let main() =
             check (MouseTriggers.action (triggers()) leftUp=Some savedUp && MouseTriggers.action (triggers()) leftDown=Some(GestureKeys([0x250],"")))
                   "Saving one wheel direction changed the other"
             let upRow,downRow = (screenRow "edge-left-up").[0],(screenRow "edge-left-down").[0]
+            check (upRow.AccessibleName.EndsWith("Tool --test")) "The screen action description omitted the program arguments"
             check (upRow.AccessibleDescription=tr Strings.MouseGestures.runHidden && downRow.AccessibleDescription<>upRow.AccessibleDescription)
                   "The hidden program indicator was missing or also applied to a shortcut"
             check (upRow.Height=Dpi.scale 52 && downRow.Top=upRow.Bottom && upRow.Right=editor.ClientSize.Width)
@@ -1336,6 +1344,8 @@ let main() =
                   "Saving a screen gesture did not keep it in the global list"
             check delay.Visible "Saving the first corner did not show the delay"
             delay.Value <- 350M
+            let order() = api.getValue("globalGestureOrder") :?> string list
+            let beforeConversion = order()
             let cornerBefore = MouseTriggers.action (triggers()) upperLeft
             interact ((screenRow "corner-top-left").[0] :?> Button) (fun d ->
                 check ((field d "gesture-mode-screen" :?> RadioButton).Checked && (field d "gesture-mode-key").Visible &&
@@ -1353,6 +1363,8 @@ let main() =
                 check (d.Kind.SelectedIndex=1 && d.Command.SelectedIndex=1 && d.AddButton.Text=tr Strings.Common.save)
                       "Changing a corner to a key lost its action or changed Save to Add"
                 d.AddButton.PerformClick())
+            check (order()=(beforeConversion |> List.map(fun id -> if id=MouseTriggers.slotId upperLeft then keyId else id)))
+                  "Converting a hot corner to a key moved its row"
             let globals = (MouseGestureRules.table()).everywhere
             let index = globals |> List.findIndex(fun binding -> binding.gesture=keyId)
             check (Some globals.[index].action=cornerBefore && MouseTriggers.action (triggers()) upperLeft=None)
@@ -1383,6 +1395,39 @@ let main() =
             check ((api.getValue("hotCornerDelay") :?> int)=350) "Removing the last corner lost the chosen delay"
             api.setValue("hotCornerDelay",box 200)
             api.setValue("mouseTriggers",box MouseTriggers.empty)
+            // Mix input types and reverse the old screen-slot ordering. Exercise the same
+            // settings write used by the palette, then reload from disk as on startup.
+            do
+                let original = MouseGestureRules.table()
+                let initial = order()
+                let key = { gesture=MouseGestures.keyId (SettingsShortcut.encode Keys.F11); samples=[]; action=savedUp }
+                let upId,cornerId = MouseTriggers.slotId leftUp,MouseTriggers.slotId upperLeft
+                let setScreen slot action = api.setValue("mouseTriggers",box (MouseTriggers.setAction (triggers()) slot action))
+                setScreen upperLeft (Some savedUp)
+                MouseGestureRules.save { original with everywhere=MouseGestures.bind original.everywhere key }
+                setScreen leftUp (Some savedUp)
+                let expected = initial @ [cornerId;key.gesture;upId]
+                check (order()=expected) "A new binding was grouped by trigger type instead of appended"
+                let corner,edge = (screenRow cornerId).[0],(screenRow upId).[0]
+                check (edge.Top=corner.Top+2*corner.Height) "The key was not displayed between the two screen triggers"
+                let list = editor.Controls.Find("gesture-bindings",false).[0]
+                check (corner.Focus() && pressKey corner Keys.Down && list.Focused && list.AccessibleDescription.Contains("F11") &&
+                       pressKey list Keys.Down && edge.Focused) "The keyboard skipped an interleaved binding"
+                setScreen upperLeft (Some(GestureCommand "next-tab"))
+                settings.clearCaches()
+                check (order()=expected) "Editing an action or reloading settings moved a binding"
+                setScreen upperLeft None
+                setScreen upperLeft (Some savedUp)
+                check (order()=initial@[key.gesture;upId;cornerId]) "Re-adding a deleted corner reused its former position"
+                let legacy = api.root
+                legacy.Remove("globalGestureOrder") |> ignore
+                api.root <- legacy
+                check (order()=(MouseGestureRules.table().everywhere |> List.map(fun b -> b.gesture))@[upId;cornerId])
+                      "Settings without a saved order lost their displayed ordering"
+                setScreen upperLeft None
+                setScreen leftUp None
+                MouseGestureRules.save original
+                api.setValue("globalGestureOrder",box initial)
             render form ("mouse-gestures-"+name)
             // After one stroke, the hint lists where a second would lead, a row each, under it.
             do
@@ -1423,14 +1468,14 @@ let main() =
                 hint.hide()
             let list = editor.Controls.Find("gesture-bindings",false).[0]
             let beforeKeys = MouseGestureRules.table()
-            let rows = beforeKeys.everywhere
+            let rows = order() |> List.choose(fun id -> beforeKeys.everywhere |> List.tryFind(fun b -> b.gesture=id))
             check (rows.Length>=2 && editor.Focus() && form.SelectNextControl(editor,true,true,true,true) && list.Focused)
                   "Tab from the scope selector did not reach the binding list"
             check (pressKey list Keys.Home && pressKey list Keys.Down) "Arrow keys did not navigate the bindings"
             interactWith (fun () -> pressKey list Keys.Enter |> ignore) (fun d ->
                 check (d.Result.IsNone && d.Grid.Selected=Some rows.[1].gesture) "Enter opened the wrong binding")
             list.Focus() |> ignore
-            check (pressKey list Keys.Delete && (MouseGestureRules.table()).everywhere=MouseGestures.unbind rows rows.[1].gesture)
+            check (pressKey list Keys.Delete && (MouseGestureRules.table()).everywhere=MouseGestures.unbind beforeKeys.everywhere rows.[1].gesture)
                   "Delete did not remove just the selected binding"
             MouseGestureRules.save beforeKeys
             let everywhereColumns = editor.Columns
@@ -1947,6 +1992,15 @@ let main() =
             // A shortcut to send, the first choice, is picked as the dialog opens.
             check (dialog.Kind.SelectedIndex=0 && dialog.Kind.Text=tr Strings.MouseGestures.sendKeys) "The dialog did not open on sending a shortcut, the first choice"
             let first = placed()
+            let glyphs = dialog.Kind.ItemGlyph.Value
+            let pixels index =
+                use bitmap = new Bitmap(24,24)
+                use g = Graphics.FromImage(bitmap)
+                glyphs index g (Rectangle(0,0,24,24)) Color.White
+                [for x in 0..23 do for y in 0..23 do yield bitmap.GetPixel(x,y).A]
+            let marks = [for index in 0..2 -> pixels index]
+            check (marks |> List.forall(List.exists ((<) 0uy)) && (List.distinct marks).Length=3)
+                  "Action choices must have three distinct, visible icons"
             let actionTop = dialog.Kind.Top
             dialog.Kind.SelectedIndex <- 1
             pump 50
@@ -1973,6 +2027,36 @@ let main() =
                   "Program fields did not align in separate rows above the Run hidden switch"
             check (help.AccessibleDescription=tr Strings.MouseGestures.runHiddenHelp && toggle.AccessibleDescription=help.AccessibleDescription)
                   "Run hidden did not explain the startup window beside the switch"
+            let programPicker = dialog.Controls.Find("gesture-program-presets",true).[0] :?> SettingsCombo
+            do
+                use popup = programPicker.CreateDropDown().Value
+                let search = ((popup.Items.[0] :?> ToolStripControlHost).Control :?> SettingsSearchBox).Controls.[0] :?> TextBox
+                let list = ((popup.Items.[1] :?> ToolStripControlHost).Control :?> SettingsListFrame).List
+                let filter words =
+                    search.Text <- words
+                    [for item in list.Items -> string item]
+                check (filter "shutdown.exe" |> List.length = 8 && list.IsHeading 0) "Power commands lost their group or executable search"
+                let delayed = filter "/t 60"
+                check (delayed.Length=3 && filter "60 秒后"=delayed && filter "60 seconds"=delayed)
+                      "The one-minute restart and shutdown presets could not be found by delay"
+                let downloads = filter "shell:Downloads"
+                check (downloads.Length=2 && filter "下载文件夹"=downloads && filter "Downloads"=downloads)
+                      "Command presets did not find a folder by argument and localized names"
+            let selectProgram target args =
+                let entries = Strings.WindowsCommands.groups |> Array.collect snd
+                let i = entries |> Array.findIndex(fun (exe,arguments,_) -> exe=target && arguments=args)
+                programPicker.SelectedIndex <- i+1
+                let _,_,caption = entries.[i]
+                check ((field Strings.MouseGestures.programTarget).Text=target && (field Strings.MouseGestures.programArgs).Text=args &&
+                       (field Strings.MouseGestures.name).Text=tr caption && programPicker.SelectedIndex=0)
+                      "Choosing another command did not replace its program, arguments and name"
+            selectProgram "shutdown.exe" "/r /t 0"
+            selectProgram "shutdown.exe" "/r /t 60"
+            selectProgram "shutdown.exe" "/s /t 60"
+            selectProgram "shutdown.exe" "/l"
+            selectProgram "notepad.exe" ""
+            selectProgram "mstsc.exe" ""
+            selectProgram "ms-settings:startupapps" ""
             render dialog ("mouse-gestures-run-program-"+name)
             let label = toggle.Parent.Controls |> Seq.cast<Control> |> Seq.find(fun c -> c :? Label)
             for control in [toggle;label;help] do
@@ -2165,7 +2249,8 @@ let main() =
                 let count = list.Items.Count
                 let columns = presets.DropDownColumns.Value
                 check (columns 1=("Alt+Tab",tr Strings.Settings.searchTabs.caption) &&
-                       columns 17=("Ctrl+C",tr Strings.DropMenu.copy) &&
+                       columns 3=("Win+Shift+T",tr Strings.WindowsShortcuts.screenOcr) &&
+                       columns 18=("Ctrl+C",tr Strings.DropMenu.copy) &&
                        dialog.Command.DropDownColumns.IsNone)
                       "The shortcut picker must put keys on the left and actions on the right"
                 let title en =
@@ -2179,8 +2264,8 @@ let main() =
                     field.Text <- words
                     [for item in list.Items -> string item]
                 let headings() = [for row in 0..list.Items.Count-1 do if list.IsHeading row then yield string list.Items.[row]]
-                check (count=357+1+groups.Length && headings()=common::List.map title groups && list.SelectedIndex=1)
-                      "The picker did not show all 357 presets under the expected usage headings"
+                check (count=358+1+groups.Length && headings()=common::List.map title groups && list.SelectedIndex=1)
+                      "The picker did not show all 358 presets under the expected usage headings"
                 let nextGroup = list.Items.IndexOf(title "Windows")
                 list.SelectedIndex <- nextGroup-1
                 key field Keys.Down
@@ -2199,7 +2284,12 @@ let main() =
                 check (explorer.Length=2 && explorer.Head=title "File Explorer" && list.SelectedIndex=1 &&
                        search "新建文件夹"=explorer)
                       "Searching in English or Chinese did not find the shortcut under File Explorer"
-                check ((search "Win+Shift+S").Head=common) "Screen capture was missing from frequently used shortcuts"
+                let screenshot = search "Win+Shift+S"
+                let ocr = search "OCR"
+                check (ocr.Head=common && ocr.[1]="Win+Shift+T · "+tr Strings.WindowsShortcuts.screenOcr && search "取词"=ocr)
+                      "Searching OCR or 取词 did not find screen text extraction under frequently used shortcuts"
+                check (screenshot.Head=common && screenshot.[1].StartsWith("Win+Shift+S · ") && search "Shift+Win+S"=screenshot)
+                      "Screen capture did not display Win first or lost its previous search spelling"
                 for caption in [Strings.WindowsShortcuts.moveMonitorLeft;Strings.WindowsShortcuts.moveMonitorRight] do
                     check ((search caption.en).Head=common && search caption.zh=search caption.en)
                           "Moving a window between monitors was missing from the common shortcuts"
@@ -2210,7 +2300,7 @@ let main() =
                 for query,group,chord in [ "中断请求","Command Prompt","Ctrl+C"
                                            "Focus file search box","File Explorer","Ctrl+F"
                                            "聚焦文件搜索框","File Explorer","Ctrl+E"
-                                           "打开任务栏设置","Taskbar","Alt+Win+Enter" ] do
+                                           "打开任务栏设置","Taskbar","Win+Alt+Enter" ] do
                     let matches = search query
                     check (matches.Head=title group && matches.Tail |> List.exists(fun row -> row.StartsWith(chord+" · ")))
                           (sprintf "Searching %s did not find %s under %s" query chord group)
@@ -2239,22 +2329,22 @@ let main() =
                 check (dialog.Keys.Sequence=[SettingsShortcut.encode (Keys.Control ||| Keys.Shift ||| Keys.N)] &&
                        [ "New folder"; "新建文件夹" ] |> List.contains dialog.NameBox.Text)
                       "The catalogue selected the wrong shortcut or name"
-            for index,code,caption in [13,0x1826,Strings.WindowsShortcuts.maximizeWindow;14,0x1828,Strings.WindowsShortcuts.restoreOrMinimize] do
+            for index,code,caption in [3,0x1154,Strings.WindowsShortcuts.screenOcr;14,0x1826,Strings.WindowsShortcuts.maximizeWindow;15,0x1828,Strings.WindowsShortcuts.restoreOrMinimize] do
                 presets.Choose(index)
                 check (dialog.Kind.SelectedIndex=0 && dialog.Keys.Sequence=[code] && dialog.NameBox.Text=tr caption)
-                      "Maximize and restore must select separate named Windows shortcuts"
+                      "Choosing a Windows shortcut did not fill its expected chord and name"
             dialog.NameBox.Clear()
             presets.Choose(2)
             check (dialog.NameBox.Text=tr Strings.Commands.systemScreenshot.caption) "Choosing a shortcut did not supply its name"
-            presets.Choose(8)
+            presets.Choose(9)
             check (dialog.NameBox.Text=tr Strings.MouseGestures.clipboardHistory) "Changing presets kept the old shortcut name"
             dialog.NameBox.Text <- "Previous custom name"
             presets.Choose(1)
             check (dialog.Keys.Sequence=[0x0409] && dialog.NameBox.Text=tr Strings.Settings.searchTabs.caption)
                   "Quick-adding Alt+Tab did not replace the previous custom name"
             dialog.Keys.StartRecording()
-            for index,code in [1,0x0409;2,0x1153;3,0x1053;4,0x1045;5,0x1044;6,0x1009;7,0x031B;8,0x1056;9,0x1049;10,0x1052
-                               11,0x1825;12,0x1827;15,0x1925;16,0x1927;17,0x0243;18,0x0256;19,0x025A;2,0x1153] do
+            for index,code in [1,0x0409;2,0x1153;3,0x1154;4,0x1053;5,0x1045;6,0x1044;7,0x1009;8,0x031B;9,0x1056;10,0x1049;11,0x1052
+                               12,0x1825;13,0x1827;16,0x1925;17,0x1927;18,0x0243;19,0x0256;20,0x025A;2,0x1153] do
                 presets.Choose(index)
                 check (dialog.Keys.Sequence=[code] && not dialog.Keys.IsRecording && presets.SelectedIndex=0)
                       "The Windows shortcut picker did not replace recording with the chosen chord"

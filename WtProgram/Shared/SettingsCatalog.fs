@@ -203,7 +203,7 @@ module SettingsCatalog =
     let appRulePathKeys = ["includedPaths";"excludedPaths";"autoGroupingPaths"]
     let appGroupingMatchTypes = [-1]
     let appGroupingMatchDefault = -1
-    let appRuleKeys = appRulePathKeys @ ["disabledNumberShortcutPaths";"enabledNumberShortcutPaths";"disabledShortcutPaths";"appTabColors";"appTabPositions";"appGroupingRules";"appGroupingTargets";"mouseGestures";"mouseTriggers";"customCommands"]
+    let appRuleKeys = appRulePathKeys @ ["disabledNumberShortcutPaths";"enabledNumberShortcutPaths";"disabledShortcutPaths";"appTabColors";"appTabPositions";"appGroupingRules";"appGroupingTargets";"mouseGestures";"mouseTriggers";"globalGestureOrder";"customCommands"]
     let workspaceKeys = ["workspaces";"workspaceSchemaVersion";"workspaceRecovery";"session"]
     /// The settings a reset leaves: fresh-install toggles, the version (so the next start does
     /// not take the reset for an upgrade) and, unless cleared, app rules and saved workspaces.

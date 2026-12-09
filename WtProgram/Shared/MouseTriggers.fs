@@ -66,6 +66,27 @@ module MouseTriggers =
             match input with ScrollUp -> binding.up | ScrollDown -> binding.down | MiddleClick -> binding.middle
         | HotCorner corner -> cornerAction table corner
 
+    let slotId = function
+        | EdgeInput(edge,input) ->
+            let key = match input with ScrollUp -> "up" | ScrollDown -> "down" | MiddleClick -> "middle"
+            "edge-"+edgeKey edge+"-"+key
+        | HotCorner corner ->
+            let key = match corner with CornerTopLeft -> "top-left" | CornerTopRight -> "top-right" | CornerBottomLeft -> "bottom-left" | CornerBottomRight -> "bottom-right"
+            "corner-"+key
+
+    /// Old settings showed ordinary bindings first, then edges and corners in monitor order.
+    let globalOrder (gestures:MouseGestureTable) triggers saved =
+        let available =
+            [ for binding in gestures.everywhere do yield binding.gesture
+              for edge in allEdges do
+                  for input in [ScrollUp;ScrollDown;MiddleClick] do
+                      let slot = EdgeInput(edge,input)
+                      if (action triggers slot).IsSome then yield slotId slot
+              for corner in allCorners do
+                  if triggers.corners.ContainsKey corner then yield slotId (HotCorner corner) ]
+        let live = Set.ofList available
+        (List.filter live.Contains saved @ available) |> List.distinct
+
     let setAction table slot next =
         match slot with
         | EdgeInput(edge,input) ->

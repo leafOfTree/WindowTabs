@@ -264,15 +264,14 @@ module Commands =
             [ CornerTopLeft,Strings.MouseGestures.cornerTopLeft; CornerTopRight,Strings.MouseGestures.cornerTopRight
               CornerBottomLeft,Strings.MouseGestures.cornerBottomLeft; CornerBottomRight,Strings.MouseGestures.cornerBottomRight ]
         [ for edge,name in edges do
-            for key,input,caption in ["up",ScrollUp,Strings.MouseGestures.scrollUp
-                                      "down",ScrollDown,Strings.MouseGestures.scrollDown
-                                      "middle",MiddleClick,Strings.MouseGestures.middleClick] do
+            for input,caption in [ScrollUp,Strings.MouseGestures.scrollUp; ScrollDown,Strings.MouseGestures.scrollDown; MiddleClick,Strings.MouseGestures.middleClick] do
                 let text = { Strings.Settings.screenEdge with caption=both name caption }
-                yield sprintf "edge-%s-%s" (MouseTriggers.edgeKey edge) key,text,EdgeInput(edge,input)
+                let slot = EdgeInput(edge,input)
+                yield MouseTriggers.slotId slot,text,slot
           for corner,name in corners do
             let text = { Strings.Settings.hotCorners with caption=name }
-            let id = match corner with CornerTopLeft -> "top-left" | CornerTopRight -> "top-right" | CornerBottomLeft -> "bottom-left" | CornerBottomRight -> "bottom-right"
-            yield "corner-"+id,text,HotCorner corner ]
+            let slot = HotCorner corner
+            yield MouseTriggers.slotId slot,text,slot ]
     let private triggerOptions title (read:MouseTriggerTable -> GestureAction option) write =
         let now = read (triggersNow())
         let save next = Services.settings.setValue("mouseTriggers",box (write (triggersNow()) next))

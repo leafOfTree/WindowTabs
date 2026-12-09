@@ -167,10 +167,10 @@ module SettingsShortcut =
             let character = MapVirtualKey(uint32 k,2u) &&& 0x7FFFu
             if character>32u then string(Char.ToUpperInvariant(char character)) else k.ToString()
     let private modifierNames (control,alt,shift,win) =
-        [if control then "Ctrl"
+        [if win then "Win"
+         if control then "Ctrl"
          if alt then "Alt"
-         if shift then "Shift"
-         if win then "Win"]
+         if shift then "Shift"]
     let parts code =
         let flags = (code >>> 8) &&& 0xFF
         let key = enum<Keys>(code &&& 0xFF)

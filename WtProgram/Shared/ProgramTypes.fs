@@ -75,6 +75,7 @@ type SettingsRec = {
     /// Dwell delay in milliseconds before a hot corner fires.
     hotCornerDelay: int
     mouseTriggers: MouseTriggerTable
+    globalGestureOrder: string list
     combineIconsInTaskbar: bool
     enableHoverActivate: bool
     /// Which tab titles are bold: "Never", "Active" or "All".
@@ -118,6 +119,7 @@ type ISettings =
     abstract member setValue: (string * obj) -> unit
     abstract member getValue: string -> obj
     abstract member notifyValue: string -> (obj -> unit) -> IDisposable
+    abstract member saveGestureActions: MouseGestureTable * MouseTriggerTable * string list -> unit
     abstract member appearance: AppearancePreferences
     abstract member updateAppearance: (AppearancePreferences -> AppearancePreferences) -> unit
     abstract member root : JObject with get,set

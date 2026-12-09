@@ -31,6 +31,31 @@ module GestureUi =
         elif ThemeService.currentIsDark() then p.surface else Color.FromRGB(0xF7F7F6)
     let accent (p:SettingsPalette) = if SystemInformation.HighContrast then SystemColors.Highlight else p.accent
     let accentText (p:SettingsPalette) = if SystemInformation.HighContrast then SystemColors.Highlight else p.accentText
+    let drawActionGlyph index (g:Graphics) (bounds:Rectangle) (color:Color) =
+        let state = g.Save()
+        g.SmoothingMode <- SmoothingMode.AntiAlias
+        g.TranslateTransform(float32 bounds.X,float32 bounds.Y)
+        g.ScaleTransform(float32 bounds.Width/16.f,float32 bounds.Height/16.f)
+        use pen = new Pen(color,1.25f,LineJoin=LineJoin.Round)
+        match index with
+        | 0 ->
+            g.DrawRectangle(pen,1,3,14,10)
+            for x in [4;7;10] do g.DrawLine(pen,x,6,x+1,6)
+            g.DrawLine(pen,4,10,12,10)
+        | 1 ->
+            g.DrawRectangle(pen,1,4,14,10)
+            g.DrawLines(pen,[|Point(2,4);Point(2,2);Point(7,2);Point(8,4)|])
+            g.DrawLine(pen,1,7,15,7)
+        | _ ->
+            g.DrawRectangle(pen,1,2,14,12)
+            g.DrawLines(pen,[|Point(4,5);Point(7,8);Point(4,11)|])
+            g.DrawLine(pen,9,11,12,11)
+        g.Restore(state)
+    let actionChoice() =
+        let combo = SettingsUi.choice [|tr Strings.MouseGestures.sendKeys;tr Strings.MouseGestures.runCommand;tr Strings.MouseGestures.runProgram|]
+        combo.ItemGlyph <- Some drawActionGlyph
+        combo.FitToItems()
+        combo
     /// Keep the translated labels, search aliases and saved command IDs in the same order.
     let commandChoice() =
         let commands = Commands.forGestures() |> Commands.inPaletteOrder
@@ -50,12 +75,42 @@ module GestureUi =
         input.Dock <- DockStyle.Fill
         input.Margin <- Padding(0,0,Dpi.scale 6,0)
 
+    let private presetChoice controlName caption cue (row:Control) entries select =
+        let title = tr caption
+        let columns = entries |> Array.map(fun (command,name,_,_) -> command,tr name)
+        let choices = columns |> Array.map(fun (command,name) -> command+" · "+name)
+        let aliases = entries |> Array.map(fun (_,name,group,extra) ->
+            List.distinct (Localization.all name @ Localization.all group @ extra))
+        let combo = SettingsUi.choice (Array.append [|title|] choices)
+        combo.DropDownColumns <- Some(fun index -> columns.[index-1])
+        combo.SearchCue <- Some(tr cue)
+        combo.SearchAliases <- fun index -> if index>0 then aliases.[index-1] else []
+        combo.Name <- controlName
+        combo.AccessibleName <- title
+        combo.PromptFirst <- true
+        combo.SelectedIndex <- 0
+        combo.Borderless <- true
+        combo.Cursor <- Cursors.Hand
+        combo.Size <- Size(TextRenderer.MeasureText(title,combo.Font).Width+Dpi.scale 32,Dpi.scale 28)
+        combo.Anchor <- AnchorStyles.Left
+        combo.MatchDropDownWidth <- Some row
+        combo.MaxRows <- Some 18
+        combo.GroupForItem <- fun index ->
+            let _,_,group,_ = entries.[index-1]
+            Some(tr group)
+        combo.SelectedIndexChanged.Add(fun _ ->
+            if combo.SelectedIndex>0 then
+                select (combo.SelectedIndex-1)
+                combo.SelectedIndex <- 0)
+        combo
+
     let shortcutFields width (row:TableLayoutPanel) (keys:SettingsShortcutInput) (nameBox:TextBox) (nameInput:Control) (keysLabel:Control) (nameLabel:Control) =
         let win chord = SettingsShortcut.encodeWithWin chord true
         let key = SettingsShortcut.encode
         let common =
             [| key (Keys.Alt ||| Keys.Tab), Strings.Settings.searchTabs.caption
                win (Keys.Shift ||| Keys.S), Strings.Commands.systemScreenshot.caption
+               win (Keys.Shift ||| Keys.T), Strings.WindowsShortcuts.screenOcr
                win Keys.S, Strings.SettingsWindow.search
                win Keys.E, Strings.MagicCards.fileExplorer
                win Keys.D, Strings.MouseGestures.showDesktop
@@ -73,55 +128,32 @@ module GestureUi =
                key (Keys.Control ||| Keys.C), Strings.DropMenu.copy
                key (Keys.Control ||| Keys.V), Strings.MouseGestures.paste
                key (Keys.Control ||| Keys.Z), Strings.MouseGestures.undo |]
-        let title = tr Strings.MouseGestures.quickAddShortcut
         let presets = [|
             for code,caption in common do
                 yield code,caption,Strings.WindowsShortcuts.common
             for group,entries in Strings.WindowsShortcuts.groups do
                 for win,chord,caption in entries do
                     yield SettingsShortcut.encodeWithWin chord win,caption,group |]
-        let columns = presets |> Array.map(fun (code,caption,_) -> SettingsShortcut.text code,tr caption)
-        let choices = columns |> Array.map(fun (keys,action) -> keys+" · "+action)
         let chordAliases code =
             let key = enum<Keys>(code &&& 0xff)
             let names = SettingsShortcut.parts code
             let mods = names |> List.take (names.Length-1)
-            let canonical = (mods |> List.filter ((=) "Win")) @ (mods |> List.filter ((<>) "Win"))
+            let searchOrders =
+                match mods with
+                | "Win"::(_::_ as rest) -> [mods;rest @ ["Win"]]
+                | _ -> [mods]
             let keyNames = [SettingsShortcut.keyName key; key.ToString()]
             [ for name in keyNames do
-                  for modifiers in [mods;canonical] do
+                  for modifiers in searchOrders do
                       let chord = String.concat "+" (modifiers @ [name])
                       yield chord
                       yield chord.Replace("+"," + ")
                       yield chord.Replace("Win","Windows key") ]
-        let aliases = presets |> Array.map(fun (code,caption,group) ->
-            [ yield! Localization.all caption
-              yield! Localization.all group
-              yield! chordAliases code ]
-            |> List.distinct)
-        let combo = SettingsUi.choice (Array.append [|title|] choices)
-        combo.DropDownColumns <- Some(fun index -> columns.[index-1])
-        combo.SearchCue <- Some(tr Strings.WindowsShortcuts.find)
-        combo.SearchAliases <- fun index -> if index>0 then aliases.[index-1] else []
-        combo.Name <- "gesture-shortcut-presets"
-        combo.AccessibleName <- title
-        combo.PromptFirst <- true
-        combo.SelectedIndex <- 0
-        combo.Borderless <- true
-        combo.Cursor <- Cursors.Hand
-        combo.Size <- Size(TextRenderer.MeasureText(title,combo.Font).Width+Dpi.scale 32,Dpi.scale 28)
-        combo.Anchor <- AnchorStyles.Left
-        combo.MatchDropDownWidth <- Some row
-        combo.MaxRows <- Some 18
-        combo.GroupForItem <- fun index ->
-            let _,_,group = presets.[index-1]
-            Some(tr group)
-        combo.SelectedIndexChanged.Add(fun _ ->
-            if combo.SelectedIndex>0 then
-                let code,caption,_ = presets.[combo.SelectedIndex-1]
-                keys.SelectPreset(code)
-                nameBox.Text <- tr caption
-                combo.SelectedIndex <- 0)
+        let entries = presets |> Array.map(fun (code,caption,group) -> SettingsShortcut.text code,caption,group,chordAliases code)
+        let combo = presetChoice "gesture-shortcut-presets" Strings.MouseGestures.quickAddShortcut Strings.WindowsShortcuts.find row entries (fun index ->
+            let code,caption,_ = presets.[index]
+            keys.SelectPreset(code)
+            nameBox.Text <- tr caption)
         shortcutColumns width row keys
         let gap = keys.Margin.Right
         keys.AccessibleName <- keysLabel.Text
@@ -134,7 +166,21 @@ module GestureUi =
         row.Controls.Add(nameLabel,0,2)
         row.Controls.Add(nameInput,0,3)
 
-    let programFields width (target:Control) (browse:Button) (nameInput:Control) (hiddenRow:Control) (args:Control) =
+    let private programPresets row (target:TextBox) (args:TextBox) (name:TextBox) =
+        let presets = [| for group,commands in Strings.WindowsCommands.groups do
+                             for exe,arguments,caption in commands do yield exe,arguments,caption,group |]
+        let entries = presets |> Array.map(fun (exe,arguments,caption,group) ->
+            (if arguments="" then exe else exe+" "+arguments),caption,group,[exe;arguments])
+        presetChoice "gesture-program-presets" Strings.WindowsCommands.quickAdd Strings.WindowsCommands.find row entries (fun index ->
+            let exe,arguments,caption,_ = presets.[index]
+            target.Text <- exe
+            args.Text <- arguments
+            name.Text <- tr caption)
+
+    let programFields width (targetBox:TextBox) (browse:Button) (nameBox:TextBox) (argsBox:TextBox) (hiddenRow:Control) =
+        let target = new SettingsTextInput(targetBox,Width=Dpi.scale 180)
+        let nameInput = new SettingsTextInput(nameBox,Width=Dpi.scale 180)
+        let args = new SettingsTextInput(argsBox,Width=Dpi.scale 140)
         let stretch = AnchorStyles.Left ||| AnchorStyles.Right
         let label caption =
             new Label(Text=tr caption,AutoSize=true,UseMnemonic=false,Tag="muted",Anchor=AnchorStyles.Left,Margin=Padding.Empty)
@@ -165,8 +211,16 @@ module GestureUi =
             input.Margin <- Padding(0,gap,0,0)
             fields.Controls.Add(fieldLabel,0,row)
             fields.Controls.Add(input,1,row)
+        let footer = new TableLayoutPanel(ColumnCount=2,RowCount=1,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Anchor=stretch,Margin=Padding.Empty)
+        footer.ColumnStyles.Add(ColumnStyle(SizeType.Percent,100.f)) |> ignore
+        footer.ColumnStyles.Add(ColumnStyle(SizeType.AutoSize)) |> ignore
+        let presets = programPresets fields targetBox argsBox nameBox
+        presets.Margin <- Padding.Empty
+        footer.Controls.Add(presets,0,0)
         hiddenRow.Anchor <- AnchorStyles.Right
-        fields.Controls.Add(hiddenRow,1,4)
+        footer.Controls.Add(hiddenRow,1,0)
+        fields.Controls.Add(footer,0,4)
+        fields.SetColumnSpan(footer,2)
         fields
     /// With the system's animations off, the pictures stand still, whole.
     let animate() = SystemInformation.UIEffectsEnabled
@@ -183,9 +237,14 @@ module GestureUi =
                 with _ -> IO.Path.GetFileNameWithoutExtension path
             names.[path] <- name
             name
+    let rowActionName action =
+        let name = Commands.gestureActionText action
+        match action with
+        | GestureRun(_,args,_,_) when not (String.IsNullOrWhiteSpace args) -> name+" "+args.Trim()
+        | _ -> name
     /// The table already shows sent keys in a keycap; only a distinct action name belongs beside it.
     let rowText action =
-        let name = Commands.gestureActionText action
+        let name = rowActionName action
         match action with
         | GestureKeys(codes,_) ->
             let keys = SettingsShortcut.sequenceText codes
@@ -283,15 +342,7 @@ type private GestureModeRadio() as this =
 
 module private ScreenGestureSettings =
     let table() = Services.settings.getValue("mouseTriggers") :?> MouseTriggerTable
-    let move original slot action =
-        let current = table()
-        let remaining =
-            match original with
-            | Some old when old<>slot -> MouseTriggers.setAction current old None
-            | _ -> current
-        let next = MouseTriggers.setAction remaining slot action
-        Services.settings.setValue("mouseTriggers",box next)
-    let save = move None
+    let save slot action = Services.settings.setValue("mouseTriggers",box (MouseTriggers.setAction (table()) slot action))
 
 /// Native focusable targets occupy their physical positions on the monitor outline.
 type private ScreenGesturePicker(width:int, initial:ScreenGestureSlot option) as this =
@@ -1017,7 +1068,7 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
     let freehand = new FreehandEditor(grid.Width,available,editing)
     let caption = new Label(AutoSize=false,TextAlign=ContentAlignment.MiddleCenter,UseMnemonic=false,Tag="muted",Margin=Padding(0,Dpi.scale 4,0,0))
     /// Sending a shortcut first, as it is what is picked unless changed.
-    let kind = SettingsUi.choice [|tr Strings.MouseGestures.sendKeys;tr Strings.MouseGestures.runCommand;tr Strings.MouseGestures.runProgram|]
+    let kind = GestureUi.actionChoice()
     /// As the palette lists them, the ones used last first, so they are where the palette taught
     /// them to be, related ones side by side.
     let commands,command = GestureUi.commandChoice()
@@ -1029,14 +1080,11 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
     let keysRow = new TableLayoutPanel(ColumnCount=2,RowCount=4,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Margin=Padding.Empty)
     // Run an external program, script or URI.
     let targetBox = new TextBox(Font=SettingsUi.bodyFont(),AccessibleName=tr Strings.MouseGestures.programTarget)
-    let targetInput = new SettingsTextInput(targetBox,Width=Dpi.scale 180)
     let browseBtn = SettingsUi.button (tr Strings.MouseGestures.browse)
     let argsBox = new TextBox(Font=SettingsUi.bodyFont(),AccessibleName=tr Strings.MouseGestures.programArgs)
-    let argsInput = new SettingsTextInput(argsBox,Width=Dpi.scale 140)
     let runNameBox = new TextBox(Font=SettingsUi.bodyFont(),AccessibleName=tr Strings.MouseGestures.name)
-    let runNameInput = new SettingsTextInput(runNameBox,Width=Dpi.scale 180)
     let hiddenRow,hiddenToggle = SettingsUi.runHiddenRow()
-    let runRow = GestureUi.programFields grid.Width targetInput browseBtn runNameInput hiddenRow argsInput
+    let runRow = GestureUi.programFields grid.Width targetBox browseBtn runNameBox argsBox hiddenRow
     let actionArea = new Panel(Margin=Padding(0,Dpi.scale 8,0,0))
     let problem = new Label(AutoSize=false,UseMnemonic=false,Margin=Padding(0,Dpi.scale 8,0,0))
     let add = SettingsUi.button (tr (if isEditing then Strings.Common.save else Strings.MouseGestures.add))
@@ -1365,9 +1413,9 @@ module private GestureTableRow =
         SettingsTreeList.drawGlyph(g,glyph,Rectangle(button.X+(button.Width-side)/2,button.Y+(button.Height-side)/2,side,side),color)
     let deleteRect (row:Rectangle) = Rectangle(row.Right-m 30,row.Top+(row.Height-m 24)/2,m 24,m 24)
     let hiddenWidth = function GestureRun(_,_,true,_) -> m 22 | _ -> 0
-    let hiddenMark (row:Rectangle) doesLeft action =
+    let hiddenMark (row:Rectangle) action =
         if hiddenWidth action=0 then Rectangle.Empty
-        else Rectangle(row.X+doesLeft,row.Y+(row.Height-m 16)/2,m 16,m 16)
+        else Rectangle((deleteRect row).Left-m 6-m 16,row.Y+(row.Height-m 16)/2,m 16,m 16)
     let drawCell (g:Graphics) (p:SettingsPalette) (row:Rectangle) enlarged =
         use rule = new Pen(p.border)
         let side = m (if enlarged then 48 else 40)
@@ -1382,9 +1430,9 @@ module private GestureTableRow =
         let body = SettingsUi.bodyFont()
         let small = GestureUi.smallFont()
         let accent = GestureUi.accent p
-        let kind = match action with GestureCommand _ -> Strings.MouseGestures.commandKind | GestureKeys _ -> Strings.MouseGestures.keysKind | GestureRun _ -> Strings.MouseGestures.runKind
+        let index,kind = match action with GestureCommand _ -> 1,Strings.MouseGestures.commandKind | GestureKeys _ -> 0,Strings.MouseGestures.keysKind | GestureRun _ -> 2,Strings.MouseGestures.runKind
         let kindText = tr kind
-        let tag = Rectangle(row.X+actionLeft,row.Y+(row.Height-m 20)/2,GestureUi.measure kindText small+m 12,m 20)
+        let tag = Rectangle(row.X+actionLeft,row.Y+(row.Height-m 20)/2,GestureUi.measure kindText small+m 30,m 20)
         // In full colour, as a label rather than a greyed control: a command in the accent,
         // WindowTabs' own; a shortcut in the text colour, as the app's; a program in warning tint.
         let tagFill,tagText =
@@ -1395,17 +1443,17 @@ module private GestureTableRow =
                 | GestureKeys _ -> Color.FromArgb(24,p.text),p.text
                 | GestureRun _ -> Color.FromArgb(36,GestureUi.warning()),GestureUi.warning()
         GestureUi.pill g tag tagFill
-        GestureUi.text g kindText small (Rectangle(tag.X+m 6,tag.Y,tag.Width-m 6,tag.Height)) tagText
+        GestureUi.drawActionGlyph index g (Rectangle(tag.X+m 5,tag.Y+(tag.Height-m 14)/2,m 14,m 14)) tagText
+        GestureUi.text g kindText small (Rectangle(tag.X+m 24,tag.Y,tag.Width-m 24,tag.Height)) tagText
         let mutable x = row.X+doesLeft
-        let mark = hiddenMark row doesLeft action
-        if not mark.IsEmpty && mark.Right<=execRight then
+        let mark = hiddenMark row action
+        if not mark.IsEmpty then
             let point x y = PointF(float32 mark.X+float32 mark.Width*x,float32 mark.Y+float32 mark.Height*y)
             use pen = new Pen(p.muted,float32(Dpi.scaleF 1.4),StartCap=LineCap.Round,EndCap=LineCap.Round)
             let left,right = point 0.05f 0.5f,point 0.95f 0.5f
             g.DrawBezier(pen,left,point 0.33f 0.08f,point 0.67f 0.08f,right)
             g.DrawBezier(pen,right,point 0.67f 0.92f,point 0.33f 0.92f,left)
             g.DrawLine(pen,point 0.10f 0.10f,point 0.90f 0.90f)
-            x <- x+hiddenWidth action
         let keys,name = GestureUi.rowText action
         match keys with
         | None -> ()
@@ -1417,8 +1465,9 @@ module private GestureTableRow =
             g.DrawPath(keyPen,keyShape)
             GestureUi.drawShortcut g keyText mono key p.text
             x <- key.Right+(if name="" then 0 else m 8)
-        let nameWidth = min (GestureUi.measure name body) (max 0 (execRight-x))
-        GestureUi.text g name body (Rectangle(x,row.Y,max 0 (execRight-x),row.Height)) p.text
+        let available = max 0 (execRight-hiddenWidth action-x)
+        let nameWidth = min (GestureUi.measure name body) available
+        GestureUi.text g name body (Rectangle(x,row.Y,available,row.Height)) p.text
         x+nameWidth
 
     let drawScreenGlyph (g:Graphics) (p:SettingsPalette) (cell:Rectangle) slot =
@@ -1473,9 +1522,10 @@ type private ScreenGestureRow(slot,caption,action,columns) as this =
         this.Leave.Add(fun _ -> if not (this.ClientRectangle.Contains(this.PointToClient(Cursor.Position))) then remove.Visible <- false)
         remove.MouseLeave.Add(fun _ -> syncRemove())
         remove.Click.Add(fun _ -> ScreenGestureSettings.save slot None)
-        this.AccessibleName <- caption+"  →  "+Commands.gestureActionText action
+        this.AccessibleName <- caption+"  →  "+GestureUi.rowActionName action
         if GestureTableRow.hiddenWidth action>0 then this.AccessibleDescription <- tr Strings.MouseGestures.runHidden
         this.Cursor <- Cursors.Hand
+    member _.Slot = slot
     member _.Action = action
     override this.OnMouseEnter(e) =
         base.OnMouseEnter(e)
@@ -1489,7 +1539,7 @@ type private ScreenGestureRow(slot,caption,action,columns) as this =
     override this.OnMouseMove(e) =
         base.OnMouseMove(e)
         let cell = Rectangle(Dpi.scale 8,(this.Height-Dpi.scale 40)/2,Dpi.scale 40,Dpi.scale 40)
-        let mark = GestureTableRow.hiddenMark this.ClientRectangle (snd (columns())) action
+        let mark = GestureTableRow.hiddenMark this.ClientRectangle action
         if cell.Contains(e.Location) then hover.Show(caption,cell)
         elif mark.Contains(e.Location) then hover.Show(tr Strings.MouseGestures.runHidden,mark)
         else hover.Hide()
@@ -1545,9 +1595,12 @@ type MouseGestureEditor() as this =
     let apps() = (table()).apps
     let entries() = None :: (apps() |> List.map(fun app -> Some app.path))
     let app() = scope |> Option.bind(MouseGestures.appFor (table()))
+    let readOrder() = Services.settings.getValue("globalGestureOrder") :?> string list
+    let mutable globalBindings = (table()).everywhere
+    let mutable bindingPositions : int array = [||]
     let bindings() =
         match scope with
-        | None -> (table()).everywhere
+        | None -> globalBindings
         | Some _ -> app() |> Option.map(fun app -> app.bindings) |> Option.defaultValue []
     let defaults() =
         match scope with
@@ -1563,11 +1616,11 @@ type MouseGestureEditor() as this =
         match entry with
         | None -> let current = table() in save { current with everywhereEnabled=not current.everywhereEnabled }
         | Some path -> MouseGestureRules.setEnabled path (not (MouseGestureRules.enabled path))
-    let saveBindings update =
-        let current = table()
+    let updateBindings current update =
         match scope with
-        | None -> save { current with everywhere=update current.everywhere }
-        | Some path -> save (MouseGestures.updateApp current path (fun app -> { app with bindings=update app.bindings }))
+        | None -> { current with everywhere=update current.everywhere }
+        | Some path -> MouseGestures.updateApp current path (fun app -> { app with bindings=update app.bindings })
+    let saveBindings update = save (updateBindings (table()) update)
     let removeBinding (binding:GestureBinding) =
         scope |> Option.iter(fun path -> notices.Remove path |> ignore)
         saveBindings (fun rows -> MouseGestures.unbind rows binding.gesture)
@@ -1581,6 +1634,7 @@ type MouseGestureEditor() as this =
     let rowsTop() = m 34
     let itemRect index = Rectangle(0,m 26+index*itemHeight(),listWidth(),itemHeight()-m 2)
     let rowRect index = Rectangle(tableLeft(),rowsTop()+index*rowHeight(),this.Width-tableLeft(),rowHeight())
+    let bindingRect index = rowRect bindingPositions.[index]
     let toggleRect (item:Rectangle) = Rectangle(item.Right-m 48,item.Top+(item.Height-m 20)/2,m 40,m 20)
     /// Taking an app off the list, over its gestures beside their reset: away from the app's
     /// switch, where a press meant for the switch took the app away.
@@ -1599,12 +1653,16 @@ type MouseGestureEditor() as this =
     /// Measured over every app's rows, so the columns stay put when another app is picked, and
     /// once between layouts: a row's picture plays at many frames a second.
     let mutable widestRow = -1
+    let mutable kindWidth = 0
     let mutable sampleCountWidth = 0
     let mutable keyWidth = 0
     let countText count = "×"+string count
     let columns() =
         if widestRow<0 then
             let body = SettingsUi.bodyFont()
+            kindWidth <- [Strings.MouseGestures.commandKind;Strings.MouseGestures.keysKind;Strings.MouseGestures.runKind]
+                         |> List.map(fun caption -> GestureUi.measure (tr caption) (GestureUi.smallFont())+m 38)
+                         |> List.max
             let mono = GestureUi.monoFont()
             let current = table()
             let rows = (current.everywhere |> List.map(fun binding -> binding,false)) @ (current.apps |> List.collect(fun app -> app.bindings |> List.map(fun binding -> binding,true)))
@@ -1623,8 +1681,9 @@ type MouseGestureEditor() as this =
                     max widest (actionWidth binding.action+mark)) screenWidth
         let widest = widestRow
         let extra = max sampleCountWidth (keyWidth-m 54)
-        let spare = max 0 (this.Width-tableLeft()-m 140-extra-widest-m 36-m 24)
-        m 62+extra+min (m 50) (spare/3),m 140+extra+min (m 120) (spare*2/3)
+        let details = m 62+max (m 78) kindWidth+extra
+        let spare = max 0 (this.Width-tableLeft()-details-widest-m 36-m 24)
+        m 62+extra+min (m 50) (spare/3),details+min (m 120) (spare*2/3)
     let contentBottom() =
         let list = (itemRect (List.length (entries()))).Top+m 8+addApp.Height
         let rows = buttonsTop()+addGesture.Height+(match scope with Some path when notices.ContainsKey path -> m 40 | _ -> 0)
@@ -1659,20 +1718,25 @@ type MouseGestureEditor() as this =
                     | Some key -> SettingsShortcut.text key
                     | None when binding.samples.IsEmpty -> tr (Strings.MouseGestures.drawn binding.gesture)
                     | _ -> tr Strings.MouseGestures.freehand
-                trigger+"  →  "+Commands.gestureAction binding) |> Option.defaultValue ""
+                trigger+"  →  "+GestureUi.rowActionName binding.action) |> Option.defaultValue ""
     let relayout() =
         widestRow <- -1
         if scope.IsSome && (app()).IsNone then scope <- None
+        let positions = readOrder() |> List.indexed |> List.map(fun (i,id) -> id,i) |> Map.ofList
+        let position id = positions |> Map.tryFind id |> Option.defaultValue Int32.MaxValue
+        globalBindings <- (table()).everywhere |> List.sortBy(fun b -> position b.gesture)
         let current = bindings()
+        bindingPositions <- current |> List.mapi(fun i b -> if scope.IsSome then i else position b.gesture) |> Array.ofList
+        if plays.Length<>current.Length then settle()
         let offset = current.Length
         selectedRow <- max 0 (min selectedRow (offset-1))
         bindingList.Bounds <- Rectangle(tableLeft()+m 8,0,m 60,rowsTop()-1)
         bindingList.Enabled <- active && offset>0
         describeSelection current
-        screenRows |> Seq.iteri(fun i button ->
-            button.Visible <- scope.IsNone
-            let row = rowRect (offset+i)
-            button.Bounds <- row
+        screenRows |> Seq.iter(fun button ->
+            let index = position (MouseTriggers.slotId button.Slot)
+            button.Visible <- scope.IsNone && index<Int32.MaxValue
+            if scope.IsNone && index<Int32.MaxValue then button.Bounds <- rowRect index
             button.Invalidate())
         let count = List.length (entries())
         addApp.Location <- Point(0,(itemRect count).Top+m 8)
@@ -1681,7 +1745,7 @@ type MouseGestureEditor() as this =
         resetEverywhere.Visible <- scope.IsNone
         resetApp.Visible <- scope.IsSome
         reset.Location <- Point(this.Width-reset.Width-m 2,(rowsTop()-reset.Height)/2)
-        reset.Offered <- bindings()<>defaults()
+        reset.Offered <- (current |> List.sortBy(fun b -> b.gesture))<>(defaults() |> List.sortBy(fun b -> b.gesture))
         addGesture.Location <- Point(this.Width-addGesture.Width,buttonsTop())
         dismissNotice.Visible <- scope |> Option.exists notices.ContainsKey
         let notice = noticeRect()
@@ -1695,9 +1759,6 @@ type MouseGestureEditor() as this =
         let height = footer+footerBlock()
         if this.Height<>height then this.Height <- height
         this.Invalidate()
-    let refresh() =
-        if plays.Length<>List.length (bindings()) then settle()
-        relayout()
     let select (next:string option) =
         if next<>scope then
             scope <- next
@@ -1708,18 +1769,28 @@ type MouseGestureEditor() as this =
     let openGesture editing slot =
         use dialog = new MouseGestureDialog(scope,table(),?editing=editing,?screenSlot=slot)
         if dialog.ShowDialog(this.FindForm())=DialogResult.OK then
+            let current,screens,order = table(),ScreenGestureSettings.table(),readOrder()
+            let oldId = match editing with Some old -> Some old.gesture | None -> Option.map MouseTriggers.slotId slot
+            let commit id gestures triggers =
+                let nextOrder =
+                    match oldId with
+                    | Some old when scope.IsNone && old<>id ->
+                        order |> List.filter ((<>) id) |> List.map(fun key -> if key=old then id else key)
+                    | _ -> order
+                Services.settings.saveGestureActions(gestures,triggers,nextOrder)
+            let removeSlot() = match slot with Some old -> MouseTriggers.setAction screens old None | None -> screens
             match dialog.ScreenResult,dialog.Result with
             | Some(position,action),_ ->
-                ScreenGestureSettings.move slot position action
-                editing |> Option.iter(fun old -> saveBindings (fun bindings -> MouseGestures.unbind bindings old.gesture))
+                let gestures = match editing with Some old -> updateBindings current (fun rows -> MouseGestures.unbind rows old.gesture) | None -> current
+                commit (MouseTriggers.slotId position) gestures (MouseTriggers.setAction (removeSlot()) position action)
                 select None
             | _,Some binding ->
                 scope |> Option.iter(fun path -> notices.Remove path |> ignore)
-                saveBindings (fun bindings ->
+                let gestures = updateBindings current (fun rows ->
                     match editing with
-                    | Some old -> MouseGestures.rebind bindings old.gesture binding
-                    | None -> MouseGestures.bind bindings binding)
-                slot |> Option.iter(fun old -> ScreenGestureSettings.save old None)
+                    | Some old -> MouseGestures.rebind rows old.gesture binding
+                    | None -> MouseGestures.bind rows binding)
+                commit binding.gesture gestures (removeSlot())
             | _ -> ()
     let syncScreenRows() =
         let current = ScreenGestureSettings.table()
@@ -1781,7 +1852,8 @@ type MouseGestureEditor() as this =
                 save (MouseGestures.addApp (table()) path (preset |> Option.map snd |> Option.defaultValue []))
             let listed = MouseGestures.appFor (table()) path |> Option.map(fun app -> app.path)
             select listed)
-        SettingsBindings.follow this "mouseGestures" (fun _ -> refresh())
+        SettingsBindings.follow this "mouseGestures" (fun _ -> relayout())
+        SettingsBindings.follow this "globalGestureOrder" (fun _ -> relayout())
         syncScreenRows()
         SettingsBindings.follow this "mouseTriggers" (fun _ -> syncScreenRows())
         let applyActive() =
@@ -1873,7 +1945,7 @@ type MouseGestureEditor() as this =
                                   TextFormatFlags.WordBreak ||| TextFormatFlags.VerticalCenter ||| TextFormatFlags.NoPrefix)
             g.DrawLine(rule,row.X,row.Bottom-1,row.Right,row.Bottom-1)
         current |> List.iteri(fun index binding ->
-            let row = rowRect index
+            let row = bindingRect index
             let focused = bindingList.Focused && index=selectedRow
             if index=hoverRow || focused then
                 use fill = new SolidBrush(if focused then p.selection else p.hover)
@@ -1918,7 +1990,7 @@ type MouseGestureEditor() as this =
             use veil = new SolidBrush(Color.FromArgb(150,background))
             g.FillRectangle(veil,Rectangle(left,rowsTop(),this.Width-left,rowsShown()*rowHeight()))
         if bindingList.Focused && not current.IsEmpty then
-            let bounds = Rectangle.Inflate(rowRect selectedRow,-1,-1)
+            let bounds = Rectangle.Inflate(bindingRect selectedRow,-1,-1)
             ControlPaint.DrawFocusRectangle(g,bounds,p.text,background)
         let actionTop = tableActionTop()
         if off && not empty then
@@ -1978,12 +2050,12 @@ type MouseGestureEditor() as this =
         | None when scope.IsSome && (removeAppRect()).Contains(point) -> -1,-1,"remove"
         | None ->
             let rows = List.length (bindings())
-            match [0..rows-1] |> List.tryFind(fun index -> (rowRect index).Contains(point)) with
+            match [0..rows-1] |> List.tryFind(fun index -> (bindingRect index).Contains(point)) with
             | Some index ->
-                let row = rowRect index
+                let row = bindingRect index
                 let part =
                     if (GestureTableRow.deleteRect row).Contains(point) then "delete"
-                    elif (GestureTableRow.hiddenMark row (snd (columns())) (bindings()).[index].action).Contains(point) then "hidden"
+                    elif (GestureTableRow.hiddenMark row (bindings()).[index].action).Contains(point) then "hidden"
                     elif Rectangle(row.X+m 8,row.Y+(row.Height-m 40)/2,m 40,m 40).Contains(point) && (MouseGestures.tryKey (bindings()).[index].gesture).IsNone then "cell"
                     elif scope.IsSome && index<overrideMarks.Length && not overrideMarks.[index].IsEmpty && Rectangle.Inflate(overrideMarks.[index],m 4,m 4).Contains(point) && (MouseGestures.overrides (table()) (bindings()).[index]).IsSome then "override"
                     else "row"
@@ -2017,7 +2089,7 @@ type MouseGestureEditor() as this =
                               | entry -> Strings.MouseGestures.useIn (GestureUi.scopeName entry)
                     Some(tr tip,toggleRect (itemRect item))
                 | "remove" -> Some(tr (Strings.MouseGestures.removeApp (GestureUi.scopeName scope)),removeAppRect())
-                | "hidden" -> Some(tr Strings.MouseGestures.runHidden,GestureTableRow.hiddenMark (rowRect row) (snd (columns())) (bindings()).[row].action)
+                | "hidden" -> Some(tr Strings.MouseGestures.runHidden,GestureTableRow.hiddenMark (bindingRect row) (bindings()).[row].action)
                 | "override" ->
                     let binding = (bindings()).[row]
                     MouseGestures.overrides (table()) binding |> Option.map(fun other ->
@@ -2064,25 +2136,38 @@ type MouseGestureEditor() as this =
         let rec reveal (control:Control) =
             match control with
             | null -> ()
-            | :? SettingsPage as page -> page.reveal(this,rowRect selectedRow)
+            | :? SettingsPage as page -> page.reveal(this,bindingRect selectedRow)
             | parent -> reveal parent.Parent
-        reveal this.Parent
+        if selectedRow<bindingPositions.Length then reveal this.Parent
     override this.ProcessCmdKey(msg,key) =
-        if not bindingList.Focused then base.ProcessCmdKey(&msg,key) else
+        let screen = screenRows |> Seq.tryFind(fun row -> row.Focused)
+        if not bindingList.Focused && screen.IsNone then base.ProcessCmdKey(&msg,key) else
         let current = bindings()
         match key with
-        | Keys.Up | Keys.Down | Keys.Home | Keys.End when not current.IsEmpty ->
-            selectedRow <-
-                match key with
-                | Keys.Home -> 0
-                | Keys.End -> current.Length-1
-                | Keys.Up -> max 0 (selectedRow-1)
-                | _ -> min (current.Length-1) (selectedRow+1)
-            describeSelection current
-            this.Invalidate()
-            this.RevealSelectedBinding()
-            true
-        | Keys.Enter -> this.Edit selectedRow; true
+        | Keys.Up | Keys.Down | Keys.Home | Keys.End ->
+            let rows =
+                [ if bindingList.Enabled then
+                      for i,pos in Array.indexed bindingPositions do yield pos,Choice1Of2 i
+                  for row in screenRows do
+                      if row.Visible then yield (row.Top-rowsTop())/rowHeight(),Choice2Of2 row ]
+                |> List.sortBy fst |> List.map snd
+            let here = match screen with Some row -> Choice2Of2 row | None -> Choice1Of2 selectedRow
+            match rows |> List.tryFindIndex ((=) here) with
+            | None -> base.ProcessCmdKey(&msg,key)
+            | Some index ->
+                let last = rows.Length-1
+                let next = match key with Keys.Home -> 0 | Keys.End -> last | Keys.Up -> max 0 (index-1) | _ -> min last (index+1)
+                match rows.[next] with
+                | Choice2Of2 row -> row.Focus() |> ignore
+                | Choice1Of2 i ->
+                    selectedRow <- i
+                    describeSelection current
+                    bindingList.Focus() |> ignore
+                    this.Invalidate()
+                    this.RevealSelectedBinding()
+                true
+        | Keys.Enter when bindingList.Focused -> this.Edit selectedRow; true
+        | Keys.Delete when screen.IsSome -> ScreenGestureSettings.save screen.Value.Slot None; true
         | Keys.Delete ->
             current |> List.tryItem selectedRow |> Option.iter removeBinding
             if (bindings()).IsEmpty then addGesture.Focus() |> ignore
@@ -2134,21 +2219,18 @@ type GestureActionDialog(title:string, ?initial:GestureAction) as this =
     let layout = new TableLayoutPanel(ColumnCount=1,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Padding=Padding(Dpi.scale 20,Dpi.scale 14,Dpi.scale 20,Dpi.scale 16))
     let label text = new Label(Text=text,AutoSize=true,UseMnemonic=false,Tag="muted",Margin=Padding(0,Dpi.scale 8,0,Dpi.scale 4))
     let width = Dpi.scale 420
-    let kind = SettingsUi.choice [|tr Strings.MouseGestures.sendKeys;tr Strings.MouseGestures.runCommand;tr Strings.MouseGestures.runProgram|]
+    let kind = GestureUi.actionChoice()
     let commands,command = GestureUi.commandChoice()
     let keys = new SettingsShortcutInput(Font=SettingsUi.bodyFont(),AnyKey=true,Sequential=true)
     let nameBox = new TextBox(Font=SettingsUi.bodyFont(),AccessibleName=tr Strings.MouseGestures.name)
     let nameInput = new SettingsTextInput(nameBox,Width=Dpi.scale 180)
     let keysRow = new TableLayoutPanel(ColumnCount=2,RowCount=4,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Margin=Padding.Empty)
     let targetBox = new TextBox(Font=SettingsUi.bodyFont(),AccessibleName=tr Strings.MouseGestures.programTarget)
-    let targetInput = new SettingsTextInput(targetBox,Width=Dpi.scale 180)
     let browseBtn = SettingsUi.button (tr Strings.MouseGestures.browse)
     let argsBox = new TextBox(Font=SettingsUi.bodyFont(),AccessibleName=tr Strings.MouseGestures.programArgs)
-    let argsInput = new SettingsTextInput(argsBox,Width=Dpi.scale 140)
     let runNameBox = new TextBox(Font=SettingsUi.bodyFont(),AccessibleName=tr Strings.MouseGestures.name)
-    let runNameInput = new SettingsTextInput(runNameBox,Width=Dpi.scale 180)
     let hiddenRow,hiddenToggle = SettingsUi.runHiddenRow()
-    let runRow = GestureUi.programFields width targetInput browseBtn runNameInput hiddenRow argsInput
+    let runRow = GestureUi.programFields width targetBox browseBtn runNameBox argsBox hiddenRow
     let actionArea = new Panel(Margin=Padding(0,Dpi.scale 8,0,0))
     let problem = new Label(AutoSize=false,UseMnemonic=false,Margin=Padding(0,Dpi.scale 8,0,0))
     let save = SettingsUi.button (tr Strings.Common.save)

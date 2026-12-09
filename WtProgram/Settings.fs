@@ -158,6 +158,12 @@ type Settings(isStandAlone, ?saveDelay:int) as this =
                     let lightColors = AppearanceJson.readPalette (settingsJson.getObject("tabLightColors").def(JObject())) (if custom && not legacyDark then legacyPalette else Theme.lightPalette)
                     let darkColors = AppearanceJson.readPalette (settingsJson.getObject("tabDarkColors").def(JObject())) (if custom && legacyDark then legacyPalette else Theme.darkPalette)
                                      |> Theme.upgradeDarkPalette
+                    let gestures = MouseGestures.readTable settingsJson.["mouseGestures"]
+                    let triggers = MouseTriggers.read settingsJson.["mouseTriggers"]
+                    let savedOrder =
+                        match settingsJson.["globalGestureOrder"] with
+                        | :? JArray as ids -> ids |> Seq.choose(fun t -> if t.Type=JTokenType.String then Some(t.ToObject<string>()) else None) |> List.ofSeq
+                        | _ -> []
                     let settings = {
                         includedPaths = Set2(settingsJson.getStringArray("includedPaths").def(List2()))
                         excludedPaths = Set2(settingsJson.getStringArray("excludedPaths").def(List2()))
@@ -196,10 +202,11 @@ type Settings(isStandAlone, ?saveDelay:int) as this =
                         enableMouseGestures = settingsJson.getBool("enableMouseGestures").def(SettingsCatalog.toggleDefault "enableMouseGestures" hasExistingSettings)
                         showGestureHint = settingsJson.getBool("showGestureHint").def(SettingsCatalog.toggleDefault "showGestureHint" hasExistingSettings)
                         showGestureTrail = settingsJson.getBool("showGestureTrail").def(SettingsCatalog.toggleDefault "showGestureTrail" hasExistingSettings)
-                        mouseGestures = MouseGestures.readTable settingsJson.["mouseGestures"]
+                        mouseGestures = gestures
                         freehandSimilarity = settingsJson.getInt32("freehandSimilarity").def(SettingsCatalog.freehandSimilarityDefault) |> between SettingsCatalog.freehandSimilarityRange
                         hotCornerDelay = settingsJson.getInt32("hotCornerDelay").def(SettingsCatalog.hotCornerDelayDefault) |> between SettingsCatalog.hotCornerDelayRange
-                        mouseTriggers = MouseTriggers.read settingsJson.["mouseTriggers"]
+                        mouseTriggers = triggers
+                        globalGestureOrder = MouseTriggers.globalOrder gestures triggers savedOrder
                         numberLeaderKeys = settingsJson.getString("numberLeaderKeys").def(SettingsCatalog.textDefault "numberLeaderKeys") |> NumberLeaderKeys.normalize
                         numberHotKeyModifier = settingsJson.getString("numberHotKeyModifier").def(SettingsCatalog.choiceDefault "numberHotKeyModifier") |> SettingsCatalog.normalizeChoice "numberHotKeyModifier"
                         sessionRestore = settingsJson.getString("sessionRestore").def(SettingsCatalog.choiceDefault "sessionRestore") |> SettingsCatalog.normalizeChoice "sessionRestore"
@@ -318,6 +325,8 @@ type Settings(isStandAlone, ?saveDelay:int) as this =
             settingsJson.setInt32("freehandSimilarity", settings.freehandSimilarity)
             settingsJson.setInt32("hotCornerDelay", settings.hotCornerDelay)
             settingsJson.["mouseTriggers"] <- MouseTriggers.write settings.mouseTriggers
+            let order = MouseTriggers.globalOrder settings.mouseGestures settings.mouseTriggers settings.globalGestureOrder
+            settingsJson.setStringArray("globalGestureOrder",List2(order))
             settingsJson.setString("numberLeaderKeys",settings.numberLeaderKeys)
             settingsJson.setString("numberHotKeyModifier", settings.numberHotKeyModifier)
             settingsJson.setString("sessionRestore", settings.sessionRestore)
@@ -362,6 +371,15 @@ type Settings(isStandAlone, ?saveDelay:int) as this =
             json.setObject("hotKeys",hotKeys)
             x.settingsJson <- json
             settingChangedEvent.Trigger("hotKeys",box key)
+
+        // A trigger can move between the two tables. Publish the whole edit before notifying either reader.
+        member x.saveGestureActions(gestures,triggers,order) =
+            let current = x.settings
+            let nextOrder = MouseTriggers.globalOrder gestures triggers order
+            x.settings <- {current with mouseGestures=gestures; mouseTriggers=triggers; globalGestureOrder=nextOrder}
+            if gestures<>current.mouseGestures then settingChangedEvent.Trigger("mouseGestures",box gestures)
+            if triggers<>current.mouseTriggers then settingChangedEvent.Trigger("mouseTriggers",box triggers)
+            if nextOrder<>current.globalGestureOrder then settingChangedEvent.Trigger("globalGestureOrder",box nextOrder)
 
         member x.appearance = x.settings.appearance
         member x.updateAppearance update =

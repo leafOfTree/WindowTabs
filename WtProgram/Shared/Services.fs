@@ -54,6 +54,7 @@ type DispatchedBatchMove(dispatcher:IDispatcher, commit) =
 
 type DispatchedSettings(inner:ISettings, dispatcher:IDispatcher, ?published:Collections.Concurrent.ConcurrentDictionary<string,obj>) =
     interface ISettings with
+        member _.saveGestureActions(gestures,triggers,order) = dispatcher.Send(fun () -> inner.saveGestureActions(gestures,triggers,order))
         member _.appearance = dispatcher.Send(fun () -> inner.appearance)
         member _.updateAppearance change = dispatcher.Send(fun () -> inner.updateAppearance change)
         // Tab strips read settings on mouse moves. Off the owner thread a value is fetched once

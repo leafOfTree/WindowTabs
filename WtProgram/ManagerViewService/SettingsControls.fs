@@ -1285,8 +1285,12 @@ type SettingsCombo(items:string[]) as this =
     let mutable itemImages : Image array = [||]
     /// When set, the closed control shows a globe and this short label instead of the full choice.
     let mutable compactLabel : (unit -> string) option = None
-    let drawDot (graphics:Graphics) (bounds:Rectangle) index =
-        if index>=0 && index<itemImages.Length && not(isNull itemImages.[index]) then
+    let drawDot (graphics:Graphics) (bounds:Rectangle) index foreground =
+        if index>=0 && this.ItemGlyph.IsSome then
+            let size = Dpi.scale 16
+            this.ItemGlyph.Value index graphics (Rectangle(bounds.Left+Dpi.scale 12,bounds.Top+(bounds.Height-size)/2,size,size)) foreground
+            Dpi.scale 24
+        elif index>=0 && index<itemImages.Length && not(isNull itemImages.[index]) then
             let size = Dpi.scale 16
             graphics.DrawImage(itemImages.[index],Rectangle(bounds.Left+Dpi.scale 12,bounds.Top+(bounds.Height-size)/2,size,size))
             Dpi.scale 24
@@ -1332,6 +1336,7 @@ type SettingsCombo(items:string[]) as this =
     /// A choice was taken from the open list, whether or not it was the chosen one already: for
     /// a menu, whose current item does something again when chosen again.
     member _.Chosen = chosen.Publish
+    member val ItemGlyph : (int -> Graphics -> Rectangle -> Color -> unit) option = None with get,set
     /// Takes a choice as the open list would: closes it, chooses, and says so.
     member this.Choose(index:int) =
         popup |> Option.iter(fun window -> window.Close())
@@ -1359,7 +1364,7 @@ type SettingsCombo(items:string[]) as this =
     member this.FitToItems(?withDots:bool, ?suffix:string) =
         let suffix = defaultArg suffix ""
         let textWidth = items |> Array.map(fun text -> TextRenderer.MeasureText(text+suffix,this.Font).Width) |> Array.fold max 0
-        let dot = if itemImages.Length>0 then Dpi.scale 24 elif itemColors.Length>0 || defaultArg withDots false then Dpi.scale 22 else 0
+        let dot = if this.ItemGlyph.IsSome || itemImages.Length>0 then Dpi.scale 24 elif itemColors.Length>0 || defaultArg withDots false then Dpi.scale 22 else 0
         // One width for lists of short words, so stacked rows line up their left edges too.
         this.Width <- max (Dpi.scale SettingsShapes.editorWidth) (textWidth+dot+Dpi.scale 60)
     member _.CompactLabel with set(label:unit -> string) = compactLabel <- Some label; this.Invalidate()
@@ -1498,7 +1503,7 @@ type SettingsCombo(items:string[]) as this =
                     use brush = new SolidBrush(if active || SystemInformation.HighContrast then p.selection else Color.FromArgb(170,p.selection))
                     e.Graphics.FillPath(brush,shape)
                 let foreground = if active && SystemInformation.HighContrast then SystemColors.HighlightText else p.text
-                let offset = drawDot e.Graphics e.Bounds item
+                let offset = drawDot e.Graphics e.Bounds item foreground
                 let rect = Rectangle(e.Bounds.X+Dpi.scale 12+offset,e.Bounds.Y,e.Bounds.Width-Dpi.scale 42-offset,e.Bounds.Height)
                 match this.DropDownColumns with
                 | Some columns ->
@@ -1638,7 +1643,7 @@ type SettingsCombo(items:string[]) as this =
             let boxHeight = searchHeight+headingHeight
             // What a row keeps beside its label, as the rows are drawn: the inset before it, the dot or
             // image, the room for the tick, and the scrollbar the frame keeps whether rows overflow or not.
-            let chrome = Dpi.scale 42+(if itemImages.Length>0 then Dpi.scale 24 elif itemColors.Length>0 then Dpi.scale 22 else 0)+frame.BarWidth+window.Padding.Horizontal
+            let chrome = Dpi.scale 42+(if this.ItemGlyph.IsSome || itemImages.Length>0 then Dpi.scale 24 elif itemColors.Length>0 then Dpi.scale 22 else 0)+frame.BarWidth+window.Padding.Horizontal
             let chosenRow = shown.IndexOf(ChoiceRow.Choice selected)
             // As WinUI opens a ComboBox: over the box, the chosen row where the box was and its text
             // where the box's text was, so the eye stays on the choice; then the list reaches past
@@ -1737,10 +1742,13 @@ type SettingsCombo(items:string[]) as this =
             SettingsShapes.drawFocusRing graphics (RectangleF(0.0f,0.0f,float32 this.Width,float32 this.Height)) (SettingsShapes.controlRadius()) p
         // Disabled in the disabled grey, as buttons are: the secondary grey is nearly as light as the
         // text, so a disabled list looked as if it would open.
-        let foreground = if this.Enabled then p.text else p.disabledText
-        // The prompt, while nothing is chosen, muted as a text box's cue is: not a choice made.
-        let label = if this.PromptFirst && selected<=0 then p.muted else foreground
-        let offset = drawDot graphics this.ClientRectangle selected
+        let foreground =
+            if not this.Enabled then p.disabledText
+            elif this.Borderless then p.accentText
+            else p.text
+        // The borderless picker names an action even while it shows its prompt.
+        let label = if this.Enabled && not this.Borderless && this.PromptFirst && selected<=0 then p.muted else foreground
+        let offset = drawDot graphics this.ClientRectangle selected label
         let left = (if this.Borderless then Dpi.scale 2 else Dpi.scale 12)+offset
         TextRenderer.DrawText(graphics,this.Text,this.Font,Rectangle(left,0,this.Width-left-Dpi.scale 28,this.Height),label,
             TextFormatFlags.NoPrefix ||| TextFormatFlags.VerticalCenter ||| TextFormatFlags.EndEllipsis)

@@ -2901,7 +2901,7 @@ module Strings =
                                         uk="Використовувати жести миші";
                                         ja="ジェスチャーを使う"; ar="استخدام الإيماءات"; ko="제스처 사용" }
                               // TODO(l10n): include configured keyboard triggers.
-                              description={ en="Draw with the right mouse button or press a configured key to run an action."; zh="按住鼠标右键划动，或按下已设置的按键来执行动作。"; zhHant="按住滑鼠右鍵拖曳，或按下已設定的按鍵來執行動作。";
+                              description={ en="Draw with the right mouse button or press a configured key to run an action."; zh="按住鼠标右键画手势，或使用自定义快捷键来触发动作。"; zhHant="按住滑鼠右鍵畫手勢，或使用自訂快速鍵來觸發動作。";
                                             es="Mantén pulsado el botón derecho del ratón y arrastra para ejecutar un comando o enviar un atajo de teclado.";
                                             fr="Maintenez le bouton droit de la souris enfoncé et faites glisser le pointeur pour exécuter une commande ou envoyer un raccourci clavier.";
                                             de="Halten Sie beim Ziehen die rechte Maustaste gedrückt, um einen Befehl auszuführen oder eine Tastenkombination zu senden.";
@@ -10391,6 +10391,7 @@ module Strings =
         // TODO(l10n): Windows shortcut catalogue and search.
         let private label en zh = { Localization.literal en with zh=zh }
         let common = label "Frequently used" "常用快捷键"
+        let screenOcr = label "Extract text from screen (OCR)" "屏幕取词（OCR）"
         let find = label "Search names or keys" "搜索名称或按键"
         let private key chord en zh = false,chord,label en zh
         let private win chord en zh = true,chord,label en zh
@@ -10657,6 +10658,49 @@ module Strings =
                         key (Keys.Control ||| Keys.Shift ||| direction) "Group Start menu tiles" "将开始菜单磁贴组合成文件夹"
                 |]
             |]
+
+    module WindowsCommands =
+        // TODO(l10n): Windows command presets and search.
+        let private label en zh = { Localization.literal en with zh=zh }
+        let quickAdd = label "Quick add Windows commands" "快速添加 Windows 命令"
+        let find = label "Search names or commands" "搜索名称或命令"
+        let private entry target args en zh = target,args,label en zh
+        let groups =
+            [| label "Apps and files" "应用和文件", [|
+                   entry "calc.exe" "" "Calculator" "计算器"
+                   entry "notepad.exe" "" "Notepad" "记事本"
+                   entry "SnippingTool.exe" "" "Snipping Tool" "截图工具"
+                   entry "mspaint.exe" "" "Paint" "画图"
+                   entry "charmap.exe" "" "Character Map" "字符映射表"
+                   entry "explorer.exe" "" "File Explorer" "文件资源管理器"
+                   entry "explorer.exe" "shell:Downloads" "Downloads" "下载文件夹"
+                   entry "explorer.exe" "shell:RecycleBinFolder" "Recycle Bin" "回收站" |]
+               label "System tools" "系统工具", [|
+                   entry "taskmgr.exe" "" "Task Manager" "任务管理器"
+                   entry "mstsc.exe" "" "Remote Desktop Connection" "远程桌面连接"
+                   entry "control.exe" "" "Control Panel" "控制面板"
+                   entry "eventvwr.exe" "" "Event Viewer" "事件查看器"
+                   entry "sndvol.exe" "" "Volume mixer" "音量合成器"
+                   entry "resmon.exe" "" "Resource Monitor" "资源监视器"
+                   entry "msinfo32.exe" "" "System Information" "系统信息"
+                   entry "magnify.exe" "" "Magnifier" "放大镜"
+                   entry "osk.exe" "" "On-Screen Keyboard" "屏幕键盘" |]
+               label "Windows Settings" "Windows 设置", [|
+                   entry "ms-settings:display" "" "Display settings" "显示设置"
+                   entry "ms-settings:sound" "" "Sound settings" "声音设置"
+                   entry "ms-settings:bluetooth" "" "Bluetooth settings" "蓝牙设置"
+                   entry "ms-settings:network-status" "" "Network and internet settings" "网络和 Internet 设置"
+                   entry "ms-settings:startupapps" "" "Startup apps" "启动应用"
+                   entry "ms-settings:appsfeatures" "" "Installed apps" "已安装的应用"
+                   entry "ms-settings:windowsupdate" "" "Windows Update" "Windows 更新" |]
+               label "Power and session" "电源和会话", [|
+                   entry "shutdown.exe" "/r /t 0" "Restart now" "立即重启"
+                   entry "shutdown.exe" "/r /t 60" "Restart in 60 seconds" "60 秒后重启"
+                   entry "shutdown.exe" "/s /t 0" "Shut down now" "立即关机"
+                   entry "shutdown.exe" "/s /t 60" "Shut down in 60 seconds" "60 秒后关机"
+                   entry "shutdown.exe" "/l" "Sign out" "注销"
+                   entry "shutdown.exe" "/h" "Hibernate" "休眠"
+                   entry "shutdown.exe" "/a" "Cancel pending shutdown or restart" "取消计划的关机或重启" |] |]
 
     /// The Gestures page, its add-gesture dialog and the note by the pointer.
     module MouseGestures =

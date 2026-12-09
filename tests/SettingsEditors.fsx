@@ -50,6 +50,10 @@ do settingValues.["tabCloseButton"] <- box "ActiveAndHover"
 do settingValues.["tabTextWeight"] <- box "Active"
 do settingValues.["appGroupingTargets"] <- box ([] : AppGroupingTarget list)
 let settings = { new ISettings with
+    member _.saveGestureActions(gestures,triggers,order) =
+        settingValues.["mouseGestures"] <- box gestures
+        settingValues.["mouseTriggers"] <- box triggers
+        settingValues.["globalGestureOrder"] <- box order
     member _.appearance = preferences
     member _.updateAppearance update = preferences <- update preferences; ThemeService.notifyChanged()
     member _.root
