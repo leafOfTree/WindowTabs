@@ -1146,8 +1146,8 @@ let main() =
                        (target 1 2).Bottom=monitor.ClientSize.Height && (target 1 0).Kind=SettingsButtonKind.Standard)
                       "Unselected targets did not sit on their screen edges as filled buttons"
                 let captions = (d.Keys.Parent :?> TableLayoutPanel)
-                for column in [0;1] do
-                    let label = captions.GetControlFromPosition(column,0)
+                for labelRow in [0;2] do
+                    let label = captions.GetControlFromPosition(0,labelRow)
                     check label.Visible "A shortcut field caption disappeared before selecting a screen position"
                 check (d.Kind.Visible && d.Keys.Visible && d.AddButton.Visible && d.Kind.Enabled && d.Keys.Enabled && d.AddButton.Enabled && not (field d "screen-middle-click").Visible)
                       "The screen editor must allow editing the action before choosing a position"
@@ -2124,9 +2124,14 @@ let main() =
                 check (list.Items.Count=all) "Clearing the search did not bring every command back"
             let checkShortcutLayout (picker:SettingsCombo) (popup:ToolStripDropDown) =
                 let row = picker.Parent :?> TableLayoutPanel
-                let keys,nameField = row.GetControlFromPosition(0,1),row.GetControlFromPosition(1,1)
-                check (abs(keys.Width-nameField.Width)<=1 && keys.Left=0 && nameField.Right=row.ClientSize.Width)
-                      (sprintf "Shortcut and name widths were %d and %d in a %d px row" keys.Width nameField.Width row.Width)
+                let keys,nameField = row.GetControlFromPosition(0,1),row.GetControlFromPosition(0,3)
+                let nameLabel = row.GetControlFromPosition(0,2)
+                check (row.GetControlFromPosition(1,1)=picker && picker.Left>keys.Right &&
+                       abs((2*keys.Top+keys.Height)-(2*picker.Top+picker.Height))<=1)
+                      "Quick add did not sit beside the shortcut recorder"
+                check (nameLabel.Top>=keys.Bottom && nameLabel.Bottom<=nameField.Top &&
+                       keys.Left=nameField.Left && keys.Width=nameField.Width)
+                      "The shortcut name did not line up below the recorder"
                 let area = Screen.FromControl(row).WorkingArea
                 let anchor = picker.RectangleToScreen(picker.ClientRectangle)
                 let room = max (anchor.Top-area.Top) (area.Bottom-anchor.Bottom)-Dpi.scale 4

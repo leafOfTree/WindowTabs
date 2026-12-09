@@ -116,7 +116,6 @@ module GestureUi =
         combo.GroupForItem <- fun index ->
             let _,_,group = presets.[index-1]
             Some(tr group)
-        combo.Margin <- Padding(0,Dpi.scale 6,0,0)
         combo.SelectedIndexChanged.Add(fun _ ->
             if combo.SelectedIndex>0 then
                 let code,caption,_ = presets.[combo.SelectedIndex-1]
@@ -127,14 +126,13 @@ module GestureUi =
         let gap = keys.Margin.Right
         keys.AccessibleName <- keysLabel.Text
         nameInput.Anchor <- AnchorStyles.Left ||| AnchorStyles.Right
-        nameInput.Margin <- Padding(gap,0,0,0)
-        nameLabel.Margin <- Padding(gap,nameLabel.Margin.Top,0,nameLabel.Margin.Bottom)
+        combo.Margin <- Padding(gap,0,0,0)
+        nameInput.Margin <- Padding(0,0,gap,0)
         row.Controls.Add(keysLabel,0,0)
-        row.Controls.Add(nameLabel,1,0)
         row.Controls.Add(keys,0,1)
-        row.Controls.Add(nameInput,1,1)
-        row.Controls.Add(combo,0,2)
-        row.SetColumnSpan(combo,2)
+        row.Controls.Add(combo,1,1)
+        row.Controls.Add(nameLabel,0,2)
+        row.Controls.Add(nameInput,0,3)
 
     let programFields width (target:Control) (browse:Button) (nameInput:Control) (hiddenRow:Control) (args:Control) =
         let stretch = AnchorStyles.Left ||| AnchorStyles.Right
@@ -1028,7 +1026,7 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
     let keys = new SettingsShortcutInput(Font=SettingsUi.bodyFont(),Name="gesture-keys",AnyKey=true,Sequential=true)
     let nameBox = new TextBox(Font=SettingsUi.bodyFont(),AccessibleName=tr Strings.MouseGestures.name)
     let nameInput = new SettingsTextInput(nameBox,Width=Dpi.scale 200)
-    let keysRow = new TableLayoutPanel(ColumnCount=2,RowCount=3,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Margin=Padding.Empty)
+    let keysRow = new TableLayoutPanel(ColumnCount=2,RowCount=4,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Margin=Padding.Empty)
     // Run an external program, script or URI.
     let targetBox = new TextBox(Font=SettingsUi.bodyFont(),AccessibleName=tr Strings.MouseGestures.programTarget)
     let targetInput = new SettingsTextInput(targetBox,Width=Dpi.scale 180)
@@ -2141,7 +2139,7 @@ type GestureActionDialog(title:string, ?initial:GestureAction) as this =
     let keys = new SettingsShortcutInput(Font=SettingsUi.bodyFont(),AnyKey=true,Sequential=true)
     let nameBox = new TextBox(Font=SettingsUi.bodyFont(),AccessibleName=tr Strings.MouseGestures.name)
     let nameInput = new SettingsTextInput(nameBox,Width=Dpi.scale 180)
-    let keysRow = new TableLayoutPanel(ColumnCount=2,RowCount=3,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Margin=Padding.Empty)
+    let keysRow = new TableLayoutPanel(ColumnCount=2,RowCount=4,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Margin=Padding.Empty)
     let targetBox = new TextBox(Font=SettingsUi.bodyFont(),AccessibleName=tr Strings.MouseGestures.programTarget)
     let targetInput = new SettingsTextInput(targetBox,Width=Dpi.scale 180)
     let browseBtn = SettingsUi.button (tr Strings.MouseGestures.browse)
