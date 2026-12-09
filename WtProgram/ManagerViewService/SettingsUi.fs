@@ -29,24 +29,45 @@ module SettingsUi =
         if IO.Directory.Exists(personal) then picker.CustomPlaces.Add(personal)
         picker
 
-    /// Saved actions store the display name itself, so compare it with the old target before replacing it.
-    let followProgramName (target:TextBox) (name:TextBox) =
-        let mutable previous = target.Text
-        target.TextChanged.Add(fun _ ->
-            let sameTarget exe = String.Equals(previous,exe,StringComparison.OrdinalIgnoreCase)
-            let fromPreset() =
-                Strings.WindowsCommands.groups |> Array.exists(fun (_,entries) ->
-                    entries |> Array.exists(fun (exe,_,caption) ->
-                        sameTarget exe && Localization.all caption |> List.contains name.Text))
-            let update = String.IsNullOrWhiteSpace name.Text || name.Text=CustomCommands.displayName "" previous || fromPreset()
-            previous <- target.Text
-            if update then name.Text <- CustomCommands.displayName "" target.Text)
-
-    let browseProgram (owner:IWin32Window) editing (target:TextBox) (name:TextBox) =
-        use picker = programFileDialog (if editing then Some target.Text else None)
-        if picker.ShowDialog(owner)=DialogResult.OK then
-            target.Text <- picker.FileName
-            if String.IsNullOrWhiteSpace name.Text then name.Text <- IO.Path.GetFileNameWithoutExtension picker.FileName
+    type ProgramEditor(target:TextBox, args:TextBox, name:TextBox) =
+        let mutable autoName = true
+        let mutable autoArgs = false
+        let setName value =
+            name.Text <- value
+            autoName <- true
+        do
+            name.TextChanged.Add(fun _ -> autoName <- String.IsNullOrWhiteSpace name.Text)
+            args.TextChanged.Add(fun _ -> autoArgs <- false)
+            target.TextChanged.Add(fun _ ->
+                if autoArgs then args.Clear()
+                if autoName then setName (CustomCommands.displayName "" target.Text))
+        member _.Sources = { nameFromTarget=autoName; argsFromPreset=autoArgs }
+        member _.SelectFile path = target.Text <- path
+        member _.SelectApp(path,caption) =
+            target.Text <- path
+            if autoName then setName caption
+        member _.SelectPreset(path,arguments,caption) =
+            target.Text <- path
+            args.Text <- arguments
+            autoArgs <- arguments<>""
+            setName caption
+        member _.Load(path,arguments,caption,sources) =
+            target.Text <- path
+            args.Text <- arguments
+            name.Text <- caption
+            match sources with
+            | Some fields ->
+                autoName <- fields.nameFromTarget
+                autoArgs <- fields.argsFromPreset
+            | None ->
+                // Older saves have only the field values. Compare each against its own source.
+                let presets = Strings.WindowsCommands.groups |> Array.collect snd |> Array.filter(fun (exe,_,_) ->
+                    String.Equals(exe,path,StringComparison.OrdinalIgnoreCase))
+                autoArgs <- arguments<>"" && presets |> Array.exists(fun (_,a,label) ->
+                    a=arguments && Localization.all label |> List.contains caption)
+                autoName <- String.IsNullOrWhiteSpace caption || CustomCommands.displayName "" path=caption ||
+                            (presets |> Array.exists(fun (_,_,label) -> Localization.all label |> List.contains caption)) ||
+                            Shell.tryApplicationName path=Some caption
 
     /// Keeps a window's text out of its own title bar. The taskbar and Windows' Alt+Tab still show
     /// the text, so the window can have a real title there and a clean title bar.
@@ -276,7 +297,7 @@ module SettingsUi =
         refresh()
         frame
 
-    let programPicker editing (target:TextBox) (name:TextBox) =
+    let programPicker editing (target:TextBox) (editor:ProgramEditor) =
         let choose = button (tr Strings.MouseGestures.chooseApp)
         let more = new SettingsCombo([|tr Strings.MouseGestures.browseFile|],Font=bodyFont(),
                                      AccessibleName=tr Strings.MouseGestures.browseFile)
@@ -309,12 +330,12 @@ module SettingsUi =
                 list.MatchDropDownWidth <- Some split.Parent
                 list.Chosen.Add(fun index ->
                     let caption,path = apps.[index]
-                    target.Text <- path
-                    name.Text <- caption)
+                    editor.SelectApp(path,caption))
                 list.OpenDropDown())
         more.Chosen.Add(fun _ ->
             more.SelectedIndex <- -1
-            browseProgram (split.FindForm()) editing target name)
+            use picker = programFileDialog (if editing then Some target.Text else None)
+            if picker.ShowDialog(split.FindForm())=DialogResult.OK then editor.SelectFile picker.FileName)
         split
 
     let page() =

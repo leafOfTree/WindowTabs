@@ -8,7 +8,7 @@ open Bemo.Json
 type GestureAction =
     | GestureCommand of string
     | GestureKeys of codes:int list * name:string
-    | GestureRun of target:string * args:string * hidden:bool * name:string
+    | GestureRun of target:string * args:string * hidden:bool * name:string * autofill:ProgramAutofill option
 
 /// A direction, key trigger or stable freehand ID, its normalized examples and the action to run.
 type GestureBinding = { gesture:string; samples:GestureSample list; action:GestureAction }
@@ -36,6 +36,11 @@ type GestureReading =
     | Unrecognized
 
 module MouseGestures =
+    let sameAction first second =
+        match first,second with
+        | GestureRun(p,a,h,n,_),GestureRun(q,b,i,m,_) -> (p,a,h,n)=(q,b,i,m)
+        | _ -> first=second
+
     /// Every gesture there is: one stroke or two, along the four directions.
     let all = ["U";"D";"L";"R";"UL";"UR";"DL";"DR";"LU";"LD";"RU";"RD";"UD";"DU";"LR";"RL"]
     let arrow direction = match direction with 'U' -> "↑" | 'D' -> "↓" | 'L' -> "←" | _ -> "→"
@@ -230,7 +235,7 @@ module MouseGestures =
                     let args = match item.Value<string>("args") with null -> "" | value -> value
                     let hidden = match item.["hidden"] with null -> false | _ -> item.Value<bool>("hidden")
                     let name = match item.Value<string>("name") with null -> "" | value -> value
-                    Some(GestureRun(target,args,hidden,name))
+                    Some(GestureRun(target,args,hidden,name,ProgramAutofill.read item))
                 | _ ->
                     let name = item.Value<string>("name")
                     // One key as a number, as before there could be more; several as a list.
@@ -250,8 +255,8 @@ module MouseGestures =
         | GestureKeys(codes,name) ->
             let keys = match codes with [code] -> box code | _ -> box (JArray(codes |> List.map(fun code -> box (JValue(int64 code))) |> Array.ofList))
             [JProperty("keys",keys);JProperty("name",name)]
-        | GestureRun(target,args,hidden,name) ->
-            [JProperty("run",target);JProperty("args",args);JProperty("hidden",hidden);JProperty("name",name)]
+        | GestureRun(target,args,hidden,name,autofill) ->
+            [JProperty("run",target);JProperty("args",args);JProperty("hidden",hidden);JProperty("name",name)] @ ProgramAutofill.properties autofill
     let writeAction (action:GestureAction) =
         let obj = JObject()
         for prop in writeActionProps action do obj.Add(prop)

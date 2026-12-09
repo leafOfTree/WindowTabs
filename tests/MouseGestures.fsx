@@ -374,10 +374,10 @@ let table() =
     // Keys are named by the preset, the user's name, or else the keys.
     check (MouseGesturePresets.keysName [MouseGesturePresets.altLeft] ""=tr Strings.MouseGestures.back) "Alt+Left was not called Back"
     let row codes name = GestureUi.rowText (GestureKeys(codes,name))
-    let program args name = GestureUi.rowText (GestureRun("shutdown.exe",args,true,name))
+    let program args name = GestureUi.rowText (GestureRun("shutdown.exe",args,true,name,None))
     check (program "/r /t 60" ""=(None,"shutdown.exe /r /t 60") && program "/l" "Sign out"=(None,"Sign out /l") &&
            program "" "Shutdown"=(None,"Shutdown")) "Program rows did not display their name and configured arguments"
-    check (GestureUi.rowText (GestureRun(@"""C:\Tools\my.tool.exe""","",false,""))=(None,"my.tool.exe"))
+    check (GestureUi.rowText (GestureRun(@"""C:\Tools\my.tool.exe""","",false,"",None))=(None,"my.tool.exe"))
           "An unnamed program lost its filename extension or included its directory"
     check (row [0x0409] ""=(Some "Alt+Tab","") && row [0x0409] "Alt+Tab"=(Some "Alt+Tab","")) "Alt+Tab appeared beside its own keycap"
     check (row [0x024B;0x0243] ""=(Some "Ctrl+K, Ctrl+C","")) "A sequence repeated its keycap"
@@ -623,15 +623,43 @@ let triggersAndKeys() =
     let volUp = SettingsShortcut.encodeVk (int Keys.VolumeUp) false false false false
     check (SettingsShortcut.text volUp="Vol+") (sprintf "VolumeUp was named %s" (SettingsShortcut.text volUp))
     // CustomCommands CRUD & JSON round-trip.
-    let cmd1 = { id="c1"; name="OCR"; target="Umi-OCR.exe"; args="--screenshot"; hidden=true; code=0x064F }
-    let cmd2 = { id="c2"; name=""; target = @"C:\Tools\calc.exe"; args=""; hidden=false; code=0x064F }
+    let cmd1 = { id="c1"; name="OCR"; target="Umi-OCR.exe"; args="--screenshot"; hidden=true; code=0x064F; autofill=Some {nameFromTarget=false;argsFromPreset=false} }
+    let cmd2 = { id="c2"; name=""; target = @"C:\Tools\calc.exe"; args=""; hidden=false; code=0x064F; autofill=None }
     let list1 = CustomCommands.upsert [] cmd1
     let list2 = CustomCommands.upsert list1 cmd2
     check (list2.Length=2 && list2.[0].code=0 && list2.[1].code=0x064F) "Conflicting custom command shortcut was not cleared"
     check (CustomCommands.displayName "" @"C:\Tools\calc.exe"="calc" && CustomCommands.displayName "OCR" "Umi-OCR.exe"="OCR") "CustomCommand display name mismatch"
     check (CustomCommands.read (CustomCommands.write list2)=list2) "CustomCommands did not survive JSON round-trip"
+    do
+        use target = new TextBox()
+        use arguments = new TextBox()
+        use caption = new TextBox()
+        let program = SettingsUi.ProgramEditor(target,arguments,caption)
+        let camera = @"shell:AppsFolder\Microsoft.WindowsCamera_8wekyb3d8bbwe!App"
+        program.SelectApp(camera,"Camera")
+        let saveAndReopen() =
+            let action = GestureRun(target.Text,arguments.Text,false,caption.Text,Some program.Sources)
+            match MouseGestures.readAction(MouseGestures.writeAction action) with
+            | Some(GestureRun(path,args,_,name,sources)) ->
+                program.Load("","","",None)
+                program.Load(path,args,name,sources)
+            | _ -> failwith "Could not reload the saved program"
+        saveAndReopen()
+        program.SelectFile @"C:\Tools\Demo.exe"
+        check (caption.Text="Demo") "Browsing a file kept the installed app's generated name"
+        program.SelectPreset("shutdown.exe","/r /t 60","Restart in 60 seconds")
+        caption.Text <- "My restart"
+        saveAndReopen()
+        program.SelectApp(camera,"Camera")
+        check (arguments.Text="" && caption.Text="My restart") "A renamed preset lost the origin of its fields after reopening"
+        program.SelectPreset("shutdown.exe","/r /t 60","Restart in 60 seconds")
+        arguments.Text <- "/r /t 90"
+        arguments.Text <- "/r /t 60"
+        saveAndReopen()
+        program.SelectFile @"C:\Tools\Demo.exe"
+        check (arguments.Text="/r /t 60" && caption.Text="Demo") "An explicitly edited value was mistaken for preset arguments after reopening"
     // GestureRun JSON round-trip.
-    let runBinding = { samples=[]; gesture="DL"; action=GestureRun("Umi-OCR.exe","--screenshot",true,"OCR") }
+    let runBinding = { samples=[]; gesture="DL"; action=GestureRun("Umi-OCR.exe","--screenshot",true,"OCR",None) }
     let runTable = { MouseGestures.empty with everywhere=MouseGestures.bind MouseGestures.empty.everywhere runBinding }
     check (MouseGestures.readTable (MouseGestures.writeTable runTable)=runTable) "GestureRun did not survive JSON round-trip"
     check (Commands.gestureAction runBinding="OCR") "GestureRun was not named properly"
@@ -1062,7 +1090,7 @@ let main() =
             let leftUp = EdgeInput(EdgeLeft,ScrollUp)
             let leftDown = EdgeInput(EdgeLeft,ScrollDown)
             let upperLeft = HotCorner CornerTopLeft
-            let savedUp = GestureRun("tool.exe","--test",true,"Tool")
+            let savedUp = GestureRun("tool.exe","--test",true,"Tool",None)
             api.setValue("mouseTriggers",box (MouseTriggers.setAction MouseTriggers.empty leftUp (Some savedUp)))
             let view = MouseGestureView()
             let page = (view :> ISettingsView).control
@@ -1619,26 +1647,49 @@ let main() =
                 let one = blank.Keys.Width
                 blank.Keys.Sequence <- [0x241;0x242;0x243]
                 check (empty=one && one=blank.Keys.Width) (sprintf "The keys box changed width as keys were added: %d, %d, %d" empty one blank.Keys.Width)
-                // A gesture an app has of its own that every app has too shows both dots: the app's
-                // in its colour, every app's grey beside it.
+                // The fill marks an app binding and the dashed edge independently marks a global one.
                 do
                     let app = @"C:\Apps\both.exe"
-                    let both = { table with everywhere=[{ samples=[]; gesture="U"; action=GestureCommand "next-tab" }]
-                                            apps=[{ path=app; enabled=true; bindings=[{ samples=[]; gesture="U"; action=GestureCommand "close-tab" }] }] }
+                    let bound gesture = { samples=[]; gesture=gesture; action=GestureCommand "next-tab" }
+                    let both = { table with everywhere=[bound "U";bound "L"]
+                                            apps=[{ path=app; enabled=true; bindings=[bound "U";bound "D"] }] }
                     use grid = new GestureGrid(Some app,both)
                     use image = new Bitmap(grid.Width,grid.Height)
                     grid.DrawToBitmap(image,Rectangle(Point.Empty,image.Size))
-                    let index = MouseGestures.all |> List.findIndex ((=) "U")
-                    let tileSize,gap,header = Dpi.scale 48,Dpi.scale 6,Dpi.scale 26
-                    let tileRight = (index % 8)*(tileSize+gap)+tileSize
-                    let tileTop = header+(index/8)*(tileSize+gap)
-                    let dot = Dpi.scale 6
-                    let y = tileTop+Dpi.scale 4+dot/2
-                    let near (c:Color) (x:Color) = abs(int c.R-int x.R)+abs(int c.G-int x.G)+abs(int c.B-int x.B)<60
-                    let own = image.GetPixel(tileRight-Dpi.scale 5-dot/2,y)
-                    let every = image.GetPixel(tileRight-Dpi.scale 5-dot-Dpi.scale 3-dot/2,y)
-                    check (near own (GestureUi.warning()) && near every (SettingsColors.current()).muted)
-                          (sprintf "A gesture of the app and of every app does not show both dots: %A, %A" own every)
+                    let pixel gesture x y =
+                        let i = List.findIndex ((=) gesture) MouseGestures.all
+                        image.GetPixel(Dpi.scale(54*(i%8))+x,Dpi.scale(26+54*(i/8))+y).ToArgb()
+                    let fill gesture = pixel gesture (Dpi.scale 8) (Dpi.scale 8)
+                    let borderColors gesture = [for x in Dpi.scale 8..Dpi.scale 39 -> pixel gesture x 0] |> List.distinct
+                    check (fill "U"=fill "D" && fill "L"=fill "R" && fill "U"<>fill "R")
+                          "The fill did not distinguish app bindings from inherited or unused gestures"
+                    check ((borderColors "U").Length>1 && (borderColors "L").Length>1 && (borderColors "D").Length=1)
+                          "The dashed outline did not identify global bindings, including an app override"
+                    if not SystemInformation.HighContrast then
+                        let resting = fill "U"
+                        let accent = (GestureUi.accent (SettingsColors.current())).ToArgb()
+                        let fullInk() =
+                            seq { for x in Dpi.scale 12..Dpi.scale 36 do
+                                      for y in Dpi.scale 5..Dpi.scale 43 -> pixel "U" x y }
+                            |> Seq.contains accent
+                        check (not (fullInk())) "A used gesture was already at full strength before hover"
+                        let outline() = pixel "U" (Dpi.scale 24) (Dpi.scale 2)
+                        let idleOutline = outline()
+                        let repaint() = grid.DrawToBitmap(image,grid.ClientRectangle)
+                        let invoke event args =
+                            typeof<Control>.GetMethod(event,Reflection.BindingFlags.NonPublic ||| Reflection.BindingFlags.Instance).Invoke(grid,[|args|]) |> ignore
+                        invoke "OnMouseMove" (new MouseEventArgs(MouseButtons.None,0,Dpi.scale 24,Dpi.scale 50,0))
+                        repaint()
+                        check (fill "U"=resting && fullInk() && outline()<>idleOutline)
+                              "Hover did not highlight the outline and stroke while preserving the tile fill"
+                        invoke "OnMouseLeave" EventArgs.Empty
+                        repaint()
+                        check (fill "U"=resting && not (fullInk()) && outline()=idleOutline)
+                              "A used gesture stayed highlighted after the pointer left"
+                        grid.Select(Some "U")
+                        repaint()
+                        check (fill "U"=resting && fullInk() && pixel "U" (Dpi.scale 40) (Dpi.scale 40)=resting)
+                              "Selecting a gesture changed its fill, dimmed its stroke or drew a corner badge"
                 let byKeys = { samples=[]; gesture="UL"; action=GestureKeys([0x254],"Find") }
                 use keyed = new MouseGestureDialog(None,{ table with everywhere=[byKeys] },byKeys)
                 check (keyed.Kind.SelectedIndex=GestureUi.ShortcutIndex && keyed.Keys.Sequence=[0x254] && keyed.NameBox.Text="Find")
@@ -1967,7 +2018,7 @@ let main() =
                 settingsOwner.Show()
                 for total in [6;15] do
                     let examples = List.init total (fun i -> saved.samples.[i%2])
-                    let action = if total=6 then GestureCommand "previous-tab" else GestureRun("notepad.exe","",false,"")
+                    let action = if total=6 then GestureCommand "previous-tab" else GestureRun("notepad.exe","",false,"",None)
                     use many = new MouseGestureDialog(None,table,{ saved with samples=examples; action=action })
                     many.Show(settingsOwner)
                     let editPad = many.Controls.Find("freehand-pad",true).[0]
@@ -2162,12 +2213,20 @@ let main() =
                       "Choosing another command did not replace its program, arguments and name"
             selectProgram "shutdown.exe" "/r /t 0"
             selectProgram "shutdown.exe" "/r /t 60"
+            let arguments = field Strings.MouseGestures.programArgs
+            let programTarget = field Strings.MouseGestures.programTarget
+            (field Strings.MouseGestures.name).Text <- "My action"
+            programTarget.Text <- @"C:\Apps\AutoHotkey Dash.lnk"
+            check (arguments.Text="") "Changing apps kept the restart preset's arguments"
+            selectProgram "shutdown.exe" "/r /t 60"
+            arguments.Text <- "/r /t 120"
+            programTarget.Text <- @"C:\Tools\wrapper.exe"
+            check (arguments.Text="/r /t 120") "Changing programs cleared manually edited arguments"
             selectProgram "shutdown.exe" "/s /t 60"
             selectProgram "shutdown.exe" "/l"
             selectProgram "notepad.exe" ""
             selectProgram "mstsc.exe" ""
             selectProgram "ms-settings:startupapps" ""
-            let programTarget = field Strings.MouseGestures.programTarget
             let displayName = field Strings.MouseGestures.name
             programTarget.Text <- @"C:\Apps\Vivaldi.lnk"
             check (displayName.Text="Vivaldi") "Changing the target kept a preset's generated name"

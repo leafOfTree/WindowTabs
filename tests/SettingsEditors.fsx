@@ -533,7 +533,7 @@ let main() =
         member _.setWindowShortcut shortcut =
             windowKeys.Value <- WindowShortcuts.set windowKeys.Value shortcut
             true
-        member _.customCommands() = [{ id="demo"; name="Demo"; target="demo.exe"; args=""; hidden=false; code=0 }]
+        member _.customCommands() = [{ id="demo"; name="Demo"; target="demo.exe"; args=""; hidden=false; code=0; autofill=None }]
         member _.saveCustomCommand command = command.code<>rejected
         member _.deleteCustomCommand _ = ()
         member _.groupShortcuts() = groupKeys.Value

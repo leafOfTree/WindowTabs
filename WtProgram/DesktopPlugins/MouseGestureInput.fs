@@ -99,7 +99,7 @@ module GestureActionRunner =
             Commands.find id |> Option.iter(fun command ->
                 if command.enabled target then command.run target |> ignore)
         | GestureKeys(codes,_) -> sendShortcut codes
-        | GestureRun(program,args,hidden,name) -> Commands.runProgram name program args hidden
+        | GestureRun(program,args,hidden,name,_) -> Commands.runProgram name program args hidden
 
     let runScreen action expected =
         // System-wide commands can also run on a desktop with no foreground window.
@@ -117,7 +117,7 @@ module GestureActionRunner =
     let runMapped fromAutoHotkey action expected =
         if expected<>IntPtr.Zero && GestureTargets.foreground()=expected then
             match action with
-            | GestureRun(program,args,hidden,name) ->
+            | GestureRun(program,args,hidden,name,_) ->
                 Commands.runProgramFromShortcut expected name program args hidden
             | _ -> execute (sendKeys fromAutoHotkey) action expected
 

@@ -4,6 +4,19 @@ open System.Diagnostics
 open System.IO
 open Bemo.Json
 
+/// Track each generated field independently so editing the label does not change how the arguments follow the target.
+type ProgramAutofill = { nameFromTarget:bool; argsFromPreset:bool }
+
+module ProgramAutofill =
+    let read (item:JToken) =
+        match item.["autoName"],item.["autoArgs"] with
+        | name,args when not (isNull name || isNull args) && name.Type=JTokenType.Boolean && args.Type=JTokenType.Boolean ->
+            Some { nameFromTarget=name.ToObject<bool>(); argsFromPreset=args.ToObject<bool>() }
+        | _ -> None
+    let properties = function
+        | Some fields -> [JProperty("autoName",fields.nameFromTarget); JProperty("autoArgs",fields.argsFromPreset)]
+        | None -> []
+
 /// A user-defined program, script or command that can be launched from a global shortcut, the
 /// command palette or a mouse gesture. Kept in the settings file as `customCommands`.
 type CustomCommand = {
@@ -12,7 +25,8 @@ type CustomCommand = {
     target: string
     args: string
     hidden: bool
-    code: int }
+    code: int
+    autofill: ProgramAutofill option }
 
 module CustomCommands =
     let key (command:CustomCommand) = "custom:"+command.id
@@ -46,15 +60,17 @@ module CustomCommands =
                             let hidden = match obj.["hidden"] with null -> false | _ -> obj.Value<bool>("hidden")
                             let code = match obj.["code"] with null -> 0 | _ -> obj.Value<int>("code")
                             Some { id=(if String.IsNullOrWhiteSpace id then derivedId index target args name else id)
-                                   name=name; target=target; args=args; hidden=hidden; code=code }
+                                   name=name; target=target; args=args; hidden=hidden; code=code; autofill=ProgramAutofill.read obj }
                     | _ -> None
                 with _ -> None)
             |> Seq.distinctBy(fun c -> c.id) |> List.ofSeq
         | _ -> []
     let write (commands:CustomCommand list) =
         JArray(commands |> List.map(fun c ->
-            JObject(JProperty("id",c.id),JProperty("name",c.name),JProperty("target",c.target),
-                    JProperty("args",c.args),JProperty("hidden",c.hidden),JProperty("code",c.code))))
+            let item = JObject(JProperty("id",c.id),JProperty("name",c.name),JProperty("target",c.target),
+                               JProperty("args",c.args),JProperty("hidden",c.hidden),JProperty("code",c.code))
+            for p in ProgramAutofill.properties c.autofill do item.Add(p)
+            item))
     let upsert (commands:CustomCommand list) (command:CustomCommand) =
         let cleared =
             if command.code=0 then commands

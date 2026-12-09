@@ -202,19 +202,16 @@ module GestureUi =
         row.Controls.Add(keys,0,2)
         row.Controls.Add(nameInput,1,2)
 
-    let private programPresets row (target:TextBox) (args:TextBox) (name:TextBox) =
+    let private programPresets row (editor:SettingsUi.ProgramEditor) =
         let presets = [| for group,commands in Strings.WindowsCommands.groups do
                              for exe,arguments,caption in commands do yield exe,arguments,caption,group |]
         let entries = presets |> Array.map(fun (exe,arguments,caption,group) ->
             (if arguments="" then exe else exe+" "+arguments),caption,group,[exe;arguments])
         presetChoice "gesture-program-presets" Strings.WindowsCommands.quickAdd Strings.WindowsCommands.find row entries (fun index ->
             let exe,arguments,caption,_ = presets.[index]
-            target.Text <- exe
-            args.Text <- arguments
-            name.Text <- tr caption)
+            editor.SelectPreset(exe,arguments,tr caption))
 
-    let programFields width (targetBox:TextBox) (browse:Control) (nameBox:TextBox) (argsBox:TextBox) (hiddenRow:Control) =
-        SettingsUi.followProgramName targetBox nameBox
+    let programFields width (targetBox:TextBox) (browse:Control) (nameBox:TextBox) (argsBox:TextBox) (hiddenRow:Control) editor =
         let target = SettingsUi.programTargetInput (Dpi.scale 180) targetBox
         let nameInput = new SettingsTextInput(nameBox,Width=Dpi.scale 180)
         let args = new SettingsTextInput(argsBox,Width=Dpi.scale 140)
@@ -229,7 +226,7 @@ module GestureUi =
         let header = new TableLayoutPanel(ColumnCount=2,RowCount=1,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Anchor=stretch,Margin=Padding(0,0,0,Dpi.scale 4))
         header.ColumnStyles.Add(ColumnStyle(SizeType.Percent,100.f)) |> ignore
         header.ColumnStyles.Add(ColumnStyle(SizeType.AutoSize)) |> ignore
-        let presets = programPresets fields targetBox argsBox nameBox
+        let presets = programPresets fields editor
         presets.Anchor <- AnchorStyles.Right
         presets.Margin <- Padding.Empty
         header.Controls.Add(title,0,0)
@@ -275,7 +272,7 @@ module GestureUi =
             name
     let rowActionName action =
         match action with
-        | GestureRun(target,args,_,name) ->
+        | GestureRun(target,args,_,name,_) ->
             let label =
                 if String.IsNullOrWhiteSpace name then
                     let path = target.Trim().Trim('"')
@@ -478,8 +475,7 @@ type private ScreenGesturePicker(width:int, initial:ScreenGestureSlot option) as
     member _.Slot = slot()
     member _.Changed = changed.Publish
 
-/// The 16 gestures to pick from, each played while the pointer or the keyboard is on it, with a
-/// dot on those in use: orange for this app's own, grey for those of every app.
+/// The 16 gestures to pick from, each played while the pointer or the keyboard is on it.
 type GestureGrid(scope:string option, table:MouseGestureTable) as this =
     inherit Control()
     let changed = Event<string>()
@@ -552,55 +548,53 @@ type GestureGrid(scope:string option, table:MouseGestureTable) as this =
         g.Clear(if isNull this.Parent then p.background else this.Parent.BackColor)
         g.SmoothingMode <- SmoothingMode.AntiAlias
         let small = GestureUi.smallFont()
-        // The legend, right-aligned: what each dot means here.
+        let contrast = SystemInformation.HighContrast
+        let tileFill own =
+            if not own then GestureUi.cellFill p
+            elif contrast then SystemColors.Highlight
+            else Theme.blend 0.16 (GestureUi.warning()) (GestureUi.cellFill p)
+        let drawTile (rect:RectangleF) fillColor inherited ink =
+            use shape = SettingsShapes.rounded rect (min (SettingsShapes.controlRadius()) (rect.Width/6.f))
+            use fill = new SolidBrush(fillColor:Color)
+            use border = new Pen((if inherited then ink else p.border),1.f)
+            if inherited then border.DashStyle <- DashStyle.Dash
+            g.FillPath(fill,shape)
+            g.DrawPath(border,shape)
         let legend =
             match scope with
-            | None -> [GestureUi.warning(),tr Strings.MouseGestures.used]
-            | Some _ -> [GestureUi.warning(),tr Strings.MouseGestures.thisApp; p.muted,tr Strings.MouseGestures.allApps]
+            | None -> [true,tr Strings.MouseGestures.used]
+            | Some _ -> [true,tr Strings.MouseGestures.thisApp; false,tr Strings.MouseGestures.allApps]
         let mutable right = this.Width-Dpi.scale 4
-        for color,label in List.rev legend do
+        for mine,label in List.rev legend do
             let width = GestureUi.measure label small
             GestureUi.text g label small (Rectangle(right-width,0,width+Dpi.scale 4,Dpi.scale 20)) p.muted
-            use dot = new SolidBrush(color)
-            let size = Dpi.scale 6
-            g.FillEllipse(dot,right-width-Dpi.scale 10,Dpi.scale 10-size/2,size,size)
-            right <- right-width-Dpi.scale 24
+            let side = float32(Dpi.scale 13)
+            drawTile (RectangleF(float32(right-width-Dpi.scale 19),(float32(Dpi.scale 20)-side)/2.f,side,side))
+                     (tileFill mine) (not mine) p.muted
+            right <- right-width-Dpi.scale 32
         let now = clock.Elapsed.TotalMilliseconds
         let accent = GestureUi.accent p
         MouseGestures.all |> List.iteri(fun index gesture ->
             let bounds = tileRect index
             let isSelected = selected=Some gesture
             let rect = RectangleF(float32 bounds.X,float32 bounds.Y,float32(bounds.Width-1),float32(bounds.Height-1))
-            use shape = SettingsShapes.rounded rect (SettingsShapes.controlRadius())
-            use fill = new SolidBrush(if isSelected then Color.FromArgb(48,accent) elif index=hovered then p.hover else GestureUi.cellFill p)
-            g.FillPath(fill,shape)
-            use border = new Pen((if isSelected then accent elif index=hovered || (this.keyed && index=focused) then p.muted else p.border),(if isSelected then float32(Dpi.scale 2) else 1.0f))
-            g.DrawPath(border,shape)
+            let mine = used gesture |> Option.exists fst
+            let inherited = alsoEverywhere gesture
+            let active = isSelected || index=hovered || (this.keyed && index=focused)
+            let background = tileFill mine
+            let ink =
+                if contrast then (if mine then SystemColors.HighlightText else SystemColors.WindowText)
+                elif not active && (mine || inherited) then Theme.blend 0.64 accent background
+                else accent
+            drawTile rect background inherited (if contrast && mine then ink else p.muted)
+            if active then
+                let inset = float32(Dpi.scale 2)
+                use outline = SettingsShapes.rounded (RectangleF.Inflate(rect,-inset,-inset)) (SettingsShapes.controlRadius())
+                use pen = new Pen((if isSelected || contrast then ink else p.muted),(if isSelected then inset else 1.f))
+                g.DrawPath(pen,outline)
             let route = GestureGlyph.route gesture (float32 bounds.Width*0.83f) (float32 bounds.X+float32 bounds.Width/2.0f) (float32 bounds.Y+float32 bounds.Height/2.0f)
             let drawn,press = if index=playing then GestureUi.progress now playStart true else 1.0,0.0
-            GestureGlyph.draw g route GestureGlyph.cell (float32(Dpi.currentFactor())) drawn press accent (GestureUi.cellFill p)
-            used gesture |> Option.iter(fun (mine,_) ->
-                use dot = new SolidBrush(if mine then GestureUi.warning() else p.muted)
-                let size = Dpi.scale 6
-                let x = bounds.Right-Dpi.scale 5-size
-                g.FillEllipse(dot,x,bounds.Top+Dpi.scale 4,size,size)
-                // The app's own and every app's: both dots, the app's in front, as the legend
-                // lists them, since the app's is the one that runs there.
-                if mine && alsoEverywhere gesture then
-                    use other = new SolidBrush(p.muted)
-                    g.FillEllipse(other,x-size-Dpi.scale 3,bounds.Top+Dpi.scale 4,size,size))
-            if isSelected then
-                let size = Dpi.scale 16
-                let mark = Rectangle(bounds.Right-size+Dpi.scale 4,bounds.Bottom-size+Dpi.scale 4,size,size)
-                use badge = new SolidBrush(accent)
-                g.FillEllipse(badge,mark)
-                let em = float32 size*0.62f
-                let box = RectangleF(float32 mark.X+(float32 size-em)/2.0f,float32 mark.Y+(float32 size-em)/2.0f,em,em)
-                if not (UiFace.glyph g 0xE73E box p.onAccent) then
-                    use tick = new Pen(p.onAccent,float32(Dpi.scale 2))
-                    g.DrawLines(tick,[|PointF(float32 mark.X+float32 size*0.28f,float32 mark.Y+float32 size*0.52f)
-                                       PointF(float32 mark.X+float32 size*0.44f,float32 mark.Y+float32 size*0.68f)
-                                       PointF(float32 mark.X+float32 size*0.72f,float32 mark.Y+float32 size*0.36f)|]))
+            GestureGlyph.draw g route GestureGlyph.cell (float32(Dpi.currentFactor())) drawn press ink background)
     member private this.indexAt(point:Point) = [0..15] |> List.tryFind(fun index -> (tileRect index).Contains(point))
     /// Focus shown only once the keys are in use: the grid takes it as the dialog opens, and a
     /// ring and a playing tile there would look like a choice already made.
@@ -1127,8 +1121,9 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
     let argsBox = new TextBox(Font=SettingsUi.bodyFont(),AccessibleName=tr Strings.MouseGestures.programArgs)
     let runNameBox = new TextBox(Font=SettingsUi.bodyFont(),AccessibleName=tr Strings.MouseGestures.name)
     let hiddenRow,hiddenToggle = SettingsUi.runHiddenRow()
-    let browseBtn = SettingsUi.programPicker isEditing targetBox runNameBox
-    let runRow = GestureUi.programFields grid.Width targetBox browseBtn runNameBox argsBox hiddenRow
+    let program = SettingsUi.ProgramEditor(targetBox,argsBox,runNameBox)
+    let browseBtn = SettingsUi.programPicker isEditing targetBox program
+    let runRow = GestureUi.programFields grid.Width targetBox browseBtn runNameBox argsBox hiddenRow program
     let actionArea = new Panel(Margin=Padding(0,Dpi.scale 8,0,0))
     let problem = new Label(AutoSize=false,UseMnemonic=false,Margin=Padding(0,Dpi.scale 8,0,0))
     let add = SettingsUi.button (tr (if isEditing then Strings.Common.save else Strings.MouseGestures.add))
@@ -1136,10 +1131,8 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
         keys.Sequence <- []
         nameBox.Text <- ""
         command.SelectedIndex <- 0
-        targetBox.Text <- ""
-        argsBox.Text <- ""
+        program.Load("","","",None)
         hiddenToggle.Checked <- false
-        runNameBox.Text <- ""
         match action with
         | Some(GestureCommand id) ->
             kind.SelectedIndex <- GestureUi.CommandIndex
@@ -1148,17 +1141,14 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
             kind.SelectedIndex <- GestureUi.ShortcutIndex
             keys.Sequence <- codes
             nameBox.Text <- name
-        | Some(GestureRun(target,args,hidden,name)) ->
+        | Some(GestureRun(target,args,hidden,name,sources)) ->
             kind.SelectedIndex <- GestureUi.ProgramIndex
-            targetBox.Text <- target
-            argsBox.Text <- args
+            program.Load(target,args,name,sources)
             hiddenToggle.Checked <- hidden
-            runNameBox.Text <- name
         | None -> kind.SelectedIndex <- -1
     let chosen gesture =
         grid.Select(Some gesture)
-        // The tiles' dots say a gesture is taken; only what adding would replace is said here,
-        // after the gesture's words.
+        // The tile marks the binding; name the action it would replace beside the direction.
         let words = tr (Strings.MouseGestures.drawn gesture)
         match own |> List.tryFind(fun binding -> binding.gesture=gesture) with
         | Some binding ->
@@ -1316,7 +1306,7 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
                     let existing = MouseTriggers.action (ScreenGestureSettings.table()) slot
                     let confirmed =
                         match existing with
-                        | Some old when old<>action && Some slot<>screenSlot ->
+                        | Some old when not (MouseGestures.sameAction old action) && Some slot<>screenSlot ->
                             let message = tr (Strings.MouseGestures.confirmReplacement (Commands.gestureActionText old) (Commands.gestureActionText action))
                             use dialog = new SettingsAlertDialog(AlertKind.Warning,tr Strings.MouseGestures.replaceAction,message,true,tr Strings.MouseGestures.replaceAction)
                             dialog.ShowDialog(this)=DialogResult.OK
@@ -1335,7 +1325,7 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
             elif kind.SelectedIndex=GestureUi.ProgramIndex then
                 let target = targetBox.Text.Trim()
                 if String.IsNullOrWhiteSpace target then fail Strings.MouseGestures.needTarget
-                else commit (GestureRun(target,argsBox.Text.Trim(),hiddenToggle.Checked,runNameBox.Text.Trim()))
+                else commit (GestureRun(target,argsBox.Text.Trim(),hiddenToggle.Checked,runNameBox.Text.Trim(),Some program.Sources))
             elif kind.SelectedIndex < 0 then fail Strings.MouseGestures.chooseAction
             elif keys.Shortcut=0 then fail Strings.MouseGestures.needKeys
             else commit (GestureKeys(keys.Sequence,nameBox.Text.Trim())))
@@ -1357,15 +1347,14 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
         // Each picker keeps its unfinished action when the user switches trigger types.
         let rememberAction() =
             let actionKind,cmd,shortcut,name,target,args,hidden,runName = actionFields()
+            let sources = program.Sources
             fun () ->
                 kind.SelectedIndex <- actionKind
                 command.SelectedIndex <- cmd
                 keys.Sequence <- shortcut
                 nameBox.Text <- name
-                targetBox.Text <- target
-                argsBox.Text <- args
+                program.Load(target,args,runName,Some sources)
                 hiddenToggle.Checked <- hidden
-                runNameBox.Text <- runName
         let mutable restoreGesture = ignore
         let mutable restoreScreen : (unit -> unit) option = None
         screenMode.CheckedChanged.Add(fun _ ->
@@ -1457,7 +1446,7 @@ module private GestureTableRow =
         SettingsTreeList.drawGlyph(g,glyph,Rectangle(button.X+(button.Width-side)/2,button.Y+(button.Height-side)/2,side,side),color)
     let deleteRect (row:Rectangle) = Rectangle(row.Right-m 30,row.Top+(row.Height-m 24)/2,m 24,m 24)
     let programIconWidth = function GestureRun _ -> m 16+m 6 | _ -> 0
-    let hiddenWidth = function GestureRun(_,_,true,_) -> m 22 | _ -> 0
+    let hiddenWidth = function GestureRun(_,_,true,_,_) -> m 22 | _ -> 0
     let kind = function
         | GestureKeys _ -> GestureUi.ShortcutIndex,Strings.MouseGestures.keysKind
         | GestureCommand _ -> GestureUi.CommandIndex,Strings.MouseGestures.commandKind
@@ -1507,7 +1496,7 @@ module private GestureTableRow =
             x <- key.Right+(if name="" then 0 else m 8)
         let iconWidth = programIconWidth action
         match action with
-        | GestureRun(target,_,_,_) when execRight-hiddenWidth action-x>=iconWidth ->
+        | GestureRun(target,_,_,_,_) when execRight-hiddenWidth action-x>=iconWidth ->
             let side = m 16
             drawProgramIcon g (Rectangle(x,row.Y+(row.Height-side)/2,side,side)) target
             x <- x+iconWidth
@@ -2278,8 +2267,9 @@ type GestureActionDialog(title:string, ?initial:GestureAction) as this =
     let argsBox = new TextBox(Font=SettingsUi.bodyFont(),AccessibleName=tr Strings.MouseGestures.programArgs)
     let runNameBox = new TextBox(Font=SettingsUi.bodyFont(),AccessibleName=tr Strings.MouseGestures.name)
     let hiddenRow,hiddenToggle = SettingsUi.runHiddenRow()
-    let browseBtn = SettingsUi.programPicker initial.IsSome targetBox runNameBox
-    let runRow = GestureUi.programFields width targetBox browseBtn runNameBox argsBox hiddenRow
+    let program = SettingsUi.ProgramEditor(targetBox,argsBox,runNameBox)
+    let browseBtn = SettingsUi.programPicker initial.IsSome targetBox program
+    let runRow = GestureUi.programFields width targetBox browseBtn runNameBox argsBox hiddenRow program
     let actionArea = new Panel(Margin=Padding(0,Dpi.scale 8,0,0))
     let problem = new Label(AutoSize=false,UseMnemonic=false,Margin=Padding(0,Dpi.scale 8,0,0))
     let save = SettingsUi.button (tr Strings.Common.save)
@@ -2341,7 +2331,7 @@ type GestureActionDialog(title:string, ?initial:GestureAction) as this =
             elif kind.SelectedIndex=GestureUi.ProgramIndex then
                 let target = targetBox.Text.Trim()
                 if String.IsNullOrWhiteSpace target then fail Strings.MouseGestures.needTarget
-                else result <- Some(GestureRun(target,argsBox.Text.Trim(),hiddenToggle.Checked,runNameBox.Text.Trim())); this.DialogResult <- DialogResult.OK
+                else result <- Some(GestureRun(target,argsBox.Text.Trim(),hiddenToggle.Checked,runNameBox.Text.Trim(),Some program.Sources)); this.DialogResult <- DialogResult.OK
             elif kind.SelectedIndex < 0 then fail Strings.MouseGestures.chooseAction
             elif keys.Shortcut=0 then fail Strings.MouseGestures.needKeys
             else result <- Some(GestureKeys(keys.Sequence,nameBox.Text.Trim())); this.DialogResult <- DialogResult.OK)
@@ -2354,12 +2344,10 @@ type GestureActionDialog(title:string, ?initial:GestureAction) as this =
                 kind.SelectedIndex <- GestureUi.ShortcutIndex
                 keys.Sequence <- codes
                 nameBox.Text <- name
-            | GestureRun(target,args,hidden,name) ->
+            | GestureRun(target,args,hidden,name,sources) ->
                 kind.SelectedIndex <- GestureUi.ProgramIndex
-                targetBox.Text <- target
-                argsBox.Text <- args
-                hiddenToggle.Checked <- hidden
-                runNameBox.Text <- name)
+                program.Load(target,args,name,sources)
+                hiddenToggle.Checked <- hidden)
         showKind()
         fitAction()
         this.HandleCreated.Add(fun _ -> SettingsUi.apply this; fitAction())

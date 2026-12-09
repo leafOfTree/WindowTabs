@@ -15,14 +15,14 @@ type CustomCommandDialog(?editing:CustomCommand) as this =
     let argsBox = new TextBox(Font=SettingsUi.bodyFont(),AccessibleName=tr Strings.MouseGestures.programArgs)
     let argsInput = new SettingsTextInput(argsBox,Width=width)
     let nameBox = new TextBox(Font=SettingsUi.bodyFont(),AccessibleName=tr Strings.MouseGestures.name)
-    let browse = SettingsUi.programPicker editing.IsSome targetBox nameBox
+    let program = SettingsUi.ProgramEditor(targetBox,argsBox,nameBox)
+    let browse = SettingsUi.programPicker editing.IsSome targetBox program
     let nameInput = new SettingsTextInput(nameBox,Width=width)
     let hiddenRow,hiddenToggle = SettingsUi.runHiddenRow()
     let problem = new Label(AutoSize=false,UseMnemonic=false,Margin=Padding(0,Dpi.scale 8,0,0))
     let save = SettingsUi.button (tr (if editing.IsSome then Strings.Common.save else Strings.MouseGestures.add))
     let cancel = SettingsUi.button (tr Strings.Common.cancel)
     do
-        SettingsUi.followProgramName targetBox nameBox
         this.Text <- tr (if editing.IsSome then Strings.MouseGestures.editCustomCommand else Strings.MouseGestures.addCustomCommand)
         this.Font <- SettingsUi.bodyFont()
         this.FormBorderStyle <- FormBorderStyle.FixedDialog
@@ -63,9 +63,7 @@ type CustomCommandDialog(?editing:CustomCommand) as this =
         this.CancelButton <- cancel
         cancel.DialogResult <- DialogResult.Cancel
         editing |> Option.iter(fun c ->
-            targetBox.Text <- c.target
-            argsBox.Text <- c.args
-            nameBox.Text <- c.name
+            program.Load(c.target,c.args,c.name,c.autofill)
             hiddenToggle.Checked <- c.hidden)
         targetBox.TextChanged.Add(fun _ -> problem.Text <- "")
         save.Click.Add(fun _ ->
@@ -76,7 +74,7 @@ type CustomCommandDialog(?editing:CustomCommand) as this =
             else
                 let id = editing |> Option.map(fun c -> c.id) |> Option.defaultWith(fun () -> Guid.NewGuid().ToString("N"))
                 let code = editing |> Option.map(fun c -> c.code) |> Option.defaultValue 0
-                result <- Some { id=id; name=nameBox.Text.Trim(); target=target; args=argsBox.Text.Trim(); hidden=hiddenToggle.Checked; code=code }
+                result <- Some { id=id; name=nameBox.Text.Trim(); target=target; args=argsBox.Text.Trim(); hidden=hiddenToggle.Checked; code=code; autofill=Some program.Sources }
                 this.DialogResult <- DialogResult.OK)
         this.HandleCreated.Add(fun _ -> SettingsUi.apply this)
         ThemeBinding.watch this (fun () -> SettingsUi.apply this)

@@ -903,7 +903,7 @@ let main() =
                 | Choose(none::target::_) ->
                     target.run() |> ignore
                     note (command.current IntPtr.Zero=target.label) (sprintf "%s did not take %s" command.id target.label)
-                    for next in [GestureKeys([0x1153],"Clip");GestureRun("demo.exe","--clip",true,"Clip tool")] do
+                    for next in [GestureKeys([0x1153],"Clip");GestureRun("demo.exe","--clip",true,"Clip tool",None)] do
                         let previous = command.current IntPtr.Zero
                         editTrigger <- fun title initial apply ->
                             check (title=tr command.text.caption && (initial |> Option.map Commands.gestureActionText)=Some previous) "The trigger editor lost its title or current action"
@@ -1357,7 +1357,7 @@ let main() =
         // Bidirectional shortcut conflict resolution across built-in, custom and window shortcuts.
         do
             let sharedKey = SettingsShortcut.encode (Keys.Control ||| Keys.Alt ||| Keys.F9)
-            Services.program.saveCustomCommand { id="ocr"; name="Umi-OCR"; target="Umi-OCR.exe"; args="--screenshot"; hidden=true; code=sharedKey } |> ignore
+            Services.program.saveCustomCommand { id="ocr"; name="Umi-OCR"; target="Umi-OCR.exe"; args="--screenshot"; hidden=true; code=sharedKey; autofill=None } |> ignore
             match Commands.anyHolderOf "newTab" sharedKey with
             | Some holder ->
                 note (holder.name="Umi-OCR" && holder.key="custom:ocr") (sprintf "Custom holder mismatch: %s (%s)" holder.name holder.key)

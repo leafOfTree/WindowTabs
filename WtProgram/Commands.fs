@@ -846,7 +846,7 @@ module Commands =
         match action with
         | GestureCommand id -> find id |> Option.map(fun command -> tr command.text.caption) |> Option.defaultValue id
         | GestureKeys(codes,name) -> MouseGesturePresets.keysName codes name
-        | GestureRun(target,_,_,name) -> CustomCommands.displayName name target
+        | GestureRun(target,_,_,name,_) -> CustomCommands.displayName name target
     /// What a mouse gesture does, in words: the command's name, the keys', or the program's.
     let gestureAction (binding:GestureBinding) = gestureActionText binding.action
     let gestureScoreRows name scores =
@@ -865,7 +865,7 @@ module Commands =
         triggerTargets.Value <- fun () ->
             [ for command in forGestures() -> tr command.text.caption,GestureCommand command.id
               for custom in (match Services.tryGet<IProgram>() with Some program -> program.customCommands() | None -> []) ->
-                  CustomCommands.displayName custom.name custom.target,GestureRun(custom.target,custom.args,custom.hidden,custom.name) ]
+                  CustomCommands.displayName custom.name custom.target,GestureRun(custom.target,custom.args,custom.hidden,custom.name,custom.autofill) ]
     /// What a command is called for the window in front: pinning says which way it goes.
     let textFor (command:Command) (hwnd:IntPtr) =
         if command.id="pin-tab" && PinnedTabs.contains hwnd then Strings.Commands.unpinTab
