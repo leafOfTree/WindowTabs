@@ -469,10 +469,15 @@ type private ScreenGesturePicker(width:int, initial:ScreenGestureSlot option) as
     member _.Changed = changed.Publish
 
 /// The 16 gestures to pick from, each played while the pointer or the keyboard is on it.
-type GestureGrid(scope:string option, table:MouseGestureTable) as this =
+type GestureGrid(scope:string option, table:MouseGestureTable, ?elapsedMilliseconds:(unit -> float)) as this =
     inherit Control()
     let changed = Event<string>()
-    let clock = Diagnostics.Stopwatch.StartNew()
+    let now =
+        match elapsedMilliseconds with
+        | Some read -> read
+        | None ->
+            let clock = Diagnostics.Stopwatch.StartNew()
+            fun () -> clock.Elapsed.TotalMilliseconds
     let timer = new Timer(Interval=16)
     let mutable selected : string option = None
     let mutable hovered = -1
@@ -500,7 +505,7 @@ type GestureGrid(scope:string option, table:MouseGestureTable) as this =
     let play index =
         if index<>playing then
             playing <- index
-            playStart <- clock.Elapsed.TotalMilliseconds
+            playStart <- now()
             if index>=0 && GestureUi.animate() then timer.Start()
             this.Invalidate()
     let describe gesture =
@@ -565,7 +570,7 @@ type GestureGrid(scope:string option, table:MouseGestureTable) as this =
             drawTile (RectangleF(float32(right-width-Dpi.scale 19),(float32(Dpi.scale 20)-side)/2.f,side,side))
                      (tileFill mine) (not mine) p.muted
             right <- right-width-Dpi.scale 32
-        let now = clock.Elapsed.TotalMilliseconds
+        let frameTime = now()
         let accent = GestureUi.accent p
         MouseGestures.all |> List.iteri(fun index gesture ->
             let bounds = tileRect index
@@ -586,7 +591,7 @@ type GestureGrid(scope:string option, table:MouseGestureTable) as this =
                 use pen = new Pen((if isSelected || contrast then ink else p.muted),(if isSelected then inset else 1.f))
                 g.DrawPath(pen,outline)
             let route = GestureGlyph.route gesture (float32 bounds.Width*0.83f) (float32 bounds.X+float32 bounds.Width/2.0f) (float32 bounds.Y+float32 bounds.Height/2.0f)
-            let drawn,press = if index=playing then GestureUi.progress now playStart true else 1.0,0.0
+            let drawn,press = if index=playing then GestureUi.progress frameTime playStart true else 1.0,0.0
             GestureGlyph.draw g route GestureGlyph.cell (float32(Dpi.currentFactor())) drawn press ink background)
     member private this.indexAt(point:Point) = [0..15] |> List.tryFind(fun index -> (tileRect index).Contains(point))
     /// Focus shown only once the keys are in use: the grid takes it as the dialog opens, and a

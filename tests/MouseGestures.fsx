@@ -1653,7 +1653,8 @@ let main() =
                     let bound gesture = { samples=[]; gesture=gesture; action=GestureCommand "next-tab" }
                     let both = { table with everywhere=[bound "U";bound "L"]
                                             apps=[{ path=app; enabled=true; bindings=[bound "U";bound "D"] }] }
-                    use grid = new GestureGrid(Some app,both)
+                    let mutable frameTime = 0.0
+                    use grid = new GestureGrid(Some app,both,elapsedMilliseconds=(fun () -> frameTime))
                     use image = new Bitmap(grid.Width,grid.Height)
                     grid.DrawToBitmap(image,Rectangle(Point.Empty,image.Size))
                     let pixel gesture x y =
@@ -1670,18 +1671,24 @@ let main() =
                         let accent = (GestureUi.accent (SettingsColors.current())).ToArgb()
                         let fullInk() =
                             seq { for x in Dpi.scale 12..Dpi.scale 36 do
-                                      for y in Dpi.scale 5..Dpi.scale 43 -> pixel "U" x y }
+                                      for y in Dpi.scale 6..Dpi.scale 24 -> pixel "U" x y }
                             |> Seq.contains accent
                         check (not (fullInk())) "A used gesture was already at full strength before hover"
-                        let outline() = pixel "U" (Dpi.scale 24) (Dpi.scale 2)
+                        let outline() = [for y in 1..Dpi.scale 4 -> pixel "U" (Dpi.scale 24) y]
                         let idleOutline = outline()
                         let repaint() = grid.DrawToBitmap(image,grid.ClientRectangle)
                         let invoke event args =
                             typeof<Control>.GetMethod(event,Reflection.BindingFlags.NonPublic ||| Reflection.BindingFlags.Instance).Invoke(grid,[|args|]) |> ignore
                         invoke "OnMouseMove" (new MouseEventArgs(MouseButtons.None,0,Dpi.scale 24,Dpi.scale 50,0))
                         repaint()
-                        check (fill "U"=resting && fullInk() && outline()<>idleOutline)
-                              "Hover did not highlight the outline and stroke while preserving the tile fill"
+                        check (fill "U"=resting) "Hover changed the used tile fill"
+                        check (outline()<>idleOutline) "Hover did not highlight the tile outline"
+                        // The initial press shows only the start circle. Inspect the arrow once the stroke is complete.
+                        if GestureUi.animate() then
+                            check (not (fullInk())) "The hover replay drew the stroke before the press ended"
+                        frameTime <- GestureGlyph.press+GestureGlyph.stroke+GestureGlyph.hold/2.0
+                        repaint()
+                        check (fullInk()) "The completed hover stroke did not use the full accent colour"
                         invoke "OnMouseLeave" EventArgs.Empty
                         repaint()
                         check (fill "U"=resting && not (fullInk()) && outline()=idleOutline)
