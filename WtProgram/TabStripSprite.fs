@@ -168,16 +168,17 @@ type IconSprite = {
     interface ISprite with
         member this.image =
             let pad = this.padding
-            let bitmap = Img(Sz(this.size.width+2*pad,this.size.height+2*pad))
+            let extra = TabIconImage.overhang this.icon (min this.size.width this.size.height)
+            let bitmap = Img(Sz(this.size.width+2*pad+extra,this.size.height+2*pad+extra))
             use g = bitmap.graphics
             try
                 // WM_GETICON can return a 32/40px icon even for ICON_SMALL.
                 // Scale the whole icon; drawing at its native size clips it.
                 let bounds = Rectangle(pad,pad,this.size.width,this.size.height)
-                if this.opacity>=1.0f && not this.rim then g.DrawIcon(this.icon,bounds)
+                if this.opacity>=1.0f && not this.rim then TabIconImage.draw g this.icon bounds
                 else
-                    use source = new Bitmap(this.size.width+2*pad,this.size.height+2*pad,PixelFormat.Format32bppArgb)
-                    using (Graphics.FromImage(source)) (fun ink -> ink.DrawIcon(this.icon,bounds))
+                    use source = new Bitmap(this.size.width+2*pad+extra,this.size.height+2*pad+extra,PixelFormat.Format32bppArgb)
+                    using (Graphics.FromImage(source)) (fun ink -> TabIconImage.draw ink this.icon bounds)
                     if this.rim then IconRim.add source (min this.size.width this.size.height)
                     let bounds = Rectangle(0,0,source.Width,source.Height)
                     use attributes = new System.Drawing.Imaging.ImageAttributes()
@@ -687,7 +688,12 @@ type TabSprite<'id> = {
 
     member private this.iconLocation =
         let side = this.iconSize.width
-        let x = if this.onlyIcon then (this.size.width-side)/2 else this.edgeWidth
+        let x =
+            // Keep a column's icon on the centre of its 48px icon rail at every width, so sliding an
+            // icons-only column open or shut never shifts its icons.
+            if this.inColumn then min ((max 0 (this.size.width - side)) / 2) ((Dpi.scale (fst SettingsCatalog.columnWidthRange) - Dpi.scale 8 - side) / 2)
+            elif this.onlyIcon then (this.size.width-side)/2
+            else this.edgeWidth
         Pt(x,this.contentTop+(this.contentHeight-side)/2)
 
     /// Float beside the icon, aligned to its vertical centre.
@@ -971,6 +977,7 @@ type TabStripSprite<'id> when 'id : equality = {
     windowRight: int option
     buttonScreen: Rectangle option
     scrollOffset: int
+    scrollExpansion: float32
     } with
 
     member this.isVertical = this.dock=TabDockLeft || this.dock=TabDockRight
@@ -981,13 +988,13 @@ type TabStripSprite<'id> when 'id : equality = {
         if this.isVertical then 0
         elif this.reserveAddButton then this.addButtonSide
         else TabAddButton.hoverReserve this.size this.buttonScreen
-    member private this.tabAreaWidth = this.size.width-this.rowButtonWidth
+    member this.tabAreaWidth = this.size.width-this.rowButtonWidth
     member this.tabAreaHeight =
         if this.reserveAddButton && this.isVertical then this.size.height-min this.rowStep (this.size.height/2)
         else this.size.height
     member this.columnContentHeight = TabMetrics.columnHeight this.lorder.count this.appearance.tabHeight
     member this.scrollMaximum = max 0 (this.columnContentHeight-this.tabAreaHeight)
-    member this.scrollTrack = Rect(Pt(this.size.width-Dpi.scale 12,Dpi.scale 4),Sz(Dpi.scale 6,max 1 (this.tabAreaHeight-Dpi.scale 8)))
+    member this.scrollTrack = Rect(Pt(this.size.width-Dpi.scale 14,Dpi.scale 4),Sz(Dpi.scale 14,max 1 (this.tabAreaHeight-Dpi.scale 8)))
     member this.scrollThumb =
         if not this.isVertical || this.scrollMaximum=0 then None
         else
@@ -1141,8 +1148,21 @@ type TabStripSprite<'id> when 'id : equality = {
             gr.ResetClip()
         else gr.FillRectangle(brush, bounds.Rectangle)
         this.scrollThumb |> Option.iter(fun thumb ->
-            use ink = new SolidBrush(this.appearance.tabBorderColor)
-            gr.FillRectangle(ink,thumb.Rectangle))
+            let t = if System.Windows.Forms.SystemInformation.HighContrast then 1.0f else this.scrollExpansion
+            let thickness = float32(Dpi.scale 2)+float32(Dpi.scale 4)*t
+            let x = float32(this.scrollTrack.x+this.scrollTrack.width-Dpi.scale 3)-thickness
+            let pill y height color =
+                use path = new System.Drawing.Drawing2D.GraphicsPath()
+                path.AddArc(x,y,thickness,thickness,180.0f,180.0f)
+                path.AddArc(x,y+height-thickness,thickness,thickness,0.0f,180.0f)
+                path.CloseFigure()
+                use brush = new SolidBrush(color)
+                gr.FillPath(brush,path)
+            gr.SmoothingMode <- System.Drawing.Drawing2D.SmoothingMode.AntiAlias
+            if t>0.0f && not System.Windows.Forms.SystemInformation.HighContrast then
+                pill (float32 this.scrollTrack.y) (float32 this.scrollTrack.height) (Color.FromArgb(int(35.0f*t),this.appearance.tabBorderColor))
+            pill (float32 thumb.y) (float32 thumb.height)
+                (if System.Windows.Forms.SystemInformation.HighContrast then SystemColors.WindowText else this.appearance.tabBorderColor))
         img
 
     /// Narrowest a tab gets: its icon with room either side to click it. Tabs that still do
@@ -1503,6 +1523,10 @@ type TabStripSprite<'id> when 'id : equality = {
             member _.children = List2(this.addButtons @ body.children.list) }
 
     member this.renderTab tab = this.tabSprite(tab).render
+
+    member this.renderCarriedTab(tab,first,last) =
+        let sprite = this.tabSpriteOf tab
+        ({sprite with roundLeft=first || this.isSpaced; roundRight=last || this.isSpaced} :> ISprite).render
 
     member this.renderAt(position) =
         let clip = if this.reserveAddButton || this.rowButtonWidth>0 then Some(Rectangle(0,0,this.tabAreaWidth,this.tabAreaHeight)) else None

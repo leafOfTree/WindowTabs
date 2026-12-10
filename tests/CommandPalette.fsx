@@ -68,6 +68,7 @@ let main() =
         let called (text:string) = calls |> Seq.contains text
         let names = ConcurrentDictionary<IntPtr,string>()
         let tabColors = ConcurrentDictionary<IntPtr,TabColorChoice>()
+        let tabIcons = ConcurrentDictionary<IntPtr,string>()
         /// The colour the program keeps for the group, as a group made by hand would.
         let groupColor = ref (None : TabColorChoice option)
         let hotKeys = ConcurrentDictionary<string,int>()
@@ -75,6 +76,8 @@ let main() =
         let autoGrouped = ConcurrentDictionary<string,bool>(StringComparer.OrdinalIgnoreCase)
         let mouse = Event<int * IntPtr>()
         let mutable candidates : (IntPtr * string * string) list = []
+        let windowKeys = ref ([] : WindowShortcut list)
+        let customCmds = ref ([] : CustomCommand list)
         Services.register<IProgram>({new IProgram with
             member _.version = "test"
             member _.isFirstRun = false
@@ -86,6 +89,11 @@ let main() =
                 | Some name -> names.[hwnd] <- name
                 | None -> names.TryRemove(hwnd) |> ignore
             member _.getWindowNameOverride hwnd = match names.TryGetValue hwnd with | true,name -> Some name | _ -> None
+            member _.getTabIcon hwnd = match tabIcons.TryGetValue hwnd with | true,path -> Some path | _ -> None
+            member _.setTabIcon(hwnd,path) =
+                match path with
+                | Some path -> tabIcons.[hwnd] <- path
+                | None -> tabIcons.TryRemove(hwnd) |> ignore
             member _.getTabColorOverride hwnd = match tabColors.TryGetValue hwnd with | true,color -> Some color | _ -> None
             member _.setTabColorOverride((hwnd,color)) =
                 match color with
@@ -112,14 +120,32 @@ let main() =
             member _.resumeTabMonitoring() = ()
             member _.llMouse = mouse.Publish
             member _.windowCandidates _ = candidates
+            member _.switchGroupWindows hwnd = calls.Enqueue(sprintf "switchGroupWindows %A" hwnd)
             member _.toggleSearch scope = calls.Enqueue(sprintf "toggleSearch %A" scope)
             member _.saveWorkspace() = calls.Enqueue "saveWorkspace"
             member _.restoreWorkspace() = calls.Enqueue "restoreWorkspace"
             member _.restoreWorkspaceNamed name = calls.Enqueue("restoreWorkspaceNamed "+name)
             member _.detachTab hwnd = calls.Enqueue(sprintf "detachTab %d" hwnd)
             member _.editGroups hwnd = calls.Enqueue(sprintf "editGroups %d" hwnd)
-            member _.windowShortcuts() = []
-            member _.setWindowShortcut _ = true})
+            member _.windowShortcuts() = windowKeys.Value
+            member _.setWindowShortcut s = windowKeys.Value <- WindowShortcuts.set windowKeys.Value s; true
+            member _.customCommands() = customCmds.Value
+            member _.saveCustomCommand c = customCmds.Value <- CustomCommands.upsert customCmds.Value c; true
+            member _.deleteCustomCommand id = customCmds.Value <- CustomCommands.remove customCmds.Value id
+            member _.groupShortcuts() = []
+            member _.setGroupShortcut _ = true
+            // As the app answers: a window's key, then a program of the user's.
+            member _.shortcutHolder code =
+                match windowKeys.Value |> List.tryFind(fun other -> other.code=code) with
+                | Some other ->
+                    Some { name=other.title; key=""
+                           release=(fun () -> windowKeys.Value <- WindowShortcuts.set windowKeys.Value { other with code=0 })
+                           restore=(fun () -> windowKeys.Value <- WindowShortcuts.set windowKeys.Value other) }
+                | None ->
+                    customCmds.Value |> List.tryFind(fun other -> other.code=code) |> Option.map(fun other ->
+                        { name=CustomCommands.displayName other.name other.target; key=CustomCommands.key other
+                          release=(fun () -> customCmds.Value <- CustomCommands.upsert customCmds.Value { other with code=0 })
+                          restore=(fun () -> customCmds.Value <- CustomCommands.upsert customCmds.Value other) })})
         let tabbing = ConcurrentDictionary<string,bool>(StringComparer.OrdinalIgnoreCase)
         Services.register<IFilterService>({new IFilterService with
             member _.isAppWindow _ = false
@@ -129,17 +155,22 @@ let main() =
             member _.setIsTabbingEnabledForProcess path enabled = tabbing.[path] <- enabled
             member _.setIsTabbingEnabledForProcesses paths enabled = for path in paths do tabbing.[path] <- enabled
             member _.getIsTabbingEnabledForProcess path = match tabbing.TryGetValue path with | true,on -> on | _ -> true})
+        let mutable editTrigger : string -> GestureAction option -> (GestureAction option -> unit) -> unit = fun _ _ _ -> ()
         Services.register<IManagerView>({new IManagerView with
             member _.show() = calls.Enqueue "settings"
             member _.show(view:SettingsViewType) = calls.Enqueue(sprintf "settings %A" view)
-            member _.showSetting id = calls.Enqueue("setting "+id)})
+            member _.showSetting id = calls.Enqueue("setting "+id)
+            member _.editGestureAction title current apply = editTrigger title current apply})
+        let closeRequests = ResizeArray<IntPtr * (IntPtr * string * string) list>()
+        Services.register<IWindowClosePicker>({new IWindowClosePicker with
+            member _.show(owner,windows) = closeRequests.Add(owner,windows)})
         let picks = ConcurrentQueue<int>()
         Services.register<ISplitPanePicker>({new ISplitPanePicker with
             member _.show(_,_,windows,_) = picks.Enqueue windows.Length
             member _.showWithin(_,_,windows,_) = picks.Enqueue windows.Length
-            member _.showForMerge(strip,prompt,windows,choose) =
+            member _.showForMerge(strip,prompt,confirmText,windows,choose) =
                 check (WinUserApi.IsWindow strip) "The merge picker needs its originating tab strip"
-                check (prompt=tr Strings.TabMenu.addExisting) "Wrong prompt for the merge picker"
+                check (confirmText=tr Strings.TabMenu.addSelectedCount || confirmText=tr Strings.TabMenu.createGroupCount) "Wrong confirmation action for the merge picker"
                 windows |> List.tryHead |> Option.iter(fun (hwnd,_,_) -> choose hwnd)})
         // Groups whose taskbar button would be the real one get a stand-in, as no taskbar is needed here.
         let noTaskbar() = {new IPlugin with member _.init() = ()}
@@ -178,6 +209,21 @@ let main() =
         let groupAll = makeGroup ["All one";"All two"]
         let active = hwndOf "Alpha"
         let path = OS().windowFromHwnd(active).pid.processPath
+        do
+            let original = MouseGestureRules.table()
+            let wasEnabled = api.getValue("enableMouseGestures")
+            let code = SettingsShortcut.encode Keys.F5
+            let binding = { gesture=MouseGestures.keyId code; samples=[]; action=GestureCommand "sort-tabs" }
+            use outside = new Form()
+            use input = new MouseGestureInput(fun _ -> path)
+            try
+                api.setValue("enableMouseGestures",box true)
+                MouseGestureRules.save { MouseGestures.empty with everywhere=[binding] }
+                check (input.keyBinding code active=Some binding && (input.keyBinding code outside.Handle).IsNone)
+                      "F5 must run Sort tabs inside the group and pass through outside it"
+            finally
+                MouseGestureRules.save original
+                api.setValue("enableMouseGestures",wasEnabled)
         candidates <- [hwndOf "Delta","Delta","app"]
         let lorderOf hwnd = onGroupOf hwnd (fun group -> group.lorder.list)
         let tabTitles hwnd = lorderOf hwnd |> List.map(fun tab -> windows |> List.find(fun (_,h) -> h=tab) |> fst)
@@ -196,24 +242,34 @@ let main() =
             | Choose options -> options
             | other -> issues.Add(sprintf "%s did not list its choices: %A" id other); []
 
-        // 1. With a tab in front every command can act; with nothing in front, the ones that need a
-        // tab say so by being dimmed, and none of them may throw or put up a message when run.
+        // Commands needing a split stay dimmed until one exists; commands needing a tab
+        // stay dimmed with no tab, and running them without a target must do no harm.
+        let needsSplit = set ["split-focus-left";"split-focus-right";"split-focus-up";"split-focus-down";"split-focus-other";"split-swap";"split-equalize";"split-turn";"split-close-pane";"split-end"]
         let needsTab = set [TabCommands;GroupCommands;SplitCommands]
         // Listed with the tab and group commands, but open a box wherever the user is.
-        let anywhere = set ["search-tabs";"command-palette";"edit-groups"]
+        let anywhere = set ["close-windows";"search-tabs";"switch-groups";"command-palette";"edit-groups";"new-group"]
         // Dimmed while there is no workspace to choose.
         let needsWorkspace = set ["restore-workspace-named";"delete-workspace"]
         // Open a system dialog and wait on the user: listed, but not run unattended.
-        let interactive = set ["custom-tab-color";"change-group-icon"]
+        let interactive = set ["custom-tab-color";"change-group-icon";"change-tab-icon";"new-group";"open-system-screenshot"]
         for command in Commands.all do
             let withTab = command.enabled active
             let withNone = command.enabled IntPtr.Zero
-            if needsWorkspace.Contains command.id then ()
+            if command.id="setting-freehand-similarity" then note (not withNone) "Similarity was offered without freehand bindings"
+            elif needsWorkspace.Contains command.id then ()
             elif needsTab.Contains command.category && not (anywhere.Contains command.id) then
                 note (not withNone) (sprintf "%s is offered with no tab in front" command.id)
             else note withNone (sprintf "%s is dimmed with no tab in front, though it needs none" command.id)
             // These wait on the tab's colour or the group's combined taskbar button.
-            if not (needsWorkspace.Contains command.id) && command.id<>"change-group-icon" && command.id<>"restore-group-icon" && command.id<>"remember-tab-color" && command.id<>"remember-group-color" then
+            if command.id="setting-freehand-similarity" then note (not withTab) "An active tab alone enabled similarity"
+            elif command.id.StartsWith "switch-to-tab-" then
+                let position = int (command.id.Substring("switch-to-tab-".Length))
+                note (withTab=(position<=(lorderOf active).Length)) (sprintf "%s availability ignored the group size" command.id)
+            elif needsSplit.Contains command.id then
+                note (not withTab) (sprintf "%s is offered before starting split view" command.id)
+            elif command.id="move-window-next-monitor" && Screen.AllScreens.Length<=1 then
+                note (not withTab) "move-window-next-monitor is offered on a single monitor"
+            elif not (needsWorkspace.Contains command.id) && command.id<>"change-group-icon" && command.id<>"restore-group-icon" && command.id<>"remember-tab-color" && command.id<>"remember-group-color" && command.id<>"restore-tab-icon" then
                 note withTab (sprintf "%s is dimmed with a tab in front" command.id)
         for command in Commands.all do
             // Settings toggles are walked below, each turned and turned back.
@@ -230,8 +286,23 @@ let main() =
         // 2. Every command with a tab in front, its effect checked where one can be seen.
         attempt "next-tab" (fun () -> runDone "next-tab" active; settle active)
         attempt "previous-tab" (fun () -> runDone "previous-tab" active; settle active)
+        attempt "switch to a numbered tab" (fun () ->
+            let order = lorderOf active
+            let gestureCommands = Commands.forGestures() |> List.map(fun command -> command.id)
+            for number in 1..9 do
+                let id = $"switch-to-tab-{number}"
+                note (List.contains id gestureCommands) (id+" is missing from gesture actions")
+                let before = onGroupOf active (fun group -> group.topWindow)
+                runDone id active
+                settle active
+                let expected = order |> List.tryItem (number-1) |> Option.defaultValue before
+                note (onGroupOf active (fun group -> group.topWindow)=expected) (id+" did not respect tab order or group size"))
         attempt "last-used-tab" (fun () -> runDone "last-used-tab" active; settle active)
+        attempt "switch-group-windows" (fun () ->
+            runDone "switch-group-windows" active
+            note (called (sprintf "switchGroupWindows %A" active)) "The group window picker lost its target")
         attempt "search-tabs" (fun () -> runDone "search-tabs" active; note (called "toggleSearch None") "Switch windows did not open the window search")
+        attempt "switch-groups" (fun () -> runDone "switch-groups" active; note (called (sprintf "toggleSearch %A" (Some GroupScope))) "Switch groups did not open the group search")
         attempt "command-palette" (fun () -> runDone "command-palette" active; note (called (sprintf "toggleSearch %A" (Some ActionScope))) "Command palette did not open the palette")
         attempt "new-tab" (fun () -> runDone "new-tab" active; note (called (sprintf "newTab %d" active)) "New tab did not start the app again")
         attempt "number-leader" (fun () -> runDone "number-leader" active)
@@ -273,6 +344,33 @@ let main() =
             settle active
             note (not (tabColors.ContainsKey active)) "Clear tab color left the colour")
         commandsRun.Add "custom-tab-color" |> ignore
+        commandsRun.Add "change-tab-icon" |> ignore
+        attempt "tab-icon" (fun () ->
+            let options = choicesOf "tab-icon" active
+            note ((options |> List.find(fun item -> item.label=tr Strings.TabMenu.restoreTabIcon)).detail="") "Restore icon was shown as a checked state instead of an action"
+            note (options |> List.exists(fun item -> item.label=tr Strings.TabMenu.restoreTabIcon)) "The icon picker omitted restore"
+            match options.Head.run() with
+            | Choose icons ->
+                icons.Head.run() |> ignore
+                settle active
+                note (tabIcons.[active]="builtin:application") "Choosing a built-in icon did not update the tab"
+                let selected = choicesOf "tab-icon" active
+                match selected.Head.run() with
+                | Choose icons -> note (icons.Head.detail=tr Strings.TabMenu.currentIcon) "The selected icon did not use a text status"
+                | _ -> failwith "Missing icon choices"
+                options |> List.find(fun item -> item.label=tr Strings.TabMenu.restoreTabIcon) |> fun item -> item.run() |> ignore
+                settle active
+            | _ -> failwith "Built-in icons did not open a choice list")
+        attempt "restore-tab-icon" (fun () ->
+            note (not ((Commands.find "restore-tab-icon").Value.enabled active)) "Restore tab icon is offered without a custom icon"
+            let group = groups() |> List.find(fun group -> (group :> IGroup).windows.contains((=)active))
+            (group :> IGroup).run(SetTabIcon(active,Some "missing-test-icon.png"))
+            settle active
+            note (tabIcons.ContainsKey active) "Setting a tab icon did not reach the owning service"
+            note ((Commands.find "restore-tab-icon").Value.enabled active) "Restore tab icon is dimmed with a custom icon"
+            runDone "restore-tab-icon" active
+            settle active
+            note (not (tabIcons.ContainsKey active)) "Restore tab icon left the override")
         attempt "move-tab-right" (fun () ->
             let before = lorderOf active |> List.findIndex ((=) active)
             runDone "move-tab-right" active
@@ -406,6 +504,30 @@ let main() =
                      "The palette and tab menu disagree about window behavior"
             note (TabSearch.matches "window behavior" keep && TabSearch.matches "window behavior" hide && TabSearch.matches "透明" hide)
                  "Window behavior switches were missing from palette search"
+            use standalone = new Form()
+            standalone.StartPosition <- FormStartPosition.Manual
+            standalone.Location <- Screen.PrimaryScreen.WorkingArea.Location + Size(40,80)
+            standalone.Show()
+            let outlines() =
+                Application.OpenForms |> Seq.cast<Form>
+                |> Seq.choose(function :? PinnedGroupFrame as frame when frame.Visible -> Some frame | _ -> None)
+                |> Seq.toList
+            let outlineCount = outlines().Length
+            let standaloneCommand = (Commands.find "group-always-on-top").Value
+            note (standaloneCommand.scope=Everywhere && standaloneCommand.enabled standalone.Handle) "Standalone topmost command is unavailable"
+            for expected in [true;false] do
+                standaloneCommand.run standalone.Handle |> ignore
+                note (standaloneCommand.state standalone.Handle=Some expected) "Standalone window topmost did not toggle"
+                note (outlines().Length=outlineCount+(if expected then 1 else 0)) "Standalone topmost outline did not toggle"
+            standaloneCommand.run standalone.Handle |> ignore
+            let pinned = OS().windowFromHwnd standalone.Handle
+            let outline = outlines() |> List.find(fun frame -> frame.Bounds.Contains(pinned.visibleBounds.Rectangle))
+            let outlineWindow = OS().windowFromHwnd outline.Handle
+            note (outlineWindow.isTopMost && outlineWindow.zorder<pinned.zorder) "Standalone outline is behind the pinned window"
+            standalone.Hide()
+            pumpUntil "Standalone outline hiding with its window" (fun () -> not outline.Visible)
+            standalone.Close()
+            pumpUntil "Standalone outline disposal on close" (fun () -> outline.IsDisposed)
             let topId = "group-always-on-top"
             let top = behaviorRow topId
             // WindowTabs only lays out chrome for on-screen windows.
@@ -514,6 +636,13 @@ let main() =
             pumpUntil "Combining the group's taskbar icons" (fun () -> groupOf active |> Option.exists(fun info -> info.isSuperBarEnabled))
             note ((Commands.find "change-group-icon").Value.enabled active && (Commands.find "restore-group-icon").Value.enabled active)
                  "The group's taskbar icon commands stay dimmed once its icons are combined"
+            let taskbarIcons = choicesOf "change-group-icon" active
+            note (taskbarIcons |> List.exists(fun item -> item.label=tr Strings.TabMenu.commonTabIcons)) "Taskbar picker omitted common icons"
+            note (taskbarIcons |> List.exists(fun item -> item.label=tr Strings.TabMenu.restoreTaskbarIcon && item.detail="")) "Taskbar picker omitted its restore action"
+            match taskbarIcons.Head.run() with
+            | Choose icons -> icons.Head.run() |> ignore
+            | _ -> failwith "Taskbar system icons were not selectable"
+            note (called (sprintf "setGroupIcon %A" (Some "builtin:application"))) "Taskbar picker did not apply the chosen icon"
             runDone "restore-group-icon" active
             note (called "setGroupIcon None") "Restore taskbar icon did not restore it"
             runDone "combine-group-taskbar-icons" active
@@ -545,6 +674,8 @@ let main() =
             let before = picks.Count
             runDone "split-next" splitOne
             pumpUntil "Split with the next tab" isSplit
+            for id in needsSplit do
+                note ((Commands.find id).Value.enabled splitOne) (id+" is dimmed during split view")
             for id in ["group-keep-window-sizes";"group-inactive-off-screen"] do
                 note (not ((Commands.find id).Value.enabled splitOne)) (id+" was offered in split view")
             let pair = onGroupOf splitOne (fun group -> group.splitLayout |> Option.map(fun s -> s.tree.axis,s.tree.first,s.tree.second))
@@ -574,7 +705,9 @@ let main() =
             onGroupOf splitOne (fun group -> group.execute(SplitWith(splitTwo,SideBySide),current=splitOne))
             pumpUntil "Splitting again" isSplit
             runDone "split-end" splitOne
-            pumpUntil "Ending the split" (fun () -> not (isSplit())))
+            pumpUntil "Ending the split" (fun () -> not (isSplit()))
+            for id in needsSplit do
+                note (not ((Commands.find id).Value.enabled splitOne)) (id+" remains enabled after ending split view"))
         // Workspaces and the settings window, which the program and the settings window do.
         attempt "save-workspace" (fun () -> runDone "save-workspace" active; note (called "saveWorkspace") "Save workspace did not save")
         attempt "restore-workspace" (fun () -> runDone "restore-workspace" active; note (called "restoreWorkspace") "Restore workspace did not restore")
@@ -689,6 +822,17 @@ let main() =
             pumpUntil "Adding the picked window" (fun () ->
                 onGroupOf active (fun g -> g.windows.contains picked) && onGroup groupB (fun g -> not (g.windows.contains picked)))
             note (onGroup groupB (fun g -> g.windows.contains sibling)) "Picking one window moved another tab from its group")
+        attempt "close-windows" (fun () ->
+            runDone "close-windows" active
+            note (closeRequests |> Seq.exists(fun (owner,windows) -> owner=active && windows=candidates)) "Close command did not open the picker with all candidates"
+            note ((Commands.find "close-windows").Value.scope=Everywhere) "Close picker must be available without a tab")
+        attempt "new-group" (fun () ->
+            let picked = hwndOf "Delta"
+            candidates <- [picked,"Delta","app"]
+            runDone "new-group" active
+            pumpUntil "Creating a new group" (fun () ->
+                onGroupOf picked (fun g -> g.windows.contains picked && not (g.windows.contains active)))
+            note ((Commands.find "new-group").Value.enabled IntPtr.Zero) "New group requires an existing group")
         // Last, as it gathers every window of this app: all of them join the group in front.
         attempt "group-app" (fun () ->
             let delta = hwndOf "Delta"
@@ -698,6 +842,79 @@ let main() =
             runDone "group-app" delta
             pumpUntil "Grouping the app's windows" (fun () -> let order = lorderOf delta in others |> List.forall(fun hwnd -> List.contains hwnd order))
             note (not ((Commands.find "group-app").Value.enabled delta)) "Group this app is offered with every window of the app in the group")
+        // General window commands on a standalone scratch window: snap left/right, maximize/restore,
+        // minimize, move to next monitor, and close.
+        attempt "window commands" (fun () ->
+            use scratch = new Form(Text="Scratch Window",StartPosition=FormStartPosition.Manual,Bounds=Rectangle(120,120,500,400),ShowInTaskbar=false)
+            scratch.Show()
+            pump 50
+            let h = scratch.Handle
+            let area = Screen.FromHandle(h).WorkingArea
+            runDone "snap-window-left" h
+            pump 50
+            let leftRect = OS().windowFromHwnd(h).visibleBounds
+            note (abs(leftRect.x-area.Left)<=4 && abs(leftRect.width-area.Width/2)<=4) (sprintf "snap-window-left placed window at %A (area %A)" leftRect area)
+            runDone "snap-window-right" h
+            pump 50
+            let rightRect = OS().windowFromHwnd(h).visibleBounds
+            note (abs(rightRect.x-(area.Left+area.Width/2))<=4 && abs(rightRect.width-(area.Width-area.Width/2))<=4) (sprintf "snap-window-right placed window at %A (area %A)" rightRect area)
+            runDone "maximize-window" h
+            pumpUntil "Maximizing scratch" (fun () -> OS().windowFromHwnd(h).isMaximized)
+            runDone "maximize-window" h
+            pumpUntil "Restoring scratch" (fun () -> not (OS().windowFromHwnd(h).isMaximized))
+            runDone "move-window-next-monitor" h
+            runDone "minimize-window" h
+            pumpUntil "Minimizing scratch" (fun () -> OS().windowFromHwnd(h).isMinimized)
+            runDone "close-window" h
+            pumpUntil "Closing scratch" (fun () -> not (WinUserApi.IsWindow h))
+            // Opens Windows Snipping Tool externally: verify it is listed and enabled everywhere.
+            note ((Commands.find "open-system-screenshot").Value.enabled IntPtr.Zero) "Take screenshot should be enabled everywhere"
+            commandsRun.Add "open-system-screenshot" |> ignore)
+        attempt "snap a busy window" (fun () ->
+            let scratch,h = helper.invoke(fun () ->
+                let f = new HelperWindow("Busy scratch")
+                f.Show()
+                f,f.Handle)
+            try
+                for maximized in [false;true] do
+                    helper.invoke(fun () -> scratch.WindowState <- if maximized then FormWindowState.Maximized else FormWindowState.Normal)
+                    let area = Screen.FromHandle(h).WorkingArea
+                    use started = new ManualResetEventSlim(false)
+                    use resume = new ManualResetEventSlim(false)
+                    helper.asyncInvoke(fun () ->
+                        started.Set()
+                        let timeout = Stopwatch.StartNew()
+                        while not resume.IsSet && timeout.ElapsedMilliseconds<4000L do Thread.Sleep(5))
+                    check (started.Wait(3000)) "The scratch window did not start its busy section"
+                    let elapsed = Stopwatch.StartNew()
+                    try runDone (if maximized then "snap-window-right" else "snap-window-left") h
+                    finally resume.Set()
+                    note (elapsed.ElapsedMilliseconds<2000L) "Snap waited for the target window to pump messages"
+                    let left = if maximized then area.Left+area.Width/2 else area.Left
+                    pumpUntil "Busy window applying its snap" (fun () ->
+                        let rect = OS().windowFromHwnd(h).visibleBounds
+                        abs(rect.x-left)<=4 && abs(rect.width-area.Width/2)<=4)
+                    helper.invoke ignore
+            finally helper.invoke(fun () -> scratch.Dispose()))
+        // Each screen edge's scroll and each corner: set to a command, then to nothing again.
+        attempt "screen edges and corners" (fun () ->
+            for command in Commands.all |> List.filter(fun c -> c.id.StartsWith "edge-" || c.id.StartsWith "corner-") do
+                match command.run IntPtr.Zero with
+                | Choose(none::target::_) ->
+                    target.run() |> ignore
+                    note (command.current IntPtr.Zero=target.label) (sprintf "%s did not take %s" command.id target.label)
+                    for next in [GestureKeys([0x1153],"Clip");GestureRun("demo.exe","--clip",true,"Clip tool",None)] do
+                        let previous = command.current IntPtr.Zero
+                        editTrigger <- fun title initial apply ->
+                            check (title=tr command.text.caption && (initial |> Option.map Commands.gestureActionText)=Some previous) "The trigger editor lost its title or current action"
+                            apply (Some next)
+                        let edit = choicesOf command.id IntPtr.Zero |> List.find(fun option -> option.label=tr Strings.Common.edit)
+                        edit.run() |> ignore
+                        note (command.current IntPtr.Zero=Commands.gestureActionText next) "The palette editor did not save the trigger"
+                    none.run() |> ignore
+                    note (command.current IntPtr.Zero=tr Strings.MouseGestures.noAction) (sprintf "%s kept its action after None" command.id)
+                | _ -> note false (sprintf "%s listed nothing to choose" command.id)
+                commandsRun.Add command.id |> ignore)
         for command in Commands.all do
             note (commandsRun.Contains command.id || command.id.StartsWith "open-settings-" || command.id.StartsWith "toggle-" || command.id.StartsWith "setting-")
                  (sprintf "%s was never run by this walk: add it" command.id)
@@ -813,6 +1030,7 @@ let main() =
             | Some item ->
                 attempt ("setting "+item.id) (fun () ->
                     match item.binding,page.choose entry with
+                    | Number _,Stay when item.id="freehandSimilarity" -> note (page.dimmed entry) "Inactive similarity was not dimmed"
                     | Toggle(key,_,_),Stay ->
                         let after = api.getValue key :?> bool
                         page.choose entry |> ignore
@@ -941,6 +1159,22 @@ let main() =
                 note (List.contains (tr setting.caption) titles) (sprintf "Searching \"%s\" did not find %s: %A" query (tr setting.caption) titles)
         // A setting for the group in front comes before the one for every group, its name a little
         // longer: the group in front is what the palette was opened over.
+        // Every translation of a name outranks a description, even after that command was used.
+        try
+            for language,_,_ in Localization.languages do
+                Localization.setPreference language
+                let entries = (CommandPalette.actionsPage active).entries
+                let edit = entries |> List.find(fun entry -> entry.title=tr Strings.Settings.editGroups.caption)
+                let rename = entries |> List.find(fun entry -> entry.title=tr Strings.Commands.renameTab.caption)
+                let rows = [0,{ rename with recency=0 };1,{ edit with recency=10000 }]
+                note (TabSearch.shown "edit" rows |> List.map fst = [1;0])
+                     (sprintf "Edit groups lost to Rename tab's description in %s" language)
+                for name in Localization.all Strings.Settings.editGroups.caption do
+                    let description = { rename with keywords=[name.ToLowerInvariant()] }
+                    note (TabSearch.best name [description;edit]=Some edit)
+                         (sprintf "Translated name %s lost to a description in %s" name language)
+            note (Strings.Commands.renameTab.caption.en="Rename tab") "Rename tab's English name changed"
+        finally Localization.setPreference (api.getValue "language" :?> string)
         let englishEntries =
             Localization.setPreference "en"
             try (CommandPalette.actionsPage active).entries |> List.map(fun entry -> (),entry)
@@ -1120,6 +1354,26 @@ let main() =
         trial.Press Keys.Tab
         note ((trial.Selected |> Option.map(fun entry -> entry.title))<>beforeTab) "Tab set as a key of the lists did not move the choice"
         api.setHotKey "listNext" 0
+        // Bidirectional shortcut conflict resolution across built-in, custom and window shortcuts.
+        do
+            let sharedKey = SettingsShortcut.encode (Keys.Control ||| Keys.Alt ||| Keys.F9)
+            Services.program.saveCustomCommand { id="ocr"; name="Umi-OCR"; target="Umi-OCR.exe"; args="--screenshot"; hidden=true; code=sharedKey; autofill=None } |> ignore
+            match Commands.anyHolderOf "newTab" sharedKey with
+            | Some holder ->
+                note (holder.name="Umi-OCR" && holder.key="custom:ocr") (sprintf "Custom holder mismatch: %s (%s)" holder.name holder.key)
+                holder.release()
+                note ((Services.program.customCommands() |> List.head).code=0) "Releasing custom command shortcut left its code set"
+                holder.restore()
+                note ((Services.program.customCommands() |> List.head).code=sharedKey) "Restoring custom command shortcut did not put its code back"
+            | None -> issues.Add "anyHolderOf did not find custom command shortcut"
+            Services.program.deleteCustomCommand "ocr"
+            Services.program.setWindowShortcut { path="notepad.exe"; title="Notes"; code=sharedKey } |> ignore
+            match Commands.anyHolderOf "custom:ocr" sharedKey with
+            | Some holder ->
+                note (holder.name="Notes") (sprintf "Window shortcut holder mismatch: %s" holder.name)
+                holder.release()
+                note (Services.program.windowShortcuts().IsEmpty) "Releasing window shortcut did not remove it"
+            | None -> issues.Add "anyHolderOf did not find window shortcut"
         // Ctrl+U clears what is typed.
         trial.Query <- "move down"
         trial.Press(Keys.Control ||| Keys.U)
@@ -1235,7 +1489,7 @@ let main() =
         for screen in Screen.AllScreens do
             use strip = new Form(StartPosition=FormStartPosition.Manual,Bounds=Rectangle(screen.WorkingArea.Location,Size(100,50)))
             let before = Application.OpenForms |> Seq.cast<Form> |> Seq.toArray
-            (SplitPanePicker() :> ISplitPanePicker).showForMerge(strip.Handle,"Pick",[(1n,"Window","App")],ignore)
+            (SplitPanePicker() :> ISplitPanePicker).showForMerge(strip.Handle,"Pick",tr Strings.TabMenu.addSelectedCount,[(1n,"Window","App")],ignore)
             let popup = Application.OpenForms |> Seq.cast<Form> |> Seq.find(fun f -> f.Visible && not(Array.contains f before))
             check (Screen.FromHandle(popup.Handle).DeviceName=screen.DeviceName) "Merge picker opened on another strip's monitor"
             popup.Close()
@@ -1326,6 +1580,137 @@ let main() =
         check (picked.IsEmpty && confirm.Enabled) "Clearing all checks must not restore single-click activation"
         confirm.PerformClick()
         check (picked=[1n]) "Confirmation should add only the marked windows"
+        for label in [Strings.TabMenu.addSelectedCount;Strings.TabMenu.createGroupCount] do
+            let mutable merged = []
+            let showMerge() =
+                (SplitPanePicker() :> ISplitPanePicker).showForMerge(active,"Pick",tr label,
+                    [(1n,"First","App");(2n,"Second","App")],fun hwnd -> merged <- merged@[hwnd])
+                let rows = pickerRows()
+                let button = rows.FindForm().Controls |> Seq.cast<Control> |> Seq.collect(fun c -> c.Controls |> Seq.cast<Control>)
+                             |> Seq.pick(function :? SettingsActionButton as b -> Some b | _ -> None)
+                rows,button
+            let rows,button = showMerge()
+            check (button.Visible && not button.Enabled && button.Text=String.Format(tr label,0)) "Merge must begin with an empty selection and visible action"
+            click rows (Dpi.scale 60) (height/2)
+            check (merged.IsEmpty && button.Text=String.Format(tr label,1)) "First merge click must select without executing"
+            let press key = typeof<Control>.GetMethod("OnKeyDown",Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic).Invoke(rows,[|box (KeyEventArgs(key))|]) |> ignore
+            press Keys.Enter
+            check (not button.Enabled && merged.IsEmpty) "Merge Enter must toggle the marked row"
+            press Keys.Enter
+            press Keys.Down
+            press Keys.Enter
+            check (button.Text=String.Format(tr label,2) && merged.IsEmpty) "Merge keyboard selection must accumulate before confirmation"
+            press (Keys.Control ||| Keys.Enter)
+            check (merged=[1n;2n]) "Merge Ctrl+Enter must submit the selected windows"
+            merged <- []
+            let rows,button = showMerge()
+            click rows (Dpi.scale 60) (height/2)
+            rows.FindForm().Close()
+            check merged.IsEmpty "Cancelling merge must not create or change a group"
+            let rows,button = showMerge()
+            click rows (Dpi.scale 60) (height/2)
+            button.PerformClick()
+            check (merged=[1n]) "Merge confirmation must allow just one window"
+        // The three actions share the same keyboard, filtering and confirmation contract.
+        for label in [Strings.TabMenu.addSelectedCount;Strings.TabMenu.createGroupCount;Strings.TabMenu.closeSelectedCount] do
+            let mutable submitted = []
+            let mutable submissions = 0
+            let picker = TabSearchForm(candidates,[],confirmText=(fun count -> String.Format(tr label,count)),
+                                       pickMany=(fun ids -> submitted <- ids; submissions <- submissions+1))
+            picker.Show()
+            let rows = pickerRows()
+            picker.Press(Keys.Control ||| Keys.Enter)
+            check (submissions=0 && rows.FindForm().Visible) "Empty keyboard confirmation must leave every picker open"
+            click rows (Dpi.scale 60) (height/2)
+            picker.ChooseRow(1n)
+            picker.Press(Keys.Enter)
+            check (not(rows.RowSelection.Value rows.Roots.[0]) && submissions=0) "Click and Enter must toggle the same selection without executing"
+            picker.Press(Keys.Enter)
+            picker.ChooseRow(3n)
+            picker.Press(Keys.Shift ||| Keys.Enter)
+            check ([0..2] |> List.forall(fun i -> rows.RowSelection.Value rows.Roots.[i])) "Shift+Enter must select the visible range in every picker"
+            picker.Query <- "6"
+            check (picker.FooterNote=Some(String.Format(tr Strings.TabMenu.selectionHidden,3))) "Search must retain and disclose hidden selections for every action"
+            picker.Press(Keys.Enter)
+            picker.Query <- ""
+            check ([0;1;2;5] |> List.forall(fun i -> rows.RowSelection.Value rows.Roots.[i])) "Clearing search must restore the same selection marks"
+            picker.Query <- "no matching window"
+            check (picker.Results.IsEmpty && picker.FooterNote=Some(String.Format(tr Strings.TabMenu.selectionHidden,4))) "Empty search results must preserve all selections"
+            picker.Press(Keys.Enter)
+            check (submissions=0) "Enter with no results must not submit hidden selections"
+            picker.Press(Keys.Control ||| Keys.Enter)
+            check (submitted=[1n;2n;3n;6n] && submissions=1) "Ctrl+Enter must submit hidden and visible selections exactly once"
+            submitted <- []
+            let single = TabSearchForm(candidates,[],confirmText=(fun count -> String.Format(tr label,count)),pickMany=(fun ids -> submitted <- ids))
+            single.Show()
+            single.ChooseRow(2n)
+            single.Press(Keys.Enter)
+            single.Press(Keys.Control ||| Keys.Enter)
+            check (submitted=[2n]) "Every action must allow keyboard confirmation of one window"
+            submitted <- []
+            let cancel = TabSearchForm(candidates,[],confirmText=(fun count -> String.Format(tr label,count)),pickMany=(fun ids -> submitted <- ids))
+            cancel.Show()
+            cancel.Press(Keys.Enter)
+            cancel.Query <- "no matching window"
+            cancel.Press(Keys.Escape)
+            check submitted.IsEmpty "Escape must cancel hidden selections for every action"
+        picked <- []
+        let closing = TabSearchForm(candidates,[],pickMany=(fun ids -> picked <- ids),confirmText=(fun n -> sprintf "Close (%d)" n),blocked=((=) 3n))
+        closing.Show()
+        let closeRows = pickerRows()
+        let closeButton = closeRows.FindForm().Controls |> Seq.cast<Control> |> Seq.collect(fun c -> c.Controls |> Seq.cast<Control>)
+                          |> Seq.pick(function :? SettingsActionButton as b -> Some b | _ -> None)
+        check (closeButton.Visible && not closeButton.Enabled && closeButton.Text="Close (0)") "Close picker must start with no selection and visible disabled confirmation"
+        check (closeButton.Height=Dpi.scale 28 && closeButton.Top=(closeButton.Parent.ClientSize.Height-closeButton.Height)/2) "Close confirmation must retain compact height and stay vertically centered"
+        check (closing.FooterNote.Value.Contains(tr Strings.TabMenu.click) && closing.FooterNote.Value.Contains("Shift+")) "Close picker must retain click and range hints"
+        closing.Accept()
+        check (picked.IsEmpty && closeRows.FindForm().Visible) "Enter must not close an unmarked window"
+        click closeRows (Dpi.scale 60) (height/2)
+        check (picked.IsEmpty && closeButton.Text="Close (1)") "First click must only select a close target"
+        closing.SelectWindow(3n,Keys.Shift)
+        check (closeButton.Text="Close (2)") "Range selection must exclude protected windows"
+        closing.SelectWindow(3n,Keys.Shift)
+        check (closeButton.Text="Close (0)" && not closeButton.Enabled) "Repeating a range across protected rows must clear all selectable rows"
+        closing.SelectWindow(3n,Keys.Shift)
+        check (closeButton.Text="Close (2)") "A cleared protected range must be selectable again"
+        closing.ChooseRow(2n)
+        closing.Press(Keys.Enter)
+        check (picked.IsEmpty && closeButton.Text="Close (1)") "Enter must unmark the current window without closing"
+        closing.Press(Keys.Enter)
+        check (picked.IsEmpty && closeButton.Text="Close (2)") "Enter must mark the current window without submitting"
+        closing.ChooseRow(3n)
+        closing.Press(Keys.Enter)
+        check (closeButton.Text="Close (2)") "Enter must not mark a protected window"
+        closing.Query <- "6"
+        check (closing.FooterNote=Some(String.Format(tr Strings.TabMenu.selectionHidden,2))) "Filtered-out selections must remain counted and disclosed"
+        closing.SelectWindow(6n,Keys.Control)
+        closing.Press(Keys.Control ||| Keys.Enter)
+        check (picked=[1n;2n;6n]) "Close confirmation must include hidden selections and exclude protected windows"
+        picked <- []
+        let cancelled = TabSearchForm(candidates,[],pickMany=(fun ids -> picked <- ids),confirmText=string)
+        cancelled.Show()
+        cancelled.SelectWindow(1n,Keys.Control)
+        cancelled.Press(Keys.Escape)
+        check picked.IsEmpty "Escape must not submit close targets"
+        use closable = new Form(Text="Close fixture")
+        use refusing = new Form(Text="Unsaved fixture")
+        use protectedWindow = new Form(Text="Pinned fixture")
+        use stale = new Form(Text="Gone fixture")
+        for form in [closable;refusing;protectedWindow;stale] do form.Show()
+        refusing.FormClosing.Add(fun e -> e.Cancel <- true)
+        PinnedTabs.set protectedWindow.Handle true
+        let closeTargets = [closable;refusing;protectedWindow;stale] |> List.map(fun form -> form.Handle,form.Text,"fixture")
+        (SplitPanePicker() :> IWindowClosePicker).show(active,closeTargets)
+        let nativeRows = pickerRows()
+        let nativeButton = nativeRows.FindForm().Controls |> Seq.cast<Control> |> Seq.collect(fun c -> c.Controls |> Seq.cast<Control>)
+                           |> Seq.pick(function :? SettingsActionButton as b -> Some b | _ -> None)
+        for index in 0..3 do click nativeRows (Dpi.scale 60) (index*height+height/2)
+        check (not closable.IsDisposed && not(nativeRows.RowSelection.Value nativeRows.Roots.[2])) "Close picker must defer closing and block pinned windows"
+        stale.Dispose()
+        nativeButton.PerformClick()
+        pump 100
+        check (closable.IsDisposed && not refusing.IsDisposed && not protectedWindow.IsDisposed) "Normal close must honor application cancellation and pinned protection"
+        PinnedTabs.set protectedWindow.Handle false
         let search = TabSearchForm(entries,[active],settings=api)
         search.Show()
         pump 100

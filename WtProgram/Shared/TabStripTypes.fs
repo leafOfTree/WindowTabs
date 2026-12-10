@@ -1,6 +1,8 @@
 namespace Bemo
 open System
 open System.Drawing
+open System.Drawing.Drawing2D
+open System.Drawing.Imaging
 
 type Tab = Tab of IntPtr
 
@@ -64,15 +66,6 @@ and DragColumn = {
         Pt((if this.dock=TabDockLeft then this.seam-this.width else window.width-this.seam),y)
     /// The tab's top-left from the window's.
     member this.tabAt(window:Sz) = this.columnAt(window).add(this.tabInColumn)
-
-/// The image a dragged tab carries: its window at this scale, the tab itself at full size, so
-/// the tab stays readable over a window shown small.
-and DragImage =
-    static member windowScale = 0.5
-    /// Room round the window, in logical pixels, for the soft shadow that lifts it off what lies
-    /// under it, as Windows 11 lifts a window: drawn solid and rounded, a see-through picture read
-    /// as a screenshot, greyed over light windows.
-    static member shadow = 12
 
 and TabStripPlacment = {
     showInside: bool
@@ -156,3 +149,61 @@ and TabAppearanceInfo = {
     tabIndentFlipped : int
     tabIndentNormal : int
     }
+
+/// Pack only the carried tabs, wrapping at the screen edge. The pointer keeps its
+/// place within the grabbed tab even when earlier tabs join it in the picture.
+module DragTabs =
+    /// Centre the grabbed tab over its window preview.
+    let withPreview cornerRadius (limit:Sz) (tab:Img) (preview:Img) =
+        let width = max tab.width limit.width
+        let ratio = min (float width / float preview.width) (float limit.height / float preview.height)
+        let w,h = max 1 (int(float preview.width*ratio)),max 1 (int(float preview.height*ratio))
+        let image = Img(Sz(width,tab.height+h))
+        try
+            use g = image.graphics
+            g.DrawImageUnscaled(tab.bitmap,(width-tab.width)/2,0)
+            let bounds = Rectangle((width-w)/2,tab.height,w,h)
+            use scaled = new Bitmap(w,h)
+            do
+                use previewGraphics = Graphics.FromImage(scaled)
+                // Keep the resampler from mixing transparent pixels into the thumbnail's edges.
+                use edges = new ImageAttributes()
+                edges.SetWrapMode(WrapMode.TileFlipXY)
+                previewGraphics.DrawImage(preview.bitmap,Rectangle(0,0,w,h),0,0,preview.width,preview.height,GraphicsUnit.Pixel,edges)
+            use brush = new TextureBrush(scaled,WrapMode.TileFlipXY)
+            brush.TranslateTransform(float32 bounds.X,float32 bounds.Y)
+            use outline = DrawingPaths.rounded (RectangleF(float32 bounds.X,float32 bounds.Y,float32 w,float32 h)) cornerRadius
+            g.SmoothingMode <- SmoothingMode.AntiAlias
+            g.PixelOffsetMode <- PixelOffsetMode.Half
+            g.FillPath(brush,outline)
+            image
+        with _ ->
+            image.bitmap.Dispose()
+            reraise()
+
+    let layout vertical limit tabs =
+        let mutable along,cross,depth = 0,0,0
+        let placed = tabs |> List.map(fun (tab,size:Sz) ->
+            let step,extent = if vertical then size.height,size.width else size.width,size.height
+            if along>0 && along+step>limit then
+                cross <- cross+depth
+                along <- 0
+                depth <- 0
+            let pt = if vertical then Pt(cross,along) else Pt(along,cross)
+            along <- along+step
+            depth <- max depth extent
+            tab,Rect(pt,size))
+        let size = Sz(placed |> List.map(fun (_,r) -> r.right) |> List.max,placed |> List.map(fun (_,r) -> r.bottom) |> List.max)
+        placed,size
+
+    let render (draw:'a -> Bitmap) (placed:('a * Rect) list,size:Sz) =
+        let image = Img(size)
+        try
+            use g = image.graphics
+            for tab,r in placed do
+                use bitmap = draw tab
+                g.DrawImageUnscaled(bitmap,r.location.Point)
+            image
+        with _ ->
+            image.bitmap.Dispose()
+            reraise()

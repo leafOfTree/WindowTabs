@@ -489,7 +489,7 @@ namespace Bemo
         public int scanCode;
         public int flags;
         public int time;
-        public int dwExtraInfo;
+        public UIntPtr dwExtraInfo;
     }
     [StructLayout(LayoutKind.Sequential)]
     public struct TRACKMOUSEEVENT
@@ -1120,6 +1120,7 @@ namespace Bemo
     public sealed class LlKeyboardHookFlags
     {
         public const int LLKHF_EXTENDED      = (KeyboardHookFlags.KF_EXTENDED >> 8);
+        public const int LLKHF_LOWER_IL_INJECTED = 0x00000002;
         public const int LLKHF_INJECTED       = 0x00000010;
         public const int LLKHF_ALTDOWN = (KeyboardHookFlags.KF_ALTDOWN >> 8);
         public const int LLKHF_UP      =  (KF_UP >> 8);
@@ -2855,6 +2856,8 @@ namespace Bemo
         public static extern IntPtr GetLastActivePopup(IntPtr hWnd);
 		[DllImport("user32.dll", CharSet=CharSet.Auto, ExactSpelling=true)]
 		public static extern bool SetForegroundWindow(IntPtr hWnd);
+        [DllImport("user32.dll", ExactSpelling = true)]
+        public static extern bool AllowSetForegroundWindow(int processId);
 		[DllImport("user32.dll", CharSet=CharSet.Auto, ExactSpelling=true)]
 		public static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
         [DllImport("user32.dll", CharSet = CharSet.Auto, ExactSpelling = true)]
@@ -3066,7 +3069,7 @@ namespace Bemo
         public static extern IntPtr GetMonitorInfo(IntPtr hMonitor, ref MONITORINFO lpmi);
         [DllImport("user32.dll", CharSet = CharSet.Ansi)]
         public static extern bool LockSetForegroundWindow(int uLockCode);
-        [DllImport("user32.dll")]
+        [DllImport("user32.dll", SetLastError = true)]
         public static extern bool RegisterHotKey(IntPtr hWnd, int id, int fsModifiers, int vk);
         [DllImport("user32.dll")]
         public static extern bool UnregisterHotKey(IntPtr hWnd, int id);

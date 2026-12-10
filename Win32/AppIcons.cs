@@ -13,6 +13,29 @@ namespace Bemo
     /// </summary>
     public static class AppIcons
     {
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        private struct StockIconInfo
+        {
+            public uint Size;
+            public IntPtr Icon;
+            public int SystemIndex, ResourceIndex;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)] public string Path;
+        }
+        [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+        private static extern int SHGetStockIconInfo(uint id, uint flags, ref StockIconInfo info);
+
+        // The caller owns the copy; release the native shell handle immediately.
+        public static Icon GetStockIcon(uint id)
+        {
+            var info = new StockIconInfo { Size = (uint)Marshal.SizeOf(typeof(StockIconInfo)) };
+            try
+            {
+                if (SHGetStockIconInfo(id, 0x100, ref info) < 0 || info.Icon == IntPtr.Zero) return null;
+                return (Icon)Icon.FromHandle(info.Icon).Clone();
+            }
+            finally { if (info.Icon != IntPtr.Zero) WinUserApi.DestroyIcon(info.Icon); }
+        }
+
         private delegate bool EnumWindowsProc(IntPtr hwnd, IntPtr lParam);
 
         [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
@@ -203,10 +226,10 @@ namespace Bemo
         private static Bitmap GetShellIcon(string parsingName, int size)
         {
             IntPtr handle = IntPtr.Zero;
+            IShellItemImageFactory factory = null;
             try
             {
                 var iid = typeof(IShellItemImageFactory).GUID;
-                IShellItemImageFactory factory;
                 SHCreateItemFromParsingName(parsingName, IntPtr.Zero, ref iid, out factory);
                 if (factory.GetImage(new SIZE { cx = size, cy = size }, SIIGBF_ICONONLY | SIIGBF_BIGGERSIZEOK, out handle) != 0)
                     return null;
@@ -214,7 +237,11 @@ namespace Bemo
             }
             catch (COMException) { return null; }
             catch (ArgumentException) { return null; }
-            finally { if (handle != IntPtr.Zero) DeleteObject(handle); }
+            finally
+            {
+                if (handle != IntPtr.Zero) DeleteObject(handle);
+                if (factory != null) Marshal.ReleaseComObject(factory);
+            }
         }
 
         private static readonly System.Collections.Generic.Dictionary<string, Icon> packagedIcons =

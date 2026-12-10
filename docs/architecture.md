@@ -42,6 +42,10 @@ move/placement operation. PID/thread identity checks reject closed foreign HWNDs
 Already-running Win32 calls cannot be interrupted: a new owner's placement waits
 behind that call, while its UI remains responsive. Releasing a group does not wait
 for native calls and releases queue entries when outstanding work ends.
+The same runtime claim guards taskbar adoption. A group claims a window before
+publishing its membership, so a delayed refresh in its former group cannot adopt
+it while the replacement's native taskbar owner is temporarily absent. Runtime
+claims are distinct even when a rebuilt group retains the same persisted token.
 
 Minimize/restore uses the same stream and acknowledges its own WinEvents to avoid
 feeding an older transition back into the group. Native animation settings are
@@ -76,6 +80,15 @@ selection and must not cancel its remaining stacking correction. A different
 member becoming the actual foreground window still selects that tab immediately;
 membership updates retain the remaining order throughout the transition. This
 policy applies to every application and both shared and separate preview owners.
+
+Selecting a follower during placement retains its pending geometry and show state,
+but removes its old stacking anchor. Foreground notifications do not replace the
+group's frame with that follower's unfinished native placement.
+If the previous top's native show state changed before its event arrived, selection
+captures that source state and queues its followers before promoting the new tab.
+When a foreground notification or restore completion observes a changed frame first,
+it also queues the followers: caching that frame alone would lose the transition
+if selection changed before the source's location notification arrived.
 
 `WindowRefreshQueue` batches events for 30 ms without continually resetting its
 deadline. Repeated events for an HWND collapse to one update. Ordinary show/hide,
@@ -338,6 +351,10 @@ preserves the working shortcut and does not persist the rejected value. While an
 records (`ShortcutRecording`), every hotkey is released, as Windows would otherwise hand a
 registered key to the program before the box saw it and run its command; they are registered
 again as the last recording ends, before the recorded key is taken.
+While a shortcut box has focus and records, a temporary keyboard hook detects chords
+already registered elsewhere before Windows dispatches them. A brief registration probe
+distinguishes a conflict from an ordinary key; only conflicts are swallowed and reported
+on the next UI turn. Ending recording disposes the hook and invalidates queued notices.
 
 Each command has a scope (`CommandScope`): a tab, group or split command's key is held only
 while the command is `enabled` for the window in front, one with tabs, and more than one for
@@ -490,6 +507,21 @@ trees release their owned icons. Closing the view cancels its worker.
 
 ## Settings and diagnostics
 
+The group editor's `groupEditorPreviews` preference is shared with the command
+palette through `SettingsCatalog`. Adjacent preview groups that fit within half
+the available width share a line without reordering groups. Larger groups use the
+full width. Expanding a group keeps both preview bands and all cards in their
+original positions. A separate full-width content panel opens below their shared
+line, pushing only subsequent lines down without changing draft order. Preview
+drags only show a destination until release, so changing membership cannot resize
+or remove a drop target mid-drag. Preview cards wrap in the existing tab order
+and preserve the draft, expanded split and scroll anchor when toggled. Only visible
+cards register DWM thumbnails; their source rectangles are clipped with the viewport
+so scrolling does not distort the image. Hovering never opens a separate window
+preview. Clicking a card expands or collapses the split editor with a short
+transition; subsequent rows and their inline thumbnails move together while the
+selected row's cards stay in place. Closing releases all DWM registrations.
+
 Taskbar button visibility is remembered per HWND, so unchanged z-order
 notifications do not repeatedly call Explorer to add or delete a button.
 A new Shell_TrayWnd handle invalidates this state after Explorer restarts;
@@ -593,8 +625,10 @@ does not come back. Reset keeps the table with the other app rules.
 
 `MouseGestureInput` reads the low-level mouse hook's events first, on the main thread, and does
 nothing slow there: only the right button's press, release, the other buttons and, while a
-press is pending, the moves. A press over another program's window, not the taskbar or the
-desktop, with gestures on for its app and nothing full screen, is kept from the app. Released
+press is pending, the moves. A right press locks the top-level window under the pointer and uses its app bindings for the
+whole stroke. The desktop uses Everywhere bindings and the taskbar keeps its native right click.
+A matched command receives the locked window. A shortcut requests focus for that window and
+is sent only if it becomes foreground. An independent foreground change during the stroke cancels it. Released
 within 10 logical pixels of where it went down, the click is sent again; held there for 300 ms,
 or another button pressed meanwhile, the press is sent again and the rest goes to the app, as a
 right-drag in File Explorer needs. Further, it is a stroke: the release is kept too and the stroke
@@ -669,3 +703,17 @@ While a themed menu is open, its group STA owns a low-level mouse hook so clicks
 in other processes dismiss it too. The hook posts dismissal to the menu thread,
 always passes input through, and is removed on close or disposal. Hit testing
 includes visible submenus and their rounded regions.
+
+Custom tab icons use the same window lifetime validation and persistence as names
+and colours. The main STA publishes immutable path snapshots; each group owns its
+custom icons and disposes them when replaced, removed, or shut down. The custom
+picture keeps its full size; the renderer adds the original app icon as a bottom-right
+badge with its own overflow space. File loading is shared
+with taskbar icons; missing files fall back to the original. The tab menu and command
+palette share the picker and group command, including restoring the original icon.
+The taskbar icon picker uses the same categories and file validation. Stable `builtin:`
+IDs select Windows stock icons or coloured system-font symbols; file paths select
+custom images. `recentTabIcons` retains ten case-insensitively unique file paths,
+shared between tab and taskbar choices. Restoring an icon is an action; the selected
+choice is labelled Current without covering its preview. Common menu symbols use
+contrast-adjusted colours, or the system menu foreground in high contrast.

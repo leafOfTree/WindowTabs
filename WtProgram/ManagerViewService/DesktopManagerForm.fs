@@ -67,10 +67,13 @@ type DesktopManagerForm(?views:ISettingsView list, ?viewFactories:(SettingsViewT
         let choice = SettingsUi.choice (SettingsBindings.labels "language")
         choice.Name <- "language"
         choice.AccessibleName <- tr Strings.Settings.language.caption
-        choice.Size <- Size(Dpi.scale 56,Dpi.scale 28)
-        choice.CompactLabel <- fun () ->
+        let compactLabel() =
             let current = Localization.current()
             Localization.languages |> Array.pick (fun (code,_,label) -> if code=current then Some label else None)
+        choice.CompactLabel <- compactLabel
+        let textWidth = TextRenderer.MeasureText(compactLabel(),choice.Font,Size.Empty,TextFormatFlags.NoPrefix).Width
+        let textLeft = Dpi.scale 8 + Dpi.scale 14 + Dpi.scale 5
+        choice.Size <- Size(max (Dpi.scale 56) (textLeft + textWidth),Dpi.scale 28)
         choice.SelectedIndex <- languages |> Array.tryFindIndex ((=) (Services.settings.getValue("language") :?> string)) |> Option.defaultValue 0
         choice.SelectedIndexChanged.Add(fun _ ->
             if choice.SelectedIndex >= 0 then Services.settings.setValue("language",box languages.[choice.SelectedIndex]))

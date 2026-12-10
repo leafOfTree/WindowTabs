@@ -78,19 +78,10 @@ module ImgHelper =
 module ApplicationNames =
     /// ApplicationFrameHost.exe hosts every Store (UWP) app, so it stands for them all, under a
     /// name and icon that say so rather than the host's file name and blank icon.
-    let isWindowsApps (path:string) = AppIdentity.key path = "APPLICATIONFRAMEHOST.EXE"
+    let isWindowsApps path = WindowsAppsIcon.matches path
     let label (path:string) = if isWindowsApps path then tr Strings.AppRules.windowsApps else Path.GetFileName path
     /// Four squares in the Windows blue, which reads on light and dark alike.
-    let windowsAppsIcon() : Image =
-        let side = Dpi.scale 16
-        let image = new Bitmap(side,side,Imaging.PixelFormat.Format32bppArgb)
-        use g = Graphics.FromImage(image)
-        use brush = new SolidBrush(Color.FromArgb(0,120,212))
-        let gap = max 1 (side/16)
-        let square = (side-gap)/2
-        for x,y in [0,0;square+gap,0;0,square+gap;square+gap,square+gap] do
-            g.FillRectangle(brush,x,y,square,square)
-        image :> Image
+    let windowsAppsIcon() : Image = WindowsAppsIcon.image (Dpi.scale 16) :> Image
     /// The icon the app shows on the taskbar (one of its windows), else the executable's own:
     /// packaged apps such as Electron ones carry a different icon in the exe than on their
     /// windows. A host without icons of its own (ApplicationFrameHost.exe) gets None rather
@@ -433,7 +424,7 @@ type AppGroupingRulesView() as this =
     /// The group whose "+" opened the app list.
     let mutable pickingFor : string option = None
     /// The fields in the order offered: by how often each is the one wanted.
-    let fields = [|AppOnly;WindowTitle;CommandLine;WindowClass|]
+    let fields = [|AppOnly;WindowTitle;CommandLine;WindowClass;RuleField.TabTitle|]
     /// A chip's note: the condition it takes its windows by, or nothing for the app's every window.
     let describe (rule:AppGroupingRule) =
         if not (AppGroupingRules.isConditioned rule) then ""
@@ -464,7 +455,7 @@ type AppGroupingRulesView() as this =
             chipRules.Clear()
             // One row a group, in order and with no name, its apps in chips that are menus; the
             // Enabled box covers them all. A chip for some of an app's windows says which under
-            // the app's name. No tip on hover: the heading's (i) says what the chips do.
+            // the app's name; hovering reveals the complete condition.
             for group in groups do
                 let members = rules |> List.filter(fun rule -> rule.groupId=group.id)
                 let enabled = members |> List.filter(fun rule -> rule.enabled) |> List.length
@@ -570,6 +561,7 @@ type AppGroupingRulesView() as this =
                     if window.isWindow && Services.filter.isAppWindow(window.hwnd) && AppIdentity.same window.pid.processPath rule.processPath then
                         match field with
                         | WindowTitle -> Some window.text
+                        | RuleField.TabTitle -> Some(Services.program.getWindowNameOverride window.hwnd |> Option.defaultValue (WindowTitle.tabName window.text))
                         | WindowClass -> Some window.className
                         | CommandLine -> Some(CommandLineText.arguments window.pid.commandLine)
                         | AppOnly -> None
@@ -662,6 +654,19 @@ type AppGroupingRulesView() as this =
         // Only names and buttons: a heading row would just say "Name".
         tree.ShowHeader <- false
         tree.ShowExpanders <- false
+        tree.AllowChipMove <- true
+        tree.ChipMoved.Add(fun (source,index,target) ->
+            match source.Tag :?> GroupApplicationNode,target.Tag :?> GroupApplicationNode with
+            | GroupNode fromId,GroupNode toId when fromId<>toId ->
+                match chipRules.TryGetValue fromId with
+                | true,members when index>=0 && index<members.Length ->
+                    let previous = rules
+                    let moved = members.[index]
+                    rules <- (rules |> List.filter(fun rule -> rule.id<>moved.id)) @ [{moved with groupId=toId}]
+                    save (Some previous)
+                    reload (Some(GroupNode toId))
+                | _ -> ()
+            | _ -> ())
         tree.ChipAddTip <- tr Strings.AppRules.chooseApplication
         tree.ActionInvoked.Add(fun (item,action) ->
             match item.Tag :?> GroupApplicationNode,action with

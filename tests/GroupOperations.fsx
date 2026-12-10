@@ -57,12 +57,12 @@ type HelperWindow() =
     let mutable pinned = true
     let mutable delay = 0
     let mutable iconDelay = 0
-    let mutable positionPause : (ManualResetEventSlim * ManualResetEventSlim) option = None
+    let mutable positionPause : (IntPtr * ManualResetEventSlim * ManualResetEventSlim) option = None
     member _.Changes = Volatile.Read(&changes)
     member _.Pinned with set value = pinned <- value
     member _.Delay with set value = delay <- value
     member _.IconDelay with set value = iconDelay <- value
-    member _.HoldNextPositionChanged(entered,resume) = positionPause <- Some(entered,resume)
+    member _.HoldNextPositionChanged(source,entered,resume) = positionPause <- Some(source,entered,resume)
     override this.CreateParams =
         let parameters = base.CreateParams
         parameters.ExStyle <- parameters.ExStyle ||| 0x08000000 ||| 0x80
@@ -83,17 +83,21 @@ type HelperWindow() =
                 position.cx <- min position.cx 660
                 position.cy <- min position.cy 500
             Marshal.StructureToPtr(position,message.LParam,false)
+        // Let the native position finish before staging the transient stacking order.
+        if message.Msg <> 0x2E0 then base.WndProc(&message)
         if message.Msg=0x47 then
-            positionPause |> Option.iter(fun (entered,resume) ->
+            positionPause |> Option.iter(fun (source,entered,resume) ->
                 positionPause <- None
                 // Owned followers can rise before the worker puts them below the source.
+                // HWND_TOP alone can leave the active source above a no-activate follower.
+                // Establish the relative order the test needs on hidden desktops too.
                 OS().windowFromHwnd(this.Handle).insertAfter(WindowHandleTypes.HWND_TOP)
+                OS().windowFromHwnd(source).insertAfter(this.Handle)
                 entered.Set()
                 resume.Wait())
         // Stand in for a native window that ignores WM_DPICHANGED. Off screen, Windows moves these
         // windows between monitors of different DPI, and a Form then resizes itself and, when the
         // DPI drops, pins MinimumSize to the clamped size, so it no longer takes the group's size.
-        if message.Msg <> 0x2E0 then base.WndProc(&message)
 
 /// Whether a drop surface shows a place for the drag at the point, asked as a rested pointer is.
 let previewed (target:ILayoutDropTarget) (data:obj,pt:Pt) =
@@ -224,7 +228,7 @@ let main() =
         let animation = AnimationWindow(OS())
         try
             let floating =
-                DragFloatingState({ imageOffset=Pt(0,0); targets=Map2(); layoutTargets=Map2(List2([app.Handle,resting]))
+                DragFloatingState({ imageOffset=(fun () -> Pt(0,0)); targets=Map2(); layoutTargets=Map2(List2([app.Handle,resting]))
                                     data=null; animationWindow=animation; onDragIn=ignore }) :> IDragState
             floating.mouseMove centre
             let away = Pt(app.Left+app.Width+400,app.Top+app.Height+300)
@@ -386,6 +390,7 @@ let main() =
         queue.release(owner,removed)
         check (queue.retainedCount=1) "Cancelled queued HWND remained retained behind a slow call"
         queue.claim(other,first)
+        queue.mapPending(other,first,fun _ -> failwith "Selection revived the previous owner's in-flight placement")
         check (completed.ToArray()=[|owner|]) "Transferred work did not release the previous owner's wait"
         queue.submit(other,first,4)
         queue.release(owner,first)
@@ -411,6 +416,15 @@ let main() =
         queue.submit(other,first,26)
         pumpUntil(fun () -> queue.isIdle(other))
         check (completed.Count=3) "A disposed placement subscription received completion"
+        entered.Reset()
+        resume.Reset()
+        queue.submit(other,first,1)
+        check (entered.Wait(10000)) "Cancelled-placement worker did not start"
+        queue.cancel(other,first)
+        queue.mapPending(other,first,fun _ -> failwith "Selection revived a cancelled in-flight placement")
+        resume.Set()
+        pumpUntil(fun () -> queue.isIdle(other))
+        check (applied.ToArray()=[|4;25;26|]) "Cancelled placement was applied again during selection"
         queue.release(other,first)
     finally resume.Set()
     // A window joining a maximized group opens at its own size. It is maximized where it is, never
@@ -460,6 +474,8 @@ let main() =
             member _.getWindowNameOverride hwnd =
                 Threading.Interlocked.Increment(&nameReads.contents) |> ignore
                 match names.TryGetValue(hwnd) with | true,name -> Some name | _ -> None
+            member _.getTabIcon _ = None
+            member _.setTabIcon(_,_) = ()
             member _.getTabColorOverride _ = None
             member _.setTabColorOverride _ = ()
             member _.getTabColor(_,_) = None
@@ -483,6 +499,7 @@ let main() =
             member _.resumeTabMonitoring() = ()
             member _.llMouse = mouse.Publish
             member _.windowCandidates _ = []
+            member _.switchGroupWindows _ = ()
             member _.toggleSearch _ = ()
             member _.saveWorkspace() = ()
             member _.restoreWorkspace() = ()
@@ -490,7 +507,13 @@ let main() =
             member _.detachTab _ = ()
             member _.editGroups _ = ()
             member _.windowShortcuts() = []
-            member _.setWindowShortcut _ = true})
+            member _.setWindowShortcut _ = true
+            member _.customCommands() = []
+            member _.saveCustomCommand _ = true
+            member _.deleteCustomCommand _ = ()
+            member _.groupShortcuts() = []
+            member _.setGroupShortcut _ = true
+            member _.shortcutHolder _ = None})
         Services.register<IFilterService>({new IFilterService with
             member _.isAppWindow _ = false
             member _.isAppWindowStyle _ = false
@@ -1308,7 +1331,7 @@ let main() =
                         let away = OS().windowFromHwnd(foreign)
                         away.hideOffScreen(None)
                         for hwnd in onGroup(fun group -> group.windows.items.list) do OS().windowFromHwnd(hwnd).insertAfter(foreign)
-                        check (OS().isOnScreen away.bounds) "The test put the joining window wholly off screen"
+                        check (not (OS().isOnScreen away.bounds)) "hideOffScreen left the joining window on screen"
                         onGroup(fun group -> group.dropTab(foreign,SplitAt([],SideBySide,Second),shown))
                         waitSplit()
                         check (onGroup(fun group -> group.layoutFrame)=frameBefore)
@@ -1374,6 +1397,24 @@ let main() =
                     onHelper(fun () -> OS().windowFromHwnd(handles.Head).showWindow(ShowWindowCommands.SW_SHOWNOACTIVATE))
                     pumpUntil(fun () -> not(isMinimized joining) && onGroup(fun group -> group.isPlacementIdle))
                     check (not(requested handles.Head)) "Restoring a tab left a request for that tab"
+                // Notepad reports an unchanged location as focus leaves. Completion must not
+                // mistake that event for permission to reactivate the previous tab.
+                do
+                    waitOperation()
+                    use outside = new Form(ShowInTaskbar=false)
+                    outside.Show()
+                    OS().windowFromHwnd(outside.Handle).setForeground(true)
+                    // A hidden desktop may refuse foreground activation altogether.
+                    let foreground = WinUserApi.GetForegroundWindow()
+                    onGroup(fun group ->
+                        group.foreground <- group.topWindow
+                        group.main(group.topWindow,WinEvent.EVENT_OBJECT_LOCATIONCHANGE)
+                        invoke "handleWindowEvent" group [|box outside.Handle; box WinEvent.EVENT_SYSTEM_FOREGROUND|] |> ignore
+                        typeof<WindowGroup>.GetField("reconcilePlacementState",flags).SetValue(group,true)
+                        invoke "finishPlacementReconciliation" group [||] |> ignore)
+                    waitOperation()
+                    check (WinUserApi.GetForegroundWindow()=foreground)
+                          "An unchanged location event stole focus back after the user left the group"
                 onGroup(fun group ->
                     // Benchmark direct production operations separately from
                     // queued OS notifications generated by synthetic rapid loops.
@@ -1391,17 +1432,20 @@ let main() =
                     let followerForm = forms.[handles |> List.findIndex((=)follower)]
                     for command in [ShowWindowCommands.SW_SHOWMAXIMIZED;ShowWindowCommands.SW_SHOWNOACTIVATE] do
                         onHelper(fun () -> OS().windowFromHwnd(source).showWindow(command))
+                        // Drain placement's strip/shadow refresh on the group STA before arming the
+                        // follower pause, so an async shadow sync cannot restack the owner chain mid-check.
+                        onGroup(fun group ->
+                            let top = OS().windowFromHwnd(source)
+                            let field = typeof<WindowGroup>.GetFields(flags) |> Array.find(fun field -> field.Name="placement")
+                            let cell = field.GetValue(group)
+                            cell.GetType().GetMethod("set").Invoke(cell,[|box (Some(top.bounds,top.placement,top.visibleBounds))|]) |> ignore)
+                        onGroup ignore
                         use entered = new ManualResetEventSlim(false)
                         use resume = new ManualResetEventSlim(false)
-                        onHelper(fun () -> followerForm.HoldNextPositionChanged(entered,resume))
+                        onHelper(fun () -> followerForm.HoldNextPositionChanged(source,entered,resume))
                         let focused = WinUserApi.GetForegroundWindow()
                         try
-                            onGroup(fun group ->
-                                let top = OS().windowFromHwnd(source)
-                                let field = typeof<WindowGroup>.GetFields(flags) |> Array.find(fun field -> field.Name="placement")
-                                let cell = field.GetValue(group)
-                                cell.GetType().GetMethod("set").Invoke(cell,[|box (Some(top.bounds,top.placement,top.visibleBounds))|]) |> ignore
-                                invoke "updatePlacements" group [||] |> ignore)
+                            onGroup(fun group -> invoke "updatePlacements" group [||] |> ignore)
                             check (entered.Wait(10000)) "Follower placement did not enter its stacking-correction phase"
                             let topmost () =
                                 let pid = Diagnostics.Process.GetCurrentProcess().Id
@@ -1552,6 +1596,72 @@ let main() =
                 check (Win32Helper.GetMinMaxAnimation()=animationPreference) "Maximize changed the user's animation preference"
                 onGroup(fun group -> applyPlacement group ShowWindowCommands.SW_SHOWNORMAL)
                 pumpUntil(fun () -> onGroup(fun group -> group.isPlacementIdle))
+                if count=2 then
+                    let selected = onGroup(fun group -> group.zorder.value.tail.head)
+                    let source = onGroup(fun group -> group.topWindow)
+                    onHelper(fun () -> OS().windowFromHwnd(source).showWindow(ShowWindowCommands.SW_SHOWMAXIMIZED))
+                    withPoolHeld(fun () -> onGroup(fun group ->
+                        applyPlacement group ShowWindowCommands.SW_SHOWMAXIMIZED
+                        group.tabActivate(Tab selected,false)))
+                    waitOperation()
+                    check (OS().windowFromHwnd(selected).isMaximized) "Selecting a tab cancelled its pending maximize"
+                    onHelper(fun () -> for hwnd in handles |> List.take count do OS().windowFromHwnd(hwnd).showWindow(ShowWindowCommands.SW_SHOWMAXIMIZED))
+                    check (handles |> List.take count |> List.forall(fun hwnd -> OS().windowFromHwnd(hwnd).isMaximized)) "Restore probe needs maximized fixtures"
+                    let source = onGroup(fun group -> group.topWindow)
+                    onHelper(fun () -> OS().windowFromHwnd(source).showWindow(ShowWindowCommands.SW_SHOWNOACTIVATE))
+                    withPoolHeld(fun () -> onGroup(fun group ->
+                        applyPlacement group ShowWindowCommands.SW_SHOWNORMAL
+                        group.tabActivate(Tab(group.zorder.value.tail.head),false)))
+                    waitOperation()
+                    check (not(OS().windowFromHwnd(onGroup(fun group -> group.topWindow)).isMaximized)) "Selecting a tab cancelled its pending restore"
+                    onHelper(fun () -> for hwnd in handles |> List.take count do OS().windowFromHwnd(hwnd).showWindow(ShowWindowCommands.SW_SHOWNOACTIVATE))
+                    onGroup(fun group -> applyPlacement group ShowWindowCommands.SW_SHOWNORMAL)
+                    waitOperation()
+                    let source,target = onGroup(fun group -> group.topWindow,group.zorder.value.tail.head)
+                    onHelper(fun () ->
+                        (forms |> List.find(fun form -> form.Handle=source)).Pinned <- false
+                        OS().windowFromHwnd(source).move(Rect(Pt(100,100),Sz(640,480)))
+                        OS().windowFromHwnd(source).showWindow(ShowWindowCommands.SW_SHOWMAXIMIZED))
+                    withPoolHeld(fun () -> onGroup(fun group -> group.tabActivate(Tab target,false)))
+                    waitOperation()
+                    check (OS().windowFromHwnd(target).isMaximized) "Selecting a tab before the source's maximize event lost its native state"
+                    onHelper(fun () -> for hwnd in handles |> List.take count do OS().windowFromHwnd(hwnd).showWindow(ShowWindowCommands.SW_SHOWNOACTIVATE))
+                    onGroup(fun group -> applyPlacement group ShowWindowCommands.SW_SHOWNORMAL)
+                    waitOperation()
+                    let source,target = onGroup(fun group -> group.topWindow,group.zorder.value.tail.head)
+                    onHelper(fun () ->
+                        (forms |> List.find(fun form -> form.Handle=source)).Pinned <- false
+                        OS().windowFromHwnd(source).move(Rect(Pt(100,100),Sz(640,480)))
+                        OS().windowFromHwnd(source).showWindow(ShowWindowCommands.SW_SHOWMAXIMIZED)
+                        OS().windowFromHwnd(source).bringToTop())
+                    withPoolHeld(fun () -> onGroup(fun group ->
+                        invoke "handleWindowEvent" group [|box source;box WinEvent.EVENT_SYSTEM_FOREGROUND|] |> ignore
+                        check (group.topWindow=source) "Foreground placement probe changed its source"
+                        group.tabActivate(Tab target,false)))
+                    waitOperation()
+                    check (OS().windowFromHwnd(target).isMaximized) "Foreground sampled a maximize without passing it to the next tab"
+                    // Restore completion can observe the next maximize before its location event.
+                    onHelper(fun () -> for hwnd in handles |> List.take count do OS().windowFromHwnd(hwnd).showWindow(ShowWindowCommands.SW_SHOWNOACTIVATE))
+                    onGroup(fun group -> applyPlacement group ShowWindowCommands.SW_SHOWNORMAL)
+                    waitOperation()
+                    let source,target = onGroup(fun group -> group.topWindow,group.zorder.value.tail.head)
+                    withPoolHeld(fun () -> onGroup(fun group ->
+                        OS().windowFromHwnd(source).move(Rect(Pt(100,100),Sz(640,480)))
+                        OS().windowFromHwnd(source).showWindow(ShowWindowCommands.SW_SHOWMAXIMIZED)
+                        OS().windowFromHwnd(source).bringToTop()
+                        check (group.topWindow=source && OS().windowFromHwnd(source).isMaximized && not(OS().windowFromHwnd(target).isMaximized))
+                              (sprintf "Restore completion probe: top/source %A/%A, source/target maximized %b/%b" group.topWindow source (OS().windowFromHwnd(source).isMaximized) (OS().windowFromHwnd(target).isMaximized))
+                        let field = typeof<WindowGroup>.GetFields(flags) |> Array.find(fun field -> field.Name="reconcileMinimizeState")
+                        field.SetValue(group,box true)
+                        invoke "finishPlacementReconciliation" group [||] |> ignore
+                        check (group.topWindow=source) "Restore completion probe changed its source"
+                        group.tabActivate(Tab target,false)))
+                    waitOperation()
+                    check (OS().windowFromHwnd(target).isMaximized) "Restore completion sampled a new maximize without passing it to the next tab"
+                    onHelper(fun () -> for form in forms |> List.take count do form.Pinned <- true)
+                    onHelper(fun () -> for hwnd in handles |> List.take count do OS().windowFromHwnd(hwnd).showWindow(ShowWindowCommands.SW_SHOWNOACTIVATE))
+                    onGroup(fun group -> applyPlacement group ShowWindowCommands.SW_SHOWNORMAL)
+                    waitOperation()
                 if count=5 then
                     samples "5tabs-selection-info-responsive" 30 (fun group index ->
                         invoke "setTabInfo" group [|box handles.[index%5]|] |> ignore)
@@ -1735,8 +1845,13 @@ let main() =
                 let closeAllOf hwnd = Localization.tr (Strings.TabMenu.closeAllOf (OS().windowFromHwnd(hwnd).pid.exeName))
                 let alone = menuTexts handles.Head
                 check (List.head alone = Localization.tr Strings.TabMenu.newTab + "\tCtrl+Alt+N") "The tab menu does not start with New tab and its shortcut"
-                // Closing is a submenu: the tab first, with its shortcut of its own, Ctrl+Alt+W.
-                check (List.head (closeTexts handles.Head) = Localization.tr Strings.Settings.closeTab.caption + "\tCtrl+Alt+W") "Close does not start with Close tab and its shortcut"
+                // The current tab is a direct action; bulk close operations stay in their submenu.
+                let closeTabText = Localization.tr Strings.Settings.closeTab.caption + "\tCtrl+Alt+W"
+                check (List.contains closeTabText alone && not(List.contains closeTabText (closeTexts handles.Head))) "Close tab was not moved to the top level with its shortcut"
+                check (List.head (closeTexts handles.Head)=Localization.tr Strings.TabMenu.closeOthers) "Bulk close menu does not start with Close others"
+                let restoreIcon = popupItems Strings.TabMenu.tabIcon handles.Head |> List.find(fun item -> item.text=Localization.tr Strings.TabMenu.restoreTabIcon)
+                check (not(List.contains MenuFlags.MF_CHECKED restoreIcon.flags.list)) "Restore icon is marked as a selected state"
+                check (not(List.contains (Localization.tr Strings.TabMenu.chooseTabIconFile) alone)) "The icon file picker leaked into the top-level menu"
                 // Split view starts with the clicked tab's neighbour, needing no choice; it is
                 // greyed only for a tab with no other tab to take.
                 let splitFirst hwnd = onGroup(fun group ->

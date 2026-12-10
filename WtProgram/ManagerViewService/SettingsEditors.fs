@@ -21,6 +21,7 @@ type SettingsActionButton() as this =
     let mutable mousePressed = false
     let mutable keyPressed = false
     let mutable kind = SettingsButtonKind.Standard
+    let mutable shortcutText = ""
     /// A − or + drawn as strokes on the button's middle: as text, the font's ascent and side
     /// bearings set them a pixel or two off it.
     let mutable sign : char option = None
@@ -29,6 +30,8 @@ type SettingsActionButton() as this =
         this.FlatAppearance.BorderSize <- 0
         this.SetStyle(ControlStyles.UserPaint ||| ControlStyles.OptimizedDoubleBuffer ||| ControlStyles.AllPaintingInWmPaint,true)
     member this.Kind with get() = kind and set value = kind <- value; this.Invalidate()
+    /// An optional keyboard hint, separate from the action label.
+    member this.ShortcutText with get() = shortcutText and set value = shortcutText <- value; this.Invalidate()
     /// '−' or '+', drawn in place of the text, which stays for screen readers.
     member this.Sign with get() = defaultArg sign ' ' and set (value:char) = sign <- (if value='−' || value='+' then Some value else None); this.Invalidate()
     /// Held down by the mouse while over the button, or by Space, as a click is about to happen.
@@ -86,7 +89,7 @@ type SettingsActionButton() as this =
                     red,red,Color.White
                 else
                     let fill,border = neutral()
-                    fill,border,(if light then Color.FromRGB(0xC42B1C) else Color.FromRGB(0xFF99A4))
+                    fill,border,p.error
             // The label softens while held, the way a Windows button acknowledges the press.
             | _ -> let fill,border = neutral() in fill,border,(if pressed then p.muted else p.text)
         use fill = new SolidBrush(fillColor)
@@ -117,6 +120,31 @@ type SettingsActionButton() as this =
                 if symbol='+' then
                     let down = 2*arm+h%2
                     e.Graphics.FillRectangle(ink,(w-stroke)/2,(h-down)/2,stroke,down)
+        | None when shortcutText<>"" ->
+            use hintFont = new Font(this.Font.FontFamily,this.Font.SizeInPoints*0.9f,FontStyle.Regular,GraphicsUnit.Point)
+            let padding = Dpi.scale 8
+            let gap = Dpi.scale 4
+            let capHeight = min (Dpi.scale 20) (this.Height-Dpi.scale 8)
+            let keys = shortcutText.Split([|'+'|],StringSplitOptions.RemoveEmptyEntries) |> Array.map(fun key -> key.Trim())
+            let flags = TextFormatFlags.NoPrefix ||| TextFormatFlags.NoPadding ||| TextFormatFlags.SingleLine
+            let widths = keys |> Array.map(fun key -> max capHeight (TextRenderer.MeasureText(key,hintFont,Size.Empty,flags).Width+Dpi.scale 10))
+            let hintWidth = Array.sum widths + max 0 (keys.Length-1)*gap
+            let mutable x = this.Width-padding-hintWidth
+            let textBounds = Rectangle(Dpi.scale 10,0,max 0 (x-Dpi.scale 18),this.Height)
+            TextRenderer.DrawText(e.Graphics,this.Text,this.Font,textBounds,textColor,
+                TextFormatFlags.NoPrefix ||| TextFormatFlags.VerticalCenter ||| TextFormatFlags.SingleLine ||| TextFormatFlags.EndEllipsis)
+            let capColor = if highContrast then fillColor else mix fillColor textColor (if this.Enabled then 0.16f else 0.07f)
+            use capFill = new SolidBrush(capColor)
+            for key,width in Array.zip keys widths do
+                let bounds = Rectangle(x,(this.Height-capHeight)/2,width,capHeight)
+                use cap = SettingsShapes.rounded (RectangleF(float32 bounds.X,float32 bounds.Y,float32 bounds.Width,float32 bounds.Height)) (float32 (Dpi.scale 4))
+                e.Graphics.FillPath(capFill,cap)
+                if highContrast then
+                    use border = new Pen(textColor)
+                    e.Graphics.DrawPath(border,cap)
+                TextRenderer.DrawText(e.Graphics,key,hintFont,bounds,textColor,
+                    flags ||| TextFormatFlags.HorizontalCenter ||| TextFormatFlags.VerticalCenter)
+                x <- x+width+gap
         | None ->
             TextRenderer.DrawText(e.Graphics,this.Text,this.Font,this.ClientRectangle,textColor,
                 TextFormatFlags.NoPrefix ||| TextFormatFlags.HorizontalCenter ||| TextFormatFlags.VerticalCenter ||| TextFormatFlags.EndEllipsis)
@@ -209,7 +237,9 @@ type SettingsTextInput(editor:Control) as this =
         editor.SizeChanged.Add(fun _ -> this.PerformLayout())
         editor.HandleCreated.Add(fun _ -> this.PerformLayout())
         this.Layout.Add(fun _ ->
-            editor.SetBounds(Dpi.scale 12,max 0 ((this.Height-editor.Height)/2),max 1 (this.Width-Dpi.scale 24),editor.Height))
+            editor.SetBounds(Dpi.scale 12+this.LeadingSpace,max 0 ((this.Height-editor.Height)/2),
+                             max 1 (this.Width-Dpi.scale 24-this.LeadingSpace),editor.Height))
+    member val LeadingSpace = 0 with get,set
     /// A press on the frame round the text lands in the text, as on a native box's own margin:
     /// it takes the focus, the caret goes to the nearest place and shows at once, and a drag
     /// selects from there. Missed, the press left the caret mid-blink, hidden for a moment.
@@ -362,7 +392,7 @@ type SettingsShortcutInput() as this =
     /// In a sequence, whether a key was taken in this recording, so the next adds to it.
     let mutable takenThisTime = false
     /// In a sequence, a pause after a key ends the recording.
-    let pauseTimer = new Timer(Interval=1200)
+    let pauseTimer = new Timer(Interval=3000)
     let mutable sequential = false
     let prompt() = if sequential then Strings.Shortcuts.pressKeys else Strings.Shortcuts.pressShortcut
     let mutable hovering = false
@@ -378,6 +408,7 @@ type SettingsShortcutInput() as this =
     let mutable heldAtStart = Keys.None
     /// The last combination pressed while recording, taken or not, to name beside a refusal.
     let mutable lastPressed = 0
+    let mutable conflictCapture : ShortcutConflictCapture option = None
     let messageTimer = new Timer(Interval=2500)
     let clearMessage() =
         messageTimer.Stop()
@@ -385,18 +416,59 @@ type SettingsShortcutInput() as this =
     let showMessage error text = message <- Some(text,error); messageTimer.Stop(); messageTimer.Start(); messageChanged.Trigger(Some text); this.Invalidate()
     /// Recording or not, with the app's own global shortcuts standing aside meanwhile, so the keys
     /// pressed reach the box rather than run what they are bound to.
+    let mutable rawToken = 0
+    let isWinPressed() = Win32Helper.IsKeyPressed(int Keys.LWin) || Win32Helper.IsKeyPressed(int Keys.RWin)
+    let mutable recordRawCode : (int -> unit) = ignore
     let setRecording value =
         if value<>recording then
             recording <- value
             takenThisTime <- false
             pauseTimer.Stop()
-            if value then ShortcutRecording.start() else ShortcutRecording.stop()
+            if value then
+                ShortcutRecording.start()
+                if this.AnyKey then
+                    rawToken <- ShortcutRecording.registerRawCapture (fun (vk,ctrl,alt,shift,win) ->
+                        let key = enum<Keys>(vk &&& 0xFF)
+                        if not recording || not this.Focused || AltMenuMask.isMaskKey vk then false
+                        elif SettingsShortcut.isModifier key then this.Invalidate(); false
+                        // Tab alone moves focus; its chords must be taken before the shell handles them.
+                        elif key=Keys.Tab && not this.CaptureTab && not (ctrl || alt || shift || win) then false
+                        else
+                            let code = SettingsShortcut.encodeVk vk ctrl alt shift win
+                            // Ordinary keys reach ProcessCmdKey after keyboard remappers have run.
+                            // Shell chords and registered hotkeys can bypass the focused control.
+                            if win || alt || (ctrl && key=Keys.Escape) || key=Keys.PrintScreen ||
+                               (key>=Keys.BrowserBack && key<=Keys.LaunchApplication2) ||
+                               SettingsShortcut.registeredElsewhere this.Handle code then
+                                recordRawCode code
+                                true
+                            else false)
+                else
+                    conflictCapture <- Some(new ShortcutConflictCapture(this,fun keys ->
+                        lastPressed <- SettingsShortcut.encode keys
+                        showMessage true (tr Strings.Shortcuts.inUseByAnotherApp)))
+            else
+                if rawToken<>0 then
+                    ShortcutRecording.releaseRawCapture rawToken
+                    rawToken <- 0
+                conflictCapture |> Option.iter(fun capture -> (capture :> IDisposable).Dispose())
+                conflictCapture <- None
+                ShortcutRecording.stop()
     let stopRecording() = if recording then setRecording false; focusCue <- false; this.Invalidate()
+    let codes() = if shortcut=0 then [] else shortcut::following
+    let keysHeld() =
+        ShortcutRecording.rawKeys.HasHeldKeys || Control.ModifierKeys<>Keys.None || isWinPressed() ||
+        (codes() |> List.exists(fun code -> Win32Helper.IsKeyPressed(code &&& 0xFF)))
+    let waitForNext() =
+        if recording && takenThisTime then
+            pauseTimer.Stop()
+            if following.Length>=2 && not (keysHeld()) then stopRecording() else pauseTimer.Start()
     /// The × shows while the pointer is on the box, or it has the keyboard focus, so it takes no
     /// room the rest of the time.
     let canClear() = shortcut<>0 && not recording && message.IsNone && (hovering || this.Focused)
     let commit next =
         // The keys come back before the new one is taken, so a key held elsewhere is still refused.
+        clearMessage()
         setRecording false
         focusCue <- false
         if next<>shortcut then
@@ -406,12 +478,23 @@ type SettingsShortcutInput() as this =
             if next<>0 then showMessage false (tr Strings.Shortcuts.alreadySet)
             unchanged.Trigger(EventArgs.Empty)
         this.Invalidate()
+    let takeAnyCode code =
+        lastPressed <- code
+        if not sequential then commit code
+        elif not takenThisTime || following.Length<2 then
+            // The first keys of a recording start the sequence again; the next are added.
+            let current = if shortcut=0 then [] else shortcut::following
+            let keys = if takenThisTime then current @ [lastPressed] else [lastPressed]
+            takenThisTime <- true
+            this.Sequence <- keys
+            changed.Trigger(EventArgs.Empty)
+            waitForNext()
+    do recordRawCode <- takeAnyCode
     /// Key caps padded tightly, so three keys and the clear button fit the editors' width.
     let capHeight() = this.Height-Dpi.scale 14
     let capWidth (label:string) = max (capHeight()) (TextRenderer.MeasureText(label,this.Font,Size.Empty,TextFormatFlags.NoPadding).Width+Dpi.scale 8)
     /// The room for the comma between the keys of a sequence.
     let commaWidth() = TextRenderer.MeasureText(",",this.Font,Size.Empty,TextFormatFlags.NoPadding).Width+Dpi.scale 6
-    let codes() = if shortcut=0 then [] else shortcut::following
     let capsFor (combos:int list) =
         let caps = combos |> List.sumBy(fun code -> SettingsShortcut.parts code |> List.sumBy(fun label -> capWidth label+Dpi.scale 2))
         Dpi.scale 8+caps+commaWidth()*(max 0 (combos.Length-1))
@@ -431,7 +514,7 @@ type SettingsShortcutInput() as this =
         let room = if sequential then [capsFor [0x241;0x242;0x243]+Dpi.scale 18+Dpi.scale 3] else []
         let wanted = List.max ((capsEnd()+clear)::prompts@room)
         let width = max (Dpi.scale SettingsShapes.editorWidth) wanted
-        if this.Width<>width then this.Width <- width
+        if this.Dock<>DockStyle.Fill && this.Width<>width then this.Width <- width
     do
         this.Width <- Dpi.scale SettingsShapes.editorWidth
         this.TabStop <- true
@@ -439,9 +522,10 @@ type SettingsShortcutInput() as this =
         this.SetStyle(ControlStyles.Selectable ||| ControlStyles.UserPaint ||| ControlStyles.OptimizedDoubleBuffer,true)
         this.AccessibleRole <- AccessibleRole.HotkeyField
         messageTimer.Tick.Add(fun _ -> clearMessage(); this.Invalidate())
-        pauseTimer.Tick.Add(fun _ -> stopRecording())
+        let release = ShortcutRecording.rawKeys.Released.Subscribe(fun () -> waitForNext())
+        pauseTimer.Tick.Add(fun _ -> if not (keysHeld()) then stopRecording())
         // Closed while recording, as the palette's box can be: the keys come back all the same.
-        this.Disposed.Add(fun _ -> setRecording false; messageTimer.Dispose(); pauseTimer.Dispose())
+        this.Disposed.Add(fun _ -> release.Dispose(); setRecording false; messageTimer.Dispose(); pauseTimer.Dispose())
     /// The keys, the first of a sequence; set, the only ones.
     member this.Shortcut
         with get() = shortcut
@@ -478,6 +562,8 @@ type SettingsShortcutInput() as this =
     /// is taken, with or without Ctrl or Alt, Esc, Enter, Backspace and Delete among them. Tab
     /// alone still moves on, a click elsewhere stops the recording, and the × removes the keys.
     member val AnyKey = false with get,set
+    /// An explicitly armed trigger recorder accepts Tab as the source of a remapping.
+    member val CaptureTab = false with get,set
     /// Whether the accent outline is drawn: while recording, or on fresh keyboard focus.
     member this.IsHighlighted = recording || (this.Focused && focusCue)
     /// The notice or error currently shown in place of the shortcut, if any.
@@ -509,6 +595,11 @@ type SettingsShortcutInput() as this =
             else this.StartRecording()
     /// Removes the shortcut, as the × button does.
     member this.Clear() = commit 0
+    member this.SelectPreset(code) =
+        stopRecording()
+        clearMessage()
+        this.Sequence <- [code]
+        changed.Trigger(EventArgs.Empty)
     override this.OnGotFocus(e) = base.OnGotFocus(e); focusCue <- true; this.Invalidate()
     override this.OnLostFocus(e) = base.OnLostFocus(e); stopRecording(); this.Invalidate()
     override this.IsInputKey(key) = recording || base.IsInputKey(key)
@@ -517,18 +608,13 @@ type SettingsShortcutInput() as this =
         if not recording then
             if (key=Keys.Enter || key=Keys.Space) && keyData=key then this.StartRecording(); true
             else base.ProcessCmdKey(&msg,keyData)
-        elif this.AnyKey && key=Keys.Tab && keyData=key then stopRecording(); base.ProcessCmdKey(&msg,keyData)
+        // The low-level hook lets the menu mask reach Windows; WinForms delivers it here too.
+        elif AltMenuMask.isMaskKey (int key) then true
+        elif this.AnyKey && not this.CaptureTab && key=Keys.Tab && keyData=key then stopRecording(); base.ProcessCmdKey(&msg,keyData)
         elif this.AnyKey && not (SettingsShortcut.isModifier key) then
-            lastPressed <- SettingsShortcut.encode keyData
-            if sequential then
-                // The first keys of a recording start the sequence again; the next are added.
-                let keys = if takenThisTime then codes() @ [lastPressed] else [lastPressed]
-                takenThisTime <- true
-                this.Sequence <- keys
-                changed.Trigger(EventArgs.Empty)
-                pauseTimer.Stop()
-                if keys.Length>=3 then stopRecording() else pauseTimer.Start()
-            else commit lastPressed
+            // Bit 30 is set for auto-repeat, even if Ctrl was released while the key stayed down.
+            if not sequential || msg.LParam.ToInt64() &&& (1L <<< 30)=0L then
+                takeAnyCode (SettingsShortcut.encodeWithWin keyData (isWinPressed()))
             true
         elif key=Keys.Escape && keyData=key then stopRecording(); true
         elif (key=Keys.Back || key=Keys.Delete) && keyData=key then commit 0; true
@@ -546,6 +632,7 @@ type SettingsShortcutInput() as this =
             true
     override this.OnKeyUp(e) =
         base.OnKeyUp(e)
+        waitForNext()
         heldAtStart <- heldAtStart &&& Control.ModifierKeys
         if recording then this.Invalidate()
     override this.OnPaint(e) =
@@ -562,7 +649,6 @@ type SettingsShortcutInput() as this =
         let left = Dpi.scale 8
         let flags = TextFormatFlags.NoPrefix ||| TextFormatFlags.VerticalCenter ||| TextFormatFlags.SingleLine ||| TextFormatFlags.EndEllipsis
         let textArea x = Rectangle(x,0,max 1 (this.Width-x-Dpi.scale 8),this.Height)
-        let error = if ThemeService.currentIsDark() then Color.FromRGB(0xFF99A4) else Color.FromRGB(0xC42B1C)
         let chipsFrom start (labels:string list) =
             let height = capHeight()
             let top = (this.Height-height)/2
@@ -598,23 +684,24 @@ type SettingsShortcutInput() as this =
             x+commaWidth()
         // The keys of a sequence, a comma between them; where they end.
         let sequence () =
-            codes() |> List.fold(fun (x,first) code -> chipsFrom (if first then x else comma x) (SettingsShortcut.parts code),false) (left,true) |> fst
+            let right = if canClear() then (clearBounds()).Left else this.Width-left
+            if capsEnd()<=right then
+                codes() |> List.fold(fun (x,first) code -> chipsFrom (if first then x else comma x) (SettingsShortcut.parts code),false) (left,true) |> ignore
+            else
+                let bounds = Rectangle(left,0,max 0 (right-left),this.Height)
+                TextRenderer.DrawText(g,SettingsShortcut.sequenceText (codes()),this.Font,bounds,p.text,flags)
         match (if this.ShowsMessage then message else None) with
-        | Some(text,isError) -> TextRenderer.DrawText(g,text,this.Font,textArea (Dpi.scale 12),(if isError then error else p.muted),flags)
+        | Some(text,isError) -> TextRenderer.DrawText(g,text,this.Font,textArea (Dpi.scale 12),(if isError then p.error else p.muted),flags)
+        | None when recording && sequential && takenThisTime -> sequence()
         | None when recording ->
-            let held = SettingsShortcut.heldParts (Control.ModifierKeys &&& ~~~heldAtStart)
-            // Keys already taken in a sequence stay, with room for the next after them.
-            if takenThisTime then
-                let x = comma (sequence())
-                let x = if held.IsEmpty then x else chipsFrom x held
-                TextRenderer.DrawText(g,(if held.IsEmpty then "…" else "+ …"),this.Font,textArea x,p.muted,flags)
-            elif held.IsEmpty then TextRenderer.DrawText(g,tr (prompt()),this.Font,textArea (Dpi.scale 12),p.muted,flags)
+            let held = SettingsShortcut.heldPartsWithWin (Control.ModifierKeys &&& ~~~heldAtStart) (this.AnyKey && isWinPressed())
+            if held.IsEmpty then TextRenderer.DrawText(g,tr (prompt()),this.Font,textArea (Dpi.scale 12),p.muted,flags)
             else
                 let x = chips held
                 TextRenderer.DrawText(g,"+ …",this.Font,textArea x,p.muted,flags)
         | None ->
             if shortcut=0 then TextRenderer.DrawText(g,tr Strings.Shortcuts.notSet,this.Font,textArea (Dpi.scale 12),p.muted,flags)
-            else sequence() |> ignore
+            else sequence()
         if canClear() then
             let bounds = clearBounds()
             if hoveringClear then

@@ -11,9 +11,10 @@ open Bemo.Json
 
 let check condition message = if not condition then failwith message
 let pumpUntil description predicate =
+    let timeoutMs = if TestInit.isCoverage then 30000L else 15000L
     let clock = Diagnostics.Stopwatch.StartNew()
     let mutable satisfied = predicate()
-    while not satisfied && clock.ElapsedMilliseconds<10000L do
+    while not satisfied && clock.ElapsedMilliseconds<timeoutMs do
         Application.DoEvents()
         Thread.Sleep(5)
         satisfied <- predicate()
@@ -183,7 +184,7 @@ let main() =
                     Thread.Sleep(50)
                     other.Refresh()
                     if other.MainWindowTitle=title then hwnd <- other.MainWindowHandle
-                check (hwnd<>IntPtr.Zero) "Another app's window did not open"
+                check (hwnd<>IntPtr.Zero) (sprintf "Another app's window did not open: exited=%b title=%A" other.HasExited other.MainWindowTitle)
                 other,hwnd
             let close (other:Diagnostics.Process,hwnd) =
                 other.Kill()
@@ -281,6 +282,40 @@ let main() =
         let keptGroup = (groupOf keptA.Handle).Value :?> GroupInfo
         let apartGroup = (groupOf apart.Handle).Value :?> GroupInfo
         check (keptGroup.group.isManual && not apartGroup.group.isManual) "A group made by hand was not one after a restart, or an automatic one became one"
+        // Destroy only WindowTabs' group, leaving its application windows alive, as an update does.
+        let beforeMode = keptGroup.isSuperBarEnabled
+        keptGroup.isTaskbarChosen <- true
+        let mutable prepared = false
+        keptGroup.invokeGroup(fun () ->
+            keptGroup.group.run(SetTabOrder [keptB.Handle;keptA.Handle])
+            keptGroup.group.run(SetAutoHide "Always")
+            keptGroup.group.tabActivate(Tab keptB.Handle,false)
+            dispatcher.Post(fun () -> prepared <- true))
+        pumpUntil "Restart state was not prepared" (fun () -> prepared)
+        let seen = typeof<Program.Program>.GetField("groupedThisRun",Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic).GetValue(program) :?> Collections.Generic.HashSet<IntPtr>
+        // Pause grouping while the old group exits so a timer tick cannot put its windows back
+        // into `seen` before the simulated restart scan runs, without making `apart` untabbable.
+        programApi.suspendTabMonitoring()
+        try
+            (keptGroup :> IGroup).destroy()
+            pumpUntil "The old group did not exit" (fun () ->
+                keptGroup.isExited && not (Services.desktop.groups.contains(fun group -> obj.ReferenceEquals(group,keptGroup))))
+            for hwnd in [keptA.Handle;keptB.Handle] do seen.Remove hwnd |> ignore
+        finally
+            programApi.resumeTabMonitoring()
+        pumpUntil "The group's windows were not restored after restart" (fun () ->
+            match groupOf keptA.Handle,groupOf keptB.Handle with
+            | Some a,Some b -> obj.ReferenceEquals(a,b) && not(obj.ReferenceEquals(a,keptGroup))
+            | _ -> false)
+        let rebuilt = (groupOf keptA.Handle).Value :?> GroupInfo
+        let mutable restoredState = None
+        rebuilt.invokeGroup(fun () ->
+            let state = rebuilt.group.lorder.list,rebuilt.group.topWindow,rebuilt.group.menuChoices.autoHideMode
+            dispatcher.Post(fun () -> restoredState <- Some state))
+        pumpUntil "The restarted group did not report its state" (fun () -> restoredState.IsSome)
+        check (restoredState.Value=([keptB.Handle;keptA.Handle],keptB.Handle,Some "Always"))
+              (sprintf "Restart lost tab order, selection or auto-hide: %A" restoredState)
+        check (rebuilt.isTaskbarChosen && rebuilt.isSuperBarEnabled=beforeMode) "Restart lost the explicit taskbar combining choice"
         apartGroup.group.isManual <- true
         pumpUntil "A group made by hand did not mark its windows so" (fun () -> WindowGroupToken.madeByHand apart.Handle)
         apartGroup.group.isManual <- false
@@ -302,7 +337,10 @@ let main() =
         pumpUntil "A title change in a remembered group was not recorded, or the old title was kept" (fun () ->
             runtimeSettings.rememberedGroups |> List.exists(fun group ->
                 group.id=5151 && List.contains { app=app; title="Renamed A" } group.members
-                && not (List.contains { app=app; title="Remembered A" } group.members)))
+                && List.contains { app=app; title="Remembered C" } group.members
+                && not (List.contains { app=app; title="Remembered A" } group.members)) &&
+            (program :> IProgram).handMadeGroups() |> List.exists(fun (id,_,members) ->
+                id=5151 && members |> List.exists(fun (_,title,hwnd,_) -> title="Remembered C" && hwnd=late.Handle)))
         // A window of a group made by hand that closes stays in the group's record, to come back to
         // it, and App rules is told so it shows the window as closed.
         let announced = ref 0
@@ -392,6 +430,7 @@ let main() =
             let click text =
                 controls editor |> Seq.pick(function :? Button as button when button.Text=text -> Some button | _ -> None) |> fun button -> button.PerformClick()
             let selectApp target =
+                pumpUntil "The application menu scan did not find the fixture app" (fun () -> Array.contains path editor.AddMenu.Applications)
                 let tree = controls editor |> Seq.pick(function :? SettingsTreeList as tree -> Some tree | _ -> None)
                 let targets = api.getValue("appGroupingTargets") :?> AppGroupingTarget list
                 let root = tree.Roots.[targets |> List.findIndex(fun group -> group.id=target)]
@@ -423,8 +462,107 @@ let main() =
             let secondTarget = (api.getValue("appGroupingTargets") :?> AppGroupingTarget list) |> List.last |> fun group -> group.id
             selectApp secondTarget
             waitForTarget secondTarget
+            let root = api.root
+            let before = AppGroupingRules.read root
+            let renamedRules = before |> List.map(fun rule -> {rule with field=RuleField.TabTitle; title="game"; matchType=3})
+            root.["appGroupingRules"] <- AppGroupingRules.write renamedRules
+            api.root <- root
+            for hwnd in handles do (program :> IProgram).setWindowNameOverride(hwnd,Some "game")
+            waitForTarget secondTarget
+            for hwnd in handles do
+                check ((program :> IProgram).getWindowNameOverride hwnd=Some "game") "Regrouping lost the custom title"
+                check ((program.tryGroupingRule(OS().windowFromHwnd hwnd)).IsSome) "The production rule matcher did not recognize the custom title"
+            let dragged = Services.desktop.createGroup(false) :?> GroupInfo
+            dragged.group.isManual <- true
+            let draggedId = dragged.group.groupToken
+            for hwnd in handles do
+                let source = Services.desktop.groups.list |> List.find(fun group -> group.windows.contains((=)hwnd)) :?> GroupInfo
+                dragged.addAfterDetaching(source,hwnd)
+            pumpUntil "The manual drag fixture did not settle" (fun () -> nativeWindows dragged |> List.length = handles.Length)
+            let cellField = typeof<Program.Program>.GetFields(Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic) |> Array.find(fun field -> field.Name.StartsWith "tabSearchCell")
+            let currentSearch() =
+                let cell = cellField.GetValue(program)
+                cell.GetType().GetProperty("value").GetValue(cell) :?> TabSearchForm option
+            pumpUntil "The two-tab group did not publish its membership" (fun () -> (dragged :> IGroup).windows.count=handles.Length)
+            do
+                let settings = runtimeSettings :> ISettings
+                let preference = settings.getValue "tabSearchScope"
+                settings.setValue("tabSearchScope",box "All")
+                try
+                    let memberWindow = handles.Head
+                    let group = dragged :> IGroup
+                    programApi.switchGroupWindows memberWindow
+                    let picker = currentSearch() |> Option.defaultWith(fun () -> failwith "No window picker opened for the two-tab group")
+                    let results = picker.Results |> List.map(fun entry -> entry.hwnd)
+                    check (picker.FixedGroup=Some group.hwnd && picker.Scope=GroupTabs && Set.ofList results=Set.ofList group.windows.list)
+                          "The dedicated window picker did not show exactly the target group's tabs"
+                    picker.SwitchScope()
+                    check (picker.Scope=GroupTabs && not (picker.HasScope AllTabs)) "The dedicated window picker escaped to all windows"
+                    picker.Query <- "group-only filter"
+                    program.togglePalette None
+                    let normal = currentSearch().Value
+                    check (normal.FixedGroup.IsNone && normal.Scope=AllTabs && normal.Query<>"group-only filter" &&
+                           settings.getValue "tabSearchScope"=box "All") "The group picker changed regular window search"
+                    normal.Close()
+                finally settings.setValue("tabSearchScope",preference)
+            (program :> IProgram).ungroupHandMade draggedId
+            waitForTarget secondTarget
+            let ruleGroups = Services.desktop.groups.list |> List.filter(fun group -> group.windows.list |> List.exists(fun hwnd -> List.contains hwnd handles))
+            check (ruleGroups |> List.forall(fun group -> not (group :?> GroupInfo).group.isManual)) "Dissolving a manual group kept its manual flag"
             check (not disabledDuringRegroup && filter.getIsTabbingEnabledForProcess path) "Rule editing transiently disabled the application's tabs"
             check (handles |> List.forall WinUserApi.IsWindow) "Rule editing destroyed an application HWND"
+            // Switch groups: a live named rule group is listed, Alt+Enter binds a shortcut carrying
+            // its ruleGroupId, and toggling between Command palette and Switch groups replaces cleanly.
+            do
+                program.togglePalette (Some ActionScope)
+                program.togglePalette (Some GroupScope)
+                let search = currentSearch().Value
+                check (search.Scope=GroupScope) "Switch groups did not replace the open command palette"
+                search.Query <- "game"
+                Application.DoEvents()
+                check (search.Selected.IsSome && search.Selected.Value.title.Contains "game")
+                      (sprintf "Switch groups did not list the live rule group: %A" search.Selected)
+                search.BeginAssign()
+                let editor = match search.ShortcutEditor with Some editor -> editor | None -> failwith "Alt+Enter on a group opened no key box"
+                let code = SettingsShortcut.encode (Keys.Control ||| Keys.Alt ||| Keys.Shift ||| Keys.F8)
+                let mutable message = Message()
+                let processKey = editor.GetType().GetMethod("ProcessCmdKey",Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic ||| Reflection.BindingFlags.Public,null,[|typeof<Message>.MakeByRefType();typeof<Keys>|],null)
+                processKey.Invoke(editor,[|box message;box (Keys.Control ||| Keys.Alt ||| Keys.Shift ||| Keys.F8)|]) |> ignore
+                Application.DoEvents()
+                let saved = programApi.groupShortcuts() |> List.tryFind(fun shortcut -> shortcut.code=code)
+                let said = editor.Message
+                program.togglePalette (Some GroupScope)
+                check (currentSearch().IsNone) "Toggling Switch groups again did not close it"
+                check (saved.IsSome && saved.Value.ruleGroupId=secondTarget) (sprintf "A key given in Switch groups did not keep ruleGroupId=%s: %A (box said %A)" secondTarget saved said)
+                // Pressing the group shortcut raises the target group's front window above other windows.
+                first.Show()
+                second.Show()
+                use other = new Form(Text="Other foreground",StartPosition=FormStartPosition.Manual,Location=Drawing.Point(40,40),Size=Drawing.Size(200,140))
+                other.Show()
+                OS().windowFromHwnd(other.Handle).insertAfter(WindowHandleTypes.HWND_TOP)
+                Application.DoEvents()
+                let zdepth hwnd = OS().windowZorders.tryFind(hwnd).def(Int32.MaxValue)
+                check (handles |> List.forall(fun hwnd -> zdepth other.Handle < zdepth hwnd)) "Setup window was not above the target group"
+                saved |> Option.iter program.switchToGroup
+                pumpUntil "Group shortcut did not raise the target group above other windows" (fun () ->
+                    handles |> List.exists(fun hwnd -> zdepth hwnd < zdepth other.Handle))
+                // Pressing a shortcut whose rule group is not open shows a notice without crashing.
+                program.switchToGroup { ruleGroupId="missing-rule-group"; groupToken=0; paths=[]; titles=[]; label="Missing group"; code=0 }
+                Application.DoEvents()
+                // Releasing a conflicting twin window shortcut removes only that code, leaving the other twin's key intact.
+                let twinCode1 = SettingsShortcut.encode (Keys.Control ||| Keys.Alt ||| Keys.Shift ||| Keys.F6)
+                let twinCode2 = SettingsShortcut.encode (Keys.Control ||| Keys.Alt ||| Keys.Shift ||| Keys.F7)
+                let twinRoot = api.root
+                twinRoot.["windowShortcuts"] <- WindowShortcuts.write [{ path=exePath; title="Twin"; code=twinCode1 };{ path=exePath; title="Twin"; code=twinCode2 }]
+                api.root <- twinRoot
+                let holder = (programApi.shortcutHolder twinCode1).Value
+                holder.release()
+                let remaining = programApi.windowShortcuts()
+                check (remaining |> List.exists(fun s -> s.code=twinCode2) && remaining |> List.forall(fun s -> s.code<>twinCode1))
+                      (sprintf "Releasing one twin window shortcut did not keep the other: %A" remaining)
+                programApi.setWindowShortcut { path=exePath; title="Twin"; code=0 } |> ignore
+                saved |> Option.iter(fun shortcut -> programApi.setGroupShortcut { shortcut with code=0 } |> ignore)
+                check (string (runtimeSettings :> ISettings).root.["groupShortcuts"] |> fun text -> not (text.Contains secondTarget)) "Clearing a group shortcut did not remove it from settings"
             form.Close()
         finally
             discovering <- false

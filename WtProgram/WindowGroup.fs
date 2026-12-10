@@ -309,6 +309,23 @@ module DragOutPlacement =
 
 /// Which group a window was in, kept on the window itself, so a restarted WindowTabs puts
 /// windows back together as they were, however they came to be grouped.
+module GroupRestartState =
+    let private prefix = "WindowTabs.Restart."
+    let private number hwnd key = int(WinUserApi.GetProp(hwnd,prefix+key).ToInt64())
+    let private put hwnd key value = WinUserApi.SetProp(hwnd,prefix+key,IntPtr(value:int)) |> ignore
+    let read hwnd =
+        let rank = number hwnd "Order"
+        if rank<=0 then None else
+        let hide = match number hwnd "Hide" with 1 -> Some "Never" | 2 -> Some "Maximized" | 3 -> Some "Always" | _ -> None
+        Some(rank-1,number hwnd "Active"=1,hide)
+    let save hwnd rank active hide =
+        put hwnd "Order" (rank+1)
+        put hwnd "Active" (if active then 1 else 0)
+        put hwnd "Hide" (match hide with Some "Never" -> 1 | Some "Maximized" -> 2 | Some "Always" -> 3 | _ -> 0)
+    let clear hwnd = for key in ["Order";"Active";"Hide"] do WinUserApi.RemoveProp(hwnd,prefix+key) |> ignore
+    let taskbar hwnd = match number hwnd "Taskbar" with 1 -> Some false | 2 -> Some true | _ -> None
+    let saveTaskbar hwnd choice = put hwnd "Taskbar" (match choice with Some false -> 1 | Some true -> 2 | None -> 0)
+
 module WindowGroupToken =
     let private key = "WindowTabs.Group.v1"
     let private random = Random()
@@ -325,6 +342,7 @@ module WindowGroupToken =
     let madeByHand hwnd = WindowFlag.get madeByHandKey hwnd
 
     let recoverAfterRestart (window:Window) =
+        BatchDragWindows.restore window.hwnd
         if IndependentWindowParking.parked window.hwnd then IndependentWindowParking.restore window.hwnd
         elif (read window.hwnd).IsSome then IndependentWindowParking.recoverUnmarked window
 
@@ -525,7 +543,73 @@ type PinnedGroupFrame() =
                 drawn <- Some state
             elif this.Location<>outer.Location then
                 Win32Helper.UpdateLayeredWindow(this.Handle,outer.Location)
-            if not this.Visible then this.Show({new IWin32Window with member _.Handle = owner})
+            if not this.Visible then
+                if owner=IntPtr.Zero then this.Show()
+                else this.Show({new IWin32Window with member _.Handle = owner})
+
+/// The main STA tracks outlines for windows without a tab strip to own them.
+module StandalonePinnedFrames =
+    let private os = OS()
+    let private frames = System.Collections.Generic.Dictionary<IntPtr,(int * int) * PinnedGroupFrame>()
+    let private identity hwnd = Win32Helper.GetWindowProcessId(hwnd),Win32Helper.GetWindowThreadId(hwnd)
+    let mutable private timer : Timer option = None
+
+    let private stopIfEmpty() =
+        if frames.Count=0 then
+            timer |> Option.iter(fun watch -> watch.Dispose())
+            timer <- None
+
+    let private remove hwnd =
+        match frames.TryGetValue hwnd with
+        | true,(_,frame) ->
+            frames.Remove hwnd |> ignore
+            frame.Dispose()
+        | _ -> ()
+
+    let private refresh hwnd =
+        let saved,frame = frames.[hwnd]
+        let window = os.windowFromHwnd hwnd
+        if not (WinUserApi.IsWindow hwnd) || identity hwnd<>saved || not window.isTopMost then
+            remove hwnd
+        elif GroupTopmost.marked hwnd || window.isMinimized || not window.isVisible || WindowCloaking.IsCloaked hwnd then
+            frame.Hide()
+        else
+            let bounds = window.visibleBounds
+            if os.isOnScreen bounds then
+                let previousDpi = Dpi.value()
+                try
+                    Dpi.set(Dpi.forMonitor hwnd)
+                    frame.refreshTheme()
+                    frame.place(IntPtr.Zero,bounds.Rectangle,window.isMaximized)
+                finally Dpi.set previousDpi
+                if frame.Visible then
+                    let outline = os.windowFromHwnd frame.Handle
+                    let above = window.prevZorder
+                    if not outline.isTopMost then outline.makeTopMost()
+                    if above.hwnd<>outline.hwnd then
+                        if above.hwnd=IntPtr.Zero || not above.isTopMost then outline.makeTopMost()
+                        else outline.insertAfter above
+            else frame.Hide()
+
+    let show hwnd =
+        remove hwnd
+        frames.Add(hwnd,(identity hwnd,new PinnedGroupFrame()))
+        refresh hwnd
+        if frames.Count>0 && timer.IsNone then
+            let watch = new Timer(Interval=33)
+            watch.Tick.Add(fun _ ->
+                for tracked in frames.Keys |> Seq.toArray do refresh tracked
+                stopIfEmpty())
+            timer <- Some watch
+            watch.Start()
+
+    let hide hwnd =
+        remove hwnd
+        stopIfEmpty()
+
+    let clear() =
+        for hwnd in frames.Keys |> Seq.toArray do remove hwnd
+        stopIfEmpty()
 
 /// What a group's tab menu chose for that group alone, carried over when the group is rebuilt.
 type GroupMenuChoices = {
@@ -721,7 +805,6 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     let isVisibleCell = Cell.create(false)
     let locationGate = obj()
     let pendingLocations = Collections.Generic.HashSet<IntPtr>()
-    let mutable lastNativeLocation : int64 option = None
     let mutable nativePlacementVersion = 0
     let mutable nativeZorderVersion = 0
     let pendingMinimizeStates = Collections.Generic.Dictionary<IntPtr,bool * int64>()
@@ -729,8 +812,6 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     let minimizeStateTimer = new System.Windows.Forms.Timer(Interval=16)
     let mutable reconcileMinimizeState = false
     let mutable reconcilePlacementState = false
-    /// The active tab that Windows temporarily replaced while completing a native resize.
-    let mutable nativeTransitionOwner : IntPtr option = None
     /// The tab the group was last minimized from, which comes back first.
     let mutable minimizedFrom : IntPtr option = None
     let transitionClock = Stopwatch.StartNew()
@@ -738,6 +819,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     /// which a refreshed tab's own minimize and maximize are not the group's to follow.
     let staleFrames = Collections.Generic.HashSet<IntPtr>()
     let refreshing = Collections.Generic.Dictionary<IntPtr,int64>()
+    let tabIconCache = new TabIconCache()
     let iconCache = new WindowIconCache(invoker :> IDispatcher,fun hwnd ->
         Cell.beginUpdate()
         try
@@ -767,6 +849,10 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     member this.isSuperBarEnabled = enableSuperBar
     /// A tab was dragged into it, or it was made by dragging a tab out: only such groups are
     /// remembered after their windows close, as rules and auto grouping remake the others.
+    member val restoringAfterRestart = false with get,set
+    member val restoredOrder : Map<IntPtr,int> = Map.empty with get,set
+    member val restoredActive : IntPtr option = None with get,set
+
     member this.isManual
         with get() = isMadeByHand
         and set value =
@@ -794,6 +880,9 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         with get() = System.Threading.Volatile.Read(&token)
         and set value = System.Threading.Volatile.Write(&token,value)
 
+    /// Native owners can disappear during a transfer; the runtime claim remains authoritative.
+    member _.ownsWindow hwnd = FollowerPlacement.queue.ownsWindow(placementOwner,hwnd)
+
     member private this.finishPlacementReconciliation() =
         if not isDestroyed.value then
             // WinEvents report the start of restoration, before ShowWindow and its
@@ -818,7 +907,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                     this.os.setZorder(order)
                     this.setZorder(order)
                     this.saveZorder()
-                    if not this.isEmpty then this.saveTopWindowPlacement()
+                    if not this.isEmpty then this.reconcileTopWindowPlacement()
                     this.updateIsVisible()
                     this.foreground <- this.os.foreground.hwnd
                     this.checkRestoredOrder(order))
@@ -832,11 +921,6 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                 this.withUpdate(fun () -> this.updateIsVisible())
                 this.restoreTabStrip()
                 this.checkNativeZorder()
-                nativeTransitionOwner |> Option.iter(fun owner ->
-                    nativeTransitionOwner <- None
-                    if this.windows.contains(owner) && not(isMinimized owner) && not(this.windows.contains(this.os.foreground.hwnd)) then
-                        this.setZorder(zorderCell.value.where((<>) owner).prepend owner)
-                        this.os.windowFromHwnd(owner).setForeground(true))
             if splitPending && FollowerPlacement.queue.isIdle(placementOwner) then this.checkSplitSettled()
             if pendingMinimizeStates.Count=0 then minimizeStateTimer.Stop()
 
@@ -1134,10 +1218,25 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             | _ -> newZorder
         if zorderCell.value.list <> newZorder.list then
             if not this.isSplit && newZorder.tryHead<>zorderCell.value.tryHead then
+                // A tab can be selected before the old top's native maximize/restore event arrives.
+                // Capture that change while it is still the source, not from the unfinished follower.
+                if groupLayout=GroupLayout.Single && not this.keepSizes then
+                    zorderCell.value.tryHead |> Option.iter(fun old ->
+                        let window = this.os.windowFromHwnd old
+                        let aligning = FollowerPlacement.queue.isWindowBusyWith(placementOwner,old,fun (_,request) ->
+                            match request with AlignWindow _ -> true | _ -> false)
+                        if not aligning && not window.isMinimized &&
+                           (placement.value |> Option.exists(fun (_,wp,_) -> wp.showCmd<>window.placement.showCmd)) then
+                            this.saveWindowPlacement old
+                            this.adjustChildWindows())
                 // In front now, the window no longer goes under another; a placement that leads
                 // stays: the frame a tab takes as the split parks behind it was cancelled here,
                 // whenever the worker had not started it yet, and the tab kept its pane's size.
                 newZorder.tryHead.iter(fun hwnd ->
+                    FollowerPlacement.queue.mapPending(placementOwner,hwnd,fun (identity,request) ->
+                        match request with
+                        | AlignWindow(bounds,wp,Some _,visible) -> Some(identity,AlignWindow(bounds,wp,None,visible))
+                        | _ -> None)
                     FollowerPlacement.queue.cancel(placementOwner,hwnd,whenValue=(fun (_,request) ->
                         match request with
                         | SetMinimized _ | AlignWindow(_,_,None,_) -> false
@@ -1145,6 +1244,8 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             newZorder.tryHead |> Option.iter (this.revealWindow zorderCell.value.tryHead)
             prevTop.set(zorderCell.value.tryHead)
             zorderCell.set(newZorder)
+            if this.keepSizes && prevTop.value<>newZorder.tryHead then
+                newZorder.tryHead |> Option.iter this.saveWindowPlacement
             if this.parkInactive && not newZorder.isEmpty then this.applyLayout()
 
     /// While the group minimizes or restores, Windows reorders its windows one by one; restored
@@ -1227,7 +1328,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             isRenamed = this.isRenamed hwnd
             splitTrail = SplitView.trail hwnd groupLayout
             isPinned = PinnedTabs.contains hwnd
-            iconSmall = small
+            iconSmall = tabIconCache.get(hwnd,Services.program.getTabIcon hwnd,small)
             iconBig = big
             // Called off the group's thread too: the tab in front is read from a field, not a cell.
             preview = fun() -> preview None
@@ -1510,7 +1611,10 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             this.saveTabLayout true
             if groupLayout=GroupLayout.Single && this.windows.count>1 then
                 if not this.parkInactive then this.windows.items.iter IndependentWindowParking.restore
+                // The first independent layout starts at the live front window's frame.
+                if keep then this.saveTopWindowPlacement()
                 this.applyLayout()
+                this.restoreTabStrip()
 
     /// An owned WinForms popup can still be in the ordinary z-order band while its owner is pinned.
     member private this.syncPinnedFrameOrder() =
@@ -1620,6 +1724,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     member _.layout = groupLayout
     /// Commands also check availability on the desktop thread, before dispatch to this group.
     member _.canChangeWindowBehavior = System.Threading.Volatile.Read(&groupLayout)=GroupLayout.Single
+    member _.hasSplitView = match System.Threading.Volatile.Read(&groupLayout) with Split _ | Parked _ -> true | Single -> false
     /// Set by the strip for the length of a tab drag, on this thread.
     member _.transitionsPaused with get() = dragPause and set(value) = dragPause <- value
     member this.splitLayout = match groupLayout with Split s -> Some s | _ -> None
@@ -2305,7 +2410,9 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     member this.run(command:GroupCommand) =
         if not isDestroyed.value then
             match command with
+            | ActivateTabAt index -> this.activateIndex(index,true)
             | ResetTabName hwnd -> if this.windows.contains hwnd then this.setTabName(hwnd,None)
+            | SetTabIcon(hwnd,path) -> if this.windows.contains hwnd then this.setTabIcon(hwnd,path)
             | SetTabColor(hwnd,color) -> if this.windows.contains hwnd then this.setTabColor(hwnd,color)
             | SetTabPinned(hwnd,pinned) -> if this.windows.contains hwnd then this.setTabPinned(hwnd,pinned)
             | MoveTab(hwnd,places) ->
@@ -2489,6 +2596,15 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
 
     member private this.saveTopWindowPlacement() = this.saveWindowPlacement zorderCell.value.head
 
+    /// Foreground and restore completion can observe a new frame before its location event.
+    member private this.reconcileTopWindowPlacement() =
+        let aligning = FollowerPlacement.queue.isWindowBusyWith(placementOwner,this.topWindow,fun (_,request) ->
+            match request with AlignWindow _ -> true | _ -> false)
+        if not aligning then
+            let previous = placement.value
+            this.saveTopWindowPlacement()
+            if placement.value<>previous then this.adjustChildWindows()
+
     /// The group's frame from one of its windows.
     member private this.saveWindowPlacement(hwnd:IntPtr) =
         let window = this.os.windowFromHwnd(hwnd)
@@ -2560,6 +2676,11 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
 
     member this.isPlacementIdle = FollowerPlacement.queue.isIdle(placementOwner) && not reconcileMinimizeState && not reconcilePlacementState && not splitPending && not emptyReveal
                      
+    member this.setTabIcon(hwnd,path) =
+        Services.program.setTabIcon(hwnd,path)
+        tabIconCache.remove hwnd
+        this.setTabInfo(hwnd)
+
     member this.setTabColor(hwnd,color) =
         Services.program.setTabColorOverride(hwnd,color)
         this.refreshTabColor(hwnd)
@@ -2651,7 +2772,6 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     member this.main(hwnd, evt) =
         let location = evt = WinEvent.EVENT_OBJECT_LOCATIONCHANGE
         let post = not location || lock locationGate (fun () ->
-            lastNativeLocation <- Some(transitionClock.ElapsedMilliseconds)
             nativePlacementVersion <- nativePlacementVersion+1
             pendingLocations.Add(hwnd))
         if post then
@@ -2836,18 +2956,16 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                 // In front, a tab asking for attention has it, however it was brought there: by
                 // its shortcut or the switcher as much as by a click, which clears it on its own.
                 this.flashTab(Tab(hwnd), false)
-            let nativeTransition =
-                lock locationGate (fun () ->
-                    lastNativeLocation |> Option.exists(fun at -> transitionClock.ElapsedMilliseconds-at<=250L))
-            if nativeTransition && not(this.windows.contains(hwnd)) && this.windows.contains(foregroundCell.value) then
-                nativeTransitionOwner <- Some foregroundCell.value
+            // Location events can accompany focus changes without a move (Notepad).
+            // Reconciliation must respect the newly selected foreground window.
             this.foreground <- hwnd
             this.followClosedTab(this.os.foreground.hwnd)
             this.saveZorder()
             // Windows can hide an owned strip during minimize/restore after our last
             // update. Reconcile even when focus and tab order have not changed.
             if this.windows.contains(hwnd) then
-                this.saveTopWindowPlacement()
+                // Foreground can arrive before this tab has taken the group's maximized frame.
+                this.reconcileTopWindowPlacement()
                 this.updateIsVisible()
                 // A strip owned by nothing, as when the window runs with other rights, is not
                 // raised with its window: a group of one window has no order change to move it, and
@@ -2874,6 +2992,8 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     member this.addWindow(hwnd, withDelay) = this.withUpdate <| fun() ->
        if not isDestroyed.value && this.windows.contains(hwnd).not then
             if withDelay then System.Threading.Thread.Sleep(250)
+            let restart = if this.restoringAfterRestart then GroupRestartState.read hwnd else None
+            GroupRestartState.clear hwnd
             let window = this.os.windowFromHwnd(hwnd)                
             let window = this.os.windowFromHwnd(hwnd)
             if this.windows.isEmpty && not hasSavedTabLayout then
@@ -2884,10 +3004,10 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             if this.windows.isEmpty && GroupTopmost.marked hwnd then topmostChosen <- true
             if topmostChosen then GroupTopmost.pinAll [window]
             elif GroupTopmost.marked hwnd then GroupTopmost.release window
+            FollowerPlacement.queue.claim(placementOwner,hwnd)
             this.setWindows(this.windows.add hwnd)
             WindowGroupToken.save hwnd this.groupToken
             WindowGroupToken.saveMadeByHand hwnd isMadeByHand
-            FollowerPlacement.queue.claim(placementOwner,hwnd)
             if prevTop.value.IsNone then
                 prevTop.set(Some(hwnd))
                 this.saveTopWindowPlacement()
@@ -2939,6 +3059,14 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             // here: carried on and out onto the desktop, its new group took this one's row.
             if hasSavedTabLayout && heldByDrag<>Some hwnd then WindowTabLayout.save hwnd this.tabLayout
             this.restoreSplitProps(hwnd)
+            restart |> Option.iter(fun (rank,active,hide) ->
+                this.restoredOrder <- this.restoredOrder.Add(hwnd,rank)
+                if active then this.restoredActive <- Some hwnd
+                hide |> Option.iter(fun value -> this.bb.write("autoHideMode",value))
+                let order = this.lorder.list |> List.sortBy(fun hwnd -> this.restoredOrder.TryFind hwnd |> Option.defaultValue Int32.MaxValue)
+                this.run(SetTabOrder order)
+                this.restoredActive |> Option.filter this.windows.contains |> Option.iter(fun selected ->
+                    this.setZorder(zorderCell.value.where((<>)selected).prepend selected)))
             StartupTrace.measure "group.add.notify" (fun () -> addedEvent.Trigger(hwnd))
             // A visible window joining a minimized group restores it, as restoring any tab does,
             // so closing that window shows the previous tab instead of minimizing the group again.
@@ -2982,6 +3110,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             removedEvent.Trigger(hwnd)
             pendingMinimizeStates.Remove(hwnd) |> ignore
             requestedMinimizeStates.Remove(hwnd) |> ignore
+            tabIconCache.remove hwnd
             iconCache.remove(hwnd)
             // The successor, not the current foreground: Windows may still show the tab it
             // activated itself while our selection is on its way.
@@ -3121,6 +3250,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         winEventHandler.value.iter <| fun d -> d.Dispose()
         this.windows.items.iter this.releaseGroupTopmost
         exitedEvent.Trigger()
+        (tabIconCache :> IDisposable).Dispose()
         (iconCache :> IDisposable).Dispose()
         (invoker :> IDisposable).Dispose()
 
@@ -3137,6 +3267,9 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
 
     member this.destroy() =
         if isDestroyed.value.not then
+            let active = if this.isEmpty then IntPtr.Zero else this.topWindow
+            let hide = Option.ofObj(this.bb.read<string>("autoHideMode",null))
+            this.lorder.list |> List.iteri(fun rank hwnd -> GroupRestartState.save hwnd rank (hwnd=active) hide)
             isDestroyed.set(true)
             this.clearPinnedFrame()
             this.windows.items.iter IndependentWindowParking.restore

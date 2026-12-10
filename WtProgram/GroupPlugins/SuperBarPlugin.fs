@@ -24,6 +24,9 @@ module TaskbarPreviewTrace =
                     try IO.File.AppendAllText(IO.Path.Combine(directory,"peek-trace.jsonl"),entry+Environment.NewLine)
                     with _ -> ())) |> ignore
 
+    do WindowActivationTrace.reported.Publish.Add(fun (target,before,after,accepted,force,alt,tab) ->
+        write "foreground-call" target "" (sprintf "before=%d after=%d accepted=%b force=%b alt=%b tab=%b thread=%d" (before.ToInt64()) (after.ToInt64()) accepted force alt tab (WinBaseApi.GetCurrentThreadId())))
+
 /// Preview producers transfer ownership of their bitmap to this request.
 module TaskbarPreview =
     let usesOwnFrame parked keepWindowSizes layout inFront =
@@ -101,11 +104,9 @@ module GroupIconImage =
             g.DrawImage(app,Rectangle(0,0,size,size))
             use badgeIcon = Services.openIcon("Bemo.ico")
             use badge = badgeIcon.ToBitmap()
-            // Leave more of the application visible, with the badge tucked into the right corner.
-            let side = size*7/12
-            // The badge's transparent margin otherwise keeps its visible edge inset.
-            let rightOffset = size/12
-            g.DrawImage(badge,Rectangle(size-side+rightOffset,size-side,side,side))
+            // The optically enlarged tray icon needs a smaller badge box to leave the app visible.
+            let side = size*7/16
+            g.DrawImage(badge,Rectangle(size-side,size-side,side,side))
         | rest ->
             g.DrawImage(app,Rectangle(0,0,size,size))
             // The other apps sit small along the bottom, the last at the right edge: the first of
@@ -179,40 +180,6 @@ type TaskbarBadgedIcon(icon:Icon, ?stacked:Icon list) =
         member _.Dispose() =
             badged.Dispose()
             WinUserApi.DestroyIcon(handle) |> ignore
-
-/// A picture the user chose for a group's taskbar button, read as an icon.
-module GroupIconFile =
-    let private pictures = set [".png";".jpg";".jpeg";".bmp";".gif"]
-    /// An icon that owns its own copy of the bitmap's handle.
-    let private fromBitmap (bitmap:Bitmap) =
-        let handle = bitmap.GetHicon()
-        try (Icon.FromHandle(handle).Clone() :?> Icon) finally WinUserApi.DestroyIcon(handle) |> ignore
-    /// An .ico, a picture (square and whole, centred), or a program's or library's icon; None when
-    /// the file is gone or unreadable.
-    let load (path:string) : Icon option =
-        try
-            if not (IO.File.Exists path) then None
-            else
-                match IO.Path.GetExtension(path).ToLowerInvariant() with
-                | ".ico" -> Some(new Icon(path,Size(64,64)))
-                | extension when pictures.Contains extension ->
-                    use source = new Bitmap(path)
-                    let side = 128
-                    use square = new Bitmap(side,side,PixelFormat.Format32bppArgb)
-                    do
-                        use g = Graphics.FromImage(square)
-                        g.InterpolationMode <- Drawing2D.InterpolationMode.HighQualityBicubic
-                        let scale = float side/float (max source.Width source.Height)
-                        let width,height = max 1 (int(float source.Width*scale)),max 1 (int(float source.Height*scale))
-                        g.DrawImage(source,Rectangle((side-width)/2,(side-height)/2,width,height))
-                    Some(fromBitmap square)
-                | _ ->
-                    match AppIcons.GetFileIcon(path,64) with
-                    | null -> Some(Icon.ExtractAssociatedIcon(path))
-                    | bitmap ->
-                        use shell = bitmap
-                        Some(fromBitmap shell)
-        with _ -> None
 
 type TbButton = {
     icon : Icon
@@ -474,12 +441,14 @@ type TaskBarButton(info) as this =
 
     /// Peek must own only the application represented by that preview, rather than every tab.
     /// Whether the window took its owner, as `TabWindow.adoptWindow` says.
-    member this.adoptWindow(hwnd:IntPtr, follow:bool) =
+    member this.adoptWindow(hwnd:IntPtr, follow:bool, ?allowTakeover:bool) =
+        let allowTakeover = defaultArg allowTakeover true
         match tabWindowsCell.value.tryFind(TaskBarButton.key hwnd) with
-        | Some tab -> tab.adoptWindow(hwnd,follow)
+        | Some tab -> tab.adoptWindow(hwnd,follow,allowTakeover)
         | None ->
             // Discovery can announce a member before its preview joins the strip.
-            if WinUserApi.GetWindow(hwnd,GetWindowConstants.GW_OWNER)<>this.window.hwnd then
+            let owner = WinUserApi.GetWindow(hwnd,GetWindowConstants.GW_OWNER)
+            if owner<>this.window.hwnd && (allowTakeover || not(TaskbarProxies.contains owner)) then
                 WinUserApi.SetWindowLong(hwnd,WindowLongFieldOffset.GWL_HWNDPARENT,this.window.hwnd) |> ignore
             WinUserApi.GetWindow(hwnd,GetWindowConstants.GW_OWNER)=this.window.hwnd
 
@@ -585,9 +554,10 @@ and TaskbarTab(parent:TaskBarButton, config,size,key) =
     /// `follow`: the preview goes back just below its window if it is not there. Whether the
     /// window now has the preview for its owner: a Store app's frame, as Windows Settings', keeps
     /// none another process gives it.
-    member this.adoptWindow(hwnd, follow:bool) =
+    member this.adoptWindow(hwnd, follow:bool, allowTakeover:bool) =
         let ownedByPreview() = WinUserApi.GetWindow(hwnd,GetWindowConstants.GW_OWNER)=_window.hwnd
-        if not (ownedByPreview()) then
+        let owner = WinUserApi.GetWindow(hwnd,GetWindowConstants.GW_OWNER)
+        if owner<>_window.hwnd && (allowTakeover || not(TaskbarProxies.contains owner) || owner=parent.window.hwnd) then
             StartupTrace.measure "taskbar.owner" (fun () ->
                 WinUserApi.SetWindowLong(hwnd,WindowLongFieldOffset.GWL_HWNDPARENT,_window.hwnd) |> ignore
                 // A new owner keeps its place in the z-order, which can be above the window it now
@@ -600,7 +570,7 @@ and TaskbarTab(parent:TaskBarButton, config,size,key) =
                 if ownedByPreview() then
                     WinUserApi.SetWindowPos(_window.hwnd,hwnd,0,0,0,0,
                         SetWindowPosFlags.SWP_NOMOVE ||| SetWindowPosFlags.SWP_NOSIZE ||| SetWindowPosFlags.SWP_NOACTIVATE) |> ignore)
-        elif follow && WinUserApi.GetWindow(hwnd,GetWindowConstants.GW_HWNDNEXT)<>_window.hwnd then
+        elif owner=_window.hwnd && follow && WinUserApi.GetWindow(hwnd,GetWindowConstants.GW_HWNDNEXT)<>_window.hwnd then
             // Activating a window raises every window of the group's taskbar window with it, each
             // just above its preview, in the previews' order. The group stacks its windows and
             // leaves the previews behind, so the preview follows: else the next activation brought
@@ -704,6 +674,7 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
     let flashingTabs = Collections.Generic.HashSet<string>()
     /// The windows the taskbar window owns.
     let adopted = Collections.Generic.HashSet<IntPtr>()
+    let adoptionAttempts = Collections.Generic.HashSet<IntPtr>()
     /// Windows that kept no owner the group gave them, as a Store app's frame: each keeps its own button.
     let refusedOwner = Collections.Generic.HashSet<IntPtr>()
     /// The taskbar window last placed on the group's desktop.
@@ -804,12 +775,15 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
                     // would take it as new; its removal clears that. A window new to this group may
                     // be taken over.
                     let owner = WinUserApi.GetWindow(hwnd,GetWindowConstants.GW_OWNER)
-                    let movedAway = adopted.Contains hwnd && owner<>IntPtr.Zero && TaskbarProxies.contains owner && not(taskbarButton.ownsApplication hwnd)
-                    if not movedAway then
+                    let movedAway = adoptionAttempts.Contains hwnd && owner<>IntPtr.Zero && TaskbarProxies.contains owner && not(taskbarButton.ownsApplication hwnd)
+                    if not movedAway && this.wtGroup.ownsWindow hwnd then
                         // Not while the group minimizes or restores: Windows restores the windows
                         // one by one, by their previews' order, and previews moved to an order
                         // passing by in the meantime swapped tabs behind as the group came back.
-                        let owned = taskbarButton.adoptWindow(hwnd,not this.wtGroup.isChangingMinimizeState && not(WinUserApi.IsIconic hwnd))
+                        // Native ownership becomes visible before the call returns. Remember the
+                        // attempt first, so a concurrent transfer cannot make a refresh look new.
+                        let firstAttempt = adoptionAttempts.Add hwnd
+                        let owned = taskbarButton.adoptWindow(hwnd,not this.wtGroup.isChangingMinimizeState && not(WinUserApi.IsIconic hwnd),allowTakeover=firstAttempt)
                         // A window that keeps no owner of ours is not taken over: it keeps its own button.
                         if owned then refusedOwner.Remove hwnd |> ignore else refusedOwner.Add hwnd |> ignore
                         if owned && adopted.Add hwnd then
@@ -819,11 +793,13 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
         else false
 
     member private this.release(hwnd:IntPtr) =
+        adoptionAttempts.Remove hwnd |> ignore
         if adopted.Remove hwnd && taskbarButton<>null && taskbarButton.ownsApplication hwnd then
             WinUserApi.SetWindowLong(hwnd, WindowLongFieldOffset.GWL_HWNDPARENT, IntPtr.Zero) |> ignore
 
     member private this.releaseAll() =
         for hwnd in List.ofSeq adopted do this.release hwnd
+        adoptionAttempts.Clear()
 
     member private this.clearTaskbarButton() =
         if taskbarButton<>null then
@@ -886,6 +862,7 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
                         |> List.distinctBy this.appOf |> List.truncate TaskbarBadgedIcon.maxStacked
                         |> List.map(fun hwnd -> this.ts.tabInfo(Tab(hwnd)).iconBig)
                     activate = fun() -> this.invokeAsync <| fun() ->
+                        TaskbarPreviewTrace.write "group-proxy-activate" this.members.head "" (sprintf "foreground=%d" (WinUserApi.GetForegroundWindow().ToInt64()))
                         this.tabActivate(Tab(this.members.head), true)
                     toggleMinimizeRestore = fun() -> 
                         let hwnd = this.members.head

@@ -6,8 +6,33 @@ open System.Runtime.InteropServices
 open System.Text
 open System.Windows.Forms
 
+/// Let Windows see a neutral key while Alt or Win is down so releasing it does not open a menu.
+module AltMenuMask =
+    let private virtualKey = 0xE8
+    /// A recorder may see this unused virtual key in a window message or in an older saved chord.
+    let isMaskKey code = (code &&& 0xFF)=virtualKey
+    let marker = 0x57544D
+    let inputs() =
+        [| for flags in [0; SendInputConstants.KEYEVENTF_KEYUP] do
+            let mutable keyboard = KEYBDINPUT()
+            keyboard.wVk <- int16 virtualKey
+            keyboard.dwFlags <- flags
+            keyboard.dwExtraInfo <- IntPtr(marker)
+            let mutable union = MOUSEKEYBDHARDWAREINPUT()
+            union.ki <- keyboard
+            let mutable input = INPUT()
+            input.``type`` <- 1
+            input.mkhi <- union
+            yield input |]
+    let send() =
+        let events = inputs()
+        WinUserApi.SendInput(events.Length, events, Marshal.SizeOf(typeof<INPUT>)) |> ignore
+
 /// What WindowTabs holds that the process's own counters do not tell apart, for the Support
 /// page's resources: event hooks, and the pictures kept for covered tabs.
+module WindowActivationTrace =
+    let reported = Event<IntPtr * IntPtr * IntPtr * bool * bool * bool * bool>()
+
 module ResourceCounters =
     let mutable private hooks = 0
     /// Hooks heard from every app on the desktop, not one process.
@@ -23,6 +48,19 @@ module ResourceCounters =
     let hookCount() = Threading.Volatile.Read(&hooks)
     let globalHookCount() = Threading.Volatile.Read(&globalHooks)
     let captureByteCount() = Threading.Interlocked.Read(&captureBytes)
+
+/// Tracks windows temporarily parked off-screen by Window.hideOffScreen so discovery
+/// does not evict them from their groups while a move or tab drag is in flight.
+module OffScreenHiding =
+    let private locations = Collections.Concurrent.ConcurrentDictionary<IntPtr, Pt>()
+    let mark hwnd (pt:Pt) = locations.[hwnd] <- pt
+    let isHidden hwnd (location:Pt) =
+        match locations.TryGetValue(hwnd) with
+        | true, saved when saved = location -> true
+        | true, _ ->
+            locations.TryRemove(hwnd) |> ignore
+            false
+        | _ -> false
 
 module FullScreenWindow =
     /// The window covers its whole monitor, as one in full screen does; by the same rule as the
@@ -58,7 +96,7 @@ type MouseButton =
 
 type MouseEvent =
     | MouseMove of Pt
-    | MouseClick of (Pt * MouseButton * MouseAction)
+    | MouseClick of (Pt * MouseButton * MouseAction * Keys)
     | MouseLeave
 
 type OSMouse = {
@@ -80,6 +118,7 @@ type WinEvent =
     | EVENT_SYSTEM_MOVESIZEEND = 0x000B
     | EVENT_SYSTEM_SWITCHSTART = 0x0014
     | EVENT_SYSTEM_SWITCHEND = 0x0015
+    | EVENT_SYSTEM_DESKTOPSWITCH = 0x0020
     | EVENT_OBJECT_CREATE = 0x8000
     | EVENT_OBJECT_DESTROY = 0x8001
     | EVENT_OBJECT_SHOW = 0x8002
@@ -457,20 +496,26 @@ and
         WinUserApi.SetWindowPlacement(hwnd, ref wpStruct) |> ignore
 
     member this.setForeground(force) =
+        let before = WinUserApi.GetForegroundWindow()
+        let activate() =
+            let alt = Win32Helper.IsKeyPressed(VirtualKeyCodes.VK_MENU)
+            let tab = Win32Helper.IsKeyPressed(VirtualKeyCodes.VK_TAB)
+            let accepted = WinUserApi.SetForegroundWindow(hwnd)
+            WindowActivationTrace.reported.Trigger(hwnd,before,WinUserApi.GetForegroundWindow(),accepted,force,alt,tab)
         if force then
             let foregroundWindow = WinUserApi.GetForegroundWindow()
             let foregroundTID = Win32Helper.GetWindowThreadId(foregroundWindow)
             let targetTID = Win32Helper.GetWindowThreadId(hwnd)
             if foregroundTID = targetTID then
-                WinUserApi.SetForegroundWindow(hwnd).ignore
+                activate()
             else
                 //this is the most reliable way to ensure we can set foreground, case #729
                 //does not matter what key code we send
-                WinUserApi.keybd_event(0x3A, 0, 0, 0)              
-                WinUserApi.keybd_event(0x3A, 0, SendInputConstants.KEYEVENTF_KEYUP, 0)
-                WinUserApi.SetForegroundWindow(hwnd).ignore
+                WinUserApi.keybd_event(0x3A, 0, 0, AltMenuMask.marker)
+                WinUserApi.keybd_event(0x3A, 0, SendInputConstants.KEYEVENTF_KEYUP, AltMenuMask.marker)
+                activate()
         else
-            WinUserApi.SetForegroundWindow(hwnd).ignore
+            activate()
 
     member this.minimize() = WinUserApi.ShowWindow(hwnd, ShowWindowCommands.SW_MINIMIZE).ignore
     
@@ -691,26 +736,30 @@ and
         tme.hwndTrack <- hwnd
         WinUserApi.TrackMouseEvent(ref tme) |> ignore
 
-    member this.hideOffScreen (size:Sz option) =
-        let corners = Mon.all.map <| fun monitor -> monitor.workRect.BR.sub(monitor.workRect.location)
-        let corner = corners.fold (Pt()) <| fun maxCorner corner ->
-            if maxCorner.x < corner.x then maxCorner else corner
+    static member offScreenPoint(monitors:List<Rect>) =
+        match monitors with
+        | [] -> Pt(10000, 10000)
+        | _ ->
+            let right = monitors |> List.map(fun r -> r.right) |> List.max
+            let bottom = monitors |> List.map(fun r -> r.bottom) |> List.max
+            Pt(right + 100, bottom + 100)
 
-        let corner = corners.fold corner <| fun maxCorner corner ->
-            if  maxCorner.x = corner.x && 
-                maxCorner.y < corner.y then
-                maxCorner
-            else
-                corner
-        let corner = Pt(corner.x-1, corner.y-1)
-        this.setPlacement({
-            this.placement with
-                showCmd = ShowWindowCommands.SW_SHOWNOACTIVATE
-                rcNormalPosition = Rect(
-                    corner,
-                    if size.IsSome then size.Value else this.placement.rcNormalPosition.size
-                )
-        }) 
+    /// Moves the window outside every display with SetWindowPos; SetWindowPlacement
+    /// clamps off-screen coordinates back onto a monitor.
+    member this.hideOffScreen (size:Sz option) =
+        if this.isMinimized then
+            this.showWindow(ShowWindowCommands.SW_SHOWNOACTIVATE)
+        let corner = Window.offScreenPoint (Mon.all.list |> List.map(fun monitor -> monitor.displayRect))
+        OffScreenHiding.mark hwnd corner
+        let flags =
+            SetWindowPosFlags.SWP_NOACTIVATE ||| SetWindowPosFlags.SWP_NOZORDER ||| SetWindowPosFlags.SWP_NOOWNERZORDER
+        match size with
+        | Some sz ->
+            WinUserApi.SetWindowPos(hwnd, IntPtr.Zero, corner.x, corner.y, sz.width, sz.height, flags) |> ignore
+        | None ->
+            WinUserApi.SetWindowPos(hwnd, IntPtr.Zero, corner.x, corner.y, 0, 0, flags ||| SetWindowPosFlags.SWP_NOSIZE) |> ignore
+        if this.mon.IsNone then
+            OffScreenHiding.mark hwnd this.bounds.location
 
     override this.Equals(yobj) =
         match yobj with
@@ -805,6 +854,20 @@ module GroupTopmost =
             if not window.isTopMost then window.makeTopMost()
             if window.isTopMost then WinUserApi.RemoveProp(window.hwnd,key) |> ignore
         | _ -> ()
+
+/// Remember which windows the drag hid so a replacement instance can show them again.
+module BatchDragWindows =
+    let private key = "WindowTabs.HiddenForDrag.v1"
+    let private visibility hwnd flag =
+        WinUserApi.SetWindowPos(hwnd,IntPtr.Zero,0,0,0,0,flag ||| SetWindowPosFlags.SWP_NOACTIVATE |||
+            SetWindowPosFlags.SWP_NOMOVE ||| SetWindowPosFlags.SWP_NOSIZE ||| SetWindowPosFlags.SWP_NOZORDER |||
+            SetWindowPosFlags.SWP_NOOWNERZORDER ||| SetWindowPosFlags.SWP_ASYNCWINDOWPOS)
+    let restore hwnd =
+        if WinUserApi.GetProp(hwnd,key)<>IntPtr.Zero && visibility hwnd SetWindowPosFlags.SWP_SHOWWINDOW then
+            WinUserApi.RemoveProp(hwnd,key) |> ignore
+    let hide hwnd =
+        if WinUserApi.IsWindowVisible hwnd && not(WinUserApi.IsIconic hwnd) && WinUserApi.SetProp(hwnd,key,IntPtr(1)) then
+            if not(visibility hwnd SetWindowPosFlags.SWP_HIDEWINDOW) then WinUserApi.RemoveProp(hwnd,key) |> ignore
 
 /// Store the return point on the foreign window so a replacement instance can recover it.
 module IndependentWindowParking =

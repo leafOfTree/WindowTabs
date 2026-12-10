@@ -8,6 +8,11 @@ open System.Windows.Forms
 module ShortcutRecording =
     let private count = ref 0
     let private changed = Event<bool>()
+    /// Raw capture lets the SendKeys editor receive shortcuts before Windows dispatches them.
+    /// Each registration gets a token so a box
+    /// losing focus never clears a newer box's handler.
+    let private rawToken = ref 0
+    let private rawCapture : (int * (int * bool * bool * bool * bool -> bool)) option ref = ref None
     /// True as the first recording starts, false as the last one ends.
     let Changed = changed.Publish
     let isActive() = count.Value>0
@@ -18,29 +23,131 @@ module ShortcutRecording =
         if count.Value>0 then
             count.Value <- count.Value-1
             if count.Value=0 then changed.Trigger false
+    let registerRawCapture handler =
+        rawToken.Value <- rawToken.Value+1
+        let token = rawToken.Value
+        rawCapture.Value <- Some(token,handler)
+        token
+    let releaseRawCapture token =
+        match rawCapture.Value with
+        | Some(active,_) when active=token -> rawCapture.Value <- None
+        | _ -> ()
+    let hasRawCapture() = rawCapture.Value.IsSome
+    let tryCaptureRaw (vk,ctrl,alt,shift,win) =
+        match rawCapture.Value with
+        | Some(_,handler) -> handler(vk,ctrl,alt,shift,win)
+        | None -> false
+    /// The keys whose press a recording took from Windows. Their repeats and their release are
+    /// taken too, even once taking the key ended the recording, so Windows never keeps a key down
+    /// whose release it did not see, nor gets a release whose press it did not.
+    type RawKeys() =
+        let taken = Collections.Generic.HashSet<struct (int * bool)>()
+        let held = Collections.Generic.HashSet<struct (int * bool)>()
+        let released = Event<unit>()
+        member _.HasHeldKeys = held.Count>0
+        member _.Released = released.Publish
+        /// A release on a different input desktop never reaches our hook.
+        member _.reset() = taken.Clear(); held.Clear()
+        member _.contains(vk,injected) = taken.Contains(struct (vk,injected))
+        /// Whether to take this key event from Windows; `capture` offers the press to the box.
+        member _.take(vk:int, down:bool, up:bool, capture:unit -> bool, ?injected:bool) =
+            let key = struct (vk,defaultArg injected false)
+            if up then
+                let consume = taken.Remove key
+                if held.Remove key then released.Trigger()
+                consume
+            elif not down then false
+            elif taken.Contains key then true
+            elif hasRawCapture() && held.Add key && capture() then
+                taken.Add key |> ignore
+                true
+            else false
+
+    let rawKeys = RawKeys()
+    /// Another hook may run before the input manager, even for repeats after recording has ended.
+    let routesToRecorder vk flags = hasRawCapture() || rawKeys.contains(vk,flags &&& LlKeyboardHookFlags.LLKHF_INJECTED<>0)
+
+/// A held key belongs to whoever received its first press, even if the app or modifiers change.
+type KeyGestureCapture() =
+    let held = Collections.Generic.Dictionary<int,bool>()
+    member _.reset() = held.Clear()
+    member _.previous vk = match held.TryGetValue vk with true,taken -> Some taken | _ -> None
+    member _.take(vk,down,up,firstPress:unit -> bool) =
+        match held.TryGetValue vk with
+        | true,taken ->
+            if up then held.Remove vk |> ignore
+            taken
+        | _ when down ->
+            let taken = firstPress()
+            held.[vk] <- taken
+            taken
+        | _ -> false
+
+/// A remapper can send A while the physical A that invoked it is still held.
+type KeyGestureSources() =
+    let physical,simulated = KeyGestureCapture(),KeyGestureCapture()
+    member _.capture flags = if flags &&& LlKeyboardHookFlags.LLKHF_INJECTED=0 then physical else simulated
+    member _.reset() = physical.reset(); simulated.reset()
+
+/// Modifier releases from the original keyboard stream can already be queued ahead of SendInput.
+type MappedModifiers() =
+    let released = Collections.Generic.HashSet<int>()
+    member _.reset() = released.Clear()
+    member _.observe(vk,up) =
+        if (vk>=0xA0 && vk<=0xA5) || vk=0x5B || vk=0x5C then
+            if up then released.Add vk |> ignore else released.Remove vk |> ignore
+    member _.shouldRestore vk = not (released.Contains vk)
+
+/// An earlier task-switcher hook can defer its Alt chords to a configured key gesture.
+module KeyGestureRouting =
+    let restoreModifierMarker = 0x575452
+    // AutoHotkey v2's KEY_IGNORE passes the event on without firing another hook hotkey.
+    // Its ordinary Send events use a different marker and remain eligible triggers.
+    let private ahkIgnore = 0xFFC3D44Fu
+    let remappedKeyMarker = if IntPtr.Size=8 then IntPtr(int64 ahkIgnore) else IntPtr(int ahkIgnore)
+    // AutoHotkey encodes SendLevel 0..100 as KEY_IGNORE - 2 - level.
+    let hasAutoHotkeySendMarker (data:KBDLLHOOKSTRUCT) =
+        let levelZero = uint64 ahkIgnore - 2UL
+        let marker = data.dwExtraInfo.ToUInt64()
+        data.flags &&& LlKeyboardHookFlags.LLKHF_INJECTED<>0 && marker>=levelZero-100UL && marker<=levelZero
+    let isRemappedKey (data:KBDLLHOOKSTRUCT) =
+        data.flags &&& LlKeyboardHookFlags.LLKHF_INJECTED<>0 && data.dwExtraInfo.ToUInt64()=uint64 ahkIgnore
+    let accepts (data:KBDLLHOOKSTRUCT) =
+        not (isRemappedKey data) && data.dwExtraInfo<>unativeint AltMenuMask.marker && data.dwExtraInfo<>unativeint restoreModifierMarker &&
+        data.flags &&& LlKeyboardHookFlags.LLKHF_LOWER_IL_INJECTED=0
+    let mutable claims : (KBDLLHOOKSTRUCT -> bool) = fun _ -> false
 
 /// Shortcuts use the hotkey control's encoding: virtual key in the low byte,
 /// HOTKEYF_* modifier flags in the high byte.
 module SettingsShortcut =
     [<Runtime.InteropServices.DllImport("user32.dll")>]
     extern uint32 private MapVirtualKey(uint32 code, uint32 mapType)
-    let private shiftFlag,controlFlag,altFlag,extendedFlag = 1,2,4,8
+    let private shiftFlag,controlFlag,altFlag,extendedFlag,winFlag = 1,2,4,8,16
     let private extendedKeys =
         set [Keys.Insert;Keys.Delete;Keys.Home;Keys.End;Keys.PageUp;Keys.PageDown
-             Keys.Left;Keys.Right;Keys.Up;Keys.Down;Keys.Divide;Keys.NumLock]
+             Keys.Left;Keys.Right;Keys.Up;Keys.Down;Keys.Divide;Keys.NumLock;Keys.PrintScreen;Keys.LWin;Keys.RWin]
     let isModifier key =
         key=Keys.ControlKey || key=Keys.ShiftKey || key=Keys.Menu ||
         key=Keys.LControlKey || key=Keys.RControlKey || key=Keys.LShiftKey ||
         key=Keys.RShiftKey || key=Keys.LMenu || key=Keys.RMenu || key=Keys.LWin || key=Keys.RWin
+    let hookModifiers (data:KBDLLHOOKSTRUCT) =
+        let pressed = Win32Helper.IsKeyPressed
+        pressed VirtualKeyCodes.VK_CONTROL, data.flags &&& LlKeyboardHookFlags.LLKHF_ALTDOWN<>0,
+        pressed VirtualKeyCodes.VK_SHIFT, (pressed (int Keys.LWin) || pressed (int Keys.RWin))
     let isFunctionKey key = key>=Keys.F1 && key<=Keys.F24
-    let encode (keyData:Keys) =
-        let key = keyData &&& Keys.KeyCode
+    let encodeVk (vk:int) (ctrl:bool) (alt:bool) (shift:bool) (win:bool) =
+        let key = enum<Keys>(vk &&& 0xFF)
         let flags =
-            (if keyData.HasFlag(Keys.Shift) then shiftFlag else 0) |||
-            (if keyData.HasFlag(Keys.Control) then controlFlag else 0) |||
-            (if keyData.HasFlag(Keys.Alt) then altFlag else 0) |||
-            (if extendedKeys.Contains key then extendedFlag else 0)
-        (flags <<< 8) ||| (int key &&& 0xFF)
+            (if shift then shiftFlag else 0) |||
+            (if ctrl then controlFlag else 0) |||
+            (if alt then altFlag else 0) |||
+            (if extendedKeys.Contains key then extendedFlag else 0) |||
+            (if win then winFlag else 0)
+        (flags <<< 8) ||| (vk &&& 0xFF)
+    let encodeWithWin (keyData:Keys) (win:bool) =
+        encodeVk (int (keyData &&& Keys.KeyCode)) (keyData.HasFlag(Keys.Control)) (keyData.HasFlag(Keys.Alt)) (keyData.HasFlag(Keys.Shift)) win
+    let encode (keyData:Keys) = encodeWithWin keyData false
+    let hasWin code = ((code >>> 8) &&& winFlag) <> 0
     let keyName (key:Keys) =
         match key with
         | k when (k>=Keys.A && k<=Keys.Z) || (k>=Keys.D0 && k<=Keys.D9) -> string(char k)
@@ -48,26 +155,34 @@ module SettingsShortcut =
         | k when isFunctionKey k -> k.ToString()
         | Keys.PageUp -> "PgUp" | Keys.PageDown -> "PgDn" | Keys.Home -> "Home" | Keys.End -> "End"
         | Keys.Insert -> "Ins" | Keys.Delete -> "Del" | Keys.Back -> "Backspace" | Keys.Return -> "Enter"
-        | Keys.Space -> "Space" | Keys.Tab -> "Tab" | Keys.Escape -> "Esc"
+        | Keys.Space -> "Space" | Keys.Tab -> "Tab" | Keys.Escape -> "Esc" | Keys.PrintScreen -> "PrtSc"
         | Keys.Left -> "←" | Keys.Right -> "→" | Keys.Up -> "↑" | Keys.Down -> "↓"
+        | Keys.LWin | Keys.RWin -> "Win"
+        | Keys.ShiftKey -> "Shift"
+        | Keys.VolumeMute -> "Mute" | Keys.VolumeDown -> "Vol-" | Keys.VolumeUp -> "Vol+"
+        | Keys.MediaPlayPause -> "Play/Pause" | Keys.MediaStop -> "Stop"
+        | Keys.MediaNextTrack -> "Next" | Keys.MediaPreviousTrack -> "Prev"
+        | Keys.BrowserBack -> "Back" | Keys.BrowserForward -> "Forward"
         | k ->
             let character = MapVirtualKey(uint32 k,2u) &&& 0x7FFFu
             if character>32u then string(Char.ToUpperInvariant(char character)) else k.ToString()
-    let private modifierNames (control,alt,shift) =
-        [if control then "Ctrl"
+    let private modifierNames (control,alt,shift,win) =
+        [if win then "Win"
+         if control then "Ctrl"
          if alt then "Alt"
          if shift then "Shift"]
     let parts code =
         let flags = (code >>> 8) &&& 0xFF
         let key = enum<Keys>(code &&& 0xFF)
         if key=Keys.None then []
-        else modifierNames (flags &&& controlFlag<>0,flags &&& altFlag<>0,flags &&& shiftFlag<>0) @ [keyName key]
+        else modifierNames (flags &&& controlFlag<>0,flags &&& altFlag<>0,flags &&& shiftFlag<>0,flags &&& winFlag<>0) @ [keyName key]
     /// As menus show shortcuts, e.g. "Ctrl+Alt+T"; empty for none.
     let text code = String.Join("+",parts code)
     /// Keys pressed one after another, as "Ctrl+K, Ctrl+C".
     let sequenceText (codes:int list) = String.Join(", ",codes |> List.map text)
-    let heldParts (modifiers:Keys) =
-        modifierNames (modifiers.HasFlag(Keys.Control),modifiers.HasFlag(Keys.Alt),modifiers.HasFlag(Keys.Shift))
+    let heldPartsWithWin (modifiers:Keys) (win:bool) =
+        modifierNames (modifiers.HasFlag(Keys.Control),modifiers.HasFlag(Keys.Alt),modifiers.HasFlag(Keys.Shift),win)
+    let heldParts (modifiers:Keys) = heldPartsWithWin modifiers false
     /// Kept by the palette for setting a shortcut: taken, it could not set one any more. Keys
     /// Windows uses, such as Alt+F4 or Ctrl+Esc, are the user's to take; one Windows will not
     /// give up is refused as in use when it is set.
@@ -85,3 +200,47 @@ module SettingsShortcut =
     /// desktop: Tab, with Shift or not, may be one too. Keys that type into the box still may not.
     let isAcceptableInList (keyData:Keys) =
         isAcceptable keyData || (keyData &&& Keys.KeyCode)=Keys.Tab && (keyData &&& Keys.Modifiers &&& ~~~Keys.Shift)=Keys.None
+
+    /// A registered hotkey bypasses the focused input control.
+    let registeredElsewhere handle code =
+        let chord = Bemo.Win32.HotKeyShortcut(HotKeyControlCode=int16 code)
+        let id = 0x5371
+        if WinUserApi.RegisterHotKey(handle,id,chord.RegisterHotKeyModifierFlags,chord.RegisterHotKeyVirtualKeyCode) then
+            WinUserApi.UnregisterHotKey(handle,id) |> ignore
+            false
+        else Runtime.InteropServices.Marshal.GetLastWin32Error()=1409
+
+/// Registered hotkeys never reach a focused control. Catch conflicts before Windows dispatches
+/// them, so recording can explain the refusal without activating the other application.
+type ShortcutConflictCapture(owner:Control, refused:Keys -> unit) as this =
+    let mutable active = true
+    let captured = Collections.Generic.HashSet<int>()
+    let hook =
+        OS().registerKeyboardLLHook(fun (message,data) ->
+            let ctrl,alt,shift,win = SettingsShortcut.hookModifiers data
+            let keys = enum<Keys> data.vkCode
+                       ||| (if ctrl then Keys.Control else Keys.None)
+                       ||| (if shift then Keys.Shift else Keys.None)
+                       ||| (if alt then Keys.Alt else Keys.None)
+            if win then None
+            elif this.Handle(message.ToInt32(),keys) then Some 1 else None)
+
+    /// The same event path is exercised with a real competing registration on the test desktop.
+    member _.Handle(message:int, keys:Keys) =
+        let key = int (keys &&& Keys.KeyCode)
+        if not active || owner.IsDisposed || not owner.Focused then false
+        elif message=WindowMessages.WM_KEYUP || message=WindowMessages.WM_SYSKEYUP then captured.Remove key
+        elif message<>WindowMessages.WM_KEYDOWN && message<>WindowMessages.WM_SYSKEYDOWN then false
+        elif captured.Contains key then true
+        elif not (SettingsShortcut.isAcceptable keys) then false
+        elif SettingsShortcut.registeredElsewhere owner.Handle (SettingsShortcut.encode keys) then
+            captured.Add key |> ignore
+            owner.BeginInvoke(Action(fun () -> if active && not owner.IsDisposed && owner.Focused then refused keys)) |> ignore
+            true
+        else false
+
+    interface IDisposable with
+        member _.Dispose() =
+            active <- false
+            captured.Clear()
+            hook.Dispose()

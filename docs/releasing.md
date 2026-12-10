@@ -1,6 +1,18 @@
 # Publishing a release
 
-First merge a PR whose **build** and **hosted desktop E2E** checks both passed on
+Before merging the release candidate, finish translations for new or revised interface
+text. From the repository root, run the same catalog check as the tag workflow:
+
+```powershell
+python tests/check_translations.py
+```
+
+For each entry, review the wording in its UI context across all supported languages.
+Preserve placeholders, command options and file filter patterns. Remove each marker
+once its translations are ready. Run the [regression suites](testing.md) on the
+updated candidate and confirm the catalog check passes before tagging. The release build stops if the catalog contains an English fallback entry, a pending review marker, or an empty translation for nonempty English text. Identical translated labels such as OK are allowed.
+
+Merge a PR whose **build** and **hosted desktop E2E** checks both passed on
 its latest commit. For a broad modernization PR, describe the full scope: settings
 and localization, tab rendering and DPI, input, workspaces, runtime ownership,
 native resources, build tooling, tests and documentation.
@@ -22,7 +34,7 @@ A `vMAJOR.MINOR.PATCH` tag, optionally with a suffix such as `-beta.1`, triggers
 [the release workflow](../.github/workflows/release.yml). It:
 
 1. Builds the standalone Release exe, embedding the tag version.
-2. Runs all 13 regression suites in three parallel groups on separate Windows
+2. Runs the regression suites in three parallel groups on separate Windows
    runners, without coverage instrumentation. Suites stay serial within each group.
 3. Runs the isolated Release smoke test, then starts Full desktop E2E against the
    built exe as soon as the build job succeeds, without waiting for regressions.

@@ -1,5 +1,83 @@
 # Changelog
 
+## Unreleased
+
+Changes since v2026.11.20, not yet released.
+
+### Shortcuts and the palette
+
+- Search open groups in a box of their own (Ctrl + Alt + G), and give a group a shortcut with Alt + Enter on its row.
+- List the available commands and their IDs with `--commands`, and saved workspace names with `--workspaces`.
+
+### Languages
+
+- Expand the choice of interface languages from five to 20.
+
+## v2026.11.20 — 2026-11-20
+
+Changes since v2026.11.13-beta.1.
+
+### Tabs and grouping
+
+- Ctrl-click or Shift-click to select multiple tabs, then move or close them together, with a destination preview while dragging.
+- Pin groups, launch another app window from the strip, or add existing windows using the improved picker.
+- Allow windows in a group to retain separate positions and sizes.
+- Keep manually detached browser windows separate when automatic grouping is on.
+
+### Window switching and shortcuts
+
+- Type to find windows in the Alt + Tab switcher.
+- Improve keyboard hints for selecting tabs and windows.
+
+### Languages and settings
+
+- Add Korean, contributed by @sujissi.
+- Improve translated settings searches, switch labels and accessibility in all five languages.
+
+### Support and looks
+
+- Make troubleshooting reports easier to read and refresh the app and tray icons.
+
+### Fixes
+
+- Retain window geometry, maximised state and focus during rapid tab changes and regrouping.
+- Stop old groups from reclaiming transferred windows' taskbar buttons.
+- Make split commands available only when a split exists.
+
+## v2026.11.13-beta.1 — 2026-11-13 (preview)
+
+Changes since v2026.11.05-beta.1. This remains a preview release.
+
+### Grouping and dragging
+
+- Group apps by window and rework the group editor.
+- Drag a window by its title bar onto another group's visible tabs to join it.
+- Bring an app's new windows into the group it was dragged into, sizing them in one step.
+- Show each destination group's apps and tabs when moving a tab.
+
+### Tabs and menus
+
+- Switch back to the last used tab.
+- Move the strip along the window edge by dragging with the right button.
+- Set group colours from the tab menu and see them in App rules.
+- Close tabs to the right from the tab menu.
+- Round the floating tabs and restore their spacing.
+- Tidy menu ticks and offer preset tab colours in the palette.
+
+### Mouse gestures
+
+- Clarify the gesture hint and leave the right button to apps where no gesture applies.
+
+### Performance and Support
+
+- Reduce idle resource use and chart resources on the Support page.
+- Read resource usage only while shown and record charts only when enabled.
+
+### Fixes
+
+- Switch away from grouped Store apps correctly.
+- Release event hooks when windows close.
+
 ## v2026.11.05-beta.1 — 2026-11-05 (preview)
 
 Changes since v2026.10.25-beta.1. This remains a preview release.
@@ -29,6 +107,9 @@ Changes since v2026.10.25-beta.1. This remains a preview release.
 - Show icons only, under Settings → General, starts new groups with icons only and
   reaches the open ones; a group's own choice is saved with its layout and goes with a tab
   dragged out. Contributed by @hawdgeal.
+- An icons-only vertical column slides open to a sidebar's width when the pointer comes onto it,
+  as a browser's collapsed tab bar does, and slides shut when the pointer leaves. A column inside the
+  window opens over it; dragging the open column's edge keeps it at that width, with titles.
 - New tab (Ctrl + Alt + N or the tab menu) opens its window in the same group, right after
   the tab it came from.
 - A window closed by hand leaves the group it was dragged into; windows closed by a sign-out

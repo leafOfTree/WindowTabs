@@ -6,12 +6,15 @@ param([ValidateRange(1, 3600)][int]$TimeoutSeconds = 120, [switch]$Coverage,
       [switch]$NoRetry,
       # Run the suites on the current desktop instead of a hidden one, to watch them.
       [switch]$VisibleDesktop,
-      [ValidateSet('Reliability', 'Architecture', 'SplitView', 'GroupEditor', 'StartupGrouping', 'DpiLayout', 'SettingsTheme', 'SettingsEditors', 'TabShadow', 'WindowIcon', 'GroupLifecycle', 'GroupOperations', 'CommandPalette', 'PopupRendering', 'TabInteraction', 'TaskbarPreview', 'PrintWindowProbe', 'MouseGestures', 'SplitViewDesktop')]
+      [ValidateSet('Reliability', 'Architecture', 'SplitView', 'GroupEditor', 'StartupGrouping', 'DpiLayout', 'SettingsTheme', 'SettingsEditors', 'TabShadow', 'WindowIcon', 'GroupLifecycle', 'GroupOperations', 'CommandPalette', 'PopupRendering', 'TabInteraction', 'TaskbarPreview', 'PrintWindowProbe', 'MouseGestures', 'SplitViewDesktop', 'GroupEditorDesktop')]
       [string[]]$Suites = @('Reliability', 'Architecture', 'SplitView', 'GroupEditor', 'StartupGrouping', 'DpiLayout', 'SettingsTheme', 'SettingsEditors', 'TabShadow', 'WindowIcon', 'GroupLifecycle', 'GroupOperations', 'CommandPalette', 'PopupRendering', 'TabInteraction', 'TaskbarPreview', 'PrintWindowProbe', 'MouseGestures'))
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot -Parent
 if (-not (Get-Command dotnet -ErrorAction SilentlyContinue)) { throw 'The .NET SDK (dotnet) is required.' }
 if (-not $Coverage -and ($MinimumLineCoverage -gt 0 -or $MinimumBranchCoverage -gt 0)) { throw 'Coverage thresholds require -Coverage.' }
+if ($Coverage -and -not $PSBoundParameters.ContainsKey('TimeoutSeconds')) { $TimeoutSeconds = 420 }
+$previousCoverageEnv = $env:WINDOWTABS_COVERAGE
+if ($Coverage) { $env:WINDOWTABS_COVERAGE = '1' } else { Remove-Item Env:WINDOWTABS_COVERAGE -ErrorAction SilentlyContinue }
 Push-Location $repo
 $taskRegressionMutex = [Threading.Mutex]::new($false, 'Local\WindowTabs.NativeRegressionTests')
 $taskOwnsRegressionMutex = $false
@@ -212,6 +215,8 @@ public sealed class DesktopProcess : IDisposable {
     }
     if ($failures.Count -gt 0) { throw ($failures -join [Environment]::NewLine) }
 } finally {
+    if ($null -eq $previousCoverageEnv) { Remove-Item Env:WINDOWTABS_COVERAGE -ErrorAction SilentlyContinue }
+    else { $env:WINDOWTABS_COVERAGE = $previousCoverageEnv }
     if ($testDesktop) { [DesktopProcess]::CloseDesktop($testDesktop) | Out-Null }
     if ($taskOwnsRegressionMutex) { $taskRegressionMutex.ReleaseMutex() }
     $taskRegressionMutex.Dispose()

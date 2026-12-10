@@ -27,9 +27,14 @@ module SettingsCatalog =
     /// Percent, solid at 100: below 30 the tabs would be hard to find.
     let opacityRange = 30,100
     let opacityDefault = 100
+    let hotCornerDelayRange = 0,1000
+    let hotCornerDelayDefault = 200
+    let freehandSimilarityRange = 0,100
+    let freehandSimilarityDefault = 80
     let leaderKeyPresets = List.zip ["123456789";"QWERTYUIOP";"ASDFGHJKL;"] (Array.toList Strings.Settings.leaderKeyPresets)
     let all = [
         { id="automatic-updates"; page=GeneralSettings; text={caption=Strings.Updates.automatic; description=Strings.Updates.description; keywords=Strings.Updates.title}; binding=Toggle("automaticUpdates",true,true) }
+        { id="group-editor-previews"; page=GeneralSettings; text=Strings.GroupEditor.previewSetting; binding=Toggle("groupEditorPreviews",false,false) }
         { id="tab-color-mode"; page=AppearanceSettings; text=Strings.Settings.tabColorMode; binding=Choice("tabColorMode",["Off";"ByWindow";"ByApp"],"Off") }
         { id="tab-color-style"; page=AppearanceSettings; text=Strings.Settings.tabColorStyle; binding=Choice("tabColorStyle",["Fill";"Stripe"],"Fill") }
         // Kept in the appearance, not under a key of its own: the palette lists the presets itself.
@@ -52,13 +57,15 @@ module SettingsCatalog =
         { id="use-windowtabs-for-alt-tab"; page=GeneralSettings; text=Strings.Settings.replaceAltTab; binding=Toggle("replaceAltTab",false,false) }
         { id="group-windows-in-the-switcher"; page=GeneralSettings; text=Strings.Settings.groupWindowsInSwitcher; binding=Toggle("groupWindowsInSwitcher",false,false) }
         { id="switcher-shortcuts"; page=GeneralSettings; text=Strings.Settings.switcherShortcuts; binding=Toggle("switcherShortcuts",true,true) }
-        { id="switcher-style"; page=GeneralSettings; text=Strings.Settings.switcherStyle; binding=Choice("switcherStyle",["Icons";"List"],"Icons") }
+        { id="switcher-style"; page=GeneralSettings; text=Strings.Settings.switcherStyle; binding=Choice("switcherStyle",["Icons";"List";"Magic"],"Icons") }
         { id="pause-in-full-screen"; page=HotKeySettings; text=Strings.Settings.pauseInFullScreen; binding=Toggle("pauseInFullScreen",false,false) }
         { id="next-tab"; page=HotKeySettings; text=Strings.Settings.nextTab; binding=Shortcut("nextTab",3623) }
         { id="previous-tab"; page=HotKeySettings; text=Strings.Settings.previousTab; binding=Shortcut("prevTab",3621) }
         // Unbound, as the split view keys are: the key is picked in the palette.
         { id="last-used-tab"; page=HotKeySettings; text=Strings.Settings.lastUsedTab; binding=Shortcut("lastUsedTab",0) }
         { id="search-tabs"; page=HotKeySettings; text=Strings.Settings.searchTabs; binding=Shortcut("searchTabs",1620) }
+        // Ctrl+Alt+G, beside Switch windows' Ctrl+Alt+T and Command palette's Ctrl+Alt+P.
+        { id="switch-groups"; page=HotKeySettings; text=Strings.Settings.switchGroups; binding=Shortcut("switchGroups",1607) }
         // Ctrl+Alt+P, beside the window search's Ctrl+Alt+T.
         { id="command-palette"; page=HotKeySettings; text=Strings.Settings.commandPalette; binding=Shortcut("commandPalette",1616) }
         // Keys inside the palette and the window search, never registered for the whole desktop.
@@ -100,6 +107,9 @@ module SettingsCatalog =
         // Off until asked for: on, every right-drag over any app is taken for a gesture.
         { id="mouse-gestures"; page=MouseGestureSettings; text=Strings.Settings.mouseGestures; binding=Toggle("enableMouseGestures",false,false) }
         { id="gesture-hint"; page=MouseGestureSettings; text=Strings.Settings.gestureHint; binding=Toggle("showGestureHint",true,true) }
+        { id="gesture-trail"; page=MouseGestureSettings; text=Strings.Settings.gestureTrail; binding=Toggle("showGestureTrail",true,true) }
+        { id="freehandSimilarity"; page=MouseGestureSettings; text=Strings.Settings.freehandSimilarity; binding=Number(freehandSimilarityRange) }
+        { id="hotCornerDelay"; page=MouseGestureSettings; text=Strings.Settings.hotCornerDelay; binding=Number(hotCornerDelayRange) }
         { id="tabTextColor"; page=AppearanceSettings; text=Strings.Settings.tabTextColor; binding=Colour }
         { id="tabNormalBgColor"; page=AppearanceSettings; text=Strings.Settings.tabNormalBgColor; binding=Colour }
         { id="tabActiveBgColor"; page=AppearanceSettings; text=Strings.Settings.tabActiveBgColor; binding=Colour }
@@ -152,13 +162,13 @@ module SettingsCatalog =
         | "theme" -> [Strings.Appearance.system;Strings.Appearance.light;Strings.Appearance.dark]
         | "language" ->
             Strings.SettingsWindow.followWindows ::
-                [for _,name,_ in Localization.languages -> { en=name; zh=name; ja=name; ar=name; ko=name }]
+                [for _,name,_ in Localization.languages -> Localization.literal name]
         | "restore-session" -> [Strings.General.sessionOff;Strings.General.sessionWindows;Strings.General.sessionApps]
         | "tab-alignment" -> alignmentLabels false
         | "tab-position" -> [Strings.TabMenu.top;Strings.Common.left;Strings.Common.right]
         | "auto-hide-tabs" -> [Strings.Common.never;Strings.Common.whenMaximized;Strings.Common.always]
         | "title-bar-drop" -> [Strings.Common.always;Strings.TitleBarDrop.holdShift;Strings.TitleBarDrop.holdCtrl;Strings.TitleBarDrop.off]
-        | "switcher-style" -> [Strings.Appearance.switcherHorizontal;Strings.Appearance.switcherVertical]
+        | "switcher-style" -> [Strings.Appearance.switcherHorizontal;Strings.Appearance.switcherVertical;Strings.Appearance.switcherMagic]
         | "number-shortcut" -> [Strings.Settings.numberShortcutCtrl;Strings.Settings.numberShortcutAlt]
         | "tabStyle" -> List.ofArray Strings.Appearance.tabStyles
         | "tab-text-bold" -> [Strings.Common.never;Strings.Settings.closeOnActive;Strings.Settings.boldAllTabs]
@@ -182,6 +192,7 @@ module SettingsCatalog =
         | "number-leader" | "leader-keys" -> Some "enable-number-leader"
         | "show-tabs-on-switch" -> Some "auto-hide-tabs"
         | "group-windows-in-the-switcher" -> Some "use-windowtabs-for-alt-tab"
+        | "freehandSimilarity" | "hotCornerDelay" -> Some "add-gesture"
         | _ -> None
     let toggleKey id = match (find id).binding with Toggle(key,_,_) -> key | _ -> invalidArg "id" "Not a toggle"
     /// Every toggle's value on a fresh install. A reset writes these: a missing toggle in an
@@ -193,7 +204,7 @@ module SettingsCatalog =
     let appRulePathKeys = ["includedPaths";"excludedPaths";"autoGroupingPaths"]
     let appGroupingMatchTypes = [-1]
     let appGroupingMatchDefault = -1
-    let appRuleKeys = appRulePathKeys @ ["disabledNumberShortcutPaths";"enabledNumberShortcutPaths";"disabledShortcutPaths";"appTabColors";"appTabPositions";"appGroupingRules";"appGroupingTargets";"mouseGestures"]
+    let appRuleKeys = appRulePathKeys @ ["disabledNumberShortcutPaths";"enabledNumberShortcutPaths";"disabledShortcutPaths";"appTabColors";"appTabPositions";"appGroupingRules";"appGroupingTargets";"mouseGestures";"mouseTriggers";"globalGestureOrder";"customCommands"]
     let workspaceKeys = ["workspaces";"workspaceSchemaVersion";"workspaceRecovery";"session"]
     /// The settings a reset leaves: fresh-install toggles, the version (so the next start does
     /// not take the reset for an upgrade) and, unless cleared, app rules and saved workspaces.
@@ -247,7 +258,12 @@ module SettingsCatalog =
         ([item.text.caption;item.text.keywords;searchContext item] |> List.collect Localization.all) @ [storageKey item]
         |> List.filter((<>) "")
     let private terms (query:string) = query.Split([|' ';'\t'|],StringSplitOptions.RemoveEmptyEntries)
-    let private contains term text = matchRanges term text |> Array.isEmpty |> not
+    /// Filtering checks every language. Collect highlight ranges only when drawing the result.
+    let private contains (term:string) (text:string) =
+        let rec find index =
+            index <= text.Length-term.Length &&
+                (String.Compare(text,index,term,0,term.Length,StringComparison.CurrentCultureIgnoreCase)=0 || find (index+1))
+        term.Length>0 && find 0
     let private inDescription term item = Localization.all item.text.description |> List.exists (contains term)
     /// Every term in the caption, keywords, page name or settings-file key, in any language, or
     /// in the description.
