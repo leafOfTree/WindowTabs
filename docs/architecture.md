@@ -625,8 +625,10 @@ does not come back. Reset keeps the table with the other app rules.
 
 `MouseGestureInput` reads the low-level mouse hook's events first, on the main thread, and does
 nothing slow there: only the right button's press, release, the other buttons and, while a
-press is pending, the moves. A press over another program's window, not the taskbar or the
-desktop, with gestures on for its app and nothing full screen, is kept from the app. Released
+press is pending, the moves. A right press locks the top-level window under the pointer and uses its app bindings for the
+whole stroke. The desktop uses Everywhere bindings and the taskbar keeps its native right click.
+A matched command receives the locked window. A shortcut requests focus for that window and
+is sent only if it becomes foreground. An independent foreground change during the stroke cancels it. Released
 within 10 logical pixels of where it went down, the click is sent again; held there for 300 ms,
 or another button pressed meanwhile, the press is sent again and the rest goes to the app, as a
 right-drag in File Explorer needs. Further, it is a stroke: the release is kept too and the stroke

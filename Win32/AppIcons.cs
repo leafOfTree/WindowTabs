@@ -226,10 +226,10 @@ namespace Bemo
         private static Bitmap GetShellIcon(string parsingName, int size)
         {
             IntPtr handle = IntPtr.Zero;
+            IShellItemImageFactory factory = null;
             try
             {
                 var iid = typeof(IShellItemImageFactory).GUID;
-                IShellItemImageFactory factory;
                 SHCreateItemFromParsingName(parsingName, IntPtr.Zero, ref iid, out factory);
                 if (factory.GetImage(new SIZE { cx = size, cy = size }, SIIGBF_ICONONLY | SIIGBF_BIGGERSIZEOK, out handle) != 0)
                     return null;
@@ -237,7 +237,11 @@ namespace Bemo
             }
             catch (COMException) { return null; }
             catch (ArgumentException) { return null; }
-            finally { if (handle != IntPtr.Zero) DeleteObject(handle); }
+            finally
+            {
+                if (handle != IntPtr.Zero) DeleteObject(handle);
+                if (factory != null) Marshal.ReleaseComObject(factory);
+            }
         }
 
         private static readonly System.Collections.Generic.Dictionary<string, Icon> packagedIcons =

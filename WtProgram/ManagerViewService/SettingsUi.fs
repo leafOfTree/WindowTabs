@@ -10,6 +10,65 @@ module SettingsUi =
     [<DllImport("uxtheme.dll")>]
     extern int private SetWindowThemeAttribute(IntPtr hwnd, int attribute, uint32[] options, uint32 size)
 
+    let private programFolder (target:string) =
+        let path = Environment.ExpandEnvironmentVariables(target.Trim().Trim('"'))
+        try
+            if not (IO.Path.IsPathRooted(path)) then None
+            elif IO.Directory.Exists(path) then Some(IO.Path.GetFullPath(path))
+            else
+                let folder = IO.Path.GetDirectoryName(IO.Path.GetFullPath(path))
+                if IO.Directory.Exists(folder) then Some folder else None
+        with :? ArgumentException | :? NotSupportedException | :? IO.IOException -> None
+
+    let programFileDialog editingTarget =
+        let desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory)
+        let personal = Environment.GetFolderPath(Environment.SpecialFolder.Programs)
+        let initial = editingTarget |> Option.bind programFolder |> Option.defaultValue desktop
+        let picker = new OpenFileDialog(Title=tr Strings.MouseGestures.chooseProgram,Filter=Localization.plain Strings.MouseGestures.executableFiles,
+                                        InitialDirectory=initial,CheckFileExists=true,DereferenceLinks=false,RestoreDirectory=true)
+        if IO.Directory.Exists(personal) then picker.CustomPlaces.Add(personal)
+        picker
+
+    type ProgramEditor(target:TextBox, args:TextBox, name:TextBox) =
+        let mutable autoName = true
+        let mutable autoArgs = false
+        let setName value =
+            name.Text <- value
+            autoName <- true
+        do
+            name.TextChanged.Add(fun _ -> autoName <- String.IsNullOrWhiteSpace name.Text)
+            args.TextChanged.Add(fun _ -> autoArgs <- false)
+            target.TextChanged.Add(fun _ ->
+                if autoArgs then args.Clear()
+                if autoName then setName (CustomCommands.displayName "" target.Text))
+        member _.Sources = { nameFromTarget=autoName; argsFromPreset=autoArgs }
+        member _.SelectFile path = target.Text <- path
+        member _.SelectApp(path,caption) =
+            target.Text <- path
+            if autoName then setName caption
+        member _.SelectPreset(path,arguments,caption) =
+            target.Text <- path
+            args.Text <- arguments
+            autoArgs <- arguments<>""
+            setName caption
+        member _.Load(path,arguments,caption,sources) =
+            target.Text <- path
+            args.Text <- arguments
+            name.Text <- caption
+            match sources with
+            | Some fields ->
+                autoName <- fields.nameFromTarget
+                autoArgs <- fields.argsFromPreset
+            | None ->
+                // Older saves have only the field values. Compare each against its own source.
+                let presets = Strings.WindowsCommands.groups |> Array.collect snd |> Array.filter(fun (exe,_,_) ->
+                    String.Equals(exe,path,StringComparison.OrdinalIgnoreCase))
+                autoArgs <- arguments<>"" && presets |> Array.exists(fun (_,a,label) ->
+                    a=arguments && Localization.all label |> List.contains caption)
+                autoName <- String.IsNullOrWhiteSpace caption || CustomCommands.displayName "" path=caption ||
+                            (presets |> Array.exists(fun (_,_,label) -> Localization.all label |> List.contains caption)) ||
+                            Shell.tryApplicationName path=Some caption
+
     /// Keeps a window's text out of its own title bar. The taskbar and Windows' Alt+Tab still show
     /// the text, so the window can have a real title there and a clean title bar.
     let hideCaptionText (form:Form) =
@@ -154,10 +213,130 @@ module SettingsUi =
         button.Font <- bodyFont()
         button
 
+    let runHiddenRow() =
+        let caption = tr Strings.MouseGestures.runHidden
+        let hint = tr Strings.MouseGestures.runHiddenHelp
+        let toggle = new SettingsToggle(AccessibleName=caption,AccessibleDescription=hint,Anchor=AnchorStyles.Left,Margin=Padding(0,0,Dpi.scale 8,0))
+        let label = new Label(Text=caption,AutoSize=true,UseMnemonic=false,Cursor=Cursors.Hand,Anchor=AnchorStyles.Left,Margin=Padding.Empty)
+        let help = new SettingsHelpButton(hint,AccessibleName=caption,Anchor=AnchorStyles.Left,Margin=Padding(Dpi.scale 4,0,0,0))
+        label.Click.Add(fun _ -> toggle.Checked <- not toggle.Checked)
+        let row = new FlowLayoutPanel(AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,WrapContents=false,Anchor=AnchorStyles.Left,
+                                      Margin=Padding(0,Dpi.scale 6,0,0))
+        row.Controls.AddRange [|toggle :> Control;label :> Control;help :> Control|]
+        row,toggle
+
     let choice (items:string[]) =
         let combo = new SettingsCombo(items,Font=bodyFont())
         combo.FitToItems()
         combo
+
+    /// Keep Shell bitmaps with the control that paints them, including misses for unavailable apps.
+    let programIconRenderer (owner:Control) =
+        let icons = Collections.Generic.Dictionary<string * int,Bitmap>()
+        owner.Disposed.Add(fun _ ->
+            for image in icons.Values do
+                if not (isNull image) then image.Dispose()
+            icons.Clear())
+        fun (graphics:Graphics) (bounds:Rectangle) (target:string) ->
+            let path = target.Trim().Trim('"')
+            let key = path,bounds.Width
+            let image =
+                match icons.TryGetValue key with
+                | true,bitmap -> bitmap
+                | _ ->
+                    let localFile = path.Length>=3 && Char.IsLetter(path.[0]) && path.[1]=':' &&
+                                    (path.[2]='\\' || path.[2]='/')
+                    let bitmap =
+                        if localFile || path.StartsWith(@"shell:AppsFolder\",StringComparison.OrdinalIgnoreCase) then
+                            AppIcons.GetFileIcon(path,bounds.Width)
+                        else null
+                    icons.[key] <- bitmap
+                    bitmap
+            if isNull image then
+                let state = graphics.Save()
+                graphics.SmoothingMode <- Drawing2D.SmoothingMode.AntiAlias
+                let side = float32 (min bounds.Width bounds.Height)
+                graphics.TranslateTransform(float32 bounds.X+(float32 bounds.Width-side)/2.f,
+                                            float32 bounds.Y+(float32 bounds.Height-side)/2.f)
+                graphics.ScaleTransform(side/16.f,side/16.f)
+                use pen = new Pen((SettingsColors.current()).text,1.25f)
+                use window = SettingsShapes.rounded (RectangleF(1.5f,2.5f,12.f,10.f)) 2.f
+                graphics.DrawPath(pen,window)
+                graphics.DrawLine(pen,1.5f,5.5f,13.5f,5.5f)
+                graphics.Restore(state)
+            else graphics.DrawImage(image,bounds)
+
+    /// Show the Shell display name at rest and keep the actual launch target available for editing.
+    let programTargetInput width (target:TextBox) =
+        let frame = new SettingsTextInput(target,Width=width)
+        let caption = new Label(Name="program-app-name",Font=target.Font,Visible=false,UseMnemonic=false,
+                                TextAlign=ContentAlignment.MiddleLeft,AutoEllipsis=true,Cursor=Cursors.IBeam)
+        frame.Controls.Add(caption)
+        caption.BringToFront()
+        let drawIcon = programIconRenderer frame
+        let mutable lastTarget = ""
+        let refresh() =
+            if not target.Focused && lastTarget<>target.Text then
+                lastTarget <- target.Text
+                caption.Text <- Shell.tryApplicationName lastTarget |> Option.defaultValue ""
+            caption.Visible <- not target.Focused && caption.Text<>""
+            let inset = if String.IsNullOrWhiteSpace lastTarget || target.Text<>lastTarget then 0 else Dpi.scale 22
+            if frame.LeadingSpace<>inset then
+                frame.LeadingSpace <- inset
+                frame.PerformLayout()
+            frame.Invalidate()
+        frame.Paint.Add(fun e ->
+            if frame.LeadingSpace>0 then
+                let side = Dpi.scale 16
+                drawIcon e.Graphics (Rectangle(Dpi.scale 12,(frame.Height-side)/2,side,side)) lastTarget)
+        frame.Layout.Add(fun _ -> caption.Bounds <- target.Bounds)
+        target.TextChanged.Add(fun _ -> refresh())
+        target.GotFocus.Add(fun _ -> refresh())
+        target.LostFocus.Add(fun _ -> refresh())
+        caption.MouseDown.Add(fun e -> if e.Button=MouseButtons.Left then target.Focus() |> ignore)
+        refresh()
+        frame
+
+    let programPicker editing (target:TextBox) (editor:ProgramEditor) =
+        let choose = button (tr Strings.MouseGestures.chooseApp)
+        let more = new SettingsCombo([|tr Strings.MouseGestures.browseFile|],Font=bodyFont(),
+                                     AccessibleName=tr Strings.MouseGestures.browseFile)
+        let split = new FlowLayoutPanel(AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,WrapContents=false,
+                                        Name="program-picker",Margin=Padding.Empty)
+        choose.Name <- "choose-installed-app"
+        choose.Margin <- Padding.Empty
+        more.Margin <- Padding(Dpi.scale 6,0,0,0)
+        more.Size <- Size(Dpi.scale 34,choose.PreferredSize.Height)
+        split.Controls.AddRange [|choose :> Control;more|]
+        let mutable previous : SettingsCombo option = None
+        choose.Click.Add(fun _ ->
+            previous |> Option.iter(fun combo -> combo.Dispose())
+            let apps = Shell.installedApplications()
+            if apps.Length=0 then
+                MessageBox.Show(split.FindForm(),tr Strings.MouseGestures.noInstalledApps,choose.Text,
+                                MessageBoxButtons.OK,MessageBoxIcon.Information) |> ignore
+            else
+                let list = choice (apps |> Array.map fst)
+                previous <- Some list
+                list.Visible <- false
+                choose.Controls.Add(list)
+                list.AccessibleName <- choose.Text
+                list.SearchCue <- Some(tr Strings.AppRules.findApplication)
+                // Ask the Shell only for rows actually painted, and reuse their bitmaps while searching.
+                let drawIcon = programIconRenderer list
+                list.ItemGlyph <- Some(fun index g bounds _ -> drawIcon g bounds (snd apps.[index]))
+                list.MaxRows <- Some 12
+                list.DropDownAnchor <- Some(split.RectangleToScreen(split.ClientRectangle))
+                list.MatchDropDownWidth <- Some split.Parent
+                list.Chosen.Add(fun index ->
+                    let caption,path = apps.[index]
+                    editor.SelectApp(path,caption))
+                list.OpenDropDown())
+        more.Chosen.Add(fun _ ->
+            more.SelectedIndex <- -1
+            use picker = programFileDialog (if editing then Some target.Text else None)
+            if picker.ShowDialog(split.FindForm())=DialogResult.OK then editor.SelectFile picker.FileName)
+        split
 
     let page() =
         let panel = new SettingsPage()
@@ -270,7 +449,8 @@ module SettingsUi =
         labels.ResumeLayout(true)
         row
 
-    let row table caption description editor = rowWithHelp table caption description None editor |> ignore
+    let rowControl table caption description editor = rowWithHelp table caption description None editor
+    let row table caption description editor = rowControl table caption description editor |> ignore
 
     /// A catalog setting's row with a description and (i) text of its own, such as a file path.
     let settingRowWithHelp table id (description:string) (help:string option) (editor:Control) =

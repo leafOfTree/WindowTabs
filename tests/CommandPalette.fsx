@@ -76,6 +76,8 @@ let main() =
         let autoGrouped = ConcurrentDictionary<string,bool>(StringComparer.OrdinalIgnoreCase)
         let mouse = Event<int * IntPtr>()
         let mutable candidates : (IntPtr * string * string) list = []
+        let windowKeys = ref ([] : WindowShortcut list)
+        let customCmds = ref ([] : CustomCommand list)
         Services.register<IProgram>({new IProgram with
             member _.version = "test"
             member _.isFirstRun = false
@@ -118,17 +120,32 @@ let main() =
             member _.resumeTabMonitoring() = ()
             member _.llMouse = mouse.Publish
             member _.windowCandidates _ = candidates
+            member _.switchGroupWindows hwnd = calls.Enqueue(sprintf "switchGroupWindows %A" hwnd)
             member _.toggleSearch scope = calls.Enqueue(sprintf "toggleSearch %A" scope)
             member _.saveWorkspace() = calls.Enqueue "saveWorkspace"
             member _.restoreWorkspace() = calls.Enqueue "restoreWorkspace"
             member _.restoreWorkspaceNamed name = calls.Enqueue("restoreWorkspaceNamed "+name)
             member _.detachTab hwnd = calls.Enqueue(sprintf "detachTab %d" hwnd)
             member _.editGroups hwnd = calls.Enqueue(sprintf "editGroups %d" hwnd)
-            member _.windowShortcuts() = []
-            member _.setWindowShortcut _ = true
+            member _.windowShortcuts() = windowKeys.Value
+            member _.setWindowShortcut s = windowKeys.Value <- WindowShortcuts.set windowKeys.Value s; true
+            member _.customCommands() = customCmds.Value
+            member _.saveCustomCommand c = customCmds.Value <- CustomCommands.upsert customCmds.Value c; true
+            member _.deleteCustomCommand id = customCmds.Value <- CustomCommands.remove customCmds.Value id
             member _.groupShortcuts() = []
             member _.setGroupShortcut _ = true
-            member _.shortcutHolder _ = None})
+            // As the app answers: a window's key, then a program of the user's.
+            member _.shortcutHolder code =
+                match windowKeys.Value |> List.tryFind(fun other -> other.code=code) with
+                | Some other ->
+                    Some { name=other.title; key=""
+                           release=(fun () -> windowKeys.Value <- WindowShortcuts.set windowKeys.Value { other with code=0 })
+                           restore=(fun () -> windowKeys.Value <- WindowShortcuts.set windowKeys.Value other) }
+                | None ->
+                    customCmds.Value |> List.tryFind(fun other -> other.code=code) |> Option.map(fun other ->
+                        { name=CustomCommands.displayName other.name other.target; key=CustomCommands.key other
+                          release=(fun () -> customCmds.Value <- CustomCommands.upsert customCmds.Value { other with code=0 })
+                          restore=(fun () -> customCmds.Value <- CustomCommands.upsert customCmds.Value other) })})
         let tabbing = ConcurrentDictionary<string,bool>(StringComparer.OrdinalIgnoreCase)
         Services.register<IFilterService>({new IFilterService with
             member _.isAppWindow _ = false
@@ -138,10 +155,12 @@ let main() =
             member _.setIsTabbingEnabledForProcess path enabled = tabbing.[path] <- enabled
             member _.setIsTabbingEnabledForProcesses paths enabled = for path in paths do tabbing.[path] <- enabled
             member _.getIsTabbingEnabledForProcess path = match tabbing.TryGetValue path with | true,on -> on | _ -> true})
+        let mutable editTrigger : string -> GestureAction option -> (GestureAction option -> unit) -> unit = fun _ _ _ -> ()
         Services.register<IManagerView>({new IManagerView with
             member _.show() = calls.Enqueue "settings"
             member _.show(view:SettingsViewType) = calls.Enqueue(sprintf "settings %A" view)
-            member _.showSetting id = calls.Enqueue("setting "+id)})
+            member _.showSetting id = calls.Enqueue("setting "+id)
+            member _.editGestureAction title current apply = editTrigger title current apply})
         let closeRequests = ResizeArray<IntPtr * (IntPtr * string * string) list>()
         Services.register<IWindowClosePicker>({new IWindowClosePicker with
             member _.show(owner,windows) = closeRequests.Add(owner,windows)})
@@ -190,6 +209,21 @@ let main() =
         let groupAll = makeGroup ["All one";"All two"]
         let active = hwndOf "Alpha"
         let path = OS().windowFromHwnd(active).pid.processPath
+        do
+            let original = MouseGestureRules.table()
+            let wasEnabled = api.getValue("enableMouseGestures")
+            let code = SettingsShortcut.encode Keys.F5
+            let binding = { gesture=MouseGestures.keyId code; samples=[]; action=GestureCommand "sort-tabs" }
+            use outside = new Form()
+            use input = new MouseGestureInput(fun _ -> path)
+            try
+                api.setValue("enableMouseGestures",box true)
+                MouseGestureRules.save { MouseGestures.empty with everywhere=[binding] }
+                check (input.keyBinding code active=Some binding && (input.keyBinding code outside.Handle).IsNone)
+                      "F5 must run Sort tabs inside the group and pass through outside it"
+            finally
+                MouseGestureRules.save original
+                api.setValue("enableMouseGestures",wasEnabled)
         candidates <- [hwndOf "Delta","Delta","app"]
         let lorderOf hwnd = onGroupOf hwnd (fun group -> group.lorder.list)
         let tabTitles hwnd = lorderOf hwnd |> List.map(fun tab -> windows |> List.find(fun (_,h) -> h=tab) |> fst)
@@ -217,17 +251,24 @@ let main() =
         // Dimmed while there is no workspace to choose.
         let needsWorkspace = set ["restore-workspace-named";"delete-workspace"]
         // Open a system dialog and wait on the user: listed, but not run unattended.
-        let interactive = set ["custom-tab-color";"change-group-icon";"change-tab-icon";"new-group"]
+        let interactive = set ["custom-tab-color";"change-group-icon";"change-tab-icon";"new-group";"open-system-screenshot"]
         for command in Commands.all do
             let withTab = command.enabled active
             let withNone = command.enabled IntPtr.Zero
-            if needsWorkspace.Contains command.id then ()
+            if command.id="setting-freehand-similarity" then note (not withNone) "Similarity was offered without freehand bindings"
+            elif needsWorkspace.Contains command.id then ()
             elif needsTab.Contains command.category && not (anywhere.Contains command.id) then
                 note (not withNone) (sprintf "%s is offered with no tab in front" command.id)
             else note withNone (sprintf "%s is dimmed with no tab in front, though it needs none" command.id)
             // These wait on the tab's colour or the group's combined taskbar button.
-            if needsSplit.Contains command.id then
+            if command.id="setting-freehand-similarity" then note (not withTab) "An active tab alone enabled similarity"
+            elif command.id.StartsWith "switch-to-tab-" then
+                let position = int (command.id.Substring("switch-to-tab-".Length))
+                note (withTab=(position<=(lorderOf active).Length)) (sprintf "%s availability ignored the group size" command.id)
+            elif needsSplit.Contains command.id then
                 note (not withTab) (sprintf "%s is offered before starting split view" command.id)
+            elif command.id="move-window-next-monitor" && Screen.AllScreens.Length<=1 then
+                note (not withTab) "move-window-next-monitor is offered on a single monitor"
             elif not (needsWorkspace.Contains command.id) && command.id<>"change-group-icon" && command.id<>"restore-group-icon" && command.id<>"remember-tab-color" && command.id<>"remember-group-color" && command.id<>"restore-tab-icon" then
                 note withTab (sprintf "%s is dimmed with a tab in front" command.id)
         for command in Commands.all do
@@ -245,7 +286,21 @@ let main() =
         // 2. Every command with a tab in front, its effect checked where one can be seen.
         attempt "next-tab" (fun () -> runDone "next-tab" active; settle active)
         attempt "previous-tab" (fun () -> runDone "previous-tab" active; settle active)
+        attempt "switch to a numbered tab" (fun () ->
+            let order = lorderOf active
+            let gestureCommands = Commands.forGestures() |> List.map(fun command -> command.id)
+            for number in 1..9 do
+                let id = $"switch-to-tab-{number}"
+                note (List.contains id gestureCommands) (id+" is missing from gesture actions")
+                let before = onGroupOf active (fun group -> group.topWindow)
+                runDone id active
+                settle active
+                let expected = order |> List.tryItem (number-1) |> Option.defaultValue before
+                note (onGroupOf active (fun group -> group.topWindow)=expected) (id+" did not respect tab order or group size"))
         attempt "last-used-tab" (fun () -> runDone "last-used-tab" active; settle active)
+        attempt "switch-group-windows" (fun () ->
+            runDone "switch-group-windows" active
+            note (called (sprintf "switchGroupWindows %A" active)) "The group window picker lost its target")
         attempt "search-tabs" (fun () -> runDone "search-tabs" active; note (called "toggleSearch None") "Switch windows did not open the window search")
         attempt "switch-groups" (fun () -> runDone "switch-groups" active; note (called (sprintf "toggleSearch %A" (Some GroupScope))) "Switch groups did not open the group search")
         attempt "command-palette" (fun () -> runDone "command-palette" active; note (called (sprintf "toggleSearch %A" (Some ActionScope))) "Command palette did not open the palette")
@@ -787,6 +842,79 @@ let main() =
             runDone "group-app" delta
             pumpUntil "Grouping the app's windows" (fun () -> let order = lorderOf delta in others |> List.forall(fun hwnd -> List.contains hwnd order))
             note (not ((Commands.find "group-app").Value.enabled delta)) "Group this app is offered with every window of the app in the group")
+        // General window commands on a standalone scratch window: snap left/right, maximize/restore,
+        // minimize, move to next monitor, and close.
+        attempt "window commands" (fun () ->
+            use scratch = new Form(Text="Scratch Window",StartPosition=FormStartPosition.Manual,Bounds=Rectangle(120,120,500,400),ShowInTaskbar=false)
+            scratch.Show()
+            pump 50
+            let h = scratch.Handle
+            let area = Screen.FromHandle(h).WorkingArea
+            runDone "snap-window-left" h
+            pump 50
+            let leftRect = OS().windowFromHwnd(h).visibleBounds
+            note (abs(leftRect.x-area.Left)<=4 && abs(leftRect.width-area.Width/2)<=4) (sprintf "snap-window-left placed window at %A (area %A)" leftRect area)
+            runDone "snap-window-right" h
+            pump 50
+            let rightRect = OS().windowFromHwnd(h).visibleBounds
+            note (abs(rightRect.x-(area.Left+area.Width/2))<=4 && abs(rightRect.width-(area.Width-area.Width/2))<=4) (sprintf "snap-window-right placed window at %A (area %A)" rightRect area)
+            runDone "maximize-window" h
+            pumpUntil "Maximizing scratch" (fun () -> OS().windowFromHwnd(h).isMaximized)
+            runDone "maximize-window" h
+            pumpUntil "Restoring scratch" (fun () -> not (OS().windowFromHwnd(h).isMaximized))
+            runDone "move-window-next-monitor" h
+            runDone "minimize-window" h
+            pumpUntil "Minimizing scratch" (fun () -> OS().windowFromHwnd(h).isMinimized)
+            runDone "close-window" h
+            pumpUntil "Closing scratch" (fun () -> not (WinUserApi.IsWindow h))
+            // Opens Windows Snipping Tool externally: verify it is listed and enabled everywhere.
+            note ((Commands.find "open-system-screenshot").Value.enabled IntPtr.Zero) "Take screenshot should be enabled everywhere"
+            commandsRun.Add "open-system-screenshot" |> ignore)
+        attempt "snap a busy window" (fun () ->
+            let scratch,h = helper.invoke(fun () ->
+                let f = new HelperWindow("Busy scratch")
+                f.Show()
+                f,f.Handle)
+            try
+                for maximized in [false;true] do
+                    helper.invoke(fun () -> scratch.WindowState <- if maximized then FormWindowState.Maximized else FormWindowState.Normal)
+                    let area = Screen.FromHandle(h).WorkingArea
+                    use started = new ManualResetEventSlim(false)
+                    use resume = new ManualResetEventSlim(false)
+                    helper.asyncInvoke(fun () ->
+                        started.Set()
+                        let timeout = Stopwatch.StartNew()
+                        while not resume.IsSet && timeout.ElapsedMilliseconds<4000L do Thread.Sleep(5))
+                    check (started.Wait(3000)) "The scratch window did not start its busy section"
+                    let elapsed = Stopwatch.StartNew()
+                    try runDone (if maximized then "snap-window-right" else "snap-window-left") h
+                    finally resume.Set()
+                    note (elapsed.ElapsedMilliseconds<2000L) "Snap waited for the target window to pump messages"
+                    let left = if maximized then area.Left+area.Width/2 else area.Left
+                    pumpUntil "Busy window applying its snap" (fun () ->
+                        let rect = OS().windowFromHwnd(h).visibleBounds
+                        abs(rect.x-left)<=4 && abs(rect.width-area.Width/2)<=4)
+                    helper.invoke ignore
+            finally helper.invoke(fun () -> scratch.Dispose()))
+        // Each screen edge's scroll and each corner: set to a command, then to nothing again.
+        attempt "screen edges and corners" (fun () ->
+            for command in Commands.all |> List.filter(fun c -> c.id.StartsWith "edge-" || c.id.StartsWith "corner-") do
+                match command.run IntPtr.Zero with
+                | Choose(none::target::_) ->
+                    target.run() |> ignore
+                    note (command.current IntPtr.Zero=target.label) (sprintf "%s did not take %s" command.id target.label)
+                    for next in [GestureKeys([0x1153],"Clip");GestureRun("demo.exe","--clip",true,"Clip tool",None)] do
+                        let previous = command.current IntPtr.Zero
+                        editTrigger <- fun title initial apply ->
+                            check (title=tr command.text.caption && (initial |> Option.map Commands.gestureActionText)=Some previous) "The trigger editor lost its title or current action"
+                            apply (Some next)
+                        let edit = choicesOf command.id IntPtr.Zero |> List.find(fun option -> option.label=tr Strings.Common.edit)
+                        edit.run() |> ignore
+                        note (command.current IntPtr.Zero=Commands.gestureActionText next) "The palette editor did not save the trigger"
+                    none.run() |> ignore
+                    note (command.current IntPtr.Zero=tr Strings.MouseGestures.noAction) (sprintf "%s kept its action after None" command.id)
+                | _ -> note false (sprintf "%s listed nothing to choose" command.id)
+                commandsRun.Add command.id |> ignore)
         for command in Commands.all do
             note (commandsRun.Contains command.id || command.id.StartsWith "open-settings-" || command.id.StartsWith "toggle-" || command.id.StartsWith "setting-")
                  (sprintf "%s was never run by this walk: add it" command.id)
@@ -902,6 +1030,7 @@ let main() =
             | Some item ->
                 attempt ("setting "+item.id) (fun () ->
                     match item.binding,page.choose entry with
+                    | Number _,Stay when item.id="freehandSimilarity" -> note (page.dimmed entry) "Inactive similarity was not dimmed"
                     | Toggle(key,_,_),Stay ->
                         let after = api.getValue key :?> bool
                         page.choose entry |> ignore
@@ -1225,6 +1354,26 @@ let main() =
         trial.Press Keys.Tab
         note ((trial.Selected |> Option.map(fun entry -> entry.title))<>beforeTab) "Tab set as a key of the lists did not move the choice"
         api.setHotKey "listNext" 0
+        // Bidirectional shortcut conflict resolution across built-in, custom and window shortcuts.
+        do
+            let sharedKey = SettingsShortcut.encode (Keys.Control ||| Keys.Alt ||| Keys.F9)
+            Services.program.saveCustomCommand { id="ocr"; name="Umi-OCR"; target="Umi-OCR.exe"; args="--screenshot"; hidden=true; code=sharedKey; autofill=None } |> ignore
+            match Commands.anyHolderOf "newTab" sharedKey with
+            | Some holder ->
+                note (holder.name="Umi-OCR" && holder.key="custom:ocr") (sprintf "Custom holder mismatch: %s (%s)" holder.name holder.key)
+                holder.release()
+                note ((Services.program.customCommands() |> List.head).code=0) "Releasing custom command shortcut left its code set"
+                holder.restore()
+                note ((Services.program.customCommands() |> List.head).code=sharedKey) "Restoring custom command shortcut did not put its code back"
+            | None -> issues.Add "anyHolderOf did not find custom command shortcut"
+            Services.program.deleteCustomCommand "ocr"
+            Services.program.setWindowShortcut { path="notepad.exe"; title="Notes"; code=sharedKey } |> ignore
+            match Commands.anyHolderOf "custom:ocr" sharedKey with
+            | Some holder ->
+                note (holder.name="Notes") (sprintf "Window shortcut holder mismatch: %s" holder.name)
+                holder.release()
+                note (Services.program.windowShortcuts().IsEmpty) "Releasing window shortcut did not remove it"
+            | None -> issues.Add "anyHolderOf did not find window shortcut"
         // Ctrl+U clears what is typed.
         trial.Query <- "move down"
         trial.Press(Keys.Control ||| Keys.U)

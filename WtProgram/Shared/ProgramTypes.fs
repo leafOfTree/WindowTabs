@@ -68,7 +68,14 @@ type SettingsRec = {
     enableMouseGestures: bool
     /// A small note by the pointer while drawing says what the stroke will do.
     showGestureHint: bool
+    /// Draws the stroke line on screen while drawing a gesture.
+    showGestureTrail: bool
     mouseGestures: MouseGestureTable
+    freehandSimilarity: int
+    /// Dwell delay in milliseconds before a hot corner fires.
+    hotCornerDelay: int
+    mouseTriggers: MouseTriggerTable
+    globalGestureOrder: string list
     combineIconsInTaskbar: bool
     enableHoverActivate: bool
     /// Which tab titles are bold: "Never", "Active" or "All".
@@ -112,6 +119,7 @@ type ISettings =
     abstract member setValue: (string * obj) -> unit
     abstract member getValue: string -> obj
     abstract member notifyValue: string -> (obj -> unit) -> IDisposable
+    abstract member saveGestureActions: MouseGestureTable * MouseTriggerTable * string list -> unit
     abstract member appearance: AppearancePreferences
     abstract member updateAppearance: (AppearancePreferences -> AppearancePreferences) -> unit
     abstract member root : JObject with get,set
@@ -154,6 +162,7 @@ type IManagerView =
     abstract member show : SettingsViewType -> unit
     /// Opens the window on the page of a setting, scrolled to it, as choosing it in the search does.
     abstract member showSetting : string -> unit
+    abstract member editGestureAction : string -> GestureAction option -> (GestureAction option -> unit) -> unit
 
 /// What has a shortcut key already: its name, its settings key for a command or a key of the
 /// lists, and how to take the key from it, and give it back when the key cannot be taken.
@@ -225,6 +234,7 @@ type IProgram =
     abstract member windowCandidates : targetGroup:IntPtr option -> (IntPtr * string * string) list
     /// Opens the palette on a scope, the windows when none is given, or closes it when it is
     /// open on that scope already; open on another, it switches. Posted to the UI thread.
+    abstract member switchGroupWindows : IntPtr -> unit
     abstract member toggleSearch : PaletteScope option -> unit
     /// Saves the windows as a new workspace, as the Save workspace button does. Posted to the UI thread.
     abstract member saveWorkspace : unit -> unit
@@ -241,6 +251,12 @@ type IProgram =
     /// Gives a window its key, or with a code of 0 takes it away; false when another program
     /// holds the key.
     abstract member setWindowShortcut : WindowShortcut -> bool
+    /// User-defined programs and commands that can be launched from shortcuts or the palette.
+    abstract member customCommands : unit -> CustomCommand list
+    /// Adds or updates a custom command and its global shortcut; false when another program holds the key.
+    abstract member saveCustomCommand : CustomCommand -> bool
+    /// Removes a custom command and unregisters its shortcut.
+    abstract member deleteCustomCommand : string -> unit
     /// The keys given to groups from Switch groups.
     abstract member groupShortcuts : unit -> GroupShortcut list
     /// Gives a group its key, or with a code of 0 takes it away; false when another program
@@ -273,6 +289,7 @@ module TaskbarCombineStates =
 /// What the tab menu does, asked for from outside the group, such as from the palette or a
 /// hotkey; the window is the tab's, where one is needed.
 type GroupCommand =
+    | ActivateTabAt of index:int
     | RenameTab of IntPtr
     | ResetTabName of IntPtr
     | CloseOtherTabs of IntPtr

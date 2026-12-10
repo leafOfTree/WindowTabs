@@ -73,6 +73,8 @@ module Strings =
                      th="บันทึก";
                      uk="Зберегти";
                      ja="保存"; ar="حفظ"; ko="저장" }
+        // TODO(l10n)
+        let edit = { (Localization.literal "Edit") with zh="编辑"; ja="編集"; ar="تعديل"; ko="편집" }
         let refresh = { en="Refresh"; zh="刷新"; zhHant="重新整理";
                         es="Actualizar";
                         fr="Actualiser";
@@ -2898,7 +2900,8 @@ module Strings =
                                         th="ใช้ท่าทางเมาส์";
                                         uk="Використовувати жести миші";
                                         ja="ジェスチャーを使う"; ar="استخدام الإيماءات"; ko="제스처 사용" }
-                              description={ en="Hold the right button and drag to run a command or send a shortcut."; zh="按住右键划动，执行命令或发送快捷键。"; zhHant="按住右鍵並拖曳，即可執行命令或傳送快速鍵。";
+                              // TODO(l10n): include configured keyboard triggers.
+                              description={ en="Draw with the right mouse button or press a configured key to run an action."; zh="按住鼠标右键画手势，或使用自定义快捷键来触发动作。"; zhHant="按住滑鼠右鍵畫手勢，或使用自訂快速鍵來觸發動作。";
                                             es="Mantén pulsado el botón derecho del ratón y arrastra para ejecutar un comando o enviar un atajo de teclado.";
                                             fr="Maintenez le bouton droit de la souris enfoncé et faites glisser le pointeur pour exécuter une commande ou envoyer un raccourci clavier.";
                                             de="Halten Sie beim Ziehen die rechte Maustaste gedrückt, um einen Befehl auszuführen oder eine Tastenkombination zu senden.";
@@ -2978,6 +2981,26 @@ module Strings =
                                        th="คำแนะนำ ทูลทิป ท่าทางเมาส์ การตอบสนอง tooltip";
                                        uk="підказка жест миші відгук tooltip";
                                        ja="ツールチップ マウスジェスチャー"; ar="تلميح إيماءة الماوس"; ko="도구 설명 힌트 마우스 제스처" } }
+        // TODO(l10n)
+        let gestureTrail = { caption={ (Localization.literal "Show trail while drawing") with zh="划动时显示轨迹"; ja="描いている間軌跡を表示"; ar="إظهار المسار أثناء الرسم"; ko="그리는 동안 궤적 표시" }
+                             description={ (Localization.literal "Draws the stroke line on screen while holding the right button.") with zh="按住右键划动手势时在屏幕上绘制轨迹线。"; ja="右ボタンを押して描いている間、画面上に軌跡の線を表示します。"; ar="يرسم خط المسار على الشاشة أثناء الضغط على الزر الأيمن."; ko="오른쪽 버튼을 누르고 그리는 동안 화면에 궤적 선을 표시합니다." }
+                             keywords={ (Localization.literal "mouse gesture trail line path stroke") with zh="鼠标手势 轨迹 线条 路径 划动"; ja="マウスジェスチャー 軌跡 線 ストローク"; ar="إيماءة الماوس مسار خط"; ko="마우스 제스처 궤적 선 경로" } }
+        // TODO(l10n)
+        let screenEdge = { caption={ (Localization.literal "Screen edge") with zh="屏幕边缘"; ja="画面端"; ar="حافة الشاشة"; ko="화면 가장자리" }
+                           description={ (Localization.literal "Scroll or middle-click at an outer screen edge to run an action.") with zh="在屏幕外侧边缘滚动滚轮或点击中键，触发指定动作。"; ja="画面の外側の端でスクロールまたは中クリックして動作を実行します。"; ar="مرّر العجلة أو انقر بالزر الأوسط عند الحافة الخارجية للشاشة لتنفيذ إجراء."; ko="화면 바깥쪽 가장자리에서 스크롤하거나 가운데 버튼을 클릭하여 동작을 실행합니다." }
+                           keywords={ (Localization.literal "mouse gesture edge wheel middle click border volume") with zh="鼠标手势 屏幕边缘 滚轮 中键 点击 音量"; ja="マウスジェスチャー 画面端 ホイール 中クリック 音量"; ar="إيماءة الماوس حافة الشاشة تمرير الزر الأوسط"; ko="마우스 제스처 화면 가장자리 휠 가운데 클릭 볼륨" } }
+        // TODO(l10n)
+        let hotCorners = { caption={ (Localization.literal "Screen corners") with zh="屏幕四角触发"; ja="画面コーナーのトリガー"; ar="زوايا الشاشة"; ko="화면 모서리 트리거" }
+                           description={ (Localization.literal "Rest the pointer in an outer corner of the screen to run an action.") with zh="将鼠标移到屏幕外侧四个角落并短暂停留，触发指定动作。"; ja="画面の外側の四隅にポインターを少し置くと動作を実行します。"; ar="أبقِ المؤشر في إحدى الزوايا الخارجية للشاشة لتشغيل إجراء."; ko="화면 바깥쪽 네 모서리에 포인터를 잠시 두면 동작을 실행합니다." }
+                           keywords={ (Localization.literal "mouse gesture hot corner trigger") with zh="鼠标手势 屏幕四角 触发角 角落"; ja="マウスジェスチャー ホットコーナー 四隅"; ar="إيماءة الماوس زوايا الشاشة"; ko="마우스 제스처 핫 코너 모서리" } }
+        // TODO(l10n)
+        let freehandSimilarity = { caption={ (Localization.literal "Freehand gesture similarity threshold (%)") with zh="手绘手势相似度门槛（%）" }
+                                   description={ (Localization.literal "The closest gesture must reach this similarity to trigger.") with zh="得分最高的手势达到这个相似度才会触发。" }
+                                   keywords={ (Localization.literal "mouse gesture shape match threshold sensitivity") with zh="鼠标 手势 自定义 形状 匹配 门槛 阈值 灵敏度" } }
+        // TODO(l10n)
+        let hotCornerDelay = { caption={ (Localization.literal "Corner trigger delay (ms)") with zh="四角触发延迟（毫秒）"; ja="コーナー反応遅延 (ミリ秒)"; ar="تأخير تفعيل الزاوية (مللي ثانية)"; ko="모서리 트리거 지연(ms)" }
+                               description={ (Localization.literal "How long the pointer stays in a corner before the action runs.") with zh="鼠标停留在屏幕角落多久后触发动作，防止误触。"; ja="誤作動を防ぐため、角にポインターを置いてから実行するまでの時間。"; ar="مدة بقاء المؤشر في الزاوية قبل تنفيذ الإجراء."; ko="오작동을 막기 위해 모서리에 머문 뒤 동작을 실행할 시간입니다." }
+                               keywords={ (Localization.literal "hot corner delay dwell timeout ms") with zh="触发角 延迟 停留 毫秒"; ja="コーナー 遅延 待機 ミリ秒"; ar="زاوية تأخير مهلة"; ko="모서리 지연 시간 밀리초" } }
         let pauseInFullScreen = { caption={ en="Pause while a full-screen app runs"; zh="全屏应用运行时暂停"; zhHant="使用全螢幕應用程式時暫停";
                                             es="Pausar mientras una aplicación esté a pantalla completa";
                                             fr="Suspendre lorsqu’une application est en plein écran";
@@ -7526,6 +7549,13 @@ module Strings =
 
     /// Commands run by name, from the palette or the command line, that no setting names already.
     module Commands =
+        let switchGroupWindows =
+            { caption={ (Localization.literal "Switch windows in this group") with zh="切换组内窗口"; zhHant="切換群組內視窗" } // TODO(l10n)
+              description={ (Localization.literal "Choose a window from this tab group.") with zh="从当前标签组中选择要切换到的窗口。"; zhHant="從目前的分頁群組中選擇要切換到的視窗。" }
+              keywords=none }
+        let switchToTab number =
+            { caption={ (Localization.literal $"Switch to tab {number}") with zh= $"切换到第 {number} 个标签页"; zhHant= $"切換到第 {number} 個分頁" } // TODO(l10n)
+              description=none; keywords=none }
         let private splitWords = { en="split view pane"; zh="分屏 窗格"; zhHant="分割檢視 窗格";
                                    es="vista dividida panel";
                                    fr="vue fractionnée volet";
@@ -9200,6 +9230,34 @@ module Strings =
                                           th="สแกนใหม่ รีเฟรช โหลดใหม่";
                                           uk="повторити пошук оновити перезавантажити";
                                           ja="更新 再読み込み"; ar="تحديث إعادة تحميل"; ko="새로 고침 다시 로드" } }
+        // TODO(l10n)
+        let minimizeWindow = { caption={ (Localization.literal "Minimize window") with zh="最小化窗口"; ja="ウィンドウを最小化"; ar="تصغير النافذة"; ko="창 최소화" }
+                               description={ (Localization.literal "Minimizes the window in front.") with zh="最小化当前窗口。"; ja="前面のウィンドウを最小化します。"; ar="يصغّر النافذة الأمامية."; ko="현재 창을 최소화합니다." }
+                               keywords={ (Localization.literal "window hide minimize") with zh="窗口 最小化 隐藏"; ja="ウィンドウ 最小化"; ar="نافذة تصغير"; ko="창 최소화 숨기기" } }
+        // TODO(l10n)
+        let toggleMaximizeWindow = { caption={ (Localization.literal "Maximize or restore window") with zh="最大化或还原窗口"; ja="ウィンドウを最大化／元に戻す"; ar="تكبير النافذة أو استعادتها"; ko="창 최대화 또는 복원" }
+                                     description={ (Localization.literal "Maximizes the window in front, or restores it if already maximized.") with zh="最大化当前窗口；如果已最大化则还原。"; ja="前面のウィンドウを最大化します。既に最大化されている場合は元に戻します。"; ar="يكبّر النافذة الأمامية أو يستعيدها إن كانت مكبّرة."; ko="현재 창을 최대화하거나 이미 최대화된 경우 원래 크기로 되돌립니다." }
+                                     keywords={ (Localization.literal "window maximize restore zoom") with zh="窗口 最大化 还原 恢复"; ja="ウィンドウ 最大化 元に戻す"; ar="نافذة تكبير استعادة"; ko="창 최대화 복원" } }
+        // TODO(l10n)
+        let snapWindowLeft = { caption={ (Localization.literal "Snap window to left half") with zh="贴靠窗口到左半屏幕"; ja="ウィンドウを左半分に配置"; ar="محاذاة النافذة إلى النصف الأيسر"; ko="창을 왼쪽 절반에 맞추기" }
+                               description={ (Localization.literal "Places the window in front on the left half of its screen.") with zh="将当前窗口放到所在屏幕的左半边。"; ja="前面のウィンドウを画面の左半分に配置します。"; ar="يضع النافذة الأمامية في النصف الأيسر من شاشتها."; ko="현재 창을 화면의 왼쪽 절반에 배치합니다." }
+                               keywords={ (Localization.literal "window snap left half tile") with zh="窗口 左半屏 左半屏幕 贴靠 分屏"; ja="ウィンドウ 左半分 スナップ 配置"; ar="نافذة يسار نصف محاذاة"; ko="창 왼쪽 절반 스냅 배치" } }
+        // TODO(l10n)
+        let snapWindowRight = { caption={ (Localization.literal "Snap window to right half") with zh="贴靠窗口到右半屏幕"; ja="ウィンドウを右半分に配置"; ar="محاذاة النافذة إلى النصف الأيمن"; ko="창을 오른쪽 절반에 맞추기" }
+                                description={ (Localization.literal "Places the window in front on the right half of its screen.") with zh="将当前窗口放到所在屏幕的右半边。"; ja="前面のウィンドウを画面の右半分に配置します。"; ar="يضع النافذة الأمامية في النصف الأيمن من شاشتها."; ko="현재 창을 화면의 오른쪽 절반에 배치합니다." }
+                                keywords={ (Localization.literal "window snap right half tile") with zh="窗口 右半屏 右半屏幕 贴靠 分屏"; ja="ウィンドウ 右半分 スナップ 配置"; ar="نافذة يمين نصف محاذاة"; ko="창 오른쪽 절반 스냅 배치" } }
+        // TODO(l10n)
+        let moveWindowNextMonitor = { caption={ (Localization.literal "Move window to next monitor") with zh="移动窗口到下一个显示器"; ja="ウィンドウを次のモニターへ移動"; ar="نقل النافذة إلى الشاشة التالية"; ko="창을 다음 모니터로 이동" }
+                                      description={ (Localization.literal "Moves the window in front to the next display.") with zh="将当前窗口移到下一块屏幕。"; ja="前面のウィンドウを次のディスプレイへ移動します。"; ar="ينقل النافذة الأمامية إلى الشاشة التالية."; ko="현재 창을 다음 디스플레이로 옮깁니다." }
+                                      keywords={ (Localization.literal "window monitor display screen move next") with zh="窗口 显示器 屏幕 移动 副屏"; ja="ウィンドウ モニター 画面 ディスプレイ 移動"; ar="نافذة شاشة عرض نقل"; ko="창 모니터 화면 디스플레이 이동" } }
+        // TODO(l10n)
+        let closeWindow = { caption={ (Localization.literal "Close window") with zh="关闭窗口"; ja="ウィンドウを閉じる"; ar="إغلاق النافذة"; ko="창 닫기" }
+                            description={ (Localization.literal "Closes the window in front, whether it has tabs or not.") with zh="关闭当前窗口（无论是否有标签）。"; ja="タブの有無にかかわらず前面のウィンドウを閉じます。"; ar="يغلق النافذة الأمامية سواء كانت بها علامات تبويب أم لا."; ko="탭이 있든 없든 현재 창을 닫습니다." }
+                            keywords={ (Localization.literal "window close exit") with zh="窗口 关闭"; ja="ウィンドウ 閉じる"; ar="نافذة إغلاق"; ko="창 닫기" } }
+        // TODO(l10n)
+        let systemScreenshot = { caption={ (Localization.literal "Take screenshot") with zh="系统截图"; ja="スクリーンショットを撮る"; ar="التقاط لقطة شاشة"; ko="스크린샷 찍기" }
+                                 description={ (Localization.literal "Opens Windows Snipping Tool (ms-screenclip:).") with zh="打开 Windows 自带截图工具（Win11 内置文字识别）。"; ja="Windows の画面切り取りツールを開きます。"; ar="يفتح أداة القص في Windows."; ko="Windows 캡처 도구(ms-screenclip:)를 엽니다." }
+                                 keywords={ (Localization.literal "screenshot snip capture ocr screenclip") with zh="截图 截屏 识字 OCR"; ja="スクリーンショット 切り取り OCR"; ar="لقطة شاشة قص"; ko="스크린샷 캡처 OCR" } }
 
     /// Written to the console a command line was given from.
     /// The group editor's popup.
@@ -10326,8 +10384,371 @@ module Strings =
                     uk="Вимк.";
                     ja="オフ"; ar="معطّل"; ko="끔" }
 
+    /// Assignable keyboard shortcuts from Microsoft's Windows 10 and 11 reference.
+    module WindowsShortcuts =
+        open System.Windows.Forms
+
+        // TODO(l10n): Windows shortcut catalogue and search.
+        let private label en zh = { Localization.literal en with zh=zh }
+        let common = label "Frequently used" "常用快捷键"
+        let screenOcr = label "Extract text from screen (OCR)" "屏幕取词（OCR）"
+        let find = label "Search names or keys" "搜索名称或按键"
+        let private key chord en zh = false,chord,label en zh
+        let private win chord en zh = true,chord,label en zh
+
+        let maximizeWindow = label "Maximize window" "最大化窗口"
+        let restoreOrMinimize = label "Restore or minimize window" "还原或最小化窗口"
+        let moveMonitorRight = label "Move window to right monitor" "移到右侧显示器"
+        let moveMonitorLeft = label "Move window to left monitor" "移到左侧显示器"
+        let groups =
+            [|
+                label "Windows" "Windows 系统", [|
+                    key Keys.LWin "Start menu" "开始菜单"
+                    key (Keys.Control ||| Keys.Escape) "Start menu" "开始菜单"
+                    key (Keys.Alt ||| Keys.Escape) "Cycle windows in opening order" "按打开顺序切换窗口"
+                    key (Keys.Alt ||| Keys.F4) "Close window or show shutdown dialog on desktop" "关闭窗口，在桌面打开关机对话框"
+                    key (Keys.Alt ||| Keys.Space) "Open active window’s system menu" "打开当前窗口的系统菜单"
+                    key (Keys.Control ||| Keys.Alt ||| Keys.Tab) "Choose an open window" "选择已打开的窗口"
+                    key (Keys.Alt ||| Keys.Left) "Go back" "后退"
+                    key (Keys.Alt ||| Keys.Right) "Go forward" "前进"
+                    key (Keys.Alt ||| Keys.PageUp) "Move up one screen" "上移一屏"
+                    key (Keys.Alt ||| Keys.PageDown) "Move down one screen" "下移一屏"
+                    key (Keys.Alt ||| Keys.PrintScreen) "Copy active window screenshot to clipboard" "将当前窗口截图复制到剪贴板"
+                    key Keys.PrintScreen "Open screen snipping or copy full screen (per settings)" "打开截图工具或复制全屏（取决于设置）"
+                    key (Keys.Alt ||| Keys.A) "Focus first suggested action, when available" "聚焦第一项建议操作（如有）"
+                    key (Keys.Control ||| Keys.Alt ||| Keys.Insert) "Move focus from Windows Sandbox to host" "将焦点从 Windows 沙盒切回主机"
+                    key (Keys.Control ||| Keys.F4) "Close active document" "关闭当前文档"
+                    key (Keys.Control ||| Keys.F5) "Refresh window" "刷新窗口"
+                    key (Keys.Control ||| Keys.R) "Refresh window" "刷新窗口"
+                    key Keys.F5 "Refresh window" "刷新窗口"
+                    key Keys.Escape "Dismiss or stop" "关闭或停止当前操作"
+                    key Keys.F6 "Cycle window focus" "切换窗口内焦点"
+                    key Keys.F10 "Activate menu bar" "激活菜单栏"
+                    key (Keys.Control ||| Keys.ShiftKey) "Switch keyboard layout" "切换键盘布局"
+                    key (Keys.Control ||| Keys.Space) "Toggle Chinese IME" "切换中文输入法"
+                    win Keys.A "Quick Settings (Windows 11) or Action Center (Windows 10)" "快速设置（Windows 11）或操作中心（Windows 10）"
+                    win (Keys.Shift ||| Keys.A) "Focus Windows tip" "聚焦 Windows 提示"
+                    win (Keys.Alt ||| Keys.B) "Toggle HDR" "切换 HDR"
+                    win Keys.C "Copilot or Search (Windows 11)" "Copilot 或搜索（Windows 11）"
+                    win (Keys.Alt ||| Keys.D) "Show or hide date and time" "显示或隐藏日期和时间"
+                    win (Keys.Alt ||| Keys.Down) "Snap to bottom half" "贴靠到屏幕下半部"
+                    win (Keys.Alt ||| Keys.Up) "Snap to top half" "贴靠到屏幕上半部"
+                    win (Keys.Alt ||| Keys.H) "Focus keyboard during dictation" "听写时聚焦键盘"
+                    win (Keys.Alt ||| Keys.K) "Toggle microphone in supported apps" "在支持的应用中切换麦克风"
+                    win Keys.Oemcomma "Peek at desktop" "速览桌面"
+                    win (Keys.Control ||| Keys.C) "Toggle color filters (shortcut must be enabled)" "切换颜色滤镜（需先启用此快捷键）"
+                    win (Keys.Control ||| Keys.Enter) "Toggle Narrator" "切换讲述人"
+                    win (Keys.Control ||| Keys.F) "Find network computers" "查找网络计算机"
+                    win (Keys.Control ||| Keys.Q) "Quick Assist" "快速助手"
+                    win (Keys.Control ||| Keys.Shift ||| Keys.B) "Reset graphics driver for a blank screen" "黑屏时重置显卡驱动"
+                    win (Keys.Control ||| Keys.Space) "Previous input method" "上一个输入法"
+                    win (Keys.Control ||| Keys.V) "Open sound output settings (Windows 11)" "打开声音输出设置（Windows 11）"
+                    true,Keys.Down,restoreOrMinimize
+                    win Keys.Escape "Close Magnifier" "关闭放大镜"
+                    win Keys.F "Feedback Hub" "反馈中心"
+                    win Keys.OemQuestion "IME reconversion" "输入法重转换"
+                    win Keys.G "Game Bar" "游戏栏"
+                    win Keys.H "Voice typing" "语音输入"
+                    win Keys.Home "Minimize or restore other windows" "最小化或还原其他窗口"
+                    win Keys.J "Recall (supported PCs)" "回顾（支持的电脑）"
+                    win Keys.K "Open Cast to choose a wireless display" "打开投放面板，选择无线显示器"
+                    win Keys.L "Lock computer" "锁定计算机"
+                    win Keys.M "Minimize all windows" "最小化所有窗口"
+                    win Keys.OemMinus "Zoom out in Magnifier" "放大镜缩小"
+                    win Keys.N "Notifications and calendar" "通知和日历"
+                    win Keys.O "Lock or unlock screen rotation" "锁定或解锁屏幕旋转"
+                    win Keys.P "Choose a projection mode" "选择投影模式"
+                    win Keys.Pause "Open System > About" "打开系统设置中的「关于」"
+                    win Keys.OemPeriod "Emoji panel" "表情符号面板"
+                    win Keys.OemSemicolon "Emoji panel" "表情符号面板"
+                    win Keys.Oemplus "Zoom in with Magnifier" "放大镜放大"
+                    win Keys.PrintScreen "Save full-screen capture to Pictures/Screenshots" "保存全屏截图到「图片」中的「屏幕截图」"
+                    win Keys.Q "Windows search" "Windows 搜索"
+                    win (Keys.Shift ||| Keys.Down) "Restore window height" "还原窗口高度"
+                    win (Keys.Shift ||| Keys.Enter) "Full screen in UWP apps" "UWP 应用全屏"
+                    true,(Keys.Shift ||| Keys.Left),moveMonitorLeft
+                    true,(Keys.Shift ||| Keys.Right),moveMonitorRight
+                    win (Keys.Shift ||| Keys.M) "Restore minimized windows" "还原已最小化的窗口"
+                    win (Keys.Shift ||| Keys.R) "Record a screen region" "录制屏幕区域"
+                    win (Keys.Shift ||| Keys.T) "Extract text with Snipping Tool" "使用截图工具提取文字"
+                    win (Keys.Shift ||| Keys.Space) "Previous keyboard layout" "上一个键盘布局"
+                    win (Keys.Shift ||| Keys.Up) "Stretch window vertically" "垂直拉伸窗口"
+                    win (Keys.Shift ||| Keys.V) "Cycle notifications" "切换通知焦点"
+                    win Keys.Space "Next keyboard layout" "下一个键盘布局"
+                    win Keys.U "Accessibility settings" "辅助功能设置"
+                    true,Keys.Up,maximizeWindow
+                    win Keys.W "Widgets" "小组件"
+                    win Keys.X "Quick Link menu" "开始按钮快捷菜单"
+                    win Keys.Y "Switch input between desktop and Windows Mixed Reality (legacy)" "在桌面和 Windows 混合现实之间切换输入（旧版系统）"
+                    win Keys.Z "Snap layouts (Windows 11)" "贴靠布局（Windows 11）"
+                |]
+                label "Text editing" "文本编辑", [|
+                    key Keys.Back "Delete previous character" "删除前一个字符"
+                    key Keys.Delete "Delete next character" "删除后一个字符"
+                    key (Keys.Control ||| Keys.A) "Select all" "全选"
+                    key (Keys.Control ||| Keys.B) "Bold" "粗体"
+                    key (Keys.Control ||| Keys.I) "Italic" "斜体"
+                    key (Keys.Control ||| Keys.U) "Underline" "下划线"
+                    key (Keys.Control ||| Keys.Back) "Delete previous word" "删除前一个词"
+                    key (Keys.Control ||| Keys.Delete) "Delete next word" "删除后一个词"
+                    key (Keys.Control ||| Keys.Left) "Previous word" "上一个词"
+                    key (Keys.Control ||| Keys.Right) "Next word" "下一个词"
+                    key (Keys.Control ||| Keys.Down) "Next paragraph" "下一段"
+                    key (Keys.Control ||| Keys.Up) "Previous paragraph" "上一段"
+                    key (Keys.Control ||| Keys.Home) "Document start" "文档开头"
+                    key (Keys.Control ||| Keys.End) "Document end" "文档末尾"
+                    key (Keys.Control ||| Keys.F) "Find text" "查找文本"
+                    key (Keys.Control ||| Keys.H) "Replace text" "替换文本"
+                    key (Keys.Control ||| Keys.Shift ||| Keys.V) "Paste plain text" "粘贴为纯文本"
+                    key (Keys.Control ||| Keys.Insert) "Copy selection" "复制所选内容"
+                    key (Keys.Shift ||| Keys.Insert) "Paste clipboard" "粘贴剪贴板内容"
+                    key (Keys.Control ||| Keys.X) "Cut" "剪切"
+                    key (Keys.Control ||| Keys.Y) "Redo" "重做"
+                    key Keys.Down "Next line" "下一行"
+                    key Keys.Up "Previous line" "上一行"
+                    key Keys.Left "Previous character" "前一个字符"
+                    key Keys.Right "Next character" "后一个字符"
+                    key Keys.Home "Line start" "行首"
+                    key Keys.End "Line end" "行尾"
+                    key Keys.PageDown "Page down" "向下翻页"
+                    key Keys.PageUp "Page up" "向上翻页"
+                    key Keys.Tab "Indent to next tab stop" "缩进到下一个制表位"
+                    key (Keys.Control ||| Keys.Shift ||| Keys.Down) "Extend selection forward by paragraph" "向后按段扩展选区"
+                    key (Keys.Control ||| Keys.Shift ||| Keys.Up) "Extend selection backward by paragraph" "向前按段扩展选区"
+                    key (Keys.Control ||| Keys.Shift ||| Keys.End) "Select to document end" "选取至文末"
+                    key (Keys.Control ||| Keys.Shift ||| Keys.Home) "Select to document start" "选取至文首"
+                    key (Keys.Control ||| Keys.Shift ||| Keys.Left) "Select previous word" "选取前一个词"
+                    key (Keys.Control ||| Keys.Shift ||| Keys.Right) "Select next word" "选取后一个词"
+                    key (Keys.Shift ||| Keys.Down) "Extend selection down one line" "向下选取一行"
+                    key (Keys.Shift ||| Keys.Up) "Extend selection up one line" "向上选取一行"
+                    key (Keys.Shift ||| Keys.End) "Select to line end" "选取至行尾"
+                    key (Keys.Shift ||| Keys.Home) "Select to line start" "选取至行首"
+                    key (Keys.Shift ||| Keys.Left) "Select previous character" "选取前一个字符"
+                    key (Keys.Shift ||| Keys.Right) "Select next character" "选取后一个字符"
+                    key (Keys.Shift ||| Keys.PageDown) "Extend selection down one page" "向下选取一页"
+                    key (Keys.Shift ||| Keys.PageUp) "Extend selection up one page" "向上选取一页"
+                |]
+                label "File Explorer" "文件资源管理器", [|
+                    key (Keys.Alt ||| Keys.D) "Focus address bar" "聚焦地址栏"
+                    key (Keys.Control ||| Keys.L) "Focus address bar" "聚焦地址栏"
+                    key (Keys.Alt ||| Keys.Enter) "Item properties" "项目属性"
+                    key (Keys.Alt ||| Keys.Left) "Previous folder in history" "返回浏览过的文件夹"
+                    key Keys.Back "Previous folder in history" "返回浏览过的文件夹"
+                    key (Keys.Alt ||| Keys.Right) "Next folder in history" "前进到浏览过的文件夹"
+                    key (Keys.Alt ||| Keys.Up) "Parent folder" "上级文件夹"
+                    key (Keys.Alt ||| Keys.P) "Show or hide preview pane" "显示或隐藏预览窗格"
+                    key (Keys.Alt ||| Keys.Shift ||| Keys.P) "Show or hide details pane" "显示或隐藏详细信息窗格"
+                    key (Keys.Control ||| Keys.D) "Move item to Recycle Bin" "移入回收站"
+                    key Keys.Delete "Move item to Recycle Bin" "移入回收站"
+                    key (Keys.Shift ||| Keys.Delete) "Delete selected item without using Recycle Bin" "删除所选项目，跳过回收站"
+                    key (Keys.Control ||| Keys.E) "Focus file search box" "聚焦文件搜索框"
+                    key (Keys.Control ||| Keys.F) "Focus file search box" "聚焦文件搜索框"
+                    key Keys.F3 "Search files" "搜索文件"
+                    key (Keys.Control ||| Keys.N) "New Explorer window" "新建资源管理器窗口"
+                    key (Keys.Control ||| Keys.Add) "Fit column widths (numpad)" "自动调整列宽（小键盘）"
+                    key (Keys.Control ||| Keys.Shift ||| Keys.E) "Expand folders in navigation pane" "展开导航窗格中的文件夹"
+                    key (Keys.Control ||| Keys.Shift ||| Keys.N) "New folder" "新建文件夹"
+                    key (Keys.Control ||| Keys.Shift ||| Keys.Tab) "Previous tab" "上一个标签页"
+                    key (Keys.Control ||| Keys.T) "New tab" "新建标签页"
+                    key (Keys.Control ||| Keys.W) "Close current tab (last tab closes window)" "关闭当前标签页（最后一页会关闭窗口）"
+                    key (Keys.Control ||| Keys.Tab) "Next tab" "下一个标签页"
+                    key Keys.End "Go to bottom of file list" "转到文件列表底部"
+                    key Keys.Home "Go to top of file list" "转到文件列表顶部"
+                    key Keys.F2 "Rename item" "重命名项目"
+                    key Keys.F4 "Activate address bar to edit path" "激活地址栏以编辑路径"
+                    key Keys.F5 "Refresh folder" "刷新文件夹"
+                    key Keys.F6 "Cycle Explorer panes" "切换资源管理器窗格"
+                    key Keys.F11 "Toggle full screen" "切换全屏"
+                    key Keys.Left "Collapse folder or select parent" "折叠文件夹或选择上级"
+                    key Keys.Right "Expand folder or select child" "展开文件夹或选择子项"
+                    for direction in [Keys.Left; Keys.Right; Keys.Up; Keys.Down] do
+                        key (Keys.Shift ||| direction) "Extend file selection" "扩展文件选择"
+                    for direction in [Keys.Left; Keys.Right; Keys.Up; Keys.Down] do
+                        key (Keys.Control ||| direction) "Move focus without changing selection" "移动焦点并保留选择"
+                    key (Keys.Shift ||| Keys.F10) "Item context menu" "项目右键菜单"
+                    key Keys.Multiply "Expand all subfolders (numpad)" "展开所有子文件夹（小键盘）"
+                    key Keys.Add "Expand folder (numpad)" "展开文件夹（小键盘）"
+                    key Keys.Subtract "Collapse folder (numpad)" "折叠文件夹（小键盘）"
+                    for number in 1..9 do
+                        key (Keys.Control ||| enum<Keys>(int Keys.D0 + number)) ($"Switch to tab {number}") ($"切换到标签页 {number}")
+                    for number in 1..9 do
+                        key (Keys.Control ||| Keys.Shift ||| enum<Keys>(int Keys.D0 + number)) ($"Use folder view {number}") ($"使用文件夹视图 {number}")
+                |]
+                label "Virtual desktops" "虚拟桌面", [|
+                    win (Keys.Control ||| Keys.D) "New virtual desktop" "新建虚拟桌面"
+                    win (Keys.Control ||| Keys.Right) "Next virtual desktop" "下一个虚拟桌面"
+                    win (Keys.Control ||| Keys.Left) "Previous virtual desktop" "上一个虚拟桌面"
+                    win (Keys.Control ||| Keys.F4) "Close current desktop" "关闭当前虚拟桌面"
+                |]
+                label "Taskbar" "任务栏", [|
+                    win Keys.B "Focus first notification area icon" "聚焦通知区域的第一个图标"
+                    win Keys.T "Focus next app on taskbar" "将焦点移到下一个任务栏应用"
+                    win (Keys.Shift ||| Keys.T) "Focus previous taskbar app during taskbar navigation" "在任务栏导航时将焦点移到上一个应用"
+                    win (Keys.Alt ||| Keys.Enter) "Open taskbar settings when a taskbar item has focus" "任务栏项目有焦点时打开任务栏设置"
+                    for direction in [Keys.Left; Keys.Right; Keys.Up; Keys.Down] do
+                        key (Keys.Alt ||| Keys.Shift ||| direction) "Move focused taskbar icon" "移动所选任务栏图标"
+                    for number in 1..10 do
+                        win (enum<Keys>(int Keys.D0 + number % 10)) ($"Open or switch to taskbar app {number}") ($"打开或切换到任务栏第 {number} 个应用")
+                    for number in 1..10 do
+                        win (Keys.Shift ||| enum<Keys>(int Keys.D0 + number % 10)) ($"Start another instance of taskbar app {number}") ($"再启动一次任务栏第 {number} 个应用")
+                    for number in 1..10 do
+                        win (Keys.Control ||| enum<Keys>(int Keys.D0 + number % 10)) ($"Last active window of taskbar app {number}") ($"切换到任务栏第 {number} 个应用上次使用的窗口")
+                    for number in 1..10 do
+                        win (Keys.Alt ||| enum<Keys>(int Keys.D0 + number % 10)) ($"Jump list for taskbar app {number}") ($"打开任务栏第 {number} 个应用的跳转列表")
+                    for number in 1..10 do
+                        win (Keys.Control ||| Keys.Shift ||| enum<Keys>(int Keys.D0 + number % 10)) ($"Start a new elevated instance of taskbar app {number}") ($"以管理员身份新启动任务栏第 {number} 个应用")
+                |]
+                label "Command Prompt" "命令提示符", [|
+                    key (Keys.Control ||| Keys.C) "Copy selection or send interrupt if nothing is selected" "复制选中文本，无选区时发送中断请求"
+                    key (Keys.Control ||| Keys.Insert) "Copy console selection" "复制控制台选区"
+                    key (Keys.Control ||| Keys.V) "Paste into console" "粘贴到控制台"
+                    key (Keys.Shift ||| Keys.Insert) "Paste into console" "粘贴到控制台"
+                    key (Keys.Control ||| Keys.M) "Enter Mark mode" "进入标记模式"
+                    for direction in [Keys.Left; Keys.Right; Keys.Up; Keys.Down] do
+                        key (Keys.Alt ||| direction) "Block selection in Mark mode" "标记模式下的块选择"
+                    for direction in [Keys.Left; Keys.Right; Keys.Up; Keys.Down] do
+                        key direction "Move console cursor" "移动控制台光标"
+                    key Keys.PageUp "Previous console page" "控制台上一页"
+                    key Keys.PageDown "Next console page" "控制台下一页"
+                    key (Keys.Control ||| Keys.Home) "Buffer start in Mark mode" "标记模式下移到缓冲区开头"
+                    key (Keys.Control ||| Keys.End) "Buffer end in Mark mode" "标记模式下移到缓冲区末尾"
+                    key (Keys.Control ||| Keys.Home) "Delete to line start, scroll to buffer top if line is empty" "删除至行首，空行时滚动到缓冲区顶部"
+                    key (Keys.Control ||| Keys.End) "Delete to line end, return to prompt if line is empty" "删除至行尾，空行时返回提示符"
+                    key (Keys.Control ||| Keys.Up) "Scroll history up" "向上滚动历史输出"
+                    key (Keys.Control ||| Keys.Down) "Scroll history down" "向下滚动历史输出"
+                    win Keys.OemMinus "Insert en dash (Magnifier off)" "插入短破折号（放大镜关闭时）"
+                    win (Keys.Shift ||| Keys.OemMinus) "Insert em dash" "插入长破折号"
+                |]
+                label "Menu navigation" "菜单导航", [|
+                    key Keys.Left "Close submenu" "关闭子菜单"
+                    key Keys.Right "Open submenu" "打开子菜单"
+                |]
+                label "Dialog boxes" "对话框", [|
+                    key Keys.F4 "Expand active list" "展开当前列表"
+                    key (Keys.Control ||| Keys.Tab) "Next tab in dialog" "下一个对话框标签页"
+                    key (Keys.Control ||| Keys.Shift ||| Keys.Tab) "Previous tab in dialog" "上一个对话框标签页"
+                    for number in 1..9 do
+                        key (Keys.Control ||| enum<Keys>(int Keys.D0 + number)) ($"Open dialog tab {number}") ($"打开对话框标签页 {number}")
+                    key Keys.Tab "Next control" "下一个控件"
+                    key (Keys.Shift ||| Keys.Tab) "Previous control" "上一个控件"
+                    key Keys.Space "Toggle focused checkbox" "切换所选复选框"
+                    key Keys.Back "Parent folder in file picker" "文件选择框中的上级文件夹"
+                    for direction in [Keys.Left; Keys.Right; Keys.Up; Keys.Down] do
+                        key direction "Select another radio button in the group" "切换同组的单选项"
+                    for letter in 'A'..'Z' do
+                        key (Keys.Alt ||| enum<Keys>(int letter)) ($"Activate underlined access key {letter}") ($"激活带下划线的访问键 {letter}")
+                |]
+                label "Settings" "设置", [|
+                    for direction in [Keys.Left; Keys.Right; Keys.Up; Keys.Down] do
+                        key direction "Navigate settings" "浏览设置项"
+                    key Keys.Back "Previous settings page" "上一个设置页面"
+                    key Keys.Enter "Activate setting" "激活设置项"
+                    key Keys.Space "Activate setting" "激活设置项"
+                    key (Keys.Shift ||| Keys.Tab) "Previous settings control" "上一个设置控件"
+                    key Keys.Tab "Next settings control" "下一个设置控件"
+                |]
+                label "Windows 10 legacy features" "Windows 10 旧版功能", [|
+                    win Keys.C "Open Cortana (legacy Windows 10)" "打开小娜（旧版 Windows 10）"
+                    win (Keys.Shift ||| Keys.C) "Charms menu" "超级按钮菜单"
+                    win (Keys.Control ||| Keys.V) "Open My People notifications (Shoulder Taps)" "查看任务栏联系人的提醒（旧版人脉功能）"
+                    win Keys.Z "Show commands in a full-screen app" "显示全屏应用中的命令"
+                    for direction in [Keys.Left; Keys.Right; Keys.Up; Keys.Down] do
+                        key (Keys.Alt ||| Keys.Shift ||| direction) "Move Start menu tile" "移动开始菜单磁贴"
+                    for direction in [Keys.Left; Keys.Right; Keys.Up; Keys.Down] do
+                        key (Keys.Control ||| Keys.Shift ||| direction) "Group Start menu tiles" "将开始菜单磁贴组合成文件夹"
+                |]
+            |]
+
+    module WindowsCommands =
+        // TODO(l10n): Windows command presets and search.
+        let private label en zh = { Localization.literal en with zh=zh }
+        let quickAdd = label "Quick add Windows commands" "快速添加 Windows 命令"
+        let find = label "Search names or commands" "搜索名称或命令"
+        let private entry target args en zh = target,args,label en zh
+        let groups =
+            [| label "Apps and files" "应用和文件", [|
+                   entry "calc.exe" "" "Calculator" "计算器"
+                   entry "notepad.exe" "" "Notepad" "记事本"
+                   entry "SnippingTool.exe" "" "Snipping Tool" "截图工具"
+                   entry "mspaint.exe" "" "Paint" "画图"
+                   entry "charmap.exe" "" "Character Map" "字符映射表"
+                   entry "explorer.exe" "" "File Explorer" "文件资源管理器"
+                   entry "explorer.exe" "shell:Downloads" "Downloads" "下载文件夹"
+                   entry "explorer.exe" "shell:RecycleBinFolder" "Recycle Bin" "回收站" |]
+               label "System tools" "系统工具", [|
+                   entry "taskmgr.exe" "" "Task Manager" "任务管理器"
+                   entry "mstsc.exe" "" "Remote Desktop Connection" "远程桌面连接"
+                   entry "control.exe" "" "Control Panel" "控制面板"
+                   entry "eventvwr.exe" "" "Event Viewer" "事件查看器"
+                   entry "sndvol.exe" "" "Volume mixer" "音量合成器"
+                   entry "resmon.exe" "" "Resource Monitor" "资源监视器"
+                   entry "msinfo32.exe" "" "System Information" "系统信息"
+                   entry "magnify.exe" "" "Magnifier" "放大镜"
+                   entry "osk.exe" "" "On-Screen Keyboard" "屏幕键盘" |]
+               label "Windows Settings" "Windows 设置", [|
+                   entry "ms-settings:display" "" "Display settings" "显示设置"
+                   entry "ms-settings:sound" "" "Sound settings" "声音设置"
+                   entry "ms-settings:bluetooth" "" "Bluetooth settings" "蓝牙设置"
+                   entry "ms-settings:network-status" "" "Network and internet settings" "网络和 Internet 设置"
+                   entry "ms-settings:startupapps" "" "Startup apps" "启动应用"
+                   entry "ms-settings:appsfeatures" "" "Installed apps" "已安装的应用"
+                   entry "ms-settings:windowsupdate" "" "Windows Update" "Windows 更新" |]
+               label "Power and session" "电源和会话", [|
+                   entry "shutdown.exe" "/r /t 0" "Restart now" "立即重启"
+                   entry "shutdown.exe" "/r /t 60" "Restart in 60 seconds" "60 秒后重启"
+                   entry "shutdown.exe" "/s /t 0" "Shut down now" "立即关机"
+                   entry "shutdown.exe" "/s /t 60" "Shut down in 60 seconds" "60 秒后关机"
+                   entry "shutdown.exe" "/l" "Sign out" "注销"
+                   entry "shutdown.exe" "/h" "Hibernate" "休眠"
+                   entry "shutdown.exe" "/a" "Cancel pending shutdown or restart" "取消计划的关机或重启" |] |]
+
     /// The Gestures page, its add-gesture dialog and the note by the pointer.
     module MouseGestures =
+        // TODO(l10n)
+        let quickAddShortcut = { (Localization.literal "Quick add Windows shortcuts") with zh="快速添加 Windows 快捷键" }
+        let clipboardHistory = { (Localization.literal "Clipboard history") with zh="剪贴板历史记录" }
+        let windowsSettings = { (Localization.literal "Windows Settings") with zh="Windows 设置" }
+        let runDialog = { (Localization.literal "Run dialog") with zh="运行对话框" }
+        let snapLeft = { (Localization.literal "Snap window left") with zh="向左贴靠窗口" }
+        let snapRight = { (Localization.literal "Snap window right") with zh="向右贴靠窗口" }
+        let paste = { (Localization.literal "Paste") with zh="粘贴" }
+        let undo = { (Localization.literal "Undo") with zh="撤销" }
+        let showDesktop = { (Localization.literal "Show or hide desktop") with zh="显示或隐藏桌面" }
+        let taskManager = { (Localization.literal "Task Manager") with zh="任务管理器" }
+        let taskView = { (Localization.literal "Task view") with zh="任务视图" }
+        // TODO(l10n): freehand gesture recording and recognition.
+        // TODO(l10n): screen gesture entry point and position picker.
+        let edgeOrCorner = { (Localization.literal "Edge or corner") with zh="屏幕边缘或热角"; zhHant="螢幕邊緣或熱角" } // TODO(l10n)
+        let middleClick = { (Localization.literal "Middle click") with zh="中键点击" } // TODO(l10n)
+        let cornerDwell = { (Localization.literal "Hot corner") with zh="屏幕热角" }
+        let pickScreenPosition = { (Localization.literal "Choose a position on the screen outline.") with zh="请在屏幕示意图上选择触发位置。" }
+        let keyPress = { (Localization.literal "Key press") with zh="按键" } // TODO(l10n)
+        let triggerKey = { (Localization.literal "Trigger key or shortcut") with zh="触发按键或组合键" } // TODO(l10n)
+        let needTriggerKey = { (Localization.literal "Record a trigger key first.") with zh="请先录制触发按键。" } // TODO(l10n)
+        let directions = { (Localization.literal "Direction gestures") with zh="方向手势" }
+        let freehand = { (Localization.literal "Freehand gesture") with zh="自由绘制" }
+        let samplesLabel = { (Localization.literal "Gesture samples") with zh="手势样本" }
+        let testGesture = { (Localization.literal "Test gesture") with zh="试画" }
+        let testGestureHeading = { testGesture with zh="测试手势" }
+        let testHint = { (Localization.literal "Draw again to test") with zh="在这里再画一次，测试识别效果" }
+        let drawSample = { (Localization.literal "Hold the mouse button and draw in one stroke") with zh="按住鼠标，一笔画出手势" }
+        let sampleSimilarity percent =
+            { (Localization.literal (sprintf "%d%% similarity to saved drawings" percent)) with zh=sprintf "与已录入画法的相似度 %d%%" percent }
+        let currentGesture = { (Localization.literal "Current gesture") with zh="当前手势" } // TODO(l10n)
+        let trialMatch = { (Localization.literal "Matched the current gesture") with zh="已匹配当前手势" }
+        let trialOther = { (Localization.literal "Matched another gesture") with zh="匹配到其他手势" }
+        let candidateRanking = { (Localization.literal "Candidate gestures by similarity") with zh="候选手势排名（按相似度）" } // TODO(l10n)
+        let lowMatch minimum = { (Localization.literal (sprintf "No match · need at least %d%%" minimum)) with zh=sprintf "未匹配 · 相似度需达 %d%%" minimum } // TODO(l10n)
+        let ambiguousMatch = { (Localization.literal "Two gestures look too similar") with zh="两个手势太像，无法区分" } // TODO(l10n)
+        let trialMiss = { (Localization.literal "No clear match") with zh="未能明确识别" }
+        let saveAsSample = { (Localization.literal "Save as sample") with zh="保存为样本" }
+        let addSample = { (Localization.literal "Add sample") with zh="添加样本" } // TODO(l10n)
+        let removeSample = { (Localization.literal "Remove this drawing") with zh="删除这张画法" }
+        let similarShape = { (Localization.literal "Similar gesture") with zh="相似手势" }
+        let recordedSamples count =
+            if count=1 then { (Localization.literal "Saved sample") with zh="已录入的样本" }
+            else { (Localization.literal (sprintf "Saved samples (%d)" count)) with zh=sprintf "已录入的样本（%d）" count }
+        let validSample = { (Localization.literal "Draw a longer stroke to record a sample.") with zh="请画长一些，再松开鼠标。" }
         let scopes = { en="Applies to"; zh="作用于"; zhHant="套用於";
                        es="Se aplica a";
                        fr="S’applique à";
@@ -10392,22 +10813,22 @@ module Strings =
                        th="เพิ่มแอป";
                        uk="Додати програму";
                        ja="アプリを追加"; ar="إضافة تطبيق"; ko="앱 추가" }
-        let addGesture = { en="Add gesture"; zh="添加手势"; zhHant="新增手勢";
-                           es="Añadir gesto";
-                           fr="Ajouter un geste";
-                           de="Geste hinzufügen";
-                           pt="Adicionar gesto";
-                           it="Aggiungi gesto";
-                           ru="Добавить жест";
-                           hi="जेस्चर जोड़ें";
-                           id="Tambahkan gestur";
-                           vi="Thêm cử chỉ";
-                           tr="Hareket ekle";
-                           pl="Dodaj gest";
-                           nl="Gebaar toevoegen";
-                           th="เพิ่มท่าทาง";
-                           uk="Додати жест";
-                           ja="ジェスチャーを追加"; ar="إضافة إيماءة"; ko="제스처 추가" }
+        let addAction = { en="Add action"; zh="添加动作"; zhHant="新增動作";
+                           es="Añadir acción";
+                           fr="Ajouter une action";
+                           de="Aktion hinzufügen";
+                           pt="Adicionar ação";
+                           it="Aggiungi azione";
+                           ru="Добавить действие";
+                           hi="कार्रवाई जोड़ें";
+                           id="Tambahkan tindakan";
+                           vi="Thêm hành động";
+                           tr="Eylem ekle";
+                           pl="Dodaj akcję";
+                           nl="Actie toevoegen";
+                           th="เพิ่มการกระทำ";
+                           uk="Додати дію";
+                           ja="アクションを追加"; ar="إضافة إجراء"; ko="동작 추가" }
         /// The link under the tiles that puts out the box to draw a gesture in, and away again.
         let drawInstead = { en="Draw it with the mouse"; zh="用鼠标画出手势"; zhHant="用滑鼠畫出手勢";
                             es="Dibújalo con el ratón";
@@ -10442,22 +10863,22 @@ module Strings =
                             uk="Сховати область малювання";
                             ja="描画エリアを閉じる"; ar="إخفاء مربع الرسم"; ko="그리기 영역 숨기기" }
         /// The dialog's title when a gesture of the list is opened in it, filled in.
-        let editGesture = { en="Edit gesture"; zh="编辑手势"; zhHant="編輯手勢";
-                            es="Editar gesto";
-                            fr="Modifier le geste";
-                            de="Geste bearbeiten";
-                            pt="Editar gesto";
-                            it="Modifica gesto";
-                            ru="Изменить жест";
-                            hi="जेस्चर संपादित करें";
-                            id="Edit gestur";
-                            vi="Chỉnh sửa cử chỉ";
-                            tr="Hareketi düzenle";
-                            pl="Edytuj gest";
-                            nl="Gebaar bewerken";
-                            th="แก้ไขท่าทาง";
-                            uk="Редагувати жест";
-                            ja="ジェスチャーを編集"; ar="تعديل الإيماءة"; ko="제스처 편집" }
+        let editAction = { en="Edit action"; zh="编辑动作"; zhHant="編輯動作";
+                            es="Editar acción";
+                            fr="Modifier l’action";
+                            de="Aktion bearbeiten";
+                            pt="Editar ação";
+                            it="Modifica azione";
+                            ru="Изменить действие";
+                            hi="कार्रवाई संपादित करें";
+                            id="Edit tindakan";
+                            vi="Chỉnh sửa hành động";
+                            tr="Eylemi düzenle";
+                            pl="Edytuj akcję";
+                            nl="Actie bewerken";
+                            th="แก้ไขการกระทำ";
+                            uk="Редагувати дію";
+                            ja="アクションを編集"; ar="تعديل الإجراء"; ko="동작 편집" }
         let gesture = { en="Gesture"; zh="手势"; zhHant="手勢";
                         es="Gesto";
                         fr="Geste";
@@ -10522,6 +10943,14 @@ module Strings =
                             th="คำสั่ง";
                             uk="Команда";
                             ja="コマンド"; ar="أمر"; ko="명령" }
+        let shortcutSequence =
+            { en="Shortcuts (up to 3 in sequence)"; zh="快捷键（最多可连续录入 3 组）"; zhHant="快速鍵（最多可連續錄入 3 組）"
+              es="Atajos (hasta 3 en secuencia)"; fr="Raccourcis (jusqu’à 3 à la suite)"; de="Tastenkürzel (bis zu 3 in Folge)"
+              pt="Atalhos (até 3 em sequência)"; it="Scorciatoie (fino a 3 in sequenza)"; ru="Сочетания клавиш (до 3 подряд)"
+              hi="शॉर्टकट (क्रम से अधिकतम 3)"; id="Pintasan (hingga 3 secara berurutan)"; vi="Phím tắt (tối đa 3 tổ hợp liên tiếp)"
+              tr="Kısayollar (art arda en fazla 3)"; pl="Skróty (do 3 kolejno)"; nl="Sneltoetsen (maximaal 3 achter elkaar)"
+              th="แป้นพิมพ์ลัด (สูงสุด 3 ชุดตามลำดับ)"; uk="Сполучення клавіш (до 3 поспіль)"
+              ja="ショートカット（連続で最大3組）"; ar="الاختصارات (حتى 3 بالتتابع)"; ko="단축키 (최대 3개 연속)" }
         let keysKind = { en="Shortcut"; zh="快捷键"; zhHant="快速鍵";
                          es="Atajo de teclado";
                          fr="Raccourci clavier";
@@ -10538,6 +10967,8 @@ module Strings =
                          th="แป้นพิมพ์ลัด";
                          uk="Сполучення клавіш";
                          ja="ショートカット"; ar="اختصار"; ko="단축키" }
+        // TODO(l10n)
+        let runKind = { (Localization.literal "Program") with zh="程序"; ja="プログラム"; ar="برنامج"; ko="프로그램" }
         let overridesEverywhere arrows (action:string) =
             { en=sprintf "Overrides %s for all apps: %s" arrows action; zh=sprintf "覆盖了全局的 %s：%s" arrows action
               zhHant=sprintf "覆寫所有應用程式的 %s：%s" arrows action;
@@ -10636,6 +11067,26 @@ module Strings =
                        th="กดปุ่มขวาที่วงกลม แล้วปล่อยที่ลูกศร";
                        uk="Натисніть праву кнопку на колі й відпустіть на стрілці";
                        ja="円で右ボタンを押し、矢印で離します"; ar="اضغط الزر الأيمن عند الدائرة وحرّره عند السهم"; ko="원에서 오른쪽 버튼을 누르고 화살표에서 놓으세요" }
+        let targetWindow = { en="The gesture targets the window where you press the right button, even if you drag across windows."
+                             zh="按下右键时，鼠标所在的窗口就是目标窗口。拖到其他窗口也不会改变目标。"
+                             zhHant="按下右鍵時，滑鼠所在的視窗就是目標視窗。拖到其他視窗也不會改變目標。"
+                             es="El gesto se aplica a la ventana donde pulsas el botón derecho, aunque arrastres sobre otras ventanas."
+                             fr="Le geste cible la fenêtre où vous appuyez sur le bouton droit, même si vous en traversez une autre."
+                             de="Das Ziel ist das Fenster, in dem du die rechte Maustaste drückst, auch wenn du über andere Fenster ziehst."
+                             pt="O gesto atua na janela onde você pressiona o botão direito, mesmo ao arrastar sobre outras janelas."
+                             it="Il gesto agisce sulla finestra in cui premi il tasto destro, anche se trascini su altre finestre."
+                             ru="Жест действует на окно, в котором вы нажали правую кнопку, даже если указатель перешёл в другое окно."
+                             hi="जेस्चर उसी विंडो पर लागू होता है जहाँ आप दायाँ बटन दबाते हैं, भले ही आप दूसरी विंडो पर खींचें।"
+                             id="Gestur berlaku pada jendela tempat Anda menekan tombol kanan, meski Anda menyeret ke jendela lain."
+                             vi="Cử chỉ áp dụng cho cửa sổ nơi bạn nhấn nút chuột phải, kể cả khi kéo sang cửa sổ khác."
+                             tr="Başka bir pencereye sürükleseniz bile hareket, sağ düğmeye bastığınız pencereye uygulanır."
+                             pl="Gest działa w oknie, w którym naciśniesz prawy przycisk myszy, nawet po przeciągnięciu do innego okna."
+                             nl="Het gebaar geldt voor het venster waarin je de rechtermuisknop indrukt, ook als je naar een ander venster sleept."
+                             th="ท่าทางจะมีผลกับหน้าต่างที่คุณกดปุ่มเมาส์ขวา แม้จะลากไปยังหน้าต่างอื่น"
+                             uk="Жест застосовується до вікна, де ви натиснули праву кнопку миші, навіть якщо перетягнути вказівник в інше вікно."
+                             ja="右ボタンを押したウィンドウが対象です。別のウィンドウまでドラッグしても対象は変わりません。"
+                             ar="تستهدف الإيماءة النافذة التي تضغط فيها زر الفأرة الأيمن، حتى لو سحبت المؤشر إلى نافذة أخرى."
+                             ko="오른쪽 버튼을 누른 창에 제스처가 적용됩니다. 다른 창으로 드래그해도 대상은 그대로입니다." }
         let holdToDrag = { en="Hold still a moment, or hold Shift, Ctrl or Alt, for the app's own right button"; zh="按住不动片刻，或按住 Shift、Ctrl、Alt，右键就交给应用"; zhHant="按住不動片刻，或按住 Shift、Ctrl、Alt，右鍵就交給應用程式";
                            es="Mantén quieto un momento, o mantén pulsada Shift, Ctrl o Alt, para usar el botón derecho de la aplicación";
                            fr="Restez immobile un instant, ou maintenez Shift, Ctrl ou Alt, pour le bouton droit de l’application";
@@ -10735,6 +11186,10 @@ module Strings =
                            th="เริ่มต้นแบบว่าง";
                            uk="Почати з порожнього";
                            ja="空にする"; ar="البدء فارغًا"; ko="빈 상태로 시작" }
+        // TODO(l10n)
+        let noGesturesAdded = { (Localization.literal "No gestures added yet.") with zh="还没有添加手势。" }
+        // TODO(l10n)
+        let appGesturesOff = { (Localization.literal "Gestures are off for this app, including global gestures.") with zh="此应用已关闭手势，包括全局手势。" }
         let noOwnGestures = { en="This app has no gestures of its own; the ones for all apps work here."; zh="这个程序还没有单独的手势，全局手势照常生效。"; zhHant="這個程式還沒有單獨的手勢，全域手勢照常生效。";
                               es="Esta aplicación no tiene gestos propios; aquí funcionan los gestos para todas las aplicaciones.";
                               fr="Cette application n’a pas de gestes propres ; ceux pour toutes les applications fonctionnent ici.";
@@ -11078,6 +11533,10 @@ module Strings =
                      th="ใช้งานอยู่";
                      uk="Використовується";
                      ja="使用中"; ar="مستخدمة"; ko="사용 중" }
+        let replaceAction = { (Localization.literal "Replace action") with zh="替换动作" } // TODO(l10n)
+        let confirmReplacement oldAction newAction =
+            { (Localization.literal (sprintf "Replace “%s” with “%s” at this position?" oldAction newAction)) with
+                zh=sprintf "要将这个位置的“%s”替换为“%s”吗？" oldAction newAction } // TODO(l10n)
         let replaces (action:string) =
             { en=sprintf "replaces “%s”" action; zh=sprintf "将替换“%s”" action
               zhHant=sprintf "將替換「%s」" action;
@@ -11128,6 +11587,26 @@ module Strings =
                          th="ส่งปุ่มลัด";
                          uk="Надіслати сполучення клавіш";
                          ja="ショートカットを送る"; ar="إرسال اختصار"; ko="단축키 보내기" }
+        let runProgram = { en="Run a program or script";
+                           zh="运行程序或脚本";
+                           zhHant="執行程式或指令碼";
+                           ja="プログラムまたはスクリプトを実行";
+                           ar="تشغيل برنامج أو برنامج نصي";
+                           ko="프로그램 또는 스크립트 실행";
+                           es="Ejecutar un programa o script";
+                           fr="Exécuter un programme ou un script";
+                           de="Programm oder Skript ausführen";
+                           pt="Executar um programa ou script";
+                           it="Esegui un programma o uno script";
+                           ru="Запустить программу или скрипт";
+                           hi="प्रोग्राम या स्क्रिप्ट चलाएँ";
+                           id="Jalankan program atau skrip";
+                           vi="Chạy chương trình hoặc tập lệnh";
+                           tr="Program veya betik çalıştır";
+                           pl="Uruchom program lub skrypt";
+                           nl="Programma of script uitvoeren";
+                           th="เรียกใช้โปรแกรมหรือสคริปต์";
+                           uk="Запустити програму або скрипт" }
         let chooseCommand = { en="Choose a command…"; zh="选择命令…"; zhHant="選擇命令…";
                               es="Elegir un comando…";
                               fr="Choisir une commande…";
@@ -11144,6 +11623,42 @@ module Strings =
                               th="เลือกคำสั่ง…";
                               uk="Виберіть команду…";
                               ja="コマンドを選択…"; ar="اختر أمرًا…"; ko="명령 선택…" }
+        let programTarget = { en="Program, script or link";
+                              zh="程序、脚本或链接";
+                              zhHant="程式、指令碼或連結";
+                              ja="プログラム、スクリプト、またはリンク";
+                              ar="برنامج أو برنامج نصي أو رابط";
+                              ko="프로그램, 스크립트 또는 링크";
+                              es="Programa, script o enlace";
+                              fr="Programme, script ou lien";
+                              de="Programm, Skript oder Link";
+                              pt="Programa, script ou link";
+                              it="Programma, script o collegamento";
+                              ru="Программа, скрипт или ссылка";
+                              hi="प्रोग्राम, स्क्रिप्ट या लिंक";
+                              id="Program, skrip, atau tautan";
+                              vi="Chương trình, tập lệnh hoặc liên kết";
+                              tr="Program, betik veya bağlantı";
+                              pl="Program, skrypt lub odnośnik";
+                              nl="Programma, script of link";
+                              th="โปรแกรม สคริปต์ หรือลิงก์";
+                              uk="Програма, скрипт або посилання" }
+        // TODO(l10n)
+        let programArgs = { (Localization.literal "Arguments (optional)") with zh="参数（可选）"; ja="引数 (省略可)"; ar="المعاملات (اختياري)"; ko="인수(선택 사항)" }
+        // TODO(l10n)
+        let runHidden = { (Localization.literal "Hide startup window") with zh="隐藏启动窗口"; ja="非表示で実行"; ar="تشغيل في الخلفية"; ko="숨겨서 실행" }
+        // TODO(l10n): translate the startup-window hint.
+        let runHiddenHelp = { (Localization.literal "Use this for background scripts to hide their console window. Leave it off for apps you want to see and interact with.") with
+                                zh="运行后台脚本时可开启，避免弹出命令行窗口。需要显示窗口并操作的应用请保持关闭。" }
+        // TODO(l10n)
+        // TODO(l10n)
+        let chooseApp = { (Localization.literal "Choose app") with zh="选择应用"; zhHant="選擇應用程式" }
+        let browseFile = { (Localization.literal "Browse file…") with zh="浏览文件…"; zhHant="瀏覽檔案…" }
+        let noInstalledApps = { (Localization.literal "No apps found. Use Browse file… to choose a file.") with zh="没有找到应用，请使用「浏览文件…」选择文件。" }
+        // TODO(l10n)
+        let chooseProgram = { (Localization.literal "Choose a program") with zh="选择程序"; ja="プログラムを選択"; ar="اختر برنامجًا"; ko="프로그램 선택" }
+        // TODO(l10n)
+        let executableFiles = { (Localization.literal "Programs (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|All files (*.*)|*.*") with zh="程序 (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|所有文件 (*.*)|*.*"; ja="プログラム (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|すべてのファイル (*.*)|*.*"; ar="البرامج (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|كل الملفات (*.*)|*.*"; ko="프로그램 (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|모든 파일 (*.*)|*.*" }
         let name = { en="Name (optional)"; zh="名称（可选）"; zhHant="名稱（可選）";
                      es="Nombre (opcional)";
                      fr="Nom (facultatif)";
@@ -11176,22 +11691,22 @@ module Strings =
                     th="เพิ่ม";
                     uk="Додати";
                     ja="追加"; ar="إضافة"; ko="추가" }
-        let needGesture = { en="Pick a gesture above, or draw one in the box."; zh="先在上面选一个手势，或者在框里划一个。"; zhHant="先在上面選一個手勢，或在框裡畫一個。";
-                            es="Elige un gesto arriba o dibuja uno en el recuadro.";
-                            fr="Choisissez un geste ci-dessus ou dessinez-en un dans le cadre.";
-                            de="Wählen Sie oben eine Geste aus oder zeichnen Sie eine in das Feld.";
-                            pt="Escolha um gesto acima ou desenhe um na caixa.";
-                            it="Scegli un gesto qui sopra oppure disegnane uno nel riquadro.";
-                            ru="Выберите жест выше или нарисуйте его в поле.";
-                            hi="ऊपर से कोई जेस्चर चुनें या बॉक्स में एक बनाएँ।";
-                            id="Pilih gestur di atas, atau gambar satu di dalam kotak.";
-                            vi="Chọn một cử chỉ ở trên hoặc vẽ một cử chỉ vào ô.";
-                            tr="Yukarıdan bir hareket seçin veya kutunun içine bir hareket çizin.";
-                            pl="Wybierz gest powyżej lub narysuj go w polu.";
-                            nl="Kies hierboven een gebaar of teken er een in het vak.";
-                            th="เลือกท่าทางด้านบน หรือวาดท่าทางลงในกล่อง";
-                            uk="Виберіть жест вище або намалюйте його в полі.";
-                            ja="上でジェスチャーを選ぶか、枠内に描いてください。"; ar="اختر إيماءة أعلاه، أو ارسم واحدة داخل المربع."; ko="위에서 제스처를 선택하거나 상자에 그리세요." }
+        let needGesture = { en="Pick a gesture above."; zh="先在上面选一个手势。"; zhHant="先在上面選一個手勢。";
+                            es="Elige un gesto arriba.";
+                            fr="Choisissez un geste ci-dessus.";
+                            de="Wählen Sie oben eine Geste aus.";
+                            pt="Escolha um gesto acima.";
+                            it="Scegli un gesto qui sopra.";
+                            ru="Выберите жест выше.";
+                            hi="ऊपर से कोई जेस्चर चुनें।";
+                            id="Pilih gestur di atas.";
+                            vi="Chọn một cử chỉ ở trên.";
+                            tr="Yukarıdan bir hareket seçin.";
+                            pl="Wybierz gest powyżej.";
+                            nl="Kies hierboven een gebaar.";
+                            th="เลือกท่าทางด้านบน";
+                            uk="Виберіть жест вище.";
+                            ja="上のジェスチャーを選んでください。"; ar="اختر إيماءة أعلاه."; ko="위에서 제스처를 선택하세요." }
         let needCommand = { en="Choose the command to run."; zh="选择要执行的命令。"; zhHant="選擇要執行的命令。";
                             es="Elige el comando que deseas ejecutar.";
                             fr="Choisissez la commande à exécuter.";
@@ -11224,6 +11739,46 @@ module Strings =
                          th="คลิกที่กล่องปุ่มลัดแล้วกดปุ่มที่ต้องการส่ง";
                          uk="Натисніть поле сполучення клавіш і натисніть потрібні клавіші.";
                          ja="ショートカット欄をクリックして、送るキーを押してください。"; ar="انقر مربع الاختصار واضغط المفاتيح المطلوب إرسالها."; ko="단축키 상자를 클릭하고 보낼 키를 누르세요." }
+        // TODO(l10n)
+        let needTarget = { (Localization.literal "Enter a program path, script or command to run.") with zh="请输入要运行的程序路径、脚本或命令。"; ja="実行するプログラムのパス、スクリプト、またはコマンドを入力してください。"; ar="أدخل مسار برنامج أو سكربت أو أمر لتشغيله."; ko="실행할 프로그램 경로, 스크립트 또는 명령을 입력하세요." }
+        // Edge scroll & screen corners.
+        // TODO(l10n)
+        let edgeTop = { (Localization.literal "Top edge") with zh="屏幕上边缘"; ja="画面の上端"; ar="الحافة العلوية"; ko="위쪽 가장자리" }
+        // TODO(l10n)
+        let edgeBottom = { (Localization.literal "Bottom edge") with zh="屏幕下边缘"; ja="画面の下端"; ar="الحافة السفلية"; ko="아래쪽 가장자리" }
+        // TODO(l10n)
+        let edgeLeft = { (Localization.literal "Left edge") with zh="屏幕左边缘"; ja="画面の左端"; ar="الحافة اليسرى"; ko="왼쪽 가장자리" }
+        // TODO(l10n)
+        let edgeRight = { (Localization.literal "Right edge") with zh="屏幕右边缘"; ja="画面の右端"; ar="الحافة اليمنى"; ko="오른쪽 가장자리" }
+        // TODO(l10n)
+        let scrollUp = { (Localization.literal "Scroll up") with zh="向上滚"; ja="上スクロール"; ar="تمرير لأعلى"; ko="위로 스크롤" }
+        // TODO(l10n)
+        let scrollDown = { (Localization.literal "Scroll down") with zh="向下滚"; ja="下スクロール"; ar="تمرير لأسفل"; ko="아래로 스크롤" }
+        // TODO(l10n)
+        let cornerTopLeft = { (Localization.literal "Top-left corner") with zh="左上角"; ja="左上隅"; ar="الزاوية العلوية اليسرى"; ko="왼쪽 위 모서리" }
+        // TODO(l10n)
+        let cornerTopRight = { (Localization.literal "Top-right corner") with zh="右上角"; ja="右上隅"; ar="الزاوية العلوية اليمنى"; ko="오른쪽 위 모서리" }
+        // TODO(l10n)
+        let cornerBottomLeft = { (Localization.literal "Bottom-left corner") with zh="左下角"; ja="左下隅"; ar="الزاوية السفلية اليسرى"; ko="왼쪽 아래 모서리" }
+        // TODO(l10n)
+        let cornerBottomRight = { (Localization.literal "Bottom-right corner") with zh="右下角"; ja="右下隅"; ar="الزاوية السفلية اليمنى"; ko="오른쪽 아래 모서리" }
+        // TODO(l10n)
+        let chooseAction = { (Localization.literal "Choose an action") with zh="请选择动作"; zhHant="請選擇動作"; ja="動作を選択"; ar="اختر إجراءً"; ko="동작 선택" }
+        // TODO(l10n)
+        let noAction = { (Localization.literal "None") with zh="无"; ja="なし"; ar="لا شيء"; ko="없음" }
+        // TODO(l10n)
+        let deleteBinding = { (Localization.literal "Delete binding") with zh="删除绑定" } // TODO(l10n)
+        let removeAction = { (Localization.literal "Remove action") with zh="移除动作"; ja="動作を削除"; ar="إزالة الإجراء"; ko="동작 제거" }
+        // TODO(l10n)
+        let customCommandsHeading = { (Localization.literal "Custom programs and commands") with zh="自定义程序与命令"; ja="カスタムプログラムとコマンド"; ar="برامج وأوامر مخصصة"; ko="사용자 지정 프로그램 및 명령" }
+        // TODO(l10n)
+        let customCommandsNote = { (Localization.literal "Launch apps, scripts or system tools with a shortcut, the command palette or a gesture.") with zh="通过快捷键、命令面板或鼠标手势直接启动常用程序、脚本或系统工具。"; ja="ショートカット、コマンドパレット、ジェスチャーからアプリやスクリプトを起動します。"; ar="شغّل التطبيقات أو السكربتات أو أدوات النظام عبر اختصار أو لوحة الأوامر أو إيماءة."; ko="단축키, 명령 팔레트 또는 제스처로 앱, 스크립트, 시스템 도구를 실행합니다." }
+        // TODO(l10n)
+        let addCustomCommand = { (Localization.literal "Add program or command") with zh="添加程序或命令"; ja="プログラムまたはコマンドを追加"; ar="إضافة برنامج أو أمر"; ko="프로그램 또는 명령 추가" }
+        // TODO(l10n)
+        let editCustomCommand = { (Localization.literal "Edit program or command") with zh="编辑程序或命令"; ja="プログラムまたはコマンドを編集"; ar="تعديل برنامج أو أمر"; ko="프로그램 또는 명령 편집" }
+        // TODO(l10n)
+        let customCommandsEmpty = { (Localization.literal "No custom programs or commands yet.") with zh="还没有自定义程序或命令。"; ja="カスタムプログラムやコマンドはまだありません。"; ar="لا توجد برامج أو أوامر مخصصة بعد."; ko="아직 사용자 지정 프로그램이나 명령이 없습니다." }
 
     module AppRules =
         let addApplication ={ en="Add application"; zh="添加应用"; zhHant="新增應用程式";

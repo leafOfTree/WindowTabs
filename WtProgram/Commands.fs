@@ -183,9 +183,11 @@ module SettingRows =
         | _ when item.id="number-shortcut" || runsInPlace.Contains item.id -> false
         | Shortcut _ | Toggle _ -> false
         | _ -> true
+    let available (item:SettingDefinition) = item.id<>"freehandSimilarity" || MouseGestureRules.freehandActive()
     /// Choosing the row: what is listed, asked for or opened.
     let run (item:SettingDefinition) : CommandOutcome =
         match item.binding with
+        | _ when not (available item) -> Stay
         | _ when item.id="switch-tabs-by-number" ->
             let now = numberKeysNow()
             let options = numberKeyOptions()
@@ -241,6 +243,43 @@ module Commands =
     let private choosing id text category enabled (options:IntPtr -> CommandChoice list) =
         { id=id; text=text; category=category; scope=categoryScope category; shortcut=Some id; listed=true; enabled=enabled; current=(fun _ -> ""); state=(fun _ -> None); chooses=true; run=fun hwnd -> Choose(options hwnd) }
     let private choice label detail action = { label=label; detail=detail; swatch=None; windows=[]; run=(fun () -> action(); Done); preview=None; undo=None; concealed=true }
+    /// What an edge or corner can be set to from the palette, and how an action is said: filled
+    /// in once the commands are all known, as the list offers them.
+    let private triggerTargets : (unit -> (string * GestureAction) list) ref = ref (fun () -> [])
+    let private triggerText : (GestureAction -> string) ref = ref (fun _ -> "")
+    let private triggersNow() = Services.settings.getValue "mouseTriggers" :?> MouseTriggerTable
+    let private both (a:LocalizedText) (b:LocalizedText) =
+        let join (x:string) (y:string) = x+" · "+y
+        { en=join a.en b.en; zh=join a.zh b.zh; ja=join a.ja b.ja; ar=join a.ar b.ar; ko=join a.ko b.ko
+          zhHant=join a.zhHant b.zhHant; es=join a.es b.es; fr=join a.fr b.fr; de=join a.de b.de; pt=join a.pt b.pt
+          it=join a.it b.it; ru=join a.ru b.ru; hi=join a.hi b.hi; id=join a.id b.id; vi=join a.vi b.vi
+          tr=join a.tr b.tr; pl=join a.pl b.pl; nl=join a.nl b.nl; th=join a.th b.th; uk=join a.uk b.uk }
+    /// Each edge input, then each corner: its id, its name, what it holds and how
+    /// to set it, as the Mouse Gestures page has them.
+    let screenTriggerSettings =
+        let edges =
+            [ EdgeTop,Strings.MouseGestures.edgeTop; EdgeBottom,Strings.MouseGestures.edgeBottom
+              EdgeLeft,Strings.MouseGestures.edgeLeft; EdgeRight,Strings.MouseGestures.edgeRight ]
+        let corners =
+            [ CornerTopLeft,Strings.MouseGestures.cornerTopLeft; CornerTopRight,Strings.MouseGestures.cornerTopRight
+              CornerBottomLeft,Strings.MouseGestures.cornerBottomLeft; CornerBottomRight,Strings.MouseGestures.cornerBottomRight ]
+        [ for edge,name in edges do
+            for input,caption in [ScrollUp,Strings.MouseGestures.scrollUp; ScrollDown,Strings.MouseGestures.scrollDown; MiddleClick,Strings.MouseGestures.middleClick] do
+                let text = { Strings.Settings.screenEdge with caption=both name caption }
+                let slot = EdgeInput(edge,input)
+                yield MouseTriggers.slotId slot,text,slot
+          for corner,name in corners do
+            let text = { Strings.Settings.hotCorners with caption=name }
+            let slot = HotCorner corner
+            yield MouseTriggers.slotId slot,text,slot ]
+    let private triggerOptions title (read:MouseTriggerTable -> GestureAction option) write =
+        let now = read (triggersNow())
+        let save next = Services.settings.setValue("mouseTriggers",box (write (triggersNow()) next))
+        choice (tr Strings.MouseGestures.noAction) (if now.IsNone then "✓" else "") (fun () -> save None)
+        :: [ for label,action in triggerTargets.Value() do
+                 yield choice label (if now=Some action then "✓" else "") (fun () -> save (Some action))
+             yield choice (tr Strings.Common.edit) "" (fun () ->
+                 Services.managerView.editGestureAction title (read (triggersNow())) save) ]
     /// The group's side, alignment and auto-hide mode as last read, and reading them again once a
     /// command has changed one, so the palette shows the value now the next time.
     let private shownChoices hwnd =
@@ -283,6 +322,79 @@ module Commands =
     let private tabColour index =
         Theme.tabColor (Theme.darkBar (ThemeService.currentAppearance().tabNormalBgColor)) (PaletteColor index)
     let private onTab (action:IGroup -> IntPtr -> unit) hwnd = groupOf hwnd |> Option.iter(fun group -> action group hwnd)
+    let private isShellWindow (hwnd:IntPtr) =
+        try List.contains (OS().windowFromHwnd(hwnd).className) ["Shell_TrayWnd";"Shell_SecondaryTrayWnd";"Progman";"WorkerW"] with _ -> true
+    let private canManageWindow (hwnd:IntPtr) = hwnd<>IntPtr.Zero && WinUserApi.IsWindow hwnd && not (isShellWindow hwnd)
+    let private canResizeWindow (hwnd:IntPtr) =
+        canManageWindow hwnd &&
+        ((WinUserApi.GetWindowLong(hwnd,WindowLongFieldOffset.GWL_STYLE).ToInt64() &&& int64 WindowsStyles.WS_THICKFRAME)<>0L)
+    let private canMaximizeWindow (hwnd:IntPtr) =
+        canManageWindow hwnd &&
+        (OS().windowFromHwnd(hwnd).isMaximized ||
+         ((WinUserApi.GetWindowLong(hwnd,WindowLongFieldOffset.GWL_STYLE).ToInt64() &&& int64 WindowsStyles.WS_MAXIMIZEBOX)<>0L))
+    let private windowIdentity hwnd =
+        let mutable pid = 0
+        let tid = WinUserApi.GetWindowThreadProcessId(hwnd,&pid)
+        pid,tid
+    /// Keep restore, move and maximize in order for each HWND, even when its thread is busy.
+    let private placements = WindowPlacementQueue(fun _ place current -> place current)
+    let private placeWindow hwnd place =
+        let identity = windowIdentity hwnd
+        if snd identity<>0 then
+            let owner = obj()
+            placements.claim(owner,hwnd)
+            placements.submit(owner,hwnd,fun current ->
+                let valid() = current() && windowIdentity hwnd=identity
+                try
+                    if valid() then place valid
+                finally placements.release(owner,hwnd))
+
+    /// Places a window so its visible frame (excluding invisible DWM resize borders) matches `target`.
+    let private placeVisible (hwnd:IntPtr) (target:Drawing.Rectangle) =
+        let window = OS().windowFromHwnd hwnd
+        let bounds,visible = window.bounds,window.visibleBounds
+        let padL = max 0 (visible.x-bounds.x)
+        let padT = max 0 (visible.y-bounds.y)
+        let padR = max 0 (bounds.right-visible.right)
+        let padB = max 0 (bounds.bottom-visible.bottom)
+        WinUserApi.SetWindowPos(hwnd,IntPtr.Zero,target.X-padL,target.Y-padT,target.Width+padL+padR,target.Height+padT+padB,
+            SetWindowPosFlags.SWP_NOZORDER ||| SetWindowPosFlags.SWP_NOACTIVATE) |> ignore
+    let private snapWindowHalf (rightHalf:bool) (hwnd:IntPtr) =
+        if canResizeWindow hwnd then
+            let area = System.Windows.Forms.Screen.FromHandle(hwnd).WorkingArea
+            let leftWidth = area.Width / 2
+            let target =
+                if rightHalf then Drawing.Rectangle(area.Left+leftWidth,area.Top,area.Width-leftWidth,area.Height)
+                else Drawing.Rectangle(area.Left,area.Top,leftWidth,area.Height)
+            placeWindow hwnd (fun valid ->
+                let window = OS().windowFromHwnd hwnd
+                if window.isMaximized || window.isMinimized then
+                    WinUserApi.ShowWindow(hwnd,ShowWindowCommands.SW_RESTORE) |> ignore
+                if valid() then placeVisible hwnd target)
+    let private moveWindowNextMonitor (hwnd:IntPtr) =
+        let screens = System.Windows.Forms.Screen.AllScreens
+        if canManageWindow hwnd && screens.Length>1 then
+            let window = OS().windowFromHwnd hwnd
+            let current = System.Windows.Forms.Screen.FromHandle(hwnd)
+            let index = screens |> Array.tryFindIndex(fun s -> s.DeviceName=current.DeviceName) |> Option.defaultValue 0
+            let next = screens.[(index+1) % screens.Length]
+            let wasMaximized = window.isMaximized
+            placeWindow hwnd (fun valid ->
+                if wasMaximized || window.isMinimized then
+                    WinUserApi.ShowWindow(hwnd,ShowWindowCommands.SW_RESTORE) |> ignore
+                let visible = window.visibleBounds
+                // After SW_RESTORE, a window maximized on another monitor returns to its restore monitor:
+                // compute the relative offset against the screen `visible` actually sits on now.
+                let src = (System.Windows.Forms.Screen.FromRectangle(Drawing.Rectangle(visible.x,visible.y,max 1 visible.width,max 1 visible.height))).WorkingArea
+                let dst = next.WorkingArea
+                let w = min visible.width dst.Width
+                let h = min visible.height dst.Height
+                let x = max dst.Left (min (dst.Right-w) (dst.Left+(visible.x-src.Left)))
+                let y = max dst.Top (min (dst.Bottom-h) (dst.Top+(visible.y-src.Top)))
+                if valid() then placeVisible hwnd (Drawing.Rectangle(x,y,w,h))
+                if wasMaximized && valid() then
+                    WinUserApi.ShowWindow(hwnd,ShowWindowCommands.SW_SHOWMAXIMIZED) |> ignore)
+    let private hasMultipleMonitors hwnd = canManageWindow hwnd && System.Windows.Forms.Screen.AllScreens.Length>1
     let private processPath (hwnd:IntPtr) = try OS().windowFromHwnd(hwnd).pid.processPath with _ -> ""
     let private hasApp hwnd = hwnd<>IntPtr.Zero && processPath hwnd<>""
     /// A group still at work, not one on its way out.
@@ -427,7 +539,13 @@ module Commands =
     let all : Command list = [
         fromCatalog "next-tab" TabCommands hasOtherTabs (onGroup(fun g -> g.switchWindow(true,false)))
         fromCatalog "previous-tab" TabCommands hasOtherTabs (onGroup(fun g -> g.switchWindow(false,false)))
+        for number in 1..9 do
+            let available hwnd = groupOf hwnd |> Option.exists(fun group -> group.windows.count>=number)
+            plain $"switch-to-tab-{number}" (Strings.Commands.switchToTab number) TabCommands available
+                (onGroup(fun group -> group.run(ActivateTabAt(number-1))))
         fromCatalog "last-used-tab" TabCommands hasOtherTabs (onGroup(fun g -> g.switchToLastActive false))
+        plain "switch-group-windows" Strings.Commands.switchGroupWindows TabCommands hasOtherTabs
+            (fun hwnd -> Services.program.switchGroupWindows hwnd)
         // Opened over any window, so their keys are held everywhere.
         { fromCatalog "search-tabs" TabCommands always (fun _ -> Services.program.toggleSearch None) with scope=Everywhere }
         { fromCatalog "switch-groups" TabCommands always (fun _ -> Services.program.toggleSearch (Some GroupScope)) with scope=Everywhere }
@@ -597,6 +715,23 @@ module Commands =
                    if hasGroup hwnd then Some(shownChoices hwnd |> Option.exists(fun shown -> shown.alwaysOnTop))
                    elif WinUserApi.IsWindow hwnd then Some(OS().windowFromHwnd(hwnd).isTopMost)
                    else None }
+        { plain "minimize-window" Strings.Commands.minimizeWindow GroupCommands canManageWindow (fun hwnd ->
+              if canManageWindow hwnd then WinUserApi.PostMessage(hwnd,WindowMessages.WM_SYSCOMMAND,IntPtr(0xF020),IntPtr.Zero) |> ignore)
+          with scope=Everywhere }
+        { plain "maximize-window" Strings.Commands.toggleMaximizeWindow GroupCommands canMaximizeWindow (fun hwnd ->
+              if canMaximizeWindow hwnd then
+                  let cmd = if OS().windowFromHwnd(hwnd).isMaximized then 0xF120 else 0xF030
+                  WinUserApi.PostMessage(hwnd,WindowMessages.WM_SYSCOMMAND,IntPtr(cmd),IntPtr.Zero) |> ignore)
+          with scope=Everywhere }
+        { plain "snap-window-left" Strings.Commands.snapWindowLeft GroupCommands canResizeWindow (snapWindowHalf false)
+          with scope=Everywhere }
+        { plain "snap-window-right" Strings.Commands.snapWindowRight GroupCommands canResizeWindow (snapWindowHalf true)
+          with scope=Everywhere }
+        { plain "move-window-next-monitor" Strings.Commands.moveWindowNextMonitor GroupCommands hasMultipleMonitors moveWindowNextMonitor
+          with scope=Everywhere }
+        { plain "close-window" Strings.Commands.closeWindow GroupCommands canManageWindow (fun hwnd ->
+              if canManageWindow hwnd then OS().windowFromHwnd(hwnd).close())
+          with scope=Everywhere }
         windowBehavior "group-keep-window-sizes" Strings.Commands.keepWindowSizes ToggleKeepWindowSizes
             (fun shown -> shown.keepWindowSizes)
         windowBehavior "group-inactive-off-screen" Strings.Commands.inactiveOffScreen ToggleInactiveOffScreen
@@ -682,18 +817,55 @@ module Commands =
             let asks =
                 item.id="switch-tabs-by-number" || item.id=SettingRows.presetId ||
                 (match item.binding with Choice _ | Number _ | Colour -> true | Text(key,_) -> key="numberLeaderKeys" | _ -> false)
-            { plain (SettingRows.commandId item) item.text SettingsCommands always ignore
+            { plain (SettingRows.commandId item) item.text SettingsCommands (fun _ -> SettingRows.available item) ignore
                 with listed=false; chooses=asks; run=fun _ -> SettingRows.run item }
+        // Each screen edge's scroll and each corner, set from the palette as on the Mouse Gestures
+        // page: to nothing, a command or one of the user's programs.
+        for id,text,slot in screenTriggerSettings do
+            let read table = MouseTriggers.action table slot
+            let write table next = MouseTriggers.setAction table slot next
+            { choosing id text SettingsCommands always (fun _ -> triggerOptions (tr text.caption) read write)
+                with current=fun _ -> match read (triggersNow()) with Some action -> triggerText.Value action | None -> tr Strings.MouseGestures.noAction }
+        plain "open-system-screenshot" Strings.Commands.systemScreenshot AppCommands always (fun _ ->
+            try Diagnostics.Process.Start(Diagnostics.ProcessStartInfo("ms-screenclip:",UseShellExecute=true)) |> ignore
+            with error -> Notice.error (tr Strings.Commands.systemScreenshot.caption) error.Message)
         plain "refresh-windows" Strings.Commands.refreshWindows AppCommands always (fun _ -> Services.program.refresh())
         plain "exit" Strings.Commands.exit AppCommands always (fun _ -> Services.program.shutdown()) ]
     let find id = all |> List.tryFind(fun command -> command.id=id)
-    /// What a mouse gesture does, in words: the command's name, or the key's.
-    let gestureAction (binding:GestureBinding) =
-        match binding.action with
+    /// Starts a program of the user's, from a shortcut, the palette or a gesture, saying why not
+    /// when it cannot.
+    let runProgramWith launch (name:string) (target:string) (args:string) (hidden:bool) =
+        match launch target args hidden with
+        | Result.Ok() -> ()
+        | Result.Error message ->
+            Notice.error (CustomCommands.displayName name target) (message |> Option.defaultWith(fun () -> tr Strings.MouseGestures.needTarget))
+    let runProgram = runProgramWith CustomCommands.tryExecute
+    let runProgramFromShortcut origin = runProgramWith (CustomCommands.tryExecuteFromShortcut origin)
+    /// What a gesture action does, in words: the command's name, the keys', or the program's.
+    let gestureActionText (action:GestureAction) =
+        match action with
         | GestureCommand id -> find id |> Option.map(fun command -> tr command.text.caption) |> Option.defaultValue id
         | GestureKeys(codes,name) -> MouseGesturePresets.keysName codes name
+        | GestureRun(target,_,_,name,_) -> CustomCommands.displayName name target
+    /// What a mouse gesture does, in words: the command's name, the keys', or the program's.
+    let gestureAction (binding:GestureBinding) = gestureActionText binding.action
+    let gestureScoreRows name scores =
+        scores |> List.truncate 2 |> List.mapi(fun index (distance,binding) ->
+            binding,sprintf "%d. %s · %.1f%%" (index+1) (name binding) (100.0 * max 0.0 (1.0-distance)))
+    let gestureSummary name minimum result matched scores =
+        match matched,scores with
+        | Some binding,_ -> name binding
+        | None,(best,_)::_ when not (MouseGestures.meetsSimilarity minimum best) -> tr (Strings.MouseGestures.lowMatch minimum)
+        | None,_::_::_ when result=Unrecognized -> tr Strings.MouseGestures.ambiguousMatch
+        | _ -> tr Strings.MouseGestures.trialMiss
     /// The commands a mouse gesture can run: those listed that run at once, as a key would.
     let forGestures() = all |> List.filter(fun command -> command.listed && not command.chooses)
+    do
+        triggerText.Value <- gestureActionText
+        triggerTargets.Value <- fun () ->
+            [ for command in forGestures() -> tr command.text.caption,GestureCommand command.id
+              for custom in (match Services.tryGet<IProgram>() with Some program -> program.customCommands() | None -> []) ->
+                  CustomCommands.displayName custom.name custom.target,GestureRun(custom.target,custom.args,custom.hidden,custom.name,custom.autofill) ]
     /// What a command is called for the window in front: pinning says which way it goes.
     let textFor (command:Command) (hwnd:IntPtr) =
         if command.id="pin-tab" && PinnedTabs.contains hwnd then Strings.Commands.unpinTab
@@ -751,4 +923,5 @@ module Commands =
         match holderOf Services.program.getHotKey Services.program.setHotKey Services.settings.setHotKey key code with
         | Some holder -> Some holder
         | None when code=0 -> None
-        | None -> Services.program.shortcutHolder code
+        // A program of the user's is not held from itself.
+        | None -> Services.program.shortcutHolder code |> Option.filter(fun holder -> key="" || holder.key<>key)

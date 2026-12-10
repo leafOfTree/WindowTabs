@@ -1262,25 +1262,42 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
         match tabSearchCell.value with
         // The window search, group search and command palette are separate boxes: the key of the
         // one open closes it, another's puts its box up instead.
-        | Some search when (match scope with None -> not search.HasWindows | Some wanted -> search.HasWindows || not (search.HasScope wanted)) ->
+        | Some search when search.FixedGroup.IsSome || (match scope with None -> not search.HasWindows | Some wanted -> search.HasWindows || not (search.HasScope wanted)) ->
             search.Close()
             (this.openPalette(scope) : TabSearchForm).Show()
         | Some search when (match scope with None -> true | Some wanted -> search.Scope=wanted) -> search.Close()
         | Some search -> scope |> Option.iter search.SetScope
         | None -> (this.openPalette(scope) : TabSearchForm).Show()
 
+    member private this.switchGroupWindows(hwnd:IntPtr) =
+        match this.desktop.groups.tryFind(fun group -> group.windows.contains((=)hwnd) && group.windows.count>1) with
+        | Some group ->
+            match tabSearchCell.value with
+            | Some search when search.FixedGroup=Some group.hwnd -> search.Close()
+            | current ->
+                current |> Option.iter(fun search -> search.Close())
+                this.openPalette(Some GroupTabs,groupTarget=(hwnd,group)).Show()
+        | None -> ()
+
     /// The box over the window in front, built but not shown: the window search for no scope,
     /// else Switch groups or the command palette on that scope.
-    member private this.openPalette(scope:PaletteScope option) : TabSearchForm =
-        let active = WinUserApi.GetForegroundWindow()
+    member private this.openPalette(scope:PaletteScope option, ?groupTarget:IntPtr*IGroup) : TabSearchForm =
+        let active = groupTarget |> Option.map fst |> Option.defaultWith WinUserApi.GetForegroundWindow
         let mutable activeGroupId = IntPtr.Zero
         let search =
             match scope with
-            | None ->
+            | None | Some GroupTabs ->
                 let nameOverride hwnd = windowNameOverride.tryFind(hwnd).bind(id)
                 // The desktop keeps each group's windows in tab order.
-                let groups = this.desktop.groups.list |> List.map(fun group -> group.windows.list)
-                let group = this.desktop.foregroundGroup |> Option.map(fun group -> group.windows.list) |> Option.defaultValue []
+                let group,rows =
+                    match groupTarget with
+                    | Some(_,target) ->
+                        let members = target.windows.list
+                        members,TabSearch.groupTabs nameOverride active members
+                    | None ->
+                        let groups = this.desktop.groups.list |> List.map(fun group -> group.windows.list)
+                        let members = this.desktop.foregroundGroup |> Option.map(fun group -> group.windows.list) |> Option.defaultValue []
+                        members,TabSearch.tabs nameOverride active groups
                 // The windows' keys read once for all the rows, and again once one is set.
                 let known : WindowShortcut list option ref = ref None
                 let shortcuts() =
@@ -1328,6 +1345,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                                                  release=(fun () -> replace keys [] |> ignore)
                                                  restore=(fun () -> replace [] keys |> ignore) })
                                            |> Option.orElseWith(fun () -> this.groupShortcutHolder(code))
+                                           |> Option.orElseWith(fun () -> this.customCommandHolder(code))
                                // The row's keys give way to this one, which goes to this window.
                                set=fun code -> replace (landing entry.hwnd) [{ path=path; title=entry.title; code=code },Some entry.hwnd]
                                inList=false }
@@ -1336,11 +1354,13 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                     shortcutOf entry path |> Option.map(fun s -> SettingsShortcut.text s.code) |> Option.defaultValue ""
                 // A window's key finds it, as a command's does in the palette.
                 let entries =
-                    TabSearch.tabs nameOverride active groups |> List.map(fun entry ->
+                    rows |> List.map(fun entry ->
                         match windowShortcutText entry with
                         | "" -> entry
                         | key -> { entry with keys=[key.ToLowerInvariant()] })
                 TabSearchForm(entries,group,settings=(settingsManager :> ISettings),pick=this.activateWindow,
+                              ?fixedGroup=(groupTarget |> Option.map(fun (_,g) -> g.hwnd)),
+                              ?screen=(groupTarget |> Option.map(fun (hwnd,_) -> Screen.FromHandle hwnd)),
                               windowShortcut=windowShortcut,windowShortcutText=windowShortcutText)
             | Some GroupScope ->
                 let snapshots = this.groupSnapshots()
@@ -1395,6 +1415,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                                             release=(fun () -> replace keys [] |> ignore)
                                             restore=(fun () -> replace [] keys |> ignore) })
                                       |> Option.orElseWith(fun () -> this.windowShortcutHolder(code))
+                                      |> Option.orElseWith(fun () -> this.customCommandHolder(code))
                           set=fun code ->
                               replace (replaceable group.groupToken code)
                                       [{ ruleGroupId=defaultArg group.ruleGroupId ""; groupToken=group.groupToken; paths=group.paths; titles=group.titles; label=group.label; code=code },Some group.groupToken]
@@ -1451,6 +1472,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                 | _ -> ()
                 palette
         match scope with
+        | Some GroupTabs -> search.SelectFirst()
         | None ->
             search.Query <- lastWindowQuery
             search.SelectFirst(?preferred=(lastWindowRow |> Option.filter((<>) active)))
@@ -1462,6 +1484,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
             lastPaletteRow |> Option.iter search.ChooseRow
         search.Ended.Add(fun () ->
             match scope with
+            | Some GroupTabs -> ()
             | None ->
                 lastWindowQuery <- search.BaseQuery
                 lastWindowRow <- search.BaseRow
@@ -1560,6 +1583,63 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                 hotKeyManager.register key (shortcut.RegisterHotKeyModifierFlags, shortcut.RegisterHotKeyVirtualKeyCode) (this.runCommand command) |> ignore)
         for shortcut in this.windowShortcuts() do this.registerWindowShortcut shortcut |> ignore
         for shortcut in this.groupShortcuts() do this.registerGroupShortcut shortcut |> ignore
+        for command in this.customCommands() do this.registerCustomCommand command |> ignore
+
+    member private this.customCommands() : CustomCommand list = CustomCommands.read (Services.settings.root.["customCommands"])
+
+    member private this.runCustomCommand(command:CustomCommand) =
+        Commands.runProgramFromShortcut (GestureTargets.foreground()) command.name command.target command.args command.hidden
+
+    member private this.registerCustomCommand(command:CustomCommand) =
+        let key = CustomCommands.key command
+        if command.code=0 then
+            hotKeyManager.unregister key
+            true
+        else
+            let chord = HotKeyShortcut(HotKeyControlCode=int16 command.code)
+            // Looked up when pressed: a key kept from an earlier registration runs what is saved now.
+            hotKeyManager.register key (chord.RegisterHotKeyModifierFlags,chord.RegisterHotKeyVirtualKeyCode) (fun () ->
+                this.customCommands() |> List.tryFind(fun other -> other.id=command.id) |> Option.iter this.runCustomCommand)
+
+    member private this.saveCustomCommand(command:CustomCommand) =
+        let existing = this.customCommands()
+        let previous = existing |> List.tryFind(fun other -> other.id=command.id)
+        let displaced =
+            if command.code=0 then []
+            else existing |> List.filter(fun other -> other.id<>command.id && other.code=command.code)
+        for other in displaced do hotKeyManager.unregister (CustomCommands.key other)
+        previous |> Option.iter(fun old -> if old.code<>command.code then hotKeyManager.unregister (CustomCommands.key old))
+        let write() =
+            let root = Services.settings.root
+            root.["customCommands"] <- CustomCommands.write (CustomCommands.upsert existing command)
+            Services.settings.root <- root
+            settingsManager.announce "customCommands"
+        // The same key it already had, that another program still holds: what else changed is
+        // kept all the same, the key staying as it was at start.
+        let keepsKey = previous |> Option.exists(fun old -> old.code=command.code)
+        if this.registerCustomCommand command || keepsKey then
+            write()
+            true
+        else
+            previous |> Option.iter(fun old -> this.registerCustomCommand old |> ignore)
+            for other in displaced do this.registerCustomCommand other |> ignore
+            false
+
+    /// The program of the user's holding `code`, giving up only that key.
+    member private this.customCommandHolder(code:int) : ShortcutHolder option =
+        this.customCommands() |> List.tryFind(fun other -> other.code=code)
+        |> Option.map(fun other ->
+            { name=CustomCommands.displayName other.name other.target; key=CustomCommands.key other
+              release=(fun () -> this.saveCustomCommand { other with code=0 } |> ignore)
+              restore=(fun () -> this.saveCustomCommand other |> ignore) })
+
+    member private this.deleteCustomCommand(id:string) =
+        let existing = this.customCommands()
+        existing |> List.tryFind(fun other -> other.id=id) |> Option.iter(fun old -> hotKeyManager.unregister (CustomCommands.key old))
+        let root = Services.settings.root
+        root.["customCommands"] <- CustomCommands.write (CustomCommands.remove existing id)
+        Services.settings.root <- root
+        settingsManager.announce "customCommands"
 
     member private this.windowShortcuts() : WindowShortcut list = WindowShortcuts.read (Services.settings.root.["windowShortcuts"])
 
@@ -1982,6 +2062,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
             |> fun entries -> if target.IsSome then entries else List.sortBy(fun entry -> entry.recency) entries
             |> List.map(fun entry -> entry.hwnd,entry.title,entry.program)
 
+        member x.switchGroupWindows hwnd = this.switchGroupWindows hwnd
         member x.toggleSearch scope = this.togglePalette scope
         member x.saveWorkspace() = this.saveWorkspace()
         member x.restoreWorkspace() = this.restoreWorkspace()
@@ -1992,6 +2073,9 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
             let old = this.windowShortcuts() |> List.filter(fun other -> WindowShortcuts.same other shortcut || (shortcut.code<>0 && other.code=shortcut.code))
             this.replaceWindowShortcuts (old |> List.map(fun other -> other,this.boundWindow other))
                                         (if shortcut.code=0 then [] else [shortcut,None])
+        member x.customCommands() = this.customCommands()
+        member x.saveCustomCommand command = this.saveCustomCommand command
+        member x.deleteCustomCommand id = this.deleteCustomCommand id
         member x.groupShortcuts() = this.groupShortcuts()
         member x.setGroupShortcut shortcut =
             let old = this.groupShortcuts() |> List.filter(fun other -> GroupShortcuts.same other shortcut || (shortcut.code<>0 && other.code=shortcut.code))
@@ -1999,7 +2083,10 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                                        (if shortcut.code=0 then [] else [shortcut,None])
         member x.shortcutHolder code =
             if code=0 then None
-            else this.windowShortcutHolder(code) |> Option.orElseWith(fun () -> this.groupShortcutHolder(code))
+            else
+                this.windowShortcutHolder(code)
+                |> Option.orElseWith(fun () -> this.groupShortcutHolder(code))
+                |> Option.orElseWith(fun () -> this.customCommandHolder(code))
 
         // As a tab dragged out onto the desktop: marked as dropped, it starts a group by hand when
         // the next scan finds it on its own.

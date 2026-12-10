@@ -251,6 +251,20 @@ module TabSearch =
         let current,others = listed |> List.partition(fun entry -> entry.hwnd=active)
         others @ current
 
+    let private windowEntries nameOverride (os:OS) groups =
+        groups |> List.map(List.map os.windowFromHwnd >> List.filter(fun window -> not (String.IsNullOrEmpty window.text)) >> List.map (entry nameOverride))
+
+    let groupTabs nameOverride active members =
+        let os = OS()
+        let depths = os.windowZorders
+        let tabs =
+            members |> List.choose(fun hwnd ->
+                if not (WinUserApi.IsWindow hwnd) then None
+                else
+                    let row = entry nameOverride (os.windowFromHwnd hwnd)
+                    Some(if String.IsNullOrWhiteSpace row.title then {row with title=row.program} else row))
+        arrange (fun hwnd -> depths.tryFind(hwnd).def(Int32.MaxValue)) active [tabs]
+
     /// Every group's tabs and switchable windows without tabs, each listed once.
     let tabs nameOverride (active:IntPtr) (groups:IntPtr list list) =
         let os = OS()
@@ -263,9 +277,7 @@ module TabSearch =
                 window.isAltTabWindow && not(String.IsNullOrEmpty window.text) &&
                 window.text <> "Microsoft Text Input Application" && window.className <> "Windows.UI.Core.CoreWindow")
             |> List.map(fun window -> [window.hwnd])
-        let groups = groups @ ungrouped
-        groups
-        |> List.map(List.map os.windowFromHwnd >> List.filter(fun window -> not (String.IsNullOrEmpty window.text)) >> List.map (entry nameOverride))
+        windowEntries nameOverride os (groups @ ungrouped)
         |> arrange (fun hwnd -> zorder.TryFind hwnd |> Option.defaultValue Int32.MaxValue) active
 
 /// How a row's shortcut is set from the palette: the one it has now; what holds a key already,
@@ -331,7 +343,7 @@ module private TabSearchNative =
 /// windows, or in their place with windows false; scope: the one to open on.
 type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISettings,
                    ?pick:IntPtr -> unit, ?pickMany:IntPtr list -> unit, ?confirmText:int -> string, ?blocked:IntPtr -> bool, ?within:Rectangle, ?prompt:string, ?rows:int, ?width:int,
-                   ?pages:PalettePage list, ?scope:PaletteScope, ?windows:bool, ?screen:Screen,
+                   ?pages:PalettePage list, ?scope:PaletteScope, ?windows:bool, ?screen:Screen, ?fixedGroup:IntPtr,
                    ?windowShortcut:TabSearchEntry -> ShortcutAssignment option, ?windowShortcutText:TabSearchEntry -> string) =
     let rowHeight = TabSearchMetrics.rowHeight
     let visibleRows = defaultArg rows TabSearchMetrics.visibleRows
@@ -397,8 +409,8 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
         |> Option.defaultValue SettingsCatalog.tabSearchScopeDefault
         |> SettingsCatalog.normalizeTabSearchScope
     /// Only when the group is worth searching on its own and is not every tab.
-    let canSwitchScope = groupItems.Length>1 && groupItems.Length<items.Length
-    let initialWindowScope = if groupItems.Length>1 && preferred<>"All" then GroupTabs else AllTabs
+    let canSwitchScope = fixedGroup.IsNone && groupItems.Length>1 && groupItems.Length<items.Length
+    let initialWindowScope = if fixedGroup.IsSome || (groupItems.Length>1 && preferred<>"All") then GroupTabs else AllTabs
     /// In Tab order: the group and every window, or the one of them there is, then the pages;
     /// the pages alone for the command palette.
     let scopes =
@@ -612,7 +624,7 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
                     let color =
                         if SystemInformation.HighContrast then SystemColors.WindowText
                         elif not refused then p.muted
-                        elif ThemeService.currentIsDark() then Color.FromRGB(0xFF99A4) else Color.FromRGB(0xC42B1C)
+                        else p.error
                     let left = Dpi.scale 4
                     TextRenderer.DrawText(g,text,keyFont,Rectangle(left,0,max 0 (hintLeft-Dpi.scale 16-left),this.ClientSize.Height),color,
                                           TextFormatFlags.NoPrefix ||| TextFormatFlags.VerticalCenter ||| (if explicitSelection then TextFormatFlags.WordBreak else TextFormatFlags.SingleLine ||| TextFormatFlags.EndEllipsis))
@@ -956,8 +968,7 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
             askNote.Text <- error |> Option.defaultValue question.hint
             askNote.ForeColor <-
                 if error.IsNone then palette.muted
-                elif SystemInformation.HighContrast then SystemColors.WindowText
-                elif ThemeService.currentIsDark() then Color.FromRGB(0xFF99A4) else Color.FromRGB(0xC42B1C)
+                else palette.error
         | None -> ()
     /// Takes the value's box away and gives the keys back to the search.
     let endAsk() =
@@ -1469,6 +1480,7 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
     /// How many choices deep the box is; 0 on a scope's rows.
     member _.Depth = choices.Length
     /// Whether the windows are among its scopes: the window search, rather than the command palette.
+    member _.FixedGroup = fixedGroup
     member _.HasWindows = windows
     /// The line under the box, with the scopes or the way back, takes room.
     member _.ScopeLineShown = scopeLine.Height>0

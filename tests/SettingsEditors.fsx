@@ -50,6 +50,10 @@ do settingValues.["tabCloseButton"] <- box "ActiveAndHover"
 do settingValues.["tabTextWeight"] <- box "Active"
 do settingValues.["appGroupingTargets"] <- box ([] : AppGroupingTarget list)
 let settings = { new ISettings with
+    member _.saveGestureActions(gestures,triggers,order) =
+        settingValues.["mouseGestures"] <- box gestures
+        settingValues.["mouseTriggers"] <- box triggers
+        settingValues.["globalGestureOrder"] <- box order
     member _.appearance = preferences
     member _.updateAppearance update = preferences <- update preferences; ThemeService.notifyChanged()
     member _.root
@@ -518,6 +522,7 @@ let main() =
         member _.resumeTabMonitoring() = ()
         member _.llMouse = mouse.Publish
         member _.windowCandidates _ = []
+        member _.switchGroupWindows _ = ()
         member _.toggleSearch _ = ()
         member _.saveWorkspace() = ()
         member _.restoreWorkspace() = ()
@@ -528,6 +533,9 @@ let main() =
         member _.setWindowShortcut shortcut =
             windowKeys.Value <- WindowShortcuts.set windowKeys.Value shortcut
             true
+        member _.customCommands() = [{ id="demo"; name="Demo"; target="demo.exe"; args=""; hidden=false; code=0; autofill=None }]
+        member _.saveCustomCommand command = command.code<>rejected
+        member _.deleteCustomCommand _ = ()
         member _.groupShortcuts() = groupKeys.Value
         member _.setGroupShortcut shortcut =
             groupKeys.Value <- GroupShortcuts.set groupKeys.Value shortcut
@@ -549,6 +557,14 @@ let main() =
         let restoreButton = form.Controls.Find("restore-shortcuts",true).[0] :?> Button
         Application.DoEvents()
         let next = view.control.Controls.Find("next-tab",true).[0] :?> SettingsShortcutInput
+        let customCard = form.Controls.Find("custom-commands",true).[0]
+        let rec shortcutBox (parent:Control) =
+            parent.Controls |> Seq.cast<Control> |> Seq.tryPick(function :? SettingsShortcutInput as box -> Some box | child -> shortcutBox child)
+        let custom = (shortcutBox customCard).Value
+        custom.StartRecording()
+        command custom (Keys.Control ||| Keys.B) |> ignore
+        assertTrue (custom.Shortcut=0 && custom.ShowsMessage && custom.Message=Some(tr Strings.Shortcuts.inUse))
+                   "The custom command did not show why Windows refused its shortcut"
         // The palette and the window search lead the page on a card of their own, listed once,
         // the palette first.
         do
@@ -1123,14 +1139,23 @@ let main() =
         assertTrue (not button.IsPressed) "A disabled button looks pressed"
     do
         let mode = preferences.mode
-        use dialog = new SettingsAlertDialog(AlertKind.Info,tr Strings.Common.ok,tr Strings.General.exported,false)
+        use dialog = new SettingsAlertDialog(AlertKind.Warning,tr Strings.Common.ok,tr Strings.General.exported,false)
         dialog.StartPosition <- FormStartPosition.Manual
         dialog.Location <- Point(-20000,-20000)
         dialog.Show()
         for theme in [LightTheme;DarkTheme;LightTheme] do
             settings.updateAppearance(fun p -> {p with mode=theme})
             Application.DoEvents()
-            assertTrue (dialog.BackColor=(SettingsColors.current()).background && dialog.ForeColor=(SettingsColors.current()).text) "An open alert did not follow the theme"
+            let p = SettingsColors.current()
+            assertTrue (dialog.BackColor=p.background && dialog.ForeColor=p.text) "An open alert did not follow the theme"
+            let layout = dialog.Controls |> Seq.cast<Control> |> Seq.pick(function :? TableLayoutPanel as panel -> Some panel | _ -> None)
+            let glyph = layout.GetControlFromPosition(0,0)
+            use image = new Bitmap(glyph.Width,glyph.Height)
+            glyph.DrawToBitmap(image,Rectangle(Point.Empty,image.Size))
+            assertTrue (image.GetPixel(image.Width/3,image.Height/2).ToArgb()=p.warning.ToArgb()) "The alert did not paint the theme's warning colour"
+            if not SystemInformation.HighContrast then
+                let amber = Color.FromRGB(if theme=DarkTheme then 0xE8A33D else 0xB06A00)
+                assertTrue (p.usedGesture=amber && p.usedGesture<>p.warning) "Used gestures lost their distinct amber colour"
         dialog.Close()
         settings.updateAppearance(fun p -> {p with mode=mode})
     // App rules: a choice made for an app outlasts a change of the default for new apps.
