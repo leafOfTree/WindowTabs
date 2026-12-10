@@ -1728,8 +1728,23 @@ let main() =
                 let description = record.Grid.Parent.Controls |> Seq.cast<Control> |> Seq.find(fun c -> c :? Label && c.Visible)
                 check (description.Top-record.Grid.Bottom=Dpi.scale 4) "The direction description was separated from the gesture tiles"
                 let directionActionTop = record.Kind.Top
-                check (record.Grid.Height>=record.Grid.Width/2 || record.Height<Dpi.scale 680)
-                      "The direction grid left the large drawing area unused"
+                let grid = record.Grid
+                let available = grid.Parent.MinimumSize - Size(0,description.Height+description.Margin.Vertical+Dpi.scale 4)
+                // Four rows need the legend, four 48px tiles, three gaps and the outer inset.
+                let fitsFourRows = float available.Height / Dpi.currentFactor() >= 240.0
+                let checkGrid (picker:GestureGrid) (area:Size) fourRows =
+                    check (picker.Width<=area.Width && picker.Height<=area.Height)
+                          (sprintf "Direction grid %A overflowed its available area %A" picker.Size area)
+                    check ((picker.Height>picker.Width)=fourRows)
+                          (sprintf "Unexpected direction grid layout: grid=%A available=%A dialog=%A dpi=%d expectedFourRows=%b"
+                                   picker.Size area record.Size (Dpi.value()) fourRows)
+                checkGrid grid available fitsFourRows
+                printfn "Direction grid: dialog=%A available=%A grid=%A dpi=%d" record.Size available grid.Size (Dpi.value())
+                use picker = new GestureGrid(None,table)
+                for height,fourRows in [160,false;320,true;160,false] do
+                    let area = Size(Dpi.scale 640,Dpi.scale height)
+                    picker.Fit(area.Width,area.Height)
+                    checkGrid picker area fourRows
                 freehand.PerformClick()
                 check (record.Bounds=addBounds) "Switching to freehand moved or resized Add gesture"
                 check (hasAccent freehand && not (hasAccent directions)) "The gesture accent did not move to freehand mode"
