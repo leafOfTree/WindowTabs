@@ -499,6 +499,7 @@ let main() =
             member _.resumeTabMonitoring() = ()
             member _.llMouse = mouse.Publish
             member _.windowCandidates _ = []
+            member _.switchGroupWindows _ = ()
             member _.toggleSearch _ = ()
             member _.saveWorkspace() = ()
             member _.restoreWorkspace() = ()
@@ -507,6 +508,9 @@ let main() =
             member _.editGroups _ = ()
             member _.windowShortcuts() = []
             member _.setWindowShortcut _ = true
+            member _.customCommands() = []
+            member _.saveCustomCommand _ = true
+            member _.deleteCustomCommand _ = ()
             member _.groupShortcuts() = []
             member _.setGroupShortcut _ = true
             member _.shortcutHolder _ = None})
@@ -1327,7 +1331,7 @@ let main() =
                         let away = OS().windowFromHwnd(foreign)
                         away.hideOffScreen(None)
                         for hwnd in onGroup(fun group -> group.windows.items.list) do OS().windowFromHwnd(hwnd).insertAfter(foreign)
-                        check (OS().isOnScreen away.bounds) "The test put the joining window wholly off screen"
+                        check (not (OS().isOnScreen away.bounds)) "hideOffScreen left the joining window on screen"
                         onGroup(fun group -> group.dropTab(foreign,SplitAt([],SideBySide,Second),shown))
                         waitSplit()
                         check (onGroup(fun group -> group.layoutFrame)=frameBefore)

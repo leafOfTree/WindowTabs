@@ -26,6 +26,101 @@ module GestureTargets =
         exStyle &&& int64 WindowsExtendedStyles.WS_EX_TOOLWINDOW=0L &&
         exStyle &&& int64 WindowsExtendedStyles.WS_EX_NOACTIVATE=0L
 
+    let foreground() =
+        WinUserApi.GetAncestor(WinUserApi.GetForegroundWindow(),GetAncestorConstants.GA_ROOT)
+
+    /// Resolve the app and its top-level window once, where the right button went down.
+    let atPress hit pathFor table =
+        let root = WinUserApi.GetAncestor(hit,GetAncestorConstants.GA_ROOT)
+        let accepts hwnd className =
+            match className with
+            | "Shell_TrayWnd" | "Shell_SecondaryTrayWnd" -> false
+            | "Progman" | "WorkerW" -> true
+            | _ ->
+                let style index = WinUserApi.GetWindowLong(hwnd,index).ToInt64()
+                hwnd<>IntPtr.Zero &&
+                (Win32Helper.GetWindowProcessId(hwnd)<>WinBaseApi.GetCurrentProcessId() ||
+                 ordinary (style WindowLongFieldOffset.GWL_STYLE) (style WindowLongFieldOffset.GWL_EXSTYLE))
+        let hitClass = Win32Helper.GetClassName root
+        if not (accepts root hitClass) || (Control.FromHandle(hit) :? GesturePad) then None
+        else
+            // Explorer hosts the desktop too; folder navigation presets only belong to its windows.
+            let scope =
+                match hitClass with
+                | "Progman" | "WorkerW" -> Some ""
+                | _ -> Some(pathFor root) |> Option.filter(String.IsNullOrEmpty >> not)
+            scope |> Option.filter(MouseGestures.takesPresses table) |> Option.map(fun path -> root,path)
+
+/// Shared execution of a GestureAction (WindowTabs command, SendKeys sequence, or external program),
+/// used by right-click mouse gestures, screen edge scroll, and hot corners.
+module GestureActionRunner =
+    let private send (inputs:INPUT[]) = WinUserApi.SendInput(inputs.Length,inputs,Marshal.SizeOf(typeof<INPUT>)) |> ignore
+    /// Keys in the hotkey control's encoding, each pressed and let go with its modifiers, one
+    /// after another.
+    let chordInputs fromAutoHotkey (held:(int * bool) list) (codes:int list) =
+        let key marker vk up extended =
+            let mutable keyboard = KEYBDINPUT()
+            keyboard.wVk <- int16 vk
+            keyboard.dwFlags <- (if up then SendInputConstants.KEYEVENTF_KEYUP else 0) ||| (if extended then SendInputConstants.KEYEVENTF_EXTENDEDKEY else 0)
+            keyboard.dwExtraInfo <- marker
+            let mutable union = MOUSEKEYBDHARDWAREINPUT()
+            union.ki <- keyboard
+            let mutable input = INPUT()
+            input.``type`` <- 1
+            input.mkhi <- union
+            input
+        let chordKey = key (IntPtr AltMenuMask.marker)
+        let destinationKey = if fromAutoHotkey then key KeyGestureRouting.remappedKeyMarker else chordKey
+        let press code =
+            let flags = (code >>> 8) &&& 0xFF
+            let modifiers = [ if flags &&& 2<>0 then yield 0x11,false
+                              if flags &&& 4<>0 then yield 0x12,false
+                              if flags &&& 1<>0 then yield 0x10,false
+                              if flags &&& 16<>0 then yield 0x5B,true ]
+            let vk = code &&& 0xFF
+            [| if vk<>0 then
+                for modifier,ext in modifiers do yield chordKey modifier false ext
+                yield destinationKey vk false (flags &&& 8<>0)
+                yield destinationKey vk true (flags &&& 8<>0)
+                for modifier,ext in List.rev modifiers do yield chordKey modifier true ext |]
+        [| for vk,extended in held do yield chordKey vk true extended
+           for code in codes do yield! press code
+           for vk,extended in List.rev held do yield key (IntPtr KeyGestureRouting.restoreModifierMarker) vk false extended
+           if held |> List.exists(fun (vk,_) -> List.contains vk [0x5B;0x5C;0xA4;0xA5]) then yield! AltMenuMask.inputs() |]
+    let isolatedChordInputs isPressed fromAutoHotkey codes =
+        let modifiers = [0xA0,false;0xA1,false;0xA2,false;0xA3,true;0xA4,false;0xA5,true;0x5B,true;0x5C,true]
+        chordInputs fromAutoHotkey (modifiers |> List.filter(fun (vk,_) -> isPressed vk)) codes
+    let private sendKeys fromAutoHotkey codes =
+        let inputs = isolatedChordInputs Win32Helper.IsKeyPressed fromAutoHotkey codes
+        if inputs.Length>0 then send inputs
+    let private execute sendShortcut action target =
+        match action with
+        | GestureCommand id ->
+            Commands.find id |> Option.iter(fun command ->
+                if command.enabled target then command.run target |> ignore)
+        | GestureKeys(codes,_) -> sendShortcut codes
+        | GestureRun(program,args,hidden,name,_) -> Commands.runProgram name program args hidden
+
+    let runScreen action expected =
+        // System-wide commands can also run on a desktop with no foreground window.
+        if GestureTargets.foreground()=expected then
+            execute (sendKeys false) action expected
+
+    let runDrawn action target =
+        if WinUserApi.IsWindow target then
+            let sendToTarget codes =
+                if GestureTargets.foreground()<>target then
+                    WinUserApi.SetForegroundWindow(target) |> ignore
+                if GestureTargets.foreground()=target then sendKeys false codes
+            execute sendToTarget action target
+
+    let runMapped fromAutoHotkey action expected =
+        if expected<>IntPtr.Zero && GestureTargets.foreground()=expected then
+            match action with
+            | GestureRun(program,args,hidden,name,_) ->
+                Commands.runProgramFromShortcut expected name program args hidden
+            | _ -> execute (sendKeys fromAutoHotkey) action expected
+
 /// Holding the right button and drawing a stroke. The low-level mouse hook hands each event here
 /// first, on the main thread, and nothing slow happens in it: what a gesture does runs after.
 /// A press is kept from the app until it is plainly a gesture or plainly not. Released where it
@@ -36,26 +131,95 @@ type MouseGestureInput(pathFor:IntPtr -> string) =
     static let marker = IntPtr(0x57544E)
     let points = ResizeArray<int * int>()
     let mutable state = Idle
+    // Let Windows move the real cursor. A non-activating window takes ordinary hover
+    // hit tests only after the right drag is claimed. Zero alpha would pass them through.
+    let hoverWindow = lazy (
+        let window = OS().createWindow (fun msg ->
+            // Recover even if the hook missed a release (e.g. across a desktop switch).
+            if msg.msg=WindowMessages.WM_RBUTTONUP || msg.msg=WindowMessages.WM_LBUTTONDOWN ||
+               msg.msg=WindowMessages.WM_RBUTTONDOWN || msg.msg=WindowMessages.WM_CANCELMODE then
+                WinUserApi.ShowWindow(msg.hwnd,ShowWindowCommands.SW_HIDE) |> ignore
+                state <- Idle
+            msg.def()) WindowsStyles.WS_POPUP
+                         (WindowsExtendedStyles.WS_EX_LAYERED ||| WindowsExtendedStyles.WS_EX_TOOLWINDOW |||
+                          WindowsExtendedStyles.WS_EX_NOACTIVATE)
+        WinUserApi.SetLayeredWindowAttributes(window.hwnd,0,1uy,LayeredWindowAttributes.LWA_ALPHA) |> ignore
+        window)
+    let mutable hoverArea = Rectangle.Empty
+    let mutable hoverPoint = Point.Empty
+    let mutable hoverPending = false
+    let hideHoverWindow() =
+        hoverArea <- Rectangle.Empty
+        if hoverWindow.IsValueCreated then WinUserApi.ShowWindow(hoverWindow.Value.hwnd,ShowWindowCommands.SW_HIDE) |> ignore
+    // A desktop-sized topmost layer also covers unrelated monitors and their taskbars.
+    // Keep a margin around the pointer so ordinary moves need no native window update.
+    let trackHover (point:Point) =
+        hoverPoint <- point
+        if not (hoverArea.Contains point) && not hoverPending then
+            hoverPending <- true
+            (InvokerService.invoker :> IDispatcher).Post(fun () ->
+                hoverPending <- false
+                match state with
+                | Drawing _ ->
+                    let point = hoverPoint
+                    let radius = Dpi.scaleAt (Dpi.forPoint point.X point.Y) 96
+                    let area = Rectangle.Intersect(Screen.FromPoint(point).Bounds,
+                                                   Rectangle(point.X-radius,point.Y-radius,2*radius+1,2*radius+1))
+                    if WinUserApi.SetWindowPos(hoverWindow.Value.hwnd,WindowHandleTypes.HWND_TOPMOST,area.X,area.Y,area.Width,area.Height,
+                                               SetWindowPosFlags.SWP_NOACTIVATE ||| SetWindowPosFlags.SWP_SHOWWINDOW) then
+                        hoverArea <- area
+                | _ -> ())
     /// The releases still to keep from the app of the buttons that gave a gesture up: their
     /// presses were.
     let heldUp = Collections.Generic.HashSet<int>()
     let mutable scale = 1.0
     let mutable enabled = Services.settings.getValue("enableMouseGestures") :?> bool
+    let mutable similarity = Services.settings.getValue("freehandSimilarity") :?> int
     let mutable showHint = Services.settings.getValue("showGestureHint") :?> bool
+    let mutable showTrail = Services.settings.getValue("showGestureTrail") :?> bool
     let mutable table = MouseGestureRules.table()
+    let keyTriggers (value:MouseGestureTable) =
+        seq { yield! MouseGestures.everywhereInUse value
+              for app in value.apps do if app.enabled then yield! app.bindings }
+        |> Seq.choose(fun b -> MouseGestures.tryKey b.gesture |> Option.map(fun code -> code,b.gesture))
+        |> Map.ofSeq
+    let mutable triggers = keyTriggers table
     let holdTimer = new Timer(Interval=300)
     let hintTimer = new Timer(Interval=16)
     /// How long the note that a press held still went back to the app stays, unless let go first.
     let passedTimer = new Timer(Interval=800)
     let mutable hint : GestureHint option = None
+    let mutable trail : GestureTrail option = None
     /// The stroke and pointer the hint was last shown for: with the pointer at rest, the reading
     /// and the hint's place are as they were, so there is nothing to measure or paint again.
     let mutable hinted = (-1,Point.Empty)
-    let currentProcess = Diagnostics.Process.GetCurrentProcess().Id
+    let mutable trailed = -1
+    let mutable lastForeground = GestureTargets.foreground()
+    let mutable foregroundAtPress = lastForeground
+    let mutable focusRevision = 0L
+    let observeForeground hwnd =
+        if hwnd<>lastForeground then
+            lastForeground <- hwnd
+            focusRevision <- focusRevision+1L
     let subscriptions = [
-        Services.settings.notifyValue "enableMouseGestures" (fun value -> enabled <- unbox value)
-        Services.settings.notifyValue "showGestureHint" (fun value -> showHint <- unbox value)
-        Services.settings.notifyValue "mouseGestures" (fun value -> table <- unbox value) ]
+        Services.settings.notifyValue "enableMouseGestures" (fun value ->
+            enabled <- unbox value
+            if not enabled then
+                match state with
+                | Drawing _ ->
+                    state <- Cancelled
+                    hideHoverWindow()
+                | _ -> ()
+                hint |> Option.iter(fun window -> window.hide())
+                trail |> Option.iter(fun window -> window.hide()))
+        Services.settings.notifyValue "freehandSimilarity" (fun value -> similarity <- unbox value)
+        Services.settings.notifyValue "showGestureHint" (fun value ->
+            showHint <- unbox value
+            if not showHint then hint |> Option.iter(fun window -> window.hide()))
+        Services.settings.notifyValue "showGestureTrail" (fun value ->
+            showTrail <- unbox value
+            if not showTrail then trail |> Option.iter(fun window -> window.hide()))
+        Services.settings.notifyValue "mouseGestures" (fun value -> table <- unbox value; triggers <- keyTriggers table) ]
     let post action = (InvokerService.invoker :> IDispatcher).Post action
     let mouse flags =
         let mutable input = INPUT()
@@ -68,83 +232,33 @@ type MouseGestureInput(pathFor:IntPtr -> string) =
         input.mkhi <- union
         input
     let send (inputs:INPUT[]) = WinUserApi.SendInput(inputs.Length,inputs,Marshal.SizeOf(typeof<INPUT>)) |> ignore
-    /// Keys in the hotkey control's encoding, each pressed and let go with its modifiers, one
-    /// after another.
-    let sendKeys (codes:int list) =
-        let key vk up extended =
-            let mutable keyboard = KEYBDINPUT()
-            keyboard.wVk <- int16 vk
-            keyboard.dwFlags <- (if up then SendInputConstants.KEYEVENTF_KEYUP else 0) ||| (if extended then SendInputConstants.KEYEVENTF_EXTENDEDKEY else 0)
-            // As the Alt mask does: the keyboard hook passes it by.
-            keyboard.dwExtraInfo <- IntPtr(AltMenuMask.marker)
-            let mutable union = MOUSEKEYBDHARDWAREINPUT()
-            union.ki <- keyboard
-            let mutable input = INPUT()
-            input.``type`` <- 1
-            input.mkhi <- union
-            input
-        let press code =
-            let flags = (code >>> 8) &&& 0xFF
-            let modifiers = [ if flags &&& 2<>0 then yield 0x11
-                              if flags &&& 4<>0 then yield 0x12
-                              if flags &&& 1<>0 then yield 0x10 ]
-            let vk = code &&& 0xFF
-            [| if vk<>0 then
-                for modifier in modifiers do yield key modifier false false
-                yield key vk false (flags &&& 8<>0)
-                yield key vk true (flags &&& 8<>0)
-                for modifier in List.rev modifiers do yield key modifier true false |]
-        let inputs = codes |> Seq.collect press |> Array.ofSeq
-        if inputs.Length>0 then send inputs
-    /// The window a press lands on, and its app, where gestures are on for it: of this app's own
-    /// windows only those with a title bar, as Settings, not the tab strips, menus and popups; not
-    /// the taskbar or the desktop, whose menus belong to Windows.
     let target (x:int) (y:int) =
         if not enabled || FullScreenPause.isPaused() || Services.desktop.isDragging then None
         else
-            let hwnd = WinUserApi.GetAncestor(WinUserApi.WindowFromPoint(POINT(x,y)),GetAncestorConstants.GA_ROOT)
-            let own = hwnd<>IntPtr.Zero && Win32Helper.GetWindowProcessId(hwnd)=currentProcess
-            let style index = WinUserApi.GetWindowLong(hwnd,index).ToInt64()
-            if hwnd=IntPtr.Zero || (own && not (GestureTargets.ordinary (style WindowLongFieldOffset.GWL_STYLE) (style WindowLongFieldOffset.GWL_EXSTYLE))) then None
-            else
-                let shell = try List.contains (OS().windowFromHwnd(hwnd).className) ["Shell_TrayWnd";"Shell_SecondaryTrayWnd";"Progman";"WorkerW"] with _ -> true
-                let path = if shell then "" else pathFor hwnd
-                if shell || path="" || not (MouseGestures.takesPresses table path) then None else Some(hwnd,path)
-    let reading() = MouseGestures.read scale (List.ofSeq points)
+            let front = GestureTargets.foreground()
+            observeForeground front
+            foregroundAtPress <- front
+            GestureTargets.atPress (WinUserApi.WindowFromPoint(POINT(x,y))) pathFor table
     let hintWindow() = match hint with Some window -> window | None -> (let window = new GestureHint() in hint <- Some window; window)
+    let trailWindow() = match trail with Some window -> window | None -> (let window = new GestureTrail() in trail <- Some window; window)
     let hideHint() =
         hintTimer.Stop()
         passedTimer.Stop()
         hinted <- (-1,Point.Empty)
+        trailed <- -1
         hint |> Option.iter(fun window -> window.hide())
-    /// The window the stroke was drawn over goes to the front first: its press was kept from it.
-    let activate (hwnd:IntPtr) =
-        let front = WinUserApi.GetAncestor(WinUserApi.GetForegroundWindow(),GetAncestorConstants.GA_ROOT)
-        if front<>hwnd then
-            (try OS().windowFromHwnd(hwnd).setForeground(true) with _ -> ())
-            true
-        else false
+        trail |> Option.iter(fun window -> window.hide())
     let run gesture (hwnd:IntPtr) path =
         match MouseGestures.resolve table path gesture with
-        | Some binding when WinUserApi.IsWindow hwnd ->
+        | Some binding ->
             DebugLog.writef "Mouse gesture %s: %s" gesture (Commands.gestureAction binding)
-            match binding.action with
-            | GestureCommand id ->
-                Commands.find id |> Option.iter(fun command ->
-                    activate hwnd |> ignore
-                    if command.enabled hwnd then command.run hwnd |> ignore)
-            | GestureKeys(codes,_) ->
-                // Keys go to the window in front, which it may take a moment to be.
-                if activate hwnd then
-                    let wait = new Timer(Interval=40)
-                    wait.Tick.Add(fun _ -> wait.Stop(); wait.Dispose(); sendKeys codes)
-                    wait.Start()
-                else sendKeys codes
+            GestureActionRunner.runDrawn binding.action hwnd
         | _ -> ()
     do
         holdTimer.Tick.Add(fun _ ->
             holdTimer.Stop()
             match state with
+            | Pressed _ when foregroundAtPress<>GestureTargets.foreground() -> state <- Cancelled
             | Pressed _ ->
                 state <- Passed
                 send [|mouse SendInputConstants.MOUSEEVENTF_RIGHTDOWN|]
@@ -157,27 +271,36 @@ type MouseGestureInput(pathFor:IntPtr -> string) =
             passedTimer.Stop()
             match state with
             | Drawing _ -> ()
-            | _ -> hint |> Option.iter(fun window -> window.hide()))
+            | _ -> hideHint())
         hintTimer.Tick.Add(fun _ ->
             match state with
-            | Drawing(_,path) when showHint ->
-                let now = points.Count,Cursor.Position
-                if now<>hinted then
-                    hinted <- now
-                    let window = hintWindow()
-                    match reading() with
-                    | NoGesture | Unrecognized -> window.hide()
-                    | Gesture gesture ->
-                        // After one stroke, where a second one would lead, so the gestures can be
-                        // found by drawing rather than looked up.
-                        let next = MouseGestures.continuations table path gesture |> List.map(fun binding -> binding.gesture,Commands.gestureAction binding)
-                        // A stroke that does nothing shows nothing: no note saying so. Only where a
-                        // further stroke would do something, the stroke and those, with no caption.
-                        match MouseGestures.resolve table path gesture with
-                        | Some binding -> window.show(Some gesture,Commands.gestureAction binding,false,next,snd now)
-                        | None when not next.IsEmpty -> window.show(Some gesture,"",true,next,snd now)
+            | Drawing(_,path) when showHint || showTrail ->
+                if showTrail && points.Count<>trailed && points.Count>=2 then
+                    trailed <- points.Count
+                    (trailWindow()).show(points)
+                if showHint then
+                    let now = points.Count,Cursor.Position
+                    if now<>hinted then
+                        hinted <- now
+                        let window = hintWindow()
+                        match MouseGestures.drawingHint similarity table path scale (List.ofSeq points) with
+                        | Some(gesture,binding,sample,next) ->
+                            let caption = binding |> Option.map Commands.gestureAction |> Option.defaultValue ""
+                            let following = next |> List.map(fun b -> b.gesture,Commands.gestureAction b)
+                            window.show(Some gesture,caption,binding.IsNone,following,snd now,?sample=sample)
                         | None -> window.hide()
             | _ -> hideHint())
+
+    /// Use the event window so switching away and back during a stroke still cancels it.
+    member _.foregroundChanged(hwnd:IntPtr) =
+        observeForeground hwnd
+        match state with
+        | Pressed _ | Drawing _ when foregroundAtPress<>hwnd ->
+            holdTimer.Stop()
+            state <- Cancelled
+            hideHoverWindow()
+            hideHint()
+        | _ -> ()
 
     /// Whether the hook takes the event from the app.
     member _.handle(msg:int, x:int, y:int, extra:IntPtr) =
@@ -185,8 +308,9 @@ type MouseGestureInput(pathFor:IntPtr -> string) =
         elif heldUp.Remove msg then true
         elif msg=WindowMessages.WM_RBUTTONDOWN then
             // A press whose release never came, as when the hook was held up: start again.
-            if state<>Idle then
+            if state<>Idle || passedTimer.Enabled then
                 holdTimer.Stop()
+                hideHoverWindow()
                 hideHint()
                 state <- Idle
             // With Shift, Ctrl or Alt held, the press is the app's at once: no gesture uses them,
@@ -210,9 +334,11 @@ type MouseGestureInput(pathFor:IntPtr -> string) =
                 if Math.Sqrt(dx*dx+dy*dy)>=10.0*scale then
                     holdTimer.Stop()
                     state <- Drawing(hwnd,path)
-                    if showHint then hintTimer.Start()
+                    trackHover (Point(x,y))
+                    if showHint || showTrail then hintTimer.Start()
                 false
             | Drawing _ ->
+                trackHover (Point(x,y))
                 if points.Count<4096 then points.Add((x,y))
                 false
             | _ -> false
@@ -225,10 +351,18 @@ type MouseGestureInput(pathFor:IntPtr -> string) =
                 true
             | Drawing(hwnd,path) ->
                 state <- Idle
+                hideHoverWindow()
                 hideHint()
-                match reading() with
-                | Gesture gesture -> post(fun () -> run gesture hwnd path)
-                | _ -> ()
+                if points.Count<4096 && points.[points.Count-1]<>(x,y) then points.Add((x,y))
+                let front = foregroundAtPress
+                if GestureTargets.foreground()=front then
+                    let finished = List.ofSeq points
+                    let dpiScale,revision = scale,focusRevision
+                    post(fun () ->
+                        if enabled && focusRevision=revision && GestureTargets.foreground()=front then
+                            match MouseGestures.recognize similarity (MouseGestures.effective table path) dpiScale finished with
+                            | Gesture gesture -> run gesture hwnd path
+                            | _ -> ())
                 true
             | Cancelled -> state <- Idle; true
             | Passed ->
@@ -253,6 +387,7 @@ type MouseGestureInput(pathFor:IntPtr -> string) =
             // While drawing, it gives the gesture up, and clicks nothing: its press and release
             // are kept from the app.
             | Drawing _ | Cancelled ->
+                hideHoverWindow()
                 hideHint()
                 state <- Cancelled
                 heldUp.Add up |> ignore
@@ -260,6 +395,16 @@ type MouseGestureInput(pathFor:IntPtr -> string) =
             | _ -> false
         else false
 
+    member _.HasKeyTriggers = enabled && not triggers.IsEmpty
+    member _.keyBinding code hwnd =
+        if not enabled || hwnd=IntPtr.Zero then None else
+        triggers |> Map.tryFind code |> Option.bind(fun id ->
+            let path = pathFor hwnd
+            if String.IsNullOrEmpty path then None else MouseGestures.resolve table path id)
+        |> Option.filter(fun binding ->
+            match binding.action with
+            | GestureCommand id -> Commands.find id |> Option.exists(fun command -> command.enabled hwnd)
+            | _ -> true)
     /// A window in front for the first time: an app with a preset joins the list, while gestures are on.
     member _.seen(hwnd:IntPtr) =
         if enabled && hwnd<>IntPtr.Zero then
@@ -272,8 +417,11 @@ type MouseGestureInput(pathFor:IntPtr -> string) =
 
     interface IDisposable with
         member _.Dispose() =
+            state <- Idle
+            if hoverWindow.IsValueCreated then (hoverWindow.Value :?> IDisposable).Dispose()
             for subscription in subscriptions do subscription.Dispose()
             holdTimer.Dispose()
             hintTimer.Dispose()
             passedTimer.Dispose()
             hint |> Option.iter(fun window -> window.Dispose())
+            trail |> Option.iter(fun window -> (window :> IDisposable).Dispose())

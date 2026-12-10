@@ -483,7 +483,8 @@ static partial class DesktopE2E
             enableTabbingByDefault=false, includedPaths=new[]{own},autoGroupingPaths=grouping=="auto"?new[]{own}:new string[0],
             appGroupingTargets=grouping=="rule"?new object[]{new {id="e2e-group",name="E2E group"}}:new object[0],
             appGroupingRules=grouping=="rule"?new object[]{new {id="e2e-rule",enabled=true,processPath=own,groupId="e2e-group",groupName="E2E group"}}:new object[0],
-            runAtStartup=false,replaceAltTab=false,combineIconsInTaskbar=combined,hideInactiveTabs=false,
+            // Keep the daily network check out of the tab-switching handle measurement.
+            automaticUpdates=false,runAtStartup=false,replaceAltTab=false,combineIconsInTaskbar=combined,hideInactiveTabs=false,
             enableCtrlNumberHotKey=true,numberHotKeyModifier="Alt",enableNumberLeader=true,enableHoverActivate=false,autoHideMode="Never",alignment="Left",language="en",
             hotKeys=new { nextTab=0x67A, prevTab=0x67B, numberLeader=0x453 },
             tabAppearance=new { tabMaxWidth=160,tabHeight=28,tabOverlap=0,tabHeightOffset=0 }

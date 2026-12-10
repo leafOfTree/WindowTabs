@@ -7,6 +7,7 @@ type NotifyIconPlugin() =
     let mutable disposed = false
     let mutable languageSubscription : IDisposable option = None
     let mutable errorSubscription : IDisposable option = None
+    let mutable updateTimer : IDisposable option = None
     let mutable errorNoticeShown = false
     /// The menu the icon opens next; one that has been shown disposes itself once closed.
     let mutable menu : ThemedContextMenu option = None
@@ -36,6 +37,7 @@ type NotifyIconPlugin() =
         if not disposed then
             let item text run = CmiRegular { text=text; image=None; click=run; flags=List2() }
             let items = List2([ item (tr Strings.TabMenu.settings) (fun () -> Services.managerView.show())
+                                if UpdateDialog.available() then item (tr Strings.Updates.available) (fun () -> UpdateDialog.show null)
                                 CmiSeparator
                                 item (tr Strings.Tray.exit) (fun () -> Services.program.shutdown()) ])
             let next = new ThemedContextMenu(items,fun () -> invoker.asyncInvoke(fun () -> this.prepareMenu false))
@@ -46,6 +48,7 @@ type NotifyIconPlugin() =
 
     interface IPlugin with
         member this.init() =
+            updateTimer <- Some(UpdateDialog.start(fun () -> if not disposed && not (menu |> Option.exists(fun m -> m.Visible)) then this.prepareMenu true))
             this.prepareMenu true
             languageSubscription <- Some(Services.settings.notifyValue "language" (fun _ ->
                 invoker.asyncInvoke(fun () -> this.prepareMenu true)))
@@ -60,6 +63,7 @@ type NotifyIconPlugin() =
         member this.Dispose() =
             if not disposed then
                 disposed <- true
+                updateTimer |> Option.iter(fun t -> t.Dispose())
                 languageSubscription |> Option.iter (fun subscription -> subscription.Dispose())
                 errorSubscription |> Option.iter (fun subscription -> subscription.Dispose())
                 menu |> Option.iter(fun idle -> if not idle.Visible then idle.Dispose())

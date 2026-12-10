@@ -259,7 +259,7 @@ module FollowerPlacement =
                     // frame follows. Its rect, past the screen by its invisible frame, never matched the
                     // work area it was given, so every placement asked the app twice, to move and to
                     // maximize, for a window that stays where Windows keeps it.
-                    if Screen.FromHandle(hwnd).DeviceName=Screen.FromRectangle(bounds.Rectangle).DeviceName then
+                    if window.mon.IsSome && Screen.FromHandle(hwnd).DeviceName=Screen.FromRectangle(bounds.Rectangle).DeviceName then
                         if actual.rcNormalPosition<>wp.rcNormalPosition then place wp
                     // Cross-monitor maximization requires moving before restoring placement.
                     elif actual<>wp || window.bounds<>targetBounds() then

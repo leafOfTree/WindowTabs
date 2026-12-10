@@ -1760,7 +1760,9 @@ type TaskSwitcher(settings:Settings, desktop:ITaskSwitchDesktop, ?search:IntPtr 
             (hookStruct.flags &&& LlKeyboardHookFlags.KF_UP) = 0 &&
             (hookStruct.vkCode = key)
 
-        if isAltReleased() then
+        if ShortcutRecording.routesToRecorder hookStruct.vkCode hookStruct.flags then None
+        elif isAltCmd(hookStruct.vkCode) && KeyGestureRouting.claims hookStruct then None
+        elif isAltReleased() then
             inputQueue.Post(fun () -> switcherCell.value.iter(fun switcher -> switcher.releaseAlt()))
             None
         elif isAltCmd(VirtualKeyCodes.VK_TAB) then

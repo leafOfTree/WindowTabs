@@ -127,6 +127,7 @@ let main() =
             member _.resumeTabMonitoring() = ()
             member _.llMouse = mouse.Publish
             member _.windowCandidates _ = []
+            member _.switchGroupWindows _ = ()
             member _.toggleSearch _ = ()
             member _.saveWorkspace() = ()
             member _.restoreWorkspace() = ()
@@ -135,6 +136,9 @@ let main() =
             member _.editGroups _ = ()
             member _.windowShortcuts() = []
             member _.setWindowShortcut _ = true
+            member _.customCommands() = []
+            member _.saveCustomCommand _ = true
+            member _.deleteCustomCommand _ = ()
             member _.groupShortcuts() = []
             member _.setGroupShortcut _ = true
             member _.shortcutHolder _ = None})
@@ -425,6 +429,25 @@ let main() =
                 FollowerPlacement.alignBelowRequest snapFollower.Handle sourceWindow.bounds sourceWindow.placement snapSource.Handle)
             pumpUntil "Repeated placement did not finish" (fun () -> FollowerPlacement.queue.isIdle(snapQueueOwner))
             check (sourceWindow.zorder<followerWindow.zorder) "An already-sized follower stayed over the selected tab"
+            // hideOffScreen must place windows strictly past every display (even with staggered
+            // multi-monitor layouts) and must not rely on SetWindowPlacement clamping them back.
+            let staggered = [Rect(Pt(0,0),Sz(1920,1080)); Rect(Pt(1920,400),Sz(1920,1080))]
+            let offStaggered = Window.offScreenPoint staggered
+            check (staggered |> List.forall(fun r -> offStaggered.x>r.right && offStaggered.y>r.bottom))
+                  "Off-screen point overlapped a staggered secondary display"
+            let leftSecondary = [Rect(Pt(-2048,0),Sz(2048,1152)); Rect(Pt(0,0),Sz(2048,1152))]
+            let offLeft = Window.offScreenPoint leftSecondary
+            check (leftSecondary |> List.forall(fun r -> offLeft.x>r.right && offLeft.y>r.bottom))
+                  "Off-screen point overlapped a display with a left secondary monitor"
+            followerWindow.hideOffScreen(None)
+            check (Mon.fromHwnd(snapFollower.Handle).IsNone) "hideOffScreen left a maximized follower on a display"
+            check (OffScreenHiding.isHidden snapFollower.Handle followerWindow.bounds.location)
+                  "hideOffScreen did not mark the hidden window for discovery"
+            FollowerPlacement.queue.submit(snapQueueOwner,snapFollower.Handle,
+                FollowerPlacement.alignBelowRequest snapFollower.Handle sourceWindow.bounds sourceWindow.placement snapSource.Handle)
+            pumpUntil "Restoring an off-screen maximized follower did not finish" (fun () -> FollowerPlacement.queue.isIdle(snapQueueOwner))
+            check (Mon.fromHwnd(snapFollower.Handle).IsSome && followerWindow.isMaximized)
+                  "AlignWindow left an off-screen maximized follower off screen"
             // Combined Peek uses one preview owner per tab, below a common taskbar root.
             use sourcePreview = new Form(ShowInTaskbar=false)
             use followerPreview = new Form(ShowInTaskbar=false)
@@ -1530,7 +1553,8 @@ let main() =
                 let info texts : TbButton =
                     { icon=Drawing.SystemIcons.Application; otherIcons=[]; text="Order"; bounds=Rect(Pt(-20000,-20000),Sz(320,200))
                       activate=ignore; toggleMinimizeRestore=ignore; close=ignore; tabs=List2(texts |> List.map tab) }
-                let button = new TaskBarButton(info ["a";"b"])
+                let mutable popupVisible = false
+                let button = new TaskBarButton(info ["a";"b"], thumbnailPopupVisible=(fun () -> popupVisible))
                 try
                     // The taskbar window owns the previews, so their windows keep to its virtual desktop.
                     let previewOwner key = WinUserApi.GetWindow((button.tryTabWindow key).Value.hwnd,GetWindowConstants.GW_OWNER)
@@ -1574,6 +1598,12 @@ let main() =
                     pumpUntil "Preview order was not sent again" (fun () -> not button.isResendingTabOrder)
                     button.update(info ["a";"b";"c"])
                     check (not button.isResendingTabOrder) "An unchanged order is sent again"
+                    let backgroundPreview = (button.tryTabWindow "b").Value.hwnd
+                    for message in [WindowMessages.WM_DWMSENDICONICTHUMBNAIL; WindowMessages.WM_DWMSENDICONICLIVEPREVIEWBITMAP] do
+                        WinUserApi.SendMessage(backgroundPreview,message,IntPtr.Zero,IntPtr((160 <<< 16) ||| 120)) |> ignore
+                        check (not button.arePreviewsReleased && previewOwner "b"=button.window.hwnd)
+                            "A background bitmap request detached the taskbar preview"
+                    popupVisible <- true
                     // Hover requests must use the requested tab, including an inactive one, without activating it.
                     previewRequests.Clear()
                     for key in ["b";"a";"c"] do
@@ -1585,6 +1615,7 @@ let main() =
                     // the group's last active tab. Once they are gone the taskbar window owns them again.
                     check (button.arePreviewsReleased && ["a";"b";"c"] |> List.forall(fun key -> previewOwner key=IntPtr.Zero))
                         "Previews kept their owner while their thumbnails were requested"
+                    popupVisible <- false
                     pumpUntil "Previews were not owned again once their thumbnails were gone" (fun () ->
                         not button.arePreviewsReleased && ["a";"b";"c"] |> List.forall(fun key -> previewOwner key=button.window.hwnd))
                     // A preview that leaves frees its window, class and procedure then, not with the group.
@@ -1798,7 +1829,10 @@ let main() =
                         window.bounds=beforeCancel && onGroup dragTarget (fun group -> group.topWindow=b))
                 if sourceDock=TabDockTop && targetDock=TabDockLeft then
                     let incoming = OS().windowFromHwnd b
-                    pumpUntil "A tab dropped into an independent group did not land at its destination at its own size" (fun () ->
+                    pumpUntilShowing "A tab dropped into an independent group did not land at its destination at its own size"
+                      (fun () -> sprintf "visible=%A target=%A bounds=%A incomingSize=%A max=%b layoutFrame=%A"
+                                    incoming.visibleBounds targetFrame incoming.bounds incomingSize incoming.isMaximized
+                                    (onGroup dragTarget (fun group -> group.layoutFrame))) (fun () ->
                         incoming.visibleBounds.location=targetFrame.location && incoming.bounds.size=incomingSize &&
                         onGroup dragTarget (fun group -> group.layoutFrame=incoming.visibleBounds))
                 pumpUntil "The destination did not select the dropped tab" (fun () -> onGroup dragTarget (fun group -> group.topWindow=b))

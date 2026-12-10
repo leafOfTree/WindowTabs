@@ -12,6 +12,61 @@ module Shell =
     let private get target name = call target name BindingFlags.GetProperty [||]
     let private invoke target name args = call target name BindingFlags.InvokeMethod args
 
+    [<Runtime.InteropServices.DllImport("shell32.dll",CharSet=Runtime.InteropServices.CharSet.Unicode)>]
+    extern bool private SHGetPathFromIDListW(byte[] pidl, Text.StringBuilder path)
+
+    /// Prefer the Start menu shortcut so launcher arguments and the working directory survive selection.
+    let private applicationTarget item =
+        let shortcut =
+            try
+                match invoke item "ExtendedProperty" [|box "System.AppUserModel.BestShortcut"|] with
+                | :? (byte[]) as pidl when pidl.Length>2 ->
+                    let path = Text.StringBuilder(260)
+                    if SHGetPathFromIDListW(pidl,path) then Some(path.ToString()) else None
+                | _ -> None
+            with :? TargetInvocationException -> None
+        match shortcut with
+        | Some path -> path
+        | None ->
+            let id = string(get item "Path")
+            if String.IsNullOrWhiteSpace id || Path.IsPathRooted(id) then id
+            else @"shell:AppsFolder\"+id
+
+    let private withCom value action =
+        if isNull value then raise (InvalidOperationException("Shell item unavailable"))
+        try action value
+        finally
+            if not (isNull value) && Runtime.InteropServices.Marshal.IsComObject(value) then
+                Runtime.InteropServices.Marshal.ReleaseComObject(value) |> ignore
+
+    let tryApplicationName (target:string) =
+        let prefix = @"shell:AppsFolder\"
+        if not (target.StartsWith(prefix,StringComparison.OrdinalIgnoreCase)) then None
+        else
+            try
+                withCom (Activator.CreateInstance(Type.GetTypeFromProgID("Shell.Application",true))) (fun shell ->
+                    withCom (invoke shell "NameSpace" [|box "shell:AppsFolder"|]) (fun folder ->
+                        withCom (invoke folder "ParseName" [|box (target.Substring(prefix.Length))|]) (fun item ->
+                            string(get item "Name") |> Some |> Option.filter (String.IsNullOrWhiteSpace >> not))))
+            with :? TargetInvocationException | :? Runtime.InteropServices.COMException | :? TypeLoadException | :? InvalidOperationException -> None
+
+    /// AppsFolder combines desktop shortcuts with packaged apps registered for the current user.
+    let installedApplications() =
+        try
+            withCom (Activator.CreateInstance(Type.GetTypeFromProgID("Shell.Application",true))) (fun shell ->
+                withCom (invoke shell "NameSpace" [|box "shell:AppsFolder"|]) (fun folder ->
+                    withCom (invoke folder "Items" [||]) (fun items ->
+                        [| for index in 0..Convert.ToInt32(get items "Count")-1 do
+                               try
+                                   let name,target = withCom (invoke items "Item" [|box index|]) (fun item ->
+                                       string(get item "Name"),applicationTarget item)
+                                   if not (String.IsNullOrWhiteSpace name || String.IsNullOrWhiteSpace target) then
+                                       yield name,target
+                               with :? TargetInvocationException | :? InvalidOperationException -> () |])))
+            |> Array.distinct
+            |> Array.sortWith(fun (a,_) (b,_) -> StringComparer.CurrentCultureIgnoreCase.Compare(a,b))
+        with :? TargetInvocationException | :? Runtime.InteropServices.COMException | :? TypeLoadException | :? InvalidOperationException -> [||]
+
     /// A folder on disk an Explorer window shows, and the name it shows for it.
     type ShellFolder = { path:string; title:string }
 

@@ -54,6 +54,7 @@ type DispatchedBatchMove(dispatcher:IDispatcher, commit) =
 
 type DispatchedSettings(inner:ISettings, dispatcher:IDispatcher, ?published:Collections.Concurrent.ConcurrentDictionary<string,obj>) =
     interface ISettings with
+        member _.saveGestureActions(gestures,triggers,order) = dispatcher.Send(fun () -> inner.saveGestureActions(gestures,triggers,order))
         member _.appearance = dispatcher.Send(fun () -> inner.appearance)
         member _.updateAppearance change = dispatcher.Send(fun () -> inner.updateAppearance change)
         // Tab strips read settings on mouse moves. Off the owner thread a value is fetched once
@@ -127,6 +128,7 @@ type DispatchedProgram(inner:IProgram, dispatcher:IDispatcher) =
         member _.resumeTabMonitoring() = dispatcher.Send(fun () -> inner.resumeTabMonitoring())
         member _.llMouse = dispatcher.Send(fun () -> inner.llMouse)
         member _.windowCandidates target = dispatcher.Send(fun () -> inner.windowCandidates target)
+        member _.switchGroupWindows hwnd = dispatcher.Post(fun () -> inner.switchGroupWindows hwnd)
         member _.toggleSearch scope = dispatcher.Post(fun () -> inner.toggleSearch scope)
         member _.saveWorkspace() = dispatcher.Post(fun () -> inner.saveWorkspace())
         member _.restoreWorkspace() = dispatcher.Post(fun () -> inner.restoreWorkspace())
@@ -135,6 +137,9 @@ type DispatchedProgram(inner:IProgram, dispatcher:IDispatcher) =
         member _.editGroups hwnd = dispatcher.Post(fun () -> inner.editGroups hwnd)
         member _.windowShortcuts() = dispatcher.Send(fun () -> inner.windowShortcuts())
         member _.setWindowShortcut shortcut = dispatcher.Send(fun () -> inner.setWindowShortcut shortcut)
+        member _.customCommands() = dispatcher.Send(fun () -> inner.customCommands())
+        member _.saveCustomCommand command = dispatcher.Send(fun () -> inner.saveCustomCommand command)
+        member _.deleteCustomCommand id = dispatcher.Send(fun () -> inner.deleteCustomCommand id)
         member _.groupShortcuts() = dispatcher.Send(fun () -> inner.groupShortcuts())
         member _.setGroupShortcut shortcut = dispatcher.Send(fun () -> inner.setGroupShortcut shortcut)
         member _.shortcutHolder code =
@@ -161,6 +166,7 @@ type DispatchedManagerView(inner:IManagerView, dispatcher:IDispatcher) =
         member _.show() = dispatcher.Send(fun () -> inner.show())
         member _.show(view:SettingsViewType) = dispatcher.Send(fun () -> inner.show(view))
         member _.showSetting id = dispatcher.Send(fun () -> inner.showSetting id)
+        member _.editGestureAction title current apply = dispatcher.Send(fun () -> inner.editGestureAction title current apply)
 
 type WtServiceProvider() =
     inherit ServiceProvider()

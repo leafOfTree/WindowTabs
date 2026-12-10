@@ -98,12 +98,13 @@ type SettingsPage() as this =
     member _.contentTable = table
     /// The height the content table has before the page scrolls.
     member _.room = this.ClientSize.Height-topInset()-inset()
-    member _.reveal(control:Control) =
+    member _.reveal(control:Control, bounds:Rectangle) =
         this.PerformLayout()
-        let location = this.PointToClient(control.PointToScreen(Point.Empty))
+        let location = this.PointToClient(control.PointToScreen(bounds.Location))
         if location.Y < (inset()) then scrollTo(offset+location.Y-(inset()))
-        elif location.Y+control.Height > this.Height-(inset()) then
-            scrollTo(offset+location.Y+control.Height-this.Height+(inset()))
+        elif location.Y+bounds.Height > this.Height-(inset()) then
+            scrollTo(offset+location.Y+bounds.Height-this.Height+(inset()))
+    member this.reveal(control:Control) = this.reveal(control,control.ClientRectangle)
     /// Scrolls so the control sits in the middle of the page, as far as the page can scroll;
     /// one taller than the page starts at its top.
     member _.center(control:Control) =

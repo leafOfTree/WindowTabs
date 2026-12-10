@@ -68,8 +68,9 @@ type FilterService() as this =
     member this.isOnScreenOrMinimized(window:Window) =
         if window.isMinimized || IndependentWindowParking.parked window.hwnd then true
         else
+            let bounds = window.bounds
             use region = this.screenRegion
-            region.containsRect(window.bounds)
+            region.containsRect(bounds) || OffScreenHiding.isHidden window.hwnd bounds.location
     
     /// An app turned on or off in the app rules keeps that choice; the default is for the rest.
     member this.getIsTabbingEnabledForProcess(processPath) =

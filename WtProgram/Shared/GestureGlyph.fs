@@ -9,16 +9,20 @@ type GestureRoute = { points:PointF[]; along:float32[]; length:float32 }
 
 /// How heavy a gesture's picture is drawn, in logical pixels: the dashed line, the arrowhead's
 /// length and half width, and the circle it starts from.
-type GlyphStyle = { line:float32; head:float32; headWidth:float32; ring:float32 }
+type GlyphStyle = { solid:bool; line:float32; head:float32; headWidth:float32; ring:float32 }
 
 /// A gesture drawn as a dashed line from a circle, where the right button goes down, to an
 /// arrowhead, where it comes up. The settings page, its dialog and the note by the pointer
 /// all draw it, played as an animation or still.
 module GestureGlyph =
     /// For a 40 pixel cell, a note by the pointer, and the dialog's drawing box.
-    let cell = { line=2.0f; head=6.5f; headWidth=4.3f; ring=3.4f }
-    let small = { line=1.7f; head=5.4f; headWidth=3.7f; ring=2.9f }
-    let large = { line=2.5f; head=11.0f; headWidth=7.0f; ring=6.0f }
+    let strokePen color width =
+        new Pen((color:Color),width,DashCap=DashCap.Round,StartCap=LineCap.Round,EndCap=LineCap.Round,
+                LineJoin=LineJoin.Round,DashPattern=[|1.7f;1.4f|])
+    let cell = { solid=false; line=2.0f; head=6.5f; headWidth=4.3f; ring=3.4f }
+    let small = { solid=false; line=1.7f; head=5.4f; headWidth=3.7f; ring=2.9f }
+    let freehand = { solid=true; line=1.25f; ring=2.1f; head=4.5f; headWidth=2.25f }
+    let large = { solid=false; line=2.5f; head=11.0f; headWidth=7.0f; ring=6.0f }
 
     let private chaikin (points:PointF list) =
         match points with
@@ -31,6 +35,13 @@ module GestureGlyph =
                 [ if index>0 then yield PointF(a.X*0.75f+b.X*0.25f,a.Y*0.75f+b.Y*0.25f)
                   if index<count-1 then yield PointF(a.X*0.25f+b.X*0.75f,a.Y*0.25f+b.Y*0.75f) ]) |> List.concat
             first :: cut @ [last]
+
+    let private measured (points:PointF[]) =
+        let along = Array.zeroCreate points.Length
+        for index in 1..points.Length-1 do
+            let a,b = points.[index-1],points.[index]
+            along.[index] <- along.[index-1]+float32(Math.Sqrt(float((b.X-a.X)*(b.X-a.X)+(b.Y-a.Y)*(b.Y-a.Y))))
+        { points=points; along=along; length=along.[along.Length-1] }
 
     /// The path in a square of `size` centred on (cx,cy): one stroke 62% of the square, clear of
     /// the edge with its start circle and arrowhead, two strokes 56% each; a stroke back the way
@@ -54,11 +65,20 @@ module GestureGlyph =
         let points =
             [1..4] |> List.fold(fun points _ -> chaikin points) (corners |> List.map(fun (x,y) -> PointF(x+ox,y+oy)))
             |> Array.ofList
-        let along = Array.zeroCreate points.Length
-        for index in 1..points.Length-1 do
-            let a,b = points.[index-1],points.[index]
-            along.[index] <- along.[index-1]+float32(Math.Sqrt(float((b.X-a.X)*(b.X-a.X)+(b.Y-a.Y)*(b.Y-a.Y))))
-        { points=points; along=along; length=along.[along.Length-1] }
+        measured points
+
+    let sampleRoute (sample:GestureSample) (size:float32) cx cy =
+        let lo f = sample |> Array.minBy f |> f
+        let hi f = sample |> Array.maxBy f |> f
+        let mid f = float32(lo f+hi f)/2.0f
+        let mx,my = mid fst,mid snd
+        let factor = size*0.7f / float32(max 1 (max (hi fst-lo fst) (hi snd-lo snd)))
+        sample |> Array.map(fun (x,y) -> PointF(cx+(float32 x-mx)*factor,cy+(float32 y-my)*factor)) |> measured
+
+    let bindingRoute binding =
+        match binding.samples with
+        | sample::_ -> sampleRoute sample
+        | [] -> route binding.gesture
 
     let private at (route:GestureRoute) (distance:float32) =
         let distance = max 0.0f (min route.length distance)
@@ -77,15 +97,15 @@ module GestureGlyph =
         let line,head,headWidth,ring = style.line*scale,style.head*scale,style.headWidth*scale,style.ring*scale
         let drawn = route.length*float32(max 0.0 (min 1.0 progress))
         if drawn>0.5f*scale then
-            let withHead = drawn>=head+1.5f*scale
+            let withHead = head>0.0f && drawn>=head+1.5f*scale
             let lineEnd = if withHead then drawn-head*0.55f else drawn
             let points =
                 [| yield route.points.[0]
                    for index in 1..route.points.Length-1 do if route.along.[index]<lineEnd then yield route.points.[index]
                    yield at route lineEnd |]
             if points.Length>=2 then
-                use pen = new Pen(color,line,DashCap=DashCap.Round,StartCap=LineCap.Round,EndCap=LineCap.Round,LineJoin=LineJoin.Round)
-                pen.DashPattern <- [|1.7f;1.4f|]
+                use pen = strokePen color line
+                if style.solid then pen.DashStyle <- DashStyle.Solid
                 g.DrawLines(pen,points)
             if withHead then
                 let tip,back = at route drawn,at route (drawn-3.0f*scale)
@@ -109,6 +129,15 @@ module GestureGlyph =
     /// The button going down, the stroke drawn, and a pause on the whole, in milliseconds.
     let press,stroke,hold = 380.0,850.0,700.0
     let period = press+stroke+hold
+    /// Measure at the hovered tile's logical size so display scaling does not change replay speed.
+    let replayDuration binding =
+        let path = bindingRoute binding 48.0f 0.0f 0.0f
+        max stroke (min 4500.0 (float path.length*30.0))
+
+    let replayFrame elapsed duration =
+        if elapsed<press then 0.0,max 0.0 elapsed/press
+        else min 1.0 ((elapsed-press)/duration),0.0
+
     /// Where an animation is after `elapsed` milliseconds: how much of the path is drawn, eased
     /// in and out as a hand moves, and how far the ring has spread.
     let frame (elapsed:float) =
