@@ -1,0 +1,717 @@
+namespace Bemo
+
+open System
+open System.Drawing
+open System.IO
+open System.Net.Http
+open System.Runtime.InteropServices
+open System.Windows.Forms
+open Bemo.Json
+
+module UpdateDialog =
+    [<DllImport("user32.dll")>]
+    extern bool private HideCaret(IntPtr hwnd)
+
+    type private DownloadTrack() as this =
+        inherit Panel()
+        do this.DoubleBuffered <- true
+
+    type private ReleaseNotesBox() =
+        inherit RichTextBox()
+        override this.WndProc(message) =
+            base.WndProc(&message)
+            // RichEdit creates the caret during WM_SETFOCUS even in read-only mode.
+            if message.Msg = 0x0007 && this.Focused then HideCaret(this.Handle) |> ignore
+
+    let private releasesPage = "https://github.com/leafOfTree/WindowTabs/releases"
+    type Release = { tag:string; notes:string; version:Version; digest:string option }
+
+    let parseRelease text =
+        let json = JObject.Parse(text)
+        let tag = json.getString("tag_name") |> Option.defaultValue ""
+        if not (Text.RegularExpressions.Regex.IsMatch(tag, @"^v[0-9]+\.[0-9]+\.[0-9]+$")) ||
+           json.getBool("draft") <> Some false || json.getBool("prerelease") <> Some false then
+            invalidArg "text" "Expected a published stable release."
+        let digest =
+            json.getObjectArray("assets") |> Option.bind(fun assets ->
+                assets.toArray |> Array.tryFind(fun asset -> asset.getString("name") = Some "WindowTabs.exe")
+                |> Option.bind(fun asset -> asset.getString("digest"))
+                |> Option.filter(fun value -> value <> null && Text.RegularExpressions.Regex.IsMatch(value, @"\Asha256:[a-fA-F0-9]{64}\z"))
+                |> Option.map(fun value -> value.Substring(7)))
+        { digest=digest; tag=tag; notes=json.getString("body") |> Option.defaultValue ""; version=Version.Parse(tag.Substring(1)) }
+
+    let isNewer (current:string) release =
+        let parts = current.Split([|'-'|],2)
+        match Version.TryParse(parts.[0]) with
+        | true,v -> release.version > v || (release.version = v && parts.Length > 1)
+        | _ -> false
+
+    let private downloadVerified r hash report = async {
+        use client = new HttpClient(Timeout=TimeSpan.FromMinutes(2.),MaxResponseContentBufferSize=64L*1024L*1024L)
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("WindowTabs")
+        use timeout = new Threading.CancellationTokenSource(TimeSpan.FromMinutes(2.))
+        let token = timeout.Token
+        let! response = client.GetAsync(releasesPage+"/download/"+r.tag+"/WindowTabs.exe",HttpCompletionOption.ResponseHeadersRead,token) |> Async.AwaitTask
+        use response = response
+        response.EnsureSuccessStatusCode() |> ignore
+        let length = response.Content.Headers.ContentLength.GetValueOrDefault()
+        let limit = 64L*1024L*1024L
+        if length > limit then raise (InvalidDataException())
+        use! source = response.Content.ReadAsStreamAsync() |> Async.AwaitTask
+        use abort = token.Register(fun () -> source.Dispose())
+        use output = new MemoryStream()
+        let buffer = Array.zeroCreate<byte> (64*1024)
+        let clock = Diagnostics.Stopwatch.StartNew()
+        report 0L length
+        let mutable reading = true
+        while reading do
+            let! count = source.ReadAsync(buffer,0,buffer.Length,token) |> Async.AwaitTask
+            if count=0 then reading <- false
+            else
+                if output.Length + int64 count > limit then raise (InvalidDataException())
+                output.Write(buffer,0,count)
+                if clock.ElapsedMilliseconds >= 80L then
+                    report output.Length length
+                    clock.Restart()
+        if length>0L && output.Length<>length then raise (EndOfStreamException())
+        report output.Length output.Length
+        let bytes = output.ToArray()
+        use sha = Security.Cryptography.SHA256.Create()
+        let actual = BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-","")
+        if not (String.Equals(actual,hash,StringComparison.OrdinalIgnoreCase)) then raise (InvalidDataException())
+        return bytes
+    }
+
+    [<DllImport("kernel32.dll", CharSet=CharSet.Unicode, SetLastError=true)>]
+    extern Microsoft.Win32.SafeHandles.SafeFileHandle private CreateFileW(string path, uint32 access, uint32 share, IntPtr security, uint32 disposition, uint32 flags, IntPtr templateFile)
+
+    let private markInternetFile path =
+        use handle = CreateFileW(path+":Zone.Identifier",0x40000000u,0u,IntPtr.Zero,2u,0u,IntPtr.Zero)
+        if handle.IsInvalid then raise (ComponentModel.Win32Exception(Marshal.GetLastWin32Error()))
+        use stream = new FileStream(handle,FileAccess.Write)
+        use writer = new StreamWriter(stream)
+        writer.Write("[ZoneTransfer]\r\nZoneId=3\r\n")
+
+    let private saveWithProgress r hash (destination:string) report = async {
+        let! bytes = downloadVerified r hash report
+        let stage = Path.Combine(Path.GetDirectoryName(destination),Guid.NewGuid().ToString("N")+".tmp")
+        try
+            File.WriteAllBytes(stage,bytes)
+            markInternetFile stage
+            if File.Exists(destination) then File.Replace(stage,destination,null)
+            else File.Move(stage,destination)
+        finally File.Delete(stage)
+    }
+
+    let saveDownload r hash destination = saveWithProgress r hash destination (fun _ _ -> ())
+
+    let private prepareUpdate r hash errorText report = async {
+        let exe = Application.ExecutablePath
+        let stage = Path.Combine(Path.GetDirectoryName(exe), ".WindowTabs-"+Guid.NewGuid().ToString("N")+".exe")
+        let mutable handedOff = false
+        try
+            let! bytes = downloadVerified r hash report
+            File.WriteAllBytes(stage,bytes)
+            use stream = typeof<Release>.Assembly.GetManifestResourceStream("ApplyUpdate.ps1")
+            use reader = new StreamReader(stream)
+            let command = reader.ReadToEnd()
+            let shell = Path.Combine(Environment.SystemDirectory,@"WindowsPowerShell\v1.0\powershell.exe")
+            let info = Diagnostics.ProcessStartInfo(shell, "-NoProfile -NonInteractive -Command \""+command+"\"",
+                                                    UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true)
+            use parent = Diagnostics.Process.GetCurrentProcess()
+            for key,value in ["TARGET",exe;"STAGE",stage;"HASH",hash;"VERSION",r.tag.Substring(1);"PID",string parent.Id;"ERROR",errorText] do
+                info.EnvironmentVariables.["WINDOWTABS_UPDATE_"+key] <- value
+            use helper = Diagnostics.Process.Start(info)
+            if helper.StandardOutput.ReadLine() <> "ready" then raise (InvalidDataException())
+            handedOff <- true
+        finally
+            if not handedOff then File.Delete(stage)
+    }
+
+    let changed = Event<unit>()
+    let mutable private release : Release option = None
+    let mutable private busy = false
+    let mutable private failed = false
+    let mutable private nextCheck = DateTime.MinValue
+    let private newer() = release |> Option.filter(isNewer AssemblyInfo.informationalVersion)
+    let private skipped r = r.tag = (Services.settings.getValue("ignoredReleaseTag") :?> string)
+    let available() = newer() |> Option.exists (skipped >> not)
+    let private cachePath() = Services.settings.path + ".release-cache"
+
+    let private check() =
+        if not busy then
+            let path = cachePath()
+            let invoker = InvokerService.invoker
+            busy <- true
+            failed <- false
+            changed.Trigger()
+            async {
+                let! result = Async.Catch(async {
+                    use client = new HttpClient(Timeout=TimeSpan.FromSeconds(15.),MaxResponseContentBufferSize=1024L*1024L)
+                    client.DefaultRequestHeaders.UserAgent.ParseAdd("WindowTabs")
+                    let! body = client.GetStringAsync("https://api.github.com/repos/leafOfTree/WindowTabs/releases/latest") |> Async.AwaitTask
+                    let found = parseRelease body
+                    try File.WriteAllText(path,body) with :? IOException | :? UnauthorizedAccessException -> ()
+                    return found })
+                invoker.asyncInvoke(fun () ->
+                    busy <- false
+                    match result with
+                    | Choice1Of2 found ->
+                        release <- Some found
+                        nextCheck <- DateTime.UtcNow.AddDays(1.)
+                    | Choice2Of2 _ ->
+                        failed <- true
+                        nextCheck <- DateTime.UtcNow.AddHours(1.)
+                    changed.Trigger())
+            } |> Async.Start
+
+    let start (refreshTray:unit -> unit) =
+        try
+            let path = cachePath()
+            release <- Some(parseRelease (File.ReadAllText(path)))
+            nextCheck <- (min DateTime.UtcNow (File.GetLastWriteTimeUtc(path))).AddDays(1.)
+        with _ -> ()
+        changed.Trigger()
+        let subscription = changed.Publish.Subscribe(refreshTray)
+        let timer = new Timer(Interval=30000)
+        timer.Tick.Add(fun _ ->
+            timer.Interval <- 15*60*1000
+            if DateTime.UtcNow >= nextCheck && unbox<bool>(Services.settings.getValue("automaticUpdates")) then check())
+        timer.Start()
+        { new IDisposable with member _.Dispose() = timer.Dispose(); subscription.Dispose() }
+
+    /// Release notes arrive as Markdown with either Unix or Windows line endings.
+    let formatNotes (body:string) =
+        body.Replace("\r\n","\n").Replace('\r','\n').Split('\n')
+        |> Array.map(fun line ->
+            let heading = line.TrimStart('#')
+            if heading.Length<line.Length && heading.StartsWith(" ") then heading.TrimStart(),true
+            elif line.StartsWith("- ") || line.StartsWith("* ") then "• "+line.Substring(2),false
+            elif line.Trim()="<details>" || line.Trim()="</details>" then "",false
+            elif line.StartsWith("<summary>") && line.EndsWith("</summary>") then line.Substring(9,line.Length-19),true
+            else line,false)
+
+    type NoteStyle = Heading | Bold | Link of Uri | Disclosure of int
+    let private referencePath = Text.RegularExpressions.Regex(@"^/leafOfTree/WindowTabs/(?:pull|issues)/([0-9]+)/?$",
+                                                             Text.RegularExpressions.RegexOptions.IgnoreCase ||| Text.RegularExpressions.RegexOptions.CultureInvariant)
+    let private linkLabel (uri:Uri) url label =
+        if label=url && uri.Host="github.com" && uri.IsDefaultPort && uri.UserInfo="" then
+            let reference = referencePath.Match(uri.AbsolutePath)
+            if reference.Success then "#"+reference.Groups.[1].Value else label
+        else label
+    let private inlineMarkup =
+        Text.RegularExpressions.Regex(@"\*\*([^*\n]+)\*\*|\[([^\]\n]+)\]\((https?://[^\s()<>]+)\)|(https?://[^\s<>]+)",
+                                      Text.RegularExpressions.RegexOptions.IgnoreCase)
+
+    let styledNotes body =
+        let text = Text.StringBuilder()
+        let spans = ResizeArray<int * int * NoteStyle>()
+        let add style (value:string) =
+            spans.Add(text.Length,value.Length,style)
+            text.Append(value) |> ignore
+        for index,(line,heading) in formatNotes body |> Array.indexed do
+            if index>0 then text.Append('\n') |> ignore
+            let start = text.Length
+            let firstSpan = spans.Count
+            let mutable offset = 0
+            for m in inlineMarkup.Matches(line) |> Seq.cast<Text.RegularExpressions.Match> do
+                text.Append(line,offset,m.Index-offset) |> ignore
+                offset <- m.Index+m.Length
+                if m.Groups.[1].Success then add Bold m.Groups.[1].Value
+                else
+                    let named = m.Groups.[2].Success
+                    let url = if named then m.Groups.[3].Value else m.Value.TrimEnd('.',',',';',':','!',')',']')
+                    match Uri.TryCreate(url,UriKind.Absolute) with
+                    | true,uri when (uri.Scheme="https" || uri.Scheme="http") && uri.Host<>"" ->
+                        add (Link uri) (linkLabel uri url (if named then m.Groups.[2].Value else url))
+                        if not named then text.Append(m.Value.Substring(url.Length)) |> ignore
+                    | _ -> text.Append(m.Value) |> ignore
+            text.Append(line,offset,line.Length-offset) |> ignore
+            if heading then spans.Insert(firstSpan,(start,text.Length-start,Heading))
+        text.ToString(),spans.ToArray()
+
+    // Only fold complete details/summary pairs; an unfinished block must not hide the rest of a release.
+    let private detailTags =
+        Text.RegularExpressions.Regex(@"<details(?<open>\s+open(?:\s*=\s*(?:""[^""]*""|'[^']*'|open))?)?\s*>\s*<summary\s*>(?<title>[^<]*)</summary\s*>|</details\s*>",
+                                      Text.RegularExpressions.RegexOptions.IgnoreCase)
+
+    let foldNotes toggled (body:string) =
+        let tags = detailTags.Matches(body) |> Seq.cast<Text.RegularExpressions.Match> |> Seq.toArray
+        if tags.Length=0 then styledNotes body
+        else
+            let ends = Array.create tags.Length -1
+            let pending = Collections.Generic.Stack<int>()
+            for i,tag in Array.indexed tags do
+                if tag.Groups.["title"].Success then pending.Push(i)
+                elif pending.Count>0 then ends.[pending.Pop()] <- i
+            let text = Text.StringBuilder()
+            let spans = ResizeArray<int * int * NoteStyle>()
+            let appendChunk (chunk:string) =
+                if chunk<>"" then
+                    let rendered,runs = styledNotes chunk
+                    let offset = text.Length
+                    text.Append(rendered) |> ignore
+                    for start,length,style in runs do spans.Add(offset+start,length,style)
+            let mutable offset,i = 0,0
+            while i<tags.Length do
+                let tag = tags.[i]
+                appendChunk (body.Substring(offset,tag.Index-offset))
+                if ends.[i]>=0 then
+                    let expanded = tag.Groups.["open"].Success <> Set.contains i toggled
+                    if text.Length>0 && text.[text.Length-1]<>'\n' then text.Append('\n') |> ignore
+                    let start = text.Length
+                    text.Append(if expanded then "▼ " else "▶ ") |> ignore
+                    appendChunk (tag.Groups.["title"].Value.Trim())
+                    spans.Add(start,text.Length-start,Disclosure i)
+                    if not expanded then i <- ends.[i]
+                    let next = tags.[i].Index+tags.[i].Length
+                    if next<body.Length && body.[next]<>'\n' && body.[next]<>'\r' then text.Append('\n') |> ignore
+                elif tag.Groups.["title"].Success then appendChunk tag.Groups.["title"].Value
+                offset <- tags.[i].Index+tags.[i].Length
+                i <- i+1
+            appendChunk (body.Substring(offset))
+            text.ToString(),spans.ToArray()
+
+    let private showNotes (notes:RichTextBox) toggled body =
+        let text,spans = foldNotes toggled body
+        notes.Text <- text
+        notes.SelectAll()
+        notes.SelectionFont <- SettingsUi.bodyFont()
+        notes.SelectionColor <- (SettingsColors.current()).text
+        for start,length,style in spans do
+            notes.Select(start,length)
+            match style with
+            | Heading | Disclosure _ -> notes.SelectionFont <- SettingsUi.font (SettingsUi.uiFamily()) 11.5f FontStyle.Bold
+            | Bold -> notes.SelectionFont <- SettingsUi.font (SettingsUi.uiFamily()) 10.5f FontStyle.Bold
+            | Link _ ->
+                notes.SelectionColor <- (SettingsColors.current()).accentText
+        notes.Select(0,0)
+        spans
+
+    /// Clip the native track outside the reading area. RichEdit still owns wheel,
+    /// keyboard and selection scrolling, so the thumb follows its actual scroll range.
+    let private notesFrame (notes:RichTextBox) isFormatting =
+        let frame = new Panel(Dock=DockStyle.Fill)
+        let clip = new Panel(Dock=DockStyle.Fill)
+        let bar = new SettingsScrollBar(Dock=DockStyle.Right,Visible=false)
+        let mutable contentHeight = 0
+        let sync() =
+            if notes.IsHandleCreated && not (isFormatting()) then
+                let mutable info = SCROLLINFO(cbSize=Marshal.SizeOf<SCROLLINFO>(),fMask=7)
+                if WinUserApi.GetScrollInfo(notes.Handle,1,&info) then
+                    let maximum = if contentHeight<=notes.ClientSize.Height then 0 else info.nMax-info.nMin+1-info.nPage
+                    bar.configure(maximum,info.nPage,info.nPos)
+        let arrange() =
+            let nativeWidth = notes.Width-notes.ClientSize.Width
+            notes.SetBounds(0,0,clip.ClientSize.Width+nativeWidth,clip.ClientSize.Height)
+            sync()
+        clip.Controls.Add(notes)
+        frame.Controls.Add(clip)
+        frame.Controls.Add(bar)
+        clip.SizeChanged.Add(fun _ -> arrange())
+        notes.HandleCreated.Add(fun _ -> arrange())
+        notes.ContentsResized.Add(fun e ->
+            contentHeight <- e.NewRectangle.Height
+            sync())
+        notes.VScroll.Add(fun _ -> sync())
+        let scrollTo value =
+            let mutable point = POINT(0,value)
+            WinUserApi.SendMessage(notes.Handle,0x04DE,0,&point) |> ignore // EM_SETSCROLLPOS
+            sync()
+        bar.changed.Add(scrollTo)
+        bar.MouseWheel.Add(fun e ->
+            let mutable point = POINT()
+            WinUserApi.SendMessage(notes.Handle,0x04DD,0,&point) |> ignore // EM_GETSCROLLPOS
+            scrollTo (max 0 (point.Y+SmoothScroller.wheelStep e.Delta notes.Height)))
+        frame,sync
+
+    let show (owner:Form) =
+        let px = Dpi.scale
+        use icon = Services.openIcon(ThemeService.appIconName)
+        let screen = if isNull owner then Screen.FromPoint(Cursor.Position) else Screen.FromControl(owner)
+        let availableSize = screen.WorkingArea.Size
+        let fit w h = Size(min (px w) (availableSize.Width-px 32),min (px h) (availableSize.Height-px 64))
+        use dialog = new Form(Text=tr Strings.Updates.title,Font=SettingsUi.bodyFont(),MinimizeBox=false,
+                              Icon=icon,ShowInTaskbar=isNull owner,ClientSize=fit 744 490,
+                              MinimumSize=fit 420 320,
+                              StartPosition=(if isNull owner then FormStartPosition.CenterScreen else FormStartPosition.CenterParent))
+        let table = new TableLayoutPanel(Dock=DockStyle.Fill,ColumnCount=1,RowCount=3,
+                                         Padding=Padding(px 26,px 22,px 26,px 18))
+        table.ColumnStyles.Add(ColumnStyle(SizeType.Percent,100.f)) |> ignore
+        for style in [RowStyle(SizeType.AutoSize);RowStyle(SizeType.Percent,100.f);RowStyle(SizeType.AutoSize)] do
+            table.RowStyles.Add(style) |> ignore
+        dialog.Controls.Add(table)
+        let header = new TableLayoutPanel(AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,
+                                          Dock=DockStyle.Top,ColumnCount=2,RowCount=3,Margin=Padding.Empty)
+        for _ in 1..3 do header.RowStyles.Add(RowStyle(SizeType.AutoSize)) |> ignore
+        header.ColumnStyles.Add(ColumnStyle(SizeType.Percent,100.f)) |> ignore
+        header.ColumnStyles.Add(ColumnStyle(SizeType.AutoSize)) |> ignore
+        table.Controls.Add(header,0,0)
+        let status = new Label(AutoSize=true,UseMnemonic=false,Margin=Padding.Empty,Anchor=AnchorStyles.Left,
+                               Font=SettingsUi.font (SettingsUi.uiFamily()) 18.f FontStyle.Bold)
+        header.Controls.Add(status,0,0)
+        let versions = new FlowLayoutPanel(AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,WrapContents=false,Margin=Padding(0,px 6,0,0))
+        let versionFont = SettingsUi.font (SettingsUi.uiSemiboldFamily()) 12.f FontStyle.Regular
+        let current = new Label(AutoSize=true,UseMnemonic=false,Margin=Padding.Empty,Tag="muted",Font=versionFont)
+        let target = new SettingsLink("",WebLink,Name="release-version-link",Margin=Padding.Empty,Font=versionFont)
+        versions.Controls.AddRange([|current;target|])
+        header.Controls.Add(versions,0,1)
+        let tools = new FlowLayoutPanel(Anchor=AnchorStyles.Left,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,
+                                        Margin=Padding.Empty,WrapContents=false)
+        let setting = SettingsCatalog.find "automatic-updates"
+        let caption = new Label(Text=tr setting.text.caption,UseMnemonic=false,AutoSize=true,
+                                Anchor=AnchorStyles.Left,Margin=Padding(0,0,px 8,0))
+        let toggle = SettingsBindings.settingToggle (SettingsCatalog.toggleKey setting.id)
+        toggle.Name <- setting.id
+        toggle.AccessibleName <- caption.Text
+        toggle.AccessibleDescription <- tr setting.text.description + Environment.NewLine + releasesPage
+        toggle.Anchor <- AnchorStyles.Left
+        toggle.Margin <- Padding(0,0,px 12,0)
+        caption.Click.Add(fun _ -> toggle.Checked <- not toggle.Checked)
+        SettingsHover(caption,toggle.AccessibleDescription) |> ignore
+        SettingsHover(toggle,toggle.AccessibleDescription) |> ignore
+        let manual = SettingsUi.button (tr Strings.Updates.check)
+        manual.Kind <- SettingsButtonKind.Subtle
+        manual.Margin <- Padding.Empty
+        tools.Controls.AddRange([|caption;toggle;manual|])
+        let releases = new SettingsLink(tr Strings.Diagnostics.releases,WebLink,Name="all-releases-link",
+                                       AccessibleDescription=releasesPage,Anchor=(AnchorStyles.Top ||| AnchorStyles.Right),Margin=Padding(0,px 6,0,0))
+        header.Controls.Add(releases,1,1)
+        header.Controls.Add(tools,1,0)
+        let headingWidth() =
+            [Strings.Updates.title; Strings.Updates.checking; Strings.Updates.failed; Strings.Updates.available; Strings.Updates.latest]
+            |> List.map(fun text -> TextRenderer.MeasureText(tr text,status.Font).Width)
+            |> List.max
+        let arrangeTools() =
+            let room = dialog.ClientSize.Width-table.Padding.Horizontal
+            let compact = headingWidth()+tools.GetPreferredSize(Size.Empty).Width+px 24 > room
+            header.SetCellPosition(tools,if compact then TableLayoutPanelCellPosition(0,2) else TableLayoutPanelCellPosition(1,0))
+            header.SetColumnSpan(tools,if compact then 2 else 1)
+            header.SetColumnSpan(status,if compact then 2 else 1)
+            tools.Anchor <- if compact then AnchorStyles.Left else AnchorStyles.Right
+            tools.Margin <- if compact then Padding(0,px 8,0,0) else Padding.Empty
+        dialog.ClientSizeChanged.Add(fun _ -> arrangeTools())
+        let notes = new ReleaseNotesBox(ReadOnly=true,BorderStyle=BorderStyle.None,
+                                    DetectUrls=false,TabStop=true,ScrollBars=RichTextBoxScrollBars.ForcedVertical)
+        let mutable formatting = false
+        let readingArea,syncScroll = notesFrame notes (fun () -> formatting)
+        /// RichEdit can paint and scroll synchronously for every range selected during formatting.
+        let formatTogether action =
+            let lockPaint = notes.IsHandleCreated && notes.Visible
+            let redraw enabled =
+                WinUserApi.SendMessage(notes.Handle,WindowMessages.WM_SETREDRAW,IntPtr(if enabled then 1 else 0),IntPtr.Zero) |> ignore
+            formatting <- true
+            try
+                if lockPaint then redraw false
+                action()
+            finally
+                if lockPaint then redraw true
+                formatting <- false
+                syncScroll()
+                notes.Invalidate()
+        let restyleInPlace action =
+            let start,length = notes.SelectionStart,notes.SelectionLength
+            let mutable scroll = POINT()
+            WinUserApi.SendMessage(notes.Handle,0x04DD,0,&scroll) |> ignore
+            formatTogether (fun () ->
+                action()
+                notes.Select(start,length)
+                WinUserApi.SendMessage(notes.Handle,0x04DE,0,&scroll) |> ignore)
+        readingArea.Margin <- Padding(0,px 20,0,px 16)
+        table.Controls.Add(readingArea,0,1)
+        readingArea.Padding <- Padding(px 12)
+        let skip = new SettingsToggle(Name="version-reminders",AccessibleName=tr Strings.Updates.reminders,Anchor=AnchorStyles.Left)
+        let download = SettingsUi.button (tr Strings.Updates.download)
+        download.Kind <- SettingsButtonKind.Primary
+        download.Anchor <- AnchorStyles.Right
+        download.Margin <- Padding.Empty
+        let saveOnly = SettingsUi.button (tr Strings.Updates.saveOnly)
+        saveOnly.Anchor <- AnchorStyles.Right
+        saveOnly.Margin <- Padding(0,0,px 8,0)
+        let footer = new TableLayoutPanel(Dock=DockStyle.Fill,AutoSize=true,ColumnCount=3,Margin=Padding.Empty)
+        footer.ColumnStyles.Add(ColumnStyle(SizeType.Percent,100.f)) |> ignore
+        footer.ColumnStyles.Add(ColumnStyle(SizeType.AutoSize)) |> ignore
+        let reminder = new Label(AutoSize=true,Anchor=AnchorStyles.Left,Tag="muted",Text=tr Strings.Updates.reminders)
+        let reminderArea = new FlowLayoutPanel(AutoSize=true,Anchor=AnchorStyles.Left,Margin=Padding.Empty)
+        reminderArea.Controls.AddRange([|reminder :> Control; skip :> Control|])
+        reminder.Click.Add(fun _ -> if skip.Enabled then skip.Checked <- not skip.Checked)
+        let progress = new DownloadTrack(Name="download-progress",Anchor=(AnchorStyles.Left ||| AnchorStyles.Right),
+                                 Height=px 5,Visible=false,AccessibleRole=AccessibleRole.ProgressBar,
+                                 AccessibleName=tr Strings.Updates.downloading)
+        let mutable targetFraction = -1.f
+        let mutable startFraction = 0.f
+        let mutable displayedFraction = 0.f
+        let elapsed = Diagnostics.Stopwatch()
+        use animation = new Timer(Interval=16)
+        animation.Tick.Add(fun _ ->
+            if targetFraction >= 0.f then
+                let t = min 1.f (float32 elapsed.Elapsed.TotalMilliseconds / 90.f)
+                displayedFraction <- startFraction + (targetFraction-startFraction)*t
+                if t >= 1.f then animation.Stop()
+            progress.Invalidate())
+        progress.VisibleChanged.Add(fun _ ->
+            if progress.Visible && targetFraction < 0.f then
+                elapsed.Restart()
+                animation.Start()
+            else animation.Stop())
+        progress.Paint.Add(fun e ->
+            let palette = SettingsColors.current()
+            let width,height = float32 progress.ClientSize.Width,float32 progress.ClientSize.Height
+            let fill x w color =
+                if w>0.f && height>0.f then
+                    use path = SettingsShapes.rounded (RectangleF(x,0.f,w,height)) (min w height/2.f)
+                    use brush = new SolidBrush(color)
+                    e.Graphics.FillPath(brush,path)
+            e.Graphics.SmoothingMode <- Drawing2D.SmoothingMode.AntiAlias
+            fill 0.f width palette.border
+            if targetFraction < 0.f then
+                let segment = width/5.f
+                let position = float32 ((1. - Math.Cos(elapsed.Elapsed.TotalSeconds*Math.PI))/2.)
+                fill ((width-segment)*position) segment palette.accent
+            else fill 0.f (width*displayedFraction) palette.accent)
+        let actionArea = new Panel(Dock=DockStyle.Fill,Margin=Padding.Empty)
+        reminderArea.Dock <- DockStyle.Left
+        actionArea.Controls.Add(reminderArea)
+        actionArea.Controls.Add(progress)
+        let alignProgress() =
+            progress.SetBounds(0,(actionArea.ClientSize.Height-progress.Height)/2,max 0 (actionArea.ClientSize.Width-px 8),progress.Height)
+        actionArea.SizeChanged.Add(fun _ -> alignProgress())
+        footer.Controls.Add(actionArea,0,0)
+        footer.ColumnStyles.Add(ColumnStyle(SizeType.AutoSize)) |> ignore
+        footer.Controls.Add(saveOnly,1,0)
+        let transfer = new Label(AutoSize=false,Visible=false,TextAlign=ContentAlignment.MiddleLeft,
+                                 Anchor=AnchorStyles.Right,Margin=Padding.Empty,UseMnemonic=false)
+        let primaryArea = new FlowLayoutPanel(AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,
+                                              WrapContents=false,Anchor=AnchorStyles.Right,Margin=Padding.Empty)
+        primaryArea.Controls.AddRange([|download :> Control; transfer :> Control|])
+        footer.Controls.Add(primaryArea,2,0)
+        table.Controls.Add(footer,0,2)
+        let address = new Label(Name="link-destination",AutoSize=true,UseMnemonic=false,Visible=false,
+                                Tag="surface",Padding=Padding(px 5,px 1,px 5,px 1))
+        dialog.Controls.Add(address)
+        address.BringToFront()
+        let placeAddress() =
+            address.MaximumSize <- Size(dialog.ClientSize.Width,0)
+            address.Location <- Point(0,dialog.ClientSize.Height-address.Height)
+        dialog.ClientSizeChanged.Add(fun _ -> placeAddress())
+        use previewTimer = new Timer(Interval=300)
+        let mutable pendingUrl = ""
+        previewTimer.Tick.Add(fun _ ->
+            previewTimer.Stop()
+            if pendingUrl<>"" then
+                address.Text <- pendingUrl
+                placeAddress()
+                address.Visible <- true)
+        let preview url =
+            previewTimer.Stop()
+            address.Visible <- false
+            pendingUrl <- url
+            if url<>"" then previewTimer.Start()
+        let releaseUrl r = releasesPage+"/tag/"+r.tag
+        target.MouseEnter.Add(fun _ -> newer() |> Option.iter(releaseUrl >> preview))
+        target.MouseLeave.Add(fun _ -> preview "")
+        releases.MouseEnter.Add(fun _ -> preview releasesPage)
+        releases.MouseLeave.Add(fun _ -> preview "")
+        let mutable displayedNotes = ""
+        let mutable links = [||]
+        let mutable toggled = Set.empty
+        let mutable disclosures = [||]
+        let drawNotes() =
+            let spans = showNotes notes toggled displayedNotes
+            links <- spans |> Array.choose(function start,length,Link uri -> Some(start,length,uri) | _ -> None)
+            disclosures <- spans |> Array.choose(function start,length,Disclosure id -> Some(start,length,id) | _ -> None)
+        let disclosureAt index =
+            disclosures |> Array.tryFind(fun (start,length,_) -> index>=start && index<=start+length)
+        let disclosureAtPoint point =
+            let index = notes.GetCharIndexFromPosition(point)
+            let y = notes.GetPositionFromCharIndex(index).Y
+            if point.Y>=y && point.Y<y+SettingsUi.sectionFont().Height then disclosureAt index else None
+        let linkAt point =
+            let caret = notes.GetCharIndexFromPosition(point)
+            let nearest = notes.GetPositionFromCharIndex(caret)
+            let index = if point.X<nearest.X && caret>0 then caret-1 else caret
+            let first = notes.GetPositionFromCharIndex(index)
+            let after = notes.GetPositionFromCharIndex(index+1)
+            if point.X<first.X || (after.Y=first.Y && point.X>=after.X) ||
+               point.Y<first.Y || point.Y>=first.Y+notes.Font.Height then None
+            else links |> Array.tryFind(fun (start,length,_) -> index>=start && index<start+length)
+        let mutable hovered = None
+        let hover link =
+            if link<>hovered then
+                let old = hovered
+                hovered <- link
+                let underline style (offset,count,_) =
+                    notes.Select(offset,count)
+                    let font = notes.SelectionFont
+                    if not (isNull font) then
+                        let flags = if style then font.Style ||| FontStyle.Underline else font.Style &&& (~~~FontStyle.Underline)
+                        use changedFont = new Font(font,flags)
+                        notes.SelectionFont <- changedFont
+                restyleInPlace (fun () ->
+                    old |> Option.iter(underline false)
+                    link |> Option.iter(underline true))
+                notes.Cursor <- if link.IsSome then Cursors.Hand else Cursors.IBeam
+                preview (link |> Option.map(fun (_,_,uri:Uri) -> uri.AbsoluteUri) |> Option.defaultValue "")
+        let toggleSection (start,_,id) =
+            hover None
+            let mutable scroll = POINT()
+            WinUserApi.SendMessage(notes.Handle,0x04DD,0,&scroll) |> ignore
+            toggled <- if Set.contains id toggled then Set.remove id toggled else Set.add id toggled
+            formatTogether (fun () ->
+                drawNotes()
+                notes.Select(start,0)
+                WinUserApi.SendMessage(notes.Handle,0x04DE,0,&scroll) |> ignore)
+        notes.MouseMove.Add(fun e ->
+            let link = linkAt e.Location
+            hover link
+            notes.Cursor <- if link.IsSome || (disclosureAtPoint e.Location).IsSome then Cursors.Hand else Cursors.IBeam)
+        notes.MouseLeave.Add(fun _ -> hover None)
+        notes.VScroll.Add(fun _ ->
+            let point = notes.PointToClient(Cursor.Position)
+            if not formatting && notes.ClientRectangle.Contains(point) && not notes.IsDisposed then
+                notes.BeginInvoke(Action(fun () ->
+                    if not notes.IsDisposed && notes.ClientRectangle.Contains(notes.PointToClient(Cursor.Position)) then
+                        hover (linkAt (notes.PointToClient(Cursor.Position))))) |> ignore)
+        notes.MouseClick.Add(fun e ->
+            if e.Button=MouseButtons.Left && notes.SelectionLength=0 then
+                match linkAt e.Location with
+                | Some(_,_,uri:Uri) ->
+                    try Diagnostics.Process.Start(uri.AbsoluteUri) |> ignore with :? ComponentModel.Win32Exception -> ()
+                | None -> disclosureAtPoint e.Location |> Option.iter toggleSection)
+        notes.KeyDown.Add(fun e ->
+            if notes.SelectionLength=0 && (e.KeyCode=Keys.Enter || e.KeyCode=Keys.Space) then
+                disclosureAt notes.SelectionStart |> Option.iter(fun section ->
+                    e.SuppressKeyPress <- true
+                    toggleSection section))
+        let mutable transferText = ""
+        let mutable installing = false
+        let canInstall r = r.digest.IsSome
+        let render() =
+            let next = newer()
+            let isSkipped = next |> Option.exists skipped
+            let heading =
+                if busy then Strings.Updates.checking elif failed then Strings.Updates.failed
+                elif next.IsSome then Strings.Updates.available elif release.IsSome then Strings.Updates.latest
+                else Strings.Updates.title
+            versions.MinimumSize <- Size(0,max current.PreferredHeight target.PreferredSize.Height)
+            current.Visible <- not busy
+            status.Text <- tr heading
+            current.Text <- "v"+AssemblyInfo.informationalVersion+(if next.IsSome then "  →" else "")
+            target.Text <- next |> Option.map(fun r -> r.tag) |> Option.defaultValue ""
+            target.AccessibleName <- target.Text
+            target.Visible <- next.IsSome && not busy
+            current.Margin <- Padding(0,0,(if next.IsSome then px 6 else 0),0)
+            let body = next |> Option.map(fun r -> r.notes) |> Option.defaultValue ""
+            if displayedNotes<>body then
+                hover None
+                toggled <- Set.empty
+                displayedNotes <- body
+                formatTogether (fun () ->
+                    drawNotes()
+                    notes.ScrollToCaret())
+            arrangeTools()
+            readingArea.Visible <- not busy && not (String.IsNullOrWhiteSpace notes.Text)
+            syncScroll()
+            reminderArea.Visible <- not busy && next.IsSome && not installing
+            progress.Visible <- installing
+            manual.Enabled <- not busy && not installing
+            download.Enabled <- not installing && not busy
+            download.AccessibleDescription <- if not installing && Option.exists canInstall next then tr Strings.Updates.restartHint else ""
+            download.Text <- tr (if Option.exists canInstall next then Strings.Updates.install else Strings.Updates.download)
+            saveOnly.Visible <- not busy && Option.exists canInstall next && not installing
+            saveOnly.Enabled <- not busy
+            download.Visible <- not busy && next.IsSome && not installing
+            transfer.Text <- transferText
+            transfer.Visible <- installing
+            skip.Checked <- next.IsSome && not isSkipped
+            skip.Enabled <- not busy && not installing
+        skip.CheckedChanged.Add(fun _ ->
+            newer() |> Option.iter(fun r ->
+                if skip.Checked = skipped r then
+                    Services.settings.setValue("ignoredReleaseTag",box (if skip.Checked then "" else r.tag))
+                    changed.Trigger()))
+        manual.Click.Add(fun _ -> check())
+        let openPage url =
+            try Diagnostics.Process.Start(url:string) |> ignore
+            with _ -> Alert.show AlertKind.Warning (tr Strings.Updates.title) (tr Strings.Diagnostics.releasesHint)
+        let openReleasePage r = openPage (releaseUrl r)
+        releases.Click.Add(fun _ -> openPage releasesPage)
+        let openRelease _ = newer() |> Option.iter openReleasePage
+        dialog.FormClosing.Add(fun e ->
+            if installing && e.CloseReason=CloseReason.UserClosing then e.Cancel <- true)
+        let runDownload r destination =
+            installing <- true
+            targetFraction <- -1.f
+            displayedFraction <- 0.f
+            transferText <- tr Strings.Updates.connecting
+            let labels = [transferText; tr Strings.Updates.verifying; tr Strings.Updates.downloading+" 100%"; tr Strings.Updates.downloading+" 64.0 MiB"]
+            let textWidth = labels |> List.map(fun text -> TextRenderer.MeasureText(text,transfer.Font).Width) |> List.max
+            transfer.Size <- Size(max download.Width (max (px 140) (textWidth+px 4)),download.Height)
+            render()
+            let invoker = InvokerService.invoker
+            let errorText = tr Strings.Updates.installFailed
+            let report received total =
+                invoker.asyncInvoke(fun () ->
+                    if installing && not dialog.IsDisposed then
+                        if total>0L then
+                            let percent = int (min 100L (received*100L/total))
+                            let fraction = min 1.f (float32 received / float32 total)
+                            if fraction > targetFraction then
+                                startFraction <- displayedFraction
+                                targetFraction <- fraction
+                                elapsed.Restart()
+                                animation.Start()
+                            transferText <- if percent=100 then tr Strings.Updates.verifying else sprintf "%s %d%%" (tr Strings.Updates.downloading) percent
+                        else
+                            transferText <- sprintf "%s %.1f MiB" (tr Strings.Updates.downloading) (float received / 1048576.)
+                        if transfer.Text<>transferText then transfer.Text <- transferText)
+            async {
+                let work =
+                    match destination with
+                    | Some path -> saveWithProgress r r.digest.Value path report
+                    | None -> prepareUpdate r r.digest.Value errorText report
+                let! result = Async.Catch work
+                invoker.asyncInvoke(fun () ->
+                    installing <- false
+                    if not dialog.IsDisposed then
+                        match result,destination with
+                        | Choice1Of2 (),None -> dialog.Close(); Services.program.shutdown()
+                        | Choice1Of2 (),Some path ->
+                            render()
+                            Notice.show (tr Strings.Updates.downloaded) (Path.GetFileName(path))
+                        | Choice2Of2 _,_ ->
+                            render()
+                            use failure = new SettingsAlertDialog(AlertKind.Warning,tr Strings.Updates.title,
+                                                errorText,true,tr Strings.Updates.openRelease,address=releaseUrl r)
+                            if failure.ShowDialog(dialog)=DialogResult.OK then openReleasePage r)
+            } |> Async.Start
+        let chooseDestination r =
+            use save = new SaveFileDialog(FileName="WindowTabs-"+r.tag+".exe",DefaultExt="exe",RestoreDirectory=true)
+            if save.ShowDialog(dialog)=DialogResult.OK then runDownload r (Some save.FileName)
+        saveOnly.Click.Add(fun _ -> newer() |> Option.iter chooseDestination)
+        download.Click.Add(fun _ ->
+            match newer() with
+            | Some r when canInstall r -> runDownload r None
+            | _ -> openRelease())
+        target.Click.Add(openRelease)
+        use subscription = changed.Publish.Subscribe(fun () -> render())
+        render()
+        ThemeBinding.watch dialog (fun () ->
+            SettingsUi.apply dialog
+            let palette = SettingsColors.current()
+            transfer.ForeColor <- palette.accentText
+            releases.LinkColor <- palette.accentText
+            target.LinkColor <- palette.accentText
+            restyleInPlace (fun () ->
+                readingArea.BackColor <- palette.surface
+                notes.BackColor <- palette.surface
+                for offset,count,_ in links do
+                    notes.Select(offset,count)
+                    notes.SelectionColor <- palette.accentText))
+        dialog.KeyPreview <- true
+        dialog.KeyDown.Add(fun e ->
+            if e.KeyCode=Keys.Escape then
+                e.SuppressKeyPress <- true
+                dialog.Close())
+        dialog.Shown.Add(fun _ -> manual.Focus() |> ignore)
+        dialog.ShowDialog(owner) |> ignore

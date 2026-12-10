@@ -104,6 +104,8 @@ type SettingsRec = {
     /// While a full-screen app is in front, shortcuts let go of their keys and notices wait.
     pauseInFullScreen: bool
     /// The Support page's charts: a reading every five seconds in the background, kept in memory.
+    automaticUpdates: bool
+    ignoredReleaseTag: string
     recordResources: bool
     /// "Icons" (large icons in a row) or "List" (window titles in a column).
     switcherStyle: string

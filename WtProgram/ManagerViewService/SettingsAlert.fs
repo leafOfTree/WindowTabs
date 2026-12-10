@@ -49,7 +49,7 @@ type private AlertGlyph(kind:AlertKind) as this =
 /// confirm caption it asks instead: that button and Cancel, with optional switches above them,
 /// under a heading. A switch for a settings page shows that page's sidebar icon and name.
 type SettingsAlertDialog(kind:AlertKind, title:string, message:string, owned:bool, ?confirm:string,
-                         ?optionsHeading:string, ?options:(SettingsViewType option * string) list) as this =
+                         ?optionsHeading:string, ?options:(SettingsViewType option * string) list, ?address:string) as this =
     inherit Form()
     let switches =
         defaultArg options [] |> List.map(fun (page,caption) ->
@@ -82,6 +82,15 @@ type SettingsAlertDialog(kind:AlertKind, title:string, message:string, owned:boo
         ok.Margin <- Padding.Empty
         layout.Controls.Add(glyph,0,0)
         layout.Controls.Add(text,1,0)
+        address |> Option.iter(fun url ->
+            let measured = TextRenderer.MeasureText(url,this.Font,Size(Int32.MaxValue,Int32.MaxValue),
+                                                    TextFormatFlags.SingleLine ||| TextFormatFlags.NoPrefix)
+            let available = max (Dpi.scale 100) ((Screen.FromPoint(Cursor.Position)).WorkingArea.Width-Dpi.scale 140)
+            let line = new Label(Name="release-address",Text=url,UseMnemonic=false,AutoEllipsis=true,
+                                 Size=Size(min available (measured.Width+Dpi.scale 4),measured.Height+Dpi.scale 4),
+                                 Margin=Padding(0,Dpi.scale 4,0,0))
+            SettingsHover(line,url) |> ignore
+            layout.Controls.Add(line,1,1))
         if not switches.IsEmpty then
             let list = new FlowLayoutPanel(AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,FlowDirection=FlowDirection.TopDown,
                                            WrapContents=false,Margin=Padding(0,Dpi.scale 16,0,0))
@@ -120,7 +129,7 @@ type SettingsAlertDialog(kind:AlertKind, title:string, message:string, owned:boo
         | None -> this.CancelButton <- ok
         this.KeyDown.Add(fun e ->
             if e.Control && e.KeyCode=Keys.C then
-                try Clipboard.SetText(title+Environment.NewLine+Environment.NewLine+message) with _ -> ()
+                try Clipboard.SetText(title+Environment.NewLine+Environment.NewLine+message+(address |> Option.map(fun url -> Environment.NewLine+url) |> Option.defaultValue "")) with _ -> ()
                 e.SuppressKeyPress <- true)
         ThemeBinding.watch this (fun () -> SettingsUi.apply this)
     /// Whether each switch is on, in the order given.
