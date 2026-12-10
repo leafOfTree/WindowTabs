@@ -45,6 +45,32 @@ module Strings =
               ko=sprintf "설정을 불러오는 중 오류가 발생했습니다.\n\n%s 파일을 수정하거나 삭제하세요.\n\n세부 정보: %s" path details }
 
     /// Tray icon menu.
+    module Updates =
+        let skip = { en="Skip this version"; zh="忽略此版本"; ja="このバージョンをスキップ"; ar="تخطي هذا الإصدار"; ko="이 버전 건너뛰기" }
+        let reminders = { en="Remind me about this version"; zh="提醒此版本"; ja="このバージョンを通知"; ar="ذكّرني بهذا الإصدار"; ko="이 버전 알림" }
+        let skipped = { en="Reminders off for this version"; zh="已关闭此版本的提醒"; ja="このバージョンの通知はオフです"; ar="تنبيهات هذا الإصدار متوقفة"; ko="이 버전 알림 꺼짐" }
+        let saveOnly = { en="Download only"; zh="仅下载"; ja="ダウンロードのみ"; ar="تنزيل فقط"; ko="다운로드만" }
+        let save = { en="Download file"; zh="下载文件"; ja="ファイルをダウンロード"; ar="تنزيل الملف"; ko="파일 다운로드" }
+        let downloaded = { en="Download complete"; zh="下载完成"; ja="ダウンロード完了"; ar="اكتمل التنزيل"; ko="다운로드 완료" }
+        let saved = { en="Download again"; zh="再次下载"; ja="もう一度ダウンロード"; ar="تنزيل مرة أخرى"; ko="다시 다운로드" }
+        let title = { en="WindowTabs updates"; zh="WindowTabs 更新"; ja="WindowTabs の更新"; ar="تحديثات WindowTabs"; ko="WindowTabs 업데이트" }
+        let available = { en="Update available"; zh="发现新版本"; ja="更新があります"; ar="يتوفر تحديث"; ko="새 버전이 있습니다" }
+        let check = { en="Check now"; zh="立即检查"; ja="今すぐ確認"; ar="تحقق الآن"; ko="지금 확인" }
+        let checking = { en="Checking…"; zh="正在检查…"; ja="確認中…"; ar="جارٍ التحقق…"; ko="확인 중…" }
+        let latest = { en="You’re up to date"; zh="已是最新版本"; ja="最新版です"; ar="لديك أحدث إصدار"; ko="최신 버전입니다" }
+        let failed = { en="Could not check for updates"; zh="无法检查更新"; ja="更新を確認できませんでした"; ar="تعذر التحقق من التحديثات"; ko="업데이트를 확인할 수 없습니다" }
+        let download = { en="Go to download"; zh="前往下载"; ja="ダウンロードページへ"; ar="انتقل إلى التنزيل"; ko="다운로드 페이지 열기" }
+        let install = { en="Download and update"; zh="下载并更新"; ja="ダウンロードして更新"; ar="تنزيل وتحديث"; ko="다운로드 및 업데이트" }
+        let installed = { en="WindowTabs has updated to {0}"; zh="WindowTabs 已成功更新至 {0}"; ja="WindowTabs を {0} に更新しました"; ar="تم تحديث WindowTabs إلى {0}"; ko="WindowTabs가 {0} 버전으로 업데이트되었습니다" }
+        let restartHint = { en="WindowTabs will restart to finish the update"; zh="WindowTabs 将自动重启以完成更新"; ja="更新を完了するため WindowTabs が再起動します"; ar="ستتم إعادة تشغيل WindowTabs لإكمال التحديث"; ko="업데이트를 완료하기 위해 WindowTabs가 다시 시작됩니다" }
+        let connecting = { en="Connecting…"; zh="正在连接…"; ja="接続中…"; ar="جارٍ الاتصال…"; ko="연결 중…" }
+        let downloading = { en="Downloading"; zh="正在下载"; ja="ダウンロード中"; ar="جارٍ التنزيل"; ko="다운로드 중" }
+        let verifying = { en="Verifying…"; zh="正在校验…"; ja="検証中…"; ar="جارٍ التحقق…"; ko="확인 중…" }
+        let installFailed = { en="Update failed. You can download this version from GitHub."; zh="更新失败，可前往 GitHub 下载此版本"; ja="更新できませんでした。GitHub からこのバージョンをダウンロードできます"; ar="تعذر التحديث. يمكنك تنزيل هذا الإصدار من GitHub"; ko="업데이트하지 못했습니다. GitHub에서 이 버전을 다운로드할 수 있습니다" }
+        let openRelease = { en="Open release page"; zh="打开版本页"; ja="リリースページを開く"; ar="فتح صفحة الإصدار"; ko="릴리스 페이지 열기" }
+        let automatic = { en="Automatically check for updates"; zh="自动检查更新"; ja="更新を自動的に確認"; ar="التحقق تلقائيًا من التحديثات"; ko="자동으로 업데이트 확인" }
+        let description = { en="Check for WindowTabs updates on GitHub daily"; zh="每天检查 WindowTabs 的 GitHub 发布页是否有新版本"; ja="GitHub の WindowTabs リリースページで新しいバージョンを毎日確認します"; ar="تحقق يوميًا من وجود إصدار جديد على صفحة إصدارات WindowTabs في GitHub"; ko="GitHub의 WindowTabs 릴리스 페이지에서 매일 새 버전을 확인합니다" }
+
     module Tray =
         let exit = { en="Exit WindowTabs"; zh="退出 WindowTabs"; ja="WindowTabs を終了"; ar="إنهاء WindowTabs"; ko="WindowTabs 종료" }
         let errorTitle = { en="WindowTabs ran into a problem"; zh="WindowTabs 遇到了问题"; ja="WindowTabs で問題が発生しました"; ar="واجه WindowTabs مشكلة"; ko="WindowTabs에 문제가 발생했습니다" }

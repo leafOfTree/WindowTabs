@@ -29,6 +29,7 @@ module SettingsCatalog =
     let opacityDefault = 100
     let leaderKeyPresets = List.zip ["123456789";"QWERTYUIOP";"ASDFGHJKL;"] (Array.toList Strings.Settings.leaderKeyPresets)
     let all = [
+        { id="automatic-updates"; page=GeneralSettings; text={caption=Strings.Updates.automatic; description=Strings.Updates.description; keywords=Strings.Updates.title}; binding=Toggle("automaticUpdates",true,true) }
         { id="tab-color-mode"; page=AppearanceSettings; text=Strings.Settings.tabColorMode; binding=Choice("tabColorMode",["Off";"ByWindow";"ByApp"],"Off") }
         { id="tab-color-style"; page=AppearanceSettings; text=Strings.Settings.tabColorStyle; binding=Choice("tabColorStyle",["Fill";"Stripe"],"Fill") }
         // Kept in the appearance, not under a key of its own: the palette lists the presets itself.
@@ -130,7 +131,7 @@ module SettingsCatalog =
     /// Whether the settings window has a row for it: not one the palette alone offers, nor a
     /// shortcut with no key to begin with, which the palette gives like every other command's.
     let inSettingsWindow item =
-        not (paletteOnly.Contains item.id) && (match item.binding with Shortcut(_,code) -> code<>0 | _ -> true)
+        item.id<>"automatic-updates" && not (paletteOnly.Contains item.id) && (match item.binding with Shortcut(_,code) -> code<>0 | _ -> true)
     /// The tab sizes, kept in the appearance's geometry: each read and written as the Appearance
     /// page shows it. The gap between tabs is shown positive and stored as a negative overlap.
     let geometryNumbers : (string * (TabGeometry -> int) * (int -> TabGeometry -> TabGeometry)) list = [

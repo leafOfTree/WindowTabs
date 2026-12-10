@@ -25,6 +25,31 @@ let pump milliseconds =
         Thread.Sleep(5)
 
 let main() =
+    let tag = "v2026.11.13-beta.1"
+    let releaseUrl = "https://github.com/leafOfTree/WindowTabs/releases/tag/"+tag
+    let compareUrl = "https://github.com/leafOfTree/WindowTabs/compare/"+tag+"...v2026.11.20"
+    let rendered,styles = UpdateDialog.styledNotes (sprintf "**Full Changelog**: %s\nChanges since [%s](%s)." compareUrl tag releaseUrl)
+    check (rendered=sprintf "Full Changelog: %s\nChanges since %s." compareUrl tag) "Release note markup remained visible"
+    let runs = styles |> Array.map(fun (start,length,style) -> rendered.Substring(start,length),style)
+    check (runs=[|"Full Changelog",UpdateDialog.Bold;compareUrl,UpdateDialog.Link(Uri compareUrl);tag,UpdateDialog.Link(Uri releaseUrl)|])
+          "Release links or emphasis cover the wrong text or point to the wrong URL"
+    let noteLines = UpdateDialog.formatNotes "## Highlights\n\n- First item\r\n* Second item"
+    let details = sprintf "<details><summary>Changes</summary>[%s](%s)<details open><summary>More</summary>Inner</details></details>\nAfter" tag releaseUrl
+    let collapsed,folds = UpdateDialog.foldNotes Set.empty details
+    check (collapsed="▶ Changes\nAfter" && folds=[|0,9,UpdateDialog.Disclosure 0|]) "Collapsed release notes exposed body text or hidden links"
+    let expanded,runs = UpdateDialog.foldNotes (Set.singleton 0) details
+    check (expanded.Contains("▼ More\nInner") && runs |> Array.exists(fun (_,_,style) -> style=UpdateDialog.Link(Uri releaseUrl))) "Opening a release section lost nested content or a link"
+    let pr = "https://github.com/leafOfTree/WindowTabs/pull/149"
+    let issue = "https://github.com/leafOfTree/WindowTabs/issues/42#issuecomment-1"
+    let externalPr = "https://github.com/other/WindowTabs/pull/149"
+    let references,links = UpdateDialog.styledNotes (sprintf "[%s](%s), %s, [details](%s), %s" pr pr issue pr externalPr)
+    check (references="#149, #42, details, "+externalPr) "Only same-repository URL labels should be abbreviated"
+    check ((links |> Array.map(fun (_,_,style) -> style))=([|pr;issue;pr;externalPr|] |> Array.map(Uri >> UpdateDialog.Link))) "A shortened reference changed its destination"
+    check (noteLines=[|"Highlights",true;"",false;"• First item",false;"• Second item",false|])
+          "GitHub release headings and list items lost their paragraph breaks"
+    let release = UpdateDialog.parseRelease """{"tag_name":"v2026.10.05","body":"Notes","draft":false,"prerelease":false}"""
+    check (UpdateDialog.isNewer "2026.9.30" release && UpdateDialog.isNewer "2026.10.05-beta.1" release) "A newer stable release was missed"
+    check (not (UpdateDialog.isNewer "2026.10.5" release || UpdateDialog.isNewer "2026.11.01" release)) "The updater offered the installed version or a downgrade"
     let traceDirectory = System.IO.Path.GetTempPath()
     check (isNull(StartupTrace.resolvePath null traceDirectory (fun _ -> false))) "Startup tracing was enabled without an explicit opt-in"
     check (StartupTrace.resolvePath "chosen.jsonl" traceDirectory (fun _ -> true)="chosen.jsonl") "Startup tracing ignored the environment override"

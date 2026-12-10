@@ -10,6 +10,10 @@ open System.Runtime.InteropServices
 open Bemo
 module Native =
     [<DllImport("user32.dll")>]
+    extern bool GetGUIThreadInfo(int threadId, GUITHREADINFO& info)
+    [<DllImport("kernel32.dll")>]
+    extern int GetCurrentThreadId()
+    [<DllImport("user32.dll")>]
     extern IntPtr SetThreadDpiAwarenessContext(IntPtr context)
     [<DllImport("user32.dll")>]
     extern IntPtr SendMessage(IntPtr hwnd,int message,IntPtr wParam,IntPtr lParam)
@@ -178,6 +182,106 @@ let main() =
                       "Language picker overlaps the version link"
             finally version.Text <- previousText
         checkVersionFooter settingsForm
+        // Exercise the themed scrollbar with an isolated cached release, without a network request.
+        let releaseBody = "**Full Changelog**: [v1](https://example.com/v1)\\n" + String.replicate 32 "Intro\\n" +
+                          "<details open><summary>Changes</summary>Folded note\\n" + String.replicate 60 "**Change** [PR](https://example.com/pr)\\n" +
+                          "</details>\\n" + String.replicate 60 "A release note.\\n"
+        let cacheRelease tag =
+            File.WriteAllText(Services.settings.path+".release-cache",
+                sprintf """{"tag_name":"%s","draft":false,"prerelease":false,"body":"%s"}""" tag releaseBody)
+        cacheRelease "v65535.1.1"
+        use updateChecks = UpdateDialog.start ignore
+        let mutable switchWorked = false
+        let mutable barWorked = false
+        let mutable styledNotes = false
+        settingsForm.BeginInvoke(Action(fun () ->
+            let dialog = Application.OpenForms |> Seq.cast<Form> |> Seq.find(fun f -> f.Text=tr Strings.Updates.title)
+            try
+                let toggle = dialog.Controls.Find("automatic-updates",true).[0] :?> SettingsToggle
+                let initiallyOn = toggle.Checked && toggle.Visible
+                toggle.Checked <- false
+                switchWorked <- initiallyOn && not (unbox<bool>(Services.settings.getValue("automaticUpdates")))
+                let rec descendants (c:Control) = seq {
+                    yield c
+                    for child in c.Controls do yield! descendants child }
+                let controls = descendants dialog
+                let notes = controls |> Seq.pick(function :? RichTextBox as box -> Some box | _ -> None)
+                check (notes.Focus()) "Release notes lost keyboard focus"
+                let mutable gui = GUITHREADINFO(cbSize=Marshal.SizeOf<GUITHREADINFO>())
+                check (Native.GetGUIThreadInfo(Native.GetCurrentThreadId(),&gui) && gui.hwndFocus=notes.Handle && gui.flags &&& 1=0)
+                      "Read-only release notes displayed an editing caret"
+                let bar = controls |> Seq.pick(function :? SettingsScrollBar as bar -> Some bar | _ -> None)
+                let overflow = bar.Visible && notes.ClientSize.Width=notes.Parent.ClientSize.Width
+                notes.Select(0,4)
+                let bold = notes.SelectionFont.Bold
+                notes.Select(notes.Text.IndexOf("v1"),2)
+                let plainLink = not notes.SelectionFont.Underline && notes.SelectionColor.ToArgb()=(SettingsColors.current()).accentText.ToArgb()
+                let point = notes.GetPositionFromCharIndex(notes.SelectionStart)
+                let address = dialog.Controls.Find("link-destination",true).[0]
+                let mouseAt (x:int) (y:int) = typeof<Control>.GetMethod("OnMouseMove",Reflection.BindingFlags.NonPublic ||| Reflection.BindingFlags.Instance).Invoke(notes,[|box (MouseEventArgs(MouseButtons.None,0,x,y,0))|]) |> ignore
+                mouseAt (point.X+1) (point.Y+1)
+                let waitForPreview() =
+                    let clock = Diagnostics.Stopwatch.StartNew()
+                    while not address.Visible && clock.ElapsedMilliseconds<1500L do
+                        Application.DoEvents()
+                        Threading.Thread.Sleep(10)
+                check (not address.Visible) "Passing over a link immediately showed its URL"
+                waitForPreview()
+                let previewed = address.Visible && address.Text="https://example.com/v1"
+                mouseAt 1 1
+                styledNotes <- bold && plainLink && previewed && not address.Visible && not notes.SelectionFont.Underline
+                let versionLink = dialog.Controls.Find("release-version-link",true).[0] :?> SettingsLink
+                check (versionLink.Visible && versionLink.TabStop && versionLink.Kind=WebLink && versionLink.AccessibleName="v65535.1.1")
+                      "The offered release version must be a visible keyboard-accessible web link"
+                let raiseHover name = typeof<Control>.GetMethod(name,Reflection.BindingFlags.NonPublic ||| Reflection.BindingFlags.Instance).Invoke(versionLink,[|box EventArgs.Empty|]) |> ignore
+                raiseHover "OnMouseEnter"
+                waitForPreview()
+                check (address.Visible && address.Text.EndsWith("/releases/tag/v65535.1.1")) "Hovering the release version lost its destination"
+                raiseHover "OnMouseLeave"
+                check (not address.Visible) "Leaving the version link left its URL visible"
+                let releasesLink = dialog.Controls.Find("all-releases-link",true).[0]
+                let linkPosition = releasesLink.PointToScreen(Point.Empty)
+                let versionControls = versionLink.Parent.Controls |> Seq.cast<Control> |> Seq.toArray
+                for control in versionControls do control.Visible <- false
+                check (releasesLink.PointToScreen(Point.Empty)=linkPosition) "Hiding version text moved the releases link"
+                for control in versionControls do control.Visible <- true
+                let summary = notes.Text.IndexOf("▼ Changes")
+                check (summary>=0 && notes.Text.Contains("Folded note")) "Release details were not initially expanded"
+                notes.Select(summary,0)
+                notes.ScrollToCaret()
+                let at = notes.GetPositionFromCharIndex(summary)
+                let mutable trackChanges = 0
+                use track = bar.VisibleChanged.Subscribe(fun _ -> trackChanges <- trackChanges+1)
+                let xy = IntPtr(((at.Y+3) <<< 16) ||| (at.X+3))
+                Native.SendMessage(notes.Handle,0x0201,IntPtr(1),xy) |> ignore
+                Native.SendMessage(notes.Handle,0x0202,IntPtr.Zero,xy) |> ignore
+                check (notes.Text.Contains("▶ Changes") && not(notes.Text.Contains("Folded note"))) "Clicking the disclosure did not collapse it"
+                Native.SendMessage(notes.Handle,0x0100,IntPtr(int Keys.Enter),IntPtr.Zero) |> ignore
+                check (notes.Text.Contains("▼ Changes") && notes.Text.Contains("Folded note")) "Enter did not expand the section again"
+                check (notes.GetPositionFromCharIndex(summary).Y=at.Y && trackChanges=0)
+                      "Expanding release notes moved the heading or flashed the scroll track"
+                notes.Text <- "Fits"
+                barWorked <- overflow && not bar.Visible
+                let reminders = dialog.Controls.Find("version-reminders",true).[0] :?> SettingsToggle
+                reminders.Checked <- false
+                check (not (UpdateDialog.available())) "Disabling reminders left the release notice visible"
+                reminders.Checked <- true
+                check (UpdateDialog.available()) "Re-enabling reminders did not restore the release notice"
+                reminders.Checked <- false
+            finally dialog.Close())) |> ignore
+        (settingsForm.Controls.Find("version-link",true).[0] :?> Button).PerformClick()
+        check switchWorked "The version footer did not open the enabled update switch or save its new value"
+        check barWorked "The release notes did not replace the native track or hide the thumb for short text"
+        check styledNotes "Release notes lost their bold label or themed link styling in the dialog"
+        check (not (UpdateDialog.available())) "Skipping the release left its notification visible"
+        updateChecks.Dispose()
+        settings.clearCaches()
+        let notifiedAfterStartup() =
+            use timer = UpdateDialog.start ignore
+            UpdateDialog.available()
+        check (not (notifiedAfterStartup())) "Reloading settings and the release cache brought back a skipped release"
+        cacheRelease "v65535.1.2"
+        check (notifiedAfterStartup()) "Ignoring one release suppressed a later version"
         let target = start*2
         let bounds = settingsForm.Bounds
         let memory = Marshal.AllocHGlobal(16)

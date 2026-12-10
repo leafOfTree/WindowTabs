@@ -1771,6 +1771,16 @@ module Bootstrap =
         let request = CommandLine.parse argv
         try
             match request with
+            | _ when argv.Length=2 && argv.[0]="--show-update-success" && (Version.TryParse(argv.[1]) |> fst) ->
+                Application.EnableVisualStyles()
+                use settings = new Settings(false)
+                Localization.setPreference settings.settings.language
+                use notice = new NoticeWindow()
+                use context = new ApplicationContext()
+                notice.VisibleChanged.Add(fun _ -> if not notice.Visible then context.ExitThread())
+                notice.show(tr Strings.Updates.title,String.Format(tr Strings.Updates.installed,"v"+argv.[1]),NoticeKind.Info)
+                Application.Run(context)
+                0
             | Help ->
                 ConsoleOutput.write (CommandLine.usage())
                 0

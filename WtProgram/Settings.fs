@@ -221,6 +221,8 @@ type Settings(isStandAlone, ?saveDelay:int) as this =
                         enableMiddleClickClose = settingsJson.getBool("enableMiddleClickClose").def(SettingsCatalog.toggleDefault "enableMiddleClickClose" hasExistingSettings)
                         tabHoverPreview = settingsJson.getBool("tabHoverPreview").def(SettingsCatalog.toggleDefault "tabHoverPreview" hasExistingSettings)
                         pauseInFullScreen = settingsJson.getBool("pauseInFullScreen").def(SettingsCatalog.toggleDefault "pauseInFullScreen" hasExistingSettings)
+                        automaticUpdates = settingsJson.getBool("automaticUpdates").def(SettingsCatalog.toggleDefault "automaticUpdates" hasExistingSettings)
+                        ignoredReleaseTag = settingsJson.getString("ignoredReleaseTag").def("")
                         recordResources = settingsJson.getBool("recordResources").def(SettingsCatalog.toggleDefault "recordResources" hasExistingSettings)
                         version = settingsJson.getString("version").def(String.Empty)
                         alignment = settingsJson.getString("alignment").def(SettingsCatalog.choiceDefault "alignment") |> SettingsCatalog.normalizeChoice "alignment"
@@ -326,6 +328,8 @@ type Settings(isStandAlone, ?saveDelay:int) as this =
             settingsJson.setBool("enableMiddleClickClose", settings.enableMiddleClickClose)
             settingsJson.setBool("tabHoverPreview", settings.tabHoverPreview)
             settingsJson.setBool("pauseInFullScreen", settings.pauseInFullScreen)
+            settingsJson.setBool("automaticUpdates", settings.automaticUpdates)
+            settingsJson.setString("ignoredReleaseTag", settings.ignoredReleaseTag)
             settingsJson.setBool("recordResources", settings.recordResources)
             settingsJson.setString("tabPosition",settings.tabPosition)
             settingsJson.setInt32("tabColumnWidth",settings.tabColumnWidth)
