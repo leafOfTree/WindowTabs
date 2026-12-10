@@ -210,7 +210,7 @@ type DwmWindow = {
     }   
 
 [<AllowNullLiteral>]
-type TaskBarButton(info) as this =
+type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool) as this =
     let Cell = CellScope()
     let _os = OS()
     let taskbar = _os.getTaskbar().Value
@@ -257,6 +257,7 @@ type TaskBarButton(info) as this =
             popup<>IntPtr.Zero &&
             ((shown popup && explorer<>0 && snd (WinUserApi.GetWindowThreadProcessId(popup))=explorer) || anyPopup popup)
         shown legacy || anyPopup IntPtr.Zero
+    let thumbnailsShown = defaultArg thumbnailPopupVisible thumbnailsShown
     let chainPreview (preview:IntPtr) =
         WinUserApi.SetWindowLong(preview,WindowLongFieldOffset.GWL_HWNDPARENT,
             (if previewsReleased then IntPtr.Zero else this.window.hwnd)) |> ignore
@@ -347,11 +348,11 @@ type TaskBarButton(info) as this =
 
     /// Explorer is showing the group's thumbnails: a click on one must open that tab.
     member this.releasePreviews() =
-        if not previewsReleased then
+        // DWM also refreshes cached images after registration with no popup open.
+        if not previewsReleased && thumbnailsShown() then
             previewsReleased <- true
             tabWindowsCell.value.values.iter <| fun (tab:TaskbarTab) -> chainPreview tab.window.hwnd
-        rechain.Stop()
-        rechain.Start()
+            rechain.Start()
 
     /// Shows a preview as the group's active tab.
     member _.markActive(preview:IntPtr) = showActive preview

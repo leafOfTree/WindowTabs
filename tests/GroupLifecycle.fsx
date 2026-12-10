@@ -1550,7 +1550,8 @@ let main() =
                 let info texts : TbButton =
                     { icon=Drawing.SystemIcons.Application; otherIcons=[]; text="Order"; bounds=Rect(Pt(-20000,-20000),Sz(320,200))
                       activate=ignore; toggleMinimizeRestore=ignore; close=ignore; tabs=List2(texts |> List.map tab) }
-                let button = new TaskBarButton(info ["a";"b"])
+                let mutable popupVisible = false
+                let button = new TaskBarButton(info ["a";"b"], thumbnailPopupVisible=(fun () -> popupVisible))
                 try
                     // The taskbar window owns the previews, so their windows keep to its virtual desktop.
                     let previewOwner key = WinUserApi.GetWindow((button.tryTabWindow key).Value.hwnd,GetWindowConstants.GW_OWNER)
@@ -1594,6 +1595,12 @@ let main() =
                     pumpUntil "Preview order was not sent again" (fun () -> not button.isResendingTabOrder)
                     button.update(info ["a";"b";"c"])
                     check (not button.isResendingTabOrder) "An unchanged order is sent again"
+                    let backgroundPreview = (button.tryTabWindow "b").Value.hwnd
+                    for message in [WindowMessages.WM_DWMSENDICONICTHUMBNAIL; WindowMessages.WM_DWMSENDICONICLIVEPREVIEWBITMAP] do
+                        WinUserApi.SendMessage(backgroundPreview,message,IntPtr.Zero,IntPtr((160 <<< 16) ||| 120)) |> ignore
+                        check (not button.arePreviewsReleased && previewOwner "b"=button.window.hwnd)
+                            "A background bitmap request detached the taskbar preview"
+                    popupVisible <- true
                     // Hover requests must use the requested tab, including an inactive one, without activating it.
                     previewRequests.Clear()
                     for key in ["b";"a";"c"] do
@@ -1605,6 +1612,7 @@ let main() =
                     // the group's last active tab. Once they are gone the taskbar window owns them again.
                     check (button.arePreviewsReleased && ["a";"b";"c"] |> List.forall(fun key -> previewOwner key=IntPtr.Zero))
                         "Previews kept their owner while their thumbnails were requested"
+                    popupVisible <- false
                     pumpUntil "Previews were not owned again once their thumbnails were gone" (fun () ->
                         not button.arePreviewsReleased && ["a";"b";"c"] |> List.forall(fun key -> previewOwner key=button.window.hwnd))
                     // A preview that leaves frees its window, class and procedure then, not with the group.
