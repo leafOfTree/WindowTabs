@@ -2026,6 +2026,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
         member x.tabAppearanceInfo = 
             ThemeService.currentAppearance()
 
+        member _.tabMenuState path = TabMenuState.read (this :> IProgram) Services.filter path
         member x.getHotKey key =
             (settingsManager :> ISettings).hotKey key |> Option.defaultValue (SettingsCatalog.shortcutDefault key)
 
@@ -2090,6 +2091,11 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
 
         // As a tab dragged out onto the desktop: marked as dropped, it starts a group by hand when
         // the next scan finds it on its own.
+        member _.moveTabTargets hwnd =
+            match (Commands.find "move-tab-to-group").Value.run hwnd with
+            | Choose choices ->
+                choices |> List.map(fun choice -> choice.label,choice.windows,(fun () -> choice.run() |> ignore))
+            | _ -> []
         member x.detachTab hwnd =
             this.desktop.groups.tryFind(fun group -> group.windows.contains((=)hwnd)) |> Option.iter(fun group ->
                 if group.windows.count>1 then

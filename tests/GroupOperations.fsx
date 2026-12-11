@@ -492,6 +492,7 @@ let main() =
             member _.setAutoGroupingEnabled _ _ = ()
             member _.tabAppearanceInfo = ThemeService.currentAppearance()
             member _.setHotKey _ _ = true
+            member self.tabMenuState path = TabMenuState.read self Services.filter path
             member _.getHotKey key = if key="newTab" then 1614 elif key="closeTab" then SettingsCatalog.shortcutDefault "closeTab" else 0
             member _.newTab hwnd = newTabRequests.Enqueue(hwnd)
             member _.activateWindow _ = ()
@@ -504,6 +505,7 @@ let main() =
             member _.saveWorkspace() = ()
             member _.restoreWorkspace() = ()
             member _.restoreWorkspaceNamed _ = ()
+            member _.moveTabTargets _ = []
             member _.detachTab _ = ()
             member _.editGroups _ = ()
             member _.windowShortcuts() = []
@@ -1826,7 +1828,7 @@ let main() =
                                     |> fun field -> field.GetValue(group.ts)
                     let images = ResizeArray<Img>()
                     try
-                        let items = decorator.GetType().GetMethod("contextMenu",flags).Invoke(decorator,[|box hwnd;box images|]) :?> List2<ContextMenuItem>
+                        let items = decorator.GetType().GetMethod("contextMenu",flags).Invoke(decorator,[|box hwnd|]) :?> List2<ContextMenuItem>
                         items.list |> List.choose(function CmiRegular item -> Some item | _ -> None)
                     finally for image in images do image.bitmap.Dispose())
                 let menuTexts hwnd = menu hwnd |> List.map(fun item -> item.text)
@@ -1836,8 +1838,18 @@ let main() =
                                     |> fun field -> field.GetValue(group.ts)
                     let images = ResizeArray<Img>()
                     try
-                        let items = decorator.GetType().GetMethod("contextMenu",flags).Invoke(decorator,[|box hwnd;box images|]) :?> List2<ContextMenuItem>
-                        items.list |> List.pick(function CmiPopUp popup when popup.text=Localization.tr name -> Some popup.items.list | _ -> None)
+                        let items = decorator.GetType().GetMethod("contextMenu",flags).Invoke(decorator,[|box hwnd|]) :?> List2<ContextMenuItem>
+                        items.list |> List.pick(function
+                            | CmiDeferred(text,load) when text=Localization.tr name ->
+                                let count = images.Count
+                                let children = load images
+                                if name=Strings.TabMenu.tabIcon then
+                                    check (images.Count=count) "Opening icon categories decoded previews before a category was chosen"
+                                    check (children |> List.exists(function CmiDeferred(label,_) -> label=tr Strings.TabMenu.systemTabIcons | _ -> false))
+                                          "The Windows icon category did not defer loading its previews"
+                                Some children
+                            | CmiPopUp popup when popup.text=Localization.tr name && name<>Strings.TabMenu.tabIcon -> Some popup.items.list
+                            | _ -> None)
                         |> List.choose(function CmiRegular item -> Some item | _ -> None)
                     finally for image in images do image.bitmap.Dispose())
                 let closeItems hwnd = popupItems Strings.TabMenu.close hwnd
@@ -1859,7 +1871,7 @@ let main() =
                                     |> fun field -> field.GetValue(group.ts)
                     let images = ResizeArray<Img>()
                     try
-                        let items = decorator.GetType().GetMethod("contextMenu",flags).Invoke(decorator,[|box hwnd;box images|]) :?> List2<ContextMenuItem>
+                        let items = decorator.GetType().GetMethod("contextMenu",flags).Invoke(decorator,[|box hwnd|]) :?> List2<ContextMenuItem>
                         items.list |> List.pick(function CmiPopUp popup when popup.text=Localization.tr Strings.TabMenu.split -> Some popup.items.list | _ -> None)
                         |> List.head |> function CmiRegular item -> item | _ -> failwith "Split view does not start with a command"
                     finally for image in images do image.bitmap.Dispose())

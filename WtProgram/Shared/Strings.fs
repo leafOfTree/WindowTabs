@@ -615,6 +615,7 @@ module Strings =
                             th="ถังรีไซเคิล";
                             uk="Кошик";
                             ja="ごみ箱"; ar="سلة المحذوفات"; ko="휴지통" }
+        let noIconChoices = { Localization.literal "No icons available" with zh="暂无图标"; zhHant="暫無圖示" } // TODO(l10n)
         let commonTabIcons = { en="Common icons"; zh="常用图标"; zhHant="常用圖示";
                                es="Iconos habituales";
                                fr="Icônes courantes";
@@ -2067,7 +2068,7 @@ module Strings =
                       th="ปิด";
                       uk="Закрити";
                       ja="閉じる"; ar="إغلاق"; ko="닫기" }
-        let closeOthers = { en="Close others"; zh="关闭其他"; zhHant="關閉其他";
+        let closeOthers = { en="Close other tabs"; zh="关闭其他标签"; zhHant="關閉其他分頁"; // TODO(l10n)
                             es="Cerrar las demás";
                             fr="Fermer les autres";
                             de="Andere schließen";
@@ -2131,7 +2132,7 @@ module Strings =
                                th=sprintf "ปิดแท็บทั้งหมดของ %s" exe;
                                uk=sprintf "Закрити всі вкладки програми «%s»" exe;
                                ja=sprintf "「%s」のタブをすべて閉じる" exe; ar=sprintf "إغلاق جميع علامات تبويب «%s»" exe; ko=sprintf "‘%s’ 탭 모두 닫기" exe }
-        let closeAll = { en="Close all"; zh="关闭全部"; zhHant="全部關閉";
+        let closeAll = { en="Close all tabs"; zh="关闭全部标签"; zhHant="關閉所有分頁"; // TODO(l10n)
                          es="Cerrar todas";
                          fr="Tout fermer";
                          de="Alle schließen";

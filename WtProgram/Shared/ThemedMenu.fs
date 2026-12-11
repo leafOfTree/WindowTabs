@@ -367,6 +367,7 @@ type ThemedContextMenu(items:List2<ContextMenuItem>,closed:unit -> unit,?ownsFor
                 let text,image,flags,children,click =
                     match item with
                     | CmiRegular value -> value.text,value.image,value.flags.list,[],Some value.click
+                    | CmiDeferred(text,_) -> text,None,[],[],None
                     | CmiPopUp value -> value.text,value.image,[],value.items.list,None
                     | CmiSeparator | CmiSection _ | CmiNote _ -> failwith "Unexpected separator"
                 let parts = text.Split([|'\t'|],2)
@@ -393,9 +394,24 @@ type ThemedContextMenu(items:List2<ContextMenuItem>,closed:unit -> unit,?ownsFor
                         entry.Click.Add(fun _ -> this.runStaying(entry,target))
                     else entry.Click.Add(fun _ -> action <- Some run))
                 entry.MouseEnter.Add(fun _ -> hovered <- Some entry; hoverOpen.Stop(); hoverOpen.Start())
-                if not children.IsEmpty then
+                match item with
+                | CmiDeferred(_,load) ->
+                    configure entry.DropDown
+                    let placeholder = new ToolStripMenuItem()
+                    entry.DropDownItems.Add(placeholder) |> ignore
+                    entry.DropDownOpening.Add(fun _ ->
+                        if not placeholder.IsDisposed then
+                            let sources = ResizeArray<Img>()
+                            try
+                                let children = load sources
+                                placeholder.Dispose()
+                                add entry.DropDownItems children
+                            finally
+                                for image in sources do image.bitmap.Dispose())
+                | _ when not children.IsEmpty ->
                     configure entry.DropDown
                     add entry.DropDownItems children
+                | _ -> ()
         holdGutter target
     /// WinForms sizes a menu's gutter by its images, so a menu without one would set its labels
     /// nearer its edge than a menu with: a blank image on the first item keeps every gutter the same.
@@ -464,7 +480,10 @@ type ThemedContextMenu(items:List2<ContextMenuItem>,closed:unit -> unit,?ownsFor
                         match path with
                         | [] -> Some items
                         | name::rest ->
-                            items |> List.tryPick(function CmiPopUp popup when popup.text=name -> find rest popup.items.list | _ -> None)
+                            items |> List.tryPick(function
+                                | CmiPopUp popup when popup.text=name -> find rest popup.items.list
+                                | CmiDeferred(text,load) when text=name -> find rest (load sources)
+                                | _ -> None)
                     let rec pathTo (strip:ToolStrip) =
                         match strip with
                         | :? ToolStripDropDown as dropDown when not (isNull dropDown.OwnerItem) ->

@@ -211,28 +211,24 @@ type TabStripDecorator(group:WindowGroup) as this =
                 let ptScreen = this.ts.toScreen(pt)
                 group.bb.write("contextMenuVisible", true)
                 this.ts.ownMenuOpen <- true
-                let images = ResizeArray<Img>()
                 try
-                    try
-                        contextMenu |> Option.iter(fun menu -> menu.Dispose())
-                        // Back over the tabs when the menu goes, the pointer has not moved, so the strip
-                        // looks again before auto-hide decides; it collapsed under the pointer otherwise.
-                        let menuClosed () =
-                            this.ts.ownMenuOpen <- false
-                            this.ts.refreshHover()
-                            group.bb.write("contextMenuVisible", false)
-                        // Built again for a colour chosen, which keeps the menu up to remember it.
-                        let menu = new ThemedContextMenu(this.contextMenu(hwnd,images),menuClosed,group.windows.contains,
-                                                         rebuild=(fun fresh -> this.contextMenu(hwnd,fresh)))
-                        contextMenu <- Some menu
-                        menu.Show(this.ts.hwnd,ptScreen.x,ptScreen.y,os.windowFromHwnd(this.ts.hwnd).bounds.Rectangle)
-                    with _ ->
-                        contextMenu |> Option.iter(fun menu -> menu.Dispose())
+                    contextMenu |> Option.iter(fun menu -> menu.Dispose())
+                    // Back over the tabs when the menu goes, the pointer has not moved, so the strip
+                    // looks again before auto-hide decides; it collapsed under the pointer otherwise.
+                    let menuClosed () =
                         this.ts.ownMenuOpen <- false
+                        this.ts.refreshHover()
                         group.bb.write("contextMenuVisible", false)
-                        reraise()
-                finally
-                    for image in images do image.bitmap.Dispose()
+                    // Built again for a colour chosen, which keeps the menu up to remember it.
+                    let menu = new ThemedContextMenu(this.contextMenu(hwnd),menuClosed,group.windows.contains,
+                                                     rebuild=(fun _ -> this.contextMenu(hwnd)))
+                    contextMenu <- Some menu
+                    menu.Show(this.ts.hwnd,ptScreen.x,ptScreen.y,os.windowFromHwnd(this.ts.hwnd).bounds.Rectangle)
+                with _ ->
+                    contextMenu |> Option.iter(fun menu -> menu.Dispose())
+                    this.ts.ownMenuOpen <- false
+                    group.bb.write("contextMenuVisible", false)
+                    reraise()
             | MouseDown, _ ->
                 capturedHwnd := Some(hwnd)
             | MouseUp, MouseMiddle when (Services.settings.getValue("enableMiddleClickClose") :?> bool) ->
@@ -489,14 +485,26 @@ type TabStripDecorator(group:WindowGroup) as this =
     member private this.onCloseAllWindows() =
         this.closeTogether group.windows.items
 
+    /// Use the title and pin state already displayed by the strip when checking menu availability.
+    member private this.sortKey hwnd =
+        let info = this.ts.tabInfo(Tab hwnd)
+        not info.isPinned,os.windowFromHwnd(hwnd).pid.exeName,info.text
+
+    member private this.compareKeys((afterPinned,app,title),(otherAfterPinned,otherApp,otherTitle)) =
+        let byPin = compare afterPinned otherAfterPinned
+        if byPin<>0 then byPin else
+        let comparer = StringComparer.CurrentCultureIgnoreCase
+        let byApp = comparer.Compare(app,otherApp)
+        if byApp<>0 then byApp else comparer.Compare(title,otherTitle)
+
     member private this.sortedTabs() =
-        // Each program name once per tab, not once per comparison.
         group.lorder.list
-        |> List.map(fun hwnd -> hwnd,os.windowFromHwnd(hwnd).pid.exeName,group.tabName hwnd)
-        |> TabOrder.byAppThenTitle (fun (_,app,_) -> app) (fun (_,_,title) -> title)
-        |> List.map(fun (hwnd,_,_) -> hwnd)
-        // The pinned tabs sorted among themselves, still first.
-        |> PinnedTabs.ordered PinnedTabs.contains
+        |> List.map(fun hwnd -> hwnd,this.sortKey hwnd)
+        |> List.sortWith(fun (_,a) (_,b) -> this.compareKeys(a,b))
+        |> List.map fst
+
+    member private this.tabsInOrder() =
+        group.lorder.list |> Seq.map this.sortKey |> Seq.pairwise |> Seq.forall(fun pair -> this.compareKeys(pair)<=0)
 
     /// One move per tab out of place, each announced as a dragged tab's is.
     member private this.sortTabs() =
@@ -556,7 +564,7 @@ type TabStripDecorator(group:WindowGroup) as this =
                 group.bb.write("contextMenuVisible", false)
                 reraise()
 
-    member private this.contextMenu(hwnd,images:ResizeArray<Img>) =
+    member private this.contextMenu(hwnd) =
         let checkedFlag(isChecked) = if isChecked then List2([MenuFlags.MF_CHECKED]) else List2()
         let grayed(isGrayed) = if isGrayed then List2([MenuFlags.MF_GRAYED]) else List2()
         // Ticked while on, as the menu's other switches are, under one name: the one the
@@ -571,6 +579,7 @@ type TabStripDecorator(group:WindowGroup) as this =
         let pid = window.pid
         let exeName = pid.exeName
         let processPath = pid.processPath
+        let state = Services.program.tabMenuState processPath
 
         let pinned = PinnedTabs.contains hwnd
         let pinTabItem =
@@ -655,7 +664,7 @@ type TabStripDecorator(group:WindowGroup) as this =
 
         let newTabItem =
             // The menu shows the shortcut right-aligned after a tab character.
-            let shortcut = SettingsShortcut.text (Services.program.getHotKey "newTab")
+            let shortcut = SettingsShortcut.text state.newTabKey
             CmiRegular({
                 text = tr Strings.TabMenu.newTab + (if shortcut = "" then "" else "\t" + shortcut)
                 flags = List2()
@@ -668,7 +677,7 @@ type TabStripDecorator(group:WindowGroup) as this =
                 text = tr Strings.TabMenu.sortTabs
                 image = None
                 click = fun() -> this.sortTabs()
-                flags = grayed(this.sortedTabs() = group.lorder.list)
+                flags = grayed(this.tabsInOrder())
             })
 
         let top = group.topWindow
@@ -683,13 +692,31 @@ type TabStripDecorator(group:WindowGroup) as this =
         // The clicked tab with the one after it, as the command does for the tab in front, so it
         // takes no choosing; greyed with no other tab to take.
         let splitWithNextItem =
-            let shortcut = SettingsShortcut.text (Services.program.getHotKey "splitWithNext")
+            let shortcut = SettingsShortcut.text state.splitNextKey
             CmiRegular({
                 text = tr Strings.Commands.splitWithNext.caption + (if shortcut = "" then "" else "\t" + shortcut)
                 image = None
                 flags = grayed((group.splitPartner hwnd).IsNone)
                 click = fun () -> group.splitWithNextOf hwnd
             })
+        let moveCaption = tr Strings.Commands.moveTabToGroup.caption
+        let targets images =
+            Services.program.moveTabTargets hwnd |> List.map(fun (label,apps,move) ->
+                let icons = ResizeArray<System.Drawing.Image>()
+                try
+                    for app in apps do
+                        try
+                            use icon = os.windowFromHwnd(app).copyIcon IconTypeCodes.ICON_SMALL
+                            icons.Add(icon.ToBitmap())
+                        with _ -> ()
+                    let text = if label.Length>70 then label.Substring(0,69)+"…" else label
+                    CmiRegular {text=text;image=MenuImages.groupStrip images (List.ofSeq icons);flags=List2();click=move}
+                finally
+                    for icon in icons do icon.Dispose())
+        let moveMenu = CmiDeferred(moveCaption,fun sources ->
+            match targets sources with
+            | [] -> [CmiRegular {text=tr Strings.TabSearch.noGroups;image=None;flags=grayed true;click=ignore}]
+            | rows -> rows)
         let splitMenu = CmiPopUp({text=tr Strings.TabMenu.split;image=None;items=List2([
             yield splitWithNextItem
             yield pickItem Strings.TabMenu.splitPickRight SideBySide Second
@@ -721,7 +748,6 @@ type TabStripDecorator(group:WindowGroup) as this =
                     CmiNote(tr text))
 
         // Only a group with combined icons has a taskbar button of its own to change.
-        let customIcon = if group.isSuperBarEnabled then Services.program.groupIcon hwnd else None
         let renameTabItem =
             CmiRegular({
                 text = tr Strings.TabMenu.renameTab
@@ -730,56 +756,57 @@ type TabStripDecorator(group:WindowGroup) as this =
                 click = fun() ->
                     this.beginRename(hwnd)
             })
-        let remembered = AppTabColors.remembered processPath
-        let currentColor = group.tabColor hwnd
-        let dark = Theme.darkBar group.tabAppearance.tabNormalBgColor
-        let saveAppColor color = AppTabColors.save processPath color
-        // The group's own colour, while it keeps one: a colour chosen goes to the group too.
-        let groupColor = Services.program.getGroupColor hwnd
-        let keepsGroupColor = Services.program.canKeepGroupColor hwnd
-        let choose color =
-            group.setTabColor(hwnd,Some color)
-            AppTabColors.chosen processPath color
-            if groupColor.IsSome then Services.program.setGroupColor(hwnd,Some color)
-        // A colour chosen keeps the menu up, its swatch ticked, so the colour can be remembered
-        // for the app or the group right after; so does either of those, so both can be.
-        let staysOpen = List2([MenuItemFlags.staysOpen])
-        let colorItems =
-            let palette = Theme.tabPalette dark
-            Theme.tabColorOrder |> List.map(fun index ->
-                let color = palette.[index]
-                let chosen = currentColor=Some(PaletteColor index)
-                // As wide as the menu's gutter, which every themed menu keeps.
-                let size = ThemeMenuRenderer.gutterSize()
-                let image = Img(if chosen then MenuImages.colorTabChosen size.Width size.Height color
-                                else MenuImages.colorTab size.Width size.Height color (tr Strings.Settings.tabColorSample))
-                images.Add(image)
-                CmiRegular({text=tr Strings.Settings.tabColorNames.[index];image=Some image
-                            flags=(checkedFlag chosen).appendList staysOpen
-                            click=fun() -> choose (PaletteColor index)}))
-            // The colours tabs are given automatically, then the ones only picked by hand.
-            |> List.splitAt Theme.automaticColorCount |> fun (main,more) -> main @ [CmiSeparator] @ more
-        let colorMenu = CmiPopUp({text=tr Strings.Settings.tabColors;image=None;items=List2(colorItems @ [
-            CmiSeparator
-            CmiRegular({text=tr Strings.Settings.customTabColor;image=None;flags=List2();click=fun() ->
-                let initial = currentColor |> Option.map(Theme.tabColor dark) |> Option.defaultValue Color.SteelBlue
-                // The tab takes each colour as it is picked; Cancel or Esc gives it back the one it had.
-                let previous = Services.program.getTabColorOverride hwnd
-                let mutable last = initial
-                ColorPicker.show (Win32Helper.GetVisibleWindowRectangle hwnd) initial
-                    (fun color -> last <- color; group.setTabColor(hwnd,Some(CustomColor color)))
-                    (fun kept -> if kept && last<>initial then choose (CustomColor last) else group.setTabColor(hwnd,previous))})
-            CmiRegular({text=tr Strings.Settings.rememberTabColor;image=None
-                        flags=(checkedFlag remembered).appendList staysOpen |> fun flags -> if not remembered && currentColor.IsNone then flags.append(MenuFlags.MF_GRAYED) else flags
-                        click=fun() -> saveAppColor (if remembered then None else currentColor)})
-            // For a group across apps or one made by dragging; greyed with nothing to keep.
-            CmiRegular({text=tr Strings.Settings.rememberGroupColor;image=None
-                        flags=(checkedFlag groupColor.IsSome).appendList staysOpen |> fun flags -> if not keepsGroupColor || (groupColor.IsNone && currentColor.IsNone) then flags.append(MenuFlags.MF_GRAYED) else flags
-                        click=fun() -> Services.program.setGroupColor(hwnd,(if groupColor.IsSome then None else currentColor))})
-            CmiRegular({text=tr Strings.Settings.clearTabColor;image=None;flags=List2();click=fun() ->
-                saveAppColor None
-                Services.program.setGroupColor(hwnd,None)
-                group.setTabColor(hwnd,None)})])})
+        let colorMenu = CmiDeferred(tr Strings.Settings.tabColors,fun images ->
+            let remembered = AppTabColors.remembered processPath
+            let currentColor = group.tabColor hwnd
+            let dark = Theme.darkBar group.tabAppearance.tabNormalBgColor
+            let saveAppColor color = AppTabColors.save processPath color
+            // The group's own colour, while it keeps one: a colour chosen goes to the group too.
+            let groupColor = Services.program.getGroupColor hwnd
+            let keepsGroupColor = Services.program.canKeepGroupColor hwnd
+            let choose color =
+                group.setTabColor(hwnd,Some color)
+                AppTabColors.chosen processPath color
+                if groupColor.IsSome then Services.program.setGroupColor(hwnd,Some color)
+            // A colour chosen keeps the menu up, its swatch ticked, so the colour can be remembered
+            // for the app or the group right after; so does either of those, so both can be.
+            let staysOpen = List2([MenuItemFlags.staysOpen])
+            let colorItems =
+                let palette = Theme.tabPalette dark
+                Theme.tabColorOrder |> List.map(fun index ->
+                    let color = palette.[index]
+                    let chosen = currentColor=Some(PaletteColor index)
+                    // As wide as the menu's gutter, which every themed menu keeps.
+                    let size = ThemeMenuRenderer.gutterSize()
+                    let image = Img(if chosen then MenuImages.colorTabChosen size.Width size.Height color
+                                    else MenuImages.colorTab size.Width size.Height color (tr Strings.Settings.tabColorSample))
+                    images.Add(image)
+                    CmiRegular({text=tr Strings.Settings.tabColorNames.[index];image=Some image
+                                flags=(checkedFlag chosen).appendList staysOpen
+                                click=fun() -> choose (PaletteColor index)}))
+                // The colours tabs are given automatically, then the ones only picked by hand.
+                |> List.splitAt Theme.automaticColorCount |> fun (main,more) -> main @ [CmiSeparator] @ more
+            colorItems @ [
+                CmiSeparator
+                CmiRegular({text=tr Strings.Settings.customTabColor;image=None;flags=List2();click=fun() ->
+                    let initial = currentColor |> Option.map(Theme.tabColor dark) |> Option.defaultValue Color.SteelBlue
+                    // The tab takes each colour as it is picked; Cancel or Esc gives it back the one it had.
+                    let previous = Services.program.getTabColorOverride hwnd
+                    let mutable last = initial
+                    ColorPicker.show (Win32Helper.GetVisibleWindowRectangle hwnd) initial
+                        (fun color -> last <- color; group.setTabColor(hwnd,Some(CustomColor color)))
+                        (fun kept -> if kept && last<>initial then choose (CustomColor last) else group.setTabColor(hwnd,previous))})
+                CmiRegular({text=tr Strings.Settings.rememberTabColor;image=None
+                            flags=(checkedFlag remembered).appendList staysOpen |> fun flags -> if not remembered && currentColor.IsNone then flags.append(MenuFlags.MF_GRAYED) else flags
+                            click=fun() -> saveAppColor (if remembered then None else currentColor)})
+                // For a group across apps or one made by dragging; greyed with nothing to keep.
+                CmiRegular({text=tr Strings.Settings.rememberGroupColor;image=None
+                            flags=(checkedFlag groupColor.IsSome).appendList staysOpen |> fun flags -> if not keepsGroupColor || (groupColor.IsNone && currentColor.IsNone) then flags.append(MenuFlags.MF_GRAYED) else flags
+                            click=fun() -> Services.program.setGroupColor(hwnd,(if groupColor.IsSome then None else currentColor))})
+                CmiRegular({text=tr Strings.Settings.clearTabColor;image=None;flags=List2();click=fun() ->
+                    saveAppColor None
+                    Services.program.setGroupColor(hwnd,None)
+                    group.setTabColor(hwnd,None)})])
         let restoreTabNameItem =
             CmiRegular({
                 text = tr Strings.TabMenu.restoreTabName
@@ -787,7 +814,7 @@ type TabStripDecorator(group:WindowGroup) as this =
                 click = fun() -> group.setTabName(hwnd, None)
                 flags = List2()
             })
-        let isTabbingEnabled = Services.filter.getIsTabbingEnabledForProcess processPath
+        let isTabbingEnabled = state.tabsEnabled
         let enableTabsItem =
             CmiRegular({
                 text = tr Strings.TabMenu.enableTabs
@@ -802,7 +829,7 @@ type TabStripDecorator(group:WindowGroup) as this =
         let numberEnabled = NumberShortcutRules.enabled processPath
         let numberItem = CmiRegular({ text=tr Strings.TabMenu.numberShortcut; image=None; flags=checkedFlag numberEnabled
                                       click=fun() -> NumberShortcutRules.setEnabled processPath (not numberEnabled) })
-        let isGrouped = Services.program.getAutoGroupingEnabled processPath
+        let isGrouped = state.autoGroup
         let groupTabsItem =
             CmiRegular({
                 text = tr Strings.TabMenu.autoGroupWindows
@@ -814,7 +841,7 @@ type TabStripDecorator(group:WindowGroup) as this =
         let closeTabItem = 
             let targets = selection.contextTargets(group.lorder.list,hwnd)
             let multiple = targets.Length>1
-            let shortcut = if multiple then "" else SettingsShortcut.text (Services.program.getHotKey "closeTab")
+            let shortcut = if multiple then "" else SettingsShortcut.text state.closeTabKey
             CmiRegular({
                 // Under Close, so named in full as the shortcut's setting is.
                 text = tr (if multiple then Strings.TabMenu.closeSelected else Strings.Settings.closeTab.caption) + (if shortcut = "" then "" else "\t" + shortcut)
@@ -873,31 +900,35 @@ type TabStripDecorator(group:WindowGroup) as this =
                 flags = List2()
             })
 
-        let makeIconMenu title restore currentIcon apply =
-            let iconItem (path,label) =
-                let image = GroupIconFile.load path |> Option.map(fun icon ->
-                    use icon = icon
-                    let image = Img(GroupIconFile.menuBitmapOn (Dpi.scale 16) icon path (SettingsColors.current().surface))
-                    images.Add(image)
-                    image)
-                CmiRegular({text=(if currentIcon=Some path then label+" ("+tr Strings.TabMenu.currentIcon+")" else label);image=image;flags=List2()
-                            click=fun() -> apply (Some path)})
-            let iconSection label choices =
-                if List.isEmpty choices then None else
-                Some(CmiPopUp({text=tr label;image=None;items=List2(List.map iconItem choices)}))
-            CmiPopUp({text=tr title;image=None;items=List2([
-                iconSection Strings.TabMenu.systemTabIcons (TabIconChoices.windows |> List.map(fun (path,label) -> path,tr label))
-                iconSection Strings.TabMenu.commonTabIcons (TabIconChoices.common |> List.map(fun (path,label,_,_) -> path,tr label))
-                iconSection Strings.TabMenu.appTabIcons (TabIconChoices.applications())
-                iconSection Strings.TabMenu.recentTabIcons (TabIconChoices.recent Services.settings.root |> List.filter IO.File.Exists |> List.map(fun path -> path,IO.Path.GetFileName path))
-                Some CmiSeparator
-                Some(CmiRegular({text=tr Strings.TabMenu.chooseTabIconFile;image=None;flags=List2();click=fun() ->
-                    TabIconPicker.chooseFor title {new IWin32Window with member _.Handle=group.hwnd} apply}))
-                Some(CmiRegular({text=tr restore;image=None;flags=List2();click=fun() -> apply None}))
-                ] |> List.choose id)})
+        let makeIconMenu title restore getCurrentIcon apply =
+            CmiDeferred(tr title,fun _ ->
+                let currentIcon = getCurrentIcon()
+                let iconItem (sources:ResizeArray<Img>) (path,label) =
+                    let image = GroupIconFile.load path |> Option.map(fun icon ->
+                        use icon = icon
+                        let image = Img(GroupIconFile.menuBitmapOn (Dpi.scale 16) icon path (SettingsColors.current().surface))
+                        sources.Add(image)
+                        image)
+                    CmiRegular({text=(if currentIcon=Some path then label+" ("+tr Strings.TabMenu.currentIcon+")" else label);image=image;flags=List2()
+                                click=fun() -> apply (Some path)})
+                let iconSection label choices =
+                    Some(CmiDeferred(tr label,fun sources ->
+                        match choices() with
+                        | [] -> [CmiRegular {text=tr Strings.TabMenu.noIconChoices;image=None;flags=grayed true;click=ignore}]
+                        | available -> List.map (iconItem sources) available))
+                [
+                    iconSection Strings.TabMenu.systemTabIcons (fun () -> TabIconChoices.windows |> List.map(fun (path,label) -> path,tr label))
+                    iconSection Strings.TabMenu.commonTabIcons (fun () -> TabIconChoices.common |> List.map(fun (path,label,_,_) -> path,tr label))
+                    iconSection Strings.TabMenu.appTabIcons TabIconChoices.applications
+                    iconSection Strings.TabMenu.recentTabIcons (fun () -> TabIconChoices.recent Services.settings.root |> List.filter IO.File.Exists |> List.map(fun path -> path,IO.Path.GetFileName path))
+                    Some CmiSeparator
+                    Some(CmiRegular({text=tr Strings.TabMenu.chooseTabIconFile;image=None;flags=List2();click=fun() ->
+                        TabIconPicker.chooseFor title {new IWin32Window with member _.Handle=group.hwnd} apply}))
+                    Some(CmiRegular({text=tr restore;image=None;flags=List2();click=fun() -> apply None}))
+                    ] |> List.choose id)
 
         let iconMenu = makeIconMenu Strings.TabMenu.tabIcon Strings.TabMenu.restoreTabIcon
-                            (Services.program.getTabIcon hwnd) (fun path -> group.setTabIcon(hwnd,path))
+                            (fun () -> Services.program.getTabIcon hwnd) (fun path -> group.setTabIcon(hwnd,path))
 
         List2([
             Some(newTabItem)
@@ -912,6 +943,7 @@ type TabStripDecorator(group:WindowGroup) as this =
             Some(autoHideItem)
             Some(iconOnlyItem)
             Some(CmiSeparator)
+            Some(moveMenu)
             Some(pinTabItem)
             Some(CmiRegular({ text=tr Strings.TabMenu.groupTopmost; image=None; flags=checkedFlag group.alwaysOnTop
                               click=fun () -> group.run ToggleGroupTopmost }))
@@ -921,7 +953,7 @@ type TabStripDecorator(group:WindowGroup) as this =
             Some(combineIconsInTaskbar)
             combineBlockedItem
             (if group.isSuperBarEnabled then
-                Some(makeIconMenu Strings.TabMenu.taskbarIcon Strings.TabMenu.restoreTaskbarIcon customIcon
+                Some(makeIconMenu Strings.TabMenu.taskbarIcon Strings.TabMenu.restoreTaskbarIcon (fun () -> Services.program.groupIcon hwnd)
                         (fun path -> Services.program.setGroupIcon(hwnd,path))) else None)
             Some(CmiSeparator)
             Some(closeTabItem)

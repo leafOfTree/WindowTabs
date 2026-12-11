@@ -53,6 +53,7 @@ let run measure iterations (pixels:Bitmap -> string) (results:JArray) (images:JA
             member _.setAutoGroupingEnabled _ _ = ()
             member _.tabAppearanceInfo = ThemeService.currentAppearance()
             member _.setHotKey _ _ = true
+            member self.tabMenuState path = TabMenuState.read self Services.filter path
             member _.getHotKey key = SettingsCatalog.shortcutDefault key
             member _.newTab _ = ()
             member _.suspendTabMonitoring() = ()

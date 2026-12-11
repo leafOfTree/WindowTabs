@@ -459,8 +459,6 @@ module Commands =
     /// the one in front first, then the title of the window in front and the other tabs' titles in
     /// strip order, so groups whose front windows share a title can be told apart and found by any
     /// of their tabs; a named group's name first.
-    /// The most app icons a group's row shows; its titles still name every tab.
-    let private maxGroupIcons = 6
     let private groupRows (groups:IGroup list) =
         let zorders = OS().windowZorders
         let depth hwnd = zorders.tryFind(hwnd).def(Int32.MaxValue)
@@ -480,8 +478,8 @@ module Commands =
             let titles = ordered |> List.map tabName |> List.filter(fun text -> not (String.IsNullOrWhiteSpace text))
             let label = Option.toList name @ titles |> String.concat " · "
             // One window of each app; windows whose app is unknown each stand for themselves.
-            let apps = ordered |> List.distinctBy(fun hwnd -> match AppIdentity.key (processPath hwnd) with "" -> string hwnd | key -> key)
-            group,{ choice label (tr (Strings.TabSearch.windows windows.Length)) ignore with windows=List.truncate maxGroupIcons apps })
+            let apps = MenuImages.groupApps ordered
+            group,{ choice label (tr (Strings.TabSearch.windows windows.Length)) ignore with windows=apps })
     /// The saved workspaces as last written, each with how many windows it holds.
     let private workspaces() =
         let model = WorkspaceModel()

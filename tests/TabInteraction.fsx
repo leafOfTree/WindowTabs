@@ -217,6 +217,17 @@ let main() =
                    swatch.GetPixel(0,0).A=0uy && swatch.GetPixel(0,swatch.Height-1).A=0uy)
                   "A tab colour swatch is not a rounded swatch in that colour"
             let command flags image text = CmiRegular({text=text;image=image;flags=List2(flags);click=fun () -> selected <- selected+1})
+            let mutable loads = 0
+            use deferred = new ThemedContextMenu(List2([CmiDeferred("Move",fun _ ->
+                loads <- loads+1
+                [command [] None "Target"])]),ignore)
+            let move = deferred.Items.[0] :?> ToolStripMenuItem
+            check (loads=0) "Building the parent menu queried move targets"
+            move.ShowDropDown()
+            move.HideDropDown()
+            move.ShowDropDown()
+            check (loads=1 && move.DropDownItems.[0].Text="Target") "Opening the move submenu did not load its targets exactly once"
+            move.HideDropDown()
             let entries = List2([command [] None "Open new tab\tCtrl+Alt+N";
                                  command [MenuFlags.MF_CHECKED] None "Checked";
                                  CmiSection("Section");
@@ -379,7 +390,7 @@ let main() =
                 let mutable picks = 0
                 let build (_:ResizeArray<Img>) =
                     let flags = List2(MenuItemFlags.staysOpen :: (if picks>0 then [MenuFlags.MF_CHECKED] else []))
-                    List2([CmiPopUp({text="Tab color";image=None;items=List2([CmiRegular({text=(if picks>0 then "Blue, chosen" else "Blue");image=None;flags=flags;click=fun () -> picks <- picks+1})])})])
+                    List2([CmiDeferred("Tab color",fun _ -> [CmiRegular({text=(if picks>0 then "Blue, chosen" else "Blue");image=None;flags=flags;click=fun () -> picks <- picks+1})])])
                 use menu = new ThemedContextMenu(build (ResizeArray()),ignore,(fun _ -> true),rebuild=build)
                 menu.Show(Point(40,40))
                 Application.DoEvents()

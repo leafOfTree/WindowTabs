@@ -181,6 +181,8 @@ type PaletteScope =
     /// The commands and the settings, as one list.
     | ActionScope
 
+type TabMenuState = { newTabKey:int; splitNextKey:int; closeTabKey:int; tabsEnabled:bool; autoGroup:bool }
+
 type IProgram =
     abstract member version : string
     abstract member isFirstRun : bool
@@ -226,6 +228,7 @@ type IProgram =
     abstract member setAutoGroupingEnabled : string -> bool -> unit
     abstract member tabAppearanceInfo : TabAppearanceInfo
     abstract member setHotKey: string -> int -> bool
+    abstract member tabMenuState: string -> TabMenuState
     abstract member getHotKey: string -> int
     /// Starts the tab's program again. Posted to the UI thread; returns before the work runs.
     abstract member newTab : IntPtr -> unit
@@ -247,6 +250,7 @@ type IProgram =
     /// Brings back the workspace of that name. Posted to the UI thread.
     abstract member restoreWorkspaceNamed : string -> unit
     /// Takes a tab out of its group into a group of its own, as dragging it out does.
+    abstract member moveTabTargets : IntPtr -> (string * IntPtr list * (unit -> unit)) list
     abstract member detachTab : IntPtr -> unit
     /// The group editor over the group of the window; open already, it closes.
     abstract member editGroups : IntPtr -> unit
@@ -268,6 +272,12 @@ type IProgram =
     abstract member setGroupShortcut : GroupShortcut -> bool
     /// The window or group shortcut currently holding `code`, if any, releasing only that single key.
     abstract member shortcutHolder : int -> ShortcutHolder option
+
+module TabMenuState =
+    let read (program:IProgram) (filter:IFilterService) path =
+        {newTabKey=program.getHotKey "newTab"; splitNextKey=program.getHotKey "splitWithNext"
+         closeTabKey=program.getHotKey "closeTab"; tabsEnabled=filter.getIsTabbingEnabledForProcess path
+         autoGroup=program.getAutoGroupingEnabled path}
 
 /// Whether a group set to combine its taskbar icons has its one button, and if not, why its
 /// windows keep their own: else the setting looked on while nothing was combined.

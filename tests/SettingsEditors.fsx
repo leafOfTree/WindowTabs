@@ -516,6 +516,7 @@ let main() =
         member _.tabAppearanceInfo = ThemeService.currentAppearance()
         member _.setHotKey key value = (if value<>rejected then hotKeys.[key] <- value); value<>rejected
         // Shortcuts the test never set, such as the unbound split-view keys, read as none.
+        member self.tabMenuState path = TabMenuState.read self Services.filter path
         member _.getHotKey key = match hotKeys.TryGetValue key with | true,value -> value | _ -> 0
         member _.newTab _ = ()
         member _.activateWindow _ = ()
@@ -528,6 +529,7 @@ let main() =
         member _.saveWorkspace() = ()
         member _.restoreWorkspace() = ()
         member _.restoreWorkspaceNamed _ = ()
+        member _.moveTabTargets _ = []
         member _.detachTab _ = ()
         member _.editGroups _ = ()
         member _.windowShortcuts() = windowKeys.Value

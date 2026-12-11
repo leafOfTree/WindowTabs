@@ -9,6 +9,7 @@ type ContextMenuItem =
     /// A note about the item above it, inset under it so it does not read as one more command.
     | CmiNote of string
     | CmiPopUp of CmiPopUp
+    | CmiDeferred of text:string * load:(ResizeArray<Img> -> ContextMenuItem list)
 
 and CmiRegular = {
     text: string
@@ -24,6 +25,23 @@ and CmiPopUp = {
     }
 
 module MenuImages =
+    /// One representative per application in tab order, as on a command palette group row.
+    let groupApps windows =
+        windows |> List.distinctBy(fun hwnd ->
+            let key = try AppIdentity.key (OS().windowFromHwnd(hwnd).pid.processPath) with _ -> ""
+            if key="" then string hwnd else key)
+        |> List.truncate 6
+
+    let groupStrip (owned:ResizeArray<Img>) (icons:Image list) =
+        if icons.IsEmpty then None
+        else
+            let size,gap = Dpi.scale 16,Dpi.scale 3
+            let image = Img(new Bitmap(icons.Length*(size+gap)-gap,size))
+            owned.Add image
+            use g = Graphics.FromImage(image.bitmap)
+            icons |> List.iteri(fun index icon -> g.DrawImage(icon,Rectangle(index*(size+gap),0,size,size)))
+            Some image
+
     /// Leave transparent space around the colour so native menus show a clean round dot.
     let colorDot side (color:Color) =
         let bitmap = new Bitmap(side,side)
@@ -159,6 +177,13 @@ type NativeContextMenu(items:List2<ContextMenuItem>) =
             | CmiSection text -> WinUserApi.AppendMenu(menu,MenuFlags.MF_STRING ||| MenuFlags.MF_GRAYED,0,text) |> ignore
             // A native menu draws no inset of its own.
             | CmiNote text -> WinUserApi.AppendMenu(menu,MenuFlags.MF_STRING ||| MenuFlags.MF_GRAYED,0," "+text) |> ignore
+            | CmiDeferred(text,load) ->
+                let sources = ResizeArray<Img>()
+                try
+                    let child = create (load sources)
+                    if WinUserApi.AppendMenu(menu,MenuFlags.MF_POPUP,int child,text) then roots.Remove(child) |> ignore
+                finally
+                    for image in sources do image.bitmap.Dispose()
             | CmiPopUp item ->
                 let child = create item.items.list
                 if WinUserApi.AppendMenu(menu,MenuFlags.MF_POPUP,int child,item.text) then roots.Remove(child) |> ignore
