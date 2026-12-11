@@ -287,13 +287,18 @@ module DragOutPlacement =
     /// The monitor a drop at this point lands on: the one under it, else the nearest.
     let monitorAt (pt:Pt) =
         Mon.fromPoint pt |> Option.orElse(Mon.fromHMonitor(WinUserApi.MonitorFromPoint(pt.POINT,MonitorFlags.MONITOR_DEFAULTTONEAREST)))
+    /// Where a dropped window's frame starts from the top-left of its tab, as the row its group
+    /// draws lies: the window starts below a row over it and ends `height` above one under it. The
+    /// row reaches `overlap` into the window, and its tab stands one pixel into the row.
+    let windowOffset (indent:int) (rowHeight:int) (overlap:int) (below:bool) (height:int) =
+        Pt(-indent,if below then overlap-1-height else rowHeight-(overlap+1))
     /// The frame moved as little as needed to lie wholly in the work area.
     let fit (work:Rect) (frame:Rect) =
         let width,height = min frame.width work.width,min frame.height work.height
         Rect(Pt(max work.left (min frame.x (work.right-width)),max work.top (min frame.y (work.bottom-height))),Sz(width,height))
     /// The visible frame a dropped window lands at, so that the tab stays under the pointer:
-    /// over the window, `rowOffset` from it, for a row of tabs; in its column beside the window
-    /// for a column, which stays in the work area with it and so outside the window's edge.
+    /// `rowOffset` from the tab, for a row of tabs over or under the window; in its column beside
+    /// the window for a column, which stays in the work area with it and so outside the window's edge.
     let landing (pt:Pt) (drag:TabDragInfo) (size:Sz) (rowOffset:Pt) (work:Rect option) =
         match drag.column with
         | Some column ->

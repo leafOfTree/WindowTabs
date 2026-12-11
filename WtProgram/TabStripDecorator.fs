@@ -1072,7 +1072,7 @@ type TabStripDecorator(group:WindowGroup) as this =
                         let dragOffset = pt.sub(this.ts.tabLocation tab)
                         let _,sprite = this.ts.tabSprites.pick(fun (location,sprite) -> if sprite.id=tab then Some(location,sprite) else None)
                         let info = { sourceInFront=inFront; tab=tab; tabOffset=dragOffset; tabSize=sprite.size; tabInfo=this.ts.tabInfo(tab); tabShift=0
-                                     tabAlignment=this.ts.dragAlignment; column=this.ts.dragColumn tab }
+                                     tabAlignment=this.ts.dragAlignment; column=this.ts.dragColumn tab; below=(this.ts.dock=TabDockBottom) }
                         let dragInfo = if members.Length>1 then box {source=this.ts.hwnd; members=members; grabbed=info; infos=members |> List.map(fun h -> Tab h,this.ts.tabInfo(Tab h))} else box info
                         let offset,draw = this.ts.dragTabs(List.map Tab members,tab)
                         let clicked() =

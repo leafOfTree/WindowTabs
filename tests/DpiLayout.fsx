@@ -72,6 +72,21 @@ let main() =
             let lower = lowest.bottomPlacement(frame.width)
             check (lower.showInside && lower.bounds.bottom=screen.height+1 && lower.bounds.width=frame.width-2*row.decoratorIndentNormal)
                   "A bottom row did not move over the lower edge of a window that ends where the screen does"
+            // A tab dropped on the desktop keeps its place under the pointer whichever side of the
+            // window its row lies: the window starts below a row over it and ends above one under it.
+            let overlapping = { row with decoratorHeightOffset=Dpi.scale 2 }
+            let hold,grab = Pt(Dpi.scale 700,Dpi.scale 600),Pt(Dpi.scale 12,Dpi.scale 9)
+            let lone : TabInfo = { text=""; iconSmall=SystemIcons.Application; iconBig=SystemIcons.Application; preview=(fun () -> Img(Sz(1,1)))
+                                   cachedPreview=(fun _ -> Img(Sz(1,1))); isRenamed=false; splitTrail=None; isPinned=false }
+            for below in [false;true] do
+                let drag = { sourceInFront=true; tab=Tab IntPtr.Zero; tabOffset=grab; tabSize=Dpi.scaleSize(Sz(100,30)); tabInfo=lone
+                             tabShift=0; tabAlignment=TabLeft; column=None; below=below }
+                let offset = DragOutPlacement.windowOffset overlapping.decoratorIndentNormal overlapping.decoratorHeight overlapping.decoratorHeightOffset below frame.height
+                let landed = { overlapping with windowBounds=DragOutPlacement.landing hold drag frame.size offset None }
+                let placed = if below then landed.bottomPlacement(Dpi.scale 100) else landed.topPlacement(Dpi.scale 100)
+                // The tab stands one pixel into its row.
+                check (not placed.showInside && placed.bounds.location=hold.sub(grab).sub(Pt(0,1)) && landed.windowBounds.size=frame.size)
+                      (sprintf "A window dropped from a %s row did not keep its tab under the pointer: row at %A for the pointer at %A" (if below then "bottom" else "top") placed.bounds hold)
             for dock in [TabDockLeft;TabDockRight] do
                 for inside in [false;true] do
                     let area = Rect(Pt(0,0),Sz(Dpi.scale 1920,Dpi.scale 1080))

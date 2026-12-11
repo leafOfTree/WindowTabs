@@ -33,6 +33,8 @@ and TabDragInfo = {
     tabAlignment: TabAlignment
     /// From a column at the side: the column the dropped window has its tab in, beside it.
     column: DragColumn option
+    /// From a row under the window: the dropped window lands above its tab, as its row lies under it.
+    below: bool
     } with
     /// Where a lone tab sits over a window of this width.
     member this.shiftFor(windowWidth:int) =

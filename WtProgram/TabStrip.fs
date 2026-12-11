@@ -1400,10 +1400,13 @@ type TabStrip(monitor:ITabStripMonitor) as this =
         if this.isVertical then dockChangedEvent.Trigger()
         layoutChangedEvent.Trigger(false)
             
-    member this.direction =
+    /// How a row is drawn, inside the window's edge or outside it; the bottom row mirrors the top.
+    member private this.directionFor(inside:bool) =
         match dockCell.value with
-        | TabDockBottom -> if showInsideCell.value then TabUp else TabDown
-        | _ -> if showInsideCell.value then TabDown else TabUp
+        | TabDockBottom -> if inside then TabUp else TabDown
+        | _ -> if inside then TabDown else TabUp
+
+    member this.direction = this.directionFor showInsideCell.value
     
     member this.tabInfo tab : TabInfo = 
         tabInfoCell.value.tryFind(tab).def({
@@ -1426,7 +1429,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
 
     /// The grabbed point after the row fits the incoming window and the drag slide ends.
     member this.dropOffset(drag:TabDragInfo, placement:TabStripPlacment) =
-        let direction = if placement.showInside then TabDown else TabUp
+        let direction = this.directionFor placement.showInside
         let row = { this.tsBase direction with size=placement.bounds.size; slide=None
                                                centerShift=if placement.showInside then float(this.appearance.tabIndentFlipped-this.appearance.tabIndentNormal)/2.0 else 0.0 }
         let tab = row.tabBounds drag.tab
@@ -1449,8 +1452,8 @@ type TabStrip(monitor:ITabStripMonitor) as this =
             let first,last = ends.[tab]
             (strip.renderCarriedTab(tab,first,last)).bitmap) layout)
 
-    /// How a lone tab sits over its window once dropped.
-    member this.dragAlignment = this.getAlignment TabUp
+    /// How a lone tab sits over its window once dropped, in the row drawn outside it.
+    member this.dragAlignment = this.getAlignment (this.directionFor false)
 
     /// The column that holds the tab alone, as wide as this one.
     member private this.loneColumn(tab:Tab) =

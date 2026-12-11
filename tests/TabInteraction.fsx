@@ -941,6 +941,24 @@ let main() =
                     send WindowMessages.WM_RBUTTONUP (Pt(Dpi.scale 400,Dpi.scale 2))
                     check (menuClicks()=opened+1) "Releasing after changing edges opened a menu"
                     strip.setAlignment(TabUp,TabLeft)
+                    // A tab dropped into a row is placed by the alignment that row is drawn with: a bottom
+                    // row outside its window is drawn the other way up from a top one.
+                    do
+                        let tab = strip.lorder.list.Head
+                        let drag = { sourceInFront=true; tab=tab; tabOffset=Pt(5,5); tabSize=Dpi.scaleSize(Sz(100,28)); tabInfo=strip.tabInfo tab
+                                     tabShift=0; tabAlignment=TabLeft; column=None; below=false }
+                        let outside = placement start size false
+                        strip.setAlignment(TabDown,TabRight)
+                        let above = strip.dropOffset(drag,outside)
+                        check (strip.dragAlignment=TabLeft) "A tab dropped from a top row was not placed by the alignment of the row over the window"
+                        strip.dock <- TabDockBottom
+                        let beneath = strip.dropOffset(drag,outside)
+                        check (strip.dragAlignment=TabRight) "A tab dragged from a bottom row carried the alignment of the row over the window"
+                        check (beneath.x>above.x)
+                              (sprintf "A tab dropped into a bottom row was placed by the alignment of a top row: %A against %A" above beneath)
+                        strip.dock <- TabDockTop
+                        strip.setPlacement(placement start size false,frame=Rect(start,frameSize))
+                        strip.setAlignment(TabDown,TabLeft)
                     // Moving to another edge places the tabs twice, where the edge puts them and then
                     // under the pointer. Only the second may show: a stop between was a flash.
                     do
@@ -1500,7 +1518,7 @@ let main() =
                                 let first,last = strip.rowTab tabs.Head,strip.rowTab dragged
                                 check (at=Pt(0,first.height) && picture.Width=last.width && picture.Height=first.height+last.height)
                                       "The drag image did not carry both tabs at their actual sizes with the grabbed tab under the pointer"
-                                let drag = { sourceInFront=true; tab=dragged; tabOffset=Pt(12,9); tabSize=Sz(100,30); tabInfo=strip.tabInfo dragged; tabShift=0; tabAlignment=TabLeft; column=Some column }
+                                let drag = { sourceInFront=true; tab=dragged; tabOffset=Pt(12,9); tabSize=Sz(100,30); tabInfo=strip.tabInfo dragged; tabShift=0; tabAlignment=TabLeft; column=Some column; below=false }
                                 let pointer = Pt(900,400)
                                 let frame = DragOutPlacement.landing pointer drag landing Pt.empty None
                                 check (frame.location.add(column.tabAt landing).add(drag.tabOffset)=pointer && frame.size=landing)

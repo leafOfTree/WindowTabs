@@ -128,7 +128,8 @@ the tree's simplest case and keep their behaviour.
   by side, or at its size before any group, it came out of proportion with what was dragged. The own size alone,
   read once at joining, brought back a size the group had long left. The
   monitor under the pointer decides (`DragOutPlacement`); the window lands with its tab under the
-  pointer at that size, as the strip's alignment places a lone tab, wholly inside the work area,
+  pointer at that size, below a row over the window and above one under it, as the strip's
+  alignment places a lone tab, wholly inside the work area,
   and the drag image shows the carried tabs at their strip size. It comes in front, active: its old group took the
   foreground as the tab left it, to show panes the tab had parked, and the window landed under
   them.

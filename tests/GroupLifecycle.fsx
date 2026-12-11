@@ -1675,7 +1675,7 @@ let main() =
                         let tab = Tab b
                         let row = group.ts.rowTab tab
                         let drag = {sourceInFront=true; tab=tab; tabSize=row.size; tabOffset=Pt(row.width/2,row.height/2)
-                                    tabInfo=group.ts.tabInfo tab; tabShift=0; tabAlignment=TabLeft; column=None}
+                                    tabInfo=group.ts.tabInfo tab; tabShift=0; tabAlignment=TabLeft; column=None; below=false}
                         Services.get<TabStripDecorator>().landBatch(drag,pointer)
                         drag)
                     pumpUntil "Dropping a batch by its second tab lost the grab point" (fun () ->
@@ -1764,7 +1764,7 @@ let main() =
                     group.ts.setPlacement({bounds=Rect(Pt(-20000,-20000),size);showInside=false})
                     let tab = Tab b
                     let _,sprite = group.ts.tabSprites.pick(fun (location,sprite) -> if sprite.id=tab then Some(location,sprite) else None)
-                    let data = {sourceInFront=true; tab=tab;tabSize=sprite.size;tabOffset=Pt(sprite.size.width/2,sprite.size.height/2);tabInfo=group.ts.tabInfo tab;tabShift=0;tabAlignment=TabLeft;column=None}
+                    let data = {sourceInFront=true; tab=tab;tabSize=sprite.size;tabOffset=Pt(sprite.size.width/2,sprite.size.height/2);tabInfo=group.ts.tabInfo tab;tabShift=0;tabAlignment=TabLeft;column=None;below=false}
                     let proportional = {data with tabSize=Sz(200,32);tabOffset=Pt(100,16)}
                     check (proportional.offsetIn(Sz(300,48))=Pt(150,24)) "Cross-DPI drag lost its grabbed point"
                     check (proportional.offsetIn(Sz(120,64))=Pt(60,32)) "Cross-orientation drag lost its grabbed point"
@@ -2003,12 +2003,13 @@ let main() =
                 let work = Screen.PrimaryScreen.WorkingArea
                 let workRect = Rect(Pt(work.X,work.Y),Sz(work.Width,work.Height))
                 let tabSize = Sz(100,24)
-                let centred = {sourceInFront=true; tab=Tab hwnd;tabSize=tabSize;tabOffset=Pt(10,10);tabInfo=onGroup alone (fun group -> group.ts.tabInfo(Tab hwnd));tabShift=0;tabAlignment=TabCenter;column=None}
+                let centred = {sourceInFront=true; tab=Tab hwnd;tabSize=tabSize;tabOffset=Pt(10,10);tabInfo=onGroup alone (fun group -> group.ts.tabInfo(Tab hwnd));tabShift=0;tabAlignment=TabCenter;column=None;below=false}
                 let mutable sourceInFront = true
+                let mutable below = false
                 let dropAt (pt:Pt) (size:Sz) =
                     OS().windowFromHwnd(hwnd).move(Rect(Pt(-20000,-20000),size))
                     // The image's shift, as the strip computed it for the group's width.
-                    let data = {centred with sourceInFront=sourceInFront; tabShift=centred.shiftFor size.width}
+                    let data = {centred with sourceInFront=sourceInFront; below=below; tabShift=centred.shiftFor size.width}
                     (desktop :> IDragDropParent).dragDrop((pt,box data))
                     pumpUntil "The dropped window was not placed" (fun () -> OS().windowFromHwnd(hwnd).placement.rcNormalPosition.x<> -20000)
                     // Shown, as the program shows a dropped window, so its frame can be read.
@@ -2040,8 +2041,18 @@ let main() =
                 let mid = Pt(work.X+work.Width/2,work.Y+work.Height/3)
                 let landed = dropAt mid (Sz(work.Width,work.Height))
                 let tabLeft = mid.x-centred.tabOffset.x
-                let expectedLeft = tabLeft-centred.shiftFor landed.width+(desktop.GetType().GetProperty("windowOffset",Reflection.BindingFlags.Instance|||Reflection.BindingFlags.NonPublic).GetValue(desktop) :?> Pt).x
+                let windowOffset below height = desktop.GetType().GetMethod("windowOffsetFor",Reflection.BindingFlags.Instance|||Reflection.BindingFlags.NonPublic).Invoke(desktop,[|box below;box height|]) :?> Pt
+                let expectedLeft = tabLeft-centred.shiftFor landed.width+(windowOffset false 0).x
                 check (abs(landed.x-expectedLeft)<=2) (sprintf "A smaller dropped window did not keep its tab under the pointer: left %d, expected %d" landed.x expectedLeft)
+                // From a row under its window, the window lands above the tab, its row beneath it, instead of
+                // starting below the pointer with the row a window's height further down.
+                below <- true
+                let low = Pt(work.X+work.Width/2,work.Y+work.Height*4/5)
+                let landedBelow = dropAt low (Sz(work.Width,work.Height))
+                below <- false
+                let expectedTop = low.y-centred.tabOffset.y+(windowOffset true landedBelow.height).y
+                check (abs(landedBelow.y-expectedTop)<=2 && landedBelow.y<low.y)
+                      (sprintf "A window dropped from a bottom row did not land above its tab: top %d, expected %d" landedBelow.y expectedTop)
                 for corner in [Pt(work.Right-5,work.Bottom-5);Pt(work.X+5,work.Bottom-5);Pt(work.Right-5,work.Y+5)] do
                     let at = dropAt corner (Sz(work.Width,work.Height))
                     check (DragOutPlacement.fit workRect at=at) (sprintf "A tab dropped at %A landed outside the work area: %A in %A" corner at work)
