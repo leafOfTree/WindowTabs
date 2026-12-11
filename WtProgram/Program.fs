@@ -2132,6 +2132,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
         Services.register(DispatchedFilterService(FilterService(), dispatcher) :> IFilterService)
         Services.register(DispatchedManagerView(ManagerViewService(), dispatcher) :> IManagerView)
         // Not dispatched: it builds its drop-down on the group thread that opens it.
+        Services.register(EmojiPicker() :> IEmojiPicker)
         Services.register(SplitPanePicker() :> ISplitPanePicker)
         Services.register(SplitPanePicker() :> IWindowClosePicker)
         SettingsAlert.install()

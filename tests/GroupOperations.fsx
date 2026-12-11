@@ -1845,6 +1845,8 @@ let main() =
                                 let children = load images
                                 if name=Strings.TabMenu.tabIcon then
                                     check (images.Count=count) "Opening icon categories decoded previews before a category was chosen"
+                                    check (children |> List.exists(function CmiRegular item -> item.text=tr Strings.TabMenu.chooseEmoji | _ -> false))
+                                          "The emoji picker is not a direct icon menu action"
                                     check (children |> List.exists(function CmiDeferred(label,_) -> label=tr Strings.TabMenu.systemTabIcons | _ -> false))
                                           "The Windows icon category did not defer loading its previews"
                                 Some children
@@ -1861,6 +1863,22 @@ let main() =
                 let closeTabText = Localization.tr Strings.Settings.closeTab.caption + "\tCtrl+Alt+W"
                 check (List.contains closeTabText alone && not(List.contains closeTabText (closeTexts handles.Head))) "Close tab was not moved to the top level with its shortcut"
                 check (List.head (closeTexts handles.Head)=Localization.tr Strings.TabMenu.closeOthers) "Bulk close menu does not start with Close others"
+                let area = Rectangle(-1280,100,1280,900)
+                let pickerSize = Size(360,340)
+                check (EmojiPicker.Center(pickerSize,area)=Point(-820,380)) "Emoji picker is not centered on its monitor"
+                let favorites = EmojiChoice.favorites
+                check (favorites.Length=100 && Array.distinct favorites=favorites && Array.forall EmojiChoice.valid favorites)
+                      "The single-page emoji grid needs 100 distinct usable icons"
+                for emoji in ["🚀";"👩🏽‍💻";"🇬🇧";"1️⃣";"❤️"] do
+                    check (EmojiChoice.valid emoji) (sprintf "The picker rejected %s" emoji)
+                check (not (EmojiChoice.valid "🚀🚀") && not (EmojiChoice.valid "example")) "The picker accepted multiple icons or ordinary text"
+                for text,expected in [" 工作区","工";"Notes","N";"👩🏽‍💻 team","👩🏽‍💻";"e\u0301cole","e\u0301"] do
+                    check (EmojiChoice.first text=Some expected && EmojiChoice.valid expected) "Custom icon lost its first character"
+                use letter = (GroupIconFile.load (EmojiChoice.prefix+"工")).Value
+                use rocket = (GroupIconFile.load (EmojiChoice.prefix+"🚀")).Value
+                use image = rocket.ToBitmap()
+                check (seq {for x in 0..4..image.Width-1 do for y in 0..4..image.Height-1 do yield image.GetPixel(x,y)}
+                       |> Seq.exists(fun p -> p.A>128uy && abs(int p.R-int p.B)>40)) "The Windows emoji icon lost its colour layers"
                 let restoreIcon = popupItems Strings.TabMenu.tabIcon handles.Head |> List.find(fun item -> item.text=Localization.tr Strings.TabMenu.restoreTabIcon)
                 check (not(List.contains MenuFlags.MF_CHECKED restoreIcon.flags.list)) "Restore icon is marked as a selected state"
                 check (not(List.contains (Localization.tr Strings.TabMenu.chooseTabIconFile) alone)) "The icon file picker leaked into the top-level menu"

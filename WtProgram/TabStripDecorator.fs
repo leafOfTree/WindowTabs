@@ -918,10 +918,11 @@ type TabStripDecorator(group:WindowGroup) as this =
                         | available -> List.map (iconItem sources) available))
                 [
                     iconSection Strings.TabMenu.systemTabIcons (fun () -> TabIconChoices.windows |> List.map(fun (path,label) -> path,tr label))
-                    iconSection Strings.TabMenu.commonTabIcons (fun () -> TabIconChoices.common |> List.map(fun (path,label,_,_) -> path,tr label))
                     iconSection Strings.TabMenu.appTabIcons TabIconChoices.applications
                     iconSection Strings.TabMenu.recentTabIcons (fun () -> TabIconChoices.recent Services.settings.root |> List.filter IO.File.Exists |> List.map(fun path -> path,IO.Path.GetFileName path))
                     Some CmiSeparator
+                    Some(CmiRegular {text=tr Strings.TabMenu.chooseEmoji;image=None;flags=List2();click=fun () ->
+                        TabIconPicker.chooseEmoji {new IWin32Window with member _.Handle=group.hwnd} apply})
                     Some(CmiRegular({text=tr Strings.TabMenu.chooseTabIconFile;image=None;flags=List2();click=fun() ->
                         TabIconPicker.chooseFor title {new IWin32Window with member _.Handle=group.hwnd} apply}))
                     Some(CmiRegular({text=tr restore;image=None;flags=List2();click=fun() -> apply None}))

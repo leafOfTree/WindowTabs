@@ -615,23 +615,10 @@ module Strings =
                             th="ถังรีไซเคิล";
                             uk="Кошик";
                             ja="ごみ箱"; ar="سلة المحذوفات"; ko="휴지통" }
+        let chooseEmoji = { Localization.literal "Choose emoji…" with zh="选择表情符号…"; zhHant="選擇表情符號…" } // TODO(l10n)
+        let commonEmoji = { Localization.literal "Pick an emoji" with zh="选择一个表情"; zhHant="選擇一個表情" } // TODO(l10n)
+        let customIconInput = { Localization.literal "Paste an emoji or type text" with zh="粘贴表情或输入文字"; zhHant="貼上表情或輸入文字" } // TODO(l10n)
         let noIconChoices = { Localization.literal "No icons available" with zh="暂无图标"; zhHant="暫無圖示" } // TODO(l10n)
-        let commonTabIcons = { en="Common icons"; zh="常用图标"; zhHant="常用圖示";
-                               es="Iconos habituales";
-                               fr="Icônes courantes";
-                               de="Häufig verwendete Symbole";
-                               pt="Ícones comuns";
-                               it="Icone comuni";
-                               ru="Часто используемые значки";
-                               hi="सामान्य आइकन";
-                               id="Ikon umum";
-                               vi="Biểu tượng thường dùng";
-                               tr="Sık kullanılan simgeler";
-                               pl="Popularne ikony";
-                               nl="Veelgebruikte pictogrammen";
-                               th="ไอคอนที่ใช้บ่อย";
-                               uk="Часто вживані піктограми";
-                               ja="よく使うアイコン"; ar="أيقونات شائعة"; ko="일반 아이콘" }
         let iconStar = { en="Star"; zh="星标"; zhHant="星形";
                          es="Estrella";
                          fr="Étoile";

@@ -524,11 +524,12 @@ module Commands =
         let pick (path,label) = choice label (if current=Some path then tr Strings.TabMenu.currentIcon else "") (fun () -> apply (Some path))
         let section label entries = { choice (tr label) "" ignore with concealed=false; run=fun () -> Choose(List.map pick entries) }
         [ section Strings.TabMenu.systemTabIcons (TabIconChoices.windows |> List.map(fun (path,label) -> path,tr label))
-          section Strings.TabMenu.commonTabIcons (TabIconChoices.common |> List.map(fun (path,label,_,_) -> path,tr label))
           let applications = TabIconChoices.applications()
           if not applications.IsEmpty then section Strings.TabMenu.appTabIcons applications
           let recent = TabIconChoices.recent Services.settings.root |> List.filter IO.File.Exists |> List.map(fun path -> path,IO.Path.GetFileName path)
           if not recent.IsEmpty then section Strings.TabMenu.recentTabIcons recent
+          choice (tr Strings.TabMenu.chooseEmoji) "" (fun () ->
+              TabIconPicker.chooseEmoji {new System.Windows.Forms.IWin32Window with member _.Handle=hwnd} apply)
           choice (tr Strings.TabMenu.chooseTabIconFile) "" (fun () ->
               TabIconPicker.chooseFor title {new System.Windows.Forms.IWin32Window with member _.Handle=hwnd}
                   apply)

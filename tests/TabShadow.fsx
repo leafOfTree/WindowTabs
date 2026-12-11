@@ -223,6 +223,16 @@ let main () =
                     let side = outlined.GetPixel(x,outlined.Height/2)
                     check (TextContrast.ratio side middle.fillColor>contrast || System.Windows.Forms.SystemInformation.HighContrast)
                           "The divider between tabs should stand out more than the outer frame"
+            use glyph = (GroupIconFile.load (EmojiChoice.prefix+"好")).Value
+            use emoji = (GroupIconFile.load (EmojiChoice.prefix+"🚀")).Value
+            check (GroupIconFile.isGlyph glyph && not (GroupIconFile.isGlyph emoji)) "Colour emoji and title glyphs were confused"
+            for background in [Color.Black;Color.White] do
+                let tab = {active with displayInfo={active.displayInfo with icon=glyph; bgColor=Some background}}
+                let sprite = (tab :> ISprite).children.list |> List.pick(fun (_,child) ->
+                    match child with :? IconSprite as icon -> Some icon | _ -> None)
+                use pixels = (sprite :> ISprite).image.bitmap
+                let ink = [for y in 0..pixels.Height-1 do for x in 0..pixels.Width-1 do yield pixels.GetPixel(x,y)] |> List.maxBy(fun pixel -> pixel.A)
+                check (ink.A>0uy && TextContrast.ratio ink background>=4.5) "Text icon disappeared on a custom tab background"
             let floatingIcon indicator =
                 let tab = {active with appearance={active.appearance with tabStyle=FloatingTabs}
                                        displayInfo={active.displayInfo with activeIndicator=indicator}}
@@ -682,7 +692,7 @@ let main () =
         let handle = square.GetHicon()
         try
             use icon = Icon.FromHandle(handle)
-            let sprite : IconSprite = { icon=icon; size=Sz(16,16); opacity=1.0f; rim=true }
+            let sprite : IconSprite = { glyphColor=Color.Empty; icon=icon; size=Sz(16,16); opacity=1.0f; rim=true }
             use edged = (sprite :> ISprite).image.bitmap
             let pad = sprite.padding
             check (pad>0 && edged.Width=16+2*pad) "An edged icon has no room for its edge"

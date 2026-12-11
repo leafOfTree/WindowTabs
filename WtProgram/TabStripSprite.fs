@@ -158,6 +158,7 @@ module IconRim =
         finally bitmap.UnlockBits(data)
 
 type IconSprite = {
+    glyphColor: Color
     icon: Icon
     size: Sz
     opacity: float32
@@ -175,10 +176,10 @@ type IconSprite = {
                 // WM_GETICON can return a 32/40px icon even for ICON_SMALL.
                 // Scale the whole icon; drawing at its native size clips it.
                 let bounds = Rectangle(pad,pad,this.size.width,this.size.height)
-                if this.opacity>=1.0f && not this.rim then TabIconImage.draw g this.icon bounds
+                if this.opacity>=1.0f && not this.rim then TabIconImage.drawWithColor g this.icon bounds this.glyphColor
                 else
                     use source = new Bitmap(this.size.width+2*pad+extra,this.size.height+2*pad+extra,PixelFormat.Format32bppArgb)
-                    using (Graphics.FromImage(source)) (fun ink -> TabIconImage.draw ink this.icon bounds)
+                    using (Graphics.FromImage(source)) (fun ink -> TabIconImage.drawWithColor ink this.icon bounds this.glyphColor)
                     if this.rim then IconRim.add source (min this.size.width this.size.height)
                     let bounds = Rectangle(0,0,source.Width,source.Height)
                     use attributes = new System.Drawing.Imaging.ImageAttributes()
@@ -426,11 +427,13 @@ type TabSprite<'id> = {
     } with
 
     member private this.iconSprite =
+        let glyph = GroupIconFile.isGlyph this.displayInfo.icon
         {
+            glyphColor = if glyph then this.textColor else Color.Empty
             IconSprite.icon = this.displayInfo.icon
             size = this.iconSize
-            opacity = if SystemInformation.HighContrast || this.isTop || this.hover.IsSome || this.captured.IsSome then 1.0f else 0.68f
-            rim = this.filled && not SystemInformation.HighContrast
+            opacity = if glyph || SystemInformation.HighContrast || this.isTop || this.hover.IsSome || this.captured.IsSome then 1.0f else 0.68f
+            rim = not glyph && this.filled && not SystemInformation.HighContrast
         } :> ISprite
     
     member private this.closeButtonSprite = 
