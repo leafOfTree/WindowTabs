@@ -44,6 +44,9 @@ let run measure iterations (pixels:Bitmap -> string) (results:JArray) (images:JA
             member _.setTabColorOverride _ = ()
             member _.getTabColor(_,_) = None
             member _.getTabColors(hwnds,_) = hwnds |> List.map(fun _ -> None)
+            member _.getGroupColor _ = None
+            member _.setGroupColor _ = ()
+            member _.canKeepGroupColor _ = false
             member _.handMadeGroups() = []
             member _.ungroupHandMade _ = ()
             member _.groupIcon _ = None
@@ -56,8 +59,26 @@ let run measure iterations (pixels:Bitmap -> string) (results:JArray) (images:JA
             member self.tabMenuState path = TabMenuState.read self Services.filter path
             member _.getHotKey key = SettingsCatalog.shortcutDefault key
             member _.newTab _ = ()
+            member _.activateWindow _ = ()
             member _.suspendTabMonitoring() = ()
             member _.resumeTabMonitoring() = ()
+            member _.windowCandidates _ = []
+            member _.switchGroupWindows _ = ()
+            member _.toggleSearch _ = ()
+            member _.saveWorkspace() = ()
+            member _.restoreWorkspace() = ()
+            member _.restoreWorkspaceNamed _ = ()
+            member _.moveTabTargets _ = []
+            member _.detachTab _ = ()
+            member _.editGroups _ = ()
+            member _.windowShortcuts() = []
+            member _.setWindowShortcut _ = true
+            member _.customCommands() = []
+            member _.saveCustomCommand _ = true
+            member _.deleteCustomCommand _ = ()
+            member _.groupShortcuts() = []
+            member _.setGroupShortcut _ = true
+            member _.shortcutHolder _ = None
             member _.llMouse = mouse.Publish })
         let dpi = Dpi.value()
         let other = if dpi=96 then 144 else 96
