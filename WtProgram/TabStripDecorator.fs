@@ -254,7 +254,7 @@ type TabStripDecorator(group:WindowGroup) as this =
             group.invokeAsync(fun () -> if not disposed then this.ts.setDefaultAlignment(alignment)))
 
         let positionSubscription = Services.settings.notifyValue "tabPosition" (fun value ->
-            let dock = match value.cast<string>() with "Left" -> TabDockLeft | "Right" -> TabDockRight | _ -> TabDockTop
+            let dock = match value.cast<string>() with "Left" -> TabDockLeft | "Right" -> TabDockRight | "Bottom" -> TabDockBottom | _ -> TabDockTop
             group.invokeAsync(fun () -> if not disposed then this.ts.dock <- dock))
         let widthSubscription = Services.settings.notifyValue "tabColumnWidth" (fun value ->
             let width = value.cast<int>()
@@ -356,7 +356,10 @@ type TabStripDecorator(group:WindowGroup) as this =
                                           alignment=this.ts.getAlignment TabUp,maximized=maximized,?position=position)
             placed,Some span
         else
-            decorator.topPlacement(this.ts.rowContentWidth),None
+            let placement =
+                if this.ts.dock = TabDockBottom then decorator.bottomPlacement(this.ts.rowContentWidth)
+                else decorator.topPlacement(this.ts.rowContentWidth)
+            placement,None
 
     member private this.tabLanding(drag:TabDragInfo, pointer:Pt, window:Window) =
         let frame = Rect(group.layoutFrame.location,window.visibleBounds.size)
@@ -599,8 +602,17 @@ type TabStripDecorator(group:WindowGroup) as this =
             let item (text,dock) = CmiRegular({
                 text=tr text; image=None; flags=checkedFlag(this.ts.dock=dock)
                 click=fun () -> this.ts.dock <- dock })
+            // Under a line, as the alignments' is: how to drag, dimmed as a line that is not a choice.
+            let hint = CmiRegular({ text=tr Strings.TabMenu.dragToChangePosition; image=None; flags=grayed true; click=ignore })
             CmiPopUp({ text=tr Strings.Settings.tabPosition.caption; image=None
-                       items=List2([Strings.TabMenu.top,TabDockTop; Strings.Common.left,TabDockLeft; Strings.Common.right,TabDockRight]).map(item) })
+                       items=List2([
+                           item (Strings.TabMenu.top,TabDockTop)
+                           item (Strings.TabMenu.bottom,TabDockBottom)
+                           item (Strings.Common.left,TabDockLeft)
+                           item (Strings.Common.right,TabDockRight)
+                           CmiSeparator
+                           hint
+                       ]) })
 
         let alignmentItem =
             let direction = if this.ts.isVertical then TabUp else this.ts.direction

@@ -78,7 +78,7 @@ type Command = {
 module SettingRows =
     /// A choice setting's values with what each is called, the alignment's after the tabs' side.
     let choiceLabels (item:SettingDefinition) =
-        if item.id="tab-alignment" then SettingsCatalog.alignmentLabels (Services.settings.getValue "tabPosition" :?> string<>"Horizontal")
+        if item.id="tab-alignment" then SettingsCatalog.alignmentLabels (SettingsCatalog.tabPositionIsColumn (Services.settings.getValue "tabPosition" :?> string))
         else SettingsCatalog.choiceLabels item.id
     let choiceOptions (item:SettingDefinition) (values:string list) =
         List.zip values (choiceLabels item |> List.map tr)
@@ -309,7 +309,7 @@ module Commands =
                 { choice (tr text) (if tr text=ticked then "✓" else "") (apply value)
                     with preview=before |> Option.map(fun _ -> apply value); undo=before |> Option.map apply } ]
         current,options
-    let private positions = [Strings.TabMenu.top,TabDockTop; Strings.Common.left,TabDockLeft; Strings.Common.right,TabDockRight]
+    let private positions = [Strings.TabMenu.top,TabDockTop; Strings.TabMenu.bottom,TabDockBottom; Strings.Common.left,TabDockLeft; Strings.Common.right,TabDockRight]
     let private alignments = [Strings.Common.left,TabLeft; Strings.Common.center,TabCenter; Strings.Common.right,TabRight]
     let private autoHides = [Strings.Common.never,"Never"; Strings.Common.whenMaximized,"Maximized"; Strings.Common.always,"Always"]
     let private positionChoice = groupChoice positions (fun shown -> Some shown.dock) SetTabDock

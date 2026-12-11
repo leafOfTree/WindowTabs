@@ -58,6 +58,20 @@ let main() =
             let inside = { row with windowBounds=frame.move(0,-frame.y) }
             let overlay = inside.topPlacement(frame.width)
             check (overlay.showInside && overlay.bounds=inside.insideBounds) "Corner clearance changed a title-bar overlay"
+            // The bottom row mirrors the top one: under the window, clear of its lower corners, or over
+            // its lower edge where the screen leaves no room beneath.
+            let beneath = row.bottomPlacement(room)
+            check (not beneath.showInside && beneath.bounds=Rect(Pt(frame.x+row.decoratorIndentNormal,frame.bottom-row.decoratorHeightOffset),
+                                                                 Sz(frame.width-2*row.decoratorIndentNormal,row.decoratorHeight)))
+                  "A bottom row did not stand under the window's lower edge"
+            let fullRow = row.bottomPlacement(room+1)
+            check (not fullRow.showInside && fullRow.bounds.left=frame.left+corners && fullRow.bounds.right=frame.right-corners)
+                  "A nearly full bottom row overhangs the lower corners"
+            let screen = Dpi.scaleSize(Sz(1920,1080))
+            let lowest = { row with windowBounds=Rect(Pt(100,screen.height-frame.height),frame.size) }
+            let lower = lowest.bottomPlacement(frame.width)
+            check (lower.showInside && lower.bounds.bottom=screen.height+1 && lower.bounds.width=frame.width-2*row.decoratorIndentNormal)
+                  "A bottom row did not move over the lower edge of a window that ends where the screen does"
             for dock in [TabDockLeft;TabDockRight] do
                 for inside in [false;true] do
                     let area = Rect(Pt(0,0),Sz(Dpi.scale 1920,Dpi.scale 1080))

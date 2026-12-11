@@ -1418,8 +1418,10 @@ type TabStripSprite<'id> when 'id : equality = {
                  else yield rightSide; yield leftSide]
             else
                 [DockStyle.Right,Rectangle(right,last.Top,side,last.Height)]
+        // For bottom tabs, don't check blocked regions (no caption buttons there)
+        let needsBlockedCheck = this.dock=TabDockTop
         candidates |> List.tryFind(fun (edge,r) ->
-            fitsScreen r && (edge<>DockStyle.Right || this.isVertical ||
+            fitsScreen r && (edge<>DockStyle.Right || this.isVertical || not needsBlockedCheck ||
                 (this.blocked |> List.forall(fun (left,right) -> float r.Right<=left || float r.Left>=right))))
 
     member this.renderBounds =

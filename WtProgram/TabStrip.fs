@@ -41,6 +41,13 @@ type TabStrip(monitor:ITabStripMonitor) as this =
     let mutable screenArea = Rectangle.Empty
     let mutable windowRight : int option = None
     let mutable relocating = false
+    /// Set from a dock change until the strip is placed at its new edge, so no frame is drawn in
+    /// the new direction at the old place and size. A cell, not a flag: the painting listens
+    /// to the cells it reads, and skipping those reads while held back would leave it deaf to them.
+    let dockPendingCell = Bemo.Cell<bool>(Cell, false, (=))
+    /// Held while the right button moves the tabs to another edge, which places them twice: first
+    /// where the edge puts them, then under the pointer. Drawn between, they showed at the first.
+    let dockHoldCell = Bemo.Cell<bool>(Cell, false, (=))
     let lorderCell = Cell.create(List2())
     let zorderCell = Cell.create(List2())
     let visibleCell = Bemo.Cell<bool>(Cell, false, (=))
@@ -70,6 +77,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
         match Services.settings.getValue("tabPosition") :?> string with
         | "Left" -> TabDockLeft
         | "Right" -> TabDockRight
+        | "Bottom" -> TabDockBottom
         | _ -> TabDockTop)
     let scrollOffsetCell = Cell.create(0)
     let scrollExpansionCell = Cell.create(0.0f)
@@ -118,6 +126,12 @@ type TabStrip(monitor:ITabStripMonitor) as this =
     let mutable ownerFrame : Rect option = None
     let mutable rowPress : (Pt * float * Tab) option = None
     let mutable rowDragging = false
+    /// How far the pointer was from the edge, into the window, when the tabs reached the end of
+    /// their edge they are at; none while they are not at an end.
+    let mutable endInward : float option = None
+    /// The tabs just turned at an end of their edge. The pointer is then in the window, not at
+    /// any edge, so it may go on to an edge without first moving across.
+    let mutable turnedAtEnd = false
     let rowDraggedEvent = Event<Tab * float>()
     /// A column's room along the side, from its owner: the top and how far it can move down.
     let mutable columnRoom = 0,0
@@ -328,7 +342,9 @@ type TabStrip(monitor:ITabStripMonitor) as this =
     member private this.buttonScreen =
         if screenArea.IsEmpty || addButtonModeCell.value="Never" then None
         else
-            let right = if this.showInside && not this.isVertical then min screenArea.Right (location.x+this.size.width) else screenArea.Right
+            // Only a row inside the top of the window has caption buttons beside it.
+            let insideTop = this.showInside && this.dock=TabDockTop
+            let right = if insideTop then min screenArea.Right (location.x+this.size.width) else screenArea.Right
             Some(Rectangle.FromLTRB(screenArea.Left-location.x,screenArea.Top-location.y,right-location.x,screenArea.Bottom-location.y))
 
     member private this.hoverButtonReserve =
@@ -771,6 +787,11 @@ type TabStrip(monitor:ITabStripMonitor) as this =
         if this.visible then this.paint()
 
     member private this.paint() =
+        // Both are always read: the painting listens to the cells it read last.
+        let pending,held = dockPendingCell.value,dockHoldCell.value
+        if not pending && not held then this.paintNow()
+
+    member private this.paintNow() =
         let image,offset =
             if reveal>=1.0 then this.renderAt false,0
             elif reveal<=0.0 then
@@ -948,15 +969,21 @@ type TabStrip(monitor:ITabStripMonitor) as this =
         with get() = dockCell.value
         and set(value) =
             this.hideTitle()
-            this.withUpdate(fun () ->
-                this.dropHoverOpen()
-                slideCell.set(None)
-                heldLayoutCell.set(None)
-                scrollOffsetCell.set(0)
-                dockCell.set(value)
-                this.ensureSelectedVisible())
-            dockChangedEvent.Trigger()
-            layoutChangedEvent.Trigger(true)
+            endInward <- None
+            try
+                this.withUpdate(fun () ->
+                    this.dropHoverOpen()
+                    slideCell.set(None)
+                    heldLayoutCell.set(None)
+                    scrollOffsetCell.set(0)
+                    dockPendingCell.set(value<>dockCell.value)
+                    dockCell.set(value)
+                    this.ensureSelectedVisible())
+                dockChangedEvent.Trigger()
+                layoutChangedEvent.Trigger(true)
+            finally
+                // Placed by now; if nothing placed it, draw as it stands.
+                this.withUpdate(fun () -> dockPendingCell.set(false))
 
     member this.layoutChanged = layoutChangedEvent.Publish
     member this.dockChanged = dockChangedEvent.Publish
@@ -1190,23 +1217,72 @@ type TabStrip(monitor:ITabStripMonitor) as this =
 
     member private this.dragCursor = if this.isVertical then Cursors.SizeNS else Cursors.SizeWE
 
-    /// Leave the current edge deliberately. The corner belongs to the current dock so
-    /// sliding the row all the way to either end cannot turn it into a column.
-    member private this.dragDock(start:Pt, point:Pt) =
+    /// The edge of the owner a point is at: within a band of it, between the corners. A corner is
+    /// no edge's, so tabs slid all the way to the end of theirs do not turn into a column by that.
+    member private this.edgeAt(frame:Rect, point:Pt) =
+        let band = Dpi.scale 30
+        let alongRow = point.x>frame.left+band && point.x<frame.right-band
+        let alongColumn = point.y>frame.top+band && point.y<frame.bottom-band
+        if alongRow && abs(point.y-frame.top)<=band then Some TabDockTop
+        elif alongRow && abs(point.y-frame.bottom)<=band then Some TabDockBottom
+        elif alongColumn && abs(point.x-frame.left)<=band then Some TabDockLeft
+        elif alongColumn && abs(point.x-frame.right)<=band then Some TabDockRight
+        else None
+
+    /// Leave the current edge deliberately: the pointer at another edge, or the tabs at an end of
+    /// this one drawn away from it. Held by a tab far along them, the tabs reach the end long
+    /// before the pointer is anywhere near the next edge; drawn away from the edge then, they turn
+    /// onto the edge at that end. Sliding them into the end turns nothing by itself: how far the
+    /// pointer is drawn counts from their arriving there.
+    /// `offset` is where the tabs were along their edge when pressed, `start` where the pointer was.
+    member private this.dragDock(start:Pt, offset:float, point:Pt) =
         let dock = this.dock
         match ownerFrame with
         | None -> dock
         | Some frame ->
-            let band = Dpi.scale 30
             let across = if this.isVertical then abs(point.x-start.x) else abs(point.y-start.y)
-            if across<Dpi.scale 12 then dock
-            elif dock<>TabDockTop && abs(point.y-frame.top)<=band &&
-                 point.x>frame.left+band && point.x<frame.right-band then TabDockTop
-            elif point.y>frame.top+band && point.y<=frame.bottom+band then
-                if abs(point.x-frame.left)<=band then TabDockLeft
-                elif abs(point.x-frame.right)<=band then TabDockRight
-                else dock
-            else dock
+            match this.edgeAt(frame,point) with
+            | Some edge when edge<>dock && (turnedAtEnd || across>=Dpi.scale 12) ->
+                turnedAtEnd <- false
+                endInward <- None
+                edge
+            | _ ->
+                let slack = float(Dpi.scale 12)
+                let room = if this.isVertical then float(snd columnRoom) else this.ts.rowSpan
+                let reached = offset+float(if this.isVertical then point.y-start.y else point.x-start.x)
+                let atFirst = reached<=slack
+                let atLast = reached>=room-slack
+                if not atFirst && not atLast then
+                    endInward <- None
+                    dock
+                else
+                    // How far the pointer is from the edge, into the window.
+                    let inward =
+                        float(match dock with
+                              | TabDockTop -> point.y-start.y
+                              | TabDockBottom -> start.y-point.y
+                              | TabDockLeft -> point.x-start.x
+                              | TabDockRight -> start.x-point.x)
+                    let anchor =
+                        match endInward with
+                        | Some value -> value
+                        | None ->
+                            endInward <- Some inward
+                            inward
+                    if inward-anchor<float(Dpi.scale 60) then dock
+                    else
+                        // Tabs filling their edge are at both ends: the pointer's half of it decides.
+                        let first =
+                            if atFirst && atLast then
+                                if this.isVertical then point.y<frame.top+frame.height/2 else point.x<frame.left+frame.width/2
+                            else atFirst
+                        turnedAtEnd <- true
+                        endInward <- None
+                        match this.isVertical,first with
+                        | false,true -> TabDockLeft
+                        | false,false -> TabDockRight
+                        | true,true -> TabDockTop
+                        | true,false -> TabDockBottom
 
     /// Where a column sits in its room now, in pixels: as dragged to, else as aligned.
     member private this.columnOffset =
@@ -1227,6 +1303,8 @@ type TabStrip(monitor:ITabStripMonitor) as this =
                 let offset = if this.isVertical then this.columnOffset else snd this.ts.layout
                 rowPress <- Some(this.toScreen pt,offset,tab)
                 rowDragging <- false
+                endInward <- None
+                turnedAtEnd <- false
                 this.window.setCapture()
                 rowDragTimer.Start()
             | _ -> ()
@@ -1236,35 +1314,39 @@ type TabStrip(monitor:ITabStripMonitor) as this =
         match rowPress with
         | Some(start,initialOffset,tab) ->
             let point = this.toScreen pt
-            let next = this.dragDock(start,point)
+            let next = this.dragDock(start,initialOffset,point)
             let changingEdge = next<>this.dock
-            let moved,startOffset =
-                if not changingEdge then
-                    (if this.isVertical then point.y-start.y else point.x-start.x),initialOffset
-                else
-                    rowSlideCell.set(None)
-                    columnHeld <- None
-                    this.dock <- next
-                    let origin = this.toScreen(this.tabLocation tab)
-                    let offset =
-                        if this.isVertical then this.columnOffset+float(point.y-origin.y-Dpi.scale 12)
-                        else snd this.ts.layout+float(point.x-origin.x-Dpi.scale 12)
-                    rowPress <- Some(point,offset,tab)
-                    0,offset
-            if not rowDragging && (changingEdge || abs moved>=Dpi.scale 4) then
-                rowDragging <- true
-                this.hideTitle()
-            if rowDragging then
-                Cursor.Current <- this.dragCursor
-                if this.isVertical then
-                    let _,spare = columnRoom
-                    let offset = max 0.0 (min (float spare) (startOffset+float moved))
-                    let held = Some(if spare<=0 then 0.0 else offset/float spare)
-                    if held<>columnHeld then
-                        columnHeld <- held
-                        dockChangedEvent.Trigger()
-                else this.withUpdate(fun () -> rowSlideCell.set(Some(max 0.0 (min this.ts.rowSpan (startOffset+float moved)))))
-            true
+            if changingEdge then dockHoldCell.set(true)
+            try
+                let moved,startOffset =
+                    if not changingEdge then
+                        (if this.isVertical then point.y-start.y else point.x-start.x),initialOffset
+                    else
+                        rowSlideCell.set(None)
+                        columnHeld <- None
+                        this.dock <- next
+                        let origin = this.toScreen(this.tabLocation tab)
+                        let offset =
+                            if this.isVertical then this.columnOffset+float(point.y-origin.y-Dpi.scale 12)
+                            else snd this.ts.layout+float(point.x-origin.x-Dpi.scale 12)
+                        rowPress <- Some(point,offset,tab)
+                        0,offset
+                if not rowDragging && (changingEdge || abs moved>=Dpi.scale 4) then
+                    rowDragging <- true
+                    this.hideTitle()
+                if rowDragging then
+                    Cursor.Current <- this.dragCursor
+                    if this.isVertical then
+                        let _,spare = columnRoom
+                        let offset = max 0.0 (min (float spare) (startOffset+float moved))
+                        let held = Some(if spare<=0 then 0.0 else offset/float spare)
+                        if held<>columnHeld then
+                            columnHeld <- held
+                            dockChangedEvent.Trigger()
+                    else this.withUpdate(fun () -> rowSlideCell.set(Some(max 0.0 (min this.ts.rowSpan (startOffset+float moved)))))
+                true
+            finally
+                if changingEdge then dockHoldCell.set(false)
         | None -> false
 
     /// The right button let go. Dragged tabs stay where they are, as a share of the room
@@ -1274,6 +1356,8 @@ type TabStrip(monitor:ITabStripMonitor) as this =
         | None -> false
         | Some(_,_,tab) ->
             rowPress <- None
+            endInward <- None
+            turnedAtEnd <- false
             rowDragTimer.Stop()
             let dragged = rowDragging
             rowDragging <- false
@@ -1316,7 +1400,10 @@ type TabStrip(monitor:ITabStripMonitor) as this =
         if this.isVertical then dockChangedEvent.Trigger()
         layoutChangedEvent.Trigger(false)
             
-    member this.direction = if showInsideCell.value then TabDown else TabUp
+    member this.direction =
+        match dockCell.value with
+        | TabDockBottom -> if showInsideCell.value then TabUp else TabDown
+        | _ -> if showInsideCell.value then TabDown else TabUp
     
     member this.tabInfo tab : TabInfo = 
         tabInfoCell.value.tryFind(tab).def({
@@ -1436,7 +1523,10 @@ type TabStrip(monitor:ITabStripMonitor) as this =
         let previousRight = windowRight
         windowRight <- frame |> Option.map(fun bounds -> bounds.right-placement.bounds.x)
         let oldButton = if this.showsAddButton && not this.isEmpty then this.ts.buttonPlacement else None
-        let area = Screen.FromRectangle(placement.bounds.Rectangle).WorkingArea
+        // For bottom tabs, use full screen bounds (including taskbar area) instead of WorkingArea
+        // because maximized windows place bottom tabs over the taskbar
+        let screen = Screen.FromRectangle(placement.bounds.Rectangle)
+        let area = if this.dock = TabDockBottom then screen.Bounds else screen.WorkingArea
         screenArea <- if area.IntersectsWith(placement.bounds.Rectangle) then area else Rectangle.Empty
         let target = placement.bounds.location
         if destination<>target then
@@ -1459,12 +1549,13 @@ type TabStrip(monitor:ITabStripMonitor) as this =
         let heightChanged = this.size.height<>placement.bounds.height
         let previousRender = renderedFrames
         this.withUpdate(fun () ->
+            dockPendingCell.set(false)
             showInsideCell.set(placement.showInside)
             sizeCell.set(placement.bounds.size)
             if heightChanged then this.ensureSelectedVisible())
         // A size/direction change already uploaded fresh pixels at the new
-        // position. Otherwise keep the existing strip/shadow surfaces.
-        if this.visible && renderedFrames>0L && renderedFrames=previousRender then
+        // position. Otherwise keep the existing strip/shadow surfaces; held back, they are old.
+        if this.visible && renderedFrames>0L && renderedFrames=previousRender && not dockHoldCell.value then
             if previousReserve<>this.hoverButtonReserve || (this.showsAddButton && not this.isEmpty && (oldButton<>this.ts.buttonPlacement || previousRight<>windowRight)) then this.update()
             elif moved then this.move()
      

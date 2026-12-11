@@ -1096,22 +1096,39 @@ module Strings =
                                     uk="Корисно для прозорих вікон.";
                                     ja="半透明のウィンドウに便利です。"; ar="مفيد للنوافذ الشفافة."; ko="투명한 창에 유용합니다." }
         /// Under the alignments: the tabs can also be dragged along their edge with the right button.
-        let dragToPlace = { en="Hold the right button on a tab, then drag anywhere"; zh="在标签上按住右键，拖动到任意位置"; zhHant="在分頁上按住右鍵，拖曳到任意位置";
-                            es="Mantén pulsado el botón derecho en una pestaña y arrástrala a cualquier lugar";
-                            fr="Maintenez le bouton droit sur un onglet, puis faites-le glisser où vous voulez";
-                            de="Rechte Maustaste auf einem Tab gedrückt halten und an eine beliebige Stelle ziehen";
-                            pt="Mantenha o botão direito pressionado em uma aba e arraste para qualquer lugar";
-                            it="Tieni premuto il tasto destro su una scheda, poi trascinala dove preferisci";
-                            ru="Удерживайте правую кнопку мыши на вкладке и перетащите её в нужное место";
-                            hi="टैब पर दायाँ बटन दबाए रखें, फिर कहीं भी खींचें";
-                            id="Tahan tombol kanan pada tab, lalu seret ke mana saja";
-                            vi="Giữ chuột phải trên một thẻ, rồi kéo đến bất kỳ vị trí nào";
-                            tr="Sekmede sağ fare düğmesini basılı tutup istediğiniz yere sürükleyin";
-                            pl="Przytrzymaj prawy przycisk myszy na karcie i przeciągnij ją w dowolne miejsce";
-                            nl="Houd de rechtermuisknop ingedrukt op een tabblad en sleep naar een willekeurige plek";
-                            th="กดปุ่มขวาค้างไว้บนแท็บ แล้วลากไปยังตำแหน่งที่ต้องการ";
-                            uk="Утримуйте праву кнопку миші на вкладці й перетягніть її в потрібне місце";
-                            ja="タブを右ボタンで押したまま、好きな位置へドラッグ"; ar="اضغط بالزر الأيمن على علامة تبويب، ثم اسحب إلى أي مكان"; ko="탭을 오른쪽 버튼으로 누른 채 원하는 곳에 끌어다 놓기" }
+        let dragToPlace = { en="Right-click on a tab and drag along the edge"; zh="在标签上右键沿边缘拖动"; zhHant="在分頁上右鍵沿邊緣拖曳";
+                            es="Haz clic derecho en una pestaña y arrastra a lo largo del borde";
+                            fr="Cliquez droit sur un onglet et faites glisser le long du bord";
+                            de="Rechtsklick auf einen Tab und entlang der Kante ziehen";
+                            pt="Clique direito em uma aba e arraste ao longo da borda";
+                            it="Fai clic destro su una scheda e trascina lungo il bordo";
+                            ru="Щёлкните правой кнопкой на вкладке и перетащите вдоль края";
+                            hi="टैब पर राइट-क्लिक करें और किनारे के साथ खींचें";
+                            id="Klik kanan pada tab dan seret sepanjang tepi";
+                            vi="Nhấp chuột phải vào thẻ và kéo dọc theo cạnh";
+                            tr="Sekmeye sağ tıklayın ve kenar boyunca sürükleyin";
+                            pl="Kliknij prawym przyciskiem myszy na karcie i przeciągnij wzdłuż krawędzi";
+                            nl="Klik rechts op een tabblad en sleep langs de rand";
+                            th="คลิกขวาบนแท็บและลากตามขอบ";
+                            uk="Клацніть правою кнопкою миші на вкладці й перетягніть уздовж краю";
+                            ja="タブを右クリックして、端に沿ってドラッグ"; ar="انقر بالزر الأيمن على علامة تبويب واسحب على طول الحافة"; ko="탭을 오른쪽 클릭하고 가장자리를 따라 드래그" }
+        /// For the position menu: drag to window edges to change which edge the tabs are on.
+        let dragToChangePosition = { en="Right-click on a tab and drag to window edges"; zh="在标签上右键拖动到窗口边缘"; zhHant="在分頁上右鍵拖曳到視窗邊緣";
+                                     es="Haz clic derecho en una pestaña y arrastra al borde de la ventana";
+                                     fr="Cliquez droit sur un onglet et faites glisser vers les bords de la fenêtre";
+                                     de="Rechtsklick auf einen Tab und zum Fensterrand ziehen";
+                                     pt="Clique direito em uma aba e arraste para as bordas da janela";
+                                     it="Fai clic destro su una scheda e trascina ai bordi della finestra";
+                                     ru="Щёлкните правой кнопкой на вкладке и перетащите к краю окна";
+                                     hi="टैब पर राइट-क्लिक करें और विंडो किनारों तक खींचें";
+                                     id="Klik kanan pada tab dan seret ke tepi jendela";
+                                     vi="Nhấp chuột phải vào thẻ và kéo đến cạnh cửa sổ";
+                                     tr="Sekmeye sağ tıklayın ve pencere kenarlarına sürükleyin";
+                                     pl="Kliknij prawym przyciskiem myszy na karcie i przeciągnij do krawędzi okna";
+                                     nl="Klik rechts op een tabblad en sleep naar de vensterranden";
+                                     th="คลิกขวาบนแท็บและลากไปยังขอบหน้าต่าง";
+                                     uk="Клацніть правою кнопкою миші на вкладці й перетягніть до краю вікна";
+                                     ja="タブを右クリックして、ウィンドウの端へドラッグ"; ar="انقر بالزر الأيمن على علامة تبويب واسحب إلى حواف النافذة"; ko="탭을 오른쪽 클릭하고 창 가장자리로 드래그" }
         /// In place of the hint once the row has been dragged, marked as the alignments are.
         let draggedPlace = { en="Dragged to a place of its own"; zh="已拖动到自定义位置"; zhHant="已拖曳到自訂位置";
                              es="Arrastrada a una posición personalizada";
@@ -1680,6 +1697,22 @@ module Strings =
                     th="ด้านบน";
                     uk="Зверху";
                     ja="上部"; ar="أعلى"; ko="위쪽" }
+        let bottom = { en="Bottom"; zh="底部"; zhHant="底部";
+                       es="Abajo";
+                       fr="En bas";
+                       de="Unten";
+                       pt="Abaixo";
+                       it="In basso";
+                       ru="Снизу";
+                       hi="नीचे";
+                       id="Bawah";
+                       vi="Dưới";
+                       tr="Alt";
+                       pl="Dół";
+                       nl="Onder";
+                       th="ด้านล่าง";
+                       uk="Знизу";
+                       ja="下部"; ar="أسفل"; ko="아래쪽" }
         let showIconsOnly = { en="Show icons only"; zh="仅显示图标"; zhHant="只顯示圖示";
                               es="Mostrar solo iconos";
                               fr="Afficher uniquement les icônes";

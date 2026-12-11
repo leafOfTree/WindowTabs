@@ -137,6 +137,32 @@ let main() =
                         finally strip.destroy()
         check (dragOs.foreground.hwnd=foregroundBeforeDrag) "Simulated title-bar dragging changed foreground"
         Dpi.set originalDpi
+        // Moving the tabs to another edge draws nothing at the old place and size, where the
+        // other edge's strip stood: it showed as a flash of the new direction there.
+        do
+            let strip = new TabStrip(dragMonitor)
+            try
+                strip.setTabAppearance(ThemeService.currentAppearance().scaled)
+                for id in 1..3 do strip.addTab(Tab(IntPtr(400+id)))
+                let row = Dpi.scaleSize(Sz(600,28))
+                let column = Dpi.scaleSize(Sz(220,300))
+                let at = Pt(-19000,-19000)
+                strip.setPlacement({ bounds=Rect(at,row); showInside=false })
+                strip.visible <- true
+                for edge in [TabDockLeft;TabDockBottom;TabDockTop] do
+                    let drawnBeforePlaced = ref -1L
+                    let before = frames strip
+                    use _placed = strip.dockChanged.Subscribe(fun () -> drawnBeforePlaced.Value <- frames strip)
+                    strip.dock <- edge
+                    check (drawnBeforePlaced.Value=before) (sprintf "A strip drew itself for %A before it was placed there" edge)
+                    strip.setPlacement({ bounds=Rect(at,(if edge=TabDockLeft then column else row)); showInside=false })
+                    // The painting still hears every change after the edge changed: it listens only
+                    // to what it last read, so a pause that skipped reading left drags unpainted.
+                    let drawn = frames strip
+                    strip.opacity <- 60
+                    check (frames strip>drawn) (sprintf "A strip at %A stopped repainting after its edge changed" edge)
+                    strip.opacity <- 100
+            finally strip.destroy()
         // The topmost cover leaves live tabs visible and follows their native geometry.
         do
             let frame = Rect(Pt(-1200,100),Sz(600,400))
@@ -908,10 +934,172 @@ let main() =
                     check (strip.dock=TabDockLeft) "Dragging to the left edge did not dock the bar"
                     dragTo 798 250
                     check (strip.dock=TabDockRight) "Dragging across the window did not change sides"
+                    dragTo 400 598
+                    check (strip.dock=TabDockBottom) "Dragging to the bottom did not put the tabs below the window"
                     dragTo 400 2
                     check (strip.dock=TabDockTop) "Dragging to the top did not restore horizontal tabs"
                     send WindowMessages.WM_RBUTTONUP (Pt(Dpi.scale 400,Dpi.scale 2))
                     check (menuClicks()=opened+1) "Releasing after changing edges opened a menu"
+                    strip.setAlignment(TabUp,TabLeft)
+                    // Moving to another edge places the tabs twice, where the edge puts them and then
+                    // under the pointer. Only the second may show: a stop between was a flash.
+                    do
+                        let column = Dpi.scaleSize(Sz(220,300))
+                        let room = frameSize.height-column.height
+                        let rowBounds = strip.bounds
+                        let shown = ResizeArray<Rect>()
+                        use _owner = strip.dockChanged.Subscribe(fun () ->
+                            if strip.isVertical then
+                                strip.columnSpan <- (start.y,room)
+                                let y = match strip.columnSlide with Some share -> int(share*float room) | None -> room/2
+                                strip.setPlacement(placement (start.add(Pt(0,y))) column false,frame=Rect(start,frameSize))
+                            shown.Add(strip.bounds))
+                        send WindowMessages.WM_RBUTTONDOWN (at 20)
+                        dragTo 2 250
+                        check (strip.dock=TabDockLeft && shown.Count>=2) (sprintf "Dragging to the left edge placed the tabs %d times" shown.Count)
+                        check (shown |> Seq.forall(fun bounds -> bounds.location=rowBounds.location && bounds.size=rowBounds.size))
+                              "The tabs showed at their new edge's own place before going under the pointer"
+                        check (strip.bounds.size=column && strip.bounds.y>start.y)
+                              (sprintf "The tabs did not end under the pointer on the new edge: at %A" strip.bounds)
+                        send WindowMessages.WM_RBUTTONUP (Pt(Dpi.scale 2,Dpi.scale 20))
+                    strip.dock <- TabDockTop
+                    strip.setPlacement(placement start size false,frame=Rect(start,frameSize))
+                    strip.setAlignment(TabUp,TabLeft)
+                    // The four corners of the owner feel alike. From whichever edge the tabs come, the pointer
+                    // within 30 logical pixels of both edges of a corner leaves them be, and along an edge,
+                    // past that, takes them to it. Asked straight, once each: the press is across the edge from
+                    // the pointer, level with it along the edge.
+                    do
+                        let flags = BindingFlags.Instance ||| BindingFlags.NonPublic ||| BindingFlags.Public
+                        let dragDock = typeof<TabStrip>.GetMethod("dragDock",flags)
+                        let docks = [TabDockTop;TabDockBottom;TabDockLeft;TabDockRight]
+                        let decide dock x y =
+                            strip.dock <- dock
+                            let point = start.add(Pt(Dpi.scale x,Dpi.scale y))
+                            let pressed = if dock=TabDockTop || dock=TabDockBottom then point.add(Pt(0,Dpi.scale 300)) else point.add(Pt(Dpi.scale 300,0))
+                            dragDock.Invoke(strip,[|box pressed; box 0.0; box point|]) :?> TabDock
+                        for dock in docks do
+                            for x,y in [15,15; 785,15; 15,585; 785,585] do
+                                let went = decide dock x y
+                                check (went=dock) (sprintf "Deep in the corner at %d,%d the tabs went from %A to %A" x y dock went)
+                        // A point this far from an end of an edge, along it: 25 is still the corner, 40 the edge.
+                        let along edge distance fromFarEnd =
+                            match edge with
+                            | TabDockTop -> (if fromFarEnd then 800-distance else distance),2
+                            | TabDockBottom -> (if fromFarEnd then 800-distance else distance),598
+                            | TabDockLeft -> 2,(if fromFarEnd then 600-distance else distance)
+                            | TabDockRight -> 798,(if fromFarEnd then 600-distance else distance)
+                        for edge in docks do
+                            for dock in docks |> List.filter((<>) edge) do
+                                for fromFarEnd in [false;true] do
+                                    let x,y = along edge 25 fromFarEnd
+                                    let corner = decide dock x y
+                                    check (corner=dock) (sprintf "At %d,%d, 25 from an end of the %A edge, the tabs went from %A to %A" x y edge dock corner)
+                                    let x,y = along edge 40 fromFarEnd
+                                    let reached = decide dock x y
+                                    check (reached=edge) (sprintf "At %d,%d, 40 from an end of the %A edge, the tabs went from %A to %A" x y edge dock reached)
+                        // A column slid up to the top of its side by a pointer going straight up stays a column,
+                        // though the pointer is then at the top edge: only a move across turns it onto the edge.
+                        strip.dock <- TabDockLeft
+                        strip.columnSpan <- (0,Dpi.scale 100)
+                        let gripped = start.add(Pt(Dpi.scale 100,Dpi.scale 70))
+                        let slidUp = dragDock.Invoke(strip,[|box gripped; box (float(Dpi.scale 100)); box (gripped.add(Pt(0,Dpi.scale (-100))))|]) :?> TabDock
+                        check (slidUp=TabDockLeft) (sprintf "A column slid straight up to the top of its side went from Left to %A" slidUp)
+                    strip.dock <- TabDockTop
+                    strip.setPlacement(placement start size false,frame=Rect(start,frameSize))
+                    strip.setAlignment(TabUp,TabLeft)
+                    // Held by a tab far along the row, the tabs can be at the end of their edge while the pointer is
+                    // nowhere near the next one. Drawn away from the edge into the window there, they turn onto
+                    // the edge at that end. Sliding them into an end is no turn by itself: how far counts from
+                    // arriving.
+                    do
+                        let reset() =
+                            strip.dock <- TabDockTop
+                            strip.setPlacement(placement start size false,frame=Rect(start,frameSize))
+                            strip.setAlignment(TabUp,TabLeft)
+                        let last,lastSprite = strip.tabSprites.list |> List.last
+                        let grab = Pt(last.x+lastSprite.size.width/2,last.y+lastSprite.size.height/2)
+                        check (grab.x>=Dpi.scale 120 && grab.x<=Dpi.scale 500) (sprintf "The last tab is not far along the row, within the window: at %d" grab.x)
+                        let far = span()+Dpi.scale 20
+                        let moveBy x y = send WindowMessages.WM_MOUSEMOVE (grab.add(Pt(x,y)))
+                        // A row at the start of its edge is at that end already: drawn away from the edge it turns
+                        // onto the left edge, but not by a short pull.
+                        send WindowMessages.WM_RBUTTONDOWN grab
+                        moveBy 0 (Dpi.scale 2)
+                        moveBy 0 (Dpi.scale 40)
+                        check (strip.dock=TabDockTop) "Tabs at the start of their edge turned after a short pull away from it"
+                        moveBy 0 (Dpi.scale 70)
+                        check (strip.dock=TabDockLeft) "Tabs at the start of their edge drawn away from it did not turn onto the left edge"
+                        // The pointer is then in the window, at no edge: it may go on to one without moving across first.
+                        send WindowMessages.WM_MOUSEMOVE (Pt(grab.x,Dpi.scale 598))
+                        check (strip.dock=TabDockBottom) "Tabs turned at the end of their edge did not go on to the bottom edge, with the pointer drawn straight to it"
+                        send WindowMessages.WM_RBUTTONUP (Pt(grab.x,Dpi.scale 598))
+                        reset()
+                        // Away from an end nothing turns however far they are pulled. Slid back into the end with the
+                        // pointer already far from the edge, they do not turn on arriving either: it takes 60 more.
+                        send WindowMessages.WM_RBUTTONDOWN grab
+                        moveBy (Dpi.scale 200) (Dpi.scale 300)
+                        check (strip.dock=TabDockTop) "Tabs in the middle of their edge turned when pulled into the window"
+                        moveBy 0 (Dpi.scale 100)
+                        check (strip.dock=TabDockTop) "Tabs slid into the start of their edge turned on arriving, with the pointer already far from it"
+                        moveBy 0 (Dpi.scale 150)
+                        check (strip.dock=TabDockTop) "Tabs turned before the pointer was drawn 60 away from the edge since they arrived at its end"
+                        moveBy 0 (Dpi.scale 170)
+                        check (strip.dock=TabDockLeft) "Tabs did not turn once the pointer was drawn 60 away from the edge since they arrived at its end"
+                        send WindowMessages.WM_RBUTTONUP (grab.add(Pt(0,Dpi.scale 170)))
+                        reset()
+                        // Slid to the far end, drawn away from the edge they turn onto the edge there.
+                        send WindowMessages.WM_RBUTTONDOWN grab
+                        moveBy far 0
+                        check (strip.dock=TabDockTop && rowX()>=span()-1) (sprintf "Tabs slid to the far end turned, or stopped short: at %d of %d" (rowX()) (span()))
+                        moveBy far (Dpi.scale 40)
+                        check (strip.dock=TabDockTop) "Tabs at the far end of their edge turned after a short pull away from it"
+                        moveBy far (Dpi.scale 70)
+                        check (strip.dock=TabDockRight) "Tabs at the far end of their edge drawn away from it did not turn onto the right edge"
+                        send WindowMessages.WM_RBUTTONUP (grab.add(Pt(far,Dpi.scale 70)))
+                        reset()
+                        // The edge the pointer goes to wins over the turn at an end.
+                        send WindowMessages.WM_RBUTTONDOWN grab
+                        moveBy 0 (Dpi.scale 2)
+                        send WindowMessages.WM_MOUSEMOVE (Pt(grab.x-Dpi.scale 40,Dpi.scale 598))
+                        check (strip.dock=TabDockBottom) "Tabs drawn from the end of their edge to the bottom edge went to the side instead"
+                        send WindowMessages.WM_RBUTTONUP (Pt(grab.x-Dpi.scale 40,Dpi.scale 598))
+                        reset()
+                        // A column turns the same way at the top or the foot of its side.
+                        let column = Dpi.scaleSize(Sz(220,400))
+                        let pressColumn() =
+                            strip.dock <- TabDockLeft
+                            strip.setPlacement(placement start column false,frame=Rect(start,frameSize))
+                            strip.columnSpan <- (0,Dpi.scale 100)
+                            strip.setAlignment(TabUp,TabLeft)
+                            let third,thirdSprite = strip.tabSprites.list |> List.item 2
+                            let held = third.y+thirdSprite.size.height/2
+                            check (held>Dpi.scale 40) (sprintf "The third tab is too near the top to keep the pointer out of the top edge: at %d" held)
+                            send WindowMessages.WM_RBUTTONDOWN (Pt(Dpi.scale 6,held))
+                            held
+                        let dragColumn held x y = send WindowMessages.WM_MOUSEMOVE (Pt(Dpi.scale x,held+Dpi.scale y))
+                        let top = pressColumn()
+                        dragColumn top 8 0
+                        dragColumn top 46 0
+                        check (strip.dock=TabDockLeft) "A column at the top of its side turned after a short pull away from the edge"
+                        dragColumn top 86 0
+                        check (strip.dock=TabDockTop) "A column at the top of its side drawn away from the edge did not turn onto the top edge"
+                        send WindowMessages.WM_RBUTTONUP (Pt(Dpi.scale 86,top))
+                        let foot = pressColumn()
+                        dragColumn foot 6 100
+                        dragColumn foot 46 100
+                        check (strip.dock=TabDockLeft) "A column at the foot of its side turned after a short pull away from the edge"
+                        dragColumn foot 86 100
+                        check (strip.dock=TabDockBottom) "A column at the foot of its side drawn away from the edge did not turn onto the bottom edge"
+                        send WindowMessages.WM_RBUTTONUP (Pt(Dpi.scale 86,foot+Dpi.scale 100))
+                        let middle = pressColumn()
+                        dragColumn middle 6 50
+                        dragColumn middle 86 50
+                        check (strip.dock=TabDockLeft) "A column in the middle of its side turned when drawn away from the edge"
+                        send WindowMessages.WM_RBUTTONUP (Pt(Dpi.scale 86,middle+Dpi.scale 50))
+                        check (menuClicks()=opened+1) "Releasing after the tabs were drawn round to another edge opened a menu"
+                    strip.dock <- TabDockTop
+                    strip.setPlacement(placement start size false,frame=Rect(start,frameSize))
                     strip.setAlignment(TabUp,TabLeft)
                     // A column is dragged down the side of its window: it asks its owner to place
                     // it at the pointer's share of the room it has, and keeps that share once let

@@ -13,7 +13,11 @@ type GeneralView() =
         let position = SettingsBindings.choiceRow behaviour "tab-position"
         let alignment = SettingsBindings.choiceRow behaviour "tab-alignment"
         let updateAlignmentLabels() =
-            SettingsCatalog.alignmentLabels (position.SelectedIndex > 0) |> List.iteri(fun index label -> alignment.SetItemText(index,tr label))
+            let column =
+                match (SettingsCatalog.find "tab-position").binding with
+                | Choice(_,values,_) -> List.tryItem position.SelectedIndex values |> Option.exists SettingsCatalog.tabPositionIsColumn
+                | _ -> false
+            SettingsCatalog.alignmentLabels column |> List.iteri(fun index label -> alignment.SetItemText(index,tr label))
             alignment.FitToItems()
         updateAlignmentLabels()
         position.SelectedIndexChanged.Add(fun _ -> updateAlignmentLabels())

@@ -2658,7 +2658,8 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                 let follower = this.os.windowFromHwnd hwnd
                 if keepWindowSizesChosen then IndependentWindowParking.parkInPlace follower
                 else
-                    let stripAbove = if this.ts.isVertical then 0 else max 0 (this.tabAppearance.tabHeight - this.tabAppearance.tabHeightOffset)
+                    // Only a row above the window needs room for itself there.
+                    let stripAbove = if this.ts.isVertical || this.ts.dock=TabDockBottom then 0 else max 0 (this.tabAppearance.tabHeight - this.tabAppearance.tabHeightOffset)
                     IndependentWindowParking.returnPoint stripAbove front follower |> Option.iter (IndependentWindowParking.park follower)
         elif keep then
             FollowerPlacement.queue.cancel(placementOwner,hwnd,whenValue=(fun (_,request) -> match request with AlignWindow _ -> true | _ -> false))
