@@ -82,6 +82,7 @@ type SettingsRec = {
     tabTextWeight: string
     /// Where tabs show a close button: "ActiveAndHover", "Active" or "Never".
     tabAddButton: string
+    activeTabIndicator: string
     tabCloseButton: string
     /// Percent the tabs are solid while the pointer is elsewhere.
     tabOpacity: int

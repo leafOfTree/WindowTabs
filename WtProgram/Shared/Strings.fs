@@ -5279,6 +5279,17 @@ module Strings =
                                       th="ความโปร่งใส โปร่งใส โปร่งแสง อัลฟา";
                                       uk="прозорість прозорий напівпрозорий альфа";
                                       ja="透明度 透明 半透明"; ar="شفافية شفاف"; ko="투명도 투명 반투명" } }
+        // TODO(l10n)
+        let activeTabIndicator =
+            { caption={ Localization.literal "Active tab indicator" with zh="激活标签指示器"; zhHant="作用中分頁指示器" }
+              description={ Localization.literal "Choose how to highlight the active tab." with zh="选择当前标签的高亮方式。"; zhHant="選擇目前分頁的醒目提示方式。" }
+              keywords={ Localization.literal "selected tab highlight" with zh="当前标签 高亮"; zhHant="目前分頁 醒目提示" } }
+        let indicatorStyles = [
+            { Localization.literal "Long bar" with zh="长条"; zhHant="長條" }
+            { Localization.literal "Short bar" with zh="短条"; zhHant="短條" }
+            { Localization.literal "Dot" with zh="圆点"; zhHant="圓點" }
+            { Localization.literal "Outline" with zh="描边"; zhHant="外框" }
+            { Localization.literal "Off" with zh="关闭"; zhHant="關閉" } ]
         let tabTextBold = { caption={ en="Bold tab text"; zh="标签文字加粗"; zhHant="分頁文字使用粗體";
                                       es="Texto de las pestañas en negrita";
                                       fr="Texte des onglets en gras";

@@ -258,6 +258,7 @@ type AppearanceView(?settings:ISettings) =
                 textFont=(if weight="All" || (weight="Active" && index=1) then boldFont else font)
                 tint=(if settings.getValue("tabColorMode") :?> string = "Off" then None else Some((Theme.tabPalette (Theme.darkBar appearance.tabNormalBgColor)).[index])); colorStyle=settings.getValue("tabColorStyle") :?> string; numberBadge=None; bgColor=None; text=caption; icon=SystemIcons.Application
                 textBrush=SystemBrushes.MenuText; splitTrail=None; isPinned=false
+                activeIndicator=settings.getValue("activeTabIndicator") :?> string
                 closeButton=settings.getValue("tabCloseButton") :?> string }
             let ts : TabStripSprite<int> = {
                 tabs=Map2(List2([1,info 1 (tr Strings.Settings.tabActiveBgColor.caption);2,info 2 (tr Strings.Settings.tabHighlightBgColor.caption);3,info 4 (tr Strings.Settings.tabNormalBgColor.caption)]))
@@ -324,6 +325,8 @@ type AppearanceView(?settings:ISettings) =
         // colours. Set apart from them by the space a section heading would leave.
         let textCard = new SettingsCard(Margin=Padding(0,Dpi.scale 24,0,0))
         SettingsUi.add table textCard
+        let indicator = SettingsBindings.choiceRow textCard "active-tab-indicator"
+        indicator.SelectedIndexChanged.Add(fun _ -> preview.Invalidate())
         let textBold = SettingsBindings.choice "tab-text-bold"
         textBold.SelectedIndexChanged.Add(fun _ -> preview.Invalidate())
         SettingsUi.settingRow textCard "tab-text-bold" textBold
@@ -336,7 +339,7 @@ type AppearanceView(?settings:ISettings) =
         SettingsUi.settingRow showCard "tab-close-button" closeButton
         let addButton = SettingsBindings.choiceRow showCard "tab-add-button"
         addButton.SelectedIndexChanged.Add(fun _ -> refresh())
-        let lists = [textBold;closeButton;addButton;preset]
+        let lists = [indicator;textBold;closeButton;addButton;preset]
         let listWidth = lists |> List.map(fun list -> list.Width) |> List.max
         for list in lists do list.Width <- listWidth
         let opacityLow,opacityHigh = SettingsCatalog.opacityRange

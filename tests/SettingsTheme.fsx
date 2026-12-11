@@ -115,7 +115,7 @@ let main() =
             let count = 6
             let info index : TabDisplayInfo =
                 { tint=Some palette.[Theme.tabAllocationOrder.[index]]; colorStyle="Fill"; numberBadge=None; bgColor=None
-                  text="Tab"; icon=SystemIcons.Application; textFont=font; textBrush=SystemBrushes.MenuText; splitTrail=None; isPinned=false; closeButton="ActiveAndHover" }
+                  text="Tab"; icon=SystemIcons.Application; textFont=font; textBrush=SystemBrushes.MenuText; splitTrail=None; isPinned=false; activeIndicator="Off"; closeButton="ActiveAndHover" }
             let ids = [0..count-1]
             let strip : TabStripSprite<int> = {
                 tabs=Map2(List2(ids |> List.map(fun i -> i,info i))); lorder=List2(ids); zorder=List2(ids); size=Sz(900,27)
@@ -395,6 +395,10 @@ let main() =
         api.setValue("tabAddButton",box "invalid")
         check (api.getValue "tabAddButton"=box "Hover") "Unknown add button visibility did not fall back to hover"
         // Bold tab text and the tabs' opacity are written and read back, the opacity within its range.
+        check (api.getValue "activeTabIndicator"=box "Edge") "Missing default active edge"
+        api.setValue("activeTabIndicator",box "Dot")
+        check (string api.root.["activeTabIndicator"]="Dot") "Active indicator was not persisted"
+        api.setValue("activeTabIndicator",box "Edge")
         check (api.getValue "tabTextWeight"=box "Active") "Tab text is not bold on the active tab by default"
         api.setValue("tabTextWeight",box "All")
         api.setValue("tabOpacity",box 10)
