@@ -1440,23 +1440,31 @@ let main() =
                 onGroup info (fun group -> group.applyTabLayout layout)
                 (info :> IGroup).addWindow(hwnd,false)
             pumpUntil "Workspace groups did not acquire windows" (fun () -> nativeOrder left=[a] && nativeOrder right=[b])
-            workspaceWindows <- List2([a;b])
+            workspaceWindows <- List2([a;b;unrelated.Handle])
             let model = WorkspaceModel()
             model.init()
             model.create()
             model.create()
             pumpUntil "Workspace save did not collect group layouts" (fun () -> model.workspaces.length=1)
-            let saved = model.workspaces.head
-            check (saved.groups.list |> List.map(fun group -> group.cast<WorkspaceGroup>().tabLayout) |> Set.ofList = Set.ofList [Some leftLayout;Some rightLayout])
+            let groupsOnly = model.workspaces.head
+            check (groupsOnly.groups.list |> List.map(fun group -> group.cast<WorkspaceGroup>().tabLayout) |> Set.ofList = Set.ofList [Some leftLayout;Some rightLayout])
                   "Workspace snapshot lost different groups' layouts"
+            let reloaded = WorkspaceModel()
+            reloaded.init()
+            api.setValue("workspaceIncludeIndependent",box true)
+            model.create()
+            pumpUntil "The inclusive workspace was not saved" (fun () -> model.workspaces.length=2)
+            api.setValue("workspaceIncludeIndependent",box false)
             api.setValue("tabPosition",box "Horizontal")
             api.setValue("tabColumnWidth",box 220)
             api.setValue("alignment",box "Left")
-            let reloaded = WorkspaceModel()
-            reloaded.init()
-            reloaded.selected <- reloaded.workspaces.head
+            reloaded.loadSettings()
+            let saved = List.last reloaded.workspaces.list
+            let independent = saved.groups.list |> List.filter(fun group -> (group :?> WorkspaceGroup).independent)
+            check (independent.Length=1) "The independent window was lost or a grouped window was saved twice"
+            reloaded.selected <- saved
             let result = reloaded.restore()
-            check (result |> Option.exists(fun result -> result.restored=2 && result.missing.IsEmpty)) (sprintf "Workspace restore result miscounted: %A" result)
+            check (result |> Option.exists(fun result -> result.restored=3 && result.missing.IsEmpty)) (sprintf "Workspace restore result miscounted: %A" result)
             // #82: the restore shortcut brings back the workspace last saved or restored, and the
             // newest one when that one is gone or renamed.
             check (reloaded.lastUsed |> Option.exists(fun ws -> ws.name=saved.name)) "A restored workspace was not the one the shortcut restores"
@@ -1472,6 +1480,8 @@ let main() =
             pumpUntil "Workspace restore did not transfer both windows" (fun () ->
                 restoredGroup a |> Option.exists(fun info -> info.hwnd<>left.hwnd) &&
                 restoredGroup b |> Option.exists(fun info -> info.hwnd<>right.hwnd))
+            check ((restoredGroup unrelated.Handle).IsNone) "The independent window restored into a tab group"
+            unrelated.Hide()
             for hwnd,layout in [a,leftLayout;b,rightLayout] do
                 check (onGroup (restoredGroup hwnd).Value (fun group -> group.tabLayout)=layout)
                       "Workspace restore used new defaults instead of the saved tab layout"
@@ -1485,7 +1495,7 @@ let main() =
                                             matchType=WorkspaceWindowTitleMatchType.ExactMatch)
             workspaceWindows <- List2([a;b;late.Handle])
             let again = reloaded.retry {earlier with pending=[savedGroup,lateSaved]}
-            check (again.restored=1 && again.missing.IsEmpty && (earlier.Then(again,[])).restored=3)
+            check (again.restored=1 && again.missing.IsEmpty && (earlier.Then(again,[])).restored=4)
                   (sprintf "Trying a workspace again miscounted: %A" again)
             pumpUntil "A window tried again did not join its saved group's restored group" (fun () ->
                 restoredGroup late.Handle |> Option.exists(fun info -> info.hwnd=target.hwnd))

@@ -820,7 +820,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
             isSubscribed.Add(hwnd,dispose)
 
     member this.ensureWindowIsGrouped(window) =
-        if this.isTabbableWindow(window) then
+        if this.isTabbableWindow(window) && not (WorkspaceUngrouped.contains window.hwnd) then
             match this.desktop.groups.tryFind(fun group -> group.windows.contains((=)window.hwnd)) with
             | None when browserDrags.Contains window.hwnd ||
                         (initialDiscoveryComplete && not (groupedThisRun.Contains window.hwnd) && BrowserTabDrag.matches window) ->

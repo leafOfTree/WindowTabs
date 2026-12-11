@@ -12738,6 +12738,9 @@ module Strings =
                                    ja="スキャンに失敗しました: " + details; ar="فشل الفحص: " + details; ko="스캔 실패: " + details }
 
     module Workspaces =
+        let independentWindows = { Localization.literal "Ungrouped windows" with zh="独立窗口"; zhHant="獨立視窗" } // TODO(l10n)
+        let includeIndependent = { Localization.literal "Include ungrouped" with zh="包含独立窗口"; zhHant="包含獨立視窗" } // TODO(l10n)
+        let independentDescription = { Localization.literal "Save the positions of windows outside tab groups." with zh="保存未加入分组的窗口位置。"; zhHant="儲存未加入群組的視窗位置。" } // TODO(l10n)
         /// The page's two parts: the groups as they are, to rearrange, over the saved workspaces.
         let groupsNow = { en="Groups now"; zh="当前分组"; zhHant="目前群組";
                           es="Grupos actuales";

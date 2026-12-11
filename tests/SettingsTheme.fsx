@@ -1962,14 +1962,16 @@ let main() =
         // The sidebar names the page; it starts with its first part, not its name again.
         check (controls workspace.control |> Seq.forall(fun control -> not (control :? Label && control.Visible && control.Text=tr Strings.Pages.workspaces)))
               "The Workspaces page repeated its name over its parts"
-        // Each part's note stands to the right of its buttons, on their line; the help beside the
-        // saved part's heading, which it is about.
         let beside (note:Control) (button:Control) =
             let n,b = toPage note,toPage button
             n.X>=b.X+button.Width && n.Y<b.Y+button.Height && n.Y+note.Height>b.Y
-        let nowNote = workspaces.nowNote
-        check (beside nowNote workspaces.editGroupsButton) (sprintf "The groups now note is not beside its button: %A %A %A %A" (toPage nowNote) nowNote.Size editAt workspaces.editGroupsButton.Size)
-        check (beside workspaces.savedNote workspaces.restoreButton) "The saved workspaces note is not beside its buttons"
+        for note,title in [workspaces.nowNote,Strings.Workspaces.groupsNow;workspaces.savedNote,Strings.Workspaces.savedWorkspaces] do
+            check (beside note (label (tr title)) && note.Right=note.Parent.ClientSize.Width && note.TextAlign=ContentAlignment.MiddleRight)
+                  "A workspace description is not right aligned beside its heading"
+        let toggle = controls workspace.control |> Seq.find(fun control -> control :? SettingsToggle && control.AccessibleName=tr Strings.Workspaces.includeIndependent)
+        let caption = label (tr Strings.Workspaces.includeIndependent)
+        check (beside toggle caption && toggle.Right=toggle.Parent.ClientSize.Width)
+              "The independent windows switch is not to the right of its label at the row edge"
         // Every match method but the regular expression stays in full view under a row's overlaid
         // edit and delete.
         let _,methodWidth = workspaces.list.ColumnSpans.[2]
@@ -1993,14 +1995,23 @@ let main() =
         check ((tree.Roots |> Seq.map(fun row -> row.Tag) |> Seq.toList)=(workspaces.wm.workspaces.list |> List.map box))
               "Workspace rows are not in the order saved"
         check (not(isNull tree.SelectedItem) && obj.ReferenceEquals(tree.SelectedItem,Seq.last tree.Roots)) "A newly saved workspace was not the last row, selected"
+        let latest = List.last workspaces.wm.workspaces.list
+        let ungrouped = WorkspaceGroup(independent=true)
+        ungrouped.addWindow(WorkspaceWindow(name="Editor",title="Document",processPath="",matchType=WorkspaceWindowTitleMatchType.ExactMatch,zorder=0))
+        latest.addGroup(ungrouped)
+        workspaces.onWorkspaceAdded(latest)
+        let folder = tree.SelectedItem.Children |> Seq.find(fun row -> row.Text=tr Strings.Workspaces.independentWindows)
+        check (folder.Expanded && folder.Children.Count=1) "Ungrouped windows did not expand with the new workspace"
+        latest.removeGroup(ungrouped)
         // #82: a workspace saved by shortcut, through a model of its own, shows on the open page,
         // so the page's next save keeps it.
         let byShortcut = WorkspaceModel()
         byShortcut.loadSettings()
         let mutable shortcutSaved = None
         byShortcut.create(fun ws -> shortcutSaved <- Some ws.name)
+        let numbered name = System.Text.RegularExpressions.Regex.IsMatch(name,@"^Workspace \d+$")
         check (shortcutSaved.IsSome && tree.Roots.Count=byShortcut.workspaces.length &&
-               (tree.Roots |> Seq.last).Text=shortcutSaved.Value)
+               (tree.Roots |> Seq.last).Text=shortcutSaved.Value && numbered shortcutSaved.Value)
               "A workspace saved by shortcut did not show on the open Workspaces page"
         // Opened again, the saved workspaces start collapsed with none selected.
         let reopened = WorkspaceView()
