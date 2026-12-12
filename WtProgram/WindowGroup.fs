@@ -2405,12 +2405,6 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                 let fitsAll (tree:SplitTree) =
                     SplitGeometry.fits this.splitGap (Dpi.scale SplitMetrics.minPane) frame tree &&
                     SplitGeometry.fitsPanes this.splitGap least frame tree
-                // A layout from the editor may name a window gone meanwhile: members keep their panes.
-                let command =
-                    match command with
-                    | ReplaceLayout(Some s) ->
-                        ReplaceLayout(match SplitView.prune this.windows.contains (Split s) with Split pruned -> Some pruned | _ -> None)
-                    | other -> other
                 let next =
                     match SplitView.apply current command groupLayout with
                     | Split s -> Split {s with tree=SplitGeometry.fitToPanes this.splitGap least frame s.tree}

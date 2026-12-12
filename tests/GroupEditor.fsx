@@ -1364,6 +1364,29 @@ let main() =
                 onGroup groupA (fun g -> match g.layout with Split s -> SplitView.windows s=[w1;w4] && s.focused=[Second] | _ -> false))
             pumpUntil "The split did not settle" (fun () -> onGroup groupA (fun g -> g.isPlacementIdle))
             check (order groupA=[w1;w4]) (sprintf "The pane tabs did not take layout order: %A" (order groupA))
+            let applyPlan plan =
+                let doneApplying = ref None
+                GroupEditorApply.run plan (fun result -> doneApplying.Value <- Some result)
+                pumpUntil "The split plan did not finish" (fun () -> doneApplying.Value.IsSome)
+                doneApplying.Value.Value
+            // Only one window of a dragged pair arrives. It joins as a tab, leaving the destination intact.
+            let missing = IntPtr 0x5555
+            let partial = {group=Some groupA.hwnd; tabs=[w1;w4;w2;missing]; joining=[w2;missing]
+                           reorder=true; layout=Some(Split(pair w2 missing)); parkedLayouts=None}
+            let landed = applyPlan {detached=[];groups=[partial];closing=[]}
+            check (landed.skipped=[missing] && order groupA=[w1;w4;w2] &&
+                   onGroup groupA (fun g -> g.layouts |> List.map SplitView.paneOrder)=[[w1;w4]])
+                  "A missing member of a dragged split cleared the destination split"
+            // Save a move out of one split past another. The old pair must not pull its tab back.
+            let first,second = pair w1 w4,pair w2 w3
+            let both = {partial with tabs=[w1;w4;w2;w3]; joining=[w3]; layout=Some(Split first); parkedLayouts=Some [second]}
+            applyPlan {detached=[];groups=[both];closing=[]} |> ignore
+            let row = {GroupDraft.ofGroup groupA.hwnd both.tabs Set.empty (Split first) with others=[second]}
+            check (onGroup groupA (fun g -> g.layouts.Length=2)) "The editor did not establish both splits"
+            applyPlan (DesktopPlan.make (rows row) (rows (GroupDraft.moveTab w4 3 row))) |> ignore
+            check (order groupA=[w1;w2;w3;w4] &&
+                   onGroup groupA (fun g -> g.layouts |> List.map SplitView.paneOrder)=[[w2;w3]])
+                  "The old split undid a tab move when the editor saved"
             // A window gone before Save is skipped, and no group is made for it alone.
             let skipped = ref None
             GroupEditorApply.run {detached=[];groups=[{group=None;tabs=[IntPtr 0x5555];joining=[IntPtr 0x5555];reorder=false;layout=None;parkedLayouts=None}];closing=[IntPtr 0x5556]} (fun result -> skipped.Value <- Some result)

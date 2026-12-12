@@ -68,8 +68,13 @@ module GroupEditorApply =
                     target.invokeGroup(fun () ->
                         if not target.isExited then
                             if not joining.IsEmpty then target.group.isManual <- true
+                            step.layout |> Option.iter(fun layout ->
+                                let split = SplitView.prune target.group.windows.contains layout |> SplitView.layoutOf
+                                // Only an editor snapshot can clear a split. A dragged pair may arrive as one tab.
+                                if split.IsSome || step.parkedLayouts.IsSome || layout=GroupLayout.Single then
+                                    target.group.execute(ReplaceLayout split,?parkedLayouts=step.parkedLayouts))
+                            // SetTabOrder keeps panes together, so it needs the layout being saved.
                             if step.reorder then target.group.run(SetTabOrder step.tabs)
-                            step.layout |> Option.iter(fun layout -> target.group.execute(ReplaceLayout(SplitView.layoutOf layout),?parkedLayouts=step.parkedLayouts))
                         main.asyncInvoke settle)
                 let waiting = ref 0
                 let arrived hwnd added =
