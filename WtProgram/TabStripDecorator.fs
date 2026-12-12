@@ -219,7 +219,7 @@ type TabStripDecorator(group:WindowGroup) as this =
                         this.ts.ownMenuOpen <- false
                         this.ts.refreshHover()
                         group.bb.write("contextMenuVisible", false)
-                    // Built again for a colour chosen, which keeps the menu up to remember it.
+                    // Choices that keep the menu open refresh their checks immediately.
                     let menu = new ThemedContextMenu(this.contextMenu(hwnd),menuClosed,group.windows.contains,
                                                      rebuild=(fun _ -> this.contextMenu(hwnd)))
                     contextMenu <- Some menu
@@ -596,7 +596,7 @@ type TabStripDecorator(group:WindowGroup) as this =
         let windowBehaviorMenu =
             let item label enabled command =
                 CmiRegular({ text=tr label; image=None; click=(fun () -> group.run command)
-                             flags=if group.canChangeWindowBehavior then checkedFlag enabled else grayed true })
+                             flags=if group.canChangeWindowBehavior then (checkedFlag enabled).append(MenuItemFlags.staysOpen) else grayed true })
             CmiPopUp({
                 text=tr Strings.TabMenu.windowBehavior
                 image=None

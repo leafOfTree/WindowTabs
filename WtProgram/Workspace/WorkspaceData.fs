@@ -35,13 +35,15 @@ module WorkspaceData =
             | "Horizontal" -> TabDockTop | "Bottom" -> TabDockBottom
             | "Left" -> TabDockLeft | "Right" -> TabDockRight
             | _ -> invalidArg "position" (tr Strings.Workspaces.invalidTabLayout)
+        let keep = flag "keepWindowSizes" || flag "independentWindows"
         { dock=dock
           columnWidth=number obj "columnWidth" SettingsCatalog.columnWidthDefault |> between SettingsCatalog.columnWidthRange
           normalAlignment=alignment "normalAlignment"; insideAlignment=alignment "insideAlignment"
           // Workspaces saved before the choice was kept show their titles.
           iconOnly=flag "iconsOnly"
-          transparentMode=flag "transparentMode" || flag "independentWindows"
-          keepWindowSizes=flag "keepWindowSizes" || flag "independentWindows"
+          // Older layouts checked both options when the user chose independent frames.
+          transparentMode=flag "transparentMode" && (not keep || flag "manualOffScreen")
+          keepWindowSizes=keep
           // Where the row was dragged to, as a share of the width beside it; left out when on an alignment.
           position=
             match obj.["rowPosition"] with
@@ -58,6 +60,7 @@ module WorkspaceData =
                     JProperty("iconsOnly",layout.iconOnly))
         layout.position |> Option.iter(fun fraction -> written.["rowPosition"] <- JValue(fraction))
         if layout.transparentMode then written.["transparentMode"] <- JValue(true)
+        if layout.keepWindowSizes && layout.transparentMode then written.["manualOffScreen"] <- JValue(true)
         if layout.keepWindowSizes then written.["keepWindowSizes"] <- JValue(true)
         written
 

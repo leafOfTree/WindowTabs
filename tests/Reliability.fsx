@@ -494,7 +494,9 @@ let main() =
     check (not oversized.iconOnly) "A workspace saved before icons-only layouts hid its titles"
     check (not oversized.transparentMode && not oversized.keepWindowSizes) "An older workspace unexpectedly hid inactive windows"
     let combined = WorkspaceData.tabLayout (JObject(JProperty("independentWindows",true)))
-    check (combined.transparentMode && combined.keepWindowSizes) "The previous combined mode lost one of its choices"
+    check (not combined.transparentMode && combined.keepWindowSizes) "The previous combined mode checked always-hide"
+    let linked = WorkspaceData.tabLayout (JObject(JProperty("keepWindowSizes",true),JProperty("transparentMode",true)))
+    check (linked=combined) "The previous automatic check became a separate preference"
     for schema in [1;2;3] do
         let compatible = JObject(JProperty("workspaceSchemaVersion",schema),JProperty("workspaces",JArray(savedGroup.serialize() |> fun group -> JObject(JProperty("groups",JArray(group))))))
         let entries,_,blocked = WorkspaceData.read compatible
