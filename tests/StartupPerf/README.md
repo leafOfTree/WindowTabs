@@ -2,8 +2,8 @@
 
 This standalone performance host starts 20 fixture windows on a hidden desktop,
 then runs production discovery and waits for the group STAs to finish their queued
-adds. It does not inject input or use the user's settings. Like the native suites,
-comparisons must run serially; the launcher uses their named mutex.
+adds. It does not inject input or use the user's settings. Comparisons wait for
+other comparisons and native test runs in the same Windows session to finish.
 
 Build a host for each application snapshot, preserving each output directory:
 

@@ -5,7 +5,10 @@ WindowTabs adds browser-style tabs to desktop windows. It is an F# WinForms app 
 
 ## Build and test
 
-- After each code change, build and restart WindowTabs so the user can try the updated app.
+- Build after code changes and run the tests relevant to the change. Leave the user's
+  WindowTabs instance alone during development, testing, commits and pushes. Launch
+  or restart the app only when the user asks to try a build or requests a desktop
+  test that requires it. Starting a copy replaces the one running from any checkout.
 
 ```powershell
 dotnet build WindowTabs.sln                 # Debug: WtProgram\bin\Debug\WindowTabs.exe
@@ -16,13 +19,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "& ./tests/Run-Tests.ps1 
 
 - `Run-Tests.ps1` builds a separate Debug copy into `tests/Debug`, compiles each
   `tests/<Suite>.fsx` into its own STA exe through `tests/TestHost.fsproj` and runs them
-  serially on a hidden desktop (`-VisibleDesktop` to watch them). Native UI suites need
-  a desktop session and must not run in parallel with another UI test run. Logs are
-  written to `tests/Debug`.
-- A running Release `WindowTabs.exe` locks the output; exit it from the tray before building.
-  A Debug build moves the running exe and `Win32.dll` aside instead (`*.running-*`, deleted by
-  a later build), so build without exiting first. Starting any copy asks the running one to
-  exit as from its tray menu and takes over.
+  serially on a hidden desktop (`-VisibleDesktop` to watch them). Different checkouts
+  can build in parallel. Native UI runs wait automatically for the Windows session,
+  and runs in the same checkout wait before building to protect `tests/Debug`.
+  Let queued runs finish without starting a second copy or stopping another run.
+- If a running Release `WindowTabs.exe` locks the output, build into a separate
+  directory with `-p:OutDir=<absolute-path>/` to keep it running. A Debug build
+  moves the running exe and `Win32.dll` aside (`*.running-*`, deleted by a later build).
 - New suites must be added to the `$Suites` default in `tests/Run-Tests.ps1`, start
   with `TestInit.run main`, and reference the app as `#r "Debug/WindowTabs.exe"`. A suite
   that moves the real pointer, such as `SplitViewDesktop`, goes in the `ValidateSet` only

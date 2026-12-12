@@ -16,12 +16,10 @@ if ($Coverage -and -not $PSBoundParameters.ContainsKey('TimeoutSeconds')) { $Tim
 $previousCoverageEnv = $env:WINDOWTABS_COVERAGE
 if ($Coverage) { $env:WINDOWTABS_COVERAGE = '1' } else { Remove-Item Env:WINDOWTABS_COVERAGE -ErrorAction SilentlyContinue }
 Push-Location $repo
-$taskRegressionMutex = [Threading.Mutex]::new($false, 'Local\WindowTabs.NativeRegressionTests')
-$taskOwnsRegressionMutex = $false
+$checkoutLock = $null
+$testDesktop = $null
 try {
-    try { $taskOwnsRegressionMutex = $taskRegressionMutex.WaitOne(0) }
-    catch [Threading.AbandonedMutexException] { $taskOwnsRegressionMutex = $true }
-    if (-not $taskOwnsRegressionMutex) { throw 'Another WindowTabs native regression run is active; wait for it to finish before starting this run.' }
+    $checkoutLock = & "$PSScriptRoot\Enter-TestLock.ps1" -Checkout
     # Keep each folder's files together: Visual Studio's F# project tree cannot
     # show a folder whose files are interleaved with another folder's.
     [xml]$project = Get-Content -LiteralPath WtProgram\WtProgram.fsproj -Raw
@@ -78,7 +76,6 @@ try {
     # WinForms keeps dropdowns and tooltips on a screen, so suites that place their
     # windows off-screen still flash popups in a corner and can take focus. A desktop
     # of their own keeps them out of sight; child processes inherit it.
-    $testDesktop = $null
     if (-not $VisibleDesktop) {
         Add-Type -TypeDefinition @'
 using System;
@@ -140,10 +137,6 @@ public sealed class DesktopProcess : IDisposable {
     public void Dispose() { if (process != IntPtr.Zero) { CloseHandle(process); process = IntPtr.Zero; } }
 }
 '@
-        $testDesktopName = "WindowTabsTests-$PID"
-        # GENERIC_ALL: the suites create windows and hooks on it.
-        $testDesktop = [DesktopProcess]::CreateDesktop($testDesktopName, [IntPtr]::Zero, [IntPtr]::Zero, 0, 0x10000000, [IntPtr]::Zero)
-        if ($testDesktop -eq [IntPtr]::Zero) { throw 'Could not create the hidden test desktop; pass -VisibleDesktop to run on this one.' }
     }
     function Invoke-Test($name, $attempt) {
         $logName = if ($Repeat -gt 1) { "$name.run-$iteration" } else { $name }
@@ -182,10 +175,17 @@ public sealed class DesktopProcess : IDisposable {
     }
     # A suite writes its main thread's stack out shortly before it would be killed (TestInit.fsx).
     $env:WINDOWTABS_TEST_STACK_SECONDS = [Math]::Max(5, $TimeoutSeconds - 10)
-    # Native UI tests share desktop focus and must not run in parallel.
-    Set-Content -LiteralPath (Join-Path $output 'test-results.jsonl') -Value ''
+    # Wait only for the part that shares focus. Queue time does not count against a suite.
     $failures = @()
+    $nativeLock = & "$PSScriptRoot\Enter-TestLock.ps1"
     try {
+      if (-not $VisibleDesktop) {
+          $testDesktopName = "WindowTabsTests-$PID"
+          # GENERIC_ALL: the suites create windows and hooks on it.
+          $testDesktop = [DesktopProcess]::CreateDesktop($testDesktopName, [IntPtr]::Zero, [IntPtr]::Zero, 0, 0x10000000, [IntPtr]::Zero)
+          if ($testDesktop -eq [IntPtr]::Zero) { throw 'Could not create the hidden test desktop; pass -VisibleDesktop to run on this one.' }
+      }
+      Set-Content -LiteralPath (Join-Path $output 'test-results.jsonl') -Value ''
       foreach ($iteration in 1..$Repeat) {
         foreach ($name in $names) {
             try {
@@ -198,6 +198,9 @@ public sealed class DesktopProcess : IDisposable {
         }
       }
     } finally {
+        if ($testDesktop) { [DesktopProcess]::CloseDesktop($testDesktop) | Out-Null }
+        $nativeLock.ReleaseMutex()
+        $nativeLock.Dispose()
         if ($Coverage) {
             dotnet reportgenerator "-reports:$report" "-targetdir:$coverageRoot/report" '-reporttypes:Html;Cobertura;TextSummary'
             if ($LASTEXITCODE -ne 0) { throw 'Coverage reporting failed.' }
@@ -217,8 +220,6 @@ public sealed class DesktopProcess : IDisposable {
 } finally {
     if ($null -eq $previousCoverageEnv) { Remove-Item Env:WINDOWTABS_COVERAGE -ErrorAction SilentlyContinue }
     else { $env:WINDOWTABS_COVERAGE = $previousCoverageEnv }
-    if ($testDesktop) { [DesktopProcess]::CloseDesktop($testDesktop) | Out-Null }
-    if ($taskOwnsRegressionMutex) { $taskRegressionMutex.ReleaseMutex() }
-    $taskRegressionMutex.Dispose()
+    if ($checkoutLock) { $checkoutLock.ReleaseMutex(); $checkoutLock.Dispose() }
     Pop-Location
 }
