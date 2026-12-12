@@ -38,7 +38,7 @@ type TabSelection(?explicitMarks:bool) =
             ignore
     member _.single hwnd = anchor <- Some hwnd; marked <- if explicitMarks then Set.empty else Set.singleton hwnd
 
-type BatchDrag = { source:IntPtr; members:IntPtr list; grabbed:TabDragInfo; infos:(Tab * TabInfo) list }
+type BatchDrag = { split:SplitLayout option; source:IntPtr; members:IntPtr list; grabbed:TabDragInfo; infos:(Tab * TabInfo) list }
 type BatchHitFrame = {
     order:IntPtr list
     motion:Pt
@@ -77,6 +77,7 @@ type GroupDraft = {
     group: IntPtr option
     tabs: IntPtr list
     pinned: Set<IntPtr>
+    others: SplitLayout list
     panes: SplitNode option
     focused: PanePath }
 
@@ -94,9 +95,22 @@ module GroupDraft =
     let emptyCells draft = leaves draft |> List.choose(fun (path,pane) -> if pane=Empty then Some path else None)
     let inPane hwnd draft = List.contains hwnd (paneWindows draft)
     let pathOf hwnd draft = draft.panes |> Option.bind(SplitTree.pathOf hwnd)
+    /// Project the row onto the tab being edited without changing the saved selection.
+    let forWindow hwnd draft =
+        if inPane hwnd draft then draft
+        else
+            let others =
+                match draft.panes with
+                | Some(Branch tree) -> {tree=tree;focused=draft.focused}::draft.others
+                | _ -> draft.others
+            match draft.others |> List.tryFind(SplitView.contains hwnd) with
+            | Some s -> {draft with panes=Some(Branch s.tree);focused=s.focused;others=List.filter ((<>) s) others}
+            | None -> {draft with panes=None;focused=[];others=others}
+
     /// The split parting two pane windows, by its axis: the deepest one both are in, where
     /// their paths first take different sides.
     let partingAxis a b draft =
+        let draft = forWindow a draft
         match draft.panes,pathOf a draft,pathOf b draft with
         | Some node,Some pa,Some pb ->
             let shared = Seq.zip pa pb |> Seq.takeWhile(fun (x,y) -> x=y) |> Seq.length
@@ -107,7 +121,7 @@ module GroupDraft =
     /// Whether the next tab along the strip is a pane of the same split as this one: the seam
     /// button stands between the two.
     let seamAfter hwnd draft =
-        inPane hwnd draft && (draft.tabs |> List.pairwise |> List.exists(fun (a,b) -> a=hwnd && inPane b draft))
+        draft.tabs |> List.pairwise |> List.exists(fun (a,b) -> a=hwnd && (partingAxis a b draft).IsSome)
 
     /// The invariants put back after an edit: pinned tabs first, panes only of tabs, a tree
     /// down to one leaf no split, the focus on a pane with a window where there is one.
@@ -123,7 +137,9 @@ module GroupDraft =
             match panes with
             | Some(Branch tree) -> (SplitView.refocus tree draft.focused).focused
             | _ -> []
-        {draft with tabs=tabs; panes=panes; focused=focused}
+        let available hwnd = List.contains hwnd tabs && not (panes |> Option.exists(fun node -> (SplitTree.pathOf hwnd node).IsSome))
+        let others = draft.others |> List.choose(fun s -> SplitView.prune available (Parked s) |> SplitView.layoutOf)
+        {draft with tabs=tabs; panes=panes; focused=focused; others=others}
 
     /// A group as it stands: its strip's handle, its windows in strip order, the pinned ones
     /// and its layout, parked or not.
@@ -132,10 +148,10 @@ module GroupDraft =
             match layout with
             | Single -> None,[]
             | Split s | Parked s -> Some(Branch s.tree),s.focused
-        normalize {group=Some group; tabs=tabs; pinned=pinned; panes=panes; focused=focused}
+        normalize {group=Some group; tabs=tabs; pinned=pinned; panes=panes; focused=focused; others=[]}
 
     /// A group of one window, made in the editor.
-    let fresh hwnd = {group=None; tabs=[hwnd]; pinned=Set.empty; panes=None; focused=[]}
+    let fresh hwnd = {group=None; tabs=[hwnd]; pinned=Set.empty; panes=None; focused=[]; others=[]}
 
     /// The panes stand in the order of their tabs: the cells, first to last, take the pane
     /// windows as the strip lists them; the focus stays with its window.
@@ -168,6 +184,7 @@ module GroupDraft =
 
     /// The pane goes and its neighbour takes the room; the window stays a tab.
     let removeFromPane hwnd draft =
+        let draft = forWindow hwnd draft
         match draft.panes with
         | Some node -> normalize {draft with panes=Some(SplitTree.removeWindow hwnd node)}
         | None -> draft
@@ -177,6 +194,7 @@ module GroupDraft =
     /// order of their tabs, so the strip and the content read the same way. Moved away from the
     /// other panes' tabs, it leaves its pane instead: the window stays a tab, out of the split.
     let moveTab hwnd index draft =
+        let draft = if draft.others |> List.exists(SplitView.contains hwnd) then forWindow hwnd draft else draft
         if not(List.contains hwnd draft.tabs) then draft
         else
             let others = draft.tabs |> List.filter((<>) hwnd)
@@ -321,6 +339,10 @@ module GroupDraft =
         | Some(Branch tree) -> Split(SplitView.refocus tree closed.focused)
         | _ -> GroupLayout.Single
 
+    let savedOthers draft =
+        draft.others |> List.choose(fun s ->
+            toLayout {draft with panes=Some(Branch s.tree); focused=s.focused; others=[]} |> SplitView.layoutOf)
+
     /// Whether every pane keeps the minimum in the frame.
     let fits gap minimum (frame:Rect) draft =
         match draft.panes with
@@ -393,7 +415,8 @@ type GroupPlan = {
     /// Whether the order needs setting once they are all in.
     reorder: bool
     /// The layout to put in place, None when it is as it was.
-    layout: GroupLayout option }
+    layout: GroupLayout option
+    parkedLayouts: SplitLayout list option }
 
 /// What Save does: windows taken out to stand on their own, then each group's windows, order
 /// and layout; and the windows put in the bin, closed.
@@ -412,10 +435,15 @@ module DesktopPlan =
                 let reorder = joining.Length>1 || g.tabs<>staying@joining
                 // The layout the group would have with just the windows that stay: a pane that
                 // left closed on its own, which is no change to put in place.
-                let before = earlier |> Option.map(fun b -> GroupDraft.toLayout (GroupDraft.normalize {b with tabs=staying})) |> Option.defaultValue GroupLayout.Single
+                let previous = earlier |> Option.map(fun b -> GroupDraft.normalize {b with tabs=staying})
+                let old = previous |> Option.map GroupDraft.toLayout |> Option.defaultValue GroupLayout.Single
+                let oldOthers = previous |> Option.map GroupDraft.savedOthers |> Option.defaultValue []
+                let others = GroupDraft.savedOthers g
                 let layout = GroupDraft.toLayout g
-                let layout = if layout=before then None else Some layout
-                if joining.IsEmpty && not reorder && layout.IsNone then None
-                else Some {group=g.group; tabs=g.tabs; joining=joining; reorder=reorder; layout=layout})
+                let changed = layout<>old || others<>oldOthers
+                if joining.IsEmpty && not reorder && not changed then None
+                else Some {group=g.group; tabs=g.tabs; joining=joining; reorder=reorder
+                           layout=(if changed then Some layout else None)
+                           parkedLayouts=(if changed then Some others else None)})
         {detached=detached; groups=groups; closing=after.closing}
     let isEmpty plan = plan.detached.IsEmpty && plan.groups.IsEmpty && plan.closing.IsEmpty

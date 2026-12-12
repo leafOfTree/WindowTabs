@@ -148,7 +148,8 @@ module WorkspaceData =
                             | :? JArray as ratios -> ratios |> Seq.map(fun ratio -> SplitMetrics.clampRatio(ratio.Value<float>())) |> List.ofSeq
                             | _ -> levels |> List.map(fun _ -> 0.5)
                         let focused = match pane.["focused"] with null -> false | value -> value.Value<bool>()
-                        number pane "window" -1,{levels=levels;ratios=ratios;focused=focused;parked=parked}
+                        let id = number pane "splitId" 0
+                        number pane "window" -1,{splitId=id;levels=levels;ratios=ratios;focused=focused;parked=parked || id<>0}
                     | _ -> invalidArg "panes" "Expected an object.") |> List.ofSeq
             | _ -> invalidArg "panes" "Missing panes."
         if panes.Length<2 || panes |> List.exists(fun (index,_) -> index<0) then invalidArg "panes" "A split needs two panes."
@@ -162,7 +163,7 @@ module WorkspaceData =
                 JProperty("frame",JObject(JProperty("x",split.frame.x),JProperty("y",split.frame.y),
                                           JProperty("width",split.frame.width),JProperty("height",split.frame.height))),
                 JProperty("panes",JArray(split.panes |> List.map(fun (index,pane) ->
-                    JObject(JProperty("window",index),JProperty("levels",JArray(pane.levels |> List.map(level >> box))),
+                    JObject(JProperty("window",index),JProperty("splitId",pane.splitId),JProperty("levels",JArray(pane.levels |> List.map(level >> box))),
                             JProperty("ratios",JArray(pane.ratios |> List.map box)),JProperty("focused",pane.focused)) :> obj))))
 
     /// Validate each entry independently. Callers retain the original JSON if anything is rejected.

@@ -69,7 +69,7 @@ module GroupEditorApply =
                         if not target.isExited then
                             if not joining.IsEmpty then target.group.isManual <- true
                             if step.reorder then target.group.run(SetTabOrder step.tabs)
-                            step.layout |> Option.iter(fun layout -> target.group.execute(ReplaceLayout(SplitView.layoutOf layout)))
+                            step.layout |> Option.iter(fun layout -> target.group.execute(ReplaceLayout(SplitView.layoutOf layout),?parkedLayouts=step.parkedLayouts))
                         main.asyncInvoke settle)
                 let waiting = ref 0
                 let arrived hwnd added =

@@ -141,9 +141,8 @@ type TabStripDecorator(group:WindowGroup) as this =
     let mutable layoutDrop : LayoutDrop option = None
     /// The tab on top when a drag began here, its tab and where in the strip it sat.
     let mutable dragPartner = IntPtr.Zero
-    /// Whether the press that began the drag parked the panes, in a group in front: shown before
-    /// it, they come back as the tab leaves; parked earlier, the tab shown before comes back instead.
-    let mutable dragParked = false
+    /// Only a press on a free tab can cover a split that should return on drag-out.
+    let mutable dragParked : SplitLayout option = None
     let selection = TabSelection(explicitMarks=true)
     let mutable dragSource : IntPtr option = None
     let mutable dragStartIndex : int option = None
@@ -536,17 +535,21 @@ type TabStripDecorator(group:WindowGroup) as this =
         | None -> ()
 
     member private this.showSplitMenu(ptScreen:Pt, button:IntPtr option) =
-        let execute command = group.execute command
+        let target = button |> Option.map group.layoutFor |> Option.defaultValue group.layout
+        let execute command =
+            match button with
+            | Some hwnd -> group.executeForPane(hwnd,command)
+            | None -> group.execute command
         let items =
             let parting =
                 button |> Option.bind(fun owner ->
-                    SplitView.layoutOf group.layout |> Option.bind(fun layout ->
+                    SplitView.layoutOf target |> Option.bind(fun layout ->
                         let panes = group.lorder.list |> List.filter(fun hwnd -> SplitView.contains hwnd layout)
                         List.tryFindIndex ((=) owner) panes |> Option.filter(fun index -> index>0)
                         |> Option.bind(fun index -> SplitView.commonSplit panes.[index-1] owner layout)))
             match parting with
-            | Some(path,axis) -> SplitMenu.ofSplit axis (match group.layout with Parked _ -> true | _ -> false) (Some path) execute
-            | None -> SplitMenu.items group.layout execute
+            | Some(path,axis) -> SplitMenu.ofSplit axis (match target with Parked _ -> true | _ -> false) (Some path) execute
+            | None -> SplitMenu.items target execute
         if items.count>0 then
             contextMenu |> Option.iter(fun menu -> menu.Dispose())
             group.bb.write("contextMenuVisible", true)
@@ -692,7 +695,6 @@ type TabStripDecorator(group:WindowGroup) as this =
                 flags = grayed(this.tabsInOrder())
             })
 
-        let top = group.topWindow
         // A window is chosen first and goes straight beside the clicked tab, so no empty pane
         // waits for one: the list opens over the group, and Esc leaves things as they were.
         let candidates = lazy(group.splitCandidates hwnd)
@@ -700,7 +702,7 @@ type TabStripDecorator(group:WindowGroup) as this =
             CmiRegular({text=tr text;image=None;flags=List2();click=fun () -> this.pickBeside(hwnd,candidates.Force(),axis,side)})
         // In a split, the same commands as a divider's menu, the direction switched by one item
         // as there; with none, they would all be greyed out, so they are left out.
-        let splitItems = SplitMenu.items group.layout (fun command -> group.execute(command,current=top))
+        let splitItems = SplitMenu.items (group.layoutFor hwnd) (fun command -> group.executeForPane(hwnd,command))
         // The clicked tab with the one after it, as the command does for the tab in front, so it
         // takes no choosing; greyed with no other tab to take.
         let splitWithNextItem =
@@ -1073,7 +1075,7 @@ type TabStripDecorator(group:WindowGroup) as this =
         member x.tabClick((btn, tab, part, action, pt, keys)) =
             let (Tab(hwnd)) = tab
             let ptScreen = this.ts.toScreen(pt)
-            // The button between a split's tabs is not its tab: no activation, drag, rename or tab menu.
+            // A seam carries the whole split without activating either pane.
             if part.isAddButton then
                 if action=MouseUp then
                     match btn with
@@ -1081,7 +1083,20 @@ type TabStripDecorator(group:WindowGroup) as this =
                     | MouseRight -> this.pickExistingWindow()
                     | _ -> ()
             elif part=TabSplit then
-                if action=MouseDown && (btn=MouseLeft || btn=MouseRight) then this.showSplitMenu(ptScreen,Some hwnd)
+                if action=MouseDown then
+                    let layout = group.layoutFor hwnd
+                    let members = SplitView.paneOrder layout
+                    let menu() = this.showSplitMenu(ptScreen,Some hwnd)
+                    if btn=MouseRight then menu()
+                    elif btn=MouseLeft && members.Length>1 then
+                        let grip = pt.sub(this.ts.tabLocation tab)
+                        let _,sprite = this.ts.tabSprites.pick(fun (location,sprite) -> if sprite.id=tab then Some(location,sprite) else None)
+                        let info = { sourceInFront=group.windows.contains(os.foreground.hwnd); tab=tab; tabOffset=grip; tabSize=sprite.size
+                                     tabInfo=this.ts.tabInfo(tab); tabShift=0; tabAlignment=this.ts.dragAlignment; column=this.ts.dragColumn tab; below=(this.ts.dock=TabDockBottom) }
+                        let batch = {source=this.ts.hwnd; members=members; grabbed=info; split=SplitView.layoutOf layout
+                                     infos=members |> List.map(fun h -> Tab h,this.ts.tabInfo(Tab h))}
+                        let offset,draw = this.ts.dragTabs(List.map Tab members,tab)
+                        Services.dragDrop.beginDrag(this.ts.hwnd,draw,grip.add(offset),ptScreen,box batch,fun () -> this.invokeAsync menu)
             else
             mouseEvent.Trigger(hwnd, btn, action, pt)
             match action with
@@ -1098,12 +1113,12 @@ type TabStripDecorator(group:WindowGroup) as this =
                     dragPartner <- group.topWindow
                     dragSource <- Some hwnd
                     dragStartIndex <- group.lorder.list |> List.tryFindIndex ((=) hwnd)
-                    // In a group in front the tab is chosen as it goes down, as a browser's is: the
-                    // group covers nothing it did not already. Behind, only once the press turns
-                    // out a click: a tab pressed to be dragged to another group brought its own
-                    // group up over the one it was taken to.
+                    // A press in a covered group must not raise it over the destination.
                     let inFront = group.windows.contains(os.foreground.hwnd)
-                    dragParked <- inFront && (match group.layout with Split _ -> true | _ -> false)
+                    dragParked <-
+                        match group.layoutFor hwnd,group.layout with
+                        | GroupLayout.Single,Split panes when inFront && not modified -> Some panes
+                        | _ -> None
                     if part = TabClose || (inFront && not modified) then group.tabActivate(tab, false)
                     if part <> TabClose && (not modified || selection.contains hwnd) then
                         let members = if members.IsEmpty then [hwnd] else members
@@ -1111,7 +1126,7 @@ type TabStripDecorator(group:WindowGroup) as this =
                         let _,sprite = this.ts.tabSprites.pick(fun (location,sprite) -> if sprite.id=tab then Some(location,sprite) else None)
                         let info = { sourceInFront=inFront; tab=tab; tabOffset=dragOffset; tabSize=sprite.size; tabInfo=this.ts.tabInfo(tab); tabShift=0
                                      tabAlignment=this.ts.dragAlignment; column=this.ts.dragColumn tab; below=(this.ts.dock=TabDockBottom) }
-                        let dragInfo = if members.Length>1 then box {source=this.ts.hwnd; members=members; grabbed=info; infos=members |> List.map(fun h -> Tab h,this.ts.tabInfo(Tab h))} else box info
+                        let dragInfo = if members.Length>1 then box {split=None; source=this.ts.hwnd; members=members; grabbed=info; infos=members |> List.map(fun h -> Tab h,this.ts.tabInfo(Tab h))} else box info
                         let offset,draw = this.ts.dragTabs(List.map Tab members,tab)
                         let clicked() =
                             if modified then this.invokeSync(fun () ->
@@ -1187,7 +1202,13 @@ type TabStripDecorator(group:WindowGroup) as this =
         // the strip.)
         let edge() =
             group.bounds.value |> Option.bind(fun bounds ->
-                SplitGeometry.dropAt pt (Dpi.scale SplitMetrics.edgeZone) (Dpi.scale SplitMetrics.outerZone) gap bounds group.splitLayout
+                // Windows can hit the invisible resize border just beyond the DWM frame.
+                let point =
+                    if bounds.containsPoint pt || bounds.isEmpty then pt
+                    elif (os.windowFromHwnd group.topWindow).bounds.containsPoint pt then
+                        Pt(max bounds.left (min (bounds.right-1) pt.x),max bounds.top (min (bounds.bottom-1) pt.y))
+                    else pt
+                SplitGeometry.dropAt point (Dpi.scale SplitMetrics.edgeZone) (Dpi.scale SplitMetrics.outerZone) gap bounds group.splitLayout
                 |> Option.map(fun ((path,axis,side),rect) -> SplitAt(path,axis,side),rect))
         if not(WinUserApi.IsWindow hwnd) then None
         else
@@ -1275,6 +1296,17 @@ type TabStripDecorator(group:WindowGroup) as this =
                     | _ ->
                         let pointer = if vertical then pt.y else pt.x
                         rest |> List.takeWhile(fun h -> bounds.TryFind(Tab h) |> Option.forall(fun r -> pointer>=midpoint r)) |> List.length
+                  // A neighbouring split moves past the pointer as a single block.
+                  let index =
+                    if index=0 || index=rest.Length then index else
+                    let panes = group.layoutFor rest.[index] |> SplitView.paneOrder
+                    if not(List.contains rest.[index-1] panes) then index else
+                    let inside h = List.contains h panes
+                    let left = rest |> List.take index |> List.rev |> List.takeWhile inside |> List.length
+                    let right = rest |> List.skip index |> List.takeWhile inside |> List.length
+                    let pointer = if vertical then pt.y else pt.x
+                    let boundary = (midpoint bounds.[Tab rest.[index-1]] + midpoint bounds.[Tab rest.[index]])/2
+                    if left<right || (left=right && pointer<boundary) then index-left else index+right
                   List.take index rest @ members @ List.skip index rest
                 let pinned,ordinary = List.partition PinnedTabs.contains rest
                 let pinnedBatch,ordinaryBatch = List.partition PinnedTabs.contains members
@@ -1437,18 +1469,17 @@ type TabStripDecorator(group:WindowGroup) as this =
                         group.releaseDrag(hwnd,false)
                         // The tab behind shows where it is, in the group's place in the order: chosen,
                         // it brought the group up over the one the tab was carried to.
+                        let wasPane = group.layoutFor hwnd<>GroupLayout.Single
                         group.removeDraggedWindow(hwnd)
                         window.hideOffScreen(None)
-                        // Out on its drag, the tab is no longer the one shown. Panes its press
-                        // parked come back, so a drop can aim at them; panes parked before it, by
-                        // another tab chosen over them, stay parked, and the tab shown before this
-                        // one comes back: brought back, their focused pane took the place of the
-                        // tab the user had left for this one.
-                        (match group.layout with
-                         | Parked _ when dragParked -> group.execute FocusOther
-                         | Parked _ -> group.showTabBefore hwnd
-                         | _ -> ())
-                        dragParked <- false
+                        // Losing a pane already chose its neighbour. A different parked split
+                        // can now be first in the list and must stay parked.
+                        if not wasPane && dragSource=Some hwnd then
+                            match group.layout,dragParked with
+                            | Parked s,Some previous when s.tree=previous.tree -> group.execute FocusOther
+                            | Parked _,None -> group.showTabBefore hwnd
+                            | _ -> ()
+                        dragParked <- None
                         joinedByDrag <- false
                 | None -> ()
                 this.updateTsSlide()
@@ -1479,6 +1510,7 @@ type TabStripDecorator(group:WindowGroup) as this =
             this.invokeAsync <| fun() ->
                 group.transitionsPaused <- false
                 dragSource <- None
+                dragParked <- None
                 dragStartIndex <- None
                 dragStartFrame <- None
                 this.ts.dragScrollPoint <- None

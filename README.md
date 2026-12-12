@@ -92,7 +92,10 @@ right-drag asks, and **Ctrl + Z** in Explorer undoes it.
 - **Split view:** show two or more of a group's windows side by side or stacked, as in a
   browser or editor. Right-click a tab → **Split view** and pick a window for each side, or
   drag a tab to a window's edge. Drag the bar between the panes to resize them, right-click
-  it to swap, equalize, switch direction or end the split. Split commands have no shortcuts
+  it to swap, equalize, switch direction or end the split. To keep a second split in the same
+  group, select a tab outside the first split and split it with another free tab. Click any
+  member to bring its split back. Drag the button between two panes' tabs to move the whole
+  split, or click it to open the split menu. Split commands have no shortcuts
   by default; find a command in the palette and press **Alt + Enter** to assign one.
 - **Group editor:** **Edit groups…** in the palette shows every group as a row of tabs, with
   the loose windows below. Drag tabs between rows, onto a window to split it, or onto **New

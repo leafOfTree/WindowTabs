@@ -68,6 +68,13 @@ let main() =
     // A pane's tab moved past the other pane's carries its pane: the panes stand in their tabs'
     // order; a tab in no pane moved among them lands after them and changes nothing below.
     let g2 = GroupDraft.ofGroup (IntPtr 1) [a;b;c;d] Set.empty (Split(pair a b))
+    let multi = {g2 with others=[pair c d]}
+    check (GroupDraft.seamAfter a multi && not(GroupDraft.seamAfter b multi) && GroupDraft.seamAfter c multi) "The editor joined adjacent splits"
+    let second = GroupDraft.forWindow c multi
+    check (GroupDraft.paneWindows second=[c;d] && GroupDraft.savedOthers second=[pair a b]) "Selecting another split lost the first one"
+    let rows row = DesktopDraft.ofDesktop [row] []
+    let change = DesktopPlan.make (rows multi) (rows (GroupDraft.removeFromPane d multi))
+    check (change.groups.Head.parkedLayouts=Some [pair a b]) "Editing the second split lost the first one"
     let m = GroupDraft.moveTab a 1 g2
     check (m.tabs=[b;a;c;d] && GroupDraft.paneWindows m=[b;a] && m.focused=[Second]) (sprintf "A pane tab moved past the other did not take its pane along: %A" m)
     check ((GroupDraft.moveTab c 1 g2).tabs=[a;b;c;d] && GroupDraft.paneWindows (GroupDraft.moveTab c 1 g2)=[a;b]) (sprintf "A tab in no pane moved among the panes' tabs did not land after them, or changed the panes: %A" (GroupDraft.moveTab c 1 g2).tabs)
@@ -1359,7 +1366,7 @@ let main() =
             check (order groupA=[w1;w4]) (sprintf "The pane tabs did not take layout order: %A" (order groupA))
             // A window gone before Save is skipped, and no group is made for it alone.
             let skipped = ref None
-            GroupEditorApply.run {detached=[];groups=[{group=None;tabs=[IntPtr 0x5555];joining=[IntPtr 0x5555];reorder=false;layout=None}];closing=[IntPtr 0x5556]} (fun result -> skipped.Value <- Some result)
+            GroupEditorApply.run {detached=[];groups=[{group=None;tabs=[IntPtr 0x5555];joining=[IntPtr 0x5555];reorder=false;layout=None;parkedLayouts=None}];closing=[IntPtr 0x5556]} (fun result -> skipped.Value <- Some result)
             pumpUntil "The plan for a window that is gone did not finish" (fun () -> skipped.Value.IsSome)
             let gone = skipped.Value.Value
             check (gone.made=0 && gone.skipped=[IntPtr 0x5555] && gone.moved=0 && gone.closed=0) (sprintf "A window gone was not skipped, or one gone from the bin counted as closed: %A" gone)

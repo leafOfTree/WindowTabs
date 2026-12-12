@@ -225,7 +225,7 @@ type TitleBarDrag(hwnd:IntPtr, strips:ITitleBarDropTarget list, ownStrip:IntPtr,
             let orDefault = Option.defaultValue SystemIcons.Application
             brought <- [Tab hwnd,{ text=window.text; iconSmall=orDefault small; iconBig=orDefault big
                                    cachedPreview=(fun _ -> Img(Sz(1,1)))
-                                   preview=(fun () -> Img(Sz(1,1))); isRenamed=false; splitTrail=None; isPinned=false }]
+                                   preview=(fun () -> Img(Sz(1,1))); isRenamed=false; splitOwner=System.IntPtr.Zero; splitTrail = None; isPinned=false }]
         timer.Start()
 
     /// The tabs the window brings arrived from its group.

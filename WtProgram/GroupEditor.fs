@@ -417,9 +417,9 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
 
     /// The gap after a tab: closed to a sliver between the tabs of the panes of one split, which
     /// stand together, so the strip says which windows share the content.
-    let gapBetween (inPane:IntPtr -> bool) a b = if inPane a && inPane b then scale GroupEditorMetrics.paneGap else scale GroupEditorMetrics.tabGap
+    let gapBetween (inPane:IntPtr -> IntPtr -> bool) a b = if inPane a b then scale GroupEditorMetrics.paneGap else scale GroupEditorMetrics.tabGap
     /// Tabs wrapped into lines within the width, from the top left.
-    let wrapTabs (inPane:IntPtr -> bool) (order:IntPtr list) (left:int) (top:int) (width:int) =
+    let wrapTabs (inPane:IntPtr -> IntPtr -> bool) (order:IntPtr list) (left:int) (top:int) (width:int) =
         let lineGap = scale GroupEditorMetrics.wrapGap
         let tabHeight = scale (GroupEditorMetrics.tabHeight + if previews then GroupEditorPreview.height else 0)
         let placed,(_,y,_) =
@@ -430,7 +430,7 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
                 (hwnd,Rectangle(x,y,w,tabHeight)),(x+w,y,Some hwnd)) (left,top,None)
         placed,(if order.IsEmpty then top else y+tabHeight)
     /// Tabs in one line, all shrunk alike when they overflow.
-    let stripTabs (inPane:IntPtr -> bool) (order:IntPtr list) (left:int) (top:int) (width:int) =
+    let stripTabs (inPane:IntPtr -> IntPtr -> bool) (order:IntPtr list) (left:int) (top:int) (width:int) =
         if order.IsEmpty then []
         else
             let natural = order |> List.map tabWidth
@@ -442,6 +442,7 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
                 (hwnd,Rectangle(x,top,w,scale GroupEditorMetrics.tabHeight)),x+w+gap) left |> fst
     /// The cells of a group's picture with the window shown: its split's leaves, or the one cell.
     let cellsOf (g:GroupDraft) (shown:IntPtr) (picture:Rectangle) (cellGap:int) =
+        let g = GroupDraft.forWindow shown g
         match g.panes,GroupDraft.pathOf shown g with
         | Some(Branch tree),Some path ->
             SplitGeometry.leafRects cellGap (toRect picture) (Branch tree) [] |> List.map(fun (path,pane,rect) -> path,pane,rect.Rectangle),Some path
@@ -504,7 +505,7 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
                 let at = min slot rest.Length
                 List.take at rest @ batch @ List.skip at rest
             | _ -> match ghost with Some(GhostInRow(row,slot)) when row=index -> insertAt slot (standing g.tabs) | _ -> standing g.tabs
-        let paneOf (g:GroupDraft) = let panes = GroupDraft.paneWindows g in fun hwnd -> List.contains hwnd panes
+        let paneOf (g:GroupDraft) a b = (GroupDraft.partingAxis a b g).IsSome
         let looseNow = match ghost with Some(GhostInLoose slot) -> insertAt slot (standing current.loose) | _ -> standing current.loose
         let vacatedRects = ResizeArray<Rectangle>()
         let placeholders index =
@@ -588,7 +589,7 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
         finishLine()
         placeholders (groups()).Length
         let looseTop = y
-        let looseTabs,looseBottom = wrapTabs (fun _ -> false) looseNow (pad+rowPad) (looseTop+rowPad) (inner-3*rowPad-scale GroupEditorMetrics.labelWidth)
+        let looseTabs,looseBottom = wrapTabs (fun _ _ -> false) looseNow (pad+rowPad) (looseTop+rowPad) (inner-3*rowPad-scale GroupEditorMetrics.labelWidth)
         let looseBottom = max looseBottom (looseTop+rowPad+scale GroupEditorMetrics.tabHeight)+rowPad
         // The windows in no group, only while there are any: nothing is dropped there.
         let loose = if looseNow.IsEmpty then Rectangle(pad,looseTop,inner,0) else Rectangle(pad,looseTop,inner,looseBottom-looseTop)
@@ -597,7 +598,7 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
         let newGroup = Rectangle(pad,(if loose.Height>0 then loose.Bottom+scale GroupEditorMetrics.rowGap else looseTop),inner,2*rowPad+scale GroupEditorMetrics.tabHeight)
         // The bin last, under everything that keeps a window: a tab reaches it only on purpose.
         let closingTop = newGroup.Bottom+scale GroupEditorMetrics.rowGap
-        let closingTabs,closingBottom = wrapTabs (fun _ -> false) (standing current.closing) (pad+rowPad) (closingTop+rowPad) (inner-3*rowPad-scale GroupEditorMetrics.labelWidth)
+        let closingTabs,closingBottom = wrapTabs (fun _ _ -> false) (standing current.closing) (pad+rowPad) (closingTop+rowPad) (inner-3*rowPad-scale GroupEditorMetrics.labelWidth)
         let closingBottom = max closingBottom (closingTop+rowPad+scale GroupEditorMetrics.tabHeight)+rowPad
         let closing = Rectangle(pad,closingTop,inner,closingBottom-closingTop)
         let buttonSize = Size(scale GroupEditorMetrics.buttonWidth,scale GroupEditorMetrics.buttonHeight)
@@ -675,7 +676,7 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
                 match row.cells |> List.tryFind(fun (_,pane,r) -> pane=Empty && r.Contains pt) with
                 | Some(path,_,_) -> Some(CellMiddle(row.index,path))
                 | None ->
-                    let split = groupAt row.index |> Option.bind(fun g -> match g.panes with Some(Branch tree) -> Some {tree=tree;focused=[]} | _ -> None)
+                    let split = groupAt row.index |> Option.map (GroupDraft.forWindow selected) |> Option.bind(fun g -> match g.panes with Some(Branch tree) -> Some {tree=tree;focused=[]} | _ -> None)
                     match SplitGeometry.dropAt (Pt(pt.X,pt.Y)) (scale SplitMetrics.edgeZone) (scale SplitMetrics.outerZone) (scale GroupEditorMetrics.cellGap) (toRect row.picture) split with
                     | Some((path,axis,side),_) -> Some(CellEdge(row.index,path,axis,side))
                     // The middle of a cell of a split takes the window for that pane; the whole content,
@@ -708,7 +709,7 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
                     moved,(match DesktopDraft.find hwnd moved with InGroup at -> at | _ -> row)
             let g = moved.groups.[at]
             let anchor = if expandedRow()=Some at then selected else (infoOf at).active
-            let next = change anchor g
+            let next = change anchor (GroupDraft.forWindow anchor g)
             if next=g && moved=draft then None else Some(DesktopDraft.edit at (fun _ -> next) moved,Some at)
         match aim with
         | StripSlot(row,slot) ->
@@ -800,8 +801,8 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
         let inHand hwnd = drag |> Option.exists(fun d -> d.begun && (d.hwnd=hwnd || List.contains hwnd batch))
         (l.rows |> List.collect(fun row ->
             let g = (groupAt row.index).Value
-            let inPane = GroupDraft.paneWindows g
             let shown = if row.expanded then selected else (infoOf row.index).active
+            let inPane = GroupDraft.paneWindows (GroupDraft.forWindow shown g)
             let ghostHere = match l.ghost with Some(GhostInRow(at,_)) -> at=row.index | _ -> false
             // Only the expanded row has a selected tab: in a folded row the active one means nothing
             // here. With the shown tab in a split, every tab of its panes is selected along with it:
@@ -957,7 +958,7 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
                 use shape = rounded panel (scale 8)
                 use fill = new SolidBrush(palette.hover)
                 g.FillPath(fill,shape)
-                let now = row.focused |> Option.bind(fun path -> GroupDraft.shapeOf path g')
+                let now = row.focused |> Option.bind(fun path -> GroupDraft.shapeOf path (GroupDraft.forWindow selected g'))
                 for shape,r in row.shapes do
                     let pressed = now=Some shape
                     use box = rounded r (scale 4)
@@ -1674,7 +1675,7 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
         clearMenuImages()
         let regular text click = CmiRegular({ text=text; image=None; flags=List2(); click=click })
         let place = DesktopDraft.find hwnd current
-        let inPane = match place with InGroup i -> List.contains hwnd (GroupDraft.paneWindows current.groups.[i]) | _ -> false
+        let inPane = match place with InGroup i -> GroupDraft.inPane hwnd (GroupDraft.forWindow hwnd current.groups.[i]) | _ -> false
         let alone = match place with InGroup i -> current.groups.[i].tabs=[hwnd] | _ -> false
         let rows =
             groups() |> List.indexed |> List.filter(fun (i,_) -> place<>InGroup i)
@@ -1814,7 +1815,7 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
         let l = layout()
         match expandedRow() |> Option.bind(fun i -> l.rows |> List.tryItem i) |> Option.bind(fun row -> row.focused |> Option.map(fun path -> row.index,path)) with
         | Some(index,path) ->
-            edit index (GroupDraft.cut selected path shape)
+            edit index (GroupDraft.forWindow selected >> GroupDraft.cut selected path shape)
             flyout <- false
             refresh()
         | None -> ()
@@ -1935,7 +1936,7 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
                             row.cells |> List.tryFind(fun (_,_,r) -> r.Contains pt) |> Option.iter(fun (path,pane,r) ->
                                 match pane with
                                 | Empty when (cellCrossRect r).Contains pt ->
-                                    edit row.index (GroupDraft.removeCell path)
+                                    edit row.index (GroupDraft.forWindow selected >> GroupDraft.removeCell path)
                                     refresh()
                                 | _ ->
                                     cellFocus <- Some path
