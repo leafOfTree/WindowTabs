@@ -294,6 +294,7 @@ let main() =
             member _.setAutoGroupingEnabled _ _ = ()
             member _.tabAppearanceInfo = ThemeService.currentAppearance()
             member _.setHotKey _ _ = true
+            member self.tabMenuState path = TabMenuState.read self Services.filter path
             member _.getHotKey _ = 0
             member _.newTab _ = ()
             member _.activateWindow _ = ()
@@ -306,6 +307,7 @@ let main() =
             member _.saveWorkspace() = ()
             member _.restoreWorkspace() = ()
             member _.restoreWorkspaceNamed _ = ()
+            member _.moveTabTargets _ = []
             member _.detachTab _ = ()
             member _.editGroups _ = ()
             member _.windowShortcuts() = []
@@ -574,9 +576,9 @@ let main() =
         check (colors.[@"C:\Apps\Editor.exe"]="#1234AB") "App colours did not survive save/reset/reload with their path"
         check (isNull (SettingsCatalog.resetRoot api.root true false).["appTabColors"]) "Clear rules retained app colours"
         check (Theme.parseTabColor "#notrgb"=None && Theme.parseTabColor "#001122"=Some(CustomColor(System.Drawing.Color.FromArgb(0,17,34)))) "Colour validation accepted malformed input"
-        check (Theme.parseTabColor "palette:3"=Some(PaletteColor 3) && Theme.parseTabColor "palette:15"=Some(PaletteColor 15) && Theme.parseTabColor "palette:16"=None && Theme.parseTabColor "palette:-1"=None) "Palette colour validation failed"
+        check (Theme.parseTabColor "palette:3"=Some(PaletteColor 3) && Theme.parseTabColor "palette:15"=Some(PaletteColor 15) && Theme.parseTabColor "palette:17"=Some(PaletteColor 17) && Theme.parseTabColor "palette:18"=None && Theme.parseTabColor "palette:-1"=None) "Palette colour validation failed"
         check (Theme.formatTabColor (PaletteColor 3)="palette:3" && Theme.formatTabColor (CustomColor(System.Drawing.Color.FromArgb(0,17,34)))="#001122") "Tab colours did not format for saving"
-        // Palette colours are made for white text in either theme; a custom one stays as chosen.
+        // Palette colours match in either theme; a custom one stays as chosen.
         check (Theme.tabColor true (PaletteColor 1)=Theme.tabColor false (PaletteColor 1)) "A palette colour changed with the theme"
         check (Theme.tabColor true (CustomColor System.Drawing.Color.Red)=System.Drawing.Color.Red) "Custom colour changed with the theme"
         check (SettingsCatalog.appRulePathKeys |> List.forall(fun key -> api.getValue(key) :? Set2<string>)) "App rule path keys must all be path sets"

@@ -260,6 +260,10 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
     let mutable slideStart = DateTime.MinValue
     let slideTimer = new Timer(Interval=15)
     let slideDone() = (DateTime.UtcNow-slideStart).TotalMilliseconds>=GroupEditorMetrics.slideMs
+    let menuImages = ResizeArray<Img>()
+    let clearMenuImages() =
+        for image in menuImages do image.bitmap.Dispose()
+        menuImages.Clear()
     let mutable menu : ThemedContextMenu option = None
     /// The full name of the tab under the pointer, where the tab cuts it short: shown once the
     /// pointer has rested on it, as on the strip, and moved straight to the next cut tab while
@@ -354,7 +358,10 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
     let selectedFill = if highContrast then SystemColors.Highlight else tint palette.accent surface 0.28
     let accent = if highContrast then SystemColors.Highlight else palette.accent
     let textOn = if highContrast then SystemColors.WindowText else palette.text
-    let rowFill = if highContrast then SystemColors.Control else palette.surface
+    let rowFill =
+        if highContrast then SystemColors.Control
+        elif ThemeService.currentIsDark() then palette.surface
+        else tint palette.text palette.background 0.035
     let looseFill = if highContrast then SystemColors.Control else tint palette.surface palette.background 0.5
     /// The bin's edge, and what lights it under a drag: the red Windows warns in, as a refusal is
     /// said in the palette, since what goes in it closes.
@@ -1570,6 +1577,7 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
             lifted <- false
             menu |> Option.iter(fun each -> each.Dispose())
             menu <- None
+            clearMenuImages()
             releaseThumbnails()
             for KeyValue(_,image) in loadedIcons do image.Dispose()
             loadedIcons <- Map.empty
@@ -1663,13 +1671,17 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
     /// In a row or in no group: into another row or a row of its own, out of its pane, and the
     /// bin. In the bin: kept, or into a row.
     let tabMenuItems hwnd =
+        clearMenuImages()
         let regular text click = CmiRegular({ text=text; image=None; flags=List2(); click=click })
         let place = DesktopDraft.find hwnd current
         let inPane = match place with InGroup i -> List.contains hwnd (GroupDraft.paneWindows current.groups.[i]) | _ -> false
         let alone = match place with InGroup i -> current.groups.[i].tabs=[hwnd] | _ -> false
         let rows =
             groups() |> List.indexed |> List.filter(fun (i,_) -> place<>InGroup i)
-            |> List.map(fun (i,g) -> regular (rowName g) (fun () -> slid (fun () -> moved (DesktopDraft.moveToGroup hwnd i None current) hwnd)))
+            |> List.map(fun (i,g) ->
+                let image = g.tabs |> MenuImages.groupApps |> List.choose iconOf |> MenuImages.groupStrip menuImages
+                CmiRegular { text=rowName g; image=image; flags=List2()
+                             click=fun () -> slid (fun () -> moved (DesktopDraft.moveToGroup hwnd i None current) hwnd) })
         // New group an item of its own under Move to: one action, with no list to open.
         let newGroup = if alone then [] else [ regular (tr Strings.GroupEditor.newGroup) (fun () -> takeOut hwnd) ]
         let moveTo = if rows.IsEmpty then [] else [ CmiPopUp({ text=tr Strings.GroupEditor.moveTo; image=None; items=List2(rows) }) ]

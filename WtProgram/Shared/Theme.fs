@@ -28,17 +28,14 @@ module Theme =
                     tabFlashBgColor=Color.FromRGB(0x772222) }
 
     /// Stored indices keep their colour meanings when display or allocation order changes.
-    /// One set for both themes, every colour dark enough for white text, so a row of tabs reads
-    /// the same everywhere. Each keeps the hue its name says; colours near in hue sit at different
-    /// depths (blue and navy, pink and rose, red and coral), so any two remain easy to tell apart.
     let private palette =
         [|0x5B6167;0x046FEC;0xE9033B;0x836901;0x08884D;0xDE0593;0xA539F7;0x198095
-          0xB35F04;0x6F4DDE;0x5A5503;0xA40044;0x426F00;0x0B16A2;0x035E5A;0xAC3802|] |> Array.map Color.FromRGB
+          0xB35F04;0x6F4DDE;0x5A5503;0xA40044;0x426F00;0x0B16A2;0x035E5A;0xAC3802;0x000000;0xFFFFFF|] |> Array.map Color.FromRGB
     let tabPalette (_dark:bool) = Array.copy palette
-    let tabPaletteSize = 16
+    let tabPaletteSize = palette.Length
     /// The menu lists the automatic colours first, then those only picked by hand, each round the
-    /// hue circle from blue, and grey last.
-    let tabColorOrder = [1;7;4;3;8;2;5;6;13;14;12;10;15;11;9;0]
+    /// hue circle from blue, with neutrals last.
+    let tabColorOrder = [1;7;4;3;8;2;5;6;13;14;12;10;15;11;9;0;16;17]
     /// How many of `tabColorOrder` are given automatically, so the menu can set the rest apart.
     let automaticColorCount = 8
     /// Alternate distant hues so neighbouring automatic colours remain easy to distinguish. Only the
@@ -72,7 +69,8 @@ module Theme =
     /// FNV-1a over the executable name, independent of runtime hash randomisation.
     let appColorIndex (exe:string) =
         let hash = exe.ToUpperInvariant() |> Seq.fold(fun hash c -> (hash ^^^ uint32 c)*16777619u) 2166136261u
-        int(hash % uint32 tabPaletteSize)
+        // Keep existing app colours stable. Black and white are manual choices.
+        int(hash % 16u)
     let leastUsedColor indices =
         let counts = Array.zeroCreate tabPaletteSize
         for index in indices do if index>=0 && index<tabPaletteSize then counts.[index] <- counts.[index]+1

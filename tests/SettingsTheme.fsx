@@ -115,7 +115,7 @@ let main() =
             let count = 6
             let info index : TabDisplayInfo =
                 { tint=Some palette.[Theme.tabAllocationOrder.[index]]; colorStyle="Fill"; numberBadge=None; bgColor=None
-                  text="Tab"; icon=SystemIcons.Application; textFont=font; textBrush=SystemBrushes.MenuText; splitTrail=None; isPinned=false; closeButton="ActiveAndHover" }
+                  text="Tab"; icon=SystemIcons.Application; textFont=font; textBrush=SystemBrushes.MenuText; splitTrail=None; isPinned=false; activeIndicator="Off"; closeButton="ActiveAndHover" }
             let ids = [0..count-1]
             let strip : TabStripSprite<int> = {
                 tabs=Map2(List2(ids |> List.map(fun i -> i,info i))); lorder=List2(ids); zorder=List2(ids); size=Sz(900,27)
@@ -128,11 +128,18 @@ let main() =
             let normal,dimmed = spread fills,spread (fills |> List.map(Theme.dimColor bar))
             check (normal>=30.0 && dimmed>=12.0)
                   (sprintf "Filled tabs in a %s theme are hard to tell apart: neighbours differ by %.0f, or %.0f in a dimmed group" (if dark then "dark" else "light") normal dimmed)
-        // Every tab colour takes white text as active, hovered and inactive tab, in either theme,
+            let sample = strip.tabSprites.list |> List.map snd |> List.find(fun t -> t.isTop)
+            for tint in palette do
+                let tab = {sample with displayInfo={sample.displayInfo with tint=Some tint}}
+                for state in [tab; {tab with isTop=false}; {tab with isTop=false;hover=Some TabBackground}] do
+                    check (TextContrast.ratio state.textColor state.fillColor>=TextContrast.minimum)
+                          (sprintf "Unreadable text on %A" tint)
+        // Automatically assigned colours take white text in either theme,
         // and any two stay apart, the quieter shades behind the active tab too.
         let palette = Theme.tabPalette false
         check (Theme.tabPalette true=palette) "The themes use different tab palettes"
-        for color in palette do
+        let automatic = Theme.tabAllocationOrder |> List.map(fun i -> palette.[i]) |> List.toArray
+        for color in automatic do
             for shade in [color;Theme.hoveredTabShade color;Theme.inactiveTabShade color] do
                 check (TextContrast.ratio Color.White shade>=TextContrast.minimum)
                       (sprintf "White text is hard to read on tab colour %A" shade)
@@ -144,7 +151,7 @@ let main() =
         let hue (c:Color) = let _,a,b = Theme.OkLab.ofColor c in atan2 b a
         check (hue inactive.[3]<hue palette.[3]-0.15 && abs(hue inactive.[1]-hue palette.[1])<0.01) "Inactive yellow did not turn towards amber, or a cool colour changed hue"
         // One grey for the text of every tab behind, readable on all their shades.
-        check (inactive |> Array.forall(fun shade -> TextContrast.ratio Theme.inactiveFillText shade>=TextContrast.minimum)) "The inactive tab text grey is hard to read on a tab colour"
+        check (automatic |> Array.map Theme.inactiveTabShade |> Array.forall(fun shade -> TextContrast.ratio Theme.inactiveFillText shade>=TextContrast.minimum)) "The inactive tab text grey is hard to read on a tab colour"
         check (closest inactive>=0.05) (sprintf "Two inactive tab colours are hard to tell apart (%.3f)" (closest inactive))
         // Nor may one sink into the dark bar behind it.
         check (inactive |> Array.forall(fun shade -> Theme.OkLab.distance shade Theme.dark.tabNormalBgColor>=0.02)) "An inactive tab colour disappears into the dark bar"
@@ -395,6 +402,11 @@ let main() =
         api.setValue("tabAddButton",box "invalid")
         check (api.getValue "tabAddButton"=box "Hover") "Unknown add button visibility did not fall back to hover"
         // Bold tab text and the tabs' opacity are written and read back, the opacity within its range.
+        check (api.getValue "activeTabIndicator"=box "Edge") "Missing default active edge"
+        check (SettingsCatalog.normalizeChoice "activeTabIndicator" "Dot"="Side") "Existing dot settings should switch to the side bar"
+        api.setValue("activeTabIndicator",box "Side")
+        check (string api.root.["activeTabIndicator"]="Side") "Active indicator was not persisted"
+        api.setValue("activeTabIndicator",box "Edge")
         check (api.getValue "tabTextWeight"=box "Active") "Tab text is not bold on the active tab by default"
         api.setValue("tabTextWeight",box "All")
         api.setValue("tabOpacity",box 10)
@@ -1976,14 +1988,16 @@ let main() =
         // The sidebar names the page; it starts with its first part, not its name again.
         check (controls workspace.control |> Seq.forall(fun control -> not (control :? Label && control.Visible && control.Text=tr Strings.Pages.workspaces)))
               "The Workspaces page repeated its name over its parts"
-        // Each part's note stands to the right of its buttons, on their line; the help beside the
-        // saved part's heading, which it is about.
         let beside (note:Control) (button:Control) =
             let n,b = toPage note,toPage button
             n.X>=b.X+button.Width && n.Y<b.Y+button.Height && n.Y+note.Height>b.Y
-        let nowNote = workspaces.nowNote
-        check (beside nowNote workspaces.editGroupsButton) (sprintf "The groups now note is not beside its button: %A %A %A %A" (toPage nowNote) nowNote.Size editAt workspaces.editGroupsButton.Size)
-        check (beside workspaces.savedNote workspaces.restoreButton) "The saved workspaces note is not beside its buttons"
+        for note,title in [workspaces.nowNote,Strings.Workspaces.groupsNow;workspaces.savedNote,Strings.Workspaces.savedWorkspaces] do
+            check (beside note (label (tr title)) && note.Right=note.Parent.ClientSize.Width && note.TextAlign=ContentAlignment.MiddleRight)
+                  "A workspace description is not right aligned beside its heading"
+        let toggle = controls workspace.control |> Seq.find(fun control -> control :? SettingsToggle && control.AccessibleName=tr Strings.Workspaces.includeIndependent)
+        let caption = label (tr Strings.Workspaces.includeIndependent)
+        check (beside toggle caption && toggle.Right=toggle.Parent.ClientSize.Width)
+              "The independent windows switch is not to the right of its label at the row edge"
         // Every match method but the regular expression stays in full view under a row's overlaid
         // edit and delete.
         let _,methodWidth = workspaces.list.ColumnSpans.[2]
@@ -2007,14 +2021,23 @@ let main() =
         check ((tree.Roots |> Seq.map(fun row -> row.Tag) |> Seq.toList)=(workspaces.wm.workspaces.list |> List.map box))
               "Workspace rows are not in the order saved"
         check (not(isNull tree.SelectedItem) && obj.ReferenceEquals(tree.SelectedItem,Seq.last tree.Roots)) "A newly saved workspace was not the last row, selected"
+        let latest = List.last workspaces.wm.workspaces.list
+        let ungrouped = WorkspaceGroup(independent=true)
+        ungrouped.addWindow(WorkspaceWindow(name="Editor",title="Document",processPath="",matchType=WorkspaceWindowTitleMatchType.ExactMatch,zorder=0))
+        latest.addGroup(ungrouped)
+        workspaces.onWorkspaceAdded(latest)
+        let folder = tree.SelectedItem.Children |> Seq.find(fun row -> row.Text=tr Strings.Workspaces.independentWindows)
+        check (folder.Expanded && folder.Children.Count=1) "Ungrouped windows did not expand with the new workspace"
+        latest.removeGroup(ungrouped)
         // #82: a workspace saved by shortcut, through a model of its own, shows on the open page,
         // so the page's next save keeps it.
         let byShortcut = WorkspaceModel()
         byShortcut.loadSettings()
         let mutable shortcutSaved = None
         byShortcut.create(fun ws -> shortcutSaved <- Some ws.name)
+        let numbered name = System.Text.RegularExpressions.Regex.IsMatch(name,@"^Workspace \d+$")
         check (shortcutSaved.IsSome && tree.Roots.Count=byShortcut.workspaces.length &&
-               (tree.Roots |> Seq.last).Text=shortcutSaved.Value)
+               (tree.Roots |> Seq.last).Text=shortcutSaved.Value && numbered shortcutSaved.Value)
               "A workspace saved by shortcut did not show on the open Workspaces page"
         // Opened again, the saved workspaces start collapsed with none selected.
         let reopened = WorkspaceView()

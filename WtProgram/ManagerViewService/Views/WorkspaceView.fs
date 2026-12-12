@@ -210,6 +210,7 @@ type WorkspaceView() as this =
     let Cell = CellScope()
     /// Models whose rows are expanded, kept across rebuilds.
     let expanded = HashSet<obj>(HashIdentity.Reference)
+    let folderKeys = Runtime.CompilerServices.ConditionalWeakTable<Dynamic,obj>()
     /// Rows are built with the page; a workspace saved before then has none to update.
     let mutable loaded = false
 
@@ -246,7 +247,7 @@ type WorkspaceView() as this =
         // Columns close together: the title and the method each have room enough of their own.
         list.CellGap <- 8
         list.SelectionChanged.Add(fun _ ->
-            this.wm.selected <- (if isNull list.SelectedItem then null else list.SelectedItem.Tag :?> Dynamic))
+            this.wm.selected <- (match list.SelectedItem with null -> null | row -> match row.Tag with :? Dynamic as model -> box model | _ -> null))
         // Double-click (or Enter) edits the item, as its edit button does; the arrow expands.
         list.ExpandOnDoubleClick <- false
         list.ItemActivated.Add(fun _ -> this.editSelected())
@@ -281,7 +282,9 @@ type WorkspaceView() as this =
             if not (obj.ReferenceEquals(source,this.wm)) then
                 this.wm.loadSettings()
                 this.reload())
-        panel.Disposed.Add(fun _ -> saved.Dispose())
+        panel.Disposed.Add(fun _ ->
+            saved.Dispose()
+            ImgHelper.disposeItems this.list.Roots)
         panel
 
     /// Rebuilds the rows from the model in the order saved, keeping expansion and selection.
@@ -296,9 +299,21 @@ type WorkspaceView() as this =
                 | :? WorkspaceGroup -> GroupGlyph
                 | _ -> WindowGlyph
             let row = TreeListItem(model?name,Glyph=glyph,Tag=model,Expanded=expanded.Contains(model))
+            match box model with
+            | :? WorkspaceWindow as window -> row.Icon <- Option.toObj (ApplicationNames.appIcon window.processPath None)
+            | _ -> ()
             if showSettings then row.Values <- [|"";model?title;MatchTypeText.label (model?matchType)|]
-            for child in (model?children : List2<Dynamic>).list do row.Add(item child) |> ignore
+            let independent = lazy (
+                let key = folderKeys.GetOrCreateValue(model)
+                TreeListItem(tr Strings.Workspaces.independentWindows,Glyph=WorkspaceGlyph,Tag=key,Actions=Some [],Expanded=expanded.Contains key))
+            for child in (model?children : List2<Dynamic>).list do
+                match box child with
+                | :? WorkspaceGroup as group when group.independent ->
+                    for window in group.windows.list do independent.Value.Add(item window) |> ignore
+                | _ -> row.Add(item child) |> ignore
+            if independent.IsValueCreated then row.Add(independent.Value) |> ignore
             row
+        ImgHelper.disposeItems list.Roots
         list.Roots.Clear()
         list.Roots.AddRange(this.wm.workspaces.list |> List.map(fun ws -> item ws))
         list.Rebuild()
@@ -321,7 +336,7 @@ type WorkspaceView() as this =
 
     /// The page's first part, over the saved workspaces and their buttons: the groups as they
     /// are, with the editor's button, then the saved part's own heading.
-    /// The saved part's note, to the right of its buttons.
+    /// The saved part's note at the right of its heading.
     member this.savedNote : Label = Cell.cacheProp this <| fun() ->
         new Label(Text=tr Strings.Workspaces.savedDescription,AutoSize=true,Tag="muted",UseMnemonic=false)
     member this.nowNote : Label = Cell.cacheProp this <| fun() ->
@@ -331,37 +346,42 @@ type WorkspaceView() as this =
     member this.helpButton : SettingsHelpButton = Cell.cacheProp this <| fun() ->
         new SettingsHelpButton(tr Strings.Workspaces.help,AccessibleName=tr Strings.SettingsWindow.howToUse,Font=SettingsUi.bodyFont())
 
-    /// The page's two parts over the list: the groups as they are, with the editor's button, and
-    /// the saved workspaces, the help beside their heading. Each part's note stands to the right
-    /// of its buttons, wrapping in the room they leave, so it takes no line of its own.
+    /// The flexible middle column keeps each section's description and switch at the right edge.
     member this.parts : Control = Cell.cacheProp this <| fun() ->
         let block = new TableLayoutPanel(AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,ColumnCount=1,Margin=Padding.Empty)
         block.ColumnStyles.Add(ColumnStyle(SizeType.Percent,100.0f)) |> ignore
-        let heading text (top:int) (beside:Control list) =
-            let row = new FlowLayoutPanel(AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,WrapContents=false,
-                                          FlowDirection=FlowDirection.LeftToRight,Margin=Padding(0,top,0,Dpi.scale 8),Padding=Padding.Empty)
-            row.Controls.Add(new Label(Text=text,AutoSize=true,Font=SettingsUi.subsectionFont(),UseMnemonic=false,Margin=Padding.Empty))
-            for control in beside do
-                control.Margin <- Padding(Dpi.scale 8,0,0,0)
-                row.Controls.Add(control)
-            row :> Control
-        let line (buttons:Control list) (note:Label) =
-            let row = new TableLayoutPanel(AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,ColumnCount=buttons.Length+1,RowCount=1,
-                                           Margin=Padding.Empty,Padding=Padding.Empty)
-            for _ in buttons do row.ColumnStyles.Add(ColumnStyle(SizeType.AutoSize)) |> ignore
+        let line (left:Control list) (right:Control list) =
+            let row = new TableLayoutPanel(AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,ColumnCount=left.Length+1+right.Length,
+                                           RowCount=1,Margin=Padding.Empty)
+            left |> List.iteri(fun i control ->
+                row.ColumnStyles.Add(ColumnStyle(SizeType.AutoSize)) |> ignore
+                control.Anchor <- AnchorStyles.Left
+                control.Margin <- Padding(0,0,Dpi.scale 8,0)
+                row.Controls.Add(control,i,0))
             row.ColumnStyles.Add(ColumnStyle(SizeType.Percent,100.0f)) |> ignore
-            buttons |> List.iteri(fun i button ->
-                button.Margin <- Padding(0,0,Dpi.scale 8,0)
-                row.Controls.Add(button,i,0))
-            // Anchored to both sides of its cell, the note wraps to the room the buttons leave.
+            right |> List.iteri(fun i control ->
+                row.ColumnStyles.Add(ColumnStyle(SizeType.AutoSize)) |> ignore
+                control.Anchor <- AnchorStyles.Right
+                control.Margin <- Padding(Dpi.scale 8,0,0,0)
+                row.Controls.Add(control,left.Length+1+i,0))
+            row
+        let heading text top beside (note:Label) =
+            let title = new Label(Text=text,AutoSize=true,Font=SettingsUi.subsectionFont(),UseMnemonic=false)
+            let row = line ((title :> Control)::beside) []
             note.Anchor <- AnchorStyles.Left ||| AnchorStyles.Right
-            note.Margin <- Padding(Dpi.scale 4,0,0,0)
-            row.Controls.Add(note,buttons.Length,0)
-            row :> Control
-        for control in [ heading (tr Strings.Workspaces.groupsNow) 0 []
-                         line [this.editGroupsButton] this.nowNote
-                         heading (tr Strings.Workspaces.savedWorkspaces) (Dpi.scale 24) [this.helpButton]
-                         line [this.newButton;this.restoreButton] this.savedNote ] do
+            note.TextAlign <- ContentAlignment.MiddleRight
+            note.Margin <- Padding.Empty
+            row.Controls.Add(note,row.ColumnCount-1,0)
+            row.Margin <- Padding(0,Dpi.scale top,0,Dpi.scale 8)
+            row
+        let toggle = SettingsBindings.settingToggle "workspaceIncludeIndependent"
+        toggle.AccessibleName <- tr Strings.Workspaces.includeIndependent
+        let caption = new Label(Text=toggle.AccessibleName,AutoSize=true)
+        caption.Click.Add(fun _ -> toggle.Checked <- not toggle.Checked)
+        for control in [ heading (tr Strings.Workspaces.groupsNow) 0 [] this.nowNote
+                         line [this.editGroupsButton] []
+                         heading (tr Strings.Workspaces.savedWorkspaces) 24 [this.helpButton] this.savedNote
+                         line [this.newButton;this.restoreButton] [caption;toggle] ] do
             SettingsUi.add block control
         // The list stands a little under the saved part's buttons.
         block.Padding <- Padding(0,0,0,Dpi.scale 8)
@@ -460,6 +480,7 @@ type WorkspaceView() as this =
             expanded.Add(model) |> ignore
             (model?children : List2<Dynamic>).iter expand
         expand ws
+        expanded.Add(folderKeys.GetOrCreateValue(ws)) |> ignore
         if loaded then this.reload(box ws)
 
     interface ISettingsView with

@@ -1027,6 +1027,9 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         let addButtonSubscription = Services.settings.notifyValue "tabAddButton" (fun value ->
             this.invokeAsync(fun() -> if not isDestroyed.value then this.ts.addButtonMode <- unbox value))
         exitedEvent.Publish.Add(fun _ -> addButtonSubscription.Dispose())
+        let activeIndicatorSubscription = Services.settings.notifyValue "activeTabIndicator" (fun value ->
+            this.invokeAsync(fun() -> if not isDestroyed.value then this.ts.activeIndicator <- unbox value))
+        exitedEvent.Publish.Add(fun _ -> activeIndicatorSubscription.Dispose())
         let closeButtonSubscription = Services.settings.notifyValue "tabCloseButton" (fun value ->
             this.invokeAsync(fun() -> if not isDestroyed.value then this.ts.closeButton <- unbox value))
         exitedEvent.Publish.Add(fun _ -> closeButtonSubscription.Dispose())
@@ -2418,6 +2421,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             match command with
             | ActivateTabAt index -> this.activateIndex(index,true)
             | ResetTabName hwnd -> if this.windows.contains hwnd then this.setTabName(hwnd,None)
+            | SetActiveTabIcon path -> if not this.isEmpty then this.setTabIcon(this.topWindow,path)
             | SetTabIcon(hwnd,path) -> if this.windows.contains hwnd then this.setTabIcon(hwnd,path)
             | SetTabColor(hwnd,color) -> if this.windows.contains hwnd then this.setTabColor(hwnd,color)
             | SetTabPinned(hwnd,pinned) -> if this.windows.contains hwnd then this.setTabPinned(hwnd,pinned)

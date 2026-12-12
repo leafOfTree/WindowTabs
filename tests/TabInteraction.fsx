@@ -248,6 +248,23 @@ let main() =
                    swatch.GetPixel(0,0).A=0uy && swatch.GetPixel(0,swatch.Height-1).A=0uy)
                   "A tab colour swatch is not a rounded swatch in that colour"
             let command flags image text = CmiRegular({text=text;image=image;flags=List2(flags);click=fun () -> selected <- selected+1})
+            let mutable loads = 0
+            use deferred = new ThemedContextMenu(List2([CmiDeferred("Move",fun _ ->
+                loads <- loads+1
+                [command [] None "Target"; CmiDeferred("Icons",fun _ -> [command [] None "Icon"])])]),ignore)
+            let move = deferred.Items.[0] :?> ToolStripMenuItem
+            check (loads=0) "Building the parent menu queried move targets"
+            move.ShowDropDown()
+            move.HideDropDown()
+            move.ShowDropDown()
+            check (loads=1 && move.DropDownItems.[0].Text="Target") "Opening the move submenu did not load its targets exactly once"
+            let timer = typeof<ThemedContextMenu>.GetField("hoverOpen",BindingFlags.Instance ||| BindingFlags.NonPublic).GetValue(deferred) :?> Timer
+            let mouseEnter = typeof<ToolStripItem>.GetMethod("HandleMouseEnter",BindingFlags.Instance ||| BindingFlags.NonPublic)
+            mouseEnter.Invoke(move.DropDownItems.[1],[|box EventArgs.Empty|]) |> ignore
+            check (timer.Interval>=300) "Crossing an icon submenu starts preview loading too soon"
+            mouseEnter.Invoke(move.DropDownItems.[0],[|box EventArgs.Empty|]) |> ignore
+            check (timer.Interval=120) "An ordinary item inherited the icon preview delay"
+            move.HideDropDown()
             let entries = List2([command [] None "Open new tab\tCtrl+Alt+N";
                                  command [MenuFlags.MF_CHECKED] None "Checked";
                                  CmiSection("Section");
@@ -410,7 +427,7 @@ let main() =
                 let mutable picks = 0
                 let build (_:ResizeArray<Img>) =
                     let flags = List2(MenuItemFlags.staysOpen :: (if picks>0 then [MenuFlags.MF_CHECKED] else []))
-                    List2([CmiPopUp({text="Tab color";image=None;items=List2([CmiRegular({text=(if picks>0 then "Blue, chosen" else "Blue");image=None;flags=flags;click=fun () -> picks <- picks+1})])})])
+                    List2([CmiDeferred("Tab color",fun _ -> [CmiRegular({text=(if picks>0 then "Blue, chosen" else "Blue");image=None;flags=flags;click=fun () -> picks <- picks+1})])])
                 use menu = new ThemedContextMenu(build (ResizeArray()),ignore,(fun _ -> true),rebuild=build)
                 menu.Show(Point(40,40))
                 Application.DoEvents()
@@ -467,7 +484,7 @@ let main() =
         api.updateAppearance(fun _ -> savedAppearance)
         check (SettingsCatalog.shortcutDefault "numberLeader"=0x0446) "Tab selection must default to Alt+F"
         check (Theme.leastUsedColor [0;1;2;0;3]=5) "By-window allocation did not balance colours"
-        check (Theme.tabColorOrder.Head=1 && List.last Theme.tabColorOrder=0 && (Theme.tabColorOrder |> List.sort)=[0..15]) "Colour menu must start with blue, end with grey and retain every stored index"
+        check (Theme.tabColorOrder.Head=1 && (Theme.tabColorOrder |> List.skip 15)=[0;16;17] && (Theme.tabColorOrder |> List.sort)=[0..17]) "Colour menu must start with blue, end with grey, black and white and retain every stored index"
         check ((Theme.tabAllocationOrder |> List.sort)=[0..8] && List.last Theme.tabAllocationOrder=0) "Automatic allocation must use the eight most distinct colours, then grey"
         check (Theme.tabAllocationOrder |> List.take 3=[1;5;4]) "The first automatic colours are not blue, pink and green"
         // The menu's first group was ten colours, two of them never given automatically.
@@ -485,7 +502,7 @@ let main() =
         check ([for c in 'a'..'z' -> Theme.appColorIndex (string c + ".exe")] |> List.forall(fun index -> index>=0 && index<Theme.tabPaletteSize)) "App colour fell outside the palette"
         check (([for c in 'a'..'z' -> Theme.appColorIndex (string c + ".exe")] |> List.distinct).Length>8) "App colours did not use the second eight"
         check (Theme.appColorIndex "Editor.exe"=Theme.appColorIndex "EDITOR.EXE") "App colour hash changed with case"
-        // Every colour is deep enough for white text, so none may be named after a light colour.
+        // The chromatic colours are deep enough for white text, so none may be named after a light colour.
         let names = Strings.Settings.tabColorNames |> Array.map(fun name -> name.en)
         check (["Yellow";"Cyan";"Lime";"Coral";"Lavender"] |> List.forall(fun light -> not(Array.contains light names)))
               "A deep tab colour is named after a light one"

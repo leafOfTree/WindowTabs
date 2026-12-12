@@ -196,6 +196,7 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
     member this.hwnd = this.group.hwnd
     member private this.windows = windowsCell.value
     member private this.addWindow(hwnd, withDelay) =  
+        WorkspaceUngrouped.clear hwnd
         //add it to collection up front, can't wait for async notification of add through added event
         // A duplicate request produces no added event on the group thread, so it
         // must not introduce a duplicate in the optimistic desktop snapshot either.
@@ -218,6 +219,7 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
     /// `afterAdd` runs on the group's thread once the window is a member, or with false once
     /// it is known it will not be: gone meanwhile, or taken back.
     member this.addAfterDetaching(source:GroupInfo, hwnd:IntPtr, ?afterAdd:bool -> unit) =
+        WorkspaceUngrouped.clear hwnd
         if not(windowsCell.value.contains((=)hwnd)) then windowsCell.map(fun windows -> windows.append hwnd)
         let token = obj()
         stagedAdds.[hwnd] <- token

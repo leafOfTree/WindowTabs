@@ -9,6 +9,7 @@ type ContextMenuItem =
     /// A note about the item above it, inset under it so it does not read as one more command.
     | CmiNote of string
     | CmiPopUp of CmiPopUp
+    | CmiDeferred of text:string * load:(ResizeArray<Img> -> ContextMenuItem list)
 
 and CmiRegular = {
     text: string
@@ -24,6 +25,23 @@ and CmiPopUp = {
     }
 
 module MenuImages =
+    /// One representative per application in tab order, as on a command palette group row.
+    let groupApps windows =
+        windows |> List.distinctBy(fun hwnd ->
+            let key = try AppIdentity.key (OS().windowFromHwnd(hwnd).pid.processPath) with _ -> ""
+            if key="" then string hwnd else key)
+        |> List.truncate 6
+
+    let groupStrip (owned:ResizeArray<Img>) (icons:Image list) =
+        if icons.IsEmpty then None
+        else
+            let size,gap = Dpi.scale 16,Dpi.scale 3
+            let image = Img(new Bitmap(icons.Length*(size+gap)-gap,size))
+            owned.Add image
+            use g = Graphics.FromImage(image.bitmap)
+            icons |> List.iteri(fun index icon -> g.DrawImage(icon,Rectangle(index*(size+gap),0,size,size)))
+            Some image
+
     /// Leave transparent space around the colour so native menus show a clean round dot.
     let colorDot side (color:Color) =
         let bitmap = new Bitmap(side,side)
@@ -58,10 +76,11 @@ module MenuImages =
         // Bold: at this size a regular stroke falls between pixels and smooths to a faint grey.
         use font = new Font(SystemFonts.MenuFont.FontFamily,h*0.62f,FontStyle.Bold,GraphicsUnit.Pixel)
         use format = new StringFormat(Alignment=StringAlignment.Center,LineAlignment=StringAlignment.Center)
-        g.DrawString(text,font,Brushes.White,RectangleF(0.0f,h*0.06f,w,h),format)
+        let ink = if color.GetBrightness()>0.9f then Brushes.Black else Brushes.White
+        g.DrawString(text,font,ink,RectangleF(0.0f,h*0.06f,w,h),format)
         bitmap
 
-    /// A chosen tab colour: the swatch with its sample, inside a white ring, so the mark sits in
+    /// A chosen tab colour: the swatch with its sample, inside a contrasting ring, so the mark sits in
     /// the gutter with the other items' ticks.
     let colorTabChosen (width:int) (height:int) (color:Color) =
         let bitmap = new Bitmap(width,height)
@@ -79,17 +98,18 @@ module MenuImages =
             path.AddArc(x,y+h-corner,corner,corner,90.0f,90.0f)
             path.CloseFigure()
             path
-        // The colour inside a white ring at the swatch's edge, so the chosen colour stands out
-        // from its neighbours, with a white tick in place of its sample; the swatch keeps its
+        // The colour inside a contrasting ring at the swatch's edge, so the chosen colour stands out
+        // from its neighbours, with a contrasting tick in place of its sample; the swatch keeps its
         // size, and so the gutter.
         let ring = max 1.0f (h/12.0f)
         use inner = rounded ring ring (w-2.0f*ring) (h-2.0f*ring)
         use brush = new SolidBrush(color)
         g.FillPath(brush,inner)
         use outline = rounded (ring/2.0f) (ring/2.0f) (w-ring) (h-ring)
-        use pen = new Pen(Color.White,ring)
+        let ink = if color.GetBrightness()>0.9f then Color.Black else Color.White
+        use pen = new Pen(ink,ring)
         g.DrawPath(pen,outline)
-        use tick = new Pen(Color.White,max 1.5f (h/8.0f))
+        use tick = new Pen(ink,max 1.5f (h/8.0f))
         tick.StartCap <- Drawing2D.LineCap.Round
         tick.EndCap <- Drawing2D.LineCap.Round
         tick.LineJoin <- Drawing2D.LineJoin.Round
@@ -159,6 +179,13 @@ type NativeContextMenu(items:List2<ContextMenuItem>) =
             | CmiSection text -> WinUserApi.AppendMenu(menu,MenuFlags.MF_STRING ||| MenuFlags.MF_GRAYED,0,text) |> ignore
             // A native menu draws no inset of its own.
             | CmiNote text -> WinUserApi.AppendMenu(menu,MenuFlags.MF_STRING ||| MenuFlags.MF_GRAYED,0," "+text) |> ignore
+            | CmiDeferred(text,load) ->
+                let sources = ResizeArray<Img>()
+                try
+                    let child = create (load sources)
+                    if WinUserApi.AppendMenu(menu,MenuFlags.MF_POPUP,int child,text) then roots.Remove(child) |> ignore
+                finally
+                    for image in sources do image.bitmap.Dispose()
             | CmiPopUp item ->
                 let child = create item.items.list
                 if WinUserApi.AppendMenu(menu,MenuFlags.MF_POPUP,int child,item.text) then roots.Remove(child) |> ignore

@@ -60,13 +60,14 @@ module TabIconChoices =
             let paths = path :: (recent root |> List.filter(fun saved -> not(String.Equals(saved,path,StringComparison.OrdinalIgnoreCase)))) |> List.truncate 10
             root.["recentTabIcons"] <- Bemo.Json.JArray(paths |> List.map(fun value -> Bemo.Json.JValue(value) :> Bemo.Json.JToken))
     let applications() =
+        let seen = Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase)
         Services.program.appWindows.list |> List.choose(fun hwnd ->
             try
                 let pid = OS().windowFromHwnd(hwnd).pid
                 let path = pid.processPath
-                if String.IsNullOrEmpty path then None else Some(path,if WindowsAppsIcon.matches path then tr Strings.AppRules.windowsApps else pid.appName)
+                if String.IsNullOrEmpty path || not (seen.Add path) then None else Some(path,if WindowsAppsIcon.matches path then tr Strings.AppRules.windowsApps else pid.appName)
             with _ -> None)
-        |> List.distinctBy(fun (path,_) -> path.ToUpperInvariant()) |> List.sortBy snd
+        |> List.sortBy snd
 
 module CommonIconDrawing =
     let glyph key =
@@ -115,7 +116,54 @@ module CommonIconDrawing =
         else g.DrawIcon(SystemIcons.Application,Rectangle(0,0,side,side))
     let draw g color key = drawAt g color key 128
 
+module EmojiChoice =
+    let prefix = "builtin:emoji:"
+    let favorites =
+        [| "😀 😎 🥳 🤔 😂 🥰 🤩 😴 😇 🤖"
+           "❤️ ⭐ ✨ 🔥 🎉 👍 👏 🙌 💪 👀"
+           "📁 📂 📄 📝 📚 📌 📎 📅 📋 🗂️"
+           "💻 🖥️ ⌨️ 🖱️ 📱 🔋 💾 💿 🖨️ 📷"
+           "💬 ✉️ 📞 🔔 📢 🌐 🔗 🔍 🔑 🔒"
+           "💼 🧰 🔧 ⚙️ 🔨 🛡️ 🧪 🔬 💡 🚀"
+           "🎵 🎧 🎸 🎬 🎮 🎨 🖌️ 🧩 🎯 🏆"
+           "🌍 ☀️ 🌙 🌈 🌱 🌻 🍀 🌊 ⛰️ 🏠"
+           "🐱 🐶 🦊 🐼 🦋 ☕ 🍎 🍕 🎂 🎁"
+           "✅ ❌ ⚠️ ❓ ⚡ ⏰ ⏳ 🛒 ✈️ 🚗" |]
+        |> Array.collect(fun row -> row.Split(' '))
+    /// StringInfo on .NET Framework splits skin tones and joined emoji into separate elements.
+    let private emojiPrefix =
+        let pictograph = @"(?:[\uD83C-\uD83E][\uDC00-\uDFFF]|[\u00A9\u00AE\u203C-\u3299])"
+        let glyph = pictograph + @"\uFE0F?(?:\uD83C[\uDFFB-\uDFFF])?"
+        let flag = @"(?:\uD83C[\uDDE6-\uDDFF]){2}"
+        let subdivision = @"\uD83C\uDFF4(?:\uDB40[\uDC20-\uDC7E])+\uDB40\uDC7F"
+        let keycap = @"[0-9#*]\uFE0F?\u20E3"
+        Text.RegularExpressions.Regex(@"(?:"+flag+"|"+subdivision+"|"+keycap+"|"+glyph + @"(?:\u200D"+glyph + @")*)")
+
+    let matches (text:string) =
+        emojiPrefix.Matches(text) |> Seq.cast<Text.RegularExpressions.Match>
+        |> Seq.filter(fun m -> Char.IsSurrogatePair(text,m.Index) || m.Length>1 ||
+                               Globalization.CharUnicodeInfo.GetUnicodeCategory(text,m.Index)=Globalization.UnicodeCategory.OtherSymbol)
+    let first (text:string) =
+        if String.IsNullOrWhiteSpace text then None else
+        let value = text.TrimStart()
+        let category = Globalization.CharUnicodeInfo.GetUnicodeCategory(value,0)
+        match category with
+        | Globalization.UnicodeCategory.Control | Globalization.UnicodeCategory.Format
+        | Globalization.UnicodeCategory.Surrogate -> None
+        | _ ->
+            let element = Globalization.StringInfo.GetNextTextElement(value)
+            let candidate = emojiPrefix.Match(value)
+            let emoji = if candidate.Index=0 then candidate.Value else ""
+            let icon = if emoji.Length>element.Length then emoji else element
+            if icon.Length<=64 then Some icon else None
+
+    let valid text = first text = Some text
+
 module GroupIconFile =
+    // Only single-ink glyphs follow the title colour. Keep colour emoji and application artwork intact.
+    let private glyphs = Runtime.CompilerServices.ConditionalWeakTable<Icon,obj>()
+    let isGlyph icon = glyphs.TryGetValue(icon) |> fst
+
     /// Menu images arrive at different native sizes; normalize before WinForms measures rows.
     let menuBitmap side (icon:Icon) =
         let bitmap = new Bitmap(side,side,PixelFormat.Format32bppArgb)
@@ -172,6 +220,31 @@ module GroupIconFile =
                 use graphics = Graphics.FromImage bitmap
                 CommonIconDrawing.draw graphics color path
                 Some(fromBitmap bitmap)
+            elif path.StartsWith(EmojiChoice.prefix,StringComparison.Ordinal) then
+                let emoji = path.Substring(EmojiChoice.prefix.Length)
+                if not (EmojiChoice.valid emoji) then None else
+                use bitmap = Bemo.Win32.Forms.EmojiBitmap.Render(emoji,128)
+                // Font line metrics leave uneven transparent margins around different glyphs.
+                let mutable singleInk = true
+                let mutable left,top,right,bottom = bitmap.Width,bitmap.Height,-1,-1
+                for y in 0..bitmap.Height-1 do
+                    for x in 0..bitmap.Width-1 do
+                        let pixel = bitmap.GetPixel(x,y)
+                        if pixel.A>0uy then
+                            if pixel.R<>pixel.G || pixel.G<>pixel.B then singleInk <- false
+                            left <- min left x
+                            right <- max right x
+                            top <- min top y
+                            bottom <- max bottom y
+                if right<left then None else
+                let ink = Rectangle.FromLTRB(left,top,right+1,bottom+1)
+                let side = max ink.Width ink.Height + 2
+                use square = new Bitmap(side,side,PixelFormat.Format32bppArgb)
+                use g = Graphics.FromImage square
+                g.DrawImage(bitmap,Rectangle((side-ink.Width)/2,(side-ink.Height)/2,ink.Width,ink.Height),ink,GraphicsUnit.Pixel)
+                let icon = fromBitmap square
+                if singleInk then glyphs.Add(icon,obj())
+                Some icon
             elif WindowsAppsIcon.matches path then
                 use bitmap = WindowsAppsIcon.image 64
                 Some(fromBitmap bitmap)
@@ -203,14 +276,28 @@ module TabIconImage =
     let private badges = Runtime.CompilerServices.ConditionalWeakTable<Icon,Icon>()
     let attach icon original = badges.Add(icon,original)
     let overhang icon side = if badges.TryGetValue(icon) |> fst then max 1 (side*3/13) else 0
-    let draw (graphics:Graphics) (icon:Icon) (bounds:Rectangle) =
-        graphics.DrawIcon(icon,bounds)
+    let drawWithColor (graphics:Graphics) (icon:Icon) (bounds:Rectangle) (color:Color) =
+        if color.IsEmpty then graphics.DrawIcon(icon,bounds)
+        else
+            use source = icon.ToBitmap()
+            use attributes = new ImageAttributes()
+            let matrix = ColorMatrix()
+            matrix.Matrix00 <- 0.f
+            matrix.Matrix11 <- 0.f
+            matrix.Matrix22 <- 0.f
+            matrix.Matrix40 <- float32 color.R/255.f
+            matrix.Matrix41 <- float32 color.G/255.f
+            matrix.Matrix42 <- float32 color.B/255.f
+            attributes.SetColorMatrix(matrix)
+            graphics.DrawImage(source,bounds,0,0,source.Width,source.Height,GraphicsUnit.Pixel,attributes)
         match badges.TryGetValue icon with
         | true,original ->
-            let side = max 1 (bounds.Width*10/13)
+            let side = max 1 (bounds.Width/2)
             let extra = overhang icon bounds.Width
             graphics.DrawIcon(original,Rectangle(bounds.Right+extra-side,bounds.Bottom+extra-side,side,side))
         | _ -> ()
+
+    let draw graphics icon bounds = drawWithColor graphics icon bounds Color.Empty
 
 /// Each group owns its custom icons; the original cache keeps ownership of app icons.
 type TabIconCache() =
@@ -229,9 +316,7 @@ type TabIconCache() =
                 this.remove hwnd
                 match GroupIconFile.load path with
                 | None -> icons.[hwnd] <- path,original,None; original
-                | Some custom ->
-                    use custom = custom
-                    let icon = custom.Clone() :?> Icon
+                | Some icon ->
                     TabIconImage.attach icon original
                     icons.[hwnd] <- path,original,Some icon
                     icon
@@ -240,7 +325,14 @@ type TabIconCache() =
             for _,_,icon in icons.Values do icon |> Option.iter(fun owned -> owned.Dispose())
             icons.Clear()
 
+type IEmojiPicker =
+    abstract Choose: IWin32Window * (string -> unit) * ICellOutput<List2<IntPtr>> option -> unit
+
 module TabIconPicker =
+    let chooseEmoji owner apply tabs =
+        Services.tryGet<IEmojiPicker>() |> Option.iter(fun picker ->
+            picker.Choose(owner,(fun emoji -> apply (Some (EmojiChoice.prefix+emoji))),tabs))
+
     let chooseFor title owner apply =
         use dialog = new OpenFileDialog(Title=tr title,Filter=Localization.plain Strings.TabMenu.taskbarIconFiles,CheckFileExists=true)
         if dialog.ShowDialog(owner)=DialogResult.OK then

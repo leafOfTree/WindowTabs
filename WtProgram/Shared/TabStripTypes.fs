@@ -106,6 +106,14 @@ module WindowFlag =
         if value then WinUserApi.SetProp(hwnd,key,IntPtr(1)) |> ignore
         else WinUserApi.RemoveProp(hwnd,key) |> ignore
 
+/// A restored ungrouped window stays out of discovery until explicitly added to a group.
+module WorkspaceUngrouped =
+    let private key = "WindowTabs.WorkspaceUngrouped"
+    let contains hwnd = WindowFlag.get key hwnd
+    let mark hwnd =
+        if not (WinUserApi.SetProp(hwnd,key,IntPtr(1))) then raise (System.ComponentModel.Win32Exception())
+    let clear hwnd = WindowFlag.set key hwnd false
+
 /// Pinned tabs, kept on the window itself as its tab layout is: one stays pinned in whatever
 /// group its window moves to, and once WindowTabs starts again; it goes with the window.
 module PinnedTabs =

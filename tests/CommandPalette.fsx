@@ -113,6 +113,7 @@ let main() =
             member _.setAutoGroupingEnabled path enabled = autoGrouped.[path] <- enabled
             member _.tabAppearanceInfo = ThemeService.currentAppearance()
             member _.setHotKey key code = if code=heldElsewhere then false else (hotKeys.[key] <- code; true)
+            member self.tabMenuState path = TabMenuState.read self Services.filter path
             member _.getHotKey key = match hotKeys.TryGetValue key with | true,code -> code | _ -> SettingsCatalog.shortcutDefault key
             member _.newTab hwnd = calls.Enqueue(sprintf "newTab %d" hwnd)
             member _.activateWindow _ = ()
@@ -125,6 +126,7 @@ let main() =
             member _.saveWorkspace() = calls.Enqueue "saveWorkspace"
             member _.restoreWorkspace() = calls.Enqueue "restoreWorkspace"
             member _.restoreWorkspaceNamed name = calls.Enqueue("restoreWorkspaceNamed "+name)
+            member _.moveTabTargets _ = []
             member _.detachTab hwnd = calls.Enqueue(sprintf "detachTab %d" hwnd)
             member _.editGroups hwnd = calls.Enqueue(sprintf "editGroups %d" hwnd)
             member _.windowShortcuts() = windowKeys.Value
@@ -639,7 +641,7 @@ let main() =
             note ((Commands.find "change-group-icon").Value.enabled active && (Commands.find "restore-group-icon").Value.enabled active)
                  "The group's taskbar icon commands stay dimmed once its icons are combined"
             let taskbarIcons = choicesOf "change-group-icon" active
-            note (taskbarIcons |> List.exists(fun item -> item.label=tr Strings.TabMenu.commonTabIcons)) "Taskbar picker omitted common icons"
+            note (taskbarIcons |> List.exists(fun item -> item.label=tr Strings.TabMenu.chooseEmoji)) "Missing direct emoji picker"
             note (taskbarIcons |> List.exists(fun item -> item.label=tr Strings.TabMenu.restoreTaskbarIcon && item.detail="")) "Taskbar picker omitted its restore action"
             match taskbarIcons.Head.run() with
             | Choose icons -> icons.Head.run() |> ignore

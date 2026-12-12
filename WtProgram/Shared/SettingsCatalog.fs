@@ -34,6 +34,7 @@ module SettingsCatalog =
     let leaderKeyPresets = List.zip ["123456789";"QWERTYUIOP";"ASDFGHJKL;"] (Array.toList Strings.Settings.leaderKeyPresets)
     let all = [
         { id="automatic-updates"; page=GeneralSettings; text={caption=Strings.Updates.automatic; description=Strings.Updates.description; keywords=Strings.Updates.title}; binding=Toggle("automaticUpdates",true,true) }
+        { id="workspace-include-independent"; page=LayoutSettings; text={caption=Strings.Workspaces.includeIndependent; description=Strings.Workspaces.independentDescription; keywords=Strings.Pages.workspaces}; binding=Toggle("workspaceIncludeIndependent",false,false) }
         { id="group-editor-previews"; page=GeneralSettings; text=Strings.GroupEditor.previewSetting; binding=Toggle("groupEditorPreviews",false,false) }
         { id="tab-color-mode"; page=AppearanceSettings; text=Strings.Settings.tabColorMode; binding=Choice("tabColorMode",["Off";"ByWindow";"ByApp"],"Off") }
         { id="tab-color-style"; page=AppearanceSettings; text=Strings.Settings.tabColorStyle; binding=Choice("tabColorStyle",["Fill";"Stripe"],"Fill") }
@@ -117,6 +118,7 @@ module SettingsCatalog =
         { id="tabFlashBgColor"; page=AppearanceSettings; text=Strings.Settings.tabFlashBgColor; binding=Colour }
         // Kept with the tab sizes in the "tabAppearance" object, not at the top of the file.
         { id="tabStyle"; page=AppearanceSettings; text=Strings.Settings.tabStyle; binding=Choice("tabStyle",TabStyle.names,"joined") }
+        { id="active-tab-indicator"; page=AppearanceSettings; text=Strings.Settings.activeTabIndicator; binding=Choice("activeTabIndicator",["Edge";"Bar";"Side";"Outline";"Off"],"Edge") }
         { id="tab-text-bold"; page=AppearanceSettings; text=Strings.Settings.tabTextBold; binding=Choice("tabTextWeight",["Never";"Active";"All"],"Active") }
         { id="icons-only"; page=AppearanceSettings; text=Strings.Settings.iconsOnly; binding=Toggle("showIconsOnly",false,false) }
         { id="tab-add-button"; page=AppearanceSettings; text=Strings.Settings.tabAddButton; binding=Choice("tabAddButton",["Never";"Hover";"Always"],"Hover") }
@@ -173,6 +175,7 @@ module SettingsCatalog =
         | "switcher-style" -> [Strings.Appearance.switcherHorizontal;Strings.Appearance.switcherVertical;Strings.Appearance.switcherMagic]
         | "number-shortcut" -> [Strings.Settings.numberShortcutCtrl;Strings.Settings.numberShortcutAlt]
         | "tabStyle" -> List.ofArray Strings.Appearance.tabStyles
+        | "active-tab-indicator" -> Strings.Settings.indicatorStyles
         | "tab-text-bold" -> [Strings.Common.never;Strings.Settings.closeOnActive;Strings.Settings.boldAllTabs]
         | "tab-add-button" -> [Strings.Common.never;Strings.Settings.addButtonHover;Strings.Common.always]
         | "tab-close-button" -> [Strings.Common.never;Strings.Settings.closeOnActive;Strings.Settings.closeOnActiveAndHover]
@@ -234,6 +237,7 @@ module SettingsCatalog =
         let low,high = range id
         max low (min high value)
     let normalizeChoice key value =
+        let value = if key="activeTabIndicator" && value="Dot" then "Side" else value
         all |> List.pick(fun item ->
             match item.binding with
             | Choice(k,values,fallback) when k=key -> Some(if List.contains value values then value else fallback)

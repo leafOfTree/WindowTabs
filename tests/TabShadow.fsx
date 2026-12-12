@@ -107,7 +107,7 @@ let main () =
         tabBorderColor=Color.FromArgb(168,168,168) }
     let info text : TabDisplayInfo = {
         tint=None; colorStyle="Stripe"; numberBadge=None; bgColor=None; text=text; icon=SystemIcons.Application
-        textFont=SystemFonts.MenuFont; textBrush=Brushes.Black; splitTrail=None; isPinned=false; closeButton="ActiveAndHover" }
+        textFont=SystemFonts.MenuFont; textBrush=Brushes.Black; splitTrail=None; isPinned=false; activeIndicator="Off"; closeButton="ActiveAndHover" }
     let ts : TabStripSprite<int> = {
         tabs=Map2(List2([1,info "Active tab"; 2,info "Another window"]))
         lorder=List2([1;2]); zorder=List2([1;2]); size=Sz(420,28)
@@ -125,6 +125,153 @@ let main () =
                 strip.sprite.children.list |> List.pick(fun (_,child) ->
                     match child with :? AddButtonSprite -> Some(child.image.bitmap) | _ -> None)
             let joined = {full with reserveAddButton=true; appearance={full.appearance with tabStyle=JoinedTabs; tabOverlap=0}}
+            let active = joined.tabSprites.list |> List.map snd |> List.find(fun tab -> tab.isTop)
+            let emojiTab = {active with displayInfo={active.displayInfo with text="*👍❤️ - Notes";activeIndicator="Off"}}
+            use emojiTitle = (emojiTab :> ISprite).image.bitmap
+            let longTitle = {emojiTab with displayInfo={emojiTab.displayInfo with text=String.replicate 20 "Text👩🏽‍💻"}}
+            check longTitle.titleCut "A clipped title with joined emoji needs its tooltip"
+            use clippedTitle = (longTitle :> ISprite).image.bitmap
+            check (clippedTitle.Size=emojiTitle.Size) "A long emoji title changed the tab bounds"
+            let titleRect = Rect(emojiTab.textLocation,emojiTab.textSize).Rectangle
+            let titleInk = seq { for x in titleRect.Left..titleRect.Right-1 do
+                                     for y in 0..emojiTitle.Height-1 do yield emojiTitle.GetPixel(x,y) }
+            check (titleInk |> Seq.exists(fun c -> int c.R-int c.B>100 && int c.G>120)) "The thumbs-up in the title lost its colour"
+            check (titleInk |> Seq.exists(fun c -> int c.R-int c.G>100)) "The heart in the title lost its colour"
+            for dock in [TabDockTop;TabDockBottom;TabDockLeft;TabDockRight] do
+                let vertical = dock=TabDockLeft || dock=TabDockRight
+                let near = dock=TabDockTop || dock=TabDockLeft
+                let sample style =
+                    let tab = {active with dock=dock; onlyIcon=true; size=Sz(w/2,h)
+                                           displayInfo={active.displayInfo with activeIndicator=style}}
+                    (tab :> ISprite).image.bitmap
+                use plain = sample "Off"
+                let atEdge (image:Bitmap) outer gap =
+                    let offset = if outer=near then gap else (if vertical then image.Width else image.Height)-1-gap
+                    let x,y = if vertical then offset,image.Height/2 else image.Width/2,offset
+                    image.GetPixel(x,y)<>plain.GetPixel(x,y)
+                for style in ["Edge";"Bar";"Outline"] do
+                    use image = sample style
+                    let innerBar = (style="Bar" || style="Edge") && dock<>TabDockBottom
+                    let innerMark = innerBar || (style="Outline" && dock=TabDockBottom)
+                    let gap = if style="Bar" then Dpi.scale 2 else 0
+                    if style="Bar" then
+                        check (not (atEdge image (not innerBar) 0)) "The short bar touches the tab edge"
+                    check (atEdge image true gap=(not innerMark) && atEdge image false gap=innerMark)
+                          (sprintf "Wrong edge for %s on %A at %d DPI" style dock dpi)
+                if dock=TabDockTop then
+                    use bar = sample "Bar"
+                    let y = bar.Height-2-Dpi.scale 2
+                    let width = [0..bar.Width-1] |> List.filter(fun x -> bar.GetPixel(x,y)<>plain.GetPixel(x,y)) |> List.length
+                    check (abs(width-Dpi.scale 20)<=1) "Short bar width should follow DPI"
+                use side = sample "Side"
+                let changed x y = side.GetPixel(x,y)<>plain.GetPixel(x,y)
+                let middle = side.Height/2
+                let column = Dpi.scale 3
+                let rows = [0..side.Height-1] |> List.filter(changed column)
+                check (changed column middle && abs(rows.Length-Dpi.scale 16)<=2)
+                      (sprintf "Side bar should be centered on the left on %A at %d DPI" dock dpi)
+                check (not (changed 0 middle) && not (changed (Dpi.scale 6) middle)) "Side bar should leave an inset and clear the icon"
+            // A maximized window flips the corners down, but the row is still docked at the top.
+            let inside style =
+                { joined with direction=TabDown; dock=TabDockTop
+                              tabs=Map2(List2([1,{info "Desktop" with activeIndicator=style; colorStyle="Fill"}
+                                               2,info "Local"])) }
+            let position,firstTab = (inside "Edge").tabSprites.list |> List.find(fun (_,tab) -> tab.isTop)
+            let mid = position.x+firstTab.size.width/2
+            use baseline = (inside "Off").render.bitmap
+            for style in ["Edge";"Bar"] do
+                use row = (inside style).render.bitmap
+                let changed y = row.GetPixel(mid,y)<>baseline.GetPixel(mid,y)
+                let gap = if style="Bar" then Dpi.scale 2 else 0
+                for y in position.y..position.y+gap-1 do
+                    check (not (changed y)) "Maximized short bar lost its gap"
+                check (changed (position.y+gap+1) && not (changed (row.Height-2))) (sprintf "Maximized %s indicator is not at the top at %d DPI" style dpi)
+                if style="Edge" then
+                    let solid = row.GetPixel(mid,position.y+1)
+                    for y in position.y..position.y+Dpi.scale 2-1 do
+                        check (row.GetPixel(mid,y)=solid && solid.A=255uy)
+                              (sprintf "Active edge has a seam at row %d, %d DPI: %A vs %A" y dpi (row.GetPixel(mid,y)) solid)
+                    check (not (changed (position.y+Dpi.scale 2))) "The active edge bleeds past its thickness"
+            for direction in [TabUp;TabDown] do
+                let folder style =
+                    let strip = inside style
+                    {strip with direction=direction; appearance={strip.appearance with tabStyle=FolderTabs}}
+                use plain = (folder "Off").render.bitmap
+                use edge = (folder "Edge").render.bitmap
+                let point,tab = (folder "Edge").tabSprites.list |> List.find(fun (_,tab) -> tab.isTop)
+                use outlined = (folder "Outline").render.bitmap
+                let lastColumn = point.x+tab.size.width-1
+                let middle = point.y+tab.size.height/2
+                check (TextContrast.ratio (outlined.GetPixel(lastColumn,middle)) (plain.GetPixel(lastColumn,middle)) >= 2.0)
+                      (sprintf "Folder right outline clipped beside the next tab at %d DPI (%A)" dpi direction)
+                let center = point.x+tab.size.width/2
+                let marked y = edge.GetPixel(center,y)<>plain.GetPixel(center,y)
+                check (marked point.y=(direction=TabDown) && marked (point.y+tab.size.height-1)=(direction=TabUp))
+                      (sprintf "Folder long bar missed the straight edge for %A at %d DPI" direction dpi)
+            for direction in [TabUp;TabDown] do
+                let render style = {inside style with direction=direction}.render.bitmap
+                use outline = render "Outline"
+                use plain = render "Off"
+                let stroke y = outline.GetPixel(mid,y)<>plain.GetPixel(mid,y)
+                check (stroke position.y=(direction=TabUp) && stroke (position.y+firstTab.size.height-1)=(direction=TabDown))
+                      (sprintf "Outline closed the straight edge for %A at %d DPI" direction dpi)
+                let endY = if direction=TabUp then firstTab.size.height-1 else 0
+                let cornerY = if direction=TabUp then 0 else firstTab.size.height-1
+                for left,right in [true,false; false,true; true,true; false,false] do
+                    let tab = {firstTab with direction=direction; roundLeft=left; roundRight=right
+                                             displayInfo={firstTab.displayInfo with activeIndicator="Outline"}}
+                    use pixels = (tab :> ISprite).image.bitmap
+                    for x,rounded in [0,left; pixels.Width-1,right] do
+                        let corner = pixels.GetPixel(x,cornerY)
+                        check ((if rounded then corner.A=0uy else corner.A=255uy))
+                              (sprintf "Wrong corner coverage at %d,%d for %A at %d DPI" x cornerY direction dpi)
+                        let side = pixels.GetPixel(x,pixels.Height/2)
+                        let last = pixels.GetPixel(x,endY)
+                        check (side<>tab.fillColor && last=side)
+                              (sprintf "Outline stops before the open edge at %d,%d for %A at %d DPI" x endY direction dpi)
+            for background in [Color.Black; Color.White] do
+                let tab = {active with displayInfo={active.displayInfo with activeIndicator="Outline"; bgColor=Some background}}
+                use pixels = (tab :> ISprite).image.bitmap
+                let center = pixels.Width/2
+                let contrast = TextContrast.ratio (pixels.GetPixel(center,0)) tab.fillColor
+                check (contrast>=2.0 && (System.Windows.Forms.SystemInformation.HighContrast || contrast<4.5) &&
+                       pixels.GetPixel(center,1).ToArgb()=tab.fillColor.ToArgb())
+                      "The outline should be a subtle single physical pixel at every scale"
+                let middle = {tab with roundLeft=false; roundRight=false}
+                use outlined = (middle :> ISprite).image.bitmap
+                for x in [0;outlined.Width-1] do
+                    let side = outlined.GetPixel(x,outlined.Height/2)
+                    check (TextContrast.ratio side middle.fillColor>contrast || System.Windows.Forms.SystemInformation.HighContrast)
+                          "The divider between tabs should stand out more than the outer frame"
+            use glyph = (GroupIconFile.load (EmojiChoice.prefix+"好")).Value
+            use emoji = (GroupIconFile.load (EmojiChoice.prefix+"🚀")).Value
+            check (GroupIconFile.isGlyph glyph && not (GroupIconFile.isGlyph emoji)) "Colour emoji and title glyphs were confused"
+            for background in [Color.Black;Color.White] do
+                let tab = {active with displayInfo={active.displayInfo with icon=glyph; bgColor=Some background}}
+                let sprite = (tab :> ISprite).children.list |> List.pick(fun (_,child) ->
+                    match child with :? IconSprite as icon -> Some icon | _ -> None)
+                use pixels = (sprite :> ISprite).image.bitmap
+                let ink = [for y in 0..pixels.Height-1 do for x in 0..pixels.Width-1 do yield pixels.GetPixel(x,y)] |> List.maxBy(fun pixel -> pixel.A)
+                check (ink.A>0uy && TextContrast.ratio ink background>=4.5) "Text icon disappeared on a custom tab background"
+            let floatingIcon indicator =
+                let tab = {active with appearance={active.appearance with tabStyle=FloatingTabs}
+                                       displayInfo={active.displayInfo with activeIndicator=indicator}}
+                (tab :> ISprite).image.bitmap
+            use noMark = floatingIcon "Off"
+            use noOutline = floatingIcon "Outline"
+            for y in 0..noMark.Height-1 do
+                for x in 0..noMark.Width-1 do
+                    check (noMark.GetPixel(x,y)=noOutline.GetPixel(x,y)) "Floating tabs should omit the active outline"
+            for pinned in [false;true] do
+                let tab = {active with displayInfo={active.displayInfo with activeIndicator="Side";isPinned=pinned}}
+                let hovered = {tab with hover=Some TabBackground}
+                let plain = {hovered with displayInfo={hovered.displayInfo with activeIndicator="Off"}}
+                check (hovered.showCloseButton=plain.showCloseButton && tab.textSize=plain.textSize)
+                      "The side bar should not occupy the close button or title"
+                use marked = (hovered :> ISprite).image.bitmap
+                use normal = (plain :> ISprite).image.bitmap
+                check (marked.GetPixel(Dpi.scale 3,h/2)<>normal.GetPixel(Dpi.scale 3,h/2))
+                      "The side bar disappeared on hover"
             let floating = {full with appearance={full.appearance with tabStyle=FloatingTabs}; hover=Some(1,TabNew)}
             let add = floating.sprite.children.list |> List.pick(fun (_,child) ->
                 match child with :? AddButtonSprite as add -> Some add | _ -> None)
@@ -566,7 +713,7 @@ let main () =
     for h in [12;18;26] do
         use font = TabMetrics.font h FontStyle.Regular
         check (font.Height <= max h (SystemFonts.MenuFont.Height)) (sprintf "Text line does not fit a %dpx tab" h)
-        let info text : TabDisplayInfo = { tint=None; colorStyle="Stripe"; numberBadge=None; bgColor=None; text=text; icon=SystemIcons.Application; textFont=font; textBrush=Brushes.Black; splitTrail=None; isPinned=false; closeButton="ActiveAndHover" }
+        let info text : TabDisplayInfo = { tint=None; colorStyle="Stripe"; numberBadge=None; bgColor=None; text=text; icon=SystemIcons.Application; textFont=font; textBrush=Brushes.Black; splitTrail=None; isPinned=false; activeIndicator="Off"; closeButton="ActiveAndHover" }
         let strip = { ts with appearance={ appearance with tabHeight=h }; size=Sz(420,h+1)
                               tabs=Map2(List2([1,info "Active tab"; 2,info "Another window"])) }
         for _,tab in strip.sprite.children.list do
@@ -578,7 +725,7 @@ let main () =
     // edge; a stripe leaves the bar as it was, so its icons need none.
     do
         let rims style =
-            let info : TabDisplayInfo = { tint=Some Color.Red; colorStyle=style; numberBadge=None; bgColor=None; text="Tab"; icon=SystemIcons.Application; textFont=SystemFonts.MenuFont; textBrush=Brushes.White; splitTrail=None; isPinned=false; closeButton="ActiveAndHover" }
+            let info : TabDisplayInfo = { tint=Some Color.Red; colorStyle=style; numberBadge=None; bgColor=None; text="Tab"; icon=SystemIcons.Application; textFont=SystemFonts.MenuFont; textBrush=Brushes.White; splitTrail=None; isPinned=false; activeIndicator="Off"; closeButton="ActiveAndHover" }
             let strip = { ts with size=Sz(420,28); tabs=Map2(List2([1,info; 2,info])) }
             strip.sprite.children.list |> List.collect(fun (_,tab) ->
                 tab.children.list |> List.choose(fun (_,child) -> match child with :? IconSprite as icon -> Some icon.rim | _ -> None))
@@ -599,7 +746,7 @@ let main () =
         let handle = square.GetHicon()
         try
             use icon = Icon.FromHandle(handle)
-            let sprite : IconSprite = { icon=icon; size=Sz(16,16); opacity=1.0f; rim=true }
+            let sprite : IconSprite = { glyphColor=Color.Empty; icon=icon; size=Sz(16,16); opacity=1.0f; rim=true }
             use edged = (sprite :> ISprite).image.bitmap
             let pad = sprite.padding
             check (pad>0 && edged.Width=16+2*pad) "An edged icon has no room for its edge"

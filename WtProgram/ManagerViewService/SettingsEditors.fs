@@ -159,11 +159,15 @@ module SettingsCaret =
     extern bool private GetCaretPos(POINT& point)
     [<System.Runtime.InteropServices.DllImport("user32.dll")>]
     extern bool private SetCaretPos(int x, int y)
-    let restart (text:TextBoxBase) =
+    let position (text:TextBoxBase) =
         let mutable point = POINT()
-        if text.Focused && text.IsHandleCreated && GetCaretPos(&point) then
+        if text.Focused && text.IsHandleCreated && GetCaretPos(&point) then Some point else None
+    let restart text =
+        match position text with
+        | Some point ->
             SetCaretPos(point.X+1,point.Y) |> ignore
             SetCaretPos(point.X,point.Y) |> ignore
+        | None -> ()
 
 type SettingsInputFrame() as this =
     inherit Panel()

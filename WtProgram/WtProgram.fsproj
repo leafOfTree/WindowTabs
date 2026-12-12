@@ -81,7 +81,6 @@
     <Compile Include="Shared\Serialize.fs" />
     <Compile Include="Shared\Win32Menu.fs" />
     <Compile Include="Shared\Services.fs" />
-    <Compile Include="Shared\TabIcons.fs" />
     <Compile Include="Shared\NumberShortcutRules.fs" />
     <Compile Include="Shared\ShortcutRules.fs" />
     <Compile Include="Shared\AppGroupingRules.fs" />
@@ -91,6 +90,7 @@
     <Compile Include="Shared\ThemeService.fs" />
     <Compile Include="Shared\AppearanceEditing.fs" />
     <Compile Include="Shared\SettingsColors.fs" />
+    <Compile Include="Shared\TabIcons.fs" />
     <Compile Include="Shared\GestureGlyph.fs" />
     <Compile Include="Shared\ThemedMenu.fs" />
     <Compile Include="Shared\AnimationWindow.fs" />
@@ -135,6 +135,8 @@
     <Compile Include="ManagerViewService\SettingsEditors.fs" />
     <Compile Include="ManagerViewService\SettingsPage.fs" />
     <Compile Include="ManagerViewService\SettingsUi.fs" />
+    <Compile Include="ManagerViewService\EmojiCatalog.fs" />
+    <Compile Include="ManagerViewService\EmojiPicker.fs" />
     <Compile Include="ManagerViewService\SettingsAlert.fs" />
     <Compile Include="ManagerViewService\ColorPickerWindow.fs" />
     <Compile Include="ManagerViewService\SettingsTreeList.fs" />
@@ -170,6 +172,7 @@
 
   <ItemGroup>
     <!-- Loaded by file name (GetManifestResourceStream "Bemo.ico"), so keep the bare names. -->
+    <EmbeddedResource Include="Resources\EmojiCatalog.txt" LogicalName="EmojiCatalog.txt" />
     <EmbeddedResource Include="Resources\*.ico" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>
 

@@ -270,6 +270,27 @@ let main() =
             pumpUntil "Runtime group did not answer its membership request" (fun () -> result.IsSome || group.isExited)
             result |> Option.defaultValue []
         let groupOf hwnd = Services.desktop.groups.list |> List.tryFind(fun group -> group.windows.contains((=)hwnd))
+        do
+            use probe = new Form(Text="Workspace ungrouped probe")
+            probe.Show()
+            let hwnd = probe.Handle
+            twinHandles.Value <- [hwnd]
+            program.updateChangedWindows([|hwnd|])
+            pumpUntil "The tabbable workspace probe was not grouped" (fun () -> (groupOf hwnd).IsSome)
+            let ws = Workspace(name="Ungrouped probe")
+            let saved = WorkspaceGroup(name="Probe",independent=true,placement=OS().windowFromHwnd(hwnd).placement)
+            saved.addWindow(WorkspaceWindow(name="probe",title=probe.Text,processPath=path,zorder=0,matchType=WorkspaceWindowTitleMatchType.ExactMatch))
+            ws.addGroup(saved)
+            let model = WorkspaceModel()
+            model.addWorkspace(ws)
+            check ((model.restoreNamed(ws.name)).Value.restored=1) "The ungrouped workspace probe did not restore"
+            pumpUntil "The restored window stayed in its previous group" (fun () -> (groupOf hwnd).IsNone)
+            program.updateAppWindows()
+            program.updateChangedWindows([|hwnd|])
+            check ((groupOf hwnd).IsNone) "Discovery regrouped a restored ungrouped window"
+            saved.independent <- false
+            check ((model.restoreNamed(ws.name)).Value.restored=1 && not (WorkspaceUngrouped.contains hwnd)) "Restoring a grouped window kept its discovery exclusion"
+            twinHandles.Value <- []
         for form in [keptA;keptB;apart] do form.Show()
         program.refresh()
         pumpUntil "Windows grouped before a restart were not put back together" (fun () ->

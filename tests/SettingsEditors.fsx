@@ -46,6 +46,7 @@ let mutable preferences = {
 let settingValues = Collections.Generic.Dictionary<string,obj>(dict ["tabPosition",box "Horizontal";"tabColumnWidth",box SettingsCatalog.columnWidthDefault;"appTabColors",box(Map.empty<string,string>);"tabColorMode",box "Off";"tabColorStyle",box "Stripe";"numberLeaderKeys",box "123456789";"numberHotKeyModifier",box "Ctrl";"disabledNumberShortcutPaths",box(Set2<string>());"enabledNumberShortcutPaths",box(Set2<string>())])
 do settingValues.["appGroupingRules"] <- box ([] : AppGroupingRule list)
 do settingValues.["tabAddButton"] <- box (SettingsCatalog.choiceDefault "tabAddButton")
+do settingValues.["activeTabIndicator"] <- box "Edge"
 do settingValues.["tabCloseButton"] <- box "ActiveAndHover"
 do settingValues.["tabTextWeight"] <- box "Active"
 do settingValues.["appGroupingTargets"] <- box ([] : AppGroupingTarget list)
@@ -515,6 +516,7 @@ let main() =
         member _.tabAppearanceInfo = ThemeService.currentAppearance()
         member _.setHotKey key value = (if value<>rejected then hotKeys.[key] <- value); value<>rejected
         // Shortcuts the test never set, such as the unbound split-view keys, read as none.
+        member self.tabMenuState path = TabMenuState.read self Services.filter path
         member _.getHotKey key = match hotKeys.TryGetValue key with | true,value -> value | _ -> 0
         member _.newTab _ = ()
         member _.activateWindow _ = ()
@@ -527,6 +529,7 @@ let main() =
         member _.saveWorkspace() = ()
         member _.restoreWorkspace() = ()
         member _.restoreWorkspaceNamed _ = ()
+        member _.moveTabTargets _ = []
         member _.detachTab _ = ()
         member _.editGroups _ = ()
         member _.windowShortcuts() = windowKeys.Value

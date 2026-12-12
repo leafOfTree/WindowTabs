@@ -123,6 +123,7 @@ and
     [<DefaultValue>] val mutable workspace : Workspace
     let mutable _windows  = System.Collections.Generic.List<Dynamic>()
     let removedEvent = Event<_>()
+    member val independent = false with get,set
     member val tabLayout : GroupTabLayout option = None with get,set
     member val split : SavedSplit option = None with get,set
 
@@ -156,6 +157,7 @@ and
         let placementObj = WorkspaceData.writePlacement this.placement
         let windowObjects = this.children.map <| fun child -> child?serialize()
         let groupObj = JObject()
+        if this.independent then groupObj.setBool("independent",true)
         groupObj.setString("name", this.name)
         groupObj.setObject("placement", placementObj)
         groupObj.setObjectArray("windows", windowObjects)
@@ -167,6 +169,7 @@ and
         let group = WorkspaceGroup(
             name = obj.getString("name").Value,
             placement = WorkspaceData.placement (obj.getObject("placement").Value))
+        group.independent <- obj.["independent"] <> null && obj.["independent"].Type=JTokenType.Boolean && obj.getBool("independent")=Some true
         obj.getObjectArray("windows").Value.map(WorkspaceWindow.deserialize).iter(group.addWindow)
         match obj.["tabLayout"] with
         | :? JObject as layout -> group.tabLayout <- Some(WorkspaceData.tabLayout layout)
@@ -534,9 +537,14 @@ type WorkspaceModel() as this =
 
     /// The groups as they are. Their tab layouts and splits are read on their own threads
     /// unless `fromCache`, which takes what was last read, for a save that cannot wait.
-    member private this.createWorkspace(fromCache:bool, complete:Workspace -> unit) =
+    member private this.createWorkspace(fromCache:bool, includeIndependent:bool, complete:Workspace -> unit) =
         let zorder = os.windowZorders
-        let groups = Services.desktop.groups.where(fun group -> not group.windows.isEmpty).enumerate.map <| fun (i, group) ->
+        let capture hwnd z =
+            let window = os.windowFromHwnd(hwnd)
+            WorkspaceWindow(name=window.pid.exeName,title=window.text,processPath=window.pid.processPath,
+                            zorder=z,matchType=WorkspaceWindowTitleMatchType.ExactMatch)
+        let desktopGroups = Services.desktop.groups
+        let groups = desktopGroups.where(fun group -> not group.windows.isEmpty).enumerate.map <| fun (i, group) ->
             let windowsInZorder = group.windows.sortBy(zorder.find)
             let innerZorder = Map2(windowsInZorder.enumerate.map(fun(innerZorder, hwnd) -> hwnd, innerZorder))
             let wsGroup = WorkspaceGroup(
@@ -546,14 +554,7 @@ type WorkspaceModel() as this =
                     os.windowFromHwnd(hwnd).placement)
             )
             group.windows.enumerate.iter <| fun (j, hwnd) ->
-                let window = os.windowFromHwnd(hwnd)
-                let ww = WorkspaceWindow()
-                ww.name <- window.pid.exeName
-                ww.title <- window.text
-                ww.processPath <- window.pid.processPath
-                ww.zorder <- innerZorder.find(hwnd)
-                ww.matchType <- WorkspaceWindowTitleMatchType.ExactMatch
-                wsGroup.addWindow(ww)
+                wsGroup.addWindow(capture hwnd (innerZorder.find(hwnd)))
             // The split names its windows by their place in the list just saved.
             let indexOf = Map2(group.windows.enumerate.map(fun (j,hwnd) -> hwnd,j))
             let toSaved (parked:bool,frame:Rect,panes:(IntPtr * SavedPane) list) =
@@ -565,8 +566,24 @@ type WorkspaceModel() as this =
             name = this.newWorkspaceName()
         )
 
+        let independent =
+            if includeIndependent then
+                let grouped = desktopGroups.collect(fun group -> group.windows).list |> Set.ofList
+                Services.program.appWindows.list |> List.choose(fun hwnd ->
+                    if grouped.Contains hwnd then None
+                    else
+                        try
+                            let window = capture hwnd 0
+                            let saved = WorkspaceGroup(name=window.name,placement=os.windowFromHwnd(hwnd).placement,independent=true)
+                            saved.addWindow(window)
+                            Some saved
+                        with _ -> None)
+            else []
+        let finish ws =
+            independent |> List.iter(fun group -> (ws:Workspace).addGroup(group))
+            complete ws
         let mutable remaining = groups.count
-        if remaining=0 then complete ws
+        if remaining=0 then finish ws
         elif fromCache then
             groups.iter(fun (info,saved,toSaved) ->
                 match layouts.TryGetValue info.group.groupToken with
@@ -575,7 +592,7 @@ type WorkspaceModel() as this =
                     saved.split <- split |> Option.bind toSaved
                 | _ -> ()
                 ws.addGroup(saved))
-            complete ws
+            finish ws
         else
             // Group STAs read their own layout; saving never blocks them from reading settings.
             groups.iter(fun (info,saved,toSaved) ->
@@ -587,7 +604,7 @@ type WorkspaceModel() as this =
                     remaining <- remaining-1
                     if remaining=0 then
                         groups.iter(fun (_,group,_) -> ws.addGroup(group))
-                        complete ws))
+                        finish ws))
 
     /// Restores saved groups of windows; a group already restored into (by an earlier try)
     /// takes the windows found now.
@@ -621,14 +638,15 @@ type WorkspaceModel() as this =
                                 // Kept on screen by its visible frame: the window frame sticks out of the
                                 // work area by its invisible border, which pulled every edge window in.
                                 window.setPlacement(WorkspaceData.fitPlacementOf monitors window.bounds window.visibleBounds (groupInfo?placement))
-                                if destination.IsNone then
+                                if destination.IsNone && not (groupInfo :?> WorkspaceGroup).independent then
                                     let next = Services.desktop.createGroup(Services.settings.getValue("combineIconsInTaskbar").cast<bool>())
                                     (groupInfo :?> WorkspaceGroup).tabLayout |> Option.iter(fun layout ->
                                         (next :?> GroupInfo).invokeGroup(fun () -> (next :?> GroupInfo).group.applyTabLayout(layout)))
                                     destination <- Some next
                                     used.Add(groupInfo,next)
+                                if (groupInfo :?> WorkspaceGroup).independent then WorkspaceUngrouped.mark hwnd
                                 owners.tryFind(hwnd).iter(fun owner -> owner.removeWindow(hwnd))
-                                destination.Value.addWindow(hwnd,false)
+                                destination |> Option.iter(fun group -> group.addWindow(hwnd,false))
                                 successful.Add(saved,hwnd)
                                 restored <- restored+1
                                 restoredWindows.Add(WorkspaceRestore.describe saved)
@@ -691,7 +709,7 @@ type WorkspaceModel() as this =
         if not readOnly && not creating then
             creating <- true
             try
-                this.createWorkspace(false,fun ws ->
+                this.createWorkspace(false,unbox (Services.settings.getValue "workspaceIncludeIndependent"),fun ws ->
                     creating <- false
                     if not readOnly then
                         this.addWorkspace(ws)
@@ -741,10 +759,10 @@ type WorkspaceModel() as this =
     static member sameJson (saved:JToken) (current:JToken) =
         not (isNull saved) && saved.ToString(Formatting.None)=current.ToString(Formatting.None)
 
-    member this.saveSession() = this.createWorkspace(false,this.writeSession)
+    member this.saveSession() = this.createWorkspace(false,false,this.writeSession)
 
     /// Written at once from the layouts last read, for an exit that cannot wait on the groups.
-    member this.saveSessionNow() = this.createWorkspace(true,this.writeSession)
+    member this.saveSessionNow() = this.createWorkspace(true,false,this.writeSession)
 
     member this.loadSession() =
         match Services.settings.root.["session"] with

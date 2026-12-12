@@ -615,22 +615,35 @@ module Strings =
                             th="ถังรีไซเคิล";
                             uk="Кошик";
                             ja="ごみ箱"; ar="سلة المحذوفات"; ko="휴지통" }
-        let commonTabIcons = { en="Common icons"; zh="常用图标"; zhHant="常用圖示";
-                               es="Iconos habituales";
-                               fr="Icônes courantes";
-                               de="Häufig verwendete Symbole";
-                               pt="Ícones comuns";
-                               it="Icone comuni";
-                               ru="Часто используемые значки";
-                               hi="सामान्य आइकन";
-                               id="Ikon umum";
-                               vi="Biểu tượng thường dùng";
-                               tr="Sık kullanılan simgeler";
-                               pl="Popularne ikony";
-                               nl="Veelgebruikte pictogrammen";
-                               th="ไอคอนที่ใช้บ่อย";
-                               uk="Часто вживані піктограми";
-                               ja="よく使うアイコン"; ar="أيقونات شائعة"; ko="일반 아이콘" }
+        let setTabIcon = { Localization.literal "Set tab icon" with zh="设置标签图标"; zhHant="設定分頁圖示" } // TODO(l10n)
+        let setTaskbarIcon = { Localization.literal "Set taskbar icon" with zh="设置任务栏图标"; zhHant="設定工作列圖示" } // TODO(l10n)
+        let chooseEmoji = { Localization.literal "Choose emoji or text…" with zh="选择表情或文字…"; zhHant="選擇表情或文字…" } // TODO(l10n)
+        let searchEmoji = { Localization.literal "Search emoji" with zh="搜索表情"; zhHant="搜尋表情" } // TODO(l10n)
+        let emojiLoading = { Localization.literal "Loading emoji…" with zh="正在加载表情…"; zhHant="正在載入表情…" } // TODO(l10n)
+        let emojiUnavailable = { Localization.literal "Couldn’t load emoji. Try the Common tab." with zh="无法加载表情，请切换到「常用」。"; zhHant="無法載入表情，請切換至「常用」。" } // TODO(l10n)
+        let emojiEmpty = { Localization.literal "No matching emoji" with zh="没有匹配的表情"; zhHant="沒有符合的表情" } // TODO(l10n)
+        let emojiCategories = [| // TODO(l10n)
+            { Localization.literal "Common" with zh="常用"; zhHant="常用" }
+            { Localization.literal "Smileys & emotion" with zh="表情与情感"; zhHant="表情與情感" }
+            { Localization.literal "People & actions" with zh="人物与动作"; zhHant="人物與動作" }
+            { Localization.literal "Animals & nature" with zh="动物与自然"; zhHant="動物與自然" }
+            { Localization.literal "Food & drink" with zh="食物与饮品"; zhHant="食物與飲品" }
+            { Localization.literal "Travel & places" with zh="旅行与地点"; zhHant="旅行與地點" }
+            { Localization.literal "Activities & objects" with zh="活动与物品"; zhHant="活動與物品" }
+            { Localization.literal "Symbols & flags" with zh="符号与旗帜"; zhHant="符號與旗幟" }
+        |]
+        let emojiResults = { Localization.literal "Search results" with zh="搜索结果"; zhHant="搜尋結果" } // TODO(l10n)
+        let emojiTones = [| // TODO(l10n)
+            { Localization.literal "Default skin tone" with zh="默认肤色"; zhHant="預設膚色" }
+            { Localization.literal "Light skin tone" with zh="浅色肤色"; zhHant="淺色膚色" }
+            { Localization.literal "Medium-light skin tone" with zh="中浅肤色"; zhHant="中淺膚色" }
+            { Localization.literal "Medium skin tone" with zh="中等肤色"; zhHant="中等膚色" }
+            { Localization.literal "Medium-dark skin tone" with zh="中深肤色"; zhHant="中深膚色" }
+            { Localization.literal "Dark skin tone" with zh="深色肤色"; zhHant="深色膚色" }
+        |]
+        let systemEmojiHint = { Localization.literal "Press Win + . to choose a Windows emoji." with zh="按 Win + .（句号）选择系统表情。"; zhHant="按 Win + .（句點）選擇系統表情。" } // TODO(l10n)
+        let customIconInput = { Localization.literal "Paste an emoji or type text" with zh="粘贴表情或输入文字"; zhHant="貼上表情或輸入文字" } // TODO(l10n)
+        let noIconChoices = { Localization.literal "No icons available" with zh="暂无图标"; zhHant="暫無圖示" } // TODO(l10n)
         let iconStar = { en="Star"; zh="星标"; zhHant="星形";
                          es="Estrella";
                          fr="Étoile";
@@ -2100,7 +2113,7 @@ module Strings =
                       th="ปิด";
                       uk="Закрити";
                       ja="閉じる"; ar="إغلاق"; ko="닫기" }
-        let closeOthers = { en="Close others"; zh="关闭其他"; zhHant="關閉其他";
+        let closeOthers = { en="Close other tabs"; zh="关闭其他标签"; zhHant="關閉其他分頁"; // TODO(l10n)
                             es="Cerrar las demás";
                             fr="Fermer les autres";
                             de="Andere schließen";
@@ -2164,7 +2177,7 @@ module Strings =
                                th=sprintf "ปิดแท็บทั้งหมดของ %s" exe;
                                uk=sprintf "Закрити всі вкладки програми «%s»" exe;
                                ja=sprintf "「%s」のタブをすべて閉じる" exe; ar=sprintf "إغلاق جميع علامات تبويب «%s»" exe; ko=sprintf "‘%s’ 탭 모두 닫기" exe }
-        let closeAll = { en="Close all"; zh="关闭全部"; zhHant="全部關閉";
+        let closeAll = { en="Close all tabs"; zh="关闭全部标签"; zhHant="關閉所有分頁"; // TODO(l10n)
                          es="Cerrar todas";
                          fr="Tout fermer";
                          de="Alle schließen";
@@ -4633,8 +4646,6 @@ module Strings =
                                    th="จดจำสีแท็บสำหรับกลุ่มนี้";
                                    uk="Запам’ятати колір вкладки для цієї групи";
                                    ja="このグループの色を記憶"; ar="تذكّر اللون لهذه المجموعة"; ko="이 그룹의 색 기억" }
-        /// Named for how they look: every colour is deep enough for white text, so the light hues
-        /// show as their deep versions (mustard, not yellow).
         let tabColorNames = [|
             { en="Grey";zh="灰色";zhHant="灰色"; es="Gris"; fr="Gris"; de="Grau"; pt="Cinza"; it="Grigio"; ru="Серый"; hi="धूसर"; id="Abu-abu"; vi="Xám"; tr="Gri"; pl="Szary"; nl="Grijs"; th="เทา"; uk="Сірий"; ja="グレー";ar="رمادي"; ko="회색" }; { en="Blue";zh="蓝色";zhHant="藍色"; es="Azul"; fr="Bleu"; de="Blau"; pt="Azul"; it="Blu"; ru="Синий"; hi="नीला"; id="Biru"; vi="Xanh dương"; tr="Mavi"; pl="Niebieski"; nl="Blauw"; th="น้ำเงิน"; uk="Синій"; ja="青";ar="أزرق"; ko="파랑" }
             { en="Red";zh="红色";zhHant="紅色"; es="Rojo"; fr="Rouge"; de="Rot"; pt="Vermelho"; it="Rosso"; ru="Красный"; hi="लाल"; id="Merah"; vi="Đỏ"; tr="Kırmızı"; pl="Czerwony"; nl="Rood"; th="แดง"; uk="Червоний"; ja="赤";ar="أحمر"; ko="빨강" }; { en="Mustard";zh="芥末黄";zhHant="芥末黃"; es="Amarillo mostaza"; fr="Jaune moutarde"; de="Senfgelb"; pt="Amarelo-mostarda"; it="Giallo senape"; ru="Горчичный"; hi="सरसों पीला"; id="Kuning mustard"; vi="Vàng mù tạt"; tr="Hardal sarısı"; pl="Musztardowy"; nl="Mosterdgeel"; th="เหลืองมัสตาร์ด"; uk="Гірчичний"; ja="マスタード";ar="خردلي"; ko="머스터드" }
@@ -4643,7 +4654,9 @@ module Strings =
             { en="Orange";zh="橙色";zhHant="橙色"; es="Naranja"; fr="Orange"; de="Orange"; pt="Laranja"; it="Arancione"; ru="Оранжевый"; hi="नारंगी"; id="Jingga"; vi="Cam"; tr="Turuncu"; pl="Pomarańczowy"; nl="Oranje"; th="ส้ม"; uk="Помаранчевий"; ja="オレンジ";ar="برتقالي"; ko="주황" }; { en="Violet";zh="堇紫";zhHant="藍紫色"; es="Violeta"; fr="Violet"; de="Violett"; pt="Violeta"; it="Violetto"; ru="Фиолетовый"; hi="नील-बैंगनी"; id="Violet"; vi="Tím violet"; tr="Menekşe moru"; pl="Fioletowy"; nl="Violet"; th="ม่วงไวโอเลต"; uk="Фіолетовий"; ja="バイオレット";ar="بنفسجي"; ko="바이올렛" }
             { en="Olive";zh="橄榄色";zhHant="橄欖綠"; es="Verde oliva"; fr="Vert olive"; de="Olivgrün"; pt="Verde-oliva"; it="Verde oliva"; ru="Оливковый"; hi="जैतूनी हरा"; id="Hijau zaitun"; vi="Xanh ô liu"; tr="Zeytin yeşili"; pl="Oliwkowy"; nl="Olijfgroen"; th="เขียวมะกอก"; uk="Оливковий"; ja="オリーブ";ar="زيتي"; ko="올리브" }; { en="Rose";zh="玫红色";zhHant="玫瑰色"; es="Rosa intenso"; fr="Rose soutenu"; de="Rosenrot"; pt="Rosa intenso"; it="Rosa intenso"; ru="Розово-красный"; hi="गहरा गुलाबी"; id="Merah mawar"; vi="Hồng đậm"; tr="Gül pembesi"; pl="Różany"; nl="Rozerood"; th="สีกุหลาบ"; uk="Трояндовий"; ja="ローズ";ar="وردي داكن"; ko="로즈" }
             { en="Moss";zh="苔绿";zhHant="苔蘚綠"; es="Verde musgo"; fr="Vert mousse"; de="Moosgrün"; pt="Verde-musgo"; it="Verde muschio"; ru="Цвет мха"; hi="काई हरा"; id="Hijau lumut"; vi="Xanh rêu"; tr="Yosun yeşili"; pl="Zieleń mchu"; nl="Mosgroen"; th="เขียวมอส"; uk="Мохово-зелений"; ja="モスグリーン";ar="طحلبي"; ko="모스 그린" }; { en="Navy";zh="藏青色";zhHant="海軍藍"; es="Azul marino"; fr="Bleu marine"; de="Marineblau"; pt="Azul-marinho"; it="Blu marino"; ru="Тёмно-синий"; hi="गहरा नीला"; id="Biru dongker"; vi="Xanh hải quân"; tr="Lacivert"; pl="Granatowy"; nl="Marineblauw"; th="กรมท่า"; uk="Темно-синій"; ja="ネイビー";ar="كحلي"; ko="남색" }
-            { en="Teal";zh="蓝绿色";zhHant="藍綠色"; es="Verde azulado"; fr="Bleu sarcelle"; de="Blaugrün"; pt="Verde-azulado"; it="Verde petrolio"; ru="Сине-зелёный"; hi="नीला-हरा"; id="Hijau kebiruan"; vi="Xanh mòng két"; tr="Ördekbaşı yeşili"; pl="Morski"; nl="Blauwgroen"; th="เขียวอมฟ้า"; uk="Синьо-зелений"; ja="ティール";ar="أزرق مخضر"; ko="청록" }; { en="Rust";zh="铁锈红";zhHant="鐵鏽紅"; es="Óxido"; fr="Rouille"; de="Rostrot"; pt="Ferrugem"; it="Ruggine"; ru="Ржаво-красный"; hi="जंग जैसा लाल"; id="Merah karat"; vi="Đỏ gỉ sắt"; tr="Pas rengi"; pl="Rdzawy"; nl="Roestbruin"; th="สีสนิม"; uk="Іржаво-червоний"; ja="赤錆色";ar="صدئي"; ko="적갈색" } |]
+            { en="Teal";zh="蓝绿色";zhHant="藍綠色"; es="Verde azulado"; fr="Bleu sarcelle"; de="Blaugrün"; pt="Verde-azulado"; it="Verde petrolio"; ru="Сине-зелёный"; hi="नीला-हरा"; id="Hijau kebiruan"; vi="Xanh mòng két"; tr="Ördekbaşı yeşili"; pl="Morski"; nl="Blauwgroen"; th="เขียวอมฟ้า"; uk="Синьо-зелений"; ja="ティール";ar="أزرق مخضر"; ko="청록" }; { en="Rust";zh="铁锈红";zhHant="鐵鏽紅"; es="Óxido"; fr="Rouille"; de="Rostrot"; pt="Ferrugem"; it="Ruggine"; ru="Ржаво-красный"; hi="जंग जैसा लाल"; id="Merah karat"; vi="Đỏ gỉ sắt"; tr="Pas rengi"; pl="Rdzawy"; nl="Roestbruin"; th="สีสนิม"; uk="Іржаво-червоний"; ja="赤錆色";ar="صدئي"; ko="적갈색" }
+            { en="Black";zh="黑色";zhHant="黑色";es="Negro";fr="Noir";de="Schwarz";pt="Preto";it="Nero";ru="Чёрный";hi="काला";id="Hitam";vi="Đen";tr="Siyah";pl="Czarny";nl="Zwart";th="ดำ";uk="Чорний";ja="黒";ar="أسود";ko="검정" }
+            { en="White";zh="白色";zhHant="白色";es="Blanco";fr="Blanc";de="Weiß";pt="Branco";it="Bianco";ru="Белый";hi="सफ़ेद";id="Putih";vi="Trắng";tr="Beyaz";pl="Biały";nl="Wit";th="ขาว";uk="Білий";ja="白";ar="أبيض";ko="흰색" } |]
         /// The sample text on each swatch in the tab colour menu, as a tab would show it.
         let tabColorSample = { en="Aa"; zh="Aa"; zhHant="Aa";
                                es="Aa";
@@ -5312,6 +5325,17 @@ module Strings =
                                       th="ความโปร่งใส โปร่งใส โปร่งแสง อัลฟา";
                                       uk="прозорість прозорий напівпрозорий альфа";
                                       ja="透明度 透明 半透明"; ar="شفافية شفاف"; ko="투명도 투명 반투명" } }
+        // TODO(l10n)
+        let activeTabIndicator =
+            { caption={ Localization.literal "Active tab indicator" with zh="激活标签指示器"; zhHant="作用中分頁指示器" }
+              description={ Localization.literal "Choose how to highlight the active tab." with zh="选择当前标签的高亮方式。"; zhHant="選擇目前分頁的醒目提示方式。" }
+              keywords={ Localization.literal "selected tab highlight" with zh="当前标签 高亮"; zhHant="目前分頁 醒目提示" } }
+        let indicatorStyles = [
+            { Localization.literal "Long bar" with zh="长条"; zhHant="長條" }
+            { Localization.literal "Short bar" with zh="短条"; zhHant="短條" }
+            { Localization.literal "Side bar" with zh="侧边条"; zhHant="側邊條" }
+            { Localization.literal "Outline" with zh="描边"; zhHant="外框" }
+            { Localization.literal "Off" with zh="关闭"; zhHant="關閉" } ]
         let tabTextBold = { caption={ en="Bold tab text"; zh="标签文字加粗"; zhHant="分頁文字使用粗體";
                                       es="Texto de las pestañas en negrita";
                                       fr="Texte des onglets en gras";
@@ -12771,6 +12795,9 @@ module Strings =
                                    ja="スキャンに失敗しました: " + details; ar="فشل الفحص: " + details; ko="스캔 실패: " + details }
 
     module Workspaces =
+        let independentWindows = { Localization.literal "Ungrouped windows" with zh="独立窗口"; zhHant="獨立視窗" } // TODO(l10n)
+        let includeIndependent = { Localization.literal "Include ungrouped" with zh="包含独立窗口"; zhHant="包含獨立視窗" } // TODO(l10n)
+        let independentDescription = { Localization.literal "Save the positions of windows outside tab groups." with zh="保存未加入分组的窗口位置。"; zhHant="儲存未加入群組的視窗位置。" } // TODO(l10n)
         /// The page's two parts: the groups as they are, to rearrange, over the saved workspaces.
         let groupsNow = { en="Groups now"; zh="当前分组"; zhHant="目前群組";
                           es="Grupos actuales";

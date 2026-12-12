@@ -36,7 +36,7 @@ let run (measure:string -> int -> (int -> unit) -> JObject) iterations =
                     let tab = Tab(IntPtr(100+id))
                     strip.addTab(tab)
                     strip.setTabInfo(tab,{
-                        text=sprintf "Window %d" id;isRenamed=false;splitTrail=None
+                        text=sprintf "Window %d" id;isRenamed=false;splitTrail=None;isPinned=false
                         iconSmall=SystemIcons.Application;iconBig=SystemIcons.Application
                         cachedPreview = fun _ -> Img(Sz(1,1))
                         preview = fun () -> Img(Sz(1,1)) })

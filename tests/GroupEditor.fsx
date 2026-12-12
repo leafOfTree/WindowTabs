@@ -444,7 +444,11 @@ let main() =
             // The split is one selected piece: every tab of its panes is in the content's colour.
             check (sameColor palette.background (under (snd l.tabs.[0])) && sameColor palette.background (under (snd l.tabs.[1]))) "The panes' tabs are not in the content's colour"
             check (sameColor palette.background (image.GetPixel(Dpi.scale 6,Dpi.scale 8))) (sprintf "The popup is not in the %s look's background, as Settings is" mode)
-            check (sameColor palette.surface (image.GetPixel(l.band.X+Dpi.scale 12,l.band.Y+Dpi.scale 5))) (sprintf "The row's band is not in the %s look's surface colour" mode)
+            let band = image.GetPixel(l.band.X+Dpi.scale 12,l.band.Y+Dpi.scale 5)
+            if mode="light" && not SystemInformation.HighContrast then
+                let contrast = palette.background.GetBrightness()-band.GetBrightness()
+                check (contrast>0.025f && contrast<0.04f) "The group band blends into the light background"
+            elif mode="dark" then check (sameColor palette.surface band) "The dark group band lost its surface colour"
             check (sameColor palette.background (image.GetPixel(l.picture.X+l.picture.Width/2,l.picture.Bottom-2))) "The content is not in the background colour"
             // Save and Cancel as the settings' buttons beside them: the accent with the colour that
             // reads on it, where white sat on a light accent, and the plain buttons' fill.
@@ -1257,6 +1261,7 @@ let main() =
             member _.setAutoGroupingEnabled _ _ = ()
             member _.tabAppearanceInfo = ThemeService.currentAppearance()
             member _.setHotKey _ _ = true
+            member self.tabMenuState path = TabMenuState.read self Services.filter path
             member _.getHotKey _ = 0
             member _.newTab _ = ()
             member _.activateWindow _ = ()
@@ -1270,6 +1275,7 @@ let main() =
             member _.restoreWorkspace() = ()
             member _.restoreWorkspaceNamed _ = ()
             // As the program's: the window leaves its group and stands on its own.
+            member _.moveTabTargets _ = []
             member _.detachTab hwnd =
                 detached.Add hwnd
                 desktopRef.Value |> Option.iter(fun desktop ->

@@ -108,10 +108,20 @@ let main() =
             image
         use composed = render custom
         check (composed.GetPixel(8,8).R>240uy && composed.GetPixel(56,56).B>240uy) "Custom tab icon lost its original bottom-right badge"
-        check (composed.GetPixel(24,24).R>240uy && composed.GetPixel(32,32).B>240uy && composed.GetPixel(60,8).R>240uy && composed.GetPixel(76,76).B>240uy) "The app badge did not project beyond the custom picture at the bottom right"
+        check (composed.GetPixel(24,24).R>240uy && composed.GetPixel(45,45).R>240uy && composed.GetPixel(46,46).B>240uy && composed.GetPixel(60,8).R>240uy && composed.GetPixel(76,76).B>240uy) "The app badge did not project beyond the custom picture at the bottom right"
         check (obj.ReferenceEquals(custom,cache.get(customWindow,Some picture,original))) "An unchanged tab icon was recreated"
         check (obj.ReferenceEquals(original,cache.get(customWindow,None,original))) "Restoring a tab icon did not return its original"
         check (obj.ReferenceEquals(original,cache.get(customWindow,Some(picture+".missing"),original))) "A missing custom icon did not fall back to the original"
+        let coffee = cache.get(customWindow,Some (EmojiChoice.prefix+"☕"),original)
+        check (not (obj.ReferenceEquals(coffee,original)) && TabIconImage.overhang coffee 16=3) "The emoji lost its projecting application badge"
+        use composite = render coffee
+        check (composite.GetPixel(75,75).B=255uy && composite.GetPixel(40,40).ToArgb()<>Drawing.Color.Blue.ToArgb())
+              "The emoji badge must identify the application without covering the center"
+        use small = new Drawing.Bitmap(16,16)
+        use canvas = Drawing.Graphics.FromImage small
+        TabIconImage.draw canvas coffee (Drawing.Rectangle(0,0,16,16))
+        let pixels = [for x in 0..15 do for y in 0..15 do if small.GetPixel(x,y).A>64uy then yield x,y]
+        check (pixels.Length>50 && (pixels |> List.map fst |> List.distinct |> List.length)>=14) "The emoji did not fill the tab icon slot"
         use transferred = new TabIconCache()
         use transferredImage = render (transferred.get(customWindow,Some picture,original))
         check (transferredImage.GetPixel(8,8).R>240uy && transferredImage.GetPixel(56,56).B>240uy) "A new group could not rebuild the custom icon"

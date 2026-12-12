@@ -820,7 +820,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
             isSubscribed.Add(hwnd,dispose)
 
     member this.ensureWindowIsGrouped(window) =
-        if this.isTabbableWindow(window) then
+        if this.isTabbableWindow(window) && not (WorkspaceUngrouped.contains window.hwnd) then
             match this.desktop.groups.tryFind(fun group -> group.windows.contains((=)window.hwnd)) with
             | None when browserDrags.Contains window.hwnd ||
                         (initialDiscoveryComplete && not (groupedThisRun.Contains window.hwnd) && BrowserTabDrag.matches window) ->
@@ -2026,6 +2026,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
         member x.tabAppearanceInfo = 
             ThemeService.currentAppearance()
 
+        member _.tabMenuState path = TabMenuState.read (this :> IProgram) Services.filter path
         member x.getHotKey key =
             (settingsManager :> ISettings).hotKey key |> Option.defaultValue (SettingsCatalog.shortcutDefault key)
 
@@ -2090,6 +2091,11 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
 
         // As a tab dragged out onto the desktop: marked as dropped, it starts a group by hand when
         // the next scan finds it on its own.
+        member _.moveTabTargets hwnd =
+            match (Commands.find "move-tab-to-group").Value.run hwnd with
+            | Choose choices ->
+                choices |> List.map(fun choice -> choice.label,choice.windows,(fun () -> choice.run() |> ignore))
+            | _ -> []
         member x.detachTab hwnd =
             this.desktop.groups.tryFind(fun group -> group.windows.contains((=)hwnd)) |> Option.iter(fun group ->
                 if group.windows.count>1 then
@@ -2126,6 +2132,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
         Services.register(DispatchedFilterService(FilterService(), dispatcher) :> IFilterService)
         Services.register(DispatchedManagerView(ManagerViewService(), dispatcher) :> IManagerView)
         // Not dispatched: it builds its drop-down on the group thread that opens it.
+        Services.register(EmojiPicker() :> IEmojiPicker)
         Services.register(SplitPanePicker() :> ISplitPanePicker)
         Services.register(SplitPanePicker() :> IWindowClosePicker)
         SettingsAlert.install()

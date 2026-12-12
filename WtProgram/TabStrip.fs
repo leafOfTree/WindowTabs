@@ -151,6 +151,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
     let colorStyleCell = Cell.create(Services.settings.getValue("tabColorStyle") :?> string)
     let textWeightCell = Cell.create(Services.settings.getValue("tabTextWeight") :?> string)
     let addButtonModeCell = Bemo.Cell<string>(Cell, Services.settings.getValue("tabAddButton") :?> string, (=))
+    let activeIndicatorCell = Cell.create(Services.settings.getValue("activeTabIndicator") :?> string)
     let closeButtonCell = Cell.create(Services.settings.getValue("tabCloseButton") :?> string)
     let mutable lastAlpha = 255uy
     let opacityCell = Cell.create(Services.settings.getValue("tabOpacity") :?> int)
@@ -291,6 +292,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
                     this.hideTitle()
                 hoverCell.set(hoverCell.value |> Option.filter(fun (_,part) -> not part.isAddButton))
                 capturedCell.set(capturedCell.value |> Option.filter(fun (_,part) -> not part.isAddButton)))
+    member _.activeIndicator with get() = activeIndicatorCell.value and set value = activeIndicatorCell.value <- value
     member _.closeButton with get() = closeButtonCell.value and set value = closeButtonCell.value <- value
     member _.opacity with get() = opacityCell.value and set value = opacityCell.value <- value
     member _.numberBadgeKeys with get() = numberBadgeKeysCell.value and set value = numberBadgeKeysCell.value <- value
@@ -327,6 +329,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
             TabDisplayInfo.text = ti.text
             splitTrail = ti.splitTrail
             isPinned = ti.isPinned
+            activeIndicator = activeIndicatorCell.value
             closeButton = closeButtonCell.value
             icon = ti.iconSmall
             textFont =
