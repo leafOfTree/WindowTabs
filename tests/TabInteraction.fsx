@@ -220,13 +220,19 @@ let main() =
             let mutable loads = 0
             use deferred = new ThemedContextMenu(List2([CmiDeferred("Move",fun _ ->
                 loads <- loads+1
-                [command [] None "Target"])]),ignore)
+                [command [] None "Target"; CmiDeferred("Icons",fun _ -> [command [] None "Icon"])])]),ignore)
             let move = deferred.Items.[0] :?> ToolStripMenuItem
             check (loads=0) "Building the parent menu queried move targets"
             move.ShowDropDown()
             move.HideDropDown()
             move.ShowDropDown()
             check (loads=1 && move.DropDownItems.[0].Text="Target") "Opening the move submenu did not load its targets exactly once"
+            let timer = typeof<ThemedContextMenu>.GetField("hoverOpen",BindingFlags.Instance ||| BindingFlags.NonPublic).GetValue(deferred) :?> Timer
+            let mouseEnter = typeof<ToolStripItem>.GetMethod("HandleMouseEnter",BindingFlags.Instance ||| BindingFlags.NonPublic)
+            mouseEnter.Invoke(move.DropDownItems.[1],[|box EventArgs.Empty|]) |> ignore
+            check (timer.Interval>=300) "Crossing an icon submenu starts preview loading too soon"
+            mouseEnter.Invoke(move.DropDownItems.[0],[|box EventArgs.Empty|]) |> ignore
+            check (timer.Interval=120) "An ordinary item inherited the icon preview delay"
             move.HideDropDown()
             let entries = List2([command [] None "Open new tab\tCtrl+Alt+N";
                                  command [MenuFlags.MF_CHECKED] None "Checked";

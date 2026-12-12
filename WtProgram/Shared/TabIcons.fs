@@ -60,13 +60,14 @@ module TabIconChoices =
             let paths = path :: (recent root |> List.filter(fun saved -> not(String.Equals(saved,path,StringComparison.OrdinalIgnoreCase)))) |> List.truncate 10
             root.["recentTabIcons"] <- Bemo.Json.JArray(paths |> List.map(fun value -> Bemo.Json.JValue(value) :> Bemo.Json.JToken))
     let applications() =
+        let seen = Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase)
         Services.program.appWindows.list |> List.choose(fun hwnd ->
             try
                 let pid = OS().windowFromHwnd(hwnd).pid
                 let path = pid.processPath
-                if String.IsNullOrEmpty path then None else Some(path,if WindowsAppsIcon.matches path then tr Strings.AppRules.windowsApps else pid.appName)
+                if String.IsNullOrEmpty path || not (seen.Add path) then None else Some(path,if WindowsAppsIcon.matches path then tr Strings.AppRules.windowsApps else pid.appName)
             with _ -> None)
-        |> List.distinctBy(fun (path,_) -> path.ToUpperInvariant()) |> List.sortBy snd
+        |> List.sortBy snd
 
 module CommonIconDrawing =
     let glyph key =

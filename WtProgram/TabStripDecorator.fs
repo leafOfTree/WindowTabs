@@ -901,6 +901,7 @@ type TabStripDecorator(group:WindowGroup) as this =
             })
 
         let makeIconMenu title restore getCurrentIcon apply applyEmoji tabs =
+            let staysOpen = List2([MenuItemFlags.staysOpen])
             CmiDeferred(tr title,fun _ ->
                 let currentIcon = getCurrentIcon()
                 let iconItem (sources:ResizeArray<Img>) (path,label) =
@@ -909,7 +910,8 @@ type TabStripDecorator(group:WindowGroup) as this =
                         let image = Img(GroupIconFile.menuBitmapOn (Dpi.scale 16) icon path (SettingsColors.current().surface))
                         sources.Add(image)
                         image)
-                    CmiRegular({text=(if currentIcon=Some path then label+" ("+tr Strings.TabMenu.currentIcon+")" else label);image=image;flags=List2()
+                    let flags = if currentIcon=Some path then staysOpen.append(MenuFlags.MF_DEFAULT) else staysOpen
+                    CmiRegular({text=label;image=image;flags=flags
                                 click=fun() -> apply (Some path)})
                 let iconSection label choices =
                     Some(CmiDeferred(tr label,fun sources ->
@@ -924,9 +926,9 @@ type TabStripDecorator(group:WindowGroup) as this =
                     Some(CmiRegular {text=tr Strings.TabMenu.chooseEmoji;image=None;flags=List2();click=fun () ->
                         TabIconPicker.chooseEmoji {new IWin32Window with member _.Handle=group.hwnd}
                             applyEmoji tabs})
-                    Some(CmiRegular({text=tr Strings.TabMenu.chooseTabIconFile;image=None;flags=List2();click=fun() ->
+                    Some(CmiRegular({text=tr Strings.TabMenu.chooseTabIconFile;image=None;flags=staysOpen;click=fun() ->
                         TabIconPicker.chooseFor title {new IWin32Window with member _.Handle=group.hwnd} apply}))
-                    Some(CmiRegular({text=tr restore;image=None;flags=List2();click=fun() -> apply None}))
+                    Some(CmiRegular({text=tr restore;image=None;flags=staysOpen;click=fun() -> apply None}))
                     ] |> List.choose id)
 
         let iconMenu = makeIconMenu Strings.TabMenu.tabIcon Strings.TabMenu.restoreTabIcon

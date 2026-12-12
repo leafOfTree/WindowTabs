@@ -278,6 +278,7 @@ type ThemedContextMenu(items:List2<ContextMenuItem>,closed:unit -> unit,?ownsFor
     let staying = Collections.Generic.Dictionary<ToolStripItem,unit -> unit>(HashIdentity.Reference)
     /// A staying item was chosen: the menus do not close for it.
     let mutable keepOpen = false
+    let mutable runningChoice = false
     let font = new Font(SystemFonts.MenuFont.FontFamily, (SystemFonts.MenuFont.Size+1.0f) * float32(Dpi.value()) / float32(Dpi.system()))
     let sectionFont = new Font(font.FontFamily,max 8.0f (font.Size-1.0f),font.Style)
     /// The name of a chosen item whose image carries its tick, so it is found at a glance.
@@ -302,7 +303,7 @@ type ThemedContextMenu(items:List2<ContextMenuItem>,closed:unit -> unit,?ownsFor
             mouseHook <- IntPtr.Zero
     // The tab's application belongs to another process, outside WinForms' message filter.
     let mouseProc = HOOKPROC(fun code message data ->
-        if code>=0 && List.contains (message.ToInt32()) [WindowMessages.WM_LBUTTONDOWN;WindowMessages.WM_RBUTTONDOWN;WindowMessages.WM_MBUTTONDOWN;WindowMessages.WM_XBUTTONDOWN] then
+        if code>=0 && not runningChoice && List.contains (message.ToInt32()) [WindowMessages.WM_LBUTTONDOWN;WindowMessages.WM_RBUTTONDOWN;WindowMessages.WM_MBUTTONDOWN;WindowMessages.WM_XBUTTONDOWN] then
             let info = Marshal.PtrToStructure(data,typeof<MSLLHOOKSTRUCT>) :?> MSLLHOOKSTRUCT
             let point = Point(info.pt.X,info.pt.Y)
             if this.IsHandleCreated && not this.IsDisposed then
@@ -315,7 +316,10 @@ type ThemedContextMenu(items:List2<ContextMenuItem>,closed:unit -> unit,?ownsFor
             | item when staying.ContainsKey item -> keepOpen <- true
             | _ -> chosen <- true)
         // The closes a chosen item brings, this menu's and its owners', are let go for a staying one.
-        menu.Closing.Add(fun e -> if keepOpen && e.CloseReason=ToolStripDropDownCloseReason.ItemClicked then e.Cancel <- true)
+        menu.Closing.Add(fun e ->
+            let pickerHasFocus = runningChoice && (e.CloseReason=ToolStripDropDownCloseReason.AppFocusChange ||
+                                                   e.CloseReason=ToolStripDropDownCloseReason.AppClicked)
+            if pickerHasFocus || (keepOpen && e.CloseReason=ToolStripDropDownCloseReason.ItemClicked) then e.Cancel <- true)
         menu.Renderer <- renderer
         menu.BackColor <- palette.surface
         menu.ForeColor <- palette.text
@@ -376,6 +380,7 @@ type ThemedContextMenu(items:List2<ContextMenuItem>,closed:unit -> unit,?ownsFor
                 entry.ForeColor <- palette.text
                 entry.Enabled <- flags |> List.forall(fun flag -> flag &&& (MenuFlags.MF_GRAYED ||| MenuFlags.MF_DISABLED)=0)
                 entry.Checked <- flags |> List.exists(fun flag -> flag &&& MenuFlags.MF_CHECKED<>0)
+                if flags |> List.contains MenuFlags.MF_DEFAULT then entry.Font <- boldFont
                 if parts.Length=2 then entry.ShortcutKeyDisplayString <- parts.[1]
                 image |> Option.iter(fun source ->
                     // Drawn at its own size in the gutter, not scaled to it: a tab colour swatch
@@ -393,7 +398,16 @@ type ThemedContextMenu(items:List2<ContextMenuItem>,closed:unit -> unit,?ownsFor
                         staying.[entry] <- run
                         entry.Click.Add(fun _ -> this.runStaying(entry,target))
                     else entry.Click.Add(fun _ -> action <- Some run))
-                entry.MouseEnter.Add(fun _ -> hovered <- Some entry; hoverOpen.Stop(); hoverOpen.Start())
+                // Nested deferred menus decode icon previews. Give the pointer time to cross them.
+                let delay =
+                    match item with
+                    | CmiDeferred _ when not (obj.ReferenceEquals(target,this.Items)) -> 320
+                    | _ -> 120
+                entry.MouseEnter.Add(fun _ ->
+                    hovered <- Some entry
+                    hoverOpen.Stop()
+                    hoverOpen.Interval <- delay
+                    hoverOpen.Start())
                 match item with
                 | CmiDeferred(_,load) ->
                     configure entry.DropDown
@@ -469,7 +483,10 @@ type ThemedContextMenu(items:List2<ContextMenuItem>,closed:unit -> unit,?ownsFor
     member private this.runStaying(entry:ToolStripItem, target:ToolStripItemCollection) =
         try
             match staying.TryGetValue entry with
-            | true,run -> (try run() with _ -> ())
+            | true,run ->
+                runningChoice <- true
+                try (try run() with _ -> ())
+                finally runningChoice <- false
             | _ -> ()
             rebuild |> Option.iter(fun rebuild ->
                 let sources = ResizeArray<Img>()
@@ -563,7 +580,7 @@ type ThemedContextMenu(items:List2<ContextMenuItem>,closed:unit -> unit,?ownsFor
                      match item with
                      | :? ToolStripMenuItem as entry when entry.HasDropDownItems -> contains entry.DropDown
                      | _ -> false)))
-        if not this.IsDisposed && this.Visible && not(contains this) then
+        if not runningChoice && not this.IsDisposed && this.Visible && not(contains this) then
             this.Close(ToolStripDropDownCloseReason.AppClicked)
     override _.Dispose(disposing) =
         stopMouseHook()

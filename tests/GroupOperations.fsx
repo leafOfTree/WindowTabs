@@ -2084,6 +2084,10 @@ let main() =
                                 let children = load images
                                 if name=Strings.TabMenu.tabIcon then
                                     check (images.Count=count) "Opening icon categories decoded previews before a category was chosen"
+                                    for text,keepOpen in [Strings.TabMenu.chooseEmoji,false;Strings.TabMenu.chooseTabIconFile,true] do
+                                        check (children |> List.exists(function
+                                            | CmiRegular item when item.text=tr text -> (List.contains MenuItemFlags.staysOpen item.flags.list)=keepOpen
+                                            | _ -> false)) (sprintf "Unexpected menu lifetime for %s" (tr text))
                                     check (children |> List.exists(function CmiRegular item -> item.text=tr Strings.TabMenu.chooseEmoji | _ -> false))
                                           "The emoji picker is not a direct icon menu action"
                                     check (children |> List.exists(function CmiDeferred(label,_) -> label=tr Strings.TabMenu.systemTabIcons | _ -> false))
