@@ -71,6 +71,8 @@ type Command = {
     state:IntPtr -> bool option
     /// Only lists what to choose from when run, so the palette stays up for it.
     chooses:bool
+    /// Names of the choices it offers, so searching for a choice finds the command too.
+    choiceLabels:LocalizedText list
     run:IntPtr -> CommandOutcome }
 
 /// What a setting's row in the palette does, which its own shortcut does too: its values listed
@@ -235,13 +237,13 @@ module Commands =
         let item = SettingsCatalog.find id
         { id=id; text=item.text; category=category; scope=categoryScope category
           shortcut=(match item.binding with Shortcut(key,_) -> Some key | _ -> None)
-          listed=true; enabled=enabled; current=(fun _ -> ""); state=(fun _ -> None); chooses=false; run=finished action }
+          listed=true; enabled=enabled; current=(fun _ -> ""); state=(fun _ -> None); chooses=false; choiceLabels=[]; run=finished action }
     /// A command of its own, its shortcut kept under its id; unbound until the user picks a key.
     let private plain id text category enabled action =
-        { id=id; text=text; category=category; scope=categoryScope category; shortcut=Some id; listed=true; enabled=enabled; current=(fun _ -> ""); state=(fun _ -> None); chooses=false; run=finished action }
+        { id=id; text=text; category=category; scope=categoryScope category; shortcut=Some id; listed=true; enabled=enabled; current=(fun _ -> ""); state=(fun _ -> None); chooses=false; choiceLabels=[]; run=finished action }
     /// A command that leaves a choice: what it offers for the window, each doing its part.
     let private choosing id text category enabled (options:IntPtr -> CommandChoice list) =
-        { id=id; text=text; category=category; scope=categoryScope category; shortcut=Some id; listed=true; enabled=enabled; current=(fun _ -> ""); state=(fun _ -> None); chooses=true; run=fun hwnd -> Choose(options hwnd) }
+        { id=id; text=text; category=category; scope=categoryScope category; shortcut=Some id; listed=true; enabled=enabled; current=(fun _ -> ""); state=(fun _ -> None); chooses=true; choiceLabels=[]; run=fun hwnd -> Choose(options hwnd) }
     let private choice label detail action = { label=label; detail=detail; swatch=None; windows=[]; run=(fun () -> action(); Done); preview=None; undo=None; concealed=true }
     /// What an edge or corner can be set to from the palette, and how an action is said: filled
     /// in once the commands are all known, as the list offers them.
@@ -697,7 +699,7 @@ module Commands =
                         | Some shown,_ -> Some shown.iconOnly
                         | None,Some layout -> Some layout.iconOnly
                         | None,None -> Some(Services.settings.getValue("showIconsOnly") :?> bool) }
-        { choosing "group-tab-position" Strings.Commands.groupTabPosition GroupCommands hasGroup (snd positionChoice) with current=fst positionChoice }
+        { choosing "group-tab-position" Strings.Commands.groupTabPosition GroupCommands hasGroup (snd positionChoice) with current=fst positionChoice; choiceLabels=List.map fst positions }
         { plain "group-always-on-top" Strings.Commands.groupTopmost GroupCommands WinUserApi.IsWindow (fun hwnd ->
               match groupOf hwnd with
               | Some g -> g.run ToggleGroupTopmost; readAgain g
@@ -736,8 +738,8 @@ module Commands =
             (fun shown -> shown.keepWindowSizes)
         windowBehavior "group-inactive-off-screen" Strings.Commands.inactiveOffScreen ToggleInactiveOffScreen
             (fun shown -> shown.transparentMode)
-        { choosing "group-tab-alignment" Strings.Commands.groupTabAlignment GroupCommands hasGroup (snd alignmentChoice) with current=fst alignmentChoice }
-        { choosing "group-auto-hide" Strings.Commands.groupAutoHide GroupCommands hasGroup (snd autoHideChoice) with current=fst autoHideChoice }
+        { choosing "group-tab-alignment" Strings.Commands.groupTabAlignment GroupCommands hasGroup (snd alignmentChoice) with current=fst alignmentChoice; choiceLabels=SettingsCatalog.alignmentLabels false @ SettingsCatalog.alignmentLabels true }
+        { choosing "group-auto-hide" Strings.Commands.groupAutoHide GroupCommands hasGroup (snd autoHideChoice) with current=fst autoHideChoice; choiceLabels=List.map fst autoHides }
         { plain "combine-group-taskbar-icons" Strings.Commands.combineGroupIcons GroupCommands hasGroup (onGroup(fun g ->
               match g with
               // From the group's thread, as its tab menu does: a group just rebuilt has no strip yet.

@@ -685,6 +685,10 @@ let main () =
         check (barRight<=300 || barLeft>=500) (sprintf "A centred tab stayed under the app's bar: %d-%d" barLeft barRight)
         check (span { wide 1 with blocked=[(0.0,100.0)] } = span (wide 1)) "A tab moved for a bar that did not cover it"
         check (span { wide 2 with blocked=[(300.0,500.0)] } = (plainLeft,plainRight)) "Tabs too wide for either side of a bar left their alignment"
+        let bottomAdd = { wide 1 with dock=TabDockBottom; direction=TabUp; alignment=TabLeft; showAddButton=true }
+        let _,addRect = bottomAdd.buttonPlacement.Value
+        check ({ bottomAdd with blocked=[float addRect.Left, float addRect.Right] }.buttonPlacement = None)
+              "A bottom row put its add button over an app's own bar"
     // Folder and floating styles: the inactive tabs are the bar, the active tab a shape raised on it.
     // Three 140px tabs, the middle one active, each 27px tall from y=1.
     do
@@ -703,10 +707,11 @@ let main () =
                 check (right-left>=636 && [left..right-1] |> List.forall(fun x -> bitmap.GetPixel(x,14).A=255uy))
                     (sprintf "A column between %A tabs facing %A is left uncovered" style direction)
         // The active floating tab sits in the middle of the strip, as much bar above it as below,
-        // with no half-covered row at its edges, facing either way.
+        // with no half-covered row at its edges, along either horizontal edge and facing either way.
         let heights =
-            [ for direction in [TabUp;TabDown] ->
-                let floating = { strip FloatingTabs with size=Sz(420,28); direction=direction }
+            [ for dock in [TabDockTop;TabDockBottom] do
+                for direction in [TabUp;TabDown] ->
+                let floating = { strip FloatingTabs with size=Sz(420,28); dock=dock; direction=direction }
                 use bitmap = floating.render.bitmap
                 let location,tab = floating.tabSprites.list |> List.find(fun (_,tab) -> tab.id=2)
                 let fill = appearance.tabActiveBgColor.ToArgb()
@@ -718,38 +723,39 @@ let main () =
                     [location.x+tab.size.width/2..location.x+tab.size.width-1]
                     |> List.tryFind(fun x -> column x |> List.forall(fun pixel -> isFill pixel || isBar pixel) && column x |> List.exists isFill)
                 match x with
-                | None -> failwithf "No plain column in the active floating tab facing %A" direction
+                | None -> failwithf "No plain column in the active floating tab on %A facing %A" dock direction
                 | Some x ->
                     let pixels = column x
                     let above = pixels |> List.takeWhile isBar |> List.length
                     let below = pixels |> List.rev |> List.takeWhile isBar |> List.length
-                    check (above=below) (sprintf "The floating tab facing %A is off the middle: %d rows above, %d below" direction above below)
+                    check (above=below) (sprintf "The floating tab on %A facing %A is off the middle: %d rows above, %d below" dock direction above below)
                     // No more bar above and below the shape than a third of the gap at its sides, so
                     // the icon and title have room in it.
                     let shape = bitmap.Height-above-below
                     let most = (Dpi.scale 6+1)/3
                     check (shape >= tab.size.height-1-2*most)
-                        (sprintf "The floating tab facing %A leaves more than %dpx of bar above and below: %d of %d rows" direction most shape tab.size.height)
+                        (sprintf "The floating tab on %A facing %A leaves more than %dpx of bar above and below: %d of %d rows" dock direction most shape tab.size.height)
                     shape ]
-        check (List.distinct heights |> List.length=1) (sprintf "The floating tab is not the same height facing up and down: %A" heights)
-        // A raised folder tab's edge over the bar is crisp, as much bar showing facing either way,
-        // and at an end of the strip as much bar beside it at the left end as at the right.
+        check (List.distinct heights |> List.length=1) (sprintf "The floating tab is not the same height across edges and directions: %A" heights)
+        // A raised folder tab's edge over the bar is crisp, as much bar showing along either edge and
+        // facing either way, and at an end of the strip as much bar beside it at the left end as at the right.
         let isBar (pixel:Color) = pixel.A=0uy || pixel.ToArgb()=appearance.tabNormalBgColor.ToArgb()
         let isFill (pixel:Color) = pixel.ToArgb()=appearance.tabActiveBgColor.ToArgb()
         let showing =
-            [ for direction in [TabUp;TabDown] ->
-                let folders = { strip FolderTabs with size=Sz(420,28); direction=direction }
+            [ for dock in [TabDockTop;TabDockBottom] do
+                for direction in [TabUp;TabDown] ->
+                let folders = { strip FolderTabs with size=Sz(420,28); dock=dock; direction=direction }
                 use bitmap = folders.render.bitmap
                 let location,tab = folders.tabSprites.list |> List.find(fun (_,tab) -> tab.id=2)
                 let column x = [ for y in 0..bitmap.Height-1 -> bitmap.GetPixel(x,y) ]
                 let plain x = column x |> List.forall(fun pixel -> isFill pixel || isBar pixel) && column x |> List.exists isFill
                 match [location.x+tab.size.width/2..location.x+tab.size.width-1] |> List.tryFind plain with
-                | None -> failwithf "The raised folder tab facing %A has a half-covered edge" direction
+                | None -> failwithf "The raised folder tab on %A facing %A has a half-covered edge" dock direction
                 | Some x ->
                     let pixels = column x
                     if direction=TabUp then pixels |> List.takeWhile isBar |> List.length
                     else pixels |> List.rev |> List.takeWhile isBar |> List.length ]
-        check (List.distinct showing |> List.length=1) (sprintf "A folder tab shows a different amount of bar facing up and down: %A" showing)
+        check (List.distinct showing |> List.length=1) (sprintf "A folder tab shows a different amount of bar across edges and directions: %A" showing)
         let beside front =
             let folders = { strip FolderTabs with size=Sz(420,28); zorder=List2(front :: ([1;2;3] |> List.filter((<>) front))) }
             use bitmap = folders.render.bitmap

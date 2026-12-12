@@ -139,6 +139,7 @@ module CommandPalette =
                       let key = (keyText action).ToLowerInvariant()
                       let options =
                           match action with
+                          | ACommand command -> command.choiceLabels
                           | AChoice(item,_,_) -> choiceLabels item
                           | ASetting item when item.id=presetId -> Strings.Appearance.custom :: List.ofArray ThemePresets.names
                           | ANumberKeys _ -> numberKeyOptions() |> List.map fst

@@ -1177,8 +1177,8 @@ type TabStrip(monitor:ITabStripMonitor) as this =
         let point = Pt(cursor.X,cursor.Y)
         this.pointerBounds.containsPoint(point) && this.pointerUncovered(point)
 
-    /// No room above the window on its monitor, so the tabs sit inside it over the title bar:
-    /// true when the window is maximized, snapped to the top, or moved against the top edge.
+    /// No room outside the window on its monitor, so the tabs sit inside its edge:
+    /// true when the window is maximized, snapped to that edge, or moved against it.
     member this.isShownInside = showInsideExport :> ICellOutput<bool>
 
     member this.getAlignment direction = alignment.value.find(direction)

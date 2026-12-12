@@ -1117,7 +1117,7 @@ let main() =
             palette.Query <- query
             note (palette.Results |> List.exists(fun entry -> entry.title=tr Strings.Settings.switcherStyle.caption))
                  (sprintf "The unselected switcher style was missing for %s" query)
-        for query in ["bottom";"底部"] do
+        for query in ["bottom";"底部";"下部"] do
             palette.Query <- query
             note (palette.Results |> List.exists(fun entry -> entry.title=tr Strings.Settings.tabPosition.caption))
                  (sprintf "Position tabs was missing for %s" query)
