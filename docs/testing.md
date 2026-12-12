@@ -6,17 +6,28 @@ Use Windows with .NET SDK 10 and .NET Framework 4.8. Native UI tests run
 serially and require a desktop session. They run on a hidden desktop of their own,
 because WinForms keeps dropdowns and tooltips on a screen even when the suite places
 their owner off-screen; `-VisibleDesktop` runs them on the current desktop instead.
-They must not share focus with another UI test run.
-The regression runner takes a session-wide mutex before building or running;
-another regression run, including from another checkout, fails explicitly.
+The test hosts load a separate build from `tests/Debug`. Leave the desktop copy of
+WindowTabs running. Launch a new copy only when asked to try it, since launching
+from any checkout replaces the current instance.
+
+Different checkouts can build test binaries at the same time. Each checkout
+locks its own output from build through reporting so a second run there waits
+before writing to the same files. Native suites and startup comparisons share
+one Windows session lock. A busy runner prints what it is waiting for and
+continues automatically when the lock is released. Ctrl+C cancels a queued run.
+Queue time does not count toward `-TimeoutSeconds`, which applies to each suite.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File tests/Run-Tests.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File tests/Run-Tests.ps1 -Coverage
 powershell -NoProfile -ExecutionPolicy Bypass -File tests/Run-Tests.ps1 -Suites GroupLifecycle -Repeat 10 -NoRetry
+powershell -NoProfile -ExecutionPolicy Bypass -File tests/Test-RunnerQueue.ps1
 dotnet build WindowTabs.sln -c Release
 powershell -NoProfile -ExecutionPolicy Bypass -File tests/Run-ReleaseSmoke.ps1
 ```
+
+`Test-RunnerQueue.ps1` checks both locks with a second PowerShell process.
+Run it directly when changing the runner, outside the suites that hold the locks.
 
 Coverage tools are pinned in `dotnet-tools.json`. Coverage runs instrument a
 unique copy under `tests/coverage/<run-id>/instrumented`; normal binaries remain

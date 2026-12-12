@@ -5,8 +5,7 @@ $repo = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 $runner = Get-Content -LiteralPath (Join-Path $repo 'tests/Run-Tests.ps1') -Raw
 $nativeSource = [regex]::Match($runner, "Add-Type -TypeDefinition @'\r?\n(.*?)\r?\n'@", [Text.RegularExpressions.RegexOptions]::Singleline).Groups[1].Value
 Add-Type -TypeDefinition $nativeSource
-$mutex = [Threading.Mutex]::new($false, 'Local\WindowTabs.NativeRegressionTests')
-if (-not $mutex.WaitOne(0)) { throw 'Another native test run is active.' }
+$mutex = & (Join-Path $repo 'tests/Enter-TestLock.ps1')
 try {
     foreach ($directory in $AppDirectories) {
         $directory = (Resolve-Path -LiteralPath $directory).Path
