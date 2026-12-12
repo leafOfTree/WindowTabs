@@ -249,11 +249,12 @@ let main() =
         let mutable restoring = true
         let mutable discovering = true
         let filter = FilterService() :> IFilterService
+        let templateHandles = ResizeArray<IntPtr>()
         let fixtureFilter = {new IFilterService with
-            member _.isAppWindow hwnd = List.contains hwnd handles || List.contains hwnd restoredHandles || List.contains hwnd (reopenedHandles @ twinHandles.Value)
-            member _.isAppWindowStyle hwnd = List.contains hwnd handles || List.contains hwnd restoredHandles || List.contains hwnd (reopenedHandles @ twinHandles.Value)
+            member _.isAppWindow hwnd = templateHandles.Contains hwnd || List.contains hwnd handles || List.contains hwnd restoredHandles || List.contains hwnd (reopenedHandles @ twinHandles.Value)
+            member _.isAppWindowStyle hwnd = templateHandles.Contains hwnd || List.contains hwnd handles || List.contains hwnd restoredHandles || List.contains hwnd (reopenedHandles @ twinHandles.Value)
             member _.isTabbableWindow hwnd =
-                (discovering && List.contains hwnd handles || restoring && List.contains hwnd restoredHandles ||
+                (templateHandles.Contains hwnd || discovering && List.contains hwnd handles || restoring && List.contains hwnd restoredHandles ||
                  restoring && List.contains hwnd (reopenedHandles @ twinHandles.Value)) &&
                 filter.getIsTabbingEnabledForProcess path
             member _.isTabbingEnabledForAllProcessesByDefault with get()=false and set _=()
@@ -291,6 +292,136 @@ let main() =
             saved.independent <- false
             check ((model.restoreNamed(ws.name)).Value.restored=1 && not (WorkspaceUngrouped.contains hwnd)) "Restoring a grouped window kept its discovery exclusion"
             twinHandles.Value <- []
+        // Template launches use production discovery and group STAs, with a controlled launcher.
+        // Returning this process lets fixtures exercise matching without starting desktop apps.
+        do
+            let forms = ResizeArray<Form>()
+            let makeForm title =
+                let form = new Form(Text=title,ShowInTaskbar=false)
+                forms.Add form
+                templateHandles.Add form.Handle
+                form.Show()
+                program.refresh()
+                form
+            let old = makeForm "Template existing window"
+            pumpUntil "Template baseline did not group" (fun () -> (groupOf old.Handle).IsSome)
+            let originalGroup = (groupOf old.Handle).Value
+            let beforeSave = GroupTemplates.list().Length
+            let mutable openedFromMenu = false
+            let mutable reachableEditor = false
+            old.TopMost <- true
+            use editorWatch = new System.Windows.Forms.Timer(Interval=100)
+            editorWatch.Tick.Add(fun _ ->
+                Application.OpenForms |> Seq.cast<Form> |> Seq.tryPick(fun form ->
+                    match form with :? GroupTemplateEditor as editor -> Some editor | _ -> None)
+                |> Option.iter(fun editor ->
+                    editorWatch.Stop()
+                    let zorder = OS().windowZorders
+                    reachableEditor <- editor.TopMost && not editor.MinimizeBox &&
+                                       zorder.find(editor.Handle)<zorder.find(old.Handle)
+                    openedFromMenu <- true
+                    editor.Close()))
+            editorWatch.Start()
+            (originalGroup :?> GroupInfo).invokeGroup(fun () -> Services.program.saveGroupTemplate old.Handle)
+            pumpUntil "Saving from a group did not create a template" (fun () -> openedFromMenu || GroupTemplates.list().Length>beforeSave)
+            check (not openedFromMenu) "Quick save opened the detailed editor"
+            let quick = GroupTemplates.list() |> List.last
+            check (quick.items.Length=1 && quick.name=tr (Strings.GroupTemplates.defaultName (beforeSave+1))) "Quick save lost the group or its default name"
+            Services.program.editGroupTemplate quick.id
+            pumpUntil "Editing a saved template did not open the editor" (fun () -> openedFromMenu)
+            old.TopMost <- false
+            check reachableEditor "Template editor was hidden behind its topmost source or could be minimized without a taskbar button"
+            let mutable attempts = 0
+            let mutable failLast = true
+            let start (item:GroupTemplateItem) =
+                attempts <- attempts+1
+                if item.arguments="last" && failLast then failwith "Fixture launch failure"
+                if item.arguments<>"silent" then makeForm (Path.GetFileName(item.target)+" - Template "+item.arguments) |> ignore
+                if item.arguments="handoff" then null else Diagnostics.Process.GetCurrentProcess()
+            use launcher = new GroupTemplateLauncher(start=start,timeout=TimeSpan.FromSeconds 2.0,associated=(fun _ -> path))
+            let item value = {target=path;arguments=value;directory=""}
+            let template = {id="runtime-template";name="Runtime template";items=[item "first";item "second";item "last"]}
+            try
+                launcher.Open template
+                launcher.Open template
+                pumpUntil "Template did not finish partial launch" (fun () -> not launcher.IsBusy)
+                check (attempts=3 && forms.Count=3) "Repeated open duplicated a pending template"
+                let first,second = forms.[1].Handle,forms.[2].Handle
+                pumpUntil "Template windows did not join one group" (fun () ->
+                    match groupOf first,groupOf second with
+                    | Some a,Some b -> a.hwnd=b.hwnd && a.windows.list=[first;second]
+                    | _ -> false)
+                check ((groupOf old.Handle).Value.hwnd=originalGroup.hwnd && (groupOf first).Value.hwnd<>originalGroup.hwnd) "Template moved a pre-existing window"
+                failLast <- false
+                launcher.Open template
+                pumpUntil "Template retry did not finish" (fun () -> not launcher.IsBusy)
+                check (attempts=4 && forms.Count=4) "Retry relaunched successful items"
+                let expected = [first;second;forms.[3].Handle]
+                pumpUntil "Template retry lost tab order or destination" (fun () -> (groupOf first).Value.windows.list=expected)
+                launcher.Open {template with name="Renamed"}
+                check (attempts=4 && not launcher.IsBusy) "Renaming a completed template launched a second copy"
+                let silent = {template with items=[item "silent"]}
+                launcher.Open silent
+                pumpUntil "A launch without a new window never timed out" (fun () -> not launcher.IsBusy)
+                check (attempts=5 && forms.Count=4 && (groupOf old.Handle).Value.hwnd=originalGroup.hwnd) "A launch without a new window took an existing window"
+                let document = {item "handoff" with target=Path.Combine(runtimeDirectory,"handoff.txt")}
+                File.WriteAllText(document.target,"fixture")
+                launcher.Open {template with id="handoff-template";items=[document;document]}
+                pumpUntil "Resident-process handoff never completed" (fun () -> not launcher.IsBusy)
+                check (forms.Count=6 && (groupOf forms.[4].Handle).Value.hwnd=(groupOf forms.[5].Handle).Value.hwnd) "Resident-process windows did not join one group"
+                check ((groupOf old.Handle).Value.hwnd=originalGroup.hwnd) "Resident-process handoff moved an existing window"
+                launcher.Open silent
+                (launcher :> IDisposable).Dispose()
+                check (not launcher.IsBusy) "Disposing a launcher left its timer running"
+            finally
+                for form in forms do form.Dispose()
+                templateHandles.Clear()
+                program.refresh()
+        do
+            let item = {target=path;arguments="";directory=""}
+            let language = api.getValue "language"
+            let theme = api.getValue "tabThemeMode"
+            try
+                for language,theme in ["en","dark";"zh","light";"zh","dark";"ja","light";"ar","dark";"ko","light"] do
+                    api.setValue("language",box language)
+                    api.setValue("tabThemeMode",box theme)
+                    use editor = new GroupTemplateEditor({id="editor-test";name="Template editor";items=[item;{item with target=Path.GetTempPath()}]})
+                    editor.Show()
+                    Application.DoEvents()
+                    let rec controls (parent:Control) = seq {
+                        for child in parent.Controls |> Seq.cast<Control> do
+                            yield child
+                            yield! controls child }
+                    if language="en" then
+                        let boxes() = controls editor |> Seq.choose(fun control -> match control with :? TextBox as box -> Some box | _ -> None) |> Seq.toList
+                        let targets() = boxes() |> List.filter(fun box -> box.AccessibleName=tr Strings.GroupTemplates.target)
+                        let before = targets() |> List.map(fun box -> box.Text)
+                        let toggle = controls editor |> Seq.pick(fun control -> match control with :? SettingsToggle as toggle -> Some toggle | _ -> None)
+                        toggle.Checked <- false
+                        check (not (targets().Head.Enabled)) "An excluded template item remained editable"
+                        toggle.Checked <- true
+                        let button text = controls editor |> Seq.choose(fun control -> match control with :? Button as button when button.Text=text -> Some button | _ -> None) |> Seq.toList
+                        (button (tr Strings.GroupTemplates.addItem)).Head.PerformClick()
+                        Application.DoEvents()
+                        check (targets().Length=before.Length+1) "Adding a template item did not create its fields"
+                        (button (tr Strings.GroupTemplates.removeItem) |> List.last).PerformClick()
+                        Application.DoEvents()
+                        check (targets() |> List.map(fun box -> box.Text)=before) "Removing the new template item changed the remaining targets"
+                        let name = boxes() |> List.find(fun box -> box.AccessibleName=tr Strings.Common.name)
+                        let page = controls editor |> Seq.pick(fun control -> match control with :? SettingsPage as page -> Some page | _ -> None)
+                        page.reveal name
+                        name.Focus() |> ignore
+                        Application.DoEvents()
+                    for button in controls editor |> Seq.choose(fun control -> match control with :? Button as button when obj.ReferenceEquals(button,editor.AcceptButton) || obj.ReferenceEquals(button,editor.CancelButton) -> Some button | _ -> None) do
+                        let bounds = editor.RectangleToClient(button.RectangleToScreen(button.ClientRectangle))
+                        check (editor.ClientRectangle.Contains bounds) "A template editor button was clipped"
+                    use bitmap = new Drawing.Bitmap(editor.Width,editor.Height)
+                    editor.DrawToBitmap(bitmap,Drawing.Rectangle(0,0,bitmap.Width,bitmap.Height))
+                    bitmap.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug",sprintf "group-template-editor-%s-%s.png" language theme))
+                    editor.Close()
+            finally
+                api.setValue("language",language)
+                api.setValue("tabThemeMode",theme)
         for form in [keptA;keptB;apart] do form.Show()
         program.refresh()
         pumpUntil "Windows grouped before a restart were not put back together" (fun () ->
@@ -585,6 +716,117 @@ let main() =
                 saved |> Option.iter(fun shortcut -> programApi.setGroupShortcut { shortcut with code=0 } |> ignore)
                 check (string (runtimeSettings :> ISettings).root.["groupShortcuts"] |> fun text -> not (text.Contains secondTarget)) "Clearing a group shortcut did not remove it from settings"
             form.Close()
+            // Save through the real editor, then launch actual child processes through the production service.
+            do
+                use sourceA = new Form(Text="Template capture A",ShowInTaskbar=false)
+                use sourceB = new Form(Text="Template capture B",ShowInTaskbar=false)
+                templateHandles.Add sourceA.Handle
+                templateHandles.Add sourceB.Handle
+                sourceA.Show()
+                sourceB.Show()
+                program.refresh()
+                pumpUntil "Template source windows were not discovered" (fun () -> (groupOf sourceA.Handle).IsSome && (groupOf sourceB.Handle).IsSome)
+                let destination = Services.desktop.createGroup false :?> GroupInfo
+                destination.group.isManual <- true
+                for hwnd in [sourceA.Handle;sourceB.Handle] do
+                    destination.addAfterDetaching((groupOf hwnd).Value :?> GroupInfo,hwnd)
+                pumpUntil "Template source group did not combine" (fun () ->
+                    [sourceA.Handle;sourceB.Handle] |> List.forall(fun hwnd -> groupOf hwnd |> Option.exists(fun group -> group.hwnd=destination.hwnd)))
+                pumpUntil "Template source transfer was not acknowledged" (fun () -> (nativeWindows destination).Length=2)
+                use host = new Form(ShowInTaskbar=false,Width=1000,Height=720)
+                let page = WorkspaceView()
+                host.Controls.Add(page.panel)
+                host.Show()
+                let mutable saved = false
+                use saveWatch = new System.Windows.Forms.Timer(Interval=100)
+                saveWatch.Tick.Add(fun _ ->
+                    Application.OpenForms |> Seq.cast<Form> |> Seq.tryFind(fun form -> form.Text=tr Strings.GroupTemplates.choose)
+                    |> Option.iter(fun picker ->
+                        let list = picker.Controls |> Seq.cast<Control> |> Seq.pick(function :? SettingsTreeList as list -> Some list | _ -> None)
+                        match list.Roots |> Seq.tryFind(fun row -> (row.Tag :?> IGroup).hwnd=destination.hwnd) with
+                        | Some row ->
+                            list.SelectedItem <- row
+                            picker.AcceptButton.PerformClick()
+                        | None -> picker.Close())
+                    Application.OpenForms |> Seq.cast<Form> |> Seq.tryPick(fun form -> match form with :? GroupTemplateEditor as editor -> Some editor | _ -> None)
+                    |> Option.iter(fun editor ->
+                        saveWatch.Stop()
+                        let rec descendants (control:Control) = seq { yield control; for child in control.Controls |> Seq.cast<Control> do yield! descendants child }
+                        let boxes = descendants editor |> Seq.choose(fun control -> match control with :? TextBox as box -> Some box | _ -> None) |> Seq.toList
+                        (boxes |> List.find(fun box -> box.AccessibleName=tr Strings.Common.name)).Text <- "Native launch round trip"
+                        boxes |> List.filter(fun box -> box.AccessibleName=tr Strings.GroupTemplates.arguments)
+                        |> List.iteri(fun i box -> box.Text <- sprintf "--template-child %d" i)
+                        editor.AcceptButton.PerformClick()
+                        saved <- editor.Saved.IsSome))
+                saveWatch.Start()
+                let previousNames = GroupTemplates.list() |> List.map(fun t -> t.name)
+                page.saveTemplateButton.PerformClick()
+                pumpUntil "Group picker did not save directly" (fun () -> saved || not (isNull page.templateList.SelectedItem))
+                check (not saved && not (List.contains page.templateList.SelectedItem.Text previousNames)) "Saving should assign distinct names without editing"
+                programApi.editGroupTemplate (page.templateList.SelectedItem.Tag :?> string)
+                pumpUntil "Template editor did not save the recipe" (fun () -> saved)
+                let recipe = GroupTemplates.list() |> List.find(fun template -> template.name="Native launch round trip")
+                check (recipe.items.Length=2) "Saving the current group lost a member"
+                sourceA.Close()
+                sourceB.Close()
+                templateHandles.Clear()
+                program.refresh()
+                let children = Collections.Generic.Dictionary<int,Diagnostics.Process>()
+                use discovery = new System.Windows.Forms.Timer(Interval=100)
+                discovery.Tick.Add(fun _ ->
+                    for window in OS().windowsInZorder.list do
+                        if window.text.StartsWith("WindowTabs template child ",StringComparison.Ordinal) then
+                            if not(children.ContainsKey window.pid.pid) then children.[window.pid.pid] <- Diagnostics.Process.GetProcessById window.pid.pid
+                            if not(templateHandles.Contains window.hwnd) then templateHandles.Add window.hwnd
+                    program.refresh())
+                discovery.Start()
+                try
+                    check (page.openTemplateButton.Enabled && page.templateList.SelectedItem.Tag=box recipe.id) "New template was not ready to open"
+                    page.openTemplateButton.PerformClick()
+                    pumpUntil "Real template launches did not form an ordered group" (fun () ->
+                        templateHandles.Count=2 &&
+                        match groupOf templateHandles.[0],groupOf templateHandles.[1] with
+                        | Some a,Some b -> a.hwnd=b.hwnd && a.windows.list |> List.map(fun hwnd -> OS().windowFromHwnd(hwnd).text) = ["WindowTabs template child 0";"WindowTabs template child 1"]
+                        | _ -> false)
+                    let launcherField = typeof<Program.Program>.GetFields(Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic) |> Array.find(fun field -> field.FieldType=typeof<GroupTemplateLauncher>)
+                    let launcher = launcherField.GetValue(program) :?> GroupTemplateLauncher
+                    pumpUntil "Real template launch did not acknowledge completion" (fun () -> not launcher.IsBusy)
+                    check ((nativeWindows ((groupOf templateHandles.[0]).Value :?> GroupInfo)).Length=2) "Template completion preceded native grouping"
+                    printfn "PASS: group template save, close source, real process launch, ordered native grouping and completion."
+                finally
+                    discovery.Stop()
+                    for child in children.Values do
+                        if not child.HasExited then child.Kill()
+                        child.Dispose()
+                    templateHandles.Clear()
+                    GroupTemplates.delete recipe.id
+                    program.refresh()
+            // A concealed palette is still the active window when its posted command opens a dialog.
+            // Its deferred disposal must not destroy that dialog through implicit WinForms ownership.
+            do
+                use palette = new Form(ShowInTaskbar=false,TopMost=true)
+                palette.Show()
+                palette.Activate()
+                palette.Opacity <- 0.0
+                let mutable survived = false
+                let mutable removedAt = None
+                use watch = new System.Windows.Forms.Timer(Interval=100)
+                watch.Tick.Add(fun _ ->
+                    Application.OpenForms |> Seq.cast<Form> |> Seq.tryPick(fun form ->
+                        match form with :? GroupTemplateEditor as editor -> Some editor | _ -> None)
+                    |> Option.iter(fun editor ->
+                        match removedAt with
+                        | None -> palette.Dispose(); removedAt <- Some DateTime.UtcNow
+                        | Some time when DateTime.UtcNow-time>TimeSpan.FromMilliseconds 400.0 ->
+                            survived <- editor.Visible && not editor.IsDisposed
+                            watch.Stop()
+                            editor.Close()
+                        | _ -> ()))
+                watch.Start()
+                use launcher = new GroupTemplateLauncher()
+                launcher.Edit {id="palette-owner-test";name="Palette owner";items=[{target=path;arguments="";directory=""}]}
+                watch.Stop()
+                check survived "Disposing the command palette closed its posted template editor"
         finally
             discovering <- false
             program.refresh()
@@ -592,4 +834,12 @@ let main() =
     finally Environment.CurrentDirectory <- previousDirectory
     printfn "PASS: production startup waits for discovery and rule edits regroup existing HWNDs after native cleanup without disabling tabs."
 
-TestInit.run main
+TestInit.run(fun () ->
+    let args = Environment.GetCommandLineArgs()
+    if args.Length=3 && args.[1]="--template-child" then
+        use form = new Form(Text="WindowTabs template child "+args.[2],ShowInTaskbar=false)
+        form.Show()
+        while not form.IsDisposed do
+            Application.DoEvents()
+            Thread.Sleep 10
+    else main())

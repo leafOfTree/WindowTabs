@@ -123,6 +123,9 @@ let main() =
             member _.windowCandidates _ = candidates
             member _.switchGroupWindows hwnd = calls.Enqueue(sprintf "switchGroupWindows %A" hwnd)
             member _.toggleSearch scope = calls.Enqueue(sprintf "toggleSearch %A" scope)
+            member _.saveGroupTemplate _ = calls.Enqueue "saveGroupTemplate"
+            member _.openGroupTemplate id = calls.Enqueue("openGroupTemplate "+id)
+            member _.editGroupTemplate id = calls.Enqueue("editGroupTemplate "+id)
             member _.saveWorkspace() = calls.Enqueue "saveWorkspace"
             member _.restoreWorkspace() = calls.Enqueue "restoreWorkspace"
             member _.restoreWorkspaceNamed name = calls.Enqueue("restoreWorkspaceNamed "+name)
@@ -718,6 +721,26 @@ let main() =
             pumpUntil "Ending the split" (fun () -> not (isSplit()))
             for id in needsSplit do
                 note (not ((Commands.find id).Value.enabled splitOne)) (id+" remains enabled after ending split view"))
+        attempt "save-group-template" (fun () -> runDone "save-group-template" active; note (called "saveGroupTemplate") "Group template did not capture the current group")
+        let template = {id="palette-template";name="Template fixture";items=[{target="fixture.exe";arguments="";directory=""}]}
+        GroupTemplates.update template
+        attempt "new-group-from-template" (fun () ->
+            match (Commands.find "new-group-from-template").Value.run active with
+            | Choose [option] -> option.run() |> ignore; note (called "openGroupTemplate palette-template") "Template choice did not open its recipe"
+            | _ -> failwith "Templates were not listed"
+            commandsRun.Add "new-group-from-template" |> ignore)
+        attempt "manage-group-templates" (fun () ->
+            match (Commands.find "manage-group-templates").Value.run active with
+            | Choose [option] ->
+                match option.run() with
+                | Choose actions ->
+                    actions.[0].run() |> ignore
+                    note (called "editGroupTemplate palette-template") "Template could not be edited from the palette"
+                    actions.[2].run() |> ignore
+                    note (GroupTemplates.list().IsEmpty) "Template deletion kept the recipe"
+                | _ -> failwith "Template management did not offer actions"
+            | _ -> failwith "Template management did not list templates"
+            commandsRun.Add "manage-group-templates" |> ignore)
         // Workspaces and the settings window, which the program and the settings window do.
         attempt "save-workspace" (fun () -> runDone "save-workspace" active; note (called "saveWorkspace") "Save workspace did not save")
         attempt "restore-workspace" (fun () -> runDone "restore-workspace" active; note (called "restoreWorkspace") "Restore workspace did not restore")

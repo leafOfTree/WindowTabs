@@ -243,6 +243,10 @@ type IProgram =
     /// open on that scope already; open on another, it switches. Posted to the UI thread.
     abstract member switchGroupWindows : IntPtr -> unit
     abstract member toggleSearch : PaletteScope option -> unit
+    /// Template actions are posted to the main STA, which owns launch tracking and settings.
+    abstract member saveGroupTemplate : IntPtr -> unit
+    abstract member openGroupTemplate : string -> unit
+    abstract member editGroupTemplate : string -> unit
     /// Saves the windows as a new workspace, as the Save workspace button does. Posted to the UI thread.
     abstract member saveWorkspace : unit -> unit
     /// Brings back the workspace last saved or restored. Posted to the UI thread.

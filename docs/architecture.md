@@ -505,6 +505,51 @@ Cancellation is cooperative between native calls; it cannot interrupt a Win32 ca
 already in progress. Generation checks discard queued stale results, and stale node
 trees release their owned icons. Closing the view cancels its worker.
 
+## Group templates
+
+The Workspaces tree's Restore selected action accepts either a workspace or one
+of its groups. A group selection passes only that group's saved windows to the
+existing restore pipeline, including placement, tab layout, missing-window
+reporting and retries. It neither rewrites the snapshot nor changes the last-used
+workspace shortcut target. Individual saved window rows are not restorable.
+The first pass requires the saved title rule and, when available, the app path.
+A partial match cannot pull windows out of a larger live group. Missing apps
+can be started even when another group uses them. Only newly visible candidates
+with the saved path can use app-only matching on retry. All restore modes exclude
+handles already placed by earlier attempts.
+
+Group templates are launch recipes under a separate `groupTemplates` settings
+object (schema 1). They do not change workspace snapshots or session restoration.
+Each template has a stable ID, a name and an ordered list of targets, arguments
+and working directories. Saving captures only the current group. Explorer's
+active file-system folder is queried off the main STA, with a bounded wait before
+capture falls back to the application's path. Saving assigns a unique numbered
+name immediately. Double-clicking the saved template opens the editor for
+renaming, changing targets and supplying launch arguments.
+
+Template actions use posted `IProgram` adapters. The main STA owns one active
+launch and its timer. Items start serially; the launched process handle identifies
+new application windows. Folder launches additionally require the exact Explorer
+folder. A snapshot of existing top-level HWNDs excludes windows that predate each
+launch. For three seconds after launch, when the child has exited or the shell
+returned no process, known browsers and Explorer may hand off to a new window
+of the exact executable. A document handoff requires the associated executable
+and a title containing the file name. Browsers
+and Explorer request new windows by default; explicit arguments remain unchanged.
+No app-name or title fallback takes an existing window. An application that
+reuses an old window or opens only an internal tab may time out instead of being
+grouped. Shell folder queries retry while a new
+window is still initializing.
+
+Discovery can assign a verified new window directly to the template group.
+Windows discovered before verification transfer through `addAfterDetaching`,
+waiting for their previous group to finish cleanup. A group-STA acknowledgement
+confirms membership before the next item starts. The final order follows the
+recipe. Failures keep successful items; reopening retries only missing items in
+the same group. A completed template activates its existing group during this
+application run. This association is not persisted across application restarts.
+Launch timers and process handles are released on completion or application exit.
+
 ## Settings and diagnostics
 
 The group editor's `groupEditorPreviews` preference is shared with the command

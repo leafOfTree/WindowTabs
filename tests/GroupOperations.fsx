@@ -739,6 +739,9 @@ let main() =
             member _.windowCandidates _ = []
             member _.switchGroupWindows _ = ()
             member _.toggleSearch _ = ()
+            member _.saveGroupTemplate _ = ()
+            member _.openGroupTemplate _ = ()
+            member _.editGroupTemplate _ = ()
             member _.saveWorkspace() = ()
             member _.restoreWorkspace() = ()
             member _.restoreWorkspaceNamed _ = ()
@@ -2068,6 +2071,14 @@ let main() =
                     let images = ResizeArray<Img>()
                     try
                         let items = decorator.GetType().GetMethod("contextMenu",flags).Invoke(decorator,[|box hwnd|]) :?> List2<ContextMenuItem>
+                        match items.list |> List.skipWhile(function CmiDeferred(name,_) -> name<>Localization.tr Strings.Commands.moveTabToGroup.caption | _ -> true) with
+                        | CmiDeferred _ :: CmiRegular save :: CmiRegular pin :: CmiRegular top :: CmiPopUp behavior :: CmiSeparator :: _ ->
+                            check (save.text=Localization.tr Strings.GroupTemplates.saveFromGroup &&
+                                   top.text=Localization.tr Strings.TabMenu.groupTopmost &&
+                                   behavior.text=Localization.tr Strings.TabMenu.windowBehavior &&
+                                   List.contains pin.text [Localization.tr Strings.Commands.pinTab.caption;Localization.tr Strings.Commands.unpinTab.caption])
+                                  "Tab group actions are out of order"
+                        | _ -> failwith "Tab group actions must stay together"
                         items.list |> List.choose(function CmiRegular item -> Some item | _ -> None)
                     finally for image in images do image.bitmap.Dispose())
                 let menuTexts hwnd = menu hwnd |> List.map(fun item -> item.text)

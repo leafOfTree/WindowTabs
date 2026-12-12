@@ -482,6 +482,11 @@ module Commands =
             // One window of each app; windows whose app is unknown each stand for themselves.
             let apps = MenuImages.groupApps ordered
             group,{ choice label (tr (Strings.TabSearch.windows windows.Length)) ignore with windows=apps })
+    let templateSources() =
+        Services.desktop.groups.list
+        |> List.filter(fun group -> live group && group.windows.count>0)
+        |> groupRows
+
     /// The saved workspaces as last written, each with how many windows it holds.
     let private workspaces() =
         let model = WorkspaceModel()
@@ -798,6 +803,18 @@ module Commands =
         fromCatalog "split-turn" SplitCommands hasSplit (onGroup(fun g -> g.executeSplit(ToggleAxis None)))
         fromCatalog "split-close-pane" SplitCommands hasSplit (onGroup(fun g -> g.executeSplit(ClosePane None)))
         fromCatalog "split-end" SplitCommands hasSplit (onGroup(fun g -> g.executeSplit(EndSplit None)))
+        plain "save-group-template" (Strings.GroupTemplates.text Strings.GroupTemplates.save) GroupCommands hasGroup (fun hwnd -> Services.program.saveGroupTemplate hwnd)
+        choosing "new-group-from-template" (Strings.GroupTemplates.text Strings.GroupTemplates.openGroup) AppCommands always (fun _ ->
+            GroupTemplates.list() |> List.map(fun template ->
+                choice template.name (template.items |> List.map(fun item -> item.target) |> String.concat " · ") (fun () -> Services.program.openGroupTemplate template.id)))
+        choosing "manage-group-templates" (Strings.GroupTemplates.text Strings.GroupTemplates.manage) AppCommands always (fun _ ->
+            GroupTemplates.list() |> List.map(fun template ->
+                { choice template.name "" ignore with
+                    concealed=false
+                    run=fun () -> Choose [
+                        choice (tr Strings.GroupTemplates.edit) "" (fun () -> Services.program.editGroupTemplate template.id)
+                        choice (tr Strings.GroupTemplates.openGroup) "" (fun () -> Services.program.openGroupTemplate template.id)
+                        choice (tr Strings.GroupTemplates.delete) "" (fun () -> GroupTemplates.delete template.id) ] }))
         fromCatalog "save-workspace" WorkspaceCommands always (fun _ -> Services.program.saveWorkspace())
         fromCatalog "restore-workspace" WorkspaceCommands always (fun _ -> Services.program.restoreWorkspace())
         choosing "restore-workspace-named" Strings.Commands.restoreWorkspaceNamed WorkspaceCommands anyWorkspace (fun _ ->

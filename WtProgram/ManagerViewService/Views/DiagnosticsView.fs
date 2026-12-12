@@ -17,7 +17,7 @@ module SettingsFile =
         else WorkingDirectory
 
     /// Keys only a WindowTabs settings file has; an import needs at least one of them.
-    let private knownKeys = ["version";"tabAppearance";"includedPaths";"excludedPaths";"runAtStartup";"alignment";"workspaces"]
+    let private knownKeys = ["version";"tabAppearance";"includedPaths";"excludedPaths";"runAtStartup";"alignment";"workspaces";"groupTemplates"]
 
     /// The file selected in a File Explorer window.
     let showInFolder() =
@@ -68,7 +68,7 @@ module SettingsFile =
                 (tr Strings.General.resetConfirm) (tr Strings.General.resetAlsoClear)
                 // Named and marked as in the sidebar, so it is clear which pages lose their lists.
                 [Some SettingsViewType.ProgramSettings,tr Strings.Pages.appRules
-                 Some SettingsViewType.LayoutSettings,tr Strings.Pages.workspaces]
+                 Some SettingsViewType.LayoutSettings,tr Strings.Pages.workspaces + " + " + tr Strings.GroupTemplates.title]
         match answer with
         | Some [clearAppRules;clearWorkspaces] ->
             let fresh = SettingsCatalog.resetRoot Services.settings.root clearAppRules clearWorkspaces

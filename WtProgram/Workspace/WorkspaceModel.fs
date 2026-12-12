@@ -188,7 +188,8 @@ and
     [<DefaultValue>] val mutable name : string
     let mutable _groups  = System.Collections.Generic.List<Dynamic>()
     
-    member this.addGroup(group) =
+    member this.addGroup(group:Dynamic) =
+        (group :?> WorkspaceGroup).workspace <- this
         group.cast<IWorkspaceNode>().removed.Add <| fun()-> this.removeGroup(group)
         _groups.Add(group)
 
@@ -226,13 +227,16 @@ and
         groups.iter(ws.addGroup)
         ws
 
-type WindowResolver(?windows:List2<IntPtr * string * string>) =
+type WindowResolver(?windows:List2<IntPtr * string * string>, ?excluded:Set<IntPtr>, ?singleGroup:bool, ?afterLaunch:bool) =
+    let singleGroup = defaultArg singleGroup false
+    let afterLaunch = defaultArg afterLaunch false
+    let excluded = defaultArg excluded Set.empty
     let mutable remaining =
         match windows with
         | Some windows -> windows
         | None ->
             let os = OS()
-            Services.program.appWindows.choose(fun hwnd ->
+            Services.program.appWindows.where(fun hwnd -> not(excluded.Contains hwnd)).choose(fun hwnd ->
                 try
                     let window = os.windowFromHwnd(hwnd)
                     let title = window.text
@@ -244,6 +248,7 @@ type WindowResolver(?windows:List2<IntPtr * string * string>) =
     member _.resolve(windowInfo:WorkspaceWindow,samePath) =
         let isMatch = WindowTitleMatcher.compile (int windowInfo.matchType) windowInfo.title
         let matched = remaining.tryFind(fun (_,title,path) ->
+            (samePath || not singleGroup) &&
             (not samePath || String.IsNullOrEmpty windowInfo.processPath ||
              String.Equals(windowInfo.processPath,path,StringComparison.OrdinalIgnoreCase)) && isMatch title)
         matched.map(fun (hwnd,_,_) ->
@@ -254,7 +259,7 @@ type WindowResolver(?windows:List2<IntPtr * string * string>) =
     /// The same path wins over the same exe name, then the most similar title, then list order.
     member _.resolveApp(windowInfo:WorkspaceWindow) =
         let saved = windowInfo.processPath
-        if String.IsNullOrEmpty saved then None else
+        if String.IsNullOrEmpty saved || (singleGroup && not afterLaunch) then None else
         let exeName (path:string) = try Path.GetFileName(path) with _ -> ""
         let savedExe = exeName saved
         let samePrefix (title:string) =
@@ -266,7 +271,7 @@ type WindowResolver(?windows:List2<IntPtr * string * string>) =
             i
         let rank (_,title,path:string) =
             if String.Equals(saved,path,StringComparison.OrdinalIgnoreCase) then Some(0,-samePrefix title)
-            elif savedExe<>"" && String.Equals(savedExe,exeName path,StringComparison.OrdinalIgnoreCase) then Some(1,-samePrefix title)
+            elif not singleGroup && savedExe<>"" && String.Equals(savedExe,exeName path,StringComparison.OrdinalIgnoreCase) then Some(1,-samePrefix title)
             else None
         let candidates = remaining.choose(fun window -> rank window |> Option.map(fun r -> r,window))
         if candidates.isEmpty then None else
@@ -395,6 +400,8 @@ type WorkspaceRestoreResult = {
     /// The window found for each saved window so far, so a split whose panes arrive over
     /// several tries, one open and one started, is rebuilt once they are all there.
     placed:(Dynamic*IntPtr) list
+    /// A single-group retry may only claim windows that appeared after its last attempt.
+    priorWindows:Set<IntPtr> option
     /// Apps of windows not found that are not running and can be started.
     launchable:string list
     /// The windows restored, as (app, title) pairs.
@@ -406,7 +413,7 @@ type WorkspaceRestoreResult = {
     with
     static member Of(workspace,restored,missing,failed) =
         { workspace=workspace; restored=restored; missing=missing; failed=failed; pending=[]; groups=[]; placed=[]; launchable=[]
-          windows=[]; openApps=[]; launches=[] }
+          windows=[]; openApps=[]; launches=[]; priorWindows=None }
     /// A second try after starting apps: everything restored so far counts, what is still
     /// missing is what the second try did not find, and apps that would not start count as failed.
     member first.Then(second:WorkspaceRestoreResult,launchFailures:(string*string) list) =
@@ -608,8 +615,19 @@ type WorkspaceModel() as this =
 
     /// Restores saved groups of windows; a group already restored into (by an earlier try)
     /// takes the windows found now.
-    member private this.restoreInto(name:string, saved:List2<Dynamic * List2<Dynamic>>, existing:(Dynamic*IGroup) list, placedBefore:(Dynamic*IntPtr) list) =
-        let resolver = WindowResolver()
+    member private this.restoreInto(name:string, saved:List2<Dynamic * List2<Dynamic>>, existing:(Dynamic*IGroup) list, placedBefore:(Dynamic*IntPtr) list, ?priorWindows:Set<IntPtr>, ?afterLaunch:bool) =
+        let excluded = Set.union (defaultArg priorWindows Set.empty) (placedBefore |> List.map snd |> Set.ofList)
+        let resolver = WindowResolver(excluded=excluded,singleGroup=priorWindows.IsSome,?afterLaunch=afterLaunch)
+        // Reserve exact sibling matches before applying a selected group's broader title rules.
+        if priorWindows.IsSome && not (defaultArg afterLaunch false) then
+            let selected = fst saved.head :?> WorkspaceGroup
+            if not (isNull selected.workspace) then
+                for sibling in selected.workspace.groups.list do
+                    if not (obj.ReferenceEquals(sibling,selected)) then
+                        for item in (sibling :?> WorkspaceGroup).windows.list do
+                            let window = item :?> WorkspaceWindow
+                            if window.matchType=WorkspaceWindowTitleMatchType.ExactMatch then
+                                resolver.resolve(window,true) |> ignore
         let errors = ResizeArray<string*string>()
         let mutable restored = 0
         let restoredWindows = ResizeArray<string*string>()
@@ -624,6 +642,14 @@ type WorkspaceModel() as this =
             let owners = Map2(Services.desktop.groups.collect(fun group -> group.windows.map(fun hwnd -> hwnd,group)))
             let groups = WorkspaceRestore.resolve resolver saved lost (fun ex -> errors.Add("",ex.Message))
             groups.iter(fun (groupInfo:Dynamic,resolved) ->
+                // Never split an unrelated live group to satisfy a partial match.
+                let resolved =
+                    if priorWindows.IsNone then resolved else
+                    let matched = resolved.list |> List.map snd |> Set.ofList
+                    resolved.where(fun (item,hwnd) ->
+                        match owners.tryFind hwnd with
+                        | Some owner when not (owner.windows.list |> List.forall matched.Contains) -> lost item; false
+                        | _ -> true)
                 if not resolved.isEmpty then
                     let mutable destination = used |> Seq.tryFind(fun (each,_) -> obj.ReferenceEquals(each,groupInfo)) |> Option.map snd
                     let successful = ResizeArray<WorkspaceWindow * IntPtr>()
@@ -682,11 +708,13 @@ type WorkspaceModel() as this =
                     match item with
                     | :? WorkspaceWindow as window when notFound.Contains(item) -> Some(groupInfo,window)
                     | _ -> None))
-        let openPaths = Services.program.appWindows.choose(fun hwnd -> try Some(os.windowFromHwnd(hwnd).pid.processPath) with _ -> None).list
+        let openWindows = Services.program.appWindows
+        let openPaths = openWindows.choose(fun hwnd -> try Some(os.windowFromHwnd(hwnd).pid.processPath) with _ -> None).list
         { workspace=name; restored=restored; missing=List.ofSeq missing; failed=List.ofSeq errors; pending=pending
           groups=List.ofSeq used
           placed=List.ofSeq placedAll
-          launchable=WorkspaceRestore.launchable openPaths File.Exists (pending |> List.map(fun (_,window) -> window.processPath))
+          priorWindows=priorWindows |> Option.map(fun earlier -> Set.union earlier (Set.ofList openWindows.list))
+          launchable=WorkspaceRestore.launchable (if priorWindows.IsSome then [] else openPaths) File.Exists (pending |> List.map(fun (_,window) -> window.processPath))
           windows=List.ofSeq restoredWindows; openApps=openPaths; launches=[] }
 
     member private this.restoreWorkspace(workspace:Workspace) =
@@ -695,7 +723,7 @@ type WorkspaceModel() as this =
     /// Tries the windows an earlier restore did not find again, after their apps have started.
     member this.retry(result:WorkspaceRestoreResult) =
         let saved = result.pending |> List.groupBy fst |> List.map(fun (groupInfo,windows) -> groupInfo,List2(windows |> List.map(fun (_,window) -> window :> Dynamic)))
-        this.restoreInto(result.workspace,List2(saved),result.groups,result.placed)
+        this.restoreInto(result.workspace,List2(saved),result.groups,result.placed,?priorWindows=result.priorWindows,afterLaunch=true)
 
     member this.addWorkspace(ws:Workspace) =
         ws.cast<IWorkspaceNode>().removed.Add <| fun() -> this.onWorkspaceRemoved(ws)
@@ -802,17 +830,21 @@ type WorkspaceModel() as this =
             this.saveSettings()
 
     member this.canRestore =
-        this.selected <> null && this.selected.GetType() = typeof<Workspace>
+        match this.selected with
+        | :? Workspace | :? WorkspaceGroup -> true
+        | _ -> false
 
     member this.canRestoreChanged = canRestoreChangedEvt.Publish
 
-    /// What was restored, or None when no workspace is selected.
+    /// A group selection scopes both the first restore and any missing-window retry to that group.
     member this.restore() =
-        if this.canRestore then
-            let ws = this.selected :?> Workspace
+        match this.selected with
+        | :? Workspace as ws ->
             this.markUsed ws
             Some(this.restoreWorkspace ws)
-        else None
+        | :? WorkspaceGroup as group ->
+            Some(this.restoreInto(group.name,List2([group :> Dynamic,group.windows]),[],[],priorWindows=Set.empty))
+        | _ -> None
 
     /// The selected node's edit fields, or None when it cannot be edited.
     member this.beginEdit() : IEditInfo option =

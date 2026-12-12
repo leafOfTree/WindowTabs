@@ -24,6 +24,36 @@ module Strings =
                          uk="";
                          ja=""; ar=""; ko="" }
 
+    module GroupTemplates =
+        let captureFailed = { Localization.literal "Could not save this group. Check that each tab still has an accessible application or folder." with zh="无法保存此组。请检查每个标签对应的应用或文件夹是否仍可访问。" } // TODO(l10n)
+        let saving = { Localization.literal "A group is being saved. Try again when it finishes." with zh="正在保存组，请在保存完成后重试。" } // TODO(l10n)
+        let saveFromGroup = { Localization.literal ("Save group as template…") with zh="保存组模板…"; ja="グループをテンプレートに保存…"; ar="حفظ مجموعة كقالب…"; ko="그룹을 템플릿으로 저장…" } // TODO(l10n)
+        let openSelected = { Localization.literal ("Open selected") with zh="打开所选"; ja="選択した項目を開く"; ar="فتح المحدد"; ko="선택 항목 열기" } // TODO(l10n)
+        let description = { Localization.literal ("Save a group as a template to reopen it later.") with zh="将组保存为模板，方便下次一键打开。"; ja="グループをテンプレートとして保存し、後でまとめて開けます。"; ar="احفظ المجموعة كقالب لفتحها مجددًا لاحقًا."; ko="그룹을 템플릿으로 저장해 두고 나중에 다시 엽니다." } // TODO(l10n)
+        let choose = { Localization.literal ("Choose a group to save") with zh="选择要保存的组"; ja="保存するグループを選択"; ar="اختر مجموعة لحفظها"; ko="저장할 그룹 선택" } // TODO(l10n)
+        let defaultName number = { Localization.literal (sprintf "Group template %d" number) with zh=sprintf "组模板 %d" number; ja=sprintf "グループテンプレート %d" number; ar=sprintf "قالب المجموعة %d" number; ko=sprintf "그룹 템플릿 %d" number } // TODO(l10n)
+        let items = { Localization.literal ("Launch items") with zh="启动项目"; ja="起動する項目"; ar="عناصر التشغيل"; ko="시작 항목" } // TODO(l10n)
+        let addItem = { Localization.literal ("Add item") with zh="添加项目"; ja="項目を追加"; ar="إضافة عنصر"; ko="항목 추가" } // TODO(l10n)
+        let removeItem = { Localization.literal ("Remove") with zh="移除"; ja="削除"; ar="إزالة"; ko="제거" } // TODO(l10n)
+        let item number = { Localization.literal (sprintf "Item %d" number) with zh=sprintf "项目 %d" number; ja=sprintf "項目 %d" number; ar=sprintf "العنصر %d" number; ko=sprintf "항목 %d" number } // TODO(l10n)
+        let title = { Localization.literal ("Group templates") with zh="组模板"; ja="グループテンプレート"; ar="قوالب المجموعات"; ko="그룹 템플릿" } // TODO(l10n)
+        let save = { Localization.literal ("Save current group as template") with zh="保存当前组为模板"; ja="現在のグループをテンプレートとして保存"; ar="حفظ المجموعة الحالية كقالب"; ko="현재 그룹을 템플릿으로 저장" } // TODO(l10n)
+        let openGroup = { Localization.literal ("New group from template") with zh="从模板新建组"; ja="テンプレートからグループを作成"; ar="مجموعة جديدة من قالب"; ko="템플릿으로 새 그룹 만들기" } // TODO(l10n)
+        let manage = { Localization.literal ("Manage group templates") with zh="管理组模板"; ja="グループテンプレートを管理"; ar="إدارة قوالب المجموعات"; ko="그룹 템플릿 관리" } // TODO(l10n)
+        let edit = { Localization.literal ("Edit") with zh="编辑"; ja="編集"; ar="تحرير"; ko="편집" } // TODO(l10n)
+        let delete = { Localization.literal ("Delete template") with zh="删除模板"; ja="テンプレートを削除"; ar="حذف القالب"; ko="템플릿 삭제" } // TODO(l10n)
+        let includeItem = { Localization.literal ("Include") with zh="包含"; ja="含める"; ar="تضمين"; ko="포함" } // TODO(l10n)
+        let target = { Localization.literal ("Application, folder or file") with zh="应用、目录或文件"; ja="アプリ、フォルダー、ファイル"; ar="تطبيق أو مجلد أو ملف"; ko="앱, 폴더 또는 파일" } // TODO(l10n)
+        let arguments = { Localization.literal ("Arguments") with zh="启动参数"; ja="起動引数"; ar="وسائط التشغيل"; ko="시작 인수" } // TODO(l10n)
+        let directory = { Localization.literal ("Working directory") with zh="工作目录"; ja="作業ディレクトリ"; ar="مجلد العمل"; ko="작업 디렉터리" } // TODO(l10n)
+        let help = { Localization.literal ("Select the items to save, in tab order. Explorer saves its active folder; other apps save only their launcher. Edit targets to open specific files. App sessions and unsaved content are not saved.") with zh="选择要保存的项目，顺序与标签一致。资源管理器保存活动目录，其他应用仅保存启动程序；可修改目标以打开指定文件。不保存应用会话或未保存内容。"; ja="タブ順に保存する項目を選択します。エクスプローラーは現在のフォルダー、他のアプリは起動先のみ保存します。ファイルは起動先を編集して指定します。セッションや未保存の内容は保存されません。"; ar="حدد العناصر لحفظها بترتيب علامات التبويب. يحفظ المستكشف المجلد النشط وتحفظ التطبيقات الأخرى مشغّلها فقط. عدّل الأهداف لفتح ملفات محددة. لا تُحفظ الجلسات أو المحتويات غير المحفوظة."; ko="탭 순서로 저장할 항목을 선택하세요. 탐색기는 활성 폴더를, 다른 앱은 실행 경로만 저장합니다. 특정 파일은 대상을 수정하세요. 세션과 저장하지 않은 내용은 저장되지 않습니다." } // TODO(l10n)
+        let invalid = { Localization.literal ("Enter a unique name and select at least one item with an existing target and working directory (or leave the directory empty).") with zh="请输入不重复的名称，并至少勾选一项。目标和工作目录必须存在，工作目录也可留空。"; ja="重複しない名前と既存の起動先を持つ項目を選択してください。作業ディレクトリは既存のものか空欄にします。"; ar="أدخل اسماً فريداً وحدد عنصراً واحداً على الأقل بهدف ومجلد عمل موجودين، أو اترك المجلد فارغاً."; ko="고유한 이름과 존재하는 대상 항목을 하나 이상 선택하세요. 작업 디렉터리는 존재하는 경로 또는 빈 값이어야 합니다." } // TODO(l10n)
+        let waiting = { Localization.literal ("Opening group… Select this template again to see progress.") with zh="正在新建组…再次选择此模板可查看进度。"; ja="グループを作成中…再選択すると進捗を表示します。"; ar="جارٍ فتح المجموعة… حدد القالب مجدداً لعرض التقدم."; ko="그룹 여는 중… 진행 상황을 보려면 템플릿을 다시 선택하세요." } // TODO(l10n)
+        let incomplete = { Localization.literal ("Some items could not be grouped. Existing windows were left in place. Open this template again to retry only the missing items.") with zh="部分项目未能归组，已有窗口保留在原处。再次打开此模板可仅重试未完成项。"; ja="一部の項目をグループ化できませんでした。既存のウィンドウは移動しません。再度開くと未完了項目のみ再試行します。"; ar="تعذر تجميع بعض العناصر. تُركت النوافذ الحالية في مكانها. افتح القالب مجدداً لإعادة محاولة العناصر الناقصة فقط."; ko="일부 항목을 그룹화하지 못했습니다. 기존 창은 그대로 유지됩니다. 템플릿을 다시 열면 누락된 항목만 재시도합니다." } // TODO(l10n)
+        let unmatched = { Localization.literal ("No new window could be identified for this launch.") with zh="未能确认此次启动对应的新窗口。"; ja="この起動に対応する新しいウィンドウを確認できませんでした。"; ar="تعذر تحديد نافذة جديدة لهذا التشغيل."; ko="이번 실행에 해당하는 새 창을 확인하지 못했습니다." } // TODO(l10n)
+        let complete = { Localization.literal ("Group opened.") with zh="已新建组。"; ja="グループを開きました。"; ar="تم فتح المجموعة."; ko="그룹을 열었습니다." } // TODO(l10n)
+        let text caption = { caption=caption; description=help; keywords=title }
+
     module Common =
         let ok = { en="OK"; zh="确定"; zhHant="確定";
                    es="OK";
