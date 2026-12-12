@@ -138,6 +138,15 @@ let main () =
                 for y in 0..ink.Height-1 do
                     check (glyph.GetPixel(ink.X+x,ink.Y+y)=glyph.GetPixel(ink.X+y,ink.Y+x))
                           "The two add glyph strokes have different weights"
+            // A row of tabs covers the border line of the window it sits against, which lies on the
+            // strip's row next to the window: the last row above a window, the first row under one,
+            // the second row over a title bar. The row at the strip's outer edge stays clear.
+            for dock,direction,first,last in [TabDockTop,TabUp,1,h-1; TabDockTop,TabDown,1,h-2; TabDockBottom,TabDown,0,h-2] do
+                let row = {full with dock=dock; direction=direction; showAddButton=false}
+                use image = row.render.bitmap
+                let tab = row.tabBounds 1
+                let covered = [ for y in 0..image.Height-1 do if image.GetPixel(tab.X+tab.Width/2,y).A>=250uy then yield y ]
+                check (covered=[first..last]) (sprintf "A %A row drawn %A covered the strip rows %A, not %d to %d" dock direction covered first last)
             for style in [JoinedTabs;FolderTabs;FloatingTabs] do
                 for hover,capture in [Some(2,TabBackground),None;Some(1,TabNew),None;None,Some(1,TabNew)] do
                     let shown = {full with appearance={full.appearance with tabStyle=style}; hover=hover; captured=capture}

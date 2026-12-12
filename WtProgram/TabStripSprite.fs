@@ -1278,7 +1278,7 @@ type TabStripSprite<'id> when 'id : equality = {
             Pt(Dpi.scale 4,y)
         else
             let x,_ = this.tabSpan tab
-            Pt(x, 1)
+            Pt(x, this.tabTop)
 
     /// In a column, the tab whose row takes a point that no tab covers: the gap between two rows,
     /// half to each, and the column's margins. The gap only parts the tabs to the eye; over no
@@ -1303,12 +1303,16 @@ type TabStripSprite<'id> when 'id : equality = {
     // Tabs start one pixel into the strip. Above a window they then run to the strip's
     // bottom row, which overlaps the window's top edge by tabHeightOffset, so they cover
     // its border line. Inside the title bar the strip starts a pixel above the window and
-    // that first row is already the window's edge.
+    // that first row is already the window's edge. Under a window the strip's first row
+    // overlaps the window's bottom edge, so the tabs start on it, to cover the border line
+    // the same way, and stop a pixel short of the strip's last row.
+    member private this.tabTop = if this.dock=TabDockBottom && this.direction=TabDown then 0 else 1
+
     member private this.tabSizeOf tab =
         if this.isVertical then Sz(max 1 (this.size.width-Dpi.scale (if this.scrollMaximum>0 then 18 else 8)),this.rowHeight)
         else
             let left,right = this.tabSpan tab
-            Sz(right - left, this.size.height - (if this.direction = TabUp then 1 else 2))
+            Sz(right - left, this.size.height - this.tabTop - (if this.direction = TabUp then 0 else 1))
 
     /// Where a slid tab would go. Pinned tabs stay among the pinned ones, the others after them.
     member this.movedTab =
