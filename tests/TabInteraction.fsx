@@ -47,24 +47,29 @@ let main() =
         try
             use g = tab.graphics
             g.Clear(Color.Red)
-            let image = DragTabs.withPreview 6.0f (Sz(240,180)) tab preview
-            try
-                check (image.height>tab.height && image.width>=tab.width) "A single dragged tab has no preview area"
-                let left = (image.width-tab.width)/2
-                check (image.bitmap.GetPixel(left+5,5)=Color.FromArgb(255,255,0,0) && image.bitmap.GetPixel(left-1,5).A=0uy && image.bitmap.GetPixel(left+tab.width,5).A=0uy) "The dragged tab is not centred over its preview"
-                let top,bottom = tab.height,image.height-1
-                let right = image.width-1
-                for x,y in [0,top; right,top; 0,bottom; right,bottom] do
-                    check (image.bitmap.GetPixel(x,y).A=0uy) "A dragged thumbnail corner is opaque"
-                check (image.bitmap.GetPixel(image.width/2,top-1).A=255uy && image.bitmap.GetPixel(image.width/2,top).A=255uy) "A transparent seam separates the tab from its preview"
-                let padding = 9
-                let shaded = TabShadow.withDragShadow padding image
-                use shadedBitmap = shaded.bitmap
-                let centre = image.width/2
-                check (shadedBitmap.GetPixel(centre+padding,bottom+padding+1).A>0uy) "The drag preview has no shadow below it"
-                for y in [top-1; top] do
-                    check (shadedBitmap.GetPixel(centre+padding,y+padding)=image.bitmap.GetPixel(centre,y)) "The shadow changed the tab and thumbnail junction"
-            finally image.bitmap.Dispose()
+            // A row under its window shows the thumbnail above the tab, as its window lands above it.
+            for below in [false;true] do
+                let image = DragTabs.withPreview below 6.0f (Sz(240,180)) tab preview
+                try
+                    check (image.height>tab.height && image.width>=tab.width) "A single dragged tab has no preview area"
+                    let left,tabTop = (image.width-tab.width)/2,(if below then image.height-tab.height else 0)
+                    check (DragTabs.tabAt below tab image=Pt(left,tabTop)) "The dragged tab is not where its row puts it in the picture"
+                    check (image.bitmap.GetPixel(left+5,tabTop+5)=Color.FromArgb(255,255,0,0) && image.bitmap.GetPixel(left-1,tabTop+5).A=0uy && image.bitmap.GetPixel(left+tab.width,tabTop+5).A=0uy) "The dragged tab is not centred over its preview"
+                    // The preview's edge beside the tab, then its far edge.
+                    let near,far = (if below then tabTop-1 else tab.height),(if below then 0 else image.height-1)
+                    let right = image.width-1
+                    for x,y in [0,near; right,near; 0,far; right,far] do
+                        check (image.bitmap.GetPixel(x,y).A=0uy) "A dragged thumbnail corner is opaque"
+                    let seam = if below then [tabTop-1; tabTop] else [tab.height-1; tab.height]
+                    check (seam |> List.forall(fun y -> image.bitmap.GetPixel(image.width/2,y).A=255uy)) "A transparent seam separates the tab from its preview"
+                    let padding = 9
+                    let shaded = TabShadow.withDragShadow padding image
+                    use shadedBitmap = shaded.bitmap
+                    let centre = image.width/2
+                    check (shadedBitmap.GetPixel(centre+padding,(if below then padding-1 else far+padding+1)).A>0uy) "The drag preview has no shadow beyond its far edge"
+                    for y in seam do
+                        check (shadedBitmap.GetPixel(centre+padding,y+padding)=image.bitmap.GetPixel(centre,y)) "The shadow changed the tab and thumbnail junction"
+                finally image.bitmap.Dispose()
         finally
             tab.bitmap.Dispose()
     // Frame counts below assume a change paints once; the auto-hide animation is tested on its own.

@@ -155,16 +155,22 @@ and TabAppearanceInfo = {
 /// Pack only the carried tabs, wrapping at the screen edge. The pointer keeps its
 /// place within the grabbed tab even when earlier tabs join it in the picture.
 module DragTabs =
-    /// Centre the grabbed tab over its window preview.
-    let withPreview cornerRadius (limit:Sz) (tab:Img) (preview:Img) =
+    /// Where the grabbed tab lies in its picture: over the window preview, or under it for a row
+    /// that is under its window, so the window is drawn on the side it will land.
+    let tabAt below (tab:Img) (picture:Img) =
+        Pt((picture.width-tab.width)/2,if below then picture.height-tab.height else 0)
+
+    /// Centre the grabbed tab over its window preview, or under it for a row under its window.
+    let withPreview below cornerRadius (limit:Sz) (tab:Img) (preview:Img) =
         let width = max tab.width limit.width
         let ratio = min (float width / float preview.width) (float limit.height / float preview.height)
         let w,h = max 1 (int(float preview.width*ratio)),max 1 (int(float preview.height*ratio))
         let image = Img(Sz(width,tab.height+h))
         try
             use g = image.graphics
-            g.DrawImageUnscaled(tab.bitmap,(width-tab.width)/2,0)
-            let bounds = Rectangle((width-w)/2,tab.height,w,h)
+            let at = tabAt below tab image
+            g.DrawImageUnscaled(tab.bitmap,at.x,at.y)
+            let bounds = Rectangle((width-w)/2,(if below then 0 else tab.height),w,h)
             use scaled = new Bitmap(w,h)
             do
                 use previewGraphics = Graphics.FromImage(scaled)

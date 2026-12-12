@@ -87,7 +87,8 @@ the tree's simplest case and keep their behaviour.
   window at half the size it would land at (`DragImage.windowScale`), solid, its frame alone
   without the invisible borders, with rounded corners and a soft shadow as Windows 11 draws a
   window (`DragImage.shadow`), and the tab at full size, placed over that half-size
-  window as the strip places a lone tab, so it stays readable. The window's picture is printed
+  window (under it for a row under its window, which lands above its tab) as the strip places a
+  lone tab, so it stays readable. The window's picture is printed
   on a worker thread and slots in a moment after the drag starts, under the tab shown at once:
   printed first, a large window held the drag up as it began. Letting go splits the group. The
   preview changes no membership; only the drop commits. Tabs
