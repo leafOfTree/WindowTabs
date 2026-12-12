@@ -1735,11 +1735,14 @@ let main() =
         do
             let preview = controls appearance.control |> Seq.pick(function :? TabPreview as p -> Some p | _ -> None)
             let beforePosition,beforeWidth = api.getValue("tabPosition"),api.getValue("tabColumnWidth")
-            let render name =
-                use image = new Bitmap(preview.Width,preview.Height)
+            let snapshot() =
+                let image = new Bitmap(preview.Width,preview.Height)
                 preview.DrawToBitmap(image,Rectangle(Point.Empty,image.Size))
+                image
+            let render name =
+                use image = snapshot()
                 image.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug","appearance-preview-"+name+".png"),ImageFormat.Png)
-            for value,dock in ["Horizontal",TabDockTop;"Left",TabDockLeft;"Right",TabDockRight] do
+            for value,dock in ["Horizontal",TabDockTop;"Bottom",TabDockBottom;"Left",TabDockLeft;"Right",TabDockRight] do
                 api.setValue("tabPosition",box value)
                 Application.DoEvents()
                 check (preview.Position=dock) "Appearance preview did not follow the live tab position"
@@ -1748,10 +1751,19 @@ let main() =
                     check (not (row key).Collapsed) "Global tab position hid settings needed by a group's own layout"
                 let bounds = preview.TabBounds(ThemeService.currentAppearance().scaled.tabHeight)
                 check (bounds.Left>=0 && bounds.Right<=preview.Width && bounds.Bottom<=preview.Height) "Preview tabs overflow their panel"
-                if dock<>TabDockTop then
+                if dock=TabDockLeft || dock=TabDockRight then
                     check (bounds.Width=Dpi.scale (beforeWidth :?> int)) "Vertical preview ignored the column width"
                     check ((dock=TabDockLeft && bounds.Left=Dpi.scale 16) ||
                            (dock=TabDockRight && bounds.Right=preview.Width-Dpi.scale 16)) "Vertical preview is on the wrong edge"
+                if dock=TabDockBottom then
+                    check (bounds.Width=preview.Width-Dpi.scale 32 && bounds.Bottom=preview.Height-Dpi.scale 14)
+                          "A bottom preview did not put its row at the foot of the panel"
+                    use image = snapshot()
+                    let frameFill = image.GetPixel(Dpi.scale 8,preview.Height/2)
+                    check (image.GetPixel(preview.Width/2,Dpi.scale 14)<>frameFill) "A bottom preview left no window above its row"
+                    let mid = bounds.Top+bounds.Height/2
+                    check (seq {bounds.Left..bounds.Right-1} |> Seq.exists(fun x -> image.GetPixel(x,mid)<>frameFill))
+                          "A bottom preview drew no tabs in its row"
                 render value
             width.Value <- decimal(fst SettingsCatalog.columnWidthRange)
             Application.DoEvents()

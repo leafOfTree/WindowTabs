@@ -57,11 +57,15 @@ type TabPreview() as this =
     member val Position = TabDockTop with get,set
     member val ColumnWidth = 220 with get,set
     member val ReserveAddButton = false with get,set
+    /// Tabs in a row over or under the window, not in a column beside it.
+    member this.IsRow = this.Position=TabDockTop || this.Position=TabDockBottom
     member this.TabBounds(tabHeight:int) =
         let inset = Dpi.scale 16
         let width = max 1 (this.ClientSize.Width-inset*2)
-        if this.Position=TabDockTop then Rectangle(inset,Dpi.scale 14,width,tabHeight+2)
-        else
+        match this.Position with
+        | TabDockTop -> Rectangle(inset,Dpi.scale 14,width,tabHeight+2)
+        | TabDockBottom -> Rectangle(inset,this.ClientSize.Height-Dpi.scale 14-(tabHeight+2),width,tabHeight+2)
+        | TabDockLeft | TabDockRight ->
             let column = min (Dpi.scale this.ColumnWidth) (max 1 (width-Dpi.scale 64))
             let x = if this.Position=TabDockLeft then inset else inset+width-column
             Rectangle(x,Dpi.scale 14,column,TabMetrics.columnHeight (if this.ReserveAddButton then 4 else 3) tabHeight)
@@ -152,7 +156,7 @@ type AppearanceView(?settings:ISettings) =
         refreshing <- true
         try
             editingDark <- ThemeService.currentIsDark()
-            preview.Position <- match settings.getValue("tabPosition") :?> string with "Left" -> TabDockLeft | "Right" -> TabDockRight | _ -> TabDockTop
+            preview.Position <- match settings.getValue("tabPosition") :?> string with "Left" -> TabDockLeft | "Right" -> TabDockRight | "Bottom" -> TabDockBottom | _ -> TabDockTop
             preview.ColumnWidth <- settings.getValue("tabColumnWidth") :?> int
             let buttonMode = settings.getValue("tabAddButton") :?> string
             preview.ReserveAddButton <- (buttonMode="Always")
@@ -177,10 +181,10 @@ type AppearanceView(?settings:ISettings) =
                 editor.Minimum <- min editor.Minimum value
                 editor.Maximum <- max editor.Maximum value
                 editor.Value <- value
-            // One height for any usual tab height: the window below the tabs gives up the room.
+            // One height for any usual tab height: the window next to the tabs gives up the room.
             // Only tabs too tall to leave its toolbar visible make the panel grow.
             let tabHeight = ThemeService.currentAppearance().scaled.tabHeight
-            preview.Height <- if preview.Position=TabDockTop then max (Dpi.scale 145) (tabHeight+Dpi.scale 56+2)
+            preview.Height <- if preview.IsRow then max (Dpi.scale 145) (tabHeight+Dpi.scale 56+2)
                               else
                                   let hoverRoom = if buttonMode="Hover" then TabMetrics.rowStep tabHeight else 0
                                   max (Dpi.scale 145) ((preview.TabBounds tabHeight).Bottom+hoverRoom+Dpi.scale 14)
@@ -214,14 +218,17 @@ type AppearanceView(?settings:ISettings) =
             e.Graphics.FillPath(frameFill,frame)
             e.Graphics.DrawPath(border,frame)
             let appearance = ThemeService.currentAppearance().scaled
-            let appearance = if preview.Position=TabDockTop then appearance else {appearance with tabHeight=max (Dpi.scale 32) appearance.tabHeight}
+            let appearance = if preview.IsRow then appearance else {appearance with tabHeight=max (Dpi.scale 32) appearance.tabHeight}
             let tabs = previewTabs()
-            let vertical = preview.Position<>TabDockTop
+            let vertical = not preview.IsRow
             let left,top = Dpi.scale 16,Dpi.scale 14
             let width = max 1 (preview.ClientSize.Width-Dpi.scale 32)
-            let bodyTop = if vertical then top else tabs.Bottom
-            // The panel keeps one height; taller tabs leave less room for the window below them.
-            let bodyHeight = max 0 (preview.Height-bodyTop-Dpi.scale 14)
+            let bodyTop = if preview.Position=TabDockTop then tabs.Bottom else top
+            // The panel keeps one height; taller tabs leave less room for the window next to them.
+            // Over a row of tabs the window ends in the line just above it.
+            let bodyHeight =
+                if preview.Position=TabDockBottom then max 0 (tabs.Top-1-bodyTop)
+                else max 0 (preview.Height-bodyTop-Dpi.scale 14)
             let fill color (rect:Rectangle) =
                 use brush = new SolidBrush(color)
                 e.Graphics.FillRectangle(brush,rect)
@@ -262,7 +269,7 @@ type AppearanceView(?settings:ISettings) =
             let ts : TabStripSprite<int> = {
                 tabs=Map2(List2([1,info 1 (tr Strings.Settings.tabActiveBgColor.caption);2,info 2 (tr Strings.Settings.tabHighlightBgColor.caption);3,info 4 (tr Strings.Settings.tabNormalBgColor.caption)]))
                 lorder=List2([1;2;3]);zorder=List2([1;2;3]);size=Sz(tabs.Width,tabs.Height)
-                slide=None;direction=(if vertical then TabDown else TabUp);alignment=TabLeft;onlyIcons=((settings.getValue("showIconsOnly") :?> bool) || (vertical && preview.ColumnWidth=fst SettingsCatalog.columnWidthRange));transparent=true;held=None;position=None;rowSlide=None;showAddButton=TabAddButton.visible (settings.getValue("tabAddButton") :?> string) previewHovered; reserveAddButton=preview.ReserveAddButton; buttonScreen=None; windowRight=None; centerShift=0.0;blocked=[]; dock=preview.Position; scrollOffset=0; scrollExpansion=0.0f
+                slide=None;direction=(if preview.Position=TabDockTop then TabUp else TabDown);alignment=TabLeft;onlyIcons=((settings.getValue("showIconsOnly") :?> bool) || (vertical && preview.ColumnWidth=fst SettingsCatalog.columnWidthRange));transparent=true;held=None;position=None;rowSlide=None;showAddButton=TabAddButton.visible (settings.getValue("tabAddButton") :?> string) previewHovered; reserveAddButton=preview.ReserveAddButton; buttonScreen=None; windowRight=None; centerShift=0.0;blocked=[]; dock=preview.Position; scrollOffset=0; scrollExpansion=0.0f
                 appearance=appearance;hover=Some(2,TabBackground);captured=None }
             use bitmap = ts.render.bitmap
             previewButton <-
