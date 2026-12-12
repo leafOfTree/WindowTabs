@@ -198,8 +198,7 @@ module TabOrder =
 /// Native window properties survive WindowTabs restarts and expire with their owning HWND.
 module WindowTabLayout =
     let private key = "WindowTabs.TabLayout.v1"
-    // The earlier combined choice used 0x5f. Keep both choices when reading it back.
-    let private markers = [|(0x57,false,false); (0x5f,true,true); (0x67,true,false); (0x77,false,true)|]
+    let private markers = [|(0x57,false,false); (0x6f,true,true); (0x67,true,false); (0x77,false,true)|]
     let save hwnd (layout:GroupTabLayout) =
         let dock = match layout.dock with TabDockTop -> 0 | TabDockBottom -> 1 | TabDockLeft -> 2 | TabDockRight -> 3
         let alignment = function TabLeft -> 0 | TabCenter -> 1 | TabRight -> 2
@@ -215,7 +214,9 @@ module WindowTabLayout =
         let width = int(value &&& 511L)
         let normal,inside = int((value >>> 11) &&& 3L),int((value >>> 13) &&& 3L)
         let placed = int((value >>> 16) &&& 255L)
-        match markers |> Array.tryFind(fun (tag,_,_) -> value >>> 24 = int64 tag) with
+        // The old combined option added the second check automatically.
+        let marker = match int (value >>> 24) with 0x5f -> 0x77 | tag -> tag
+        match markers |> Array.tryFind(fun (tag,_,_) -> marker=tag) with
         | Some(_,hide,keep) when width>=fst SettingsCatalog.columnWidthRange && width<=snd SettingsCatalog.columnWidthRange && normal<=2 && inside<=2 ->
             let alignment = function 0 -> TabLeft | 1 -> TabCenter | _ -> TabRight
             let dock = match int((value >>> 9) &&& 3L) with 0 -> TabDockTop | 1 -> TabDockBottom | 2 -> TabDockLeft | _ -> TabDockRight
@@ -1180,9 +1181,11 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     member private this.hasFixedWindow =
         this.windows.items.any(fun hwnd -> IndependentWindowParking.fixedSize(this.os.windowFromHwnd hwnd))
 
+    /// Windows with their own frames can stick out behind the active tab.
+    /// Park them without changing the user's choice for shared frames.
     member private this.parkInactive =
         groupLayout=GroupLayout.Single && this.windows.count>1 &&
-        (transparentModeChosen || this.hasFixedWindow)
+        (keepWindowSizesChosen || transparentModeChosen || this.hasFixedWindow)
 
     member private this.keepSizes = groupLayout=GroupLayout.Single && (keepWindowSizesChosen || this.hasFixedWindow)
 
@@ -1615,10 +1618,11 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
 
     member private this.setWindowModes(hide,keep) =
         if (transparentModeChosen,keepWindowSizesChosen)<>(hide,keep) then
+            let layoutChanged = not (keep && keepWindowSizesChosen)
             transparentModeChosen <- hide
             keepWindowSizesChosen <- keep
             this.saveTabLayout true
-            if groupLayout=GroupLayout.Single && this.windows.count>1 then
+            if layoutChanged && groupLayout=GroupLayout.Single && this.windows.count>1 then
                 if not this.parkInactive then this.windows.items.iter IndependentWindowParking.restore
                 // The first independent layout starts at the live front window's frame.
                 if keep then this.saveTopWindowPlacement()
@@ -1677,8 +1681,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
 
     member this.keepWindowSizes
         with get() = keepWindowSizesChosen
-        and set(value) =
-            if value<>keepWindowSizesChosen then this.setWindowModes(value || transparentModeChosen,value)
+        and set(value) = this.setWindowModes(transparentModeChosen,value)
 
     member this.applyTabLayout(layout:GroupTabLayout) =
         this.setWindowModes(layout.transparentMode,layout.keepWindowSizes)

@@ -1076,7 +1076,8 @@ module Strings =
                                 th="คงขนาดและตำแหน่งของแต่ละหน้าต่าง";
                                 uk="Зберігати розмір і положення кожного вікна";
                                 ja="各ウィンドウのサイズと位置を保持"; ar="الاحتفاظ بحجم كل نافذة وموضعها"; ko="각 창의 크기와 위치 유지" }
-        let transparentMode = { en="Keep inactive windows off-screen"; zh="将同组后台窗口移出屏幕"; zhHant="將非作用中視窗移出螢幕";
+        // TODO(l10n) Make the always-on behavior explicit in the remaining languages.
+        let transparentMode = { en="Always hide inactive windows"; zh="始终隐藏同组后台窗口"; zhHant="一律隱藏群組內的非作用中視窗";
                                 es="Mantener las ventanas inactivas fuera de la pantalla";
                                 fr="Garder les fenêtres inactives hors de l’écran";
                                 de="Inaktive Fenster außerhalb des Bildschirms halten";

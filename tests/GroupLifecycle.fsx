@@ -736,11 +736,12 @@ let main() =
                 select a
                 pumpUntil "The maximized tab did not park its neighbour" (fun () -> switched a b)
                 onGroup fixture (fun group -> group.transparentMode <- false)
-                pumpUntil "Size alone kept the browser hidden" (fun () -> Mon.fromHwnd(b).IsSome && not (IndependentWindowParking.parked b))
+                check (switched a b && onGroup fixture (fun group -> group.keepWindowSizes && not group.transparentMode))
+                      "Clearing always-hide exposed an independent window or changed the size switch"
                 select b
                 pumpUntil "Size alone changed one of the window states" (fun () ->
                     onGroup fixture (fun group -> group.topWindow=b) &&
-                    browser.Size=browserSize && browser.WindowState=FormWindowState.Normal && terminal.WindowState=FormWindowState.Maximized && Mon.fromHwnd(a).IsSome)
+                    browser.Size=browserSize && browser.WindowState=FormWindowState.Normal && terminal.WindowState=FormWindowState.Maximized && switched b a)
                 select a
                 pumpUntil "The maximized terminal did not return" (fun () -> onGroup fixture (fun group -> group.topWindow=a && group.isMaximized.value))
                 terminal.WindowState <- FormWindowState.Normal
@@ -750,17 +751,25 @@ let main() =
                     Mon.fromHwnd(b).IsSome && not (IndependentWindowParking.parked b) &&
                     (OS().windowFromHwnd b).visibleBounds=(OS().windowFromHwnd a).visibleBounds)
                 onGroup fixture (fun group -> group.keepWindowSizes <- true)
-                pumpUntil "Keeping sizes did not also hide the background window" (fun () ->
-                    switched a b && onGroup fixture (fun group -> group.transparentMode))
+                pumpUntil "Independent frames should park the other window without checking always-hide" (fun () ->
+                    switched a b && onGroup fixture (fun group -> not group.transparentMode && not group.tabLayout.transparentMode))
                 onGroup fixture (fun group -> group.keepWindowSizes <- false)
-                check (onGroup fixture (fun group -> group.transparentMode)) "Turning off independent sizing also turned off hiding"
+                pumpUntil "Returning to a shared frame left the other window off-screen" (fun () ->
+                    Mon.fromHwnd(b).IsSome && not (IndependentWindowParking.parked b) &&
+                    onGroup fixture (fun group -> not group.transparentMode && group.isPlacementIdle))
+                onGroup fixture (fun group ->
+                    group.transparentMode <- true
+                    group.keepWindowSizes <- true
+                    group.keepWindowSizes <- false
+                    check group.transparentMode "Turning off independent sizing cleared always-hide")
+                pumpUntil "Always-hide did not survive returning to a shared frame" (fun () -> switched a b)
                 onGroup fixture (fun group ->
                     group.keepWindowSizes <- true
                     group.transparentMode <- false
                     let saved = group.tabLayout
                     group.keepWindowSizes <- false
                     group.applyTabLayout saved
-                    check (group.keepWindowSizes && not group.transparentMode) "Restoring a group lost its explicit choice to show other windows")
+                    check (group.keepWindowSizes && not group.transparentMode) "Restoring independent frames checked always-hide")
             finally
                 (fixture :> IGroup).destroy()
                 pumpUntil "Translucent window fixture did not exit" (fun () -> fixture.isExited)
@@ -797,13 +806,11 @@ let main() =
                 check (afterDrop=(carried,(OS().windowFromHwnd carried).visibleBounds))
                       "A title-bar drop selected the carried window but left its tabs at the previous window's frame"
                 select first
-                onGroup fixture (fun group -> group.transparentMode <- false)
-                pumpUntil "Showing the background windows lost their individual frames" (fun () ->
-                    frames |> List.forall(fun (form,frame) -> form.Bounds=frame))
                 first.Left <- first.Left + 35
                 onGroup fixture (fun group -> group.onExitMoveSize())
-                check (frames.Tail |> List.forall(fun (form,frame) -> form.Bounds=frame))
-                      "Dragging a visible independent tab moved the other windows"
+                for form,frame in frames.Tail do
+                    select form
+                    check (form.Bounds=frame) "Dragging an independent tab moved another window"
             finally
                 (fixture :> IGroup).destroy()
                 pumpUntil "Independent position fixture did not exit" (fun () -> fixture.isExited)

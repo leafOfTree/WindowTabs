@@ -577,6 +577,12 @@ let main() =
                              "The stationary pinned outline stayed below its window after a move")
             moveFront originalPosition.Point
             turn keepId keep
+            checkModes true false
+            turn hideId hide
+            checkModes true true
+            turn keepId keep
+            checkModes false true
+            turn keepId keep
             checkModes true true
             turn hideId hide
             checkModes true false

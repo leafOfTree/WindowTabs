@@ -362,6 +362,11 @@ let main() =
                   (sprintf "A dragged place did not survive on the window: %A" read)
             WindowTabLayout.save carrier.Handle {layout with position=None}
             check (WindowTabLayout.read carrier.Handle=Some {layout with position=None}) "A row on an alignment came back with a dragged place"
+            let key = "WindowTabs.TabLayout.v1"
+            let old = (WinUserApi.GetProp(carrier.Handle,key).ToInt32() &&& 0xffffff) ||| (0x5f <<< 24)
+            WinUserApi.SetProp(carrier.Handle,key,IntPtr(old)) |> ignore
+            check (WindowTabLayout.read carrier.Handle=Some {layout with position=None; transparentMode=false})
+                  "The old automatic off-screen check became a separate preference after restart"
         let editor = @"C:\Apps\Editor\editor.exe"
         AppTabPositions.remember editor 0.4
         check (AppTabPositions.tryFind @"D:\Other\EDITOR.EXE"=Some 0.4) "An app's dragged place was not found by its program's name"
