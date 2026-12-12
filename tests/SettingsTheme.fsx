@@ -1055,7 +1055,7 @@ let main() =
             use confirm = new SettingsAlertDialog(AlertKind.Warning,tr Strings.General.resetTitle,tr Strings.General.resetMessage,false,
                                                   tr Strings.General.resetConfirm,tr Strings.General.resetAlsoClear,
                                                   [Some SettingsViewType.ProgramSettings,tr Strings.Pages.appRules
-                                                   Some SettingsViewType.LayoutSettings,tr Strings.Pages.workspaces],
+                                                   Some SettingsViewType.LayoutSettings,tr Strings.Pages.workspaces + " + " + tr Strings.GroupTemplates.title],
                                                   StartPosition=FormStartPosition.Manual,Location=Point(-20000,-20000),TopMost=false,ShowInTaskbar=false)
             confirm.Show()
             Application.DoEvents()
@@ -1974,14 +1974,25 @@ let main() =
         Application.DoEvents()
         check (workspace.control.Width>Dpi.scale 300) "Workspace page failed to initialize or lay out"
         let workspaces = workspace :?> WorkspaceView
-        // Two parts: the groups now, with the editor's button, over the saved workspaces, whose
-        // heading stands over their own buttons.
+        let templates = workspaces.templateList
+        check (not workspaces.openTemplateButton.Enabled && not templates.ExpandOnDoubleClick && not workspaces.list.ExpandOnDoubleClick)
+              "Templates must require selection to open and both lists must activate for editing"
+        let recipe = { id="test-template"; name="Development"; items=[{target = @"C:\Apps\Editor.exe";arguments="";directory=""}] }
+        GroupTemplates.update recipe
+        Application.DoEvents()
+        check (workspaces.openTemplateButton.Enabled && templates.SelectedItem.Text=recipe.name &&
+               templates.SelectedItem.Values.[1]="Editor.exe" && not workspaces.restoreButton.Enabled)
+              "Saving a template did not select it independently of the workspace tree"
         let label text = controls workspace.control |> Seq.find(fun control -> control :? Label && control.Text=text)
         let toPage (control:Control) = workspace.control.PointToClient(control.Parent.PointToScreen(control.Location))
         let nowAt = toPage (label (tr Strings.Workspaces.groupsNow))
         let editAt = toPage workspaces.editGroupsButton
         let savedAt = toPage (label (tr Strings.Workspaces.savedWorkspaces))
         let restoreAt = toPage workspaces.restoreButton
+        let templateAt = toPage templates
+        check (editAt.Y<(toPage (label (tr Strings.GroupTemplates.title))).Y &&
+               (toPage workspaces.openTemplateButton).Y<templateAt.Y && templateAt.Y+templates.Height<=savedAt.Y &&
+               templates.Width>Dpi.scale 300) "The template list did not fit between groups and saved workspaces"
         check (nowAt.Y<editAt.Y && editAt.Y+workspaces.editGroupsButton.Height<=savedAt.Y && savedAt.Y<restoreAt.Y)
               (sprintf "The Workspaces page did not stand its groups now over its saved workspaces: %A %A %A %A" nowAt editAt savedAt restoreAt)
         check (workspaces.editGroupsButton.Width<workspace.control.Width/2) (sprintf "The editor's button stretched across the page: %d" workspaces.editGroupsButton.Width)
@@ -2014,6 +2025,11 @@ let main() =
         use shot = new Bitmap(recoveryForm.ClientSize.Width,recoveryForm.ClientSize.Height)
         recoveryForm.DrawToBitmap(shot,Rectangle(Point.Empty,recoveryForm.ClientSize))
         shot.Save(IO.Path.Combine(__SOURCE_DIRECTORY__,"Debug","settings-workspaces.png"))
+        GroupTemplates.update { recipe with name="Revised" }
+        check (templates.SelectedItem.Text="Revised") "Editing a template left stale data on the page"
+        GroupTemplates.delete recipe.id
+        check (templates.Roots.Count=0 && templates.ShowHeader && templates.EmptyText="") "Empty templates should show only the column headers"
+        check (isNull templates.SelectedItem && not workspaces.openTemplateButton.Enabled) "Deleted template still available to open"
         // A newly saved workspace goes below the earlier ones, selected.
         workspaces.wm.create()
         workspaces.wm.create()
@@ -2048,6 +2064,15 @@ let main() =
         let kind (button:Button) = (button :?> SettingsActionButton).Kind
         check (kind reopened.restoreButton=SettingsButtonKind.Primary && kind reopened.newButton<>SettingsButtonKind.Primary)
               "Save and Restore look alike"
+        workspaces.wm.selected <- WorkspaceGroup(name="Selected group")
+        Application.DoEvents()
+        check workspaces.restoreButton.Enabled "Restore stayed disabled for a selected group"
+        workspaces.wm.selected <- WorkspaceWindow()
+        Application.DoEvents()
+        check (not workspaces.restoreButton.Enabled) "Restore was enabled for an individual saved window"
+        workspaces.wm.selected <- null
+        Application.DoEvents()
+        check (not workspaces.restoreButton.Enabled) "Restore stayed enabled after clearing selection"
         // Deleting rows one after another selects each, then nothing: Restore takes the last
         // state alone rather than lighting up at each delete.
         Application.DoEvents()

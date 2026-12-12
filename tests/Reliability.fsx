@@ -3,6 +3,7 @@
 #r "Debug/Win32.dll"
 #r "Debug/WindowTabs.exe"
 open System
+open System.IO
 open System.Threading
 open System.Collections.Concurrent
 open Bemo
@@ -444,6 +445,53 @@ let main() =
     other.["copy"] <- shared.["inner"]
     (other.["copy"] :?> JObject).["x"] <- JValue(2)
     check (shared.ToString(Formatting.None)="""{"inner":{"x":1}}""") "A JSON token added to a second tree was shared, not copied"
+
+    // Group templates must neither read nor overwrite workspace/session snapshots.
+    let recipeRoot = JObject.Parse("""{"workspaces":[{"name":"unchanged"}],"session":{"name":"session"}}""")
+    let workspaceBefore = recipeRoot.["workspaces"].ToString()
+    let sessionBefore = recipeRoot.["session"].ToString()
+    let item = { target=System.Reflection.Assembly.GetExecutingAssembly().Location;arguments="--example \"two words\"";directory=Path.GetTempPath() }
+    let recipe = {id="template-one";name="Project A";items=[item;{item with arguments="second"}]}
+    GroupTemplates.write recipeRoot [recipe]
+    check (GroupTemplates.read recipeRoot=[recipe]) "Template round-trip lost order, targets or arguments"
+    check (GroupTemplates.read (SettingsCatalog.resetRoot recipeRoot false false)=[recipe]) "Default reset discarded group templates"
+    check (GroupTemplates.read (SettingsCatalog.resetRoot recipeRoot false true)=[]) "Clearing the Workspaces page kept group templates"
+    check (recipeRoot.["workspaces"].ToString()=workspaceBefore && recipeRoot.["session"].ToString()=sessionBefore) "Saving templates changed a workspace or session"
+    check (GroupTemplates.read (JObject())=[]) "Legacy settings invented templates"
+    check (GroupTemplates.valid [] recipe) "An existing launch target was rejected"
+    check (not(GroupTemplates.valid [recipe] {recipe with id="other";name="project a"})) "Duplicate template names were accepted"
+    check (not(GroupTemplates.valid [] {recipe with items=[]})) "An empty template was accepted"
+    check (not(GroupTemplates.valid [] {recipe with items=[{item with target="missing-template-target.exe"}]})) "A missing launch target was accepted"
+    let start = GroupTemplates.startInfo item
+    check (start.FileName=item.target && start.Arguments=item.arguments && start.WorkingDirectory=item.directory) "Launch recipe ignored explicit parameters"
+    let folderStart = GroupTemplates.startInfo {item with target=Path.GetTempPath()}
+    check (Path.GetFileName(folderStart.FileName)="explorer.exe" && folderStart.Arguments.Contains(Path.GetTempPath())) "Folder recipe did not open its saved folder"
+    check (not(GroupTemplates.matches true (Some 10) 10 None None)) "A pre-existing window could be claimed"
+    check (not(GroupTemplates.matches false (Some 10) 11 None None)) "An unrelated process could be claimed"
+    check (not(GroupTemplates.matches false None 11 None None)) "An unknown launch claimed a window"
+    check (GroupTemplates.matches false (Some 10) 10 None None) "A newly launched process was not matched"
+    check (GroupTemplates.matches false None 11 (Some @"C:\Project") (Some @"c:\project\")) "An exact Explorer folder did not match"
+    check (not(GroupTemplates.matches false (Some 10) 10 (Some @"C:\Project") (Some @"C:\Other"))) "Explorer matched by process instead of folder"
+    let browser = GroupTemplates.handoffTarget (fun _ -> null) @"C:\Apps\brave.exe"
+    let handoff old seconds app = GroupTemplates.matchesHandoff old (TimeSpan.FromSeconds seconds) browser app ""
+    check (handoff false 1.0 @"c:\apps\Brave.exe") "A resident application's new window was not matched"
+    check (not(handoff true 1.0 @"C:\Apps\brave.exe")) "Handoff stole a pre-existing window"
+    check (not(handoff false 1.0 @"C:\Other\brave.exe")) "Handoff matched only an executable name"
+    check (not(handoff false 4.0 @"C:\Apps\brave.exe")) "Handoff took a later manual window"
+    check ((GroupTemplates.handoffTarget (fun _ -> null) @"C:\Apps\other.exe").IsNone) "An unknown executable accepted a handoff"
+    let document = GroupTemplates.handoffTarget (fun _ -> @"C:\Apps\editor.exe") @"C:\My Notes.txt"
+    let accepts = GroupTemplates.matchesHandoff false TimeSpan.Zero document
+    check (accepts @"C:\Apps\editor.exe" "My Notes.txt - Editor" && not(accepts @"C:\Apps\editor.exe" "Other.txt - Editor") &&
+           not(accepts @"C:\Apps\editor.exe" "Old My Notes.txt - Editor") &&
+           not(accepts @"C:\Other.exe" "My Notes.txt")) "File handoff ignored the associated executable or document title"
+    for app,arg in ["brave.exe","--new-window";"chrome.exe","--new-window";"msedge.exe","--new-window";"firefox.exe","-new-window about:blank";"explorer.exe","/n"] do
+        let launch = GroupTemplates.startInfo {item with target=Path.Combine(Path.GetTempPath(),app);arguments=""}
+        check (launch.Arguments=arg) ("Template did not request a new window for "+app)
+        check ((GroupTemplates.startInfo {item with target=launch.FileName;arguments="explicit"}).Arguments="explicit") "Default window arguments replaced explicit arguments"
+    (recipeRoot.["groupTemplates"] :?> JObject).["version"] <- JValue(99)
+    let future = recipeRoot.ToString()
+    check (try GroupTemplates.read recipeRoot |> ignore; false with _ -> true) "A future template format was silently accepted"
+    check (recipeRoot.ToString()=future) "Reading an unsupported template format mutated it"
 
     let root = JObject.Parse("""{"workspaces":[{"name":"valid","groups":[{"placement":{"x":10,"y":20,"width":800,"height":600,"showCmd":1},"windows":[{"title":"Documents","matchType":0},{"title":"[","matchType":4}]}]},7]}""")
     let before = root.ToString()

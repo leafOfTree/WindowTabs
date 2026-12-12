@@ -961,6 +961,8 @@ type TabStripDecorator(group:WindowGroup) as this =
             Some(iconOnlyItem)
             Some(CmiSeparator)
             Some(moveMenu)
+            Some(CmiRegular {text=tr Strings.GroupTemplates.saveFromGroup;image=None;flags=List2()
+                             click=fun () -> Services.program.saveGroupTemplate hwnd})
             Some(pinTabItem)
             Some(CmiRegular({ text=tr Strings.TabMenu.groupTopmost; image=None; flags=checkedFlag group.alwaysOnTop
                               click=fun () -> group.run ToggleGroupTopmost }))

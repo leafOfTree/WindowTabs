@@ -127,6 +127,9 @@ let main() =
             member _.windowCandidates _ = []
             member _.switchGroupWindows _ = ()
             member _.toggleSearch _ = ()
+            member _.saveGroupTemplate _ = ()
+            member _.openGroupTemplate _ = ()
+            member _.editGroupTemplate _ = ()
             member _.saveWorkspace() = ()
             member _.restoreWorkspace() = ()
             member _.restoreWorkspaceNamed _ = ()
@@ -1477,6 +1480,37 @@ let main() =
             let saved = List.last reloaded.workspaces.list
             let independent = saved.groups.list |> List.filter(fun group -> (group :?> WorkspaceGroup).independent)
             check (independent.Length=1) "The independent window was lost or a grouped window was saved twice"
+            let selectedGroup = reloaded.workspaces.head.groups.list |> List.map(fun group -> group :?> WorkspaceGroup) |> List.find(fun group -> group.tabLayout=Some leftLayout)
+            let untouchedBounds = OS().windowFromHwnd(b).bounds
+            let untouchedLayout = onGroup right (fun group -> group.tabLayout)
+            let workspaceBefore = reloaded.workspaces.head.serialize().ToString()
+            reloaded.selected <- selectedGroup
+            check reloaded.canRestore "A selected workspace group could not be restored"
+            workspaceWindows <- List2([b])
+            let absent = reloaded.restore().Value
+            check (absent.restored=0 && absent.pending.Length=1 && nativeOrder right=[b])
+                  "Restoring a closed group took a sibling window of the same application"
+            workspaceWindows <- List2([a;b;unrelated.Handle])
+            let single = reloaded.restore().Value
+            check (single.restored=1 && single.groups.Length=1 && single.pending.IsEmpty && single.failed.IsEmpty)
+                  (sprintf "Single-group restore included another group: %A" single)
+            check (obj.ReferenceEquals(fst single.groups.Head,selectedGroup) && single.workspace=selectedGroup.name)
+                  "Single-group restore did not identify the selected group"
+            pumpUntil "Single-group restore did not attach its window" (fun () -> nativeOrder (snd single.groups.Head :?> GroupInfo)=[a])
+            check (nativeOrder right=[b] && OS().windowFromHwnd(b).bounds=untouchedBounds && onGroup right (fun group -> group.tabLayout)=untouchedLayout)
+                  "Restoring one saved group changed another live group's membership, placement or layout"
+            check (reloaded.workspaces.head.serialize().ToString()=workspaceBefore) "Restoring a single group changed the saved workspace"
+            let missing = WorkspaceWindow(name="Missing in selected group",title="Missing in selected group",processPath=OS().windowFromHwnd(b).pid.processPath,matchType=WorkspaceWindowTitleMatchType.ExactMatch)
+            selectedGroup.addWindow missing
+            let partial = reloaded.restore().Value
+            check (partial.pending.Length=1 && obj.ReferenceEquals(fst partial.pending.Head,selectedGroup))
+                  "A partial single-group restore included missing windows from another group"
+            let retried = reloaded.retry partial
+            check (retried.restored=0 && retried.pending.Length=1 && retried.groups.Length=1 && nativeOrder right=[b])
+                  "Retrying a selected group restored another group"
+            selectedGroup.removeWindow missing
+            reloaded.selected <- selectedGroup.windows.head
+            check (not reloaded.canRestore && reloaded.restore().IsNone) "A saved window was treated as a restorable group"
             reloaded.selected <- saved
             let result = reloaded.restore()
             check (result |> Option.exists(fun result -> result.restored=3 && result.missing.IsEmpty)) (sprintf "Workspace restore result miscounted: %A" result)
@@ -1505,6 +1539,8 @@ let main() =
             // already went to, rather than starting another.
             use late = new Form(Text="Late window",ShowInTaskbar=false)
             let earlier = result.Value
+            let duplicate = reloaded.retry {earlier with pending=[fst earlier.groups.Head,missing]}
+            check (duplicate.restored=0 && duplicate.pending.Length=1) "A retry reused a window already placed by the full workspace restore"
             let savedGroup,target = earlier.groups |> List.find(fun (_,group) -> group.windows.contains((=)a))
             let lateSaved = WorkspaceWindow(name="late",title="Late window",processPath=OS().windowFromHwnd(a).pid.processPath,
                                             matchType=WorkspaceWindowTitleMatchType.ExactMatch)

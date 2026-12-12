@@ -127,6 +127,7 @@
     <Compile Include="GroupEditorApply.fs" />
     <Compile Include="Workspace\WorkspaceData.fs" />
     <Compile Include="Workspace\WorkspaceModel.fs" />
+    <Compile Include="Workspace\GroupTemplates.fs" />
     <Compile Include="Commands.fs" />
     <Compile Include="CommandLine.fs" />
     <Compile Include="ManagerViewService\ThemeBinding.fs" />
@@ -150,10 +151,12 @@
     <Compile Include="ManagerViewService\Views\DiagnosticsView.fs" />
     <Compile Include="ManagerViewService\Views\ProgramView.fs" />
     <Compile Include="ManagerViewService\Views\WorkspaceView.fs" />
+    <Compile Include="ManagerViewService\Views\GroupTemplateView.fs" />
     <EmbeddedResource Include="ManagerViewService\ApplyUpdate.ps1" LogicalName="ApplyUpdate.ps1" />
     <Compile Include="ManagerViewService\UpdateDialog.fs" />
     <Compile Include="ManagerViewService\DesktopManagerForm.fs" />
     <Compile Include="ManagerViewService\ManagerViewService.fs" />
+    <Compile Include="GroupTemplateLauncher.fs" />
     <Compile Include="FilterService.fs" />
     <Compile Include="DesktopPlugins\MouseGestureInput.fs" />
     <Compile Include="DesktopPlugins\MouseTriggerInput.fs" />

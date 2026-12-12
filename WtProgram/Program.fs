@@ -208,6 +208,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
     let mutable sessionEnding = false
     /// What the command line that started this copy asked for, done once the first scan is over.
     let mutable startupRequest : CommandLineRequest option = None
+    let groupTemplates = lifetime.Own(new GroupTemplateLauncher())
     /// Programs started together from the command line, each still owed a window: the windows
     /// they open in the next while go into one group, made at the first.
     let mutable launched : (string list ref * DateTime * GroupInfo option ref) list = []
@@ -1010,6 +1011,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
     member this.findGroupForWindow(window:Window) : IGroup option =
         let handlers = List2([
             this.tryDropped
+            (fun window -> groupTemplates.TryGroup window |> Option.map Some)
             this.tryNewTab
             this.tryLaunched
             this.tryRestoredGroup
@@ -2065,6 +2067,9 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
 
         member x.switchGroupWindows hwnd = this.switchGroupWindows hwnd
         member x.toggleSearch scope = this.togglePalette scope
+        member x.saveGroupTemplate hwnd = groupTemplates.Save hwnd
+        member x.openGroupTemplate id = GroupTemplates.list() |> List.tryFind(fun template -> template.id=id) |> Option.iter groupTemplates.Open
+        member x.editGroupTemplate id = GroupTemplates.list() |> List.tryFind(fun template -> template.id=id) |> Option.iter groupTemplates.Edit
         member x.saveWorkspace() = this.saveWorkspace()
         member x.restoreWorkspace() = this.restoreWorkspace()
         member x.restoreWorkspaceNamed name = this.restoreWorkspaceNamed name

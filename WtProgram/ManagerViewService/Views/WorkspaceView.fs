@@ -265,6 +265,94 @@ type WorkspaceView() as this =
                 this.removeSelected())
         list
 
+    member this.templateList : SettingsTreeList = Cell.cacheProp this <| fun() ->
+        let list =
+            new SettingsTreeList([TreeListColumn(tr Strings.Common.name,240,TextColumn)
+                                  TreeListColumn(tr Strings.GroupTemplates.items,0,TextColumn)
+                                  TreeListColumn("",60,ActionColumn,Overlay=true)],
+                                 ShowExpanders=false,ExpandOnDoubleClick=false,
+                                 AccessibleName=tr Strings.GroupTemplates.title)
+        list.CellGap <- 8
+        list.RowActions <- [EditGlyph;DeleteGlyph]
+        let selected action =
+            if not (isNull list.SelectedItem) then action (list.SelectedItem.Tag :?> string)
+        let edit() = selected (fun id -> Services.program.editGroupTemplate id)
+        list.ItemActivated.Add(fun _ -> edit())
+        list.ActionInvoked.Add(fun (_,action) -> if action=0 then edit() else selected GroupTemplates.delete)
+        list.KeyDown.Add(fun e ->
+            if e.KeyCode=Keys.Delete then
+                e.Handled <- true
+                selected GroupTemplates.delete)
+        list
+
+    member private this.templateCard : SettingsListCard = Cell.cacheProp this <| fun() ->
+        new SettingsListCard(this.templateList,Margin=Padding(0,Dpi.scale 8,0,0))
+
+    member private this.reloadTemplates(select:string option) =
+        let list = this.templateList
+        let selected = defaultArg select (if isNull list.SelectedItem then null else list.SelectedItem.Tag :?> string)
+        let display (item:GroupTemplateItem) =
+            try
+                let name = IO.Path.GetFileName(item.target.TrimEnd('\\','/'))
+                if String.IsNullOrEmpty name then item.target else name
+            with _ -> item.target
+        list.Roots.Clear()
+        for template in GroupTemplates.list() do
+            let targets = template.items |> List.map display |> String.concat " · "
+            list.Roots.Add(TreeListItem(template.name,Glyph=GroupGlyph,Tag=template.id,Values=[|"";targets|]))
+        this.templateCard.Height <- this.templateCard.Padding.Vertical + Dpi.scale list.RowHeight * (1 + max 1 (min 3 list.Roots.Count))
+        list.Rebuild()
+        list.SelectedItem <- list.Roots |> Seq.tryFind(fun row -> row.Tag=box selected) |> Option.toObj
+
+    member this.openTemplateButton : Button = Cell.cacheProp this <| fun() ->
+        let btn = SettingsUi.button (tr Strings.GroupTemplates.openSelected)
+        let list = this.templateList
+        btn.Kind <- SettingsButtonKind.Primary
+        btn.Enabled <- false
+        list.SelectionChanged.Add(fun _ -> btn.Enabled <- not (isNull list.SelectedItem))
+        btn.Click.Add(fun _ ->
+            if not (isNull list.SelectedItem) then Services.program.openGroupTemplate (list.SelectedItem.Tag :?> string))
+        btn
+
+    /// Settings has focus, so let the user choose which live group to capture.
+    member private this.chooseGroup(owner:Form) =
+        use form = new Form(Text=tr Strings.GroupTemplates.choose,Font=SettingsUi.bodyFont(),
+                            StartPosition=FormStartPosition.CenterParent,ShowInTaskbar=false,ShowIcon=false,
+                            MinimizeBox=false,MaximizeBox=false,FormBorderStyle=FormBorderStyle.FixedDialog,
+                            ClientSize=Size(Dpi.scale 520,Dpi.scale 320),Padding=Padding(Dpi.scale 16))
+        let list = new SettingsTreeList([TreeListColumn("",0,TextColumn);TreeListColumn("",112,TextColumn)],
+                                        Dock=DockStyle.Fill,ShowHeader=false,ShowExpanders=false,ExpandOnDoubleClick=false,
+                                        AccessibleName=form.Text,EmptyText=tr Strings.TabSearch.noOpenGroups)
+        for group,choice in Commands.templateSources() do
+            list.Roots.Add(TreeListItem(choice.label,Glyph=GroupGlyph,Tag=group,Values=[|"";choice.detail|]))
+        list.Rebuild()
+        list.SelectedItem <- list.Roots |> Seq.tryHead |> Option.toObj
+        let buttons = new FlowLayoutPanel(Dock=DockStyle.Bottom,AutoSize=true,FlowDirection=FlowDirection.RightToLeft,
+                                          Padding=Padding(0,Dpi.scale 12,0,0))
+        let next = SettingsUi.button (tr Strings.Common.save)
+        next.Kind <- SettingsButtonKind.Primary
+        next.DialogResult <- DialogResult.OK
+        next.Enabled <- not (isNull list.SelectedItem)
+        list.SelectionChanged.Add(fun _ -> next.Enabled <- not (isNull list.SelectedItem))
+        list.ItemActivated.Add(fun _ -> next.PerformClick())
+        let cancel = SettingsUi.button (tr Strings.Common.cancel)
+        cancel.DialogResult <- DialogResult.Cancel
+        buttons.Controls.Add(next)
+        buttons.Controls.Add(cancel)
+        form.Controls.Add(list)
+        form.Controls.Add(buttons)
+        form.AcceptButton <- next
+        form.CancelButton <- cancel
+        ThemeBinding.watch form (fun () -> SettingsUi.apply form)
+        if form.ShowDialog(owner)=DialogResult.OK && not (isNull list.SelectedItem) then
+            let group = list.SelectedItem.Tag :?> IGroup
+            group.windows.list |> List.tryHead |> Option.iter Services.program.saveGroupTemplate
+
+    member this.saveTemplateButton : Button = Cell.cacheProp this <| fun() ->
+        let btn = SettingsUi.button (tr Strings.GroupTemplates.saveFromGroup)
+        btn.Click.Add(fun _ -> this.chooseGroup(btn.FindForm()))
+        btn
+
     member this.panel : SettingsListPage = Cell.cacheProp this <| fun() ->
         let panel =
             // No title: the sidebar already names the page, and its sections start it.
@@ -272,7 +360,7 @@ type WorkspaceView() as this =
                                  "",
                                  this.list,
                                  [],
-                                 extra=this.parts)
+                                 extra=this.parts,minimumListHeight=140)
         // In the order ActionInvoked expects them.
         if not this.wm.isReadOnly then this.list.RowActions <- [EditGlyph;DeleteGlyph]
         loaded <- true
@@ -282,8 +370,11 @@ type WorkspaceView() as this =
             if not (obj.ReferenceEquals(source,this.wm)) then
                 this.wm.loadSettings()
                 this.reload())
+        this.reloadTemplates None
+        let templates = GroupTemplates.changed.Subscribe(this.reloadTemplates)
         panel.Disposed.Add(fun _ ->
             saved.Dispose()
+            templates.Dispose()
             ImgHelper.disposeItems this.list.Roots)
         panel
 
@@ -378,8 +469,12 @@ type WorkspaceView() as this =
         toggle.AccessibleName <- tr Strings.Workspaces.includeIndependent
         let caption = new Label(Text=toggle.AccessibleName,AutoSize=true)
         caption.Click.Add(fun _ -> toggle.Checked <- not toggle.Checked)
-        for control in [ heading (tr Strings.Workspaces.groupsNow) 0 [] this.nowNote
+        let templateNote = new Label(Text=tr Strings.GroupTemplates.description,AutoSize=true,Tag="muted",UseMnemonic=false)
+        for control in [ heading (tr Strings.Workspaces.groupsNow) 0 [] this.nowNote :> Control
                          line [this.editGroupsButton] []
+                         heading (tr Strings.GroupTemplates.title) 24 [] templateNote
+                         line [this.saveTemplateButton;this.openTemplateButton] []
+                         this.templateCard :> Control
                          heading (tr Strings.Workspaces.savedWorkspaces) 24 [this.helpButton] this.savedNote
                          line [this.newButton;this.restoreButton] [caption;toggle] ] do
             SettingsUi.add block control
@@ -389,7 +484,7 @@ type WorkspaceView() as this =
 
     member this.restoreButton : Button = Cell.cacheProp this <| fun() ->
         let btn = SettingsUi.button (tr Strings.Workspaces.restoreSelected)
-        // The accent marks the action on the selected workspace, apart from saving a new one.
+        // The accent marks restoring the selected workspace or group, apart from saving a new one.
         btn.Kind <- SettingsButtonKind.Primary
         btn.Enabled <- false
         btn.Click.Add <| fun _ ->
