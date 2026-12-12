@@ -452,6 +452,50 @@ let main() =
         check (hit=app.Handle) (sprintf "A drag over an app's child window found %A, not its window %A" hit app.Handle)
         let appSurfaces = Map2(List2([app.Handle,surface]))
         check (DragRouting.resolve strips appSurfaces centre hit owner=LayoutHit app.Handle) "A drag over an app's child window did not offer a pane"
+        // A different window has focus. Only a window covering this point can block the drop.
+        use cover = new Form(ShowInTaskbar=false,TopMost=true,StartPosition=FormStartPosition.Manual,
+                             FormBorderStyle=FormBorderStyle.None,Location=Point(530,120),Size=Size(200,160))
+        cover.Show()
+        cover.Activate()
+        Application.DoEvents()
+        check (DragRouting.exposedAt centre appSurfaces=Some app.Handle) "An inactive exposed window was not a drop target"
+        cover.Location <- Point(200,200)
+        Application.DoEvents()
+        check ((DragRouting.exposedAt centre appSurfaces).IsNone) "A covered window was offered for a split"
+        // The pointer stops before the covering window leaves. No second mouse move
+        // arrives, and the other screen keeps focus throughout the dwell.
+        let edge = Pt(app.Right-2,app.Top+app.Height/2)
+        cover.Location <- Point(edge.x-50,edge.y-40)
+        Application.DoEvents()
+        let offered = ref false
+        let inactive =
+            {new ILayoutDropTarget with
+                member _.probe(_,pt,rest) =
+                    let zone = SplitAt([],SideBySide,Second)
+                    offered.Value <- pt=edge && rest zone>=1.0
+                    Aimed(SplitAim,Some zone,offered.Value)
+                member _.clearPreview() = ()
+                member _.commit(_,_) = false}
+        let carried = AnimationWindow(OS())
+        let waiting =
+            DragFloatingState({ imageOffset=(fun () -> Pt()); targets=Map2(); layoutTargets=Map2(List2([app.Handle,inactive]))
+                                data=null; animationWindow=carried; onDragIn=ignore }) :> IDragState
+        try
+            check (fst (DragRouting.windowsAt edge)=cover.Handle) "The drag fixture did not start over the covering window"
+            waiting.mouseMove edge
+            let other = Mon.all.list |> List.tryFind(fun mon -> not(mon.displayRect.containsPoint edge))
+            cover.Location <- other |> Option.map(fun mon -> Point(mon.workRect.x+40,mon.workRect.y+40)) |> Option.defaultValue (Point(530,120))
+            let foreground = WinUserApi.GetForegroundWindow()
+            let clock = Stopwatch.StartNew()
+            while not offered.Value && clock.ElapsedMilliseconds<2000L do
+                Application.DoEvents()
+                Thread.Sleep(5)
+            check (offered.Value && WinUserApi.GetForegroundWindow()=foreground && foreground<>app.Handle)
+                  "An exposed edge needed focus or another mouse move to offer a split"
+        finally
+            waiting.dispose()
+            carried.Dispose()
+        cover.Hide()
         // A group showing only its rest line, no place yet, is told to take it away when the tab
         // floats off or the drag ends: the line once stayed on the screen after the drag.
         let cleared = ref 0
@@ -546,6 +590,12 @@ let main() =
         release capture (Pt(750,615))
         check (events.Contains "parent end" && events.Contains "source end" && events.Contains "other end" && not(events.Exists(fun e -> e.StartsWith "parent drop")) && ended())
               (sprintf "A tab let go over a strip did not end the drag there: %A" (List.ofSeq events))
+        // No second move follows a jump to the other monitor's strip.
+        source.Activate()
+        let capture = startDrag "jump"
+        move capture (Pt(750,615))
+        release capture (Pt(750,615))
+        check (events.Contains "other enter" && ended()) "A jump to the other strip needed another mouse move"
         // Dragged away from every strip, it floats and is let go as a window of its own.
         let capture = startDrag "float"
         move capture (Pt(230,615))
@@ -1475,8 +1525,7 @@ let main() =
                     check (onGroup(fun group -> group.splitLayout |> Option.exists(fun s -> s.tree.axis=SideBySide && s.tree.first=Leaf(Occupied shown) && s.tree.second=Leaf(Occupied foreign))))
                           (sprintf "A tab from another group did not take the edge's pane beside the tab shown: %A, shown %A, foreign %A" (onGroup(fun group -> group.layout)) shown foreign)
                     // With a tab behind chosen over the panes, a drop aims at that tab, the one shown,
-                    // not at the panes parked out of sight: it splits the window shown and lets the
-                    // parked panes go.
+                    // not at the panes parked out of sight. Both layouts remain available.
                     do
                         let behind = onGroup(fun group -> group.windows.items.list |> List.find(fun hwnd -> hwnd<>shown && hwnd<>foreign))
                         onGroup(fun group -> group.tabActivate(Tab(behind),false))
@@ -1484,21 +1533,41 @@ let main() =
                         check (onGroup(fun group -> (match group.layout with Parked _ -> true | _ -> false) && group.topWindow=behind)) "Choosing the tab behind did not park the panes"
                         let fourth = handles.[3]
                         onHelper(fun () -> forms.[3].Pinned <- false; forms.[3].Show())
+                        let original = onGroup(fun group -> group.lorder.list)
                         let leftPoint = onGroup(fun group -> let frame = group.layoutFrame in Pt(frame.left+2,frame.y+frame.height/2))
                         check (onGroup(fun group -> previewed (decoratorOf group) (dragOf group fourth,leftPoint))) "The window shown over parked panes was not offered an edge"
                         check (onGroup(fun group -> (decoratorOf group).commit(dragOf group fourth,leftPoint))) "A drop beside the window shown over parked panes was refused"
                         waitSplit()
                         check (onGroup(fun group -> group.splitLayout |> Option.exists(fun s -> s.tree.first=Leaf(Occupied fourth) && s.tree.second=Leaf(Occupied behind))))
-                              (sprintf "The drop did not split the window shown, letting the parked panes go: %A" (onGroup(fun group -> group.layout)))
-                        onGroup(fun group -> group.execute(EndSplit None); group.removeWindow fourth)
-                        waitOperation()
-                        onHelper(fun () -> forms.[3].Hide(); forms.[3].Pinned <- true; forms.[3].Bounds <- Rectangle(-20000,-20000,640,480))
-                        // The split of the tab shown with the other group's tab again, as the next steps expect.
-                        onGroup(fun group -> group.tabActivate(Tab(shown),false))
-                        waitOperation()
-                        onGroup(fun group -> group.dropTab(foreign,SplitAt([],SideBySide,Second),shown))
+                              (sprintf "The drop did not split the window shown: %A" (onGroup(fun group -> group.layout)))
+                        let expected = original |> List.collect(fun h -> if h=behind then [fourth;behind] else [h])
+                        check (onGroup(fun group -> group.lorder.list=expected && group.layouts.Length=2)) "The new split moved away from its starting tab or replaced another split"
+                        let saved = onGroup(fun group ->
+                            group.lorder.list |> List.choose(fun h -> WindowSplitLayout.read h |> Option.map(fun (pane,_) -> h,pane)))
+                        check (SplitPersistence.rebuildAll saved |> List.map SplitView.paneOrder = [[fourth;behind];[shown;foreign]]) "The native restart properties lost one of two splits"
+                        let moved = [fourth;behind;shown;foreign]
+                        onGroup(fun group -> group.run(SetTabOrder moved); group.tabActivate(Tab shown,false))
                         waitSplit()
-                        check (onGroup(fun group -> group.splitLayout |> Option.exists(fun s -> s.tree.first=Leaf(Occupied shown) && s.tree.second=Leaf(Occupied foreign)))) "The split did not come back as it was"
+                        check (onGroup(fun group -> group.lorder.list=moved && SplitView.paneOrder group.layout=[shown;foreign])) "Switching splits changed the tab order or lost the first split"
+                        onGroup(fun group -> group.tabActivate(Tab behind,false))
+                        waitSplit()
+                        check (onGroup(fun group -> group.lorder.list=moved && SplitView.paneOrder group.layout=[fourth;behind])) "The second split did not return"
+                        onGroup(fun group ->
+                            group.tabActivate(Tab fourth,false)
+                            let monitor = decoratorOf group :?> ITabStripMonitor
+                            monitor.tabClick(MouseLeft,Tab fourth,TabBackground,MouseDown,group.ts.tabLocation(Tab fourth),Keys.None)
+                            let target = decoratorOf group :?> IDragDropTarget
+                            check (target.dragEnter (dragOf group fourth) (Pt(10,10))) "The pane could not start a drag"
+                            target.dragExit()
+                            target.dragEnd())
+                        waitOperation()
+                        check (onGroup(fun group -> group.topWindow=behind && group.splitLayout.IsNone && SplitView.paneOrder group.layout=[shown;foreign]))
+                              "Dragging a pane out switched to a different parked split"
+                        onHelper(fun () -> forms.[3].Hide(); forms.[3].Pinned <- true; forms.[3].Bounds <- Rectangle(-20000,-20000,640,480))
+                        // Ending one split leaves the other intact.
+                        onGroup(fun group -> group.tabActivate(Tab(shown),false))
+                        waitSplit()
+                        check (onGroup(fun group -> SplitView.paneOrder group.layout=[shown;foreign])) "The split did not come back as it was"
                     // A tab behind chosen right after a swap, while the panes are still moving, fills
                     // the group's frame. It waited at the host pane's rectangle, and the change of front
                     // window dropped its placement as it would a stale follower's: it stayed pane-sized,

@@ -580,7 +580,7 @@ module SplitView =
             | Branch tree -> Split {tree=tree;focused=path@[First]}
             | Leaf _ -> layout
         | DropInto(hwnd,_,axis,side),(Single | Parked _) ->
-            // Beside the window shown; panes parked behind it are let go, as by any new split.
+            // The group keeps unrelated parked layouts separately.
             if hwnd=current || hwnd=IntPtr.Zero then layout
             else
                 let s = {axis=axis;ratio=0.5;first=Leaf Empty;second=Leaf Empty}
@@ -691,6 +691,7 @@ module SplitView =
 /// What a pane window remembers of its split, kept on the window itself across restarts: the
 /// splits above it with the side taken at each and their ratios, and whether it was in focus.
 type SavedPane = {
+    splitId: int
     levels: (SplitAxis * Side) list
     ratios: float list
     focused: bool
@@ -711,7 +712,8 @@ module SplitPersistence =
             SplitView.leaves s |> List.choose(fun (path,pane) ->
                 match pane with
                 | Occupied hwnd ->
-                    Some(hwnd,{ levels = path |> List.mapi(fun depth side -> (branchAt depth path).axis,side)
+                    Some(hwnd,{ splitId = 0
+                                levels = path |> List.mapi(fun depth side -> (branchAt depth path).axis,side)
                                 ratios = path |> List.mapi(fun depth _ -> (branchAt depth path).ratio)
                                 focused = (path=s.focused)
                                 parked = parked })
@@ -746,3 +748,15 @@ module SplitPersistence =
             let layout = SplitView.refocus tree (defaultArg focused [])
             if saved |> List.exists(fun (_,pane) -> pane.parked) then Parked layout else Split layout
         | _ -> Single
+
+    /// Identity is local to the snapshot. Older snapshots contain just split zero.
+    let entriesFor layouts =
+        layouts |> List.mapi(fun id layout ->
+            entries layout |> List.map(fun (hwnd,pane) -> hwnd,{pane with splitId=id}))
+        |> List.concat
+
+    let rebuildAll (saved:(IntPtr * SavedPane) list) =
+        saved |> List.distinctBy fst |> List.groupBy(fun (_,pane) -> pane.splitId)
+        |> List.sortBy fst
+        |> List.choose(fun (_,panes) ->
+            match rebuild panes with Single -> None | layout -> Some layout)

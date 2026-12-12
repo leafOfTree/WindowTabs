@@ -3,7 +3,7 @@
 Status: rewritten on 2026-10-18 and kept current with the implementation. The first
 implementation (commit `cacad60`) showed that two windows side by side work on the existing
 placement queue, but its structure and its drag and drop needed redoing; this document is the
-basis of that rework. Scope: a tree of panes within one group. The rework began with two panes
+basis of that rework. A group can hold several independent trees of panes. The rework began with two panes
 and a model left open for more; since 2026-10-20 any pane can be split again, side by side or
 stacked, as in tmux and VS Code, with no fixed limit on their number: only the 120px minimum
 per pane. [Issue #48](https://github.com/leafOfTree/WindowTabs/issues/48).
@@ -13,7 +13,7 @@ per pane. [Issue #48](https://github.com/leafOfTree/WindowTabs/issues/48).
 | Behaviour | Edge / Brave / Chrome split view | tmux / Windows Terminal | This design |
 | --- | --- | --- | --- |
 | Panes | Always two | Any nested tree | Any nested tree |
-| What owns the split | A pair of tabs in one window | A tree inside one tab | One tree per group |
+| What owns the split | A pair of tabs in one window | A tree inside one tab | A run of adjacent tabs, with one tree per run |
 | Another tab activated | It fills the window, the pair is parked; choosing either tab of the pair shows both again | Not applicable | The same (`Parked`) |
 | Ways in | "Add to split view" on a tab, dragging a tab to the page edge, an empty pane first | Shortcuts | Tab menu with a window list, edge drop (the group's edge or a pane's), shortcuts |
 | Divider | Drag to set the ratio; Edge's divider has a menu (swap, close) | Keyboard ratio, equalize, zoom | Drag, double-click to equalize, a menu on each seam button, shortcuts; one divider per split |
@@ -138,8 +138,8 @@ the tree's simplest case and keep their behaviour.
   that tab's pane; a tab dragged to
   a pane's edge splits that pane (as VS Code does), and at the group's own edge (`outerZone`:
   36px at an edge's ends, up to 72px at its middle) a new column or row for the whole group.
-  With another tab shown over parked panes, the drop goes beside that window, the
-  one in sight, and the parked panes are let go as by any new split. In a group in front a
+  With another tab shown over parked panes, the drop goes beside that window. Its new
+  split stays at that tab's position. The other splits keep their panes. In a group in front a
   pressed tab is chosen at once, as a browser's is, and panes parked by that press come back as
   the tab leaves the strip, so they are aimed at. In a group behind, only a click chooses it,
   once the button is up before a drag began: a tab pressed to be dragged leaves its group where
@@ -168,6 +168,8 @@ the tree's simplest case and keep their behaviour.
   those two panes, the deepest one holding both (`SplitView.commonSplit`): in two rows of two,
   the button between the top row's tabs shows side by side and the one between the rows
   stacked, and its menu acts on that split.
+  Dragging a seam button carries all the tabs in that split together. Adjacent splits
+  have no button between them. Clicking a member restores its own tree and focuses it.
   The focused pane keeps the selected tab style. While split, the group's front window is
   always the focused pane and the other panes are stacked just below it, so the tabs belong to
   the focused pane and stay over all of them. Dragging two neighbouring panes' tabs into the
@@ -233,6 +235,11 @@ type GroupLayout =
     | Split of SplitLayout                     // the panes shown
     | Parked of SplitLayout                    // another tab fills the group; the panes wait
 ```
+
+`WindowGroup.groupLayout` drives placement for the visible or most recently parked
+tree. The remaining trees wait in `otherSplits`. A window belongs to at most one tree.
+Native properties and workspace snapshots store a split ID with each pane. ID zero
+identifies the primary tree and is the default for data from older versions.
 
 Invariants: the root is a split, so there are at least two panes; at least one is `Occupied`;
 no HWND is in two panes; and `focused` is the path of an `Occupied` pane (`refocus` puts it on
