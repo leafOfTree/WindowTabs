@@ -520,7 +520,7 @@ module Commands =
               let current = Services.settings.getValue key :?> bool
               Services.settings.setValue(key,box (not current)))
           with listed=false }
-    let private iconChoices hwnd title restore current apply =
+    let private iconChoices hwnd title restore current apply applyEmoji tabs =
         let pick (path,label) = choice label (if current=Some path then tr Strings.TabMenu.currentIcon else "") (fun () -> apply (Some path))
         let section label entries = { choice (tr label) "" ignore with concealed=false; run=fun () -> Choose(List.map pick entries) }
         [ section Strings.TabMenu.systemTabIcons (TabIconChoices.windows |> List.map(fun (path,label) -> path,tr label))
@@ -529,7 +529,7 @@ module Commands =
           let recent = TabIconChoices.recent Services.settings.root |> List.filter IO.File.Exists |> List.map(fun path -> path,IO.Path.GetFileName path)
           if not recent.IsEmpty then section Strings.TabMenu.recentTabIcons recent
           choice (tr Strings.TabMenu.chooseEmoji) "" (fun () ->
-              TabIconPicker.chooseEmoji {new System.Windows.Forms.IWin32Window with member _.Handle=hwnd} apply)
+              TabIconPicker.chooseEmoji {new System.Windows.Forms.IWin32Window with member _.Handle=hwnd} applyEmoji tabs)
           choice (tr Strings.TabMenu.chooseTabIconFile) "" (fun () ->
               TabIconPicker.chooseFor title {new System.Windows.Forms.IWin32Window with member _.Handle=hwnd}
                   apply)
@@ -601,8 +601,14 @@ module Commands =
                   yield choice (tr Strings.Settings.rememberGroupColor) (if (Services.program.getGroupColor hwnd).IsSome then "✓" else "") (fun () -> rememberGroupColor hwnd)
               yield choice (tr Strings.Settings.clearTabColor) "" (fun () -> clearTabColor hwnd) ])
         choosing "tab-icon" Strings.Commands.tabIcon TabCommands hasGroup (fun hwnd ->
+            let target = groupOf hwnd
+            let tabs =
+                match target with
+                | Some (:? GroupInfo as info) -> Some info.group.zorder
+                | _ -> None
             iconChoices hwnd Strings.TabMenu.tabIcon Strings.TabMenu.restoreTabIcon (Services.program.getTabIcon hwnd)
-                (fun path -> onTab (fun g hwnd -> g.run(SetTabIcon(hwnd,path))) hwnd))
+                (fun path -> onTab (fun g hwnd -> g.run(SetTabIcon(hwnd,path))) hwnd)
+                (fun path -> target |> Option.iter(fun group -> group.run(SetActiveTabIcon path))) tabs)
         plain "change-tab-icon" Strings.Commands.changeTabIcon TabCommands hasGroup (onTab(fun group hwnd ->
             TabIconPicker.choose {new System.Windows.Forms.IWin32Window with member _.Handle=hwnd}
                 (fun path -> group.run(SetTabIcon(hwnd,path)))))
@@ -748,8 +754,9 @@ module Commands =
           with state=fun hwnd -> if hasGroup hwnd then Some(combinesIcons hwnd) else None }
         // Only a group with combined icons has a taskbar button of its own to change.
         choosing "change-group-icon" Strings.Commands.changeGroupIcon GroupCommands combinesIcons (fun hwnd ->
+            let apply path = Services.program.setGroupIcon(hwnd,path)
             iconChoices hwnd Strings.TabMenu.taskbarIcon Strings.TabMenu.restoreTaskbarIcon (Services.program.groupIcon hwnd)
-                (fun path -> Services.program.setGroupIcon(hwnd,path)))
+                apply apply None)
         plain "restore-group-icon" Strings.Commands.restoreGroupIcon GroupCommands combinesIcons (fun hwnd -> Services.program.setGroupIcon(hwnd,None))
         // The app's own switches: each shows whether it is on for the app in front, with or
         // without tabs, so their keys are held everywhere.

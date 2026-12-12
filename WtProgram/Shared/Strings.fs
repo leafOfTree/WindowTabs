@@ -615,8 +615,33 @@ module Strings =
                             th="ถังรีไซเคิล";
                             uk="Кошик";
                             ja="ごみ箱"; ar="سلة المحذوفات"; ko="휴지통" }
-        let chooseEmoji = { Localization.literal "Choose emoji…" with zh="选择表情符号…"; zhHant="選擇表情符號…" } // TODO(l10n)
-        let commonEmoji = { Localization.literal "Pick an emoji" with zh="选择一个表情"; zhHant="選擇一個表情" } // TODO(l10n)
+        let setTabIcon = { Localization.literal "Set tab icon" with zh="设置标签图标"; zhHant="設定分頁圖示" } // TODO(l10n)
+        let setTaskbarIcon = { Localization.literal "Set taskbar icon" with zh="设置任务栏图标"; zhHant="設定工作列圖示" } // TODO(l10n)
+        let chooseEmoji = { Localization.literal "Choose emoji or text…" with zh="选择表情或文字…"; zhHant="選擇表情或文字…" } // TODO(l10n)
+        let searchEmoji = { Localization.literal "Search emoji" with zh="搜索表情"; zhHant="搜尋表情" } // TODO(l10n)
+        let emojiLoading = { Localization.literal "Loading emoji…" with zh="正在加载表情…"; zhHant="正在載入表情…" } // TODO(l10n)
+        let emojiUnavailable = { Localization.literal "Couldn’t load emoji. Try the Common tab." with zh="无法加载表情，请切换到「常用」。"; zhHant="無法載入表情，請切換至「常用」。" } // TODO(l10n)
+        let emojiEmpty = { Localization.literal "No matching emoji" with zh="没有匹配的表情"; zhHant="沒有符合的表情" } // TODO(l10n)
+        let emojiCategories = [| // TODO(l10n)
+            { Localization.literal "Common" with zh="常用"; zhHant="常用" }
+            { Localization.literal "Smileys & emotion" with zh="表情与情感"; zhHant="表情與情感" }
+            { Localization.literal "People & actions" with zh="人物与动作"; zhHant="人物與動作" }
+            { Localization.literal "Animals & nature" with zh="动物与自然"; zhHant="動物與自然" }
+            { Localization.literal "Food & drink" with zh="食物与饮品"; zhHant="食物與飲品" }
+            { Localization.literal "Travel & places" with zh="旅行与地点"; zhHant="旅行與地點" }
+            { Localization.literal "Activities & objects" with zh="活动与物品"; zhHant="活動與物品" }
+            { Localization.literal "Symbols & flags" with zh="符号与旗帜"; zhHant="符號與旗幟" }
+        |]
+        let emojiResults = { Localization.literal "Search results" with zh="搜索结果"; zhHant="搜尋結果" } // TODO(l10n)
+        let emojiTones = [| // TODO(l10n)
+            { Localization.literal "Default skin tone" with zh="默认肤色"; zhHant="預設膚色" }
+            { Localization.literal "Light skin tone" with zh="浅色肤色"; zhHant="淺色膚色" }
+            { Localization.literal "Medium-light skin tone" with zh="中浅肤色"; zhHant="中淺膚色" }
+            { Localization.literal "Medium skin tone" with zh="中等肤色"; zhHant="中等膚色" }
+            { Localization.literal "Medium-dark skin tone" with zh="中深肤色"; zhHant="中深膚色" }
+            { Localization.literal "Dark skin tone" with zh="深色肤色"; zhHant="深色膚色" }
+        |]
+        let systemEmojiHint = { Localization.literal "Press Win + . to choose a Windows emoji." with zh="按 Win + .（句号）选择系统表情。"; zhHant="按 Win + .（句點）選擇系統表情。" } // TODO(l10n)
         let customIconInput = { Localization.literal "Paste an emoji or type text" with zh="粘贴表情或输入文字"; zhHant="貼上表情或輸入文字" } // TODO(l10n)
         let noIconChoices = { Localization.literal "No icons available" with zh="暂无图标"; zhHant="暫無圖示" } // TODO(l10n)
         let iconStar = { en="Star"; zh="星标"; zhHant="星形";

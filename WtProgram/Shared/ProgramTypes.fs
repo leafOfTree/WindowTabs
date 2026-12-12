@@ -321,6 +321,7 @@ type GroupCommand =
     /// The strip's order: the windows named, in that order, then any not named in the order
     /// they had; the pinned ones kept first either way.
     | SetTabOrder of IntPtr list
+    | SetActiveTabIcon of string option
     | SetTabIcon of IntPtr * string option
     | SetTabColor of IntPtr * TabColorChoice option
     | SetTabPinned of IntPtr * bool

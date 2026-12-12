@@ -900,7 +900,7 @@ type TabStripDecorator(group:WindowGroup) as this =
                 flags = List2()
             })
 
-        let makeIconMenu title restore getCurrentIcon apply =
+        let makeIconMenu title restore getCurrentIcon apply applyEmoji tabs =
             CmiDeferred(tr title,fun _ ->
                 let currentIcon = getCurrentIcon()
                 let iconItem (sources:ResizeArray<Img>) (path,label) =
@@ -922,7 +922,8 @@ type TabStripDecorator(group:WindowGroup) as this =
                     iconSection Strings.TabMenu.recentTabIcons (fun () -> TabIconChoices.recent Services.settings.root |> List.filter IO.File.Exists |> List.map(fun path -> path,IO.Path.GetFileName path))
                     Some CmiSeparator
                     Some(CmiRegular {text=tr Strings.TabMenu.chooseEmoji;image=None;flags=List2();click=fun () ->
-                        TabIconPicker.chooseEmoji {new IWin32Window with member _.Handle=group.hwnd} apply})
+                        TabIconPicker.chooseEmoji {new IWin32Window with member _.Handle=group.hwnd}
+                            applyEmoji tabs})
                     Some(CmiRegular({text=tr Strings.TabMenu.chooseTabIconFile;image=None;flags=List2();click=fun() ->
                         TabIconPicker.chooseFor title {new IWin32Window with member _.Handle=group.hwnd} apply}))
                     Some(CmiRegular({text=tr restore;image=None;flags=List2();click=fun() -> apply None}))
@@ -930,6 +931,7 @@ type TabStripDecorator(group:WindowGroup) as this =
 
         let iconMenu = makeIconMenu Strings.TabMenu.tabIcon Strings.TabMenu.restoreTabIcon
                             (fun () -> Services.program.getTabIcon hwnd) (fun path -> group.setTabIcon(hwnd,path))
+                            (fun path -> group.run(SetActiveTabIcon path)) (Some group.zorder)
 
         List2([
             Some(newTabItem)
@@ -955,7 +957,8 @@ type TabStripDecorator(group:WindowGroup) as this =
             combineBlockedItem
             (if group.isSuperBarEnabled then
                 Some(makeIconMenu Strings.TabMenu.taskbarIcon Strings.TabMenu.restoreTaskbarIcon (fun () -> Services.program.groupIcon hwnd)
-                        (fun path -> Services.program.setGroupIcon(hwnd,path))) else None)
+                        (fun path -> Services.program.setGroupIcon(hwnd,path))
+                        (fun path -> if group.windows.contains hwnd then Services.program.setGroupIcon(hwnd,path)) None) else None)
             Some(CmiSeparator)
             Some(closeTabItem)
             Some(closeMenu)

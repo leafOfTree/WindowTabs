@@ -136,7 +136,12 @@ module EmojiChoice =
         let flag = @"(?:\uD83C[\uDDE6-\uDDFF]){2}"
         let subdivision = @"\uD83C\uDFF4(?:\uDB40[\uDC20-\uDC7E])+\uDB40\uDC7F"
         let keycap = @"[0-9#*]\uFE0F?\u20E3"
-        Text.RegularExpressions.Regex(@"\A(?:"+flag+"|"+subdivision+"|"+keycap+"|"+glyph + @"(?:\u200D"+glyph + @")*)")
+        Text.RegularExpressions.Regex(@"(?:"+flag+"|"+subdivision+"|"+keycap+"|"+glyph + @"(?:\u200D"+glyph + @")*)")
+
+    let matches (text:string) =
+        emojiPrefix.Matches(text) |> Seq.cast<Text.RegularExpressions.Match>
+        |> Seq.filter(fun m -> Char.IsSurrogatePair(text,m.Index) || m.Length>1 ||
+                               Globalization.CharUnicodeInfo.GetUnicodeCategory(text,m.Index)=Globalization.UnicodeCategory.OtherSymbol)
     let first (text:string) =
         if String.IsNullOrWhiteSpace text then None else
         let value = text.TrimStart()
@@ -146,7 +151,8 @@ module EmojiChoice =
         | Globalization.UnicodeCategory.Surrogate -> None
         | _ ->
             let element = Globalization.StringInfo.GetNextTextElement(value)
-            let emoji = emojiPrefix.Match(value).Value
+            let candidate = emojiPrefix.Match(value)
+            let emoji = if candidate.Index=0 then candidate.Value else ""
             let icon = if emoji.Length>element.Length then emoji else element
             if icon.Length<=64 then Some icon else None
 
@@ -319,12 +325,12 @@ type TabIconCache() =
             icons.Clear()
 
 type IEmojiPicker =
-    abstract Choose: IWin32Window -> string option
+    abstract Choose: IWin32Window * (string -> unit) * ICellOutput<List2<IntPtr>> option -> unit
 
 module TabIconPicker =
-    let chooseEmoji owner apply =
-        Services.tryGet<IEmojiPicker>() |> Option.bind(fun picker -> picker.Choose owner)
-        |> Option.iter(fun emoji -> apply (Some (EmojiChoice.prefix+emoji)))
+    let chooseEmoji owner apply tabs =
+        Services.tryGet<IEmojiPicker>() |> Option.iter(fun picker ->
+            picker.Choose(owner,(fun emoji -> apply (Some (EmojiChoice.prefix+emoji))),tabs))
 
     let chooseFor title owner apply =
         use dialog = new OpenFileDialog(Title=tr title,Filter=Localization.plain Strings.TabMenu.taskbarIconFiles,CheckFileExists=true)
