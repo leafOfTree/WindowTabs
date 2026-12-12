@@ -114,7 +114,7 @@ let main() =
             let palette = Theme.tabPalette dark
             let count = 6
             let info index : TabDisplayInfo =
-                { tint=Some palette.[Theme.tabAllocationOrder.[index]]; colorStyle="Fill"; numberBadge=None; bgColor=None
+                { tint=Some palette.[Theme.tabAllocationOrder.[index]]; colorStyle="Fill"; numberBadge=None; unread=false; bgColor=None
                   text="Tab"; icon=SystemIcons.Application; textFont=font; textBrush=SystemBrushes.MenuText; splitTrail=None; isPinned=false; activeIndicator="Off"; closeButton="ActiveAndHover" }
             let ids = [0..count-1]
             let strip : TabStripSprite<int> = {
@@ -292,7 +292,11 @@ let main() =
             check (palette.tabActiveBgColor.GetBrightness()<palette.tabHighlightBgColor.GetBrightness() &&
                    palette.tabHighlightBgColor.GetBrightness()<palette.tabNormalBgColor.GetBrightness()) "Dark states should become lighter from active to hovered to inactive"
         let oldDark = {Theme.darkPalette with tabNormalBgColor=Color.FromArgb(0x20,0x20,0x20);tabActiveBgColor=Color.FromArgb(0x45,0x45,0x45)}
-        let oldBlue = {Theme.bluePalette with tabNormalBgColor=Color.FromArgb(0x11,0x18,0x27);tabHighlightBgColor=Color.FromArgb(0x4B,0x59,0x70);tabActiveBgColor=Color.FromArgb(0x27,0x35,0x48)}
+        let previousBlue = {Theme.bluePalette with tabFlashBgColor=Color.FromArgb(0x99,0x1B,0x1B)}
+        let oldBlue = {previousBlue with tabNormalBgColor=Color.FromArgb(0x11,0x18,0x27);tabHighlightBgColor=Color.FromArgb(0x4B,0x59,0x70);tabActiveBgColor=Color.FromArgb(0x27,0x35,0x48)}
+        check ((Theme.upgradeDarkPalette previousBlue).tabFlashBgColor=Color.FromArgb(0x7F,0x43,0x4A)) "Ocean kept its old alert red"
+        let customFlash = {previousBlue with tabFlashBgColor=Color.Coral}
+        check (Theme.upgradeDarkPalette customFlash=customFlash) "Ocean replaced a custom attention colour"
         check (Theme.upgradeDarkPalette oldDark=Theme.darkPalette && Theme.upgradeDarkPalette oldBlue=Theme.bluePalette) "Old preset migration failed"
         let userPalette = {oldDark with tabTextColor=Color.Coral}
         check (Theme.upgradeDarkPalette userPalette=userPalette) "Preset migration replaced user colours"

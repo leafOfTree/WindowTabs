@@ -195,7 +195,7 @@ let main () =
             let handle = source.GetHicon()
             try
                 use icon = Icon.FromHandle(handle)
-                let sprite : IconSprite = { glyphColor=Color.Empty; icon=icon; size=Sz(20,20); opacity=1.0f; rim=false }
+                let sprite : IconSprite = { unread=false; glyphColor=Color.Empty; icon=icon; size=Sz(20,20); opacity=1.0f; rim=false }
                 use rendered = (sprite :> ISprite).image.bitmap
                 let pixel = rendered.GetPixel(17,17)
                 check (pixel.A > 0uy && pixel.R > 200uy) (sprintf "%dpx icon was cropped instead of scaled" side)

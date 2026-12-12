@@ -1,4 +1,4 @@
-﻿namespace Bemo
+namespace Bemo
 open System
 open Bemo.Json
 open System.Drawing
@@ -220,6 +220,24 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool) as this =
     /// Each window has a class and a pinned procedure of its own, freed with it.
     let windows = Collections.Generic.Dictionary<IntPtr,IDisposable>()
     let appId = Guid.NewGuid().ToString()
+    let sources = Collections.Generic.Dictionary<IntPtr,int * bool>()
+    let appBit = int64 WindowsExtendedStyles.WS_EX_APPWINDOW
+    let style hwnd = WinUserApi.GetWindowLong(hwnd,WindowLongFieldOffset.GWL_EXSTYLE).ToInt64()
+    let appWindow hwnd enabled =
+        let current = style hwnd
+        let next = if enabled then current ||| appBit else current &&& ~~~appBit
+        if next<>current then
+            WinUserApi.SetWindowLong(hwnd,WindowLongFieldOffset.GWL_EXSTYLE,IntPtr(next)) |> ignore
+        (style hwnd &&& appBit <> 0L) = enabled
+    // The proxy owns no overlay of its own. Releasing its empty slot asks Explorer
+    // to render the latest live member overlay, including a fallback after a clear.
+    let mutable refresh : System.Windows.Forms.Timer option = None
+    let mutable clearUnread = ignore : unit -> unit
+    let stopRefresh() =
+        clearUnread()
+        clearUnread <- ignore
+        refresh |> Option.iter(fun timer -> timer.Stop(); timer.Dispose())
+        refresh <- None
     let addTab hwnd =
         StartupTrace.measure "taskbar.proxy.add" (fun () -> taskbar.AddTab(hwnd))
     let registerTab(hwndTab) = 
@@ -437,6 +455,77 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool) as this =
     /// A group can announce a window before its tab joins the strip, so the tab may have no preview window yet.
     member this.tryTabWindow key = tabWindowsCell.value.tryFind(key) |> Option.map(fun tab -> tab.window)
 
+    member _.isNative hwnd = sources.ContainsKey hwnd
+
+    member this.restoreNative(hwnd:IntPtr) =
+        match sources.TryGetValue hwnd with
+        | true,(pid,originalBit) ->
+            sources.Remove hwnd |> ignore
+            if sources.Count=0 then stopRefresh()
+            if WinUserApi.IsWindow hwnd && Win32Helper.GetWindowProcessId(hwnd)=pid then
+                try
+                    if Win32Helper.GetWindowAppId(hwnd)=appId then
+                        appWindow hwnd originalBit |> ignore
+                        Win32Helper.ClearWindowAppId hwnd
+                with _ -> ()
+        | _ -> ()
+
+    member this.restoreMembers() =
+        stopRefresh()
+        for hwnd in List.ofSeq sources.Keys do this.restoreNative hwnd
+
+    member this.startBadges(members:List2<IntPtr>,strip:TabStrip) =
+        if not(TaskbarBadgePair.enabled members) then
+            if sources.Count>0 then this.restoreMembers()
+        elif sources.Count=0 && members.all this.ownsApplication then
+            try
+                if members.all(fun hwnd -> isNull(Win32Helper.GetWindowAppId hwnd)) then
+                    members.iter(fun hwnd ->
+                        let pid = int (Win32Helper.GetWindowProcessId hwnd)
+                        let originalBit = style hwnd &&& appBit <> 0L
+                        Win32Helper.SetWindowAppId(hwnd,appId)
+                        sources.Add(hwnd,(pid,originalBit))
+                        if not(appWindow hwnd true) then invalidOp "Taskbar registration failed"
+                        addTab hwnd)
+                    let readers =
+                        members.list |> List.map(fun hwnd ->
+                            let pid,_ = sources.[hwnd]
+                            hwnd,pid,WindowUnread.poll hwnd pid)
+                    clearUnread <- fun () -> strip.setWindowUnread Set.empty
+                    let estimate = BadgeGuess.create appId (readers |> List.map(fun (hwnd,pid,_) -> hwnd,pid))
+                    let updateUnread() =
+                        let live =
+                            readers |> List.filter(fun (hwnd,pid,_) ->
+                                sources.ContainsKey hwnd && Win32Helper.GetWindowProcessId(hwnd)=pid && strip.hasTabInfo(Tab hwnd))
+                        let detected = live |> List.choose(fun (hwnd,_,poll) -> if poll() then Some(Tab hwnd) else None) |> Set.ofList
+                        let tabs = live |> List.map(fun (hwnd,_,_) -> Tab hwnd) |> Set.ofList
+                        let order = strip.zorder.list |> List.filter tabs.Contains
+                        let titles = tabs |> Set.filter(fun tab ->
+                            let info = strip.tabInfo tab
+                            not info.isRenamed && TabUnread.prefixLength info.text>0)
+                        let attention = tabs |> Set.filter(fun tab -> (strip.attentionColor tab).IsSome)
+                        let direct = Set.union detected titles
+                        let guess = estimate order direct attention
+                        strip.setWindowUnread (match guess with Some tab -> Set.add tab direct | None -> direct)
+                    let mutable settling = true
+                    let timer = new System.Windows.Forms.Timer(Interval=520)
+                    refresh <- Some timer
+                    timer.Tick.Add(fun _ ->
+                        try
+                            if settling then
+                                settling <- false
+                                for KeyValue(hwnd,(pid,_)) in sources do
+                                    if int(Win32Helper.GetWindowProcessId hwnd)=pid && this.ownsApplication hwnd &&
+                                       Win32Helper.GetWindowAppId(hwnd)=appId then
+                                        // Keep the native registration. DeleteTab would discard future overlays.
+                                        appWindow hwnd false |> ignore
+                                timer.Interval <- 620
+                            updateUnread()
+                            taskbar.SetOverlayIcon(this.window.hwnd,IntPtr.Zero,"")
+                        with _ -> ())
+                    timer.Start()
+            with _ -> this.restoreMembers()
+
     /// Another group may already have taken over while this group's removal was queued.
     member _.ownsApplication(hwnd:IntPtr) = windows.ContainsKey(WinUserApi.GetWindow(hwnd,GetWindowConstants.GW_OWNER))
 
@@ -492,6 +581,7 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool) as this =
 
     interface IDisposable with
         member this.Dispose() =
+            this.restoreMembers()
             resendTabOrder.Dispose()
             rechain.Dispose()
             // Previews are unregistered while the window they belong to still exists.
@@ -735,6 +825,8 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
         if visible then
             this.release hwnd
             if not(TaskbarProxies.ownsWindow hwnd) then taskbarVisibility.set(hwnd,true)
+        elif taskbarButton<>null && (taskbarButton:TaskBarButton).isNative hwnd then
+            taskbarVisibility.forget hwnd
         else taskbarVisibility.set(hwnd,false)
 
     member _.taskbarVisibilityChanges = taskbarVisibility.changeCount
@@ -794,6 +886,7 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
         else false
 
     member private this.release(hwnd:IntPtr) =
+        if taskbarButton<>null then taskbarButton.restoreNative hwnd
         adoptionAttempts.Remove hwnd |> ignore
         if adopted.Remove hwnd && taskbarButton<>null && taskbarButton.ownsApplication hwnd then
             WinUserApi.SetWindowLong(hwnd, WindowLongFieldOffset.GWL_HWNDPARENT, IntPtr.Zero) |> ignore
@@ -944,6 +1037,7 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
                     active |> Option.iter button.markActive
 
                 if this.adopt desktop then
+                    button.startBadges(members,this.ts)
                     this.setCombineState Combined
                     placementRetry.Stop()
                     placementAttempts.Succeeded()
@@ -1017,6 +1111,7 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
         else
             let button = taskbarButton
             let owner = button.window.hwnd
+            button.restoreMembers()
             let members = List.ofSeq adopted |> List.filter(fun hwnd -> WinUserApi.IsWindow hwnd && button.ownsApplication hwnd)
             let identity hwnd =
                 let mutable pid = 0

@@ -118,6 +118,7 @@
     <Compile Include="Notice.fs" />
     <Compile Include="WindowGroup.fs" />
     <Compile Include="TabStripDecorator.fs" />
+    <Compile Include="GroupPlugins\BadgeGuess.fs" />
     <Compile Include="GroupPlugins\SuperBarPlugin.fs" />
     <Compile Include="GroupPlugins\MouseScrollPlugin.fs" />
     <Compile Include="GroupPlugins\NumericTabHotKeyPlugin.fs" />
@@ -178,6 +179,9 @@
 
   <ItemGroup>
     <PackageReference Update="FSharp.Core" Version="10.1.401" />
+    <Reference Include="UIAutomationClient" />
+    <Reference Include="UIAutomationTypes" />
+    <Reference Include="WindowsBase" />
     <Reference Include="System.Net.Http" />
     <Reference Include="System.Windows.Forms" />
     <ProjectReference Include="..\Win32\Win32.csproj" />

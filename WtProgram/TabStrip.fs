@@ -155,6 +155,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
     let closeButtonCell = Cell.create(Services.settings.getValue("tabCloseButton") :?> string)
     let mutable lastAlpha = 255uy
     let opacityCell = Cell.create(Services.settings.getValue("tabOpacity") :?> int)
+    let windowUnread = Cell.create(Set.empty<Tab>)
     let tabBgColor = Cell.create(Map2())
     let mutable shadowWindow : TabShadowWindow option = None
     let mutable shadowRefreshPending = false
@@ -322,6 +323,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
     /// How a tab is drawn, for its place in `lorder` with `front` the tab shown.
     member private this.displayInfo badges (front:Tab option) (tab:Tab) (ti:TabInfo) =
         {
+            unread = windowUnread.value.Contains tab
             tint = tabTint.value.tryFind(tab)
             colorStyle = colorStyleCell.value
             numberBadge = Map.tryFind tab badges
@@ -919,6 +921,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
         Cell.beginUpdate()
         lorderCell.map(fun l -> l.where((<>) tab))
         zorderCell.map(fun z -> z.where((<>) tab))
+        windowUnread.map(Set.remove tab)
         marked.map(Set.remove tab)
         tabInfoCell.map(fun m -> m.remove tab)
         tabTint.map(fun m -> m.remove tab)
@@ -1470,6 +1473,9 @@ type TabStrip(monitor:ITabStripMonitor) as this =
             let lone = this.loneColumn tab
             Some { dock=this.dock; width=lone.size.width; height=lone.size.height; alignment=this.getAlignment TabUp
                    seam=min lone.size.width (Dpi.scale 1); tabInColumn=lone.tabLocation tab }
+
+    member _.setWindowUnread value =
+        if windowUnread.value<>value then windowUnread.value <- value
 
     /// The colour set over a tab's own, while it asks for attention.
     member this.attentionColor tab = tabBgColor.value.tryFind(tab)

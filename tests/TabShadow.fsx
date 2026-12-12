@@ -106,7 +106,7 @@ let main () =
         tabActiveBgColor=Color.White; tabHighlightBgColor=Color.FromArgb(228,228,228)
         tabBorderColor=Color.FromArgb(168,168,168) }
     let info text : TabDisplayInfo = {
-        tint=None; colorStyle="Stripe"; numberBadge=None; bgColor=None; text=text; icon=SystemIcons.Application
+        tint=None; colorStyle="Stripe"; numberBadge=None; unread=false; bgColor=None; text=text; icon=SystemIcons.Application
         textFont=SystemFonts.MenuFont; textBrush=Brushes.Black; splitTrail=None; isPinned=false; activeIndicator="Off"; closeButton="ActiveAndHover" }
     let ts : TabStripSprite<int> = {
         tabs=Map2(List2([1,info "Active tab"; 2,info "Another window"]))
@@ -713,7 +713,7 @@ let main () =
     for h in [12;18;26] do
         use font = TabMetrics.font h FontStyle.Regular
         check (font.Height <= max h (SystemFonts.MenuFont.Height)) (sprintf "Text line does not fit a %dpx tab" h)
-        let info text : TabDisplayInfo = { tint=None; colorStyle="Stripe"; numberBadge=None; bgColor=None; text=text; icon=SystemIcons.Application; textFont=font; textBrush=Brushes.Black; splitTrail=None; isPinned=false; activeIndicator="Off"; closeButton="ActiveAndHover" }
+        let info text : TabDisplayInfo = { tint=None; colorStyle="Stripe"; numberBadge=None; unread=false; bgColor=None; text=text; icon=SystemIcons.Application; textFont=font; textBrush=Brushes.Black; splitTrail=None; isPinned=false; activeIndicator="Off"; closeButton="ActiveAndHover" }
         let strip = { ts with appearance={ appearance with tabHeight=h }; size=Sz(420,h+1)
                               tabs=Map2(List2([1,info "Active tab"; 2,info "Another window"])) }
         for _,tab in strip.sprite.children.list do
@@ -725,7 +725,7 @@ let main () =
     // edge; a stripe leaves the bar as it was, so its icons need none.
     do
         let rims style =
-            let info : TabDisplayInfo = { tint=Some Color.Red; colorStyle=style; numberBadge=None; bgColor=None; text="Tab"; icon=SystemIcons.Application; textFont=SystemFonts.MenuFont; textBrush=Brushes.White; splitTrail=None; isPinned=false; activeIndicator="Off"; closeButton="ActiveAndHover" }
+            let info : TabDisplayInfo = { tint=Some Color.Red; colorStyle=style; numberBadge=None; unread=false; bgColor=None; text="Tab"; icon=SystemIcons.Application; textFont=SystemFonts.MenuFont; textBrush=Brushes.White; splitTrail=None; isPinned=false; activeIndicator="Off"; closeButton="ActiveAndHover" }
             let strip = { ts with size=Sz(420,28); tabs=Map2(List2([1,info; 2,info])) }
             strip.sprite.children.list |> List.collect(fun (_,tab) ->
                 tab.children.list |> List.choose(fun (_,child) -> match child with :? IconSprite as icon -> Some icon.rim | _ -> None))
@@ -746,9 +746,44 @@ let main () =
         let handle = square.GetHicon()
         try
             use icon = Icon.FromHandle(handle)
-            let sprite : IconSprite = { glyphColor=Color.Empty; icon=icon; size=Sz(16,16); opacity=1.0f; rim=true }
+            let sprite : IconSprite = { unread=false; glyphColor=Color.Empty; icon=icon; size=Sz(16,16); opacity=1.0f; rim=true }
             use edged = (sprite :> ISprite).image.bitmap
             let pad = sprite.padding
+            let a,b = Tab(IntPtr 1),Tab(IntPtr 2)
+            let guess state order direct number hint =
+                BadgeGuess.update state order (Set.ofList direct) number hint
+            let empty = BadgeGuess.initial
+            let arrival = guess empty [b;a] [] (Some 1) None
+            check (arrival.source=Some a) "The hidden tab should be the fallback"
+            let switched = guess arrival [a;b] [] (Some 1) (Some b)
+            check (switched.source=Some a) "Focus and late flashes must not move the mark"
+            check ((guess switched [a;b] [] (Some 0) None).source=None) "Clear must remove the estimate"
+            check ((guess empty [a;b] [] (Some 0) (Some a)).source=None) "Flash alone should not create an unread dot"
+            check ((guess empty [b;a] [] (Some 2) (Some b)).source=Some b) "Evidence must beat tab position"
+            let corrected = guess arrival [a;b] [b] (Some 1) None
+            check (corrected.source=Some b) "An explicit marker must correct an estimate"
+            let reset = guess corrected [b;a] [] (Some 0) None
+            check ((guess reset [b;a] [] (Some 1) None).source=Some b) "Prefer the last confirmed source in this group"
+            check ((guess corrected [b;a] [a;b] (Some 1) None).source=None) "Multiple direct markers should suppress the estimate"
+            check ((guess corrected [a] [] (Some 2) None).source=None) "A departed member must not keep a mark"
+            let lost = [1..4] |> List.fold(fun state _ -> guess state [b;a] [] None None) arrival
+            check (lost.source=None) "A missing button should expire the estimate"
+            for raw,wanted in ["1 Unread Notification",1;"7 条未读消息",7;"Attention requested",0;"Operation 45 percent complete",0;"",0] do
+                check (BadgeGuess.parse raw=wanted) "A non-badge was counted or a valid count was missed"
+            for status in ["1 Unread Notification";"12 unread messages";"7 条未读消息"] do
+                check (WindowUnread.hasCount status) "Window's unread status was missed"
+            for status in [null;"";"Unread";"0 unread";"Attention requested";"Version 7";"I have 1 unread notification"] do
+                check (not(WindowUnread.hasCount status)) "Unrelated text was mistaken for an unread status"
+            for title in ["[3 unread] A"; "(7 UNREAD NOTIFICATIONS) B"; "[1 条未读消息] A"] do
+                check (TabUnread.prefixLength title>0) "An explicit unread count was missed"
+            for title in ["(7) A"; "[0 unread] A"; "B"; "A [1 unread]"; "[3 unread) B"] do
+                check (TabUnread.prefixLength title=0) "An ordinary title was mistaken for an unread count"
+            let notified = { sprite with unread=true; opacity=0.68f }
+            use marked = (notified :> ISprite).image.bitmap
+            let coral = if System.Windows.Forms.SystemInformation.HighContrast then SystemColors.Highlight else Color.FromArgb(255,90,82)
+            let sample (image:Bitmap) = image.GetPixel(pad+12,pad+3).ToArgb()
+            check (sample marked=coral.ToArgb() && sample edged<>coral.ToArgb()) "Unread dot missing or on a clear icon"
+            check (marked.Size=edged.Size) "Unread dots must preserve icon placement"
             check (pad>0 && edged.Width=16+2*pad) "An edged icon has no room for its edge"
             for x,y in [pad-1,8+pad;pad+16,8+pad;8+pad,pad-1;8+pad,pad+16] do
                 check (edged.GetPixel(x,y).A>100uy) (sprintf "An icon filling its square lost its edge at %d,%d" x y)

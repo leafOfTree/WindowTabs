@@ -533,6 +533,17 @@ let main() =
                 permissionHandles |> List.forall TaskbarProxies.ownsWindow)
             let stateOf (group:GroupInfo) = TaskbarCombineStates.tryGet (group :> IGroup).hwnd
             check (stateOf permissionProbe=Some Combined) "A combined group did not report itself combined"
+            // The shell flashes the button and owns its notification overlay.
+            onGroup permissionProbe (fun group ->
+                let hwnd = permissionHandles.[1]
+                let button = owner (owner hwnd)
+                let icon() = Win32Helper.GetWindowIcon(button,IconTypeCodes.ICON_BIG)
+                let before = icon()
+                check (before<>IntPtr.Zero) "The combined taskbar icon is missing"
+                group.flashTab(Tab(hwnd),true)
+                check (icon()=before) "Flashing replaced the combined taskbar icon"
+                group.flashTab(Tab(hwnd),false)
+                check (icon()=before) "Stopping a flash replaced the combined taskbar icon")
             let cloakTarget = onGroup permissionProbe (fun group -> group.topWindow)
             let mutable cloak = 1
             check (DwmApi.DwmSetWindowAttribute(cloakTarget,13,&cloak,4)=0) "Could not cloak input-isolation fixture"

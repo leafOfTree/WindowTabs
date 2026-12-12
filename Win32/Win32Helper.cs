@@ -457,37 +457,29 @@ namespace Bemo
         }
         public static string GetWindowAppId(IntPtr hwnd)
         {
-            IPropertyStore propStore = InternalGetWindowPropertyStore(hwnd);
-
-            PropVariant pv;
-            propStore.GetValue(ref PropertyKey.PKEY_AppUserModel_ID, out pv);
-
-            var appId = pv.GetValue();
-            
-            Marshal.ReleaseComObject(propStore);
-
-            return appId;
+            var store = InternalGetWindowPropertyStore(hwnd);
+            var value = new PropVariant();
+            try
+            {
+                store.GetValue(ref PropertyKey.PKEY_AppUserModel_ID, out value);
+                if (value.VarType == VarEnum.VT_EMPTY) return null;
+                if (value.VarType != VarEnum.VT_LPWSTR) throw new InvalidOperationException();
+                return value.GetValue();
+            }
+            finally { value.Clear(); Marshal.ReleaseComObject(store); }
         }
         public static void SetWindowAppId(IntPtr hwnd, string appId)
         {
-            IPropertyStore propStore = InternalGetWindowPropertyStore(hwnd);
-
-            PropVariant pv = new PropVariant();
-            pv.SetValue(appId);
-            propStore.SetValue(ref PropertyKey.PKEY_AppUserModel_ID, ref pv);
-
-            Marshal.ReleaseComObject(propStore);
+            var store = InternalGetWindowPropertyStore(hwnd);
+            var value = new PropVariant();
+            try
+            {
+                if (appId != null) value.SetValue(appId);
+                store.SetValue(ref PropertyKey.PKEY_AppUserModel_ID, ref value);
+            }
+            finally { value.Clear(); Marshal.ReleaseComObject(store); }
         }
-        public static void ClearWindowAppId(IntPtr hwnd)
-        {
-            IPropertyStore propStore = InternalGetWindowPropertyStore(hwnd);
-
-            PropVariant pv = new PropVariant();
-            pv.Clear();
-            propStore.SetValue(ref PropertyKey.PKEY_AppUserModel_ID, ref pv);
-
-            Marshal.ReleaseComObject(propStore);
-        }
+        public static void ClearWindowAppId(IntPtr hwnd) { SetWindowAppId(hwnd, null); }
         private static IPropertyStore InternalGetWindowPropertyStore(IntPtr hwnd)
         {
             Guid guid = new Guid(ShellApi.IID_IPropertyStore);

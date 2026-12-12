@@ -246,6 +246,7 @@ module IconRim =
         finally bitmap.UnlockBits(data)
 
 type IconSprite = {
+    unread: bool
     glyphColor: Color
     icon: Icon
     size: Sz
@@ -275,6 +276,12 @@ type IconSprite = {
                     matrix.Matrix33 <- this.opacity
                     attributes.SetColorMatrix(matrix)
                     g.DrawImage(source,bounds,0,0,source.Width,source.Height,System.Drawing.GraphicsUnit.Pixel,attributes)
+                if this.unread then
+                    let side = min this.size.width this.size.height
+                    let d = min side (max (Dpi.scale 3) (min (Dpi.scale 6) (side*3/8)))
+                    use brush = new SolidBrush(if SystemInformation.HighContrast then SystemColors.Highlight else Color.FromArgb(255,90,82))
+                    g.SmoothingMode <- SmoothingMode.AntiAlias
+                    g.FillEllipse(brush,float32 (pad+this.size.width-d)-0.5f,float32 pad+0.5f,float32 d,float32 d)
             with | e -> ()
             bitmap
         member this.children = List2()
@@ -478,6 +485,7 @@ type SplitJunctionSprite = {
         member this.children = List2()
 
 type TabDisplayInfo = {
+    unread: bool
     tint: Color option
     activeIndicator: string
     colorStyle: string
@@ -519,6 +527,7 @@ type TabSprite<'id> = {
         {
             glyphColor = if glyph then this.textColor else Color.Empty
             IconSprite.icon = this.displayInfo.icon
+            unread = this.displayInfo.unread
             size = this.iconSize
             opacity = if glyph || SystemInformation.HighContrast || this.isTop || this.hover.IsSome || this.captured.IsSome then 1.0f else 0.68f
             rim = not glyph && this.filled && not SystemInformation.HighContrast

@@ -263,7 +263,7 @@ type AppearanceView(?settings:ISettings) =
             let weight = settings.getValue("tabTextWeight") :?> string
             let info index (caption:string) : TabDisplayInfo = {
                 textFont=(if weight="All" || (weight="Active" && index=1) then boldFont else font)
-                tint=(if settings.getValue("tabColorMode") :?> string = "Off" then None else Some((Theme.tabPalette (Theme.darkBar appearance.tabNormalBgColor)).[index])); colorStyle=settings.getValue("tabColorStyle") :?> string; numberBadge=None; bgColor=None; text=caption; icon=SystemIcons.Application
+                tint=(if settings.getValue("tabColorMode") :?> string = "Off" then None else Some((Theme.tabPalette (Theme.darkBar appearance.tabNormalBgColor)).[index])); colorStyle=settings.getValue("tabColorStyle") :?> string; numberBadge=None; unread=false; bgColor=None; text=caption; icon=SystemIcons.Application
                 textBrush=SystemBrushes.MenuText; splitTrail=None; isPinned=false
                 activeIndicator=settings.getValue("activeTabIndicator") :?> string
                 closeButton=settings.getValue("tabCloseButton") :?> string }
