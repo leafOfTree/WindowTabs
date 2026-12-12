@@ -138,10 +138,10 @@ let main () =
                 for y in 0..ink.Height-1 do
                     check (glyph.GetPixel(ink.X+x,ink.Y+y)=glyph.GetPixel(ink.X+y,ink.Y+x))
                           "The two add glyph strokes have different weights"
-            // A row of tabs covers the border line of the window it sits against, which lies on the
-            // strip's row next to the window: the last row above a window, the first row under one,
-            // the second row over a title bar. The row at the strip's outer edge stays clear.
-            for dock,direction,first,last in [TabDockTop,TabUp,1,h-1; TabDockTop,TabDown,1,h-2; TabDockBottom,TabDown,0,h-2] do
+            // A row of tabs sits flat on the edge row of the window it is against and covers its
+            // border line: the strip's last row above a window, the first row under one, the second
+            // row over a title bar, the last row over a lower edge.
+            for dock,direction,first,last in [TabDockTop,TabUp,1,h-1; TabDockTop,TabDown,1,h-2; TabDockBottom,TabDown,0,h-2; TabDockBottom,TabUp,1,h-1] do
                 let row = {full with dock=dock; direction=direction; showAddButton=false}
                 use image = row.render.bitmap
                 let tab = row.tabBounds 1

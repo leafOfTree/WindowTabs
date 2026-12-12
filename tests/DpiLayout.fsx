@@ -70,8 +70,8 @@ let main() =
             let screen = Dpi.scaleSize(Sz(1920,1080))
             let lowest = { row with windowBounds=Rect(Pt(100,screen.height-frame.height),frame.size) }
             let lower = lowest.bottomPlacement(frame.width)
-            check (lower.showInside && lower.bounds.bottom=screen.height+1 && lower.bounds.width=frame.width-2*row.decoratorIndentNormal)
-                  "A bottom row did not move over the lower edge of a window that ends where the screen does"
+            check (lower.showInside && lower.bounds.bottom=screen.height && lower.bounds.width=frame.width-2*row.decoratorIndentNormal)
+                  "A bottom row did not end on the last row of a window that ends where the screen does"
             // A tab dropped on the desktop keeps its place under the pointer whichever side of the
             // window its row lies: the window starts below a row over it and ends above one under it.
             let overlapping = { row with decoratorHeightOffset=Dpi.scale 2 }

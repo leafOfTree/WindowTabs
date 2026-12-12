@@ -58,11 +58,13 @@ type WindowDecorator = {
             Sz(rect.width - 2 * indent, this.decoratorHeight)
         )
 
+    /// Over the window's lower edge. Its tabs reach the row's last row, which therefore lies on the
+    /// window's last row: the title-bar row above can hang a blank row over the edge, this one cannot.
     member private this.insideBoundsBottom =
         let rect = this.windowBounds
         let indent = this.decoratorIndentNormal
         Rect(
-            Pt(rect.x + indent, rect.y + rect.height - this.decoratorHeight + 1),
+            Pt(rect.x + indent, rect.y + rect.height - this.decoratorHeight),
             Sz(rect.width - 2 * indent, this.decoratorHeight)
         )
 
