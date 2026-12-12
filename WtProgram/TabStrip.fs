@@ -821,7 +821,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
             this.window.update(image, this.location.add(this.renderedShift), lastAlpha)
             shadowWindow |> Option.iter (fun shadow ->
                 if reveal<1.0 || this.isEmpty || this.batchCovered || (this.isVertical && SystemInformation.HighContrast) then shadow.hide()
-                else shadow.update(image, lastAlpha, this.direction))
+                else shadow.update(image, lastAlpha, this.direction, flush=(TabShadow.flushOn this.dock this.direction)))
         finally
             image.bitmap.Dispose()
 

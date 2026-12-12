@@ -11,7 +11,7 @@ open System.Runtime.InteropServices
 open Bemo
 open Bemo.Win32.Forms
 
-let referenceShadow width height (mask:byte[]) padding =
+let referenceShadow width height (mask:byte[]) padding flush =
     let w = width + padding * 2
     let h = height + padding
     let sigma = float padding / 3.0
@@ -33,16 +33,19 @@ let referenceShadow width height (mask:byte[]) padding =
                 v <- v + sample (x + k) y * kernel.[k + padding]
             horizontal.[y * w + x] <- v
     let pixels = Array.zeroCreate<byte> (w * h * 4)
-    // Fade the side tails into the window junction. No bottom shadow row.
+    // Fade the side tails into the window junction, unless the strip stands flush on an edge that
+    // goes on, where its last row is taken to go on below it. No bottom shadow row.
     let fadeHeight = max 1 (padding / 3)
     for y in 0 .. h - 1 do
-        let fade = min 1.0 (float (h - 1 - y) / float fadeHeight)
+        let fade = if flush then 1.0 else min 1.0 (float (h - 1 - y) / float fadeHeight)
         for x in 0 .. w - 1 do
             let mutable v = 0.0
             for k in -padding .. padding do
                 let sy = y + k
                 if sy >= 0 && sy < h then
                     v <- v + horizontal.[sy * w + x] * kernel.[k + padding]
+                elif flush && sy >= h then
+                    v <- v + horizontal.[(h - 1) * w + x] * kernel.[k + padding]
             // The helper is owned by (and above) the strip; cut the tabs out.
             let exterior = 1.0 - sample x y
             pixels.[(y * w + x) * 4 + 3] <- byte (Math.Round(64.0 * v * exterior * fade))
@@ -76,10 +79,11 @@ let main () =
             if partial then byte(random.Next(256))
             elif i%width>width/5 && i%width<width*4/5 && i/width>1 then 255uy else 0uy)
         for direction in [TabUp;TabDown] do
+          for flush in [false;true] do
             let input = if direction=TabUp then mask else Array.init mask.Length (fun i -> mask.[(height-1-i/width)*width+i%width])
-            use expected = referenceShadow width height input padding
+            use expected = referenceShadow width height input padding flush
             if direction=TabDown then expected.RotateFlip(RotateFlipType.RotateNoneFlipY)
-            use actual = renderer.Render(width,height,mask,padding,direction)
+            use actual = renderer.Render(width,height,mask,padding,direction,flush=flush)
             check (pixels actual = pixels expected) "Optimized shadow pixels differ from the original convolution"
     let padding = 15
     let width, height = 160, 26
@@ -147,6 +151,27 @@ let main () =
                 let tab = row.tabBounds 1
                 let covered = [ for y in 0..image.Height-1 do if image.GetPixel(tab.X+tab.Width/2,y).A>=250uy then yield y ]
                 check (covered=[first..last]) (sprintf "A %A row drawn %A covered the strip rows %A, not %d to %d" dock direction covered first last)
+            // Over a window's lower edge a row stands on an edge that goes on, the taskbar or the
+            // desktop: its shadow's sides run on to the row's last row. Beside a junction with a
+            // window they fade into it.
+            check (TabShadow.flushOn TabDockBottom TabUp &&
+                   not ([TabDockTop,TabUp; TabDockTop,TabDown; TabDockBottom,TabDown; TabDockLeft,TabDown; TabDockRight,TabUp]
+                        |> List.exists(fun (dock,direction) -> TabShadow.flushOn dock direction)))
+                  "Only a row over a window's lower edge should run its shadow on to the edge"
+            let lowerRow = {full with dock=TabDockBottom; direction=TabUp; showAddButton=false}
+            use lowerImage = lowerRow.render.bitmap
+            let lowerMask = TabShadow.silhouette lowerImage
+            let reach = max 3 (Dpi.scale 15)
+            let lastRow = lowerImage.Height-1
+            let edge = [0..lowerImage.Width-1] |> List.find(fun x -> lowerMask.[lastRow*lowerImage.Width+x]>0uy)
+            // The shadow beside the row's left end, at the row's last and middle rows.
+            let sides flush =
+                use shadow = TabShadow.Renderer().Render(lowerImage.Width,lowerImage.Height,lowerMask,reach,TabUp,flush=flush)
+                int(shadow.GetPixel(reach+edge-3,reach+lastRow).A),int(shadow.GetPixel(reach+edge-3,reach+lastRow/2).A)
+            let flushLast,flushMid = sides true
+            let fadedLast,fadedMid = sides false
+            check (flushMid>0 && flushLast*10>=flushMid*9) "The sides of a shadow standing on an edge fade out before reaching it"
+            check (fadedMid>0 && fadedLast*2<fadedMid) "The sides of a shadow beside a window junction no longer fade into it"
             for style in [JoinedTabs;FolderTabs;FloatingTabs] do
                 for hover,capture in [Some(2,TabBackground),None;Some(1,TabNew),None;None,Some(1,TabNew)] do
                     let shown = {full with appearance={full.appearance with tabStyle=style}; hover=hover; captured=capture}
