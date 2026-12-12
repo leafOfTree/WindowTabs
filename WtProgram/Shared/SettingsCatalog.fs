@@ -118,7 +118,7 @@ module SettingsCatalog =
         { id="tabFlashBgColor"; page=AppearanceSettings; text=Strings.Settings.tabFlashBgColor; binding=Colour }
         // Kept with the tab sizes in the "tabAppearance" object, not at the top of the file.
         { id="tabStyle"; page=AppearanceSettings; text=Strings.Settings.tabStyle; binding=Choice("tabStyle",TabStyle.names,"joined") }
-        { id="active-tab-indicator"; page=AppearanceSettings; text=Strings.Settings.activeTabIndicator; binding=Choice("activeTabIndicator",["Edge";"Bar";"Dot";"Outline";"Off"],"Edge") }
+        { id="active-tab-indicator"; page=AppearanceSettings; text=Strings.Settings.activeTabIndicator; binding=Choice("activeTabIndicator",["Edge";"Bar";"Side";"Outline";"Off"],"Edge") }
         { id="tab-text-bold"; page=AppearanceSettings; text=Strings.Settings.tabTextBold; binding=Choice("tabTextWeight",["Never";"Active";"All"],"Active") }
         { id="icons-only"; page=AppearanceSettings; text=Strings.Settings.iconsOnly; binding=Toggle("showIconsOnly",false,false) }
         { id="tab-add-button"; page=AppearanceSettings; text=Strings.Settings.tabAddButton; binding=Choice("tabAddButton",["Never";"Hover";"Always"],"Hover") }
@@ -235,6 +235,7 @@ module SettingsCatalog =
         let low,high = range id
         max low (min high value)
     let normalizeChoice key value =
+        let value = if key="activeTabIndicator" && value="Dot" then "Side" else value
         all |> List.pick(fun item ->
             match item.binding with
             | Choice(k,values,fallback) when k=key -> Some(if List.contains value values then value else fallback)

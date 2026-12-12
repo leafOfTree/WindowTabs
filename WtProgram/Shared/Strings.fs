@@ -5300,7 +5300,7 @@ module Strings =
         let indicatorStyles = [
             { Localization.literal "Long bar" with zh="长条"; zhHant="長條" }
             { Localization.literal "Short bar" with zh="短条"; zhHant="短條" }
-            { Localization.literal "Dot" with zh="圆点"; zhHant="圓點" }
+            { Localization.literal "Side bar" with zh="侧边条"; zhHant="側邊條" }
             { Localization.literal "Outline" with zh="描边"; zhHant="外框" }
             { Localization.literal "Off" with zh="关闭"; zhHant="關閉" } ]
         let tabTextBold = { caption={ en="Bold tab text"; zh="标签文字加粗"; zhHant="分頁文字使用粗體";

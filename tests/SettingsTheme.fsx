@@ -128,11 +128,18 @@ let main() =
             let normal,dimmed = spread fills,spread (fills |> List.map(Theme.dimColor bar))
             check (normal>=30.0 && dimmed>=12.0)
                   (sprintf "Filled tabs in a %s theme are hard to tell apart: neighbours differ by %.0f, or %.0f in a dimmed group" (if dark then "dark" else "light") normal dimmed)
-        // Every tab colour takes white text as active, hovered and inactive tab, in either theme,
+            let sample = strip.tabSprites.list |> List.map snd |> List.find(fun t -> t.isTop)
+            for tint in palette do
+                let tab = {sample with displayInfo={sample.displayInfo with tint=Some tint}}
+                for state in [tab; {tab with isTop=false}; {tab with isTop=false;hover=Some TabBackground}] do
+                    check (TextContrast.ratio state.textColor state.fillColor>=TextContrast.minimum)
+                          (sprintf "Unreadable text on %A" tint)
+        // Automatically assigned colours take white text in either theme,
         // and any two stay apart, the quieter shades behind the active tab too.
         let palette = Theme.tabPalette false
         check (Theme.tabPalette true=palette) "The themes use different tab palettes"
-        for color in palette do
+        let automatic = Theme.tabAllocationOrder |> List.map(fun i -> palette.[i]) |> List.toArray
+        for color in automatic do
             for shade in [color;Theme.hoveredTabShade color;Theme.inactiveTabShade color] do
                 check (TextContrast.ratio Color.White shade>=TextContrast.minimum)
                       (sprintf "White text is hard to read on tab colour %A" shade)
@@ -144,7 +151,7 @@ let main() =
         let hue (c:Color) = let _,a,b = Theme.OkLab.ofColor c in atan2 b a
         check (hue inactive.[3]<hue palette.[3]-0.15 && abs(hue inactive.[1]-hue palette.[1])<0.01) "Inactive yellow did not turn towards amber, or a cool colour changed hue"
         // One grey for the text of every tab behind, readable on all their shades.
-        check (inactive |> Array.forall(fun shade -> TextContrast.ratio Theme.inactiveFillText shade>=TextContrast.minimum)) "The inactive tab text grey is hard to read on a tab colour"
+        check (automatic |> Array.map Theme.inactiveTabShade |> Array.forall(fun shade -> TextContrast.ratio Theme.inactiveFillText shade>=TextContrast.minimum)) "The inactive tab text grey is hard to read on a tab colour"
         check (closest inactive>=0.05) (sprintf "Two inactive tab colours are hard to tell apart (%.3f)" (closest inactive))
         // Nor may one sink into the dark bar behind it.
         check (inactive |> Array.forall(fun shade -> Theme.OkLab.distance shade Theme.dark.tabNormalBgColor>=0.02)) "An inactive tab colour disappears into the dark bar"
@@ -396,8 +403,9 @@ let main() =
         check (api.getValue "tabAddButton"=box "Hover") "Unknown add button visibility did not fall back to hover"
         // Bold tab text and the tabs' opacity are written and read back, the opacity within its range.
         check (api.getValue "activeTabIndicator"=box "Edge") "Missing default active edge"
-        api.setValue("activeTabIndicator",box "Dot")
-        check (string api.root.["activeTabIndicator"]="Dot") "Active indicator was not persisted"
+        check (SettingsCatalog.normalizeChoice "activeTabIndicator" "Dot"="Side") "Existing dot settings should switch to the side bar"
+        api.setValue("activeTabIndicator",box "Side")
+        check (string api.root.["activeTabIndicator"]="Side") "Active indicator was not persisted"
         api.setValue("activeTabIndicator",box "Edge")
         check (api.getValue "tabTextWeight"=box "Active") "Tab text is not bold on the active tab by default"
         api.setValue("tabTextWeight",box "All")

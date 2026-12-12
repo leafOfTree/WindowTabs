@@ -145,23 +145,28 @@ let main () =
                     let offset = if outer=near then gap else (if vertical then image.Width else image.Height)-1-gap
                     let x,y = if vertical then offset,image.Height/2 else image.Width/2,offset
                     image.GetPixel(x,y)<>plain.GetPixel(x,y)
-                for style in ["Edge";"Bar";"Dot";"Outline"] do
+                for style in ["Edge";"Bar";"Outline"] do
                     use image = sample style
                     let innerBar = (style="Bar" || style="Edge") && dock<>TabDockBottom
                     let innerMark = innerBar || (style="Outline" && dock=TabDockBottom)
                     let gap = if style="Bar" then Dpi.scale 2 else 0
                     if style="Bar" then
                         check (not (atEdge image (not innerBar) 0)) "The short bar touches the tab edge"
-                    check (atEdge image true gap=(style<>"Dot" && not innerMark) && atEdge image false gap=innerMark)
+                    check (atEdge image true gap=(not innerMark) && atEdge image false gap=innerMark)
                           (sprintf "Wrong edge for %s on %A at %d DPI" style dock dpi)
                 if dock=TabDockTop then
                     use bar = sample "Bar"
                     let y = bar.Height-2-Dpi.scale 2
                     let width = [0..bar.Width-1] |> List.filter(fun x -> bar.GetPixel(x,y)<>plain.GetPixel(x,y)) |> List.length
                     check (abs(width-Dpi.scale 20)<=1) "Short bar width should follow DPI"
-                use dot = sample "Dot"
-                check ([dot.Width/2..dot.Width-1] |> List.exists(fun x -> dot.GetPixel(x,dot.Height/2)<>plain.GetPixel(x,dot.Height/2)))
-                      "Compact tab dot did not move to the right"
+                use side = sample "Side"
+                let changed x y = side.GetPixel(x,y)<>plain.GetPixel(x,y)
+                let middle = side.Height/2
+                let column = Dpi.scale 3
+                let rows = [0..side.Height-1] |> List.filter(changed column)
+                check (changed column middle && abs(rows.Length-Dpi.scale 16)<=2)
+                      (sprintf "Side bar should be centered on the left on %A at %d DPI" dock dpi)
+                check (not (changed 0 middle) && not (changed (Dpi.scale 6) middle)) "Side bar should leave an inset and clear the icon"
             // A maximized window flips the corners down, but the row is still docked at the top.
             let inside style =
                 { joined with direction=TabDown; dock=TabDockTop
@@ -253,19 +258,16 @@ let main () =
             for y in 0..noMark.Height-1 do
                 for x in 0..noMark.Width-1 do
                     check (noMark.GetPixel(x,y)=noOutline.GetPixel(x,y)) "Floating tabs should omit the active outline"
-            let dotted = {active with displayInfo={active.displayInfo with activeIndicator="Dot"}}
-            let hovered = {dotted with hover=Some TabBackground}
-            check (not dotted.showCloseButton && hovered.showCloseButton && dotted.textSize.width=active.textSize.width)
-                  "The active dot should give its slot to the close button on hover"
-            use marked = (dotted :> ISprite).image.bitmap
-            use crossed = (hovered :> ISprite).image.bitmap
-            use normal = ({active with hover=Some TabBackground} :> ISprite).image.bitmap
-            let slot = dotted.textLocation.x+dotted.textSize.width
-            check ([slot..marked.Width-1] |> List.exists(fun x -> marked.GetPixel(x,h/2)<>crossed.GetPixel(x,h/2)))
-                  "The dot did not appear in the close button slot"
-            for x in slot..marked.Width-1 do
-                for y in 0..marked.Height-1 do
-                    check (crossed.GetPixel(x,y)=normal.GetPixel(x,y)) "Dot remained behind the close button"
+            for pinned in [false;true] do
+                let tab = {active with displayInfo={active.displayInfo with activeIndicator="Side";isPinned=pinned}}
+                let hovered = {tab with hover=Some TabBackground}
+                let plain = {hovered with displayInfo={hovered.displayInfo with activeIndicator="Off"}}
+                check (hovered.showCloseButton=plain.showCloseButton && tab.textSize=plain.textSize)
+                      "The side bar should not occupy the close button or title"
+                use marked = (hovered :> ISprite).image.bitmap
+                use normal = (plain :> ISprite).image.bitmap
+                check (marked.GetPixel(Dpi.scale 3,h/2)<>normal.GetPixel(Dpi.scale 3,h/2))
+                      "The side bar disappeared on hover"
             let floating = {full with appearance={full.appearance with tabStyle=FloatingTabs}; hover=Some(1,TabNew)}
             let add = floating.sprite.children.list |> List.pick(fun (_,child) ->
                 match child with :? AddButtonSprite as add -> Some add | _ -> None)

@@ -835,7 +835,6 @@ type TabSprite<'id> = {
     member this.showCloseButton =
         let pointed = this.hover.IsSome || this.captured.IsSome
         if this.displayInfo.isPinned || this.displayInfo.closeButton="Never" then false
-        elif this.isTop && this.displayInfo.activeIndicator="Dot" && not pointed then false
         elif this.displayInfo.closeButton="Active" then this.isTop && not this.onlyIcon
         elif this.onlyIcon then pointed && this.closeButtonFits
         else this.isTop || pointed
@@ -844,13 +843,9 @@ type TabSprite<'id> = {
     member private this.closeButtonRoom =
         if this.displayInfo.closeButton="Never" && not this.displayInfo.isPinned then 0 else this.closeButtonSize.width
 
-    member private this.dotSize = Dpi.scale 6
-
     member this.textSize =
         let width = this.size.width - this.textLocation.x - this.edgeWidth - this.closeButtonRoom
-        let dotRoom =
-            if this.isTop && this.displayInfo.activeIndicator="Dot" && (this.displayInfo.isPinned || this.displayInfo.closeButton="Never") then this.dotSize + Dpi.scale 6 else 0
-        Sz(max 1 (width-dotRoom), this.contentHeight)
+        Sz(max 1 width, this.contentHeight)
 
     /// Whether the title shows only in part: cut by the ellipsis, or not drawn beside the icon.
     member this.titleCut =
@@ -896,22 +891,18 @@ type TabSprite<'id> = {
             let thickness = max 1 (min (Dpi.scale 2) (min w h))
             let edge gap = if this.straightEdgeAtStart then y+gap else y+h-thickness-gap
             match style with
-            | "Dot" when this.showCloseButton -> ()
-            | "Dot" ->
-                let d = max 1 (min this.dotSize (min w h))
-                let gap = Dpi.scale 3
-                let button = this.closeButtonLocation
-                let endX =
-                    if this.displayInfo.isPinned && not this.onlyIcon then button.x-gap
-                    elif this.onlyIcon && not this.closeButtonFits then right-gap
-                    elif this.displayInfo.closeButton="Never" then this.size.width-this.edgeWidth-gap
-                    else button.x+(this.closeButtonSize.width+d)/2
-                let centerY = this.contentTop+(this.contentHeight-d)/2
-                // In a compact tab the hover button can take all the space beside the icon.
-                if endX-d >= this.iconLocation.x+this.iconSize.width then
-                    g.FillEllipse(brush,endX-d,centerY,d,d)
-                else
-                    g.FillEllipse(brush,right-gap-d,top+Dpi.scale 2,d,d)
+            | "Side" ->
+                // Stay beside the leading icon regardless of where the strip is docked.
+                let width = min (Dpi.scale 3) (right-left)
+                let length = min (Dpi.scale 16) (bottom-top-Dpi.scale 4)
+                if width>0 && length>width then
+                    let radius = float32 width/2.f
+                    let cx = float32 (left+Dpi.scale 2)+radius-0.5f
+                    let cy = float32 (top+bottom-1)/2.f
+                    let half = float32 length/2.f-radius
+                    use pen = new Pen(accent,float32 width,StartCap=LineCap.Round,EndCap=LineCap.Round)
+                    g.SmoothingMode <- SmoothingMode.AntiAlias
+                    g.DrawLine(pen,cx,cy-half,cx,cy+half)
             | "Bar" ->
                 let length = min w (max thickness (min (Dpi.scale 20) (w/2)))
                 let gap = min (Dpi.scale 2) (max 0 ((h-thickness)/2))
@@ -990,7 +981,7 @@ type TabSprite<'id> = {
                     let opensLeft =
                         match indicator with
                         | "Off" | "Outline" -> not this.straightEdgeAtStart
-                        | "Dot" -> false
+                        | "Side" -> true
                         | _ -> this.straightEdgeAtStart
                     let x = if opensLeft then this.size.width-inset-thickness else inset
                     let length = max thickness (min (Dpi.scale 20) (this.size.height-Dpi.scale 12))
@@ -1004,7 +995,7 @@ type TabSprite<'id> = {
                     let thickness = min this.size.height (Dpi.scale 3)
                     let atBottom =
                         match indicator with
-                        | "Off" | "Dot" | "Outline" -> this.direction=TabUp
+                        | "Off" | "Side" | "Outline" -> this.direction=TabUp
                         | _ -> this.straightEdgeAtStart
                     let y = if atBottom then this.size.height-thickness else 0
                     g.FillRectangle(stripe,0,y,this.size.width,thickness)
