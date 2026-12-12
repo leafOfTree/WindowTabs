@@ -453,7 +453,7 @@ let main() =
         api.updateAppearance(fun _ -> savedAppearance)
         check (SettingsCatalog.shortcutDefault "numberLeader"=0x0446) "Tab selection must default to Alt+F"
         check (Theme.leastUsedColor [0;1;2;0;3]=5) "By-window allocation did not balance colours"
-        check (Theme.tabColorOrder.Head=1 && List.last Theme.tabColorOrder=0 && (Theme.tabColorOrder |> List.sort)=[0..15]) "Colour menu must start with blue, end with grey and retain every stored index"
+        check (Theme.tabColorOrder.Head=1 && (Theme.tabColorOrder |> List.skip 15)=[0;16;17] && (Theme.tabColorOrder |> List.sort)=[0..17]) "Colour menu must start with blue, end with grey, black and white and retain every stored index"
         check ((Theme.tabAllocationOrder |> List.sort)=[0..8] && List.last Theme.tabAllocationOrder=0) "Automatic allocation must use the eight most distinct colours, then grey"
         check (Theme.tabAllocationOrder |> List.take 3=[1;5;4]) "The first automatic colours are not blue, pink and green"
         // The menu's first group was ten colours, two of them never given automatically.
@@ -471,7 +471,7 @@ let main() =
         check ([for c in 'a'..'z' -> Theme.appColorIndex (string c + ".exe")] |> List.forall(fun index -> index>=0 && index<Theme.tabPaletteSize)) "App colour fell outside the palette"
         check (([for c in 'a'..'z' -> Theme.appColorIndex (string c + ".exe")] |> List.distinct).Length>8) "App colours did not use the second eight"
         check (Theme.appColorIndex "Editor.exe"=Theme.appColorIndex "EDITOR.EXE") "App colour hash changed with case"
-        // Every colour is deep enough for white text, so none may be named after a light colour.
+        // The chromatic colours are deep enough for white text, so none may be named after a light colour.
         let names = Strings.Settings.tabColorNames |> Array.map(fun name -> name.en)
         check (["Yellow";"Cyan";"Lime";"Coral";"Lavender"] |> List.forall(fun light -> not(Array.contains light names)))
               "A deep tab colour is named after a light one"

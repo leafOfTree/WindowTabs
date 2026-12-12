@@ -5,6 +5,94 @@ open System.Drawing.Drawing2D
 open System.Drawing.Imaging
 open System.Windows.Forms
 
+module private TabTitle =
+    // Cache pixels only. A redraw must not create a DirectWrite target for each
+    // symbol, and group threads must never share a live bitmap.
+    let private pixels = Collections.Generic.Dictionary<string * int * int,byte[]>()
+    let private drawEmoji (g:Graphics) (ink:Color) (value:string) (bounds:Rectangle) =
+        let side = bounds.Width
+        let key = value,side,ink.ToArgb()
+        let cached = lock pixels (fun () -> pixels.TryGetValue key)
+        use image = new Bitmap(side,side,PixelFormat.Format32bppPArgb)
+        let transfer mode (bytes:byte[]) =
+            let data = image.LockBits(Rectangle(0,0,side,side),mode,image.PixelFormat)
+            try
+                if mode=ImageLockMode.ReadOnly then Runtime.InteropServices.Marshal.Copy(data.Scan0,bytes,0,bytes.Length)
+                else Runtime.InteropServices.Marshal.Copy(bytes,0,data.Scan0,bytes.Length)
+            finally image.UnlockBits(data)
+        match cached with
+        | true,bytes -> transfer ImageLockMode.WriteOnly bytes
+        | _ ->
+            match GroupIconFile.load (EmojiChoice.prefix+value) with
+            | Some icon ->
+                use icon = icon
+                use target = Graphics.FromImage(image)
+                let color = if GroupIconFile.isGlyph icon then ink else Color.Empty
+                TabIconImage.drawWithColor target icon (Rectangle(0,0,side,side)) color
+            | None ->
+                use target = Graphics.FromImage(image)
+                use font = new Font("Segoe UI Emoji",float32 side*0.7f,GraphicsUnit.Pixel)
+                use brush = new SolidBrush(ink)
+                target.DrawString(value,font,brush,PointF.Empty)
+            let bytes = Array.zeroCreate (side*side*4)
+            transfer ImageLockMode.ReadOnly bytes
+            lock pixels (fun () ->
+                if pixels.Count>=128 then pixels.Clear()
+                pixels.[key] <- bytes)
+        g.DrawImageUnscaled(image,bounds.Location)
+
+    let layout (g:Graphics) (text:string) (font:Font) (bounds:Rectangle) (brush:SolidBrush option) =
+        let emoji =
+            EmojiChoice.matches text
+            |> Seq.toList
+        use format = new StringFormat(LineAlignment=StringAlignment.Center,Trimming=StringTrimming.EllipsisCharacter,
+                                      FormatFlags=StringFormatFlags.NoWrap)
+        let rect = RectangleF.op_Implicit bounds
+        if emoji.IsEmpty then
+            match brush with
+            | Some ink -> g.DrawString(text,font,ink,rect,format); false
+            | None -> g.MeasureString(text,font,PointF.Empty,format).Width>rect.Width
+        else
+            use runFormat = StringFormat.GenericTypographic
+            runFormat.FormatFlags <- StringFormatFlags.NoWrap ||| StringFormatFlags.MeasureTrailingSpaces
+            runFormat.LineAlignment <- StringAlignment.Center
+            let measure (part:string) = g.MeasureString(part,font,PointF.Empty,runFormat).Width
+            let side = max 1 (min bounds.Height (int (ceil (font.GetHeight(g)))))
+            let runs = ResizeArray<string * bool * float32>()
+            let mutable offset = 0
+            let addText finish =
+                if finish>offset then
+                    let part = text.Substring(offset,finish-offset)
+                    runs.Add(part,false,measure part)
+            for m in emoji do
+                addText m.Index
+                runs.Add(m.Value,true,float32 side)
+                offset <- m.Index+m.Length
+            addText text.Length
+            let clipped = (runs |> Seq.sumBy(fun (_,_,width) -> width))>rect.Width
+            brush |> Option.iter(fun ink ->
+                let state = g.Save()
+                g.SetClip(bounds,CombineMode.Intersect)
+                let limit = if clipped then rect.Right-measure "…" else rect.Right
+                let mutable left = rect.Left
+                let mutable doneDrawing = false
+                for part,isEmoji,width in runs do
+                    if not doneDrawing then
+                        if left+width>limit then
+                            let remaining = RectangleF(left,rect.Top,rect.Right-left,rect.Height)
+                            if isEmoji then g.DrawString("…",font,ink,remaining,runFormat)
+                            else
+                                runFormat.Trimming <- StringTrimming.EllipsisCharacter
+                                g.DrawString(part+"…",font,ink,remaining,runFormat)
+                            doneDrawing <- true
+                        else
+                            if isEmoji then
+                                drawEmoji g ink.Color part (Rectangle(int (round left),bounds.Top+(bounds.Height-side)/2,side,side))
+                            else g.DrawString(part,font,ink,RectangleF(left,rect.Top,rect.Right-left,rect.Height),runFormat)
+                            left <- left+width
+                g.Restore(state))
+            clipped
+
 module TabDimming =
     /// Blend the finished surface so icons and glyphs soften equally; preserve edge alpha. The
     /// kept area, the group's front tab, is softened half as much: it still stands out from the
@@ -747,6 +835,7 @@ type TabSprite<'id> = {
     member this.showCloseButton =
         let pointed = this.hover.IsSome || this.captured.IsSome
         if this.displayInfo.isPinned || this.displayInfo.closeButton="Never" then false
+        elif this.isTop && this.displayInfo.activeIndicator="Dot" && not pointed then false
         elif this.displayInfo.closeButton="Active" then this.isTop && not this.onlyIcon
         elif this.onlyIcon then pointed && this.closeButtonFits
         else this.isTop || pointed
@@ -760,7 +849,7 @@ type TabSprite<'id> = {
     member this.textSize =
         let width = this.size.width - this.textLocation.x - this.edgeWidth - this.closeButtonRoom
         let dotRoom =
-            if this.isTop && this.displayInfo.activeIndicator="Dot" then this.dotSize + Dpi.scale 6 else 0
+            if this.isTop && this.displayInfo.activeIndicator="Dot" && (this.displayInfo.isPinned || this.displayInfo.closeButton="Never") then this.dotSize + Dpi.scale 6 else 0
         Sz(max 1 (width-dotRoom), this.contentHeight)
 
     /// Whether the title shows only in part: cut by the ellipsis, or not drawn beside the icon.
@@ -769,8 +858,7 @@ type TabSprite<'id> = {
         else
             use image = new Bitmap(1,1)
             use g = Graphics.FromImage(image)
-            use format = new StringFormat(FormatFlags=StringFormatFlags.NoWrap)
-            g.MeasureString(this.displayInfo.text,this.displayInfo.textFont,PointF.Empty,format).Width > float32 this.textSize.width
+            TabTitle.layout g this.displayInfo.text this.displayInfo.textFont (Rect(this.textLocation,this.textSize).Rectangle) None
 
     member this.tabTextBrush =
         new SolidBrush(this.textColor)
@@ -808,14 +896,16 @@ type TabSprite<'id> = {
             let thickness = max 1 (min (Dpi.scale 2) (min w h))
             let edge gap = if this.straightEdgeAtStart then y+gap else y+h-thickness-gap
             match style with
+            | "Dot" when this.showCloseButton -> ()
             | "Dot" ->
                 let d = max 1 (min this.dotSize (min w h))
                 let gap = Dpi.scale 3
                 let button = this.closeButtonLocation
                 let endX =
-                    if this.showCloseButton || (this.displayInfo.isPinned && not this.onlyIcon) then button.x-gap
-                    elif this.onlyIcon then right-gap
-                    else this.size.width-this.edgeWidth-gap
+                    if this.displayInfo.isPinned && not this.onlyIcon then button.x-gap
+                    elif this.onlyIcon && not this.closeButtonFits then right-gap
+                    elif this.displayInfo.closeButton="Never" then this.size.width-this.edgeWidth-gap
+                    else button.x+(this.closeButtonSize.width+d)/2
                 let centerY = this.contentTop+(this.contentHeight-d)/2
                 // In a compact tab the hover button can take all the space beside the icon.
                 if endX-d >= this.iconLocation.x+this.iconSize.width then
@@ -922,18 +1012,9 @@ type TabSprite<'id> = {
             | _ -> ()
             this.drawIndicator(g)
             if this.onlyIcon.not then
-                //the text can't be drawn as a separate bitmap because clearcase fonts
-                //can't be drawn by gdi+ to a transparent background, need to draw directly on the tab background
-                let text = this.displayInfo.text
-                let font = this.displayInfo.textFont
                 use brush = this.tabTextBrush
-                use format = new StringFormat()
-                do format.LineAlignment <- StringAlignment.Center
-                do format.Alignment <- StringAlignment.Near
-                do format.Trimming <- StringTrimming.EllipsisCharacter
-                do format.FormatFlags <- format.FormatFlags ||| StringFormatFlags.NoWrap
-                let bounds = Rect(this.textLocation, this.textSize)
-                do g.DrawString(text, font, brush, bounds.Rectangle.RectangleF, format)
+                let bounds = Rect(this.textLocation,this.textSize).Rectangle
+                TabTitle.layout g this.displayInfo.text this.displayInfo.textFont bounds (Some brush) |> ignore
             img
         member this.children = 
             List2([

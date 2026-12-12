@@ -122,6 +122,17 @@ let main () =
                     match child with :? AddButtonSprite -> Some(child.image.bitmap) | _ -> None)
             let joined = {full with reserveAddButton=true; appearance={full.appearance with tabStyle=JoinedTabs; tabOverlap=0}}
             let active = joined.tabSprites.list |> List.map snd |> List.find(fun tab -> tab.isTop)
+            let emojiTab = {active with displayInfo={active.displayInfo with text="*👍❤️ - Notes";activeIndicator="Off"}}
+            use emojiTitle = (emojiTab :> ISprite).image.bitmap
+            let longTitle = {emojiTab with displayInfo={emojiTab.displayInfo with text=String.replicate 20 "Text👩🏽‍💻"}}
+            check longTitle.titleCut "A clipped title with joined emoji needs its tooltip"
+            use clippedTitle = (longTitle :> ISprite).image.bitmap
+            check (clippedTitle.Size=emojiTitle.Size) "A long emoji title changed the tab bounds"
+            let titleRect = Rect(emojiTab.textLocation,emojiTab.textSize).Rectangle
+            let titleInk = seq { for x in titleRect.Left..titleRect.Right-1 do
+                                     for y in 0..emojiTitle.Height-1 do yield emojiTitle.GetPixel(x,y) }
+            check (titleInk |> Seq.exists(fun c -> int c.R-int c.B>100 && int c.G>120)) "The thumbs-up in the title lost its colour"
+            check (titleInk |> Seq.exists(fun c -> int c.R-int c.G>100)) "The heart in the title lost its colour"
             for dock in [TabDockTop;TabDockBottom;TabDockLeft;TabDockRight] do
                 let vertical = dock=TabDockLeft || dock=TabDockRight
                 let near = dock=TabDockTop || dock=TabDockLeft
@@ -149,7 +160,7 @@ let main () =
                     let width = [0..bar.Width-1] |> List.filter(fun x -> bar.GetPixel(x,y)<>plain.GetPixel(x,y)) |> List.length
                     check (abs(width-Dpi.scale 20)<=1) "Short bar width should follow DPI"
                 use dot = sample "Dot"
-                check (dot.GetPixel(dot.Width-Dpi.scale 3-Dpi.scale 6/2,dot.Height/2)<>plain.GetPixel(dot.Width-Dpi.scale 3-Dpi.scale 6/2,dot.Height/2))
+                check ([dot.Width/2..dot.Width-1] |> List.exists(fun x -> dot.GetPixel(x,dot.Height/2)<>plain.GetPixel(x,dot.Height/2)))
                       "Compact tab dot did not move to the right"
             // A maximized window flips the corners down, but the row is still docked at the top.
             let inside style =
@@ -243,11 +254,18 @@ let main () =
                 for x in 0..noMark.Width-1 do
                     check (noMark.GetPixel(x,y)=noOutline.GetPixel(x,y)) "Floating tabs should omit the active outline"
             let dotted = {active with displayInfo={active.displayInfo with activeIndicator="Dot"}}
-            let dotX = dotted.textLocation.x+dotted.textSize.width+Dpi.scale 3+Dpi.scale 6/2
+            let hovered = {dotted with hover=Some TabBackground}
+            check (not dotted.showCloseButton && hovered.showCloseButton && dotted.textSize.width=active.textSize.width)
+                  "The active dot should give its slot to the close button on hover"
             use marked = (dotted :> ISprite).image.bitmap
-            use unmarked = (active :> ISprite).image.bitmap
-            check (dotted.textSize.width<active.textSize.width && marked.GetPixel(dotX,h/2)<>unmarked.GetPixel(dotX,h/2))
-                  "The active dot needs its own space between the title and close button"
+            use crossed = (hovered :> ISprite).image.bitmap
+            use normal = ({active with hover=Some TabBackground} :> ISprite).image.bitmap
+            let slot = dotted.textLocation.x+dotted.textSize.width
+            check ([slot..marked.Width-1] |> List.exists(fun x -> marked.GetPixel(x,h/2)<>crossed.GetPixel(x,h/2)))
+                  "The dot did not appear in the close button slot"
+            for x in slot..marked.Width-1 do
+                for y in 0..marked.Height-1 do
+                    check (crossed.GetPixel(x,y)=normal.GetPixel(x,y)) "Dot remained behind the close button"
             let floating = {full with appearance={full.appearance with tabStyle=FloatingTabs}; hover=Some(1,TabNew)}
             let add = floating.sprite.children.list |> List.pick(fun (_,child) ->
                 match child with :? AddButtonSprite as add -> Some add | _ -> None)
