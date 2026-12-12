@@ -350,10 +350,12 @@ type Desktop(notify:IDesktopNotification, settings:ISettings, dispatcher:IDispat
 
     member private this.createGroup(enableSuperBar) = this.createGroupInfo(enableSuperBar).cast<IGroup>()
 
-    member private this.windowOffset = 
+    /// Where the window of a dropped tab starts from it: below the row over the window, or above
+    /// the row under it, as the window is high.
+    member private this.windowOffsetFor(below:bool,height:int) =
         let tabAppearance = Services.program.tabAppearanceInfo.scaled
-        Pt(-tabAppearance.tabIndentNormal, tabAppearance.tabHeight - (tabAppearance.tabHeightOffset + 1))
-          
+        DragOutPlacement.windowOffset tabAppearance.tabIndentNormal tabAppearance.tabHeight tabAppearance.tabHeightOffset below height
+
     member this.findGroupContainingHwnd hwnd : IGroup option =  
         this.cast<IDesktop>().groups.tryFind(fun g -> g.windows.contains((=)hwnd))
 
@@ -558,7 +560,7 @@ type Desktop(notify:IDesktopNotification, settings:ISettings, dispatcher:IDispat
             // The tab stays under the pointer at the width the window lands at: placed with the
             // shift of the group's width, a window made smaller came out hundreds of pixels to
             // one side, at times off the screen. Then all of it in the work area.
-            let visible = DragOutPlacement.landing pt dragInfo size this.windowOffset (monitor |> Option.map(fun mon -> mon.workRect))
+            let visible = DragOutPlacement.landing pt dragInfo size (this.windowOffsetFor(dragInfo.below,size.height)) (monitor |> Option.map(fun mon -> mon.workRect))
             let workspaceOffset = monitor.map(fun mon -> mon.workRect.location.sub(mon.displayRect.location)).def(Pt())
             let windowPt = visible.location.sub(borderLeftTop).sub(workspaceOffset)
             window.setPlacement({

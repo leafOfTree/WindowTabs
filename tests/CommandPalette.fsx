@@ -463,9 +463,11 @@ let main() =
             note (not (onGroupOf active (fun group -> group.isIconOnly))) "Show icons only run again did not bring them back")
         attempt "group-tab-position" (fun () ->
             let options = choicesOf "group-tab-position" active
-            note (options.Length=3) "Position tabs for this group… does not offer top, left and right"
-            if options.Length=3 then
+            note (options.Length=4) "Position tabs for this group… does not offer top, bottom, left and right"
+            if options.Length=4 then
                 options.[1].run() |> ignore
+                note (onGroupOf active (fun group -> group.ts.dock)=TabDockBottom) "Position tabs for this group… bottom did not move the tabs"
+                options.[2].run() |> ignore
                 note (onGroupOf active (fun group -> group.ts.dock)=TabDockLeft) "Position tabs for this group… left did not move the tabs"
                 options.[0].run() |> ignore
                 note (onGroupOf active (fun group -> group.ts.dock)=TabDockTop) "Position tabs for this group… top did not bring them back")
@@ -1115,6 +1117,12 @@ let main() =
             palette.Query <- query
             note (palette.Results |> List.exists(fun entry -> entry.title=tr Strings.Settings.switcherStyle.caption))
                  (sprintf "The unselected switcher style was missing for %s" query)
+        for query in ["bottom";"底部";"下部"] do
+            palette.Query <- query
+            note (palette.Results |> List.exists(fun entry -> entry.title=tr Strings.Settings.tabPosition.caption))
+                 (sprintf "Position tabs was missing for %s" query)
+            note (palette.Results |> List.exists(fun entry -> entry.title=tr Strings.Commands.groupTabPosition.caption))
+                 (sprintf "Position tabs for this group was missing for %s" query)
         palette.Query <- ""
         // Its rows keep the colours it opened with, as the rest of it does: a theme tried from its
         // choices painted the rows in the new theme over the old background.

@@ -58,6 +58,36 @@ let main() =
             let inside = { row with windowBounds=frame.move(0,-frame.y) }
             let overlay = inside.topPlacement(frame.width)
             check (overlay.showInside && overlay.bounds=inside.insideBounds) "Corner clearance changed a title-bar overlay"
+            // The bottom row mirrors the top one: under the window, clear of its lower corners, or over
+            // its lower edge where the screen leaves no room beneath.
+            let beneath = row.bottomPlacement(room)
+            check (not beneath.showInside && beneath.bounds=Rect(Pt(frame.x+row.decoratorIndentNormal,frame.bottom-row.decoratorHeightOffset),
+                                                                 Sz(frame.width-2*row.decoratorIndentNormal,row.decoratorHeight)))
+                  "A bottom row did not stand under the window's lower edge"
+            let fullRow = row.bottomPlacement(room+1)
+            check (not fullRow.showInside && fullRow.bounds.left=frame.left+corners && fullRow.bounds.right=frame.right-corners)
+                  "A nearly full bottom row overhangs the lower corners"
+            let screen = Dpi.scaleSize(Sz(1920,1080))
+            let lowest = { row with windowBounds=Rect(Pt(100,screen.height-frame.height),frame.size) }
+            let lower = lowest.bottomPlacement(frame.width)
+            check (lower.showInside && lower.bounds.bottom=screen.height && lower.bounds.width=frame.width-2*row.decoratorIndentNormal)
+                  "A bottom row did not end on the last row of a window that ends where the screen does"
+            // A tab dropped on the desktop keeps its place under the pointer whichever side of the
+            // window its row lies: the window starts below a row over it and ends above one under it.
+            let overlapping = { row with decoratorHeightOffset=Dpi.scale 2 }
+            let hold,grab = Pt(Dpi.scale 700,Dpi.scale 600),Pt(Dpi.scale 12,Dpi.scale 9)
+            let lone : TabInfo = { text=""; iconSmall=SystemIcons.Application; iconBig=SystemIcons.Application; preview=(fun () -> Img(Sz(1,1)))
+                                   cachedPreview=(fun _ -> Img(Sz(1,1))); isRenamed=false; splitTrail=None; isPinned=false }
+            for below in [false;true] do
+                let drag = { sourceInFront=true; tab=Tab IntPtr.Zero; tabOffset=grab; tabSize=Dpi.scaleSize(Sz(100,30)); tabInfo=lone
+                             tabShift=0; tabAlignment=TabLeft; column=None; below=below }
+                let offset = DragOutPlacement.windowOffset overlapping.decoratorIndentNormal overlapping.decoratorHeight overlapping.decoratorHeightOffset below frame.height
+                let landed = { overlapping with windowBounds=DragOutPlacement.landing hold drag frame.size offset None }
+                let placed = if below then landed.bottomPlacement(Dpi.scale 100) else landed.topPlacement(Dpi.scale 100)
+                // The tab starts one pixel into a top row and on the first row of a bottom one.
+                let tabTop = if below then 0 else 1
+                check (not placed.showInside && placed.bounds.location=hold.sub(grab).sub(Pt(0,tabTop)) && landed.windowBounds.size=frame.size)
+                      (sprintf "A window dropped from a %s row did not keep its tab under the pointer: row at %A for the pointer at %A" (if below then "bottom" else "top") placed.bounds hold)
             for dock in [TabDockLeft;TabDockRight] do
                 for inside in [false;true] do
                     let area = Rect(Pt(0,0),Sz(Dpi.scale 1920,Dpi.scale 1080))

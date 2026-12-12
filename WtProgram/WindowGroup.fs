@@ -287,13 +287,19 @@ module DragOutPlacement =
     /// The monitor a drop at this point lands on: the one under it, else the nearest.
     let monitorAt (pt:Pt) =
         Mon.fromPoint pt |> Option.orElse(Mon.fromHMonitor(WinUserApi.MonitorFromPoint(pt.POINT,MonitorFlags.MONITOR_DEFAULTTONEAREST)))
+    /// Where a dropped window's frame starts from the top-left of its tab, as the row its group
+    /// draws lies: the window starts below a row over it and ends `height` above one under it. The
+    /// row reaches `overlap` into the window, and its tab starts one pixel into a top row and on
+    /// the first row of a bottom one.
+    let windowOffset (indent:int) (rowHeight:int) (overlap:int) (below:bool) (height:int) =
+        Pt(-indent,if below then overlap-height else rowHeight-(overlap+1))
     /// The frame moved as little as needed to lie wholly in the work area.
     let fit (work:Rect) (frame:Rect) =
         let width,height = min frame.width work.width,min frame.height work.height
         Rect(Pt(max work.left (min frame.x (work.right-width)),max work.top (min frame.y (work.bottom-height))),Sz(width,height))
     /// The visible frame a dropped window lands at, so that the tab stays under the pointer:
-    /// over the window, `rowOffset` from it, for a row of tabs; in its column beside the window
-    /// for a column, which stays in the work area with it and so outside the window's edge.
+    /// `rowOffset` from the tab, for a row of tabs over or under the window; in its column beside
+    /// the window for a column, which stays in the work area with it and so outside the window's edge.
     let landing (pt:Pt) (drag:TabDragInfo) (size:Sz) (rowOffset:Pt) (work:Rect option) =
         match drag.column with
         | Some column ->
@@ -2658,7 +2664,8 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                 let follower = this.os.windowFromHwnd hwnd
                 if keepWindowSizesChosen then IndependentWindowParking.parkInPlace follower
                 else
-                    let stripAbove = if this.ts.isVertical then 0 else max 0 (this.tabAppearance.tabHeight - this.tabAppearance.tabHeightOffset)
+                    // Only a row above the window needs room for itself there.
+                    let stripAbove = if this.ts.isVertical || this.ts.dock=TabDockBottom then 0 else max 0 (this.tabAppearance.tabHeight - this.tabAppearance.tabHeightOffset)
                     IndependentWindowParking.returnPoint stripAbove front follower |> Option.iter (IndependentWindowParking.park follower)
         elif keep then
             FollowerPlacement.queue.cancel(placementOwner,hwnd,whenValue=(fun (_,request) -> match request with AlignWindow _ -> true | _ -> false))

@@ -547,10 +547,10 @@ type DragAction(info:DragActionInfo) =
                                 | Some tab when not finished ->
                                     use stream = new System.IO.MemoryStream(bytes)
                                     use bitmap = new System.Drawing.Bitmap(stream)
-                                    let preview = DragTabs.withPreview cornerRadius limit tab (Img(bitmap))
+                                    let preview = DragTabs.withPreview drag.below cornerRadius limit tab (Img(bitmap))
                                     use previewBitmap = preview.bitmap
                                     let image = TabShadow.withDragShadow shadowPadding preview
-                                    previewOffset <- Pt((preview.width-tab.width)/2+shadowPadding,shadowPadding)
+                                    previewOffset <- (DragTabs.tabAt drag.below tab preview).add(Pt(shadowPadding,shadowPadding))
                                     animationWindowCell.value.Value.setImage(image)
                                 | _ -> ())
                         with _ -> ())

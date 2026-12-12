@@ -559,8 +559,13 @@ type TabSprite<'id> = {
     /// Folder tabs leave the top of the bar showing above the raised tab, so the contents of
     /// every tab sit lower to stay centred in it.
     member private this.contentInset = if this.style = FolderTabs then this.raisedInset else 0
-    member private this.contentTop = if this.direction = TabUp then this.contentInset else 0
-    member private this.contentHeight = this.size.height - this.contentInset
+    member private this.contentTop =
+        if this.style = FloatingTabs && this.dock = TabDockBottom && this.direction = TabDown then 1
+        elif this.direction = TabUp then this.contentInset
+        else 0
+    member private this.contentHeight =
+        if this.style = FloatingTabs && this.dock = TabDockBottom && this.direction = TabDown then this.size.height - 1
+        else this.size.height - this.contentInset
 
     /// Rounding in proportion to the raised shape, as for the strip's ends, so a short tab is not
     /// all corner; capped so a tall one does not turn into a lozenge.
@@ -589,11 +594,12 @@ type TabSprite<'id> = {
             // at any scale. A third as much above and below as at the sides: the same in both looked
             // wider above and below, on a shape far longer than it is tall.
             let sideGap = min this.floatingSideGap (max 0 ((this.size.width-1)/2))
-            // Above a window the tab runs to the strip's bottom row, a pixel lower than its top is
-            // from the strip's top: the gap below takes that pixel, so the shape sits in the middle
-            // of the strip, the same size as inside the window.
+            // Above a window or over a lower edge the tab runs to the strip's bottom row; under a
+            // window it starts on the strip's first row. The extra pixel on that side goes into the
+            // margin there so the shape keeps one height and stays centred in the strip.
+            let above = if this.dock=TabDockBottom && this.direction=TabDown then 1 else 0
             let below = if this.direction=TabUp && not this.inColumn then 1 else 0
-            let height = this.size.height - below
+            let height = this.size.height - above - below
             let iconRoom = (height - TabMetrics.iconSide this.appearance.tabHeight)/2
             // A wider gap above and below shrinks the shape round an icon and title of the same size,
             // which then look cramped in it.
@@ -601,7 +607,7 @@ type TabSprite<'id> = {
             // Pixel k spans k-0.5 to k+0.5 here: the shape runs half a pixel up and left to sit in
             // the middle with crisp edges.
             let side = float32 sideGap
-            let l,t,r,b = side - 0.5f,float32 inset - 0.5f,w - side - 0.5f,float32 (height - inset) - 0.5f
+            let l,t,r,b = side - 0.5f,float32 (above + inset) - 0.5f,w - side - 0.5f,float32 (above + height - inset) - 0.5f
             // In a row the ends round to 40% of the shape's height at any tab height: rounder than a
             // box, short of a capsule.
             let d =
@@ -1278,7 +1284,7 @@ type TabStripSprite<'id> when 'id : equality = {
             Pt(Dpi.scale 4,y)
         else
             let x,_ = this.tabSpan tab
-            Pt(x, 1)
+            Pt(x, this.tabTop)
 
     /// In a column, the tab whose row takes a point that no tab covers: the gap between two rows,
     /// half to each, and the column's margins. The gap only parts the tabs to the eye; over no
@@ -1303,12 +1309,16 @@ type TabStripSprite<'id> when 'id : equality = {
     // Tabs start one pixel into the strip. Above a window they then run to the strip's
     // bottom row, which overlaps the window's top edge by tabHeightOffset, so they cover
     // its border line. Inside the title bar the strip starts a pixel above the window and
-    // that first row is already the window's edge.
+    // that first row is already the window's edge. Under a window the strip's first row
+    // overlaps the window's bottom edge, so the tabs start on it, to cover the border line
+    // the same way, and stop a pixel short of the strip's last row.
+    member private this.tabTop = if this.dock=TabDockBottom && this.direction=TabDown then 0 else 1
+
     member private this.tabSizeOf tab =
         if this.isVertical then Sz(max 1 (this.size.width-Dpi.scale (if this.scrollMaximum>0 then 18 else 8)),this.rowHeight)
         else
             let left,right = this.tabSpan tab
-            Sz(right - left, this.size.height - (if this.direction = TabUp then 1 else 2))
+            Sz(right - left, this.size.height - this.tabTop - (if this.direction = TabUp then 0 else 1))
 
     /// Where a slid tab would go. Pinned tabs stay among the pinned ones, the others after them.
     member this.movedTab =

@@ -24,6 +24,10 @@ module TabShadow =
         finally
             bitmap.UnlockBits(data)
 
+    /// A row of tabs over a window's lower edge stands on an edge that goes on beyond it, the
+    /// taskbar or the desktop, so its shadow runs on to that edge instead of fading into a junction.
+    let flushOn (dock:TabDock) (direction:TabDirection) = dock=TabDockBottom && direction=TabUp
+
     /// Scratch storage belongs to one shadow, not to each frame.
     type Renderer() =
         let mutable horizontal = Array.empty<float>
@@ -31,9 +35,11 @@ module TabShadow =
         let mutable pixels = Array.empty<byte>
         let mutable colMinY = Array.empty<int>
         let mutable colMaxY = Array.empty<int>
-        member _.Render(width, height, mask:byte[], padding, direction, ?allSides:bool) =
+        /// `flush`: the strip's last row goes on beyond the shadow, so its sides run on to that row.
+        member _.Render(width, height, mask:byte[], padding, direction, ?allSides:bool, ?flush:bool) =
             let w = width + padding * 2
             let allSides = defaultArg allSides false
+            let flush = defaultArg flush false
             let h = height + padding * (if allSides then 2 else 1)
             if horizontal.Length < w*h then horizontal <- Array.zeroCreate (max (w*h) (horizontal.Length*2))
             if prefix.Length < width+1 then prefix <- Array.zeroCreate (width+1)
@@ -83,12 +89,13 @@ module TabShadow =
                             colMaxY.[x] <- y
             let bitmap = new Bitmap(w, h, PixelFormat.Format32bppArgb)
             let data = bitmap.LockBits(Rectangle(0, 0, w, h), ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb)
-            // Fade the side tails into the window junction. No bottom shadow row.
+            // Fade the side tails into the window junction, unless the strip stands flush on an
+            // edge that goes on. No bottom shadow row.
             let fadeHeight = max 1 (padding / 3)
             try
               for y in 0 .. h - 1 do
                 Array.Clear(pixels,0,w*4)
-                let fade = if allSides then 1.0 else min 1.0 (float (h - 1 - y) / float fadeHeight)
+                let fade = if allSides || flush then 1.0 else min 1.0 (float (h - 1 - y) / float fadeHeight)
                 if fade > 0.0 && globalMaxY >= 0 && y + padding >= globalMinY && y - padding <= globalMaxY then
                     let inMaskY = y >= padding && y < padding + height
                     let maskRowBase =
@@ -111,6 +118,10 @@ module TabShadow =
                                     let hv = horizontal.[(y + k) * w + x]
                                     if hv <> 0.0 then
                                         v <- v + hv * kernel.[k + padding]
+                                // The last row goes on below the bitmap: the sides run on to the edge.
+                                if flush && maxY = h - 1 then
+                                    for k in maxY - y + 1 .. padding do
+                                        v <- v + horizontal.[maxY * w + x] * kernel.[k + padding]
                                 pixels.[x * 4 + 3] <- byte (Math.Round(64.0 * v * exterior * fade))
                 let targetY = if direction=TabDown then h-1-y else y
                 Marshal.Copy(pixels, 0, IntPtr.Add(data.Scan0, targetY * data.Stride), w * 4)
@@ -151,7 +162,7 @@ type TabShadowWindow(os:OS, owner:IntPtr) =
     let mutable enabled = false
     let mutable direction = TabUp
     let mutable opacity = 255uy
-    let mutable cached : (int * int * byte[] * TabDirection * Bitmap) option = None
+    let mutable cached : (int * int * byte[] * TabDirection * bool * Bitmap) option = None
     do window.setParent(os.windowFromHwnd(owner))
 
     member private this.location =
@@ -163,7 +174,7 @@ type TabShadowWindow(os:OS, owner:IntPtr) =
         if parent.isVisible && enabled then
             // Activation and owner changes may hide/reorder owned popups after
             // the strip was painted. Restore pixels and adjacency explicitly.
-            cached |> Option.iter (fun (_, _, _, _, bitmap) ->
+            cached |> Option.iter (fun (_, _, _, _, _, bitmap) ->
                 Win32Helper.UpdateLayeredWindow(helper.hwnd, this.location.Point, bitmap, opacity))
             let previous = parent.prevZorder
             if previous.hwnd <> helper.hwnd then window.insertAfter(previous)
@@ -181,20 +192,22 @@ type TabShadowWindow(os:OS, owner:IntPtr) =
             if not window.isVisible then window.showNoActivate()
         else window.hide()
 
-    member this.update(image:Img, alpha:byte, newDirection:TabDirection) =
+    /// `flush`: the row stands on an edge that goes on beyond it (`TabShadow.flushOn`).
+    member this.update(image:Img, alpha:byte, newDirection:TabDirection, ?flush:bool) =
+        let flush = defaultArg flush false
         let nextPadding = max 3 (Dpi.scale 15)
         if nextPadding <> padding then
-            cached |> Option.iter(fun (_,_,_,_,bitmap) -> bitmap.Dispose())
+            cached |> Option.iter(fun (_,_,_,_,_,bitmap) -> bitmap.Dispose())
             cached <- None
             padding <- nextPadding
         let mask = TabShadow.silhouette image.bitmap
         let bitmap =
             match cached with
-            | Some(w, h, previous, previousDirection, bitmap) when w = image.width && h = image.height && previousDirection = newDirection && previous = mask -> bitmap
+            | Some(w, h, previous, previousDirection, previousFlush, bitmap) when w = image.width && h = image.height && previousDirection = newDirection && previousFlush = flush && previous = mask -> bitmap
             | previous ->
-                let bitmap = renderer.Render(image.width,image.height,mask,padding,newDirection)
-                previous |> Option.iter (fun (_, _, _, _, old) -> old.Dispose())
-                cached <- Some(image.width, image.height, mask, newDirection, bitmap)
+                let bitmap = renderer.Render(image.width,image.height,mask,padding,newDirection,flush=flush)
+                previous |> Option.iter (fun (_, _, _, _, _, old) -> old.Dispose())
+                cached <- Some(image.width, image.height, mask, newDirection, flush, bitmap)
                 bitmap
         direction <- newDirection
         opacity <- alpha
@@ -206,5 +219,5 @@ type TabShadowWindow(os:OS, owner:IntPtr) =
     interface IDisposable with
         member this.Dispose() =
             (helper :?> IDisposable).Dispose()
-            cached |> Option.iter (fun (_, _, _, _, bitmap) -> bitmap.Dispose())
+            cached |> Option.iter (fun (_, _, _, _, _, bitmap) -> bitmap.Dispose())
             cached <- None

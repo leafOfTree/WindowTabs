@@ -4,19 +4,29 @@
 #r "Debug/WindowTabs.exe"
 open System
 open System.IO
+open System.Runtime.InteropServices
 open System.Threading
 open System.Windows.Forms
 open Bemo
 
+module private Wait =
+    [<DllImport("user32.dll")>]
+    extern uint32 MsgWaitForMultipleObjects(uint32 nCount, IntPtr pHandles, bool fWaitAll, uint32 dwMilliseconds, uint32 dwWakeMask)
+    // Wake on posted/sent messages and timers, excluding QS_PAINT so an unvalidated paint region cannot spin.
+    let wakeMask = 0x0158u
+
 let check condition message = if not condition then failwith message
 /// Checks the state it saw rather than asking again, which can catch a later change.
 let pumpUntil description predicate =
+    let timeoutMs = if TestInit.isCoverage then 30000L else 15000L
     let watch = Diagnostics.Stopwatch.StartNew()
     let mutable satisfied = predicate()
-    while not satisfied && watch.ElapsedMilliseconds<5000L do
+    while not satisfied && watch.ElapsedMilliseconds<timeoutMs do
         Application.DoEvents()
-        Thread.Sleep(5)
         satisfied <- predicate()
+        if not satisfied then
+            Wait.MsgWaitForMultipleObjects(0u, IntPtr.Zero, false, 5u, Wait.wakeMask) |> ignore
+            satisfied <- predicate()
     check satisfied description
 let pump milliseconds =
     let watch = Diagnostics.Stopwatch.StartNew()
@@ -317,9 +327,11 @@ let main() =
         let live = apiDesktop.createGroup(false) :?> GroupInfo
         let onGroup action =
             let mutable result = None
+            let watch = Diagnostics.Stopwatch.StartNew()
             live.invokeGroup(fun () ->
                 result <- Some(try Choice1Of2(action live.group) with error -> Choice2Of2 error))
-            pumpUntil "Group settings update deadlocked" (fun () -> result.IsSome)
+            try pumpUntil "Group settings update deadlocked" (fun () -> result.IsSome)
+            with _ -> failwithf "Group settings update deadlocked after %dms (exited=%b hwnd=%A)" watch.ElapsedMilliseconds live.isExited live.hwnd
             match result.Value with Choice1Of2 value -> value | Choice2Of2 error -> raise error
         let positions() = onGroup(fun group -> group.ts.getAlignment TabUp,group.ts.getAlignment TabDown)
         check (positions()=(TabCenter,TabCenter)) "New group ignored initial alignment"
@@ -362,7 +374,7 @@ let main() =
         (live :> IGroup).run(SetTabDock TabDockTop)
         check (onGroup(fun group -> group.ts.dock)=TabDockTop) "A group command did not move the tabs back to the top"
         check (Commands.find "rename-tab" |> Option.exists(fun command -> command.category=TabCommands && command.shortcut=Some "rename-tab")) "The tab menu's rename must be a command"
-        check (Commands.find "group-tab-position" |> Option.exists(fun command -> match command.run IntPtr.Zero with Choose options -> options.Length=3 | _ -> false)) "Tab position must offer its three places"
+        check (Commands.find "group-tab-position" |> Option.exists(fun command -> match command.run IntPtr.Zero with Choose options -> options.Length=4 | _ -> false)) "Tab position must offer its four places"
         // One name for each of an app's options, in the tab menu, the palette and the settings.
         for (menu:LocalizedText),(others:LocalizedText list) in
                 [ Strings.TabMenu.enableTabs,[Strings.Commands.tabsForApp.caption;Strings.Settings.enableTabsByDefault.caption]

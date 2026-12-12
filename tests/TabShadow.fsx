@@ -11,7 +11,7 @@ open System.Runtime.InteropServices
 open Bemo
 open Bemo.Win32.Forms
 
-let referenceShadow width height (mask:byte[]) padding =
+let referenceShadow width height (mask:byte[]) padding flush =
     let w = width + padding * 2
     let h = height + padding
     let sigma = float padding / 3.0
@@ -33,16 +33,19 @@ let referenceShadow width height (mask:byte[]) padding =
                 v <- v + sample (x + k) y * kernel.[k + padding]
             horizontal.[y * w + x] <- v
     let pixels = Array.zeroCreate<byte> (w * h * 4)
-    // Fade the side tails into the window junction. No bottom shadow row.
+    // Fade the side tails into the window junction, unless the strip stands flush on an edge that
+    // goes on, where its last row is taken to go on below it. No bottom shadow row.
     let fadeHeight = max 1 (padding / 3)
     for y in 0 .. h - 1 do
-        let fade = min 1.0 (float (h - 1 - y) / float fadeHeight)
+        let fade = if flush then 1.0 else min 1.0 (float (h - 1 - y) / float fadeHeight)
         for x in 0 .. w - 1 do
             let mutable v = 0.0
             for k in -padding .. padding do
                 let sy = y + k
                 if sy >= 0 && sy < h then
                     v <- v + horizontal.[sy * w + x] * kernel.[k + padding]
+                elif flush && sy >= h then
+                    v <- v + horizontal.[(h - 1) * w + x] * kernel.[k + padding]
             // The helper is owned by (and above) the strip; cut the tabs out.
             let exterior = 1.0 - sample x y
             pixels.[(y * w + x) * 4 + 3] <- byte (Math.Round(64.0 * v * exterior * fade))
@@ -76,10 +79,11 @@ let main () =
             if partial then byte(random.Next(256))
             elif i%width>width/5 && i%width<width*4/5 && i/width>1 then 255uy else 0uy)
         for direction in [TabUp;TabDown] do
+          for flush in [false;true] do
             let input = if direction=TabUp then mask else Array.init mask.Length (fun i -> mask.[(height-1-i/width)*width+i%width])
-            use expected = referenceShadow width height input padding
+            use expected = referenceShadow width height input padding flush
             if direction=TabDown then expected.RotateFlip(RotateFlipType.RotateNoneFlipY)
-            use actual = renderer.Render(width,height,mask,padding,direction)
+            use actual = renderer.Render(width,height,mask,padding,direction,flush=flush)
             check (pixels actual = pixels expected) "Optimized shadow pixels differ from the original convolution"
     let padding = 15
     let width, height = 160, 26
@@ -138,6 +142,36 @@ let main () =
                 for y in 0..ink.Height-1 do
                     check (glyph.GetPixel(ink.X+x,ink.Y+y)=glyph.GetPixel(ink.X+y,ink.Y+x))
                           "The two add glyph strokes have different weights"
+            // A row of tabs sits flat on the edge row of the window it is against and covers its
+            // border line: the strip's last row above a window, the first row under one, the second
+            // row over a title bar, the last row over a lower edge.
+            for dock,direction,first,last in [TabDockTop,TabUp,1,h-1; TabDockTop,TabDown,1,h-2; TabDockBottom,TabDown,0,h-2; TabDockBottom,TabUp,1,h-1] do
+                let row = {full with dock=dock; direction=direction; showAddButton=false}
+                use image = row.render.bitmap
+                let tab = row.tabBounds 1
+                let covered = [ for y in 0..image.Height-1 do if image.GetPixel(tab.X+tab.Width/2,y).A>=250uy then yield y ]
+                check (covered=[first..last]) (sprintf "A %A row drawn %A covered the strip rows %A, not %d to %d" dock direction covered first last)
+            // Over a window's lower edge a row stands on an edge that goes on, the taskbar or the
+            // desktop: its shadow's sides run on to the row's last row. Beside a junction with a
+            // window they fade into it.
+            check (TabShadow.flushOn TabDockBottom TabUp &&
+                   not ([TabDockTop,TabUp; TabDockTop,TabDown; TabDockBottom,TabDown; TabDockLeft,TabDown; TabDockRight,TabUp]
+                        |> List.exists(fun (dock,direction) -> TabShadow.flushOn dock direction)))
+                  "Only a row over a window's lower edge should run its shadow on to the edge"
+            let lowerRow = {full with dock=TabDockBottom; direction=TabUp; showAddButton=false}
+            use lowerImage = lowerRow.render.bitmap
+            let lowerMask = TabShadow.silhouette lowerImage
+            let reach = max 3 (Dpi.scale 15)
+            let lastRow = lowerImage.Height-1
+            let edge = [0..lowerImage.Width-1] |> List.find(fun x -> lowerMask.[lastRow*lowerImage.Width+x]>0uy)
+            // The shadow beside the row's left end, at the row's last and middle rows.
+            let sides flush =
+                use shadow = TabShadow.Renderer().Render(lowerImage.Width,lowerImage.Height,lowerMask,reach,TabUp,flush=flush)
+                int(shadow.GetPixel(reach+edge-3,reach+lastRow).A),int(shadow.GetPixel(reach+edge-3,reach+lastRow/2).A)
+            let flushLast,flushMid = sides true
+            let fadedLast,fadedMid = sides false
+            check (flushMid>0 && flushLast*10>=flushMid*9) "The sides of a shadow standing on an edge fade out before reaching it"
+            check (fadedMid>0 && fadedLast*2<fadedMid) "The sides of a shadow beside a window junction no longer fade into it"
             for style in [JoinedTabs;FolderTabs;FloatingTabs] do
                 for hover,capture in [Some(2,TabBackground),None;Some(1,TabNew),None;None,Some(1,TabNew)] do
                     let shown = {full with appearance={full.appearance with tabStyle=style}; hover=hover; captured=capture}
@@ -651,6 +685,10 @@ let main () =
         check (barRight<=300 || barLeft>=500) (sprintf "A centred tab stayed under the app's bar: %d-%d" barLeft barRight)
         check (span { wide 1 with blocked=[(0.0,100.0)] } = span (wide 1)) "A tab moved for a bar that did not cover it"
         check (span { wide 2 with blocked=[(300.0,500.0)] } = (plainLeft,plainRight)) "Tabs too wide for either side of a bar left their alignment"
+        let bottomAdd = { wide 1 with dock=TabDockBottom; direction=TabUp; alignment=TabLeft; showAddButton=true }
+        let _,addRect = bottomAdd.buttonPlacement.Value
+        check ({ bottomAdd with blocked=[float addRect.Left, float addRect.Right] }.buttonPlacement = None)
+              "A bottom row put its add button over an app's own bar"
     // Folder and floating styles: the inactive tabs are the bar, the active tab a shape raised on it.
     // Three 140px tabs, the middle one active, each 27px tall from y=1.
     do
@@ -669,10 +707,11 @@ let main () =
                 check (right-left>=636 && [left..right-1] |> List.forall(fun x -> bitmap.GetPixel(x,14).A=255uy))
                     (sprintf "A column between %A tabs facing %A is left uncovered" style direction)
         // The active floating tab sits in the middle of the strip, as much bar above it as below,
-        // with no half-covered row at its edges, facing either way.
+        // with no half-covered row at its edges, along either horizontal edge and facing either way.
         let heights =
-            [ for direction in [TabUp;TabDown] ->
-                let floating = { strip FloatingTabs with size=Sz(420,28); direction=direction }
+            [ for dock in [TabDockTop;TabDockBottom] do
+                for direction in [TabUp;TabDown] ->
+                let floating = { strip FloatingTabs with size=Sz(420,28); dock=dock; direction=direction }
                 use bitmap = floating.render.bitmap
                 let location,tab = floating.tabSprites.list |> List.find(fun (_,tab) -> tab.id=2)
                 let fill = appearance.tabActiveBgColor.ToArgb()
@@ -684,38 +723,39 @@ let main () =
                     [location.x+tab.size.width/2..location.x+tab.size.width-1]
                     |> List.tryFind(fun x -> column x |> List.forall(fun pixel -> isFill pixel || isBar pixel) && column x |> List.exists isFill)
                 match x with
-                | None -> failwithf "No plain column in the active floating tab facing %A" direction
+                | None -> failwithf "No plain column in the active floating tab on %A facing %A" dock direction
                 | Some x ->
                     let pixels = column x
                     let above = pixels |> List.takeWhile isBar |> List.length
                     let below = pixels |> List.rev |> List.takeWhile isBar |> List.length
-                    check (above=below) (sprintf "The floating tab facing %A is off the middle: %d rows above, %d below" direction above below)
+                    check (above=below) (sprintf "The floating tab on %A facing %A is off the middle: %d rows above, %d below" dock direction above below)
                     // No more bar above and below the shape than a third of the gap at its sides, so
                     // the icon and title have room in it.
                     let shape = bitmap.Height-above-below
                     let most = (Dpi.scale 6+1)/3
                     check (shape >= tab.size.height-1-2*most)
-                        (sprintf "The floating tab facing %A leaves more than %dpx of bar above and below: %d of %d rows" direction most shape tab.size.height)
+                        (sprintf "The floating tab on %A facing %A leaves more than %dpx of bar above and below: %d of %d rows" dock direction most shape tab.size.height)
                     shape ]
-        check (List.distinct heights |> List.length=1) (sprintf "The floating tab is not the same height facing up and down: %A" heights)
-        // A raised folder tab's edge over the bar is crisp, as much bar showing facing either way,
-        // and at an end of the strip as much bar beside it at the left end as at the right.
+        check (List.distinct heights |> List.length=1) (sprintf "The floating tab is not the same height across edges and directions: %A" heights)
+        // A raised folder tab's edge over the bar is crisp, as much bar showing along either edge and
+        // facing either way, and at an end of the strip as much bar beside it at the left end as at the right.
         let isBar (pixel:Color) = pixel.A=0uy || pixel.ToArgb()=appearance.tabNormalBgColor.ToArgb()
         let isFill (pixel:Color) = pixel.ToArgb()=appearance.tabActiveBgColor.ToArgb()
         let showing =
-            [ for direction in [TabUp;TabDown] ->
-                let folders = { strip FolderTabs with size=Sz(420,28); direction=direction }
+            [ for dock in [TabDockTop;TabDockBottom] do
+                for direction in [TabUp;TabDown] ->
+                let folders = { strip FolderTabs with size=Sz(420,28); dock=dock; direction=direction }
                 use bitmap = folders.render.bitmap
                 let location,tab = folders.tabSprites.list |> List.find(fun (_,tab) -> tab.id=2)
                 let column x = [ for y in 0..bitmap.Height-1 -> bitmap.GetPixel(x,y) ]
                 let plain x = column x |> List.forall(fun pixel -> isFill pixel || isBar pixel) && column x |> List.exists isFill
                 match [location.x+tab.size.width/2..location.x+tab.size.width-1] |> List.tryFind plain with
-                | None -> failwithf "The raised folder tab facing %A has a half-covered edge" direction
+                | None -> failwithf "The raised folder tab on %A facing %A has a half-covered edge" dock direction
                 | Some x ->
                     let pixels = column x
                     if direction=TabUp then pixels |> List.takeWhile isBar |> List.length
                     else pixels |> List.rev |> List.takeWhile isBar |> List.length ]
-        check (List.distinct showing |> List.length=1) (sprintf "A folder tab shows a different amount of bar facing up and down: %A" showing)
+        check (List.distinct showing |> List.length=1) (sprintf "A folder tab shows a different amount of bar across edges and directions: %A" showing)
         let beside front =
             let folders = { strip FolderTabs with size=Sz(420,28); zorder=List2(front :: ([1;2;3] |> List.filter((<>) front))) }
             use bitmap = folders.render.bitmap

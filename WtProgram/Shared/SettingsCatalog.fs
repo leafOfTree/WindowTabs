@@ -46,7 +46,7 @@ module SettingsCatalog =
         { id="enable-tabs-for-new-apps"; page=ProgramSettings; text=Strings.Settings.enableTabsByDefault; binding=Toggle("enableTabbingByDefault",true,false) }
         { id="dim-inactive-groups"; page=GeneralSettings; text=Strings.Settings.dimInactiveGroups; binding=Toggle("hideInactiveTabs",true,false) }
         { id="tab-alignment"; page=GeneralSettings; text=Strings.Settings.tabAlignment; binding=Choice("alignment",["Left";"Center";"Right"],"Center") }
-        { id="tab-position"; page=GeneralSettings; text=Strings.Settings.tabPosition; binding=Choice("tabPosition",["Horizontal";"Left";"Right"],"Horizontal") }
+        { id="tab-position"; page=GeneralSettings; text=Strings.Settings.tabPosition; binding=Choice("tabPosition",["Horizontal";"Bottom";"Left";"Right"],"Horizontal") }
         { id="tabColumnWidth"; page=AppearanceSettings; text=Strings.Settings.tabColumnWidth; binding=Number(columnWidthRange) }
         // "Maximized" also covers windows whose tabs sit inside them (top snaps); the stored value keeps its original name.
         { id="auto-hide-tabs"; page=GeneralSettings; text=Strings.Settings.autoHide; binding=Choice("autoHideMode",["Never";"Maximized";"Always"],"Maximized") }
@@ -150,6 +150,8 @@ module SettingsCatalog =
         "tabOverlap",(fun g -> -g.overlap),(fun v g -> {g with overlap= -v})
         "tabIndentNormal",(fun g -> g.indentNormal),(fun v g -> {g with indentNormal=v}) ]
     /// The tab alignment's names: along the top, or down a side.
+    /// Left and right stand the tabs in a column; the other places keep them in a row.
+    let tabPositionIsColumn (value:string) = value="Left" || value="Right"
     let alignmentLabels vertical =
         if vertical then [Strings.Common.top;Strings.Common.center;Strings.Common.bottom]
         else [Strings.Common.left;Strings.Common.center;Strings.Common.right]
@@ -165,7 +167,7 @@ module SettingsCatalog =
                 [for _,name,_ in Localization.languages -> Localization.literal name]
         | "restore-session" -> [Strings.General.sessionOff;Strings.General.sessionWindows;Strings.General.sessionApps]
         | "tab-alignment" -> alignmentLabels false
-        | "tab-position" -> [Strings.TabMenu.top;Strings.Common.left;Strings.Common.right]
+        | "tab-position" -> [Strings.TabMenu.top;Strings.TabMenu.bottom;Strings.Common.left;Strings.Common.right]
         | "auto-hide-tabs" -> [Strings.Common.never;Strings.Common.whenMaximized;Strings.Common.always]
         | "title-bar-drop" -> [Strings.Common.always;Strings.TitleBarDrop.holdShift;Strings.TitleBarDrop.holdCtrl;Strings.TitleBarDrop.off]
         | "switcher-style" -> [Strings.Appearance.switcherHorizontal;Strings.Appearance.switcherVertical;Strings.Appearance.switcherMagic]

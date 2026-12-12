@@ -503,17 +503,19 @@ let main() =
         let width = controls appearance.control |> Seq.pick(function :? SettingsNumberInput as c when c.Name="tabColumnWidth" -> Some c | _ -> None)
         check (width.Width=Dpi.scale 144 && position.Width=width.Width) "Number and short-choice editors do not share their default width"
         check (position.ItemText(0)=tr Strings.TabMenu.top) "Tab position still labels the top strip as horizontal"
+        check (position.ItemText(0)=tr Strings.TabMenu.top && position.ItemText(1)=tr Strings.TabMenu.bottom) "Tab position does not list top and bottom first"
         let alignment = controls general.control |> Seq.pick(function :? SettingsCombo as c when c.Name="tab-alignment" -> Some c | _ -> None)
         let savedAlignment = api.getValue("alignment")
         let alignmentIndex = alignment.SelectedIndex
-        for index in [1;2;0] do
+        // Top and bottom keep a row, which aligns left to right; left and right stand a column.
+        for index in [2;3;1;0] do
             position.SelectedIndex <- index
-            let first,last = if index=0 then Strings.Common.left,Strings.Common.right else Strings.Common.top,Strings.Common.bottom
+            let first,last = if index<2 then Strings.Common.left,Strings.Common.right else Strings.Common.top,Strings.Common.bottom
             check (alignment.ItemText(0)=tr first && alignment.ItemText(1)=tr Strings.Common.center && alignment.ItemText(2)=tr last)
                   "Alignment labels did not follow the live tab position"
             check (alignment.SelectedIndex=alignmentIndex && api.getValue("alignment")=savedAlignment)
                   "Relabeling alignment changed the saved alignment or selection"
-        position.SelectedIndex <- 1
+        position.SelectedIndex <- 2
         let reopened = GeneralView() :> ISettingsView
         let reopenedAlignment = controls reopened.control |> Seq.pick(function :? SettingsCombo as c when c.Name="tab-alignment" -> Some c | _ -> None)
         check (reopenedAlignment.ItemText(0)=tr Strings.Common.top && reopenedAlignment.ItemText(2)=tr Strings.Common.bottom)
@@ -1733,11 +1735,14 @@ let main() =
         do
             let preview = controls appearance.control |> Seq.pick(function :? TabPreview as p -> Some p | _ -> None)
             let beforePosition,beforeWidth = api.getValue("tabPosition"),api.getValue("tabColumnWidth")
-            let render name =
-                use image = new Bitmap(preview.Width,preview.Height)
+            let snapshot() =
+                let image = new Bitmap(preview.Width,preview.Height)
                 preview.DrawToBitmap(image,Rectangle(Point.Empty,image.Size))
+                image
+            let render name =
+                use image = snapshot()
                 image.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug","appearance-preview-"+name+".png"),ImageFormat.Png)
-            for value,dock in ["Horizontal",TabDockTop;"Left",TabDockLeft;"Right",TabDockRight] do
+            for value,dock in ["Horizontal",TabDockTop;"Bottom",TabDockBottom;"Left",TabDockLeft;"Right",TabDockRight] do
                 api.setValue("tabPosition",box value)
                 Application.DoEvents()
                 check (preview.Position=dock) "Appearance preview did not follow the live tab position"
@@ -1746,10 +1751,19 @@ let main() =
                     check (not (row key).Collapsed) "Global tab position hid settings needed by a group's own layout"
                 let bounds = preview.TabBounds(ThemeService.currentAppearance().scaled.tabHeight)
                 check (bounds.Left>=0 && bounds.Right<=preview.Width && bounds.Bottom<=preview.Height) "Preview tabs overflow their panel"
-                if dock<>TabDockTop then
+                if dock=TabDockLeft || dock=TabDockRight then
                     check (bounds.Width=Dpi.scale (beforeWidth :?> int)) "Vertical preview ignored the column width"
                     check ((dock=TabDockLeft && bounds.Left=Dpi.scale 16) ||
                            (dock=TabDockRight && bounds.Right=preview.Width-Dpi.scale 16)) "Vertical preview is on the wrong edge"
+                if dock=TabDockBottom then
+                    check (bounds.Width=preview.Width-Dpi.scale 32 && bounds.Bottom=preview.Height-Dpi.scale 14)
+                          "A bottom preview did not put its row at the foot of the panel"
+                    use image = snapshot()
+                    let frameFill = image.GetPixel(Dpi.scale 8,preview.Height/2)
+                    check (image.GetPixel(preview.Width/2,Dpi.scale 14)<>frameFill) "A bottom preview left no window above its row"
+                    let mid = bounds.Top+bounds.Height/2
+                    check (seq {bounds.Left..bounds.Right-1} |> Seq.exists(fun x -> image.GetPixel(x,mid)<>frameFill))
+                          "A bottom preview drew no tabs in its row"
                 render value
             width.Value <- decimal(fst SettingsCatalog.columnWidthRange)
             Application.DoEvents()
