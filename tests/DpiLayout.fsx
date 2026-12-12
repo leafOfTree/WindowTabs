@@ -84,8 +84,9 @@ let main() =
                 let offset = DragOutPlacement.windowOffset overlapping.decoratorIndentNormal overlapping.decoratorHeight overlapping.decoratorHeightOffset below frame.height
                 let landed = { overlapping with windowBounds=DragOutPlacement.landing hold drag frame.size offset None }
                 let placed = if below then landed.bottomPlacement(Dpi.scale 100) else landed.topPlacement(Dpi.scale 100)
-                // The tab stands one pixel into its row.
-                check (not placed.showInside && placed.bounds.location=hold.sub(grab).sub(Pt(0,1)) && landed.windowBounds.size=frame.size)
+                // The tab starts one pixel into a top row and on the first row of a bottom one.
+                let tabTop = if below then 0 else 1
+                check (not placed.showInside && placed.bounds.location=hold.sub(grab).sub(Pt(0,tabTop)) && landed.windowBounds.size=frame.size)
                       (sprintf "A window dropped from a %s row did not keep its tab under the pointer: row at %A for the pointer at %A" (if below then "bottom" else "top") placed.bounds hold)
             for dock in [TabDockLeft;TabDockRight] do
                 for inside in [false;true] do

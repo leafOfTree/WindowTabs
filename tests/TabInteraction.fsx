@@ -961,7 +961,27 @@ let main() =
                         check (strip.dragAlignment=TabRight) "A tab dragged from a bottom row carried the alignment of the row over the window"
                         check (beneath.x>above.x)
                               (sprintf "A tab dropped into a bottom row was placed by the alignment of a top row: %A against %A" above beneath)
+                        // A centered bottom-inside row has no caption buttons, so its tabs stay centered
+                        // within the strip rather than shifting right by the top title-bar margin.
+                        let inside = placement start size true
+                        strip.setPlacement(inside,frame=Rect(start,frameSize))
+                        strip.setAlignment(TabUp,TabCenter)
+                        let bottomLeft = (fst strip.tabSprites.head).x
+                        let lastLoc,lastSprite = strip.tabSprites.list |> List.last
+                        let bottomRightGap = size.width-(lastLoc.x+lastSprite.size.width)
+                        check (abs(bottomLeft-bottomRightGap)<=1)
+                              (sprintf "A centered bottom-inside row was shifted off centre: left %d, right %d" bottomLeft bottomRightGap)
+                        let drag0 = { drag with tabOffset=Pt.empty; below=true }
+                        let dropCenter = strip.dropOffset(drag0,inside)
+                        check (dropCenter.x=bottomLeft)
+                              (sprintf "dropOffset for a centered bottom-inside row did not match its tabs: %d vs %d" dropCenter.x bottomLeft)
                         strip.dock <- TabDockTop
+                        strip.setPlacement(inside,frame=Rect(start,frameSize))
+                        strip.setAlignment(TabDown,TabCenter)
+                        let topLeft = (fst strip.tabSprites.head).x
+                        check (topLeft>bottomLeft+Dpi.scale 20)
+                              (sprintf "A centered top-inside row lost its caption-button centerShift: top %d vs bottom %d" topLeft bottomLeft)
+                        strip.setAlignment(TabUp,TabLeft)
                         strip.setPlacement(placement start size false,frame=Rect(start,frameSize))
                         strip.setAlignment(TabDown,TabLeft)
                     // Moving to another edge places the tabs twice, where the edge puts them and then

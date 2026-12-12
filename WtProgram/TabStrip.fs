@@ -377,7 +377,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
             position = positionCell.value
             rowSlide = rowSlideCell.value
             centerShift =
-                if this.showInside then float(this.appearance.tabIndentFlipped - this.appearance.tabIndentNormal) / 2.0
+                if this.showInside && this.dock=TabDockTop then float(this.appearance.tabIndentFlipped - this.appearance.tabIndentNormal) / 2.0
                 else 0.0
             blocked =
                 if not this.showInside then []
@@ -1431,7 +1431,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
     member this.dropOffset(drag:TabDragInfo, placement:TabStripPlacment) =
         let direction = this.directionFor placement.showInside
         let row = { this.tsBase direction with size=placement.bounds.size; slide=None
-                                               centerShift=if placement.showInside then float(this.appearance.tabIndentFlipped-this.appearance.tabIndentNormal)/2.0 else 0.0 }
+                                               centerShift=if placement.showInside && this.dock=TabDockTop then float(this.appearance.tabIndentFlipped-this.appearance.tabIndentNormal)/2.0 else 0.0 }
         let tab = row.tabBounds drag.tab
         tab.Location.Pt.add(drag.offsetIn tab.Size.Sz)
     
@@ -1526,10 +1526,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
         let previousRight = windowRight
         windowRight <- frame |> Option.map(fun bounds -> bounds.right-placement.bounds.x)
         let oldButton = if this.showsAddButton && not this.isEmpty then this.ts.buttonPlacement else None
-        // For bottom tabs, use full screen bounds (including taskbar area) instead of WorkingArea
-        // because maximized windows place bottom tabs over the taskbar
-        let screen = Screen.FromRectangle(placement.bounds.Rectangle)
-        let area = if this.dock = TabDockBottom then screen.Bounds else screen.WorkingArea
+        let area = Screen.FromRectangle(placement.bounds.Rectangle).WorkingArea
         screenArea <- if area.IntersectsWith(placement.bounds.Rectangle) then area else Rectangle.Empty
         let target = placement.bounds.location
         if destination<>target then

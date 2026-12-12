@@ -1117,6 +1117,12 @@ let main() =
             palette.Query <- query
             note (palette.Results |> List.exists(fun entry -> entry.title=tr Strings.Settings.switcherStyle.caption))
                  (sprintf "The unselected switcher style was missing for %s" query)
+        for query in ["bottom";"底部"] do
+            palette.Query <- query
+            note (palette.Results |> List.exists(fun entry -> entry.title=tr Strings.Settings.tabPosition.caption))
+                 (sprintf "Position tabs was missing for %s" query)
+            note (palette.Results |> List.exists(fun entry -> entry.title=tr Strings.Commands.groupTabPosition.caption))
+                 (sprintf "Position tabs for this group was missing for %s" query)
         palette.Query <- ""
         // Its rows keep the colours it opened with, as the rest of it does: a theme tried from its
         // choices painted the rows in the new theme over the old background.

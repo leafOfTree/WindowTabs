@@ -3326,22 +3326,22 @@ module Strings =
                                       uk="Положення вкладок";
                                       ja="タブを配置"; ar="موضع علامات التبويب"; ko="탭 위치" }
                             description=none
-                            keywords={ en="move vertical horizontal sidebar left right"; zh="移动 垂直 横向 侧栏 左 右"; zhHant="移動 垂直 橫向 側邊欄 左 右";
-                                       es="mover vertical horizontal barra lateral izquierda derecha";
-                                       fr="déplacer vertical horizontal barre latérale gauche droite";
-                                       de="verschieben vertikal horizontal Seitenleiste links rechts";
-                                       pt="mover vertical horizontal barra lateral esquerda direita";
-                                       it="sposta verticale orizzontale barra laterale sinistra destra";
-                                       ru="переместить вертикально горизонтально боковая панель слева справа";
-                                       hi="स्थानांतरित लंबवत क्षैतिज साइडबार बाएँ दाएँ";
-                                       id="pindah vertikal horizontal bilah sisi kiri kanan";
-                                       vi="di chuyển dọc ngang thanh bên trái phải";
-                                       tr="taşı dikey yatay kenar çubuğu sol sağ";
-                                       pl="przenieś pionowo poziomo pasek boczny lewo prawo";
-                                       nl="verplaatsen verticaal horizontaal zijbalk links rechts";
-                                       th="ย้าย แนวตั้ง แนวนอน แถบด้านข้าง ซ้าย ขวา";
-                                       uk="перемістити вертикально горизонтально бічна панель ліворуч праворуч";
-                                       ja="移動 縦 横 サイドバー 左 右"; ar="نقل رأسي أفقي شريط جانبي يسار يمين"; ko="이동 세로 가로 사이드바 왼쪽 오른쪽" } }
+                            keywords={ en="move vertical horizontal sidebar top bottom left right"; zh="移动 垂直 横向 侧栏 顶部 底部 左 右"; zhHant="移動 垂直 橫向 側邊欄 頂部 底部 左 右";
+                                       es="mover vertical horizontal barra lateral arriba abajo izquierda derecha";
+                                       fr="déplacer vertical horizontal barre latérale haut bas gauche droite";
+                                       de="verschieben vertikal horizontal Seitenleiste oben unten links rechts";
+                                       pt="mover vertical horizontal barra lateral acima abaixo esquerda direita";
+                                       it="sposta verticale orizzontale barra laterale alto basso sinistra destra";
+                                       ru="переместить вертикально горизонтально боковая панель сверху снизу слева справа";
+                                       hi="स्थानांतरित लंबवत क्षैतिज साइडबार ऊपर नीचे बाएँ दाएँ";
+                                       id="pindah vertikal horizontal bilah sisi atas bawah kiri kanan";
+                                       vi="di chuyển dọc ngang thanh bên trên dưới trái phải";
+                                       tr="taşı dikey yatay kenar çubuğu üst alt sol sağ";
+                                       pl="przenieś pionowo poziomo pasek boczny góra dół lewo prawo";
+                                       nl="verplaatsen verticaal horizontaal zijbalk boven onder links rechts";
+                                       th="ย้าย แนวตั้ง แนวนอน แถบด้านข้าง ด้านบน ด้านล่าง ซ้าย ขวา";
+                                       uk="перемістити вертикально горизонтально бічна панель зверху знизу ліворуч праворуч";
+                                       ja="移動 縦 横 サイドバー 上 下 左 右"; ar="نقل رأسي أفقي شريط جانبي أعلى أسفل يسار يمين"; ko="이동 세로 가로 사이드바 위쪽 아래쪽 왼쪽 오른쪽" } }
         let tabColumnWidthHint = { en="For left/right tabs. Drag a column edge to resize one group, down to an icon rail."; zh="用于左／右标签。拖动侧栏边缘可单独调整分组宽度，最窄可只显示图标。"; zhHant="適用於左右兩側的分頁列。拖曳欄位邊緣可調整單一群組的寬度，最窄可縮至只顯示圖示。";
                                    es="Para las pestañas laterales. Arrastra el borde de la columna para ajustar la anchura de un grupo, hasta dejar solo los iconos.";
                                    fr="Pour les onglets latéraux. Faites glisser le bord de la colonne pour régler la largeur d’un groupe, jusqu’à ne laisser que les icônes.";
@@ -8824,7 +8824,7 @@ module Strings =
                                            uk="незалежні вікна";
                                            ja="独立ウィンドウ"; ar="نوافذ مستقلة"; ko="독립 창 크기" } }
         let inactiveOffScreen = { caption=TabMenu.transparentMode; description=TabMenu.transparentModeNote; keywords=TabMenu.windowBehavior }
-        let groupTabPosition = { caption=forThisGroup Settings.tabPosition.caption "…"; description=groupNote; keywords={ en="move top left right side"; zh="移动 顶部 左侧 右侧"; zhHant="移動 頂部 左側 右側"; es="mover arriba izquierda derecha lado"; fr="déplacer haut gauche droite côté"; de="verschieben oben links rechts Seite"; pt="mover topo esquerda direita lado"; it="spostare alto sinistra destra lato"; ru="переместить верх лево право сторона"; hi="खिसकाएँ ऊपर बायाँ दायाँ किनारा"; id="pindah atas kiri kanan sisi"; vi="di chuyển trên trái phải cạnh"; tr="taşı üst sol sağ kenar"; pl="przenieś góra lewo prawo bok"; nl="verplaatsen boven links rechts zijkant"; th="ย้าย บน ซ้าย ขวา ด้านข้าง"; uk="перемістити верх ліво право бік"; ja="移動 上 左 右"; ar="نقل أعلى يسار يمين"; ko="이동 위쪽 왼쪽 오른쪽" } }
+        let groupTabPosition = { caption=forThisGroup Settings.tabPosition.caption "…"; description=groupNote; keywords={ en="move top bottom left right side"; zh="移动 顶部 底部 左侧 右侧"; zhHant="移動 頂部 底部 左側 右側"; es="mover arriba abajo izquierda derecha lado"; fr="déplacer haut bas gauche droite côté"; de="verschieben oben unten links rechts Seite"; pt="mover topo abaixo esquerda direita lado"; it="spostare alto basso sinistra destra lato"; ru="переместить верх снизу лево право сторона"; hi="खिसकाएँ ऊपर नीचे बायाँ दायाँ किनारा"; id="pindah atas bawah kiri kanan sisi"; vi="di chuyển trên dưới trái phải cạnh"; tr="taşı üst alt sol sağ kenar"; pl="przenieś góra dół lewo prawo bok"; nl="verplaatsen boven onder links rechts zijkant"; th="ย้าย บน ด้านล่าง ซ้าย ขวา ด้านข้าง"; uk="перемістити верх знизу ліво право бік"; ja="移動 上 下 左 右"; ar="نقل أعلى أسفل يسار يمين"; ko="이동 위쪽 아래쪽 왼쪽 오른쪽" } }
         let groupTabAlignment = { caption=forThisGroup Settings.tabAlignment.caption "…"; description=groupNote; keywords={ en="move alignment center"; zh="移动 对齐 居中"; zhHant="移動 對齊 置中"; es="mover alineación centro"; fr="déplacer alignement centrer"; de="verschieben Ausrichtung zentrieren Mitte"; pt="mover alinhamento centro"; it="spostare allineamento centro"; ru="переместить выравнивание центр"; hi="खिसकाएँ संरेखण केंद्र मध्य"; id="pindah perataan tengah"; vi="di chuyển căn chỉnh giữa"; tr="taşı hizalama orta"; pl="przenieś wyrównanie środek"; nl="verplaatsen uitlijning midden"; th="ย้าย การจัดแนว กึ่งกลาง"; uk="перемістити вирівнювання центр"; ja="移動 配置 中央"; ar="نقل محاذاة وسط"; ko="이동 정렬 가운데" } }
         let groupAutoHide = { caption=forThisGroup Settings.autoHide.caption "…"; description=groupNote; keywords={ en="collapse"; zh="收起"; zhHant="收起"; es="contraer ocultar"; fr="réduire masquer"; de="einklappen ausblenden"; pt="recolher ocultar"; it="comprimi nascondi"; ru="свернуть скрыть"; hi="समेकें छिपाएँ"; id="ciutkan sembunyikan"; vi="thu gọn ẩn"; tr="daralt gizle"; pl="zwiń ukryj"; nl="samenvouwen verbergen"; th="ยุบ ซ่อน"; uk="згорнути приховати"; ja="折りたたみ"; ar="طيّ"; ko="접기 숨기기" } }
         let combineGroupIcons = { caption=forThisGroup TabMenu.combineTaskbarIcons ""; description=groupNote; keywords={ en="merge taskbar"; zh="合并 任务栏"; zhHant="合併 工作列"; es="combinar barra de tareas"; fr="fusionner barre des tâches"; de="zusammenfassen Taskleiste"; pt="combinar barra de tarefas"; it="combina barra delle applicazioni"; ru="объединить панель задач"; hi="संयुक्त टास्कबार"; id="gabung taskbar"; vi="gộp thanh tác vụ"; tr="birleştir görev çubuğu"; pl="połącz pasek zadań"; nl="combineren taakbalk"; th="รวม แถบงาน"; uk="об’єднати панель завдань"; ja="結合 タスクバー"; ar="دمج شريط المهام"; ko="합치기 작업 표시줄" } }

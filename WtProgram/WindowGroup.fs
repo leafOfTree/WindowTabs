@@ -289,9 +289,10 @@ module DragOutPlacement =
         Mon.fromPoint pt |> Option.orElse(Mon.fromHMonitor(WinUserApi.MonitorFromPoint(pt.POINT,MonitorFlags.MONITOR_DEFAULTTONEAREST)))
     /// Where a dropped window's frame starts from the top-left of its tab, as the row its group
     /// draws lies: the window starts below a row over it and ends `height` above one under it. The
-    /// row reaches `overlap` into the window, and its tab stands one pixel into the row.
+    /// row reaches `overlap` into the window, and its tab starts one pixel into a top row and on
+    /// the first row of a bottom one.
     let windowOffset (indent:int) (rowHeight:int) (overlap:int) (below:bool) (height:int) =
-        Pt(-indent,if below then overlap-1-height else rowHeight-(overlap+1))
+        Pt(-indent,if below then overlap-height else rowHeight-(overlap+1))
     /// The frame moved as little as needed to lie wholly in the work area.
     let fit (work:Rect) (frame:Rect) =
         let width,height = min frame.width work.width,min frame.height work.height
