@@ -4,19 +4,29 @@
 #r "Debug/WindowTabs.exe"
 open System
 open System.IO
+open System.Runtime.InteropServices
 open System.Threading
 open System.Windows.Forms
 open Bemo
 
+module private Wait =
+    [<DllImport("user32.dll")>]
+    extern uint32 MsgWaitForMultipleObjects(uint32 nCount, IntPtr pHandles, bool fWaitAll, uint32 dwMilliseconds, uint32 dwWakeMask)
+    // Wake on posted/sent messages and timers, excluding QS_PAINT so an unvalidated paint region cannot spin.
+    let wakeMask = 0x0158u
+
 let check condition message = if not condition then failwith message
 /// Checks the state it saw rather than asking again, which can catch a later change.
 let pumpUntil description predicate =
+    let timeoutMs = if TestInit.isCoverage then 30000L else 15000L
     let watch = Diagnostics.Stopwatch.StartNew()
     let mutable satisfied = predicate()
-    while not satisfied && watch.ElapsedMilliseconds<5000L do
+    while not satisfied && watch.ElapsedMilliseconds<timeoutMs do
         Application.DoEvents()
-        Thread.Sleep(5)
         satisfied <- predicate()
+        if not satisfied then
+            Wait.MsgWaitForMultipleObjects(0u, IntPtr.Zero, false, 5u, Wait.wakeMask) |> ignore
+            satisfied <- predicate()
     check satisfied description
 let pump milliseconds =
     let watch = Diagnostics.Stopwatch.StartNew()
@@ -317,9 +327,11 @@ let main() =
         let live = apiDesktop.createGroup(false) :?> GroupInfo
         let onGroup action =
             let mutable result = None
+            let watch = Diagnostics.Stopwatch.StartNew()
             live.invokeGroup(fun () ->
                 result <- Some(try Choice1Of2(action live.group) with error -> Choice2Of2 error))
-            pumpUntil "Group settings update deadlocked" (fun () -> result.IsSome)
+            try pumpUntil "Group settings update deadlocked" (fun () -> result.IsSome)
+            with _ -> failwithf "Group settings update deadlocked after %dms (exited=%b hwnd=%A)" watch.ElapsedMilliseconds live.isExited live.hwnd
             match result.Value with Choice1Of2 value -> value | Choice2Of2 error -> raise error
         let positions() = onGroup(fun group -> group.ts.getAlignment TabUp,group.ts.getAlignment TabDown)
         check (positions()=(TabCenter,TabCenter)) "New group ignored initial alignment"

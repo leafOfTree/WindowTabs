@@ -1352,9 +1352,15 @@ let main() =
                 let span = if drawn.IsEmpty then 0 else List.last drawn - List.head drawn + 1
                 check (side<64 || span>=side/2)
                       (sprintf "A minimized tab's thumbnail icon spans %d of %d pixels, not about %d" span stand.Width side)
-            WinUserApi.ShowWindow(d, ShowWindowCommands.SW_SHOWNOACTIVATE) |> ignore
+            pumpUntil "Combined minimize did not settle" (fun () -> onGroup combined (fun group -> group.isPlacementIdle))
             onGroup combined (fun group -> for hwnd in group.windows.items.list do group.removeWindow hwnd)
             pumpUntil "Taskbar proxies outlived their combined taskbar button" (fun () -> not(TaskbarProxies.contains proxy.Head))
+            for hwnd in [a;b;d] do
+                if (OS().windowFromHwnd hwnd).isMinimized then
+                    WinUserApi.ShowWindow(hwnd, ShowWindowCommands.SW_SHOWNOACTIVATE) |> ignore
+                    if (OS().windowFromHwnd hwnd).isMinimized then
+                        WinUserApi.ShowWindow(hwnd, ShowWindowCommands.SW_RESTORE) |> ignore
+            pumpUntil "Combined group left a window minimized" (fun () -> [a;b;d] |> List.forall(fun hwnd -> not (OS().windowFromHwnd hwnd).isMinimized))
             check ([a;b;d] |> List.forall WinUserApi.IsWindow) "Removing Peek proxies destroyed application windows"
             check ([a;b;d] |> List.forall(fun hwnd -> owner hwnd = IntPtr.Zero)) "Windows that left a combined group are still owned by its taskbar window"
 
