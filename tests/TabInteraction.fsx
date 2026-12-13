@@ -389,6 +389,18 @@ let main() =
                 Application.DoEvents()
                 Threading.Thread.Sleep(5)
             check dismissed.IsDisposed "Outside-click dismissal leaked the menu"
+            do
+                use menu = new ThemedContextMenu(List2([command [] None "Escape test"]),ignore,fun _ -> true)
+                menu.Show(Point(40,40))
+                Application.DoEvents()
+                let escape = EmptyPaneEscape()
+                let press msg modified = escape.handle(msg,int Keys.Escape,modified,OpenMenus.dismissLatest)
+                check (not (press WindowMessages.WM_KEYDOWN true)) "The menu took a modified Escape"
+                check (press WindowMessages.WM_KEYDOWN false) "The foreground app received the menu's Escape"
+                Application.DoEvents()
+                check (not menu.Visible && selected=1 && not (OpenMenus.any())) "Escape left the menu open or ran its command"
+                check (press WindowMessages.WM_KEYDOWN false && press WindowMessages.WM_KEYUP false) "A held Escape reached the app"
+                check (not (press WindowMessages.WM_KEYDOWN false)) "A closed menu took the next Escape"
             // The click that opens a tab's menu also brings its window forward, and that can land
             // after the menu opened: the menu stays for its own windows, and goes for any other.
             for owned in [true;false] do
@@ -1496,6 +1508,10 @@ let main() =
                 strip.setPlacement(placement next larger false)
                 check (frames strip=count && strip.bounds.location.y=next.y+larger.height-Dpi.scale 4) "Collapsed strip lost its movement offset"
                 check (not shadow.isVisible) "Collapsed strip showed a shadow"
+                strip.hideCollapsedBar <- true
+                check (alpha()=1uy && strip.bounds.height=Dpi.scale 4) "The hidden edge must still accept hover without showing a bar"
+                strip.hideCollapsedBar <- false
+                check (alpha()=255uy) "Ordinary auto-hide lost its visible bar"
                 // Expanding and collapsing run over a few frames that only move outwards or inwards,
                 // and turning back part way starts from where the strip is, not from either end.
                 TabReveal.forced <- Some true
@@ -1583,7 +1599,11 @@ let main() =
                         check (strip.bounds.width=edgeWidth && strip.bounds.height=columnSize.height && not shadow.isVisible) "Collapsed vertical column retained its shadow or wrong bounds"
                         check (strip.bounds.x=(if anchorRight then start.x+columnSize.width-edgeWidth else start.x)) "Vertical auto-hide detached from the window edge"
                         check ((strip.tryHit(Pt(1,1))).IsSome) "Collapsed vertical edge cannot reveal the column"
+                        strip.hideCollapsedBar <- true
+                        check (alpha()=1uy && (strip.tryHit(Pt(1,1))).IsSome) "A hidden side tab lost its hover target"
                         strip.isShrunk <- false
+                        check (alpha()=255uy) "A revealed side tab remained transparent"
+                        strip.hideCollapsedBar <- false
                         check (strip.bounds.location=start && strip.bounds.size=columnSize) "Vertical expansion failed to restore the column"
                         let pointerProperty = typeof<TabStrip>.GetProperty("pointer",BindingFlags.Instance ||| BindingFlags.NonPublic ||| BindingFlags.Public)
                         let edgePoint = Point(strip.bounds.right-1,strip.bounds.y+columnSize.height/2)

@@ -251,6 +251,19 @@ type ThemeMenuRenderer(p:SettingsPalette) =
 /// Whether any themed menu is open, on any thread, so a tab's title tip does not cover it.
 module OpenMenus =
     let private count = ref 0
+    let private menus = ResizeArray<ToolStripDropDown>()
+    let internal opened menu = lock menus (fun () -> menus.Add(menu))
+    let internal closed menu = lock menus (fun () -> menus.Remove(menu) |> ignore)
+    /// The tab's app can still have keyboard focus. Post to the newest menu's own STA.
+    let dismissLatest () =
+        match lock menus (fun () -> Seq.tryLast menus) with
+        | None -> false
+        | Some menu ->
+            try
+                menu.BeginInvoke(Action(fun () ->
+                    if not menu.IsDisposed && menu.Visible then menu.Close(ToolStripDropDownCloseReason.Keyboard))) |> ignore
+                true
+            with :? InvalidOperationException -> false
     let change delta = lock count (fun () -> count.Value <- count.Value+delta)
     let any () = lock count (fun () -> count.Value>0)
 
@@ -451,6 +464,7 @@ type ThemedContextMenu(items:List2<ContextMenuItem>,closed:unit -> unit,?ownsFor
         this.Opened.Add(fun _ ->
             if not counted then
                 counted <- true
+                OpenMenus.opened this
                 OpenMenus.change 1
             mouseHook <- WinUserApi.SetWindowsHookEx(WindowHookTypes.WH_MOUSE_LL,mouseProc,IntPtr.Zero,0)
             if mouseHook=IntPtr.Zero then
@@ -468,6 +482,7 @@ type ThemedContextMenu(items:List2<ContextMenuItem>,closed:unit -> unit,?ownsFor
         this.Closed.Add(fun _ ->
             if counted then
                 counted <- false
+                OpenMenus.closed this
                 OpenMenus.change -1
             hoverOpen.Stop()
             stopMouseHook()
@@ -591,6 +606,7 @@ type ThemedContextMenu(items:List2<ContextMenuItem>,closed:unit -> unit,?ownsFor
         // A menu gone without its Closed must not keep every title tip away.
         if counted then
             counted <- false
+            OpenMenus.closed this
             OpenMenus.change -1
         if disposing then
             timer.Dispose()

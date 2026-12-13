@@ -88,6 +88,8 @@ type SettingsRec = {
     tabOpacity: int
     /// "Never", "Maximized" or "Always".
     autoHideMode: string
+    autoHideStyle: string
+    singleTabMode: string
     /// A window dragged by its title bar onto tabs joins them, or splits at an edge: "Always",
     /// only while "Shift" or "Ctrl" is held, or "Off".
     titleBarDrop: string
@@ -181,7 +183,7 @@ type PaletteScope =
     /// The commands and the settings, as one list.
     | ActionScope
 
-type TabMenuState = { newTabKey:int; splitNextKey:int; closeTabKey:int; tabsEnabled:bool; autoGroup:bool }
+type TabMenuState = { newTabKey:int; splitNextKey:int; renameTabKey:int; closeTabKey:int; tabsEnabled:bool; autoGroup:bool }
 
 type IProgram =
     abstract member version : string
@@ -276,7 +278,7 @@ type IProgram =
 module TabMenuState =
     let read (program:IProgram) (filter:IFilterService) path =
         {newTabKey=program.getHotKey "newTab"; splitNextKey=program.getHotKey "splitWithNext"
-         closeTabKey=program.getHotKey "closeTab"; tabsEnabled=filter.getIsTabbingEnabledForProcess path
+         renameTabKey=program.getHotKey "rename-tab"; closeTabKey=program.getHotKey "closeTab"; tabsEnabled=filter.getIsTabbingEnabledForProcess path
          autoGroup=program.getAutoGroupingEnabled path}
 
 /// Whether a group set to combine its taskbar icons has its one button, and if not, why its

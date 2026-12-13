@@ -22,12 +22,14 @@ type GeneralView() =
         updateAlignmentLabels()
         position.SelectedIndexChanged.Add(fun _ -> updateAlignmentLabels())
         let autoHide = SettingsBindings.choiceRow behaviour "auto-hide-tabs"
+        let hideStyle = SettingsBindings.choiceRow behaviour "auto-hide-style"
         let showOnSwitch = SettingsUi.settingRowControl behaviour "show-tabs-on-switch" (SettingsBindings.settingToggle "showTabsOnSwitch")
-        SettingsUi.indentDependentRow showOnSwitch
-        // Index 0 is Never: nothing is hidden, so there is nothing to show.
-        let updateShowOnSwitch() = showOnSwitch.Collapsed <- autoHide.SelectedIndex = 0
-        updateShowOnSwitch()
-        autoHide.SelectedIndexChanged.Add(fun _ -> updateShowOnSwitch())
+        let hideOptions = [hideStyle.Parent :?> SettingsRow;showOnSwitch]
+        hideOptions |> List.iter SettingsUi.indentDependentRow
+        let updateHideOptions() = for row in hideOptions do row.Collapsed <- autoHide.SelectedIndex = 0
+        updateHideOptions()
+        autoHide.SelectedIndexChanged.Add(fun _ -> updateHideOptions())
+        SettingsBindings.choiceRow behaviour "hide-single-tab" |> ignore
         // After auto-hide, as the tab menu lists them.
         SettingsBindings.choiceRow behaviour "title-bar-drop" |> ignore
         let taskbar = SettingsUi.sectionCard table (tr Strings.General.taskbar)

@@ -247,6 +247,22 @@ let main() =
             let dialog = Application.OpenForms |> Seq.cast<Form> |> Seq.find(fun f -> f.Text=tr Strings.Updates.title)
             try
                 let toggle = dialog.Controls.Find("automatic-updates",true).[0] :?> SettingsToggle
+                let tools = toggle.Parent
+                let header = tools.Parent :?> TableLayoutPanel
+                let heading = header.GetControlFromPosition(0,0)
+                let manual = tools.Controls |> Seq.cast<Control> |> Seq.find(fun c -> c.Text=Strings.Updates.check.en)
+                let checkTools() =
+                    check (heading.Text=Strings.Updates.available.en && header.GetRow(tools)=0 &&
+                           tools.Left>=heading.Right && tools.Right=header.ClientSize.Width &&
+                           manual.Right<=tools.ClientSize.Width && toggle.Visible && manual.Visible)
+                          "English update controls did not fit beside the heading at the top right"
+                let originalSize = dialog.ClientSize
+                if originalSize.Width>=Dpi.scale 744 then
+                    checkTools()
+                    dialog.ClientSize <- Size(Dpi.scale 520,originalSize.Height)
+                    check (header.GetRow(tools)=2) "Narrow update dialog did not move the controls below the heading"
+                    dialog.ClientSize <- originalSize
+                    checkTools()
                 let initiallyOn = toggle.Checked && toggle.Visible
                 toggle.Checked <- false
                 switchWorked <- initiallyOn && not (unbox<bool>(Services.settings.getValue("automaticUpdates")))
@@ -318,7 +334,9 @@ let main() =
                 check (UpdateDialog.available()) "Re-enabling reminders did not restore the release notice"
                 reminders.Checked <- false
             finally dialog.Close())) |> ignore
-        (settingsForm.Controls.Find("version-link",true).[0] :?> Button).PerformClick()
+        Localization.setPreference "en"
+        try (settingsForm.Controls.Find("version-link",true).[0] :?> Button).PerformClick()
+        finally Localization.setPreference (Services.settings.getValue("language") :?> string)
         check switchWorked "The version footer did not open the enabled update switch or save its new value"
         check barWorked "The release notes did not replace the native track or hide the thumb for short text"
         check styledNotes "Release notes lost their bold label or themed link styling in the dialog"
