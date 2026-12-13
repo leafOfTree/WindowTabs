@@ -1552,6 +1552,23 @@ let main() =
                         onGroup(fun group -> group.tabActivate(Tab behind,false))
                         waitSplit()
                         check (onGroup(fun group -> group.lorder.list=moved && SplitView.paneOrder group.layout=[fourth;behind])) "The second split did not return"
+                        // A free tab is already selected when its drag starts. Restore both panes immediately.
+                        let free = handles.[4]
+                        onHelper(fun () -> forms.[4].Pinned <- false; forms.[4].Show())
+                        onGroup(fun group -> group.addWindow(free,false); group.tabActivate(Tab free,false))
+                        waitOperation()
+                        check (onGroup(fun group -> group.topWindow=free && group.splitLayout.IsNone)) "The free tab did not cover the splits"
+                        onGroup(fun group ->
+                            let monitor = decoratorOf group :?> ITabStripMonitor
+                            monitor.tabClick(MouseLeft,Tab free,TabBackground,MouseDown,group.ts.tabLocation(Tab free),Keys.None)
+                            let target = decoratorOf group :?> IDragDropTarget
+                            check (target.dragEnter (dragOf group free) (Pt(10,10))) "The free tab could not start a drag"
+                            target.dragExit()
+                            check (group.splitLayout |> Option.exists(fun s -> SplitView.windows s=[fourth;behind]))
+                                  "Dragging the selected tab out exposed just one window of the previous split"
+                            target.dragEnd())
+                        waitSplit()
+                        onHelper(fun () -> forms.[4].Hide(); forms.[4].Pinned <- true; forms.[4].Bounds <- Rectangle(-20000,-20000,640,480))
                         onGroup(fun group ->
                             group.tabActivate(Tab fourth,false)
                             let monitor = decoratorOf group :?> ITabStripMonitor

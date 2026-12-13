@@ -1469,6 +1469,7 @@ type TabStripDecorator(group:WindowGroup) as this =
                         group.releaseDrag(hwnd,false)
                         // The tab behind shows where it is, in the group's place in the order: chosen,
                         // it brought the group up over the one the tab was carried to.
+                        let wasTop = group.topWindow=hwnd
                         let wasPane = group.layoutFor hwnd<>GroupLayout.Single
                         group.removeDraggedWindow(hwnd)
                         window.hideOffScreen(None)
@@ -1477,7 +1478,13 @@ type TabStripDecorator(group:WindowGroup) as this =
                         if not wasPane && dragSource=Some hwnd then
                             match group.layout,dragParked with
                             | Parked s,Some previous when s.tree=previous.tree -> group.execute FocusOther
-                            | Parked _,None -> group.showTabBefore hwnd
+                            | Parked _,None when wasTop ->
+                                group.showTabBefore hwnd
+                                // Without a recorded predecessor, stacking can expose any pane.
+                                // Return to the most recently parked split instead of showing one pane alone.
+                                match group.layout,group.layoutFor group.topWindow with
+                                | Parked _,Parked _ -> group.execute FocusOther
+                                | _ -> ()
                             | _ -> ()
                         dragParked <- None
                         joinedByDrag <- false
