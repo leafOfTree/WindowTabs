@@ -488,6 +488,7 @@ type TabDisplayInfo = {
     textBrush: Brush
     icon: Icon
     /// The tab's pane in a split view; the pair gets a button where the two tabs meet.
+    splitOwner: System.IntPtr
     splitTrail: (SplitAxis * Side) list option
     isPinned: bool
     /// "ActiveAndHover", "Active" or "Never", as the setting says.
@@ -1549,7 +1550,7 @@ type TabStripSprite<'id> when 'id : equality = {
                     Seq.zip (this.tabs.find first).splitTrail.Value (this.tabs.find second).splitTrail.Value
                     |> Seq.tryFind(fun (a,b) -> a<>b) |> Option.map(fst >> fst)
                 match parting with
-                | Some axis when List.findIndex ((=) second) order = List.findIndex ((=) first) order + 1 ->
+                | Some axis when (this.tabs.find first).splitOwner=(this.tabs.find second).splitOwner && List.findIndex ((=) second) order = List.findIndex ((=) first) order + 1 ->
                     let location = this.tabLocation first
                     let tab = this.tabSpriteOf first
                     let hover = this.hover |> Option.exists(fun (id,part) -> id=second && part=TabSplit)

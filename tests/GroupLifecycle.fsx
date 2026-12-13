@@ -1708,7 +1708,7 @@ let main() =
                             let tab = group.ts.rowTab carried.tab
                             tab.location.add(carried.offsetIn tab.size).distance(pointer)<=3.0))
                     let infos = onGroup dragSource (fun g -> [for h in [a;b] -> Tab h,g.ts.tabInfo(Tab h)])
-                    let batch = {source=dragSource.hwnd; grabbed=carried; members=[a;b]; infos=infos}
+                    let batch = {split=None; source=dragSource.hwnd; grabbed=carried; members=[a;b]; infos=infos}
                     let hasPaint (strip:TabStrip) =
                         let image,_ = strip.rowImage()
                         use bitmap = image.bitmap

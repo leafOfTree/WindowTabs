@@ -306,6 +306,14 @@ let main() =
     check (SplitView.emptyToClose half=None) "Esc found an empty pane where there is none"
 
     // What the windows remember of a split, and the layout they rebuild together.
+    let layouts = [Split nested;Parked(pair (Occupied (IntPtr 501)) (Occupied (IntPtr 502)) Stacked First)]
+    let snapshot = SplitPersistence.entriesFor layouts
+    check (SplitPersistence.rebuildAll (List.rev snapshot)=layouts) "Independent splits merged after a restart"
+    check (SplitPersistence.rebuildAll (List.tail (List.rev snapshot))=[Split nested]) "A missing pane damaged the other split"
+    let workspace : SavedSplit =
+        {parked=false;frame=Rect(Pt(30,40),Sz(1000,700));panes=snapshot |> List.map(fun (h,p) -> h.ToInt32(),p)}
+    let restored = WorkspaceData.writeSplit workspace |> WorkspaceData.split
+    check (restored=workspace) "Workspace serialization lost a split or its order"
     let remembered = SplitPersistence.entries (Split nested)
     check ((remembered |> List.map fst)=[a;b;c]) "Not every pane window remembers its place"
     let placeOf hwnd = remembered |> List.find(fun (h,_) -> h=hwnd) |> snd
@@ -351,17 +359,20 @@ let main() =
         tabNormalBgColor=Color.FromArgb(204,204,204); tabActiveBgColor=Color.White
         tabHighlightBgColor=Color.FromArgb(228,228,228); tabBorderColor=Color.FromArgb(168,168,168) }
     use font = new Font("Segoe UI",9.0f)
-    let strip sides : TabStripSprite<int> =
+    let makeStrip owner sides : TabStripSprite<int> =
         { tabs=Map2(List2([1..3] |> List.map(fun id -> id, {
               tint=None; colorStyle="Stripe"; numberBadge=None; bgColor=None; text=sprintf "Window %d" id; icon=SystemIcons.Application
-              textFont=font; textBrush=Brushes.Black; splitTrail=Map.tryFind id sides; isPinned=false; activeIndicator="Off"; closeButton="ActiveAndHover" })))
+              textFont=font; textBrush=Brushes.Black; splitOwner=owner id; splitTrail=Map.tryFind id sides; isPinned=false; activeIndicator="Off"; closeButton="ActiveAndHover" })))
           lorder=List2([1;2;3]); zorder=List2([1;2;3]); size=Sz(630,Dpi.scale 28)
           slide=None; direction=TabUp; alignment=TabLeft; onlyIcons=false
           transparent=true; held=None; position=None; rowSlide=None; showAddButton=false; reserveAddButton=false; buttonScreen=None; windowRight=None; centerShift=0.0; blocked=[]; dock=TabDockTop; scrollOffset=0; scrollExpansion=0.0f; appearance=appearance; hover=None; captured=None }
+    let strip = makeStrip (fun _ -> IntPtr.Zero)
     let paired = strip (Map.ofList [1,[SideBySide,First];2,[SideBySide,Second]])
     let seam = paired.tabLocation 2
     // Near the bottom edge, where the button sits clear of the icons; the middle of the seam stays the tabs'.
     let low = Pt(seam.x,Dpi.scale 28-Dpi.scale 5)
+    let separate = makeStrip (fun id -> IntPtr(int id)) (Map.ofList [1,[SideBySide,Second];2,[SideBySide,First]])
+    check (separate.tryHit low |> Option.forall(fun (_,part) -> part<>TabSplit)) "A seam joined two independent splits"
     let middle = Pt(seam.x,Dpi.scale 28/2-Dpi.scale 4)
     check (paired.tryHit low=Some(2,TabSplit)) "The seam between a split's tabs is not its button"
     check (paired.tryHit middle |> Option.forall(fun (_,part) -> part<>TabSplit)) "The split button covers the middle of the tabs"

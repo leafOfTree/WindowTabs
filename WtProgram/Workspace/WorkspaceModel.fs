@@ -669,12 +669,12 @@ type WorkspaceModel() as this =
                                 windows |> List.tryFindIndex(fun item -> obj.ReferenceEquals(item,saved)) |> Option.map(fun index -> index,hwnd))
                             |> Map.ofList
                         let panes = split.panes |> List.choose(fun (index,pane) -> byIndex.TryFind index |> Option.map(fun hwnd -> hwnd,pane))
-                        match SplitPersistence.rebuild panes with
-                        | GroupLayout.Single -> ()
-                        | layout ->
+                        match SplitPersistence.rebuildAll panes with
+                        | [] -> ()
+                        | layouts ->
                             let frame = WorkspaceData.fitRect (Mon.all.map(fun mon -> mon.workRect).list) split.frame
                             let info = group :?> GroupInfo
-                            info.invokeGroup(fun () -> info.group.restoreLayout(layout,frame))
+                            info.invokeGroup(fun () -> info.group.restoreLayouts(layouts,frame))
                     | _ -> ()))
         let pending =
             saved.list |> List.collect(fun (groupInfo,windows) ->

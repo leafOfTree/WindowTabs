@@ -1198,7 +1198,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                 // Rows by their first tab's name, and the loose windows by name: an order that
                 // holds from one opening to the next, where the window search's would shuffle them.
                 let byName (name:'a -> string) (a:'a) (b:'a) = String.Compare(name a,name b,StringComparison.CurrentCultureIgnoreCase)
-                let captured = Dictionary<IntPtr,GroupLayout * Rect>()
+                let captured = Dictionary<IntPtr,GroupLayout list * Rect>()
                 // The tabs as the strip orders them: the group's windows alone are in no order of its own.
                 let orders = Dictionary<IntPtr,IntPtr list>()
                 let remaining = ref groups.Length
@@ -1212,12 +1212,14 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                                     | true,order -> (order |> List.filter(fun each -> List.contains each live))@(live |> List.filter(fun each -> not(List.contains each order)))
                                     | _ -> live
                                 let active = activeOf info
-                                let layout,frame =
+                                let layouts,frame =
                                     match captured.TryGetValue info.hwnd with
                                     | true,(layout,frame) -> layout,frame
-                                    | _ -> GroupLayout.Single,os.windowFromHwnd(active).visibleBounds
+                                    | _ -> [],os.windowFromHwnd(active).visibleBounds
+                                let layout = List.tryHead layouts |> Option.defaultValue GroupLayout.Single
+                                let row = GroupDraft.ofGroup info.hwnd members (members |> List.filter PinnedTabs.contains |> set) layout
                                 {GroupEditorRow.group=Some info.hwnd; frame=frame; active=active},
-                                GroupDraft.ofGroup info.hwnd members (members |> List.filter PinnedTabs.contains |> set) layout)
+                                GroupDraft.normalize {row with others=layouts |> List.skip (min 1 layouts.Length) |> List.choose SplitView.layoutOf})
                             |> List.sortWith(byName (fun (_,g:GroupDraft) -> nameOf (List.head g.tabs)))
                         let loose = loose |> List.sortWith(byName nameOf)
                         let drafts = rows |> List.map snd
@@ -1249,7 +1251,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                          | Some(_,order,split) ->
                              orders.[info.hwnd] <- order
                              (match split with
-                              | Some(_,frame,panes) -> captured.[info.hwnd] <- (SplitPersistence.rebuild panes,frame)
+                              | Some(_,frame,panes) -> captured.[info.hwnd] <- (SplitPersistence.rebuildAll panes,frame)
                               | None -> ())
                          | None -> ())
                         remaining.Value <- remaining.Value-1
@@ -2119,7 +2121,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                     let members = batch.members |> List.filter(fun h -> WinUserApi.IsWindow h && source.windows.contains((=) h))
                     if not members.IsEmpty then
                         let strip,order = match target with Some(h,order) -> Some h,order | None -> None,members
-                        let step = {group=strip; tabs=order; joining=(if strip=Some batch.source then [] else members); reorder=true; layout=None}
+                        let step = {group=strip; tabs=order; joining=(if strip=Some batch.source then [] else members); reorder=true; parkedLayouts=None; layout=(if strip=Some batch.source then None else batch.split |> Option.map Split)}
                         GroupEditorApply.run {groups=[step]; detached=[]; closing=[]} (fun outcome ->
                             let (Tab grabbed) = batch.grabbed.tab
                             if strip.IsNone && not(List.contains grabbed outcome.skipped) then

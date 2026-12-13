@@ -230,6 +230,7 @@ module WindowTabLayout =
 /// Properties hold a pointer-sized value, so the place is spread over a few, each within 31
 /// bits for a 32-bit process: the path with its flags, a ratio per split above, and the frame.
 module WindowSplitLayout =
+    let private splitKey = "WindowTabs.Split.Id.v1"
     let private paneKey = "WindowTabs.Split.Pane.v1"
     let private ratioKey depth = sprintf "WindowTabs.Split.Ratio.v1.%d" depth
     let private frameKeys = ["WindowTabs.Split.Frame.v1.X";"WindowTabs.Split.Frame.v1.Y";"WindowTabs.Split.Frame.v1.W";"WindowTabs.Split.Frame.v1.H"]
@@ -245,6 +246,7 @@ module WindowSplitLayout =
                     ((if axis=Stacked then 1 else 0) ||| (if side=Second then 2 else 0)) <<< (4+2*depth))
                 |> List.fold (|||) 0
             let flags = (if pane.focused then 1<<<28 else 0) ||| (if pane.parked then 1<<<29 else 0)
+            WinUserApi.SetProp(hwnd,splitKey,IntPtr(pane.splitId+1)) |> ignore
             WinUserApi.SetProp(hwnd,paneKey,IntPtr(marker ||| pane.levels.Length ||| levels ||| flags)) |> ignore
             pane.ratios |> List.iteri(fun depth ratio ->
                 WinUserApi.SetProp(hwnd,ratioKey depth,IntPtr(marker ||| int(Math.Round(ratio*10000.0)))) |> ignore)
@@ -252,6 +254,7 @@ module WindowSplitLayout =
                 WinUserApi.SetProp(hwnd,key,IntPtr(v+offset)) |> ignore
     let clear hwnd =
         if WinUserApi.IsWindow hwnd && value hwnd paneKey &&& marker <> 0 then
+            WinUserApi.RemoveProp(hwnd,splitKey) |> ignore
             WinUserApi.RemoveProp(hwnd,paneKey) |> ignore
             for depth in 0..maxDepth-1 do WinUserApi.RemoveProp(hwnd,ratioKey depth) |> ignore
             for key in frameKeys do WinUserApi.RemoveProp(hwnd,key) |> ignore
@@ -270,7 +273,7 @@ module WindowSplitLayout =
                     if stored &&& marker = 0 then 0.5 else float(stored &&& 0xFFFF)/10000.0]
             match frameKeys |> List.map(fun key -> value hwnd key-offset) with
             | [x;y;w;h] when w>0 && h>0 && depth<=maxDepth ->
-                Some({levels=levels;ratios=ratios;focused=(packed &&& (1<<<28))<>0;parked=(packed &&& (1<<<29))<>0},Rect(Pt(x,y),Sz(w,h)))
+                Some({splitId=max 0 (value hwnd splitKey-1);levels=levels;ratios=ratios;focused=(packed &&& (1<<<28))<>0;parked=(packed &&& (1<<<29))<>0},Rect(Pt(x,y),Sz(w,h)))
             | _ -> None
 
 /// Where a tab dragged out onto the desktop puts its window. Sizes are of the visible frame.
@@ -668,6 +671,26 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     let placement = Cell.create(None:Option<Rect * OSWindowPlacement * Rect>)
     let placementOwner = obj()
     let mutable groupLayout : GroupLayout = GroupLayout.Single
+    // Only the visible (or most recently parked) split drives native placement.
+    let mutable otherSplits : SplitLayout list = []
+    let allLayouts() =
+        match groupLayout with
+        | GroupLayout.Single -> []
+        | layout -> layout :: List.map Parked otherSplits
+    let findLayout hwnd =
+        allLayouts() |> List.tryFind(fun layout ->
+            SplitView.layoutOf layout |> Option.exists(SplitView.contains hwnd))
+        |> Option.defaultValue GroupLayout.Single
+    let activation hwnd =
+        match findLayout hwnd with
+        | Parked s -> SplitView.onActivated hwnd (Parked s)
+        | _ -> SplitView.onActivated hwnd groupLayout
+    let promote next =
+        match next,otherSplits with
+        | GroupLayout.Single,head::tail ->
+            otherSplits <- tail
+            Parked head
+        | _ -> next
     /// The frame before the split filled the work area, for the toggle back.
     let mutable splitRestore : Rect option = None
     /// The split came from what the windows remembered before a restart: their places are left
@@ -1330,6 +1353,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         let print() =
             try StartupTrace.measure "preview.print" (fun () -> Img(Win32Helper.PrintWindow(hwnd)))
             with _ -> Img(Sz(1, 1))
+        let layout = findLayout hwnd
         let capture = captures.bind hwnd
         let preview notify =
             let minimized = window.isMinimized
@@ -1338,7 +1362,8 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         {
             text = this.tabName hwnd
             isRenamed = this.isRenamed hwnd
-            splitTrail = SplitView.trail hwnd groupLayout
+            splitOwner = layout |> SplitView.paneOrder |> List.tryHead |> Option.defaultValue IntPtr.Zero
+            splitTrail = SplitView.trail hwnd layout
             isPinned = PinnedTabs.contains hwnd
             iconSmall = tabIconCache.get(hwnd,Services.program.getTabIcon hwnd,small)
             iconBig = big
@@ -1388,7 +1413,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         if isNew then this.refreshTabColor(hwnd)
         let info = this.getTabInfo(hwnd)
         let previous = this.ts.tabInfo(Tab(hwnd))
-        if isNew || info.text <> previous.text || info.isRenamed <> previous.isRenamed || info.splitTrail <> previous.splitTrail || info.isPinned <> previous.isPinned ||
+        if isNew || info.text <> previous.text || info.isRenamed <> previous.isRenamed || info.splitOwner <> previous.splitOwner || info.splitTrail <> previous.splitTrail || info.isPinned <> previous.isPinned ||
            not(obj.ReferenceEquals(info.iconSmall,previous.iconSmall)) ||
            not(obj.ReferenceEquals(info.iconBig,previous.iconBig)) then
             this.ts.setTabInfo(Tab(hwnd),info)
@@ -1734,6 +1759,8 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     member this.placementBounds : Rect = placement.value.map(fun(bounds,_,_) -> bounds).def(Rect())
 
     member _.layout = groupLayout
+    member _.layouts = allLayouts()
+    member _.layoutFor hwnd = findLayout hwnd
     /// Commands also check availability on the desktop thread, before dispatch to this group.
     member _.canChangeWindowBehavior = System.Threading.Volatile.Read(&groupLayout)=GroupLayout.Single
     member _.hasSplitView = match System.Threading.Volatile.Read(&groupLayout) with Split _ | Parked _ -> true | Single -> false
@@ -1985,12 +2012,12 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     /// first, the window needs no empty pane to wait in.
     member this.placeBeside(beside:IntPtr, chosen:IntPtr, axis:SplitAxis, side:Side) =
         if this.windows.contains beside && chosen<>beside && WinUserApi.IsWindow chosen && not isDestroyed.value then
+            if this.topWindow<>beside && not (this.splitLayout |> Option.exists (SplitView.contains beside)) then
+                this.tabActivate(Tab beside,false)
             let path =
                 match groupLayout with
                 | Split s -> SplitView.pathOf beside s |> Option.defaultValue []
                 | _ -> []
-            // Beside the tab asked for: with no split, it is the one shown, which the drop pairs with.
-            if not this.isSplit && this.topWindow<>beside then this.tabActivate(Tab beside,false)
             let drop = SplitAt(path,axis,side)
             if this.windows.contains chosen then this.dropTab(chosen,drop,beside)
             else Services.desktop.adoptBeside(this.ts.hwnd,chosen,drop,beside)
@@ -2000,7 +2027,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     /// the strip's order already says which window. None for a tab with no other tab to take.
     member this.splitPartner(tab:IntPtr) =
         if isDestroyed.value || this.isEmpty then None else
-        let inPane hwnd = match groupLayout with Split s -> (SplitView.pathOf hwnd s).IsSome | _ -> false
+        let inPane hwnd = findLayout hwnd<>GroupLayout.Single
         let order = this.lorder.list |> List.filter WinUserApi.IsWindow
         match List.tryFindIndex ((=) tab) order with
         | Some index ->
@@ -2049,13 +2076,23 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     member _.emptyPaneChanged = emptyPaneChangedEvent.Publish
 
     /// Badges follow the layout, and the panes' tabs stay next to each other in its order.
-    member private this.refreshLayoutTabs() =
+    member private this.arrangeSplits(anchor:IntPtr option) =
+        let order =
+            (this.lorder.list,allLayouts()) ||> List.fold(fun order layout ->
+                let panes = SplitView.paneOrder layout |> List.filter(fun h -> List.contains h order)
+                let memberOf h = List.contains h panes
+                let first = anchor |> Option.filter memberOf |> Option.orElseWith(fun () -> List.tryFind memberOf order)
+                match first with
+                | None -> order
+                | Some at ->
+                    let before = order |> List.takeWhile ((<>) at) |> List.filter(memberOf >> not)
+                    let rest = order |> List.skipWhile ((<>) at) |> List.filter(memberOf >> not)
+                    before @ panes @ rest)
+        order |> List.iteri(fun i h -> if this.lorder.list.[i]<>h then this.ts.moveTab(Tab h,i))
+
+    member private this.refreshLayoutTabs(?anchor:IntPtr) =
         this.windows.items.iter this.setTabInfo
-        for first,second in SplitView.paneOrder groupLayout |> List.pairwise do
-            let order = this.lorder.list
-            match List.tryFindIndex ((=) first) order,List.tryFindIndex ((=) second) order with
-            | Some a,Some b when b<>a+1 -> this.ts.moveTab(Tab(second),(if b<a then a else a+1))
-            | _ -> ()
+        this.arrangeSplits(anchor)
         this.updateSplitChrome()
         layoutChangedEvent.Trigger()
 
@@ -2285,10 +2322,19 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             reconcilePlacementState <- true)
 
     /// Moves to a layout and places the windows for it.
-    member private this.setLayout(next:GroupLayout, ?focus:IntPtr) =
+    member private this.setLayout(next:GroupLayout, ?focus:IntPtr, ?retain:bool, ?anchor:IntPtr) =
         let before = groupLayout
+        let next = promote next
         if next<>before then
             this.windows.items.iter IndependentWindowParking.restore
+            let switching = defaultArg retain false
+            let members = SplitView.paneOrder next |> Set.ofList
+            let parked =
+                if switching then allLayouts() |> List.choose SplitView.layoutOf
+                else otherSplits
+            otherSplits <- parked |> List.choose(fun s ->
+                if SplitView.windows s |> List.forall members.Contains then None
+                else SplitView.prune (members.Contains >> not) (Parked s) |> SplitView.layoutOf)
             groupLayout <- next
             // Out of the split, the images of its start go at once: left until their wait ran
             // out, they stayed over the group, topmost, in the way of what came next. Those
@@ -2318,7 +2364,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             | _ -> ()
             match before,next with
             | Split s,GroupLayout.Single -> this.collapseTo(focus |> Option.orElse(SplitView.focusedWindow s))
-            | Split _,Parked _ -> this.collapseTo(focus)
+            | Split s,Parked _ -> this.collapseTo(focus |> Option.orElse(SplitView.focusedWindow s))
             // Only the focus moved between the panes: nothing needs placing, and placing every
             // window again at each switch was work for nothing.
             | Split a,Split b when {a with focused=b.focused}=b ->
@@ -2336,11 +2382,11 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             | (Split a | Parked a),(Split b | Parked b) when SplitTree.sameShape (SplitView.root a) (SplitView.root b) ->
                 this.updateSplitChrome()
                 layoutChangedEvent.Trigger()
-            | _ -> this.refreshLayoutTabs()
+            | _ -> this.refreshLayoutTabs(?anchor=anchor)
             this.saveSplitProps()
 
     /// Runs a command for the window on top, or for `current` when the caller knows better.
-    member this.execute(command:SplitCommand, ?current:IntPtr, ?keepFrame:bool) = this.withUpdate(fun () ->
+    member this.execute(command:SplitCommand, ?current:IntPtr, ?keepFrame:bool, ?parkedLayouts:SplitLayout list) = this.withUpdate(fun () ->
         if not this.isEmpty && not isDestroyed.value then
             // A command is the user's: the layout is theirs now, not the restart's.
             splitFromProps <- false
@@ -2359,12 +2405,6 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                 let fitsAll (tree:SplitTree) =
                     SplitGeometry.fits this.splitGap (Dpi.scale SplitMetrics.minPane) frame tree &&
                     SplitGeometry.fitsPanes this.splitGap least frame tree
-                // A layout from the editor may name a window gone meanwhile: members keep their panes.
-                let command =
-                    match command with
-                    | ReplaceLayout(Some s) ->
-                        ReplaceLayout(match SplitView.prune this.windows.contains (Split s) with Split pruned -> Some pruned | _ -> None)
-                    | other -> other
                 let next =
                     match SplitView.apply current command groupLayout with
                     | Split s -> Split {s with tree=SplitGeometry.fitToPanes this.splitGap least frame s.tree}
@@ -2380,7 +2420,22 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                     (match command with EndSplit _ | ReplaceLayout None -> splitRestore <- None | _ -> ())
                     // A divider dragged is already where the user put it.
                     (match command with SetRatio _ -> () | _ -> this.beginTransition(groupLayout,next,current,?focus=keep))
-                    this.setLayout(next,?focus=keep)
+                    let creating =
+                        match groupLayout,command with
+                        | (GroupLayout.Single | Parked _),(DropInto _ | SplitWith _ | NewEmptyPane _) -> true
+                        | _ -> false
+                    let incoming =
+                        match command,groupLayout with
+                        | ReplaceLayout(Some s),(Split previous | Parked previous) ->
+                            SplitView.windows s |> List.forall(fun h -> not(SplitView.contains h previous))
+                        | _ -> false
+                    parkedLayouts |> Option.iter(fun saved ->
+                        otherSplits <- saved |> List.choose(fun s -> SplitView.prune this.windows.contains (Parked s) |> SplitView.layoutOf))
+                    if parkedLayouts.IsSome && next=groupLayout then
+                        this.refreshLayoutTabs()
+                        this.saveSplitProps()
+                    else
+                        this.setLayout(next,?focus=keep,retain=(creating || (incoming && parkedLayouts.IsNone)),?anchor=(if creating then Some current else None))
                     let activate hwnd =
                         if hwnd<>this.os.foreground.hwnd && this.windows.contains hwnd then this.tabActivate(Tab(hwnd),false)
                     match next with
@@ -2449,6 +2504,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             | SetTabOrder wanted ->
                 StripOrder.arrange PinnedTabs.contains this.lorder.list wanted
                 |> List.iteri(fun index hwnd -> if this.lorder.list.[index]<>hwnd then this.ts.moveTab(Tab(hwnd),index))
+                this.arrangeSplits(None)
             | ToggleGroupTopmost -> this.alwaysOnTop <- not topmostChosen
             | ToggleIconsOnly -> this.isIconOnly <- not this.isIconOnly
             | ToggleKeepWindowSizes -> if this.canChangeWindowBehavior then this.keepWindowSizes <- not this.keepWindowSizes
@@ -2465,10 +2521,10 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     /// no steps, up before the window is activated where the click comes through `tabActivate`.
     member private this.onActivated(hwnd) =
         if this.windows.contains hwnd then
-            let next = SplitView.onActivated hwnd groupLayout
+            let next = activation hwnd
             if next<>groupLayout && not coverAhead then this.beginTransition(groupLayout,next,hwnd,focus=hwnd,durationMs=SplitTransition.ClickMs)
             coverAhead <- false
-            this.setLayout(next,focus=hwnd)
+            this.setLayout(next,focus=hwnd,retain=(next<>groupLayout && List.exists (SplitView.contains hwnd) otherSplits))
 
     /// Losing a pane window: its neighbour takes its room, and the last other pane fills the frame.
     member private this.onRemoved(hwnd) =
@@ -2486,9 +2542,16 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                     |> Option.orElse(this.lorder.list |> List.tryFind(fun window -> window<>hwnd && isOpen window))
                 this.beginTransition(groupLayout,GroupLayout.Single,this.topWindow,?focus=survivor,gone=hwnd)
                 this.setLayout(GroupLayout.Single,?focus=survivor)
+                // A drop can arrive before the placement worker raises the surviving pane.
+                survivor |> Option.iter(fun h -> this.setZorder(zorderCell.value.where((<>) h).prepend h))
         | Parked s when SplitView.contains hwnd s ->
-            groupLayout <- SplitView.onRemoved hwnd groupLayout
+            groupLayout <- promote (SplitView.onRemoved hwnd groupLayout)
             this.refreshLayoutTabs()
+            this.saveSplitProps()
+        | _ when List.exists (SplitView.contains hwnd) otherSplits ->
+            otherSplits <- otherSplits |> List.choose(fun s -> SplitView.onRemoved hwnd (Parked s) |> SplitView.layoutOf)
+            this.refreshLayoutTabs()
+            this.saveSplitProps()
         | _ -> ()
 
     /// The split fills the work area, or goes back to the frame it had.
@@ -2538,7 +2601,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
 
     /// A pane went where the layout cannot follow: the group keeps that window's own frame.
     member private this.leaveSplitNative(hwnd) =
-        groupLayout <- GroupLayout.Single
+        groupLayout <- promote GroupLayout.Single
         splitMove <- None
         liveResize <- false
         splitPending <- false
@@ -2547,6 +2610,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         this.windows.items.iter(fun window -> FollowerPlacement.queue.cancel(placementOwner,window))
         this.setZorder(zorderCell.value.where((<>) hwnd).prepend hwnd)
         this.refreshLayoutTabs()
+        this.saveSplitProps()
         this.saveTopWindowPlacement()
         this.adjustChildWindows()
 
@@ -2556,7 +2620,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     member private this.saveSplitProps() =
         if not(splitFromProps && splitRestoreClock.ElapsedMilliseconds<5000L) then
             splitFromProps <- false
-            let entries = SplitPersistence.entries groupLayout
+            let entries = SplitPersistence.entriesFor (allLayouts())
             let frame = this.layoutFrame
             for hwnd,pane in entries do WindowSplitLayout.save hwnd pane frame
             let saved = entries |> List.map fst |> Set.ofList
@@ -2571,25 +2635,28 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             let saved =
                 this.windows.items.list |> List.choose(fun member' ->
                     WindowSplitLayout.read member' |> Option.filter(fun (_,at) -> at=frame) |> Option.map(fun (pane,_) -> member',pane))
-            match SplitPersistence.rebuild saved with
-            | GroupLayout.Single -> ()
-            | layout ->
+            match SplitPersistence.rebuildAll saved with
+            | [] -> ()
+            | restored ->
                 splitFromProps <- true
                 splitRestoreClock.Restart()
-                this.restoreLayout(layout,frame)
+                this.restoreLayouts(restored,frame)
         | _ -> ()
 
     /// The split as a workspace keeps it: parked or shown, its frame, and each pane window's place.
     member this.savedSplit =
         match groupLayout with
         | GroupLayout.Single -> None
-        | Split _ | Parked _ -> Some((match groupLayout with Parked _ -> true | _ -> false),this.layoutFrame,SplitPersistence.entries groupLayout)
+        | Split _ | Parked _ -> Some((match groupLayout with Parked _ -> true | _ -> false),this.layoutFrame,SplitPersistence.entriesFor (allLayouts()))
 
     /// A rebuilt group takes over the old one's layout once its members have arrived.
-    member this.restoreLayout(next:GroupLayout, frame:Rect) = this.withUpdate(fun () ->
-        match SplitView.prune this.windows.contains next with
-        | GroupLayout.Single -> ()
-        | pruned ->
+    member this.restoreLayout(next:GroupLayout, frame:Rect) = this.restoreLayouts([next],frame)
+
+    member this.restoreLayouts(saved:GroupLayout list, frame:Rect) = this.withUpdate(fun () ->
+        match saved |> List.map (SplitView.prune this.windows.contains) |> List.filter ((<>) GroupLayout.Single) with
+        | [] -> ()
+        | pruned::rest ->
+            otherSplits <- rest |> List.choose SplitView.layoutOf
             if not frame.isEmpty then this.setFrame frame
             groupLayout <- pruned
             (match pruned with Split _ -> this.applyLayout() | _ -> ())
@@ -3447,7 +3514,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         // showed at the group's size over the tab shown for a frame, and a tab clicked over the
         // panes rose pane-sized among them, before the layout followed.
         if this.windows.contains(hwnd) then
-            let next = SplitView.onActivated hwnd groupLayout
+            let next = activation hwnd
             if next<>groupLayout then
                 this.beginTransition(groupLayout,next,hwnd,focus=hwnd,durationMs=SplitTransition.ClickMs)
                 coverAhead <- true
@@ -3519,8 +3586,8 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     /// dragging it out of the group would; another tab dropped among them goes after them. Parted,
     /// they still made a split, with nothing in the strip to show it.
     member this.onTabsReordered(moved:IntPtr) =
-        match SplitView.layoutOf groupLayout with
-        | Some s ->
+        for layout in allLayouts() do
+            let s = (SplitView.layoutOf layout).Value
             let order = this.lorder.list
             let panes = SplitView.windows s |> List.filter(fun hwnd -> List.contains hwnd order)
             let indexOf hwnd = List.findIndex ((=) hwnd) order
@@ -3530,18 +3597,19 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                 | indices -> List.max indices-List.min indices+1=indices.Length
             if not (together panes) then
                 if List.contains moved panes then
-                    SplitView.pathOf moved s |> Option.iter(fun path -> this.execute(ClosePane(Some path)))
+                    if layout=groupLayout then
+                        SplitView.pathOf moved s |> Option.iter(fun path -> this.execute(ClosePane(Some path)))
+                    else this.onRemoved moved
                 else
                     // After the last of the panes' tabs: taken out first, it sat before that one.
                     let last = panes |> List.map indexOf |> List.max
                     this.ts.moveTab(Tab moved,last)
-            this.onPaneTabsReordered()
-        | None -> ()
+            if together panes && List.contains moved panes then this.onPaneTabsReordered(moved)
 
     /// The pair's tabs dragged into the other order swap the panes to match. Kept as they were,
     /// the tabs were put back in pane order at the next click, undoing the drag.
-    member private this.onPaneTabsReordered() =
-        match SplitView.layoutOf groupLayout with
+    member private this.onPaneTabsReordered(moved) =
+        match SplitView.layoutOf (findLayout moved) with
         | Some s ->
             let order = this.lorder.list
             // A split of two pane windows whose tabs are the other way round.
@@ -3552,8 +3620,23 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                     | Some first,Some second when second<first -> Some path
                     | _ -> None
                 | _ -> None)
-            |> Option.iter(fun path -> this.execute(Swap(Some path)))
+            |> Option.iter(fun path -> this.executeForPane(moved,Swap(Some path)))
         | None -> ()
+
+    /// A parked seam belongs to its own layout, even when a different split is visible.
+    member this.executeForPane(hwnd,command) =
+        match findLayout hwnd with
+        | GroupLayout.Single -> ()
+        | Parked s as parked when parked<>groupLayout ->
+            match command with
+            | EndSplit _ ->
+                otherSplits <- List.filter ((<>) s) otherSplits
+                this.refreshLayoutTabs()
+                this.saveSplitProps()
+            | _ ->
+                this.tabActivate(Tab hwnd,false)
+                if command<>FocusOther then this.execute(command,current=hwnd)
+        | _ -> this.execute(command,current=hwnd)
 
     member x.exited = exitedEvent.Publish
     member this.bounds = boundsExport :> ICellOutput<_>
