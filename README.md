@@ -1,6 +1,4 @@
-<img src="docs/images/logo.svg" width="60" height="60" alt="WindowTabs icon" align="left"/>
-
-# WindowTabs
+# <sup><img src="docs/images/logo.svg" width="48" height="48" alt="" align="middle"></sup> WindowTabs
 
 Browser-style tabs for your desktop windows. Group windows from any apps and switch
 between them with a click or a shortcut.
