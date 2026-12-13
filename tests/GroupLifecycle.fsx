@@ -547,13 +547,15 @@ let main() =
                 |> Set.ofList)
             pumpUntil "Combining the group did not automatically register badges" combinedBadges
             pumpUntil "Native badge registration left duplicate buttons" (fun () -> not(hasBit first || hasBit second))
-            let title hwnd text = onGroup permissionProbe (fun group ->
-                let tab = Tab hwnd
-                group.ts.setTabInfo(tab,{group.ts.tabInfo tab with text=text}))
-            title first "[3 unread] A"
-            title second "(7 unread notifications) B"
+            // A title event must reach the dots before the slow taskbar fallback.
+            let title (form:Form) text =
+                form.Text <- text
+                let hwnd = form.Handle
+                onGroup permissionProbe (fun group -> group.main(hwnd,WinEvent.EVENT_OBJECT_NAMECHANGE))
+            title permissionFirst "[3 unread] A"
+            title permissionSecond "(7 unread notifications) B"
             pumpUntil "Simultaneous unread markers did not reach both tabs" (fun () -> unread()=set [Tab first;Tab second])
-            title second "B"
+            title permissionSecond "B"
             pumpUntil "Clearing one notification affected the wrong tab" (fun () -> unread()=Set.singleton(Tab first))
             // The shell flashes the button and owns its notification overlay.
             onGroup permissionProbe (fun group ->
@@ -581,6 +583,9 @@ let main() =
             onGroup permissionProbe (fun _ -> compatible <- false;permissionPlugin.onZorderChanged())
             check (hasBit first && isNull(Win32Helper.GetWindowAppId second) && (unread()).IsEmpty)
                   "Separating buttons did not restore the app style and clear the unread mark"
+            title permissionSecond "[1 unread] B"
+            check ((unread()).IsEmpty) "An inactive badge monitor kept reacting to title events"
+            title permissionSecond "B"
             check (Win32Helper.GetWindowAppId(first)="WindowTabs.Tests.Changed") "Separating buttons erased a replacement AppID"
             Win32Helper.ClearWindowAppId first
             check (permissionHandles |> List.forall(fun hwnd -> owner hwnd=IntPtr.Zero)) "Incompatible input queues retained taskbar proxy owners"
@@ -594,6 +599,9 @@ let main() =
             onGroup permissionProbe (fun _ -> compatible <- true;permissionPlugin.onZorderChanged())
             check (permissionHandles |> List.forall TaskbarProxies.ownsWindow) "Compatible input queues did not resume taskbar combining"
             pumpUntil "Recombining the group did not resume badges" combinedBadges
+            pumpUntil "Recombining did not restore existing unread markers" (fun () -> unread()=Set.singleton(Tab first))
+            title permissionFirst "A"
+            pumpUntil "A title clear waited for the periodic fallback" (fun () -> (unread()).IsEmpty)
             onGroup permissionProbe (fun group -> group.alwaysOnTop <- true)
             check (permissionHandles |> List.forall(fun hwnd -> GroupTopmost.marked hwnd && (OS().windowFromHwnd hwnd).isTopMost))
                   "Pinning a combined group missed a member"

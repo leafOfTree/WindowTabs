@@ -778,6 +778,10 @@ let main () =
             check (held.source=Some b && (guess held [b;a] [] (Some 7) None).source=Some b) "One direct marker suppressed another app's badge"
             let gap = guess first [a;b] [] (BadgeGuess.parse "") None
             check (gap.source=Some a && (guess gap [a;b] [] (Some 3) None).source=Some a) "A transient empty reading moved the dot"
+            for before,after in ["","3 unread";"3 unread","4 unread";"4 unread","";"7 unread","3 unread"] do
+                check (BadgeGuess.countChanged before after) "An overlay change did not wake the reader"
+            for before,after in ["","";"3 unread","3 unread";"3 unread","3 unread messages";"Ready","Attention requested"] do
+                check (not (BadgeGuess.countChanged before after)) "An unchanged count woke the reader"
             let cleared = guess second [a;b] [] (Some 0) None
             check (cleared.counts.IsEmpty && cleared.source=None) "A cleared button retained its overlay history"
             let c = Tab(IntPtr 3)

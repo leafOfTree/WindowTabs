@@ -237,6 +237,10 @@ type InputManagerPlugin(msgSet:Set2<Int32>) as this =
         // Moves, and other buttons' releases, are read only while a press is on its way to being a
         // gesture, or one given up still has a release to keep.
         let released = msg=WindowMessages.WM_LBUTTONUP || msg=WindowMessages.WM_MBUTTONUP || msg=WindowMessages.WM_XBUTTONUP
+        if nCode>=0 && (msg=WindowMessages.WM_MOUSEMOVE || button || released || msg=WindowMessages.WM_RBUTTONUP) then
+            match triggers with
+            | Some input -> input.pointerChanged()
+            | None -> ()
         if nCode>=0 && (msg=WindowMessages.WM_LBUTTONDOWN || msg=WindowMessages.WM_LBUTTONUP) then
             let data = unbox<MSLLHOOKSTRUCT>(Marshal.PtrToStructure(lParam,typeof<MSLLHOOKSTRUCT>))
             if msg=WindowMessages.WM_LBUTTONDOWN then BrowserTabDrag.buttonDown data.pt

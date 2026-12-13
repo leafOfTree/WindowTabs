@@ -3,7 +3,6 @@ namespace Bemo
 open System
 open System.Diagnostics.Eventing.Reader
 open System.Windows.Automation
-open System.Threading.Tasks
 
 /// The taskbar overlay belongs to the group. Only trust a window's own explicit unread count.
 module TabUnread =
@@ -56,37 +55,17 @@ module WindowUnread =
                 |> Seq.exists isRowMarker)
             |> Some
 
-    /// Limit simultaneous scans across groups without queuing work for closed windows.
     let private slots = new Threading.SemaphoreSlim(2)
 
-    /// UI Automation can block. Consume results only on the group's timer, one query at a time.
-    let poll hwnd pid =
-        let mutable pending : Task<bool option> option = None
-        let mutable last = false
-        let clock = Diagnostics.Stopwatch.StartNew()
-        let mutable started = -12000L
-        let mutable seen = 0L
-        fun active ->
-            let now = clock.ElapsedMilliseconds
-            match pending with
-            | Some request when request.IsCompleted ->
-                match request.Result with
-                | Some value when now-started<5000L ->
-                    last <- value
-                    seen <- now
-                | _ -> ()
-                pending <- None
-            | _ -> ()
-            if now-seen>=5000L then last <- false
-            let interval = if active || last then 1200L else 12000L
-            if pending.IsNone && now-started>=interval && slots.Wait(0) then
-                started <- now
-                pending <- Some(Task.Run<bool option>(fun () ->
-                    try
-                        try if Win32Helper.GetWindowProcessId(hwnd)=pid then scan hwnd else None
-                        with _ -> None
-                    finally slots.Release() |> ignore))
-            last
+    /// Only two providers may run at once. Waiting for a slot uses no worker thread.
+    let internal read hwnd pid (alive:unit -> bool) = async {
+        do! slots.WaitAsync() |> Async.AwaitTask
+        try
+            try
+                return if alive() && Win32Helper.GetWindowProcessId(hwnd)=pid then scan hwnd else None
+            with _ -> return None
+        finally slots.Release() |> ignore
+    }
 
 /// Inference is local to the lifetime of one native taskbar button.
 module BadgeGuess =
@@ -111,6 +90,11 @@ module BadgeGuess =
         else
             let m = unreadCount.Match(text.Trim())
             if m.Success then Some(Int32.Parse m.Groups.[1].Value) else None
+
+    /// Explorer also reports writes of the same value when releasing a proxy overlay.
+    let countChanged (before:obj) (after:obj) =
+        let number (value:obj) = match value with :? string as text -> parse text | _ -> None
+        not (Object.Equals(before,after)) && number before<>number after
 
     let unique (tabs:Set<Tab>) =
         if tabs.Count=1 then Some(Set.minElement tabs) else None
@@ -157,16 +141,15 @@ module BadgeGuess =
             | _ -> history
         {count=count;source=source;known=known;counts=counts;direct=direct;missed=missed}
 
-    let private readButton id =
+    let internal findButton id =
         let shell = WinUserApi.FindWindow("Shell_TrayWnd",IntPtr.Zero)
-        if shell=IntPtr.Zero then None
+        if shell=IntPtr.Zero then null
         else
             let root = AutomationElement.FromHandle shell
-            let button = root.FindFirst(TreeScope.Descendants,PropertyCondition(AutomationElement.AutomationIdProperty,"Appid: "+id))
-            if isNull button then None else parse button.Current.HelpText
+            root.FindFirst(TreeScope.Descendants,PropertyCondition(AutomationElement.AutomationIdProperty,"Appid: "+id))
 
     /// Match only registered IDs of group members, and only on a changed positive count.
-    let private recentToast (windows:(IntPtr*int) list) =
+    let internal recentToast (windows:(IntPtr*int) list) =
         try
             let ids =
                 windows |> List.choose(fun (hwnd,pid) ->
@@ -195,41 +178,3 @@ module BadgeGuess =
                         else read (remaining-1) found
                 read 8 Set.empty
         with _ -> None
-
-    /// Keep UI Automation and the optional metadata query off the group STA.
-    let create id windows =
-        let mutable state = initial
-        let mutable flashing = Set.empty
-        let mutable recent = None
-        let mutable pending : Task<int option * Tab option> option = None
-        let clock = Diagnostics.Stopwatch.StartNew()
-        let start previous =
-            pending <- Some(Task.Run<int option * Tab option>(fun () ->
-                try
-                    let number = readButton id
-                    let hint =
-                        match number with
-                        | Some value when value>0 && value<>previous -> recentToast windows
-                        | _ -> None
-                    number,hint
-                with _ -> None,None))
-        start 0
-        fun order explicit attention ->
-            let now = clock.ElapsedMilliseconds
-            let fresh = Set.difference attention flashing
-            if not fresh.IsEmpty then recent <- unique fresh |> Option.map(fun tab -> now,tab)
-            flashing <- attention
-            let reading,toast =
-                match pending with
-                | Some t when t.IsCompleted -> pending <- None; t.Result
-                | _ -> None,None
-            let hint =
-                match toast,recent with
-                | Some tab,_ -> Some tab
-                | _,Some(at,tab) when now-at<3000L -> Some tab
-                | _ -> None
-            let previous = state
-            state <- update state order explicit reading hint
-            if state.count<>previous.count then recent <- None
-            if pending.IsNone then start state.count
-            state.source,state.count>0

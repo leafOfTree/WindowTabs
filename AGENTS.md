@@ -57,6 +57,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "& ./tests/Run-Tests.ps1 
 
 ## Rules that are easy to break
 
+- **Background timers.** When adding, changing or removing recurring background work
+  or a polling fallback, update [the timer inventory](docs/background-timers.md) in
+  the same change. Include the reason, scope, interval and start and stop conditions.
 - **Threads.** The main STA owns settings, discovery and the group registry; each
   group runs its own STA. Cross-thread calls go through the `Dispatched*` adapters in
   `Shared/Services.fs`. Group threads may `Send` to the main thread, never the other

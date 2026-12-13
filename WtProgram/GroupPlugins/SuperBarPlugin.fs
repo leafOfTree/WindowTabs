@@ -234,16 +234,11 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool) as this =
         if next<>current then
             WinUserApi.SetWindowLong(hwnd,WindowLongFieldOffset.GWL_EXSTYLE,IntPtr(next)) |> ignore
         (style hwnd &&& appBit <> 0L) = enabled
-    // The proxy owns no overlay of its own. Releasing its empty slot asks Explorer
-    // to render the latest live member overlay, including a fallback after a clear.
-    let mutable refresh : System.Windows.Forms.Timer option = None
-    let mutable clearUnread = ignore : unit -> unit
+    let mutable badges : BadgeMonitor option = None
     let stopRefresh() =
         badgeMembers <- Set.empty
-        clearUnread()
-        clearUnread <- ignore
-        refresh |> Option.iter(fun timer -> timer.Stop(); timer.Dispose())
-        refresh <- None
+        badges |> Option.iter(fun monitor -> (monitor :> IDisposable).Dispose())
+        badges <- None
     let addTab hwnd =
         StartupTrace.measure "taskbar.proxy.add" (fun () -> taskbar.AddTab(hwnd))
     let registerTab(hwndTab) = 
@@ -501,51 +496,20 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool) as this =
                         if not(appWindow hwnd true) then invalidOp "Taskbar registration failed"
                         addTab hwnd
                 if sources.Count>0 then
-                    let readers =
-                        List.ofSeq sources.Keys |> List.map(fun hwnd ->
-                            let (pid,_),_ = sources.[hwnd]
-                            hwnd,pid,WindowUnread.poll hwnd pid)
-                    clearUnread <- fun () -> strip.setWindowUnread Set.empty
-                    let estimate = BadgeGuess.create appId (readers |> List.map(fun (hwnd,pid,_) -> hwnd,pid))
-                    let mutable active = false
-                    let updateUnread() =
-                        let live =
-                            readers |> List.filter(fun (hwnd,_,_) ->
-                                this.isNative hwnd && this.ownsApplication hwnd && strip.hasTabInfo(Tab hwnd))
-                        let tabs = live |> List.map(fun (hwnd,_,_) -> Tab hwnd) |> Set.ofList
-                        let order = strip.zorder.list |> List.filter tabs.Contains
-                        let titles = tabs |> Set.filter(fun tab ->
-                            let info = strip.tabInfo tab
-                            not info.isRenamed && TabUnread.prefixLength info.text>0)
-                        let attention = tabs |> Set.filter(fun tab -> (strip.attentionColor tab).IsSome)
-                        let detected =
-                            live |> List.choose(fun (hwnd,_,poll) ->
-                                if poll (active || attention.Contains(Tab hwnd)) then Some(Tab hwnd) else None)
-                            |> Set.ofList
-                        let direct = Set.union detected titles
-                        let guess,positive = estimate order direct attention
-                        active <- positive || not direct.IsEmpty || not attention.IsEmpty
-                        let guess =
-                            if positive && readers.Length=1 && tabs.Count=1 then Some(Set.minElement tabs)
-                            else guess
-                        strip.setWindowUnread (match guess with Some tab -> Set.add tab direct | None -> direct)
-                    let mutable settling = true
-                    let timer = new System.Windows.Forms.Timer(Interval=520)
-                    refresh <- Some timer
-                    timer.Tick.Add(fun _ ->
-                        try
-                            if settling then
-                                settling <- false
-                                for hwnd in List.ofSeq sources.Keys do
-                                    if this.isNative hwnd && this.ownsApplication hwnd then
-                                        // Keep the native registration. DeleteTab would discard future overlays.
-                                        if not(appWindow hwnd false) then this.restoreNative hwnd
-                            updateUnread()
-                            timer.Interval <- if active then 620 else 1600
-                            taskbar.SetOverlayIcon(this.window.hwnd,IntPtr.Zero,"")
-                        with _ -> ())
-                    timer.Start()
+                    let windows = [for KeyValue(hwnd,((pid,_),_)) in sources -> hwnd,pid]
+                    let owns hwnd = this.isNative hwnd && this.ownsApplication hwnd
+                    let settle() =
+                        for hwnd,_ in windows do
+                            // Keep the native registration. DeleteTab would discard future overlays.
+                            if owns hwnd && not(appWindow hwnd false) then this.restoreNative hwnd
+                    // Releasing the proxy's slot reveals the latest member overlay, including
+                    // the previous sender when the most recent one clears its badge.
+                    let releaseOverlay() = taskbar.SetOverlayIcon(this.window.hwnd,IntPtr.Zero,"")
+                    badges <- Some(new BadgeMonitor(appId,windows,strip,owns,settle,releaseOverlay))
             with _ -> this.restoreMembers()
+
+    member _.badgeTitleChanged hwnd = badges |> Option.iter(fun monitor -> monitor.TitleChanged hwnd)
+    member _.badgeFlash hwnd = badges |> Option.iter(fun monitor -> monitor.Flash hwnd)
 
     /// Another group may already have taken over while this group's removal was queued.
     member _.ownsApplication(hwnd:IntPtr) = windows.ContainsKey(WinUserApi.GetWindow(hwnd,GetWindowConstants.GW_OWNER))
@@ -1107,6 +1071,7 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
     member this.onFlash(Tab(hwnd), flash) =
         if taskbarButton <> null then
             let key = TaskBarButton.key hwnd
+            if flash && not(flashingTabs.Contains key) then taskbarButton.badgeFlash hwnd
             taskbarButton.tryTabWindow(key) |> Option.iter(fun tabWindow ->
                 if flash || flashingTabs.Contains key then
                     if flash then flashingTabs.Add key |> ignore else flashingTabs.Remove key |> ignore
@@ -1221,7 +1186,9 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
                         customIconKnown <- false
                         this.updateTaskbar())))
             this.wtGroup.foregroundChanged.Add this.onForegroundChanged
-            this.wtGroup.tabInfoChanged.Add(fun _ -> this.updateTaskbar())
+            this.wtGroup.tabInfoChanged.Add(fun hwnd ->
+                this.updateTaskbar()
+                if taskbarButton<>null then taskbarButton.badgeTitleChanged hwnd)
             this.wtGroup.added.Add this.onAdded
             // A tab carried in is taken over once it is let go.
             this.wtGroup.dragReleased.Add(fun _ -> this.updateTaskbar())

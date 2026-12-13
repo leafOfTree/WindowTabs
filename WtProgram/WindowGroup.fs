@@ -548,7 +548,9 @@ type PinnedGroupFrame() =
                 use image = PinnedFrameDrawing.render frame.Size appearance maximized highContrast
                 Win32Helper.UpdateLayeredWindow(this.Handle,outer.Location,image,255uy)
                 drawn <- Some state
-            elif this.Location<>outer.Location then
+            // A position-only layered update can leave Form.Location at the first
+            // position, so moving back there would skip the update.
+            elif Win32Helper.GetWindowRectangle(this.Handle).Location<>outer.Location then
                 Win32Helper.UpdateLayeredWindow(this.Handle,outer.Location)
             if not this.Visible then
                 if owner=IntPtr.Zero then this.Show()
@@ -557,24 +559,24 @@ type PinnedGroupFrame() =
 /// The main STA tracks outlines for windows without a tab strip to own them.
 module StandalonePinnedFrames =
     let private os = OS()
-    let private frames = System.Collections.Generic.Dictionary<IntPtr,(int * int) * PinnedGroupFrame>()
+    let private frames = System.Collections.Generic.Dictionary<IntPtr,(int * int) * PinnedGroupFrame * IDisposable>()
     let private identity hwnd = Win32Helper.GetWindowProcessId(hwnd),Win32Helper.GetWindowThreadId(hwnd)
-    let mutable private timer : Timer option = None
+    let mutable private watch : (WindowRefreshQueue * IDisposable) option = None
 
     let private stopIfEmpty() =
         if frames.Count=0 then
-            timer |> Option.iter(fun watch -> watch.Dispose())
-            timer <- None
+            watch |> Option.iter(fun (_,resources) -> resources.Dispose())
+            watch <- None
 
     let private remove hwnd =
         match frames.TryGetValue hwnd with
-        | true,(_,frame) ->
+        | true,(_,_,resources) ->
             frames.Remove hwnd |> ignore
-            frame.Dispose()
+            resources.Dispose()
         | _ -> ()
 
     let private refresh hwnd =
-        let saved,frame = frames.[hwnd]
+        let saved,frame,_ = frames.[hwnd]
         let window = os.windowFromHwnd hwnd
         if not (WinUserApi.IsWindow hwnd) || identity hwnd<>saved || not window.isTopMost then
             remove hwnd
@@ -598,17 +600,42 @@ module StandalonePinnedFrames =
                         else outline.insertAfter above
             else frame.Hide()
 
+    let private refreshWindows windows =
+        for hwnd in windows do
+            if frames.ContainsKey hwnd then refresh hwnd
+        stopIfEmpty()
+
+    /// Reordering can affect every outline. A move normally affects just one.
+    let private watchFrames() =
+        match watch with
+        | Some(queue,_) -> queue
+        | None ->
+            let resources = new LifetimeScope(ignore)
+            let refreshAll() = refreshWindows (frames.Keys |> Seq.toArray)
+            let queue = resources.Own(new WindowRefreshQueue(16,refreshWindows,refreshAll))
+            resources.Own(os.setTopLevelOrderEvent queue.RequestAll) |> ignore
+            // Recover missed events and changes such as a new theme with stationary windows.
+            let fallback = resources.Own(new Timer(Interval=2000))
+            fallback.Tick.Add(fun _ -> queue.RequestAll())
+            fallback.Start()
+            watch <- Some(queue,resources)
+            queue
+
     let show hwnd =
         remove hwnd
-        frames.Add(hwnd,(identity hwnd,new PinnedGroupFrame()))
+        let resources = new LifetimeScope(ignore)
+        let frame = resources.Own(new PinnedGroupFrame())
+        frames.Add(hwnd,(identity hwnd,frame,resources))
         refresh hwnd
-        if frames.Count>0 && timer.IsNone then
-            let watch = new Timer(Interval=33)
-            watch.Tick.Add(fun _ ->
-                for tracked in frames.Keys |> Seq.toArray do refresh tracked
-                stopIfEmpty())
-            timer <- Some watch
-            watch.Start()
+        if frames.ContainsKey hwnd then
+            let queue = watchFrames()
+            let window = os.windowFromHwnd hwnd
+            let changed() = queue.RequestWindow hwnd
+            for event in [WinEvent.EVENT_OBJECT_LOCATIONCHANGE; WinEvent.EVENT_OBJECT_SHOW; WinEvent.EVENT_OBJECT_HIDE
+                          WinEvent.EVENT_OBJECT_DESTROY; WinEvent.EVENT_OBJECT_CLOAKED; WinEvent.EVENT_OBJECT_UNCLOAKED
+                          WinEvent.EVENT_SYSTEM_MINIMIZESTART; WinEvent.EVENT_SYSTEM_MINIMIZEEND] do
+                resources.Own(window.setWinEventHook event changed) |> ignore
+        else stopIfEmpty()
 
     let hide hwnd =
         remove hwnd

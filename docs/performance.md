@@ -1,5 +1,8 @@
 # Rendering performance
 
+See [Background timers](background-timers.md) for what keeps running when the
+desktop is idle, how often it runs and what stops it.
+
 ## Startup stalls
 
 The isolated startup comparison host is documented in
@@ -891,3 +894,19 @@ heartbeat gaps after the first response were 103.62, 51.90 and 59.84 ms. The hea
 include expected scheduling time. Traces are local ignored artifacts under
 `tests/Debug/startup-current/real-debug-{5,6,7}.jsonl`. These warm restarts do not
 measure cold boot, sign-in restoration, or the packaged Release executable.
+
+## Grouped notification badges
+
+The group STA handles explicit unread title changes immediately. A flash, a change
+in a window's accessible unread count, or a change in the taskbar button's count
+requests a check. A 160 ms timer batches requests. Repeated writes of the same
+count do not schedule work, and a taskbar event never writes back to the button.
+UI Automation subscriptions are added and removed on a shared MTA thread. At
+most two window accessibility scans run concurrently across groups.
+
+Some apps only change their native overlay. In a two-window experiment Explorer
+kept the old accessible count until the group proxy released its overlay slot.
+After registration settles, a 15-second fallback does this for silent updates,
+checks for a replacement Explorer button and refreshes window markers. Empty
+readings after a positive count get up to three short confirmation reads.
+Separating a group stops both timers and invalidates outstanding callbacks.

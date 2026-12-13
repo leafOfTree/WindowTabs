@@ -517,21 +517,35 @@ let main() =
                 |> Seq.choose(function :? PinnedGroupFrame as frame when frame.Visible -> Some frame | _ -> None)
                 |> Seq.toList
             let outlineCount = outlines().Length
+            let hookCount = ResourceCounters.hookCount()
             let standaloneCommand = (Commands.find "group-always-on-top").Value
             note (standaloneCommand.scope=Everywhere && standaloneCommand.enabled standalone.Handle) "Standalone topmost command is unavailable"
             for expected in [true;false] do
                 standaloneCommand.run standalone.Handle |> ignore
                 note (standaloneCommand.state standalone.Handle=Some expected) "Standalone window topmost did not toggle"
                 note (outlines().Length=outlineCount+(if expected then 1 else 0)) "Standalone topmost outline did not toggle"
+            note (ResourceCounters.hookCount()=hookCount) "Unpinning left outline hooks installed"
             standaloneCommand.run standalone.Handle |> ignore
             let pinned = OS().windowFromHwnd standalone.Handle
             let outline = outlines() |> List.find(fun frame -> frame.Bounds.Contains(pinned.visibleBounds.Rectangle))
             let outlineWindow = OS().windowFromHwnd outline.Handle
             note (outlineWindow.isTopMost && outlineWindow.zorder<pinned.zorder) "Standalone outline is behind the pinned window"
+            pump 100
+            let beforeMove = outlineWindow.bounds.Rectangle
+            let original = standalone.Location
+            standalone.Location <- original + Size(52,42)
+            pump 400
+            let afterMove = outlineWindow.bounds.Rectangle
+            note (afterMove<>beforeMove && afterMove.Contains(pinned.visibleBounds.Rectangle))
+                 "Standalone outline did not follow a move before the fallback"
+            standalone.Location <- original
+            pump 400
+            note (outlineWindow.bounds.Rectangle=beforeMove) "The outline stayed behind on returning to the original position"
             standalone.Hide()
             pumpUntil "Standalone outline hiding with its window" (fun () -> not outline.Visible)
             standalone.Close()
             pumpUntil "Standalone outline disposal on close" (fun () -> outline.IsDisposed)
+            note (ResourceCounters.hookCount()=hookCount) "Closing the last pinned window left outline hooks installed"
             let topId = "group-always-on-top"
             let top = behaviorRow topId
             // WindowTabs only lays out chrome for on-screen windows.
