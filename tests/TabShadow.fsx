@@ -746,7 +746,7 @@ let main () =
         let handle = square.GetHicon()
         try
             use icon = Icon.FromHandle(handle)
-            let sprite : IconSprite = { unread=false; glyphColor=Color.Empty; icon=icon; size=Sz(16,16); opacity=1.0f; rim=true }
+            let sprite : IconSprite = { unreadColor=Color.Empty; glyphColor=Color.Empty; icon=icon; size=Sz(16,16); opacity=1.0f; rim=true }
             use edged = (sprite :> ISprite).image.bitmap
             let pad = sprite.padding
             let a,b = Tab(IntPtr 1),Tab(IntPtr 2)
@@ -793,12 +793,16 @@ let main () =
                 check (TabUnread.prefixLength title>0) "An explicit unread count was missed"
             for title in ["(7) A"; "[0 unread] A"; "B"; "A [1 unread]"; "[3 unread) B"] do
                 check (TabUnread.prefixLength title=0) "An ordinary title was mistaken for an unread count"
-            let notified = { sprite with unread=true; opacity=0.68f }
-            use marked = (notified :> ISprite).image.bitmap
-            let coral = if System.Windows.Forms.SystemInformation.HighContrast then SystemColors.Highlight else Color.FromArgb(255,90,82)
             let sample (image:Bitmap) = image.GetPixel(pad+12,pad+3).ToArgb()
-            check (sample marked=coral.ToArgb() && sample edged<>coral.ToArgb()) "Unread dot missing or on a clear icon"
-            check (marked.Size=edged.Size) "Unread dots must preserve icon placement"
+            let inactive = spriteOf ts 2
+            for background,blue in [Color.Black,0x0A84FF;Color.White,0x007AFF] do
+                let tab = { inactive with displayInfo={inactive.displayInfo with icon=icon; unread=true; bgColor=Some background} }
+                let notified = (tab :> ISprite).children.list |> List.pick(fun (_,child) ->
+                    match child with :? IconSprite as logo -> Some { logo with size=sprite.size; rim=true } | _ -> None)
+                use marked = (notified :> ISprite).image.bitmap
+                let expected = if System.Windows.Forms.SystemInformation.HighContrast then SystemColors.Highlight else Color.FromRGB blue
+                check (sample marked=expected.ToArgb() && sample edged<>expected.ToArgb()) "Unread dot colour did not follow the tab background"
+                check (marked.Size=edged.Size) "Unread dots must preserve icon placement"
             check (pad>0 && edged.Width=16+2*pad) "An edged icon has no room for its edge"
             for x,y in [pad-1,8+pad;pad+16,8+pad;8+pad,pad-1;8+pad,pad+16] do
                 check (edged.GetPixel(x,y).A>100uy) (sprintf "An icon filling its square lost its edge at %d,%d" x y)
