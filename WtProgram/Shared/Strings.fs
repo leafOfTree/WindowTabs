@@ -12826,7 +12826,10 @@ module Strings =
                                    ja="スキャンに失敗しました: " + details; ar="فشل الفحص: " + details; ko="스캔 실패: " + details }
 
     module Workspaces =
+        let attachmentFailed = { Localization.literal "Could not confirm the window's group after restoring." with zh="恢复后无法确认窗口是否已归入目标组。" } // TODO(l10n)
         let independentWindows = { Localization.literal "Ungrouped windows" with zh="独立窗口"; zhHant="獨立視窗" } // TODO(l10n)
+        let launchMissing = { Localization.literal "Auto-launch missing apps" with zh="自动启动缺失的应用" } // TODO(l10n)
+        let launchMissingDescription = { Localization.literal "When restoring a workspace or group, start apps for missing windows and retry." with zh="手动恢复工作区或组时，自动启动缺少窗口的应用并重试。" } // TODO(l10n)
         let includeIndependent = { Localization.literal "Include ungrouped" with zh="包含独立窗口"; zhHant="包含獨立視窗" } // TODO(l10n)
         let independentDescription = { Localization.literal "Save the positions of windows outside tab groups." with zh="保存未加入分组的窗口位置。"; zhHant="儲存未加入群組的視窗位置。" } // TODO(l10n)
         /// The page's two parts: the groups as they are, to rearrange, over the saved workspaces.
@@ -12898,8 +12901,8 @@ module Strings =
                                  th="บันทึกกลุ่มและตำแหน่งไว้เพื่อคืนค่าภายหลัง";
                                  uk="Збережіть групи й розташування вікон, щоб відновити їх пізніше.";
                                  ja="グループと位置を保存し、あとで復元します。"; ar="احفظ المجموعات ومواضع النوافذ لاستعادتها لاحقًا."; ko="그룹과 위치를 저장해 나중에 복원합니다." }
-        let help = { en="How to use\n1  Group and position your windows, then click Save workspace.\n2  Select a workspace and click Restore selected.\n3  To change an item's name or window title matching, double-click it, or point at it and click its edit button.\nA window whose title has changed since it was saved is still matched by its app.\nRestore uses open windows. If an app is not running, the result offers to launch it."
-                     zh="使用说明\n1  将窗口分组并调整位置，然后点击“保存工作区”。\n2  选中工作区，点击“恢复所选”。\n3  双击任意项，或将鼠标移到该项上点击编辑按钮，可修改名称或窗口标题的匹配方式。\n保存后标题发生变化的窗口，仍会按其所属应用匹配。\n恢复使用已打开的窗口；应用未运行时，可在结果中启动它。"
+        let help = { en="How to use\n1  Group and position your windows, then click Save workspace.\n2  Select a workspace and click Restore selected.\n3  To change an item's name or window title matching, double-click it, or point at it and click its edit button.\nA window whose title has changed since it was saved is still matched by its app.\nRestore reuses open windows. Missing apps launch automatically unless you turn this off and choose to launch them from the result." // TODO(l10n)
+                     zh="使用说明\n1  将窗口分组并调整位置，然后点击“保存工作区”。\n2  选中工作区，点击“恢复所选”。\n3  双击任意项，或将鼠标移到该项上点击编辑按钮，可修改名称或窗口标题的匹配方式。\n保存后标题发生变化的窗口，仍会按其所属应用匹配。\n恢复时优先复用已打开的窗口，默认自动启动缺失的应用。关闭此选项后，可在恢复结果中手动启动。"
                      zhHant="使用說明\n1  將視窗分組並調整位置，然後點選「儲存工作區」。\n2  選取工作區，點選「還原所選」。\n3  按兩下任意項，或將滑鼠移到該項上點選編輯按鈕，可修改名稱或視窗標題的匹配方式。\n儲存後標題發生變化的視窗，仍會按其所屬應用程式匹配。\n還原使用已開啟的視窗；應用程式未執行時，可在結果中啟動它。";
                      es="Cómo se usa\n1  Agrupa y coloca las ventanas. Haz clic en «Guardar espacio de trabajo».\n2  Elige un espacio de trabajo y haz clic en «Restaurar selección».\n3  Para cambiar el nombre de un elemento o la forma de buscar una ventana por su título, haz doble clic en el elemento o pasa el puntero por encima y haz clic en el botón de edición.\nSi el título de una ventana ha cambiado, WindowTabs puede identificarla por su aplicación.\nLa restauración utiliza las ventanas abiertas. Si una aplicación no se está ejecutando, podrás iniciarla desde el resultado.";
                      fr="Mode d’emploi\n1  Regroupez et placez vos fenêtres, puis cliquez sur « Enregistrer l’espace de travail ».\n2  Choisissez un espace de travail et cliquez sur « Restaurer la sélection ».\n3  Pour renommer un élément ou modifier la façon dont le titre d’une fenêtre est reconnu, double-cliquez sur l’élément ou survolez-le et cliquez sur le bouton de modification.\nSi le titre d’une fenêtre a changé, WindowTabs peut la retrouver grâce à son application.\nLa restauration utilise les fenêtres ouvertes. Si une application n’est pas en cours d’exécution, vous pourrez la lancer depuis le résultat.";

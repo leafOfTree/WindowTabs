@@ -245,7 +245,9 @@ let main() =
         // Made, and so listed, only once the others are in their groups.
         use twin = new Form(ShowInTaskbar=false,Text="Remembered B")
         let twinHandles = ref []
-        let reopenedHandles = [reopenedA.Handle;reopenedB.Handle;late.Handle;stranger.Handle]
+        // Hidden HWNDs are visible to this fixture's filter. Start the title-settling
+        // clock only when these windows actually participate in discovery.
+        let mutable reopenedHandles = []
         let mutable restoring = true
         let mutable discovering = true
         let filter = FilterService() :> IFilterService
@@ -472,13 +474,18 @@ let main() =
         pumpUntil "A group made by hand did not mark its windows so" (fun () -> WindowGroupToken.madeByHand apart.Handle)
         apartGroup.group.isManual <- false
         pumpUntil "A group no longer made by hand left its windows marked" (fun () -> not (WindowGroupToken.madeByHand apart.Handle))
-        for form in [reopenedA;reopenedB;late;stranger] do form.Show()
+        let reopened = [reopenedA;reopenedB;late;stranger]
+        for form in reopened do form.Show()
+        check ((groupOf late.Handle).IsNone) "The late title window was discovered before its test"
+        reopenedHandles <- reopened |> List.map(fun form -> form.Handle)
         program.refresh()
         let tokenOf hwnd = groupOf hwnd |> Option.map(fun group -> (group :?> GroupInfo).group.groupToken)
         pumpUntil "Windows opened again were not put back into their remembered group" (fun () ->
             tokenOf reopenedA.Handle=Some 5151 && tokenOf reopenedB.Handle=Some 5151 && (tokenOf late.Handle).IsSome && (tokenOf stranger.Handle).IsSome)
         check (obj.ReferenceEquals((groupOf reopenedA.Handle).Value,(groupOf reopenedB.Handle).Value)) "Windows of one remembered group were split"
         check (tokenOf stranger.Handle<>Some 5151 && tokenOf late.Handle<>Some 5151) "A window with no remembered title joined a remembered group"
+        // Capture A's initial title before the test renames it, independently of the debounce timer.
+        program.rememberGroups()
         late.Text <- "Remembered C"
         pumpUntil "A window whose title settled late did not join its remembered group" (fun () -> tokenOf late.Handle=Some 5151)
         check (tokenOf stranger.Handle<>Some 5151) "A window with no remembered title joined a remembered group"
@@ -772,6 +779,8 @@ let main() =
                 templateHandles.Clear()
                 program.refresh()
                 let children = Collections.Generic.Dictionary<int,Diagnostics.Process>()
+                // A distinct executable lets the workspace launch the missing middle tab without arguments.
+                let middle = Path.Combine(Path.GetDirectoryName(path),"WorkspaceChild-"+Guid.NewGuid().ToString("N")+".exe")
                 use discovery = new System.Windows.Forms.Timer(Interval=100)
                 discovery.Tick.Add(fun _ ->
                     for window in OS().windowsInZorder.list do
@@ -793,11 +802,45 @@ let main() =
                     pumpUntil "Real template launch did not acknowledge completion" (fun () -> not launcher.IsBusy)
                     check ((nativeWindows ((groupOf templateHandles.[0]).Value :?> GroupInfo)).Length=2) "Template completion preceded native grouping"
                     printfn "PASS: group template save, close source, real process launch, ordered native grouping and completion."
+                    File.Copy(path,middle)
+                    let title suffix = "WindowTabs template child "+suffix
+                    let first = templateHandles |> Seq.find(fun hwnd -> OS().windowFromHwnd(hwnd).text=title "0")
+                    let oldGroup = (groupOf first).Value :?> GroupInfo
+                    let ws = Workspace(name="Manual restore with a missing middle tab")
+                    let saved = WorkspaceGroup(name="Ordered",placement=OS().windowFromHwnd(first).placement)
+                    for index,(suffix,file) in List.indexed ["0",path;"middle",middle;"1",path] do
+                        saved.addWindow(WorkspaceWindow(name=suffix,title=title suffix,processPath=file,zorder=index,
+                                                        matchType=WorkspaceWindowTitleMatchType.ExactMatch))
+                    ws.addGroup saved
+                    page.wm.addWorkspace ws
+                    Application.DoEvents()
+                    check (page.restoreButton.Enabled && page.wm.autoLaunchMissing) "Workspace was not ready for automatic launch"
+                    program.restoreWorkspaceNamed ws.name
+                    program.restoreWorkspaceNamed ws.name
+                    check (not page.restoreButton.Enabled) "A second restore was available while the command was pending"
+                    pumpUntil "The manual restore never completed" (fun () -> page.restoreButton.Enabled)
+                    let expected = ["0";"middle";"1"] |> List.map title
+                    let ordered =
+                        match groupOf first with
+                        | Some (:? GroupInfo as info) when info.hwnd<>oldGroup.hwnd && info.group.isManual ->
+                            let mutable answer = None
+                            info.invokeGroup(fun () ->
+                                let order = info.group.lorder.list
+                                dispatcher.Post(fun () -> answer <- Some order))
+                            pumpUntil "Restored group did not answer" (fun () -> answer.IsSome || info.isExited)
+                            answer |> Option.exists(fun order -> (order |> List.map(fun hwnd -> OS().windowFromHwnd(hwnd).text))=expected)
+                        | _ -> false
+                    check ordered "Manual restore completed before the middle window was inserted in saved order"
+                    check (children.Count=3 && templateHandles.Count=3) "Overlapping restores launched the same application twice"
+                    printfn "PASS: repeated manual restore launched one process and restored native tab order."
                 finally
                     discovery.Stop()
                     for child in children.Values do
-                        if not child.HasExited then child.Kill()
+                        if not child.HasExited then
+                            child.Kill()
+                            child.WaitForExit(5000) |> ignore
                         child.Dispose()
+                    if File.Exists middle then File.Delete middle
                     templateHandles.Clear()
                     GroupTemplates.delete recipe.id
                     program.refresh()
@@ -836,8 +879,9 @@ let main() =
 
 TestInit.run(fun () ->
     let args = Environment.GetCommandLineArgs()
-    if args.Length=3 && args.[1]="--template-child" then
-        use form = new Form(Text="WindowTabs template child "+args.[2],ShowInTaskbar=false)
+    let middle = Path.GetFileName(Application.ExecutablePath).StartsWith("WorkspaceChild-",StringComparison.Ordinal)
+    if middle || (args.Length=3 && args.[1]="--template-child") then
+        use form = new Form(Text="WindowTabs template child "+(if middle then "middle" else args.[2]),ShowInTaskbar=false)
         form.Show()
         while not form.IsDisposed do
             Application.DoEvents()

@@ -53,9 +53,8 @@ type RestoreMark(state:RestoreState, active:bool) as this =
 /// The result of a restore: the workspace, how many windows are in each state with its mark,
 /// then each window that was not found or failed, with its full title or error, wrapped.
 /// It opens while the restored windows are still being placed and shown, so it stays on top
-/// until it is closed. Given a way to launch apps, it offers once to start the apps of windows
-/// not found that are not running, then shows the result of trying those windows again.
-type WorkspaceRestoreDialog(first:WorkspaceRestoreResult, ?launch:WorkspaceRestoreResult -> (WorkspaceRestoreResult -> unit) -> unit) as this =
+/// until it is closed. Automatic and on-demand launches share a single retry action.
+type WorkspaceRestoreDialog(first:WorkspaceRestoreResult, ?launch:WorkspaceRestoreResult -> (WorkspaceRestoreResult -> unit) -> unit, ?autoLaunch:bool) as this =
     inherit Form()
     let mutable result = first
     let mutable launched = false
@@ -154,6 +153,7 @@ type WorkspaceRestoreDialog(first:WorkspaceRestoreResult, ?launch:WorkspaceResto
                         result <- next
                         build()))
             buttons.Controls.Add(button)
+            if defaultArg autoLaunch false then this.Shown.Add(fun _ -> button.PerformClick())
         | _ -> ()
         table.Controls.Add(buttons)
         this.SuspendLayout()
@@ -372,7 +372,9 @@ type WorkspaceView() as this =
                 this.reload())
         this.reloadTemplates None
         let templates = GroupTemplates.changed.Subscribe(this.reloadTemplates)
+        let restore = WorkspaceModel.restoreChanged.Subscribe(fun () -> this.restoreButton.Enabled <- this.wm.canRestore)
         panel.Disposed.Add(fun _ ->
+            restore.Dispose()
             saved.Dispose()
             templates.Dispose()
             ImgHelper.disposeItems this.list.Roots)
@@ -465,8 +467,8 @@ type WorkspaceView() as this =
             row.Controls.Add(note,row.ColumnCount-1,0)
             row.Margin <- Padding(0,Dpi.scale top,0,Dpi.scale 8)
             row
-        let toggle = SettingsBindings.settingToggle "workspaceIncludeIndependent"
-        toggle.AccessibleName <- tr Strings.Workspaces.includeIndependent
+        let toggle = SettingsBindings.settingToggle "workspaceLaunchMissing"
+        toggle.AccessibleName <- tr Strings.Workspaces.launchMissing
         let caption = new Label(Text=toggle.AccessibleName,AutoSize=true)
         caption.Click.Add(fun _ -> toggle.Checked <- not toggle.Checked)
         let templateNote = new Label(Text=tr Strings.GroupTemplates.description,AutoSize=true,Tag="muted",UseMnemonic=false)
@@ -488,12 +490,24 @@ type WorkspaceView() as this =
         btn.Kind <- SettingsButtonKind.Primary
         btn.Enabled <- false
         btn.Click.Add <| fun _ ->
-            this.wm.restore() |> Option.iter(fun result ->
-                // Started apps get a moment to open their windows; those windows are then tried again.
-                let launch (result:WorkspaceRestoreResult) shown =
-                    WorkspaceLaunch.start result.launchable (fun failures -> shown (result.Then(this.wm.retry result,failures)))
-                use dialog = new WorkspaceRestoreDialog(result,launch)
-                dialog.ShowDialog(btn.FindForm()) |> ignore)
+            WorkspaceModel.beginRestore(fun finish ->
+                match this.wm.restore() with
+                | None -> finish()
+                | Some result ->
+                    // Closing the report does not stop a launch already under way.
+                    let mutable started = false
+                    let launch first shown =
+                        started <- true
+                        this.wm.launchMissing(first,fun next ->
+                            try shown next
+                            finally finish())
+                    result.confirm(fun confirmed ->
+                        try
+                            if not btn.IsDisposed then
+                                use dialog = new WorkspaceRestoreDialog(this.wm.manualResult confirmed,launch,autoLaunch=this.wm.autoLaunchMissing)
+                                dialog.ShowDialog(btn.FindForm()) |> ignore
+                        finally
+                            if not started then finish()))
         // Once the turn's changes are done: deleting a row selects it first, then nothing, and
         // following each step lit the button for a moment at every delete.
         let mutable pending = false

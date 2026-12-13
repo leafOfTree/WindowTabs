@@ -1507,6 +1507,8 @@ let main() =
                 (info :> IGroup).addWindow(hwnd,false)
             pumpUntil "Workspace groups did not acquire windows" (fun () -> nativeOrder left=[a] && nativeOrder right=[b])
             workspaceWindows <- List2([a;b;unrelated.Handle])
+            check (api.getValue "workspaceIncludeIndependent" :?> bool) "Workspace saves should include ungrouped windows by default"
+            api.setValue("workspaceIncludeIndependent",box false)
             let model = WorkspaceModel()
             model.init()
             model.create()
@@ -1520,7 +1522,6 @@ let main() =
             api.setValue("workspaceIncludeIndependent",box true)
             model.create()
             pumpUntil "The inclusive workspace was not saved" (fun () -> model.workspaces.length=2)
-            api.setValue("workspaceIncludeIndependent",box false)
             api.setValue("tabPosition",box "Horizontal")
             api.setValue("tabColumnWidth",box 220)
             api.setValue("alignment",box "Left")
@@ -1544,7 +1545,18 @@ let main() =
                   (sprintf "Single-group restore included another group: %A" single)
             check (obj.ReferenceEquals(fst single.groups.Head,selectedGroup) && single.workspace=selectedGroup.name)
                   "Single-group restore did not identify the selected group"
-            pumpUntil "Single-group restore did not attach its window" (fun () -> nativeOrder (snd single.groups.Head :?> GroupInfo)=[a])
+            let mutable verified = None
+            single.confirm(fun result -> verified <- Some result)
+            check verified.IsNone "A queued transfer was reported as a completed restoration"
+            pumpUntil "Single-group restore did not confirm its window" (fun () -> verified.IsSome)
+            check (verified.Value.restored=1 && nativeOrder (snd single.groups.Head :?> GroupInfo)=[a]) "Confirmed restore lacked its native tab"
+            let wrongGroup = {single with placed=single.placed |> List.map(fun (saved,hwnd,_) -> saved,hwnd,Some right)}
+            verified <- None
+            wrongGroup.confirm(fun result -> verified <- Some result)
+            pumpUntil "Failed membership check did not return" (fun () -> verified.IsSome)
+            check (verified.Value.restored=0 && verified.Value.windows.IsEmpty && verified.Value.failed.Length=1)
+                  "A window in another group was reported as successfully restored"
+            check ((snd single.groups.Head :?> GroupInfo).group.isManual) "Auto grouping could merge a manually restored group"
             check (nativeOrder right=[b] && OS().windowFromHwnd(b).bounds=untouchedBounds && onGroup right (fun group -> group.tabLayout)=untouchedLayout)
                   "Restoring one saved group changed another live group's membership, placement or layout"
             check (reloaded.workspaces.head.serialize().ToString()=workspaceBefore) "Restoring a single group changed the saved workspace"

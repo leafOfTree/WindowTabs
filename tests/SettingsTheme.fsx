@@ -1978,6 +1978,21 @@ let main() =
         Application.DoEvents()
         check (workspace.control.Width>Dpi.scale 300) "Workspace page failed to initialize or lay out"
         let workspaces = workspace :?> WorkspaceView
+        let auto = controls workspace.control |> Seq.pick(function
+            | :? SettingsToggle as toggle when toggle.AccessibleName=tr Strings.Workspaces.launchMissing -> Some toggle
+            | _ -> None)
+        check (auto.Checked && workspaces.wm.autoLaunchMissing) "Manual workspace restores should launch missing apps by default"
+        auto.Checked <- false
+        check (not workspaces.wm.autoLaunchMissing) "Workspace page did not disable automatic launch"
+        api.setValue(SettingsCatalog.toggleKey "workspace-launch-missing",box true)
+        Application.DoEvents()
+        check auto.Checked "Workspace page did not follow the command palette setting"
+        let exe = Application.ExecutablePath
+        let missing = WorkspaceWindow(processPath=exe,title="Another window")
+        let pending = [WorkspaceGroup() :> Dynamic,missing]
+        let original = { WorkspaceRestoreResult.Of("Test",0,[],[]) with openApps=[exe];pending=pending@pending }
+        check ((workspaces.wm.manualResult original).launchable=[exe] && original.launchable.IsEmpty)
+              "A manual restore should request one initial launch for a running app without changing startup restore"
         let templates = workspaces.templateList
         check (not workspaces.openTemplateButton.Enabled && not templates.ExpandOnDoubleClick && not workspaces.list.ExpandOnDoubleClick)
               "Templates must require selection to open and both lists must activate for editing"
@@ -2009,10 +2024,12 @@ let main() =
         for note,title in [workspaces.nowNote,Strings.Workspaces.groupsNow;workspaces.savedNote,Strings.Workspaces.savedWorkspaces] do
             check (beside note (label (tr title)) && note.Right=note.Parent.ClientSize.Width && note.TextAlign=ContentAlignment.MiddleRight)
                   "A workspace description is not right aligned beside its heading"
-        let toggle = controls workspace.control |> Seq.find(fun control -> control :? SettingsToggle && control.AccessibleName=tr Strings.Workspaces.includeIndependent)
-        let caption = label (tr Strings.Workspaces.includeIndependent)
-        check (beside toggle caption && toggle.Right=toggle.Parent.ClientSize.Width)
-              "The independent windows switch is not to the right of its label at the row edge"
+        check (api.getValue "workspaceIncludeIndependent" :?> bool) "Workspace saves should include ungrouped windows by default"
+        check (controls workspace.control |> Seq.forall(fun control -> control.AccessibleName<>tr Strings.Workspaces.includeIndependent && control.Text<>tr Strings.Workspaces.includeIndependent))
+              "The ungrouped windows option should only appear in the command palette"
+        let caption = label (tr Strings.Workspaces.launchMissing)
+        check (beside auto caption && auto.Right=auto.Parent.ClientSize.Width && (toPage auto).Y<restoreAt.Y+workspaces.restoreButton.Height)
+              "The automatic launch switch did not align with the restore button"
         // Every match method but the regular expression stays in full view under a row's overlaid
         // edit and delete.
         let _,methodWidth = workspaces.list.ColumnSpans.[2]
@@ -2034,6 +2051,8 @@ let main() =
         GroupTemplates.delete recipe.id
         check (templates.Roots.Count=0 && templates.ShowHeader && templates.EmptyText="") "Empty templates should show only the column headers"
         check (isNull templates.SelectedItem && not workspaces.openTemplateButton.Enabled) "Deleted template still available to open"
+        // This layout fixture supplies its own ungrouped row and has no running program to enumerate.
+        api.setValue(SettingsCatalog.toggleKey "workspace-include-independent",box false)
         // A newly saved workspace goes below the earlier ones, selected.
         workspaces.wm.create()
         workspaces.wm.create()

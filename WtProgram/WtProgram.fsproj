@@ -128,8 +128,8 @@
     <Compile Include="Desktop.fs" />
     <Compile Include="GroupEditorApply.fs" />
     <Compile Include="Workspace\WorkspaceData.fs" />
-    <Compile Include="Workspace\WorkspaceModel.fs" />
     <Compile Include="Workspace\GroupTemplates.fs" />
+    <Compile Include="Workspace\WorkspaceModel.fs" />
     <Compile Include="Commands.fs" />
     <Compile Include="CommandLine.fs" />
     <Compile Include="ManagerViewService\ThemeBinding.fs" />

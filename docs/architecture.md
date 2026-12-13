@@ -519,6 +519,26 @@ can be started even when another group uses them. Only newly visible candidates
 with the saved path can use app-only matching on retry. All restore modes exclude
 handles already placed by earlier attempts.
 
+Manual workspace and group restores reuse matching windows before requesting
+missing ones. The Workspaces page and command palette share the default-on
+`workspaceLaunchMissing` setting. With it off, the result dialog still offers
+the manual launch action. The first request starts each eligible app once.
+Only apps that supplied a window get additional requests for remaining windows.
+Startup session restoration continues to use its own mode.
+
+The settings page and command handlers share one manual restore on the main
+STA. It starts before the command's delayed scan and stays active through both
+launch attempts, even if the user dismisses the progress dialog. A manually
+restored group is marked as hand-made before its first member arrives so that
+automatic grouping leaves it intact. Transfers use `addAfterDetaching`. The
+destination waits for staged transfers and pending adds to finish before it
+applies the saved tab order and split on its own STA. Each retry rebuilds the
+order from the saved indices of both earlier and newly restored windows.
+Before displaying a result, the main thread requests each destination's strip
+membership after pending transfers and split layouts have been applied. A
+missing tab, retired destination or unanswered request after five seconds is
+reported as a failure. Restored independent windows must be outside all groups.
+
 Group templates are launch recipes under a separate `groupTemplates` settings
 object (schema 1). They do not change workspace snapshots or session restoration.
 Each template has a stable ID, a name and an ordered list of targets, arguments

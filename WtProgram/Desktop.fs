@@ -60,11 +60,19 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
     let stagedAdds = Collections.Generic.Dictionary<IntPtr,obj>()
     let pendingAdds = Collections.Generic.Dictionary<IntPtr,obj>()
     let isPendingAdd hwnd = pendingAdds.ContainsKey hwnd || stagedAdds.ContainsKey hwnd
+    // A retry may extend the same snapshot while an earlier transfer is still in flight.
+    let mutable pendingLayout : (unit -> unit) option = None
+    let flushLayout() =
+        if pendingLayout.IsSome && pendingAdds.Count=0 && stagedAdds.Count=0 then
+            let apply = pendingLayout.Value
+            pendingLayout <- None
+            apply()
     let finishPendingAdd hwnd (token:obj) (dropOnMiss:bool) =
         match pendingAdds.TryGetValue hwnd with
         | true, current when obj.ReferenceEquals(current, token) ->
             pendingAdds.Remove hwnd |> ignore
             if dropOnMiss then windowsCell.map(fun windows -> windows.where((<>) hwnd))
+            flushLayout()
         | _ -> ()
     let mutable _isExited = 0
     let shownChoicesChangedEvent = Event<unit>()
@@ -104,6 +112,11 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
     let mutable switchActivation = 0
 
     member this.invokeGroup = invoker.asyncInvoke
+    member _.hasPendingAdds = pendingAdds.Count<>0 || stagedAdds.Count<>0
+    /// Apply the latest saved order and split only after native membership catches up.
+    member this.afterPendingAdds(action:unit -> unit) =
+        pendingLayout <- Some(fun () -> if not this.isExited then this.invokeGroup action)
+        flushLayout()
     /// The switcher's input belongs to the main STA; its queued tab activation needs foreground permission.
     member this.activateFromSwitcher hwnd =
         this.invokeGroup(fun () ->
@@ -215,6 +228,7 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
         if stagedAdds.Remove hwnd then
             windowsCell.map(fun windows -> windows.where((<>)hwnd))
         this.invokeGroup <| fun() -> this.group.removeWindow(hwnd)
+        flushLayout()
     /// Stage main-thread membership, then attach only after the source STA has finished cleanup.
     /// `afterAdd` runs on the group's thread once the window is a member, or with false once
     /// it is known it will not be: gone meanwhile, or taken back.

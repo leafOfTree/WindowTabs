@@ -1345,6 +1345,7 @@ otepad.exe"]},
         image.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug",sprintf "workspace-restore-%A.png" mode))
         let launchButton() = all dialog |> Seq.tryFind(fun control -> control.Name="launch-apps")
         assertTrue (launchButton() |> Option.exists(fun button -> button.Text=tr (Strings.Workspaces.launchApps 2))) "Restore result did not offer to launch the apps that are not running"
+        assertTrue finish.Value.IsNone "On-demand launch started before the user clicked"
         (launchButton().Value :?> Button).PerformClick()
         assertTrue (launchButton() |> Option.exists(fun button -> not button.Enabled && button.Text=tr (Strings.Workspaces.launchingApps 2)) && finish.Value.IsSome)
                    "Launching apps did not show that it is under way"
@@ -1353,6 +1354,18 @@ otepad.exe"]},
         assertTrue (dialog.Result.restored=19 && dialog.Result.missing.IsEmpty && dialog.Result.failed.Length=2 && launchButton().IsNone)
                    (sprintf "Restore result was not updated after launching apps: %A" dialog.Result)
         dialog.Close()
+        let mutable attempts = 0
+        let autoStart _ shown =
+            attempts <- attempts+1
+            shown (WorkspaceRestoreResult.Of("Workspace 4",19,[],[]))
+        use automatic = new WorkspaceRestoreDialog({partial with launchable=["editor.exe"]},autoStart,autoLaunch=true)
+        automatic.StartPosition <- FormStartPosition.Manual
+        automatic.Location <- Point(-20000,-20000)
+        automatic.Show()
+        Application.DoEvents()
+        assertTrue (attempts=1 && automatic.Result.restored=19 && automatic.Result.missing.IsEmpty)
+                   "Automatic launch did not retry once and show the updated result"
+        automatic.Close()
     // Application mappings stay below the app list and save without a dialog.
     for mode in [LightTheme;DarkTheme] do
         handMade.Value <- draggedTogether()

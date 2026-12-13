@@ -1554,7 +1554,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
         let workspaces = this.readWorkspaces()
         match chosen workspaces with
         | None -> Notice.show (tr Strings.Pages.workspaces) (tr Strings.Workspaces.noneSaved)
-        | Some ws ->
+        | Some ws -> WorkspaceModel.beginRestore(fun finish ->
             // Said first, and painted before the windows move, so a user leaves them alone meanwhile.
             Notice.hold ws.name (tr Strings.Notices.restoring)
             let go = new System.Windows.Forms.Timer(Interval=50)
@@ -1562,11 +1562,22 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                 go.Stop()
                 go.Dispose()
                 try
-                    restore workspaces |> Option.iter(fun result -> this.noticeRestored result.workspace result)
+                    match restore workspaces with
+                    | None -> finish()
+                    | Some result ->
+                        let show next =
+                            try this.noticeRestored result.workspace next
+                            finally finish()
+                        let manual = workspaces.manualResult result
+                        if workspaces.autoLaunchMissing && not manual.launchable.IsEmpty then
+                            Notice.hold result.workspace (tr (Strings.Notices.launching manual.launchable.Length))
+                            workspaces.launchMissing(manual,show)
+                        else result.confirm show
                 with error ->
+                    finish()
                     Notice.error ws.name (tr (Strings.Notices.restoreFailed error.Message))
                     Diagnostics.Trace.TraceWarning("Workspace restore failed: {0}",error.Message))
-            go.Start()
+            go.Start())
 
     /// Brings back the workspace last saved or restored.
     member this.restoreWorkspace() =
