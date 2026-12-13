@@ -194,7 +194,8 @@ Ordinary groups reclaim each window's taskbar button when it joins, including
 windows rediscovered at startup after a combined session ended unexpectedly.
 Combined groups recreate their proxy and previews through the existing z-order
 updates. Both kinds restore remaining live windows' buttons when the group exits.
-Only managed windows are reconciled; no recovery file or regular taskbar polling is used.
+Recovery only reconciles managed windows and needs no recovery file or periodic
+taskbar scan. The [notification badge fallback](background-timers.md) runs separately.
 Shutdown destroys whole groups rather than removing their members one at a time.
 Combined groups restore buttons while their preview owners still carry the desktop,
 then confirm the shell's direct desktop records on workers before releasing owners.

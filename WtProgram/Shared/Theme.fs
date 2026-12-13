@@ -172,15 +172,16 @@ module Theme =
         { darkPalette with
             tabTextColor=Color.FromRGB(0xE0E0E0); tabNormalBgColor=Color.FromRGB(0x4B5970)
             tabHighlightBgColor=Color.FromRGB(0x273548); tabActiveBgColor=Color.FromRGB(0x111827)
-            tabBorderColor=Color.FromRGB(0x374151); tabFlashBgColor=Color.FromRGB(0x991B1B) }
+            tabBorderColor=Color.FromRGB(0x374151); tabFlashBgColor=Color.FromRGB(0x7F434A) }
 
     /// Upgrade only exact copies of the former presets; keep user-edited colours.
     let upgradeDarkPalette palette =
         let oldDark = { darkPalette with tabNormalBgColor=Color.FromRGB(0x202020);tabActiveBgColor=Color.FromRGB(0x454545) }
-        let oldBlue = { bluePalette with tabNormalBgColor=Color.FromRGB(0x111827);tabHighlightBgColor=Color.FromRGB(0x4B5970);tabActiveBgColor=Color.FromRGB(0x273548) }
+        let previousBlue = { bluePalette with tabFlashBgColor=Color.FromRGB(0x991B1B) }
+        let oldBlue = { previousBlue with tabNormalBgColor=Color.FromRGB(0x111827);tabHighlightBgColor=Color.FromRGB(0x4B5970);tabActiveBgColor=Color.FromRGB(0x273548) }
         let matches candidate = sameColors (TabPalette.compose defaultGeometry palette) (TabPalette.compose defaultGeometry candidate)
         if matches oldDark then darkPalette
-        elif matches oldBlue then bluePalette
+        elif matches oldBlue || matches previousBlue then bluePalette
         else palette
 
     let resolve mode systemDark highContrast custom (geometry:TabGeometry) (lightColors:TabPalette) (darkColors:TabPalette) =

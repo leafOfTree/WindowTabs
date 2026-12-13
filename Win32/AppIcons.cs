@@ -164,7 +164,7 @@ namespace Bemo
             return text.ToString();
         }
 
-        private static string AppIdOfWindowProcess(IntPtr hwnd)
+        public static string AppIdOfWindowProcess(IntPtr hwnd)
         {
             uint pid;
             GetWindowThreadProcessId(hwnd, out pid);

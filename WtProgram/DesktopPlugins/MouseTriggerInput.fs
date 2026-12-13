@@ -78,9 +78,11 @@ type private ScreenGestureIndicator() =
             surface.Dispose()
             if window.IsValueCreated then (window.Value :?> IDisposable).Dispose()
 
-/// Handles wheel and middle-button input at outer screen edges and outer screen corner
-/// dwell triggers (from a lightweight 50ms main-STA timer, only active while a screen binding exists).
-type MouseTriggerInput() =
+/// The mouse hook wakes the main STA timer. Only a dwell or flash needs more
+/// frames after the pointer stops moving.
+type MouseTriggerInput(?pointerSource:unit -> Point, ?runScreen:GestureAction -> IntPtr -> unit) =
+    let pointer = defaultArg pointerSource (fun () -> Cursor.Position)
+    let runScreen = defaultArg runScreen GestureActionRunner.runScreen
     let mutable hotCornerDelay = Services.settings.getValue("hotCornerDelay") :?> int
     let mutable table = Services.settings.getValue("mouseTriggers") :?> MouseTriggerTable
     let tracker = HotCornerTracker()
@@ -88,22 +90,30 @@ type MouseTriggerInput() =
     let wheel = EdgeWheelDelta()
     let middle = EdgeMiddleClick()
     let cue = new ScreenGestureIndicator()
-    let cornerTimer = new Timer(Interval=50)
+    let activeMs,idleMs = 50,2000
+    let cornerTimer = new Timer(Interval=activeMs)
+    // Keep the first deadline through a burst of moves. The hook runs before
+    // Windows updates Cursor.Position and must not enumerate monitors itself.
+    let wake() =
+        if cornerTimer.Enabled && cornerTimer.Interval<>activeMs then cornerTimer.Interval <- activeMs
     let post action = (InvokerService.invoker :> IDispatcher).Post action
     let mutable flashUntil = DateTime.MinValue
     let flash (now:DateTime) (bounds,corner) =
         flashUntil <- now.AddMilliseconds(170.0)
         cue.show(bounds,corner,255uy,true)
+        wake()
     let syncTimer() =
         if table.corners.IsEmpty then tracker.reset()
         if not table.edges.IsEmpty || not table.corners.IsEmpty then
+            cornerTimer.Interval <- activeMs
             if not cornerTimer.Enabled then cornerTimer.Start()
         else
             if cornerTimer.Enabled then cornerTimer.Stop()
             flashUntil <- DateTime.MinValue
             cue.hide()
     let subscriptions = [
-        Services.settings.notifyValue "hotCornerDelay" (fun value -> hotCornerDelay <- unbox value)
+        FullScreenPause.changes.Subscribe(fun _ -> wake())
+        Services.settings.notifyValue "hotCornerDelay" (fun value -> hotCornerDelay <- unbox value; wake())
         Services.settings.notifyValue "mouseTriggers" (fun value -> table <- unbox value; buffer.reset(); wheel.reset(); syncTimer()) ]
     let screens() =
         Win32Helper.GetMonitorHandles()
@@ -125,16 +135,17 @@ type MouseTriggerInput() =
             if cornerTimer.Enabled then
                 ScreenGestureCue.at {table with corners=Map.empty} displays scale band 1 (Point(x,y))
                 |> Option.iter (flash DateTime.UtcNow)
-            GestureActionRunner.runScreen action expected)
+            runScreen action expected)
     let anyButtonDown() =
         [VirtualKeyCodes.VK_LBUTTON;VirtualKeyCodes.VK_RBUTTON;0x04]
         |> List.exists(fun key -> WinUserApi.GetAsyncKeyState(key)<0s)
 
     do
         cornerTimer.Tick.Add(fun _ ->
-            let pt = Cursor.Position
+            let pt = pointer()
             let scale = float(Dpi.forPoint pt.X pt.Y)/96.0
             let leave = max 24 (int(Math.Round(32.0*scale)))
+            let mutable dwelling = false
             if FullScreenPause.isPaused() || Services.desktop.isDragging || anyButtonDown() then
                 if not middle.pending then buffer.reset()
                 tracker.pause leave pt.X pt.Y
@@ -147,6 +158,7 @@ type MouseTriggerInput() =
                 let now = DateTime.UtcNow
                 let target = ScreenGestureCue.at table displays scale band size pt
                 let fired = if table.corners.IsEmpty then None else tracker.update displays size leave hotCornerDelay pt.X pt.Y now
+                dwelling <- not tracker.hasFired && (target |> Option.exists(fun (_,corner) -> corner.IsSome))
                 if now>=flashUntil then
                     match target with
                     | Some(bounds,corner) ->
@@ -158,9 +170,13 @@ type MouseTriggerInput() =
                     MouseTriggers.cornerAction table corner |> Option.iter(fun action ->
                         target |> Option.iter (flash now)
                         DebugLog.writef "Hot corner %A: %s" corner (Commands.gestureActionText action)
-                        GestureActionRunner.runScreen action (GestureTargets.foreground()))
-                | None -> ())
+                        runScreen action (GestureTargets.foreground()))
+                | None -> ()
+            if cornerTimer.Enabled then
+                cornerTimer.Interval <- if dwelling || DateTime.UtcNow<flashUntil then activeMs else idleMs)
         syncTimer()
+
+    member _.pointerChanged() = wake()
 
     /// Whether edge scrolling should inspect wheel messages right now.
     member _.handlesWheel = table.edges |> Map.exists(fun _ binding -> binding.up.IsSome || binding.down.IsSome)
