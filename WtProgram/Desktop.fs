@@ -368,7 +368,7 @@ type Desktop(notify:IDesktopNotification, settings:ISettings, dispatcher:IDispat
         old.isRetiring <- true
         old.invokeGroup <| fun() ->
             let choices = old.group.menuChoices
-            let layout = old.group.layout
+            let layouts = old.group.layouts
             let frame = old.group.layoutFrame
             dispatcher.Post <| fun() ->
                 let group = old.cast<IGroup>()
@@ -389,9 +389,7 @@ type Desktop(notify:IDesktopNotification, settings:ISettings, dispatcher:IDispat
                         let attached _ =
                             remaining.Value <- remaining.Value-1
                             if remaining.Value=0 then
-                                match layout with
-                                | GroupLayout.Single -> ()
-                                | _ -> newGroup.group.restoreLayout(layout,frame)
+                                newGroup.group.restoreLayouts(layouts,frame)
                         group.windows.iter <| fun hwnd ->
                             newGroup.addAfterDetaching(old,hwnd,afterAdd=attached))
 

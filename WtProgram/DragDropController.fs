@@ -51,6 +51,18 @@ module DragRouting =
     let movesToStrip (strips:Map2<IntPtr,IDragDropTarget>) (pt:Pt) (current:IntPtr) (hit:IntPtr) =
         hit<>IntPtr.Zero && hit<>current && takenBy strips pt hit
 
+    /// A drag can stop before the window it carried has moved out of the way. Recheck
+    /// the exposed surface in stacking order, stopping at the first real obstruction.
+    let exposedAt (pt:Pt) (layouts:Map2<IntPtr,ILayoutDropTarget>) =
+        Win32Helper.GetWindowsInZOrder()
+        |> Array.tryFind(fun hwnd ->
+            WinUserApi.IsWindowVisible hwnd && not (WinUserApi.IsIconic hwnd) &&
+            (Win32Helper.GetVisibleWindowRectangle hwnd).Rect.containsPoint pt &&
+            not (WindowCloaking.IsCloaked hwnd) &&
+            (layouts.contains hwnd ||
+             (WinUserApi.GetWindowLong(hwnd,WindowLongFieldOffset.GWL_EXSTYLE).ToInt64() &&& 0x20L)=0L))
+        |> Option.filter layouts.contains
+
     /// The top-level window under a point, and its owner. The point lands on an app's child
     /// window, a browser's page say, which no group knows: over such apps a dragged tab never
     /// offered a pane.
@@ -273,6 +285,7 @@ type DragFloatingState(info:DragFloatingStateInfo) =
     let mutable aimed : (IntPtr * ILayoutDropTarget * Pt) option = None
     /// The window a split was just flung away from, while the pointer stays over it.
     let mutable flung : IntPtr option = None
+    let mutable retryAt : Pt option = None
     let restTimer = new Timer(Interval=25)
     /// Where the pointer was a moment ago and when, and how fast it has moved since, in logical
     /// pixels a millisecond: measured over 20 ms or more, as single moves come too close together.
@@ -299,7 +312,8 @@ type DragFloatingState(info:DragFloatingStateInfo) =
         | Some old when not(obj.ReferenceEquals(old,target)) -> old.clearPreview()
         | _ -> ()
         marked <- Some target
-        let now,radius = clock.ElapsedMilliseconds,Dpi.scale LayoutDwell.restRadius
+        let now = clock.ElapsedMilliseconds
+        let radius = Dpi.scaleAt (Dpi.forPoint pt.x pt.y) LayoutDwell.restRadius
         measure pt now
         if flung<>Some key then flung <- None
         match dwell,LayoutDwell.fling speed dwell with
@@ -325,9 +339,14 @@ type DragFloatingState(info:DragFloatingStateInfo) =
             if aimed.IsSome then restTimer.Start() else restTimer.Stop()
             None
     do restTimer.Tick.Add(fun _ ->
-        match aimed with
-        | Some(key,target,pt) -> previewAt key target pt |> ignore
-        | None -> restTimer.Stop())
+        match aimed,retryAt with
+        | Some(key,target,pt),_ -> previewAt key target pt |> ignore
+        | None,Some pt ->
+            retryAt <- None
+            restTimer.Stop()
+            DragRouting.exposedAt pt info.layoutTargets |> Option.iter(fun key ->
+                previewAt key (info.layoutTargets.find key) pt |> ignore)
+        | None,None -> restTimer.Stop())
     /// Drops into the pane under the pointer; false when there is none, or its place is still
     /// growing: let go then, the tab comes out as when let go before the rest was over.
     member this.commit(pt) =
@@ -339,6 +358,7 @@ type DragFloatingState(info:DragFloatingStateInfo) =
         | _ -> false
     interface IDragState with
         member this.mouseMove(ptScreen) =
+            retryAt <- None
             let hit,owner = DragRouting.windowsAt ptScreen
             let joinStrip strip =
                 clearCandidate()
@@ -361,7 +381,10 @@ type DragFloatingState(info:DragFloatingStateInfo) =
                 dwell <- None
                 flung <- None
                 aimed <- None
+                // Do the z-order walk once after motion stops, never on every mouse move.
+                retryAt <- Some ptScreen
                 restTimer.Stop()
+                restTimer.Start()
                 float ptScreen
         member this.dispose() =
             restTimer.Dispose()
@@ -512,7 +535,10 @@ type DragAction(info:DragActionInfo) =
                 onDragOut = fun(ptScreen) ->
                     let targetHwnd,_ = DragRouting.windowsAt ptScreen
                     if DragRouting.takenBy info.targets ptScreen targetHwnd then this.dragEnter(targetHwnd, ptScreen, false)
-                    else this.dragFloat()
+                    else
+                        this.dragFloat()
+                        // A single move can cross a monitor boundary and stop on a drop zone.
+                        dragStateCell.value.Value.mouseMove ptScreen
             })
         else
             if isInitial then target.dragExit()
@@ -567,7 +593,11 @@ type DragAction(info:DragActionInfo) =
                     let state = BatchDragState(batch,source,aim,animationWindowCell.value.Value,info.imageOffset)
                     this.setNextState state
                     (state :> IDragState).mouseMove ptScreenCell.value
-                | _ -> this.dragEnter(info.initialHwnd, info.initialPt, true)
+                | _ ->
+                    this.dragEnter(info.initialHwnd, info.initialPt, true)
+                    match dragStateCell.value.Value with
+                    | :? DragCapturedState as source when source.target.takes ptScreenCell.value -> ()
+                    | state -> state.mouseMove ptScreenCell.value
         })
 
     member this.start() =

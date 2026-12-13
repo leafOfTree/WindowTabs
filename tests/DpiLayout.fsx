@@ -77,7 +77,7 @@ let main() =
             let overlapping = { row with decoratorHeightOffset=Dpi.scale 2 }
             let hold,grab = Pt(Dpi.scale 700,Dpi.scale 600),Pt(Dpi.scale 12,Dpi.scale 9)
             let lone : TabInfo = { text=""; iconSmall=SystemIcons.Application; iconBig=SystemIcons.Application; preview=(fun () -> Img(Sz(1,1)))
-                                   cachedPreview=(fun _ -> Img(Sz(1,1))); isRenamed=false; splitTrail=None; isPinned=false }
+                                   cachedPreview=(fun _ -> Img(Sz(1,1))); isRenamed=false; splitOwner=System.IntPtr.Zero; splitTrail=None; isPinned=false }
             for below in [false;true] do
                 let drag = { sourceInFront=true; tab=Tab IntPtr.Zero; tabOffset=grab; tabSize=Dpi.scaleSize(Sz(100,30)); tabInfo=lone
                              tabShift=0; tabAlignment=TabLeft; column=None; below=below }

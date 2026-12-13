@@ -329,6 +329,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
             numberBadge = Map.tryFind tab badges
             bgColor = if marked.value.Contains tab then Some (SettingsColors.current().accent) else tabBgColor.value.tryFind(tab)
             TabDisplayInfo.text = ti.text
+            splitOwner = ti.splitOwner
             splitTrail = ti.splitTrail
             isPinned = ti.isPinned
             activeIndicator = activeIndicatorCell.value
@@ -1418,6 +1419,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
         tabInfoCell.value.tryFind(tab).def({
             text = ""
             isRenamed = false
+            splitOwner = System.IntPtr.Zero
             splitTrail = None
             isPinned = false
             iconSmall = System.Drawing.SystemIcons.Application
