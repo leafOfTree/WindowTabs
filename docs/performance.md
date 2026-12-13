@@ -910,11 +910,13 @@ confirmed taskbar count.
 
 Some apps only change their native overlay. In a two-window experiment Explorer
 kept the old accessible count until the group proxy released its overlay slot.
-After registration settles, a 15-second fallback does this for silent updates,
-checks for a replacement Explorer button and refreshes window markers. Empty
+After registration settles, the fallback releases the slot and reads the button
+every five seconds. A changed count prompts a scan of any members missing from
+that batch. The same timer checks for a replacement Explorer button and refreshes
+all window markers every 15 seconds even if the count stays the same. Empty
 readings after a positive count get up to three short confirmation reads.
 Only a changed positive count triggers a search for matching notification metadata.
 The usual three-second window expands for a fallback read to cover the interval
-since the last button observation, capped at 17 seconds to allow for timer drift.
+since the last button observation, capped at seven seconds to allow for timer drift.
 Multiple matching senders provide no hint. Separating a group stops both timers
 and invalidates outstanding callbacks.

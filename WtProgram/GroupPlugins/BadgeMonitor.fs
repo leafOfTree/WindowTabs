@@ -96,6 +96,7 @@ type internal BadgeMonitor(id, windows:(IntPtr*int) list, strip:TabStrip, owns:I
     let mutable again = Set.empty<IntPtr>
     let mutable pulsePending = false
     let mutable fallbackPending = false
+    let mutable fallbackTick = 0
     let mutable lastObservation = 0L
     let all = windows |> List.map fst |> Set.ofList
     let prefix tab =
@@ -148,7 +149,7 @@ type internal BadgeMonitor(id, windows:(IntPtr*int) list, strip:TabStrip, owns:I
                                     render (snapshot()))
             })
 
-    let apply (reading,toast,observed) =
+    let apply (reading,toast,observed,batch:Set<IntPtr>) =
         observed |> Option.iter(fun (at,followUp) ->
             lastObservation <- at
             // An older event read can finish during the fallback's batching delay.
@@ -161,13 +162,17 @@ type internal BadgeMonitor(id, windows:(IntPtr*int) list, strip:TabStrip, owns:I
         let order,direct = snapshot()
         state <- BadgeGuess.updateWithFlash state order direct reading toast attention
         render (order,direct)
-        if previous<>state.count then flash <- None
+        if previous<>state.count then
+            flash <- None
+            // A button-only check can reveal a silent update. Check its source now.
+            for (hwnd,_) as window in windows do
+                if not(batch.Contains hwnd) then scan window
         // Empty HelpText can be a clear or a transient gap. Confirm it promptly
         // without waiting for four full fallback periods.
         if reading.IsNone && state.count>0 then schedule 500
 
-    let reader = new LatestWork<int option * Tab option * (int64 * bool) option>(dispatcher,apply,ignore,fun _ -> apply (None,None,None))
-    let read() =
+    let reader = new LatestWork<_>(dispatcher,apply,ignore,fun _ -> apply (None,None,None,Set.empty))
+    let read batch =
         let previous = state.count
         let since = lastObservation
         let followUp = fallbackPending
@@ -181,7 +186,7 @@ type internal BadgeMonitor(id, windows:(IntPtr*int) list, strip:TabStrip, owns:I
                 | Some n when n>0 && n<>previous ->
                     BadgeGuess.recentToast windows (BadgeGuess.toastWindowMs followUp (at-since))
                 | _ -> None
-            reading,toast,(if isNull button then None else Some(at,followUp)))
+            reading,toast,(if isNull button then None else Some(at,followUp)),batch)
 
     let wake pulse targets =
         if alive() then
@@ -206,7 +211,7 @@ type internal BadgeMonitor(id, windows:(IntPtr*int) list, strip:TabStrip, owns:I
                 if pulsePending then
                     pulsePending <- false
                     try releaseOverlay() with _ -> ()
-                read()
+                read batch
                 for (hwnd,_) as window in windows do
                     if batch.Contains hwnd then scan window)
         fallback.Tick.Add(fun _ ->
@@ -215,8 +220,10 @@ type internal BadgeMonitor(id, windows:(IntPtr*int) list, strip:TabStrip, owns:I
                 settle()
             if alive() then
                 fallbackPending <- true
-                watch.Reconcile()
-                wake true all)
+                let full = BadgeGuess.refreshMembers fallbackTick
+                fallbackTick <- fallbackTick + 1
+                if full then watch.Reconcile()
+                wake true (if full then all else Set.empty))
         fallback.Start()
 
     member _.Activated(tab) =

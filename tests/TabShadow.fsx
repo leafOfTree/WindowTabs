@@ -830,10 +830,13 @@ let main () =
                   "Restoring the old sender overrode a new count"
             check (BadgeGuess.visible arrival [a;b] (Set.singleton b)=Set.singleton b)
                   "An unconfirmed positional guess competed with the actual window marker"
-            check (BadgeGuess.toastWindowMs true 15300L=15300 && BadgeGuess.toastWindowMs true 7200L=7200)
+            check (BadgeGuess.fallbackMs=5000 &&
+                   ([0..6] |> List.filter BadgeGuess.refreshMembers)=[0;3;6])
+                  "Check silent overlays every five seconds but scan idle members only at startup and every fifteen seconds"
+            check (BadgeGuess.toastWindowMs true 5300L=5300 && BadgeGuess.toastWindowMs true 4200L=4200)
                   "A silent notification early in the fallback interval lost its sender"
-            check (BadgeGuess.toastWindowMs false 15300L=3000 && BadgeGuess.toastWindowMs true 500L=3000 &&
-                   BadgeGuess.toastWindowMs true 600000L=17000)
+            check (BadgeGuess.toastWindowMs false 5300L=3000 && BadgeGuess.toastWindowMs true 500L=3000 &&
+                   BadgeGuess.toastWindowMs true 600000L=7000)
                   "A regular event or long sleep widened the notification query too far"
             let second = guess first [a;b] [] (Some 7) (Some b)
             let fallback = guess second [b;a] [] (Some 3) None

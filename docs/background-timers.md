@@ -8,7 +8,7 @@ delay a tick. A tick can also skip work, especially a network request.
 | Work and owner | Interval | Why it runs and what stops it |
 | --- | --- | --- |
 | [Update check](../WtProgram/ManagerViewService/UpdateDialog.fs) · one per tray plugin | First at 30 s, then every 15 min | Checks whether a release lookup is due. Automatic updates default to on. A successful lookup or cached result is good for a day, a failure delays retry by an hour. Turning updates off suppresses automatic requests but the timer still wakes until the tray plugin is disposed. |
-| [Notification badges](../WtProgram/GroupPlugins/BadgeMonitor.fs) · one per eligible combined button | First at 520 ms, then every 15 s | Some native overlay changes produce no usable event. Reconcile accessibility subscriptions, release the proxy overlay slot and refresh the button count and member markers. Membership changes tear down the old monitor. Separating the group, losing eligibility or disposing the button stops it. |
+| [Notification badges](../WtProgram/GroupPlugins/BadgeMonitor.fs) · one per eligible combined button | First at 520 ms, then every 5 s for the button and every 15 s for idle members | Some native overlay changes produce no usable event. Release the proxy overlay slot and read the button count. A changed count also triggers member checks. Reconcile subscriptions and scan all members on the first and every third subsequent tick. Membership changes tear down the old monitor. Separating the group, losing eligibility or disposing the button stops it. |
 | [Standalone pinned outlines](../WtProgram/WindowGroup.fs) · one shared fallback | 2 s | Recover missed window events and refresh the theme. Only windows pinned without a tab strip are tracked, even while hidden or minimized. Removing the last one releases the timer and event hooks. |
 | [Screen edges and hot corners](../WtProgram/DesktopPlugins/MouseTriggerInput.fs) · one shared `cornerTimer` | 2 s when idle | Recover missed pointer events and monitor changes. Active only with an edge or corner binding. Stops when both maps are empty (the default) or the handler is disposed. |
 | [Resource history](../WtProgram/Shared/RuntimeDiagnostics.fs) · one per app | Immediately, then every 5 s | Sample resources in memory for charts even with Settings closed. Recording is off by default. Turning it off disposes the timer and clears the history. |
@@ -18,7 +18,8 @@ delay a tick. A tick can also skip work, especially a network request.
 [Badge monitoring starts](../WtProgram/GroupPlugins/SuperBarPlugin.fs) after placement
 when the button owns at least two members and at least one can register without
 overwriting an existing window AppID. For example, three eligible groups schedule
-about twelve fallback checks per minute in total. Events can trigger earlier checks.
+36 button checks per minute in total, including 12 full refreshes while idle.
+Events can trigger earlier checks.
 See [grouped notification badges](performance.md#grouped-notification-badges)
 for the experiment, batching, notification lookback and scan cancellation.
 

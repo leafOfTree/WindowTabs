@@ -185,7 +185,10 @@ module BadgeGuess =
     let update previous order explicit reading hint =
         updateWithFlash previous order explicit reading hint None
 
-    let fallbackMs = 15000
+    let fallbackMs = 5000
+
+    /// Check the button more often than the accessibility trees of all members.
+    let refreshMembers tick = tick % 3 = 0
 
     /// A silent overlay can date back to the last successful button check.
     /// Allow for timer drift, but never search an entire sleep or Explorer outage.
