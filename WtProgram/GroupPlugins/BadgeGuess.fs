@@ -5,18 +5,6 @@ open System.Diagnostics.Eventing.Reader
 open System.Windows.Automation
 open System.Threading.Tasks
 
-/// Opt in for exactly two live windows. Restarting normally drops the selection.
-module internal TaskbarBadgePair =
-    let private selection =
-        match Environment.GetEnvironmentVariable "WINDOWTABS_BADGE_PAIR" with
-        | null -> Set.empty
-        | value -> value.Split(';') |> Set.ofArray
-
-    let enabled (members:List2<IntPtr>) =
-        selection.Count=2 && members.count=2 &&
-        members.all(fun hwnd ->
-            selection.Contains(sprintf "%d/%d" (hwnd.ToInt64()) (Win32Helper.GetWindowProcessId hwnd)))
-
 /// The taskbar overlay belongs to the group. Only trust a window's own explicit unread count.
 module TabUnread =
     let private prefix =
@@ -68,28 +56,37 @@ module WindowUnread =
                 |> Seq.exists isRowMarker)
             |> Some
 
+    /// Limit simultaneous scans across groups without queuing work for closed windows.
+    let private slots = new Threading.SemaphoreSlim(2)
+
     /// UI Automation can block. Consume results only on the group's timer, one query at a time.
     let poll hwnd pid =
-        let mutable pending : Threading.Tasks.Task<bool option> option = None
+        let mutable pending : Task<bool option> option = None
         let mutable last = false
-        let mutable misses = 0
-        let start () =
-            pending <- Some(Threading.Tasks.Task.Run<bool option>(fun () ->
-                try if Win32Helper.GetWindowProcessId(hwnd)=pid then scan hwnd else None
-                with _ -> None))
-        start()
-        fun () ->
+        let clock = Diagnostics.Stopwatch.StartNew()
+        let mutable started = -12000L
+        let mutable seen = 0L
+        fun active ->
+            let now = clock.ElapsedMilliseconds
             match pending with
             | Some request when request.IsCompleted ->
                 match request.Result with
-                | Some value ->
+                | Some value when now-started<5000L ->
                     last <- value
-                    misses <- 0
-                | None -> misses <- misses+1
+                    seen <- now
+                | _ -> ()
                 pending <- None
-            | None -> start()
-            | _ -> misses <- misses+1
-            last && misses<4
+            | _ -> ()
+            if now-seen>=5000L then last <- false
+            let interval = if active || last then 1200L else 12000L
+            if pending.IsNone && now-started>=interval && slots.Wait(0) then
+                started <- now
+                pending <- Some(Task.Run<bool option>(fun () ->
+                    try
+                        try if Win32Helper.GetWindowProcessId(hwnd)=pid then scan hwnd else None
+                        with _ -> None
+                    finally slots.Release() |> ignore))
+            last
 
 /// Inference is local to the lifetime of one native taskbar button.
 module BadgeGuess =
@@ -97,10 +94,12 @@ module BadgeGuess =
         count: int
         source: Tab option
         known: Tab option
+        counts: Map<Tab,int>
+        direct: Set<Tab>
         missed: int
     }
 
-    let initial = {count=0;source=None;known=None;missed=0}
+    let initial = {count=0;source=None;known=None;counts=Map.empty;direct=Set.empty;missed=0}
 
     let private unreadCount =
         Text.RegularExpressions.Regex(
@@ -108,15 +107,16 @@ module BadgeGuess =
             Text.RegularExpressions.RegexOptions.IgnoreCase ||| Text.RegularExpressions.RegexOptions.CultureInvariant)
 
     let parse (text:string) =
-        if String.IsNullOrWhiteSpace text then 0
+        if String.IsNullOrWhiteSpace text then None
         else
             let m = unreadCount.Match(text.Trim())
-            if m.Success then Int32.Parse m.Groups.[1].Value else 0
+            if m.Success then Some(Int32.Parse m.Groups.[1].Value) else None
 
     let unique (tabs:Set<Tab>) =
         if tabs.Count=1 then Some(Set.minElement tabs) else None
 
-    /// The top tab is a last-resort clue at arrival only. Never move an existing dot on focus.
+    /// Explorer shows one overlay at a time. A smaller count can be a new sender
+    /// or an older overlay resurfacing after the most recent sender cleared it.
     let update (previous:State) (order:Tab list) (explicit:Set<Tab>) (reading:int option) (hint:Tab option) =
         let valid tab = List.contains tab order
         let direct = Set.filter valid explicit
@@ -125,19 +125,37 @@ module BadgeGuess =
             else unique direct
         let missed = if reading.IsSome then 0 else min 4 (previous.missed+1)
         let count = if missed>=4 then 0 else defaultArg reading previous.count
-        let old = previous.source |> Option.filter valid
+        let changed = count<>previous.count
+        let history = previous.counts |> Map.filter(fun tab _ -> valid tab)
+        let returning =
+            history |> Map.toSeq |> Seq.choose(fun (tab,n) -> if n=count then Some tab else None)
+            |> Set.ofSeq |> unique
+        let old = Option.filter valid previous.source
+        let clue = if changed then Option.filter valid hint else None
+        let confirmed = unique direct
+        let separate =
+            old |> Option.filter(fun tab ->
+                not (direct.Contains tab) && history.ContainsKey tab &&
+                not (previous.direct.Contains tab) && not previous.direct.IsEmpty)
         let source =
-            if count<=0 || order.Length<>2 then None
-            elif not direct.IsEmpty then unique direct
+            if count<=0 || order.Length<2 then None
+            elif clue.IsSome then clue
+            elif changed && returning.IsSome then returning
+            elif not changed && separate.IsSome then separate
+            elif not direct.IsEmpty then confirmed
+            elif old.IsSome then old
+            elif known.IsSome then known
             else
-                let clue = if count>previous.count then Option.filter valid hint else None
-                match clue,old,known,order with
-                | Some tab,_,_,_ -> Some tab
-                | _,Some tab,_,_ -> Some tab
-                | _,_,Some tab,_ -> Some tab
-                | _,_,_,[_;behind] when previous.count=0 -> Some behind
+                match order with
+                | [_;behind] when previous.count=0 -> Some behind
                 | _ -> None
-        {count=count;source=source;known=known;missed=missed}
+        // Only learn counts backed by evidence. Positional guesses must not train later guesses.
+        let counts =
+            match source with
+            | None when count=0 || order.Length<2 -> Map.empty
+            | Some tab when clue.IsSome || confirmed=Some tab -> history.Add(tab,count)
+            | _ -> history
+        {count=count;source=source;known=known;counts=counts;direct=direct;missed=missed}
 
     let private readButton id =
         let shell = WinUserApi.FindWindow("Shell_TrayWnd",IntPtr.Zero)
@@ -145,10 +163,9 @@ module BadgeGuess =
         else
             let root = AutomationElement.FromHandle shell
             let button = root.FindFirst(TreeScope.Descendants,PropertyCondition(AutomationElement.AutomationIdProperty,"Appid: "+id))
-            if isNull button then None else Some(parse button.Current.HelpText)
+            if isNull button then None else parse button.Current.HelpText
 
-    /// Match only the registered IDs of this pair. A toast can be suppressed or unrelated,
-    /// so use it only as a tie-breaker when the native unread number actually rises.
+    /// Match only registered IDs of group members, and only on a changed positive count.
     let private recentToast (windows:(IntPtr*int) list) =
         try
             let ids =
@@ -192,7 +209,7 @@ module BadgeGuess =
                     let number = readButton id
                     let hint =
                         match number with
-                        | Some value when value>previous -> recentToast windows
+                        | Some value when value>0 && value<>previous -> recentToast windows
                         | _ -> None
                     number,hint
                 with _ -> None,None))
@@ -213,6 +230,6 @@ module BadgeGuess =
                 | _ -> None
             let previous = state
             state <- update state order explicit reading hint
-            if state.count>previous.count then recent <- None
+            if state.count<>previous.count then recent <- None
             if pending.IsNone then start state.count
-            if Set.isEmpty explicit then state.source else None
+            state.source,state.count>0

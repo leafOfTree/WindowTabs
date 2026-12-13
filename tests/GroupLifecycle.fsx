@@ -516,7 +516,12 @@ let main() =
         // ownership, and compatible membership can resume combining without losing tabs.
         use permissionFirst = new Form(ShowInTaskbar=false)
         use permissionSecond = new Form(ShowInTaskbar=false)
-        let permissionHandles = [permissionFirst.Handle;permissionSecond.Handle]
+        let first,second = permissionFirst.Handle,permissionSecond.Handle
+        let permissionHandles = [first;second]
+        let exStyle hwnd = WinUserApi.GetWindowLong(hwnd,WindowLongFieldOffset.GWL_EXSTYLE).ToInt64()
+        let appBit = int64 WindowsExtendedStyles.WS_EX_APPWINDOW
+        let hasBit hwnd = exStyle hwnd &&& appBit<>0L
+        WinUserApi.SetWindowLong(first,WindowLongFieldOffset.GWL_EXSTYLE,IntPtr(exStyle first ||| appBit)) |> ignore
         let permissionStyles = permissionHandles |> List.map(fun hwnd -> WinUserApi.GetWindowLong(hwnd,WindowLongFieldOffset.GWL_EXSTYLE))
         let permissionProbe = desktopApi.createGroup(false) :?> GroupInfo
         let mutable compatible = true
@@ -533,6 +538,23 @@ let main() =
                 permissionHandles |> List.forall TaskbarProxies.ownsWindow)
             let stateOf (group:GroupInfo) = TaskbarCombineStates.tryGet (group :> IGroup).hwnd
             check (stateOf permissionProbe=Some Combined) "A combined group did not report itself combined"
+            let combinedBadges() =
+                let badgeId = Win32Helper.GetWindowAppId(owner (owner first))
+                not(String.IsNullOrEmpty badgeId) &&
+                permissionHandles |> List.forall(fun hwnd -> Win32Helper.GetWindowAppId(hwnd)=badgeId)
+            let unread() = onGroup permissionProbe (fun group ->
+                group.ts.tabSprites.list |> List.choose(fun (_,sprite) -> if sprite.displayInfo.unread then Some sprite.id else None)
+                |> Set.ofList)
+            pumpUntil "Combining the group did not automatically register badges" combinedBadges
+            pumpUntil "Native badge registration left duplicate buttons" (fun () -> not(hasBit first || hasBit second))
+            let title hwnd text = onGroup permissionProbe (fun group ->
+                let tab = Tab hwnd
+                group.ts.setTabInfo(tab,{group.ts.tabInfo tab with text=text}))
+            title first "[3 unread] A"
+            title second "(7 unread notifications) B"
+            pumpUntil "Simultaneous unread markers did not reach both tabs" (fun () -> unread()=set [Tab first;Tab second])
+            title second "B"
+            pumpUntil "Clearing one notification affected the wrong tab" (fun () -> unread()=Set.singleton(Tab first))
             // The shell flashes the button and owns its notification overlay.
             onGroup permissionProbe (fun group ->
                 let hwnd = permissionHandles.[1]
@@ -555,7 +577,12 @@ let main() =
                 DwmApi.DwmSetWindowAttribute(cloakTarget,13,&cloak,4) |> ignore
             onGroup permissionProbe (fun group -> group.main(cloakTarget,WinEvent.EVENT_OBJECT_UNCLOAKED))
             pumpUntil "An uncloaked application did not restore its tab strip" (fun () -> onGroup permissionProbe (fun group -> group.ts.visible))
+            Win32Helper.SetWindowAppId(first,"WindowTabs.Tests.Changed")
             onGroup permissionProbe (fun _ -> compatible <- false;permissionPlugin.onZorderChanged())
+            check (hasBit first && isNull(Win32Helper.GetWindowAppId second) && (unread()).IsEmpty)
+                  "Separating buttons did not restore the app style and clear the unread mark"
+            check (Win32Helper.GetWindowAppId(first)="WindowTabs.Tests.Changed") "Separating buttons erased a replacement AppID"
+            Win32Helper.ClearWindowAppId first
             check (permissionHandles |> List.forall(fun hwnd -> owner hwnd=IntPtr.Zero)) "Incompatible input queues retained taskbar proxy owners"
             check (nativeOrder permissionProbe=permissionHandles) "Taskbar input isolation changed tab membership"
             // #84: the tab menu and the diagnostics report say why the windows keep their buttons.
@@ -566,6 +593,7 @@ let main() =
                   "Repeated incompatible-group notifications kept adding already-visible taskbar buttons"
             onGroup permissionProbe (fun _ -> compatible <- true;permissionPlugin.onZorderChanged())
             check (permissionHandles |> List.forall TaskbarProxies.ownsWindow) "Compatible input queues did not resume taskbar combining"
+            pumpUntil "Recombining the group did not resume badges" combinedBadges
             onGroup permissionProbe (fun group -> group.alwaysOnTop <- true)
             check (permissionHandles |> List.forall(fun hwnd -> GroupTopmost.marked hwnd && (OS().windowFromHwnd hwnd).isTopMost))
                   "Pinning a combined group missed a member"
@@ -580,6 +608,7 @@ let main() =
             (permissionProbe :> IGroup).destroy()
             pumpUntil "Permission probe did not exit" (fun () -> permissionProbe.isExited)
         check ((TaskbarCombineStates.tryGet (permissionProbe :> IGroup).hwnd).IsNone) "An exited group kept its taskbar state"
+        check (permissionHandles |> List.forall(fun hwnd -> isNull(Win32Helper.GetWindowAppId hwnd))) "A separated window kept a badge AppID"
         check (permissionHandles |> List.forall(fun hwnd -> WinUserApi.GetWindow(hwnd,GetWindowConstants.GW_OWNER)=IntPtr.Zero)) "Taskbar isolation probe left an owner after shutdown"
         check (permissionHandles |> List.map(fun hwnd -> WinUserApi.GetWindowLong(hwnd,WindowLongFieldOffset.GWL_EXSTYLE)) = permissionStyles)
               "Taskbar exit registration changed the application's original window styles"

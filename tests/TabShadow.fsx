@@ -768,7 +768,22 @@ let main () =
             check ((guess corrected [a] [] (Some 2) None).source=None) "A departed member must not keep a mark"
             let lost = [1..4] |> List.fold(fun state _ -> guess state [b;a] [] None None) arrival
             check (lost.source=None) "A missing button should expire the estimate"
-            for raw,wanted in ["1 Unread Notification",1;"7 条未读消息",7;"Attention requested",0;"Operation 45 percent complete",0;"",0] do
+            let first = guess empty [a;b] [] (Some 3) (Some a)
+            let second = guess first [a;b] [] (Some 7) (Some b)
+            let fallback = guess second [b;a] [] (Some 3) None
+            check (first.source=Some a && second.source=Some b && fallback.source=Some a) "Clearing the latest badge failed to restore the earlier sender"
+            check ((guess second [b;a] [] (Some 2) (Some a)).source=Some a) "A smaller incoming badge ignored its sender"
+            let overlap = guess (guess empty [a;b] [a] (Some 3) None) [a;b] [a] (Some 7) (Some b)
+            let held = guess overlap [b;a] [a] (Some 7) None
+            check (held.source=Some b && (guess held [b;a] [] (Some 7) None).source=Some b) "One direct marker suppressed another app's badge"
+            let gap = guess first [a;b] [] (BadgeGuess.parse "") None
+            check (gap.source=Some a && (guess gap [a;b] [] (Some 3) None).source=Some a) "A transient empty reading moved the dot"
+            let cleared = guess second [a;b] [] (Some 0) None
+            check (cleared.counts.IsEmpty && cleared.source=None) "A cleared button retained its overlay history"
+            let c = Tab(IntPtr 3)
+            check ((guess empty [a;b;c] [] (Some 3) None).source=None) "Multiple background tabs gave an arbitrary guess"
+            check ((guess empty [a;b;c] [] (Some 3) (Some c)).source=Some c) "A larger group lost the sender"
+            for raw,wanted in ["1 Unread Notification",Some 1;"7 条未读消息",Some 7;"0 unread",Some 0;"Attention requested",None;"Operation 45 percent complete",None;"",None] do
                 check (BadgeGuess.parse raw=wanted) "A non-badge was counted or a valid count was missed"
             for status in ["1 Unread Notification";"12 unread messages";"7 条未读消息"] do
                 check (WindowUnread.hasCount status) "Window's unread status was missed"

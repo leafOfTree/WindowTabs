@@ -124,8 +124,11 @@ right-drag asks, and **Ctrl + Z** in Explorer undoes it.
   Umi-OCR (`Umi-OCR.exe --screenshot`). For Windows power actions, choose
   `shutdown.exe` as the program and enter `/r /t 0` to restart, `/s /t 0` to shut down,
   or `/l` to sign out. Bind each action to its own shortcut.
-- **Taskbar:** optionally combine each group into one taskbar button, which shows every
-  app in the group.
+- **Taskbar:** optionally combine each group into one taskbar button. Combined buttons
+  automatically keep supported notification badges and show a dot on unread tabs.
+  Windows shows one overlay at a time. WindowTabs uses
+  window titles and accessibility markers and may check recent Windows notification
+  metadata for the apps in the group. If the sender is unclear, the dot can be an estimate.
 - **Languages:** 20 interface languages. Follow Windows or choose a language in Settings.
 
 <a href="docs/images/settings.png"><img src="docs/images/settings.png" width="600" alt="WindowTabs settings" /></a>
