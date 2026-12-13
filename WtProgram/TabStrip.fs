@@ -162,6 +162,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
     let shadowRefreshMessage = 0x8000 + 67
     let hwndRef = ref IntPtr.Zero
     let isShrunkCell = Bemo.Cell<bool>(Cell, false, (=))
+    let hideCollapsedBarCell = Bemo.Cell<bool>(Cell, false, (=))
     // How much of the strip shows, from the collapsed bar (0) to all of it (1), and where an
     // expand or collapse in progress is heading. Presentation state, like the location.
     let mutable reveal = 1.0
@@ -823,7 +824,8 @@ type TabStrip(monitor:ITabStripMonitor) as this =
                 if this.showsAddButton then this.ts.renderBounds.Location.Pt
                 elif this.isVertical then Pt(offset,0) else Pt(0,offset)
             renderedFrames <- renderedFrames+1L
-            lastAlpha <- this.alpha
+            // Zero makes a layered window pass the pointer through. Keep the edge hittable.
+            lastAlpha <- if hideCollapsedBarCell.value && reveal<=0.0 then 1uy else this.alpha
             this.window.update(image, this.location.add(this.renderedShift), lastAlpha)
             shadowWindow |> Option.iter (fun shadow ->
                 if reveal<1.0 || this.isEmpty || this.batchCovered || (this.isVertical && SystemInformation.HighContrast) then shadow.hide()
@@ -1141,6 +1143,10 @@ type TabStrip(monitor:ITabStripMonitor) as this =
         with get() = isShrunkCell.value
         and set(newValue) =
             if not newValue || (columnResize.IsNone && columnScroll.IsNone) then isShrunkCell.set(newValue)
+
+    member _.hideCollapsedBar
+        with get() = hideCollapsedBarCell.value
+        and set value = hideCollapsedBarCell.set(value)
 
     member this.isMouseOver = isMouseOverExport :> ICellOutput<_>
 

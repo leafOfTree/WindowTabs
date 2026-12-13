@@ -51,6 +51,8 @@ module SettingsCatalog =
         { id="tabColumnWidth"; page=AppearanceSettings; text=Strings.Settings.tabColumnWidth; binding=Number(columnWidthRange) }
         // "Maximized" also covers windows whose tabs sit inside them (top snaps); the stored value keeps its original name.
         { id="auto-hide-tabs"; page=GeneralSettings; text=Strings.Settings.autoHide; binding=Choice("autoHideMode",["Never";"Maximized";"Always"],"Maximized") }
+        { id="auto-hide-style"; page=GeneralSettings; text=Strings.Settings.autoHideStyle; binding=Choice("autoHideStyle",["Strip";"Full"],"Strip") }
+        { id="hide-single-tab"; page=GeneralSettings; text=Strings.Settings.hideSingleTab; binding=Choice("singleTabMode",["Follow";"Strip";"Full"],"Follow") }
         // Always by default: a first-time user groups and splits by dragging a title bar with nothing changed.
         { id="title-bar-drop"; page=GeneralSettings; text=Strings.Settings.titleBarDrop; binding=Choice("titleBarDrop",["Always";"Shift";"Ctrl";"Off"],"Off") }
         { id="show-tabs-on-switch"; page=GeneralSettings; text=Strings.Settings.showTabsOnSwitch; binding=Toggle("showTabsOnSwitch",true,true) }
@@ -171,6 +173,8 @@ module SettingsCatalog =
         | "tab-alignment" -> alignmentLabels false
         | "tab-position" -> [Strings.TabMenu.top;Strings.TabMenu.bottom;Strings.Common.left;Strings.Common.right]
         | "auto-hide-tabs" -> [Strings.Common.never;Strings.Common.whenMaximized;Strings.Common.always]
+        | "auto-hide-style" -> [Strings.Settings.keepStrip;Strings.Settings.hideFully]
+        | "hide-single-tab" -> [Strings.Settings.followAutoHide;Strings.Settings.keepStrip;Strings.Settings.hideFully]
         | "title-bar-drop" -> [Strings.Common.always;Strings.TitleBarDrop.holdShift;Strings.TitleBarDrop.holdCtrl;Strings.TitleBarDrop.off]
         | "switcher-style" -> [Strings.Appearance.switcherHorizontal;Strings.Appearance.switcherVertical;Strings.Appearance.switcherMagic]
         | "number-shortcut" -> [Strings.Settings.numberShortcutCtrl;Strings.Settings.numberShortcutAlt]
@@ -195,7 +199,7 @@ module SettingsCatalog =
     let parent id =
         match id with
         | "number-leader" | "leader-keys" -> Some "enable-number-leader"
-        | "show-tabs-on-switch" -> Some "auto-hide-tabs"
+        | "auto-hide-style" | "show-tabs-on-switch" -> Some "auto-hide-tabs"
         | "group-windows-in-the-switcher" -> Some "use-windowtabs-for-alt-tab"
         | "freehandSimilarity" | "hotCornerDelay" -> Some "add-gesture"
         | _ -> None

@@ -26,6 +26,18 @@ let pumpUntilShowing description (state:unit -> string) predicate =
     with _ -> failwithf "%s: %s" description (state())
 
 let main() =
+    do
+        let area = Rect(Pt(-800,20),Sz(800,600))
+        let over x y = TitleBarHover.contains (Dpi.scaleAt 144) area (Pt(x,y))
+        check (over -400 60 && not (over -400 68) && not (over -100 40)) "Title hover ignored DPI or included caption buttons"
+        let changes = ResizeArray<IntPtr>()
+        let hover = TitleBarHover.Tracker(changes.Add)
+        hover.move 1n
+        check (List.ofSeq changes=[1n]) "Entering a title bar did not reveal tabs immediately"
+        hover.move 1n
+        hover.move 2n
+        hover.move 0n
+        check (List.ofSeq changes=[1n;2n;0n]) "Caption moves repeated or missed a hover transition"
     check (SwitchActivation.shouldRetry 1n 2n 1n) "An unchanged foreground should allow one switcher retry"
     check (not(SwitchActivation.shouldRetry 1n 2n 2n)) "A completed activation must not be repeated"
     check (not(SwitchActivation.shouldRetry 1n 2n 3n)) "A switcher retry must not steal focus from another window"
@@ -1144,7 +1156,53 @@ let main() =
             forms.[0].Hide()
             let restored = Collections.Generic.List<IntPtr>()
             onGroup source (fun _ -> (TaskbarRestorePlugin(restored.Add) :> IPlugin).init())
-            for hwnd in handles do (source :> IGroup).addWindow(hwnd,false)
+            api.setValue("singleTabMode",box "Full")
+            pumpUntil "The first tab would flash before hiding" (fun () -> onGroup source (fun group -> group.ts.isShrunk && group.ts.hideCollapsedBar))
+            (source :> IGroup).addWindow(a,false)
+            pumpUntil "The single window did not join" (fun () -> nativeOrder source=[a])
+            check (onGroup source (fun group -> group.ts.isShrunk && group.ts.hideCollapsedBar)) "A single window kept its tab"
+            let titleHover value = onGroup source (fun group -> group.bb.write("titleBarHover",value))
+            let hidden() = onGroup source (fun group -> group.ts.isShrunk)
+            titleHover true
+            check (hidden()) "Title hover revealed a fully hidden single tab"
+            titleHover false
+            api.setValue("singleTabMode",box "Strip")
+            pumpUntil "Single-tab strip did not override Never" (fun () -> onGroup source (fun group -> group.ts.isShrunk && not group.ts.hideCollapsedBar))
+            titleHover true
+            check (hidden()) "Title hover opened a thin strip"
+            titleHover false
+            api.setValue("singleTabMode",box "Follow")
+            pumpUntil "Follow ignored Never" (fun () -> not (hidden()))
+            api.setValue("autoHideStyle",box "Full")
+            api.setValue("autoHideMode",box "Always")
+            pumpUntil "The single tab did not follow full auto-hide" (fun () -> onGroup source (fun group -> group.ts.isShrunk && group.ts.hideCollapsedBar))
+            titleHover true
+            check (hidden()) "Title hover revealed a single tab following full auto-hide"
+            titleHover false
+            api.setValue("autoHideMode",box "Never")
+            api.setValue("autoHideStyle",box "Strip")
+            api.setValue("singleTabMode",box "Full")
+            pumpUntil "Single tab did not hide again" hidden
+            api.setValue("titleBarDrop",box "Off")
+            onGroup source (fun group -> group.onEnterMoveSize())
+            check (onGroup source (fun group -> not group.ts.isShrunk)) "Moving a lone window did not reveal its tab with title-bar grouping off"
+            let released = Diagnostics.Stopwatch.StartNew()
+            onGroup source (fun group -> group.onExitMoveSize())
+            pumpUntil "The tab stayed open after moving a lone window" (fun () -> onGroup source (fun group -> group.ts.isShrunk))
+            check (released.ElapsedMilliseconds>=450L) "The tab hid before the pointer could reach it after a move"
+            let dropTarget = onGroup source (fun group -> dragTargetFor group.ts.hwnd)
+            dropTarget.dragBegin()
+            pumpUntil "A tab drag did not reveal the hidden drop target" (fun () -> onGroup source (fun group -> not group.ts.isShrunk))
+            dropTarget.dragEnd()
+            pumpUntil "A cancelled drag left the single tab visible" (fun () -> onGroup source (fun group -> group.ts.isShrunk))
+            onGroup source (fun group -> group.bb.write("renamingTab",true))
+            check (onGroup source (fun group -> not group.ts.isShrunk)) "Renaming did not reveal a hidden single tab"
+            onGroup source (fun group -> group.bb.write("renamingTab",false))
+            pumpUntil "Finishing a rename left the single tab open" (fun () -> onGroup source (fun group -> group.ts.isShrunk))
+            (source :> IGroup).addWindow(b,false)
+            pumpUntil "A second window did not restore the tab bar" (fun () -> onGroup source (fun group -> not group.ts.isShrunk && not group.ts.hideCollapsedBar))
+            (source :> IGroup).addWindow(c,false)
+            api.setValue("singleTabMode",box "Follow")
             pumpUntil "Native group did not acquire three windows" (fun () -> nativeOrder source = handles)
             pumpUntil "Desktop registry did not acquire three windows" (fun () -> publicOrder source = handles)
             checkStripOwner source
@@ -1154,6 +1212,17 @@ let main() =
             api.setValue("autoHideMode",box "Always")
             onGroup source (fun group -> group.foreground <- IntPtr.Zero)
             pumpUntil "Automatic hiding did not collapse the group" (fun () -> onGroup source (fun group -> group.ts.isShrunk))
+            api.setValue("autoHideStyle",box "Full")
+            pumpUntil "Fully hidden group kept the strip" (fun () -> onGroup source (fun group -> group.ts.hideCollapsedBar))
+            titleHover true
+            check (not (hidden())) "Title hover did not reveal the group"
+            titleHover false
+            pumpUntil "Leaving the title kept the group open" hidden
+            api.setValue("autoHideStyle",box "Strip")
+            pumpUntil "Switching back did not restore the thin strip" (fun () -> onGroup source (fun group -> not group.ts.hideCollapsedBar))
+            titleHover true
+            check (hidden()) "Title hover opened a multi-window thin strip"
+            titleHover false
             onGroup source (fun group -> group.foreground <- a)
             check (onGroup source (fun group -> group.ts.isShrunk)) "Entering the group opened auto-hidden tabs"
             onGroup source (fun group -> group.foreground <- b)
