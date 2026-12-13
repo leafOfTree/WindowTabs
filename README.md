@@ -132,6 +132,8 @@ right-drag asks, and **Ctrl + Z** in Explorer undoes it.
   Windows shows one overlay at a time. WindowTabs uses
   window titles and accessibility markers and may check recent Windows notification
   metadata for the apps in the group. If the sender is unclear, the dot can be an estimate.
+  Opening that tab dismisses the estimate until the count changes. Confirmed unread
+  markers and the native taskbar badge remain under the app's control.
 - **Languages:** 20 interface languages. Follow Windows or choose a language in Settings.
 
 <a href="docs/images/settings.png"><img src="docs/images/settings.png" width="600" alt="WindowTabs settings" /></a>

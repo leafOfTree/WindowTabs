@@ -508,6 +508,7 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool) as this =
                     badges <- Some(new BadgeMonitor(appId,windows,strip,owns,settle,releaseOverlay))
             with _ -> this.restoreMembers()
 
+    member _.badgeActivated tab = badges |> Option.iter(fun monitor -> monitor.Activated tab)
     member _.badgeTitleChanged hwnd = badges |> Option.iter(fun monitor -> monitor.TitleChanged hwnd)
     member _.badgeFlash hwnd = badges |> Option.iter(fun monitor -> monitor.Flash hwnd)
 
@@ -1038,6 +1039,12 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
                     this.retryPlacement()
 
     member this.onForegroundChanged() =
+        // A taskbar preview, a stale focus event or a minimized follower is not a visit.
+        if not disposed && taskbarButton<>null then
+            match this.foregroundTab with
+            | Some(Tab hwnd as tab) when WinUserApi.GetForegroundWindow()=hwnd && not (WinUserApi.IsIconic hwnd) ->
+                taskbarButton.badgeActivated tab
+            | _ -> ()
         this.updateTaskbar(refreshDesktop=placementDesktop.IsNone)
 
     /// The picture chosen for this group's button, if any: asked of the program once for each

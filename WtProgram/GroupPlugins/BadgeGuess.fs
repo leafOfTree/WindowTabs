@@ -88,9 +88,11 @@ module BadgeGuess =
         known: Tab option
         counts: Map<Tab,int>
         missed: int
+        confirmed: Tab option
+        dismissed: bool
     }
 
-    let initial = {count=0;source=None;known=None;counts=Map.empty;missed=0}
+    let initial = {count=0;source=None;known=None;counts=Map.empty;missed=0;confirmed=None;dismissed=false}
 
     let private unreadCount =
         Text.RegularExpressions.Regex(
@@ -113,16 +115,23 @@ module BadgeGuess =
 
     let private backed state tab = state.counts.TryFind tab=Some state.count
 
+    /// A visit acknowledges only the estimate for this count. Keep the shell's
+    /// count and sender history so the next read cannot recreate the same guess.
+    let activate state tab =
+        if state.source=Some tab && state.confirmed<>Some tab then {state with dismissed=true}
+        else state
+
     /// A window marker can hide a positional guess, but cannot transfer another
     /// window's confirmed count. Only taskbar reads change the attribution history.
     let visible state order (direct:Set<Tab>) =
         match state.source with
-        | Some tab when List.contains tab order && (direct.IsEmpty || backed state tab) -> direct.Add tab
+        | Some tab when List.contains tab order && (direct.IsEmpty || backed state tab) &&
+                        (not state.dismissed || state.confirmed=Some tab) -> direct.Add tab
         | _ -> direct
 
     /// Explorer shows one overlay at a time. A smaller count can be a new sender
     /// or an older overlay resurfacing after the most recent sender cleared it.
-    let update (previous:State) (order:Tab list) (explicit:Set<Tab>) (reading:int option) (hint:Tab option) =
+    let updateWithFlash (previous:State) (order:Tab list) (explicit:Set<Tab>) (reading:int option) (hint:Tab option) flash =
         let valid tab = List.contains tab order
         let direct = Set.filter valid explicit
         let known =
@@ -141,15 +150,16 @@ module BadgeGuess =
             match Option.filter valid previous.source with
             | None when not changed -> returning
             | source -> source
-        let clue = if changed then Option.filter valid hint else None
-        let confirmed = unique direct
+        let toast = if changed then Option.filter valid hint else None
+        let clue = if changed && toast.IsNone then Option.filter valid flash else toast
+        let marker = unique direct
         let separate = old |> Option.filter(fun tab -> not (direct.Contains tab) && backed previous tab)
         let source =
             if count<=0 || order.Length<2 then None
             elif clue.IsSome then clue
             elif changed && returning.IsSome then returning
             elif not changed && separate.IsSome then separate
-            elif not direct.IsEmpty then confirmed
+            elif not direct.IsEmpty then marker
             elif old.IsSome then old
             elif known.IsSome then known
             else
@@ -160,9 +170,20 @@ module BadgeGuess =
         let counts =
             match source with
             | None when count=0 || order.Length<2 -> Map.empty
-            | Some tab when reading.IsSome && (clue.IsSome || confirmed=Some tab) -> history.Add(tab,count)
+            | Some tab when reading.IsSome && (clue.IsSome || marker=Some tab) -> history.Add(tab,count)
             | _ -> history
-        {count=count;source=source;known=known;counts=counts;missed=missed}
+        // Flash and past counts help rank senders. Only a matching notification
+        // or this window's unread marker confirms the current count.
+        let confirmed =
+            match source with
+            | Some tab when reading.IsSome && (toast=Some tab || marker=Some tab) -> Some tab
+            | _ when changed -> None
+            | _ -> Option.filter valid previous.confirmed
+        {count=count;source=source;known=known;counts=counts;missed=missed
+         confirmed=confirmed;dismissed=previous.dismissed && not changed}
+
+    let update previous order explicit reading hint =
+        updateWithFlash previous order explicit reading hint None
 
     let fallbackMs = 15000
 

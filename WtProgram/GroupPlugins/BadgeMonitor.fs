@@ -153,14 +153,13 @@ type internal BadgeMonitor(id, windows:(IntPtr*int) list, strip:TabStrip, owns:I
             lastObservation <- at
             // An older event read can finish during the fallback's batching delay.
             if followUp then fallbackPending <- false)
-        let hint =
-            match toast,flash with
-            | Some tab,_ -> Some tab
-            | _,Some(at,tab) when clock.ElapsedMilliseconds-at<3000L -> Some tab
+        let attention =
+            match flash with
+            | Some(at,tab) when clock.ElapsedMilliseconds-at<3000L -> Some tab
             | _ -> None
         let previous = state.count
         let order,direct = snapshot()
-        state <- BadgeGuess.update state order direct reading hint
+        state <- BadgeGuess.updateWithFlash state order direct reading toast attention
         render (order,direct)
         if previous<>state.count then flash <- None
         // Empty HelpText can be a clear or a transient gap. Confirm it promptly
@@ -219,6 +218,11 @@ type internal BadgeMonitor(id, windows:(IntPtr*int) list, strip:TabStrip, owns:I
                 watch.Reconcile()
                 wake true all)
         fallback.Start()
+
+    member _.Activated(tab) =
+        if state.source=Some tab && not state.dismissed then
+            state <- BadgeGuess.activate state tab
+            if state.dismissed then render (snapshot())
 
     member _.TitleChanged(hwnd) =
         let tab = Tab hwnd

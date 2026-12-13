@@ -782,6 +782,25 @@ let main () =
             check (arrival.source=Some a) "The hidden tab should be the fallback"
             let switched = guess arrival [a;b] [] (Some 1) (Some b)
             check (switched.source=Some a) "Focus and late flashes must not move the mark"
+            let dots state = BadgeGuess.visible state [a;b] Set.empty
+            let visit state tab = BadgeGuess.activate state tab
+            check (dots (visit arrival b)=Set.singleton a) "Visiting another tab cleared a guess"
+            let seen = visit arrival a
+            check (seen.count=1 && (dots seen).IsEmpty) "Activation did not acknowledge just the guessed dot"
+            let reread = guess (guess seen [a;b] [] None None) [b;a] [] (Some 1) (Some b)
+            check ((dots reread).IsEmpty) "The same count returned after a missing read, tab switch or late flash"
+            check (dots (guess reread [a;b] [] (Some 2) None)=Set.singleton a) "A changed count stayed dismissed"
+            let cleared = guess reread [b;a] [] (Some 0) None
+            check (dots (guess cleared [b;a] [] (Some 1) None)=Set.singleton a) "Clearing and reusing a count suppressed a new arrival"
+            check (BadgeGuess.visible seen [a;b] (set [a;b])=set [a;b]) "Acknowledging a guess hid live window markers"
+            let verified = guess seen [b;a] [a] (Some 1) None
+            check (dots (visit verified a)=Set.singleton a) "Window evidence could not correct a dismissed estimate"
+            let notified = guess empty [a;b] [] (Some 1) (Some a)
+            check (dots (visit notified a)=Set.singleton a) "Visiting a confirmed sender cleared its dot"
+            let flashed = BadgeGuess.updateWithFlash empty [a;b] (Set.singleton b) (Some 1) None (Some a)
+            check (BadgeGuess.visible flashed [a;b] (Set.singleton b)=set [a;b] &&
+                   BadgeGuess.visible (visit flashed a) [a;b] (Set.singleton b)=Set.singleton b)
+                  "A flash alone confirmed the count or hid another tab's marker"
             check ((guess switched [a;b] [] (Some 0) None).source=None) "Clear must remove the estimate"
             check ((guess empty [a;b] [] (Some 0) (Some a)).source=None) "Flash alone should not create an unread dot"
             check ((guess empty [b;a] [] (Some 2) (Some b)).source=Some b) "Evidence must beat tab position"
