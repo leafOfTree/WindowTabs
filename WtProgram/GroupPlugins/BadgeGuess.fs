@@ -135,7 +135,12 @@ module BadgeGuess =
         let returning =
             history |> Map.toSeq |> Seq.choose(fun (tab,n) -> if n=count then Some tab else None)
             |> Set.ofSeq |> unique
-        let old = Option.filter valid previous.source
+        // Several direct markers temporarily suppress the estimate. When one
+        // clears, keep the unique owner of an unchanged count if we knew it.
+        let old =
+            match Option.filter valid previous.source with
+            | None when not changed -> returning
+            | source -> source
         let clue = if changed then Option.filter valid hint else None
         let confirmed = unique direct
         let separate = old |> Option.filter(fun tab -> not (direct.Contains tab) && backed previous tab)

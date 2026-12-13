@@ -801,6 +801,14 @@ let main () =
             let after = guess sampled [b;a] [] (Some 3) None
             check (sampled.source=Some a && after.source=Some a && after.counts=first.counts)
                   "A repeated taskbar read assigned the old count to a new window marker"
+            let both = guess first [a;b] [a;b] (Some 3) None
+            let remaining = guess both [b;a] [b] (Some 3) None
+            let clearedMarkers = guess remaining [b;a] [] (Some 3) None
+            check (both.source=None && remaining.source=Some a && clearedMarkers.source=Some a &&
+                   clearedMarkers.counts=first.counts)
+                  "Clearing overlapping window markers transferred an unchanged taskbar count"
+            check ((guess both [a;b] [b] (Some 7) None).source=Some b)
+                  "Restoring the old sender overrode a new count"
             check (BadgeGuess.visible arrival [a;b] (Set.singleton b)=Set.singleton b)
                   "An unconfirmed positional guess competed with the actual window marker"
             check (BadgeGuess.toastWindowMs true 15300L=15300 && BadgeGuess.toastWindowMs true 7200L=7200)
