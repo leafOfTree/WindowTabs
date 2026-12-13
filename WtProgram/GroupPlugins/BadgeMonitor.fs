@@ -83,6 +83,8 @@ type internal BadgeMonitor(id, windows:(IntPtr*int) list, strip:TabStrip, owns:I
     let clock = Diagnostics.Stopwatch.StartNew()
     let fallback = new System.Windows.Forms.Timer(Interval=520)
     let burst = new System.Windows.Forms.Timer()
+    let scans = new CancellationTokenSource()
+    let cancel = scans.Token
     let mutable disposed = 0
     let alive() = Volatile.Read(&disposed)=0
     let mutable state = BadgeGuess.initial
@@ -93,6 +95,8 @@ type internal BadgeMonitor(id, windows:(IntPtr*int) list, strip:TabStrip, owns:I
     let mutable probing = Set.empty<IntPtr>
     let mutable again = Set.empty<IntPtr>
     let mutable pulsePending = false
+    let mutable fallbackPending = false
+    let mutable lastObservation = 0L
     let all = windows |> List.map fst |> Set.ofList
     let prefix tab =
         let info = strip.tabInfo tab
@@ -102,22 +106,14 @@ type internal BadgeMonitor(id, windows:(IntPtr*int) list, strip:TabStrip, owns:I
         let order = strip.zorder.list |> List.filter(fun (Tab hwnd as tab) ->
             all.Contains hwnd && owns hwnd && strip.hasTabInfo tab)
         prefixes <- order |> List.choose(fun tab -> prefix tab |> Option.map(fun value -> tab,value)) |> Map.ofList
-        order,Set.ofSeq prefixes.Keys
+        let direct = Set.union detected (Set.ofSeq prefixes.Keys) |> Set.filter(fun tab -> List.contains tab order)
+        order,direct
 
-    let render (order,marked) reading hint =
-        let direct = Set.union detected marked |> Set.filter(fun tab -> List.contains tab order)
-        state <- BadgeGuess.update state order direct reading hint
-        let source =
-            if state.count>0 && all.Count=1 then List.tryHead order
-            else state.source
-        strip.setWindowUnread (match source with Some tab -> direct.Add tab | None -> direct)
-
-    // Direct evidence can update immediately, without treating an unrelated event
-    // as a successful taskbar read or advancing the missed-reading counter.
-    let renderDirect current =
-        let missed = state.missed
-        render current (Some state.count) None
-        state <- { state with missed=missed }
+    let render (order,direct) =
+        let dots =
+            if state.count>0 && all.Count=1 then Set.ofList order
+            else BadgeGuess.visible state order direct
+        strip.setWindowUnread dots
 
     let schedule delay =
         if not burst.Enabled || burst.Interval>delay then
@@ -130,13 +126,17 @@ type internal BadgeMonitor(id, windows:(IntPtr*int) list, strip:TabStrip, owns:I
         elif owns hwnd then
             probing <- probing.Add hwnd
             Async.Start(async {
-                let! result = WindowUnread.read hwnd pid alive
+                let! result = WindowUnread.read hwnd pid cancel
                 if alive() then
                     dispatcher.Post(fun () ->
                         if alive() then
                             probing <- probing.Remove hwnd
                             let tab = Tab hwnd
-                            if result.IsNone && detected.Contains tab && not(retrying.Contains hwnd) then
+                            if again.Contains hwnd then
+                                // A newer event superseded this scan while the provider was busy.
+                                again <- again.Remove hwnd
+                                scan (hwnd,pid)
+                            elif result.IsNone && detected.Contains tab && not(retrying.Contains hwnd) then
                                 retrying <- retrying.Add hwnd
                                 requested <- requested.Add hwnd
                                 schedule 500
@@ -145,36 +145,44 @@ type internal BadgeMonitor(id, windows:(IntPtr*int) list, strip:TabStrip, owns:I
                                 let marked = result=Some true && owns hwnd
                                 if marked<>detected.Contains tab then
                                     detected <- if marked then detected.Add tab else detected.Remove tab
-                                    renderDirect (snapshot())
-                            if again.Contains hwnd then
-                                again <- again.Remove hwnd
-                                scan (hwnd,pid))
+                                    render (snapshot()))
             })
 
-    let apply (reading,toast) =
+    let apply (reading,toast,observed) =
+        observed |> Option.iter(fun (at,followUp) ->
+            lastObservation <- at
+            // An older event read can finish during the fallback's batching delay.
+            if followUp then fallbackPending <- false)
         let hint =
             match toast,flash with
             | Some tab,_ -> Some tab
             | _,Some(at,tab) when clock.ElapsedMilliseconds-at<3000L -> Some tab
             | _ -> None
         let previous = state.count
-        render (snapshot()) reading hint
+        let order,direct = snapshot()
+        state <- BadgeGuess.update state order direct reading hint
+        render (order,direct)
         if previous<>state.count then flash <- None
         // Empty HelpText can be a clear or a transient gap. Confirm it promptly
         // without waiting for four full fallback periods.
         if reading.IsNone && state.count>0 then schedule 500
 
-    let reader = new LatestWork<int option * Tab option>(dispatcher,apply,ignore,fun _ -> apply (None,None))
+    let reader = new LatestWork<int option * Tab option * (int64 * bool) option>(dispatcher,apply,ignore,fun _ -> apply (None,None,None))
     let read() =
         let previous = state.count
-        reader.Request(fun _ ->
+        let since = lastObservation
+        let followUp = fallbackPending
+        reader.Request(fun token ->
             let button = BadgeGuess.findButton id
             let reading = if isNull button then None else BadgeGuess.parse button.Current.HelpText
+            let at = clock.ElapsedMilliseconds
+            token.ThrowIfCancellationRequested()
             let toast =
                 match reading with
-                | Some n when n>0 && n<>previous -> BadgeGuess.recentToast windows
+                | Some n when n>0 && n<>previous ->
+                    BadgeGuess.recentToast windows (BadgeGuess.toastWindowMs followUp (at-since))
                 | _ -> None
-            reading,toast)
+            reading,toast,(if isNull button then None else Some(at,followUp)))
 
     let wake pulse targets =
         if alive() then
@@ -204,9 +212,10 @@ type internal BadgeMonitor(id, windows:(IntPtr*int) list, strip:TabStrip, owns:I
                     if batch.Contains hwnd then scan window)
         fallback.Tick.Add(fun _ ->
             if fallback.Interval=520 then
-                fallback.Interval <- 15000
+                fallback.Interval <- BadgeGuess.fallbackMs
                 settle()
             if alive() then
+                fallbackPending <- true
                 watch.Reconcile()
                 wake true all)
         fallback.Start()
@@ -214,7 +223,7 @@ type internal BadgeMonitor(id, windows:(IntPtr*int) list, strip:TabStrip, owns:I
     member _.TitleChanged(hwnd) =
         let tab = Tab hwnd
         if all.Contains hwnd && strip.hasTabInfo tab && prefix tab<>prefixes.TryFind tab then
-            renderDirect (snapshot())
+            render (snapshot())
             wake true (Set.singleton hwnd)
 
     member _.Flash(hwnd) =
@@ -227,6 +236,8 @@ type internal BadgeMonitor(id, windows:(IntPtr*int) list, strip:TabStrip, owns:I
             if Interlocked.Exchange(&disposed,1)=0 then
                 fallback.Dispose()
                 burst.Dispose()
+                scans.Cancel()
+                scans.Dispose()
                 (watch :> IDisposable).Dispose()
                 (reader :> IDisposable).Dispose()
                 strip.setWindowUnread Set.empty

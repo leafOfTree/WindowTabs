@@ -57,15 +57,28 @@ module WindowUnread =
 
     let private slots = new Threading.SemaphoreSlim(2)
 
-    /// Only two providers may run at once. Waiting for a slot uses no worker thread.
-    let internal read hwnd pid (alive:unit -> bool) = async {
-        do! slots.WaitAsync() |> Async.AwaitTask
+    /// Cancellation can remove a waiter but cannot interrupt a native provider.
+    /// Keep its slot until it returns and discard answers past the deadline.
+    let tryScan (gate:Threading.SemaphoreSlim) (cancel:Threading.CancellationToken) (timeoutMs:int) probe = async {
+        let elapsed = Diagnostics.Stopwatch.StartNew()
         try
-            try
-                return if alive() && Win32Helper.GetWindowProcessId(hwnd)=pid then scan hwnd else None
-            with _ -> return None
-        finally slots.Release() |> ignore
+            let! acquired = gate.WaitAsync(timeoutMs,cancel) |> Async.AwaitTask
+            if not acquired then return None
+            else
+                try
+                    if cancel.IsCancellationRequested || elapsed.ElapsedMilliseconds>=int64 timeoutMs then return None
+                    else
+                        let result = probe()
+                        return if cancel.IsCancellationRequested || elapsed.ElapsedMilliseconds>=int64 timeoutMs then None else result
+                finally gate.Release() |> ignore
+        with :? OperationCanceledException -> return None
     }
+
+    let internal read hwnd pid cancel =
+        tryScan slots cancel 5000 (fun () ->
+            try
+                if Win32Helper.GetWindowProcessId(hwnd)=pid then scan hwnd else None
+            with _ -> None)
 
 /// Inference is local to the lifetime of one native taskbar button.
 module BadgeGuess =
@@ -74,11 +87,10 @@ module BadgeGuess =
         source: Tab option
         known: Tab option
         counts: Map<Tab,int>
-        direct: Set<Tab>
         missed: int
     }
 
-    let initial = {count=0;source=None;known=None;counts=Map.empty;direct=Set.empty;missed=0}
+    let initial = {count=0;source=None;known=None;counts=Map.empty;missed=0}
 
     let private unreadCount =
         Text.RegularExpressions.Regex(
@@ -99,6 +111,15 @@ module BadgeGuess =
     let unique (tabs:Set<Tab>) =
         if tabs.Count=1 then Some(Set.minElement tabs) else None
 
+    let private backed state tab = state.counts.TryFind tab=Some state.count
+
+    /// A window marker can hide a positional guess, but cannot transfer another
+    /// window's confirmed count. Only taskbar reads change the attribution history.
+    let visible state order (direct:Set<Tab>) =
+        match state.source with
+        | Some tab when List.contains tab order && (direct.IsEmpty || backed state tab) -> direct.Add tab
+        | _ -> direct
+
     /// Explorer shows one overlay at a time. A smaller count can be a new sender
     /// or an older overlay resurfacing after the most recent sender cleared it.
     let update (previous:State) (order:Tab list) (explicit:Set<Tab>) (reading:int option) (hint:Tab option) =
@@ -117,10 +138,7 @@ module BadgeGuess =
         let old = Option.filter valid previous.source
         let clue = if changed then Option.filter valid hint else None
         let confirmed = unique direct
-        let separate =
-            old |> Option.filter(fun tab ->
-                not (direct.Contains tab) && history.ContainsKey tab &&
-                not (previous.direct.Contains tab) && not previous.direct.IsEmpty)
+        let separate = old |> Option.filter(fun tab -> not (direct.Contains tab) && backed previous tab)
         let source =
             if count<=0 || order.Length<2 then None
             elif clue.IsSome then clue
@@ -137,9 +155,17 @@ module BadgeGuess =
         let counts =
             match source with
             | None when count=0 || order.Length<2 -> Map.empty
-            | Some tab when clue.IsSome || confirmed=Some tab -> history.Add(tab,count)
+            | Some tab when reading.IsSome && (clue.IsSome || confirmed=Some tab) -> history.Add(tab,count)
             | _ -> history
-        {count=count;source=source;known=known;counts=counts;direct=direct;missed=missed}
+        {count=count;source=source;known=known;counts=counts;missed=missed}
+
+    let fallbackMs = 15000
+
+    /// A silent overlay can date back to the last successful button check.
+    /// Allow for timer drift, but never search an entire sleep or Explorer outage.
+    let toastWindowMs fallback elapsedMs =
+        if fallback then int (max 3000L (min (int64 fallbackMs+2000L) elapsedMs))
+        else 3000
 
     let internal findButton id =
         let shell = WinUserApi.FindWindow("Shell_TrayWnd",IntPtr.Zero)
@@ -149,7 +175,7 @@ module BadgeGuess =
             root.FindFirst(TreeScope.Descendants,PropertyCondition(AutomationElement.AutomationIdProperty,"Appid: "+id))
 
     /// Match only registered IDs of group members, and only on a changed positive count.
-    let internal recentToast (windows:(IntPtr*int) list) =
+    let internal recentToast (windows:(IntPtr*int) list) (windowMs:int) =
         try
             let ids =
                 windows |> List.choose(fun (hwnd,pid) ->
@@ -161,7 +187,7 @@ module BadgeGuess =
             if ids.IsEmpty then None
             else
                 let terms = ids |> List.map(fun (id,_) -> "Data[@Name='AppUserModelId']='"+id+"'") |> String.concat " or "
-                let filter = "*[System[Provider[@Name='Microsoft-Windows-PushNotifications-Platform'] and EventID=2418 and TimeCreated[timediff(@SystemTime)<=3000]] and EventData[("+terms+")]]"
+                let filter = "*[System[Provider[@Name='Microsoft-Windows-PushNotifications-Platform'] and EventID=2418 and TimeCreated[timediff(@SystemTime)<="+string windowMs+"]] and EventData[("+terms+")]]"
                 let query = EventLogQuery("Microsoft-Windows-PushNotification-Platform/Operational",PathType.LogName,filter)
                 query.ReverseDirection <- true
                 use reader = new EventLogReader(query)

@@ -61,6 +61,31 @@ let referenceShadow width height (mask:byte[]) padding flush =
 
 let main () =
     let check condition message = if not condition then failwith message
+    // Both native providers are busy. Closing a group must release its waiters
+    // without borrowing a permit or waiting for either provider to return.
+    do
+        use gate = new Threading.SemaphoreSlim(0,2)
+        use closing = new Threading.CancellationTokenSource()
+        let mutable probes = 0
+        let probe() = probes <- probes+1; Some true
+        // Run as the monitor does on the pool. A synchronous wait on the STA
+        // would otherwise hold up its own cancellation continuations.
+        use started = new Threading.CountdownEvent(20)
+        let wait() = async {
+            started.Signal() |> ignore
+            return! WindowUnread.tryScan gate closing.Token 5000 probe
+        }
+        let waiting = [for _ in 1..20 -> wait() |> Async.StartAsTask]
+        check (started.Wait(3000)) "The scan waiters did not start"
+        closing.Cancel()
+        for task in waiting do
+            check (task.Wait(1000) && task.Result.IsNone) "A closed group left a scan waiting for a permit"
+        let run timeout work =
+            WindowUnread.tryScan gate Threading.CancellationToken.None timeout work |> Async.RunSynchronously
+        check ((run 25 probe).IsNone && probes=0 && gate.CurrentCount=0) "A timed-out waiter ran or released another scan's slot"
+        gate.Release(2) |> ignore
+        check ((run 25 (fun () -> Threading.Thread.Sleep(50); Some true)).IsNone) "A slow provider published stale data"
+        check (run 5000 probe=Some true && probes=1 && gate.CurrentCount=2) "A cancelled or expired scan leaked a permit"
     let pixels (bitmap:Bitmap) =
         let data = bitmap.LockBits(Rectangle(0,0,bitmap.Width,bitmap.Height),ImageLockMode.ReadOnly,PixelFormat.Format32bppArgb)
         try
@@ -769,6 +794,20 @@ let main () =
             let lost = [1..4] |> List.fold(fun state _ -> guess state [b;a] [] None None) arrival
             check (lost.source=None) "A missing button should expire the estimate"
             let first = guess empty [a;b] [] (Some 3) (Some a)
+            let during = BadgeGuess.visible first [a;b] (Set.singleton b)
+            check (during=set [a;b] && BadgeGuess.visible first [a;b] Set.empty=Set.singleton a)
+                  "A transient window marker stole the other tab's confirmed count"
+            let sampled = guess first [a;b] [b] (Some 3) None
+            let after = guess sampled [b;a] [] (Some 3) None
+            check (sampled.source=Some a && after.source=Some a && after.counts=first.counts)
+                  "A repeated taskbar read assigned the old count to a new window marker"
+            check (BadgeGuess.visible arrival [a;b] (Set.singleton b)=Set.singleton b)
+                  "An unconfirmed positional guess competed with the actual window marker"
+            check (BadgeGuess.toastWindowMs true 15300L=15300 && BadgeGuess.toastWindowMs true 7200L=7200)
+                  "A silent notification early in the fallback interval lost its sender"
+            check (BadgeGuess.toastWindowMs false 15300L=3000 && BadgeGuess.toastWindowMs true 500L=3000 &&
+                   BadgeGuess.toastWindowMs true 600000L=17000)
+                  "A regular event or long sleep widened the notification query too far"
             let second = guess first [a;b] [] (Some 7) (Some b)
             let fallback = guess second [b;a] [] (Some 3) None
             check (first.source=Some a && second.source=Some b && fallback.source=Some a) "Clearing the latest badge failed to restore the earlier sender"

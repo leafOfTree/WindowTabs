@@ -20,7 +20,7 @@ when the button owns at least two members and at least one can register without
 overwriting an existing window AppID. For example, three eligible groups schedule
 about twelve fallback checks per minute in total. Events can trigger earlier checks.
 See [grouped notification badges](performance.md#grouped-notification-badges)
-for the experiment, batching and concurrency limits.
+for the experiment, batching, notification lookback and scan cancellation.
 
 ## Checks that end with an operation
 
