@@ -92,7 +92,10 @@ right-drag asks, and **Ctrl + Z** in Explorer undoes it.
 - **Split view:** show two or more of a group's windows side by side or stacked, as in a
   browser or editor. Right-click a tab → **Split view** and pick a window for each side, or
   drag a tab to a window's edge. Drag the bar between the panes to resize them, right-click
-  it to swap, equalize, switch direction or end the split. Split commands have no shortcuts
+  it to swap, equalize, switch direction or end the split. To keep a second split in the same
+  group, select a tab outside the first split and split it with another free tab. Click any
+  member to bring its split back. Drag the button between two panes' tabs to move the whole
+  split, or click it to open the split menu. Split commands have no shortcuts
   by default; find a command in the palette and press **Alt + Enter** to assign one.
 - **Group editor:** **Edit groups…** in the palette shows every group as a row of tabs, with
   the loose windows below. Drag tabs between rows, onto a window to split it, or onto **New
@@ -124,8 +127,13 @@ right-drag asks, and **Ctrl + Z** in Explorer undoes it.
   Umi-OCR (`Umi-OCR.exe --screenshot`). For Windows power actions, choose
   `shutdown.exe` as the program and enter `/r /t 0` to restart, `/s /t 0` to shut down,
   or `/l` to sign out. Bind each action to its own shortcut.
-- **Taskbar:** optionally combine each group into one taskbar button, which shows every
-  app in the group.
+- **Taskbar:** optionally combine each group into one taskbar button. Combined buttons
+  automatically keep supported notification badges and show a dot on unread tabs.
+  Windows shows one overlay at a time. WindowTabs uses
+  window titles and accessibility markers and may check recent Windows notification
+  metadata for the apps in the group. If the sender is unclear, the dot can be an estimate.
+  Opening that tab dismisses the estimate until the count changes. Confirmed unread
+  markers and the native taskbar badge remain under the app's control.
 - **Languages:** 20 interface languages. Follow Windows or choose a language in Settings.
 
 <a href="docs/images/settings.png"><img src="docs/images/settings.png" width="600" alt="WindowTabs settings" /></a>

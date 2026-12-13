@@ -61,6 +61,31 @@ let referenceShadow width height (mask:byte[]) padding flush =
 
 let main () =
     let check condition message = if not condition then failwith message
+    // Both native providers are busy. Closing a group must release its waiters
+    // without borrowing a permit or waiting for either provider to return.
+    do
+        use gate = new Threading.SemaphoreSlim(0,2)
+        use closing = new Threading.CancellationTokenSource()
+        let mutable probes = 0
+        let probe() = probes <- probes+1; Some true
+        // Run as the monitor does on the pool. A synchronous wait on the STA
+        // would otherwise hold up its own cancellation continuations.
+        use started = new Threading.CountdownEvent(20)
+        let wait() = async {
+            started.Signal() |> ignore
+            return! WindowUnread.tryScan gate closing.Token 5000 probe
+        }
+        let waiting = [for _ in 1..20 -> wait() |> Async.StartAsTask]
+        check (started.Wait(3000)) "The scan waiters did not start"
+        closing.Cancel()
+        for task in waiting do
+            check (task.Wait(1000) && task.Result.IsNone) "A closed group left a scan waiting for a permit"
+        let run timeout work =
+            WindowUnread.tryScan gate Threading.CancellationToken.None timeout work |> Async.RunSynchronously
+        check ((run 25 probe).IsNone && probes=0 && gate.CurrentCount=0) "A timed-out waiter ran or released another scan's slot"
+        gate.Release(2) |> ignore
+        check ((run 25 (fun () -> Threading.Thread.Sleep(50); Some true)).IsNone) "A slow provider published stale data"
+        check (run 5000 probe=Some true && probes=1 && gate.CurrentCount=2) "A cancelled or expired scan leaked a permit"
     let pixels (bitmap:Bitmap) =
         let data = bitmap.LockBits(Rectangle(0,0,bitmap.Width,bitmap.Height),ImageLockMode.ReadOnly,PixelFormat.Format32bppArgb)
         try
@@ -106,8 +131,8 @@ let main () =
         tabActiveBgColor=Color.White; tabHighlightBgColor=Color.FromArgb(228,228,228)
         tabBorderColor=Color.FromArgb(168,168,168) }
     let info text : TabDisplayInfo = {
-        tint=None; colorStyle="Stripe"; numberBadge=None; bgColor=None; text=text; icon=SystemIcons.Application
-        textFont=SystemFonts.MenuFont; textBrush=Brushes.Black; splitTrail=None; isPinned=false; activeIndicator="Off"; closeButton="ActiveAndHover" }
+        tint=None; colorStyle="Stripe"; numberBadge=None; unread=false; bgColor=None; text=text; icon=SystemIcons.Application
+        textFont=SystemFonts.MenuFont; textBrush=Brushes.Black; splitOwner=System.IntPtr.Zero; splitTrail=None; isPinned=false; activeIndicator="Off"; closeButton="ActiveAndHover" }
     let ts : TabStripSprite<int> = {
         tabs=Map2(List2([1,info "Active tab"; 2,info "Another window"]))
         lorder=List2([1;2]); zorder=List2([1;2]); size=Sz(420,28)
@@ -713,7 +738,7 @@ let main () =
     for h in [12;18;26] do
         use font = TabMetrics.font h FontStyle.Regular
         check (font.Height <= max h (SystemFonts.MenuFont.Height)) (sprintf "Text line does not fit a %dpx tab" h)
-        let info text : TabDisplayInfo = { tint=None; colorStyle="Stripe"; numberBadge=None; bgColor=None; text=text; icon=SystemIcons.Application; textFont=font; textBrush=Brushes.Black; splitTrail=None; isPinned=false; activeIndicator="Off"; closeButton="ActiveAndHover" }
+        let info text : TabDisplayInfo = { tint=None; colorStyle="Stripe"; numberBadge=None; unread=false; bgColor=None; text=text; icon=SystemIcons.Application; textFont=font; textBrush=Brushes.Black; splitOwner=System.IntPtr.Zero; splitTrail=None; isPinned=false; activeIndicator="Off"; closeButton="ActiveAndHover" }
         let strip = { ts with appearance={ appearance with tabHeight=h }; size=Sz(420,h+1)
                               tabs=Map2(List2([1,info "Active tab"; 2,info "Another window"])) }
         for _,tab in strip.sprite.children.list do
@@ -725,7 +750,7 @@ let main () =
     // edge; a stripe leaves the bar as it was, so its icons need none.
     do
         let rims style =
-            let info : TabDisplayInfo = { tint=Some Color.Red; colorStyle=style; numberBadge=None; bgColor=None; text="Tab"; icon=SystemIcons.Application; textFont=SystemFonts.MenuFont; textBrush=Brushes.White; splitTrail=None; isPinned=false; activeIndicator="Off"; closeButton="ActiveAndHover" }
+            let info : TabDisplayInfo = { tint=Some Color.Red; colorStyle=style; numberBadge=None; unread=false; bgColor=None; text="Tab"; icon=SystemIcons.Application; textFont=SystemFonts.MenuFont; textBrush=Brushes.White; splitOwner=System.IntPtr.Zero; splitTrail=None; isPinned=false; activeIndicator="Off"; closeButton="ActiveAndHover" }
             let strip = { ts with size=Sz(420,28); tabs=Map2(List2([1,info; 2,info])) }
             strip.sprite.children.list |> List.collect(fun (_,tab) ->
                 tab.children.list |> List.choose(fun (_,child) -> match child with :? IconSprite as icon -> Some icon.rim | _ -> None))
@@ -746,9 +771,111 @@ let main () =
         let handle = square.GetHicon()
         try
             use icon = Icon.FromHandle(handle)
-            let sprite : IconSprite = { glyphColor=Color.Empty; icon=icon; size=Sz(16,16); opacity=1.0f; rim=true }
+            let sprite : IconSprite = { unreadColor=Color.Empty; glyphColor=Color.Empty; icon=icon; size=Sz(16,16); opacity=1.0f; rim=true }
             use edged = (sprite :> ISprite).image.bitmap
             let pad = sprite.padding
+            let a,b = Tab(IntPtr 1),Tab(IntPtr 2)
+            let guess state order direct number hint =
+                BadgeGuess.update state order (Set.ofList direct) number hint
+            let empty = BadgeGuess.initial
+            let arrival = guess empty [b;a] [] (Some 1) None
+            check (arrival.source=Some a) "The hidden tab should be the fallback"
+            let switched = guess arrival [a;b] [] (Some 1) (Some b)
+            check (switched.source=Some a) "Focus and late flashes must not move the mark"
+            let dots state = BadgeGuess.visible state [a;b] Set.empty
+            let visit state tab = BadgeGuess.activate state tab
+            check (dots (visit arrival b)=Set.singleton a) "Visiting another tab cleared a guess"
+            let seen = visit arrival a
+            check (seen.count=1 && (dots seen).IsEmpty) "Activation did not acknowledge just the guessed dot"
+            let reread = guess (guess seen [a;b] [] None None) [b;a] [] (Some 1) (Some b)
+            check ((dots reread).IsEmpty) "The same count returned after a missing read, tab switch or late flash"
+            check (dots (guess reread [a;b] [] (Some 2) None)=Set.singleton a) "A changed count stayed dismissed"
+            let cleared = guess reread [b;a] [] (Some 0) None
+            check (dots (guess cleared [b;a] [] (Some 1) None)=Set.singleton a) "Clearing and reusing a count suppressed a new arrival"
+            check (BadgeGuess.visible seen [a;b] (set [a;b])=set [a;b]) "Acknowledging a guess hid live window markers"
+            let verified = guess seen [b;a] [a] (Some 1) None
+            check (dots (visit verified a)=Set.singleton a) "Window evidence could not correct a dismissed estimate"
+            let notified = guess empty [a;b] [] (Some 1) (Some a)
+            check (dots (visit notified a)=Set.singleton a) "Visiting a confirmed sender cleared its dot"
+            let flashed = BadgeGuess.updateWithFlash empty [a;b] (Set.singleton b) (Some 1) None (Some a)
+            check (BadgeGuess.visible flashed [a;b] (Set.singleton b)=set [a;b] &&
+                   BadgeGuess.visible (visit flashed a) [a;b] (Set.singleton b)=Set.singleton b)
+                  "A flash alone confirmed the count or hid another tab's marker"
+            check ((guess switched [a;b] [] (Some 0) None).source=None) "Clear must remove the estimate"
+            check ((guess empty [a;b] [] (Some 0) (Some a)).source=None) "Flash alone should not create an unread dot"
+            check ((guess empty [b;a] [] (Some 2) (Some b)).source=Some b) "Evidence must beat tab position"
+            let corrected = guess arrival [a;b] [b] (Some 1) None
+            check (corrected.source=Some b) "An explicit marker must correct an estimate"
+            let reset = guess corrected [b;a] [] (Some 0) None
+            check ((guess reset [b;a] [] (Some 1) None).source=Some b) "Prefer the last confirmed source in this group"
+            check ((guess corrected [b;a] [a;b] (Some 1) None).source=None) "Multiple direct markers should suppress the estimate"
+            check ((guess corrected [a] [] (Some 2) None).source=None) "A departed member must not keep a mark"
+            let lost = [1..4] |> List.fold(fun state _ -> guess state [b;a] [] None None) arrival
+            check (lost.source=None) "A missing button should expire the estimate"
+            let first = guess empty [a;b] [] (Some 3) (Some a)
+            let during = BadgeGuess.visible first [a;b] (Set.singleton b)
+            check (during=set [a;b] && BadgeGuess.visible first [a;b] Set.empty=Set.singleton a)
+                  "A transient window marker stole the other tab's confirmed count"
+            let sampled = guess first [a;b] [b] (Some 3) None
+            let after = guess sampled [b;a] [] (Some 3) None
+            check (sampled.source=Some a && after.source=Some a && after.counts=first.counts)
+                  "A repeated taskbar read assigned the old count to a new window marker"
+            let both = guess first [a;b] [a;b] (Some 3) None
+            let remaining = guess both [b;a] [b] (Some 3) None
+            let clearedMarkers = guess remaining [b;a] [] (Some 3) None
+            check (both.source=None && remaining.source=Some a && clearedMarkers.source=Some a &&
+                   clearedMarkers.counts=first.counts)
+                  "Clearing overlapping window markers transferred an unchanged taskbar count"
+            check ((guess both [a;b] [b] (Some 7) None).source=Some b)
+                  "Restoring the old sender overrode a new count"
+            check (BadgeGuess.visible arrival [a;b] (Set.singleton b)=Set.singleton b)
+                  "An unconfirmed positional guess competed with the actual window marker"
+            check (BadgeGuess.fallbackMs=5000 &&
+                   ([0..6] |> List.filter BadgeGuess.refreshMembers)=[0;3;6])
+                  "Check silent overlays every five seconds but scan idle members only at startup and every fifteen seconds"
+            check (BadgeGuess.toastWindowMs true 5300L=5300 && BadgeGuess.toastWindowMs true 4200L=4200)
+                  "A silent notification early in the fallback interval lost its sender"
+            check (BadgeGuess.toastWindowMs false 5300L=3000 && BadgeGuess.toastWindowMs true 500L=3000 &&
+                   BadgeGuess.toastWindowMs true 600000L=7000)
+                  "A regular event or long sleep widened the notification query too far"
+            let second = guess first [a;b] [] (Some 7) (Some b)
+            let fallback = guess second [b;a] [] (Some 3) None
+            check (first.source=Some a && second.source=Some b && fallback.source=Some a) "Clearing the latest badge failed to restore the earlier sender"
+            check ((guess second [b;a] [] (Some 2) (Some a)).source=Some a) "A smaller incoming badge ignored its sender"
+            let overlap = guess (guess empty [a;b] [a] (Some 3) None) [a;b] [a] (Some 7) (Some b)
+            let held = guess overlap [b;a] [a] (Some 7) None
+            check (held.source=Some b && (guess held [b;a] [] (Some 7) None).source=Some b) "One direct marker suppressed another app's badge"
+            let gap = guess first [a;b] [] (BadgeGuess.parse "") None
+            check (gap.source=Some a && (guess gap [a;b] [] (Some 3) None).source=Some a) "A transient empty reading moved the dot"
+            for before,after in ["","3 unread";"3 unread","4 unread";"4 unread","";"7 unread","3 unread"] do
+                check (BadgeGuess.countChanged before after) "An overlay change did not wake the reader"
+            for before,after in ["","";"3 unread","3 unread";"3 unread","3 unread messages";"Ready","Attention requested"] do
+                check (not (BadgeGuess.countChanged before after)) "An unchanged count woke the reader"
+            let cleared = guess second [a;b] [] (Some 0) None
+            check (cleared.counts.IsEmpty && cleared.source=None) "A cleared button retained its overlay history"
+            let c = Tab(IntPtr 3)
+            check ((guess empty [a;b;c] [] (Some 3) None).source=None) "Multiple background tabs gave an arbitrary guess"
+            check ((guess empty [a;b;c] [] (Some 3) (Some c)).source=Some c) "A larger group lost the sender"
+            for raw,wanted in ["1 Unread Notification",Some 1;"7 条未读消息",Some 7;"0 unread",Some 0;"Attention requested",None;"Operation 45 percent complete",None;"",None] do
+                check (BadgeGuess.parse raw=wanted) "A non-badge was counted or a valid count was missed"
+            for status in ["1 Unread Notification";"12 unread messages";"7 条未读消息"] do
+                check (WindowUnread.hasCount status) "Window's unread status was missed"
+            for status in [null;"";"Unread";"0 unread";"Attention requested";"Version 7";"I have 1 unread notification"] do
+                check (not(WindowUnread.hasCount status)) "Unrelated text was mistaken for an unread status"
+            for title in ["[3 unread] A"; "(7 UNREAD NOTIFICATIONS) B"; "[1 条未读消息] A"] do
+                check (TabUnread.prefixLength title>0) "An explicit unread count was missed"
+            for title in ["(7) A"; "[0 unread] A"; "B"; "A [1 unread]"; "[3 unread) B"] do
+                check (TabUnread.prefixLength title=0) "An ordinary title was mistaken for an unread count"
+            let sample (image:Bitmap) = image.GetPixel(pad+12,pad+3).ToArgb()
+            let inactive = spriteOf ts 2
+            for background,blue in [Color.Black,0x0A84FF;Color.White,0x007AFF] do
+                let tab = { inactive with displayInfo={inactive.displayInfo with icon=icon; unread=true; bgColor=Some background} }
+                let notified = (tab :> ISprite).children.list |> List.pick(fun (_,child) ->
+                    match child with :? IconSprite as logo -> Some { logo with size=sprite.size; rim=true } | _ -> None)
+                use marked = (notified :> ISprite).image.bitmap
+                let expected = if System.Windows.Forms.SystemInformation.HighContrast then SystemColors.Highlight else Color.FromRGB blue
+                check (sample marked=expected.ToArgb() && sample edged<>expected.ToArgb()) "Unread dot colour did not follow the tab background"
+                check (marked.Size=edged.Size) "Unread dots must preserve icon placement"
             check (pad>0 && edged.Width=16+2*pad) "An edged icon has no room for its edge"
             for x,y in [pad-1,8+pad;pad+16,8+pad;8+pad,pad-1;8+pad,pad+16] do
                 check (edged.GetPixel(x,y).A>100uy) (sprintf "An icon filling its square lost its edge at %d,%d" x y)

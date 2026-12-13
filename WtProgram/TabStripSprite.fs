@@ -246,6 +246,7 @@ module IconRim =
         finally bitmap.UnlockBits(data)
 
 type IconSprite = {
+    unreadColor: Color
     glyphColor: Color
     icon: Icon
     size: Sz
@@ -275,6 +276,12 @@ type IconSprite = {
                     matrix.Matrix33 <- this.opacity
                     attributes.SetColorMatrix(matrix)
                     g.DrawImage(source,bounds,0,0,source.Width,source.Height,System.Drawing.GraphicsUnit.Pixel,attributes)
+                if not this.unreadColor.IsEmpty then
+                    let side = min this.size.width this.size.height
+                    let d = min side (max (Dpi.scale 3) (min (Dpi.scale 6) (side*3/8)))
+                    use brush = new SolidBrush(this.unreadColor)
+                    g.SmoothingMode <- SmoothingMode.AntiAlias
+                    g.FillEllipse(brush,float32 (pad+this.size.width-d)-0.5f,float32 pad+0.5f,float32 d,float32 d)
             with | e -> ()
             bitmap
         member this.children = List2()
@@ -478,6 +485,7 @@ type SplitJunctionSprite = {
         member this.children = List2()
 
 type TabDisplayInfo = {
+    unread: bool
     tint: Color option
     activeIndicator: string
     colorStyle: string
@@ -488,6 +496,7 @@ type TabDisplayInfo = {
     textBrush: Brush
     icon: Icon
     /// The tab's pane in a split view; the pair gets a button where the two tabs meet.
+    splitOwner: System.IntPtr
     splitTrail: (SplitAxis * Side) list option
     isPinned: bool
     /// "ActiveAndHover", "Active" or "Never", as the setting says.
@@ -519,6 +528,11 @@ type TabSprite<'id> = {
         {
             glyphColor = if glyph then this.textColor else Color.Empty
             IconSprite.icon = this.displayInfo.icon
+            unreadColor =
+                if not this.displayInfo.unread then Color.Empty
+                elif SystemInformation.HighContrast then SystemColors.Highlight
+                elif Theme.darkBar this.fillColor then Color.FromRGB(0x0A84FF)
+                else Color.FromRGB(0x007AFF)
             size = this.iconSize
             opacity = if glyph || SystemInformation.HighContrast || this.isTop || this.hover.IsSome || this.captured.IsSome then 1.0f else 0.68f
             rim = not glyph && this.filled && not SystemInformation.HighContrast
@@ -1549,7 +1563,7 @@ type TabStripSprite<'id> when 'id : equality = {
                     Seq.zip (this.tabs.find first).splitTrail.Value (this.tabs.find second).splitTrail.Value
                     |> Seq.tryFind(fun (a,b) -> a<>b) |> Option.map(fst >> fst)
                 match parting with
-                | Some axis when List.findIndex ((=) second) order = List.findIndex ((=) first) order + 1 ->
+                | Some axis when (this.tabs.find first).splitOwner=(this.tabs.find second).splitOwner && List.findIndex ((=) second) order = List.findIndex ((=) first) order + 1 ->
                     let location = this.tabLocation first
                     let tab = this.tabSpriteOf first
                     let hover = this.hover |> Option.exists(fun (id,part) -> id=second && part=TabSplit)
