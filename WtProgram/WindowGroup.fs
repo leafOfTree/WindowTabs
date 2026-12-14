@@ -840,6 +840,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     /// The window's size as its move went on, to tell a move from a resize; none until known
     /// for a window that was maximized, which the system restores as the move begins.
     let mutable moveSize : Sz option = None
+    let sinceMove = Stopwatch()
     let foregroundCell = Cell.create(_os.foreground.hwnd)
     /// A tab carried into the strip and not let go yet: its window stays out of sight, last in the
     /// group's order, until the drop. Placed at once as the tab in front, the window it brought
@@ -2858,6 +2859,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
 
     member this.isMaximized = isMaximizedExport :> ICellOutput<bool>
     member this.isMoving = isMovingExport :> ICellOutput<bool>
+    member _.timeSinceMove = if sinceMove.IsRunning then Some sinceMove.ElapsedMilliseconds else None
 
     member this.isMouseOver = this.ts.isMouseOver
 
@@ -2909,6 +2911,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
 
     /// In a split the moved pane leads and the other follows; a single layout hides the followers.
     member this.onEnterMoveSize(?source:IntPtr) =
+        sinceMove.Reset()
         inMoveSize.set(true)
         match groupLayout with
         | Split s ->
@@ -2925,6 +2928,8 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         this.updateIsVisible()
 
     member this.onExitMoveSize() =
+        // A resize cleared the moving frame already and needs no reveal after release.
+        if moveFrameCell.value.IsSome then sinceMove.Restart()
         inMoveSize.set(false)
         moveFrameCell.set(None)
         moveSize <- None

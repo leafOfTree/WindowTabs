@@ -3207,6 +3207,18 @@ module Strings =
                                              th="เต็มหน้าจอ ห้ามรบกวน fullscreen";
                                              uk="повний екран не турбувати fullscreen";
                                              ja="フルスクリーン 応答不可"; ar="ملء الشاشة عدم الإزعاج"; ko="전체 화면 방해 금지 게임" } }
+        // TODO(l10n)
+        let keepStrip = { (Localization.literal "Thin strip") with zh="保留细条"; zhHant="保留細條" }
+        let hideFully = { (Localization.literal "Hidden") with zh="完全隐藏"; zhHant="完全隱藏" }
+        let followAutoHide = { (Localization.literal "Default") with zh="默认"; zhHant="預設" }
+        let autoHideStyle =
+            { caption={ (Localization.literal "Hide style") with zh="隐藏方式"; zhHant="隱藏方式" }
+              description={ (Localization.literal "Move a window or drag in a tab. With multiple windows, hover over a title bar.") with zh="移动窗口或拖入标签可显示。仅多窗口完全隐藏时支持悬停标题栏。"; zhHant="移動視窗或拖入分頁即可顯示。僅多視窗完全隱藏時支援懸停標題列。" }
+              keywords={ (Localization.literal "auto-hide tabs hover") with zh="自动隐藏标签 悬停"; zhHant="自動隱藏分頁 懸停" } }
+        let hideSingleTab =
+            { caption={ (Localization.literal "Single-window hide style") with zh="单窗口隐藏方式"; zhHant="單一視窗隱藏方式" }
+              description={ (Localization.literal "Defaults to your auto-hide settings.") with zh="默认沿用自动隐藏设置。"; zhHant="預設沿用自動隱藏設定。" }
+              keywords={ (Localization.literal "single tab auto-hide") with zh="单窗口 单个标签 跟随自动隐藏"; zhHant="單一視窗 單一分頁 跟隨自動隱藏" } }
         let autoHide = { caption={ en="Auto-hide tabs"; zh="自动隐藏标签"; zhHant="自動隱藏分頁";
                                    es="Ocultar pestañas automáticamente";
                                    fr="Masquer automatiquement les onglets";
@@ -3223,7 +3235,7 @@ module Strings =
                                    th="ซ่อนแท็บอัตโนมัติ";
                                    uk="Автоматично ховати вкладки";
                                    ja="タブを自動的に隠す"; ar="إخفاء علامات التبويب تلقائيًا"; ko="탭 자동 숨기기" }
-                         description={ en="Show a thin strip until hover."; zh="只显示细栏，悬停展开。"; zhHant="僅顯示細條，滑鼠懸停時展開。";
+                         description={ en="Choose when to hide the tab bar."; zh="选择何时隐藏标签栏。"; zhHant="選擇何時隱藏分頁列。"; // TODO(l10n)
                                        es="Muestra una barra fina hasta que pases el puntero por encima.";
                                        fr="Affiche une barre fine tant que le pointeur ne la survole pas.";
                                        de="Zeigt einen schmalen Streifen, bis der Mauszeiger darüber liegt.";
@@ -3271,7 +3283,7 @@ module Strings =
                                        th="ลากแถบชื่อเรื่องเพื่อจัดกลุ่มหน้าต่าง";
                                        uk="Групувати вікна перетягуванням заголовків";
                                        ja="タイトルバーをドラッグしてグループ化"; ar="اسحب شريط العنوان لتجميع النوافذ"; ko="제목 표시줄을 끌어 창 그룹화" }
-                             description={ en="Drag a window by its title bar until its tab is near another window’s tab, then release."; zh="拖动窗口的标题栏，让它的标签靠近另一个窗口的标签，再松手。"; zhHant="拖曳視窗的標題列，讓它的分頁靠近另一個視窗的分頁，再放開。";
+                             description={ en="Drag the title bar near another window’s tab, then release."; zh="拖动窗口的标题栏，让它的标签靠近另一个窗口的标签，再松手。"; zhHant="拖曳視窗的標題列，讓它的分頁靠近另一個視窗的分頁，再放開。";
                                            es="Arrastra una ventana por su barra de título hasta acercar su pestaña a la de otra ventana y luego suéltala.";
                                            fr="Faites glisser une fenêtre par sa barre de titre jusqu’à rapprocher son onglet de celui d’une autre fenêtre, puis relâchez.";
                                            de="Ziehen Sie ein Fenster an seiner Titelleiste, bis sein Tab nahe am Tab eines anderen Fensters liegt, und lassen Sie dann los.";

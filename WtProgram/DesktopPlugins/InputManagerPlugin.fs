@@ -60,11 +60,10 @@ type PendingActivation() =
     member _.current(foreground:IntPtr, now:DateTime) =
         lock gate (fun () -> if pending>0 && now-requestedAt < TimeSpan.FromSeconds(2.0) then requested else foreground)
 
-/// Esc beside an empty pane closes it, as its close button does. The pane is a choice still to
-/// make, so the key is taken, and its release with it, as a popup's dismissal would be.
+/// Keep a dismissal's repeats and release from reaching the window beneath it.
 type EmptyPaneEscape() =
     let mutable taken = false
-    /// `close` closes the pane beside the active tab, and says whether there was one.
+    /// `close` says whether there was anything to dismiss.
     member _.handle(msg:int, key:int, modified:bool, close:unit -> bool) =
         if key<>0x1B then false
         elif msg=WindowMessages.WM_KEYDOWN || msg=WindowMessages.WM_SYSKEYDOWN then
@@ -176,6 +175,20 @@ module BrowserTabDrag =
             window.className=Win32Helper.GetClassName(source)
         | _ -> false
 
+/// Custom title bars can report client hits. Use the visible frame and leave the caption buttons clear.
+module TitleBarHover =
+    let contains scale (frame:Rect) (point:Pt) =
+        frame.containsPoint point && point.y < frame.top + scale TitleBarDrop.caption &&
+        point.x < frame.right - scale TabGeometry.captionButtonsReserve
+
+    /// Resolve the group on entry, not on every move along the same caption.
+    type Tracker(changed:IntPtr -> unit) =
+        let mutable current = IntPtr.Zero
+        member _.move hwnd =
+            if hwnd<>current then
+                current <- hwnd
+                changed hwnd
+
 type InputManagerPlugin(msgSet:Set2<Int32>) as this =
     let hookProcDelegate = HOOKPROC(this.llHook)
     let mutable kbHook = null
@@ -183,9 +196,43 @@ type InputManagerPlugin(msgSet:Set2<Int32>) as this =
     let keySources = KeyGestureSources()
     let mappedModifiers = MappedModifiers()
     let keys = ShortcutKeys((fun () -> Services.dragDrop.cancelDrag()),(fun () -> this.closeEmptyPane()))
+    let menuEscape = EmptyPaneEscape()
     let leader = keys.leader
     let mutable leaderGroup : GroupInfo option = None
     let timer = new System.Windows.Forms.Timer(Interval=50)
+    let mutable hoverEnabled = false
+    let mutable hoverPosted = false
+    let mutable hovered : GroupInfo option = None
+    let setHovered next =
+        let post (info:GroupInfo) value =
+            if not info.isExited then info.invokeGroup(fun () -> info.group.bb.write("titleBarHover",value))
+        if next<>hovered then
+            hovered |> Option.iter(fun info -> post info false)
+            hovered <- next
+            next |> Option.iter(fun info -> post info true)
+    let titleAtPointer() =
+        let pt = System.Windows.Forms.Cursor.Position.Pt
+        let hwnd = WinUserApi.GetAncestor(WinUserApi.WindowFromPoint(pt.POINT),GetAncestorConstants.GA_ROOT)
+        if hwnd=IntPtr.Zero || FullScreenPause.isPaused() then IntPtr.Zero
+        else
+            let frame = Win32Helper.GetVisibleWindowRectangle(hwnd).Rect
+            if TitleBarHover.contains (Dpi.scaleAt (Dpi.forPoint pt.x pt.y)) frame pt then hwnd
+            else IntPtr.Zero
+    let titleHover = TitleBarHover.Tracker(fun target ->
+        if target=IntPtr.Zero then setHovered None
+        else
+            Services.desktop.groups.tryFind(fun group -> group.windows.contains((=) target))
+            |> Option.map(fun group -> group.cast<GroupInfo>()) |> setHovered)
+    // Coalesce mouse moves on the main STA. Never query other windows in the hook.
+    let pointerChanged() =
+        if hoverEnabled && not hoverPosted then
+            hoverPosted <- true
+            (InvokerService.invoker :> IDispatcher).Post(fun () ->
+                hoverPosted <- false
+                if hoverEnabled then titleHover.move (titleAtPointer()))
+    let updateHover() =
+        hoverEnabled <- Services.settings.getValue("autoHideStyle")=box "Full"
+        if hoverEnabled then pointerChanged() else titleHover.move IntPtr.Zero
     let owned = new LifetimeScope(ignore)
     let mutable leaderCode = SettingsCatalog.shortcutDefault "numberLeader"
     let mutable leaderEnabled = false
@@ -233,6 +280,7 @@ type InputManagerPlugin(msgSet:Set2<Int32>) as this =
 
     member this.llHook nCode (wParam:IntPtr) lParam =
         let msg = wParam.ToInt32()
+        if nCode>=0 && msg=WindowMessages.WM_MOUSEMOVE then pointerChanged()
         let button = List.contains msg [WindowMessages.WM_LBUTTONDOWN;WindowMessages.WM_RBUTTONDOWN;WindowMessages.WM_MBUTTONDOWN;WindowMessages.WM_XBUTTONDOWN]
         // Moves, and other buttons' releases, are read only while a press is on its way to being a
         // gesture, or one given up still has a release to keep.
@@ -336,6 +384,9 @@ type InputManagerPlugin(msgSet:Set2<Int32>) as this =
             if data.dwExtraInfo=unativeint KeyGestureRouting.restoreModifierMarker then
                 if mappedModifiers.shouldRestore data.vkCode then None else Some 1
             elif data.dwExtraInfo = unativeint AltMenuMask.marker || KeyGestureRouting.isRemappedKey data then None
+            elif data.vkCode=VirtualKeyCodes.VK_ESCAPE &&
+                 (let ctrl,alt,shift,win = SettingsShortcut.hookModifiers data
+                  menuEscape.handle(msg,data.vkCode,ctrl || alt || shift || win,OpenMenus.dismissLatest)) then Some 1
             elif canMap && keyGestures.previous data.vkCode=Some true then
                 keyGestures.take(data.vkCode,down,up,remap) |> ignore
                 Some 1
@@ -389,6 +440,8 @@ type InputManagerPlugin(msgSet:Set2<Int32>) as this =
 
     interface IPlugin with
         member x.init() =
+            updateHover()
+            owned.Own(Services.settings.notifyValue "autoHideStyle" (fun _ -> updateHover())) |> ignore
             leaderCode <- Services.program.getHotKey "numberLeader"
             leaderEnabled <- Services.settings.getValue("enableNumberLeader") :?> bool
             leaderKeys <- Services.settings.getValue("numberLeaderKeys") :?> string
@@ -401,6 +454,7 @@ type InputManagerPlugin(msgSet:Set2<Int32>) as this =
             owned.Own(NumberLeaderRequest.toggle.Publish.Subscribe(fun() -> this.toggleLeader())) |> ignore
             owned.Own(Services.settings.notifyValue "enableNumberLeader" (fun _ -> leaderEnabled <- Services.settings.getValue("enableNumberLeader") :?> bool; this.cancelLeader())) |> ignore
             owned.Own(OS.setSingleWinEvent WinEvent.EVENT_SYSTEM_FOREGROUND (fun hwnd ->
+                pointerChanged()
                 cachedPath <- (IntPtr.Zero, "")
                 gestures |> Option.iter(fun input ->
                     input.foregroundChanged(WinUserApi.GetAncestor(hwnd,GetAncestorConstants.GA_ROOT))
@@ -412,6 +466,8 @@ type InputManagerPlugin(msgSet:Set2<Int32>) as this =
         member _.Dispose() =
             this.cancelLeader()
             timer.Dispose()
+            hoverEnabled <- false
+            titleHover.move IntPtr.Zero
             KeyGestureRouting.claims <- fun _ -> false
             (owned :> IDisposable).Dispose()
             if mouseHook<>IntPtr.Zero then WinUserApi.UnhookWindowsHookEx(mouseHook) |> ignore

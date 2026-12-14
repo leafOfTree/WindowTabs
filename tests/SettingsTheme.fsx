@@ -190,6 +190,7 @@ let main() =
         let checkMinimalDefaults() =
             for key in optionalKeys do check (api.getValue(key)=box false) (sprintf "%s must be opt-in" key)
             check (api.getValue("autoHideMode")=box "Maximized") "Auto-hide lost its existing maximized-window default"
+            check (api.getValue("autoHideStyle")=box "Strip" && api.getValue("singleTabMode")=box "Follow") "Hidden tab defaults changed"
             check (api.hotKey("newTab").def(SettingsCatalog.shortcutDefault "newTab")=0x064E) "New tab must retain Ctrl+Alt+N by default"
             check (api.getValue("showTabsOnSwitch")=box true) "Switching must show auto-hidden tabs by default"
             check (api.hotKey("searchTabs").def(SettingsCatalog.shortcutDefault "searchTabs")=0x0654) "Search must use Ctrl+Alt+T rather than common launcher shortcuts"
@@ -212,6 +213,13 @@ let main() =
         api.root <- JObject(JProperty("version","test"))
         settings.clearCaches()
         checkMinimalDefaults()
+        api.root <- JObject(JProperty("hideSingleTab",true))
+        settings.clearCaches()
+        check (api.getValue("singleTabMode")=box "Full") "The old single-tab switch lost its fully hidden mode"
+        api.setValue("singleTabMode",box "Strip")
+        api.setValue("autoHideStyle",box "Full")
+        settings.clearCaches()
+        check (api.getValue("singleTabMode")=box "Strip" && api.getValue("autoHideStyle")=box "Full" && api.root.getBool("hideSingleTab").IsNone) "Hide styles did not persist independently"
         api.root <- defaults
         settings.clearCaches()
         api.setValue("autoHideMode",box "Always")
@@ -511,6 +519,16 @@ let main() =
                 member _.setIsTabbingEnabledForProcesses _ _ = ()
                 member _.getIsTabbingEnabledForProcess _ = false })
         let general = GeneralView() :> ISettingsView
+        do
+            let row id = general.control.Controls.Find(id,true).[0].Parent :?> SettingsRow
+            let saved = api.getValue("autoHideMode")
+            for mode in ["Never";"Always";"Maximized"] do
+                api.setValue("autoHideMode",box mode)
+                for id in ["auto-hide-style";"show-tabs-on-switch"] do
+                    check ((row id).Collapsed=(mode="Never") && (row id).Padding.Left=Dpi.scale 20 &&
+                           SettingsCatalog.parent id=Some "auto-hide-tabs") "Auto-hide options lost their shared indentation, visibility or search parent"
+                check (not (row "hide-single-tab").Collapsed && (row "hide-single-tab").Padding.Left=0) "Single-window tabs depend on auto-hide"
+            api.setValue("autoHideMode",saved)
         let position = controls general.control |> Seq.pick(function :? SettingsCombo as c when c.Name="tab-position" -> Some c | _ -> None)
         let appearance = AppearanceView() :> ISettingsView
         check (controls general.control |> Seq.forall(fun c -> c.Name<>"tabColumnWidth")) "Column width remains on General"

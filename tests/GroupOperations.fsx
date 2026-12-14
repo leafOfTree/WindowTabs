@@ -744,6 +744,7 @@ let main() =
         let newTabRequests = Collections.Concurrent.ConcurrentQueue<IntPtr>()
         let mutable pickerIcon = None
         let mutable iconTarget = IntPtr.Zero
+        let mutable renameKey = 0
         let names = Collections.Concurrent.ConcurrentDictionary<IntPtr,string>()
         let nameReads = ref 0
         /// The colour the program keeps for the group, as a group made by hand would.
@@ -780,7 +781,12 @@ let main() =
             member _.tabAppearanceInfo = ThemeService.currentAppearance()
             member _.setHotKey _ _ = true
             member self.tabMenuState path = TabMenuState.read self Services.filter path
-            member _.getHotKey key = if key="newTab" then 1614 elif key="closeTab" then SettingsCatalog.shortcutDefault "closeTab" else 0
+            member _.getHotKey key =
+                match key with
+                | "newTab" -> 1614
+                | "closeTab" -> SettingsCatalog.shortcutDefault "closeTab"
+                | "rename-tab" -> renameKey
+                | _ -> 0
             member _.newTab hwnd = newTabRequests.Enqueue(hwnd)
             member _.activateWindow _ = ()
             member _.suspendTabMonitoring() = ()
@@ -2198,6 +2204,10 @@ let main() =
                 let closeTexts hwnd = closeItems hwnd |> List.map(fun item -> item.text)
                 let closeAllOf hwnd = Localization.tr (Strings.TabMenu.closeAllOf (OS().windowFromHwnd(hwnd).pid.exeName))
                 let alone = menuTexts handles.Head
+                let rename = Localization.tr Strings.TabMenu.renameTab
+                for key,suffix in [Keys.F2,"\tF2"; Keys.Control ||| Keys.F2,"\tCtrl+F2"; Keys.None,""] do
+                    renameKey <- SettingsShortcut.encode key
+                    check (List.contains (rename + suffix) (menuTexts handles.Head)) "Rename did not reflect the current shortcut"
                 check (List.head alone = Localization.tr Strings.TabMenu.newTab + "\tCtrl+Alt+N") "The tab menu does not start with New tab and its shortcut"
                 // The current tab is a direct action; bulk close operations stay in their submenu.
                 let closeTabText = Localization.tr Strings.Settings.closeTab.caption + "\tCtrl+Alt+W"

@@ -677,11 +677,14 @@ type TabStripDecorator(group:WindowGroup) as this =
                 ]).map(autoHideMenuItem)
             })
 
+        // Read on each opening so changes made in the command palette appear immediately.
+        let withShortcut key label =
+            let shortcut = SettingsShortcut.text key
+            tr label + (if shortcut = "" then "" else "\t" + shortcut)
+
         let newTabItem =
-            // The menu shows the shortcut right-aligned after a tab character.
-            let shortcut = SettingsShortcut.text state.newTabKey
             CmiRegular({
-                text = tr Strings.TabMenu.newTab + (if shortcut = "" then "" else "\t" + shortcut)
+                text = withShortcut state.newTabKey Strings.TabMenu.newTab
                 flags = List2()
                 image = None
                 click = fun() -> Services.program.newTab hwnd
@@ -706,9 +709,8 @@ type TabStripDecorator(group:WindowGroup) as this =
         // The clicked tab with the one after it, as the command does for the tab in front, so it
         // takes no choosing; greyed with no other tab to take.
         let splitWithNextItem =
-            let shortcut = SettingsShortcut.text state.splitNextKey
             CmiRegular({
-                text = tr Strings.Commands.splitWithNext.caption + (if shortcut = "" then "" else "\t" + shortcut)
+                text = withShortcut state.splitNextKey Strings.Commands.splitWithNext.caption
                 image = None
                 flags = grayed((group.splitPartner hwnd).IsNone)
                 click = fun () -> group.splitWithNextOf hwnd
@@ -764,7 +766,7 @@ type TabStripDecorator(group:WindowGroup) as this =
         // Only a group with combined icons has a taskbar button of its own to change.
         let renameTabItem =
             CmiRegular({
-                text = tr Strings.TabMenu.renameTab
+                text = withShortcut state.renameTabKey Strings.TabMenu.renameTab
                 image = None
                 flags = List2()
                 click = fun() ->
@@ -855,10 +857,9 @@ type TabStripDecorator(group:WindowGroup) as this =
         let closeTabItem = 
             let targets = selection.contextTargets(group.lorder.list,hwnd)
             let multiple = targets.Length>1
-            let shortcut = if multiple then "" else SettingsShortcut.text state.closeTabKey
             CmiRegular({
                 // Under Close, so named in full as the shortcut's setting is.
-                text = tr (if multiple then Strings.TabMenu.closeSelected else Strings.Settings.closeTab.caption) + (if shortcut = "" then "" else "\t" + shortcut)
+                text = if multiple then tr Strings.TabMenu.closeSelected else withShortcut state.closeTabKey Strings.Settings.closeTab.caption
                 image = None
                 click = fun() -> if multiple then this.closeTogether(List2(targets |> List.filter group.windows.contains)) else this.onCloseWindow hwnd
                 flags = if multiple && List.forall PinnedTabs.contains targets then List2([MenuFlags.MF_GRAYED]) else List2()
@@ -993,8 +994,6 @@ type TabStripDecorator(group:WindowGroup) as this =
     member private this.initAutoHide() =
         let callbackRef = ref None
         let isMaximized = Cell.import(group.isMaximized)
-        // Moved by its title bar with grouping by title bar on, the window shows its tabs in
-        // full, as a tab drag does.
         let isMoving = Cell.import(group.isMoving)
         let isShownInside = Cell.import(this.ts.isShownInside)
         let isMouseOver = Cell.import(group.isMouseOver)
@@ -1016,6 +1015,19 @@ type TabStripDecorator(group:WindowGroup) as this =
                 if not disposed then
                     autoHideDefault <- mode
                     updateAutoHide()))
+        let windowCount = Cell.create(group.windows.count)
+        let updateCount _ = windowCount.value <- group.windows.count
+        group.added.Add(updateCount)
+        group.removed.Add(updateCount)
+        let watchChoice key =
+            let cell = Cell.create(Services.settings.getValue(key).cast<string>())
+            let subscription = Services.settings.notifyValue key (fun value ->
+                group.invokeAsync(fun () -> if not disposed then cell.value <- value.cast<string>()))
+            group.exited.Add(fun _ -> subscription.Dispose())
+            cell
+        let singleMode = watchChoice "singleTabMode"
+        let hideStyle = watchChoice "autoHideStyle"
+        let titleBarHover = propCell("titleBarHover",false)
         let showOnSwitchCell = Cell.create(Services.settings.getValue("showTabsOnSwitch").cast<bool>())
         let showOnSwitchSubscription = Services.settings.notifyValue "showTabsOnSwitch" (fun value ->
             let enabled = value.cast<bool>()
@@ -1051,23 +1063,36 @@ type TabStripDecorator(group:WindowGroup) as this =
                     cbRef := Some(ThreadHelper.cancelablePostBack 1000 <| fun() -> cell.value <- false)
             cell
         Cell.listen <| fun() ->
+            // Start collapsed before the first window paints, so a new tab never flashes up.
+            let hideAlone = singleMode.value<>"Follow" && windowCount.value<=1
+            let autoHide =
+                hideAlone || autoHideCell.value = "Always" ||
+                ((isMaximized.value || isShownInside.value) && autoHideCell.value = "Maximized")
+            let full = autoHide && (if hideAlone then singleMode.value else hideStyle.value)="Full"
+            this.ts.hideCollapsedBar <- full
+            let revealOnTitle = full && windowCount.value>1 && titleBarHover.value
             let shrink =
-                (autoHideCell.value = "Always" ||
-                 ((isMaximized.value || isShownInside.value) && autoHideCell.value = "Maximized")) &&
+                autoHide && not revealOnTitle &&
                 isMouseOver.value.not &&
                 isDraggingCell.value.not &&
                 titleBarDragCell.value.not &&
-                // Read as the move begins: with grouping by title bar off, a moved window's tabs
-                // stay as auto-hide keeps them.
-                (isMoving.value.not || (Services.settings.getValue("titleBarDrop") :?> string)="Off") &&
+                (isMoving.value.not || (not full && (Services.settings.getValue("titleBarDrop") :?> string)="Off")) &&
                 contextMenuVisibleCell.value.not &&
                 numberBadgesCell.value.not &&
                 renamingTabCell.value.not &&
                 (showOnSwitchCell.value.not || isRecentlySwitchedCell.value.not)
             callbackRef.Value.iter <| fun(d:IDisposable) -> d.Dispose()
             callbackRef := None
-            if shrink then
-                callbackRef := Some(ThreadHelper.cancelablePostBack 100 <| fun() ->
+            if shrink && windowCount.value=0 then
+                this.ts.isShrunk <- true
+            elif shrink then
+                // Give the pointer time to reach the tab without restarting the grace period on leave.
+                let delay =
+                    match group.timeSinceMove with
+                    | Some ms when full && ms<500L -> max 100 (500-int ms)
+                    | _ when full -> 200
+                    | _ -> 100
+                callbackRef := Some(ThreadHelper.cancelablePostBack delay <| fun() ->
                     if not disposed then this.ts.isShrunk <- true
                 )
             else
