@@ -322,8 +322,17 @@ let main() =
         // Returning this process lets fixtures exercise matching without starting desktop apps.
         do
             let forms = ResizeArray<Form>()
+            let launchScreen = Screen.FromPoint(Cursor.Position)
+            let otherScreen = Screen.AllScreens |> Array.tryFind(fun s -> s.DeviceName<>launchScreen.DeviceName)
             let makeForm title =
                 let form = new Form(Text=title,ShowInTaskbar=false)
+                if title.EndsWith(" - Template fixed") then
+                    form.FormBorderStyle <- FormBorderStyle.FixedSingle
+                    form.MaximizeBox <- false
+                    form.ClientSize <- Drawing.Size(240,160)
+                otherScreen |> Option.iter(fun screen ->
+                    form.StartPosition <- FormStartPosition.Manual
+                    form.Location <- Drawing.Point(screen.WorkingArea.Left+80,screen.WorkingArea.Top+80))
                 forms.Add form
                 templateHandles.Add form.Handle
                 form.Show()
@@ -388,6 +397,10 @@ let main() =
                     | Some a,Some b -> a.hwnd=b.hwnd && a.windows.list=[first;second]
                     | _ -> false)
                 check ((groupOf old.Handle).Value.hwnd=originalGroup.hwnd && (groupOf first).Value.hwnd<>originalGroup.hwnd) "Template moved a pre-existing window"
+                otherScreen |> Option.iter(fun screen ->
+                    pumpUntil "Template did not follow the launch screen" (fun () ->
+                        [first;second] |> List.forall(fun hwnd -> Screen.FromHandle(hwnd).DeviceName=launchScreen.DeviceName))
+                    check (Screen.FromHandle(old.Handle).DeviceName=screen.DeviceName) "Template relocated the original group")
                 check (not (starting (groupOf first).Value first)) "Partial failure kept a confirmed tab muted"
                 failLast <- false
                 launcher.Open template
@@ -444,8 +457,13 @@ let main() =
                 check (forms.Count=8 && (groupOf forms.[6].Handle).Value.hwnd=(groupOf forms.[7].Handle).Value.hwnd) "Resident-process windows did not join one group"
                 check ((groupOf old.Handle).Value.hwnd=originalGroup.hwnd) "Resident-process handoff moved an existing window"
                 let single = {template with id="single";items=[item "single"]}
-                launcher.Open single
+                launcher.Open {single with items=[item "fixed"]}
                 pumpUntil "Single item did not finish" (fun () -> not launcher.IsBusy)
+                otherScreen |> Option.iter(fun _ ->
+                    let fixedForm = forms.[8]
+                    pumpUntil "Fixed-size template window stayed on its original monitor" (fun () ->
+                        Screen.FromHandle(fixedForm.Handle).DeviceName=launchScreen.DeviceName)
+                    check (fixedForm.ClientSize=Drawing.Size(240,160)) "Template resized a fixed-size window")
                 let original = (groupOf forms.[8].Handle).Value.hwnd
                 launcher.Open single
                 pumpUntil "Reopening a completed template did not finish" (fun () -> not launcher.IsBusy)

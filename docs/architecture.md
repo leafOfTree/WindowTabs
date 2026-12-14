@@ -651,12 +651,16 @@ confirms each attachment independently. A final asynchronous membership read
 excludes closed or moved tabs from both the success count and the final order
 without moving them back. The final order follows the
 recipe. Failures leave successful items in their group. The next open always
-launches the entire recipe in a fresh group. Confirmed template items keep
+launches the entire recipe in a fresh group. The template captures the pointer's
+monitor before starting any app. The group seeds its first frame on that monitor
+if still connected. Workspace restores keep their own positioning.
+Confirmed template items keep
 their process handles until the run finishes or the tracker is disposed.
 During a multi-item template launch, only its matched tabs ignore shell flash
-requests. The group dispatcher restores attention after the final tab order is
-queued, including partial results and timeouts. Disposal or abandoning a
-temporary destination also releases the suppression.
+requests. After the final tab order is queued, tabs that never flashed accept
+alerts immediately. A burst that began during launch can continue pulsing.
+Ignore its repeats until focus returns, the gap exceeds 1.5 seconds or five
+seconds have passed since completion. This uses event timestamps without a timer.
 
 ## Settings and diagnostics
 

@@ -42,6 +42,7 @@ type private LaunchStatus =
 [<ReferenceEquality>]
 type private LaunchRun =
     { kind:LaunchKind
+      templateScreen:string option
       items:GroupTemplateItem list
       timeout:TimeSpan
       total:int
@@ -219,6 +220,8 @@ type WindowLaunchTracker(?start:GroupTemplateItem -> Process, ?timeout:TimeSpan,
                 | None ->
                     let value = Services.desktop.createGroup(Services.settings.getValue("combineIconsInTaskbar") :?> bool) :?> GroupInfo
                     value.group.isManual <- true
+                    run.templateScreen |> Option.iter(fun device ->
+                        value.invokeGroup(fun () -> value.group.startOnScreen device))
                     run.group <- Some value
                     value
             claimed.[window.hwnd] <- window.pid.pid,run
@@ -427,8 +430,13 @@ type WindowLaunchTracker(?start:GroupTemplateItem -> Process, ?timeout:TimeSpan,
 
     let beginRun kind group (items:GroupTemplateItem list) limit =
         if not items.IsEmpty then
+            // Capture before starting any app. Discovery can arrive much later.
+            let screen =
+                match kind with
+                | Template _ -> Some(Screen.FromPoint(Cursor.Position).DeviceName)
+                | _ -> None
             let run =
-                { kind=kind; items=items; timeout=limit; total=items.Length; elapsed=Stopwatch(); group=group; placed=[]
+                { kind=kind; templateScreen=screen; items=items; timeout=limit; total=items.Length; elapsed=Stopwatch(); group=group; placed=[]
                   confirmed=[]; residents=WindowLaunch.Residents(WindowLaunch.processStart)
                   waiting=[]; failures=ResizeArray(); finalRead=None; members=None; progress="" }
             active.Insert(0,run)

@@ -26,6 +26,20 @@ let pumpUntilShowing description (state:unit -> string) predicate =
     with _ -> failwithf "%s: %s" description (state())
 
 let main() =
+    let burst = TemplateAttention()
+    let noisy,quiet = IntPtr(41),IntPtr(42)
+    burst.Start noisy
+    burst.Start quiet
+    check (burst.Suppress(noisy,0L)) "A startup pulse escaped"
+    burst.Finish 501L
+    check (not (burst.Suppress(quiet,502L))) "A new alert on a quiet startup tab was suppressed"
+    for at in [613L;1667L;2730L;3792L;4855L] do
+        check (burst.Suppress(noisy,at)) "The startup flash sequence resumed after the batch ended"
+    check (not (burst.Suppress(noisy,5918L))) "A repeating alert was muted indefinitely"
+    burst.Start noisy
+    burst.Suppress(noisy,6000L) |> ignore
+    burst.Finish 6100L
+    check (not (burst.Suppress(noisy,8000L))) "A separate alert after a quiet interval was lost"
     check (SwitchActivation.shouldRetry 1n 2n 1n) "An unchanged foreground should allow one switcher retry"
     check (not(SwitchActivation.shouldRetry 1n 2n 2n)) "A completed activation must not be repeated"
     check (not(SwitchActivation.shouldRetry 1n 2n 3n)) "A switcher retry must not steal focus from another window"
@@ -950,10 +964,15 @@ let main() =
                     group.flashTab(Tab first.Handle,false)
                     group.shellEvents(second.Handle,ShellEvent.HSHELL_FLASH)
                     group.finishTemplateLaunch()
+                    group.shellEvents(second.Handle,ShellEvent.HSHELL_FLASH)
                     group.shellEvents(first.Handle,ShellEvent.HSHELL_FLASH))
                 pumpUntil "Post-launch shell events did not drain" (fun () ->
                     onGroup fixture (fun group -> group.ts.attentionColor(Tab first.Handle)=Some attention))
                 check (colour()=None) "A queued startup flash coloured the tab after launch"
+                OS().windowFromHwnd(second.Handle).setForeground(false)
+                onGroup fixture (fun group -> group.main(second.Handle,WinEvent.EVENT_SYSTEM_FOREGROUND))
+                OS().windowFromHwnd(first.Handle).setForeground(false)
+                onGroup fixture (fun group -> group.main(first.Handle,WinEvent.EVENT_SYSTEM_FOREGROUND))
                 onGroup fixture (fun group ->
                     group.flashTab(Tab first.Handle,false)
                     group.shellEvents(second.Handle,ShellEvent.HSHELL_FLASH))
