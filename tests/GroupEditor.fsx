@@ -1180,13 +1180,21 @@ let main() =
         // The row's menu holds what a drag does less handily with many rows: merging the row into
         // another, named there by its first tab, and ungrouping it.
         do
-            let shown = List.zip [a;b;c] ["One";"Two";"Three"] |> List.map(fun (hwnd,name) -> {hwnd=hwnd; name=name; icon=None; minimized=true})
+            use icon = SystemIcons.Application.ToBitmap()
+            let shown = List.zip [a;b;c] ["One";"Two";"Three"] |> List.map(fun (hwnd,name) -> {hwnd=hwnd; name=name; icon=Some(icon :> Image); minimized=true})
             let frame = Rect(Pt(100,100),Sz(1600,900))
             let desk = DesktopDraft.ofDesktop [GroupDraft.ofGroup (IntPtr 1) [a;b] Set.empty GroupLayout.Single; GroupDraft.ofGroup (IntPtr 2) [c] Set.empty GroupLayout.Single] []
             let editor = GroupEditorForm(desk,[{group=Some(IntPtr 1); frame=frame; active=a};{group=Some(IntPtr 2); frame=frame; active=c}],shown,None)
             let merges index = editor.RowMenu index |> List.tryPick(function CmiPopUp p -> Some p.items.list | _ -> None) |> Option.defaultValue []
             let names index = merges index |> List.choose(function CmiRegular r -> Some r.text | _ -> None)
             check (names 0=["Three"] && (names 1).Head.StartsWith "One" && (names 1).Head<>"One") (sprintf "The merge targets did not name the other rows by their first tab: %A, %A" (names 0) (names 1))
+            let targets items =
+                items |> List.choose(function CmiRegular r -> Some(r.text,r.image |> Option.map(fun img -> img.bitmap.Size)) | _ -> None)
+            let moveTargets =
+                editor.TabMenu c |> List.pick(function CmiPopUp p when p.text=tr Strings.GroupEditor.moveTo -> Some(targets p.items.list) | _ -> None)
+            let mergeTargets = targets (merges 1)
+            check (mergeTargets=moveTargets && List.exists (snd >> Option.isSome) mergeTargets)
+                  "Merge into and Move to must show the same group labels and app icons"
             // The click that closes a menu from outside closes it and nothing more, with either
             // button: the rows fill the popup, so it lands on them.
             let band = editor.Layout.rows.[1].band

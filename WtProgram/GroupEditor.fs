@@ -1891,6 +1891,9 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
             let name = nameOf (List.head g.tabs)
             if name.Length>GroupEditorMetrics.menuNameLength then name.Substring(0,GroupEditorMetrics.menuNameLength-1).TrimEnd()+"…" else name
         if g.tabs.Length=1 then first else sprintf "%s (%s)" first (tr (Strings.GroupEditor.windows g.tabs.Length))
+    let destinationItem (g:GroupDraft) click =
+        let image = g.tabs |> MenuImages.groupApps |> List.choose iconOf |> MenuImages.groupStrip menuImages
+        CmiRegular { text=rowName g; image=image; flags=List2(); click=click }
     /// A tab's menu: everything a drag can do with the window, for the keys and for many rows.
     /// In a row or in no group: into another row or a row of its own, out of its pane, and the
     /// bin. In the bin: kept, or into a row.
@@ -1907,7 +1910,6 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
                 let arrivals = targets |> List.filter(fun h -> not(List.contains h g.tabs))
                 if arrivals.IsEmpty then None
                 else
-                    let image = g.tabs |> MenuImages.groupApps |> List.choose iconOf |> MenuImages.groupStrip menuImages
                     let move() =
                         slid (fun () ->
                             let next =
@@ -1916,7 +1918,7 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
                                 | _ -> DesktopDraft.moveBlock arrivals i g.tabs.Length current
                             if selection.contains hwnd then selection.clear()
                             moved next arrivals.Head)
-                    Some(CmiRegular { text=rowName g; image=image; flags=List2(); click=move }))
+                    Some(destinationItem g move))
         // New group an item of its own under Move to: one action, with no list to open.
         let newGroup =
             if alone && not(selection.contains hwnd) then []
@@ -2033,10 +2035,11 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
     /// with many rows, and nothing a click does. Merge the row into another, named by its first
     /// tab, as dropping the row there does, or ungroup it, as dropping it on the loose row does.
     let rowMenuItems (index:int) =
+        clearMenuImages()
         let regular text click = CmiRegular({ text=text; image=None; flags=List2(); click=click })
         let others =
             groups() |> List.indexed |> List.filter(fun (i,_) -> i<>index)
-            |> List.map(fun (i,g) -> regular (rowName g) (fun () -> mergeRow index (IntoRow i)))
+            |> List.map(fun (i,g) -> destinationItem g (fun () -> mergeRow index (IntoRow i)))
         let open' = expandedRow()=Some index
         List2(
             [ regular (tr (if open' then Strings.GroupEditor.collapseRow else Strings.GroupEditor.expandRow)) (fun () -> expand (if open' then None else Some index)) ]
