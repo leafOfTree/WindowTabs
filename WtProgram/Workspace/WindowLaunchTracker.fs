@@ -1,0 +1,426 @@
+namespace Bemo
+open System
+open System.IO
+open System.Windows.Forms
+open System.Diagnostics
+open System.Collections.Generic
+
+/// A workspace can restore multiple windows from one process. Keep collecting
+/// until every requested app has responded and the set has settled.
+type private WorkspaceBatch =
+    { session:bool
+      failures:ResizeArray<string * string>
+      mutable changed:int64
+      complete:Set<IntPtr> -> (string * string) list -> unit }
+
+type private LaunchKind =
+    | Template of GroupTemplate
+    | NewTab of IntPtr
+    | CommandLineGroup
+    | WorkspaceBatch of WorkspaceBatch
+
+type private PendingLaunch =
+    { index:int
+      item:GroupTemplateItem
+      child:Process option
+      before:Set<IntPtr>
+      folder:string option
+      handoff:(string * string option) option
+      clock:Stopwatch
+      mutable checkedHandoff:bool
+      mutable matchedAt:TimeSpan
+      mutable attaching:IntPtr option
+      mutable checking:bool
+      mutable attached:bool }
+
+type private LaunchStatus =
+    | Waiting
+    | Joined of IntPtr
+    | Failed
+
+[<ReferenceEquality>]
+type private LaunchRun =
+    { kind:LaunchKind
+      items:GroupTemplateItem list
+      timeout:TimeSpan
+      total:int
+      elapsed:Stopwatch
+      mutable group:GroupInfo option
+      mutable placed:(int * IntPtr) list
+      mutable confirmed:(PendingLaunch * IntPtr) list
+      residents:WindowLaunch.Residents
+      mutable waiting:PendingLaunch list
+      failures:ResizeArray<int * NoticeDetail>
+      mutable progress:string }
+
+type WindowLaunchTracker(?start:GroupTemplateItem -> Process, ?timeout:TimeSpan, ?associated:string -> string,
+                           ?isManual:GroupInfo -> bool) =
+    let os = OS()
+    let startItem kind package item =
+        match start with
+        | Some launch -> launch item
+        | None when not (isNull package) -> WindowLaunch.startPackage package item
+        | None ->
+            let info =
+                match kind with
+                | WorkspaceBatch batch when not batch.session -> WindowLaunch.startInfo item
+                | Template _ -> WindowLaunch.startInfo item
+                | _ -> WindowLaunch.shellInfo item.target
+            Process.Start info
+    let replacementTimeout = defaultArg timeout (TimeSpan.FromSeconds 60.0)
+    let timeout = defaultArg timeout (TimeSpan.FromSeconds 20.0)
+    let associated = defaultArg associated ShellApi.AssociatedExecutable
+    let isManual = defaultArg isManual (fun group -> group.group.isManual)
+    let active = ResizeArray<LaunchRun>()
+    let timer = new Timer(Interval=200)
+    let claimed = Dictionary<IntPtr,int * LaunchRun>()
+    let folders = Dictionary<IntPtr,Threading.Tasks.Task<Shell.ShellFolder option>>()
+    let closed run = run.group |> Option.exists(GroupPlacement.live >> not)
+    let release launch = launch.child |> Option.iter(fun child -> child.Dispose())
+    let releaseRun run =
+        run.waiting |> List.iter release
+        run.confirmed |> List.iter(fst >> release)
+    let failed run index item reason =
+        match run.kind with
+        | Template _ -> run.failures.Add(index,Entry(GroupTemplates.displayName item,reason))
+        | WorkspaceBatch batch -> batch.failures.Add(Path.GetFileName item.target,reason)
+        | _ -> Notice.error (GroupTemplates.displayName item) reason
+
+    let launchAll run =
+        let packages = Dictionary<string * string,PackagedApp>()
+        for index,item in List.indexed run.items do
+            try
+                let key = item.target,item.appId
+                if not (packages.ContainsKey key) then packages.[key] <- PackagedApp.Resolve key
+                let package = packages.[key]
+                let item =
+                    if isNull package then item
+                    else {item with target=package.Executable;appId=package.Id}
+                if WindowsAppsIcon.matches item.target then invalidOp (tr Strings.GroupTemplates.hostOnly)
+                let folder = if Directory.Exists item.target then Some item.target else None
+                let handoff = if folder.IsSome then None else WindowLaunch.handoffTarget associated item.target
+                let before = os.windowsInZorder.list |> List.map(fun window -> window.hwnd) |> Set.ofList
+                let clock = Stopwatch.StartNew()
+                let child = startItem run.kind package item |> Option.ofObj
+                DebugLog.writef "Window launch started: index=%d process=%b folder=%b packaged=%b" index child.IsSome folder.IsSome (not (isNull package))
+                // The latest launch has the most restrictive snapshot. Match it first
+                // so a shared process's newer window cannot consume the older slot.
+                run.waiting <-
+                    { index=index; item=item; child=child; before=before; folder=folder; handoff=handoff
+                      clock=clock; checkedHandoff=false; matchedAt=TimeSpan.Zero
+                      attaching=None; checking=false; attached=false } :: run.waiting
+            with ex -> failed run index item ex.Message
+
+    let folderFor hwnd =
+        match folders.TryGetValue hwnd with
+        | true,task when task.Status=Threading.Tasks.TaskStatus.RanToCompletion ->
+            folders.Remove hwnd |> ignore
+            task.Result |> Option.map(fun value -> value.path)
+        | true,_ -> None
+        | _ ->
+            folders.[hwnd] <- Threading.Tasks.Task.Run(fun () -> Shell.getShellFolder hwnd)
+            None
+
+    let protectedWindow hwnd =
+        Services.desktop.isDragging || WorkspaceUngrouped.contains hwnd ||
+        Services.desktop.groups.list |> List.exists(fun group ->
+            group.windows.contains((=) hwnd) && isManual (group :?> GroupInfo))
+
+    let matchesHandoff run launch childAlive pid (path:Lazy<string>) (title:Lazy<string>) =
+        let elapsed = launch.clock.Elapsed
+        if elapsed > WindowLaunch.handoffPeriod then
+            run.residents.Matches(launch.handoff,pid,path)
+        else
+            // Only --group accepts bare executable names.
+            let actual =
+                match run.kind,launch.handoff with
+                | CommandLineGroup,Some(app,None) when Path.GetFileName(app)=app -> Path.GetFileName path.Value
+                | _ -> path.Value
+            WindowLaunch.matchesHandoff false childAlive elapsed launch.handoff actual title.Value
+
+    // Prefer a direct child over a handoff from another outstanding launch.
+    let claim consoles tabbable (window:Window) =
+        if active.Count=0 || claimed.ContainsKey window.hwnd then None else
+        let actualFolder = lazy (folderFor window.hwnd)
+        let path = lazy window.pid.processPath
+        let title = lazy window.text
+        let appId = lazy (
+            if window.className="ApplicationFrameWindow" then AppIcons.GetHostedAppId window.hwnd
+            else AppIcons.AppIdOfWindowProcess window.hwnd)
+        let mutable fallback = None
+        let mutable extra = None
+        let direct =
+            active |> Seq.tryPick(fun run ->
+                let collecting = match run.kind with WorkspaceBatch _ -> true | _ -> false
+                if closed run || (not collecting && not tabbable) then None else
+                run.waiting |> List.tryPick(fun launch ->
+                    if (launch.attaching.IsSome && not collecting) || launch.before.Contains window.hwnd then None else
+                    let pid = launch.child |> Option.bind(fun child -> try if child.HasExited then None else Some child.Id with _ -> None)
+                    let folder = if launch.folder.IsSome then actualFolder.Value else None
+                    let packaged = launch.item.appId<>""
+                    let samePackage() = String.Equals(launch.item.appId,appId.Value,StringComparison.OrdinalIgnoreCase)
+                    let direct =
+                        (WindowLaunch.matches false pid window.pid.pid launch.folder folder &&
+                         (not packaged || samePackage() || String.Equals(launch.item.target,path.Value,StringComparison.OrdinalIgnoreCase))) ||
+                        (launch.folder.IsNone && WindowLaunch.matchesConsole consoles launch.before pid window.hwnd)
+                    let handoff = not direct && launch.handoff.IsSome &&
+                                  (matchesHandoff run launch pid.IsSome window.pid.pid path title ||
+                                   (packaged && launch.clock.Elapsed<=WindowLaunch.handoffPeriod && samePackage()))
+                    if launch.attaching.IsSome then
+                        if (direct || handoff) && extra.IsNone then extra <- Some(run,launch)
+                        None
+                    elif direct then Some(run,launch)
+                    else
+                        if handoff && fallback.IsNone then fallback <- Some(run,launch)
+                        None))
+        match direct |> Option.orElse fallback |> Option.orElse extra with
+        | None -> None
+        | Some _ when protectedWindow window.hwnd -> None
+        | Some({kind=WorkspaceBatch batch} as run,launch) ->
+            claimed.[window.hwnd] <- window.pid.pid,run
+            launch.attaching <- Some window.hwnd
+            run.placed <- (launch.index,window.hwnd)::run.placed
+            batch.changed <- run.elapsed.ElapsedMilliseconds
+            None
+        | Some(run,launch) ->
+            let destination =
+                match run.group with
+                | Some value -> value
+                | None ->
+                    let value = Services.desktop.createGroup(Services.settings.getValue("combineIconsInTaskbar") :?> bool) :?> GroupInfo
+                    value.group.isManual <- true
+                    run.group <- Some value
+                    value
+            claimed.[window.hwnd] <- window.pid.pid,run
+            launch.attaching <- Some window.hwnd
+            launch.matchedAt <- launch.clock.Elapsed
+            match run.kind,launch.handoff with
+            | Template _,Some(_,None) -> run.residents.Remember(launch.handoff,window.pid.pid,path.Value)
+            | _ -> ()
+            DebugLog.writef "Window launch matched: index=%d hwnd=%A handoff=%b" launch.index window.hwnd direct.IsNone
+            Some(destination :> IGroup)
+
+    // Discovery can see the same HWND again after a startup style/visibility change.
+    let destinationFor (window:Window) =
+        match claimed.TryGetValue window.hwnd with
+        | true,(pid,run) when active.Contains run && not (closed run) && window.pid.pid=pid ->
+            run.group |> Option.map(fun group -> group :> IGroup)
+        | _ -> None
+
+    let showProgress run =
+        match run.kind with
+        | Template template ->
+            let next = run.waiting |> List.minBy(fun launch -> launch.index)
+            let current = run.total-run.waiting.Length+1
+            let message = tr (Strings.GroupTemplates.opening current run.total (GroupTemplates.displayName next.item))
+            if message<>run.progress then
+                run.progress <- message
+                Notice.hold template.name message
+        | _ -> ()
+
+    // A chooser can be a confirmed tab for several seconds before it closes.
+    // Only reopen its slot on destruction, never on a drag or a manual move.
+    let reconcileTemplate run =
+        let vanished launch =
+            match launch.attaching,launch.handoff with
+            | Some hwnd,Some(_,None) when not (os.windowFromHwnd hwnd).isWindow ->
+                claimed.Remove hwnd |> ignore
+                launch.attaching <- None
+                launch.attached <- false
+                launch.checking <- false
+                true
+            | _ -> false
+        let retry,live = List.partition (fst >> vanished) run.confirmed
+        run.confirmed <- live
+        let lostPending = run.waiting |> List.filter vanished
+        run.waiting <- (List.map fst retry) @ run.waiting
+        if (not retry.IsEmpty || not lostPending.IsEmpty) && live.IsEmpty &&
+           run.waiting |> List.forall(fun launch -> launch.attaching.IsNone) then
+            run.group <- None
+
+    // A short-lived launcher may have activated an existing window. Check once,
+    // after the last path-only handoff probe, without claiming the old window.
+    let reusedWindow run launch =
+        match run.kind,launch.handoff,launch.child with
+        | Template _,Some(app,None),Some child when not launch.checkedHandoff &&
+                                                  launch.clock.Elapsed>=WindowLaunch.handoffPeriod ->
+            launch.checkedHandoff <- true
+            let exited = try child.HasExited with _ -> false
+            exited && launch.matchedAt=TimeSpan.Zero && not (run.residents.HasApp launch.handoff) &&
+            Services.program.appWindows.list |> List.exists(fun hwnd ->
+                launch.before.Contains hwnd && not (claimed.ContainsKey hwnd) &&
+                try String.Equals(app,(os.windowFromHwnd hwnd).pid.processPath,StringComparison.OrdinalIgnoreCase)
+                with _ -> false)
+        | _ -> false
+
+    let poll run launch =
+        let timeout =
+            if launch.matchedAt>TimeSpan.Zero && run.residents.HasApp launch.handoff then replacementTimeout
+            else run.timeout
+        let attachingFor = launch.clock.Elapsed-launch.matchedAt
+        let fail reason = failed run launch.index launch.item (tr reason); Failed
+        match launch.attaching with
+        // Startup can briefly remove a window from discovery. Only accept a replacement
+        // group for the exact same live child and a single-window recipe.
+        | Some hwnd when closed run && (match run.kind with Template _ -> true | _ -> false) && run.total=1 && attachingFor<run.timeout &&
+                         launch.child |> Option.exists(fun child ->
+                             not child.HasExited && (os.windowFromHwnd hwnd).isWindow &&
+                             ((os.windowFromHwnd hwnd).pid.pid=child.Id ||
+                              WindowLaunch.matchesConsole (lazy (WindowLaunch.consoleOwners())) launch.before (Some child.Id) hwnd)) ->
+            Services.desktop.groups.list |> List.tryPick(function
+                | :? GroupInfo as group when not group.isExited && not group.isRetiring &&
+                                            (group :> IGroup).windows.list=[hwnd] -> Some group
+                | _ -> None)
+            |> Option.iter(fun group ->
+                run.group <- Some group
+                launch.checking <- false
+                launch.attached <- false)
+            Waiting
+        | _ when closed run -> fail Strings.GroupTemplates.groupClosed
+        | None when launch.clock.Elapsed>timeout -> fail (Strings.GroupTemplates.noWindow (int (Math.Ceiling timeout.TotalSeconds)))
+        | None when reusedWindow run launch ->
+            DebugLog.writef "Launch ended without a new window: index=%d existing=true elapsed=%dms" launch.index launch.clock.ElapsedMilliseconds
+            fail Strings.GroupTemplates.alreadyOpen
+        | None -> Waiting
+        | Some hwnd when launch.attached && (run.group.Value :> IGroup).windows.contains((=) hwnd) -> Joined hwnd
+        | Some _ when attachingFor>run.timeout -> fail Strings.GroupTemplates.attachFailed
+        | Some hwnd ->
+            let target = run.group.Value :> IGroup
+            if not (target.windows.contains((=) hwnd)) then
+                launch.attached <- false
+                if not (protectedWindow hwnd) &&
+                   Services.filter.isTabbableWindow hwnd && (destinationFor (os.windowFromHwnd hwnd)).IsSome then
+                    DebugLog.writef "Retrying displaced window: index=%d hwnd=%A" launch.index hwnd
+                    GroupPlacement.attach target hwnd
+            elif not launch.checking then
+                let destination = run.group.Value
+                launch.checking <- GroupPlacement.requestMembers destination (fun members ->
+                    if launch.attaching=Some hwnd && run.group |> Option.exists(fun current -> obj.ReferenceEquals(current,destination)) then
+                        launch.checking <- false
+                        launch.attached <- members.Contains hwnd)
+            Waiting
+
+    let advance run launch =
+        let status =
+            try poll run launch
+            with ex -> failed run launch.index launch.item ex.Message; Failed
+        match status,run.kind with
+        | Waiting,_ -> true
+        | Joined hwnd,Template _ ->
+            run.confirmed <- (launch,hwnd)::run.confirmed
+            false
+        | Joined hwnd,_ ->
+            run.placed <- (launch.index,hwnd)::run.placed
+            release launch
+            false
+        | Failed,_ -> release launch; false
+
+    let finish run =
+        active.Remove run |> ignore
+        releaseRun run
+        for launch,hwnd in run.confirmed do
+            run.placed <- (launch.index,hwnd)::run.placed
+        if active.Count=0 then timer.Stop()
+        if not (closed run) && not run.placed.IsEmpty then
+            run.group |> Option.iter(fun destination ->
+                let command =
+                    match run.kind with
+                    | NewTab anchor -> PlaceTabAfter(snd run.placed.Head,anchor)
+                    | _ -> SetTabOrder(run.placed |> List.sortBy fst |> List.map snd)
+                try (destination :> IGroup).run command
+                with ex ->
+                    match run.kind with
+                    | Template template -> run.failures.Add(run.total,Entry(template.name,ex.Message))
+                    | _ -> Notice.error (GroupTemplates.displayName run.items.Head) ex.Message)
+        match run.kind with
+        | WorkspaceBatch batch ->
+            let candidates =
+                run.placed |> List.choose(fun (_,hwnd) ->
+                    let window = os.windowFromHwnd hwnd
+                    match claimed.TryGetValue hwnd with
+                    | true,(pid,owner) when obj.ReferenceEquals(owner,run) && window.isWindow &&
+                                             window.pid.pid=pid && not (protectedWindow hwnd) -> Some hwnd
+                    | _ -> None)
+                |> Set.ofList
+            batch.complete candidates (List.ofSeq batch.failures)
+        | Template template ->
+            if run.failures.Count=0 then
+                if run.progress<>"" then Notice.dismissProgress run.progress
+            else
+                let details = run.failures |> Seq.sortBy fst |> Seq.map snd |> List.ofSeq
+                Notice.warn template.name (tr (Strings.GroupTemplates.openedInGroup run.placed.Length run.total)) details
+        | _ -> ()
+
+    let beginRun kind group (items:GroupTemplateItem list) limit =
+        if not items.IsEmpty then
+            let run =
+                { kind=kind; items=items; timeout=limit; total=items.Length; elapsed=Stopwatch.StartNew(); group=group; placed=[]
+                  confirmed=[]; residents=WindowLaunch.Residents(WindowLaunch.processStart)
+                  waiting=[]; failures=ResizeArray(); progress="" }
+            active.Insert(0,run)
+            launchAll run
+            timer.Start()
+
+    do timer.Tick.Add(fun _ ->
+        timer.Stop()
+        let runs = active |> Seq.toList
+        for run in runs do
+            match run.kind with
+            | Template _ -> reconcileTemplate run
+            | _ -> ()
+        let collect run =
+            match run.kind with
+            | WorkspaceBatch _ -> true
+            | _ -> run.waiting |> List.exists(fun launch -> launch.attaching.IsNone)
+        if runs |> List.exists collect then
+            let consoles = lazy (WindowLaunch.consoleOwners())
+            for hwnd in Services.program.appWindows.list do
+                try
+                    match claim consoles (Services.filter.isTabbableWindow hwnd) (os.windowFromHwnd hwnd) with
+                    | Some destination -> GroupPlacement.attach destination hwnd
+                    | None -> ()
+                with ex -> DebugLog.writef "Launch window probe failed: hwnd=%A error=%s" hwnd ex.Message
+        for run in runs do
+            match run.kind with
+            | WorkspaceBatch batch ->
+                let settled = run.waiting |> List.forall(fun launch -> launch.attaching.IsSome)
+                if run.waiting.IsEmpty || run.elapsed.Elapsed>=run.timeout ||
+                   (settled && run.elapsed.ElapsedMilliseconds-batch.changed>=1500L) then finish run
+            | _ ->
+                run.waiting <- run.waiting |> List.filter (advance run)
+                if run.waiting.IsEmpty then finish run
+                elif run.elapsed.ElapsedMilliseconds>=1000L then showProgress run
+        if active.Count=0 then
+            claimed.Clear()
+            folders.Clear()
+        if active.Count>0 then timer.Start())
+
+    member _.IsBusy = active.Count>0
+    member _.TryGroup(window) =
+        destinationFor window |> Option.orElseWith(fun () -> claim (lazy (WindowLaunch.consoleOwners())) true window)
+    member _.Owns(window,group:IGroup) =
+        destinationFor window |> Option.exists(fun target -> obj.ReferenceEquals(target,group))
+    member _.Open(template:GroupTemplate) = beginRun (Template template) None template.items timeout
+    member _.NewTab(group:GroupInfo,anchor,path) =
+        beginRun (NewTab anchor) (Some group) [WindowLaunch.item path] timeout
+    member _.LaunchGroup(paths) =
+        beginRun CommandLineGroup None (List.map WindowLaunch.item paths) (TimeSpan.FromSeconds 60.0)
+
+    member _.LaunchMissing(paths,session,complete) =
+        let batch = { session=session; failures=ResizeArray(); changed=0L; complete=complete }
+        match paths with
+        | [] -> complete Set.empty []
+        | _ -> beginRun (WorkspaceBatch batch) None (List.map WindowLaunch.item paths) timeout
+
+    member _.ShowProgress id =
+        match active |> Seq.tryFind(fun run -> match run.kind with Template t -> t.id=id | _ -> false) with
+        | Some run when not run.waiting.IsEmpty -> showProgress run; true
+        | _ -> false
+
+    interface IDisposable with
+        member _.Dispose() =
+            timer.Dispose()
+            active |> Seq.iter releaseRun
+            active.Clear()
+            claimed.Clear()
+            folders.Clear()

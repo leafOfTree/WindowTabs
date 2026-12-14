@@ -5,12 +5,7 @@ open System.Threading
 open System.Windows.Forms
 
 module AutoGroup =
-    /// The first group, in the order given, that holds a window of the same program and a
-    /// window on the same virtual desktop as `hwnd`, so a window opened on another desktop
-    /// starts its own group rather than pulling the group across desktops. Unknown membership
-    /// cannot establish that two windows share a desktop. The program's own automatic group comes
-    /// first, so a window of it dragged into a group by hand does not take in every new one; with
-    /// none, a group made by hand that holds the program does, as an image an app opens joins it.
+    /// An automatic window can only join another automatic group on the same desktop.
     let pick (windowsOf:'g -> List2<IntPtr>) (isHandMade:'g -> bool) (processPath:IntPtr -> string) (desktopOf:IntPtr -> Guid option) (groups:List2<'g>) (hwnd:IntPtr) =
         let path = processPath hwnd
         let desktop = desktopOf hwnd
@@ -21,9 +16,7 @@ module AutoGroup =
         let holds g =
             let windows = windowsOf g
             windows.any(fun w -> AppIdentity.same (processPath w) path) && windows.any sameDesktop
-        match groups.tryFind(fun g -> not (isHandMade g) && holds g) with
-        | Some g -> Some g
-        | None -> groups.tryFind holds
+        groups.tryFind(fun g -> not (isHandMade g) && holds g)
 
     /// Two automatic groups of one program that have come to share a virtual desktop, as (the one
     /// kept, the one that joins it): the smaller joins the larger. A group whose program or desktop
@@ -106,8 +99,10 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
                 if not (isPendingAdd hwnd) then
                     windowsCell.map <| fun l -> l.where((<>) hwnd)
 
+    // Foreground events can outlive the last tab during a workspace transfer.
+    let traceTop() = (_group.zorder.value.tryHead |> Option.defaultValue IntPtr.Zero).ToInt64()
     do _group.foregroundChanged.Add(fun () ->
-        TaskbarPreviewTrace.write "group-foreground" (WinUserApi.GetForegroundWindow()) "" (sprintf "top=%d" (_group.topWindow.ToInt64())))
+        TaskbarPreviewTrace.write "group-foreground" (WinUserApi.GetForegroundWindow()) "" (sprintf "top=%d" (traceTop())))
 
     let mutable switchActivation = 0
 
@@ -142,7 +137,7 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
                         TaskbarPreviewTrace.write "switcher-retry" hwnd "" ""
                         _group.tabActivate(Tab hwnd,true))
                 timer.Start()
-            TaskbarPreviewTrace.write "switcher-group-after" hwnd "" (sprintf "foreground=%d top=%d" (WinUserApi.GetForegroundWindow().ToInt64()) (_group.topWindow.ToInt64())))
+            TaskbarPreviewTrace.write "switcher-group-after" hwnd "" (sprintf "foreground=%d top=%d" (WinUserApi.GetForegroundWindow().ToInt64()) (traceTop())))
 
     /// The group's choices as last read, for the palette to show beside its commands. Main thread only.
     member val shownChoices : GroupChoicesShown option = None with get,set
@@ -396,6 +391,7 @@ type Desktop(notify:IDesktopNotification, settings:ISettings, dispatcher:IDispat
                         newGroup.groupColor <- old.groupColor
                         newGroup.awaitsGroupingDesktop <- old.awaitsGroupingDesktop
                         newGroup.group.groupToken <- old.group.groupToken
+                        newGroup.group.isManual <- old.group.isManual
                         newGroup.invokeGroup(fun() -> newGroup.group.applyMenuChoices choices)
                         // The split comes back once every window has arrived or is known not to:
                         // waiting for the old count, a window gone meanwhile kept it from ever coming.

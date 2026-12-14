@@ -7,6 +7,9 @@ namespace Bemo
     [ComImport, Guid("43826d1e-e718-42ee-bc55-a1e261c37bfe"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     public interface IShellItem
     {
+        void BindToHandler(IntPtr context, ref Guid handler, ref Guid iid, out IntPtr value);
+        IShellItem GetParent();
+        [return: MarshalAs(UnmanagedType.LPWStr)] string GetDisplayName(uint format);
     }
 
     [ComImport, Guid("947aab5f-0a5c-4c13-b4d6-4bf7836fc9f8"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]

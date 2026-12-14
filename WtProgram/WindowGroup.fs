@@ -913,23 +913,13 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     member this.isManual
         with get() = isMadeByHand
         and set value =
-            let changed = value && not isMadeByHand
-            // Set from the main thread too: the windows are read on the group's own.
             if value<>isMadeByHand then
+                // Publish before posting: the group STA may run the callback immediately.
+                isMadeByHand <- value
                 invoker.asyncInvoke(fun () -> for hwnd in this.windows.items.list do WindowGroupToken.saveMadeByHand hwnd isMadeByHand)
-            isMadeByHand <- value
-            if changed then madeByHandEvent.Trigger()
-    /// A tab dropped into the group makes it one made by hand, unless the group was automatic and
-    /// still holds only windows of one app that groups itself: auto grouping took no new window
-    /// of the app into it after a tab of its own was dragged in. On the group's thread.
-    member this.joinedByHand() =
-        if not isMadeByHand then
-            let paths = this.windows.items.list |> List.map(fun hwnd -> try this.os.windowFromHwnd(hwnd).pid.processPath with _ -> "")
-            let automatic =
-                match paths |> List.map AppIdentity.key |> List.distinct with
-                | [app] when app<>"" -> Services.program.getAutoGroupingEnabled paths.Head
-                | _ -> false
-            if not automatic then this.isManual <- true
+                if value then madeByHandEvent.Trigger()
+    /// A deliberate drop protects the group even when every tab belongs to the same app.
+    member this.joinedByHand() = this.isManual <- true
     /// The group became one made by hand, after the tabs that made it so had joined.
     member this.madeByHand = madeByHandEvent.Publish
     /// Saved on each window it holds; a group restored after a restart takes its windows' token.

@@ -4,11 +4,33 @@ open System.IO
 open System.Diagnostics
 open Bemo.Json
 
-type GroupTemplateItem = { target:string; arguments:string; directory:string }
+type GroupTemplateItem = { target:string; arguments:string; directory:string; appId:string }
 type GroupTemplate = { id:string; name:string; items:GroupTemplateItem list }
 
 /// Launch recipes have their own settings key; workspace/session snapshots keep their meaning.
 module GroupTemplates =
+    let capture path hwnd =
+        let id =
+            if hwnd=IntPtr.Zero then null
+            elif WindowsAppsIcon.matches path then AppIcons.GetHostedAppId hwnd
+            else AppIcons.AppIdOfWindowProcess hwnd
+        let appId =
+            if not (String.IsNullOrEmpty id) && id.Contains("!") then id
+            else
+                match PackagedApp.Resolve(path,"") with
+                | null -> ""
+                | app -> app.Id
+        { target=path; arguments=""; directory=""; appId=appId }
+
+    let displayName (item:GroupTemplateItem) =
+        if WindowsAppsIcon.matches item.target then tr Strings.AppRules.windowsApps else
+        try
+            let name = IO.Path.GetFileName(item.target.TrimEnd('\\','/'))
+            if String.IsNullOrEmpty name then item.target
+            elif name.EndsWith(".exe",StringComparison.OrdinalIgnoreCase) then IO.Path.GetFileNameWithoutExtension name
+            else name
+        with _ -> item.target
+
     let private changedEvent = Event<string option>()
     let changed = changedEvent.Publish
     let read (root:JObject) =
@@ -24,7 +46,7 @@ module GroupTemplates =
                       items=items |> Seq.map(fun item ->
                           let item = item :?> JObject
                           { target=WorkspaceData.text item "target" ""; arguments=WorkspaceData.text item "arguments" ""
-                            directory=WorkspaceData.text item "directory" "" }) |> List.ofSeq }) |> List.ofSeq
+                            directory=WorkspaceData.text item "directory" ""; appId=WorkspaceData.text item "appId" "" }) |> List.ofSeq }) |> List.ofSeq
             | _ -> invalidOp (tr Strings.GroupTemplates.invalid)
         | _ -> invalidOp (tr Strings.Workspaces.unsupportedVersion)
 
@@ -33,7 +55,9 @@ module GroupTemplates =
         for template in templates do
             let items = JArray()
             for item in template.items do
-                items.Add(JObject(JProperty("target",item.target),JProperty("arguments",item.arguments),JProperty("directory",item.directory)))
+                let entry = JObject(JProperty("target",item.target),JProperty("arguments",item.arguments),JProperty("directory",item.directory))
+                if item.appId<>"" then entry.["appId"] <- JValue(item.appId)
+                items.Add entry
             array.Add(JObject(JProperty("id",template.id),JProperty("name",template.name),JProperty("items",items)))
         root.["groupTemplates"] <- JObject(JProperty("version",1),JProperty("items",array))
 
@@ -56,51 +80,26 @@ module GroupTemplates =
         not(String.IsNullOrWhiteSpace template.name) &&
         not(saved |> List.exists(fun other -> other.id<>template.id && String.Equals(other.name,template.name,StringComparison.CurrentCultureIgnoreCase))) &&
         not template.items.IsEmpty && template.items |> List.forall(fun item ->
-            (File.Exists item.target || Directory.Exists item.target) &&
+            (File.Exists item.target || Directory.Exists item.target || not (isNull (PackagedApp.Resolve(item.target,item.appId)))) &&
             (String.IsNullOrWhiteSpace item.directory || Directory.Exists item.directory))
 
-    let startInfo item =
-        let info = ProcessStartInfo(UseShellExecute=true)
-        if Directory.Exists item.target then
-            info.FileName <- Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows),"explorer.exe")
-            info.Arguments <- "/n,\""+item.target+"\""
-        else
-            info.FileName <- item.target
-            info.Arguments <- item.arguments
-            if String.IsNullOrWhiteSpace item.arguments then
-                match Path.GetFileName(item.target).ToLowerInvariant() with
-                | "brave.exe" | "chrome.exe" | "msedge.exe" | "chromium.exe" -> info.Arguments <- "--new-window"
-                | "firefox.exe" -> info.Arguments <- "-new-window about:blank"
-                | "explorer.exe" -> info.Arguments <- "/n"
-                | _ -> ()
-        info.WorkingDirectory <-
-            if not(String.IsNullOrWhiteSpace item.directory) then item.directory
-            elif Directory.Exists item.target then item.target
-            else Path.GetDirectoryName item.target
-        info
-
-    /// Only known launchers may hand off without document evidence.
-    let handoffTarget (associated:string -> string) (target:string) =
-        match Path.GetFileName(target).ToLowerInvariant() with
-        | "brave.exe" | "chrome.exe" | "msedge.exe" | "chromium.exe" | "firefox.exe" | "explorer.exe" -> Some(target,None)
-        | _ ->
-            let extension = Path.GetExtension target
-            if String.IsNullOrEmpty extension || extension.Equals(".exe",StringComparison.OrdinalIgnoreCase) then None
-            else
-                let app = associated extension
-                if String.IsNullOrWhiteSpace app then None else Some(app,Some(Path.GetFileName target))
-
-    let matchesHandoff wasOpen elapsed target (actualPath:string) (title:string) =
-        not wasOpen && elapsed <= TimeSpan.FromSeconds 3.0 &&
-        target |> Option.exists(fun (app,document:string option) ->
-            String.Equals(app,actualPath,StringComparison.OrdinalIgnoreCase) &&
-            document |> Option.forall(fun name ->
-                title.Split([|" - ";" — ";" – ";" • ";" | "|],StringSplitOptions.None)
-                |> Array.exists(fun part -> String.Equals(part.Trim().TrimStart('*'),name,StringComparison.OrdinalIgnoreCase))))
-
-    /// Never accept an old HWND or a merely same-named application's unrelated child.
-    let matches wasOpen expectedPid actualPid (expectedFolder:string option) (actualFolder:string option) =
-        not wasOpen &&
-        match expectedFolder with
-        | Some folder -> actualFolder |> Option.exists(fun value -> String.Equals(folder.TrimEnd('\\'),value.TrimEnd('\\'),StringComparison.OrdinalIgnoreCase))
-        | None -> expectedPid |> Option.exists(fun pid -> pid=actualPid)
+    /// Live groups and saved workspace groups share quick save and duplicate handling.
+    let saveNew preferredName items =
+        try
+            let existing = read Services.settings.root
+            let rec unique number =
+                let name =
+                    match preferredName with
+                    | Some title when number=1 -> title
+                    | Some title -> sprintf "%s (%d)" title number
+                    | None -> tr (Strings.GroupTemplates.defaultName (existing.Length+number))
+                if existing |> List.exists(fun entry -> String.Equals(entry.name,name,StringComparison.CurrentCultureIgnoreCase)) then
+                    unique (number+1)
+                else name
+            let name = unique 1
+            let template = {id=Guid.NewGuid().ToString("N");name=name;items=items}
+            if valid existing template then
+                update template
+                Notice.show name (tr (Strings.Notices.saved items.Length))
+            else Notice.error name (tr Strings.GroupTemplates.captureFailed)
+        with ex -> Notice.error (tr Strings.GroupTemplates.title) (tr (Strings.Notices.saveFailed ex.Message))

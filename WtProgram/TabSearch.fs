@@ -648,7 +648,7 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
     let list = new SettingsTreeList(columns,
                                     ShowHeader=false,ShowExpanders=false,ExpandOnDoubleClick=false,
                                     RowHeight=rowHeight,IconSize=TabSearchMetrics.iconSize,TabStop=false,KeepScrollRoom=true,
-                                    ScrollBarWidth=padding-1,
+                                    ScrollBarWidth=padding-1,ShowTruncatedNameTip=(scope<>GroupScope),
                                     BackColor=palette.surface,ForeColor=palette.text,
                                     // The look it opened with, as the rest of the box keeps: a theme
                                     // tried from its choices showed rows in the new theme on the old.

@@ -450,8 +450,9 @@ let main() =
     let recipeRoot = JObject.Parse("""{"workspaces":[{"name":"unchanged"}],"session":{"name":"session"}}""")
     let workspaceBefore = recipeRoot.["workspaces"].ToString()
     let sessionBefore = recipeRoot.["session"].ToString()
-    let item = { target=System.Reflection.Assembly.GetExecutingAssembly().Location;arguments="--example \"two words\"";directory=Path.GetTempPath() }
-    let recipe = {id="template-one";name="Project A";items=[item;{item with arguments="second"}]}
+    let image = System.Reflection.Assembly.GetExecutingAssembly().Location
+    let item = {WindowLaunch.item image with arguments="--example \"two words\"";directory=Path.GetTempPath()}
+    let recipe = {id="template-one";name="Project A";items=[item;{item with arguments="second";appId="Example_1234567890123!Editor"}]}
     GroupTemplates.write recipeRoot [recipe]
     check (GroupTemplates.read recipeRoot=[recipe]) "Template round-trip lost order, targets or arguments"
     check (GroupTemplates.read (SettingsCatalog.resetRoot recipeRoot false false)=[recipe]) "Default reset discarded group templates"
@@ -462,32 +463,67 @@ let main() =
     check (not(GroupTemplates.valid [recipe] {recipe with id="other";name="project a"})) "Duplicate template names were accepted"
     check (not(GroupTemplates.valid [] {recipe with items=[]})) "An empty template was accepted"
     check (not(GroupTemplates.valid [] {recipe with items=[{item with target="missing-template-target.exe"}]})) "A missing launch target was accepted"
-    let start = GroupTemplates.startInfo item
+    check (isNull (PackagedApp.Resolve(@"C:\Apps\WindowsTerminal.exe",""))) "A loose executable was redirected by name"
+    // Hosts without Terminal still exercise legacy settings and ordinary executables.
+    let family = "Microsoft.WindowsTerminal_8wekyb3d8bbwe"
+    let alias = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Microsoft","WindowsApps",family,"wt.exe")
+    if File.Exists alias then
+        let legacy = @"C:\Program Files\WindowsApps\Microsoft.WindowsTerminal_1.0.0.0_x64__8wekyb3d8bbwe\WindowsTerminal.exe"
+        let app = PackagedApp.Resolve(legacy,"")
+        check (not (isNull app) && app.Id=family+"!App" && app.Alias=alias && File.Exists app.Executable)
+            "An old package path did not resolve to its registered launch alias and current window image"
+        let captured = GroupTemplates.capture app.Executable IntPtr.Zero
+        check (captured.appId=app.Id && captured.target=app.Executable && (PackagedApp.Resolve("",captured.appId)).Alias=alias)
+            "Package capture lost the stable app ID or the actual image path"
+        let info = WindowLaunch.aliasInfo app {captured with arguments=item.arguments;directory=item.directory}
+        check (info.FileName=alias && info.WorkingDirectory=item.directory && info.Arguments=item.arguments)
+            "Alias launch lost its arguments or working directory"
+        check (isNull (PackagedApp.Resolve(Path.Combine(Path.GetDirectoryName legacy,"Other.exe"),"")))
+            "A package helper executable launched an unrelated app"
+    let start = WindowLaunch.startInfo item
     check (start.FileName=item.target && start.Arguments=item.arguments && start.WorkingDirectory=item.directory) "Launch recipe ignored explicit parameters"
-    let folderStart = GroupTemplates.startInfo {item with target=Path.GetTempPath()}
+    let folderStart = WindowLaunch.startInfo {item with target=Path.GetTempPath()}
     check (Path.GetFileName(folderStart.FileName)="explorer.exe" && folderStart.Arguments.Contains(Path.GetTempPath())) "Folder recipe did not open its saved folder"
-    check (not(GroupTemplates.matches true (Some 10) 10 None None)) "A pre-existing window could be claimed"
-    check (not(GroupTemplates.matches false (Some 10) 11 None None)) "An unrelated process could be claimed"
-    check (not(GroupTemplates.matches false None 11 None None)) "An unknown launch claimed a window"
-    check (GroupTemplates.matches false (Some 10) 10 None None) "A newly launched process was not matched"
-    check (GroupTemplates.matches false None 11 (Some @"C:\Project") (Some @"c:\project\")) "An exact Explorer folder did not match"
-    check (not(GroupTemplates.matches false (Some 10) 10 (Some @"C:\Project") (Some @"C:\Other"))) "Explorer matched by process instead of folder"
-    let browser = GroupTemplates.handoffTarget (fun _ -> null) @"C:\Apps\brave.exe"
-    let handoff old seconds app = GroupTemplates.matchesHandoff old (TimeSpan.FromSeconds seconds) browser app ""
+    check (not(WindowLaunch.matches true (Some 10) 10 None None)) "A pre-existing window could be claimed"
+    check (not(WindowLaunch.matches false (Some 10) 11 None None)) "An unrelated process could be claimed"
+    check (not(WindowLaunch.matches false None 11 None None)) "An unknown launch claimed a window"
+    check (WindowLaunch.matches false (Some 10) 10 None None) "A newly launched process was not matched"
+    check (WindowLaunch.matches false None 11 (Some @"C:\Project") (Some @"c:\project\")) "An exact Explorer folder did not match"
+    check (not(WindowLaunch.matches false (Some 10) 10 (Some @"C:\Project") (Some @"C:\Other"))) "Explorer matched by process instead of folder"
+    let browser = WindowLaunch.handoffTarget (fun _ -> null) @"C:\Apps\brave.exe"
+    let handoff old seconds app = WindowLaunch.matchesHandoff old false (TimeSpan.FromSeconds seconds) browser app ""
     check (handoff false 1.0 @"c:\apps\Brave.exe") "A resident application's new window was not matched"
     check (not(handoff true 1.0 @"C:\Apps\brave.exe")) "Handoff stole a pre-existing window"
     check (not(handoff false 1.0 @"C:\Other\brave.exe")) "Handoff matched only an executable name"
     check (not(handoff false 4.0 @"C:\Apps\brave.exe")) "Handoff took a later manual window"
-    check ((GroupTemplates.handoffTarget (fun _ -> null) @"C:\Apps\other.exe").IsNone) "An unknown executable accepted a handoff"
-    let document = GroupTemplates.handoffTarget (fun _ -> @"C:\Apps\editor.exe") @"C:\My Notes.txt"
-    let accepts = GroupTemplates.matchesHandoff false TimeSpan.Zero document
+    let residentApp = WindowLaunch.handoffTarget (fun _ -> null) @"C:\Apps\CustomEditor.EXE"
+    let resident old seconds app = WindowLaunch.matchesHandoff old true (TimeSpan.FromSeconds seconds) residentApp app ""
+    check (resident false 1.0 @"c:\apps\customeditor.exe") "A live launcher prevented matching a resident application's window"
+    check (not(resident true 1.0 @"C:\Apps\CustomEditor.exe") && not(resident false 1.0 @"C:\Other\CustomEditor.exe") &&
+           not(resident false 4.0 @"C:\Apps\CustomEditor.exe")) "A resident app matched an old, unrelated or late window"
+    let document = WindowLaunch.handoffTarget (fun _ -> @"C:\Apps\editor.exe") @"C:\My Notes.txt"
+    let mutable started = Some(DateTime(2026,1,1))
+    let residents = WindowLaunch.Residents(fun _ -> started)
+    let editor = @"c:\apps\customeditor.exe"
+    residents.Remember(residentApp,10,editor)
+    check (residents.HasApp residentApp && residents.Matches(residentApp,10,lazy editor))
+        "The chooser's process could not supply a later window"
+    check (not (residents.Matches(residentApp,11,lazy editor)) &&
+           not (residents.Matches(residentApp,10,lazy @"C:\Other\CustomEditor.exe")) &&
+           not (residents.Matches(Some(editor,Some "Notes.txt"),10,lazy editor)))
+        "A different process, executable or document inherited chooser matching"
+    started <- Some(DateTime(2026,1,2))
+    check (not (residents.Matches(residentApp,10,lazy editor))) "A reused process ID matched a previous launch"
+    started <- None
+    check (not (residents.Matches(residentApp,10,lazy editor))) "An unverified process matched a previous launch"
+    let accepts = WindowLaunch.matchesHandoff false false TimeSpan.Zero document
     check (accepts @"C:\Apps\editor.exe" "My Notes.txt - Editor" && not(accepts @"C:\Apps\editor.exe" "Other.txt - Editor") &&
            not(accepts @"C:\Apps\editor.exe" "Old My Notes.txt - Editor") &&
            not(accepts @"C:\Other.exe" "My Notes.txt")) "File handoff ignored the associated executable or document title"
     for app,arg in ["brave.exe","--new-window";"chrome.exe","--new-window";"msedge.exe","--new-window";"firefox.exe","-new-window about:blank";"explorer.exe","/n"] do
-        let launch = GroupTemplates.startInfo {item with target=Path.Combine(Path.GetTempPath(),app);arguments=""}
+        let launch = WindowLaunch.startInfo {item with target=Path.Combine(Path.GetTempPath(),app);arguments=""}
         check (launch.Arguments=arg) ("Template did not request a new window for "+app)
-        check ((GroupTemplates.startInfo {item with target=launch.FileName;arguments="explicit"}).Arguments="explicit") "Default window arguments replaced explicit arguments"
+        check ((WindowLaunch.startInfo {item with target=launch.FileName;arguments="explicit"}).Arguments="explicit") "Default window arguments replaced explicit arguments"
     (recipeRoot.["groupTemplates"] :?> JObject).["version"] <- JValue(99)
     let future = recipeRoot.ToString()
     check (try GroupTemplates.read recipeRoot |> ignore; false with _ -> true) "A future template format was silently accepted"

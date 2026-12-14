@@ -235,6 +235,9 @@ namespace Bemo
                     return null;
                 return FromDibSection(handle);
             }
+            // Shell maps a stale package path or removed app to a managed exception.
+            catch (System.IO.IOException) { return null; }
+            catch (UnauthorizedAccessException) { return null; }
             catch (COMException) { return null; }
             catch (ArgumentException) { return null; }
             finally

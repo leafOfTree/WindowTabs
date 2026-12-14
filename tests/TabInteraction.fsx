@@ -377,6 +377,10 @@ let main() =
                    && ThemedContextMenu.placement area size (Point(950,100)) (Rectangle(900,0,100,800))=Point(700,100)
                    && ThemedContextMenu.placement area size (Point(950,700)) (Rectangle(900,0,100,800))=Point(700,100))
                   "A tab menu with no room at the pointer covered the strip's tabs or lost the pointer"
+            let wideRow = Rectangle(300,375,650,30)
+            check (ThemedContextMenu.placement area size (Point(700,390)) wideRow=Point(700,200)
+                   && ThemedContextMenu.placement area size (Point(900,390)) wideRow=Point(650,200))
+                  "A tall menu jumped to the far side of the tab row instead of staying by the click"
             use dismissed = new ThemedContextMenu(List2([command [] None "Cancel test"]),ignore)
             dismissed.Show(Point(40,40))
             Application.DoEvents()

@@ -98,6 +98,24 @@ HWNDs. No periodic desktop polling was added. Uncloaking is watched because Chro
 browsers cloak a new window themselves for a moment as it starts: looked at then, the
 window is hidden and not grouped, and nothing else says when it is shown.
 
+## Grouping priority
+
+On the main STA, `GroupingPolicy.choose` selects the first applicable source.
+A drop takes precedence over a pending template, new tab or command-line launch.
+Next come the window's restart token, a remembered application and title, a
+grouping rule, automatic grouping by app, and finally an independent group.
+Each lookup runs only when needed because matching a launch consumes a request.
+A saved placement or rule can win even if its group still needs to be created.
+
+A deliberate drop marks the destination as manual, including a same-app drop.
+Manual and remembered groups are protected from automatic additions, rule
+edits, delayed title matching, desktop reconciliation and automatic merging.
+The manual flag survives taskbar rebuilds. A template cannot reclaim a window
+the user moved into another manual group. Explicit placement, including new
+tabs and workspace restoration, can still change membership. Ungroup removes
+the manual record and detaches each open member into a separate group. Existing
+rules still apply to future windows.
+
 ## Virtual desktops
 
 Discovery's grouping decisions use `VirtualDesktop.groupingDesktopId` and
@@ -462,9 +480,11 @@ programs to start into one group. A start that finds a copy running sends its ar
 over a named pipe (`CommandPipe`, per sign-in session; `CommandServer` listens in the running
 copy and answers on the main thread) and prints the reply to the console it was started from
 (`ConsoleOutput`); without a running copy it starts one, which does the request once its first
-scan is over, a workspace asked for taking the session restore's place. Programs started
-together are matched by executable name for a minute: the first window to appear makes a group
-by hand (`tryLaunched`, ahead of the remembered groups and the rules) and the rest join it.
+scan is over, a workspace asked for taking the session restore's place. A command-line group
+gets a minute to match its windows. A bare executable name supplied to `--group`
+can match by file name during the three-second handoff period. Explicit paths
+still require a full path match for handoffs. The first match creates a manual group. Its final
+tab order follows the command line.
 
 With nothing typed the list keeps that group order. Once a query is typed the
 matches are listed best first, without group separators, and the first one is the
@@ -524,7 +544,11 @@ missing ones. The Workspaces page and command palette share the default-on
 `workspaceLaunchMissing` setting. With it off, the result dialog still offers
 the manual launch action. The first request starts each eligible app once.
 Only apps that supplied a window get additional requests for remaining windows.
-Startup session restoration continues to use its own mode.
+Startup session restoration continues to use its own mode. Both use the main STA's
+`WindowLaunchTracker` for missing apps. A single launch can supply multiple windows.
+The batch collects them for 1.5 seconds after the last arrival once all launches
+have responded, with a 20-second deadline. Only handles collected by that batch
+are candidates for its retry. The initial restore still searches existing windows.
 
 The settings page and command handlers share one manual restore on the main
 STA. It starts before the command's delayed scan and stays active through both
@@ -534,10 +558,12 @@ automatic grouping leaves it intact. Transfers use `addAfterDetaching`. The
 destination waits for staged transfers and pending adds to finish before it
 applies the saved tab order and split on its own STA. Each retry rebuilds the
 order from the saved indices of both earlier and newly restored windows.
-Before displaying a result, the main thread requests each destination's strip
-membership after pending transfers and split layouts have been applied. A
-missing tab, retired destination or unanswered request after five seconds is
-reported as a failure. Restored independent windows must be outside all groups.
+While transfers are pending the main thread asynchronously samples each
+destination's actual tabs, then requests a final snapshot after its queued
+layout. Confirmation stops after five seconds without membership growth or
+twenty seconds overall. Only live windows confirmed on a live destination's
+strip and still in its desktop snapshot count, so a stalled transfer does not
+invalidate an entire group. Independent windows must be outside all groups.
 
 Group templates are launch recipes under a separate `groupTemplates` settings
 object (schema 1). They do not change workspace snapshots or session restoration.
@@ -546,15 +572,33 @@ and working directories. Saving captures only the current group. Explorer's
 active file-system folder is queried off the main STA, with a bounded wait before
 capture falls back to the application's path. Saving assigns a unique numbered
 name immediately. Double-clicking the saved template opens the editor for
-renaming, changing targets and supplying launch arguments.
+renaming, adding or removing targets and supplying launch arguments.
 
-Template actions use posted `IProgram` adapters. The main STA owns one active
-launch and its timer. Items start serially; the launched process handle identifies
-new application windows. Folder launches additionally require the exact Explorer
+Packaged apps retain their image path and an optional registered application
+ID (`appId`). Older recipes can resolve a versioned WindowsApps path by
+package family and an unambiguous package-relative executable in the current
+manifest. A unique package-scoped execution alias preserves arguments and
+working directory. Without an alias, activation by application ID accepts
+arguments only, so an explicit working directory produces a diagnostic.
+Discovery matches the current executable or application ID, not the alias.
+An unidentified shared host still cannot stand in for a specific application.
+
+Template actions use posted `IProgram` adapters. Templates, new tabs, command-line
+groups and workspace launches share a main-STA tracker and a single timer for
+window discovery and attachment checks. New tabs keep the requesting group and
+anchor. `GroupPlacement` transfers windows and reads confirmed membership on
+the destination STA after pending adds. Each template launch
+issues all launch requests in recipe order without waiting for a timer tick
+or an earlier window. Every open starts a separate run, even if the
+same template is still launching.
+Each new HWND can satisfy only one launch. Direct process matches take priority
+over handoffs. A hidden `PseudoConsoleWindow` links a live console client PID
+to its specific terminal owner HWND. The pre-launch snapshot excludes existing
+terminal windows even when they host a new console tab. Folder launches require the exact Explorer
 folder. A snapshot of existing top-level HWNDs excludes windows that predate each
-launch. For three seconds after launch, when the child has exited or the shell
-returned no process, known browsers and Explorer may hand off to a new window
-of the exact executable. A document handoff requires the associated executable
+launch. For three seconds after launch, any executable can hand off to a new
+window with the same executable path, even if the launched process stays alive.
+A document handoff requires an exited or absent launcher, the associated executable
 and a title containing the file name. Browsers
 and Explorer request new windows by default; explicit arguments remain unchanged.
 No app-name or title fallback takes an existing window. An application that
@@ -562,14 +606,27 @@ reuses an old window or opens only an internal tab may time out instead of being
 grouped. Shell folder queries retry while a new
 window is still initializing.
 
+While a template is still waiting for windows, a chooser can close after it
+has already joined the group. A destroyed executable window frees its slot
+again. If no other member remains, the next match creates a fresh group.
+Moving a live window never frees its slot. After the three-second handoff
+period a template stops waiting for an executable if its launcher has exited,
+a pre-existing window of that exact executable is still open and no window
+has matched that app in this run. Other slots normally wait twenty seconds.
+Only a slot whose window disappeared can wait up to one minute from launch
+for a replacement from a verified process. No user input is tracked. Beyond
+the short path-only handoff, a resident process must match the recorded
+executable path, PID and process start time. The tracker cannot distinguish
+another new window opened by hand in that same process during this interval.
+Completed templates stop tracking immediately.
+
 Discovery can assign a verified new window directly to the template group.
 Windows discovered before verification transfer through `addAfterDetaching`,
 waiting for their previous group to finish cleanup. A group-STA acknowledgement
-confirms membership before the next item starts. The final order follows the
-recipe. Failures keep successful items; reopening retries only missing items in
-the same group. A completed template activates its existing group during this
-application run. This association is not persisted across application restarts.
-Launch timers and process handles are released on completion or application exit.
+confirms each attachment independently. The final order follows the
+recipe. Failures leave successful items in their group. The next open always
+launches the entire recipe in a fresh group. Confirmed template items keep
+their process handles until the run finishes or the tracker is disposed.
 
 ## Settings and diagnostics
 
@@ -617,8 +674,10 @@ default in the header. Empty group roots persist independently of their applicat
 Changing an enabled mapping uses the established app regroup path; disabling or
 deleting one leaves legacy automatic grouping off until the user enables it.
 The editor posts `regroupApplications` to the main STA. It enables the affected
-apps once and removes their old membership; removal notifications rediscover them
-only after native cleanup. It never toggles tabs off around an asynchronous refresh.
+apps once and removes only eligible automatic or rule memberships. Enabling
+automatic grouping uses the same path. A tab rename rechecks only that window
+and moves it only if its rule target changed. Removal notifications rediscover
+windows after native cleanup without toggling tabs off during the refresh.
 `StartupGrouping` exercises both startup and the actual editor/service boundary on
 a hidden desktop, with isolated settings and explicit fixture HWNDs.
 Dragging does not create rules.

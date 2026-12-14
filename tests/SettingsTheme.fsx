@@ -1996,11 +1996,11 @@ let main() =
         let templates = workspaces.templateList
         check (not workspaces.openTemplateButton.Enabled && not templates.ExpandOnDoubleClick && not workspaces.list.ExpandOnDoubleClick)
               "Templates must require selection to open and both lists must activate for editing"
-        let recipe = { id="test-template"; name="Development"; items=[{target = @"C:\Apps\Editor.exe";arguments="";directory=""}] }
+        let recipe = { id="test-template"; name="Development"; items=[WindowLaunch.item @"C:\Apps\Editor.exe"] }
         GroupTemplates.update recipe
         Application.DoEvents()
         check (workspaces.openTemplateButton.Enabled && templates.SelectedItem.Text=recipe.name &&
-               templates.SelectedItem.Values.[1]="Editor.exe" && not workspaces.restoreButton.Enabled)
+               templates.SelectedItem.Values.[1]="Editor" && not workspaces.restoreButton.Enabled)
               "Saving a template did not select it independently of the workspace tree"
         let label text = controls workspace.control |> Seq.find(fun control -> control :? Label && control.Text=text)
         let toPage (control:Control) = workspace.control.PointToClient(control.Parent.PointToScreen(control.Location))
@@ -2049,7 +2049,7 @@ let main() =
         GroupTemplates.update { recipe with name="Revised" }
         check (templates.SelectedItem.Text="Revised") "Editing a template left stale data on the page"
         GroupTemplates.delete recipe.id
-        check (templates.Roots.Count=0 && templates.ShowHeader && templates.EmptyText="") "Empty templates should show only the column headers"
+        check (templates.Roots.Count=0 && not templates.ShowHeader && templates.EmptyText="") "The empty template list should stay blank"
         check (isNull templates.SelectedItem && not workspaces.openTemplateButton.Enabled) "Deleted template still available to open"
         // This layout fixture supplies its own ungrouped row and has no running program to enumerate.
         api.setValue(SettingsCatalog.toggleKey "workspace-include-independent",box false)
@@ -2063,10 +2063,46 @@ let main() =
         let latest = List.last workspaces.wm.workspaces.list
         let ungrouped = WorkspaceGroup(independent=true)
         ungrouped.addWindow(WorkspaceWindow(name="Editor",title="Document",processPath="",matchType=WorkspaceWindowTitleMatchType.ExactMatch,zorder=0))
+        let savedGroup = WorkspaceGroup(name="Development")
+        let paths = [Application.ExecutablePath;typeof<Settings>.Assembly.Location;Application.ExecutablePath]
+        for path in paths do
+            savedGroup.addWindow(WorkspaceWindow(name=Path.GetFileName path,title="Not an argument",processPath=path,
+                                                matchType=WorkspaceWindowTitleMatchType.ExactMatch,zorder=0))
+        latest.addGroup(savedGroup)
         latest.addGroup(ungrouped)
         workspaces.onWorkspaceAdded(latest)
         let folder = tree.SelectedItem.Children |> Seq.find(fun row -> row.Text=tr Strings.Workspaces.independentWindows)
         check (folder.Expanded && folder.Children.Count=1) "Ungrouped windows did not expand with the new workspace"
+        let groupRow = tree.SelectedItem.Children |> Seq.find(fun row -> row.Tag=box savedGroup)
+        check (groupRow.Actions=Some [SaveTemplateGlyph;LaunchGroupGlyph;EditGlyph;DeleteGlyph] &&
+               not groupRow.AlwaysShowActions && folder.Actions=Some [] && tree.SelectedItem.Actions=None &&
+               groupRow.Children.[0].Actions=None && tree.RowActions=[EditGlyph;DeleteGlyph])
+              "Launch actions should appear only on hovered saved groups"
+        let clickGroupAction index =
+            let bounds = tree.RowBounds(groupRow).Value
+            let x = bounds.Right-Dpi.scale 8-(3-index)*(Dpi.scale 24+Dpi.scale 2)-Dpi.scale 24/2
+            let y = bounds.Top+bounds.Height/2
+            let send methodName button =
+                typeof<Control>.GetMethod(methodName,Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic)
+                    .Invoke(tree,[|box(MouseEventArgs(button,1,x,y,0))|]) |> ignore
+            send "OnMouseMove" MouseButtons.None
+            send "OnMouseDown" MouseButtons.Left
+        Notice.install(fun _ _ _ -> ())
+        let launches = ResizeArray<GroupTemplateItem>()
+        do
+            use tracker = new WindowLaunchTracker(start=(fun item -> launches.Add item; null))
+            Services.registerLocal tracker
+            clickGroupAction 1
+            check (List.ofSeq launches=List.map WindowLaunch.item paths && (GroupTemplates.list()).IsEmpty)
+                  "Launch group changed the template list or lost the original tab order"
+        clickGroupAction 0
+        clickGroupAction 0
+        let savedTemplates = GroupTemplates.list()
+        check (savedTemplates.Length=2 && savedTemplates.[0].name<>savedTemplates.[1].name &&
+               savedTemplates |> List.forall(fun entry -> entry.items=List.ofSeq launches))
+              "Saving the workspace group overwrote a template or lost repeated applications"
+        for entry in savedTemplates do GroupTemplates.delete entry.id
+        latest.removeGroup(savedGroup)
         latest.removeGroup(ungrouped)
         // #82: a workspace saved by shortcut, through a model of its own, shows on the open page,
         // so the page's next save keeps it.

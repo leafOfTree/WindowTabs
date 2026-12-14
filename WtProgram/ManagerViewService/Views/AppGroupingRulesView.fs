@@ -111,13 +111,23 @@ module ApplicationNames =
         attributes.SetColorMatrix(matrix)
         g.DrawImage(source,Rectangle(0,0,source.Width,source.Height),0,0,source.Width,source.Height,GraphicsUnit.Pixel,attributes)
         result :> Image
+    let targetIcon path size : Image option =
+        if isWindowsApps path then Some(WindowsAppsIcon.image size :> Image)
+        else SettingsUi.programIcon path size |> Option.ofObj |> Option.map(fun image -> image :> Image)
+
+    let templateIcon (item:GroupTemplateItem) size =
+        if item.appId="" then targetIcon item.target size else
+        AppIcons.GetAppIcon(item.appId,size) |> Option.ofObj |> Option.map(fun image -> image :> Image)
+        |> Option.orElseWith(fun () -> targetIcon item.target size)
+
     /// Always an image, so lists of apps line up.
     let icon path (window:Window option) : Image =
         appIcon path window |> Option.defaultWith(fun () -> glyphIcon WindowGlyph)
 
 /// The apps that can join a group, in a drop-down that opens from the "+" after a group's apps:
 /// the running ones, then Browse… for one that is not running.
-type GroupingApplicationMenu() as this =
+type GroupingApplicationMenu(?allowFilesAndFolders:bool) as this =
+    let allowFilesAndFolders = defaultArg allowFilesAndFolders false
     /// Holds the hidden drop-down control; set once the page is built.
     let mutable owner : Control = null
     let mutable paths : string[] = [||]
@@ -203,10 +213,17 @@ type GroupingApplicationMenu() as this =
     member this.Open(anchor:Rectangle, excluded:string list) =
         retire()
         shown <- paths |> Array.filter(fun path -> not (excluded |> List.exists(AppIdentity.same path)))
-        // Browse… has a folder, so its words line up with the apps' names.
-        let folder = ApplicationNames.glyphIcon GroupGlyph
-        icons <- Array.append (shown |> Array.map this.Icon) [|folder|]
-        let next = SettingsUi.choice (Array.append (shown |> Array.map ApplicationNames.label) [|tr Strings.AppRules.browseApplication|])
+        let stock id fallback =
+            use icon = AppIcons.GetStockIcon(uint32 id)
+            if isNull icon then ApplicationNames.glyphIcon fallback else ImgHelper.imgFromIcon icon
+        let browse,browseIcons =
+            if allowFilesAndFolders then
+                [|tr Strings.AppRules.browseApplication;tr Strings.GroupTemplates.addFolder|],
+                [|stock SHSTOCKICONID.SIID_DOCNOASSOC WindowGlyph;stock SHSTOCKICONID.SIID_FOLDER GroupGlyph|]
+            else [|tr Strings.AppRules.browseApplication|],[|ApplicationNames.glyphIcon GroupGlyph|]
+        icons <- Array.append (shown |> Array.map this.Icon) browseIcons
+        let next = SettingsUi.choice (Array.append (shown |> Array.map ApplicationNames.label) browse)
+        if allowFilesAndFolders then next.SeparatorsBefore <- [shown.Length+1]
         next.ItemImages <- icons
         next.AccessibleName <- tr Strings.AppRules.chooseApplication
         // Many apps running: a box over them narrows the list as one types, and tighter rows keep
@@ -220,6 +237,12 @@ type GroupingApplicationMenu() as this =
         next.SelectedIndexChanged.Add(fun _ ->
             let index = next.SelectedIndex
             if index>=0 && index<shown.Length then picked.Trigger(shown.[index])
+            elif allowFilesAndFolders && index=shown.Length+1 then
+                SettingsUi.chooseFolder (owner.FindForm()) (tr Strings.GroupTemplates.chooseDirectory) ""
+                |> Option.iter picked.Trigger
+            elif allowFilesAndFolders && index=shown.Length then
+                use dialog = SettingsUi.programFileDialog None
+                if dialog.ShowDialog(owner.FindForm())=DialogResult.OK then picked.Trigger(dialog.FileName)
             elif index=shown.Length then
                 use dialog = new OpenFileDialog(Title=tr Strings.AppRules.application,
                                                Filter=Localization.plain Strings.AppRules.applicationFiles,CheckFileExists=true)

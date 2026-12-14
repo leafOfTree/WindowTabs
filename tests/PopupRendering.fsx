@@ -164,6 +164,28 @@ let main() =
         pumpFor 600L
         check (notice.Visible && notice.Opacity=1.0 && notice.staysFor=None) "A new notice did not come in in place of the old one"
         check (notice.Size=fixedSize) (sprintf "A long notice changed the notice's size: %A" notice.Size)
+        let progressBounds = notice.Bounds
+        notice.show(String.replicate 4 "A long title ","Opening 2 of 3",Progress)
+        pumpFor 70L
+        check (notice.Visible && notice.Bounds=progressBounds && notice.Opacity=1.0)
+              "Progress updates slid the existing notice away"
+        notice.show(String.replicate 4 "A long title ","One item failed",Warning,[Entry("Editor","Window closed")])
+        check (notice.Visible && notice.Opacity=1.0 && notice.staysFor=Some 30000 &&
+               notice.Bottom=progressBounds.Bottom && notice.Height>progressBounds.Height)
+              "The result did not replace progress in place with its failure details"
+        let progress = "Opening 1 of 2"
+        notice.show("Template",progress,Progress)
+        notice.dismissProgress progress
+        check (notice.Visible && notice.staysFor=Some 30000 && notice.waitingTitles.IsEmpty)
+              "Completing a queued launch lost the warning or left stale progress"
+        notice.hideNow()
+        notice.show("Template",progress,Progress)
+        notice.dismissProgress (String(progress.ToCharArray()))
+        pumpFor 400L
+        check notice.Visible "Another launch dismissed identical progress"
+        notice.dismissProgress progress
+        pumpFor 400L
+        check (not notice.Visible) "Progress remained visible after a successful launch"
         // How long each kind stays: an error until it is closed, as work in progress until replaced.
         // A confirmation is read at a glance, so it stays briefly; what lists windows stays to be read.
         for kind,stays in [Info,Some 3000;Reminder,Some 8000;Warning,Some 30000;Error,None;Progress,None] do

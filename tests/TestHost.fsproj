@@ -7,6 +7,9 @@
        uses TestInit.run so popup menus execute inside Application.Run. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
+    <!-- This suite relaunches itself through the real Shell launchers. Those children
+         do not inherit the runner's CREATE_NO_WINDOW flag. -->
+    <OutputType Condition="'$(TestName)' == 'StartupGrouping'">WinExe</OutputType>
     <TargetFramework>net48</TargetFramework>
     <PlatformTarget>x86</PlatformTarget>
     <AssemblyName>$(TestName)</AssemblyName>

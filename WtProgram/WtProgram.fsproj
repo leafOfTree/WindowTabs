@@ -129,6 +129,9 @@
     <Compile Include="GroupEditorApply.fs" />
     <Compile Include="Workspace\WorkspaceData.fs" />
     <Compile Include="Workspace\GroupTemplates.fs" />
+    <Compile Include="Workspace\WindowLaunch.fs" />
+    <Compile Include="Workspace\GroupPlacement.fs" />
+    <Compile Include="Workspace\WindowLaunchTracker.fs" />
     <Compile Include="Workspace\WorkspaceModel.fs" />
     <Compile Include="Commands.fs" />
     <Compile Include="CommandLine.fs" />

@@ -245,6 +245,7 @@ type IProgram =
     abstract member switchGroupWindows : IntPtr -> unit
     abstract member toggleSearch : PaletteScope option -> unit
     /// Template actions are posted to the main STA, which owns launch tracking and settings.
+    /// A zero handle opens the group picker instead of saving a specific window's group.
     abstract member saveGroupTemplate : IntPtr -> unit
     abstract member openGroupTemplate : string -> unit
     abstract member editGroupTemplate : string -> unit

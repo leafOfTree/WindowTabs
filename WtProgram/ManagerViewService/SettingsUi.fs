@@ -20,6 +20,12 @@ module SettingsUi =
                 if IO.Directory.Exists(folder) then Some folder else None
         with :? ArgumentException | :? NotSupportedException | :? IO.IOException -> None
 
+    let chooseFolder (owner:Form) title initial =
+        try FolderPicker.Choose(owner.Handle,title,initial) |> Option.ofObj
+        with ex ->
+            MessageBox.Show(owner,ex.Message,title,MessageBoxButtons.OK,MessageBoxIcon.Error) |> ignore
+            None
+
     let programFileDialog editingTarget =
         let desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory)
         let personal = Environment.GetFolderPath(Environment.SpecialFolder.Programs)
@@ -230,6 +236,14 @@ module SettingsUi =
         combo.FitToItems()
         combo
 
+    /// The caller owns the bitmap. Avoid Shell lookups on UNC paths.
+    let programIcon (path:string) size =
+        let localFile = path.Length>=3 && Char.IsLetter(path.[0]) && path.[1]=':' &&
+                        (path.[2]='\\' || path.[2]='/')
+        if localFile || path.StartsWith(@"shell:AppsFolder\",StringComparison.OrdinalIgnoreCase) then
+            AppIcons.GetFileIcon(path,size)
+        else null
+
     /// Keep Shell bitmaps with the control that paints them, including misses for unavailable apps.
     let programIconRenderer (owner:Control) =
         let icons = Collections.Generic.Dictionary<string * int,Bitmap>()
@@ -244,12 +258,7 @@ module SettingsUi =
                 match icons.TryGetValue key with
                 | true,bitmap -> bitmap
                 | _ ->
-                    let localFile = path.Length>=3 && Char.IsLetter(path.[0]) && path.[1]=':' &&
-                                    (path.[2]='\\' || path.[2]='/')
-                    let bitmap =
-                        if localFile || path.StartsWith(@"shell:AppsFolder\",StringComparison.OrdinalIgnoreCase) then
-                            AppIcons.GetFileIcon(path,bounds.Width)
-                        else null
+                    let bitmap = programIcon path bounds.Width
                     icons.[key] <- bitmap
                     bitmap
             if isNull image then

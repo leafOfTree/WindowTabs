@@ -548,7 +548,10 @@ type ThemedContextMenu(items:List2<ContextMenuItem>,closed:unit -> unit,?ownsFor
             let alongY = turned point.Y size.Height area.Top area.Bottom
             let below,above = Point(alongX,avoid.Bottom),Point(alongX,avoid.Top-size.Height)
             let left,right = Point(avoid.Left-size.Width,alongY),Point(avoid.Right,alongY)
-            let order = if avoid.Width>=avoid.Height then [below;above;left;right] else [Point(alongX,alongY);left;right]
+            // A tall menu may have to overlap the row. Keep its edge at the
+            // pointer instead of jumping to the far end of a wide strip.
+            let beside = Point(alongX,max area.Top (min point.Y (area.Bottom-size.Height)))
+            let order = if avoid.Width>=avoid.Height then [below;above;beside] else [Point(alongX,alongY);left;right]
             order |> List.tryFind fits |> Option.defaultValue point
     /// WinForms' per-thread menu state and the window it owns menus by; None if it ever changes.
     static member private menuFilter() =

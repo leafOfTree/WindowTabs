@@ -185,6 +185,13 @@ type NoticeWindow() =
             hide.Interval <- milliseconds
             hide.Start()
         | stays -> DebugLog.writef "Notice not counting down: %s, stays %A, under the pointer %b" title stays hovered
+    /// Concurrent launches can have identical captions. Retire only this progress instance.
+    member this.dismissProgress(message:string) =
+        let matches value noticeKind = noticeKind=Progress && obj.ReferenceEquals(value,message)
+        let keep (_,value,noticeKind,_) = not (matches value noticeKind)
+        waiting <- List.filter keep waiting
+        replacement <- Option.filter keep replacement
+        if this.Visible && not leaving && matches text kind then this.leave()
     /// Gone at once.
     member this.hideNow() =
         waiting <- []
@@ -355,6 +362,9 @@ type NoticeWindow() =
     /// Shows it now: in place of the notice on screen, which slides out for it first.
     member private this.display(heading:string, message:string, noticeKind:NoticeKind, lines:NoticeDetail list) =
         if replacement.IsSome then replacement <- Some(heading,message,noticeKind,lines)
+        elif this.Visible && not leaving && kind=Progress && heading=title then
+            // Update progress and its final result in the same visible notice.
+            this.present(heading,message,noticeKind,lines)
         elif this.Visible && not leaving && not animation.Enabled && this.animates then
             replacement <- Some(heading,message,noticeKind,lines)
             hide.Stop()
@@ -577,4 +587,9 @@ module Notice =
     let error title message = post Error title message
     /// Work in progress; stays until the next notice.
     let hold title message = post Progress title message
+    let dismissProgress message =
+        let dismiss() = attempt (fun () -> window |> Option.iter(fun value -> if not value.IsDisposed then value.dismissProgress message))
+        match home with
+        | Some dispatcher when not dispatcher.CheckAccess -> dispatcher.Post dismiss
+        | _ -> dismiss()
     let hideNow() = attempt (fun () -> window |> Option.iter(fun value -> if not value.IsDisposed then value.hideNow()))

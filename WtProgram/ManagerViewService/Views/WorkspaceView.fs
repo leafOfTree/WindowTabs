@@ -257,7 +257,16 @@ type WorkspaceView() as this =
                 for group in row.Children do group.Expanded <- group.Children.Count>0
             for model in Seq.append [row] row.Children do
                 if model.Expanded then expanded.Add(model.Tag) |> ignore else expanded.Remove(model.Tag) |> ignore)
-        list.ActionInvoked.Add(fun (_,action) -> if action=0 then this.editSelected() else this.removeSelected())
+        list.GlyphTips <- Map.ofList [SaveTemplateGlyph,tr Strings.GroupTemplates.saveAsTemplate
+                                      LaunchGroupGlyph,tr Strings.GroupTemplates.launchNewGroup]
+        list.ActionInvoked.Add(fun (row,index) ->
+            let actions = defaultArg row.Actions list.RowActions
+            match actions.[index],row.Tag with
+            | SaveTemplateGlyph,(:? WorkspaceGroup as group) -> WorkspaceGroupLaunch.save group
+            | LaunchGroupGlyph,(:? WorkspaceGroup as group) -> WorkspaceGroupLaunch.launch group
+            | EditGlyph,_ -> this.editSelected()
+            | DeleteGlyph,_ -> this.removeSelected()
+            | _ -> ())
         // The keyboard's way to the delete button.
         list.KeyDown.Add(fun e ->
             if e.KeyCode=Keys.Delete then
@@ -267,13 +276,14 @@ type WorkspaceView() as this =
 
     member this.templateList : SettingsTreeList = Cell.cacheProp this <| fun() ->
         let list =
-            new SettingsTreeList([TreeListColumn(tr Strings.Common.name,240,TextColumn)
+            new SettingsTreeList([TreeListColumn(tr Strings.Common.name,166,TextColumn)
                                   TreeListColumn(tr Strings.GroupTemplates.items,0,TextColumn)
-                                  TreeListColumn("",60,ActionColumn,Overlay=true)],
-                                 ShowExpanders=false,ExpandOnDoubleClick=false,
+                                  TreeListColumn("",60,ActionColumn)],
+                                 ShowHeader=false,ShowExpanders=false,ExpandOnDoubleClick=false,IconSize=20,IconsAfterName=true,
                                  AccessibleName=tr Strings.GroupTemplates.title)
         list.CellGap <- 8
         list.RowActions <- [EditGlyph;DeleteGlyph]
+        list.ActionIconSize <- Some 14
         let selected action =
             if not (isNull list.SelectedItem) then action (list.SelectedItem.Tag :?> string)
         let edit() = selected (fun id -> Services.program.editGroupTemplate id)
@@ -291,21 +301,32 @@ type WorkspaceView() as this =
     member private this.reloadTemplates(select:string option) =
         let list = this.templateList
         let selected = defaultArg select (if isNull list.SelectedItem then null else list.SelectedItem.Tag :?> string)
-        let display (item:GroupTemplateItem) =
-            try
-                let name = IO.Path.GetFileName(item.target.TrimEnd('\\','/'))
-                if String.IsNullOrEmpty name then item.target else name
-            with _ -> item.target
+        ImgHelper.disposeItems list.Roots
         list.Roots.Clear()
         for template in GroupTemplates.list() do
-            let targets = template.items |> List.map display |> String.concat " · "
-            list.Roots.Add(TreeListItem(template.name,Glyph=GroupGlyph,Tag=template.id,Values=[|"";targets|]))
-        this.templateCard.Height <- this.templateCard.Padding.Vertical + Dpi.scale list.RowHeight * (1 + max 1 (min 3 list.Roots.Count))
+            let targets = template.items |> List.groupBy(fun item ->
+                (if item.appId="" then item.target else item.appId).ToUpperInvariant()) |> List.map snd
+            let names =
+                targets |> List.map(fun items ->
+                    let name = GroupTemplates.displayName items.Head
+                    if items.Length=1 then name else sprintf "%s ×%d" name items.Length)
+                |> String.concat " · "
+            let row = TreeListItem(template.name,Tag=template.id,Glyph=GroupGlyph,
+                                   Values=[|"";names|])
+            let icons =
+                targets |> List.map List.head
+                |> List.truncate 6
+                |> List.choose(fun item -> ApplicationNames.templateIcon item (Dpi.scale list.IconSize))
+            match icons with
+            | first::rest -> row.Icon <- first; row.MoreIcons <- rest
+            | [] -> ()
+            list.Roots.Add row
+        this.templateCard.Height <- this.templateCard.Padding.Vertical + Dpi.scale list.RowHeight * (max 1 (min 4 list.Roots.Count))
         list.Rebuild()
         list.SelectedItem <- list.Roots |> Seq.tryFind(fun row -> row.Tag=box selected) |> Option.toObj
 
     member this.openTemplateButton : Button = Cell.cacheProp this <| fun() ->
-        let btn = SettingsUi.button (tr Strings.GroupTemplates.openSelected)
+        let btn = SettingsUi.button (tr Strings.GroupTemplates.launchNewGroup)
         let list = this.templateList
         btn.Kind <- SettingsButtonKind.Primary
         btn.Enabled <- false
@@ -315,42 +336,9 @@ type WorkspaceView() as this =
         btn
 
     /// Settings has focus, so let the user choose which live group to capture.
-    member private this.chooseGroup(owner:Form) =
-        use form = new Form(Text=tr Strings.GroupTemplates.choose,Font=SettingsUi.bodyFont(),
-                            StartPosition=FormStartPosition.CenterParent,ShowInTaskbar=false,ShowIcon=false,
-                            MinimizeBox=false,MaximizeBox=false,FormBorderStyle=FormBorderStyle.FixedDialog,
-                            ClientSize=Size(Dpi.scale 520,Dpi.scale 320),Padding=Padding(Dpi.scale 16))
-        let list = new SettingsTreeList([TreeListColumn("",0,TextColumn);TreeListColumn("",112,TextColumn)],
-                                        Dock=DockStyle.Fill,ShowHeader=false,ShowExpanders=false,ExpandOnDoubleClick=false,
-                                        AccessibleName=form.Text,EmptyText=tr Strings.TabSearch.noOpenGroups)
-        for group,choice in Commands.templateSources() do
-            list.Roots.Add(TreeListItem(choice.label,Glyph=GroupGlyph,Tag=group,Values=[|"";choice.detail|]))
-        list.Rebuild()
-        list.SelectedItem <- list.Roots |> Seq.tryHead |> Option.toObj
-        let buttons = new FlowLayoutPanel(Dock=DockStyle.Bottom,AutoSize=true,FlowDirection=FlowDirection.RightToLeft,
-                                          Padding=Padding(0,Dpi.scale 12,0,0))
-        let next = SettingsUi.button (tr Strings.Common.save)
-        next.Kind <- SettingsButtonKind.Primary
-        next.DialogResult <- DialogResult.OK
-        next.Enabled <- not (isNull list.SelectedItem)
-        list.SelectionChanged.Add(fun _ -> next.Enabled <- not (isNull list.SelectedItem))
-        list.ItemActivated.Add(fun _ -> next.PerformClick())
-        let cancel = SettingsUi.button (tr Strings.Common.cancel)
-        cancel.DialogResult <- DialogResult.Cancel
-        buttons.Controls.Add(next)
-        buttons.Controls.Add(cancel)
-        form.Controls.Add(list)
-        form.Controls.Add(buttons)
-        form.AcceptButton <- next
-        form.CancelButton <- cancel
-        ThemeBinding.watch form (fun () -> SettingsUi.apply form)
-        if form.ShowDialog(owner)=DialogResult.OK && not (isNull list.SelectedItem) then
-            let group = list.SelectedItem.Tag :?> IGroup
-            group.windows.list |> List.tryHead |> Option.iter Services.program.saveGroupTemplate
-
     member this.saveTemplateButton : Button = Cell.cacheProp this <| fun() ->
         let btn = SettingsUi.button (tr Strings.GroupTemplates.saveFromGroup)
-        btn.Click.Add(fun _ -> this.chooseGroup(btn.FindForm()))
+        btn.Click.Add(fun _ -> Services.program.saveGroupTemplate IntPtr.Zero)
         btn
 
     member this.panel : SettingsListPage = Cell.cacheProp this <| fun() ->
@@ -377,6 +365,7 @@ type WorkspaceView() as this =
             restore.Dispose()
             saved.Dispose()
             templates.Dispose()
+            ImgHelper.disposeItems this.templateList.Roots
             ImgHelper.disposeItems this.list.Roots)
         panel
 
@@ -393,6 +382,8 @@ type WorkspaceView() as this =
                 | _ -> WindowGlyph
             let row = TreeListItem(model?name,Glyph=glyph,Tag=model,Expanded=expanded.Contains(model))
             match box model with
+            | :? WorkspaceGroup as group when not group.independent && not group.windows.isEmpty && not this.wm.isReadOnly ->
+                row.Actions <- Some [SaveTemplateGlyph;LaunchGroupGlyph;EditGlyph;DeleteGlyph]
             | :? WorkspaceWindow as window -> row.Icon <- Option.toObj (ApplicationNames.appIcon window.processPath None)
             | _ -> ()
             if showSettings then row.Values <- [|"";model?title;MatchTypeText.label (model?matchType)|]

@@ -49,15 +49,13 @@ let main() =
     let chromeGroup, explorerGroup = List2([IntPtr(2)]), List2([IntPtr(1)])
     let pickFrom groups (hwnd:int) =AutoGroup.pick id (fun _ -> false) pathOf deskOf (List2(groups)) (IntPtr(hwnd))
     let picked expected result = match result with Some g -> obj.ReferenceEquals(g, expected) | None -> false
-    // A group made by hand that holds an Explorer window, in front, is passed over for the
-    // automatic one; with no automatic group the window joins it, as an app's image viewer
-    // joins the group the app was dragged into. One on another desktop is not joined.
+    // A manual group is never a fallback destination for automatic placement.
     let handMade = List2([IntPtr(1);IntPtr(2)])
     let handPick groups (hwnd:int) =AutoGroup.pick id (fun g -> obj.ReferenceEquals(g,handMade)) pathOf deskOf (List2(groups)) (IntPtr(hwnd))
     check (picked explorerGroup (handPick [handMade; explorerGroup] 3))
           "Auto-grouping put a new window into a group made by hand ahead of its app's own group"
-    check (picked handMade (handPick [handMade] 3) && handPick [handMade] 4 = None)
-          "Auto-grouping left a new window out of the group made by hand that holds its app"
+    check ((handPick [handMade] 3).IsNone && handPick [handMade] 4 = None)
+          "Auto-grouping added a new window to a manual group"
     check (pickFrom [chromeGroup; explorerGroup] 4 = None) "Auto-grouping joined a window to a group on another virtual desktop"
     check (picked explorerGroup (pickFrom [chromeGroup; explorerGroup] 3)) "Auto-grouping missed a group on the same virtual desktop"
     let installedPath hwnd = if hwnd=IntPtr(1) then @"C:\Windows\explorer.exe" else @"D:\Updated\EXPLORER.exe"
@@ -164,6 +162,13 @@ let main() =
                 result <- Some(try Choice1Of2(action info.group) with error -> Choice2Of2 error))
             pumpUntil "Group dispatcher did not complete" (fun () -> result.IsSome)
             match result.Value with Choice1Of2 value -> value | Choice2Of2 error -> raise error
+        // Discovery and a retiring source can both see focus changes with no tabs.
+        for info in [source;combined] do
+            onGroup info (fun group ->
+                let previous = group.foreground
+                group.foreground <- if previous=IntPtr.Zero then 1n else IntPtr.Zero
+                check (group.foreground<>previous && group.zorder.value.isEmpty) "Empty group missed the foreground event"
+                group.foreground <- previous)
         // The setting reaches every group at once and new ones start with it; a group's menu choice
         // holds until the setting changes again.
         let iconOnly info = onGroup info (fun group -> group.ts.isIconOnly)
@@ -225,6 +230,32 @@ let main() =
                 pumpUntil "Pending-add fixture did not attach both windows" (fun () ->
                     nativeOrder pendingGroup = [firstWin.Handle;secondWin.Handle] &&
                     publicOrder pendingGroup = [firstWin.Handle;secondWin.Handle])
+                // A stalled source must not make the destination's other tabs fail.
+                use third = new Form(ShowInTaskbar=false)
+                use unblock = new ManualResetEventSlim(false)
+                let slow = desktopApi.createGroup(false) :?> GroupInfo
+                try
+                    (slow :> IGroup).addWindow(third.Handle,false)
+                    pumpUntil "Slow source did not acquire its tab" (fun () -> nativeOrder slow=[third.Handle])
+                    slow.invokeGroup(fun () -> unblock.Wait(12000) |> ignore)
+                    pendingGroup.addAfterDetaching(slow,third.Handle)
+                    let placed =
+                        [firstWin;secondWin;third] |> List.mapi(fun i form ->
+                            WorkspaceWindow(name=string i) :> Dynamic,form.Handle,Some pendingGroup)
+                    let result = {WorkspaceRestoreResult.Of("Slow transfer",3,[],[]) with placed=placed}
+                    let mutable confirmed = None
+                    result.confirm(fun reply -> confirmed <- Some reply)
+                    let clock = Diagnostics.Stopwatch.StartNew()
+                    while confirmed.IsNone && clock.ElapsedMilliseconds<8000L do
+                        Application.DoEvents()
+                        Thread.Sleep(10)
+                    check (confirmed |> Option.exists(fun reply -> reply.restored=2 && List.map fst reply.failed=["2"]))
+                          "A stalled transfer hid confirmed tabs or counted an optimistic add"
+                    unblock.Set()
+                    pumpUntil "Late transfer did not finish" (fun () -> nativeOrder pendingGroup |> List.contains third.Handle)
+                finally
+                    unblock.Set()
+                    if not slow.isExited then (slow :> IGroup).destroy()
             finally
                 release.Set()
                 releaseSecond.Set()
@@ -1760,9 +1791,13 @@ let main() =
             pumpUntil "Groups did not acquire their windows" (fun () -> nativeOrder following = [a] && nativeOrder chosen = [b])
             let choices = { alwaysOnTop=true; transparentMode=true;keepWindowSizes=true; iconOnly=true; dock=TabDockLeft; columnWidth=280; alignments=[TabUp,TabRight]; autoHideMode=Some "Always" }
             let savedChoices = onGroup following (fun group -> group.applyMenuChoices choices; group.menuChoices)
+            chosen.group.isManual <- true
+            pumpUntil "The existing window did not retain its manual group marker for restart"
+                (fun () -> WindowGroupToken.madeByHand b)
             desktopApi.restartGroup(chosen.hwnd, true)
             pumpUntil "Tab menu did not combine its group's taskbar icons" (fun () -> (soleGroup b true).IsSome)
             let chosenNow = (soleGroup b true).Value
+            check chosenNow.group.isManual "A taskbar rebuild lost manual group protection"
             api.setValue("combineIconsInTaskbar", box true)
             pumpUntil "Setting did not combine an open group's taskbar icons" (fun () -> (soleGroup a true).IsSome)
             let rebuilt = (soleGroup a true).Value
@@ -1963,15 +1998,10 @@ let main() =
                 // Only the group a tab was dropped into is one made by hand, to be remembered.
                 check (onGroup dragTarget (fun group -> group.isManual) && not(onGroup dragSource (fun group -> group.isManual)))
                     "A dropped tab did not mark its new group as made by hand, or a tab dragged out marked its old one"
-                // An automatic group of one app that a tab of that app is dropped into stays one, or
-                // auto grouping started another group for the app's next window; with the app not
-                // grouping itself, the group is made by hand.
                 autoGroupingOn.Value <- true
-                check (not (onGroup dragSource (fun group -> group.joinedByHand(); group.isManual)))
-                    "A tab of an app dropped into its automatic group made the group one made by hand"
-                autoGroupingOn.Value <- false
                 check (onGroup dragSource (fun group -> group.joinedByHand(); group.isManual))
-                    "A tab dropped into a group of an app that does not group itself left the group automatic"
+                    "A deliberate drop into a same-app group lost manual protection"
+                autoGroupingOn.Value <- false
                 for info in [dragSource;dragTarget] do
                     onGroup info (fun group -> for hwnd in group.windows.items.list do group.removeWindow hwnd)
                     (info :> IGroup).destroy()

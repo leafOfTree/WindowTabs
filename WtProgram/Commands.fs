@@ -482,11 +482,6 @@ module Commands =
             // One window of each app; windows whose app is unknown each stand for themselves.
             let apps = MenuImages.groupApps ordered
             group,{ choice label (tr (Strings.TabSearch.windows windows.Length)) ignore with windows=apps })
-    let templateSources() =
-        Services.desktop.groups.list
-        |> List.filter(fun group -> live group && group.windows.count>0)
-        |> groupRows
-
     /// The saved workspaces as last written, each with how many windows it holds.
     let private workspaces() =
         let model = WorkspaceModel()
@@ -670,7 +665,9 @@ module Commands =
                   | Some(:? GroupInfo as target) when live target ->
                       for source,other in appWindowsElsewhere hwnd do
                           match source with
-                          | :? GroupInfo as source when live source -> target.addAfterDetaching(source,other)
+                          | :? GroupInfo as source when live source ->
+                              target.group.isManual <- true
+                              target.addAfterDetaching(source,other)
                           | _ -> ()
                   | _ -> ())
         // The group editor: the group in front as a picture to rearrange, applied when saved.
@@ -687,7 +684,9 @@ module Commands =
                 |> List.map(fun (target,choice) ->
                     { choice with run=fun () ->
                                     match target,source with
-                                    | (:? GroupInfo as target),(:? GroupInfo as source) when live target && live source -> target.addAfterDetaching(source,hwnd)
+                                    | (:? GroupInfo as target),(:? GroupInfo as source) when live target && live source ->
+                                        target.group.isManual <- true
+                                        target.addAfterDetaching(source,hwnd)
                                     | _ -> ()
                                     Done })
             | None -> [])

@@ -227,7 +227,23 @@ and
         groups.iter(ws.addGroup)
         ws
 
-type WindowResolver(?windows:List2<IntPtr * string * string>, ?excluded:Set<IntPtr>, ?singleGroup:bool, ?afterLaunch:bool) =
+/// Titles are restore criteria, not launch arguments. Preserve repeated apps in tab order.
+module WorkspaceGroupLaunch =
+    let recipe (group:WorkspaceGroup) =
+        let items = group.windows.list |> List.map(fun saved ->
+            WindowLaunch.item (saved :?> WorkspaceWindow).processPath)
+        let name = group.workspace.name+" · "+group.name
+        {id=Guid.NewGuid().ToString("N");name=name;items=items}
+
+    let save group =
+        let template = recipe group
+        let items = template.items |> List.map(fun item -> GroupTemplates.capture item.target IntPtr.Zero)
+        GroupTemplates.saveNew (Some template.name) items
+
+    let launch group =
+        Services.get<WindowLaunchTracker>().Open(recipe group)
+
+type WindowResolver(?windows:List2<IntPtr * string * string>, ?candidates:Set<IntPtr>, ?excluded:Set<IntPtr>, ?singleGroup:bool, ?afterLaunch:bool) =
     let singleGroup = defaultArg singleGroup false
     let afterLaunch = defaultArg afterLaunch false
     let excluded = defaultArg excluded Set.empty
@@ -236,7 +252,7 @@ type WindowResolver(?windows:List2<IntPtr * string * string>, ?excluded:Set<IntP
         | Some windows -> windows
         | None ->
             let os = OS()
-            Services.program.appWindows.where(fun hwnd -> not(excluded.Contains hwnd)).choose(fun hwnd ->
+            Services.program.appWindows.where(fun hwnd -> not(excluded.Contains hwnd) && (candidates |> Option.forall(Set.contains hwnd))).choose(fun hwnd ->
                 try
                     let window = os.windowFromHwnd(hwnd)
                     let title = window.text
@@ -418,25 +434,40 @@ type WorkspaceRestoreResult = {
     /// transfers and layout changes, without blocking the main message loop.
     member result.confirm(complete:WorkspaceRestoreResult -> unit) =
         if result.placed.IsEmpty then complete result else
-        let dispatcher = InvokerService.invoker :> IDispatcher
         let timer = new Timer(Interval=50)
         let clock = Diagnostics.Stopwatch.StartNew()
         let groups = result.placed |> List.choose(fun (_,_,target) -> target) |> List.distinct
         let waiting = HashSet<GroupInfo>()
         let replies = Dictionary<GroupInfo,Set<IntPtr>>()
+        let settled = HashSet<GroupInfo>()
+        let independent = result.placed |> List.filter(fun (_,_,target) -> target.IsNone)
+        let mutable lastProgress = 0L
+        let mutable nextSample = 0L
         let mutable finished = false
         let check() =
+            // One delayed transfer must not erase all the tabs already on the strip.
+            let sample = clock.ElapsedMilliseconds>=nextSample
+            if sample then nextSample <- clock.ElapsedMilliseconds+250L
             for info in groups do
-                if info.isExited || info.isRetiring then replies.[info] <- Set.empty
-                elif not info.hasPendingAdds && waiting.Add info then
-                    info.invokeGroup(fun () ->
-                        let members = Set.ofList info.group.lorder.list
-                        dispatcher.Post(fun () ->
-                            if not finished then replies.[info] <- members))
+                if not (GroupPlacement.live info) then
+                    replies.[info] <- Set.empty
+                    settled.Add info |> ignore
+                elif not (settled.Contains info || waiting.Contains info) && (sample || not info.hasPendingAdds) then
+                    // An early snapshot never replaces the final read queued after layout.
+                    let finalRead = not info.hasPendingAdds
+                    let requested = GroupPlacement.readMembers info (fun members ->
+                        if not finished then
+                            waiting.Remove info |> ignore
+                            let previous = match replies.TryGetValue info with true,old -> old.Count | _ -> 0
+                            if members.Count>previous then lastProgress <- clock.ElapsedMilliseconds
+                            if finalRead && not info.hasPendingAdds then settled.Add info |> ignore
+                            replies.[info] <- members)
+                    if requested then waiting.Add info |> ignore
             let detached (_,hwnd,_) =
                 not (Services.desktop.groups.list |> List.exists(fun group -> group.windows.contains((=) hwnd)))
-            let independent = result.placed |> List.filter(fun (_,_,target) -> target.IsNone)
-            if clock.ElapsedMilliseconds>=5000L || (replies.Count=groups.Length && List.forall detached independent) then
+            let elapsed = clock.ElapsedMilliseconds
+            let timedOut = elapsed-lastProgress>=5000L || elapsed>=20000L
+            if timedOut || (settled.Count=groups.Length && List.forall detached independent) then
                 finished <- true
                 timer.Stop()
                 timer.Dispose()
@@ -446,9 +477,11 @@ type WorkspaceRestoreResult = {
                     | None -> WorkspaceUngrouped.contains hwnd && detached entry
                     | Some info ->
                         match replies.TryGetValue info with
-                        | true,members -> not info.isExited && not info.isRetiring && members.Contains hwnd
+                        | true,members -> GroupPlacement.live info && members.Contains hwnd && (info :> IGroup).windows.contains((=) hwnd)
                         | _ -> false
                 let placed,failed = result.placed |> List.partition confirmed
+                DebugLog.writef "Workspace confirmation: elapsed=%dms groups=%d settled=%d timedOut=%b restored=%d failed=%d"
+                    elapsed groups.Length settled.Count timedOut placed.Length failed.Length
                 let windows = placed |> List.map(fun (saved,_,_) -> WorkspaceRestore.describe saved)
                 let errors = failed |> List.map(fun (saved,_,_) -> fst (WorkspaceRestore.describe saved),tr Strings.Workspaces.attachmentFailed)
                 complete {result with restored=placed.Length;placed=placed;windows=windows;failed=result.failed@errors}
@@ -491,52 +524,11 @@ type WorkspaceRestoreResult = {
             |> List.map(fun (app,count) -> if count=1 then app else sprintf "%s ×%d" app count)
         (if restored.IsEmpty then [] else [Note(tr (Strings.Notices.restoredApps (String.concat ", " restored)))]) @ left
 
-/// Starts apps by their path, once for each time a path is given, and waits, on this UI thread,
-/// for their windows: done once each start has added a window to those its app had and no new one has
-/// appeared for a moment (an app restoring its session can open several), or after a time limit
-/// for an app that never shows one.
+/// Workspace models from the settings page and commands run on the same STA
+/// as discovery. Share its outstanding launches, including concurrent templates.
 module WorkspaceLaunch =
-    let private startWith (info:string -> Diagnostics.ProcessStartInfo) (paths:string list) (complete:(string*string) list -> unit) =
-        let os = OS()
-        let same (path:string) (other:string) = String.Equals(other,path,StringComparison.OrdinalIgnoreCase)
-        let counts (apps:string list) =
-            let running = Services.program.appWindows.choose(fun hwnd -> try Some(os.windowFromHwnd(hwnd).pid.processPath) with _ -> None).list
-            apps |> List.map(fun path -> running |> List.filter(same path) |> List.length)
-        let apps = paths |> List.distinctBy(fun path -> path.ToUpperInvariant())
-        let before = counts apps
-        let failures = ResizeArray<string*string>()
-        let started =
-            paths |> List.filter(fun path ->
-                try
-                    use child = Diagnostics.Process.Start(info path)
-                    true
-                with ex -> failures.Add(Path.GetFileName(path),ex.Message); false)
-        if started.IsEmpty then complete (List.ofSeq failures)
-        else
-            let wanted = List.map2 (fun path count -> count+(started |> List.filter(same path) |> List.length)) apps before
-            let clock = Diagnostics.Stopwatch.StartNew()
-            let mutable last = []
-            let mutable changed = 0L
-            let timer = new Timer(Interval=250)
-            timer.Tick.Add(fun _ ->
-                let now = counts apps
-                if now<>last then
-                    last <- now
-                    changed <- clock.ElapsedMilliseconds
-                let settled = List.forall2 (>=) now wanted && clock.ElapsedMilliseconds-changed>=1500L
-                if settled || clock.ElapsedMilliseconds>=20000L then
-                    DebugLog.writef "Apps started %A: windows %A of %A wanted, %s after %d ms, failures %A"
-                        apps now wanted (if settled then "settled" else "timed out") clock.ElapsedMilliseconds (List.ofSeq failures)
-                    timer.Stop()
-                    timer.Dispose()
-                    complete (List.ofSeq failures))
-            timer.Start()
-
-    let start paths complete =
-        startWith (fun path -> Diagnostics.ProcessStartInfo(path,UseShellExecute=true,WorkingDirectory=Path.GetDirectoryName(path))) paths complete
-
-    let startWindows paths complete =
-        startWith (fun path -> GroupTemplates.startInfo {target=path;arguments="";directory=""}) paths complete
+    let start session paths complete =
+        Services.get<WindowLaunchTracker>().LaunchMissing(paths,session,complete)
 
 type IWorkspaceModel =
     abstract member list : List2<Workspace>
@@ -680,9 +672,9 @@ type WorkspaceModel() as this =
 
     /// Restores saved groups of windows; a group already restored into (by an earlier try)
     /// takes the windows found now.
-    member private this.restoreInto(name:string, saved:List2<Dynamic * List2<Dynamic>>, existing:(Dynamic*IGroup) list, placedBefore:(Dynamic*IntPtr*GroupInfo option) list, ?priorWindows:Set<IntPtr>, ?afterLaunch:bool, ?session:bool) =
+    member private this.restoreInto(name:string, saved:List2<Dynamic * List2<Dynamic>>, existing:(Dynamic*IGroup) list, placedBefore:(Dynamic*IntPtr*GroupInfo option) list, ?priorWindows:Set<IntPtr>, ?afterLaunch:bool, ?session:bool, ?candidates:Set<IntPtr>) =
         let excluded = Set.union (defaultArg priorWindows Set.empty) (placedBefore |> List.map(fun (_,hwnd,_) -> hwnd) |> Set.ofList)
-        let resolver = WindowResolver(excluded=excluded,singleGroup=priorWindows.IsSome,?afterLaunch=afterLaunch)
+        let resolver = WindowResolver(excluded=excluded,?candidates=candidates,singleGroup=priorWindows.IsSome,?afterLaunch=afterLaunch)
         // Reserve exact sibling matches before applying a selected group's broader title rules.
         if priorWindows.IsSome && not (defaultArg afterLaunch false) then
             let selected = fst saved.head :?> WorkspaceGroup
@@ -743,10 +735,7 @@ type WorkspaceModel() as this =
                                 | None,owner ->
                                     WorkspaceUngrouped.mark hwnd
                                     owner |> Option.iter(fun group -> group.removeWindow hwnd)
-                                | Some target,Some source ->
-                                    if not (obj.ReferenceEquals(target,source)) then
-                                        (target :?> GroupInfo).addAfterDetaching(source :?> GroupInfo,hwnd)
-                                | Some target,None -> target.addWindow(hwnd,false)
+                                | Some target,owner -> GroupPlacement.transfer target owner hwnd
                                 successful.Add(saved,hwnd)
                                 restored <- restored+1
                                 restoredWindows.Add(WorkspaceRestore.describe saved)
@@ -798,9 +787,9 @@ type WorkspaceModel() as this =
         this.restoreInto(workspace.name,workspace.children.map(fun groupInfo -> groupInfo,(groupInfo?windows : List2<Dynamic>)),[],[],?session=session)
 
     /// Tries the windows an earlier restore did not find again, after their apps have started.
-    member this.retry(result:WorkspaceRestoreResult, ?session:bool) =
+    member this.retry(result:WorkspaceRestoreResult, ?session:bool, ?candidates:Set<IntPtr>) =
         let saved = result.pending |> List.groupBy fst |> List.map(fun (groupInfo,windows) -> groupInfo,List2(windows |> List.map(fun (_,window) -> window :> Dynamic)))
-        this.restoreInto(result.workspace,List2(saved),result.groups,result.placed,?priorWindows=result.priorWindows,afterLaunch=true,?session=session)
+        this.restoreInto(result.workspace,List2(saved),result.groups,result.placed,?priorWindows=result.priorWindows,afterLaunch=true,?session=session,?candidates=candidates)
 
     /// A manual restore may need another window from an app that is already open.
     member _.manualResult(result:WorkspaceRestoreResult) =
@@ -814,8 +803,8 @@ type WorkspaceModel() as this =
         let fail (result:WorkspaceRestoreResult) (ex:exn) =
             complete {result with failed=result.failed @ [result.workspace,ex.Message]}
         let attempt (result:WorkspaceRestoreResult) doneWith =
-            WorkspaceLaunch.startWindows result.launchable (fun failures ->
-                let next = try Ok(result.Then(this.retry result,failures)) with ex -> Result.Error ex
+            WorkspaceLaunch.start false result.launchable (fun candidates failures ->
+                let next = try Ok(result.Then(this.retry(result,candidates=candidates),failures)) with ex -> Result.Error ex
                 match next with
                 | Ok value -> doneWith value
                 | Result.Error ex -> fail result ex)
@@ -918,16 +907,16 @@ type WorkspaceModel() as this =
             tried "first try" first
             if launch && not first.launchable.IsEmpty then
                 launching first.launchable.Length
-                WorkspaceLaunch.start first.launchable (fun failures ->
-                    let second = first.Then(this.retry(first,session=true),failures)
+                WorkspaceLaunch.start true first.launchable (fun candidates failures ->
+                    let second = first.Then(this.retry(first,session=true,candidates=candidates),failures)
                     let again = WorkspaceRestore.startAgain second.openApps second.launches (second.pending |> List.map(fun (_,window) -> window.processPath))
                     tried "after starting apps" second
                     if again.IsEmpty then complete second
                     else
                         launching again.Length
                         let second = { second with launchable=again }
-                        WorkspaceLaunch.start again (fun failures ->
-                            let third = second.Then(this.retry(second,session=true),failures)
+                        WorkspaceLaunch.start true again (fun candidates failures ->
+                            let third = second.Then(this.retry(second,session=true,candidates=candidates),failures)
                             tried "after starting apps again" third
                             complete third))
             else complete first

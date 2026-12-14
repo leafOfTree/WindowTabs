@@ -424,6 +424,7 @@ let main() =
                 with _ -> issues.Add(sprintf "Move tab to group… left the tab: first group %A, second %A, windows %A/%A"
                                          (tabTitles (hwndOf "Alpha")) (onGroup groupB (fun group -> group.lorder.list))
                                          ((groupA :> IGroup).windows.list) ((groupB :> IGroup).windows.list))
+                note groupB.group.isManual "Moving a tab by command did not protect its destination"
             | None -> issues.Add(sprintf "Move tab to group… did not offer the other group, only %A" (options |> List.map(fun option -> option.label))))
         // The groups to move a tab to, each with its apps' icons, in a light and a dark theme,
         // pictures kept with the logs. The helper windows are one app, so a row for a group of
@@ -736,7 +737,7 @@ let main() =
             for id in needsSplit do
                 note (not ((Commands.find id).Value.enabled splitOne)) (id+" remains enabled after ending split view"))
         attempt "save-group-template" (fun () -> runDone "save-group-template" active; note (called "saveGroupTemplate") "Group template did not capture the current group")
-        let template = {id="palette-template";name="Template fixture";items=[{target="fixture.exe";arguments="";directory=""}]}
+        let template = {id="palette-template";name="Template fixture";items=[WindowLaunch.item "fixture.exe"]}
         GroupTemplates.update template
         attempt "new-group-from-template" (fun () ->
             match (Commands.find "new-group-from-template").Value.run active with
