@@ -29,6 +29,34 @@ module TaskbarPreviewTrace =
 
 /// Preview producers transfer ownership of their bitmap to this request.
 module TaskbarPreview =
+    /// Place each preview before its right neighbour. Appending every tab
+    /// in turn rotates the list if Explorer misses a move during registration.
+    let applyOrder setBefore (handles:IntPtr list) =
+        let mutable next = IntPtr.Zero
+        for hwnd in List.rev handles do
+            setBefore hwnd next
+            next <- hwnd
+
+    /// Explorer can keep a hidden flyout per monitor. The first match may
+    /// belong to a different taskbar from the one showing the previews.
+    let popupVisible explorer findNext visible processId =
+        let rec shown cls title after =
+            let hwnd = findNext after cls title
+            hwnd<>IntPtr.Zero && hwnd<>after &&
+            ((visible hwnd && processId hwnd=explorer) || shown cls title hwnd)
+        explorer<>0 &&
+        (shown "XamlExplorerHostIslandWindow" "TaskbarExtendedUIFlyout" IntPtr.Zero ||
+         shown "Xaml_WindowedPopupClass" "PopupHost" IntPtr.Zero ||
+         shown "TaskListThumbnailWnd" null IntPtr.Zero)
+
+    /// Only a live Peek request can identify an unfamiliar flyout by the
+    /// window under the pointer. Background thumbnail refreshes cannot.
+    let liveFlyout explorer pid (cls:string) topmost popup =
+        explorer<>0 && pid=explorer &&
+        match cls with
+        | "" | "Shell_TrayWnd" | "Shell_SecondaryTrayWnd" | "#32768" | "tooltips_class32" -> false
+        | _ -> (topmost && popup) || cls.StartsWith("Xaml",StringComparison.OrdinalIgnoreCase)
+
     let usesOwnFrame parked keepWindowSizes layout inFront =
         parked || (keepWindowSizes && layout=GroupLayout.Single && not inFront)
 
@@ -244,11 +272,14 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool) as this =
     let registerTab(hwndTab) = 
         StartupTrace.measure "taskbar.preview.register" (fun () -> taskbar.RegisterTab(hwndTab, this.window.hwnd))
         TaskbarPreviewTrace.write "register" hwndTab "" (sprintf "host=%d" (this.window.hwnd.ToInt64()))
-    /// Each preview goes to the end in turn, which leaves them in the strip's order.
+    let tabOrder (config:TbButton) = config.tabs.map(fst).choose(tabWindowsCell.value.tryFind)
+    let orderedPreviews() =
+        match infoCell.value with
+        | Some info -> (tabOrder info).list
+        | None -> []
     let sendTabOrder() =
-        infoCell.value |> Option.iter(fun info ->
-            info.tabs.map(fst).choose(tabWindowsCell.value.tryFind).iter <| fun (tabWindow:TaskbarTab) ->
-                taskbar.SetTabOrder(tabWindow.window.hwnd, IntPtr.Zero))
+        let handles = orderedPreviews() |> List.map(fun (tab:TaskbarTab) -> tab.window.hwnd)
+        TaskbarPreview.applyOrder (fun hwnd next -> taskbar.SetTabOrder(hwnd,next)) handles
     /// A new window can leave its group and join again within moments (Neovide and Alacritty
     /// change their title as they start). Explorer can take the new preview's registration after
     /// the order that places it, and then shows it first, so the order is sent again once settled.
@@ -263,20 +294,30 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool) as this =
     /// group's thumbnails are up the previews have no owner; their applications keep the desktop
     /// they were on meanwhile.
     let mutable previewsReleased = false
-    /// Explorer's thumbnail popup: a TaskListThumbnailWnd up to Windows 10, and on Windows 11
-    /// one of its "PopupHost" XAML windows (also used for its other taskbar popups, which only
-    /// keep the previews let go a little longer).
-    let thumbnailsShown() =
-        let shown (hwnd:IntPtr) = hwnd<>IntPtr.Zero && WinUserApi.IsWindowVisible hwnd
-        let legacy = WinUserApi.FindWindow("TaskListThumbnailWnd",(null:string))
+    let syncRegisteredTabs() =
+        sendTabOrder()
+        resendTabOrder.Stop()
+        if not previewsReleased && infoCell.value |> Option.exists(fun info -> info.tabs.count>1) then
+            resendTabOrder.Start()
+    let mutable livePopup = IntPtr.Zero
+    let detectPopup live =
         let tray = WinUserApi.FindWindow("Shell_TrayWnd",(null:string))
-        let explorer = if tray=IntPtr.Zero then 0 else (let _,pid = WinUserApi.GetWindowThreadProcessId(tray) in pid)
-        let rec anyPopup (after:IntPtr) =
-            let popup = WinUserApi.FindWindowEx(IntPtr.Zero,after,"Xaml_WindowedPopupClass","PopupHost")
-            popup<>IntPtr.Zero &&
-            ((shown popup && explorer<>0 && snd (WinUserApi.GetWindowThreadProcessId(popup))=explorer) || anyPopup popup)
-        shown legacy || anyPopup IntPtr.Zero
-    let thumbnailsShown = defaultArg thumbnailPopupVisible thumbnailsShown
+        let pid = Win32Helper.GetWindowProcessId
+        let explorer = if tray=IntPtr.Zero then 0 else pid tray
+        let visible hwnd = WinUserApi.IsWindowVisible hwnd && not (WindowCloaking.IsCloaked hwnd)
+        let findNext after cls title = WinUserApi.FindWindowEx(IntPtr.Zero,after,cls,title)
+        if livePopup<>IntPtr.Zero && (explorer=0 || pid livePopup<>explorer || not (visible livePopup)) then
+            livePopup <- IntPtr.Zero
+        if livePopup=IntPtr.Zero && live && explorer<>0 then
+            let hwnd = Win32Helper.GetTopLevelWindowFromPoint(Control.MousePosition)
+            if hwnd<>IntPtr.Zero && visible hwnd then
+                let window = _os.windowFromHwnd hwnd
+                let popup = int window.style &&& WindowsStyles.WS_POPUP <> 0
+                if TaskbarPreview.liveFlyout explorer (pid hwnd) window.className window.isTopMost popup then
+                    livePopup <- hwnd
+        livePopup<>IntPtr.Zero || TaskbarPreview.popupVisible explorer findNext visible pid
+    let thumbnailsShown live =
+        match thumbnailPopupVisible with Some shown -> shown() | None -> detectPopup live
     let chainPreview (preview:IntPtr) =
         WinUserApi.SetWindowLong(preview,WindowLongFieldOffset.GWL_HWNDPARENT,
             (if previewsReleased then IntPtr.Zero else this.window.hwnd)) |> ignore
@@ -287,20 +328,45 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool) as this =
         taskbar.ActivateTab(this.window.hwnd)
         taskbar.SetTabActive(preview,this.window.hwnd,0)
     let rechain = new System.Windows.Forms.Timer(Interval=400)
+    let mutable hiddenChecks = 0
     do rechain.Tick.Add(fun _ ->
-        if not (thumbnailsShown()) then
+        // Explorer hides its popup before it activates the selected proxy.
+        // Reparenting in between redirects the click to the last active tab.
+        if thumbnailsShown false then hiddenChecks <- 0
+        elif hiddenChecks=0 then hiddenChecks <- 1
+        elif hiddenChecks<3 && WinUserApi.GetForegroundWindow()=WinUserApi.FindWindow("Shell_TrayWnd",(null:string)) then
+            hiddenChecks <- hiddenChecks+1
+        else
             rechain.Stop()
+            hiddenChecks <- 0
             previewsReleased <- false
+            TaskbarPreviewTrace.write "previews-restored" this.window.hwnd "" ""
             // A preview whose owner changes is no longer one of the button's tabs to Explorer:
             // each is registered again, in order, with the active one marked.
-            tabWindowsCell.value.values.iter <| fun (tab:TaskbarTab) ->
+            for (tab:TaskbarTab) in orderedPreviews() do
                 chainPreview tab.window.hwnd
                 taskbar.UnregisterTab(tab.window.hwnd)
                 registerTab(tab.window.hwnd)
                 // Explorer keeps thumbnails it was given; asked again, the previews are let go again.
                 tab.invalidate()
-            sendTabOrder()
-            if activeTab<>IntPtr.Zero && WinUserApi.IsWindow activeTab then showActive activeTab)
+            if activeTab<>IntPtr.Zero && WinUserApi.IsWindow activeTab then showActive activeTab
+            syncRegisteredTabs())
+    // DWM can request all the images before Explorer shows the popup. Check
+    // briefly after the first request, even if the remaining images are cached.
+    let popupCheck = new System.Windows.Forms.Timer(Interval=50)
+    let mutable checksLeft = 0
+    let tryRelease live =
+        if not previewsReleased && thumbnailsShown live then
+            popupCheck.Stop()
+            resendTabOrder.Stop()
+            previewsReleased <- true
+            TaskbarPreviewTrace.write "previews-released" this.window.hwnd "" ""
+            for (tab:TaskbarTab) in orderedPreviews() do chainPreview tab.window.hwnd
+            rechain.Start()
+    do popupCheck.Tick.Add(fun _ ->
+        checksLeft <- checksLeft-1
+        if checksLeft<=0 then popupCheck.Stop()
+        tryRelease false)
     let _window = lazy(
         let config() : TbButton = infoCell.value.Value
         
@@ -366,12 +432,14 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool) as this =
             tab.invalidate()
 
     /// Explorer is showing the group's thumbnails: a click on one must open that tab.
-    member this.releasePreviews() =
+    member this.releasePreviews(?live:bool) =
         // DWM also refreshes cached images after registration with no popup open.
-        if not previewsReleased && thumbnailsShown() then
-            previewsReleased <- true
-            tabWindowsCell.value.values.iter <| fun (tab:TaskbarTab) -> chainPreview tab.window.hwnd
-            rechain.Start()
+        let live = defaultArg live false
+        if previewsReleased && (live || hiddenChecks>0) && thumbnailsShown live then hiddenChecks <- 0
+        tryRelease live
+        if not previewsReleased && not popupCheck.Enabled then
+            checksLeft <- 5
+            popupCheck.Start()
 
     /// Shows a preview as the group's active tab.
     member _.markActive(preview:IntPtr) = showActive preview
@@ -387,8 +455,6 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool) as this =
                 let item = create()
                 map.map(fun m -> m.add key item)
                 item
-
-        let tabOrder config = config.tabs.map(fst).choose(tabWindowsCell.value.tryFind)
 
         let tabs = Set2(info.tabs.map(fst))
 
@@ -441,10 +507,10 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool) as this =
             | None -> List2()
 
         let tabOrder = tabOrder info
-        if tabOrder.list <> prevTabOrder.list then
-            sendTabOrder()
-            resendTabOrder.Stop()
-            resendTabOrder.Start()
+        // Removed tabs are already absent from both lists. Only a new
+        // registration needs the delayed repeat, not a drag within the strip.
+        if tabOrder.count>prevTabOrder.count then syncRegisteredTabs()
+        elif tabOrder.list<>prevTabOrder.list then sendTabOrder()
        
     /// The order was just changed and is to be sent again.
     member this.isResendingTabOrder = resendTabOrder.Enabled
@@ -536,7 +602,8 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool) as this =
                 TaskbarPreviewTrace.write "message" hwnd "" (sprintf "msg=0x%X wParam=0x%X" msg (wParam.ToInt64()))
             match msg with
             | WindowMessages.WM_ACTIVATE ->
-                if WinDefApi.LOWORD(wParam) = int16(ActivateStateValues.WA_ACTIVE) then 
+                let state = WinDefApi.LOWORD(wParam)
+                if state=int16 ActivateStateValues.WA_ACTIVE || state=int16 ActivateStateValues.WA_CLICKACTIVE then
                     dwmWindow.activate()
                     0
                 else m.def()
@@ -569,6 +636,7 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool) as this =
         member this.Dispose() =
             this.restoreMembers()
             resendTabOrder.Dispose()
+            popupCheck.Dispose()
             rechain.Dispose()
             // Previews are unregistered while the window they belong to still exists.
             tabWindowsCell.value.items.iter <| fun (tab, tabWindow) ->
@@ -604,7 +672,7 @@ and TaskbarTab(parent:TaskBarButton, config,size,key) =
                         (TaskbarPreview.centre msg.lParam.size) msgWindow.dwmSetIconicThumbnail
                     msg.def()
                 | WindowMessages.WM_DWMSENDICONICLIVEPREVIEWBITMAP ->
-                    parent.releasePreviews()
+                    parent.releasePreviews(live=true)
                     let msgWindow = os.windowFromHwnd(msg.hwnd)
                     TaskbarPreviewTrace.write "request" msg.hwnd key (sprintf "host=%d" (parent.window.hwnd.ToInt64()))
                     // Windows can trim a proxy's client area at the work-area edge.

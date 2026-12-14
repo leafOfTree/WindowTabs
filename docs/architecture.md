@@ -159,11 +159,19 @@ the current application over other tabs' Peek images. The per-tab ownership sepa
 their Peek contents while retaining the common root owner's desktop. A preview releases
 its application before destroying its HWND, so closing a preview cannot close that app.
 Explorer hands a thumbnail click to the last active window under the clicked preview's
-top owner, so while the group's thumbnails are up (a thumbnail or Peek request, until
-Explorer's thumbnail popup closes: `TaskListThumbnailWnd`, or a "PopupHost" XAML window on
-Windows 11) the previews have no owner and a click opens its own tab. The applications
+top owner, so while the group's thumbnails are up the previews have no owner.
+A thumbnail or Peek request briefly watches for Explorer's popup if the images
+are requested before it appears. Only live Peek requests can also identify an
+unrecognized flyout under the pointer. It must be a visible, uncloaked XAML
+host or topmost popup in the taskbar process. The preview tracks that window
+until it hides, even if the pointer moves away. Explorer hides the popup before delivering
+the click. The previews remain independent through the first hidden check and
+get a bounded extra wait while the taskbar still has focus. The applications
 keep their desktop meanwhile. Owned again, each preview is registered again, in order,
 with the active one marked, or Explorer shows the group as a single window.
+Each preview is placed before its right neighbour in strip order. Only new
+registrations schedule a second ordering pass after 500 ms to accommodate
+late registration by Explorer. Opening the flyout cancels that pending pass.
 
 Auto-grouping keeps one group of an app per desktop. When windows move between desktops
 (closing a desktop moves its windows to the next), two automatic groups of one app can

@@ -13,6 +13,15 @@ let disposed (bitmap:Bitmap) =
     with :? ArgumentException -> true
 
 let main() =
+    let strip = [IntPtr(4);IntPtr(1);IntPtr(2);IntPtr(3)]
+    let previews = ResizeArray<IntPtr>([IntPtr(1);IntPtr(2);IntPtr(3);IntPtr(4)])
+    let place hwnd next =
+        previews.Remove hwnd |> ignore
+        if next=IntPtr.Zero then previews.Add hwnd else previews.Insert(previews.IndexOf next,hwnd)
+    TaskbarPreview.applyOrder place strip
+    check (List.ofSeq previews=strip) "The first tab remained last in the preview list"
+    TaskbarPreview.applyOrder (fun hwnd next -> if hwnd<>IntPtr(2) then place hwnd next) strip
+    check (List.ofSeq previews=strip) "A missed registration-time move rotated correctly ordered previews"
     let changes = ResizeArray<IntPtr * bool>()
     let mutable shell = IntPtr(1)
     let visibility = TaskbarVisibility(changes.Add,shellIdentity=(fun () -> shell))

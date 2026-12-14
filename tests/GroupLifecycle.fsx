@@ -1695,15 +1695,35 @@ let main() =
             // changed order is sent again once settled.
             do
                 let previewRequests = ResizeArray<string * bool>()
-                let mutable previewActivations = 0
+                let previewActivations = ResizeArray<string>()
                 let tab text : string * TbButtonTab =
-                    text, { icon=Drawing.SystemIcons.Application; text=text; activate=(fun () -> previewActivations <- previewActivations+1); close=ignore
+                    text, { icon=Drawing.SystemIcons.Application; text=text; activate=(fun () -> previewActivations.Add text); close=ignore
                             preview=fun thumbnail -> previewRequests.Add(text,thumbnail); Some(Img(Sz(320,200))) }
                 let info texts : TbButton =
                     { icon=Drawing.SystemIcons.Application; otherIcons=[]; text="Order"; bounds=Rect(Pt(-20000,-20000),Sz(320,200))
                       activate=ignore; toggleMinimizeRestore=ignore; close=ignore; tabs=List2(texts |> List.map tab) }
                 let mutable popupVisible = false
-                let button = new TaskBarButton(info ["a";"b"], thumbnailPopupVisible=(fun () -> popupVisible))
+                let flyout after cls title =
+                    if cls<>"XamlExplorerHostIslandWindow" || title<>"TaskbarExtendedUIFlyout" then IntPtr.Zero
+                    elif after=IntPtr.Zero then IntPtr(11)
+                    elif after=IntPtr(11) then IntPtr(12)
+                    else IntPtr.Zero
+                let visible hwnd = hwnd=IntPtr(12) && popupVisible
+                check (not (TaskbarPreview.popupVisible 7 flyout (fun _ -> true) (fun _ -> 8)))
+                    "A flyout outside Explorer released the previews"
+                check (TaskbarPreview.liveFlyout 7 7 "XamlNewTaskbarHost" false false &&
+                       TaskbarPreview.liveFlyout 7 7 "NewShellFlyout" true true)
+                    "Live Peek depended on an exact popup title or window class"
+                for pid,cls,topmost,popup in
+                    [8,"XamlNewTaskbarHost",true,true; 7,"CabinetWClass",false,false
+                     7,"Shell_TrayWnd",true,true; 7,"Shell_SecondaryTrayWnd",true,true
+                     7,"#32768",true,true; 7,"tooltips_class32",true,true] do
+                    check (not (TaskbarPreview.liveFlyout 7 pid cls topmost popup))
+                        (sprintf "A non-preview window was treated as a taskbar flyout: %s" cls)
+                let mutable popupChecks = 0
+                let button = new TaskBarButton(info ["a";"b"], thumbnailPopupVisible=(fun () ->
+                    popupChecks <- popupChecks+1
+                    TaskbarPreview.popupVisible 7 flyout visible (fun _ -> 7)))
                 try
                     // The taskbar window owns the previews, so their windows keep to its virtual desktop.
                     let previewOwner key = WinUserApi.GetWindow((button.tryTabWindow key).Value.hwnd,GetWindowConstants.GW_OWNER)
@@ -1747,26 +1767,52 @@ let main() =
                     pumpUntil "Preview order was not sent again" (fun () -> not button.isResendingTabOrder)
                     button.update(info ["a";"b";"c"])
                     check (not button.isResendingTabOrder) "An unchanged order is sent again"
+                    button.update(info ["c";"a";"b"])
+                    check (not button.isResendingTabOrder) "A drag without a new preview scheduled another sort"
+                    button.update(info ["a";"b";"c"])
                     let backgroundPreview = (button.tryTabWindow "b").Value.hwnd
                     for message in [WindowMessages.WM_DWMSENDICONICTHUMBNAIL; WindowMessages.WM_DWMSENDICONICLIVEPREVIEWBITMAP] do
                         WinUserApi.SendMessage(backgroundPreview,message,IntPtr.Zero,IntPtr((160 <<< 16) ||| 120)) |> ignore
                         check (not button.arePreviewsReleased && previewOwner "b"=button.window.hwnd)
                             "A background bitmap request detached the taskbar preview"
                     popupVisible <- true
+                    pumpUntil "Explorer showed cached thumbnails after the request but the previews kept their common owner" (fun () ->
+                        button.arePreviewsReleased && previewOwner "b"=IntPtr.Zero)
                     // Hover requests must use the requested tab, including an inactive one, without activating it.
                     previewRequests.Clear()
                     for key in ["b";"a";"c"] do
                         let preview = (button.tryTabWindow key).Value
                         WinUserApi.SendMessage(preview.hwnd,WindowMessages.WM_DWMSENDICONICLIVEPREVIEWBITMAP,IntPtr.Zero,IntPtr.Zero) |> ignore
                     check (List.ofSeq previewRequests=["b",false;"a",false;"c",false]) "Inactive Peek requests reuse another tab's preview"
-                    check (previewActivations=0) "Hovering a Peek preview activates the window"
+                    check (previewActivations.Count=0) "Hovering a Peek preview activates the window"
                     // While thumbnails are up the previews have no owner: owned, a click on one opened
                     // the group's last active tab. Once they are gone the taskbar window owns them again.
                     check (button.arePreviewsReleased && ["a";"b";"c"] |> List.forall(fun key -> previewOwner key=IntPtr.Zero))
                         "Previews kept their owner while their thumbnails were requested"
+                    let activate key (state:int) =
+                        let proxy = (button.tryTabWindow key).Value.hwnd
+                        WinUserApi.SendMessage(proxy,WindowMessages.WM_ACTIVATE,IntPtr(state),IntPtr.Zero) |> ignore
+                    // Explorer dismisses the popup before delivering WM_ACTIVATE.
+                    // Reopen between checks to exercise several clicks in one release cycle.
+                    for key,state in ["b",ActivateStateValues.WA_CLICKACTIVE;"c",ActivateStateValues.WA_ACTIVE;"a",ActivateStateValues.WA_ACTIVE] do
+                        popupVisible <- true
+                        button.releasePreviews()
+                        popupVisible <- false
+                        let before = popupChecks
+                        pumpUntil "The dismissed preview was not checked" (fun () -> popupChecks>before)
+                        check (button.arePreviewsReleased && previewOwner key=IntPtr.Zero)
+                            "A dismissed thumbnail regained its owner before Explorer delivered the click"
+                        activate key state
+                        activate key ActivateStateValues.WA_INACTIVE
+                    check (List.ofSeq previewActivations=["b";"c";"a"]) "A thumbnail click missed its tab or activated the wrong one"
+                    popupVisible <- true
+                    button.update(info ["c";"a";"b"])
+                    check (not button.isResendingTabOrder) "A pending sort could move the preview under the pointer"
                     popupVisible <- false
                     pumpUntil "Previews were not owned again once their thumbnails were gone" (fun () ->
                         not button.arePreviewsReleased && ["a";"b";"c"] |> List.forall(fun key -> previewOwner key=button.window.hwnd))
+                    check button.isResendingTabOrder "Re-registering previews did not schedule a fresh strip order"
+                    pumpUntil "Re-registered preview order did not settle" (fun () -> not button.isResendingTabOrder)
                     // A preview that leaves frees its window, class and procedure then, not with the group.
                     let leaving = (button.tryTabWindow "c").Value.hwnd
                     for _ in 1..20 do
