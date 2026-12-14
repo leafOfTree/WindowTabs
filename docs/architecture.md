@@ -582,6 +582,14 @@ capture falls back to the application's path. Saving assigns a unique numbered
 name immediately. Double-clicking the saved template opens the editor for
 renaming, adding or removing targets and supplying launch arguments.
 
+Quick saves skip unidentified launchers and missing files or folders on fixed
+local drives. A single warning lists skipped items. If no items remain, no
+template is created. Editing an existing template requires all items to pass
+these checks. A failed edit leaves the original recipe intact and the editor
+open for correction. Unavailable network paths and
+removable drives remain in the recipe. A working directory that fails validation
+keeps the editor open for correction.
+
 Packaged apps retain their image path and an optional registered application
 ID (`appId`). Older recipes can resolve a versioned WindowsApps path by
 package family and an unambiguous package-relative executable in the current
@@ -589,7 +597,13 @@ manifest. A unique package-scoped execution alias preserves arguments and
 working directory. Without an alias, activation by application ID accepts
 arguments only, so an explicit working directory produces a diagnostic.
 Discovery matches the current executable or application ID, not the alias.
+An existing frame is eligible only if it was cloaked and empty before activation
+and now hosts the newly started process with the requested application ID.
 An unidentified shared host still cannot stand in for a specific application.
+Workspace snapshots also retain the application ID for shared host windows.
+Restore, relaunch and template conversion use that identity. Only a frame's
+own child establishes its hosted identity. Matching a detached child by title
+is limited to choosing a display icon.
 
 Template actions use posted `IProgram` adapters. Templates, new tabs, command-line
 groups and workspace launches share a main-STA tracker and a single timer for
@@ -604,7 +618,9 @@ over handoffs. A hidden `PseudoConsoleWindow` links a live console client PID
 to its specific terminal owner HWND. The pre-launch snapshot excludes existing
 terminal windows even when they host a new console tab. Folder launches require the exact Explorer
 folder. A snapshot of existing top-level HWNDs excludes windows that predate each
-launch. For three seconds after launch, any executable can hand off to a new
+launch. The matching timers start once the batch has issued all launch requests,
+so slow activation cannot consume the first item's discovery period.
+For three seconds after dispatch, any executable can hand off to a new
 window with the same executable path, even if the launched process stays alive.
 A document handoff requires an exited or absent launcher, the associated executable
 and a title containing the file name. Browsers
@@ -631,10 +647,16 @@ Completed templates stop tracking immediately.
 Discovery can assign a verified new window directly to the template group.
 Windows discovered before verification transfer through `addAfterDetaching`,
 waiting for their previous group to finish cleanup. A group-STA acknowledgement
-confirms each attachment independently. The final order follows the
+confirms each attachment independently. A final asynchronous membership read
+excludes closed or moved tabs from both the success count and the final order
+without moving them back. The final order follows the
 recipe. Failures leave successful items in their group. The next open always
 launches the entire recipe in a fresh group. Confirmed template items keep
 their process handles until the run finishes or the tracker is disposed.
+During a multi-item template launch, only its matched tabs ignore shell flash
+requests. The group dispatcher restores attention after the final tab order is
+queued, including partial results and timeouts. Disposal or abandoning a
+temporary destination also releases the suppression.
 
 ## Settings and diagnostics
 

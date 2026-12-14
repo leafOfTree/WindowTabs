@@ -54,6 +54,10 @@ type WorkspaceWindow() as this =
 
     member _.processPath with get() = savedProcessPath and set(value) = savedProcessPath <- value
 
+    member val appId = "" with get,set
+    member this.launchKey = if this.appId="" then this.processPath else this.appId
+    member this.launchItem = { WindowLaunch.item this.processPath with appId=this.appId }
+
     member this.title 
         with get() = data.get("title").cast<string>()
         and set(value) = data.set("title", value)
@@ -100,6 +104,7 @@ type WorkspaceWindow() as this =
         obj.setString("name", this.name)
         obj.setString("title", this.title)
         obj.setString("processPath", this.processPath)
+        if this.appId<>"" then obj.setString("appId", this.appId)
         obj.setInt32("zorder", this.zorder)
         obj.setInt32("matchType", int32(this.matchType))
         obj
@@ -109,6 +114,7 @@ type WorkspaceWindow() as this =
         window.name <- obj.getString("name").Value
         window.title <-  obj.getString("title").Value
         window.processPath <- WorkspaceData.text obj "processPath" ""
+        window.appId <- WorkspaceData.text obj "appId" ""
         window.zorder <- obj.getInt32("zorder").Value
         window.matchType <- enum<WorkspaceWindowTitleMatchType>(obj.getInt32("matchType").Value)
         window
@@ -229,24 +235,32 @@ and
 
 /// Titles are restore criteria, not launch arguments. Preserve repeated apps in tab order.
 module WorkspaceGroupLaunch =
+    let private groupName (group:WorkspaceGroup) = group.workspace.name+" · "+group.name
+
     let recipe (group:WorkspaceGroup) =
         let items = group.windows.list |> List.map(fun saved ->
-            WindowLaunch.item (saved :?> WorkspaceWindow).processPath)
-        let name = group.workspace.name+" · "+group.name
-        {id=Guid.NewGuid().ToString("N");name=name;items=items}
+            (saved :?> WorkspaceWindow).launchItem)
+        {id=Guid.NewGuid().ToString("N");name=groupName group;items=items}
 
-    let save group =
-        let template = recipe group
-        let items = template.items |> List.map(fun item -> GroupTemplates.capture item.target IntPtr.Zero)
-        GroupTemplates.saveNew (Some template.name) items
+    let save (group:WorkspaceGroup) =
+        let items = group.windows.list |> List.map(fun saved ->
+            let window = saved :?> WorkspaceWindow
+            window.launchItem,window.title)
+        GroupTemplates.saveNew (Some (groupName group)) items
 
     let launch group =
         Services.get<WindowLaunchTracker>().Open(recipe group)
 
-type WindowResolver(?windows:List2<IntPtr * string * string>, ?candidates:Set<IntPtr>, ?excluded:Set<IntPtr>, ?singleGroup:bool, ?afterLaunch:bool) =
+type WindowResolver(?windows:List2<IntPtr * string * string>, ?candidates:Set<IntPtr>, ?excluded:Set<IntPtr>, ?singleGroup:bool, ?afterLaunch:bool, ?hostedId:IntPtr -> string) =
     let singleGroup = defaultArg singleGroup false
     let afterLaunch = defaultArg afterLaunch false
     let excluded = defaultArg excluded Set.empty
+    let hostedId = defaultArg hostedId AppIcons.GetHostedAppId
+    let identities = Dictionary<IntPtr,string>()
+    let matchesIdentity (window:WorkspaceWindow) hwnd =
+        if window.appId="" then true else
+        if not (identities.ContainsKey hwnd) then identities.[hwnd] <- hostedId hwnd
+        String.Equals(window.appId,identities.[hwnd],StringComparison.OrdinalIgnoreCase)
     let mutable remaining =
         match windows with
         | Some windows -> windows
@@ -263,10 +277,10 @@ type WindowResolver(?windows:List2<IntPtr * string * string>, ?candidates:Set<In
     /// Without samePath any window with the title matches, e.g. an app updated into a new folder.
     member _.resolve(windowInfo:WorkspaceWindow,samePath) =
         let isMatch = WindowTitleMatcher.compile (int windowInfo.matchType) windowInfo.title
-        let matched = remaining.tryFind(fun (_,title,path) ->
+        let matched = remaining.tryFind(fun (hwnd,title,path) ->
             (samePath || not singleGroup) &&
             (not samePath || String.IsNullOrEmpty windowInfo.processPath ||
-             String.Equals(windowInfo.processPath,path,StringComparison.OrdinalIgnoreCase)) && isMatch title)
+             String.Equals(windowInfo.processPath,path,StringComparison.OrdinalIgnoreCase)) && isMatch title && matchesIdentity windowInfo hwnd)
         matched.map(fun (hwnd,_,_) ->
             remaining <- remaining.where(fun (candidate,_,_) -> candidate<>hwnd)
             hwnd)
@@ -285,7 +299,8 @@ type WindowResolver(?windows:List2<IntPtr * string * string>, ?candidates:Set<In
             let mutable i = 0
             while i < limit && savedTitle.[i] = title.[i] do i <- i+1
             i
-        let rank (_,title,path:string) =
+        let rank (hwnd,title,path:string) =
+            if not (matchesIdentity windowInfo hwnd) then None else
             if String.Equals(saved,path,StringComparison.OrdinalIgnoreCase) then Some(0,-samePrefix title)
             elif not singleGroup && savedExe<>"" && String.Equals(savedExe,exeName path,StringComparison.OrdinalIgnoreCase) then Some(1,-samePrefix title)
             else None
@@ -367,6 +382,12 @@ module WorkspaceRestore =
             not(isStoreHost path) && exists path)
         |> Seq.distinctBy(fun path -> path.ToUpperInvariant())
         |> List.ofSeq
+
+    /// A shared host path can represent several independently launchable apps.
+    let launchTargets openApps (pending:WorkspaceWindow list) =
+        let keys = pending |> List.map(fun window -> window.launchKey)
+        let packages = pending |> List.choose(fun window -> if window.appId="" then None else Some window.appId) |> Set.ofList
+        launchable openApps (fun key -> packages.Contains key || File.Exists key) keys
 
     /// Why a saved window was not found, in the order `launchable` decides whether to start its
     /// app: `launches` are the apps started, each with the error when it would not start.
@@ -493,14 +514,21 @@ type WorkspaceRestoreResult = {
     member first.Then(second:WorkspaceRestoreResult,launchFailures:(string*string) list) =
         let failure (path:string) =
             launchFailures |> List.tryFind(fun (app,_) -> String.Equals(app,Path.GetFileName path,StringComparison.OrdinalIgnoreCase)) |> Option.map snd
-        { second with restored=first.restored+second.restored; failed=first.failed@launchFailures@second.failed
+        // Keep package IDs for retry matching, but use the same label as the
+        // missing window so the result lists each launch failure only once.
+        let label (key,error) =
+            let name = first.pending |> List.tryPick(fun (_,window) ->
+                if window.appId<>"" && String.Equals(window.appId,key,StringComparison.OrdinalIgnoreCase)
+                then Some window.name else None)
+            defaultArg name key,error
+        { second with restored=first.restored+second.restored; failed=first.failed@(List.map label launchFailures)@second.failed
                       windows=first.windows@second.windows
                       launches=first.launches@(first.launchable |> List.map(fun path -> path,failure path)) }
     /// The windows not found, as (app, title, reason).
     member result.notFound(exists:string -> bool) =
         result.pending |> List.map(fun (_,window) ->
             let app,title = WorkspaceRestore.describe window
-            app,title,WorkspaceRestore.whyMissing result.openApps exists result.launches window.processPath)
+            app,title,WorkspaceRestore.whyMissing result.openApps (fun path -> window.appId<>"" || exists path) result.launches window.launchKey)
     /// The notice's list, in the message's order: a note of the apps restored, with how many
     /// windows of each, then each window left out, by its title with its app and why under
     /// it, and each failure. The notice cuts the entries to its height itself.
@@ -527,8 +555,9 @@ type WorkspaceRestoreResult = {
 /// Workspace models from the settings page and commands run on the same STA
 /// as discovery. Share its outstanding launches, including concurrent templates.
 module WorkspaceLaunch =
-    let start session paths complete =
-        Services.get<WindowLaunchTracker>().LaunchMissing(paths,session,complete)
+    let start session (result:WorkspaceRestoreResult) complete =
+        let items = result.pending |> List.map(fun (_,window) -> window.launchKey,window.launchItem) |> Map.ofList
+        Services.get<WindowLaunchTracker>().LaunchMissingItems(result.launchable |> List.map(fun key -> items.[key]),session,complete)
 
 type IWorkspaceModel =
     abstract member list : List2<Workspace>
@@ -605,7 +634,9 @@ type WorkspaceModel() as this =
         let zorder = os.windowZorders
         let capture hwnd z =
             let window = os.windowFromHwnd(hwnd)
-            WorkspaceWindow(name=window.pid.exeName,title=window.text,processPath=window.pid.processPath,
+            let path = window.pid.processPath
+            let id = if WindowsAppsIcon.matches path then (GroupTemplates.capture path hwnd).appId else ""
+            WorkspaceWindow(name=window.pid.exeName,title=window.text,processPath=path,appId=id,
                             zorder=z,matchType=WorkspaceWindowTitleMatchType.ExactMatch)
         let desktopGroups = Services.desktop.groups
         let groups = desktopGroups.where(fun group -> not group.windows.isEmpty).enumerate.map <| fun (i, group) ->
@@ -775,12 +806,18 @@ type WorkspaceModel() as this =
                     | :? WorkspaceWindow as window when notFound.Contains(item) -> Some(groupInfo,window)
                     | _ -> None))
         let openWindows = Services.program.appWindows
-        let openPaths = openWindows.choose(fun hwnd -> try Some(os.windowFromHwnd(hwnd).pid.processPath) with _ -> None).list
+        let openPaths = openWindows.list |> List.collect(fun hwnd ->
+            try
+                let path = os.windowFromHwnd(hwnd).pid.processPath
+                if WindowsAppsIcon.matches path then
+                    match AppIcons.GetHostedAppId hwnd with null | "" -> [path] | id -> [path;id]
+                else [path]
+            with _ -> [])
         { workspace=name; restored=restored; missing=List.ofSeq missing; failed=List.ofSeq errors; pending=pending
           groups=List.ofSeq used
           placed=List.ofSeq placedAll
           priorWindows=priorWindows |> Option.map(fun earlier -> Set.union earlier (Set.ofList openWindows.list))
-          launchable=WorkspaceRestore.launchable (if priorWindows.IsSome then [] else openPaths) File.Exists (pending |> List.map(fun (_,window) -> window.processPath))
+          launchable=WorkspaceRestore.launchTargets (if priorWindows.IsSome then [] else openPaths) (List.map snd pending)
           windows=List.ofSeq restoredWindows; openApps=openPaths; launches=[] }
 
     member private this.restoreWorkspace(workspace:Workspace, ?session:bool) =
@@ -793,8 +830,7 @@ type WorkspaceModel() as this =
 
     /// A manual restore may need another window from an app that is already open.
     member _.manualResult(result:WorkspaceRestoreResult) =
-        let paths = result.pending |> List.map(fun (_,window) -> window.processPath)
-        {result with launchable=WorkspaceRestore.launchable [] File.Exists paths}
+        {result with launchable=WorkspaceRestore.launchTargets [] (List.map snd result.pending)}
 
     member _.autoLaunchMissing = Services.settings.getValue "workspaceLaunchMissing" :?> bool
 
@@ -803,7 +839,7 @@ type WorkspaceModel() as this =
         let fail (result:WorkspaceRestoreResult) (ex:exn) =
             complete {result with failed=result.failed @ [result.workspace,ex.Message]}
         let attempt (result:WorkspaceRestoreResult) doneWith =
-            WorkspaceLaunch.start false result.launchable (fun candidates failures ->
+            WorkspaceLaunch.start false result (fun candidates failures ->
                 let next = try Ok(result.Then(this.retry(result,candidates=candidates),failures)) with ex -> Result.Error ex
                 match next with
                 | Ok value -> doneWith value
@@ -813,8 +849,8 @@ type WorkspaceModel() as this =
             // Only request additional windows when the first launch restored one.
             let restoredPaths =
                 second.placed |> List.skip first.placed.Length
-                |> List.map(fun (item,_,_) -> (item :?> WorkspaceWindow).processPath)
-            let remaining = second.pending |> List.map(fun (_,window) -> window.processPath)
+                |> List.map(fun (item,_,_) -> (item :?> WorkspaceWindow).launchKey)
+            let remaining = second.pending |> List.map(fun (_,window) -> window.launchKey)
             let again = WorkspaceRestore.startAgain restoredPaths second.launches remaining
             if again.IsEmpty then complete second
             else
@@ -907,15 +943,15 @@ type WorkspaceModel() as this =
             tried "first try" first
             if launch && not first.launchable.IsEmpty then
                 launching first.launchable.Length
-                WorkspaceLaunch.start true first.launchable (fun candidates failures ->
+                WorkspaceLaunch.start true first (fun candidates failures ->
                     let second = first.Then(this.retry(first,session=true,candidates=candidates),failures)
-                    let again = WorkspaceRestore.startAgain second.openApps second.launches (second.pending |> List.map(fun (_,window) -> window.processPath))
+                    let again = WorkspaceRestore.startAgain second.openApps second.launches (second.pending |> List.map(fun (_,window) -> window.launchKey))
                     tried "after starting apps" second
                     if again.IsEmpty then complete second
                     else
                         launching again.Length
                         let second = { second with launchable=again }
-                        WorkspaceLaunch.start true again (fun candidates failures ->
+                        WorkspaceLaunch.start true second (fun candidates failures ->
                             let third = second.Then(this.retry(second,session=true,candidates=candidates),failures)
                             tried "after starting apps again" third
                             complete third))

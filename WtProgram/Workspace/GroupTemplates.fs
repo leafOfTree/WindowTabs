@@ -23,7 +23,11 @@ module GroupTemplates =
         { target=path; arguments=""; directory=""; appId=appId }
 
     let displayName (item:GroupTemplateItem) =
-        if WindowsAppsIcon.matches item.target then tr Strings.AppRules.windowsApps else
+        if String.IsNullOrWhiteSpace item.target then tr Strings.GroupTemplates.unknownApp else
+        if WindowsAppsIcon.matches item.target then
+            let name = AppIcons.GetAppDisplayName item.appId
+            if String.IsNullOrWhiteSpace name || name=item.appId then tr Strings.AppRules.windowsApps else name
+        else
         try
             let name = IO.Path.GetFileName(item.target.TrimEnd('\\','/'))
             if String.IsNullOrEmpty name then item.target
@@ -76,16 +80,73 @@ module GroupTemplates =
         Services.settings.root <- root
         changedEvent.Trigger None
 
-    let valid (saved:GroupTemplate list) (template:GroupTemplate) =
+    // A disconnected share, removable drive or access error does not prove a target is gone.
+    let private missingLocalTarget (path:string) =
+        if path.StartsWith(@"\\") || path.StartsWith("//") then false else
+        try
+            let root = Path.GetPathRoot(Path.GetFullPath path)
+            if DriveInfo(root).DriveType<>DriveType.Fixed then false else
+            try File.GetAttributes path |> ignore; false
+            with
+            | :? FileNotFoundException | :? DirectoryNotFoundException -> true
+        with
+        | :? IOException | :? UnauthorizedAccessException | :? Security.SecurityException -> false
+        | :? ArgumentException | :? NotSupportedException -> true
+
+    let private skipReason (item:GroupTemplateItem) =
+        let host = WindowsAppsIcon.matches item.target
+        if not host && not (String.IsNullOrWhiteSpace item.target) && not (missingLocalTarget item.target) then None
+        else
+            let app = PackagedApp.Resolve(item.target,item.appId)
+            if not (isNull app) && not (WindowsAppsIcon.matches app.Executable) then None
+            elif host || String.IsNullOrWhiteSpace item.target then Some(tr Strings.GroupTemplates.hostOnly)
+            else Some(tr Strings.GroupTemplates.missingTarget)
+
+    let private skippedName (item:GroupTemplateItem) title index =
+        let app = AppIcons.GetAppDisplayName item.appId
+        if not (String.IsNullOrWhiteSpace app) && app<>item.appId then app
+        elif not (String.IsNullOrWhiteSpace item.target || WindowsAppsIcon.matches item.target) then displayName item
+        elif not (String.IsNullOrWhiteSpace title) then title.Trim()
+        else tr (Strings.GroupTemplates.sourceTab (index+1))
+
+    let private validFields (saved:GroupTemplate list) (template:GroupTemplate) =
         not(String.IsNullOrWhiteSpace template.name) &&
         not(saved |> List.exists(fun other -> other.id<>template.id && String.Equals(other.name,template.name,StringComparison.CurrentCultureIgnoreCase))) &&
         not template.items.IsEmpty && template.items |> List.forall(fun item ->
-            (File.Exists item.target || Directory.Exists item.target || not (isNull (PackagedApp.Resolve(item.target,item.appId)))) &&
             (String.IsNullOrWhiteSpace item.directory || Directory.Exists item.directory))
 
+    let valid saved template =
+        validFields saved template && template.items |> List.forall (skipReason >> Option.isNone)
+
+    // The source titles identify skipped tabs without persisting document titles in recipes.
+    let private saveWithTitles (titles:string array option) (template:GroupTemplate) =
+        let checkedItems = template.items |> List.map(fun item -> item,skipReason item)
+        let skipped = checkedItems |> List.indexed |> List.choose(fun (index,(item,reason)) ->
+            reason |> Option.map(fun message ->
+                let title = titles |> Option.bind (Array.tryItem index) |> Option.defaultValue ""
+                AppEntry(skippedName item title index,message,item.target,item.appId)))
+        let kept = checkedItems |> List.choose(function item,None -> Some item | _ -> None)
+        let result = {template with items=kept}
+        if titles.IsNone && not skipped.IsEmpty then
+            Notice.warn template.name (tr Strings.GroupTemplates.editNotSaved) skipped
+            None
+        elif kept.IsEmpty && not skipped.IsEmpty then
+            Notice.warn template.name (tr Strings.GroupTemplates.noneSaved) skipped
+            None
+        elif not (validFields (read Services.settings.root) result) then
+            invalidOp (tr Strings.GroupTemplates.invalid)
+        else
+            update result
+            if not skipped.IsEmpty then
+                Notice.warn template.name (tr (Strings.GroupTemplates.partiallySaved kept.Length template.items.Length)) skipped
+            Some result
+
+    let trySave template = saveWithTitles None template
+
     /// Live groups and saved workspace groups share quick save and duplicate handling.
-    let saveNew preferredName items =
+    let saveNew preferredName sources =
         try
+            let items,titles = List.unzip sources
             let existing = read Services.settings.root
             let rec unique number =
                 let name =
@@ -98,8 +159,7 @@ module GroupTemplates =
                 else name
             let name = unique 1
             let template = {id=Guid.NewGuid().ToString("N");name=name;items=items}
-            if valid existing template then
-                update template
-                Notice.show name (tr (Strings.Notices.saved items.Length))
-            else Notice.error name (tr Strings.GroupTemplates.captureFailed)
+            match saveWithTitles (Some (Array.ofList titles)) template with
+            | Some saved when saved.items.Length=items.Length -> Notice.show name (tr (Strings.Notices.saved items.Length))
+            | _ -> ()
         with ex -> Notice.error (tr Strings.GroupTemplates.title) (tr (Strings.Notices.saveFailed ex.Message))

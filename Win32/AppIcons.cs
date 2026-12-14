@@ -59,6 +59,23 @@ namespace Bemo
         [DllImport("shell32.dll", CharSet = CharSet.Unicode, PreserveSig = false)]
         private static extern void SHCreateItemFromParsingName(string path, IntPtr bindContext, ref Guid riid,
             [MarshalAs(UnmanagedType.Interface)] out IShellItemImageFactory factory);
+        [DllImport("shell32.dll", CharSet = CharSet.Unicode, PreserveSig = false)]
+        private static extern void SHCreateItemFromParsingName(string path, IntPtr bindContext, ref Guid riid,
+            out IShellItem item);
+
+        public static string GetAppDisplayName(string appId)
+        {
+            if (string.IsNullOrWhiteSpace(appId)) return null;
+            var iid = typeof(IShellItem).GUID;
+            IShellItem item = null;
+            try
+            {
+                SHCreateItemFromParsingName(@"shell:AppsFolder\" + appId, IntPtr.Zero, ref iid, out item);
+                return item.GetDisplayName(0); // SIGDN_NORMALDISPLAY
+            }
+            catch (Exception) { return null; }
+            finally { if (item != null) Marshal.ReleaseComObject(item); }
+        }
         [DllImport("gdi32.dll")]
         private static extern bool DeleteObject(IntPtr handle);
         [DllImport("user32.dll")]
@@ -180,12 +197,7 @@ namespace Bemo
             finally { CloseHandle(process); }
         }
 
-        /// <summary>
-        /// The package app ID behind an ApplicationFrameWindow: from its CoreWindow child, or,
-        /// when the app is suspended or minimized and the CoreWindow is detached, from the
-        /// top-level CoreWindow with the same title.
-        /// </summary>
-        public static string GetHostedAppId(IntPtr frame)
+        private static IntPtr HostedCoreWindow(IntPtr frame)
         {
             IntPtr core = IntPtr.Zero;
             EnumChildWindows(frame, (hwnd, _) =>
@@ -193,6 +205,33 @@ namespace Bemo
                 if (ClassOf(hwnd) == "Windows.UI.Core.CoreWindow") { core = hwnd; return false; }
                 return true;
             }, IntPtr.Zero);
+            return core;
+        }
+
+        // A same-title window can supply an icon, but cannot prove process ownership.
+        public static int GetHostedProcessId(IntPtr frame)
+        {
+            IntPtr core = HostedCoreWindow(frame);
+            return core == IntPtr.Zero ? 0 : Win32Helper.GetWindowProcessId(core);
+        }
+
+        /// <summary>
+        /// Only the frame's own child establishes its identity for capture and launch.
+        /// </summary>
+        public static string GetHostedAppId(IntPtr frame)
+        {
+            IntPtr core = HostedCoreWindow(frame);
+            return core == IntPtr.Zero ? null : AppIdOfWindowProcess(core);
+        }
+
+        /// <summary>
+        /// The package app ID for display only: from its CoreWindow child, or,
+        /// when the app is suspended or minimized and the CoreWindow is detached, from the
+        /// top-level CoreWindow with the same title.
+        /// </summary>
+        public static string GetHostedIconAppId(IntPtr frame)
+        {
+            IntPtr core = HostedCoreWindow(frame);
             if (core == IntPtr.Zero)
             {
                 string title = TextOf(frame);
@@ -257,7 +296,7 @@ namespace Bemo
         /// </summary>
         public static Icon GetPackagedWindowIcon(IntPtr frame, int size)
         {
-            string appId = GetHostedAppId(frame);
+            string appId = GetHostedIconAppId(frame);
             if (string.IsNullOrEmpty(appId)) return null;
             string key = appId + "|" + size;
             lock (packagedIcons)

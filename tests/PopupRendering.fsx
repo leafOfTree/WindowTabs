@@ -165,7 +165,7 @@ let main() =
         check (notice.Visible && notice.Opacity=1.0 && notice.staysFor=None) "A new notice did not come in in place of the old one"
         check (notice.Size=fixedSize) (sprintf "A long notice changed the notice's size: %A" notice.Size)
         let progressBounds = notice.Bounds
-        notice.show(String.replicate 4 "A long title ","Opening 2 of 3",Progress)
+        notice.show(String.replicate 4 "A long title ","19 of 22 windows grouped.\r\nWaiting for 2 more windows…",Progress)
         pumpFor 70L
         check (notice.Visible && notice.Bounds=progressBounds && notice.Opacity=1.0)
               "Progress updates slid the existing notice away"
@@ -230,6 +230,18 @@ let main() =
               (sprintf "An entry's detail is not right under its title in its column, set apart from the note above: %A" rows)
         check (detail.Bottom<notice.Height && rows |> List.forall(fun row -> row.bounds.Top>Dpi.scale NoticeWindow.size.Height-Dpi.scale 8))
               (sprintf "The listed lines are not laid out under the message within the notice: %A in %A" rows notice.Size)
+        notice.hideNow()
+        let app = IO.Path.Combine(Environment.SystemDirectory,"cmd.exe")
+        notice.show("Template","Items skipped",Warning,
+                    [AppEntry("Command prompt","No new window",app,"");AppEntry("Unknown","Missing target","","")])
+        pumpFor 600L
+        let appRows = notice.listed
+        check (appRows.Length=4 && appRows.[0].image.IsSome && not appRows.[0].bullet &&
+               appRows.[2].image.IsNone && appRows.[2].bullet &&
+               appRows |> List.forall(fun row -> row.bounds.Left=note.Left+Dpi.scale 24))
+            "App warning failed to align the icon, fallback bullet and detail column"
+        notice.hideNow()
+        check notice.listed.IsEmpty "Hidden notification retained its icon rows"
         let long = String.replicate 6 @"C:\Users\someone\repository\dotFile\"+"tmp.txt"
         notice.hideNow()
         notice.show("Last session","Restored 2 windows, 1 not found",Warning,List.head short::[Entry(long,"neovide.exe · App is not running")])

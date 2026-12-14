@@ -20,17 +20,18 @@ type NoticeKind =
 /// what it left out as the message says them.
 type NoticeDetail =
     | Entry of title:string * detail:string
+    | AppEntry of title:string * detail:string * target:string * appId:string
     | Note of string
     /// As one line of text, for the log and a host checking the notices.
     member this.text =
         match this with
-        | Entry(title,"") -> title
-        | Entry(title,detail) -> title+" — "+detail
+        | Entry(title,"") | AppEntry(title,"",_,_) -> title
+        | Entry(title,detail) | AppEntry(title,detail,_,_) -> title+" — "+detail
         | Note text -> text
 
 /// A listed line as it is laid out: muted or in the text colour, with a bullet before an entry's
 /// title, at its place in the notice.
-type NoticeRow = { text:string; muted:bool; bullet:bool; bounds:Rectangle }
+type NoticeRow = { text:string; muted:bool; bullet:bool; image:Bitmap option; bounds:Rectangle }
 
 /// A card at the bottom right of the main monitor, where Windows shows its own notifications, in
 /// the theme's colours, over everything and taking no focus: what WindowTabs is doing to the
@@ -49,6 +50,9 @@ type NoticeWindow() =
     let mutable details : NoticeDetail list = []
     /// The listed lines as laid out for the notice's height: those that fit, then a count of the rest.
     let mutable rows : NoticeRow list = []
+    let clearRows() =
+        for row in rows do row.image |> Option.iter(fun image -> image.Dispose())
+        rows <- []
     let mutable listHeight = 0
     let mutable font : Font option = None
     let mutable titleFont : Font option = None
@@ -224,7 +228,7 @@ type NoticeWindow() =
     static member detailFlags = TextFormatFlags.Left ||| TextFormatFlags.WordBreak ||| TextFormatFlags.TextBoxControl ||| TextFormatFlags.NoPrefix
     member private this.detailsWidth = Dpi.scale NoticeWindow.size.Width-2*this.padding
     /// The column an entry's bullet takes, its title and detail starting after it.
-    member private this.indent = Dpi.scale 14
+    member private this.appSide = Dpi.scale 16
     /// The listed lines as laid out: `rows` and their height.
     member this.listed = rows
     /// Lays out what is listed, from the top of the list, within `available` pixels: an entry
@@ -232,18 +236,22 @@ type NoticeWindow() =
     /// and a wider one between a note and the entries. Entries that do not fit are cut from
     /// the end and counted in a muted line where the first cut one was; the notes stay.
     member private this.layout(available:int) =
+        clearRows()
         let width = this.detailsWidth
         let font = this.textFont
+        let indent = Dpi.scale (if details |> List.exists(function AppEntry _ -> true | _ -> false) then 24 else 14)
+        let sources = Collections.Generic.Queue<(string * string) option>()
         let measure (text:string) width = TextRenderer.MeasureText(text,font,Size(width,Int32.MaxValue),NoticeWindow.detailFlags).Height
         let indented (text:string) muted bullet y =
-            { text=text; muted=muted; bullet=bullet; bounds=Rectangle(this.indent,y,width-this.indent,measure text (width-this.indent)) }
+            { text=text; muted=muted; bullet=bullet; image=None; bounds=Rectangle(indent,y,width-indent,measure text (width-indent)) }
         let block item =
             match item with
-            | Entry(title,"") -> item,[indented title false true 0]
+            | AppEntry(title,detail,_,_)
             | Entry(title,detail) ->
+                sources.Enqueue(match item with AppEntry(_,_,path,id) -> Some(path,id) | _ -> None)
                 let heading = indented title false true 0
-                item,[heading;indented detail true false heading.bounds.Bottom]
-            | Note text -> item,[{ text=text; muted=false; bullet=false; bounds=Rectangle(0,0,width,measure text width) }]
+                if detail="" then item,[heading] else item,[heading;indented detail true false heading.bounds.Bottom]
+            | Note text -> item,[{ text=text; muted=false; bullet=false; image=None; bounds=Rectangle(0,0,width,measure text width) }]
         // The count of entries cut follows the entries, in their column.
         let more count =
             let text = tr (Strings.Notices.more count)
@@ -254,7 +262,7 @@ type NoticeWindow() =
                 let gap =
                     match previous,item with
                     | None,_ -> 0
-                    | Some(Entry _),Entry _ -> Dpi.scale 6
+                    | Some(Entry _ | AppEntry _),(Entry _ | AppEntry _) -> Dpi.scale 6
                     | _ -> Dpi.scale 10
                 let top = y+gap
                 let lines = lines |> List.map(fun row -> { row with bounds=Rectangle(row.bounds.X,top+row.bounds.Y,row.bounds.Width,row.bounds.Height) })
@@ -262,7 +270,7 @@ type NoticeWindow() =
                 bottom,Some item,placed@lines)
             |> fun (height,_,placed) -> height,placed
         let blocks = details |> List.map block
-        let entries = blocks |> List.filter(fun (item,_) -> match item with Entry _ -> true | _ -> false) |> List.length
+        let entries = sources.Count
         // The first `kept` entries, the count of the rest where the next would have been, and every note.
         let rec fit kept =
             let cut = entries-kept
@@ -270,9 +278,9 @@ type NoticeWindow() =
                 ((0,[]),blocks) ||> List.fold(fun (seen,kept') (item,lines) ->
                     match item with
                     | Note _ -> seen,kept'@[item,lines]
-                    | Entry _ when seen<kept -> seen+1,kept'@[item,lines]
-                    | Entry _ when seen=kept && cut>0 -> seen+1,kept'@[more cut]
-                    | Entry _ -> seen+1,kept')
+                    | _ when seen<kept -> seen+1,kept'@[item,lines]
+                    | _ when seen=kept && cut>0 -> seen+1,kept'@[more cut]
+                    | _ -> seen+1,kept')
                 |> snd
             let height,placed = stack shown
             if height<=available || kept=0 then height,placed else fit (kept-1)
@@ -280,7 +288,14 @@ type NoticeWindow() =
         listHeight <- if placed.IsEmpty then 0 else height+Dpi.scale 8
         // Placed under the title and message, which keep to the notice's usual size.
         let top = Dpi.scale NoticeWindow.size.Height-Dpi.scale 4
-        rows <- placed |> List.map(fun row -> { row with bounds=Rectangle(this.padding+row.bounds.X,top+row.bounds.Y,row.bounds.Width,row.bounds.Height) })
+        // Only the visible prefix of the entries needs Shell bitmaps.
+        rows <- placed |> List.map(fun row ->
+            let image =
+                if not row.bullet then None else
+                sources.Dequeue() |> Option.bind(fun (path,id) ->
+                    try LaunchIcons.load path id this.appSide with _ -> None)
+            { row with image=image;bullet=row.bullet && image.IsNone
+                       bounds=Rectangle(this.padding+row.bounds.X,top+row.bounds.Y,row.bounds.Width,row.bounds.Height) })
     member private this.padding = Dpi.scale 16
     member private this.iconSide = Dpi.scale 24
     /// The close button, at the top right; shown under the pointer only.
@@ -517,9 +532,14 @@ type NoticeWindow() =
         // an entry's title in the text colour after a bullet, what explains it muted below.
         use dot = new SolidBrush(palette.muted)
         for row in rows do
-            if row.bullet then
+            match row.image with
+            | Some image ->
+                let side = this.appSide
+                g.DrawImage(image,Rectangle(padding,row.bounds.Y+(lineHeight-side)/2,side,side))
+            | None when row.bullet ->
                 let side = float32(Dpi.scale 4)
                 g.FillEllipse(dot,float32 padding+float32(Dpi.scale 3),float32 row.bounds.Y+float32 lineHeight/2.0f-side/2.0f,side,side)
+            | None -> ()
             TextRenderer.DrawText(g,row.text,this.textFont,row.bounds,(if row.muted then palette.muted else palette.text),NoticeWindow.detailFlags)
     member private this.syncHalo() =
         if not SystemCorners.supported.Value && not SystemInformation.HighContrast && this.IsHandleCreated then
@@ -529,9 +549,13 @@ type NoticeWindow() =
             else halo |> Option.iter(fun shadow -> shadow.Hide())
     override this.OnMove(e) = base.OnMove(e); this.syncHalo()
     override this.OnSizeChanged(e) = base.OnSizeChanged(e); this.syncHalo()
-    override this.OnVisibleChanged(e) = base.OnVisibleChanged(e); this.syncHalo()
+    override this.OnVisibleChanged(e) =
+        if not this.Visible then clearRows()
+        base.OnVisibleChanged(e)
+        this.syncHalo()
     override this.Dispose(disposing) =
         if disposing then
+            clearRows()
             halo |> Option.iter(fun shadow -> (shadow :> IDisposable).Dispose())
             halo <- None
             if not (isNull switches) then Microsoft.Win32.SystemEvents.remove_SessionSwitch switches

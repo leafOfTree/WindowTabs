@@ -213,10 +213,9 @@ type GroupTemplateEditor(template:GroupTemplate) as this =
         this.Disposed.Add(fun _ -> (addMenu :> IDisposable).Dispose())
         addButton.Click.Add(fun _ ->
             addMenu.OpenFresh(addButton.RectangleToScreen(addButton.ClientRectangle),[]))
-        addMenu.Picked.Add(fun path ->
+        addMenu.TemplatePicked.Add(fun item ->
             page.HoldLayout()
-            let hwnd = addMenu.Running(path) |> snd |> Option.map(fun window -> window.hwnd) |> Option.defaultValue IntPtr.Zero
-            let entry = add (GroupTemplates.capture path hwnd)
+            let entry = add item
             SettingsUi.apply entry
             page.ReleaseLayout()
             page.reveal entry
@@ -239,12 +238,12 @@ type GroupTemplateEditor(template:GroupTemplate) as this =
         save.Click.Add(fun _ ->
             let edited = {template with name=name.Text.Trim();items=entries |> Seq.map(fun entry -> entry.Item) |> List.ofSeq}
             try
-                if GroupTemplates.valid (GroupTemplates.list()) edited then
-                    GroupTemplates.update edited
-                    result <- Some edited
+                match GroupTemplates.trySave edited with
+                | Some saved ->
+                    result <- Some saved
                     this.DialogResult <- DialogResult.OK
                     this.Close()
-                else error.Text <- tr Strings.GroupTemplates.invalid; error.Visible <- true
+                | None -> error.Text <- tr Strings.GroupTemplates.editNotSaved; error.Visible <- true
             with ex -> error.Text <- ex.Message; error.Visible <- true)
         this.Controls.Add page
         this.Controls.Add footer

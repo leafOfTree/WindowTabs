@@ -282,6 +282,14 @@ let main() =
             pumpUntil "Runtime group did not answer its membership request" (fun () -> result.IsSome || group.isExited)
             result |> Option.defaultValue []
         let groupOf hwnd = Services.desktop.groups.list |> List.tryFind(fun group -> group.windows.contains((=)hwnd))
+        let starting (group:IGroup) hwnd =
+            let info = group :?> GroupInfo
+            let mutable state = None
+            info.invokeGroup(fun () ->
+                let value = info.group.isTemplateStarting hwnd
+                dispatcher.Post(fun () -> state <- Some value))
+            pumpUntil "Template attention state was unavailable" (fun () -> state.IsSome)
+            state.Value
         do
             use probe = new Form(Text="Workspace ungrouped probe")
             probe.Show()
@@ -366,10 +374,12 @@ let main() =
             try
                 launcher.Open template
                 pumpUntil "Template did not finish partial launch" (fun () -> not launcher.IsBusy)
-                let opening i count = tr (Strings.GroupTemplates.opening i count (GroupTemplates.displayName template.items.Head))
+                let progress count total pending =
+                    tr (Strings.GroupTemplates.grouped count total) + Environment.NewLine +
+                    tr (Strings.GroupTemplates.waitingForWindows pending)
                 let kind,report = Seq.last notices
                 check (kind=Warning && report.Contains("Fixture launch failure") && not (report.Contains("3 · ")) &&
-                       report.Contains(tr (Strings.GroupTemplates.openedInGroup 2 3))) "The partial launch result had the wrong count or numbered items"
+                       report.Contains(tr (Strings.GroupTemplates.grouped 2 3))) "The partial launch result had the wrong count or numbered items"
                 notices.Clear()
                 check (attempts=3 && forms.Count=3) "Unexpected number of launches after a partial failure"
                 let first,second = forms.[1].Handle,forms.[2].Handle
@@ -378,6 +388,7 @@ let main() =
                     | Some a,Some b -> a.hwnd=b.hwnd && a.windows.list=[first;second]
                     | _ -> false)
                 check ((groupOf old.Handle).Value.hwnd=originalGroup.hwnd && (groupOf first).Value.hwnd<>originalGroup.hwnd) "Template moved a pre-existing window"
+                check (not (starting (groupOf first).Value first)) "Partial failure kept a confirmed tab muted"
                 failLast <- false
                 launcher.Open template
                 pumpUntil "Reopening after a partial failure did not finish" (fun () -> not launcher.IsBusy)
@@ -391,13 +402,40 @@ let main() =
                 launcher.Open silent
                 check (notices.Count=0) "A launch immediately popped a progress notice"
                 pumpUntil "A launch without a new window never timed out" (fun () -> not launcher.IsBusy)
-                check (notices.Count=2 && notices.[0]=(Progress,opening 1 1)) "A slow launch did not show one progress update before its result"
+                check (notices.Count=2 && notices.[0]=(Progress,progress 0 1 1)) "A slow launch did not show one progress update before its result"
                 check ((snd (Seq.last notices)).Contains(tr (Strings.GroupTemplates.noWindow 2))) "No matching window timeout was not explained"
                 notices.Clear()
                 let hostItem = {item "host" with target=Path.Combine(Environment.SystemDirectory,"ApplicationFrameHost.exe")}
+                let missing = WindowLaunch.item (Path.Combine(runtimeDirectory,"gone.exe"))
+                let invalid = [hostItem;WindowLaunch.item "";missing]
+                let before = GroupTemplates.list()
+                GroupTemplates.saveNew (Some template.name) (invalid |> List.map(fun item -> item,""))
+                check (GroupTemplates.list()=before && notices.Count=1 && fst notices.[0]=Warning &&
+                       (snd notices.[0]).Contains(tr Strings.GroupTemplates.noneSaved))
+                    "Unrecognised items created an empty template or failed silently"
+                notices.Clear()
+                let kept = [item "first";item "second";WindowLaunch.item runtimeDirectory]
+                GroupTemplates.saveNew (Some template.name)
+                    (List.zip (kept.Head::(invalid@kept.Tail)) ["Private title";"Calendar";"";"";"";""])
+                let saved = GroupTemplates.list() |> List.last
+                let kind,summary = Seq.exactlyOne notices
+                check (saved.items=kept && kind=Warning && summary.Contains(tr (Strings.GroupTemplates.partiallySaved 3 6)) &&
+                       summary.Contains("Calendar") && summary.Contains(tr (Strings.GroupTemplates.sourceTab 3)) &&
+                       summary.Contains("gone") && not (summary.Contains("Private title")) &&
+                       not (summary.Contains("ApplicationFrameHost")))
+                    "Quick save lost valid items or did not explain skipped items in one warning"
+                check ((GroupTemplates.trySave {saved with items=invalid}).IsNone && GroupTemplates.list()=before@[saved])
+                    "An invalid edit overwrote the original template"
+                check ((GroupTemplates.trySave {saved with name="Renamed";items=kept@[missing]}).IsNone &&
+                       GroupTemplates.list()=before@[saved] &&
+                       (snd (Seq.last notices)).Contains(tr Strings.GroupTemplates.editNotSaved))
+                    "A mixed edit silently removed unavailable items or changed the original template"
+                GroupTemplates.delete saved.id
+                notices.Clear()
                 launcher.Open {template with items=[hostItem]}
                 pumpUntil "Host-only template did not finish" (fun () -> not launcher.IsBusy)
-                check (notices.Count=1 && (snd (Seq.last notices)).Contains(tr Strings.GroupTemplates.hostOnly)) "Fast failure did not show just its result"
+                check (notices.Count=1 && (snd (Seq.last notices)).Contains(tr Strings.GroupTemplates.hostOnly) &&
+                       (snd (Seq.last notices)).Contains(tr Strings.GroupTemplates.unknownApp)) "Fast failure did not show just its result"
                 check (attempts=7 && forms.Count=6 && (groupOf old.Handle).Value.hwnd=originalGroup.hwnd) "A launch without a new window took an existing window"
                 let document = {item "handoff" with target=Path.Combine(runtimeDirectory,"handoff.txt")}
                 File.WriteAllText(document.target,"fixture")
@@ -470,12 +508,17 @@ let main() =
                 pumpUntil "A manually moved template item never timed out" (fun () -> not launcher.IsBusy)
                 check (fst (Seq.last notices)=Warning && (groupOf moved).Value.hwnd=manualOwner.hwnd)
                     "A template retry took a manually moved window"
-                launcher.Open {template with items=[item "silent";hostItem]}
+                notices.Clear()
+                launcher.Open {template with items=[item "silent";hostItem;item "silent"]}
                 pumpUntil "Out-of-order failures did not finish" (fun () -> not launcher.IsBusy)
+                check (notices.Contains(Progress,progress 0 3 2)) "An immediate failure counted as grouped or still waiting"
                 let report = snd (Seq.last notices)
                 let firstFailure = report.IndexOf(tr (Strings.GroupTemplates.noWindow 2),StringComparison.Ordinal)
                 check (firstFailure>=0 && firstFailure<report.IndexOf(tr Strings.GroupTemplates.hostOnly,StringComparison.Ordinal))
                     "An immediate failure appeared before an earlier item that timed out"
+                check (report.Contains(GroupTemplates.displayName (item "silent")+" ×2") &&
+                       firstFailure=report.LastIndexOf(tr (Strings.GroupTemplates.noWindow 2),StringComparison.Ordinal))
+                    "Identical failures should share one counted entry"
                 let offset = forms.Count
                 launcher.LaunchGroup [Path.GetFileName path;path]
                 pumpUntil "Command-line group never settled" (fun () -> not launcher.IsBusy)
@@ -518,8 +561,9 @@ let main() =
                 let chooserHandle = chooser.Handle
                 let elapsed = Diagnostics.Stopwatch.StartNew()
                 pumpUntil "Chooser was not confirmed" (fun () ->
-                    elapsed.ElapsedMilliseconds>3200L && notices.Contains(Progress,opening 2 3))
+                    elapsed.ElapsedMilliseconds>3200L && notices.Contains(Progress,progress 1 3 2))
                 let transient = (groupOf chooserHandle).Value :?> GroupInfo
+                check (starting transient chooserHandle) "A slow template resumed attention before completion"
                 templateHandles.Remove chooserHandle |> ignore
                 chooser.Close()
                 program.refresh()
@@ -528,6 +572,7 @@ let main() =
                 let projects = [for i in 1..3 -> (makeForm (sprintf "Project %d" i)).Handle]
                 pumpUntil "Replacement windows did not settle" (fun () -> not interactive.IsBusy)
                 let replacement = (groupOf projects.Head).Value
+                check (not (starting replacement projects.Head)) "Completed template kept its tabs muted"
                 check (onlyProgress() && not (obj.ReferenceEquals(transient,replacement)) &&
                        Set.ofList replacement.windows.list=Set.ofList projects &&
                        (groupOf old.Handle).Value.hwnd=originalGroup.hwnd)
@@ -542,7 +587,7 @@ let main() =
                 pumpUntil "An exited launcher waited for the full timeout" (fun () -> not early.IsBusy)
                 check (elapsed.Elapsed>=WindowLaunch.handoffPeriod && elapsed.ElapsedMilliseconds<9000L &&
                        fst (Seq.last notices)=Warning &&
-                       (snd (Seq.last notices)).Contains(tr (Strings.GroupTemplates.openedInGroup 0 1)) &&
+                       (snd (Seq.last notices)).Contains(tr (Strings.GroupTemplates.grouped 0 1)) &&
                        not ((snd (Seq.last notices)).Contains("1 · ")) &&
                        (snd (Seq.last notices)).Contains(tr Strings.GroupTemplates.alreadyOpen) &&
                        (groupOf old.Handle).Value.hwnd=originalGroup.hwnd)
@@ -565,6 +610,42 @@ let main() =
                 pumpUntil "The live launcher lost its late window" (fun () -> not delayed.IsBusy)
                 check (onlyProgress() && (groupOf late.Handle).Value.hwnd<>originalGroup.hwnd)
                     "The late window did not receive its own group"
+                // A later shell activation can hold the main STA past the handoff
+                // deadline before discovery gets its first look at the earlier window.
+                notices.Clear()
+                let offset = forms.Count
+                use batch = new WindowLaunchTracker(start=(fun entry ->
+                    if entry.arguments="slow" then
+                        Threading.Thread.Sleep(WindowLaunch.handoffPeriod + TimeSpan.FromMilliseconds 100.)
+                    makeForm entry.arguments |> ignore
+                    null))
+                batch.Open {template with items=[item "early";item "slow"]}
+                pumpUntil "Slow batch never finished" (fun () -> not batch.IsBusy)
+                let first,second = forms.[offset].Handle,forms.[offset+1].Handle
+                pumpUntil "Slow dispatch consumed an earlier handoff or changed its order" (fun () ->
+                    onlyProgress() && (groupOf first |> Option.exists(fun group -> group.windows.list=[first;second])))
+                notices.Clear()
+                use moving = new WindowLaunchTracker(start=start,timeout=TimeSpan.FromSeconds 3.)
+                let offset = forms.Count
+                moving.Open {template with items=[item "leaving";item "staying";item "silent"]}
+                pumpUntil "Two template tabs were not confirmed" (fun () -> notices.Contains(Progress,progress 2 3 1))
+                let leaving = forms.[offset].Handle
+                let owner = (groupOf leaving).Value :?> GroupInfo
+                manualOwner.addAfterDetaching(owner,leaving)
+                pumpUntil "Moving a confirmed tab prevented completion" (fun () -> not moving.IsBusy)
+                let kind,report = Seq.last notices
+                check (kind=Warning && report.Contains(tr (Strings.GroupTemplates.grouped 1 3)) &&
+                       report.Contains(tr Strings.GroupTemplates.leftGroup) && (groupOf leaving).Value.hwnd=manualOwner.hwnd)
+                    "Final counts included a moved tab or the template reclaimed it"
+                use cancelled = new WindowLaunchTracker(start=(fun _ -> null))
+                cancelled.Open {template with items=[item "open";item "waiting"]}
+                let openingTab = (makeForm "Cancelled launch").Handle
+                pumpUntil "Cancelled template never claimed its tab" (fun () ->
+                    groupOf openingTab |> Option.exists(fun group -> cancelled.Owns(OS().windowFromHwnd openingTab,group)))
+                let openingGroup = (groupOf openingTab).Value
+                check (starting openingGroup openingTab) "A pending template did not mute its new tab"
+                (cancelled :> IDisposable).Dispose()
+                check (not (starting openingGroup openingTab)) "Disposing a template left its window muted"
                 launcher.Open silent
                 (launcher :> IDisposable).Dispose()
                 check (not launcher.IsBusy) "Disposing a launcher left its timer running"
@@ -578,6 +659,32 @@ let main() =
             check (GroupTemplates.displayName host=tr Strings.AppRules.windowsApps) "Template exposed the Windows apps host name"
             use hostIcon = ApplicationNames.targetIcon host.target 20 |> Option.get
             check (hostIcon.Width=20 && hostIcon.Height=20) "The Windows apps icon was not scaled for the template"
+            do
+                use owner = new Form(ShowInTaskbar=false)
+                owner.Show()
+                use apps = new GroupingApplicationMenu(allowFilesAndFolders=true,Owner=owner)
+                use rules = new GroupingApplicationMenu(Owner=owner)
+                let store = {host with appId="Microsoft.WindowsStore_8wekyb3d8bbwe!App"}
+                let settings = {host with appId="windows.immersivecontrolpanel_cw5n1h2txyewy!microsoft.windows.immersivecontrolpanel"}
+                let running = [store;settings;store;host]
+                apps.UpdateItems running
+                rules.UpdateItems running
+                check (apps.Applications.Length=2 && rules.Applications.Length=1)
+                    "Template picker collapsed distinct hosted apps or split an app rule by package"
+                let mutable picked = None
+                apps.TemplatePicked.Add(fun item -> picked <- Some item)
+                apps.Open(owner.RectangleToScreen(owner.ClientRectangle),[])
+                let choice = apps.Choice.Value
+                let expected = [store;settings] |> List.sortBy(fun app -> (GroupTemplates.displayName app).ToUpperInvariant())
+                for i in 0..1 do
+                    let app = expected.[i]
+                    let name = AppIcons.GetAppDisplayName app.appId
+                    if not (String.IsNullOrWhiteSpace name) && name<>app.appId then
+                        check (choice.ItemText(i)=name && GroupTemplates.displayName app=name)
+                            "The app picker and template editor disagreed about a hosted app"
+                apps.UpdateItems [expected.Head]
+                choice.Choose(1)
+                check (picked=Some expected.[1]) "A late scan replaced the selected hosted app"
             let language = api.getValue "language"
             let theme = api.getValue "tabThemeMode"
             try

@@ -463,6 +463,8 @@ let main() =
     check (not(GroupTemplates.valid [recipe] {recipe with id="other";name="project a"})) "Duplicate template names were accepted"
     check (not(GroupTemplates.valid [] {recipe with items=[]})) "An empty template was accepted"
     check (not(GroupTemplates.valid [] {recipe with items=[{item with target="missing-template-target.exe"}]})) "A missing launch target was accepted"
+    check (GroupTemplates.valid [] {recipe with items=[WindowLaunch.item @"\\offline\share\project"]})
+          "An unavailable network path was treated as a missing local target"
     check (isNull (PackagedApp.Resolve(@"C:\Apps\WindowsTerminal.exe",""))) "A loose executable was redirected by name"
     // Hosts without Terminal still exercise legacy settings and ordinary executables.
     let family = "Microsoft.WindowsTerminal_8wekyb3d8bbwe"
@@ -485,6 +487,14 @@ let main() =
     let folderStart = WindowLaunch.startInfo {item with target=Path.GetTempPath()}
     check (Path.GetFileName(folderStart.FileName)="explorer.exe" && folderStart.Arguments.Contains(Path.GetTempPath())) "Folder recipe did not open its saved folder"
     check (not(WindowLaunch.matches true (Some 10) 10 None None)) "A pre-existing window could be claimed"
+    check (WindowLaunch.matchesHosted true true true (Some 10) 10 &&
+           WindowLaunch.matchesHosted false false false (Some 10) 10)
+          "A new hosted window or a newly populated empty frame was missed"
+    check (not (WindowLaunch.matchesHosted true false true (Some 10) 10 ||
+                WindowLaunch.matchesHosted true true false (Some 10) 10 ||
+                WindowLaunch.matchesHosted true true true (Some 10) 11 ||
+                WindowLaunch.matchesHosted true true true None 0))
+          "A populated frame, old process or unrelated hosted window was claimed"
     check (not(WindowLaunch.matches false (Some 10) 11 None None)) "An unrelated process could be claimed"
     check (not(WindowLaunch.matches false None 11 None None)) "An unknown launch claimed a window"
     check (WindowLaunch.matches false (Some 10) 10 None None) "A newly launched process was not matched"
@@ -552,6 +562,29 @@ let main() =
         window.matchType <- WorkspaceWindowTitleMatchType.ExactMatch
         window.zorder <- zorder
         window
+    let hostPath = Path.Combine(Environment.SystemDirectory,"ApplicationFrameHost.exe")
+    let hosted id =
+        let saved = savedWindow "Same title" hostPath 0
+        saved.appId <- id
+        WorkspaceWindow.deserialize(saved.serialize())
+    let calc,store = hosted "Example_1!Calculator",hosted "Example_1!Store"
+    let hostedGroup = WorkspaceGroup(name="apps",placement=placement)
+    Workspace(name="hosted").addGroup hostedGroup
+    hostedGroup.addWindow calc
+    hostedGroup.addWindow store
+    let recipe = WorkspaceGroupLaunch.recipe hostedGroup
+    check (recipe.items |> List.map(fun item -> item.appId) = ["Example_1!Calculator";"Example_1!Store"])
+        "Workspace group launch lost hosted app identities"
+    check (WorkspaceRestore.launchTargets [store.appId] [store;calc;calc]=[calc.appId] &&
+           WorkspaceRestore.launchTargets [] [calc;store]=[calc.appId;store.appId])
+        "One running Windows app prevented launching another app with the same host"
+    let frames = List2([IntPtr(31),"Same title",hostPath;IntPtr(32),"Same title",hostPath])
+    let byIdentity = WindowResolver(frames,hostedId=(fun hwnd -> if hwnd=IntPtr(31) then store.appId else calc.appId))
+    check (byIdentity.resolve(calc,true)=Some(IntPtr(32)) && byIdentity.resolveApp(store)=Some(IntPtr(31)))
+        "Shared hosts with identical titles crossed workspace slots"
+    let unknown = WindowResolver(frames,hostedId=(fun _ -> null))
+    check (unknown.resolve(store,true).IsNone && unknown.resolve(store,false).IsNone && unknown.resolveApp(store).IsNone)
+        "A title or host path alone was accepted as a packaged app identity"
     let first = savedWindow "Shared title" @"C:\Apps\Editor.exe" 1
     let second = savedWindow "Shared title" @"C:\Apps\Browser.exe" 0
     let savedGroup = WorkspaceGroup(name="ordered",placement=placement)
@@ -630,6 +663,11 @@ let main() =
     let secondTry = { WorkspaceRestoreResult.Of("Session",1,["Slow.exe","Report";"Denied.exe",""],[]) with
                         windows=["Other.exe","Mail"]; pending=[null,slow;null,denied] }
     let both = firstTry.Then(secondTry,["Denied.exe","Access is denied."])
+    let packageTry = { WorkspaceRestoreResult.Of("Hosted",0,[],[]) with pending=[null,calc]; launchable=[calc.appId] }
+    let packageFailure = packageTry.Then(packageTry,[calc.appId,"Failed"])
+    check (packageFailure.launches=[calc.appId,Some "Failed"] && packageFailure.failed=[calc.name,"Failed"] &&
+           (packageFailure.noticeLines(fun _ -> false)).Length=1)
+        "The workspace reported the same failure again under the internal package ID"
     check (both.windows=["Editor.exe","Notes";"Other.exe","Mail"] && both.launches=[@"C:\Apps\Slow.exe",None;@"C:\Apps\Denied.exe",Some "Access is denied."])
           (sprintf "The second try lost the windows restored or the apps started: %A %A" both.windows both.launches)
     let notFound = both.notFound(fun _ -> true)

@@ -50,24 +50,39 @@ module Strings =
         let directory = { Localization.literal ("Working directory") with zh="工作目录"; ja="作業ディレクトリ"; ar="مجلد العمل"; ko="작업 디렉터리" } // TODO(l10n)
         let help = { Localization.literal "Save a group’s apps and folders in tab order. Unsaved content and app sessions are not included." with zh="按标签顺序保存组内的应用和文件夹，不包含未保存的内容和应用会话。"; ja="グループのアプリとフォルダーをタブ順に保存します。未保存の内容やアプリのセッションは含まれません。"; ar="احفظ تطبيقات المجموعة ومجلداتها بترتيب علامات التبويب. لا يشمل ذلك المحتوى غير المحفوظ أو جلسات التطبيقات."; ko="그룹의 앱과 폴더를 탭 순서대로 저장합니다. 저장하지 않은 내용과 앱 세션은 포함되지 않습니다." } // TODO(l10n)
         let invalid = { Localization.literal "Use a unique name and keep at least one item. Check that all paths exist or leave the working directory blank." with zh="名称不能重复，请至少保留一项。请确认所有路径都存在，工作目录可以留空。"; ja="重複しない名前を入力し、項目を1つ以上残してください。各パスが存在するか確認してください。作業ディレクトリは空欄でも構いません。"; ar="استخدم اسماً فريداً واحتفظ بعنصر واحد على الأقل. تأكد من وجود جميع المسارات. يمكنك ترك مجلد العمل فارغاً."; ko="고유한 이름을 입력하고 항목을 하나 이상 남겨 두세요. 모든 경로가 존재하는지 확인하세요. 작업 디렉터리는 비워 둘 수 있습니다." } // TODO(l10n)
-        let opening current total app =
-            { Localization.literal (sprintf "Opening %d of %d · %s" current total app) with
-                zh=sprintf "正在打开 %d/%d · %s" current total app; zhHant=sprintf "正在開啟 %d/%d · %s" current total app
-                ja=sprintf "%d/%d を開いています · %s" current total app; ko=sprintf "%d/%d 여는 중 · %s" current total app
-                ar=sprintf "جارٍ فتح %d من %d · %s" current total app } // TODO(l10n)
-        let openedInGroup opened total =
-            if opened=0 then
-                { Localization.literal "No new windows opened." with zh="没有打开新窗口。" } // TODO(l10n)
-            else
-                { Localization.literal (sprintf "%d of %d opened in a new group." opened total) with
-                    zh=sprintf "共 %d 项，已在新组中打开 %d 项。" total opened } // TODO(l10n)
+        let grouped count total =
+            let noun = if total=1 then "window" else "windows"
+            { Localization.literal (sprintf "%d of %d %s grouped." count total noun) with
+                zh=sprintf "共 %d 个窗口，已归组 %d 个。" total count
+                zhHant=sprintf "共 %d 個視窗，已分組 %d 個。" total count
+                ja=sprintf "%d 個中 %d 個のウィンドウをグループ化しました。" total count
+                ko=sprintf "창 %d개 중 %d개를 그룹화했습니다." total count
+                ar=sprintf "تم تجميع %d من %d من النوافذ." count total } // TODO(l10n)
+        let waitingForWindows pending =
+            let text = if pending=1 then "Waiting for 1 more window…" else sprintf "Waiting for %d more windows…" pending
+            { Localization.literal text with
+                zh=sprintf "正在等待 %d 个窗口…" pending
+                zhHant=sprintf "正在等候 %d 個視窗…" pending
+                ja=sprintf "あと %d 個のウィンドウを待っています…" pending
+                ko=sprintf "창 %d개를 더 기다리는 중…" pending
+                ar=sprintf "بانتظار %d من النوافذ المتبقية…" pending } // TODO(l10n)
         let noWindow seconds =
             { Localization.literal (sprintf "No matching new window appeared within %d seconds." seconds) with
                 zh=sprintf "%d 秒内未找到匹配的新窗口。" seconds } // TODO(l10n)
         let groupClosed = { Localization.literal "The destination group closed." with zh="目标组已关闭。" } // TODO(l10n)
-        let alreadyOpen = { Localization.literal "Already open. This app may not support multiple windows." with zh="应用已打开，可能不支持多个窗口。" } // TODO(l10n)
+        let alreadyOpen = { Localization.literal "A window was already open. No new window was found." with zh="已有窗口，未找到新窗口。" } // TODO(l10n)
+        let leftGroup = { Localization.literal "The window closed or left the new group." with zh="窗口已关闭或已移出新组。" } // TODO(l10n)
+        let groupUnconfirmed = { Localization.literal "Couldn’t confirm whether the window is still in the new group." with zh="未能确认窗口是否仍在新组中。" } // TODO(l10n)
         let attachFailed = { Localization.literal "The window opened but did not join the group in time." with zh="窗口已打开，但未能及时加入分组。" } // TODO(l10n)
-        let hostOnly = { Localization.literal "Only the Windows app host was saved. It cannot reopen the original app." with zh="模板中只保存了 Windows 应用宿主，无法用它重新打开原应用。" } // TODO(l10n)
+        let unknownApp = { Localization.literal "Unknown app" with zh="未知应用" } // TODO(l10n)
+        let sourceTab number = { Localization.literal (sprintf "Tab %d" number) with zh=sprintf "第 %d 个标签" number } // TODO(l10n)
+        let hostOnly = { Localization.literal "Couldn’t determine how to launch this app." with zh="无法确定如何启动此应用。" } // TODO(l10n)
+        let missingTarget = { Localization.literal "File or folder not found." with zh="找不到文件或文件夹。" } // TODO(l10n)
+        let editNotSaved = { Localization.literal "Changes weren’t saved. Check or remove the unavailable items." with zh="更改未保存，请检查或移除不可用的启动项。" } // TODO(l10n)
+        let noneSaved = { Localization.literal "Nothing was saved. No launch items were available." with zh="没有可用的启动项，未保存模板。" } // TODO(l10n)
+        let partiallySaved count total =
+            { Localization.literal (sprintf "%d of %d items saved. Skipped items are listed below." count total) with
+                zh=sprintf "共 %d 项，已保存 %d 项。以下项目已跳过。" total count } // TODO(l10n)
         let packageDirectory = { Localization.literal "This app has no execution alias. Clear the working directory to launch it." with zh="此应用没有执行别名。请清空工作目录后再启动。" } // TODO(l10n)
         let text caption = { caption=caption; description=help; keywords=title }
 

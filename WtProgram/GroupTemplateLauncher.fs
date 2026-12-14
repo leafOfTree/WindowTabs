@@ -28,15 +28,16 @@ type GroupTemplateLauncher(launches:WindowLaunchTracker) =
             let windows = group.windows.list
             let items = windows |> List.map(fun window ->
                 let app = try os.windowFromHwnd(window).pid.processPath with _ -> ""
-                GroupTemplates.capture app window)
+                let title = try os.windowFromHwnd(window).text with _ -> ""
+                GroupTemplates.capture app window,title)
             // Shell automation runs off the owner STA; the captured tab order remains stable.
             let task = Threading.Tasks.Task.Run(fun () ->
-                List.map2(fun hwnd (item:GroupTemplateItem) ->
+                List.map2(fun hwnd (item,title) ->
                     try
                         match Shell.getShellFolder hwnd with
-                        | Some folder -> WindowLaunch.item folder.path
-                        | None -> item
-                    with _ -> item) windows items)
+                        | Some folder -> WindowLaunch.item folder.path,title
+                        | None -> item,title
+                    with _ -> item,title) windows items)
             let timer = new Timer(Interval=100)
             captureTimers.Add timer |> ignore
             let since = DateTime.UtcNow

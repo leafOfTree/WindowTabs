@@ -14,7 +14,7 @@ module ImgHelper =
     /// behind ApplicationFrameHost publish no window icon; their package icon is used instead.
     let windowIcon (window:Window) : Image option =
         if window.className="ApplicationFrameWindow" then
-            AppIcons.GetAppIcon(AppIcons.GetHostedAppId(window.hwnd),32) |> Option.ofObj |> Option.map(fun icon -> icon :> Image)
+            AppIcons.GetAppIcon(AppIcons.GetHostedIconAppId(window.hwnd),32) |> Option.ofObj |> Option.map(fun icon -> icon :> Image)
         else
             let big,small = window.iconBig,window.iconSmall
             let source,other = if big.Width >= small.Width then big,small else small,big
@@ -116,9 +116,8 @@ module ApplicationNames =
         else SettingsUi.programIcon path size |> Option.ofObj |> Option.map(fun image -> image :> Image)
 
     let templateIcon (item:GroupTemplateItem) size =
-        if item.appId="" then targetIcon item.target size else
-        AppIcons.GetAppIcon(item.appId,size) |> Option.ofObj |> Option.map(fun image -> image :> Image)
-        |> Option.orElseWith(fun () -> targetIcon item.target size)
+        LaunchIcons.load item.target item.appId size |> Option.map(fun image -> image :> Image)
+        |> Option.orElseWith(fun () -> if isWindowsApps item.target then targetIcon item.target size else None)
 
     /// Always an image, so lists of apps line up.
     let icon path (window:Window option) : Image =
@@ -130,7 +129,7 @@ type GroupingApplicationMenu(?allowFilesAndFolders:bool) as this =
     let allowFilesAndFolders = defaultArg allowFilesAndFolders false
     /// Holds the hidden drop-down control; set once the page is built.
     let mutable owner : Control = null
-    let mutable paths : string[] = [||]
+    let mutable applications : (GroupTemplateItem * string)[] = [||]
     /// One window of each running app, by app, for its icon.
     let mutable windows : Map<string,IntPtr> = Map.empty
     let scanned = Event<EventArgs>()
@@ -139,10 +138,14 @@ type GroupingApplicationMenu(?allowFilesAndFolders:bool) as this =
     let mutable choice : SettingsCombo option = None
     let mutable dropDown : ToolStripDropDown option = None
     let picked = Event<string>()
-    let scanner = new LatestWork<(string * IntPtr) list>(InvokerService.invoker :> IDispatcher,
+    let templatePicked = Event<GroupTemplateItem>()
+    let pick item =
+        if allowFilesAndFolders then templatePicked.Trigger item
+        else picked.Trigger item.target
+    let scanner = new LatestWork<(GroupTemplateItem * IntPtr) list>(InvokerService.invoker :> IDispatcher,
         (fun found ->
-            windows <- found |> List.rev |> List.map(fun (path,hwnd) -> AppIdentity.key path,hwnd) |> Map.ofList
-            this.UpdateApplications(List.map fst found)
+            windows <- found |> List.rev |> List.map(fun (item,hwnd) -> AppIdentity.key item.target,hwnd) |> Map.ofList
+            this.UpdateItems(List.map fst found)
             scanned.Trigger(EventArgs.Empty)),ignore,ignore)
     let retire() =
         choice |> Option.iter(fun previous -> owner.Controls.Remove(previous); previous.Dispose())
@@ -163,12 +166,20 @@ type GroupingApplicationMenu(?allowFilesAndFolders:bool) as this =
         pendingTimer.Tick.Add(fun _ -> openPending())
 
     member _.Owner with set(control:Control) = owner <- control
-    member _.UpdateApplications(applications:string list) =
+    member _.UpdateApplications(paths:string list) =
+        this.UpdateItems(List.map WindowLaunch.item paths)
+    member _.UpdateItems(items:GroupTemplateItem list) =
         let unique = Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase)
-        paths <- applications
-                 |> List.filter(fun path -> not (String.IsNullOrWhiteSpace path) && unique.Add(AppIdentity.key path))
-                 |> List.sortBy(fun path -> (ApplicationNames.label path).ToUpperInvariant(),path.ToUpperInvariant())
-                 |> List.toArray
+        applications <-
+            items |> List.choose(fun item ->
+                // Rules apply to the host process. A template launches the particular app inside it.
+                let key = if allowFilesAndFolders && item.appId<>"" then item.appId else AppIdentity.key item.target
+                if String.IsNullOrWhiteSpace item.target ||
+                   (allowFilesAndFolders && WindowsAppsIcon.matches item.target && item.appId="") ||
+                   not (unique.Add key) then None
+                else Some(item,if allowFilesAndFolders then GroupTemplates.displayName item else ApplicationNames.label item.target))
+            |> List.sortBy(fun (item,label) -> label.ToUpperInvariant(),item.target.ToUpperInvariant())
+            |> List.toArray
     /// Looks for running apps again, off the UI thread.
     member _.Scan() =
         let filter = Services.filter
@@ -179,18 +190,20 @@ type GroupingApplicationMenu(?allowFilesAndFolders:bool) as this =
                 try
                     if window.isWindow && filter.isAppWindow(window.hwnd) then
                         let path = window.pid.processPath
-                        if String.IsNullOrWhiteSpace path then None else Some(path,window.hwnd)
+                        if String.IsNullOrWhiteSpace path then None else
+                        let item = if allowFilesAndFolders then GroupTemplates.capture path window.hwnd else WindowLaunch.item path
+                        Some(item,window.hwnd)
                     else None
                 with
                 | :? OperationCanceledException -> reraise()
                 | _ -> None) |> Array.toList)
-    member _.Applications = Array.copy paths
+    member _.Applications = applications |> Array.map(fun (item,_) -> item.target)
     /// Raised when a scan for running apps comes in.
     member _.Scanned = scanned.Publish
     /// A running app's path and topmost window, from the last scan.
     member _.Running(app:string) =
         let key = AppIdentity.key app
-        let path = paths |> Array.tryFind(fun path -> AppIdentity.key path=key)
+        let path = applications |> Array.tryPick(fun (item,_) -> if AppIdentity.key item.target=key then Some item.target else None)
         let window = windows.TryFind key |> Option.bind(fun hwnd -> try Some(OS().windowFromHwnd hwnd) with _ -> None)
                      |> Option.filter(fun window -> window.isWindow)
         path,window
@@ -202,6 +215,7 @@ type GroupingApplicationMenu(?allowFilesAndFolders:bool) as this =
     /// The list of the drop-down last opened.
     member _.DropDown = dropDown
     member _.Picked = picked.Publish
+    member _.TemplatePicked = templatePicked.Publish
     /// Opens as `Open` does, once the running apps are looked for again: one started after the
     /// page opened was missing. A slow look opens with what is known.
     member this.OpenFresh(anchor:Rectangle, excluded:string list) =
@@ -212,7 +226,9 @@ type GroupingApplicationMenu(?allowFilesAndFolders:bool) as this =
     /// Opens below a box on screen, leaving out the apps the group has already.
     member this.Open(anchor:Rectangle, excluded:string list) =
         retire()
-        shown <- paths |> Array.filter(fun path -> not (excluded |> List.exists(AppIdentity.same path)))
+        // A late scan must not change the app associated with a visible row.
+        let rows = applications |> Array.filter(fun (item,_) -> not (excluded |> List.exists(AppIdentity.same item.target)))
+        shown <- rows |> Array.map(fun (item,_) -> item.target)
         let stock id fallback =
             use icon = AppIcons.GetStockIcon(uint32 id)
             if isNull icon then ApplicationNames.glyphIcon fallback else ImgHelper.imgFromIcon icon
@@ -221,8 +237,13 @@ type GroupingApplicationMenu(?allowFilesAndFolders:bool) as this =
                 [|tr Strings.AppRules.browseApplication;tr Strings.GroupTemplates.addFolder|],
                 [|stock SHSTOCKICONID.SIID_DOCNOASSOC WindowGlyph;stock SHSTOCKICONID.SIID_FOLDER GroupGlyph|]
             else [|tr Strings.AppRules.browseApplication|],[|ApplicationNames.glyphIcon GroupGlyph|]
-        icons <- Array.append (shown |> Array.map this.Icon) browseIcons
-        let next = SettingsUi.choice (Array.append (shown |> Array.map ApplicationNames.label) browse)
+        let rowIcon (item:GroupTemplateItem,_) =
+            if allowFilesAndFolders && item.appId<>"" then
+                ApplicationNames.templateIcon item (Dpi.scale 16)
+                |> Option.defaultWith(fun () -> ApplicationNames.glyphIcon WindowGlyph)
+            else this.Icon item.target
+        icons <- Array.append (rows |> Array.map rowIcon) browseIcons
+        let next = SettingsUi.choice (Array.append (rows |> Array.map snd) browse)
         if allowFilesAndFolders then next.SeparatorsBefore <- [shown.Length+1]
         next.ItemImages <- icons
         next.AccessibleName <- tr Strings.AppRules.chooseApplication
@@ -236,14 +257,14 @@ type GroupingApplicationMenu(?allowFilesAndFolders:bool) as this =
         owner.Controls.Add(next)
         next.SelectedIndexChanged.Add(fun _ ->
             let index = next.SelectedIndex
-            if index>=0 && index<shown.Length then picked.Trigger(shown.[index])
-            elif allowFilesAndFolders && index=shown.Length+1 then
+            if index>=0 && index<rows.Length then pick (fst rows.[index])
+            elif allowFilesAndFolders && index=rows.Length+1 then
                 SettingsUi.chooseFolder (owner.FindForm()) (tr Strings.GroupTemplates.chooseDirectory) ""
-                |> Option.iter picked.Trigger
-            elif allowFilesAndFolders && index=shown.Length then
+                |> Option.iter (WindowLaunch.item >> pick)
+            elif allowFilesAndFolders && index=rows.Length then
                 use dialog = SettingsUi.programFileDialog None
-                if dialog.ShowDialog(owner.FindForm())=DialogResult.OK then picked.Trigger(dialog.FileName)
-            elif index=shown.Length then
+                if dialog.ShowDialog(owner.FindForm())=DialogResult.OK then pick (GroupTemplates.capture dialog.FileName IntPtr.Zero)
+            elif index=rows.Length then
                 use dialog = new OpenFileDialog(Title=tr Strings.AppRules.application,
                                                Filter=Localization.plain Strings.AppRules.applicationFiles,CheckFileExists=true)
                 if dialog.ShowDialog(owner)=DialogResult.OK then picked.Trigger(dialog.FileName))

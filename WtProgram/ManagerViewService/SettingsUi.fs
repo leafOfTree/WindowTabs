@@ -237,12 +237,7 @@ module SettingsUi =
         combo
 
     /// The caller owns the bitmap. Avoid Shell lookups on UNC paths.
-    let programIcon (path:string) size =
-        let localFile = path.Length>=3 && Char.IsLetter(path.[0]) && path.[1]=':' &&
-                        (path.[2]='\\' || path.[2]='/')
-        if localFile || path.StartsWith(@"shell:AppsFolder\",StringComparison.OrdinalIgnoreCase) then
-            AppIcons.GetFileIcon(path,size)
-        else null
+    let programIcon = LaunchIcons.file
 
     /// Keep Shell bitmaps with the control that paints them, including misses for unavailable apps.
     let programIconRenderer (owner:Control) =

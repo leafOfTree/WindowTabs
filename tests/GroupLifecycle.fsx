@@ -938,8 +938,26 @@ let main() =
                 pumpUntil "The attention fixture did not show its first tab" (fun () -> onGroup fixture (fun group -> group.topWindow=first.Handle))
                 let colour() = onGroup fixture (fun group -> group.ts.attentionColor(Tab(second.Handle)))
                 let attention = onGroup fixture (fun group -> group.tabAppearance.tabFlashBgColor)
-                onGroup fixture (fun group -> group.shellEvents(second.Handle,ShellEvent.HSHELL_FLASH))
-                pumpUntil "A flashing window's tab did not take the attention colour" (fun () -> colour()=Some attention)
+                onGroup fixture (fun group ->
+                    group.flashTab(Tab second.Handle,true)
+                    group.quietTemplateStart second.Handle
+                    group.shellEvents(second.Handle,ShellEvent.HSHELL_FLASH)
+                    group.shellEvents(first.Handle,ShellEvent.HSHELL_FLASH))
+                pumpUntil "A template launch muted another tab's attention" (fun () ->
+                    onGroup fixture (fun group -> group.ts.attentionColor(Tab first.Handle)=Some attention))
+                check (colour()=None) "A template tab flashed during startup"
+                onGroup fixture (fun group ->
+                    group.flashTab(Tab first.Handle,false)
+                    group.shellEvents(second.Handle,ShellEvent.HSHELL_FLASH)
+                    group.finishTemplateLaunch()
+                    group.shellEvents(first.Handle,ShellEvent.HSHELL_FLASH))
+                pumpUntil "Post-launch shell events did not drain" (fun () ->
+                    onGroup fixture (fun group -> group.ts.attentionColor(Tab first.Handle)=Some attention))
+                check (colour()=None) "A queued startup flash coloured the tab after launch"
+                onGroup fixture (fun group ->
+                    group.flashTab(Tab first.Handle,false)
+                    group.shellEvents(second.Handle,ShellEvent.HSHELL_FLASH))
+                pumpUntil "A template tab stayed muted after startup" (fun () -> colour()=Some attention)
                 OS().windowFromHwnd(second.Handle).setForeground(false)
                 onGroup fixture (fun group -> group.main(second.Handle,WinEvent.EVENT_SYSTEM_FOREGROUND))
                 pumpUntil "A tab brought to the front kept asking for attention" (fun () -> colour()=None)

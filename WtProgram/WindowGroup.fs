@@ -872,6 +872,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     /// The tab the group was last minimized from, which comes back first.
     let mutable minimizedFrom : IntPtr option = None
     let transitionClock = Stopwatch.StartNew()
+    let startingTemplateTabs = Collections.Generic.HashSet<IntPtr>()
     /// EXPERIMENTAL (ScaleChangeRefresh): tabs to refresh as they come in front, and the time until
     /// which a refreshed tab's own minimize and maximize are not the group's to follow.
     let staleFrames = Collections.Generic.HashSet<IntPtr>()
@@ -1349,7 +1350,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                 let side = max 32 (min 256 (min size.width size.height / 3))
                 let shellIcon =
                     try
-                        if window.className="ApplicationFrameWindow" then AppIcons.GetAppIcon(AppIcons.GetHostedAppId(hwnd),side)
+                        if window.className="ApplicationFrameWindow" then AppIcons.GetAppIcon(AppIcons.GetHostedIconAppId(hwnd),side)
                         else
                             let path = window.pid.processPath
                             if AppIcons.HasOwnIcon(path) then AppIcons.GetFileIcon(path,side) else null
@@ -2808,14 +2809,32 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     member this.flashTab(tab, flash) =
         flashEvent.Trigger(tab, flash)
         this.ts.setTabBgColor(tab, if flash then Some(this.tabAppearance.tabFlashBgColor) else None)
+
+    /// Windows can signal attention when several launching apps compete for focus.
+    /// Each multi-item template run owns a fresh group. Other tabs stay responsive.
+    member this.quietTemplateStart hwnd =
+        startingTemplateTabs.Add hwnd |> ignore
+        if this.ts.attentionColor(Tab hwnd).IsSome then this.flashTab(Tab hwnd,false)
+    member _.finishTemplateLaunch() =
+        DebugLog.writef "Template attention resumed: tabs=%d" startingTemplateTabs.Count
+        startingTemplateTabs.Clear()
+    member _.isTemplateStarting hwnd = startingTemplateTabs.Contains hwnd
         
-    member this.shellEvents(hwnd, evt) = this.invokeAsync <| fun() ->
+    member this.shellEvents(hwnd, evt) =
+        // The shell hook runs on the group STA. A queued callback can run after
+        // the launch has finished, so discard startup flashes at receipt too.
+        if evt=ShellEvent.HSHELL_FLASH && this.isTemplateStarting hwnd then
+            DebugLog.writef "Startup attention suppressed: hwnd=%A" hwnd
+        else this.dispatchShellEvent(hwnd,evt)
+
+    member private this.dispatchShellEvent(hwnd, evt) = this.invokeAsync <| fun() ->
         Cell.beginUpdate()
         match evt with
         | ShellEvent.HSHELL_FLASH ->
-            //don't flash if its only a single window in the group
+            // A launch can claim the tab between receipt and dispatch.
             if this.windows.contains(hwnd) &&
-               this.windows.count > 1 then
+               this.windows.count > 1 && not (this.isTemplateStarting hwnd) then
+                DebugLog.writef "Tab attention shown: hwnd=%A" hwnd
                 this.flashTab(Tab(hwnd), true)
         | ShellEvent.HSHELL_REDRAW ->
             if this.windows.contains(hwnd) then
@@ -3184,6 +3203,8 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
 
     member private this.removeWindowCore(hwnd, chooseNext:bool) = this.withUpdate <| fun() ->
         IndependentWindowParking.restore hwnd
+        // Discovery can detach and reattach the same HWND during startup.
+        // The launch owns its suppression until finishTemplateLaunch.
         inputOwnership.Remove hwnd |> ignore
         if not isDestroyed.value && this.windows.contains(hwnd) then
             this.onRemoved(hwnd)

@@ -109,6 +109,18 @@ module WindowLaunch =
         not (before.Contains hwnd) &&
         pid |> Option.exists(fun client -> owners.Value.Contains(client,hwnd))
 
+    /// Windows can reserve a hidden, empty frame before activating a packaged app.
+    let emptyFrames() =
+        let next after = WinUserApi.FindWindowEx(IntPtr.Zero,after,"ApplicationFrameWindow",null)
+        let seen = HashSet<IntPtr>()
+        let mutable hwnd = next IntPtr.Zero
+        while hwnd<>IntPtr.Zero && seen.Add hwnd do hwnd <- next hwnd
+        seen |> Seq.filter(fun frame -> WindowCloaking.IsCloaked frame && WindowCloaking.IsEmptyAppFrame frame)
+             |> Set.ofSeq
+
+    let matchesHosted wasOpen wasEmpty freshProcess expectedPid hostedPid =
+        hostedPid>0 && expectedPid=Some hostedPid && (not wasOpen || (wasEmpty && freshProcess))
+
     /// Never accept an old HWND or a merely same-named application's unrelated child.
     let matches wasOpen expectedPid actualPid (expectedFolder:string option) (actualFolder:string option) =
         not wasOpen &&
