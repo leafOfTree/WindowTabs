@@ -405,6 +405,8 @@ type SettingsIcon =
     | CopyIcon
     | WindowDetailsIcon
     | SwapIcon
+    | UndoIcon
+    | RedoIcon
 
 /// A small square icon button with hover help. As a toggle it stays highlighted while on.
 type SettingsIconButton(icon:SettingsIcon, help:string, ?toggle:bool) as this =
@@ -439,11 +441,14 @@ type SettingsIconButton(icon:SettingsIcon, help:string, ?toggle:bool) as this =
         let g = e.Graphics
         g.Clear(if isNull this.Parent then p.surface else this.Parent.BackColor)
         g.SmoothingMode <- Drawing2D.SmoothingMode.AntiAlias
-        if hovering || isChecked then
+        if (hovering && this.Enabled) || isChecked then
             use shape = SettingsShapes.rounded (RectangleF(0.0f,0.0f,float32 this.Width,float32 this.Height)) (SettingsShapes.controlRadius())
             use fill = new SolidBrush(if isChecked then Color.FromArgb(56,p.accent) else p.hover)
             g.FillPath(fill,shape)
-        let color = if isChecked then p.accent elif hovering then p.text else p.muted
+        let color =
+            if not this.Enabled then
+                if SystemInformation.HighContrast then SystemColors.GrayText else Color.FromArgb(105,p.muted)
+            elif isChecked then p.accent elif hovering then p.text else p.muted
         use pen = new Pen(color,float32(max 1 (int(Math.Round(Dpi.scaleF 1.4)))))
         pen.StartCap <- Drawing2D.LineCap.Round
         pen.EndCap <- Drawing2D.LineCap.Round
@@ -458,9 +463,13 @@ type SettingsIconButton(icon:SettingsIcon, help:string, ?toggle:bool) as this =
             | RefreshIcon -> glyph 0xE72C
             | CopyIcon -> glyph 0xE8C8
             | SwapIcon -> glyph 0xE8AB
-            | WindowDetailsIcon -> false
+            | WindowDetailsIcon | UndoIcon | RedoIcon -> false
         if not drawn then
             match icon with
+            | UndoIcon | RedoIcon ->
+                let point x y = at (if icon=UndoIcon then x else 1.0f-x) y
+                g.DrawLines(pen,[|point 0.36f 0.10f; point 0.10f 0.36f; point 0.36f 0.62f|])
+                g.DrawBezier(pen,point 0.10f 0.36f,point 0.63f 0.36f,point 0.90f 0.33f,point 0.90f 0.86f)
             | RefreshIcon ->
                 // A near-full clockwise circle, the arrowhead at its open end pointing along it.
                 let cx,cy,r = x0+s*0.5f,y0+s*0.5f,s*0.36f

@@ -9382,7 +9382,10 @@ module Strings =
     /// Written to the console a command line was given from.
     /// The group editor's popup.
     module GroupEditor =
-        let previews = { en="Window previews"; zh="窗口预览"; zhHant="視窗預覽";
+        let undo = { Localization.literal "Undo (Ctrl+Z)" with zh="撤销 (Ctrl+Z)"; zhHant="復原 (Ctrl+Z)" } // TODO(l10n)
+        let redo = { Localization.literal "Redo (Ctrl+Y)" with zh="重做 (Ctrl+Y)"; zhHant="重做 (Ctrl+Y)" } // TODO(l10n)
+        let groupByApp = { Localization.literal "Group by app" with zh="按应用分组"; zhHant="依應用程式分組" } // TODO(l10n)
+        let previews = { en="Show previews"; zh="显示预览"; zhHant="顯示預覽"; // TODO(l10n): use a verb in the remaining languages
                          es="Vistas previas de ventanas";
                          fr="Aperçus des fenêtres";
                          de="Fenstervorschauen";
