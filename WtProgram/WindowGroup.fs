@@ -1708,7 +1708,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
 
     member this.tabLayout : GroupTabLayout = {
         dock=this.ts.dock; columnWidth=this.ts.columnWidth
-        normalAlignment=this.ts.getAlignment TabUp; insideAlignment=this.ts.getAlignment TabDown
+        normalAlignment=this.ts.getAlignment (this.ts.directionFor false); insideAlignment=this.ts.getAlignment (this.ts.directionFor true)
         iconOnly=this.isIconOnly; position=this.ts.position; transparentMode=transparentModeChosen; keepWindowSizes=keepWindowSizesChosen }
 
     member private this.saveTabLayout chosen =
@@ -1787,8 +1787,8 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         this.setWindowModes(layout.transparentMode,layout.keepWindowSizes)
         this.ts.dock <- layout.dock
         this.ts.columnWidth <- layout.columnWidth
-        this.ts.setAlignment(TabUp,layout.normalAlignment)
-        this.ts.setAlignment(TabDown,layout.insideAlignment)
+        this.ts.setAlignment(this.ts.directionFor false,layout.normalAlignment)
+        this.ts.setAlignment(this.ts.directionFor true,layout.insideAlignment)
         this.ts.position <- layout.position
         this.isIconOnly <- layout.iconOnly
 

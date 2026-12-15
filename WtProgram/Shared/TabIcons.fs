@@ -146,7 +146,8 @@ module EmojiChoice =
         |> Array.collect(fun row -> row.Split(' '))
     /// StringInfo on .NET Framework splits skin tones and joined emoji into separate elements.
     let private emojiPrefix =
-        let pictograph = @"(?:[\uD83C-\uD83E][\uDC00-\uDFFF]|[\u00A9\u00AE\u203C-\u3299])"
+        let bmpPresentation = @"[\u231A\u231B\u23E9-\u23EC\u23F0\u23F3\u25FD\u25FE\u2614\u2615\u2648-\u2653\u267F\u2693\u26A1\u26AA\u26AB\u26BD\u26BE\u26C4\u26C5\u26CE\u26D4\u26EA\u26F2\u26F3\u26F5\u26FA\u26FD\u2705\u270A\u270B\u2728\u274C\u274E\u2753-\u2755\u2757\u2795-\u2797\u27B0\u27BF\u2B1B\u2B1C\u2B50\u2B55]"
+        let pictograph = @"(?:[\uD83C-\uD83E][\uDC00-\uDFFF]|" + bmpPresentation + @"|[\u00A9\u00AE\u203C-\u3299](?=\uFE0F|\uD83C[\uDFFB-\uDFFF]))"
         let glyph = pictograph + @"\uFE0F?(?:\uD83C[\uDFFB-\uDFFF])?"
         let flag = @"(?:\uD83C[\uDDE6-\uDDFF]){2}"
         let subdivision = @"\uD83C\uDFF4(?:\uDB40[\uDC20-\uDC7E])+\uDB40\uDC7F"
@@ -245,7 +246,7 @@ module GroupIconFile =
                     for x in 0..bitmap.Width-1 do
                         let pixel = bitmap.GetPixel(x,y)
                         if pixel.A>0uy then
-                            if pixel.R<>pixel.G || pixel.G<>pixel.B then singleInk <- false
+                            if pixel.R<>pixel.G || pixel.G<>pixel.B || pixel.R>80uy then singleInk <- false
                             left <- min left x
                             right <- max right x
                             top <- min top y

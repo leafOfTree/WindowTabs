@@ -483,7 +483,17 @@ let main() =
             note (options.Length=3) "Align tabs for this group… does not offer three places"
             if options.Length=3 then
                 options.[0].run() |> ignore
-                note (onGroupOf active (fun group -> group.ts.getAlignment TabUp)=TabLeft) "Align tabs for this group… did not align the tabs")
+                note (onGroupOf active (fun group -> group.ts.getAlignment TabUp)=TabLeft) "Align tabs for this group… did not align the tabs"
+                let pos = choicesOf "group-tab-position" active
+                if pos.Length=4 then
+                    pos.[2].run() |> ignore
+                    let alignmentCmd = (Commands.find "group-tab-alignment").Value
+                    pumpUntil "Vertical alignment label did not update after docking left" (fun () -> alignmentCmd.current active=tr Strings.Common.top)
+                    let verticalLabels = choicesOf "group-tab-alignment" active |> List.map(fun item -> item.label)
+                    note (verticalLabels=[tr Strings.Common.top;tr Strings.Common.center;tr Strings.Common.bottom])
+                         (sprintf "Vertical group alignment offered %A instead of Top/Center/Bottom" verticalLabels)
+                    pos.[0].run() |> ignore
+                    pumpUntil "Horizontal alignment label did not restore after docking top" (fun () -> alignmentCmd.current active=tr Strings.Common.left))
         attempt "group-auto-hide" (fun () ->
             let options = choicesOf "group-auto-hide" active
             note (options.Length=3) "Auto-hide tabs for this group… does not offer its three modes"

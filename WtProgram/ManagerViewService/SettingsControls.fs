@@ -1040,10 +1040,12 @@ type SettingsScrollBar() as this =
         match key &&& Keys.KeyCode with
         | Keys.Up | Keys.Down | Keys.PageUp | Keys.PageDown | Keys.Home | Keys.End -> true
         | _ -> base.IsInputKey(key)
+    member val LineStep = 0 with get,set
     override this.OnKeyDown(e) =
+        let line = if this.LineStep>0 then this.LineStep else Dpi.scale 32
         match e.KeyCode with
-        | Keys.Up -> this.setPosition(position-Dpi.scale 32)
-        | Keys.Down -> this.setPosition(position+Dpi.scale 32)
+        | Keys.Up -> this.setPosition(position-line)
+        | Keys.Down -> this.setPosition(position+line)
         | Keys.PageUp -> this.setPosition(position-viewport)
         | Keys.PageDown -> this.setPosition(position+viewport)
         | Keys.Home -> this.setPosition(0)

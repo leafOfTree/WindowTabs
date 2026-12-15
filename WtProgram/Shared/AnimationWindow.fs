@@ -47,6 +47,12 @@ type AnimationWindow(os:OS) =
     member this.setImage(value:Img) =
         image.value.iter(fun previous -> previous.bitmap.Dispose())
         image.set(Some(value))
+    member this.setImageAt(value:Img, at:Pt) =
+        scope.beginUpdate()
+        try
+            location.set(at)
+            this.setImage(value)
+        finally scope.endUpdate()
     member this.setLocation(value) = location.set(value)
     member this.setAlpha = alpha.set
     member this.hwnd = window.hwnd

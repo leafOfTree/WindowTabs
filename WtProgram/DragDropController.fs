@@ -582,7 +582,7 @@ type DragAction(info:DragActionInfo) =
                                     use previewBitmap = preview.bitmap
                                     let image = TabShadow.withDragShadow shadowPadding preview
                                     previewOffset <- (DragTabs.tabAt drag.below tab preview).add(Pt(shadowPadding,shadowPadding))
-                                    animationWindowCell.value.Value.setImage(image)
+                                    animationWindowCell.value.Value.setImageAt(image,ptScreenCell.value.sub(info.imageOffset.add(previewOffset)))
                                 | _ -> ())
                         with _ -> ())
                 | _ -> ()

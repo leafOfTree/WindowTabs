@@ -294,7 +294,24 @@ let main () =
                           "The divider between tabs should stand out more than the outer frame"
             use glyph = (GroupIconFile.load (EmojiChoice.prefix+"好")).Value
             use emoji = (GroupIconFile.load (EmojiChoice.prefix+"🚀")).Value
-            check (GroupIconFile.isGlyph glyph && not (GroupIconFile.isGlyph emoji)) "Colour emoji and title glyphs were confused"
+            use panda = (GroupIconFile.load (EmojiChoice.prefix+"🐼")).Value
+            use ball = (GroupIconFile.load (EmojiChoice.prefix+"⚽")).Value
+            check (GroupIconFile.isGlyph glyph && not (GroupIconFile.isGlyph emoji) &&
+                   not (GroupIconFile.isGlyph panda) && not (GroupIconFile.isGlyph ball))
+                  "Colour emoji and title glyphs were confused"
+            for ch in ["●";"©";"®";"™";"✓";"★";"▶";"⌘";"①";"㈱"] do
+                check (EmojiChoice.matches ch |> Seq.isEmpty) (sprintf "Ordinary symbol %s was treated as an emoji" ch)
+            for ch in ["❤️";"☝🏻";"©️";"⭐"] do
+                check (not (EmojiChoice.matches ch |> Seq.isEmpty) && EmojiChoice.valid ch) (sprintf "Valid emoji %s was rejected" ch)
+            let catalogEntries = EmojiCatalog.names.Value.Result.Keys |> Seq.toArray
+            check (catalogEntries.Length>3000 && Array.forall EmojiChoice.valid catalogEntries) "An EmojiCatalog entry failed EmojiChoice.valid"
+            do
+                use darkModeGlyph = Bemo.Win32.Forms.EmojiBitmap.RenderGrid([|"好"|],1,32,Color.White)
+                let brightest =
+                    [for y in 0..darkModeGlyph.Height-1 do for x in 0..darkModeGlyph.Width-1 do yield darkModeGlyph.GetPixel(x,y)]
+                    |> List.filter(fun p -> p.A>128uy)
+                check (not brightest.IsEmpty && brightest |> List.forall(fun p -> p.R>200uy && p.G>200uy && p.B>200uy))
+                      "RenderGrid with white ink did not render light pixels for dark mode"
             for background in [Color.Black;Color.White] do
                 let tab = {active with displayInfo={active.displayInfo with icon=glyph; bgColor=Some background}}
                 let sprite = (tab :> ISprite).children.list |> List.pick(fun (_,child) ->

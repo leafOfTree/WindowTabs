@@ -72,6 +72,19 @@ let main() =
             let lower = lowest.bottomPlacement(frame.width)
             check (lower.showInside && lower.bounds.bottom=screen.height && lower.bounds.width=frame.width-2*row.decoratorIndentNormal)
                   "A bottom row did not end on the last row of a window that ends where the screen does"
+            let work = Rect(Pt(0,0),Sz(screen.width,screen.height-Dpi.scale 48))
+            let fullscreen = { row with windowBounds=Rect(Pt(0,0),screen); monitorBounds=List2([work]) }
+            let fullBottom = fullscreen.bottomPlacement(frame.width)
+            check (fullBottom.showInside && fullBottom.bounds.bottom=work.bottom)
+                  "Fullscreen bottom tabs fell below the work area"
+            let behindTaskbar = { row with windowBounds=Rect(Pt(100,work.bottom-frame.height+Dpi.scale 20),frame.size); monitorBounds=List2([work]) }
+            let clampedBottom = behindTaskbar.bottomPlacement(frame.width)
+            check (clampedBottom.showInside && clampedBottom.bounds.bottom=work.bottom)
+                  "Window extending behind taskbar left bottom tabs behind taskbar"
+            let offscreen = { row with windowBounds=Rect(Pt(-20000,-20000),frame.size); monitorBounds=List2([work]) }
+            let offscreenBottom = offscreen.bottomPlacement(room)
+            check (not offscreenBottom.showInside && offscreenBottom.bounds.top=offscreen.windowBounds.bottom-offscreen.decoratorHeightOffset)
+                  "Off-screen fixture window should remain unclamped"
             // A tab dropped on the desktop keeps its place under the pointer whichever side of the
             // window its row lies: the window starts below a row over it and ends above one under it.
             let overlapping = { row with decoratorHeightOffset=Dpi.scale 2 }

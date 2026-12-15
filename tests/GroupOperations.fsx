@@ -2265,6 +2265,61 @@ let main() =
                 check (List.contains closeTabText alone && not(List.contains closeTabText (closeTexts handles.Head))) "Close tab was not moved to the top level with its shortcut"
                 check (List.head (closeTexts handles.Head)=Localization.tr Strings.TabMenu.closeOthers) "Bulk close menu does not start with Close others"
                 checkEmojiPicker (fun icon -> pickerIcon <- icon)
+                // Inactive-tab right-click targets that tab until a tab switch occurs.
+                do
+                    let activeTab = onGroup(fun group -> group.topWindow)
+                    let inactiveTab = onGroup(fun group -> group.windows.items.list |> List.find((<>) activeTab))
+                    let prevPicker = Services.tryGet<IEmojiPicker>()
+                    let mutable captured = None
+                    Services.register<IEmojiPicker>({ new IEmojiPicker with
+                        member _.Choose(_,apply,tabs) = captured <- Some(apply,tabs) })
+                    try
+                        let chooseItem = popupItems Strings.TabMenu.tabIcon inactiveTab |> List.find(fun item -> item.text=Localization.tr Strings.TabMenu.chooseEmoji)
+                        chooseItem.click()
+                        match captured with
+                        | Some(apply,Some order) ->
+                            use _sub = order.changed.Subscribe ignore
+                            check (order.value.head=inactiveTab) "Inactive tab emoji picker did not start on the right-clicked tab"
+                            onGroup(fun _ -> apply "🚀")
+                            check (iconTarget=inactiveTab) "Emoji pick on an inactive tab went to the foreground tab"
+                            onGroup(fun group ->
+                                group.tabActivate(Tab inactiveTab,false)
+                                group.tabActivate(Tab activeTab,false))
+                            check (order.value.head=activeTab) "Switching tabs did not retarget the open emoji picker"
+                            onGroup(fun _ -> apply "🎉")
+                            check (iconTarget=activeTab) "Emoji pick after switching tabs did not follow the newly active tab"
+                        | _ -> failwith "Choose emoji did not open IEmojiPicker with tab tracking"
+                    finally
+                        prevPicker |> Option.iter Services.register<IEmojiPicker>
+                // Bottom-docked tabLayout preserves normal (outside=TabDown) and inside (TabUp) alignments.
+                let wasDock,wasNormal,wasInside =
+                    onGroup(fun group -> group.ts.dock,group.ts.getAlignment TabUp,group.ts.getAlignment TabDown)
+                let mutable reported : (Pt * bool) option = None
+                try
+                    onGroup(fun group ->
+                        group.ts.dock <- TabDockBottom
+                        group.ts.setAlignment(TabDown,TabLeft)
+                        group.ts.setAlignment(TabUp,TabRight)
+                        let saved = group.tabLayout
+                        check (saved.normalAlignment=TabLeft && saved.insideAlignment=TabRight)
+                              "Bottom-docked tabLayout swapped normal and inside alignments"
+                        group.ts.setAlignment(TabDown,TabCenter)
+                        group.ts.setAlignment(TabUp,TabCenter)
+                        group.applyTabLayout saved
+                        check (group.ts.getAlignment TabDown=TabLeft && group.ts.getAlignment TabUp=TabRight)
+                              "Bottom-docked applyTabLayout swapped normal and inside alignments"
+                        let decorator = typeof<TabStrip>.GetFields(flags) |> Array.find(fun field -> field.FieldType=typeof<ITabStripMonitor>)
+                                        |> fun field -> field.GetValue(group.ts) :?> ITitleBarDropTarget
+                        decorator.tabInfos(false,group.topWindow,fun (_,middle) ->
+                            reported <- middle
+                            Thread.MemoryBarrier()))
+                    pumpUntil(fun () -> Thread.MemoryBarrier(); reported.IsSome)
+                    check (reported |> Option.exists snd) "Bottom-docked tabInfos did not anchor relative to bottom edge"
+                finally
+                    onGroup(fun group ->
+                        group.ts.dock <- wasDock
+                        group.ts.setAlignment(TabUp,wasNormal)
+                        group.ts.setAlignment(TabDown,wasInside))
                 let restoreIcon = popupItems Strings.TabMenu.tabIcon handles.Head |> List.find(fun item -> item.text=Localization.tr Strings.TabMenu.restoreTabIcon)
                 check (not(List.contains MenuFlags.MF_CHECKED restoreIcon.flags.list)) "Restore icon is marked as a selected state"
                 check (not(List.contains (Localization.tr Strings.TabMenu.chooseTabIconFile) alone)) "The icon file picker leaked into the top-level menu"

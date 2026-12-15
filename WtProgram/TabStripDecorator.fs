@@ -746,7 +746,11 @@ type TabStripDecorator(group:WindowGroup) as this =
                             use icon = os.windowFromHwnd(app).copyIcon IconTypeCodes.ICON_SMALL
                             icons.Add(icon.ToBitmap())
                         with _ -> ()
-                    let text = if label.Length>70 then label.Substring(0,69)+"…" else label
+                    let text =
+                        if label.Length>70 then
+                            let cut = if Char.IsHighSurrogate(label.[68]) then 68 else 69
+                            label.Substring(0,cut)+"…"
+                        else label
                     CmiRegular {text=text;image=MenuImages.groupStrip images (List.ofSeq icons);flags=List2();click=move}
                 finally
                     for icon in icons do icon.Dispose())
@@ -967,9 +971,27 @@ type TabStripDecorator(group:WindowGroup) as this =
                     Some(CmiRegular({text=tr restore;image=None;flags=staysOpen;click=fun() -> apply None}))
                     ] |> List.choose id)
 
-        let iconMenu = makeIconMenu Strings.TabMenu.tabIcon Strings.TabMenu.restoreTabIcon
-                            (fun () -> Services.program.getTabIcon hwnd) (fun path -> group.setTabIcon(hwnd,path))
-                            (fun path -> group.run(SetActiveTabIcon path)) (Some group.zorder)
+        let iconMenu =
+            let mutable switched = false
+            let order = group.zorder
+            let targetTabs =
+                { new ICellOutput<List2<IntPtr>> with
+                    member _.value =
+                        if switched || not(group.windows.contains hwnd) then order.value
+                        else List2(hwnd :: (order.value.list |> List.filter ((<>) hwnd)))
+                    member _.changed =
+                        { new IEvent<Handler<unit>,unit> with
+                            member _.AddHandler h = order.changed.AddHandler h
+                            member _.RemoveHandler h = order.changed.RemoveHandler h
+                            member _.Subscribe obs =
+                                switched <- false
+                                order.changed.Subscribe({ new IObserver<unit> with
+                                    member _.OnNext(_:unit) = switched <- true; obs.OnNext()
+                                    member _.OnError err = obs.OnError err
+                                    member _.OnCompleted() = obs.OnCompleted() }) } }
+            makeIconMenu Strings.TabMenu.tabIcon Strings.TabMenu.restoreTabIcon
+                (fun () -> Services.program.getTabIcon hwnd) (fun path -> group.setTabIcon(hwnd,path))
+                (fun path -> group.run(SetTabIcon((if switched then group.topWindow else hwnd),path))) (Some targetTabs)
 
         List2([
             Some(newTabItem)
@@ -1417,12 +1439,13 @@ type TabStripDecorator(group:WindowGroup) as this =
                 if WinUserApi.IsWindow this.ts.hwnd && group.windows.contains hwnd then
                     let windows = if whole then group.lorder.list else [hwnd]
                     let infos = [for window in windows -> Tab window,this.ts.tabInfo(Tab window)]
-                    // The middle of the window's tab from the frame's top left, as its row stands.
+                    // The middle of the window's tab from its anchored edge, as its row stands.
                     let middle =
                         match group.bounds.value,List.tryFindIndex ((=) (Tab hwnd)) this.ts.lorder.list with
                         | Some frame,Some _ ->
                             let r = this.ts.rowTab(Tab hwnd)
-                            Some(Pt(r.left+r.width/2-frame.left,r.top+r.height/2-frame.top))
+                            let fromBottom = this.ts.dock=TabDockBottom
+                            Some(Pt(r.left+r.width/2-frame.left,r.top+r.height/2-(if fromBottom then frame.bottom else frame.top)),fromBottom)
                         | _ -> None
                     report(infos,middle)
 

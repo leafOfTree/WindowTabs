@@ -1271,14 +1271,17 @@ type TabStrip(monitor:ITabStripMonitor) as this =
                 else
                     // How far the pointer is from the edge, into the window.
                     let inward =
-                        float(match dock with
-                              | TabDockTop -> point.y-start.y
-                              | TabDockBottom -> start.y-point.y
-                              | TabDockLeft -> point.x-start.x
-                              | TabDockRight -> start.x-point.x)
+                        max 0.0 (float(match dock with
+                                       | TabDockTop -> point.y-start.y
+                                       | TabDockBottom -> start.y-point.y
+                                       | TabDockLeft -> point.x-start.x
+                                       | TabDockRight -> start.x-point.x))
                     let anchor =
                         match endInward with
-                        | Some value -> value
+                        | Some value ->
+                            let updated = min value inward
+                            endInward <- Some updated
+                            updated
                         | None ->
                             endInward <- Some inward
                             inward
@@ -1414,7 +1417,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
         layoutChangedEvent.Trigger(false)
             
     /// How a row is drawn, inside the window's edge or outside it; the bottom row mirrors the top.
-    member private this.directionFor(inside:bool) =
+    member internal this.directionFor(inside:bool) =
         match dockCell.value with
         | TabDockBottom -> if inside then TabUp else TabDown
         | _ -> if inside then TabDown else TabUp

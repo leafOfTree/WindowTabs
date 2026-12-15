@@ -348,14 +348,23 @@ type RuleConditionDialog(title:string, field:string, hint:string, examplesNote:s
     /// the way's own number.
     let ways = [|3;0;1;2;4|]
     let methodChoice = SettingsUi.choice (ways |> Array.map(fun way -> tr WindowTitleMatcher.labels.[way]))
-    let scroll = new SettingsScrollBar(Name="rule-pattern-scroll",TabStop=false,Visible=false)
+    let scroll = new SettingsScrollBar(Name="rule-pattern-scroll",TabStop=false,Visible=false,LineStep=1)
     let mutable syncScroll = ignore
     let patternBox =
         { new TextBox(Name="rule-pattern",Multiline=true,AcceptsReturn=true,WordWrap=true,AutoSize=false,Font=SettingsUi.bodyFont()) with
             override editor.WndProc(message) =
-                base.WndProc(&message)
-                // The native editor also scrolls the caret after typing, selection or a drag.
-                if message.Msg=WindowMessages.WM_PAINT then syncScroll() }
+                if message.Msg=0x020A then
+                    let delta = int(int16((message.WParam.ToInt64() >>> 16) &&& 0xFFFFL))
+                    if delta<>0 then
+                        let lines = max 1 SystemInformation.MouseWheelScrollLines
+                        let step = if delta>0 then -lines else lines
+                        WinUserApi.SendMessage(editor.Handle,EditControlMessages.EM_LINESCROLL,IntPtr.Zero,IntPtr(step)) |> ignore
+                        syncScroll()
+                    message.Result <- IntPtr.Zero
+                else
+                    base.WndProc(&message)
+                    // The native editor also scrolls the caret after typing, selection or a drag.
+                    if message.Msg=WindowMessages.WM_PAINT then syncScroll() }
     let patternInput = new SettingsTextInput(patternBox)
     let width = Dpi.scale 440
     let hintLabel = new Label(Text=hint,AutoSize=true,UseMnemonic=false,Tag="muted",Name="rule-hint",MaximumSize=Size(width,0),Margin=Padding(0,0,0,Dpi.scale 12))

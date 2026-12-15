@@ -1111,6 +1111,15 @@ let main() =
                         check (strip.dock=TabDockBottom) "Tabs turned at the end of their edge did not go on to the bottom edge, with the pointer drawn straight to it"
                         send WindowMessages.WM_RBUTTONUP (Pt(grab.x,Dpi.scale 598))
                         reset()
+                        // Dragging outward past the edge must not accumulate negative anchor credit.
+                        send WindowMessages.WM_RBUTTONDOWN grab
+                        moveBy (Dpi.scale 5) (-Dpi.scale 80)
+                        moveBy (Dpi.scale 5) (Dpi.scale 10)
+                        check (strip.dock=TabDockTop) "Outward overshoot turned the row immediately on re-entering the window"
+                        moveBy (Dpi.scale 5) (Dpi.scale 50)
+                        check (strip.dock=TabDockTop) "Outward overshoot lowered the inward turn threshold below 60"
+                        send WindowMessages.WM_RBUTTONUP (grab.add(Pt(Dpi.scale 5,Dpi.scale 50)))
+                        reset()
                         // Away from an end nothing turns however far they are pulled. Slid back into the end with the
                         // pointer already far from the edge, they do not turn on arriving either: it takes 60 more.
                         send WindowMessages.WM_RBUTTONDOWN grab
@@ -1807,6 +1816,17 @@ let main() =
                 check strip.isMouseOver.value "Removing a covering application window did not restore tab hover"
                 pointerProperty.SetValue(strip,box(fun () -> Cursor.Position))
             finally strip.destroy()
+        do
+            let os = OS()
+            let aw = new AnimationWindow(os)
+            try
+                aw.setLocation(Pt(-9500,-9500))
+                aw.setImage(Img(Sz(24,24)))
+                aw.setIsVisible true
+                aw.setImageAt(Img(Sz(48,48)),Pt(-9400,-9350))
+                check (os.windowFromHwnd(aw.hwnd).bounds=Rect(Pt(-9400,-9350),Sz(48,48)))
+                      "AnimationWindow.setImageAt did not move and resize atomically"
+            finally aw.Dispose()
         printfn "PASS: unchanged hover/moves skip rendering; cross-tab hover, clicks, capture, close, resize, direction, collapse and shadow recovery."
     finally
         Dpi.set originalDpi

@@ -1727,6 +1727,15 @@ otepad.exe"]},
                 assertTrue (bar.Visible && dialog.Pattern.ScrollBars=ScrollBars.None) "Overflowing conditions should use the settings scrollbar"
                 key bar Keys.End
                 assertTrue (WinUserApi.SendMessage(dialog.Pattern.Handle,EditControlMessages.EM_GETFIRSTVISIBLELINE,IntPtr.Zero,IntPtr.Zero).ToInt32()>0) "The settings scrollbar did not move the text"
+                dialog.Pattern.Lines <- [|"1";"2";"3";"4";"5";"6";"7";"8"|]
+                assertTrue (bar.LineStep=1) "Rule condition scrollbar should scroll one line per arrow press"
+                key bar Keys.Home
+                let firstLineNow() = WinUserApi.SendMessage(dialog.Pattern.Handle,EditControlMessages.EM_GETFIRSTVISIBLELINE,IntPtr.Zero,IntPtr.Zero).ToInt32()
+                assertTrue (firstLineNow()=0) "Home key did not scroll rule pattern back to top"
+                key bar Keys.Down
+                assertTrue (firstLineNow()=1) (sprintf "Down arrow scrolled %d lines instead of 1" (firstLineNow()))
+                WinUserApi.SendMessage(dialog.Pattern.Handle,0x020A,IntPtr(-120 <<< 16),IntPtr.Zero) |> ignore
+                assertTrue (firstLineNow()>1) "Mouse wheel over rule pattern did not scroll the editor"
                 dialog.Pattern.Lines <- [|"Anki";"Settings";"Calculator"|]
                 assertTrue (not bar.Visible) "A scrollbar remained for three visible conditions"
                 assertTrue (dialog.Pattern.ClientSize.Height >= 3 * dialog.Pattern.Font.Height) "Three patterns do not fit in the editor"

@@ -316,11 +316,27 @@ module Commands =
                     with preview=before |> Option.map(fun _ -> apply value); undo=before |> Option.map apply } ]
         current,options
     let private positions = [Strings.TabMenu.top,TabDockTop; Strings.TabMenu.bottom,TabDockBottom; Strings.Common.left,TabDockLeft; Strings.Common.right,TabDockRight]
-    let private alignments = [Strings.Common.left,TabLeft; Strings.Common.center,TabCenter; Strings.Common.right,TabRight]
+    let private horizontalAlignments = [Strings.Common.left,TabLeft; Strings.Common.center,TabCenter; Strings.Common.right,TabRight]
+    let private verticalAlignments = [Strings.Common.top,TabLeft; Strings.Common.center,TabCenter; Strings.Common.bottom,TabRight]
     let private autoHides = [Strings.Common.never,"Never"; Strings.Common.whenMaximized,"Maximized"; Strings.Common.always,"Always"]
     let private positionChoice = groupChoice positions (fun shown -> Some shown.dock) SetTabDock
     /// A row dragged to a place of its own is on no alignment.
-    let private alignmentChoice = groupChoice alignments (fun shown -> if shown.placed then None else Some shown.alignment) SetTabAlignment
+    let private alignmentChoice =
+        let optionsFor hwnd =
+            let vertical = shownChoices hwnd |> Option.exists(fun shown -> shown.dock=TabDockLeft || shown.dock=TabDockRight)
+            if vertical then verticalAlignments else horizontalAlignments
+        let current hwnd =
+            shownChoices hwnd |> Option.bind(fun shown -> if shown.placed then None else Some shown.alignment)
+            |> Option.bind(fun value -> optionsFor hwnd |> List.tryFind(fun (_,each) -> each=value))
+            |> Option.map(fun (text,_) -> tr text) |> Option.defaultValue ""
+        let options hwnd =
+            let ticked = current hwnd
+            let apply value = fun () -> onGroup (fun g -> g.run(SetTabAlignment value); readAgain g) hwnd
+            let before = shownChoices hwnd |> Option.bind(fun shown -> if shown.placed then None else Some shown.alignment)
+            [ for text,value in optionsFor hwnd ->
+                { choice (tr text) (if tr text=ticked then "✓" else "") (apply value)
+                    with preview=before |> Option.map(fun _ -> apply value); undo=before |> Option.map apply } ]
+        current,options
     /// A group following the setting shows the setting's mode.
     let private autoHideChoice =
         groupChoice autoHides (fun shown -> Some(shown.autoHide |> Option.defaultWith(fun () -> Services.settings.getValue "autoHideMode" :?> string))) SetAutoHide
