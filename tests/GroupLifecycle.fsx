@@ -25,7 +25,29 @@ let pumpUntilShowing description (state:unit -> string) predicate =
     try pumpUntil description predicate
     with _ -> failwithf "%s: %s" description (state())
 
+let checkSnapDispatch() =
+    let queued = SnapShortcut.message + 1
+    let received = ResizeArray<int>()
+    use proxy =
+        { new Form() with
+            override this.WndProc(message) =
+                if message.Msg=queued || message.Msg=SnapShortcut.message then received.Add message.Msg
+                else base.WndProc(&message) }
+    use app = new Form(Owner=proxy)
+    let owner,hwnd = proxy.Handle,app.Handle
+    TaskbarProxies.add owner
+    try
+        WinUserApi.PostMessage(owner,queued,IntPtr.Zero,IntPtr.Zero) |> ignore
+        let sender = Thread(ThreadStart(fun () -> TaskbarProxies.prepareSnap hwnd))
+        sender.Start()
+        // Join on an STA can pump sent messages, hiding a blocking send.
+        check (SpinWait.SpinUntil((fun () -> not sender.IsAlive),2000)) "Snap blocked the input thread"
+        pumpUntil "Snap did not reach the preview owner" (fun () -> received.Count>=2)
+        check (received.[0]=SnapShortcut.message) "Snap waited behind ordinary queued messages"
+    finally TaskbarProxies.remove owner
+
 let main() =
+    checkSnapDispatch()
     let burst = TemplateAttention()
     let noisy,quiet = IntPtr(41),IntPtr(42)
     burst.Start noisy
@@ -1753,7 +1775,14 @@ let main() =
             let partial = reloaded.restore().Value
             check (partial.pending.Length=1 && obj.ReferenceEquals(fst partial.pending.Head,selectedGroup))
                   "A partial single-group restore included missing windows from another group"
-            let retried = reloaded.retry partial
+            // The UI confirms the transfer before offering a retry or another restore.
+            // Otherwise both the old and staged groups can still list a.
+            verified <- None
+            partial.confirm(fun result -> verified <- Some result)
+            pumpUntil "Partial restore did not confirm the matched window" (fun () -> verified.IsSome)
+            check (verified.Value.restored=1 && verified.Value.failed.IsEmpty && verified.Value.pending.Length=1)
+                  "Partial restore lost the matched window or its missing sibling"
+            let retried = reloaded.retry verified.Value
             check (retried.restored=0 && retried.pending.Length=1 && retried.groups.Length=1 && nativeOrder right=[b])
                   "Retrying a selected group restored another group"
             selectedGroup.removeWindow missing

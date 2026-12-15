@@ -118,11 +118,12 @@ module TaskbarProxies =
     let add hwnd = windows.TryAdd(hwnd,()) |> ignore
     let remove hwnd = windows.TryRemove(hwnd) |> ignore
     let contains hwnd = windows.ContainsKey(hwnd)
-    /// Keep the keyboard hook independent of the group STA.
+    /// Sent messages precede queued placement events. The proxy lives on the
+    /// group STA, so SendNotifyMessage returns without blocking the keyboard hook.
     let prepareSnap hwnd =
         let proxy = WinUserApi.GetWindow(hwnd,GetWindowConstants.GW_OWNER)
         if contains proxy then
-            WinUserApi.PostMessage(proxy,SnapShortcut.message,hwnd,IntPtr.Zero) |> ignore
+            WinUserApi.SendNotifyMessage(proxy,SnapShortcut.message,hwnd,IntPtr.Zero) |> ignore
 
     /// A group with combined icons owns its windows, so they follow it between desktops.
     let ownsWindow (hwnd:IntPtr) = contains (WinUserApi.GetWindowLong(hwnd, WindowLongFieldOffset.GWL_HWNDPARENT))
