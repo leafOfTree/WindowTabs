@@ -1370,6 +1370,53 @@ let main() =
                             | Some image -> image.Dispose()
                             | None -> failwith "Ordinary Magic preview sets evict one another before reopening"
                     finally for window in many do window.Dispose()
+                do
+                    let watch = Diagnostics.Stopwatch.StartNew()
+                    let crowded = TaskSwitchIconView(items 60,magic=true)
+                    let view = crowded :> ITaskSwitchView
+                    try
+                        view.select 1
+                        use frame = crowded.Render()
+                        printfn "Magic 60-card first render: %.2f ms" watch.Elapsed.TotalMilliseconds
+                        watch.Restart()
+                        for i in 2..13 do
+                            view.select i
+                            crowded.Render(target=frame) |> ignore
+                        printfn "Magic 60-card selection: %.2f ms/frame" (watch.Elapsed.TotalMilliseconds/12.0)
+                        view.select 59
+                        crowded.Render(target=frame) |> ignore
+                        let mutable attempts = 0
+                        while crowded.HasDeferredCards && attempts<60 do
+                            crowded.Render(target=frame) |> ignore
+                            attempts <- attempts+1
+                        check (not crowded.HasDeferredCards) "A crowded Magic hand stopped filling its cards"
+                        // Also exercise a narrow repaint once every face has been cached.
+                        view.select 58
+                        crowded.Render(target=frame) |> ignore
+                        use reference = crowded.Render()
+                        reference.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug","magic-tiers.png"))
+                        let _,stride = view.navigationSteps
+                        if stride>1 then
+                            check (stride<60) "Magic navigation skipped the whole fan"
+                            for selected in [58;0;30;59] do
+                                view.select selected
+                                for i in 0..59 do
+                                    let corner = crowded.CardIconCenter i
+                                    check (Rectangle(Point.Empty,frame.Size).Contains corner && crowded.IndexAt(corner)=Some i)
+                                          (sprintf "Magic card %d lost its clickable icon at %A (stride %d, selected %d)" i corner stride selected)
+                        for y in 0..17..frame.Height-1 do
+                            for x in 0..17..frame.Width-1 do
+                                check (frame.GetPixel(x,y)=reference.GetPixel(x,y)) "A crowded Magic hand left stale pixels after selection"
+                        let small = TaskSwitchIconView(items 2,magic=true)
+                        let smallView = small :> ITaskSwitchView
+                        try
+                            let initialWidth = small.Size.Width
+                            let all = (items 60).list |> List.map(fun window -> {window=window;title="Window";highlights=[]})
+                            small.ReplaceSelected(all,35)
+                            check (small.Size.Width>=initialWidth && small.IndexAt(small.CardIconCenter 35)=Some 35)
+                                  "Expanding a small Magic group lost the chosen window"
+                        finally smallView.hide()
+                    finally view.hide()
                 let magicCards = TaskSwitchIconView(items 12,magic=true,search=ignore,highlight=TabSearch.highlights)
                 let magicView = magicCards :> ITaskSwitchView
                 try
@@ -1473,7 +1520,7 @@ let main() =
                     for _ in 1..12 do
                         let reused = magicCards.Render(target=moving)
                         check (Object.ReferenceEquals(moving,reused)) "Magic animation reallocates its frame buffer"
-                    printfn "Magic 12-card animation render: %.2f ms/frame (12 samples, excludes compositor)" (renderClock.Elapsed.TotalMilliseconds/12.0)
+                    printfn "Magic 12-card unchanged render: %.2f ms/frame (12 samples, excludes compositor)" (renderClock.Elapsed.TotalMilliseconds/12.0)
 
                     settleSwitcherResize()
                     use settled = magicCards.Render()
