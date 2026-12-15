@@ -9603,6 +9603,7 @@ module Strings =
                         uk="Активне вікно не належить до жодної групи.";
                         ja="手前のウィンドウはどのグループにもありません。"; ar="النافذة الأمامية ليست في أي مجموعة."; ko="현재 창은 그룹에 속해 있지 않습니다." }
         /// What saving did.
+        let groupedByApp = { Localization.literal "Grouped by app." with zh="已按应用分组。"; zhHant="已依應用程式分組。" } // TODO(l10n)
         let applied moved detached made closed =
             let parts separator = List.filter ((<>) "") >> String.concat separator
             { en=parts ", " [ (if moved=0 then "" elif moved=1 then "1 window moved" else sprintf "%d windows moved" moved)
@@ -12255,6 +12256,7 @@ module Strings =
                                 th="ลบออกจากกลุ่ม";
                                 uk="Видалити з групи";
                                 ja="グループから外す"; ar="إزالة من المجموعة"; ko="그룹에서 제거" }
+        let multiPickHint = { Localization.literal "Ctrl+click to select multiple apps" with zh="按住 Ctrl 点击可多选应用"; zhHant="按住 Ctrl 點擊可多選應用" } // TODO(l10n)
         let browseApplication = { en="Browse…"; zh="浏览…"; zhHant="瀏覽…";
                                   es="Examinar…";
                                   fr="Parcourir…";

@@ -101,6 +101,46 @@ let main() =
         assertTrue (menu.Choice.Value.SearchCue.IsSome && menu.Choice.Value.MaxRows.IsNone && menu.Choice.Value.RowHeight.IsSome)
             "A long app list had no search box, cut its rows short or kept the settings' tall rows"
         menu.DropDown |> Option.iter(fun window -> window.Close())
+        // Ctrl+Space uses the Ctrl+click path without moving the real pointer.
+        let batches = ResizeArray<string list>()
+        use multi = new GroupingApplicationMenu(Owner=host,pickMany=batches.Add)
+        multi.UpdateApplications [ for index in 1..12 -> sprintf "app%d.exe" index ]
+        let openList() =
+            multi.Open(Rectangle(0,0,10,10),[])
+            let controls = multi.DropDown.Value.Items |> Seq.cast<ToolStripItem> |> Seq.choose(function :? ToolStripControlHost as h -> Some h.Control | _ -> None)
+            let list = controls |> Seq.pick(function :? SettingsListFrame as f -> Some f.List | _ -> None)
+            let search = controls |> Seq.pick(function :? SettingsSearchBox as f -> Some f.Controls.[0] | _ -> None)
+            list,search
+        let list,search = openList()
+        let footer = (multi.DropDown.Value.Items |> Seq.cast<ToolStripItem> |> Seq.last :?> ToolStripControlHost).Control
+        let hint = footer.Controls |> Seq.cast<Control> |> Seq.pick(function :? Label as label -> Some label | _ -> None)
+        let confirm = footer.Controls |> Seq.cast<Control> |> Seq.pick(function :? SettingsActionButton as button -> Some button | _ -> None)
+        assertTrue (hint.Visible && hint.Text=tr Strings.AppRules.multiPickHint && not confirm.Visible) "The app list lacks its Ctrl-click hint"
+        let toggle() = key list (Keys.Control ||| Keys.Space)
+        toggle()
+        assertTrue (confirm.Visible && not hint.Visible) "Selecting an app did not replace the hint with Confirm"
+        toggle()
+        assertTrue (hint.Visible && not confirm.Visible) "Clearing the selection did not restore the hint"
+        search.Text <- "app8.exe"
+        toggle()
+        search.Text <- "app3.exe"
+        toggle()
+        toggle()
+        search.Text <- "app5.exe"
+        toggle()
+        assertTrue (multi.DropDown.Value.Visible && batches.Count=0) "Ctrl closed the app list or saved a partial selection"
+        assertTrue (confirm.Visible && confirm.Text.EndsWith "(2)" && confirm.Height>0) "Confirm did not reflect the filtered selection"
+        confirm.PerformClick()
+        assertTrue (not multi.DropDown.Value.Visible) "Confirm left the app list open"
+        assertTrue (List.ofSeq batches=[["app8.exe";"app5.exe"]]) "App picks lost their order or identity across searches and toggles"
+        let cancel,_ = openList()
+        key cancel (Keys.Control ||| Keys.Space)
+        key cancel Keys.Escape
+        assertTrue (batches.Count=1) "Escape added the marked apps"
+        let outside,_ = openList()
+        key outside (Keys.Control ||| Keys.Space)
+        multi.DropDown.Value.Close(ToolStripDropDownCloseReason.AppClicked)
+        assertTrue (batches.Count=2 && batches.[1]=[multi.Shown.[0]]) "Clicking outside lost the marked apps"
         // An app's icon is the one its windows show, as in App rules above, not the exe's:
         // packaged apps carry a different one in the exe.
         use red = new Bitmap(32,32)

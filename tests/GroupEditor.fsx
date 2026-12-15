@@ -152,6 +152,26 @@ let main() =
     let looseOnly = DesktopDraft.ofDesktop [] [a;c;e;f] |> organize
     check ((looseOnly.groups |> List.map(fun row -> row.tabs))=[[a;e]] && looseOnly.loose=[c;f])
           "Grouping loose windows did not leave singletons alone"
+    let reused = {organized with manual=Map.ofList [IntPtr 1,31;IntPtr 2,32]}
+    let cleared = organize reused
+    let metadata = DesktopPlan.make reused cleared
+    check (metadata.groups.IsEmpty && not(DesktopPlan.isEmpty metadata) && metadata.releaseManual=reused.manual)
+          "An unchanged app layout kept its manual groups"
+    check (DesktopPlan.isEmpty (DesktopPlan.make reused reused)) "An untouched draft cleared its manual groups"
+    check ((DesktopDraft.groupByApp (fun _ -> "") reused).manual=reused.manual) "Unknown apps lost their manual group"
+    let edited = DesktopDraft.moveToGroup f 0 None cleared |> DesktopPlan.make reused
+    check (edited.releaseManual=Map.ofList [IntPtr 2,32]) "A manual move after organizing lost its destination"
+    let byApp = DesktopPlan.make desk organized
+    check (byApp.groups.Length=2 && byApp.groups |> List.forall(fun step -> set step.joining=step.appArrivals))
+          "Save lost the origin of arrivals from other groups or loose windows"
+    let movedFirst = desk |> DesktopDraft.moveToGroup e 0 None |> organize |> DesktopPlan.make desk
+    check (movedFirst=byApp) "A manual move before Group by app still made the destination manual"
+    let splitOff = DesktopDraft.ofDesktop [g1] [] |> organize
+    check (splitOff.groups.[1].appArrivals=set [c] && looseOnly.groups.Head.appArrivals=set [a;e])
+          "A new group made by app was treated as a manual group"
+    let mixed = organized |> DesktopDraft.moveToGroup f 0 None |> DesktopPlan.make desk
+    check (mixed.groups.Head.appArrivals=set [e] && mixed.groups.Head.joining=[e;f])
+          "A later manual addition inherited the automatic grouping"
     let selection = TabSelection()
     let order = [a;b;c;d;e]
     let strip = TabSelection(explicitMarks=true)
@@ -1677,31 +1697,39 @@ let main() =
                 doneApplying.Value.Value
             // Only one window of a dragged pair arrives. It joins as a tab, leaving the destination intact.
             let missing = IntPtr 0x5555
-            let partial = {group=Some groupA.hwnd; tabs=[w1;w4;w2;missing]; joining=[w2;missing]
+            let partial = {group=Some groupA.hwnd; tabs=[w1;w4;w2;missing]; joining=[w2;missing]; appArrivals=Set.empty
                            reorder=true; layout=Some(Split(pair w2 missing)); parkedLayouts=None}
-            let landed = applyPlan {detached=[];groups=[partial];closing=[]}
+            let landed = applyPlan {detached=[];releaseManual=Map.empty;groups=[partial];closing=[]}
             check (landed.skipped=[missing] && order groupA=[w1;w4;w2] &&
                    onGroup groupA (fun g -> g.layouts |> List.map SplitView.paneOrder)=[[w1;w4]])
                   "A missing member of a dragged split cleared the destination split"
             // Save a move out of one split past another. The old pair must not pull its tab back.
             let first,second = pair w1 w4,pair w2 w3
             let both = {partial with tabs=[w1;w4;w2;w3]; joining=[w3]; layout=Some(Split first); parkedLayouts=Some [second]}
-            applyPlan {detached=[];groups=[both];closing=[]} |> ignore
+            applyPlan {detached=[];releaseManual=Map.empty;groups=[both];closing=[]} |> ignore
             let row = {GroupDraft.ofGroup groupA.hwnd both.tabs Set.empty (Split first) with others=[second]}
             check (onGroup groupA (fun g -> g.layouts.Length=2)) "The editor did not establish both splits"
             applyPlan (DesktopPlan.make (rows row) (rows (GroupDraft.moveTab w4 3 row))) |> ignore
             check (order groupA=[w1;w2;w3;w4] &&
                    onGroup groupA (fun g -> g.layouts |> List.map SplitView.paneOrder)=[[w2;w3]])
                   "The old split undid a tab move when the editor saved"
+            // The automatic destination stays eligible for new windows, while a manual one stays manual.
+            let snapshot (info:GroupInfo) = GroupDraft.ofGroup info.hwnd (order info) Set.empty GroupLayout.Single
+            let start = DesktopDraft.ofDesktop [snapshot groupB; snapshot groupA; snapshot made.Head] []
+            let app hwnd = if hwnd=w5 || hwnd=loose then "one" else "two"
+            let regrouped = DesktopDraft.groupByApp app start
+            let result = applyPlan (DesktopPlan.make start regrouped)
+            check (result.moved=1 && onGroup groupB (fun g -> not g.isManual) && onGroup groupA (fun g -> g.isManual))
+                  "Group by app promoted an automatic destination or cleared an existing manual group"
             // A window gone before Save is skipped, and no group is made for it alone.
             let skipped = ref None
-            GroupEditorApply.run {detached=[];groups=[{group=None;tabs=[IntPtr 0x5555];joining=[IntPtr 0x5555];reorder=false;layout=None;parkedLayouts=None}];closing=[IntPtr 0x5556]} (fun result -> skipped.Value <- Some result)
+            GroupEditorApply.run {detached=[];releaseManual=Map.empty;groups=[{group=None;tabs=[IntPtr 0x5555];joining=[IntPtr 0x5555];appArrivals=Set.empty;reorder=false;layout=None;parkedLayouts=None}];closing=[IntPtr 0x5556]} (fun result -> skipped.Value <- Some result)
             pumpUntil "The plan for a window that is gone did not finish" (fun () -> skipped.Value.IsSome)
             let gone = skipped.Value.Value
             check (gone.made=0 && gone.skipped=[IntPtr 0x5555] && gone.moved=0 && gone.closed=0) (sprintf "A window gone was not skipped, or one gone from the bin counted as closed: %A" gone)
             // Nothing to do finishes at once.
             let nothing = ref None
-            GroupEditorApply.run {detached=[];groups=[];closing=[]} (fun result -> nothing.Value <- Some result)
+            GroupEditorApply.run {detached=[];releaseManual=Map.empty;groups=[];closing=[]} (fun result -> nothing.Value <- Some result)
             check (nothing.Value.IsSome && nothing.Value.Value.moved=0) "An empty plan did not finish at once"
             printfn "PASS: group editor model, plan and apply pipeline."
         finally

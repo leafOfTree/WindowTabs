@@ -384,7 +384,10 @@ type TabStripDecorator(group:WindowGroup) as this =
                     else visible.location.sub(bounds.location),Sz(bounds.width-visible.width,bounds.height-visible.height)
                 let origin = frame.location.sub(border).sub(work.location.sub(monitor.displayRect.location))
                 window.setPlacement({ window.placement with showCmd=ShowWindowCommands.SW_SHOWNOACTIVATE
-                                                            rcNormalPosition=Rect(origin,Sz(frame.width+extra.width,frame.height+extra.height)) }))
+                                                            rcNormalPosition=Rect(origin,Sz(frame.width+extra.width,frame.height+extra.height)) })
+                // Placement preserves z-order. Raise the landed group even if Windows refuses focus.
+                window.raise()
+                group.tabActivate(Tab window.hwnd,true))
 
     member this.beginRename(hwnd) =
         let tab = Tab(hwnd)
@@ -835,7 +838,7 @@ type TabStripDecorator(group:WindowGroup) as this =
             CmiRegular({
                 text = tr Strings.TabMenu.enableTabs
                 image = None
-                click = fun() -> Services.filter.setIsTabbingEnabledForProcess processPath isTabbingEnabled.not
+                click = fun() -> AppTabbing.setEnabled [processPath] isTabbingEnabled.not
                 flags = checkedFlag(isTabbingEnabled)
             })
 

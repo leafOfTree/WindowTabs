@@ -67,6 +67,16 @@ module RuleField =
         | WindowClass -> Strings.AppRules.windowClassHint
         | CommandLine -> Strings.AppRules.commandLineHint
 
+module AppTabbing =
+    /// Only a user's explicit Tabs choice overrides a workspace's independent windows.
+    let setEnabled (paths:string list) enabled =
+        if enabled && not paths.IsEmpty then
+            for window in OS().windowsInZorder.list do
+                if WorkspaceUngrouped.contains window.hwnd then
+                    let path = window.pid.processPath
+                    if paths |> List.exists(AppIdentity.same path) then WorkspaceUngrouped.clear window.hwnd
+        Services.filter.setIsTabbingEnabledForProcesses paths enabled
+
 module AppGroupingRules =
     /// A rule for some of an app's windows, rather than for the app.
     let isConditioned (rule:AppGroupingRule) = rule.field<>AppOnly

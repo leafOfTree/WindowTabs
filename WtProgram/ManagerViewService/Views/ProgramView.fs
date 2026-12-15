@@ -70,7 +70,7 @@ type ProgramView() as this=
         list.CheckChanged.Add(fun (item,column,value) ->
             let changed = [item] |> List.filter(fun app -> app.checkEnabled column)
             if column=ProgramItems.tabsColumn then
-                Services.filter.setIsTabbingEnabledForProcesses (changed |> List.map path) value
+                AppTabbing.setEnabled (changed |> List.map path) value
                 for app in changed do
                     app.Checks.[column] <- Some value
                     // Auto grouping needs tabs, so it goes off with them; each change saves settings.

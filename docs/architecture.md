@@ -110,6 +110,11 @@ A saved placement or rule can win even if its group still needs to be created.
 A deliberate drop marks the destination as manual, including a same-app drop.
 Manual and remembered groups are protected from automatic additions, rule
 edits, delayed title matching, desktop reconciliation and automatic merging.
+Explicitly enabling auto-group reclaims unremembered singletons once, so a
+later detach still holds. A cross-app rule can reclaim such a singleton on
+rule edits or restart. Restart checks the whole strip's token count before
+treating the first window as a singleton. Explicitly turning Tabs on for an
+app clears the independent workspace flag on its open windows only.
 The manual flag survives taskbar rebuilds. A template cannot reclaim a window
 the user moved into another manual group. Explicit placement, including new
 tabs and workspace restoration, can still change membership. Ungroup removes

@@ -772,7 +772,7 @@ module Commands =
         // without tabs, so their keys are held everywhere.
         { plain "tabs-for-app" Strings.Commands.tabsForApp GroupCommands hasApp (fun hwnd ->
               let path = processPath hwnd
-              Services.filter.setIsTabbingEnabledForProcess path (not (Services.filter.getIsTabbingEnabledForProcess path)))
+              AppTabbing.setEnabled [path] (not (Services.filter.getIsTabbingEnabledForProcess path)))
           with scope=Everywhere; state=appState (fun path -> Services.filter.getIsTabbingEnabledForProcess path) }
         { plain "auto-group-app" Strings.Commands.autoGroupApp GroupCommands hasApp (fun hwnd ->
               let path = processPath hwnd

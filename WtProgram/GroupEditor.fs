@@ -1847,7 +1847,7 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
         if not closed && drag.IsNone && rowDrag.IsNone then
             let key = defaultArg appKey (fun _ -> "")
             let next = DesktopDraft.groupByApp (key >> AppIdentity.key) current
-            if next<>current then
+            if next<>current && DesktopPlan.make before next<>DesktopPlan.make before current then
                 slid (fun () ->
                     current <- next
                     selection.clear()
