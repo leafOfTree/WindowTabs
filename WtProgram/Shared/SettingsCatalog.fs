@@ -282,13 +282,15 @@ module SettingsCatalog =
     let matches (query:string) item =
         let texts = searchTexts item
         terms query |> Array.forall(fun term -> texts |> List.exists (contains term) || inDescription term item)
-    /// Orders results: 2 when every term is in a caption, 1 when in the other indexed texts, 0 when
-    /// a term is found only in the description.
+    /// Rank the displayed caption above translated captions, other indexed texts and finally
+    /// description-only matches.
     let searchRank (query:string) item =
         let captions = Localization.all item.text.caption
         let texts = searchTexts item
         let all = terms query
-        if all |> Array.forall(fun term -> captions |> List.exists (contains term)) then 2
+        let shown = tr item.text.caption
+        if all |> Array.forall(fun term -> contains term shown) then 3
+        elif all |> Array.forall(fun term -> captions |> List.exists (contains term)) then 2
         elif all |> Array.forall(fun term -> texts |> List.exists (contains term)) then 1
         else 0
     /// A description around its first match of the term, whole when short, ellipses marking cuts.
