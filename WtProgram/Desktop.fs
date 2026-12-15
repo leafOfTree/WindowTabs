@@ -5,12 +5,7 @@ open System.Threading
 open System.Windows.Forms
 
 module AutoGroup =
-    /// The first group, in the order given, that holds a window of the same program and a
-    /// window on the same virtual desktop as `hwnd`, so a window opened on another desktop
-    /// starts its own group rather than pulling the group across desktops. Unknown membership
-    /// cannot establish that two windows share a desktop. The program's own automatic group comes
-    /// first, so a window of it dragged into a group by hand does not take in every new one; with
-    /// none, a group made by hand that holds the program does, as an image an app opens joins it.
+    /// An automatic window can only join another automatic group on the same desktop.
     let pick (windowsOf:'g -> List2<IntPtr>) (isHandMade:'g -> bool) (processPath:IntPtr -> string) (desktopOf:IntPtr -> Guid option) (groups:List2<'g>) (hwnd:IntPtr) =
         let path = processPath hwnd
         let desktop = desktopOf hwnd
@@ -21,9 +16,7 @@ module AutoGroup =
         let holds g =
             let windows = windowsOf g
             windows.any(fun w -> AppIdentity.same (processPath w) path) && windows.any sameDesktop
-        match groups.tryFind(fun g -> not (isHandMade g) && holds g) with
-        | Some g -> Some g
-        | None -> groups.tryFind holds
+        groups.tryFind(fun g -> not (isHandMade g) && holds g)
 
     /// Two automatic groups of one program that have come to share a virtual desktop, as (the one
     /// kept, the one that joins it): the smaller joins the larger. A group whose program or desktop
@@ -60,11 +53,19 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
     let stagedAdds = Collections.Generic.Dictionary<IntPtr,obj>()
     let pendingAdds = Collections.Generic.Dictionary<IntPtr,obj>()
     let isPendingAdd hwnd = pendingAdds.ContainsKey hwnd || stagedAdds.ContainsKey hwnd
+    // A retry may extend the same snapshot while an earlier transfer is still in flight.
+    let mutable pendingLayout : (unit -> unit) option = None
+    let flushLayout() =
+        if pendingLayout.IsSome && pendingAdds.Count=0 && stagedAdds.Count=0 then
+            let apply = pendingLayout.Value
+            pendingLayout <- None
+            apply()
     let finishPendingAdd hwnd (token:obj) (dropOnMiss:bool) =
         match pendingAdds.TryGetValue hwnd with
         | true, current when obj.ReferenceEquals(current, token) ->
             pendingAdds.Remove hwnd |> ignore
             if dropOnMiss then windowsCell.map(fun windows -> windows.where((<>) hwnd))
+            flushLayout()
         | _ -> ()
     let mutable _isExited = 0
     let shownChoicesChangedEvent = Event<unit>()
@@ -98,12 +99,19 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
                 if not (isPendingAdd hwnd) then
                     windowsCell.map <| fun l -> l.where((<>) hwnd)
 
+    // Foreground events can outlive the last tab during a workspace transfer.
+    let traceTop() = (_group.zorder.value.tryHead |> Option.defaultValue IntPtr.Zero).ToInt64()
     do _group.foregroundChanged.Add(fun () ->
-        TaskbarPreviewTrace.write "group-foreground" (WinUserApi.GetForegroundWindow()) "" (sprintf "top=%d" (_group.topWindow.ToInt64())))
+        TaskbarPreviewTrace.write "group-foreground" (WinUserApi.GetForegroundWindow()) "" (sprintf "top=%d" (traceTop())))
 
     let mutable switchActivation = 0
 
     member this.invokeGroup = invoker.asyncInvoke
+    member _.hasPendingAdds = pendingAdds.Count<>0 || stagedAdds.Count<>0
+    /// Apply the latest saved order and split only after native membership catches up.
+    member this.afterPendingAdds(action:unit -> unit) =
+        pendingLayout <- Some(fun () -> if not this.isExited then this.invokeGroup action)
+        flushLayout()
     /// The switcher's input belongs to the main STA; its queued tab activation needs foreground permission.
     member this.activateFromSwitcher hwnd =
         this.invokeGroup(fun () ->
@@ -129,7 +137,7 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
                         TaskbarPreviewTrace.write "switcher-retry" hwnd "" ""
                         _group.tabActivate(Tab hwnd,true))
                 timer.Start()
-            TaskbarPreviewTrace.write "switcher-group-after" hwnd "" (sprintf "foreground=%d top=%d" (WinUserApi.GetForegroundWindow().ToInt64()) (_group.topWindow.ToInt64())))
+            TaskbarPreviewTrace.write "switcher-group-after" hwnd "" (sprintf "foreground=%d top=%d" (WinUserApi.GetForegroundWindow().ToInt64()) (traceTop())))
 
     /// The group's choices as last read, for the palette to show beside its commands. Main thread only.
     member val shownChoices : GroupChoicesShown option = None with get,set
@@ -215,6 +223,7 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
         if stagedAdds.Remove hwnd then
             windowsCell.map(fun windows -> windows.where((<>)hwnd))
         this.invokeGroup <| fun() -> this.group.removeWindow(hwnd)
+        flushLayout()
     /// Stage main-thread membership, then attach only after the source STA has finished cleanup.
     /// `afterAdd` runs on the group's thread once the window is a member, or with false once
     /// it is known it will not be: gone meanwhile, or taken back.
@@ -382,6 +391,7 @@ type Desktop(notify:IDesktopNotification, settings:ISettings, dispatcher:IDispat
                         newGroup.groupColor <- old.groupColor
                         newGroup.awaitsGroupingDesktop <- old.awaitsGroupingDesktop
                         newGroup.group.groupToken <- old.group.groupToken
+                        newGroup.group.isManual <- old.group.isManual
                         newGroup.invokeGroup(fun() -> newGroup.group.applyMenuChoices choices)
                         // The split comes back once every window has arrived or is known not to:
                         // waiting for the old count, a window gone meanwhile kept it from ever coming.

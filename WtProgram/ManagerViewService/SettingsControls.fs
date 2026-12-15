@@ -407,9 +407,10 @@ type SettingsIcon =
     | SwapIcon
     | UndoIcon
     | RedoIcon
+    | CustomIcon of (Graphics -> Rectangle -> Color -> unit)
 
 /// A small square icon button with hover help. As a toggle it stays highlighted while on.
-type SettingsIconButton(icon:SettingsIcon, help:string, ?toggle:bool) as this =
+type SettingsIconButton(icon:SettingsIcon, help:string, ?toggle:bool, ?showTip:bool) as this =
     inherit Button()
     let isToggle = defaultArg toggle false
     let mutable isChecked = false
@@ -423,8 +424,9 @@ type SettingsIconButton(icon:SettingsIcon, help:string, ?toggle:bool) as this =
         if isToggle then this.AccessibleDescription <- tr Strings.TabSearch.off
         this.AccessibleRole <- if isToggle then AccessibleRole.CheckButton else AccessibleRole.PushButton
         this.SetStyle(ControlStyles.UserPaint ||| ControlStyles.OptimizedDoubleBuffer ||| ControlStyles.AllPaintingInWmPaint,true)
-        SettingsHover(this,help) |> ignore
+        if defaultArg showTip true then SettingsHover(this,help) |> ignore
         this.Click.Add(fun _ -> if isToggle then this.Checked <- not isChecked)
+    member val DashedOutline = false with get,set
     member _.Checked
         with get() = isChecked
         and set(value) =
@@ -445,6 +447,9 @@ type SettingsIconButton(icon:SettingsIcon, help:string, ?toggle:bool) as this =
             use shape = SettingsShapes.rounded (RectangleF(0.0f,0.0f,float32 this.Width,float32 this.Height)) (SettingsShapes.controlRadius())
             use fill = new SolidBrush(if isChecked then Color.FromArgb(56,p.accent) else p.hover)
             g.FillPath(fill,shape)
+        elif this.DashedOutline then
+            use shape = SettingsShapes.rounded (SettingsShapes.outlineRect this.Width this.Height) (SettingsShapes.controlRadius())
+            SettingsShapes.drawAddOutline g shape p
         let color =
             if not this.Enabled then
                 if SystemInformation.HighContrast then SystemColors.GrayText else Color.FromArgb(105,p.muted)
@@ -463,11 +468,16 @@ type SettingsIconButton(icon:SettingsIcon, help:string, ?toggle:bool) as this =
             | RefreshIcon -> glyph 0xE72C
             | CopyIcon -> glyph 0xE8C8
             | SwapIcon -> glyph 0xE8AB
+            | CustomIcon draw ->
+                draw g (Rectangle(int x0,int y0,int s,int s)) color
+                true
             | WindowDetailsIcon | UndoIcon | RedoIcon -> false
         if not drawn then
             match icon with
+            | CustomIcon _ -> ()
             | UndoIcon | RedoIcon ->
-                let point x y = at (if icon=UndoIcon then x else 1.0f-x) y
+                let undo = match icon with UndoIcon -> true | _ -> false
+                let point x y = at (if undo then x else 1.0f-x) y
                 g.DrawLines(pen,[|point 0.36f 0.10f; point 0.10f 0.36f; point 0.36f 0.62f|])
                 g.DrawBezier(pen,point 0.10f 0.36f,point 0.63f 0.36f,point 0.90f 0.33f,point 0.90f 0.86f)
             | RefreshIcon ->

@@ -14,6 +14,10 @@ module SettingsShapes =
     /// WinUI's two corners: controls round off by 4px, what floats over them and cards by 8px.
     let controlRadius() = float32(Dpi.scale 4)
     let overlayRadius() = float32(Dpi.scale 8)
+    let drawAddOutline (g:Graphics) (shape:Drawing2D.GraphicsPath) (p:SettingsPalette) =
+        use edge = new Pen(if SystemInformation.HighContrast then SystemColors.WindowText else Color.FromArgb(70,p.text))
+        edge.DashStyle <- Drawing2D.DashStyle.Dash
+        g.DrawPath(edge,shape)
     /// The edge round a control: a faint outline in ink over whatever is behind it, and along a
     /// text field's foot the accent, two pixels deep, while it is typed in, as WinUI marks it. At
     /// rest no line is stronger than the rest: WinUI's darker foot read as a stray rule under

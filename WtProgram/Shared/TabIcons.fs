@@ -18,6 +18,20 @@ module WindowsAppsIcon =
             graphics.FillRectangle(brush,x,y,square,square)
         image
 
+/// The caller owns the bitmap. Avoid Shell lookups on UNC paths.
+module LaunchIcons =
+    let file (path:string) size =
+        let localFile = path.Length>=3 && Char.IsLetter(path.[0]) && path.[1]=':' &&
+                        (path.[2]='\\' || path.[2]='/')
+        if localFile || path.StartsWith(@"shell:AppsFolder\",StringComparison.OrdinalIgnoreCase) then
+            AppIcons.GetFileIcon(path,size)
+        else null
+
+    let load path appId size =
+        AppIcons.GetAppIcon(appId,size) |> Option.ofObj
+        |> Option.orElseWith(fun () ->
+            if WindowsAppsIcon.matches path then None else file path size |> Option.ofObj)
+
 /// Shared file loading for tab and taskbar custom icons.
 module TabIconChoices =
     let builtins = [

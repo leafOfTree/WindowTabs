@@ -1077,7 +1077,7 @@ let main() =
             use confirm = new SettingsAlertDialog(AlertKind.Warning,tr Strings.General.resetTitle,tr Strings.General.resetMessage,false,
                                                   tr Strings.General.resetConfirm,tr Strings.General.resetAlsoClear,
                                                   [Some SettingsViewType.ProgramSettings,tr Strings.Pages.appRules
-                                                   Some SettingsViewType.LayoutSettings,tr Strings.Pages.workspaces],
+                                                   Some SettingsViewType.LayoutSettings,tr Strings.Pages.workspaces + " + " + tr Strings.GroupTemplates.title],
                                                   StartPosition=FormStartPosition.Manual,Location=Point(-20000,-20000),TopMost=false,ShowInTaskbar=false)
             confirm.Show()
             Application.DoEvents()
@@ -1996,14 +1996,40 @@ let main() =
         Application.DoEvents()
         check (workspace.control.Width>Dpi.scale 300) "Workspace page failed to initialize or lay out"
         let workspaces = workspace :?> WorkspaceView
-        // Two parts: the groups now, with the editor's button, over the saved workspaces, whose
-        // heading stands over their own buttons.
+        let auto = controls workspace.control |> Seq.pick(function
+            | :? SettingsToggle as toggle when toggle.AccessibleName=tr Strings.Workspaces.launchMissing -> Some toggle
+            | _ -> None)
+        check (auto.Checked && workspaces.wm.autoLaunchMissing) "Manual workspace restores should launch missing apps by default"
+        auto.Checked <- false
+        check (not workspaces.wm.autoLaunchMissing) "Workspace page did not disable automatic launch"
+        api.setValue(SettingsCatalog.toggleKey "workspace-launch-missing",box true)
+        Application.DoEvents()
+        check auto.Checked "Workspace page did not follow the command palette setting"
+        let exe = Application.ExecutablePath
+        let missing = WorkspaceWindow(processPath=exe,title="Another window")
+        let pending = [WorkspaceGroup() :> Dynamic,missing]
+        let original = { WorkspaceRestoreResult.Of("Test",0,[],[]) with openApps=[exe];pending=pending@pending }
+        check ((workspaces.wm.manualResult original).launchable=[exe] && original.launchable.IsEmpty)
+              "A manual restore should request one initial launch for a running app without changing startup restore"
+        let templates = workspaces.templateList
+        check (not workspaces.openTemplateButton.Enabled && not templates.ExpandOnDoubleClick && not workspaces.list.ExpandOnDoubleClick)
+              "Templates must require selection to open and both lists must activate for editing"
+        let recipe = { id="test-template"; name="Development"; items=[WindowLaunch.item @"C:\Apps\Editor.exe"] }
+        GroupTemplates.update recipe
+        Application.DoEvents()
+        check (workspaces.openTemplateButton.Enabled && templates.SelectedItem.Text=recipe.name &&
+               templates.SelectedItem.Values.[1]="Editor" && not workspaces.restoreButton.Enabled)
+              "Saving a template did not select it independently of the workspace tree"
         let label text = controls workspace.control |> Seq.find(fun control -> control :? Label && control.Text=text)
         let toPage (control:Control) = workspace.control.PointToClient(control.Parent.PointToScreen(control.Location))
         let nowAt = toPage (label (tr Strings.Workspaces.groupsNow))
         let editAt = toPage workspaces.editGroupsButton
         let savedAt = toPage (label (tr Strings.Workspaces.savedWorkspaces))
         let restoreAt = toPage workspaces.restoreButton
+        let templateAt = toPage templates
+        check (editAt.Y<(toPage (label (tr Strings.GroupTemplates.title))).Y &&
+               (toPage workspaces.openTemplateButton).Y<templateAt.Y && templateAt.Y+templates.Height<=savedAt.Y &&
+               templates.Width>Dpi.scale 300) "The template list did not fit between groups and saved workspaces"
         check (nowAt.Y<editAt.Y && editAt.Y+workspaces.editGroupsButton.Height<=savedAt.Y && savedAt.Y<restoreAt.Y)
               (sprintf "The Workspaces page did not stand its groups now over its saved workspaces: %A %A %A %A" nowAt editAt savedAt restoreAt)
         check (workspaces.editGroupsButton.Width<workspace.control.Width/2) (sprintf "The editor's button stretched across the page: %d" workspaces.editGroupsButton.Width)
@@ -2016,10 +2042,12 @@ let main() =
         for note,title in [workspaces.nowNote,Strings.Workspaces.groupsNow;workspaces.savedNote,Strings.Workspaces.savedWorkspaces] do
             check (beside note (label (tr title)) && note.Right=note.Parent.ClientSize.Width && note.TextAlign=ContentAlignment.MiddleRight)
                   "A workspace description is not right aligned beside its heading"
-        let toggle = controls workspace.control |> Seq.find(fun control -> control :? SettingsToggle && control.AccessibleName=tr Strings.Workspaces.includeIndependent)
-        let caption = label (tr Strings.Workspaces.includeIndependent)
-        check (beside toggle caption && toggle.Right=toggle.Parent.ClientSize.Width)
-              "The independent windows switch is not to the right of its label at the row edge"
+        check (api.getValue "workspaceIncludeIndependent" :?> bool) "Workspace saves should include ungrouped windows by default"
+        check (controls workspace.control |> Seq.forall(fun control -> control.AccessibleName<>tr Strings.Workspaces.includeIndependent && control.Text<>tr Strings.Workspaces.includeIndependent))
+              "The ungrouped windows option should only appear in the command palette"
+        let caption = label (tr Strings.Workspaces.launchMissing)
+        check (beside auto caption && auto.Right=auto.Parent.ClientSize.Width && (toPage auto).Y<restoreAt.Y+workspaces.restoreButton.Height)
+              "The automatic launch switch did not align with the restore button"
         // Every match method but the regular expression stays in full view under a row's overlaid
         // edit and delete.
         let _,methodWidth = workspaces.list.ColumnSpans.[2]
@@ -2036,6 +2064,13 @@ let main() =
         use shot = new Bitmap(recoveryForm.ClientSize.Width,recoveryForm.ClientSize.Height)
         recoveryForm.DrawToBitmap(shot,Rectangle(Point.Empty,recoveryForm.ClientSize))
         shot.Save(IO.Path.Combine(__SOURCE_DIRECTORY__,"Debug","settings-workspaces.png"))
+        GroupTemplates.update { recipe with name="Revised" }
+        check (templates.SelectedItem.Text="Revised") "Editing a template left stale data on the page"
+        GroupTemplates.delete recipe.id
+        check (templates.Roots.Count=0 && not templates.ShowHeader && templates.EmptyText="") "The empty template list should stay blank"
+        check (isNull templates.SelectedItem && not workspaces.openTemplateButton.Enabled) "Deleted template still available to open"
+        // This layout fixture supplies its own ungrouped row and has no running program to enumerate.
+        api.setValue(SettingsCatalog.toggleKey "workspace-include-independent",box false)
         // A newly saved workspace goes below the earlier ones, selected.
         workspaces.wm.create()
         workspaces.wm.create()
@@ -2046,10 +2081,46 @@ let main() =
         let latest = List.last workspaces.wm.workspaces.list
         let ungrouped = WorkspaceGroup(independent=true)
         ungrouped.addWindow(WorkspaceWindow(name="Editor",title="Document",processPath="",matchType=WorkspaceWindowTitleMatchType.ExactMatch,zorder=0))
+        let savedGroup = WorkspaceGroup(name="Development")
+        let paths = [Application.ExecutablePath;typeof<Settings>.Assembly.Location;Application.ExecutablePath]
+        for path in paths do
+            savedGroup.addWindow(WorkspaceWindow(name=Path.GetFileName path,title="Not an argument",processPath=path,
+                                                matchType=WorkspaceWindowTitleMatchType.ExactMatch,zorder=0))
+        latest.addGroup(savedGroup)
         latest.addGroup(ungrouped)
         workspaces.onWorkspaceAdded(latest)
         let folder = tree.SelectedItem.Children |> Seq.find(fun row -> row.Text=tr Strings.Workspaces.independentWindows)
         check (folder.Expanded && folder.Children.Count=1) "Ungrouped windows did not expand with the new workspace"
+        let groupRow = tree.SelectedItem.Children |> Seq.find(fun row -> row.Tag=box savedGroup)
+        check (groupRow.Actions=Some [SaveTemplateGlyph;LaunchGroupGlyph;EditGlyph;DeleteGlyph] &&
+               not groupRow.AlwaysShowActions && folder.Actions=Some [] && tree.SelectedItem.Actions=None &&
+               groupRow.Children.[0].Actions=None && tree.RowActions=[EditGlyph;DeleteGlyph])
+              "Launch actions should appear only on hovered saved groups"
+        let clickGroupAction index =
+            let bounds = tree.RowBounds(groupRow).Value
+            let x = bounds.Right-Dpi.scale 8-(3-index)*(Dpi.scale 24+Dpi.scale 2)-Dpi.scale 24/2
+            let y = bounds.Top+bounds.Height/2
+            let send methodName button =
+                typeof<Control>.GetMethod(methodName,Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic)
+                    .Invoke(tree,[|box(MouseEventArgs(button,1,x,y,0))|]) |> ignore
+            send "OnMouseMove" MouseButtons.None
+            send "OnMouseDown" MouseButtons.Left
+        Notice.install(fun _ _ _ -> ())
+        let launches = ResizeArray<GroupTemplateItem>()
+        do
+            use tracker = new WindowLaunchTracker(start=(fun item -> launches.Add item; null))
+            Services.registerLocal tracker
+            clickGroupAction 1
+            check (List.ofSeq launches=List.map WindowLaunch.item paths && (GroupTemplates.list()).IsEmpty)
+                  "Launch group changed the template list or lost the original tab order"
+        clickGroupAction 0
+        clickGroupAction 0
+        let savedTemplates = GroupTemplates.list()
+        check (savedTemplates.Length=2 && savedTemplates.[0].name<>savedTemplates.[1].name &&
+               savedTemplates |> List.forall(fun entry -> entry.items=List.ofSeq launches))
+              "Saving the workspace group overwrote a template or lost repeated applications"
+        for entry in savedTemplates do GroupTemplates.delete entry.id
+        latest.removeGroup(savedGroup)
         latest.removeGroup(ungrouped)
         // #82: a workspace saved by shortcut, through a model of its own, shows on the open page,
         // so the page's next save keeps it.
@@ -2070,6 +2141,15 @@ let main() =
         let kind (button:Button) = (button :?> SettingsActionButton).Kind
         check (kind reopened.restoreButton=SettingsButtonKind.Primary && kind reopened.newButton<>SettingsButtonKind.Primary)
               "Save and Restore look alike"
+        workspaces.wm.selected <- WorkspaceGroup(name="Selected group")
+        Application.DoEvents()
+        check workspaces.restoreButton.Enabled "Restore stayed disabled for a selected group"
+        workspaces.wm.selected <- WorkspaceWindow()
+        Application.DoEvents()
+        check (not workspaces.restoreButton.Enabled) "Restore was enabled for an individual saved window"
+        workspaces.wm.selected <- null
+        Application.DoEvents()
+        check (not workspaces.restoreButton.Enabled) "Restore stayed enabled after clearing selection"
         // Deleting rows one after another selects each, then nothing: Restore takes the last
         // state alone rather than lighting up at each delete.
         Application.DoEvents()

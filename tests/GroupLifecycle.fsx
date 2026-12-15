@@ -25,7 +25,43 @@ let pumpUntilShowing description (state:unit -> string) predicate =
     try pumpUntil description predicate
     with _ -> failwithf "%s: %s" description (state())
 
+let checkSnapDispatch() =
+    let queued = SnapShortcut.message + 1
+    let received = ResizeArray<int>()
+    use proxy =
+        { new Form() with
+            override this.WndProc(message) =
+                if message.Msg=queued || message.Msg=SnapShortcut.message then received.Add message.Msg
+                else base.WndProc(&message) }
+    use app = new Form(Owner=proxy)
+    let owner,hwnd = proxy.Handle,app.Handle
+    TaskbarProxies.add owner
+    try
+        WinUserApi.PostMessage(owner,queued,IntPtr.Zero,IntPtr.Zero) |> ignore
+        let sender = Thread(ThreadStart(fun () -> TaskbarProxies.prepareSnap hwnd))
+        sender.Start()
+        // Join on an STA can pump sent messages, hiding a blocking send.
+        check (SpinWait.SpinUntil((fun () -> not sender.IsAlive),2000)) "Snap blocked the input thread"
+        pumpUntil "Snap did not reach the preview owner" (fun () -> received.Count>=2)
+        check (received.[0]=SnapShortcut.message) "Snap waited behind ordinary queued messages"
+    finally TaskbarProxies.remove owner
+
 let main() =
+    checkSnapDispatch()
+    let burst = TemplateAttention()
+    let noisy,quiet = IntPtr(41),IntPtr(42)
+    burst.Start noisy
+    burst.Start quiet
+    check (burst.Suppress(noisy,0L)) "A startup pulse escaped"
+    burst.Finish 501L
+    check (not (burst.Suppress(quiet,502L))) "A new alert on a quiet startup tab was suppressed"
+    for at in [613L;1667L;2730L;3792L;4855L] do
+        check (burst.Suppress(noisy,at)) "The startup flash sequence resumed after the batch ended"
+    check (not (burst.Suppress(noisy,5918L))) "A repeating alert was muted indefinitely"
+    burst.Start noisy
+    burst.Suppress(noisy,6000L) |> ignore
+    burst.Finish 6100L
+    check (not (burst.Suppress(noisy,8000L))) "A separate alert after a quiet interval was lost"
     do
         let area = Rect(Pt(-800,20),Sz(800,600))
         let over x y = TitleBarHover.contains (Dpi.scaleAt 144) area (Pt(x,y))
@@ -61,15 +97,13 @@ let main() =
     let chromeGroup, explorerGroup = List2([IntPtr(2)]), List2([IntPtr(1)])
     let pickFrom groups (hwnd:int) =AutoGroup.pick id (fun _ -> false) pathOf deskOf (List2(groups)) (IntPtr(hwnd))
     let picked expected result = match result with Some g -> obj.ReferenceEquals(g, expected) | None -> false
-    // A group made by hand that holds an Explorer window, in front, is passed over for the
-    // automatic one; with no automatic group the window joins it, as an app's image viewer
-    // joins the group the app was dragged into. One on another desktop is not joined.
+    // A manual group is never a fallback destination for automatic placement.
     let handMade = List2([IntPtr(1);IntPtr(2)])
     let handPick groups (hwnd:int) =AutoGroup.pick id (fun g -> obj.ReferenceEquals(g,handMade)) pathOf deskOf (List2(groups)) (IntPtr(hwnd))
     check (picked explorerGroup (handPick [handMade; explorerGroup] 3))
           "Auto-grouping put a new window into a group made by hand ahead of its app's own group"
-    check (picked handMade (handPick [handMade] 3) && handPick [handMade] 4 = None)
-          "Auto-grouping left a new window out of the group made by hand that holds its app"
+    check ((handPick [handMade] 3).IsNone && handPick [handMade] 4 = None)
+          "Auto-grouping added a new window to a manual group"
     check (pickFrom [chromeGroup; explorerGroup] 4 = None) "Auto-grouping joined a window to a group on another virtual desktop"
     check (picked explorerGroup (pickFrom [chromeGroup; explorerGroup] 3)) "Auto-grouping missed a group on the same virtual desktop"
     let installedPath hwnd = if hwnd=IntPtr(1) then @"C:\Windows\explorer.exe" else @"D:\Updated\EXPLORER.exe"
@@ -139,6 +173,9 @@ let main() =
             member _.windowCandidates _ = []
             member _.switchGroupWindows _ = ()
             member _.toggleSearch _ = ()
+            member _.saveGroupTemplate _ = ()
+            member _.openGroupTemplate _ = ()
+            member _.editGroupTemplate _ = ()
             member _.saveWorkspace() = ()
             member _.restoreWorkspace() = ()
             member _.restoreWorkspaceNamed _ = ()
@@ -173,6 +210,13 @@ let main() =
                 result <- Some(try Choice1Of2(action info.group) with error -> Choice2Of2 error))
             pumpUntil "Group dispatcher did not complete" (fun () -> result.IsSome)
             match result.Value with Choice1Of2 value -> value | Choice2Of2 error -> raise error
+        // Discovery and a retiring source can both see focus changes with no tabs.
+        for info in [source;combined] do
+            onGroup info (fun group ->
+                let previous = group.foreground
+                group.foreground <- if previous=IntPtr.Zero then 1n else IntPtr.Zero
+                check (group.foreground<>previous && group.zorder.value.isEmpty) "Empty group missed the foreground event"
+                group.foreground <- previous)
         // The setting reaches every group at once and new ones start with it; a group's menu choice
         // holds until the setting changes again.
         let iconOnly info = onGroup info (fun group -> group.ts.isIconOnly)
@@ -234,6 +278,32 @@ let main() =
                 pumpUntil "Pending-add fixture did not attach both windows" (fun () ->
                     nativeOrder pendingGroup = [firstWin.Handle;secondWin.Handle] &&
                     publicOrder pendingGroup = [firstWin.Handle;secondWin.Handle])
+                // A stalled source must not make the destination's other tabs fail.
+                use third = new Form(ShowInTaskbar=false)
+                use unblock = new ManualResetEventSlim(false)
+                let slow = desktopApi.createGroup(false) :?> GroupInfo
+                try
+                    (slow :> IGroup).addWindow(third.Handle,false)
+                    pumpUntil "Slow source did not acquire its tab" (fun () -> nativeOrder slow=[third.Handle])
+                    slow.invokeGroup(fun () -> unblock.Wait(12000) |> ignore)
+                    pendingGroup.addAfterDetaching(slow,third.Handle)
+                    let placed =
+                        [firstWin;secondWin;third] |> List.mapi(fun i form ->
+                            WorkspaceWindow(name=string i) :> Dynamic,form.Handle,Some pendingGroup)
+                    let result = {WorkspaceRestoreResult.Of("Slow transfer",3,[],[]) with placed=placed}
+                    let mutable confirmed = None
+                    result.confirm(fun reply -> confirmed <- Some reply)
+                    let clock = Diagnostics.Stopwatch.StartNew()
+                    while confirmed.IsNone && clock.ElapsedMilliseconds<8000L do
+                        Application.DoEvents()
+                        Thread.Sleep(10)
+                    check (confirmed |> Option.exists(fun reply -> reply.restored=2 && List.map fst reply.failed=["2"]))
+                          "A stalled transfer hid confirmed tabs or counted an optimistic add"
+                    unblock.Set()
+                    pumpUntil "Late transfer did not finish" (fun () -> nativeOrder pendingGroup |> List.contains third.Handle)
+                finally
+                    unblock.Set()
+                    if not slow.isExited then (slow :> IGroup).destroy()
             finally
                 release.Set()
                 releaseSecond.Set()
@@ -558,7 +628,36 @@ let main() =
                 group.ts.tabSprites.list |> List.choose(fun (_,sprite) -> if sprite.displayInfo.unread then Some sprite.id else None)
                 |> Set.ofList)
             pumpUntil "Combining the group did not automatically register badges" combinedBadges
-            pumpUntil "Native badge registration left duplicate buttons" (fun () -> not(hasBit first || hasBit second))
+            pumpUntil "Badge registration did not release the borrowed APPWINDOW style" (fun () -> not(hasBit second))
+            pumpUntil "A duplicate native thumbnail remained before Explorer requested previews" (fun () -> not(hasBit first))
+            check (combinedBadges()) "Settling registration detached a native overlay source from its group"
+            let preview = owner first
+            let refresh released foreground active =
+                TaskbarPreview.shouldRefreshActive released first foreground preview active
+            check (refresh false first preview && not(refresh false second preview) &&
+                   not(refresh true first preview) && not(refresh false first (owner second)))
+                  "Snap cleanup must mark only the still-active foreground preview"
+            let badgeId = Win32Helper.GetWindowAppId first
+            for arrow in [Keys.Left;Keys.Right;Keys.Up;Keys.Down] do
+                check (SnapShortcut.matches (int arrow) true false false) "A native Snap shortcut was skipped"
+            for key,win,ctrl,alt in [Keys.LWin,true,false,false;Keys.E,true,false,false;Keys.D,true,false,false
+                                     Keys.Left,true,true,false;Keys.Up,false,false,false;Keys.Right,true,false,true] do
+                check (not(SnapShortcut.matches (int key) win ctrl alt)) "An unrelated key prepared a Snap window"
+            // Cover both a native APPWINDOW and an app that borrowed the flag for registration.
+            for target,other in [first,second;second,first] do
+                onGroup permissionProbe (fun _ ->
+                    use snap = new TaskbarSnap(TaskbarProxies.ownsWindow,ignore)
+                    snap.prepare(target,other,false)
+                    snap.prepare(target,target,true)
+                    check (not(hasBit target)) "A stale request or visible flyout changed the taskbar"
+                    snap.prepare(target,target,false)
+                    check (hasBit target && not(hasBit other)) "Win+Arrow did not prepare just the requested window"
+                    check (snap.settle target && hasBit target) "Badge registration interrupted Snap"
+                    snap.previewOpened()
+                    check (not(hasBit target)) "A preview kept the temporary native button"
+                    snap.prepare(target,target,false))
+                pumpUntil "Snap left a duplicate native thumbnail or lost the overlay registration" (fun () ->
+                    not(hasBit target) && Win32Helper.GetWindowAppId(target)=badgeId && combinedBadges())
             // A title event must reach the dots before the slow taskbar fallback.
             let title (form:Form) text =
                 form.Text <- text
@@ -916,8 +1015,31 @@ let main() =
                 pumpUntil "The attention fixture did not show its first tab" (fun () -> onGroup fixture (fun group -> group.topWindow=first.Handle))
                 let colour() = onGroup fixture (fun group -> group.ts.attentionColor(Tab(second.Handle)))
                 let attention = onGroup fixture (fun group -> group.tabAppearance.tabFlashBgColor)
-                onGroup fixture (fun group -> group.shellEvents(second.Handle,ShellEvent.HSHELL_FLASH))
-                pumpUntil "A flashing window's tab did not take the attention colour" (fun () -> colour()=Some attention)
+                onGroup fixture (fun group ->
+                    group.flashTab(Tab second.Handle,true)
+                    group.quietTemplateStart second.Handle
+                    group.shellEvents(second.Handle,ShellEvent.HSHELL_FLASH)
+                    group.shellEvents(first.Handle,ShellEvent.HSHELL_FLASH))
+                pumpUntil "A template launch muted another tab's attention" (fun () ->
+                    onGroup fixture (fun group -> group.ts.attentionColor(Tab first.Handle)=Some attention))
+                check (colour()=None) "A template tab flashed during startup"
+                onGroup fixture (fun group ->
+                    group.flashTab(Tab first.Handle,false)
+                    group.shellEvents(second.Handle,ShellEvent.HSHELL_FLASH)
+                    group.finishTemplateLaunch()
+                    group.shellEvents(second.Handle,ShellEvent.HSHELL_FLASH)
+                    group.shellEvents(first.Handle,ShellEvent.HSHELL_FLASH))
+                pumpUntil "Post-launch shell events did not drain" (fun () ->
+                    onGroup fixture (fun group -> group.ts.attentionColor(Tab first.Handle)=Some attention))
+                check (colour()=None) "A queued startup flash coloured the tab after launch"
+                OS().windowFromHwnd(second.Handle).setForeground(false)
+                onGroup fixture (fun group -> group.main(second.Handle,WinEvent.EVENT_SYSTEM_FOREGROUND))
+                OS().windowFromHwnd(first.Handle).setForeground(false)
+                onGroup fixture (fun group -> group.main(first.Handle,WinEvent.EVENT_SYSTEM_FOREGROUND))
+                onGroup fixture (fun group ->
+                    group.flashTab(Tab first.Handle,false)
+                    group.shellEvents(second.Handle,ShellEvent.HSHELL_FLASH))
+                pumpUntil "A template tab stayed muted after startup" (fun () -> colour()=Some attention)
                 OS().windowFromHwnd(second.Handle).setForeground(false)
                 onGroup fixture (fun group -> group.main(second.Handle,WinEvent.EVENT_SYSTEM_FOREGROUND))
                 pumpUntil "A tab brought to the front kept asking for attention" (fun () -> colour()=None)
@@ -1148,6 +1270,28 @@ let main() =
         try
             forms.[0].Show()
             let original = forms.[0].Bounds
+            let mutable sawToolStyle = false
+            use standalone =
+                { new Form(StartPosition=FormStartPosition.Manual,Bounds=original) with
+                    override this.WndProc(message) =
+                        // SetWindowLong sends WM_STYLECHANGED directly, bypassing WinForms.UpdateStyles.
+                        if message.Msg=0x7D && int message.WParam = -20 &&
+                           WinUserApi.GetWindowLong(this.Handle,WindowLongFieldOffset.GWL_EXSTYLE).ToInt64() &&& int64 WindowsExtendedStyles.WS_EX_TOOLWINDOW<>0L then
+                            sawToolStyle <- true
+                        base.WndProc(&message) }
+            standalone.Show()
+            let style() = WinUserApi.GetWindowLong(standalone.Handle,WindowLongFieldOffset.GWL_EXSTYLE)
+            let before = style(),standalone.Bounds,WinUserApi.GetForegroundWindow()
+            TaskbarRegistration.refresh standalone.Handle
+            check sawToolStyle "A standalone window did not refresh its shell style"
+            let after = style(),standalone.Bounds,WinUserApi.GetForegroundWindow()
+            check (standalone.Visible && after=before)
+                  (sprintf "Shell refresh changed the window: %A -> %A, visible=%b" before after standalone.Visible)
+            standalone.Owner <- forms.[0]
+            sawToolStyle <- false
+            TaskbarRegistration.refresh standalone.Handle
+            check (not sawToolStyle) "Shell registration repair touched an owned window"
+            standalone.Close()
             for hwnd in [a;b] do BatchDragWindows.hide hwnd
             check (not(WinUserApi.IsWindowVisible a)) "A dragged window was left visible"
             for hwnd in [a;b] do WindowGroupToken.recoverAfterRestart (OS().windowFromHwnd hwnd)
@@ -1573,6 +1717,8 @@ let main() =
                 (info :> IGroup).addWindow(hwnd,false)
             pumpUntil "Workspace groups did not acquire windows" (fun () -> nativeOrder left=[a] && nativeOrder right=[b])
             workspaceWindows <- List2([a;b;unrelated.Handle])
+            check (api.getValue "workspaceIncludeIndependent" :?> bool) "Workspace saves should include ungrouped windows by default"
+            api.setValue("workspaceIncludeIndependent",box false)
             let model = WorkspaceModel()
             model.init()
             model.create()
@@ -1586,7 +1732,6 @@ let main() =
             api.setValue("workspaceIncludeIndependent",box true)
             model.create()
             pumpUntil "The inclusive workspace was not saved" (fun () -> model.workspaces.length=2)
-            api.setValue("workspaceIncludeIndependent",box false)
             api.setValue("tabPosition",box "Horizontal")
             api.setValue("tabColumnWidth",box 220)
             api.setValue("alignment",box "Left")
@@ -1594,6 +1739,55 @@ let main() =
             let saved = List.last reloaded.workspaces.list
             let independent = saved.groups.list |> List.filter(fun group -> (group :?> WorkspaceGroup).independent)
             check (independent.Length=1) "The independent window was lost or a grouped window was saved twice"
+            let selectedGroup = reloaded.workspaces.head.groups.list |> List.map(fun group -> group :?> WorkspaceGroup) |> List.find(fun group -> group.tabLayout=Some leftLayout)
+            let untouchedBounds = OS().windowFromHwnd(b).bounds
+            let untouchedLayout = onGroup right (fun group -> group.tabLayout)
+            let workspaceBefore = reloaded.workspaces.head.serialize().ToString()
+            reloaded.selected <- selectedGroup
+            check reloaded.canRestore "A selected workspace group could not be restored"
+            workspaceWindows <- List2([b])
+            let absent = reloaded.restore().Value
+            check (absent.restored=0 && absent.pending.Length=1 && nativeOrder right=[b])
+                  "Restoring a closed group took a sibling window of the same application"
+            workspaceWindows <- List2([a;b;unrelated.Handle])
+            let single = reloaded.restore().Value
+            check (single.restored=1 && single.groups.Length=1 && single.pending.IsEmpty && single.failed.IsEmpty)
+                  (sprintf "Single-group restore included another group: %A" single)
+            check (obj.ReferenceEquals(fst single.groups.Head,selectedGroup) && single.workspace=selectedGroup.name)
+                  "Single-group restore did not identify the selected group"
+            let mutable verified = None
+            single.confirm(fun result -> verified <- Some result)
+            check verified.IsNone "A queued transfer was reported as a completed restoration"
+            pumpUntil "Single-group restore did not confirm its window" (fun () -> verified.IsSome)
+            check (verified.Value.restored=1 && nativeOrder (snd single.groups.Head :?> GroupInfo)=[a]) "Confirmed restore lacked its native tab"
+            let wrongGroup = {single with placed=single.placed |> List.map(fun (saved,hwnd,_) -> saved,hwnd,Some right)}
+            verified <- None
+            wrongGroup.confirm(fun result -> verified <- Some result)
+            pumpUntil "Failed membership check did not return" (fun () -> verified.IsSome)
+            check (verified.Value.restored=0 && verified.Value.windows.IsEmpty && verified.Value.failed.Length=1)
+                  "A window in another group was reported as successfully restored"
+            check ((snd single.groups.Head :?> GroupInfo).group.isManual) "Auto grouping could merge a manually restored group"
+            check (nativeOrder right=[b] && OS().windowFromHwnd(b).bounds=untouchedBounds && onGroup right (fun group -> group.tabLayout)=untouchedLayout)
+                  "Restoring one saved group changed another live group's membership, placement or layout"
+            check (reloaded.workspaces.head.serialize().ToString()=workspaceBefore) "Restoring a single group changed the saved workspace"
+            let missing = WorkspaceWindow(name="Missing in selected group",title="Missing in selected group",processPath=OS().windowFromHwnd(b).pid.processPath,matchType=WorkspaceWindowTitleMatchType.ExactMatch)
+            selectedGroup.addWindow missing
+            let partial = reloaded.restore().Value
+            check (partial.pending.Length=1 && obj.ReferenceEquals(fst partial.pending.Head,selectedGroup))
+                  "A partial single-group restore included missing windows from another group"
+            // The UI confirms the transfer before offering a retry or another restore.
+            // Otherwise both the old and staged groups can still list a.
+            verified <- None
+            partial.confirm(fun result -> verified <- Some result)
+            pumpUntil "Partial restore did not confirm the matched window" (fun () -> verified.IsSome)
+            check (verified.Value.restored=1 && verified.Value.failed.IsEmpty && verified.Value.pending.Length=1)
+                  "Partial restore lost the matched window or its missing sibling"
+            let retried = reloaded.retry verified.Value
+            check (retried.restored=0 && retried.pending.Length=1 && retried.groups.Length=1 && nativeOrder right=[b])
+                  "Retrying a selected group restored another group"
+            selectedGroup.removeWindow missing
+            reloaded.selected <- selectedGroup.windows.head
+            check (not reloaded.canRestore && reloaded.restore().IsNone) "A saved window was treated as a restorable group"
             reloaded.selected <- saved
             let result = reloaded.restore()
             check (result |> Option.exists(fun result -> result.restored=3 && result.missing.IsEmpty)) (sprintf "Workspace restore result miscounted: %A" result)
@@ -1609,9 +1803,15 @@ let main() =
                 match desktopApi.groups.list |> List.filter(fun group -> group.windows.contains((=)hwnd)) with
                 | [group] -> Some(group :?> GroupInfo)
                 | _ -> None
-            pumpUntil "Workspace restore did not transfer both windows" (fun () ->
-                restoredGroup a |> Option.exists(fun info -> info.hwnd<>left.hwnd) &&
-                restoredGroup b |> Option.exists(fun info -> info.hwnd<>right.hwnd))
+            // The single-group restore already moved a. Check the actual destinations
+            // of this restore, not the strip handles of groups that may have retired.
+            let expected = [a;b] |> List.map(fun hwnd ->
+                hwnd, result.Value.placed |> List.pick(fun (_,placed,target) -> if placed=hwnd then target else None))
+            pumpUntilShowing "Workspace restore did not transfer both windows"
+                (fun () -> expected |> List.map(fun (hwnd,target) ->
+                    hwnd,target.hwnd,restoredGroup hwnd |> Option.map(fun actual -> actual.hwnd)) |> sprintf "%A")
+                (fun () -> expected |> List.forall(fun (hwnd,target) ->
+                    restoredGroup hwnd |> Option.exists(fun actual -> obj.ReferenceEquals(actual,target))))
             check ((restoredGroup unrelated.Handle).IsNone) "The independent window restored into a tab group"
             unrelated.Hide()
             for hwnd,layout in [a,leftLayout;b,rightLayout] do
@@ -1622,6 +1822,8 @@ let main() =
             // already went to, rather than starting another.
             use late = new Form(Text="Late window",ShowInTaskbar=false)
             let earlier = result.Value
+            let duplicate = reloaded.retry {earlier with pending=[fst earlier.groups.Head,missing]}
+            check (duplicate.restored=0 && duplicate.pending.Length=1) "A retry reused a window already placed by the full workspace restore"
             let savedGroup,target = earlier.groups |> List.find(fun (_,group) -> group.windows.contains((=)a))
             let lateSaved = WorkspaceWindow(name="late",title="Late window",processPath=OS().windowFromHwnd(a).pid.processPath,
                                             matchType=WorkspaceWindowTitleMatchType.ExactMatch)
@@ -1685,15 +1887,35 @@ let main() =
             // changed order is sent again once settled.
             do
                 let previewRequests = ResizeArray<string * bool>()
-                let mutable previewActivations = 0
+                let previewActivations = ResizeArray<string>()
                 let tab text : string * TbButtonTab =
-                    text, { icon=Drawing.SystemIcons.Application; text=text; activate=(fun () -> previewActivations <- previewActivations+1); close=ignore
+                    text, { icon=Drawing.SystemIcons.Application; text=text; activate=(fun () -> previewActivations.Add text); close=ignore
                             preview=fun thumbnail -> previewRequests.Add(text,thumbnail); Some(Img(Sz(320,200))) }
                 let info texts : TbButton =
                     { icon=Drawing.SystemIcons.Application; otherIcons=[]; text="Order"; bounds=Rect(Pt(-20000,-20000),Sz(320,200))
                       activate=ignore; toggleMinimizeRestore=ignore; close=ignore; tabs=List2(texts |> List.map tab) }
                 let mutable popupVisible = false
-                let button = new TaskBarButton(info ["a";"b"], thumbnailPopupVisible=(fun () -> popupVisible))
+                let flyout after cls title =
+                    if cls<>"XamlExplorerHostIslandWindow" || title<>"TaskbarExtendedUIFlyout" then IntPtr.Zero
+                    elif after=IntPtr.Zero then IntPtr(11)
+                    elif after=IntPtr(11) then IntPtr(12)
+                    else IntPtr.Zero
+                let visible hwnd = hwnd=IntPtr(12) && popupVisible
+                check (not (TaskbarPreview.popupVisible 7 flyout (fun _ -> true) (fun _ -> 8)))
+                    "A flyout outside Explorer released the previews"
+                check (TaskbarPreview.liveFlyout 7 7 "XamlNewTaskbarHost" false false &&
+                       TaskbarPreview.liveFlyout 7 7 "NewShellFlyout" true true)
+                    "Live Peek depended on an exact popup title or window class"
+                for pid,cls,topmost,popup in
+                    [8,"XamlNewTaskbarHost",true,true; 7,"CabinetWClass",false,false
+                     7,"Shell_TrayWnd",true,true; 7,"Shell_SecondaryTrayWnd",true,true
+                     7,"#32768",true,true; 7,"tooltips_class32",true,true] do
+                    check (not (TaskbarPreview.liveFlyout 7 pid cls topmost popup))
+                        (sprintf "A non-preview window was treated as a taskbar flyout: %s" cls)
+                let mutable popupChecks = 0
+                let button = new TaskBarButton(info ["a";"b"], thumbnailPopupVisible=(fun () ->
+                    popupChecks <- popupChecks+1
+                    TaskbarPreview.popupVisible 7 flyout visible (fun _ -> 7)))
                 try
                     // The taskbar window owns the previews, so their windows keep to its virtual desktop.
                     let previewOwner key = WinUserApi.GetWindow((button.tryTabWindow key).Value.hwnd,GetWindowConstants.GW_OWNER)
@@ -1737,26 +1959,52 @@ let main() =
                     pumpUntil "Preview order was not sent again" (fun () -> not button.isResendingTabOrder)
                     button.update(info ["a";"b";"c"])
                     check (not button.isResendingTabOrder) "An unchanged order is sent again"
+                    button.update(info ["c";"a";"b"])
+                    check (not button.isResendingTabOrder) "A drag without a new preview scheduled another sort"
+                    button.update(info ["a";"b";"c"])
                     let backgroundPreview = (button.tryTabWindow "b").Value.hwnd
                     for message in [WindowMessages.WM_DWMSENDICONICTHUMBNAIL; WindowMessages.WM_DWMSENDICONICLIVEPREVIEWBITMAP] do
                         WinUserApi.SendMessage(backgroundPreview,message,IntPtr.Zero,IntPtr((160 <<< 16) ||| 120)) |> ignore
                         check (not button.arePreviewsReleased && previewOwner "b"=button.window.hwnd)
                             "A background bitmap request detached the taskbar preview"
                     popupVisible <- true
+                    pumpUntil "Explorer showed cached thumbnails after the request but the previews kept their common owner" (fun () ->
+                        button.arePreviewsReleased && previewOwner "b"=IntPtr.Zero)
                     // Hover requests must use the requested tab, including an inactive one, without activating it.
                     previewRequests.Clear()
                     for key in ["b";"a";"c"] do
                         let preview = (button.tryTabWindow key).Value
                         WinUserApi.SendMessage(preview.hwnd,WindowMessages.WM_DWMSENDICONICLIVEPREVIEWBITMAP,IntPtr.Zero,IntPtr.Zero) |> ignore
                     check (List.ofSeq previewRequests=["b",false;"a",false;"c",false]) "Inactive Peek requests reuse another tab's preview"
-                    check (previewActivations=0) "Hovering a Peek preview activates the window"
+                    check (previewActivations.Count=0) "Hovering a Peek preview activates the window"
                     // While thumbnails are up the previews have no owner: owned, a click on one opened
                     // the group's last active tab. Once they are gone the taskbar window owns them again.
                     check (button.arePreviewsReleased && ["a";"b";"c"] |> List.forall(fun key -> previewOwner key=IntPtr.Zero))
                         "Previews kept their owner while their thumbnails were requested"
+                    let activate key (state:int) =
+                        let proxy = (button.tryTabWindow key).Value.hwnd
+                        WinUserApi.SendMessage(proxy,WindowMessages.WM_ACTIVATE,IntPtr(state),IntPtr.Zero) |> ignore
+                    // Explorer dismisses the popup before delivering WM_ACTIVATE.
+                    // Reopen between checks to exercise several clicks in one release cycle.
+                    for key,state in ["b",ActivateStateValues.WA_CLICKACTIVE;"c",ActivateStateValues.WA_ACTIVE;"a",ActivateStateValues.WA_ACTIVE] do
+                        popupVisible <- true
+                        button.releasePreviews()
+                        popupVisible <- false
+                        let before = popupChecks
+                        pumpUntil "The dismissed preview was not checked" (fun () -> popupChecks>before)
+                        check (button.arePreviewsReleased && previewOwner key=IntPtr.Zero)
+                            "A dismissed thumbnail regained its owner before Explorer delivered the click"
+                        activate key state
+                        activate key ActivateStateValues.WA_INACTIVE
+                    check (List.ofSeq previewActivations=["b";"c";"a"]) "A thumbnail click missed its tab or activated the wrong one"
+                    popupVisible <- true
+                    button.update(info ["c";"a";"b"])
+                    check (not button.isResendingTabOrder) "A pending sort could move the preview under the pointer"
                     popupVisible <- false
                     pumpUntil "Previews were not owned again once their thumbnails were gone" (fun () ->
                         not button.arePreviewsReleased && ["a";"b";"c"] |> List.forall(fun key -> previewOwner key=button.window.hwnd))
+                    check button.isResendingTabOrder "Re-registering previews did not schedule a fresh strip order"
+                    pumpUntil "Re-registered preview order did not settle" (fun () -> not button.isResendingTabOrder)
                     // A preview that leaves frees its window, class and procedure then, not with the group.
                     let leaving = (button.tryTabWindow "c").Value.hwnd
                     for _ in 1..20 do
@@ -1781,9 +2029,13 @@ let main() =
             pumpUntil "Groups did not acquire their windows" (fun () -> nativeOrder following = [a] && nativeOrder chosen = [b])
             let choices = { alwaysOnTop=true; transparentMode=true;keepWindowSizes=true; iconOnly=true; dock=TabDockLeft; columnWidth=280; alignments=[TabUp,TabRight]; autoHideMode=Some "Always" }
             let savedChoices = onGroup following (fun group -> group.applyMenuChoices choices; group.menuChoices)
+            chosen.group.isManual <- true
+            pumpUntil "The existing window did not retain its manual group marker for restart"
+                (fun () -> WindowGroupToken.madeByHand b)
             desktopApi.restartGroup(chosen.hwnd, true)
             pumpUntil "Tab menu did not combine its group's taskbar icons" (fun () -> (soleGroup b true).IsSome)
             let chosenNow = (soleGroup b true).Value
+            check chosenNow.group.isManual "A taskbar rebuild lost manual group protection"
             api.setValue("combineIconsInTaskbar", box true)
             pumpUntil "Setting did not combine an open group's taskbar icons" (fun () -> (soleGroup a true).IsSome)
             let rebuilt = (soleGroup a true).Value
@@ -1984,15 +2236,10 @@ let main() =
                 // Only the group a tab was dropped into is one made by hand, to be remembered.
                 check (onGroup dragTarget (fun group -> group.isManual) && not(onGroup dragSource (fun group -> group.isManual)))
                     "A dropped tab did not mark its new group as made by hand, or a tab dragged out marked its old one"
-                // An automatic group of one app that a tab of that app is dropped into stays one, or
-                // auto grouping started another group for the app's next window; with the app not
-                // grouping itself, the group is made by hand.
                 autoGroupingOn.Value <- true
-                check (not (onGroup dragSource (fun group -> group.joinedByHand(); group.isManual)))
-                    "A tab of an app dropped into its automatic group made the group one made by hand"
-                autoGroupingOn.Value <- false
                 check (onGroup dragSource (fun group -> group.joinedByHand(); group.isManual))
-                    "A tab dropped into a group of an app that does not group itself left the group automatic"
+                    "A deliberate drop into a same-app group lost manual protection"
+                autoGroupingOn.Value <- false
                 for info in [dragSource;dragTarget] do
                     onGroup info (fun group -> for hwnd in group.windows.items.list do group.removeWindow hwnd)
                     (info :> IGroup).destroy()

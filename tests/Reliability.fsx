@@ -3,6 +3,7 @@
 #r "Debug/Win32.dll"
 #r "Debug/WindowTabs.exe"
 open System
+open System.IO
 open System.Threading
 open System.Collections.Concurrent
 open Bemo
@@ -445,6 +446,99 @@ let main() =
     (other.["copy"] :?> JObject).["x"] <- JValue(2)
     check (shared.ToString(Formatting.None)="""{"inner":{"x":1}}""") "A JSON token added to a second tree was shared, not copied"
 
+    // Group templates must neither read nor overwrite workspace/session snapshots.
+    let recipeRoot = JObject.Parse("""{"workspaces":[{"name":"unchanged"}],"session":{"name":"session"}}""")
+    let workspaceBefore = recipeRoot.["workspaces"].ToString()
+    let sessionBefore = recipeRoot.["session"].ToString()
+    let image = System.Reflection.Assembly.GetExecutingAssembly().Location
+    let item = {WindowLaunch.item image with arguments="--example \"two words\"";directory=Path.GetTempPath()}
+    let recipe = {id="template-one";name="Project A";items=[item;{item with arguments="second";appId="Example_1234567890123!Editor"}]}
+    GroupTemplates.write recipeRoot [recipe]
+    check (GroupTemplates.read recipeRoot=[recipe]) "Template round-trip lost order, targets or arguments"
+    check (GroupTemplates.read (SettingsCatalog.resetRoot recipeRoot false false)=[recipe]) "Default reset discarded group templates"
+    check (GroupTemplates.read (SettingsCatalog.resetRoot recipeRoot false true)=[]) "Clearing the Workspaces page kept group templates"
+    check (recipeRoot.["workspaces"].ToString()=workspaceBefore && recipeRoot.["session"].ToString()=sessionBefore) "Saving templates changed a workspace or session"
+    check (GroupTemplates.read (JObject())=[]) "Legacy settings invented templates"
+    check (GroupTemplates.valid [] recipe) "An existing launch target was rejected"
+    check (not(GroupTemplates.valid [recipe] {recipe with id="other";name="project a"})) "Duplicate template names were accepted"
+    check (not(GroupTemplates.valid [] {recipe with items=[]})) "An empty template was accepted"
+    check (not(GroupTemplates.valid [] {recipe with items=[{item with target="missing-template-target.exe"}]})) "A missing launch target was accepted"
+    check (GroupTemplates.valid [] {recipe with items=[WindowLaunch.item @"\\offline\share\project"]})
+          "An unavailable network path was treated as a missing local target"
+    check (isNull (PackagedApp.Resolve(@"C:\Apps\WindowsTerminal.exe",""))) "A loose executable was redirected by name"
+    // Hosts without Terminal still exercise legacy settings and ordinary executables.
+    let family = "Microsoft.WindowsTerminal_8wekyb3d8bbwe"
+    let alias = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Microsoft","WindowsApps",family,"wt.exe")
+    if File.Exists alias then
+        let legacy = @"C:\Program Files\WindowsApps\Microsoft.WindowsTerminal_1.0.0.0_x64__8wekyb3d8bbwe\WindowsTerminal.exe"
+        let app = PackagedApp.Resolve(legacy,"")
+        check (not (isNull app) && app.Id=family+"!App" && app.Alias=alias && File.Exists app.Executable)
+            "An old package path did not resolve to its registered launch alias and current window image"
+        let captured = GroupTemplates.capture app.Executable IntPtr.Zero
+        check (captured.appId=app.Id && captured.target=app.Executable && (PackagedApp.Resolve("",captured.appId)).Alias=alias)
+            "Package capture lost the stable app ID or the actual image path"
+        let info = WindowLaunch.aliasInfo app {captured with arguments=item.arguments;directory=item.directory}
+        check (info.FileName=alias && info.WorkingDirectory=item.directory && info.Arguments=item.arguments)
+            "Alias launch lost its arguments or working directory"
+        check (isNull (PackagedApp.Resolve(Path.Combine(Path.GetDirectoryName legacy,"Other.exe"),"")))
+            "A package helper executable launched an unrelated app"
+    let start = WindowLaunch.startInfo item
+    check (start.FileName=item.target && start.Arguments=item.arguments && start.WorkingDirectory=item.directory) "Launch recipe ignored explicit parameters"
+    let folderStart = WindowLaunch.startInfo {item with target=Path.GetTempPath()}
+    check (Path.GetFileName(folderStart.FileName)="explorer.exe" && folderStart.Arguments.Contains(Path.GetTempPath())) "Folder recipe did not open its saved folder"
+    check (not(WindowLaunch.matches true (Some 10) 10 None None)) "A pre-existing window could be claimed"
+    check (WindowLaunch.matchesHosted true true true (Some 10) 10 &&
+           WindowLaunch.matchesHosted false false false (Some 10) 10)
+          "A new hosted window or a newly populated empty frame was missed"
+    check (not (WindowLaunch.matchesHosted true false true (Some 10) 10 ||
+                WindowLaunch.matchesHosted true true false (Some 10) 10 ||
+                WindowLaunch.matchesHosted true true true (Some 10) 11 ||
+                WindowLaunch.matchesHosted true true true None 0))
+          "A populated frame, old process or unrelated hosted window was claimed"
+    check (not(WindowLaunch.matches false (Some 10) 11 None None)) "An unrelated process could be claimed"
+    check (not(WindowLaunch.matches false None 11 None None)) "An unknown launch claimed a window"
+    check (WindowLaunch.matches false (Some 10) 10 None None) "A newly launched process was not matched"
+    check (WindowLaunch.matches false None 11 (Some @"C:\Project") (Some @"c:\project\")) "An exact Explorer folder did not match"
+    check (not(WindowLaunch.matches false (Some 10) 10 (Some @"C:\Project") (Some @"C:\Other"))) "Explorer matched by process instead of folder"
+    let browser = WindowLaunch.handoffTarget (fun _ -> null) @"C:\Apps\brave.exe"
+    let handoff old seconds app = WindowLaunch.matchesHandoff old false (TimeSpan.FromSeconds seconds) browser app ""
+    check (handoff false 1.0 @"c:\apps\Brave.exe") "A resident application's new window was not matched"
+    check (not(handoff true 1.0 @"C:\Apps\brave.exe")) "Handoff stole a pre-existing window"
+    check (not(handoff false 1.0 @"C:\Other\brave.exe")) "Handoff matched only an executable name"
+    check (not(handoff false 4.0 @"C:\Apps\brave.exe")) "Handoff took a later manual window"
+    let residentApp = WindowLaunch.handoffTarget (fun _ -> null) @"C:\Apps\CustomEditor.EXE"
+    let resident old seconds app = WindowLaunch.matchesHandoff old true (TimeSpan.FromSeconds seconds) residentApp app ""
+    check (resident false 1.0 @"c:\apps\customeditor.exe") "A live launcher prevented matching a resident application's window"
+    check (not(resident true 1.0 @"C:\Apps\CustomEditor.exe") && not(resident false 1.0 @"C:\Other\CustomEditor.exe") &&
+           not(resident false 4.0 @"C:\Apps\CustomEditor.exe")) "A resident app matched an old, unrelated or late window"
+    let document = WindowLaunch.handoffTarget (fun _ -> @"C:\Apps\editor.exe") @"C:\My Notes.txt"
+    let mutable started = Some(DateTime(2026,1,1))
+    let residents = WindowLaunch.Residents(fun _ -> started)
+    let editor = @"c:\apps\customeditor.exe"
+    residents.Remember(residentApp,10,editor)
+    check (residents.HasApp residentApp && residents.Matches(residentApp,10,lazy editor))
+        "The chooser's process could not supply a later window"
+    check (not (residents.Matches(residentApp,11,lazy editor)) &&
+           not (residents.Matches(residentApp,10,lazy @"C:\Other\CustomEditor.exe")) &&
+           not (residents.Matches(Some(editor,Some "Notes.txt"),10,lazy editor)))
+        "A different process, executable or document inherited chooser matching"
+    started <- Some(DateTime(2026,1,2))
+    check (not (residents.Matches(residentApp,10,lazy editor))) "A reused process ID matched a previous launch"
+    started <- None
+    check (not (residents.Matches(residentApp,10,lazy editor))) "An unverified process matched a previous launch"
+    let accepts = WindowLaunch.matchesHandoff false false TimeSpan.Zero document
+    check (accepts @"C:\Apps\editor.exe" "My Notes.txt - Editor" && not(accepts @"C:\Apps\editor.exe" "Other.txt - Editor") &&
+           not(accepts @"C:\Apps\editor.exe" "Old My Notes.txt - Editor") &&
+           not(accepts @"C:\Other.exe" "My Notes.txt")) "File handoff ignored the associated executable or document title"
+    for app,arg in ["brave.exe","--new-window";"chrome.exe","--new-window";"msedge.exe","--new-window";"firefox.exe","-new-window about:blank";"explorer.exe","/n"] do
+        let launch = WindowLaunch.startInfo {item with target=Path.Combine(Path.GetTempPath(),app);arguments=""}
+        check (launch.Arguments=arg) ("Template did not request a new window for "+app)
+        check ((WindowLaunch.startInfo {item with target=launch.FileName;arguments="explicit"}).Arguments="explicit") "Default window arguments replaced explicit arguments"
+    (recipeRoot.["groupTemplates"] :?> JObject).["version"] <- JValue(99)
+    let future = recipeRoot.ToString()
+    check (try GroupTemplates.read recipeRoot |> ignore; false with _ -> true) "A future template format was silently accepted"
+    check (recipeRoot.ToString()=future) "Reading an unsupported template format mutated it"
+
     let root = JObject.Parse("""{"workspaces":[{"name":"valid","groups":[{"placement":{"x":10,"y":20,"width":800,"height":600,"showCmd":1},"windows":[{"title":"Documents","matchType":0},{"title":"[","matchType":4}]}]},7]}""")
     let before = root.ToString()
     let workspaces,warnings,readOnly = WorkspaceData.read root
@@ -468,6 +562,29 @@ let main() =
         window.matchType <- WorkspaceWindowTitleMatchType.ExactMatch
         window.zorder <- zorder
         window
+    let hostPath = Path.Combine(Environment.SystemDirectory,"ApplicationFrameHost.exe")
+    let hosted id =
+        let saved = savedWindow "Same title" hostPath 0
+        saved.appId <- id
+        WorkspaceWindow.deserialize(saved.serialize())
+    let calc,store = hosted "Example_1!Calculator",hosted "Example_1!Store"
+    let hostedGroup = WorkspaceGroup(name="apps",placement=placement)
+    Workspace(name="hosted").addGroup hostedGroup
+    hostedGroup.addWindow calc
+    hostedGroup.addWindow store
+    let recipe = WorkspaceGroupLaunch.recipe hostedGroup
+    check (recipe.items |> List.map(fun item -> item.appId) = ["Example_1!Calculator";"Example_1!Store"])
+        "Workspace group launch lost hosted app identities"
+    check (WorkspaceRestore.launchTargets [store.appId] [store;calc;calc]=[calc.appId] &&
+           WorkspaceRestore.launchTargets [] [calc;store]=[calc.appId;store.appId])
+        "One running Windows app prevented launching another app with the same host"
+    let frames = List2([IntPtr(31),"Same title",hostPath;IntPtr(32),"Same title",hostPath])
+    let byIdentity = WindowResolver(frames,hostedId=(fun hwnd -> if hwnd=IntPtr(31) then store.appId else calc.appId))
+    check (byIdentity.resolve(calc,true)=Some(IntPtr(32)) && byIdentity.resolveApp(store)=Some(IntPtr(31)))
+        "Shared hosts with identical titles crossed workspace slots"
+    let unknown = WindowResolver(frames,hostedId=(fun _ -> null))
+    check (unknown.resolve(store,true).IsNone && unknown.resolve(store,false).IsNone && unknown.resolveApp(store).IsNone)
+        "A title or host path alone was accepted as a packaged app identity"
     let first = savedWindow "Shared title" @"C:\Apps\Editor.exe" 1
     let second = savedWindow "Shared title" @"C:\Apps\Browser.exe" 0
     let savedGroup = WorkspaceGroup(name="ordered",placement=placement)
@@ -546,6 +663,11 @@ let main() =
     let secondTry = { WorkspaceRestoreResult.Of("Session",1,["Slow.exe","Report";"Denied.exe",""],[]) with
                         windows=["Other.exe","Mail"]; pending=[null,slow;null,denied] }
     let both = firstTry.Then(secondTry,["Denied.exe","Access is denied."])
+    let packageTry = { WorkspaceRestoreResult.Of("Hosted",0,[],[]) with pending=[null,calc]; launchable=[calc.appId] }
+    let packageFailure = packageTry.Then(packageTry,[calc.appId,"Failed"])
+    check (packageFailure.launches=[calc.appId,Some "Failed"] && packageFailure.failed=[calc.name,"Failed"] &&
+           (packageFailure.noticeLines(fun _ -> false)).Length=1)
+        "The workspace reported the same failure again under the internal package ID"
     check (both.windows=["Editor.exe","Notes";"Other.exe","Mail"] && both.launches=[@"C:\Apps\Slow.exe",None;@"C:\Apps\Denied.exe",Some "Access is denied."])
           (sprintf "The second try lost the windows restored or the apps started: %A %A" both.windows both.launches)
     let notFound = both.notFound(fun _ -> true)
