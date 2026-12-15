@@ -105,6 +105,7 @@ type SettingsRec = {
     tabHoverPreview: bool
     groupEditorPreviews: bool
     workspaceIncludeIndependent: bool
+    workspaceLaunchMissing: bool
     /// While a full-screen app is in front, shortcuts let go of their keys and notices wait.
     pauseInFullScreen: bool
     /// The Support page's charts: a reading every five seconds in the background, kept in memory.
@@ -245,6 +246,11 @@ type IProgram =
     /// open on that scope already; open on another, it switches. Posted to the UI thread.
     abstract member switchGroupWindows : IntPtr -> unit
     abstract member toggleSearch : PaletteScope option -> unit
+    /// Template actions are posted to the main STA, which owns launch tracking and settings.
+    /// A zero handle opens the group picker instead of saving a specific window's group.
+    abstract member saveGroupTemplate : IntPtr -> unit
+    abstract member openGroupTemplate : string -> unit
+    abstract member editGroupTemplate : string -> unit
     /// Saves the windows as a new workspace, as the Save workspace button does. Posted to the UI thread.
     abstract member saveWorkspace : unit -> unit
     /// Brings back the workspace last saved or restored. Posted to the UI thread.

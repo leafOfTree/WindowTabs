@@ -24,6 +24,68 @@ module Strings =
                          uk="";
                          ja=""; ar=""; ko="" }
 
+    module GroupTemplates =
+        let saveAsTemplate = { Localization.literal "Save as template" with zh="保存为模板" } // TODO(l10n)
+        let launchNewGroup = { Localization.literal "Launch new group" with zh="启动新组"; ja="新しいグループを起動"; ar="تشغيل مجموعة جديدة"; ko="새 그룹 실행" } // TODO(l10n)
+        let captureFailed = { Localization.literal "Could not save this group. Check that each tab still has an accessible application or folder." with zh="无法保存此组。请检查每个标签对应的应用或文件夹是否仍可访问。" } // TODO(l10n)
+        let saving = { Localization.literal "A group is being saved. Try again when it finishes." with zh="正在保存组，请在保存完成后重试。" } // TODO(l10n)
+        let saveFromGroup = { Localization.literal ("Save group as template…") with zh="保存组模板…"; ja="グループをテンプレートに保存…"; ar="حفظ مجموعة كقالب…"; ko="그룹을 템플릿으로 저장…" } // TODO(l10n)
+        let description = { Localization.literal ("Save a group as a template to launch it later.") with zh="将组保存为模板，方便下次一键启动。"; ja="グループをテンプレートとして保存し、後でまとめて開けます。"; ar="احفظ المجموعة كقالب لفتحها مجددًا لاحقًا."; ko="그룹을 템플릿으로 저장해 두고 나중에 다시 엽니다." } // TODO(l10n)
+        let choose = { Localization.literal ("Choose a group to save") with zh="选择要保存的组"; ja="保存するグループを選択"; ar="اختر مجموعة لحفظها"; ko="저장할 그룹 선택" } // TODO(l10n)
+        let defaultName number = { Localization.literal (sprintf "Group template %d" number) with zh=sprintf "组模板 %d" number; ja=sprintf "グループテンプレート %d" number; ar=sprintf "قالب المجموعة %d" number; ko=sprintf "그룹 템플릿 %d" number } // TODO(l10n)
+        let items = { Localization.literal ("Launch items") with zh="启动项目"; ja="起動する項目"; ar="عناصر التشغيل"; ko="시작 항목" } // TODO(l10n)
+        let addItem = { Localization.literal ("Add item") with zh="添加项目"; ja="項目を追加"; ar="إضافة عنصر"; ko="항목 추가" } // TODO(l10n)
+        let removeItem = { Localization.literal ("Remove") with zh="移除"; ja="削除"; ar="إزالة"; ko="제거" } // TODO(l10n)
+        let item number = { Localization.literal (sprintf "Item %d" number) with zh=sprintf "项目 %d" number; ja=sprintf "項目 %d" number; ar=sprintf "العنصر %d" number; ko=sprintf "항목 %d" number } // TODO(l10n)
+        let title = { Localization.literal ("Group templates") with zh="组模板"; ja="グループテンプレート"; ar="قوالب المجموعات"; ko="그룹 템플릿" } // TODO(l10n)
+        let save = { Localization.literal ("Save current group as template") with zh="保存当前组为模板"; ja="現在のグループをテンプレートとして保存"; ar="حفظ المجموعة الحالية كقالب"; ko="현재 그룹을 템플릿으로 저장" } // TODO(l10n)
+        let openGroup = { Localization.literal ("Launch new group from template") with zh="从模板启动新组"; ja="テンプレートからグループを作成"; ar="مجموعة جديدة من قالب"; ko="템플릿으로 새 그룹 만들기" } // TODO(l10n)
+        let manage = { Localization.literal ("Manage group templates") with zh="管理组模板"; ja="グループテンプレートを管理"; ar="إدارة قوالب المجموعات"; ko="그룹 템플릿 관리" } // TODO(l10n)
+        let edit = { Localization.literal ("Edit") with zh="编辑"; ja="編集"; ar="تحرير"; ko="편집" } // TODO(l10n)
+        let delete = { Localization.literal ("Delete template") with zh="删除模板"; ja="テンプレートを削除"; ar="حذف القالب"; ko="템플릿 삭제" } // TODO(l10n)
+        let target = { Localization.literal ("Application, folder or file") with zh="应用、目录或文件"; ja="アプリ、フォルダー、ファイル"; ar="تطبيق أو مجلد أو ملف"; ko="앱, 폴더 또는 파일" } // TODO(l10n)
+        let arguments = { Localization.literal ("Arguments") with zh="启动参数"; ja="起動引数"; ar="وسائط التشغيل"; ko="시작 인수" } // TODO(l10n)
+        let addFolder = { Localization.literal "Add folder…" with zh="添加文件夹…"; zhHant="新增資料夾…"; ja="フォルダーを追加…"; ko="폴더 추가…"; ar="إضافة مجلد…" } // TODO(l10n)
+        let chooseDirectory = { Localization.literal "Choose folder…" with zh="选择文件夹…"; zhHant="選擇資料夾…"; ja="フォルダーを選択…"; ko="폴더 선택…"; ar="اختيار مجلد…" } // TODO(l10n)
+        let directory = { Localization.literal ("Working directory") with zh="工作目录"; ja="作業ディレクトリ"; ar="مجلد العمل"; ko="작업 디렉터리" } // TODO(l10n)
+        let help = { Localization.literal "Save a group’s apps and folders in tab order. Unsaved content and app sessions are not included." with zh="按标签顺序保存组内的应用和文件夹，不包含未保存的内容和应用会话。"; ja="グループのアプリとフォルダーをタブ順に保存します。未保存の内容やアプリのセッションは含まれません。"; ar="احفظ تطبيقات المجموعة ومجلداتها بترتيب علامات التبويب. لا يشمل ذلك المحتوى غير المحفوظ أو جلسات التطبيقات."; ko="그룹의 앱과 폴더를 탭 순서대로 저장합니다. 저장하지 않은 내용과 앱 세션은 포함되지 않습니다." } // TODO(l10n)
+        let invalid = { Localization.literal "Use a unique name and keep at least one item. Check that all paths exist or leave the working directory blank." with zh="名称不能重复，请至少保留一项。请确认所有路径都存在，工作目录可以留空。"; ja="重複しない名前を入力し、項目を1つ以上残してください。各パスが存在するか確認してください。作業ディレクトリは空欄でも構いません。"; ar="استخدم اسماً فريداً واحتفظ بعنصر واحد على الأقل. تأكد من وجود جميع المسارات. يمكنك ترك مجلد العمل فارغاً."; ko="고유한 이름을 입력하고 항목을 하나 이상 남겨 두세요. 모든 경로가 존재하는지 확인하세요. 작업 디렉터리는 비워 둘 수 있습니다." } // TODO(l10n)
+        let grouped count total =
+            let noun = if total=1 then "window" else "windows"
+            { Localization.literal (sprintf "%d of %d %s grouped." count total noun) with
+                zh=sprintf "共 %d 个窗口，已归组 %d 个。" total count
+                zhHant=sprintf "共 %d 個視窗，已分組 %d 個。" total count
+                ja=sprintf "%d 個中 %d 個のウィンドウをグループ化しました。" total count
+                ko=sprintf "창 %d개 중 %d개를 그룹화했습니다." total count
+                ar=sprintf "تم تجميع %d من %d من النوافذ." count total } // TODO(l10n)
+        let waitingForWindows pending =
+            let text = if pending=1 then "Waiting for 1 more window…" else sprintf "Waiting for %d more windows…" pending
+            { Localization.literal text with
+                zh=sprintf "正在等待 %d 个窗口…" pending
+                zhHant=sprintf "正在等候 %d 個視窗…" pending
+                ja=sprintf "あと %d 個のウィンドウを待っています…" pending
+                ko=sprintf "창 %d개를 더 기다리는 중…" pending
+                ar=sprintf "بانتظار %d من النوافذ المتبقية…" pending } // TODO(l10n)
+        let noWindow seconds =
+            { Localization.literal (sprintf "No matching new window appeared within %d seconds." seconds) with
+                zh=sprintf "%d 秒内未找到匹配的新窗口。" seconds } // TODO(l10n)
+        let groupClosed = { Localization.literal "The destination group closed." with zh="目标组已关闭。" } // TODO(l10n)
+        let alreadyOpen = { Localization.literal "A window was already open. No new window was found." with zh="已有窗口，未找到新窗口。" } // TODO(l10n)
+        let leftGroup = { Localization.literal "The window closed or left the new group." with zh="窗口已关闭或已移出新组。" } // TODO(l10n)
+        let groupUnconfirmed = { Localization.literal "Couldn’t confirm whether the window is still in the new group." with zh="未能确认窗口是否仍在新组中。" } // TODO(l10n)
+        let attachFailed = { Localization.literal "The window opened but did not join the group in time." with zh="窗口已打开，但未能及时加入分组。" } // TODO(l10n)
+        let unknownApp = { Localization.literal "Unknown app" with zh="未知应用" } // TODO(l10n)
+        let sourceTab number = { Localization.literal (sprintf "Tab %d" number) with zh=sprintf "第 %d 个标签" number } // TODO(l10n)
+        let hostOnly = { Localization.literal "Couldn’t determine how to launch this app." with zh="无法确定如何启动此应用。" } // TODO(l10n)
+        let missingTarget = { Localization.literal "File or folder not found." with zh="找不到文件或文件夹。" } // TODO(l10n)
+        let editNotSaved = { Localization.literal "Changes weren’t saved. Check or remove the unavailable items." with zh="更改未保存，请检查或移除不可用的启动项。" } // TODO(l10n)
+        let noneSaved = { Localization.literal "Nothing was saved. No launch items were available." with zh="没有可用的启动项，未保存模板。" } // TODO(l10n)
+        let partiallySaved count total =
+            { Localization.literal (sprintf "%d of %d items saved. Skipped items are listed below." count total) with
+                zh=sprintf "共 %d 项，已保存 %d 项。以下项目已跳过。" total count } // TODO(l10n)
+        let packageDirectory = { Localization.literal "This app has no execution alias. Clear the working directory to launch it." with zh="此应用没有执行别名。请清空工作目录后再启动。" } // TODO(l10n)
+        let text caption = { caption=caption; description=help; keywords=title }
+
     module Common =
         let ok = { en="OK"; zh="确定"; zhHant="確定";
                    es="OK";
@@ -1076,8 +1138,7 @@ module Strings =
                                 th="คงขนาดและตำแหน่งของแต่ละหน้าต่าง";
                                 uk="Зберігати розмір і положення кожного вікна";
                                 ja="各ウィンドウのサイズと位置を保持"; ar="الاحتفاظ بحجم كل نافذة وموضعها"; ko="각 창의 크기와 위치 유지" }
-        // TODO(l10n) Make the always-on behavior explicit in the remaining languages.
-        let transparentMode = { en="Always hide inactive windows"; zh="始终隐藏同组后台窗口"; zhHant="一律隱藏群組內的非作用中視窗";
+        let transparentMode = { en="Keep inactive windows off-screen"; zh="将同组后台窗口移出屏幕"; zhHant="將非作用中視窗移出螢幕";
                                 es="Mantener las ventanas inactivas fuera de la pantalla";
                                 fr="Garder les fenêtres inactives hors de l’écran";
                                 de="Inaktive Fenster außerhalb des Bildschirms halten";
@@ -12105,9 +12166,10 @@ module Strings =
                                       th=sprintf "กลุ่มที่สร้างด้วยตนเอง (%d)" count;
                                       uk=sprintf "Групи, створені вручну (%d)" count;
                                       ja=sprintf "手動グループ（%d）" count; ar=sprintf "مجموعات يدوية (%d)" count; ko=sprintf "수동 그룹(%d)" count }
-        let handMadeHelp = { en="Groups you created with New group or by dragging tabs together. They are restored when WindowTabs restarts while their windows remain open. Ungroup forgets the group and separates its open windows."
-                             zh="通过“新建组”或拖拽标签合并创建的分组。窗口仍打开时，重启 WindowTabs 会恢复这些分组。“解除分组”会忘记该组并拆开它打开的窗口。"
-                             zhHant="這些群組是透過「新增群組」或拖曳分頁建立的。如果群組中的視窗仍開啟，重新啟動 WindowTabs 時就會還原群組。選擇「解散群組」會移除群組記錄，並將目前開啟的視窗分開。";
+        // TODO(l10n) Mention priority on restart in the remaining languages.
+        let handMadeHelp = { en="Create a group with New group or by dragging tabs together. On restart, WindowTabs restores these groups for still-open windows before applying grouping rules or automatic grouping. Ungroup forgets the group and separates its open windows."
+                             zh="通过“新建组”或拖动标签合并窗口。重启时，WindowTabs 会优先恢复仍打开窗口的手动分组，再应用分组规则和自动分组。“解除分组”会清除该组记录并拆开组内窗口。"
+                             zhHant="透過「新增群組」或拖曳分頁將視窗合併。重新啟動時，WindowTabs 會優先還原仍開啟視窗的手動群組，再套用分組規則和自動分組。選擇「解散群組」會移除群組記錄，並將目前開啟的視窗分開。";
                              es="Son los grupos creados con «Nuevo grupo» o al arrastrar pestañas para juntarlas. WindowTabs los restaura al reiniciarse si sus ventanas siguen abiertas. «Desagrupar» elimina el grupo y separa sus ventanas abiertas.";
                              fr="Ces groupes ont été créés avec « Nouveau groupe » ou en faisant glisser des onglets les uns sur les autres. WindowTabs les restaure au redémarrage si leurs fenêtres sont encore ouvertes. « Dissocier » supprime le groupe et sépare ses fenêtres ouvertes.";
                              de="Diese Gruppen wurden mit „Neue Gruppe“ oder durch Zusammenziehen von Tabs erstellt. WindowTabs stellt sie beim Neustart wieder her, wenn ihre Fenster noch geöffnet sind. „Gruppierung aufheben“ entfernt die Gruppe und trennt ihre geöffneten Fenster.";
@@ -12808,7 +12870,10 @@ module Strings =
                                    ja="スキャンに失敗しました: " + details; ar="فشل الفحص: " + details; ko="스캔 실패: " + details }
 
     module Workspaces =
+        let attachmentFailed = { Localization.literal "Could not confirm the window's group after restoring." with zh="恢复后无法确认窗口是否已归入目标组。" } // TODO(l10n)
         let independentWindows = { Localization.literal "Ungrouped windows" with zh="独立窗口"; zhHant="獨立視窗" } // TODO(l10n)
+        let launchMissing = { Localization.literal "Auto-launch missing apps" with zh="自动启动缺失的应用" } // TODO(l10n)
+        let launchMissingDescription = { Localization.literal "When restoring a workspace or group, start apps for missing windows and retry." with zh="手动恢复工作区或组时，自动启动缺少窗口的应用并重试。" } // TODO(l10n)
         let includeIndependent = { Localization.literal "Include ungrouped" with zh="包含独立窗口"; zhHant="包含獨立視窗" } // TODO(l10n)
         let independentDescription = { Localization.literal "Save the positions of windows outside tab groups." with zh="保存未加入分组的窗口位置。"; zhHant="儲存未加入群組的視窗位置。" } // TODO(l10n)
         /// The page's two parts: the groups as they are, to rearrange, over the saved workspaces.
@@ -12880,8 +12945,8 @@ module Strings =
                                  th="บันทึกกลุ่มและตำแหน่งไว้เพื่อคืนค่าภายหลัง";
                                  uk="Збережіть групи й розташування вікон, щоб відновити їх пізніше.";
                                  ja="グループと位置を保存し、あとで復元します。"; ar="احفظ المجموعات ومواضع النوافذ لاستعادتها لاحقًا."; ko="그룹과 위치를 저장해 나중에 복원합니다." }
-        let help = { en="How to use\n1  Group and position your windows, then click Save workspace.\n2  Select a workspace and click Restore selected.\n3  To change an item's name or window title matching, double-click it, or point at it and click its edit button.\nA window whose title has changed since it was saved is still matched by its app.\nRestore uses open windows. If an app is not running, the result offers to launch it."
-                     zh="使用说明\n1  将窗口分组并调整位置，然后点击“保存工作区”。\n2  选中工作区，点击“恢复所选”。\n3  双击任意项，或将鼠标移到该项上点击编辑按钮，可修改名称或窗口标题的匹配方式。\n保存后标题发生变化的窗口，仍会按其所属应用匹配。\n恢复使用已打开的窗口；应用未运行时，可在结果中启动它。"
+        let help = { en="How to use\n1  Group and position your windows, then click Save workspace.\n2  Select a workspace and click Restore selected.\n3  To change an item's name or window title matching, double-click it, or point at it and click its edit button.\nA window whose title has changed since it was saved is still matched by its app.\nRestore reuses open windows. Missing apps launch automatically unless you turn this off and choose to launch them from the result." // TODO(l10n)
+                     zh="使用说明\n1  将窗口分组并调整位置，然后点击“保存工作区”。\n2  选中工作区，点击“恢复所选”。\n3  双击任意项，或将鼠标移到该项上点击编辑按钮，可修改名称或窗口标题的匹配方式。\n保存后标题发生变化的窗口，仍会按其所属应用匹配。\n恢复时优先复用已打开的窗口，默认自动启动缺失的应用。关闭此选项后，可在恢复结果中手动启动。"
                      zhHant="使用說明\n1  將視窗分組並調整位置，然後點選「儲存工作區」。\n2  選取工作區，點選「還原所選」。\n3  按兩下任意項，或將滑鼠移到該項上點選編輯按鈕，可修改名稱或視窗標題的匹配方式。\n儲存後標題發生變化的視窗，仍會按其所屬應用程式匹配。\n還原使用已開啟的視窗；應用程式未執行時，可在結果中啟動它。";
                      es="Cómo se usa\n1  Agrupa y coloca las ventanas. Haz clic en «Guardar espacio de trabajo».\n2  Elige un espacio de trabajo y haz clic en «Restaurar selección».\n3  Para cambiar el nombre de un elemento o la forma de buscar una ventana por su título, haz doble clic en el elemento o pasa el puntero por encima y haz clic en el botón de edición.\nSi el título de una ventana ha cambiado, WindowTabs puede identificarla por su aplicación.\nLa restauración utiliza las ventanas abiertas. Si una aplicación no se está ejecutando, podrás iniciarla desde el resultado.";
                      fr="Mode d’emploi\n1  Regroupez et placez vos fenêtres, puis cliquez sur « Enregistrer l’espace de travail ».\n2  Choisissez un espace de travail et cliquez sur « Restaurer la sélection ».\n3  Pour renommer un élément ou modifier la façon dont le titre d’une fenêtre est reconnu, double-cliquez sur l’élément ou survolez-le et cliquez sur le bouton de modification.\nSi le titre d’une fenêtre a changé, WindowTabs peut la retrouver grâce à son application.\nLa restauration utilise les fenêtres ouvertes. Si une application n’est pas en cours d’exécution, vous pourrez la lancer depuis le résultat.";

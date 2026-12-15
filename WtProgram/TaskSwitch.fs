@@ -164,7 +164,7 @@ module private TaskWindowIcons =
     let large (window:Window) (size:int) : Bitmap option =
         let fromShell() =
             try
-                if window.className="ApplicationFrameWindow" then AppIcons.GetAppIcon(AppIcons.GetHostedAppId(window.hwnd),size)
+                if window.className="ApplicationFrameWindow" then AppIcons.GetAppIcon(AppIcons.GetHostedIconAppId(window.hwnd),size)
                 else
                     let path = window.pid.processPath
                     if AppIcons.HasOwnIcon(path) then AppIcons.GetFileIcon(path,size) else null

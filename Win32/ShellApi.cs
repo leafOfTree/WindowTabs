@@ -330,6 +330,17 @@ namespace Bemo
 
 	public sealed class ShellApi
 	{
+        [DllImport("shlwapi.dll", CharSet = CharSet.Unicode)]
+        private static extern int AssocQueryString(uint flags, uint kind, string association, string verb, StringBuilder value, ref uint length);
+
+        public static string AssociatedExecutable(string extension)
+        {
+            uint length = 32768;
+            var path = new StringBuilder((int)length);
+            const uint ASSOCSTR_EXECUTABLE = 2;
+            return AssocQueryString(0, ASSOCSTR_EXECUTABLE, extension, null, path, ref length) == 0 ? path.ToString() : null;
+        }
+
         public const uint SHGFI_ICON = 0x100;
         public const uint SHGFI_LARGEICON = 0x0; // 'Large icon
         public const uint SHGFI_SMALLICON = 0x1; // 'Small icon

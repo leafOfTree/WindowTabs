@@ -53,9 +53,8 @@ type RestoreMark(state:RestoreState, active:bool) as this =
 /// The result of a restore: the workspace, how many windows are in each state with its mark,
 /// then each window that was not found or failed, with its full title or error, wrapped.
 /// It opens while the restored windows are still being placed and shown, so it stays on top
-/// until it is closed. Given a way to launch apps, it offers once to start the apps of windows
-/// not found that are not running, then shows the result of trying those windows again.
-type WorkspaceRestoreDialog(first:WorkspaceRestoreResult, ?launch:WorkspaceRestoreResult -> (WorkspaceRestoreResult -> unit) -> unit) as this =
+/// until it is closed. Automatic and on-demand launches share a single retry action.
+type WorkspaceRestoreDialog(first:WorkspaceRestoreResult, ?launch:WorkspaceRestoreResult -> (WorkspaceRestoreResult -> unit) -> unit, ?autoLaunch:bool) as this =
     inherit Form()
     let mutable result = first
     let mutable launched = false
@@ -154,6 +153,7 @@ type WorkspaceRestoreDialog(first:WorkspaceRestoreResult, ?launch:WorkspaceResto
                         result <- next
                         build()))
             buttons.Controls.Add(button)
+            if defaultArg autoLaunch false then this.Shown.Add(fun _ -> button.PerformClick())
         | _ -> ()
         table.Controls.Add(buttons)
         this.SuspendLayout()
@@ -257,13 +257,76 @@ type WorkspaceView() as this =
                 for group in row.Children do group.Expanded <- group.Children.Count>0
             for model in Seq.append [row] row.Children do
                 if model.Expanded then expanded.Add(model.Tag) |> ignore else expanded.Remove(model.Tag) |> ignore)
-        list.ActionInvoked.Add(fun (_,action) -> if action=0 then this.editSelected() else this.removeSelected())
+        list.GlyphTips <- Map.ofList [SaveTemplateGlyph,tr Strings.GroupTemplates.saveAsTemplate
+                                      LaunchGroupGlyph,tr Strings.GroupTemplates.launchNewGroup]
+        list.ActionInvoked.Add(fun (row,index) ->
+            let actions = defaultArg row.Actions list.RowActions
+            match actions.[index],row.Tag with
+            | SaveTemplateGlyph,(:? WorkspaceGroup as group) -> WorkspaceGroupLaunch.save group
+            | LaunchGroupGlyph,(:? WorkspaceGroup as group) -> WorkspaceGroupLaunch.launch group
+            | EditGlyph,_ -> this.editSelected()
+            | DeleteGlyph,_ -> this.removeSelected()
+            | _ -> ())
         // The keyboard's way to the delete button.
         list.KeyDown.Add(fun e ->
             if e.KeyCode=Keys.Delete then
                 e.Handled <- true
                 this.removeSelected())
         list
+
+    member this.templateList : SettingsTreeList = Cell.cacheProp this <| fun() ->
+        let list =
+            new SettingsTreeList([TreeListColumn(tr Strings.Common.name,166,TextColumn)
+                                  TreeListColumn(tr Strings.GroupTemplates.items,0,TextColumn)
+                                  TreeListColumn("",60,ActionColumn)],
+                                 ShowHeader=false,ShowExpanders=false,ExpandOnDoubleClick=false,IconSize=20,IconsAfterName=true,
+                                 AccessibleName=tr Strings.GroupTemplates.title)
+        list.CellGap <- 8
+        list.RowActions <- [EditGlyph;DeleteGlyph]
+        list.ActionIconSize <- Some 14
+        let selected action =
+            if not (isNull list.SelectedItem) then action (list.SelectedItem.Tag :?> string)
+        let edit() = selected (fun id -> Services.program.editGroupTemplate id)
+        list.ItemActivated.Add(fun _ -> edit())
+        list.ActionInvoked.Add(fun (_,action) -> if action=0 then edit() else selected GroupTemplates.delete)
+        list.KeyDown.Add(fun e ->
+            if e.KeyCode=Keys.Delete then
+                e.Handled <- true
+                selected GroupTemplates.delete)
+        list
+
+    member private this.templateCard : SettingsListCard = Cell.cacheProp this <| fun() ->
+        new SettingsListCard(this.templateList,Margin=Padding(0,Dpi.scale 8,0,0))
+
+    member private this.reloadTemplates(select:string option) =
+        let list = this.templateList
+        let selected = defaultArg select (if isNull list.SelectedItem then null else list.SelectedItem.Tag :?> string)
+        ImgHelper.disposeItems list.Roots
+        list.Roots.Clear()
+        for template in GroupTemplates.list() do
+            let names,targets = GroupTemplates.summary template
+            let row = TreeListItem(template.name,Tag=template.id,Values=[|"";names|])
+            ApplicationNames.setTemplateIcons row (Dpi.scale list.IconSize) targets
+            list.Roots.Add row
+        this.templateCard.Height <- this.templateCard.Padding.Vertical + Dpi.scale list.RowHeight * (max 1 (min 4 list.Roots.Count))
+        list.Rebuild()
+        list.SelectedItem <- list.Roots |> Seq.tryFind(fun row -> row.Tag=box selected) |> Option.toObj
+
+    member this.openTemplateButton : Button = Cell.cacheProp this <| fun() ->
+        let btn = SettingsUi.button (tr Strings.GroupTemplates.launchNewGroup)
+        let list = this.templateList
+        btn.Kind <- SettingsButtonKind.Primary
+        btn.Enabled <- false
+        list.SelectionChanged.Add(fun _ -> btn.Enabled <- not (isNull list.SelectedItem))
+        btn.Click.Add(fun _ ->
+            if not (isNull list.SelectedItem) then Services.program.openGroupTemplate (list.SelectedItem.Tag :?> string))
+        btn
+
+    /// Settings has focus, so let the user choose which live group to capture.
+    member this.saveTemplateButton : Button = Cell.cacheProp this <| fun() ->
+        let btn = SettingsUi.button (tr Strings.GroupTemplates.saveFromGroup)
+        btn.Click.Add(fun _ -> Services.program.saveGroupTemplate IntPtr.Zero)
+        btn
 
     member this.panel : SettingsListPage = Cell.cacheProp this <| fun() ->
         let panel =
@@ -272,7 +335,7 @@ type WorkspaceView() as this =
                                  "",
                                  this.list,
                                  [],
-                                 extra=this.parts)
+                                 extra=this.parts,minimumListHeight=140)
         // In the order ActionInvoked expects them.
         if not this.wm.isReadOnly then this.list.RowActions <- [EditGlyph;DeleteGlyph]
         loaded <- true
@@ -282,8 +345,14 @@ type WorkspaceView() as this =
             if not (obj.ReferenceEquals(source,this.wm)) then
                 this.wm.loadSettings()
                 this.reload())
+        this.reloadTemplates None
+        let templates = GroupTemplates.changed.Subscribe(this.reloadTemplates)
+        let restore = WorkspaceModel.restoreChanged.Subscribe(fun () -> this.restoreButton.Enabled <- this.wm.canRestore)
         panel.Disposed.Add(fun _ ->
+            restore.Dispose()
             saved.Dispose()
+            templates.Dispose()
+            ImgHelper.disposeItems this.templateList.Roots
             ImgHelper.disposeItems this.list.Roots)
         panel
 
@@ -300,6 +369,8 @@ type WorkspaceView() as this =
                 | _ -> WindowGlyph
             let row = TreeListItem(model?name,Glyph=glyph,Tag=model,Expanded=expanded.Contains(model))
             match box model with
+            | :? WorkspaceGroup as group when not group.independent && not group.windows.isEmpty && not this.wm.isReadOnly ->
+                row.Actions <- Some [SaveTemplateGlyph;LaunchGroupGlyph;EditGlyph;DeleteGlyph]
             | :? WorkspaceWindow as window -> row.Icon <- Option.toObj (ApplicationNames.appIcon window.processPath None)
             | _ -> ()
             if showSettings then row.Values <- [|"";model?title;MatchTypeText.label (model?matchType)|]
@@ -374,12 +445,16 @@ type WorkspaceView() as this =
             row.Controls.Add(note,row.ColumnCount-1,0)
             row.Margin <- Padding(0,Dpi.scale top,0,Dpi.scale 8)
             row
-        let toggle = SettingsBindings.settingToggle "workspaceIncludeIndependent"
-        toggle.AccessibleName <- tr Strings.Workspaces.includeIndependent
+        let toggle = SettingsBindings.settingToggle "workspaceLaunchMissing"
+        toggle.AccessibleName <- tr Strings.Workspaces.launchMissing
         let caption = new Label(Text=toggle.AccessibleName,AutoSize=true)
         caption.Click.Add(fun _ -> toggle.Checked <- not toggle.Checked)
-        for control in [ heading (tr Strings.Workspaces.groupsNow) 0 [] this.nowNote
+        let templateNote = new Label(Text=tr Strings.GroupTemplates.description,AutoSize=true,Tag="muted",UseMnemonic=false)
+        for control in [ heading (tr Strings.Workspaces.groupsNow) 0 [] this.nowNote :> Control
                          line [this.editGroupsButton] []
+                         heading (tr Strings.GroupTemplates.title) 24 [] templateNote
+                         line [this.saveTemplateButton;this.openTemplateButton] []
+                         this.templateCard :> Control
                          heading (tr Strings.Workspaces.savedWorkspaces) 24 [this.helpButton] this.savedNote
                          line [this.newButton;this.restoreButton] [caption;toggle] ] do
             SettingsUi.add block control
@@ -389,16 +464,28 @@ type WorkspaceView() as this =
 
     member this.restoreButton : Button = Cell.cacheProp this <| fun() ->
         let btn = SettingsUi.button (tr Strings.Workspaces.restoreSelected)
-        // The accent marks the action on the selected workspace, apart from saving a new one.
+        // The accent marks restoring the selected workspace or group, apart from saving a new one.
         btn.Kind <- SettingsButtonKind.Primary
         btn.Enabled <- false
         btn.Click.Add <| fun _ ->
-            this.wm.restore() |> Option.iter(fun result ->
-                // Started apps get a moment to open their windows; those windows are then tried again.
-                let launch (result:WorkspaceRestoreResult) shown =
-                    WorkspaceLaunch.start result.launchable (fun failures -> shown (result.Then(this.wm.retry result,failures)))
-                use dialog = new WorkspaceRestoreDialog(result,launch)
-                dialog.ShowDialog(btn.FindForm()) |> ignore)
+            WorkspaceModel.beginRestore(fun finish ->
+                match this.wm.restore() with
+                | None -> finish()
+                | Some result ->
+                    // Closing the report does not stop a launch already under way.
+                    let mutable started = false
+                    let launch first shown =
+                        started <- true
+                        this.wm.launchMissing(first,fun next ->
+                            try shown next
+                            finally finish())
+                    result.confirm(fun confirmed ->
+                        try
+                            if not btn.IsDisposed then
+                                use dialog = new WorkspaceRestoreDialog(this.wm.manualResult confirmed,launch,autoLaunch=this.wm.autoLaunchMissing)
+                                dialog.ShowDialog(btn.FindForm()) |> ignore
+                        finally
+                            if not started then finish()))
         // Once the turn's changes are done: deleting a row selects it first, then nothing, and
         // following each step lit the button for a moment at every delete.
         let mutable pending = false

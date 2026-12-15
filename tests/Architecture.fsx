@@ -304,6 +304,9 @@ let main() =
             member _.windowCandidates _ = []
             member _.switchGroupWindows _ = ()
             member _.toggleSearch _ = ()
+            member _.saveGroupTemplate _ = ()
+            member _.openGroupTemplate _ = ()
+            member _.editGroupTemplate _ = ()
             member _.saveWorkspace() = ()
             member _.restoreWorkspace() = ()
             member _.restoreWorkspaceNamed _ = ()
@@ -1334,7 +1337,7 @@ let main() =
     check (switched=expected && switching.IsClosed) "Switch windows confused same-title targets"
     // The palette: pages beside the windows, > for the commands, and a command's choices in place.
     let mutable ran = []
-    let option name = { label=name; detail=""; swatch=None; windows=[]; run=(fun () -> ran <- name::ran; Done); preview=None; undo=None; concealed=true }
+    let option name = { label=name; detail=""; swatch=None; templateTargets=[]; windows=[]; run=(fun () -> ran <- name::ran; Done); preview=None; undo=None; concealed=true }
     let commandsPage =
         { scope=ActionScope; caption="Actions"; prompt="cmd"; noMatches="none"; noEntries="empty"; glyph=NoGlyph; icons=(fun _ -> [])
           entries=[ { TabSearch.create (IntPtr 1) "Close tab" "Close tab" "Ctrl+Alt+W" with recency=0 }

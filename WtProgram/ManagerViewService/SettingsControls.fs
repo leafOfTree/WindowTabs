@@ -405,9 +405,10 @@ type SettingsIcon =
     | CopyIcon
     | WindowDetailsIcon
     | SwapIcon
+    | CustomIcon of (Graphics -> Rectangle -> Color -> unit)
 
 /// A small square icon button with hover help. As a toggle it stays highlighted while on.
-type SettingsIconButton(icon:SettingsIcon, help:string, ?toggle:bool) as this =
+type SettingsIconButton(icon:SettingsIcon, help:string, ?toggle:bool, ?showTip:bool) as this =
     inherit Button()
     let isToggle = defaultArg toggle false
     let mutable isChecked = false
@@ -421,8 +422,9 @@ type SettingsIconButton(icon:SettingsIcon, help:string, ?toggle:bool) as this =
         if isToggle then this.AccessibleDescription <- tr Strings.TabSearch.off
         this.AccessibleRole <- if isToggle then AccessibleRole.CheckButton else AccessibleRole.PushButton
         this.SetStyle(ControlStyles.UserPaint ||| ControlStyles.OptimizedDoubleBuffer ||| ControlStyles.AllPaintingInWmPaint,true)
-        SettingsHover(this,help) |> ignore
+        if defaultArg showTip true then SettingsHover(this,help) |> ignore
         this.Click.Add(fun _ -> if isToggle then this.Checked <- not isChecked)
+    member val DashedOutline = false with get,set
     member _.Checked
         with get() = isChecked
         and set(value) =
@@ -443,6 +445,9 @@ type SettingsIconButton(icon:SettingsIcon, help:string, ?toggle:bool) as this =
             use shape = SettingsShapes.rounded (RectangleF(0.0f,0.0f,float32 this.Width,float32 this.Height)) (SettingsShapes.controlRadius())
             use fill = new SolidBrush(if isChecked then Color.FromArgb(56,p.accent) else p.hover)
             g.FillPath(fill,shape)
+        elif this.DashedOutline then
+            use shape = SettingsShapes.rounded (SettingsShapes.outlineRect this.Width this.Height) (SettingsShapes.controlRadius())
+            SettingsShapes.drawAddOutline g shape p
         let color = if isChecked then p.accent elif hovering then p.text else p.muted
         use pen = new Pen(color,float32(max 1 (int(Math.Round(Dpi.scaleF 1.4)))))
         pen.StartCap <- Drawing2D.LineCap.Round
@@ -458,9 +463,13 @@ type SettingsIconButton(icon:SettingsIcon, help:string, ?toggle:bool) as this =
             | RefreshIcon -> glyph 0xE72C
             | CopyIcon -> glyph 0xE8C8
             | SwapIcon -> glyph 0xE8AB
+            | CustomIcon draw ->
+                draw g (Rectangle(int x0,int y0,int s,int s)) color
+                true
             | WindowDetailsIcon -> false
         if not drawn then
             match icon with
+            | CustomIcon _ -> ()
             | RefreshIcon ->
                 // A near-full clockwise circle, the arrowhead at its open end pointing along it.
                 let cx,cy,r = x0+s*0.5f,y0+s*0.5f,s*0.36f

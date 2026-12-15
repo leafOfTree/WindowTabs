@@ -190,6 +190,7 @@ module WorkspaceData =
             obj.["title"] <- JValue(title)
             obj.["name"] <- JValue(text obj "name" "Window")
             obj.["processPath"] <- JValue(text obj "processPath" "")
+            obj.["appId"] <- JValue(text obj "appId" "")
             obj.["matchType"] <- JValue(kind)
             obj.["zorder"] <- JValue(number obj "zorder" 0)
             obj

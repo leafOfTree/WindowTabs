@@ -3,6 +3,23 @@ open System
 open System.Drawing
 open System.Windows.Forms
 
+type SettingsListCard(list:Control) as this =
+    inherit Panel(Tag="surface",Padding=Padding(Dpi.scale 6))
+    do
+        list.Tag <- "surface"
+        list.Dock <- DockStyle.Fill
+        this.Controls.Add(list)
+        this.ResizeRedraw <- true
+    override this.OnPaint(e) =
+        let p = SettingsColors.current()
+        if not (isNull this.Parent) then e.Graphics.Clear(this.Parent.BackColor)
+        e.Graphics.SmoothingMode <- Drawing2D.SmoothingMode.AntiAlias
+        use shape = SettingsShapes.rounded (SettingsShapes.outlineRect this.Width this.Height) (SettingsShapes.overlayRadius())
+        use fill = new SolidBrush(p.surface)
+        use border = new Pen(p.border)
+        e.Graphics.FillPath(fill,shape)
+        e.Graphics.DrawPath(border,shape)
+
 /// Layout for settings pages built around a list (App rules, Workspaces):
 /// the same margins and column as SettingsPage, a title and description, a row of
 /// actions, and the list in a rounded card that follows the light/dark theme.
@@ -45,7 +62,7 @@ type SettingsListPage(title:string, description:string, list:Control, actions:Co
     let detail = new Label(Text=description,AutoSize=true,Tag="muted",UseMnemonic=false)
     let status = new Label(AutoSize=false,AutoEllipsis=true,TextAlign=ContentAlignment.MiddleRight,Tag="muted",UseMnemonic=false)
     let actionRow = new FlowLayoutPanel(AutoSize=true,WrapContents=false,FlowDirection=FlowDirection.LeftToRight)
-    let card = new Panel(Tag="surface")
+    let card = new SettingsListCard(list)
     /// Web links start the row; files on this PC, such as the crash log, stand apart at its right end.
     let linkRow =
         links |> Option.filter(List.isEmpty >> not) |> Option.map(fun links ->
@@ -84,20 +101,6 @@ type SettingsListPage(title:string, description:string, list:Control, actions:Co
         for action in actions do
             action.Margin <- Padding(0,0,Dpi.scale 8,0)
             actionRow.Controls.Add(action)
-        list.Tag <- "surface"
-        list.Dock <- DockStyle.Fill
-        card.Padding <- Padding(Dpi.scale 6)
-        card.Controls.Add(list)
-        card.Paint.Add(fun e ->
-            let p = SettingsColors.current()
-            e.Graphics.Clear(this.BackColor)
-            e.Graphics.SmoothingMode <- Drawing2D.SmoothingMode.AntiAlias
-            use shape = SettingsShapes.rounded (SettingsShapes.outlineRect card.Width card.Height) (SettingsShapes.overlayRadius())
-            use fill = new SolidBrush(p.surface)
-            use border = new Pen(p.border)
-            e.Graphics.FillPath(fill,shape)
-            e.Graphics.DrawPath(border,shape))
-        card.Resize.Add(fun _ -> card.Invalidate())
         host.Controls.AddRange([|heading :> Control;detail;actionRow;status;card|])
         helpButton |> Option.iter(fun button -> host.Controls.Add(button))
         linkRow |> Option.iter(fun (row,_,_) -> host.Controls.Add(row))
