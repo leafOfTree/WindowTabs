@@ -39,7 +39,7 @@ module Strings =
         let item number = { Localization.literal (sprintf "Item %d" number) with zh=sprintf "项目 %d" number; ja=sprintf "項目 %d" number; ar=sprintf "العنصر %d" number; ko=sprintf "항목 %d" number } // TODO(l10n)
         let title = { Localization.literal ("Group templates") with zh="组模板"; ja="グループテンプレート"; ar="قوالب المجموعات"; ko="그룹 템플릿" } // TODO(l10n)
         let save = { Localization.literal ("Save current group as template") with zh="保存当前组为模板"; ja="現在のグループをテンプレートとして保存"; ar="حفظ المجموعة الحالية كقالب"; ko="현재 그룹을 템플릿으로 저장" } // TODO(l10n)
-        let openGroup = { Localization.literal ("New group from template") with zh="从模板新建组"; ja="テンプレートからグループを作成"; ar="مجموعة جديدة من قالب"; ko="템플릿으로 새 그룹 만들기" } // TODO(l10n)
+        let openGroup = { Localization.literal ("Launch new group from template") with zh="从模板启动新组"; ja="テンプレートからグループを作成"; ar="مجموعة جديدة من قالب"; ko="템플릿으로 새 그룹 만들기" } // TODO(l10n)
         let manage = { Localization.literal ("Manage group templates") with zh="管理组模板"; ja="グループテンプレートを管理"; ar="إدارة قوالب المجموعات"; ko="그룹 템플릿 관리" } // TODO(l10n)
         let edit = { Localization.literal ("Edit") with zh="编辑"; ja="編集"; ar="تحرير"; ko="편집" } // TODO(l10n)
         let delete = { Localization.literal ("Delete template") with zh="删除模板"; ja="テンプレートを削除"; ar="حذف القالب"; ko="템플릿 삭제" } // TODO(l10n)

@@ -304,22 +304,9 @@ type WorkspaceView() as this =
         ImgHelper.disposeItems list.Roots
         list.Roots.Clear()
         for template in GroupTemplates.list() do
-            let targets = template.items |> List.groupBy(fun item ->
-                (if item.appId="" then item.target else item.appId).ToUpperInvariant()) |> List.map snd
-            let names =
-                targets |> List.map(fun items ->
-                    let name = GroupTemplates.displayName items.Head
-                    if items.Length=1 then name else sprintf "%s ×%d" name items.Length)
-                |> String.concat " · "
-            let row = TreeListItem(template.name,Tag=template.id,Glyph=GroupGlyph,
-                                   Values=[|"";names|])
-            let icons =
-                targets |> List.map List.head
-                |> List.truncate 6
-                |> List.choose(fun item -> ApplicationNames.templateIcon item (Dpi.scale list.IconSize))
-            match icons with
-            | first::rest -> row.Icon <- first; row.MoreIcons <- rest
-            | [] -> ()
+            let names,targets = GroupTemplates.summary template
+            let row = TreeListItem(template.name,Tag=template.id,Values=[|"";names|])
+            ApplicationNames.setTemplateIcons row (Dpi.scale list.IconSize) targets
             list.Roots.Add row
         this.templateCard.Height <- this.templateCard.Padding.Vertical + Dpi.scale list.RowHeight * (max 1 (min 4 list.Roots.Count))
         list.Rebuild()

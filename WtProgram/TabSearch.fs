@@ -823,7 +823,15 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
                     elif aside.swatch.IsSome then Dpi.scale 22
                     else 0
                 max width (switch+measure aside)) 0
-        programColumn.Width <- max 48 (min 300 (int(Math.Ceiling(float programWidth/Dpi.currentFactor()))+16))
+        let templates =
+            match choices with
+            | (_,rows,choice,_)::_ when rows.Length>0 -> not (choice (snd rows.[0])).templateTargets.IsEmpty
+            | _ -> false
+        list.IconsAfterName <- templates
+        list.CellGap <- if templates then 8 else 16
+        columns.Head.Width <- if templates then 166 else 0
+        programColumn.RightAligned <- not templates
+        programColumn.Width <- if templates then 0 else max 48 (min 300 (int(Math.Ceiling(float programWidth/Dpi.currentFactor()))+16))
         shown |> Array.iteri(fun index (item,entry) ->
             let aside = asides.[index]
             item.Values.[1] <- text aside
@@ -930,9 +938,12 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
     let choiceRows (options:CommandChoice list) =
         let rows =
             options |> List.mapi(fun index option ->
-                let entry = { TabSearch.create (IntPtr(index+1)) option.label option.label option.detail with recency=index }
+                let paths = option.templateTargets |> List.map(fun item -> item.target) |> String.concat " · "
+                let entry = { TabSearch.create (IntPtr(index+1)) option.label paths option.detail with recency=index }
                 let item = TreeListItem(option.label,Values=[|"";option.detail|],Swatch=option.swatch)
                 match option.windows |> List.choose(fun hwnd -> ImgHelper.knownWindowIcon (OS().windowFromHwnd hwnd)) with
+                | [] when not option.templateTargets.IsEmpty ->
+                    ApplicationNames.setTemplateIcons item (Dpi.scale list.IconSize) option.templateTargets
                 | first::rest ->
                     item.Icon <- first
                     item.MoreIcons <- rest

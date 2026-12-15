@@ -30,6 +30,7 @@ and QuestionKind =
 and CommandChoice = { label:string; detail:string; swatch:Drawing.Color option
                       /// Windows whose icons go before the name, side by side, as in the window search.
                       windows:IntPtr list
+                      templateTargets:GroupTemplateItem list
                       run:unit -> CommandOutcome
                       preview:(unit -> unit) option; undo:(unit -> unit) option
                       /// Run with the palette out of the way, as one that may put up a box of its own
@@ -127,7 +128,7 @@ module SettingRows =
         let undo = Some(fun () -> Services.settings.updateAppearance(fun _ -> s))
         let entry label chosen (color:Drawing.Color) change =
             let apply () = Services.settings.updateAppearance change
-            { label=label; detail=(if chosen then "✓" else ""); swatch=Some(ThemePresets.previewColor dark color); windows=[]
+            { label=label; detail=(if chosen then "✓" else ""); swatch=Some(ThemePresets.previewColor dark color); templateTargets=[]; windows=[]
               run=(fun () -> apply(); Done); preview=Some apply; undo=undo; concealed=true }
         [ for index in 0..ThemePresets.names.Length-1 do
             yield entry (PaletteEditing.presetLabel dark s index) (now=Some index) (PaletteEditing.presetPalette dark s index).tabNormalBgColor
@@ -194,13 +195,13 @@ module SettingRows =
             let now = numberKeysNow()
             let options = numberKeyOptions()
             Choose [ for index,(label,apply) in List.indexed options ->
-                       { label=tr label; detail=(if index=now then "✓" else ""); swatch=None; windows=[]
+                       { label=tr label; detail=(if index=now then "✓" else ""); swatch=None; templateTargets=[]; windows=[]
                          run=(fun () -> apply(); Done); preview=Some apply; undo=Some(snd options.[now]); concealed=true } ]
         // Its values to pick from, the one it has now ticked.
         | Choice(key,values,_) ->
             let current = Services.settings.getValue key :?> string
             Choose [ for value,label in choiceOptions item values ->
-                       { label=label; detail=(if value=current then "✓" else ""); swatch=None; windows=[]
+                       { label=label; detail=(if value=current then "✓" else ""); swatch=None; templateTargets=[]; windows=[]
                          run=(fun () -> Services.settings.setValue(key,box value); Done)
                          // Shown as the choice moves, but for the language, which builds the app's text again.
                          preview=(if key="language" then None else Some(fun () -> Services.settings.setValue(key,box value)))
@@ -244,7 +245,10 @@ module Commands =
     /// A command that leaves a choice: what it offers for the window, each doing its part.
     let private choosing id text category enabled (options:IntPtr -> CommandChoice list) =
         { id=id; text=text; category=category; scope=categoryScope category; shortcut=Some id; listed=true; enabled=enabled; current=(fun _ -> ""); state=(fun _ -> None); chooses=true; choiceLabels=[]; run=fun hwnd -> Choose(options hwnd) }
-    let private choice label detail action = { label=label; detail=detail; swatch=None; windows=[]; run=(fun () -> action(); Done); preview=None; undo=None; concealed=true }
+    let private choice label detail action = { label=label; detail=detail; swatch=None; templateTargets=[]; windows=[]; run=(fun () -> action(); Done); preview=None; undo=None; concealed=true }
+    let private templateChoice template action =
+        let names,targets = GroupTemplates.summary template
+        { choice template.name names action with templateTargets=targets }
     /// What an edge or corner can be set to from the palette, and how an action is said: filled
     /// in once the commands are all known, as the list offers them.
     let private triggerTargets : (unit -> (string * GestureAction) list) ref = ref (fun () -> [])
@@ -805,10 +809,10 @@ module Commands =
         plain "save-group-template" (Strings.GroupTemplates.text Strings.GroupTemplates.save) GroupCommands hasGroup (fun hwnd -> Services.program.saveGroupTemplate hwnd)
         choosing "new-group-from-template" (Strings.GroupTemplates.text Strings.GroupTemplates.openGroup) AppCommands always (fun _ ->
             GroupTemplates.list() |> List.map(fun template ->
-                choice template.name (template.items |> List.map(fun item -> item.target) |> String.concat " · ") (fun () -> Services.program.openGroupTemplate template.id)))
+                templateChoice template (fun () -> Services.program.openGroupTemplate template.id)))
         choosing "manage-group-templates" (Strings.GroupTemplates.text Strings.GroupTemplates.manage) AppCommands always (fun _ ->
             GroupTemplates.list() |> List.map(fun template ->
-                { choice template.name "" ignore with
+                { templateChoice template ignore with
                     concealed=false
                     run=fun () -> Choose [
                         choice (tr Strings.GroupTemplates.edit) "" (fun () -> Services.program.editGroupTemplate template.id)

@@ -35,6 +35,17 @@ module GroupTemplates =
             else name
         with _ -> item.target
 
+    let summary (template:GroupTemplate) =
+        let groups =
+            template.items |> List.groupBy(fun item ->
+                (if item.appId="" then item.target else item.appId).ToUpperInvariant()) |> List.map snd
+        let names =
+            groups |> List.map(fun items ->
+                let name = displayName items.Head
+                if items.Length=1 then name else sprintf "%s ×%d" name items.Length)
+            |> String.concat " · "
+        names, List.map List.head groups
+
     let private changedEvent = Event<string option>()
     let changed = changedEvent.Publish
     let read (root:JObject) =

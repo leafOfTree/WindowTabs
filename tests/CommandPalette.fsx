@@ -439,7 +439,7 @@ let main() =
             iconsSet.Value <- true)
         pumpUntil "Other programs' icons on the helper windows" (fun () -> iconsSet.Value)
         let mixed = { label=otherApps |> List.map fst |> String.concat " · "; detail=tr (Strings.TabSearch.windows 3); swatch=None
-                      windows=otherApps |> List.map(fst >> hwndOf); run=(fun () -> Done); preview=None; undo=None; concealed=false }
+                      templateTargets=[]; windows=otherApps |> List.map(fst >> hwndOf); run=(fun () -> Done); preview=None; undo=None; concealed=false }
         let themeBefore = api.getValue "tabThemeMode"
         for mode in ["light";"dark"] do
             api.setValue("tabThemeMode",box mode)
@@ -737,16 +737,30 @@ let main() =
             for id in needsSplit do
                 note (not ((Commands.find id).Value.enabled splitOne)) (id+" remains enabled after ending split view"))
         attempt "save-group-template" (fun () -> runDone "save-group-template" active; note (called "saveGroupTemplate") "Group template did not capture the current group")
-        let template = {id="palette-template";name="Template fixture";items=[WindowLaunch.item "fixture.exe"]}
+        let cmdItem = WindowLaunch.item (Path.Combine(Environment.SystemDirectory,"cmd.exe"))
+        let template = {id="palette-template";name="Template fixture";items=[cmdItem;cmdItem]}
         GroupTemplates.update template
         attempt "new-group-from-template" (fun () ->
             match (Commands.find "new-group-from-template").Value.run active with
-            | Choose [option] -> option.run() |> ignore; note (called "openGroupTemplate palette-template") "Template choice did not open its recipe"
+            | Choose [option] ->
+                note (option.detail="cmd ×2") "Template choice did not summarize repeated apps"
+                let picker = TabSearchForm([],[],settings=api,pages=[CommandPalette.actionsPage active],scope=ActionScope,windows=false)
+                picker.Show()
+                picker.ShowChoices(tr Strings.GroupTemplates.openGroup,[option])
+                pump 100
+                note (picker.RowIcons=[1]) "Template choice did not show one icon per app"
+                picker.Query <- "cmd.exe"
+                note (picker.Results.Length=1) "Template target path was no longer searchable"
+                picker.Back()
+                picker.Close()
+                option.run() |> ignore
+                note (called "openGroupTemplate palette-template") "Template choice did not open its recipe"
             | _ -> failwith "Templates were not listed"
             commandsRun.Add "new-group-from-template" |> ignore)
         attempt "manage-group-templates" (fun () ->
             match (Commands.find "manage-group-templates").Value.run active with
             | Choose [option] ->
+                note (option.detail="cmd ×2") "Manage templates used a different summary"
                 match option.run() with
                 | Choose actions ->
                     actions.[0].run() |> ignore
@@ -1600,7 +1614,8 @@ let main() =
         let height = Dpi.scale rows.RowHeight
         picked <- []
         click rows (left+width/2) (height/2)
-        check (picked=[1n]) "Clicking the indicator area should activate the row like a title click"
+        check (picked=[1n]) (sprintf "Clicking the indicator area should activate the row like a title click (picked %A, modifiers %A, closed %b, columns %A, rows %d)"
+                                  picked Control.ModifierKeys clickPicker.IsClosed rows.ColumnSpans rows.Roots.Count)
         let batch = TabSearchForm(candidates,[],pickMany=(fun ids -> picked <- ids))
         batch.Show()
         let rows = pickerRows()

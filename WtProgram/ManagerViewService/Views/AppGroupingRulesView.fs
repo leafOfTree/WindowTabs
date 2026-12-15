@@ -119,6 +119,12 @@ module ApplicationNames =
         LaunchIcons.load item.target item.appId size |> Option.map(fun image -> image :> Image)
         |> Option.orElseWith(fun () -> if isWindowsApps item.target then targetIcon item.target size else None)
 
+    let setTemplateIcons (row:TreeListItem) size targets =
+        row.Glyph <- GroupGlyph
+        match targets |> List.truncate 6 |> List.choose(fun item -> templateIcon item size) with
+        | first::rest -> row.Icon <- first; row.MoreIcons <- rest
+        | [] -> ()
+
     /// Always an image, so lists of apps line up.
     let icon path (window:Window option) : Image =
         appIcon path window |> Option.defaultWith(fun () -> glyphIcon WindowGlyph)
