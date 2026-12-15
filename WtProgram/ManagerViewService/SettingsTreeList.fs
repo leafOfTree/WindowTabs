@@ -20,6 +20,8 @@ type TreeListGlyph =
     | GroupGlyph
     | WorkspaceGlyph
     | AddGlyph
+    | SaveTemplateGlyph
+    | LaunchGroupGlyph
     | EditGlyph
     | DeleteGlyph
     /// Two halves pulled apart: take a group's windows apart.
@@ -193,6 +195,11 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
     /// Said in the muted colour while the list has no rows: what would be listed, and how.
     member val EmptyText = "" with get,set
     member val IconSize = 16 with get,set
+    member val ActionIconSize : int option = None with get,set
+    /// Reserve space after the first column's text for the row's icons.
+    member val IconsAfterName = false with get,set
+    member private this.iconGap = Dpi.scale 4
+    member private this.iconStripWidth = iconSlots * Dpi.scale this.IconSize + (iconSlots-1)*this.iconGap
     /// Optical adjustment for large icons without moving the text baseline.
     member val IconOffsetY = 0 with get,set
     /// Leaves the scroll bar's room empty when there is nothing to scroll, so the columns stay
@@ -204,6 +211,7 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
         with get() = scroll.Width
         and set value = scroll.Width <- value; this.PerformLayout(); this.Invalidate()
     member val ShowHeader = true with get,set
+    member val ShowTruncatedNameTip = true with get,set
     member val ShowExpanders = true with get,set
     /// When false, double-clicking a row raises ItemActivated instead of expanding it; the
     /// arrow and the Left/Right keys still expand.
@@ -348,6 +356,7 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
     member private this.columnBounds : Rectangle[] =
         let overlay (column:TreeListColumn) = column.Kind=ActionColumn && column.Overlay
         let widths = columns |> Array.map(fun column -> if overlay column then 0 else Dpi.scale column.Width)
+        if this.IconsAfterName then widths.[0] <- widths.[0] + this.iconStripWidth + Dpi.scale 8
         let fixedWidth = widths |> Array.sum
         let fill = max (Dpi.scale 80) (this.contentWidth-fixedWidth)
         let widths = Array.map2 (fun (column:TreeListColumn) width -> if width=0 && not(overlay column) then fill else width) columns widths
@@ -406,7 +415,6 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
         let size = Dpi.scale 16
         Rectangle(column.X+(column.Width-size)/2,rowTop+(this.rowHeight-size)/2,size,size)
 
-    member private this.iconGap = Dpi.scale 4
     member private this.textLeft(level:int) =
         let expander = if this.ShowExpanders then Dpi.scale 8+level*Dpi.scale 20+Dpi.scale 20 else Dpi.scale 10
         expander
@@ -419,11 +427,14 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
         let cell = this.columnBounds.[0]
         let size = Dpi.scale this.IconSize
         let left = cell.X+this.textLeft level
-        let iconBox = Rectangle(left,top+(this.rowHeight-size)/2+Dpi.scale this.IconOffsetY,size,size)
-        // Names line up after the most icons a row shown has.
-        let icons = iconSlots*size+(iconSlots-1)*this.iconGap
-        let x = if not (isNull item.Icon) || item.Glyph<>NoGlyph || item.Swatch.IsSome then left+icons+Dpi.scale 8 else left
-        iconBox,Rectangle(x,top,max 1 (cell.Right-Dpi.scale (this.CellGap/2)-x),this.rowHeight)
+        let right = cell.Right-Dpi.scale (this.CellGap/2)
+        let iconLeft = if this.IconsAfterName then right-this.iconStripWidth else left
+        let iconBox = Rectangle(iconLeft,top+(this.rowHeight-size)/2+Dpi.scale this.IconOffsetY,size,size)
+        // Names line up with the widest strip of icons in the visible rows.
+        let hasIcon = not (isNull item.Icon) || item.Glyph<>NoGlyph || item.Swatch.IsSome
+        let x = if hasIcon && not this.IconsAfterName then left+this.iconStripWidth+Dpi.scale 8 else left
+        let edge = if this.IconsAfterName then iconLeft-Dpi.scale 8 else right
+        iconBox,Rectangle(x,top,max 1 (edge-x),this.rowHeight)
 
     /// Where a row's name ends and its chips go: the name keeps at most a quarter of the cell, and
     /// no more than a short name needs, when the row has chips. The chips, each with its x box when removable, then the "+" box; they
@@ -557,6 +568,7 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
         let code =
             match glyph with
             | AddGlyph -> Some 0xE710 | EditGlyph -> Some 0xE70F | DeleteGlyph -> Some 0xE74D | WindowGlyph -> Some 0xE737
+            | SaveTemplateGlyph -> Some 0xE74E | LaunchGroupGlyph -> Some 0xE768
             | GroupGlyph -> Some 0xE8B7 | WorkspaceGlyph -> Some 0xE7C4 | TabsGlyph -> Some 0xE736 | UngroupGlyph | NoGlyph -> None
         if not (code |> Option.exists(fun code -> UiFace.glyph g code (RectangleF.op_Implicit box) color)) then
             let state = g.Save()
@@ -565,6 +577,12 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
             g.ScaleTransform(float32 box.Width/16.0f,float32 box.Height/16.0f)
             use pen = new Pen(color,(if UiFace.icons.Force().IsSome then 1.0f else 1.2f))
             match glyph with
+            | SaveTemplateGlyph ->
+                g.DrawPolygon(pen,[|PointF(2.f,2.f);PointF(11.f,2.f);PointF(14.f,5.f);PointF(14.f,14.f);PointF(2.f,14.f)|])
+                g.DrawRectangle(pen,5.f,2.f,5.f,4.f)
+                g.DrawRectangle(pen,5.f,9.f,6.f,5.f)
+            | LaunchGroupGlyph ->
+                g.DrawPolygon(pen,[|PointF(4.f,2.f);PointF(14.f,8.f);PointF(4.f,14.f)|])
             | AddGlyph ->
                 g.DrawLine(pen,3.0f,8.0f,13.0f,8.0f)
                 g.DrawLine(pen,8.0f,3.0f,8.0f,13.0f)
@@ -857,7 +875,7 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
                     | false,_ when item.ChipDetails -> None
                     | false,note -> Some(note,box))
                 |> Option.defaultValue ("",around)
-            | None,Some(index,(item,level)) when e.X < (this.columnBounds).[0].Right ->
+            | None,Some(index,(item,level)) when this.ShowTruncatedNameTip && e.X < (this.columnBounds).[0].Right ->
                 let _,bounds = this.nameLayout(item,level,this.rowTop index)
                 (if TextRenderer.MeasureText(item.Text,this.Font).Width > bounds.Width then item.Text else ""),bounds
             | _ -> "",around
@@ -1100,9 +1118,7 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
                                 use fill = new SolidBrush(if SystemInformation.HighContrast then SystemColors.Highlight else Color.FromArgb(46,p.text))
                                 g.FillPath(fill,shape)
                             else
-                                use edge = new Pen(if SystemInformation.HighContrast then SystemColors.WindowText else Color.FromArgb(70,p.text))
-                                edge.DashStyle <- DashStyle.Dash
-                                g.DrawPath(edge,shape)
+                                SettingsShapes.drawAddOutline g shape p
                             let side = Dpi.scale 14
                             let color = if pointed && SystemInformation.HighContrast then SystemColors.HighlightText elif pointed then text else p.muted
                             SettingsTreeList.drawGlyph(g,AddGlyph,Rectangle(box.X+(box.Width-side)/2,box.Y+(box.Height-side)/2,side,side),color))
@@ -1130,7 +1146,7 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
                             g.FillPath(fill,shape)
                         let glyph = (this.actions item).[index]
                         let color = if pointed && highContrast then SystemColors.HighlightText elif pointed || highContrast then text else p.muted
-                        let side = Dpi.scale this.IconSize
+                        let side = Dpi.scale (defaultArg this.ActionIconSize this.IconSize)
                         SettingsTreeList.drawGlyph(g,glyph,Rectangle(button.X+(button.Width-side)/2,button.Y+(button.Height-side)/2,side,side),color))
                 | TextColumn ->
                     // The row's switch, if any, takes the right end of the last column; the text

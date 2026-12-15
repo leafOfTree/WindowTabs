@@ -4,19 +4,29 @@
 #r "Debug/WindowTabs.exe"
 open System
 open System.IO
+open System.Runtime.InteropServices
 open System.Threading
 open System.Windows.Forms
 open Bemo
 
+module private Wait =
+    [<DllImport("user32.dll")>]
+    extern uint32 MsgWaitForMultipleObjects(uint32 nCount, IntPtr pHandles, bool fWaitAll, uint32 dwMilliseconds, uint32 dwWakeMask)
+    // Wake on posted/sent messages and timers, excluding QS_PAINT so an unvalidated paint region cannot spin.
+    let wakeMask = 0x0158u
+
 let check condition message = if not condition then failwith message
 /// Checks the state it saw rather than asking again, which can catch a later change.
 let pumpUntil description predicate =
+    let timeoutMs = if TestInit.isCoverage then 30000L else 15000L
     let watch = Diagnostics.Stopwatch.StartNew()
     let mutable satisfied = predicate()
-    while not satisfied && watch.ElapsedMilliseconds<5000L do
+    while not satisfied && watch.ElapsedMilliseconds<timeoutMs do
         Application.DoEvents()
-        Thread.Sleep(5)
         satisfied <- predicate()
+        if not satisfied then
+            Wait.MsgWaitForMultipleObjects(0u, IntPtr.Zero, false, 5u, Wait.wakeMask) |> ignore
+            satisfied <- predicate()
     check satisfied description
 let pump milliseconds =
     let watch = Diagnostics.Stopwatch.StartNew()
@@ -284,6 +294,7 @@ let main() =
             member _.setAutoGroupingEnabled _ _ = ()
             member _.tabAppearanceInfo = ThemeService.currentAppearance()
             member _.setHotKey _ _ = true
+            member self.tabMenuState path = TabMenuState.read self Services.filter path
             member _.getHotKey _ = 0
             member _.newTab _ = ()
             member _.activateWindow _ = ()
@@ -293,9 +304,13 @@ let main() =
             member _.windowCandidates _ = []
             member _.switchGroupWindows _ = ()
             member _.toggleSearch _ = ()
+            member _.saveGroupTemplate _ = ()
+            member _.openGroupTemplate _ = ()
+            member _.editGroupTemplate _ = ()
             member _.saveWorkspace() = ()
             member _.restoreWorkspace() = ()
             member _.restoreWorkspaceNamed _ = ()
+            member _.moveTabTargets _ = []
             member _.detachTab _ = ()
             member _.editGroups _ = ()
             member _.windowShortcuts() = []
@@ -317,9 +332,11 @@ let main() =
         let live = apiDesktop.createGroup(false) :?> GroupInfo
         let onGroup action =
             let mutable result = None
+            let watch = Diagnostics.Stopwatch.StartNew()
             live.invokeGroup(fun () ->
                 result <- Some(try Choice1Of2(action live.group) with error -> Choice2Of2 error))
-            pumpUntil "Group settings update deadlocked" (fun () -> result.IsSome)
+            try pumpUntil "Group settings update deadlocked" (fun () -> result.IsSome)
+            with _ -> failwithf "Group settings update deadlocked after %dms (exited=%b hwnd=%A)" watch.ElapsedMilliseconds live.isExited live.hwnd
             match result.Value with Choice1Of2 value -> value | Choice2Of2 error -> raise error
         let positions() = onGroup(fun group -> group.ts.getAlignment TabUp,group.ts.getAlignment TabDown)
         check (positions()=(TabCenter,TabCenter)) "New group ignored initial alignment"
@@ -348,6 +365,11 @@ let main() =
                   (sprintf "A dragged place did not survive on the window: %A" read)
             WindowTabLayout.save carrier.Handle {layout with position=None}
             check (WindowTabLayout.read carrier.Handle=Some {layout with position=None}) "A row on an alignment came back with a dragged place"
+            let key = "WindowTabs.TabLayout.v1"
+            let old = (WinUserApi.GetProp(carrier.Handle,key).ToInt32() &&& 0xffffff) ||| (0x5f <<< 24)
+            WinUserApi.SetProp(carrier.Handle,key,IntPtr(old)) |> ignore
+            check (WindowTabLayout.read carrier.Handle=Some {layout with position=None; transparentMode=false})
+                  "The old automatic off-screen check became a separate preference after restart"
         let editor = @"C:\Apps\Editor\editor.exe"
         AppTabPositions.remember editor 0.4
         check (AppTabPositions.tryFind @"D:\Other\EDITOR.EXE"=Some 0.4) "An app's dragged place was not found by its program's name"
@@ -362,7 +384,7 @@ let main() =
         (live :> IGroup).run(SetTabDock TabDockTop)
         check (onGroup(fun group -> group.ts.dock)=TabDockTop) "A group command did not move the tabs back to the top"
         check (Commands.find "rename-tab" |> Option.exists(fun command -> command.category=TabCommands && command.shortcut=Some "rename-tab")) "The tab menu's rename must be a command"
-        check (Commands.find "group-tab-position" |> Option.exists(fun command -> match command.run IntPtr.Zero with Choose options -> options.Length=3 | _ -> false)) "Tab position must offer its three places"
+        check (Commands.find "group-tab-position" |> Option.exists(fun command -> match command.run IntPtr.Zero with Choose options -> options.Length=4 | _ -> false)) "Tab position must offer its four places"
         // One name for each of an app's options, in the tab menu, the palette and the settings.
         for (menu:LocalizedText),(others:LocalizedText list) in
                 [ Strings.TabMenu.enableTabs,[Strings.Commands.tabsForApp.caption;Strings.Settings.enableTabsByDefault.caption]
@@ -562,9 +584,9 @@ let main() =
         check (colors.[@"C:\Apps\Editor.exe"]="#1234AB") "App colours did not survive save/reset/reload with their path"
         check (isNull (SettingsCatalog.resetRoot api.root true false).["appTabColors"]) "Clear rules retained app colours"
         check (Theme.parseTabColor "#notrgb"=None && Theme.parseTabColor "#001122"=Some(CustomColor(System.Drawing.Color.FromArgb(0,17,34)))) "Colour validation accepted malformed input"
-        check (Theme.parseTabColor "palette:3"=Some(PaletteColor 3) && Theme.parseTabColor "palette:15"=Some(PaletteColor 15) && Theme.parseTabColor "palette:16"=None && Theme.parseTabColor "palette:-1"=None) "Palette colour validation failed"
+        check (Theme.parseTabColor "palette:3"=Some(PaletteColor 3) && Theme.parseTabColor "palette:15"=Some(PaletteColor 15) && Theme.parseTabColor "palette:17"=Some(PaletteColor 17) && Theme.parseTabColor "palette:18"=None && Theme.parseTabColor "palette:-1"=None) "Palette colour validation failed"
         check (Theme.formatTabColor (PaletteColor 3)="palette:3" && Theme.formatTabColor (CustomColor(System.Drawing.Color.FromArgb(0,17,34)))="#001122") "Tab colours did not format for saving"
-        // Palette colours are made for white text in either theme; a custom one stays as chosen.
+        // Palette colours match in either theme; a custom one stays as chosen.
         check (Theme.tabColor true (PaletteColor 1)=Theme.tabColor false (PaletteColor 1)) "A palette colour changed with the theme"
         check (Theme.tabColor true (CustomColor System.Drawing.Color.Red)=System.Drawing.Color.Red) "Custom colour changed with the theme"
         check (SettingsCatalog.appRulePathKeys |> List.forall(fun key -> api.getValue(key) :? Set2<string>)) "App rule path keys must all be path sets"
@@ -1315,7 +1337,7 @@ let main() =
     check (switched=expected && switching.IsClosed) "Switch windows confused same-title targets"
     // The palette: pages beside the windows, > for the commands, and a command's choices in place.
     let mutable ran = []
-    let option name = { label=name; detail=""; swatch=None; windows=[]; run=(fun () -> ran <- name::ran; Done); preview=None; undo=None; concealed=true }
+    let option name = { label=name; detail=""; swatch=None; templateTargets=[]; windows=[]; run=(fun () -> ran <- name::ran; Done); preview=None; undo=None; concealed=true }
     let commandsPage =
         { scope=ActionScope; caption="Actions"; prompt="cmd"; noMatches="none"; noEntries="empty"; glyph=NoGlyph; icons=(fun _ -> [])
           entries=[ { TabSearch.create (IntPtr 1) "Close tab" "Close tab" "Ctrl+Alt+W" with recency=0 }

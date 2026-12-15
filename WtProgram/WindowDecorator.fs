@@ -50,6 +50,43 @@ type WindowDecorator = {
                 else this.outsideBounds
             { showInside=false; bounds=bounds }
 
+    member private this.outsideBoundsBottom =
+        let rect = this.windowBounds
+        let indent = this.decoratorIndentNormal
+        Rect(
+            Pt(rect.x + indent, rect.y + rect.height - this.decoratorHeightOffset),
+            Sz(rect.width - 2 * indent, this.decoratorHeight)
+        )
+
+    /// Over the window's lower edge. Its tabs reach the row's last row, which therefore lies on the
+    /// window's last row: the title-bar row above can hang a blank row over the edge, this one cannot.
+    member private this.insideBoundsBottom =
+        let rect = this.windowBounds
+        let indent = this.decoratorIndentNormal
+        Rect(
+            Pt(rect.x + indent, rect.y + rect.height - this.decoratorHeight),
+            Sz(rect.width - 2 * indent, this.decoratorHeight)
+        )
+
+    member private this.shouldShowInsideBottom =
+        let inside,outside = this.insideBoundsBottom,this.outsideBoundsBottom
+        let heightOn (area:Rect) (row:Rect) =
+            if max area.left (min row.left row.right) >= min area.right (max row.left row.right) then 0
+            else max 0 (min area.bottom row.bottom - max area.top row.top)
+        this.monitorBounds.any(fun area -> heightOn area inside > heightOn area outside)
+
+    /// A row at the bottom of the window, mirroring topPlacement logic.
+    member this.bottomPlacement(contentWidth:int) : TabStripPlacment =
+        if this.shouldShowInsideBottom then { showInside=true; bounds=this.insideBoundsBottom }
+        else
+            let width = this.windowBounds.width
+            let corner = min (Dpi.scale 8) (max 0 ((width-1)/2))
+            let bounds =
+                if this.decoratorIndentNormal < corner && contentWidth > width-2*corner then
+                    { this with decoratorIndentNormal=corner }.outsideBoundsBottom
+                else this.outsideBoundsBottom
+            { showInside=false; bounds=bounds }
+
     /// Prefer the chosen outside edge; an inset overlay keeps snapped windows reachable.
     /// `position`: where the column was dragged to, as a share of the height left beside it,
     /// in place of the alignment.

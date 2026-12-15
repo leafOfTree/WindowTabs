@@ -139,6 +139,7 @@ module CommandPalette =
                       let key = (keyText action).ToLowerInvariant()
                       let options =
                           match action with
+                          | ACommand command -> command.choiceLabels
                           | AChoice(item,_,_) -> choiceLabels item
                           | ASetting item when item.id=presetId -> Strings.Appearance.custom :: List.ofArray ThemePresets.names
                           | ANumberKeys _ -> numberKeyOptions() |> List.map fst
@@ -182,7 +183,7 @@ module CommandPalette =
                   | _,"settings-location" -> guarded SettingsFile.showInFolder; Done
                   | _,"settings-backup" ->
                       Choose [ for caption,action in [Strings.General.export,SettingsFile.export;Strings.General.import,SettingsFile.import] ->
-                                 { label=tr caption; detail=""; swatch=None; windows=[]; run=(fun () -> guarded (fun () -> action null); Done); preview=None; undo=None; concealed=true } ]
+                                 { label=tr caption; detail=""; swatch=None; templateTargets=[]; windows=[]; run=(fun () -> guarded (fun () -> action null); Done); preview=None; undo=None; concealed=true } ]
                   | _,"settings-reset" -> guarded (fun () -> SettingsFile.reset null); Done
                   | _ -> fresh (SettingRows.run item))
           // A key set here is shown from then on: the row's right end, kept, is worked out again.

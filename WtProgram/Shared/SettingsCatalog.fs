@@ -34,6 +34,8 @@ module SettingsCatalog =
     let leaderKeyPresets = List.zip ["123456789";"QWERTYUIOP";"ASDFGHJKL;"] (Array.toList Strings.Settings.leaderKeyPresets)
     let all = [
         { id="automatic-updates"; page=GeneralSettings; text={caption=Strings.Updates.automatic; description=Strings.Updates.description; keywords=Strings.Updates.title}; binding=Toggle("automaticUpdates",true,true) }
+        { id="workspace-include-independent"; page=LayoutSettings; text={caption=Strings.Workspaces.includeIndependent; description=Strings.Workspaces.independentDescription; keywords=Strings.Pages.workspaces}; binding=Toggle("workspaceIncludeIndependent",true,true) }
+        { id="workspace-launch-missing"; page=LayoutSettings; text={caption=Strings.Workspaces.launchMissing; description=Strings.Workspaces.launchMissingDescription; keywords=Strings.Pages.workspaces}; binding=Toggle("workspaceLaunchMissing",true,true) }
         { id="group-editor-previews"; page=GeneralSettings; text=Strings.GroupEditor.previewSetting; binding=Toggle("groupEditorPreviews",false,false) }
         { id="tab-color-mode"; page=AppearanceSettings; text=Strings.Settings.tabColorMode; binding=Choice("tabColorMode",["Off";"ByWindow";"ByApp"],"Off") }
         { id="tab-color-style"; page=AppearanceSettings; text=Strings.Settings.tabColorStyle; binding=Choice("tabColorStyle",["Fill";"Stripe"],"Fill") }
@@ -46,10 +48,12 @@ module SettingsCatalog =
         { id="enable-tabs-for-new-apps"; page=ProgramSettings; text=Strings.Settings.enableTabsByDefault; binding=Toggle("enableTabbingByDefault",true,false) }
         { id="dim-inactive-groups"; page=GeneralSettings; text=Strings.Settings.dimInactiveGroups; binding=Toggle("hideInactiveTabs",true,false) }
         { id="tab-alignment"; page=GeneralSettings; text=Strings.Settings.tabAlignment; binding=Choice("alignment",["Left";"Center";"Right"],"Center") }
-        { id="tab-position"; page=GeneralSettings; text=Strings.Settings.tabPosition; binding=Choice("tabPosition",["Horizontal";"Left";"Right"],"Horizontal") }
+        { id="tab-position"; page=GeneralSettings; text=Strings.Settings.tabPosition; binding=Choice("tabPosition",["Horizontal";"Bottom";"Left";"Right"],"Horizontal") }
         { id="tabColumnWidth"; page=AppearanceSettings; text=Strings.Settings.tabColumnWidth; binding=Number(columnWidthRange) }
         // "Maximized" also covers windows whose tabs sit inside them (top snaps); the stored value keeps its original name.
         { id="auto-hide-tabs"; page=GeneralSettings; text=Strings.Settings.autoHide; binding=Choice("autoHideMode",["Never";"Maximized";"Always"],"Maximized") }
+        { id="auto-hide-style"; page=GeneralSettings; text=Strings.Settings.autoHideStyle; binding=Choice("autoHideStyle",["Strip";"Full"],"Strip") }
+        { id="hide-single-tab"; page=GeneralSettings; text=Strings.Settings.hideSingleTab; binding=Choice("singleTabMode",["Follow";"Strip";"Full"],"Follow") }
         // Always by default: a first-time user groups and splits by dragging a title bar with nothing changed.
         { id="title-bar-drop"; page=GeneralSettings; text=Strings.Settings.titleBarDrop; binding=Choice("titleBarDrop",["Always";"Shift";"Ctrl";"Off"],"Off") }
         { id="show-tabs-on-switch"; page=GeneralSettings; text=Strings.Settings.showTabsOnSwitch; binding=Toggle("showTabsOnSwitch",true,true) }
@@ -117,6 +121,7 @@ module SettingsCatalog =
         { id="tabFlashBgColor"; page=AppearanceSettings; text=Strings.Settings.tabFlashBgColor; binding=Colour }
         // Kept with the tab sizes in the "tabAppearance" object, not at the top of the file.
         { id="tabStyle"; page=AppearanceSettings; text=Strings.Settings.tabStyle; binding=Choice("tabStyle",TabStyle.names,"joined") }
+        { id="active-tab-indicator"; page=AppearanceSettings; text=Strings.Settings.activeTabIndicator; binding=Choice("activeTabIndicator",["Edge";"Bar";"Side";"Outline";"Off"],"Edge") }
         { id="tab-text-bold"; page=AppearanceSettings; text=Strings.Settings.tabTextBold; binding=Choice("tabTextWeight",["Never";"Active";"All"],"Active") }
         { id="icons-only"; page=AppearanceSettings; text=Strings.Settings.iconsOnly; binding=Toggle("showIconsOnly",false,false) }
         { id="tab-add-button"; page=AppearanceSettings; text=Strings.Settings.tabAddButton; binding=Choice("tabAddButton",["Never";"Hover";"Always"],"Hover") }
@@ -150,6 +155,8 @@ module SettingsCatalog =
         "tabOverlap",(fun g -> -g.overlap),(fun v g -> {g with overlap= -v})
         "tabIndentNormal",(fun g -> g.indentNormal),(fun v g -> {g with indentNormal=v}) ]
     /// The tab alignment's names: along the top, or down a side.
+    /// Left and right stand the tabs in a column; the other places keep them in a row.
+    let tabPositionIsColumn (value:string) = value="Left" || value="Right"
     let alignmentLabels vertical =
         if vertical then [Strings.Common.top;Strings.Common.center;Strings.Common.bottom]
         else [Strings.Common.left;Strings.Common.center;Strings.Common.right]
@@ -165,12 +172,15 @@ module SettingsCatalog =
                 [for _,name,_ in Localization.languages -> Localization.literal name]
         | "restore-session" -> [Strings.General.sessionOff;Strings.General.sessionWindows;Strings.General.sessionApps]
         | "tab-alignment" -> alignmentLabels false
-        | "tab-position" -> [Strings.TabMenu.top;Strings.Common.left;Strings.Common.right]
+        | "tab-position" -> [Strings.TabMenu.top;Strings.TabMenu.bottom;Strings.Common.left;Strings.Common.right]
         | "auto-hide-tabs" -> [Strings.Common.never;Strings.Common.whenMaximized;Strings.Common.always]
+        | "auto-hide-style" -> [Strings.Settings.keepStrip;Strings.Settings.hideFully]
+        | "hide-single-tab" -> [Strings.Settings.followAutoHide;Strings.Settings.keepStrip;Strings.Settings.hideFully]
         | "title-bar-drop" -> [Strings.Common.always;Strings.TitleBarDrop.holdShift;Strings.TitleBarDrop.holdCtrl;Strings.TitleBarDrop.off]
         | "switcher-style" -> [Strings.Appearance.switcherHorizontal;Strings.Appearance.switcherVertical;Strings.Appearance.switcherMagic]
         | "number-shortcut" -> [Strings.Settings.numberShortcutCtrl;Strings.Settings.numberShortcutAlt]
         | "tabStyle" -> List.ofArray Strings.Appearance.tabStyles
+        | "active-tab-indicator" -> Strings.Settings.indicatorStyles
         | "tab-text-bold" -> [Strings.Common.never;Strings.Settings.closeOnActive;Strings.Settings.boldAllTabs]
         | "tab-add-button" -> [Strings.Common.never;Strings.Settings.addButtonHover;Strings.Common.always]
         | "tab-close-button" -> [Strings.Common.never;Strings.Settings.closeOnActive;Strings.Settings.closeOnActiveAndHover]
@@ -190,7 +200,7 @@ module SettingsCatalog =
     let parent id =
         match id with
         | "number-leader" | "leader-keys" -> Some "enable-number-leader"
-        | "show-tabs-on-switch" -> Some "auto-hide-tabs"
+        | "auto-hide-style" | "show-tabs-on-switch" -> Some "auto-hide-tabs"
         | "group-windows-in-the-switcher" -> Some "use-windowtabs-for-alt-tab"
         | "freehandSimilarity" | "hotCornerDelay" -> Some "add-gesture"
         | _ -> None
@@ -205,7 +215,7 @@ module SettingsCatalog =
     let appGroupingMatchTypes = [-1]
     let appGroupingMatchDefault = -1
     let appRuleKeys = appRulePathKeys @ ["disabledNumberShortcutPaths";"enabledNumberShortcutPaths";"disabledShortcutPaths";"appTabColors";"appTabPositions";"appGroupingRules";"appGroupingTargets";"mouseGestures";"mouseTriggers";"globalGestureOrder";"customCommands"]
-    let workspaceKeys = ["workspaces";"workspaceSchemaVersion";"workspaceRecovery";"session"]
+    let workspaceKeys = ["workspaces";"workspaceSchemaVersion";"workspaceRecovery";"session";"groupTemplates"]
     /// The settings a reset leaves: fresh-install toggles, the version (so the next start does
     /// not take the reset for an upgrade) and, unless cleared, app rules and saved workspaces.
     let resetRoot (current:JObject) clearAppRules clearWorkspaces =
@@ -232,6 +242,7 @@ module SettingsCatalog =
         let low,high = range id
         max low (min high value)
     let normalizeChoice key value =
+        let value = if key="activeTabIndicator" && value="Dot" then "Side" else value
         all |> List.pick(fun item ->
             match item.binding with
             | Choice(k,values,fallback) when k=key -> Some(if List.contains value values then value else fallback)

@@ -121,8 +121,8 @@ let main() =
             let palette = Theme.tabPalette dark
             let count = 6
             let info index : TabDisplayInfo =
-                { tint=Some palette.[Theme.tabAllocationOrder.[index]]; colorStyle="Fill"; numberBadge=None; bgColor=None
-                  text="Tab"; icon=SystemIcons.Application; textFont=font; textBrush=SystemBrushes.MenuText; splitTrail=None; isPinned=false; closeButton="ActiveAndHover" }
+                { tint=Some palette.[Theme.tabAllocationOrder.[index]]; colorStyle="Fill"; numberBadge=None; unread=false; bgColor=None
+                  text="Tab"; icon=SystemIcons.Application; textFont=font; textBrush=SystemBrushes.MenuText; splitOwner=System.IntPtr.Zero; splitTrail=None; isPinned=false; activeIndicator="Off"; closeButton="ActiveAndHover" }
             let ids = [0..count-1]
             let strip : TabStripSprite<int> = {
                 tabs=Map2(List2(ids |> List.map(fun i -> i,info i))); lorder=List2(ids); zorder=List2(ids); size=Sz(900,27)
@@ -135,11 +135,18 @@ let main() =
             let normal,dimmed = spread fills,spread (fills |> List.map(Theme.dimColor bar))
             check (normal>=30.0 && dimmed>=12.0)
                   (sprintf "Filled tabs in a %s theme are hard to tell apart: neighbours differ by %.0f, or %.0f in a dimmed group" (if dark then "dark" else "light") normal dimmed)
-        // Every tab colour takes white text as active, hovered and inactive tab, in either theme,
+            let sample = strip.tabSprites.list |> List.map snd |> List.find(fun t -> t.isTop)
+            for tint in palette do
+                let tab = {sample with displayInfo={sample.displayInfo with tint=Some tint}}
+                for state in [tab; {tab with isTop=false}; {tab with isTop=false;hover=Some TabBackground}] do
+                    check (TextContrast.ratio state.textColor state.fillColor>=TextContrast.minimum)
+                          (sprintf "Unreadable text on %A" tint)
+        // Automatically assigned colours take white text in either theme,
         // and any two stay apart, the quieter shades behind the active tab too.
         let palette = Theme.tabPalette false
         check (Theme.tabPalette true=palette) "The themes use different tab palettes"
-        for color in palette do
+        let automatic = Theme.tabAllocationOrder |> List.map(fun i -> palette.[i]) |> List.toArray
+        for color in automatic do
             for shade in [color;Theme.hoveredTabShade color;Theme.inactiveTabShade color] do
                 check (TextContrast.ratio Color.White shade>=TextContrast.minimum)
                       (sprintf "White text is hard to read on tab colour %A" shade)
@@ -151,7 +158,7 @@ let main() =
         let hue (c:Color) = let _,a,b = Theme.OkLab.ofColor c in atan2 b a
         check (hue inactive.[3]<hue palette.[3]-0.15 && abs(hue inactive.[1]-hue palette.[1])<0.01) "Inactive yellow did not turn towards amber, or a cool colour changed hue"
         // One grey for the text of every tab behind, readable on all their shades.
-        check (inactive |> Array.forall(fun shade -> TextContrast.ratio Theme.inactiveFillText shade>=TextContrast.minimum)) "The inactive tab text grey is hard to read on a tab colour"
+        check (automatic |> Array.map Theme.inactiveTabShade |> Array.forall(fun shade -> TextContrast.ratio Theme.inactiveFillText shade>=TextContrast.minimum)) "The inactive tab text grey is hard to read on a tab colour"
         check (closest inactive>=0.05) (sprintf "Two inactive tab colours are hard to tell apart (%.3f)" (closest inactive))
         // Nor may one sink into the dark bar behind it.
         check (inactive |> Array.forall(fun shade -> Theme.OkLab.distance shade Theme.dark.tabNormalBgColor>=0.02)) "An inactive tab colour disappears into the dark bar"
@@ -190,6 +197,7 @@ let main() =
         let checkMinimalDefaults() =
             for key in optionalKeys do check (api.getValue(key)=box false) (sprintf "%s must be opt-in" key)
             check (api.getValue("autoHideMode")=box "Maximized") "Auto-hide lost its existing maximized-window default"
+            check (api.getValue("autoHideStyle")=box "Strip" && api.getValue("singleTabMode")=box "Follow") "Hidden tab defaults changed"
             check (api.hotKey("newTab").def(SettingsCatalog.shortcutDefault "newTab")=0x064E) "New tab must retain Ctrl+Alt+N by default"
             check (api.getValue("showTabsOnSwitch")=box true) "Switching must show auto-hidden tabs by default"
             check (api.hotKey("searchTabs").def(SettingsCatalog.shortcutDefault "searchTabs")=0x0654) "Search must use Ctrl+Alt+T rather than common launcher shortcuts"
@@ -212,6 +220,13 @@ let main() =
         api.root <- JObject(JProperty("version","test"))
         settings.clearCaches()
         checkMinimalDefaults()
+        api.root <- JObject(JProperty("hideSingleTab",true))
+        settings.clearCaches()
+        check (api.getValue("singleTabMode")=box "Full") "The old single-tab switch lost its fully hidden mode"
+        api.setValue("singleTabMode",box "Strip")
+        api.setValue("autoHideStyle",box "Full")
+        settings.clearCaches()
+        check (api.getValue("singleTabMode")=box "Strip" && api.getValue("autoHideStyle")=box "Full" && api.root.getBool("hideSingleTab").IsNone) "Hide styles did not persist independently"
         api.root <- defaults
         settings.clearCaches()
         api.setValue("autoHideMode",box "Always")
@@ -292,7 +307,11 @@ let main() =
             check (palette.tabActiveBgColor.GetBrightness()<palette.tabHighlightBgColor.GetBrightness() &&
                    palette.tabHighlightBgColor.GetBrightness()<palette.tabNormalBgColor.GetBrightness()) "Dark states should become lighter from active to hovered to inactive"
         let oldDark = {Theme.darkPalette with tabNormalBgColor=Color.FromArgb(0x20,0x20,0x20);tabActiveBgColor=Color.FromArgb(0x45,0x45,0x45)}
-        let oldBlue = {Theme.bluePalette with tabNormalBgColor=Color.FromArgb(0x11,0x18,0x27);tabHighlightBgColor=Color.FromArgb(0x4B,0x59,0x70);tabActiveBgColor=Color.FromArgb(0x27,0x35,0x48)}
+        let previousBlue = {Theme.bluePalette with tabFlashBgColor=Color.FromArgb(0x99,0x1B,0x1B)}
+        let oldBlue = {previousBlue with tabNormalBgColor=Color.FromArgb(0x11,0x18,0x27);tabHighlightBgColor=Color.FromArgb(0x4B,0x59,0x70);tabActiveBgColor=Color.FromArgb(0x27,0x35,0x48)}
+        check ((Theme.upgradeDarkPalette previousBlue).tabFlashBgColor=Color.FromArgb(0x7F,0x43,0x4A)) "Ocean kept its old alert red"
+        let customFlash = {previousBlue with tabFlashBgColor=Color.Coral}
+        check (Theme.upgradeDarkPalette customFlash=customFlash) "Ocean replaced a custom attention colour"
         check (Theme.upgradeDarkPalette oldDark=Theme.darkPalette && Theme.upgradeDarkPalette oldBlue=Theme.bluePalette) "Old preset migration failed"
         let userPalette = {oldDark with tabTextColor=Color.Coral}
         check (Theme.upgradeDarkPalette userPalette=userPalette) "Preset migration replaced user colours"
@@ -402,6 +421,11 @@ let main() =
         api.setValue("tabAddButton",box "invalid")
         check (api.getValue "tabAddButton"=box "Hover") "Unknown add button visibility did not fall back to hover"
         // Bold tab text and the tabs' opacity are written and read back, the opacity within its range.
+        check (api.getValue "activeTabIndicator"=box "Edge") "Missing default active edge"
+        check (SettingsCatalog.normalizeChoice "activeTabIndicator" "Dot"="Side") "Existing dot settings should switch to the side bar"
+        api.setValue("activeTabIndicator",box "Side")
+        check (string api.root.["activeTabIndicator"]="Side") "Active indicator was not persisted"
+        api.setValue("activeTabIndicator",box "Edge")
         check (api.getValue "tabTextWeight"=box "Active") "Tab text is not bold on the active tab by default"
         api.setValue("tabTextWeight",box "All")
         api.setValue("tabOpacity",box 10)
@@ -502,6 +526,16 @@ let main() =
                 member _.setIsTabbingEnabledForProcesses _ _ = ()
                 member _.getIsTabbingEnabledForProcess _ = false })
         let general = GeneralView() :> ISettingsView
+        do
+            let row id = general.control.Controls.Find(id,true).[0].Parent :?> SettingsRow
+            let saved = api.getValue("autoHideMode")
+            for mode in ["Never";"Always";"Maximized"] do
+                api.setValue("autoHideMode",box mode)
+                for id in ["auto-hide-style";"show-tabs-on-switch"] do
+                    check ((row id).Collapsed=(mode="Never") && (row id).Padding.Left=Dpi.scale 20 &&
+                           SettingsCatalog.parent id=Some "auto-hide-tabs") "Auto-hide options lost their shared indentation, visibility or search parent"
+                check (not (row "hide-single-tab").Collapsed && (row "hide-single-tab").Padding.Left=0) "Single-window tabs depend on auto-hide"
+            api.setValue("autoHideMode",saved)
         let position = controls general.control |> Seq.pick(function :? SettingsCombo as c when c.Name="tab-position" -> Some c | _ -> None)
         let appearance = AppearanceView() :> ISettingsView
         check (controls general.control |> Seq.forall(fun c -> c.Name<>"tabColumnWidth")) "Column width remains on General"
@@ -510,17 +544,19 @@ let main() =
         let width = controls appearance.control |> Seq.pick(function :? SettingsNumberInput as c when c.Name="tabColumnWidth" -> Some c | _ -> None)
         check (width.Width=Dpi.scale 144 && position.Width=width.Width) "Number and short-choice editors do not share their default width"
         check (position.ItemText(0)=tr Strings.TabMenu.top) "Tab position still labels the top strip as horizontal"
+        check (position.ItemText(0)=tr Strings.TabMenu.top && position.ItemText(1)=tr Strings.TabMenu.bottom) "Tab position does not list top and bottom first"
         let alignment = controls general.control |> Seq.pick(function :? SettingsCombo as c when c.Name="tab-alignment" -> Some c | _ -> None)
         let savedAlignment = api.getValue("alignment")
         let alignmentIndex = alignment.SelectedIndex
-        for index in [1;2;0] do
+        // Top and bottom keep a row, which aligns left to right; left and right stand a column.
+        for index in [2;3;1;0] do
             position.SelectedIndex <- index
-            let first,last = if index=0 then Strings.Common.left,Strings.Common.right else Strings.Common.top,Strings.Common.bottom
+            let first,last = if index<2 then Strings.Common.left,Strings.Common.right else Strings.Common.top,Strings.Common.bottom
             check (alignment.ItemText(0)=tr first && alignment.ItemText(1)=tr Strings.Common.center && alignment.ItemText(2)=tr last)
                   "Alignment labels did not follow the live tab position"
             check (alignment.SelectedIndex=alignmentIndex && api.getValue("alignment")=savedAlignment)
                   "Relabeling alignment changed the saved alignment or selection"
-        position.SelectedIndex <- 1
+        position.SelectedIndex <- 2
         let reopened = GeneralView() :> ISettingsView
         let reopenedAlignment = controls reopened.control |> Seq.pick(function :? SettingsCombo as c when c.Name="tab-alignment" -> Some c | _ -> None)
         check (reopenedAlignment.ItemText(0)=tr Strings.Common.top && reopenedAlignment.ItemText(2)=tr Strings.Common.bottom)
@@ -1072,7 +1108,7 @@ let main() =
             use confirm = new SettingsAlertDialog(AlertKind.Warning,tr Strings.General.resetTitle,tr Strings.General.resetMessage,false,
                                                   tr Strings.General.resetConfirm,tr Strings.General.resetAlsoClear,
                                                   [Some SettingsViewType.ProgramSettings,tr Strings.Pages.appRules
-                                                   Some SettingsViewType.LayoutSettings,tr Strings.Pages.workspaces],
+                                                   Some SettingsViewType.LayoutSettings,tr Strings.Pages.workspaces + " + " + tr Strings.GroupTemplates.title],
                                                   StartPosition=FormStartPosition.Manual,Location=Point(-20000,-20000),TopMost=false,ShowInTaskbar=false)
             confirm.Show()
             Application.DoEvents()
@@ -1365,6 +1401,53 @@ let main() =
                             | Some image -> image.Dispose()
                             | None -> failwith "Ordinary Magic preview sets evict one another before reopening"
                     finally for window in many do window.Dispose()
+                do
+                    let watch = Diagnostics.Stopwatch.StartNew()
+                    let crowded = TaskSwitchIconView(items 60,magic=true)
+                    let view = crowded :> ITaskSwitchView
+                    try
+                        view.select 1
+                        use frame = crowded.Render()
+                        printfn "Magic 60-card first render: %.2f ms" watch.Elapsed.TotalMilliseconds
+                        watch.Restart()
+                        for i in 2..13 do
+                            view.select i
+                            crowded.Render(target=frame) |> ignore
+                        printfn "Magic 60-card selection: %.2f ms/frame" (watch.Elapsed.TotalMilliseconds/12.0)
+                        view.select 59
+                        crowded.Render(target=frame) |> ignore
+                        let mutable attempts = 0
+                        while crowded.HasDeferredCards && attempts<60 do
+                            crowded.Render(target=frame) |> ignore
+                            attempts <- attempts+1
+                        check (not crowded.HasDeferredCards) "A crowded Magic hand stopped filling its cards"
+                        // Also exercise a narrow repaint once every face has been cached.
+                        view.select 58
+                        crowded.Render(target=frame) |> ignore
+                        use reference = crowded.Render()
+                        reference.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug","magic-tiers.png"))
+                        let _,stride = view.navigationSteps
+                        if stride>1 then
+                            check (stride<60) "Magic navigation skipped the whole fan"
+                            for selected in [58;0;30;59] do
+                                view.select selected
+                                for i in 0..59 do
+                                    let corner = crowded.CardIconCenter i
+                                    check (Rectangle(Point.Empty,frame.Size).Contains corner && crowded.IndexAt(corner)=Some i)
+                                          (sprintf "Magic card %d lost its clickable icon at %A (stride %d, selected %d)" i corner stride selected)
+                        for y in 0..17..frame.Height-1 do
+                            for x in 0..17..frame.Width-1 do
+                                check (frame.GetPixel(x,y)=reference.GetPixel(x,y)) "A crowded Magic hand left stale pixels after selection"
+                        let small = TaskSwitchIconView(items 2,magic=true)
+                        let smallView = small :> ITaskSwitchView
+                        try
+                            let initialWidth = small.Size.Width
+                            let all = (items 60).list |> List.map(fun window -> {window=window;title="Window";highlights=[]})
+                            small.ReplaceSelected(all,35)
+                            check (small.Size.Width>=initialWidth && small.IndexAt(small.CardIconCenter 35)=Some 35)
+                                  "Expanding a small Magic group lost the chosen window"
+                        finally smallView.hide()
+                    finally view.hide()
                 let magicCards = TaskSwitchIconView(items 12,magic=true,search=ignore,highlight=TabSearch.highlights)
                 let magicView = magicCards :> ITaskSwitchView
                 try
@@ -1468,7 +1551,7 @@ let main() =
                     for _ in 1..12 do
                         let reused = magicCards.Render(target=moving)
                         check (Object.ReferenceEquals(moving,reused)) "Magic animation reallocates its frame buffer"
-                    printfn "Magic 12-card animation render: %.2f ms/frame (12 samples, excludes compositor)" (renderClock.Elapsed.TotalMilliseconds/12.0)
+                    printfn "Magic 12-card unchanged render: %.2f ms/frame (12 samples, excludes compositor)" (renderClock.Elapsed.TotalMilliseconds/12.0)
 
                     settleSwitcherResize()
                     use settled = magicCards.Render()
@@ -1764,11 +1847,14 @@ let main() =
         do
             let preview = controls appearance.control |> Seq.pick(function :? TabPreview as p -> Some p | _ -> None)
             let beforePosition,beforeWidth = api.getValue("tabPosition"),api.getValue("tabColumnWidth")
-            let render name =
-                use image = new Bitmap(preview.Width,preview.Height)
+            let snapshot() =
+                let image = new Bitmap(preview.Width,preview.Height)
                 preview.DrawToBitmap(image,Rectangle(Point.Empty,image.Size))
+                image
+            let render name =
+                use image = snapshot()
                 image.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug","appearance-preview-"+name+".png"),ImageFormat.Png)
-            for value,dock in ["Horizontal",TabDockTop;"Left",TabDockLeft;"Right",TabDockRight] do
+            for value,dock in ["Horizontal",TabDockTop;"Bottom",TabDockBottom;"Left",TabDockLeft;"Right",TabDockRight] do
                 api.setValue("tabPosition",box value)
                 Application.DoEvents()
                 check (preview.Position=dock) "Appearance preview did not follow the live tab position"
@@ -1777,10 +1863,19 @@ let main() =
                     check (not (row key).Collapsed) "Global tab position hid settings needed by a group's own layout"
                 let bounds = preview.TabBounds(ThemeService.currentAppearance().scaled.tabHeight)
                 check (bounds.Left>=0 && bounds.Right<=preview.Width && bounds.Bottom<=preview.Height) "Preview tabs overflow their panel"
-                if dock<>TabDockTop then
+                if dock=TabDockLeft || dock=TabDockRight then
                     check (bounds.Width=Dpi.scale (beforeWidth :?> int)) "Vertical preview ignored the column width"
                     check ((dock=TabDockLeft && bounds.Left=Dpi.scale 16) ||
                            (dock=TabDockRight && bounds.Right=preview.Width-Dpi.scale 16)) "Vertical preview is on the wrong edge"
+                if dock=TabDockBottom then
+                    check (bounds.Width=preview.Width-Dpi.scale 32 && bounds.Bottom=preview.Height-Dpi.scale 14)
+                          "A bottom preview did not put its row at the foot of the panel"
+                    use image = snapshot()
+                    let frameFill = image.GetPixel(Dpi.scale 8,preview.Height/2)
+                    check (image.GetPixel(preview.Width/2,Dpi.scale 14)<>frameFill) "A bottom preview left no window above its row"
+                    let mid = bounds.Top+bounds.Height/2
+                    check (seq {bounds.Left..bounds.Right-1} |> Seq.exists(fun x -> image.GetPixel(x,mid)<>frameFill))
+                          "A bottom preview drew no tabs in its row"
                 render value
             width.Value <- decimal(fst SettingsCatalog.columnWidthRange)
             Application.DoEvents()
@@ -1979,28 +2074,58 @@ let main() =
         Application.DoEvents()
         check (workspace.control.Width>Dpi.scale 300) "Workspace page failed to initialize or lay out"
         let workspaces = workspace :?> WorkspaceView
-        // Two parts: the groups now, with the editor's button, over the saved workspaces, whose
-        // heading stands over their own buttons.
+        let auto = controls workspace.control |> Seq.pick(function
+            | :? SettingsToggle as toggle when toggle.AccessibleName=tr Strings.Workspaces.launchMissing -> Some toggle
+            | _ -> None)
+        check (auto.Checked && workspaces.wm.autoLaunchMissing) "Manual workspace restores should launch missing apps by default"
+        auto.Checked <- false
+        check (not workspaces.wm.autoLaunchMissing) "Workspace page did not disable automatic launch"
+        api.setValue(SettingsCatalog.toggleKey "workspace-launch-missing",box true)
+        Application.DoEvents()
+        check auto.Checked "Workspace page did not follow the command palette setting"
+        let exe = Application.ExecutablePath
+        let missing = WorkspaceWindow(processPath=exe,title="Another window")
+        let pending = [WorkspaceGroup() :> Dynamic,missing]
+        let original = { WorkspaceRestoreResult.Of("Test",0,[],[]) with openApps=[exe];pending=pending@pending }
+        check ((workspaces.wm.manualResult original).launchable=[exe] && original.launchable.IsEmpty)
+              "A manual restore should request one initial launch for a running app without changing startup restore"
+        let templates = workspaces.templateList
+        check (not workspaces.openTemplateButton.Enabled && not templates.ExpandOnDoubleClick && not workspaces.list.ExpandOnDoubleClick)
+              "Templates must require selection to open and both lists must activate for editing"
+        let recipe = { id="test-template"; name="Development"; items=[WindowLaunch.item @"C:\Apps\Editor.exe"] }
+        GroupTemplates.update recipe
+        Application.DoEvents()
+        check (workspaces.openTemplateButton.Enabled && templates.SelectedItem.Text=recipe.name &&
+               templates.SelectedItem.Values.[1]="Editor" && not workspaces.restoreButton.Enabled)
+              "Saving a template did not select it independently of the workspace tree"
         let label text = controls workspace.control |> Seq.find(fun control -> control :? Label && control.Text=text)
         let toPage (control:Control) = workspace.control.PointToClient(control.Parent.PointToScreen(control.Location))
         let nowAt = toPage (label (tr Strings.Workspaces.groupsNow))
         let editAt = toPage workspaces.editGroupsButton
         let savedAt = toPage (label (tr Strings.Workspaces.savedWorkspaces))
         let restoreAt = toPage workspaces.restoreButton
+        let templateAt = toPage templates
+        check (editAt.Y<(toPage (label (tr Strings.GroupTemplates.title))).Y &&
+               (toPage workspaces.openTemplateButton).Y<templateAt.Y && templateAt.Y+templates.Height<=savedAt.Y &&
+               templates.Width>Dpi.scale 300) "The template list did not fit between groups and saved workspaces"
         check (nowAt.Y<editAt.Y && editAt.Y+workspaces.editGroupsButton.Height<=savedAt.Y && savedAt.Y<restoreAt.Y)
               (sprintf "The Workspaces page did not stand its groups now over its saved workspaces: %A %A %A %A" nowAt editAt savedAt restoreAt)
         check (workspaces.editGroupsButton.Width<workspace.control.Width/2) (sprintf "The editor's button stretched across the page: %d" workspaces.editGroupsButton.Width)
         // The sidebar names the page; it starts with its first part, not its name again.
         check (controls workspace.control |> Seq.forall(fun control -> not (control :? Label && control.Visible && control.Text=tr Strings.Pages.workspaces)))
               "The Workspaces page repeated its name over its parts"
-        // Each part's note stands to the right of its buttons, on their line; the help beside the
-        // saved part's heading, which it is about.
         let beside (note:Control) (button:Control) =
             let n,b = toPage note,toPage button
             n.X>=b.X+button.Width && n.Y<b.Y+button.Height && n.Y+note.Height>b.Y
-        let nowNote = workspaces.nowNote
-        check (beside nowNote workspaces.editGroupsButton) (sprintf "The groups now note is not beside its button: %A %A %A %A" (toPage nowNote) nowNote.Size editAt workspaces.editGroupsButton.Size)
-        check (beside workspaces.savedNote workspaces.restoreButton) "The saved workspaces note is not beside its buttons"
+        for note,title in [workspaces.nowNote,Strings.Workspaces.groupsNow;workspaces.savedNote,Strings.Workspaces.savedWorkspaces] do
+            check (beside note (label (tr title)) && note.Right=note.Parent.ClientSize.Width && note.TextAlign=ContentAlignment.MiddleRight)
+                  "A workspace description is not right aligned beside its heading"
+        check (api.getValue "workspaceIncludeIndependent" :?> bool) "Workspace saves should include ungrouped windows by default"
+        check (controls workspace.control |> Seq.forall(fun control -> control.AccessibleName<>tr Strings.Workspaces.includeIndependent && control.Text<>tr Strings.Workspaces.includeIndependent))
+              "The ungrouped windows option should only appear in the command palette"
+        let caption = label (tr Strings.Workspaces.launchMissing)
+        check (beside auto caption && auto.Right=auto.Parent.ClientSize.Width && (toPage auto).Y<restoreAt.Y+workspaces.restoreButton.Height)
+              "The automatic launch switch did not align with the restore button"
         // Every match method but the regular expression stays in full view under a row's overlaid
         // edit and delete.
         let _,methodWidth = workspaces.list.ColumnSpans.[2]
@@ -2017,6 +2142,13 @@ let main() =
         use shot = new Bitmap(recoveryForm.ClientSize.Width,recoveryForm.ClientSize.Height)
         recoveryForm.DrawToBitmap(shot,Rectangle(Point.Empty,recoveryForm.ClientSize))
         shot.Save(IO.Path.Combine(__SOURCE_DIRECTORY__,"Debug","settings-workspaces.png"))
+        GroupTemplates.update { recipe with name="Revised" }
+        check (templates.SelectedItem.Text="Revised") "Editing a template left stale data on the page"
+        GroupTemplates.delete recipe.id
+        check (templates.Roots.Count=0 && not templates.ShowHeader && templates.EmptyText="") "The empty template list should stay blank"
+        check (isNull templates.SelectedItem && not workspaces.openTemplateButton.Enabled) "Deleted template still available to open"
+        // This layout fixture supplies its own ungrouped row and has no running program to enumerate.
+        api.setValue(SettingsCatalog.toggleKey "workspace-include-independent",box false)
         // A newly saved workspace goes below the earlier ones, selected.
         workspaces.wm.create()
         workspaces.wm.create()
@@ -2024,14 +2156,59 @@ let main() =
         check ((tree.Roots |> Seq.map(fun row -> row.Tag) |> Seq.toList)=(workspaces.wm.workspaces.list |> List.map box))
               "Workspace rows are not in the order saved"
         check (not(isNull tree.SelectedItem) && obj.ReferenceEquals(tree.SelectedItem,Seq.last tree.Roots)) "A newly saved workspace was not the last row, selected"
+        let latest = List.last workspaces.wm.workspaces.list
+        let ungrouped = WorkspaceGroup(independent=true)
+        ungrouped.addWindow(WorkspaceWindow(name="Editor",title="Document",processPath="",matchType=WorkspaceWindowTitleMatchType.ExactMatch,zorder=0))
+        let savedGroup = WorkspaceGroup(name="Development")
+        let paths = [Application.ExecutablePath;typeof<Settings>.Assembly.Location;Application.ExecutablePath]
+        for path in paths do
+            savedGroup.addWindow(WorkspaceWindow(name=Path.GetFileName path,title="Not an argument",processPath=path,
+                                                matchType=WorkspaceWindowTitleMatchType.ExactMatch,zorder=0))
+        latest.addGroup(savedGroup)
+        latest.addGroup(ungrouped)
+        workspaces.onWorkspaceAdded(latest)
+        let folder = tree.SelectedItem.Children |> Seq.find(fun row -> row.Text=tr Strings.Workspaces.independentWindows)
+        check (folder.Expanded && folder.Children.Count=1) "Ungrouped windows did not expand with the new workspace"
+        let groupRow = tree.SelectedItem.Children |> Seq.find(fun row -> row.Tag=box savedGroup)
+        check (groupRow.Actions=Some [SaveTemplateGlyph;LaunchGroupGlyph;EditGlyph;DeleteGlyph] &&
+               not groupRow.AlwaysShowActions && folder.Actions=Some [] && tree.SelectedItem.Actions=None &&
+               groupRow.Children.[0].Actions=None && tree.RowActions=[EditGlyph;DeleteGlyph])
+              "Launch actions should appear only on hovered saved groups"
+        let clickGroupAction index =
+            let bounds = tree.RowBounds(groupRow).Value
+            let x = bounds.Right-Dpi.scale 8-(3-index)*(Dpi.scale 24+Dpi.scale 2)-Dpi.scale 24/2
+            let y = bounds.Top+bounds.Height/2
+            let send methodName button =
+                typeof<Control>.GetMethod(methodName,Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic)
+                    .Invoke(tree,[|box(MouseEventArgs(button,1,x,y,0))|]) |> ignore
+            send "OnMouseMove" MouseButtons.None
+            send "OnMouseDown" MouseButtons.Left
+        Notice.install(fun _ _ _ -> ())
+        let launches = ResizeArray<GroupTemplateItem>()
+        do
+            use tracker = new WindowLaunchTracker(start=(fun item -> launches.Add item; null))
+            Services.registerLocal tracker
+            clickGroupAction 1
+            check (List.ofSeq launches=List.map WindowLaunch.item paths && (GroupTemplates.list()).IsEmpty)
+                  "Launch group changed the template list or lost the original tab order"
+        clickGroupAction 0
+        clickGroupAction 0
+        let savedTemplates = GroupTemplates.list()
+        check (savedTemplates.Length=2 && savedTemplates.[0].name<>savedTemplates.[1].name &&
+               savedTemplates |> List.forall(fun entry -> entry.items=List.ofSeq launches))
+              "Saving the workspace group overwrote a template or lost repeated applications"
+        for entry in savedTemplates do GroupTemplates.delete entry.id
+        latest.removeGroup(savedGroup)
+        latest.removeGroup(ungrouped)
         // #82: a workspace saved by shortcut, through a model of its own, shows on the open page,
         // so the page's next save keeps it.
         let byShortcut = WorkspaceModel()
         byShortcut.loadSettings()
         let mutable shortcutSaved = None
         byShortcut.create(fun ws -> shortcutSaved <- Some ws.name)
+        let numbered name = System.Text.RegularExpressions.Regex.IsMatch(name,@"^Workspace \d+$")
         check (shortcutSaved.IsSome && tree.Roots.Count=byShortcut.workspaces.length &&
-               (tree.Roots |> Seq.last).Text=shortcutSaved.Value)
+               (tree.Roots |> Seq.last).Text=shortcutSaved.Value && numbered shortcutSaved.Value)
               "A workspace saved by shortcut did not show on the open Workspaces page"
         // Opened again, the saved workspaces start collapsed with none selected.
         let reopened = WorkspaceView()
@@ -2042,6 +2219,15 @@ let main() =
         let kind (button:Button) = (button :?> SettingsActionButton).Kind
         check (kind reopened.restoreButton=SettingsButtonKind.Primary && kind reopened.newButton<>SettingsButtonKind.Primary)
               "Save and Restore look alike"
+        workspaces.wm.selected <- WorkspaceGroup(name="Selected group")
+        Application.DoEvents()
+        check workspaces.restoreButton.Enabled "Restore stayed disabled for a selected group"
+        workspaces.wm.selected <- WorkspaceWindow()
+        Application.DoEvents()
+        check (not workspaces.restoreButton.Enabled) "Restore was enabled for an individual saved window"
+        workspaces.wm.selected <- null
+        Application.DoEvents()
+        check (not workspaces.restoreButton.Enabled) "Restore stayed enabled after clearing selection"
         // Deleting rows one after another selects each, then nothing: Restore takes the last
         // state alone rather than lighting up at each delete.
         Application.DoEvents()

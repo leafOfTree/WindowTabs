@@ -11,7 +11,7 @@ open System.Runtime.InteropServices
 open Bemo
 open Bemo.Win32.Forms
 
-let referenceShadow width height (mask:byte[]) padding =
+let referenceShadow width height (mask:byte[]) padding flush =
     let w = width + padding * 2
     let h = height + padding
     let sigma = float padding / 3.0
@@ -33,16 +33,19 @@ let referenceShadow width height (mask:byte[]) padding =
                 v <- v + sample (x + k) y * kernel.[k + padding]
             horizontal.[y * w + x] <- v
     let pixels = Array.zeroCreate<byte> (w * h * 4)
-    // Fade the side tails into the window junction. No bottom shadow row.
+    // Fade the side tails into the window junction, unless the strip stands flush on an edge that
+    // goes on, where its last row is taken to go on below it. No bottom shadow row.
     let fadeHeight = max 1 (padding / 3)
     for y in 0 .. h - 1 do
-        let fade = min 1.0 (float (h - 1 - y) / float fadeHeight)
+        let fade = if flush then 1.0 else min 1.0 (float (h - 1 - y) / float fadeHeight)
         for x in 0 .. w - 1 do
             let mutable v = 0.0
             for k in -padding .. padding do
                 let sy = y + k
                 if sy >= 0 && sy < h then
                     v <- v + horizontal.[sy * w + x] * kernel.[k + padding]
+                elif flush && sy >= h then
+                    v <- v + horizontal.[(h - 1) * w + x] * kernel.[k + padding]
             // The helper is owned by (and above) the strip; cut the tabs out.
             let exterior = 1.0 - sample x y
             pixels.[(y * w + x) * 4 + 3] <- byte (Math.Round(64.0 * v * exterior * fade))
@@ -58,6 +61,31 @@ let referenceShadow width height (mask:byte[]) padding =
 
 let main () =
     let check condition message = if not condition then failwith message
+    // Both native providers are busy. Closing a group must release its waiters
+    // without borrowing a permit or waiting for either provider to return.
+    do
+        use gate = new Threading.SemaphoreSlim(0,2)
+        use closing = new Threading.CancellationTokenSource()
+        let mutable probes = 0
+        let probe() = probes <- probes+1; Some true
+        // Run as the monitor does on the pool. A synchronous wait on the STA
+        // would otherwise hold up its own cancellation continuations.
+        use started = new Threading.CountdownEvent(20)
+        let wait() = async {
+            started.Signal() |> ignore
+            return! WindowUnread.tryScan gate closing.Token 5000 probe
+        }
+        let waiting = [for _ in 1..20 -> wait() |> Async.StartAsTask]
+        check (started.Wait(3000)) "The scan waiters did not start"
+        closing.Cancel()
+        for task in waiting do
+            check (task.Wait(1000) && task.Result.IsNone) "A closed group left a scan waiting for a permit"
+        let run timeout work =
+            WindowUnread.tryScan gate Threading.CancellationToken.None timeout work |> Async.RunSynchronously
+        check ((run 25 probe).IsNone && probes=0 && gate.CurrentCount=0) "A timed-out waiter ran or released another scan's slot"
+        gate.Release(2) |> ignore
+        check ((run 25 (fun () -> Threading.Thread.Sleep(50); Some true)).IsNone) "A slow provider published stale data"
+        check (run 5000 probe=Some true && probes=1 && gate.CurrentCount=2) "A cancelled or expired scan leaked a permit"
     let pixels (bitmap:Bitmap) =
         let data = bitmap.LockBits(Rectangle(0,0,bitmap.Width,bitmap.Height),ImageLockMode.ReadOnly,PixelFormat.Format32bppArgb)
         try
@@ -76,10 +104,11 @@ let main () =
             if partial then byte(random.Next(256))
             elif i%width>width/5 && i%width<width*4/5 && i/width>1 then 255uy else 0uy)
         for direction in [TabUp;TabDown] do
+          for flush in [false;true] do
             let input = if direction=TabUp then mask else Array.init mask.Length (fun i -> mask.[(height-1-i/width)*width+i%width])
-            use expected = referenceShadow width height input padding
+            use expected = referenceShadow width height input padding flush
             if direction=TabDown then expected.RotateFlip(RotateFlipType.RotateNoneFlipY)
-            use actual = renderer.Render(width,height,mask,padding,direction)
+            use actual = renderer.Render(width,height,mask,padding,direction,flush=flush)
             check (pixels actual = pixels expected) "Optimized shadow pixels differ from the original convolution"
     let padding = 15
     let width, height = 160, 26
@@ -102,8 +131,8 @@ let main () =
         tabActiveBgColor=Color.White; tabHighlightBgColor=Color.FromArgb(228,228,228)
         tabBorderColor=Color.FromArgb(168,168,168) }
     let info text : TabDisplayInfo = {
-        tint=None; colorStyle="Stripe"; numberBadge=None; bgColor=None; text=text; icon=SystemIcons.Application
-        textFont=SystemFonts.MenuFont; textBrush=Brushes.Black; splitTrail=None; isPinned=false; closeButton="ActiveAndHover" }
+        tint=None; colorStyle="Stripe"; numberBadge=None; unread=false; bgColor=None; text=text; icon=SystemIcons.Application
+        textFont=SystemFonts.MenuFont; textBrush=Brushes.Black; splitOwner=System.IntPtr.Zero; splitTrail=None; isPinned=false; activeIndicator="Off"; closeButton="ActiveAndHover" }
     let ts : TabStripSprite<int> = {
         tabs=Map2(List2([1,info "Active tab"; 2,info "Another window"]))
         lorder=List2([1;2]); zorder=List2([1;2]); size=Sz(420,28)
@@ -121,6 +150,153 @@ let main () =
                 strip.sprite.children.list |> List.pick(fun (_,child) ->
                     match child with :? AddButtonSprite -> Some(child.image.bitmap) | _ -> None)
             let joined = {full with reserveAddButton=true; appearance={full.appearance with tabStyle=JoinedTabs; tabOverlap=0}}
+            let active = joined.tabSprites.list |> List.map snd |> List.find(fun tab -> tab.isTop)
+            let emojiTab = {active with displayInfo={active.displayInfo with text="*👍❤️ - Notes";activeIndicator="Off"}}
+            use emojiTitle = (emojiTab :> ISprite).image.bitmap
+            let longTitle = {emojiTab with displayInfo={emojiTab.displayInfo with text=String.replicate 20 "Text👩🏽‍💻"}}
+            check longTitle.titleCut "A clipped title with joined emoji needs its tooltip"
+            use clippedTitle = (longTitle :> ISprite).image.bitmap
+            check (clippedTitle.Size=emojiTitle.Size) "A long emoji title changed the tab bounds"
+            let titleRect = Rect(emojiTab.textLocation,emojiTab.textSize).Rectangle
+            let titleInk = seq { for x in titleRect.Left..titleRect.Right-1 do
+                                     for y in 0..emojiTitle.Height-1 do yield emojiTitle.GetPixel(x,y) }
+            check (titleInk |> Seq.exists(fun c -> int c.R-int c.B>100 && int c.G>120)) "The thumbs-up in the title lost its colour"
+            check (titleInk |> Seq.exists(fun c -> int c.R-int c.G>100)) "The heart in the title lost its colour"
+            for dock in [TabDockTop;TabDockBottom;TabDockLeft;TabDockRight] do
+                let vertical = dock=TabDockLeft || dock=TabDockRight
+                let near = dock=TabDockTop || dock=TabDockLeft
+                let sample style =
+                    let tab = {active with dock=dock; onlyIcon=true; size=Sz(w/2,h)
+                                           displayInfo={active.displayInfo with activeIndicator=style}}
+                    (tab :> ISprite).image.bitmap
+                use plain = sample "Off"
+                let atEdge (image:Bitmap) outer gap =
+                    let offset = if outer=near then gap else (if vertical then image.Width else image.Height)-1-gap
+                    let x,y = if vertical then offset,image.Height/2 else image.Width/2,offset
+                    image.GetPixel(x,y)<>plain.GetPixel(x,y)
+                for style in ["Edge";"Bar";"Outline"] do
+                    use image = sample style
+                    let innerBar = (style="Bar" || style="Edge") && dock<>TabDockBottom
+                    let innerMark = innerBar || (style="Outline" && dock=TabDockBottom)
+                    let gap = if style="Bar" then Dpi.scale 2 else 0
+                    if style="Bar" then
+                        check (not (atEdge image (not innerBar) 0)) "The short bar touches the tab edge"
+                    check (atEdge image true gap=(not innerMark) && atEdge image false gap=innerMark)
+                          (sprintf "Wrong edge for %s on %A at %d DPI" style dock dpi)
+                if dock=TabDockTop then
+                    use bar = sample "Bar"
+                    let y = bar.Height-2-Dpi.scale 2
+                    let width = [0..bar.Width-1] |> List.filter(fun x -> bar.GetPixel(x,y)<>plain.GetPixel(x,y)) |> List.length
+                    check (abs(width-Dpi.scale 20)<=1) "Short bar width should follow DPI"
+                use side = sample "Side"
+                let changed x y = side.GetPixel(x,y)<>plain.GetPixel(x,y)
+                let middle = side.Height/2
+                let column = Dpi.scale 3
+                let rows = [0..side.Height-1] |> List.filter(changed column)
+                check (changed column middle && abs(rows.Length-Dpi.scale 16)<=2)
+                      (sprintf "Side bar should be centered on the left on %A at %d DPI" dock dpi)
+                check (not (changed 0 middle) && not (changed (Dpi.scale 6) middle)) "Side bar should leave an inset and clear the icon"
+            // A maximized window flips the corners down, but the row is still docked at the top.
+            let inside style =
+                { joined with direction=TabDown; dock=TabDockTop
+                              tabs=Map2(List2([1,{info "Desktop" with activeIndicator=style; colorStyle="Fill"}
+                                               2,info "Local"])) }
+            let position,firstTab = (inside "Edge").tabSprites.list |> List.find(fun (_,tab) -> tab.isTop)
+            let mid = position.x+firstTab.size.width/2
+            use baseline = (inside "Off").render.bitmap
+            for style in ["Edge";"Bar"] do
+                use row = (inside style).render.bitmap
+                let changed y = row.GetPixel(mid,y)<>baseline.GetPixel(mid,y)
+                let gap = if style="Bar" then Dpi.scale 2 else 0
+                for y in position.y..position.y+gap-1 do
+                    check (not (changed y)) "Maximized short bar lost its gap"
+                check (changed (position.y+gap+1) && not (changed (row.Height-2))) (sprintf "Maximized %s indicator is not at the top at %d DPI" style dpi)
+                if style="Edge" then
+                    let solid = row.GetPixel(mid,position.y+1)
+                    for y in position.y..position.y+Dpi.scale 2-1 do
+                        check (row.GetPixel(mid,y)=solid && solid.A=255uy)
+                              (sprintf "Active edge has a seam at row %d, %d DPI: %A vs %A" y dpi (row.GetPixel(mid,y)) solid)
+                    check (not (changed (position.y+Dpi.scale 2))) "The active edge bleeds past its thickness"
+            for direction in [TabUp;TabDown] do
+                let folder style =
+                    let strip = inside style
+                    {strip with direction=direction; appearance={strip.appearance with tabStyle=FolderTabs}}
+                use plain = (folder "Off").render.bitmap
+                use edge = (folder "Edge").render.bitmap
+                let point,tab = (folder "Edge").tabSprites.list |> List.find(fun (_,tab) -> tab.isTop)
+                use outlined = (folder "Outline").render.bitmap
+                let lastColumn = point.x+tab.size.width-1
+                let middle = point.y+tab.size.height/2
+                check (TextContrast.ratio (outlined.GetPixel(lastColumn,middle)) (plain.GetPixel(lastColumn,middle)) >= 2.0)
+                      (sprintf "Folder right outline clipped beside the next tab at %d DPI (%A)" dpi direction)
+                let center = point.x+tab.size.width/2
+                let marked y = edge.GetPixel(center,y)<>plain.GetPixel(center,y)
+                check (marked point.y=(direction=TabDown) && marked (point.y+tab.size.height-1)=(direction=TabUp))
+                      (sprintf "Folder long bar missed the straight edge for %A at %d DPI" direction dpi)
+            for direction in [TabUp;TabDown] do
+                let render style = {inside style with direction=direction}.render.bitmap
+                use outline = render "Outline"
+                use plain = render "Off"
+                let stroke y = outline.GetPixel(mid,y)<>plain.GetPixel(mid,y)
+                check (stroke position.y=(direction=TabUp) && stroke (position.y+firstTab.size.height-1)=(direction=TabDown))
+                      (sprintf "Outline closed the straight edge for %A at %d DPI" direction dpi)
+                let endY = if direction=TabUp then firstTab.size.height-1 else 0
+                let cornerY = if direction=TabUp then 0 else firstTab.size.height-1
+                for left,right in [true,false; false,true; true,true; false,false] do
+                    let tab = {firstTab with direction=direction; roundLeft=left; roundRight=right
+                                             displayInfo={firstTab.displayInfo with activeIndicator="Outline"}}
+                    use pixels = (tab :> ISprite).image.bitmap
+                    for x,rounded in [0,left; pixels.Width-1,right] do
+                        let corner = pixels.GetPixel(x,cornerY)
+                        check ((if rounded then corner.A=0uy else corner.A=255uy))
+                              (sprintf "Wrong corner coverage at %d,%d for %A at %d DPI" x cornerY direction dpi)
+                        let side = pixels.GetPixel(x,pixels.Height/2)
+                        let last = pixels.GetPixel(x,endY)
+                        check (side<>tab.fillColor && last=side)
+                              (sprintf "Outline stops before the open edge at %d,%d for %A at %d DPI" x endY direction dpi)
+            for background in [Color.Black; Color.White] do
+                let tab = {active with displayInfo={active.displayInfo with activeIndicator="Outline"; bgColor=Some background}}
+                use pixels = (tab :> ISprite).image.bitmap
+                let center = pixels.Width/2
+                let contrast = TextContrast.ratio (pixels.GetPixel(center,0)) tab.fillColor
+                check (contrast>=2.0 && (System.Windows.Forms.SystemInformation.HighContrast || contrast<4.5) &&
+                       pixels.GetPixel(center,1).ToArgb()=tab.fillColor.ToArgb())
+                      "The outline should be a subtle single physical pixel at every scale"
+                let middle = {tab with roundLeft=false; roundRight=false}
+                use outlined = (middle :> ISprite).image.bitmap
+                for x in [0;outlined.Width-1] do
+                    let side = outlined.GetPixel(x,outlined.Height/2)
+                    check (TextContrast.ratio side middle.fillColor>contrast || System.Windows.Forms.SystemInformation.HighContrast)
+                          "The divider between tabs should stand out more than the outer frame"
+            use glyph = (GroupIconFile.load (EmojiChoice.prefix+"好")).Value
+            use emoji = (GroupIconFile.load (EmojiChoice.prefix+"🚀")).Value
+            check (GroupIconFile.isGlyph glyph && not (GroupIconFile.isGlyph emoji)) "Colour emoji and title glyphs were confused"
+            for background in [Color.Black;Color.White] do
+                let tab = {active with displayInfo={active.displayInfo with icon=glyph; bgColor=Some background}}
+                let sprite = (tab :> ISprite).children.list |> List.pick(fun (_,child) ->
+                    match child with :? IconSprite as icon -> Some icon | _ -> None)
+                use pixels = (sprite :> ISprite).image.bitmap
+                let ink = [for y in 0..pixels.Height-1 do for x in 0..pixels.Width-1 do yield pixels.GetPixel(x,y)] |> List.maxBy(fun pixel -> pixel.A)
+                check (ink.A>0uy && TextContrast.ratio ink background>=4.5) "Text icon disappeared on a custom tab background"
+            let floatingIcon indicator =
+                let tab = {active with appearance={active.appearance with tabStyle=FloatingTabs}
+                                       displayInfo={active.displayInfo with activeIndicator=indicator}}
+                (tab :> ISprite).image.bitmap
+            use noMark = floatingIcon "Off"
+            use noOutline = floatingIcon "Outline"
+            for y in 0..noMark.Height-1 do
+                for x in 0..noMark.Width-1 do
+                    check (noMark.GetPixel(x,y)=noOutline.GetPixel(x,y)) "Floating tabs should omit the active outline"
+            for pinned in [false;true] do
+                let tab = {active with displayInfo={active.displayInfo with activeIndicator="Side";isPinned=pinned}}
+                let hovered = {tab with hover=Some TabBackground}
+                let plain = {hovered with displayInfo={hovered.displayInfo with activeIndicator="Off"}}
+                check (hovered.showCloseButton=plain.showCloseButton && tab.textSize=plain.textSize)
+                      "The side bar should not occupy the close button or title"
+                use marked = (hovered :> ISprite).image.bitmap
+                use normal = (plain :> ISprite).image.bitmap
+                check (marked.GetPixel(Dpi.scale 3,h/2)<>normal.GetPixel(Dpi.scale 3,h/2))
+                      "The side bar disappeared on hover"
             let floating = {full with appearance={full.appearance with tabStyle=FloatingTabs}; hover=Some(1,TabNew)}
             let add = floating.sprite.children.list |> List.pick(fun (_,child) ->
                 match child with :? AddButtonSprite as add -> Some add | _ -> None)
@@ -138,6 +314,36 @@ let main () =
                 for y in 0..ink.Height-1 do
                     check (glyph.GetPixel(ink.X+x,ink.Y+y)=glyph.GetPixel(ink.X+y,ink.Y+x))
                           "The two add glyph strokes have different weights"
+            // A row of tabs sits flat on the edge row of the window it is against and covers its
+            // border line: the strip's last row above a window, the first row under one, the second
+            // row over a title bar, the last row over a lower edge.
+            for dock,direction,first,last in [TabDockTop,TabUp,1,h-1; TabDockTop,TabDown,1,h-2; TabDockBottom,TabDown,0,h-2; TabDockBottom,TabUp,1,h-1] do
+                let row = {full with dock=dock; direction=direction; showAddButton=false}
+                use image = row.render.bitmap
+                let tab = row.tabBounds 1
+                let covered = [ for y in 0..image.Height-1 do if image.GetPixel(tab.X+tab.Width/2,y).A>=250uy then yield y ]
+                check (covered=[first..last]) (sprintf "A %A row drawn %A covered the strip rows %A, not %d to %d" dock direction covered first last)
+            // Over a window's lower edge a row stands on an edge that goes on, the taskbar or the
+            // desktop: its shadow's sides run on to the row's last row. Beside a junction with a
+            // window they fade into it.
+            check (TabShadow.flushOn TabDockBottom TabUp &&
+                   not ([TabDockTop,TabUp; TabDockTop,TabDown; TabDockBottom,TabDown; TabDockLeft,TabDown; TabDockRight,TabUp]
+                        |> List.exists(fun (dock,direction) -> TabShadow.flushOn dock direction)))
+                  "Only a row over a window's lower edge should run its shadow on to the edge"
+            let lowerRow = {full with dock=TabDockBottom; direction=TabUp; showAddButton=false}
+            use lowerImage = lowerRow.render.bitmap
+            let lowerMask = TabShadow.silhouette lowerImage
+            let reach = max 3 (Dpi.scale 15)
+            let lastRow = lowerImage.Height-1
+            let edge = [0..lowerImage.Width-1] |> List.find(fun x -> lowerMask.[lastRow*lowerImage.Width+x]>0uy)
+            // The shadow beside the row's left end, at the row's last and middle rows.
+            let sides flush =
+                use shadow = TabShadow.Renderer().Render(lowerImage.Width,lowerImage.Height,lowerMask,reach,TabUp,flush=flush)
+                int(shadow.GetPixel(reach+edge-3,reach+lastRow).A),int(shadow.GetPixel(reach+edge-3,reach+lastRow/2).A)
+            let flushLast,flushMid = sides true
+            let fadedLast,fadedMid = sides false
+            check (flushMid>0 && flushLast*10>=flushMid*9) "The sides of a shadow standing on an edge fade out before reaching it"
+            check (fadedMid>0 && fadedLast*2<fadedMid) "The sides of a shadow beside a window junction no longer fade into it"
             for style in [JoinedTabs;FolderTabs;FloatingTabs] do
                 for hover,capture in [Some(2,TabBackground),None;Some(1,TabNew),None;None,Some(1,TabNew)] do
                     let shown = {full with appearance={full.appearance with tabStyle=style}; hover=hover; captured=capture}
@@ -532,7 +738,7 @@ let main () =
     for h in [12;18;26] do
         use font = TabMetrics.font h FontStyle.Regular
         check (font.Height <= max h (SystemFonts.MenuFont.Height)) (sprintf "Text line does not fit a %dpx tab" h)
-        let info text : TabDisplayInfo = { tint=None; colorStyle="Stripe"; numberBadge=None; bgColor=None; text=text; icon=SystemIcons.Application; textFont=font; textBrush=Brushes.Black; splitTrail=None; isPinned=false; closeButton="ActiveAndHover" }
+        let info text : TabDisplayInfo = { tint=None; colorStyle="Stripe"; numberBadge=None; unread=false; bgColor=None; text=text; icon=SystemIcons.Application; textFont=font; textBrush=Brushes.Black; splitOwner=System.IntPtr.Zero; splitTrail=None; isPinned=false; activeIndicator="Off"; closeButton="ActiveAndHover" }
         let strip = { ts with appearance={ appearance with tabHeight=h }; size=Sz(420,h+1)
                               tabs=Map2(List2([1,info "Active tab"; 2,info "Another window"])) }
         for _,tab in strip.sprite.children.list do
@@ -544,7 +750,7 @@ let main () =
     // edge; a stripe leaves the bar as it was, so its icons need none.
     do
         let rims style =
-            let info : TabDisplayInfo = { tint=Some Color.Red; colorStyle=style; numberBadge=None; bgColor=None; text="Tab"; icon=SystemIcons.Application; textFont=SystemFonts.MenuFont; textBrush=Brushes.White; splitTrail=None; isPinned=false; closeButton="ActiveAndHover" }
+            let info : TabDisplayInfo = { tint=Some Color.Red; colorStyle=style; numberBadge=None; unread=false; bgColor=None; text="Tab"; icon=SystemIcons.Application; textFont=SystemFonts.MenuFont; textBrush=Brushes.White; splitOwner=System.IntPtr.Zero; splitTrail=None; isPinned=false; activeIndicator="Off"; closeButton="ActiveAndHover" }
             let strip = { ts with size=Sz(420,28); tabs=Map2(List2([1,info; 2,info])) }
             strip.sprite.children.list |> List.collect(fun (_,tab) ->
                 tab.children.list |> List.choose(fun (_,child) -> match child with :? IconSprite as icon -> Some icon.rim | _ -> None))
@@ -565,9 +771,111 @@ let main () =
         let handle = square.GetHicon()
         try
             use icon = Icon.FromHandle(handle)
-            let sprite : IconSprite = { icon=icon; size=Sz(16,16); opacity=1.0f; rim=true }
+            let sprite : IconSprite = { unreadColor=Color.Empty; glyphColor=Color.Empty; icon=icon; size=Sz(16,16); opacity=1.0f; rim=true }
             use edged = (sprite :> ISprite).image.bitmap
             let pad = sprite.padding
+            let a,b = Tab(IntPtr 1),Tab(IntPtr 2)
+            let guess state order direct number hint =
+                BadgeGuess.update state order (Set.ofList direct) number hint
+            let empty = BadgeGuess.initial
+            let arrival = guess empty [b;a] [] (Some 1) None
+            check (arrival.source=Some a) "The hidden tab should be the fallback"
+            let switched = guess arrival [a;b] [] (Some 1) (Some b)
+            check (switched.source=Some a) "Focus and late flashes must not move the mark"
+            let dots state = BadgeGuess.visible state [a;b] Set.empty
+            let visit state tab = BadgeGuess.activate state tab
+            check (dots (visit arrival b)=Set.singleton a) "Visiting another tab cleared a guess"
+            let seen = visit arrival a
+            check (seen.count=1 && (dots seen).IsEmpty) "Activation did not acknowledge just the guessed dot"
+            let reread = guess (guess seen [a;b] [] None None) [b;a] [] (Some 1) (Some b)
+            check ((dots reread).IsEmpty) "The same count returned after a missing read, tab switch or late flash"
+            check (dots (guess reread [a;b] [] (Some 2) None)=Set.singleton a) "A changed count stayed dismissed"
+            let cleared = guess reread [b;a] [] (Some 0) None
+            check (dots (guess cleared [b;a] [] (Some 1) None)=Set.singleton a) "Clearing and reusing a count suppressed a new arrival"
+            check (BadgeGuess.visible seen [a;b] (set [a;b])=set [a;b]) "Acknowledging a guess hid live window markers"
+            let verified = guess seen [b;a] [a] (Some 1) None
+            check (dots (visit verified a)=Set.singleton a) "Window evidence could not correct a dismissed estimate"
+            let notified = guess empty [a;b] [] (Some 1) (Some a)
+            check (dots (visit notified a)=Set.singleton a) "Visiting a confirmed sender cleared its dot"
+            let flashed = BadgeGuess.updateWithFlash empty [a;b] (Set.singleton b) (Some 1) None (Some a)
+            check (BadgeGuess.visible flashed [a;b] (Set.singleton b)=set [a;b] &&
+                   BadgeGuess.visible (visit flashed a) [a;b] (Set.singleton b)=Set.singleton b)
+                  "A flash alone confirmed the count or hid another tab's marker"
+            check ((guess switched [a;b] [] (Some 0) None).source=None) "Clear must remove the estimate"
+            check ((guess empty [a;b] [] (Some 0) (Some a)).source=None) "Flash alone should not create an unread dot"
+            check ((guess empty [b;a] [] (Some 2) (Some b)).source=Some b) "Evidence must beat tab position"
+            let corrected = guess arrival [a;b] [b] (Some 1) None
+            check (corrected.source=Some b) "An explicit marker must correct an estimate"
+            let reset = guess corrected [b;a] [] (Some 0) None
+            check ((guess reset [b;a] [] (Some 1) None).source=Some b) "Prefer the last confirmed source in this group"
+            check ((guess corrected [b;a] [a;b] (Some 1) None).source=None) "Multiple direct markers should suppress the estimate"
+            check ((guess corrected [a] [] (Some 2) None).source=None) "A departed member must not keep a mark"
+            let lost = [1..4] |> List.fold(fun state _ -> guess state [b;a] [] None None) arrival
+            check (lost.source=None) "A missing button should expire the estimate"
+            let first = guess empty [a;b] [] (Some 3) (Some a)
+            let during = BadgeGuess.visible first [a;b] (Set.singleton b)
+            check (during=set [a;b] && BadgeGuess.visible first [a;b] Set.empty=Set.singleton a)
+                  "A transient window marker stole the other tab's confirmed count"
+            let sampled = guess first [a;b] [b] (Some 3) None
+            let after = guess sampled [b;a] [] (Some 3) None
+            check (sampled.source=Some a && after.source=Some a && after.counts=first.counts)
+                  "A repeated taskbar read assigned the old count to a new window marker"
+            let both = guess first [a;b] [a;b] (Some 3) None
+            let remaining = guess both [b;a] [b] (Some 3) None
+            let clearedMarkers = guess remaining [b;a] [] (Some 3) None
+            check (both.source=None && remaining.source=Some a && clearedMarkers.source=Some a &&
+                   clearedMarkers.counts=first.counts)
+                  "Clearing overlapping window markers transferred an unchanged taskbar count"
+            check ((guess both [a;b] [b] (Some 7) None).source=Some b)
+                  "Restoring the old sender overrode a new count"
+            check (BadgeGuess.visible arrival [a;b] (Set.singleton b)=Set.singleton b)
+                  "An unconfirmed positional guess competed with the actual window marker"
+            check (BadgeGuess.fallbackMs=5000 &&
+                   ([0..6] |> List.filter BadgeGuess.refreshMembers)=[0;3;6])
+                  "Check silent overlays every five seconds but scan idle members only at startup and every fifteen seconds"
+            check (BadgeGuess.toastWindowMs true 5300L=5300 && BadgeGuess.toastWindowMs true 4200L=4200)
+                  "A silent notification early in the fallback interval lost its sender"
+            check (BadgeGuess.toastWindowMs false 5300L=3000 && BadgeGuess.toastWindowMs true 500L=3000 &&
+                   BadgeGuess.toastWindowMs true 600000L=7000)
+                  "A regular event or long sleep widened the notification query too far"
+            let second = guess first [a;b] [] (Some 7) (Some b)
+            let fallback = guess second [b;a] [] (Some 3) None
+            check (first.source=Some a && second.source=Some b && fallback.source=Some a) "Clearing the latest badge failed to restore the earlier sender"
+            check ((guess second [b;a] [] (Some 2) (Some a)).source=Some a) "A smaller incoming badge ignored its sender"
+            let overlap = guess (guess empty [a;b] [a] (Some 3) None) [a;b] [a] (Some 7) (Some b)
+            let held = guess overlap [b;a] [a] (Some 7) None
+            check (held.source=Some b && (guess held [b;a] [] (Some 7) None).source=Some b) "One direct marker suppressed another app's badge"
+            let gap = guess first [a;b] [] (BadgeGuess.parse "") None
+            check (gap.source=Some a && (guess gap [a;b] [] (Some 3) None).source=Some a) "A transient empty reading moved the dot"
+            for before,after in ["","3 unread";"3 unread","4 unread";"4 unread","";"7 unread","3 unread"] do
+                check (BadgeGuess.countChanged before after) "An overlay change did not wake the reader"
+            for before,after in ["","";"3 unread","3 unread";"3 unread","3 unread messages";"Ready","Attention requested"] do
+                check (not (BadgeGuess.countChanged before after)) "An unchanged count woke the reader"
+            let cleared = guess second [a;b] [] (Some 0) None
+            check (cleared.counts.IsEmpty && cleared.source=None) "A cleared button retained its overlay history"
+            let c = Tab(IntPtr 3)
+            check ((guess empty [a;b;c] [] (Some 3) None).source=None) "Multiple background tabs gave an arbitrary guess"
+            check ((guess empty [a;b;c] [] (Some 3) (Some c)).source=Some c) "A larger group lost the sender"
+            for raw,wanted in ["1 Unread Notification",Some 1;"7 条未读消息",Some 7;"0 unread",Some 0;"Attention requested",None;"Operation 45 percent complete",None;"",None] do
+                check (BadgeGuess.parse raw=wanted) "A non-badge was counted or a valid count was missed"
+            for status in ["1 Unread Notification";"12 unread messages";"7 条未读消息"] do
+                check (WindowUnread.hasCount status) "Window's unread status was missed"
+            for status in [null;"";"Unread";"0 unread";"Attention requested";"Version 7";"I have 1 unread notification"] do
+                check (not(WindowUnread.hasCount status)) "Unrelated text was mistaken for an unread status"
+            for title in ["[3 unread] A"; "(7 UNREAD NOTIFICATIONS) B"; "[1 条未读消息] A"] do
+                check (TabUnread.prefixLength title>0) "An explicit unread count was missed"
+            for title in ["(7) A"; "[0 unread] A"; "B"; "A [1 unread]"; "[3 unread) B"] do
+                check (TabUnread.prefixLength title=0) "An ordinary title was mistaken for an unread count"
+            let sample (image:Bitmap) = image.GetPixel(pad+12,pad+3).ToArgb()
+            let inactive = spriteOf ts 2
+            for background,blue in [Color.Black,0x0A84FF;Color.White,0x007AFF] do
+                let tab = { inactive with displayInfo={inactive.displayInfo with icon=icon; unread=true; bgColor=Some background} }
+                let notified = (tab :> ISprite).children.list |> List.pick(fun (_,child) ->
+                    match child with :? IconSprite as logo -> Some { logo with size=sprite.size; rim=true } | _ -> None)
+                use marked = (notified :> ISprite).image.bitmap
+                let expected = if System.Windows.Forms.SystemInformation.HighContrast then SystemColors.Highlight else Color.FromRGB blue
+                check (sample marked=expected.ToArgb() && sample edged<>expected.ToArgb()) "Unread dot colour did not follow the tab background"
+                check (marked.Size=edged.Size) "Unread dots must preserve icon placement"
             check (pad>0 && edged.Width=16+2*pad) "An edged icon has no room for its edge"
             for x,y in [pad-1,8+pad;pad+16,8+pad;8+pad,pad-1;8+pad,pad+16] do
                 check (edged.GetPixel(x,y).A>100uy) (sprintf "An icon filling its square lost its edge at %d,%d" x y)
@@ -651,6 +959,10 @@ let main () =
         check (barRight<=300 || barLeft>=500) (sprintf "A centred tab stayed under the app's bar: %d-%d" barLeft barRight)
         check (span { wide 1 with blocked=[(0.0,100.0)] } = span (wide 1)) "A tab moved for a bar that did not cover it"
         check (span { wide 2 with blocked=[(300.0,500.0)] } = (plainLeft,plainRight)) "Tabs too wide for either side of a bar left their alignment"
+        let bottomAdd = { wide 1 with dock=TabDockBottom; direction=TabUp; alignment=TabLeft; showAddButton=true }
+        let _,addRect = bottomAdd.buttonPlacement.Value
+        check ({ bottomAdd with blocked=[float addRect.Left, float addRect.Right] }.buttonPlacement = None)
+              "A bottom row put its add button over an app's own bar"
     // Folder and floating styles: the inactive tabs are the bar, the active tab a shape raised on it.
     // Three 140px tabs, the middle one active, each 27px tall from y=1.
     do
@@ -669,10 +981,11 @@ let main () =
                 check (right-left>=636 && [left..right-1] |> List.forall(fun x -> bitmap.GetPixel(x,14).A=255uy))
                     (sprintf "A column between %A tabs facing %A is left uncovered" style direction)
         // The active floating tab sits in the middle of the strip, as much bar above it as below,
-        // with no half-covered row at its edges, facing either way.
+        // with no half-covered row at its edges, along either horizontal edge and facing either way.
         let heights =
-            [ for direction in [TabUp;TabDown] ->
-                let floating = { strip FloatingTabs with size=Sz(420,28); direction=direction }
+            [ for dock in [TabDockTop;TabDockBottom] do
+                for direction in [TabUp;TabDown] ->
+                let floating = { strip FloatingTabs with size=Sz(420,28); dock=dock; direction=direction }
                 use bitmap = floating.render.bitmap
                 let location,tab = floating.tabSprites.list |> List.find(fun (_,tab) -> tab.id=2)
                 let fill = appearance.tabActiveBgColor.ToArgb()
@@ -684,38 +997,39 @@ let main () =
                     [location.x+tab.size.width/2..location.x+tab.size.width-1]
                     |> List.tryFind(fun x -> column x |> List.forall(fun pixel -> isFill pixel || isBar pixel) && column x |> List.exists isFill)
                 match x with
-                | None -> failwithf "No plain column in the active floating tab facing %A" direction
+                | None -> failwithf "No plain column in the active floating tab on %A facing %A" dock direction
                 | Some x ->
                     let pixels = column x
                     let above = pixels |> List.takeWhile isBar |> List.length
                     let below = pixels |> List.rev |> List.takeWhile isBar |> List.length
-                    check (above=below) (sprintf "The floating tab facing %A is off the middle: %d rows above, %d below" direction above below)
+                    check (above=below) (sprintf "The floating tab on %A facing %A is off the middle: %d rows above, %d below" dock direction above below)
                     // No more bar above and below the shape than a third of the gap at its sides, so
                     // the icon and title have room in it.
                     let shape = bitmap.Height-above-below
                     let most = (Dpi.scale 6+1)/3
                     check (shape >= tab.size.height-1-2*most)
-                        (sprintf "The floating tab facing %A leaves more than %dpx of bar above and below: %d of %d rows" direction most shape tab.size.height)
+                        (sprintf "The floating tab on %A facing %A leaves more than %dpx of bar above and below: %d of %d rows" dock direction most shape tab.size.height)
                     shape ]
-        check (List.distinct heights |> List.length=1) (sprintf "The floating tab is not the same height facing up and down: %A" heights)
-        // A raised folder tab's edge over the bar is crisp, as much bar showing facing either way,
-        // and at an end of the strip as much bar beside it at the left end as at the right.
+        check (List.distinct heights |> List.length=1) (sprintf "The floating tab is not the same height across edges and directions: %A" heights)
+        // A raised folder tab's edge over the bar is crisp, as much bar showing along either edge and
+        // facing either way, and at an end of the strip as much bar beside it at the left end as at the right.
         let isBar (pixel:Color) = pixel.A=0uy || pixel.ToArgb()=appearance.tabNormalBgColor.ToArgb()
         let isFill (pixel:Color) = pixel.ToArgb()=appearance.tabActiveBgColor.ToArgb()
         let showing =
-            [ for direction in [TabUp;TabDown] ->
-                let folders = { strip FolderTabs with size=Sz(420,28); direction=direction }
+            [ for dock in [TabDockTop;TabDockBottom] do
+                for direction in [TabUp;TabDown] ->
+                let folders = { strip FolderTabs with size=Sz(420,28); dock=dock; direction=direction }
                 use bitmap = folders.render.bitmap
                 let location,tab = folders.tabSprites.list |> List.find(fun (_,tab) -> tab.id=2)
                 let column x = [ for y in 0..bitmap.Height-1 -> bitmap.GetPixel(x,y) ]
                 let plain x = column x |> List.forall(fun pixel -> isFill pixel || isBar pixel) && column x |> List.exists isFill
                 match [location.x+tab.size.width/2..location.x+tab.size.width-1] |> List.tryFind plain with
-                | None -> failwithf "The raised folder tab facing %A has a half-covered edge" direction
+                | None -> failwithf "The raised folder tab on %A facing %A has a half-covered edge" dock direction
                 | Some x ->
                     let pixels = column x
                     if direction=TabUp then pixels |> List.takeWhile isBar |> List.length
                     else pixels |> List.rev |> List.takeWhile isBar |> List.length ]
-        check (List.distinct showing |> List.length=1) (sprintf "A folder tab shows a different amount of bar facing up and down: %A" showing)
+        check (List.distinct showing |> List.length=1) (sprintf "A folder tab shows a different amount of bar across edges and directions: %A" showing)
         let beside front =
             let folders = { strip FolderTabs with size=Sz(420,28); zorder=List2(front :: ([1;2;3] |> List.filter((<>) front))) }
             use bitmap = folders.render.bitmap

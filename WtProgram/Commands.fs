@@ -30,6 +30,7 @@ and QuestionKind =
 and CommandChoice = { label:string; detail:string; swatch:Drawing.Color option
                       /// Windows whose icons go before the name, side by side, as in the window search.
                       windows:IntPtr list
+                      templateTargets:GroupTemplateItem list
                       run:unit -> CommandOutcome
                       preview:(unit -> unit) option; undo:(unit -> unit) option
                       /// Run with the palette out of the way, as one that may put up a box of its own
@@ -71,6 +72,8 @@ type Command = {
     state:IntPtr -> bool option
     /// Only lists what to choose from when run, so the palette stays up for it.
     chooses:bool
+    /// Names of the choices it offers, so searching for a choice finds the command too.
+    choiceLabels:LocalizedText list
     run:IntPtr -> CommandOutcome }
 
 /// What a setting's row in the palette does, which its own shortcut does too: its values listed
@@ -78,7 +81,7 @@ type Command = {
 module SettingRows =
     /// A choice setting's values with what each is called, the alignment's after the tabs' side.
     let choiceLabels (item:SettingDefinition) =
-        if item.id="tab-alignment" then SettingsCatalog.alignmentLabels (Services.settings.getValue "tabPosition" :?> string<>"Horizontal")
+        if item.id="tab-alignment" then SettingsCatalog.alignmentLabels (SettingsCatalog.tabPositionIsColumn (Services.settings.getValue "tabPosition" :?> string))
         else SettingsCatalog.choiceLabels item.id
     let choiceOptions (item:SettingDefinition) (values:string list) =
         List.zip values (choiceLabels item |> List.map tr)
@@ -125,7 +128,7 @@ module SettingRows =
         let undo = Some(fun () -> Services.settings.updateAppearance(fun _ -> s))
         let entry label chosen (color:Drawing.Color) change =
             let apply () = Services.settings.updateAppearance change
-            { label=label; detail=(if chosen then "✓" else ""); swatch=Some(ThemePresets.previewColor dark color); windows=[]
+            { label=label; detail=(if chosen then "✓" else ""); swatch=Some(ThemePresets.previewColor dark color); templateTargets=[]; windows=[]
               run=(fun () -> apply(); Done); preview=Some apply; undo=undo; concealed=true }
         [ for index in 0..ThemePresets.names.Length-1 do
             yield entry (PaletteEditing.presetLabel dark s index) (now=Some index) (PaletteEditing.presetPalette dark s index).tabNormalBgColor
@@ -192,13 +195,13 @@ module SettingRows =
             let now = numberKeysNow()
             let options = numberKeyOptions()
             Choose [ for index,(label,apply) in List.indexed options ->
-                       { label=tr label; detail=(if index=now then "✓" else ""); swatch=None; windows=[]
+                       { label=tr label; detail=(if index=now then "✓" else ""); swatch=None; templateTargets=[]; windows=[]
                          run=(fun () -> apply(); Done); preview=Some apply; undo=Some(snd options.[now]); concealed=true } ]
         // Its values to pick from, the one it has now ticked.
         | Choice(key,values,_) ->
             let current = Services.settings.getValue key :?> string
             Choose [ for value,label in choiceOptions item values ->
-                       { label=label; detail=(if value=current then "✓" else ""); swatch=None; windows=[]
+                       { label=label; detail=(if value=current then "✓" else ""); swatch=None; templateTargets=[]; windows=[]
                          run=(fun () -> Services.settings.setValue(key,box value); Done)
                          // Shown as the choice moves, but for the language, which builds the app's text again.
                          preview=(if key="language" then None else Some(fun () -> Services.settings.setValue(key,box value)))
@@ -235,14 +238,17 @@ module Commands =
         let item = SettingsCatalog.find id
         { id=id; text=item.text; category=category; scope=categoryScope category
           shortcut=(match item.binding with Shortcut(key,_) -> Some key | _ -> None)
-          listed=true; enabled=enabled; current=(fun _ -> ""); state=(fun _ -> None); chooses=false; run=finished action }
+          listed=true; enabled=enabled; current=(fun _ -> ""); state=(fun _ -> None); chooses=false; choiceLabels=[]; run=finished action }
     /// A command of its own, its shortcut kept under its id; unbound until the user picks a key.
     let private plain id text category enabled action =
-        { id=id; text=text; category=category; scope=categoryScope category; shortcut=Some id; listed=true; enabled=enabled; current=(fun _ -> ""); state=(fun _ -> None); chooses=false; run=finished action }
+        { id=id; text=text; category=category; scope=categoryScope category; shortcut=Some id; listed=true; enabled=enabled; current=(fun _ -> ""); state=(fun _ -> None); chooses=false; choiceLabels=[]; run=finished action }
     /// A command that leaves a choice: what it offers for the window, each doing its part.
     let private choosing id text category enabled (options:IntPtr -> CommandChoice list) =
-        { id=id; text=text; category=category; scope=categoryScope category; shortcut=Some id; listed=true; enabled=enabled; current=(fun _ -> ""); state=(fun _ -> None); chooses=true; run=fun hwnd -> Choose(options hwnd) }
-    let private choice label detail action = { label=label; detail=detail; swatch=None; windows=[]; run=(fun () -> action(); Done); preview=None; undo=None; concealed=true }
+        { id=id; text=text; category=category; scope=categoryScope category; shortcut=Some id; listed=true; enabled=enabled; current=(fun _ -> ""); state=(fun _ -> None); chooses=true; choiceLabels=[]; run=fun hwnd -> Choose(options hwnd) }
+    let private choice label detail action = { label=label; detail=detail; swatch=None; templateTargets=[]; windows=[]; run=(fun () -> action(); Done); preview=None; undo=None; concealed=true }
+    let private templateChoice template action =
+        let names,targets = GroupTemplates.summary template
+        { choice template.name names action with templateTargets=targets }
     /// What an edge or corner can be set to from the palette, and how an action is said: filled
     /// in once the commands are all known, as the list offers them.
     let private triggerTargets : (unit -> (string * GestureAction) list) ref = ref (fun () -> [])
@@ -309,7 +315,7 @@ module Commands =
                 { choice (tr text) (if tr text=ticked then "✓" else "") (apply value)
                     with preview=before |> Option.map(fun _ -> apply value); undo=before |> Option.map apply } ]
         current,options
-    let private positions = [Strings.TabMenu.top,TabDockTop; Strings.Common.left,TabDockLeft; Strings.Common.right,TabDockRight]
+    let private positions = [Strings.TabMenu.top,TabDockTop; Strings.TabMenu.bottom,TabDockBottom; Strings.Common.left,TabDockLeft; Strings.Common.right,TabDockRight]
     let private alignments = [Strings.Common.left,TabLeft; Strings.Common.center,TabCenter; Strings.Common.right,TabRight]
     let private autoHides = [Strings.Common.never,"Never"; Strings.Common.whenMaximized,"Maximized"; Strings.Common.always,"Always"]
     let private positionChoice = groupChoice positions (fun shown -> Some shown.dock) SetTabDock
@@ -459,8 +465,6 @@ module Commands =
     /// the one in front first, then the title of the window in front and the other tabs' titles in
     /// strip order, so groups whose front windows share a title can be told apart and found by any
     /// of their tabs; a named group's name first.
-    /// The most app icons a group's row shows; its titles still name every tab.
-    let private maxGroupIcons = 6
     let private groupRows (groups:IGroup list) =
         let zorders = OS().windowZorders
         let depth hwnd = zorders.tryFind(hwnd).def(Int32.MaxValue)
@@ -480,8 +484,8 @@ module Commands =
             let titles = ordered |> List.map tabName |> List.filter(fun text -> not (String.IsNullOrWhiteSpace text))
             let label = Option.toList name @ titles |> String.concat " · "
             // One window of each app; windows whose app is unknown each stand for themselves.
-            let apps = ordered |> List.distinctBy(fun hwnd -> match AppIdentity.key (processPath hwnd) with "" -> string hwnd | key -> key)
-            group,{ choice label (tr (Strings.TabSearch.windows windows.Length)) ignore with windows=List.truncate maxGroupIcons apps })
+            let apps = MenuImages.groupApps ordered
+            group,{ choice label (tr (Strings.TabSearch.windows windows.Length)) ignore with windows=apps })
     /// The saved workspaces as last written, each with how many windows it holds.
     let private workspaces() =
         let model = WorkspaceModel()
@@ -522,15 +526,16 @@ module Commands =
               let current = Services.settings.getValue key :?> bool
               Services.settings.setValue(key,box (not current)))
           with listed=false }
-    let private iconChoices hwnd title restore current apply =
+    let private iconChoices hwnd title restore current apply applyEmoji tabs =
         let pick (path,label) = choice label (if current=Some path then tr Strings.TabMenu.currentIcon else "") (fun () -> apply (Some path))
         let section label entries = { choice (tr label) "" ignore with concealed=false; run=fun () -> Choose(List.map pick entries) }
         [ section Strings.TabMenu.systemTabIcons (TabIconChoices.windows |> List.map(fun (path,label) -> path,tr label))
-          section Strings.TabMenu.commonTabIcons (TabIconChoices.common |> List.map(fun (path,label,_,_) -> path,tr label))
           let applications = TabIconChoices.applications()
           if not applications.IsEmpty then section Strings.TabMenu.appTabIcons applications
           let recent = TabIconChoices.recent Services.settings.root |> List.filter IO.File.Exists |> List.map(fun path -> path,IO.Path.GetFileName path)
           if not recent.IsEmpty then section Strings.TabMenu.recentTabIcons recent
+          choice (tr Strings.TabMenu.chooseEmoji) "" (fun () ->
+              TabIconPicker.chooseEmoji {new System.Windows.Forms.IWin32Window with member _.Handle=hwnd} applyEmoji tabs)
           choice (tr Strings.TabMenu.chooseTabIconFile) "" (fun () ->
               TabIconPicker.chooseFor title {new System.Windows.Forms.IWin32Window with member _.Handle=hwnd}
                   apply)
@@ -602,8 +607,14 @@ module Commands =
                   yield choice (tr Strings.Settings.rememberGroupColor) (if (Services.program.getGroupColor hwnd).IsSome then "✓" else "") (fun () -> rememberGroupColor hwnd)
               yield choice (tr Strings.Settings.clearTabColor) "" (fun () -> clearTabColor hwnd) ])
         choosing "tab-icon" Strings.Commands.tabIcon TabCommands hasGroup (fun hwnd ->
+            let target = groupOf hwnd
+            let tabs =
+                match target with
+                | Some (:? GroupInfo as info) -> Some info.group.zorder
+                | _ -> None
             iconChoices hwnd Strings.TabMenu.tabIcon Strings.TabMenu.restoreTabIcon (Services.program.getTabIcon hwnd)
-                (fun path -> onTab (fun g hwnd -> g.run(SetTabIcon(hwnd,path))) hwnd))
+                (fun path -> onTab (fun g hwnd -> g.run(SetTabIcon(hwnd,path))) hwnd)
+                (fun path -> target |> Option.iter(fun group -> group.run(SetActiveTabIcon path))) tabs)
         plain "change-tab-icon" Strings.Commands.changeTabIcon TabCommands hasGroup (onTab(fun group hwnd ->
             TabIconPicker.choose {new System.Windows.Forms.IWin32Window with member _.Handle=hwnd}
                 (fun path -> group.run(SetTabIcon(hwnd,path)))))
@@ -658,7 +669,9 @@ module Commands =
                   | Some(:? GroupInfo as target) when live target ->
                       for source,other in appWindowsElsewhere hwnd do
                           match source with
-                          | :? GroupInfo as source when live source -> target.addAfterDetaching(source,other)
+                          | :? GroupInfo as source when live source ->
+                              target.group.isManual <- true
+                              target.addAfterDetaching(source,other)
                           | _ -> ()
                   | _ -> ())
         // The group editor: the group in front as a picture to rearrange, applied when saved.
@@ -675,7 +688,9 @@ module Commands =
                 |> List.map(fun (target,choice) ->
                     { choice with run=fun () ->
                                     match target,source with
-                                    | (:? GroupInfo as target),(:? GroupInfo as source) when live target && live source -> target.addAfterDetaching(source,hwnd)
+                                    | (:? GroupInfo as target),(:? GroupInfo as source) when live target && live source ->
+                                        target.group.isManual <- true
+                                        target.addAfterDetaching(source,hwnd)
                                     | _ -> ()
                                     Done })
             | None -> [])
@@ -697,7 +712,7 @@ module Commands =
                         | Some shown,_ -> Some shown.iconOnly
                         | None,Some layout -> Some layout.iconOnly
                         | None,None -> Some(Services.settings.getValue("showIconsOnly") :?> bool) }
-        { choosing "group-tab-position" Strings.Commands.groupTabPosition GroupCommands hasGroup (snd positionChoice) with current=fst positionChoice }
+        { choosing "group-tab-position" Strings.Commands.groupTabPosition GroupCommands hasGroup (snd positionChoice) with current=fst positionChoice; choiceLabels=List.map fst positions }
         { plain "group-always-on-top" Strings.Commands.groupTopmost GroupCommands WinUserApi.IsWindow (fun hwnd ->
               match groupOf hwnd with
               | Some g -> g.run ToggleGroupTopmost; readAgain g
@@ -736,8 +751,8 @@ module Commands =
             (fun shown -> shown.keepWindowSizes)
         windowBehavior "group-inactive-off-screen" Strings.Commands.inactiveOffScreen ToggleInactiveOffScreen
             (fun shown -> shown.transparentMode)
-        { choosing "group-tab-alignment" Strings.Commands.groupTabAlignment GroupCommands hasGroup (snd alignmentChoice) with current=fst alignmentChoice }
-        { choosing "group-auto-hide" Strings.Commands.groupAutoHide GroupCommands hasGroup (snd autoHideChoice) with current=fst autoHideChoice }
+        { choosing "group-tab-alignment" Strings.Commands.groupTabAlignment GroupCommands hasGroup (snd alignmentChoice) with current=fst alignmentChoice; choiceLabels=SettingsCatalog.alignmentLabels false @ SettingsCatalog.alignmentLabels true }
+        { choosing "group-auto-hide" Strings.Commands.groupAutoHide GroupCommands hasGroup (snd autoHideChoice) with current=fst autoHideChoice; choiceLabels=List.map fst autoHides }
         { plain "combine-group-taskbar-icons" Strings.Commands.combineGroupIcons GroupCommands hasGroup (onGroup(fun g ->
               match g with
               // From the group's thread, as its tab menu does: a group just rebuilt has no strip yet.
@@ -749,14 +764,15 @@ module Commands =
           with state=fun hwnd -> if hasGroup hwnd then Some(combinesIcons hwnd) else None }
         // Only a group with combined icons has a taskbar button of its own to change.
         choosing "change-group-icon" Strings.Commands.changeGroupIcon GroupCommands combinesIcons (fun hwnd ->
+            let apply path = Services.program.setGroupIcon(hwnd,path)
             iconChoices hwnd Strings.TabMenu.taskbarIcon Strings.TabMenu.restoreTaskbarIcon (Services.program.groupIcon hwnd)
-                (fun path -> Services.program.setGroupIcon(hwnd,path)))
+                apply apply None)
         plain "restore-group-icon" Strings.Commands.restoreGroupIcon GroupCommands combinesIcons (fun hwnd -> Services.program.setGroupIcon(hwnd,None))
         // The app's own switches: each shows whether it is on for the app in front, with or
         // without tabs, so their keys are held everywhere.
         { plain "tabs-for-app" Strings.Commands.tabsForApp GroupCommands hasApp (fun hwnd ->
               let path = processPath hwnd
-              Services.filter.setIsTabbingEnabledForProcess path (not (Services.filter.getIsTabbingEnabledForProcess path)))
+              AppTabbing.setEnabled [path] (not (Services.filter.getIsTabbingEnabledForProcess path)))
           with scope=Everywhere; state=appState (fun path -> Services.filter.getIsTabbingEnabledForProcess path) }
         { plain "auto-group-app" Strings.Commands.autoGroupApp GroupCommands (fun hwnd -> hasApp hwnd && (Services.program.autoGroupingForApp (processPath hwnd)).editable) (fun hwnd ->
               let path = processPath hwnd
@@ -790,6 +806,18 @@ module Commands =
         fromCatalog "split-turn" SplitCommands hasSplit (onGroup(fun g -> g.executeSplit(ToggleAxis None)))
         fromCatalog "split-close-pane" SplitCommands hasSplit (onGroup(fun g -> g.executeSplit(ClosePane None)))
         fromCatalog "split-end" SplitCommands hasSplit (onGroup(fun g -> g.executeSplit(EndSplit None)))
+        plain "save-group-template" (Strings.GroupTemplates.text Strings.GroupTemplates.save) GroupCommands hasGroup (fun hwnd -> Services.program.saveGroupTemplate hwnd)
+        choosing "new-group-from-template" (Strings.GroupTemplates.text Strings.GroupTemplates.openGroup) AppCommands always (fun _ ->
+            GroupTemplates.list() |> List.map(fun template ->
+                templateChoice template (fun () -> Services.program.openGroupTemplate template.id)))
+        choosing "manage-group-templates" (Strings.GroupTemplates.text Strings.GroupTemplates.manage) AppCommands always (fun _ ->
+            GroupTemplates.list() |> List.map(fun template ->
+                { templateChoice template ignore with
+                    concealed=false
+                    run=fun () -> Choose [
+                        choice (tr Strings.GroupTemplates.edit) "" (fun () -> Services.program.editGroupTemplate template.id)
+                        choice (tr Strings.GroupTemplates.openGroup) "" (fun () -> Services.program.openGroupTemplate template.id)
+                        choice (tr Strings.GroupTemplates.delete) "" (fun () -> GroupTemplates.delete template.id) ] }))
         fromCatalog "save-workspace" WorkspaceCommands always (fun _ -> Services.program.saveWorkspace())
         fromCatalog "restore-workspace" WorkspaceCommands always (fun _ -> Services.program.restoreWorkspace())
         choosing "restore-workspace-named" Strings.Commands.restoreWorkspaceNamed WorkspaceCommands anyWorkspace (fun _ ->

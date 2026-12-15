@@ -15,6 +15,7 @@ and TabInfo = {
     isRenamed: bool
     /// The splits above this tab's pane, root first, with the side taken at each: the button on
     /// the seam between two pane tabs shows the split that parts them; the text itself stays clean.
+    splitOwner: System.IntPtr
     splitTrail: (SplitAxis * Side) list option
     /// Kept at the front of the strip, with a pin where its close button would be.
     isPinned: bool
@@ -33,6 +34,8 @@ and TabDragInfo = {
     tabAlignment: TabAlignment
     /// From a column at the side: the column the dropped window has its tab in, beside it.
     column: DragColumn option
+    /// From a row under the window: the dropped window lands above its tab, as its row lies under it.
+    below: bool
     } with
     /// Where a lone tab sits over a window of this width.
     member this.shiftFor(windowWidth:int) =
@@ -104,6 +107,14 @@ module WindowFlag =
         if value then WinUserApi.SetProp(hwnd,key,IntPtr(1)) |> ignore
         else WinUserApi.RemoveProp(hwnd,key) |> ignore
 
+/// A restored ungrouped window stays out of discovery until explicitly added to a group.
+module WorkspaceUngrouped =
+    let private key = "WindowTabs.WorkspaceUngrouped"
+    let contains hwnd = WindowFlag.get key hwnd
+    let mark hwnd =
+        if not (WinUserApi.SetProp(hwnd,key,IntPtr(1))) then raise (System.ComponentModel.Win32Exception())
+    let clear hwnd = WindowFlag.set key hwnd false
+
 /// Pinned tabs, kept on the window itself as its tab layout is: one stays pinned in whatever
 /// group its window moves to, and once WindowTabs starts again; it goes with the window.
 module PinnedTabs =
@@ -153,16 +164,22 @@ and TabAppearanceInfo = {
 /// Pack only the carried tabs, wrapping at the screen edge. The pointer keeps its
 /// place within the grabbed tab even when earlier tabs join it in the picture.
 module DragTabs =
-    /// Centre the grabbed tab over its window preview.
-    let withPreview cornerRadius (limit:Sz) (tab:Img) (preview:Img) =
+    /// Where the grabbed tab lies in its picture: over the window preview, or under it for a row
+    /// that is under its window, so the window is drawn on the side it will land.
+    let tabAt below (tab:Img) (picture:Img) =
+        Pt((picture.width-tab.width)/2,if below then picture.height-tab.height else 0)
+
+    /// Centre the grabbed tab over its window preview, or under it for a row under its window.
+    let withPreview below cornerRadius (limit:Sz) (tab:Img) (preview:Img) =
         let width = max tab.width limit.width
         let ratio = min (float width / float preview.width) (float limit.height / float preview.height)
         let w,h = max 1 (int(float preview.width*ratio)),max 1 (int(float preview.height*ratio))
         let image = Img(Sz(width,tab.height+h))
         try
             use g = image.graphics
-            g.DrawImageUnscaled(tab.bitmap,(width-tab.width)/2,0)
-            let bounds = Rectangle((width-w)/2,tab.height,w,h)
+            let at = tabAt below tab image
+            g.DrawImageUnscaled(tab.bitmap,at.x,at.y)
+            let bounds = Rectangle((width-w)/2,(if below then 0 else tab.height),w,h)
             use scaled = new Bitmap(w,h)
             do
                 use previewGraphics = Graphics.FromImage(scaled)

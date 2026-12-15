@@ -159,11 +159,15 @@ module SettingsCaret =
     extern bool private GetCaretPos(POINT& point)
     [<System.Runtime.InteropServices.DllImport("user32.dll")>]
     extern bool private SetCaretPos(int x, int y)
-    let restart (text:TextBoxBase) =
+    let position (text:TextBoxBase) =
         let mutable point = POINT()
-        if text.Focused && text.IsHandleCreated && GetCaretPos(&point) then
+        if text.Focused && text.IsHandleCreated && GetCaretPos(&point) then Some point else None
+    let restart text =
+        match position text with
+        | Some point ->
             SetCaretPos(point.X+1,point.Y) |> ignore
             SetCaretPos(point.X,point.Y) |> ignore
+        | None -> ()
 
 type SettingsInputFrame() as this =
     inherit Panel()
@@ -238,8 +242,9 @@ type SettingsTextInput(editor:Control) as this =
         editor.HandleCreated.Add(fun _ -> this.PerformLayout())
         this.Layout.Add(fun _ ->
             editor.SetBounds(Dpi.scale 12+this.LeadingSpace,max 0 ((this.Height-editor.Height)/2),
-                             max 1 (this.Width-Dpi.scale 24-this.LeadingSpace),editor.Height))
+                             max 1 (this.Width-Dpi.scale 24-this.LeadingSpace-this.TrailingSpace),editor.Height))
     member val LeadingSpace = 0 with get,set
+    member val TrailingSpace = 0 with get,set
     /// A press on the frame round the text lands in the text, as on a native box's own margin:
     /// it takes the focus, the caret goes to the nearest place and shows at once, and a drag
     /// selects from there. Missed, the press left the caret mid-blink, hidden for a moment.

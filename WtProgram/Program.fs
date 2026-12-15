@@ -46,6 +46,28 @@ module GroupLookup =
             |> List.sortByDescending snd
             |> List.tryHead |> Option.map fst
 
+/// The winning source determines both the destination and the metadata of a new group.
+/// A saved token or rule without a live target still wins and starts its own group.
+module GroupingPolicy =
+    type Source = Dropped | Requested | Restored of int | Rule of string | Automatic | Independent
+
+    let choose dropped requested restored rule automatic =
+        if dropped then Dropped,None else
+        match requested() with
+        | Some group -> Requested,Some group
+        | None ->
+            match restored() with
+            | Some(token,group) -> Restored token,group
+            | None ->
+                match rule() with
+                | Some(id,group) -> Rule id,group
+                | None ->
+                    match automatic() with
+                    | Some group -> Automatic,group
+                    | None -> Independent,None
+
+    let mayRegroup manual exited retiring = not (manual || exited || retiring)
+
 module DiscoveryEvents =
     let isBrowserTearOff className hwnd capture moving =
         (className = "Chrome_WidgetWin_1" || className = "MozillaWindowClass") &&
@@ -59,8 +81,7 @@ module DiscoveryEvents =
         [WinEvent.EVENT_OBJECT_SHOW;WinEvent.EVENT_OBJECT_HIDE;WinEvent.EVENT_OBJECT_UNCLOAKED] @
         (if fullScreen then [WinEvent.EVENT_OBJECT_LOCATIONCHANGE] else [])
 
-type Program(lifetime:LifetimeScope, ?settings:Settings, ?groupingDesktopId:(IntPtr -> Guid option)) as this =
-    let groupingDesktopId = defaultArg groupingDesktopId VirtualDesktop.groupingDesktopId
+type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
     let version = AssemblyInfo.informationalVersion
     let isStandAlone = System.Diagnostics.Debugger.IsAttached 
 
@@ -168,6 +189,12 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?groupingDesktopId:(Int
     let groupedThisRun = HashSet<IntPtr>()
     /// Groups made by hand, kept after their windows close.
     let mutable remembered = settingsManager.rememberedGroups
+    // During restoration the first window of a multi-window strip also looks like a singleton.
+    // Count native tokens before deciding whether a matching rule may claim it.
+    let restartCounts = lazy (
+        os.windowsInZorder.list |> List.choose(fun window -> WindowGroupToken.read window.hwnd)
+        |> List.countBy id |> Map.ofList)
+    let rememberedToken token = remembered |> List.exists(fun saved -> saved.id=token)
     /// Groups saved with a trail of titles, cut back to their open windows once they are found.
     let mutable trailed = settingsManager.trailedRememberedGroups
     /// Titles two windows of a program had at once, newest first: neither recorded nor matched.
@@ -209,13 +236,8 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?groupingDesktopId:(Int
     let mutable sessionEnding = false
     /// What the command line that started this copy asked for, done once the first scan is over.
     let mutable startupRequest : CommandLineRequest option = None
-    /// Programs started together from the command line, each still owed a window: the windows
-    /// they open in the next while go into one group, made at the first.
-    let mutable launched : (string list ref * DateTime * GroupInfo option ref) list = []
-    /// New tab started the program: its first window in the next while goes into the group,
-    /// beside the tab it was asked from.
-    let mutable newTabs : (string * DateTime * GroupInfo * IntPtr) list = []
-    let newTabAnchors = Dictionary<IntPtr,IntPtr>()
+    let launches = lifetime.Own(new WindowLaunchTracker(isManual=(fun group -> this.isHandMade group)))
+    let groupTemplates = lifetime.Own(new GroupTemplateLauncher(launches))
     /// Automatic groups of one app that have come to share a desktop are looked for at most once a second.
     let mergeSoon = lifetime.Own(new CoalescedAction(1000, fun () -> this.mergeAutoGroups()))
     let mutable recordingShortcut = false
@@ -241,6 +263,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?groupingDesktopId:(Int
                 else refreshQueue.RequestWindow hwnd))) |> ignore
         lifetime.Own(VirtualDesktop.mergingReady.Subscribe(fun _ ->
             invoker.asyncInvoke(fun () -> mergeSoon.Request()))) |> ignore
+        Services.registerLocal launches
         Desktop(this :> IDesktopNotification, Services.settings, invoker :> IDispatcher).ignore
         lifetime.Own({new IDisposable with
             member _.Dispose() = taskSwitchCell.value.iter(fun switcher -> (switcher :> IDisposable).Dispose())}) |> ignore
@@ -320,44 +343,25 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?groupingDesktopId:(Int
     member this.isAppWindowStyle(window:Window) =
         Services.filter.isAppWindowStyle(window.hwnd)
 
-    member this.tryDropped(window:Window) =
-        if isDroppedAndAwaitingGrouping.value.contains(window.hwnd) then Some(None) else None
-
-    /// Only for a tab: the hotkey does nothing over the desktop, the taskbar or an untabbed window.
-    /// The new window is grouped like any other, so auto-grouping decides where it goes.
+    /// An explicit new tab goes back to its source group before passive placement.
     member this.openNewTab(hwnd:IntPtr) =
         match this.desktop.groups.tryFind(fun group -> group.windows.contains((=)hwnd)) with
         | Some(:? GroupInfo as group) ->
             let path = os.windowFromHwnd(hwnd).pid.processPath
-            newTabs <- (path,DateTime.UtcNow,group,hwnd)::newTabs
-            WorkspaceLaunch.start [path] (fun failures -> for name,reason in failures do Notice.error name reason)
+            launches.NewTab(group,hwnd,path)
         | _ -> ()
 
-    member this.tryNewTab(window:Window) =
-        if newTabs.IsEmpty then None
-        else
-            let now = DateTime.UtcNow
-            newTabs <- newTabs |> List.filter(fun (_,since,group,_) ->
-                now-since<TimeSpan.FromSeconds 20.0 && not group.isExited && not group.isRetiring)
-            let path = window.pid.processPath
-            match newTabs |> List.tryFindBack(fun (each,_,_,_) -> AppIdentity.same each path) with
-            | Some((_,_,group,anchor) as entry) ->
-                newTabs <- newTabs |> List.filter(fun other -> not (obj.ReferenceEquals(other,entry)))
-                newTabAnchors.[window.hwnd] <- anchor
-                Some(Some(group :> IGroup))
-            | None -> None
-
-    member this.tryAutoGroup firstPlacement (window:Window) =
+    member this.tryAutoGroup(window:Window) =
         if ((this :> IProgram).autoGroupingForApp(window.pid.processPath)).effective then
             let hwndZorders = this.hwndZorders()
             let groups = this.desktop.groups
             let groups = groups.where(fun g ->
                 g.windows.count > 0 && not(g.windows.contains((=)window.hwnd)) &&
-                (g :?> GroupInfo).ruleGroupId.IsNone && not (g :?> GroupInfo).isRetiring &&
+                (g :?> GroupInfo).ruleGroupId.IsNone && not (g :?> GroupInfo).isRetiring && not (g :?> GroupInfo).isExited &&
                 not (g :?> GroupInfo).awaitsGroupingDesktop)
             let groups = groups.sortBy(fun g -> g.windows.map(fun hwnd -> hwndZorders.tryFind(hwnd).def(Int32.MaxValue)).minBy(id))
             let processPath hwnd = os.windowFromHwnd(hwnd).pid.processPath
-            Some(AutoGroup.pick firstPlacement (fun (g:IGroup) -> g.windows) (fun g -> this.isHandMade(g :?> GroupInfo)) processPath groupingDesktopId groups window.hwnd)
+            Some(AutoGroup.pick (fun (g:IGroup) -> g.windows) (fun g -> this.isHandMade(g :?> GroupInfo)) processPath VirtualDesktop.groupingDesktopId groups window.hwnd)
         else None
 
     /// A window that was in a group before WindowTabs restarted goes back to it, ahead of rules
@@ -536,12 +540,12 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?groupingDesktopId:(Int
 
     /// A window joins a group on another virtual desktop only if neither desktop is known.
     member private this.sameDesktop (group:GroupInfo) (hwnd:IntPtr) =
-        match groupingDesktopId hwnd with
+        match VirtualDesktop.groupingDesktopId hwnd with
         | None -> true
         | Some desktop ->
             (group :> IGroup).windows.isEmpty ||
             (group :> IGroup).windows.any(fun other ->
-                match groupingDesktopId other with
+                match VirtualDesktop.groupingDesktopId other with
                 | Some known -> known=desktop
                 | None -> true)
 
@@ -584,11 +588,13 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?groupingDesktopId:(Int
                 | Some group -> this.sameDesktop group window.hwnd
                 | None -> true)
 
-    member this.tryRestoredGroup(window:Window) =
+    member private this.restoredDestination(window:Window) =
         this.savedPlacement window |> Option.map(fun token ->
-            this.liveGroupWithToken token
-            |> Option.filter(fun info -> not ((info :> IGroup).windows.contains((=)window.hwnd)))
-            |> Option.map(fun info -> info :> IGroup))
+            let target =
+                this.liveGroupWithToken token
+                |> Option.filter(fun info -> not ((info :> IGroup).windows.contains((=)window.hwnd)))
+                |> Option.map(fun info -> info :> IGroup)
+            token,target)
 
     /// Records the groups made by hand that are in view, and drops windows now in other groups
     /// from them. Windows whose title may still change are left as they were.
@@ -617,15 +623,12 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?groupingDesktopId:(Int
             seen |> List.choose(fun (info,members) ->
                 let members = members |> List.filter(fun m -> not (List.contains m sharedTitles))
                 if members.IsEmpty then None else Some(info,members))
-        // A group restored from memory was made by hand, though this run did not see it made.
-        let manual (info:GroupInfo) =
-            info.group.isManual || remembered |> List.exists(fun group -> group.id=info.group.groupToken)
         // Once the windows open at start are in their groups.
         let trimmed = initialDiscoveryComplete && not trailed.IsEmpty
         if trimmed then
             remembered <- RememberedGroups.dropClosed trailed (inView |> List.collect snd |> Set.ofList) remembered
             trailed <- Set.empty
-        let live,elsewhere = inView |> List.partition(fst >> manual)
+        let live,elsewhere = inView |> List.partition(fst >> this.isHandMade)
         let running =
             live |> List.map(fun (info,_) ->
                 info.group.groupToken,
@@ -652,7 +655,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?groupingDesktopId:(Int
             this.desktop.groups.list |> List.choose(fun group ->
                 match group with
                 // A window gone is no longer open, though its group drops it only on its next scan.
-                | :? GroupInfo as info when not info.isExited && not info.isRetiring && manual info -> Some(info.group.groupToken,group.windows.list |> List.filter WinUserApi.IsWindow)
+                | :? GroupInfo as info when not info.isExited && not info.isRetiring && this.isHandMade info -> Some(info.group.groupToken,group.windows.list |> List.filter WinUserApi.IsWindow)
                 | _ -> None)
             |> List.sort
         if openNow<>shownOpen then
@@ -705,7 +708,8 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?groupingDesktopId:(Int
                     | :? GroupInfo as info when group.windows.contains((=)hwnd) -> Some info
                     | _ -> None)
             let moved = current |> Option.forall(fun info -> not(obj.ReferenceEquals(info,placed)))
-            if not(WinUserApi.IsWindow hwnd) || now-since > TimeSpan.FromSeconds(10.0) || moved || placed.isRetiring then
+            if not(WinUserApi.IsWindow hwnd) || now-since > TimeSpan.FromSeconds(10.0) || moved || not (this.mayRegroup placed) ||
+               launches.Owns(os.windowFromHwnd hwnd,placed) then
                 settling.Remove hwnd |> ignore
             elif not this.desktop.isDragging then
                 match this.rememberedMember hwnd |> Option.filter(this.identifies hwnd) |> Option.bind(RememberedGroups.find remembered) with
@@ -741,7 +745,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?groupingDesktopId:(Int
             sessionMembers.[group.hwnd] <- members
             sessionSoon.Request()
         match group with
-        | :? GroupInfo as info when info.group.isManual || remembered |> List.exists(fun saved -> saved.id=info.group.groupToken) ->
+        | :? GroupInfo as info when this.isHandMade info ->
             rememberSoon.Request()
         | _ -> ()
 
@@ -757,12 +761,12 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?groupingDesktopId:(Int
         | GroupingTarget target ->
             let groups = this.desktop.groups.list |> List.choose(fun group ->
                 match group with
-                | :? GroupInfo as info when not info.isExited && not info.isRetiring &&
+                | :? GroupInfo as info when this.mayRegroup info &&
                                            not info.awaitsGroupingDesktop && not ((info :> IGroup).windows.contains((=)window.hwnd)) -> Some info
                 | _ -> None)
             let found = AppGroupingRules.pick (fun (group:GroupInfo) -> (group :> IGroup).windows.list)
-                            (fun group -> group.ruleGroupId) groupingDesktopId groups target window.hwnd
-            Some(found |> Option.map(fun group -> group :> IGroup))
+                            (fun group -> group.ruleGroupId) VirtualDesktop.groupingDesktopId groups target window.hwnd
+            Some(target,found |> Option.map(fun group -> group :> IGroup))
 
     member this.updateAppWindows() = RuntimeMetrics.measure(fun () ->
         if this.desktop.isDragging.not then
@@ -821,7 +825,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?groupingDesktopId:(Int
             isSubscribed.Add(hwnd,dispose)
 
     member this.ensureWindowIsGrouped(window) =
-        if this.isTabbableWindow(window) then
+        if this.isTabbableWindow(window) && not (WorkspaceUngrouped.contains window.hwnd) then
             match this.desktop.groups.tryFind(fun group -> group.windows.contains((=)window.hwnd)) with
             | None when browserDrags.Contains window.hwnd ||
                         (initialDiscoveryComplete && not (groupedThisRun.Contains window.hwnd) && BrowserTabDrag.matches window) ->
@@ -834,15 +838,13 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?groupingDesktopId:(Int
             | None -> if not (this.awaitsDesktop window) then this.addWindowToGroup(window)
             | Some group ->
                 let info = group :?> GroupInfo
-                match info.pendingDesktopPlacement with
-                | Some(hwnd,_) when group.windows.count<>1 || hwnd<>window.hwnd ->
-                    info.pendingDesktopPlacement <- None
-                | Some(_,firstPlacement) ->
-                    if (groupingDesktopId window.hwnd).IsSome then
-                        info.pendingDesktopPlacement <- None
-                        this.findGroupForWindow firstPlacement window |> Option.iter(fun target ->
+                if info.awaitsGroupingDesktop then
+                    if group.windows.count<>1 || not (this.mayRegroup info) then info.awaitsGroupingDesktop <- false
+                    elif (VirtualDesktop.groupingDesktopId window.hwnd).IsSome then
+                        info.awaitsGroupingDesktop <- false
+                        this.findGroupForWindow(window) |> snd |> Option.iter(fun target ->
                             (target :?> GroupInfo).addAfterDetaching(info,window.hwnd))
-                | None -> mergeSoon.Request()
+                else mergeSoon.Request()
 
     /// What keeps the group of a window recognisable for its taskbar picture: a named group's id,
     /// a group made by hand's token, else the one app of an automatic group, so each of that
@@ -860,7 +862,10 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?groupingDesktopId:(Int
 
     /// Made by hand, or restored from groups made by hand: never merged or taken apart unasked.
     member private this.isHandMade(info:GroupInfo) =
-        info.group.isManual || remembered |> List.exists(fun saved -> saved.id=info.group.groupToken)
+        info.group.isManual || rememberedToken info.group.groupToken
+
+    member private this.mayRegroup(info:GroupInfo) =
+        GroupingPolicy.mayRegroup (this.isHandMade info) info.isExited info.isRetiring
 
     /// Auto-grouping keeps one group of an app on each virtual desktop. Windows that move between
     /// desktops (closing a desktop moves its windows to the next one) can leave two such groups on
@@ -879,8 +884,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?groupingDesktopId:(Int
         let auto =
             this.desktop.groups.list |> List.choose(function
                 | :? GroupInfo as group when
-                    not group.isExited && not group.isRetiring && not group.awaitsGroupingDesktop &&
-                    not (this.isHandMade group) && (group :> IGroup).windows.count>0 &&
+                    this.mayRegroup group && not group.awaitsGroupingDesktop && (group :> IGroup).windows.count>0 &&
                     (appOf group).IsSome -> Some group
                 | _ -> None)
         let shared = auto |> List.countBy appOf |> List.exists(fun (_,count) -> count>1)
@@ -940,37 +944,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?groupingDesktopId:(Int
             gi.windows.iter <| fun hwnd ->
                 if this.staysGrouped(os.windowFromHwnd(hwnd)).not then gi.removeWindow hwnd
 
-    /// A window of a program started with others from the command line joins their group, one
-    /// for each start, so a window opened by hand meanwhile stays out; a slow program has a
-    /// minute. The first of them makes the group, by hand.
-    member this.tryLaunched(window:Window) =
-        if launched.IsEmpty then None
-        else
-            let now = DateTime.UtcNow
-            launched <- launched |> List.filter(fun (paths,since,_) -> not paths.Value.IsEmpty && now-since<TimeSpan.FromSeconds 60.0)
-            let path = window.pid.processPath
-            launched
-            |> List.tryFindBack(fun (paths,_,_) -> paths.Value |> List.exists(fun each -> AppIdentity.same each path))
-            |> Option.map(fun (paths,_,holder) ->
-                let index = paths.Value |> List.findIndex(fun each -> AppIdentity.same each path)
-                paths.Value <- List.removeAt index paths.Value
-                match holder.Value with
-                | Some group when not group.isExited && not group.isRetiring -> Some(group :> IGroup)
-                | _ ->
-                    let group = Services.desktop.createGroup(Services.settings.getValue("combineIconsInTaskbar").cast<bool>()) :?> GroupInfo
-                    group.group.isManual <- true
-                    holder.Value <- Some group
-                    Some(group :> IGroup))
-
-    /// Starts the programs; the windows they open go into one group.
-    member this.launchGroup(paths:string list) =
-        let waiting = ref paths
-        launched <- (waiting,DateTime.UtcNow,ref None)::launched
-        WorkspaceLaunch.start paths (fun failures ->
-            // A program that did not start opens no window to wait for.
-            for name,reason in failures do
-                waiting.Value <- waiting.Value |> List.filter(fun path -> not (String.Equals(Path.GetFileName path,name,StringComparison.OrdinalIgnoreCase)))
-                Notice.error name reason)
+    member _.launchGroup(paths:string list) = launches.LaunchGroup paths
 
     /// What a command line asks for, done here; what the console is told, or why not.
     member this.execute(request:CommandLineRequest) : Result<string,string> =
@@ -1010,61 +984,58 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?groupingDesktopId:(Int
     /// Done once the first scan is over, as the windows are in their groups by then.
     member this.queueRequest(request:CommandLineRequest) = startupRequest <- Some request
 
-    member this.findGroupForWindow firstPlacement (window:Window) : IGroup option =
-        let handlers = List2([
-            this.tryDropped
-            this.tryNewTab
-            this.tryLaunched
-            this.tryRestoredGroup
-            this.tryGroupingRule
-            this.tryAutoGroup firstPlacement
-            ])
-        handlers.tryPick(fun f -> f(window)).def(None)
+    member private this.findGroupForWindow(window:Window) : GroupingPolicy.Source * IGroup option =
+        GroupingPolicy.choose (isDroppedAndAwaitingGrouping.value.contains window.hwnd)
+            (fun () -> launches.TryGroup window)
+            (fun () -> this.restoredDestination window)
+            (fun () -> this.tryGroupingRule window)
+            (fun () -> this.tryAutoGroup window)
 
     member this.addWindowToGroup(window:Window) =
         let hwnd = window.hwnd
-        let restored = this.savedPlacement window
-        let taskbarChoice = if restored.IsSome then GroupRestartState.taskbar hwnd else None
-        let firstGrouping = not (groupedThisRun.Contains hwnd)
-        let desktopUnknown = restored.IsNone && (groupingDesktopId hwnd).IsNone
-        let group,isNewGroup =
-            match this.findGroupForWindow firstGrouping window with
-            | Some(group) -> (group, false)
-            | None -> (Services.desktop.createGroup(taskbarChoice |> Option.defaultWith(fun () -> Services.settings.getValue("combineIconsInTaskbar").cast<bool>())), true)
-        let isDropped = isDroppedAndAwaitingGrouping.value.contains(hwnd)
-        if isNewGroup then
-            let info = group :?> GroupInfo
-            info.isTaskbarChosen <- taskbarChoice.IsSome
-            info.group.restoringAfterRestart <- restored.IsSome
+        let source,target = this.findGroupForWindow window
+        let isDropped = source=GroupingPolicy.Dropped
+        let group =
+            match target with
+            | Some existing -> existing
+            | None ->
+                let taskbarChoice =
+                    match source with
+                    | GroupingPolicy.Restored _ -> GroupRestartState.taskbar hwnd
+                    | _ -> None
+                let combined = taskbarChoice |> Option.defaultWith(fun () -> Services.settings.getValue("combineIconsInTaskbar").cast<bool>())
+                let info = Services.desktop.createGroup(combined) :?> GroupInfo
+                info.isTaskbarChosen <- taskbarChoice.IsSome
+                match source with
+                | GroupingPolicy.Dropped -> info.group.isManual <- true
+                | GroupingPolicy.Restored token ->
+                    info.group.restoringAfterRestart <- true
+                    info.group.groupToken <- token
+                    let manual = WindowGroupToken.madeByHand hwnd
+                    if rememberedToken token then info.group.isManual <- true
+                    else
+                        match this.groupingRule window with
+                        | GroupingTarget id when not manual || restartCounts.Value.TryFind token=Some 1 ->
+                            info.ruleGroupId <- Some id
+                        | _ -> info.group.isManual <- manual
+                | GroupingPolicy.Rule id ->
+                    info.ruleGroupId <- Some id
+                    info.awaitsGroupingDesktop <- (VirtualDesktop.groupingDesktopId hwnd).IsNone
+                | GroupingPolicy.Automatic ->
+                    info.awaitsGroupingDesktop <- (VirtualDesktop.groupingDesktopId hwnd).IsNone
+                | _ -> ()
+                info :> IGroup
         groupedThisRun.Add hwnd |> ignore
-        if isNewGroup then restored |> Option.iter(fun token -> (group :?> GroupInfo).group.groupToken <- token)
-        // Made by hand before a restart, it still is, though too few of its titles were kept to
-        // remember it by: auto grouping took new windows into it again. So is one put back from its
-        // record, which a window closed by hand can leave too short to keep.
-        let fromRecord token = remembered |> List.exists(fun saved -> saved.id=token)
-        if isNewGroup && restored |> Option.exists(fun token -> WindowGroupToken.madeByHand hwnd || fromRecord token) then
-            (group :?> GroupInfo).group.isManual <- true
-        // A tab dragged out onto the desktop starts a group by hand.
-        if isNewGroup && isDropped then (group :?> GroupInfo).group.isManual <- true
-        // A restored group is where the window was put, so it does not wait to join another.
-        if isNewGroup && not isDropped && desktopUnknown &&
-           (((this :> IProgram).autoGroupingForApp(window.pid.processPath)).effective || this.groupingRule window <> NoGroupingRule) then
-            // A desktop lookup may finish after the provisional group already owns this window.
-            (group :?> GroupInfo).pendingDesktopPlacement <- Some(hwnd,firstGrouping)
-        if isNewGroup && not isDropped then
-            match this.groupingRule window with
-            | GroupingTarget target -> (group :?> GroupInfo).ruleGroupId <- Some target
-            | _ -> ()
         //need to add this now so we don't end up creating another group for it while waiting for the WgnWindowAdded notification
         isDroppedAndAwaitingGrouping.map(fun s -> s.remove hwnd)
-        let withDelay = not isDropped && isNewGroup && delayTabExeNames.contains(window.pid.exeName)
+        let withDelay = not isDropped && target.IsNone && delayTabExeNames.contains(window.pid.exeName)
         group.addWindow(hwnd, withDelay)
-        match newTabAnchors.TryGetValue hwnd with
-        | true,anchor ->
-            newTabAnchors.Remove hwnd |> ignore
-            group.run(PlaceTabAfter(hwnd,anchor))
-        | _ -> ()
-        if firstGrouping && restored.IsNone && not isDropped && RememberedGroups.hasApp remembered (AppIdentity.key (this.appKey hwnd)) then
+        let canSettle =
+            match source with
+            | GroupingPolicy.Independent | GroupingPolicy.Rule _ | GroupingPolicy.Automatic -> this.mayRegroup (group :?> GroupInfo)
+            | _ -> false
+        if canSettle &&
+           RememberedGroups.hasApp remembered (AppIdentity.key (this.appKey hwnd)) then
             settling.[hwnd] <- (DateTime.UtcNow,group :?> GroupInfo)
             if initialDiscoveryComplete then settleTimer.Start()
 
@@ -1096,7 +1067,6 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?groupingDesktopId:(Int
         browserDrags.Remove hwnd |> ignore
         groupedThisRun.Remove hwnd |> ignore
         appKeys.Remove hwnd |> ignore
-        newTabAnchors.Remove hwnd |> ignore
         settling.Remove hwnd |> ignore
         this.noteClosed hwnd
         isDroppedAndAwaitingGrouping.map(fun s -> s.remove hwnd)
@@ -1153,6 +1123,21 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?groupingDesktopId:(Int
 
     member this.foregroundGroup = this.desktop.foregroundGroup
 
+    /// Release the saved identity too, or the next scan restores the manual flag by token.
+    member this.applyGroupEdits(plan:DesktopPlan, finished) =
+        let released =
+            plan.releaseManual |> Map.toList |> List.choose(fun (strip,token) ->
+                match this.liveGroupWithToken token with
+                | Some info when info.hwnd=strip ->
+                    info.group.isManual <- false
+                    Some token
+                | _ -> None) |> set
+        if not released.IsEmpty then
+            remembered <- remembered |> List.filter(fun group -> not (released.Contains group.id))
+            settingsManager.rememberedGroups <- remembered
+            this.pruneGroupIcons()
+        GroupEditorApply.run plan finished
+
     /// The group editor over the desktop in view: every group there as a folded row, and the
     /// loose windows, centred on the screen of the window in front; each group's layout read on
     /// its thread. Reuse the open editor on this desktop so its draft survives.
@@ -1202,7 +1187,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?groupingDesktopId:(Int
                 // Rows by their first tab's name, and the loose windows by name: an order that
                 // holds from one opening to the next, where the window search's would shuffle them.
                 let byName (name:'a -> string) (a:'a) (b:'a) = String.Compare(name a,name b,StringComparison.CurrentCultureIgnoreCase)
-                let captured = Dictionary<IntPtr,GroupLayout * Rect>()
+                let captured = Dictionary<IntPtr,GroupLayout list * Rect>()
                 // The tabs as the strip orders them: the group's windows alone are in no order of its own.
                 let orders = Dictionary<IntPtr,IntPtr list>()
                 let remaining = ref groups.Length
@@ -1216,20 +1201,25 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?groupingDesktopId:(Int
                                     | true,order -> (order |> List.filter(fun each -> List.contains each live))@(live |> List.filter(fun each -> not(List.contains each order)))
                                     | _ -> live
                                 let active = activeOf info
-                                let layout,frame =
+                                let layouts,frame =
                                     match captured.TryGetValue info.hwnd with
                                     | true,(layout,frame) -> layout,frame
-                                    | _ -> GroupLayout.Single,os.windowFromHwnd(active).visibleBounds
+                                    | _ -> [],os.windowFromHwnd(active).visibleBounds
+                                let layout = List.tryHead layouts |> Option.defaultValue GroupLayout.Single
+                                let row = GroupDraft.ofGroup info.hwnd members (members |> List.filter PinnedTabs.contains |> set) layout
                                 {GroupEditorRow.group=Some info.hwnd; frame=frame; active=active},
-                                GroupDraft.ofGroup info.hwnd members (members |> List.filter PinnedTabs.contains |> set) layout)
+                                GroupDraft.normalize {row with others=layouts |> List.skip (min 1 layouts.Length) |> List.choose SplitView.layoutOf})
                             |> List.sortWith(byName (fun (_,g:GroupDraft) -> nameOf (List.head g.tabs)))
                         let loose = loose |> List.sortWith(byName nameOf)
                         let drafts = rows |> List.map snd
                         let windows = (drafts |> List.collect(fun g -> g.tabs))@loose |> List.distinct |> List.map windowOf
-                        let draft = DesktopDraft.ofDesktop drafts loose
+                        let manual =
+                            groups |> List.choose(fun info ->
+                                if this.isHandMade info then Some(info.hwnd,info.group.groupToken) else None) |> Map.ofList
+                        let draft = {DesktopDraft.ofDesktop drafts loose with manual=manual}
                         // Every row folded, the overview first; the popup opens on the screen of the window in front.
                         let front = if hwnd=IntPtr.Zero then None else Some(os.windowFromHwnd(hwnd).visibleBounds)
-                        let editor = GroupEditorForm(draft,rows |> List.map fst,windows,None,?front=front,previews=(Services.settings.getValue "groupEditorPreviews" :?> bool))
+                        let editor = GroupEditorForm(draft,rows |> List.map fst,windows,None,?front=front,appKey=this.appKey,previews=(Services.settings.getValue "groupEditorPreviews" :?> bool))
                         editor.PreviewChanged.Add(fun value -> Services.settings.setValue("groupEditorPreviews",box value))
                         let previewSubscription = Services.settings.notifyValue "groupEditorPreviews" (fun value -> editor.SetPreviews(unbox value))
                         editor.Ended.Add(fun () -> previewSubscription.Dispose())
@@ -1237,8 +1227,10 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?groupingDesktopId:(Int
                         editor.Saved.Add(fun plan ->
                             if DesktopPlan.isEmpty plan then Notice.show (tr Strings.GroupEditor.title) (tr Strings.GroupEditor.nothingChanged)
                             else
-                                GroupEditorApply.run plan (fun outcome ->
-                                    Notice.show (tr Strings.GroupEditor.title) (tr (Strings.GroupEditor.applied outcome.moved outcome.detached outcome.made outcome.closed))))
+                                this.applyGroupEdits(plan,fun outcome ->
+                                    let summary = tr (Strings.GroupEditor.applied outcome.moved outcome.detached outcome.made outcome.closed)
+                                    let message = if summary="" && not plan.releaseManual.IsEmpty then tr Strings.GroupEditor.groupedByApp else summary
+                                    Notice.show (tr Strings.GroupEditor.title) message))
                         groupEditorCell.set(Some editor)
                         editor.Show()
                         let ui = InvokerService.invoker
@@ -1253,7 +1245,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?groupingDesktopId:(Int
                          | Some(_,order,split) ->
                              orders.[info.hwnd] <- order
                              (match split with
-                              | Some(_,frame,panes) -> captured.[info.hwnd] <- (SplitPersistence.rebuild panes,frame)
+                              | Some(_,frame,panes) -> captured.[info.hwnd] <- (SplitPersistence.rebuildAll panes,frame)
                               | None -> ())
                          | None -> ())
                         remaining.Value <- remaining.Value-1
@@ -1285,7 +1277,8 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?groupingDesktopId:(Int
 
     /// The box over the window in front, built but not shown: the window search for no scope,
     /// else Switch groups or the command palette on that scope.
-    member private this.openPalette(scope:PaletteScope option, ?groupTarget:IntPtr*IGroup) : TabSearchForm =
+    member private this.openPalette(scope:PaletteScope option, ?groupTarget:IntPtr*IGroup, ?saveTemplate:bool) : TabSearchForm =
+        let saving = defaultArg saveTemplate false
         let active = groupTarget |> Option.map fst |> Option.defaultWith WinUserApi.GetForegroundWindow
         let mutable activeGroupId = IntPtr.Zero
         let search =
@@ -1375,6 +1368,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?groupingDesktopId:(Int
                 // group stays listed to be found by name and given a shortcut.
                 let ordered =
                     match activeGroup with
+                    | Some _ when saving -> snapshots
                     | Some(current,_,_,_,_) -> (snapshots |> List.filter(fun (group,_,_,_,_) -> group.groupToken<>current.groupToken)) @ [activeGroup.Value]
                     | None -> snapshots
                 let byId = ordered |> List.map(fun (group,icons,_,_,_) -> IntPtr(group.groupToken),(group,icons)) |> Map.ofList
@@ -1390,7 +1384,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?groupingDesktopId:(Int
                 let bound shortcut = this.boundGroup shortcut
                 let shortcutOf (group:GroupShortcutCandidate) = GroupShortcuts.shownOn bound liveGroups (shortcuts()) group.groupToken
                 let shortcutText (group:GroupShortcutCandidate) =
-                    shortcutOf group |> Option.map(fun s -> SettingsShortcut.text s.code) |> Option.defaultValue ""
+                    if saving then "" else shortcutOf group |> Option.map(fun s -> SettingsShortcut.text s.code) |> Option.defaultValue ""
                 let groupShortcut (entry:TabSearchEntry) =
                     Map.tryFind entry.hwnd byId |> Option.map(fun (group,_) ->
                         let program = this :> IProgram
@@ -1443,19 +1437,29 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?groupingDesktopId:(Int
                           desktop=desktop })
                 let page : PalettePage =
                     { scope=GroupScope
-                      caption=tr Strings.TabSearch.groups
-                      prompt=tr Strings.TabSearch.groupPrompt
+                      caption=tr (if saving then Strings.GroupTemplates.saveFromGroup else Strings.TabSearch.groups)
+                      prompt=tr (if saving then Strings.GroupTemplates.choose else Strings.TabSearch.groupPrompt)
                       noMatches=tr Strings.TabSearch.noGroups
                       noEntries=tr Strings.TabSearch.noOpenGroups
                       glyph=WindowGlyph
                       icons=(fun entry -> Map.tryFind entry.hwnd byId |> Option.map snd |> Option.defaultValue [])
                       entries=entries
                       choose=(fun entry ->
-                          Map.tryFind entry.hwnd byId
-                          |> Option.bind(fun (group,_) -> List.tryHead group.windows)
-                          |> Option.iter this.activateWindow
+                          if saving then
+                              // A tab may have moved since the picker opened. Follow the group itself.
+                              this.desktop.groups.list
+                              |> List.tryPick(function
+                                  | :? GroupInfo as info when not info.isExited && not info.isRetiring && IntPtr(info.group.groupToken)=entry.hwnd ->
+                                      (info :> IGroup).windows.list |> List.tryHead
+                                  | _ -> None)
+                              |> Option.defaultValue IntPtr.Zero
+                              |> groupTemplates.Save
+                          else
+                              Map.tryFind entry.hwnd byId
+                              |> Option.bind(fun (group,_) -> List.tryHead group.windows)
+                              |> Option.iter this.activateWindow
                           Done)
-                      shortcut=groupShortcut
+                      shortcut=(if saving then fun _ -> None else groupShortcut)
                       dimmed=(fun _ -> false)
                       assignOnEnter=(fun _ -> false)
                       aside=(fun _ entry ->
@@ -1476,6 +1480,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?groupingDesktopId:(Int
                 | _ -> ()
                 palette
         match scope with
+        | Some GroupScope when saving -> search.SelectFirst()
         | Some GroupTabs -> search.SelectFirst()
         | None ->
             search.Query <- lastWindowQuery
@@ -1488,6 +1493,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?groupingDesktopId:(Int
             lastPaletteRow |> Option.iter search.ChooseRow
         search.Ended.Add(fun () ->
             match scope with
+            | Some GroupScope when saving -> ()
             | Some GroupTabs -> ()
             | None ->
                 lastWindowQuery <- search.BaseQuery
@@ -1554,7 +1560,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?groupingDesktopId:(Int
         let workspaces = this.readWorkspaces()
         match chosen workspaces with
         | None -> Notice.show (tr Strings.Pages.workspaces) (tr Strings.Workspaces.noneSaved)
-        | Some ws ->
+        | Some ws -> WorkspaceModel.beginRestore(fun finish ->
             // Said first, and painted before the windows move, so a user leaves them alone meanwhile.
             Notice.hold ws.name (tr Strings.Notices.restoring)
             let go = new System.Windows.Forms.Timer(Interval=50)
@@ -1562,11 +1568,22 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?groupingDesktopId:(Int
                 go.Stop()
                 go.Dispose()
                 try
-                    restore workspaces |> Option.iter(fun result -> this.noticeRestored result.workspace result)
+                    match restore workspaces with
+                    | None -> finish()
+                    | Some result ->
+                        let show next =
+                            try this.noticeRestored result.workspace next
+                            finally finish()
+                        let manual = workspaces.manualResult result
+                        if workspaces.autoLaunchMissing && not manual.launchable.IsEmpty then
+                            Notice.hold result.workspace (tr (Strings.Notices.launching manual.launchable.Length))
+                            workspaces.launchMissing(manual,show)
+                        else result.confirm show
                 with error ->
+                    finish()
                     Notice.error ws.name (tr (Strings.Notices.restoreFailed error.Message))
                     Diagnostics.Trace.TraceWarning("Workspace restore failed: {0}",error.Message))
-            go.Start()
+            go.Start())
 
     /// Brings back the workspace last saved or restored.
     member this.restoreWorkspace() =
@@ -1867,10 +1884,19 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?groupingDesktopId:(Int
                 Services.filter.setIsTabbingEnabledForProcesses paths true
                 // Removal notifications refresh discovery after native owner cleanup finishes.
                 for group in this.desktop.groups.list do
-                    for hwnd in group.windows.list do
-                        let path = os.windowFromHwnd(hwnd).pid.processPath
-                        if paths |> List.exists(fun requested -> AppIdentity.same path requested) then
-                            group.removeWindow hwnd
+                    let info = group :?> GroupInfo
+                    let eligible = this.mayRegroup info
+                    let single = not info.isExited && not info.isRetiring && group.windows.count=1 &&
+                                 not (rememberedToken info.group.groupToken)
+                    if eligible || single then
+                        for hwnd in group.windows.list do
+                            let window = os.windowFromHwnd hwnd
+                            let path = window.pid.processPath
+                            // An explicit rule change can reclaim a detached singleton. Passive scans still respect it.
+                            if (paths |> List.exists(AppIdentity.same path)) &&
+                               (eligible || this.groupingRule window<>NoGroupingRule ||
+                                ((this :> IProgram).autoGroupingForApp path).effective) then
+                                group.removeWindow hwnd
                 this.refresh()
         member x.suspendTabMonitoring() = 
             isTabMonitoringSuspendedCell.map(fun depth -> depth+1)
@@ -1900,7 +1926,15 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?groupingDesktopId:(Int
             saveWindowCustomizations()
             let path = os.windowFromHwnd(hwnd).pid.processPath
             if settingsManager.settings.appGroupingRules |> List.exists(fun rule -> rule.enabled && rule.field=RuleField.TabTitle && AppIdentity.same path rule.processPath) then
-                (this :> IProgram).regroupApplications [path]
+                // A tab title can only change the match for this window.
+                match this.groupInfoOf hwnd with
+                | Some group when this.mayRegroup group ->
+                    let target =
+                        match this.groupingRule (os.windowFromHwnd hwnd) with
+                        | GroupingTarget id -> Some id
+                        | NoGroupingRule -> None
+                    if group.ruleGroupId<>target then (group :> IGroup).removeWindow hwnd
+                | _ -> ()
 
         member x.getWindowNameOverride(hwnd) =
             windowNameOverride.tryFind(hwnd).bind(id)
@@ -1982,15 +2016,16 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?groupingDesktopId:(Int
         member x.ungroupHandMade id =
             remembered <- remembered |> List.filter(fun group -> group.id<>id)
             settingsManager.rememberedGroups <- remembered
-            // Its windows leave the group and are found again by the next scan; seen already this
-            // run, they no longer return to their saved group but follow the rules.
+            // Treat each window as a detached tab so a matching rule cannot undo Ungroup.
             this.liveGroupWithToken id |> Option.iter(fun group ->
                 // Taken apart for good: leaving a group with combined taskbar icons is slow, and
                 // still made by hand and under its token, the windows not yet out were recorded
                 // again and the group came back.
                 group.group.isManual <- false
                 group.group.groupToken <- WindowGroupToken.fresh()
-                for hwnd in (group :> IGroup).windows.list do (group :> IGroup).removeWindow hwnd)
+                for hwnd in (group :> IGroup).windows.list do
+                    isDroppedAndAwaitingGrouping.map(fun windows -> windows.add hwnd)
+                    (group :> IGroup).removeWindow hwnd)
             this.pruneGroupIcons()
             refreshQueue.RequestAll()
 
@@ -2015,8 +2050,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?groupingDesktopId:(Int
               editable=not (AppGroupingRules.hasEnabled settings.appGroupingRules procPath) }
 
         member x.setAutoGroupingEnabled procPath enabled =
-            let state = (this :> IProgram).autoGroupingForApp procPath
-            if not state.editable then ()
+            if not ((this :> IProgram).autoGroupingForApp procPath).editable then ()
             elif enabled then
                 this.saveSettingsAndUpdateAppWindows <| fun s -> { s with autoGroupingPaths = (AppIdentity.without s.autoGroupingPaths procPath).add procPath }
                 (this :> IProgram).regroupApplications [procPath]
@@ -2029,6 +2063,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?groupingDesktopId:(Int
         member x.tabAppearanceInfo = 
             ThemeService.currentAppearance()
 
+        member _.tabMenuState path = TabMenuState.read (this :> IProgram) Services.filter path
         member x.getHotKey key =
             (settingsManager :> ISettings).hotKey key |> Option.defaultValue (SettingsCatalog.shortcutDefault key)
 
@@ -2067,6 +2102,13 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?groupingDesktopId:(Int
 
         member x.switchGroupWindows hwnd = this.switchGroupWindows hwnd
         member x.toggleSearch scope = this.togglePalette scope
+        member x.saveGroupTemplate hwnd =
+            if hwnd=IntPtr.Zero then
+                tabSearchCell.value |> Option.iter(fun search -> search.Close())
+                this.openPalette(Some GroupScope,saveTemplate=true).Show()
+            else groupTemplates.Save hwnd
+        member x.openGroupTemplate id = GroupTemplates.list() |> List.tryFind(fun template -> template.id=id) |> Option.iter launches.Open
+        member x.editGroupTemplate id = GroupTemplates.list() |> List.tryFind(fun template -> template.id=id) |> Option.iter groupTemplates.Edit
         member x.saveWorkspace() = this.saveWorkspace()
         member x.restoreWorkspace() = this.restoreWorkspace()
         member x.restoreWorkspaceNamed name = this.restoreWorkspaceNamed name
@@ -2093,6 +2135,11 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?groupingDesktopId:(Int
 
         // As a tab dragged out onto the desktop: marked as dropped, it starts a group by hand when
         // the next scan finds it on its own.
+        member _.moveTabTargets hwnd =
+            match (Commands.find "move-tab-to-group").Value.run hwnd with
+            | Choose choices ->
+                choices |> List.map(fun choice -> choice.label,choice.windows,(fun () -> choice.run() |> ignore))
+            | _ -> []
         member x.detachTab hwnd =
             this.desktop.groups.tryFind(fun group -> group.windows.contains((=)hwnd)) |> Option.iter(fun group ->
                 if group.windows.count>1 then
@@ -2116,8 +2163,8 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?groupingDesktopId:(Int
                     let members = batch.members |> List.filter(fun h -> WinUserApi.IsWindow h && source.windows.contains((=) h))
                     if not members.IsEmpty then
                         let strip,order = match target with Some(h,order) -> Some h,order | None -> None,members
-                        let step = {group=strip; tabs=order; joining=(if strip=Some batch.source then [] else members); reorder=true; layout=None}
-                        GroupEditorApply.run {groups=[step]; detached=[]; closing=[]} (fun outcome ->
+                        let step = {group=strip; tabs=order; appArrivals=Set.empty; joining=(if strip=Some batch.source then [] else members); reorder=true; parkedLayouts=None; layout=(if strip=Some batch.source then None else batch.split |> Option.map Split)}
+                        GroupEditorApply.drop step (fun outcome ->
                             let (Tab grabbed) = batch.grabbed.tab
                             if strip.IsNone && not(List.contains grabbed outcome.skipped) then
                                 this.desktop.groups.tryFind(fun g -> g.windows.contains((=) grabbed))
@@ -2129,6 +2176,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?groupingDesktopId:(Int
         Services.register(DispatchedFilterService(FilterService(), dispatcher) :> IFilterService)
         Services.register(DispatchedManagerView(ManagerViewService(), dispatcher) :> IManagerView)
         // Not dispatched: it builds its drop-down on the group thread that opens it.
+        Services.register(EmojiPicker() :> IEmojiPicker)
         Services.register(SplitPanePicker() :> ISplitPanePicker)
         Services.register(SplitPanePicker() :> IWindowClosePicker)
         SettingsAlert.install()

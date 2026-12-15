@@ -114,6 +114,7 @@ let main() =
             member _.setAutoGroupingEnabled path enabled = autoGrouped.[path] <- enabled
             member _.tabAppearanceInfo = ThemeService.currentAppearance()
             member _.setHotKey key code = if code=heldElsewhere then false else (hotKeys.[key] <- code; true)
+            member self.tabMenuState path = TabMenuState.read self Services.filter path
             member _.getHotKey key = match hotKeys.TryGetValue key with | true,code -> code | _ -> SettingsCatalog.shortcutDefault key
             member _.newTab hwnd = calls.Enqueue(sprintf "newTab %d" hwnd)
             member _.activateWindow _ = ()
@@ -123,9 +124,13 @@ let main() =
             member _.windowCandidates _ = candidates
             member _.switchGroupWindows hwnd = calls.Enqueue(sprintf "switchGroupWindows %A" hwnd)
             member _.toggleSearch scope = calls.Enqueue(sprintf "toggleSearch %A" scope)
+            member _.saveGroupTemplate _ = calls.Enqueue "saveGroupTemplate"
+            member _.openGroupTemplate id = calls.Enqueue("openGroupTemplate "+id)
+            member _.editGroupTemplate id = calls.Enqueue("editGroupTemplate "+id)
             member _.saveWorkspace() = calls.Enqueue "saveWorkspace"
             member _.restoreWorkspace() = calls.Enqueue "restoreWorkspace"
             member _.restoreWorkspaceNamed name = calls.Enqueue("restoreWorkspaceNamed "+name)
+            member _.moveTabTargets _ = []
             member _.detachTab hwnd = calls.Enqueue(sprintf "detachTab %d" hwnd)
             member _.editGroups hwnd = calls.Enqueue(sprintf "editGroups %d" hwnd)
             member _.windowShortcuts() = windowKeys.Value
@@ -420,6 +425,7 @@ let main() =
                 with _ -> issues.Add(sprintf "Move tab to group… left the tab: first group %A, second %A, windows %A/%A"
                                          (tabTitles (hwndOf "Alpha")) (onGroup groupB (fun group -> group.lorder.list))
                                          ((groupA :> IGroup).windows.list) ((groupB :> IGroup).windows.list))
+                note groupB.group.isManual "Moving a tab by command did not protect its destination"
             | None -> issues.Add(sprintf "Move tab to group… did not offer the other group, only %A" (options |> List.map(fun option -> option.label))))
         // The groups to move a tab to, each with its apps' icons, in a light and a dark theme,
         // pictures kept with the logs. The helper windows are one app, so a row for a group of
@@ -434,7 +440,7 @@ let main() =
             iconsSet.Value <- true)
         pumpUntil "Other programs' icons on the helper windows" (fun () -> iconsSet.Value)
         let mixed = { label=otherApps |> List.map fst |> String.concat " · "; detail=tr (Strings.TabSearch.windows 3); swatch=None
-                      windows=otherApps |> List.map(fst >> hwndOf); run=(fun () -> Done); preview=None; undo=None; concealed=false }
+                      templateTargets=[]; windows=otherApps |> List.map(fst >> hwndOf); run=(fun () -> Done); preview=None; undo=None; concealed=false }
         let themeBefore = api.getValue "tabThemeMode"
         for mode in ["light";"dark"] do
             api.setValue("tabThemeMode",box mode)
@@ -464,9 +470,11 @@ let main() =
             note (not (onGroupOf active (fun group -> group.isIconOnly))) "Show icons only run again did not bring them back")
         attempt "group-tab-position" (fun () ->
             let options = choicesOf "group-tab-position" active
-            note (options.Length=3) "Position tabs for this group… does not offer top, left and right"
-            if options.Length=3 then
+            note (options.Length=4) "Position tabs for this group… does not offer top, bottom, left and right"
+            if options.Length=4 then
                 options.[1].run() |> ignore
+                note (onGroupOf active (fun group -> group.ts.dock)=TabDockBottom) "Position tabs for this group… bottom did not move the tabs"
+                options.[2].run() |> ignore
                 note (onGroupOf active (fun group -> group.ts.dock)=TabDockLeft) "Position tabs for this group… left did not move the tabs"
                 options.[0].run() |> ignore
                 note (onGroupOf active (fun group -> group.ts.dock)=TabDockTop) "Position tabs for this group… top did not bring them back")
@@ -514,21 +522,35 @@ let main() =
                 |> Seq.choose(function :? PinnedGroupFrame as frame when frame.Visible -> Some frame | _ -> None)
                 |> Seq.toList
             let outlineCount = outlines().Length
+            let hookCount = ResourceCounters.hookCount()
             let standaloneCommand = (Commands.find "group-always-on-top").Value
             note (standaloneCommand.scope=Everywhere && standaloneCommand.enabled standalone.Handle) "Standalone topmost command is unavailable"
             for expected in [true;false] do
                 standaloneCommand.run standalone.Handle |> ignore
                 note (standaloneCommand.state standalone.Handle=Some expected) "Standalone window topmost did not toggle"
                 note (outlines().Length=outlineCount+(if expected then 1 else 0)) "Standalone topmost outline did not toggle"
+            note (ResourceCounters.hookCount()=hookCount) "Unpinning left outline hooks installed"
             standaloneCommand.run standalone.Handle |> ignore
             let pinned = OS().windowFromHwnd standalone.Handle
             let outline = outlines() |> List.find(fun frame -> frame.Bounds.Contains(pinned.visibleBounds.Rectangle))
             let outlineWindow = OS().windowFromHwnd outline.Handle
             note (outlineWindow.isTopMost && outlineWindow.zorder<pinned.zorder) "Standalone outline is behind the pinned window"
+            pump 100
+            let beforeMove = outlineWindow.bounds.Rectangle
+            let original = standalone.Location
+            standalone.Location <- original + Size(52,42)
+            pump 400
+            let afterMove = outlineWindow.bounds.Rectangle
+            note (afterMove<>beforeMove && afterMove.Contains(pinned.visibleBounds.Rectangle))
+                 "Standalone outline did not follow a move before the fallback"
+            standalone.Location <- original
+            pump 400
+            note (outlineWindow.bounds.Rectangle=beforeMove) "The outline stayed behind on returning to the original position"
             standalone.Hide()
             pumpUntil "Standalone outline hiding with its window" (fun () -> not outline.Visible)
             standalone.Close()
             pumpUntil "Standalone outline disposal on close" (fun () -> outline.IsDisposed)
+            note (ResourceCounters.hookCount()=hookCount) "Closing the last pinned window left outline hooks installed"
             let topId = "group-always-on-top"
             let top = behaviorRow topId
             // WindowTabs only lays out chrome for on-screen windows.
@@ -573,6 +595,12 @@ let main() =
                         note (outline.isTopMost && outline.zorder<(OS().windowFromHwnd group.topWindow).zorder)
                              "The stationary pinned outline stayed below its window after a move")
             moveFront originalPosition.Point
+            turn keepId keep
+            checkModes true false
+            turn hideId hide
+            checkModes true true
+            turn keepId keep
+            checkModes false true
             turn keepId keep
             checkModes true true
             turn hideId hide
@@ -642,7 +670,7 @@ let main() =
             note ((Commands.find "change-group-icon").Value.enabled active && (Commands.find "restore-group-icon").Value.enabled active)
                  "The group's taskbar icon commands stay dimmed once its icons are combined"
             let taskbarIcons = choicesOf "change-group-icon" active
-            note (taskbarIcons |> List.exists(fun item -> item.label=tr Strings.TabMenu.commonTabIcons)) "Taskbar picker omitted common icons"
+            note (taskbarIcons |> List.exists(fun item -> item.label=tr Strings.TabMenu.chooseEmoji)) "Missing direct emoji picker"
             note (taskbarIcons |> List.exists(fun item -> item.label=tr Strings.TabMenu.restoreTaskbarIcon && item.detail="")) "Taskbar picker omitted its restore action"
             match taskbarIcons.Head.run() with
             | Choose icons -> icons.Head.run() |> ignore
@@ -713,6 +741,40 @@ let main() =
             pumpUntil "Ending the split" (fun () -> not (isSplit()))
             for id in needsSplit do
                 note (not ((Commands.find id).Value.enabled splitOne)) (id+" remains enabled after ending split view"))
+        attempt "save-group-template" (fun () -> runDone "save-group-template" active; note (called "saveGroupTemplate") "Group template did not capture the current group")
+        let cmdItem = WindowLaunch.item (Path.Combine(Environment.SystemDirectory,"cmd.exe"))
+        let template = {id="palette-template";name="Template fixture";items=[cmdItem;cmdItem]}
+        GroupTemplates.update template
+        attempt "new-group-from-template" (fun () ->
+            match (Commands.find "new-group-from-template").Value.run active with
+            | Choose [option] ->
+                note (option.detail="cmd ×2") "Template choice did not summarize repeated apps"
+                let picker = TabSearchForm([],[],settings=api,pages=[CommandPalette.actionsPage active],scope=ActionScope,windows=false)
+                picker.Show()
+                picker.ShowChoices(tr Strings.GroupTemplates.openGroup,[option])
+                pump 100
+                note (picker.RowIcons=[1]) "Template choice did not show one icon per app"
+                picker.Query <- "cmd.exe"
+                note (picker.Results.Length=1) "Template target path was no longer searchable"
+                picker.Back()
+                picker.Close()
+                option.run() |> ignore
+                note (called "openGroupTemplate palette-template") "Template choice did not open its recipe"
+            | _ -> failwith "Templates were not listed"
+            commandsRun.Add "new-group-from-template" |> ignore)
+        attempt "manage-group-templates" (fun () ->
+            match (Commands.find "manage-group-templates").Value.run active with
+            | Choose [option] ->
+                note (option.detail="cmd ×2") "Manage templates used a different summary"
+                match option.run() with
+                | Choose actions ->
+                    actions.[0].run() |> ignore
+                    note (called "editGroupTemplate palette-template") "Template could not be edited from the palette"
+                    actions.[2].run() |> ignore
+                    note (GroupTemplates.list().IsEmpty) "Template deletion kept the recipe"
+                | _ -> failwith "Template management did not offer actions"
+            | _ -> failwith "Template management did not list templates"
+            commandsRun.Add "manage-group-templates" |> ignore)
         // Workspaces and the settings window, which the program and the settings window do.
         attempt "save-workspace" (fun () -> runDone "save-workspace" active; note (called "saveWorkspace") "Save workspace did not save")
         attempt "restore-workspace" (fun () -> runDone "restore-workspace" active; note (called "restoreWorkspace") "Restore workspace did not restore")
@@ -1120,6 +1182,12 @@ let main() =
             palette.Query <- query
             note (palette.Results |> List.exists(fun entry -> entry.title=tr Strings.Settings.switcherStyle.caption))
                  (sprintf "The unselected switcher style was missing for %s" query)
+        for query in ["bottom";"底部";"下部"] do
+            palette.Query <- query
+            note (palette.Results |> List.exists(fun entry -> entry.title=tr Strings.Settings.tabPosition.caption))
+                 (sprintf "Position tabs was missing for %s" query)
+            note (palette.Results |> List.exists(fun entry -> entry.title=tr Strings.Commands.groupTabPosition.caption))
+                 (sprintf "Position tabs for this group was missing for %s" query)
         palette.Query <- ""
         // Its rows keep the colours it opened with, as the rest of it does: a theme tried from its
         // choices painted the rows in the new theme over the old background.
@@ -1551,7 +1619,8 @@ let main() =
         let height = Dpi.scale rows.RowHeight
         picked <- []
         click rows (left+width/2) (height/2)
-        check (picked=[1n]) "Clicking the indicator area should activate the row like a title click"
+        check (picked=[1n]) (sprintf "Clicking the indicator area should activate the row like a title click (picked %A, modifiers %A, closed %b, columns %A, rows %d)"
+                                  picked Control.ModifierKeys clickPicker.IsClosed rows.ColumnSpans rows.Roots.Count)
         let batch = TabSearchForm(candidates,[],pickMany=(fun ids -> picked <- ids))
         batch.Show()
         let rows = pickerRows()

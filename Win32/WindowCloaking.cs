@@ -65,6 +65,22 @@ namespace Bemo
             catch (InvalidCastException) { return false; }
         }
 
+        // A pinned window, an unreachable shell and a missing shell record are different.
+        // Only the last one warrants rebuilding a native button. Call on a worker.
+        public static bool MissingTaskbarRegistration(IntPtr hwnd)
+        {
+            const int TYPE_E_ELEMENTNOTFOUND = unchecked((int)0x8002802B);
+            try
+            {
+                int current;
+                Guid id;
+                return OnCurrentDesktop(hwnd, out current) == 0 && current != 0 &&
+                    desktops.GetWindowDesktopId(hwnd, out id) == TYPE_E_ELEMENTNOTFOUND;
+            }
+            catch (COMException) { return false; }
+            catch (InvalidCastException) { return false; }
+        }
+
         /// <summary>
         /// Some visible windows have no taskbar registration and hence no desktop ID. Infer
         /// their visible desktop only from a window the shell confirms is on the current one.

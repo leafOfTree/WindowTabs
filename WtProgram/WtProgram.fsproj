@@ -81,7 +81,6 @@
     <Compile Include="Shared\Serialize.fs" />
     <Compile Include="Shared\Win32Menu.fs" />
     <Compile Include="Shared\Services.fs" />
-    <Compile Include="Shared\TabIcons.fs" />
     <Compile Include="Shared\NumberShortcutRules.fs" />
     <Compile Include="Shared\ShortcutRules.fs" />
     <Compile Include="Shared\AppGroupingRules.fs" />
@@ -91,6 +90,7 @@
     <Compile Include="Shared\ThemeService.fs" />
     <Compile Include="Shared\AppearanceEditing.fs" />
     <Compile Include="Shared\SettingsColors.fs" />
+    <Compile Include="Shared\TabIcons.fs" />
     <Compile Include="Shared\GestureGlyph.fs" />
     <Compile Include="Shared\ThemedMenu.fs" />
     <Compile Include="Shared\AnimationWindow.fs" />
@@ -118,6 +118,9 @@
     <Compile Include="Notice.fs" />
     <Compile Include="WindowGroup.fs" />
     <Compile Include="TabStripDecorator.fs" />
+    <Compile Include="GroupPlugins\BadgeGuess.fs" />
+    <Compile Include="GroupPlugins\BadgeMonitor.fs" />
+    <Compile Include="GroupPlugins\TaskbarSnap.fs" />
     <Compile Include="GroupPlugins\SuperBarPlugin.fs" />
     <Compile Include="GroupPlugins\MouseScrollPlugin.fs" />
     <Compile Include="GroupPlugins\NumericTabHotKeyPlugin.fs" />
@@ -126,6 +129,10 @@
     <Compile Include="Desktop.fs" />
     <Compile Include="GroupEditorApply.fs" />
     <Compile Include="Workspace\WorkspaceData.fs" />
+    <Compile Include="Workspace\GroupTemplates.fs" />
+    <Compile Include="Workspace\WindowLaunch.fs" />
+    <Compile Include="Workspace\GroupPlacement.fs" />
+    <Compile Include="Workspace\WindowLaunchTracker.fs" />
     <Compile Include="Workspace\WorkspaceModel.fs" />
     <Compile Include="Commands.fs" />
     <Compile Include="CommandLine.fs" />
@@ -135,6 +142,8 @@
     <Compile Include="ManagerViewService\SettingsEditors.fs" />
     <Compile Include="ManagerViewService\SettingsPage.fs" />
     <Compile Include="ManagerViewService\SettingsUi.fs" />
+    <Compile Include="ManagerViewService\EmojiCatalog.fs" />
+    <Compile Include="ManagerViewService\EmojiPicker.fs" />
     <Compile Include="ManagerViewService\SettingsAlert.fs" />
     <Compile Include="ManagerViewService\ColorPickerWindow.fs" />
     <Compile Include="ManagerViewService\SettingsTreeList.fs" />
@@ -148,10 +157,12 @@
     <Compile Include="ManagerViewService\Views\DiagnosticsView.fs" />
     <Compile Include="ManagerViewService\Views\ProgramView.fs" />
     <Compile Include="ManagerViewService\Views\WorkspaceView.fs" />
+    <Compile Include="ManagerViewService\Views\GroupTemplateView.fs" />
     <EmbeddedResource Include="ManagerViewService\ApplyUpdate.ps1" LogicalName="ApplyUpdate.ps1" />
     <Compile Include="ManagerViewService\UpdateDialog.fs" />
     <Compile Include="ManagerViewService\DesktopManagerForm.fs" />
     <Compile Include="ManagerViewService\ManagerViewService.fs" />
+    <Compile Include="GroupTemplateLauncher.fs" />
     <Compile Include="FilterService.fs" />
     <Compile Include="DesktopPlugins\MouseGestureInput.fs" />
     <Compile Include="DesktopPlugins\MouseTriggerInput.fs" />
@@ -170,11 +181,15 @@
 
   <ItemGroup>
     <!-- Loaded by file name (GetManifestResourceStream "Bemo.ico"), so keep the bare names. -->
+    <EmbeddedResource Include="Resources\EmojiCatalog.txt" LogicalName="EmojiCatalog.txt" />
     <EmbeddedResource Include="Resources\*.ico" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Update="FSharp.Core" Version="10.1.401" />
+    <Reference Include="UIAutomationClient" />
+    <Reference Include="UIAutomationTypes" />
+    <Reference Include="WindowsBase" />
     <Reference Include="System.Net.Http" />
     <Reference Include="System.Windows.Forms" />
     <ProjectReference Include="..\Win32\Win32.csproj" />

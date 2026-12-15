@@ -254,6 +254,8 @@ type HotCornerTracker() =
         entered <- None
         observeLeave leaveRadius x y
 
+    member _.hasFired = fired.IsSome
+
     member _.progress(delayMs:int,now:DateTime) =
         match entered with
         | Some(_,since) when delayMs>0 -> max 0.0 (min 1.0 ((now-since).TotalMilliseconds/float delayMs))

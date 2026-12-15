@@ -12,6 +12,11 @@ open System.Threading
 open System.Windows.Forms
 open Bemo
 
+[<DllImport("gdi32.dll")>]
+extern int GetBkColor(IntPtr dc)
+[<DllImport("gdi32.dll")>]
+extern int GetDCBrushColor(IntPtr dc)
+
 module Timer =
     [<DllImport("winmm.dll")>]
     extern uint32 timeBeginPeriod(uint32 period)
@@ -104,6 +109,236 @@ let previewed (target:ILayoutDropTarget) (data:obj,pt:Pt) =
     match target.probe(data,pt,fun _ -> 1.0) with
     | Aimed(_,_,shown) -> shown
     | NearStrip _ -> false
+
+let checkEmojiPicker setPickerIcon =
+    let area = Rectangle(-1280,100,1280,900)
+    let pickerSize = Size(360,340)
+    check (EmojiPicker.Center(pickerSize,area)=Point(-820,380)) "Emoji picker is not centered on its monitor"
+    let favorites = EmojiChoice.favorites
+    check (favorites.Length=100 && Array.distinct favorites=favorites && Array.forall EmojiChoice.valid favorites)
+          "The single-page emoji grid needs 100 distinct usable icons"
+    use sheet = Bemo.Win32.Forms.EmojiBitmap.RenderGrid(favorites,10,30)
+    for index in [0;9;10;99] do
+        use single = Bemo.Win32.Forms.EmojiBitmap.Render(favorites.[index],30)
+        let left,top = index%10*30,index/10*30
+        for x in 0..29 do
+            for y in 0..29 do
+                check (sheet.GetPixel(left+x,top+y)=single.GetPixel(x,y)) "Emoji grid cell differs from its standalone icon"
+    for emoji in ["🚀";"👩🏽‍💻";"🇬🇧";"1️⃣";"❤️"] do
+        check (EmojiChoice.valid emoji) (sprintf "The picker rejected %s" emoji)
+    check (not (EmojiChoice.valid "🚀🚀") && not (EmojiChoice.valid "example")) "The picker accepted multiple icons or ordinary text"
+    for text,expected in [" 工作区","工";"Notes","N";"👩🏽‍💻 team","👩🏽‍💻";"e\u0301cole","e\u0301"] do
+        check (EmojiChoice.first text=Some expected && EmojiChoice.valid expected) "Custom icon lost its first character"
+    let ink (bitmap:Bitmap) =
+        seq { for y in 0..bitmap.Height-1 do
+                  for x in 0..bitmap.Width-1 do yield int (bitmap.GetPixel(x,y).A) } |> Seq.sum
+    for glyph in ["A";"工";"1";"1️⃣"] do
+        use icon = Bemo.Win32.Forms.EmojiBitmap.Render(glyph,64)
+        use regular = Bemo.Win32.Forms.EmojiBitmap.RenderGrid([|glyph|],1,64)
+        if glyph="1️⃣" then check (ink icon=ink regular) "Keycap emoji should retain its original weight"
+        else check (ink icon>ink regular) ("Expected a bold character icon for "+glyph)
+    use letter = (GroupIconFile.load (EmojiChoice.prefix+"工")).Value
+    use rocket = (GroupIconFile.load (EmojiChoice.prefix+"🚀")).Value
+    use image = rocket.ToBitmap()
+    check (seq {for x in 0..4..image.Width-1 do for y in 0..4..image.Height-1 do yield image.GetPixel(x,y)}
+           |> Seq.exists(fun p -> p.A>128uy && abs(int p.R-int p.B)>40)) "The Windows emoji icon lost its colour layers"
+    use input = new EmojiInput(Text="🚀",Width=160,BorderStyle=BorderStyle.None)
+    input.Text <- "🚀🚀"
+    use painted = new Bitmap(input.Width,input.Height)
+    input.DrawToBitmap(painted,input.ClientRectangle)
+    check (seq {for x in 0..painted.Width-1 do for y in 0..painted.Height-1 do yield painted.GetPixel(x,y)}
+           |> Seq.exists(fun p -> abs(int p.R-int p.B)>60)) "Pasted emoji lost its colour in the input"
+    check (painted.GetPixel(painted.Width-5,painted.Height/2).ToArgb()=input.BackColor.ToArgb()) "The unused input area had a black background"
+    let second = input.GetPositionFromCharIndex(2).X
+    check (second>0 && (seq {for x in second..painted.Width-1 do for y in 0..painted.Height-1 do yield painted.GetPixel(x,y)}
+                        |> Seq.exists(fun p -> abs(int p.R-int p.B)>60))) "Second emoji lost its colour"
+    use host = new Form(ShowInTaskbar=false)
+    host.Controls.Add input
+    host.Show()
+    input.Clear()
+    input.BackColor <- Color.FromArgb(37,37,37)
+    input.Focus() |> ignore
+    WinUserApi.SendMessage(input.Handle,WindowMessages.WM_CHAR,IntPtr(int 'A'),IntPtr.Zero) |> ignore
+    input.Update()
+    input.DrawToBitmap(painted,input.ClientRectangle)
+    check (input.Visible && input.Text="A" && painted.GetPixel(painted.Width-4,painted.Height/2).ToArgb()=input.BackColor.ToArgb())
+          "Typing in the dark emoji editor lost its background or left drawing disabled"
+    input.Text <- "A👌B"
+    for index in [1;3;4;0] do
+        input.Select(index,0)
+        let before = (SettingsCaret.position input).Value.X
+        input.DrawToBitmap(painted,input.ClientRectangle)
+        check ((SettingsCaret.position input).Value.X=before && input.SelectionStart=index) "Painting moved the insertion caret"
+    input.Text <- "❤️"
+    input.Focus() |> ignore
+    input.Select(input.TextLength,0)
+
+    input.DrawToBitmap(painted,input.ClientRectangle)
+    let caret = (SettingsCaret.position input).Value
+    let red = [for x in 0..painted.Width-1 do
+                   if seq {0..painted.Height-1} |> Seq.exists(fun y ->
+                       let pixel = painted.GetPixel(x,y)
+                       int pixel.R-int pixel.G>60) then yield x]
+    check (not red.IsEmpty && List.max red<caret.X) (sprintf "The pasted heart should end before the insertion caret (ink=%A, caret=%d)" red caret.X)
+    input.Text <- "👌"
+    input.Select(input.TextLength,0)
+    input.DrawToBitmap(painted,input.ClientRectangle)
+    let rows = [for y in 0..painted.Height-1 do
+                    if seq {0..painted.Width-1} |> Seq.exists(fun x ->
+                        let pixel = painted.GetPixel(x,y)
+                        int pixel.R-int pixel.B>60) then yield y]
+    check (rows.Length>=input.Font.Height/2) "The OK hand shrank to a dot in the editor"
+    let choices = ResizeArray<string>()
+    let switched = Event<unit>()
+    let mutable activeTab = IntPtr(101)
+    let order = { new ICellOutput<List2<IntPtr>> with
+                      member _.changed = switched.Publish
+                      member _.value = List2([activeTab]) }
+    let opening = Stopwatch.StartNew()
+    (EmojiPicker() :> IEmojiPicker).Choose(host,choices.Add,Some order)
+    printfn "METRIC emoji-open=%dms" opening.ElapsedMilliseconds
+    check (not EmojiCatalog.available.IsValueCreated) "Opening the picker started a complete emoji scan"
+    use picker = Application.OpenForms |> Seq.cast<Form> |> Seq.find(fun f -> f.Visible && f.Text=tr Strings.TabMenu.setTabIcon)
+    check (not picker.Modal && host.Enabled) "The icon picker blocked the tab menu"
+    let rec descendants (control:Control) = seq {
+        for child in control.Controls |> Seq.cast<Control> do
+            yield child
+            yield! descendants child }
+    let controls = descendants picker |> List.ofSeq
+    let tiles = controls |> List.choose(function :? Button as b when EmojiChoice.favorites |> Array.contains b.AccessibleName -> Some b | _ -> None)
+    let limit = Stopwatch.StartNew()
+    while limit.ElapsedMilliseconds<5000L && tiles |> List.exists(fun b -> isNull b.Image) do
+        Application.DoEvents()
+        Thread.Sleep(5)
+    check (tiles.Length=100 && tiles |> List.forall(fun b -> not (isNull b.Image))) "Colour grid did not finish loading"
+    let search = controls |> List.pick(function :? TextBox as t when t.AccessibleName=tr Strings.TabMenu.searchEmoji -> Some t | _ -> None)
+    let category index =
+        controls |> List.pick(function :? Button as b when b.AccessibleName=tr Strings.TabMenu.emojiCategories.[index] -> Some b | _ -> None)
+    let scrollbar = controls |> List.pick(function :? SettingsScrollBar as bar -> Some bar | _ -> None)
+    let waitFor predicate =
+        let watch = Stopwatch.StartNew()
+        while watch.ElapsedMilliseconds<8000L && not (predicate()) do
+            Application.DoEvents()
+            Thread.Sleep(5)
+        check (predicate()) "Emoji grid did not finish updating"
+    waitFor (fun () -> [0..7] |> List.forall(fun i -> not (isNull (category i).Image)))
+    check (search.PointToScreen(Point.Empty).Y < (category 0).PointToScreen(Point.Empty).Y) "Global search belongs above categories"
+    search.Text <- "rocket"
+    search.Text <- "face"
+    search.Text <- "火箭"
+    waitFor (fun () -> tiles.Head.AccessibleName="🚀" && not (isNull tiles.Head.Image))
+    check (List.contains tiles.Head.AccessibleDescription ["rocket";"火箭"]) "Expected a localized rocket tooltip"
+    let catalog = EmojiCatalog.available.Value.Result
+    printfn "METRIC emoji-supported=%d" catalog.Length
+    check (catalog |> Array.forall(fun row -> EmojiChoice.valid row.emoji)) "An available emoji cannot be used as an icon"
+    search.Text <- "RoCkEt"
+    check (tiles.Head.AccessibleName="🚀") "English emoji search missed the exact name"
+    search.Text <- "no_such_emoji"
+    check (tiles |> List.forall(fun t -> not t.Visible)) "Empty search retained old tiles"
+    (category 2).PerformClick()
+    check (not scrollbar.Visible && search.Text="") "Curated people should fit one page"
+    for i in 1..7 do
+        let page = EmojiCatalog.find catalog i "" 0
+        check (page.Length>0 && page.Length<=100) "Each curated category should fit one page"
+    let heading = controls |> List.pick(function :? Label as l when l.Text=tr Strings.TabMenu.emojiCategories.[2] -> Some l | _ -> None)
+    check (not heading.UseMnemonic) "Category titles must display literal ampersands"
+    let people = EmojiCatalog.find catalog 2 "" 0
+    check (Array.contains "💃" people && Array.contains "🏊" people) "People should include common actions"
+    check (Array.contains "👍" people && not (Array.contains "👍🏽" people)) "Default people should collapse skin tones"
+    let medium = EmojiCatalog.find catalog 2 "" 3
+    check (Array.contains "👍🏽" medium && not (Array.contains "👍" medium)) "Skin tone did not replace the default"
+    check (Strings.TabMenu.emojiCategories.Length=8 && tiles.Head.BackColor=picker.BackColor) "Expected eight categories and a flat grid"
+    let thumbs = EmojiCatalog.find catalog 5 "thumbs up" 3
+    check (Array.contains "👍" thumbs && Array.contains "👍🏽" thumbs) "Full search should include all supported tones"
+    check (EmojiCatalog.find catalog 0 "🦷" 0 = [|"🦷"|]) "Search missed an emoji outside the curated categories"
+    search.Text <- "face"
+    let matches = EmojiCatalog.find catalog 0 "face" 0
+    check scrollbar.Visible "Full catalog search should scroll"
+    WinUserApi.SendMessage(scrollbar.Handle,0x0100,IntPtr(int Keys.Down),IntPtr.Zero) |> ignore
+    check (tiles.Head.AccessibleDescription=EmojiCatalog.displayName EmojiCatalog.names.Value.Result matches.[10]) "Scrolled emoji tooltip is stale"
+    check (tiles.Head.AccessibleName=matches.[10]) "The next emoji row was not displayed"
+    (category 2).PerformClick()
+    let swatch = controls |> List.find(fun c -> c.AccessibleName=tr Strings.TabMenu.emojiTones.[3]) :?> Button
+    swatch.PerformClick()
+    check (not scrollbar.Visible && tiles.Head.AccessibleName=medium.[0]) "Changing tone should reset the grid"
+    (category 0).PerformClick()
+    check (tiles |> List.map(fun b -> b.AccessibleName) |> List.toArray = favorites) "Returning home lost the original 100 emoji"
+    for emoji in EmojiChoice.favorites.[0..1] do
+        let tile = controls |> List.find(fun c -> c.AccessibleName=emoji) :?> Button
+        tile.PerformClick()
+    check (List.ofSeq choices=List.ofArray EmojiChoice.favorites.[0..1]) "The picker must apply two clicks during one visit"
+    let editor = controls |> List.find(fun c -> c :? EmojiInput)
+    editor.Focus() |> ignore
+    let hasSelection emoji =
+        let tile = controls |> List.find(fun c -> c.AccessibleName=emoji)
+        use shot = new Bitmap(tile.Width,tile.Height)
+        tile.DrawToBitmap(shot,tile.ClientRectangle)
+        let accent = (SettingsColors.current()).accent
+        [0..Dpi.scale 2] |> List.exists(fun y -> shot.GetPixel(tile.Width/2,y).ToArgb()=accent.ToArgb())
+    check (hasSelection EmojiChoice.favorites.[1] && not (hasSelection EmojiChoice.favorites.[0])) "Only the latest emoji should stay outlined after focus moves"
+    let field = editor :?> EmojiInput
+    let originalBackground = field.BackColor
+    field.BackColor <- Color.FromArgb(37,37,37)
+    use surface = field.CreateGraphics()
+    let dc = surface.GetHdc()
+    try
+        let brush = WinUserApi.SendMessage(field.Parent.Handle,WindowMessages.WM_CTLCOLOREDIT,dc,field.Handle)
+        let expected = ColorTranslator.ToWin32(field.BackColor)
+        check (brush=WinGdiApi.GetStockObject(18) && GetBkColor(dc)=expected && GetDCBrushColor(dc)=expected)
+              "Native EDIT used a different background before the buffered paint"
+    finally
+        surface.ReleaseHdc(dc)
+        field.BackColor <- originalBackground
+    field.Text <- "👌"
+    field.Text <- "iiiiii"
+    field.SelectAll()
+    let getStyle = typeof<Control>.GetMethod("GetStyle",BindingFlags.Instance ||| BindingFlags.NonPublic)
+    check (field.SelectionLength=6 && not (unbox<bool> (getStyle.Invoke(field,[|box ControlStyles.UserPaint|]))))
+          "Selecting ordinary text must use the native EDIT layout after replacing emoji"
+    field.Select(field.TextLength,0)
+    field.Update()
+    use narrow = new Bitmap(field.Width,field.Height)
+    field.DrawToBitmap(narrow,field.ClientRectangle)
+    let caretX = (SettingsCaret.position field).Value.X
+    let lastInk =
+        seq { for x in 0..narrow.Width-1 do
+                  for y in 0..narrow.Height-1 do
+                      if TextContrast.ratio (narrow.GetPixel(x,y)) field.BackColor > 2.0 then yield x }
+        |> Seq.max
+    check (caretX>lastInk && caretX-lastInk<=Dpi.scale 4)
+          (sprintf "Narrow text ends at %d but the caret is at %d" lastInk caretX)
+    editor.Text <- "工作"
+    check (not (hasSelection EmojiChoice.favorites.[1])) "Typing a new icon left the previous emoji selected"
+    check (choices.Count=5 && choices.[4]="工" && editor.Text="工作") "Typing should apply the first character immediately"
+    let preview = controls |> List.find(fun c -> c :? PictureBox) :?> PictureBox
+    use sample = new Bitmap(preview.Width,preview.Height)
+    preview.DrawToBitmap(sample,preview.ClientRectangle)
+    check (seq {for x in 0..sample.Width-1 do for y in 0..sample.Height-1 do yield sample.GetPixel(x,y)}
+           |> Seq.exists(fun pixel -> TextContrast.ratio pixel preview.BackColor >= 3.0)) "Text icon preview lost contrast"
+    tiles.Head.PerformClick()
+    check (editor.Text="" && choices.Count=6 && choices.[5]=favorites.[0]) "Picking from the grid retained the previous text icon"
+    editor.Text <- "工作"
+    check (choices.Count=7 && choices.[6]="工") "Re-entering the same text after a grid pick did not apply it"
+    setPickerIcon (Some(EmojiChoice.prefix+EmojiChoice.favorites.[0]))
+    activeTab <- IntPtr(102)
+    switched.Trigger()
+    Application.DoEvents()
+    check (editor.Text="" && hasSelection EmojiChoice.favorites.[0]) "Switching tabs did not synchronize the selection"
+    setPickerIcon None
+    let closeButton = picker.AcceptButton :?> Control
+    check (closeButton.Text=tr Strings.TabMenu.close) "The picker needs a Close button"
+    check (closeButton.PointToScreen(Point.Empty).Y > editor.PointToScreen(Point(0,editor.Height)).Y) "Close must sit below the icon input"
+    picker.AcceptButton.PerformClick()
+    check (not picker.Visible && choices.Count=7) "Close should only close the icon picker"
+    opening.Restart()
+    (EmojiPicker() :> IEmojiPicker).Choose(host,choices.Add,None)
+    printfn "METRIC emoji-reopen=%dms" opening.ElapsedMilliseconds
+    use reopened = Application.OpenForms |> Seq.cast<Form> |> Seq.find(fun f -> f.Visible && f.Text=tr Strings.TabMenu.setTaskbarIcon)
+    let loaded = descendants reopened |> Seq.filter(function :? Button as b -> Array.contains b.AccessibleName favorites && not (isNull b.Image) | _ -> false)
+    check (Seq.length loaded=100) "Reopening the picker should reuse the rendered sheet immediately"
+    reopened.Close()
+    host.Controls.Remove input
+    host.Close()
 
 let main() =
     // A pointer over a strip joins; over a group's window or a helper window owned by its
@@ -217,6 +452,50 @@ let main() =
         check (hit=app.Handle) (sprintf "A drag over an app's child window found %A, not its window %A" hit app.Handle)
         let appSurfaces = Map2(List2([app.Handle,surface]))
         check (DragRouting.resolve strips appSurfaces centre hit owner=LayoutHit app.Handle) "A drag over an app's child window did not offer a pane"
+        // A different window has focus. Only a window covering this point can block the drop.
+        use cover = new Form(ShowInTaskbar=false,TopMost=true,StartPosition=FormStartPosition.Manual,
+                             FormBorderStyle=FormBorderStyle.None,Location=Point(530,120),Size=Size(200,160))
+        cover.Show()
+        cover.Activate()
+        Application.DoEvents()
+        check (DragRouting.exposedAt centre appSurfaces=Some app.Handle) "An inactive exposed window was not a drop target"
+        cover.Location <- Point(200,200)
+        Application.DoEvents()
+        check ((DragRouting.exposedAt centre appSurfaces).IsNone) "A covered window was offered for a split"
+        // The pointer stops before the covering window leaves. No second mouse move
+        // arrives, and the other screen keeps focus throughout the dwell.
+        let edge = Pt(app.Right-2,app.Top+app.Height/2)
+        cover.Location <- Point(edge.x-50,edge.y-40)
+        Application.DoEvents()
+        let offered = ref false
+        let inactive =
+            {new ILayoutDropTarget with
+                member _.probe(_,pt,rest) =
+                    let zone = SplitAt([],SideBySide,Second)
+                    offered.Value <- pt=edge && rest zone>=1.0
+                    Aimed(SplitAim,Some zone,offered.Value)
+                member _.clearPreview() = ()
+                member _.commit(_,_) = false}
+        let carried = AnimationWindow(OS())
+        let waiting =
+            DragFloatingState({ imageOffset=(fun () -> Pt()); targets=Map2(); layoutTargets=Map2(List2([app.Handle,inactive]))
+                                data=null; animationWindow=carried; onDragIn=ignore }) :> IDragState
+        try
+            check (fst (DragRouting.windowsAt edge)=cover.Handle) "The drag fixture did not start over the covering window"
+            waiting.mouseMove edge
+            let other = Mon.all.list |> List.tryFind(fun mon -> not(mon.displayRect.containsPoint edge))
+            cover.Location <- other |> Option.map(fun mon -> Point(mon.workRect.x+40,mon.workRect.y+40)) |> Option.defaultValue (Point(530,120))
+            let foreground = WinUserApi.GetForegroundWindow()
+            let clock = Stopwatch.StartNew()
+            while not offered.Value && clock.ElapsedMilliseconds<2000L do
+                Application.DoEvents()
+                Thread.Sleep(5)
+            check (offered.Value && WinUserApi.GetForegroundWindow()=foreground && foreground<>app.Handle)
+                  "An exposed edge needed focus or another mouse move to offer a split"
+        finally
+            waiting.dispose()
+            carried.Dispose()
+        cover.Hide()
         // A group showing only its rest line, no place yet, is told to take it away when the tab
         // floats off or the drag ends: the line once stayed on the screen after the drag.
         let cleared = ref 0
@@ -311,6 +590,12 @@ let main() =
         release capture (Pt(750,615))
         check (events.Contains "parent end" && events.Contains "source end" && events.Contains "other end" && not(events.Exists(fun e -> e.StartsWith "parent drop")) && ended())
               (sprintf "A tab let go over a strip did not end the drag there: %A" (List.ofSeq events))
+        // No second move follows a jump to the other monitor's strip.
+        source.Activate()
+        let capture = startDrag "jump"
+        move capture (Pt(750,615))
+        release capture (Pt(750,615))
+        check (events.Contains "other enter" && ended()) "A jump to the other strip needed another mouse move"
         // Dragged away from every strip, it floats and is let go as a window of its own.
         let capture = startDrag "float"
         move capture (Pt(230,615))
@@ -457,6 +742,9 @@ let main() =
         api.setValue("autoHideMode",box "Never")
         let mouse = Event<int * IntPtr>()
         let newTabRequests = Collections.Concurrent.ConcurrentQueue<IntPtr>()
+        let mutable pickerIcon = None
+        let mutable iconTarget = IntPtr.Zero
+        let mutable renameKey = 0
         let names = Collections.Concurrent.ConcurrentDictionary<IntPtr,string>()
         let nameReads = ref 0
         /// The colour the program keeps for the group, as a group made by hand would.
@@ -474,8 +762,8 @@ let main() =
             member _.getWindowNameOverride hwnd =
                 Threading.Interlocked.Increment(&nameReads.contents) |> ignore
                 match names.TryGetValue(hwnd) with | true,name -> Some name | _ -> None
-            member _.getTabIcon _ = None
-            member _.setTabIcon(_,_) = ()
+            member _.getTabIcon _ = pickerIcon
+            member _.setTabIcon(hwnd,_) = iconTarget <- hwnd
             member _.getTabColorOverride _ = None
             member _.setTabColorOverride _ = ()
             member _.getTabColor(_,_) = None
@@ -492,7 +780,13 @@ let main() =
             member _.setAutoGroupingEnabled _ _ = ()
             member _.tabAppearanceInfo = ThemeService.currentAppearance()
             member _.setHotKey _ _ = true
-            member _.getHotKey key = if key="newTab" then 1614 elif key="closeTab" then SettingsCatalog.shortcutDefault "closeTab" else 0
+            member self.tabMenuState path = TabMenuState.read self Services.filter path
+            member _.getHotKey key =
+                match key with
+                | "newTab" -> 1614
+                | "closeTab" -> SettingsCatalog.shortcutDefault "closeTab"
+                | "rename-tab" -> renameKey
+                | _ -> 0
             member _.newTab hwnd = newTabRequests.Enqueue(hwnd)
             member _.activateWindow _ = ()
             member _.suspendTabMonitoring() = ()
@@ -501,9 +795,13 @@ let main() =
             member _.windowCandidates _ = []
             member _.switchGroupWindows _ = ()
             member _.toggleSearch _ = ()
+            member _.saveGroupTemplate _ = ()
+            member _.openGroupTemplate _ = ()
+            member _.editGroupTemplate _ = ()
             member _.saveWorkspace() = ()
             member _.restoreWorkspace() = ()
             member _.restoreWorkspaceNamed _ = ()
+            member _.moveTabTargets _ = []
             member _.detachTab _ = ()
             member _.editGroups _ = ()
             member _.windowShortcuts() = []
@@ -698,7 +996,7 @@ let main() =
                         let a = paneRect group First
                         let point = Pt(a.x+a.width/2,a.y+a.height/2)
                         let decorator = decoratorOf group
-                        let drag = box {sourceInFront=true; tab=Tab(partner);tabOffset=Pt();tabSize=Sz(100,24);tabInfo=group.ts.tabInfo(Tab(partner));tabShift=0;tabAlignment=TabLeft;column=None}
+                        let drag = box {sourceInFront=true; tab=Tab(partner);tabOffset=Pt();tabSize=Sz(100,24);tabInfo=group.ts.tabInfo(Tab(partner));tabShift=0;tabAlignment=TabLeft;column=None;below=false}
                         check (previewed decorator (drag,point)) "The centre of an empty pane rejected a tab"
                         decorator.clearPreview()
                         check (group.splitLayout=Some s) "Cancelling an empty-pane preview changed the layout"
@@ -935,7 +1233,7 @@ let main() =
                         let decorator = decoratorOf group
                         let before = group.splitLayout.Value
                         let order = group.lorder.list
-                        let drag = box {sourceInFront=true; tab=Tab(partner);tabOffset=Pt();tabSize=Sz(100,24);tabInfo=group.ts.tabInfo(Tab(partner));tabShift=0;tabAlignment=TabLeft;column=None}
+                        let drag = box {sourceInFront=true; tab=Tab(partner);tabOffset=Pt();tabSize=Sz(100,24);tabInfo=group.ts.tabInfo(Tab(partner));tabShift=0;tabAlignment=TabLeft;column=None;below=false}
                         let frame = group.layoutFrame
                         let point = Pt(frame.left+2,frame.y+frame.height/2)
                         check (previewed decorator (drag,point)) "Own edge did not accept a split preview"
@@ -956,7 +1254,7 @@ let main() =
                             | null -> false
                             | value -> (value.GetType().GetProperty("Value").GetValue(value) :?> Form).Visible)
                         onGroup(fun group ->
-                            let drag = box {sourceInFront=true; tab=Tab(partner);tabOffset=Pt();tabSize=Sz(100,24);tabInfo=group.ts.tabInfo(Tab(partner));tabShift=0;tabAlignment=TabLeft;column=None}
+                            let drag = box {sourceInFront=true; tab=Tab(partner);tabOffset=Pt();tabSize=Sz(100,24);tabInfo=group.ts.tabInfo(Tab(partner));tabShift=0;tabAlignment=TabLeft;column=None;below=false}
                             let frame = group.layoutFrame
                             check (previewed (decoratorOf group) (drag,Pt(frame.left+2,frame.y+frame.height/2))) "A drop preview did not show")
                         check (previewShown()) "A drop preview was not visible"
@@ -1182,7 +1480,7 @@ let main() =
                             onHelper(fun () -> form.MinimumSize <- Size(0,0))
                             onGroup(fun group -> if group.splitLayout.IsSome then group.execute(EndSplit(Some shown)))
                             waitOperation()
-                    let dragOf (group:WindowGroup) hwnd = box {sourceInFront=true; tab=Tab(hwnd);tabOffset=Pt();tabSize=Sz(100,24);tabInfo=group.ts.tabInfo(Tab(source));tabShift=0;tabAlignment=TabLeft;column=None}
+                    let dragOf (group:WindowGroup) hwnd = box {sourceInFront=true; tab=Tab(hwnd);tabOffset=Pt();tabSize=Sz(100,24);tabInfo=group.ts.tabInfo(Tab(source));tabShift=0;tabAlignment=TabLeft;column=None;below=false}
                     // A tab from another group splits at an edge too, beside the tab shown.
                     let foreign = handles.[2]
                     onHelper(fun () -> forms.[2].Pinned <- false; forms.[2].Show())
@@ -1236,8 +1534,7 @@ let main() =
                     check (onGroup(fun group -> group.splitLayout |> Option.exists(fun s -> s.tree.axis=SideBySide && s.tree.first=Leaf(Occupied shown) && s.tree.second=Leaf(Occupied foreign))))
                           (sprintf "A tab from another group did not take the edge's pane beside the tab shown: %A, shown %A, foreign %A" (onGroup(fun group -> group.layout)) shown foreign)
                     // With a tab behind chosen over the panes, a drop aims at that tab, the one shown,
-                    // not at the panes parked out of sight: it splits the window shown and lets the
-                    // parked panes go.
+                    // not at the panes parked out of sight. Both layouts remain available.
                     do
                         let behind = onGroup(fun group -> group.windows.items.list |> List.find(fun hwnd -> hwnd<>shown && hwnd<>foreign))
                         onGroup(fun group -> group.tabActivate(Tab(behind),false))
@@ -1245,21 +1542,58 @@ let main() =
                         check (onGroup(fun group -> (match group.layout with Parked _ -> true | _ -> false) && group.topWindow=behind)) "Choosing the tab behind did not park the panes"
                         let fourth = handles.[3]
                         onHelper(fun () -> forms.[3].Pinned <- false; forms.[3].Show())
+                        let original = onGroup(fun group -> group.lorder.list)
                         let leftPoint = onGroup(fun group -> let frame = group.layoutFrame in Pt(frame.left+2,frame.y+frame.height/2))
                         check (onGroup(fun group -> previewed (decoratorOf group) (dragOf group fourth,leftPoint))) "The window shown over parked panes was not offered an edge"
                         check (onGroup(fun group -> (decoratorOf group).commit(dragOf group fourth,leftPoint))) "A drop beside the window shown over parked panes was refused"
                         waitSplit()
                         check (onGroup(fun group -> group.splitLayout |> Option.exists(fun s -> s.tree.first=Leaf(Occupied fourth) && s.tree.second=Leaf(Occupied behind))))
-                              (sprintf "The drop did not split the window shown, letting the parked panes go: %A" (onGroup(fun group -> group.layout)))
-                        onGroup(fun group -> group.execute(EndSplit None); group.removeWindow fourth)
-                        waitOperation()
-                        onHelper(fun () -> forms.[3].Hide(); forms.[3].Pinned <- true; forms.[3].Bounds <- Rectangle(-20000,-20000,640,480))
-                        // The split of the tab shown with the other group's tab again, as the next steps expect.
-                        onGroup(fun group -> group.tabActivate(Tab(shown),false))
-                        waitOperation()
-                        onGroup(fun group -> group.dropTab(foreign,SplitAt([],SideBySide,Second),shown))
+                              (sprintf "The drop did not split the window shown: %A" (onGroup(fun group -> group.layout)))
+                        let expected = original |> List.collect(fun h -> if h=behind then [fourth;behind] else [h])
+                        check (onGroup(fun group -> group.lorder.list=expected && group.layouts.Length=2)) "The new split moved away from its starting tab or replaced another split"
+                        let saved = onGroup(fun group ->
+                            group.lorder.list |> List.choose(fun h -> WindowSplitLayout.read h |> Option.map(fun (pane,_) -> h,pane)))
+                        check (SplitPersistence.rebuildAll saved |> List.map SplitView.paneOrder = [[fourth;behind];[shown;foreign]]) "The native restart properties lost one of two splits"
+                        let moved = [fourth;behind;shown;foreign]
+                        onGroup(fun group -> group.run(SetTabOrder moved); group.tabActivate(Tab shown,false))
                         waitSplit()
-                        check (onGroup(fun group -> group.splitLayout |> Option.exists(fun s -> s.tree.first=Leaf(Occupied shown) && s.tree.second=Leaf(Occupied foreign)))) "The split did not come back as it was"
+                        check (onGroup(fun group -> group.lorder.list=moved && SplitView.paneOrder group.layout=[shown;foreign])) "Switching splits changed the tab order or lost the first split"
+                        onGroup(fun group -> group.tabActivate(Tab behind,false))
+                        waitSplit()
+                        check (onGroup(fun group -> group.lorder.list=moved && SplitView.paneOrder group.layout=[fourth;behind])) "The second split did not return"
+                        // A free tab is already selected when its drag starts. Restore both panes immediately.
+                        let free = handles.[4]
+                        onHelper(fun () -> forms.[4].Pinned <- false; forms.[4].Show())
+                        onGroup(fun group -> group.addWindow(free,false); group.tabActivate(Tab free,false))
+                        waitOperation()
+                        check (onGroup(fun group -> group.topWindow=free && group.splitLayout.IsNone)) "The free tab did not cover the splits"
+                        onGroup(fun group ->
+                            let monitor = decoratorOf group :?> ITabStripMonitor
+                            monitor.tabClick(MouseLeft,Tab free,TabBackground,MouseDown,group.ts.tabLocation(Tab free),Keys.None)
+                            let target = decoratorOf group :?> IDragDropTarget
+                            check (target.dragEnter (dragOf group free) (Pt(10,10))) "The free tab could not start a drag"
+                            target.dragExit()
+                            check (group.splitLayout |> Option.exists(fun s -> SplitView.windows s=[fourth;behind]))
+                                  "Dragging the selected tab out exposed just one window of the previous split"
+                            target.dragEnd())
+                        waitSplit()
+                        onHelper(fun () -> forms.[4].Hide(); forms.[4].Pinned <- true; forms.[4].Bounds <- Rectangle(-20000,-20000,640,480))
+                        onGroup(fun group ->
+                            group.tabActivate(Tab fourth,false)
+                            let monitor = decoratorOf group :?> ITabStripMonitor
+                            monitor.tabClick(MouseLeft,Tab fourth,TabBackground,MouseDown,group.ts.tabLocation(Tab fourth),Keys.None)
+                            let target = decoratorOf group :?> IDragDropTarget
+                            check (target.dragEnter (dragOf group fourth) (Pt(10,10))) "The pane could not start a drag"
+                            target.dragExit()
+                            target.dragEnd())
+                        waitOperation()
+                        check (onGroup(fun group -> group.topWindow=behind && group.splitLayout.IsNone && SplitView.paneOrder group.layout=[shown;foreign]))
+                              "Dragging a pane out switched to a different parked split"
+                        onHelper(fun () -> forms.[3].Hide(); forms.[3].Pinned <- true; forms.[3].Bounds <- Rectangle(-20000,-20000,640,480))
+                        // Ending one split leaves the other intact.
+                        onGroup(fun group -> group.tabActivate(Tab(shown),false))
+                        waitSplit()
+                        check (onGroup(fun group -> SplitView.paneOrder group.layout=[shown;foreign])) "The split did not come back as it was"
                     // A tab behind chosen right after a swap, while the panes are still moving, fills
                     // the group's frame. It waited at the host pane's rectangle, and the change of front
                     // window dropped its placement as it would a stale follower's: it stayed pane-sized,
@@ -1604,6 +1938,8 @@ let main() =
                         applyPlacement group ShowWindowCommands.SW_SHOWMAXIMIZED
                         group.tabActivate(Tab selected,false)))
                     waitOperation()
+                    onGroup(fun group -> group.run(SetActiveTabIcon(Some (EmojiChoice.prefix+"🚀"))))
+                    check (iconTarget=selected) "Emoji choice did not follow the newly activated tab"
                     check (OS().windowFromHwnd(selected).isMaximized) "Selecting a tab cancelled its pending maximize"
                     onHelper(fun () -> for hwnd in handles |> List.take count do OS().windowFromHwnd(hwnd).showWindow(ShowWindowCommands.SW_SHOWMAXIMIZED))
                     check (handles |> List.take count |> List.forall(fun hwnd -> OS().windowFromHwnd(hwnd).isMaximized)) "Restore probe needs maximized fixtures"
@@ -1826,7 +2162,15 @@ let main() =
                                     |> fun field -> field.GetValue(group.ts)
                     let images = ResizeArray<Img>()
                     try
-                        let items = decorator.GetType().GetMethod("contextMenu",flags).Invoke(decorator,[|box hwnd;box images|]) :?> List2<ContextMenuItem>
+                        let items = decorator.GetType().GetMethod("contextMenu",flags).Invoke(decorator,[|box hwnd|]) :?> List2<ContextMenuItem>
+                        match items.list |> List.skipWhile(function CmiDeferred(name,_) -> name<>Localization.tr Strings.Commands.moveTabToGroup.caption | _ -> true) with
+                        | CmiDeferred _ :: CmiRegular save :: CmiRegular pin :: CmiRegular top :: CmiPopUp behavior :: CmiSeparator :: _ ->
+                            check (save.text=Localization.tr Strings.GroupTemplates.saveFromGroup &&
+                                   top.text=Localization.tr Strings.TabMenu.groupTopmost &&
+                                   behavior.text=Localization.tr Strings.TabMenu.windowBehavior &&
+                                   List.contains pin.text [Localization.tr Strings.Commands.pinTab.caption;Localization.tr Strings.Commands.unpinTab.caption])
+                                  "Tab group actions are out of order"
+                        | _ -> failwith "Tab group actions must stay together"
                         items.list |> List.choose(function CmiRegular item -> Some item | _ -> None)
                     finally for image in images do image.bitmap.Dispose())
                 let menuTexts hwnd = menu hwnd |> List.map(fun item -> item.text)
@@ -1836,19 +2180,40 @@ let main() =
                                     |> fun field -> field.GetValue(group.ts)
                     let images = ResizeArray<Img>()
                     try
-                        let items = decorator.GetType().GetMethod("contextMenu",flags).Invoke(decorator,[|box hwnd;box images|]) :?> List2<ContextMenuItem>
-                        items.list |> List.pick(function CmiPopUp popup when popup.text=Localization.tr name -> Some popup.items.list | _ -> None)
+                        let items = decorator.GetType().GetMethod("contextMenu",flags).Invoke(decorator,[|box hwnd|]) :?> List2<ContextMenuItem>
+                        items.list |> List.pick(function
+                            | CmiDeferred(text,load) when text=Localization.tr name ->
+                                let count = images.Count
+                                let children = load images
+                                if name=Strings.TabMenu.tabIcon then
+                                    check (images.Count=count) "Opening icon categories decoded previews before a category was chosen"
+                                    for text,keepOpen in [Strings.TabMenu.chooseEmoji,false;Strings.TabMenu.chooseTabIconFile,true] do
+                                        check (children |> List.exists(function
+                                            | CmiRegular item when item.text=tr text -> (List.contains MenuItemFlags.staysOpen item.flags.list)=keepOpen
+                                            | _ -> false)) (sprintf "Unexpected menu lifetime for %s" (tr text))
+                                    check (children |> List.exists(function CmiRegular item -> item.text=tr Strings.TabMenu.chooseEmoji | _ -> false))
+                                          "The emoji picker is not a direct icon menu action"
+                                    check (children |> List.exists(function CmiDeferred(label,_) -> label=tr Strings.TabMenu.systemTabIcons | _ -> false))
+                                          "The Windows icon category did not defer loading its previews"
+                                Some children
+                            | CmiPopUp popup when popup.text=Localization.tr name && name<>Strings.TabMenu.tabIcon -> Some popup.items.list
+                            | _ -> None)
                         |> List.choose(function CmiRegular item -> Some item | _ -> None)
                     finally for image in images do image.bitmap.Dispose())
                 let closeItems hwnd = popupItems Strings.TabMenu.close hwnd
                 let closeTexts hwnd = closeItems hwnd |> List.map(fun item -> item.text)
                 let closeAllOf hwnd = Localization.tr (Strings.TabMenu.closeAllOf (OS().windowFromHwnd(hwnd).pid.exeName))
                 let alone = menuTexts handles.Head
+                let rename = Localization.tr Strings.TabMenu.renameTab
+                for key,suffix in [Keys.F2,"\tF2"; Keys.Control ||| Keys.F2,"\tCtrl+F2"; Keys.None,""] do
+                    renameKey <- SettingsShortcut.encode key
+                    check (List.contains (rename + suffix) (menuTexts handles.Head)) "Rename did not reflect the current shortcut"
                 check (List.head alone = Localization.tr Strings.TabMenu.newTab + "\tCtrl+Alt+N") "The tab menu does not start with New tab and its shortcut"
                 // The current tab is a direct action; bulk close operations stay in their submenu.
                 let closeTabText = Localization.tr Strings.Settings.closeTab.caption + "\tCtrl+Alt+W"
                 check (List.contains closeTabText alone && not(List.contains closeTabText (closeTexts handles.Head))) "Close tab was not moved to the top level with its shortcut"
                 check (List.head (closeTexts handles.Head)=Localization.tr Strings.TabMenu.closeOthers) "Bulk close menu does not start with Close others"
+                checkEmojiPicker (fun icon -> pickerIcon <- icon)
                 let restoreIcon = popupItems Strings.TabMenu.tabIcon handles.Head |> List.find(fun item -> item.text=Localization.tr Strings.TabMenu.restoreTabIcon)
                 check (not(List.contains MenuFlags.MF_CHECKED restoreIcon.flags.list)) "Restore icon is marked as a selected state"
                 check (not(List.contains (Localization.tr Strings.TabMenu.chooseTabIconFile) alone)) "The icon file picker leaked into the top-level menu"
@@ -1859,7 +2224,7 @@ let main() =
                                     |> fun field -> field.GetValue(group.ts)
                     let images = ResizeArray<Img>()
                     try
-                        let items = decorator.GetType().GetMethod("contextMenu",flags).Invoke(decorator,[|box hwnd;box images|]) :?> List2<ContextMenuItem>
+                        let items = decorator.GetType().GetMethod("contextMenu",flags).Invoke(decorator,[|box hwnd|]) :?> List2<ContextMenuItem>
                         items.list |> List.pick(function CmiPopUp popup when popup.text=Localization.tr Strings.TabMenu.split -> Some popup.items.list | _ -> None)
                         |> List.head |> function CmiRegular item -> item | _ -> failwith "Split view does not start with a command"
                     finally for image in images do image.bitmap.Dispose())

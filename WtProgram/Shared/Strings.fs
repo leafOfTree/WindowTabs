@@ -24,6 +24,68 @@ module Strings =
                          uk="";
                          ja=""; ar=""; ko="" }
 
+    module GroupTemplates =
+        let saveAsTemplate = { Localization.literal "Save as template" with zh="保存为模板" } // TODO(l10n)
+        let launchNewGroup = { Localization.literal "Launch new group" with zh="启动新组"; ja="新しいグループを起動"; ar="تشغيل مجموعة جديدة"; ko="새 그룹 실행" } // TODO(l10n)
+        let captureFailed = { Localization.literal "Could not save this group. Check that each tab still has an accessible application or folder." with zh="无法保存此组。请检查每个标签对应的应用或文件夹是否仍可访问。" } // TODO(l10n)
+        let saving = { Localization.literal "A group is being saved. Try again when it finishes." with zh="正在保存组，请在保存完成后重试。" } // TODO(l10n)
+        let saveFromGroup = { Localization.literal ("Save group as template…") with zh="保存组模板…"; ja="グループをテンプレートに保存…"; ar="حفظ مجموعة كقالب…"; ko="그룹을 템플릿으로 저장…" } // TODO(l10n)
+        let description = { Localization.literal ("Save a group as a template to launch it later.") with zh="将组保存为模板，方便下次一键启动。"; ja="グループをテンプレートとして保存し、後でまとめて開けます。"; ar="احفظ المجموعة كقالب لفتحها مجددًا لاحقًا."; ko="그룹을 템플릿으로 저장해 두고 나중에 다시 엽니다." } // TODO(l10n)
+        let choose = { Localization.literal ("Choose a group to save") with zh="选择要保存的组"; ja="保存するグループを選択"; ar="اختر مجموعة لحفظها"; ko="저장할 그룹 선택" } // TODO(l10n)
+        let defaultName number = { Localization.literal (sprintf "Group template %d" number) with zh=sprintf "组模板 %d" number; ja=sprintf "グループテンプレート %d" number; ar=sprintf "قالب المجموعة %d" number; ko=sprintf "그룹 템플릿 %d" number } // TODO(l10n)
+        let items = { Localization.literal ("Launch items") with zh="启动项目"; ja="起動する項目"; ar="عناصر التشغيل"; ko="시작 항목" } // TODO(l10n)
+        let addItem = { Localization.literal ("Add item") with zh="添加项目"; ja="項目を追加"; ar="إضافة عنصر"; ko="항목 추가" } // TODO(l10n)
+        let removeItem = { Localization.literal ("Remove") with zh="移除"; ja="削除"; ar="إزالة"; ko="제거" } // TODO(l10n)
+        let item number = { Localization.literal (sprintf "Item %d" number) with zh=sprintf "项目 %d" number; ja=sprintf "項目 %d" number; ar=sprintf "العنصر %d" number; ko=sprintf "항목 %d" number } // TODO(l10n)
+        let title = { Localization.literal ("Group templates") with zh="组模板"; ja="グループテンプレート"; ar="قوالب المجموعات"; ko="그룹 템플릿" } // TODO(l10n)
+        let save = { Localization.literal ("Save current group as template") with zh="保存当前组为模板"; ja="現在のグループをテンプレートとして保存"; ar="حفظ المجموعة الحالية كقالب"; ko="현재 그룹을 템플릿으로 저장" } // TODO(l10n)
+        let openGroup = { Localization.literal ("Launch new group from template") with zh="从模板启动新组"; ja="テンプレートからグループを作成"; ar="مجموعة جديدة من قالب"; ko="템플릿으로 새 그룹 만들기" } // TODO(l10n)
+        let manage = { Localization.literal ("Manage group templates") with zh="管理组模板"; ja="グループテンプレートを管理"; ar="إدارة قوالب المجموعات"; ko="그룹 템플릿 관리" } // TODO(l10n)
+        let edit = { Localization.literal ("Edit") with zh="编辑"; ja="編集"; ar="تحرير"; ko="편집" } // TODO(l10n)
+        let delete = { Localization.literal ("Delete template") with zh="删除模板"; ja="テンプレートを削除"; ar="حذف القالب"; ko="템플릿 삭제" } // TODO(l10n)
+        let target = { Localization.literal ("Application, folder or file") with zh="应用、目录或文件"; ja="アプリ、フォルダー、ファイル"; ar="تطبيق أو مجلد أو ملف"; ko="앱, 폴더 또는 파일" } // TODO(l10n)
+        let arguments = { Localization.literal ("Arguments") with zh="启动参数"; ja="起動引数"; ar="وسائط التشغيل"; ko="시작 인수" } // TODO(l10n)
+        let addFolder = { Localization.literal "Add folder…" with zh="添加文件夹…"; zhHant="新增資料夾…"; ja="フォルダーを追加…"; ko="폴더 추가…"; ar="إضافة مجلد…" } // TODO(l10n)
+        let chooseDirectory = { Localization.literal "Choose folder…" with zh="选择文件夹…"; zhHant="選擇資料夾…"; ja="フォルダーを選択…"; ko="폴더 선택…"; ar="اختيار مجلد…" } // TODO(l10n)
+        let directory = { Localization.literal ("Working directory") with zh="工作目录"; ja="作業ディレクトリ"; ar="مجلد العمل"; ko="작업 디렉터리" } // TODO(l10n)
+        let help = { Localization.literal "Save a group’s apps and folders in tab order. Unsaved content and app sessions are not included." with zh="按标签顺序保存组内的应用和文件夹，不包含未保存的内容和应用会话。"; ja="グループのアプリとフォルダーをタブ順に保存します。未保存の内容やアプリのセッションは含まれません。"; ar="احفظ تطبيقات المجموعة ومجلداتها بترتيب علامات التبويب. لا يشمل ذلك المحتوى غير المحفوظ أو جلسات التطبيقات."; ko="그룹의 앱과 폴더를 탭 순서대로 저장합니다. 저장하지 않은 내용과 앱 세션은 포함되지 않습니다." } // TODO(l10n)
+        let invalid = { Localization.literal "Use a unique name and keep at least one item. Check that all paths exist or leave the working directory blank." with zh="名称不能重复，请至少保留一项。请确认所有路径都存在，工作目录可以留空。"; ja="重複しない名前を入力し、項目を1つ以上残してください。各パスが存在するか確認してください。作業ディレクトリは空欄でも構いません。"; ar="استخدم اسماً فريداً واحتفظ بعنصر واحد على الأقل. تأكد من وجود جميع المسارات. يمكنك ترك مجلد العمل فارغاً."; ko="고유한 이름을 입력하고 항목을 하나 이상 남겨 두세요. 모든 경로가 존재하는지 확인하세요. 작업 디렉터리는 비워 둘 수 있습니다." } // TODO(l10n)
+        let grouped count total =
+            let noun = if total=1 then "window" else "windows"
+            { Localization.literal (sprintf "%d of %d %s grouped." count total noun) with
+                zh=sprintf "共 %d 个窗口，已归组 %d 个。" total count
+                zhHant=sprintf "共 %d 個視窗，已分組 %d 個。" total count
+                ja=sprintf "%d 個中 %d 個のウィンドウをグループ化しました。" total count
+                ko=sprintf "창 %d개 중 %d개를 그룹화했습니다." total count
+                ar=sprintf "تم تجميع %d من %d من النوافذ." count total } // TODO(l10n)
+        let waitingForWindows pending =
+            let text = if pending=1 then "Waiting for 1 more window…" else sprintf "Waiting for %d more windows…" pending
+            { Localization.literal text with
+                zh=sprintf "正在等待 %d 个窗口…" pending
+                zhHant=sprintf "正在等候 %d 個視窗…" pending
+                ja=sprintf "あと %d 個のウィンドウを待っています…" pending
+                ko=sprintf "창 %d개를 더 기다리는 중…" pending
+                ar=sprintf "بانتظار %d من النوافذ المتبقية…" pending } // TODO(l10n)
+        let noWindow seconds =
+            { Localization.literal (sprintf "No matching new window appeared within %d seconds." seconds) with
+                zh=sprintf "%d 秒内未找到匹配的新窗口。" seconds } // TODO(l10n)
+        let groupClosed = { Localization.literal "The destination group closed." with zh="目标组已关闭。" } // TODO(l10n)
+        let alreadyOpen = { Localization.literal "A window was already open. No new window was found." with zh="已有窗口，未找到新窗口。" } // TODO(l10n)
+        let leftGroup = { Localization.literal "The window closed or left the new group." with zh="窗口已关闭或已移出新组。" } // TODO(l10n)
+        let groupUnconfirmed = { Localization.literal "Couldn’t confirm whether the window is still in the new group." with zh="未能确认窗口是否仍在新组中。" } // TODO(l10n)
+        let attachFailed = { Localization.literal "The window opened but did not join the group in time." with zh="窗口已打开，但未能及时加入分组。" } // TODO(l10n)
+        let unknownApp = { Localization.literal "Unknown app" with zh="未知应用" } // TODO(l10n)
+        let sourceTab number = { Localization.literal (sprintf "Tab %d" number) with zh=sprintf "第 %d 个标签" number } // TODO(l10n)
+        let hostOnly = { Localization.literal "Couldn’t determine how to launch this app." with zh="无法确定如何启动此应用。" } // TODO(l10n)
+        let missingTarget = { Localization.literal "File or folder not found." with zh="找不到文件或文件夹。" } // TODO(l10n)
+        let editNotSaved = { Localization.literal "Changes weren’t saved. Check or remove the unavailable items." with zh="更改未保存，请检查或移除不可用的启动项。" } // TODO(l10n)
+        let noneSaved = { Localization.literal "Nothing was saved. No launch items were available." with zh="没有可用的启动项，未保存模板。" } // TODO(l10n)
+        let partiallySaved count total =
+            { Localization.literal (sprintf "%d of %d items saved. Skipped items are listed below." count total) with
+                zh=sprintf "共 %d 项，已保存 %d 项。以下项目已跳过。" total count } // TODO(l10n)
+        let packageDirectory = { Localization.literal "This app has no execution alias. Clear the working directory to launch it." with zh="此应用没有执行别名。请清空工作目录后再启动。" } // TODO(l10n)
+        let text caption = { caption=caption; description=help; keywords=title }
+
     module Common =
         let ok = { en="OK"; zh="确定"; zhHant="確定";
                    es="OK";
@@ -615,22 +677,35 @@ module Strings =
                             th="ถังรีไซเคิล";
                             uk="Кошик";
                             ja="ごみ箱"; ar="سلة المحذوفات"; ko="휴지통" }
-        let commonTabIcons = { en="Common icons"; zh="常用图标"; zhHant="常用圖示";
-                               es="Iconos habituales";
-                               fr="Icônes courantes";
-                               de="Häufig verwendete Symbole";
-                               pt="Ícones comuns";
-                               it="Icone comuni";
-                               ru="Часто используемые значки";
-                               hi="सामान्य आइकन";
-                               id="Ikon umum";
-                               vi="Biểu tượng thường dùng";
-                               tr="Sık kullanılan simgeler";
-                               pl="Popularne ikony";
-                               nl="Veelgebruikte pictogrammen";
-                               th="ไอคอนที่ใช้บ่อย";
-                               uk="Часто вживані піктограми";
-                               ja="よく使うアイコン"; ar="أيقونات شائعة"; ko="일반 아이콘" }
+        let setTabIcon = { Localization.literal "Set tab icon" with zh="设置标签图标"; zhHant="設定分頁圖示" } // TODO(l10n)
+        let setTaskbarIcon = { Localization.literal "Set taskbar icon" with zh="设置任务栏图标"; zhHant="設定工作列圖示" } // TODO(l10n)
+        let chooseEmoji = { Localization.literal "Choose emoji or text…" with zh="选择表情或文字…"; zhHant="選擇表情或文字…" } // TODO(l10n)
+        let searchEmoji = { Localization.literal "Search emoji" with zh="搜索表情"; zhHant="搜尋表情" } // TODO(l10n)
+        let emojiLoading = { Localization.literal "Loading emoji…" with zh="正在加载表情…"; zhHant="正在載入表情…" } // TODO(l10n)
+        let emojiUnavailable = { Localization.literal "Couldn’t load emoji. Try the Common tab." with zh="无法加载表情，请切换到「常用」。"; zhHant="無法載入表情，請切換至「常用」。" } // TODO(l10n)
+        let emojiEmpty = { Localization.literal "No matching emoji" with zh="没有匹配的表情"; zhHant="沒有符合的表情" } // TODO(l10n)
+        let emojiCategories = [| // TODO(l10n)
+            { Localization.literal "Common" with zh="常用"; zhHant="常用" }
+            { Localization.literal "Smileys & emotion" with zh="表情与情感"; zhHant="表情與情感" }
+            { Localization.literal "People & actions" with zh="人物与动作"; zhHant="人物與動作" }
+            { Localization.literal "Animals & nature" with zh="动物与自然"; zhHant="動物與自然" }
+            { Localization.literal "Food & drink" with zh="食物与饮品"; zhHant="食物與飲品" }
+            { Localization.literal "Travel & places" with zh="旅行与地点"; zhHant="旅行與地點" }
+            { Localization.literal "Activities & objects" with zh="活动与物品"; zhHant="活動與物品" }
+            { Localization.literal "Symbols & flags" with zh="符号与旗帜"; zhHant="符號與旗幟" }
+        |]
+        let emojiResults = { Localization.literal "Search results" with zh="搜索结果"; zhHant="搜尋結果" } // TODO(l10n)
+        let emojiTones = [| // TODO(l10n)
+            { Localization.literal "Default skin tone" with zh="默认肤色"; zhHant="預設膚色" }
+            { Localization.literal "Light skin tone" with zh="浅色肤色"; zhHant="淺色膚色" }
+            { Localization.literal "Medium-light skin tone" with zh="中浅肤色"; zhHant="中淺膚色" }
+            { Localization.literal "Medium skin tone" with zh="中等肤色"; zhHant="中等膚色" }
+            { Localization.literal "Medium-dark skin tone" with zh="中深肤色"; zhHant="中深膚色" }
+            { Localization.literal "Dark skin tone" with zh="深色肤色"; zhHant="深色膚色" }
+        |]
+        let systemEmojiHint = { Localization.literal "Press Win + . to choose a Windows emoji." with zh="按 Win + .（句号）选择系统表情。"; zhHant="按 Win + .（句點）選擇系統表情。" } // TODO(l10n)
+        let customIconInput = { Localization.literal "Paste an emoji or type text" with zh="粘贴表情或输入文字"; zhHant="貼上表情或輸入文字" } // TODO(l10n)
+        let noIconChoices = { Localization.literal "No icons available" with zh="暂无图标"; zhHant="暫無圖示" } // TODO(l10n)
         let iconStar = { en="Star"; zh="星标"; zhHant="星形";
                          es="Estrella";
                          fr="Étoile";
@@ -1096,22 +1171,39 @@ module Strings =
                                     uk="Корисно для прозорих вікон.";
                                     ja="半透明のウィンドウに便利です。"; ar="مفيد للنوافذ الشفافة."; ko="투명한 창에 유용합니다." }
         /// Under the alignments: the tabs can also be dragged along their edge with the right button.
-        let dragToPlace = { en="Hold the right button on a tab, then drag anywhere"; zh="在标签上按住右键，拖动到任意位置"; zhHant="在分頁上按住右鍵，拖曳到任意位置";
-                            es="Mantén pulsado el botón derecho en una pestaña y arrástrala a cualquier lugar";
-                            fr="Maintenez le bouton droit sur un onglet, puis faites-le glisser où vous voulez";
-                            de="Rechte Maustaste auf einem Tab gedrückt halten und an eine beliebige Stelle ziehen";
-                            pt="Mantenha o botão direito pressionado em uma aba e arraste para qualquer lugar";
-                            it="Tieni premuto il tasto destro su una scheda, poi trascinala dove preferisci";
-                            ru="Удерживайте правую кнопку мыши на вкладке и перетащите её в нужное место";
-                            hi="टैब पर दायाँ बटन दबाए रखें, फिर कहीं भी खींचें";
-                            id="Tahan tombol kanan pada tab, lalu seret ke mana saja";
-                            vi="Giữ chuột phải trên một thẻ, rồi kéo đến bất kỳ vị trí nào";
-                            tr="Sekmede sağ fare düğmesini basılı tutup istediğiniz yere sürükleyin";
-                            pl="Przytrzymaj prawy przycisk myszy na karcie i przeciągnij ją w dowolne miejsce";
-                            nl="Houd de rechtermuisknop ingedrukt op een tabblad en sleep naar een willekeurige plek";
-                            th="กดปุ่มขวาค้างไว้บนแท็บ แล้วลากไปยังตำแหน่งที่ต้องการ";
-                            uk="Утримуйте праву кнопку миші на вкладці й перетягніть її в потрібне місце";
-                            ja="タブを右ボタンで押したまま、好きな位置へドラッグ"; ar="اضغط بالزر الأيمن على علامة تبويب، ثم اسحب إلى أي مكان"; ko="탭을 오른쪽 버튼으로 누른 채 원하는 곳에 끌어다 놓기" }
+        let dragToPlace = { en="Right-click on a tab and drag along the edge"; zh="在标签上右键沿边缘拖动"; zhHant="在分頁上右鍵沿邊緣拖曳";
+                            es="Haz clic derecho en una pestaña y arrastra a lo largo del borde";
+                            fr="Cliquez droit sur un onglet et faites glisser le long du bord";
+                            de="Rechtsklick auf einen Tab und entlang der Kante ziehen";
+                            pt="Clique direito em uma aba e arraste ao longo da borda";
+                            it="Fai clic destro su una scheda e trascina lungo il bordo";
+                            ru="Щёлкните правой кнопкой на вкладке и перетащите вдоль края";
+                            hi="टैब पर राइट-क्लिक करें और किनारे के साथ खींचें";
+                            id="Klik kanan pada tab dan seret sepanjang tepi";
+                            vi="Nhấp chuột phải vào thẻ và kéo dọc theo cạnh";
+                            tr="Sekmeye sağ tıklayın ve kenar boyunca sürükleyin";
+                            pl="Kliknij prawym przyciskiem myszy na karcie i przeciągnij wzdłuż krawędzi";
+                            nl="Klik rechts op een tabblad en sleep langs de rand";
+                            th="คลิกขวาบนแท็บและลากตามขอบ";
+                            uk="Клацніть правою кнопкою миші на вкладці й перетягніть уздовж краю";
+                            ja="タブを右クリックして、端に沿ってドラッグ"; ar="انقر بالزر الأيمن على علامة تبويب واسحب على طول الحافة"; ko="탭을 오른쪽 클릭하고 가장자리를 따라 드래그" }
+        /// For the position menu: drag to window edges to change which edge the tabs are on.
+        let dragToChangePosition = { en="Right-click on a tab and drag to window edges"; zh="在标签上右键拖动到窗口边缘"; zhHant="在分頁上右鍵拖曳到視窗邊緣";
+                                     es="Haz clic derecho en una pestaña y arrastra al borde de la ventana";
+                                     fr="Cliquez droit sur un onglet et faites glisser vers les bords de la fenêtre";
+                                     de="Rechtsklick auf einen Tab und zum Fensterrand ziehen";
+                                     pt="Clique direito em uma aba e arraste para as bordas da janela";
+                                     it="Fai clic destro su una scheda e trascina ai bordi della finestra";
+                                     ru="Щёлкните правой кнопкой на вкладке и перетащите к краю окна";
+                                     hi="टैब पर राइट-क्लिक करें और विंडो किनारों तक खींचें";
+                                     id="Klik kanan pada tab dan seret ke tepi jendela";
+                                     vi="Nhấp chuột phải vào thẻ và kéo đến cạnh cửa sổ";
+                                     tr="Sekmeye sağ tıklayın ve pencere kenarlarına sürükleyin";
+                                     pl="Kliknij prawym przyciskiem myszy na karcie i przeciągnij do krawędzi okna";
+                                     nl="Klik rechts op een tabblad en sleep naar de vensterranden";
+                                     th="คลิกขวาบนแท็บและลากไปยังขอบหน้าต่าง";
+                                     uk="Клацніть правою кнопкою миші на вкладці й перетягніть до краю вікна";
+                                     ja="タブを右クリックして、ウィンドウの端へドラッグ"; ar="انقر بالزر الأيمن على علامة تبويب واسحب إلى حواف النافذة"; ko="탭을 오른쪽 클릭하고 창 가장자리로 드래그" }
         /// In place of the hint once the row has been dragged, marked as the alignments are.
         let draggedPlace = { en="Dragged to a place of its own"; zh="已拖动到自定义位置"; zhHant="已拖曳到自訂位置";
                              es="Arrastrada a una posición personalizada";
@@ -1680,6 +1772,22 @@ module Strings =
                     th="ด้านบน";
                     uk="Зверху";
                     ja="上部"; ar="أعلى"; ko="위쪽" }
+        let bottom = { en="Bottom"; zh="底部"; zhHant="底部";
+                       es="Abajo";
+                       fr="En bas";
+                       de="Unten";
+                       pt="Abaixo";
+                       it="In basso";
+                       ru="Снизу";
+                       hi="नीचे";
+                       id="Bawah";
+                       vi="Dưới";
+                       tr="Alt";
+                       pl="Dół";
+                       nl="Onder";
+                       th="ด้านล่าง";
+                       uk="Знизу";
+                       ja="下部"; ar="أسفل"; ko="아래쪽" }
         let showIconsOnly = { en="Show icons only"; zh="仅显示图标"; zhHant="只顯示圖示";
                               es="Mostrar solo iconos";
                               fr="Afficher uniquement les icônes";
@@ -2067,7 +2175,7 @@ module Strings =
                       th="ปิด";
                       uk="Закрити";
                       ja="閉じる"; ar="إغلاق"; ko="닫기" }
-        let closeOthers = { en="Close others"; zh="关闭其他"; zhHant="關閉其他";
+        let closeOthers = { en="Close other tabs"; zh="关闭其他标签"; zhHant="關閉其他分頁"; // TODO(l10n)
                             es="Cerrar las demás";
                             fr="Fermer les autres";
                             de="Andere schließen";
@@ -2131,7 +2239,7 @@ module Strings =
                                th=sprintf "ปิดแท็บทั้งหมดของ %s" exe;
                                uk=sprintf "Закрити всі вкладки програми «%s»" exe;
                                ja=sprintf "「%s」のタブをすべて閉じる" exe; ar=sprintf "إغلاق جميع علامات تبويب «%s»" exe; ko=sprintf "‘%s’ 탭 모두 닫기" exe }
-        let closeAll = { en="Close all"; zh="关闭全部"; zhHant="全部關閉";
+        let closeAll = { en="Close all tabs"; zh="关闭全部标签"; zhHant="關閉所有分頁"; // TODO(l10n)
                          es="Cerrar todas";
                          fr="Tout fermer";
                          de="Alle schließen";
@@ -3099,6 +3207,18 @@ module Strings =
                                              th="เต็มหน้าจอ ห้ามรบกวน fullscreen";
                                              uk="повний екран не турбувати fullscreen";
                                              ja="フルスクリーン 応答不可"; ar="ملء الشاشة عدم الإزعاج"; ko="전체 화면 방해 금지 게임" } }
+        // TODO(l10n)
+        let keepStrip = { (Localization.literal "Thin strip") with zh="保留细条"; zhHant="保留細條" }
+        let hideFully = { (Localization.literal "Hidden") with zh="完全隐藏"; zhHant="完全隱藏" }
+        let followAutoHide = { (Localization.literal "Default") with zh="默认"; zhHant="預設" }
+        let autoHideStyle =
+            { caption={ (Localization.literal "Hide style") with zh="隐藏方式"; zhHant="隱藏方式" }
+              description={ (Localization.literal "Move a window or drag in a tab. With multiple windows, hover over a title bar.") with zh="移动窗口或拖入标签可显示。仅多窗口完全隐藏时支持悬停标题栏。"; zhHant="移動視窗或拖入分頁即可顯示。僅多視窗完全隱藏時支援懸停標題列。" }
+              keywords={ (Localization.literal "auto-hide tabs hover") with zh="自动隐藏标签 悬停"; zhHant="自動隱藏分頁 懸停" } }
+        let hideSingleTab =
+            { caption={ (Localization.literal "Single-window hide style") with zh="单窗口隐藏方式"; zhHant="單一視窗隱藏方式" }
+              description={ (Localization.literal "Defaults to your auto-hide settings.") with zh="默认沿用自动隐藏设置。"; zhHant="預設沿用自動隱藏設定。" }
+              keywords={ (Localization.literal "single tab auto-hide") with zh="单窗口 单个标签 跟随自动隐藏"; zhHant="單一視窗 單一分頁 跟隨自動隱藏" } }
         let autoHide = { caption={ en="Auto-hide tabs"; zh="自动隐藏标签"; zhHant="自動隱藏分頁";
                                    es="Ocultar pestañas automáticamente";
                                    fr="Masquer automatiquement les onglets";
@@ -3115,7 +3235,7 @@ module Strings =
                                    th="ซ่อนแท็บอัตโนมัติ";
                                    uk="Автоматично ховати вкладки";
                                    ja="タブを自動的に隠す"; ar="إخفاء علامات التبويب تلقائيًا"; ko="탭 자동 숨기기" }
-                         description={ en="Show a thin strip until hover."; zh="只显示细栏，悬停展开。"; zhHant="僅顯示細條，滑鼠懸停時展開。";
+                         description={ en="Choose when to hide the tab bar."; zh="选择何时隐藏标签栏。"; zhHant="選擇何時隱藏分頁列。"; // TODO(l10n)
                                        es="Muestra una barra fina hasta que pases el puntero por encima.";
                                        fr="Affiche une barre fine tant que le pointeur ne la survole pas.";
                                        de="Zeigt einen schmalen Streifen, bis der Mauszeiger darüber liegt.";
@@ -3163,7 +3283,7 @@ module Strings =
                                        th="ลากแถบชื่อเรื่องเพื่อจัดกลุ่มหน้าต่าง";
                                        uk="Групувати вікна перетягуванням заголовків";
                                        ja="タイトルバーをドラッグしてグループ化"; ar="اسحب شريط العنوان لتجميع النوافذ"; ko="제목 표시줄을 끌어 창 그룹화" }
-                             description={ en="Drag a window by its title bar until its tab is near another window’s tab, then release."; zh="拖动窗口的标题栏，让它的标签靠近另一个窗口的标签，再松手。"; zhHant="拖曳視窗的標題列，讓它的分頁靠近另一個視窗的分頁，再放開。";
+                             description={ en="Drag the title bar near another window’s tab, then release."; zh="拖动窗口的标题栏，让它的标签靠近另一个窗口的标签，再松手。"; zhHant="拖曳視窗的標題列，讓它的分頁靠近另一個視窗的分頁，再放開。";
                                            es="Arrastra una ventana por su barra de título hasta acercar su pestaña a la de otra ventana y luego suéltala.";
                                            fr="Faites glisser une fenêtre par sa barre de titre jusqu’à rapprocher son onglet de celui d’une autre fenêtre, puis relâchez.";
                                            de="Ziehen Sie ein Fenster an seiner Titelleiste, bis sein Tab nahe am Tab eines anderen Fensters liegt, und lassen Sie dann los.";
@@ -3293,22 +3413,22 @@ module Strings =
                                       uk="Положення вкладок";
                                       ja="タブを配置"; ar="موضع علامات التبويب"; ko="탭 위치" }
                             description=none
-                            keywords={ en="move vertical horizontal sidebar left right"; zh="移动 垂直 横向 侧栏 左 右"; zhHant="移動 垂直 橫向 側邊欄 左 右";
-                                       es="mover vertical horizontal barra lateral izquierda derecha";
-                                       fr="déplacer vertical horizontal barre latérale gauche droite";
-                                       de="verschieben vertikal horizontal Seitenleiste links rechts";
-                                       pt="mover vertical horizontal barra lateral esquerda direita";
-                                       it="sposta verticale orizzontale barra laterale sinistra destra";
-                                       ru="переместить вертикально горизонтально боковая панель слева справа";
-                                       hi="स्थानांतरित लंबवत क्षैतिज साइडबार बाएँ दाएँ";
-                                       id="pindah vertikal horizontal bilah sisi kiri kanan";
-                                       vi="di chuyển dọc ngang thanh bên trái phải";
-                                       tr="taşı dikey yatay kenar çubuğu sol sağ";
-                                       pl="przenieś pionowo poziomo pasek boczny lewo prawo";
-                                       nl="verplaatsen verticaal horizontaal zijbalk links rechts";
-                                       th="ย้าย แนวตั้ง แนวนอน แถบด้านข้าง ซ้าย ขวา";
-                                       uk="перемістити вертикально горизонтально бічна панель ліворуч праворуч";
-                                       ja="移動 縦 横 サイドバー 左 右"; ar="نقل رأسي أفقي شريط جانبي يسار يمين"; ko="이동 세로 가로 사이드바 왼쪽 오른쪽" } }
+                            keywords={ en="move vertical horizontal sidebar top bottom left right"; zh="移动 垂直 横向 侧栏 顶部 底部 左 右"; zhHant="移動 垂直 橫向 側邊欄 頂部 底部 左 右";
+                                       es="mover vertical horizontal barra lateral arriba abajo izquierda derecha";
+                                       fr="déplacer vertical horizontal barre latérale haut bas gauche droite";
+                                       de="verschieben vertikal horizontal Seitenleiste oben unten links rechts";
+                                       pt="mover vertical horizontal barra lateral acima abaixo esquerda direita";
+                                       it="sposta verticale orizzontale barra laterale alto basso sinistra destra";
+                                       ru="переместить вертикально горизонтально боковая панель сверху снизу слева справа";
+                                       hi="स्थानांतरित लंबवत क्षैतिज साइडबार ऊपर नीचे बाएँ दाएँ";
+                                       id="pindah vertikal horizontal bilah sisi atas bawah kiri kanan";
+                                       vi="di chuyển dọc ngang thanh bên trên dưới trái phải";
+                                       tr="taşı dikey yatay kenar çubuğu üst alt sol sağ";
+                                       pl="przenieś pionowo poziomo pasek boczny góra dół lewo prawo";
+                                       nl="verplaatsen verticaal horizontaal zijbalk boven onder links rechts";
+                                       th="ย้าย แนวตั้ง แนวนอน แถบด้านข้าง ด้านบน ด้านล่าง ซ้าย ขวา";
+                                       uk="перемістити вертикально горизонтально бічна панель зверху знизу ліворуч праворуч";
+                                       ja="移動 縦 横 サイドバー 上 下 左 右"; ar="نقل رأسي أفقي شريط جانبي أعلى أسفل يسار يمين"; ko="이동 세로 가로 사이드바 위쪽 아래쪽 왼쪽 오른쪽" } }
         let tabColumnWidthHint = { en="For left/right tabs. Drag a column edge to resize one group, down to an icon rail."; zh="用于左／右标签。拖动侧栏边缘可单独调整分组宽度，最窄可只显示图标。"; zhHant="適用於左右兩側的分頁列。拖曳欄位邊緣可調整單一群組的寬度，最窄可縮至只顯示圖示。";
                                    es="Para las pestañas laterales. Arrastra el borde de la columna para ajustar la anchura de un grupo, hasta dejar solo los iconos.";
                                    fr="Pour les onglets latéraux. Faites glisser le bord de la colonne pour régler la largeur d’un groupe, jusqu’à ne laisser que les icônes.";
@@ -4609,8 +4729,6 @@ module Strings =
                                    th="จดจำสีแท็บสำหรับกลุ่มนี้";
                                    uk="Запам’ятати колір вкладки для цієї групи";
                                    ja="このグループの色を記憶"; ar="تذكّر اللون لهذه المجموعة"; ko="이 그룹의 색 기억" }
-        /// Named for how they look: every colour is deep enough for white text, so the light hues
-        /// show as their deep versions (mustard, not yellow).
         let tabColorNames = [|
             { en="Grey";zh="灰色";zhHant="灰色"; es="Gris"; fr="Gris"; de="Grau"; pt="Cinza"; it="Grigio"; ru="Серый"; hi="धूसर"; id="Abu-abu"; vi="Xám"; tr="Gri"; pl="Szary"; nl="Grijs"; th="เทา"; uk="Сірий"; ja="グレー";ar="رمادي"; ko="회색" }; { en="Blue";zh="蓝色";zhHant="藍色"; es="Azul"; fr="Bleu"; de="Blau"; pt="Azul"; it="Blu"; ru="Синий"; hi="नीला"; id="Biru"; vi="Xanh dương"; tr="Mavi"; pl="Niebieski"; nl="Blauw"; th="น้ำเงิน"; uk="Синій"; ja="青";ar="أزرق"; ko="파랑" }
             { en="Red";zh="红色";zhHant="紅色"; es="Rojo"; fr="Rouge"; de="Rot"; pt="Vermelho"; it="Rosso"; ru="Красный"; hi="लाल"; id="Merah"; vi="Đỏ"; tr="Kırmızı"; pl="Czerwony"; nl="Rood"; th="แดง"; uk="Червоний"; ja="赤";ar="أحمر"; ko="빨강" }; { en="Mustard";zh="芥末黄";zhHant="芥末黃"; es="Amarillo mostaza"; fr="Jaune moutarde"; de="Senfgelb"; pt="Amarelo-mostarda"; it="Giallo senape"; ru="Горчичный"; hi="सरसों पीला"; id="Kuning mustard"; vi="Vàng mù tạt"; tr="Hardal sarısı"; pl="Musztardowy"; nl="Mosterdgeel"; th="เหลืองมัสตาร์ด"; uk="Гірчичний"; ja="マスタード";ar="خردلي"; ko="머스터드" }
@@ -4619,7 +4737,9 @@ module Strings =
             { en="Orange";zh="橙色";zhHant="橙色"; es="Naranja"; fr="Orange"; de="Orange"; pt="Laranja"; it="Arancione"; ru="Оранжевый"; hi="नारंगी"; id="Jingga"; vi="Cam"; tr="Turuncu"; pl="Pomarańczowy"; nl="Oranje"; th="ส้ม"; uk="Помаранчевий"; ja="オレンジ";ar="برتقالي"; ko="주황" }; { en="Violet";zh="堇紫";zhHant="藍紫色"; es="Violeta"; fr="Violet"; de="Violett"; pt="Violeta"; it="Violetto"; ru="Фиолетовый"; hi="नील-बैंगनी"; id="Violet"; vi="Tím violet"; tr="Menekşe moru"; pl="Fioletowy"; nl="Violet"; th="ม่วงไวโอเลต"; uk="Фіолетовий"; ja="バイオレット";ar="بنفسجي"; ko="바이올렛" }
             { en="Olive";zh="橄榄色";zhHant="橄欖綠"; es="Verde oliva"; fr="Vert olive"; de="Olivgrün"; pt="Verde-oliva"; it="Verde oliva"; ru="Оливковый"; hi="जैतूनी हरा"; id="Hijau zaitun"; vi="Xanh ô liu"; tr="Zeytin yeşili"; pl="Oliwkowy"; nl="Olijfgroen"; th="เขียวมะกอก"; uk="Оливковий"; ja="オリーブ";ar="زيتي"; ko="올리브" }; { en="Rose";zh="玫红色";zhHant="玫瑰色"; es="Rosa intenso"; fr="Rose soutenu"; de="Rosenrot"; pt="Rosa intenso"; it="Rosa intenso"; ru="Розово-красный"; hi="गहरा गुलाबी"; id="Merah mawar"; vi="Hồng đậm"; tr="Gül pembesi"; pl="Różany"; nl="Rozerood"; th="สีกุหลาบ"; uk="Трояндовий"; ja="ローズ";ar="وردي داكن"; ko="로즈" }
             { en="Moss";zh="苔绿";zhHant="苔蘚綠"; es="Verde musgo"; fr="Vert mousse"; de="Moosgrün"; pt="Verde-musgo"; it="Verde muschio"; ru="Цвет мха"; hi="काई हरा"; id="Hijau lumut"; vi="Xanh rêu"; tr="Yosun yeşili"; pl="Zieleń mchu"; nl="Mosgroen"; th="เขียวมอส"; uk="Мохово-зелений"; ja="モスグリーン";ar="طحلبي"; ko="모스 그린" }; { en="Navy";zh="藏青色";zhHant="海軍藍"; es="Azul marino"; fr="Bleu marine"; de="Marineblau"; pt="Azul-marinho"; it="Blu marino"; ru="Тёмно-синий"; hi="गहरा नीला"; id="Biru dongker"; vi="Xanh hải quân"; tr="Lacivert"; pl="Granatowy"; nl="Marineblauw"; th="กรมท่า"; uk="Темно-синій"; ja="ネイビー";ar="كحلي"; ko="남색" }
-            { en="Teal";zh="蓝绿色";zhHant="藍綠色"; es="Verde azulado"; fr="Bleu sarcelle"; de="Blaugrün"; pt="Verde-azulado"; it="Verde petrolio"; ru="Сине-зелёный"; hi="नीला-हरा"; id="Hijau kebiruan"; vi="Xanh mòng két"; tr="Ördekbaşı yeşili"; pl="Morski"; nl="Blauwgroen"; th="เขียวอมฟ้า"; uk="Синьо-зелений"; ja="ティール";ar="أزرق مخضر"; ko="청록" }; { en="Rust";zh="铁锈红";zhHant="鐵鏽紅"; es="Óxido"; fr="Rouille"; de="Rostrot"; pt="Ferrugem"; it="Ruggine"; ru="Ржаво-красный"; hi="जंग जैसा लाल"; id="Merah karat"; vi="Đỏ gỉ sắt"; tr="Pas rengi"; pl="Rdzawy"; nl="Roestbruin"; th="สีสนิม"; uk="Іржаво-червоний"; ja="赤錆色";ar="صدئي"; ko="적갈색" } |]
+            { en="Teal";zh="蓝绿色";zhHant="藍綠色"; es="Verde azulado"; fr="Bleu sarcelle"; de="Blaugrün"; pt="Verde-azulado"; it="Verde petrolio"; ru="Сине-зелёный"; hi="नीला-हरा"; id="Hijau kebiruan"; vi="Xanh mòng két"; tr="Ördekbaşı yeşili"; pl="Morski"; nl="Blauwgroen"; th="เขียวอมฟ้า"; uk="Синьо-зелений"; ja="ティール";ar="أزرق مخضر"; ko="청록" }; { en="Rust";zh="铁锈红";zhHant="鐵鏽紅"; es="Óxido"; fr="Rouille"; de="Rostrot"; pt="Ferrugem"; it="Ruggine"; ru="Ржаво-красный"; hi="जंग जैसा लाल"; id="Merah karat"; vi="Đỏ gỉ sắt"; tr="Pas rengi"; pl="Rdzawy"; nl="Roestbruin"; th="สีสนิม"; uk="Іржаво-червоний"; ja="赤錆色";ar="صدئي"; ko="적갈색" }
+            { en="Black";zh="黑色";zhHant="黑色";es="Negro";fr="Noir";de="Schwarz";pt="Preto";it="Nero";ru="Чёрный";hi="काला";id="Hitam";vi="Đen";tr="Siyah";pl="Czarny";nl="Zwart";th="ดำ";uk="Чорний";ja="黒";ar="أسود";ko="검정" }
+            { en="White";zh="白色";zhHant="白色";es="Blanco";fr="Blanc";de="Weiß";pt="Branco";it="Bianco";ru="Белый";hi="सफ़ेद";id="Putih";vi="Trắng";tr="Beyaz";pl="Biały";nl="Wit";th="ขาว";uk="Білий";ja="白";ar="أبيض";ko="흰색" } |]
         /// The sample text on each swatch in the tab colour menu, as a tab would show it.
         let tabColorSample = { en="Aa"; zh="Aa"; zhHant="Aa";
                                es="Aa";
@@ -5288,6 +5408,17 @@ module Strings =
                                       th="ความโปร่งใส โปร่งใส โปร่งแสง อัลฟา";
                                       uk="прозорість прозорий напівпрозорий альфа";
                                       ja="透明度 透明 半透明"; ar="شفافية شفاف"; ko="투명도 투명 반투명" } }
+        // TODO(l10n)
+        let activeTabIndicator =
+            { caption={ Localization.literal "Active tab indicator" with zh="激活标签指示器"; zhHant="作用中分頁指示器" }
+              description={ Localization.literal "Choose how to highlight the active tab." with zh="选择当前标签的高亮方式。"; zhHant="選擇目前分頁的醒目提示方式。" }
+              keywords={ Localization.literal "selected tab highlight" with zh="当前标签 高亮"; zhHant="目前分頁 醒目提示" } }
+        let indicatorStyles = [
+            { Localization.literal "Long bar" with zh="长条"; zhHant="長條" }
+            { Localization.literal "Short bar" with zh="短条"; zhHant="短條" }
+            { Localization.literal "Side bar" with zh="侧边条"; zhHant="側邊條" }
+            { Localization.literal "Outline" with zh="描边"; zhHant="外框" }
+            { Localization.literal "Off" with zh="关闭"; zhHant="關閉" } ]
         let tabTextBold = { caption={ en="Bold tab text"; zh="标签文字加粗"; zhHant="分頁文字使用粗體";
                                       es="Texto de las pestañas en negrita";
                                       fr="Texte des onglets en gras";
@@ -8804,10 +8935,9 @@ module Strings =
                                            nl="onafhankelijke vensters";
                                            th="หน้าต่างอิสระ";
                                            uk="незалежні вікна";
-                                           ja="独立ウィンドウ ウィンドウの動作"; ar="نوافذ مستقلة سلوك النافذة"; ko="독립 창 크기 창 동작" } }
-        let inactiveOffScreen = { caption=TabMenu.transparentMode; description={ en="Move inactive windows off-screen so they do not show through a transparent window."; zh="把组内未选中的窗口移到屏幕外，避免它们透过当前的透明窗口显示出来。"; ja="非アクティブなウィンドウを画面外に移し、透明なウィンドウ越しに見えないようにします。"; ar="انقل النوافذ غير النشطة خارج الشاشة كي لا تظهر من خلف النافذة الشفافة."; ko="비활성 창을 화면 밖으로 옮겨 투명한 창 뒤로 비치지 않게 합니다.";
-                zhHant="將非使用中的視窗移出螢幕，避免透過透明視窗看到它們。"; es="Mueve las ventanas inactivas fuera de la pantalla para que no se vean a través de una ventana transparente."; fr="Déplace les fenêtres inactives hors écran pour les masquer derrière une fenêtre transparente."; de="Verschiebt inaktive Fenster aus dem sichtbaren Bereich, damit sie nicht durch transparente Fenster scheinen."; pt="Move as janelas inativas para fora da tela para que não apareçam através de uma janela transparente."; it="Sposta le finestre inattive fuori dallo schermo per evitare che si vedano attraverso una finestra trasparente."; ru="Перемещает неактивные окна за пределы экрана, чтобы они не просвечивали через прозрачное окно."; hi="निष्क्रिय विंडो को स्क्रीन से बाहर रखें ताकि वे पारदर्शी विंडो के पीछे न दिखें।"; id="Pindahkan jendela nonaktif ke luar layar agar tidak terlihat melalui jendela transparan."; vi="Di chuyển các cửa sổ không hoạt động ra ngoài màn hình để chúng không hiện qua cửa sổ trong suốt."; tr="Etkin olmayan pencereleri saydam pencerelerin arkasından görünmemeleri için ekran dışına taşır."; pl="Przenosi nieaktywne okna poza ekran, aby nie prześwitywały przez przezroczyste okno."; nl="Verplaatst inactieve vensters buiten het scherm zodat ze niet door een transparant venster heen te zien zijn."; th="ย้ายหน้าต่างที่ไม่ได้ใช้งานออกนอกจอ เพื่อไม่ให้มองเห็นผ่านหน้าต่างโปร่งใส"; uk="Прибирає неактивні вікна за межі екрана, щоб їх не було видно крізь прозоре вікно." }; keywords=TabMenu.windowBehavior }
-        let groupTabPosition = { caption=forThisGroup Settings.tabPosition.caption "…"; description=groupNote; keywords={ en="move top left right side"; zh="移动 顶部 左侧 右侧"; zhHant="移動 頂部 左側 右側"; es="mover arriba izquierda derecha lado"; fr="déplacer haut gauche droite côté"; de="verschieben oben links rechts Seite"; pt="mover topo esquerda direita lado"; it="spostare alto sinistra destra lato"; ru="переместить верх лево право сторона"; hi="खिसकाएँ ऊपर बायाँ दायाँ किनारा"; id="pindah atas kiri kanan sisi"; vi="di chuyển trên trái phải cạnh"; tr="taşı üst sol sağ kenar"; pl="przenieś góra lewo prawo bok"; nl="verplaatsen boven links rechts zijkant"; th="ย้าย บน ซ้าย ขวา ด้านข้าง"; uk="перемістити верх ліво право бік"; ja="移動 上 左 右"; ar="نقل أعلى يسار يمين"; ko="이동 위쪽 왼쪽 오른쪽" } }
+                                           ja="独立ウィンドウ"; ar="نوافذ مستقلة"; ko="독립 창 크기" } }
+        let inactiveOffScreen = { caption=TabMenu.transparentMode; description=TabMenu.transparentModeNote; keywords=TabMenu.windowBehavior }
+        let groupTabPosition = { caption=forThisGroup Settings.tabPosition.caption "…"; description=groupNote; keywords={ en="move top bottom left right side"; zh="移动 顶部 底部 左侧 右侧"; zhHant="移動 頂部 底部 左側 右側"; es="mover arriba abajo izquierda derecha lado"; fr="déplacer haut bas gauche droite côté"; de="verschieben oben unten links rechts Seite"; pt="mover topo abaixo esquerda direita lado"; it="spostare alto basso sinistra destra lato"; ru="переместить верх снизу лево право сторона"; hi="खिसकाएँ ऊपर नीचे बायाँ दायाँ किनारा"; id="pindah atas bawah kiri kanan sisi"; vi="di chuyển trên dưới trái phải cạnh"; tr="taşı üst alt sol sağ kenar"; pl="przenieś góra dół lewo prawo bok"; nl="verplaatsen boven onder links rechts zijkant"; th="ย้าย บน ด้านล่าง ซ้าย ขวา ด้านข้าง"; uk="перемістити верх знизу ліво право бік"; ja="移動 上 下 左 右"; ar="نقل أعلى أسفل يسار يمين"; ko="이동 위쪽 아래쪽 왼쪽 오른쪽" } }
         let groupTabAlignment = { caption=forThisGroup Settings.tabAlignment.caption "…"; description=groupNote; keywords={ en="move alignment center"; zh="移动 对齐 居中"; zhHant="移動 對齊 置中"; es="mover alineación centro"; fr="déplacer alignement centrer"; de="verschieben Ausrichtung zentrieren Mitte"; pt="mover alinhamento centro"; it="spostare allineamento centro"; ru="переместить выравнивание центр"; hi="खिसकाएँ संरेखण केंद्र मध्य"; id="pindah perataan tengah"; vi="di chuyển căn chỉnh giữa"; tr="taşı hizalama orta"; pl="przenieś wyrównanie środek"; nl="verplaatsen uitlijning midden"; th="ย้าย การจัดแนว กึ่งกลาง"; uk="перемістити вирівнювання центр"; ja="移動 配置 中央"; ar="نقل محاذاة وسط"; ko="이동 정렬 가운데" } }
         let groupAutoHide = { caption=forThisGroup Settings.autoHide.caption "…"; description=groupNote; keywords={ en="collapse"; zh="收起"; zhHant="收起"; es="contraer ocultar"; fr="réduire masquer"; de="einklappen ausblenden"; pt="recolher ocultar"; it="comprimi nascondi"; ru="свернуть скрыть"; hi="समेकें छिपाएँ"; id="ciutkan sembunyikan"; vi="thu gọn ẩn"; tr="daralt gizle"; pl="zwiń ukryj"; nl="samenvouwen verbergen"; th="ยุบ ซ่อน"; uk="згорнути приховати"; ja="折りたたみ"; ar="طيّ"; ko="접기 숨기기" } }
         let combineGroupIcons = { caption=forThisGroup TabMenu.combineTaskbarIcons ""; description=groupNote; keywords={ en="merge taskbar"; zh="合并 任务栏"; zhHant="合併 工作列"; es="combinar barra de tareas"; fr="fusionner barre des tâches"; de="zusammenfassen Taskleiste"; pt="combinar barra de tarefas"; it="combina barra delle applicazioni"; ru="объединить панель задач"; hi="संयुक्त टास्कबार"; id="gabung taskbar"; vi="gộp thanh tác vụ"; tr="birleştir görev çubuğu"; pl="połącz pasek zadań"; nl="combineren taakbalk"; th="รวม แถบงาน"; uk="об’єднати панель завдань"; ja="結合 タスクバー"; ar="دمج شريط المهام"; ko="합치기 작업 표시줄" } }
@@ -9329,7 +9459,10 @@ module Strings =
     /// Written to the console a command line was given from.
     /// The group editor's popup.
     module GroupEditor =
-        let previews = { en="Window previews"; zh="窗口预览"; zhHant="視窗預覽";
+        let undo = { Localization.literal "Undo (Ctrl+Z)" with zh="撤销 (Ctrl+Z)"; zhHant="復原 (Ctrl+Z)" } // TODO(l10n)
+        let redo = { Localization.literal "Redo (Ctrl+Y)" with zh="重做 (Ctrl+Y)"; zhHant="重做 (Ctrl+Y)" } // TODO(l10n)
+        let groupByApp = { Localization.literal "Group by app" with zh="按应用分组"; zhHant="依應用程式分組" } // TODO(l10n)
+        let previews = { en="Show previews"; zh="显示预览"; zhHant="顯示預覽"; // TODO(l10n): use a verb in the remaining languages
                          es="Vistas previas de ventanas";
                          fr="Aperçus des fenêtres";
                          de="Fenstervorschauen";
@@ -9486,6 +9619,7 @@ module Strings =
                         uk="Активне вікно не належить до жодної групи.";
                         ja="手前のウィンドウはどのグループにもありません。"; ar="النافذة الأمامية ليست في أي مجموعة."; ko="현재 창은 그룹에 속해 있지 않습니다." }
         /// What saving did.
+        let groupedByApp = { Localization.literal "Grouped by app." with zh="已按应用分组。"; zhHant="已依應用程式分組。" } // TODO(l10n)
         let applied moved detached made closed =
             let parts separator = List.filter ((<>) "") >> String.concat separator
             { en=parts ", " [ (if moved=0 then "" elif moved=1 then "1 window moved" else sprintf "%d windows moved" moved)
@@ -12052,9 +12186,10 @@ module Strings =
                                       th=sprintf "กลุ่มที่สร้างด้วยตนเอง (%d)" count;
                                       uk=sprintf "Групи, створені вручну (%d)" count;
                                       ja=sprintf "手動グループ（%d）" count; ar=sprintf "مجموعات يدوية (%d)" count; ko=sprintf "수동 그룹(%d)" count }
-        let handMadeHelp = { en="Groups you created with New group or by dragging tabs together. They are restored when WindowTabs restarts while their windows remain open. Ungroup forgets the group and separates its open windows."
-                             zh="通过“新建组”或拖拽标签合并创建的分组。窗口仍打开时，重启 WindowTabs 会恢复这些分组。“解除分组”会忘记该组并拆开它打开的窗口。"
-                             zhHant="這些群組是透過「新增群組」或拖曳分頁建立的。如果群組中的視窗仍開啟，重新啟動 WindowTabs 時就會還原群組。選擇「解散群組」會移除群組記錄，並將目前開啟的視窗分開。";
+        // TODO(l10n) Mention priority on restart in the remaining languages.
+        let handMadeHelp = { en="Create a group with New group or by dragging tabs together. On restart, WindowTabs restores these groups for still-open windows before applying grouping rules or automatic grouping. Ungroup forgets the group and separates its open windows."
+                             zh="通过“新建组”或拖动标签合并窗口。重启时，WindowTabs 会优先恢复仍打开窗口的手动分组，再应用分组规则和自动分组。“解除分组”会清除该组记录并拆开组内窗口。"
+                             zhHant="透過「新增群組」或拖曳分頁將視窗合併。重新啟動時，WindowTabs 會優先還原仍開啟視窗的手動群組，再套用分組規則和自動分組。選擇「解散群組」會移除群組記錄，並將目前開啟的視窗分開。";
                              es="Son los grupos creados con «Nuevo grupo» o al arrastrar pestañas para juntarlas. WindowTabs los restaura al reiniciarse si sus ventanas siguen abiertas. «Desagrupar» elimina el grupo y separa sus ventanas abiertas.";
                              fr="Ces groupes ont été créés avec « Nouveau groupe » ou en faisant glisser des onglets les uns sur les autres. WindowTabs les restaure au redémarrage si leurs fenêtres sont encore ouvertes. « Dissocier » supprime le groupe et sépare ses fenêtres ouvertes.";
                              de="Diese Gruppen wurden mit „Neue Gruppe“ oder durch Zusammenziehen von Tabs erstellt. WindowTabs stellt sie beim Neustart wieder her, wenn ihre Fenster noch geöffnet sind. „Gruppierung aufheben“ entfernt die Gruppe und trennt ihre geöffneten Fenster.";
@@ -12137,6 +12272,7 @@ module Strings =
                                 th="ลบออกจากกลุ่ม";
                                 uk="Видалити з групи";
                                 ja="グループから外す"; ar="إزالة من المجموعة"; ko="그룹에서 제거" }
+        let multiPickHint = { Localization.literal "Ctrl+click to select multiple apps" with zh="按住 Ctrl 点击可多选应用"; zhHant="按住 Ctrl 點擊可多選應用" } // TODO(l10n)
         let browseApplication = { en="Browse…"; zh="浏览…"; zhHant="瀏覽…";
                                   es="Examinar…";
                                   fr="Parcourir…";
@@ -12754,6 +12890,12 @@ module Strings =
                                    ja="スキャンに失敗しました: " + details; ar="فشل الفحص: " + details; ko="스캔 실패: " + details }
 
     module Workspaces =
+        let attachmentFailed = { Localization.literal "Could not confirm the window's group after restoring." with zh="恢复后无法确认窗口是否已归入目标组。" } // TODO(l10n)
+        let independentWindows = { Localization.literal "Ungrouped windows" with zh="独立窗口"; zhHant="獨立視窗" } // TODO(l10n)
+        let launchMissing = { Localization.literal "Auto-launch missing apps" with zh="自动启动缺失的应用" } // TODO(l10n)
+        let launchMissingDescription = { Localization.literal "When restoring a workspace or group, start apps for missing windows and retry." with zh="手动恢复工作区或组时，自动启动缺少窗口的应用并重试。" } // TODO(l10n)
+        let includeIndependent = { Localization.literal "Include ungrouped" with zh="包含独立窗口"; zhHant="包含獨立視窗" } // TODO(l10n)
+        let independentDescription = { Localization.literal "Save the positions of windows outside tab groups." with zh="保存未加入分组的窗口位置。"; zhHant="儲存未加入群組的視窗位置。" } // TODO(l10n)
         /// The page's two parts: the groups as they are, to rearrange, over the saved workspaces.
         let groupsNow = { en="Groups now"; zh="当前分组"; zhHant="目前群組";
                           es="Grupos actuales";
@@ -12823,8 +12965,8 @@ module Strings =
                                  th="บันทึกกลุ่มและตำแหน่งไว้เพื่อคืนค่าภายหลัง";
                                  uk="Збережіть групи й розташування вікон, щоб відновити їх пізніше.";
                                  ja="グループと位置を保存し、あとで復元します。"; ar="احفظ المجموعات ومواضع النوافذ لاستعادتها لاحقًا."; ko="그룹과 위치를 저장해 나중에 복원합니다." }
-        let help = { en="How to use\n1  Group and position your windows, then click Save workspace.\n2  Select a workspace and click Restore selected.\n3  To change an item's name or window title matching, double-click it, or point at it and click its edit button.\nA window whose title has changed since it was saved is still matched by its app.\nRestore uses open windows. If an app is not running, the result offers to launch it."
-                     zh="使用说明\n1  将窗口分组并调整位置，然后点击“保存工作区”。\n2  选中工作区，点击“恢复所选”。\n3  双击任意项，或将鼠标移到该项上点击编辑按钮，可修改名称或窗口标题的匹配方式。\n保存后标题发生变化的窗口，仍会按其所属应用匹配。\n恢复使用已打开的窗口；应用未运行时，可在结果中启动它。"
+        let help = { en="How to use\n1  Group and position your windows, then click Save workspace.\n2  Select a workspace and click Restore selected.\n3  To change an item's name or window title matching, double-click it, or point at it and click its edit button.\nA window whose title has changed since it was saved is still matched by its app.\nRestore reuses open windows. Missing apps launch automatically unless you turn this off and choose to launch them from the result." // TODO(l10n)
+                     zh="使用说明\n1  将窗口分组并调整位置，然后点击“保存工作区”。\n2  选中工作区，点击“恢复所选”。\n3  双击任意项，或将鼠标移到该项上点击编辑按钮，可修改名称或窗口标题的匹配方式。\n保存后标题发生变化的窗口，仍会按其所属应用匹配。\n恢复时优先复用已打开的窗口，默认自动启动缺失的应用。关闭此选项后，可在恢复结果中手动启动。"
                      zhHant="使用說明\n1  將視窗分組並調整位置，然後點選「儲存工作區」。\n2  選取工作區，點選「還原所選」。\n3  按兩下任意項，或將滑鼠移到該項上點選編輯按鈕，可修改名稱或視窗標題的匹配方式。\n儲存後標題發生變化的視窗，仍會按其所屬應用程式匹配。\n還原使用已開啟的視窗；應用程式未執行時，可在結果中啟動它。";
                      es="Cómo se usa\n1  Agrupa y coloca las ventanas. Haz clic en «Guardar espacio de trabajo».\n2  Elige un espacio de trabajo y haz clic en «Restaurar selección».\n3  Para cambiar el nombre de un elemento o la forma de buscar una ventana por su título, haz doble clic en el elemento o pasa el puntero por encima y haz clic en el botón de edición.\nSi el título de una ventana ha cambiado, WindowTabs puede identificarla por su aplicación.\nLa restauración utiliza las ventanas abiertas. Si una aplicación no se está ejecutando, podrás iniciarla desde el resultado.";
                      fr="Mode d’emploi\n1  Regroupez et placez vos fenêtres, puis cliquez sur « Enregistrer l’espace de travail ».\n2  Choisissez un espace de travail et cliquez sur « Restaurer la sélection ».\n3  Pour renommer un élément ou modifier la façon dont le titre d’une fenêtre est reconnu, double-cliquez sur l’élément ou survolez-le et cliquez sur le bouton de modification.\nSi le titre d’une fenêtre a changé, WindowTabs peut la retrouver grâce à son application.\nLa restauration utilise les fenêtres ouvertes. Si une application n’est pas en cours d’exécution, vous pourrez la lancer depuis le résultat.";

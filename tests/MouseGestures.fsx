@@ -1040,6 +1040,8 @@ let main() =
             check (timer.Enabled && not input.handlesWheel) "Removing the last edge also affected corner tracking"
             bind corner None
             check (not timer.Enabled && not input.handlesWheel) "Removing all bindings left screen gestures active"
+            input.pointerChanged()
+            check (not timer.Enabled) "A pointer event restarted tracking without bindings"
         // A reset keeps the gestures, as the user's own records, unless app rules are cleared.
         check (not (isNull (SettingsCatalog.resetRoot api.root false false).["mouseGestures"])) "A reset lost the mouse gestures"
         check (isNull (SettingsCatalog.resetRoot api.root true false).["mouseGestures"]) "Clearing app rules kept the mouse gestures"
@@ -1047,6 +1049,34 @@ let main() =
         MouseGestureRules.save (MouseGestures.addApp (MouseGestureRules.table()) @"C:\Windows\explorer.exe" MouseGesturePresets.explorer)
         api.setValue("enableMouseGestures",box true)
         try cancelling() finally api.setValue("enableMouseGestures",box false)
+        // Simulate one move, then leave the pointer stationary throughout the dwell and flash.
+        do
+            let screen = Screen.AllScreens |> Array.minBy(fun s -> s.Bounds.Left,s.Bounds.Top)
+            let center = Point(screen.Bounds.Left+100,screen.Bounds.Top+100)
+            let mutable pt = center
+            let mutable samples,fired = 0,0
+            let read() = samples <- samples+1; pt
+            let fire _ _ = fired <- fired+1
+            let bound = MouseTriggers.setAction MouseTriggers.empty (HotCorner CornerTopLeft) (Some(GestureCommand "next-tab"))
+            api.setValue("mouseTriggers",box bound)
+            use input = new MouseTriggerInput(pointerSource=read,runScreen=fire)
+            pump 250
+            check (samples=1) "An idle pointer was still sampled at the animation rate"
+            pt <- screen.Bounds.Location
+            for _ in 1..100 do input.pointerChanged()
+            pump 850
+            check (fired=1) "A stationary hot corner did not finish its dwell before the fallback"
+            let afterFlash = samples
+            pump 200
+            check (samples=afterFlash && fired=1) "A fired corner kept running the fast timer"
+            pt <- center
+            input.pointerChanged()
+            pump 200
+            check (samples=afterFlash+1) "Leaving a fired corner did not wake exactly one check"
+            pt <- screen.Bounds.Location
+            pump 2500
+            check (fired=2) "A missed move was not recovered by the slow fallback"
+            api.setValue("mouseTriggers",box MouseTriggers.empty)
         ownWindows()
         // The commands a gesture can run are listed as the palette lists them: the one used last
         // first, then by category, each in the order defined.

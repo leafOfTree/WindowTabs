@@ -84,11 +84,14 @@ type SettingsRec = {
     tabTextWeight: string
     /// Where tabs show a close button: "ActiveAndHover", "Active" or "Never".
     tabAddButton: string
+    activeTabIndicator: string
     tabCloseButton: string
     /// Percent the tabs are solid while the pointer is elsewhere.
     tabOpacity: int
     /// "Never", "Maximized" or "Always".
     autoHideMode: string
+    autoHideStyle: string
+    singleTabMode: string
     /// A window dragged by its title bar onto tabs joins them, or splits at an edge: "Always",
     /// only while "Shift" or "Ctrl" is held, or "Off".
     titleBarDrop: string
@@ -103,6 +106,8 @@ type SettingsRec = {
     /// A picture of a tab's window while the pointer rests on the tab.
     tabHoverPreview: bool
     groupEditorPreviews: bool
+    workspaceIncludeIndependent: bool
+    workspaceLaunchMissing: bool
     /// While a full-screen app is in front, shortcuts let go of their keys and notices wait.
     pauseInFullScreen: bool
     /// The Support page's charts: a reading every five seconds in the background, kept in memory.
@@ -185,6 +190,8 @@ type AutoGroupingState =
     { selected:bool; editable:bool }
     member state.effective = state.selected && state.editable
 
+type TabMenuState = { newTabKey:int; splitNextKey:int; renameTabKey:int; closeTabKey:int; tabsEnabled:bool; autoGroup:AutoGroupingState }
+
 type IProgram =
     abstract member version : string
     abstract member isFirstRun : bool
@@ -230,6 +237,7 @@ type IProgram =
     abstract member setAutoGroupingEnabled : string -> bool -> unit
     abstract member tabAppearanceInfo : TabAppearanceInfo
     abstract member setHotKey: string -> int -> bool
+    abstract member tabMenuState: string -> TabMenuState
     abstract member getHotKey: string -> int
     /// Starts the tab's program again. Posted to the UI thread; returns before the work runs.
     abstract member newTab : IntPtr -> unit
@@ -244,6 +252,11 @@ type IProgram =
     /// open on that scope already; open on another, it switches. Posted to the UI thread.
     abstract member switchGroupWindows : IntPtr -> unit
     abstract member toggleSearch : PaletteScope option -> unit
+    /// Template actions are posted to the main STA, which owns launch tracking and settings.
+    /// A zero handle opens the group picker instead of saving a specific window's group.
+    abstract member saveGroupTemplate : IntPtr -> unit
+    abstract member openGroupTemplate : string -> unit
+    abstract member editGroupTemplate : string -> unit
     /// Saves the windows as a new workspace, as the Save workspace button does. Posted to the UI thread.
     abstract member saveWorkspace : unit -> unit
     /// Brings back the workspace last saved or restored. Posted to the UI thread.
@@ -251,6 +264,7 @@ type IProgram =
     /// Brings back the workspace of that name. Posted to the UI thread.
     abstract member restoreWorkspaceNamed : string -> unit
     /// Takes a tab out of its group into a group of its own, as dragging it out does.
+    abstract member moveTabTargets : IntPtr -> (string * IntPtr list * (unit -> unit)) list
     abstract member detachTab : IntPtr -> unit
     /// The group editor over the group of the window; open already, it closes.
     abstract member editGroups : IntPtr -> unit
@@ -272,6 +286,12 @@ type IProgram =
     abstract member setGroupShortcut : GroupShortcut -> bool
     /// The window or group shortcut currently holding `code`, if any, releasing only that single key.
     abstract member shortcutHolder : int -> ShortcutHolder option
+
+module TabMenuState =
+    let read (program:IProgram) (filter:IFilterService) path =
+        {newTabKey=program.getHotKey "newTab"; splitNextKey=program.getHotKey "splitWithNext"
+         renameTabKey=program.getHotKey "rename-tab"; closeTabKey=program.getHotKey "closeTab"; tabsEnabled=filter.getIsTabbingEnabledForProcess path
+         autoGroup=program.autoGroupingForApp path}
 
 /// Whether a group set to combine its taskbar icons has its one button, and if not, why its
 /// windows keep their own: else the setting looked on while nothing was combined.
@@ -315,6 +335,7 @@ type GroupCommand =
     /// The strip's order: the windows named, in that order, then any not named in the order
     /// they had; the pinned ones kept first either way.
     | SetTabOrder of IntPtr list
+    | SetActiveTabIcon of string option
     | SetTabIcon of IntPtr * string option
     | SetTabColor of IntPtr * TabColorChoice option
     | SetTabPinned of IntPtr * bool

@@ -4,9 +4,10 @@ open System
 type TabSelection(?explicitMarks:bool) =
     let explicitMarks = defaultArg explicitMarks false
     let mutable anchor = None
+    let mutable anchorBlock = Set.empty<IntPtr>
     let mutable marked = Set.empty<IntPtr>
     let mutable selectionPress = false
-    member _.clear() = marked <- Set.empty; anchor <- None
+    member _.clear() = marked <- Set.empty; anchor <- None; anchorBlock <- Set.empty
     member _.canDoubleClickRename(shift,ctrl) = not(selectionPress || shift || ctrl)
     member _.contains hwnd = marked.Contains hwnd
     member _.items order = List.filter marked.Contains order
@@ -23,10 +24,12 @@ type TabSelection(?explicitMarks:bool) =
             match List.tryFindIndex ((=) start) order,List.tryFindIndex ((=) hwnd) order with
             | Some a,Some b -> order |> List.skip(min a b) |> List.take(abs(a-b)+1) |> set
             | _ -> Set.singleton hwnd
-        if shift then marked <- if ctrl then Set.union marked range else range
+        if shift then
+            let range = Set.union range (Set.intersect anchorBlock (set order))
+            marked <- if ctrl then Set.union marked range else range
         elif ctrl then marked <- if marked.Contains hwnd then marked.Remove hwnd else marked.Add hwnd
         elif not(marked.Contains hwnd) then marked <- if explicitMarks then Set.empty else Set.singleton hwnd
-        if not shift then anchor <- Some hwnd
+        if not shift then anchor <- Some hwnd; anchorBlock <- Set.empty
     /// Keep the whole selection in hand until release distinguishes a click from a drag.
     member this.beginPress(order,hwnd,shift,ctrl,fallback) =
         let apply() = this.press(order,hwnd,shift,ctrl,fallback)
@@ -36,9 +39,23 @@ type TabSelection(?explicitMarks:bool) =
         else
             apply()
             ignore
-    member _.single hwnd = anchor <- Some hwnd; marked <- if explicitMarks then Set.empty else Set.singleton hwnd
+    /// A group click extends to the far edge of the group in either direction.
+    member this.selectBlock(order, tabs, shift, ctrl) =
+        let first = List.head tabs
+        let block = set tabs
+        if shift then
+            this.press(order, first, true, ctrl, first)
+            marked <- Set.union marked block
+        else
+            anchor <- Some first
+            anchorBlock <- block
+            marked <-
+                if not ctrl then block
+                elif Set.isSubset block marked then Set.difference marked block
+                else Set.union marked block
+    member _.single hwnd = anchor <- Some hwnd; anchorBlock <- Set.empty; marked <- if explicitMarks then Set.empty else Set.singleton hwnd
 
-type BatchDrag = { source:IntPtr; members:IntPtr list; grabbed:TabDragInfo; infos:(Tab * TabInfo) list }
+type BatchDrag = { split:SplitLayout option; source:IntPtr; members:IntPtr list; grabbed:TabDragInfo; infos:(Tab * TabInfo) list }
 type BatchHitFrame = {
     order:IntPtr list
     motion:Pt
@@ -77,12 +94,20 @@ type GroupDraft = {
     group: IntPtr option
     tabs: IntPtr list
     pinned: Set<IntPtr>
+    /// Tabs placed by the last Group by app, including ones moved here earlier in the edit.
+    appArrivals: Set<IntPtr>
+    others: SplitLayout list
     panes: SplitNode option
     focused: PanePath }
 
 /// The desktop as the editor shows it: the rows in order, and the windows in none.
 /// The rows, the windows in no group, and the windows put in the bin, which close on Save.
-type DesktopDraft = { groups: GroupDraft list; loose: IntPtr list; closing: IntPtr list }
+type DesktopDraft = {
+    groups: GroupDraft list
+    loose: IntPtr list
+    closing: IntPtr list
+    /// Manual strips and their original tokens. Group by app can change just this metadata.
+    manual: Map<IntPtr,int> }
 
 module GroupDraft =
     let private isPinned draft hwnd = draft.pinned.Contains hwnd
@@ -94,9 +119,22 @@ module GroupDraft =
     let emptyCells draft = leaves draft |> List.choose(fun (path,pane) -> if pane=Empty then Some path else None)
     let inPane hwnd draft = List.contains hwnd (paneWindows draft)
     let pathOf hwnd draft = draft.panes |> Option.bind(SplitTree.pathOf hwnd)
+    /// Project the row onto the tab being edited without changing the saved selection.
+    let forWindow hwnd draft =
+        if inPane hwnd draft then draft
+        else
+            let others =
+                match draft.panes with
+                | Some(Branch tree) -> {tree=tree;focused=draft.focused}::draft.others
+                | _ -> draft.others
+            match draft.others |> List.tryFind(SplitView.contains hwnd) with
+            | Some s -> {draft with panes=Some(Branch s.tree);focused=s.focused;others=List.filter ((<>) s) others}
+            | None -> {draft with panes=None;focused=[];others=others}
+
     /// The split parting two pane windows, by its axis: the deepest one both are in, where
     /// their paths first take different sides.
     let partingAxis a b draft =
+        let draft = forWindow a draft
         match draft.panes,pathOf a draft,pathOf b draft with
         | Some node,Some pa,Some pb ->
             let shared = Seq.zip pa pb |> Seq.takeWhile(fun (x,y) -> x=y) |> Seq.length
@@ -107,7 +145,7 @@ module GroupDraft =
     /// Whether the next tab along the strip is a pane of the same split as this one: the seam
     /// button stands between the two.
     let seamAfter hwnd draft =
-        inPane hwnd draft && (draft.tabs |> List.pairwise |> List.exists(fun (a,b) -> a=hwnd && inPane b draft))
+        draft.tabs |> List.pairwise |> List.exists(fun (a,b) -> a=hwnd && (partingAxis a b draft).IsSome)
 
     /// The invariants put back after an edit: pinned tabs first, panes only of tabs, a tree
     /// down to one leaf no split, the focus on a pane with a window where there is one.
@@ -123,7 +161,9 @@ module GroupDraft =
             match panes with
             | Some(Branch tree) -> (SplitView.refocus tree draft.focused).focused
             | _ -> []
-        {draft with tabs=tabs; panes=panes; focused=focused}
+        let available hwnd = List.contains hwnd tabs && not (panes |> Option.exists(fun node -> (SplitTree.pathOf hwnd node).IsSome))
+        let others = draft.others |> List.choose(fun s -> SplitView.prune available (Parked s) |> SplitView.layoutOf)
+        {draft with tabs=tabs; panes=panes; focused=focused; others=others}
 
     /// A group as it stands: its strip's handle, its windows in strip order, the pinned ones
     /// and its layout, parked or not.
@@ -132,10 +172,10 @@ module GroupDraft =
             match layout with
             | Single -> None,[]
             | Split s | Parked s -> Some(Branch s.tree),s.focused
-        normalize {group=Some group; tabs=tabs; pinned=pinned; panes=panes; focused=focused}
+        normalize {group=Some group; tabs=tabs; pinned=pinned; appArrivals=Set.empty; panes=panes; focused=focused; others=[]}
 
     /// A group of one window, made in the editor.
-    let fresh hwnd = {group=None; tabs=[hwnd]; pinned=Set.empty; panes=None; focused=[]}
+    let fresh hwnd = {group=None; tabs=[hwnd]; pinned=Set.empty; appArrivals=Set.empty; panes=None; focused=[]; others=[]}
 
     /// The panes stand in the order of their tabs: the cells, first to last, take the pane
     /// windows as the strip lists them; the focus stays with its window.
@@ -168,6 +208,7 @@ module GroupDraft =
 
     /// The pane goes and its neighbour takes the room; the window stays a tab.
     let removeFromPane hwnd draft =
+        let draft = forWindow hwnd draft
         match draft.panes with
         | Some node -> normalize {draft with panes=Some(SplitTree.removeWindow hwnd node)}
         | None -> draft
@@ -177,6 +218,7 @@ module GroupDraft =
     /// order of their tabs, so the strip and the content read the same way. Moved away from the
     /// other panes' tabs, it leaves its pane instead: the window stays a tab, out of the split.
     let moveTab hwnd index draft =
+        let draft = if draft.others |> List.exists(SplitView.contains hwnd) then forWindow hwnd draft else draft
         if not(List.contains hwnd draft.tabs) then draft
         else
             let others = draft.tabs |> List.filter((<>) hwnd)
@@ -198,7 +240,7 @@ module GroupDraft =
 
     /// The window leaves the group; its pane, if any, closes.
     let removeWindow hwnd draft =
-        normalize {draft with tabs=draft.tabs |> List.filter((<>) hwnd); pinned=draft.pinned.Remove hwnd}
+        normalize {draft with tabs=draft.tabs |> List.filter((<>) hwnd); pinned=draft.pinned.Remove hwnd; appArrivals=draft.appArrivals.Remove hwnd}
 
     /// The empty cell at the path goes, its neighbour taking the room.
     let removeCell path draft =
@@ -321,6 +363,10 @@ module GroupDraft =
         | Some(Branch tree) -> Split(SplitView.refocus tree closed.focused)
         | _ -> GroupLayout.Single
 
+    let savedOthers draft =
+        draft.others |> List.choose(fun s ->
+            toLayout {draft with panes=Some(Branch s.tree); focused=s.focused; others=[]} |> SplitView.layoutOf)
+
     /// Whether every pane keeps the minimum in the frame.
     let fits gap minimum (frame:Rect) draft =
         match draft.panes with
@@ -333,7 +379,7 @@ type DraftPlace = InGroup of int | Loose | Closing | Nowhere
 module DesktopDraft =
     /// The rows, and the loose windows that are in none of them.
     let ofDesktop (groups:GroupDraft list) (loose:IntPtr list) =
-        {groups=groups; loose=loose |> List.distinct |> List.filter(fun hwnd -> not(groups |> List.exists(fun g -> List.contains hwnd g.tabs))); closing=[]}
+        {groups=groups; manual=Map.empty; loose=loose |> List.distinct |> List.filter(fun hwnd -> not(groups |> List.exists(fun g -> List.contains hwnd g.tabs))); closing=[]}
     let find hwnd draft =
         match draft.groups |> List.tryFindIndex(fun g -> List.contains hwnd g.tabs) with
         | Some index -> InGroup index
@@ -342,18 +388,26 @@ module DesktopDraft =
     /// The window out of wherever it is; rows left empty stay until the move is done, so the
     /// target's index holds.
     let private lift hwnd draft =
-        {groups=draft.groups |> List.map(GroupDraft.removeWindow hwnd); loose=draft.loose |> List.filter((<>) hwnd); closing=draft.closing |> List.filter((<>) hwnd)}
+        {draft with groups=draft.groups |> List.map(GroupDraft.removeWindow hwnd); loose=draft.loose |> List.filter((<>) hwnd); closing=draft.closing |> List.filter((<>) hwnd)}
     let private updateGroup index f draft = {draft with groups=draft.groups |> List.mapi(fun i g -> if i=index then f g else g)}
     /// An edit within one row.
     let edit index (f:GroupDraft -> GroupDraft) draft =
         if index<0 || index>=draft.groups.Length then draft else prune (updateGroup index f draft)
+    /// Pins follow their windows across strips. Read them before lifting from the source.
+    let private pinsOf members draft =
+        let chosen = set members
+        draft.groups |> List.map(fun row -> row.pinned) |> Set.unionMany |> Set.intersect chosen
     /// The window joins the row as a tab at the index, or at the end; within its own row it moves.
     let moveToGroup hwnd target (index:int option) draft =
         if target<0 || target>=draft.groups.Length then draft
         else
             match find hwnd draft with
             | InGroup at when at=target -> updateGroup target (GroupDraft.moveTab hwnd (defaultArg index Int32.MaxValue)) draft
-            | _ -> lift hwnd draft |> updateGroup target (GroupDraft.addTab hwnd index) |> prune
+            | _ ->
+                let pins = pinsOf [hwnd] draft
+                lift hwnd draft
+                |> updateGroup target (fun row -> GroupDraft.addTab hwnd index {row with pinned=Set.union row.pinned pins})
+                |> prune
     /// Keep the destination row stable until every arrival has left its source.
     let moveBlock members target slot draft =
         let g = draft.groups.[target]
@@ -362,7 +416,8 @@ module DesktopDraft =
         let order = List.take at rest @ members @ List.skip at rest
         let arrivals = members |> List.filter(fun h -> not(List.contains h g.tabs))
         let lifted = List.fold(fun d h -> lift h d) draft arrivals
-        lifted |> updateGroup target (fun row -> GroupDraft.normalize {row with tabs=order}) |> prune
+        let pinned = Set.union g.pinned (pinsOf arrivals draft)
+        lifted |> updateGroup target (fun row -> GroupDraft.normalize {row with tabs=order; pinned=pinned}) |> prune
 
     /// The window leaves its group and stands on its own.
     let moveToLoose hwnd draft =
@@ -378,7 +433,63 @@ module DesktopDraft =
     let newGroup hwnd draft =
         match find hwnd draft with
         | Nowhere -> draft
-        | _ -> let lifted = lift hwnd draft in prune {lifted with groups=lifted.groups@[GroupDraft.fresh hwnd]}
+        | _ ->
+            let row = {GroupDraft.fresh hwnd with pinned=pinsOf [hwnd] draft}
+            let lifted = lift hwnd draft
+            prune {lifted with groups=lifted.groups@[row]}
+    /// Insert before pruning so even a source emptied by the move anchors the new row.
+    let newGroupAfterSelection (members:IntPtr list) draft =
+        match members with
+        | [] -> draft
+        | first::_ ->
+            let chosen = set members
+            let after =
+                draft.groups |> List.tryFindIndexBack(fun row -> List.exists chosen.Contains row.tabs)
+                |> Option.map ((+) 1) |> Option.defaultValue draft.groups.Length
+            let row = GroupDraft.normalize {GroupDraft.fresh first with tabs=members; pinned=pinsOf members draft}
+            let rest = List.fold (fun state hwnd -> lift hwnd state) draft members
+            prune {rest with groups=List.insertAt after row rest.groups}
+
+    /// Keep one strip per app and retain splits whose windows still belong together.
+    let groupByApp (appOf:IntPtr -> string) (draft:DesktopDraft) =
+        let mutable manual = draft.manual
+        let parts =
+            draft.groups |> List.mapi(fun index row ->
+                let apps = row.tabs |> List.groupBy appOf
+                match row.group with
+                | Some strip when apps |> List.forall(fun (key,_) -> key<>"") -> manual <- manual.Remove strip
+                | _ -> ()
+                // Unidentified windows keep their own strip, never a shared "unknown" app.
+                let owner = apps |> List.maxBy(fun (key,tabs) -> key="",tabs.Length) |> fst
+                apps |> List.map(fun (key,tabs) ->
+                    let part = GroupDraft.normalize {row with tabs=tabs; pinned=Set.intersect row.pinned (set tabs)
+                                                              group=if key=owner then row.group else None
+                                                              appArrivals=if key="" then Set.empty else set tabs}
+                    (key,if key="" then index else -1),part))
+            |> List.concat
+        let loose = draft.loose |> List.groupBy appOf
+        let grouped = parts |> List.map (fst >> fst) |> set
+        let additions =
+            loose |> List.choose(fun (key,tabs) ->
+                if key="" || (tabs.Length=1 && not(grouped.Contains key)) then None
+                else Some((key,-1),{GroupDraft.fresh tabs.Head with tabs=tabs; appArrivals=set tabs}))
+        let joined = additions |> List.collect(fun (_,row) -> row.tabs) |> set
+        let groups =
+            parts@additions |> List.groupBy fst |> List.map(fun (_,entries) ->
+                let rows = List.map snd entries
+                let target = rows |> List.maxBy(fun row -> row.group.IsSome,row.tabs.Length)
+                let incoming = rows |> List.filter(fun row -> row.tabs.Head<>target.tabs.Head)
+                let arrivals = incoming |> List.collect(fun row -> row.tabs) |> set
+                let extra =
+                    incoming |> List.collect(fun row ->
+                        (GroupDraft.toLayout row |> SplitView.layoutOf |> Option.toList) @ GroupDraft.savedOthers row)
+                GroupDraft.normalize
+                    {target with tabs=rows |> List.collect(fun row -> row.tabs)
+                                 pinned=rows |> List.map(fun row -> row.pinned) |> Set.unionMany
+                                 appArrivals=Set.union target.appArrivals arrivals
+                                 others=target.others@extra})
+        {draft with groups=groups; manual=manual; loose=draft.loose |> List.filter(fun h -> not(joined.Contains h))}
+
     /// How many of the split button's slots are still empty, over every row.
     let emptyCells draft = draft.groups |> List.sumBy(fun g -> (GroupDraft.emptyCells g).Length)
 
@@ -390,14 +501,20 @@ type GroupPlan = {
     tabs: IntPtr list
     /// Of them, the ones not in the group now.
     joining: IntPtr list
+    appArrivals: Set<IntPtr>
     /// Whether the order needs setting once they are all in.
     reorder: bool
     /// The layout to put in place, None when it is as it was.
-    layout: GroupLayout option }
+    layout: GroupLayout option
+    parkedLayouts: SplitLayout list option }
 
 /// What Save does: windows taken out to stand on their own, then each group's windows, order
 /// and layout; and the windows put in the bin, closed.
-type DesktopPlan = { detached: IntPtr list; groups: GroupPlan list; closing: IntPtr list }
+type DesktopPlan = {
+    detached: IntPtr list
+    groups: GroupPlan list
+    closing: IntPtr list
+    releaseManual: Map<IntPtr,int> }
 
 module DesktopPlan =
     let make (before:DesktopDraft) (after:DesktopDraft) =
@@ -412,10 +529,21 @@ module DesktopPlan =
                 let reorder = joining.Length>1 || g.tabs<>staying@joining
                 // The layout the group would have with just the windows that stay: a pane that
                 // left closed on its own, which is no change to put in place.
-                let before = earlier |> Option.map(fun b -> GroupDraft.toLayout (GroupDraft.normalize {b with tabs=staying})) |> Option.defaultValue GroupLayout.Single
+                let previous = earlier |> Option.map(fun b -> GroupDraft.normalize {b with tabs=staying})
+                let old = previous |> Option.map GroupDraft.toLayout |> Option.defaultValue GroupLayout.Single
+                let oldOthers = previous |> Option.map GroupDraft.savedOthers |> Option.defaultValue []
+                let others = GroupDraft.savedOthers g
                 let layout = GroupDraft.toLayout g
-                let layout = if layout=before then None else Some layout
-                if joining.IsEmpty && not reorder && layout.IsNone then None
-                else Some {group=g.group; tabs=g.tabs; joining=joining; reorder=reorder; layout=layout})
-        {detached=detached; groups=groups; closing=after.closing}
-    let isEmpty plan = plan.detached.IsEmpty && plan.groups.IsEmpty && plan.closing.IsEmpty
+                let changed = layout<>old || others<>oldOthers
+                if joining.IsEmpty && not reorder && not changed then None
+                else Some {group=g.group; tabs=g.tabs; joining=joining; appArrivals=Set.intersect g.appArrivals (set joining); reorder=reorder
+                           layout=(if changed then Some layout else None)
+                           parkedLayouts=(if changed then Some others else None)})
+        // A deliberate addition after organizing makes its destination manual again.
+        let release =
+            before.manual |> Map.filter(fun strip _ ->
+                not (after.manual.ContainsKey strip) &&
+                not (groups |> List.exists(fun step ->
+                    step.group=Some strip && step.joining |> List.exists(step.appArrivals.Contains >> not))))
+        {detached=detached; groups=groups; closing=after.closing; releaseManual=release}
+    let isEmpty plan = plan.detached.IsEmpty && plan.groups.IsEmpty && plan.closing.IsEmpty && plan.releaseManual.IsEmpty

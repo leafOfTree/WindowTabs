@@ -216,7 +216,13 @@ type Settings(isStandAlone, ?saveDelay:int) as this =
                             settingsJson.getString("tabTextWeight").def(if settingsJson.getBool("tabTextBold").def(false) then "All" else SettingsCatalog.choiceDefault "tabTextWeight")
                             |> SettingsCatalog.normalizeChoice "tabTextWeight"
                         tabAddButton = settingsJson.getString("tabAddButton").def(SettingsCatalog.choiceDefault "tabAddButton") |> SettingsCatalog.normalizeChoice "tabAddButton"
+                        activeTabIndicator = settingsJson.getString("activeTabIndicator").def(SettingsCatalog.choiceDefault "activeTabIndicator") |> SettingsCatalog.normalizeChoice "activeTabIndicator"
                         tabCloseButton = settingsJson.getString("tabCloseButton").def(SettingsCatalog.choiceDefault "tabCloseButton") |> SettingsCatalog.normalizeChoice "tabCloseButton"
+                        autoHideStyle = settingsJson.getString("autoHideStyle").def(SettingsCatalog.choiceDefault "autoHideStyle") |> SettingsCatalog.normalizeChoice "autoHideStyle"
+                        singleTabMode =
+                            settingsJson.getString("singleTabMode").def(
+                                if settingsJson.getBool("hideSingleTab").def(false) then "Full" else SettingsCatalog.choiceDefault "singleTabMode")
+                            |> SettingsCatalog.normalizeChoice "singleTabMode"
                         // Older versions stored two toggles: minimalMode (every window) and autoHide (maximized only).
                         autoHideMode =
                             settingsJson.getString("autoHideMode").def(
@@ -235,6 +241,8 @@ type Settings(isStandAlone, ?saveDelay:int) as this =
                         enableMiddleClickClose = settingsJson.getBool("enableMiddleClickClose").def(SettingsCatalog.toggleDefault "enableMiddleClickClose" hasExistingSettings)
                         tabHoverPreview = settingsJson.getBool("tabHoverPreview").def(SettingsCatalog.toggleDefault "tabHoverPreview" hasExistingSettings)
                         groupEditorPreviews = settingsJson.getBool("groupEditorPreviews").def(SettingsCatalog.toggleDefault "groupEditorPreviews" hasExistingSettings)
+                        workspaceIncludeIndependent = settingsJson.getBool("workspaceIncludeIndependent").def(SettingsCatalog.toggleDefault "workspaceIncludeIndependent" hasExistingSettings)
+                        workspaceLaunchMissing = settingsJson.getBool("workspaceLaunchMissing").def(SettingsCatalog.toggleDefault "workspaceLaunchMissing" hasExistingSettings)
                         pauseInFullScreen = settingsJson.getBool("pauseInFullScreen").def(SettingsCatalog.toggleDefault "pauseInFullScreen" hasExistingSettings)
                         automaticUpdates = settingsJson.getBool("automaticUpdates").def(SettingsCatalog.toggleDefault "automaticUpdates" hasExistingSettings)
                         ignoredReleaseTag = settingsJson.getString("ignoredReleaseTag").def("")
@@ -334,8 +342,12 @@ type Settings(isStandAlone, ?saveDelay:int) as this =
             settingsJson.setBool("enableHoverActivate", settings.enableHoverActivate)
             settingsJson.setString("tabTextWeight", settings.tabTextWeight)
             settingsJson.setString("tabAddButton", settings.tabAddButton)
+            settingsJson.setString("activeTabIndicator", settings.activeTabIndicator)
             settingsJson.setString("tabCloseButton", settings.tabCloseButton)
             settingsJson.setString("autoHideMode", settings.autoHideMode)
+            settingsJson.setString("autoHideStyle", settings.autoHideStyle)
+            settingsJson.setString("singleTabMode", settings.singleTabMode)
+            settingsJson.Remove("hideSingleTab") |> ignore
             settingsJson.setString("titleBarDrop", settings.titleBarDrop)
             settingsJson.setBool("showTabsOnSwitch", settings.showTabsOnSwitch)
             settingsJson.Remove("autoHide") |> ignore
@@ -348,6 +360,8 @@ type Settings(isStandAlone, ?saveDelay:int) as this =
             settingsJson.setBool("enableMiddleClickClose", settings.enableMiddleClickClose)
             settingsJson.setBool("tabHoverPreview", settings.tabHoverPreview)
             settingsJson.setBool("groupEditorPreviews", settings.groupEditorPreviews)
+            settingsJson.setBool("workspaceIncludeIndependent", settings.workspaceIncludeIndependent)
+            settingsJson.setBool("workspaceLaunchMissing", settings.workspaceLaunchMissing)
             settingsJson.setBool("pauseInFullScreen", settings.pauseInFullScreen)
             settingsJson.setBool("automaticUpdates", settings.automaticUpdates)
             settingsJson.setString("ignoredReleaseTag", settings.ignoredReleaseTag)
@@ -409,7 +423,7 @@ type Settings(isStandAlone, ?saveDelay:int) as this =
             let api = x :> ISettings
             let value = if key="tabSearchScope" then box(SettingsCatalog.normalizeTabSearchScope (unbox value)) else value
             let value = if key="numberLeaderKeys" then box(NumberLeaderKeys.normalize (unbox value)) else value
-            let value = if key="alignment" || key="language" || key="autoHideMode" || key="titleBarDrop" || key="switcherStyle" || key="numberHotKeyModifier" || key="tabColorStyle" || key="tabColorMode" || key="tabPosition" || key="sessionRestore" || key="tabAddButton" || key="tabCloseButton" || key="tabTextWeight" then box(SettingsCatalog.normalizeChoice key (unbox value)) else value
+            let value = if key="alignment" || key="language" || key="autoHideMode" || key="autoHideStyle" || key="singleTabMode" || key="titleBarDrop" || key="switcherStyle" || key="numberHotKeyModifier" || key="tabColorStyle" || key="tabColorMode" || key="tabPosition" || key="sessionRestore" || key="tabAddButton" || key="activeTabIndicator" || key="tabCloseButton" || key="tabTextWeight" then box(SettingsCatalog.normalizeChoice key (unbox value)) else value
             let value = if key="tabColumnWidth" then box(between SettingsCatalog.columnWidthRange (unbox<int> value)) else value
             let value = if key="tabOpacity" then box(between SettingsCatalog.opacityRange (unbox<int> value)) else value
             let value = if key="freehandSimilarity" then box(between SettingsCatalog.freehandSimilarityRange (unbox<int> value)) else value

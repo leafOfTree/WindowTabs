@@ -46,6 +46,7 @@ let mutable preferences = {
 let settingValues = Collections.Generic.Dictionary<string,obj>(dict ["tabPosition",box "Horizontal";"tabColumnWidth",box SettingsCatalog.columnWidthDefault;"appTabColors",box(Map.empty<string,string>);"tabColorMode",box "Off";"tabColorStyle",box "Stripe";"numberLeaderKeys",box "123456789";"numberHotKeyModifier",box "Ctrl";"disabledNumberShortcutPaths",box(Set2<string>());"enabledNumberShortcutPaths",box(Set2<string>())])
 do settingValues.["appGroupingRules"] <- box ([] : AppGroupingRule list)
 do settingValues.["tabAddButton"] <- box (SettingsCatalog.choiceDefault "tabAddButton")
+do settingValues.["activeTabIndicator"] <- box "Edge"
 do settingValues.["tabCloseButton"] <- box "ActiveAndHover"
 do settingValues.["tabTextWeight"] <- box "Active"
 do settingValues.["appGroupingTargets"] <- box ([] : AppGroupingTarget list)
@@ -100,6 +101,46 @@ let main() =
         assertTrue (menu.Choice.Value.SearchCue.IsSome && menu.Choice.Value.MaxRows.IsNone && menu.Choice.Value.RowHeight.IsSome)
             "A long app list had no search box, cut its rows short or kept the settings' tall rows"
         menu.DropDown |> Option.iter(fun window -> window.Close())
+        // Ctrl+Space uses the Ctrl+click path without moving the real pointer.
+        let batches = ResizeArray<string list>()
+        use multi = new GroupingApplicationMenu(Owner=host,pickMany=batches.Add)
+        multi.UpdateApplications [ for index in 1..12 -> sprintf "app%d.exe" index ]
+        let openList() =
+            multi.Open(Rectangle(0,0,10,10),[])
+            let controls = multi.DropDown.Value.Items |> Seq.cast<ToolStripItem> |> Seq.choose(function :? ToolStripControlHost as h -> Some h.Control | _ -> None)
+            let list = controls |> Seq.pick(function :? SettingsListFrame as f -> Some f.List | _ -> None)
+            let search = controls |> Seq.pick(function :? SettingsSearchBox as f -> Some f.Controls.[0] | _ -> None)
+            list,search
+        let list,search = openList()
+        let footer = (multi.DropDown.Value.Items |> Seq.cast<ToolStripItem> |> Seq.last :?> ToolStripControlHost).Control
+        let hint = footer.Controls |> Seq.cast<Control> |> Seq.pick(function :? Label as label -> Some label | _ -> None)
+        let confirm = footer.Controls |> Seq.cast<Control> |> Seq.pick(function :? SettingsActionButton as button -> Some button | _ -> None)
+        assertTrue (hint.Visible && hint.Text=tr Strings.AppRules.multiPickHint && not confirm.Visible) "The app list lacks its Ctrl-click hint"
+        let toggle() = key list (Keys.Control ||| Keys.Space)
+        toggle()
+        assertTrue (confirm.Visible && not hint.Visible) "Selecting an app did not replace the hint with Confirm"
+        toggle()
+        assertTrue (hint.Visible && not confirm.Visible) "Clearing the selection did not restore the hint"
+        search.Text <- "app8.exe"
+        toggle()
+        search.Text <- "app3.exe"
+        toggle()
+        toggle()
+        search.Text <- "app5.exe"
+        toggle()
+        assertTrue (multi.DropDown.Value.Visible && batches.Count=0) "Ctrl closed the app list or saved a partial selection"
+        assertTrue (confirm.Visible && confirm.Text.EndsWith "(2)" && confirm.Height>0) "Confirm did not reflect the filtered selection"
+        confirm.PerformClick()
+        assertTrue (not multi.DropDown.Value.Visible) "Confirm left the app list open"
+        assertTrue (List.ofSeq batches=[["app8.exe";"app5.exe"]]) "App picks lost their order or identity across searches and toggles"
+        let cancel,_ = openList()
+        key cancel (Keys.Control ||| Keys.Space)
+        key cancel Keys.Escape
+        assertTrue (batches.Count=1) "Escape added the marked apps"
+        let outside,_ = openList()
+        key outside (Keys.Control ||| Keys.Space)
+        multi.DropDown.Value.Close(ToolStripDropDownCloseReason.AppClicked)
+        assertTrue (batches.Count=2 && batches.[1]=[multi.Shown.[0]]) "Clicking outside lost the marked apps"
         // An app's icon is the one its windows show, as in App rules above, not the exe's:
         // packaged apps carry a different one in the exe.
         use red = new Bitmap(32,32)
@@ -517,6 +558,7 @@ let main() =
         member _.tabAppearanceInfo = ThemeService.currentAppearance()
         member _.setHotKey key value = (if value<>rejected then hotKeys.[key] <- value); value<>rejected
         // Shortcuts the test never set, such as the unbound split-view keys, read as none.
+        member self.tabMenuState path = TabMenuState.read self Services.filter path
         member _.getHotKey key = match hotKeys.TryGetValue key with | true,value -> value | _ -> 0
         member _.newTab _ = ()
         member _.activateWindow _ = ()
@@ -526,9 +568,13 @@ let main() =
         member _.windowCandidates _ = []
         member _.switchGroupWindows _ = ()
         member _.toggleSearch _ = ()
+        member _.saveGroupTemplate _ = ()
+        member _.openGroupTemplate _ = ()
+        member _.editGroupTemplate _ = ()
         member _.saveWorkspace() = ()
         member _.restoreWorkspace() = ()
         member _.restoreWorkspaceNamed _ = ()
+        member _.moveTabTargets _ = []
         member _.detachTab _ = ()
         member _.editGroups _ = ()
         member _.windowShortcuts() = windowKeys.Value
@@ -1360,6 +1406,7 @@ otepad.exe"]},
         image.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug",sprintf "workspace-restore-%A.png" mode))
         let launchButton() = all dialog |> Seq.tryFind(fun control -> control.Name="launch-apps")
         assertTrue (launchButton() |> Option.exists(fun button -> button.Text=tr (Strings.Workspaces.launchApps 2))) "Restore result did not offer to launch the apps that are not running"
+        assertTrue finish.Value.IsNone "On-demand launch started before the user clicked"
         (launchButton().Value :?> Button).PerformClick()
         assertTrue (launchButton() |> Option.exists(fun button -> not button.Enabled && button.Text=tr (Strings.Workspaces.launchingApps 2)) && finish.Value.IsSome)
                    "Launching apps did not show that it is under way"
@@ -1368,6 +1415,18 @@ otepad.exe"]},
         assertTrue (dialog.Result.restored=19 && dialog.Result.missing.IsEmpty && dialog.Result.failed.Length=2 && launchButton().IsNone)
                    (sprintf "Restore result was not updated after launching apps: %A" dialog.Result)
         dialog.Close()
+        let mutable attempts = 0
+        let autoStart _ shown =
+            attempts <- attempts+1
+            shown (WorkspaceRestoreResult.Of("Workspace 4",19,[],[]))
+        use automatic = new WorkspaceRestoreDialog({partial with launchable=["editor.exe"]},autoStart,autoLaunch=true)
+        automatic.StartPosition <- FormStartPosition.Manual
+        automatic.Location <- Point(-20000,-20000)
+        automatic.Show()
+        Application.DoEvents()
+        assertTrue (attempts=1 && automatic.Result.restored=19 && automatic.Result.missing.IsEmpty)
+                   "Automatic launch did not retry once and show the updated result"
+        automatic.Close()
     // Application mappings stay below the app list and save without a dialog.
     for mode in [LightTheme;DarkTheme] do
         handMade.Value <- draggedTogether()

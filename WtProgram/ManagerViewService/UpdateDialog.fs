@@ -378,13 +378,10 @@ module UpdateDialog =
                                        AccessibleDescription=releasesPage,Anchor=(AnchorStyles.Top ||| AnchorStyles.Right),Margin=Padding(0,px 6,0,0))
         header.Controls.Add(releases,1,1)
         header.Controls.Add(tools,1,0)
-        let headingWidth() =
-            [Strings.Updates.title; Strings.Updates.checking; Strings.Updates.failed; Strings.Updates.available; Strings.Updates.latest]
-            |> List.map(fun text -> TextRenderer.MeasureText(tr text,status.Font).Width)
-            |> List.max
         let arrangeTools() =
             let room = dialog.ClientSize.Width-table.Padding.Horizontal
-            let compact = headingWidth()+tools.GetPreferredSize(Size.Empty).Width+px 24 > room
+            // A long failure message should only move the controls while it is shown.
+            let compact = status.GetPreferredSize(Size.Empty).Width+tools.GetPreferredSize(Size.Empty).Width+px 24 > room
             header.SetCellPosition(tools,if compact then TableLayoutPanelCellPosition(0,2) else TableLayoutPanelCellPosition(1,0))
             header.SetColumnSpan(tools,if compact then 2 else 1)
             header.SetColumnSpan(status,if compact then 2 else 1)

@@ -35,13 +35,15 @@ module WorkspaceData =
             | "Horizontal" -> TabDockTop | "Bottom" -> TabDockBottom
             | "Left" -> TabDockLeft | "Right" -> TabDockRight
             | _ -> invalidArg "position" (tr Strings.Workspaces.invalidTabLayout)
+        let keep = flag "keepWindowSizes" || flag "independentWindows"
         { dock=dock
           columnWidth=number obj "columnWidth" SettingsCatalog.columnWidthDefault |> between SettingsCatalog.columnWidthRange
           normalAlignment=alignment "normalAlignment"; insideAlignment=alignment "insideAlignment"
           // Workspaces saved before the choice was kept show their titles.
           iconOnly=flag "iconsOnly"
-          transparentMode=flag "transparentMode" || flag "independentWindows"
-          keepWindowSizes=flag "keepWindowSizes" || flag "independentWindows"
+          // Older layouts checked both options when the user chose independent frames.
+          transparentMode=flag "transparentMode" && (not keep || flag "manualOffScreen")
+          keepWindowSizes=keep
           // Where the row was dragged to, as a share of the width beside it; left out when on an alignment.
           position=
             match obj.["rowPosition"] with
@@ -58,6 +60,7 @@ module WorkspaceData =
                     JProperty("iconsOnly",layout.iconOnly))
         layout.position |> Option.iter(fun fraction -> written.["rowPosition"] <- JValue(fraction))
         if layout.transparentMode then written.["transparentMode"] <- JValue(true)
+        if layout.keepWindowSizes && layout.transparentMode then written.["manualOffScreen"] <- JValue(true)
         if layout.keepWindowSizes then written.["keepWindowSizes"] <- JValue(true)
         written
 
@@ -145,7 +148,8 @@ module WorkspaceData =
                             | :? JArray as ratios -> ratios |> Seq.map(fun ratio -> SplitMetrics.clampRatio(ratio.Value<float>())) |> List.ofSeq
                             | _ -> levels |> List.map(fun _ -> 0.5)
                         let focused = match pane.["focused"] with null -> false | value -> value.Value<bool>()
-                        number pane "window" -1,{levels=levels;ratios=ratios;focused=focused;parked=parked}
+                        let id = number pane "splitId" 0
+                        number pane "window" -1,{splitId=id;levels=levels;ratios=ratios;focused=focused;parked=parked || id<>0}
                     | _ -> invalidArg "panes" "Expected an object.") |> List.ofSeq
             | _ -> invalidArg "panes" "Missing panes."
         if panes.Length<2 || panes |> List.exists(fun (index,_) -> index<0) then invalidArg "panes" "A split needs two panes."
@@ -159,7 +163,7 @@ module WorkspaceData =
                 JProperty("frame",JObject(JProperty("x",split.frame.x),JProperty("y",split.frame.y),
                                           JProperty("width",split.frame.width),JProperty("height",split.frame.height))),
                 JProperty("panes",JArray(split.panes |> List.map(fun (index,pane) ->
-                    JObject(JProperty("window",index),JProperty("levels",JArray(pane.levels |> List.map(level >> box))),
+                    JObject(JProperty("window",index),JProperty("splitId",pane.splitId),JProperty("levels",JArray(pane.levels |> List.map(level >> box))),
                             JProperty("ratios",JArray(pane.ratios |> List.map box)),JProperty("focused",pane.focused)) :> obj))))
 
     /// Validate each entry independently. Callers retain the original JSON if anything is rejected.
@@ -186,6 +190,7 @@ module WorkspaceData =
             obj.["title"] <- JValue(title)
             obj.["name"] <- JValue(text obj "name" "Window")
             obj.["processPath"] <- JValue(text obj "processPath" "")
+            obj.["appId"] <- JValue(text obj "appId" "")
             obj.["matchType"] <- JValue(kind)
             obj.["zorder"] <- JValue(number obj "zorder" 0)
             obj
