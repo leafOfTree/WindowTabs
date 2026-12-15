@@ -21,6 +21,29 @@ Record the chosen version and release date in [CHANGELOG.md](../CHANGELOG.md),
 keeping the user-facing changes. Check that [README.md](../README.md) describes
 the version being released.
 
+Update `Strings.releaseSummary` in `WtProgram/Shared/Strings.fs` for each tag,
+including betas. Translate only changes users can notice, such as new features,
+interaction improvements and fixes. Keep PR lists, tooling and internal changes
+in the generated GitHub notes. Use short Markdown headings and bullets. Avoid
+double hyphens inside summaries because they are embedded in HTML comments.
+
+Preview the draft locally with a sample of the generated changes:
+
+```powershell
+dotnet fsi --define:RELEASE_NOTES packaging/ReleaseNotes.fsx CHANGELOG.md "$env:TEMP/notes.md"
+```
+
+The generator adds visible English highlights above the generated changes, then
+appends one hidden `<!-- windowtabs:notes CODE` block per interface language.
+It rejects empty summaries and bodies over 125,000 characters. Only the exe is
+attached. Keep the comment blocks intact when editing a draft. The app selects
+the current language, falls back to English and displays the original body for
+older releases. All builds check stable releases by default. To test a published
+beta, open the version link in Settings, turn on **Pre-release** and
+select **Check now**. This compares the 30 most recent releases by version and
+ignores drafts. A stable version supersedes its own beta. Turning the option off
+restores the stable cache and never downgrades an installed build.
+
 Tag the merged commit and push the tag, substituting the intended version below:
 
 ```powershell
@@ -41,6 +64,6 @@ A `vMAJOR.MINOR.PATCH` tag, optionally with a suffix such as `-beta.1`, triggers
 4. Creates a **draft** GitHub Release with `WindowTabs.exe` and generated notes
    only after all preceding checks pass. A suffixed tag creates a prerelease draft.
 
-Review the draft, include the changelog's user-facing highlights, and publish it on
+Review the draft and its translated highlights, then publish it on
 GitHub. Pushing a tag prepares a draft; it does not publish the release or update
 users' installed copies. Users download and replace the exe themselves.

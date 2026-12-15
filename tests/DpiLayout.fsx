@@ -253,20 +253,64 @@ let main() =
             let dialog = Application.OpenForms |> Seq.cast<Form> |> Seq.find(fun f -> f.Text=tr Strings.Updates.title)
             try
                 let toggle = dialog.Controls.Find("automatic-updates",true).[0] :?> SettingsToggle
+                let preview = dialog.Controls.Find("prerelease-updates",true).[0] :?> SettingsToggle
+                check (preview.Visible && not preview.Checked) "Prereleases were hidden or enabled by default"
+                let previewLabel = preview.Parent.Controls.[0]
+                preview.Enabled <- false
+                check (previewLabel.Enabled && previewLabel.ForeColor=(SettingsColors.current()).muted)
+                      "Checking for updates lost the themed pre-release label"
+                typeof<Control>.GetMethod("OnClick",Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic)
+                    .Invoke(previewLabel,[|box EventArgs.Empty|]) |> ignore
+                preview.Enabled <- true
+                check (not preview.Checked && previewLabel.ForeColor=(SettingsColors.current()).text)
+                      "Disabled label changed channels or failed to restore its colour"
+                let enter (control:Control) =
+                    typeof<Control>.GetMethod("OnMouseEnter",Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic)
+                        .Invoke(control,[|box EventArgs.Empty|]) |> ignore
+                let helpVisible() =
+                    Application.OpenForms |> Seq.cast<Form> |> Seq.exists(fun f -> f.Visible && f.GetType().Name="SettingsHelpPopup")
+                for switch in [toggle;preview] do
+                    enter switch.Parent.Controls.[0]
+                    check (helpVisible()) "Update setting label lost its hover help"
+                    enter switch
+                    check (not (helpVisible())) "Update switch displayed hover help"
+                File.WriteAllText(Services.settings.path+".prerelease-cache",
+                    """[{"tag_name":"v65535.1.2-beta.1","draft":false,"prerelease":true,"body":"Beta notes"}]""")
+                preview.Checked <- true
+                check (unbox<bool>(Services.settings.getValue("prereleaseUpdates")) &&
+                       dialog.Controls.Find("release-version-link",true).[0].AccessibleName="v65535.1.2-beta.1")
+                      "Enabling prereleases did not switch to the preview cache"
+                Services.settings.setValue("prereleaseUpdates",box false)
+                check (not preview.Checked && UpdateDialog.available()) "Disabling prereleases did not restore stable updates"
                 let tools = toggle.Parent
                 let header = tools.Parent :?> TableLayoutPanel
                 let heading = header.GetControlFromPosition(0,0)
+                let releasesLink = dialog.Controls.Find("all-releases-link",true).[0]
                 let manual = tools.Controls |> Seq.cast<Control> |> Seq.find(fun c -> c.Text=Strings.Updates.check.en)
                 let checkTools() =
                     check (heading.Text=Strings.Updates.available.en && header.GetRow(tools)=0 &&
                            tools.Left>=heading.Right && tools.Right=header.ClientSize.Width &&
                            manual.Right<=tools.ClientSize.Width && toggle.Visible && manual.Visible)
                           "English update controls did not fit beside the heading at the top right"
+                    check (header.GetRow(releasesLink)=1 && releasesLink.Top>=tools.Bottom && releasesLink.Right=tools.Right)
+                          "Release link did not align beneath Check now"
+                let checkFooter() =
+                    let footer = preview.Parent.Parent :?> TableLayoutPanel
+                    let caption = preview.Parent.Controls.[0]
+                    check (caption.Right<=preview.Left && caption.Top<preview.Bottom && preview.Top<caption.Bottom &&
+                           preview.Right<=preview.Parent.ClientSize.Width)
+                          "Pre-release switch wrapped below its caption or was clipped"
+                    check (preview.Visible && preview.Parent.Left=0 && footer.Bottom=footer.Parent.ClientSize.Height-footer.Parent.Padding.Bottom &&
+                           preview.Parent.Right<=footer.GetControlFromPosition(3,0).Left)
+                          "Pre-release switch did not fit at the bottom left beside the download button"
+                checkFooter()
                 let originalSize = dialog.ClientSize
                 if originalSize.Width>=Dpi.scale 744 then
                     checkTools()
-                    dialog.ClientSize <- Size(Dpi.scale 520,originalSize.Height)
-                    check (header.GetRow(tools)=2) "Narrow update dialog did not move the controls below the heading"
+                    dialog.ClientSize <- Size(Dpi.scale 420,originalSize.Height)
+                    check (header.GetRow(tools)=2 && not (tools.Bounds.IntersectsWith(releasesLink.Bounds)))
+                          "Narrow update dialog overlapped the release link and update controls"
+                    checkFooter()
                     dialog.ClientSize <- originalSize
                     checkTools()
                 let initiallyOn = toggle.Checked && toggle.Visible
@@ -278,6 +322,7 @@ let main() =
                 let controls = descendants dialog
                 let notes = controls |> Seq.pick(function :? RichTextBox as box -> Some box | _ -> None)
                 check (notes.Focus()) "Release notes lost keyboard focus"
+                check (notes.Cursor=Cursors.Arrow) "Release notes started with an editing pointer"
                 let mutable gui = GUITHREADINFO(cbSize=Marshal.SizeOf<GUITHREADINFO>())
                 check (Native.GetGUIThreadInfo(Native.GetCurrentThreadId(),&gui) && gui.hwndFocus=notes.Handle && gui.flags &&& 1=0)
                       "Read-only release notes displayed an editing caret"
@@ -291,6 +336,7 @@ let main() =
                 let address = dialog.Controls.Find("link-destination",true).[0]
                 let mouseAt (x:int) (y:int) = typeof<Control>.GetMethod("OnMouseMove",Reflection.BindingFlags.NonPublic ||| Reflection.BindingFlags.Instance).Invoke(notes,[|box (MouseEventArgs(MouseButtons.None,0,x,y,0))|]) |> ignore
                 mouseAt (point.X+1) (point.Y+1)
+                check (notes.Cursor=Cursors.Hand) "Release link lost its hand pointer"
                 let waitForPreview() =
                     let clock = Diagnostics.Stopwatch.StartNew()
                     while not address.Visible && clock.ElapsedMilliseconds<1500L do
@@ -300,6 +346,12 @@ let main() =
                 waitForPreview()
                 let previewed = address.Visible && address.Text="https://example.com/v1"
                 mouseAt 1 1
+                check (notes.Cursor=Cursors.Arrow) "Leaving a link showed an editing pointer"
+                let bodyPoint = IntPtr((3 <<< 16) ||| 3)
+                Native.SendMessage(notes.Handle,0x0201,IntPtr(1),bodyPoint) |> ignore
+                Native.SendMessage(notes.Handle,0x0202,IntPtr.Zero,bodyPoint) |> ignore
+                check (Native.GetGUIThreadInfo(Native.GetCurrentThreadId(),&gui) && gui.flags &&& 1=0)
+                      "Clicking release notes restored the editing caret"
                 styledNotes <- bold && plainLink && previewed && not address.Visible && not notes.SelectionFont.Underline
                 let versionLink = dialog.Controls.Find("release-version-link",true).[0] :?> SettingsLink
                 check (versionLink.Visible && versionLink.TabStop && versionLink.Kind=WebLink && versionLink.AccessibleName="v65535.1.1")
@@ -310,7 +362,6 @@ let main() =
                 check (address.Visible && address.Text.EndsWith("/releases/tag/v65535.1.1")) "Hovering the release version lost its destination"
                 raiseHover "OnMouseLeave"
                 check (not address.Visible) "Leaving the version link left its URL visible"
-                let releasesLink = dialog.Controls.Find("all-releases-link",true).[0]
                 let linkPosition = releasesLink.PointToScreen(Point.Empty)
                 let versionControls = versionLink.Parent.Controls |> Seq.cast<Control> |> Seq.toArray
                 for control in versionControls do control.Visible <- false
@@ -333,12 +384,15 @@ let main() =
                       "Expanding release notes moved the heading or flashed the scroll track"
                 notes.Text <- "Fits"
                 barWorked <- overflow && not bar.Visible
-                let reminders = dialog.Controls.Find("version-reminders",true).[0] :?> SettingsToggle
-                reminders.Checked <- false
-                check (not (UpdateDialog.available())) "Disabling reminders left the release notice visible"
-                reminders.Checked <- true
-                check (UpdateDialog.available()) "Re-enabling reminders did not restore the release notice"
-                reminders.Checked <- false
+                let reminders = dialog.Controls.Find("version-reminders",true).[0] :?> SettingsIconButton
+                check (reminders.Visible && reminders.Checked && reminders.Parent=versionLink.Parent &&
+                       reminders.Left>=versionLink.Right && reminders.Right<=reminders.Parent.ClientSize.Width)
+                      "Reminder bell was not beside the offered version"
+                reminders.PerformClick()
+                check (not reminders.Checked && not (UpdateDialog.available())) "Muting the bell left the release notice visible"
+                reminders.PerformClick()
+                check (reminders.Checked && UpdateDialog.available()) "Re-enabling reminders did not restore the release notice"
+                reminders.PerformClick()
             finally dialog.Close())) |> ignore
         Localization.setPreference "en"
         try (settingsForm.Controls.Find("version-link",true).[0] :?> Button).PerformClick()

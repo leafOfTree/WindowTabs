@@ -34,6 +34,7 @@ module SettingsCatalog =
     let leaderKeyPresets = List.zip ["123456789";"QWERTYUIOP";"ASDFGHJKL;"] (Array.toList Strings.Settings.leaderKeyPresets)
     let all = [
         { id="automatic-updates"; page=GeneralSettings; text={caption=Strings.Updates.automatic; description=Strings.Updates.description; keywords=Strings.Updates.title}; binding=Toggle("automaticUpdates",true,true) }
+        { id="prerelease-updates"; page=GeneralSettings; text={caption=Strings.Updates.prereleases; description=Strings.Updates.prereleaseHint; keywords=Strings.Updates.title}; binding=Toggle("prereleaseUpdates",false,false) }
         { id="workspace-include-independent"; page=LayoutSettings; text={caption=Strings.Workspaces.includeIndependent; description=Strings.Workspaces.independentDescription; keywords=Strings.Pages.workspaces}; binding=Toggle("workspaceIncludeIndependent",true,true) }
         { id="workspace-launch-missing"; page=LayoutSettings; text={caption=Strings.Workspaces.launchMissing; description=Strings.Workspaces.launchMissingDescription; keywords=Strings.Pages.workspaces}; binding=Toggle("workspaceLaunchMissing",true,true) }
         { id="group-editor-previews"; page=GeneralSettings; text=Strings.GroupEditor.previewSetting; binding=Toggle("groupEditorPreviews",false,false) }
@@ -146,7 +147,7 @@ module SettingsCatalog =
     /// Whether the settings window has a row for it: not one the palette alone offers, nor a
     /// shortcut with no key to begin with, which the palette gives like every other command's.
     let inSettingsWindow item =
-        item.id<>"automatic-updates" && not (paletteOnly.Contains item.id) && (match item.binding with Shortcut(_,code) -> code<>0 | _ -> true)
+        item.id<>"automatic-updates" && item.id<>"prerelease-updates" && not (paletteOnly.Contains item.id) && (match item.binding with Shortcut(_,code) -> code<>0 | _ -> true)
     /// The tab sizes, kept in the appearance's geometry: each read and written as the Appearance
     /// page shows it. The gap between tabs is shown positive and stored as a negative overlap.
     let geometryNumbers : (string * (TabGeometry -> int) * (int -> TabGeometry -> TabGeometry)) list = [

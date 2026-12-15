@@ -177,6 +177,12 @@ jobs:
       contents: write
 
     steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
       - uses: actions/download-artifact@v7
         with:
           name: ${{ needs.sign.result == 'success' && 'release-executable-signed' || 'release-executable' }}
@@ -187,6 +193,10 @@ jobs:
           TAG: ${{ github.ref_name }}
         shell: pwsh
         run: |
-          $flags = @('--draft', '--generate-notes', '--title', $env:TAG, '--repo', '${{ github.repository }}')
+          gh api "repos/$env:GITHUB_REPOSITORY/releases/generate-notes" -f tag_name=$env:TAG --jq .body > changes.md
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          dotnet fsi --define:RELEASE_NOTES packaging/ReleaseNotes.fsx changes.md notes.md
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $flags = @('--draft', '--notes-file', 'notes.md', '--title', $env:TAG, '--repo', '${{ github.repository }}')
           if ($env:TAG -match '^v\d+\.\d+\.\d+-') { $flags += '--prerelease' }
           gh release create $env:TAG WindowTabs.exe @flags

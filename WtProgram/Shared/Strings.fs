@@ -7,6 +7,30 @@ type SettingText = { caption:LocalizedText; description:LocalizedText; keywords:
 /// Every user-visible text, in every supported language. Show one with `tr`.
 /// Text with values filled in is a function, so the format is written once per language.
 module Strings =
+#if RELEASE_NOTES
+    /// Replace for each release. Only the draft generator needs these translations.
+    let releaseSummary =
+        { en="## What's new\n- Place the tab bar at the bottom of a window.\n- Keep several independent split views in one tab group.\n- Choose from 20 interface languages."
+          zh="## 新功能\n- 可以把标签栏放在窗口底部。\n- 同一个标签组里可以保留多个独立的分屏。\n- 界面语言现已增加到 20 种。"
+          zhHant="## 新功能\n- 可以將分頁列放在視窗底部。\n- 同一個分頁群組可保留多個獨立的分割檢視。\n- 介面語言現已增加至 20 種。"
+          ja="## 新機能\n- タブバーをウィンドウの下部に配置できます。\n- 1 つのタブグループ内に複数の独立した分割ビューを保持できます。\n- 表示言語を 20 言語から選べるようになりました。"
+          ar="## الميزات الجديدة\n- يمكنك وضع شريط علامات التبويب أسفل النافذة.\n- يمكنك الاحتفاظ بعدة عروض مقسّمة مستقلة في مجموعة علامات تبويب واحدة.\n- يمكنك الآن اختيار لغة الواجهة من بين 20 لغة."
+          ko="## 새로운 기능\n- 탭 표시줄을 창 아래쪽에 배치할 수 있습니다.\n- 하나의 탭 그룹에 여러 개의 독립적인 분할 보기를 유지할 수 있습니다.\n- 인터페이스 언어를 20개 중에서 선택할 수 있습니다."
+          id="## Fitur baru\n- Letakkan bilah tab di bagian bawah jendela.\n- Pertahankan beberapa tampilan terpisah yang independen dalam satu grup tab.\n- Pilih dari 20 bahasa antarmuka."
+          de="## Neuerungen\n- Platzieren Sie die Tableiste unten im Fenster.\n- Behalten Sie mehrere unabhängige geteilte Ansichten in einer Tabgruppe bei.\n- Wählen Sie aus 20 Oberflächensprachen."
+          es="## Novedades\n- Coloca la barra de pestañas en la parte inferior de la ventana.\n- Mantén varias vistas divididas independientes en un mismo grupo de pestañas.\n- Elige entre 20 idiomas para la interfaz."
+          fr="## Nouveautés\n- Placez la barre d’onglets en bas de la fenêtre.\n- Conservez plusieurs vues fractionnées indépendantes dans un même groupe d’onglets.\n- Choisissez parmi 20 langues pour l’interface."
+          it="## Novità\n- Posiziona la barra delle schede in basso nella finestra.\n- Mantieni più viste divise indipendenti nello stesso gruppo di schede.\n- Scegli tra 20 lingue per l’interfaccia."
+          nl="## Nieuw\n- Plaats de tabbladbalk onderaan het venster.\n- Behoud meerdere onafhankelijke gesplitste weergaven in één tabbladgroep.\n- Kies uit 20 talen voor de interface."
+          pl="## Nowości\n- Umieść pasek kart u dołu okna.\n- Zachowaj kilka niezależnych widoków podzielonych w jednej grupie kart.\n- Wybierz jeden z 20 języków interfejsu."
+          pt="## Novidades\n- Posicione a barra de abas na parte inferior da janela.\n- Mantenha várias visualizações divididas independentes no mesmo grupo de abas.\n- Escolha entre 20 idiomas para a interface."
+          vi="## Tính năng mới\n- Đặt thanh thẻ ở cuối cửa sổ.\n- Giữ nhiều chế độ xem chia đôi độc lập trong cùng một nhóm thẻ.\n- Chọn một trong 20 ngôn ngữ giao diện."
+          tr="## Yenilikler\n- Sekme çubuğunu pencerenin altına yerleştirin.\n- Aynı sekme grubunda birden fazla bağımsız bölünmüş görünüm kullanın.\n- Arayüz için 20 dil arasından seçim yapın."
+          ru="## Что нового\n- Разместите панель вкладок внизу окна.\n- В одной группе вкладок теперь можно сохранить несколько независимых разделённых представлений.\n- Для интерфейса доступно 20 языков."
+          uk="## Що нового\n- Розмістіть панель вкладок унизу вікна.\n- В одній групі вкладок можна зберігати кілька незалежних розділених подань.\n- Для інтерфейсу доступно 20 мов."
+          hi="## नई सुविधाएँ\n- टैब बार को विंडो के नीचे रखें।\n- एक ही टैब समूह में कई स्वतंत्र विभाजित दृश्य बनाए रखें।\n- इंटरफ़ेस के लिए 20 भाषाओं में से चुनें।"
+          th="## มีอะไรใหม่\n- วางแถบแท็บไว้ที่ด้านล่างของหน้าต่างได้\n- ใช้มุมมองแบบแบ่งหน้าจอหลายชุดแยกกันได้ในกลุ่มแท็บเดียว\n- เลือกภาษาสำหรับส่วนติดต่อได้ 20 ภาษา" }
+#else
     let private none = { en=""; zh=""; zhHant="";
                          es="";
                          fr="";
@@ -440,6 +464,21 @@ module Strings =
 
     /// Tray icon menu.
     module Updates =
+        let prereleases =
+            { en="Pre-release"; zh="预发布版"; zhHant="預發行版"; ja="プレリリース版"; ar="الإصدارات التجريبية"; ko="사전 릴리스"
+              id="Sertakan versi prarilis"; de="Vorabversionen einbeziehen"; es="Incluir versiones preliminares"; fr="Inclure les préversions"; it="Includi versioni preliminari"
+              nl="Voorlopige versies opnemen"; pl="Uwzględniaj wersje testowe"; pt="Incluir versões de pré-lançamento"; vi="Bao gồm bản phát hành thử"; tr="Ön sürümleri dahil et"
+              ru="Включать предварительные версии"; uk="Включати попередні версії"; hi="प्री-रिलीज़ शामिल करें"; th="รวมเวอร์ชันทดลองใช้" }
+        let prereleaseHint =
+            { en="Try new features early with pre-release builds. They may be less stable."; zh="使用预发布版，提前体验新功能。预发布版可能不够稳定。"; zhHant="使用預發行版，搶先體驗新功能。預發行版可能較不穩定。"
+              ja="プレリリース版で新機能をいち早く試せます。動作が不安定な場合があります。"; ar="جرّب الميزات الجديدة مبكرًا مع الإصدارات التجريبية. قد تكون أقل استقرارًا."; ko="사전 릴리스로 새 기능을 미리 사용해 보세요. 안정성이 낮을 수 있습니다."
+              id="Coba fitur baru lebih awal dengan versi prarilis. Versi ini mungkin kurang stabil."; de="Mit Vorabversionen können Sie neue Funktionen früher ausprobieren. Sie können weniger stabil sein."
+              es="Prueba antes las nuevas funciones con las versiones preliminares. Pueden ser menos estables."; fr="Testez les nouveautés en avant-première avec les préversions. Elles peuvent être moins stables."
+              it="Prova in anteprima le nuove funzioni con le versioni preliminari. Potrebbero essere meno stabili."; nl="Probeer nieuwe functies eerder uit met voorlopige versies. Deze kunnen minder stabiel zijn."
+              pl="Wypróbuj nowe funkcje wcześniej w wersjach testowych. Mogą być mniej stabilne."; pt="Experimente novos recursos mais cedo com versões de pré-lançamento. Elas podem ser menos estáveis."
+              vi="Trải nghiệm sớm các tính năng mới với bản phát hành thử. Các bản này có thể kém ổn định hơn."; tr="Ön sürümlerle yeni özellikleri erkenden deneyin. Bu sürümler daha az kararlı olabilir."
+              ru="Попробуйте новые функции раньше в предварительных версиях. Они могут работать менее стабильно."; uk="Спробуйте нові функції раніше в попередніх версіях. Вони можуть бути менш стабільними."
+              hi="प्री-रिलीज़ में नई सुविधाएँ पहले आज़माएँ। ये संस्करण कम स्थिर हो सकते हैं।"; th="ลองใช้ฟีเจอร์ใหม่ก่อนใครด้วยเวอร์ชันทดลองใช้ เวอร์ชันเหล่านี้อาจเสถียรน้อยกว่า" }
         let skip = { en="Skip this version"; zh="忽略此版本"; ja="このバージョンをスキップ"; ar="تخطي هذا الإصدار"; ko="이 버전 건너뛰기";
             zhHant="略過此版本"; es="Omitir esta versión"; fr="Ignorer cette version"; de="Diese Version überspringen"; pt="Ignorar esta versão"; it="Salta questa versione"; ru="Пропустить эту версию"; hi="यह संस्करण छोड़ें"; id="Lewati versi ini"; vi="Bỏ qua phiên bản này"; tr="Bu sürümü atla"; pl="Pomiń tę wersję"; nl="Deze versie overslaan"; th="ข้ามรุ่นนี้"; uk="Пропустити цю версію" }
         let reminders = { en="Remind me about this version"; zh="提醒此版本"; ja="このバージョンを通知"; ar="ذكّرني بهذا الإصدار"; ko="이 버전 알림";
@@ -484,7 +523,7 @@ module Strings =
             zhHant="更新失敗，可前往 GitHub 下載此版本"; es="Error al actualizar. Puedes descargar esta versión de GitHub."; fr="La mise à jour a échoué. Vous pouvez télécharger cette version sur GitHub."; de="Update fehlgeschlagen. Diese Version kann von GitHub heruntergeladen werden."; pt="Falha na atualização. Você pode baixar esta versão no GitHub."; it="Aggiornamento non riuscito. Puoi scaricare questa versione da GitHub."; ru="Не удалось обновить. Эту версию можно скачать с GitHub."; hi="अपडेट विफल रहा। यह संस्करण GitHub से डाउनलोड कर सकते हैं।"; id="Pembaruan gagal. Anda dapat mengunduh versi ini dari GitHub."; vi="Cập nhật thất bại. Bạn có thể tải phiên bản này từ GitHub."; tr="Güncelleme başarısız. Bu sürümü GitHub’dan indirebilirsiniz."; pl="Aktualizacja nie powiodła się. Możesz pobrać tę wersję z GitHub."; nl="Bijwerken mislukt. Je kunt deze versie downloaden via GitHub."; th="อัปเดตไม่สำเร็จ คุณดาวน์โหลดรุ่นนี้จาก GitHub ได้"; uk="Не вдалося оновити. Цю версію можна завантажити з GitHub." }
         let openRelease = { en="Open release page"; zh="打开版本页"; ja="リリースページを開く"; ar="فتح صفحة الإصدار"; ko="릴리스 페이지 열기";
             zhHant="開啟版本頁面"; es="Abrir página de la versión"; fr="Ouvrir la page de la version"; de="Versionsseite öffnen"; pt="Abrir página da versão"; it="Apri pagina della versione"; ru="Открыть страницу версии"; hi="संस्करण पेज खोलें"; id="Buka halaman rilis"; vi="Mở trang phát hành"; tr="Sürüm sayfasını aç"; pl="Otwórz stronę wydania"; nl="Releasepagina openen"; th="เปิดหน้ารุ่น"; uk="Відкрити сторінку випуску" }
-        let automatic = { en="Automatically check for updates"; zh="自动检查更新"; ja="更新を自動的に確認"; ar="التحقق تلقائيًا من التحديثات"; ko="자동으로 업데이트 확인";
+        let automatic = { en="Auto-check"; zh="自动检查更新"; ja="更新を自動的に確認"; ar="التحقق تلقائيًا من التحديثات"; ko="자동으로 업데이트 확인";
             zhHant="自動檢查更新"; es="Buscar actualizaciones automáticamente"; fr="Rechercher automatiquement les mises à jour"; de="Automatisch nach Updates suchen"; pt="Verificar atualizações automaticamente"; it="Cerca aggiornamenti automaticamente"; ru="Автоматически проверять обновления"; hi="अपडेट स्वतः जाँचें"; id="Periksa pembaruan secara otomatis"; vi="Tự động kiểm tra bản cập nhật"; tr="Güncellemeleri otomatik denetle"; pl="Automatycznie sprawdzaj aktualizacje"; nl="Automatisch op updates controleren"; th="ตรวจหาการอัปเดตอัตโนมัติ"; uk="Автоматично перевіряти оновлення" }
         let description = { en="Check for WindowTabs updates on GitHub daily"; zh="每天检查 WindowTabs 的 GitHub 发布页是否有新版本"; ja="GitHub の WindowTabs リリースページで新しいバージョンを毎日確認します"; ar="تحقق يوميًا من وجود إصدار جديد على صفحة إصدارات WindowTabs في GitHub"; ko="GitHub의 WindowTabs 릴리스 페이지에서 매일 새 버전을 확인합니다";
             zhHant="每天在 GitHub 檢查 WindowTabs 更新"; es="Buscar actualizaciones de WindowTabs en GitHub a diario"; fr="Rechercher chaque jour les mises à jour de WindowTabs sur GitHub"; de="Täglich auf GitHub nach WindowTabs-Updates suchen"; pt="Verificar diariamente no GitHub se há atualizações do WindowTabs"; it="Cerca ogni giorno aggiornamenti di WindowTabs su GitHub"; ru="Ежедневно проверять обновления WindowTabs на GitHub"; hi="GitHub पर रोज़ WindowTabs अपडेट जाँचें"; id="Periksa pembaruan WindowTabs di GitHub setiap hari"; vi="Kiểm tra bản cập nhật WindowTabs trên GitHub hằng ngày"; tr="GitHub’da WindowTabs güncellemelerini her gün denetle"; pl="Codziennie sprawdzaj aktualizacje WindowTabs na GitHub"; nl="Dagelijks op GitHub controleren op WindowTabs-updates"; th="ตรวจหาการอัปเดต WindowTabs บน GitHub ทุกวัน"; uk="Щодня перевіряти оновлення WindowTabs на GitHub" }
@@ -14698,3 +14737,4 @@ module Strings =
                      th="แท็บ";
                      uk="Вкладки";
                      ja="タブ"; ar="علامات التبويب"; ko="탭" }
+#endif

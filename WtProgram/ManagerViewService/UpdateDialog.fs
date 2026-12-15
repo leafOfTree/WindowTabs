@@ -19,31 +19,96 @@ module UpdateDialog =
     type private ReleaseNotesBox() =
         inherit RichTextBox()
         override this.WndProc(message) =
-            base.WndProc(&message)
-            // RichEdit creates the caret during WM_SETFOCUS even in read-only mode.
-            if message.Msg = 0x0007 && this.Focused then HideCaret(this.Handle) |> ignore
+            if message.Msg=WindowMessages.WM_SETCURSOR && (message.LParam.ToInt64() &&& 0xffffL)=1L then
+                Cursor.Current <- this.Cursor
+                message.Result <- IntPtr(1)
+            else
+                base.WndProc(&message)
+                // RichEdit can restore the caret when a click ends, even in read-only mode.
+                if message.Msg=0x0007 && this.Focused then HideCaret(this.Handle) |> ignore
+                elif message.Msg=WindowMessages.WM_LBUTTONUP && this.Focused then
+                    let gui = Win32Helper.GetGUIThreadInfo(WinBaseApi.GetCurrentThreadId())
+                    if gui.flags &&& 1<>0 then HideCaret(this.Handle) |> ignore
 
     let private releasesPage = "https://github.com/leafOfTree/WindowTabs/releases"
     type Release = { tag:string; notes:string; version:Version; digest:string option }
 
-    let parseRelease text =
-        let json = JObject.Parse(text)
+    let private versionPattern = Text.RegularExpressions.Regex(@"\A(\d+\.\d+\.\d+)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?\z")
+
+    let private versionKey (text:string) =
+        let parts = versionPattern.Match(text)
+        match Version.TryParse(parts.Groups.[1].Value) with
+        | false,_ -> None
+        | true,number ->
+            // Numeric identifiers sort before words and beta.10 follows beta.2.
+            let suffix = parts.Groups.[2]
+            let identifiers =
+                suffix.Value.Split('.')
+                |> Array.map(fun part ->
+                    if part<>"" && Seq.forall Char.IsDigit part then
+                        let digits = part.TrimStart('0')
+                        false,digits.Length,digits
+                    else true,0,part)
+                |> Array.toList
+            Some(number,not suffix.Success,identifiers)
+
+    let validVersion text = (versionKey text).IsSome
+
+    let private assetDigest (json:JObject) =
+        json.getObjectArray("assets") |> Option.bind(fun assets ->
+            assets.toArray |> Array.tryFind(fun asset -> asset.getString("name") = Some "WindowTabs.exe")
+            |> Option.bind(fun asset -> asset.getString("digest"))
+            |> Option.filter(fun value -> value <> null && Text.RegularExpressions.Regex.IsMatch(value, @"\Asha256:[a-fA-F0-9]{64}\z"))
+            |> Option.map(fun value -> value.Substring(7)))
+
+    let private tryRelease includePreview (json:JObject) =
         let tag = json.getString("tag_name") |> Option.defaultValue ""
-        if not (Text.RegularExpressions.Regex.IsMatch(tag, @"^v[0-9]+\.[0-9]+\.[0-9]+$")) ||
-           json.getBool("draft") <> Some false || json.getBool("prerelease") <> Some false then
-            invalidArg "text" "Expected a published stable release."
-        let digest =
-            json.getObjectArray("assets") |> Option.bind(fun assets ->
-                assets.toArray |> Array.tryFind(fun asset -> asset.getString("name") = Some "WindowTabs.exe")
-                |> Option.bind(fun asset -> asset.getString("digest"))
-                |> Option.filter(fun value -> value <> null && Text.RegularExpressions.Regex.IsMatch(value, @"\Asha256:[a-fA-F0-9]{64}\z"))
-                |> Option.map(fun value -> value.Substring(7)))
-        { digest=digest; tag=tag; notes=json.getString("body") |> Option.defaultValue ""; version=Version.Parse(tag.Substring(1)) }
+        let version = if String.IsNullOrEmpty tag || tag.[0]<>'v' then None else versionKey (tag.Substring(1))
+        match version with
+        | Some(number,stable,_) when (stable || includePreview) && json.getBool("draft")=Some false &&
+                                     json.getBool("prerelease")=Some(not stable) ->
+            Some { digest=assetDigest json; tag=tag; notes=json.getString("body") |> Option.defaultValue ""; version=number }
+        | _ -> None
+
+    let parseRelease text =
+        tryRelease false (JObject.Parse(text))
+        |> Option.defaultWith(fun () -> invalidArg "text" "Expected a published stable release.")
+
+    let private releaseKey (r:Release) = versionKey (r.tag.Substring(1))
+
+    let parseUpdates includePreview text =
+        if not includePreview then parseRelease text
+        else
+            (JToken.Parse(text) :?> JArray).Children()
+            |> Seq.choose(fun item -> tryRelease true (item :?> JObject))
+            |> Seq.maxBy releaseKey
+
+    /// Keep the cached release language-neutral so changing the UI language needs no download.
+    let notesForLanguage language (body:string) =
+        let marker = "<!-- windowtabs:notes "
+        let rec read (offset:int) english =
+            let start = body.IndexOf(marker,offset,StringComparison.Ordinal)
+            if start<0 then english
+            else
+                let first = start+marker.Length
+                let finish = body.IndexOf("-->",first,StringComparison.Ordinal)
+                if finish<0 then english
+                else
+                    let block = body.Substring(first,finish-first).Split([|'\n'|],2)
+                    let code = block.[0].Trim()
+                    let text = if block.Length=2 then block.[1].Trim() else ""
+                    if text<>"" && code=language then Some text
+                    else read (finish+3) (if text<>"" && code="en" then Some text else english)
+        let first = body.IndexOf(marker,StringComparison.Ordinal)
+        if first<0 then body
+        else
+            match read first None with
+            | Some text -> text
+            | None -> body.Substring(0,first).TrimEnd()
 
     let isNewer (current:string) release =
-        let parts = current.Split([|'-'|],2)
-        match Version.TryParse(parts.[0]) with
-        | true,v -> release.version > v || (release.version = v && parts.Length > 1)
+        match versionKey current,releaseKey release with
+        | Some installed,Some offered -> offered>installed
         | _ -> false
 
     let private downloadVerified r hash report = async {
@@ -136,26 +201,30 @@ module UpdateDialog =
     let private newer() = release |> Option.filter(isNewer AssemblyInfo.informationalVersion)
     let private skipped r = r.tag = (Services.settings.getValue("ignoredReleaseTag") :?> string)
     let available() = newer() |> Option.exists (skipped >> not)
-    let private cachePath() = Services.settings.path + ".release-cache"
+    let private includePreviews() = unbox<bool>(Services.settings.getValue("prereleaseUpdates"))
+    let private cachePath preview = Services.settings.path + (if preview then ".prerelease-cache" else ".release-cache")
 
     let private check() =
         if not busy then
-            let path = cachePath()
+            let preview = includePreviews()
+            let path = cachePath preview
             let invoker = InvokerService.invoker
             busy <- true
             failed <- false
             changed.Trigger()
             async {
                 let! result = Async.Catch(async {
-                    use client = new HttpClient(Timeout=TimeSpan.FromSeconds(15.),MaxResponseContentBufferSize=1024L*1024L)
+                    use client = new HttpClient(Timeout=TimeSpan.FromSeconds(15.),MaxResponseContentBufferSize=16L*1024L*1024L)
                     client.DefaultRequestHeaders.UserAgent.ParseAdd("WindowTabs")
-                    let! body = client.GetStringAsync("https://api.github.com/repos/leafOfTree/WindowTabs/releases/latest") |> Async.AwaitTask
-                    let found = parseRelease body
+                    let endpoint = if preview then "?per_page=30" else "/latest"
+                    let! body = client.GetStringAsync("https://api.github.com/repos/leafOfTree/WindowTabs/releases"+endpoint) |> Async.AwaitTask
+                    let found = parseUpdates preview body
                     try File.WriteAllText(path,body) with :? IOException | :? UnauthorizedAccessException -> ()
                     return found })
                 invoker.asyncInvoke(fun () ->
                     busy <- false
                     match result with
+                    | _ when preview<>includePreviews() -> ()
                     | Choice1Of2 found ->
                         release <- Some found
                         nextCheck <- DateTime.UtcNow.AddDays(1.)
@@ -165,20 +234,28 @@ module UpdateDialog =
                     changed.Trigger())
             } |> Async.Start
 
-    let start (refreshTray:unit -> unit) =
+    let private loadChannel() =
+        let preview = includePreviews()
+        release <- None
+        failed <- false
+        nextCheck <- DateTime.MinValue
         try
-            let path = cachePath()
-            release <- Some(parseRelease (File.ReadAllText(path)))
+            let path = cachePath preview
+            release <- Some(parseUpdates preview (File.ReadAllText(path)))
             nextCheck <- (min DateTime.UtcNow (File.GetLastWriteTimeUtc(path))).AddDays(1.)
         with _ -> ()
         changed.Trigger()
+
+    let start (refreshTray:unit -> unit) =
+        loadChannel()
+        let channel = Services.settings.notifyValue "prereleaseUpdates" (fun _ -> loadChannel())
         let subscription = changed.Publish.Subscribe(refreshTray)
         let timer = new Timer(Interval=30000)
         timer.Tick.Add(fun _ ->
             timer.Interval <- 15*60*1000
             if DateTime.UtcNow >= nextCheck && unbox<bool>(Services.settings.getValue("automaticUpdates")) then check())
         timer.Start()
-        { new IDisposable with member _.Dispose() = timer.Dispose(); subscription.Dispose() }
+        { new IDisposable with member _.Dispose() = timer.Dispose(); subscription.Dispose(); channel.Dispose() }
 
     /// Release notes arrive as Markdown with either Unix or Windows line endings.
     let formatNotes (body:string) =
@@ -342,8 +419,8 @@ module UpdateDialog =
             table.RowStyles.Add(style) |> ignore
         dialog.Controls.Add(table)
         let header = new TableLayoutPanel(AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,
-                                          Dock=DockStyle.Top,ColumnCount=2,RowCount=3,Margin=Padding.Empty)
-        for _ in 1..3 do header.RowStyles.Add(RowStyle(SizeType.AutoSize)) |> ignore
+                                          Dock=DockStyle.Top,ColumnCount=2,RowCount=4,Margin=Padding.Empty)
+        for _ in 1..4 do header.RowStyles.Add(RowStyle(SizeType.AutoSize)) |> ignore
         header.ColumnStyles.Add(ColumnStyle(SizeType.Percent,100.f)) |> ignore
         header.ColumnStyles.Add(ColumnStyle(SizeType.AutoSize)) |> ignore
         table.Controls.Add(header,0,0)
@@ -354,41 +431,56 @@ module UpdateDialog =
         let versionFont = SettingsUi.emphasizedFont 12.f
         let current = new Label(AutoSize=true,UseMnemonic=false,Margin=Padding.Empty,Tag="muted",Font=versionFont)
         let target = new SettingsLink("",WebLink,Name="release-version-link",Margin=Padding.Empty,Font=versionFont)
-        versions.Controls.AddRange([|current;target|])
+        let reminders = new SettingsIconButton(ReminderIcon,tr Strings.Updates.reminders,toggle=true,
+                                                Name="version-reminders",Margin=Padding(px 4,0,0,0),Cursor=Cursors.Hand)
+        current.Anchor <- AnchorStyles.Left
+        target.Anchor <- AnchorStyles.Left
+        versions.Controls.AddRange([|current;target;reminders|])
         header.Controls.Add(versions,0,1)
         let tools = new FlowLayoutPanel(Anchor=AnchorStyles.Left,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,
                                         Margin=Padding.Empty,WrapContents=false)
-        let setting = SettingsCatalog.find "automatic-updates"
-        let caption = new Label(Text=tr setting.text.caption,UseMnemonic=false,AutoSize=true,
-                                Anchor=AnchorStyles.Left,Margin=Padding(0,0,px 8,0))
-        let toggle = SettingsBindings.settingToggle (SettingsCatalog.toggleKey setting.id)
-        toggle.Name <- setting.id
-        toggle.AccessibleName <- caption.Text
-        toggle.AccessibleDescription <- tr setting.text.description + Environment.NewLine + releasesPage
-        toggle.Anchor <- AnchorStyles.Left
-        toggle.Margin <- Padding(0,0,px 12,0)
-        caption.Click.Add(fun _ -> toggle.Checked <- not toggle.Checked)
-        SettingsHover(caption,toggle.AccessibleDescription) |> ignore
-        SettingsHover(toggle,toggle.AccessibleDescription) |> ignore
+        let updateToggle id =
+            let setting = SettingsCatalog.find id
+            let caption = new Label(Text=tr setting.text.caption,UseMnemonic=false,AutoSize=true,
+                                    Anchor=AnchorStyles.Left,Margin=Padding(0,0,px 8,0))
+            let toggle = SettingsBindings.settingToggle (SettingsCatalog.toggleKey setting.id)
+            toggle.Name <- setting.id
+            toggle.AccessibleName <- caption.Text
+            toggle.AccessibleDescription <- tr setting.text.description + Environment.NewLine + releasesPage
+            toggle.Anchor <- AnchorStyles.Left
+            toggle.Margin <- Padding(0,0,px 12,0)
+            caption.Click.Add(fun _ -> if toggle.Enabled then toggle.Checked <- not toggle.Checked)
+            let help = SettingsHover(caption,toggle.AccessibleDescription)
+            toggle.MouseEnter.Add(fun _ -> help.Hide())
+            caption,toggle
+        let caption,toggle = updateToggle "automatic-updates"
         let manual = SettingsUi.button (tr Strings.Updates.check)
         manual.Kind <- SettingsButtonKind.Subtle
         manual.Margin <- Padding.Empty
         tools.Controls.AddRange([|caption;toggle;manual|])
-        let releases = new SettingsLink(tr Strings.Diagnostics.releases,WebLink,Name="all-releases-link",
-                                       AccessibleDescription=releasesPage,Anchor=(AnchorStyles.Top ||| AnchorStyles.Right),Margin=Padding(0,px 6,0,0))
-        header.Controls.Add(releases,1,1)
         header.Controls.Add(tools,1,0)
+        let releases = new SettingsLink(tr Strings.Diagnostics.releases,WebLink,Name="all-releases-link",
+                                       AccessibleDescription=releasesPage,Anchor=AnchorStyles.Right,Margin=Padding(0,px 6,0,0))
+        header.Controls.Add(releases,1,1)
         let arrangeTools() =
             let room = dialog.ClientSize.Width-table.Padding.Horizontal
-            // A long failure message should only move the controls while it is shown.
-            let compact = status.GetPreferredSize(Size.Empty).Width+tools.GetPreferredSize(Size.Empty).Width+px 24 > room
+            let infoWidth = max (status.GetPreferredSize(Size.Empty).Width) (versions.GetPreferredSize(Size.Empty).Width)
+            let linkWidth = releases.GetPreferredSize(Size.Empty).Width
+            let settingsWidth = max (tools.GetPreferredSize(Size.Empty).Width) linkWidth
+            let compact = infoWidth+settingsWidth+px 16 > room
+            let stackLink = infoWidth+linkWidth+px 16 > room
+            header.SuspendLayout()
             header.SetCellPosition(tools,if compact then TableLayoutPanelCellPosition(0,2) else TableLayoutPanelCellPosition(1,0))
+            header.SetCellPosition(releases,if stackLink then TableLayoutPanelCellPosition(0,3) else TableLayoutPanelCellPosition(1,1))
+            header.SetColumnSpan(releases,if stackLink then 2 else 1)
+            header.SetColumnSpan(versions,if stackLink then 2 else 1)
             header.SetColumnSpan(tools,if compact then 2 else 1)
             header.SetColumnSpan(status,if compact then 2 else 1)
             tools.Anchor <- if compact then AnchorStyles.Left else AnchorStyles.Right
             tools.Margin <- if compact then Padding(0,px 8,0,0) else Padding.Empty
+            header.ResumeLayout(true)
         dialog.ClientSizeChanged.Add(fun _ -> arrangeTools())
-        let notes = new ReleaseNotesBox(ReadOnly=true,BorderStyle=BorderStyle.None,
+        let notes = new ReleaseNotesBox(ReadOnly=true,Cursor=Cursors.Arrow,BorderStyle=BorderStyle.None,
                                     DetectUrls=false,TabStop=true,ScrollBars=RichTextBoxScrollBars.ForcedVertical)
         let mutable formatting = false
         let readingArea,syncScroll = notesFrame notes (fun () -> formatting)
@@ -417,7 +509,6 @@ module UpdateDialog =
         readingArea.Margin <- Padding(0,px 20,0,px 16)
         table.Controls.Add(readingArea,0,1)
         readingArea.Padding <- Padding(px 12)
-        let skip = new SettingsToggle(Name="version-reminders",AccessibleName=tr Strings.Updates.reminders,Anchor=AnchorStyles.Left)
         let download = SettingsUi.button (tr Strings.Updates.download)
         download.Kind <- SettingsButtonKind.Primary
         download.Anchor <- AnchorStyles.Right
@@ -425,13 +516,20 @@ module UpdateDialog =
         let saveOnly = SettingsUi.button (tr Strings.Updates.saveOnly)
         saveOnly.Anchor <- AnchorStyles.Right
         saveOnly.Margin <- Padding(0,0,px 8,0)
-        let footer = new TableLayoutPanel(Dock=DockStyle.Fill,AutoSize=true,ColumnCount=3,Margin=Padding.Empty)
+        let footer = new TableLayoutPanel(Dock=DockStyle.Fill,AutoSize=true,ColumnCount=4,Margin=Padding.Empty)
+        let previewRow = new FlowLayoutPanel(AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,
+                                             Anchor=AnchorStyles.Left,Margin=Padding.Empty,WrapContents=false)
+        let previewCaption,previewToggle = updateToggle "prerelease-updates"
+        // A disabled WinForms label uses system colours even on a dark surface.
+        let stylePreviewCaption() =
+            let palette = SettingsColors.current()
+            previewCaption.ForeColor <- if previewToggle.Enabled then palette.text else palette.muted
+        previewToggle.EnabledChanged.Add(fun _ -> stylePreviewCaption())
+        previewRow.Controls.AddRange([|previewCaption;previewToggle|])
+        footer.ColumnStyles.Add(ColumnStyle(SizeType.AutoSize)) |> ignore
+        footer.Controls.Add(previewRow,0,0)
         footer.ColumnStyles.Add(ColumnStyle(SizeType.Percent,100.f)) |> ignore
         footer.ColumnStyles.Add(ColumnStyle(SizeType.AutoSize)) |> ignore
-        let reminder = new Label(AutoSize=true,Anchor=AnchorStyles.Left,Tag="muted",Text=tr Strings.Updates.reminders)
-        let reminderArea = new FlowLayoutPanel(AutoSize=true,Anchor=AnchorStyles.Left,Margin=Padding.Empty)
-        reminderArea.Controls.AddRange([|reminder :> Control; skip :> Control|])
-        reminder.Click.Add(fun _ -> if skip.Enabled then skip.Checked <- not skip.Checked)
         let progress = new DownloadTrack(Name="download-progress",Anchor=(AnchorStyles.Left ||| AnchorStyles.Right),
                                  Height=px 5,Visible=false,AccessibleRole=AccessibleRole.ProgressBar,
                                  AccessibleName=tr Strings.Updates.downloading)
@@ -467,21 +565,19 @@ module UpdateDialog =
                 fill ((width-segment)*position) segment palette.accent
             else fill 0.f (width*displayedFraction) palette.accent)
         let actionArea = new Panel(Dock=DockStyle.Fill,Margin=Padding.Empty)
-        reminderArea.Dock <- DockStyle.Left
-        actionArea.Controls.Add(reminderArea)
         actionArea.Controls.Add(progress)
         let alignProgress() =
             progress.SetBounds(0,(actionArea.ClientSize.Height-progress.Height)/2,max 0 (actionArea.ClientSize.Width-px 8),progress.Height)
         actionArea.SizeChanged.Add(fun _ -> alignProgress())
-        footer.Controls.Add(actionArea,0,0)
+        footer.Controls.Add(actionArea,1,0)
         footer.ColumnStyles.Add(ColumnStyle(SizeType.AutoSize)) |> ignore
-        footer.Controls.Add(saveOnly,1,0)
+        footer.Controls.Add(saveOnly,2,0)
         let transfer = new Label(AutoSize=false,Visible=false,TextAlign=ContentAlignment.MiddleLeft,
                                  Anchor=AnchorStyles.Right,Margin=Padding.Empty,UseMnemonic=false)
         let primaryArea = new FlowLayoutPanel(AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,
                                               WrapContents=false,Anchor=AnchorStyles.Right,Margin=Padding.Empty)
         primaryArea.Controls.AddRange([|download :> Control; transfer :> Control|])
-        footer.Controls.Add(primaryArea,2,0)
+        footer.Controls.Add(primaryArea,3,0)
         table.Controls.Add(footer,0,2)
         let address = new Label(Name="link-destination",AutoSize=true,UseMnemonic=false,Visible=false,
                                 Tag="surface",Padding=Padding(px 5,px 1,px 5,px 1))
@@ -547,7 +643,7 @@ module UpdateDialog =
                 restyleInPlace (fun () ->
                     old |> Option.iter(underline false)
                     link |> Option.iter(underline true))
-                notes.Cursor <- if link.IsSome then Cursors.Hand else Cursors.IBeam
+                notes.Cursor <- if link.IsSome then Cursors.Hand else Cursors.Arrow
                 preview (link |> Option.map(fun (_,_,uri:Uri) -> uri.AbsoluteUri) |> Option.defaultValue "")
         let toggleSection (start,_,id) =
             hover None
@@ -561,7 +657,7 @@ module UpdateDialog =
         notes.MouseMove.Add(fun e ->
             let link = linkAt e.Location
             hover link
-            notes.Cursor <- if link.IsSome || (disclosureAtPoint e.Location).IsSome then Cursors.Hand else Cursors.IBeam)
+            notes.Cursor <- if link.IsSome || (disclosureAtPoint e.Location).IsSome then Cursors.Hand else Cursors.Arrow)
         notes.MouseLeave.Add(fun _ -> hover None)
         notes.VScroll.Add(fun _ ->
             let point = notes.PointToClient(Cursor.Position)
@@ -590,7 +686,7 @@ module UpdateDialog =
                 if busy then Strings.Updates.checking elif failed then Strings.Updates.failed
                 elif next.IsSome then Strings.Updates.available elif release.IsSome then Strings.Updates.latest
                 else Strings.Updates.title
-            versions.MinimumSize <- Size(0,max current.PreferredHeight target.PreferredSize.Height)
+            versions.MinimumSize <- Size(0,max reminders.Height (max current.PreferredHeight target.PreferredSize.Height))
             current.Visible <- not busy
             status.Text <- tr heading
             current.Text <- "v"+AssemblyInfo.informationalVersion+(if next.IsSome then "  →" else "")
@@ -598,7 +694,7 @@ module UpdateDialog =
             target.AccessibleName <- target.Text
             target.Visible <- next.IsSome && not busy
             current.Margin <- Padding(0,0,(if next.IsSome then px 6 else 0),0)
-            let body = next |> Option.map(fun r -> r.notes) |> Option.defaultValue ""
+            let body = next |> Option.map(fun r -> notesForLanguage (Localization.current()) r.notes) |> Option.defaultValue ""
             if displayedNotes<>body then
                 hover None
                 toggled <- Set.empty
@@ -609,9 +705,11 @@ module UpdateDialog =
             arrangeTools()
             readingArea.Visible <- not busy && not (String.IsNullOrWhiteSpace notes.Text)
             syncScroll()
-            reminderArea.Visible <- not busy && next.IsSome && not installing
+            reminders.Visible <- not busy && next.IsSome && not installing
+            previewRow.Visible <- not installing
             progress.Visible <- installing
             manual.Enabled <- not busy && not installing
+            previewToggle.Enabled <- not busy && not installing
             download.Enabled <- not installing && not busy
             download.AccessibleDescription <- if not installing && Option.exists canInstall next then tr Strings.Updates.restartHint else ""
             download.Text <- tr (if Option.exists canInstall next then Strings.Updates.install else Strings.Updates.download)
@@ -620,12 +718,11 @@ module UpdateDialog =
             download.Visible <- not busy && next.IsSome && not installing
             transfer.Text <- transferText
             transfer.Visible <- installing
-            skip.Checked <- next.IsSome && not isSkipped
-            skip.Enabled <- not busy && not installing
-        skip.CheckedChanged.Add(fun _ ->
+            reminders.Checked <- next.IsSome && not isSkipped
+        reminders.CheckedChanged.Add(fun _ ->
             newer() |> Option.iter(fun r ->
-                if skip.Checked = skipped r then
-                    Services.settings.setValue("ignoredReleaseTag",box (if skip.Checked then "" else r.tag))
+                if reminders.Checked = skipped r then
+                    Services.settings.setValue("ignoredReleaseTag",box (if reminders.Checked then "" else r.tag))
                     changed.Trigger()))
         manual.Click.Add(fun _ -> check())
         let openPage url =
@@ -695,6 +792,7 @@ module UpdateDialog =
         render()
         ThemeBinding.watch dialog (fun () ->
             SettingsUi.apply dialog
+            stylePreviewCaption()
             let palette = SettingsColors.current()
             transfer.ForeColor <- palette.accentText
             releases.LinkColor <- palette.accentText
