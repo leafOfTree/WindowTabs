@@ -7,6 +7,30 @@ type SettingText = { caption:LocalizedText; description:LocalizedText; keywords:
 /// Every user-visible text, in every supported language. Show one with `tr`.
 /// Text with values filled in is a function, so the format is written once per language.
 module Strings =
+#if RELEASE_NOTES
+    /// Replace for each release. Only the draft generator needs these translations.
+    let releaseSummary =
+        { en="## What's new\n- Save a tab group as a template and open its apps and folders together later.\n- Place the tab bar at the bottom of a window.\n- Keep several independent split views in one tab group.\n- Choose from 20 interface languages.\n- Turn on Pre-release in the update dialog to try new features early."
+          zh="## 新功能\n- 把标签组保存为模板，下次可一起打开其中的应用和文件夹。\n- 可以把标签栏放在窗口底部。\n- 同一个标签组里可以保留多个独立的分屏。\n- 界面语言现已增加到 20 种。\n- 在更新窗口开启“预发布版”，提前体验新功能。"
+          zhHant="## 新功能\n- 將分頁群組儲存為範本，下次可一起開啟其中的應用程式和資料夾。\n- 可以將分頁列放在視窗底部。\n- 同一個分頁群組可保留多個獨立的分割檢視。\n- 介面語言現已增加至 20 種。\n- 在更新視窗開啟「預發行版」，搶先體驗新功能。"
+          ja="## 新機能\n- タブグループをテンプレートとして保存し、後でアプリやフォルダーをまとめて開けます。\n- タブバーをウィンドウの下部に配置できます。\n- 1 つのタブグループ内に複数の独立した分割ビューを保持できます。\n- 表示言語を 20 言語から選べるようになりました。\n- 更新画面でプレリリース版を有効にすると、新機能をいち早く試せます。"
+          ar="## الميزات الجديدة\n- احفظ مجموعة علامات التبويب كقالب لفتح تطبيقاتها ومجلداتها معًا لاحقًا.\n- يمكنك وضع شريط علامات التبويب أسفل النافذة.\n- يمكنك الاحتفاظ بعدة عروض مقسّمة مستقلة في مجموعة علامات تبويب واحدة.\n- يمكنك الآن اختيار لغة الواجهة من بين 20 لغة.\n- فعّل الإصدارات التجريبية في نافذة التحديث لتجربة الميزات الجديدة مبكرًا."
+          ko="## 새로운 기능\n- 탭 그룹을 템플릿으로 저장하면 나중에 앱과 폴더를 한꺼번에 열 수 있습니다.\n- 탭 표시줄을 창 아래쪽에 배치할 수 있습니다.\n- 하나의 탭 그룹에 여러 개의 독립적인 분할 보기를 유지할 수 있습니다.\n- 인터페이스 언어를 20개 중에서 선택할 수 있습니다.\n- 업데이트 창에서 사전 릴리스를 켜면 새 기능을 미리 사용해 볼 수 있습니다."
+          id="## Fitur baru\n- Simpan grup tab sebagai templat untuk membuka aplikasi dan foldernya sekaligus nanti.\n- Letakkan bilah tab di bagian bawah jendela.\n- Pertahankan beberapa tampilan terpisah yang independen dalam satu grup tab.\n- Pilih dari 20 bahasa antarmuka.\n- Aktifkan versi prarilis di jendela pembaruan untuk mencoba fitur baru lebih awal."
+          de="## Neuerungen\n- Speichern Sie eine Tabgruppe als Vorlage, um ihre Apps und Ordner später gemeinsam zu öffnen.\n- Platzieren Sie die Tableiste unten im Fenster.\n- Behalten Sie mehrere unabhängige geteilte Ansichten in einer Tabgruppe bei.\n- Wählen Sie aus 20 Oberflächensprachen.\n- Aktivieren Sie Vorabversionen im Updatefenster, um neue Funktionen früher auszuprobieren."
+          es="## Novedades\n- Guarda un grupo de pestañas como plantilla para abrir sus aplicaciones y carpetas juntas más tarde.\n- Coloca la barra de pestañas en la parte inferior de la ventana.\n- Mantén varias vistas divididas independientes en un mismo grupo de pestañas.\n- Elige entre 20 idiomas para la interfaz.\n- Activa las versiones preliminares en la ventana de actualizaciones para probar antes las nuevas funciones."
+          fr="## Nouveautés\n- Enregistrez un groupe d’onglets comme modèle pour rouvrir ses applications et dossiers en une seule fois.\n- Placez la barre d’onglets en bas de la fenêtre.\n- Conservez plusieurs vues fractionnées indépendantes dans un même groupe d’onglets.\n- Choisissez parmi 20 langues pour l’interface.\n- Activez les préversions dans la fenêtre de mise à jour pour tester les nouveautés en avant-première."
+          it="## Novità\n- Salva un gruppo di schede come modello per riaprire insieme le app e le cartelle in un secondo momento.\n- Posiziona la barra delle schede in basso nella finestra.\n- Mantieni più viste divise indipendenti nello stesso gruppo di schede.\n- Scegli tra 20 lingue per l’interfaccia.\n- Attiva le versioni preliminari nella finestra degli aggiornamenti per provare in anteprima le nuove funzioni."
+          nl="## Nieuw\n- Sla een tabbladgroep op als sjabloon om de apps en mappen later samen te openen.\n- Plaats de tabbladbalk onderaan het venster.\n- Behoud meerdere onafhankelijke gesplitste weergaven in één tabbladgroep.\n- Kies uit 20 talen voor de interface.\n- Schakel voorlopige versies in het updatevenster in om nieuwe functies eerder uit te proberen."
+          pl="## Nowości\n- Zapisz grupę kart jako szablon, aby później otworzyć razem jej aplikacje i foldery.\n- Umieść pasek kart u dołu okna.\n- Zachowaj kilka niezależnych widoków podzielonych w jednej grupie kart.\n- Wybierz jeden z 20 języków interfejsu.\n- Włącz wersje testowe w oknie aktualizacji, aby wcześniej wypróbować nowe funkcje."
+          pt="## Novidades\n- Salve um grupo de abas como modelo para abrir os aplicativos e as pastas juntos mais tarde.\n- Posicione a barra de abas na parte inferior da janela.\n- Mantenha várias visualizações divididas independentes no mesmo grupo de abas.\n- Escolha entre 20 idiomas para a interface.\n- Ative as versões de pré-lançamento na janela de atualização para experimentar novos recursos mais cedo."
+          vi="## Tính năng mới\n- Lưu nhóm thẻ làm mẫu để mở lại cùng lúc các ứng dụng và thư mục trong nhóm.\n- Đặt thanh thẻ ở cuối cửa sổ.\n- Giữ nhiều chế độ xem chia đôi độc lập trong cùng một nhóm thẻ.\n- Chọn một trong 20 ngôn ngữ giao diện.\n- Bật bản phát hành thử trong cửa sổ cập nhật để trải nghiệm sớm các tính năng mới."
+          tr="## Yenilikler\n- Uygulamaları ve klasörleri daha sonra birlikte açmak için sekme grubunu şablon olarak kaydedin.\n- Sekme çubuğunu pencerenin altına yerleştirin.\n- Aynı sekme grubunda birden fazla bağımsız bölünmüş görünüm kullanın.\n- Arayüz için 20 dil arasından seçim yapın.\n- Yeni özellikleri erkenden denemek için güncelleme penceresinde ön sürümleri etkinleştirin."
+          ru="## Что нового\n- Сохраните группу вкладок как шаблон, чтобы позже открыть её приложения и папки вместе.\n- Разместите панель вкладок внизу окна.\n- В одной группе вкладок теперь можно сохранить несколько независимых разделённых представлений.\n- Для интерфейса доступно 20 языков.\n- Включите предварительные версии в окне обновлений, чтобы раньше попробовать новые функции."
+          uk="## Що нового\n- Збережіть групу вкладок як шаблон, щоб згодом відкрити її програми й папки разом.\n- Розмістіть панель вкладок унизу вікна.\n- В одній групі вкладок можна зберігати кілька незалежних розділених подань.\n- Для інтерфейсу доступно 20 мов.\n- Увімкніть попередні версії у вікні оновлень, щоб раніше спробувати нові функції."
+          hi="## नई सुविधाएँ\n- टैब समूह को टेम्पलेट के रूप में सहेजें ताकि बाद में उसके ऐप और फ़ोल्डर एक साथ खोल सकें।\n- टैब बार को विंडो के नीचे रखें।\n- एक ही टैब समूह में कई स्वतंत्र विभाजित दृश्य बनाए रखें।\n- इंटरफ़ेस के लिए 20 भाषाओं में से चुनें।\n- नई सुविधाएँ पहले आज़माने के लिए अपडेट विंडो में प्री-रिलीज़ चालू करें।"
+          th="## มีอะไรใหม่\n- บันทึกกลุ่มแท็บเป็นแม่แบบเพื่อเปิดแอปและโฟลเดอร์ในกลุ่มพร้อมกันในภายหลัง\n- วางแถบแท็บไว้ที่ด้านล่างของหน้าต่างได้\n- ใช้มุมมองแบบแบ่งหน้าจอหลายชุดแยกกันได้ในกลุ่มแท็บเดียว\n- เลือกภาษาสำหรับส่วนติดต่อได้ 20 ภาษา\n- เปิดใช้เวอร์ชันทดลองในหน้าต่างอัปเดตเพื่อลองใช้ฟีเจอร์ใหม่ก่อนใคร" }
+#else
     let private none = { en=""; zh=""; zhHant="";
                          es="";
                          fr="";
@@ -25,65 +49,373 @@ module Strings =
                          ja=""; ar=""; ko="" }
 
     module GroupTemplates =
-        let saveAsTemplate = { Localization.literal "Save as template" with zh="保存为模板" } // TODO(l10n)
-        let launchNewGroup = { Localization.literal "Launch new group" with zh="启动新组"; ja="新しいグループを起動"; ar="تشغيل مجموعة جديدة"; ko="새 그룹 실행" } // TODO(l10n)
-        let captureFailed = { Localization.literal "Could not save this group. Check that each tab still has an accessible application or folder." with zh="无法保存此组。请检查每个标签对应的应用或文件夹是否仍可访问。" } // TODO(l10n)
-        let saving = { Localization.literal "A group is being saved. Try again when it finishes." with zh="正在保存组，请在保存完成后重试。" } // TODO(l10n)
-        let saveFromGroup = { Localization.literal ("Save group as template…") with zh="保存组模板…"; ja="グループをテンプレートに保存…"; ar="حفظ مجموعة كقالب…"; ko="그룹을 템플릿으로 저장…" } // TODO(l10n)
-        let description = { Localization.literal ("Save a group as a template to launch it later.") with zh="将组保存为模板，方便下次一键启动。"; ja="グループをテンプレートとして保存し、後でまとめて開けます。"; ar="احفظ المجموعة كقالب لفتحها مجددًا لاحقًا."; ko="그룹을 템플릿으로 저장해 두고 나중에 다시 엽니다." } // TODO(l10n)
-        let choose = { Localization.literal ("Choose a group to save") with zh="选择要保存的组"; ja="保存するグループを選択"; ar="اختر مجموعة لحفظها"; ko="저장할 그룹 선택" } // TODO(l10n)
-        let defaultName number = { Localization.literal (sprintf "Group template %d" number) with zh=sprintf "组模板 %d" number; ja=sprintf "グループテンプレート %d" number; ar=sprintf "قالب المجموعة %d" number; ko=sprintf "그룹 템플릿 %d" number } // TODO(l10n)
-        let items = { Localization.literal ("Launch items") with zh="启动项目"; ja="起動する項目"; ar="عناصر التشغيل"; ko="시작 항목" } // TODO(l10n)
-        let addItem = { Localization.literal ("Add item") with zh="添加项目"; ja="項目を追加"; ar="إضافة عنصر"; ko="항목 추가" } // TODO(l10n)
-        let removeItem = { Localization.literal ("Remove") with zh="移除"; ja="削除"; ar="إزالة"; ko="제거" } // TODO(l10n)
-        let item number = { Localization.literal (sprintf "Item %d" number) with zh=sprintf "项目 %d" number; ja=sprintf "項目 %d" number; ar=sprintf "العنصر %d" number; ko=sprintf "항목 %d" number } // TODO(l10n)
-        let title = { Localization.literal ("Group templates") with zh="组模板"; ja="グループテンプレート"; ar="قوالب المجموعات"; ko="그룹 템플릿" } // TODO(l10n)
-        let save = { Localization.literal ("Save current group as template") with zh="保存当前组为模板"; ja="現在のグループをテンプレートとして保存"; ar="حفظ المجموعة الحالية كقالب"; ko="현재 그룹을 템플릿으로 저장" } // TODO(l10n)
-        let openGroup = { Localization.literal ("Launch new group from template") with zh="从模板启动新组"; ja="テンプレートからグループを作成"; ar="مجموعة جديدة من قالب"; ko="템플릿으로 새 그룹 만들기" } // TODO(l10n)
-        let manage = { Localization.literal ("Manage group templates") with zh="管理组模板"; ja="グループテンプレートを管理"; ar="إدارة قوالب المجموعات"; ko="그룹 템플릿 관리" } // TODO(l10n)
-        let edit = { Localization.literal ("Edit") with zh="编辑"; ja="編集"; ar="تحرير"; ko="편집" } // TODO(l10n)
-        let delete = { Localization.literal ("Delete template") with zh="删除模板"; ja="テンプレートを削除"; ar="حذف القالب"; ko="템플릿 삭제" } // TODO(l10n)
-        let target = { Localization.literal ("Application, folder or file") with zh="应用、目录或文件"; ja="アプリ、フォルダー、ファイル"; ar="تطبيق أو مجلد أو ملف"; ko="앱, 폴더 또는 파일" } // TODO(l10n)
-        let arguments = { Localization.literal ("Arguments") with zh="启动参数"; ja="起動引数"; ar="وسائط التشغيل"; ko="시작 인수" } // TODO(l10n)
-        let addFolder = { Localization.literal "Add folder…" with zh="添加文件夹…"; zhHant="新增資料夾…"; ja="フォルダーを追加…"; ko="폴더 추가…"; ar="إضافة مجلد…" } // TODO(l10n)
-        let chooseDirectory = { Localization.literal "Choose folder…" with zh="选择文件夹…"; zhHant="選擇資料夾…"; ja="フォルダーを選択…"; ko="폴더 선택…"; ar="اختيار مجلد…" } // TODO(l10n)
-        let directory = { Localization.literal ("Working directory") with zh="工作目录"; ja="作業ディレクトリ"; ar="مجلد العمل"; ko="작업 디렉터리" } // TODO(l10n)
-        let help = { Localization.literal "Save a group’s apps and folders in tab order. Unsaved content and app sessions are not included." with zh="按标签顺序保存组内的应用和文件夹，不包含未保存的内容和应用会话。"; ja="グループのアプリとフォルダーをタブ順に保存します。未保存の内容やアプリのセッションは含まれません。"; ar="احفظ تطبيقات المجموعة ومجلداتها بترتيب علامات التبويب. لا يشمل ذلك المحتوى غير المحفوظ أو جلسات التطبيقات."; ko="그룹의 앱과 폴더를 탭 순서대로 저장합니다. 저장하지 않은 내용과 앱 세션은 포함되지 않습니다." } // TODO(l10n)
-        let invalid = { Localization.literal "Use a unique name and keep at least one item. Check that all paths exist or leave the working directory blank." with zh="名称不能重复，请至少保留一项。请确认所有路径都存在，工作目录可以留空。"; ja="重複しない名前を入力し、項目を1つ以上残してください。各パスが存在するか確認してください。作業ディレクトリは空欄でも構いません。"; ar="استخدم اسماً فريداً واحتفظ بعنصر واحد على الأقل. تأكد من وجود جميع المسارات. يمكنك ترك مجلد العمل فارغاً."; ko="고유한 이름을 입력하고 항목을 하나 이상 남겨 두세요. 모든 경로가 존재하는지 확인하세요. 작업 디렉터리는 비워 둘 수 있습니다." } // TODO(l10n)
+        let saveAsTemplate = { en="Save as template"; zh="保存为模板"; zhHant="儲存為模板"; es="Guardar como plantilla"; fr="Enregistrer comme modèle";
+                               de="Als Vorlage speichern"; pt="Salvar como modelo"; it="Salva come modello"; ru="Сохранить как шаблон";
+                               hi="टेम्पलेट के रूप में सहेजें"; id="Simpan sebagai templat"; vi="Lưu làm mẫu"; tr="Şablon olarak kaydet";
+                               pl="Zapisz jako szablon"; nl="Als sjabloon opslaan"; th="บันทึกเป็นแม่แบบ"; uk="Зберегти як шаблон"; ja="テンプレートとして保存";
+                               ko="템플릿으로 저장"; ar="حفظ كقالب" }
+        let launchNewGroup = { en="Launch new group"; zh="启动新组"; ja="新しいグループを起動"; ar="تشغيل مجموعة جديدة"; ko="새 그룹 실행"; zhHant="啟動新組";
+                               es="Abrir grupo nuevo"; fr="Ouvrir un nouveau groupe"; de="Neue Gruppe öffnen"; pt="Abrir novo grupo";
+                               it="Apri nuovo gruppo"; ru="Открыть новую группу"; hi="नया समूह खोलें"; id="Buka grup baru"; vi="Mở nhóm mới";
+                               tr="Yeni grup aç"; pl="Otwórz nową grupę"; nl="Nieuwe groep openen"; th="เปิดกลุ่มใหม่"; uk="Відкрити нову групу" }
+        let captureFailed = { en="Could not save this group. Check that each tab still has an accessible application or folder.";
+                              zh="无法保存此组。请检查每个标签对应的应用或文件夹是否仍可访问。"; zhHant="無法儲存此組。請檢查每個分頁對應的應用或資料夾是否仍可訪問。";
+                              es="No se pudo guardar el grupo. Comprueba que cada pestaña tenga una aplicación o carpeta accesible.";
+                              fr="Impossible d’enregistrer le groupe. Vérifiez que l’application ou le dossier de chaque onglet est accessible.";
+                              de="Gruppe konnte nicht gespeichert werden. Prüfen Sie, ob die App oder der Ordner jedes Tabs erreichbar ist.";
+                              pt="Não foi possível salvar o grupo. Verifique se o aplicativo ou a pasta de cada aba está acessível.";
+                              it="Impossibile salvare il gruppo. Verifica che l’app o la cartella di ogni scheda sia accessibile.";
+                              ru="Не удалось сохранить группу. Проверьте доступность приложения или папки каждой вкладки.";
+                              hi="समूह सहेजा नहीं जा सका। जाँचें कि हर टैब का ऐप या फ़ोल्डर उपलब्ध है।";
+                              id="Grup tidak dapat disimpan. Pastikan aplikasi atau folder setiap tab dapat diakses.";
+                              vi="Không thể lưu nhóm. Kiểm tra xem có thể truy cập ứng dụng hoặc thư mục của từng thẻ hay không.";
+                              tr="Grup kaydedilemedi. Her sekmenin uygulamasına veya klasörüne erişilebildiğini kontrol edin.";
+                              pl="Nie można zapisać grupy. Sprawdź dostępność aplikacji lub folderu każdej karty.";
+                              nl="Kan de groep niet opslaan. Controleer of de app of map van elk tabblad toegankelijk is.";
+                              th="บันทึกกลุ่มไม่ได้ โปรดตรวจสอบว่าเข้าถึงแอปหรือโฟลเดอร์ของแต่ละแท็บได้";
+                              uk="Не вдалося зберегти групу. Перевірте доступність програми або папки кожної вкладки.";
+                              ja="グループを保存できません。各タブのアプリやフォルダーにアクセスできるか確認してください。"; ko="그룹을 저장하지 못했습니다. 각 탭의 앱이나 폴더에 접근할 수 있는지 확인하세요.";
+                              ar="تعذر حفظ المجموعة. تأكد من إمكانية الوصول إلى التطبيق أو المجلد في كل علامة تبويب." }
+        let saving = { en="A group is being saved. Try again when it finishes."; zh="正在保存组，请在保存完成后重试。"; zhHant="正在儲存組，請在儲存完成後重試。";
+                       es="Se está guardando un grupo. Vuelve a intentarlo cuando termine.";
+                       fr="Enregistrement d’un groupe en cours. Réessayez une fois l’opération terminée.";
+                       de="Eine Gruppe wird gespeichert. Versuchen Sie es anschließend erneut.";
+                       pt="Um grupo está sendo salvo. Tente novamente ao terminar."; it="Salvataggio del gruppo in corso. Riprova al termine.";
+                       ru="Идёт сохранение группы. Дождитесь завершения и повторите попытку.";
+                       hi="समूह सहेजा जा रहा है। पूरा होने पर फिर कोशिश करें।"; id="Grup sedang disimpan. Coba lagi setelah selesai.";
+                       vi="Đang lưu nhóm. Hãy thử lại sau khi lưu xong."; tr="Grup kaydediliyor. İşlem bitince tekrar deneyin.";
+                       pl="Trwa zapisywanie grupy. Spróbuj ponownie po zakończeniu.";
+                       nl="Er wordt een groep opgeslagen. Probeer het daarna opnieuw."; th="กำลังบันทึกกลุ่ม โปรดลองอีกครั้งเมื่อเสร็จสิ้น";
+                       uk="Триває збереження групи. Спробуйте ще раз після завершення."; ja="グループを保存しています。完了後にもう一度お試しください。";
+                       ko="그룹을 저장하고 있습니다. 완료 후 다시 시도하세요."; ar="جارٍ حفظ المجموعة. حاول مجددًا عند الانتهاء." }
+        let saveFromGroup = { en="Save group as template…"; zh="保存组模板…"; ja="グループをテンプレートに保存…"; ar="حفظ مجموعة كقالب…"; ko="그룹을 템플릿으로 저장…";
+                              zhHant="儲存群組範本…"; es="Guardar el grupo como plantilla…"; fr="Enregistrer le groupe en tant que modèle…";
+                              de="Speichern Sie die Gruppe als Vorlage…"; pt="Salvar o grupo como um modelo…"; it="Salvare il gruppo come modello…";
+                              ru="Сохранить группу в качестве шаблона…"; hi="समूह को टेम्पलेट के रूप में सहेजें…"; id="Simpan grup sebagai template…";
+                              vi="lưu nhóm như một mẫu…"; tr="Grubu şablon olarak kaydet…"; pl="Zapisz grupę jako szablon…";
+                              nl="Speer de groep als template…"; th="เก็บกลุ่มเป็นแบบลอก…"; uk="Зберігати групу як шаблон…" }
+        let description = { en="Save a group as a template to launch it later."; zh="将组保存为模板，方便下次一键启动。"; ja="グループをテンプレートとして保存し、後でまとめて開けます。";
+                            ar="احفظ المجموعة كقالب لفتحها مجددًا لاحقًا."; ko="그룹을 템플릿으로 저장해 두고 나중에 다시 엽니다."; zhHant="將組儲存為模板，方便下次一鍵啟動。";
+                            es="Guarde este grupo como plantilla para abrirlo más tarde.";
+                            fr="Conservez ce groupe comme modèle pour l'ouvrir plus tard.";
+                            de="Speichern Sie diese Gruppe als Vorlage, um sie später zu öffnen.";
+                            pt="Salve este grupo como modelo para abri-lo mais tarde."; it="Salva questo gruppo come modello per aprirlo in seguito.";
+                            ru="Сохранить эту группу в качестве шаблона, чтобы открыть ее позже.";
+                            hi="इस समूह को बाद में खोलने के लिए एक टेम्पलेट के रूप में सहेजें।";
+                            id="Simpan grup ini sebagai template untuk dibuka nanti."; vi="Cứ lưu nhóm này như một mẫu để mở sau đó.";
+                            tr="Bu grubu daha sonra açmak için şablon olarak kaydet."; pl="Zapisz tę grupę jako szablon do później otwierania.";
+                            nl="Bewaar deze groep als template om deze later te openen."; th="เก็บกลุ่มนี้ให้เป็นแบบช็อปล็อต เพื่อเปิดมันในภายหลัง";
+                            uk="Зберігайте цю групу як шаблон, щоб відкрити її пізніше." }
+        let choose = { en="Choose a group to save"; zh="选择要保存的组"; ja="保存するグループを選択"; ar="اختر مجموعة لحفظها"; ko="저장할 그룹 선택"; zhHant="選擇要儲存的組";
+                       es="Elige un grupo para guardar"; fr="Choisissez un groupe à enregistrer"; de="Wählen Sie eine Gruppe zu speichern";
+                       pt="Escolha um grupo para salvar"; it="Scegli un gruppo da salvare"; ru="Выберите группу для сохранения";
+                       hi="सहेजने के लिए एक समूह चुनें"; id="Pilih kelompok untuk disimpan"; vi="Chọn một nhóm để lưu";
+                       tr="Kaydetmek için bir grup seçin"; pl="Wybierz grupę do zapisania"; nl="Kies een groep om te bewaren";
+                       th="เลือกกลุ่มเพื่อบันทึก"; uk="Виберіть групу для збереження" }
+        let defaultName number = { en=sprintf "Group template %d" number; zh=sprintf "组模板 %d" number; ja=sprintf "グループテンプレート %d" number;
+                                   ar=sprintf "قالب المجموعة %d" number; ko=sprintf "그룹 템플릿 %d" number; zhHant=sprintf "群組範本 %d" number;
+                                   es=sprintf "Plantilla de grupo %d" number; fr=sprintf "Modèle de groupe %d" number; de=sprintf "Gruppenvorlage %d" number;
+                                   pt=sprintf "Modelo de grupo %d" number; it=sprintf "Modello di gruppo %d" number; ru=sprintf "Шаблон группы %d" number;
+                                   hi=sprintf "समूह टेम्पलेट %d" number; id=sprintf "Templat grup %d" number; vi=sprintf "Mẫu nhóm %d" number;
+                                   tr=sprintf "Grup şablonu %d" number; pl=sprintf "Szablon grupy %d" number; nl=sprintf "Groepssjabloon %d" number;
+                                   th=sprintf "แม่แบบกลุ่ม %d" number; uk=sprintf "Шаблон групи %d" number }
+        let items = { en="Launch items"; zh="启动项目"; ja="起動する項目"; ar="عناصر التشغيل"; ko="시작 항목"; zhHant="啟動專案"; es="Elementos de inicio";
+                      fr="Éléments à lancer"; de="Startelemente"; pt="Itens de inicialização"; it="Elementi da avviare"; ru="Элементы запуска";
+                      hi="शुरू होने वाले आइटम"; id="Item awal"; vi="Mục khởi chạy"; tr="Başlatılacak öğeler"; pl="Elementy do uruchomienia";
+                      nl="Opstartitems"; th="รายการที่จะเปิด"; uk="Елементи запуску" }
+        let addItem = { en="Add item"; zh="添加项目"; ja="項目を追加"; ar="إضافة عنصر"; ko="항목 추가"; zhHant="新增專案"; es="Añadir elemento";
+                        fr="Ajouter un élément"; de="Element hinzufügen"; pt="Adicionar item"; it="Aggiungi elemento"; ru="Добавить элемент";
+                        hi="आइटम जोड़ें"; id="Tambah item"; vi="Thêm mục"; tr="Öğe ekle"; pl="Dodaj element"; nl="Item toevoegen"; th="เพิ่มรายการ";
+                        uk="Додати елемент" }
+        let removeItem = { en="Remove"; zh="移除"; ja="削除"; ar="إزالة"; ko="제거"; zhHant="移除"; es="Quitar"; fr="Retirer"; de="Entfernen"; pt="Remover";
+                           it="Rimuovi"; ru="Убрать"; hi="हटाएँ"; id="Hapus"; vi="Gỡ"; tr="Kaldır"; pl="Usuń"; nl="Verwijderen"; th="นำออก";
+                           uk="Вилучити" }
+        let item number = { en=sprintf "Item %d" number; zh=sprintf "项目 %d" number; ja=sprintf "項目 %d" number; ar=sprintf "العنصر %d" number;
+                            ko=sprintf "항목 %d" number; zhHant=sprintf "專案 %d" number; es=sprintf "Elemento %d" number; fr=sprintf "Élément %d" number;
+                            de=sprintf "Element %d" number; pt=sprintf "Item %d" number; it=sprintf "Elemento %d" number;
+                            ru=sprintf "Элемент %d" number; hi=sprintf "आइटम %d" number; id=sprintf "Item %d" number; vi=sprintf "Mục %d" number;
+                            tr=sprintf "Öğe %d" number; pl=sprintf "Element %d" number; nl=sprintf "Item %d" number; th=sprintf "รายการ %d" number;
+                            uk=sprintf "Елемент %d" number }
+        let title = { en="Group templates"; zh="组模板"; ja="グループテンプレート"; ar="قوالب المجموعات"; ko="그룹 템플릿"; zhHant="群組範本";
+                      es="Plantillas de grupo"; fr="Modèles de groupe"; de="Gruppenvorlagen"; pt="Modelos de grupo"; it="Modelli di gruppo";
+                      ru="Шаблоны групп"; hi="समूह टेम्पलेट"; id="Templat grup"; vi="Mẫu nhóm"; tr="Grup şablonları"; pl="Szablony grup";
+                      nl="Groepssjablonen"; th="แม่แบบกลุ่ม"; uk="Шаблони груп" }
+        let save = { en="Save current group as template"; zh="保存当前组为模板"; ja="現在のグループをテンプレートとして保存"; ar="حفظ المجموعة الحالية كقالب";
+                     ko="현재 그룹을 템플릿으로 저장"; zhHant="儲存當前組為模板"; es="Guarde este grupo como plantilla"; fr="Enregistrer ce groupe comme modèle";
+                     de="Speichern Sie diese Gruppe als Vorlage"; pt="Salvar este grupo como um modelo"; it="Salvare questo gruppo come modello";
+                     ru="Сохранить эту группу в качестве шаблона"; hi="इस समूह को टेम्पलेट के रूप में सहेजें";
+                     id="Simpan grup ini sebagai template"; vi="Lưu tập nhóm này như một mẫu"; tr="Bu grubu şablon olarak kaydet";
+                     pl="Zapisz tę grupę jako szablon"; nl="Speer deze groep als template"; th="กรอกกลุ่มนี้เป็นแบบจําลอง";
+                     uk="Зберігайте цю групу як шаблон" }
+        let openGroup = { en="Launch new group from template"; zh="从模板启动新组"; ja="テンプレートからグループを作成"; ar="مجموعة جديدة من قالب"; ko="템플릿으로 새 그룹 만들기";
+                          zhHant="從模板啟動新組"; es="Abre un nuevo grupo desde una plantilla"; fr="Ouvrez un nouveau groupe à partir d' un modèle";
+                          de="Öffnen Sie eine neue Gruppe aus einer Vorlage"; pt="Abra um novo grupo a partir de um modelo";
+                          it="Aprire un nuovo gruppo da un modello"; ru="Открыть новую группу из шаблона"; hi="टेम्पलेट से एक नया समूह खोलें";
+                          id="Buka grup baru dari template"; vi="Mở nhóm mới từ một mẫu"; tr="Şablondan yeni bir grup aç";
+                          pl="Otwórz nową grupę z szablonu"; nl="Een nieuwe groep openen vanaf een sjabloon"; th="เปิดกลุ่มใหม่จากต้นแบบ";
+                          uk="Відкрити нову групу з шаблону" }
+        let manage = { en="Manage group templates"; zh="管理组模板"; ja="グループテンプレートを管理"; ar="إدارة قوالب المجموعات"; ko="그룹 템플릿 관리"; zhHant="管理群組範本";
+                       es="Gestionar las plantillas de grupo"; fr="Gérer les modèles de groupe"; de="Verwalten Sie Gruppenvorlagen";
+                       pt="Gerenciar modelos de grupo"; it="Gestione dei modelli di gruppo"; ru="Управление шаблонами групп";
+                       hi="समूह टेम्पलेट प्रबंधित करें"; id="Mengelola template kelompok"; vi="Quản lý các mẫu nhóm"; tr="Grup şablonlarını yönet";
+                       pl="Zarządzanie szablonami grup"; nl="Beheer groepstemplates"; th="จัดทําแบบลวดหมู่กลุ่ม"; uk="Управляйте шаблонами групи" }
+        let edit = { en="Edit"; zh="编辑"; ja="編集"; ar="تحرير"; ko="편집"; zhHant="編輯"; es="Editar"; fr="Modifier"; de="Bearbeiten"; pt="Editar";
+                     it="Modifica"; ru="Изменить"; hi="संपादित करें"; id="Edit"; vi="Chỉnh sửa"; tr="Düzenle"; pl="Edytuj"; nl="Bewerken";
+                     th="แก้ไข"; uk="Редагувати" }
+        let delete = { en="Delete template"; zh="删除模板"; ja="テンプレートを削除"; ar="حذف القالب"; ko="템플릿 삭제"; zhHant="刪除模板";
+                       es="Eliminar esta plantilla"; fr="Supprimer ce modèle"; de="Löschen Sie diese Vorlage"; pt="Eliminar este modelo";
+                       it="Cancellare questo modello"; ru="Удалить этот шаблон"; hi="इस टेम्पलेट को हटाएँ"; id="Hapus template ini";
+                       vi="Xóa mẫu này"; tr="Bu şablonu sil"; pl="Usunięcie tego szablonu"; nl="Verwijder dit template"; th="กดรูปแบบนี้";
+                       uk="Знімайте цей шаблон" }
+        let target = { en="Application, folder or file"; zh="应用、目录或文件"; ja="アプリ、フォルダー、ファイル"; ar="تطبيق أو مجلد أو ملف"; ko="앱, 폴더 또는 파일";
+                       zhHant="應用、目錄或檔案"; es="Aplicación, carpeta o archivo"; fr="Application, dossier ou fichier";
+                       de="Anwendung, Ordner oder Datei"; pt="Aplicação, pasta ou arquivo"; it="Applicazione, cartella o file";
+                       ru="Приложение, папка или файл"; hi="आवेदन, फ़ोल्डर या फ़ाइल"; id="Aplikasi, folder atau file";
+                       vi="Ứng dụng, thư mục hoặc tệp"; tr="Uygulama, klasör veya dosya"; pl="Aplikacja, folder lub plik";
+                       nl="Applicatie, map of bestand"; th="แอพลิเคชั่น โฟลเดอร์ หรือไฟล์"; uk="Заявлення, папка або файл" }
+        let arguments = { en="Arguments"; zh="启动参数"; ja="起動引数"; ar="وسائط التشغيل"; ko="시작 인수"; zhHant="啟動參數"; es="Argumentos de línea de comandos";
+                          fr="Arguments de ligne de commande"; de="Befehlszeilen-Argumente"; pt="Argumentos de linha de comando";
+                          it="Argumenti di linea di comando"; ru="Аргументы командной строки"; hi="कमांड लाइन तर्क"; id="Argumen baris perintah";
+                          vi="Các lập luận dòng lệnh"; tr="Komut satırı argümanları"; pl="Argumenty linii polecenia"; nl="Bevellijnargumenten";
+                          th="อาร์กิวเมนต์เส้นบัญชาการ"; uk="Аргументи командної лінії" }
+        let addFolder = { en="Add folder…"; zh="添加文件夹…"; zhHant="新增資料夾…"; ja="フォルダーを追加…"; ko="폴더 추가…"; ar="إضافة مجلد…"; es="Añadir carpeta…";
+                          fr="Ajouter le dossier…"; de="Fügen Sie Ordner hinzu…"; pt="Adicionar pasta…"; it="Aggiungere la cartella…";
+                          ru="Добавить папку…"; hi="फ़ोल्डर जोड़ें…"; id="Tambahkan folder…"; vi="Thêm thư mục…"; tr="Dizin ekle…";
+                          pl="Dodaj folder…"; nl="Voeg mappen toe…"; th="เพิ่มโฟลเดอร์…"; uk="Додавати папку…" }
+        let chooseDirectory = { en="Choose folder…"; zh="选择文件夹…"; zhHant="選擇資料夾…"; ja="フォルダーを選択…"; ko="폴더 선택…"; ar="اختيار مجلد…";
+                                es="Seleccione la carpeta…"; fr="Sélectionnez le dossier…"; de="Wählen Sie Ordner…"; pt="Escolha o cartão…";
+                                it="Scegliere la cartella…"; ru="Выберите папку…"; hi="फ़ोल्डर चुनें…"; id="Pilih folder…"; vi="Chọn thư mục…";
+                                tr="Dizini seç…"; pl="Wybierz folder…"; nl="Selecteer het mapje…"; th="เลือก folder…"; uk="Виберіть папку…" }
+        let directory = { en="Working directory"; zh="工作目录"; ja="作業ディレクトリ"; ar="مجلد العمل"; ko="작업 디렉터리"; zhHant="工作目錄";
+                          es="Directorio de trabajo"; fr="Liste de travail"; de="Arbeitsregister"; pt="Directório de trabalho";
+                          it="Directorio di lavoro"; ru="Рабочий справочник"; hi="कार्य निर्देशिका"; id="Direktori Kerja"; vi="Thư mục làm việc";
+                          tr="Çalışma Dizini"; pl="Popis pracy"; nl="Werklijst"; th="รายการทํางาน"; uk="Працевий каталог" }
+        let help = { en="Save a group’s apps and folders in tab order. Unsaved content and app sessions are not included.";
+                     zh="按标签顺序保存组内的应用和文件夹，不包含未保存的内容和应用会话。"; ja="グループのアプリとフォルダーをタブ順に保存します。未保存の内容やアプリのセッションは含まれません。";
+                     ar="احفظ تطبيقات المجموعة ومجلداتها بترتيب علامات التبويب. لا يشمل ذلك المحتوى غير المحفوظ أو جلسات التطبيقات.";
+                     ko="그룹의 앱과 폴더를 탭 순서대로 저장합니다. 저장하지 않은 내용과 앱 세션은 포함되지 않습니다."; zhHant="按分頁順序儲存組內的應用和資料夾，不包含未儲存的內容和應用會話。";
+                     es="Guarde las aplicaciones y carpetas en orden de pestañas. No se incluyen los contenidos no guardados y las sesiones de aplicación.";
+                     fr="Conservez les applications et les dossiers dans l'ordre des onglets. Le contenu non enregistré et les sessions d'application ne sont pas inclus.";
+                     de="Speichern Sie die Anwendungen und Ordner in Tab-Reihenfolge. Nicht gespeicherte Inhalte und Anwendungssitzungen sind nicht enthalten.";
+                     pt="Salve os aplicativos e pastas em ordem de guia. O conteúdo não guardado e as sessões de aplicação não estão incluídas.";
+                     it="Salvare le applicazioni e le cartelle in ordine di schede. I contenuti non salvati e le sessioni di applicazione non sono incluse.";
+                     ru="Сохранить приложения и папки в порядке вкладки. Несохранившийся контент и сеансы приложений не включены.";
+                     hi="एप्लिकेशन और फ़ोल्डर को टैब क्रम में सहेजें। सहेजी गई सामग्री और आवेदन सत्र शामिल नहीं हैं।";
+                     id="Simpan aplikasi dan folder dalam urutan tab. Konten dan sesi aplikasi yang tidak disimpan tidak termasuk.";
+                     vi="Lưu trữ các ứng dụng và thư mục theo thứ tự tab. Nội dung không được lưu và các phiên ứng dụng không được bao gồm.";
+                     tr="Uygulamaları ve klasörleri sekme sırasıyla kaydet. Kaydedilmemiş içerik ve uygulama seansları dahil edilmez.";
+                     pl="Zapisz aplikacje i foldery w kolejności tab. Niezachowywane treści i sesje aplikacyjne nie są uwzględnione.";
+                     nl="Bewaar de applicaties en mappen in tabblad volgorde. Niet opgeslagen inhoud en applicatiesessies zijn niet inbegrepen.";
+                     th="เก็บแอพลิเคชันและโฟลเดอร์ตามลําดับ tab เนื้อหาที่ไม่ถูกบันทึกและการสมัครไม่ได้รวม";
+                     uk="Зберігайте додатки та папки по порядку вкладки. Незахований контент і сеанси застосування не включені." }
+        let invalid = { en="Use a unique name and keep at least one item. Check that all paths exist or leave the working directory blank.";
+                        zh="名称不能重复，请至少保留一项。请确认所有路径都存在，工作目录可以留空。"; ja="重複しない名前を入力し、項目を1つ以上残してください。各パスが存在するか確認してください。作業ディレクトリは空欄でも構いません。";
+                        ar="استخدم اسماً فريداً واحتفظ بعنصر واحد على الأقل. تأكد من وجود جميع المسارات. يمكنك ترك مجلد العمل فارغاً.";
+                        ko="고유한 이름을 입력하고 항목을 하나 이상 남겨 두세요. 모든 경로가 존재하는지 확인하세요. 작업 디렉터리는 비워 둘 수 있습니다."; zhHant="名稱不能重複，請至少保留一項。請確認所有路徑都存在，工作目錄可以留空。";
+                        es="Usa un nombre único y conserva al menos un elemento. Comprueba que las rutas existan o deja vacío el campo del directorio de trabajo.";
+                        fr="Utilisez un nom unique et gardez au moins un élément. Vérifiez que les chemins existent ou laissez le répertoire de travail vide.";
+                        de="Verwenden Sie einen einzigartigen Namen und behalten Sie mindestens ein Element. Überprüfen Sie, ob die Pfade vorhanden sind oder lassen Sie das Arbeitsverzeichnis leer.";
+                        pt="Use um nome único e mantenha pelo menos um item. Verifique se existem os caminhos ou deixe o diretório de trabalho vazio.";
+                        it="Utilizzare un nome unico e conservare almeno un oggetto. Verificare l'esistenza dei percorsi o lasciare vuota la directory di lavoro.";
+                        ru="Используйте уникальное имя и сохраняйте хотя бы один предмет. Проверьте наличие путей или оставьте рабочий каталог пустым.";
+                        hi="एक अनूठा नाम का प्रयोग करें और कम से कम एक आइटम रखें। जांचें कि पथ मौजूद हैं या कार्यशील निर्देशिका को खाली छोड़ दें।";
+                        id="Gunakan nama yang unik dan simpan setidaknya satu item. Periksa apakah jalur ada atau tinggalkan direktori kerja kosong.";
+                        vi="Sử dụng một tên độc đáo và giữ ít nhất một mặt hàng. Kiểm tra rằng các con đường tồn tại hoặc để thư mục làm việc trống.";
+                        tr="Eşsiz bir isim kullanın ve en az bir öğeyi saklayın. Yolların varlığını kontrol edin veya çalışma dizinini boş bırakın.";
+                        pl="Użyj wyjątkowej nazwy i zachowaj przynajmniej jeden przedmiot. Sprawdź, czy ścieżki istnieją lub pozostaw pusty katalog pracy.";
+                        nl="Gebruik een unieke naam en houd minstens één item bij. Controleer of de paden bestaan of laat de werklijst leeg.";
+                        th="ใช้ชื่อที่โดดเด่น และเก็บของอย่างน้อย 1 รายการ ตรวจสอบว่าเส้นทางมีอยู่หรือปล่อยเอกสารทํางานว่าง";
+                        uk="Використовуйте унікальне ім'я і збережіть хоча б один предмет. Перевірте, чи існують шляхи, або залишіть робочий каталог порожнім." }
         let grouped count total =
             let noun = if total=1 then "window" else "windows"
-            { Localization.literal (sprintf "%d of %d %s grouped." count total noun) with
-                zh=sprintf "共 %d 个窗口，已归组 %d 个。" total count
-                zhHant=sprintf "共 %d 個視窗，已分組 %d 個。" total count
-                ja=sprintf "%d 個中 %d 個のウィンドウをグループ化しました。" total count
-                ko=sprintf "창 %d개 중 %d개를 그룹화했습니다." total count
-                ar=sprintf "تم تجميع %d من %d من النوافذ." count total } // TODO(l10n)
+            { en=sprintf "%d of %d %s grouped." count total noun; zh=sprintf "共 %d 个窗口，已归组 %d 个。" total count;
+              zhHant=sprintf "共 %d 個視窗，已分組 %d 個。" total count; ja=sprintf "%d 個中 %d 個のウィンドウをグループ化しました。" total count;
+              ko=sprintf "창 %d개 중 %d개를 그룹화했습니다." total count; ar=sprintf "تم تجميع %d من %d من النوافذ." count total;
+              es=sprintf "Ventanas agrupadas: %d/%d" count total; fr=sprintf "Fenêtres groupées: %d/%d" count total;
+              de=sprintf "Gruppierte Fenster: %d/%d" count total; pt=sprintf "Janelas agrupadas: %d/%d" count total;
+              it=sprintf "Finestre raggruppate: %d/%d" count total; ru=sprintf "Сгруппировано окон: %d/%d" count total;
+              hi=sprintf "समूह में जोड़ी गई विंडो: %d/%d" count total; id=sprintf "Jendela yang dikelompokkan: %d/%d" count total;
+              vi=sprintf "Cửa sổ đã nhóm: %d/%d" count total; tr=sprintf "Gruplanan pencere: %d/%d" count total;
+              pl=sprintf "Zgrupowane okna: %d/%d" count total; nl=sprintf "Gegroepeerde vensters: %d/%d" count total;
+              th=sprintf "หน้าต่างที่จัดกลุ่มแล้ว: %d/%d" count total; uk=sprintf "Згруповано вікон: %d/%d" count total }
         let waitingForWindows pending =
             let text = if pending=1 then "Waiting for 1 more window…" else sprintf "Waiting for %d more windows…" pending
-            { Localization.literal text with
-                zh=sprintf "正在等待 %d 个窗口…" pending
-                zhHant=sprintf "正在等候 %d 個視窗…" pending
-                ja=sprintf "あと %d 個のウィンドウを待っています…" pending
-                ko=sprintf "창 %d개를 더 기다리는 중…" pending
-                ar=sprintf "بانتظار %d من النوافذ المتبقية…" pending } // TODO(l10n)
+            { en=text; zh=sprintf "正在等待 %d 个窗口…" pending; zhHant=sprintf "正在等候 %d 個視窗…" pending;
+              ja=sprintf "あと %d 個のウィンドウを待っています…" pending; ko=sprintf "창 %d개를 더 기다리는 중…" pending;
+              ar=sprintf "بانتظار %d من النوافذ المتبقية…" pending; es=sprintf "Ventanas pendientes: %d…" pending;
+              fr=sprintf "Fenêtres en attente: %d…" pending; de=sprintf "Ausstehende Fenster: %d…" pending;
+              pt=sprintf "Janelas pendentes: %d…" pending; it=sprintf "Finestre in attesa: %d…" pending;
+              ru=sprintf "Ожидание окон: %d…" pending; hi=sprintf "बाकी विंडो: %d…" pending;
+              id=sprintf "Jendela yang ditunggu: %d…" pending; vi=sprintf "Cửa sổ đang chờ: %d…" pending;
+              tr=sprintf "Beklenen pencere: %d…" pending; pl=sprintf "Oczekujące okna: %d…" pending;
+              nl=sprintf "Resterende vensters: %d…" pending; th=sprintf "หน้าต่างที่รออยู่: %d…" pending;
+              uk=sprintf "Очікування вікон: %d…" pending }
         let noWindow seconds =
-            { Localization.literal (sprintf "No matching new window appeared within %d seconds." seconds) with
-                zh=sprintf "%d 秒内未找到匹配的新窗口。" seconds } // TODO(l10n)
-        let groupClosed = { Localization.literal "The destination group closed." with zh="目标组已关闭。" } // TODO(l10n)
-        let alreadyOpen = { Localization.literal "A window was already open. No new window was found." with zh="已有窗口，未找到新窗口。" } // TODO(l10n)
-        let leftGroup = { Localization.literal "The window closed or left the new group." with zh="窗口已关闭或已移出新组。" } // TODO(l10n)
-        let groupUnconfirmed = { Localization.literal "Couldn’t confirm whether the window is still in the new group." with zh="未能确认窗口是否仍在新组中。" } // TODO(l10n)
-        let attachFailed = { Localization.literal "The window opened but did not join the group in time." with zh="窗口已打开，但未能及时加入分组。" } // TODO(l10n)
-        let unknownApp = { Localization.literal "Unknown app" with zh="未知应用" } // TODO(l10n)
-        let sourceTab number = { Localization.literal (sprintf "Tab %d" number) with zh=sprintf "第 %d 个标签" number } // TODO(l10n)
-        let hostOnly = { Localization.literal "Couldn’t determine how to launch this app." with zh="无法确定如何启动此应用。" } // TODO(l10n)
-        let missingTarget = { Localization.literal "File or folder not found." with zh="找不到文件或文件夹。" } // TODO(l10n)
-        let editNotSaved = { Localization.literal "Changes weren’t saved. Check or remove the unavailable items." with zh="更改未保存，请检查或移除不可用的启动项。" } // TODO(l10n)
-        let noneSaved = { Localization.literal "Nothing was saved. No launch items were available." with zh="没有可用的启动项，未保存模板。" } // TODO(l10n)
+            { en=sprintf "No matching new window appeared within %d seconds." seconds; zh=sprintf "%d 秒内未找到匹配的新窗口。" seconds;
+              zhHant=sprintf "%d 秒內未找到匹配的新視窗。" seconds; es=sprintf "No se encontró ninguna nueva ventana que coincida. (%d s)" seconds;
+              fr=sprintf "Aucune nouvelle fenêtre n'a été trouvée. (%d s)" seconds;
+              de=sprintf "Es wurde kein passendes neues Fenster gefunden. (%d s)" seconds;
+              pt=sprintf "Não encontraram nova janela correspondente. (%d s)" seconds;
+              it=sprintf "Non è stata trovata una nuova finestra corrispondente. (%d s)" seconds;
+              ru=sprintf "Нового окна не нашли. (%d s)" seconds; hi=sprintf "मेल खाने वाली कोई नई विंडो नहीं मिली। (%d s)" seconds;
+              id=sprintf "Tidak ada jendela baru yang cocok ditemukan. (%d s)" seconds;
+              vi=sprintf "Không tìm thấy cửa sổ mới phù hợp. (%d s)" seconds;
+              tr=sprintf "Eşleşen yeni bir pencere bulunamadı. (%d s)" seconds; pl=sprintf "Nie znaleziono nowego okna. (%d s)" seconds;
+              nl=sprintf "Er is geen nieuwe venster gevonden. (%d s)" seconds; th=sprintf "ไม่พบหน้าต่างใหม่ที่ตรงกัน (%d s)" seconds;
+              uk=sprintf "Не було знайдено відповідного нового вікна. (%d s)" seconds;
+              ja=sprintf "匹敵する新しいウィンドウが見つかりませんでした. (%d s)" seconds; ko=sprintf "일치하는 새로운 창은 발견되지 않았습니다. (%d s)" seconds;
+              ar=sprintf "لم يتم العثور على نافذة جديدة مطابقة. (%d s)" seconds }
+        let groupClosed = { en="The destination group closed."; zh="目标组已关闭。"; zhHant="目標群組已關閉。"; es="El grupo objetivo fue cerrado.";
+                            fr="Le groupe cible a été fermé."; de="Die Zielgruppe wurde geschlossen."; pt="O grupo-alvo foi fechado.";
+                            it="Il gruppo bersaglio era chiuso."; ru="Целевая группа была закрыта."; hi="लक्ष्य समूह बंद था।";
+                            id="Kelompok sasaran ditutup."; vi="Nhóm mục tiêu đã bị đóng cửa."; tr="Hedef grubu kapatıldı.";
+                            pl="Grupa docelowa została zamknięta."; nl="De doelgroep was gesloten."; th="กลุ่มเป้าหมายถูกปิด";
+                            uk="Метова група була закрита."; ja="標的群は閉鎖されました"; ko="목표 집단은 폐쇄되었습니다."; ar="كانت المجموعة المستهدفة مغلقة" }
+        let alreadyOpen = { en="A window was already open. No new window was found."; zh="已有窗口，未找到新窗口。"; zhHant="已有視窗，未找到新視窗。";
+                            es="La ventana ya estaba abierta. No se encontraron nuevas ventanas.";
+                            fr="La fenêtre était déjà ouverte. Aucune nouvelle fenêtre n'a été trouvée.";
+                            de="Das Fenster war schon geöffnet. Kein neues Fenster wurde gefunden.";
+                            pt="A janela já estava aberta. Não encontraram nova janela.";
+                            it="La finestra era già aperta. Non sono state trovate nuove finestre."; ru="Окно уже было открыто. Нового окна не нашли.";
+                            hi="विंडो पहले से ही खुली थी। कोई नई विंडो नहीं मिली।"; id="Jendela sudah terbuka. Tidak ada jendela baru ditemukan.";
+                            vi="Chiếc cửa sổ đã mở rồi. Không tìm thấy cửa sổ mới."; tr="Pencere zaten açıktı. Yeni bir pencere bulunamadı.";
+                            pl="Okno było już otwarte. Nie znaleziono nowego okna."; nl="Het raam was al open. Er is geen nieuw raam gevonden.";
+                            th="หน้าต่างก็เปิดแล้ว ไม่พบหน้าต่างใหม่เลย"; uk="Окно вже було відкрито. Нікого нового вікна не знайшли.";
+                            ja="ウィンドウは既に開いていた. 新しいウィンドウが見つかりませんでした."; ko="창은 이미 열려 있었다. 새로운 창이 발견되지 않았습니다.";
+                            ar="النافذة كانت مفتوحة بالفعل لم يتم العثور على نافذة جديدة" }
+        let leftGroup = { en="The window closed or left the new group."; zh="窗口已关闭或已移出新组。"; zhHant="視窗已關閉或已移出新組。";
+                          es="La ventana se cerró o salió del nuevo grupo."; fr="La fenêtre s'est fermée ou a quitté le nouveau groupe.";
+                          de="Das Fenster schloss sich oder verließ die neue Gruppe."; pt="A janela fechou ou saiu do novo grupo.";
+                          it="La finestra si chiuse o lasciò il nuovo gruppo."; ru="Окно закрылось или покинула новую группу.";
+                          hi="विंडो बंद हो गई या नया समूह छोड़ गया।"; id="Jendela ditutup atau meninggalkan kelompok baru.";
+                          vi="Chiếc cửa sổ đóng hoặc rời khỏi nhóm mới."; tr="Pencere kapandı ya da yeni grubu terk etti.";
+                          pl="Okno się zamknęło lub opuściła nową grupę."; nl="Het raam sloot of verliet de nieuwe groep.";
+                          th="หน้าต่างปิด หรือออกจากกลุ่มใหม่"; uk="Окно закрилося або покинуло нову групу."; ja="ウィンドウが閉じたか新しいグループを出て行ったか.";
+                          ko="창이 닫혔거나 새로운 그룹을 떠났다."; ar="أغلق النافذة أو غادر المجموعة الجديدة" }
+        let groupUnconfirmed = { en="Couldn’t confirm whether the window is still in the new group."; zh="未能确认窗口是否仍在新组中。"; zhHant="未能確認視窗是否仍在新組中。";
+                                 es="No pude verificar si la ventana todavía está en el nuevo grupo.";
+                                 fr="Je n'ai pas pu vérifier si la fenêtre est toujours dans le nouveau groupe.";
+                                 de="Ich konnte nicht überprüfen, ob das Fenster noch in der neuen Gruppe ist.";
+                                 pt="Não consegui verificar se a janela ainda está no novo grupo.";
+                                 it="Non sono riusciti a verificare se la finestra è ancora nel nuovo gruppo.";
+                                 ru="Не удалось проверить, остается ли окно в новой группе.";
+                                 hi="यह सत्यापित नहीं किया जा सका कि विंडो अभी भी नए समूह में है या नहीं।";
+                                 id="Tidak bisa memverifikasi apakah jendela masih dalam kelompok baru.";
+                                 vi="Không thể xác minh nếu cửa sổ vẫn trong nhóm mới.";
+                                 tr="Pencerenin hala yeni grubun içinde olup olmadığını doğrulayamadım.";
+                                 pl="Nie mogłem sprawdzić, czy okno jest nadal w nowej grupie.";
+                                 nl="Ik kon niet controleren of het venster nog in de nieuwe groep zit.";
+                                 th="ไม่สามารถตรวจสอบว่าหน้าต่างยังอยู่ในกลุ่มใหม่หรือไม่"; uk="Не вдалося перевірити, чи вікно все ще в новій групі.";
+                                 ja="ウィンドウが新しいグループに入っているかどうかを確認できませんでした."; ko="창이 여전히 새로운 그룹에 있는지 확인할 수 없었습니다.";
+                                 ar="لم تتمكن من التحقق من وجود النافذة في المجموعة الجديدة" }
+        let attachFailed = { en="The window opened but did not join the group in time."; zh="窗口已打开，但未能及时加入分组。"; zhHant="視窗已開啟，但未能及時加入分組。";
+                             es="La ventana se abrió pero no se unió al grupo a tiempo.";
+                             fr="La fenêtre s'est ouverte mais n'a pas rejoint le groupe à temps.";
+                             de="Das Fenster öffnete sich, aber er kam nicht rechtzeitig zur Gruppe.";
+                             pt="A janela abriu-se, mas não se juntou ao grupo a tempo."; it="La finestra si aprì ma non si unì al gruppo in tempo.";
+                             ru="Окно открылось, но он не вовремя присоединился к группе."; hi="विंडो खुल गई लेकिन समय पर समूह में शामिल नहीं हुई।";
+                             id="Jendela terbuka tapi tidak bergabung dengan kelompok tepat waktu.";
+                             vi="Cửa sổ mở ra nhưng không tham gia nhóm kịp thời."; tr="Pencere açıldı ama gruba zamanında katılmadı.";
+                             pl="Okno się otworzyło, ale nie dołączył do grupy na czas.";
+                             nl="Het raam ging open, maar hij kwam niet op tijd bij de groep."; th="หน้าต่างเปิด แต่ไม่เข้าร่วมกลุ่มในเวลา";
+                             uk="Окно відкрилося, але не приєдналася до групи на час."; ja="ウィンドウが開いたが,間に合わなかった."; ko="창이 열렸지만 시간 내에 그룹에 합류하지 못했습니다.";
+                             ar="فتح النافذة لكنها لم تنضم إلى المجموعة في الوقت المناسب." }
+        let unknownApp = { en="Unknown app"; zh="未知应用"; zhHant="未知應用"; es="Aplicación desconocida"; fr="Application inconnue";
+                           de="Unbekannte Anwendung"; pt="Aplicação desconhecida"; it="Applicazione sconosciuta"; ru="Неизвестное применение";
+                           hi="अज्ञात आवेदन"; id="Aplikasi yang tidak diketahui"; vi="Ứng dụng không được biết"; tr="Bilinmeyen uygulama";
+                           pl="Nieznane zastosowanie"; nl="Onbekende toepassing"; th="การใช้งานที่ไม่ทราบ"; uk="Невідоме застосування";
+                           ja="未知のアプリケーション"; ko="알려지지 않은 응용 프로그램"; ar="تطبيق غير معروف" }
+        let sourceTab number = { en=sprintf "Tab %d" number; zh=sprintf "第 %d 个标签" number; zhHant=sprintf "第 %d 個分頁" number;
+                                 es=sprintf "Pestaña %d" number; fr=sprintf "Onglet %d" number; de=sprintf "Tab %d" number; pt=sprintf "Aba %d" number;
+                                 it=sprintf "Scheda %d" number; ru=sprintf "Вкладка %d" number; hi=sprintf "टैब %d" number; id=sprintf "Tab %d" number;
+                                 vi=sprintf "Thẻ %d" number; tr=sprintf "Sekme %d" number; pl=sprintf "Karta %d" number; nl=sprintf "Tabblad %d" number;
+                                 th=sprintf "แท็บ %d" number; uk=sprintf "Вкладка %d" number; ja=sprintf "タブ %d" number; ko=sprintf "탭 %d" number;
+                                 ar=sprintf "علامة التبويب %d" number }
+        let hostOnly = { en="Couldn’t determine how to launch this app."; zh="无法确定如何启动此应用。"; zhHant="無法確定如何啟動此應用。";
+                         es="No se puede iniciar esta aplicación."; fr="Impossible de démarrer cette demande.";
+                         de="Diese Anwendung kann nicht gestartet werden."; pt="Incapaz de iniciar esta aplicação.";
+                         it="Non è possibile avviare l'applicazione."; ru="Невозможно запустить приложение.";
+                         hi="इस आवेदन को प्रारंभ करने में असमर्थ।"; id="Tidak dapat memulai aplikasi ini."; vi="Không thể khởi động ứng dụng này.";
+                         tr="Bu başvuru başlatılamıyor."; pl="Nie można uruchomić aplikacji."; nl="Niet in staat om deze aanvraag te starten.";
+                         th="ไม่สามารถเปิดการสมัครนี้ได้"; uk="Не можна запустити цю заяву."; ja="このアプリケーションを起動できない."; ko="이 응용 프로그램을 시작할 수 없습니다.";
+                         ar="غير قادر على بدء هذا التطبيق" }
+        let missingTarget = { en="File or folder not found."; zh="找不到文件或文件夹。"; zhHant="找不到檔案或資料夾。"; es="No se encontró el archivo o carpeta.";
+                              fr="Le fichier ou le dossier n'a pas été trouvé."; de="Die Datei oder Ordner wurden nicht gefunden.";
+                              pt="O arquivo ou pasta não foram encontrados."; it="Il file o la cartella non sono stati trovati.";
+                              ru="Файл или папка не найдены."; hi="फ़ाइल या फ़ोल्डर नहीं मिला।"; id="File atau folder tidak ditemukan.";
+                              vi="Các tập tin hoặc thư mục không được tìm thấy."; tr="Dosya veya klasör bulunamadı.";
+                              pl="Nie znaleziono pliku ani folderu."; nl="Het bestand of de map is niet gevonden."; th="ไฟล์หรือโฟลเดอร์ไม่ได้พบ";
+                              uk="Файл або папка не знайшли."; ja="ファイルやフォルダーは見つかりませんでした."; ko="파일이나 폴더는 발견되지 않았습니다.";
+                              ar="لم يتم العثور على الملف أو المجلد" }
+        let editNotSaved = { en="Changes weren’t saved. Check or remove the unavailable items."; zh="更改未保存，请检查或移除不可用的启动项。";
+                             zhHant="更改未儲存，請檢查或移除不可用的啟動項。"; es="Los cambios no se guardaron. Compruebe o retire los artículos no disponibles.";
+                             fr="Les changements n'ont pas été enregistrés. Vérifiez ou supprimez les articles indisponibles.";
+                             de="Die Änderungen wurden nicht gespeichert. Überprüfen oder entfernen Sie die nicht verfügbaren Gegenstände.";
+                             pt="As alterações não foram salvas. Verificar ou remover os itens não disponíveis.";
+                             it="I cambiamenti non sono stati salvati. Controllare o rimuovere gli articoli non disponibili.";
+                             ru="Изменения не сохранились. Проверьте или удалите недоступные предметы.";
+                             hi="परिवर्तन सहेजे नहीं गए। अनुपलब्ध वस्तुओं की जाँच करें या निकालें।";
+                             id="Perubahan tidak disimpan. Periksa atau hapus barang yang tidak tersedia.";
+                             vi="Những thay đổi không được lưu lại. Kiểm tra hoặc loại bỏ các mặt hàng không có sẵn.";
+                             tr="Değişiklikler kaydedilmedi. Kullanılamayan eşyaları kontrol edin veya kaldırın.";
+                             pl="Zmiany nie zostały zapisane. Sprawdź lub usuwaj nieodpowiednie przedmioty.";
+                             nl="Veranderingen werden niet opgeslagen. Controleer of verwijder de niet beschikbare items.";
+                             th="การเปลี่ยนแปลงไม่ได้ถูกบันทึก ตรวจสอบหรือถอดสินค้าที่ไม่มี";
+                             uk="Зміни не збереглися. Перевірте або видаліть недоступні предмети."; ja="変更は保存されなかった. 入手できないアイテムをチェックまたは削除する";
+                             ko="변경 사항은 저장되지 않았습니다. 사용할 수 없는 항목을 확인하거나 제거하십시오."; ar="لم يتم حفظ التغييرات تحقق أو إزالة العناصر غير المتاحة." }
+        let noneSaved = { en="Nothing was saved. No launch items were available."; zh="没有可用的启动项，未保存模板。"; zhHant="沒有可用的啟動項，未儲存模板。";
+                          es="Nada se salvó. No había artículos disponibles para comenzar.";
+                          fr="Rien n'a été sauvé. Aucun élément n'était disponible pour commencer.";
+                          de="Nichts wurde gerettet. Es gab keine Gegenstände zur Verfügung, um zu beginnen.";
+                          pt="Nada foi salvo. Não havia elementos disponíveis para começar.";
+                          it="Niente è stato salvato. Non c'erano elementi disponibili per iniziare.";
+                          ru="Ничего не было сохранено. Никаких предметов для начала не было.";
+                          hi="कुछ भी बचाया नहीं गया। शुरू करने के लिए कोई वस्तु उपलब्ध नहीं थी।";
+                          id="Tidak ada yang diselamatkan. Tidak ada barang yang tersedia untuk memulai.";
+                          vi="Không có gì được cứu. Không có mặt hàng nào có sẵn để bắt đầu.";
+                          tr="Hiçbir şey kurtarılmadı. Başlamak için hiçbir şey yoktu.";
+                          pl="Nic nie zostało uratowane. Nie było żadnych przedmiotów do rozpoczęcia.";
+                          nl="Er is niets gered. Er waren geen items beschikbaar om te beginnen."; th="ไม่มีอะไรรอด ไม่มีสิ่งของที่สามารถเริ่มต้นได้";
+                          uk="Ніщо не було врятовано. На початку не було ніяких матеріалів."; ja="何も救われなかった. 開始には物事がありませんでした";
+                          ko="아무것도 구해지지 않았습니다. 시작하기 위한 물건은 없었습니다."; ar="لم يتم حفظ أي شيء لم يكن هناك أي مواد متاحة للبدء." }
         let partiallySaved count total =
-            { Localization.literal (sprintf "%d of %d items saved. Skipped items are listed below." count total) with
-                zh=sprintf "共 %d 项，已保存 %d 项。以下项目已跳过。" total count } // TODO(l10n)
-        let packageDirectory = { Localization.literal "This app has no execution alias. Clear the working directory to launch it." with zh="此应用没有执行别名。请清空工作目录后再启动。" } // TODO(l10n)
+            { en=sprintf "%d of %d items saved. Skipped items are listed below." count total;
+              zh=sprintf "共 %d 项，已保存 %d 项。以下项目已跳过。" total count; zhHant=sprintf "共 %d 項，已儲存 %d 項。以下專案已跳過。" total count;
+              es=sprintf "Elementos guardados: %d/%d. Los elementos omitidos se muestran a continuación." count total;
+              fr=sprintf "Éléments enregistrés: %d/%d. Les éléments ignorés figurent ci-dessous." count total;
+              de=sprintf "Gespeicherte Elemente: %d/%d. Übersprungene Elemente sind unten aufgeführt." count total;
+              pt=sprintf "Itens salvos: %d/%d. Os itens saltados estão listados abaixo." count total;
+              it=sprintf "Elementi salvati: %d/%d. Gli articoli saltati sono elencati di seguito." count total;
+              ru=sprintf "Сохранено элементов: %d/%d. Пропущенные предметы перечислены ниже." count total;
+              hi=sprintf "सहेजे गए आइटम: %d/%d. छूट गई वस्तुओं को नीचे सूचीबद्ध किया गया है।" count total;
+              id=sprintf "Item tersimpan: %d/%d. Barang-barang yang dilewatkan tercantum di bawah ini." count total;
+              vi=sprintf "Mục đã lưu: %d/%d. Các mặt hàng bị bỏ qua được liệt kê dưới đây." count total;
+              tr=sprintf "Kaydedilen öğeler: %d/%d. Kaybolan eşyalar aşağıda listelenmiştir." count total;
+              pl=sprintf "Zapisane elementy: %d/%d. Przedmioty pominięte są wymienione poniżej." count total;
+              nl=sprintf "Opgeslagen items: %d/%d. De overgeslagen items zijn hieronder vermeld." count total;
+              th=sprintf "รายการที่บันทึก: %d/%d. รายการของที่พลาดอยู่ด้านล่าง" count total;
+              uk=sprintf "Збережено елементів: %d/%d. Перелічені нижче речі, які були пропущені." count total;
+              ja=sprintf "保存した項目: %d/%d. 省略された物品は,下記に記載されています." count total;
+              ko=sprintf "저장된 항목: %d/%d. 놓친 항목은 아래로 나열되어 있습니다." count total;
+              ar=sprintf "العناصر المحفوظة: %d/%d. المواد المفروضة المدرجة أدناه." count total }
+        let packageDirectory = { en="This app has no execution alias. Clear the working directory to launch it."; zh="此应用没有执行别名。请清空工作目录后再启动。";
+                                 zhHant="此應用沒有執行別名。請清空工作目錄後再啟動。";
+                                 es="Esta aplicación no tiene alias de ejecución. Deja vacío el campo del directorio de trabajo para iniciarla.";
+                                 fr="Cette application n’a pas d’alias d’exécution. Laissez le champ du dossier de travail vide pour la lancer.";
+                                 de="Diese App hat keinen Ausführungsalias. Lassen Sie das Feld für das Arbeitsverzeichnis leer, um sie zu starten.";
+                                 pt="Este aplicativo não tem alias de execução. Deixe o campo do diretório de trabalho em branco para iniciá-lo.";
+                                 it="Questa app non ha un alias di esecuzione. Per avviarla, lascia vuoto il campo della cartella di lavoro.";
+                                 ru="У приложения нет псевдонима запуска. Для запуска оставьте поле рабочей папки пустым.";
+                                 hi="इस ऐप का कोई निष्पादन उपनाम नहीं है। इसे चलाने के लिए कार्यशील डायरेक्टरी का फ़ील्ड खाली छोड़ें।";
+                                 id="Aplikasi ini tidak memiliki alias eksekusi. Kosongkan kolom direktori kerja untuk menjalankannya.";
+                                 vi="Ứng dụng không có bí danh thực thi. Để trống trường thư mục làm việc để khởi chạy.";
+                                 tr="Bu uygulamanın çalıştırma diğer adı yok. Başlatmak için çalışma dizini alanını boş bırakın.";
+                                 pl="Aplikacja nie ma aliasu wykonywania. Aby ją uruchomić, pozostaw pole katalogu roboczego puste.";
+                                 nl="Deze app heeft geen uitvoeringsalias. Laat het veld voor de werkmap leeg om de app te starten.";
+                                 th="แอปนี้ไม่มีนามแฝงสำหรับเรียกใช้ ให้เว้นช่องไดเรกทอรีการทำงานว่างไว้เพื่อเปิดแอป";
+                                 uk="Програма не має псевдоніма запуску. Залиште поле робочої папки порожнім, щоб запустити її.";
+                                 ja="このアプリには実行エイリアスがありません。作業ディレクトリ欄を空にして起動してください。"; ko="이 앱에는 실행 별칭이 없습니다. 작업 디렉터리 입력란을 비워 두고 실행하세요.";
+                                 ar="ليس لهذا التطبيق اسم مستعار للتنفيذ. اترك حقل دليل العمل فارغًا لتشغيله." }
         let text caption = { caption=caption; description=help; keywords=title }
 
     module Common =
@@ -135,8 +467,9 @@ module Strings =
                      th="บันทึก";
                      uk="Зберегти";
                      ja="保存"; ar="حفظ"; ko="저장" }
-        // TODO(l10n)
-        let edit = { (Localization.literal "Edit") with zh="编辑"; ja="編集"; ar="تعديل"; ko="편집" }
+        let edit = { en="Edit"; zh="编辑"; ja="編集"; ar="تعديل"; ko="편집"; zhHant="編輯"; es="Editar"; fr="Modifier"; de="Bearbeiten"; pt="Editar";
+                     it="Modifica"; ru="Изменить"; hi="संपादित करें"; id="Edit"; vi="Chỉnh sửa"; tr="Düzenle"; pl="Edytuj"; nl="Bewerken";
+                     th="แก้ไข"; uk="Редагувати" }
         let refresh = { en="Refresh"; zh="刷新"; zhHant="重新整理";
                         es="Actualizar";
                         fr="Actualiser";
@@ -440,6 +773,21 @@ module Strings =
 
     /// Tray icon menu.
     module Updates =
+        let prereleases =
+            { en="Pre-release"; zh="预发布版"; zhHant="預發行版"; ja="プレリリース版"; ar="الإصدارات التجريبية"; ko="사전 릴리스"
+              id="Sertakan versi prarilis"; de="Vorabversionen einbeziehen"; es="Incluir versiones preliminares"; fr="Inclure les préversions"; it="Includi versioni preliminari"
+              nl="Voorlopige versies opnemen"; pl="Uwzględniaj wersje testowe"; pt="Incluir versões de pré-lançamento"; vi="Bao gồm bản phát hành thử"; tr="Ön sürümleri dahil et"
+              ru="Включать предварительные версии"; uk="Включати попередні версії"; hi="प्री-रिलीज़ शामिल करें"; th="รวมเวอร์ชันทดลองใช้" }
+        let prereleaseHint =
+            { en="Try new features early with pre-release builds. They may be less stable."; zh="使用预发布版，提前体验新功能。预发布版可能不够稳定。"; zhHant="使用預發行版，搶先體驗新功能。預發行版可能較不穩定。"
+              ja="プレリリース版で新機能をいち早く試せます。動作が不安定な場合があります。"; ar="جرّب الميزات الجديدة مبكرًا مع الإصدارات التجريبية. قد تكون أقل استقرارًا."; ko="사전 릴리스로 새 기능을 미리 사용해 보세요. 안정성이 낮을 수 있습니다."
+              id="Coba fitur baru lebih awal dengan versi prarilis. Versi ini mungkin kurang stabil."; de="Mit Vorabversionen können Sie neue Funktionen früher ausprobieren. Sie können weniger stabil sein."
+              es="Prueba antes las nuevas funciones con las versiones preliminares. Pueden ser menos estables."; fr="Testez les nouveautés en avant-première avec les préversions. Elles peuvent être moins stables."
+              it="Prova in anteprima le nuove funzioni con le versioni preliminari. Potrebbero essere meno stabili."; nl="Probeer nieuwe functies eerder uit met voorlopige versies. Deze kunnen minder stabiel zijn."
+              pl="Wypróbuj nowe funkcje wcześniej w wersjach testowych. Mogą być mniej stabilne."; pt="Experimente novos recursos mais cedo com versões de pré-lançamento. Elas podem ser menos estáveis."
+              vi="Trải nghiệm sớm các tính năng mới với bản phát hành thử. Các bản này có thể kém ổn định hơn."; tr="Ön sürümlerle yeni özellikleri erkenden deneyin. Bu sürümler daha az kararlı olabilir."
+              ru="Попробуйте новые функции раньше в предварительных версиях. Они могут работать менее стабильно."; uk="Спробуйте нові функції раніше в попередніх версіях. Вони можуть бути менш стабільними."
+              hi="प्री-रिलीज़ में नई सुविधाएँ पहले आज़माएँ। ये संस्करण कम स्थिर हो सकते हैं।"; th="ลองใช้ฟีเจอร์ใหม่ก่อนใครด้วยเวอร์ชันทดลองใช้ เวอร์ชันเหล่านี้อาจเสถียรน้อยกว่า" }
         let skip = { en="Skip this version"; zh="忽略此版本"; ja="このバージョンをスキップ"; ar="تخطي هذا الإصدار"; ko="이 버전 건너뛰기";
             zhHant="略過此版本"; es="Omitir esta versión"; fr="Ignorer cette version"; de="Diese Version überspringen"; pt="Ignorar esta versão"; it="Salta questa versione"; ru="Пропустить эту версию"; hi="यह संस्करण छोड़ें"; id="Lewati versi ini"; vi="Bỏ qua phiên bản này"; tr="Bu sürümü atla"; pl="Pomiń tę wersję"; nl="Deze versie overslaan"; th="ข้ามรุ่นนี้"; uk="Пропустити цю версію" }
         let reminders = { en="Remind me about this version"; zh="提醒此版本"; ja="このバージョンを通知"; ar="ذكّرني بهذا الإصدار"; ko="이 버전 알림";
@@ -484,7 +832,7 @@ module Strings =
             zhHant="更新失敗，可前往 GitHub 下載此版本"; es="Error al actualizar. Puedes descargar esta versión de GitHub."; fr="La mise à jour a échoué. Vous pouvez télécharger cette version sur GitHub."; de="Update fehlgeschlagen. Diese Version kann von GitHub heruntergeladen werden."; pt="Falha na atualização. Você pode baixar esta versão no GitHub."; it="Aggiornamento non riuscito. Puoi scaricare questa versione da GitHub."; ru="Не удалось обновить. Эту версию можно скачать с GitHub."; hi="अपडेट विफल रहा। यह संस्करण GitHub से डाउनलोड कर सकते हैं।"; id="Pembaruan gagal. Anda dapat mengunduh versi ini dari GitHub."; vi="Cập nhật thất bại. Bạn có thể tải phiên bản này từ GitHub."; tr="Güncelleme başarısız. Bu sürümü GitHub’dan indirebilirsiniz."; pl="Aktualizacja nie powiodła się. Możesz pobrać tę wersję z GitHub."; nl="Bijwerken mislukt. Je kunt deze versie downloaden via GitHub."; th="อัปเดตไม่สำเร็จ คุณดาวน์โหลดรุ่นนี้จาก GitHub ได้"; uk="Не вдалося оновити. Цю версію можна завантажити з GitHub." }
         let openRelease = { en="Open release page"; zh="打开版本页"; ja="リリースページを開く"; ar="فتح صفحة الإصدار"; ko="릴리스 페이지 열기";
             zhHant="開啟版本頁面"; es="Abrir página de la versión"; fr="Ouvrir la page de la version"; de="Versionsseite öffnen"; pt="Abrir página da versão"; it="Apri pagina della versione"; ru="Открыть страницу версии"; hi="संस्करण पेज खोलें"; id="Buka halaman rilis"; vi="Mở trang phát hành"; tr="Sürüm sayfasını aç"; pl="Otwórz stronę wydania"; nl="Releasepagina openen"; th="เปิดหน้ารุ่น"; uk="Відкрити сторінку випуску" }
-        let automatic = { en="Automatically check for updates"; zh="自动检查更新"; ja="更新を自動的に確認"; ar="التحقق تلقائيًا من التحديثات"; ko="자동으로 업데이트 확인";
+        let automatic = { en="Auto-check"; zh="自动检查更新"; ja="更新を自動的に確認"; ar="التحقق تلقائيًا من التحديثات"; ko="자동으로 업데이트 확인";
             zhHant="自動檢查更新"; es="Buscar actualizaciones automáticamente"; fr="Rechercher automatiquement les mises à jour"; de="Automatisch nach Updates suchen"; pt="Verificar atualizações automaticamente"; it="Cerca aggiornamenti automaticamente"; ru="Автоматически проверять обновления"; hi="अपडेट स्वतः जाँचें"; id="Periksa pembaruan secara otomatis"; vi="Tự động kiểm tra bản cập nhật"; tr="Güncellemeleri otomatik denetle"; pl="Automatycznie sprawdzaj aktualizacje"; nl="Automatisch op updates controleren"; th="ตรวจหาการอัปเดตอัตโนมัติ"; uk="Автоматично перевіряти оновлення" }
         let description = { en="Check for WindowTabs updates on GitHub daily"; zh="每天检查 WindowTabs 的 GitHub 发布页是否有新版本"; ja="GitHub の WindowTabs リリースページで新しいバージョンを毎日確認します"; ar="تحقق يوميًا من وجود إصدار جديد على صفحة إصدارات WindowTabs في GitHub"; ko="GitHub의 WindowTabs 릴리스 페이지에서 매일 새 버전을 확인합니다";
             zhHant="每天在 GitHub 檢查 WindowTabs 更新"; es="Buscar actualizaciones de WindowTabs en GitHub a diario"; fr="Rechercher chaque jour les mises à jour de WindowTabs sur GitHub"; de="Täglich auf GitHub nach WindowTabs-Updates suchen"; pt="Verificar diariamente no GitHub se há atualizações do WindowTabs"; it="Cerca ogni giorno aggiornamenti di WindowTabs su GitHub"; ru="Ежедневно проверять обновления WindowTabs на GitHub"; hi="GitHub पर रोज़ WindowTabs अपडेट जाँचें"; id="Periksa pembaruan WindowTabs di GitHub setiap hari"; vi="Kiểm tra bản cập nhật WindowTabs trên GitHub hằng ngày"; tr="GitHub’da WindowTabs güncellemelerini her gün denetle"; pl="Codziennie sprawdzaj aktualizacje WindowTabs na GitHub"; nl="Dagelijks op GitHub controleren op WindowTabs-updates"; th="ตรวจหาการอัปเดต WindowTabs บน GitHub ทุกวัน"; uk="Щодня перевіряти оновлення WindowTabs на GitHub" }
@@ -677,35 +1025,137 @@ module Strings =
                             th="ถังรีไซเคิล";
                             uk="Кошик";
                             ja="ごみ箱"; ar="سلة المحذوفات"; ko="휴지통" }
-        let setTabIcon = { Localization.literal "Set tab icon" with zh="设置标签图标"; zhHant="設定分頁圖示" } // TODO(l10n)
-        let setTaskbarIcon = { Localization.literal "Set taskbar icon" with zh="设置任务栏图标"; zhHant="設定工作列圖示" } // TODO(l10n)
-        let chooseEmoji = { Localization.literal "Choose emoji or text…" with zh="选择表情或文字…"; zhHant="選擇表情或文字…" } // TODO(l10n)
-        let searchEmoji = { Localization.literal "Search emoji" with zh="搜索表情"; zhHant="搜尋表情" } // TODO(l10n)
-        let emojiLoading = { Localization.literal "Loading emoji…" with zh="正在加载表情…"; zhHant="正在載入表情…" } // TODO(l10n)
-        let emojiUnavailable = { Localization.literal "Couldn’t load emoji. Try the Common tab." with zh="无法加载表情，请切换到「常用」。"; zhHant="無法載入表情，請切換至「常用」。" } // TODO(l10n)
-        let emojiEmpty = { Localization.literal "No matching emoji" with zh="没有匹配的表情"; zhHant="沒有符合的表情" } // TODO(l10n)
-        let emojiCategories = [| // TODO(l10n)
-            { Localization.literal "Common" with zh="常用"; zhHant="常用" }
-            { Localization.literal "Smileys & emotion" with zh="表情与情感"; zhHant="表情與情感" }
-            { Localization.literal "People & actions" with zh="人物与动作"; zhHant="人物與動作" }
-            { Localization.literal "Animals & nature" with zh="动物与自然"; zhHant="動物與自然" }
-            { Localization.literal "Food & drink" with zh="食物与饮品"; zhHant="食物與飲品" }
-            { Localization.literal "Travel & places" with zh="旅行与地点"; zhHant="旅行與地點" }
-            { Localization.literal "Activities & objects" with zh="活动与物品"; zhHant="活動與物品" }
-            { Localization.literal "Symbols & flags" with zh="符号与旗帜"; zhHant="符號與旗幟" }
+        let setTabIcon = { en="Set tab icon"; zh="设置标签图标"; zhHant="設定分頁圖示"; es="Establecer icono de pestaña"; fr="Définir l’icône de l’onglet";
+                           de="Tabsymbol festlegen"; pt="Definir ícone da aba"; it="Imposta icona della scheda"; ru="Задать значок вкладки";
+                           hi="टैब आइकन सेट करें"; id="Atur ikon tab"; vi="Đặt biểu tượng thẻ"; tr="Sekme simgesini ayarla"; pl="Ustaw ikonę karty";
+                           nl="Tabbladpictogram instellen"; th="ตั้งค่าไอคอนแท็บ"; uk="Задати піктограму вкладки"; ja="タブアイコンを設定"; ko="탭 아이콘 설정";
+                           ar="تعيين أيقونة علامة التبويب" }
+        let setTaskbarIcon = { en="Set taskbar icon"; zh="设置任务栏图标"; zhHant="設定工作列圖示"; es="Establecer icono de la barra de tareas";
+                               fr="Définir l’icône de la barre des tâches"; de="Taskleistensymbol festlegen"; pt="Definir ícone da barra de tarefas";
+                               it="Imposta icona della barra delle applicazioni"; ru="Задать значок на панели задач"; hi="टास्कबार आइकन सेट करें";
+                               id="Atur ikon bilah tugas"; vi="Đặt biểu tượng thanh tác vụ"; tr="Görev çubuğu simgesini ayarla";
+                               pl="Ustaw ikonę paska zadań"; nl="Taakbalkpictogram instellen"; th="ตั้งค่าไอคอนแถบงาน";
+                               uk="Задати піктограму панелі завдань"; ja="タスクバーのアイコンを設定"; ko="작업 표시줄 아이콘 설정"; ar="تعيين أيقونة شريط المهام" }
+        let chooseEmoji = { en="Choose emoji or text…"; zh="选择表情或文字…"; zhHant="選擇表情或文字…"; es="Elige emoji o texto…";
+                            fr="Choisissez des emojis ou des textes…"; de="Wählen Sie Emoji oder Text…"; pt="Escolha emoji ou texto…";
+                            it="Scegli emoji o testo…"; ru="Выберите эмоджи или текст…"; hi="इमोजी या पाठ चुनें…"; id="Pilih emoji atau teks…";
+                            vi="Chọn emoji hoặc văn bản…"; tr="Emoji veya metin seçin…"; pl="Wybierz emoji lub tekst…"; nl="Kies emoji of tekst…";
+                            th="เลือก emojis หรือข้อความ…"; uk="Виберіть емотики або текст…"; ja="絵文字やテキストを選択する…"; ko="이모지 또는 텍스트를 선택…";
+                            ar="اختر إموجي أو نص…" }
+        let searchEmoji = { en="Search emoji"; zh="搜索表情"; zhHant="搜尋表情"; es="La búsqueda de emojis"; fr="Recherche des emojis";
+                            de="Suche nach Emojis"; pt="Pesquisa de emojis"; it="Ricerca di emoji"; ru="Поиск эмоджи"; hi="इमोजी खोजें";
+                            id="Pencarian emoji"; vi="Tìm kiếm emoji"; tr="Emoji aramak"; pl="Szukaj emojisów"; nl="Zoek naar emojis";
+                            th="ค้นหา emojis"; uk="Пошук емотиків"; ja="絵文字検索"; ko="이모지 검색"; ar="البحث عن الايموجيز" }
+        let emojiLoading = { en="Loading emoji…"; zh="正在加载表情…"; zhHant="正在載入表情…"; es="Carga de emojis…"; fr="Chargement des emojis…";
+                             de="Lade von Emojis…"; pt="Carregamento de emojis…"; it="Caricamento di emojis…"; ru="Загрузка эмоджи…";
+                             hi="इमोजी लोड करना…"; id="Pengisian emoji…"; vi="Loading emojis…"; tr="Emoji yükleme…"; pl="Ładowanie emojisów…";
+                             nl="Emoji's laden…"; th="โหลด emojis…"; uk="Завантаження емотиків…"; ja="絵文字をロードする…"; ko="이모지 로딩…"; ar="تحميل الايموجيز…" }
+        let emojiUnavailable = { en="Couldn’t load emoji. Try the Common tab."; zh="无法加载表情，请切换到「常用」。"; zhHant="無法載入表情，請切換至「常用」。";
+                                 es="No se pudieron cargar los emojis. Prueba la pestaña Frecuentes.";
+                                 fr="Impossible de charger les emojis. Essayez l’onglet Fréquents.";
+                                 de="Emojis konnten nicht geladen werden. Versuchen Sie den Tab „Häufig“.";
+                                 pt="Não consigo carregar emojis. Tenta a primeira conta."; it="Non riesco a caricare emoji. Prova il primo conto.";
+                                 ru="Невозможно загрузить эмоджи. Попробуй первый счет."; hi="इमोजी लोड करने में असमर्थ। पहले टैब की कोशिश करो।";
+                                 id="Tidak bisa memuat emoji. Cobalah tagihan pertama."; vi="Không thể tải emoji. Hãy thử tính toán đầu tiên.";
+                                 tr="Emoji yükleyemiyorum. İlk hesabı dene."; pl="Nie mogę ładować emojisów. Spróbuj pierwszego rachunku.";
+                                 nl="Ik kan geen emoji's laden. Probeer de eerste rekening."; th="ไม่สามารถโหลด emojis ทดลองแบบแรก";
+                                 uk="Не можу завантажити емоді. Спробуйте перший рахунок."; ja="絵文字を読み込めませんでした。「よく使う項目」タブをお試しください。";
+                                 ko="에모티콘을 로드 할 수 없습니다. 첫 번째 계산을 시도해 보세요."; ar="غير قادر على تحميل إموجيز. جرب الفاتورة الأولى" }
+        let emojiEmpty = { en="No matching emoji"; zh="没有匹配的表情"; zhHant="沒有符合的表情"; es="No se encontraron emojis"; fr="Aucun emoji trouvé";
+                           de="Keine passenden Emojis"; pt="Não há emojis encontrados"; it="Nessun emoji trovato"; ru="Никаких эмоджи не найдено";
+                           hi="कोई इमोजी नहीं मिला"; id="Tidak ditemukan emoji"; vi="Không tìm thấy emojis"; tr="Emoji bulunamadı.";
+                           pl="Nie znaleziono emojisów"; nl="Geen emoji gevonden"; th="ไม่มี emojis ที่พบ"; uk="Ніяких емоджи не знайдено";
+                           ja="一致する絵文字がありません"; ko="일치하는 이모지가 없습니다"; ar="لم يتم العثور على إموجيز" }
+        let emojiCategories = [|
+            { en="Common"; zh="常用"; zhHant="常用"; es="Frecuentes"; fr="Fréquents"; de="Häufig"; pt="Comuns"; it="Comuni"; ru="Частые";
+              hi="सामान्य"; id="Umum"; vi="Phổ biến"; tr="Sık kullanılanlar"; pl="Częste"; nl="Veelgebruikt"; th="ใช้บ่อย"; uk="Часті";
+              ja="よく使う項目"; ko="자주 사용"; ar="شائعة" }
+            { en="Smileys & emotion"; zh="表情与情感"; zhHant="表情與情感"; es="Rostros sonrientes y emociones";
+              fr="Des visages souriants et des émotions"; de="Lächelnde Gesichter und Emotionen"; pt="Rostos e emoções sorridentes";
+              it="Volti e emozioni sorridenti"; ru="Улыбающие лица и эмоции"; hi="मुस्कुराने वाले चेहरे और भावनाएं";
+              id="Wajah tersenyum dan emosi"; vi="Những khuôn mặt và cảm xúc mỉm cười"; tr="Gülümseyen yüzler ve duygular";
+              pl="Uśmiech i emocje"; nl="Glimlachende gezichten en emoties"; th="ใบหน้าและอารมณ์ที่หัวเราะ";
+              uk="Усміхливі обличчя і емоції"; ja="笑顔の顔と感情"; ko="웃는 얼굴과 감정"; ar="الوجوه والعواطف المبتسمة" }
+            { en="People & actions"; zh="人物与动作"; zhHant="人物與動作"; es="Personas y acciones"; fr="Les personnes et les actions";
+              de="Menschen und Handlungen"; pt="Pessoas e acções"; it="Persone e azioni"; ru="Люди и действия"; hi="लोग और कार्य";
+              id="Orang dan tindakan"; vi="Những người và hành động"; tr="İnsanlar ve eylemler"; pl="Ludzie i działania";
+              nl="Mensen en acties"; th="คนและการกระทํา"; uk="Люди і дії"; ja="人と行動"; ko="사람 및 행동"; ar="الأشخاص والأفعال" }
+            { en="Animals & nature"; zh="动物与自然"; zhHant="動物與自然"; es="Animales y naturaleza"; fr="Les animaux et la nature";
+              de="Tiere und Natur"; pt="Animais e natureza"; it="Animali e natura"; ru="Животные и природа"; hi="जानवर और प्रकृति";
+              id="Hewan dan alam"; vi="Động vật và thiên nhiên"; tr="Hayvanlar ve doğa"; pl="Zwierzęta i natura"; nl="Dieren en natuur";
+              th="สัตว์และธรรมชาติ"; uk="Животні і природа"; ja="動物と自然"; ko="동물과 자연"; ar="الحيوانات والطبيعة" }
+            { en="Food & drink"; zh="食物与饮品"; zhHant="食物與飲品"; es="Alimentos y bebidas"; fr="Aliments et boissons";
+              de="Lebensmittel und Getränke"; pt="Alimentos e bebidas"; it="Alimenti e bevande"; ru="Еда и напитки"; hi="भोजन और पेय";
+              id="Makanan dan minuman"; vi="Thực phẩm và đồ uống"; tr="Yiyecek ve içecek"; pl="Jedzenie i napoje"; nl="Voedsel en drank";
+              th="อาหารและเครื่องดื่ม"; uk="Їжа та напої"; ja="飲食"; ko="음식과 음료"; ar="الطعام والشراب" }
+            { en="Travel & places"; zh="旅行与地点"; zhHant="旅行與地點"; es="Viajes y lugares"; fr="Voyage et lieux"; de="Reisen und Orte";
+              pt="Viagens e lugares"; it="Viaggi e luoghi"; ru="Путешествия и места"; hi="यात्रा और स्थान"; id="Perjalanan dan tempat";
+              vi="Du lịch và địa điểm"; tr="Seyahat ve yerler"; pl="Podróże i miejsca"; nl="Reizen en plaatsen";
+              th="การเดินทางและสถานที่"; uk="Подорож і місця"; ja="旅行と場所"; ko="여행 및 장소"; ar="السفر والأماكن" }
+            { en="Activities & objects"; zh="活动与物品"; zhHant="活動與物品"; es="Actividades y objetos"; fr="Activités et objets";
+              de="Aktivitäten und Objekte"; pt="Actividades e objetos"; it="Attività e oggetti"; ru="Деятельность и объекты";
+              hi="गतिविधियाँ और वस्तुएं"; id="Kegiatan dan objek"; vi="Các hoạt động và đối tượng"; tr="Faaliyetler ve nesneler";
+              pl="Działalności i obiekty"; nl="Activiteiten en voorwerpen"; th="กิจกรรมและวัตถุ"; uk="Діяльність та об'єкти"; ja="活動及び物件";
+              ko="활동 및 객체"; ar="الأنشطة والأشياء" }
+            { en="Symbols & flags"; zh="符号与旗帜"; zhHant="符號與旗幟"; es="Símbolos y banderas"; fr="Symboles et drapeaux";
+              de="Symbole und Flaggen"; pt="Símbolos e bandeiras"; it="Simboli e bandiere"; ru="Символы и флаги"; hi="प्रतीक और ध्वज";
+              id="Simbol dan bendera"; vi="Các biểu tượng và cờ"; tr="Semboller ve bayraklar"; pl="Symbole i flagi";
+              nl="Symbolen en vlaggen"; th="สัญลักษณ์และธง"; uk="Символи і прапори"; ja="シンボルと旗"; ko="상징과 깃발"; ar="الرموز والعلامات" }
         |]
-        let emojiResults = { Localization.literal "Search results" with zh="搜索结果"; zhHant="搜尋結果" } // TODO(l10n)
-        let emojiTones = [| // TODO(l10n)
-            { Localization.literal "Default skin tone" with zh="默认肤色"; zhHant="預設膚色" }
-            { Localization.literal "Light skin tone" with zh="浅色肤色"; zhHant="淺色膚色" }
-            { Localization.literal "Medium-light skin tone" with zh="中浅肤色"; zhHant="中淺膚色" }
-            { Localization.literal "Medium skin tone" with zh="中等肤色"; zhHant="中等膚色" }
-            { Localization.literal "Medium-dark skin tone" with zh="中深肤色"; zhHant="中深膚色" }
-            { Localization.literal "Dark skin tone" with zh="深色肤色"; zhHant="深色膚色" }
+        let emojiResults = { en="Search results"; zh="搜索结果"; zhHant="搜尋結果"; es="Resultados de búsqueda"; fr="Résultats de recherche";
+                             de="Suchergebnisse"; pt="Resultados da pesquisa"; it="Risultati della ricerca"; ru="Результаты поиска"; hi="खोज परिणाम";
+                             id="Hasil pencarian"; vi="Kết quả tìm kiếm"; tr="Arama sonuçları"; pl="Wyniki wyszukiwania"; nl="Zoekresultaten";
+                             th="ผลการค้นหา"; uk="Результати пошуку"; ja="検索結果"; ko="검색 결과"; ar="نتائج البحث" }
+        let emojiTones = [|
+            { en="Default skin tone"; zh="默认肤色"; zhHant="預設膚色"; es="Tono de piel predeterminado"; fr="Couleur de peau par défaut";
+              de="Standardhautton"; pt="Tom de pele padrão"; it="Tonalità della pelle predefinita"; ru="Тон кожи по умолчанию";
+              hi="त्वचा का डिफ़ॉल्ट रंग"; id="Warna kulit bawaan"; vi="Màu da mặc định"; tr="Varsayılan cilt tonu";
+              pl="Domyślny odcień skóry"; nl="Standaardhuidskleur"; th="สีผิวเริ่มต้น"; uk="Стандартний тон шкіри"; ja="デフォルトの肌の色";
+              ko="기본 피부색"; ar="لون البشرة الافتراضي" }
+            { en="Light skin tone"; zh="浅色肤色"; zhHant="淺色膚色"; es="Tono de piel claro"; fr="Peau claire"; de="Heller Hautton";
+              pt="Pele clara"; it="Carnagione chiara"; ru="Светлый тон кожи"; hi="हल्का रंग"; id="Kulit terang"; vi="Da sáng";
+              tr="Açık cilt tonu"; pl="Jasny odcień skóry"; nl="Lichte huidskleur"; th="สีผิวอ่อน"; uk="Світлий тон шкіри"; ja="明るい肌の色";
+              ko="밝은 피부색"; ar="بشرة فاتحة" }
+            { en="Medium-light skin tone"; zh="中浅肤色"; zhHant="中淺膚色"; es="Tono de piel medio claro"; fr="Peau moyennement claire";
+              de="Mittelheller Hautton"; pt="Pele média clara"; it="Carnagione medio-chiara"; ru="Средне-светлый тон кожи";
+              hi="मध्यम हल्का रंग"; id="Kulit agak terang"; vi="Da hơi sáng"; tr="Orta açık cilt tonu"; pl="Średnio jasny odcień skóry";
+              nl="Lichtgetinte huidskleur"; th="สีผิวค่อนข้างอ่อน"; uk="Помірно світлий тон шкіри"; ja="やや明るい肌の色"; ko="약간 밝은 피부색";
+              ar="بشرة متوسطة فاتحة" }
+            { en="Medium skin tone"; zh="中等肤色"; zhHant="中等膚色"; es="Tono de piel medio"; fr="Peau intermédiaire"; de="Mittlerer Hautton";
+              pt="Pele média"; it="Carnagione media"; ru="Средний тон кожи"; hi="मध्यम रंग"; id="Warna kulit sedang"; vi="Da trung bình";
+              tr="Orta cilt tonu"; pl="Średni odcień skóry"; nl="Getinte huidskleur"; th="สีผิวปานกลาง"; uk="Середній тон шкіри";
+              ja="中間の肌の色"; ko="중간 피부색"; ar="بشرة متوسطة" }
+            { en="Medium-dark skin tone"; zh="中深肤色"; zhHant="中深膚色"; es="Tono de piel medio oscuro"; fr="Peau moyennement foncée";
+              de="Mitteldunkler Hautton"; pt="Pele média escura"; it="Carnagione medio-scura"; ru="Средне-тёмный тон кожи";
+              hi="मध्यम गहरा रंग"; id="Kulit agak gelap"; vi="Da hơi sẫm"; tr="Orta koyu cilt tonu"; pl="Średnio ciemny odcień skóry";
+              nl="Donkergetinte huidskleur"; th="สีผิวค่อนข้างเข้ม"; uk="Помірно темний тон шкіри"; ja="やや濃い肌の色"; ko="약간 어두운 피부색";
+              ar="بشرة متوسطة داكنة" }
+            { en="Dark skin tone"; zh="深色肤色"; zhHant="深色膚色"; es="Tono de piel oscuro"; fr="Peau foncée"; de="Dunkler Hautton";
+              pt="Pele escura"; it="Carnagione scura"; ru="Тёмный тон кожи"; hi="गहरा रंग"; id="Kulit gelap"; vi="Da sẫm";
+              tr="Koyu cilt tonu"; pl="Ciemny odcień skóry"; nl="Donkere huidskleur"; th="สีผิวเข้ม"; uk="Темний тон шкіри"; ja="濃い肌の色";
+              ko="어두운 피부색"; ar="بشرة داكنة" }
         |]
-        let systemEmojiHint = { Localization.literal "Press Win + . to choose a Windows emoji." with zh="按 Win + .（句号）选择系统表情。"; zhHant="按 Win + .（句點）選擇系統表情。" } // TODO(l10n)
-        let customIconInput = { Localization.literal "Paste an emoji or type text" with zh="粘贴表情或输入文字"; zhHant="貼上表情或輸入文字" } // TODO(l10n)
-        let noIconChoices = { Localization.literal "No icons available" with zh="暂无图标"; zhHant="暫無圖示" } // TODO(l10n)
+        let systemEmojiHint = { en="Press Win + . to choose a Windows emoji."; zh="按 Win + .（句号）选择系统表情。"; zhHant="按 Win + .（句點）選擇系統表情。";
+                                es="Seleccione un emoji en Windows (Win + .)"; fr="Sélectionnez un emoji dans Windows (Win + .)";
+                                de="Wählen Sie ein Emoji in Windows aus (Win + .)"; pt="Selecionar um emoji no Windows (Win + .)";
+                                it="Selezionare un emoji in Windows (Win + .)"; ru="Выберите эмоджи в Windows (Win + .)";
+                                hi="विंडोज में एक इमोजी का चयन करें (Win + .)"; id="Pilih emoji di Windows (Win + .)";
+                                vi="Chọn emoji trong Windows (Win + .)"; tr="Windows'ta bir emoji seç (Win + .)";
+                                pl="Wybierz emoji w systemie Windows (Win + .)"; nl="Selecteer een emoji in Windows (Win + .)";
+                                th="เลือก emojis ใน Windows (Win + .)"; uk="Виберіть емоджі в Windows (Win + .)"; ja="Windows で絵文字を選択する (Win + .)";
+                                ko="윈도우에서 이모지 를 선택 (Win + .)"; ar="إختيار إموجي في Windows (Win + .)" }
+        let customIconInput = { en="Paste an emoji or type text"; zh="粘贴表情或输入文字"; zhHant="貼上表情或輸入文字"; es="Pegar un emoji o escribir texto";
+                                fr="Coller un emojis ou saisir du texte"; de="Kleben Sie ein Emoji ein oder geben Sie Text ein";
+                                pt="Colar um emoji ou inserir texto"; it="Collare un emoji o inserire il testo"; ru="Уклеить эмоджи или ввести текст";
+                                hi="एक इमोजी पेस्ट करें या पाठ दर्ज करें"; id="Tempel emoji atau masukkan teks"; vi="Lắp emoji hoặc nhập văn bản";
+                                tr="Bir emoji yapıştır veya metin gir"; pl="Wklej emojis lub wprowadź tekst"; nl="Een emoji plakken of tekst invoeren";
+                                th="แผ่น emoji หรือใส่ข้อความ"; uk="Вставте емоджі або введіть текст"; ja="絵文字を貼ったりテキストを入力する"; ko="이모지 부착하거나 텍스트 입력";
+                                ar="إلصاق الرمز أو إدخال النص" }
+        let noIconChoices = { en="No icons available"; zh="暂无图标"; zhHant="暫無圖示"; es="No se encontraron iconos"; fr="Aucune icône trouvée";
+                              de="Keine Ikonen gefunden"; pt="Nenhum ícone encontrado"; it="Nessuna icona trovata"; ru="Никаких икон не найдено";
+                              hi="कोई आइकन नहीं मिला"; id="Tidak ditemukan ikon"; vi="Không có biểu tượng được tìm thấy"; tr="Hiçbir simge bulunamadı.";
+                              pl="Nie znaleziono żadnych ikon"; nl="Geen iconen gevonden."; th="ไม่พบไอคอน"; uk="Ніяких ікон не знайдено";
+                              ja="アイコンが見つかりませんでした"; ko="아이콘은 발견되지 않았습니다."; ar="لا يوجد أي رموز" }
         let iconStar = { en="Star"; zh="星标"; zhHant="星形";
                          es="Estrella";
                          fr="Étoile";
@@ -2175,22 +2625,22 @@ module Strings =
                       th="ปิด";
                       uk="Закрити";
                       ja="閉じる"; ar="إغلاق"; ko="닫기" }
-        let closeOthers = { en="Close other tabs"; zh="关闭其他标签"; zhHant="關閉其他分頁"; // TODO(l10n)
-                            es="Cerrar las demás";
-                            fr="Fermer les autres";
-                            de="Andere schließen";
-                            pt="Fechar as outras";
-                            it="Chiudi le altre";
-                            ru="Закрыть остальные";
-                            hi="अन्य बंद करें";
-                            id="Tutup yang lain";
+        let closeOthers = { en="Close other tabs"; zh="关闭其他标签"; zhHant="關閉其他分頁";
+                            es="Cerrar otras pestañas";
+                            fr="Fermer les autres onglets";
+                            de="Andere Tabs schließen";
+                            pt="Fechar outras abas";
+                            it="Chiudi le altre schede";
+                            ru="Закрыть другие вкладки";
+                            hi="अन्य टैब बंद करें";
+                            id="Tutup tab lain";
                             vi="Đóng các thẻ khác";
-                            tr="Diğerlerini kapat";
-                            pl="Zamknij pozostałe";
-                            nl="Overige sluiten";
+                            tr="Diğer sekmeleri kapat";
+                            pl="Zamknij pozostałe karty";
+                            nl="Andere tabbladen sluiten";
                             th="ปิดแท็บอื่น";
-                            uk="Закрити решту";
-                            ja="他を閉じる"; ar="إغلاق علامات التبويب الأخرى"; ko="다른 탭 닫기" }
+                            uk="Закрити інші вкладки";
+                            ja="他のタブを閉じる"; ar="إغلاق علامات التبويب الأخرى"; ko="다른 탭 닫기" }
         let closeToRight = { en="Close tabs to the right"; zh="关闭右侧标签"; zhHant="關閉右側分頁";
                              es="Cerrar las pestañas de la derecha";
                              fr="Fermer les onglets à droite";
@@ -2239,22 +2689,22 @@ module Strings =
                                th=sprintf "ปิดแท็บทั้งหมดของ %s" exe;
                                uk=sprintf "Закрити всі вкладки програми «%s»" exe;
                                ja=sprintf "「%s」のタブをすべて閉じる" exe; ar=sprintf "إغلاق جميع علامات تبويب «%s»" exe; ko=sprintf "‘%s’ 탭 모두 닫기" exe }
-        let closeAll = { en="Close all tabs"; zh="关闭全部标签"; zhHant="關閉所有分頁"; // TODO(l10n)
-                         es="Cerrar todas";
-                         fr="Tout fermer";
-                         de="Alle schließen";
-                         pt="Fechar todas";
-                         it="Chiudi tutte";
-                         ru="Закрыть все";
-                         hi="सभी बंद करें";
-                         id="Tutup semua";
-                         vi="Đóng tất cả";
-                         tr="Tümünü kapat";
-                         pl="Zamknij wszystkie";
-                         nl="Alles sluiten";
-                         th="ปิดทั้งหมด";
-                         uk="Закрити всі";
-                         ja="すべて閉じる"; ar="إغلاق الكل"; ko="모두 닫기" }
+        let closeAll = { en="Close all tabs"; zh="关闭全部标签"; zhHant="關閉所有分頁";
+                         es="Cerrar todas las pestañas";
+                         fr="Fermer tous les onglets";
+                         de="Alle Tabs schließen";
+                         pt="Fechar todas as abas";
+                         it="Chiudi tutte le schede";
+                         ru="Закрыть все вкладки";
+                         hi="सभी टैब बंद करें";
+                         id="Tutup semua tab";
+                         vi="Đóng tất cả thẻ";
+                         tr="Tüm sekmeleri kapat";
+                         pl="Zamknij wszystkie karty";
+                         nl="Alle tabbladen sluiten";
+                         th="ปิดแท็บทั้งหมด";
+                         uk="Закрити всі вкладки";
+                         ja="すべてのタブを閉じる"; ar="إغلاق كل علامات التبويب"; ko="모든 탭 닫기" }
         let settings = { en="Settings…"; zh="设置…"; zhHant="設定…";
                          es="Configuración…";
                          fr="Paramètres…";
@@ -3058,23 +3508,22 @@ module Strings =
                                         th="ใช้ท่าทางเมาส์";
                                         uk="Використовувати жести миші";
                                         ja="ジェスチャーを使う"; ar="استخدام الإيماءات"; ko="제스처 사용" }
-                              // TODO(l10n): include configured keyboard triggers.
                               description={ en="Draw with the right mouse button or press a configured key to run an action."; zh="按住鼠标右键画手势，或使用自定义快捷键来触发动作。"; zhHant="按住滑鼠右鍵畫手勢，或使用自訂快速鍵來觸發動作。";
-                                            es="Mantén pulsado el botón derecho del ratón y arrastra para ejecutar un comando o enviar un atajo de teclado.";
-                                            fr="Maintenez le bouton droit de la souris enfoncé et faites glisser le pointeur pour exécuter une commande ou envoyer un raccourci clavier.";
-                                            de="Halten Sie beim Ziehen die rechte Maustaste gedrückt, um einen Befehl auszuführen oder eine Tastenkombination zu senden.";
-                                            pt="Mantenha o botão direito do mouse pressionado e arraste para executar um comando ou enviar um atalho de teclado.";
-                                            it="Tieni premuto il pulsante destro del mouse e trascina per eseguire un comando o inviare una scorciatoia da tastiera.";
-                                            ru="Удерживайте правую кнопку мыши и перетащите курсор, чтобы выполнить команду или отправить сочетание клавиш.";
-                                            hi="कमांड चलाने या शॉर्टकट भेजने के लिए दायाँ बटन दबाए रखें और खींचें।";
-                                            id="Tahan tombol kanan dan seret untuk menjalankan perintah atau mengirim pintasan.";
-                                            vi="Giữ nút chuột phải và kéo để chạy lệnh hoặc gửi phím tắt.";
-                                            tr="Bir komut çalıştırmak veya kısayol göndermek için sağ düğmeyi basılı tutup sürükleyin.";
-                                            pl="Przytrzymaj prawy przycisk myszy i przeciągnij, aby wykonać polecenie lub wysłać skrót.";
-                                            nl="Houd de rechtermuisknop ingedrukt en sleep om een opdracht uit te voeren of een toetscombinatie te versturen.";
-                                            th="กดปุ่มขวาค้างไว้แล้วลากเพื่อเรียกใช้คำสั่งหรือส่งปุ่มลัด";
-                                            uk="Утримуйте праву кнопку миші та перетягніть курсор, щоб виконати команду або надіслати сполучення клавіш.";
-                                            ja="右ボタンを押したままドラッグして、コマンドを実行したりショートカットを送ったりします。"; ar="اضغط مع الاستمرار على الزر الأيمن واسحب لتشغيل أمر أو إرسال اختصار."; ko="오른쪽 버튼을 누른 채 끌어 명령을 실행하거나 단축키를 보냅니다." }
+                                            es="Dibujar con el botón derecho del ratón o presionar una tecla configurada para ejecutar una acción.";
+                                            fr="Dessinez avec le bouton droit de la souris ou appuyez sur une touche configurée pour exécuter une action.";
+                                            de="Zeichnen Sie mit der rechten Mausknopf oder drücken Sie eine konfigurierte Taste, um eine Aktion auszuführen.";
+                                            pt="Desenhe com o botão direito do mouse ou pressione uma tecla configurada para executar uma ação.";
+                                            it="Disegnare con il pulsante destro del mouse o premere un tasto configurato per eseguire un'azione.";
+                                            ru="Нажмите правой кнопкой мыши или нажмите на настроенный кнопку для выполнения действия.";
+                                            hi="सही माउस बटन से ड्राइव करें या किसी एक्शन को चलाने के लिए कॉन्फ़िगर की गई कुंजी दबाएं।";
+                                            id="Tarik dengan tombol mouse kanan atau tekan tombol yang dikonfigurasi untuk menjalankan tindakan.";
+                                            vi="Chụp bằng nút chuột phải hoặc nhấn một phím được cấu hình để thực hiện một hành động.";
+                                            tr="Sağ fare düğmesi ile çizin veya bir eylem yürütmek için yapılandırılmış bir tuşa basın.";
+                                            pl="Przyciskaj prawym przyciskiem myszy lub naciśnij ustawiony klucz, aby wykonać działanie.";
+                                            nl="Trek met de rechtermuisknop of druk op een geconfigureerde sleutel om een actie uit te voeren.";
+                                            th="ดึงด้วยปุ่มหนูขวา หรือกดปุ่มที่ตั้งค่า เพื่อทําการกระทํา";
+                                            uk="Націсніть правим кнопкою миши або натисніть налаштований кнопку для виконання дії.";
+                                            ja="右マウスのボタンを押して図を描くか設定したキーを押してアクションを実行する."; ar="ارسم باستخدام زر الماوس اليمنى أو اضغط على مفتاح محدد لتشغيل إجراء."; ko="오른쪽 마우스 버튼을 사용하여 그리거나 구성된 키를 누르면 동작을 실행합니다." }
                               keywords={ en="mouse gestures stroke drag right click right-drag"; zh="鼠标手势 划动 右键 拖动"; zhHant="滑鼠手勢 滑動 右鍵 拖曳";
                                          es="gestos ratón trazo arrastrar clic derecho";
                                          fr="gestes souris tracé glisser clic droit";
@@ -3139,26 +3588,154 @@ module Strings =
                                        th="คำแนะนำ ทูลทิป ท่าทางเมาส์ การตอบสนอง tooltip";
                                        uk="підказка жест миші відгук tooltip";
                                        ja="ツールチップ マウスジェスチャー"; ar="تلميح إيماءة الماوس"; ko="도구 설명 힌트 마우스 제스처" } }
-        // TODO(l10n)
-        let gestureTrail = { caption={ (Localization.literal "Show trail while drawing") with zh="划动时显示轨迹"; ja="描いている間軌跡を表示"; ar="إظهار المسار أثناء الرسم"; ko="그리는 동안 궤적 표시" }
-                             description={ (Localization.literal "Draws the stroke line on screen while holding the right button.") with zh="按住右键划动手势时在屏幕上绘制轨迹线。"; ja="右ボタンを押して描いている間、画面上に軌跡の線を表示します。"; ar="يرسم خط المسار على الشاشة أثناء الضغط على الزر الأيمن."; ko="오른쪽 버튼을 누르고 그리는 동안 화면에 궤적 선을 표시합니다." }
-                             keywords={ (Localization.literal "mouse gesture trail line path stroke") with zh="鼠标手势 轨迹 线条 路径 划动"; ja="マウスジェスチャー 軌跡 線 ストローク"; ar="إيماءة الماوس مسار خط"; ko="마우스 제스처 궤적 선 경로" } }
-        // TODO(l10n)
-        let screenEdge = { caption={ (Localization.literal "Screen edge") with zh="屏幕边缘"; ja="画面端"; ar="حافة الشاشة"; ko="화면 가장자리" }
-                           description={ (Localization.literal "Scroll or middle-click at an outer screen edge to run an action.") with zh="在屏幕外侧边缘滚动滚轮或点击中键，触发指定动作。"; ja="画面の外側の端でスクロールまたは中クリックして動作を実行します。"; ar="مرّر العجلة أو انقر بالزر الأوسط عند الحافة الخارجية للشاشة لتنفيذ إجراء."; ko="화면 바깥쪽 가장자리에서 스크롤하거나 가운데 버튼을 클릭하여 동작을 실행합니다." }
-                           keywords={ (Localization.literal "mouse gesture edge wheel middle click border volume") with zh="鼠标手势 屏幕边缘 滚轮 中键 点击 音量"; ja="マウスジェスチャー 画面端 ホイール 中クリック 音量"; ar="إيماءة الماوس حافة الشاشة تمرير الزر الأوسط"; ko="마우스 제스처 화면 가장자리 휠 가운데 클릭 볼륨" } }
-        // TODO(l10n)
-        let hotCorners = { caption={ (Localization.literal "Screen corners") with zh="屏幕四角触发"; ja="画面コーナーのトリガー"; ar="زوايا الشاشة"; ko="화면 모서리 트리거" }
-                           description={ (Localization.literal "Rest the pointer in an outer corner of the screen to run an action.") with zh="将鼠标移到屏幕外侧四个角落并短暂停留，触发指定动作。"; ja="画面の外側の四隅にポインターを少し置くと動作を実行します。"; ar="أبقِ المؤشر في إحدى الزوايا الخارجية للشاشة لتشغيل إجراء."; ko="화면 바깥쪽 네 모서리에 포인터를 잠시 두면 동작을 실행합니다." }
-                           keywords={ (Localization.literal "mouse gesture hot corner trigger") with zh="鼠标手势 屏幕四角 触发角 角落"; ja="マウスジェスチャー ホットコーナー 四隅"; ar="إيماءة الماوس زوايا الشاشة"; ko="마우스 제스처 핫 코너 모서리" } }
-        // TODO(l10n)
-        let freehandSimilarity = { caption={ (Localization.literal "Freehand gesture similarity threshold (%)") with zh="手绘手势相似度门槛（%）" }
-                                   description={ (Localization.literal "The closest gesture must reach this similarity to trigger.") with zh="得分最高的手势达到这个相似度才会触发。" }
-                                   keywords={ (Localization.literal "mouse gesture shape match threshold sensitivity") with zh="鼠标 手势 自定义 形状 匹配 门槛 阈值 灵敏度" } }
-        // TODO(l10n)
-        let hotCornerDelay = { caption={ (Localization.literal "Corner trigger delay (ms)") with zh="四角触发延迟（毫秒）"; ja="コーナー反応遅延 (ミリ秒)"; ar="تأخير تفعيل الزاوية (مللي ثانية)"; ko="모서리 트리거 지연(ms)" }
-                               description={ (Localization.literal "How long the pointer stays in a corner before the action runs.") with zh="鼠标停留在屏幕角落多久后触发动作，防止误触。"; ja="誤作動を防ぐため、角にポインターを置いてから実行するまでの時間。"; ar="مدة بقاء المؤشر في الزاوية قبل تنفيذ الإجراء."; ko="오작동을 막기 위해 모서리에 머문 뒤 동작을 실행할 시간입니다." }
-                               keywords={ (Localization.literal "hot corner delay dwell timeout ms") with zh="触发角 延迟 停留 毫秒"; ja="コーナー 遅延 待機 ミリ秒"; ar="زاوية تأخير مهلة"; ko="모서리 지연 시간 밀리초" } }
+        let gestureTrail = { caption={ en="Show trail while drawing"; zh="划动时显示轨迹"; ja="描いている間軌跡を表示"; ar="إظهار المسار أثناء الرسم"; ko="그리는 동안 궤적 표시";
+                                       zhHant="划動時顯示軌跡"; es="Muestre la ruta del ratón mientras se dibuja"; fr="Afficher le chemin de la souris pendant le dessin";
+                                       de="Zeigen Sie den Mausweg beim Zeichnen"; pt="Mostre o caminho do mouse durante o desenho";
+                                       it="Mostra il percorso del mouse mentre disegni"; ru="Показывать путь мыши во время рисования";
+                                       hi="ड्राइंग करते समय माउस पथ दिखाएं"; id="Tampilkan jalur mouse saat menggambar"; vi="Hiển thị con đường chuột khi vẽ";
+                                       tr="Resim yaparken fare yolu göster"; pl="Pokaż ścieżkę myszy podczas rysunku"; nl="Toon het muispad tijdens het tekenen";
+                                       th="แสดงเส้นทางหนูขณะวาด"; uk="Покажіть маршрут миші під час малюнку" }
+                             description={ en="Draws the stroke line on screen while holding the right button."; zh="按住右键划动手势时在屏幕上绘制轨迹线。";
+                                           ja="右ボタンを押して描いている間、画面上に軌跡の線を表示します。"; ar="يرسم خط المسار على الشاشة أثناء الضغط على الزر الأيمن.";
+                                           ko="오른쪽 버튼을 누르고 그리는 동안 화면에 궤적 선을 표시합니다."; zhHant="按住右鍵划動手勢時在螢幕上繪製軌跡線。";
+                                           es="Muestre la ruta del ratón mientras se presiona el botón derecho del ratón.";
+                                           fr="Affichez le chemin de la souris en appuyant sur le bouton droit.";
+                                           de="Anzeigen Sie den Mausweg, während Sie den rechten Mausknopf drücken.";
+                                           pt="Mostre o caminho do mouse enquanto estiver pressionado o botão direito do mouse.";
+                                           it="Mostra il percorso del mouse mentre si premono il pulsante destro del mouse.";
+                                           ru="Покажите маршрут мыши, пока нажимается правильная кнопка мыши."; hi="सही माउस बटन दबाए जाने के दौरान माउस पथ दिखाएं।";
+                                           id="Tampilkan jalur mouse saat tombol mouse kanan ditekan."; vi="Chỉ ra con đường chuột trong khi nhấn nút chuột phải.";
+                                           tr="Sağ fare düğmesine basıldığında fare yolu göster.";
+                                           pl="Wyświetlać ścieżkę myszy podczas naciśnięcia prawego przycisku myszy.";
+                                           nl="Toon het muispad terwijl de rechtermuisknop wordt gedrukt."; th="แสดงเส้นทางหนูขณะที่ดันปุ่มหนูขวา";
+                                           uk="Покажіть маршрут миши, поки націснуте правий кнопку миши." }
+                             keywords={ en="mouse gesture trail line path stroke"; zh="鼠标手势 轨迹 线条 路径 划动"; ja="マウスジェスチャー 軌跡 線 ストローク"; ar="إيماءة الماوس مسار خط";
+                                        ko="마우스 제스처 궤적 선 경로"; zhHant="滑鼠手勢 軌跡 線條 路徑 划動"; es="Gesto Muestre la ruta del ratón mientras se dibuja";
+                                        fr="Geste Afficher le chemin de la souris pendant le dessin"; de="Geste Zeigen Sie den Mausweg beim Zeichnen";
+                                        pt="Gesto Mostre o caminho do mouse durante o desenho"; it="Gesto Mostra il percorso del mouse mentre disegni";
+                                        ru="Жест Показывать путь мыши во время рисования"; hi="जेस्चर ड्राइंग करते समय माउस पथ दिखाएं";
+                                        id="Gestur Tampilkan jalur mouse saat menggambar"; vi="Cử chỉ Hiển thị con đường chuột khi vẽ";
+                                        tr="Hareket Resim yaparken fare yolu göster"; pl="Gest Pokaż ścieżkę myszy podczas rysunku";
+                                        nl="Gebaar Toon het muispad tijdens het tekenen"; th="ท่าทาง แสดงเส้นทางหนูขณะวาด";
+                                        uk="Жест Покажіть маршрут миші під час малюнку" } }
+        let screenEdge = { caption={ en="Screen edge"; zh="屏幕边缘"; ja="画面端"; ar="حافة الشاشة"; ko="화면 가장자리"; zhHant="螢幕邊緣"; es="Borde de la pantalla";
+                                     fr="Bord de l’écran"; de="Bildschirmrand"; pt="Borda da tela"; it="Bordo dello schermo"; ru="Край экрана";
+                                     hi="स्क्रीन का किनारा"; id="Tepi layar"; vi="Cạnh màn hình"; tr="Ekran kenarı"; pl="Krawędź ekranu"; nl="Schermrand";
+                                     th="ขอบหน้าจอ"; uk="Край екрана" }
+                           description={ en="Scroll or middle-click at an outer screen edge to run an action."; zh="在屏幕外侧边缘滚动滚轮或点击中键，触发指定动作。";
+                                         ja="画面の外側の端でスクロールまたは中クリックして動作を実行します。"; ar="مرّر العجلة أو انقر بالزر الأوسط عند الحافة الخارجية للشاشة لتنفيذ إجراء.";
+                                         ko="화면 바깥쪽 가장자리에서 스크롤하거나 가운데 버튼을 클릭하여 동작을 실행합니다."; zhHant="在螢幕外側邊緣滾動滾輪或點選中鍵，觸發指定動作。";
+                                         es="Utilice la rueda del ratón o el botón del ratón medio en el borde de la pantalla para realizar una acción.";
+                                         fr="Utilisez la roue de la souris ou le bouton du milieu de l'écran pour effectuer une action.";
+                                         de="Verwenden Sie das Mausrad oder den mittleren Mausknopf am Rand des Bildschirms, um eine Aktion auszuführen.";
+                                         pt="Use a roda do mouse ou o botão do mouse médio na borda da tela para executar uma ação.";
+                                         it="Utilizzare la ruota del mouse o il pulsante medio del mouse sul bordo dello schermo per eseguire un'azione.";
+                                         ru="Используйте колесо мыши или среднюю кнопку мыши на краю экрана для выполнения действия.";
+                                         hi="किसी क्रिया को करने के लिए स्क्रीन के किनारे स्थित माउस व्हील या मध्य माउस बटन का प्रयोग करें।";
+                                         id="Gunakan roda mouse atau tombol mouse tengah di tepi layar untuk melakukan tindakan.";
+                                         vi="Sử dụng bánh xe chuột hoặc nút chuột giữa ở cạnh màn hình để thực hiện một hành động.";
+                                         tr="Bir eylem yapmak için ekran kenarındaki fare tekerleği veya orta fare düğmesini kullanın.";
+                                         pl="Wykorzystaj koło myszy lub środkowy przycisk myszy na krawędzi ekranu do wykonania działania.";
+                                         nl="Gebruik het muiswiel of de middenmuisknop aan de rand van het scherm om een actie uit te voeren.";
+                                         th="ใช้ล้อหนูหรือปุ่มหนูกลางที่ขอบหน้าจอ เพื่อทําการ";
+                                         uk="Використовуйте колесо миши або кнопку середньої миши на краю екрану для виконання дії." }
+                           keywords={ en="mouse gesture edge wheel middle click border volume"; zh="鼠标手势 屏幕边缘 滚轮 中键 点击 音量"; ja="マウスジェスチャー 画面端 ホイール 中クリック 音量";
+                                      ar="إيماءة الماوس حافة الشاشة تمرير الزر الأوسط"; ko="마우스 제스처 화면 가장자리 휠 가운데 클릭 볼륨"; zhHant="滑鼠手勢 螢幕邊緣 滾輪 中鍵 點選 音量";
+                                      es="Gesto Borde de la pantalla Clic central Rueda del ratón"; fr="Geste Bord de l’écran Clic du milieu Roue de souris";
+                                      de="Geste Bildschirmrand Mittelklick Mausrad"; pt="Gesto Borda da tela Clique do meio Rodas de ratos";
+                                      it="Gesto Bordo dello schermo Clic centrale Ruota del topo"; ru="Жест Край экрана Щелчок средней кнопкой Колесо мыши";
+                                      hi="जेस्चर स्क्रीन का किनारा मध्य क्लिक माउस व्हील"; id="Gestur Tepi layar Klik tengah Roda tikus";
+                                      vi="Cử chỉ Cạnh màn hình Nhấp chuột giữa Xe chuột"; tr="Hareket Ekran kenarı Orta tıklama Fare tekeri";
+                                      pl="Gest Krawędź ekranu Kliknięcie środkowym przyciskiem Koło myszy"; nl="Gebaar Schermrand Middelklik Muiswiel";
+                                      th="ท่าทาง ขอบหน้าจอ คลิกปุ่มกลาง รถล้อหนู"; uk="Жест Край екрана Клацання середньою кнопкою Колесо для мишей" } }
+        let hotCorners = { caption={ en="Screen corners"; zh="屏幕四角触发"; ja="画面コーナーのトリガー"; ar="زوايا الشاشة"; ko="화면 모서리 트리거"; zhHant="螢幕四角觸發";
+                                     es="Esquinas de la pantalla"; fr="Coins de l’écran"; de="Bildschirmecken"; pt="Cantos da tela"; it="Angoli dello schermo";
+                                     ru="Углы экрана"; hi="स्क्रीन के कोने"; id="Sudut layar"; vi="Góc màn hình"; tr="Ekran köşeleri"; pl="Rogi ekranu";
+                                     nl="Schermhoeken"; th="มุมหน้าจอ"; uk="Кути екрана" }
+                           description={ en="Rest the pointer in an outer corner of the screen to run an action."; zh="将鼠标移到屏幕外侧四个角落并短暂停留，触发指定动作。";
+                                         ja="画面の外側の四隅にポインターを少し置くと動作を実行します。"; ar="أبقِ المؤشر في إحدى الزوايا الخارجية للشاشة لتشغيل إجراء.";
+                                         ko="화면 바깥쪽 네 모서리에 포인터를 잠시 두면 동작을 실행합니다."; zhHant="將滑鼠移到螢幕外側四個角落並短暫停留，觸發指定動作。";
+                                         es="Mantenga el puntero del ratón en una esquina de la pantalla para realizar una acción.";
+                                         fr="Gardez le pointeur de souris dans un coin de l'écran pour effectuer une action.";
+                                         de="Halten Sie den Mauspointer in einer Ecke des Bildschirms, um eine Aktion durchzuführen.";
+                                         pt="Mantenha o ponteiro do rato num canto da tela para executar uma ação.";
+                                         it="Tenere il puntatore del mouse in un angolo dello schermo per eseguire un'azione.";
+                                         ru="Держите указатель мыши в углу экрана для выполнения действия.";
+                                         hi="एक क्रिया करने के लिए माउस पॉइंटर को स्क्रीन के एक कोने में रखें।";
+                                         id="Simpan penunjuk mouse di sudut layar untuk melakukan tindakan.";
+                                         vi="Giữ điểm chuột ở một góc màn hình để thực hiện một hành động.";
+                                         tr="Bir eylem yapmak için fare işaretçisini ekranın bir köşesinde tutun.";
+                                         pl="Utrzymaj wskaźnik myszy w kącie ekranu, aby wykonać działanie.";
+                                         nl="Houd de muispointer in een hoek van het scherm om een actie uit te voeren.";
+                                         th="ดึงตัวชี้ป้ายหนูไว้ในมุมของจอ เพื่อทําการ"; uk="Зберігайте показник миши в кутку екрану для виконання дії." }
+                           keywords={ en="mouse gesture hot corner trigger"; zh="鼠标手势 屏幕四角 触发角 角落"; ja="マウスジェスチャー ホットコーナー 四隅"; ar="إيماءة الماوس زوايا الشاشة";
+                                      ko="마우스 제스처 핫 코너 모서리"; zhHant="滑鼠手勢 螢幕四角 觸發角 角落"; es="Gesto Esquina activa"; fr="Geste Coin actif"; de="Geste Aktive Ecke";
+                                      pt="Gesto Canto ativo"; it="Gesto Angolo attivo"; ru="Жест Активный угол"; hi="जेस्चर सक्रिय कोना"; id="Gestur Sudut aktif";
+                                      vi="Cử chỉ Góc kích hoạt"; tr="Hareket Etkin köşe"; pl="Gest Aktywny róg"; nl="Gebaar Actieve hoek"; th="ท่าทาง มุมด่วน";
+                                      uk="Жест Активний кут" } }
+        let freehandSimilarity = { caption={ en="Freehand gesture similarity threshold (%)"; zh="手绘手势相似度门槛（%）"; zhHant="手繪手勢相似度門檻（%）";
+                                             es="La similitud mínima entre los gestos (%)"; fr="La similitude minimale entre les gestes (%)";
+                                             de="Mindeste Ähnlichkeit zwischen den Gesten (%)"; pt="Minima semelhança entre os gestos (%)";
+                                             it="Minima somiglianza tra i gesti (%)"; ru="Минимальное сходство между жестами (%)";
+                                             hi="इशाराओं के बीच न्यूनतम समानता (%)"; id="Kemiripan minimal antara gerakan (%)";
+                                             vi="Sự tương đồng tối thiểu giữa các cử chỉ (%)"; tr="İşaretler arasındaki en az benzerlik (%)";
+                                             pl="Minimalne podobieństwo pomiędzy gestami (%)"; nl="Minimale gelijkenis tussen gebaren (%)";
+                                             th="ความคล้ายกันอย่างน้อยระหว่างการแสดงออก (%)"; uk="Мінімальна схожість жестів (%)"; ja="動作間の最小の類似性 (%)";
+                                             ko="동작들 사이의 최소 유사성 (%)"; ar="الحد الأدنى من التشابه بين الإشارات (%)" }
+                                   description={ en="The closest gesture must reach this similarity to trigger."; zh="得分最高的手势达到这个相似度才会触发。"; zhHant="得分最高的手勢達到這個相似度才會觸發。";
+                                                 es="El gesto más similar debe alcanzar este puntaje para ejecutar la acción.";
+                                                 fr="Le geste le plus similaire doit atteindre ce score pour exécuter l'action.";
+                                                 de="Die ähnlichste Geste muss diese Punktzahl erreichen, um die Aktion auszuführen.";
+                                                 pt="O gesto mais semelhante deve atingir esta pontuação para executar a ação.";
+                                                 it="Il gesto più simile deve raggiungere questo punteggio per eseguire l'azione.";
+                                                 ru="Наиболее похожий жест должен достичь этого показателя для выполнения действия.";
+                                                 hi="कार्रवाई चलाने के लिए सबसे समान इशारा इस स्कोर तक पहुंचना चाहिए।";
+                                                 id="Gerak yang paling mirip harus mencapai skor ini untuk menjalankan aksi.";
+                                                 vi="Hành động tương tự nhất phải đạt được điểm này để chạy hành động.";
+                                                 tr="Etkinliği başlatmak için en benzer hareket bu noktaya ulaşmalıdır.";
+                                                 pl="Najbardziej podobny gest musi osiągnąć ten wynik, aby uruchomić akcję.";
+                                                 nl="Het meest vergelijkbare gebaar moet deze score bereiken om de actie uit te voeren.";
+                                                 th="การแสดงออกที่คล้ายกันที่สุดต้องถึงจุดนี้ เพื่อที่จะดําเนินการ";
+                                                 uk="Найподібніший жест повинен досягати цього значення, щоб запустити акцію.";
+                                                 ja="動作を実行するために 最も類似したジェスチャーは このスコアに達する必要があります"; ko="가장 비슷한 동작은 이 점수를 얻어야 합니다.";
+                                                 ar="يجب أن تصل الإيماءة الأكثر تشابهًا إلى هذه النقطة لإجراء الإجراء." }
+                                   keywords={ en="mouse gesture shape match threshold sensitivity"; zh="鼠标 手势 自定义 形状 匹配 门槛 阈值 灵敏度"; zhHant="滑鼠 手勢 自定義 形狀 匹配 門檻 閾值 靈敏度";
+                                              es="Gesto Gesto a mano alzada Sensibilidad"; fr="Geste Geste à main levée La sensibilité";
+                                              de="Geste Freihandgeste Empfindlichkeit"; pt="Gesto Gesto à mão livre Sensibilidade";
+                                              it="Gesto Gesto a mano libera Sensibilità"; ru="Жест Произвольный жест Чувствительность";
+                                              hi="जेस्चर मुक्तहस्त जेस्चर संवेदनशीलता"; id="Gestur Gestur bebas Sensitivitas"; vi="Cử chỉ Cử chỉ vẽ tự do Nhẫn cảm";
+                                              tr="Hareket Serbest hareket Duyarlılık"; pl="Gest Gest odręczny Czujnostwo"; nl="Gebaar Vrij getekend gebaar Gevoeligheid";
+                                              th="ท่าทาง ท่าทางวาดอิสระ ความรู้สึก"; uk="Жест Довільний жест Чувствительность"; ja="ジェスチャー フリーハンドジェスチャー 敏感性";
+                                              ko="제스처 자유형 제스처 감수성"; ar="الإيماءة إيماءة حرة الحساسية" } }
+        let hotCornerDelay = { caption={ en="Corner trigger delay (ms)"; zh="四角触发延迟（毫秒）"; ja="コーナー反応遅延 (ミリ秒)"; ar="تأخير تفعيل الزاوية (مللي ثانية)";
+                                         ko="모서리 트리거 지연(ms)"; zhHant="四角觸發延遲（毫秒）"; es="Retraso en la activación de las esquinas (ms)";
+                                         fr="Retard d'activation des coins (ms)"; de="Verzögerung der Aktivierung von Ecken (ms)";
+                                         pt="Atraso na ativação do canto (ms)"; it="Ritardo di attivazione dell'angolo (ms)"; ru="Задержка активации угла (ms)";
+                                         hi="कोण सक्रियण देरी (ms)"; id="Penundaan aktivasi sudut (ms)"; vi="Trễ kích hoạt góc (ms)";
+                                         tr="Köşe aktivasyonu gecikmesi (ms)"; pl="Opóźnienie aktywacji kąta (ms)";
+                                         nl="Vertraging van het activeren van hoeken (ms)"; th="ความช้าในการเปิดมุม (ms)"; uk="Запізнення активації куту (ms)" }
+                               description={ en="How long the pointer stays in a corner before the action runs."; zh="鼠标停留在屏幕角落多久后触发动作，防止误触。";
+                                             ja="誤作動を防ぐため、角にポインターを置いてから実行するまでの時間。"; ar="مدة بقاء المؤشر في الزاوية قبل تنفيذ الإجراء.";
+                                             ko="오작동을 막기 위해 모서리에 머문 뒤 동작을 실행할 시간입니다."; zhHant="滑鼠停留在螢幕角落多久後觸發動作，防止誤觸。";
+                                             es="¿Cuánto tiempo permanece el puntero en la esquina antes de que comience la acción?";
+                                             fr="Combien de temps le pointeur reste dans le coin avant le début de l'action.";
+                                             de="Wie lange bleibt der Zeiger in der Ecke, bevor die Aktion beginnt?";
+                                             pt="Quanto tempo o ponteiro permanece na esquina antes da ação começar.";
+                                             it="Quanto tempo il puntatore rimane nell'angolo prima dell'inizio dell'azione.";
+                                             ru="Как долго указатель остается в углу перед началом действия.";
+                                             hi="कार्रवाई शुरू होने से पहले सूचक कोन में कितना समय रहता है।";
+                                             id="Berapa lama penunjuk tinggal di sudut sebelum aksi dimulai."; vi="Chỉ số ở góc trước khi hành động bắt đầu.";
+                                             tr="Etkinlik başlamadan önce işaretçi köşede ne kadar kalacak.";
+                                             pl="Jak długo wskaźnik pozostaje w rogu przed rozpoczęciem akcji.";
+                                             nl="Hoe lang blijft de wijzer in de hoek voordat de actie begint.";
+                                             th="ตัวชี้วายจะอยู่มุมนานแค่ไหน ก่อนการดําเนินการจะเริ่ม"; uk="Як довго показник залишається в кутку перед початком дії." }
+                               keywords={ en="hot corner delay dwell timeout ms"; zh="触发角 延迟 停留 毫秒"; ja="コーナー 遅延 待機 ミリ秒"; ar="زاوية تأخير مهلة"; ko="모서리 지연 시간 밀리초";
+                                          zhHant="觸發角 延遲 停留 毫秒"; es="Gesto Retraso en la activación de las esquinas"; fr="Geste Retard d'activation des coins";
+                                          de="Geste Verzögerung der Aktivierung von Ecken"; pt="Gesto Atraso na ativação do canto";
+                                          it="Gesto Ritardo di attivazione dell'angolo"; ru="Жест Задержка активации угла"; hi="जेस्चर कोण सक्रियण देरी";
+                                          id="Gestur Penundaan aktivasi sudut"; vi="Cử chỉ Trễ kích hoạt góc"; tr="Hareket Köşe aktivasyonu gecikmesi";
+                                          pl="Gest Opóźnienie aktywacji kąta"; nl="Gebaar Vertraging van het activeren van hoeken"; th="ท่าทาง ความช้าในการเปิดมุม";
+                                          uk="Жест Запізнення активації куту" } }
         let pauseInFullScreen = { caption={ en="Pause while a full-screen app runs"; zh="全屏应用运行时暂停"; zhHant="使用全螢幕應用程式時暫停";
                                             es="Pausar mientras una aplicación esté a pantalla completa";
                                             fr="Suspendre lorsqu’une application est en plein écran";
@@ -3207,18 +3784,78 @@ module Strings =
                                              th="เต็มหน้าจอ ห้ามรบกวน fullscreen";
                                              uk="повний екран не турбувати fullscreen";
                                              ja="フルスクリーン 応答不可"; ar="ملء الشاشة عدم الإزعاج"; ko="전체 화면 방해 금지 게임" } }
-        // TODO(l10n)
-        let keepStrip = { (Localization.literal "Thin strip") with zh="保留细条"; zhHant="保留細條" }
-        let hideFully = { (Localization.literal "Hidden") with zh="完全隐藏"; zhHant="完全隱藏" }
-        let followAutoHide = { (Localization.literal "Default") with zh="默认"; zhHant="預設" }
+        let keepStrip = { en="Thin strip"; zh="保留细条"; zhHant="保留細條"; es="Franja fina"; fr="Bande fine"; de="Schmaler Streifen"; pt="Faixa fina";
+                          it="Striscia sottile"; ru="Узкая полоска"; hi="पतली पट्टी"; id="Garis tipis"; vi="Dải mỏng"; tr="İnce şerit";
+                          pl="Wąski pasek"; nl="Smalle strook"; th="แถบบาง"; uk="Вузька смужка"; ja="細いバー"; ko="얇은 막대"; ar="شريط رفيع" }
+        let hideFully = { en="Hidden"; zh="完全隐藏"; zhHant="完全隱藏"; es="Ocultar por completo"; fr="Masquer complètement"; de="Ganz ausblenden";
+                          pt="Ocultar totalmente"; it="Nascondi del tutto"; ru="Полностью скрыть"; hi="पूरी तरह छिपाएँ"; id="Sembunyikan sepenuhnya";
+                          vi="Ẩn hoàn toàn"; tr="Tamamen gizle"; pl="Ukryj całkowicie"; nl="Volledig verbergen"; th="ซ่อนทั้งหมด";
+                          uk="Повністю приховати"; ja="完全に隠す"; ko="완전히 숨기기"; ar="إخفاء بالكامل" }
+        let followAutoHide = { en="Default"; zh="默认"; zhHant="預設"; es="Predeterminado"; fr="Par défaut"; de="Standard"; pt="Padrão"; it="Predefinito";
+                               ru="По умолчанию"; hi="डिफ़ॉल्ट"; id="Bawaan"; vi="Mặc định"; tr="Varsayılan"; pl="Domyślne"; nl="Standaard";
+                               th="ค่าเริ่มต้น"; uk="Типово"; ja="既定"; ko="기본값"; ar="افتراضي" }
         let autoHideStyle =
-            { caption={ (Localization.literal "Hide style") with zh="隐藏方式"; zhHant="隱藏方式" }
-              description={ (Localization.literal "Move a window or drag in a tab. With multiple windows, hover over a title bar.") with zh="移动窗口或拖入标签可显示。仅多窗口完全隐藏时支持悬停标题栏。"; zhHant="移動視窗或拖入分頁即可顯示。僅多視窗完全隱藏時支援懸停標題列。" }
-              keywords={ (Localization.literal "auto-hide tabs hover") with zh="自动隐藏标签 悬停"; zhHant="自動隱藏分頁 懸停" } }
+            { caption={ en="Hide style"; zh="隐藏方式"; zhHant="隱藏方式"; es="Estilo de ocultación"; fr="Mode de masquage"; de="Art des Ausblendens";
+                        pt="Estilo de ocultação"; it="Modalità di occultamento"; ru="Способ скрытия"; hi="छिपाने का तरीका";
+                        id="Cara menyembunyikan"; vi="Kiểu ẩn"; tr="Gizleme biçimi"; pl="Sposób ukrywania"; nl="Verbergstijl"; th="รูปแบบการซ่อน";
+                        uk="Спосіб приховування"; ja="非表示にする方法"; ko="숨김 방식"; ar="طريقة الإخفاء" }
+              description={ en="Move a window or drag in a tab. With multiple windows, hover over a title bar."; zh="移动窗口或拖入标签可显示。仅多窗口完全隐藏时支持悬停标题栏。";
+                            zhHant="移動視窗或拖入分頁即可顯示。僅多視窗完全隱藏時支援懸停標題列。";
+                            es="Mueve una ventana o arrastra una pestaña en ella. Si hay varias ventanas, mueva el puntero del ratón sobre la barra de título.";
+                            fr="Déplacez une fenêtre ou faites glisser un onglet dessus. S'il y a plusieurs fenêtres, déplacez le pointeur de la souris sur la barre de titre.";
+                            de="Bewegen Sie ein Fenster oder ziehen Sie einen Tab hin. Wenn mehrere Fenster vorhanden sind, bewegen Sie den Mauszeiger über die Titelleiste.";
+                            pt="Mova uma janela ou arrasta uma guia nela. Se houver várias janelas, mova o ponteiro do mouse sobre a barra de título.";
+                            it="Spostare una finestra o trascinare una scheda. Se ci sono diverse finestre, spostare il puntatore del mouse sulla barra del titolo.";
+                            ru="Переместить окно или перетащить кнопку в него. Если есть несколько окон, переместите указатель мыши над панелью заголовка.";
+                            hi="एक विंडो को स्थानांतरित करें या इसमें एक टैब खींचें। यदि कई खिड़कियां हैं, तो शीर्षक पट्टी पर माउस पॉइंटर को स्थानांतरित करें।";
+                            id="Pindahkan jendela atau seret tab ke dalamnya. Jika ada beberapa jendela, gerakkan penunjuk mouse di atas bar judul.";
+                            vi="Di chuyển một cửa sổ hoặc kéo một tab vào đó. Nếu có một số cửa sổ, di chuyển chỉ dẫn chuột qua thanh tiêu đề.";
+                            tr="Bir pencereyi hareket ettirin ya da bir sekmeyi içine sürükleyin. Eğer birkaç pencere varsa, fare işaretçisini başlık çubuğunun üzerine hareket ettirin.";
+                            pl="Przenieś okno albo wciągnij w niego tabę. Jeśli istnieje kilka okien, przesunąć wskaźnik myszy nad paskiem tytułowym.";
+                            nl="Verplaats een venster of sleep een tabblad erin. Als er meerdere vensters zijn, verplaats de muispointer over de titelbalk.";
+                            th="ขยับหน้าต่าง หรือดึงแท็บเข้าไป ถ้ามีหลายหน้าต่าง ย้ายตัวชี้ป้ายหนูไปบนตารางหัวข้อ";
+                            uk="Перенести вікно або перетягнути кнопку в нього. Якщо є кілька вікон, перемістіть показник миши над панелью заголовків.";
+                            ja="ウィンドウを動かすか タブを引っ張る 複数のウィンドウがある場合は,タイトルバーの上にマウスのポインタを移動します."; ko="창을 이동하거나 탭을 끌어오세요. 창이 여러 개면 제목 표시줄에 마우스를 올리세요.";
+                            ar="تحريك نافذة أو سحب علامة التبويب فيها. إذا كان هناك العديد من النوافذ ، قم بنقل مؤشر الفأر فوق شريط العنوان." }
+              keywords={ en="auto-hide tabs hover"; zh="自动隐藏标签 悬停"; zhHant="自動隱藏分頁 懸停"; es="Estilo de ocultación Esconderse automáticamente";
+                         fr="Mode de masquage Dissimulation automatique"; de="Art des Ausblendens Automatisches Verstecken";
+                         pt="Estilo de ocultação Escondimento automático"; it="Modalità di occultamento Nascosto automatico";
+                         ru="Способ скрытия Автоматическое скрытие"; hi="छिपाने का तरीका स्वचालित छिपाना";
+                         id="Cara menyembunyikan Tersembunyi otomatis"; vi="Kiểu ẩn Cất giấu tự động"; tr="Gizleme biçimi Otomatik saklama";
+                         pl="Sposób ukrywania Automatyczne ukrywanie"; nl="Verbergstijl Automatisch verbergen";
+                         th="รูปแบบการซ่อน การซ่อนตัวอัตโนมัติ"; uk="Спосіб приховування Автоматична прихованість"; ja="非表示にする方法 自動隠蔽";
+                         ko="숨김 방식 자동 숨기기"; ar="طريقة الإخفاء الاختباء الآلي" } }
         let hideSingleTab =
-            { caption={ (Localization.literal "Single-window hide style") with zh="单窗口隐藏方式"; zhHant="單一視窗隱藏方式" }
-              description={ (Localization.literal "Defaults to your auto-hide settings.") with zh="默认沿用自动隐藏设置。"; zhHant="預設沿用自動隱藏設定。" }
-              keywords={ (Localization.literal "single tab auto-hide") with zh="单窗口 单个标签 跟随自动隐藏"; zhHant="單一視窗 單一分頁 跟隨自動隱藏" } }
+            { caption={ en="Single-window hide style"; zh="单窗口隐藏方式"; zhHant="單一視窗隱藏方式"; es="Escondir la barra de pestañas para una sola ventana";
+                        fr="Masquer la barre des onglets pour une seule fenêtre"; de="Verbergen Sie die Registerleiste für ein einzelnes Fenster";
+                        pt="Esconda a barra de fichas para uma única janela"; it="Nascondere la barra delle schede per una singola finestra";
+                        ru="Скрыть панель отметки для одного окна"; hi="एकल विंडो के लिए टैब बार छिपाएं";
+                        id="Sembunyikan tab bar untuk satu jendela"; vi="Cụm thanh tab cho một cửa sổ duy nhất";
+                        tr="Sekme çubuğunu tek bir pencere için gizle"; pl="Ukryj pasek tab dla jednego okna";
+                        nl="Verberg de tabbladbalk voor één venster"; th="ปิดตารางแท็บไว้เพื่อหน้าต่างเดียว";
+                        uk="Сховати панель закладки для одного вікна"; ja="タブバーを単一のウィンドウに隠す"; ko="단 하나의 창으로 탭 바를 숨기십시오";
+                        ar="إخفاء شريط علامات التبويب لنفذة واحدة" }
+              description={ en="Defaults to your auto-hide settings."; zh="默认沿用自动隐藏设置。"; zhHant="預設沿用自動隱藏設定。";
+                            es="Utilice la configuración de ocultación automática por defecto.";
+                            fr="Utiliser par défaut les paramètres de masquage automatique.";
+                            de="Standardmäßig gelten die Einstellungen für das automatische Ausblenden.";
+                            pt="Use as configurações de ocultação automática por padrão.";
+                            it="Utilizzare le impostazioni di nascondiglio automatiche di default.";
+                            ru="Используйте автоматические настройки скрытия по умолчанию.";
+                            hi="डिफ़ॉल्ट रूप से स्वचालित छिपाने सेटिंग्स का उपयोग करें।"; id="Gunakan pengaturan tersembunyi otomatis secara default.";
+                            vi="Sử dụng cài đặt ẩn tự động theo mặc định."; tr="Öntanımlı olarak otomatik saklama ayarlarını kullanın.";
+                            pl="Wykorzystaj automatyczne ustawienia ukrywania."; nl="Gebruik de automatische verborgen instellingen standaard.";
+                            th="ใช้การตั้งค่าซ่อนอัตโนมัติตามปกติ"; uk="Використовуйте автоматичні налаштування приховання за замовчуванням.";
+                            ja="デフォルトとして自動隠し設定を使用します."; ko="자동 숨기기 설정을 기본으로 사용하세요."; ar="استخدم إعدادات الاختباء التلقائيّة بشكل افتراضي" }
+              keywords={ en="single tab auto-hide"; zh="单窗口 单个标签 跟随自动隐藏"; zhHant="單一視窗 單一分頁 跟隨自動隱藏";
+                         es="Escondir la barra de pestañas para una sola ventana"; fr="Masquer la barre des onglets pour une seule fenêtre";
+                         de="Verbergen Sie die Registerleiste für ein einzelnes Fenster"; pt="Esconda a barra de fichas para uma única janela";
+                         it="Nascondere la barra delle schede per una singola finestra"; ru="Скрыть панель отметки для одного окна";
+                         hi="एकल विंडो के लिए टैब बार छिपाएं"; id="Sembunyikan tab bar untuk satu jendela";
+                         vi="Cụm thanh tab cho một cửa sổ duy nhất"; tr="Sekme çubuğunu tek bir pencere için gizle";
+                         pl="Ukryj pasek tab dla jednego okna"; nl="Verberg de tabbladbalk voor één venster"; th="ปิดตารางแท็บไว้เพื่อหน้าต่างเดียว";
+                         uk="Сховати панель закладки для одного вікна"; ja="タブバーを単一のウィンドウに隠す"; ko="단 하나의 창으로 탭 바를 숨기십시오";
+                         ar="إخفاء شريط علامات التبويب لنفذة واحدة" } }
         let autoHide = { caption={ en="Auto-hide tabs"; zh="自动隐藏标签"; zhHant="自動隱藏分頁";
                                    es="Ocultar pestañas automáticamente";
                                    fr="Masquer automatiquement les onglets";
@@ -3235,22 +3872,22 @@ module Strings =
                                    th="ซ่อนแท็บอัตโนมัติ";
                                    uk="Автоматично ховати вкладки";
                                    ja="タブを自動的に隠す"; ar="إخفاء علامات التبويب تلقائيًا"; ko="탭 자동 숨기기" }
-                         description={ en="Choose when to hide the tab bar."; zh="选择何时隐藏标签栏。"; zhHant="選擇何時隱藏分頁列。"; // TODO(l10n)
-                                       es="Muestra una barra fina hasta que pases el puntero por encima.";
-                                       fr="Affiche une barre fine tant que le pointeur ne la survole pas.";
-                                       de="Zeigt einen schmalen Streifen, bis der Mauszeiger darüber liegt.";
-                                       pt="Mostra uma faixa fina até que você passe o ponteiro sobre ela.";
-                                       it="Mostra una barra sottile finché non ci passi sopra con il puntatore.";
-                                       ru="Показывает тонкую полоску, пока вы не наведёте на неё курсор.";
-                                       hi="माउस ले जाने तक केवल एक पतली पट्टी दिखाता है।";
-                                       id="Menampilkan bilah tipis hingga kursor diarahkan ke atasnya.";
-                                       vi="Chỉ hiển thị một dải mỏng cho đến khi di chuột qua.";
-                                       tr="Üzerine gelinene kadar ince bir şerit gösterir.";
-                                       pl="Pokazuje cienki pasek do momentu najechania kursorem.";
-                                       nl="Toont een smalle strook totdat u de muisaanwijzer erboven houdt.";
-                                       th="แสดงแถบบางๆ จนกว่าจะวางเมาส์เหนือแถบ";
-                                       uk="Показує тонку смужку, доки ви не наведете на неї курсор.";
-                                       ja="細いバーだけ表示し、ホバーで展開します。"; ar="يبقى شريط رفيع فقط حتى تمرّر المؤشر فوقه."; ko="마우스를 올리기 전까지 얇은 띠만 표시합니다." }
+                         description={ en="Choose when to hide the tab bar."; zh="选择何时隐藏标签栏。"; zhHant="選擇何時隱藏分頁列。";
+                                       es="Escoge cuándo esconder la barra de pestañas.";
+                                       fr="Choisissez quand cacher la barre des onglets.";
+                                       de="Wählen Sie, wann Sie die Tab-Bar verstecken.";
+                                       pt="Escolha quando esconder a barra de fichas.";
+                                       it="Scegli quando nascondere la barra delle schede.";
+                                       ru="Выберите, когда спрятать планку.";
+                                       hi="टैब बार को कब छिपाना है, चुनें।";
+                                       id="Pilih kapan untuk menyembunyikan tab bar.";
+                                       vi="Chọn khi nào để giấu thanh tab.";
+                                       tr="Tab çubuğunu ne zaman gizleyeceğini seç.";
+                                       pl="Wybierz, kiedy ukryć tab bar.";
+                                       nl="Kies wanneer je de tabbladbalk moet verbergen.";
+                                       th="เลือกเวลาที่จะซ่อนแท็บบาร์";
+                                       uk="Виберіть, коли приховати квиток.";
+                                       ja="タブのバーを いつ隠すか選んでください."; ar="اختر متى تخفي شريط التبويب"; ko="탭 바를 숨기는 시간을 선택하세요." }
                          keywords={ en="collapse"; zh="收起"; zhHant="收起";
                                     es="contraer ocultar plegar collapse";
                                     fr="réduire masquer replier collapse";
@@ -5408,17 +6045,44 @@ module Strings =
                                       th="ความโปร่งใส โปร่งใส โปร่งแสง อัลฟา";
                                       uk="прозорість прозорий напівпрозорий альфа";
                                       ja="透明度 透明 半透明"; ar="شفافية شفاف"; ko="투명도 투명 반투명" } }
-        // TODO(l10n)
         let activeTabIndicator =
-            { caption={ Localization.literal "Active tab indicator" with zh="激活标签指示器"; zhHant="作用中分頁指示器" }
-              description={ Localization.literal "Choose how to highlight the active tab." with zh="选择当前标签的高亮方式。"; zhHant="選擇目前分頁的醒目提示方式。" }
-              keywords={ Localization.literal "selected tab highlight" with zh="当前标签 高亮"; zhHant="目前分頁 醒目提示" } }
+            { caption={ en="Active tab indicator"; zh="激活标签指示器"; zhHant="作用中分頁指示器"; es="Indicador de pestaña activa";
+                        fr="Indicateur de l’onglet actif"; de="Markierung des aktiven Tabs"; pt="Indicador da aba ativa";
+                        it="Indicatore della scheda attiva"; ru="Индикатор активной вкладки"; hi="सक्रिय टैब का संकेतक"; id="Indikator tab aktif";
+                        vi="Chỉ báo thẻ hiện hoạt"; tr="Etkin sekme göstergesi"; pl="Wskaźnik aktywnej karty"; nl="Markering van actief tabblad";
+                        th="ตัวบ่งชี้แท็บที่ใช้งาน"; uk="Індикатор активної вкладки"; ja="アクティブなタブの印"; ko="활성 탭 표시기";
+                        ar="مؤشر علامة التبويب النشطة" }
+              description={ en="Choose how to highlight the active tab."; zh="选择当前标签的高亮方式。"; zhHant="選擇目前分頁的醒目提示方式。";
+                            es="Elige cómo resaltar la pestaña activa."; fr="Choisissez comment mettre en évidence l'onglet actif.";
+                            de="Wählen Sie aus, wie Sie die aktive Registerkarte hervorheben."; pt="Escolha como destacar a guia ativa.";
+                            it="Scegliere come evidenziare la scheda attiva."; ru="Выберите, как подчеркнуть активную вкладку.";
+                            hi="सक्रिय टैब को हाइलाइट करने का तरीका चुनें।"; id="Pilih cara menyoroti tab aktif.";
+                            vi="Chọn cách làm nổi bật tab hoạt động."; tr="Aktif sekmeyi nasıl vurgulayacağınızı seçin.";
+                            pl="Wybierz sposób podkreślenia karty aktywnej."; nl="Kies hoe de actieve tabblad te markeren is.";
+                            th="เลือกวิธีการอุดเด่นแท็บที่ทํางาน"; uk="Виберіть, як виділити активну вкладку."; ja="アクティブタブをハイライトする方法を選択します.";
+                            ko="활성 탭을 강조하는 방법을 선택하십시오."; ar="اختر كيفية تسليط الضوء على علامة التبويب النشطة." }
+              keywords={ en="selected tab highlight"; zh="当前标签 高亮"; zhHant="目前分頁 醒目提示"; es="Indicador de pestaña activa";
+                         fr="Indicateur de l’onglet actif"; de="Markierung des aktiven Tabs"; pt="Indicador da aba ativa";
+                         it="Indicatore della scheda attiva"; ru="Индикатор активной вкладки"; hi="सक्रिय टैब का संकेतक"; id="Indikator tab aktif";
+                         vi="Chỉ báo thẻ hiện hoạt"; tr="Etkin sekme göstergesi"; pl="Wskaźnik aktywnej karty"; nl="Markering van actief tabblad";
+                         th="ตัวบ่งชี้แท็บที่ใช้งาน"; uk="Індикатор активної вкладки"; ja="アクティブなタブの印"; ko="활성 탭 표시기";
+                         ar="مؤشر علامة التبويب النشطة" } }
         let indicatorStyles = [
-            { Localization.literal "Long bar" with zh="长条"; zhHant="長條" }
-            { Localization.literal "Short bar" with zh="短条"; zhHant="短條" }
-            { Localization.literal "Side bar" with zh="侧边条"; zhHant="側邊條" }
-            { Localization.literal "Outline" with zh="描边"; zhHant="外框" }
-            { Localization.literal "Off" with zh="关闭"; zhHant="關閉" } ]
+            { en="Long bar"; zh="长条"; zhHant="長條"; es="Barra larga"; fr="Barre longue"; de="Langer Balken"; pt="Barra longa";
+              it="Barra lunga"; ru="Длинная полоса"; hi="लंबी पट्टी"; id="Bilah panjang"; vi="Thanh dài"; tr="Uzun çubuk";
+              pl="Długi pasek"; nl="Lange balk"; th="แถบยาว"; uk="Довга смуга"; ja="長いバー"; ko="긴 막대"; ar="شريط طويل" }
+            { en="Short bar"; zh="短条"; zhHant="短條"; es="Barra corta"; fr="Barre courte"; de="Kurzer Balken"; pt="Barra curta";
+              it="Barra corta"; ru="Короткая полоса"; hi="छोटी पट्टी"; id="Bilah pendek"; vi="Thanh ngắn"; tr="Kısa çubuk";
+              pl="Krótki pasek"; nl="Korte balk"; th="แถบสั้น"; uk="Коротка смуга"; ja="短いバー"; ko="짧은 막대"; ar="شريط قصير" }
+            { en="Side bar"; zh="侧边条"; zhHant="側邊條"; es="Barra lateral"; fr="Barre latérale"; de="Seitlicher Balken";
+              pt="Barra lateral"; it="Barra laterale"; ru="Боковая полоса"; hi="किनारे की पट्टी"; id="Bilah samping"; vi="Thanh bên";
+              tr="Yan çubuk"; pl="Pasek z boku"; nl="Zijbalk"; th="แถบด้านข้าง"; uk="Бічна смуга"; ja="側面のバー"; ko="측면 막대";
+              ar="شريط جانبي" }
+            { en="Outline"; zh="描边"; zhHant="外框"; es="Contorno"; fr="Contour"; de="Umrandung"; pt="Contorno"; it="Contorno"; ru="Рамка";
+              hi="रूपरेखा"; id="Garis tepi"; vi="Đường viền"; tr="Çerçeve"; pl="Obramowanie"; nl="Omlijning"; th="เส้นขอบ"; uk="Рамка";
+              ja="輪郭"; ko="윤곽선"; ar="إطار" }
+            { en="Off"; zh="关闭"; zhHant="關閉"; es="Desactivado"; fr="Désactivé"; de="Aus"; pt="Desativado"; it="Disattivato"; ru="Выкл.";
+              hi="बंद"; id="Nonaktif"; vi="Tắt"; tr="Kapalı"; pl="Wyłączone"; nl="Uit"; th="ปิด"; uk="Вимк."; ja="オフ"; ko="끔"; ar="إيقاف" } ]
         let tabTextBold = { caption={ en="Bold tab text"; zh="标签文字加粗"; zhHant="分頁文字使用粗體";
                                       es="Texto de las pestañas en negrita";
                                       fr="Texte des onglets en gras";
@@ -7740,11 +8404,31 @@ module Strings =
     /// Commands run by name, from the palette or the command line, that no setting names already.
     module Commands =
         let switchGroupWindows =
-            { caption={ (Localization.literal "Switch windows in this group") with zh="切换组内窗口"; zhHant="切換群組內視窗" } // TODO(l10n)
-              description={ (Localization.literal "Choose a window from this tab group.") with zh="从当前标签组中选择要切换到的窗口。"; zhHant="從目前的分頁群組中選擇要切換到的視窗。" }
+            { caption={ en="Switch windows in this group"; zh="切换组内窗口"; zhHant="切換群組內視窗"; es="Cambiar entre las ventanas de este grupo";
+                        fr="Commutation entre les fenêtres de ce groupe"; de="Wechsel zwischen Fenstern in dieser Gruppe";
+                        pt="Intercâmbio entre janelas neste grupo"; it="Cambiare tra le finestre di questo gruppo";
+                        ru="Перейти между окнами в этой группе"; hi="इस समूह में विंडो के बीच स्विच करें";
+                        id="Pergeseran antara jendela dalam kelompok ini"; vi="Thay đổi giữa các cửa sổ trong nhóm này";
+                        tr="Bu gruptaki pencereler arasında geçiş"; pl="Przełącz między oknami w tej grupie";
+                        nl="Schakelen tussen vensters in deze groep"; th="เปลี่ยนระหว่างหน้าต่างในกลุ่มนี้"; uk="Перейти між вікнами в цій групі";
+                        ja="このグループ内のウィンドウ間の切り替え"; ko="이 그룹의 창들 사이에서 전환"; ar="التبديل بين النوافذ في هذه المجموعة" }
+              description={ en="Choose a window from this tab group."; zh="从当前标签组中选择要切换到的窗口。"; zhHant="從目前的分頁群組中選擇要切換到的視窗。";
+                            es="Elija una ventana de este grupo de pestañas."; fr="Choisissez une fenêtre dans ce groupe d'onglets.";
+                            de="Wählen Sie ein Fenster aus dieser Tab-Gruppe aus."; pt="Escolha uma janela deste grupo de guia.";
+                            it="Scegli una finestra da questo gruppo di schede."; ru="Выберите окно из этой группы вкладки.";
+                            hi="इस टैब समूह से एक विंडो चुनें।"; id="Pilih jendela dari grup tab ini."; vi="Chọn một cửa sổ từ nhóm tab này.";
+                            tr="Bu sekme grubundan bir pencere seçin."; pl="Wybierz okno z tej grupy tab.";
+                            nl="Kies een venster uit deze tabbladgroep."; th="เลือกหน้าต่างจากกลุ่มแท็บนี้"; uk="Виберіть вікно з цієї групи вкладки.";
+                            ja="このタブグループからウィンドウを選択してください."; ko="이 탭 그룹에서 창을 선택하십시오."; ar="اختر نافذة من مجموعة علامات التبويب هذه" }
               keywords=none }
         let switchToTab number =
-            { caption={ (Localization.literal $"Switch to tab {number}") with zh= $"切换到第 {number} 个标签页"; zhHant= $"切換到第 {number} 個分頁" } // TODO(l10n)
+            { caption={ en= $"Switch to tab {number}"; zh= $"切换到第 {number} 个标签页"; zhHant= $"切換到第 {number} 個分頁"; es= $"Ir a la pestaña {number}";
+                        fr= $"Passer à l’onglet {number}"; de= $"Wechseln zu Tab {number}"; pt= $"Ir para a aba {number}";
+                        it= $"Passa alla scheda {number}"; ru= $"Перейти на вкладку {number}"; hi= $"इस टैब पर जाएँ {number}";
+                        id= $"Beralih ke tab {number}"; vi= $"Chuyển đến thẻ {number}"; tr= $"Sekmeye geç {number}";
+                        pl= $"Przejdź do karty {number}"; nl= $"Naar tabblad {number}"; th= $"ไปที่แท็บ {number}";
+                        uk= $"Перейти до вкладки {number}"; ja= $"タブに切り替え {number}"; ko= $"탭으로 전환 {number}";
+                        ar= $"التبديل إلى علامة التبويب {number}" }
               description=none; keywords=none }
         let private splitWords = { en="split view pane"; zh="分屏 窗格"; zhHant="分割檢視 窗格";
                                    es="vista dividida panel";
@@ -9427,57 +10111,214 @@ module Strings =
                                           th="สแกนใหม่ รีเฟรช โหลดใหม่";
                                           uk="повторити пошук оновити перезавантажити";
                                           ja="更新 再読み込み"; ar="تحديث إعادة تحميل"; ko="새로 고침 다시 로드" } }
-        // TODO(l10n)
-        let minimizeWindow = { caption={ (Localization.literal "Minimize window") with zh="最小化窗口"; ja="ウィンドウを最小化"; ar="تصغير النافذة"; ko="창 최소화" }
-                               description={ (Localization.literal "Minimizes the window in front.") with zh="最小化当前窗口。"; ja="前面のウィンドウを最小化します。"; ar="يصغّر النافذة الأمامية."; ko="현재 창을 최소화합니다." }
-                               keywords={ (Localization.literal "window hide minimize") with zh="窗口 最小化 隐藏"; ja="ウィンドウ 最小化"; ar="نافذة تصغير"; ko="창 최소화 숨기기" } }
-        // TODO(l10n)
-        let toggleMaximizeWindow = { caption={ (Localization.literal "Maximize or restore window") with zh="最大化或还原窗口"; ja="ウィンドウを最大化／元に戻す"; ar="تكبير النافذة أو استعادتها"; ko="창 최대화 또는 복원" }
-                                     description={ (Localization.literal "Maximizes the window in front, or restores it if already maximized.") with zh="最大化当前窗口；如果已最大化则还原。"; ja="前面のウィンドウを最大化します。既に最大化されている場合は元に戻します。"; ar="يكبّر النافذة الأمامية أو يستعيدها إن كانت مكبّرة."; ko="현재 창을 최대화하거나 이미 최대화된 경우 원래 크기로 되돌립니다." }
-                                     keywords={ (Localization.literal "window maximize restore zoom") with zh="窗口 最大化 还原 恢复"; ja="ウィンドウ 最大化 元に戻す"; ar="نافذة تكبير استعادة"; ko="창 최대화 복원" } }
-        // TODO(l10n)
-        let snapWindowLeft = { caption={ (Localization.literal "Snap window to left half") with zh="贴靠窗口到左半屏幕"; ja="ウィンドウを左半分に配置"; ar="محاذاة النافذة إلى النصف الأيسر"; ko="창을 왼쪽 절반에 맞추기" }
-                               description={ (Localization.literal "Places the window in front on the left half of its screen.") with zh="将当前窗口放到所在屏幕的左半边。"; ja="前面のウィンドウを画面の左半分に配置します。"; ar="يضع النافذة الأمامية في النصف الأيسر من شاشتها."; ko="현재 창을 화면의 왼쪽 절반에 배치합니다." }
-                               keywords={ (Localization.literal "window snap left half tile") with zh="窗口 左半屏 左半屏幕 贴靠 分屏"; ja="ウィンドウ 左半分 スナップ 配置"; ar="نافذة يسار نصف محاذاة"; ko="창 왼쪽 절반 스냅 배치" } }
-        // TODO(l10n)
-        let snapWindowRight = { caption={ (Localization.literal "Snap window to right half") with zh="贴靠窗口到右半屏幕"; ja="ウィンドウを右半分に配置"; ar="محاذاة النافذة إلى النصف الأيمن"; ko="창을 오른쪽 절반에 맞추기" }
-                                description={ (Localization.literal "Places the window in front on the right half of its screen.") with zh="将当前窗口放到所在屏幕的右半边。"; ja="前面のウィンドウを画面の右半分に配置します。"; ar="يضع النافذة الأمامية في النصف الأيمن من شاشتها."; ko="현재 창을 화면의 오른쪽 절반에 배치합니다." }
-                                keywords={ (Localization.literal "window snap right half tile") with zh="窗口 右半屏 右半屏幕 贴靠 分屏"; ja="ウィンドウ 右半分 スナップ 配置"; ar="نافذة يمين نصف محاذاة"; ko="창 오른쪽 절반 스냅 배치" } }
-        // TODO(l10n)
-        let moveWindowNextMonitor = { caption={ (Localization.literal "Move window to next monitor") with zh="移动窗口到下一个显示器"; ja="ウィンドウを次のモニターへ移動"; ar="نقل النافذة إلى الشاشة التالية"; ko="창을 다음 모니터로 이동" }
-                                      description={ (Localization.literal "Moves the window in front to the next display.") with zh="将当前窗口移到下一块屏幕。"; ja="前面のウィンドウを次のディスプレイへ移動します。"; ar="ينقل النافذة الأمامية إلى الشاشة التالية."; ko="현재 창을 다음 디스플레이로 옮깁니다." }
-                                      keywords={ (Localization.literal "window monitor display screen move next") with zh="窗口 显示器 屏幕 移动 副屏"; ja="ウィンドウ モニター 画面 ディスプレイ 移動"; ar="نافذة شاشة عرض نقل"; ko="창 모니터 화면 디스플레이 이동" } }
-        // TODO(l10n)
-        let closeWindow = { caption={ (Localization.literal "Close window") with zh="关闭窗口"; ja="ウィンドウを閉じる"; ar="إغلاق النافذة"; ko="창 닫기" }
-                            description={ (Localization.literal "Closes the window in front, whether it has tabs or not.") with zh="关闭当前窗口（无论是否有标签）。"; ja="タブの有無にかかわらず前面のウィンドウを閉じます。"; ar="يغلق النافذة الأمامية سواء كانت بها علامات تبويب أم لا."; ko="탭이 있든 없든 현재 창을 닫습니다." }
-                            keywords={ (Localization.literal "window close exit") with zh="窗口 关闭"; ja="ウィンドウ 閉じる"; ar="نافذة إغلاق"; ko="창 닫기" } }
-        // TODO(l10n)
-        let systemScreenshot = { caption={ (Localization.literal "Take screenshot") with zh="系统截图"; ja="スクリーンショットを撮る"; ar="التقاط لقطة شاشة"; ko="스크린샷 찍기" }
-                                 description={ (Localization.literal "Opens Windows Snipping Tool (ms-screenclip:).") with zh="打开 Windows 自带截图工具（Win11 内置文字识别）。"; ja="Windows の画面切り取りツールを開きます。"; ar="يفتح أداة القص في Windows."; ko="Windows 캡처 도구(ms-screenclip:)를 엽니다." }
-                                 keywords={ (Localization.literal "screenshot snip capture ocr screenclip") with zh="截图 截屏 识字 OCR"; ja="スクリーンショット 切り取り OCR"; ar="لقطة شاشة قص"; ko="스크린샷 캡처 OCR" } }
+        let minimizeWindow = { caption={ en="Minimize window"; zh="最小化窗口"; ja="ウィンドウを最小化"; ar="تصغير النافذة"; ko="창 최소화"; zhHant="最小化視窗";
+                                         es="Minimizar la ventana"; fr="Réduire au minimum la fenêtre"; de="Minimieren Sie das Fenster"; pt="Minimizar a janela";
+                                         it="Minimizzare la finestra"; ru="Минимизируйте окно"; hi="विंडो को न्यूनतम करें"; id="Minimalkan jendela";
+                                         vi="Giảm tối thiểu cửa sổ"; tr="Pencereyi en aza indir"; pl="Minimalizuj okno"; nl="Vermindert het venster";
+                                         th="ลดหน้าต่างให้น้อยลง"; uk="Минімізуйте вікно" }
+                               description={ en="Minimizes the window in front."; zh="最小化当前窗口。"; ja="前面のウィンドウを最小化します。"; ar="يصغّر النافذة الأمامية.";
+                                             ko="현재 창을 최소화합니다."; zhHant="最小化當前視窗。"; es="Minimiza la ventana activa."; fr="Réduisez la vitre active.";
+                                             de="Minimieren Sie das aktive Fenster."; pt="Minimizar a janela ativa."; it="Minimizzare la finestra attiva.";
+                                             ru="Минимизируйте активное окно."; hi="सक्रिय विंडो को कम से कम करें।"; id="Minimalkan jendela aktif.";
+                                             vi="Giảm thiểu cửa sổ hoạt động."; tr="Etkin pencereyi en aza indir."; pl="Minimalizuj aktywne okna.";
+                                             nl="Minimeer het actieve venster."; th="ลดหน้าต่างที่ทํางานให้น้อยลง"; uk="Минімізуйте активне вікно." }
+                               keywords={ en="window hide minimize"; zh="窗口 最小化 隐藏"; ja="ウィンドウ 最小化"; ar="نافذة تصغير"; ko="창 최소화 숨기기"; zhHant="視窗 最小化 隱藏";
+                                          es="Minimizar la ventana"; fr="Réduire au minimum la fenêtre"; de="Minimieren Sie das Fenster"; pt="Minimizar a janela";
+                                          it="Minimizzare la finestra"; ru="Минимизируйте окно"; hi="विंडो को न्यूनतम करें"; id="Minimalkan jendela";
+                                          vi="Giảm tối thiểu cửa sổ"; tr="Pencereyi en aza indir"; pl="Minimalizuj okno"; nl="Vermindert het venster";
+                                          th="ลดหน้าต่างให้น้อยลง"; uk="Минімізуйте вікно" } }
+        let toggleMaximizeWindow = { caption={ en="Maximize or restore window"; zh="最大化或还原窗口"; ja="ウィンドウを最大化／元に戻す"; ar="تكبير النافذة أو استعادتها"; ko="창 최대화 또는 복원";
+                                               zhHant="最大化或還原視窗"; es="Maximizar o restaurar la ventana"; fr="Maximiser ou restaurer la fenêtre";
+                                               de="Das Fenster maximieren oder wiederherstellen"; pt="Maximizar ou restaurar a janela";
+                                               it="Massimizzare o ripristinare la finestra"; ru="Максимизировать или восстановить окно";
+                                               hi="विंडो को अधिकतम या पुनर्स्थापित करें"; id="Maksimalkan atau restore jendela"; vi="Tăng tối đa hoặc khôi phục cửa sổ";
+                                               tr="Pencereyi en üst seviyeye çıkar veya geri yükle"; pl="Maksymalizacja lub przywrócenie okna";
+                                               nl="Maximeer of herstellen van het venster"; th="เพิ่มขนาดหรือฟื้นฟูหน้าต่าง"; uk="Максимізація або відновлення вікна" }
+                                     description={ en="Maximizes the window in front, or restores it if already maximized."; zh="最大化当前窗口；如果已最大化则还原。";
+                                                   ja="前面のウィンドウを最大化します。既に最大化されている場合は元に戻します。"; ar="يكبّر النافذة الأمامية أو يستعيدها إن كانت مكبّرة.";
+                                                   ko="현재 창을 최대화하거나 이미 최대화된 경우 원래 크기로 되돌립니다."; zhHant="最大化當前視窗；如果已最大化則還原。";
+                                                   es="Maximizar la ventana activa o restaurar su tamaño anterior.";
+                                                   fr="Maximiser la fenêtre active ou restaurer sa taille précédente.";
+                                                   de="Maximieren Sie das aktive Fenster oder wiederherstellen Sie seine vorherige Größe.";
+                                                   pt="Maximizar a janela ativa ou restaurar o tamanho anterior.";
+                                                   it="Massimizzare la finestra attiva o ripristinarne le dimensioni precedenti.";
+                                                   ru="Максимизируйте активное окно или восстановить его предыдущий размер.";
+                                                   hi="सक्रिय विंडो को अधिकतम करें या उसका पुराना आकार बहाल करें।";
+                                                   id="Maksimalkan jendela aktif atau mengembalikan ukuran sebelumnya.";
+                                                   vi="Tăng tối đa cửa sổ hoạt động hoặc khôi phục kích thước trước đó của nó.";
+                                                   tr="Etkin pencereyi en üst düzeye çıkar veya önceki boyutunu geri getir.";
+                                                   pl="Maksymalizacja aktywnego okna lub przywrócenie jego poprzedniego rozmiaru.";
+                                                   nl="Maximeer het actieve venster of herstel de vorige grootte.";
+                                                   th="ปรับขนาดหน้าต่างที่ทํางานสูงสุด หรือคืนขนาดก่อนหน้านี้";
+                                                   uk="Максимізуйте активне вікно або відновлюйте його попередній розмір." }
+                                     keywords={ en="window maximize restore zoom"; zh="窗口 最大化 还原 恢复"; ja="ウィンドウ 最大化 元に戻す"; ar="نافذة تكبير استعادة"; ko="창 최대화 복원";
+                                                zhHant="視窗 最大化 還原 還原"; es="Maximizar o restaurar la ventana"; fr="Maximiser ou restaurer la fenêtre";
+                                                de="Das Fenster maximieren oder wiederherstellen"; pt="Maximizar ou restaurar a janela";
+                                                it="Massimizzare o ripristinare la finestra"; ru="Максимизировать или восстановить окно";
+                                                hi="विंडो को अधिकतम या पुनर्स्थापित करें"; id="Maksimalkan atau restore jendela"; vi="Tăng tối đa hoặc khôi phục cửa sổ";
+                                                tr="Pencereyi en üst seviyeye çıkar veya geri yükle"; pl="Maksymalizacja lub przywrócenie okna";
+                                                nl="Maximeer of herstellen van het venster"; th="เพิ่มขนาดหรือฟื้นฟูหน้าต่าง"; uk="Максимізація або відновлення вікна" } }
+        let snapWindowLeft = { caption={ en="Snap window to left half"; zh="贴靠窗口到左半屏幕"; ja="ウィンドウを左半分に配置"; ar="محاذاة النافذة إلى النصف الأيسر";
+                                         ko="창을 왼쪽 절반에 맞추기"; zhHant="貼靠視窗到左半螢幕"; es="Mover la ventana a la mitad izquierda de la pantalla";
+                                         fr="déplacer la fenêtre vers la moitié gauche de l'écran"; de="Bewegen Sie das Fenster zur linken Hälfte des Bildschirms";
+                                         pt="Mover a janela para a metade esquerda da tela"; it="Spostare la finestra alla metà sinistra dello schermo";
+                                         ru="Переместить окно в левую половину экрана"; hi="विंडो को स्क्रीन के बाईं ओर ले जाएं";
+                                         id="Pindahkan jendela ke kiri setengah layar"; vi="Di chuyển cửa sổ sang nửa trái của màn hình";
+                                         tr="Pencereyi ekranın sol yarısına taşı"; pl="Przenieś okno do lewej połowy ekranu";
+                                         nl="Verplaats het venster naar de linker helft van het scherm"; th="ขยับหน้าต่างไปข้างซ้ายครึ่งหน้าจอ";
+                                         uk="Перемісти вікно в ліву половину екрану" }
+                               description={ en="Places the window in front on the left half of its screen."; zh="将当前窗口放到所在屏幕的左半边。"; ja="前面のウィンドウを画面の左半分に配置します。";
+                                             ar="يضع النافذة الأمامية في النصف الأيسر من شاشتها."; ko="현재 창을 화면의 왼쪽 절반에 배치합니다."; zhHant="將當前視窗放到所在螢幕的左半邊。";
+                                             es="Coloque la ventana activa en la mitad izquierda de la pantalla.";
+                                             fr="Placez la fenêtre active sur la moitié gauche de l'écran.";
+                                             de="Stellen Sie das aktive Fenster auf der linken Hälfte des Bildschirms.";
+                                             pt="Coloque a janela ativa na metade esquerda da tela."; it="Metti la finestra attiva sulla metà sinistra dello schermo.";
+                                             ru="Положите активное окно на левую половину экрана."; hi="सक्रिय विंडो को स्क्रीन के बाएं भाग पर रखें।";
+                                             id="Letakkan jendela aktif di sebelah kiri layar."; vi="Đặt cửa sổ hoạt động ở nửa trái màn hình.";
+                                             tr="Etkin pencereyi ekrandaki sol yarıya yerleştirin."; pl="Ustaw okno aktywne na lewej połowie ekranu.";
+                                             nl="Plaats het actieve venster aan de linker helft van het scherm."; th="วางหน้าต่างที่ทํางานบนครึ่งซ้ายของจอ";
+                                             uk="Розкладіть активне вікно на лівій половині екрану." }
+                               keywords={ en="window snap left half tile"; zh="窗口 左半屏 左半屏幕 贴靠 分屏"; ja="ウィンドウ 左半分 スナップ 配置"; ar="نافذة يسار نصف محاذاة";
+                                          ko="창 왼쪽 절반 스냅 배치"; zhHant="視窗 左半屏 左半螢幕 貼靠 分屏"; es="Mover la ventana a la mitad izquierda de la pantalla";
+                                          fr="déplacer la fenêtre vers la moitié gauche de l'écran"; de="Bewegen Sie das Fenster zur linken Hälfte des Bildschirms";
+                                          pt="Mover a janela para a metade esquerda da tela"; it="Spostare la finestra alla metà sinistra dello schermo";
+                                          ru="Переместить окно в левую половину экрана"; hi="विंडो को स्क्रीन के बाईं ओर ले जाएं";
+                                          id="Pindahkan jendela ke kiri setengah layar"; vi="Di chuyển cửa sổ sang nửa trái của màn hình";
+                                          tr="Pencereyi ekranın sol yarısına taşı"; pl="Przenieś okno do lewej połowy ekranu";
+                                          nl="Verplaats het venster naar de linker helft van het scherm"; th="ขยับหน้าต่างไปข้างซ้ายครึ่งหน้าจอ";
+                                          uk="Перемісти вікно в ліву половину екрану" } }
+        let snapWindowRight = { caption={ en="Snap window to right half"; zh="贴靠窗口到右半屏幕"; ja="ウィンドウを右半分に配置"; ar="محاذاة النافذة إلى النصف الأيمن";
+                                          ko="창을 오른쪽 절반에 맞추기"; zhHant="貼靠視窗到右半螢幕"; es="Mover la ventana a la mitad derecha de la pantalla";
+                                          fr="déplacer la fenêtre vers la moitié droite de l'écran";
+                                          de="Bewegen Sie das Fenster in die rechte Hälfte des Bildschirms"; pt="Mova a janela para a metade direita da tela";
+                                          it="Spostare la finestra alla metà destra dello schermo"; ru="Переместить окно в правую половину экрана";
+                                          hi="विंडो को स्क्रीन के दाहिने भाग में स्थानांतरित करें"; id="Pindahkan jendela ke setengah kanan layar";
+                                          vi="Di chuyển cửa sổ sang nửa phải của màn hình"; tr="Pencereyi ekranın sağ yarısına taşı";
+                                          pl="Przenieś okno do prawej połowy ekranu"; nl="Verplaats het venster naar de rechter helft van het scherm";
+                                          th="ขยับหน้าต่างไปด้านขวาของจอ"; uk="Перемісти вікно в праву половину екрану" }
+                                description={ en="Places the window in front on the right half of its screen."; zh="将当前窗口放到所在屏幕的右半边。"; ja="前面のウィンドウを画面の右半分に配置します。";
+                                              ar="يضع النافذة الأمامية في النصف الأيمن من شاشتها."; ko="현재 창을 화면의 오른쪽 절반에 배치합니다."; zhHant="將當前視窗放到所在螢幕的右半邊。";
+                                              es="Coloque la ventana activa en la mitad derecha de la pantalla.";
+                                              fr="Placez la fenêtre active sur la moitié droite de l'écran.";
+                                              de="Stellen Sie das aktive Fenster auf der rechten Hälfte des Bildschirms.";
+                                              pt="Coloque a janela ativa na metade direita da tela.";
+                                              it="Posizionare la finestra attiva nella metà destra dello schermo.";
+                                              ru="Разместите активное окно в правой половине экрана."; hi="सक्रिय विंडो को स्क्रीन के दाहिने भाग पर रखें।";
+                                              id="Letakkan jendela aktif di bagian kanan layar."; vi="Đặt cửa sổ hoạt động ở nửa phải của màn hình.";
+                                              tr="Etkin pencereyi ekrandaki sağ yarıya yerleştirin."; pl="Ustaw okno aktywne w prawej połowie ekranu.";
+                                              nl="Plaats het actieve venster aan de rechterkant van het scherm."; th="วางหน้าต่างที่ทํางานไว้บนครึ่งขวาของจอ";
+                                              uk="Розкладіть активне вікно на правой половині екрану." }
+                                keywords={ en="window snap right half tile"; zh="窗口 右半屏 右半屏幕 贴靠 分屏"; ja="ウィンドウ 右半分 スナップ 配置"; ar="نافذة يمين نصف محاذاة";
+                                           ko="창 오른쪽 절반 스냅 배치"; zhHant="視窗 右半屏 右半螢幕 貼靠 分屏"; es="Mover la ventana a la mitad derecha de la pantalla";
+                                           fr="déplacer la fenêtre vers la moitié droite de l'écran";
+                                           de="Bewegen Sie das Fenster in die rechte Hälfte des Bildschirms"; pt="Mova a janela para a metade direita da tela";
+                                           it="Spostare la finestra alla metà destra dello schermo"; ru="Переместить окно в правую половину экрана";
+                                           hi="विंडो को स्क्रीन के दाहिने भाग में स्थानांतरित करें"; id="Pindahkan jendela ke setengah kanan layar";
+                                           vi="Di chuyển cửa sổ sang nửa phải của màn hình"; tr="Pencereyi ekranın sağ yarısına taşı";
+                                           pl="Przenieś okno do prawej połowy ekranu"; nl="Verplaats het venster naar de rechter helft van het scherm";
+                                           th="ขยับหน้าต่างไปด้านขวาของจอ"; uk="Перемісти вікно в праву половину екрану" } }
+        let moveWindowNextMonitor = { caption={ en="Move window to next monitor"; zh="移动窗口到下一个显示器"; ja="ウィンドウを次のモニターへ移動"; ar="نقل النافذة إلى الشاشة التالية";
+                                                ko="창을 다음 모니터로 이동"; zhHant="移動視窗到下一個顯示器"; es="Mover la ventana a la siguiente pantalla";
+                                                fr="déplacer la fenêtre vers l'écran suivant"; de="Bewegen Sie das Fenster zum nächsten Bildschirm";
+                                                pt="Mover a janela para a tela seguinte"; it="Spostare la finestra allo schermo successivo";
+                                                ru="Переместить окно на следующий экран"; hi="विंडो को अगले स्क्रीन पर ले जाएं"; id="Pindahkan jendela ke layar berikutnya";
+                                                vi="Di chuyển cửa sổ sang màn hình tiếp theo"; tr="Pencereyi bir sonraki ekrana taşı";
+                                                pl="Przenieść okno na następny monitor"; nl="Verplaats venster naar het volgende scherm"; th="ขยับหน้าต่างไปหน้าจอต่อไป";
+                                                uk="Переносити вікно на наступний екран" }
+                                      description={ en="Moves the window in front to the next display."; zh="将当前窗口移到下一块屏幕。"; ja="前面のウィンドウを次のディスプレイへ移動します。";
+                                                    ar="ينقل النافذة الأمامية إلى الشاشة التالية."; ko="현재 창을 다음 디스플레이로 옮깁니다."; zhHant="將當前視窗移到下一塊螢幕。";
+                                                    es="Mueve la ventana activa a la siguiente pantalla."; fr="Mettez la fenêtre active à l'écran suivant.";
+                                                    de="Bewegen Sie das aktive Fenster zum nächsten Bildschirm."; pt="Mova a janela ativa para a tela seguinte.";
+                                                    it="Spostare la finestra attiva alla schermata successiva."; ru="Переместите активное окно на следующий экран.";
+                                                    hi="सक्रिय विंडो को अगले स्क्रीन पर ले जाएं।"; id="Pindahkan jendela aktif ke layar berikutnya.";
+                                                    vi="Di chuyển cửa sổ hoạt động sang màn hình tiếp theo."; tr="Etkin pencereyi bir sonraki ekrana taşı.";
+                                                    pl="Przenieś okno aktywne na następny ekran."; nl="Verplaats het actieve venster naar het volgende scherm.";
+                                                    th="ขยับหน้าต่างที่ทํางานไปหน้าจอต่อไป"; uk="Переносіть активне вікно на наступний екран." }
+                                      keywords={ en="window monitor display screen move next"; zh="窗口 显示器 屏幕 移动 副屏"; ja="ウィンドウ モニター 画面 ディスプレイ 移動"; ar="نافذة شاشة عرض نقل";
+                                                 ko="창 모니터 화면 디스플레이 이동"; zhHant="視窗 顯示器 螢幕 移動 副屏"; es="Mover la ventana a la siguiente pantalla La pantalla";
+                                                 fr="déplacer la fenêtre vers l'écran suivant Écran"; de="Bewegen Sie das Fenster zum nächsten Bildschirm Bildschirm";
+                                                 pt="Mover a janela para a tela seguinte Ecrã"; it="Spostare la finestra allo schermo successivo schermo";
+                                                 ru="Переместить окно на следующий экран Экран"; hi="विंडो को अगले स्क्रीन पर ले जाएं स्क्रीन";
+                                                 id="Pindahkan jendela ke layar berikutnya Layar"; vi="Di chuyển cửa sổ sang màn hình tiếp theo Màn hình";
+                                                 tr="Pencereyi bir sonraki ekrana taşı Ekran"; pl="Przenieść okno na następny monitor Ekran";
+                                                 nl="Verplaats venster naar het volgende scherm Scherm"; th="ขยับหน้าต่างไปหน้าจอต่อไป หน้าจอ";
+                                                 uk="Переносити вікно на наступний екран Екран" } }
+        let closeWindow = { caption={ en="Close window"; zh="关闭窗口"; ja="ウィンドウを閉じる"; ar="إغلاق النافذة"; ko="창 닫기"; zhHant="關閉視窗"; es="Cerrar la ventana";
+                                      fr="Fermez la fenêtre"; de="Schließen Sie das Fenster"; pt="Janela fechada"; it="Chiudere la finestra"; ru="Закрыть окно";
+                                      hi="विंडो बंद करें"; id="Tutup jendela"; vi="Chi cửa sổ"; tr="Pencereyi kapat"; pl="Zamknij okno"; nl="Sluit venster";
+                                      th="ปิดหน้าต่าง"; uk="Закрийте вікно" }
+                            description={ en="Closes the window in front, whether it has tabs or not."; zh="关闭当前窗口（无论是否有标签）。"; ja="タブの有無にかかわらず前面のウィンドウを閉じます。";
+                                          ar="يغلق النافذة الأمامية سواء كانت بها علامات تبويب أم لا."; ko="탭이 있든 없든 현재 창을 닫습니다."; zhHant="關閉當前視窗（無論是否有分頁）。";
+                                          es="Cierre la ventana activa con o sin pestañas."; fr="Fermez la fenêtre active avec ou sans onglets.";
+                                          de="Schließen Sie das aktive Fenster mit oder ohne Registerkarten."; pt="Fechar a janela ativa com ou sem guias.";
+                                          it="Chiudere la finestra attiva con o senza schede."; ru="Закройте активное окно с вкладками или без них.";
+                                          hi="टैब के साथ या बिना सक्रिय विंडो को बंद करें।"; id="Tutup jendela aktif dengan atau tanpa tab.";
+                                          vi="Đóng cửa sổ hoạt động với hoặc không có tab."; tr="Etkin pencereyi sekmeleri ile veya olmadan kapatın.";
+                                          pl="Zamknij okno aktywne z lub bez zakładek."; nl="Sluit het actieve venster met of zonder tabbladen.";
+                                          th="ปิดหน้าต่างที่ทํางานด้วยหรือไม่มีแท็บ"; uk="Закройте активне вікно з вкладками або без них." }
+                            keywords={ en="window close exit"; zh="窗口 关闭"; ja="ウィンドウ 閉じる"; ar="نافذة إغلاق"; ko="창 닫기"; zhHant="視窗 關閉"; es="Cerrar la ventana";
+                                       fr="Fermez la fenêtre"; de="Schließen Sie das Fenster"; pt="Janela fechada"; it="Chiudere la finestra"; ru="Закрыть окно";
+                                       hi="विंडो बंद करें"; id="Tutup jendela"; vi="Chi cửa sổ"; tr="Pencereyi kapat"; pl="Zamknij okno"; nl="Sluit venster";
+                                       th="ปิดหน้าต่าง"; uk="Закрийте вікно" } }
+        let systemScreenshot = { caption={ en="Take screenshot"; zh="系统截图"; ja="スクリーンショットを撮る"; ar="التقاط لقطة شاشة"; ko="스크린샷 찍기"; zhHant="系統截圖";
+                                           es="Toma una captura de pantalla"; fr="Prenez une capture d'écran"; de="Machen Sie einen Screenshot";
+                                           pt="Tire uma captura de tela"; it="Prendi uno schermo."; ru="Сделайте снимок экрана"; hi="स्क्रीनशॉट लें";
+                                           id="Ambil gambar layar"; vi="Hãy chụp ảnh màn hình"; tr="Ekran çek."; pl="Zrób zdjęcie ekranu"; nl="Neem een screenshot.";
+                                           th="ถ่ายภาพจอ"; uk="Снимите скриншот" }
+                                 description={ en="Opens Windows Snipping Tool (ms-screenclip:)."; zh="打开 Windows 自带截图工具（Win11 内置文字识别）。"; ja="Windows の画面切り取りツールを開きます。";
+                                               ar="يفتح أداة القص في Windows."; ko="Windows 캡처 도구(ms-screenclip:)를 엽니다."; zhHant="開啟 Windows 自帶截圖工具（Win11 內建文字識別）。";
+                                               es="Abre la herramienta de corte de ventanas (ms-screenclip:).";
+                                               fr="Ouvrez l'outil de découpe des fenêtres (ms-screenclip:)."; de="Öffnen Sie das Windows Snipping Tool (ms-screenclip:).";
+                                               pt="Abre a ferramenta de corte de janelas (ms-screenclip:).";
+                                               it="Aprire lo strumento di taglio di Windows (ms-screenclip:)."; ru="Откройте инструмент для снятия окон (ms-screenclip:).";
+                                               hi="विंडोज स्निपिंग टूल खोलें (ms-screenclip:)."; id="Buka Windows Snipping Tool (ms-screenclip:).";
+                                               vi="Mở công cụ cắt Windows (ms-screenclip:)."; tr="Windows Kesme Aracını Aç (ms-screenclip:).";
+                                               pl="Otwórz Windows Snipping Tool (ms-screenclip:)."; nl="Open het Windows Snipping Tool (ms-screenclip:).";
+                                               th="เปิดเครื่องมือตัดหน้าต่าง (ms-screenclip:)."; uk="Відкрийте інструмент розрізання Windows (ms-screenclip:)." }
+                                 keywords={ en="screenshot snip capture ocr screenclip"; zh="截图 截屏 识字 OCR"; ja="スクリーンショット 切り取り OCR"; ar="لقطة شاشة قص";
+                                            ko="스크린샷 캡처 OCR"; zhHant="截圖 截圖 識字 OCR"; es="Toma una captura de pantalla Recortes OCR screenclip";
+                                            fr="Prenez une capture d'écran Outil Capture d’écran OCR screenclip";
+                                            de="Machen Sie einen Screenshot Snipping Tool OCR screenclip";
+                                            pt="Tire uma captura de tela Ferramenta de Captura OCR screenclip";
+                                            it="Prendi uno schermo. Strumento di cattura OCR screenclip"; ru="Сделайте снимок экрана Ножницы OCR screenclip";
+                                            hi="स्क्रीनशॉट लें स्निपिंग टूल OCR screenclip"; id="Ambil gambar layar Alat Pemotong OCR screenclip";
+                                            vi="Hãy chụp ảnh màn hình Công cụ Cắt OCR screenclip"; tr="Ekran çek. Ekran Alıntısı Aracı OCR screenclip";
+                                            pl="Zrób zdjęcie ekranu Narzędzie Wycinanie OCR screenclip"; nl="Neem een screenshot. Knipprogramma OCR screenclip";
+                                            th="ถ่ายภาพจอ เครื่องมือสนิป OCR screenclip"; uk="Снимите скриншот Засіб захоплення фрагментів OCR screenclip" } }
 
     /// Written to the console a command line was given from.
     /// The group editor's popup.
     module GroupEditor =
-        let undo = { Localization.literal "Undo (Ctrl+Z)" with zh="撤销 (Ctrl+Z)"; zhHant="復原 (Ctrl+Z)" } // TODO(l10n)
-        let redo = { Localization.literal "Redo (Ctrl+Y)" with zh="重做 (Ctrl+Y)"; zhHant="重做 (Ctrl+Y)" } // TODO(l10n)
-        let groupByApp = { Localization.literal "Group by app" with zh="按应用分组"; zhHant="依應用程式分組" } // TODO(l10n)
-        let previews = { en="Show previews"; zh="显示预览"; zhHant="顯示預覽"; // TODO(l10n): use a verb in the remaining languages
-                         es="Vistas previas de ventanas";
-                         fr="Aperçus des fenêtres";
-                         de="Fenstervorschauen";
-                         pt="Prévias das janelas";
-                         it="Anteprime delle finestre";
-                         ru="Предпросмотр окон";
-                         hi="विंडो पूर्वावलोकन";
-                         id="Pratinjau jendela";
-                         vi="Xem trước cửa sổ";
-                         tr="Pencere önizlemeleri";
-                         pl="Podgląd okien";
-                         nl="Venstervoorbeelden";
-                         th="ตัวอย่างหน้าต่าง";
-                         uk="Попередній перегляд вікон";
-                         ja="ウィンドウのプレビュー"; ar="معاينات النوافذ"; ko="창 미리 보기" }
+        let undo = { en="Undo (Ctrl+Z)"; zh="撤销 (Ctrl+Z)"; zhHant="復原 (Ctrl+Z)"; es="Deshacer (Ctrl+Z)"; fr="Annuler (Ctrl+Z)";
+                     de="Rückgängig (Ctrl+Z)"; pt="Desfazer (Ctrl+Z)"; it="Annulla (Ctrl+Z)"; ru="Отменить (Ctrl+Z)"; hi="पूर्ववत करें (Ctrl+Z)";
+                     id="Urungkan (Ctrl+Z)"; vi="Hoàn tác (Ctrl+Z)"; tr="Geri al (Ctrl+Z)"; pl="Cofnij (Ctrl+Z)"; nl="Ongedaan maken (Ctrl+Z)";
+                     th="เลิกทำ (Ctrl+Z)"; uk="Скасувати (Ctrl+Z)"; ja="元に戻す (Ctrl+Z)"; ko="실행 취소 (Ctrl+Z)"; ar="تراجع (Ctrl+Z)" }
+        let redo = { en="Redo (Ctrl+Y)"; zh="重做 (Ctrl+Y)"; zhHant="重做 (Ctrl+Y)"; es="Rehacer (Ctrl+Y)"; fr="Rétablir (Ctrl+Y)";
+                     de="Wiederholen (Ctrl+Y)"; pt="Refazer (Ctrl+Y)"; it="Ripristina (Ctrl+Y)"; ru="Повторить (Ctrl+Y)";
+                     hi="फिर से करें (Ctrl+Y)"; id="Ulangi (Ctrl+Y)"; vi="Làm lại (Ctrl+Y)"; tr="Yinele (Ctrl+Y)"; pl="Ponów (Ctrl+Y)";
+                     nl="Opnieuw (Ctrl+Y)"; th="ทำซ้ำ (Ctrl+Y)"; uk="Повторити (Ctrl+Y)"; ja="やり直す (Ctrl+Y)"; ko="다시 실행 (Ctrl+Y)";
+                     ar="إعادة (Ctrl+Y)" }
+        let groupByApp = { en="Group by app"; zh="按应用分组"; zhHant="依應用程式分組"; es="Agrupar por aplicación"; fr="Grouper par application";
+                           de="Nach App gruppieren"; pt="Agrupar por aplicativo"; it="Raggruppa per app"; ru="Группировать по приложениям";
+                           hi="ऐप के अनुसार समूह बनाएँ"; id="Kelompokkan menurut aplikasi"; vi="Nhóm theo ứng dụng"; tr="Uygulamaya göre grupla";
+                           pl="Grupuj według aplikacji"; nl="Groeperen op app"; th="จัดกลุ่มตามแอป"; uk="Групувати за програмою"; ja="アプリごとにグループ化";
+                           ko="앱별로 그룹화"; ar="تجميع حسب التطبيق" }
+        let previews = { en="Show previews"; zh="显示预览"; zhHant="顯示預覽";
+                         es="Mostrar vistas previas";
+                         fr="Afficher les aperçus";
+                         de="Vorschauen anzeigen";
+                         pt="Mostrar prévias";
+                         it="Mostra anteprime";
+                         ru="Показывать эскизы";
+                         hi="पूर्वावलोकन दिखाएँ";
+                         id="Tampilkan pratinjau";
+                         vi="Hiện bản xem trước";
+                         tr="Önizlemeleri göster";
+                         pl="Pokaż podglądy";
+                         nl="Voorbeelden tonen";
+                         th="แสดงตัวอย่าง";
+                         uk="Показувати ескізи";
+                         ja="プレビューを表示"; ar="عرض المعاينات"; ko="미리 보기 표시" }
         let previewSetting = {
             caption={ en="Window previews in Edit groups"; zh="编辑分组中的窗口预览"; zhHant="編輯群組中的視窗預覽";
                       es="Vistas previas de ventanas al editar grupos";
@@ -9619,7 +10460,11 @@ module Strings =
                         uk="Активне вікно не належить до жодної групи.";
                         ja="手前のウィンドウはどのグループにもありません。"; ar="النافذة الأمامية ليست في أي مجموعة."; ko="현재 창은 그룹에 속해 있지 않습니다." }
         /// What saving did.
-        let groupedByApp = { Localization.literal "Grouped by app." with zh="已按应用分组。"; zhHant="已依應用程式分組。" } // TODO(l10n)
+        let groupedByApp = { en="Grouped by app."; zh="已按应用分组。"; zhHant="已依應用程式分組。"; es="Agrupadas por aplicación."; fr="Groupés par application.";
+                             de="Nach App gruppiert."; pt="Agrupadas por aplicativo."; it="Raggruppate per app."; ru="Сгруппировано по приложениям.";
+                             hi="ऐप के अनुसार समूह बनाए गए।"; id="Dikelompokkan menurut aplikasi."; vi="Đã nhóm theo ứng dụng.";
+                             tr="Uygulamaya göre gruplandı."; pl="Pogrupowano według aplikacji."; nl="Gegroepeerd op app."; th="จัดกลุ่มตามแอปแล้ว";
+                             uk="Згруповано за програмою."; ja="アプリごとにグループ化しました。"; ko="앱별로 그룹화했습니다."; ar="تم التجميع حسب التطبيق." }
         let applied moved detached made closed =
             let parts separator = List.filter ((<>) "") >> String.concat separator
             { en=parts ", " [ (if moved=0 then "" elif moved=1 then "1 window moved" else sprintf "%d windows moved" moved)
@@ -10589,367 +11434,2099 @@ module Strings =
     module WindowsShortcuts =
         open System.Windows.Forms
 
-        // TODO(l10n): Windows shortcut catalogue and search.
-        let private label en zh = { Localization.literal en with zh=zh }
-        let common = label "Frequently used" "常用快捷键"
-        let screenOcr = label "Extract text from screen (OCR)" "屏幕取词（OCR）"
-        let find = label "Search names or keys" "搜索名称或按键"
-        let private key chord en zh = false,chord,label en zh
-        let private win chord en zh = true,chord,label en zh
+        let common = { en="Frequently used"; zh="常用快捷键"; zhHant="常用快捷鍵"; es="Uso frecuente"; fr="Utilisés fréquemment"; de="Häufig eingesetzt";
+                       pt="Frequentemente utilizado"; it="Frequentemente utilizzato"; ru="Часто используется"; hi="अक्सर प्रयोग किया जाता है";
+                       id="Sering digunakan"; vi="Sử dụng thường xuyên"; tr="Sık kullanılan"; pl="Często stosowane"; nl="Vaak gebruikt";
+                       th="ใช้บ่อย"; uk="Часто використовується"; ja="頻繁に使用される"; ko="자주 사용"; ar="تستخدم في كثير من الأحيان" }
+        let screenOcr = { en="Extract text from screen (OCR)"; zh="屏幕取词（OCR）"; zhHant="螢幕取詞（OCR）"; es="Extraer texto de la pantalla (OCR)";
+                          fr="Extraire du texte de l'écran (OCR)"; de="Text aus dem Bildschirm extrahieren (OCR)"; pt="Extrair texto da tela (OCR)";
+                          it="Extraire testo dallo schermo (OCR)"; ru="Экстракт текста с экрана (OCR)"; hi="स्क्रीन से पाठ निकालें (OCR)";
+                          id="Ekstrak teks dari layar (OCR)"; vi="Thu thập văn bản từ màn hình (OCR)"; tr="Ekrantan metin çıkar (OCR)";
+                          pl="Wyciągnięcie tekstu z ekranu (OCR)"; nl="Extract text van het scherm (OCR)"; th="ถอนข้อความจากจอ (OCR)";
+                          uk="Екстракт тексту з екрану (OCR)"; ja="画面からテキストを抽出する (OCR)"; ko="화면에서 텍스트를 추출 (OCR)"; ar="استخراج النص من الشاشة (OCR)" }
+        let find = { en="Search names or keys"; zh="搜索名称或按键"; zhHant="搜尋名稱或按鍵"; es="Busca por nombre o clave"; fr="Recherche par nom ou clé";
+                     de="Suche nach Namen oder Schlüssel"; pt="Pesquisa por nome ou chave"; it="Ricerca per nome o chiave";
+                     ru="Поиск по имени или ключу"; hi="नाम या कुंजी से खोजें"; id="Pencarian dengan nama atau kunci";
+                     vi="Tìm kiếm theo tên hoặc khóa"; tr="Ad veya anahtarla arama"; pl="Wyszukiwanie nazwą lub kluczem";
+                     nl="Zoek naar naam of sleutel"; th="ค้นหาตามชื่อหรือกุญแจ"; uk="Пошук по імені або ключі"; ja="名前やキーで検索する";
+                     ko="이름 또는 키로 검색"; ar="البحث بإسم أو مفتاح" }
+        let private key chord text = false,chord,text
+        let private win chord text = true,chord,text
 
-        let maximizeWindow = label "Maximize window" "最大化窗口"
-        let restoreOrMinimize = label "Restore or minimize window" "还原或最小化窗口"
-        let moveMonitorRight = label "Move window to right monitor" "移到右侧显示器"
-        let moveMonitorLeft = label "Move window to left monitor" "移到左侧显示器"
+        let maximizeWindow = { en="Maximize window"; zh="最大化窗口"; zhHant="最大化視窗"; es="Maximizar la ventana"; fr="Maximiser la fenêtre";
+                               de="Maximieren Sie das Fenster"; pt="Maximizar a janela"; it="Massimizzare la finestra"; ru="Максимизировать окно";
+                               hi="विंडो अधिकतम करें"; id="Maksimalkan jendela"; vi="Tăng tối đa cửa sổ"; tr="Pencereyi en üst seviyeye çıkar";
+                               pl="Maksymalizacja okna"; nl="Maximale venster"; th="เพิ่มเติมหน้าต่าง"; uk="Максимізуйте вікно"; ja="ウィンドウを最大限にする";
+                               ko="창을 극대화"; ar="أقصى قدر من النافذة" }
+        let restoreOrMinimize = { en="Restore or minimize window"; zh="还原或最小化窗口"; zhHant="還原或最小化視窗"; es="Restaurar o minimizar la ventana";
+                                  fr="Restaurer ou minimiser la fenêtre"; de="Wiederherstellen oder minimieren Sie Fenster";
+                                  pt="Restaurar ou minimizar a janela"; it="Restaurare o ridurre al minimo la finestra";
+                                  ru="Восстановить или минимизировать окно"; hi="विंडो को बहाल या कम करें"; id="Memulihkan atau meminimalkan jendela";
+                                  vi="Khôi phục hoặc giảm thiểu cửa sổ"; tr="Pencereyi geri yükle"; pl="Przywrócić lub zminimalizować okno";
+                                  nl="Venster herstellen of minimaliseren"; th="ยืนยันหรือลดลดหน้าต่าง"; uk="Відновити або мінімізувати вікно";
+                                  ja="ウィンドウを復元または最小化する"; ko="창을 복원하거나 최소화"; ar="استعادة أو تقليل النوافذ" }
+        let moveMonitorRight = { en="Move window to right monitor"; zh="移到右侧显示器"; zhHant="移到右側顯示器"; es="Mover la ventana al monitor derecho";
+                                 fr="Déplacer la fenêtre vers le moniteur de droite"; de="Fenster auf den rechten Monitor verschieben";
+                                 pt="Mover janela para o monitor à direita"; it="Sposta la finestra sul monitor a destra";
+                                 ru="Переместить окно на правый монитор"; hi="विंडो को दाएँ मॉनिटर पर ले जाएँ"; id="Pindahkan jendela ke monitor kanan";
+                                 vi="Chuyển cửa sổ sang màn hình bên phải"; tr="Pencereyi sağdaki monitöre taşı"; pl="Przenieś okno na prawy monitor";
+                                 nl="Venster naar het rechterscherm verplaatsen"; th="ย้ายหน้าต่างไปยังจอด้านขวา"; uk="Перемістити вікно на правий монітор";
+                                 ja="右側のモニターにウィンドウを移動"; ko="오른쪽 모니터로 창 이동"; ar="نقل النافذة إلى الشاشة اليمنى" }
+        let moveMonitorLeft = { en="Move window to left monitor"; zh="移到左侧显示器"; zhHant="移到左側顯示器"; es="Mover la ventana al monitor izquierdo";
+                                fr="Déplacer la fenêtre vers le moniteur de gauche"; de="Fenster auf den linken Monitor verschieben";
+                                pt="Mover janela para o monitor à esquerda"; it="Sposta la finestra sul monitor a sinistra";
+                                ru="Переместить окно на левый монитор"; hi="विंडो को बाएँ मॉनिटर पर ले जाएँ"; id="Pindahkan jendela ke monitor kiri";
+                                vi="Chuyển cửa sổ sang màn hình bên trái"; tr="Pencereyi soldaki monitöre taşı"; pl="Przenieś okno na lewy monitor";
+                                nl="Venster naar het linkerscherm verplaatsen"; th="ย้ายหน้าต่างไปยังจอด้านซ้าย"; uk="Перемістити вікно на лівий монітор";
+                                ja="左側のモニターにウィンドウを移動"; ko="왼쪽 모니터로 창 이동"; ar="نقل النافذة إلى الشاشة اليسرى" }
         let groups =
             [|
-                label "Windows" "Windows 系统", [|
-                    key Keys.LWin "Start menu" "开始菜单"
-                    key (Keys.Control ||| Keys.Escape) "Start menu" "开始菜单"
-                    key (Keys.Alt ||| Keys.Escape) "Cycle windows in opening order" "按打开顺序切换窗口"
-                    key (Keys.Alt ||| Keys.F4) "Close window or show shutdown dialog on desktop" "关闭窗口，在桌面打开关机对话框"
-                    key (Keys.Alt ||| Keys.Space) "Open active window’s system menu" "打开当前窗口的系统菜单"
-                    key (Keys.Control ||| Keys.Alt ||| Keys.Tab) "Choose an open window" "选择已打开的窗口"
-                    key (Keys.Alt ||| Keys.Left) "Go back" "后退"
-                    key (Keys.Alt ||| Keys.Right) "Go forward" "前进"
-                    key (Keys.Alt ||| Keys.PageUp) "Move up one screen" "上移一屏"
-                    key (Keys.Alt ||| Keys.PageDown) "Move down one screen" "下移一屏"
-                    key (Keys.Alt ||| Keys.PrintScreen) "Copy active window screenshot to clipboard" "将当前窗口截图复制到剪贴板"
-                    key Keys.PrintScreen "Open screen snipping or copy full screen (per settings)" "打开截图工具或复制全屏（取决于设置）"
-                    key (Keys.Alt ||| Keys.A) "Focus first suggested action, when available" "聚焦第一项建议操作（如有）"
-                    key (Keys.Control ||| Keys.Alt ||| Keys.Insert) "Move focus from Windows Sandbox to host" "将焦点从 Windows 沙盒切回主机"
-                    key (Keys.Control ||| Keys.F4) "Close active document" "关闭当前文档"
-                    key (Keys.Control ||| Keys.F5) "Refresh window" "刷新窗口"
-                    key (Keys.Control ||| Keys.R) "Refresh window" "刷新窗口"
-                    key Keys.F5 "Refresh window" "刷新窗口"
-                    key Keys.Escape "Dismiss or stop" "关闭或停止当前操作"
-                    key Keys.F6 "Cycle window focus" "切换窗口内焦点"
-                    key Keys.F10 "Activate menu bar" "激活菜单栏"
-                    key (Keys.Control ||| Keys.ShiftKey) "Switch keyboard layout" "切换键盘布局"
-                    key (Keys.Control ||| Keys.Space) "Toggle Chinese IME" "切换中文输入法"
-                    win Keys.A "Quick Settings (Windows 11) or Action Center (Windows 10)" "快速设置（Windows 11）或操作中心（Windows 10）"
-                    win (Keys.Shift ||| Keys.A) "Focus Windows tip" "聚焦 Windows 提示"
-                    win (Keys.Alt ||| Keys.B) "Toggle HDR" "切换 HDR"
-                    win Keys.C "Copilot or Search (Windows 11)" "Copilot 或搜索（Windows 11）"
-                    win (Keys.Alt ||| Keys.D) "Show or hide date and time" "显示或隐藏日期和时间"
-                    win (Keys.Alt ||| Keys.Down) "Snap to bottom half" "贴靠到屏幕下半部"
-                    win (Keys.Alt ||| Keys.Up) "Snap to top half" "贴靠到屏幕上半部"
-                    win (Keys.Alt ||| Keys.H) "Focus keyboard during dictation" "听写时聚焦键盘"
-                    win (Keys.Alt ||| Keys.K) "Toggle microphone in supported apps" "在支持的应用中切换麦克风"
-                    win Keys.Oemcomma "Peek at desktop" "速览桌面"
-                    win (Keys.Control ||| Keys.C) "Toggle color filters (shortcut must be enabled)" "切换颜色滤镜（需先启用此快捷键）"
-                    win (Keys.Control ||| Keys.Enter) "Toggle Narrator" "切换讲述人"
-                    win (Keys.Control ||| Keys.F) "Find network computers" "查找网络计算机"
-                    win (Keys.Control ||| Keys.Q) "Quick Assist" "快速助手"
-                    win (Keys.Control ||| Keys.Shift ||| Keys.B) "Reset graphics driver for a blank screen" "黑屏时重置显卡驱动"
-                    win (Keys.Control ||| Keys.Space) "Previous input method" "上一个输入法"
-                    win (Keys.Control ||| Keys.V) "Open sound output settings (Windows 11)" "打开声音输出设置（Windows 11）"
+                { en="Windows"; zh="Windows 系统"; zhHant="Windows 系統"; es="Windows"; fr="Windows"; de="Windows"; pt="Windows"; it="Windows";
+                  ru="Windows"; hi="Windows"; id="Windows"; vi="Windows"; tr="Windows"; pl="Windows"; nl="Windows"; th="Windows";
+                  uk="Windows"; ja="Windows"; ko="Windows"; ar="Windows" }, [|
+                    key Keys.LWin { en="Start menu"; zh="开始菜单"; zhHant="開始選單"; es="Menú Inicio"; fr="Menu Démarrer"; de="Startmenü"; pt="Menu Iniciar";
+                                    it="Menu Start"; ru="Меню «Пуск»"; hi="प्रारंभ मेनू"; id="Menu Mulai"; vi="Menu Bắt đầu"; tr="Başlat menüsü";
+                                    pl="Menu Start"; nl="Startmenu"; th="เมนูเริ่ม"; uk="Меню «Пуск»"; ja="スタートメニュー"; ko="시작 메뉴"; ar="قائمة ابدأ" }
+                    key (Keys.Control ||| Keys.Escape)
+                        { en="Start menu"; zh="开始菜单"; zhHant="開始選單"; es="Menú Inicio"; fr="Menu Démarrer"; de="Startmenü"; pt="Menu Iniciar";
+                          it="Menu Start"; ru="Меню «Пуск»"; hi="प्रारंभ मेनू"; id="Menu Mulai"; vi="Menu Bắt đầu"; tr="Başlat menüsü";
+                          pl="Menu Start"; nl="Startmenu"; th="เมนูเริ่ม"; uk="Меню «Пуск»"; ja="スタートメニュー"; ko="시작 메뉴"; ar="قائمة ابدأ" }
+                    key (Keys.Alt ||| Keys.Escape)
+                        { en="Cycle windows in opening order"; zh="按打开顺序切换窗口"; zhHant="按開啟順序切換視窗";
+                          es="Cambiar entre las ventanas en el orden en que se abrieron";
+                          fr="Passer entre les fenêtres dans l'ordre dans lequel elles ont été ouvertes";
+                          de="Wechsel zwischen den Fenstern in der Reihenfolge, in der sie geöffnet wurden";
+                          pt="Cambio entre janelas na ordem em que foram abertas"; it="Cambiare tra le finestre nell'ordine in cui sono state aperte";
+                          ru="Переход между окнами в порядке, в котором они были открыты"; hi="विंडो के बीच क्रम में स्विच करें";
+                          id="Pergeseran antara jendela dalam urutan mereka dibuka"; vi="Chuyển đổi giữa các cửa sổ theo thứ tự chúng được mở";
+                          tr="Pencereler arasında açıldıkları sırada geçiş"; pl="Przełącz między oknami w kolejności, w której zostały otwarte";
+                          nl="Schakelen tussen vensters in de volgorde waarin ze zijn geopend"; th="เปลี่ยนระหว่างหน้าต่างตามลําดับที่เปิด";
+                          uk="Перейти між вікнами в порядку, в якому вони були відкриті"; ja="ウィンドウ間の切り替えが開かれた順に"; ko="창들 사이에서 열리는 순서로 전환";
+                          ar="التبديل بين النوافذ بالترتيب الذي فتحت فيه" }
+                    key (Keys.Alt ||| Keys.F4)
+                        { en="Close window or show shutdown dialog on desktop"; zh="关闭窗口，在桌面打开关机对话框"; zhHant="關閉視窗，在桌面開啟關機對話方塊";
+                          es="Cierre la ventana o muestra el diálogo de cierre en el escritorio";
+                          fr="Fermer la fenêtre ou afficher le dialogue d'arrêt sur le bureau";
+                          de="Schließen Sie das Fenster oder zeigen Sie den Schalt-Dialog auf dem Desktop";
+                          pt="Fechar a janela ou mostrar o diálogo de desligamento no desktop";
+                          it="Chiudere la finestra o mostrare il dialogo di chiusura sul desktop";
+                          ru="Закрыть окно или показать диалог отключения на рабочем столе"; hi="डेस्कटॉप पर विंडो बंद करें या शो शटडाउन संवाद";
+                          id="Tutup jendela atau menampilkan dialog shutdown di desktop";
+                          vi="Đóng cửa sổ hoặc hiển thị hộp thoại tắt trên máy tính để bàn";
+                          tr="Masaüstü penceresini kapat veya kapatma diyalogunu göster";
+                          pl="Zamknij okno lub wyświetlanie dialogu wyłączania na komputerze";
+                          nl="Sluit venster of laat de dialoog op het bureau zien"; th="ปิดหน้าต่างหรือแสดงการปิดหน้าโต๊ะทํางาน";
+                          uk="Закройте вікно або покажіть діалог закриття на робочому столі"; ja="デスクトップでウィンドウを閉じるまたはシャットダウンダイアログを表示する";
+                          ko="데스크톱에서 창을 닫거나 종료 디아로그를 표시"; ar="إغلاق النافذة أو عرض إغلاق حوار على سطح المكتب" }
+                    key (Keys.Alt ||| Keys.Space)
+                        { en="Open active window’s system menu"; zh="打开当前窗口的系统菜单"; zhHant="開啟當前視窗的系統選單";
+                          es="Abre el menú del sistema de la ventana activa"; fr="Ouvrez le menu système de la fenêtre active";
+                          de="Öffnen Sie das Systemmenü des aktiven Fensters"; pt="Abra o menu do sistema da janela ativa";
+                          it="Aprire il menu del sistema della finestra attiva"; ru="Откройте меню системы активного окна";
+                          hi="सक्रिय विंडो का सिस्टम मेनू खोलें"; id="Buka menu sistem jendela aktif"; vi="Mở menu hệ thống của cửa sổ hoạt động";
+                          tr="Etkin pencerenin sistem menüsünü aç"; pl="Otwórz menu systemu okna aktywnego";
+                          nl="Open het systeemmenu van het actieve venster"; th="เปิดเมนูระบบของหน้าต่างที่ทํางาน";
+                          uk="Відкрити меню системи активного вікна"; ja="アクティブウィンドウのシステムメニューを開く"; ko="활성 창의 시스템 메뉴를 열";
+                          ar="افتح قائمة النظام في النافذة النشطة" }
+                    key (Keys.Control ||| Keys.Alt ||| Keys.Tab)
+                        { en="Choose an open window"; zh="选择已打开的窗口"; zhHant="選擇已開啟的視窗"; es="Elige una ventana abierta";
+                          fr="Choisissez une fenêtre ouverte"; de="Wählen Sie ein offenes Fenster"; pt="Escolha uma janela aberta";
+                          it="Scegli una finestra aperta"; ru="Выберите открытое окно"; hi="एक खुली विंडो चुनें"; id="Pilih jendela terbuka";
+                          vi="Chọn cửa sổ mở"; tr="Açık bir pencere seçin"; pl="Wybierz otwarte okno"; nl="Kies een open venster";
+                          th="เลือกหน้าต่างเปิด"; uk="Виберіть відкрите вікно"; ja="開いたウィンドウを選択する"; ko="열린 창을 선택"; ar="اختر نافذة مفتوحة" }
+                    key (Keys.Alt ||| Keys.Left)
+                        { en="Go back"; zh="后退"; zhHant="後退"; es="Vuelve."; fr="Retourne."; de="Gehen Sie zurück."; pt="Volta para trás.";
+                          it="Torna indietro."; ru="Вернись."; hi="वापस जाओ"; id="Kembalilah."; vi="Trở lại."; tr="Geri dön."; pl="Wracaj.";
+                          nl="Ga terug."; th="กลับไป"; uk="Поверніться."; ja="戻って"; ko="돌아와"; ar="عُد" }
+                    key (Keys.Alt ||| Keys.Right)
+                        { en="Go forward"; zh="前进"; zhHant="前進"; es="Ve hacia adelante."; fr="Allez de l' avant"; de="Gehen Sie voran.";
+                          pt="Vai em frente."; it="Vai avanti."; ru="Продолжайте."; hi="आगे बढ़ो"; id="Pergilah ke depan"; vi="Đi trước đi.";
+                          tr="Devam et."; pl="Idź naprzód."; nl="Ga naar voren."; th="ไปข้างหน้า"; uk="Іди вперед."; ja="前へ"; ko="앞으로 가";
+                          ar="إذهبي إلى الأمام" }
+                    key (Keys.Alt ||| Keys.PageUp)
+                        { en="Move up one screen"; zh="上移一屏"; zhHant="上移一屏"; es="Subir una pantalla"; fr="Remonter d’un écran";
+                          de="Eine Bildschirmseite nach oben"; pt="Subir uma tela"; it="Sali di una schermata"; ru="На экран вверх";
+                          hi="एक स्क्रीन ऊपर जाएँ"; id="Naik satu layar"; vi="Lên một màn hình"; tr="Bir ekran yukarı"; pl="O ekran w górę";
+                          nl="Eén scherm omhoog"; th="เลื่อนขึ้นหนึ่งหน้าจอ"; uk="На екран угору"; ja="1 画面上へ移動"; ko="한 화면 위로 이동";
+                          ar="الانتقال شاشة واحدة لأعلى" }
+                    key (Keys.Alt ||| Keys.PageDown)
+                        { en="Move down one screen"; zh="下移一屏"; zhHant="下移一屏"; es="Bajar una pantalla"; fr="Descendre d’un écran";
+                          de="Eine Bildschirmseite nach unten"; pt="Descer uma tela"; it="Scendi di una schermata"; ru="На экран вниз";
+                          hi="एक स्क्रीन नीचे जाएँ"; id="Turun satu layar"; vi="Xuống một màn hình"; tr="Bir ekran aşağı"; pl="O ekran w dół";
+                          nl="Eén scherm omlaag"; th="เลื่อนลงหนึ่งหน้าจอ"; uk="На екран униз"; ja="1 画面下へ移動"; ko="한 화면 아래로 이동";
+                          ar="الانتقال شاشة واحدة لأسفل" }
+                    key (Keys.Alt ||| Keys.PrintScreen)
+                        { en="Copy active window screenshot to clipboard"; zh="将当前窗口截图复制到剪贴板"; zhHant="將當前視窗截圖複製到剪貼簿";
+                          es="Copie la captura de pantalla activa de la ventana en el clipboard";
+                          fr="Copiez la capture d'écran de la fenêtre active sur le tableau de bord";
+                          de="Kopieren Sie einen Aktiven Bildschirm auf das Bildschirmbrett";
+                          pt="Copiar captura de tela ativa da janela para o clipboard"; it="Copia la schermata attiva della finestra al clipboard";
+                          ru="Копировать экран активного окна на клипборд"; hi="सक्रिय विंडो स्क्रीनशॉट को क्लिपबोर्ड पर कॉपी करें";
+                          id="Salin screenshot jendela aktif ke clipboard"; vi="Tải ảnh màn hình cửa sổ hoạt động sang clipboard";
+                          tr="Etkin pencere ekran görüntüsünü clipboard'a kopyalayın";
+                          pl="Kopiowanie zdjęcia ekranu aktywnego okna do deski klipowej";
+                          nl="Kopieer een screenshot van het actieve venster naar het clipboard"; th="สําเนาฉากหน้าต่างที่ทํางานเป็นกระดาน clipboard";
+                          uk="Копіюйте активний скриншот вікна на кліпборд"; ja="アクティブウィンドウのスクリーンショットをクリップボードにコピーする"; ko="활성 창 스크린샷을 클립보드로 복사";
+                          ar="نسخ لقطة الشاشة النشطة من النافذة إلى لوحة المقطوعات" }
+                    key Keys.PrintScreen
+                        { en="Open screen snipping or copy full screen (per settings)"; zh="打开截图工具或复制全屏（取决于设置）"; zhHant="開啟截圖工具或複製全屏（取決於設定）";
+                          es="Toma una captura de pantalla o copia toda la pantalla dependiendo de las configuraciones";
+                          fr="Prendre une capture d'écran ou copier l'écran entier selon les paramètres";
+                          de="Nehmen Sie einen Screenshot oder kopieren Sie den gesamten Bildschirm abhängig von den Einstellungen";
+                          pt="Tome uma captura de tela ou copie a tela inteira dependendo das configurações";
+                          it="Prendere uno screenshot o copiare l'intero schermo a seconda delle impostazioni";
+                          ru="Сделайте скриншот или скопируйте весь экран в зависимости от настроек";
+                          hi="सेटिंग्स के आधार पर स्क्रीनशॉट लें या पूरी स्क्रीन को कॉपी करें";
+                          id="Buat screenshot atau salin seluruh layar tergantung pada pengaturan";
+                          vi="Lấy ảnh chụp màn hình hoặc sao chép toàn bộ màn hình tùy thuộc vào cài đặt";
+                          tr="Ayarlara bağlı olarak ekran görüntüsünü çek veya tüm ekranı kopyalayın";
+                          pl="Zrób zdjęcie ekranu lub skopiować cały ekran w zależności od ustawień";
+                          nl="Maak een screenshot of kopieer het hele scherm afhankelijk van de instellingen";
+                          th="ถ่ายฉากหน้าจอ หรือสําเนาหน้าจอทั้งหมด ขึ้นอยู่กับการตั้งค่า";
+                          uk="Зробіть скриншот або скопіюйте весь екран залежно від налаштувань"; ja="設定に応じてスクリーンショットまたは全スクリーンコピー";
+                          ko="설정에 따라 스크린샷을 찍거나 전체 화면을 복사합니다"; ar="التقاط لقطة الشاشة أو نسخ الشاشة بأكملها اعتمادا على الإعدادات" }
+                    key (Keys.Alt ||| Keys.A)
+                        { en="Focus first suggested action, when available"; zh="聚焦第一项建议操作（如有）"; zhHant="聚焦第一項建議操作（如有）";
+                          es="Enfoque las acciones sugeridas primero, cuando estén disponibles";
+                          fr="Concentrer la première action suggérée, si elle est disponible";
+                          de="Schwerpunkte zuerst vorgeschlagenen Maßnahmen, wenn verfügbar";
+                          pt="Focar em primeiro lugar a acção sugerida, quando disponível"; it="Concentrarsi su iniziative suggerite, se disponibili";
+                          ru="Сосредоточьте внимание на предложенных действиях, когда они доступны";
+                          hi="उपलब्ध होने पर पहले सुझाव दी गई कार्रवाई पर ध्यान केंद्रित करें";
+                          id="Fokus tindakan pertama yang disarankan, jika tersedia"; vi="Tập trung đầu tiên đề xuất hành động, khi có sẵn";
+                          tr="Kullanılabilir olduğunda öncelikle önerilen eylemleri odaklayın.";
+                          pl="Zwróć uwagę na pierwsze sugerowane działania, gdy są dostępne"; nl="Focus eerst voorgestelde actie, indien beschikbaar";
+                          th="จดหมายการดําเนินการที่แนะนําครั้งแรก เมื่อมี"; uk="Фокусуйте спочатку запропоновані дії, коли вони є доступними";
+                          ja="当たり前である場合,最初に提案された行動に焦点を当てる"; ko="가용할 경우 먼저 제안된 행동들을 집중하라"; ar="التركيز أولاً على الإجراءات المقترحة، عندما تكون متاحة" }
+                    key (Keys.Control ||| Keys.Alt ||| Keys.Insert)
+                        { en="Move focus from Windows Sandbox to host"; zh="将焦点从 Windows 沙盒切回主机"; zhHant="將焦點從 Windows 沙盒切回主機";
+                          es="Mover el enfoque de Windows Sandbox al host"; fr="Déplacez le focus de Windows Sandbox à l'hôte";
+                          de="Schieben Sie den Fokus von Windows Sandbox zum Host"; pt="Mover o foco do Windows Sandbox para hospedar";
+                          it="Spostare il focus da Windows Sandbox all'host"; ru="Переместить фокус из Windows Sandbox в хост";
+                          hi="फ़ोकस को विंडोज सैंडबॉक्स से होस्ट पर स्थानांतरित करें"; id="Pindahkan fokus dari Windows Sandbox ke host";
+                          vi="Chuyển tập trung từ Windows Sandbox sang máy chủ"; tr="Windows Sandbox'tan odaklanmayı host'a taşı";
+                          pl="Przenoszenie skupienia z Windows Sandbox do hosta"; nl="Verplaats focus van Windows Sandbox naar host";
+                          th="ขยับโฟกัสจาก Windows Sandbox ไปยัง host"; uk="Переносити фокус з Windows Sandbox на хост";
+                          ja="Windows Sandbox から ホストにフォーカスを移動する"; ko="Windows Sandbox에서 호스팅으로 중점을 이동"; ar="نقل التركيز من Windows Sandbox إلى المضيف" }
+                    key (Keys.Control ||| Keys.F4)
+                        { en="Close active document"; zh="关闭当前文档"; zhHant="關閉當前文件"; es="Documento activo cerrado"; fr="Document actif clôturé";
+                          de="Schließen des aktiven Dokuments"; pt="Documentos ativos fechados"; it="Documento attivo chiuso";
+                          ru="Закрыть активный документ"; hi="सक्रिय दस्तावेज़ को बंद करना"; id="Tutup dokumen aktif"; vi="Tài liệu hoạt động đóng";
+                          tr="Etkin belgeyi kapat"; pl="Zamknij dokument aktywny"; nl="Sluitend actief document"; th="ปิดเอกสารที่ทํางาน";
+                          uk="Заключити активний документ"; ja="アクティブ文書を閉じる"; ko="유효 문서 닫기"; ar="وثيقة نشطة مغلقة" }
+                    key (Keys.Control ||| Keys.F5)
+                        { en="Refresh window"; zh="刷新窗口"; zhHant="重新整理視窗"; es="Ventana de actualización"; fr="Fenêtre de rafraîchissement";
+                          de="Erfrischungsfenster"; pt="Janela de atualização"; it="Finestra di aggiornamento"; ru="Окно обновления";
+                          hi="रिफ्रेश विंडो"; id="Jendela Pembaruan"; vi="Chiếc cửa sổ làm mới"; tr="Yenilenme penceresi"; pl="Okno odświeżenia";
+                          nl="Verfrissingsvenster"; th="หน้าต่างปรับปรุง"; uk="Окно оновлення"; ja="フレッシュウィンドウ"; ko="리프레저 창"; ar="نافذة التجديد" }
+                    key (Keys.Control ||| Keys.R)
+                        { en="Refresh window"; zh="刷新窗口"; zhHant="重新整理視窗"; es="Ventana de actualización"; fr="Fenêtre de rafraîchissement";
+                          de="Erfrischungsfenster"; pt="Janela de atualização"; it="Finestra di aggiornamento"; ru="Окно обновления";
+                          hi="रिफ्रेश विंडो"; id="Jendela Pembaruan"; vi="Chiếc cửa sổ làm mới"; tr="Yenilenme penceresi"; pl="Okno odświeżenia";
+                          nl="Verfrissingsvenster"; th="หน้าต่างปรับปรุง"; uk="Окно оновлення"; ja="フレッシュウィンドウ"; ko="리프레저 창"; ar="نافذة التجديد" }
+                    key Keys.F5 { en="Refresh window"; zh="刷新窗口"; zhHant="重新整理視窗"; es="Ventana de actualización"; fr="Fenêtre de rafraîchissement";
+                                  de="Erfrischungsfenster"; pt="Janela de atualização"; it="Finestra di aggiornamento"; ru="Окно обновления";
+                                  hi="रिफ्रेश विंडो"; id="Jendela Pembaruan"; vi="Chiếc cửa sổ làm mới"; tr="Yenilenme penceresi"; pl="Okno odświeżenia";
+                                  nl="Verfrissingsvenster"; th="หน้าต่างปรับปรุง"; uk="Окно оновлення"; ja="フレッシュウィンドウ"; ko="리프레저 창"; ar="نافذة التجديد" }
+                    key Keys.Escape { en="Dismiss or stop"; zh="关闭或停止当前操作"; zhHant="關閉或停止當前操作"; es="Descargar o detener"; fr="Dépêcher ou arrêter";
+                                      de="Ablehnen oder stoppen"; pt="Revocar ou parar"; it="Scartare o interrompere"; ru="Отбросить или остановить";
+                                      hi="खारिज या रोकें"; id="Menolak atau berhenti"; vi="Tháo bỏ hoặc dừng"; tr="İptal veya durdur";
+                                      pl="Wyrzucić lub zatrzymać"; nl="Verwijder of stop"; th="ยกเลิกหรือหยุด"; uk="Відкинути або зупинити"; ja="棄却または停止";
+                                      ko="폐기 또는 중지"; ar="إرفض أو إيقاف" }
+                    key Keys.F6 { en="Cycle window focus"; zh="切换窗口内焦点"; zhHant="切換視窗內焦點"; es="Cambiar el enfoque dentro de una ventana";
+                                  fr="Transformer le focus dans une fenêtre"; de="Schalten Sie den Fokus innerhalb eines Fensters";
+                                  pt="Troque de foco dentro de uma janela"; it="Cambiare il focus all'interno di una finestra"; ru="Сменить фокус в окне";
+                                  hi="विंडो के भीतर फोकस स्विच करें"; id="Pindah fokus di dalam jendela"; vi="Chuyển tập trung trong cửa sổ";
+                                  tr="Pencerede odaklanmayı değiştir"; pl="Zmień fokus w oknie"; nl="Schakel de focus binnen een raam";
+                                  th="เปลี่ยนความสนใจภายในหน้าต่าง"; uk="Змінюйте фокус у вікні"; ja="ウィンドウ内の焦点を切り替える"; ko="창 안에서 초점을 전환";
+                                  ar="تغيير التركيز داخل النافذة" }
+                    key Keys.F10 { en="Activate menu bar"; zh="激活菜单栏"; zhHant="啟用選單欄"; es="Activar la barra de menú"; fr="Activer la barre de menu";
+                                   de="Aktivieren Sie die Menüleiste"; pt="Ativa a barra de menu"; it="Attivare la barra dei menu"; ru="Активировать меню";
+                                   hi="मेनू बार को सक्रिय करें"; id="Aktifkan menu bar"; vi="Thiết lập menu bar"; tr="Menü çubuğunu etkinleştir";
+                                   pl="Aktywowanie paska menu"; nl="Menubalk activeren"; th="เปิด แถวเมนู"; uk="Активіруйте панель меню"; ja="メニューバーを起動する";
+                                   ko="메뉴 바를 활성화"; ar="تنشيط شريط القائمة" }
+                    key (Keys.Control ||| Keys.ShiftKey)
+                        { en="Switch keyboard layout"; zh="切换键盘布局"; zhHant="切換鍵盤佈局"; es="Cambiar el diseño del teclado";
+                          fr="Modifier la mise en page du clavier"; de="Schalter Keyboard-Layout"; pt="Mudança de layout do teclado";
+                          it="Cambiare il layout della tastiera"; ru="Перемены клавиатуры"; hi="कीबोर्ड लेआउट स्विच करें";
+                          id="Pergantian tata letak keyboard"; vi="Thay đổi bố cục bàn phím"; tr="Klavye düzenini değiştir";
+                          pl="Przełącz ustawienie klawiatury"; nl="Schakel het toetsenbord uit"; th="เปลี่ยนการวางแผนคีย์บอร์ด";
+                          uk="Змінюйте плату клавіатури"; ja="キーボードのレイアウトを切り替え"; ko="키보드 레이아웃을 변경"; ar="قم بتغيير ترتيب لوحة المفاتيح" }
+                    key (Keys.Control ||| Keys.Space)
+                        { en="Toggle Chinese IME"; zh="切换中文输入法"; zhHant="切換中文輸入法"; es="Cambiar el método de entrada chino";
+                          fr="Modifier la méthode d'entrée chinoise"; de="Schalten Sie die chinesische Eingabemethode"; pt="Método de entrada chinês";
+                          it="Metodo di input cinese di commutazione"; ru="Переключите китайский метод ввода"; hi="चीनी इनपुट विधि स्विच करें";
+                          id="Pindah metode input Cina"; vi="chuyển đổi phương pháp nhập của Trung Quốc"; tr="Çince giriş yöntemi değiştir";
+                          pl="Przełącz metodę wejścia chińskiego"; nl="Schakel Chinese ingangsmethode"; th="เปลี่ยนวิธีการเข้าจีน";
+                          uk="Переключайте китайський метод введення"; ja="中国入力方法を切り替える"; ko="중국 입력 방법을 전환"; ar="أسلوب إدخال الصينية" }
+                    win Keys.A { en="Quick Settings (Windows 11) or Action Center (Windows 10)"; zh="快速设置（Windows 11）或操作中心（Windows 10）";
+                                 zhHant="快速設定（Windows 11）或操作中心（Windows 10）"; es="Configuración rápida (Windows 11) o Centro de acción (Windows 10)";
+                                 fr="Paramètres rapides (Windows 11) ou centre d'action (Windows 10)";
+                                 de="Schnelle Einstellungen (Windows 11) oder Aktionszentrum (Windows 10)";
+                                 pt="Configurações rápidas (Windows 11) ou Centro de Ação (Windows 10)";
+                                 it="Impostazioni veloci (Windows 11) o Action Center (Windows 10)";
+                                 ru="Быстрые настройки (Windows 11) или Центр действий (Windows 10)";
+                                 hi="त्वरित सेटिंग्स (विंडोज 11) या एक्शन सेंटर (विंडोज़ 10)";
+                                 id="Pengaturan Cepat (Windows 11) atau Action Center (Windows 10)";
+                                 vi="Quick Settings (Windows 11) hoặc Action Center (Windows 10)";
+                                 tr="Hızlı Ayarlar (Windows 11) veya Eylem Merkezi (Windows 10)";
+                                 pl="Szybkie ustawienia (Windows 11) lub Centrum Działania (Windows 10)";
+                                 nl="Snelle instellingen (Windows 11) of actiecentrum (Windows 10)";
+                                 th="การตั้งค่ารวดเร็ว (Windows 11) หรือ Action Center (Windows 10)";
+                                 uk="Швидкі налаштування (Windows 11) або Центр дій (Windows 10)"; ja="簡単な設定 (Windows 11) またはアクションセンター (Windows 10)";
+                                 ko="빠른 설정 (Windows 11) 또는 액션 센터 (Windows 10)"; ar="الإعدادات السريعة (ويندوز 11) أو مركز العمل (ويندوس 10)" }
+                    win (Keys.Shift ||| Keys.A)
+                        { en="Focus Windows tip"; zh="聚焦 Windows 提示"; zhHant="聚焦 Windows 提示"; es="Punta de enfoque de Windows";
+                          fr="Pointe de mise au point Windows"; de="Konzentrieren Sie Windows Tipp"; pt="Dica de foco Windows";
+                          it="Concentrate Windows tip"; ru="Концентрировать консоль окна"; hi="फोकस विंडोज टिप"; id="Fokus Windows tip";
+                          vi="Chuyển tiêu điểm đến mẹo Windows"; tr="Fokus Windows ipucu"; pl="Skoncentrować Windows tip"; nl="Focus op Windows-tip";
+                          th="จุดจดหมาย Windows"; uk="Концентрація Windows Tip"; ja="フォーカス ウィンドウの先端"; ko="포커스 윈도 팁"; ar="النقطة التركيز على Windows" }
+                    win (Keys.Alt ||| Keys.B)
+                        { en="Toggle HDR"; zh="切换 HDR"; zhHant="切換 HDR"; es="Habilitar o desactivar HDR"; fr="Activer ou désactiver HDR";
+                          de="HDR aktivieren oder deaktivieren"; pt="Ativar ou desativar HDR"; it="Abilitare o disattivare HDR";
+                          ru="Включить или отключить HDR"; hi="HDR को सक्षम या निष्क्रिय करें"; id="Mengaktifkan atau menonaktifkan HDR";
+                          vi="Khả năng hoặc vô hiệu hóa HDR"; tr="HDR'yi etkinleştir veya devre dışı bırak"; pl="Włącz lub wyłącz HDR";
+                          nl="HDR in- of uitschakelen"; th="เปิดหรือปิด HDR"; uk="Включити або відключити HDR"; ja="HDRを有効または無効にする";
+                          ko="HDR를 활성화하거나 비활성화"; ar="تمكين أو تعطيل HDR" }
+                    win Keys.C { en="Copilot or Search (Windows 11)"; zh="Copilot 或搜索（Windows 11）"; zhHant="Copilot 或搜尋（Windows 11）";
+                                 es="Copilot o Buscar (Windows 11)"; fr="Copilot ou Recherche (Windows 11)"; de="Copilot oder Suche (Windows 11)";
+                                 pt="Copilot ou Pesquisa (Windows 11)"; it="Copilot o Ricerca (Windows 11)"; ru="Copilot или поиск (Windows 11)";
+                                 hi="Copilot या खोज (Windows 11)"; id="Copilot atau Pencarian (Windows 11)"; vi="Copilot hoặc Tìm kiếm (Windows 11)";
+                                 tr="Copilot veya Arama (Windows 11)"; pl="Copilot lub wyszukiwanie (Windows 11)"; nl="Copilot of Zoeken (Windows 11)";
+                                 th="Copilot หรือค้นหา (Windows 11)"; uk="Copilot або пошук (Windows 11)"; ja="Copilot または検索 (Windows 11)";
+                                 ko="Copilot 또는 검색 (Windows 11)"; ar="Copilot أو البحث (Windows 11)" }
+                    win (Keys.Alt ||| Keys.D)
+                        { en="Show or hide date and time"; zh="显示或隐藏日期和时间"; zhHant="顯示或隱藏日期和時間"; es="Mostrar o ocultar fecha y hora";
+                          fr="Afficher ou cacher la date et l'heure"; de="Datum und Uhrzeit anzeigen oder verbergen";
+                          pt="Mostrar ou esconder data e hora"; it="Mostrare o nascondere data e ora"; ru="Показывать или скрывать дату и время";
+                          hi="दिनांक और समय दिखाएँ या छिपाएँ"; id="Tampilkan atau sembunyikan tanggal dan waktu"; vi="Hiển thị hoặc ẩn ngày và giờ";
+                          tr="Tarih ve saat göster veya gizle"; pl="Pokazać lub ukryć datę i godzinę"; nl="Datum en tijd tonen of verbergen";
+                          th="แสดงหรือซ่อนวันและเวลา"; uk="Показувати або приховувати дату і час"; ja="日付と時刻を表示または隠す"; ko="날짜와 시간을 표시하거나 숨기기";
+                          ar="إظهار أو إخفاء التاريخ والوقت" }
+                    win (Keys.Alt ||| Keys.Down)
+                        { en="Snap to bottom half"; zh="贴靠到屏幕下半部"; zhHant="貼靠到螢幕下半部"; es="Mover la ventana a la mitad inferior de la pantalla";
+                          fr="déplacer la fenêtre vers la moitié inférieure de l'écran";
+                          de="Bewegen Sie das Fenster zur unteren Hälfte des Bildschirms"; pt="Mover a janela para a metade inferior da tela";
+                          it="Spostare la finestra nella metà inferiore dello schermo"; ru="Переместить окно в нижнюю половину экрана";
+                          hi="स्क्रीन के निचले भाग में विंडो स्थानांतरित करें"; id="Pindahkan jendela ke bagian bawah layar";
+                          vi="Di chuyển cửa sổ đến nửa dưới của màn hình"; tr="Pencereyi ekranın alt yarısına taşı";
+                          pl="Przenoszenie okna do dolnej połowy ekranu"; nl="Verplaats venster naar de onderste helft van het scherm";
+                          th="ขยับหน้าต่างไปที่ครึ่งล่างของจอ"; uk="Перенести вікно в нижню половину екрану"; ja="ウィンドウを画面の下半分に配置";
+                          ko="창을 화면 아래쪽 절반에 맞추기"; ar="تحريك النافذة إلى النصف السفلي من الشاشة" }
+                    win (Keys.Alt ||| Keys.Up)
+                        { en="Snap to top half"; zh="贴靠到屏幕上半部"; zhHant="貼靠到螢幕上半部"; es="Mover la ventana a la mitad superior de la pantalla";
+                          fr="déplacer la fenêtre vers la moitié supérieure de l'écran";
+                          de="Bewegen Sie das Fenster zur oberen Hälfte des Bildschirms"; pt="Mover a janela para a metade superior da tela";
+                          it="Spostare la finestra nella metà superiore dello schermo"; ru="Переместить окно в верхнюю половину экрана";
+                          hi="विंडो को स्क्रीन के ऊपरी भाग में ले जाएं"; id="Pindahkan jendela ke bagian atas layar";
+                          vi="Di chuyển cửa sổ đến nửa trên cùng của màn hình"; tr="Pencereyi ekranın üst yarısına taşı";
+                          pl="Przenoszenie okna do górnej połowy ekranu"; nl="Verplaats venster naar de bovenste helft van het scherm";
+                          th="ขยับหน้าต่างไปที่ครึ่งบนของจอ"; uk="Перемісти вікно в верхню половину екрану"; ja="ウィンドウを画面の上半分に配置";
+                          ko="창을 화면 위쪽 절반에 맞추기"; ar="تحريك النافذة إلى النصف العلوي من الشاشة" }
+                    win (Keys.Alt ||| Keys.H)
+                        { en="Focus keyboard during dictation"; zh="听写时聚焦键盘"; zhHant="聽寫時聚焦鍵盤"; es="El teclado de enfoque durante la dictación";
+                          fr="Concentrez-vous sur le clavier pendant la diction"; de="Konzentrieren Sie sich auf die Tastatur beim Diktieren";
+                          pt="Concentre o teclado durante o ditado"; it="Concentrate la tastiera durante la dittazione";
+                          ru="Фокусируйте клавиатуру во время диктанта"; hi="डिटेक्शन के दौरान फोकस कीबोर्ड"; id="Fokus keyboard selama diktas";
+                          vi="Tập trung bàn phím khi đọc lệnh"; tr="Dikte sırasında tekerleğin odaklanması";
+                          pl="Zwróć uwagę na klawiaturę podczas diktacji"; nl="Focus toetsenbord tijdens het dicteren";
+                          th="คีย์บอร์ดโฟกัสระหว่างการสั่ง"; uk="Фокусуйте клавіатуру під час диктування"; ja="ディクタする際にキーボードを集中する";
+                          ko="디렉션 중에 키보드를 집중시키"; ar="التركيز على لوحة المفاتيح أثناء التنويم" }
+                    win (Keys.Alt ||| Keys.K)
+                        { en="Toggle microphone in supported apps"; zh="在支持的应用中切换麦克风"; zhHant="在支援的應用中切換麥克風";
+                          es="Cambiar el micrófono en las aplicaciones compatibles";
+                          fr="Toucher le microphone dans les applications prises en charge"; de="Mikrofon in unterstützten Apps aktivieren";
+                          pt="Toque o microfone em aplicativos suportados"; it="Togliare il microfono nelle app supportate";
+                          ru="Выключить микрофон в поддерживаемых приложениях"; hi="समर्थित ऐप्स में माइक्रोफ़ोन टॉगल करें";
+                          id="Mengaktifkan mikrofon dalam aplikasi yang didukung"; vi="Đổi micrô trong các ứng dụng được hỗ trợ";
+                          tr="Desteklenen uygulamalarda mikrofon oynat"; pl="Wyłącz mikrofon w obsługiwanych aplikacjach";
+                          nl="Mikrofoon wijzigen in ondersteunde apps"; th="เปลี่ยนไมโครโฟนในแอพที่สนับสนุน";
+                          uk="Переміщення мікрофона в підтриманих програмах"; ja="サポートされているアプリでマイクを切り替える"; ko="지원되는 응용 프로그램에서 마이크를 조정";
+                          ar="أزيل الميكروفون في التطبيقات المدعومة" }
+                    win Keys.Oemcomma
+                        { en="Peek at desktop"; zh="速览桌面"; zhHant="速覽桌面"; es="Visualiza el escritorio"; fr="Prévisualiser le bureau";
+                          de="Vorschau des Desktops"; pt="Visualizar o desktop"; it="Preview del desktop"; ru="Просмотр рабочего стола";
+                          hi="डेस्कटॉप का पूर्वावलोकन"; id="Pratinjau desktop"; vi="Xem trước desktop"; tr="Masaüstü önizleme";
+                          pl="Przejrzyj komputer"; nl="Voorbeeld van de desktop"; th="ดูหน้าโต๊ะทํางาน"; uk="Передбачення робочого столу";
+                          ja="デスクトップのプレビュー"; ko="데스크톱 미리보기"; ar="عرض مسبق للمكتب" }
+                    win (Keys.Control ||| Keys.C)
+                        { en="Toggle color filters (shortcut must be enabled)"; zh="切换颜色滤镜（需先启用此快捷键）"; zhHant="切換顏色濾鏡（需先啟用此快捷鍵）";
+                          es="Cambiar los filtros de color (se debe habilitar el atajo)";
+                          fr="Faites changer les filtres de couleur (il faut activer le raccourci)";
+                          de="Wechselfarbfilter (Verknüpfung muss aktiviert sein)"; pt="Selecione os filtros de cor (o atalho deve ser habilitado)";
+                          it="Togliare i filtri di colore (deve essere abilitata la scorciatoia)";
+                          ru="Променить цветовые фильтры (сокращение должно быть включено)"; hi="रंग फ़िल्टर टॉगल करें (शॉर्टकट सक्षम होना चाहिए)";
+                          id="Tukar filter warna (shortcut harus diaktifkan)"; vi="Chuyển đổi bộ lọc màu sắc (chúng tắt phải được bật)";
+                          tr="Renk filtrelerini değiştir (kısayol etkinleştirilmelidir)"; pl="Przełącz filtry kolorowe (muszą być włączone skrót)";
+                          nl="Kleurfilters wijzigen (verkorting moet ingeschakeld zijn)"; th="เปลี่ยนเครื่องกรองสี (ต้องเปิดการตัดแยก)";
+                          uk="Переміщення кольорових фільтрів (короткий перехід повинен бути включений)"; ja="カラーフィルターをタグする (ショートカットが有効である)";
+                          ko="색상 필터를 변경하십시오 (축축이 활성화되어야 합니다)"; ar="قم بتبديل مرشحات الألوان (يجب تمكين اختصار)" }
+                    win (Keys.Control ||| Keys.Enter)
+                        { en="Toggle Narrator"; zh="切换讲述人"; zhHant="切換講述人"; es="Encienda o apaga el narrador";
+                          fr="Allumez ou éteignez le narrateur"; de="Schalten Sie den Narrator ein oder aus."; pt="Ligue ou desligue o Narrator";
+                          it="Accendi o spegni il narratore"; ru="Включить или выключить повествователь"; hi="कथाकार को चालू या बंद करें";
+                          id="Menyalakan Narator atau mati"; vi="Tắt hoặc tắt Narrator"; tr="Hikayeciyi açın ya da kapatın.";
+                          pl="Włączyć narrator lub wyłączyć"; nl="Zet de Narrator aan of uit."; th="เปิดหรือปิด Narrator";
+                          uk="Включіть чи виключіть резюме"; ja="ストーリーテラーをオンまたはオフにする"; ko="내레이터를 켜거나 끄세요"; ar="تشغيل راويتر أو إيقافه" }
+                    win (Keys.Control ||| Keys.F)
+                        { en="Find network computers"; zh="查找网络计算机"; zhHant="查詢網路計算機"; es="Encuentra computadoras de red";
+                          fr="Trouver des ordinateurs réseau"; de="Finden Sie Netzwerkcomputer"; pt="Encontrar computadores de rede";
+                          it="Trova computer di rete"; ru="Найти компьютер в сети"; hi="नेटवर्क कंप्यूटर खोजें"; id="Temukan komputer jaringan";
+                          vi="Tìm máy tính mạng"; tr="Ağ bilgisayarlarını bul"; pl="Znajdź komputery sieciowe"; nl="Zoek netwerkcomputers";
+                          th="ค้นหาคอมพิวเตอร์เครือข่าย"; uk="Знайдіть мережні комп'ютери"; ja="ネットワークコンピュータを探す"; ko="네트워크 컴퓨터 를 찾아";
+                          ar="العثور على أجهزة الكمبيوتر" }
+                    win (Keys.Control ||| Keys.Q)
+                        { en="Quick Assist"; zh="快速助手"; zhHant="快速助手"; es="Ayuda rápida"; fr="Une aide rapide"; de="Schnelle Hilfe";
+                          pt="Assistência Rápida"; it="Assistenza rapida"; ru="Быстрая помощь"; hi="त्वरित सहायता"; id="Bantuan Cepat";
+                          vi="Giúp nhanh chóng"; tr="Hızlı Yardım"; pl="Szybka pomoc"; nl="Snelle hulp"; th="การช่วยเหลือรวดเร็ว";
+                          uk="Швидка допомога"; ja="迅速な支援"; ko="빠른 도움"; ar="المساعدة السريعة" }
+                    win (Keys.Control ||| Keys.Shift ||| Keys.B)
+                        { en="Reset graphics driver for a blank screen"; zh="黑屏时重置显卡驱动"; zhHant="黑屏時重置顯示卡驅動";
+                          es="Resete el controlador de gráficos si la pantalla está en blanco";
+                          fr="Réinitialiser le pilote graphique si l'écran est vide";
+                          de="Wenn der Bildschirm leer ist, wird der Grafiktreiber neu eingestellt.";
+                          pt="Resetar o driver gráfico se a tela estiver em branco"; it="Resettare il driver grafico se lo schermo è vuoto";
+                          ru="Перезагрузить драйвер графики, если экран пустой"; hi="यदि स्क्रीन खाली है तो ग्राफिक्स ड्राइवर को रीसेट करें";
+                          id="Reset driver grafis jika layar kosong"; vi="Cài đặt lại trình điều khiển đồ họa nếu màn hình trống";
+                          tr="Ekran boşsa grafik sürücüsünü yeniden ayarlayın"; pl="Odresetowanie sterownika graficznego jeśli ekran jest pusty";
+                          nl="Reset de grafische driver als het scherm leeg is"; th="เปลี่ยนไดรฟ์เกฟิก หากจอว่าง";
+                          uk="Перенаправляйте драйвер графіки, якщо екран пусте"; ja="画面が空いている場合,グラフィック・ドライバをリセットする"; ko="화면이 빈 경우 그래픽 드라이버를 다시 설정";
+                          ar="إعادة تعيين مدير الرسومات إذا كان الشاشة فارغة" }
+                    win (Keys.Control ||| Keys.Space)
+                        { en="Previous input method"; zh="上一个输入法"; zhHant="上一個輸入法"; es="Método de entrada anterior";
+                          fr="Méthode d'entrée précédente"; de="Frühere Eingabeverfahren"; pt="Método de entrada anterior";
+                          it="Metodo di input precedente"; ru="Предыдущий метод ввода"; hi="पिछली इनपुट विधि"; id="Metode input sebelumnya";
+                          vi="Phương pháp đầu vào trước đây"; tr="Önceki giriş yöntemi"; pl="Poprzednia metoda wprowadzenia";
+                          nl="Eerdere inputmethode"; th="วิธีการเข้าก่อนหน้านี้"; uk="Попередній метод введення"; ja="前回の入力方法"; ko="이전 입력 방법";
+                          ar="طريقة الإدخال السابقة" }
+                    win (Keys.Control ||| Keys.V)
+                        { en="Open sound output settings (Windows 11)"; zh="打开声音输出设置（Windows 11）"; zhHant="開啟聲音輸出設定（Windows 11）";
+                          es="Configuración de salida de sonido abierta (Windows 11)"; fr="Configuration de sortie sonore ouverte (Windows 11)";
+                          de="Einstellungen für offene Klangleistung (Windows 11)"; pt="Configurações de saída de som aberta (Windows 11)";
+                          it="Impostazioni di uscita sonora aperta (Windows 11)"; ru="Открытые настройки выхода звука (Windows 11)";
+                          hi="ध्वनि आउटपुट सेटिंग्स खोलें (Windows 11)"; id="Pengaturan output suara terbuka (Windows 11)";
+                          vi="Thiết lập đầu ra âm thanh mở (Windows 11)"; tr="Açık ses çıkış ayarları (Windows 11)";
+                          pl="Ustawienia wyjścia dźwięku otwartego (Windows 11)"; nl="Open geluidsauto-instellingen (Windows 11)";
+                          th="การตั้งค่าการออกเสียงเปิด (Windows 11)"; uk="Настройки відкритого звукового виходу (Windows 11)";
+                          ja="オープン音源設定 (Windows 11)"; ko="오픈 사운드 출력 설정 (Windows 11)"; ar="إعدادات خروج الصوت المفتوح (Windows 11)" }
                     true,Keys.Down,restoreOrMinimize
-                    win Keys.Escape "Close Magnifier" "关闭放大镜"
-                    win Keys.F "Feedback Hub" "反馈中心"
-                    win Keys.OemQuestion "IME reconversion" "输入法重转换"
-                    win Keys.G "Game Bar" "游戏栏"
-                    win Keys.H "Voice typing" "语音输入"
-                    win Keys.Home "Minimize or restore other windows" "最小化或还原其他窗口"
-                    win Keys.J "Recall (supported PCs)" "回顾（支持的电脑）"
-                    win Keys.K "Open Cast to choose a wireless display" "打开投放面板，选择无线显示器"
-                    win Keys.L "Lock computer" "锁定计算机"
-                    win Keys.M "Minimize all windows" "最小化所有窗口"
-                    win Keys.OemMinus "Zoom out in Magnifier" "放大镜缩小"
-                    win Keys.N "Notifications and calendar" "通知和日历"
-                    win Keys.O "Lock or unlock screen rotation" "锁定或解锁屏幕旋转"
-                    win Keys.P "Choose a projection mode" "选择投影模式"
-                    win Keys.Pause "Open System > About" "打开系统设置中的「关于」"
-                    win Keys.OemPeriod "Emoji panel" "表情符号面板"
-                    win Keys.OemSemicolon "Emoji panel" "表情符号面板"
-                    win Keys.Oemplus "Zoom in with Magnifier" "放大镜放大"
-                    win Keys.PrintScreen "Save full-screen capture to Pictures/Screenshots" "保存全屏截图到「图片」中的「屏幕截图」"
-                    win Keys.Q "Windows search" "Windows 搜索"
-                    win (Keys.Shift ||| Keys.Down) "Restore window height" "还原窗口高度"
-                    win (Keys.Shift ||| Keys.Enter) "Full screen in UWP apps" "UWP 应用全屏"
+                    win Keys.Escape { en="Close Magnifier"; zh="关闭放大镜"; zhHant="關閉放大鏡"; es="Cerrar la Lupa"; fr="Fermer la Loupe";
+                                      de="Bildschirmlupe schließen"; pt="Fechar a Lupa"; it="Chiudi la lente di ingrandimento"; ru="Закрыть экранную лупу";
+                                      hi="आवर्धक बंद करें"; id="Tutup kaca pembesar"; vi="Đóng Kính lúp"; tr="Büyüteci kapat"; pl="Zamknij Lupę";
+                                      nl="Vergrootglas sluiten"; th="ปิดแว่นขยาย"; uk="Закрити екранну лупу"; ja="拡大鏡を閉じる"; ko="돋보기 닫기"; ar="إغلاق المكبّر" }
+                    win Keys.F { en="Feedback Hub"; zh="反馈中心"; zhHant="反饋中心"; es="Hub de retroalimentación"; fr="Hub de rétroaction"; de="Feedback Hub";
+                                 pt="Hub de Feedback"; it="Hub di feedback"; ru="Центр обратной связи"; hi="प्रतिक्रिया केंद्र"; id="Hub umpan balik";
+                                 vi="Hub phản hồi"; tr="İletişim Merkezi"; pl="Hub zwrotów"; nl="Feedback Hub"; th="แหล่งตอบกลับ"; uk="Центр відгуку";
+                                 ja="フィードバックハブ"; ko="피드백 허브"; ar="مركز تعليقات" }
+                    win Keys.OemQuestion
+                        { en="IME reconversion"; zh="输入法重转换"; zhHant="輸入法重轉換"; es="Convertir el texto de entrada de nuevo (IME)";
+                          fr="Convertir à nouveau le texte d'entrée (IME)"; de="Umwandeln Sie den Eingabetext erneut (IME)";
+                          pt="Converter o texto de entrada novamente (IME)"; it="Convertire nuovamente il testo di input (IME)";
+                          ru="Преобразовать входный текст снова (IME)"; hi="इनपुट पाठ को फिर से परिवर्तित करें (IME)";
+                          id="Ubah teks input lagi (IME)"; vi="Chuyển đổi văn bản nhập lại (IME)"; tr="Giriş metnini yeniden dönüştür (IME)";
+                          pl="Konwersja tekstu wejściowego ponownie (IME)"; nl="Converteer de ingangstekst opnieuw (IME)";
+                          th="เปลี่ยนบทความเข้าอีกครั้ง (IME)"; uk="Знову перетворити вхідний текст (IME)"; ja="入力テキストを再び変換する (IME)";
+                          ko="입력 텍스트를 다시 변환 (IME)"; ar="تحويل النص المدخل مرة أخرى (IME)" }
+                    win Keys.G { en="Game Bar"; zh="游戏栏"; zhHant="遊戲欄"; es="Game Bar"; fr="Game Bar"; de="Game Bar"; pt="Game Bar"; it="Game Bar";
+                                 ru="Game Bar"; hi="Game Bar"; id="Game Bar"; vi="Game Bar"; tr="Game Bar"; pl="Game Bar"; nl="Game Bar"; th="Game Bar";
+                                 uk="Game Bar"; ja="Game Bar"; ko="Game Bar"; ar="Game Bar" }
+                    win Keys.H { en="Voice typing"; zh="语音输入"; zhHant="語音輸入"; es="Escribir por voz"; fr="Tapeur de voix"; de="Sprachtipping";
+                                 pt="Digitação por voz"; it="Scrittura vocale"; ru="Голосовой настройка"; hi="आवाज टाइपिंग"; id="Ketik suara";
+                                 vi="Nhập bằng giọng nói"; tr="Sesle yazma"; pl="Typowanie głosowe"; nl="Stemtypen"; th="การเขียนเสียง"; uk="Голосний типів";
+                                 ja="音声入力"; ko="음성 타이핑"; ar="كتابة الصوت" }
+                    win Keys.Home { en="Minimize or restore other windows"; zh="最小化或还原其他窗口"; zhHant="最小化或還原其他視窗"; es="Minimizar o restaurar otras ventanas";
+                                    fr="Minimiser ou restaurer d'autres fenêtres"; de="Minimierung oder Wiederherstellung anderer Fenster";
+                                    pt="Minimizar ou restaurar outras janelas"; it="Minimizzare o ripristinare altre finestre";
+                                    ru="Минимизировать или восстановить другие окна"; hi="अन्य विंडो को न्यूनतम या पुनर्स्थापित करें";
+                                    id="Mengurangi atau mengembalikan jendela lain"; vi="Giảm hoặc khôi phục các cửa sổ khác";
+                                    tr="Diğer pencereleri en aza indirmek veya geri yüklemek"; pl="Minimalizować lub przywrócić inne okna";
+                                    nl="Vermindering of herstel van andere ramen"; th="ลดหรือฟื้นฟูหน้าต่างอื่น ๆ";
+                                    uk="Мінімізація або відновлення інших вікон"; ja="他のウィンドウを最小限に抑えるか復元する"; ko="다른 창을 최소화하거나 복원";
+                                    ar="الحد الأدنى أو استعادة النوافذ الأخرى" }
+                    win Keys.J { en="Recall (supported PCs)"; zh="回顾（支持的电脑）"; zhHant="回顧（支援的電腦）"; es="Recall"; fr="Recall"; de="Recall"; pt="Recall";
+                                 it="Recall"; ru="Recall"; hi="Recall"; id="Recall"; vi="Recall"; tr="Recall"; pl="Recall"; nl="Recall"; th="Recall";
+                                 uk="Recall"; ja="Recall"; ko="Recall"; ar="Recall" }
+                    win Keys.K { en="Open Cast to choose a wireless display"; zh="打开投放面板，选择无线显示器"; zhHant="開啟投放面板，選擇無線顯示器";
+                                 es="Abre Cast para elegir una pantalla inalámbrica"; fr="Ouvrez Cast pour choisir un affichage sans fil";
+                                 de="Öffnen Sie Cast, um ein drahtloses Display auszuwählen"; pt="Abre Cast para escolher uma tela sem fio";
+                                 it="Aprire Cast per scegliere un display wireless"; ru="Откройте Каст для выбора беспроводного дисплея";
+                                 hi="वायरलेस डिस्प्ले चुनने के लिए कैस्ट खोलें"; id="Buka Cast untuk memilih tampilan nirkabel";
+                                 vi="Mở Cast để chọn màn hình không dây"; tr="Kablosuz ekran seçmek için Cast Aç";
+                                 pl="Otwórz Cast do wyboru wyświetlacza bezprzewodowego"; nl="Open Cast om een draadloos scherm te kiezen";
+                                 th="เปิด Cast เพื่อเลือกหน้าจอไร้สาย"; uk="Відкрити Cast для вибору бездротового дисплею"; ja="無線ディスプレイを選択するキャストを開く";
+                                 ko="무선 디스플레이를 선택하기 위해 캐스트를 열"; ar="افتح القائمة لاختيار الشاشة اللاسلكية" }
+                    win Keys.L { en="Lock computer"; zh="锁定计算机"; zhHant="鎖定計算機"; es="Bloqueo de computadora"; fr="Fermeture de l'ordinateur";
+                                 de="Schließen des Computers"; pt="Bloquear computador"; it="Chiudere il computer"; ru="Замок компьютера";
+                                 hi="कंप्यूटर लॉक करें"; id="Kunci komputer"; vi="khóa máy tính"; tr="Bilgisayarı kilitle"; pl="Zamknij komputer";
+                                 nl="Sluit computer"; th="ปิดคอมพิวเตอร์"; uk="Замок комп'ютера"; ja="コンピュータをロックする"; ko="컴퓨터 잠금"; ar="قفل الكمبيوتر" }
+                    win Keys.M { en="Minimize all windows"; zh="最小化所有窗口"; zhHant="最小化所有視窗"; es="Minimizar todas las ventanas";
+                                 fr="Minimiser toutes les fenêtres"; de="Alle Fenster minimieren"; pt="Minimizar todas as janelas";
+                                 it="Minimizzare tutte le finestre"; ru="Минимизируйте все окна"; hi="सभी विंडो को न्यूनतम करें";
+                                 id="Minimalkan semua jendela"; vi="Giảm thiểu tất cả các cửa sổ"; tr="Tüm pencereleri en aza indir";
+                                 pl="Minimalizuj wszystkie okna"; nl="Alle ramen minimaliseren"; th="ลดหน้าต่างทั้งหมดให้น้อยลง"; uk="Минімізуйте всі вікна";
+                                 ja="すべてのウィンドウを最小限に抑える"; ko="모든 창을 최소화"; ar="تقليل جميع النوافذ" }
+                    win Keys.OemMinus
+                        { en="Zoom out in Magnifier"; zh="放大镜缩小"; zhHant="放大鏡縮小"; es="Alejar con la Lupa"; fr="Zoom arrière avec la Loupe";
+                          de="Mit der Bildschirmlupe verkleinern"; pt="Diminuir zoom da Lupa"; it="Riduci con la lente di ingrandimento";
+                          ru="Уменьшить масштаб экранной лупы"; hi="आवर्धक में ज़ूम आउट करें"; id="Perkecil tampilan dengan kaca pembesar";
+                          vi="Thu nhỏ bằng Kính lúp"; tr="Büyüteçte uzaklaştır"; pl="Pomniejsz w Lupie"; nl="Uitzoomen met Vergrootglas";
+                          th="ย่อด้วยแว่นขยาย"; uk="Зменшити масштаб екранної лупи"; ja="拡大鏡で縮小"; ko="돋보기 축소"; ar="تصغير باستخدام المكبّر" }
+                    win Keys.N { en="Notifications and calendar"; zh="通知和日历"; zhHant="通知和日曆"; es="Notificaciones y calendario";
+                                 fr="Notifications et calendrier"; de="Mitteilungen und Kalender"; pt="Notificações e calendário";
+                                 it="Notifiche e calendario"; ru="Уведомления и календарь"; hi="अधिसूचनाएँ और कैलेंडर"; id="Notifikasi dan kalender";
+                                 vi="Thông báo và lịch trình"; tr="Beyanlar ve takvim"; pl="Powiadomienia i kalendarz"; nl="Kennisgevingen en kalender";
+                                 th="ประกาศและปฏิทิน"; uk="Повідомлення та календар"; ja="通知とカレンダー"; ko="통지 및 달력"; ar="الإخطارات والجدول الزمني" }
+                    win Keys.O { en="Lock or unlock screen rotation"; zh="锁定或解锁屏幕旋转"; zhHant="鎖定或解鎖螢幕旋轉";
+                                 es="Rotación de la pantalla de bloqueo o desbloqueo"; fr="Rotation de l'écran de verrouillage ou de déverrouillage";
+                                 de="Schließ- oder entsperrbildschirmrotation"; pt="Rotação da tela de bloqueio ou desbloqueio";
+                                 it="rotazione dello schermo di blocco o sblocco"; ru="Замок или разблокировка экрана"; hi="लॉक या अनलॉक स्क्रीन रोटेशन";
+                                 id="Rotasi layar kunci atau membuka kunci"; vi="Chuyển chuyển màn hình khóa hoặc mở khóa";
+                                 tr="Kilitleme veya kilitleme ekranı dönüşümü"; pl="Rotacja ekranu zamknięcia lub odblokowania"; nl="Rotatie van het scherm";
+                                 th="การหมุนจอปิดหรือเปิดล็อค"; uk="Замок або розмок екрану"; ja="ロックまたはロック解除画面の回転"; ko="잠금 또는 잠금 화면 회전";
+                                 ar="تدوير الشاشة القفل أو فتحها" }
+                    win Keys.P { en="Choose a projection mode"; zh="选择投影模式"; zhHant="選擇投影模式"; es="Elige el modo de proyección";
+                                 fr="Choisissez un mode de projection"; de="Wählen Sie einen Projektionsmodus"; pt="Escolha um modo de projeção";
+                                 it="Scegliere la modalità di proiezione"; ru="Выберите режим проекции"; hi="प्रोजेक्शन मोड चुनें"; id="Pilih mode proyeksi";
+                                 vi="Chọn chế độ chiếu"; tr="Projesiyon modunu seçin"; pl="Wybierz tryb projekcji"; nl="Kies een projectiemodus";
+                                 th="เลือกโหมดการฉาย"; uk="Виберіть режим проекції"; ja="プロジェクションモードを選択"; ko="프로젝션 모드를 선택"; ar="اختر وضع التبصير" }
+                    win Keys.Pause { en="Open System > About"; zh="打开系统设置中的「关于」"; zhHant="開啟系統設定中的「關於」"; es="Sistema > Acerca de";
+                                     fr="Système > Informations système"; de="System > Info"; pt="Sistema > Sobre"; it="Sistema > Informazioni sul sistema";
+                                     ru="Система > О системе"; hi="सिस्टम > परिचय"; id="Sistem > Tentang"; vi="Hệ thống > Giới thiệu"; tr="Sistem > Hakkında";
+                                     pl="System > Informacje"; nl="Systeem > Info"; th="ระบบ > เกี่ยวกับ"; uk="Система > Про систему"; ja="システム > バージョン情報";
+                                     ko="시스템 > 정보"; ar="النظام > حول" }
+                    win Keys.OemPeriod
+                        { en="Emoji panel"; zh="表情符号面板"; zhHant="表情符號面板"; es="Panel de emoji"; fr="Panneau d' emojis"; de="Emoji-Panel";
+                          pt="Painel Emoji"; it="Pannello emoji"; ru="Панель эмодзи"; hi="इमोजी पैनल"; id="Panel emoji"; vi="Phanh emoji";
+                          tr="Emoji paneli"; pl="Panel emoji"; nl="Emoji-paneel"; th="แผ่น Emoji"; uk="Панель Emoji"; ja="絵文字パネル"; ko="이모지 패널";
+                          ar="لوحة الايموجي" }
+                    win Keys.OemSemicolon
+                        { en="Emoji panel"; zh="表情符号面板"; zhHant="表情符號面板"; es="Panel de emoji"; fr="Panneau d' emojis"; de="Emoji-Panel";
+                          pt="Painel Emoji"; it="Pannello emoji"; ru="Панель эмодзи"; hi="इमोजी पैनल"; id="Panel emoji"; vi="Phanh emoji";
+                          tr="Emoji paneli"; pl="Panel emoji"; nl="Emoji-paneel"; th="แผ่น Emoji"; uk="Панель Emoji"; ja="絵文字パネル"; ko="이모지 패널";
+                          ar="لوحة الايموجي" }
+                    win Keys.Oemplus
+                        { en="Zoom in with Magnifier"; zh="放大镜放大"; zhHant="放大鏡放大"; es="Acercar con la Lupa"; fr="Zoom avant avec la Loupe";
+                          de="Mit der Bildschirmlupe vergrößern"; pt="Aumentar zoom da Lupa"; it="Ingrandisci con la lente di ingrandimento";
+                          ru="Увеличить масштаб экранной лупы"; hi="आवर्धक में ज़ूम इन करें"; id="Perbesar tampilan dengan kaca pembesar";
+                          vi="Phóng to bằng Kính lúp"; tr="Büyüteçte yakınlaştır"; pl="Powiększ w Lupie"; nl="Inzoomen met Vergrootglas";
+                          th="ขยายด้วยแว่นขยาย"; uk="Збільшити масштаб екранної лупи"; ja="拡大鏡で拡大"; ko="돋보기 확대"; ar="تكبير باستخدام المكبّر" }
+                    win Keys.PrintScreen
+                        { en="Save full-screen capture to Pictures/Screenshots"; zh="保存全屏截图到「图片」中的「屏幕截图」"; zhHant="儲存全屏截圖到「圖片」中的「螢幕截圖」";
+                          es="Guardar la captura de pantalla completa en Imágenes / capturas de pantalla";
+                          fr="Enregistrer la capture à l'écran complet en images/captures d'écran";
+                          de="Speichern Sie die Vollbildschirmfassung in Bilder/Bildschirme";
+                          pt="Salvar captura de tela inteira para Imagens/Tiras de tela";
+                          it="Salvare la cattura a schermo completo in Immagini/Screenshots";
+                          ru="Сохранить полный экран в изображениях / снимках экрана"; hi="चित्र/स्क्रीनशॉट में फुल स्क्रीन कैप्चर सहेजें";
+                          id="Simpan penangkapan layar penuh ke Gambar/Screenshot"; vi="Chữ ảnh chụp màn hình toàn bộ vào Hình ảnh / ảnh màn hình";
+                          tr="Tam ekran görüntüsünü Resimler/Ekran çekimlerine kaydet";
+                          pl="Przechowywanie zdjęć pełnego ekranu do zdjęć / zdjęć ekranu";
+                          nl="Bewaar de volledige schermopname in Foto's/Screenshots"; th="เก็บภาพจอเต็มไปยังภาพ/ภาพจอ";
+                          uk="Зберігайте захоплення повного екрану на фотографії / скриншоти"; ja="画面全体撮影を画像/スクリーンショットに保存する";
+                          ko="전체 화면 촬영을 사진/ 화면 촬영으로 저장"; ar="حفظ التقاط الشاشة الكاملة إلى الصور / صور الشاشة" }
+                    win Keys.Q { en="Windows search"; zh="Windows 搜索"; zhHant="Windows 搜尋"; es="Búsqueda en Windows"; fr="Recherche par fenêtre";
+                                 de="Windows-Suche"; pt="Pesquisa em Windows"; it="Ricerca per Windows"; ru="Поиск в окнах"; hi="विंडोज खोज";
+                                 id="Pencarian Windows"; vi="Tìm kiếm Windows"; tr="Windows Arama"; pl="wyszukiwanie w systemie Windows";
+                                 nl="Zoek in Windows"; th="ค้นหาหน้าต่าง"; uk="Пошук в Windows"; ja="ウィンドウ検索"; ko="윈도우 검색"; ar="البحث عن النوافذ" }
+                    win (Keys.Shift ||| Keys.Down)
+                        { en="Restore window height"; zh="还原窗口高度"; zhHant="還原視窗高度"; es="Restaurar la altura de la ventana";
+                          fr="Restaurer la hauteur de la fenêtre"; de="Wiederherstellen Sie die Höhe des Fensters"; pt="Restaurar a altura da janela";
+                          it="Restaurare l'altezza della finestra"; ru="Восстановить высоту окна"; hi="विंडो की ऊंचाई को बहाल करें";
+                          id="Kembalikan ketinggian jendela"; vi="Khôi phục chiều cao của cửa sổ"; tr="Pencerenin yüksekliğini geri getir.";
+                          pl="Przywróć wysokość okna"; nl="Herstel de hoogte van het venster"; th="ยืนยันความสูงของหน้าต่าง";
+                          uk="Відновити висоту вікна"; ja="ウィンドウの高度を回復する"; ko="창의 높이를 회복"; ar="استعادة ارتفاع النافذة" }
+                    win (Keys.Shift ||| Keys.Enter)
+                        { en="Full screen in UWP apps"; zh="UWP 应用全屏"; zhHant="UWP 應用全屏"; es="pantalla completa en las aplicaciones UWP";
+                          fr="Ecran complet dans les applications UWP"; de="Vollbildschirm in UWP-Apps"; pt="Ecrã completa em aplicativos UWP";
+                          it="Pieno schermo nelle app UWP"; ru="Полный экран в приложениях UWP"; hi="UWP ऐप्स में फुल स्क्रीन";
+                          id="Layar penuh di aplikasi UWP"; vi="Full screen trong các ứng dụng UWP"; tr="UWP uygulamalarında tam ekran";
+                          pl="Pełny ekran w aplikacjach UWP"; nl="Volle scherm in UWP-apps"; th="หน้าจอเต็มในแอพ UWP";
+                          uk="Повний екран в додатках UWP"; ja="UWP アプリのフルスクリーン"; ko="UWP 앱에서 전체 화면"; ar="الشاشة الكاملة في تطبيقات UWP" }
                     true,(Keys.Shift ||| Keys.Left),moveMonitorLeft
                     true,(Keys.Shift ||| Keys.Right),moveMonitorRight
-                    win (Keys.Shift ||| Keys.M) "Restore minimized windows" "还原已最小化的窗口"
-                    win (Keys.Shift ||| Keys.R) "Record a screen region" "录制屏幕区域"
-                    win (Keys.Shift ||| Keys.T) "Extract text with Snipping Tool" "使用截图工具提取文字"
-                    win (Keys.Shift ||| Keys.Space) "Previous keyboard layout" "上一个键盘布局"
-                    win (Keys.Shift ||| Keys.Up) "Stretch window vertically" "垂直拉伸窗口"
-                    win (Keys.Shift ||| Keys.V) "Cycle notifications" "切换通知焦点"
-                    win Keys.Space "Next keyboard layout" "下一个键盘布局"
-                    win Keys.U "Accessibility settings" "辅助功能设置"
+                    win (Keys.Shift ||| Keys.M)
+                        { en="Restore minimized windows"; zh="还原已最小化的窗口"; zhHant="還原已最小化的視窗"; es="Restaurar las ventanas minimizadas";
+                          fr="Restaurer les fenêtres réduites"; de="Minimierte Fenster wiederherstellen"; pt="Restaurar janelas minimizadas";
+                          it="Ristabilire finestre ridotte al minimo"; ru="Восстановить минимумы окон"; hi="न्यूनतम विंडो को बहाल करें";
+                          id="Memulihkan jendela yang terkuras"; vi="Khôi phục cửa sổ giảm thiểu"; tr="Minimize edilmiş pencereleri geri yükle";
+                          pl="Przywróć zminimalizowane okna"; nl="Verminderde ramen herstellen"; th="สร้างหน้าต่างที่ลดน้อยลง";
+                          uk="Відновити мінімізовані вікна"; ja="最小限のウィンドウを復元する"; ko="최소화 된 창을 복원"; ar="استعادة النوافذ المنخفضة" }
+                    win (Keys.Shift ||| Keys.R)
+                        { en="Record a screen region"; zh="录制屏幕区域"; zhHant="錄製螢幕區域"; es="Grabar una región de pantalla";
+                          fr="Enregistrer une région de l'écran"; de="Aufzeichnen Sie eine Bildschirmregion"; pt="Gravar uma região da tela";
+                          it="Registrare una regione dello schermo"; ru="Запись региона экрана"; hi="स्क्रीन क्षेत्र रिकॉर्ड करें";
+                          id="Catat wilayah layar"; vi="Thiết lập vùng màn hình"; tr="Ekran bölgesini kaydet"; pl="Zapisać obszar ekranu";
+                          nl="Een schermregio opnemen"; th="จัดภูมิภาคจอ"; uk="Запишіть область екрану"; ja="スクリーン領域を記録する"; ko="화면 영역을 기록";
+                          ar="تسجيل منطقة الشاشة" }
+                    win (Keys.Shift ||| Keys.T)
+                        { en="Extract text with Snipping Tool"; zh="使用截图工具提取文字"; zhHant="使用截圖工具提取文字";
+                          es="Extraer texto con la herramienta de corte"; fr="Extraire du texte à l'aide de l'outil Snipping";
+                          de="Text extrahieren mit Snipping Tool"; pt="Extrair texto com ferramenta Snipping";
+                          it="Estrarre il testo con Snipping Tool"; ru="Извлечь текст с помощью инструмента Snipping Tool";
+                          hi="स्निपिंग टूल से पाठ निकालें"; id="Ekstrak teks dengan Snipping Tool"; vi="Thu thập văn bản bằng Snipping Tool";
+                          tr="Snipping Tool ile metin çıkar"; pl="Wyciąć tekst za pomocą narzędzia Snipping Tool";
+                          nl="Extracteer tekst met Snipping Tool"; th="ถอนข้อความด้วย Snipping Tool";
+                          uk="Витягуйте текст за допомогою інструмента Snipping Tool"; ja="Snipping Tool でテキストを抽出する"; ko="Snipping 도구로 텍스트를 추출";
+                          ar="استخراج النص باستخدام أداة قطع" }
+                    win (Keys.Shift ||| Keys.Space)
+                        { en="Previous keyboard layout"; zh="上一个键盘布局"; zhHant="上一個鍵盤佈局"; es="Diseño anterior del teclado";
+                          fr="Le tableau précédent du clavier"; de="Frühere Tastatur-Layout"; pt="Layout do teclado anterior";
+                          it="Precedente layout della tastiera"; ru="Предыдущая клавиатура"; hi="पिछला कीबोर्ड लेआउट";
+                          id="Tata letak keyboard sebelumnya"; vi="Layout bàn phím trước đây"; tr="Önceki klavye düzeni";
+                          pl="Poprzedni układ klawiatury"; nl="Eerdere toetsenkoppelvlak"; th="โปรแกรมคีย์บอร์ดก่อนหน้านี้";
+                          uk="Раніше оформлення клавіатури"; ja="前回のキーボードレイアウト"; ko="이전 키보드 레이아웃"; ar="ترتيب لوحة المفاتيح السابقة" }
+                    win (Keys.Shift ||| Keys.Up)
+                        { en="Stretch window vertically"; zh="垂直拉伸窗口"; zhHant="垂直拉伸視窗"; es="Ventana de estiramiento vertical";
+                          fr="Étirement de la fenêtre verticalement"; de="Streckenfenster vertikal"; pt="Estender a janela verticalmente";
+                          it="Estendere la finestra verticalmente"; ru="Вытягивать окно вертикально"; hi="विंडो को ऊर्ध्वाधर खींचें";
+                          id="Jendela peregangan vertikal"; vi="Chiếc cửa sổ kéo thẳng đứng"; tr="Pencereyi dikey olarak uzat";
+                          pl="Okno rozciągnięte pionowo"; nl="Vertikal uitstrekken"; th="ขยายหน้าต่างตั้ง"; uk="Окно розтяжки вертикально";
+                          ja="垂直に伸びるウィンドウ"; ko="수직으로 뻗어있는 창"; ar="إمداد النافذة عموديًا" }
+                    win (Keys.Shift ||| Keys.V)
+                        { en="Cycle notifications"; zh="切换通知焦点"; zhHant="切換通知焦點"; es="Cambiar entre las notificaciones";
+                          fr="Transition entre les notifications"; de="Wechsel zwischen Benachrichtigungen"; pt="Cambio entre as notificações";
+                          it="Trasferimento tra le notifiche"; ru="Переход между уведомлениями"; hi="सूचनाओं के बीच स्विच करना";
+                          id="Pergeseran antara pemberitahuan"; vi="Thay đổi giữa các thông báo"; tr="İletişimler arasında geçiş";
+                          pl="Przełączanie między powiadomieniami"; nl="Schakelen tussen meldingen"; th="เปลี่ยนระหว่างการแจ้ง";
+                          uk="Перехід між повідомленнями"; ja="通知の間の切り替え"; ko="통지 중 전환"; ar="التبديل بين الإخطارات" }
+                    win Keys.Space { en="Next keyboard layout"; zh="下一个键盘布局"; zhHant="下一個鍵盤佈局"; es="Siguiente diseño del teclado";
+                                     fr="La prochaine mise en page du clavier"; de="Nächste Tastatur-Layout"; pt="Próximo layout do teclado";
+                                     it="Next Disegno della tastiera"; ru="Следующая клавиатура"; hi="अगला कीबोर्ड लेआउट"; id="Tata letak keyboard berikutnya";
+                                     vi="Layout bàn phím tiếp theo"; tr="Sonraki klavye düzeni"; pl="Następny układ klawiatury"; nl="Volgende toetsenbord";
+                                     th="โปรแกรมคีย์บอร์ดต่อไป"; uk="Наступне оформлення клавіатури"; ja="次のキーボードのレイアウト"; ko="다음 키보드 레이아웃";
+                                     ar="ترتيب لوحة المفاتيح التالية" }
+                    win Keys.U { en="Accessibility settings"; zh="辅助功能设置"; zhHant="輔助功能設定"; es="Configuración de accesibilidad";
+                                 fr="Paramètres d'accessibilité"; de="Zugänglichkeitseinstellungen"; pt="Configurações de acessibilidade";
+                                 it="Impostazioni di accessibilità"; ru="Настройки доступности"; hi="सुलभता सेटिंग्स"; id="Pengaturan aksesibilitas";
+                                 vi="Cài đặt truy cập"; tr="Erişilebilirlik ayarları"; pl="Ustawienia dostępności"; nl="Toegankelijkheidsinstellingen";
+                                 th="การตั้งค่าการเข้าถึง"; uk="Настройки доступності"; ja="アクセス性設定"; ko="접근성 설정"; ar="إعدادات الوصول" }
                     true,Keys.Up,maximizeWindow
-                    win Keys.W "Widgets" "小组件"
-                    win Keys.X "Quick Link menu" "开始按钮快捷菜单"
-                    win Keys.Y "Switch input between desktop and Windows Mixed Reality (legacy)" "在桌面和 Windows 混合现实之间切换输入（旧版系统）"
-                    win Keys.Z "Snap layouts (Windows 11)" "贴靠布局（Windows 11）"
+                    win Keys.W { en="Widgets"; zh="小组件"; zhHant="小元件"; es="Los widgets"; fr="Widgets"; de="Widgets"; pt="Widgets"; it="Widget";
+                                 ru="Виджеты"; hi="विगेट्स"; id="Widget"; vi="Widget"; tr="Widgetler"; pl="Widgety"; nl="Widgets"; th="วีเจต"; uk="Виджети";
+                                 ja="ウィジェット"; ko="위젯"; ar="الأدوات" }
+                    win Keys.X { en="Quick Link menu"; zh="开始按钮快捷菜单"; zhHant="開始按鈕快捷選單"; es="Menú de enlace rápido"; fr="Menu de lien rapide";
+                                 de="Schnellverknüpfungsmenü"; pt="Menu de ligação rápida"; it="Menù Rapido Link"; ru="Меню быстрых ссылок";
+                                 hi="त्वरित लिंक मेनू"; id="Menu Link Cepat"; vi="Menu liên kết nhanh"; tr="Hızlı Bağlantı menüsü";
+                                 pl="Menu Szybkie łączenie"; nl="Snelkoppelingsmenu"; th="รายการ Quick Link"; uk="Меню швидкого посилання"; ja="速リンクメニュー";
+                                 ko="빠른 링크 메뉴"; ar="قائمة الرابط السريع" }
+                    win Keys.Y { en="Switch input between desktop and Windows Mixed Reality (legacy)"; zh="在桌面和 Windows 混合现实之间切换输入（旧版系统）";
+                                 zhHant="在桌面和 Windows 混合現實之間切換輸入（舊版系統）";
+                                 es="Cambiar entradas entre el escritorio y la realidad mixta de Windows (legado) (Windows Mixed Reality)";
+                                 fr="Commutation des entrées entre le bureau et Windows Mixed Reality (héritage)";
+                                 de="Wechseln Sie die Eingabe zwischen Desktop und Windows Mixed Reality (Vermächtnis)";
+                                 pt="Intercâmbio de entrada entre desktop e Windows Mixed Reality (legado)";
+                                 it="Convertire le entrate tra desktop e Windows Mixed Reality (legacy)";
+                                 ru="Перевод входов между рабочим столом и Windows Mixed Reality (наследие)";
+                                 hi="डेस्कटॉप और विंडोज मिक्स्ड रियलिटी के बीच इनपुट स्विच करें (Windows Mixed Reality)";
+                                 id="Pindah input antara desktop dan Windows Mixed Reality (warisan)";
+                                 vi="Chuyển đầu vào giữa máy tính để bàn và Windows Mixed Reality (trong đời)";
+                                 tr="Masaüstü ve Windows Karışık Gerçeklik (miras) arasında giriş değiştir (Windows Mixed Reality)";
+                                 pl="Przełączanie danych wejściowych pomiędzy komputerem stacjonarnym a systemem Windows Mixed Reality (legate)";
+                                 nl="Verwissel de input tussen desktop en Windows Mixed Reality (verleden tijd)";
+                                 th="เปลี่ยนข้อมูลระหว่าง desktop และ Windows Mixed Reality (รําลึก)";
+                                 uk="Переносити вхід між робочим столом і Windows Mixed Reality (последований)";
+                                 ja="デスクトップとWindows ミックス・リアリティ ( Legacy) の間の入力交換 (Windows Mixed Reality)";
+                                 ko="데스크톱과 Windows 혼합현실 (유산) 사이의 입력 전환 (Windows Mixed Reality)";
+                                 ar="تغيير المدخلات بين سطح المكتب و Windows Mixed Reality (التراث)" }
+                    win Keys.Z { en="Snap layouts (Windows 11)"; zh="贴靠布局（Windows 11）"; zhHant="貼靠佈局（Windows 11）";
+                                 es="Disposiciones instantáneas (Windows 11)"; fr="Des lignes directrices (Windows 11)"; de="Snap-Layouts (Windows 11)";
+                                 pt="Layouts instantâneos (Windows 11)"; it="Disposizioni di snap (Windows 11)"; ru="Снимок (Windows 11)";
+                                 hi="स्नैप लेआउट (Windows 11)"; id="Layout Snap (Windows 11)"; vi="Layout snap (Windows 11)";
+                                 tr="Çıkarma düzenleri (Windows 11)"; pl="Rozmieszczanie (Windows 11)"; nl="Snap-uitleg (Windows 11)";
+                                 th="การวางแผน snap (Windows 11)"; uk="Лайтування (Windows 11)"; ja="スナップレイアウト (Windows 11)"; ko="스냅 레이아웃 (Windows 11)";
+                                 ar="تصميمات اللقطة (Windows 11)" }
                 |]
-                label "Text editing" "文本编辑", [|
-                    key Keys.Back "Delete previous character" "删除前一个字符"
-                    key Keys.Delete "Delete next character" "删除后一个字符"
-                    key (Keys.Control ||| Keys.A) "Select all" "全选"
-                    key (Keys.Control ||| Keys.B) "Bold" "粗体"
-                    key (Keys.Control ||| Keys.I) "Italic" "斜体"
-                    key (Keys.Control ||| Keys.U) "Underline" "下划线"
-                    key (Keys.Control ||| Keys.Back) "Delete previous word" "删除前一个词"
-                    key (Keys.Control ||| Keys.Delete) "Delete next word" "删除后一个词"
-                    key (Keys.Control ||| Keys.Left) "Previous word" "上一个词"
-                    key (Keys.Control ||| Keys.Right) "Next word" "下一个词"
-                    key (Keys.Control ||| Keys.Down) "Next paragraph" "下一段"
-                    key (Keys.Control ||| Keys.Up) "Previous paragraph" "上一段"
-                    key (Keys.Control ||| Keys.Home) "Document start" "文档开头"
-                    key (Keys.Control ||| Keys.End) "Document end" "文档末尾"
-                    key (Keys.Control ||| Keys.F) "Find text" "查找文本"
-                    key (Keys.Control ||| Keys.H) "Replace text" "替换文本"
-                    key (Keys.Control ||| Keys.Shift ||| Keys.V) "Paste plain text" "粘贴为纯文本"
-                    key (Keys.Control ||| Keys.Insert) "Copy selection" "复制所选内容"
-                    key (Keys.Shift ||| Keys.Insert) "Paste clipboard" "粘贴剪贴板内容"
-                    key (Keys.Control ||| Keys.X) "Cut" "剪切"
-                    key (Keys.Control ||| Keys.Y) "Redo" "重做"
-                    key Keys.Down "Next line" "下一行"
-                    key Keys.Up "Previous line" "上一行"
-                    key Keys.Left "Previous character" "前一个字符"
-                    key Keys.Right "Next character" "后一个字符"
-                    key Keys.Home "Line start" "行首"
-                    key Keys.End "Line end" "行尾"
-                    key Keys.PageDown "Page down" "向下翻页"
-                    key Keys.PageUp "Page up" "向上翻页"
-                    key Keys.Tab "Indent to next tab stop" "缩进到下一个制表位"
-                    key (Keys.Control ||| Keys.Shift ||| Keys.Down) "Extend selection forward by paragraph" "向后按段扩展选区"
-                    key (Keys.Control ||| Keys.Shift ||| Keys.Up) "Extend selection backward by paragraph" "向前按段扩展选区"
-                    key (Keys.Control ||| Keys.Shift ||| Keys.End) "Select to document end" "选取至文末"
-                    key (Keys.Control ||| Keys.Shift ||| Keys.Home) "Select to document start" "选取至文首"
-                    key (Keys.Control ||| Keys.Shift ||| Keys.Left) "Select previous word" "选取前一个词"
-                    key (Keys.Control ||| Keys.Shift ||| Keys.Right) "Select next word" "选取后一个词"
-                    key (Keys.Shift ||| Keys.Down) "Extend selection down one line" "向下选取一行"
-                    key (Keys.Shift ||| Keys.Up) "Extend selection up one line" "向上选取一行"
-                    key (Keys.Shift ||| Keys.End) "Select to line end" "选取至行尾"
-                    key (Keys.Shift ||| Keys.Home) "Select to line start" "选取至行首"
-                    key (Keys.Shift ||| Keys.Left) "Select previous character" "选取前一个字符"
-                    key (Keys.Shift ||| Keys.Right) "Select next character" "选取后一个字符"
-                    key (Keys.Shift ||| Keys.PageDown) "Extend selection down one page" "向下选取一页"
-                    key (Keys.Shift ||| Keys.PageUp) "Extend selection up one page" "向上选取一页"
+                { en="Text editing"; zh="文本编辑"; zhHant="文字編輯"; es="Editar el texto"; fr="Modifier le texte"; de="Text bearbeiten";
+                  pt="Edição de texto"; it="Editare il testo"; ru="Редактировать текст"; hi="पाठ संपादित करें"; id="Mengedit teks";
+                  vi="chỉnh sửa văn bản"; tr="Metni düzenle"; pl="Edytuj tekst"; nl="Bewerken van tekst"; th="แก้ไขข้อความ";
+                  uk="Редагувати текст"; ja="テキスト編集"; ko="텍스트를 편집"; ar="تحرير النص" }, [|
+                    key Keys.Back { en="Delete previous character"; zh="删除前一个字符"; zhHant="刪除前一個字元"; es="Eliminar el carácter anterior";
+                                    fr="Supprimer le caractère précédent"; de="Löschen Sie vorherigen Charakter"; pt="Eliminar caracteres anteriores";
+                                    it="Eliminazione del carattere precedente"; ru="Удаление предыдущего символа"; hi="पूर्व वर्ण हटाना";
+                                    id="Hapus karakter sebelumnya"; vi="Xóa ký tự trước"; tr="Önceki karakter sil"; pl="Usunięcie poprzedniego znaku";
+                                    nl="Het vorige karakter verwijderen"; th="ลบตัวอักษรก่อนหน้านี้"; uk="Знімайте попередній знак"; ja="前文字を削除する";
+                                    ko="이전 문자를 삭제"; ar="إزالة الحرف السابق" }
+                    key Keys.Delete { en="Delete next character"; zh="删除后一个字符"; zhHant="刪除後一個字元"; es="Eliminar el siguiente carácter";
+                                      fr="Supprimer le caractère suivant"; de="Löschen Sie das nächste Zeichen"; pt="Excluir o seguinte caracter";
+                                      it="Elimina il carattere successivo"; ru="Удалить следующий знак"; hi="अगला वर्ण हटाएँ"; id="Hapus karakter berikutnya";
+                                      vi="Xóa ký tự tiếp theo"; tr="Bir sonraki karakterini sil"; pl="Usunięcie następnego znaku";
+                                      nl="Verwijder het volgende karakter"; th="ลบตัวอักษรต่อไป"; uk="Знімайте наступний знак"; ja="次の文字を削除する"; ko="다음 문자를 삭제";
+                                      ar="إزالة الحرف التالي" }
+                    key (Keys.Control ||| Keys.A)
+                        { en="Select all"; zh="全选"; zhHant="全選"; es="Seleccione todos"; fr="Sélectionnez tous"; de="Wählen Sie alle aus";
+                          pt="Selecionar todos"; it="Selezionare tutti"; ru="Выберите все"; hi="सभी चुनें"; id="Pilih semua"; vi="Chọn tất cả";
+                          tr="Tümünü seç"; pl="Wybierz wszystkie"; nl="Selecteer alle"; th="เลือกทั้งหมด"; uk="Виберіть всі"; ja="すべてを選択"; ko="모두 선택";
+                          ar="اختر كل" }
+                    key (Keys.Control ||| Keys.B)
+                        { en="Bold"; zh="粗体"; zhHant="粗體"; es="Negrita"; fr="Gras"; de="Fett"; pt="Negrito"; it="Grassetto"; ru="Полужирный";
+                          hi="बोल्ड"; id="Tebal"; vi="In đậm"; tr="Kalın"; pl="Pogrubienie"; nl="Vet"; th="ตัวหนา"; uk="Жирний"; ja="太字"; ko="굵게";
+                          ar="غامق" }
+                    key (Keys.Control ||| Keys.I)
+                        { en="Italic"; zh="斜体"; zhHant="斜體"; es="Cursiva"; fr="Italique"; de="Kursiv"; pt="Itálico"; it="Corsivo"; ru="Курсив";
+                          hi="इटैलिक"; id="Miring"; vi="In nghiêng"; tr="İtalik"; pl="Kursywa"; nl="Cursief"; th="ตัวเอียง"; uk="Курсив"; ja="斜体";
+                          ko="기울임꼴"; ar="مائل" }
+                    key (Keys.Control ||| Keys.U)
+                        { en="Underline"; zh="下划线"; zhHant="下劃線"; es="Subrayado"; fr="Souligné"; de="Unterstreichen"; pt="Sublinhado";
+                          it="Sottolineato"; ru="Подчёркивание"; hi="रेखांकित करें"; id="Garis bawah"; vi="Gạch chân"; tr="Altı çizili";
+                          pl="Podkreślenie"; nl="Onderstrepen"; th="ขีดเส้นใต้"; uk="Підкреслення"; ja="下線"; ko="밑줄"; ar="تسطير" }
+                    key (Keys.Control ||| Keys.Back)
+                        { en="Delete previous word"; zh="删除前一个词"; zhHant="刪除前一個詞"; es="Eliminar la palabra anterior";
+                          fr="Supprimer le mot précédent"; de="Löschen Sie das vorherige Wort"; pt="Eliminar a palavra anterior";
+                          it="Elimina la parola precedente"; ru="Удалить предыдущее слово"; hi="पिछला शब्द हटाएँ"; id="Hapus kata sebelumnya";
+                          vi="Xóa từ trước"; tr="Önceki kelimeyi sil"; pl="Usunięcie poprzedniego słowa"; nl="Het vorige woord verwijderen";
+                          th="ลบคําก่อนหน้านี้"; uk="Збийте попереднє слово"; ja="過去の単語を削除する"; ko="이전 단어를 삭제"; ar="إزالة كلمة سابقة" }
+                    key (Keys.Control ||| Keys.Delete)
+                        { en="Delete next word"; zh="删除后一个词"; zhHant="刪除後一個詞"; es="Eliminar la siguiente palabra"; fr="Supprimer le mot suivant";
+                          de="Löschen Sie das nächste Wort"; pt="Eliminar a próxima palavra"; it="Elimina la parola successiva";
+                          ru="Удалите следующее слово"; hi="अगला शब्द हटाएँ"; id="Hapus kata berikutnya"; vi="Xóa từ tiếp theo";
+                          tr="Sonraki kelimeyi sil"; pl="Usunięcie następnego słowa"; nl="Verwijder het volgende woord"; th="ลบคําต่อไป";
+                          uk="Знімайте наступне слово"; ja="次の単語を削除する"; ko="다음 단어를 삭제"; ar="إزالة الكلمة التالية" }
+                    key (Keys.Control ||| Keys.Left)
+                        { en="Previous word"; zh="上一个词"; zhHant="上一個詞"; es="Palabra anterior"; fr="Précédent mot"; de="Früheres Wort";
+                          pt="Palavra anterior"; it="Parola precedente"; ru="Предыдущее слово"; hi="पिछला शब्द"; id="Kata sebelumnya"; vi="Từ trước";
+                          tr="Önceki kelime"; pl="Poprzednie słowo"; nl="Vorig woord"; th="คําก่อนหน้านี้"; uk="попереднє слово"; ja="前の言葉";
+                          ko="이전 말"; ar="الكلمة السابقة" }
+                    key (Keys.Control ||| Keys.Right)
+                        { en="Next word"; zh="下一个词"; zhHant="下一個詞"; es="La siguiente palabra"; fr="Le prochain mot"; de="Nächstes Wort.";
+                          pt="Próxima palavra"; it="La prossima parola."; ru="Следующее слово"; hi="अगला शब्द"; id="Kata berikutnya";
+                          vi="Lời tiếp theo"; tr="Bir sonraki kelime."; pl="Następne słowo"; nl="Volgend woord"; th="คําต่อไป"; uk="Наступне слово";
+                          ja="次の言葉"; ko="다음 말"; ar="الكلمة التالية" }
+                    key (Keys.Control ||| Keys.Down)
+                        { en="Next paragraph"; zh="下一段"; zhHant="下一段"; es="Párrafo siguiente"; fr="Paragraphe suivant"; de="Nächster Absatz";
+                          pt="Próximo parágrafo"; it="Paragrafo successivo"; ru="Следующий абзац"; hi="अगला पैराग्राफ"; id="Paragraf berikutnya";
+                          vi="Phần tiếp theo"; tr="Sonraki paragraf"; pl="Następny ustęp"; nl="Volgende alinea"; th="ข้อต่อไป"; uk="Наступний абзац";
+                          ja="次の段落"; ko="다음 문장"; ar="الفقرة التالية" }
+                    key (Keys.Control ||| Keys.Up)
+                        { en="Previous paragraph"; zh="上一段"; zhHant="上一段"; es="Párrafo anterior"; fr="Paragraphe précédent"; de="Vorheriger Absatz";
+                          pt="parágrafo anterior"; it="Paragrafo precedente"; ru="Предыдущий абзац"; hi="पिछला पैराग्राफ"; id="Paragraf sebelumnya";
+                          vi="Khoản trước"; tr="Önceki paragraf"; pl="Poprzedni akapit"; nl="Vorige alinea"; th="บทก่อนหน้านี้";
+                          uk="попередній абзац"; ja="前項"; ko="이전 문장"; ar="الفقرة السابقة" }
+                    key (Keys.Control ||| Keys.Home)
+                        { en="Document start"; zh="文档开头"; zhHant="文件開頭"; es="Inicio del documento"; fr="Commencement du document";
+                          de="Start des Dokuments"; pt="Iniciação do documento"; it="Inizio del documento"; ru="Начало документа";
+                          hi="दस्तावेज़ प्रारंभ"; id="Memulai dokumen"; vi="Bắt đầu tài liệu"; tr="Belge Başlangıç"; pl="Rozpoczęcie dokumentu";
+                          nl="Start van het document"; th="เริ่มเอกสาร"; uk="Початок документа"; ja="ドキュメント開始"; ko="문서 시작"; ar="بدء الوثيقة" }
+                    key (Keys.Control ||| Keys.End)
+                        { en="Document end"; zh="文档末尾"; zhHant="文件末尾"; es="El final del documento"; fr="Fin du document"; de="Das Dokument Ende";
+                          pt="Fim do documento"; it="Fino alla fine del documento"; ru="Конец документа"; hi="दस्तावेज़ अंत"; id="Akhir dokumen";
+                          vi="Kết thúc tài liệu"; tr="Belge sonu"; pl="Koniec dokumentu"; nl="Eind van het document"; th="ปลายเอกสาร";
+                          uk="Кінце документа"; ja="ドキュメント終了"; ko="문서 끝"; ar="نهاية الوثيقة" }
+                    key (Keys.Control ||| Keys.F)
+                        { en="Find text"; zh="查找文本"; zhHant="查詢文字"; es="Encontrar texto"; fr="Trouver le texte"; de="Suchen Sie nach Text";
+                          pt="Encontrar texto"; it="Trova il testo"; ru="Найти текст"; hi="पाठ खोजें"; id="Temukan teks"; vi="Tìm văn bản";
+                          tr="Metin bul"; pl="Znajdź tekst"; nl="Zoek tekst"; th="ค้นหาข้อความ"; uk="Знайдіть текст"; ja="テキストを検索"; ko="텍스트를 찾아";
+                          ar="ابحث عن النص" }
+                    key (Keys.Control ||| Keys.H)
+                        { en="Replace text"; zh="替换文本"; zhHant="替換文字"; es="Reemplazar el texto"; fr="Remplacer le texte"; de="Text ersetzen";
+                          pt="Substituição de texto"; it="Rimpiazzare il testo"; ru="Заменить текст"; hi="पाठ को प्रतिस्थापित करें";
+                          id="Mengganti teks"; vi="Thay thế văn bản"; tr="Metni değiştir"; pl="Zastąpienie tekstu"; nl="Tekst vervangen";
+                          th="แทนข้อความ"; uk="Замінити текст"; ja="テキストを交換する"; ko="텍스트를 교체"; ar="استبدال النص" }
+                    key (Keys.Control ||| Keys.Shift ||| Keys.V)
+                        { en="Paste plain text"; zh="粘贴为纯文本"; zhHant="貼上為純文字"; es="Colgar el texto plano"; fr="Passer le texte brut";
+                          de="Ein einfacher Text einfügen"; pt="Colocar texto simples"; it="Inserire testo semplice"; ru="Вставить простый текст";
+                          hi="सादा पाठ पेस्ट करें"; id="Menempelkan teks polos"; vi="Dán văn bản thuần túy"; tr="Basit metni yapıştır";
+                          pl="Wpisanie prosty tekst"; nl="Plain tekst plakken"; th="เพิ่มข้อความเรียบ"; uk="Вставте простий текст";
+                          ja="素直テキストをペーストする"; ko="일반 텍스트를 붙여넣기"; ar="إلصاق النص البسيط" }
+                    key (Keys.Control ||| Keys.Insert)
+                        { en="Copy selection"; zh="复制所选内容"; zhHant="複製所選內容"; es="Selección de copias"; fr="Copier la sélection";
+                          de="Auswahl von Kopien"; pt="Seleção de cópia"; it="Copia selezione"; ru="Выбор копий"; hi="प्रतिलिपि चयन";
+                          id="Pemilihan salinan"; vi="Chọn bản sao"; tr="Kopya seçimi"; pl="Wybór kopii"; nl="Kopie selectie"; th="การเลือกสําเนา";
+                          uk="Вибір копії"; ja="コピー選択"; ko="복사 선택"; ar="اختيار النسخة" }
+                    key (Keys.Shift ||| Keys.Insert)
+                        { en="Paste clipboard"; zh="粘贴剪贴板内容"; zhHant="貼上剪貼簿內容"; es="Pegar"; fr="Coller"; de="Einfügen"; pt="Colar"; it="Incolla";
+                          ru="Вставить"; hi="चिपकाएँ"; id="Tempel"; vi="Dán"; tr="Yapıştır"; pl="Wklej"; nl="Plakken"; th="วาง"; uk="Вставити";
+                          ja="貼り付け"; ko="붙여넣기"; ar="لصق" }
+                    key (Keys.Control ||| Keys.X)
+                        { en="Cut"; zh="剪切"; zhHant="剪下"; es="Cortar"; fr="Couper"; de="Ausschneiden"; pt="Recortar"; it="Taglia"; ru="Вырезать";
+                          hi="काटें"; id="Potong"; vi="Cắt"; tr="Kes"; pl="Wytnij"; nl="Knippen"; th="ตัด"; uk="Вирізати"; ja="切り取り"; ko="잘라내기";
+                          ar="قص" }
+                    key (Keys.Control ||| Keys.Y)
+                        { en="Redo"; zh="重做"; zhHant="重做"; es="Rehacer"; fr="Rétablir"; de="Wiederholen"; pt="Refazer"; it="Ripristina";
+                          ru="Повторить"; hi="फिर से करें"; id="Ulangi"; vi="Làm lại"; tr="Yinele"; pl="Ponów"; nl="Opnieuw"; th="ทำซ้ำ";
+                          uk="Повторити"; ja="やり直す"; ko="다시 실행"; ar="إعادة" }
+                    key Keys.Down { en="Next line"; zh="下一行"; zhHant="下一行"; es="La siguiente línea"; fr="La ligne suivante"; de="Nächste Zeile";
+                                    pt="Próxima linha"; it="Riga successiva"; ru="Следующая строка"; hi="अगली पंक्ति"; id="Baris berikutnya";
+                                    vi="Đường tiếp theo"; tr="Sonraki satır"; pl="Następna linia"; nl="Volgende lijn"; th="เส้นต่อไป"; uk="Наступна лінія";
+                                    ja="次の行"; ko="다음 줄"; ar="الخط التالي" }
+                    key Keys.Up { en="Previous line"; zh="上一行"; zhHant="上一行"; es="Línea anterior"; fr="Ligne précédente"; de="Frühere Zeile";
+                                  pt="Linha anterior"; it="Riga precedente"; ru="Предыдущая строка"; hi="पिछली पंक्ति"; id="Baris sebelumnya";
+                                  vi="Đường trước"; tr="Önceki satır"; pl="Poprzedni wiersz"; nl="Eerdere lijn"; th="เส้นก่อนหน้านี้"; uk="попередня лінія";
+                                  ja="前の行"; ko="이전 라인"; ar="الخط السابق" }
+                    key Keys.Left { en="Previous character"; zh="前一个字符"; zhHant="前一個字元"; es="Personaje anterior"; fr="Personnage précédent";
+                                    de="Vorheriger Charakter"; pt="Personagem anterior"; it="Personaggio precedente"; ru="Предыдущий персонаж";
+                                    hi="पिछला चरित्र"; id="Karakter sebelumnya"; vi="Nhân vật trước đây"; tr="Önceki karakter"; pl="Poprzedni bohater";
+                                    nl="Vorige personage"; th="ตัวละครก่อนหน้านี้"; uk="Попередній персонаж"; ja="過去のキャラクター"; ko="이전 캐릭터"; ar="شخصية سابقة" }
+                    key Keys.Right { en="Next character"; zh="后一个字符"; zhHant="後一個字元"; es="Siguiente personaje"; fr="Le prochain personnage";
+                                     de="Nächster Charakter"; pt="Próximo personagem"; it="Il prossimo personaggio"; ru="Следующий персонаж"; hi="अगला चरित्र";
+                                     id="Karakter berikutnya"; vi="Nhân vật tiếp theo"; tr="Bir sonraki karakter"; pl="Następna postać"; nl="Volgende personage";
+                                     th="ตัวละครต่อไป"; uk="Наступний персонаж"; ja="次のキャラクター"; ko="다음 캐릭터"; ar="الشخصية التالية" }
+                    key Keys.Home { en="Line start"; zh="行首"; zhHant="行首"; es="Inicio de la línea"; fr="Début de la ligne"; de="Start der Linie";
+                                    pt="Começo da linha"; it="Inizio della linea"; ru="Начало линии"; hi="लाइन प्रारंभ"; id="Jalur mulai"; vi="Khởi đầu đường";
+                                    tr="Hat başlangıcı"; pl="Początek linii"; nl="Lijnstart"; th="เริ่มสาย"; uk="Старт лінії"; ja="ライン開始"; ko="라인 시작";
+                                    ar="بداية الخط" }
+                    key Keys.End { en="Line end"; zh="行尾"; zhHant="行尾"; es="Fin de línea"; fr="Fin de ligne"; de="Linie Ende"; pt="Fim da linha";
+                                   it="Fine della linea"; ru="Конец линии"; hi="रेखा का अंत"; id="Ujung garis"; vi="Kết thúc đường"; tr="Satır sonu";
+                                   pl="Koniec linii"; nl="Eind van de lijn"; th="จุดปลายเส้น"; uk="Край лінії"; ja="線末"; ko="라인 끝"; ar="نهاية الخط" }
+                    key Keys.PageDown
+                        { en="Page down"; zh="向下翻页"; zhHant="向下翻頁"; es="Avanzar página"; fr="Page suivante"; de="Bild ab"; pt="Página abaixo";
+                          it="Pagina giù"; ru="На страницу вниз"; hi="पेज नीचे"; id="Halaman bawah"; vi="Trang xuống"; tr="Sayfa aşağı";
+                          pl="Strona w dół"; nl="Pagina omlaag"; th="เลื่อนลงหนึ่งหน้า"; uk="На сторінку вниз"; ja="1 ページ下へ"; ko="한 페이지 아래로";
+                          ar="صفحة لأسفل" }
+                    key Keys.PageUp { en="Page up"; zh="向上翻页"; zhHant="向上翻頁"; es="Retroceder página"; fr="Page précédente"; de="Bild auf"; pt="Página acima";
+                                      it="Pagina su"; ru="На страницу вверх"; hi="पेज ऊपर"; id="Halaman atas"; vi="Trang lên"; tr="Sayfa yukarı";
+                                      pl="Strona w górę"; nl="Pagina omhoog"; th="เลื่อนขึ้นหนึ่งหน้า"; uk="На сторінку вгору"; ja="1 ページ上へ"; ko="한 페이지 위로";
+                                      ar="صفحة لأعلى" }
+                    key Keys.Tab { en="Indent to next tab stop"; zh="缩进到下一个制表位"; zhHant="縮排到下一個製表位"; es="Enlace del texto"; fr="Indent le texte";
+                                   de="Veröffentlichung des Textes"; pt="Indentar o texto"; it="Indentare il testo"; ru="Внести текст"; hi="पाठ को डालें";
+                                   id="Indent teks"; vi="Nhập văn bản"; tr="Metni içeren"; pl="Wpływ tekstu"; nl="In de tekst"; th="ลงข้อความ";
+                                   uk="Вкласти текст"; ja="テキストを入力する"; ko="본문 내면"; ar="إدخال النص" }
+                    key (Keys.Control ||| Keys.Shift ||| Keys.Down)
+                        { en="Extend selection forward by paragraph"; zh="向后按段扩展选区"; zhHant="向後按段擴充套件選區"; es="Prolongar la selección por párrafo";
+                          fr="Extension de la sélection par paragraphe"; de="Auswahl um einen Absatz nach vorn erweitern";
+                          pt="Prolongar a selecção por parágrafo"; it="Prolungare la selezione per paragrafo"; ru="Продление отбора по пунктам";
+                          hi="अनुच्छेद द्वारा चयन को आगे बढ़ाएँ"; id="Perpanjang pilihan ke depan dengan paragraf";
+                          vi="Chuyển tiếp sự lựa chọn theo từng đoạn"; tr="Seçimi paragrafa göre uzatmak"; pl="Rozszerzenie wyboru na kolejne punkty";
+                          nl="Uitbreiding van de selectie per lid"; th="ขยายการคัดเลือกไปข้างหน้าตามข้อ"; uk="Продовжити відбір на параграф";
+                          ja="選定を段落ごとに延長する"; ko="각항으로 선택의 연장"; ar="تمديد الاختيار إلى الأمام بالفقرة" }
+                    key (Keys.Control ||| Keys.Shift ||| Keys.Up)
+                        { en="Extend selection backward by paragraph"; zh="向前按段扩展选区"; zhHant="向前按段擴充套件選區";
+                          es="Extender la selección hacia atrás por párrafo"; fr="Extension de la sélection vers l'arrière par paragraphe";
+                          de="Auswahl um einen Absatz nach hinten erweitern"; pt="Prolongar a selecção para trás por parágrafo";
+                          it="Estendere la selezione all'indice successivo"; ru="Продление отбора на задний план по пунктам";
+                          hi="अनुच्छेद द्वारा चयन को पीछे की ओर बढ़ाएं"; id="Perpanjang pilihan ke belakang per paragraf";
+                          vi="Chuyển thêm sự lựa chọn ngược theo đoạn"; tr="Seçimi paragrafa göre geriye uzatmak";
+                          pl="Rozszerzenie selekcji wstecz na ustęp"; nl="Verleng de selectie achteruit per paragraaf";
+                          th="ขยายการคัดเลือกไปหลังด้วยข้อ"; uk="Продовжити вибір назад на параграф"; ja="選択を段落ごとに後方に延ばす"; ko="각항으로 선택의 후진을 연장";
+                          ar="تمديد الاختيار إلى الوراء عن طريق الفقرة" }
+                    key (Keys.Control ||| Keys.Shift ||| Keys.End)
+                        { en="Select to document end"; zh="选取至文末"; zhHant="選取至文末"; es="Seleccione para el final del documento";
+                          fr="Sélectionnez la fin du document"; de="Wählen Sie zum Dokumentenende"; pt="Selecionar para o fim do documento";
+                          it="Selezionare fine documento"; ru="Выберите конец документа"; hi="दस्तावेज़ अंत के लिए चुनें";
+                          id="Pilih untuk akhir dokumen"; vi="Chọn để kết thúc tài liệu"; tr="Belge sonunu seç"; pl="Wybierz do końca dokumentu";
+                          nl="Selecteer het einde van het document"; th="เลือกปลายเอกสาร"; uk="Виберіть для завершення документа"; ja="ドキュメント終了を選択する";
+                          ko="문서를 끝으로 선택"; ar="اختر نهاية الوثيقة" }
+                    key (Keys.Control ||| Keys.Shift ||| Keys.Home)
+                        { en="Select to document start"; zh="选取至文首"; zhHant="選取至文首"; es="Seleccione para iniciar el documento";
+                          fr="Sélectionner pour démarrer le document"; de="Wählen Sie den Dokumentstart aus";
+                          pt="Selecionar para iniciar o documento"; it="Selezionare per avviare il documento"; ru="Выберите для начала документа";
+                          hi="दस्तावेज़ प्रारंभ करने के लिए चुनें"; id="Pilih untuk memulai dokumen"; vi="Chọn để bắt đầu tài liệu";
+                          tr="Belge başlangıcını seç"; pl="Wybierz do rozpoczęcia dokumentu"; nl="Selecteer document start";
+                          th="เลือกการเริ่มต้นเอกสาร"; uk="Виберіть для початку документа"; ja="ドキュメント開始を選択する"; ko="문서 시작을 선택";
+                          ar="اختر لبدء المستند" }
+                    key (Keys.Control ||| Keys.Shift ||| Keys.Left)
+                        { en="Select previous word"; zh="选取前一个词"; zhHant="選取前一個詞"; es="Seleccione la palabra anterior";
+                          fr="Sélectionnez le mot précédent"; de="Wählen Sie das vorherige Wort aus"; pt="Selecionar palavra anterior";
+                          it="Selezionare la parola precedente"; ru="Выберите предыдущее слово"; hi="पिछला शब्द चुनें"; id="Pilih kata sebelumnya";
+                          vi="Chọn từ trước"; tr="Önceki kelimeyi seç"; pl="Wybierz poprzednie słowo"; nl="Selecteer eerdere woord";
+                          th="เลือกคําก่อนหน้านี้"; uk="Виберіть попереднє слово"; ja="前の単語を選択"; ko="이전 단어를 선택"; ar="اختر كلمة سابقة" }
+                    key (Keys.Control ||| Keys.Shift ||| Keys.Right)
+                        { en="Select next word"; zh="选取后一个词"; zhHant="選取後一個詞"; es="Seleccione la siguiente palabra";
+                          fr="Sélectionnez le mot suivant"; de="Wählen Sie das nächste Wort"; pt="Selecione a seguinte palavra";
+                          it="Selezionare la parola successiva"; ru="Выберите следующее слово"; hi="अगला शब्द चुनें"; id="Pilih kata berikutnya";
+                          vi="Chọn từ tiếp theo"; tr="Sonraki kelimeyi seç"; pl="Wybierz następne słowo"; nl="Selecteer volgende woord";
+                          th="เลือกคําต่อไป"; uk="Виберіть наступне слово"; ja="次の単語を選択"; ko="다음 단어를 선택"; ar="اختر الكلمة التالية" }
+                    key (Keys.Shift ||| Keys.Down)
+                        { en="Extend selection down one line"; zh="向下选取一行"; zhHant="向下選取一行"; es="Extender la selección por una línea";
+                          fr="Élargir la sélection en une ligne"; de="Verlängern Sie die Auswahl nach unten in einer Linie";
+                          pt="Extender a seleção para baixo de uma linha"; it="Estendere la selezione in una riga";
+                          ru="Расширить выбор вниз по одной строке"; hi="एक पंक्ति के नीचे चयन का विस्तार करें";
+                          id="Perpanjang pilihan ke bawah satu baris"; vi="Chuyển chọn xuống một dòng"; tr="Seçimi bir satırdan aşağı uzat";
+                          pl="Rozszerzyć wybór wzdłuż jednej linii"; nl="Verleng de selectie naar beneden"; th="ขยายการเลือกลง 1 เส้น";
+                          uk="Розширяйте вибір на одну лінію"; ja="選択を1行下に延ばす"; ko="한 줄 아래로 선택을 확장"; ar="تمديد اختيار أسفل خط واحد" }
+                    key (Keys.Shift ||| Keys.Up)
+                        { en="Extend selection up one line"; zh="向上选取一行"; zhHant="向上選取一行"; es="Extender la selección hasta una línea";
+                          fr="Élargir la sélection jusqu'à une ligne"; de="Verlängern Sie die Auswahl auf eine Zeile";
+                          pt="Extender a seleção até uma linha"; it="Estendere la selezione fino ad una riga"; ru="Расширить выбор на одну строку";
+                          hi="चयन को एक पंक्ति तक बढ़ाएँ"; id="Perpanjang pilihan ke satu baris"; vi="Chuyển chọn lên một dòng";
+                          tr="Seçimi bir satır yukarı uzat"; pl="Rozszerzyć wybór na jedną linię"; nl="Verleng de selectie tot één lijn";
+                          th="ขยายการเลือกขึ้นไป 1 เส้น"; uk="Продовжити вибір до однієї лінії"; ja="選択を1行まで延長する"; ko="선택의 한 줄까지 확장";
+                          ar="تمديد الاختيار إلى خط واحد" }
+                    key (Keys.Shift ||| Keys.End)
+                        { en="Select to line end"; zh="选取至行尾"; zhHant="選取至行尾"; es="Seleccione hasta el final de la línea";
+                          fr="Sélectionner à la fin de la ligne"; de="Wählen Sie bis zum Ende der Zeile"; pt="Selecionar para o fim da linha";
+                          it="Selezionare fino alla fine della riga"; ru="Выберите в конце строки"; hi="पंक्ति अंत के लिए चुनें";
+                          id="Pilih ke ujung baris"; vi="Chọn đến cuối dòng"; tr="Satır sonunu seç"; pl="Wybierz do końca linii";
+                          nl="Selecteer het einde van de lijn"; th="เลือกให้จบเส้น"; uk="Виберіть до кінця лінії"; ja="ライン端に選択する"; ko="라인 끝으로 선택";
+                          ar="إختيار نهاية الخط" }
+                    key (Keys.Shift ||| Keys.Home)
+                        { en="Select to line start"; zh="选取至行首"; zhHant="選取至行首"; es="Seleccione para el inicio de línea";
+                          fr="Sélectionner pour le démarrage de la ligne"; de="Auswählen Sie den Start der Zeile";
+                          pt="Selecionar para início de linha"; it="Selezionare per l' avvio della riga"; ru="Выберите для начала строки";
+                          hi="लाइन शुरू करने के लिए चुनें"; id="Pilih mulai baris"; vi="Chọn để bắt đầu dòng"; tr="Satır başlangıcını seç";
+                          pl="Wybierz start linii"; nl="Selecteer naar lijnstart"; th="เลือกการเริ่มเส้น"; uk="Виберіть для початку лінії";
+                          ja="ライン開始を選択する"; ko="라인 시작을 선택"; ar="اختر لبدء الخط" }
+                    key (Keys.Shift ||| Keys.Left)
+                        { en="Select previous character"; zh="选取前一个字符"; zhHant="選取前一個字元"; es="Seleccione el carácter anterior";
+                          fr="Sélectionnez le caractère précédent"; de="Wählen Sie vorherigen Charakter aus"; pt="Selecionar caracteres anteriores";
+                          it="Selezionare carattere precedente"; ru="Выберите предыдущий знак"; hi="पिछले वर्ण का चयन करें";
+                          id="Pilih karakter sebelumnya"; vi="Chọn ký tự trước"; tr="Önceki karakter seç"; pl="Wybierz poprzedni znak";
+                          nl="Selecteer eerdere karakter"; th="เลือกตัวอักษรก่อนหน้า"; uk="Виберіть попередній знак"; ja="前文字を選択"; ko="이전 문자를 선택";
+                          ar="اختر الشخصية السابقة" }
+                    key (Keys.Shift ||| Keys.Right)
+                        { en="Select next character"; zh="选取后一个字符"; zhHant="選取後一個字元"; es="Seleccione el siguiente carácter";
+                          fr="Sélectionnez le caractère suivant"; de="Wählen Sie das nächste Zeichen aus"; pt="Selecione o próximo personagem";
+                          it="Selezionare il carattere successivo"; ru="Выберите следующий знак"; hi="अगला वर्ण चुनें";
+                          id="Pilih karakter berikutnya"; vi="Chọn ký tự tiếp theo"; tr="Bir sonraki karakter seçin"; pl="Wybierz następny znak";
+                          nl="Selecteer het volgende karakter"; th="เลือกตัวอักษรต่อไป"; uk="Виберіть наступний знак"; ja="次の文字を選択"; ko="다음 문자를 선택";
+                          ar="اختر الحرف التالي" }
+                    key (Keys.Shift ||| Keys.PageDown)
+                        { en="Extend selection down one page"; zh="向下选取一页"; zhHant="向下選取一頁"; es="Extender la selección hacia abajo una página";
+                          fr="Étendre la sélection d’une page vers le bas"; de="Verlängern Sie die Auswahl auf einer Seite";
+                          pt="Extender a seleção para baixo uma página"; it="Estendere la selezione in una pagina";
+                          ru="Расширить выделение на страницу вниз"; hi="एक पृष्ठ के नीचे चयन का विस्तार करें";
+                          id="Perpanjang pilihan ke bawah satu halaman"; vi="Chuyển chọn xuống một trang"; tr="Seçimi bir sayfa aşağı genişlet";
+                          pl="Rozszerz zaznaczenie o stronę w dół"; nl="Verleng de selectie naar beneden op één pagina"; th="ขยายการเลือกลงหน้าเดียว";
+                          uk="Продовжити вибір на одну сторінку"; ja="選択範囲を 1 ページ下に広げる"; ko="한 페이지 아래로 선택을 확장"; ar="تمديد اختيار الصفحة إلى أسفل" }
+                    key (Keys.Shift ||| Keys.PageUp)
+                        { en="Extend selection up one page"; zh="向上选取一页"; zhHant="向上選取一頁"; es="Extender la selección hasta una página";
+                          fr="Étendre la sélection d’une page vers le haut"; de="Verlängern Sie die Auswahl auf eine Seite";
+                          pt="Extender a seleção para uma página"; it="Estendere la selezione fino ad una pagina";
+                          ru="Расширить выделение на страницу вверх"; hi="चयन को एक पृष्ठ तक बढ़ाएँ"; id="Perpanjang pilihan ke satu halaman";
+                          vi="Chuyển chọn lên một trang"; tr="Seçimi bir sayfa yukarı genişlet"; pl="Rozszerz zaznaczenie o stronę w górę";
+                          nl="Verleng de selectie tot één pagina"; th="ขยายการเลือกขึ้นไป 1 หน้า"; uk="Продовжити вибір до однієї сторінки";
+                          ja="選択範囲を 1 ページ上に広げる"; ko="한 페이지까지 선택을 확장"; ar="تمديد الاختيار إلى صفحة واحدة" }
                 |]
-                label "File Explorer" "文件资源管理器", [|
-                    key (Keys.Alt ||| Keys.D) "Focus address bar" "聚焦地址栏"
-                    key (Keys.Control ||| Keys.L) "Focus address bar" "聚焦地址栏"
-                    key (Keys.Alt ||| Keys.Enter) "Item properties" "项目属性"
-                    key (Keys.Alt ||| Keys.Left) "Previous folder in history" "返回浏览过的文件夹"
-                    key Keys.Back "Previous folder in history" "返回浏览过的文件夹"
-                    key (Keys.Alt ||| Keys.Right) "Next folder in history" "前进到浏览过的文件夹"
-                    key (Keys.Alt ||| Keys.Up) "Parent folder" "上级文件夹"
-                    key (Keys.Alt ||| Keys.P) "Show or hide preview pane" "显示或隐藏预览窗格"
-                    key (Keys.Alt ||| Keys.Shift ||| Keys.P) "Show or hide details pane" "显示或隐藏详细信息窗格"
-                    key (Keys.Control ||| Keys.D) "Move item to Recycle Bin" "移入回收站"
-                    key Keys.Delete "Move item to Recycle Bin" "移入回收站"
-                    key (Keys.Shift ||| Keys.Delete) "Delete selected item without using Recycle Bin" "删除所选项目，跳过回收站"
-                    key (Keys.Control ||| Keys.E) "Focus file search box" "聚焦文件搜索框"
-                    key (Keys.Control ||| Keys.F) "Focus file search box" "聚焦文件搜索框"
-                    key Keys.F3 "Search files" "搜索文件"
-                    key (Keys.Control ||| Keys.N) "New Explorer window" "新建资源管理器窗口"
-                    key (Keys.Control ||| Keys.Add) "Fit column widths (numpad)" "自动调整列宽（小键盘）"
-                    key (Keys.Control ||| Keys.Shift ||| Keys.E) "Expand folders in navigation pane" "展开导航窗格中的文件夹"
-                    key (Keys.Control ||| Keys.Shift ||| Keys.N) "New folder" "新建文件夹"
-                    key (Keys.Control ||| Keys.Shift ||| Keys.Tab) "Previous tab" "上一个标签页"
-                    key (Keys.Control ||| Keys.T) "New tab" "新建标签页"
-                    key (Keys.Control ||| Keys.W) "Close current tab (last tab closes window)" "关闭当前标签页（最后一页会关闭窗口）"
-                    key (Keys.Control ||| Keys.Tab) "Next tab" "下一个标签页"
-                    key Keys.End "Go to bottom of file list" "转到文件列表底部"
-                    key Keys.Home "Go to top of file list" "转到文件列表顶部"
-                    key Keys.F2 "Rename item" "重命名项目"
-                    key Keys.F4 "Activate address bar to edit path" "激活地址栏以编辑路径"
-                    key Keys.F5 "Refresh folder" "刷新文件夹"
-                    key Keys.F6 "Cycle Explorer panes" "切换资源管理器窗格"
-                    key Keys.F11 "Toggle full screen" "切换全屏"
-                    key Keys.Left "Collapse folder or select parent" "折叠文件夹或选择上级"
-                    key Keys.Right "Expand folder or select child" "展开文件夹或选择子项"
+                { en="File Explorer"; zh="文件资源管理器"; zhHant="檔案資源管理器"; es="Explorador de archivos"; fr="Explorateur de fichiers";
+                  de="Datei-Explorer"; pt="Explorador de Arquivos"; it="Esplora file"; ru="Проводник"; hi="फ़ाइल एक्सप्लोरर";
+                  id="File Explorer"; vi="File Explorer"; tr="Dosya Gezgini"; pl="Eksplorator plików"; nl="Verkenner"; th="File Explorer";
+                  uk="Файловий провідник"; ja="エクスプローラー"; ko="파일 탐색기"; ar="مستكشف الملفات" }, [|
+                    key (Keys.Alt ||| Keys.D)
+                        { en="Focus address bar"; zh="聚焦地址栏"; zhHant="聚焦位址列"; es="Seleccione la barra de direcciones";
+                          fr="Sélectionnez la barre d' adresses"; de="Wählen Sie die Adressleiste aus"; pt="Selecione a barra de endereços";
+                          it="Selezionare la barra degli indirizzi"; ru="Выберите адресную строку"; hi="पता पट्टी का चयन करें";
+                          id="Pilih kolom alamat"; vi="Chọn thanh địa chỉ"; tr="Adres çubuğunu seç"; pl="Wybierz pasek adresowy";
+                          nl="Selecteer de adresbalk"; th="เลือกแถวที่อยู่"; uk="Виберіть панель адресів"; ja="アドレスバーを選択"; ko="주소 표시줄을 선택";
+                          ar="اختر شريط العناوين" }
+                    key (Keys.Control ||| Keys.L)
+                        { en="Focus address bar"; zh="聚焦地址栏"; zhHant="聚焦位址列"; es="Seleccione la barra de direcciones";
+                          fr="Sélectionnez la barre d' adresses"; de="Wählen Sie die Adressleiste aus"; pt="Selecione a barra de endereços";
+                          it="Selezionare la barra degli indirizzi"; ru="Выберите адресную строку"; hi="पता पट्टी का चयन करें";
+                          id="Pilih kolom alamat"; vi="Chọn thanh địa chỉ"; tr="Adres çubuğunu seç"; pl="Wybierz pasek adresowy";
+                          nl="Selecteer de adresbalk"; th="เลือกแถวที่อยู่"; uk="Виберіть панель адресів"; ja="アドレスバーを選択"; ko="주소 표시줄을 선택";
+                          ar="اختر شريط العناوين" }
+                    key (Keys.Alt ||| Keys.Enter)
+                        { en="Item properties"; zh="项目属性"; zhHant="專案屬性"; es="Propiedades del elemento"; fr="Propriétés des articles";
+                          de="Eigenschaften des Artikels"; pt="Propriedades do item"; it="Proprietà degli oggetti"; ru="Имущества предмета";
+                          hi="आइटम गुण"; id="Sifat item"; vi="Các thuộc tính của mục"; tr="Nesne özellikleri"; pl="Właściwości przedmiotu";
+                          nl="Artikel eigenschappen"; th="คุณสมบัติของสินค้า"; uk="Власність об'єкта"; ja="項目の性質"; ko="항목의 성질"; ar="خصائص العنصر" }
+                    key (Keys.Alt ||| Keys.Left)
+                        { en="Previous folder in history"; zh="返回浏览过的文件夹"; zhHant="返回瀏覽過的資料夾"; es="Carpeta anterior en la historia";
+                          fr="Dossier précédent dans l' histoire"; de="Frühere Ordner in der Geschichte"; pt="Módulo anterior na história";
+                          it="Carpeta precedente nella storia"; ru="Предыдущая папка в истории"; hi="इतिहास में पिछला फ़ोल्डर";
+                          id="Folder sebelumnya dalam sejarah"; vi="thư mục trước trong lịch sử"; tr="Geçmişteki klasör";
+                          pl="Poprzedni folder w historii"; nl="Eerdere map in de geschiedenis"; th="โฟลเดอร์ก่อนหน้านี้ในประวัติศาสตร์";
+                          uk="Попередня папка в історії"; ja="過去の履歴フォルダ"; ko="역사의 이전 폴더"; ar="المجلد السابق في التاريخ" }
+                    key Keys.Back { en="Previous folder in history"; zh="返回浏览过的文件夹"; zhHant="返回瀏覽過的資料夾"; es="Carpeta anterior en la historia";
+                                    fr="Dossier précédent dans l' histoire"; de="Frühere Ordner in der Geschichte"; pt="Módulo anterior na história";
+                                    it="Carpeta precedente nella storia"; ru="Предыдущая папка в истории"; hi="इतिहास में पिछला फ़ोल्डर";
+                                    id="Folder sebelumnya dalam sejarah"; vi="thư mục trước trong lịch sử"; tr="Geçmişteki klasör";
+                                    pl="Poprzedni folder w historii"; nl="Eerdere map in de geschiedenis"; th="โฟลเดอร์ก่อนหน้านี้ในประวัติศาสตร์";
+                                    uk="Попередня папка в історії"; ja="過去の履歴フォルダ"; ko="역사의 이전 폴더"; ar="المجلد السابق في التاريخ" }
+                    key (Keys.Alt ||| Keys.Right)
+                        { en="Next folder in history"; zh="前进到浏览过的文件夹"; zhHant="前進到瀏覽過的資料夾"; es="Siguiente carpeta en la historia";
+                          fr="Le dossier suivant dans l'histoire"; de="Nächster Ordner in der Geschichte"; pt="Próxima pasta na história";
+                          it="La cartella successiva nella storia"; ru="Следующая папка в истории"; hi="इतिहास में अगला फ़ोल्डर";
+                          id="Folder berikutnya dalam sejarah"; vi="thư mục tiếp theo trong lịch sử"; tr="Tarihte bir sonraki klasör";
+                          pl="Następny folder w historii"; nl="Volgende map in de geschiedenis"; th="Folder ต่อไปในประวัติศาสตร์";
+                          uk="Наступна папка в історії"; ja="履歴の次のフォルダ"; ko="역사의 다음 폴더"; ar="المجلد التالي في التاريخ" }
+                    key (Keys.Alt ||| Keys.Up)
+                        { en="Parent folder"; zh="上级文件夹"; zhHant="上級資料夾"; es="Carpeta de padres"; fr="Dossier parental"; de="Mutterordner";
+                          pt="Módulo parental"; it="Carpeta genitore"; ru="Папка родителей"; hi="माता-पिता फ़ोल्डर"; id="Folder orang tua";
+                          vi="Dữ liệu phụ huynh"; tr="Ebeveyn klasörü"; pl="folder rodzicielski"; nl="Oudersmap"; th="โฟลเดอร์ผู้ปกครอง";
+                          uk="Папка батьків"; ja="パートナーフォルダ"; ko="부모 폴더"; ar="المجلد الأم" }
+                    key (Keys.Alt ||| Keys.P)
+                        { en="Show or hide preview pane"; zh="显示或隐藏预览窗格"; zhHant="顯示或隱藏預覽窗格"; es="Visualiza o oculta el panel de visualización";
+                          fr="Afficher ou cacher le panneau d'aperçu"; de="Anzeigen oder Verbergen"; pt="Mostre ou esconda o painel de visualização";
+                          it="Visualizzare o nascondere la finestra di anteprima"; ru="Показать или спрятать панель просмотра";
+                          hi="पूर्वावलोकन फ़लक दिखाएँ या छिपाएँ"; id="Tampilkan atau sembunyikan jendela pratinjau"; vi="Hình xem trước hoặc ẩn";
+                          tr="Önizleme penceresini göster veya gizle"; pl="Wyświetlać lub ukryć okno przeglądu";
+                          nl="Vertoon of verbergen van het voorbeeldvenster"; th="แสดงหรือซ่อนหน้าแรกหน้าต่าง";
+                          uk="Показати або приховувати панель перегляду"; ja="プレビューパネルを表示または隠す"; ko="미리보기 패널을 표시하거나 숨기";
+                          ar="عرض أو إخفاء شاشة المشاهدة السابقة" }
+                    key (Keys.Alt ||| Keys.Shift ||| Keys.P)
+                        { en="Show or hide details pane"; zh="显示或隐藏详细信息窗格"; zhHant="顯示或隱藏詳細資訊窗格"; es="Visualiza o oculta el panel de detalles";
+                          fr="Panneau afficher ou cacher les détails"; de="Anzeigen oder Verbergen von Details";
+                          pt="Painel de exibição ou ocultação de dados"; it="Visualizza o nascondi i dettagli";
+                          ru="Показать или скрыть панель деталей"; hi="विवरण दिखाएँ या छिपाएँ"; id="Tampilan atau menyembunyikan detail panel";
+                          vi="Màn hình hiển thị hoặc ẩn chi tiết"; tr="Ayrıntıları göster veya gizle penceresi";
+                          pl="Wyświetlać lub ukryć okno szczegółów"; nl="Vertoon of verbergen van details"; th="ช่องแสดงหรือซ่อนรายละเอียด";
+                          uk="Показати або приховувати панель деталей"; ja="詳細表示または隠すパネル"; ko="세부사항을 표시하거나 숨기기 패널"; ar="شاشة إظهار أو إخفاء التفاصيل" }
+                    key (Keys.Control ||| Keys.D)
+                        { en="Move item to Recycle Bin"; zh="移入回收站"; zhHant="移入回收站"; es="Mover el elemento a la Papelera de reciclaje";
+                          fr="Déplacer l’élément vers la Corbeille"; de="Bewegung des Gegenstandes in den Recyclingkorb";
+                          pt="Mover o item para o reciclagem"; it="Spostare l' oggetto al riciclaggio";
+                          ru="Переместить товар в контейнер для переработки"; hi="आइटम को रीसाइक्लिंग बाइन में स्थानांतरित करें";
+                          id="Pindahkan item ke Recycle Bin"; vi="Chuyển mặt hàng sang Thùng tái chế"; tr="Eşyaları Yenilenme Kutusuna Taşı";
+                          pl="Przeniesienie przedmiotu do zbiornika recyklingu"; nl="Verplaats het item naar de recycle bin";
+                          th="โยนสินค้าไปยังถังรีไซเคิล"; uk="Переведіть товар на контейнер для переробки"; ja="アイテムをリサイクルボックスに移動する";
+                          ko="이 항목을 재활용용구역으로 이동"; ar="نقل المادة إلى صندوق إعادة التدوير" }
+                    key Keys.Delete { en="Move item to Recycle Bin"; zh="移入回收站"; zhHant="移入回收站"; es="Mover el elemento a la Papelera de reciclaje";
+                                      fr="Déplacer l’élément vers la Corbeille"; de="Bewegung des Gegenstandes in den Recyclingkorb";
+                                      pt="Mover o item para o reciclagem"; it="Spostare l' oggetto al riciclaggio";
+                                      ru="Переместить товар в контейнер для переработки"; hi="आइटम को रीसाइक्लिंग बाइन में स्थानांतरित करें";
+                                      id="Pindahkan item ke Recycle Bin"; vi="Chuyển mặt hàng sang Thùng tái chế"; tr="Eşyaları Yenilenme Kutusuna Taşı";
+                                      pl="Przeniesienie przedmiotu do zbiornika recyklingu"; nl="Verplaats het item naar de recycle bin";
+                                      th="โยนสินค้าไปยังถังรีไซเคิล"; uk="Переведіть товар на контейнер для переробки"; ja="アイテムをリサイクルボックスに移動する";
+                                      ko="이 항목을 재활용용구역으로 이동"; ar="نقل المادة إلى صندوق إعادة التدوير" }
+                    key (Keys.Shift ||| Keys.Delete)
+                        { en="Delete selected item without using Recycle Bin"; zh="删除所选项目，跳过回收站"; zhHant="刪除所選專案，跳過回收站";
+                          es="Eliminar permanentemente el elemento seleccionado"; fr="Supprimer définitivement l'élément sélectionné";
+                          de="Das ausgewählte Element wird dauerhaft gelöscht"; pt="Eliminar permanentemente o item selecionado";
+                          it="Eliminazione permanente dell'elemento selezionato"; ru="Постоянно удалить выбранный пункт";
+                          hi="चयनित आइटम को स्थायी रूप से हटाना"; id="Hapus secara permanen item yang dipilih"; vi="xóa vĩnh viễn mục được chọn";
+                          tr="Seçilen öğeyi kalıcı olarak sil"; pl="Stałe usunięcie wybranej pozycji";
+                          nl="Permanent verwijderen van het geselecteerde item"; th="ลบรายการที่ได้รับเลือกอย่างถาวร";
+                          uk="Перманентно видалити обраний пункт"; ja="選択された項目を永久に削除する"; ko="선택된 항목을 영구 삭제"; ar="إزالة البند المختار بشكل دائم" }
+                    key (Keys.Control ||| Keys.E)
+                        { en="Focus file search box"; zh="聚焦文件搜索框"; zhHant="聚焦檔案搜尋框"; es="Ir a la caja de búsqueda de archivos";
+                          fr="Allez dans la zone de recherche des fichiers"; de="Gehen Sie in das Aktensuchfeld";
+                          pt="Vai para a caixa de pesquisa de arquivos"; it="Vai alla casella di ricerca dei file"; ru="Перейти в окно поиска файлов";
+                          hi="फ़ाइल खोज बॉक्स पर जाएं"; id="Pergi ke kotak pencarian file"; vi="Đi vào hộp tìm tập tin";
+                          tr="Dosya arama kutusuna git"; pl="Przejdź do pola wyszukiwania plików"; nl="Ga naar het zoekvak"; th="ไปที่กรอบค้นหาไฟล์";
+                          uk="Перейдіть до поля пошуку файлів"; ja="ファイル検索ボックスへ"; ko="파일 검색 상자에 가"; ar="إذهب إلى مربع البحث في الملفات" }
+                    key (Keys.Control ||| Keys.F)
+                        { en="Focus file search box"; zh="聚焦文件搜索框"; zhHant="聚焦檔案搜尋框"; es="Ir a la caja de búsqueda de archivos";
+                          fr="Allez dans la zone de recherche des fichiers"; de="Gehen Sie in das Aktensuchfeld";
+                          pt="Vai para a caixa de pesquisa de arquivos"; it="Vai alla casella di ricerca dei file"; ru="Перейти в окно поиска файлов";
+                          hi="फ़ाइल खोज बॉक्स पर जाएं"; id="Pergi ke kotak pencarian file"; vi="Đi vào hộp tìm tập tin";
+                          tr="Dosya arama kutusuna git"; pl="Przejdź do pola wyszukiwania plików"; nl="Ga naar het zoekvak"; th="ไปที่กรอบค้นหาไฟล์";
+                          uk="Перейдіть до поля пошуку файлів"; ja="ファイル検索ボックスへ"; ko="파일 검색 상자에 가"; ar="إذهب إلى مربع البحث في الملفات" }
+                    key Keys.F3 { en="Search files"; zh="搜索文件"; zhHant="搜尋檔案"; es="Buscar archivos"; fr="Fichiers de recherche"; de="Suchen von Dateien";
+                                  pt="Arquivos de pesquisa"; it="Archivi di ricerca"; ru="Поиск файлов"; hi="खोज फ़ाइलें"; id="Mencari file";
+                                  vi="Các tệp tìm kiếm"; tr="Arama dosyaları"; pl="Wyszukiwanie plików"; nl="Zoekbestanden"; th="ค้นหาไฟล์";
+                                  uk="Пошук файлів"; ja="ファイル検索"; ko="검색 파일"; ar="ملفات البحث" }
+                    key (Keys.Control ||| Keys.N)
+                        { en="New Explorer window"; zh="新建资源管理器窗口"; zhHant="新建資源管理器視窗"; es="Nueva ventana del explorador";
+                          fr="Nouvelle fenêtre de l'explorateur"; de="Neues Explorer-Fenster"; pt="Nova janela Explorer";
+                          it="Nuova finestra Explorer"; ru="Новое окно Explorer"; hi="नई एक्सप्लोरर विंडो"; id="Jendela Explorer Baru";
+                          vi="Chiếc cửa sổ Explorer mới"; tr="Yeni Explorer Pencere"; pl="Nowe okno Explorer"; nl="Nieuw Explorer-venster";
+                          th="หน้าต่าง Explorer ใหม่"; uk="Нове вікно Explorer"; ja="新しいエクスプローラーウィンドウ"; ko="새로운 Explorer 창";
+                          ar="نافذة Explorer الجديدة" }
+                    key (Keys.Control ||| Keys.Add)
+                        { en="Fit column widths (numpad)"; zh="自动调整列宽（小键盘）"; zhHant="自動調整列寬（小鍵盤）";
+                          es="Ajustar los anchos de columnas con el teclado numérico"; fr="Ajustez la largeur des colonnes avec le clavier numérique";
+                          de="Anpassen Sie Spaltenbreiten mit der numerischen Tastatur"; pt="Ajustar largura de coluna com o teclado numérico";
+                          it="Aggiusta le larghezze delle colonne con la tastiera numerica";
+                          ru="Настройка ширины столбцов с помощью цифровой клавиатуры"; hi="संख्यात्मक कीबोर्ड के साथ स्तंभ चौड़ाई समायोजित करें";
+                          id="Sesuaikan lebar kolom dengan keyboard numerik"; vi="Điều chỉnh chiều rộng cột với bàn phím số";
+                          tr="Sayı klavyesi ile sütun genişliğini ayarlayın"; pl="Dostosowanie szerokości kolumny przy użyciu klawiatury numerycznej";
+                          nl="Stel kolombreedte aan met het numerieke toetsenbord"; th="ปรับความกว้างคอลัมน์ด้วยคีย์บอดตัวเลข";
+                          uk="Регулюйте ширини колонки за допомогою цифрової клавіатури"; ja="数字鍵盤で列幅を調整する"; ko="숫자 키보드를 사용하여 열 너비를 조정";
+                          ar="تعديل عرض العمود باستخدام لوحة المفاتيح الرقمية" }
+                    key (Keys.Control ||| Keys.Shift ||| Keys.E)
+                        { en="Expand folders in navigation pane"; zh="展开导航窗格中的文件夹"; zhHant="展開導航窗格中的資料夾";
+                          es="Ampliar las carpetas en el panel de navegación"; fr="Élargir les dossiers dans le volet de navigation";
+                          de="Erweitern Sie Ordner im Navigationsbereich"; pt="Expandir as pastas no painel de navegação";
+                          it="Estendere le cartelle nel riquadro di navigazione"; ru="Расширить папки в панели навигации";
+                          hi="नेविगेशन पैनल में फ़ोल्डर का विस्तार करें"; id="Perluas folder di panel navigasi";
+                          vi="mở rộng thư mục trong bảng điều khiển"; tr="Navigasyon penceresindeki klasörleri genişlet";
+                          pl="Rozszerzyć foldery w polu nawigacji"; nl="Uitbreiden van mappen in het navigatievenster"; th="ขยายโฟลเดอร์ในกระจกทาง";
+                          uk="Розширяйте папки в панелі навігації"; ja="ナビゲーションパネルでフォルダを拡張する"; ko="내비게이션 패널에서 폴더를 확장";
+                          ar="توسيع المجلدات في نافذة التنقل" }
+                    key (Keys.Control ||| Keys.Shift ||| Keys.N)
+                        { en="New folder"; zh="新建文件夹"; zhHant="新建資料夾"; es="Nueva carpeta"; fr="Nouveau dossier"; de="Neuer Ordner"; pt="Nova pasta";
+                          it="Nuova cartella"; ru="Новая папка"; hi="नया फ़ोल्डर"; id="Folder baru"; vi="Dữ liệu mới"; tr="Yeni klasör";
+                          pl="Nowy folder"; nl="Nieuwe map"; th="โฟลเดอร์ใหม่"; uk="Новий папка"; ja="新しいフォルダ"; ko="새로운 폴더"; ar="المجلد الجديد" }
+                    key (Keys.Control ||| Keys.Shift ||| Keys.Tab)
+                        { en="Previous tab"; zh="上一个标签页"; zhHant="上一個分頁"; es="Pestaña anterior"; fr="Onglet précédent"; de="Vorheriger Tab";
+                          pt="Aba anterior"; it="Scheda precedente"; ru="Предыдущая вкладка"; hi="पिछला टैब"; id="Tab sebelumnya"; vi="Thẻ trước";
+                          tr="Önceki sekme"; pl="Poprzednia karta"; nl="Vorig tabblad"; th="แท็บก่อนหน้า"; uk="Попередня вкладка"; ja="前のタブ";
+                          ko="이전 탭"; ar="علامة التبويب السابقة" }
+                    key (Keys.Control ||| Keys.T)
+                        { en="New tab"; zh="新建标签页"; zhHant="新建分頁"; es="Nueva pestaña"; fr="Nouvel onglet"; de="Neuer Tab"; pt="Nova aba";
+                          it="Nuova scheda"; ru="Новая вкладка"; hi="नया टैब"; id="Tab baru"; vi="Thẻ mới"; tr="Yeni sekme"; pl="Nowa karta";
+                          nl="Nieuw tabblad"; th="แท็บใหม่"; uk="Нова вкладка"; ja="新しいタブ"; ko="새 탭"; ar="علامة تبويب جديدة" }
+                    key (Keys.Control ||| Keys.W)
+                        { en="Close current tab (last tab closes window)"; zh="关闭当前标签页（最后一页会关闭窗口）"; zhHant="關閉當前分頁（最後一頁會關閉視窗）";
+                          es="Cierre la pestaña de corriente (última pestaña cierra ventana)";
+                          fr="Fermez l'onglet courant (la dernière onglet ferme la fenêtre)";
+                          de="Schließen der aktuellen Registerkarte (letzte Registerkarte schließt Fenster)";
+                          pt="Fechar a guia atual (última guia fecha a janela)"; it="Chiudere la scheda corrente (ultima scheda chiude finestra)";
+                          ru="Закрыть текущую вкладку (последняя вкладка закрывает окно)"; hi="चालू टैब बंद करें (अंतिम टैब विंडो बंद करता है)";
+                          id="Tutup tab arus (Tab terakhir menutup jendela)"; vi="Đóng tab hiện tại (bảng cuối cùng đóng cửa sổ)";
+                          tr="Geçerli sekmeyi kapat (son sekme penceresini kapatır)"; pl="Zamknij zakładkę bieżącą (ostatni zakładek zamyka okno)";
+                          nl="Sluit het huidige tabblad (laatste tabblad sluit het venster)"; th="ปิดตารางปัจจุบัน (ตารางสุดท้ายปิดหน้าต่าง)";
+                          uk="Закройте поточну вкладку (останній вкладка закриває вікно)"; ja="現在のタブを閉じる (最後のタブがウィンドウを閉じる)";
+                          ko="현재 탭을 닫기 (최후 탭을 종료하는 창)"; ar="إغلاق علامة التبويب الحالية (إغلاق آخر علامة للتبويب نافذة)" }
+                    key (Keys.Control ||| Keys.Tab)
+                        { en="Next tab"; zh="下一个标签页"; zhHant="下一個分頁"; es="Pestaña siguiente"; fr="Onglet suivant"; de="Nächster Tab";
+                          pt="Próxima aba"; it="Scheda successiva"; ru="Следующая вкладка"; hi="अगला टैब"; id="Tab berikutnya"; vi="Thẻ tiếp theo";
+                          tr="Sonraki sekme"; pl="Następna karta"; nl="Volgend tabblad"; th="แท็บถัดไป"; uk="Наступна вкладка"; ja="次のタブ"; ko="다음 탭";
+                          ar="علامة التبويب التالية" }
+                    key Keys.End { en="Go to bottom of file list"; zh="转到文件列表底部"; zhHant="轉到檔案列表底部"; es="Ir al fondo de la lista de archivos";
+                                   fr="Allez au bas de la liste de fichiers"; de="Gehen Sie zur Unterseite der Dateiliste";
+                                   pt="Vai para o fundo da lista de arquivos"; it="Vai in fondo alla lista dei file";
+                                   ru="Перейти в нижнюю часть списка файлов"; hi="फ़ाइल सूची के नीचे जाएं"; id="Pergi ke bagian bawah daftar file";
+                                   vi="Đi xuống dưới cùng danh sách tệp"; tr="Dosya listesinin altına git"; pl="Przejdź do dolnej listy plików";
+                                   nl="Ga naar de onderkant van de lijst met bestanden"; th="ไปด้านล่างของรายการไฟล์";
+                                   uk="Перейти в нижню частину списку файлів"; ja="ファイルリストの底へ"; ko="파일 목록 아래로 이동"; ar="إذهب إلى أسفل قائمة الملفات" }
+                    key Keys.Home { en="Go to top of file list"; zh="转到文件列表顶部"; zhHant="轉到檔案列表頂部"; es="Ir a la parte superior de la lista de archivos";
+                                    fr="Allez en haut de la liste des fichiers"; de="Gehen Sie an die Spitze der Dateiliste";
+                                    pt="Vai para o topo da lista de arquivos"; it="Vai in cima alla lista di file"; ru="Перейти в верхнюю часть списка файлов";
+                                    hi="फ़ाइल सूची के शीर्ष पर जाएं"; id="Pergi ke bagian atas daftar file"; vi="Đi lên đầu danh sách tệp";
+                                    tr="Dosya listesinin başına git"; pl="Przejdź na górę listy plików"; nl="Ga naar de lijst met bestanden";
+                                    th="ไปที่ด้านบนของรายการไฟล์"; uk="Перейдіть на вершину списку файлів"; ja="ファイルリストのトップへ"; ko="파일 목록 상단에 이동";
+                                    ar="إذهب إلى أعلى قائمة الملفات" }
+                    key Keys.F2 { en="Rename item"; zh="重命名项目"; zhHant="重新命名專案"; es="Cambiar nombre del elemento"; fr="Renommer l’élément";
+                                  de="Umbenennung"; pt="Nomeamento do item"; it="Articolo modificato"; ru="Переименование пункта"; hi="वस्तु का नाम बदलना";
+                                  id="Item berganti nama"; vi="Điều đổi tên"; tr="Yeniden isimlendirme"; pl="Element przemiany nazwy"; nl="Artikel hernoemen";
+                                  th="รายการเปลี่ยนชื่อ"; uk="Перейменування пункта"; ja="改名項目"; ko="명칭 변경 항목"; ar="إعادة تسمية البند" }
+                    key Keys.F4 { en="Activate address bar to edit path"; zh="激活地址栏以编辑路径"; zhHant="啟用位址列以編輯路徑";
+                                  es="Activar la barra de direcciones para editar el camino"; fr="Activer la barre d'adresse pour modifier le chemin";
+                                  de="Aktivieren Sie die Adressleiste, um den Pfad zu bearbeiten"; pt="Ativar a barra de endereços para editar caminho";
+                                  it="Attivare la barra degli indirizzi per modificare il percorso";
+                                  ru="Активировать адресную строку для редактирования пути"; hi="पथ संपादित करने के लिए पता पट्टी को सक्रिय करें";
+                                  id="Mengaktifkan alamat bar untuk mengedit jalur"; vi="Thiết lập thanh địa chỉ để chỉnh sửa đường đi";
+                                  tr="Yol düzenlemek için adres çubuğunu etkinleştir"; pl="Aktywować pas adresowy do edycji ścieżki";
+                                  nl="Activeer de adresbalk om pad te bewerken"; th="เปิดปุ่มที่อยู่เพื่อแก้ไขเส้นทาง";
+                                  uk="Активувати адресний бар для редагування шляху"; ja="アドレスバーを起動してパス編集"; ko="경로를 편집하기 위해 주소 표시줄을 활성화";
+                                  ar="تنشيط شريط العناوين لتحرير المسار" }
+                    key Keys.F5 { en="Refresh folder"; zh="刷新文件夹"; zhHant="重新整理資料夾"; es="Actualizar la carpeta"; fr="Renouveler le dossier";
+                                  de="Aktualisieren"; pt="Refrescar a pasta"; it="Raggiornare la cartella"; ru="Обновление папки"; hi="फ़ोल्डर ताज़ा करें";
+                                  id="Pembersihan folder"; vi="Tải mới thư mục"; tr="Dosyayı Yenilen"; pl="Odśwież folder"; nl="Vernieuwde map";
+                                  th="เพิ่มเติม folder"; uk="Оновлення папки"; ja="フォルダを更新する"; ko="업데이트 폴더"; ar="تحديث المجلد" }
+                    key Keys.F6 { en="Cycle Explorer panes"; zh="切换资源管理器窗格"; zhHant="切換資源管理器窗格"; es="Cambiar entre los paneles de exploradores de archivos";
+                                  fr="Commutation entre les panneaux d'exploration de fichiers"; de="Wechseln Sie zwischen den Datei-Explorer-Panels";
+                                  pt="Intercâmbio entre painéis exploradores de arquivos"; it="Cambiare tra i pannelli di archiviazione";
+                                  ru="Перейти между панелями исследователя файлов"; hi="फ़ाइल एक्सप्लोरर पैनलों के बीच स्विच करें";
+                                  id="Bertukar antara panel file explorer"; vi="Chuyển đổi giữa các bảng điều tra tập tin";
+                                  tr="Dosya keşif panelleri arasında geçiş"; pl="Przełącz pomiędzy panelami przeglądarki plików";
+                                  nl="Schakelen tussen bestanden explorer panelen"; th="เปลี่ยนระหว่างแผ่นสํารวจไฟล์";
+                                  uk="Перейти між панелями пошуку файлів"; ja="ファイル探査パネル間の切り替え"; ko="파일 탐색 패널 사이 전환"; ar="التبديل بين لوحات استكشاف الملفات" }
+                    key Keys.F11 { en="Toggle full screen"; zh="切换全屏"; zhHant="切換全屏"; es="Cambiar pantalla completa"; fr="Faites bouger l'écran complet";
+                                   de="Wechseln Sie den Vollbildschirm"; pt="Desligue tela completa"; it="Togliere schermo intero";
+                                   ru="Отключить полный экран"; hi="पूर्ण स्क्रीन स्विच करें"; id="Mengaktifkan layar penuh"; vi="Đổi màn hình đầy đủ";
+                                   tr="Tam ekranı oynat"; pl="Wyłącz pełny ekran"; nl="Schakelen van het volledige scherm"; th="เปลี่ยนหน้าจอเต็ม";
+                                   uk="Перемістити повний екран"; ja="全画面を切り替える"; ko="전체 화면을 이동"; ar="إزالة الشاشة الكاملة" }
+                    key Keys.Left { en="Collapse folder or select parent"; zh="折叠文件夹或选择上级"; zhHant="摺疊資料夾或選擇上級";
+                                    es="Collapse la carpeta o seleccione la carpeta principal"; fr="Couper le dossier ou sélectionner le dossier parent";
+                                    de="Zusammenbrechen des Ordners oder wählen Sie den Hauptordner aus"; pt="Escolher a pasta ou selecionar a pasta-mãe";
+                                    it="Collassare la cartella o selezionare la cartellina madre"; ru="Свалить папку или выбрать родительскую папку";
+                                    hi="फ़ोल्डर को तोड़ें या मूल फ़ोल्डर का चयन करें"; id="Letakkan folder atau pilih folder induk";
+                                    vi="Tháo thư mục hoặc chọn thư mục gốc"; tr="Dosyayı yıkın veya ana dosyayı seçin";
+                                    pl="Wyrzuć folder lub wybierz folder główny"; nl="Collapse de map of selecteer de oudermap";
+                                    th="สลายโฟลเดอร์ หรือเลือกโฟลเด้อร์ผู้ปกครอง"; uk="Зруйнуйте папку або виберіть основну папку"; ja="フォルダを崩すか親フォルダを選択する";
+                                    ko="폴더를 몰아넣거나 원본 폴더를 선택"; ar="انقطاع المجلد أو حدد المجلد الأولي" }
+                    key Keys.Right { en="Expand folder or select child"; zh="展开文件夹或选择子项"; zhHant="展開資料夾或選擇子項";
+                                     es="Ampliar la carpeta o seleccionar una subcarpeta"; fr="Élargir le dossier ou sélectionner un sous-dossier";
+                                     de="Erweitern Sie den Ordner oder wählen Sie einen Unterordner aus"; pt="Expanda a pasta ou selecione uma subpasta";
+                                     it="Estendere la cartella o selezionare una sottovoce"; ru="Расширить папку или выбрать подпапку";
+                                     hi="फ़ोल्डर का विस्तार करें या एक उपफ़ोल्डर चुनें"; id="Perluas folder atau pilih subfolder";
+                                     vi="mở rộng thư mục hoặc chọn một thư mục phụ"; tr="Dizini genişlet veya bir alt dizin seç";
+                                     pl="Rozszerzyć folder lub wybrać podmapę"; nl="Vergroot de map of selecteer een submap";
+                                     th="ขยาย folder หรือเลือก subfolder"; uk="Розширяйте папку або виберіть підпапку"; ja="フォルダを拡張するかサブフォルダを選択する";
+                                     ko="폴더를 확장하거나 하위 폴더를 선택"; ar="توسيع المجلد أو اختيار المجلد الفرعي" }
                     for direction in [Keys.Left; Keys.Right; Keys.Up; Keys.Down] do
-                        key (Keys.Shift ||| direction) "Extend file selection" "扩展文件选择"
+                        key (Keys.Shift ||| direction)
+                            { en="Extend file selection"; zh="扩展文件选择"; zhHant="擴充套件檔案選擇"; es="Selección de archivos de extensión";
+                              fr="Sélection de fichier d'extension"; de="Auswahl der Erweiterungsdatei"; pt="Seleção de arquivo de extensão";
+                              it="Selezione di file di estensione"; ru="Выбор расширения файла"; hi="विस्तार फ़ाइल चयन"; id="Memperluas pilihan file";
+                              vi="Chọn tệp mở rộng"; tr="Dosya seçimini genişlet"; pl="Wybór plików rozszerzeń"; nl="Uitbreidingsbestand selectie";
+                              th="การเลือกเอกสารขยาย"; uk="Вибір розширення файлу"; ja="拡張ファイル選択"; ko="확장 파일 선택"; ar="اختيار ملف التوسع" }
                     for direction in [Keys.Left; Keys.Right; Keys.Up; Keys.Down] do
-                        key (Keys.Control ||| direction) "Move focus without changing selection" "移动焦点并保留选择"
-                    key (Keys.Shift ||| Keys.F10) "Item context menu" "项目右键菜单"
-                    key Keys.Multiply "Expand all subfolders (numpad)" "展开所有子文件夹（小键盘）"
-                    key Keys.Add "Expand folder (numpad)" "展开文件夹（小键盘）"
-                    key Keys.Subtract "Collapse folder (numpad)" "折叠文件夹（小键盘）"
+                        key (Keys.Control ||| direction)
+                            { en="Move focus without changing selection"; zh="移动焦点并保留选择"; zhHant="移動焦點並保留選擇";
+                              es="Mover el enfoque sin cambiar la selección"; fr="Déplacez le focus sans modifier la sélection";
+                              de="Bewegen Sie den Fokus, ohne die Auswahl zu ändern"; pt="Mover o foco sem mudar a seleção";
+                              it="Spostare la messa a fuoco senza cambiare la selezione"; ru="Переместить фокус без изменения выбора";
+                              hi="चयन परिवर्तन के बिना फोकस स्थानांतरित करें"; id="Pindahkan fokus tanpa mengubah pilihan";
+                              vi="Chuyển tập trung mà không thay đổi lựa chọn"; tr="Seçimi değiştirmeden odaklanmayı değiştir";
+                              pl="Przenoszenie skupienia bez zmiany wyboru"; nl="Focus verplaatsen zonder selectie te veranderen";
+                              th="ขยับการโฟกัสโดยไม่เปลี่ยนการเลือก"; uk="Переносити фокус без зміни вибору"; ja="選択を変更せずに焦点を移動する"; ko="선택의 변경 없이 초점을 이동";
+                              ar="نقل التركيز دون تغيير الاختيار" }
+                    key (Keys.Shift ||| Keys.F10)
+                        { en="Item context menu"; zh="项目右键菜单"; zhHant="專案右鍵選單"; es="Menú de contexto de los elementos";
+                          fr="Menu contextuel des éléments"; de="Kontextmenü"; pt="Menu de contexto do item"; it="Menù di contesto degli oggetti";
+                          ru="Контекстное меню элементов"; hi="आइटम संदर्भ मेनू"; id="Menu konteks item"; vi="Menu ngữ cảnh mục";
+                          tr="Nesne bağlam menüsü"; pl="Menu kontekstowe pozycji"; nl="Het menu voor de context van de item"; th="เมนูเนื้อหารายการ";
+                          uk="Меню контексту елементів"; ja="項目文脈メニュー"; ko="항목 컨텍스트 메뉴"; ar="قائمة سياق العنصر" }
+                    key Keys.Multiply
+                        { en="Expand all subfolders (numpad)"; zh="展开所有子文件夹（小键盘）"; zhHant="展開所有子資料夾（小鍵盤）";
+                          es="Expandir todas las subcarpetas (numpad)"; fr="Élargir tous les sous-dossiers (numpad)";
+                          de="Erweitern Sie alle Unterordner (numpad)"; pt="Expandir todas as subpacotes (numpad)";
+                          it="Estendere tutte le sottovoci (numpad)"; ru="Расширить все подполаски (numpad)";
+                          hi="सभी उपफ़ोल्डरों का विस्तार (numpad)"; id="Perluas semua subfolder (numpad)";
+                          vi="mở rộng tất cả các thư mục phụ (numpad)"; tr="Tüm alt klasörleri genişlet (numpad)";
+                          pl="Rozszerzyć wszystkie podmapy (numpad)"; nl="Uitbreiden van alle submappen (numpad)";
+                          th="เพิ่มเติมทั้งหมด subfolders (numpad)"; uk="Розширяйте всі підпапки (numpad)"; ja="すべてのサブフォルダを拡張する (numpad)";
+                          ko="모든 하부 폴더를 확장 (numpad)"; ar="توسيع جميع المجلدات الفرعية (numpad)" }
+                    key Keys.Add { en="Expand folder (numpad)"; zh="展开文件夹（小键盘）"; zhHant="展開資料夾（小鍵盤）"; es="Expandir la carpeta (numpad)";
+                                   fr="Élargir le dossier (numpad)"; de="Erweitern Sie den Ordner (numpad)"; pt="Expandir a pasta (numpad)";
+                                   it="Estendere la cartella (numpad)"; ru="Расширить папку (numpad)"; hi="फ़ोल्डर का विस्तार (numpad)";
+                                   id="Perluas folder (numpad)"; vi="mở rộng thư mục (numpad)"; tr="Dizini genişlet (numpad)"; pl="Rozszerzyć folder (numpad)";
+                                   nl="Uitbreiden van de map (numpad)"; th="ขยาย folder (numpad)"; uk="Розширяйте папку (numpad)"; ja="フォルダー拡大 (numpad)";
+                                   ko="폴더를 확장 (numpad)"; ar="توسيع المجلد (numpad)" }
+                    key Keys.Subtract
+                        { en="Collapse folder (numpad)"; zh="折叠文件夹（小键盘）"; zhHant="摺疊資料夾（小鍵盤）"; es="Carpeta de colapso (numpad)";
+                          fr="Dossier d'effondrement (numpad)"; de="Kollaps-Ordner (Numpad)"; pt="Cartão de colapso (numpad)";
+                          it="Carpeta di collasso (numpad)"; ru="Папка с коллапсом (numpad)"; hi="संकुचन फ़ोल्डर (numpad)";
+                          id="Folder runtuh (numpad)"; vi="Căn mục sụp đổ (numpad)"; tr="Çıkış klasörü (numpad)"; pl="Pliki z kolapsem (numpad)";
+                          nl="Map samenvouwen (numeriek toetsenblok)"; th="โฟลเดอร์ล้มเหลว (numpad)"; uk="Фолдер зруйнування (numpad)";
+                          ja="崩壊フォルダ (numpad)"; ko="붕괴 폴더 (numpad)"; ar="المجلد الإنهيار (numpad)" }
                     for number in 1..9 do
-                        key (Keys.Control ||| enum<Keys>(int Keys.D0 + number)) ($"Switch to tab {number}") ($"切换到标签页 {number}")
+                        key (Keys.Control ||| enum<Keys>(int Keys.D0 + number))
+                            { en= $"Switch to tab {number}"; zh= $"切换到标签页 {number}"; zhHant= $"切換到分頁 {number}"; es= $"Ir a la pestaña {number}";
+                              fr= $"Passer à l’onglet {number}"; de= $"Wechseln zu Tab {number}"; pt= $"Ir para a aba {number}";
+                              it= $"Passa alla scheda {number}"; ru= $"Перейти на вкладку {number}"; hi= $"इस टैब पर जाएँ {number}";
+                              id= $"Beralih ke tab {number}"; vi= $"Chuyển đến thẻ {number}"; tr= $"Sekmeye geç {number}";
+                              pl= $"Przejdź do karty {number}"; nl= $"Naar tabblad {number}"; th= $"ไปที่แท็บ {number}";
+                              uk= $"Перейти до вкладки {number}"; ja= $"タブに切り替え {number}"; ko= $"탭으로 전환 {number}";
+                              ar= $"التبديل إلى علامة التبويب {number}" }
                     for number in 1..9 do
-                        key (Keys.Control ||| Keys.Shift ||| enum<Keys>(int Keys.D0 + number)) ($"Use folder view {number}") ($"使用文件夹视图 {number}")
+                        key (Keys.Control ||| Keys.Shift ||| enum<Keys>(int Keys.D0 + number))
+                            { en= $"Use folder view {number}"; zh= $"使用文件夹视图 {number}"; zhHant= $"使用資料夾檢視 {number}";
+                              es= $"Seleccione la vista de carpeta {number}"; fr= $"Sélectionnez l' affichage du dossier {number}";
+                              de= $"Wählen Sie die Ordneransicht aus {number}"; pt= $"Selecione a vista de pasta {number}";
+                              it= $"Selezionare la vista della cartella {number}"; ru= $"Выберите просмотр папки {number}";
+                              hi= $"फ़ोल्डर दृश्य का चयन करें {number}"; id= $"Pilih tampilan folder {number}"; vi= $"Chọn khung mục {number}";
+                              tr= $"Dizin görünümünü seç {number}"; pl= $"Wybierz widok folderów {number}"; nl= $"Selecteer de mapweergave {number}";
+                              th= $"เลือกภาพโฟลเดอร์ {number}"; uk= $"Виберіть відображення папки {number}"; ja= $"フォルダ表示を選択 {number}";
+                              ko= $"폴더 표시를 선택 {number}"; ar= $"حدد طريقة عرض المجلد {number}" }
                 |]
-                label "Virtual desktops" "虚拟桌面", [|
-                    win (Keys.Control ||| Keys.D) "New virtual desktop" "新建虚拟桌面"
-                    win (Keys.Control ||| Keys.Right) "Next virtual desktop" "下一个虚拟桌面"
-                    win (Keys.Control ||| Keys.Left) "Previous virtual desktop" "上一个虚拟桌面"
-                    win (Keys.Control ||| Keys.F4) "Close current desktop" "关闭当前虚拟桌面"
+                { en="Virtual desktops"; zh="虚拟桌面"; zhHant="虛擬桌面"; es="Los escritorios virtuales"; fr="Des ordinateurs virtuels";
+                  de="Virtuelle Desktops"; pt="Desktops virtuais"; it="Desktop virtuali"; ru="Виртуальные рабочие столы";
+                  hi="वर्चुअल डेस्कटॉप"; id="Desktop virtual"; vi="Máy bàn ảo"; tr="Sanal masaüstü"; pl="Wirtualne komputery robocze";
+                  nl="Virtuele desktops"; th="โปรแกรมโต๊สโต๊ปเวียร์"; uk="Віртуальні настільні комп'ютери"; ja="仮想デスクトップ"; ko="가상 데스크톱";
+                  ar="أجهزة المكتب الافتراضية" }, [|
+                    win (Keys.Control ||| Keys.D)
+                        { en="New virtual desktop"; zh="新建虚拟桌面"; zhHant="新建虛擬桌面"; es="Nuevo escritorio virtual"; fr="Nouveau bureau virtuel";
+                          de="Neuer virtueller Desktop"; pt="Novo desktop virtual"; it="Nuovo desktop virtuale"; ru="Новый виртуальный рабочий стол";
+                          hi="नया वर्चुअल डेस्कटॉप"; id="Desktop virtual baru"; vi="Desktop ảo mới"; tr="Yeni sanal masaüstü";
+                          pl="Nowy wirtualny biurko"; nl="Nieuwe virtuele desktop"; th="โทรศัพท์มือถือใหม่"; uk="Новий віртуальний робочий стіл";
+                          ja="新しい仮想デスクトップ"; ko="새로운 가상 데스크톱"; ar="المكتب الافتراضي الجديد" }
+                    win (Keys.Control ||| Keys.Right)
+                        { en="Next virtual desktop"; zh="下一个虚拟桌面"; zhHant="下一個虛擬桌面"; es="Siguiente escritorio virtual";
+                          fr="Le prochain bureau virtuel"; de="Nächster virtueller Desktop"; pt="Próximo desktop virtual";
+                          it="Il prossimo desktop virtuale"; ru="Следующий виртуальный рабочий стол"; hi="अगला आभासी डेस्कटॉप";
+                          id="Desktop virtual berikutnya"; vi="Máy bàn ảo tiếp theo"; tr="Bir sonraki sanal masaüstü";
+                          pl="Następny wirtualny komputer"; nl="Volgende virtuele desktop"; th="โปรแกรมโต๊สก็อปเวอร์ตูลต่อไป";
+                          uk="Наступний віртуальний робочий стол"; ja="次の仮想デスクトップ"; ko="다음 가상 데스크톱"; ar="المكتب الافتراضي التالي" }
+                    win (Keys.Control ||| Keys.Left)
+                        { en="Previous virtual desktop"; zh="上一个虚拟桌面"; zhHant="上一個虛擬桌面"; es="El escritorio virtual anterior";
+                          fr="Précédent bureau virtuel"; de="Vorheriger virtueller Desktop"; pt="Desktop virtual anterior";
+                          it="Previous desktop virtuale"; ru="Предыдущий виртуальный рабочий стол"; hi="पूर्व वर्चुअल डेस्कटॉप";
+                          id="Desktop virtual sebelumnya"; vi="Desktop ảo trước đây"; tr="Önceki sanal masaüstü"; pl="Poprzedni wirtualny desktop";
+                          nl="Eerdere virtuele desktop"; th="โปรแกรม desktop ผ่านมา"; uk="Попередній віртуальний робочий стіл"; ja="過去の仮想デスクトップ";
+                          ko="이전 가상 데스크톱"; ar="مكتب عمل افتراضي سابق" }
+                    win (Keys.Control ||| Keys.F4)
+                        { en="Close current desktop"; zh="关闭当前虚拟桌面"; zhHant="關閉當前虛擬桌面"; es="Cierre el escritorio actual";
+                          fr="Fermer le bureau actuel"; de="Schließen Sie den aktuellen Desktop"; pt="Fechar o desktop atual";
+                          it="Chiudere il desktop corrente"; ru="Закрыть текущий рабочий стол"; hi="वर्तमान डेस्कटॉप को बंद करें";
+                          id="Tutup desktop saat ini"; vi="Đóng desktop hiện tại"; tr="Geçerli masaüstünü kapat"; pl="Zamknij bieżący komputer";
+                          nl="Sluit het huidige desktop"; th="ปิดโต๊ะทํางานปัจจุบัน"; uk="Закрийте поточний робочий стіл"; ja="現在のデスクトップを閉じる";
+                          ko="현재 데스크톱을 닫기"; ar="إغلاق سطح المكتب الحالي" }
                 |]
-                label "Taskbar" "任务栏", [|
-                    win Keys.B "Focus first notification area icon" "聚焦通知区域的第一个图标"
-                    win Keys.T "Focus next app on taskbar" "将焦点移到下一个任务栏应用"
-                    win (Keys.Shift ||| Keys.T) "Focus previous taskbar app during taskbar navigation" "在任务栏导航时将焦点移到上一个应用"
-                    win (Keys.Alt ||| Keys.Enter) "Open taskbar settings when a taskbar item has focus" "任务栏项目有焦点时打开任务栏设置"
+                { en="Taskbar"; zh="任务栏"; zhHant="工作列"; es="Barra de tareas"; fr="Barre des tâches"; de="Taskleiste"; pt="Barra de tarefas";
+                  it="Barra delle applicazioni"; ru="Панель задач"; hi="टास्कबार"; id="Bilah tugas"; vi="Thanh tác vụ"; tr="Görev çubuğu";
+                  pl="Pasek zadań"; nl="Taakbalk"; th="แถบงาน"; uk="Панель завдань"; ja="タスクバー"; ko="작업 표시줄"; ar="شريط المهام" }, [|
+                    win Keys.B { en="Focus first notification area icon"; zh="聚焦通知区域的第一个图标"; zhHant="聚焦通知區域的第一個圖示";
+                                 es="Icono de área de notificación de enfoque"; fr="L'icône de la première zone de notification";
+                                 de="Das Symbol des ersten Benachrichtigungsbereichs"; pt="Icon da área de notificação foco primeiro";
+                                 it="Icona della prima area di notifica Focus"; ru="Иконка зоны уведомления Focus"; hi="फोकस प्रथम सूचना क्षेत्र आइकन";
+                                 id="Fokus ikon area pemberitahuan pertama"; vi="Hình ảnh khu vực thông báo tập trung đầu tiên";
+                                 tr="Fokus ilk bildirim alanı simgesi"; pl="Ikona pierwszego obszaru powiadomienia";
+                                 nl="Focus eerste kennisgeving gebied icoon"; th="โฟกัส แผนที่แจ้งครั้งแรก"; uk="Ікона зону попередження фокусу";
+                                 ja="フォーカスファースト通知エリアアイコン"; ko="초점 첫 알림 영역 아이콘"; ar="رمز منطقة الإخطار الأولى" }
+                    win Keys.T { en="Focus next app on taskbar"; zh="将焦点移到下一个任务栏应用"; zhHant="將焦點移到下一個工作列應用";
+                                 es="Centrar la próxima aplicación en la barra de tareas";
+                                 fr="Concentrez votre prochaine application sur la barre de tâches";
+                                 de="Konzentrieren Sie sich auf die nächste App auf die Taskbar"; pt="Concentre o próximo aplicativo na barra de tarefas";
+                                 it="Concentrate la prossima app sulla barra delle attività";
+                                 ru="Сосредоточьте внимание на следующем приложении на панели задач";
+                                 hi="कार्यपट्टी पर अगले एप्लिकेशन पर ध्यान केंद्रित करें"; id="Fokus aplikasi berikutnya pada taskbar";
+                                 vi="Tập trung ứng dụng tiếp theo trên thanh tác vụ"; tr="Bir sonraki uygulamayı görev çubuğuna odaklayın";
+                                 pl="Skoncentruj następne aplikacje na pasku zadań"; nl="Focus de volgende app op de taakbalk"; th="เน้นแอพต่อไปบน taskbar";
+                                 uk="Фокусуйте наступне додаток на панелі завдань"; ja="次のアプリをタスクバーに集中する"; ko="작업 표시줄에 다음 앱을 집중하십시오";
+                                 ar="ركز التطبيق التالي على شريط المهام" }
+                    win (Keys.Shift ||| Keys.T)
+                        { en="Focus previous taskbar app during taskbar navigation"; zh="在任务栏导航时将焦点移到上一个应用"; zhHant="在工作列導航時將焦點移到上一個應用";
+                          es="Enfoque la aplicación anterior de la barra de tareas durante la navegación de la barra";
+                          fr="Concentrez l'application précédente de la barre de tâches lors de la navigation de la barre";
+                          de="Konzentrieren Sie sich auf die vorherige Taskbar-App während der Navigation in der Taskbar";
+                          pt="Focalize o aplicativo da barra de tarefas anterior durante a navegação na barra de tarefa";
+                          it="Concentrare l'applicazione precedente della barra delle attività durante la navigazione della barra delle operazioni";
+                          ru="Сосредоточьте внимание на предыдущем приложении панели задач во время навигации с панелью задач";
+                          hi="कार्यपट्टी नेविगेशन के दौरान पिछले कार्यपट्टी ऐप पर ध्यान केंद्रित करें";
+                          id="Fokus aplikasi taskbar sebelumnya selama navigasi taskbar";
+                          vi="Tập trung ứng dụng taskbar trước đó trong khi điều hướng taskbar";
+                          tr="Görev çubuğu navigasyonu sırasında önceki görev çubuğu uygulamasını odaklayın";
+                          pl="Skoncentrowanie poprzedniej aplikacji paski zadań podczas nawigacji w pasku zadań";
+                          nl="Focus vorige taakbalk app tijdens taakbalk navigatie";
+                          th="โฟกัสแอปปปลิเคชัน taskbar ก่อนหน้าระหว่างการเดินหน้า taskbar";
+                          uk="Фокусуйте попереднє додаток панелі завдань під час навігації панелі завдання"; ja="タスクバーのナビゲーション中に前のタスクバーアプリをフォーカスする";
+                          ko="작업줄 탐색 중에 이전 작업줄 앱을 집중하십시오"; ar="ركز على تطبيق شريط المهام السابق أثناء التنقل في شريط المهمات" }
+                    win (Keys.Alt ||| Keys.Enter)
+                        { en="Open taskbar settings when a taskbar item has focus"; zh="任务栏项目有焦点时打开任务栏设置"; zhHant="工作列專案有焦點時開啟工作列設定";
+                          es="Abre las configuraciones de la barra de tareas cuando un elemento de la barra tiene enfoque";
+                          fr="Ouvrez les paramètres de la barre de tâches lorsqu'un élément de la barre a une mise au point";
+                          de="Öffnen Sie die Aufgabenleisteinstellungen, wenn ein Taskbar-Element fokussiert ist";
+                          pt="Abra configurações da barra de tarefas quando um item da barra de trabalho tem foco";
+                          it="Apri le impostazioni della barra delle attività quando un elemento della barra delle operazioni è focalizzato";
+                          ru="Откройте настройки панели задач, когда элемент панели задачи сосредоточен";
+                          hi="कार्यपट्टी आइटम ध्यान केंद्रित है जब कार्यपट्टी सेटिंग्स खोलें";
+                          id="Buka pengaturan taskbar ketika item taskbar memiliki fokus"; vi="Mở cài đặt taskbar khi một mục taskbar có tập trung";
+                          tr="Bir görev çubuğu öğesi odaklandığında görev çubuğunun ayarlarını aç";
+                          pl="Otwórz ustawienia paska zadań, gdy element paski zadań jest skoncentrowany";
+                          nl="Open de instellingen van de taakbalk wanneer een taakbalk item gericht is";
+                          th="เปิดการตั้งค่า taskbar เมื่อประเภท taskbar มีความเน้น";
+                          uk="Відкрити налаштування панелі завдань, коли пункт панелі завдання має фокус"; ja="タスクバーのアイテムがフォーカスしたときにタスクバーの設定を開く";
+                          ko="작업줄 항목이 중점을 가질 때 작업줄 설정을 열"; ar="إعدادات شريط المهام مفتوحة عندما يكون عنصر شريط المهمة مركزاً" }
                     for direction in [Keys.Left; Keys.Right; Keys.Up; Keys.Down] do
-                        key (Keys.Alt ||| Keys.Shift ||| direction) "Move focused taskbar icon" "移动所选任务栏图标"
+                        key (Keys.Alt ||| Keys.Shift ||| direction)
+                            { en="Move focused taskbar icon"; zh="移动所选任务栏图标"; zhHant="移動所選工作列圖示"; es="Mover el icono de la barra de tareas enfocada";
+                              fr="déplacer l'icône de la barre de tâches centrée"; de="Bewegen Sie das Symbol der fokussierten Aufgabenleiste";
+                              pt="Mover o ícone da barra de tarefas focada"; it="Spostare l' icona della barra di lavoro focalizzata";
+                              ru="Переместить иконку фокусной панели задач"; hi="केंद्रित कार्यपट्टी आइकन स्थानांतरित करें";
+                              id="Pindahkan ikon taskbar fokus"; vi="Di chuyển biểu tượng taskbar tập trung"; tr="odaklanmış görev çubuğu simgesini taşı";
+                              pl="Przenieść ikonę paski zadań skoncentrowanej"; nl="Verplaats gefocuste taakbalk icoon";
+                              th="ขยับไอคอนของ taskbar ที่เน้น"; uk="Перемісти зосереджений ікон панелі завдань"; ja="焦点タスクバーのアイコンを移動";
+                              ko="집중된 작업줄 아이콘을 이동"; ar="تحريك إيقونة شريط المهام المركزة" }
                     for number in 1..10 do
-                        win (enum<Keys>(int Keys.D0 + number % 10)) ($"Open or switch to taskbar app {number}") ($"打开或切换到任务栏第 {number} 个应用")
+                        win (enum<Keys>(int Keys.D0 + number % 10))
+                            { en= $"Open or switch to taskbar app {number}"; zh= $"打开或切换到任务栏第 {number} 个应用"; zhHant= $"開啟或切換到工作列第 {number} 個應用";
+                              es= $"Abrir o cambiar a la aplicación en la barra de tareas {number}";
+                              fr= $"Ouvrez ou passez à l'application sur la barre de tâches {number}";
+                              de= $"Öffnen oder wechseln Sie zur Anwendung auf der Taskbar {number}";
+                              pt= $"Abrir ou mudar para a aplicação na barra de tarefas {number}";
+                              it= $"Aprire o passare all'applicazione della barra di lavoro {number}";
+                              ru= $"Откройте или переключитесь на приложение на панели задач {number}";
+                              hi= $"कार्यपट्टी पर आवेदन खोलें या स्विच करें {number}"; id= $"Buka atau beralih ke aplikasi di taskbar {number}";
+                              vi= $"Mở hoặc chuyển sang ứng dụng trên thanh tác vụ {number}"; tr= $"Görev çubuğundaki uygulamaya aç veya geç {number}";
+                              pl= $"Otwórz lub przełącz do aplikacji na pasku zadań {number}";
+                              nl= $"Open of schakel naar de applicatie op de taakbalk {number}"; th= $"เปิดหรือเปลี่ยนไปยังแอพลิเคชันบน taskbar {number}";
+                              uk= $"Відкрити або перейти на додаток на панелі завдань {number}"; ja= $"タスクバーのアプリケーションに開くまたは切り替える {number}";
+                              ko= $"작업 표시줄에 있는 응용 프로그램으로 열거나 전환 {number}"; ar= $"فتح أو التحول إلى التطبيق على شريط المهام {number}" }
                     for number in 1..10 do
-                        win (Keys.Shift ||| enum<Keys>(int Keys.D0 + number % 10)) ($"Start another instance of taskbar app {number}") ($"再启动一次任务栏第 {number} 个应用")
+                        win (Keys.Shift ||| enum<Keys>(int Keys.D0 + number % 10))
+                            { en= $"Start another instance of taskbar app {number}"; zh= $"再启动一次任务栏第 {number} 个应用"; zhHant= $"再啟動一次工作列第 {number} 個應用";
+                              es= $"Abrir otra instancia de la aplicación de la barra de tareas {number}";
+                              fr= $"Ouvrez une autre instance de l'application de la barre de tâches {number}";
+                              de= $"Öffnen Sie eine weitere Instanz der Taskbar-Anwendung {number}";
+                              pt= $"Abra outra instância da aplicação da barra de tarefas {number}";
+                              it= $"Aprire un'altra istanza dell'applicazione della barra delle attività {number}";
+                              ru= $"Откройте другой экземпляр приложения панели задач {number}"; hi= $"टास्कबार एप्लिकेशन का एक और उदाहरण खोलें {number}";
+                              id= $"Buka contoh lain dari aplikasi taskbar {number}"; vi= $"Mở một ví dụ khác của ứng dụng taskbar {number}";
+                              tr= $"Görev çubuğu uygulamasının başka bir örneğini aç {number}";
+                              pl= $"Otwórz kolejny przykład aplikacji paska zadań {number}";
+                              nl= $"Open een ander voorbeeld van de taakbalk applicatie {number}"; th= $"เปิดตัวอย่างการใช้งาน taskbar อีกครั้ง {number}";
+                              uk= $"Відкрити інший приклад програми панелі завдань {number}"; ja= $"タスクバーアプリケーションの別のインスタンスを開く {number}";
+                              ko= $"작업줄 응용 프로그램의 다른 사례를 열 {number}"; ar= $"افتح مثال آخر من تطبيق شريط المهام {number}" }
                     for number in 1..10 do
-                        win (Keys.Control ||| enum<Keys>(int Keys.D0 + number % 10)) ($"Last active window of taskbar app {number}") ($"切换到任务栏第 {number} 个应用上次使用的窗口")
+                        win (Keys.Control ||| enum<Keys>(int Keys.D0 + number % 10))
+                            { en= $"Last active window of taskbar app {number}"; zh= $"切换到任务栏第 {number} 个应用上次使用的窗口";
+                              zhHant= $"切換到工作列第 {number} 個應用上次使用的視窗"; es= $"Última ventana activa de la aplicación de la barra de tareas {number}";
+                              fr= $"La dernière fenêtre active de l'application de la barre de tâches {number}";
+                              de= $"Das letzte aktive Fenster der Taskbar-Anwendung {number}";
+                              pt= $"Última janela ativa da aplicação da barra de tarefas {number}";
+                              it= $"Ultima finestra attiva dell'applicazione taskbar {number}";
+                              ru= $"Последнее активное окно приложения панели задач {number}"; hi= $"कार्यपट्टी अनुप्रयोग की अंतिम सक्रिय विंडो {number}";
+                              id= $"Jendela aktif terakhir dari aplikasi taskbar {number}";
+                              vi= $"Chiếc cửa sổ hoạt động cuối cùng của ứng dụng thanh tác vụ {number}";
+                              tr= $"Görev çubuğu uygulamasının son etkin penceresi {number}"; pl= $"Ostatnie okno aktywne aplikacji paski zadań {number}";
+                              nl= $"Het laatste actieve venster van de taakbalk-applicatie {number}";
+                              th= $"หน้าต่างการทํางานสุดท้ายของแอพลิเคชัน taskbar {number}";
+                              uk= $"Останнє активне вікно програми панелі завдань {number}"; ja= $"タスクバーアプリケーションの最後のアクティブウィンドウ {number}";
+                              ko= $"작업줄 응용 프로그램의 마지막 활성 창 {number}"; ar= $"آخر نافذة نشطة لتطبيق شريط المهام {number}" }
                     for number in 1..10 do
-                        win (Keys.Alt ||| enum<Keys>(int Keys.D0 + number % 10)) ($"Jump list for taskbar app {number}") ($"打开任务栏第 {number} 个应用的跳转列表")
+                        win (Keys.Alt ||| enum<Keys>(int Keys.D0 + number % 10))
+                            { en= $"Jump list for taskbar app {number}"; zh= $"打开任务栏第 {number} 个应用的跳转列表"; zhHant= $"開啟工作列第 {number} 個應用的跳轉列表";
+                              es= $"Menú de atajos de la aplicación de barra de tareas {number}";
+                              fr= $"Menu raccourci de l'application de la barre de tâches {number}";
+                              de= $"Kurzschnittmenü der Taskbar-Anwendung {number}"; pt= $"Menu de atalhos da aplicação de barra de tarefas {number}";
+                              it= $"Menù di scorciatoie dell'applicazione della barra delle attività {number}";
+                              ru= $"Меню скортинок приложения панель задач {number}"; hi= $"कार्यपट्टी एप्लिकेशन का शॉर्टकट मेनू {number}";
+                              id= $"Menu Shortcut dari aplikasi taskbar {number}"; vi= $"Menu Shortcut của ứng dụng taskbar {number}";
+                              tr= $"Görev çubuğu uygulamasının kısayol menüsü {number}"; pl= $"Menu skrótów aplikacji paska zadań {number}";
+                              nl= $"Kortingsmenu van de taakbalk-applicatie {number}"; th= $"แเมนูทางล่วงหน้าของแอพลิเคชั่น taskbar {number}";
+                              uk= $"Меню скорочення прикладу панелі завдань {number}"; ja= $"タスクバーアプリケーションのショートカットメニュー {number}";
+                              ko= $"작업줄 응용 프로그램의 단축 메뉴 {number}"; ar= $"قائمة الإختصار لتطبيق شريط المهام {number}" }
                     for number in 1..10 do
-                        win (Keys.Control ||| Keys.Shift ||| enum<Keys>(int Keys.D0 + number % 10)) ($"Start a new elevated instance of taskbar app {number}") ($"以管理员身份新启动任务栏第 {number} 个应用")
+                        win (Keys.Control ||| Keys.Shift ||| enum<Keys>(int Keys.D0 + number % 10))
+                            { en= $"Start a new elevated instance of taskbar app {number}"; zh= $"以管理员身份新启动任务栏第 {number} 个应用";
+                              zhHant= $"以管理員身份新啟動工作列第 {number} 個應用"; es= $"Abre la aplicación de la barra de tareas como administrador {number}";
+                              fr= $"Ouvrez l'application de la barre de tâches en tant qu' administrateur {number}";
+                              de= $"Öffnen Sie die Taskbar-Anwendung als Administrator {number}";
+                              pt= $"Abra a aplicação da barra de tarefas como administrador {number}";
+                              it= $"Aprire l'applicazione della barra delle attività come amministratore {number}";
+                              ru= $"Откройте приложение панели задач в качестве администратора {number}";
+                              hi= $"प्रशासक के रूप में टास्कबार एप्लिकेशन खोलें {number}"; id= $"Buka aplikasi taskbar sebagai administrator {number}";
+                              vi= $"Mở ứng dụng thanh tác vụ như là quản trị viên {number}";
+                              tr= $"Görev çubuğu uygulamasını yöneticisi olarak aç {number}";
+                              pl= $"Otwórz aplikację paska zadań jako administrator {number}"; nl= $"Open de taakbalk applicatie als beheerder {number}";
+                              th= $"เปิดแอพลิเคชัน taskbar เป็นผู้บริหาร {number}"; uk= $"Відкрити додаток панелі завдань як адміністратор {number}";
+                              ja= $"タスクバーアプリケーションを管理者として開く {number}"; ko= $"관리자로 작업줄 응용 프로그램을 열 {number}"; ar= $"افتح تطبيق شريط المهام كمدير {number}" }
                 |]
-                label "Command Prompt" "命令提示符", [|
-                    key (Keys.Control ||| Keys.C) "Copy selection or send interrupt if nothing is selected" "复制选中文本，无选区时发送中断请求"
-                    key (Keys.Control ||| Keys.Insert) "Copy console selection" "复制控制台选区"
-                    key (Keys.Control ||| Keys.V) "Paste into console" "粘贴到控制台"
-                    key (Keys.Shift ||| Keys.Insert) "Paste into console" "粘贴到控制台"
-                    key (Keys.Control ||| Keys.M) "Enter Mark mode" "进入标记模式"
+                { en="Command Prompt"; zh="命令提示符"; zhHant="命令提示符"; es="Línea de mando"; fr="La ligne de commande"; de="Kommandolinie";
+                  pt="Linha de comando"; it="Linea di comando"; ru="Линия команды"; hi="कमांड लाइन"; id="Garis perintah"; vi="Đường chỉ huy";
+                  tr="Komut hattı."; pl="Linia dowództwa"; nl="Bevellijn"; th="สายบัญชาการ"; uk="Командова лінія"; ja="コマンドライン"; ko="명령 줄";
+                  ar="خط القيادة" }, [|
+                    key (Keys.Control ||| Keys.C)
+                        { en="Copy selection or send interrupt if nothing is selected"; zh="复制选中文本，无选区时发送中断请求"; zhHant="複製選中文字，無選區時傳送中斷請求";
+                          es="Copiar el texto seleccionado o interrumpir el proceso si nada se selecciona";
+                          fr="Copiez le texte sélectionné ou interrompez le processus si rien n' est sélectionnée";
+                          de="Kopieren Sie den ausgewählten Text oder unterbrechen Sie den Prozess, wenn nichts ausgewählt wird";
+                          pt="Copiar o texto selecionado ou interromper o processo se nada for selecionado";
+                          it="Copia il testo selezionato o interrompere il processo se non viene selezionato nulla";
+                          ru="Копировать выбранный текст или прервать процесс, если ничего не выбрано";
+                          hi="चयनित पाठ को कॉपी करें या प्रक्रिया को बाधित करें यदि कुछ भी चयन नहीं किया गया है";
+                          id="Salin teks yang dipilih atau hentikan proses jika tidak ada yang dipilih";
+                          vi="Sao chép văn bản được chọn hoặc gián đoạn quá trình nếu không có gì được chọn";
+                          tr="Seçilen metni kopyalayın ya da hiçbir şey seçilmediğinde süreci kesin";
+                          pl="Kopiować wybrany tekst lub przerwać proces, jeśli nic nie jest wybrane";
+                          nl="Kopieer de geselecteerde tekst of onderbreek het proces als er niets is geselecteerd";
+                          th="สําเนาข้อความที่ถูกเลือก หรือหยุดการทํางานถ้าไม่มีอะไรถูกเลือก";
+                          uk="Копіюйте обраний текст або перервіть процес, якщо нічого не вибрано"; ja="選択したテキストをコピーするか,何も選択されていない場合はプロセスを中断します";
+                          ko="선택된 텍스트를 복사하거나 선택되지 않은 경우 프로세스를 중단합니다"; ar="نسخ النص المختار أو إيقاف العملية إذا لم يتم اختيار أي شيء" }
+                    key (Keys.Control ||| Keys.Insert)
+                        { en="Copy console selection"; zh="复制控制台选区"; zhHant="複製控制檯選區"; es="Selección de copia de la consola";
+                          fr="Copier la sélection de la console"; de="Kopie-Konsole-Auswahl"; pt="Seleção de console de cópia";
+                          it="Selezione di copia della console"; ru="Выбор копирования консоли"; hi="कॉपी कंसोल चयन"; id="Pilihan konsol salinan";
+                          vi="Chọn máy điều khiển sao chép"; tr="Kopya konsolu seçimi"; pl="Wybór konsol kopii"; nl="Kopieer console selectie";
+                          th="การเลือกคอนโซลสําเนา"; uk="Копія консолі вибір"; ja="コピーコンソール選択"; ko="복사 콘솔 선택"; ar="اختيار الكونسول النسخ" }
+                    key (Keys.Control ||| Keys.V)
+                        { en="Paste into console"; zh="粘贴到控制台"; zhHant="貼上到控制檯"; es="Pegar en la consola"; fr="Passer dans la console";
+                          de="Einfügen in die Konsole"; pt="Colocar no console"; it="Collare nella console"; ru="Вставить в консоль";
+                          hi="कंसोल में पेस्ट करें"; id="Paste ke konsol"; vi="Chuyển vào console"; tr="Konsoluna yapıştır"; pl="Wklej do konsoli";
+                          nl="Pas in de console"; th="ใส่ใน console"; uk="Уставте в консоль"; ja="コンソールに貼る"; ko="콘솔에 붙여"; ar="إلصق في الجهاز" }
+                    key (Keys.Shift ||| Keys.Insert)
+                        { en="Paste into console"; zh="粘贴到控制台"; zhHant="貼上到控制檯"; es="Pegar en la consola"; fr="Passer dans la console";
+                          de="Einfügen in die Konsole"; pt="Colocar no console"; it="Collare nella console"; ru="Вставить в консоль";
+                          hi="कंसोल में पेस्ट करें"; id="Paste ke konsol"; vi="Chuyển vào console"; tr="Konsoluna yapıştır"; pl="Wklej do konsoli";
+                          nl="Pas in de console"; th="ใส่ใน console"; uk="Уставте в консоль"; ja="コンソールに貼る"; ko="콘솔에 붙여"; ar="إلصق في الجهاز" }
+                    key (Keys.Control ||| Keys.M)
+                        { en="Enter Mark mode"; zh="进入标记模式"; zhHant="進入標記模式"; es="Activar el modo de selección";
+                          fr="Activation du mode de sélection"; de="Aktivieren Sie den Auswahlmodus"; pt="Ativar o modo de seleção";
+                          it="Attivare modalità di selezione"; ru="Активировать режим отбора"; hi="चयन मोड सक्रिय करें"; id="Aktifkan mode pilihan";
+                          vi="Thiết lập chế độ chọn"; tr="Seçim modunu etkinleştir"; pl="Aktywowanie trybu wyboru"; nl="Selectie-modus activeren";
+                          th="เปิดโหมดการเลือก"; uk="Активувати режим вибору"; ja="選択モードを有効にする"; ko="선택 모드를 활성화"; ar="تنشيط وضع اختيار" }
                     for direction in [Keys.Left; Keys.Right; Keys.Up; Keys.Down] do
-                        key (Keys.Alt ||| direction) "Block selection in Mark mode" "标记模式下的块选择"
+                        key (Keys.Alt ||| direction)
+                            { en="Block selection in Mark mode"; zh="标记模式下的块选择"; zhHant="標記模式下的塊選擇"; es="Seleccione un bloque de texto";
+                              fr="Sélectionnez un bloc de texte"; de="Wählen Sie einen Textblock aus"; pt="Selecionar um bloco de texto";
+                              it="Selezionare un blocco di testo"; ru="Выберите блок текста"; hi="पाठ ब्लॉक का चयन करें"; id="Pilih blok teks";
+                              vi="Chọn một khối văn bản"; tr="Bir metin blokunu seç"; pl="Wybierz blok tekstu"; nl="Selecteer een tekstblok";
+                              th="เลือกบล็อกข้อความ"; uk="Виберіть блок тексту"; ja="テキストブロックを選択する"; ko="텍스트 블록을 선택"; ar="إختيار كتلة نصية" }
                     for direction in [Keys.Left; Keys.Right; Keys.Up; Keys.Down] do
-                        key direction "Move console cursor" "移动控制台光标"
-                    key Keys.PageUp "Previous console page" "控制台上一页"
-                    key Keys.PageDown "Next console page" "控制台下一页"
-                    key (Keys.Control ||| Keys.Home) "Buffer start in Mark mode" "标记模式下移到缓冲区开头"
-                    key (Keys.Control ||| Keys.End) "Buffer end in Mark mode" "标记模式下移到缓冲区末尾"
-                    key (Keys.Control ||| Keys.Home) "Delete to line start, scroll to buffer top if line is empty" "删除至行首，空行时滚动到缓冲区顶部"
-                    key (Keys.Control ||| Keys.End) "Delete to line end, return to prompt if line is empty" "删除至行尾，空行时返回提示符"
-                    key (Keys.Control ||| Keys.Up) "Scroll history up" "向上滚动历史输出"
-                    key (Keys.Control ||| Keys.Down) "Scroll history down" "向下滚动历史输出"
-                    win Keys.OemMinus "Insert en dash (Magnifier off)" "插入短破折号（放大镜关闭时）"
-                    win (Keys.Shift ||| Keys.OemMinus) "Insert em dash" "插入长破折号"
+                        key direction
+                            { en="Move console cursor"; zh="移动控制台光标"; zhHant="移動控制檯游標"; es="Mover el cursor de la consola";
+                              fr="déplacer le curseur de la console"; de="Schieben Sie die Konsole"; pt="Mover o cursor do console";
+                              it="Spostare il cursore della console"; ru="Переместить курсор консоли"; hi="कन्सोल कर्सर स्थानांतरित करें";
+                              id="Pindahkan kursor konsol"; vi="Di chuyển máy điều khiển"; tr="Konsol göstergesini hareket ettir";
+                              pl="Przenieść kursor konsoli"; nl="Verplaats console cursor"; th="ขยับคอร์เซอร์คอนโซล"; uk="Переміщення курсора консолі";
+                              ja="コンソールカーソルを移動する"; ko="콘솔 커서 이동"; ar="تحريك مؤشر الكونسول" }
+                    key Keys.PageUp { en="Previous console page"; zh="控制台上一页"; zhHant="控制檯上一頁"; es="Página anterior de la consola";
+                                      fr="Page précédente de la console"; de="Frühere Konsolenseite"; pt="Página anterior console";
+                                      it="Pagina precedente della console"; ru="Предыдущая страница консоли"; hi="पिछला कंसोल पृष्ठ";
+                                      id="Halaman konsol sebelumnya"; vi="Trang console trước"; tr="Önceki konsol sayfası"; pl="Poprzednia strona konsoli";
+                                      nl="Eerdere console pagina"; th="หน้าคอนโซลก่อนหน้านี้"; uk="попередня сторінка консолі"; ja="前回のコンソールページ"; ko="이전 콘솔 페이지";
+                                      ar="الصفحة السابقة للكونسول" }
+                    key Keys.PageDown
+                        { en="Next console page"; zh="控制台下一页"; zhHant="控制檯下一頁"; es="Siguiente página de la consola";
+                          fr="La page de la console suivante"; de="Nächste Seite der Konsole"; pt="Próxima página do console";
+                          it="Pagina successiva della console"; ru="Следующая страница консоли"; hi="अगला कंसोल पृष्ठ";
+                          id="Halaman konsol berikutnya"; vi="Trang tiếp theo của console"; tr="Sonraki konsol sayfası"; pl="Następna strona konsoli";
+                          nl="Volgende pagina console"; th="หน้าคอนโซลต่อไป"; uk="Наступна сторінка консолі"; ja="次のコンソールページ"; ko="다음 콘솔 페이지";
+                          ar="الصفحة المقبلة للقناة" }
+                    key (Keys.Control ||| Keys.Home)
+                        { en="Buffer start in Mark mode"; zh="标记模式下移到缓冲区开头"; zhHant="標記模式下移到緩衝區開頭"; es="Inicio del buffer en modo de marca";
+                          fr="Début du tampon en mode Marque"; de="Bufferstart im Mark-Modus"; pt="Começo do buffer no modo marca";
+                          it="Iniziazione del buffer in modalità Mark"; ru="Буферный старт в режиме отметки"; hi="मार्क मोड में बफर प्रारंभ";
+                          id="Buffer start dalam mode Tanda"; vi="Buffer bắt đầu trong chế độ Mark"; tr="Mark modunda tampon başlat";
+                          pl="Początek buforowy w trybie znaku"; nl="Buffer start in de Mark-modus"; th="การเริ่มต้นของ Buffer ในโหมด Mark";
+                          uk="Буферний старт в режимі Марка"; ja="マークモードでバッファー起動"; ko="마크 모드에서 버퍼 시작"; ar="البدء في وضع العلامة" }
+                    key (Keys.Control ||| Keys.End)
+                        { en="Buffer end in Mark mode"; zh="标记模式下移到缓冲区末尾"; zhHant="標記模式下移到緩衝區末尾"; es="Fin de amortiguador en modo de marca";
+                          fr="Fin de tampon en mode marque"; de="Buffer-End im Mark-Modus"; pt="Fim de tampão no modo Marca";
+                          it="Fino alla fine del buffer in modalità Mark"; ru="Буферный конец в режиме Марка"; hi="मार्क मोड में बफर अंत";
+                          id="Buffer end dalam mode Tanda"; vi="Buffer end trong chế độ Mark"; tr="Mark modunda tampon sonu";
+                          pl="Bufer końcowy w trybie Mark"; nl="Buffer-end in de Mark-modus"; th="ปลายพั๊ฟเฟอร์ในโหมด Mark";
+                          uk="Буферний кінець в режимі Марка"; ja="マークモードでバッファー端"; ko="마크 모드에서 버퍼 엔드"; ar="نهاية المضخة في وضع العلامة" }
+                    key (Keys.Control ||| Keys.Home)
+                        { en="Delete to line start, scroll to buffer top if line is empty"; zh="删除至行首，空行时滚动到缓冲区顶部"; zhHant="刪除至行首，空行時滾動到緩衝區頂部";
+                          es="Eliminar al inicio de línea, desplazarse a la parte superior del búfer si la línea está vacía";
+                          fr="Supprimer au début de ligne, faire défiler le tampon en haut si la ligne est vide";
+                          de="Löschen Sie zum Zeilenstart, scrollen Sie nach dem Puffer oben, wenn die Zeile leer ist";
+                          pt="Excluir para começo de linha, rolar para cima do tampão se a linha estiver vazia";
+                          it="Cancellare all'inizio della riga, scorrere alla parte superiore del buffer se la riga è vuota";
+                          ru="Удалить к началу строки, прокрутить к верхней части буфера, если строка пуста";
+                          hi="लाइन शुरू करने के लिए हटाएं, यदि लाइन खाली है तो बफर शीर्ष पर स्क्रॉल करें";
+                          id="Hapus ke awal baris, gulung ke atas buffer jika baris kosong";
+                          vi="Xóa để bắt đầu dòng, cuộn đến đầu đệm nếu dòng trống"; tr="Satır başlangıcına sil, satır boşsa tampon üstüne kaydır";
+                          pl="Usunięcie do początku wiersza, przewijanie do góry buforowej, jeśli wiersz jest pusty";
+                          nl="Verwijder naar lijnstart, scrollen naar buffer bovenste als lijn leeg is";
+                          th="ลบไปยังเริ่มต้นแถว, เลื่อนไปยังด้านบนของพัฟเฟอร์ หากแถวว่าง";
+                          uk="Знімайте до початку лінії, прокрутіть до верхньої частини буфера, якщо лінія порожня";
+                          ja="ライン開始に削除し,行が空いている場合,バッファートップにスクロールする"; ko="라인 시작으로 삭제, 라인이 빈 경우 버퍼 상단에 스크롤";
+                          ar="الحذف إلى بداية الخط، الانتقال إلى أعلى مسدس إذا كان الخط فارغ" }
+                    key (Keys.Control ||| Keys.End)
+                        { en="Delete to line end, return to prompt if line is empty"; zh="删除至行尾，空行时返回提示符"; zhHant="刪除至行尾，空行時返回提示符";
+                          es="Eliminar al final de la línea, volver a pedir si la línea está vacía";
+                          fr="Supprimer à l'extrémité de la ligne, revenir à la demande si la ligne est vide";
+                          de="Löschen Sie zum Ende der Zeile, kehren Sie zur Anfrage zurück, wenn die Zeile leer ist";
+                          pt="Excluir para o final da linha, voltar para o prompt se a linha estiver vazia";
+                          it="Cancellare alla fine della riga, tornare al prompt se la riga è vuota";
+                          ru="Снять в конце строки, вернуться в запрос, если строка пуста";
+                          hi="पंक्ति के अंत में हटाएँ, यदि पंक्ति खाली है तो संकेत पर लौटें";
+                          id="Hapus ke ujung baris, kembali ke prompt jika baris kosong";
+                          vi="Xóa để kết thúc dòng, trở lại để yêu cầu nếu dòng trống"; tr="Satır sonuna sil, satır boşsa sorguya dön";
+                          pl="Usunięcie do końca wiersza, powrót do polecenia, jeśli wiersz jest pusty";
+                          nl="Verwijder naar het einde van de lijn, keer terug naar prompt als de lijn leeg is";
+                          th="ยกไปปลายแถว ย้อนกลับไปที่ prompt ถ้าแถวว่าง"; uk="Знімайте до кінця лінії, поверніться до запиту, якщо лінія пуста";
+                          ja="線末に削除し,線が空いている場合はプロンプトに戻る"; ko="라인 끝으로 삭제, 라인이 빈 경우 프롬프트로 반환"; ar="إزالة نهاية الخط، العودة إلى طلب إذا كان الخط فارغ" }
+                    key (Keys.Control ||| Keys.Up)
+                        { en="Scroll history up"; zh="向上滚动历史输出"; zhHant="向上滾動歷史輸出"; es="Descargar el historial"; fr="Faites défiler l'historique";
+                          de="Verzeichnis nach oben scrollen"; pt="Rolar o histórico para cima"; it="Scorri la cronologia verso l’alto";
+                          ru="Прокрутить историю вверх"; hi="इतिहास को ऊपर स्क्रॉल करें"; id="Menggulirkan sejarah ke atas"; vi="Chuyển lịch sử lên";
+                          tr="Geçmişi yukarı kaydır"; pl="Przewijanie historii"; nl="Schrijf de geschiedenis naar boven";
+                          th="เลื่อนประวัติศาสตร์ขึ้น"; uk="Зверніть історію"; ja="過去をスクロールする"; ko="역사서를 스크롤"; ar="إزالة التاريخ" }
+                    key (Keys.Control ||| Keys.Down)
+                        { en="Scroll history down"; zh="向下滚动历史输出"; zhHant="向下滾動歷史輸出"; es="Desglose el historial";
+                          fr="Faites défiler l' historique vers le bas"; de="Scrollen Sie die Geschichte nach unten";
+                          pt="Escreva o histórico para baixo"; it="Scorri la cronologia verso il basso"; ru="Прокрутить историю вниз";
+                          hi="इतिहास को नीचे स्क्रॉल करें"; id="Menggulirkan sejarah ke bawah"; vi="Chuyển lịch sử xuống"; tr="Geçmişi aşağı kaydır";
+                          pl="Przeczytaj historię"; nl="Schrijf de geschiedenis neer"; th="เลื่อนประวัติศาสตร์ลง"; uk="Прокрутіть історію вниз";
+                          ja="履歴をスクロールする"; ko="역사서를 아래로 스크롤"; ar="إزالة التاريخ إلى أسفل" }
+                    win Keys.OemMinus
+                        { en="Insert en dash (Magnifier off)"; zh="插入短破折号（放大镜关闭时）"; zhHant="插入短破折號（放大鏡關閉時）";
+                          es="–  Insertar un corto guión cuando el amplificador está apagado";
+                          fr="–  Insérer une courte touche lorsque l'amplificateur est éteint";
+                          de="–  Wenn der Vergrößerer ausgeschaltet ist, ein kurzes Zeichen eingeben";
+                          pt="–  Inserir uma pontuação curta quando o amplificador estiver desligado";
+                          it="–  Quando l' ingranditore è spento, inserire una dash corta";
+                          ru="–  Вставить короткий отрезк, когда увеличитель выключен"; hi="–  जब बड़ा करने वाला बंद हो तो एक छोटा डैश डालें";
+                          id="–  Masukkan dash pendek saat pembesar mati"; vi="–  Nhập một dấu chấm ngắn khi máy phóng điện tắt";
+                          tr="–  Büyütücü söndüğünde kısa bir çizgi ekle"; pl="–  Wkładać krótki znak, gdy wzmacniacz jest wyłączony";
+                          nl="–  Voeg een korte streepje in wanneer de vergroting uitgeschakeld is"; th="–  บันทึกดัชช์สั้นเมื่อเครื่องขยายกําลังปิด";
+                          uk="–  Уведіть короткий пунктир, коли збільшитель виключений"; ja="–  短いダッシュを挿入（拡大鏡がオフのとき）"; ko="–  짧은 대시 삽입 (돋보기 꺼짐)";
+                          ar="–  إضافة نقطة قصيرة عندما يتم إيقاف الضخم" }
+                    win (Keys.Shift ||| Keys.OemMinus)
+                        { en="Insert em dash"; zh="插入长破折号"; zhHant="插入長破折號"; es="—  Inserir un largo guión"; fr="—  Insérer une longue barre";
+                          de="—  Fügen Sie einen langen Zeichenblatt ein"; pt="—  Inserir uma faixa longa"; it="—  Inserire un lungo fascio";
+                          ru="—  Вставьте длинную строку"; hi="—  एक लंबा डैश डालें"; id="—  Masukkan dash panjang"; vi="—  Thêm một dấu chấm dài";
+                          tr="—  Uzun bir çizgi ekle"; pl="—  Wkładać długą stronę"; nl="—  Voeg een lange streepje in"; th="—  ใส่ดัชยาว";
+                          uk="—  Введіть довгий пунктир"; ja="—  長いダッシュを挿入"; ko="—  긴 대시 삽입"; ar="—  إضافة مسافة طويلة" }
                 |]
-                label "Menu navigation" "菜单导航", [|
-                    key Keys.Left "Close submenu" "关闭子菜单"
-                    key Keys.Right "Open submenu" "打开子菜单"
+                { en="Menu navigation"; zh="菜单导航"; zhHant="選單導航"; es="Navegación en el menú"; fr="Navigation dans le menu";
+                  de="Menü-Navigation"; pt="Navegação no menu"; it="Navigare il menu"; ru="Навигация меню"; hi="मेनू नेविगेशन";
+                  id="Navigasi menu"; vi="Di chuyển menu"; tr="Menü navigasyonu"; pl="Nawigacja menu"; nl="Menu-navigatie";
+                  th="การเดินหน้าเมนู"; uk="Навігація меню"; ja="メニューナビゲーション"; ko="메뉴 내비게이션"; ar="التنقل في القائمة" }, [|
+                    key Keys.Left { en="Close submenu"; zh="关闭子菜单"; zhHant="關閉子選單"; es="Cerrar el submenú"; fr="Fermez le sous-menu";
+                                    de="Schließen der Untermenü"; pt="Fechar o submenú"; it="Chiudere il sottomenù"; ru="Закрыть подменю"; hi="उपमेनू बंद करें";
+                                    id="Tutup submenu"; vi="Menu phụ đóng"; tr="Alt menüyü kapat"; pl="Zamknij podmenu"; nl="Sluit ondermenu";
+                                    th="ปิดเมนูเบื้องต้น"; uk="Закрийте підменю"; ja="サブメニューを閉じる"; ko="하위 메뉴를 닫는다"; ar="إغلاق القائمة الفرعية" }
+                    key Keys.Right { en="Open submenu"; zh="打开子菜单"; zhHant="開啟子選單"; es="Abre el submenú"; fr="Ouvrez le sous-menu"; de="Öffnen Sie Untermenü";
+                                     pt="Abre o submenú"; it="Apri sottomenù"; ru="Откройте подменю"; hi="उपमेनू खोलें"; id="Buka submenu"; vi="Màn đơn mở";
+                                     tr="Açık alt menü"; pl="Otwórz podmenu"; nl="Open submenu"; th="เปิดเมนูรอง"; uk="Відкрити підменю"; ja="サブメニューを開く";
+                                     ko="하위 메뉴를 열"; ar="افتح القائمة الفرعية" }
                 |]
-                label "Dialog boxes" "对话框", [|
-                    key Keys.F4 "Expand active list" "展开当前列表"
-                    key (Keys.Control ||| Keys.Tab) "Next tab in dialog" "下一个对话框标签页"
-                    key (Keys.Control ||| Keys.Shift ||| Keys.Tab) "Previous tab in dialog" "上一个对话框标签页"
+                { en="Dialog boxes"; zh="对话框"; zhHant="對話方塊"; es="Cajas de diálogo"; fr="Boîtes de dialogue"; de="Dialogfelder";
+                  pt="Caixas de diálogo"; it="Caselle di dialogo"; ru="Диалог"; hi="संवाद बॉक्स"; id="Kotak dialog"; vi="Các hộp thoại";
+                  tr="Diyalog kutusu"; pl="Okresy dialogu"; nl="dialoogvakken"; th="กล่องการพูดคุย"; uk="Диалогні поля"; ja="ダイアログボックス";
+                  ko="대화 상자"; ar="صناديق الحوار" }, [|
+                    key Keys.F4 { en="Expand active list"; zh="展开当前列表"; zhHant="展開當前列表"; es="Ampliar la lista activa"; fr="Élargir la liste active";
+                                  de="Erweiterung der aktiven Liste"; pt="Ampliar a lista ativa"; it="Ampliare l' elenco attivo";
+                                  ru="Расширить активный список"; hi="सक्रिय सूची का विस्तार"; id="Perluas daftar aktif"; vi="mở rộng danh sách hoạt động";
+                                  tr="Etkin listeyi genişlet"; pl="Rozszerzenie listy aktywnej"; nl="Uitbreiden van de actieve lijst";
+                                  th="ขยายรายการที่ทํางาน"; uk="Розширяйте активний список"; ja="アクティブリストを拡大する"; ko="활성 목록을 확장"; ar="توسيع القائمة النشطة" }
+                    key (Keys.Control ||| Keys.Tab)
+                        { en="Next tab in dialog"; zh="下一个对话框标签页"; zhHant="下一個對話方塊分頁"; es="Siguiente pestaña en el diálogo";
+                          fr="L' onglet suivant dans la boîte de dialogue"; de="Nächste Registerkarte im Dialog"; pt="Próximo guia no diálogo";
+                          it="Successiva scheda in dialogo"; ru="Следующая вкладка в диалоге"; hi="संवाद में अगला टैब";
+                          id="Tab berikutnya dalam dialog"; vi="Tab tiếp theo trong hộp thoại"; tr="Diyaloğdaki Sonraki sekme";
+                          pl="Następna kartka w dialogu"; nl="Volgende tabblad in dialoog"; th="Tab ต่อไปในโต้ตอบ"; uk="Наступна вкладка в діалозі";
+                          ja="ダイアログの次のタブ"; ko="대화 상에서 다음 탭"; ar="علامة التبويب التالية في المحادثة" }
+                    key (Keys.Control ||| Keys.Shift ||| Keys.Tab)
+                        { en="Previous tab in dialog"; zh="上一个对话框标签页"; zhHant="上一個對話方塊分頁"; es="pestaña anterior en el diálogo";
+                          fr="Affichage précédent dans la boîte de dialogue"; de="Frühere Registerkarte im Dialog"; pt="Aba anterior no diálogo";
+                          it="Previous scheda in dialogo"; ru="Предыдущая вкладка в диалоге"; hi="संवाद में पिछले टैब";
+                          id="Tab sebelumnya dalam dialog"; vi="Tab trước trong hộp thoại"; tr="Önceki sekme diyalogunda";
+                          pl="Poprzednie zakładki w dialogu"; nl="Eerdere tabblad in dialoog"; th="แบก่อนหน้านี้ในโต้ตอบ";
+                          uk="Попередня вкладка в діалозі"; ja="ダイアログの前のタブ"; ko="대화 상에서 이전 탭"; ar="علامة التبويب السابقة في المحادثة" }
                     for number in 1..9 do
-                        key (Keys.Control ||| enum<Keys>(int Keys.D0 + number)) ($"Open dialog tab {number}") ($"打开对话框标签页 {number}")
-                    key Keys.Tab "Next control" "下一个控件"
-                    key (Keys.Shift ||| Keys.Tab) "Previous control" "上一个控件"
-                    key Keys.Space "Toggle focused checkbox" "切换所选复选框"
-                    key Keys.Back "Parent folder in file picker" "文件选择框中的上级文件夹"
+                        key (Keys.Control ||| enum<Keys>(int Keys.D0 + number))
+                            { en= $"Open dialog tab {number}"; zh= $"打开对话框标签页 {number}"; zhHant= $"開啟對話方塊分頁 {number}";
+                              es= $"Abre la pestaña de diálogo {number}"; fr= $"Ouvrez l' onglet de dialogue {number}";
+                              de= $"Öffnen Sie die Dialogkarte {number}"; pt= $"Abra a guia de diálogo {number}"; it= $"Apri scheda di dialogo {number}";
+                              ru= $"Откройте вкладку диалога {number}"; hi= $"संवाद टैब खोलें {number}"; id= $"Buka tab dialog {number}";
+                              vi= $"Mở tab hộp thoại {number}"; tr= $"Açık iletişim sekmesi {number}"; pl= $"Otwórz zakładkę dialogu {number}";
+                              nl= $"Open dialoog tabblad {number}"; th= $"เปิดแท็บโต้ตอบ {number}"; uk= $"Відкрити вкладку діалогу {number}";
+                              ja= $"ダイアログタブを開く {number}"; ko= $"대화 탭을 열 {number}"; ar= $"فتح علامة تبويب الحوار {number}" }
+                    key Keys.Tab { en="Next control"; zh="下一个控件"; zhHant="下一個控制元件"; es="Siguiente control"; fr="Le prochain contrôle";
+                                   de="Nächste Kontrolle"; pt="Próximo controlo"; it="Controllo successivo"; ru="Следующий контроль"; hi="अगला नियंत्रण";
+                                   id="Kontrol berikutnya"; vi="Điều khiển tiếp theo"; tr="Sonraki kontrol."; pl="Następna kontrola"; nl="Volgende controle";
+                                   th="การควบคุมต่อไป"; uk="Наступний контроль"; ja="次の制御"; ko="다음 통제"; ar="التحكم التالي" }
+                    key (Keys.Shift ||| Keys.Tab)
+                        { en="Previous control"; zh="上一个控件"; zhHant="上一個控制元件"; es="Control anterior"; fr="Contrôle antérieur";
+                          de="Frühere Kontrollen"; pt="Controle anterior"; it="Controllo precedente"; ru="Предыдущий контроль"; hi="पूर्व नियंत्रण";
+                          id="Kontrol sebelumnya"; vi="Kiểm soát trước đó"; tr="Önceki kontrol"; pl="Poprzednia kontrola"; nl="Eerdere controle";
+                          th="การควบคุมก่อนหน้านี้"; uk="попередній контроль"; ja="前回の制御"; ko="이전 통제"; ar="التحكم السابق" }
+                    key Keys.Space { en="Toggle focused checkbox"; zh="切换所选复选框"; zhHant="切換所選核取方塊"; es="Cambiar el estado de la casilla seleccionada";
+                                     fr="Modifier l'état de la case de contrôle sélectionnée"; de="Ändern Sie den Zustand des ausgewählten Kontrollkästchen";
+                                     pt="Mudar o estado da caixa de seleção selecionada"; it="Modificare lo stato della casella di controllo selezionata";
+                                     ru="Изменить состояние выбранного окна"; hi="चयनित चेकबॉक्स की स्थिति बदलें";
+                                     id="Mengubah status kotak centang yang dipilih"; vi="Thay đổi trạng thái của hộp kiểm được chọn";
+                                     tr="Seçilen işaretleme kutusunun durumunu değiştir"; pl="Zmiana stanu wybranej skrzynki wyboru";
+                                     nl="Verander de status van het geselecteerde selectievak"; th="เปลี่ยนสถานการณ์ของกล่องตรวจสอบที่เลือก";
+                                     uk="Змінить стан вибраної коробки"; ja="選択したチェックボックスの状態を変更する"; ko="선택된 체크박스의 상태를 변경"; ar="تغيير حالة مربع التحقق المحدد" }
+                    key Keys.Back { en="Parent folder in file picker"; zh="文件选择框中的上级文件夹"; zhHant="檔案選擇框中的上級資料夾";
+                                    es="Carpeta de padres en el seleccionador de archivos"; fr="Le dossier parent dans le sélecteur de fichiers";
+                                    de="Mutterordner im Dateipiecker"; pt="Módulo parental no selector de arquivos"; it="Carpeta madre nel file picker";
+                                    ru="Папка родителей в подборщике файлов"; hi="फ़ाइल पिकर में माता-पिता फ़ोल्डर"; id="Parent folder dalam file picker";
+                                    vi="Dữ liệu phụ tùng trong bộ chọn tệp"; tr="Dosya seçicisinde ana klasör"; pl="folder rodzicielski w wybieraku plików";
+                                    nl="Oudervouder in bestandspeler"; th="แฟลเดอร์ผู้ปกครองในตัวเลือกไฟล์"; uk="Батьківська папка в виборці файлів";
+                                    ja="ファイルピックアーの親フォルダ"; ko="파일 선택기에서 부모 폴더"; ar="المجلد الأولي في اختيار الملفات" }
                     for direction in [Keys.Left; Keys.Right; Keys.Up; Keys.Down] do
-                        key direction "Select another radio button in the group" "切换同组的单选项"
+                        key direction
+                            { en="Select another radio button in the group"; zh="切换同组的单选项"; zhHant="切換同組的單選項";
+                              es="Seleccione otro botón de radio en el grupo"; fr="Sélectionnez un autre bouton radio dans le groupe";
+                              de="Wählen Sie einen anderen Funkbutton in der Gruppe aus"; pt="Selecione outro botão de rádio no grupo";
+                              it="Selezionare un altro pulsante radio nel gruppo"; ru="Выберите другую кнопку радио в группе";
+                              hi="समूह में एक और रेडियो बटन का चयन करें"; id="Pilih tombol radio lain di grup"; vi="Chọn nút radio khác trong nhóm";
+                              tr="Grupta başka bir radyo düğmesini seçin"; pl="Wybierz inny przycisk radiowy w grupie";
+                              nl="Selecteer een andere radio knop in de groep"; th="เลือกปุ่มวิทยุอื่นในกลุ่ม"; uk="Виберіть інший радіо кнопку в групі";
+                              ja="グループ内の別のラジオボタンを選択する"; ko="그룹에서 다른 라디오 버튼을 선택"; ar="اختر زر راديو آخر في المجموعة" }
                     for letter in 'A'..'Z' do
-                        key (Keys.Alt ||| enum<Keys>(int letter)) ($"Activate underlined access key {letter}") ($"激活带下划线的访问键 {letter}")
+                        key (Keys.Alt ||| enum<Keys>(int letter))
+                            { en= $"Activate underlined access key {letter}"; zh= $"激活带下划线的访问键 {letter}"; zhHant= $"啟用帶下劃線的訪問鍵 {letter}";
+                              es= $"Presione la tecla subrayada {letter}"; fr= $"Appuyez sur la touche soulignée {letter}";
+                              de= $"Drücken Sie den unterstrichenen Schlüssel {letter}"; pt= $"Pressione a tecla sublinhada {letter}";
+                              it= $"Presi il tasto sottolineato {letter}"; ru= $"Нажмите подчеркнутую кнопку {letter}";
+                              hi= $"रेखांकित कुंजी दबाएँ {letter}"; id= $"Tekan tombol yang ditekan {letter}"; vi= $"Nhấn phím nhấn {letter}";
+                              tr= $"Altyazı tuşuna bas {letter}"; pl= $"Naciśnij podkreślony klucz {letter}";
+                              nl= $"Druk op de onderstreepte sleutel {letter}"; th= $"กดปุ่มที่อเนกประสงค์ {letter}";
+                              uk= $"Натисніть підчеркнутий клавіш {letter}"; ja= $"強調された鍵を押す {letter}"; ko= $"강조된 키를 누르세요 {letter}";
+                              ar= $"اضغط على مفتاح التأكيد {letter}" }
                 |]
-                label "Settings" "设置", [|
+                { en="Settings"; zh="设置"; zhHant="設定"; es="Configuración"; fr="Paramètres"; de="Einstellungen"; pt="Configurações";
+                  it="Impostazioni"; ru="Настройки"; hi="सेटिंग्स"; id="Pengaturan"; vi="Cài đặt"; tr="Ayarlar"; pl="Ustawienia";
+                  nl="Instellingen"; th="การตั้งค่า"; uk="Настройки"; ja="設定"; ko="설정"; ar="الإعدادات" }, [|
                     for direction in [Keys.Left; Keys.Right; Keys.Up; Keys.Down] do
-                        key direction "Navigate settings" "浏览设置项"
-                    key Keys.Back "Previous settings page" "上一个设置页面"
-                    key Keys.Enter "Activate setting" "激活设置项"
-                    key Keys.Space "Activate setting" "激活设置项"
-                    key (Keys.Shift ||| Keys.Tab) "Previous settings control" "上一个设置控件"
-                    key Keys.Tab "Next settings control" "下一个设置控件"
+                        key direction
+                            { en="Navigate settings"; zh="浏览设置项"; zhHant="瀏覽設定項"; es="Configuración de navegación"; fr="Paramètres de navigation";
+                              de="Navigationseinstellungen"; pt="Configurações de navegação"; it="Impostazioni di navigazione"; ru="Настройки навигации";
+                              hi="नेविगेट सेटिंग्स"; id="Navigasi pengaturan"; vi="Điều hướng trong Cài đặt"; tr="Gezi ayarları";
+                              pl="Ustawienia nawigacji"; nl="Navigatieinstellingen"; th="การตั้งค่าทาง"; uk="Навігаційні налаштування"; ja="ナビゲーション設定";
+                              ko="내비게이션 설정"; ar="إعدادات التنقل" }
+                    key Keys.Back { en="Previous settings page"; zh="上一个设置页面"; zhHant="上一個設定頁面"; es="Página de configuración anterior";
+                                    fr="Page des paramètres précédents"; de="Frühere Einstellungsseite"; pt="Página de configurações anteriores";
+                                    it="Pagina delle impostazioni precedenti"; ru="Предыдущая страница настроек"; hi="पिछली सेटिंग पृष्ठ";
+                                    id="Halaman pengaturan sebelumnya"; vi="Trang cài đặt trước"; tr="Önceki ayar sayfası"; pl="Poprzednia strona ustawień";
+                                    nl="Eerdere instellingen pagina"; th="หน้าตั้งค่าก่อนหน้านี้"; uk="Страна попередніх налаштувань"; ja="過去の設定ページ";
+                                    ko="이전 설정 페이지"; ar="صفحة الإعدادات السابقة" }
+                    key Keys.Enter { en="Activate setting"; zh="激活设置项"; zhHant="啟用設定項"; es="Activar la configuración"; fr="Activer le réglage";
+                                     de="Aktivieren"; pt="Ativar a configuração"; it="Attivare l' impostazione"; ru="Включить настройку";
+                                     hi="सेटिंग सक्रिय करें"; id="Aktifkan pengaturan"; vi="Thiết lập kích hoạt"; tr="Yapılandırmayı etkinleştir";
+                                     pl="Aktywowanie ustawienia"; nl="Activeren van de instelling"; th="เปิดการตั้งค่า"; uk="Активація налаштування";
+                                     ja="設定を起動する"; ko="설정을 활성화"; ar="تنشيط الإعداد" }
+                    key Keys.Space { en="Activate setting"; zh="激活设置项"; zhHant="啟用設定項"; es="Activar la configuración"; fr="Activer le réglage";
+                                     de="Aktivieren"; pt="Ativar a configuração"; it="Attivare l' impostazione"; ru="Включить настройку";
+                                     hi="सेटिंग सक्रिय करें"; id="Aktifkan pengaturan"; vi="Thiết lập kích hoạt"; tr="Yapılandırmayı etkinleştir";
+                                     pl="Aktywowanie ustawienia"; nl="Activeren van de instelling"; th="เปิดการตั้งค่า"; uk="Активація налаштування";
+                                     ja="設定を起動する"; ko="설정을 활성화"; ar="تنشيط الإعداد" }
+                    key (Keys.Shift ||| Keys.Tab)
+                        { en="Previous settings control"; zh="上一个设置控件"; zhHant="上一個設定控制元件"; es="Control de configuraciones anteriores";
+                          fr="Contrôle des paramètres précédents"; de="Steuerung früherer Einstellungen"; pt="Controle de configurações anteriores";
+                          it="Controllo delle impostazioni precedenti"; ru="Контроль предыдущих настроек"; hi="पूर्व सेटिंग नियंत्रण";
+                          id="Kontrol pengaturan sebelumnya"; vi="Kiểm soát cài đặt trước"; tr="Önceki ayar kontrolü";
+                          pl="Kontrola wcześniejszych ustawień"; nl="Vorige instellingenbeheersing"; th="การควบคุมการตั้งค่าก่อนหน้านี้";
+                          uk="Контроль попередніх налаштувань"; ja="過去の設定制御"; ko="이전 설정 제어"; ar="التحكم في الإعدادات السابقة" }
+                    key Keys.Tab { en="Next settings control"; zh="下一个设置控件"; zhHant="下一個設定控制元件"; es="Control de configuración siguiente";
+                                   fr="Contrôle des paramètres suivants"; de="Nächste Einstellungssteuerung"; pt="Próximo controle de configurações";
+                                   it="Controllo delle impostazioni successive"; ru="Следующее управление настройками"; hi="अगला सेटिंग नियंत्रण";
+                                   id="Kontrol pengaturan berikutnya"; vi="Điều khiển cài đặt tiếp theo"; tr="Bir sonraki ayar kontrolü";
+                                   pl="Następna kontrola ustawień"; nl="Volgende instellingscontrole"; th="การควบคุมการตั้งค่าต่อไป";
+                                   uk="Наступний контроль налаштувань"; ja="次の設定制御"; ko="다음 설정 제어"; ar="التحكم في الإعدادات التالية" }
                 |]
-                label "Windows 10 legacy features" "Windows 10 旧版功能", [|
-                    win Keys.C "Open Cortana (legacy Windows 10)" "打开小娜（旧版 Windows 10）"
-                    win (Keys.Shift ||| Keys.C) "Charms menu" "超级按钮菜单"
-                    win (Keys.Control ||| Keys.V) "Open My People notifications (Shoulder Taps)" "查看任务栏联系人的提醒（旧版人脉功能）"
-                    win Keys.Z "Show commands in a full-screen app" "显示全屏应用中的命令"
+                { en="Windows 10 legacy features"; zh="Windows 10 旧版功能"; zhHant="Windows 10 舊版功能";
+                  es="Las características heredadas de Windows 10"; fr="Caractéristiques anciennes de Windows 10";
+                  de="Vergangene Funktionen von Windows 10"; pt="Funções legais do Windows 10"; it="Funzioni legacy di Windows 10";
+                  ru="Старые функции Windows 10"; hi="Windows 10 की पुरानी सुविधाएँ"; id="Fitur warisan Windows 10";
+                  vi="Các tính năng cũ của Windows 10"; tr="Windows 10'un eski özellikleri"; pl="Funkcje Windows 10";
+                  nl="Windows 10 oudere functies"; th="คุณสมบัติเดิมของ Windows 10"; uk="Функції Windows 10"; ja="Windows 10 の古い機能";
+                  ko="Windows 10의 이전 기능"; ar="ميزات Windows 10 القديمة" }, [|
+                    win Keys.C { en="Open Cortana (legacy Windows 10)"; zh="打开小娜（旧版 Windows 10）"; zhHant="開啟小娜（舊版 Windows 10）";
+                                 es="Abrir Cortana (Windows 10 heredado)"; fr="Ouvrez Cortana (expérience Windows 10)";
+                                 de="Öffnen Sie Cortana (vermächtliches Windows 10)"; pt="Abra Cortana (Windows 10 legado)";
+                                 it="Aprire Cortana (Legacy Windows 10)"; ru="Откройте Cortana (последнее Windows 10)";
+                                 hi="Cortana खोलें (परम्परागत विंडोज 10)"; id="Buka Cortana (Legacy Windows 10)"; vi="Mở Cortana (Windows 10 cũ)";
+                                 tr="Cortana'yı aç (miraslı Windows 10)"; pl="Otwórz Cortana (legatywne Windows 10)";
+                                 nl="Open Cortana (verleden Windows 10)"; th="เปิด Cortana (เก่า Windows 10)";
+                                 uk="Відкрити Кортану (старій Windows 10) (Cortana)"; ja="コルタナ (旧Windows 10) を開く (Cortana)";
+                                 ko="코르타나를 열 (전시 윈도우 10) (Cortana)"; ar="افتح كورتانا (Windows 10 القديمة) (Cortana)" }
+                    win (Keys.Shift ||| Keys.C)
+                        { en="Charms menu"; zh="超级按钮菜单"; zhHant="超級按鈕選單"; es="Menú de accesos"; fr="Barre des icônes"; de="Charms-Leiste";
+                          pt="Barra de botões"; it="Barra degli accessi"; ru="Панель чудо-кнопок"; hi="चार्म्स मेनू"; id="Menu Charm";
+                          vi="Thanh Charms"; tr="Düğmeler menüsü"; pl="Pasek paneli"; nl="Charms-menu"; th="เมนูชาร์ม"; uk="Панель ключових кнопок";
+                          ja="チャームメニュー"; ko="참 메뉴"; ar="قائمة الرموز" }
+                    win (Keys.Control ||| Keys.V)
+                        { en="Open My People notifications (Shoulder Taps)"; zh="查看任务栏联系人的提醒（旧版人脉功能）"; zhHant="檢視工作列聯絡人的提醒（舊版人脈功能）";
+                          es="Notificaciones de My People (Shoulder Taps)"; fr="Notifications de My People (Shoulder Taps)";
+                          de="My People-Benachrichtigungen (Shoulder Taps)"; pt="Notificações do My People (Shoulder Taps)";
+                          it="Notifiche di My People (Shoulder Taps)"; ru="Уведомления My People (Shoulder Taps)";
+                          hi="My People की सूचनाएँ (Shoulder Taps)"; id="Notifikasi My People (Shoulder Taps)";
+                          vi="Thông báo My People (Shoulder Taps)"; tr="My People bildirimleri (Shoulder Taps)";
+                          pl="Powiadomienia My People (Shoulder Taps)"; nl="Meldingen van My People (Shoulder Taps)";
+                          th="การแจ้งเตือน My People (Shoulder Taps)"; uk="Сповіщення My People (Shoulder Taps)"; ja="My People の通知 (Shoulder Taps)";
+                          ko="My People 알림 (Shoulder Taps)"; ar="إشعارات My People (Shoulder Taps)" }
+                    win Keys.Z { en="Show commands in a full-screen app"; zh="显示全屏应用中的命令"; zhHant="顯示全屏應用中的命令";
+                                 es="Muestre los comandos en una aplicación de pantalla completa";
+                                 fr="Afficher les commandes dans une application à écran complet"; de="Befehle in einer Vollbild-App anzeigen";
+                                 pt="Mostre comandos em um aplicativo de tela inteira"; it="Mostra i comandi in un'app a schermo intero";
+                                 ru="Показывать команды в приложении полного экрана"; hi="पूर्ण स्क्रीन ऐप में कमांड दिखाएं";
+                                 id="Tampilkan perintah dalam aplikasi layar penuh"; vi="Hiển thị lệnh trong ứng dụng màn hình đầy đủ";
+                                 tr="Tam ekranlı bir uygulamada komutları göster"; pl="Wyświetlanie poleceń w aplikacji pełnoekranowej";
+                                 nl="Toon commando ' s in een fullscreen app"; th="แสดงคําสั่งในแอพเต็มจอ"; uk="Покажіть команди в додатку на повній екрані";
+                                 ja="フルスクリーンアプリでコマンドを表示する"; ko="전체 화면 앱에서 명령어를 표시"; ar="عرض الأوامر في تطبيق كامل الشاشة" }
                     for direction in [Keys.Left; Keys.Right; Keys.Up; Keys.Down] do
-                        key (Keys.Alt ||| Keys.Shift ||| direction) "Move Start menu tile" "移动开始菜单磁贴"
+                        key (Keys.Alt ||| Keys.Shift ||| direction)
+                            { en="Move Start menu tile"; zh="移动开始菜单磁贴"; zhHant="移動開始選單磁貼"; es="Mover el menu de inicio"; fr="Déplacer le menu démarrer";
+                              de="Verlegen Sie Start-Menü"; pt="Mover o menu de inicialização"; it="Spostare il menu Start";
+                              ru="Переместить плитку меню Начало"; hi="प्रारंभ मेनू टाइल स्थानांतरित करें"; id="Pindahkan Start menu tile";
+                              vi="Di chuyển khởi động menu"; tr="Başlangıç menüsünü hareket ettir"; pl="Przenieść płytkę menu Start";
+                              nl="Verplaats Start menu tegel"; th="ขยับไตล์เมนู Start"; uk="Перемістий плитку меню Начало"; ja="スタートメニュータイルを移動";
+                              ko="시작 메뉴 타일을 이동"; ar="تحريك بطاقة البدء" }
                     for direction in [Keys.Left; Keys.Right; Keys.Up; Keys.Down] do
-                        key (Keys.Control ||| Keys.Shift ||| direction) "Group Start menu tiles" "将开始菜单磁贴组合成文件夹"
+                        key (Keys.Control ||| Keys.Shift ||| direction)
+                            { en="Group Start menu tiles"; zh="将开始菜单磁贴组合成文件夹"; zhHant="將開始選單磁貼組合成資料夾"; es="Los cuadros de menú de inicio de grupo";
+                              fr="Panneaux de menu de démarrage de groupe"; de="Gruppen-Start-Menüfliesen"; pt="Grupos de menu de início";
+                              it="I menu di inizio di gruppo"; ru="Нагрузочные плитки меню"; hi="समूह प्रारंभ मेनू टाइलें";
+                              id="Pelindung menu Grup Mulai"; vi="Nhóm menu bắt đầu"; tr="Grup Başlangıç menü levhaları"; pl="Płytki menu grupy Start";
+                              nl="Groep Start menu tegels"; th="กระดานเมนูเริ่มกลุ่ม"; uk="Груповане розпочаття меню плитки"; ja="グループ開始メニューのタイル";
+                              ko="그룹 시작 메뉴 타일"; ar="طوابع قائمة البدء المجموعية" }
                 |]
             |]
 
     module WindowsCommands =
-        // TODO(l10n): Windows command presets and search.
-        let private label en zh = { Localization.literal en with zh=zh }
-        let quickAdd = label "Quick add Windows commands" "快速添加 Windows 命令"
-        let find = label "Search names or commands" "搜索名称或命令"
-        let private entry target args en zh = target,args,label en zh
+        let quickAdd = { en="Quick add Windows commands"; zh="快速添加 Windows 命令"; zhHant="快速新增 Windows 命令";
+                         es="Añadir rápidamente los comandos de Windows"; fr="Ajouter rapidement des commandes Windows";
+                         de="Schnell Windows-Befehle hinzufügen"; pt="Adicionar rapidamente comandos do Windows";
+                         it="Aggiungere rapidamente i comandi di Windows"; ru="Быстро добавить команды Windows"; hi="विंडोज कमांड जोड़ें";
+                         id="Tambahkan perintah Windows dengan cepat"; vi="Thêm nhanh các lệnh Windows";
+                         tr="Windows komutlarını hızlı bir şekilde ekle"; pl="Szybkie dodanie poleceń Windows";
+                         nl="Windows-commando's snel toevoegen"; th="รวดเร็วเพิ่มคําสั่ง Windows"; uk="Швидко додавати команди Windows";
+                         ja="Windows コマンドを迅速に追加する"; ko="윈도우 명령어를 빠르게 추가"; ar="إضافة أوامر Windows بسرعة" }
+        let find = { en="Search names or commands"; zh="搜索名称或命令"; zhHant="搜尋名稱或命令"; es="Nombres de búsqueda o comandos";
+                     fr="Nom de recherche ou commandes"; de="Suchnamen oder Befehle"; pt="Nomes ou comandos de busca";
+                     it="Nomi di ricerca o comandi"; ru="Имена и команды поиска"; hi="खोज नाम या आदेश"; id="Nama pencarian atau perintah";
+                     vi="Tên tìm kiếm hoặc lệnh"; tr="Arama isimleri veya komutları"; pl="Imiona wyszukiwania lub polecenia";
+                     nl="Zoeknamen of opdrachten"; th="ชื่อค้นหาหรือคําสั่ง"; uk="Назви пошуку або команди"; ja="検索名やコマンド"; ko="검색 이름 또는 명령어";
+                     ar="أسماء البحث أو الأوامر" }
+        let private entry target args text = target,args,text
         let groups =
-            [| label "Apps and files" "应用和文件", [|
-                   entry "calc.exe" "" "Calculator" "计算器"
-                   entry "notepad.exe" "" "Notepad" "记事本"
-                   entry "SnippingTool.exe" "" "Snipping Tool" "截图工具"
-                   entry "mspaint.exe" "" "Paint" "画图"
-                   entry "charmap.exe" "" "Character Map" "字符映射表"
-                   entry "explorer.exe" "" "File Explorer" "文件资源管理器"
-                   entry "explorer.exe" "shell:Downloads" "Downloads" "下载文件夹"
-                   entry "explorer.exe" "shell:RecycleBinFolder" "Recycle Bin" "回收站" |]
-               label "System tools" "系统工具", [|
-                   entry "taskmgr.exe" "" "Task Manager" "任务管理器"
-                   entry "mstsc.exe" "" "Remote Desktop Connection" "远程桌面连接"
-                   entry "control.exe" "" "Control Panel" "控制面板"
-                   entry "eventvwr.exe" "" "Event Viewer" "事件查看器"
-                   entry "sndvol.exe" "" "Volume mixer" "音量合成器"
-                   entry "resmon.exe" "" "Resource Monitor" "资源监视器"
-                   entry "msinfo32.exe" "" "System Information" "系统信息"
-                   entry "magnify.exe" "" "Magnifier" "放大镜"
-                   entry "osk.exe" "" "On-Screen Keyboard" "屏幕键盘" |]
-               label "Windows Settings" "Windows 设置", [|
-                   entry "ms-settings:display" "" "Display settings" "显示设置"
-                   entry "ms-settings:sound" "" "Sound settings" "声音设置"
-                   entry "ms-settings:bluetooth" "" "Bluetooth settings" "蓝牙设置"
-                   entry "ms-settings:network-status" "" "Network and internet settings" "网络和 Internet 设置"
-                   entry "ms-settings:startupapps" "" "Startup apps" "启动应用"
-                   entry "ms-settings:appsfeatures" "" "Installed apps" "已安装的应用"
-                   entry "ms-settings:windowsupdate" "" "Windows Update" "Windows 更新" |]
-               label "Power and session" "电源和会话", [|
-                   entry "shutdown.exe" "/r /t 0" "Restart now" "立即重启"
-                   entry "shutdown.exe" "/r /t 60" "Restart in 60 seconds" "60 秒后重启"
-                   entry "shutdown.exe" "/s /t 0" "Shut down now" "立即关机"
-                   entry "shutdown.exe" "/s /t 60" "Shut down in 60 seconds" "60 秒后关机"
-                   entry "shutdown.exe" "/l" "Sign out" "注销"
-                   entry "shutdown.exe" "/h" "Hibernate" "休眠"
-                   entry "shutdown.exe" "/a" "Cancel pending shutdown or restart" "取消计划的关机或重启" |] |]
+            [| { en="Apps and files"; zh="应用和文件"; zhHant="應用和檔案"; es="Aplicaciones y archivos"; fr="Applications et fichiers";
+                 de="Apps und Dateien"; pt="Aplicativos e arquivos"; it="Applicazioni e file"; ru="Приложения и файлы";
+                 hi="एप्लिकेशन और फ़ाइलें"; id="Aplikasi dan file"; vi="Các ứng dụng và tệp"; tr="Uygulamalar ve dosyalar";
+                 pl="Aplikacje i pliki"; nl="Apps en bestanden"; th="โปรแกรมและไฟล์"; uk="Програми та файли"; ja="アプリとファイル"; ko="앱 및 파일";
+                 ar="التطبيقات والملفات" }, [|
+                   entry "calc.exe" ""
+                       { en="Calculator"; zh="计算器"; zhHant="計算器"; es="Calculador"; fr="Calculateur"; de="Rechner"; pt="Calculador";
+                         it="Calcolatore"; ru="Калькулятор"; hi="कैलकुलेटर"; id="Kalkulator"; vi="Máy tính"; tr="Hesap makinesi"; pl="Kalkulator";
+                         nl="Berekenmachine"; th="เครื่องคิดเลข"; uk="Калькулятор"; ja="計算機"; ko="계산기"; ar="محاسبة" }
+                   entry "notepad.exe" ""
+                       { en="Notepad"; zh="记事本"; zhHant="記事本"; es="Bloc de notas"; fr="Bloc-notes"; de="Editor"; pt="Bloco de Notas";
+                         it="Blocco note"; ru="Блокнот"; hi="नोटपैड"; id="Notepad"; vi="Notepad"; tr="Not Defteri"; pl="Notatnik"; nl="Kladblok";
+                         th="แผ่นจดบันทึก"; uk="Блокнот"; ja="メモ帳"; ko="메모장"; ar="المفكرة" }
+                   entry "SnippingTool.exe" ""
+                       { en="Snipping Tool"; zh="截图工具"; zhHant="截圖工具"; es="Recortes"; fr="Outil Capture d’écran"; de="Snipping Tool";
+                         pt="Ferramenta de Captura"; it="Strumento di cattura"; ru="Ножницы"; hi="स्निपिंग टूल"; id="Alat Pemotong";
+                         vi="Công cụ Cắt"; tr="Ekran Alıntısı Aracı"; pl="Narzędzie Wycinanie"; nl="Knipprogramma"; th="เครื่องมือสนิป";
+                         uk="Засіб захоплення фрагментів"; ja="Snipping Tool"; ko="캡처 도구"; ar="أداة القص" }
+                   entry "mspaint.exe" ""
+                       { en="Paint"; zh="画图"; zhHant="畫圖"; es="Paint"; fr="Paint"; de="Paint"; pt="Paint"; it="Paint"; ru="Paint"; hi="Paint";
+                         id="Paint"; vi="Paint"; tr="Paint"; pl="Paint"; nl="Paint"; th="Paint"; uk="Paint"; ja="Paint"; ko="Paint"; ar="Paint" }
+                   entry "charmap.exe" ""
+                       { en="Character Map"; zh="字符映射表"; zhHant="字元對映表"; es="Mapa de personajes"; fr="Carte des personnages"; de="Charakterkarte";
+                         pt="Mapa de personagens"; it="Mappa dei personaggi"; ru="Карта персонажей"; hi="चरित्र मानचित्र"; id="Peta Karakter";
+                         vi="Bản đồ nhân vật"; tr="Karakter Haritası"; pl="Mapa postaci"; nl="Karakterkaart"; th="แผนที่ตัวละคร";
+                         uk="Карта персонажів"; ja="キャラクター地図"; ko="캐릭터 지도"; ar="خريطة الشخصيات" }
+                   entry "explorer.exe" ""
+                       { en="File Explorer"; zh="文件资源管理器"; zhHant="檔案資源管理器"; es="Explorador de archivos"; fr="Explorateur de fichiers";
+                         de="Datei-Explorer"; pt="Explorador de Arquivos"; it="Esplora file"; ru="Проводник"; hi="फ़ाइल एक्सप्लोरर";
+                         id="File Explorer"; vi="File Explorer"; tr="Dosya Gezgini"; pl="Eksplorator plików"; nl="Verkenner"; th="File Explorer";
+                         uk="Файловий провідник"; ja="エクスプローラー"; ko="파일 탐색기"; ar="مستكشف الملفات" }
+                   entry "explorer.exe" "shell:Downloads"
+                       { en="Downloads"; zh="下载文件夹"; zhHant="下載資料夾"; es="Descargas"; fr="Des téléchargements"; de="Herunterladen"; pt="Descargas";
+                         it="Scarichi"; ru="Загрузки"; hi="डाउनलोड"; id="Unduh"; vi="Tải xuống"; tr="İndirmeler"; pl="Załatwienia"; nl="Downloads";
+                         th="ดาวน์โหลด"; uk="Завантаження"; ja="ダウンロード"; ko="다운로드"; ar="التنزيل" }
+                   entry "explorer.exe" "shell:RecycleBinFolder"
+                       { en="Recycle Bin"; zh="回收站"; zhHant="回收站"; es="Papelera de reciclaje"; fr="Corbeille"; de="Papierkorb"; pt="Lixeira";
+                         it="Cestino"; ru="Корзина"; hi="रीसायकल बिन"; id="Keranjang Sampah"; vi="Thùng rác"; tr="Geri Dönüşüm Kutusu"; pl="Kosz";
+                         nl="Prullenbak"; th="ถังรีไซเคิล"; uk="Кошик"; ja="ごみ箱"; ko="휴지통"; ar="سلة المحذوفات" } |]
+               { en="System tools"; zh="系统工具"; zhHant="系統工具"; es="Herramientas del sistema"; fr="Les outils du système";
+                 de="Systemwerkzeuge"; pt="Ferramentas do sistema"; it="Strumenti del sistema"; ru="Система инструментов"; hi="सिस्टम उपकरण";
+                 id="Alat sistem"; vi="Công cụ hệ thống"; tr="Sistem araçları"; pl="Narzędzia systemowe"; nl="Systemtools";
+                 th="เครื่องมือระบบ"; uk="Систематичні інструменти"; ja="システムツール"; ko="시스템 도구"; ar="أدوات النظام" }, [|
+                   entry "taskmgr.exe" ""
+                       { en="Task Manager"; zh="任务管理器"; zhHant="工作管理員"; es="Administrador de tareas"; fr="Gestionnaire des tâches";
+                         de="Task-Manager"; pt="Gerenciador de Tarefas"; it="Gestione attività"; ru="Диспетчер задач"; hi="कार्य प्रबंधक";
+                         id="Pengelola Tugas"; vi="Trình quản lý tác vụ"; tr="Görev Yöneticisi"; pl="Menedżer zadań"; nl="Taakbeheer";
+                         th="ตัวจัดการงาน"; uk="Диспетчер завдань"; ja="タスク マネージャー"; ko="작업 관리자"; ar="إدارة المهام" }
+                   entry "mstsc.exe" ""
+                       { en="Remote Desktop Connection"; zh="远程桌面连接"; zhHant="遠端桌面連線"; es="Conexión de escritorio remoto";
+                         fr="Connexion de bureau à distance"; de="Fernbedienverbindung"; pt="Conexão de Desktop Remoto";
+                         it="Connessione Remote Desktop"; ru="Дистанционное соединение рабочего стола"; hi="रिमोट डेस्कटॉप कनेक्शन";
+                         id="Koneksi Desktop Jauh"; vi="Kết nối Remote Desktop"; tr="Uzak Masaüstü Bağlantısı"; pl="Odległe połączenie z komputerem";
+                         nl="Afstandsbureausverbinding"; th="การเชื่อมต่อ Desktop ระยะไกล"; uk="Дистанційне настільне підключення";
+                         ja="リモートデスクトップ接続"; ko="원격 데스크톱 연결"; ar="اتصال سطح المكتب عن بعد" }
+                   entry "control.exe" ""
+                       { en="Control Panel"; zh="控制面板"; zhHant="控制面板"; es="Panel de control"; fr="Panneau de contrôle"; de="Steuerungsplatz";
+                         pt="Painel de controlo"; it="Pannello di controllo"; ru="Контрольная панель"; hi="नियंत्रण कक्ष"; id="Panel Kontrol";
+                         vi="Ban điều khiển"; tr="Kontrol paneli"; pl="Panel sterowania"; nl="Configuratiescherm"; th="แผ่นควบคุม";
+                         uk="Контрольна панель"; ja="コントロールパネル"; ko="제어판"; ar="لوحة التحكم" }
+                   entry "eventvwr.exe" ""
+                       { en="Event Viewer"; zh="事件查看器"; zhHant="事件檢視器"; es="Vídeo de eventos"; fr="Voir l'événement"; de="Veranstaltungsbesucher";
+                         pt="Observador de eventos"; it="Visualizzatore di eventi"; ru="Просмотр событий"; hi="घटना दर्शक"; id="Pemirsa Acara";
+                         vi="Người xem sự kiện"; tr="Olay Görüntüleyici"; pl="Oglądacz wydarzeń"; nl="Gebeurtenissenbekijk"; th="ผู้ดูเหตุการณ์";
+                         uk="Виглядач подій"; ja="イベント視聴者"; ko="이벤트 시청자"; ar="مشاهد الحدث" }
+                   entry "sndvol.exe" ""
+                       { en="Volume mixer"; zh="音量合成器"; zhHant="音量合成器"; es="Mezclador de volumen"; fr="mélangeur de volume"; de="Volumenmixer";
+                         pt="Misturador de volume"; it="Miscelatore volume"; ru="Смешиватель объема"; hi="वॉल्यूम मिक्सर"; id="Pengelompokan volume";
+                         vi="Máy trộn khối lượng"; tr="Toplam karıştırıcı"; pl="Mixer objętościowy"; nl="Volumenmixer"; th="เครื่องผสมปริมาณ";
+                         uk="Змішувача обсягу"; ja="音量ミクサー"; ko="볼륨 믹서"; ar="خلاط حجم" }
+                   entry "resmon.exe" ""
+                       { en="Resource Monitor"; zh="资源监视器"; zhHant="資源監視器"; es="Monitoreo de recursos"; fr="Moniteur des ressources";
+                         de="Ressourcenüberwachung"; pt="Monitoramento de recursos"; it="Monitor delle risorse"; ru="Мониторинг ресурсов";
+                         hi="संसाधन निगरानी"; id="Monitor Sumber Daya"; vi="Kiểm tra nguồn lực"; tr="Kaynak Denetimi"; pl="Monitor zasobów";
+                         nl="Ressourcenmonitor"; th="ติดตามทรัพยากร"; uk="Монітор ресурсів"; ja="資源モニター"; ko="리소스 모니터"; ar="مراقب الموارد" }
+                   entry "msinfo32.exe" ""
+                       { en="System Information"; zh="系统信息"; zhHant="系統資訊"; es="Información del sistema"; fr="Informations sur le système";
+                         de="Systeminformationen"; pt="Informações do sistema"; it="Informazioni del sistema"; ru="Информация о системе";
+                         hi="सिस्टम सूचना"; id="Informasi Sistem"; vi="Thông tin hệ thống"; tr="Sistem Bilgisi"; pl="Informacje o systemie";
+                         nl="Systeminformatie"; th="ข้อมูลระบบ"; uk="Інформація про систему"; ja="システム情報"; ko="시스템 정보"; ar="معلومات النظام" }
+                   entry "magnify.exe" ""
+                       { en="Magnifier"; zh="放大镜"; zhHant="放大鏡"; es="Lupa"; fr="Loupe"; de="Bildschirmlupe"; pt="Lupa";
+                         it="Lente di ingrandimento"; ru="Экранная лупа"; hi="आवर्धक"; id="Kaca pembesar"; vi="Kính lúp"; tr="Büyüteç"; pl="Lupa";
+                         nl="Vergrootglas"; th="แว่นขยาย"; uk="Екранна лупа"; ja="拡大鏡"; ko="돋보기"; ar="المكبّر" }
+                   entry "osk.exe" ""
+                       { en="On-Screen Keyboard"; zh="屏幕键盘"; zhHant="螢幕鍵盤"; es="El teclado en pantalla"; fr="Clavier à l'écran";
+                         de="Bildschirm-Tastatur"; pt="teclado de tela"; it="Tastiera sullo schermo"; ru="Клавиатура на экране";
+                         hi="स्क्रीन पर कीबोर्ड"; id="Keyboard di layar"; vi="Chìa khóa trên màn hình"; tr="Ekrandaki Klavye";
+                         pl="Klawiatura na ekranie"; nl="Sleutelbord op scherm"; th="คีย์บอร์ดบนจอ"; uk="Клавиатура на екрані"; ja="画面上のキーボード";
+                         ko="화면 키보드"; ar="لوحة المفاتيح على الشاشة" } |]
+               { en="Windows Settings"; zh="Windows 设置"; zhHant="Windows 設定"; es="Configuración de Windows"; fr="Paramètres Windows";
+                 de="Windows-Einstellungen"; pt="Configurações do Windows"; it="Impostazioni di Windows"; ru="Параметры Windows";
+                 hi="Windows सेटिंग्स"; id="Pengaturan Windows"; vi="Cài đặt Windows"; tr="Windows ayarları";
+                 pl="Ustawienia systemu Windows"; nl="Windows-instellingen"; th="การตั้งค่า Windows"; uk="Параметри Windows";
+                 ja="Windows の設定"; ko="Windows 설정"; ar="إعدادات Windows" }, [|
+                   entry "ms-settings:display" ""
+                       { en="Display settings"; zh="显示设置"; zhHant="顯示設定"; es="Configuración de visualización"; fr="Paramètres d'affichage";
+                         de="Anzeigeinstellungen"; pt="Configurações de exibição"; it="Impostazioni di visualizzazione"; ru="Настройки отображения";
+                         hi="प्रदर्शन सेटिंग्स"; id="Pengaturan tampilan"; vi="Cài đặt hiển thị"; tr="Ekran ayarları"; pl="Ustawienia wyświetlania";
+                         nl="Vertooninstellingen"; th="การตั้งค่าการแสดง"; uk="Настройки відображення"; ja="ディスプレイ設定"; ko="디스플레이 설정";
+                         ar="إعدادات العرض" }
+                   entry "ms-settings:sound" ""
+                       { en="Sound settings"; zh="声音设置"; zhHant="聲音設定"; es="Configuración de sonido"; fr="Paramètres sonores";
+                         de="Geräuschinstellungen"; pt="Configurações de som"; it="Impostazioni audio"; ru="Настройки звука"; hi="ध्वनि सेटिंग्स";
+                         id="Pengaturan suara"; vi="Thiết lập âm thanh"; tr="Ses ayarları"; pl="Ustawienia dźwięku"; nl="Geluidsinstellingen";
+                         th="การตั้งเสียง"; uk="Звукові налаштування"; ja="音声設定"; ko="음향 설정"; ar="إعدادات الصوت" }
+                   entry "ms-settings:bluetooth" ""
+                       { en="Bluetooth settings"; zh="蓝牙设置"; zhHant="藍芽設定"; es="Configuración de Bluetooth"; fr="Paramètres Bluetooth";
+                         de="Bluetooth-Einstellungen"; pt="Configurações Bluetooth"; it="Impostazioni Bluetooth"; ru="Настройки Bluetooth";
+                         hi="ब्लूटूथ सेटिंग्स (Bluetooth)"; id="Setelan Bluetooth"; vi="Cài đặt Bluetooth"; tr="Bluetooth ayarları";
+                         pl="Ustawienia Bluetooth"; nl="Bluetooth-instellingen"; th="การตั้งค่า Bluetooth"; uk="Настройки Bluetooth";
+                         ja="Bluetooth設定"; ko="블루투스 설정 (Bluetooth)"; ar="إعدادات بلوتوث (Bluetooth)" }
+                   entry "ms-settings:network-status" ""
+                       { en="Network and internet settings"; zh="网络和 Internet 设置"; zhHant="網路和 Internet 設定"; es="Configuración de red e internet";
+                         fr="Paramètres réseau et Internet"; de="Netz- und Internet-Einstellungen"; pt="Configurações de rede e internet";
+                         it="Impostazioni di rete e internet"; ru="Настройки сети и интернета"; hi="नेटवर्क और इंटरनेट सेटिंग्स";
+                         id="Pengaturan jaringan dan internet"; vi="Cài đặt mạng và internet"; tr="Ağ ve internet ayarları";
+                         pl="Ustawienia sieci i internetu"; nl="Netwerk- en internetinstellingen"; th="การตั้งค่าเครือข่ายและอินเตอร์เน็ต";
+                         uk="Настройки мережі та інтернету"; ja="ネットワークとインターネットの設定"; ko="네트워크 및 인터넷 설정"; ar="إعدادات الشبكة والإنترنت" }
+                   entry "ms-settings:startupapps" ""
+                       { en="Startup apps"; zh="启动应用"; zhHant="啟動應用"; es="Aplicaciones de inicio"; fr="Applications de démarrage";
+                         de="Startup-Apps"; pt="Aplicativos de inicialização"; it="App di avvio"; ru="Приложения для стартапов";
+                         hi="स्टार्टअप एप्लिकेशन"; id="Aplikasi startup"; vi="Các ứng dụng khởi nghiệp"; tr="Başlangıç uygulamaları";
+                         pl="Aplikacje do uruchomienia"; nl="Startup-apps"; th="แอพลิเคชันการเริ่มต้น"; uk="Запускні додатки"; ja="スタートアップアプリ";
+                         ko="스타트업 앱"; ar="تطبيقات البدء" }
+                   entry "ms-settings:appsfeatures" ""
+                       { en="Installed apps"; zh="已安装的应用"; zhHant="已安裝的應用"; es="Aplicaciones instaladas"; fr="Applications installées";
+                         de="Installierte Apps"; pt="Aplicações instaladas"; it="Applicazioni installate"; ru="Установленные приложения";
+                         hi="स्थापित एप्लिकेशन"; id="Aplikasi yang terpasang"; vi="Các ứng dụng được cài đặt"; tr="Kullanılan uygulamalar";
+                         pl="Zainstalowane aplikacje"; nl="Installeerde apps"; th="การติดตั้งแอพ"; uk="Інстальовані програми"; ja="インストールされたアプリ";
+                         ko="설치된 앱"; ar="تطبيقات مثبتة" }
+                   entry "ms-settings:windowsupdate" ""
+                       { en="Windows Update"; zh="Windows 更新"; zhHant="Windows 更新"; es="Windows Update"; fr="Windows Update"; de="Windows Update";
+                         pt="Windows Update"; it="Windows Update"; ru="Windows Update"; hi="Windows Update"; id="Windows Update";
+                         vi="Windows Update"; tr="Windows Update"; pl="Windows Update"; nl="Windows Update"; th="Windows Update";
+                         uk="Windows Update"; ja="Windows Update"; ko="Windows Update"; ar="Windows Update" } |]
+               { en="Power and session"; zh="电源和会话"; zhHant="電源和會話"; es="Poder y sesión"; fr="Puissance et séance";
+                 de="Leistung und Sitzung"; pt="Potência e sessão"; it="Potenza e sessione"; ru="Сила и сеанс"; hi="शक्ति और सत्र";
+                 id="Daya dan sesi"; vi="Năng lượng và phiên"; tr="Güç ve oturum"; pl="Elektrowość i sesja"; nl="Stroom en sessie";
+                 th="พลังงานและประชุม"; uk="Сила і сеанс"; ja="パワーとセッション"; ko="전력 및 세션"; ar="الطاقة والجلسة" }, [|
+                   entry "shutdown.exe" "/r /t 0"
+                       { en="Restart now"; zh="立即重启"; zhHant="立即重啟"; es="Reiniciar ahora"; fr="Redémarrer maintenant"; de="Jetzt neu starten";
+                         pt="Reiniciar agora"; it="Riavvia ora"; ru="Перезагрузить сейчас"; hi="अभी पुनरारंभ करें"; id="Mulai ulang sekarang";
+                         vi="Khởi động lại ngay"; tr="Şimdi yeniden başlat"; pl="Uruchom ponownie teraz"; nl="Nu opnieuw opstarten";
+                         th="เริ่มระบบใหม่ทันที"; uk="Перезавантажити зараз"; ja="今すぐ再起動"; ko="지금 다시 시작"; ar="إعادة التشغيل الآن" }
+                   entry "shutdown.exe" "/r /t 60"
+                       { en="Restart in 60 seconds"; zh="60 秒后重启"; zhHant="60 秒後重啟"; es="Reiniciar en 60 segundos";
+                         fr="Redémarrer dans 60 secondes"; de="In 60 Sekunden neu starten"; pt="Reiniciar em 60 segundos";
+                         it="Riavvia tra 60 secondi"; ru="Перезагрузить через 60 секунд"; hi="60 सेकंड में पुनरारंभ करें";
+                         id="Mulai ulang dalam 60 detik"; vi="Khởi động lại sau 60 giây"; tr="60 saniye sonra yeniden başlat";
+                         pl="Uruchom ponownie za 60 sekund"; nl="Over 60 seconden opnieuw opstarten"; th="เริ่มระบบใหม่ใน 60 วินาที";
+                         uk="Перезавантажити через 60 секунд"; ja="60 秒後に再起動"; ko="60초 후 다시 시작"; ar="إعادة التشغيل بعد 60 ثانية" }
+                   entry "shutdown.exe" "/s /t 0"
+                       { en="Shut down now"; zh="立即关机"; zhHant="立即關機"; es="Apagar ahora"; fr="Arrêter maintenant"; de="Jetzt herunterfahren";
+                         pt="Desligar agora"; it="Arresta ora"; ru="Выключить сейчас"; hi="अभी बंद करें"; id="Matikan sekarang"; vi="Tắt máy ngay";
+                         tr="Şimdi kapat"; pl="Wyłącz teraz"; nl="Nu afsluiten"; th="ปิดเครื่องทันที"; uk="Вимкнути зараз"; ja="今すぐシャットダウン";
+                         ko="지금 종료"; ar="إيقاف التشغيل الآن" }
+                   entry "shutdown.exe" "/s /t 60"
+                       { en="Shut down in 60 seconds"; zh="60 秒后关机"; zhHant="60 秒後關機"; es="Apagar en 60 segundos"; fr="Arrêter dans 60 secondes";
+                         de="In 60 Sekunden herunterfahren"; pt="Desligar em 60 segundos"; it="Arresta tra 60 secondi";
+                         ru="Выключить через 60 секунд"; hi="60 सेकंड में बंद करें"; id="Matikan dalam 60 detik"; vi="Tắt máy sau 60 giây";
+                         tr="60 saniye sonra kapat"; pl="Wyłącz za 60 sekund"; nl="Over 60 seconden afsluiten"; th="ปิดเครื่องใน 60 วินาที";
+                         uk="Вимкнути через 60 секунд"; ja="60 秒後にシャットダウン"; ko="60초 후 종료"; ar="إيقاف التشغيل بعد 60 ثانية" }
+                   entry "shutdown.exe" "/l"
+                       { en="Sign out"; zh="注销"; zhHant="登出"; es="Cerrar sesión"; fr="Se déconnecter"; de="Abmelden"; pt="Sair"; it="Disconnetti";
+                         ru="Выйти из системы"; hi="साइन आउट करें"; id="Keluar"; vi="Đăng xuất"; tr="Oturumu kapat"; pl="Wyloguj się"; nl="Afmelden";
+                         th="ลงชื่อออก"; uk="Вийти із системи"; ja="サインアウト"; ko="로그아웃"; ar="تسجيل الخروج" }
+                   entry "shutdown.exe" "/h"
+                       { en="Hibernate"; zh="休眠"; zhHant="休眠"; es="Hibernar"; fr="Mettre en veille prolongée"; de="Ruhezustand"; pt="Hibernar";
+                         it="Iberna"; ru="Гибернация"; hi="हाइबरनेट करें"; id="Hibernasi"; vi="Ngủ đông"; tr="Hazırda beklet"; pl="Hibernacja";
+                         nl="Sluimerstand"; th="ไฮเบอร์เนต"; uk="Гібернація"; ja="休止状態"; ko="최대 절전 모드"; ar="إسبات" }
+                   entry "shutdown.exe" "/a"
+                       { en="Cancel pending shutdown or restart"; zh="取消计划的关机或重启"; zhHant="取消計劃的關機或重啟";
+                         es="Cancelar apagado o reinicio programado"; fr="Annuler l’arrêt ou le redémarrage prévu";
+                         de="Geplantes Herunterfahren oder Neustarten abbrechen"; pt="Cancelar desligamento ou reinicialização agendada";
+                         it="Annulla arresto o riavvio pianificato"; ru="Отменить выключение или перезагрузку";
+                         hi="निर्धारित शटडाउन या पुनरारंभ रद्द करें"; id="Batalkan pematian atau mulai ulang terjadwal";
+                         vi="Hủy lịch tắt máy hoặc khởi động lại"; tr="Zamanlanmış kapatmayı veya yeniden başlatmayı iptal et";
+                         pl="Anuluj zaplanowane wyłączenie lub ponowne uruchomienie"; nl="Gepland afsluiten of opnieuw opstarten annuleren";
+                         th="ยกเลิกการปิดหรือเริ่มระบบใหม่ที่ตั้งไว้"; uk="Скасувати заплановане вимкнення або перезапуск";
+                         ja="シャットダウンまたは再起動の予約を取り消す"; ko="예약된 종료 또는 다시 시작 취소"; ar="إلغاء إيقاف التشغيل أو إعادة التشغيل المجدول" } |] |]
 
     /// The Gestures page, its add-gesture dialog and the note by the pointer.
     module MouseGestures =
-        // TODO(l10n)
-        let quickAddShortcut = { (Localization.literal "Quick add Windows shortcuts") with zh="快速添加 Windows 快捷键" }
-        let clipboardHistory = { (Localization.literal "Clipboard history") with zh="剪贴板历史记录" }
-        let windowsSettings = { (Localization.literal "Windows Settings") with zh="Windows 设置" }
-        let runDialog = { (Localization.literal "Run dialog") with zh="运行对话框" }
-        let snapLeft = { (Localization.literal "Snap window left") with zh="向左贴靠窗口" }
-        let snapRight = { (Localization.literal "Snap window right") with zh="向右贴靠窗口" }
-        let paste = { (Localization.literal "Paste") with zh="粘贴" }
-        let undo = { (Localization.literal "Undo") with zh="撤销" }
-        let showDesktop = { (Localization.literal "Show or hide desktop") with zh="显示或隐藏桌面" }
-        let taskManager = { (Localization.literal "Task Manager") with zh="任务管理器" }
-        let taskView = { (Localization.literal "Task view") with zh="任务视图" }
-        // TODO(l10n): freehand gesture recording and recognition.
-        // TODO(l10n): screen gesture entry point and position picker.
-        let edgeOrCorner = { (Localization.literal "Edge or corner") with zh="屏幕边缘或热角"; zhHant="螢幕邊緣或熱角" } // TODO(l10n)
-        let middleClick = { (Localization.literal "Middle click") with zh="中键点击" } // TODO(l10n)
-        let cornerDwell = { (Localization.literal "Hot corner") with zh="屏幕热角" }
-        let pickScreenPosition = { (Localization.literal "Choose a position on the screen outline.") with zh="请在屏幕示意图上选择触发位置。" }
-        let keyPress = { (Localization.literal "Key press") with zh="按键" } // TODO(l10n)
-        let triggerKey = { (Localization.literal "Trigger key or shortcut") with zh="触发按键或组合键" } // TODO(l10n)
-        let needTriggerKey = { (Localization.literal "Record a trigger key first.") with zh="请先录制触发按键。" } // TODO(l10n)
-        let directions = { (Localization.literal "Direction gestures") with zh="方向手势" }
-        let freehand = { (Localization.literal "Freehand gesture") with zh="自由绘制" }
-        let samplesLabel = { (Localization.literal "Gesture samples") with zh="手势样本" }
-        let testGesture = { (Localization.literal "Test gesture") with zh="试画" }
+        let quickAddShortcut = { en="Quick add Windows shortcuts"; zh="快速添加 Windows 快捷键"; zhHant="快速新增 Windows 快捷鍵";
+                                 es="Añadir rápidamente los atajos de teclado de Windows"; fr="Ajoutez rapidement des raccourcis de clavier Windows";
+                                 de="Schnell hinzufügen Windows-Tastatur-Abkürzungen"; pt="Adicionar rapidamente atalhos de teclado do Windows";
+                                 it="Aggiungere rapidamente le scorciatoie della tastiera Windows"; ru="Быстро добавить клавиатурные сбоки Windows";
+                                 hi="जल्दी से विंडोज कीबोर्ड शॉर्टकट जोड़ें"; id="Tambahkan Shortcut keyboard Windows dengan cepat";
+                                 vi="Thêm tắt bàn phím Windows nhanh chóng"; tr="Windows klavye kısayollarını hızlı bir şekilde ekle";
+                                 pl="Szybkie dodanie skrótów klawiatury Windows"; nl="Voeg snel Windows- toetsenbordverwijderingen toe";
+                                 th="รวดเร็วเพิ่มสั้นตอนคีย์บอร์ด Windows"; uk="Швидко додавати клавіатури Windows"; ja="Windows キーボードのショートカットを加える";
+                                 ko="윈도우 키보드 단축키를 빠르게 추가"; ar="إضافة اختصارات لوحة المفاتيح Windows بسرعة" }
+        let clipboardHistory = { en="Clipboard history"; zh="剪贴板历史记录"; zhHant="剪貼簿歷史記錄"; es="Historial del portapapeles";
+                                 fr="Historique du Presse-papiers"; de="Zwischenablageverlauf"; pt="Histórico da área de transferência";
+                                 it="Cronologia degli Appunti"; ru="Журнал буфера обмена"; hi="क्लिपबोर्ड इतिहास"; id="Riwayat papan klip";
+                                 vi="Lịch sử bảng tạm"; tr="Pano geçmişi"; pl="Historia schowka"; nl="Klembordgeschiedenis"; th="ประวัติคลิปบอร์ด";
+                                 uk="Журнал буфера обміну"; ja="クリップボードの履歴"; ko="클립보드 기록"; ar="محفوظات الحافظة" }
+        let windowsSettings = { en="Windows Settings"; zh="Windows 设置"; zhHant="Windows 設定"; es="Configuración de Windows"; fr="Paramètres Windows";
+                                de="Windows-Einstellungen"; pt="Configurações do Windows"; it="Impostazioni di Windows"; ru="Параметры Windows";
+                                hi="Windows सेटिंग्स"; id="Pengaturan Windows"; vi="Cài đặt Windows"; tr="Windows ayarları";
+                                pl="Ustawienia systemu Windows"; nl="Windows-instellingen"; th="การตั้งค่า Windows"; uk="Параметри Windows";
+                                ja="Windows の設定"; ko="Windows 설정"; ar="إعدادات Windows" }
+        let runDialog = { en="Run dialog"; zh="运行对话框"; zhHant="執行對話方塊"; es="Cuadro de diálogo Ejecutar"; fr="Boîte de dialogue Exécuter";
+                          de="Dialog „Ausführen“"; pt="Caixa de diálogo Executar"; it="Finestra Esegui"; ru="Окно «Выполнить»"; hi="चलाएँ संवाद";
+                          id="Dialog Jalankan"; vi="Hộp thoại Chạy"; tr="Çalıştır iletişim kutusu"; pl="Okno Uruchom"; nl="Venster Uitvoeren";
+                          th="กล่องโต้ตอบเรียกใช้"; uk="Вікно «Виконати»"; ja="「ファイル名を指定して実行」ダイアログ"; ko="실행 대화 상자"; ar="مربع حوار تشغيل" }
+        let snapLeft = { en="Snap window left"; zh="向左贴靠窗口"; zhHant="向左貼靠視窗"; es="Mover la ventana a la mitad izquierda de la pantalla";
+                         fr="déplacer la fenêtre vers la moitié gauche de l'écran"; de="Bewegen Sie das Fenster zur linken Hälfte des Bildschirms";
+                         pt="Mover a janela para a metade esquerda da tela"; it="Spostare la finestra alla metà sinistra dello schermo";
+                         ru="Переместить окно в левую половину экрана"; hi="विंडो को स्क्रीन के बाईं ओर ले जाएं";
+                         id="Pindahkan jendela ke kiri setengah layar"; vi="Di chuyển cửa sổ sang nửa trái của màn hình";
+                         tr="Pencereyi ekranın sol yarısına taşı"; pl="Przenieś okno do lewej połowy ekranu";
+                         nl="Verplaats het venster naar de linker helft van het scherm"; th="ขยับหน้าต่างไปข้างซ้ายครึ่งหน้าจอ";
+                         uk="Перемісти вікно в ліву половину екрану"; ja="画面の左半分にウィンドウを移動する"; ko="창을 화면 왼쪽 절반에 맞추기";
+                         ar="تحريك النافذة إلى نصف الشاشة اليسرى" }
+        let snapRight = { en="Snap window right"; zh="向右贴靠窗口"; zhHant="向右貼靠視窗"; es="Mover la ventana a la mitad derecha de la pantalla";
+                          fr="déplacer la fenêtre vers la moitié droite de l'écran";
+                          de="Bewegen Sie das Fenster in die rechte Hälfte des Bildschirms"; pt="Mova a janela para a metade direita da tela";
+                          it="Spostare la finestra alla metà destra dello schermo"; ru="Переместить окно в правую половину экрана";
+                          hi="विंडो को स्क्रीन के दाहिने भाग में स्थानांतरित करें"; id="Pindahkan jendela ke setengah kanan layar";
+                          vi="Di chuyển cửa sổ sang nửa phải của màn hình"; tr="Pencereyi ekranın sağ yarısına taşı";
+                          pl="Przenieś okno do prawej połowy ekranu"; nl="Verplaats het venster naar de rechter helft van het scherm";
+                          th="ขยับหน้าต่างไปด้านขวาของจอ"; uk="Перемісти вікно в праву половину екрану"; ja="画面の右半分にウィンドウを移動する";
+                          ko="창을 화면 오른쪽 절반에 맞추기"; ar="تحريك النافذة إلى النصف الأيمن من الشاشة" }
+        let paste = { en="Paste"; zh="粘贴"; zhHant="貼上"; es="Pegar"; fr="Coller"; de="Einfügen"; pt="Colar"; it="Incolla"; ru="Вставить";
+                      hi="चिपकाएँ"; id="Tempel"; vi="Dán"; tr="Yapıştır"; pl="Wklej"; nl="Plakken"; th="วาง"; uk="Вставити"; ja="貼り付け"; ko="붙여넣기";
+                      ar="لصق" }
+        let undo = { en="Undo"; zh="撤销"; zhHant="撤銷"; es="Deshacer"; fr="Annuler"; de="Rückgängig"; pt="Desfazer"; it="Annulla"; ru="Отменить";
+                     hi="पूर्ववत करें"; id="Urungkan"; vi="Hoàn tác"; tr="Geri al"; pl="Cofnij"; nl="Ongedaan maken"; th="เลิกทำ";
+                     uk="Скасувати"; ja="元に戻す"; ko="실행 취소"; ar="تراجع" }
+        let showDesktop = { en="Show or hide desktop"; zh="显示或隐藏桌面"; zhHant="顯示或隱藏桌面"; es="Mostrar o ocultar el escritorio";
+                            fr="Afficher ou cacher le bureau"; de="Anzeigen oder Verbergen von Desktop"; pt="Mostrar ou esconder desktop";
+                            it="Mostra o nasconde il desktop"; ru="Показывать или скрывать рабочий стол"; hi="डेस्कटॉप दिखाएँ या छिपाएँ";
+                            id="Tampilkan atau sembunyikan desktop"; vi="hiển thị hoặc ẩn máy tính để bàn"; tr="Masaüstünü göster veya gizle";
+                            pl="Wyświetlać lub ukryć"; nl="Vertonen of verbergen van desktop"; th="แสดงหรือซ่อน desktop";
+                            uk="Показати або приховувати робочий стол"; ja="デスクトップを表示または隠す"; ko="데스크톱을 표시하거나 숨기기"; ar="عرض أو إخفاء سطح المكتب" }
+        let taskManager = { en="Task Manager"; zh="任务管理器"; zhHant="工作管理員"; es="Administrador de tareas"; fr="Gestionnaire des tâches";
+                            de="Task-Manager"; pt="Gerenciador de Tarefas"; it="Gestione attività"; ru="Диспетчер задач"; hi="कार्य प्रबंधक";
+                            id="Pengelola Tugas"; vi="Trình quản lý tác vụ"; tr="Görev Yöneticisi"; pl="Menedżer zadań"; nl="Taakbeheer";
+                            th="ตัวจัดการงาน"; uk="Диспетчер завдань"; ja="タスク マネージャー"; ko="작업 관리자"; ar="إدارة المهام" }
+        let taskView = { en="Task view"; zh="任务视图"; zhHant="任務檢視"; es="Vista de tareas"; fr="Affichage des tâches"; de="Taskansicht";
+                         pt="Visão de tarefas"; it="Visualizzazione attività"; ru="Представление задач"; hi="कार्य दृश्य"; id="Tampilan tugas";
+                         vi="Chế độ xem tác vụ"; tr="Görev görünümü"; pl="Widok zadań"; nl="Taakweergave"; th="มุมมองงาน"; uk="Подання завдань";
+                         ja="タスク ビュー"; ko="작업 보기"; ar="عرض المهام" }
+        let edgeOrCorner = { en="Edge or corner"; zh="屏幕边缘或热角"; zhHant="螢幕邊緣或熱角"; es="Borde o esquina"; fr="Bord ou coin"; de="Rand oder Ecke";
+                             pt="Borda ou canto"; it="Bordo o angolo"; ru="Край или угол"; hi="किनारा या कोना"; id="Tepi atau sudut"; vi="Cạnh hoặc góc";
+                             tr="Kenar veya köşe"; pl="Krawędź lub róg"; nl="Rand of hoek"; th="ขอบหรือมุม"; uk="Край або кут"; ja="画面の端または隅";
+                             ko="가장자리 또는 모서리"; ar="حافة أو زاوية" }
+        let middleClick = { en="Middle click"; zh="中键点击"; zhHant="中鍵點選"; es="Clic central"; fr="Clic du milieu"; de="Mittelklick";
+                            pt="Clique do meio"; it="Clic centrale"; ru="Щелчок средней кнопкой"; hi="मध्य क्लिक"; id="Klik tengah";
+                            vi="Nhấp chuột giữa"; tr="Orta tıklama"; pl="Kliknięcie środkowym przyciskiem"; nl="Middelklik"; th="คลิกปุ่มกลาง";
+                            uk="Клацання середньою кнопкою"; ja="中クリック"; ko="가운데 클릭"; ar="نقر بالزر الأوسط" }
+        let cornerDwell = { en="Hot corner"; zh="屏幕热角"; zhHant="螢幕熱角"; es="Esquina activa"; fr="Coin actif"; de="Aktive Ecke"; pt="Canto ativo";
+                            it="Angolo attivo"; ru="Активный угол"; hi="सक्रिय कोना"; id="Sudut aktif"; vi="Góc kích hoạt"; tr="Etkin köşe";
+                            pl="Aktywny róg"; nl="Actieve hoek"; th="มุมด่วน"; uk="Активний кут"; ja="ホットコーナー"; ko="핫 코너"; ar="زاوية نشطة" }
+        let pickScreenPosition = { en="Choose a position on the screen outline."; zh="请在屏幕示意图上选择触发位置。"; zhHant="請在螢幕示意圖上選擇觸發位置。";
+                                   es="Elige una posición en el contorno de la pantalla."; fr="Choisissez une position sur l'écran.";
+                                   de="Wählen Sie eine Position auf dem Bildschirm."; pt="Escolha uma posição no contorno da tela.";
+                                   it="Scegli una posizione sullo schema dello schermo."; ru="Выберите позицию на обзоре экрана.";
+                                   hi="स्क्रीन के रूपरेखा पर एक स्थिति चुनें।"; id="Pilih posisi di garis besar layar.";
+                                   vi="Chọn một vị trí trên phác thảo màn hình."; tr="Ekran çizelgesinde bir pozisyon seçin."; pl="Wybierz pozycję na ekranu.";
+                                   nl="Kies een positie op het scherm."; th="เลือกตําแหน่งบนภาพจอ"; uk="Виберіть позицію на обкладі екрану.";
+                                   ja="画面の概要に位置を選択します."; ko="스크린 스케줄에서 위치를 선택하십시오."; ar="اختر موقع على مخطط الشاشة." }
+        let keyPress = { en="Key press"; zh="按键"; zhHant="按鍵"; es="Pulsación de tecla"; fr="Appui sur une touche"; de="Tastendruck";
+                         pt="Pressionamento de tecla"; it="Pressione di un tasto"; ru="Нажатие клавиши"; hi="कुंजी दबाना"; id="Penekanan tombol";
+                         vi="Nhấn phím"; tr="Tuşa basma"; pl="Naciśnięcie klawisza"; nl="Toetsaanslag"; th="การกดแป้น"; uk="Натискання клавіші";
+                         ja="キー入力"; ko="키 누르기"; ar="ضغط مفتاح" }
+        let triggerKey = { en="Trigger key or shortcut"; zh="触发按键或组合键"; zhHant="觸發按鍵或組合鍵"; es="Tecla o atajo de activación";
+                           fr="Touche ou raccourci de déclenchement"; de="Auslösetaste oder Tastenkürzel"; pt="Tecla ou atalho de ativação";
+                           it="Tasto o scorciatoia di attivazione"; ru="Клавиша или сочетание для запуска"; hi="सक्रियण कुंजी या शॉर्टकट";
+                           id="Tombol atau pintasan pemicu"; vi="Phím hoặc phím tắt kích hoạt"; tr="Tetikleme tuşu veya kısayolu";
+                           pl="Klawisz lub skrót wyzwalający"; nl="Activeringstoets of sneltoets"; th="แป้นหรือทางลัดที่ใช้เรียก";
+                           uk="Клавіша або сполучення для запуску"; ja="起動キーまたはショートカット"; ko="실행 키 또는 단축키"; ar="مفتاح التشغيل أو الاختصار" }
+        let needTriggerKey = { en="Record a trigger key first."; zh="请先录制触发按键。"; zhHant="請先錄製觸發按鍵。"; es="Primero registra una tecla de activación.";
+                               fr="Enregistrez d’abord une touche de déclenchement."; de="Legen Sie zuerst eine Auslösetaste fest.";
+                               pt="Primeiro registre uma tecla de ativação."; it="Registra prima un tasto di attivazione.";
+                               ru="Сначала задайте клавишу запуска."; hi="पहले सक्रियण कुंजी रिकॉर्ड करें।"; id="Rekam tombol pemicu terlebih dahulu.";
+                               vi="Ghi phím kích hoạt trước."; tr="Önce bir tetikleme tuşu kaydedin."; pl="Najpierw zarejestruj klawisz wyzwalający.";
+                               nl="Leg eerst een activeringstoets vast."; th="บันทึกแป้นที่ใช้เรียกก่อน"; uk="Спочатку задайте клавішу запуску.";
+                               ja="先に起動キーを登録してください。"; ko="먼저 실행 키를 등록하세요."; ar="سجّل مفتاح التشغيل أولًا." }
+        let directions = { en="Direction gestures"; zh="方向手势"; zhHant="方向手勢"; es="Los gestos direccionales"; fr="Les gestes directifs";
+                           de="Richtliche Gesten"; pt="Gestos direcionais"; it="Gesti direzionali"; ru="Направленные жесты"; hi="दिशानिर्देश";
+                           id="Gerak arah"; vi="Các cử chỉ hướng"; tr="Yönlü hareketler"; pl="Geste kierunkowe"; nl="Geesten in de richting";
+                           th="การแสดงออกทาง"; uk="Справні жести"; ja="方向性ジェスチャー"; ko="방향적인 동작"; ar="الإشارات التوجيهية" }
+        let freehand = { en="Freehand gesture"; zh="自由绘制"; zhHant="自由繪製"; es="Gesto a mano alzada"; fr="Geste à main levée"; de="Freihandgeste";
+                         pt="Gesto à mão livre"; it="Gesto a mano libera"; ru="Произвольный жест"; hi="मुक्तहस्त जेस्चर"; id="Gestur bebas";
+                         vi="Cử chỉ vẽ tự do"; tr="Serbest hareket"; pl="Gest odręczny"; nl="Vrij getekend gebaar"; th="ท่าทางวาดอิสระ";
+                         uk="Довільний жест"; ja="フリーハンドジェスチャー"; ko="자유형 제스처"; ar="إيماءة حرة" }
+        let samplesLabel = { en="Gesture samples"; zh="手势样本"; zhHant="手勢樣本"; es="Muestras de gestos"; fr="Des échantillons de gestes";
+                             de="Gestenproben"; pt="amostras de gestos"; it="campioni di gesti"; ru="Образцы жестов"; hi="इशारा नमूने";
+                             id="Sampel gerakan"; vi="Các mẫu cử chỉ"; tr="İşaret örnekleri"; pl="Próbki gestów"; nl="Geestenmonsters";
+                             th="ตัวอย่างการแสดงออก"; uk="Прикладки жестів"; ja="ジェスチャーサンプル"; ko="몸짓 샘플"; ar="عينات الإشارات" }
+        let testGesture = { en="Test gesture"; zh="试画"; zhHant="試畫"; es="Probar gesto"; fr="Tester le geste"; de="Geste testen"; pt="Testar gesto";
+                            it="Prova gesto"; ru="Проверить жест"; hi="जेस्चर जाँचें"; id="Uji gestur"; vi="Thử cử chỉ"; tr="Hareketi test et";
+                            pl="Testuj gest"; nl="Gebaar testen"; th="ทดสอบท่าทาง"; uk="Перевірити жест"; ja="ジェスチャーをテスト"; ko="제스처 테스트";
+                            ar="اختبار الإيماءة" }
         let testGestureHeading = { testGesture with zh="测试手势" }
-        let testHint = { (Localization.literal "Draw again to test") with zh="在这里再画一次，测试识别效果" }
-        let drawSample = { (Localization.literal "Hold the mouse button and draw in one stroke") with zh="按住鼠标，一笔画出手势" }
+        let testHint = { en="Draw again to test"; zh="在这里再画一次，测试识别效果"; zhHant="在這裡再畫一次，測試識別效果"; es="Vuelve a dibujar para probar";
+                         fr="Redessinez pour tester"; de="Zum Testen erneut zeichnen"; pt="Desenhe novamente para testar";
+                         it="Disegna di nuovo per provare"; ru="Повторите жест для проверки"; hi="जाँचने के लिए फिर बनाएँ";
+                         id="Gambar lagi untuk menguji"; vi="Vẽ lại để kiểm tra"; tr="Test etmek için tekrar çizin";
+                         pl="Narysuj ponownie, aby sprawdzić"; nl="Teken opnieuw om te testen"; th="วาดอีกครั้งเพื่อทดสอบ";
+                         uk="Повторіть жест для перевірки"; ja="もう一度描いてテスト"; ko="다시 그려 테스트"; ar="ارسم مرة أخرى للاختبار" }
+        let drawSample = { en="Hold the mouse button and draw in one stroke"; zh="按住鼠标，一笔画出手势"; zhHant="按住滑鼠，一筆畫出手勢";
+                           es="Mantenga presionado el botón del ratón y dibujar una línea continua";
+                           fr="Prenez le bouton de la souris et dessinez une ligne continue";
+                           de="Drücken Sie die Mausknopf und ziehen Sie eine kontinuierliche Linie";
+                           pt="Aplique o botão do mouse e desenhe uma linha contínua"; it="Prendi il pulsante del mouse e disegni una linea continua";
+                           ru="Держите кнопку мыши и нарисуйте непрерывную линию"; hi="माउस बटन दबाकर एक निरंतर रेखा खींचें";
+                           id="Tekan tombol mouse dan gambarkan garis terus-menerus"; vi="Giữ nút chuột và vẽ một đường liên tục";
+                           tr="Fare düğmesini bastır ve sürekli bir çizgi çiz"; pl="Wciśnij przycisk myszy i rysuj ciągłą linię";
+                           nl="Houd de muisknop onder druk en trek een continue lijn"; th="กดปุ่มหนูและวาดเส้นต่อเนื่อง";
+                           uk="Підтримуйте кнопку миши і малюйте безперервну лінію"; ja="マウスのボタンを押して連続線を描く"; ko="마우스 버튼을 누르고 연속선을 그리세요";
+                           ar="اضغط على زر الفأر و ارسم خط مستمر" }
         let sampleSimilarity percent =
-            { (Localization.literal (sprintf "%d%% similarity to saved drawings" percent)) with zh=sprintf "与已录入画法的相似度 %d%%" percent }
-        let currentGesture = { (Localization.literal "Current gesture") with zh="当前手势" } // TODO(l10n)
-        let trialMatch = { (Localization.literal "Matched the current gesture") with zh="已匹配当前手势" }
-        let trialOther = { (Localization.literal "Matched another gesture") with zh="匹配到其他手势" }
-        let candidateRanking = { (Localization.literal "Candidate gestures by similarity") with zh="候选手势排名（按相似度）" } // TODO(l10n)
-        let lowMatch minimum = { (Localization.literal (sprintf "No match · need at least %d%%" minimum)) with zh=sprintf "未匹配 · 相似度需达 %d%%" minimum } // TODO(l10n)
-        let ambiguousMatch = { (Localization.literal "Two gestures look too similar") with zh="两个手势太像，无法区分" } // TODO(l10n)
-        let trialMiss = { (Localization.literal "No clear match") with zh="未能明确识别" }
-        let saveAsSample = { (Localization.literal "Save as sample") with zh="保存为样本" }
-        let addSample = { (Localization.literal "Add sample") with zh="添加样本" } // TODO(l10n)
-        let removeSample = { (Localization.literal "Remove this drawing") with zh="删除这张画法" }
-        let similarShape = { (Localization.literal "Similar gesture") with zh="相似手势" }
+            { en=sprintf "%d%% similarity to saved drawings" percent; zh=sprintf "与已录入画法的相似度 %d%%" percent;
+              zhHant=sprintf "與已記錄畫法的相似度 %d%%" percent; es=sprintf "Similitud con los trazos guardados: %d%%" percent;
+              fr=sprintf "Similitude avec les tracés enregistrés: %d%%" percent;
+              de=sprintf "Ähnlichkeit mit gespeicherten Zeichnungen: %d%%" percent;
+              pt=sprintf "Semelhança com os desenhos salvos: %d%%" percent; it=sprintf "Somiglianza con i disegni salvati: %d%%" percent;
+              ru=sprintf "Сходство с сохранёнными рисунками: %d%%" percent; hi=sprintf "सहेजे गए चित्रों से समानता: %d%%" percent;
+              id=sprintf "Kemiripan dengan gambar tersimpan: %d%%" percent; vi=sprintf "Độ tương đồng với hình vẽ đã lưu: %d%%" percent;
+              tr=sprintf "Kayıtlı çizimlerle benzerlik: %d%%" percent; pl=sprintf "Podobieństwo do zapisanych rysunków: %d%%" percent;
+              nl=sprintf "Overeenkomst met opgeslagen tekeningen: %d%%" percent;
+              th=sprintf "ความคล้ายกับรูปวาดที่บันทึกไว้: %d%%" percent; uk=sprintf "Схожість зі збереженими малюнками: %d%%" percent;
+              ja=sprintf "保存した軌跡との類似度: %d%%" percent; ko=sprintf "저장된 그림과의 유사도: %d%%" percent;
+              ar=sprintf "نسبة التشابه مع الرسوم المحفوظة: %d%%" percent }
+        let currentGesture = { en="Current gesture"; zh="当前手势"; zhHant="當前手勢"; es="El gesto actual"; fr="Le geste actuel"; de="Aktuelle Geste";
+                               pt="Gestos atuais"; it="Gesto attuale"; ru="Текущий жест"; hi="वर्तमान इशारा"; id="Gerak saat ini"; vi="Hành động hiện tại";
+                               tr="Mevcut hareket"; pl="Obecny gest"; nl="Huidige gebaar"; th="การแสดงออกปัจจุบัน"; uk="Останній жест"; ja="現在のジェスチャー";
+                               ko="현재 동작"; ar="الإشارة الحالية" }
+        let trialMatch = { en="Matched the current gesture"; zh="已匹配当前手势"; zhHant="已匹配當前手勢"; es="El gesto actual fue reconocido.";
+                           fr="Le geste actuel a été reconnu"; de="Die gegenwärtige Geste wurde erkannt."; pt="O gesto atual foi reconhecido";
+                           it="Il gesto attuale è stato riconosciuto."; ru="Этот жест был признан."; hi="वर्तमान इशारा पहचाना गया";
+                           id="Gerakan saat ini diakui"; vi="Hành động hiện tại đã được công nhận"; tr="Şu anki hareket kabul edildi.";
+                           pl="Aktualny gest został uznany"; nl="De huidige gebaar werd erkend."; th="การแสดงออกในขณะนี้ได้รับการยอมรับ";
+                           uk="Ця жэст був визнаний."; ja="現在のジェスチャーが認められた"; ko="현재 행사는 인정되었습니다."; ar="تم التعرف على الإيماءة الحالية" }
+        let trialOther = { en="Matched another gesture"; zh="匹配到其他手势"; zhHant="匹配到其他手勢"; es="Otro gesto fue reconocido.";
+                           fr="Un autre geste a été reconnu."; de="Eine weitere Geste wurde erkannt."; pt="Outro gesto foi reconhecido.";
+                           it="Un altro gesto è stato riconosciuto"; ru="Еще один жест был признан."; hi="एक और इशारा पहचाना गया";
+                           id="Gerak lain diakui"; vi="Một cử chỉ khác được nhận ra"; tr="Bir başka hareket daha fark edildi.";
+                           pl="Kolejny gest został rozpoznany."; nl="Een ander gebaar werd erkend."; th="การแสดงออกอีกอย่างหนึ่งได้รับการยอมรับ";
+                           uk="Ще один жест був визнаний"; ja="もう1つのジェスチャーが認められた"; ko="또 다른 움직임이 인식되었습니다."; ar="تم التعرف على إشارة أخرى" }
+        let candidateRanking = { en="Candidate gestures by similarity"; zh="候选手势排名（按相似度）"; zhHant="候選手勢排名（按相似度）";
+                                 es="Los gestos clasificados por similitud"; fr="Les gestes classés par similitude"; de="Gesten nach Ähnlichkeit";
+                                 pt="Gestos classificados por semelhança"; it="Gesti classificati per somiglianza"; ru="Жесты по схожести";
+                                 hi="समानता के आधार पर क्रमबद्ध इशारे"; id="Gerak-gerik yang diurutkan berdasarkan kesamaan";
+                                 vi="Các cử chỉ được xếp hạng theo sự tương đồng"; tr="Benzerliğe göre sıralanan hareketler";
+                                 pl="Gesty położone według podobieństwa"; nl="Gesten gerangschikt volgens gelijkenis"; th="การแสดงออกตามความคล้ายคลึง";
+                                 uk="Жести по схожістю"; ja="類似性によって排列されたジェスチャー"; ko="유사성으로 분류된 동작"; ar="الإشارات المرتبة حسب التشابه" }
+        let lowMatch minimum = { en=sprintf "No match · need at least %d%%" minimum; zh=sprintf "未匹配 · 相似度需达 %d%%" minimum;
+                                 zhHant=sprintf "未匹配 · 相似度需達 %d%%" minimum; es=sprintf "Sin coincidencia · mínimo: %d%%" minimum;
+                                 fr=sprintf "Aucune correspondance · minimum: %d%%" minimum; de=sprintf "Kein Treffer · mindestens: %d%%" minimum;
+                                 pt=sprintf "Sem correspondência · mínimo: %d%%" minimum; it=sprintf "Nessuna corrispondenza · minimo: %d%%" minimum;
+                                 ru=sprintf "Нет совпадений · минимум: %d%%" minimum; hi=sprintf "मेल नहीं मिला · न्यूनतम: %d%%" minimum;
+                                 id=sprintf "Tidak cocok · minimal: %d%%" minimum; vi=sprintf "Không khớp · tối thiểu: %d%%" minimum;
+                                 tr=sprintf "Eşleşme yok · en az: %d%%" minimum; pl=sprintf "Brak dopasowania · minimum: %d%%" minimum;
+                                 nl=sprintf "Geen overeenkomst · minimaal: %d%%" minimum; th=sprintf "ไม่ตรงกัน · ขั้นต่ำ: %d%%" minimum;
+                                 uk=sprintf "Немає збігів · мінімум: %d%%" minimum; ja=sprintf "一致なし · 必要な類似度: %d%%" minimum;
+                                 ko=sprintf "일치 없음 · 최소 유사도: %d%%" minimum; ar=sprintf "لا تطابق · الحد الأدنى: %d%%" minimum }
+        let ambiguousMatch = { en="Two gestures look too similar"; zh="两个手势太像，无法区分"; zhHant="兩個手勢太像，無法區分"; es="Dos gestos se parecen demasiado.";
+                               fr="Deux gestes semblent trop similaires."; de="Zwei Gesten sehen zu ähnlich aus.";
+                               pt="Dois gestos parecem muito semelhantes."; it="Due gesti sembrano troppo simili."; ru="Два жеста слишком похожи.";
+                               hi="दो इशारे बहुत समान लगते हैं"; id="Dua gerakan terlihat terlalu mirip"; vi="Hai cử chỉ trông quá giống nhau.";
+                               tr="İki hareket çok benzer."; pl="Dwie gesty wyglądają zbyt podobnie."; nl="Twee gebaren lijken te vergelijkbaar.";
+                               th="การแสดงออกสองทางดูเหมือนกันเกินไป"; uk="Дві жести виглядають занадто схожими."; ja="2つのジェスチャーは似過ぎる";
+                               ko="두 가지 동작은 너무 비슷합니다."; ar="هذان الإشارتين متشابهان جداً" }
+        let trialMiss = { en="No clear match"; zh="未能明确识别"; zhHant="未能明確識別"; es="No se encontró coincidencia clara";
+                          fr="Aucune correspondance claire."; de="Keine klare Übereinstimmung gefunden"; pt="Não encontraram coincidências claras.";
+                          it="Nessuna corrispondenza."; ru="Нет четкого совпадения."; hi="कोई स्पष्ट मेल नहीं मिला";
+                          id="Tidak ada pencocokan yang jelas"; vi="Không tìm thấy sự phù hợp rõ ràng"; tr="Açık bir eşleşme bulunamadı.";
+                          pl="Nie znaleziono wyraźnego dopasowania"; nl="Geen duidelijke match gevonden."; th="ไม่พบความตรงกัน";
+                          uk="Немає чіткого відповіді."; ja="完全一致は見つかりませんでした"; ko="명확한 일치는 발견되지 않았습니다"; ar="لا توجد مطابقة واضحة" }
+        let saveAsSample = { en="Save as sample"; zh="保存为样本"; zhHant="儲存為樣本"; es="Guardar como muestra"; fr="Enregistrer comme exemple";
+                             de="Als Muster speichern"; pt="Salvar como amostra"; it="Salva come esempio"; ru="Сохранить как образец";
+                             hi="नमूने के रूप में सहेजें"; id="Simpan sebagai contoh"; vi="Lưu làm mẫu"; tr="Örnek olarak kaydet"; pl="Zapisz jako wzór";
+                             nl="Opslaan als voorbeeld"; th="บันทึกเป็นตัวอย่าง"; uk="Зберегти як зразок"; ja="サンプルとして保存"; ko="샘플로 저장"; ar="حفظ كنموذج" }
+        let addSample = { en="Add sample"; zh="添加样本"; zhHant="新增樣本"; es="Añadir muestra"; fr="Ajouter un exemple"; de="Muster hinzufügen";
+                          pt="Adicionar amostra"; it="Aggiungi esempio"; ru="Добавить образец"; hi="नमूना जोड़ें"; id="Tambah contoh"; vi="Thêm mẫu";
+                          tr="Örnek ekle"; pl="Dodaj wzór"; nl="Voorbeeld toevoegen"; th="เพิ่มตัวอย่าง"; uk="Додати зразок"; ja="サンプルを追加";
+                          ko="샘플 추가"; ar="إضافة نموذج" }
+        let removeSample = { en="Remove this drawing"; zh="删除这张画法"; zhHant="刪除這張畫法"; es="Eliminar este dibujo"; fr="Supprimer ce tracé";
+                             de="Diese Zeichnung entfernen"; pt="Remover este desenho"; it="Rimuovi questo disegno"; ru="Удалить этот рисунок";
+                             hi="यह चित्र हटाएँ"; id="Hapus gambar ini"; vi="Xóa hình vẽ này"; tr="Bu çizimi kaldır"; pl="Usuń ten rysunek";
+                             nl="Deze tekening verwijderen"; th="ลบรูปวาดนี้"; uk="Видалити цей малюнок"; ja="この描画を削除"; ko="이 그림 삭제";
+                             ar="إزالة هذا الرسم" }
+        let similarShape = { en="Similar gesture"; zh="相似手势"; zhHant="相似手勢"; es="Un gesto similar."; fr="Un geste similaire."; de="Ähnliche Geste";
+                             pt="Um gesto semelhante."; it="Un gesto simile."; ru="Аналогичный жест"; hi="इसी तरह का इशारा"; id="Gerak serupa";
+                             vi="Một cử chỉ tương tự."; tr="Benzer bir hareket."; pl="Podobny gest"; nl="Gelijkaardig gebaar";
+                             th="การแสดงออกที่คล้ายกัน"; uk="Подібний жест"; ja="似たようなジェスチャー"; ko="비슷한 동작"; ar="إشارة مماثلة" }
         let recordedSamples count =
-            if count=1 then { (Localization.literal "Saved sample") with zh="已录入的样本" }
-            else { (Localization.literal (sprintf "Saved samples (%d)" count)) with zh=sprintf "已录入的样本（%d）" count }
-        let validSample = { (Localization.literal "Draw a longer stroke to record a sample.") with zh="请画长一些，再松开鼠标。" }
+            if count=1 then { en="Saved sample"; zh="已录入的样本"; zhHant="已記錄的樣本"; es="Muestra guardada"; fr="Exemple enregistré";
+                              de="Gespeichertes Muster"; pt="Amostra salva"; it="Esempio salvato"; ru="Сохранённый образец"; hi="सहेजा गया नमूना";
+                              id="Contoh tersimpan"; vi="Mẫu đã lưu"; tr="Kayıtlı örnek"; pl="Zapisany wzór"; nl="Opgeslagen voorbeeld";
+                              th="ตัวอย่างที่บันทึกไว้"; uk="Збережений зразок"; ja="保存したサンプル"; ko="저장된 샘플"; ar="النموذج المحفوظ" }
+            else { en=sprintf "Saved samples (%d)" count; zh=sprintf "已录入的样本（%d）" count; zhHant=sprintf "已記錄的樣本（%d）" count;
+                   es=sprintf "Muestras guardadas (%d)" count; fr=sprintf "Exemples enregistrés (%d)" count;
+                   de=sprintf "Gespeicherte Muster (%d)" count; pt=sprintf "Amostras salvas (%d)" count;
+                   it=sprintf "Esempi salvati (%d)" count; ru=sprintf "Сохранённые образцы (%d)" count; hi=sprintf "सहेजे गए नमूने (%d)" count;
+                   id=sprintf "Contoh tersimpan (%d)" count; vi=sprintf "Mẫu đã lưu (%d)" count; tr=sprintf "Kayıtlı örnekler (%d)" count;
+                   pl=sprintf "Zapisane wzory (%d)" count; nl=sprintf "Opgeslagen voorbeelden (%d)" count;
+                   th=sprintf "ตัวอย่างที่บันทึกไว้ (%d)" count; uk=sprintf "Збережені зразки (%d)" count; ja=sprintf "保存したサンプル (%d)" count;
+                   ko=sprintf "저장된 샘플 (%d)" count; ar=sprintf "النماذج المحفوظة (%d)" count }
+        let validSample = { en="Draw a longer stroke to record a sample."; zh="请画长一些，再松开鼠标。"; zhHant="請畫長一些，再鬆開滑鼠。";
+                            es="Dibuja una línea más larga para grabar un ejemplo."; fr="Dessinez une ligne plus longue pour enregistrer un exemple.";
+                            de="Zeichnen Sie eine längere Zeile, um ein Beispiel aufzunehmen.";
+                            pt="Desenhe uma linha mais longa para gravar um exemplo."; it="Disegna una riga più lunga per registrare un esempio.";
+                            ru="Рисуй длинную строку, чтобы записать пример."; hi="एक उदाहरण दर्ज करने के लिए एक लंबी रेखा खींचें।";
+                            id="Lukiskan garis yang lebih panjang untuk merekam contoh."; vi="Chụp một đường dài hơn để ghi lại một ví dụ.";
+                            tr="Bir örneği kaydetmek için daha uzun bir çizgi çiz."; pl="Pociągnij dłuższy wiersz, aby zapisać przykład.";
+                            nl="Trek een langere lijn om een voorbeeld op te nemen."; th="ดึงเส้นยาวขึ้น เพื่อบันทึกตัวอย่าง";
+                            uk="Зделайте довгий ряд, щоб записати приклад."; ja="長い行を描いて例を記します"; ko="더 긴 줄을 그려서 예를 들어보세요.";
+                            ar="ارسم خط أطول لتسجيل مثال" }
         let scopes = { en="Applies to"; zh="作用于"; zhHant="套用於";
                        es="Se aplica a";
                        fr="S’applique à";
@@ -11168,8 +13745,9 @@ module Strings =
                          th="แป้นพิมพ์ลัด";
                          uk="Сполучення клавіш";
                          ja="ショートカット"; ar="اختصار"; ko="단축키" }
-        // TODO(l10n)
-        let runKind = { (Localization.literal "Program") with zh="程序"; ja="プログラム"; ar="برنامج"; ko="프로그램" }
+        let runKind = { en="Program"; zh="程序"; ja="プログラム"; ar="برنامج"; ko="프로그램"; zhHant="程式"; es="Programación"; fr="Le programme";
+                        de="Programm"; pt="Programação"; it="Programma"; ru="Программа"; hi="कार्यक्रम"; id="Program"; vi="Chương trình";
+                        tr="Program"; pl="Program"; nl="Programma"; th="โปรแกรม"; uk="Програма" }
         let overridesEverywhere arrows (action:string) =
             { en=sprintf "Overrides %s for all apps: %s" arrows action; zh=sprintf "覆盖了全局的 %s：%s" arrows action
               zhHant=sprintf "覆寫所有應用程式的 %s：%s" arrows action;
@@ -11387,10 +13965,28 @@ module Strings =
                            th="เริ่มต้นแบบว่าง";
                            uk="Почати з порожнього";
                            ja="空にする"; ar="البدء فارغًا"; ko="빈 상태로 시작" }
-        // TODO(l10n)
-        let noGesturesAdded = { (Localization.literal "No gestures added yet.") with zh="还没有添加手势。" }
-        // TODO(l10n)
-        let appGesturesOff = { (Localization.literal "Gestures are off for this app, including global gestures.") with zh="此应用已关闭手势，包括全局手势。" }
+        let noGesturesAdded = { en="No gestures added yet."; zh="还没有添加手势。"; zhHant="還沒有新增手勢。"; es="Aún no se han añadido gestos.";
+                                fr="Aucun geste n'a encore été ajouté."; de="Noch keine Gesten hinzugefügt."; pt="Ainda não adicionaram gestos.";
+                                it="Non ci sono ancora gesti aggiunti."; ru="Пока не добавлено никаких жестов."; hi="अभी तक कोई इशारा नहीं जोड़ा गया है।";
+                                id="Belum ada gerakan tambahan."; vi="Chưa có cử chỉ nào được thêm vào."; tr="Henüz hiçbir hareket eklenmedi.";
+                                pl="Jeszcze nie dodano żest."; nl="Nog geen gebaren toegevoegd."; th="ยังไม่มีการแสดงออก"; uk="Ще немає жодних жестів.";
+                                ja="まだジェスチャー加えていません"; ko="아직 손짓이 추가되지 않았습니다."; ar="لا إشارات إضافية بعد" }
+        let appGesturesOff = { en="Gestures are off for this app, including global gestures."; zh="此应用已关闭手势，包括全局手势。"; zhHant="此應用已關閉手勢，包括全域性手勢。";
+                               es="Todos los gestos están desactivados para esta aplicación, incluyendo los gestos globales.";
+                               fr="Tous les gestes sont désactivés pour cette application, y compris les gestes mondiaux.";
+                               de="Alle Gesten sind für diese Anwendung deaktiviert, einschließlich globaler Gesten.";
+                               pt="Todos os gestos são desativados para esta aplicação, incluindo gestos globais.";
+                               it="Tutti i gesti sono disabilitati per questa applicazione, inclusi i gesti globali.";
+                               ru="Все жесты для этого приложения отключены, включая глобальные жесты.";
+                               hi="इस एप्लिकेशन के लिए सभी इशारे अक्षम हैं, वैश्विक इशारे भी शामिल हैं।";
+                               id="Semua gerakan disabled untuk aplikasi ini, termasuk gerakan global.";
+                               vi="Tất cả các cử chỉ được vô hiệu hóa cho ứng dụng này, bao gồm cả cử chỉ toàn cầu.";
+                               tr="Bu uygulama için tüm hareketler, global hareketler de dahil olmak üzere devre dışı bırakılmıştır.";
+                               pl="Wszystkie gesty są wyłączone dla tej aplikacji, w tym gesty globalne.";
+                               nl="Alle gebaren zijn uitgeschakeld voor deze toepassing, inclusief wereldwijde gebaren.";
+                               th="การแสดงออกทั้งหมดถูกปิดสําหรับแอพลิเคชันนี้ รวมถึงการแสดงออกทั่วโลก";
+                               uk="Всі жести для цього додатку відключені, включаючи глобальні жести."; ja="このアプリケーションでは,グローバルジェスチャーを含むすべてのジェスチャーが無効です.";
+                               ko="이 응용 프로그램에서는 글로벌 동작을 포함하여 모든 동작이 비활성화됩니다."; ar="يتم تعطيل جميع الإيماءات لهذا التطبيق، بما في ذلك الإيماءة العالمية." }
         let noOwnGestures = { en="This app has no gestures of its own; the ones for all apps work here."; zh="这个程序还没有单独的手势，全局手势照常生效。"; zhHant="這個程式還沒有單獨的手勢，全域手勢照常生效。";
                               es="Esta aplicación no tiene gestos propios; aquí funcionan los gestos para todas las aplicaciones.";
                               fr="Cette application n’a pas de gestes propres ; ceux pour toutes les applications fonctionnent ici.";
@@ -11734,10 +14330,30 @@ module Strings =
                      th="ใช้งานอยู่";
                      uk="Використовується";
                      ja="使用中"; ar="مستخدمة"; ko="사용 중" }
-        let replaceAction = { (Localization.literal "Replace action") with zh="替换动作" } // TODO(l10n)
+        let replaceAction = { en="Replace action"; zh="替换动作"; zhHant="替換動作"; es="Reemplazar la acción"; fr="Remplacez l'action";
+                              de="Ersetzen von Aktionen"; pt="Substituir a ação"; it="Sostituire l'azione"; ru="Заменить действие";
+                              hi="क्रिया को प्रतिस्थापित करें"; id="Mengganti tindakan"; vi="Thay thế hành động"; tr="Etkinliği değiştir";
+                              pl="Zastąpić działanie"; nl="Vervang actie"; th="แทนการกระทํา"; uk="Замінити дії"; ja="アクションを交換する"; ko="액션을 교체";
+                              ar="استبدال الإجراء" }
         let confirmReplacement oldAction newAction =
-            { (Localization.literal (sprintf "Replace “%s” with “%s” at this position?" oldAction newAction)) with
-                zh=sprintf "要将这个位置的“%s”替换为“%s”吗？" oldAction newAction } // TODO(l10n)
+            { en=sprintf "Replace “%s” with “%s” at this position?" oldAction newAction;
+              zh=sprintf "要将这个位置的“%s”替换为“%s”吗？" oldAction newAction; zhHant=sprintf "要將這個位置的“%s”替換為“%s”嗎？" oldAction newAction;
+              es=sprintf "¿Sustituir la acción en esta posición?  “%s” → “%s”" oldAction newAction;
+              fr=sprintf "Remplacer l'action dans cette position ?  “%s” → “%s”" oldAction newAction;
+              de=sprintf "Ersetzen Sie die Aktion in dieser Position?  “%s” → “%s”" oldAction newAction;
+              pt=sprintf "Substituir a ação nesta posição?  “%s” → “%s”" oldAction newAction;
+              it=sprintf "Sostituire l'azione in questa posizione?  “%s” → “%s”" oldAction newAction;
+              ru=sprintf "Заменить действие в этой позиции?  “%s” → “%s”" oldAction newAction;
+              hi=sprintf "इस स्थिति में कार्रवाई की जगह?  “%s” → “%s”" oldAction newAction;
+              id=sprintf "Mengganti aksi di posisi ini?  “%s” → “%s”" oldAction newAction;
+              vi=sprintf "Thay thế hành động ở vị trí này?  “%s” → “%s”" oldAction newAction;
+              tr=sprintf "Bu pozisyonda hareketi değiştirmek mi?  “%s” → “%s”" oldAction newAction;
+              pl=sprintf "Zamienić akcję w tej pozycji?  “%s” → “%s”" oldAction newAction;
+              nl=sprintf "Vervang de actie in deze positie?  “%s” → “%s”" oldAction newAction;
+              th=sprintf "แทนการกระทําในตําแหน่งนี้?  “%s” → “%s”" oldAction newAction;
+              uk=sprintf "Замінити дії в цій позиції?  “%s” → “%s”" oldAction newAction;
+              ja=sprintf "この位置で動作を交換する?  “%s” → “%s”" oldAction newAction; ko=sprintf "이 위치에서 움직임을 대체해?  “%s” → “%s”" oldAction newAction;
+              ar=sprintf "استبدال العمل في هذا الموقف؟  “%s” → “%s”" oldAction newAction }
         let replaces (action:string) =
             { en=sprintf "replaces “%s”" action; zh=sprintf "将替换“%s”" action
               zhHant=sprintf "將替換「%s」" action;
@@ -11844,22 +14460,80 @@ module Strings =
                               nl="Programma, script of link";
                               th="โปรแกรม สคริปต์ หรือลิงก์";
                               uk="Програма, скрипт або посилання" }
-        // TODO(l10n)
-        let programArgs = { (Localization.literal "Arguments (optional)") with zh="参数（可选）"; ja="引数 (省略可)"; ar="المعاملات (اختياري)"; ko="인수(선택 사항)" }
-        // TODO(l10n)
-        let runHidden = { (Localization.literal "Hide startup window") with zh="隐藏启动窗口"; ja="非表示で実行"; ar="تشغيل في الخلفية"; ko="숨겨서 실행" }
-        // TODO(l10n): translate the startup-window hint.
-        let runHiddenHelp = { (Localization.literal "Use this for background scripts to hide their console window. Leave it off for apps you want to see and interact with.") with
-                                zh="运行后台脚本时可开启，避免弹出命令行窗口。需要显示窗口并操作的应用请保持关闭。" }
-        // TODO(l10n)
-        // TODO(l10n)
-        let chooseApp = { (Localization.literal "Choose app") with zh="选择应用"; zhHant="選擇應用程式" }
-        let browseFile = { (Localization.literal "Browse file…") with zh="浏览文件…"; zhHant="瀏覽檔案…" }
-        let noInstalledApps = { (Localization.literal "No apps found. Use Browse file… to choose a file.") with zh="没有找到应用，请使用「浏览文件…」选择文件。" }
-        // TODO(l10n)
-        let chooseProgram = { (Localization.literal "Choose a program") with zh="选择程序"; ja="プログラムを選択"; ar="اختر برنامجًا"; ko="프로그램 선택" }
-        // TODO(l10n)
-        let executableFiles = { (Localization.literal "Programs (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|All files (*.*)|*.*") with zh="程序 (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|所有文件 (*.*)|*.*"; ja="プログラム (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|すべてのファイル (*.*)|*.*"; ar="البرامج (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|كل الملفات (*.*)|*.*"; ko="프로그램 (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|모든 파일 (*.*)|*.*" }
+        let programArgs = { en="Arguments (optional)"; zh="参数（可选）"; ja="引数 (省略可)"; ar="المعاملات (اختياري)"; ko="인수(선택 사항)"; zhHant="引數（可選）";
+                            es="Argumentos (opcionales)"; fr="Arguments (facultatifs)"; de="Argumente (optional)"; pt="Argumentos (opcionais)";
+                            it="Argumenti (opzionali)"; ru="Аргументы (необязательные)"; hi="तर्क (वैकल्पिक)"; id="Argumen (opsional)";
+                            vi="Nguyên lý (tự chọn)"; tr="Argütler (özel)"; pl="Argumenty (opcjonalne)"; nl="Argumenten (optioneel)";
+                            th="ปฏิทิน (เป็นทางเลือก)"; uk="Аргументи (подібна)" }
+        let runHidden = { en="Hide startup window"; zh="隐藏启动窗口"; ja="非表示で実行"; ar="تشغيل في الخلفية"; ko="숨겨서 실행"; zhHant="隱藏啟動視窗";
+                          es="Escondir la ventana al arrancar"; fr="cacher la fenêtre au démarrage"; de="Verbergen Sie das Fenster beim Starten";
+                          pt="Esconda a janela no arranque"; it="Nascondere la finestra all' avvio"; ru="Скрыть окно при запуске";
+                          hi="स्टार्टअप पर विंडो छिपाएं"; id="Sembunyikan jendela saat startup"; vi="Cụm cửa sổ khi khởi động";
+                          tr="Başlatma penceresini gizle"; pl="Ukryj okno przy uruchomieniu"; nl="Verberg het venster bij opstart";
+                          th="ลอบหน้าต่างตอนเริ่มต้น"; uk="Сховати вікно при запуску" }
+        let runHiddenHelp = { en="Use this for background scripts to hide their console window. Leave it off for apps you want to see and interact with.";
+                              zh="运行后台脚本时可开启，避免弹出命令行窗口。需要显示窗口并操作的应用请保持关闭。"; zhHant="執行後臺指令碼時可開啟，避免彈出命令列視窗。需要顯示視窗並操作的應用請保持關閉。";
+                              es="Esconda la ventana de la consola para guiones que se ejecutan en segundo plano. Deja esta opción desactivada para aplicaciones interactivas.";
+                              fr="Cachez la fenêtre de la console pour les scripts exécutés en arrière-plan. Laissez cette option désactivée pour les applications interactives.";
+                              de="Verbergen Sie das Konsolenfenster für Skripte, die im Hintergrund ausgeführt werden. Lassen Sie diese Option für interaktive Anwendungen deaktiviert.";
+                              pt="Esconda a janela do console para scripts rodando em segundo plano. Deixar esta opção desativada para aplicações interativas.";
+                              it="Nascondere la finestra della console per gli script in esecuzione in background. Lascia disattivata questa opzione per applicazioni interattive.";
+                              ru="Скрыть окно консоли для сценариев, работающих в фоне. Оставьте эту опцию отключенной для интерактивных приложений.";
+                              hi="पृष्ठभूमि में चल रही स्क्रिप्ट के लिए कंसोल विंडो छिपाएं। इंटरैक्टिव अनुप्रयोगों के लिए इस विकल्प को अक्षम छोड़ दें।";
+                              id="Sembunyikan jendela konsol untuk skrip yang berjalan di latar belakang. Hapus opsi ini untuk aplikasi interaktif.";
+                              vi="ẩn cửa sổ máy điều khiển cho các kịch bản chạy trong nền. Để tùy chọn này vô hiệu hóa cho các ứng dụng tương tác.";
+                              tr="Arka planda çalışan senaryolar için konsol penceresini gizleyin. Bu seçeneği etkileşimli uygulamalar için devre dışı bırakın.";
+                              pl="Ukryj okno konsoli dla skryptów biegających w tle. Zostaw tę opcję wyłączoną dla aplikacji interaktywnych.";
+                              nl="Verberg het consolevenster voor scripts die in de achtergrond worden uitgevoerd. Laat deze optie voor interactieve toepassingen uitgeschakeld.";
+                              th="ซ่อนหน้าต่างของคอนโซลให้เห็นสกripts ที่ทํางานในพื้นฐาน ปล่อยให้เลือกนี้ปิดสําหรับการใช้งานปฏิสัมพันธ์";
+                              uk="Сховати вікно консолі для сценаріїв, що працюють на задньому плані. Опустити цю опцію для інтерактивних додатків.";
+                              ja="バックグラウンドでスクリプトが実行されるためにコンソールウィンドウを隠す. インタラクティブなアプリケーションではこのオプションを無効にしておく.";
+                              ko="배경에서 실행되는 스크립트를 위해 콘솔 창을 숨기십시오. 대화형 애플리케이션에서 이 옵션을 비활성화하십시오.";
+                              ar="إخفاء نافذة الكونسول من أجل النصوص التي تعمل في الخلفية. اترك هذا الخيار غير فعال للتطبيقات التفاعلية." }
+        let chooseApp = { en="Choose app"; zh="选择应用"; zhHant="選擇應用程式"; es="Seleccionar la aplicación"; fr="Sélectionner l'application";
+                          de="Auswahl der Anwendung"; pt="Selecionar aplicação"; it="Selezione di applicazione"; ru="Выберите приложение";
+                          hi="आवेदन का चयन करें"; id="Pilih aplikasi"; vi="Chọn ứng dụng"; tr="Uygulama seç"; pl="Wybierz aplikację";
+                          nl="Selecteer de toepassing"; th="เลือกการใช้งาน"; uk="Виберіть додаток"; ja="アプリケーションを選択する"; ko="응용 프로그램을 선택";
+                          ar="اختر التطبيق" }
+        let browseFile = { en="Browse file…"; zh="浏览文件…"; zhHant="瀏覽檔案…"; es="Buscar archivos…"; fr="Parcourir les fichiers…";
+                           de="Durchsuchen von Dateien…"; pt="Explorar arquivos…"; it="Navigare i file…"; ru="Просматривать файлы…";
+                           hi="फ़ाइलें ब्राउज़ करें…"; id="Menelusuri file…"; vi="Xem các tệp…"; tr="Dosyaları tar…"; pl="Przeglądanie plików…";
+                           nl="Browse bestanden…"; th="ส่องไฟล์…"; uk="Переглядіть файли…"; ja="ファイルを閲覧する…"; ko="파일 탐색…"; ar="متصفح الملفات…" }
+        let noInstalledApps = { en="No apps found. Use Browse file… to choose a file."; zh="没有找到应用，请使用「浏览文件…」选择文件。"; zhHant="沒有找到應用，請使用「瀏覽檔案…」選擇檔案。";
+                                es="No encontramos ninguna solicitud. Seleccione un archivo manualmente.";
+                                fr="Aucune demande n'a été trouvée. Sélectionnez manuellement un fichier.";
+                                de="Keine Bewerbung gefunden. Wählen Sie eine Datei manuell aus.";
+                                pt="Nenhum pedido encontrado. Selecione um arquivo manualmente.";
+                                it="Nessuna domanda trovata. Selezionare manualmente un file."; ru="Никаких заявок не найдено. Выберите файл вручную.";
+                                hi="कोई आवेदन नहीं मिला। फ़ाइल को मैन्युअल रूप से चुनें।"; id="Tidak ada aplikasi ditemukan. Pilih file secara manual.";
+                                vi="Không tìm thấy ứng dụng nào. Chọn một tệp bằng tay."; tr="Başvuru bulunamadı. Bir dosyayı elle seçin.";
+                                pl="Nie znaleziono wniosków. Wybierz plik ręcznie."; nl="Geen aanvragen gevonden. Selecteer een bestand handmatig.";
+                                th="ไม่มีใบสมัครพบ เลือกไฟล์ด้วยมือ"; uk="Не знайдено заявки. Виберіть файл вручну."; ja="申請は見つかりませんでした 手動でファイルを選択します.";
+                                ko="신청은 발견되지 않았습니다. 파일을 수동으로 선택하세요."; ar="لا توجد طلبات اختر ملف يدوياً." }
+        let chooseProgram = { en="Choose a program"; zh="选择程序"; ja="プログラムを選択"; ar="اختر برنامجًا"; ko="프로그램 선택"; zhHant="選擇程式"; es="Elige un programa";
+                              fr="Choisissez un programme"; de="Wählen Sie ein Programm"; pt="Escolha um programa"; it="Scegli un programma";
+                              ru="Выберите программу"; hi="कार्यक्रम चुनें"; id="Pilih program"; vi="Chọn chương trình"; tr="Bir program seçin";
+                              pl="Wybierz program"; nl="Kies een programma"; th="เลือกโปรแกรม"; uk="Виберіть програму" }
+        let executableFiles = { en="Programs (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|All files (*.*)|*.*";
+                                zh="程序 (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|所有文件 (*.*)|*.*";
+                                ja="プログラム (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|すべてのファイル (*.*)|*.*";
+                                ar="البرامج (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|كل الملفات (*.*)|*.*";
+                                ko="프로그램 (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|모든 파일 (*.*)|*.*";
+                                zhHant="程式 (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|所有檔案 (*.*)|*.*";
+                                es="Programas (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|Todos los archivos (*.*)|*.*";
+                                fr="Programmes (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|Tous les fichiers (*.*)|*.*";
+                                de="Programme (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|Alle Dateien (*.*)|*.*";
+                                pt="Programas (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|Todos os arquivos (*.*)|*.*";
+                                it="Programmi (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|Tutti i file (*.*)|*.*";
+                                ru="Программы (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|Все файлы (*.*)|*.*";
+                                hi="प्रोग्राम (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|सभी फ़ाइलें (*.*)|*.*";
+                                id="Program (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|Semua file (*.*)|*.*";
+                                vi="Chương trình (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|Tất cả tệp (*.*)|*.*";
+                                tr="Programlar (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|Tüm dosyalar (*.*)|*.*";
+                                pl="Programy (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|Wszystkie pliki (*.*)|*.*";
+                                nl="Programma’s (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|Alle bestanden (*.*)|*.*";
+                                th="โปรแกรม (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|ไฟล์ทั้งหมด (*.*)|*.*";
+                                uk="Програми (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|Усі файли (*.*)|*.*" }
         let name = { en="Name (optional)"; zh="名称（可选）"; zhHant="名稱（可選）";
                      es="Nombre (opcional)";
                      fr="Nom (facultatif)";
@@ -11940,46 +14614,125 @@ module Strings =
                          th="คลิกที่กล่องปุ่มลัดแล้วกดปุ่มที่ต้องการส่ง";
                          uk="Натисніть поле сполучення клавіш і натисніть потрібні клавіші.";
                          ja="ショートカット欄をクリックして、送るキーを押してください。"; ar="انقر مربع الاختصار واضغط المفاتيح المطلوب إرسالها."; ko="단축키 상자를 클릭하고 보낼 키를 누르세요." }
-        // TODO(l10n)
-        let needTarget = { (Localization.literal "Enter a program path, script or command to run.") with zh="请输入要运行的程序路径、脚本或命令。"; ja="実行するプログラムのパス、スクリプト、またはコマンドを入力してください。"; ar="أدخل مسار برنامج أو سكربت أو أمر لتشغيله."; ko="실행할 프로그램 경로, 스크립트 또는 명령을 입력하세요." }
+        let needTarget = { en="Enter a program path, script or command to run."; zh="请输入要运行的程序路径、脚本或命令。"; ja="実行するプログラムのパス、スクリプト、またはコマンドを入力してください。";
+                           ar="أدخل مسار برنامج أو سكربت أو أمر لتشغيله."; ko="실행할 프로그램 경로, 스크립트 또는 명령을 입력하세요."; zhHant="請輸入要執行的程式路徑、指令碼或命令。";
+                           es="Ingrese una ruta de programa, guión o comando para ejecutar.";
+                           fr="Entrez un chemin de programme, un script ou une commande à exécuter.";
+                           de="Geben Sie einen Programmweg, ein Skript oder einen Befehl ein.";
+                           pt="Digite um caminho de programa, script ou comando para executar.";
+                           it="Inserire un percorso di programma, script o comando da eseguire.";
+                           ru="Введите путь программы, сценарий или команду для запуска.";
+                           hi="चलाने के लिए प्रोग्राम पथ, स्क्रिप्ट या कमांड दर्ज करें।";
+                           id="Masukkan jalur program, script atau perintah untuk dijalankan.";
+                           vi="Nhập một con đường chương trình, kịch bản hoặc lệnh để chạy.";
+                           tr="Çalıştırmak için bir program yolu, senaryo veya komut girin.";
+                           pl="Wprowadź ścieżkę programu, skrypt lub polecenie do uruchomienia.";
+                           nl="Voer een programmapad, script of commando in om te draaien."; th="กรอกเส้นทางโปรแกรม สกริปต์ หรือคําสั่งให้ทํางาน";
+                           uk="Введіть шлях програми, сценарій або команду для запуску." }
         // Edge scroll & screen corners.
-        // TODO(l10n)
-        let edgeTop = { (Localization.literal "Top edge") with zh="屏幕上边缘"; ja="画面の上端"; ar="الحافة العلوية"; ko="위쪽 가장자리" }
-        // TODO(l10n)
-        let edgeBottom = { (Localization.literal "Bottom edge") with zh="屏幕下边缘"; ja="画面の下端"; ar="الحافة السفلية"; ko="아래쪽 가장자리" }
-        // TODO(l10n)
-        let edgeLeft = { (Localization.literal "Left edge") with zh="屏幕左边缘"; ja="画面の左端"; ar="الحافة اليسرى"; ko="왼쪽 가장자리" }
-        // TODO(l10n)
-        let edgeRight = { (Localization.literal "Right edge") with zh="屏幕右边缘"; ja="画面の右端"; ar="الحافة اليمنى"; ko="오른쪽 가장자리" }
-        // TODO(l10n)
-        let scrollUp = { (Localization.literal "Scroll up") with zh="向上滚"; ja="上スクロール"; ar="تمرير لأعلى"; ko="위로 스크롤" }
-        // TODO(l10n)
-        let scrollDown = { (Localization.literal "Scroll down") with zh="向下滚"; ja="下スクロール"; ar="تمرير لأسفل"; ko="아래로 스크롤" }
-        // TODO(l10n)
-        let cornerTopLeft = { (Localization.literal "Top-left corner") with zh="左上角"; ja="左上隅"; ar="الزاوية العلوية اليسرى"; ko="왼쪽 위 모서리" }
-        // TODO(l10n)
-        let cornerTopRight = { (Localization.literal "Top-right corner") with zh="右上角"; ja="右上隅"; ar="الزاوية العلوية اليمنى"; ko="오른쪽 위 모서리" }
-        // TODO(l10n)
-        let cornerBottomLeft = { (Localization.literal "Bottom-left corner") with zh="左下角"; ja="左下隅"; ar="الزاوية السفلية اليسرى"; ko="왼쪽 아래 모서리" }
-        // TODO(l10n)
-        let cornerBottomRight = { (Localization.literal "Bottom-right corner") with zh="右下角"; ja="右下隅"; ar="الزاوية السفلية اليمنى"; ko="오른쪽 아래 모서리" }
-        // TODO(l10n)
-        let chooseAction = { (Localization.literal "Choose an action") with zh="请选择动作"; zhHant="請選擇動作"; ja="動作を選択"; ar="اختر إجراءً"; ko="동작 선택" }
-        // TODO(l10n)
-        let noAction = { (Localization.literal "None") with zh="无"; ja="なし"; ar="لا شيء"; ko="없음" }
-        // TODO(l10n)
-        let deleteBinding = { (Localization.literal "Delete binding") with zh="删除绑定" } // TODO(l10n)
-        let removeAction = { (Localization.literal "Remove action") with zh="移除动作"; ja="動作を削除"; ar="إزالة الإجراء"; ko="동작 제거" }
-        // TODO(l10n)
-        let customCommandsHeading = { (Localization.literal "Custom programs and commands") with zh="自定义程序与命令"; ja="カスタムプログラムとコマンド"; ar="برامج وأوامر مخصصة"; ko="사용자 지정 프로그램 및 명령" }
-        // TODO(l10n)
-        let customCommandsNote = { (Localization.literal "Launch apps, scripts or system tools with a shortcut, the command palette or a gesture.") with zh="通过快捷键、命令面板或鼠标手势直接启动常用程序、脚本或系统工具。"; ja="ショートカット、コマンドパレット、ジェスチャーからアプリやスクリプトを起動します。"; ar="شغّل التطبيقات أو السكربتات أو أدوات النظام عبر اختصار أو لوحة الأوامر أو إيماءة."; ko="단축키, 명령 팔레트 또는 제스처로 앱, 스크립트, 시스템 도구를 실행합니다." }
-        // TODO(l10n)
-        let addCustomCommand = { (Localization.literal "Add program or command") with zh="添加程序或命令"; ja="プログラムまたはコマンドを追加"; ar="إضافة برنامج أو أمر"; ko="프로그램 또는 명령 추가" }
-        // TODO(l10n)
-        let editCustomCommand = { (Localization.literal "Edit program or command") with zh="编辑程序或命令"; ja="プログラムまたはコマンドを編集"; ar="تعديل برنامج أو أمر"; ko="프로그램 또는 명령 편집" }
-        // TODO(l10n)
-        let customCommandsEmpty = { (Localization.literal "No custom programs or commands yet.") with zh="还没有自定义程序或命令。"; ja="カスタムプログラムやコマンドはまだありません。"; ar="لا توجد برامج أو أوامر مخصصة بعد."; ko="아직 사용자 지정 프로그램이나 명령이 없습니다." }
+        let edgeTop = { en="Top edge"; zh="屏幕上边缘"; ja="画面の上端"; ar="الحافة العلوية"; ko="위쪽 가장자리"; zhHant="螢幕上邊緣"; es="Borde superior";
+                        fr="Bord supérieur"; de="Oberer Rand"; pt="Borda superior"; it="Bordo superiore"; ru="Верхний край"; hi="ऊपरी किनारा";
+                        id="Tepi atas"; vi="Cạnh trên"; tr="Üst kenar"; pl="Górna krawędź"; nl="Bovenrand"; th="ขอบบน"; uk="Верхній край" }
+        let edgeBottom = { en="Bottom edge"; zh="屏幕下边缘"; ja="画面の下端"; ar="الحافة السفلية"; ko="아래쪽 가장자리"; zhHant="螢幕下邊緣"; es="Borde inferior";
+                           fr="Bord inférieur"; de="Unterer Rand"; pt="Borda inferior"; it="Bordo inferiore"; ru="Нижний край"; hi="निचला किनारा";
+                           id="Tepi bawah"; vi="Cạnh dưới"; tr="Alt kenar"; pl="Dolna krawędź"; nl="Onderrand"; th="ขอบล่าง"; uk="Нижній край" }
+        let edgeLeft = { en="Left edge"; zh="屏幕左边缘"; ja="画面の左端"; ar="الحافة اليسرى"; ko="왼쪽 가장자리"; zhHant="螢幕左邊緣"; es="Borde izquierdo";
+                         fr="Bord gauche"; de="Linker Rand"; pt="Borda esquerda"; it="Bordo sinistro"; ru="Левый край"; hi="बायाँ किनारा";
+                         id="Tepi kiri"; vi="Cạnh trái"; tr="Sol kenar"; pl="Lewa krawędź"; nl="Linkerrand"; th="ขอบซ้าย"; uk="Лівий край" }
+        let edgeRight = { en="Right edge"; zh="屏幕右边缘"; ja="画面の右端"; ar="الحافة اليمنى"; ko="오른쪽 가장자리"; zhHant="螢幕右邊緣"; es="Borde derecho";
+                          fr="Bord droit"; de="Rechter Rand"; pt="Borda direita"; it="Bordo destro"; ru="Правый край"; hi="दायाँ किनारा";
+                          id="Tepi kanan"; vi="Cạnh phải"; tr="Sağ kenar"; pl="Prawa krawędź"; nl="Rechterrand"; th="ขอบขวา"; uk="Правий край" }
+        let scrollUp = { en="Scroll up"; zh="向上滚"; ja="上スクロール"; ar="تمرير لأعلى"; ko="위로 스크롤"; zhHant="向上滾"; es="Desplazar hacia arriba";
+                         fr="Faire défiler vers le haut"; de="Nach oben scrollen"; pt="Rolar para cima"; it="Scorri verso l’alto";
+                         ru="Прокрутить вверх"; hi="ऊपर स्क्रॉल करें"; id="Gulir ke atas"; vi="Cuộn lên"; tr="Yukarı kaydır"; pl="Przewiń w górę";
+                         nl="Omhoog scrollen"; th="เลื่อนขึ้น"; uk="Прокрутити вгору" }
+        let scrollDown = { en="Scroll down"; zh="向下滚"; ja="下スクロール"; ar="تمرير لأسفل"; ko="아래로 스크롤"; zhHant="向下滾"; es="Desplazar hacia abajo";
+                           fr="Faire défiler vers le bas"; de="Nach unten scrollen"; pt="Rolar para baixo"; it="Scorri verso il basso";
+                           ru="Прокрутить вниз"; hi="नीचे स्क्रॉल करें"; id="Gulir ke bawah"; vi="Cuộn xuống"; tr="Aşağı kaydır"; pl="Przewiń w dół";
+                           nl="Omlaag scrollen"; th="เลื่อนลง"; uk="Прокрутити вниз" }
+        let cornerTopLeft = { en="Top-left corner"; zh="左上角"; ja="左上隅"; ar="الزاوية العلوية اليسرى"; ko="왼쪽 위 모서리"; zhHant="左上角";
+                              es="En la esquina superior izquierda"; fr="Corne supérieure gauche"; de="Linke oberste Ecke";
+                              pt="Corredor superior esquerdo"; it="Corno superiore sinistro"; ru="В верхнем левом углу"; hi="ऊपरी बाएं कोने";
+                              id="Sudut kiri atas"; vi="góc bên trên bên trái"; tr="Sol üst köşede"; pl="Górny lewy róg"; nl="Boven linker hoek";
+                              th="มุมบนซ้าย"; uk="Верхній лівий кут" }
+        let cornerTopRight = { en="Top-right corner"; zh="右上角"; ja="右上隅"; ar="الزاوية العلوية اليمنى"; ko="오른쪽 위 모서리"; zhHant="右上角";
+                               es="En la esquina superior derecha"; fr="En haut à droite"; de="Oberrechtswinkel"; pt="Cortiça superior direita";
+                               it="Corno in alto a destra"; ru="Верхний правый угол"; hi="ऊपरी दाएं कोने"; id="Sudut kanan atas"; vi="góc trên bên phải";
+                               tr="Sağ üst köşede"; pl="Górny prawy róg"; nl="Boven rechts hoek"; th="มุมขวาด้านบน"; uk="Верхний десний кут" }
+        let cornerBottomLeft = { en="Bottom-left corner"; zh="左下角"; ja="左下隅"; ar="الزاوية السفلية اليسرى"; ko="왼쪽 아래 모서리"; zhHant="左下角";
+                                 es="Esquina inferior izquierda"; fr="Corne inférieure gauche"; de="Linke Unterseite"; pt="Corredor inferior esquerdo";
+                                 it="Corno inferiore sinistro"; ru="Нижний левый угол"; hi="नीचे बाएं कोने"; id="Sudut kiri bawah"; vi="góc dưới bên trái";
+                                 tr="Sol alt köşede"; pl="W dolnym lewym rogu"; nl="Boven linkerhoek"; th="มุมด้านซ้ายด้านล่าง"; uk="Ніжний лівий кут" }
+        let cornerBottomRight = { en="Bottom-right corner"; zh="右下角"; ja="右下隅"; ar="الزاوية السفلية اليمنى"; ko="오른쪽 아래 모서리"; zhHant="右下角";
+                                  es="En la esquina inferior derecha"; fr="Corne inférieure droite"; de="Unteren rechten Ecke"; pt="Esquina inferior-direita";
+                                  it="Corno inferiore a destra"; ru="Нижний правый угол"; hi="नीचे दाएं कोने"; id="Sudut kanan bawah"; vi="góc dưới bên phải";
+                                  tr="Alt sağ köşede"; pl="W prawym dolnym rogu"; nl="Bottom-rechts hoek"; th="มุมขวาด้านล่าง"; uk="Ніжній десний кут" }
+        let chooseAction = { en="Choose an action"; zh="请选择动作"; zhHant="請選擇動作"; ja="動作を選択"; ar="اختر إجراءً"; ko="동작 선택"; es="Elige una acción";
+                             fr="Choisissez une action"; de="Wählen Sie eine Aktion"; pt="Escolha uma ação"; it="Scegli un'azione";
+                             ru="Выберите действие"; hi="एक क्रिया चुनें"; id="Pilih tindakan"; vi="Chọn hành động"; tr="Bir eylem seçin";
+                             pl="Wybierz działanie"; nl="Kies een actie"; th="เลือกกิจกรรม"; uk="Виберіть дії" }
+        let noAction = { en="None"; zh="无"; ja="なし"; ar="لا شيء"; ko="없음"; zhHant="無"; es="Ninguna"; fr="Aucune"; de="Keine"; pt="Nenhuma";
+                         it="Nessuna"; ru="Нет"; hi="कोई नहीं"; id="Tidak ada"; vi="Không có"; tr="Yok"; pl="Brak"; nl="Geen"; th="ไม่มี";
+                         uk="Немає" }
+        let deleteBinding = { en="Delete binding"; zh="删除绑定"; zhHant="刪除繫結"; es="Eliminar asignación"; fr="Supprimer l’affectation";
+                              de="Zuordnung löschen"; pt="Excluir associação"; it="Elimina associazione"; ru="Удалить привязку"; hi="असाइनमेंट हटाएँ";
+                              id="Hapus penetapan"; vi="Xóa liên kết"; tr="Atamayı sil"; pl="Usuń przypisanie"; nl="Toewijzing verwijderen";
+                              th="ลบการกำหนด"; uk="Видалити прив’язку"; ja="割り当てを削除"; ko="할당 삭제"; ar="حذف التعيين" }
+        let removeAction = { en="Remove action"; zh="移除动作"; ja="動作を削除"; ar="إزالة الإجراء"; ko="동작 제거"; zhHant="移除動作"; es="Eliminar la acción";
+                             fr="Supprimer l'action"; de="Entfernen Sie die Aktion"; pt="Remover a ação"; it="Rimuovere l' azione";
+                             ru="Удалить действие"; hi="कार्रवाई को हटा दें"; id="Hapus tindakan"; vi="Tháo hành động"; tr="Etkinliği kaldır";
+                             pl="Wyeliminowanie działania"; nl="Verwijder actie"; th="ยกเลิกการกระทํา"; uk="Зніміть дії" }
+        let customCommandsHeading = { en="Custom programs and commands"; zh="自定义程序与命令"; ja="カスタムプログラムとコマンド"; ar="برامج وأوامر مخصصة"; ko="사용자 지정 프로그램 및 명령";
+                                      zhHant="自定義程式與命令"; es="Aplicaciones y comandos personalizados"; fr="Applications et commandes personnalisées";
+                                      de="Spezifische Anwendungen und Befehle"; pt="Aplicações e comandos personalizados";
+                                      it="Applicazioni e comandi personalizzati"; ru="Настроенные приложения и команды"; hi="कस्टम अनुप्रयोग और कमांड";
+                                      id="Aplikasi dan perintah khusus"; vi="Các ứng dụng và lệnh tùy chỉnh"; tr="Özel uygulamalar ve komutlar";
+                                      pl="Usługowe aplikacje i polecenia"; nl="Op maat gemaakte toepassingen en opdrachten"; th="การใช้งานและคําสั่งที่เหมาะสม";
+                                      uk="Зазвичайні додатки та команди" }
+        let customCommandsNote = { en="Launch apps, scripts or system tools with a shortcut, the command palette or a gesture.";
+                                   zh="通过快捷键、命令面板或鼠标手势直接启动常用程序、脚本或系统工具。"; ja="ショートカット、コマンドパレット、ジェスチャーからアプリやスクリプトを起動します。";
+                                   ar="شغّل التطبيقات أو السكربتات أو أدوات النظام عبر اختصار أو لوحة الأوامر أو إيماءة.";
+                                   ko="단축키, 명령 팔레트 또는 제스처로 앱, 스크립트, 시스템 도구를 실행합니다."; zhHant="透過快捷鍵、命令面板或滑鼠手勢直接啟動常用程式、指令碼或系統工具。";
+                                   es="Ejecutar aplicaciones, scripts o herramientas de sistema utilizando un atajo de teclado, la paleta de comandos o un gesto.";
+                                   fr="Exécutez des applications, des scripts ou des outils système à l'aide d'un raccourci clavier, de la palette de commandes ou d'un geste.";
+                                   de="Führen Sie Anwendungen, Skripte oder Systemwerkzeuge mit einer Tastaturverknüpfung, der Befehlspalette oder einer Geste aus.";
+                                   pt="Execute aplicações, scripts ou ferramentas do sistema usando um atalho de teclado, a paleta de comandos ou um gesto.";
+                                   it="Eseguire applicazioni, script o strumenti di sistema utilizzando una scorciatoia della tastiera, la palette di comando o un gesto.";
+                                   ru="Используйте приложения, сценарии или системные инструменты с помощью клавиатуры, командной палты или жеста.";
+                                   hi="एक कीबोर्ड शॉर्टकट, कमांड पैलेट या एक इशारा का उपयोग करके एप्लिकेशन, स्क्रिप्ट या सिस्टम टूल चलाएं।";
+                                   id="Jalankan aplikasi, skrip atau alat sistem menggunakan keyboard shortcut, palet perintah atau gerakan.";
+                                   vi="Thực hiện các ứng dụng, kịch bản hoặc công cụ hệ thống bằng cách sử dụng đường tắt bàn phím, bảng lệnh hoặc cử chỉ.";
+                                   tr="Bir klavye kısayolu, komut paleti veya bir hareket kullanarak uygulamaları, senaryoları veya sistem araçlarını çalıştırın.";
+                                   pl="Uruchomić aplikacje, skrypty lub narzędzia systemowe za pomocą skrótów klawiatury, palety poleceń lub gestów.";
+                                   nl="Voer applicaties, scripts of systeemgereedschappen uit met behulp van een toetsenbordshortcut, het commando-palet of een gebaar.";
+                                   th="วิ่งแอพลิเคชั่น, สกริปต์หรือเครื่องมือระบบ โดยใช้สั้นตอนคีย์บอร์ด, แผนบัญชาการหรือการแสดงออก";
+                                   uk="Виконайте додатки, скрипти або системні інструменти за допомогою клавіатури, палітки команд або жести." }
+        let addCustomCommand = { en="Add program or command"; zh="添加程序或命令"; ja="プログラムまたはコマンドを追加"; ar="إضافة برنامج أو أمر"; ko="프로그램 또는 명령 추가";
+                                 zhHant="新增程式或命令"; es="Añadir un programa o un comando"; fr="Ajoutez un programme ou une commande";
+                                 de="Fügen Sie ein Programm oder einen Befehl hinzu"; pt="Adicionar um programa ou comando";
+                                 it="Aggiungere un programma o un comando"; ru="Добавить программу или команду"; hi="प्रोग्राम या कमांड जोड़ें";
+                                 id="Tambahkan program atau perintah"; vi="Thêm chương trình hoặc lệnh"; tr="Bir program veya komut ekle";
+                                 pl="Dodaj program lub polecenie"; nl="Voeg een programma of commando toe"; th="เพิ่มโปรแกรมหรือคําสั่ง";
+                                 uk="Додайте програму або команду" }
+        let editCustomCommand = { en="Edit program or command"; zh="编辑程序或命令"; ja="プログラムまたはコマンドを編集"; ar="تعديل برنامج أو أمر"; ko="프로그램 또는 명령 편집";
+                                  zhHant="編輯程式或命令"; es="Editar un programa o un comando"; fr="Modifier un programme ou une commande";
+                                  de="Bearbeiten Sie ein Programm oder einen Befehl"; pt="Editar um programa ou comando";
+                                  it="Editare un programma o un comando"; ru="Изменить программу или команду"; hi="किसी प्रोग्राम या कमांड को संपादित करें";
+                                  id="Mengedit program atau perintah"; vi="chỉnh sửa chương trình hoặc lệnh"; tr="Bir programı veya komutu düzenle";
+                                  pl="Edytowanie programu lub polecenia"; nl="Bewerk een programma of commando"; th="ปรับโปรแกรมหรือคําสั่ง";
+                                  uk="Редагуйте програму або команду" }
+        let customCommandsEmpty = { en="No custom programs or commands yet."; zh="还没有自定义程序或命令。"; ja="カスタムプログラムやコマンドはまだありません。";
+                                    ar="لا توجد برامج أو أوامر مخصصة بعد."; ko="아직 사용자 지정 프로그램이나 명령이 없습니다."; zhHant="還沒有自定義程式或命令。";
+                                    es="No se han añadido aplicaciones o comandos personalizados.";
+                                    fr="Aucune application ou commande personnalisée n'a été ajoutée.";
+                                    de="Keine benutzerdefinierten Anwendungen oder Befehle wurden hinzugefügt.";
+                                    pt="Não foram adicionadas aplicações ou comandos personalizados.";
+                                    it="Non sono state aggiunte applicazioni o comandi personalizzati.";
+                                    ru="Никаких пользовательских приложений или команд не было добавлено.";
+                                    hi="कोई कस्टम एप्लिकेशन या कमांड नहीं जोड़ा गया है।"; id="Tidak ada aplikasi atau perintah khusus yang ditambahkan.";
+                                    vi="Không có ứng dụng hoặc lệnh tùy chỉnh được thêm vào."; tr="Özel uygulamalar veya komutlar eklenmedi.";
+                                    pl="Nie dodano żadnych aplikacji lub poleceń."; nl="Er zijn geen aangepaste toepassingen of commando's toegevoegd.";
+                                    th="ไม่มีแอพลิเคชันหรือคําสั่งที่ได้รับการเพิ่มขึ้น"; uk="Ніяких замовлених додатків або команд не було додано." }
 
     module AppRules =
         let addApplication ={ en="Add application"; zh="添加应用"; zhHant="新增應用程式";
@@ -12186,27 +14939,26 @@ module Strings =
                                       th=sprintf "กลุ่มที่สร้างด้วยตนเอง (%d)" count;
                                       uk=sprintf "Групи, створені вручну (%d)" count;
                                       ja=sprintf "手動グループ（%d）" count; ar=sprintf "مجموعات يدوية (%d)" count; ko=sprintf "수동 그룹(%d)" count }
-        // TODO(l10n) Mention priority on restart in the remaining languages.
         let handMadeHelp = { en="Create a group with New group or by dragging tabs together. On restart, WindowTabs restores these groups for still-open windows before applying grouping rules or automatic grouping. Ungroup forgets the group and separates its open windows."
                              zh="通过“新建组”或拖动标签合并窗口。重启时，WindowTabs 会优先恢复仍打开窗口的手动分组，再应用分组规则和自动分组。“解除分组”会清除该组记录并拆开组内窗口。"
                              zhHant="透過「新增群組」或拖曳分頁將視窗合併。重新啟動時，WindowTabs 會優先還原仍開啟視窗的手動群組，再套用分組規則和自動分組。選擇「解散群組」會移除群組記錄，並將目前開啟的視窗分開。";
-                             es="Son los grupos creados con «Nuevo grupo» o al arrastrar pestañas para juntarlas. WindowTabs los restaura al reiniciarse si sus ventanas siguen abiertas. «Desagrupar» elimina el grupo y separa sus ventanas abiertas.";
-                             fr="Ces groupes ont été créés avec « Nouveau groupe » ou en faisant glisser des onglets les uns sur les autres. WindowTabs les restaure au redémarrage si leurs fenêtres sont encore ouvertes. « Dissocier » supprime le groupe et sépare ses fenêtres ouvertes.";
-                             de="Diese Gruppen wurden mit „Neue Gruppe“ oder durch Zusammenziehen von Tabs erstellt. WindowTabs stellt sie beim Neustart wieder her, wenn ihre Fenster noch geöffnet sind. „Gruppierung aufheben“ entfernt die Gruppe und trennt ihre geöffneten Fenster.";
-                             pt="Estes grupos foram criados com “Novo grupo” ou ao arrastar abas para reuni-las. O WindowTabs os restaura ao reiniciar se as janelas continuarem abertas. “Desagrupar” remove o grupo e separa suas janelas abertas.";
-                             it="Questi gruppi sono stati creati con «Nuovo gruppo» o trascinando le schede una sull’altra. WindowTabs li ripristina al riavvio se le loro finestre sono ancora aperte. «Separa il gruppo» elimina il gruppo e ne separa le finestre aperte.";
-                             ru="Здесь показаны группы, созданные командой «Новая группа» или перетаскиванием вкладок друг к другу. При перезапуске WindowTabs эти группы восстанавливаются, если их окна ещё открыты. Команда «Разгруппировать» удаляет группу и разделяет её открытые окна.";
-                             hi="नया समूह चुनकर या टैब को साथ खींचकर बनाए गए समूह यहाँ दिखते हैं। अगर उनकी विंडो खुली रहें, तो WindowTabs को फिर शुरू करने पर ये समूह बहाल हो जाते हैं। समूह हटाने पर उसकी जानकारी मिट जाती है और उसकी खुली विंडो अलग हो जाती हैं।";
-                             id="Grup ini dibuat melalui Grup baru atau dengan menyeret tab menjadi satu. Saat WindowTabs dimulai ulang, grup dipulihkan jika jendelanya masih terbuka. Memisahkan grup akan menghapus grup tersebut dan memisahkan jendela yang masih terbuka.";
-                             vi="Đây là các nhóm bạn đã tạo bằng lệnh tạo nhóm mới hoặc bằng cách kéo các thẻ lại với nhau. Khi WindowTabs khởi động lại, các nhóm này được khôi phục nếu cửa sổ vẫn mở. Khi rã nhóm, WindowTabs xóa nhóm và tách các cửa sổ đang mở.";
-                             tr="Burada «Yeni grup» komutuyla veya sekmeleri bir araya sürükleyerek oluşturduğunuz gruplar görünür. WindowTabs yeniden başlatıldığında pencereleri hâlâ açıksa bu gruplar geri yüklenir. «Grubu çöz» komutu grubu kaldırır ve açık pencerelerini birbirinden ayırır.";
-                             pl="Tu znajdziesz grupy utworzone poleceniem „Nowa grupa” lub przez przeciąganie kart do siebie. Po ponownym uruchomieniu WindowTabs grupy są przywracane, jeśli ich okna nadal są otwarte. Polecenie „Rozgrupuj” usuwa grupę i rozdziela jej otwarte okna.";
-                             nl="Deze groepen zijn gemaakt met ‘Nieuwe groep’ of door tabbladen naar elkaar te slepen. WindowTabs herstelt ze bij het opnieuw starten als hun vensters nog open zijn. ‘Groepering opheffen’ verwijdert de groep en maakt de open vensters weer los.";
-                             th="กลุ่มที่สร้างด้วยคำสั่งสร้างกลุ่มใหม่หรือโดยการลากแท็บมารวมกัน เมื่อเริ่ม WindowTabs ใหม่ ระบบจะคืนค่ากลุ่มเหล่านี้หากหน้าต่างยังเปิดอยู่ การยกเลิกกลุ่มจะลบกลุ่มและแยกหน้าต่างที่ยังเปิดอยู่ออกจากกัน";
-                             uk="Тут показано групи, створені командою «Нова група» або перетягуванням вкладок одна до одної. Після перезапуску WindowTabs ці групи відновлюються, якщо їхні вікна ще відкриті. Команда «Розгрупувати» видаляє групу й розділяє її відкриті вікна.";
-                             ja="「新しいグループ」またはタブのドラッグで作成したグループです。ウィンドウが開いたままであれば、WindowTabs の再起動後に復元されます。「グループを解除」を選ぶと、グループの情報が削除され、開いているウィンドウは個別に戻ります。"
-                             ar="تظهر هنا المجموعات التي أنشأتها باستخدام «مجموعة جديدة» أو بسحب علامات التبويب بعضها إلى بعض. يستعيدها WindowTabs عند إعادة تشغيله إذا كانت نوافذها لا تزال مفتوحة. يزيل الأمر «إلغاء التجميع» المجموعة ويفصل نوافذها المفتوحة."
-                             ko="‘새 그룹’이나 탭 끌기로 만든 그룹입니다. 창이 열린 상태에서 WindowTabs를 다시 시작하면 복원됩니다. ‘그룹 해제’를 누르면 그룹이 삭제되고 열린 창이 분리됩니다." }
+                             es="Son los grupos creados con «Nuevo grupo» o al arrastrar pestañas para juntarlas. WindowTabs los restaura al reiniciarse si sus ventanas siguen abiertas. Las reglas de grupo y la agrupación automática se aplican después de que estos grupos se restablezcan. «Desagrupar» elimina el grupo y separa sus ventanas abiertas.";
+                             fr="Ces groupes ont été créés avec « Nouveau groupe » ou en faisant glisser des onglets les uns sur les autres. WindowTabs les restaure au redémarrage si leurs fenêtres sont encore ouvertes. Les règles de groupe et le regroupement automatique sont appliqués après la restauration de ces groupes. « Dissocier » supprime le groupe et sépare ses fenêtres ouvertes.";
+                             de="Diese Gruppen wurden mit „Neue Gruppe“ oder durch Zusammenziehen von Tabs erstellt. WindowTabs stellt sie beim Neustart wieder her, wenn ihre Fenster noch geöffnet sind. Nach der Wiederherstellung dieser Gruppen werden Gruppenregeln und automatische Gruppierung angewendet. „Gruppierung aufheben“ entfernt die Gruppe und trennt ihre geöffneten Fenster.";
+                             pt="Estes grupos foram criados com “Novo grupo” ou ao arrastar abas para reuni-las. O WindowTabs os restaura ao reiniciar se as janelas continuarem abertas. Após a restauração destes grupos, são aplicadas regras de grupo e agrupamento automático. “Desagrupar” remove o grupo e separa suas janelas abertas.";
+                             it="Questi gruppi sono stati creati con «Nuovo gruppo» o trascinando le schede una sull’altra. WindowTabs li ripristina al riavvio se le loro finestre sono ancora aperte. Le regole di gruppo e il raggruppamento automatico sono applicati dopo il ripristino di questi gruppi. «Separa il gruppo» elimina il gruppo e ne separa le finestre aperte.";
+                             ru="Здесь показаны группы, созданные командой «Новая группа» или перетаскиванием вкладок друг к другу. При перезапуске WindowTabs эти группы восстанавливаются, если их окна ещё открыты. После восстановления этих групп применяются правила групп и автоматическая группировка. Команда «Разгруппировать» удаляет группу и разделяет её открытые окна.";
+                             hi="नया समूह चुनकर या टैब को साथ खींचकर बनाए गए समूह यहाँ दिखते हैं। अगर उनकी विंडो खुली रहें, तो WindowTabs को फिर शुरू करने पर ये समूह बहाल हो जाते हैं।इन समूहों को बहाल करने के बाद समूह नियम और स्वचालित समूहीकरण लागू किए जाते हैं।समूह हटाने पर उसकी जानकारी मिट जाती है और उसकी खुली विंडो अलग हो जाती हैं।";
+                             id="Grup ini dibuat melalui Grup baru atau dengan menyeret tab menjadi satu. Saat WindowTabs dimulai ulang, grup dipulihkan jika jendelanya masih terbuka. Aturan kelompok dan pengelompokan otomatis diterapkan setelah kelompok-kelompok ini dipulihkan. Memisahkan grup akan menghapus grup tersebut dan memisahkan jendela yang masih terbuka.";
+                             vi="Đây là các nhóm bạn đã tạo bằng lệnh tạo nhóm mới hoặc bằng cách kéo các thẻ lại với nhau. Khi WindowTabs khởi động lại, các nhóm này được khôi phục nếu cửa sổ vẫn mở. Các quy tắc nhóm và nhóm tự động được áp dụng sau khi các nhóm này được khôi phục. Khi rã nhóm, WindowTabs xóa nhóm và tách các cửa sổ đang mở.";
+                             tr="Burada «Yeni grup» komutuyla veya sekmeleri bir araya sürükleyerek oluşturduğunuz gruplar görünür. WindowTabs yeniden başlatıldığında pencereleri hâlâ açıksa bu gruplar geri yüklenir. Grup kuralları ve otomatik gruplama bu grupların restore edilmesinden sonra uygulanır. «Grubu çöz» komutu grubu kaldırır ve açık pencerelerini birbirinden ayırır.";
+                             pl="Tu znajdziesz grupy utworzone poleceniem „Nowa grupa” lub przez przeciąganie kart do siebie. Po ponownym uruchomieniu WindowTabs grupy są przywracane, jeśli ich okna nadal są otwarte. Po przywróceniu tych grup stosuje się reguły grupy i automatyczne grupowanie. Polecenie „Rozgrupuj” usuwa grupę i rozdziela jej otwarte okna.";
+                             nl="Deze groepen zijn gemaakt met ‘Nieuwe groep’ of door tabbladen naar elkaar te slepen. WindowTabs herstelt ze bij het opnieuw starten als hun vensters nog open zijn. Na herstelling van deze groepen worden groeperingsregels en automatische groeperingen toegepast. ‘Groepering opheffen’ verwijdert de groep en maakt de open vensters weer los.";
+                             th="กลุ่มที่สร้างด้วยคำสั่งสร้างกลุ่มใหม่หรือโดยการลากแท็บมารวมกัน เมื่อเริ่ม WindowTabs ใหม่ ระบบจะคืนค่ากลุ่มเหล่านี้หากหน้าต่างยังเปิดอยู่ กติกากลุ่มและการแบ่งกลุ่มอัตโนมัติจะนําไปใช้หลังจากที่กลุ่มเหล่านี้ถูกฟื้นฟู การยกเลิกกลุ่มจะลบกลุ่มและแยกหน้าต่างที่ยังเปิดอยู่ออกจากกัน";
+                             uk="Тут показано групи, створені командою «Нова група» або перетягуванням вкладок одна до одної. Після перезапуску WindowTabs ці групи відновлюються, якщо їхні вікна ще відкриті. Після відновлення цих груп застосовуються правила груп та автоматичне групування. Команда «Розгрупувати» видаляє групу й розділяє її відкриті вікна.";
+                             ja="「新しいグループ」またはタブのドラッグで作成したグループです。ウィンドウが開いたままであれば、WindowTabs の再起動後に復元されます。グループ規則と自動グループ化は,これらのグループが回復した後で適用されます。「グループを解除」を選ぶと、グループの情報が削除され、開いているウィンドウは個別に戻ります。"
+                             ar="تظهر هنا المجموعات التي أنشأتها باستخدام «مجموعة جديدة» أو بسحب علامات التبويب بعضها إلى بعض. يستعيدها WindowTabs عند إعادة تشغيله إذا كانت نوافذها لا تزال مفتوحة. يتم تطبيق قواعد المجموعات والتجميع الآلي بعد استعادة هذه المجموعات. يزيل الأمر «إلغاء التجميع» المجموعة ويفصل نوافذها المفتوحة."
+                             ko="‘새 그룹’이나 탭 끌기로 만든 그룹입니다. 창이 열린 상태에서 WindowTabs를 다시 시작하면 복원됩니다. 그룹 규칙과 자동 그룹화는 이러한 그룹이 복원된 후에 적용됩니다. ‘그룹 해제’를 누르면 그룹이 삭제되고 열린 창이 분리됩니다." }
         let application = { en="Application"; zh="应用"; zhHant="應用程式";
                             es="Aplicación";
                             fr="Application";
@@ -12272,7 +15024,15 @@ module Strings =
                                 th="ลบออกจากกลุ่ม";
                                 uk="Видалити з групи";
                                 ja="グループから外す"; ar="إزالة من المجموعة"; ko="그룹에서 제거" }
-        let multiPickHint = { Localization.literal "Ctrl+click to select multiple apps" with zh="按住 Ctrl 点击可多选应用"; zhHant="按住 Ctrl 點擊可多選應用" } // TODO(l10n)
+        let multiPickHint = { en="Ctrl+click to select multiple apps"; zh="按住 Ctrl 点击可多选应用"; zhHant="按住 Ctrl 點擊可多選應用";
+                              es="Seleccione varias aplicaciones (Ctrl + Haga clic)"; fr="Sélectionnez plusieurs applications (Ctrl + Cliquez sur)";
+                              de="Wählen Sie mehrere Anwendungen aus (Ctrl + Klicken Sie)"; pt="Selecionar várias aplicações (Ctrl + Clique em)";
+                              it="Selezionare più applicazioni (Ctrl + Fare clic)"; ru="Выберите несколько приложений (Ctrl + Нажмите)";
+                              hi="कई अनुप्रयोगों का चयन करें (Ctrl + क्लिक करें)"; id="Pilih beberapa aplikasi (Ctrl + Klik)";
+                              vi="Chọn nhiều ứng dụng (Ctrl + Nhấp vào)"; tr="Çoklu uygulamaları seç (Ctrl + Tıklayın)";
+                              pl="Wybierz wiele aplikacji (Ctrl + Kliknij)"; nl="Selecteer meerdere toepassingen (Ctrl + Klik op)";
+                              th="เลือกหลายแอพลิเคชั่น (Ctrl + คลิก)"; uk="Виберіть кілька додатків (Ctrl + Націсніть)";
+                              ja="複数のアプリケーションを選択する (Ctrl + クリックする)"; ko="여러 응용 프로그램을 선택 (Ctrl + 클릭)"; ar="اختر العديد من التطبيقات (Ctrl + انقر)" }
         let browseApplication = { en="Browse…"; zh="浏览…"; zhHant="瀏覽…";
                                   es="Examinar…";
                                   fr="Parcourir…";
@@ -12890,12 +15650,70 @@ module Strings =
                                    ja="スキャンに失敗しました: " + details; ar="فشل الفحص: " + details; ko="스캔 실패: " + details }
 
     module Workspaces =
-        let attachmentFailed = { Localization.literal "Could not confirm the window's group after restoring." with zh="恢复后无法确认窗口是否已归入目标组。" } // TODO(l10n)
-        let independentWindows = { Localization.literal "Ungrouped windows" with zh="独立窗口"; zhHant="獨立視窗" } // TODO(l10n)
-        let launchMissing = { Localization.literal "Auto-launch missing apps" with zh="自动启动缺失的应用" } // TODO(l10n)
-        let launchMissingDescription = { Localization.literal "When restoring a workspace or group, start apps for missing windows and retry." with zh="手动恢复工作区或组时，自动启动缺少窗口的应用并重试。" } // TODO(l10n)
-        let includeIndependent = { Localization.literal "Include ungrouped" with zh="包含独立窗口"; zhHant="包含獨立視窗" } // TODO(l10n)
-        let independentDescription = { Localization.literal "Save the positions of windows outside tab groups." with zh="保存未加入分组的窗口位置。"; zhHant="儲存未加入群組的視窗位置。" } // TODO(l10n)
+        let attachmentFailed = { en="Could not confirm the window's group after restoring."; zh="恢复后无法确认窗口是否已归入目标组。"; zhHant="還原後無法確認視窗是否已歸入目標群組。";
+                                 es="No se puede verificar el grupo de la ventana restaurada.";
+                                 fr="Impossible de vérifier le groupe de la fenêtre restaurée.";
+                                 de="Die Gruppe des wiederhergestellten Fensters kann nicht überprüft werden.";
+                                 pt="Não consegui verificar o grupo da janela restaurada.";
+                                 it="Non è possibile verificare il gruppo della finestra restaurata.";
+                                 ru="Не удалось проверить группу восстановленного окна."; hi="बहाल विंडो का समूह सत्यापित करने में असमर्थ।";
+                                 id="Tidak dapat memverifikasi grup jendela yang dipulihkan."; vi="Không thể xác minh nhóm cửa sổ được khôi phục.";
+                                 tr="Restore edilen pencere grubunu doğrulayamadım."; pl="Nie udało się zweryfikować grupy odbudowanego okna.";
+                                 nl="Niet in staat om de groep van het herstelde raam te verifiëren."; th="ไม่สามารถตรวจสอบกลุ่มของหน้าต่างที่กลับมา";
+                                 uk="Не вдалося перевірити групу відновленого вікна."; ja="復元されたウィンドウのグループを確認できませんでした."; ko="복원된 창의 그룹을 확인할 수 없습니다.";
+                                 ar="لا يمكن التحقق من مجموعة النافذة التي تم استعادتها." }
+        let independentWindows = { en="Ungrouped windows"; zh="独立窗口"; zhHant="獨立視窗"; es="Ventanas sin agrupar"; fr="Fenêtres non groupées";
+                                   de="Nicht gruppierte Fenster"; pt="Janelas não agrupadas"; it="Finestre non raggruppate"; ru="Несгруппированные окна";
+                                   hi="बिना समूह की विंडो"; id="Jendela tanpa grup"; vi="Cửa sổ chưa nhóm"; tr="Gruplanmamış pencereler";
+                                   pl="Niezgrupowane okna"; nl="Niet-gegroepeerde vensters"; th="หน้าต่างที่ไม่ได้จัดกลุ่ม"; uk="Незгруповані вікна";
+                                   ja="グループ化されていないウィンドウ"; ko="그룹에 속하지 않은 창"; ar="النوافذ غير المجمّعة" }
+        let launchMissing = { en="Auto-launch missing apps"; zh="自动启动缺失的应用"; zhHant="自動啟動缺失的應用";
+                              es="Iniciar automáticamente las aplicaciones que faltan"; fr="Lancer automatiquement les applications manquantes";
+                              de="Fehlende Apps automatisch starten"; pt="Iniciar automaticamente os aplicativos ausentes";
+                              it="Avvia automaticamente le app mancanti"; ru="Автоматически запускать недостающие приложения";
+                              hi="बंद ऐप अपने आप शुरू करें"; id="Jalankan otomatis aplikasi yang belum dibuka"; vi="Tự mở ứng dụng còn thiếu";
+                              tr="Eksik uygulamaları otomatik başlat"; pl="Uruchamiaj brakujące aplikacje automatycznie";
+                              nl="Ontbrekende apps automatisch starten"; th="เปิดแอปที่ยังไม่ได้เปิดโดยอัตโนมัติ";
+                              uk="Автоматично запускати відсутні програми"; ja="不足しているアプリを自動起動"; ko="누락된 앱 자동 실행"; ar="تشغيل التطبيقات الناقصة تلقائيًا" }
+        let launchMissingDescription = { en="When restoring a workspace or group, start apps for missing windows and retry."; zh="手动恢复工作区或组时，自动启动缺少窗口的应用并重试。";
+                                         zhHant="手動還原工作區或群組時，自動啟動缺少視窗的應用並重試。";
+                                         es="Al restaurar un espacio de trabajo o grupo, inicia las aplicaciones de las ventanas que faltan y vuelve a intentarlo.";
+                                         fr="Lors de la restauration d’un espace de travail ou d’un groupe, lancer les applications des fenêtres manquantes et réessayer.";
+                                         de="Beim Wiederherstellen eines Arbeitsbereichs oder einer Gruppe die Apps für fehlende Fenster starten und es erneut versuchen.";
+                                         pt="Ao restaurar um espaço de trabalho ou grupo, iniciar os aplicativos das janelas ausentes e tentar novamente.";
+                                         it="Quando ripristini un’area di lavoro o un gruppo, avvia le app delle finestre mancanti e riprova.";
+                                         ru="При восстановлении рабочего пространства или группы запускать приложения для недостающих окон и повторять попытку.";
+                                         hi="कार्यस्थान या समूह बहाल करते समय गायब विंडो के ऐप शुरू करें और फिर कोशिश करें।";
+                                         id="Saat memulihkan ruang kerja atau grup, jalankan aplikasi untuk jendela yang belum ada lalu coba lagi.";
+                                         vi="Khi khôi phục không gian làm việc hoặc nhóm, mở ứng dụng cho các cửa sổ còn thiếu rồi thử lại.";
+                                         tr="Çalışma alanı veya grup geri yüklenirken eksik pencerelerin uygulamalarını başlatıp yeniden deneyin.";
+                                         pl="Podczas przywracania obszaru roboczego lub grupy uruchom aplikacje brakujących okien i ponów próbę.";
+                                         nl="Start bij het herstellen van een werkruimte of groep de apps van ontbrekende vensters en probeer het opnieuw.";
+                                         th="เมื่อกู้คืนพื้นที่ทำงานหรือกลุ่ม ให้เปิดแอปของหน้าต่างที่ขาดแล้วลองอีกครั้ง";
+                                         uk="Під час відновлення робочого простору або групи запускати програми для відсутніх вікон і повторювати спробу.";
+                                         ja="ワークスペースやグループの復元時に、足りないウィンドウのアプリを起動して再試行します。"; ko="작업 영역이나 그룹 복원 시 누락된 창의 앱을 실행하고 다시 시도합니다.";
+                                         ar="عند استعادة مساحة عمل أو مجموعة، شغّل تطبيقات النوافذ الناقصة وأعد المحاولة." }
+        let includeIndependent = { en="Include ungrouped"; zh="包含独立窗口"; zhHant="包含獨立視窗"; es="Incluir ventanas sin agrupar";
+                                   fr="Inclure les fenêtres non groupées"; de="Nicht gruppierte Fenster einbeziehen"; pt="Incluir janelas não agrupadas";
+                                   it="Includi finestre non raggruppate"; ru="Включать окна без группы"; hi="बिना समूह की विंडो शामिल करें";
+                                   id="Sertakan jendela tanpa grup"; vi="Gồm cả cửa sổ chưa nhóm"; tr="Gruplanmamış pencereleri dahil et";
+                                   pl="Uwzględnij niezgrupowane okna"; nl="Niet-gegroepeerde vensters opnemen"; th="รวมหน้าต่างที่ไม่ได้จัดกลุ่ม";
+                                   uk="Включати вікна без групи"; ja="未グループ化のウィンドウを含める"; ko="그룹에 속하지 않은 창 포함"; ar="تضمين النوافذ غير المجمّعة" }
+        let independentDescription = { en="Save the positions of windows outside tab groups."; zh="保存未加入分组的窗口位置。"; zhHant="儲存未加入群組的視窗位置。";
+                                       es="Guarde las posiciones de las ventanas que no pertenecen a un grupo de pestañas.";
+                                       fr="Enregistrez les positions des fenêtres qui ne font pas partie d'un groupe d'onglets.";
+                                       de="Speichern Sie die Positionen von Fenstern, die nicht zu einer Tab-Gruppe gehören.";
+                                       pt="Salve as posições das janelas que não pertencem a um grupo de guia.";
+                                       it="Salvare le posizioni delle finestre che non appartengono a un gruppo di schede.";
+                                       ru="Сохранить позиции окон, которые не входят в группу вкладков.";
+                                       hi="उन विंडो की स्थिति को सहेजें जो टैब समूह से संबंधित नहीं हैं।";
+                                       id="Simpan posisi jendela yang tidak termasuk dalam grup tab."; vi="Chữ vị trí của các cửa sổ không thuộc nhóm tab.";
+                                       tr="Bir sekme grubuna ait olmayan pencerelerin konumlarını kaydet.";
+                                       pl="Zapisz pozycje okna, które nie należą do grupy tab.";
+                                       nl="Bewaar de posities van vensters die niet tot een tabbladgroep behoren.";
+                                       th="เก็บตําแหน่งของหน้าต่างที่ไม่อยู่ในกลุ่มแท็บ"; uk="Зберігайте позиції вікон, які не належать до групи вкладок.";
+                                       ja="タブグループに属していないウィンドウの位置を保存します."; ko="탭 그룹에 속하지 않는 창의 위치를 저장합니다.";
+                                       ar="حفظ مواقع النوافذ التي لا تنتمي إلى مجموعة علامات التبويب." }
         /// The page's two parts: the groups as they are, to rearrange, over the saved workspaces.
         let groupsNow = { en="Groups now"; zh="当前分组"; zhHant="目前群組";
                           es="Grupos actuales";
@@ -12965,26 +15783,26 @@ module Strings =
                                  th="บันทึกกลุ่มและตำแหน่งไว้เพื่อคืนค่าภายหลัง";
                                  uk="Збережіть групи й розташування вікон, щоб відновити їх пізніше.";
                                  ja="グループと位置を保存し、あとで復元します。"; ar="احفظ المجموعات ومواضع النوافذ لاستعادتها لاحقًا."; ko="그룹과 위치를 저장해 나중에 복원합니다." }
-        let help = { en="How to use\n1  Group and position your windows, then click Save workspace.\n2  Select a workspace and click Restore selected.\n3  To change an item's name or window title matching, double-click it, or point at it and click its edit button.\nA window whose title has changed since it was saved is still matched by its app.\nRestore reuses open windows. Missing apps launch automatically unless you turn this off and choose to launch them from the result." // TODO(l10n)
+        let help = { en="How to use\n1  Group and position your windows, then click Save workspace.\n2  Select a workspace and click Restore selected.\n3  To change an item's name or window title matching, double-click it, or point at it and click its edit button.\nA window whose title has changed since it was saved is still matched by its app.\nRestore reuses open windows. Missing apps launch automatically unless you turn this off and choose to launch them from the result."
                      zh="使用说明\n1  将窗口分组并调整位置，然后点击“保存工作区”。\n2  选中工作区，点击“恢复所选”。\n3  双击任意项，或将鼠标移到该项上点击编辑按钮，可修改名称或窗口标题的匹配方式。\n保存后标题发生变化的窗口，仍会按其所属应用匹配。\n恢复时优先复用已打开的窗口，默认自动启动缺失的应用。关闭此选项后，可在恢复结果中手动启动。"
-                     zhHant="使用說明\n1  將視窗分組並調整位置，然後點選「儲存工作區」。\n2  選取工作區，點選「還原所選」。\n3  按兩下任意項，或將滑鼠移到該項上點選編輯按鈕，可修改名稱或視窗標題的匹配方式。\n儲存後標題發生變化的視窗，仍會按其所屬應用程式匹配。\n還原使用已開啟的視窗；應用程式未執行時，可在結果中啟動它。";
-                     es="Cómo se usa\n1  Agrupa y coloca las ventanas. Haz clic en «Guardar espacio de trabajo».\n2  Elige un espacio de trabajo y haz clic en «Restaurar selección».\n3  Para cambiar el nombre de un elemento o la forma de buscar una ventana por su título, haz doble clic en el elemento o pasa el puntero por encima y haz clic en el botón de edición.\nSi el título de una ventana ha cambiado, WindowTabs puede identificarla por su aplicación.\nLa restauración utiliza las ventanas abiertas. Si una aplicación no se está ejecutando, podrás iniciarla desde el resultado.";
-                     fr="Mode d’emploi\n1  Regroupez et placez vos fenêtres, puis cliquez sur « Enregistrer l’espace de travail ».\n2  Choisissez un espace de travail et cliquez sur « Restaurer la sélection ».\n3  Pour renommer un élément ou modifier la façon dont le titre d’une fenêtre est reconnu, double-cliquez sur l’élément ou survolez-le et cliquez sur le bouton de modification.\nSi le titre d’une fenêtre a changé, WindowTabs peut la retrouver grâce à son application.\nLa restauration utilise les fenêtres ouvertes. Si une application n’est pas en cours d’exécution, vous pourrez la lancer depuis le résultat.";
-                     de="Anleitung\n1  Gruppieren und positionieren Sie die Fenster. Klicken Sie dann auf „Arbeitsbereich speichern“.\n2  Wählen Sie einen Arbeitsbereich und klicken Sie auf „Auswahl wiederherstellen“.\n3  Um einen Eintrag umzubenennen oder den Abgleich des Fenstertitels zu ändern, doppelklicken Sie auf den Eintrag. Alternativ zeigen Sie darauf und klicken auf die Schaltfläche zum Bearbeiten.\nHat sich ein Fenstertitel geändert, kann WindowTabs das Fenster anhand seiner App zuordnen.\nZum Wiederherstellen werden offene Fenster verwendet. Läuft eine App nicht, können Sie sie in der Ergebnisansicht starten.";
-                     pt="Como usar\n1  Agrupe e posicione as janelas e clique em “Salvar espaço de trabalho”.\n2  Selecione um espaço de trabalho e clique em “Restaurar seleção”.\n3  Para alterar o nome de um item ou o modo de identificar uma janela pelo título, clique duas vezes no item ou passe o ponteiro sobre ele e clique no botão de edição.\nSe o título de uma janela mudou, o WindowTabs ainda pode identificá-la pelo aplicativo.\nA restauração usa as janelas abertas. Se um aplicativo não estiver em execução, você poderá iniciá-lo na tela de resultados.";
-                     it="Come si usa\n1  Raggruppa e posiziona le finestre, poi fai clic su «Salva area di lavoro».\n2  Scegli un’area di lavoro e fai clic su «Ripristina selezione».\n3  Per rinominare un elemento o modificare il criterio di confronto del titolo di una finestra, fai doppio clic sull’elemento oppure passaci sopra con il puntatore e fai clic sul pulsante di modifica.\nSe il titolo di una finestra è cambiato, WindowTabs può ancora riconoscerla dall’app.\nIl ripristino usa le finestre aperte. Se un’app non è in esecuzione, potrai avviarla dalla schermata dei risultati.";
-                     ru="Как пользоваться\n1  Сгруппируйте и расположите окна, затем нажмите «Сохранить рабочее пространство».\n2  Выберите рабочее пространство и нажмите «Восстановить выбранное».\n3  Чтобы изменить имя элемента или способ сопоставления заголовка окна, дважды щёлкните элемент или наведите на него указатель и нажмите кнопку редактирования.\nЕсли заголовок окна изменился после сохранения, WindowTabs всё равно найдёт его по приложению.\nПри восстановлении используются открытые окна. Если приложение не запущено, его можно запустить из окна результатов.";
-                     hi="इस्तेमाल का तरीका\n1  विंडो को समूहों में व्यवस्थित करें, उनकी स्थिति तय करें और कार्यस्थान सहेजें।\n2  कार्यस्थान चुनें और “चुना हुआ कार्यस्थान बहाल करें” पर क्लिक करें।\n3  नाम या विंडो के शीर्षक के मिलान का तरीका बदलने के लिए आइटम पर डबल-क्लिक करें, या उस पर पॉइंटर रखकर संपादन बटन पर क्लिक करें।\nसहेजने के बाद शीर्षक बदल जाए तो भी विंडो को उसके ऐप से पहचाना जाता है।\nबहाल करते समय खुली विंडो का उपयोग होता है। अगर कोई ऐप नहीं चल रहा है, तो परिणाम में उसे शुरू करने का विकल्प मिलता है।";
-                     id="Cara menggunakan\n1  Kelompokkan dan atur posisi jendela, lalu klik «Simpan ruang kerja».\n2  Pilih ruang kerja yang ingin dipulihkan, lalu klik «Pulihkan ruang kerja terpilih».\n3  Untuk mengubah nama item atau cara mencocokkan judul jendela, klik dua kali item tersebut atau arahkan penunjuk ke item lalu klik tombol edit.\nJika judul jendela berubah setelah disimpan, jendela tetap dapat dicocokkan berdasarkan aplikasinya.\nPemulihan menggunakan jendela yang sedang terbuka. Jika aplikasi belum berjalan, Anda dapat menjalankannya dari hasil pemulihan.";
-                     vi="Cách sử dụng\n1  Nhóm và sắp xếp các cửa sổ rồi nhấp vào “Lưu không gian làm việc”.\n2  Chọn không gian làm việc rồi nhấp vào “Khôi phục không gian làm việc đã chọn”.\n3  Để đổi tên một mục hoặc thay đổi cách so khớp tiêu đề cửa sổ, hãy nhấp đúp vào mục đó hoặc di chuột lên mục rồi nhấp vào nút chỉnh sửa.\nNếu tiêu đề cửa sổ thay đổi sau khi lưu, cửa sổ vẫn được nhận diện theo ứng dụng.\nKhi khôi phục, WindowTabs dùng các cửa sổ đang mở. Nếu ứng dụng chưa chạy, bạn có thể mở ứng dụng từ kết quả khôi phục.";
-                     tr="Nasıl kullanılır\n1  Pencerelerinizi gruplandırıp yerleştirin ve «Çalışma alanını kaydet» düğmesine tıklayın.\n2  Bir çalışma alanı seçip «Seçileni geri yükle» düğmesine tıklayın.\n3  Bir öğenin adını veya pencere başlığının nasıl eşleştirileceğini değiştirmek için öğeye çift tıklayın ya da işaretçiyi üzerine getirip düzenleme düğmesine tıklayın.\nKaydettikten sonra başlığı değişen bir pencere, ait olduğu uygulamaya göre eşleştirilir.\nGeri yüklemede açık pencereler kullanılır. Çalışmayan bir uygulamayı sonuç ekranından başlatabilirsiniz.";
-                     pl="Jak korzystać\n1  Pogrupuj i rozmieść okna, a następnie kliknij „Zapisz obszar roboczy”.\n2  Wybierz obszar roboczy i kliknij „Przywróć wybrany”.\n3  Aby zmienić nazwę elementu lub sposób dopasowywania tytułu okna, kliknij element dwukrotnie albo wskaż go i kliknij przycisk edycji.\nJeśli tytuł okna zmienił się od czasu zapisu, WindowTabs nadal może dopasować okno na podstawie aplikacji.\nPrzywracanie korzysta z otwartych okien. Jeśli aplikacja nie jest uruchomiona, możesz ją uruchomić z poziomu wyników.";
-                     nl="Zo werkt het\n1  Groepeer de vensters en zet ze op de gewenste plek. Klik vervolgens op ‘Werkruimte opslaan’.\n2  Selecteer een werkruimte en klik op ‘Selectie herstellen’.\n3  Wilt u een item hernoemen of wijzigen hoe de venstertitel wordt vergeleken? Dubbelklik op het item of wijs het aan en klik op de bewerkknop.\nAls een venstertitel is gewijzigd, kan WindowTabs het venster nog aan de app herkennen.\nBij het herstellen worden open vensters gebruikt. Als een app niet actief is, kunt u deze starten vanuit het resultatenvenster.";
-                     th="วิธีใช้\n1  จัดกลุ่มและจัดตำแหน่งหน้าต่าง แล้วบันทึกพื้นที่ทำงาน\n2  เลือกพื้นที่ทำงานแล้วคลิก “คืนค่าพื้นที่ทำงานที่เลือก”\n3  หากต้องการเปลี่ยนชื่อรายการหรือวิธีจับคู่ชื่อหน้าต่าง ให้ดับเบิลคลิกรายการนั้น หรือเลื่อนตัวชี้ไปที่รายการแล้วคลิกปุ่มแก้ไข\nหากชื่อหน้าต่างเปลี่ยนไปหลังจากบันทึก ระบบยังคงจับคู่หน้าต่างโดยดูจากแอปได้\nการคืนค่าใช้หน้าต่างที่เปิดอยู่ หากแอปยังไม่ทำงาน คุณสามารถเปิดแอปได้จากหน้าผลการคืนค่า";
-                     uk="Як користуватися\n1  Згрупуйте й розташуйте вікна, а потім натисніть «Зберегти робочий простір».\n2  Виберіть робочий простір і натисніть «Відновити вибране».\n3  Щоб змінити назву елемента або спосіб зіставлення заголовка вікна, двічі клацніть елемент або наведіть на нього вказівник і натисніть кнопку редагування.\nЯкщо заголовок вікна змінився після збереження, WindowTabs усе одно знайде його за програмою.\nДля відновлення використовуються відкриті вікна. Якщо програму не запущено, її можна запустити з вікна результатів.";
-                     ja="使い方\n1  ウィンドウをグループ化して配置し、「ワークスペースを保存」をクリックします。\n2  ワークスペースを選び、「選択したものを復元」をクリックします。\n3  項目をダブルクリックするか、項目にポインターを合わせて編集ボタンをクリックすると、名前やタイトルの一致方法を変更できます。\n保存後にタイトルが変わったウィンドウも、アプリで照合されます。\n復元は開いているウィンドウを使います。アプリが起動していない場合は、結果から起動できます。"
-                     ar="طريقة الاستخدام\n١  جمّع النوافذ ورتّبها، ثم انقر على «حفظ مساحة العمل».\n٢  اختر مساحة عمل وانقر على «استعادة المحدد».\n٣  لتغيير اسم عنصر أو طريقة مطابقة عنوان النافذة، انقر نقرًا مزدوجًا على العنصر، أو أشر إليه ثم انقر على زر التحرير.\nإذا تغيّر عنوان النافذة بعد الحفظ، يظل بإمكان WindowTabs التعرّف عليها من خلال تطبيقها.\nتستخدم الاستعادة النوافذ المفتوحة. إذا لم يكن التطبيق قيد التشغيل، يمكنك تشغيله من شاشة النتائج."
-                     ko="사용 방법\n1  창을 그룹화하고 배치한 다음 ‘작업 공간 저장’을 클릭하세요.\n2  작업 공간을 선택하고 ‘선택 항목 복원’을 클릭하세요.\n3  항목의 이름이나 창 제목 일치 방식을 바꾸려면 항목을 두 번 클릭하거나, 항목을 가리키고 편집 버튼을 클릭하세요.\n저장 후 제목이 바뀐 창도 앱으로 찾습니다.\n복원은 열려 있는 창을 사용합니다. 앱이 실행 중이 아니면 결과에서 실행할 수 있습니다." }
+                     zhHant="使用說明\n1  將視窗分組並調整位置，然後點選「儲存工作區」。\n2  選取工作區，點選「還原所選」。\n3  按兩下任意項，或將滑鼠移到該項上點選編輯按鈕，可修改名稱或視窗標題的匹配方式。\n儲存後標題發生變化的視窗，仍會按其所屬應用程式匹配。\n還原時會沿用已開啟的視窗，並自動啟動尚未執行的應用程式。若關閉此功能，仍可從還原結果中啟動應用程式。";
+                     es="Cómo se usa\n1  Agrupa y coloca las ventanas. Haz clic en «Guardar espacio de trabajo».\n2  Elige un espacio de trabajo y haz clic en «Restaurar selección».\n3  Para cambiar el nombre de un elemento o la forma de buscar una ventana por su título, haz doble clic en el elemento o pasa el puntero por encima y haz clic en el botón de edición.\nSi el título de una ventana ha cambiado, WindowTabs puede identificarla por su aplicación.\nSe reutilizan las ventanas abiertas y se inician las aplicaciones que faltan. Si desactivas el inicio automático, puedes iniciarlas desde los resultados.";
+                     fr="Mode d’emploi\n1  Regroupez et placez vos fenêtres, puis cliquez sur « Enregistrer l’espace de travail ».\n2  Choisissez un espace de travail et cliquez sur « Restaurer la sélection ».\n3  Pour renommer un élément ou modifier la façon dont le titre d’une fenêtre est reconnu, double-cliquez sur l’élément ou survolez-le et cliquez sur le bouton de modification.\nSi le titre d’une fenêtre a changé, WindowTabs peut la retrouver grâce à son application.\nLes fenêtres ouvertes sont réutilisées et les applications manquantes démarrent automatiquement. Si vous désactivez cette option, vous pouvez les lancer depuis les résultats.";
+                     de="Anleitung\n1  Gruppieren und positionieren Sie die Fenster. Klicken Sie dann auf „Arbeitsbereich speichern“.\n2  Wählen Sie einen Arbeitsbereich und klicken Sie auf „Auswahl wiederherstellen“.\n3  Um einen Eintrag umzubenennen oder den Abgleich des Fenstertitels zu ändern, doppelklicken Sie auf den Eintrag. Alternativ zeigen Sie darauf und klicken auf die Schaltfläche zum Bearbeiten.\nHat sich ein Fenstertitel geändert, kann WindowTabs das Fenster anhand seiner App zuordnen.\nOffene Fenster werden wiederverwendet. Fehlende Apps starten automatisch. Ist diese Option deaktiviert, können Sie sie über die Ergebnisse starten.";
+                     pt="Como usar\n1  Agrupe e posicione as janelas e clique em “Salvar espaço de trabalho”.\n2  Selecione um espaço de trabalho e clique em “Restaurar seleção”.\n3  Para alterar o nome de um item ou o modo de identificar uma janela pelo título, clique duas vezes no item ou passe o ponteiro sobre ele e clique no botão de edição.\nSe o título de uma janela mudou, o WindowTabs ainda pode identificá-la pelo aplicativo.\nAs janelas abertas são reutilizadas e os aplicativos ausentes são iniciados automaticamente. Se desativar essa opção, você poderá iniciá-los pelos resultados.";
+                     it="Come si usa\n1  Raggruppa e posiziona le finestre, poi fai clic su «Salva area di lavoro».\n2  Scegli un’area di lavoro e fai clic su «Ripristina selezione».\n3  Per rinominare un elemento o modificare il criterio di confronto del titolo di una finestra, fai doppio clic sull’elemento oppure passaci sopra con il puntatore e fai clic sul pulsante di modifica.\nSe il titolo di una finestra è cambiato, WindowTabs può ancora riconoscerla dall’app.\nLe finestre aperte vengono riutilizzate e le app mancanti si avviano automaticamente. Se disattivi questa opzione puoi avviarle dai risultati.";
+                     ru="Как пользоваться\n1  Сгруппируйте и расположите окна, затем нажмите «Сохранить рабочее пространство».\n2  Выберите рабочее пространство и нажмите «Восстановить выбранное».\n3  Чтобы изменить имя элемента или способ сопоставления заголовка окна, дважды щёлкните элемент или наведите на него указатель и нажмите кнопку редактирования.\nЕсли заголовок окна изменился после сохранения, WindowTabs всё равно найдёт его по приложению.\nОткрытые окна используются повторно. Недостающие приложения запускаются автоматически. Если отключить эту функцию, их можно запустить из окна результатов.";
+                     hi="इस्तेमाल का तरीका\n1  विंडो को समूहों में व्यवस्थित करें, उनकी स्थिति तय करें और कार्यस्थान सहेजें।\n2  कार्यस्थान चुनें और “चुना हुआ कार्यस्थान बहाल करें” पर क्लिक करें।\n3  नाम या विंडो के शीर्षक के मिलान का तरीका बदलने के लिए आइटम पर डबल-क्लिक करें, या उस पर पॉइंटर रखकर संपादन बटन पर क्लिक करें।\nसहेजने के बाद शीर्षक बदल जाए तो भी विंडो को उसके ऐप से पहचाना जाता है।\nखुली विंडो का दोबारा उपयोग होता है। बाकी ऐप अपने आप शुरू होते हैं। यह विकल्प बंद करने पर आप उन्हें परिणामों से खोल सकते हैं।";
+                     id="Cara menggunakan\n1  Kelompokkan dan atur posisi jendela, lalu klik «Simpan ruang kerja».\n2  Pilih ruang kerja yang ingin dipulihkan, lalu klik «Pulihkan ruang kerja terpilih».\n3  Untuk mengubah nama item atau cara mencocokkan judul jendela, klik dua kali item tersebut atau arahkan penunjuk ke item lalu klik tombol edit.\nJika judul jendela berubah setelah disimpan, jendela tetap dapat dicocokkan berdasarkan aplikasinya.\nJendela yang terbuka digunakan kembali. Aplikasi yang belum dibuka berjalan otomatis. Jika opsi ini dimatikan, Anda dapat menjalankannya dari hasil pemulihan.";
+                     vi="Cách sử dụng\n1  Nhóm và sắp xếp các cửa sổ rồi nhấp vào “Lưu không gian làm việc”.\n2  Chọn không gian làm việc rồi nhấp vào “Khôi phục không gian làm việc đã chọn”.\n3  Để đổi tên một mục hoặc thay đổi cách so khớp tiêu đề cửa sổ, hãy nhấp đúp vào mục đó hoặc di chuột lên mục rồi nhấp vào nút chỉnh sửa.\nNếu tiêu đề cửa sổ thay đổi sau khi lưu, cửa sổ vẫn được nhận diện theo ứng dụng.\nCác cửa sổ đang mở được dùng lại. Ứng dụng còn thiếu sẽ tự khởi chạy. Nếu tắt tùy chọn này, bạn có thể mở chúng từ kết quả khôi phục.";
+                     tr="Nasıl kullanılır\n1  Pencerelerinizi gruplandırıp yerleştirin ve «Çalışma alanını kaydet» düğmesine tıklayın.\n2  Bir çalışma alanı seçip «Seçileni geri yükle» düğmesine tıklayın.\n3  Bir öğenin adını veya pencere başlığının nasıl eşleştirileceğini değiştirmek için öğeye çift tıklayın ya da işaretçiyi üzerine getirip düzenleme düğmesine tıklayın.\nKaydettikten sonra başlığı değişen bir pencere, ait olduğu uygulamaya göre eşleştirilir.\nAçık pencereler yeniden kullanılır. Eksik uygulamalar otomatik başlar. Bu seçeneği kapatırsanız uygulamaları sonuç ekranından başlatabilirsiniz.";
+                     pl="Jak korzystać\n1  Pogrupuj i rozmieść okna, a następnie kliknij „Zapisz obszar roboczy”.\n2  Wybierz obszar roboczy i kliknij „Przywróć wybrany”.\n3  Aby zmienić nazwę elementu lub sposób dopasowywania tytułu okna, kliknij element dwukrotnie albo wskaż go i kliknij przycisk edycji.\nJeśli tytuł okna zmienił się od czasu zapisu, WindowTabs nadal może dopasować okno na podstawie aplikacji.\nOtwarte okna są używane ponownie. Brakujące aplikacje uruchamiają się automatycznie. Po wyłączeniu tej opcji można je uruchomić z okna wyników.";
+                     nl="Zo werkt het\n1  Groepeer de vensters en zet ze op de gewenste plek. Klik vervolgens op ‘Werkruimte opslaan’.\n2  Selecteer een werkruimte en klik op ‘Selectie herstellen’.\n3  Wilt u een item hernoemen of wijzigen hoe de venstertitel wordt vergeleken? Dubbelklik op het item of wijs het aan en klik op de bewerkknop.\nAls een venstertitel is gewijzigd, kan WindowTabs het venster nog aan de app herkennen.\nOpen vensters worden opnieuw gebruikt. Ontbrekende apps starten automatisch. Als u dit uitschakelt, kunt u ze vanuit de resultaten starten.";
+                     th="วิธีใช้\n1  จัดกลุ่มและจัดตำแหน่งหน้าต่าง แล้วบันทึกพื้นที่ทำงาน\n2  เลือกพื้นที่ทำงานแล้วคลิก “คืนค่าพื้นที่ทำงานที่เลือก”\n3  หากต้องการเปลี่ยนชื่อรายการหรือวิธีจับคู่ชื่อหน้าต่าง ให้ดับเบิลคลิกรายการนั้น หรือเลื่อนตัวชี้ไปที่รายการแล้วคลิกปุ่มแก้ไข\nหากชื่อหน้าต่างเปลี่ยนไปหลังจากบันทึก ระบบยังคงจับคู่หน้าต่างโดยดูจากแอปได้\nใช้หน้าต่างที่เปิดอยู่ซ้ำและเปิดแอปที่ขาดโดยอัตโนมัติ หากปิดตัวเลือกนี้ คุณสามารถเปิดแอปจากหน้าผลลัพธ์ได้";
+                     uk="Як користуватися\n1  Згрупуйте й розташуйте вікна, а потім натисніть «Зберегти робочий простір».\n2  Виберіть робочий простір і натисніть «Відновити вибране».\n3  Щоб змінити назву елемента або спосіб зіставлення заголовка вікна, двічі клацніть елемент або наведіть на нього вказівник і натисніть кнопку редагування.\nЯкщо заголовок вікна змінився після збереження, WindowTabs усе одно знайде його за програмою.\nВідкриті вікна використовуються повторно. Відсутні програми запускаються автоматично. Якщо вимкнути цю функцію, їх можна запустити з вікна результатів.";
+                     ja="使い方\n1  ウィンドウをグループ化して配置し、「ワークスペースを保存」をクリックします。\n2  ワークスペースを選び、「選択したものを復元」をクリックします。\n3  項目をダブルクリックするか、項目にポインターを合わせて編集ボタンをクリックすると、名前やタイトルの一致方法を変更できます。\n保存後にタイトルが変わったウィンドウも、アプリで照合されます。\n開いているウィンドウを再利用し、不足しているアプリを自動起動します。自動起動をオフにした場合は、復元結果から起動できます。"
+                     ar="طريقة الاستخدام\n١  جمّع النوافذ ورتّبها، ثم انقر على «حفظ مساحة العمل».\n٢  اختر مساحة عمل وانقر على «استعادة المحدد».\n٣  لتغيير اسم عنصر أو طريقة مطابقة عنوان النافذة، انقر نقرًا مزدوجًا على العنصر، أو أشر إليه ثم انقر على زر التحرير.\nإذا تغيّر عنوان النافذة بعد الحفظ، يظل بإمكان WindowTabs التعرّف عليها من خلال تطبيقها.\nتُستخدم النوافذ المفتوحة مجددًا وتبدأ التطبيقات الناقصة تلقائيًا. إذا أوقفت هذا الخيار، يمكنك تشغيلها من شاشة النتائج."
+                     ko="사용 방법\n1  창을 그룹화하고 배치한 다음 ‘작업 공간 저장’을 클릭하세요.\n2  작업 공간을 선택하고 ‘선택 항목 복원’을 클릭하세요.\n3  항목의 이름이나 창 제목 일치 방식을 바꾸려면 항목을 두 번 클릭하거나, 항목을 가리키고 편집 버튼을 클릭하세요.\n저장 후 제목이 바뀐 창도 앱으로 찾습니다.\n열린 창을 다시 사용하고 누락된 앱을 자동으로 실행합니다. 이 옵션을 끄면 복원 결과에서 직접 실행할 수 있습니다." }
         /// Saving makes a new workspace of the windows as they are; restoring acts on the selected one.
         let saveCurrent = { en="Save workspace"; zh="保存工作区"; zhHant="儲存工作區";
                             es="Guardar espacio de trabajo";
@@ -14698,3 +17516,4 @@ module Strings =
                      th="แท็บ";
                      uk="Вкладки";
                      ja="タブ"; ar="علامات التبويب"; ko="탭" }
+#endif

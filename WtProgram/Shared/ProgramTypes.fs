@@ -112,6 +112,7 @@ type SettingsRec = {
     pauseInFullScreen: bool
     /// The Support page's charts: a reading every five seconds in the background, kept in memory.
     automaticUpdates: bool
+    prereleaseUpdates: bool
     ignoredReleaseTag: string
     recordResources: bool
     /// "Icons" (large icons in a row) or "List" (window titles in a column).

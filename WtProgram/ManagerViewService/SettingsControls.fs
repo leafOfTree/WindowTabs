@@ -283,6 +283,7 @@ type SettingsHover(target:Control, text:string, ?enabled:bool, ?preview:(unit ->
                 offered <- value
                 if not value then hide()
     member _.Show() = show true
+    member _.Hide() = hide()
     /// Says nothing for a while, as a reset button does with nothing to reset.
     member _.Quiet
         with get() = quiet
@@ -401,6 +402,7 @@ type SettingsLink(text:string, kind:SettingsLinkKind) as this =
             g.DrawLine(line,0,underline,int(x+s),underline)
 
 type SettingsIcon =
+    | ReminderIcon
     | RefreshIcon
     | CopyIcon
     | WindowDetailsIcon
@@ -471,10 +473,23 @@ type SettingsIconButton(icon:SettingsIcon, help:string, ?toggle:bool, ?showTip:b
             | CustomIcon draw ->
                 draw g (Rectangle(int x0,int y0,int s,int s)) color
                 true
-            | WindowDetailsIcon | UndoIcon | RedoIcon -> false
+            | ReminderIcon | WindowDetailsIcon | UndoIcon | RedoIcon -> false
         if not drawn then
             match icon with
             | CustomIcon _ -> ()
+            | ReminderIcon ->
+                g.DrawLine(pen,at 0.5f 0.05f,at 0.5f 0.12f)
+                g.DrawBezier(pen,at 0.39f 0.89f,at 0.43f 0.99f,at 0.57f 0.99f,at 0.61f 0.89f)
+                if isChecked then
+                    g.DrawBezier(pen,at 0.1f 0.74f,at 0.29f 0.55f,at 0.09f 0.12f,at 0.5f 0.12f)
+                    g.DrawBezier(pen,at 0.5f 0.12f,at 0.91f 0.12f,at 0.71f 0.55f,at 0.9f 0.74f)
+                    g.DrawLine(pen,at 0.1f 0.74f,at 0.9f 0.74f)
+                else
+                    // Leave a gap on either side of the slash at small sizes.
+                    g.DrawBezier(pen,at 0.38f 0.14f,at 0.69f 0.03f,at 0.78f 0.28f,at 0.79f 0.53f)
+                    g.DrawBezier(pen,at 0.2f 0.4f,at 0.2f 0.56f,at 0.18f 0.64f,at 0.1f 0.74f)
+                    g.DrawLine(pen,at 0.1f 0.74f,at 0.54f 0.74f)
+                    g.DrawLine(pen,at 0.06f 0.06f,at 0.94f 0.94f)
             | UndoIcon | RedoIcon ->
                 let undo = match icon with UndoIcon -> true | _ -> false
                 let point x y = at (if undo then x else 1.0f-x) y

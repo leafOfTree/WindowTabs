@@ -2289,7 +2289,7 @@ module Bootstrap =
         let request = CommandLine.parse argv
         try
             match request with
-            | _ when argv.Length=2 && argv.[0]="--show-update-success" && (Version.TryParse(argv.[1]) |> fst) ->
+            | _ when argv.Length=2 && argv.[0]="--show-update-success" && UpdateDialog.validVersion argv.[1] ->
                 Application.EnableVisualStyles()
                 use settings = new Settings(false)
                 Localization.setPreference settings.settings.language

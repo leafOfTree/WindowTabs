@@ -13,6 +13,11 @@ Changes since v2026.11.20, not yet released.
 
 - Expand the choice of interface languages from five to 20.
 
+### Updates
+
+- Read release highlights in your interface language and mute reminders for an individual version.
+- Turn on **Pre-release** in the update dialog to try new features early. Stable updates remain the default.
+
 ## v2026.11.20 — 2026-11-20
 
 Changes since v2026.11.13-beta.1.

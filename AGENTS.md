@@ -102,6 +102,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "& ./tests/Run-Tests.ps1 
   succeed for the latest head commit before merging. Pending, skipped, cancelled
   or failed checks do not satisfy this requirement. New commits require new checks;
   local results alone are insufficient.
+- Before merging a release candidate, including a beta, refresh all languages of
+  `Strings.releaseSummary` with user-visible changes and preview the generated
+  notes as described in [the release checklist](docs/releasing.md). The draft
+  generator embeds the supplied translations and does not translate them.
 - After an approved release, push a `vMAJOR.MINOR.PATCH` tag on the merged commit.
   `release.yml` uses the tag as the app version, builds, checks the exe carries that
   version, runs the suites, the smoke test and a Full desktop E2E on that exe, then

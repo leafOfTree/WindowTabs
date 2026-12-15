@@ -1,5 +1,7 @@
 # Publishing a release
 
+## Prepare the candidate PR
+
 Before merging the release candidate, finish translations for new or revised interface
 text. From the repository root, run the same catalog check as the tag workflow:
 
@@ -12,22 +14,51 @@ Preserve placeholders, command options and file filter patterns. Remove each mar
 once its translations are ready. Run the [regression suites](testing.md) on the
 updated candidate and confirm the catalog check passes before tagging. The release build stops if the catalog contains an English fallback entry, a pending review marker, or an empty translation for nonempty English text. Identical translated labels such as OK are allowed.
 
-Merge a PR whose **build** and **hosted desktop E2E** checks both passed on
-its latest commit. For a broad modernization PR, describe the full scope: settings
-and localization, tab rendering and DPI, input, workspaces, runtime ownership,
-native resources, build tooling, tests and documentation.
-
 Record the chosen version and release date in [CHANGELOG.md](../CHANGELOG.md),
 keeping the user-facing changes. Check that [README.md](../README.md) describes
 the version being released.
+
+Update `Strings.releaseSummary` in `WtProgram/Shared/Strings.fs` for each tag,
+including betas. The generator reads these translations verbatim. Compare the
+candidate with the previous beta in this series, or with the previous stable
+tag for the first beta or a stable release. Users who skipped betas should see
+the full set of highlights when they update to stable.
+Translate only changes users can notice, such as new features,
+interaction improvements and fixes. Keep PR lists, tooling and internal changes
+in the generated GitHub notes. Use short Markdown headings and bullets. Avoid
+double hyphens inside summaries because they are embedded in HTML comments.
+
+Run the catalog check again after editing. Preview the draft locally using the
+changelog as sample input. Review the English introduction and the translated
+blocks at the end of the file. Check that each language covers the same changes.
+
+```powershell
+dotnet fsi --define:RELEASE_NOTES packaging/ReleaseNotes.fsx CHANGELOG.md "$env:TEMP/notes.md"
+```
+
+The generator adds visible English highlights above the generated changes, then
+appends one hidden `<!-- windowtabs:notes CODE` block per interface language.
+It rejects empty summaries and bodies over 125,000 characters. Only the exe is
+attached. Keep the comment blocks intact when editing a draft. The app selects
+the current language, falls back to English and displays the original body for
+older releases. The generated file is temporary and does not need committing.
+
+## Merge and tag
+
+Wait for **build**, **Desktop E2E Hosted** and every other PR check to pass on
+the latest commit before merging. For a broad modernization PR, describe the
+full scope in the PR, including infrastructure and testing. After release
+approval, check that the commit you tag is the reviewed merge on main.
 
 Tag the merged commit and push the tag, substituting the intended version below:
 
 ```powershell
 git switch main
 git pull --ff-only
-git tag v2026.10.07
-git push origin v2026.10.07
+git log -1 --oneline
+$tag = 'v2026.10.07-beta.1'
+git tag $tag
+git push origin $tag
 ```
 
 A `vMAJOR.MINOR.PATCH` tag, optionally with a suffix such as `-beta.1`, triggers
@@ -41,6 +72,27 @@ A `vMAJOR.MINOR.PATCH` tag, optionally with a suffix such as `-beta.1`, triggers
 4. Creates a **draft** GitHub Release with `WindowTabs.exe` and generated notes
    only after all preceding checks pass. A suffixed tag creates a prerelease draft.
 
-Review the draft, include the changelog's user-facing highlights, and publish it on
-GitHub. Pushing a tag prepares a draft; it does not publish the release or update
-users' installed copies. Users download and replace the exe themselves.
+## Review and publish separately
+
+Verify the tag, target commit, prerelease flag and `WindowTabs.exe` attachment.
+Check the rendered page for English highlights and the complete generated notes.
+Check the raw Markdown for the localized blocks. If the English highlights need
+editing, keep the visible text and all embedded summaries in sync. Publish the
+reviewed draft only after approval. Drafts never appear in the updater.
+
+## Verify the published update
+
+1. Use an older build with the **Pre-release** switch, or a local dev build
+   when testing the first release with this feature. Open Settings, click the version
+   number and select **Check now**. With **Pre-release** off (the default on
+   every build), a beta must not be offered.
+2. Turn on **Pre-release** and check again. The app compares the 30 most recent
+   releases by version. A stable build supersedes a beta of the same version.
+   Turning the switch off restores the stable cache without downgrading the app.
+3. Check the offered tag and link, change the interface language and reopen the
+   dialog. Confirm that only the translated highlights appear. Mute the version
+   with the bell, then restore reminders. Muting applies only to that tag.
+4. Where GitHub supplies the executable's SHA-256 digest, test **Download only**
+   and the update with restart on a disposable copy. Confirm the running version
+   includes the expected beta suffix. Without a digest the button opens the
+   GitHub release page for manual download.

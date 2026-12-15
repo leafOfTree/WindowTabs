@@ -160,7 +160,6 @@ let main() =
     let found query = SettingsCatalog.all |> List.filter(SettingsCatalog.matches query) |> List.map(fun item -> item.id)
     // Ordered as the settings window lists results: caption matches first.
     let ranked query = found query |> List.sortByDescending(fun id -> SettingsCatalog.searchRank query (SettingsCatalog.find id))
-    assertTrue (List.head (ranked "start") = "launch-at-sign-in") "A caption match is not listed first"
     assertTrue (found "start" |> List.contains "new-tab") "A description word is not found"
     assertTrue (found "start" |> List.contains "settings-reset") "Descriptions are not matched inside words (restart)"
     // Keywords name the setting's own subject, not words that fit half the page.
@@ -169,7 +168,6 @@ let main() =
     assertTrue (SettingsCatalog.searchEvidence "replaces" (SettingsCatalog.find "use-windowtabs-for-alt-tab") = [Strings.Settings.replaceAltTab.description.en])
                "A short description shown as the reason for a match was cut short"
     assertTrue (SettingsCatalog.searchRank "start" (SettingsCatalog.find "settings-reset") = 0) "A match inside a description word is not ranked last"
-    assertTrue (List.head (ranked "TART") = "launch-at-sign-in") "Substrings ignore case and can start inside words"
     assertTrue (found "启动" |> List.contains "launch-at-sign-in") "Chinese searches work across languages"
     let bothTerms = Set.intersect (set (found "start")) (set (found "windows"))
     assertTrue (bothTerms.Contains "launch-at-sign-in" && set (found "start windows") = bothTerms)
@@ -185,6 +183,14 @@ let main() =
     assertTrue (found "边距" |> List.contains "tabIndentNormal") "Chinese captions or descriptions are not searched"
     Localization.setPreference "en"
     try
+        assertTrue (List.head (ranked "start") = "launch-at-sign-in") "A caption match is not listed first"
+        assertTrue (List.head (ranked "TART") = "launch-at-sign-in") "Substrings ignore case and can start inside words"
+        let missing = SettingsCatalog.find "workspace-launch-missing"
+        let translatedRank = SettingsCatalog.searchRank "start" missing
+        Localization.setPreference "de"
+        assertTrue (SettingsCatalog.matches "start" missing && SettingsCatalog.searchRank "start" missing > translatedRank)
+                   "A translated caption should rank higher when it becomes visible"
+        Localization.setPreference "en"
         let startup = SettingsCatalog.find "launch-at-sign-in"
         assertTrue (SettingsCatalog.searchEvidence "start" startup = []) "A match the caption shows is repeated below it"
         assertTrue (SettingsCatalog.searchEvidence "windows auto" startup = ["autostart"]) "A second term's keyword is not shown on its own"

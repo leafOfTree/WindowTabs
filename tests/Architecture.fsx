@@ -44,6 +44,13 @@ let main() =
     check (runs=[|"Full Changelog",UpdateDialog.Bold;compareUrl,UpdateDialog.Link(Uri compareUrl);tag,UpdateDialog.Link(Uri releaseUrl)|])
           "Release links or emphasis cover the wrong text or point to the wrong URL"
     let noteLines = UpdateDialog.formatNotes "## Highlights\n\n- First item\r\n* Second item"
+    let publicNotes = "## Full changes\n- PR #123"
+    let summaries = publicNotes+"\n\n<!-- windowtabs:notes en\n## Highlights\n- New tabs\n-->\n<!-- windowtabs:notes zh-Hant\r\n- 分頁\r\n-->"
+    let select = UpdateDialog.notesForLanguage
+    check (select "zh-Hant" summaries="- 分頁") "Release summary lost the region or leaked other languages"
+    check (select "zh" summaries="## Highlights\n- New tabs") "Missing translation did not fall back to English"
+    check (select "en" publicNotes=publicNotes) "Legacy release notes changed"
+    check (select "fr" (publicNotes+"\n<!-- windowtabs:notes fr\npartial")=publicNotes) "Truncated metadata leaked into notes"
     let details = sprintf "<details><summary>Changes</summary>[%s](%s)<details open><summary>More</summary>Inner</details></details>\nAfter" tag releaseUrl
     let collapsed,folds = UpdateDialog.foldNotes Set.empty details
     check (collapsed="▶ Changes\nAfter" && folds=[|0,9,UpdateDialog.Disclosure 0|]) "Collapsed release notes exposed body text or hidden links"
@@ -60,6 +67,15 @@ let main() =
     let release = UpdateDialog.parseRelease """{"tag_name":"v2026.10.05","body":"Notes","draft":false,"prerelease":false}"""
     check (UpdateDialog.isNewer "2026.9.30" release && UpdateDialog.isNewer "2026.10.05-beta.1" release) "A newer stable release was missed"
     check (not (UpdateDialog.isNewer "2026.10.5" release || UpdateDialog.isNewer "2026.11.01" release)) "The updater offered the installed version or a downgrade"
+    let beta = """{"tag_name":"v2026.10.06-beta.10","draft":false,"prerelease":true}"""
+    let feed items = UpdateDialog.parseUpdates true ("["+String.concat "," items+"]")
+    let candidate = feed [beta;beta.Replace("beta.10","beta.2");beta.Replace("10.06","11.06").Replace("false","true")]
+    check (candidate.tag="v2026.10.06-beta.10" && UpdateDialog.isNewer "2026.10.06-beta.2" candidate &&
+           not (UpdateDialog.isNewer "2026.10.06" candidate || UpdateDialog.isNewer "2026.10.06-beta.10" candidate))
+          "Prerelease order, draft filtering or downgrade protection failed"
+    let stable = feed [beta;beta.Replace("-beta.10","").Replace("true","false")]
+    check (stable.tag="v2026.10.06" && UpdateDialog.isNewer "2026.10.06-beta.10" stable) "Stable did not supersede its beta"
+    check (try UpdateDialog.parseRelease beta |> ignore; false with :? ArgumentException -> true) "Stable channel accepted a beta"
     let traceDirectory = System.IO.Path.GetTempPath()
     check (isNull(StartupTrace.resolvePath null traceDirectory (fun _ -> false))) "Startup tracing was enabled without an explicit opt-in"
     check (StartupTrace.resolvePath "chosen.jsonl" traceDirectory (fun _ -> true)="chosen.jsonl") "Startup tracing ignored the environment override"
@@ -1527,6 +1543,12 @@ let main() =
           (sprintf "A mistyped option said: %s" mistyped)
     check ((CommandLine.invalid "--command").Contains (tr (Strings.CommandLine.needsValue "--command"))) "An option missing its value was not said to need one"
     check (not ((CommandLine.invalid "--zzzzzz").Contains (tr (Strings.CommandLine.didYouMean "--commands")))) "An option far from any was given a guess"
+    for filter in Localization.all Strings.MouseGestures.executableFiles do
+        match filter.Split('|') with
+        | [|programs;"*.exe;*.bat;*.cmd;*.lnk";files;"*.*"|] when programs<>"" && files<>"" -> ()
+        | _ -> failwithf "Translated program filter changed the supported file patterns: %s" filter
+    for prompt in Localization.all (Strings.MouseGestures.confirmReplacement "OLD_ACTION" "NEW_ACTION") do
+        check (prompt.Contains("OLD_ACTION") && prompt.Contains("NEW_ACTION")) "A translated prompt dropped an action"
     // Every example the help gives is read as it says, in every language, its commands real ones.
     for (language,_,_),help in List.zip (Array.toList Localization.languages) (Localization.all Strings.CommandLine.usage) do
         let examples = help.Split('\n') |> Array.filter(fun line -> line.StartsWith "  WindowTabs ")
