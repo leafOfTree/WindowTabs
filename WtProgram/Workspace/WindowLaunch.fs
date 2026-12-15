@@ -28,9 +28,11 @@ module WindowLaunch =
         | "explorer.exe" -> "/n"
         | _ -> item.arguments
 
+    let isFolder target = Shell.isLocation target || Directory.Exists target
+
     let startInfo item =
         let info = ProcessStartInfo(UseShellExecute=true)
-        let folder = Directory.Exists item.target
+        let folder = isFolder item.target
         if folder then
             info.FileName <- Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows),"explorer.exe")
             info.Arguments <- "/n,\""+item.target+"\""
@@ -39,6 +41,7 @@ module WindowLaunch =
             info.Arguments <- arguments item
         info.WorkingDirectory <-
             if not(String.IsNullOrWhiteSpace item.directory) then item.directory
+            elif Shell.isLocation item.target then ""
             elif folder then item.target
             else Path.GetDirectoryName item.target
         info

@@ -90,13 +90,13 @@
     <Compile Include="Shared\ThemeService.fs" />
     <Compile Include="Shared\AppearanceEditing.fs" />
     <Compile Include="Shared\SettingsColors.fs" />
+    <Compile Include="Shared\Shell.fs" />
     <Compile Include="Shared\TabIcons.fs" />
     <Compile Include="Shared\GestureGlyph.fs" />
     <Compile Include="Shared\ThemedMenu.fs" />
     <Compile Include="Shared\AnimationWindow.fs" />
     <Compile Include="Shared\Forms.fs" />
     <Compile Include="Shared\Json.fs" />
-    <Compile Include="Shared\Shell.fs" />
     <Compile Include="Shared\Model.fs" />
     <Compile Include="Shared\UIHelper.fs" />
     <Compile Include="HotKeyManager.fs" />

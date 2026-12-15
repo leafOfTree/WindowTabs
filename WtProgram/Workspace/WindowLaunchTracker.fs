@@ -78,7 +78,7 @@ type WindowLaunchTracker(?start:GroupTemplateItem -> Process, ?timeout:TimeSpan,
     let active = ResizeArray<LaunchRun>()
     let timer = new Timer(Interval=200)
     let claimed = Dictionary<IntPtr,int * LaunchRun>()
-    let folders = Dictionary<IntPtr,Threading.Tasks.Task<Shell.ShellFolder option>>()
+    let folders = Dictionary<IntPtr,Threading.Tasks.Task<string option>>()
     let closed run = run.group |> Option.exists(GroupPlacement.live >> not)
     let release launch = launch.child |> Option.iter(fun child -> child.Dispose())
     let restoreAttention run =
@@ -117,7 +117,7 @@ type WindowLaunchTracker(?start:GroupTemplateItem -> Process, ?timeout:TimeSpan,
                     else {item with target=package.Executable;appId=package.Id}
                 if String.IsNullOrWhiteSpace item.target || WindowsAppsIcon.matches item.target then
                     invalidOp (tr Strings.GroupTemplates.hostOnly)
-                let folder = if Directory.Exists item.target then Some item.target else None
+                let folder = if WindowLaunch.isFolder item.target then Some item.target else None
                 let handoff = if folder.IsSome then None else WindowLaunch.handoffTarget associated item.target
                 let before = os.windowsInZorder.list |> List.map(fun window -> window.hwnd) |> Set.ofList
                 let emptyFrames = if item.appId="" then Set.empty else WindowLaunch.emptyFrames()
@@ -142,10 +142,10 @@ type WindowLaunchTracker(?start:GroupTemplateItem -> Process, ?timeout:TimeSpan,
         match folders.TryGetValue hwnd with
         | true,task when task.Status=Threading.Tasks.TaskStatus.RanToCompletion ->
             folders.Remove hwnd |> ignore
-            task.Result |> Option.map(fun value -> value.path)
+            task.Result
         | true,_ -> None
         | _ ->
-            folders.[hwnd] <- Threading.Tasks.Task.Run(fun () -> Shell.getShellFolder hwnd)
+            folders.[hwnd] <- Threading.Tasks.Task.Run(fun () -> Shell.templateFolder hwnd)
             None
 
     let protectedWindow hwnd =

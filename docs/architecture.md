@@ -604,8 +604,14 @@ Group templates are launch recipes under a separate `groupTemplates` settings
 object (schema 1). They do not change workspace snapshots or session restoration.
 Each template has a stable ID, a name and an ordered list of targets, arguments
 and working directories. Saving captures only the current group. Explorer's
-active file-system folder is queried off the main STA, with a bounded wait before
-capture falls back to the application's path. Saving assigns a unique numbered
+active location is queried off the main STA. File-system folders, including
+Desktop, keep their paths. Home, This PC, Recycle Bin, Network and Gallery
+use stable Shell targets for both launch and window matching. These virtual
+locations cannot receive file drops. If Shell.Windows misses a window, capture
+checks the Windows 11 address bar for a supported location and verifies that
+any resulting directory exists. Unreadable Explorer tabs join the skipped
+items warning, including queries still pending after three seconds.
+Saving assigns a unique numbered
 name immediately. Double-clicking the saved template opens the editor for
 renaming, adding or removing targets and supplying launch arguments.
 
