@@ -36,7 +36,7 @@ jobs:
       - name: Assemble public files
         run: |
           mkdir -p _site/docs
-          cp -R index.html privacy.html CNAME robots.txt sitemap.xml assets guide _site/
+          cp -R privacy.html CNAME robots.txt sitemap.xml assets guide _site/
           cp -R docs/images _site/docs/
       - name: Check the published site
         run: python3 guide-site/check-site.py _site

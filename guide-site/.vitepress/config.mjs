@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url'
 import sirv from 'sirv'
 import { defineConfig } from 'vitepress'
 import search from './search.mjs'
+import { homepage } from '../homepage.mjs'
 
 // Most sidebar entries use the article heading.
 const sections = [
@@ -35,13 +36,12 @@ export default defineConfig({
     plugins: [{
       name: 'local-homepage',
       configureServer(server) {
-        const root = fileURLToPath(new URL('../../', import.meta.url))
-        const home = sirv(root, { dev: true })
         const assets = sirv(fileURLToPath(new URL('../../assets/', import.meta.url)), { dev: true })
         server.middlewares.use('/assets', assets)
         server.middlewares.use((req, res, next) => {
-          if (req.url?.split('?')[0] === '/') home(req, res, next)
-          else next()
+          if (req.url?.split('?')[0] !== '/') return next()
+          res.setHeader('Content-Type', 'text/html; charset=utf-8')
+          res.end(homepage())
         })
       }
     }]

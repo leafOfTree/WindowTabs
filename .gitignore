@@ -17,3 +17,4 @@ tests/coverage/
 
 # Local homepage preview of the built VitePress guide
 /guide/
+/_site/

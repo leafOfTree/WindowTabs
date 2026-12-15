@@ -20,7 +20,8 @@ const trigger = picker.querySelector('summary');
 const choices = picker.querySelectorAll('[data-language]');
 const languages = new Set(Array.from(choices, choice => choice.dataset.language).filter(code => code !== 'auto'));
 const guidePaths = new Map(Array.from(choices, choice => [choice.dataset.language, choice.dataset.guide]));
-const dictionaries = new Map();
+const embeddedLocales = document.getElementById('site-locales');
+const dictionaries = new Map(embeddedLocales ? Object.entries(JSON.parse(embeddedLocales.textContent)) : []);
 let strings = {};
 let preference = 'auto';
 let request = 0;
@@ -45,7 +46,8 @@ async function applyLanguage() {
     ? [...(navigator.languages || []), navigator.language].map(matchLanguage).find(Boolean) || 'en'
     : preference;
   let language = selected;
-  if (selected !== 'en' && !dictionaries.has(selected)) {
+  // The source index.html can also be served directly without the site build.
+  if (!embeddedLocales && selected !== 'en' && !dictionaries.has(selected)) {
     try {
       const response = await fetch('assets/site/locales/' + selected + '.json');
       if (!response.ok) throw new Error(String(response.status));
