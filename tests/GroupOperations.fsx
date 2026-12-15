@@ -1594,6 +1594,57 @@ let main() =
                         onGroup(fun group -> group.tabActivate(Tab(shown),false))
                         waitSplit()
                         check (onGroup(fun group -> SplitView.paneOrder group.layout=[shown;foreign])) "The split did not come back as it was"
+                        // Commands on a parked split mutate otherSplits in place without unparking it.
+                        onHelper(fun () -> forms.[3].Pinned <- false; forms.[3].Show())
+                        try
+                            onGroup(fun group -> group.addWindow(fourth,false); group.tabActivate(Tab(behind),false))
+                            waitOperation()
+                            onGroup(fun group -> group.execute(SplitWith(fourth,SideBySide),current=behind))
+                            waitSplit()
+                            onGroup(fun group -> group.tabActivate(Tab(shown),false))
+                            waitSplit()
+                            check (onGroup(fun group -> group.layouts |> List.map SplitView.paneOrder = [[shown;foreign];[behind;fourth]]))
+                                  "Could not establish second parked split for in-place edit test"
+                            onGroup(fun group -> group.executeForPane(fourth,Swap None))
+                            waitOperation()
+                            check (onGroup(fun group -> group.topWindow=shown && group.layouts |> List.map SplitView.paneOrder = [[shown;foreign];[fourth;behind]]))
+                                  "Acting on a parked split unparked it or lost its swap"
+                            // Saving deletion of a parked split preserves the active split and cleans otherSplits.
+                            let savedActive = onGroup(fun group -> group.splitLayout.Value)
+                            let savedParked = onGroup(fun group -> (SplitView.layoutOf group.layouts.[1]).Value)
+                            onGroup(fun group -> group.execute(ReplaceLayout None,parkedLayouts=[savedActive]))
+                            waitOperation()
+                            check (onGroup(fun group -> group.splitLayout=Some savedActive && group.layouts.Length=1))
+                                  "Deleting another parked split collapsed or changed the active split"
+                            // Single + parkedLayouts promotes; Parked + deleted parked drops the deleted split.
+                            onGroup(fun group -> group.execute(EndSplit(Some shown)))
+                            waitOperation()
+                            onGroup(fun group -> group.execute(ReplaceLayout None,parkedLayouts=[savedActive;savedParked]))
+                            waitOperation()
+                            check (onGroup(fun group -> match group.layout with Parked s -> s=savedActive && group.layouts.Length=2 | _ -> false))
+                                  "Replacing layouts on a single view did not promote the surviving split"
+                            onGroup(fun group -> group.execute(ReplaceLayout None,parkedLayouts=[savedActive]))
+                            waitOperation()
+                            check (onGroup(fun group -> match group.layout with Parked s -> s=savedActive && group.layouts.Length=1 | _ -> false))
+                                  "Deleting an extra parked split left stale parked splits behind"
+                            onGroup(fun group -> group.execute(ReplaceLayout None,parkedLayouts=[]))
+                            waitOperation()
+                            check (onGroup(fun group -> group.layout=GroupLayout.Single && group.layouts.IsEmpty))
+                                  "Deleting all parked splits left stale parked splits behind"
+                            onGroup(fun group -> group.execute(SplitWith(foreign,SideBySide),current=shown))
+                            waitSplit()
+                        finally
+                            onGroup(fun group -> if group.windows.contains fourth then group.removeWindow fourth)
+                            onHelper(fun () -> forms.[3].Hide(); forms.[3].Pinned <- true; forms.[3].Bounds <- Rectangle(-20000,-20000,640,480))
+                        // BatchDragWindows hides a split's windows without EVENT_OBJECT_HIDE dropping them.
+                        try
+                            onHelper(fun () -> BatchDragWindows.hide shown; BatchDragWindows.hide foreign)
+                            onGroup(fun group -> group.main(foreign,WinEvent.EVENT_OBJECT_HIDE))
+                            onGroup(fun _ -> ())
+                            check (onGroup(fun group -> group.windows.contains foreign && group.splitLayout |> Option.exists(fun s -> SplitView.windows s=[shown;foreign])))
+                                  "EVENT_OBJECT_HIDE removed a window hidden for batch drag"
+                        finally
+                            onHelper(fun () -> BatchDragWindows.restore shown; BatchDragWindows.restore foreign)
                     // A tab behind chosen right after a swap, while the panes are still moving, fills
                     // the group's frame. It waited at the host pane's rectangle, and the change of front
                     // window dropped its placement as it would a stale follower's: it stayed pane-sized,

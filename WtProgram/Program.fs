@@ -2163,7 +2163,8 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                     let members = batch.members |> List.filter(fun h -> WinUserApi.IsWindow h && source.windows.contains((=) h))
                     if not members.IsEmpty then
                         let strip,order = match target with Some(h,order) -> Some h,order | None -> None,members
-                        let step = {group=strip; tabs=order; appArrivals=Set.empty; joining=(if strip=Some batch.source then [] else members); reorder=true; parkedLayouts=None; layout=(if strip=Some batch.source then None else batch.split |> Option.map Split)}
+                        let deferSplit = strip.IsNone && batch.split.IsSome
+                        let step = {group=strip; tabs=order; appArrivals=Set.empty; joining=(if strip=Some batch.source then [] else members); reorder=true; parkedLayouts=None; layout=(if strip=Some batch.source || deferSplit then None else batch.split |> Option.map Split)}
                         GroupEditorApply.drop step (fun outcome ->
                             let (Tab grabbed) = batch.grabbed.tab
                             if strip.IsNone && not(List.contains grabbed outcome.skipped) then
@@ -2171,7 +2172,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                                 |> Option.iter(fun g ->
                                     let target = g :?> GroupInfo
                                     target.invokeGroup(fun () ->
-                                        if not target.isExited then Services.get<TabStripDecorator>().landBatch(batch.grabbed,pt)))))) :> IBatchMove)
+                                        if not target.isExited then Services.get<TabStripDecorator>().landBatch(batch.grabbed,pt,?split=batch.split,?splitFrame=batch.frame)))))) :> IBatchMove)
         Services.register(DispatchedProgram(this, dispatcher) :> IProgram)
         Services.register(DispatchedFilterService(FilterService(), dispatcher) :> IFilterService)
         Services.register(DispatchedManagerView(ManagerViewService(), dispatcher) :> IManagerView)

@@ -858,6 +858,7 @@ module GroupTopmost =
 /// Remember which windows the drag hid so a replacement instance can show them again.
 module BatchDragWindows =
     let private key = "WindowTabs.HiddenForDrag.v1"
+    let isHidden hwnd = WinUserApi.GetProp(hwnd,key)<>IntPtr.Zero
     let private visibility hwnd flag =
         WinUserApi.SetWindowPos(hwnd,IntPtr.Zero,0,0,0,0,flag ||| SetWindowPosFlags.SWP_NOACTIVATE |||
             SetWindowPosFlags.SWP_NOMOVE ||| SetWindowPosFlags.SWP_NOSIZE ||| SetWindowPosFlags.SWP_NOZORDER |||

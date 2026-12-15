@@ -80,6 +80,10 @@ let main() =
     let rows row = DesktopDraft.ofDesktop [row] []
     let change = DesktopPlan.make (rows multi) (rows (GroupDraft.removeFromPane d multi))
     check (change.groups.Head.parkedLayouts=Some [pair a b]) "Editing the second split lost the first one"
+    let withParked = {GroupDraft.ofGroup (IntPtr 1) [e;a;b;c;d] Set.empty (Split(pair c d)) with others=[pair a b]}
+    check ((GroupDraft.moveTab e 1 withParked).tabs=[a;b;e;c;d]) "Moving a tab into a parked split broke its tab contiguity"
+    let separatedParked = {GroupDraft.ofGroup (IntPtr 1) [a;c;b;d;e] Set.empty (Split(pair d e)) with others=[pair a b]}
+    check ((GroupDraft.removeFromPane d separatedParked).tabs=[a;b;c;d;e]) "Removing a pane did not restore contiguity for parked splits"
     let m = GroupDraft.moveTab a 1 g2
     check (m.tabs=[b;a;c;d] && GroupDraft.paneWindows m=[b;a] && m.focused=[Second]) (sprintf "A pane tab moved past the other did not take its pane along: %A" m)
     check ((GroupDraft.moveTab c 1 g2).tabs=[a;b;c;d] && GroupDraft.paneWindows (GroupDraft.moveTab c 1 g2)=[a;b]) (sprintf "A tab in no pane moved among the panes' tabs did not land after them, or changed the panes: %A" (GroupDraft.moveTab c 1 g2).tabs)
@@ -230,6 +234,10 @@ let main() =
            && planClose.groups |> List.forall(fun step -> not (List.contains b step.tabs)))
           (sprintf "Save did not plan to close the bin's windows, or kept one in its group: %A" planClose)
     check (DesktopDraft.emptyCells (DesktopDraft.edit 0 (GroupDraft.cut a [First] ThreeColumns) desk)=2) "The desktop did not count its empty cells"
+    let withEmptyOther = DesktopDraft.ofDesktop [{g1 with others=[{pair a b with tree={axis=SideBySide;ratio=0.5;first=occupied a;second=Leaf Empty}}]}] [d;e;f]
+    check (DesktopDraft.emptyCells withEmptyOther=1) "The desktop did not count empty cells in parked splits"
+    let deskOthers = DesktopDraft.ofDesktop [{GroupDraft.ofGroup (IntPtr 1) [a;b;c] Set.empty GroupLayout.Single with others=[pair a b]};g2] [e;f]
+    check ((DesktopDraft.moveBlock [d;e] 0 1 deskOthers).groups.[0].tabs=[a;b;d;e;c]) "Moving a block into a parked split broke its pane tab contiguity"
 
     // The plan: only what changed, per group.
     check (DesktopPlan.isEmpty (DesktopPlan.make desk desk)) "An unchanged desktop made a plan"
@@ -1019,6 +1027,21 @@ let main() =
                 click b (tr Strings.GroupEditor.keepOpen)
                 check (editor.Draft.closing.IsEmpty && (List.last editor.Draft.groups).tabs=[b] && not (List.contains b editor.Draft.loose)) (sprintf "Keep open did not give the row tab a row of its own: %A" editor.Draft)
                 check (not (texts (editor.TabMenu b) |> List.contains (tr Strings.GroupEditor.newGroup))) "A tab alone in its row was offered New group"
+                clickTab (List.last editor.Layout.rows) b
+                check (not (texts (editor.TabMenu b) |> List.contains (tr Strings.GroupEditor.newGroup))) "A selected singleton row was offered New group"
+                let countBeforeSingletonClick = editor.Draft.groups.Length
+                editor.MouseDown(centre editor.Layout.newGroup)
+                editor.MouseUp(centre editor.Layout.newGroup)
+                check (editor.Draft.groups.Length=countBeforeSingletonClick) "Clicking New group split a singleton row"
+                editor.Press Keys.Escape
+                for hwnd in editor.Draft.groups.[row].tabs do
+                    editor.MouseDown(centre (tabIn editor.Layout.rows.[row] hwnd),Keys.Control)
+                    editor.MouseUp(centre (tabIn editor.Layout.rows.[row] hwnd))
+                check (not (texts (editor.TabMenu x) |> List.contains (tr Strings.GroupEditor.newGroup))) "Selecting a whole existing row offered New group"
+                editor.MouseDown(centre editor.Layout.newGroup)
+                editor.MouseUp(centre editor.Layout.newGroup)
+                check (editor.Draft.groups.Length=countBeforeSingletonClick) "Clicking New group duplicated a whole existing row"
+                editor.Press Keys.Escape
                 // Move to New group from a row, by the menu, and back.
                 let loose = editor.Draft.loose
                 click x (tr Strings.GroupEditor.newGroup)
@@ -1072,6 +1095,11 @@ let main() =
             editor.Press Keys.Escape
             editor.Press Keys.Escape
             check editor.Expanded.IsNone "Escape did not clear selection then fold"
+            let toggle = editor.Layout.rows.[rowOf d].toggle
+            editor.MouseDown(centre toggle)
+            editor.Press Keys.Escape
+            editor.MouseUp(centre toggle)
+            check (editor.Expanded.IsNone && not editor.IsClosed) "Escape did not cancel a pressed toggle button without closing the editor"
             // A window in no group dragged onto a row's tabs joins that group.
             let rowsBefore = editor.Draft.groups.Length
             let l = editor.Layout
@@ -1380,6 +1408,12 @@ let main() =
             editor.MouseMove(centre l.newGroup)
             editor.MouseUp(centre l.newGroup)
             check (editor.Draft.groups.Length=1 && editor.Draft.groups.[0].tabs=[c;a;b] && editor.Expanded=None) (sprintf "A row dropped on + New group changed something: %A" editor.Draft)
+            let beforeRowEscape = editor.Draft
+            editor.MouseDown(room editor.Layout.rows.[0].band)
+            editor.MouseMove(Point((room editor.Layout.rows.[0].band).X,(room editor.Layout.rows.[0].band).Y+Dpi.scale 12))
+            editor.Press Keys.Escape
+            editor.MouseUp(Point((room editor.Layout.rows.[0].band).X,(room editor.Layout.rows.[0].band).Y+Dpi.scale 12))
+            check (not editor.IsClosed && editor.Draft=beforeRowEscape) "Escape did not cancel a row drag without closing the editor"
             // A whole row dropped on the bin puts every window of it there, to close on Save.
             do
                 let editor = GroupEditorForm(desk,[{group=Some(IntPtr 1); frame=frame; active=a};{group=Some(IntPtr 2); frame=frame; active=c}],shown,None)

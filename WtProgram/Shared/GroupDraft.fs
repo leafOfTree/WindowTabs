@@ -55,7 +55,7 @@ type TabSelection(?explicitMarks:bool) =
                 else Set.union marked block
     member _.single hwnd = anchor <- Some hwnd; anchorBlock <- Set.empty; marked <- if explicitMarks then Set.empty else Set.singleton hwnd
 
-type BatchDrag = { split:SplitLayout option; source:IntPtr; members:IntPtr list; grabbed:TabDragInfo; infos:(Tab * TabInfo) list }
+type BatchDrag = { split:SplitLayout option; frame:Rect option; source:IntPtr; members:IntPtr list; grabbed:TabDragInfo; infos:(Tab * TabInfo) list }
 type BatchHitFrame = {
     order:IntPtr list
     motion:Pt
@@ -117,6 +117,8 @@ module GroupDraft =
     let paneWindows draft = leaves draft |> List.choose(fun (_,pane) -> match pane with Occupied hwnd -> Some hwnd | Empty -> None)
     /// The split button's slots still empty, first to last.
     let emptyCells draft = leaves draft |> List.choose(fun (path,pane) -> if pane=Empty then Some path else None)
+    let emptyCellCount draft =
+        (emptyCells draft).Length + (draft.others |> List.sumBy(fun s -> (SplitView.emptyPanes s).Length))
     let inPane hwnd draft = List.contains hwnd (paneWindows draft)
     let pathOf hwnd draft = draft.panes |> Option.bind(SplitTree.pathOf hwnd)
     /// Project the row onto the tab being edited without changing the saved selection.
@@ -197,20 +199,29 @@ module GroupDraft =
     /// the strip, as the strip itself keeps them: once a pane is placed, the tab of a window
     /// split in from far along the strip joins the others' tabs, and a tab in no pane moved
     /// among them lands after them.
-    let private tabsInPaneOrder draft =
-        let panes = paneWindows draft
-        match draft.tabs |> List.tryFindIndex(fun hwnd -> List.contains hwnd panes) with
-        | Some first ->
-            let others = draft.tabs |> List.filter(fun hwnd -> not(List.contains hwnd panes))
-            let tabs = List.take first others @ panes @ List.skip first others
-            if tabs=draft.tabs then draft else normalize {draft with tabs=tabs}
-        | None -> draft
+    let private keepSplitTogether (tabs:IntPtr list) (panes:IntPtr list) =
+        let panes = panes |> List.filter(fun hwnd -> List.contains hwnd tabs)
+        if panes.Length<=1 then tabs
+        else
+            match tabs |> List.tryFindIndex(fun hwnd -> List.contains hwnd panes) with
+            | Some first ->
+                let others = tabs |> List.filter(fun hwnd -> not(List.contains hwnd panes))
+                let at = min others.Length (tabs |> List.take first |> List.filter(fun hwnd -> not(List.contains hwnd panes)) |> List.length)
+                List.take at others @ panes @ List.skip at others
+            | None -> tabs
+
+    let tabsInPaneOrder draft =
+        let splits =
+            (draft.panes |> Option.map(fun node -> SplitTree.leaves [] node |> List.choose(fun (_,pane) -> match pane with Occupied hwnd -> Some hwnd | Empty -> None)) |> Option.toList) @
+            (draft.others |> List.map SplitView.windows)
+        let tabs = splits |> List.fold keepSplitTogether draft.tabs
+        if tabs=draft.tabs then draft else normalize {draft with tabs=tabs}
 
     /// The pane goes and its neighbour takes the room; the window stays a tab.
     let removeFromPane hwnd draft =
         let draft = forWindow hwnd draft
         match draft.panes with
-        | Some node -> normalize {draft with panes=Some(SplitTree.removeWindow hwnd node)}
+        | Some node -> tabsInPaneOrder (normalize {draft with panes=Some(SplitTree.removeWindow hwnd node)})
         | None -> draft
 
     /// The tab moved to the index along the strip; a pinned tab stays among the pinned ones. A
@@ -417,7 +428,7 @@ module DesktopDraft =
         let arrivals = members |> List.filter(fun h -> not(List.contains h g.tabs))
         let lifted = List.fold(fun d h -> lift h d) draft arrivals
         let pinned = Set.union g.pinned (pinsOf arrivals draft)
-        lifted |> updateGroup target (fun row -> GroupDraft.normalize {row with tabs=order; pinned=pinned}) |> prune
+        lifted |> updateGroup target (fun row -> GroupDraft.tabsInPaneOrder (GroupDraft.normalize {row with tabs=order; pinned=pinned})) |> prune
 
     /// The window leaves its group and stands on its own.
     let moveToLoose hwnd draft =
@@ -491,7 +502,7 @@ module DesktopDraft =
         {draft with groups=groups; manual=manual; loose=draft.loose |> List.filter(fun h -> not(joined.Contains h))}
 
     /// How many of the split button's slots are still empty, over every row.
-    let emptyCells draft = draft.groups |> List.sumBy(fun g -> (GroupDraft.emptyCells g).Length)
+    let emptyCells draft = draft.groups |> List.sumBy GroupDraft.emptyCellCount
 
 /// What Save does to one group.
 type GroupPlan = {

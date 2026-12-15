@@ -338,14 +338,27 @@ type DragFloatingState(info:DragFloatingStateInfo) =
             aimed <- (if aim=SplitAim && not show then Some(key,target,pt) else None)
             if aimed.IsSome then restTimer.Start() else restTimer.Stop()
             None
+    let joinStrip strip ptScreen =
+        clearCandidate()
+        dwell <- None
+        flung <- None
+        aimed <- None
+        restTimer.Stop()
+        animationWindow.setIsVisible(false)
+        info.onDragIn(strip, ptScreen)
     do restTimer.Tick.Add(fun _ ->
         match aimed,retryAt with
-        | Some(key,target,pt),_ -> previewAt key target pt |> ignore
+        | Some(key,target,pt),_ ->
+            match previewAt key target pt with
+            | Some strip when info.targets.contains strip -> joinStrip strip pt
+            | _ -> ()
         | None,Some pt ->
             retryAt <- None
             restTimer.Stop()
             DragRouting.exposedAt pt info.layoutTargets |> Option.iter(fun key ->
-                previewAt key (info.layoutTargets.find key) pt |> ignore)
+                match previewAt key (info.layoutTargets.find key) pt with
+                | Some strip when info.targets.contains strip -> joinStrip strip pt
+                | _ -> ())
         | None,None -> restTimer.Stop())
     /// Drops into the pane under the pointer; false when there is none, or its place is still
     /// growing: let go then, the tab comes out as when let go before the rest was over.
@@ -360,21 +373,13 @@ type DragFloatingState(info:DragFloatingStateInfo) =
         member this.mouseMove(ptScreen) =
             retryAt <- None
             let hit,owner = DragRouting.windowsAt ptScreen
-            let joinStrip strip =
-                clearCandidate()
-                dwell <- None
-                flung <- None
-                aimed <- None
-                restTimer.Stop()
-                animationWindow.setIsVisible(false)
-                info.onDragIn(strip, ptScreen)
             match DragRouting.resolve info.targets info.layoutTargets ptScreen hit owner with
-            | StripHit target -> joinStrip target
+            | StripHit target -> joinStrip target ptScreen
             | LayoutHit key ->
                 let target = info.layoutTargets.find key
                 // Over a group's window near its tabs, the tab goes with them.
                 match previewAt key target ptScreen with
-                | Some strip when info.targets.contains strip -> joinStrip strip
+                | Some strip when info.targets.contains strip -> joinStrip strip ptScreen
                 | _ -> float ptScreen
             | FreeHit ->
                 clearCandidate()

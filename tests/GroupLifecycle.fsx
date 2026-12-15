@@ -2084,7 +2084,7 @@ let main() =
                     pumpUntil "The dropped batch settled behind the covering window" (fun () ->
                         onGroup dragSource (fun group -> group.isPlacementIdle && rank group.topWindow < rank d))
                     let infos = onGroup dragSource (fun g -> [for h in [a;b] -> Tab h,g.ts.tabInfo(Tab h)])
-                    let batch = {split=None; source=dragSource.hwnd; grabbed=carried; members=[a;b]; infos=infos}
+                    let batch = {split=None; frame=None; source=dragSource.hwnd; grabbed=carried; members=[a;b]; infos=infos}
                     let hasPaint (strip:TabStrip) =
                         let image,_ = strip.rowImage()
                         use bitmap = image.bitmap

@@ -1858,9 +1858,13 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
                         |> Option.map(fun g -> g.group,g.tabs.Head)
                     reselect()))
 
+    let isWholeExistingRow (targets:IntPtr list) =
+        let wanted = set targets
+        not targets.IsEmpty && groups() |> List.exists(fun g -> g.tabs.Length=targets.Length && set g.tabs=wanted)
+
     /// Keep the source in view when there is room for both it and the new row.
     let newGroupNear (targets:IntPtr list) =
-        if not targets.IsEmpty then
+        if not targets.IsEmpty && not(isWholeExistingRow targets) then
             slid (fun () ->
                 let next = DesktopDraft.newGroupAfterSelection targets current
                 selection.clear()
@@ -1921,7 +1925,7 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
                     Some(destinationItem g move))
         // New group an item of its own under Move to: one action, with no list to open.
         let newGroup =
-            if alone && not(selection.contains hwnd) then []
+            if (alone && not(selection.contains hwnd)) || isWholeExistingRow targets then []
             else [ regular (tr Strings.GroupEditor.newGroup) (fun () -> newGroupNear targets) ]
         let moveTo = if rows.IsEmpty then [] else [ CmiPopUp({ text=tr Strings.GroupEditor.moveTo; image=None; items=List2(rows) }) ]
         let closeText = if targets.Length>1 then Strings.GroupEditor.closeSelectedOnSave else Strings.GroupEditor.closeOnSave
@@ -2045,7 +2049,7 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
             [ regular (tr (if open' then Strings.GroupEditor.collapseRow else Strings.GroupEditor.expandRow)) (fun () -> expand (if open' then None else Some index)) ]
             @ (if groupMarks.Contains (groups()).[index].tabs.Head then
                    let targets = selection.items (ordered())
-                   [ regular (tr Strings.GroupEditor.newGroup) (fun () -> newGroupNear targets) ]
+                   if not(isWholeExistingRow targets) then [ regular (tr Strings.GroupEditor.newGroup) (fun () -> newGroupNear targets) ] else []
                else [])
             @ (if others.IsEmpty then [] else [ CmiPopUp({ text=tr Strings.GroupEditor.mergeInto; image=None; items=List2(others) }) ])
             @ [ regular (tr Strings.GroupEditor.ungroup) (fun () -> splitRow index)
@@ -2062,32 +2066,57 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
                 flyout <- false)
         | None -> ()
 
-    let press (keys:Keys) =
-      if keys=undoKey || isRedo keys then history (isRedo keys)
-      elif not closed && (keys &&& Keys.KeyCode)=Keys.Escape then
-        if drag.IsSome then
-            let d = drag.Value
-            current <- d.origin
-            selected <- d.originSelected
-            drag <- None
-            hideDragImage()
-            lifted <- false
-            vacated <- []
-            batchSlot <- None
-            layoutKey <- None
-            batch <- []
-            selection.clear()
-            refresh()
-        elif flyout then (flyout <- false; refresh())
-        elif not((selection.items (ordered())).IsEmpty) then
-            selection.clear()
-            refreshSelection()
-        elif (expandedRow()).IsSome then expand None
-        else cancel()
+    let clearCaptureState() =
+        dragScrollTimer.Stop()
+        scrollDrag <- None
+        pendingButton <- None
+        batch <- []
+        modifiedPress <- false
+        completeClick <- ignore
+
+    let cancelPointerState() =
+        let cancelled =
+            if drag.IsSome then
+                let d = drag.Value
+                current <- d.origin
+                selected <- d.originSelected
+                drag <- None
+                hideDragImage()
+                lifted <- false
+                vacated <- []
+                batchSlot <- None
+                layoutKey <- None
+                selection.clear()
+                clearCaptureState()
+                refresh()
+                true
+            elif rowDrag.IsSome then
+                rowDrag <- None
+                hideDragImage()
+                clearCaptureState()
+                refresh()
+                true
+            elif pendingButton.IsSome || scrollDrag.IsSome then
+                clearCaptureState()
+                if form.IsHandleCreated then form.Invalidate()
+                true
+            else false
         if drag.IsNone && rowDrag.IsNone then
             match pendingPreviews with
             | Some value -> pendingPreviews <- None; setPreviews value
             | None -> ()
+        cancelled
+
+    let press (keys:Keys) =
+      if keys=undoKey || isRedo keys then history (isRedo keys)
+      elif not closed && (keys &&& Keys.KeyCode)=Keys.Escape then
+        if not(cancelPointerState()) then
+            if flyout then (flyout <- false; refresh())
+            elif not((selection.items (ordered())).IsEmpty) then
+                selection.clear()
+                refreshSelection()
+            elif (expandedRow()).IsSome then expand None
+            else cancel()
 
     let showTitle() =
         titleTimer.Stop()
@@ -2161,7 +2190,7 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
         elif l.cancel.Contains pt then cancel()
         elif l.newGroup.Contains pt then
             let targets = selection.items (ordered())
-            if not targets.IsEmpty then pendingButton <- Some(l.newGroup,fun () -> newGroupNear targets)
+            if not targets.IsEmpty && not(isWholeExistingRow targets) then pendingButton <- Some(l.newGroup,fun () -> newGroupNear targets)
         else
             match l.rows |> List.tryFind(fun row -> (row.band.Contains pt || row.picture.Contains pt)) with
             | Some row ->
@@ -2607,10 +2636,11 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
         form.MouseDown.Add(fun e -> buttonDown e.Button e.Location)
         form.MouseMove.Add(fun e -> mouseMove e.Location)
         form.MouseUp.Add(fun e -> buttonUp e.Button e.Location)
+        let hasCaptureState() = drag.IsSome || rowDrag.IsSome || pendingButton.IsSome || scrollDrag.IsSome
         form.MouseCaptureChanged.Add(fun _ ->
-            if drag.IsSome && not form.Capture then
+            if hasCaptureState() && not form.Capture then
                 form.BeginInvoke(Action(fun () ->
-                    if not closed && drag.IsSome && not form.Capture then press Keys.Escape)) |> ignore)
+                    if not closed && hasCaptureState() && not form.Capture then cancelPointerState() |> ignore)) |> ignore)
         form.MouseWheel.Add(fun e -> wheel e.Delta)
         form.MouseLeave.Add(fun _ ->
             pointTitle None

@@ -367,27 +367,45 @@ type TabStripDecorator(group:WindowGroup) as this =
             Pt(between (area.Left,max area.Left (area.Right-frame.width)) x,frame.y)
 
     /// Place the new group using its own final tab order, width and dock.
-    member this.landBatch(drag:TabDragInfo, pointer:Pt) =
+    member this.landBatch(drag:TabDragInfo, pointer:Pt, ?split:SplitLayout, ?splitFrame:Rect) =
         if this.ts.tabs.contains drag.tab && group.windows.contains group.topWindow then
             DragOutPlacement.monitorAt pointer |> Option.iter(fun monitor ->
                 let window = os.windowFromHwnd group.topWindow
                 let bounds,visible = window.bounds,window.visibleBounds
                 let work = monitor.workRect
-                let size = DragOutPlacement.size visible.size work
+                let splitLayout =
+                    split |> Option.bind(fun layout ->
+                        match SplitView.prune group.windows.contains (Split layout) with
+                        | Split pruned -> Some pruned
+                        | _ -> None)
+                let rawSize =
+                    match splitLayout,splitFrame with
+                    | Some _,Some full when not full.isEmpty -> full.size
+                    | Some _,_ when not group.layoutFrame.isEmpty -> group.layoutFrame.size
+                    | _ -> visible.size
+                let size = DragOutPlacement.size rawSize work
                 let align (frame:Rect) =
                     let strip,_ = this.placementFor(frame,false)
                     let grip = strip.bounds.location.add(this.ts.dropOffset(drag,strip))
                     DragOutPlacement.fit work (Rect(frame.location.add(pointer.sub(grip)),size))
                 let frame = Rect(pointer,size) |> align |> align
-                let border,extra =
-                    if window.isMaximized || window.isMinimized then Pt(),Sz()
-                    else visible.location.sub(bounds.location),Sz(bounds.width-visible.width,bounds.height-visible.height)
-                let origin = frame.location.sub(border).sub(work.location.sub(monitor.displayRect.location))
-                window.setPlacement({ window.placement with showCmd=ShowWindowCommands.SW_SHOWNOACTIVATE
-                                                            rcNormalPosition=Rect(origin,Sz(frame.width+extra.width,frame.height+extra.height)) })
-                // Placement preserves z-order. Raise the landed group even if Windows refuses focus.
-                window.raise()
-                group.tabActivate(Tab window.hwnd,true))
+                match splitLayout with
+                | Some layout ->
+                    group.landSplit(layout,frame)
+                    let focus = SplitView.focusedWindow layout |> Option.filter group.windows.contains |> Option.defaultValue group.topWindow
+                    let target = os.windowFromHwnd focus
+                    target.raise()
+                    group.tabActivate(Tab focus,true)
+                | None ->
+                    let border,extra =
+                        if window.isMaximized || window.isMinimized then Pt(),Sz()
+                        else visible.location.sub(bounds.location),Sz(bounds.width-visible.width,bounds.height-visible.height)
+                    let origin = frame.location.sub(border).sub(work.location.sub(monitor.displayRect.location))
+                    window.setPlacement({ window.placement with showCmd=ShowWindowCommands.SW_SHOWNOACTIVATE
+                                                                rcNormalPosition=Rect(origin,Sz(frame.width+extra.width,frame.height+extra.height)) })
+                    // Placement preserves z-order. Raise the landed group even if Windows refuses focus.
+                    window.raise()
+                    group.tabActivate(Tab window.hwnd,true))
 
     member this.beginRename(hwnd) =
         let tab = Tab(hwnd)
@@ -1123,7 +1141,7 @@ type TabStripDecorator(group:WindowGroup) as this =
                         let _,sprite = this.ts.tabSprites.pick(fun (location,sprite) -> if sprite.id=tab then Some(location,sprite) else None)
                         let info = { sourceInFront=group.windows.contains(os.foreground.hwnd); tab=tab; tabOffset=grip; tabSize=sprite.size
                                      tabInfo=this.ts.tabInfo(tab); tabShift=0; tabAlignment=this.ts.dragAlignment; column=this.ts.dragColumn tab; below=(this.ts.dock=TabDockBottom) }
-                        let batch = {source=this.ts.hwnd; members=members; grabbed=info; split=SplitView.layoutOf layout
+                        let batch = {source=this.ts.hwnd; members=members; grabbed=info; split=SplitView.layoutOf layout; frame=Some group.layoutFrame
                                      infos=members |> List.map(fun h -> Tab h,this.ts.tabInfo(Tab h))}
                         let offset,draw = this.ts.dragTabs(List.map Tab members,tab)
                         Services.dragDrop.beginDrag(this.ts.hwnd,draw,grip.add(offset),ptScreen,box batch,fun () -> this.invokeAsync menu)
@@ -1156,7 +1174,7 @@ type TabStripDecorator(group:WindowGroup) as this =
                         let _,sprite = this.ts.tabSprites.pick(fun (location,sprite) -> if sprite.id=tab then Some(location,sprite) else None)
                         let info = { sourceInFront=inFront; tab=tab; tabOffset=dragOffset; tabSize=sprite.size; tabInfo=this.ts.tabInfo(tab); tabShift=0
                                      tabAlignment=this.ts.dragAlignment; column=this.ts.dragColumn tab; below=(this.ts.dock=TabDockBottom) }
-                        let dragInfo = if members.Length>1 then box {split=None; source=this.ts.hwnd; members=members; grabbed=info; infos=members |> List.map(fun h -> Tab h,this.ts.tabInfo(Tab h))} else box info
+                        let dragInfo = if members.Length>1 then box {split=None; frame=None; source=this.ts.hwnd; members=members; grabbed=info; infos=members |> List.map(fun h -> Tab h,this.ts.tabInfo(Tab h))} else box info
                         let offset,draw = this.ts.dragTabs(List.map Tab members,tab)
                         let clicked() =
                             if modified then this.invokeSync(fun () ->
@@ -1235,9 +1253,14 @@ type TabStripDecorator(group:WindowGroup) as this =
                 // Windows can hit the invisible resize border just beyond the DWM frame.
                 let point =
                     if bounds.containsPoint pt || bounds.isEmpty then pt
-                    elif (os.windowFromHwnd group.topWindow).bounds.containsPoint pt then
-                        Pt(max bounds.left (min (bounds.right-1) pt.x),max bounds.top (min (bounds.bottom-1) pt.y))
-                    else pt
+                    else
+                        let panes =
+                            match group.splitLayout with
+                            | Some s -> SplitView.windows s
+                            | None -> [group.topWindow]
+                        if panes |> List.exists(fun pane -> (os.windowFromHwnd pane).bounds.containsPoint pt) then
+                            Pt(max bounds.left (min (bounds.right-1) pt.x),max bounds.top (min (bounds.bottom-1) pt.y))
+                        else pt
                 SplitGeometry.dropAt point (Dpi.scale SplitMetrics.edgeZone) (Dpi.scale SplitMetrics.outerZone) gap bounds group.splitLayout
                 |> Option.map(fun ((path,axis,side),rect) -> SplitAt(path,axis,side),rect))
         if not(WinUserApi.IsWindow hwnd) then None
@@ -1307,12 +1330,14 @@ type TabStripDecorator(group:WindowGroup) as this =
                   if members.IsEmpty then rest else
                   let index =
                     match preview with
-                    | Some frame when List.filter(fun h -> List.contains h rest) frame.order=rest ->
+                    | Some frame when List.filter(fun h -> List.contains h rest) frame.order=rest &&
+                                      rest |> List.forall(fun h -> bounds.ContainsKey(Tab h) && frame.next.ContainsKey(Tab h)) ->
                         let before = frame.order |> List.takeWhile(fun h -> not(List.contains h members)) |> List.filter(fun h -> List.contains h rest) |> List.length
                         let motion = if vertical then frame.motion.y else frame.motion.x
-                        let carried = members |> List.map(fun h -> frame.next.[Tab h])
+                        let carried = members |> List.choose(fun h -> frame.next.TryFind(Tab h))
                         // Wait for the sliding neighbour's settled midpoint on a reversal.
-                        if motion>0 then
+                        if carried.IsEmpty then before
+                        elif motion>0 then
                             let edge = carried |> List.map(fun r -> if vertical then r.bottom else r.right) |> List.max
                             let crossed = rest |> List.skip before |> List.takeWhile(fun h ->
                                 edge >= max (midpoint bounds.[Tab h]) (midpoint frame.next.[Tab h]))
@@ -1334,9 +1359,12 @@ type TabStripDecorator(group:WindowGroup) as this =
                     let inside h = List.contains h panes
                     let left = rest |> List.take index |> List.rev |> List.takeWhile inside |> List.length
                     let right = rest |> List.skip index |> List.takeWhile inside |> List.length
-                    let pointer = if vertical then pt.y else pt.x
-                    let boundary = (midpoint bounds.[Tab rest.[index-1]] + midpoint bounds.[Tab rest.[index]])/2
-                    if left<right || (left=right && pointer<boundary) then index-left else index+right
+                    match bounds.TryFind(Tab rest.[index-1]),bounds.TryFind(Tab rest.[index]) with
+                    | Some prevRect,Some nextRect ->
+                        let pointer = if vertical then pt.y else pt.x
+                        let boundary = (midpoint prevRect + midpoint nextRect)/2
+                        if left<right || (left=right && pointer<boundary) then index-left else index+right
+                    | _ -> index
                   List.take index rest @ members @ List.skip index rest
                 let pinned,ordinary = List.partition PinnedTabs.contains rest
                 let pinnedBatch,ordinaryBatch = List.partition PinnedTabs.contains members
@@ -1505,16 +1533,19 @@ type TabStripDecorator(group:WindowGroup) as this =
                         window.hideOffScreen(None)
                         // Losing a pane already chose its neighbour. A different parked split
                         // can now be first in the list and must stay parked.
-                        if not wasPane && dragSource=Some hwnd then
+                        if not wasPane && dragSource=Some hwnd && dragInfo.sourceInFront then
                             match group.layout,dragParked with
                             | Parked s,Some previous when s.tree=previous.tree -> group.execute FocusOther
                             | Parked _,None when wasTop ->
-                                group.showTabBefore hwnd
-                                // Without a recorded predecessor, stacking can expose any pane.
-                                // Return to the most recently parked split instead of showing one pane alone.
-                                match group.layout,group.layoutFor group.topWindow with
-                                | Parked _,Parked _ -> group.execute FocusOther
-                                | _ -> ()
+                                if dragPartner<>IntPtr.Zero && dragPartner<>hwnd && group.windows.contains dragPartner && group.layoutFor dragPartner=GroupLayout.Single then
+                                    group.tabActivate(Tab dragPartner,false)
+                                else
+                                    group.showTabBefore hwnd
+                                    // Without a recorded predecessor, stacking can expose any pane.
+                                    // Return to the most recently parked split instead of showing one pane alone.
+                                    match group.layout,group.layoutFor group.topWindow with
+                                    | Parked _,Parked _ -> group.execute FocusOther
+                                    | _ -> ()
                             | _ -> ()
                         dragParked <- None
                         joinedByDrag <- false

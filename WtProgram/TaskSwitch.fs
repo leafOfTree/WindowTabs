@@ -716,10 +716,12 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?search:unit -> unit, ?ma
     let mutable deferred = false
     let mutable lastCanvas : Bitmap = null
     let mutable lastCards : struct(float32 * float32 * float32 * bool * Bitmap) array = [||]
+    let mutable lastActiveTier = -1
     let clearSprites() =
         deferred <- false
         lastCanvas <- null
         lastCards <- [||]
+        lastActiveTier <- -1
         for image in sprites.Values do image.Dispose()
         sprites.Clear()
     let animation = new Timer(Interval=8)
@@ -1219,7 +1221,9 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?search:unit -> unit, ?ma
                     offset <- offset+1
             // Recompose only the strip covered by a changed card, in the original stack order.
             // Search overlays and fresh targets always need a complete frame.
-            let reuse = searchFieldHeight=0 && isNull searchPrevious && items.Length>0
+            let activeTier = if tierRows>1 then selected/tierColumns else -1
+            let sameFrame = searchFieldHeight=0 && isNull searchPrevious && items.Length>0
+            let reuse = sameFrame && (tierRows<=1 || lastActiveTier=activeTier)
             let radiusX = int(ceil(float(cell+2*shadowPadding)*0.53))+2
             let mutable left,right = 0,width
             if reuse && Object.ReferenceEquals(lastCanvas,bitmap) && lastCards.Length=states.Length then
@@ -1237,8 +1241,9 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?search:unit -> unit, ?ma
                 g.FillRectangle(Brushes.Transparent,strip)
                 g.CompositingMode <- Drawing2D.CompositingMode.SourceOver
             else g.Clear(Color.Transparent)
-            lastCanvas <- if reuse then bitmap else null
+            lastCanvas <- if sameFrame then bitmap else null
             lastCards <- states
+            lastActiveTier <- if sameFrame then activeTier else -1
             use back = SettingsShapes.rounded (RectangleF(0.5f,0.5f,float32 cell-1.0f,float32 cardHeight-1.0f)) (float32(Dpi.scale 10))
             use rim = new Pen(Color.FromArgb(115,125,140),float32(Dpi.scale 1))
             use paper = new SolidBrush(Color.FromArgb(37,42,50))
@@ -1279,7 +1284,7 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?search:unit -> unit, ?ma
                 let matrix = new Imaging.ColorMatrix()
                 matrix.Matrix33 <- 1.0f-reveal
                 outgoing.SetColorMatrix(matrix)
-                g.DrawImage(searchPrevious,Rectangle((if groupSlide then -int(float32(Dpi.scale 24)*reveal) else 0),0,width,height),0,0,width,height,GraphicsUnit.Pixel,outgoing)
+                g.DrawImage(searchPrevious,Rectangle((width-searchPrevious.Width)/2+(if groupSlide then -int(float32(Dpi.scale 24)*reveal) else 0),(height-searchPrevious.Height)/2,searchPrevious.Width,searchPrevious.Height),0,0,searchPrevious.Width,searchPrevious.Height,GraphicsUnit.Pixel,outgoing)
             if searchFieldHeight>0 then
                 for child in form.Controls do
                     if child.Width>0 && child.Height>0 then
