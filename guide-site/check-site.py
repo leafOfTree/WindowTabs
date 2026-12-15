@@ -76,6 +76,13 @@ def check_languages(root, pages, errors):
             if not reference or identifier not in reference.ids or "/" + expected + "commands.html#" + identifier not in anchors:
                 errors.add(f"{code}: command missing from reference or search: {identifier}")
 
+    html = (root / "index.html").read_text(encoding="utf-8")
+    embedded = re.search(r'<script type="application/json" id="site-locales">([^<]*)</script>', html)
+    if not embedded or json.loads(embedded[1]) != dictionaries:
+        errors.add("Homepage must embed all language dictionaries from assets/site/locales")
+    if any(url.startswith("assets/site/preferences.js") for url in homepage.links):
+        errors.add("Homepage must inline the language script before first display")
+
     keys = set().union(*(entries.keys() for entries in dictionaries.values()))
     for code, entries in dictionaries.items():
         for key in keys:
