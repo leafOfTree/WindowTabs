@@ -159,9 +159,9 @@ module TaskWindowDisplay =
                 [info.ProductName;info.FileDescription;executable] |> List.tryFind(fun value -> not(String.IsNullOrWhiteSpace value)) |> Option.defaultValue window.text
         with _ -> OS().windowFromHwnd(hwnd).text
 
-module private TaskWindowIcons =
+module TaskWindowIcons =
     /// Prefer the window's icon so folder windows match their tabs, then fall back to the app.
-    let large (window:Window) (size:int) : Bitmap option =
+    let private large (window:Window) (size:int) : Bitmap option =
         let fromShell() =
             try
                 if window.className="ApplicationFrameWindow" then AppIcons.GetAppIcon(AppIcons.GetHostedIconAppId(window.hwnd),size)
@@ -211,11 +211,7 @@ module private TaskWindowIcons =
             | Some icon ->
                 use icon = icon
                 use picture = icon.ToBitmap()
-                let bitmap = new Bitmap(size,size,Imaging.PixelFormat.Format32bppArgb)
-                use g = Graphics.FromImage(bitmap)
-                g.InterpolationMode <- Drawing2D.InterpolationMode.HighQualityBicubic
-                g.DrawImage(picture,Rectangle(0,0,size,size))
-                Some bitmap
+                Some(GroupIconImage.compose size picture [])
             | None -> apps []
 
 module private TaskWindowItems =
