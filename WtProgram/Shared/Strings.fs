@@ -49,6 +49,27 @@ module Strings =
                          ja=""; ar=""; ko="" }
 
     module GroupTemplates =
+        let locationUnavailable =
+            { en="Couldn’t read this File Explorer location. Open the folder and save the group again."
+              zh="无法读取文件资源管理器中的当前位置。请打开该文件夹，然后重新保存分组。"
+              zhHant="無法讀取檔案總管中的目前位置。請開啟該資料夾，然後重新儲存群組。"
+              es="No se pudo leer esta ubicación del Explorador de archivos. Abre la carpeta y vuelve a guardar el grupo."
+              fr="Impossible de lire cet emplacement dans l’Explorateur de fichiers. Ouvrez le dossier et enregistrez à nouveau le groupe."
+              de="Dieser Speicherort im Datei-Explorer konnte nicht gelesen werden. Öffnen Sie den Ordner und speichern Sie die Gruppe erneut."
+              pt="Não foi possível ler este local no Explorador de Arquivos. Abra a pasta e salve o grupo novamente."
+              it="Impossibile leggere questa posizione in Esplora file. Apri la cartella e salva di nuovo il gruppo."
+              ru="Не удалось прочитать текущее расположение в Проводнике. Откройте папку и сохраните группу ещё раз."
+              hi="फ़ाइल एक्सप्लोरर में यह स्थान पढ़ा नहीं जा सका। फ़ोल्डर खोलें और समूह को फिर से सहेजें।"
+              id="Lokasi ini tidak dapat dibaca di File Explorer. Buka folder lalu simpan kembali grup."
+              vi="Không đọc được vị trí này trong File Explorer. Hãy mở thư mục rồi lưu lại nhóm."
+              tr="Dosya Gezgini’ndeki bu konum okunamadı. Klasörü açıp grubu yeniden kaydedin."
+              pl="Nie można odczytać tej lokalizacji w Eksploratorze plików. Otwórz folder i ponownie zapisz grupę."
+              nl="Deze locatie in Verkenner kan niet worden gelezen. Open de map en sla de groep opnieuw op."
+              th="อ่านตำแหน่งนี้ใน File Explorer ไม่ได้ โปรดเปิดโฟลเดอร์แล้วบันทึกกลุ่มอีกครั้ง"
+              uk="Не вдалося прочитати це розташування у Файловому провіднику. Відкрийте папку й збережіть групу ще раз."
+              ja="エクスプローラーで現在の場所を読み取れませんでした。フォルダーを開いてグループを再度保存してください。"
+              ko="파일 탐색기에서 현재 위치를 읽을 수 없습니다. 폴더를 열고 그룹을 다시 저장하세요."
+              ar="تعذرت قراءة هذا الموقع في مستكشف الملفات. افتح المجلد واحفظ المجموعة مرة أخرى." }
         let saveAsTemplate = { en="Save as template"; zh="保存为模板"; zhHant="儲存為模板"; es="Guardar como plantilla"; fr="Enregistrer comme modèle";
                                de="Als Vorlage speichern"; pt="Salvar como modelo"; it="Salva come modello"; ru="Сохранить как шаблон";
                                hi="टेम्पलेट के रूप में सहेजें"; id="Simpan sebagai templat"; vi="Lưu làm mẫu"; tr="Şablon olarak kaydet";

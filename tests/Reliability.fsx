@@ -464,6 +464,24 @@ let main() =
     check (recipeRoot.["workspaces"].ToString()=workspaceBefore && recipeRoot.["session"].ToString()=sessionBefore) "Saving templates changed a workspace or session"
     check (GroupTemplates.read (JObject())=[]) "Legacy settings invented templates"
     check (GroupTemplates.valid [] recipe) "An existing launch target was rejected"
+    let locations =
+        ["::{F874310E-B6B7-47DC-BC84-B9E6B38F5903}";"::{20D04FE0-3AEA-1069-A2D8-08002B30309D}"
+         "::{645FF040-5081-101B-9F08-00AA002F954E}";"::{F02C1A0D-BE21-4350-88B0-7367FC96EF3C}"
+         "::{E88865EA-0E1C-4E20-9AA6-EDCD0212C87C}"]
+        |> List.map(fun id -> Shell.locationTarget (id.ToLowerInvariant()) |> Option.get)
+    let special = {recipe with items=List.map WindowLaunch.item locations}
+    let specialRoot = JObject()
+    GroupTemplates.write specialRoot [special]
+    check (GroupTemplates.valid [] special && GroupTemplates.read specialRoot=[special]) "Lost a virtual Explorer location"
+    for target in locations do
+        let info = WindowLaunch.startInfo (WindowLaunch.item target)
+        check (Path.GetFileName(info.FileName)="explorer.exe" && info.Arguments="/n,\""+target+"\"" && info.WorkingDirectory="")
+            "Virtual location was used as a working directory or executable"
+        for actual in locations do
+            check (WindowLaunch.matches false None 1 (Some target) (Some actual) = (target=actual))
+                "Explorer matched a different virtual location"
+    check (not (Shell.isLocation "shell:AppsFolder") && Shell.locationTarget "::{unknown}"=None)
+        "An unsupported virtual location was accepted"
     check (not(GroupTemplates.valid [recipe] {recipe with id="other";name="project a"})) "Duplicate template names were accepted"
     check (not(GroupTemplates.valid [] {recipe with items=[]})) "An empty template was accepted"
     check (not(GroupTemplates.valid [] {recipe with items=[{item with target="missing-template-target.exe"}]})) "A missing launch target was accepted"
@@ -488,6 +506,19 @@ let main() =
             "A package helper executable launched an unrelated app"
     let start = WindowLaunch.startInfo item
     check (start.FileName=item.target && start.Arguments=item.arguments && start.WorkingDirectory=item.directory) "Launch recipe ignored explicit parameters"
+    let roots : Shell.ShellFolder list =
+        [{title="Downloads";path = @"D:\Incoming"};{title="Videos";path = @"E:\Videos"}
+         {title="Desktop";path = @"D:\OneDrive\Desktop"}]
+    check (Shell.resolveBreadcrumb roots ["Desktop"]=Some @"D:\OneDrive\Desktop") "Lost a redirected Desktop"
+    let paths = List.map (Shell.resolveBreadcrumb roots) [["Downloads"];["Videos"];["Downloads";"preview"]]
+    check (paths = [Some @"D:\Incoming";Some @"E:\Videos";Some @"D:\Incoming\preview"])
+        "Explorer breadcrumbs lost the distinct redirected template folders"
+    check (Shell.resolveBreadcrumb roots ["More";"This PC";"Local Disk (C:)";"Temp";"preview"]=Some @"C:\Temp\preview")
+        "Explorer lost a drive-based address when Shell.Windows missed its window"
+    check (Shell.resolveBreadcrumb roots ["Other";"Videos"]=None &&
+           Shell.resolveBreadcrumb roots ["Videos";".."]=None &&
+           Shell.resolveBreadcrumb (roots.Head::roots) ["Downloads"]=None)
+        "An ambiguous or incomplete address was taken as a known folder"
     let folderStart = WindowLaunch.startInfo {item with target=Path.GetTempPath()}
     check (Path.GetFileName(folderStart.FileName)="explorer.exe" && folderStart.Arguments.Contains(Path.GetTempPath())) "Folder recipe did not open its saved folder"
     check (not(WindowLaunch.matches true (Some 10) 10 None None)) "A pre-existing window could be claimed"

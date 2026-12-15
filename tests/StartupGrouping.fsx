@@ -378,7 +378,9 @@ let main() =
             let mutable failLast = true
             let notices = ResizeArray<NoticeKind * string>()
             let onlyProgress() = notices |> Seq.forall(fun (kind,_) -> kind=Progress)
-            Notice.install(fun kind title message -> if title="Runtime template" then notices.Add(kind,message))
+            Notice.install(fun kind title message ->
+                if title="Runtime template" || message.Contains(tr Strings.GroupTemplates.locationUnavailable) then
+                    notices.Add(kind,message))
             let start (item:GroupTemplateItem) =
                 attempts <- attempts+1
                 if item.arguments="last" && failLast then failwith "Fixture launch failure"
@@ -452,6 +454,14 @@ let main() =
                        (snd (Seq.last notices)).Contains(tr Strings.GroupTemplates.editNotSaved))
                     "A mixed edit silently removed unavailable items or changed the original template"
                 GroupTemplates.delete saved.id
+                notices.Clear()
+                GroupTemplates.saveLive [None,"Unreadable folder";Some(WindowLaunch.item "shell:MyComputerFolder"),"This PC"]
+                let partial = GroupTemplates.list() |> List.last
+                let kind,summary = Seq.exactlyOne notices
+                check (partial.items=[WindowLaunch.item "shell:MyComputerFolder"] && kind=Warning &&
+                       summary.Contains("Unreadable folder") && summary.Contains(tr Strings.GroupTemplates.locationUnavailable))
+                    "Unreadable Explorer location silently became a default Explorer launch"
+                GroupTemplates.delete partial.id
                 notices.Clear()
                 launcher.Open {template with items=[hostItem]}
                 pumpUntil "Host-only template did not finish" (fun () -> not launcher.IsBusy)

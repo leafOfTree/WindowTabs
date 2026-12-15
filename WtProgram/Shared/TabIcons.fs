@@ -23,7 +23,7 @@ module LaunchIcons =
     let file (path:string) size =
         let localFile = path.Length>=3 && Char.IsLetter(path.[0]) && path.[1]=':' &&
                         (path.[2]='\\' || path.[2]='/')
-        if localFile || path.StartsWith(@"shell:AppsFolder\",StringComparison.OrdinalIgnoreCase) then
+        if localFile || Shell.isLocation path || path.StartsWith(@"shell:AppsFolder\",StringComparison.OrdinalIgnoreCase) then
             AppIcons.GetFileIcon(path,size)
         else null
 

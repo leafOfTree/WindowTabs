@@ -24,6 +24,7 @@ module GroupTemplates =
 
     let displayName (item:GroupTemplateItem) =
         if String.IsNullOrWhiteSpace item.target then tr Strings.GroupTemplates.unknownApp else
+        if Shell.isLocation item.target then Shell.locationName item.target else
         if WindowsAppsIcon.matches item.target then
             let name = AppIcons.GetAppDisplayName item.appId
             if String.IsNullOrWhiteSpace name || name=item.appId then tr Strings.AppRules.windowsApps else name
@@ -105,6 +106,7 @@ module GroupTemplates =
         | :? ArgumentException | :? NotSupportedException -> true
 
     let private skipReason (item:GroupTemplateItem) =
+        if Shell.isLocation item.target then None else
         let host = WindowsAppsIcon.matches item.target
         if not host && not (String.IsNullOrWhiteSpace item.target) && not (missingLocalTarget item.target) then None
         else
@@ -130,8 +132,10 @@ module GroupTemplates =
         validFields saved template && template.items |> List.forall (skipReason >> Option.isNone)
 
     // The source titles identify skipped tabs without persisting document titles in recipes.
-    let private saveWithTitles (titles:string array option) (template:GroupTemplate) =
-        let checkedItems = template.items |> List.map(fun item -> item,skipReason item)
+    let private saveWithTitles (titles:string array option) unreadable (template:GroupTemplate) =
+        let checkedItems = template.items |> List.mapi(fun index item ->
+            if Set.contains index unreadable then item,Some(tr Strings.GroupTemplates.locationUnavailable)
+            else item,skipReason item)
         let skipped = checkedItems |> List.indexed |> List.choose(fun (index,(item,reason)) ->
             reason |> Option.map(fun message ->
                 let title = titles |> Option.bind (Array.tryItem index) |> Option.defaultValue ""
@@ -152,10 +156,10 @@ module GroupTemplates =
                 Notice.warn template.name (tr (Strings.GroupTemplates.partiallySaved kept.Length template.items.Length)) skipped
             Some result
 
-    let trySave template = saveWithTitles None template
+    let trySave template = saveWithTitles None Set.empty template
 
     /// Live groups and saved workspace groups share quick save and duplicate handling.
-    let saveNew preferredName sources =
+    let private saveCaptured preferredName unreadable sources =
         try
             let items,titles = List.unzip sources
             let existing = read Services.settings.root
@@ -170,7 +174,15 @@ module GroupTemplates =
                 else name
             let name = unique 1
             let template = {id=Guid.NewGuid().ToString("N");name=name;items=items}
-            match saveWithTitles (Some (Array.ofList titles)) template with
+            match saveWithTitles (Some (Array.ofList titles)) unreadable template with
             | Some saved when saved.items.Length=items.Length -> Notice.show name (tr (Strings.Notices.saved items.Length))
             | _ -> ()
         with ex -> Notice.error (tr Strings.GroupTemplates.title) (tr (Strings.Notices.saveFailed ex.Message))
+
+    let saveNew preferredName sources = saveCaptured preferredName Set.empty sources
+
+    let saveLive sources =
+        let unreadable = sources |> List.indexed |> List.choose(function i,(None,_) -> Some i | _ -> None) |> Set.ofList
+        let empty = {target="";arguments="";directory="";appId=""}
+        sources |> List.map(fun (item,title) -> Option.defaultValue empty item,title)
+        |> saveCaptured None unreadable

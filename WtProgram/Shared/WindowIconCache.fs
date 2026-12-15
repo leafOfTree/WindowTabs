@@ -40,6 +40,10 @@ type private WindowIconEntry(hwnd:IntPtr, identity:int * int) =
     member val queued = false with get,set
     member val loading = false with get,set
     member val refreshAgain = false with get,set
+    member val navigationTimer : System.Windows.Forms.Timer option = None with get,set
+    member this.stopNavigationTimer() =
+        this.navigationTimer |> Option.iter(fun timer -> timer.Dispose())
+        this.navigationTimer <- None
 
 /// One bounded worker per group; foreground/title updates only read owned cached icons.
 type WindowIconCache(dispatcher:IDispatcher, changed:IntPtr -> unit,
@@ -68,6 +72,7 @@ type WindowIconCache(dispatcher:IDispatcher, changed:IntPtr -> unit,
             entry.queued <- true
             pending.Enqueue(entry)
     let forget (entry:WindowIconEntry) =
+        entry.stopNavigationTimer()
         entry.icons |> Option.iter dispose
         entry.icons <- None
         match completed.TryGetValue(entry) with
@@ -169,6 +174,20 @@ type WindowIconCache(dispatcher:IDispatcher, changed:IntPtr -> unit,
         start()
         icons |> Option.map(fun icons -> icons.small,icons.big)
         |> Option.defaultValue (SystemIcons.Application,SystemIcons.Application)
+    /// Explorer can publish the new folder icon after the title without another redraw.
+    member this.explorerNavigation(hwnd) =
+        this.get(hwnd,force=true) |> ignore
+        lock gate (fun () ->
+            match entries.TryGetValue hwnd with
+            | false,_ -> ()
+            | true,entry ->
+                entry.stopNavigationTimer()
+                let timer = new System.Windows.Forms.Timer(Interval=250)
+                entry.navigationTimer <- Some timer
+                timer.Tick.Add(fun _ ->
+                    entry.stopNavigationTimer()
+                    if identity hwnd=entry.identity then this.get(hwnd,force=true) |> ignore)
+                timer.Start())
     member _.remove(hwnd) =
         lock gate (fun () ->
             match entries.TryGetValue(hwnd) with
@@ -180,7 +199,9 @@ type WindowIconCache(dispatcher:IDispatcher, changed:IntPtr -> unit,
         member _.Dispose() =
             lock gate (fun () ->
                 disposed <- true
-                for entry in entries.Values do entry.icons |> Option.iter dispose
+                for entry in entries.Values do
+                    entry.stopNavigationTimer()
+                    entry.icons |> Option.iter dispose
                 for icons,_ in completed.Values do dispose icons
                 entries.Clear()
                 completed.Clear()

@@ -3078,6 +3078,8 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                 //some windows (e.g. chrome on GoogleAnalitics page) fire namechange constantly as they are resized
                 inMoveSize.value.not 
                 then
+                if Win32Helper.GetClassName(hwnd)="CabinetWClass" then
+                    iconCache.explorerNavigation(hwnd)
                 this.setTabInfo hwnd
         | WinEvent.EVENT_SYSTEM_MOVESIZESTART ->
             if this.isTop(hwnd) || (this.splitLayout |> Option.exists(SplitView.contains hwnd)) then

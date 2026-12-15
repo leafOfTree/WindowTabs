@@ -137,7 +137,7 @@ type private GroupTemplateItemEditor(item:GroupTemplateItem, remove:Control -> u
         this.Controls.Add(args,1,0)
         this.Controls.Add(working,2,0)
         // Folder launches supply their own Explorer arguments.
-        if Directory.Exists item.target then
+        if WindowLaunch.isFolder item.target then
             args.Visible <- false
             working.Visible <- item.directory<>""
         removeButton.Click.Add(fun _ -> remove this)

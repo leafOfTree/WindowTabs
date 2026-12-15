@@ -121,6 +121,18 @@ let cacheChecks() =
     forcedRelease.Set()
     pumpUntil(fun () -> forcedChanges=2)
     check (forcedCalls=2) "Icon changes during a query were lost or caused duplicate workers"
+    let mutable navigationReads,navigationChanges = 0,0
+    use explorer = new WindowIconCache(dispatcher,(fun _ -> navigationChanges <- navigationChanges+1),
+        clock=(fun () -> 0L),identity=(fun _ -> 1,1),load=(fun _ ->
+            let index = Interlocked.Increment(&navigationReads)
+            // Explorer still reports the previous folder when the title first changes.
+            let icon = if index<3 then SystemIcons.Information else SystemIcons.Warning
+            new WindowIconPair(icon.Clone() :?> Icon,icon.Clone() :?> Icon)))
+    explorer.get(hwnd) |> ignore
+    pumpUntil(fun () -> navigationChanges=1)
+    explorer.explorerNavigation(hwnd)
+    pumpUntil(fun () -> navigationChanges=2)
+    check (navigationReads=3) "Explorer kept the previous folder icon after navigation"
     printfn "PASS: nonblocking icon cache, merged requests, unchanged/changed refresh, removal, HWND reuse and dropped-dispatcher disposal."
 
 let main () =

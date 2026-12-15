@@ -27,6 +27,8 @@ for the experiment, batching, notification lookback and scan cancellation.
 
 | Trigger | Interval and stopping condition |
 | --- | --- |
+| [Group template capture](../WtProgram/GroupTemplateLauncher.fs) | Check Explorer queries every 100 ms during a save. Stop when all finish, after 3 s or on disposal. Keep completed results and report unavailable locations. |
+| [Explorer title change](../WtProgram/Shared/WindowIconCache.fs) | Read the icon immediately and once more after 250 ms because Explorer can update it after the title. A new navigation restarts the delay for that window. Removing the entry or closing the group cancels it. |
 | [Standalone outline changes](../WtProgram/WindowGroup.fs) | Coalesce WinEvents for 16 ms. Refresh affected windows on movement, visibility, minimization or destruction. A desktop stacking change refreshes all tracked windows. |
 | [Screen gesture input](../WtProgram/DesktopPlugins/InputManagerPlugin.fs) | Mouse movement, button changes and full-screen pause transitions request a check within one 50 ms tick. Keep that rate for corner dwell and flash feedback, then return to the 2 s fallback. |
 | [Badge event or uncertain read](../WtProgram/GroupPlugins/BadgeMonitor.fs) | Batch events for 160 ms. At 500 ms intervals, confirm a missing positive count up to three times or retry a failed read of a marked window once. |

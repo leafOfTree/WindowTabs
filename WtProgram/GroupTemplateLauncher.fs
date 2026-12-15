@@ -26,29 +26,29 @@ type GroupTemplateLauncher(launches:WindowLaunchTracker) =
         | None -> failed()
         | Some group ->
             let windows = group.windows.list
-            let items = windows |> List.map(fun window ->
-                let app = try os.windowFromHwnd(window).pid.processPath with _ -> ""
-                let title = try os.windowFromHwnd(window).text with _ -> ""
-                GroupTemplates.capture app window,title)
-            // Shell automation runs off the owner STA; the captured tab order remains stable.
-            let task = Threading.Tasks.Task.Run(fun () ->
-                List.map2(fun hwnd (item,title) ->
-                    try
-                        match Shell.getShellFolder hwnd with
-                        | Some folder -> WindowLaunch.item folder.path,title
-                        | None -> item,title
-                    with _ -> item,title) windows items)
+            // A slow Shell query must not discard locations already captured for other tabs.
+            let items = windows |> List.map(fun hwnd ->
+                let window = os.windowFromHwnd hwnd
+                let title = try window.text with _ -> ""
+                let task =
+                    if window.className="CabinetWClass" then
+                        Threading.Tasks.Task.Run(fun () -> Shell.templateFolder hwnd |> Option.map WindowLaunch.item)
+                    else
+                        let app = try window.pid.processPath with _ -> ""
+                        Threading.Tasks.Task.FromResult(Some(GroupTemplates.capture app hwnd))
+                task,title)
             let timer = new Timer(Interval=100)
             captureTimers.Add timer |> ignore
             let since = DateTime.UtcNow
             timer.Tick.Add(fun _ ->
-                if task.IsCompleted || DateTime.UtcNow-since>TimeSpan.FromSeconds 3.0 then
+                if items |> List.forall(fun (task,_) -> task.IsCompleted) || DateTime.UtcNow-since>TimeSpan.FromSeconds 3.0 then
                     timer.Stop()
                     timer.Dispose()
                     captureTimers.Remove timer |> ignore
-                    let captured = if task.Status=Threading.Tasks.TaskStatus.RanToCompletion then task.Result else items
-                    DebugLog.writef "Group template capture completed: task=%A items=%d" task.Status captured.Length
-                    GroupTemplates.saveNew None captured)
+                    let captured = items |> List.map(fun (task,title) ->
+                        (if task.Status=Threading.Tasks.TaskStatus.RanToCompletion then task.Result else None),title)
+                    DebugLog.writef "Group template capture completed: items=%d" captured.Length
+                    GroupTemplates.saveLive captured)
             timer.Start()
 
     interface IDisposable with
