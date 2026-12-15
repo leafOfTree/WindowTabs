@@ -131,7 +131,7 @@ module ApplicationNames =
 
 /// The apps that can join a group, in a drop-down that opens from the "+" after a group's apps:
 /// the running ones, then Browse… for one that is not running.
-type GroupingApplicationMenu(?allowFilesAndFolders:bool) as this =
+type GroupingApplicationMenu(?allowFilesAndFolders:bool, ?pickMany:string list -> unit) as this =
     let allowFilesAndFolders = defaultArg allowFilesAndFolders false
     /// Holds the hidden drop-down control; set once the page is built.
     let mutable owner : Control = null
@@ -252,6 +252,14 @@ type GroupingApplicationMenu(?allowFilesAndFolders:bool) as this =
         let next = SettingsUi.choice (Array.append (rows |> Array.map snd) browse)
         if allowFilesAndFolders then next.SeparatorsBefore <- [shown.Length+1]
         next.ItemImages <- icons
+        next.MultiPick <- pickMany |> Option.map(fun pick ->
+            { count=rows.Length
+              hint=tr Strings.AppRules.multiPickHint
+              confirm=fun () ->
+                  let button = SettingsUi.button (tr Strings.TabMenu.confirmSelection)
+                  button.Kind <- SettingsButtonKind.Primary
+                  button :> Button
+              pick=fun indices -> indices |> List.map(fun i -> (fst rows.[i]).target) |> pick })
         next.AccessibleName <- tr Strings.AppRules.chooseApplication
         // Many apps running: a box over them narrows the list as one types, and tighter rows keep
         // the whole list in sight; only a screen too short for it scrolls.
@@ -466,13 +474,14 @@ type AppGroupingRulesView() as this =
         match Services.settings.root.["handMadeGroupsOpen"] with
         | value when not (isNull value) && value.Type=JTokenType.Boolean -> value.Value<bool>()
         | _ -> false
-    let mutable addToGroup : (string * string -> unit) = ignore
-    let addMenu = new GroupingApplicationMenu()
+    let mutable addToGroup : (string * string list -> unit) = ignore
     let conditionMenu = new ChipConditionMenu()
     /// The rule whose chip's arrow opened the condition menu.
     let mutable menuRule : AppGroupingRule option = None
     /// The group whose "+" opened the app list.
     let mutable pickingFor : string option = None
+    let addPaths paths = pickingFor |> Option.iter(fun id -> addToGroup(id,paths))
+    let addMenu = new GroupingApplicationMenu(pickMany=addPaths)
     /// The fields in the order offered: by how often each is the one wanted.
     let fields = [|AppOnly;WindowTitle;CommandLine;WindowClass;RuleField.TabTitle|]
     /// A chip's note: the condition it takes its windows by, or nothing for the app's every window.
@@ -575,11 +584,6 @@ type AppGroupingRulesView() as this =
         let root = Services.settings.root
         root.["appGroupingRules"] <- AppGroupingRules.write rules
         root.["appGroupingTargets"] <- AppGroupingRules.writeTargets groups
-        let automatic =
-            match root.["autoGroupingPaths"] with
-            | :? JArray as paths -> paths |> Seq.map(fun path -> path.ToObject<string>()) |> Seq.toList
-            | _ -> []
-        root.["autoGroupingPaths"] <- JArray(AppGroupingRules.withoutAutoGrouping rules automatic)
         Services.settings.root <- root
         previous |> Option.iter(fun before ->
             // An app whose rule changed, in what it takes or where to, has its windows grouped
@@ -654,17 +658,17 @@ type AppGroupingRulesView() as this =
     do
         addMenu.Owner <- this
         conditionMenu.Owner <- this
-        addToGroup <- fun (groupId,path) ->
+        addToGroup <- fun (groupId,paths) ->
             groups |> List.tryFind(fun group -> group.id=groupId) |> Option.iter(fun group ->
                 let previous = rules
-                // The app's rule for its every window moves here; rules for some of its windows stay.
-                let forApp (rule:AppGroupingRule) = not (AppGroupingRules.isConditioned rule) && AppIdentity.same rule.processPath path
-                let existing = rules |> List.tryFind forApp
-                let rule = {id=existing |> Option.map(fun rule -> rule.id) |> Option.defaultWith(fun () -> Guid.NewGuid().ToString("N"));enabled=true;processPath=path;title="";matchType= -1;field=AppOnly;groupId=group.id;groupName=group.name}
-                rules <- (rules |> List.filter(forApp >> not)) @ [rule]
-                // A group only gathers windows with tabs; the app leaves App rules, where its tabs
-                // could be turned off.
-                if not (Services.filter.getIsTabbingEnabledForProcess path) then Services.filter.setIsTabbingEnabledForProcess path true
+                for path in paths do
+                    // The app's rule for its every window moves here; rules for some of its windows stay.
+                    let forApp (rule:AppGroupingRule) = not (AppGroupingRules.isConditioned rule) && AppIdentity.same rule.processPath path
+                    let existing = rules |> List.tryFind forApp
+                    let rule = {id=existing |> Option.map(fun rule -> rule.id) |> Option.defaultWith(fun () -> Guid.NewGuid().ToString("N"));enabled=true;processPath=path;title="";matchType= -1;field=AppOnly;groupId=group.id;groupName=group.name}
+                    rules <- (rules |> List.filter(forApp >> not)) @ [rule]
+                    // A group needs tabs, and the all-windows rule locks the app's row.
+                    if not (Services.filter.getIsTabbingEnabledForProcess path) then Services.filter.setIsTabbingEnabledForProcess path true
                 save (Some previous)
                 reload (Some(GroupNode group.id)))
         this.fitToRows()
@@ -731,7 +735,7 @@ type AppGroupingRulesView() as this =
                 pickingFor <- Some id
                 addMenu.OpenFresh(tree.RectangleToScreen(box),members)
             | _ -> ())
-        addMenu.Picked.Add(fun path -> pickingFor |> Option.iter(fun id -> addToGroup(id,path)))
+        addMenu.Picked.Add(fun path -> addPaths [path])
         // A chip is a menu of which of its app's windows the group takes: all, or those a field
         // matches, asked for in a dialog; and, set apart last, leaving the group.
         tree.ChipInvoked.Add(fun (item,index) ->

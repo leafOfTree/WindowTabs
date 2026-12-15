@@ -184,7 +184,11 @@ type PaletteScope =
     /// The commands and the settings, as one list.
     | ActionScope
 
-type TabMenuState = { newTabKey:int; splitNextKey:int; renameTabKey:int; closeTabKey:int; tabsEnabled:bool; autoGroup:bool }
+type AutoGroupingState =
+    { selected:bool; editable:bool }
+    member state.effective = state.selected && state.editable
+
+type TabMenuState = { newTabKey:int; splitNextKey:int; renameTabKey:int; closeTabKey:int; tabsEnabled:bool; autoGroup:AutoGroupingState }
 
 type IProgram =
     abstract member version : string
@@ -227,7 +231,7 @@ type IProgram =
     /// Chooses, or with None clears, the picture for the taskbar button of a window's group.
     abstract member setGroupIcon : IntPtr * string option -> unit
     abstract member appWindows : List2<IntPtr>
-    abstract member getAutoGroupingEnabled : string -> bool
+    abstract member autoGroupingForApp : string -> AutoGroupingState
     abstract member setAutoGroupingEnabled : string -> bool -> unit
     abstract member tabAppearanceInfo : TabAppearanceInfo
     abstract member setHotKey: string -> int -> bool
@@ -285,7 +289,7 @@ module TabMenuState =
     let read (program:IProgram) (filter:IFilterService) path =
         {newTabKey=program.getHotKey "newTab"; splitNextKey=program.getHotKey "splitWithNext"
          renameTabKey=program.getHotKey "rename-tab"; closeTabKey=program.getHotKey "closeTab"; tabsEnabled=filter.getIsTabbingEnabledForProcess path
-         autoGroup=program.getAutoGroupingEnabled path}
+         autoGroup=program.autoGroupingForApp path}
 
 /// Whether a group set to combine its taskbar icons has its one button, and if not, why its
 /// windows keep their own: else the setting looked on while nothing was combined.

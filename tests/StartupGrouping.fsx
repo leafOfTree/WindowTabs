@@ -308,6 +308,14 @@ let main() =
             program.updateAppWindows()
             program.updateChangedWindows([|hwnd|])
             check ((groupOf hwnd).IsNone) "Discovery regrouped a restored ungrouped window"
+            AppTabbing.setEnabled ["unrelated.exe"] true
+            check (WorkspaceUngrouped.contains hwnd) "Enabling tabs for another app changed an independent window"
+            AppTabbing.setEnabled [path] true
+            program.updateChangedWindows([|hwnd|])
+            pumpUntil "Enabling Tabs did not reclaim the independent window" (fun () ->
+                not (WorkspaceUngrouped.contains hwnd) && (groupOf hwnd).IsSome)
+            check ((model.restoreNamed(ws.name)).Value.restored=1) "The explicit Tabs choice rewrote the workspace"
+            pumpUntil "Restoring the workspace no longer detached the window" (fun () -> (groupOf hwnd).IsNone)
             saved.independent <- false
             check ((model.restoreNamed(ws.name)).Value.restored=1 && not (WorkspaceUngrouped.contains hwnd)) "Restoring a grouped window kept its discovery exclusion"
             twinHandles.Value <- []
@@ -942,6 +950,24 @@ let main() =
             let lastOpen = shown |> List.tryFindIndexBack(fun (_,_,hwnd,_) -> hwnd<>IntPtr.Zero)
             check (match firstClosed,lastOpen with Some closed,Some opened -> opened<closed | _ -> true)
                   (sprintf "The group's closed windows are not after its open ones: %A" shown)
+        // Reusing a remembered strip without moving any tabs must still leave the manual list.
+        do
+            let owner = (groupOf reopenedA.Handle).Value :?> GroupInfo
+            let members = (owner :> IGroup).windows.list
+            let row = GroupDraft.ofGroup owner.hwnd members Set.empty GroupLayout.Single
+            let draft = {DesktopDraft.ofDesktop [row] [] with manual=Map.ofList [owner.hwnd,5151]}
+            let organized = DesktopDraft.groupByApp (fun _ -> "fixture") draft
+            let mutable applied = false
+            program.applyGroupEdits(DesktopPlan.make draft organized,fun _ -> applied <- true)
+            pumpUntil "Group by app kept the manual flag on a restored strip" (fun () ->
+                applied && not owner.group.isManual && members |> List.forall(WindowGroupToken.madeByHand >> not))
+            program.rememberGroups()
+            check (runtimeSettings.rememberedGroups |> List.forall(fun group -> group.id<>5151)
+                   && (program :> IProgram).handMadeGroups() |> List.forall(fun (id,_,_) -> id<>5151)
+                   && members |> List.forall(fun hwnd -> tokenOf hwnd=Some 5151))
+                  "The manual group returned on the next scan or Group by app detached its windows"
+            owner.group.isManual <- true
+            program.rememberGroups()
         // A picture for a group's taskbar button is kept for that group, whichever of its windows
         // it was chosen from, and the default comes back on request.
         (program :> IProgram).setGroupIcon(reopenedA.Handle,Some @"C:\icons\work.ico")
@@ -991,7 +1017,21 @@ let main() =
                 check (Set.ofList (nativeWindows protectedGroup)=Set.ofList protectedWindows &&
                        protectedWindows |> List.forall(fun hwnd -> (groupOf hwnd).Value.hwnd=protectedGroup.hwnd)) reason
             pumpUntil "Manual fixture did not settle" (fun () -> (nativeWindows protectedGroup).Length=2)
+            use detached = new Form(ShowInTaskbar=false)
+            let detachedHwnd = detached.Handle
+            templateHandles.Add detachedHwnd
+            program.updateChangedWindows [|detachedHwnd|]
+            pumpUntil "Detached window was not discovered" (fun () -> (groupOf detachedHwnd).IsSome)
+            let solo = (groupOf detachedHwnd).Value :?> GroupInfo
+            solo.group.isManual <- true
+            pumpUntil "Detached window was not alone" (fun () -> nativeWindows solo=[detachedHwnd])
             programApi.setAutoGroupingEnabled path true
+            pumpUntil "Enabling auto-group skipped a detached singleton" (fun () ->
+                groupOf detachedHwnd |> Option.exists(fun group ->
+                    let info = group :?> GroupInfo
+                    not info.group.isManual && List.contains detachedHwnd (nativeWindows info)))
+            templateHandles.Remove detachedHwnd |> ignore
+            detached.Dispose()
             checkProtected "Enabling automatic grouping split a same-app manual group"
             use form = new Form(ClientSize=Drawing.Size(900,320),ShowInTaskbar=false)
             let editor = new AppGroupingRulesView(Dock=DockStyle.Fill)
@@ -1029,18 +1069,53 @@ let main() =
                         not((group :> IGroup).windows.contains((=)hwnd)) || group.ruleGroupId=Some target))))
             click (tr Strings.AppRules.addGroup)
             let firstTarget = (api.getValue("appGroupingTargets") :?> AppGroupingTarget list).Head.id
+            use single = new Form(ShowInTaskbar=false)
+            templateHandles.Add single.Handle
+            program.updateChangedWindows [|single.Handle|]
+            pumpUntil "Singleton was not discovered" (fun () -> (groupOf single.Handle).IsSome)
+            let alone = (groupOf single.Handle).Value :?> GroupInfo
+            alone.group.isManual <- true
+            pumpUntil "Manual singleton was not ready" (fun () -> nativeWindows alone=[single.Handle])
             selectApp firstTarget
             waitForTarget firstTarget
+            programApi.setAutoGroupingEnabled path false
+            let locked = programApi.autoGroupingForApp path
+            check (locked.selected && not locked.editable && not locked.effective)
+                  "An all-windows rule lost or applied the saved auto-group choice"
+            pumpUntil "An enabled rule skipped an unremembered manual singleton" (fun () ->
+                groupOf single.Handle |> Option.exists(fun g -> (g :?> GroupInfo).ruleGroupId=Some firstTarget))
+            templateHandles.Remove single.Handle |> ignore
+            single.Dispose()
             checkProtected "A new rule took windows out of a manual group"
+            do
+                use lone = new Form(ShowInTaskbar=false)
+                use left = new Form(ShowInTaskbar=false)
+                use right = new Form(ShowInTaskbar=false)
+                let restarted = [lone.Handle,6551;left.Handle,6552;right.Handle,6552]
+                for hwnd,token in restarted do
+                    WindowGroupToken.save hwnd token
+                    WindowGroupToken.saveMadeByHand hwnd true
+                    templateHandles.Add hwnd
+                program.updateChangedWindows(restarted |> List.map fst |> Array.ofList)
+                pumpUntil "Restoring manual tokens lost the singleton rule or split a protected pair" (fun () ->
+                    (groupOf lone.Handle |> Option.exists(fun g -> (g :?> GroupInfo).ruleGroupId=Some firstTarget && not (WindowGroupToken.madeByHand lone.Handle))) &&
+                    (groupOf left.Handle |> Option.exists(fun g -> (g :?> GroupInfo).group.isManual && g.windows.contains((=)right.Handle))))
+                for hwnd,_ in restarted do templateHandles.Remove hwnd |> ignore
             click (tr Strings.AppRules.addGroup)
             let secondTarget = (api.getValue("appGroupingTargets") :?> AppGroupingTarget list) |> List.last |> fun group -> group.id
             selectApp secondTarget
             waitForTarget secondTarget
             let root = api.root
             let before = AppGroupingRules.read root
+            for rules in [before |> List.map(fun rule -> {rule with enabled=false}); []] do
+                root.["appGroupingRules"] <- AppGroupingRules.write rules
+                api.root <- root
+                check ((programApi.autoGroupingForApp path).effective)
+                      "Disabling or removing the rule did not resume auto-group"
             let renamedRules = before |> List.map(fun rule -> {rule with field=RuleField.TabTitle; title="game"; matchType=3})
             root.["appGroupingRules"] <- AppGroupingRules.write renamedRules
             api.root <- root
+            check ((programApi.autoGroupingForApp path).effective) "A title rule blocked auto-group for unmatched windows"
             for hwnd in handles do (program :> IProgram).setWindowNameOverride(hwnd,Some "game")
             waitForTarget secondTarget
             for hwnd in handles do

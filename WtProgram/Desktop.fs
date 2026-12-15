@@ -227,7 +227,7 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
     /// Stage main-thread membership, then attach only after the source STA has finished cleanup.
     /// `afterAdd` runs on the group's thread once the window is a member, or with false once
     /// it is known it will not be: gone meanwhile, or taken back.
-    member this.addAfterDetaching(source:GroupInfo, hwnd:IntPtr, ?afterAdd:bool -> unit) =
+    member this.addAfterDetaching(source:GroupInfo, hwnd:IntPtr, ?afterAdd:bool -> unit, ?draggedOut:bool) =
         WorkspaceUngrouped.clear hwnd
         if not(windowsCell.value.contains((=)hwnd)) then windowsCell.map(fun windows -> windows.append hwnd)
         let token = obj()
@@ -254,7 +254,9 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
         subscription <- Some(source.exited.Subscribe(fun () -> desktopDispatcher.Post attach))
         if source.isExited then attach()
         else source.invokeGroup(fun () ->
-            if not source.isExited then source.group.removeWindow hwnd
+            if not source.isExited then
+                if defaultArg draggedOut false then source.group.removeDraggedWindow hwnd
+                else source.group.removeWindow hwnd
             desktopDispatcher.Post attach)
     member private this.destroy() = this.invokeGroup <| fun() ->
         for hwnd in this.group.windows.items.list do

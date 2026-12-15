@@ -189,6 +189,12 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
     let groupedThisRun = HashSet<IntPtr>()
     /// Groups made by hand, kept after their windows close.
     let mutable remembered = settingsManager.rememberedGroups
+    // During restoration the first window of a multi-window strip also looks like a singleton.
+    // Count native tokens before deciding whether a matching rule may claim it.
+    let restartCounts = lazy (
+        os.windowsInZorder.list |> List.choose(fun window -> WindowGroupToken.read window.hwnd)
+        |> List.countBy id |> Map.ofList)
+    let rememberedToken token = remembered |> List.exists(fun saved -> saved.id=token)
     /// Groups saved with a trail of titles, cut back to their open windows once they are found.
     let mutable trailed = settingsManager.trailedRememberedGroups
     /// Titles two windows of a program had at once, newest first: neither recorded nor matched.
@@ -346,7 +352,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
         | _ -> ()
 
     member this.tryAutoGroup(window:Window) =
-        if (this :> IProgram).getAutoGroupingEnabled(window.pid.processPath) then
+        if ((this :> IProgram).autoGroupingForApp(window.pid.processPath)).effective then
             let hwndZorders = this.hwndZorders()
             let groups = this.desktop.groups
             let groups = groups.where(fun g ->
@@ -856,7 +862,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
 
     /// Made by hand, or restored from groups made by hand: never merged or taken apart unasked.
     member private this.isHandMade(info:GroupInfo) =
-        info.group.isManual || remembered |> List.exists(fun saved -> saved.id=info.group.groupToken)
+        info.group.isManual || rememberedToken info.group.groupToken
 
     member private this.mayRegroup(info:GroupInfo) =
         GroupingPolicy.mayRegroup (this.isHandMade info) info.isExited info.isRetiring
@@ -873,7 +879,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
             | Some _ -> None
             | None ->
                 match windows |> List.map(fun hwnd -> AppIdentity.key (this.appKey hwnd)) |> List.distinct with
-                | [app] when app<>"" && (this :> IProgram).getAutoGroupingEnabled(this.appKey windows.Head) -> Some("app:"+app)
+                | [app] when app<>"" && ((this :> IProgram).autoGroupingForApp(this.appKey windows.Head)).effective -> Some("app:"+app)
                 | _ -> None
         let auto =
             this.desktop.groups.list |> List.choose(function
@@ -904,7 +910,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
         let hwnd = window.hwnd
         let waiting =
             (this.savedPlacement window).IsNone &&
-            ((this :> IProgram).getAutoGroupingEnabled(window.pid.processPath) ||
+            (((this :> IProgram).autoGroupingForApp(window.pid.processPath)).effective ||
              this.groupingRule window <> NoGroupingRule) &&
             not (VirtualDesktop.isPlacedForGrouping hwnd) &&
             (match awaitingDesktop.TryGetValue hwnd with
@@ -1005,12 +1011,13 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                 | GroupingPolicy.Restored token ->
                     info.group.restoringAfterRestart <- true
                     info.group.groupToken <- token
-                    if WindowGroupToken.madeByHand hwnd || this.isHandMade info then
-                        info.group.isManual <- true
+                    let manual = WindowGroupToken.madeByHand hwnd
+                    if rememberedToken token then info.group.isManual <- true
                     else
                         match this.groupingRule window with
-                        | GroupingTarget id -> info.ruleGroupId <- Some id
-                        | NoGroupingRule -> ()
+                        | GroupingTarget id when not manual || restartCounts.Value.TryFind token=Some 1 ->
+                            info.ruleGroupId <- Some id
+                        | _ -> info.group.isManual <- manual
                 | GroupingPolicy.Rule id ->
                     info.ruleGroupId <- Some id
                     info.awaitsGroupingDesktop <- (VirtualDesktop.groupingDesktopId hwnd).IsNone
@@ -1116,6 +1123,21 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
 
     member this.foregroundGroup = this.desktop.foregroundGroup
 
+    /// Release the saved identity too, or the next scan restores the manual flag by token.
+    member this.applyGroupEdits(plan:DesktopPlan, finished) =
+        let released =
+            plan.releaseManual |> Map.toList |> List.choose(fun (strip,token) ->
+                match this.liveGroupWithToken token with
+                | Some info when info.hwnd=strip ->
+                    info.group.isManual <- false
+                    Some token
+                | _ -> None) |> set
+        if not released.IsEmpty then
+            remembered <- remembered |> List.filter(fun group -> not (released.Contains group.id))
+            settingsManager.rememberedGroups <- remembered
+            this.pruneGroupIcons()
+        GroupEditorApply.run plan finished
+
     /// The group editor over the desktop in view: every group there as a folded row, and the
     /// loose windows, centred on the screen of the window in front; each group's layout read on
     /// its thread. Reuse the open editor on this desktop so its draft survives.
@@ -1191,10 +1213,13 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                         let loose = loose |> List.sortWith(byName nameOf)
                         let drafts = rows |> List.map snd
                         let windows = (drafts |> List.collect(fun g -> g.tabs))@loose |> List.distinct |> List.map windowOf
-                        let draft = DesktopDraft.ofDesktop drafts loose
+                        let manual =
+                            groups |> List.choose(fun info ->
+                                if this.isHandMade info then Some(info.hwnd,info.group.groupToken) else None) |> Map.ofList
+                        let draft = {DesktopDraft.ofDesktop drafts loose with manual=manual}
                         // Every row folded, the overview first; the popup opens on the screen of the window in front.
                         let front = if hwnd=IntPtr.Zero then None else Some(os.windowFromHwnd(hwnd).visibleBounds)
-                        let editor = GroupEditorForm(draft,rows |> List.map fst,windows,None,?front=front,previews=(Services.settings.getValue "groupEditorPreviews" :?> bool))
+                        let editor = GroupEditorForm(draft,rows |> List.map fst,windows,None,?front=front,appKey=this.appKey,previews=(Services.settings.getValue "groupEditorPreviews" :?> bool))
                         editor.PreviewChanged.Add(fun value -> Services.settings.setValue("groupEditorPreviews",box value))
                         let previewSubscription = Services.settings.notifyValue "groupEditorPreviews" (fun value -> editor.SetPreviews(unbox value))
                         editor.Ended.Add(fun () -> previewSubscription.Dispose())
@@ -1202,8 +1227,10 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                         editor.Saved.Add(fun plan ->
                             if DesktopPlan.isEmpty plan then Notice.show (tr Strings.GroupEditor.title) (tr Strings.GroupEditor.nothingChanged)
                             else
-                                GroupEditorApply.run plan (fun outcome ->
-                                    Notice.show (tr Strings.GroupEditor.title) (tr (Strings.GroupEditor.applied outcome.moved outcome.detached outcome.made outcome.closed))))
+                                this.applyGroupEdits(plan,fun outcome ->
+                                    let summary = tr (Strings.GroupEditor.applied outcome.moved outcome.detached outcome.made outcome.closed)
+                                    let message = if summary="" && not plan.releaseManual.IsEmpty then tr Strings.GroupEditor.groupedByApp else summary
+                                    Notice.show (tr Strings.GroupEditor.title) message))
                         groupEditorCell.set(Some editor)
                         editor.Show()
                         let ui = InvokerService.invoker
@@ -1857,10 +1884,18 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                 Services.filter.setIsTabbingEnabledForProcesses paths true
                 // Removal notifications refresh discovery after native owner cleanup finishes.
                 for group in this.desktop.groups.list do
-                    if this.mayRegroup (group :?> GroupInfo) then
+                    let info = group :?> GroupInfo
+                    let eligible = this.mayRegroup info
+                    let single = not info.isExited && not info.isRetiring && group.windows.count=1 &&
+                                 not (rememberedToken info.group.groupToken)
+                    if eligible || single then
                         for hwnd in group.windows.list do
                             let window = os.windowFromHwnd hwnd
-                            if paths |> List.exists(fun requested -> AppIdentity.same window.pid.processPath requested) then
+                            let path = window.pid.processPath
+                            // An explicit rule change can reclaim a detached singleton. Passive scans still respect it.
+                            if (paths |> List.exists(AppIdentity.same path)) &&
+                               (eligible || this.groupingRule window<>NoGroupingRule ||
+                                ((this :> IProgram).autoGroupingForApp path).effective) then
                                 group.removeWindow hwnd
                 this.refresh()
         member x.suspendTabMonitoring() = 
@@ -2009,12 +2044,14 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
         member x.appWindows =
             os.windowsInZorder.where(this.isAppWindow).map(fun w -> w.hwnd)
 
-        member x.getAutoGroupingEnabled procPath =
-            not(AppGroupingRules.hasEnabled settingsManager.settings.appGroupingRules procPath) &&
-            AppIdentity.contains settingsManager.settings.autoGroupingPaths procPath
+        member _.autoGroupingForApp procPath =
+            let settings = settingsManager.settings
+            { selected=AppIdentity.contains settings.autoGroupingPaths procPath
+              editable=not (AppGroupingRules.hasEnabled settings.appGroupingRules procPath) }
 
         member x.setAutoGroupingEnabled procPath enabled =
-            if enabled && not(AppGroupingRules.hasEnabled settingsManager.settings.appGroupingRules procPath) then
+            if not ((this :> IProgram).autoGroupingForApp procPath).editable then ()
+            elif enabled then
                 this.saveSettingsAndUpdateAppWindows <| fun s -> { s with autoGroupingPaths = (AppIdentity.without s.autoGroupingPaths procPath).add procPath }
                 (this :> IProgram).regroupApplications [procPath]
             else
@@ -2126,8 +2163,8 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                     let members = batch.members |> List.filter(fun h -> WinUserApi.IsWindow h && source.windows.contains((=) h))
                     if not members.IsEmpty then
                         let strip,order = match target with Some(h,order) -> Some h,order | None -> None,members
-                        let step = {group=strip; tabs=order; joining=(if strip=Some batch.source then [] else members); reorder=true; parkedLayouts=None; layout=(if strip=Some batch.source then None else batch.split |> Option.map Split)}
-                        GroupEditorApply.run {groups=[step]; detached=[]; closing=[]} (fun outcome ->
+                        let step = {group=strip; tabs=order; appArrivals=Set.empty; joining=(if strip=Some batch.source then [] else members); reorder=true; parkedLayouts=None; layout=(if strip=Some batch.source then None else batch.split |> Option.map Split)}
+                        GroupEditorApply.drop step (fun outcome ->
                             let (Tab grabbed) = batch.grabbed.tab
                             if strip.IsNone && not(List.contains grabbed outcome.skipped) then
                                 this.desktop.groups.tryFind(fun g -> g.windows.contains((=) grabbed))

@@ -159,7 +159,7 @@ let main() =
             member _.groupIcon _ = None
             member _.setGroupIcon(_,_) = ()
             member _.appWindows = workspaceWindows
-            member _.getAutoGroupingEnabled _ = autoGroupingOn.Value
+            member _.autoGroupingForApp _ = { selected=autoGroupingOn.Value; editable=true }
             member _.setAutoGroupingEnabled _ _ = ()
             member _.tabAppearanceInfo = ThemeService.currentAppearance()
             member _.setHotKey _ _ = true
@@ -2065,6 +2065,11 @@ let main() =
                 pumpUntil "Drag groups did not acquire windows" (fun () -> nativeOrder dragSource=[a;b] && nativeOrder dragTarget=[d])
                 if wideRow then
                     let pointer = Pt(work.Left+work.Width/2,work.Top+work.Height/3)
+                    let covering = OS().windowFromHwnd d
+                    covering.raise()
+                    let rank hwnd = OS().windowFromHwnd(hwnd).zorder
+                    pumpUntil "The covering window was not above the batch before landing" (fun () ->
+                        rank d < min (rank a) (rank b))
                     let carried = onGroup dragSource (fun group ->
                         let tab = Tab b
                         let row = group.ts.rowTab tab
@@ -2076,6 +2081,8 @@ let main() =
                         onGroup dragSource (fun group ->
                             let tab = group.ts.rowTab carried.tab
                             tab.location.add(carried.offsetIn tab.size).distance(pointer)<=3.0))
+                    pumpUntil "The dropped batch settled behind the covering window" (fun () ->
+                        onGroup dragSource (fun group -> group.isPlacementIdle && rank group.topWindow < rank d))
                     let infos = onGroup dragSource (fun g -> [for h in [a;b] -> Tab h,g.ts.tabInfo(Tab h)])
                     let batch = {split=None; source=dragSource.hwnd; grabbed=carried; members=[a;b]; infos=infos}
                     let hasPaint (strip:TabStrip) =
