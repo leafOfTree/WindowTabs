@@ -1543,6 +1543,12 @@ let main() =
           (sprintf "A mistyped option said: %s" mistyped)
     check ((CommandLine.invalid "--command").Contains (tr (Strings.CommandLine.needsValue "--command"))) "An option missing its value was not said to need one"
     check (not ((CommandLine.invalid "--zzzzzz").Contains (tr (Strings.CommandLine.didYouMean "--commands")))) "An option far from any was given a guess"
+    for filter in Localization.all Strings.MouseGestures.executableFiles do
+        match filter.Split('|') with
+        | [|programs;"*.exe;*.bat;*.cmd;*.lnk";files;"*.*"|] when programs<>"" && files<>"" -> ()
+        | _ -> failwithf "Translated program filter changed the supported file patterns: %s" filter
+    for prompt in Localization.all (Strings.MouseGestures.confirmReplacement "OLD_ACTION" "NEW_ACTION") do
+        check (prompt.Contains("OLD_ACTION") && prompt.Contains("NEW_ACTION")) "A translated prompt dropped an action"
     // Every example the help gives is read as it says, in every language, its commands real ones.
     for (language,_,_),help in List.zip (Array.toList Localization.languages) (Localization.all Strings.CommandLine.usage) do
         let examples = help.Split('\n') |> Array.filter(fun line -> line.StartsWith "  WindowTabs ")
