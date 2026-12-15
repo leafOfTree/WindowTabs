@@ -1325,7 +1325,7 @@ let main() =
         assertTrue (apps() |> List.forall(fun app -> app.check tabs=Some true) && isOn installed.Head) "Turning on each app's tabs did not save them"
         form.PerformLayout()
         Application.DoEvents()
-        let allWindows = {id="locked";enabled=true;processPath=installed.Head;title="";matchType= -1;field=AppOnly;groupId="project";groupName="Project"}
+        let allWindows = {id="locked";enabled=true;processPath=installed.Head;title="";alternatives=[];matchType= -1;field=AppOnly;groupId="project";groupName="Project"}
         grouping.Add installed.Head |> ignore
         let scanRule (rule:AppGroupingRule) dimmed =
             settingValues.["appGroupingRules"] <- box [rule]
@@ -1470,7 +1470,7 @@ otepad.exe"]},
                    "App rules or Groups across apps has no explanation beside its heading"
         // Groups across apps is part of App rules: its heading is a step below the page's.
         let groupingCaption = descendants groupView |> Seq.find(fun control -> control.Name="grouping-caption")
-        assertTrue (groupingCaption.Font.Size < SettingsUi.sectionFont().Size && not groupingCaption.Font.Bold)
+        assertTrue (groupingCaption.Font.Size < SettingsUi.sectionFont().Size && groupingCaption.Font.Bold)
                    "Groups across apps has a heading as large as the page's"
         let tree = descendants groupView |> Seq.pick(function :? SettingsTreeList as list when list.Name<>"dragged-groups" -> Some list | _ -> None)
         // A dragged condition reserves its full height and pushes the add button beyond the slot.
@@ -1656,9 +1656,10 @@ otepad.exe"]},
                         && conditionMenu.Choice.Value.ItemText(2).StartsWith(tr Strings.AppRules.commandLine)
                         && conditionMenu.Choice.Value.ItemText(3).StartsWith(tr Strings.AppRules.windowClass)
                         && conditionMenu.Choice.Value.ItemText(2)=tr (Strings.AppRules.conditionChoice (tr Strings.AppRules.commandLine))
-                        && (conditionMenu.DropDown.Value.Items |> Seq.cast<ToolStripItem>
+                        && conditionMenu.DropDown.Value.AccessibleName=tr Strings.AppRules.menuHeading
+                        && not (conditionMenu.DropDown.Value.Items |> Seq.cast<ToolStripItem>
                             |> Seq.exists(function :? ToolStripControlHost as host -> (host.Control :? Label) && host.Control.Text=tr Strings.AppRules.menuHeading | _ -> false)))
-                       "Pressing a chip did not open its menu under a heading, the menu cannot remove the app, that is not set apart, the current choice is not marked, or the fields are out of order"
+                       "Pressing a chip did not open its menu directly on the choices, the menu cannot remove the app, that is not set apart, the current choice is not marked, or the fields are out of order"
             // Taken as from the list, so the current choice acts again.
             conditionMenu.Choice.Value.Choose index
         /// Drives the modal condition dialog once it opens, from a timer inside its loop; the
@@ -1678,6 +1679,17 @@ otepad.exe"]},
             act()
             driven
         let press (button:IButtonControl) = (button :?> Button).PerformClick()
+        use alternatives = new RuleConditionDialog("Rules","Window title","","",["Store";"Settings";"Calculator"],3,"",fun _ _ -> None)
+        let clickExample (example:LinkLabel) =
+            let args = LinkLabelLinkClickedEventArgs(example.Links.[0])
+            typeof<LinkLabel>.GetMethod("OnLinkClicked",BindingFlags.Instance ||| BindingFlags.NonPublic).Invoke(example,[|box args|]) |> ignore
+        clickExample alternatives.Examples.[0]
+        clickExample alternatives.Examples.[2]
+        clickExample alternatives.Examples.[0]
+        assertTrue (alternatives.Pattern.Lines=[|"Store";"Calculator"|] && alternatives.Patterns=["Store";"Calculator"])
+                   "Clicking titles did not append distinct editable lines in order"
+        alternatives.Pattern.Text <- "Calc"
+        assertTrue (alternatives.Patterns=["Calc"]) "Editing the input left a hidden alternative"
         // No tip on hover: the heading's (i) says what the chips do.
         assertTrue (tree.Roots.[1].ChipMenu && tree.Roots.[1].ChipTip=""
                     && descendants groupView |> Seq.forall(fun control -> control.Name<>"rule-condition"))
@@ -1698,22 +1710,29 @@ otepad.exe"]},
                 assertTrue (heading.Text=tr (if dialog.Examples.IsEmpty then Strings.AppRules.noOpenWindows else Strings.AppRules.openWindowsNow) && heading.Text<>"")
                            "The dialog does not say whose values it lists, or that there are none"
                 dialog.Examples |> List.tryHead |> Option.iter(fun example ->
-                    typeof<Label>.GetMethod("OnClick",BindingFlags.Instance ||| BindingFlags.NonPublic).Invoke(example,[|box EventArgs.Empty|]) |> ignore
+                    clickExample example
                     assertTrue (dialog.Pattern.Text=example.Text && example.Text<>"") "Clicking a listed value did not put it in the pattern"
                     dialog.Pattern.Text <- "")
                 press dialog.AcceptButton
                 assertTrue (dialog.Visible && dialog.Status.Text=tr Strings.AppRules.requiredTitle && saved().Head.field=AppOnly)
                            "OK with no pattern closed the dialog, saved, or did not ask for one"
-                dialog.Pattern.Text <- "Anki"
+                dialog.Pattern.Lines <- [|"Anki";"Settings";"Calculator";"Notepad"|]
+                let bar = descendants dialog |> Seq.pick(fun control -> match control with :? SettingsScrollBar as bar -> Some bar | _ -> None)
+                assertTrue (bar.Visible && dialog.Pattern.ScrollBars=ScrollBars.None) "Overflowing conditions should use the settings scrollbar"
+                key bar Keys.End
+                assertTrue (WinUserApi.SendMessage(dialog.Pattern.Handle,EditControlMessages.EM_GETFIRSTVISIBLELINE,IntPtr.Zero,IntPtr.Zero).ToInt32()>0) "The settings scrollbar did not move the text"
+                dialog.Pattern.Lines <- [|"Anki";"Settings";"Calculator"|]
+                assertTrue (not bar.Visible) "A scrollbar remained for three visible conditions"
+                assertTrue (dialog.Pattern.ClientSize.Height >= 3 * dialog.Pattern.Font.Height) "Three patterns do not fit in the editor"
                 press dialog.AcceptButton) (fun () -> chooseCondition 1)
-        assertTrue (opened && saved().Length=1 && saved().Head.field=WindowTitle && saved().Head.title="Anki" && saved().Head.matchType=3
+        assertTrue (opened && saved().Length=1 && saved().Head.alternatives=["Settings";"Calculator"] && saved().Head.field=WindowTitle && saved().Head.title="Anki" && saved().Head.matchType=3
                     && tree.Roots.[1].Chips.Head.Note<>"")
                    (sprintf "A title condition was not saved from the dialog: %A" (saved() |> List.map(fun rule -> rule.field,rule.title,rule.matchType)))
         // The field it has comes back as saved; a pattern that cannot be compiled is refused and
         // said, and Cancel leaves the rule as it was.
         let opened =
             withDialog (fun dialog ->
-                assertTrue (dialog.MatchType=3 && dialog.Pattern.Text="Anki" && dialog.Status.Text="") "A chip's condition did not come back as saved"
+                assertTrue (dialog.MatchType=3 && dialog.Pattern.Lines=[|"Anki";"Settings";"Calculator"|] && dialog.Status.Text="") "A chip's condition did not come back as saved"
                 dialog.Pattern.Text <- "("
                 dialog.Method.SelectedIndex <- 4
                 assertTrue (dialog.MatchType=4) "The last way offered is not the regular expression"
@@ -1796,6 +1815,13 @@ otepad.exe"]},
                     && tree.Roots |> Seq.forall(fun row -> row.Glyph<>TabsGlyph))
                    "Dragged groups are not in a folded panel of their own with a counted heading"
         // The heading's chevron is a button of its own, pointing the way the panel is.
+        let caption = descendants draggedHeader |> Seq.find(fun control -> control.Name="dragged-caption")
+        let captionEvent name =
+            typeof<Control>.GetMethod(name,BindingFlags.Instance ||| BindingFlags.NonPublic).Invoke(caption,[|box EventArgs.Empty|]) |> ignore
+        captionEvent "OnMouseEnter"
+        assertTrue (caption.ForeColor=(if SystemInformation.HighContrast then SystemColors.HotTrack else (SettingsColors.current()).accentText)) "The clickable heading did not highlight on hover"
+        captionEvent "OnMouseLeave"
+        assertTrue (caption.ForeColor=(SettingsColors.current()).text && not groupView.DraggedOpen) "Leaving the heading did not restore its resting state"
         let draggedToggle = descendants draggedHeader |> Seq.pick(function :? SettingsExpanderButton as button when button.Name="dragged-toggle" -> Some button | _ -> None)
         assertTrue (not draggedToggle.Open) "The folded panel's chevron points as if it were open"
         groupView.DraggedOpen <- true

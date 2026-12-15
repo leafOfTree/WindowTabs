@@ -1,0 +1,513 @@
+[
+    {
+        "id":  "next-tab",
+        "category":  "TabCommands",
+        "name":  "अगले टैब पर जाएँ",
+        "description":  "इस समूह में अगले टैब की विंडो दिखाएँ।",
+        "keywords":  "हॉटकी शॉर्टकट"
+    },
+    {
+        "id":  "previous-tab",
+        "category":  "TabCommands",
+        "name":  "पिछले टैब पर जाएँ",
+        "description":  "इस समूह में पिछले टैब की विंडो दिखाएँ।",
+        "keywords":  "हॉटकी शॉर्टकट"
+    },
+    {
+        "id":  "last-used-tab",
+        "category":  "TabCommands",
+        "name":  "पिछली बार इस्तेमाल किए गए टैब पर जाएँ",
+        "description":  "पिछले सक्रिय टैब पर लौटता है; दोबारा दबाने पर वर्तमान टैब पर वापस आ जाता है।",
+        "keywords":  "शॉर्टकट हालिया वापस टॉगल बदलें"
+    },
+    {
+        "id":  "search-tabs",
+        "category":  "TabCommands",
+        "name":  "विंडो बदलें",
+        "description":  "शीर्षक या ऐप के नाम से किसी विंडो पर जाएँ।",
+        "keywords":  "खोजें तलाशें"
+    },
+    {
+        "id":  "switch-groups",
+        "category":  "TabCommands",
+        "name":  "समूह बदलें",
+        "description":  "नाम, शीर्षक या ऐप से किसी विंडो समूह पर स्विच करें।",
+        "keywords":  "खोजें समूह टैब"
+    },
+    {
+        "id":  "command-palette",
+        "category":  "TabCommands",
+        "name":  "कमांड पैलेट",
+        "description":  "नाम से कोई भी कमांड या सेटिंग चलाएँ।",
+        "keywords":  "क्रियाएँ खोज सभी"
+    },
+    {
+        "id":  "new-tab",
+        "category":  "TabCommands",
+        "name":  "नया टैब",
+        "description":  "मौजूदा टैब का ऐप फिर से शुरू करता है।",
+        "keywords":  "नई विंडो"
+    },
+    {
+        "id":  "close-tab",
+        "category":  "TabCommands",
+        "name":  "टैब बंद करें",
+        "description":  "सक्रिय टैब की विंडो बंद करता है।",
+        "keywords":  "विंडो बंद करें"
+    },
+    {
+        "id":  "rename-tab",
+        "category":  "TabCommands",
+        "name":  "टैब का नाम बदलें",
+        "description":  "टैब का नाम बदलता है। विंडो का शीर्षक वापस लाने के लिए नाम खाली छोड़ें।",
+        "keywords":  "टैब"
+    },
+    {
+        "id":  "reset-tab-name",
+        "category":  "TabCommands",
+        "name":  "टैब का नाम रीसेट करें",
+        "description":  "टैब फिर से विंडो का शीर्षक दिखाता है।",
+        "keywords":  "टैब"
+    },
+    {
+        "id":  "pin-tab",
+        "category":  "TabCommands",
+        "name":  "टैब पिन करें",
+        "description":  "पिन किए गए टैब सबसे पहले रहते हैं और बंद करने के बटन की जगह पिन दिखाते हैं। एक साथ कई टैब बंद करने पर ये खुले रहते हैं।",
+        "keywords":  "पिन अनपिन रखें"
+    },
+    {
+        "id":  "tab-color",
+        "category":  "TabCommands",
+        "name":  "टैब का रंग…",
+        "description":  "मौजूदा टैब के लिए कोई रंग चुनें या उसका रंग हटाएँ।",
+        "keywords":  "रंग"
+    },
+    {
+        "id":  "tab-icon",
+        "category":  "TabCommands",
+        "name":  "टैब का आइकन",
+        "description":  "इस टैब का चित्र बदलें; मूल आइकन नीचे दाईं ओर बना रहता है।",
+        "keywords":  "टैब"
+    },
+    {
+        "id":  "change-tab-icon",
+        "category":  "TabCommands",
+        "name":  "टैब का आइकन बदलें…",
+        "description":  "इस टैब का चित्र बदलें; मूल आइकन नीचे दाईं ओर बना रहता है।",
+        "keywords":  "टैब"
+    },
+    {
+        "id":  "restore-tab-icon",
+        "category":  "TabCommands",
+        "name":  "टैब का आइकन पुनर्स्थापित करें",
+        "description":  "इस टैब का चित्र बदलें; मूल आइकन नीचे दाईं ओर बना रहता है।",
+        "keywords":  "टैब"
+    },
+    {
+        "id":  "custom-tab-color",
+        "category":  "TabCommands",
+        "name":  "कस्टम टैब रंग…",
+        "description":  "मौजूदा टैब के लिए कोई कस्टम रंग चुनें।",
+        "keywords":  "रंग कलर"
+    },
+    {
+        "id":  "remember-tab-color",
+        "category":  "TabCommands",
+        "name":  "इस ऐप के लिए टैब का रंग याद रखें",
+        "description":  "इस ऐप की नई विंडो इस टैब का रंग अपनाएँगी। सहेजा गया रंग हटाने के लिए इस कमांड को फिर से चलाएँ।",
+        "keywords":  "रंग कलर"
+    },
+    {
+        "id":  "remember-group-color",
+        "category":  "TabCommands",
+        "name":  "इस समूह के लिए टैब का रंग याद रखें",
+        "description":  "इस समूह के हर टैब पर मौजूदा टैब का रंग लागू होगा, चाहे समूह अलग-अलग ऐप्स का हो या खींचकर बनाया गया हो। सहेजा गया रंग हटाने के लिए इसे फिर से चलाएँ।",
+        "keywords":  "रंग कलर"
+    },
+    {
+        "id":  "clear-tab-color",
+        "category":  "TabCommands",
+        "name":  "टैब का रंग हटाएँ",
+        "description":  "मौजूदा टैब का रंग और इसके ऐप के लिए सहेजा गया रंग हटाएँ।",
+        "keywords":  "रंग कलर"
+    },
+    {
+        "id":  "move-tab-left",
+        "category":  "TabCommands",
+        "name":  "टैब बाएँ ले जाएँ",
+        "description":  "टैब को एक स्थान बाएँ ले जाता है। लंबवत टैब पट्टी में यह एक स्थान ऊपर जाता है।",
+        "keywords":  "क्रम बदलें ऊपर"
+    },
+    {
+        "id":  "move-tab-right",
+        "category":  "TabCommands",
+        "name":  "टैब दाएँ ले जाएँ",
+        "description":  "टैब को एक स्थान दाएँ ले जाता है। लंबवत टैब पट्टी में यह एक स्थान नीचे जाता है।",
+        "keywords":  "क्रम बदलें नीचे"
+    },
+    {
+        "id":  "new-group",
+        "category":  "GroupCommands",
+        "name":  "नया समूह",
+        "description":  "नया टैब समूह बनाने के लिए खुली विंडो चुनें।",
+        "keywords":  "मिलाएँ जोड़ें विंडो"
+    },
+    {
+        "id":  "close-windows",
+        "category":  "TabCommands",
+        "name":  "विंडो बंद करें…",
+        "description":  "विंडो बंद करें…",
+        "keywords":  "टैब"
+    },
+    {
+        "id":  "add-existing-window",
+        "category":  "GroupCommands",
+        "name":  "मौजूदा विंडो जोड़ें",
+        "description":  "वर्तमान समूह में जोड़ने के लिए खुली विंडो चुनें।",
+        "keywords":  "मिलाएँ जोड़ें विंडो"
+    },
+    {
+        "id":  "sort-tabs",
+        "category":  "TabCommands",
+        "name":  "ऐप और शीर्षक के अनुसार क्रमबद्ध करें",
+        "description":  "समूह के टैब पहले ऐप और फिर विंडो के शीर्षक के अनुसार क्रम में लगाएँ।",
+        "keywords":  "क्रम सॉर्ट"
+    },
+    {
+        "id":  "close-other-tabs",
+        "category":  "TabCommands",
+        "name":  "अन्य टैब बंद करें",
+        "description":  "सक्रिय और पिन किए गए टैब को खुला रखते हुए समूह की बाकी विंडो बंद करता है।",
+        "keywords":  "टैब"
+    },
+    {
+        "id":  "close-tabs-after",
+        "category":  "TabCommands",
+        "name":  "दाईं ओर के टैब बंद करें",
+        "description":  "सक्रिय टैब के बाद की विंडो बंद करता है, पिन किए गए टैब को छोड़कर। साइडबार में ये नीचे वाले टैब हैं।",
+        "keywords":  "टैब दायाँ नीचे बाद"
+    },
+    {
+        "id":  "close-app-tabs",
+        "category":  "TabCommands",
+        "name":  "इस ऐप के सभी टैब बंद करें",
+        "description":  "इस समूह में सक्रिय टैब के ऐप की विंडो बंद करता है। पिन किए गए टैब खुले रहते हैं।",
+        "keywords":  "टैब"
+    },
+    {
+        "id":  "close-all-tabs",
+        "category":  "TabCommands",
+        "name":  "सभी टैब बंद करें",
+        "description":  "समूह की सभी विंडो बंद करता है, पिन किए गए टैब की विंडो को छोड़कर।",
+        "keywords":  "टैब"
+    },
+    {
+        "id":  "detach-tab",
+        "category":  "TabCommands",
+        "name":  "टैब को नए समूह में ले जाएँ",
+        "description":  "टैब को अलग समूह में रखता है, जैसे उसे डेस्कटॉप पर खींचा हो।",
+        "keywords":  "अलग विभाजित समूह हटाएँ"
+    },
+    {
+        "id":  "ungroup-tabs",
+        "category":  "GroupCommands",
+        "name":  "इस समूह की विंडो अलग करें",
+        "description":  "बाकी हर टैब को अलग समूह में रखता है, जैसे उसे डेस्कटॉप पर खींचा हो। सक्रिय टैब अपनी जगह रहता है।",
+        "keywords":  "समूह हटाएँ अलग करें विभाजित"
+    },
+    {
+        "id":  "group-app",
+        "category":  "GroupCommands",
+        "name":  "इस ऐप की विंडो एक समूह में रखें",
+        "description":  "सक्रिय ऐप की सभी विंडो इस समूह में लाता है, चाहे वे अलग हों या दूसरे समूह में।",
+        "keywords":  "विंडो मिलाएँ जोड़ें समूह"
+    },
+    {
+        "id":  "edit-groups",
+        "category":  "GroupCommands",
+        "name":  "समूह संपादित करें…",
+        "description":  "सामने वाले समूह के टैब और फलक को फिर से व्यवस्थित करने का दृश्य; सहेजने पर लागू होता है।",
+        "keywords":  "समूह संपादक लेआउट पुनर्व्यवस्थित व्यवस्थित"
+    },
+    {
+        "id":  "move-tab-to-group",
+        "category":  "TabCommands",
+        "name":  "टैब को समूह में ले जाएँ…",
+        "description":  "अन्य समूहों को उनके पहले टैब के नाम से सूचीबद्ध करता है।",
+        "keywords":  "जोड़ें मिलाएँ"
+    },
+    {
+        "id":  "group-icons-only",
+        "category":  "GroupCommands",
+        "name":  "केवल आइकन दिखाएँ (यह समूह)",
+        "description":  "टैब के शीर्षक फिर दिखाने के लिए कमांड दोबारा चलाएँ।",
+        "keywords":  "शीर्षक संक्षिप्त"
+    },
+    {
+        "id":  "group-tab-position",
+        "category":  "GroupCommands",
+        "name":  "टैब की स्थिति (यह समूह)…",
+        "description":  "यह बदलाव केवल इस समूह पर लागू होता है। नए समूहों के लिए सेटिंग का डिफ़ॉल्ट मान लागू होता है।",
+        "keywords":  "खिसकाएँ ऊपर बायाँ दायाँ किनारा"
+    },
+    {
+        "id":  "group-always-on-top",
+        "category":  "GroupCommands",
+        "name":  "विंडो या समूह को हमेशा सबसे ऊपर रखें",
+        "description":  "वर्तमान विंडो या समूह को सबसे ऊपर रखें। इसे हटाने के लिए फिर से चलाएँ।",
+        "keywords":  "हमेशा सबसे ऊपर"
+    },
+    {
+        "id":  "group-keep-window-sizes",
+        "category":  "GroupCommands",
+        "name":  "प्रत्येक विंडो का आकार और स्थिति बनाए रखें",
+        "description":  "टैब बदलने पर हर विंडो का अपना आकार और स्थान बना रहता है।",
+        "keywords":  "स्वतंत्र विंडो"
+    },
+    {
+        "id":  "group-inactive-off-screen",
+        "category":  "GroupCommands",
+        "name":  "निष्क्रिय विंडो को स्क्रीन के बाहर रखें",
+        "description":  "निष्क्रिय विंडो को स्क्रीन से बाहर रखें ताकि वे पारदर्शी विंडो के पीछे न दिखें।",
+        "keywords":  "विंडो व्यवहार"
+    },
+    {
+        "id":  "group-tab-alignment",
+        "category":  "GroupCommands",
+        "name":  "टैब संरेखण (यह समूह)…",
+        "description":  "यह बदलाव केवल इस समूह पर लागू होता है। नए समूहों के लिए सेटिंग का डिफ़ॉल्ट मान लागू होता है।",
+        "keywords":  "खिसकाएँ संरेखण केंद्र मध्य"
+    },
+    {
+        "id":  "group-auto-hide",
+        "category":  "GroupCommands",
+        "name":  "टैब अपने आप छिपाएँ (यह समूह)…",
+        "description":  "यह बदलाव केवल इस समूह पर लागू होता है। नए समूहों के लिए सेटिंग का डिफ़ॉल्ट मान लागू होता है।",
+        "keywords":  "समेकें छिपाएँ"
+    },
+    {
+        "id":  "combine-group-taskbar-icons",
+        "category":  "GroupCommands",
+        "name":  "टास्कबार के आइकन मिलाएँ (यह समूह)",
+        "description":  "यह बदलाव केवल इस समूह पर लागू होता है। नए समूहों के लिए सेटिंग का डिफ़ॉल्ट मान लागू होता है।",
+        "keywords":  "संयुक्त टास्कबार"
+    },
+    {
+        "id":  "change-group-icon",
+        "category":  "GroupCommands",
+        "name":  "टास्कबार का आइकन बदलें…",
+        "description":  "संयुक्त टास्कबार आइकन वाले समूह के लिए।",
+        "keywords":  "चित्र आइकन"
+    },
+    {
+        "id":  "restore-group-icon",
+        "category":  "GroupCommands",
+        "name":  "टास्कबार का आइकन पुनर्स्थापित करें",
+        "description":  "संयुक्त टास्कबार आइकन वाले समूह के लिए।",
+        "keywords":  "डिफ़ॉल्ट आइकन"
+    },
+    {
+        "id":  "tabs-for-app",
+        "category":  "GroupCommands",
+        "name":  "इस ऐप में टैब इस्तेमाल करें",
+        "description":  "सक्रिय विंडो के ऐप के लिए टैब चालू या बंद करता है।",
+        "keywords":  "चालू बंद सक्षम अक्षम ऐप"
+    },
+    {
+        "id":  "auto-group-app",
+        "category":  "GroupCommands",
+        "name":  "इस ऐप की विंडो अपने आप समूह में रखें",
+        "description":  "सामने वाली विंडो के ऐप के लिए चालू या बंद करें।",
+        "keywords":  "ऐप एप्लिकेशन समूह ग्रुपिंग"
+    },
+    {
+        "id":  "number-shortcut-for-app",
+        "category":  "GroupCommands",
+        "name":  "इस ऐप में नंबर से टैब बदलें",
+        "description":  "सामने वाली विंडो के ऐप के लिए चालू या बंद करें।",
+        "keywords":  "अंक संख्या नंबर ऐप"
+    },
+    {
+        "id":  "tab-shortcuts-for-app",
+        "category":  "GroupCommands",
+        "name":  "इस ऐप में टैब के लिए कीबोर्ड शॉर्टकट इस्तेमाल करें",
+        "description":  "बंद होने पर Ctrl+Tab जैसी कुंजियाँ ऐप को मिलती हैं।",
+        "keywords":  "बाहर करें ब्लैकलिस्ट ऐप कुंजियाँ"
+    },
+    {
+        "id":  "mouse-gestures-for-app",
+        "category":  "GroupCommands",
+        "name":  "इस ऐप में माउस जेस्चर इस्तेमाल करें",
+        "description":  "इसे बंद करने पर ऐप दायाँ क्लिक स्वयं संभालता है और इस ऐप में वैश्विक जेस्चर बंद हो जाते हैं।",
+        "keywords":  "माउस जेस्चर बाहर करें दायाँ क्लिक"
+    },
+    {
+        "id":  "split-next",
+        "category":  "SplitCommands",
+        "name":  "अगले टैब के साथ दृश्य बाँटें",
+        "description":  "सक्रिय और अगला टैब अगल-बगल दिखाता है।",
+        "keywords":  "विभाजित दृश्य फलक"
+    },
+    {
+        "id":  "split-pick-right",
+        "category":  "SplitCommands",
+        "name":  "दाईं ओर विंडो जोड़ें…",
+        "description":  "सक्रिय टैब के बगल में रखने के लिए विंडो की सूची दिखाता है।",
+        "keywords":  "विभाजित दृश्य फलक"
+    },
+    {
+        "id":  "split-pick-below",
+        "category":  "SplitCommands",
+        "name":  "नीचे विंडो जोड़ें…",
+        "description":  "खुली विंडो चुनें और उसे वर्तमान विंडो के नीचे रखें।",
+        "keywords":  "विभाजित दृश्य फलक"
+    },
+    {
+        "id":  "split-pick-left",
+        "category":  "SplitCommands",
+        "name":  "बाईं ओर विंडो जोड़ें…",
+        "description":  "खुली विंडो चुनें और उसे वर्तमान विंडो के बाईं ओर रखें।",
+        "keywords":  "विभाजित दृश्य फलक"
+    },
+    {
+        "id":  "split-pick-above",
+        "category":  "SplitCommands",
+        "name":  "ऊपर विंडो जोड़ें…",
+        "description":  "खुली विंडो चुनें और उसे वर्तमान विंडो के ऊपर रखें।",
+        "keywords":  "विभाजित दृश्य फलक"
+    },
+    {
+        "id":  "split-focus-left",
+        "category":  "SplitCommands",
+        "name":  "बाएँ वाले फलक पर जाएँ",
+        "description":  "वर्तमान फलक के बाईं ओर वाले फलक में फ़ोकस ले जाएँ।",
+        "keywords":  "विभाजित दृश्य फलक"
+    },
+    {
+        "id":  "split-focus-right",
+        "category":  "SplitCommands",
+        "name":  "दाईं ओर के फलक पर जाएँ",
+        "description":  "वर्तमान फलक के दाईं ओर वाले फलक में फ़ोकस ले जाएँ।",
+        "keywords":  "विभाजित दृश्य फलक"
+    },
+    {
+        "id":  "split-focus-up",
+        "category":  "SplitCommands",
+        "name":  "ऊपर वाले फलक पर जाएँ",
+        "description":  "वर्तमान फलक के ऊपर वाले फलक में फ़ोकस ले जाएँ।",
+        "keywords":  "विभाजित दृश्य फलक"
+    },
+    {
+        "id":  "split-focus-down",
+        "category":  "SplitCommands",
+        "name":  "नीचे वाले फलक पर जाएँ",
+        "description":  "वर्तमान फलक के नीचे वाले फलक में फ़ोकस ले जाएँ।",
+        "keywords":  "विभाजित दृश्य फलक"
+    },
+    {
+        "id":  "split-focus-other",
+        "category":  "SplitCommands",
+        "name":  "अगले फलक पर जाएँ",
+        "description":  "फलकों के बीच बारी-बारी से बदलता है और छिपे हुए फलकों को वापस दिखाता है।",
+        "keywords":  "विभाजित दृश्य फलक"
+    },
+    {
+        "id":  "split-swap",
+        "category":  "SplitCommands",
+        "name":  "फलकों की जगह बदलें",
+        "description":  "मौजूदा फलक वाले विभाजन के दोनों हिस्सों की जगह बदलता है।",
+        "keywords":  "विभाजित दृश्य फलक"
+    },
+    {
+        "id":  "split-equalize",
+        "category":  "SplitCommands",
+        "name":  "फलकों का आकार बराबर करें",
+        "description":  "मौजूदा फलक वाले विभाजन के दोनों हिस्सों को बराबर जगह देता है।",
+        "keywords":  "विभाजित दृश्य फलक"
+    },
+    {
+        "id":  "split-turn",
+        "category":  "SplitCommands",
+        "name":  "विभाजन की दिशा बदलें",
+        "description":  "फलकों को अगल-बगल या ऊपर-नीचे दिखाने के बीच बदलता है।",
+        "keywords":  "विभाजित दृश्य फलक"
+    },
+    {
+        "id":  "split-close-pane",
+        "category":  "SplitCommands",
+        "name":  "मौजूदा फलक बंद करें",
+        "description":  "मौजूदा फलक विभाजित दृश्य से हट जाएगा और पास वाला फलक उसकी जगह लेगा। विंडो टैब के रूप में खुली रहेगी।",
+        "keywords":  "विभाजित दृश्य फलक"
+    },
+    {
+        "id":  "split-end",
+        "category":  "SplitCommands",
+        "name":  "विभाजित दृश्य बंद करें",
+        "description":  "सभी विंडो फिर से टैब के रूप में दिखाई देंगी।",
+        "keywords":  "विभाजित दृश्य फलक"
+    },
+    {
+        "id":  "save-workspace",
+        "category":  "WorkspaceCommands",
+        "name":  "कार्यस्थान सहेजें",
+        "description":  "विंडो के मौजूदा समूह और उनकी स्थितियाँ एक नए कार्यस्थान में सहेजें।",
+        "keywords":  "कार्यस्थान लेआउट"
+    },
+    {
+        "id":  "restore-workspace",
+        "category":  "WorkspaceCommands",
+        "name":  "कार्यस्थान पुनर्स्थापित करें",
+        "description":  "अंतिम बार सहेजे या बहाल किए गए कार्यस्थान को बहाल करता है।",
+        "keywords":  "कार्यस्थान लेआउट"
+    },
+    {
+        "id":  "restore-workspace-named",
+        "category":  "WorkspaceCommands",
+        "name":  "कार्यस्थान पुनर्स्थापित करें…",
+        "description":  "सहेजे गए कार्यस्थान दिखाता है।",
+        "keywords":  "लेआउट"
+    },
+    {
+        "id":  "delete-workspace",
+        "category":  "WorkspaceCommands",
+        "name":  "कार्यस्थान हटाएँ…",
+        "description":  "सहेजे गए कार्यस्थान दिखाता है, ताकि आप चुन सकें कि किसे हटाना है।",
+        "keywords":  "हटाएँ लेआउट"
+    },
+    {
+        "id":  "swap-tab-colors",
+        "category":  "SettingsCommands",
+        "name":  "सक्रिय और निष्क्रिय टैब के रंग आपस में बदलें",
+        "description":  "सक्रिय और निष्क्रिय टैब के रंगों को आपस में बदलें।",
+        "keywords":  "रंग कलर"
+    },
+    {
+        "id":  "reset-tab-colors",
+        "category":  "SettingsCommands",
+        "name":  "टैब के रंग रीसेट करें",
+        "description":  "चयनित प्रीसेट के मूल रंग पुनर्स्थापित करें।",
+        "keywords":  "रंग कलर"
+    },
+    {
+        "id":  "open-settings",
+        "category":  "SettingsCommands",
+        "name":  "सेटिंग्स खोलें",
+        "description":  "रूप, शॉर्टकट और ऐप नियम बदलने के लिए WindowTabs सेटिंग खोलें।",
+        "keywords":  "प्राथमिकताएँ विकल्प"
+    },
+    {
+        "id":  "refresh-windows",
+        "category":  "AppCommands",
+        "name":  "विंडो फिर से खोजें",
+        "description":  "पहले छूट गई विंडो को समूह में जोड़ता है।",
+        "keywords":  "फिर खोजें रीफ़्रेश रीलोड"
+    },
+    {
+        "id":  "exit",
+        "category":  "AppCommands",
+        "name":  "WindowTabs से बाहर निकलें",
+        "description":  "हर विंडो को उसका अपना फ़्रेम वापस मिल जाता है।",
+        "keywords":  "बाहर निकलें बंद करें"
+    }
+]

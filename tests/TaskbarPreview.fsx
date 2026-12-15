@@ -338,6 +338,13 @@ let main() =
             icon.Dispose()
             check (shown.Width=shown.Height && middle.R>200uy && middle.A=255uy && corner.A=0uy)
                   (sprintf "A wide picture did not come square and whole: %dx%d middle %A corner %A" shown.Width shown.Height middle corner)
+            let item = TaskWindowItem(IntPtr.Zero,Some(GroupPicture wide))
+            for size in [32;64] do
+                use expected = GroupIconImage.compose size shown []
+                use actual = (TaskWindowIcons.item item size).Value
+                for y in size/2..size-1 do
+                    for x in size/2..size-1 do
+                        check (actual.GetPixel(x,y)=expected.GetPixel(x,y)) "Custom switcher icon lost its taskbar group badge"
         | None -> check false "A picture could not be used as a group's taskbar icon"
         let program = Diagnostics.Process.GetCurrentProcess().MainModule.FileName
         check (GroupIconFile.load program |> Option.exists(fun icon -> let ok = icon.Width>0 in icon.Dispose(); ok)) "A program's icon could not be used for a group"

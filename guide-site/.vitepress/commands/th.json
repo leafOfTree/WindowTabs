@@ -1,0 +1,513 @@
+[
+    {
+        "id":  "next-tab",
+        "category":  "TabCommands",
+        "name":  "สลับไปยังแท็บถัดไป",
+        "description":  "แสดงหน้าต่างของแท็บถัดไปในกลุ่มนี้",
+        "keywords":  "ปุ่มลัด แป้นพิมพ์ลัด ฮอตคีย์"
+    },
+    {
+        "id":  "previous-tab",
+        "category":  "TabCommands",
+        "name":  "สลับไปยังแท็บก่อนหน้า",
+        "description":  "แสดงหน้าต่างของแท็บก่อนหน้าในกลุ่มนี้",
+        "keywords":  "ปุ่มลัด แป้นพิมพ์ลัด ฮอตคีย์"
+    },
+    {
+        "id":  "last-used-tab",
+        "category":  "TabCommands",
+        "name":  "สลับไปยังแท็บที่ใช้ล่าสุด",
+        "description":  "กลับไปยังแท็บที่ใช้งานก่อนหน้า กดอีกครั้งเพื่อกลับมาแท็บนี้",
+        "keywords":  "ปุ่มลัด ล่าสุด ย้อนกลับ สลับ"
+    },
+    {
+        "id":  "search-tabs",
+        "category":  "TabCommands",
+        "name":  "สลับหน้าต่าง",
+        "description":  "สลับไปยังหน้าต่างตามชื่อหน้าต่างหรือชื่อแอป",
+        "keywords":  "ค้นหา หา"
+    },
+    {
+        "id":  "switch-groups",
+        "category":  "TabCommands",
+        "name":  "สลับกลุ่ม",
+        "description":  "สลับไปยังกลุ่มหน้าต่างตามชื่อ ชื่อเรื่อง หรือแอป",
+        "keywords":  "ค้นหา กลุ่ม แท็บ"
+    },
+    {
+        "id":  "command-palette",
+        "category":  "TabCommands",
+        "name":  "ชุดคำสั่ง",
+        "description":  "เรียกใช้คำสั่งหรือการตั้งค่าใดก็ได้ตามชื่อ",
+        "keywords":  "การกระทำ ค้นหา ทั้งหมด"
+    },
+    {
+        "id":  "new-tab",
+        "category":  "TabCommands",
+        "name":  "แท็บใหม่",
+        "description":  "เปิดแอปของแท็บปัจจุบันอีกครั้ง",
+        "keywords":  "หน้าต่างใหม่"
+    },
+    {
+        "id":  "close-tab",
+        "category":  "TabCommands",
+        "name":  "ปิดแท็บ",
+        "description":  "ปิดหน้าต่างของแท็บที่ใช้งานอยู่",
+        "keywords":  "ปิดหน้าต่าง"
+    },
+    {
+        "id":  "rename-tab",
+        "category":  "TabCommands",
+        "name":  "เปลี่ยนชื่อแท็บ",
+        "description":  "เปลี่ยนชื่อแท็บ เว้นว่างไว้เพื่อกลับไปใช้ชื่อหน้าต่าง",
+        "keywords":  "แท็บ"
+    },
+    {
+        "id":  "reset-tab-name",
+        "category":  "TabCommands",
+        "name":  "รีเซ็ตชื่อแท็บ",
+        "description":  "แท็บจะกลับมาแสดงชื่อหน้าต่าง",
+        "keywords":  "แท็บ"
+    },
+    {
+        "id":  "pin-tab",
+        "category":  "TabCommands",
+        "name":  "ปักหมุดแท็บ",
+        "description":  "แท็บที่ปักหมุดจะอยู่ด้านหน้าและแสดงหมุดแทนปุ่มปิด เมื่อปิดหลายแท็บพร้อมกัน แท็บที่ปักหมุดจะยังเปิดอยู่",
+        "keywords":  "ปักหมุด เลิกปักหมุด เก็บ"
+    },
+    {
+        "id":  "tab-color",
+        "category":  "TabCommands",
+        "name":  "สีแท็บ…",
+        "description":  "เลือกสีสำหรับแท็บปัจจุบัน หรือล้างสีออก",
+        "keywords":  "สี"
+    },
+    {
+        "id":  "tab-icon",
+        "category":  "TabCommands",
+        "name":  "ไอคอนแท็บ",
+        "description":  "ปรับแต่งรูปภาพของแท็บนี้ โดยคงไอคอนเดิมไว้ที่มุมขวาล่าง",
+        "keywords":  "แท็บ"
+    },
+    {
+        "id":  "change-tab-icon",
+        "category":  "TabCommands",
+        "name":  "เปลี่ยนไอคอนแท็บ…",
+        "description":  "ปรับแต่งรูปภาพของแท็บนี้ โดยคงไอคอนเดิมไว้ที่มุมขวาล่าง",
+        "keywords":  "แท็บ"
+    },
+    {
+        "id":  "restore-tab-icon",
+        "category":  "TabCommands",
+        "name":  "คืนค่าไอคอนแท็บ",
+        "description":  "ปรับแต่งรูปภาพของแท็บนี้ โดยคงไอคอนเดิมไว้ที่มุมขวาล่าง",
+        "keywords":  "แท็บ"
+    },
+    {
+        "id":  "custom-tab-color",
+        "category":  "TabCommands",
+        "name":  "สีแท็บแบบกำหนดเอง…",
+        "description":  "เลือกสีที่กำหนดเองสำหรับแท็บปัจจุบัน",
+        "keywords":  "สี แต่งสี"
+    },
+    {
+        "id":  "remember-tab-color",
+        "category":  "TabCommands",
+        "name":  "จดจำสีแท็บสำหรับแอปนี้",
+        "description":  "หน้าต่างใหม่ของแอปนี้จะใช้สีของแท็บปัจจุบัน เรียกใช้คำสั่งนี้อีกครั้งเพื่อเลิกจดจำสี",
+        "keywords":  "สี แต่งสี"
+    },
+    {
+        "id":  "remember-group-color",
+        "category":  "TabCommands",
+        "name":  "จดจำสีแท็บสำหรับกลุ่มนี้",
+        "description":  "ใช้สีของแท็บปัจจุบันกับทุกแท็บในกลุ่มนี้ ทั้งกลุ่มข้ามแอปและกลุ่มที่สร้างด้วยการลาก เรียกใช้คำสั่งนี้อีกครั้งเพื่อเลิกจดจำสี",
+        "keywords":  "สี แต่งสี"
+    },
+    {
+        "id":  "clear-tab-color",
+        "category":  "TabCommands",
+        "name":  "ล้างสีแท็บ",
+        "description":  "ล้างสีของแท็บปัจจุบันและสีที่บันทึกไว้สำหรับแอปนี้",
+        "keywords":  "สี แต่งสี"
+    },
+    {
+        "id":  "move-tab-left",
+        "category":  "TabCommands",
+        "name":  "ย้ายแท็บไปทางซ้าย",
+        "description":  "ย้ายแท็บไปทางซ้ายหนึ่งตำแหน่ง หรือขึ้นหนึ่งตำแหน่งเมื่อแถบแท็บอยู่ด้านข้าง",
+        "keywords":  "จัดลำดับใหม่ ขึ้น"
+    },
+    {
+        "id":  "move-tab-right",
+        "category":  "TabCommands",
+        "name":  "ย้ายแท็บไปทางขวา",
+        "description":  "ย้ายแท็บไปทางขวาหนึ่งตำแหน่ง หรือลงหนึ่งตำแหน่งเมื่อแถบแท็บอยู่ด้านข้าง",
+        "keywords":  "จัดลำดับใหม่ ลง"
+    },
+    {
+        "id":  "new-group",
+        "category":  "GroupCommands",
+        "name":  "กลุ่มใหม่",
+        "description":  "เลือกหน้าต่างที่เปิดอยู่เพื่อสร้างกลุ่มแท็บใหม่",
+        "keywords":  "รวม เพิ่ม หน้าต่าง"
+    },
+    {
+        "id":  "close-windows",
+        "category":  "TabCommands",
+        "name":  "ปิดหน้าต่าง…",
+        "description":  "ปิดหน้าต่าง…",
+        "keywords":  "แท็บ"
+    },
+    {
+        "id":  "add-existing-window",
+        "category":  "GroupCommands",
+        "name":  "เพิ่มหน้าต่างที่มีอยู่",
+        "description":  "เลือกหน้าต่างที่เปิดอยู่เพื่อเพิ่มลงในกลุ่มปัจจุบัน",
+        "keywords":  "รวม เพิ่ม หน้าต่าง"
+    },
+    {
+        "id":  "sort-tabs",
+        "category":  "TabCommands",
+        "name":  "เรียงตามแอปและชื่อหน้าต่าง",
+        "description":  "เรียงแท็บในกลุ่มตามแอปแล้วตามชื่อหน้าต่าง",
+        "keywords":  "ลำดับ เรียงลำดับ"
+    },
+    {
+        "id":  "close-other-tabs",
+        "category":  "TabCommands",
+        "name":  "ปิดแท็บอื่น",
+        "description":  "ปิดหน้าต่างอื่นในกลุ่ม โดยคงแท็บปัจจุบันและแท็บที่ปักหมุดไว้",
+        "keywords":  "แท็บ"
+    },
+    {
+        "id":  "close-tabs-after",
+        "category":  "TabCommands",
+        "name":  "ปิดแท็บทางขวา",
+        "description":  "ปิดหน้าต่างของแท็บที่อยู่ถัดจากแท็บปัจจุบัน ยกเว้นแท็บที่ปักหมุด หากใช้แถบด้านข้าง จะปิดแท็บที่อยู่ด้านล่าง",
+        "keywords":  "แท็บ ขวา ล่าง ถัดไป หลัง"
+    },
+    {
+        "id":  "close-app-tabs",
+        "category":  "TabCommands",
+        "name":  "ปิดแท็บทั้งหมดของแอปนี้",
+        "description":  "ปิดหน้าต่างในกลุ่มที่มาจากแอปเดียวกับแท็บปัจจุบัน ยกเว้นแท็บที่ปักหมุดไว้",
+        "keywords":  "แท็บ"
+    },
+    {
+        "id":  "close-all-tabs",
+        "category":  "TabCommands",
+        "name":  "ปิดแท็บทั้งหมด",
+        "description":  "ปิดหน้าต่างทั้งหมดในกลุ่ม ยกเว้นหน้าต่างของแท็บที่ปักหมุดไว้",
+        "keywords":  "แท็บ"
+    },
+    {
+        "id":  "detach-tab",
+        "category":  "TabCommands",
+        "name":  "ย้ายแท็บไปยังกลุ่มใหม่",
+        "description":  "แยกแท็บออกเป็นกลุ่มของตัวเอง เหมือนลากไปไว้บนเดสก์ท็อป",
+        "keywords":  "แยก แบ่ง ยกเลิกกลุ่ม"
+    },
+    {
+        "id":  "ungroup-tabs",
+        "category":  "GroupCommands",
+        "name":  "ยกเลิกการจัดกลุ่มหน้าต่างเหล่านี้",
+        "description":  "แยกแท็บอื่นแต่ละแท็บออกเป็นกลุ่มของตัวเอง เหมือนลากไปไว้บนเดสก์ท็อป โดยแท็บปัจจุบันยังอยู่ที่เดิม",
+        "keywords":  "ยกเลิกกลุ่ม แยก แบ่ง ทั้งหมด"
+    },
+    {
+        "id":  "group-app",
+        "category":  "GroupCommands",
+        "name":  "จัดกลุ่มหน้าต่างของแอปนี้",
+        "description":  "นำหน้าต่างทั้งหมดของแอปที่ใช้งานอยู่เข้ากลุ่มนี้ รวมทั้งหน้าต่างเดี่ยวและหน้าต่างในกลุ่มอื่น",
+        "keywords":  "รวม รวบรวม เชื่อม หน้าต่าง"
+    },
+    {
+        "id":  "edit-groups",
+        "category":  "GroupCommands",
+        "name":  "แก้ไขกลุ่ม…",
+        "description":  "แผนผังของกลุ่มที่เปิดอยู่เพื่อจัดเรียงแท็บและบานหน้าต่างใหม่ โดยจะมีผลเมื่อบันทึก",
+        "keywords":  "ตัวแก้ไขกลุ่ม เค้าโครง จัดเรียง จัดระเบียบ"
+    },
+    {
+        "id":  "move-tab-to-group",
+        "category":  "TabCommands",
+        "name":  "ย้ายแท็บไปยังกลุ่ม…",
+        "description":  "แสดงรายชื่อกลุ่มอื่นตามชื่อแท็บแรกของแต่ละกลุ่ม",
+        "keywords":  "รวม ย้าย"
+    },
+    {
+        "id":  "group-icons-only",
+        "category":  "GroupCommands",
+        "name":  "แสดงเฉพาะไอคอน (กลุ่มนี้)",
+        "description":  "เรียกคำสั่งอีกครั้งเพื่อแสดงชื่อแท็บ",
+        "keywords":  "ชื่อแท็บ กะทัดรัด"
+    },
+    {
+        "id":  "group-tab-position",
+        "category":  "GroupCommands",
+        "name":  "ตำแหน่งแท็บ (กลุ่มนี้)…",
+        "description":  "ใช้เฉพาะกับกลุ่มนี้ ค่าเริ่มต้นในการตั้งค่าจะใช้กับกลุ่มใหม่",
+        "keywords":  "ย้าย บน ซ้าย ขวา ด้านข้าง"
+    },
+    {
+        "id":  "group-always-on-top",
+        "category":  "GroupCommands",
+        "name":  "ให้หน้าต่างหรือกลุ่มอยู่ด้านบนเสมอ",
+        "description":  "ให้หน้าต่างหรือกลุ่มปัจจุบันอยู่เหนือหน้าต่างอื่น ทำซ้ำเพื่อเลิกตรึง",
+        "keywords":  "อยู่ด้านบนเสมอ"
+    },
+    {
+        "id":  "group-keep-window-sizes",
+        "category":  "GroupCommands",
+        "name":  "คงขนาดและตำแหน่งของแต่ละหน้าต่าง",
+        "description":  "เมื่อสลับแท็บ แต่ละหน้าต่างจะคงขนาดและตำแหน่งของตัวเอง",
+        "keywords":  "หน้าต่างอิสระ"
+    },
+    {
+        "id":  "group-inactive-off-screen",
+        "category":  "GroupCommands",
+        "name":  "เก็บหน้าต่างที่ไม่ได้ใช้งานไว้นอกหน้าจอ",
+        "description":  "ย้ายหน้าต่างที่ไม่ได้ใช้งานออกนอกจอ เพื่อไม่ให้มองเห็นผ่านหน้าต่างโปร่งใส",
+        "keywords":  "ลักษณะการทำงานของหน้าต่าง"
+    },
+    {
+        "id":  "group-tab-alignment",
+        "category":  "GroupCommands",
+        "name":  "การจัดแนวแท็บ (กลุ่มนี้)…",
+        "description":  "ใช้เฉพาะกับกลุ่มนี้ ค่าเริ่มต้นในการตั้งค่าจะใช้กับกลุ่มใหม่",
+        "keywords":  "ย้าย การจัดแนว กึ่งกลาง"
+    },
+    {
+        "id":  "group-auto-hide",
+        "category":  "GroupCommands",
+        "name":  "ซ่อนแท็บอัตโนมัติ (กลุ่มนี้)…",
+        "description":  "ใช้เฉพาะกับกลุ่มนี้ ค่าเริ่มต้นในการตั้งค่าจะใช้กับกลุ่มใหม่",
+        "keywords":  "ยุบ ซ่อน"
+    },
+    {
+        "id":  "combine-group-taskbar-icons",
+        "category":  "GroupCommands",
+        "name":  "รวมไอคอนบนแถบงาน (กลุ่มนี้)",
+        "description":  "ใช้เฉพาะกับกลุ่มนี้ ค่าเริ่มต้นในการตั้งค่าจะใช้กับกลุ่มใหม่",
+        "keywords":  "รวม แถบงาน"
+    },
+    {
+        "id":  "change-group-icon",
+        "category":  "GroupCommands",
+        "name":  "เปลี่ยนไอคอนบนแถบงาน…",
+        "description":  "สำหรับกลุ่มที่รวมไอคอนบนแถบงานไว้ด้วยกัน",
+        "keywords":  "รูปภาพ ไอคอน"
+    },
+    {
+        "id":  "restore-group-icon",
+        "category":  "GroupCommands",
+        "name":  "คืนค่าไอคอนบนแถบงาน",
+        "description":  "สำหรับกลุ่มที่รวมไอคอนบนแถบงานไว้ด้วยกัน",
+        "keywords":  "ไอคอนเริ่มต้น"
+    },
+    {
+        "id":  "tabs-for-app",
+        "category":  "GroupCommands",
+        "name":  "ใช้แท็บในแอปนี้",
+        "description":  "เปิดหรือปิดแท็บสำหรับแอปของหน้าต่างที่ใช้งานอยู่",
+        "keywords":  "เปิดใช้งาน ปิดใช้งาน แอป"
+    },
+    {
+        "id":  "auto-group-app",
+        "category":  "GroupCommands",
+        "name":  "จัดกลุ่มหน้าต่างของแอปนี้โดยอัตโนมัติ",
+        "description":  "เปิดหรือปิดสำหรับแอปของหน้าต่างด้านหน้า",
+        "keywords":  "แอป แอปพลิเคชัน จัดกลุ่ม"
+    },
+    {
+        "id":  "number-shortcut-for-app",
+        "category":  "GroupCommands",
+        "name":  "สลับแท็บตามหมายเลขในแอปนี้",
+        "description":  "เปิดหรือปิดสำหรับแอปของหน้าต่างด้านหน้า",
+        "keywords":  "ตัวเลข หมายเลข แอป"
+    },
+    {
+        "id":  "tab-shortcuts-for-app",
+        "category":  "GroupCommands",
+        "name":  "ใช้แป้นพิมพ์ลัดสำหรับแท็บในแอปนี้",
+        "description":  "เมื่อปิด แอปจะจัดการปุ่มลัด เช่น Ctrl+Tab เอง",
+        "keywords":  "ยกเว้น บัญชีดำ แอป ปุ่ม"
+    },
+    {
+        "id":  "mouse-gestures-for-app",
+        "category":  "GroupCommands",
+        "name":  "ใช้ท่าทางเมาส์ในแอปนี้",
+        "description":  "ปิดเพื่อให้แอปจัดการการคลิกขวาเอง และปิดใช้ท่าทางเมาส์ส่วนกลางในแอปนี้",
+        "keywords":  "ท่าทางเมาส์ ยกเว้น คลิกขวา"
+    },
+    {
+        "id":  "split-next",
+        "category":  "SplitCommands",
+        "name":  "แบ่งมุมมองร่วมกับแท็บถัดไป",
+        "description":  "แสดงแท็บปัจจุบันและแท็บถัดไปไว้ข้างกัน",
+        "keywords":  "มุมมองแบบแบ่ง บานหน้าต่าง"
+    },
+    {
+        "id":  "split-pick-right",
+        "category":  "SplitCommands",
+        "name":  "เพิ่มหน้าต่างทางขวา…",
+        "description":  "แสดงรายการหน้าต่างที่สามารถวางข้างแท็บที่ใช้งานอยู่",
+        "keywords":  "มุมมองแบบแบ่ง บานหน้าต่าง"
+    },
+    {
+        "id":  "split-pick-below",
+        "category":  "SplitCommands",
+        "name":  "เพิ่มหน้าต่างด้านล่าง…",
+        "description":  "เลือกหน้าต่างที่เปิดอยู่เพื่อวางใต้หน้าต่างปัจจุบัน",
+        "keywords":  "มุมมองแบบแบ่ง บานหน้าต่าง"
+    },
+    {
+        "id":  "split-pick-left",
+        "category":  "SplitCommands",
+        "name":  "เพิ่มหน้าต่างทางซ้าย…",
+        "description":  "เลือกหน้าต่างที่เปิดอยู่เพื่อวางด้านซ้ายของหน้าต่างปัจจุบัน",
+        "keywords":  "มุมมองแบบแบ่ง บานหน้าต่าง"
+    },
+    {
+        "id":  "split-pick-above",
+        "category":  "SplitCommands",
+        "name":  "เพิ่มหน้าต่างด้านบน…",
+        "description":  "เลือกหน้าต่างที่เปิดอยู่เพื่อวางเหนือหน้าต่างปัจจุบัน",
+        "keywords":  "มุมมองแบบแบ่ง บานหน้าต่าง"
+    },
+    {
+        "id":  "split-focus-left",
+        "category":  "SplitCommands",
+        "name":  "สลับไปยังบานหน้าต่างด้านซ้าย",
+        "description":  "ย้ายโฟกัสไปยังบานหน้าต่างด้านซ้ายของบานปัจจุบัน",
+        "keywords":  "มุมมองแบบแบ่ง บานหน้าต่าง"
+    },
+    {
+        "id":  "split-focus-right",
+        "category":  "SplitCommands",
+        "name":  "สลับไปยังบานหน้าต่างด้านขวา",
+        "description":  "ย้ายโฟกัสไปยังบานหน้าต่างด้านขวาของบานปัจจุบัน",
+        "keywords":  "มุมมองแบบแบ่ง บานหน้าต่าง"
+    },
+    {
+        "id":  "split-focus-up",
+        "category":  "SplitCommands",
+        "name":  "สลับไปยังบานหน้าต่างด้านบน",
+        "description":  "ย้ายโฟกัสไปยังบานหน้าต่างเหนือบานปัจจุบัน",
+        "keywords":  "มุมมองแบบแบ่ง บานหน้าต่าง"
+    },
+    {
+        "id":  "split-focus-down",
+        "category":  "SplitCommands",
+        "name":  "สลับไปยังบานหน้าต่างด้านล่าง",
+        "description":  "ย้ายโฟกัสไปยังบานหน้าต่างใต้บานปัจจุบัน",
+        "keywords":  "มุมมองแบบแบ่ง บานหน้าต่าง"
+    },
+    {
+        "id":  "split-focus-other",
+        "category":  "SplitCommands",
+        "name":  "สลับไปยังบานหน้าต่างถัดไป",
+        "description":  "สลับวนตามบานหน้าต่างทั้งหมด และแสดงบานหน้าต่างที่ซ่อนอยู่กลับมา",
+        "keywords":  "มุมมองแบบแบ่ง บานหน้าต่าง"
+    },
+    {
+        "id":  "split-swap",
+        "category":  "SplitCommands",
+        "name":  "สลับตำแหน่งบานหน้าต่าง",
+        "description":  "สลับตำแหน่งทั้งสองด้านของส่วนแบ่งที่มีบานหน้าต่างปัจจุบัน",
+        "keywords":  "มุมมองแบบแบ่ง บานหน้าต่าง"
+    },
+    {
+        "id":  "split-equalize",
+        "category":  "SplitCommands",
+        "name":  "ปรับบานหน้าต่างให้เท่ากัน",
+        "description":  "แบ่งพื้นที่ทั้งสองด้านของส่วนแบ่งที่มีบานหน้าต่างปัจจุบันให้เท่ากัน",
+        "keywords":  "มุมมองแบบแบ่ง บานหน้าต่าง"
+    },
+    {
+        "id":  "split-turn",
+        "category":  "SplitCommands",
+        "name":  "สลับทิศทางการแบ่ง",
+        "description":  "สลับระหว่างการวางบานหน้าต่างไว้ข้างกันกับวางบนล่าง",
+        "keywords":  "มุมมองแบบแบ่ง บานหน้าต่าง"
+    },
+    {
+        "id":  "split-close-pane",
+        "category":  "SplitCommands",
+        "name":  "ปิดบานหน้าต่างปัจจุบัน",
+        "description":  "บานหน้าต่างปัจจุบันจะออกจากมุมมองแบบแบ่ง และบานข้างเคียงจะขยายมาแทน หน้าต่างยังเปิดอยู่ในแท็บ",
+        "keywords":  "มุมมองแบบแบ่ง บานหน้าต่าง"
+    },
+    {
+        "id":  "split-end",
+        "category":  "SplitCommands",
+        "name":  "ออกจากมุมมองแบบแบ่ง",
+        "description":  "หน้าต่างทั้งหมดจะกลับมาแสดงเป็นแท็บ",
+        "keywords":  "มุมมองแบบแบ่ง บานหน้าต่าง"
+    },
+    {
+        "id":  "save-workspace",
+        "category":  "WorkspaceCommands",
+        "name":  "บันทึกพื้นที่ทำงาน",
+        "description":  "บันทึกกลุ่มและตำแหน่งหน้าต่างปัจจุบันเป็นพื้นที่ทำงานใหม่",
+        "keywords":  "พื้นที่ทำงาน เค้าโครง"
+    },
+    {
+        "id":  "restore-workspace",
+        "category":  "WorkspaceCommands",
+        "name":  "คืนค่าพื้นที่ทำงาน",
+        "description":  "คืนค่าพื้นที่ทำงานที่บันทึกหรือคืนค่าล่าสุด",
+        "keywords":  "พื้นที่ทำงาน เค้าโครง"
+    },
+    {
+        "id":  "restore-workspace-named",
+        "category":  "WorkspaceCommands",
+        "name":  "คืนค่าพื้นที่ทำงาน…",
+        "description":  "แสดงพื้นที่ทำงานที่บันทึกไว้",
+        "keywords":  "เลย์เอาต์ เค้าโครง"
+    },
+    {
+        "id":  "delete-workspace",
+        "category":  "WorkspaceCommands",
+        "name":  "ลบพื้นที่ทำงาน…",
+        "description":  "แสดงพื้นที่ทำงานที่บันทึกไว้ให้เลือกว่าจะลบรายการใด",
+        "keywords":  "ลบ นำออก เลย์เอาต์ เค้าโครง"
+    },
+    {
+        "id":  "swap-tab-colors",
+        "category":  "SettingsCommands",
+        "name":  "สลับสีแท็บที่ใช้งานและไม่ได้ใช้งาน",
+        "description":  "สลับสีของแท็บที่ใช้งานกับแท็บที่ไม่ได้ใช้งาน",
+        "keywords":  "สี แต่งสี"
+    },
+    {
+        "id":  "reset-tab-colors",
+        "category":  "SettingsCommands",
+        "name":  "รีเซ็ตสีแท็บ",
+        "description":  "คืนค่าสีของชุดสีที่เลือก",
+        "keywords":  "สี แต่งสี"
+    },
+    {
+        "id":  "open-settings",
+        "category":  "SettingsCommands",
+        "name":  "เปิดการตั้งค่า",
+        "description":  "เปิดการตั้งค่า WindowTabs เพื่อปรับรูปลักษณ์ แป้นพิมพ์ลัด และกฎของแอป",
+        "keywords":  "การตั้งค่า ตัวเลือก"
+    },
+    {
+        "id":  "refresh-windows",
+        "category":  "AppCommands",
+        "name":  "สแกนหน้าต่างอีกครั้ง",
+        "description":  "จัดกลุ่มหน้าต่างที่ตกหล่นไปก่อนหน้านี้",
+        "keywords":  "สแกนใหม่ รีเฟรช โหลดใหม่"
+    },
+    {
+        "id":  "exit",
+        "category":  "AppCommands",
+        "name":  "ออกจาก WindowTabs",
+        "description":  "ทุกหน้าต่างจะได้กรอบของตัวเองกลับคืน",
+        "keywords":  "ออก ปิด"
+    }
+]

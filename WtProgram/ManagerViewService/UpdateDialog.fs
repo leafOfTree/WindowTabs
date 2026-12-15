@@ -351,7 +351,7 @@ module UpdateDialog =
                                Font=SettingsUi.font (SettingsUi.uiFamily()) 18.f FontStyle.Bold)
         header.Controls.Add(status,0,0)
         let versions = new FlowLayoutPanel(AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,WrapContents=false,Margin=Padding(0,px 6,0,0))
-        let versionFont = SettingsUi.font (SettingsUi.uiSemiboldFamily()) 12.f FontStyle.Regular
+        let versionFont = SettingsUi.emphasizedFont 12.f
         let current = new Label(AutoSize=true,UseMnemonic=false,Margin=Padding.Empty,Tag="muted",Font=versionFont)
         let target = new SettingsLink("",WebLink,Name="release-version-link",Margin=Padding.Empty,Font=versionFont)
         versions.Controls.AddRange([|current;target|])

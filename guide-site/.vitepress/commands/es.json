@@ -1,0 +1,513 @@
+[
+    {
+        "id":  "next-tab",
+        "category":  "TabCommands",
+        "name":  "Ir a la pestaña siguiente",
+        "description":  "Muestra la ventana de la pestaña siguiente del grupo.",
+        "keywords":  "atajo tecla rápida hotkey"
+    },
+    {
+        "id":  "previous-tab",
+        "category":  "TabCommands",
+        "name":  "Ir a la pestaña anterior",
+        "description":  "Muestra la ventana de la pestaña anterior del grupo.",
+        "keywords":  "atajo tecla rápida hotkey"
+    },
+    {
+        "id":  "last-used-tab",
+        "category":  "TabCommands",
+        "name":  "Ir a la última pestaña utilizada",
+        "description":  "Vuelve a la pestaña activa anterior; púlsalo de nuevo para regresar a esta.",
+        "keywords":  "atajo reciente volver alternar"
+    },
+    {
+        "id":  "search-tabs",
+        "category":  "TabCommands",
+        "name":  "Cambiar de ventana",
+        "description":  "Cambia a una ventana por su título o nombre de aplicación.",
+        "keywords":  "buscar encontrar"
+    },
+    {
+        "id":  "switch-groups",
+        "category":  "TabCommands",
+        "name":  "Cambiar de grupo",
+        "description":  "Cambia a un grupo de ventanas por nombre, título o aplicación.",
+        "keywords":  "buscar grupo pestañas"
+    },
+    {
+        "id":  "command-palette",
+        "category":  "TabCommands",
+        "name":  "Paleta de comandos",
+        "description":  "Ejecuta cualquier comando o ajuste por su nombre.",
+        "keywords":  "acciones buscar todo"
+    },
+    {
+        "id":  "new-tab",
+        "category":  "TabCommands",
+        "name":  "Nueva pestaña",
+        "description":  "Vuelve a iniciar la aplicación de la pestaña actual.",
+        "keywords":  "nueva ventana"
+    },
+    {
+        "id":  "close-tab",
+        "category":  "TabCommands",
+        "name":  "Cerrar pestaña",
+        "description":  "Cierra la ventana de la pestaña activa.",
+        "keywords":  "cerrar ventana"
+    },
+    {
+        "id":  "rename-tab",
+        "category":  "TabCommands",
+        "name":  "Cambiar nombre de pestaña",
+        "description":  "Cambia el nombre de la pestaña. Déjalo en blanco para volver a usar el título de la ventana.",
+        "keywords":  "pestaña"
+    },
+    {
+        "id":  "reset-tab-name",
+        "category":  "TabCommands",
+        "name":  "Restablecer el nombre de la pestaña",
+        "description":  "La pestaña vuelve a mostrar el título de la ventana.",
+        "keywords":  "pestaña"
+    },
+    {
+        "id":  "pin-tab",
+        "category":  "TabCommands",
+        "name":  "Fijar pestaña",
+        "description":  "Las pestañas fijadas van al principio y muestran una chincheta en lugar del botón de cierre. Al cerrar varias pestañas a la vez, se conservan.",
+        "keywords":  "fijar soltar conservar"
+    },
+    {
+        "id":  "tab-color",
+        "category":  "TabCommands",
+        "name":  "Color de la pestaña…",
+        "description":  "Elige un color de la paleta para la pestaña activa o déjala sin color.",
+        "keywords":  "color colores"
+    },
+    {
+        "id":  "tab-icon",
+        "category":  "TabCommands",
+        "name":  "Icono de la pestaña",
+        "description":  "Personaliza la imagen de esta pestaña. El icono original seguirá visible en la esquina inferior derecha.",
+        "keywords":  "pestaña"
+    },
+    {
+        "id":  "change-tab-icon",
+        "category":  "TabCommands",
+        "name":  "Cambiar icono de pestaña…",
+        "description":  "Personaliza la imagen de esta pestaña. El icono original seguirá visible en la esquina inferior derecha.",
+        "keywords":  "pestaña"
+    },
+    {
+        "id":  "restore-tab-icon",
+        "category":  "TabCommands",
+        "name":  "Restablecer icono de pestaña",
+        "description":  "Personaliza la imagen de esta pestaña. El icono original seguirá visible en la esquina inferior derecha.",
+        "keywords":  "pestaña"
+    },
+    {
+        "id":  "custom-tab-color",
+        "category":  "TabCommands",
+        "name":  "Color de pestaña personalizado…",
+        "description":  "Elige un color personalizado para la pestaña activa.",
+        "keywords":  "color colores"
+    },
+    {
+        "id":  "remember-tab-color",
+        "category":  "TabCommands",
+        "name":  "Recordar el color de la pestaña para esta aplicación",
+        "description":  "Las ventanas nuevas de esta aplicación usarán el color de la pestaña activa. Repite el comando para dejar de usar ese color.",
+        "keywords":  "color colores"
+    },
+    {
+        "id":  "remember-group-color",
+        "category":  "TabCommands",
+        "name":  "Recordar el color de la pestaña para este grupo",
+        "description":  "Aplica el color de la pestaña activa a todo el grupo. Funciona en grupos de varias aplicaciones y en los creados al arrastrar pestañas. Repite el comando para dejar de usar ese color.",
+        "keywords":  "color colores"
+    },
+    {
+        "id":  "clear-tab-color",
+        "category":  "TabCommands",
+        "name":  "Quitar color de pestaña",
+        "description":  "Quita el color de la pestaña activa y el color guardado para su aplicación.",
+        "keywords":  "color colores"
+    },
+    {
+        "id":  "move-tab-left",
+        "category":  "TabCommands",
+        "name":  "Mover pestaña a la izquierda",
+        "description":  "Mueve la pestaña una posición a la izquierda, o hacia arriba si la barra es vertical.",
+        "keywords":  "reordenar arriba"
+    },
+    {
+        "id":  "move-tab-right",
+        "category":  "TabCommands",
+        "name":  "Mover pestaña a la derecha",
+        "description":  "Mueve la pestaña una posición a la derecha, o hacia abajo si la barra es vertical.",
+        "keywords":  "reordenar abajo"
+    },
+    {
+        "id":  "new-group",
+        "category":  "GroupCommands",
+        "name":  "Nuevo grupo",
+        "description":  "Elige las ventanas abiertas que quieres reunir en un grupo nuevo.",
+        "keywords":  "combinar unir ventana"
+    },
+    {
+        "id":  "close-windows",
+        "category":  "TabCommands",
+        "name":  "Cerrar ventanas…",
+        "description":  "Cerrar ventanas…",
+        "keywords":  "pestaña"
+    },
+    {
+        "id":  "add-existing-window",
+        "category":  "GroupCommands",
+        "name":  "Añadir una ventana existente",
+        "description":  "Elige una ventana abierta para añadirla al grupo actual.",
+        "keywords":  "combinar unir ventana"
+    },
+    {
+        "id":  "sort-tabs",
+        "category":  "TabCommands",
+        "name":  "Ordenar por aplicación y título",
+        "description":  "Ordena las pestañas del grupo por aplicación y luego por título de ventana.",
+        "keywords":  "orden"
+    },
+    {
+        "id":  "close-other-tabs",
+        "category":  "TabCommands",
+        "name":  "Cerrar las demás pestañas",
+        "description":  "Cierra las demás ventanas del grupo. Conserva la pestaña activa y las fijadas.",
+        "keywords":  "pestaña"
+    },
+    {
+        "id":  "close-tabs-after",
+        "category":  "TabCommands",
+        "name":  "Cerrar las pestañas de la derecha",
+        "description":  "Cierra las ventanas posteriores a la pestaña activa, salvo las fijadas. En una barra lateral, son las que están debajo.",
+        "keywords":  "pestaña derecha debajo después"
+    },
+    {
+        "id":  "close-app-tabs",
+        "category":  "TabCommands",
+        "name":  "Cerrar todas las pestañas de esta aplicación",
+        "description":  "Cierra las ventanas de este grupo que pertenecen a la misma aplicación que la pestaña activa. Conserva las fijadas.",
+        "keywords":  "pestaña"
+    },
+    {
+        "id":  "close-all-tabs",
+        "category":  "TabCommands",
+        "name":  "Cerrar todas las pestañas",
+        "description":  "Cierra todas las ventanas del grupo excepto las que tienen una pestaña fijada.",
+        "keywords":  "pestaña"
+    },
+    {
+        "id":  "detach-tab",
+        "category":  "TabCommands",
+        "name":  "Mover la pestaña a un grupo nuevo",
+        "description":  "Separa la pestaña en su propio grupo, como al arrastrarla al escritorio.",
+        "keywords":  "separar dividir desagrupar"
+    },
+    {
+        "id":  "ungroup-tabs",
+        "category":  "GroupCommands",
+        "name":  "Desagrupar estas ventanas",
+        "description":  "Separa cada una de las demás pestañas en su propio grupo, como al arrastrarla al escritorio. La pestaña activa se queda donde está.",
+        "keywords":  "desagrupar separar desvincular dividir"
+    },
+    {
+        "id":  "group-app",
+        "category":  "GroupCommands",
+        "name":  "Agrupar las ventanas de esta aplicación",
+        "description":  "Reúne en este grupo todas las ventanas de la aplicación activa, tanto las independientes como las de otros grupos.",
+        "keywords":  "fusionar reunir combinar ventanas"
+    },
+    {
+        "id":  "edit-groups",
+        "category":  "GroupCommands",
+        "name":  "Editar grupos…",
+        "description":  "Muestra el grupo activo para reorganizar sus pestañas y paneles; los cambios se aplican al guardar.",
+        "keywords":  "editor de grupos diseño reorganizar organizar"
+    },
+    {
+        "id":  "move-tab-to-group",
+        "category":  "TabCommands",
+        "name":  "Mover la pestaña a un grupo…",
+        "description":  "Muestra los demás grupos con el nombre de su primera pestaña.",
+        "keywords":  "unir combinar grupo"
+    },
+    {
+        "id":  "group-icons-only",
+        "category":  "GroupCommands",
+        "name":  "Mostrar solo iconos (este grupo)",
+        "description":  "Vuelve a ejecutar el comando para mostrar los títulos de las pestañas.",
+        "keywords":  "títulos compacto"
+    },
+    {
+        "id":  "group-tab-position",
+        "category":  "GroupCommands",
+        "name":  "Posición de las pestañas (este grupo)…",
+        "description":  "Solo se aplica a este grupo. El valor predeterminado en Configuración se aplica a los grupos nuevos.",
+        "keywords":  "mover arriba izquierda derecha lado"
+    },
+    {
+        "id":  "group-always-on-top",
+        "category":  "GroupCommands",
+        "name":  "Mantener la ventana o el grupo siempre visible",
+        "description":  "Mantiene la ventana o el grupo actual por encima de los demás. Repite la acción para desactivarlo.",
+        "keywords":  "siempre visible encima"
+    },
+    {
+        "id":  "group-keep-window-sizes",
+        "category":  "GroupCommands",
+        "name":  "Mantener el tamaño y la posición de cada ventana",
+        "description":  "Cada ventana conserva su tamaño y posición al cambiar de pestaña.",
+        "keywords":  "ventanas independientes"
+    },
+    {
+        "id":  "group-inactive-off-screen",
+        "category":  "GroupCommands",
+        "name":  "Mantener las ventanas inactivas fuera de la pantalla",
+        "description":  "Mueve las ventanas inactivas fuera de la pantalla para que no se vean a través de una ventana transparente.",
+        "keywords":  "Comportamiento de las ventanas"
+    },
+    {
+        "id":  "group-tab-alignment",
+        "category":  "GroupCommands",
+        "name":  "Alineación de las pestañas (este grupo)…",
+        "description":  "Solo se aplica a este grupo. El valor predeterminado en Configuración se aplica a los grupos nuevos.",
+        "keywords":  "mover alineación centro"
+    },
+    {
+        "id":  "group-auto-hide",
+        "category":  "GroupCommands",
+        "name":  "Ocultar pestañas automáticamente (este grupo)…",
+        "description":  "Solo se aplica a este grupo. El valor predeterminado en Configuración se aplica a los grupos nuevos.",
+        "keywords":  "contraer ocultar"
+    },
+    {
+        "id":  "combine-group-taskbar-icons",
+        "category":  "GroupCommands",
+        "name":  "Combinar los iconos de la barra de tareas (este grupo)",
+        "description":  "Solo se aplica a este grupo. El valor predeterminado en Configuración se aplica a los grupos nuevos.",
+        "keywords":  "combinar barra de tareas"
+    },
+    {
+        "id":  "change-group-icon",
+        "category":  "GroupCommands",
+        "name":  "Cambiar el icono de la barra de tareas…",
+        "description":  "Para grupos con los iconos de la barra de tareas combinados.",
+        "keywords":  "imagen icono"
+    },
+    {
+        "id":  "restore-group-icon",
+        "category":  "GroupCommands",
+        "name":  "Restablecer el icono de la barra de tareas",
+        "description":  "Para grupos con los iconos de la barra de tareas combinados.",
+        "keywords":  "icono predeterminado"
+    },
+    {
+        "id":  "tabs-for-app",
+        "category":  "GroupCommands",
+        "name":  "Usar pestañas en esta aplicación",
+        "description":  "Activa o desactiva las pestañas para la aplicación de la ventana activa.",
+        "keywords":  "activar desactivar aplicación"
+    },
+    {
+        "id":  "auto-group-app",
+        "category":  "GroupCommands",
+        "name":  "Agrupar automáticamente las ventanas de esta aplicación",
+        "description":  "Activa o desactiva esta opción para la aplicación de la ventana en primer plano.",
+        "keywords":  "aplicación agrupación agrupar"
+    },
+    {
+        "id":  "number-shortcut-for-app",
+        "category":  "GroupCommands",
+        "name":  "Cambiar de pestaña por número en esta aplicación",
+        "description":  "Activa o desactiva esta opción para la aplicación de la ventana en primer plano.",
+        "keywords":  "dígito número aplicación"
+    },
+    {
+        "id":  "tab-shortcuts-for-app",
+        "category":  "GroupCommands",
+        "name":  "Usar atajos de teclado para las pestañas en esta aplicación",
+        "description":  "Si se desactiva, la aplicación recibe combinaciones como Ctrl+Tab.",
+        "keywords":  "excluir lista negra aplicación teclas"
+    },
+    {
+        "id":  "mouse-gestures-for-app",
+        "category":  "GroupCommands",
+        "name":  "Usar gestos del ratón en esta aplicación",
+        "description":  "Desactívalo para que la aplicación gestione los clics derechos y desactivar los gestos globales en esta aplicación.",
+        "keywords":  "gestos ratón excluir clic derecho"
+    },
+    {
+        "id":  "split-next",
+        "category":  "SplitCommands",
+        "name":  "Dividir la vista con la pestaña siguiente",
+        "description":  "Muestra la pestaña activa y la siguiente una al lado de la otra.",
+        "keywords":  "vista dividida panel"
+    },
+    {
+        "id":  "split-pick-right",
+        "category":  "SplitCommands",
+        "name":  "Añadir una ventana a la derecha…",
+        "description":  "Muestra las ventanas que puedes colocar junto a la pestaña activa.",
+        "keywords":  "vista dividida panel"
+    },
+    {
+        "id":  "split-pick-below",
+        "category":  "SplitCommands",
+        "name":  "Añadir una ventana abajo…",
+        "description":  "Elige una ventana abierta para colocarla debajo de la actual.",
+        "keywords":  "vista dividida panel"
+    },
+    {
+        "id":  "split-pick-left",
+        "category":  "SplitCommands",
+        "name":  "Añadir una ventana a la izquierda…",
+        "description":  "Elige una ventana abierta para colocarla a la izquierda de la actual.",
+        "keywords":  "vista dividida panel"
+    },
+    {
+        "id":  "split-pick-above",
+        "category":  "SplitCommands",
+        "name":  "Añadir una ventana arriba…",
+        "description":  "Elige una ventana abierta para colocarla encima de la actual.",
+        "keywords":  "vista dividida panel"
+    },
+    {
+        "id":  "split-focus-left",
+        "category":  "SplitCommands",
+        "name":  "Ir al panel de la izquierda",
+        "description":  "Pasa el foco al panel que está a la izquierda del actual.",
+        "keywords":  "vista dividida panel"
+    },
+    {
+        "id":  "split-focus-right",
+        "category":  "SplitCommands",
+        "name":  "Ir al panel de la derecha",
+        "description":  "Pasa el foco al panel que está a la derecha del actual.",
+        "keywords":  "vista dividida panel"
+    },
+    {
+        "id":  "split-focus-up",
+        "category":  "SplitCommands",
+        "name":  "Ir al panel superior",
+        "description":  "Pasa el foco al panel que está encima del actual.",
+        "keywords":  "vista dividida panel"
+    },
+    {
+        "id":  "split-focus-down",
+        "category":  "SplitCommands",
+        "name":  "Ir al panel inferior",
+        "description":  "Pasa el foco al panel que está debajo del actual.",
+        "keywords":  "vista dividida panel"
+    },
+    {
+        "id":  "split-focus-other",
+        "category":  "SplitCommands",
+        "name":  "Ir al panel siguiente",
+        "description":  "Recorre los paneles y vuelve a mostrar los que estaban ocultos.",
+        "keywords":  "vista dividida panel"
+    },
+    {
+        "id":  "split-swap",
+        "category":  "SplitCommands",
+        "name":  "Intercambiar paneles",
+        "description":  "Intercambia los dos lados de la división que contiene el panel activo.",
+        "keywords":  "vista dividida panel"
+    },
+    {
+        "id":  "split-equalize",
+        "category":  "SplitCommands",
+        "name":  "Igualar el tamaño de los paneles",
+        "description":  "Iguala el tamaño de los dos lados de la división que contiene el panel activo.",
+        "keywords":  "vista dividida panel"
+    },
+    {
+        "id":  "split-turn",
+        "category":  "SplitCommands",
+        "name":  "Cambiar la orientación de la división",
+        "description":  "Alterna entre paneles uno al lado del otro y uno encima del otro.",
+        "keywords":  "vista dividida panel"
+    },
+    {
+        "id":  "split-close-pane",
+        "category":  "SplitCommands",
+        "name":  "Cerrar el panel actual",
+        "description":  "El panel activo sale de la vista dividida y el contiguo ocupa su lugar. La ventana sigue abierta como pestaña.",
+        "keywords":  "vista dividida panel"
+    },
+    {
+        "id":  "split-end",
+        "category":  "SplitCommands",
+        "name":  "Salir de la vista dividida",
+        "description":  "Todas las ventanas vuelven a mostrarse como pestañas.",
+        "keywords":  "vista dividida panel"
+    },
+    {
+        "id":  "save-workspace",
+        "category":  "WorkspaceCommands",
+        "name":  "Guardar espacio de trabajo",
+        "description":  "Guarda los grupos y las posiciones de las ventanas actuales en un nuevo espacio de trabajo.",
+        "keywords":  "espacio de trabajo diseño"
+    },
+    {
+        "id":  "restore-workspace",
+        "category":  "WorkspaceCommands",
+        "name":  "Restaurar espacio de trabajo",
+        "description":  "Restaura el último espacio de trabajo guardado o restaurado.",
+        "keywords":  "espacio de trabajo diseño"
+    },
+    {
+        "id":  "restore-workspace-named",
+        "category":  "WorkspaceCommands",
+        "name":  "Restaurar espacio de trabajo…",
+        "description":  "Muestra los espacios de trabajo guardados.",
+        "keywords":  "diseño disposición layout"
+    },
+    {
+        "id":  "delete-workspace",
+        "category":  "WorkspaceCommands",
+        "name":  "Eliminar espacio de trabajo…",
+        "description":  "Muestra los espacios de trabajo guardados para que elijas cuál eliminar.",
+        "keywords":  "quitar eliminar diseño layout"
+    },
+    {
+        "id":  "swap-tab-colors",
+        "category":  "SettingsCommands",
+        "name":  "Intercambiar los colores de las pestañas activas e inactivas",
+        "description":  "Intercambia los colores de las pestañas activas e inactivas.",
+        "keywords":  "color colores"
+    },
+    {
+        "id":  "reset-tab-colors",
+        "category":  "SettingsCommands",
+        "name":  "Restablecer los colores de las pestañas",
+        "description":  "Restaura los colores del preajuste seleccionado.",
+        "keywords":  "color colores"
+    },
+    {
+        "id":  "open-settings",
+        "category":  "SettingsCommands",
+        "name":  "Abrir la configuración",
+        "description":  "Abre los ajustes de WindowTabs para cambiar la apariencia, los atajos y las reglas de las aplicaciones.",
+        "keywords":  "preferencias opciones"
+    },
+    {
+        "id":  "refresh-windows",
+        "category":  "AppCommands",
+        "name":  "Volver a buscar ventanas",
+        "description":  "Añade a un grupo las ventanas que hayan quedado fuera.",
+        "keywords":  "volver a buscar actualizar recargar"
+    },
+    {
+        "id":  "exit",
+        "category":  "AppCommands",
+        "name":  "Salir de WindowTabs",
+        "description":  "Cada ventana recupera su propio marco.",
+        "keywords":  "salir cerrar"
+    }
+]

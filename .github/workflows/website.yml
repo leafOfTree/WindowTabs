@@ -1,0 +1,63 @@
+name: Website
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: &website-files
+      - '.github/workflows/website.yml'
+      - 'guide-site/**'
+      - 'WtProgram/Shared/Localization.fs'
+      - 'assets/**'
+      - 'docs/images/**'
+      - 'index.html'
+      - 'privacy.html'
+      - 'CNAME'
+      - 'robots.txt'
+      - 'sitemap.xml'
+  push:
+    branches: [main]
+    paths: *website-files
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: guide-site/package-lock.json
+      - run: npm ci --prefix guide-site
+      - run: npm run build:homepage --prefix guide-site
+      - name: Assemble public files
+        run: |
+          mkdir -p _site/docs
+          cp -R index.html privacy.html CNAME robots.txt sitemap.xml assets guide _site/
+          cp -R docs/images _site/docs/
+      - name: Check the published site
+        run: python3 guide-site/check-site.py _site
+      - uses: actions/upload-pages-artifact@v4
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: _site
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: website-deployment
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

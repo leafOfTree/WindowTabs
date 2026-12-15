@@ -3767,7 +3767,8 @@ module Strings =
                                   th="สลับไปยังแท็บถัดไป";
                                   uk="Перейти до наступної вкладки";
                                   ja="次のタブに切り替え"; ar="الانتقال إلى علامة التبويب التالية"; ko="다음 탭으로 전환" }
-                        description=none
+                        description={ en="Show the next window in this tab group."; zh="显示当前组中下一个标签的窗口。"; ja="このグループで次のタブのウィンドウを表示します。"; ar="اعرض النافذة التالية في مجموعة التبويبات الحالية."; ko="현재 그룹에서 다음 탭의 창을 표시합니다.";
+                zhHant="顯示此群組中的下一個標籤視窗。"; es="Muestra la ventana de la pestaña siguiente del grupo."; fr="Affiche la fenêtre de l’onglet suivant du groupe."; de="Zeigt das Fenster auf dem nächsten Tab dieser Gruppe."; pt="Mostra a janela da aba seguinte do grupo."; it="Mostra la finestra della scheda successiva del gruppo."; ru="Показывает окно следующей вкладки группы."; hi="इस समूह में अगले टैब की विंडो दिखाएँ।"; id="Tampilkan jendela tab berikutnya dalam grup ini."; vi="Hiển thị cửa sổ của thẻ kế tiếp trong nhóm."; tr="Bu gruptaki sonraki sekmenin penceresini gösterir."; pl="Wyświetla okno następnej karty w grupie."; nl="Toon het venster van het volgende tabblad in deze groep."; th="แสดงหน้าต่างของแท็บถัดไปในกลุ่มนี้"; uk="Показує вікно наступної вкладки групи." }
                         keywords=hotkeyWords }
         let previousTab = { caption={ en="Switch to previous tab"; zh="切换到上一个标签"; zhHant="切換到上一個分頁";
                                       es="Ir a la pestaña anterior";
@@ -3785,7 +3786,8 @@ module Strings =
                                       th="สลับไปยังแท็บก่อนหน้า";
                                       uk="Перейти до попередньої вкладки";
                                       ja="前のタブに切り替え"; ar="الانتقال إلى علامة التبويب السابقة"; ko="이전 탭으로 전환" }
-                            description=none
+                            description={ en="Show the previous window in this tab group."; zh="显示当前组中上一个标签的窗口。"; ja="このグループで前のタブのウィンドウを表示します。"; ar="اعرض النافذة السابقة في مجموعة التبويبات الحالية."; ko="현재 그룹에서 이전 탭의 창을 표시합니다.";
+                zhHant="顯示此群組中的上一個標籤視窗。"; es="Muestra la ventana de la pestaña anterior del grupo."; fr="Affiche la fenêtre de l’onglet précédent du groupe."; de="Zeigt das Fenster auf dem vorherigen Tab dieser Gruppe."; pt="Mostra a janela da aba anterior do grupo."; it="Mostra la finestra della scheda precedente del gruppo."; ru="Показывает окно предыдущей вкладки группы."; hi="इस समूह में पिछले टैब की विंडो दिखाएँ।"; id="Tampilkan jendela tab sebelumnya dalam grup ini."; vi="Hiển thị cửa sổ của thẻ trước trong nhóm."; tr="Bu gruptaki önceki sekmenin penceresini gösterir."; pl="Wyświetla okno poprzedniej karty w grupie."; nl="Toon het venster van het vorige tabblad in deze groep."; th="แสดงหน้าต่างของแท็บก่อนหน้าในกลุ่มนี้"; uk="Показує вікно попередньої вкладки групи." }
                             keywords=hotkeyWords }
         let lastUsedTab = { caption={ en="Switch to last used tab"; zh="切换到上次使用的标签"; zhHant="切換到上次使用的分頁";
                                       es="Ir a la última pestaña utilizada";
@@ -3803,7 +3805,7 @@ module Strings =
                                       th="สลับไปยังแท็บที่ใช้ล่าสุด";
                                       uk="Повернутися до останньої використаної вкладки";
                                       ja="最後に使ったタブに切り替え"; ar="الانتقال إلى آخر علامة تبويب مستخدمة"; ko="마지막으로 사용한 탭으로 전환" }
-                            description={ en="The tab that was in front before this one; again, and back."; zh="回到此标签之前所在的标签；再按一次则返回。"; zhHant="回到此分頁之前所在的分頁；再按一次則返回。";
+                            description={ en="Switch between this tab and the one you last used."; zh="在当前标签和上次使用的标签之间切换。"; zhHant="回到此分頁之前所在的分頁；再按一次則返回。";
                                           es="Vuelve a la pestaña activa anterior; púlsalo de nuevo para regresar a esta.";
                                           fr="Revient à l’onglet actif précédent ; appuyez de nouveau pour revenir à celui-ci.";
                                           de="Wechselt zum vorher aktiven Tab; erneut drücken, um zurückzukehren.";
@@ -3818,7 +3820,7 @@ module Strings =
                                           nl="Gaat terug naar het vorige actieve tabblad; druk nogmaals om terug te keren.";
                                           th="กลับไปยังแท็บที่ใช้งานก่อนหน้า กดอีกครั้งเพื่อกลับมาแท็บนี้";
                                           uk="Повертає до попередньої активної вкладки. Повторне натискання поверне до поточної.";
-                                          ja="このタブの前に表示していたタブへ。もう一度押すと戻ります。"; ar="علامة التبويب التي كانت في المقدمة قبل هذه؛ مرة أخرى وتعود."; ko="바로 전에 보던 탭으로 이동합니다. 다시 누르면 돌아옵니다." }
+                                          ja="現在のタブと直前に使ったタブを切り替えます。"; ar="بدّل بين التبويب الحالي وآخر تبويب استخدمته."; ko="현재 탭과 직전에 사용한 탭 사이를 전환합니다." }
                             keywords={ en="hotkey recent back toggle alternate"; zh="热键 最近 返回 来回"; zhHant="熱鍵 快速鍵 最近 返回 來回";
                                        es="atajo reciente volver alternar";
                                        fr="raccourci récent retour basculer alterner";
@@ -4052,8 +4054,8 @@ module Strings =
                                          th="ชุดคำสั่ง";
                                          uk="Палітра команд";
                                          ja="コマンドパレット"; ar="لوحة الأوامر"; ko="명령 팔레트" }
-                               description={ en="Run any command or setting by name."
-                                             zh="按名称运行任意命令或设置。"
+                               description={ en="Find commands and settings by name. Choose one to run it or change its value."
+                                             zh="按名称查找命令或设置，选中后执行命令或修改设置。"
                                              zhHant="依名稱執行任意命令或設定。";
                                              es="Ejecuta cualquier comando o ajuste por su nombre.";
                                              fr="Exécute n’importe quelle commande ou paramètre par son nom.";
@@ -4104,7 +4106,7 @@ module Strings =
                                  th="แท็บใหม่";
                                  uk="Нова вкладка";
                                  ja="新しいタブ"; ar="علامة تبويب جديدة"; ko="새 탭" }
-                       description={ en="Starts the current tab's app again."
+                       description={ en="Open another window of the active tab’s app."
                                      zh="再次启动当前标签的应用。"
                                      zhHant="再次啟動目前分頁的應用程式。";
                                      es="Vuelve a iniciar la aplicación de la pestaña actual.";
@@ -4156,7 +4158,7 @@ module Strings =
                                    th="ปิดแท็บ";
                                    uk="Закрити вкладку";
                                    ja="タブを閉じる"; ar="إغلاق علامة التبويب"; ko="탭 닫기" }
-                         description={ en="Closes the window of the tab in front."
+                         description={ en="Close the window shown in the active tab."
                                        zh="关闭当前标签的窗口。"
                                        zhHant="關閉目前分頁的視窗。";
                                        es="Cierra la ventana de la pestaña activa.";
@@ -4224,8 +4226,8 @@ module Strings =
                                         th="บันทึกพื้นที่ทำงาน";
                                         uk="Зберегти робочий простір";
                                         ja="ワークスペースを保存"; ar="حفظ مساحة العمل"; ko="작업 공간 저장" }
-                              description={ en="Save the current window groups and positions as a new workspace."
-                                            zh="将当前窗口的分组和位置保存为新工作区。"
+                              description={ en="Save the current windows, groups and positions as a new workspace."
+                                            zh="将当前窗口、分组和位置保存为一个新工作区。"
                                             zhHant="將目前的視窗群組和位置儲存為新的工作區。";
                                             es="Guarda los grupos y las posiciones de las ventanas actuales en un nuevo espacio de trabajo.";
                                             fr="Enregistre les groupes et la position des fenêtres dans un nouvel espace de travail.";
@@ -4241,9 +4243,9 @@ module Strings =
                                             nl="Sla de huidige venstergroepen en vensterposities op als een nieuwe werkruimte.";
                                             th="บันทึกกลุ่มและตำแหน่งหน้าต่างปัจจุบันเป็นพื้นที่ทำงานใหม่";
                                             uk="Зберегти поточні групи та розташування вікон у новому робочому просторі.";
-                                            ja="現在のウィンドウのグループと配置を新しいワークスペースとして保存します。"
-                                            ar="يحفظ مجموعات النوافذ الحالية ومواضعها في مساحة عمل جديدة."
-                                            ko="현재 창 그룹과 창 위치를 새 작업 공간으로 저장합니다." }
+                                            ja="現在のウィンドウ、グループ、位置を新しいワークスペースに保存します。"
+                                            ar="احفظ النوافذ الحالية ومجموعاتها ومواضعها في مساحة عمل جديدة."
+                                            ko="현재 창과 그룹, 창 위치를 새 작업 공간으로 저장합니다." }
                               keywords=workspaceWords }
         let restoreWorkspace = { caption={ en="Restore workspace"; zh="恢复工作区"; zhHant="還原工作區";
                                            es="Restaurar espacio de trabajo";
@@ -4261,7 +4263,7 @@ module Strings =
                                            th="คืนค่าพื้นที่ทำงาน";
                                            uk="Відновити робочий простір";
                                            ja="ワークスペースを復元"; ar="استعادة مساحة العمل"; ko="작업 공간 복원" }
-                                 description={ en="Restores the workspace last saved or restored."
+                                 description={ en="Restore the workspace you most recently saved or restored."
                                                zh="恢复最近一次保存或恢复的工作区。"
                                                zhHant="還原最近一次儲存或還原的工作區。";
                                                es="Restaura el último espacio de trabajo guardado o restaurado.";
@@ -4314,8 +4316,8 @@ module Strings =
                                      th="แก้ไขกลุ่ม…";
                                      uk="Редагувати групи…";
                                      ja="グループを編集…"; ar="تحرير المجموعات…"; ko="그룹 편집…" }
-                           description={ en="A picture of the group in front to rearrange its tabs and panes, applied when saved."
-                                         zh="以图示方式编辑当前分组的标签和窗格，保存后一次性生效。"
+                           description={ en="Move tabs between groups or merge entire groups. Save to apply your changes."
+                                         zh="可以在组之间移动标签，也可以合并整个组。保存后生效。"
                                          zhHant="以圖示方式編輯目前群組的分頁和窗格，儲存後一次性生效。";
                                          es="Muestra el grupo activo para reorganizar sus pestañas y paneles; los cambios se aplican al guardar.";
                                          fr="Affiche le groupe actif pour réorganiser ses onglets et volets ; les modifications s’appliquent à l’enregistrement.";
@@ -4331,9 +4333,9 @@ module Strings =
                                          nl="Overzicht van de actieve groep om tabbladen en deelvensters te herschikken; wordt toegepast bij opslaan.";
                                          th="แผนผังของกลุ่มที่เปิดอยู่เพื่อจัดเรียงแท็บและบานหน้าต่างใหม่ โดยจะมีผลเมื่อบันทึก";
                                          uk="Схема активної групи для перевпорядкування вкладок і панелей; зміни застосовуються після збереження.";
-                                         ja="手前のグループのタブとペインを図で編集し、保存時にまとめて適用します。"
-                                         ar="صورة للمجموعة الأمامية لإعادة ترتيب علاماتها وأجزائها، تُطبَّق عند الحفظ."
-                                         ko="현재 그룹의 탭과 창 영역을 그림에서 재배치합니다. 저장하면 적용됩니다." }
+                                         ja="グループ間でタブを移動したり、グループごとまとめたりできます。保存すると変更が反映されます。"
+                                         ar="انقل التبويبات بين المجموعات أو ادمج مجموعات كاملة. احفظ لتطبيق التغييرات."
+                                         ko="그룹 간에 탭을 옮기거나 그룹 전체를 합칠 수 있습니다. 저장하면 변경 사항이 적용됩니다." }
                            keywords={ en="group editor layout rearrange organize"; zh="分组编辑器 布局 整理 重排"; zhHant="群組編輯器 佈局 整理 重排";
                                       es="editor de grupos diseño reorganizar organizar";
                                       fr="éditeur de groupes disposition réorganiser organiser";
@@ -4366,7 +4368,7 @@ module Strings =
                                          th="เพิ่มหน้าต่างทางขวา…";
                                          uk="Додати вікно праворуч…";
                                          ja="右側にウィンドウを配置…"; ar="نافذة على اليمين…"; ko="오른쪽에 창 배치…" }
-                               description={ en="Lists the windows to put beside the tab in front."; zh="列出可放到当前标签旁边的窗口。"; zhHant="列出可放到目前分頁旁邊的視窗。";
+                               description={ en="Choose an open window to place to the right of the current window."; zh="选择一个已打开的窗口，放在当前窗口右侧。"; zhHant="列出可放到目前分頁旁邊的視窗。";
                                              es="Muestra las ventanas que puedes colocar junto a la pestaña activa.";
                                              fr="Affiche les fenêtres que vous pouvez placer à côté de l’onglet actif.";
                                              de="Zeigt die Fenster an, die Sie neben dem aktiven Tab platzieren können.";
@@ -4381,7 +4383,7 @@ module Strings =
                                              nl="Toont de vensters die u naast het actieve tabblad kunt plaatsen.";
                                              th="แสดงรายการหน้าต่างที่สามารถวางข้างแท็บที่ใช้งานอยู่";
                                              uk="Показує вікна, які можна розмістити поруч з активною вкладкою.";
-                                             ja="前面のタブの隣に置くウィンドウを一覧表示します。"; ar="يعرض النوافذ التي يمكن وضعها بجانب علامة التبويب الأمامية."; ko="현재 탭 옆에 둘 창 목록을 표시합니다." }
+                                             ja="開いているウィンドウを選び、現在のウィンドウの右に配置します。"; ar="اختر نافذة مفتوحة لوضعها يمين النافذة الحالية."; ko="열려 있는 창을 선택해 현재 창 오른쪽에 배치합니다." }
                                keywords=splitWords }
         let splitPickBelow = { caption={ en="Window below…"; zh="在下方放入窗口…"; zhHant="在下方加入視窗…";
                                          es="Añadir una ventana abajo…";
@@ -4399,7 +4401,8 @@ module Strings =
                                          th="เพิ่มหน้าต่างด้านล่าง…";
                                          uk="Додати вікно знизу…";
                                          ja="下側にウィンドウを配置…"; ar="نافذة في الأسفل…"; ko="아래쪽에 창 배치…" }
-                               description=none
+                               description={ en="Choose an open window to place below the current window."; zh="选择一个已打开的窗口，放在当前窗口下方。"; ja="開いているウィンドウを選び、現在のウィンドウの下に配置します。"; ar="اختر نافذة مفتوحة لوضعها أسفل النافذة الحالية."; ko="열려 있는 창을 선택해 현재 창 아래쪽에 배치합니다.";
+                zhHant="選擇已開啟的視窗，放在目前視窗的下方。"; es="Elige una ventana abierta para colocarla debajo de la actual."; fr="Choisissez une fenêtre ouverte à placer au-dessous de la fenêtre active."; de="Ein geöffnetes Fenster auswählen und unter dem aktuellen Fenster anordnen."; pt="Escolha uma janela aberta para colocar abaixo da atual."; it="Scegli una finestra aperta da affiancare al di sotto di quella attiva."; ru="Выберите открытое окно для размещения ниже текущего."; hi="खुली विंडो चुनें और उसे वर्तमान विंडो के नीचे रखें।"; id="Pilih jendela terbuka untuk ditempatkan di bawah jendela aktif."; vi="Chọn một cửa sổ đang mở để đặt ở phía dưới cửa sổ hiện tại."; tr="Açık bir pencere seçip geçerli pencerenin altına yerleştirin."; pl="Wybierz otwarte okno i umieść je poniżej aktywnego okna."; nl="Kies een geopend venster en plaats het onder het huidige venster."; th="เลือกหน้าต่างที่เปิดอยู่เพื่อวางใต้หน้าต่างปัจจุบัน"; uk="Виберіть відкрите вікно й розмістіть його нижче поточного." }
                                keywords=splitWords }
         let splitPickLeft = { caption={ en="Window on the left…"; zh="在左侧放入窗口…"; zhHant="在左側加入視窗…";
                                         es="Añadir una ventana a la izquierda…";
@@ -4417,7 +4420,8 @@ module Strings =
                                         th="เพิ่มหน้าต่างทางซ้าย…";
                                         uk="Додати вікно ліворуч…";
                                         ja="左側にウィンドウを配置…"; ar="نافذة على اليسار…"; ko="왼쪽에 창 배치…" }
-                              description=none
+                              description={ en="Choose an open window to place to the left of the current window."; zh="选择一个已打开的窗口，放在当前窗口左侧。"; ja="開いているウィンドウを選び、現在のウィンドウの左に配置します。"; ar="اختر نافذة مفتوحة لوضعها يسار النافذة الحالية."; ko="열려 있는 창을 선택해 현재 창 왼쪽에 배치합니다.";
+                zhHant="選擇已開啟的視窗，放在目前視窗的左側。"; es="Elige una ventana abierta para colocarla a la izquierda de la actual."; fr="Choisissez une fenêtre ouverte à placer à gauche de la fenêtre active."; de="Ein geöffnetes Fenster auswählen und links neben dem aktuellen Fenster anordnen."; pt="Escolha uma janela aberta para colocar à esquerda da atual."; it="Scegli una finestra aperta da affiancare a sinistra di quella attiva."; ru="Выберите открытое окно для размещения слева от текущего."; hi="खुली विंडो चुनें और उसे वर्तमान विंडो के बाईं ओर रखें।"; id="Pilih jendela terbuka untuk ditempatkan di kiri jendela aktif."; vi="Chọn một cửa sổ đang mở để đặt ở bên trái cửa sổ hiện tại."; tr="Açık bir pencere seçip geçerli pencerenin soluna yerleştirin."; pl="Wybierz otwarte okno i umieść je na lewo od aktywnego okna."; nl="Kies een geopend venster en plaats het links van het huidige venster."; th="เลือกหน้าต่างที่เปิดอยู่เพื่อวางด้านซ้ายของหน้าต่างปัจจุบัน"; uk="Виберіть відкрите вікно й розмістіть його ліворуч від поточного." }
                               keywords=splitWords }
         let splitPickAbove = { caption={ en="Window above…"; zh="在上方放入窗口…"; zhHant="在上方加入視窗…";
                                          es="Añadir una ventana arriba…";
@@ -4435,7 +4439,8 @@ module Strings =
                                          th="เพิ่มหน้าต่างด้านบน…";
                                          uk="Додати вікно зверху…";
                                          ja="上側にウィンドウを配置…"; ar="نافذة في الأعلى…"; ko="위쪽에 창 배치…" }
-                               description=none
+                               description={ en="Choose an open window to place above the current window."; zh="选择一个已打开的窗口，放在当前窗口上方。"; ja="開いているウィンドウを選び、現在のウィンドウの上に配置します。"; ar="اختر نافذة مفتوحة لوضعها أعلى النافذة الحالية."; ko="열려 있는 창을 선택해 현재 창 위쪽에 배치합니다.";
+                zhHant="選擇已開啟的視窗，放在目前視窗的上方。"; es="Elige una ventana abierta para colocarla encima de la actual."; fr="Choisissez une fenêtre ouverte à placer au-dessus de la fenêtre active."; de="Ein geöffnetes Fenster auswählen und über dem aktuellen Fenster anordnen."; pt="Escolha uma janela aberta para colocar acima da atual."; it="Scegli una finestra aperta da affiancare al di sopra di quella attiva."; ru="Выберите открытое окно для размещения выше текущего."; hi="खुली विंडो चुनें और उसे वर्तमान विंडो के ऊपर रखें।"; id="Pilih jendela terbuka untuk ditempatkan di atas jendela aktif."; vi="Chọn một cửa sổ đang mở để đặt ở phía trên cửa sổ hiện tại."; tr="Açık bir pencere seçip geçerli pencerenin üstüne yerleştirin."; pl="Wybierz otwarte okno i umieść je powyżej aktywnego okna."; nl="Kies een geopend venster en plaats het boven het huidige venster."; th="เลือกหน้าต่างที่เปิดอยู่เพื่อวางเหนือหน้าต่างปัจจุบัน"; uk="Виберіть відкрите вікно й розмістіть його вище поточного." }
                                keywords=splitWords }
         let splitFocusLeft = { caption={ en="Focus the pane to the left"; zh="焦点切到左边的窗格"; zhHant="切換到左側窗格";
                                          es="Ir al panel de la izquierda";
@@ -4453,7 +4458,8 @@ module Strings =
                                          th="สลับไปยังบานหน้าต่างด้านซ้าย";
                                          uk="Перейти до панелі ліворуч";
                                          ja="左のペインにフォーカス"; ar="التركيز على الجزء الأيسر"; ko="왼쪽 창 영역에 포커스" }
-                               description=none
+                               description={ en="Send keyboard input to the pane to the left of the current pane."; zh="将输入焦点移到当前窗格左侧的窗格。"; ja="現在のペインの左にあるペインでキーボード入力できるようにします。"; ar="انقل تركيز لوحة المفاتيح إلى الجزء الواقع يسار الجزء الحالي."; ko="현재 창 영역의 왼쪽 영역으로 키보드 포커스를 옮깁니다.";
+                zhHant="將輸入焦點移至左側的窗格。"; es="Pasa el foco al panel que está a la izquierda del actual."; fr="Placez le focus dans le volet situé à gauche du volet actif."; de="Verschiebt den Eingabefokus in den Bereich links neben dem aktuellen Bereich."; pt="Move o foco para o painel à esquerda do atual."; it="Sposta il focus sul riquadro a sinistra di quello attivo."; ru="Переводит фокус на панель слева от текущей."; hi="वर्तमान फलक के बाईं ओर वाले फलक में फ़ोकस ले जाएँ।"; id="Pindahkan fokus ke panel di kiri panel aktif."; vi="Chuyển tiêu điểm sang ngăn ở bên trái ngăn hiện tại."; tr="Odağı geçerli bölmenin solundaki bölmeye taşır."; pl="Przenosi fokus do panelu na lewo od aktywnego panelu."; nl="Verplaats de focus naar het deelvenster links van het huidige deelvenster."; th="ย้ายโฟกัสไปยังบานหน้าต่างด้านซ้ายของบานปัจจุบัน"; uk="Переміщує фокус на панель ліворуч від поточної." }
                                keywords=splitWords }
         let splitFocusRight = { caption={ en="Focus the pane to the right"; zh="焦点切到右边的窗格"; zhHant="切換到右側窗格";
                                           es="Ir al panel de la derecha";
@@ -4471,7 +4477,8 @@ module Strings =
                                           th="สลับไปยังบานหน้าต่างด้านขวา";
                                           uk="Перейти до панелі праворуч";
                                           ja="右のペインにフォーカス"; ar="التركيز على الجزء الأيمن"; ko="오른쪽 창 영역에 포커스" }
-                                description=none
+                                description={ en="Send keyboard input to the pane to the right of the current pane."; zh="将输入焦点移到当前窗格右侧的窗格。"; ja="現在のペインの右にあるペインでキーボード入力できるようにします。"; ar="انقل تركيز لوحة المفاتيح إلى الجزء الواقع يمين الجزء الحالي."; ko="현재 창 영역의 오른쪽 영역으로 키보드 포커스를 옮깁니다.";
+                zhHant="將輸入焦點移至右側的窗格。"; es="Pasa el foco al panel que está a la derecha del actual."; fr="Placez le focus dans le volet situé à droite du volet actif."; de="Verschiebt den Eingabefokus in den Bereich rechts neben dem aktuellen Bereich."; pt="Move o foco para o painel à direita do atual."; it="Sposta il focus sul riquadro a destra di quello attivo."; ru="Переводит фокус на панель справа от текущей."; hi="वर्तमान फलक के दाईं ओर वाले फलक में फ़ोकस ले जाएँ।"; id="Pindahkan fokus ke panel di kanan panel aktif."; vi="Chuyển tiêu điểm sang ngăn ở bên phải ngăn hiện tại."; tr="Odağı geçerli bölmenin sağındaki bölmeye taşır."; pl="Przenosi fokus do panelu na prawo od aktywnego panelu."; nl="Verplaats de focus naar het deelvenster rechts van het huidige deelvenster."; th="ย้ายโฟกัสไปยังบานหน้าต่างด้านขวาของบานปัจจุบัน"; uk="Переміщує фокус на панель праворуч від поточної." }
                                 keywords=splitWords }
         let splitFocusUp = { caption={ en="Focus the pane above"; zh="焦点切到上边的窗格"; zhHant="切換到上方窗格";
                                        es="Ir al panel superior";
@@ -4489,7 +4496,8 @@ module Strings =
                                        th="สลับไปยังบานหน้าต่างด้านบน";
                                        uk="Перейти до панелі зверху";
                                        ja="上のペインにフォーカス"; ar="التركيز على الجزء الأعلى"; ko="위쪽 창 영역에 포커스" }
-                             description=none
+                             description={ en="Send keyboard input to the pane above the current pane."; zh="将输入焦点移到当前窗格上方的窗格。"; ja="現在のペインの上にあるペインでキーボード入力できるようにします。"; ar="انقل تركيز لوحة المفاتيح إلى الجزء الواقع أعلى الجزء الحالي."; ko="현재 창 영역의 위쪽 영역으로 키보드 포커스를 옮깁니다.";
+                zhHant="將輸入焦點移至上方的窗格。"; es="Pasa el foco al panel que está encima del actual."; fr="Placez le focus dans le volet situé au-dessus du volet actif."; de="Verschiebt den Eingabefokus in den Bereich über dem aktuellen Bereich."; pt="Move o foco para o painel acima do atual."; it="Sposta il focus sul riquadro al di sopra di quello attivo."; ru="Переводит фокус на панель выше текущей."; hi="वर्तमान फलक के ऊपर वाले फलक में फ़ोकस ले जाएँ।"; id="Pindahkan fokus ke panel di atas panel aktif."; vi="Chuyển tiêu điểm sang ngăn ở phía trên ngăn hiện tại."; tr="Odağı geçerli bölmenin üstündeki bölmeye taşır."; pl="Przenosi fokus do panelu powyżej aktywnego panelu."; nl="Verplaats de focus naar het deelvenster boven het huidige deelvenster."; th="ย้ายโฟกัสไปยังบานหน้าต่างเหนือบานปัจจุบัน"; uk="Переміщує фокус на панель вище поточної." }
                              keywords=splitWords }
         let splitFocusDown = { caption={ en="Focus the pane below"; zh="焦点切到下边的窗格"; zhHant="切換到下方窗格";
                                          es="Ir al panel inferior";
@@ -4507,7 +4515,8 @@ module Strings =
                                          th="สลับไปยังบานหน้าต่างด้านล่าง";
                                          uk="Перейти до панелі знизу";
                                          ja="下のペインにフォーカス"; ar="التركيز على الجزء الأسفل"; ko="아래쪽 창 영역에 포커스" }
-                               description=none
+                               description={ en="Send keyboard input to the pane below the current pane."; zh="将输入焦点移到当前窗格下方的窗格。"; ja="現在のペインの下にあるペインでキーボード入力できるようにします。"; ar="انقل تركيز لوحة المفاتيح إلى الجزء الواقع أسفل الجزء الحالي."; ko="현재 창 영역의 아래쪽 영역으로 키보드 포커스를 옮깁니다.";
+                zhHant="將輸入焦點移至下方的窗格。"; es="Pasa el foco al panel que está debajo del actual."; fr="Placez le focus dans le volet situé au-dessous du volet actif."; de="Verschiebt den Eingabefokus in den Bereich unter dem aktuellen Bereich."; pt="Move o foco para o painel abaixo do atual."; it="Sposta il focus sul riquadro al di sotto di quello attivo."; ru="Переводит фокус на панель ниже текущей."; hi="वर्तमान फलक के नीचे वाले फलक में फ़ोकस ले जाएँ।"; id="Pindahkan fokus ke panel di bawah panel aktif."; vi="Chuyển tiêu điểm sang ngăn ở phía dưới ngăn hiện tại."; tr="Odağı geçerli bölmenin altındaki bölmeye taşır."; pl="Przenosi fokus do panelu poniżej aktywnego panelu."; nl="Verplaats de focus naar het deelvenster onder het huidige deelvenster."; th="ย้ายโฟกัสไปยังบานหน้าต่างใต้บานปัจจุบัน"; uk="Переміщує фокус на панель нижче поточної." }
                                keywords=splitWords }
         let switchTabsByNumber = { caption=TabMenu.numberShortcut
                                    description={ en="Hold a modifier key and press 1–9."; zh="按住修饰键再按 1–9。"; zhHant="按住修飾鍵再按 1–9。";
@@ -7754,7 +7763,7 @@ module Strings =
                                    uk="розділений вигляд панель";
                                    ja="分割 ペイン"; ar="عرض مقسّم جزء"; ko="분할 보기 창 영역" }
         let splitSwap = { caption=TabMenu.splitSwap
-                          description={ en="The two halves of the focused pane's split change places."
+                          description={ en="Swap the two sides of the split that contains the focused pane."
                                         zh="当前窗格所在分屏的两个窗格互换位置。"
                                         zhHant="交換目前窗格與同一分割區另一側的位置。";
                                         es="Intercambia los dos lados de la división que contiene el panel activo.";
@@ -7776,8 +7785,8 @@ module Strings =
                                         ko="포커스가 있는 창 영역의 분할에서 양쪽 위치를 서로 바꿉니다." }
                           keywords=splitWords }
         let splitEqualize = { caption=TabMenu.splitEqual
-                              description={ en="Gives both halves of the focused pane's split the same room."
-                                            zh="让当前窗格所在分屏的两个窗格占同样的空间。"
+                              description={ en="Give both sides of the current split equal space."
+                                            zh="将当前分屏的两侧调成相同大小。"
                                             zhHant="將目前窗格所在的分割區等分為兩半。";
                                             es="Iguala el tamaño de los dos lados de la división que contiene el panel activo.";
                                             fr="Donne la même taille aux deux côtés de la séparation qui contient le volet actif.";
@@ -7813,8 +7822,8 @@ module Strings =
                                     th="สลับทิศทางการแบ่ง";
                                     uk="Змінити напрямок поділу";
                                     ja="分割の向きを切り替え"; ar="تدوير التقسيم"; ko="분할 방향 전환" }
-                          description={ en="Side by side becomes top and bottom, and back."
-                                        zh="左右变为上下，再按一次变回。"
+                          description={ en="Switch the current split between side-by-side and stacked panes."
+                                        zh="在左右并排和上下排列之间切换。"
                                         zhHant="在左右並排與上下排列之間切換。";
                                         es="Alterna entre paneles uno al lado del otro y uno encima del otro.";
                                         fr="Alterne entre des volets côte à côte et des volets superposés.";
@@ -7850,8 +7859,8 @@ module Strings =
                                          th="ปิดบานหน้าต่างปัจจุบัน";
                                          uk="Закрити поточну панель";
                                          ja="ペインを閉じる"; ar="إغلاق الجزء"; ko="창 영역 닫기" }
-                               description={ en="The focused pane leaves the split and its neighbour takes its room; the window stays a tab."
-                                             zh="当前窗格退出分屏，空间让给相邻的窗格；窗口仍保留为标签。"
+                               description={ en="Remove the focused pane and expand its neighbor. The window stays open as a tab."
+                                             zh="移除当前窗格，相邻窗格会扩展。原窗口仍可通过标签打开。"
                                              zhHant="目前窗格會移出分割檢視，相鄰窗格將填滿空間。視窗仍保留為分頁。";
                                              es="El panel activo sale de la vista dividida y el contiguo ocupa su lugar. La ventana sigue abierta como pestaña.";
                                              fr="Le volet actif quitte la vue fractionnée. Le volet voisin prend sa place et la fenêtre reste ouverte dans un onglet.";
@@ -7887,7 +7896,7 @@ module Strings =
                                         th="แบ่งมุมมองร่วมกับแท็บถัดไป";
                                         uk="Розділити вигляд із наступною вкладкою";
                                         ja="次のタブと分割表示"; ar="تقسيم مع علامة التبويب التالية"; ko="다음 탭과 분할" }
-                              description={ en="Show the current tab and the next tab side by side."; zh="并排显示当前标签和下一个标签。"; zhHant="並排顯示目前分頁和下一個分頁。";
+                              description={ en="Show the active tab and the next tab side by side."; zh="并排显示当前标签和下一个标签。"; zhHant="並排顯示目前分頁和下一個分頁。";
                                             es="Muestra la pestaña activa y la siguiente una al lado de la otra.";
                                             fr="Affiche l’onglet actif et le suivant côte à côte.";
                                             de="Zeigt den aktiven und den nächsten Tab nebeneinander.";
@@ -7905,7 +7914,7 @@ module Strings =
                                             ja="手前のタブとその次のタブを左右に並べます。"; ar="يعرض علامة التبويب النشطة والتالية لها جنبًا إلى جنب."; ko="현재 탭과 그다음 탭을 나란히 놓습니다." }
                               keywords=splitWords }
         let splitEnd = { caption=TabMenu.splitMerge
-                         description={ en="Every window becomes a tab again."; zh="所有窗口恢复为标签。"; zhHant="所有視窗都會還原為分頁。";
+                         description={ en="Return to tabs so you can view one window at a time."; zh="所有窗口恢复为标签。"; zhHant="所有視窗都會還原為分頁。";
                                        es="Todas las ventanas vuelven a mostrarse como pestañas.";
                                        fr="Chaque fenêtre redevient un onglet.";
                                        de="Alle Fenster werden wieder als Tabs angezeigt.";
@@ -7938,7 +7947,7 @@ module Strings =
                                           th="สลับไปยังบานหน้าต่างถัดไป";
                                           uk="Перейти до наступної панелі";
                                           ja="次のペインにフォーカス"; ar="التركيز على الجزء التالي"; ko="다음 창 영역으로 포커스" }
-                                description={ en="Cycle through the panes, restoring hidden panes as you go."
+                                description={ en="Move focus to the next pane, bringing parked panes back into view."
                                               zh="按顺序在各窗格之间轮换；已收起的窗格会重新显示。"
                                               zhHant="按順序在各窗格之間輪換；已收起的窗格會重新顯示。";
                                               es="Recorre los paneles y vuelve a mostrar los que estaban ocultos.";
@@ -7991,8 +8000,8 @@ module Strings =
                                     th="เปลี่ยนชื่อแท็บ";
                                     uk="Перейменувати вкладку";
                                     ja="タブの名前を変更"; ar="إعادة تسمية علامة التبويب"; ko="탭 이름 바꾸기" }
-                          description={ en="Edits the name on the tab; an empty name brings the window's own back."
-                                        zh="在标签上编辑名称；留空则恢复窗口自己的标题。"
+                          description={ en="Edit the active tab's name. Leave it blank to use the window title again."
+                                        zh="给当前标签改名。留空可恢复窗口原标题。"
                                         zhHant="變更分頁顯示的名稱。留白即可還原視窗標題。";
                                         es="Cambia el nombre de la pestaña. Déjalo en blanco para volver a usar el título de la ventana.";
                                         fr="Modifie le nom de l’onglet. Laissez-le vide pour reprendre le titre de la fenêtre.";
@@ -8028,7 +8037,7 @@ module Strings =
                                        th="รีเซ็ตชื่อแท็บ";
                                        uk="Скинути назву вкладки";
                                        ja="タブ名をリセット"; ar="إعادة تعيين اسم علامة التبويب"; ko="탭 이름 초기화" }
-                             description={ en="The tab follows the window's title again."; zh="标签重新跟随窗口标题。"; zhHant="分頁會再次顯示視窗本身的標題。";
+                             description={ en="Remove the custom name so the tab follows the window title again."; zh="标签重新跟随窗口标题。"; zhHant="分頁會再次顯示視窗本身的標題。";
                                            es="La pestaña vuelve a mostrar el título de la ventana.";
                                            fr="L’onglet affiche de nouveau le titre de la fenêtre.";
                                            de="Der Tab zeigt wieder den Fenstertitel an.";
@@ -8077,8 +8086,8 @@ module Strings =
                                  th="ปักหมุดแท็บ";
                                  uk="Закріпити вкладку";
                                  ja="タブを固定"; ar="تثبيت علامة التبويب"; ko="탭 고정" }
-                       description={ en="A pinned tab stays first and shows a pin for its close button; closing tabs together leaves it."
-                                     zh="固定的标签排在最前，关闭按钮处显示图钉；批量关闭标签时保留。"
+                       description={ en="Pin or unpin the active tab. Pinned tabs stay at the start of the group, show a pin instead of a close button, and stay open when you close tabs in bulk."
+                                     zh="固定后，标签排在组内最前面，关闭按钮变为图钉。批量关闭窗口时会保留固定标签。"
                                      zhHant="釘選的分頁會排在最前面，關閉按鈕會換成圖釘。一次關閉多個分頁時，會保留釘選的分頁。";
                                      es="Las pestañas fijadas van al principio y muestran una chincheta en lugar del botón de cierre. Al cerrar varias pestañas a la vez, se conservan.";
                                      fr="Les onglets épinglés restent en tête et affichent une épingle à la place du bouton de fermeture. Ils restent ouverts lors d’une fermeture groupée.";
@@ -8131,7 +8140,7 @@ module Strings =
                                    th="สีแท็บ…";
                                    uk="Колір вкладки…";
                                    ja="タブの色…"; ar="لون علامة التبويب…"; ko="탭 색…" }
-                         description={ en="Choose a color for the current tab, or clear its color."; zh="为当前标签选一种调色板颜色，或清除。"; zhHant="為目前分頁選一種調色盤顏色，或清除。";
+                         description={ en="Choose a color for the active tab, or clear its color."; zh="为当前标签选一种调色板颜色，或清除。"; zhHant="為目前分頁選一種調色盤顏色，或清除。";
                                        es="Elige un color de la paleta para la pestaña activa o déjala sin color.";
                                        fr="Choisissez une couleur dans la palette pour l’onglet actif ou laissez-le sans couleur.";
                                        de="Wählen Sie eine Palettenfarbe für den aktiven Tab oder entfernen Sie die Farbe.";
@@ -8195,7 +8204,7 @@ module Strings =
                                         th="สลับสีแท็บที่ใช้งานและไม่ได้ใช้งาน";
                                         uk="Поміняти місцями кольори активних і неактивних вкладок";
                                         ja="アクティブと非アクティブのタブの色を入れ替え"; ar="تبديل ألوان علامات التبويب النشطة وغير النشطة"; ko="활성 탭과 비활성 탭 색 바꾸기" }
-                              description={ en="Swap the active and inactive tab colors."; zh="交换当前标签与非活动标签的颜色。"; zhHant="交換作用中與非作用中分頁的顏色。";
+                              description={ en="Exchange the colors used for active and inactive tabs."; zh="交换选中标签与未选中标签的颜色。"; zhHant="交換作用中與非作用中分頁的顏色。";
                                             es="Intercambia los colores de las pestañas activas e inactivas.";
                                             fr="Permute les couleurs des onglets actifs et inactifs.";
                                             de="Tauscht die Farben aktiver und inaktiver Tabs.";
@@ -8228,7 +8237,7 @@ module Strings =
                                          th="รีเซ็ตสีแท็บ";
                                          uk="Скинути кольори вкладок";
                                          ja="タブの配色をリセット"; ar="إعادة تعيين ألوان علامات التبويب"; ko="탭 색 초기화" }
-                               description={ en="Restore the colors of the selected preset."; zh="还原所选预设的配色。"; zhHant="還原所選預設的配色。";
+                               description={ en="Restore the tab colors from the selected preset."; zh="还原所选预设的配色。"; zhHant="還原所選預設的配色。";
                                              es="Restaura los colores del preajuste seleccionado.";
                                              fr="Rétablit les couleurs du préréglage sélectionné.";
                                              de="Stellt die Farben der ausgewählten Voreinstellung wieder her.";
@@ -8261,7 +8270,7 @@ module Strings =
                                          th="สีแท็บแบบกำหนดเอง…";
                                          uk="Задати колір вкладки…";
                                          ja="タブの色をカスタム…"; ar="لون مخصص لعلامة التبويب…"; ko="사용자 지정 탭 색…" }
-                               description={ en="Choose a custom color for the current tab."; zh="为当前标签选择自定义颜色。"; zhHant="為目前分頁選擇自訂顏色。";
+                               description={ en="Choose a custom color for the active tab."; zh="为当前标签选择自定义颜色。"; zhHant="為目前分頁選擇自訂顏色。";
                                              es="Elige un color personalizado para la pestaña activa.";
                                              fr="Choisissez une couleur personnalisée pour l’onglet actif.";
                                              de="Wählen Sie eine eigene Farbe für den aktiven Tab.";
@@ -8294,8 +8303,8 @@ module Strings =
                                            th="จดจำสีแท็บสำหรับแอปนี้";
                                            uk="Запам’ятати колір вкладки для цієї програми";
                                            ja="このアプリのタブの色を記憶"; ar="تذكّر لون علامة التبويب لهذا التطبيق"; ko="이 앱의 탭 색 기억" }
-                                 description={ en="New windows of the app take the tab's color; again, and the app forgets it."
-                                               zh="此应用的新窗口沿用该标签颜色；再执行一次则忘记。"
+                                 description={ en="Use this tab’s color for new windows of the same app. Run again to stop remembering the color."
+                                               zh="让同一应用的新窗口沿用当前标签的颜色。再次执行可取消记忆。"
                                                zhHant="此應用程式的新視窗會沿用目前分頁的顏色。再次執行即可取消。";
                                                es="Las ventanas nuevas de esta aplicación usarán el color de la pestaña activa. Repite el comando para dejar de usar ese color.";
                                                fr="Les nouvelles fenêtres de cette application utiliseront la couleur de l’onglet actif. Exécutez à nouveau la commande pour oublier cette couleur.";
@@ -8331,8 +8340,8 @@ module Strings =
                                              th="จดจำสีแท็บสำหรับกลุ่มนี้";
                                              uk="Запам’ятати колір вкладки для цієї групи";
                                              ja="このグループのタブの色を記憶"; ar="تذكّر لون علامة التبويب لهذه المجموعة"; ko="이 그룹의 탭 색 기억" }
-                                   description={ en="Every tab in the group takes the tab's color, for a group across apps or one made by dragging; again, and the group forgets it."
-                                                 zh="分组中的每个标签沿用该颜色，适用于跨应用分组或拖拽形成的分组；再执行一次则忘记。"
+                                   description={ en="Use this tab’s color throughout a cross-app or manually created group. Run again to stop remembering the group color."
+                                                 zh="让跨应用分组或手动拖成的分组统一使用当前标签的颜色。再次执行可取消记忆。"
                                                  zhHant="將此顏色套用到群組中的所有分頁。適用於包含多個應用程式或以拖曳建立的群組。再次執行即可取消。";
                                                  es="Aplica el color de la pestaña activa a todo el grupo. Funciona en grupos de varias aplicaciones y en los creados al arrastrar pestañas. Repite el comando para dejar de usar ese color.";
                                                  fr="Applique la couleur de l’onglet actif à tout le groupe. Cette commande fonctionne pour les groupes de plusieurs applications et ceux créés par glisser-déposer. Exécutez-la à nouveau pour oublier cette couleur.";
@@ -8368,7 +8377,7 @@ module Strings =
                                         th="ล้างสีแท็บ";
                                         uk="Прибрати колір вкладки";
                                         ja="タブの色を解除"; ar="مسح لون علامة التبويب"; ko="탭 색 지우기" }
-                              description={ en="Clear the current tab’s color and the saved color for its app."; zh="清除当前标签的颜色，以及为该应用保存的颜色。"; zhHant="清除目前分頁的顏色，以及為此應用程式儲存的顏色。";
+                              description={ en="Clear the active tab’s color and any color remembered for its app."; zh="清除当前标签的颜色，以及为该应用保存的颜色。"; zhHant="清除目前分頁的顏色，以及為此應用程式儲存的顏色。";
                                             es="Quita el color de la pestaña activa y el color guardado para su aplicación.";
                                             fr="Supprime la couleur de l’onglet actif et celle enregistrée pour son application.";
                                             de="Entfernt die Farbe des aktiven Tabs und die für seine App gespeicherte Farbe.";
@@ -8401,7 +8410,7 @@ module Strings =
                                       th="ย้ายแท็บไปทางซ้าย";
                                       uk="Перемістити вкладку ліворуч";
                                       ja="タブを左へ移動"; ar="نقل علامة التبويب إلى اليسار"; ko="탭을 왼쪽으로 이동" }
-                            description={ en="Move the tab one place to the left, or up on a vertical tab strip."; zh="向左移动一个标签位。标签栏在侧边时向上移。"; zhHant="向前移一格；分頁列在側邊時，則向上移一格。";
+                            description={ en="Move the active tab one place left, or up on a vertical tab bar."; zh="将当前标签向左移动一格。竖排时向上移动。"; zhHant="向前移一格；分頁列在側邊時，則向上移一格。";
                                           es="Mueve la pestaña una posición a la izquierda, o hacia arriba si la barra es vertical.";
                                           fr="Déplace l’onglet d’une place vers la gauche, ou vers le haut si la barre est verticale.";
                                           de="Verschiebt den Tab um eine Position nach links, bei seitlicher Tableiste nach oben.";
@@ -8449,7 +8458,7 @@ module Strings =
                                        th="ย้ายแท็บไปทางขวา";
                                        uk="Перемістити вкладку праворуч";
                                        ja="タブを右へ移動"; ar="نقل علامة التبويب إلى اليمين"; ko="탭을 오른쪽으로 이동" }
-                             description={ en="Move the tab one place to the right, or down on a vertical tab strip."; zh="向右移动一个标签位。标签栏在侧边时向下移。"; zhHant="向後移一格；分頁列在側邊時，則向下移一格。";
+                             description={ en="Move the active tab one place right, or down on a vertical tab bar."; zh="将当前标签向右移动一格。竖排时向下移动。"; zhHant="向後移一格；分頁列在側邊時，則向下移一格。";
                                            es="Mueve la pestaña una posición a la derecha, o hacia abajo si la barra es vertical.";
                                            fr="Déplace l’onglet d’une place vers la droite, ou vers le bas si la barre est verticale.";
                                            de="Verschiebt den Tab um eine Position nach rechts, bei seitlicher Tableiste nach unten.";
@@ -8481,7 +8490,8 @@ module Strings =
                                         th="จัดลำดับใหม่ ลง";
                                         uk="порядок переставити вниз";
                                         ja="並べ替え 下"; ar="ترتيب أسفل"; ko="순서 아래로" } }
-        let sortTabs = { caption=TabMenu.sortTabs; description=none; keywords={ en="order"; zh="排序"; zhHant="排序";
+        let sortTabs = { caption=TabMenu.sortTabs; description={ en="Sort this group’s tabs by app, then by window title."; zh="先按应用排列当前组的标签，同一应用的标签再按窗口标题排列。"; ja="このグループのタブをアプリ別に並べ、同じアプリ内ではウィンドウタイトル順に並べます。"; ar="رتّب تبويبات المجموعة حسب التطبيق ثم حسب عنوان النافذة."; ko="현재 그룹의 탭을 앱별로 정렬하고 같은 앱 안에서는 창 제목순으로 정렬합니다.";
+                zhHant="先依應用程式排序，再依視窗標題排列分頁。"; es="Ordena las pestañas del grupo por aplicación y luego por título de ventana."; fr="Trie les onglets du groupe par application, puis par titre de fenêtre."; de="Sortiert die Tabs der Gruppe nach App und dann nach Fenstertitel."; pt="Ordena as abas do grupo por aplicativo e depois por título da janela."; it="Ordina le schede del gruppo per app e poi per titolo della finestra."; ru="Сортирует вкладки группы по приложению, затем по заголовку окна."; hi="समूह के टैब पहले ऐप और फिर विंडो के शीर्षक के अनुसार क्रम में लगाएँ।"; id="Urutkan tab grup menurut aplikasi, lalu judul jendela."; vi="Sắp xếp thẻ trong nhóm theo ứng dụng rồi theo tiêu đề cửa sổ."; tr="Gruptaki sekmeleri önce uygulamaya, sonra pencere başlığına göre sıralar."; pl="Sortuje karty grupy według aplikacji, a następnie tytułu okna."; nl="Sorteert de tabbladen van de groep op app en vervolgens op venstertitel."; th="เรียงแท็บในกลุ่มตามแอปแล้วตามชื่อหน้าต่าง"; uk="Сортує вкладки групи за програмою, а потім за заголовком вікна." }; keywords={ en="order"; zh="排序"; zhHant="排序";
                                                                                 es="orden";
                                                                                 fr="ordre";
                                                                                 de="Reihenfolge";
@@ -8513,7 +8523,7 @@ module Strings =
                                          th="ปิดแท็บอื่น";
                                          uk="Закрити інші вкладки";
                                          ja="他のタブを閉じる"; ar="إغلاق علامات التبويب الأخرى"; ko="다른 탭 닫기" }
-                               description={ en="Closes every other window of the group but the pinned ones."; zh="关闭分组中的其他窗口，固定的标签除外。"; zhHant="保留目前分頁和已釘選的分頁，關閉群組中的其他視窗。";
+                               description={ en="Close the other windows in this group. Pinned tabs stay open."; zh="关闭分组中的其他窗口，固定的标签除外。"; zhHant="保留目前分頁和已釘選的分頁，關閉群組中的其他視窗。";
                                              es="Cierra las demás ventanas del grupo. Conserva la pestaña activa y las fijadas.";
                                              fr="Ferme les autres fenêtres du groupe et conserve l’onglet actif et les onglets épinglés.";
                                              de="Schließt die anderen Fenster der Gruppe. Der aktive Tab und angeheftete Tabs bleiben geöffnet.";
@@ -8531,7 +8541,7 @@ module Strings =
                                              ja="グループの他のウィンドウを、固定したタブを除いてすべて閉じます。"; ar="يغلق كل النوافذ الأخرى في المجموعة عدا المثبتة."; ko="고정한 탭을 제외하고 그룹의 다른 창을 모두 닫습니다." }
                                keywords=tabWords }
         let closeTabsAfter = { caption=TabMenu.closeToRight
-                               description={ en="Closes every window after the tab in front, but the pinned ones; below, with tabs at the side."; zh="关闭当前标签之后的所有窗口，固定的标签除外；标签在侧边时为下方。"; zhHant="關閉目前分頁之後的視窗，保留釘選的分頁。分頁列在側邊時，會關閉下方的視窗。";
+                               description={ en="Close the windows after the active tab, or below it on a vertical tab bar. Pinned tabs stay open."; zh="关闭当前标签之后的所有窗口，固定的标签除外；标签在侧边时为下方。"; zhHant="關閉目前分頁之後的視窗，保留釘選的分頁。分頁列在側邊時，會關閉下方的視窗。";
                                              es="Cierra las ventanas posteriores a la pestaña activa, salvo las fijadas. En una barra lateral, son las que están debajo.";
                                              fr="Ferme les fenêtres qui suivent l’onglet actif, sauf celles épinglées. Dans une barre latérale, ce sont celles du dessous.";
                                              de="Schließt die Fenster nach dem aktiven Tab, bei seitlicher Tableiste die darunter. Angeheftete Tabs bleiben offen.";
@@ -8579,7 +8589,7 @@ module Strings =
                                        th="ปิดแท็บทั้งหมดของแอปนี้";
                                        uk="Закрити всі вкладки цієї програми";
                                        ja="このアプリのタブをすべて閉じる"; ar="إغلاق جميع علامات تبويب هذا التطبيق"; ko="이 앱의 탭 모두 닫기" }
-                             description={ en="Every window of the group from the app of the tab in front, but the pinned ones."; zh="分组中属于当前标签所在应用的所有窗口，固定的标签除外。"; zhHant="關閉此群組中和目前分頁屬於同一應用程式的視窗，保留已釘選的分頁。";
+                             description={ en="Close this app’s windows in the current group. Pinned tabs stay open."; zh="关闭当前组中与所选标签属于同一应用的窗口。已固定的标签会保留。"; zhHant="關閉此群組中和目前分頁屬於同一應用程式的視窗，保留已釘選的分頁。";
                                            es="Cierra las ventanas de este grupo que pertenecen a la misma aplicación que la pestaña activa. Conserva las fijadas.";
                                            fr="Ferme les fenêtres du groupe appartenant à la même application que l’onglet actif, sauf celles épinglées.";
                                            de="Schließt in dieser Gruppe die Fenster derselben App wie der aktive Tab. Angeheftete Tabs bleiben offen.";
@@ -8596,7 +8606,7 @@ module Strings =
                                            uk="Закриває в цій групі вікна тієї самої програми, що й активна вкладка, крім закріплених.";
                                            ja="グループ内で、前面のタブのアプリのウィンドウを、固定したタブを除いてすべて。"; ar="كل نوافذ المجموعة من تطبيق علامة التبويب الأمامية، عدا المثبتة."; ko="고정한 탭을 제외하고 그룹에서 현재 탭과 같은 앱의 창을 모두 닫습니다." }
                              keywords=tabWords }
-        let private iconNote = { en="For a group with combined taskbar icons."; zh="用于已合并任务栏图标的分组。"; zhHant="用於已合併工作列圖示的群組。";
+        let private iconNote = { en="Available when the group shares a single taskbar icon."; zh="用于已合并任务栏图标的分组。"; zhHant="用於已合併工作列圖示的群組。";
                                  es="Para grupos con los iconos de la barra de tareas combinados.";
                                  fr="Pour les groupes dont les icônes sont combinées dans la barre des tâches.";
                                  de="Für Gruppen mit zusammengefassten Taskleistensymbolen.";
@@ -8649,7 +8659,7 @@ module Strings =
                                        th="ปิดแท็บทั้งหมด";
                                        uk="Закрити всі вкладки";
                                        ja="すべてのタブを閉じる"; ar="إغلاق جميع علامات التبويب"; ko="모든 탭 닫기" }
-                             description={ en="Closes every window of the group but the pinned ones."; zh="关闭分组中的所有窗口，固定的标签除外。"; zhHant="關閉群組中所有未釘選的視窗。";
+                             description={ en="Close all windows in this group except those with pinned tabs."; zh="关闭分组中的所有窗口，固定的标签除外。"; zhHant="關閉群組中所有未釘選的視窗。";
                                            es="Cierra todas las ventanas del grupo excepto las que tienen una pestaña fijada.";
                                            fr="Ferme toutes les fenêtres du groupe sauf celles dont l’onglet est épinglé.";
                                            de="Schließt alle Fenster der Gruppe außer denen mit angeheftetem Tab.";
@@ -8682,7 +8692,7 @@ module Strings =
                                     th="ย้ายแท็บไปยังกลุ่มใหม่";
                                     uk="Перемістити вкладку до нової групи";
                                     ja="タブを新しいグループへ"; ar="نقل علامة التبويب إلى مجموعة جديدة"; ko="탭을 새 그룹으로 이동" }
-                          description={ en="Takes the tab out on its own, as dragging it to the desktop does."; zh="把标签单独拆出来，与拖到桌面上相同。"; zhHant="將目前分頁移到獨立的群組，就像把它拖曳到桌面。";
+                          description={ en="Move the active tab into a group of its own."; zh="把标签单独拆出来，与拖到桌面上相同。"; zhHant="將目前分頁移到獨立的群組，就像把它拖曳到桌面。";
                                         es="Separa la pestaña en su propio grupo, como al arrastrarla al escritorio.";
                                         fr="Place l’onglet dans son propre groupe, comme si on le faisait glisser sur le bureau.";
                                         de="Löst den Tab in eine eigene Gruppe, wie beim Ziehen auf den Desktop.";
@@ -8730,8 +8740,8 @@ module Strings =
                                       th="ยกเลิกการจัดกลุ่มหน้าต่างเหล่านี้";
                                       uk="Розгрупувати ці вікна";
                                       ja="このグループを解除"; ar="إلغاء تجميع هذه المجموعة"; ko="이 그룹 해제" }
-                            description={ en="Takes every other tab out on its own, as dragging each to the desktop does. The tab in front stays."
-                                          zh="把其他标签都各自拆出来，与逐个拖到桌面上相同。当前标签留在原处。"
+                            description={ en="Separate the group into individual windows. The active window stays in place."
+                                          zh="将组内窗口逐个拆开，当前窗口留在原位。"
                                           zhHant="將其他分頁各自移到獨立的群組，就像逐一拖曳到桌面。目前分頁留在原處。";
                                           es="Separa cada una de las demás pestañas en su propio grupo, como al arrastrarla al escritorio. La pestaña activa se queda donde está.";
                                           fr="Place chaque autre onglet dans son propre groupe, comme si on le faisait glisser sur le bureau. L’onglet actif reste en place.";
@@ -8782,7 +8792,7 @@ module Strings =
                                    th="จัดกลุ่มหน้าต่างของแอปนี้";
                                    uk="Згрупувати вікна цієї програми";
                                    ja="このアプリのウィンドウをまとめる"; ar="تجميع نوافذ هذا التطبيق"; ko="이 앱의 창 모으기" }
-                         description={ en="Brings every window of the app in front into this group, from other groups or on their own."
+                         description={ en="Bring this app’s other windows into the current group, including windows in other groups."
                                        zh="把当前应用的所有窗口都并入这个分组，不论它们在别的分组里还是单独一个。"
                                        zhHant="將前景應用程式的所有視窗移入此群組，包括獨立視窗及其他群組中的視窗。";
                                        es="Reúne en este grupo todas las ventanas de la aplicación activa, tanto las independientes como las de otros grupos.";
@@ -8818,7 +8828,10 @@ module Strings =
                                     th="รวม รวบรวม เชื่อม หน้าต่าง";
                                     uk="об’єднати зібрати з’єднати вікна";
                                     ja="結合 まとめる 集める ウィンドウ"; ar="دمج جمع ضم نوافذ"; ko="병합 합치기 모으기 창" } }
-        let addExisting = { caption=TabMenu.addExisting; description=TabMenu.addExisting; keywords={ en="merge join window"; zh="合并窗口 加入分组"; zhHant="合併視窗 加入群組"; es="combinar unir ventana"; fr="fusionner joindre fenêtre"; de="zusammenführen verbinden Fenster"; pt="mesclar unir janela"; it="unire aggiungere finestra"; ru="объединить добавить окно"; hi="मिलाएँ जोड़ें विंडो"; id="gabung tambah jendela"; vi="gộp thêm cửa sổ"; tr="birleştir ekle pencere"; pl="połącz dodaj okno"; nl="samenvoegen toevoegen venster"; th="รวม เพิ่ม หน้าต่าง"; uk="об’єднати додати вікно"; ja="ウィンドウを結合"; ar="دمج نافذة"; ko="창 합치기 그룹 추가" } }
+        let newGroupDescription = { en="Choose open windows to put in a new tab group."; zh="选择已打开的窗口，组成一个新的标签组。"; ja="開いているウィンドウを選んで、新しいタブグループを作ります。"; ar="اختر النوافذ المفتوحة التي تريد جمعها في مجموعة تبويبات جديدة."; ko="열려 있는 창을 선택해 새 탭 그룹을 만듭니다.";
+                zhHant="選擇已開啟的視窗，建立新的分頁群組。"; es="Elige las ventanas abiertas que quieres reunir en un grupo nuevo."; fr="Choisissez les fenêtres ouvertes à réunir dans un nouveau groupe."; de="Wähle geöffnete Fenster für eine neue Tabgruppe aus."; pt="Escolha as janelas abertas para criar um grupo de abas."; it="Scegli le finestre aperte da riunire in un nuovo gruppo."; ru="Выберите открытые окна для новой группы вкладок."; hi="नया टैब समूह बनाने के लिए खुली विंडो चुनें।"; id="Pilih jendela yang terbuka untuk membuat grup tab baru."; vi="Chọn các cửa sổ đang mở để tạo nhóm thẻ mới."; tr="Yeni sekme grubuna eklenecek açık pencereleri seçin."; pl="Wybierz otwarte okna do nowej grupy kart."; nl="Kies de geopende vensters voor een nieuwe tabgroep."; th="เลือกหน้าต่างที่เปิดอยู่เพื่อสร้างกลุ่มแท็บใหม่"; uk="Виберіть відкриті вікна для нової групи вкладок." }
+        let addExisting = { caption=TabMenu.addExisting; description={ en="Choose an open window to add to the current tab group."; zh="选择一个已打开的窗口，加入当前标签组。"; ja="開いているウィンドウを選び、現在のタブグループに追加します。"; ar="اختر نافذة مفتوحة لإضافتها إلى مجموعة التبويبات الحالية."; ko="열려 있는 창을 선택해 현재 탭 그룹에 추가합니다.";
+                zhHant="選擇已開啟的視窗，加入目前的分頁群組。"; es="Elige una ventana abierta para añadirla al grupo actual."; fr="Choisissez une fenêtre ouverte à ajouter au groupe actuel."; de="Wähle ein geöffnetes Fenster für die aktuelle Gruppe aus."; pt="Escolha uma janela aberta para adicionar ao grupo atual."; it="Scegli una finestra aperta da aggiungere al gruppo attuale."; ru="Выберите открытое окно для добавления в текущую группу."; hi="वर्तमान समूह में जोड़ने के लिए खुली विंडो चुनें।"; id="Pilih jendela terbuka untuk ditambahkan ke grup ini."; vi="Chọn cửa sổ đang mở để thêm vào nhóm hiện tại."; tr="Geçerli gruba eklenecek açık bir pencere seçin."; pl="Wybierz otwarte okno do dodania do bieżącej grupy."; nl="Kies een geopend venster om aan deze groep toe te voegen."; th="เลือกหน้าต่างที่เปิดอยู่เพื่อเพิ่มลงในกลุ่มปัจจุบัน"; uk="Виберіть відкрите вікно, щоб додати його до поточної групи." }; keywords={ en="merge join window"; zh="合并窗口 加入分组"; zhHant="合併視窗 加入群組"; es="combinar unir ventana"; fr="fusionner joindre fenêtre"; de="zusammenführen verbinden Fenster"; pt="mesclar unir janela"; it="unire aggiungere finestra"; ru="объединить добавить окно"; hi="मिलाएँ जोड़ें विंडो"; id="gabung tambah jendela"; vi="gộp thêm cửa sổ"; tr="birleştir ekle pencere"; pl="połącz dodaj okno"; nl="samenvoegen toevoegen venster"; th="รวม เพิ่ม หน้าต่าง"; uk="об’єднати додати вікно"; ja="ウィンドウを結合"; ar="دمج نافذة"; ko="창 합치기 그룹 추가" } }
         let moveTabToGroup = { caption={ en="Move tab to group…"; zh="移动标签到分组…"; zhHant="將分頁移至群組…";
                                          es="Mover la pestaña a un grupo…";
                                          fr="Déplacer l’onglet vers un groupe…";
@@ -8835,7 +8848,7 @@ module Strings =
                                          th="ย้ายแท็บไปยังกลุ่ม…";
                                          uk="Перемістити вкладку до групи…";
                                          ja="タブをグループへ移動…"; ar="نقل علامة التبويب إلى مجموعة…"; ko="탭을 그룹으로 이동…" }
-                               description={ en="Lists the other groups by their first tab."; zh="按各分组的第一个标签列出其他分组。"; zhHant="依各群組的第一個分頁列出其他群組。";
+                               description={ en="Choose a group for the current tab. Each group is listed by its first tab."; zh="选择当前标签要移入的组。列表用各组的第一个标签标识分组。"; zhHant="依各群組的第一個分頁列出其他群組。";
                                              es="Muestra los demás grupos con el nombre de su primera pestaña.";
                                              fr="Affiche les autres groupes sous le nom de leur premier onglet.";
                                              de="Zeigt die anderen Gruppen unter dem Namen ihres ersten Tabs an.";
@@ -8850,7 +8863,7 @@ module Strings =
                                              nl="Toont de andere groepen met de naam van hun eerste tabblad.";
                                              th="แสดงรายชื่อกลุ่มอื่นตามชื่อแท็บแรกของแต่ละกลุ่ม";
                                              uk="Показує список решти груп за назвою першої вкладки.";
-                                             ja="他のグループを先頭のタブで一覧表示します。"; ar="يعرض المجموعات الأخرى بعلامة التبويب الأولى لكل منها."; ko="다른 그룹을 각 그룹의 첫 탭으로 표시합니다." }
+                                             ja="現在のタブの移動先を選びます。各グループは先頭のタブ名で表示されます。"; ar="اختر مجموعة لنقل التبويب الحالي إليها. يظهر كل اسم مجموعة باسم تبويبها الأول."; ko="현재 탭을 옮길 그룹을 선택합니다. 각 그룹은 첫 번째 탭 이름으로 표시됩니다." }
                                keywords={ en="join"; zh="加入 合并"; zhHant="加入 合併";
                                           es="unir combinar grupo";
                                           fr="joindre fusionner";
@@ -8867,7 +8880,7 @@ module Strings =
                                           th="รวม ย้าย";
                                           uk="додати об’єднати";
                                           ja="参加 結合"; ar="انضمام"; ko="합치기 추가" } }
-        let private groupNote = { en="Apply the change to this group. The default in Settings applies to new groups."; zh="此更改仅对当前分组生效。新分组使用设置中的默认值。"; zhHant="這項變更只套用到目前群組。新群組會使用設定中的預設值。";
+        let private groupNote = { en="Change only this group. To change the default for new groups, use Settings."; zh="只更改当前组。要调整新分组的默认值，请打开设置。"; zhHant="這項變更只套用到目前群組。新群組會使用設定中的預設值。";
                                   es="Solo se aplica a este grupo. El valor predeterminado en Configuración se aplica a los grupos nuevos.";
                                   fr="S’applique uniquement à ce groupe. L’option des paramètres concerne les nouveaux groupes.";
                                   de="Gilt nur für diese Gruppe. Die Option in den Einstellungen gilt für neue Gruppen.";
@@ -8902,10 +8915,12 @@ module Strings =
               th=setting.th+" (กลุ่มนี้)"+more;
               uk=setting.uk+" (ця група)"+more;
               ja=setting.ja+"（このグループ）"+more; ar=setting.ar+" لهذه المجموعة"+more; ko=setting.ko+" (이 그룹)"+more }
-        let iconsOnly = { caption=forThisGroup TabMenu.showIconsOnly ""; description={ en="Again, and the titles come back."; zh="再次执行则恢复标题。"; zhHant="再次執行即可顯示分頁標題。"; es="Vuelve a ejecutar el comando para mostrar los títulos de las pestañas."; fr="Exécutez à nouveau la commande pour afficher les titres des onglets."; de="Erneut ausführen, um die Tabtitel wieder anzuzeigen."; pt="Execute o comando novamente para mostrar os títulos das abas."; it="Esegui di nuovo il comando per mostrare i titoli delle schede."; ru="Повторите команду, чтобы снова показать заголовки вкладок."; hi="टैब के शीर्षक फिर दिखाने के लिए कमांड दोबारा चलाएँ।"; id="Jalankan lagi untuk menampilkan kembali judul tab."; vi="Chạy lại lệnh để hiện lại tiêu đề thẻ."; tr="Sekme başlıklarını yeniden göstermek için komutu tekrar çalıştırın."; pl="Uruchom polecenie ponownie, aby znów wyświetlić tytuły kart."; nl="Voer de opdracht opnieuw uit om de tabbladtitels weer te tonen."; th="เรียกคำสั่งอีกครั้งเพื่อแสดงชื่อแท็บ"; uk="Повторіть команду, щоб знову показати заголовки вкладок."; ja="もう一度実行するとタイトルが戻ります。"; ar="مرة أخرى، وتعود العناوين."; ko="한 번 더 실행하면 제목이 돌아옵니다." }; keywords={ en="titles compact"; zh="标题 紧凑"; zhHant="標題 精簡"; es="títulos compacto"; fr="titres compact"; de="Titel kompakt"; pt="títulos compacto"; it="titoli compatto"; ru="заголовки компактный"; hi="शीर्षक संक्षिप्त"; id="judul ringkas"; vi="tiêu đề thu gọn"; tr="başlıklar sıkışık"; pl="tytuły kompaktowe"; nl="titels compact"; th="ชื่อแท็บ กะทัดรัด"; uk="заголовки компактний"; ja="タイトル コンパクト"; ar="عناوين مضغوط"; ko="제목 간단히" } }
-        let groupTopmost = { caption={ en="Pin window or group on top"; zh="窗口或分组置顶"; zhHant="將視窗或群組保持在最上層"; es="Mantener la ventana o el grupo siempre visible"; fr="Garder la fenêtre ou le groupe au premier plan"; de="Fenster oder Gruppe immer im Vordergrund halten"; pt="Manter a janela ou o grupo sempre visível"; it="Mantieni la finestra o il gruppo in primo piano"; ru="Держать окно или группу поверх других окон"; hi="विंडो या समूह को हमेशा सबसे ऊपर रखें"; id="Tampilkan jendela atau grup selalu di atas"; vi="Luôn hiển thị cửa sổ hoặc nhóm trên cùng"; tr="Pencereyi veya grubu her zaman üstte tut"; pl="Zawsze wyświetlaj okno lub grupę na wierzchu"; nl="Venster of groep altijd op de voorgrond houden"; th="ให้หน้าต่างหรือกลุ่มอยู่ด้านบนเสมอ"; uk="Тримати вікно або групу поверх інших вікон"; ja="ウィンドウまたはグループを最前面に固定"; ar="إبقاء النافذة أو المجموعة في المقدمة"; ko="창 또는 그룹을 항상 위에 고정" }; description=TabMenu.windowBehavior; keywords={ en="always on top"; zh="始终置顶"; zhHant="保持在最上層"; es="siempre visible encima"; fr="toujours au premier plan"; de="immer im Vordergrund"; pt="sempre visível no topo"; it="sempre in primo piano"; ru="поверх всех окон"; hi="हमेशा सबसे ऊपर"; id="selalu di atas"; vi="luôn trên cùng"; tr="her zaman üstte"; pl="zawsze na wierzchu"; nl="altijd op de voorgrond"; th="อยู่ด้านบนเสมอ"; uk="поверх усіх вікон"; ja="最前面"; ar="دائما في المقدمة"; ko="항상 위" } }
-        let keepWindowSizes = { caption=TabMenu.keepWindowSizes; description=TabMenu.windowBehavior
-                                keywords={ en="independent windows"; zh="独立窗口"; zhHant="獨立視窗";
+        let iconsOnly = { caption=forThisGroup TabMenu.showIconsOnly ""; description={ en="Hide tab titles in this group. Run again to show them."; zh="隐藏当前组的标签标题，只显示图标。再次执行可恢复标题。"; zhHant="再次執行即可顯示分頁標題。"; es="Vuelve a ejecutar el comando para mostrar los títulos de las pestañas."; fr="Exécutez à nouveau la commande pour afficher les titres des onglets."; de="Erneut ausführen, um die Tabtitel wieder anzuzeigen."; pt="Execute o comando novamente para mostrar os títulos das abas."; it="Esegui di nuovo il comando per mostrare i titoli delle schede."; ru="Повторите команду, чтобы снова показать заголовки вкладок."; hi="टैब के शीर्षक फिर दिखाने के लिए कमांड दोबारा चलाएँ।"; id="Jalankan lagi untuk menampilkan kembali judul tab."; vi="Chạy lại lệnh để hiện lại tiêu đề thẻ."; tr="Sekme başlıklarını yeniden göstermek için komutu tekrar çalıştırın."; pl="Uruchom polecenie ponownie, aby znów wyświetlić tytuły kart."; nl="Voer de opdracht opnieuw uit om de tabbladtitels weer te tonen."; th="เรียกคำสั่งอีกครั้งเพื่อแสดงชื่อแท็บ"; uk="Повторіть команду, щоб знову показати заголовки вкладок."; ja="もう一度実行するとタイトルが戻ります。"; ar="مرة أخرى، وتعود العناوين."; ko="한 번 더 실행하면 제목이 돌아옵니다." }; keywords={ en="titles compact"; zh="标题 紧凑"; zhHant="標題 精簡"; es="títulos compacto"; fr="titres compact"; de="Titel kompakt"; pt="títulos compacto"; it="titoli compatto"; ru="заголовки компактный"; hi="शीर्षक संक्षिप्त"; id="judul ringkas"; vi="tiêu đề thu gọn"; tr="başlıklar sıkışık"; pl="tytuły kompaktowe"; nl="titels compact"; th="ชื่อแท็บ กะทัดรัด"; uk="заголовки компактний"; ja="タイトル コンパクト"; ar="عناوين مضغوط"; ko="제목 간단히" } }
+        let groupTopmost = { caption={ en="Pin window or group on top"; zh="窗口或分组置顶"; zhHant="將視窗或群組保持在最上層"; es="Mantener la ventana o el grupo siempre visible"; fr="Garder la fenêtre ou le groupe au premier plan"; de="Fenster oder Gruppe immer im Vordergrund halten"; pt="Manter a janela ou o grupo sempre visível"; it="Mantieni la finestra o il gruppo in primo piano"; ru="Держать окно или группу поверх других окон"; hi="विंडो या समूह को हमेशा सबसे ऊपर रखें"; id="Tampilkan jendela atau grup selalu di atas"; vi="Luôn hiển thị cửa sổ hoặc nhóm trên cùng"; tr="Pencereyi veya grubu her zaman üstte tut"; pl="Zawsze wyświetlaj okno lub grupę na wierzchu"; nl="Venster of groep altijd op de voorgrond houden"; th="ให้หน้าต่างหรือกลุ่มอยู่ด้านบนเสมอ"; uk="Тримати вікно або групу поверх інших вікон"; ja="ウィンドウまたはグループを最前面に固定"; ar="إبقاء النافذة أو المجموعة في المقدمة"; ko="창 또는 그룹을 항상 위에 고정" }; description={ en="Keep the current window or tab group above other windows. Run again to unpin it."; zh="让当前窗口或标签组保持在其他窗口上方。再次执行可取消置顶。"; ja="現在のウィンドウまたはグループを最前面に表示します。もう一度実行すると解除できます。"; ar="أبقِ النافذة أو المجموعة الحالية فوق النوافذ الأخرى. نفّذ الأمر مجددًا لإلغاء التثبيت."; ko="현재 창이나 그룹을 다른 창 위에 표시합니다. 다시 실행하면 고정이 해제됩니다.";
+                zhHant="讓目前的視窗或群組保持在最上層。再次執行即可取消。"; es="Mantiene la ventana o el grupo actual por encima de los demás. Repite la acción para desactivarlo."; fr="Garde la fenêtre ou le groupe au premier plan. Répétez l’action pour annuler."; de="Hält das aktuelle Fenster oder die Gruppe im Vordergrund. Erneutes Ausführen hebt die Fixierung auf."; pt="Mantém a janela ou o grupo atual acima dos demais. Repita para desafixar."; it="Mantiene in primo piano la finestra o il gruppo. Ripeti per annullare."; ru="Закрепляет окно или группу поверх остальных. Повторите, чтобы снять закрепление."; hi="वर्तमान विंडो या समूह को सबसे ऊपर रखें। इसे हटाने के लिए फिर से चलाएँ।"; id="Pertahankan jendela atau grup aktif di atas jendela lain. Jalankan lagi untuk membatalkan."; vi="Giữ cửa sổ hoặc nhóm hiện tại ở trên cùng. Chạy lại để bỏ ghim."; tr="Geçerli pencereyi veya grubu üstte tutar. Sabitlemeyi kaldırmak için yeniden çalıştırın."; pl="Utrzymuje okno lub grupę na wierzchu. Ponów polecenie, aby odpiąć."; nl="Houdt het huidige venster of de groep op de voorgrond. Herhaal om los te maken."; th="ให้หน้าต่างหรือกลุ่มปัจจุบันอยู่เหนือหน้าต่างอื่น ทำซ้ำเพื่อเลิกตรึง"; uk="Закріплює вікно або групу поверх інших. Повторіть, щоб відкріпити." }; keywords={ en="always on top window behavior"; zh="始终置顶 窗口行为"; zhHant="保持在最上層"; es="siempre visible encima"; fr="toujours au premier plan"; de="immer im Vordergrund"; pt="sempre visível no topo"; it="sempre in primo piano"; ru="поверх всех окон"; hi="हमेशा सबसे ऊपर"; id="selalu di atas"; vi="luôn trên cùng"; tr="her zaman üstte"; pl="zawsze na wierzchu"; nl="altijd op de voorgrond"; th="อยู่ด้านบนเสมอ"; uk="поверх усіх вікон"; ja="最前面 ウィンドウの動作"; ar="دائما في المقدمة سلوك النافذة"; ko="항상 위 창 동작" } }
+        let keepWindowSizes = { caption=TabMenu.keepWindowSizes; description={ en="When you switch tabs, each window returns to its own size and position."; zh="切换标签时，每个窗口使用各自的大小和位置。"; ja="タブを切り替えると、各ウィンドウがそれぞれのサイズと位置で表示されます。"; ar="عند تبديل التبويبات، تظهر كل نافذة بحجمها وفي موضعها الخاص."; ko="탭을 전환하면 각 창이 고유한 크기와 위치로 표시됩니다.";
+                zhHant="切換分頁時，各視窗保留自己的大小和位置。"; es="Cada ventana conserva su tamaño y posición al cambiar de pestaña."; fr="Chaque fenêtre conserve sa taille et sa position lors du changement d’onglet."; de="Beim Tabwechsel behält jedes Fenster seine eigene Größe und Position."; pt="Cada janela mantém seu tamanho e posição ao alternar entre abas."; it="Ogni finestra mantiene dimensioni e posizione quando cambi scheda."; ru="При переключении вкладок каждое окно сохраняет свои размер и положение."; hi="टैब बदलने पर हर विंडो का अपना आकार और स्थान बना रहता है।"; id="Setiap jendela mempertahankan ukuran dan posisinya saat berpindah tab."; vi="Mỗi cửa sổ giữ kích thước và vị trí riêng khi chuyển thẻ."; tr="Sekme değiştirirken her pencere kendi boyutunu ve konumunu korur."; pl="Podczas przełączania kart każde okno zachowuje własny rozmiar i położenie."; nl="Bij het wisselen van tabblad behoudt elk venster zijn eigen grootte en positie."; th="เมื่อสลับแท็บ แต่ละหน้าต่างจะคงขนาดและตำแหน่งของตัวเอง"; uk="Під час перемикання вкладок кожне вікно зберігає власні розмір і положення." }
+                                keywords={ en="independent windows window behavior"; zh="独立窗口 窗口行为"; zhHant="獨立視窗";
                                            es="ventanas independientes";
                                            fr="fenêtres indépendantes";
                                            de="unabhängige Fenster";
@@ -8990,7 +9005,7 @@ module Strings =
                                        th="จัดกลุ่มหน้าต่างของแอปนี้โดยอัตโนมัติ";
                                        uk="Автоматично групувати вікна цієї програми";
                                        ja="このアプリを自動グループ化"; ar="تجميع هذا التطبيق تلقائيًا"; ko="이 앱 자동 그룹화" }
-                             description={ en="On or off for the app of the window in front."; zh="为当前窗口所属的应用开启或关闭。"; zhHant="為目前視窗所屬的應用程式開啟或關閉。";
+                             description={ en="Automatically group windows opened by the current app."; zh="让当前应用新打开的窗口自动归组。"; zhHant="為目前視窗所屬的應用程式開啟或關閉。";
                                            es="Activa o desactiva esta opción para la aplicación de la ventana en primer plano.";
                                            fr="Active ou désactive cette option pour l’application de la fenêtre au premier plan.";
                                            de="Aktiviert oder deaktiviert diese Option für die App des aktiven Fensters.";
@@ -9005,7 +9020,7 @@ module Strings =
                                            nl="Aan of uit voor de app van het actieve venster.";
                                            th="เปิดหรือปิดสำหรับแอปของหน้าต่างด้านหน้า";
                                            uk="Вмикає або вимикає цю функцію для програми активного вікна.";
-                                           ja="前面のウィンドウのアプリでオン／オフにします。"; ar="تشغيل أو إيقاف لتطبيق النافذة الأمامية."; ko="현재 창의 앱에서 켜거나 끕니다." }
+                                           ja="このアプリで開いたウィンドウを自動でまとめます。"; ar="اجمع نوافذ التطبيق الحالي تلقائيًا عند فتحها."; ko="현재 앱에서 여는 창을 자동으로 그룹화합니다." }
                              keywords={ en="application grouping"; zh="应用 分组"; zhHant="應用程式 應用 分組";
                                         es="aplicación agrupación agrupar";
                                         fr="application regroupement grouper";
@@ -9038,7 +9053,7 @@ module Strings =
                                                th="สลับแท็บตามหมายเลขในแอปนี้";
                                                uk="Перемикати вкладки за номером у цій програмі";
                                                ja="このアプリのタブを番号で切り替え"; ar="التبديل بين علامات التبويب باستخدام الأرقام في هذا التطبيق"; ko="이 앱에서 번호로 탭 전환" }
-                                     description={ en="On or off for the app of the window in front."; zh="为当前窗口所属的应用开启或关闭。"; zhHant="為目前視窗所屬的應用程式開啟或關閉。";
+                                     description={ en="Use numbered shortcuts to select a tab by its position in this app."; zh="在当前应用中，用数字快捷键切换到对应位置的标签。"; zhHant="為目前視窗所屬的應用程式開啟或關閉。";
                                                    es="Activa o desactiva esta opción para la aplicación de la ventana en primer plano.";
                                                    fr="Active ou désactive cette option pour l’application de la fenêtre au premier plan.";
                                                    de="Aktiviert oder deaktiviert diese Option für die App des aktiven Fensters.";
@@ -9053,7 +9068,7 @@ module Strings =
                                                    nl="Aan of uit voor de app van het actieve venster.";
                                                    th="เปิดหรือปิดสำหรับแอปของหน้าต่างด้านหน้า";
                                                    uk="Вмикає або вимикає цю функцію для програми активного вікна.";
-                                                   ja="前面のウィンドウのアプリでオン／オフにします。"; ar="تشغيل أو إيقاف لتطبيق النافذة الأمامية."; ko="현재 창의 앱에서 켜거나 끕니다." }
+                                                   ja="このアプリで数字のショートカットを使い、指定した位置のタブを表示します。"; ar="استخدم اختصارات الأرقام للانتقال إلى التبويب حسب موضعه في هذا التطبيق."; ko="현재 앱에서 숫자 단축키로 해당 위치의 탭을 선택합니다." }
                                      keywords={ en="digit application"; zh="数字 应用"; zhHant="數字 編號 應用程式";
                                                 es="dígito número aplicación";
                                                 fr="chiffre numéro application";
@@ -9086,7 +9101,7 @@ module Strings =
                                              th="ใช้แป้นพิมพ์ลัดสำหรับแท็บในแอปนี้";
                                              uk="Використовувати сполучення клавіш для вкладок у цій програмі";
                                              ja="このアプリでタブのショートカットを使う"; ar="استخدام اختصارات علامات التبويب في هذا التطبيق"; ko="이 앱에서 탭 단축키 사용" }
-                                   description={ en="Off, the app keeps keys such as Ctrl+Tab for itself."; zh="关闭后，Ctrl+Tab 这类按键留给应用自己。"; zhHant="關閉後，Ctrl+Tab 等按鍵會交由應用程式處理。";
+                                   description={ en="Turn this off to let the app handle tab shortcuts such as Ctrl+Tab."; zh="关闭后，Ctrl+Tab 等标签快捷键由这个应用处理。"; zhHant="關閉後，Ctrl+Tab 等按鍵會交由應用程式處理。";
                                                  es="Si se desactiva, la aplicación recibe combinaciones como Ctrl+Tab.";
                                                  fr="Si cette option est désactivée, l’application reçoit les raccourcis tels que Ctrl+Tab.";
                                                  de="Ist die Option aus, verarbeitet die App Tastenkürzel wie Strg+Tab selbst.";
@@ -9101,7 +9116,7 @@ module Strings =
                                                  nl="Als deze optie uitstaat, verwerkt de app toetscombinaties zoals Ctrl+Tab zelf.";
                                                  th="เมื่อปิด แอปจะจัดการปุ่มลัด เช่น Ctrl+Tab เอง";
                                                  uk="Коли вимкнено, сполучення на кшталт Ctrl+Tab обробляє сама програма.";
-                                                 ja="オフにすると Ctrl+Tab などのキーはアプリに渡されます。"; ar="عند الإيقاف يحتفظ التطبيق بمفاتيح مثل Ctrl+Tab لنفسه."; ko="끄면 Ctrl+Tab 같은 키를 앱이 직접 사용합니다." }
+                                                 ja="オフにすると、Ctrl+Tab などのタブショートカットをこのアプリが処理します。"; ar="أوقف هذا الخيار ليتولى التطبيق اختصارات التبويبات مثل Ctrl+Tab."; ko="끄면 이 앱이 Ctrl+Tab 같은 탭 단축키를 처리합니다." }
                                    keywords={ en="exclude blacklist application keys"; zh="排除 黑名单 应用 按键"; zhHant="排除 黑名單 應用程式 按鍵";
                                               es="excluir lista negra aplicación teclas";
                                               fr="exclure liste noire application touches";
@@ -9134,7 +9149,7 @@ module Strings =
                                               th="ใช้ท่าทางเมาส์ในแอปนี้";
                                               uk="Використовувати жести миші в цій програмі";
                                               ja="このアプリでジェスチャーを使う"; ar="استخدام الإيماءات في هذا التطبيق"; ko="이 앱에서 제스처 사용" }
-                                    description={ en="Turn this off to let the app handle right-clicks and disable global gestures in this app."; zh="关闭后，右键留给应用自己，全局手势也不生效。"; zhHant="關閉後，右鍵交由應用程式處理，且在此應用程式中停用全域手勢。";
+                                    description={ en="Turn this off to let the app handle right-clicks and right-button drags. Global gestures will also be disabled in this app."; zh="关闭后，右键点击和右键拖动都由这个应用处理。全局手势在这个应用中也会停用。"; zhHant="關閉後，右鍵交由應用程式處理，且在此應用程式中停用全域手勢。";
                                                   es="Desactívalo para que la aplicación gestione los clics derechos y desactivar los gestos globales en esta aplicación.";
                                                   fr="Désactivez cette option pour laisser l’application gérer le clic droit et désactiver les gestes globaux dans cette application.";
                                                   de="Deaktivieren, damit die App Rechtsklicks selbst verarbeitet und globale Gesten hier deaktiviert werden.";
@@ -9149,7 +9164,7 @@ module Strings =
                                                   nl="Schakel dit uit zodat de app rechtermuisklikken zelf afhandelt en globale gebaren in deze app worden uitgeschakeld.";
                                                   th="ปิดเพื่อให้แอปจัดการการคลิกขวาเอง และปิดใช้ท่าทางเมาส์ส่วนกลางในแอปนี้";
                                                   uk="Вимкніть, щоб програма сама обробляла правий клік, а глобальні жести в ній не діяли.";
-                                                  ja="オフにすると右ボタンはアプリに渡され、全体のジェスチャーも使われません。"; ar="عند الإيقاف يحتفظ التطبيق بالزر الأيمن، بما في ذلك إيماءات كل التطبيقات."; ko="끄면 오른쪽 버튼을 앱이 직접 사용하며, 모든 앱용 제스처도 작동하지 않습니다." }
+                                                  ja="オフにすると、右クリックと右ドラッグをこのアプリが処理します。このアプリでは共通のジェスチャーも無効になります。"; ar="أوقف هذا الخيار ليتولى التطبيق النقر والسحب بزر الفأرة الأيمن. ستتوقف الإيماءات العامة أيضًا داخل هذا التطبيق."; ko="끄면 이 앱이 마우스 오른쪽 버튼 클릭과 드래그를 처리합니다. 이 앱에서는 공통 제스처도 꺼집니다." }
                                     keywords={ en="mouse gestures exclude right click"; zh="鼠标手势 排除 右键"; zhHant="滑鼠手勢 排除 右鍵";
                                                es="gestos ratón excluir clic derecho";
                                                fr="gestes souris exclure clic droit";
@@ -9182,7 +9197,7 @@ module Strings =
                                                 th="คืนค่าพื้นที่ทำงาน…";
                                                 uk="Відновити робочий простір…";
                                                 ja="ワークスペースを復元…"; ar="استعادة مساحة عمل…"; ko="작업 공간 복원…" }
-                                      description={ en="Lists the saved workspaces."; zh="列出已保存的工作区。"; zhHant="列出已儲存的工作區。";
+                                      description={ en="Choose a saved workspace to restore its windows and layout."; zh="选择一个已保存的工作区，恢复其中的窗口和布局。"; zhHant="列出已儲存的工作區。";
                                                     es="Muestra los espacios de trabajo guardados.";
                                                     fr="Affiche les espaces de travail enregistrés.";
                                                     de="Listet gespeicherte Arbeitsbereiche auf.";
@@ -9197,7 +9212,7 @@ module Strings =
                                                     nl="Toont de opgeslagen werkruimten.";
                                                     th="แสดงพื้นที่ทำงานที่บันทึกไว้";
                                                     uk="Показує збережені робочі простори.";
-                                                    ja="保存済みのワークスペースを一覧表示します。"; ar="يعرض مساحات العمل المحفوظة."; ko="저장한 작업 공간 목록을 표시합니다." }
+                                                    ja="保存したワークスペースを選び、ウィンドウと配置を復元します。"; ar="اختر مساحة عمل محفوظة لاستعادة نوافذها وتخطيطها."; ko="저장한 작업 공간을 선택해 창과 배치를 복원합니다." }
                                       keywords={ en="layout"; zh="布局"; zhHant="佈局 配置";
                                                  es="diseño disposición layout";
                                                  fr="disposition agencement layout";
@@ -9230,7 +9245,7 @@ module Strings =
                                           th="ลบพื้นที่ทำงาน…";
                                           uk="Видалити робочий простір…";
                                           ja="ワークスペースを削除…"; ar="حذف مساحة عمل…"; ko="작업 공간 삭제…" }
-                                description={ en="Choose a saved workspace to delete."; zh="选择要删除的已保存工作区。"; zhHant="列出已儲存的工作區，供你選擇要刪除的項目。";
+                                description={ en="Choose which saved workspace to delete."; zh="选择要删除的工作区。"; zhHant="列出已儲存的工作區，供你選擇要刪除的項目。";
                                               es="Muestra los espacios de trabajo guardados para que elijas cuál eliminar.";
                                               fr="Affiche les espaces de travail enregistrés pour choisir celui à supprimer.";
                                               de="Zeigt die gespeicherten Arbeitsbereiche zur Auswahl des zu löschenden Arbeitsbereichs an.";
@@ -9245,7 +9260,7 @@ module Strings =
                                               nl="Toont de opgeslagen werkruimten zodat u kunt kiezen welke u wilt verwijderen.";
                                               th="แสดงพื้นที่ทำงานที่บันทึกไว้ให้เลือกว่าจะลบรายการใด";
                                               uk="Показує збережені робочі простори, щоб вибрати той, який слід видалити.";
-                                              ja="保存済みのワークスペースを一覧表示し、選んだものを削除します。"; ar="يعرض مساحات العمل المحفوظة؛ وتُنسى المختارة."; ko="저장한 작업 공간 목록을 표시하고 선택한 항목을 삭제합니다." }
+                                              ja="削除するワークスペースを選びます。"; ar="اختر مساحة العمل المحفوظة التي تريد حذفها."; ko="삭제할 작업 공간을 선택합니다." }
                                 keywords={ en="remove layout"; zh="移除 布局"; zhHant="移除 佈局";
                                            es="quitar eliminar diseño layout";
                                            fr="supprimer retirer disposition layout";
@@ -9278,7 +9293,8 @@ module Strings =
                                        th="เปิดการตั้งค่า";
                                        uk="Відкрити налаштування";
                                        ja="設定を開く"; ar="فتح الإعدادات"; ko="설정 열기" }
-                             description=none
+                             description={ en="Open WindowTabs settings to change appearance, shortcuts and app rules."; zh="打开 WindowTabs 设置，调整外观、快捷键和应用规则。"; ja="WindowTabs の設定を開き、外観やショートカット、アプリのルールを変更します。"; ar="افتح إعدادات WindowTabs لتغيير المظهر والاختصارات وقواعد التطبيقات."; ko="WindowTabs 설정에서 모양, 단축키, 앱 규칙을 변경합니다.";
+                zhHant="開啟 WindowTabs 設定，調整外觀、快速鍵和應用程式規則。"; es="Abre los ajustes de WindowTabs para cambiar la apariencia, los atajos y las reglas de las aplicaciones."; fr="Ouvre les paramètres de WindowTabs pour régler l’apparence, les raccourcis et les règles des applications."; de="Öffnet die Einstellungen für Darstellung, Tastenkürzel und App-Regeln."; pt="Abre as configurações de aparência, atalhos e regras de aplicativos do WindowTabs."; it="Apre le impostazioni di WindowTabs per modificare aspetto, scorciatoie e regole delle app."; ru="Открывает настройки оформления, сочетаний клавиш и правил приложений WindowTabs."; hi="रूप, शॉर्टकट और ऐप नियम बदलने के लिए WindowTabs सेटिंग खोलें।"; id="Buka pengaturan WindowTabs untuk mengubah tampilan, pintasan, dan aturan aplikasi."; vi="Mở cài đặt WindowTabs để thay đổi giao diện, phím tắt và quy tắc ứng dụng."; tr="Görünümü, kısayolları ve uygulama kurallarını değiştirmek için WindowTabs ayarlarını açar."; pl="Otwiera ustawienia wyglądu, skrótów i reguł aplikacji WindowTabs."; nl="Open de instellingen van WindowTabs voor weergave, sneltoetsen en appregels."; th="เปิดการตั้งค่า WindowTabs เพื่อปรับรูปลักษณ์ แป้นพิมพ์ลัด และกฎของแอป"; uk="Відкриває налаштування вигляду, сполучень клавіш і правил програм WindowTabs." }
                              keywords={ en="preferences options"; zh="偏好 选项"; zhHant="偏好 選項";
                                         es="preferencias opciones";
                                         fr="préférences options";
@@ -9331,7 +9347,7 @@ module Strings =
                          uk="відкрити сторінка";
                          ja="開く ページ"; ar="فتح صفحة"; ko="열기 페이지" } }
         let exit = { caption=Tray.exit
-                     description={ en="Every window gets its own frame back."; zh="所有窗口恢复各自的边框。"; zhHant="所有視窗還原各自的邊框。";
+                     description={ en="Quit WindowTabs and return each window to its own frame."; zh="退出 WindowTabs，让各窗口恢复独立显示。"; zhHant="所有視窗還原各自的邊框。";
                                    es="Cada ventana recupera su propio marco.";
                                    fr="Chaque fenêtre retrouve son propre cadre.";
                                    de="Jedes Fenster erhält seinen eigenen Rahmen zurück.";
@@ -9379,7 +9395,7 @@ module Strings =
                                          th="สแกนหน้าต่างอีกครั้ง";
                                          uk="Повторити пошук вікон";
                                          ja="ウィンドウを再スキャン"; ar="إعادة فحص النوافذ"; ko="창 다시 검색" }
-                               description={ en="Groups any window that was missed."; zh="把漏掉的窗口加入分组。"; zhHant="將先前漏掉的視窗加入群組。";
+                               description={ en="Check for open windows that WindowTabs missed and group eligible windows."; zh="把漏掉的窗口加入分组。"; zhHant="將先前漏掉的視窗加入群組。";
                                              es="Añade a un grupo las ventanas que hayan quedado fuera.";
                                              fr="Ajoute à un groupe les fenêtres qui avaient été oubliées.";
                                              de="Gruppiert Fenster, die zuvor übersehen wurden.";
@@ -12592,7 +12608,7 @@ module Strings =
                                 ar="الوسائط التي بدأ بها برنامج النافذة؛ تميز التطبيقات التي تشترك في برنامج واحد مثل pythonw أو java."
                                 ko="창의 프로그램이 시작될 때 받은 인수입니다. pythonw나 java처럼 하나의 프로그램을 공유하는 앱을 구분합니다." }
         /// Over the chip's menu: what its choices decide.
-        let menuHeading = { en="Which windows join"; zh="收纳哪些窗口"; zhHant="收納哪些視窗";
+        let menuHeading = { en="Which windows join"; zh="窗口范围"; zhHant="視窗範圍";
                             es="Ventanas que se incluirán";
                             fr="Fenêtres à inclure";
                             de="Einzubeziehende Fenster";
@@ -12625,23 +12641,22 @@ module Strings =
                             th="หน้าต่างของแอปที่เปิดอยู่ในขณะนี้เริ่มทำงานโดยไม่มีอาร์กิวเมนต์";
                             uk="Відкриті зараз вікна цієї програми запущено без аргументів.";
                             ja="今開いているウィンドウは引数なしで起動されています。"; ar="نوافذه المفتوحة الآن بدأت بلا وسائط."; ko="지금 열려 있는 창은 인수 없이 시작되었습니다." }
-        /// Over the values of the app's open windows, which a click puts in the pattern.
-        let openWindowsNow = { en="From the app's windows open now, to click:"; zh="该应用当前打开的窗口，点击填入："; zhHant="該應用程式目前開啟的視窗，點選填入：";
-                               es="De las ventanas abiertas de la aplicación (haz clic para rellenar):";
-                               fr="Fenêtres actuellement ouvertes de l’application (cliquez pour remplir) :";
-                               de="Aus den derzeit geöffneten Fenstern der App (zum Übernehmen klicken):";
-                               pt="Das janelas abertas do aplicativo (clique para preencher):";
-                               it="Dalle finestre attualmente aperte dell’app (fai clic per inserire):";
-                               ru="Из открытых сейчас окон приложения (нажмите, чтобы вставить):";
-                               hi="ऐप की अभी खुली विंडो से चुनने के लिए क्लिक करें:";
-                               id="Dari jendela aplikasi yang sedang terbuka (klik untuk mengisi):";
-                               vi="Từ các cửa sổ đang mở của ứng dụng (nhấp để điền):";
-                               tr="Uygulamanın şu anda açık pencerelerinden (eklemek için tıklayın):";
-                               pl="Z obecnie otwartych okien aplikacji (kliknij, aby wstawić):";
-                               nl="Uit de momenteel geopende vensters van de app (klik om in te vullen):";
-                               th="จากหน้าต่างของแอปที่เปิดอยู่ในขณะนี้ (คลิกเพื่อเลือก):";
-                               uk="Із відкритих зараз вікон програми (натисніть, щоб вставити):";
-                               ja="このアプリで今開いているウィンドウ（クリックで入力）："; ar="من نوافذ التطبيق المفتوحة الآن، انقر للإدخال:"; ko="지금 열려 있는 이 앱의 창(클릭하여 입력):" }
+        let openWindowsNow = { en="Click to add a value. Any line can match."; zh="点击下方的值即可填入，每行一个，匹配任意一行即可。"; zhHant="點選下方的值即可填入，每行一個，符合任一行即可。";
+                               es="Selecciona valores de las ventanas abiertas. Basta con que coincida uno.";
+                               fr="Sélectionnez des valeurs parmi les fenêtres ouvertes. Une seule correspondance suffit.";
+                               de="Werte aus geöffneten Fenstern auswählen. Eine Übereinstimmung genügt.";
+                               pt="Selecione valores das janelas abertas. Basta que um deles corresponda.";
+                               it="Seleziona i valori dalle finestre aperte. Basta una corrispondenza.";
+                               ru="Выберите значения из открытых окон. Достаточно одного совпадения.";
+                               hi="खुली विंडो से एक या अधिक मान चुनें। किसी एक का मिलान काफ़ी है।";
+                               id="Pilih nilai dari jendela yang terbuka. Cukup satu nilai yang cocok.";
+                               vi="Chọn giá trị từ các cửa sổ đang mở. Chỉ cần khớp một giá trị.";
+                               tr="Açık pencerelerden değer seçin. Tek bir eşleşme yeterlidir.";
+                               pl="Wybierz wartości z otwartych okien. Wystarczy jedno dopasowanie.";
+                               nl="Kies waarden uit de geopende vensters. Eén overeenkomst is genoeg.";
+                               th="เลือกค่าจากหน้าต่างที่เปิดอยู่ ตรงกับค่าใดค่าหนึ่งก็เพียงพอ";
+                               uk="Виберіть значення з відкритих вікон. Достатньо одного збігу.";
+                               ja="開いているウィンドウから値を選びます。いずれか一つに一致すると対象になります。"; ar="اختر قيمًا من النوافذ المفتوحة. يكفي تطابق قيمة واحدة."; ko="열린 창에서 값을 선택하세요. 하나만 일치해도 됩니다." }
         let noOpenWindows = { en="The app has no window open now."; zh="该应用现在没有打开的窗口。"; zhHant="該應用程式目前沒有開啟的視窗。";
                               es="La aplicación no tiene ninguna ventana abierta.";
                               fr="L’application n’a aucune fenêtre ouverte.";

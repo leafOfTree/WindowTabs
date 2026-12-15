@@ -199,7 +199,7 @@ let main() =
     check ((VirtualDesktop.resolveMergeDesktop (desktop None) (desktop None) (desktop None)).IsNone)
           "Merging treated an unknown desktop as the current one"
     let appRule target kind title =
-        { id=Guid.NewGuid().ToString("N");enabled=true;processPath = @"C:\Editor.exe";title=title;matchType=kind;field=AppOnly
+        { id=Guid.NewGuid().ToString("N");enabled=true;processPath = @"C:\Editor.exe";title=title;alternatives=[];matchType=kind;field=AppOnly
           groupId=target;groupName=target }
     let broad = appRule "General" -1 ""
     let legacy = appRule "Project A" 3 "Project A"
@@ -222,6 +222,12 @@ let main() =
     check (AppGroupingRules.read migrated=[{legacy with title="";matchType= -1}]) "Legacy title rules did not become one application mapping"
     // Rules for some of an app's windows: by title, window class or command line, before the app's own rule.
     let titled = {appRule "Project A" 3 "project a" with id="titled";field=WindowTitle}
+    let multiple = {titled with alternatives=["Settings";"Calculator"]}
+    let restored = AppGroupingRules.read (JObject(JProperty("appGroupingRules",AppGroupingRules.write [multiple])))
+    check (restored=[multiple]) "Alternative titles did not round-trip as one rule"
+    for value in ["project A";"Settings";"calculator"] do
+        check (AppGroupingRules.resolve restored (window titled.processPath value)=GroupingTarget titled.groupId) "A saved alternative did not match"
+    check (AppGroupingRules.resolve restored (window titled.processPath "Other")=NoGroupingRule) "Unrelated title matched an alternative"
     let classed = {appRule "Consoles" 0 "ConsoleWindowClass" with id="classed";field=WindowClass}
     let launched = {appRule "Anki" 3 "anki" with id="launched";field=CommandLine}
     let seen title cls (cmd:unit -> string) = { path= @"C:\Editor.exe"; title=title; tabTitle=title; className=cls; commandLine=cmd }
