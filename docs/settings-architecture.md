@@ -66,11 +66,11 @@ app's effective tab choice in `includedPaths` or `excludedPaths`, and changing t
 default snapshots currently running apps before applying the new value. Existing
 choices survive either direction of a default change and subsequent launches.
 
-Enabled mappings remove that application's legacy `autoGroupingPaths` entry, turn
-its tabs on (a group only gathers windows with tabs), take the app out of the list
-above and take precedence in the runtime. Disabling or deleting a mapping lists
-the app again, without re-enabling the old automatic setting. Changing an enabled mapping uses the existing app regroup
-path, enables tabs and applies the destination to its open windows. Both grouping
+An enabled all-windows rule turns tabs on and makes the app's row read-only.
+The saved choice in `autoGroupingPaths` stays checked if selected. Disabling,
+deleting or narrowing the last all-windows rule restores that choice for windows
+outside any remaining rules. Settings, tab menus and commands share the same state.
+Editing a rule or explicitly enabling Auto-group regroups existing windows. Both grouping
 paths still require compatible virtual desktop membership. Older title-based rows
 migrate to application-only mappings, keeping the first row per executable.
 

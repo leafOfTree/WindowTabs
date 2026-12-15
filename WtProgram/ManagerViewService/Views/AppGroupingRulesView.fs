@@ -584,11 +584,6 @@ type AppGroupingRulesView() as this =
         let root = Services.settings.root
         root.["appGroupingRules"] <- AppGroupingRules.write rules
         root.["appGroupingTargets"] <- AppGroupingRules.writeTargets groups
-        let automatic =
-            match root.["autoGroupingPaths"] with
-            | :? JArray as paths -> paths |> Seq.map(fun path -> path.ToObject<string>()) |> Seq.toList
-            | _ -> []
-        root.["autoGroupingPaths"] <- JArray(AppGroupingRules.withoutAutoGrouping rules automatic)
         Services.settings.root <- root
         previous |> Option.iter(fun before ->
             // An app whose rule changed, in what it takes or where to, has its windows grouped
@@ -672,8 +667,7 @@ type AppGroupingRulesView() as this =
                     let existing = rules |> List.tryFind forApp
                     let rule = {id=existing |> Option.map(fun rule -> rule.id) |> Option.defaultWith(fun () -> Guid.NewGuid().ToString("N"));enabled=true;processPath=path;title="";matchType= -1;field=AppOnly;groupId=group.id;groupName=group.name}
                     rules <- (rules |> List.filter(forApp >> not)) @ [rule]
-                    // A group only gathers windows with tabs; the app leaves App rules, where its tabs
-                    // could be turned off.
+                    // A group needs tabs, and the all-windows rule locks the app's row.
                     if not (Services.filter.getIsTabbingEnabledForProcess path) then Services.filter.setIsTabbingEnabledForProcess path true
                 save (Some previous)
                 reload (Some(GroupNode group.id)))

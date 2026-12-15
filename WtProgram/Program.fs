@@ -352,7 +352,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
         | _ -> ()
 
     member this.tryAutoGroup(window:Window) =
-        if (this :> IProgram).getAutoGroupingEnabled(window.pid.processPath) then
+        if ((this :> IProgram).autoGroupingForApp(window.pid.processPath)).effective then
             let hwndZorders = this.hwndZorders()
             let groups = this.desktop.groups
             let groups = groups.where(fun g ->
@@ -879,7 +879,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
             | Some _ -> None
             | None ->
                 match windows |> List.map(fun hwnd -> AppIdentity.key (this.appKey hwnd)) |> List.distinct with
-                | [app] when app<>"" && (this :> IProgram).getAutoGroupingEnabled(this.appKey windows.Head) -> Some("app:"+app)
+                | [app] when app<>"" && ((this :> IProgram).autoGroupingForApp(this.appKey windows.Head)).effective -> Some("app:"+app)
                 | _ -> None
         let auto =
             this.desktop.groups.list |> List.choose(function
@@ -910,7 +910,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
         let hwnd = window.hwnd
         let waiting =
             (this.savedPlacement window).IsNone &&
-            ((this :> IProgram).getAutoGroupingEnabled(window.pid.processPath) ||
+            (((this :> IProgram).autoGroupingForApp(window.pid.processPath)).effective ||
              this.groupingRule window <> NoGroupingRule) &&
             not (VirtualDesktop.isPlacedForGrouping hwnd) &&
             (match awaitingDesktop.TryGetValue hwnd with
@@ -1895,7 +1895,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                             // An explicit rule change can reclaim a detached singleton. Passive scans still respect it.
                             if (paths |> List.exists(AppIdentity.same path)) &&
                                (eligible || this.groupingRule window<>NoGroupingRule ||
-                                (this :> IProgram).getAutoGroupingEnabled path) then
+                                ((this :> IProgram).autoGroupingForApp path).effective) then
                                 group.removeWindow hwnd
                 this.refresh()
         member x.suspendTabMonitoring() = 
@@ -2044,12 +2044,14 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
         member x.appWindows =
             os.windowsInZorder.where(this.isAppWindow).map(fun w -> w.hwnd)
 
-        member x.getAutoGroupingEnabled procPath =
-            not(AppGroupingRules.hasEnabled settingsManager.settings.appGroupingRules procPath) &&
-            AppIdentity.contains settingsManager.settings.autoGroupingPaths procPath
+        member _.autoGroupingForApp procPath =
+            let settings = settingsManager.settings
+            { selected=AppIdentity.contains settings.autoGroupingPaths procPath
+              editable=not (AppGroupingRules.hasEnabled settings.appGroupingRules procPath) }
 
         member x.setAutoGroupingEnabled procPath enabled =
-            if enabled && not(AppGroupingRules.hasEnabled settingsManager.settings.appGroupingRules procPath) then
+            if not ((this :> IProgram).autoGroupingForApp procPath).editable then ()
+            elif enabled then
                 this.saveSettingsAndUpdateAppWindows <| fun s -> { s with autoGroupingPaths = (AppIdentity.without s.autoGroupingPaths procPath).add procPath }
                 (this :> IProgram).regroupApplications [procPath]
             else

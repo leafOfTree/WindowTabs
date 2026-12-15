@@ -1078,6 +1078,10 @@ let main() =
             pumpUntil "Manual singleton was not ready" (fun () -> nativeWindows alone=[single.Handle])
             selectApp firstTarget
             waitForTarget firstTarget
+            programApi.setAutoGroupingEnabled path false
+            let locked = programApi.autoGroupingForApp path
+            check (locked.selected && not locked.editable && not locked.effective)
+                  "An all-windows rule lost or applied the saved auto-group choice"
             pumpUntil "An enabled rule skipped an unremembered manual singleton" (fun () ->
                 groupOf single.Handle |> Option.exists(fun g -> (g :?> GroupInfo).ruleGroupId=Some firstTarget))
             templateHandles.Remove single.Handle |> ignore
@@ -1103,9 +1107,15 @@ let main() =
             waitForTarget secondTarget
             let root = api.root
             let before = AppGroupingRules.read root
+            for rules in [before |> List.map(fun rule -> {rule with enabled=false}); []] do
+                root.["appGroupingRules"] <- AppGroupingRules.write rules
+                api.root <- root
+                check ((programApi.autoGroupingForApp path).effective)
+                      "Disabling or removing the rule did not resume auto-group"
             let renamedRules = before |> List.map(fun rule -> {rule with field=RuleField.TabTitle; title="game"; matchType=3})
             root.["appGroupingRules"] <- AppGroupingRules.write renamedRules
             api.root <- root
+            check ((programApi.autoGroupingForApp path).effective) "A title rule blocked auto-group for unmatched windows"
             for hwnd in handles do (program :> IProgram).setWindowNameOverride(hwnd,Some "game")
             waitForTarget secondTarget
             for hwnd in handles do

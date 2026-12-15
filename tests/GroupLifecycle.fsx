@@ -159,7 +159,7 @@ let main() =
             member _.groupIcon _ = None
             member _.setGroupIcon(_,_) = ()
             member _.appWindows = workspaceWindows
-            member _.getAutoGroupingEnabled _ = autoGroupingOn.Value
+            member _.autoGroupingForApp _ = { selected=autoGroupingOn.Value; editable=true }
             member _.setAutoGroupingEnabled _ _ = ()
             member _.tabAppearanceInfo = ThemeService.currentAppearance()
             member _.setHotKey _ _ = true
