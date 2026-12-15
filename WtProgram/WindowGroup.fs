@@ -356,6 +356,13 @@ module WindowGroupToken =
         if IndependentWindowParking.parked window.hwnd then IndependentWindowParking.restore window.hwnd
         elif (read window.hwnd).IsSome then IndependentWindowParking.recoverUnmarked window
 
+module private PreviewTiming =
+    // DWM can request several sizes for one flyout and skip a pending publication on close.
+    let reuseMs = 500L
+    let publicationMs = 2000L
+    let retryBlankMs = 5000L
+    let fresh age publishing = age<reuseMs || (publishing && age<publicationMs)
+
 /// Chromium and Electron windows stop painting while another window covers them, so a tab
 /// behind the active one prints blank, and a minimized one prints only a placeholder. Each
 /// tab's last good capture stands in for it, kept small: thumbnails are a few hundred pixels
@@ -368,12 +375,13 @@ type private TabCaptureState() =
     member val blank = false with get,set
     member val busy = false with get,set
     member val publishPending = false with get,set
-    member val completed = -1000L with get,set
+    member val completed = -PreviewTiming.retryBlankMs with get,set
     member val notify : (unit -> unit) option = None with get,set
 
-type TabCaptures() =
+type TabCaptures(?now:unit -> int64) =
     let gate = obj()
     let clock = Diagnostics.Stopwatch.StartNew()
+    let now = defaultArg now (fun () -> clock.ElapsedMilliseconds)
     let entries = Collections.Generic.Dictionary<IntPtr,TabCaptureState>()
     let mutable disposed = false
     let current hwnd state =
@@ -384,15 +392,32 @@ type TabCaptures() =
 
     static member maxSide = 800
 
-    /// A window that drew nothing prints one colour across its middle.
-    static member isBlank (bitmap:Bitmap) =
+    /// Sample more densely near all four edges, where a sparse window may
+    /// have its only controls. Avoid the outermost border and stop on contrast.
+    static member private blank (bitmap:Bitmap) includeFrame =
         let width,height = bitmap.Width,bitmap.Height
         if width < 8 || height < 8 then true
         else
             let first = bitmap.GetPixel(width/2,height/2)
-            seq { for i in 1..8 do
-                    for j in 1..8 -> bitmap.GetPixel(width*i/9,height*(1+j)/10) }
-            |> Seq.forall(fun pixel -> pixel = first)
+            let steps = 6
+            let coordinate length index =
+                if includeFrame then
+                    let step = min index (2*steps+1-index)
+                    let inset = max 1 (length*step*step/(2*steps*(steps+1)))
+                    if index<=steps then inset else length-1-inset
+                else length*(index+2)/(2*steps+5)
+            let mutable same = true
+            let mutable row = 1
+            while same && row<=2*steps do
+                let y = coordinate height row
+                let mutable column = 1
+                while same && column<=2*steps do
+                    same <- bitmap.GetPixel(coordinate width column,y)=first
+                    column <- column+1
+                row <- row+1
+            same
+
+    static member isBlank bitmap = TabCaptures.blank bitmap true
 
     static member private scaled (source:Image) (size:Size) =
         let result = new Bitmap(size.Width,size.Height,PixelFormat.Format32bppArgb)
@@ -426,8 +451,10 @@ type TabCaptures() =
                     use image = Image.FromStream(stream)
                     Img(TabCaptures.scaled image size)
             let start,saved = lock gate (fun () ->
-                let wanted = current hwnd state && not minimized && (inFront || not state.blank)
-                let fresh = notify.IsSome && (state.publishPending || clock.ElapsedMilliseconds-state.completed<500L)
+                let age = now() - state.completed
+                // A covered window may resume drawing without becoming the front tab.
+                let wanted = current hwnd state && not minimized && (inFront || not state.blank || age>=PreviewTiming.retryBlankMs)
+                let fresh = notify.IsSome && PreviewTiming.fresh age state.publishPending
                 if notify.IsSome then state.publishPending <- false
                 if wanted && not fresh && notify.IsSome then state.notify <- notify
                 let start = wanted && not fresh && not state.busy
@@ -438,7 +465,10 @@ type TabCaptures() =
                     let live = capture()
                     try
                         let saved =
-                            if TabCaptures.isBlank live.bitmap then None else
+                            // A covered app may still paint its frame after its content goes
+                            // blank. Prefer the last good image until it comes forward again.
+                            let includeFrame = inFront || saved.IsNone
+                            if TabCaptures.blank live.bitmap includeFrame then None else
                             let source = live.bitmap
                             let ratio = min 1.0 (float TabCaptures.maxSide / float (max source.Width source.Height))
                             use copy = TabCaptures.scaled source (Size(max 1 (int(float source.Width*ratio)),max 1 (int(float source.Height*ratio))))
@@ -454,7 +484,7 @@ type TabCaptures() =
                                     ResourceCounters.capturesChanged (int64 data.Length-previous)
                                     state.blank <- false
                                 | None -> state.blank <- not inFront
-                                state.completed <- clock.ElapsedMilliseconds
+                                state.completed <- now()
                             state.saved)
                         if saved.IsSome then live else
                             live.bitmap.Dispose()
@@ -481,7 +511,7 @@ type TabCaptures() =
         match entries.TryGetValue hwnd with true,state -> state.blank | _ -> false)
     member _.shown hwnd = lock gate (fun () ->
         match entries.TryGetValue hwnd with
-        | true,state -> state.blank <- false; state.completed <- -1000L; state.publishPending <- false
+        | true,state -> state.blank <- false; state.completed <- -PreviewTiming.retryBlankMs; state.publishPending <- false
         | _ -> ())
     member _.forget hwnd = lock gate (fun () ->
         match entries.TryGetValue hwnd with
@@ -706,6 +736,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     let foregroundEvent = Event<_>()
     let geometryChangedEvent = Event<unit>()
     let tabInfoChangedEvent = Event<IntPtr>()
+    let previewReadyEvent = Event<IntPtr>()
     /// A window of the group hidden or destroyed, before discovery takes it out of the group.
     let closingEvent = Event<IntPtr>()
     let madeByHandEvent = Event<unit>()
@@ -3446,7 +3477,10 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         if not isDestroyed.value && this.windows.contains front && captures.needsFrontCapture front then
             captures.shown front
             if not (this.os.windowFromHwnd(front).isMinimized) then
-                let image = this.ts.tabInfo(Tab front).cachedPreview ignore
+                // Explorer may still be showing the placeholder from the covered window.
+                let image = this.ts.tabInfo(Tab front).cachedPreview(fun () ->
+                    this.invokeAsync(fun () ->
+                        if not isDestroyed.value && this.windows.contains front then previewReadyEvent.Trigger front))
                 image.bitmap.Dispose()
 
     member this.destroy() =
@@ -3744,6 +3778,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     member x.exited = exitedEvent.Publish
     member this.bounds = boundsExport :> ICellOutput<_>
     member this.previewBoundsChanged = previewBoundsExport.changed
+    member this.previewReady = previewReadyEvent.Publish
     member this.isForeground = isForegroundExport :> ICellOutput<_>
     member this.zorder = zorderExport :> ICellOutput<_>
     member this.added = addedEvent.Publish

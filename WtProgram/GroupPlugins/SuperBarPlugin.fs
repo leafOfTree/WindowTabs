@@ -29,6 +29,11 @@ module TaskbarPreviewTrace =
 
 /// Preview producers transfer ownership of their bitmap to this request.
 module TaskbarPreview =
+    /// Removing a temporary native button can clear Explorer's active indicator
+    /// even when the foreground tab has not changed.
+    let shouldRefreshActive released memberHwnd foreground owner active =
+        not released && memberHwnd=foreground && owner<>IntPtr.Zero && owner=active
+
     /// Place each preview before its right neighbour. Appending every tab
     /// in turn rotates the list if Explorer misses a move during registration.
     let applyOrder setBefore (handles:IntPtr list) =
@@ -113,6 +118,12 @@ module TaskbarProxies =
     let add hwnd = windows.TryAdd(hwnd,()) |> ignore
     let remove hwnd = windows.TryRemove(hwnd) |> ignore
     let contains hwnd = windows.ContainsKey(hwnd)
+    /// Keep the keyboard hook independent of the group STA.
+    let prepareSnap hwnd =
+        let proxy = WinUserApi.GetWindow(hwnd,GetWindowConstants.GW_OWNER)
+        if contains proxy then
+            WinUserApi.PostMessage(proxy,SnapShortcut.message,hwnd,IntPtr.Zero) |> ignore
+
     /// A group with combined icons owns its windows, so they follow it between desktops.
     let ownsWindow (hwnd:IntPtr) = contains (WinUserApi.GetWindowLong(hwnd, WindowLongFieldOffset.GWL_HWNDPARENT))
 
@@ -254,14 +265,6 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool) as this =
         let tid = WinUserApi.GetWindowThreadProcessId(hwnd,&pid)
         pid,tid
     let mutable badgeMembers = Set.empty<IntPtr>
-    let appBit = int64 WindowsExtendedStyles.WS_EX_APPWINDOW
-    let style hwnd = WinUserApi.GetWindowLong(hwnd,WindowLongFieldOffset.GWL_EXSTYLE).ToInt64()
-    let appWindow hwnd enabled =
-        let current = style hwnd
-        let next = if enabled then current ||| appBit else current &&& ~~~appBit
-        if next<>current then
-            WinUserApi.SetWindowLong(hwnd,WindowLongFieldOffset.GWL_EXSTYLE,IntPtr(next)) |> ignore
-        (style hwnd &&& appBit <> 0L) = enabled
     let mutable badges : BadgeMonitor option = None
     let stopRefresh() =
         badgeMembers <- Set.empty
@@ -294,6 +297,17 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool) as this =
     /// group's thumbnails are up the previews have no owner; their applications keep the desktop
     /// they were on meanwhile.
     let mutable previewsReleased = false
+    let mutable activeTab = IntPtr.Zero
+    let showActive (preview:IntPtr) =
+        activeTab <- preview
+        taskbar.ActivateTab(this.window.hwnd)
+        taskbar.SetTabActive(preview,this.window.hwnd,0)
+    let refreshActive hwnd =
+        let owner = WinUserApi.GetWindow(hwnd,GetWindowConstants.GW_OWNER)
+        if TaskbarPreview.shouldRefreshActive previewsReleased hwnd (WinUserApi.GetForegroundWindow()) owner activeTab then
+            showActive owner
+    let nativeSource hwnd = this.isNative hwnd && this.ownsApplication hwnd
+    let snap = new TaskbarSnap(nativeSource,refreshActive)
     let syncRegisteredTabs() =
         sendTabOrder()
         resendTabOrder.Stop()
@@ -321,12 +335,6 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool) as this =
     let chainPreview (preview:IntPtr) =
         WinUserApi.SetWindowLong(preview,WindowLongFieldOffset.GWL_HWNDPARENT,
             (if previewsReleased then IntPtr.Zero else this.window.hwnd)) |> ignore
-    /// The preview shown as the group's active tab.
-    let mutable activeTab = IntPtr.Zero
-    let showActive (preview:IntPtr) =
-        activeTab <- preview
-        taskbar.ActivateTab(this.window.hwnd)
-        taskbar.SetTabActive(preview,this.window.hwnd,0)
     let rechain = new System.Windows.Forms.Timer(Interval=400)
     let mutable hiddenChecks = 0
     do rechain.Tick.Add(fun _ ->
@@ -360,6 +368,7 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool) as this =
             popupCheck.Stop()
             resendTabOrder.Stop()
             previewsReleased <- true
+            snap.previewOpened()
             TaskbarPreviewTrace.write "previews-released" this.window.hwnd "" ""
             for (tab:TaskbarTab) in orderedPreviews() do chainPreview tab.window.hwnd
             rechain.Start()
@@ -535,7 +544,7 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool) as this =
             if WinUserApi.IsWindow hwnd && identity hwnd=owner then
                 // An application can assign its own AppID while grouped. Restore only
                 // the bit we borrowed and leave any replacement identity alone.
-                appWindow hwnd originalBit |> ignore
+                snap.restore hwnd originalBit
                 try
                     if Win32Helper.GetWindowAppId(hwnd)=appId then
                         Win32Helper.ClearWindowAppId hwnd
@@ -556,22 +565,21 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool) as this =
                 for hwnd in wanted do
                     let owner = identity hwnd
                     if fst owner<>0 && isNull(Win32Helper.GetWindowAppId hwnd) then
-                        let originalBit = style hwnd &&& appBit <> 0L
+                        let originalBit = TaskbarStyle.hasButton hwnd
                         Win32Helper.SetWindowAppId(hwnd,appId)
                         sources.Add(hwnd,(owner,originalBit))
-                        if not(appWindow hwnd true) then invalidOp "Taskbar registration failed"
+                        if not(TaskbarStyle.setButton hwnd true) then invalidOp "Taskbar registration failed"
                         addTab hwnd
                 if sources.Count>0 then
                     let windows = [for KeyValue(hwnd,((pid,_),_)) in sources -> hwnd,pid]
-                    let owns hwnd = this.isNative hwnd && this.ownsApplication hwnd
                     let settle() =
                         for hwnd,_ in windows do
-                            // Keep the native registration. DeleteTab would discard future overlays.
-                            if owns hwnd && not(appWindow hwnd false) then this.restoreNative hwnd
+                            // DeleteTab would discard future native overlays.
+                            if not(snap.settle hwnd) then this.restoreNative hwnd
                     // Releasing the proxy's slot reveals the latest member overlay, including
                     // the previous sender when the most recent one clears its badge.
                     let releaseOverlay() = taskbar.SetOverlayIcon(this.window.hwnd,IntPtr.Zero,"")
-                    badges <- Some(new BadgeMonitor(appId,windows,strip,owns,settle,releaseOverlay))
+                    badges <- Some(new BadgeMonitor(appId,windows,strip,nativeSource,settle,releaseOverlay))
             with _ -> this.restoreMembers()
 
     member _.badgeActivated tab = badges |> Option.iter(fun monitor -> monitor.Activated tab)
@@ -601,6 +609,11 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool) as this =
             if msg=0x06 || msg=0x18 || msg=0x1C || msg=0x21 || msg=0x112 then
                 TaskbarPreviewTrace.write "message" hwnd "" (sprintf "msg=0x%X wParam=0x%X" msg (wParam.ToInt64()))
             match msg with
+            | message when message=SnapShortcut.message ->
+                // The flyout can already be closed while its click is still being delivered.
+                if WinUserApi.GetWindow(wParam,GetWindowConstants.GW_OWNER)=hwnd then
+                    snap.prepare(wParam,WinUserApi.GetForegroundWindow(),previewsReleased && thumbnailsShown false)
+                0
             | WindowMessages.WM_ACTIVATE ->
                 let state = WinDefApi.LOWORD(wParam)
                 if state=int16 ActivateStateValues.WA_ACTIVE || state=int16 ActivateStateValues.WA_CLICKACTIVE then
@@ -635,6 +648,7 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool) as this =
     interface IDisposable with
         member this.Dispose() =
             this.restoreMembers()
+            (snap :> IDisposable).Dispose()
             resendTabOrder.Dispose()
             popupCheck.Dispose()
             rechain.Dispose()
@@ -760,6 +774,49 @@ type TaskbarVisibility(setVisible:IntPtr * bool -> unit, ?shellIdentity:unit -> 
     member _.forget hwnd = states.Remove hwnd |> ignore
     member _.changeCount = changes
 
+/// AddTab can restore the icon without restoring the shell record used by Win+Arrow.
+module TaskbarRegistration =
+    // A transfer may retire the source STA before its check completes.
+    let private pendingKey = "WindowTabs.CheckTaskbar.v1"
+    let mark hwnd = WindowFlag.set pendingKey hwnd true
+    let pending hwnd = WindowFlag.get pendingKey hwnd
+    let private app = int64 WindowsExtendedStyles.WS_EX_APPWINDOW
+    let private tool = int64 WindowsExtendedStyles.WS_EX_TOOLWINDOW
+    let private style hwnd = WinUserApi.GetWindowLong(hwnd,WindowLongFieldOffset.GWL_EXSTYLE).ToInt64()
+    let private identity hwnd = Win32Helper.GetWindowProcessId hwnd,Win32Helper.GetWindowThreadId hwnd
+    let private independent hwnd =
+        WinUserApi.IsWindowVisible hwnd && not (WindowCloaking.IsCloaked hwnd) &&
+        WinUserApi.GetWindow(hwnd,GetWindowConstants.GW_OWNER)=IntPtr.Zero &&
+        style hwnd &&& tool=0L
+
+    /// Reconsider the button without hiding the app, taking focus or changing its bounds.
+    let refresh hwnd =
+        let original = style hwnd
+        let owner = identity hwnd
+        if fst owner<>0 && independent hwnd then
+            let write value = WinUserApi.SetWindowLong(hwnd,WindowLongFieldOffset.GWL_EXSTYLE,IntPtr(value:int64)) |> ignore
+            try write ((original &&& ~~~app) ||| tool)
+            finally
+                if identity hwnd=owner then
+                    let current = style hwnd
+                    if current &&& tool<>0L then
+                        write ((current &&& ~~~(app ||| tool)) ||| (original &&& app))
+
+    /// Let Explorer finish AddTab first. A transfer may have installed a new owner meanwhile.
+    let verify hwnd (stillCurrent:unit -> bool) complete =
+        let original = identity hwnd
+        let token = WindowGroupToken.read hwnd
+        if fst original=0 || not (independent hwnd) then complete() else
+        let dispatcher = InvokerService.invoker
+        Threading.Tasks.Task.Delay(200).ContinueWith((fun (_:Threading.Tasks.Task) ->
+            let missing = try WindowCloaking.MissingTaskbarRegistration hwnd with _ -> false
+            dispatcher.asyncInvoke(fun () ->
+                try
+                    if stillCurrent() && identity hwnd=original && WindowGroupToken.read hwnd=token && independent hwnd then
+                        if missing then refresh hwnd
+                        WindowFlag.set pendingKey hwnd false
+                finally complete())),Threading.Tasks.TaskScheduler.Default) |> ignore
+
 type TaskbarRestorePlugin(restoreWindow:IntPtr -> unit) =
     let restore hwnd = if WinUserApi.IsWindow hwnd then restoreWindow hwnd
 
@@ -770,7 +827,10 @@ type TaskbarRestorePlugin(restoreWindow:IntPtr -> unit) =
     interface IPlugin with
         member _.init() =
             let group = Services.get<WindowGroup>()
-            group.added.Add restore
+            group.added.Add(fun hwnd ->
+                restore hwnd
+                if group.restoringAfterRestart || TaskbarRegistration.pending hwnd then
+                    TaskbarRegistration.verify hwnd (fun () -> group.windows.contains hwnd) ignore)
             group.exited.Add(fun () -> group.windows.items.iter restore)
 
 /// A stable member/desktop context gets three attempts; unrelated UI events cannot restart it.
@@ -934,6 +994,7 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
                         // A window that keeps no owner of ours is not taken over: it keeps its own button.
                         if owned then refusedOwner.Remove hwnd |> ignore else refusedOwner.Add hwnd |> ignore
                         if owned && adopted.Add hwnd then
+                            TaskbarRegistration.mark hwnd
                             this.os.windowFromHwnd(hwnd).parkIfMinimized()
                             this.wtGroup.prepareMinimizeAnchor hwnd
             placed
@@ -942,8 +1003,10 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
     member private this.release(hwnd:IntPtr) =
         if taskbarButton<>null then taskbarButton.restoreNative hwnd
         adoptionAttempts.Remove hwnd |> ignore
-        if adopted.Remove hwnd && taskbarButton<>null && taskbarButton.ownsApplication hwnd then
-            WinUserApi.SetWindowLong(hwnd, WindowLongFieldOffset.GWL_HWNDPARENT, IntPtr.Zero) |> ignore
+        if adopted.Remove hwnd then
+            if taskbarButton<>null && taskbarButton.ownsApplication hwnd then
+                WinUserApi.SetWindowLong(hwnd, WindowLongFieldOffset.GWL_HWNDPARENT, IntPtr.Zero) |> ignore
+            if not disposed then TaskbarRegistration.verify hwnd (fun () -> not disposed && not (adopted.Contains hwnd)) ignore
 
     member private this.releaseAll() =
         for hwnd in List.ofSeq adopted do this.release hwnd
@@ -1131,6 +1194,8 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
     member this.onAdded(hwnd) =
         customIconKnown <- false
         this.updateTaskbar(refreshDesktop=true)
+        if this.wtGroup.windows.count=1 && (this.wtGroup.restoringAfterRestart || TaskbarRegistration.pending hwnd) then
+            TaskbarRegistration.verify hwnd (fun () -> not disposed && this.wtGroup.windows.contains hwnd && not (adopted.Contains hwnd)) ignore
 
     member this.onRemoved(hwnd) =
         customIconKnown <- false
@@ -1182,36 +1247,46 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
             let alive hwnd = WinUserApi.IsWindow hwnd && identity hwnd=identities.[hwnd]
             // Without APPWINDOW, Explorer ignores AddTab while a preview still owns the application.
             let registrationStyles = members |> List.choose(fun hwnd ->
-                let style = WinUserApi.GetWindowLong(hwnd,WindowLongFieldOffset.GWL_EXSTYLE).ToInt64()
-                let appWindow = int64 WindowsExtendedStyles.WS_EX_APPWINDOW
-                if style &&& appWindow <> 0L then None
-                else
-                    WinUserApi.SetWindowLong(hwnd,WindowLongFieldOffset.GWL_EXSTYLE,IntPtr(style ||| appWindow)) |> ignore
-                    Some hwnd)
+                if not(TaskbarStyle.hasButton hwnd) && TaskbarStyle.setButton hwnd true then Some hwnd
+                else None)
             for hwnd in members do taskbarVisibility.set(hwnd,true)
             let lookup = DesktopLookup((fun hwnd ->
                 match WindowCloaking.TryGetDesktopId hwnd with true,id -> Some id | _ -> None),ThreadHelper.queueBackground)
             let watch = Diagnostics.Stopwatch.StartNew()
             let timer = new System.Windows.Forms.Timer(Interval=50)
+            let mutable released = false
             let mutable completed = false
             let finish() =
                 if not completed then
                     completed <- true
                     timer.Dispose()
+                    complete()
+            let release() =
+                if not released then
+                    released <- true
                     for hwnd in owner::members do lookup.Forget hwnd
                     this.onGroupExited()
                     for hwnd in registrationStyles do
                         if alive hwnd then
-                            let style = WinUserApi.GetWindowLong(hwnd,WindowLongFieldOffset.GWL_EXSTYLE).ToInt64()
-                            WinUserApi.SetWindowLong(hwnd,WindowLongFieldOffset.GWL_EXSTYLE,
-                                IntPtr(style &&& ~~~(int64 WindowsExtendedStyles.WS_EX_APPWINDOW))) |> ignore
+                            TaskbarStyle.setButton hwnd false |> ignore
                     // Owner/style changes can discard the earlier button; publish it once after teardown.
                     for hwnd in members do
                         if alive hwnd && WinUserApi.GetWindow(hwnd,GetWindowConstants.GW_OWNER)=IntPtr.Zero then
                             taskbarVisibility.forget hwnd
                             taskbarVisibility.set(hwnd,true)
-                    complete()
+                    // Check again after the owner has gone, within the same exit deadline.
+                    let mutable remaining = members.Length
+                    let checkedOne() =
+                        remaining <- remaining-1
+                        if remaining=0 then finish()
+                    if remaining=0 then finish()
+                    for hwnd in members do
+                        if alive hwnd then TaskbarRegistration.verify hwnd (fun () -> not completed && alive hwnd) checkedOne
+                        else checkedOne()
             let check() =
+                if released then
+                    if watch.ElapsedMilliseconds>=3000L then finish()
+                else
                 let desktop = lookup.TryGet owner
                 let answers = members |> List.map(fun hwnd ->
                     if alive hwnd && button.ownsApplication hwnd then Some(lookup.TryGet hwnd)
@@ -1221,10 +1296,11 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
                     | Some(Some desktop) ->
                         answers |> List.forall(function None -> true | Some answer -> answer=Some(Some desktop))
                     | _ -> false
-                if registered then finish()
-                elif watch.ElapsedMilliseconds>=3000L then
+                if registered then release()
+                // Reserve the last half second for checking the unowned records.
+                elif watch.ElapsedMilliseconds>=2500L then
                     TaskbarPreviewTrace.write "restore-timeout" owner "" (sprintf "members=%d" members.Length)
-                    finish()
+                    release()
             timer.Tick.Add(fun _ -> check())
             timer.Start()
             check()
@@ -1270,6 +1346,10 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
             this.wtGroup.removed.Add this.onRemoved
             this.wtGroup.flash.Add this.onFlash
             this.wtGroup.previewBoundsChanged.Add this.onBoundsChanged
+            this.wtGroup.previewReady.Add(fun hwnd ->
+                if not disposed && taskbarButton<>null then
+                    taskbarButton.tryTabWindow(TaskBarButton.key hwnd)
+                    |> Option.iter(fun window -> window.dwmInvalidateIconicBitmaps()))
             this.wtGroup.zorder.changed.Add this.onZorderChanged
             this.ts.tabMoved.Add this.onTabMoved
             this.wtGroup.exited.Add this.onGroupExited

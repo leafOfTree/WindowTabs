@@ -288,6 +288,38 @@ let main() =
         use blankImage = (solidImage (Sz(64,48)) Color.Black).bitmap
         use drawnImage = (drawn (Sz(64,48))).bitmap
         check (TabCaptures.isBlank blankImage && not(TabCaptures.isBlank drawnImage)) "Blank captures are not told from drawn ones"
+        use g = Graphics.FromImage(blankImage)
+        g.FillRectangle(Brushes.Gray,0,0,64,4)
+        check (not(TabCaptures.isBlank blankImage)) "An editor with only a toolbar was replaced by its icon"
+        use tall = (solidImage (Sz(640,1200)) Color.Black).bitmap
+        use title = Graphics.FromImage(tall)
+        title.FillRectangle(Brushes.Gray,0,0,640,30)
+        check (not(TabCaptures.isBlank tall)) "A tall window with a single title row was mistaken for a blank capture"
+        use wide = (solidImage (Sz(1600,400)) Color.White).bitmap
+        use sidebar = Graphics.FromImage(wide)
+        sidebar.FillRectangle(Brushes.Gray,1570,0,30,400)
+        check (not(TabCaptures.isBlank wide)) "A window with only a narrow side panel lost its preview"
+    do
+        let mutable time = 0L
+        use cache = new TabCaptures(now=(fun () -> time))
+        let request = cache.bind (IntPtr 42) (Size(64,48)) false false (fun () -> solidImage (Sz(64,48)) Color.Gray)
+        let mutable prints = 0
+        let capture() =
+            prints <- prints+1
+            if prints=1 then solidImage (Sz(64,48)) Color.Black else drawn (Sz(64,48))
+        (request capture None).bitmap.Dispose()
+        time <- 4999L
+        (request capture None).bitmap.Dispose()
+        check (prints=1) "Repeated requests retried a blank background window too soon"
+        use ready = new Threading.AutoResetEvent(false)
+        let refresh() = (request capture (Some(fun () -> ready.Set() |> ignore))).bitmap.Dispose()
+        time <- 5000L
+        refresh()
+        check (ready.WaitOne(3000) && prints=2 && cache.count=1) "A background tab stayed blank after it resumed drawing"
+        // Explorer closed the flyout without requesting the completed image.
+        time <- 8000L
+        refresh()
+        check (ready.WaitOne(3000) && prints=3) "A missed publication suppressed the next flyout's capture"
     // A picture chosen for a group's button: a picture comes square and whole, a program gives
     // its icon, and a file that is gone gives none.
     do

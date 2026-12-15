@@ -120,6 +120,7 @@
     <Compile Include="TabStripDecorator.fs" />
     <Compile Include="GroupPlugins\BadgeGuess.fs" />
     <Compile Include="GroupPlugins\BadgeMonitor.fs" />
+    <Compile Include="GroupPlugins\TaskbarSnap.fs" />
     <Compile Include="GroupPlugins\SuperBarPlugin.fs" />
     <Compile Include="GroupPlugins\MouseScrollPlugin.fs" />
     <Compile Include="GroupPlugins\NumericTabHotKeyPlugin.fs" />

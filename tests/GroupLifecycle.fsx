@@ -606,7 +606,36 @@ let main() =
                 group.ts.tabSprites.list |> List.choose(fun (_,sprite) -> if sprite.displayInfo.unread then Some sprite.id else None)
                 |> Set.ofList)
             pumpUntil "Combining the group did not automatically register badges" combinedBadges
-            pumpUntil "Native badge registration left duplicate buttons" (fun () -> not(hasBit first || hasBit second))
+            pumpUntil "Badge registration did not release the borrowed APPWINDOW style" (fun () -> not(hasBit second))
+            pumpUntil "A duplicate native thumbnail remained before Explorer requested previews" (fun () -> not(hasBit first))
+            check (combinedBadges()) "Settling registration detached a native overlay source from its group"
+            let preview = owner first
+            let refresh released foreground active =
+                TaskbarPreview.shouldRefreshActive released first foreground preview active
+            check (refresh false first preview && not(refresh false second preview) &&
+                   not(refresh true first preview) && not(refresh false first (owner second)))
+                  "Snap cleanup must mark only the still-active foreground preview"
+            let badgeId = Win32Helper.GetWindowAppId first
+            for arrow in [Keys.Left;Keys.Right;Keys.Up;Keys.Down] do
+                check (SnapShortcut.matches (int arrow) true false false) "A native Snap shortcut was skipped"
+            for key,win,ctrl,alt in [Keys.LWin,true,false,false;Keys.E,true,false,false;Keys.D,true,false,false
+                                     Keys.Left,true,true,false;Keys.Up,false,false,false;Keys.Right,true,false,true] do
+                check (not(SnapShortcut.matches (int key) win ctrl alt)) "An unrelated key prepared a Snap window"
+            // Cover both a native APPWINDOW and an app that borrowed the flag for registration.
+            for target,other in [first,second;second,first] do
+                onGroup permissionProbe (fun _ ->
+                    use snap = new TaskbarSnap(TaskbarProxies.ownsWindow,ignore)
+                    snap.prepare(target,other,false)
+                    snap.prepare(target,target,true)
+                    check (not(hasBit target)) "A stale request or visible flyout changed the taskbar"
+                    snap.prepare(target,target,false)
+                    check (hasBit target && not(hasBit other)) "Win+Arrow did not prepare just the requested window"
+                    check (snap.settle target && hasBit target) "Badge registration interrupted Snap"
+                    snap.previewOpened()
+                    check (not(hasBit target)) "A preview kept the temporary native button"
+                    snap.prepare(target,target,false))
+                pumpUntil "Snap left a duplicate native thumbnail or lost the overlay registration" (fun () ->
+                    not(hasBit target) && Win32Helper.GetWindowAppId(target)=badgeId && combinedBadges())
             // A title event must reach the dots before the slow taskbar fallback.
             let title (form:Form) text =
                 form.Text <- text
@@ -1219,6 +1248,28 @@ let main() =
         try
             forms.[0].Show()
             let original = forms.[0].Bounds
+            let mutable sawToolStyle = false
+            use standalone =
+                { new Form(StartPosition=FormStartPosition.Manual,Bounds=original) with
+                    override this.WndProc(message) =
+                        // SetWindowLong sends WM_STYLECHANGED directly, bypassing WinForms.UpdateStyles.
+                        if message.Msg=0x7D && int message.WParam = -20 &&
+                           WinUserApi.GetWindowLong(this.Handle,WindowLongFieldOffset.GWL_EXSTYLE).ToInt64() &&& int64 WindowsExtendedStyles.WS_EX_TOOLWINDOW<>0L then
+                            sawToolStyle <- true
+                        base.WndProc(&message) }
+            standalone.Show()
+            let style() = WinUserApi.GetWindowLong(standalone.Handle,WindowLongFieldOffset.GWL_EXSTYLE)
+            let before = style(),standalone.Bounds,WinUserApi.GetForegroundWindow()
+            TaskbarRegistration.refresh standalone.Handle
+            check sawToolStyle "A standalone window did not refresh its shell style"
+            let after = style(),standalone.Bounds,WinUserApi.GetForegroundWindow()
+            check (standalone.Visible && after=before)
+                  (sprintf "Shell refresh changed the window: %A -> %A, visible=%b" before after standalone.Visible)
+            standalone.Owner <- forms.[0]
+            sawToolStyle <- false
+            TaskbarRegistration.refresh standalone.Handle
+            check (not sawToolStyle) "Shell registration repair touched an owned window"
+            standalone.Close()
             for hwnd in [a;b] do BatchDragWindows.hide hwnd
             check (not(WinUserApi.IsWindowVisible a)) "A dragged window was left visible"
             for hwnd in [a;b] do WindowGroupToken.recoverAfterRestart (OS().windowFromHwnd hwnd)

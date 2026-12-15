@@ -222,6 +222,21 @@ Combined groups recreate their proxy and previews through the existing z-order
 updates. Both kinds restore remaining live windows' buttons when the group exits.
 Recovery only reconciles managed windows and needs no recovery file or periodic
 taskbar scan. The [notification badge fallback](background-timers.md) runs separately.
+When badge registration settles, clear `WS_EX_APPWINDOW` before Explorer builds
+its thumbnail list. Keep the group AppID and native overlay registration.
+For Win+Arrow (including Shift), the keyboard hook posts to the foreground
+window's preview before looking up app rules. It never waits for the group STA.
+The group checks ownership, focus and whether the thumbnail flyout is still
+visible before temporarily setting the flag for native Snap. A 100 ms check
+runs only during this operation and ends on Windows key release or focus loss.
+Opening previews also ends the operation. On separation, each member regains
+its original flag.
+
+Preview capture samples the entire frame with higher density near its edges.
+Adjacent thumbnail and Peek requests reuse a capture for 500 ms. A completed
+frame awaiting publication can be reused for up to two seconds. A blank
+background capture becomes eligible for retry on demand after five seconds.
+These intervals do not schedule periodic screen captures.
 Shutdown destroys whole groups rather than removing their members one at a time.
 Combined groups restore buttons while their preview owners still carry the desktop,
 then confirm the shell's direct desktop records on workers before releasing owners.
@@ -229,6 +244,13 @@ Applications without `WS_EX_APPWINDOW` temporarily receive that flag during this
 registration: Explorer otherwise ignores the restored button while it is owned.
 After proxies are released, only the added flag is removed and each surviving,
 unowned application receives one final AddTab, regardless of the visibility cache.
+An icon alone does not ensure Win+Arrow works. After release, a worker checks
+the direct desktop record once Explorer has had 200 ms to process AddTab. Only
+an explicit missing record on the current desktop warrants a brief tool-window
+style change on the group STA. This keeps the window visible and restores the
+original taskbar bits. A pending window property follows transfers if the
+source STA retires. Exit reserves the final 500 ms of its existing deadline
+for this check.
 PID/thread checks prevent restoring styles to a closed window's reused HWND.
 The group STA keeps pumping messages while confirmation runs. Its 50 ms timer
 exists only during exit preparation and stops on completion or after three seconds;

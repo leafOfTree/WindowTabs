@@ -401,17 +401,22 @@ type InputManagerPlugin(msgSet:Set2<Int32>) as this =
             else
             // The group runs asynchronously; Ctrl may be released before it handles
             // this key. Preserve the modifier state belonging to this input event.
-            let foreground = this.foregroundGroup
             let foregroundHwnd = WinUserApi.GetForegroundWindow()
+            let win = SnapShortcut.winHeld()
+            let control = Win32Helper.IsKeyPressed(VirtualKeyCodes.VK_CONTROL)
+            let alt = data.flags &&& LlKeyboardHookFlags.LLKHF_ALTDOWN <> 0
+            if down && SnapShortcut.matches data.vkCode win control alt then
+                TaskbarProxies.prepareSnap foregroundHwnd
+            let foreground = this.foregroundGroup
             let path = pathFor foregroundHwnd
             let previousPrefix = leader.hintPrefix
             let outcome =
                 keys.handle { msg=int key
                               vk=data.vkCode
-                              alt=(data.flags &&& LlKeyboardHookFlags.LLKHF_ALTDOWN) <> 0
-                              control=Win32Helper.IsKeyPressed(VirtualKeyCodes.VK_CONTROL)
+                              alt=alt
+                              control=control
                               shift=Win32Helper.IsKeyPressed(VirtualKeyCodes.VK_SHIFT)
-                              win=Win32Helper.IsKeyPressed(int System.Windows.Forms.Keys.LWin) || Win32Helper.IsKeyPressed(int System.Windows.Forms.Keys.RWin)
+                              win=win
                               now=DateTime.UtcNow
                               foreground=foregroundHwnd
                               tabs=foreground |> Option.map(fun group -> group.windows.list)
