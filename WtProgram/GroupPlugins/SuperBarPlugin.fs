@@ -267,10 +267,12 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool) as this =
         pid,tid
     let mutable badgeMembers = Set.empty<IntPtr>
     let mutable badges : BadgeMonitor option = None
-    let stopRefresh() =
-        badgeMembers <- Set.empty
+    let stopMonitor() =
         badges |> Option.iter(fun monitor -> (monitor :> IDisposable).Dispose())
         badges <- None
+    let stopRefresh() =
+        badgeMembers <- Set.empty
+        stopMonitor()
     let addTab hwnd =
         StartupTrace.measure "taskbar.proxy.add" (fun () -> taskbar.AddTab(hwnd))
     let registerTab(hwndTab) = 
@@ -541,7 +543,7 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool) as this =
         match sources.TryGetValue hwnd with
         | true,(owner,originalBit) ->
             sources.Remove hwnd |> ignore
-            if sources.Count=0 then stopRefresh()
+            if sources.Count=0 then stopMonitor()
             if WinUserApi.IsWindow hwnd && identity hwnd=owner then
                 // An application can assign its own AppID while grouped. Restore only
                 // the bit we borrowed and leave any replacement identity alone.
@@ -550,6 +552,8 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool) as this =
                     if Win32Helper.GetWindowAppId(hwnd)=appId then
                         Win32Helper.ClearWindowAppId hwnd
                 with _ -> ()
+                if this.ownsApplication hwnd then
+                    try taskbar.DeleteTab(hwnd) with _ -> ()
         | _ -> ()
 
     member this.restoreMembers() =
@@ -557,7 +561,8 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool) as this =
         for hwnd in List.ofSeq sources.Keys do this.restoreNative hwnd
 
     member this.startBadges(members:Set<IntPtr>, strip:TabStrip) =
-        let wanted = if members.Count>=2 && Set.forall this.ownsApplication members then members else Set.empty
+        let owned = members |> Set.filter this.ownsApplication
+        let wanted = if owned.Count>=2 then owned else Set.empty
         if badgeMembers<>wanted then this.restoreMembers()
         if not wanted.IsEmpty && badgeMembers.IsEmpty then
             try
@@ -581,7 +586,10 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool) as this =
                     // the previous sender when the most recent one clears its badge.
                     let releaseOverlay() = taskbar.SetOverlayIcon(this.window.hwnd,IntPtr.Zero,"")
                     badges <- Some(new BadgeMonitor(appId,windows,strip,nativeSource,settle,releaseOverlay))
-            with _ -> this.restoreMembers()
+            with _ ->
+                stopMonitor()
+                for hwnd in List.ofSeq sources.Keys do this.restoreNative hwnd
+                badgeMembers <- wanted
 
     member _.badgeActivated tab = badges |> Option.iter(fun monitor -> monitor.Activated tab)
     member _.badgeTitleChanged hwnd = badges |> Option.iter(fun monitor -> monitor.TitleChanged hwnd)

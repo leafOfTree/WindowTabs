@@ -713,6 +713,22 @@ let main() =
             pumpUntil "Recombining did not restore existing unread markers" (fun () -> unread()=Set.singleton(Tab first))
             title permissionFirst "A"
             pumpUntil "A title clear waited for the periodic fallback" (fun () -> (unread()).IsEmpty)
+            // Unowned extra handles must not prevent owned members from keeping their badge group.
+            use third = new Form(ShowInTaskbar=false)
+            let invokeBadges (members:Set<IntPtr>) (strip:TabStrip) =
+                let tb = typeof<SuperBarPlugin>.GetField("taskbarButton",Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic).GetValue(permissionPlugin)
+                tb.GetType().GetMethod("startBadges").Invoke(tb,[|box members; box strip|]) |> ignore
+            onGroup permissionProbe (fun group -> invokeBadges (set [first;second;third.Handle]) group.ts)
+            check (combinedBadges()) "An unowned extra member cleared badges for owned members"
+            // When only one member remains owned, positive button count still marks that tab.
+            onGroup permissionProbe (fun group ->
+                let tab1 = Tab first
+                let asm = typeof<BadgeGuess.State>.Assembly
+                let monitorType = asm.GetType("Bemo.BadgeMonitor",true)
+                let visibleDots = monitorType.GetMethod("VisibleDots",Reflection.BindingFlags.Static ||| Reflection.BindingFlags.NonPublic ||| Reflection.BindingFlags.Public)
+                let dots = visibleDots.Invoke(null,[|box 2; box {BadgeGuess.initial with count=2}; box [tab1]; box Set.empty<Tab>|]) :?> Set<Tab>
+                check (dots=Set.singleton tab1) "Single remaining owned member missed unread badge"
+                invokeBadges (Set.ofList permissionHandles) group.ts)
             onGroup permissionProbe (fun group -> group.alwaysOnTop <- true)
             check (permissionHandles |> List.forall(fun hwnd -> GroupTopmost.marked hwnd && (OS().windowFromHwnd hwnd).isTopMost))
                   "Pinning a combined group missed a member"

@@ -22,19 +22,37 @@ module private BadgeEvents =
         let mutable closed = 0
         let mutable queued = 0
         let mutable deliver = notify
+        let mutable allowed = windows |> List.map fst |> Set.ofList
         let mutable button : AutomationElement = null
         let roots = Collections.Generic.Dictionary<IntPtr,AutomationElement * AutomationPropertyChangedEventHandler>()
+        let counts = Collections.Generic.Dictionary<IntPtr option * int,int option>()
+        let sync = obj()
         let alive() = Volatile.Read(&closed)=0
+        let parsed (value:obj) = match value with :? string as text -> BadgeGuess.parse text | _ -> None
+        let propertyChanged target (args:AutomationPropertyChangedEventArgs) =
+            let after = parsed args.NewValue
+            let deliverChange =
+                lock sync (fun () ->
+                    let key = target,args.Property.Id
+                    match counts.TryGetValue key with
+                    | true,previous ->
+                        if previous=after then false
+                        else counts.[key] <- after; true
+                    | _ ->
+                        counts.[key] <- after
+                        if isNull args.OldValue then true
+                        else BadgeGuess.countChanged args.OldValue args.NewValue)
+            if deliverChange then Volatile.Read(&deliver) target
         let handler target =
             AutomationPropertyChangedEventHandler(fun _ args ->
-                if alive() && BadgeGuess.countChanged args.OldValue args.NewValue then
-                    Volatile.Read(&deliver) target)
+                if alive() then propertyChanged target args)
         let overlay = handler None
         let remove element callback =
             if not (isNull element) then
                 try Automation.RemoveAutomationPropertyChangedEventHandler(element,callback)
                 with _ -> ()
         let bind() =
+            let live = Volatile.Read(&allowed)
             // The button can be recreated independently of the group.
             let next = try BadgeGuess.findButton id with _ -> null
             let same =
@@ -48,8 +66,12 @@ module private BadgeEvents =
                         Automation.AddAutomationPropertyChangedEventHandler(next,TreeScope.Element,overlay,AutomationElement.HelpTextProperty)
                         button <- next
                     with _ -> ()
+            for KeyValue(hwnd,(root,callback)) in List.ofSeq roots do
+                if not(alive()) || not(live.Contains hwnd) || not(WinUserApi.IsWindow hwnd) then
+                    remove root callback
+                    roots.Remove hwnd |> ignore
             for hwnd,pid in windows do
-                if alive() && not(roots.ContainsKey hwnd) && Win32Helper.GetWindowProcessId(hwnd)=pid then
+                if alive() && live.Contains hwnd && not(roots.ContainsKey hwnd) && Win32Helper.GetWindowProcessId(hwnd)=pid then
                     try
                         let root = AutomationElement.FromHandle hwnd
                         let changed = handler (Some hwnd)
@@ -59,7 +81,8 @@ module private BadgeEvents =
                         roots.Add(hwnd,(root,changed))
                     with _ -> ()
 
-        member _.Reconcile() =
+        member _.Reconcile(live:Set<IntPtr>) =
+            Volatile.Write(&allowed,live)
             if alive() && Interlocked.Exchange(&queued,1)=0 then
                 queue.Value.Add(fun () ->
                     try if alive() then bind()
@@ -70,11 +93,12 @@ module private BadgeEvents =
                 if Interlocked.Exchange(&closed,1)=0 then
                     // Release the group even if a provider delays unsubscription.
                     Volatile.Write(&deliver,ignore)
-                    queue.Value.Add(fun () ->
-                        remove button overlay
-                        button <- null
-                        for root,callback in roots.Values do remove root callback
-                        roots.Clear())
+                    if queue.IsValueCreated then
+                        queue.Value.Add(fun () ->
+                            remove button overlay
+                            button <- null
+                            for root,callback in roots.Values do remove root callback
+                            roots.Clear())
 
 /// One monitor per native button. Only the group STA reads the strip and updates the dots.
 type internal BadgeMonitor(id, windows:(IntPtr*int) list, strip:TabStrip, owns:IntPtr -> bool,
@@ -110,11 +134,12 @@ type internal BadgeMonitor(id, windows:(IntPtr*int) list, strip:TabStrip, owns:I
         let direct = Set.union detected (Set.ofSeq prefixes.Keys) |> Set.filter(fun tab -> List.contains tab order)
         order,direct
 
+    let visibleDots count state (order:Tab list) direct =
+        if count>0 && order.Length=1 then Set.ofList order
+        else BadgeGuess.visible state order direct
+
     let render (order,direct) =
-        let dots =
-            if state.count>0 && all.Count=1 then Set.ofList order
-            else BadgeGuess.visible state order direct
-        strip.setWindowUnread dots
+        strip.setWindowUnread (visibleDots state.count state order direct)
 
     let schedule delay =
         if not burst.Enabled || burst.Interval>delay then
@@ -127,26 +152,31 @@ type internal BadgeMonitor(id, windows:(IntPtr*int) list, strip:TabStrip, owns:I
         elif owns hwnd then
             probing <- probing.Add hwnd
             Async.Start(async {
-                let! result = WindowUnread.read hwnd pid cancel
-                if alive() then
-                    dispatcher.Post(fun () ->
-                        if alive() then
-                            probing <- probing.Remove hwnd
-                            let tab = Tab hwnd
-                            if again.Contains hwnd then
-                                // A newer event superseded this scan while the provider was busy.
-                                again <- again.Remove hwnd
-                                scan (hwnd,pid)
-                            elif result.IsNone && detected.Contains tab && not(retrying.Contains hwnd) then
-                                retrying <- retrying.Add hwnd
-                                requested <- requested.Add hwnd
-                                schedule 500
-                            else
-                                retrying <- retrying.Remove hwnd
-                                let marked = result=Some true && owns hwnd
-                                if marked<>detected.Contains tab then
-                                    detected <- if marked then detected.Add tab else detected.Remove tab
-                                    render (snapshot()))
+                try
+                    let! result = WindowUnread.read hwnd pid cancel
+                    if alive() then
+                        dispatcher.Post(fun () ->
+                            if alive() then
+                                probing <- probing.Remove hwnd
+                                let tab = Tab hwnd
+                                if again.Contains hwnd then
+                                    // A newer event superseded this scan while the provider was busy.
+                                    again <- again.Remove hwnd
+                                    scan (hwnd,pid)
+                                elif result.IsNone && detected.Contains tab && not(retrying.Contains hwnd) then
+                                    retrying <- retrying.Add hwnd
+                                    requested <- requested.Add hwnd
+                                    schedule 500
+                                else
+                                    retrying <- retrying.Remove hwnd
+                                    let marked = result=Some true && owns hwnd
+                                    if marked<>detected.Contains tab then
+                                        detected <- if marked then detected.Add tab else detected.Remove tab
+                                        render (snapshot()))
+                with _ ->
+                    if alive() then
+                        dispatcher.Post(fun () ->
+                            if alive() then probing <- probing.Remove hwnd)
             })
 
     let apply (reading,toast,observed,batch:Set<IntPtr>) =
@@ -222,9 +252,15 @@ type internal BadgeMonitor(id, windows:(IntPtr*int) list, strip:TabStrip, owns:I
                 fallbackPending <- true
                 let full = BadgeGuess.refreshMembers fallbackTick
                 fallbackTick <- fallbackTick + 1
-                if full then watch.Reconcile()
+                if full then
+                    let live = windows |> List.choose(fun (hwnd,_) -> if owns hwnd then Some hwnd else None) |> Set.ofList
+                    watch.Reconcile live
                 wake true (if full then all else Set.empty))
         fallback.Start()
+
+    static member internal VisibleDots(count, state, order:Tab list, direct) =
+        if count>0 && order.Length=1 then Set.ofList order
+        else BadgeGuess.visible state order direct
 
     member _.Activated(tab) =
         if state.source=Some tab && not state.dismissed then

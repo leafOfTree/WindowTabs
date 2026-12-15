@@ -279,9 +279,15 @@ type IconSprite = {
                 if not this.unreadColor.IsEmpty then
                     let side = min this.size.width this.size.height
                     let d = min side (max (Dpi.scale 3) (min (Dpi.scale 6) (side*3/8)))
+                    let dotX = float32 (pad+this.size.width-d)-0.5f
+                    let dotY = float32 pad+0.5f
+                    let halo = Color.FromArgb(220,if TextContrast.luminance this.unreadColor<0.25 then Color.White else Color.FromArgb(24,24,28))
+                    let ring = max 1.0f (float32 (Dpi.scale 1))
+                    use haloBrush = new SolidBrush(halo)
                     use brush = new SolidBrush(this.unreadColor)
                     g.SmoothingMode <- SmoothingMode.AntiAlias
-                    g.FillEllipse(brush,float32 (pad+this.size.width-d)-0.5f,float32 pad+0.5f,float32 d,float32 d)
+                    g.FillEllipse(haloBrush,dotX-ring,dotY-ring,float32 d+2.0f*ring,float32 d+2.0f*ring)
+                    g.FillEllipse(brush,dotX,dotY,float32 d,float32 d)
             with | e -> ()
             bitmap
         member this.children = List2()
@@ -531,8 +537,11 @@ type TabSprite<'id> = {
             unreadColor =
                 if not this.displayInfo.unread then Color.Empty
                 elif SystemInformation.HighContrast then SystemColors.Highlight
-                elif Theme.darkBar this.fillColor then Color.FromRGB(0x0A84FF)
-                else Color.FromRGB(0x007AFF)
+                else
+                    let accent = if Theme.darkBar this.fillColor then Color.FromRGB(0x0A84FF) else Color.FromRGB(0x007AFF)
+                    if TextContrast.ratio accent this.fillColor >= 3.0 then accent
+                    elif TextContrast.ratio Color.White this.fillColor >= TextContrast.ratio Color.Black this.fillColor then Color.White
+                    else Color.FromRGB(0x1D1D1F)
             size = this.iconSize
             opacity = if glyph || SystemInformation.HighContrast || this.isTop || this.hover.IsSome || this.captured.IsSome then 1.0f else 0.68f
             rim = not glyph && this.filled && not SystemInformation.HighContrast
