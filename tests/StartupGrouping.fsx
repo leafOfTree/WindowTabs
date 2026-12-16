@@ -261,10 +261,12 @@ let main() =
         let mutable discovering = true
         let filter = FilterService() :> IFilterService
         let templateHandles = ResizeArray<IntPtr>()
+        let excluded = Collections.Generic.HashSet<IntPtr>()
         let fixtureFilter = {new IFilterService with
             member _.isAppWindow hwnd = templateHandles.Contains hwnd || List.contains hwnd handles || List.contains hwnd restoredHandles || List.contains hwnd (reopenedHandles @ twinHandles.Value)
             member _.isAppWindowStyle hwnd = templateHandles.Contains hwnd || List.contains hwnd handles || List.contains hwnd restoredHandles || List.contains hwnd (reopenedHandles @ twinHandles.Value)
             member _.isTabbableWindow hwnd =
+                not (excluded.Contains hwnd) &&
                 (templateHandles.Contains hwnd || discovering && List.contains hwnd handles || restoring && List.contains hwnd restoredHandles ||
                  restoring && List.contains hwnd (reopenedHandles @ twinHandles.Value)) &&
                 filter.getIsTabbingEnabledForProcess path
@@ -326,6 +328,40 @@ let main() =
             check (not (matches (Some 101) 10n)) "A console client took over an existing terminal window"
             check (not (matches (Some 102) 30n || matches (Some 103) 20n || matches None 20n))
                 "A concurrent or unknown client claimed another terminal window"
+        // Three windows of one excluded app. Only the two placed in the editor get tabs.
+        do
+            use first = new Form(Text="Temporary first")
+            use second = new Form(Text="Temporary second")
+            use other = new Form(Text="Excluded sibling")
+            let a,b,c = first.Handle,second.Handle,other.Handle
+            let all = [a;b;c]
+            templateHandles.AddRange all
+            excluded.UnionWith all
+            for form in [first;second;other] do form.Show()
+            let apply before after =
+                let mutable doneApplying = false
+                program.applyGroupEdits(DesktopPlan.make before after,fun _ -> doneApplying <- true)
+                pumpUntil "Temporary group did not settle" (fun () -> doneApplying)
+            let loose = DesktopDraft.ofDesktop [] all
+            let joined = loose |> DesktopDraft.newGroup a |> DesktopDraft.moveToGroup b 0 None
+            apply loose joined
+            let group = (groupOf a).Value
+            program.updateAppWindows()
+            program.updateChangedWindows(Array.ofList all)
+            check (set (nativeWindows (group :?> GroupInfo))=set [a;b] && (groupOf c).IsNone &&
+                   all |> List.forall (fixtureFilter.isTabbableWindow >> not))
+                "Discovery removed editor tabs or enabled an excluded sibling"
+            program.rememberGroups()
+            check (runtimeSettings.rememberedGroups |> List.forall(fun entry ->
+                entry.members |> List.forall(fun m -> m.title<>first.Text && m.title<>second.Text)))
+                "Temporary tabs entered the remembered group list"
+            let grouped = DesktopDraft.ofDesktop [GroupDraft.ofGroup group.hwnd [a;b] Set.empty GroupLayout.Single] [c]
+            apply grouped loose
+            pumpUntil "A temporary tab survived ungrouping" (fun () -> all |> List.forall(fun h -> (groupOf h).IsNone))
+            program.updateAppWindows()
+            check (all |> List.forall(fun h -> (groupOf h).IsNone)) "A detached exception survived discovery"
+            excluded.Clear()
+            templateHandles.Clear()
         // Template launches use production discovery and group STAs, with a controlled launcher.
         // Returning this process lets fixtures exercise matching without starting desktop apps.
         do
@@ -952,10 +988,18 @@ let main() =
         do
             let shown = (program :> IProgram).handMadeGroups() |> List.tryFind(fun (id,_,_) -> id=5151) |> Option.map(fun (_,_,members) -> members) |> Option.defaultValue []
             let openOnes = shown |> List.filter(fun (_,_,hwnd,_) -> hwnd<>IntPtr.Zero)
-            check (openOnes |> List.exists(fun (_,_,hwnd,kept) -> hwnd=reopenedB.Handle && not kept))
+            check (openOnes |> List.exists(fun (_,_,hwnd,status) -> hwnd=reopenedB.Handle && status=GroupRestoreStatus.SharedTitle))
                   (sprintf "An open window of the group whose title is no longer kept is missing or said to come back: %A" shown)
-            check (openOnes |> List.exists(fun (_,_,hwnd,kept) -> hwnd=reopenedA.Handle && kept))
+            check (openOnes |> List.exists(fun (_,_,hwnd,status) -> hwnd=reopenedA.Handle && status=GroupRestoreStatus.Remembered))
                   (sprintf "An open window of the group that is kept is missing or said not to come back: %A" shown)
+            let owner = (groupOf reopenedB.Handle).Value :?> GroupInfo
+            owner.allowTemporaryTab reopenedB.Handle
+            try
+                check (programApi.handMadeGroups() |> List.exists(fun (id,_,members) ->
+                    id=5151 && members |> List.exists(fun (_,_,hwnd,status) ->
+                        hwnd=reopenedB.Handle && status=GroupRestoreStatus.Temporary)))
+                    "A shared title hid the temporary grouping reason"
+            finally owner.clearTemporaryTab reopenedB.Handle
             let firstClosed = shown |> List.tryFindIndex(fun (_,_,hwnd,_) -> hwnd=IntPtr.Zero)
             let lastOpen = shown |> List.tryFindIndexBack(fun (_,_,hwnd,_) -> hwnd<>IntPtr.Zero)
             check (match firstClosed,lastOpen with Some closed,Some opened -> opened<closed | _ -> true)

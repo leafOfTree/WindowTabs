@@ -27,7 +27,7 @@ module GroupEditorApply =
     let private groupOf (groups:GroupInfo list) hwnd = groups |> List.tryFind(fun info -> (info :> IGroup).windows.contains((=) hwnd))
 
     /// Runs the plan; `finished` is called on the main thread once every group has settled.
-    let private apply draggedOut (plan:DesktopPlan) (finished:GroupEditorOutcome -> unit) =
+    let private apply draggedOut (temporary:Set<IntPtr>) (plan:DesktopPlan) (finished:GroupEditorOutcome -> unit) =
         let main = InvokerService.invoker
         let program = Services.program
         let groups = liveGroups()
@@ -89,13 +89,15 @@ module GroupEditorApply =
                         target.addAfterDetaching(source,hwnd,afterAdd=arrived hwnd,draggedOut=draggedOut)
                     | Some _ -> ()
                     | None ->
+                        if temporary.Contains hwnd then target.allowTemporaryTab hwnd
                         moved.Value <- moved.Value+1
                         (target :> IGroup).addWindow(hwnd,false)
                 if waiting.Value=0 then apply()
         settle()
 
-    let run plan finished = apply false plan finished
+    let runWithTemporaryTabs temporary plan finished = apply false temporary plan finished
+    let run plan finished = runWithTemporaryTabs Set.empty plan finished
 
     /// A batch torn off to the desktop must not activate the source's successor on removal.
     let drop (step:GroupPlan) finished =
-        apply step.group.IsNone {groups=[step]; detached=[]; closing=[]; releaseManual=Map.empty} finished
+        apply step.group.IsNone Set.empty {groups=[step]; detached=[]; closing=[]; releaseManual=Map.empty} finished

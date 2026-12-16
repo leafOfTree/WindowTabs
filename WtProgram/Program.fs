@@ -614,7 +614,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
             this.desktop.groups.list |> List.choose(fun group ->
                 match group with
                 | :? GroupInfo as info when not info.isExited && not info.isRetiring ->
-                    Some(info,group.windows.list |> List.filter(fun hwnd -> not(settling.ContainsKey hwnd)) |> List.choose recorded)
+                    Some(info,group.windows.list |> List.filter(fun hwnd -> not(settling.ContainsKey hwnd || info.isTemporaryTab hwnd)) |> List.choose recorded)
                 | _ -> None)
         let learned = this.learnShared (RememberedGroups.shared (seen |> List.collect snd)) || sharedUnsaved
         sharedUnsaved <- false
@@ -632,7 +632,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
         let running =
             live |> List.map(fun (info,_) ->
                 info.group.groupToken,
-                (info :> IGroup).windows.list |> List.map this.appKey |> List.filter(String.IsNullOrEmpty >> not))
+                (info :> IGroup).windows.list |> List.filter(info.isTemporaryTab >> not) |> List.map this.appKey |> List.filter(String.IsNullOrEmpty >> not))
         // A title a window still open has left is not one to come back by: each page a browser
         // showed was kept, and a new tab of it went into the group.
         let next =
@@ -790,10 +790,10 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                 if exists then this.ensureWindowIsSubscribed(window)
                 if exists && this.isTabbableWindow(window) then
                     if not this.isTabMonitoringSuspended then this.ensureWindowIsGrouped(window)
-                elif exists && this.keepsFullScreen(window) then ()
                 else
                     this.desktop.groups.iter(fun group ->
-                        if group.windows.contains((=)hwnd) then group.removeWindow(hwnd))
+                        if group.windows.contains((=)hwnd) && (not exists || not (this.keepExcludedOrFullScreen group window)) then
+                            group.removeWindow(hwnd))
                     if not exists then this.forgetWindow hwnd
             this.destroyEmptyGroups()
         this.exitIfNeeded() )
@@ -930,19 +930,22 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
     /// A grouped window gone full screen, as a remote desktop or a video player does, drops its
     /// frame and caption buttons and no longer looks like an app window. It stays in its group
     /// while it covers its monitor; taken out, its tabs were gone for good.
-    member this.keepsFullScreen(window:Window) =
-        window.isWindow && window.isVisible &&
-        Services.filter.getIsTabbingEnabledForProcess(window.pid.processPath) &&
-        FullScreenWindow.covers window.bounds (Screen.FromHandle(window.hwnd).Bounds) window.isMaximized &&
-        // Gone to another desktop, it leaves its group as any other window does.
-        (TaskbarProxies.ownsWindow window.hwnd || not (WindowCloaking.IsHiddenOnCurrentDesktop window.hwnd))
-
-    member this.staysGrouped(window:Window) = this.isTabbableWindow(window) || this.keepsFullScreen(window)
+    member private this.keepExcludedOrFullScreen (group:IGroup) (window:Window) =
+        let temporary = (group :?> GroupInfo).isTemporaryTab window.hwnd
+        (temporary && this.isAppWindow window) ||
+        (window.isWindow && window.isVisible &&
+         (temporary || Services.filter.getIsTabbingEnabledForProcess(window.pid.processPath)) &&
+         FullScreenWindow.covers window.bounds (Screen.FromHandle(window.hwnd).Bounds) window.isMaximized &&
+         // Gone to another desktop, it leaves its group as any other window does.
+         (TaskbarProxies.ownsWindow window.hwnd || not (WindowCloaking.IsHiddenOnCurrentDesktop window.hwnd)))
 
     member this.removeUntabableWindows() =
         this.desktop.groups.iter <| fun gi ->
             gi.windows.iter <| fun hwnd ->
-                if this.staysGrouped(os.windowFromHwnd(hwnd)).not then gi.removeWindow hwnd
+                let window = os.windowFromHwnd hwnd
+                if this.isTabbableWindow window then
+                    (gi :?> GroupInfo).clearTemporaryTab hwnd
+                elif not (this.keepExcludedOrFullScreen gi window) then gi.removeWindow hwnd
 
     member _.launchGroup(paths:string list) = launches.LaunchGroup paths
 
@@ -1136,7 +1139,11 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
             remembered <- remembered |> List.filter(fun group -> not (released.Contains group.id))
             settingsManager.rememberedGroups <- remembered
             this.pruneGroupIcons()
-        GroupEditorApply.run plan finished
+        let temporary =
+            plan.groups |> List.collect(fun step -> step.joining)
+            |> List.filter(fun hwnd -> Services.filter.isAppWindow hwnd && not (Services.filter.isTabbableWindow hwnd))
+            |> Set.ofList
+        GroupEditorApply.runWithTemporaryTabs temporary plan finished
 
     /// The group editor over the desktop in view: every group there as a folded row, and the
     /// loose windows, centred on the screen of the window in front; each group's layout read on
@@ -1170,7 +1177,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                 let hwnd = window.hwnd
                 if not(grouped.Contains hwnd) && not(TaskbarProxies.contains hwnd) && window.isAltTabWindow &&
                    onDesktop hwnd && title hwnd<>"Microsoft Text Input Application" && window.className<>"Windows.UI.Core.CoreWindow" &&
-                   Services.filter.isTabbableWindow hwnd then Some hwnd else None)
+                   Services.filter.isAppWindow hwnd then Some hwnd else None)
             if groups.IsEmpty && loose.IsEmpty then Notice.remind (tr Strings.GroupEditor.title) (tr Strings.GroupEditor.noGroup)
             else
                 let activeOf (info:GroupInfo) = (info :> IGroup).windows.list |> List.minBy(fun each -> zorder.TryFind each |> Option.defaultValue Int32.MaxValue)
@@ -1219,7 +1226,9 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                         let draft = {DesktopDraft.ofDesktop drafts loose with manual=manual}
                         // Every row folded, the overview first; the popup opens on the screen of the window in front.
                         let front = if hwnd=IntPtr.Zero then None else Some(os.windowFromHwnd(hwnd).visibleBounds)
-                        let editor = GroupEditorForm(draft,rows |> List.map fst,windows,None,?front=front,appKey=this.appKey,previews=(Services.settings.getValue "groupEditorPreviews" :?> bool))
+                        let temporary = windows |> List.choose(fun w ->
+                            if Services.filter.getIsTabbingEnabledForProcess(this.appKey w.hwnd) then None else Some w.hwnd) |> set
+                        let editor = GroupEditorForm(draft,rows |> List.map fst,windows,None,?front=front,appKey=this.appKey,temporary=temporary,previews=(Services.settings.getValue "groupEditorPreviews" :?> bool))
                         editor.PreviewChanged.Add(fun value -> Services.settings.setValue("groupEditorPreviews",box value))
                         let previewSubscription = Services.settings.notifyValue "groupEditorPreviews" (fun value -> editor.SetPreviews(unbox value))
                         editor.Ended.Add(fun () -> previewSubscription.Dispose())
@@ -1989,16 +1998,23 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
             let appOf (paths:Map<string,string>) (m:RememberedMember) = paths.TryFind m.app |> Option.defaultValue m.app
             // Kept by its program and title: not a title shared with another window, such as
             // Home in Explorer, which could not tell it apart after a restart.
-            let kept hwnd = this.rememberedMember hwnd |> Option.exists(fun m -> not (List.contains m sharedTitles))
+            let status hwnd memberInfo =
+                if this.desktop.groups.any(fun group -> (group :?> GroupInfo).isTemporaryTab hwnd) then GroupRestoreStatus.Temporary
+                else
+                    match memberInfo with
+                    | Some m when List.contains m sharedTitles -> GroupRestoreStatus.SharedTitle
+                    | Some _ -> GroupRestoreStatus.Remembered
+                    | None -> GroupRestoreStatus.Unidentified
             // The group as it is: its open windows in the strip's order, every one of them, kept
             // or not; then the closed ones it waits for.
             let members (token:int) (saved:RememberedMember list) (paths:Map<string,string>) =
                 let live = this.liveGroupWithToken token |> Option.map(fun info -> (info :> IGroup).windows.list) |> Option.defaultValue []
                 let liveMembers = live |> List.choose this.rememberedMember |> Set.ofList
                 (live |> List.map(fun hwnd ->
-                    let app = match this.rememberedMember hwnd with Some m -> appOf paths m | None -> this.appKey hwnd
-                    app,os.windowFromHwnd(hwnd).text,hwnd,kept hwnd))
-                @ (saved |> List.filter(fun m -> not (liveMembers.Contains m)) |> List.map(fun m -> appOf paths m,m.title,hwndOf m,true))
+                    let memberInfo = this.rememberedMember hwnd
+                    let app = match memberInfo with Some m -> appOf paths m | None -> this.appKey hwnd
+                    app,os.windowFromHwnd(hwnd).text,hwnd,status hwnd memberInfo))
+                @ (saved |> List.filter(fun m -> not (liveMembers.Contains m)) |> List.map(fun m -> appOf paths m,m.title,hwndOf m,GroupRestoreStatus.Remembered))
             // The colour chosen this run, before the record catches up, else the record's.
             let colorOf (token:int) (saved:string) =
                 this.liveGroupWithToken token |> Option.bind(fun info -> info.groupColor) |> Option.defaultValue saved
@@ -2142,7 +2158,10 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
             | _ -> []
         member x.detachTab hwnd =
             this.desktop.groups.tryFind(fun group -> group.windows.contains((=)hwnd)) |> Option.iter(fun group ->
-                if group.windows.count>1 then
+                if (group :?> GroupInfo).isTemporaryTab hwnd then
+                    group.removeWindow hwnd
+                    refreshQueue.RequestAll()
+                elif group.windows.count>1 then
                     isDroppedAndAwaitingGrouping.map(fun s -> s.add hwnd)
                     group.removeWindow hwnd
                     refreshQueue.RequestAll())

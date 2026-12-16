@@ -193,6 +193,9 @@ type AutoGroupingState =
 
 type TabMenuState = { newTabKey:int; splitNextKey:int; renameTabKey:int; closeTabKey:int; tabsEnabled:bool; autoGroup:AutoGroupingState }
 
+[<RequireQualifiedAccess>]
+type GroupRestoreStatus = Remembered | SharedTitle | Temporary | Unidentified
+
 type IProgram =
     abstract member version : string
     abstract member isFirstRun : bool
@@ -223,10 +226,9 @@ type IProgram =
     /// path last seen running, else the executable name), titles and, for a window that is open,
     /// its handle (zero when closed).
     /// Each group made by hand: its open windows as the strip has them, then the closed ones
-    /// it keeps to take back, as (app, title, window or zero when closed, whether it comes back
-    /// after a restart).
+    /// it keeps to take back, as (app, title, window or zero when closed, restore status).
     /// With each group, the colour its tabs take, as `Theme.formatTabColor` writes it, or empty.
-    abstract member handMadeGroups : unit -> (int * string * (string * string * IntPtr * bool) list) list
+    abstract member handMadeGroups : unit -> (int * string * (string * string * IntPtr * GroupRestoreStatus) list) list
     /// Forgets a group made by hand and takes its open windows apart, to be grouped as rules say.
     abstract member ungroupHandMade : int -> unit
     /// The picture chosen for the taskbar button of the group a window is in, if any.

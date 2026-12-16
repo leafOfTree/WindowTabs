@@ -50,6 +50,11 @@ module GroupSnapshot =
 type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher, ?taskbarPlugin:unit -> IPlugin) as this =
     let Cell = CellScope(true, true)
     let windowsCell = Cell.create(List2())
+    // Main STA only. An editor exception belongs to this membership, never to the app.
+    let temporaryTabs = Collections.Generic.HashSet<IntPtr>()
+    let forgetMember hwnd =
+        temporaryTabs.Remove hwnd |> ignore
+        windowsCell.map(fun windows -> windows.where((<>) hwnd))
     let stagedAdds = Collections.Generic.Dictionary<IntPtr,obj>()
     let pendingAdds = Collections.Generic.Dictionary<IntPtr,obj>()
     let isPendingAdd hwnd = pendingAdds.ContainsKey hwnd || stagedAdds.ContainsKey hwnd
@@ -64,7 +69,7 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
         match pendingAdds.TryGetValue hwnd with
         | true, current when obj.ReferenceEquals(current, token) ->
             pendingAdds.Remove hwnd |> ignore
-            if dropOnMiss then windowsCell.map(fun windows -> windows.where((<>) hwnd))
+            if dropOnMiss then forgetMember hwnd
             flushLayout()
         | _ -> ()
     let mutable _isExited = 0
@@ -96,8 +101,7 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
 
         _group.removed.Add <| fun hwnd ->
             desktopDispatcher.Post <| fun() ->
-                if not (isPendingAdd hwnd) then
-                    windowsCell.map <| fun l -> l.where((<>) hwnd)
+                if not (isPendingAdd hwnd) then forgetMember hwnd
 
     // Foreground events can outlive the last tab during a workspace transfer.
     let traceTop() = (_group.zorder.value.tryHead |> Option.defaultValue IntPtr.Zero).ToInt64()
@@ -203,6 +207,9 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
     member this.group = _group
     member this.hwnd = this.group.hwnd
     member private this.windows = windowsCell.value
+    member _.isTemporaryTab hwnd = temporaryTabs.Contains hwnd
+    member _.allowTemporaryTab hwnd = temporaryTabs.Add hwnd |> ignore
+    member _.clearTemporaryTab hwnd = temporaryTabs.Remove hwnd |> ignore
     member private this.addWindow(hwnd, withDelay) =  
         WorkspaceUngrouped.clear hwnd
         //add it to collection up front, can't wait for async notification of add through added event
@@ -221,13 +228,14 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
     member private this.removeWindow hwnd =
         pendingAdds.Remove hwnd |> ignore
         if stagedAdds.Remove hwnd then
-            windowsCell.map(fun windows -> windows.where((<>)hwnd))
+            forgetMember hwnd
         this.invokeGroup <| fun() -> this.group.removeWindow(hwnd)
         flushLayout()
     /// Stage main-thread membership, then attach only after the source STA has finished cleanup.
     /// `afterAdd` runs on the group's thread once the window is a member, or with false once
     /// it is known it will not be: gone meanwhile, or taken back.
     member this.addAfterDetaching(source:GroupInfo, hwnd:IntPtr, ?afterAdd:bool -> unit, ?draggedOut:bool) =
+        if source.isTemporaryTab hwnd && not (defaultArg draggedOut false) then this.allowTemporaryTab hwnd
         WorkspaceUngrouped.clear hwnd
         if not(windowsCell.value.contains((=)hwnd)) then windowsCell.map(fun windows -> windows.append hwnd)
         let token = obj()

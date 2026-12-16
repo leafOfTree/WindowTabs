@@ -580,7 +580,7 @@ type AppGroupingRulesView() as this =
                 let swatch = Theme.parseTabColor color |> Option.map(Theme.tabColor false)
                 let row = TreeListItem("",Tag=HandMadeNode id,Glyph=(if swatch.IsSome then NoGlyph else TabsGlyph),Swatch=swatch,IconTip=tr Strings.AppRules.handMadeGroups,
                                        Checks=[|None;None|],Actions=Some [NoGlyph;UngroupGlyph],AlwaysShowActions=true,ChipColumns=3)
-                row.Chips <- members |> List.map(fun (app,title,hwnd,kept) ->
+                row.Chips <- members |> List.map(fun (app,title,hwnd,status) ->
                     // An open window's own icon; a closed one's app icon in grey, as another of its
                     // windows shows it, else from where the app last ran or the settings know it to
                     // be, else a grey window.
@@ -607,7 +607,13 @@ type AppGroupingRulesView() as this =
                                 with _ -> None
                             Some(found |> Option.defaultWith(fun () -> ApplicationNames.glyphIcon WindowGlyph) |> ApplicationNames.grey)
                     // A closed window greyed; an open one it cannot take back after a restart says so.
-                    { Faded=(hwnd=IntPtr.Zero); Note=(if hwnd<>IntPtr.Zero && not kept then tr Strings.AppRules.notKept else "")
+                    let note =
+                        match status with
+                        | GroupRestoreStatus.Temporary -> tr Strings.AppRules.temporaryGroup
+                        | GroupRestoreStatus.SharedTitle -> tr Strings.AppRules.notKept
+                        | GroupRestoreStatus.Unidentified -> tr Strings.AppRules.unidentifiedWindow
+                        | GroupRestoreStatus.Remembered -> ""
+                    { Faded=(hwnd=IntPtr.Zero); Note=note
                       Text=(if String.IsNullOrWhiteSpace title then key else title); Icon=Option.toObj icon; Removable=false })
                 dragged.Roots.Add(row))
             tree.Rebuild()

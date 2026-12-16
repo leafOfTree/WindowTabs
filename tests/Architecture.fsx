@@ -1543,6 +1543,15 @@ let main() =
           (sprintf "A mistyped option said: %s" mistyped)
     check ((CommandLine.invalid "--command").Contains (tr (Strings.CommandLine.needsValue "--command"))) "An option missing its value was not said to need one"
     check (not ((CommandLine.invalid "--zzzzzz").Contains (tr (Strings.CommandLine.didYouMean "--commands")))) "An option far from any was given a guess"
+    let distinctTranslations (first:LocalizedText) (second:LocalizedText) =
+        for a,b in List.zip (Localization.all first) (Localization.all second) do
+            check (a<>b) (sprintf "Identical translation '%s' for %s and %s" a first.en second.en)
+    for tip in [Strings.GroupEditor.temporaryTab; Strings.AppRules.temporaryGroup; Strings.AppRules.unidentifiedWindow] do
+        for translation in Localization.all tip |> List.tail do
+            check (not (String.IsNullOrWhiteSpace translation) && translation<>tip.en)
+                  (sprintf "Missing translation for the temporary group hint '%s'" tip.en)
+    distinctTranslations Strings.AppRules.temporaryGroup Strings.AppRules.unidentifiedWindow
+    distinctTranslations Strings.AppRules.notKept Strings.AppRules.unidentifiedWindow
     for filter in Localization.all Strings.MouseGestures.executableFiles do
         match filter.Split('|') with
         | [|programs;"*.exe;*.bat;*.cmd;*.lnk";files;"*.*"|] when programs<>"" && files<>"" -> ()

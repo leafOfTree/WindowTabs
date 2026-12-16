@@ -697,6 +697,12 @@ seconds have passed since completion. This uses event timestamps without a timer
 
 ## Settings and diagnostics
 
+The group editor lists eligible windows even when app rules disable tabs.
+Saving a move into a group gives just that window a temporary exception on
+the destination group. It follows transfers and taskbar rebuilds. Detaching,
+closing or restarting clears it. Discovery still applies app rules to new
+windows, and temporary members are omitted from remembered groups.
+
 The group editor's `groupEditorPreviews` preference is shared with the command
 palette through `SettingsCatalog`. Adjacent preview groups that fit within half
 the available width share a line without reordering groups. Larger groups use the
