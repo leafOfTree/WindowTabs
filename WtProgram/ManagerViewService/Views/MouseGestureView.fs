@@ -315,6 +315,26 @@ module GestureUi =
     let smallFont() = SettingsUi.font (SettingsUi.smallFamily()) 9.0f FontStyle.Regular
     let monoFont() = SettingsUi.font "Consolas" 9.5f FontStyle.Regular
 
+    let messageFlags = TextFormatFlags.WordBreak ||| TextFormatFlags.NoPrefix
+    let messageHeight width (message:string) =
+        TextRenderer.MeasureText(message,smallFont(),Size(max 1 width,Int32.MaxValue),messageFlags).Height
+
+    /// Keep both the link and the dismiss button usable when the translation needs a second line.
+    let presetLayout (bounds:Rectangle) (preset:LocalizedText) =
+        let m = Dpi.scale
+        let message = tr (Strings.MouseGestures.presetFilled preset)
+        let linkWidth = measure (tr Strings.MouseGestures.startEmpty) (smallFont()) + m 4
+        let left = bounds.Left+m 10
+        let width = max 1 (bounds.Width-m 40)
+        let inlineText = message+"  ·  "
+        let inlineWidth = measure inlineText (smallFont())
+        if inlineWidth+linkWidth<=width then
+            let box = Rectangle(left,bounds.Top,inlineWidth,m 30)
+            inlineText,box,Rectangle(box.Right,box.Top,linkWidth,box.Height)
+        else
+            let box = Rectangle(left,bounds.Top+m 5,width,messageHeight width message)
+            message,box,Rectangle(left,box.Bottom,linkWidth,m 24)
+
 /// Child editors handle captured keys before Escape reaches the dialog.
 type GestureDialogForm() =
     inherit Form()
@@ -1680,10 +1700,36 @@ type MouseGestureEditor() as this =
     let mutable overrideMarks : Rectangle array = [||]
     let screenRows = ResizeArray<ScreenGestureRow>()
     let rowsShown() = max 1 ((bindings()).Length + (if scope.IsNone then screenRows.Count else 0))
-    let tableActionTop() = rowsTop()+rowsShown()*rowHeight()+m 8
-    let buttonsTop() = tableActionTop()+(if scope.IsNone && not (isOn None) then m 24 else 0)
-    let noticeRect() = Rectangle(tableLeft(),buttonsTop()+addGesture.Height+m 8,this.Width-tableLeft(),m 30)
-    let blankRect = ref Rectangle.Empty
+    let mutable tableMessage : (string * Rectangle) option = None
+    let mutable presetNotice : (Rectangle * string * Rectangle * Rectangle) option = None
+    /// Measure once per layout, not on every frame of a gesture replay.
+    let layoutActions empty =
+        let left = tableLeft()
+        let width = max 1 (this.Width-left-m 16)
+        let enabled = isOn scope
+        let top = if empty then rowsTop() else rowsTop()+rowsShown()*rowHeight()+m 8
+        tableMessage <-
+            if enabled && not empty then None else
+            let text =
+                if empty then GestureUi.emptyMessage scope.IsSome enabled (not (MouseGestures.everywhereInUse (table())).IsEmpty)
+                elif scope.IsNone then Strings.MouseGestures.everywhereOff
+                else Strings.MouseGestures.offIn (GestureUi.scopeName scope)
+                |> tr
+            let height = max (if empty then rowHeight() else m 24) (GestureUi.messageHeight width text+m 6)
+            Some(text,Rectangle(left+m 8,top,width,height))
+        let buttonTop = match tableMessage with Some(_,bounds) -> bounds.Bottom+m 8 | None -> top
+        addGesture.Location <- Point(this.Width-addGesture.Width,buttonTop)
+        presetNotice <-
+            match scope with
+            | Some path when notices.ContainsKey path ->
+                let area = Rectangle(left,addGesture.Bottom+m 8,this.Width-left,0)
+                let text,box,link = GestureUi.presetLayout area notices.[path]
+                Some(Rectangle(area.X,area.Y,area.Width,link.Bottom-area.Y),text,box,link)
+            | _ -> None
+        dismissNotice.Visible <- presetNotice.IsSome
+        presetNotice |> Option.iter(fun (notice,_,_,_) ->
+            let side = m 22
+            dismissNotice.Bounds <- Rectangle(notice.Right-side-m 4,notice.Top+(notice.Height-side)/2,side,side))
     /// Where the Action and Does columns start in a row: close together while the widest row needs
     /// the room, spread out by the width it leaves over, so the rows do not crowd to the left.
     /// Measured over every app's rows, so the columns stay put when another app is picked, and
@@ -1718,7 +1764,7 @@ type MouseGestureEditor() as this =
         m 62+extra+min (m 50) (spare/3),details+min (m 120) (spare*2/3)
     let contentBottom() =
         let list = (itemRect (List.length (entries()))).Top+m 8+addApp.Height
-        let rows = buttonsTop()+addGesture.Height+(match scope with Some path when notices.ContainsKey path -> m 40 | _ -> 0)
+        let rows = match presetNotice with Some(bounds,_,_,_) -> bounds.Bottom | None -> addGesture.Bottom
         max list rows
     /// The height the page has room for, so the footer sits at the bottom of a page taller than the
     /// table; on a shorter one it follows the table and the page scrolls.
@@ -1778,11 +1824,7 @@ type MouseGestureEditor() as this =
         resetApp.Visible <- scope.IsSome
         reset.Location <- Point(this.Width-reset.Width-m 2,(rowsTop()-reset.Height)/2)
         reset.Offered <- (current |> List.sortBy(fun b -> b.gesture))<>(defaults() |> List.sortBy(fun b -> b.gesture))
-        addGesture.Location <- Point(this.Width-addGesture.Width,buttonsTop())
-        dismissNotice.Visible <- scope |> Option.exists notices.ContainsKey
-        let notice = noticeRect()
-        let side = m 22
-        dismissNotice.Bounds <- Rectangle(notice.Right-side-m 4,notice.Top+(notice.Height-side)/2,side,side)
+        layoutActions (current.IsEmpty && (scope.IsSome || screenRows.Count=0))
         let footer = footerTop()
         let body = SettingsUi.bodyFont()
         let hintCaptionWidth = GestureUi.measure (tr Strings.Settings.gestureHint.caption) body
@@ -1970,12 +2012,6 @@ type MouseGestureEditor() as this =
         let off = not (isOn scope)
         let now = clock.Elapsed.TotalMilliseconds
         let empty = current.IsEmpty && (scope.IsSome || screenRows.Count=0)
-        if empty then
-            let row = rowRect 0
-            let message = GestureUi.emptyMessage scope.IsSome (not off) (not (MouseGestures.everywhereInUse (table())).IsEmpty)
-            TextRenderer.DrawText(g,tr message,small,Rectangle(row.X+m 8,row.Y,row.Width-m 16,row.Height),p.muted,
-                                  TextFormatFlags.WordBreak ||| TextFormatFlags.VerticalCenter ||| TextFormatFlags.NoPrefix)
-            g.DrawLine(rule,row.X,row.Bottom-1,row.Right,row.Bottom-1)
         current |> List.iteri(fun index binding ->
             let row = bindingRect index
             let focused = bindingList.Focused && index=selectedRow
@@ -2024,24 +2060,16 @@ type MouseGestureEditor() as this =
         if bindingList.Focused && not current.IsEmpty then
             let bounds = Rectangle.Inflate(bindingRect selectedRow,-1,-1)
             ControlPaint.DrawFocusRectangle(g,bounds,p.text,background)
-        let actionTop = tableActionTop()
-        if off && not empty then
-            let bounds = if scope.IsNone then Rectangle(left+m 8,actionTop,max 0 (this.Width-left-m 16),buttonsTop()-actionTop)
-                         else Rectangle(left+m 8,actionTop,max 0 (addGesture.Left-left-m 16),addGesture.Height)
-            GestureUi.text g (tr (match scope with None -> Strings.MouseGestures.everywhereOff | Some _ -> Strings.MouseGestures.offIn (GestureUi.scopeName scope))) small bounds p.muted
-        blankRect.Value <- Rectangle.Empty
-        match scope with
-        | Some path when notices.ContainsKey path ->
-            let bounds = noticeRect()
+        tableMessage |> Option.iter(fun (message,bounds) ->
+            TextRenderer.DrawText(g,message,small,bounds,p.muted,GestureUi.messageFlags ||| TextFormatFlags.VerticalCenter)
+            if empty then g.DrawLine(rule,left,bounds.Bottom-1,this.Width,bounds.Bottom-1))
+        match presetNotice with
+        | Some(bounds,said,box,linkBounds) ->
             GestureUi.pill g bounds (Color.FromArgb(36,accent))
-            let said = tr (Strings.MouseGestures.presetFilled notices.[path])+"  ·  "
-            let saidWidth = GestureUi.measure said small
-            GestureUi.text g said small (Rectangle(bounds.X+m 10,bounds.Y,saidWidth+m 4,bounds.Height)) (GestureUi.accentText p)
+            TextRenderer.DrawText(g,said,small,box,GestureUi.accentText p,GestureUi.messageFlags ||| TextFormatFlags.VerticalCenter)
             let link = tr Strings.MouseGestures.startEmpty
             let linkFont = SettingsUi.font (SettingsUi.smallFamily()) 9.0f (if hoverPart="blank" then FontStyle.Underline else FontStyle.Regular)
-            let linkBounds = Rectangle(bounds.X+m 10+saidWidth,bounds.Y,GestureUi.measure link linkFont+m 4,bounds.Height)
             GestureUi.text g link linkFont linkBounds (GestureUi.accentText p)
-            blankRect.Value <- linkBounds
         | _ -> ()
         let footer = footerTop()
         g.DrawLine(rule,0,footer,this.Width,footer)
@@ -2093,7 +2121,7 @@ type MouseGestureEditor() as this =
                     elif scope.IsSome && index<overrideMarks.Length && not overrideMarks.[index].IsEmpty && Rectangle.Inflate(overrideMarks.[index],m 4,m 4).Contains(point) && (MouseGestures.overrides (table()) (bindings()).[index]).IsSome then "override"
                     else "row"
                 -1,index,part
-            | None -> -1,-1,(if (scope |> Option.exists notices.ContainsKey) && blankRect.Value.Contains(point) then "blank" else "")
+            | None -> -1,-1,(if presetNotice |> Option.exists(fun (_,_,_,link) -> link.Contains(point)) then "blank" else "")
     override this.OnMouseMove(e) =
         base.OnMouseMove(e)
         let item,row,part = if active then this.hit e.Location else -1,-1,""

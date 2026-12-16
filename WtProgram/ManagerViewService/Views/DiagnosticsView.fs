@@ -116,11 +116,36 @@ type ResourceOverview() as this =
          DesktopHooks,Strings.Diagnostics.desktopHooks,Strings.Diagnostics.desktopHooksMeaning
          Groups,Strings.Diagnostics.groups,Strings.Diagnostics.groupsMeaning
          Tabs,Strings.Diagnostics.tabs,Strings.Diagnostics.tabsMeaning]
-    let partCount = 7
+    let memoryLabels =
+        [Strings.Diagnostics.dotNetObjects,Strings.Diagnostics.dotNetObjectsMeaning
+         Strings.Diagnostics.heapFree,Strings.Diagnostics.heapFreeMeaning
+         Strings.Diagnostics.tabPictures,Strings.Diagnostics.tabPicturesMeaning
+         Strings.Diagnostics.compiledCode,Strings.Diagnostics.compiledCodeMeaning
+         Strings.Diagnostics.libraryData,Strings.Diagnostics.libraryDataMeaning
+         Strings.Diagnostics.threadStacks,Strings.Diagnostics.threadStacksMeaning
+         Strings.Diagnostics.otherMemory,Strings.Diagnostics.otherMemoryMeaning]
     // Logical pixels, scaled where they are used.
-    let rowHeight,headerHeight,barHeight,columnGap,columnWidth = 26,52,8,48,300
-    let twoColumns width = width >= Dpi.scale(2*columnWidth+columnGap)
-    let memoryHeight = headerHeight+barHeight+10+partCount*rowHeight
+    let rowHeight,headerHeight,barHeight,columnGap = 26,52,8,48
+    let labelLeft,percentWidth,valueWidth = 22,52,90
+    /// Leave room for the longest translated label beside the figures. A language change
+    /// rebuilds the page and moving to another DPI changes the font.
+    let mutable measuredFont : Font = null
+    let mutable minimumWidth = 0
+    let twoColumnWidth() =
+        let font = SettingsUi.rowFont()
+        if not (obj.ReferenceEquals(measuredFont,font)) then
+            let measure caption =
+                TextRenderer.MeasureText(tr caption,font,Size(Int32.MaxValue,Int32.MaxValue),
+                                         TextFormatFlags.NoPrefix ||| TextFormatFlags.SingleLine).Width
+            let memory = memoryLabels |> List.map (fst >> measure) |> List.max
+            let other = figures |> List.map(fun (_,caption,_) -> measure caption) |> List.max
+            let reserved = Dpi.scale labelLeft+Dpi.scale percentWidth+Dpi.scale valueWidth
+            let column = max (Dpi.scale 300) (max (memory+reserved) (other+Dpi.scale 100))
+            minimumWidth <- 2*column+Dpi.scale columnGap
+            measuredFont <- font
+        minimumWidth
+    let twoColumns width = width >= twoColumnWidth()
+    let memoryHeight = headerHeight+barHeight+10+memoryLabels.Length*rowHeight
     /// Room for what an item is: two lines where the page is narrow, so the longest still fits.
     let footHeight width = if twoColumns width then rowHeight else 2*rowHeight
     /// Room round the content, so a pointed-at item's shading has some on every side.
@@ -150,14 +175,8 @@ type ResourceOverview() as this =
         let heap = max s.memory.heapMB s.managedMB
         let free = max 0.0f (heap-s.managedMB)
         let measured = heap+s.memory.codeMB+s.memory.libraryDataMB+s.memory.stacksMB
-        [Strings.Diagnostics.dotNetObjects,Strings.Diagnostics.dotNetObjectsMeaning,objects
-         // Next to the objects it trades places with as they are made and collected.
-         Strings.Diagnostics.heapFree,Strings.Diagnostics.heapFreeMeaning,free
-         Strings.Diagnostics.tabPictures,Strings.Diagnostics.tabPicturesMeaning,pictures
-         Strings.Diagnostics.compiledCode,Strings.Diagnostics.compiledCodeMeaning,s.memory.codeMB
-         Strings.Diagnostics.libraryData,Strings.Diagnostics.libraryDataMeaning,s.memory.libraryDataMB
-         Strings.Diagnostics.threadStacks,Strings.Diagnostics.threadStacksMeaning,s.memory.stacksMB
-         Strings.Diagnostics.otherMemory,Strings.Diagnostics.otherMemoryMeaning,max 0.0f (s.privateMB-measured)]
+        let sizes = [objects;free;pictures;s.memory.codeMB;s.memory.libraryDataMB;s.memory.stacksMB;max 0.0f (s.privateMB-measured)]
+        List.map2 (fun (caption,meaning) size -> caption,meaning,size) memoryLabels sizes
     /// Where each item was drawn last, with what it is, for the pointer.
     let mutable regions : (Rectangle * LocalizedText) list = []
     let mutable hovered : int option = None
@@ -218,7 +237,7 @@ type ResourceOverview() as this =
         if this.Height<>height then this.Height <- height
     override this.GetPreferredSize(proposed) = Size(proposed.Width,heightFor proposed.Width)
     /// The narrowest the foot is while it has one line for what an item is, for a test.
-    member _.OneLineFootWidth = Dpi.scale(2*columnWidth+columnGap)
+    member _.OneLineFootWidth = twoColumnWidth()
     override this.OnMouseMove(e) =
         base.OnMouseMove(e)
         let over = regions |> List.tryFindIndex(fun (bounds,_) -> bounds.Contains(e.Location))
@@ -291,7 +310,7 @@ type ResourceOverview() as this =
                     x <- x+w)
                 g.Clip <- clip
             let swatch = float32(Dpi.scale 10)
-            let percentWidth,valueWidth = Dpi.scale 52,Dpi.scale 90
+            let labelLeft,percentWidth,valueWidth = Dpi.scale labelLeft,Dpi.scale percentWidth,Dpi.scale valueWidth
             List.zip memory palette |> List.iteri(fun index ((caption,meaning,mb),color) ->
                 let top = Dpi.scale(headerHeight+barHeight+10)+index*Dpi.scale rowHeight
                 let row = Rectangle(0,top,memoryWidth,Dpi.scale rowHeight)
@@ -299,7 +318,6 @@ type ResourceOverview() as this =
                 use brush = new SolidBrush(color)
                 use chip = SettingsShapes.rounded (RectangleF(0.0f,float32 top+(float32 row.Height-swatch)/2.0f,swatch,swatch)) (float32(Dpi.scale 2))
                 g.FillPath(brush,chip)
-                let labelLeft = int swatch+Dpi.scale 12
                 text (tr caption) rowFont p.text (Rectangle(labelLeft,top,memoryWidth-labelLeft-percentWidth-valueWidth,row.Height)) false
                 text (sprintf "%.1f MB" mb) rowFont p.description (Rectangle(memoryWidth-percentWidth-valueWidth,top,valueWidth,row.Height)) true
                 text (sprintf "%.0f%%" (mb/total*100.0f)) rowFont p.text (Rectangle(memoryWidth-percentWidth,top,percentWidth,row.Height)) true)

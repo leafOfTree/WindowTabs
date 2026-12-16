@@ -14,7 +14,7 @@ type TabSearchEntry = {
     names:string list
     /// The process's file name without .exe.
     program:string
-    /// What a search term may match, in lower case: both names and the program.
+    /// Both names and the program, indexed with SearchText.key.
     keywords:string list
     /// Its shortcut, in lower case as "ctrl+alt+t": matched only by a search that starts as a
     /// key does, so "al" for Align tabs does not list every key with Alt.
@@ -50,7 +50,7 @@ module TabSearch =
     /// "md" for "Move down". The indices of the letters it takes in `text`, in order; None when it
     /// is not there. Run together, it must begin at the start of a word, so it does not turn up in
     /// the middle of an unrelated one.
-    let looseMatch (query:string) (text:string) : int list option =
+    let private looseMatch (query:string) (text:string) : int list option =
         let typed = String(query.ToLowerInvariant() |> Seq.filter Char.IsLetterOrDigit |> Array.ofSeq)
         // Punctuation typed, as in a key such as "ctrl+]", is meant as it is: left out, every key
         // with Ctrl matched "ctrl".
@@ -87,10 +87,10 @@ module TabSearch =
     /// the row's hidden words hold, not its name, app or key. Terms are separated by spaces and may
     /// come in any order; case is ignored.
     let private wordRank (query:string) (entry:TabSearchEntry) =
-        let title = entry.title.ToLowerInvariant()
+        let title = SearchText.key entry.title
         let keyed = looksLikeKey query
         let words = if keyed then entry.keywords @ entry.keys else entry.keywords
-        let shown = title :: entry.program.ToLowerInvariant() :: (if keyed then entry.keys |> List.map(fun key -> key.ToLowerInvariant()) else [])
+        let shown = title :: SearchText.key entry.program :: (if keyed then entry.keys |> List.map(fun key -> key.ToLowerInvariant()) else [])
         query.ToLowerInvariant().Split([|' ';'\t'|],StringSplitOptions.RemoveEmptyEntries)
         |> Array.fold (fun total term ->
             total |> Option.bind(fun (sum,position,hidden) ->
@@ -113,13 +113,13 @@ module TabSearch =
         match wordRank query entry with
         | Some found -> Some found
         | None ->
-            match looseMatch query entry.title |> Option.bind List.tryHead with
+            match looseMatch query (SearchText.fold entry.title) |> Option.bind List.tryHead with
             | Some at -> Some(0,at,0)
             | None ->
                 entry.keywords |> List.tryPick(fun keyword -> looseMatch query keyword |> Option.bind List.tryHead)
                 |> Option.map(fun at -> 0,1000+at,1)
 
-    let score query entry = rank query entry |> Option.map(fun (quality,_,_) -> quality)
+    let score query entry = rank (SearchText.fold query) entry |> Option.map(fun (quality,_,_) -> quality)
 
     let matches query entry = (score query entry).IsSome
 
@@ -130,18 +130,19 @@ module TabSearch =
     let private named (query:string) (entry:TabSearchEntry) =
         let typed = String.Join(" ",query.Split([|' ';'\t'|],StringSplitOptions.RemoveEmptyEntries))
         let phrase (text:string) = termMatch (typed.ToLowerInvariant()) (text.ToLowerInvariant()) |> Option.exists(fun (quality,_) -> quality=2)
-        let names = entry.title :: entry.names
+        let names = entry.title :: entry.names |> List.map SearchText.fold
         let terms = typed.ToLowerInvariant().Split([|' '|],StringSplitOptions.RemoveEmptyEntries)
         if typed="" then 3
         elif names |> List.exists(fun name -> name.Equals(typed,StringComparison.CurrentCultureIgnoreCase)) then 0
         elif names |> List.exists(fun name -> name.StartsWith(typed,StringComparison.CurrentCultureIgnoreCase)) then 1
-        elif names |> List.exists phrase || phrase entry.program then 2
+        elif names |> List.exists phrase || phrase (SearchText.fold entry.program) then 2
         elif entry.names.IsEmpty || names |> List.exists(fun name -> terms |> Array.forall(fun term -> (termMatch term (name.ToLowerInvariant())).IsSome)) then 3
         else 4
 
     /// How well an entry matches, best first: its name, match quality, terms its name shows, earlier
     /// positions, a window on the desktop in view, then recency. None when it does not match.
     let order query (entry:TabSearchEntry) =
+        let query = SearchText.fold query
         rank query entry |> Option.map(fun (quality,position,hidden) -> named query entry,-quality,hidden,position,(if entry.desktop="" then 0 else 1),entry.recency)
 
     /// The best match. With nothing typed that is the previous tab, so Enter goes back to it as
@@ -178,7 +179,8 @@ module TabSearch =
 
     /// Where the typed terms appear in a text, as (start,length) runs to highlight. The terms
     /// typed as one phrase light up as one where the text has them so, space and all.
-    let highlights (query:string) (text:string) =
+    let highlights (query:string) (original:string) =
+        let query,text = SearchText.fold query,SearchText.fold original
         let terms = query.Split([|' ';'\t'|],StringSplitOptions.RemoveEmptyEntries) |> List.ofArray
         let phrase = String.Join(" ",terms)
         let found =
@@ -200,16 +202,18 @@ module TabSearch =
             | (lastStart,lastStop)::rest when start<=lastStop -> (lastStart,max lastStop stop)::rest
             | _ -> (start,stop)::runs) []
         |> List.rev
-        |> List.map(fun (start,stop) -> start,stop-start)
+        |> List.map(fun (start,stop) ->
+            let range = start,stop-start
+            if text.Length=original.Length then range else SearchText.originalRange original range)
 
     let switcherResults (entries:TabSearchEntry list) =
-        let rows = entries |> List.map(fun entry -> TaskWindowItem(entry.hwnd,None),{entry with keywords=(TaskWindowDisplay.name entry.hwnd).ToLowerInvariant()::entry.keywords})
+        let rows = entries |> List.map(fun entry -> TaskWindowItem(entry.hwnd,None),{entry with keywords=SearchText.key (TaskWindowDisplay.name entry.hwnd)::entry.keywords})
         fun query -> shown query rows |> List.map(fun (window,entry) ->
             { window=window; title=entry.title; highlights=highlights query entry.title })
 
     let create hwnd title original program =
         { hwnd=hwnd; title=title; names=[]; program=program
-          keywords=[title;original;program] |> List.filter((<>) "") |> List.distinct |> List.map(fun text -> text.ToLowerInvariant())
+          keywords=[title;original;program] |> List.filter((<>) "") |> List.distinct |> List.map SearchText.key
           keys=[]; group=0; recency=0; desktop="" }
 
     /// Where a window on another virtual desktop is: the name the user gave that desktop, or its
@@ -442,7 +446,7 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
         | None,[],None -> tr Strings.TabSearch.noMatches
     let input = new TextBox(Font=SettingsUi.defaultBodyFont(),BorderStyle=BorderStyle.None,Tag="search-input",
                             BackColor=palette.surface,ForeColor=palette.text,
-                            AccessibleName=windowPrompt)
+                            AccessibleName=currentPrompt())
     // No outline: a line under it parts the box from the rows, as a launcher's search does.
     let searchBox = new SettingsSearchBox(input,Dock=DockStyle.Top,Height=boxHeight,Underlined=true)
     /// Room between that line and the first row's highlight.
@@ -738,8 +742,11 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
         f
     let entryOf (item:TreeListItem) = scoped() |> Array.pick(fun (row,entry) -> if obj.ReferenceEquals(row,item) then Some entry else None)
     let setPrompt() =
+        let prompt = currentPrompt()
+        input.AccessibleName <- prompt
+        form.AccessibleName <- prompt
         if input.IsHandleCreated then
-            TabSearchNative.SendMessage(input.Handle,TabSearchNative.EM_SETCUEBANNER,IntPtr(1),currentPrompt()) |> ignore
+            TabSearchNative.SendMessage(input.Handle,TabSearchNative.EM_SETCUEBANNER,IntPtr(1),prompt) |> ignore
     /// Lists the rows again for a value that changed, the chosen row kept.
     let mutable keptRow : IntPtr option = None
     let mutable promotedRow : (string * IntPtr) option = None
@@ -977,6 +984,7 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
         match asking with
         | Some(question,error) ->
             askNote.Text <- error |> Option.defaultValue question.hint
+            askBox |> Option.iter(fun (_,text) -> text.AccessibleDescription <- askNote.Text)
             askNote.ForeColor <-
                 if error.IsNone then palette.muted
                 else palette.error
@@ -1060,6 +1068,7 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
                             if key=Keys.Escape then pop()
                             elif key=Keys.Enter then answer())) |> ignore)
                 (color :> SettingsInputFrame),color.TextBox
+        text.AccessibleName <- if String.IsNullOrWhiteSpace caption then question.prompt else caption
         frame.PlaceOn(palette.surface)
         // On the palette's surface, the field's own colour: outlined as the search box is.
         frame.Border <- SettingsSearchBox.Outline()

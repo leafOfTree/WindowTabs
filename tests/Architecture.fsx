@@ -138,6 +138,27 @@ let main() =
     let directory = Path.Combine(__SOURCE_DIRECTORY__,"Debug","architecture-"+Guid.NewGuid().ToString("N"))
     Directory.CreateDirectory(directory) |> ignore
     let path = Path.Combine(directory,"settings.json")
+    let consolePath = Path.Combine(directory,"console.json")
+    let legacyConsolePath = Path.Combine(directory,"console.txt")
+    let consoleLanguage() = CommandLine.savedLanguage(consolePath,legacyConsolePath)
+    check (consoleLanguage()="system") "Console language should follow Windows without settings"
+    File.WriteAllText(legacyConsolePath+".bak","{\"language\":\"fr\"}")
+    check (consoleLanguage()="system") "A lone backup of a legacy file should not change the console language"
+    File.WriteAllText(legacyConsolePath,"invalid-json")
+    check (consoleLanguage()="fr") "Command help ignored a valid legacy backup"
+    File.WriteAllText(legacyConsolePath,"{\"language\":\"ja\"}")
+    check (consoleLanguage()="ja") "Command help ignored a legacy language preference"
+    File.WriteAllText(consolePath+".bak","{\"language\":\"ar\"}")
+    check (consoleLanguage()="ar") "A JSON backup should take precedence over a legacy file"
+    File.WriteAllText(consolePath,"{\"language\":\"zh-Hant\"}")
+    check (consoleLanguage()="zh-Hant") "Command help ignored the language chosen in settings"
+    File.WriteAllText(consolePath,"invalid-json")
+    check (consoleLanguage()="ar" && File.ReadAllText(consolePath)="invalid-json")
+          "Console help must be able to read a backup without repairing the settings file"
+    File.WriteAllText(consolePath,"{\"language\":\"unknown\"}")
+    check (consoleLanguage()="system") "Invalid console language did not follow Windows"
+    File.WriteAllText(consolePath,"{\"language\":123}")
+    check (consoleLanguage()="system") "A non-text language value broke command help"
     let mutable errors = 0
     use store = new SettingsFileStore(path,50,fun _ -> errors <- errors+1)
     for value in 1..100 do store.Schedule(sprintf "{\"value\":%d}" value)
@@ -410,7 +431,14 @@ let main() =
         let named (text:LocalizedText) (en:string) (zh:string) =
             text.en.IndexOf(en,StringComparison.OrdinalIgnoreCase)>=0 && text.zh.Contains zh
         check (Strings.Workspaces.saveCurrent=Strings.Settings.saveWorkspace.caption) "The workspaces page saves a workspace under another name"
-        for menu,command in [Strings.TabMenu.splitSwap,Strings.Commands.splitSwap
+        check (Strings.GroupEditor.ungroup=Strings.AppRules.ungroup) "Ungroup differs between the editor and app rules"
+        check (Strings.GroupEditor.closeBin=Strings.GroupEditor.closeOnSave) "The drop target and the menu disagree about when a window closes"
+        check (Strings.GroupEditor.noGroup.en.Contains "desktop" && Strings.GroupEditor.noGroup.en.Contains "windows")
+              "The empty editor message should cover all windows on the desktop"
+        for menu,command in [Strings.Appearance.swapActiveInactive,Strings.Commands.swapTabColors
+                             Strings.TabMenu.closeOthers,Strings.Commands.closeOtherTabs
+                             Strings.TabMenu.closeAll,Strings.Commands.closeAllTabs
+                             Strings.TabMenu.splitSwap,Strings.Commands.splitSwap
                              Strings.TabMenu.splitEqual,Strings.Commands.splitEqualize
                              Strings.TabMenu.splitMerge,Strings.Commands.splitEnd] do
             check (menu=command.caption) (sprintf "The menu and palette disagree on %s" menu.en)
@@ -1176,6 +1204,17 @@ let main() =
     check (TabSearch.highlights "window on" "Window on the right" = [0,9]) "A phrase typed with a space was not lit up whole"
     check (TabSearch.highlights "on  the" "On the on" = [0,6;7,2]) "A phrase's terms were not also lit up on their own"
     check (TabSearch.highlights "" "Foo" = [] && TabSearch.highlights "zz" "Foo" = []) "Text was highlighted without a match"
+    for query,title in ["SONRAKİ SEKMEYE GEÇ","Sonraki sekmeye geç";"AYARLARIM","Ayarlarım"
+                        "إنهاء العرض المقسم","إنهاء العرض المقسّم";"İsim","I\u0307sim"] do
+        let row = TabSearch.create IntPtr.Zero title "" ""
+        check (TabSearch.order query row |> Option.exists(fun (name,_,_,_,_,_) -> name=0))
+              (sprintf "Searching for %s did not rank %s as an exact match" query title)
+        check (TabSearch.highlights query title=[0,title.Length]) (sprintf "Only part of %s was highlighted" title)
+    let marked = "تَذَكَّر"
+    check (TabSearch.highlights "تذكر" (marked+" لون")=[0,marked.Length]) "The mark was split from its letter"
+    check (TabSearch.highlights "لون" (marked+" لون")=[marked.Length+1,3]) "Marks shifted the next highlight"
+    check (SearchText.fold "किताब กี่ ё é" = "किताब กี่ ё é") "A required letter or vowel mark was removed"
+    check (not (TabSearch.matches "ـ" mail)) "Searching for a mark alone matched every tab"
     // Ctrl+Backspace takes the word before the caret, spaces after it too, or the selection.
     check (TabSearch.deleteWordBefore "move down " 10 0=("move ",5) && TabSearch.deleteWordBefore "move down" 9 0=("move ",5)
            && TabSearch.deleteWordBefore "move down" 4 0=(" down",0) && TabSearch.deleteWordBefore "move" 0 0=("move",0)
@@ -1466,11 +1505,16 @@ let main() =
     // In a box of its own under the line naming it, as on the settings pages, not in the search.
     check (asked.Depth=1 && asked.Query="" && asked.Answered="12" && asked.Message="Enter sets it") "A value asked for was not shown in its box"
     check (asked.AskBox |> Option.exists(fun box -> box :? SettingsTextInput)) "A text was not asked for in the settings pages' text box"
+    let answerField = asked.AskBox.Value.Controls.[0]
+    check (answerField.AccessibleName="Close tab" && answerField.AccessibleDescription=question.hint)
+          "The palette editor did not expose the selected command and its hint"
     asked.Answered <- "no"
     asked.Answer()
     check (not asked.IsClosed && asked.Message="Not that") "A refused value did not say why"
+    check (answerField.AccessibleDescription=asked.Message) "The accessible hint did not change to the validation error"
     asked.Answered <- "ok"
     check (asked.Message="Enter sets it") "Typing again did not put the hint back"
+    check (answerField.AccessibleDescription=question.hint) "The old error was still announced after typing"
     asked.Answer()
     pump 100
     check (typed="ok" && asked.IsClosed) "A value taken did not close the box"
@@ -1480,7 +1524,10 @@ let main() =
     numbered.Query <- "close"
     numbered.Accept()
     check (numbered.AskBox |> Option.exists(fun box -> box :? SettingsNumberInput && (box :?> SettingsNumberInput).Value=30M)) "A number was not asked for in the settings pages' number box"
+    let searchField = numbered.AskBox.Value.FindForm().Controls |> Seq.cast<Control> |> Seq.find(fun c -> c :? SettingsSearchBox)
+    check (searchField.Controls.[0].AccessibleName=question.prompt) "The number prompt was still announced as window search"
     numbered.Back()
+    check (searchField.Controls.[0].AccessibleName=commandsPage.prompt) "Back did not restore the actions search prompt"
     check (numbered.Depth=0 && numbered.AskBox.IsNone && numbered.Query="close") "Esc did not take the number box away"
     check (numbered.Caret=5) "Esc did not put the caret back at the end of the search"
     numbered.Close()
@@ -1542,26 +1589,72 @@ let main() =
     check (mistyped.Contains "--comands" && mistyped.Contains (tr (Strings.CommandLine.didYouMean "--commands")) && not (mistyped.Contains "Examples"))
           (sprintf "A mistyped option said: %s" mistyped)
     check ((CommandLine.invalid "--command").Contains (tr (Strings.CommandLine.needsValue "--command"))) "An option missing its value was not said to need one"
+    for flag in ["--commands";"--list";"--workspaces";"--help";"-h";"/?";"--restart"] do
+        check ((CommandLine.invalid (flag+" extra")).Contains (tr (Strings.CommandLine.noValue flag))) "A flag with an extra argument asked for a value"
+    check ((CommandLine.invalid "--COMMAND").Contains (tr (Strings.CommandLine.didYouMean "--command"))) "An option with the wrong case got no correction"
+    for message in Localization.all (Strings.CommandLine.needsValue "--command") do
+        check (not (message.Contains "--help")) "Missing argument message duplicated the separate help hint"
     check (not ((CommandLine.invalid "--zzzzzz").Contains (tr (Strings.CommandLine.didYouMean "--commands")))) "An option far from any was given a guess"
     let distinctTranslations (first:LocalizedText) (second:LocalizedText) =
         for a,b in List.zip (Localization.all first) (Localization.all second) do
             check (a<>b) (sprintf "Identical translation '%s' for %s and %s" a first.en second.en)
+    distinctTranslations (Strings.CommandLine.needsValue "--option") (Strings.CommandLine.noValue "--option")
+    distinctTranslations Strings.Commands.autoGroupApp.description Strings.Commands.numberShortcutForApp.description
+    distinctTranslations Strings.Commands.moveTabLeft.description Strings.Commands.moveTabRight.description
+    distinctTranslations Strings.TabMenu.closeToRight Strings.TabMenu.closeBelow
     for tip in [Strings.GroupEditor.temporaryTab; Strings.AppRules.temporaryGroup; Strings.AppRules.unidentifiedWindow] do
         for translation in Localization.all tip |> List.tail do
             check (not (String.IsNullOrWhiteSpace translation) && translation<>tip.en)
                   (sprintf "Missing translation for the temporary group hint '%s'" tip.en)
     distinctTranslations Strings.AppRules.temporaryGroup Strings.AppRules.unidentifiedWindow
     distinctTranslations Strings.AppRules.notKept Strings.AppRules.unidentifiedWindow
+    for menu,setting in [Strings.TabMenu.newTab,Strings.Settings.newTab.caption
+                         Strings.TabMenu.splitPickLeft,Strings.Settings.splitPickLeft.caption
+                         Strings.TabMenu.splitPickRight,Strings.Settings.splitPickRight.caption
+                         Strings.TabMenu.splitPickAbove,Strings.Settings.splitPickAbove.caption
+                         Strings.TabMenu.splitPickBelow,Strings.Settings.splitPickBelow.caption] do
+        check (menu=setting) (sprintf "The menu and command palette disagree on %s" menu.en)
+    distinctTranslations Strings.Settings.splitPickLeft.description Strings.Settings.splitPickRight.description
+    distinctTranslations Strings.Settings.splitPickAbove.description Strings.Settings.splitPickBelow.description
+    let shortcutText name =
+        Strings.WindowsShortcuts.groups
+        |> Array.collect snd
+        |> Array.find (fun (_,_,text) -> text.en=name)
+        |> fun (_,_,text) -> text
+    distinctTranslations (shortcutText "Previous character") (shortcutText "Next character")
+    distinctTranslations (shortcutText "Go back") (shortcutText "Go forward")
+    distinctTranslations (shortcutText "Select previous character") (shortcutText "Select next character")
+    let refreshLabels =
+        Strings.WindowsShortcuts.groups |> Array.collect snd
+        |> Array.choose (fun (_,_,text) -> if text.en="Refresh window" then Some text else None)
+    check (refreshLabels.Length=3 && Array.distinct refreshLabels |> Array.length = 1)
+          "F5, Ctrl+F5 and Ctrl+R should share the same translated refresh action"
+    for label in Localization.all (shortcutText "Recall (supported PCs)") do
+        check (label.Trim()<>"Recall") "Recall must mention the supported PC requirement"
+    let directoryHint = Strings.GroupTemplates.packageDirectory
+    check (directoryHint.zh.Contains "输入框留空" && directoryHint.zhHant.Contains "欄位留空" && directoryHint.en.Contains "field blank")
+          "The launch hint must ask users to leave the field blank, not empty a folder"
+    for letter in 'A'..'Z' do
+        for label in Localization.all (shortcutText $"Activate underlined access key {letter}") do
+            check (label.Contains(string letter)) (sprintf "Access key %c missing from %s" letter label)
     for filter in Localization.all Strings.MouseGestures.executableFiles do
         match filter.Split('|') with
         | [|programs;"*.exe;*.bat;*.cmd;*.lnk";files;"*.*"|] when programs<>"" && files<>"" -> ()
         | _ -> failwithf "Translated program filter changed the supported file patterns: %s" filter
     for prompt in Localization.all (Strings.MouseGestures.confirmReplacement "OLD_ACTION" "NEW_ACTION") do
-        check (prompt.Contains("OLD_ACTION") && prompt.Contains("NEW_ACTION")) "A translated prompt dropped an action"
+        let oldIndex = prompt.IndexOf("OLD_ACTION",StringComparison.Ordinal)
+        check (oldIndex>=0 && prompt.IndexOf("NEW_ACTION",StringComparison.Ordinal)>oldIndex)
+              ("A translated prompt dropped or reversed the actions being replaced: "+prompt)
     // Every example the help gives is read as it says, in every language, its commands real ones.
-    for (language,_,_),help in List.zip (Array.toList Localization.languages) (Localization.all Strings.CommandLine.usage) do
+    let blue = Strings.Settings.tabColorNames |> Array.find(fun text -> text.en="Blue")
+    for help,blueName,leftName in List.zip3 (Localization.all Strings.CommandLine.usage) (Localization.all blue) (Localization.all Strings.Common.left) do
         let examples = help.Split('\n') |> Array.filter(fun line -> line.StartsWith "  WindowTabs ")
-        check (examples.Length>=5) (sprintf "The %s help gives too few examples" language)
+        let heading = help.Split('\n').[0]
+        check (examples.Length>=5) (sprintf "%s gives too few examples" heading)
+        for id,label in ["tab-color",blueName; "group-tab-position",leftName] do
+            let quoted = if label.Contains " " then "\""+label+"\"" else label
+            check (Array.contains ("  WindowTabs --command "+id+" "+quoted) examples)
+                  (sprintf "%s should use the palette label %s for %s" heading label id)
         for example in examples do
             // Words, or several in quotes, as a shell splits them.
             let args =
@@ -1572,7 +1665,7 @@ let main() =
             | RunCommand(id,_) -> check (Commands.find id).IsSome (sprintf "The help's example names no command %s" id)
             | _ -> ()
         for option in ["--command";"-c";"--workspace";"-w";"--group";"-g";"--commands";"--workspaces";"--help";"-h"] do
-            check (help.Contains option) (sprintf "The %s help leaves out %s" language option)
+            check (help.Contains option) (sprintf "%s leaves out %s" heading option)
     check (CommandLine.parse [|"--command";"next-tab"|]=RunCommand("next-tab",None)) "A command by id was not read"
     check (CommandLine.parse [|"-c";"tab-color";"Sky";"blue"|]=RunCommand("tab-color",Some "Sky blue")) "A command's choice was not read whole"
     check (CommandLine.parse [|"--workspace";"Dev";"work"|]=RestoreWorkspace "Dev work") "A workspace name with a space was not read whole"

@@ -50,27 +50,26 @@ module GroupTemplates =
     let private changedEvent = Event<string option>()
     let changed = changedEvent.Publish
     let read (root:JObject) =
+        let entry (value:JToken) =
+            match value with
+            | :? JObject as obj -> obj
+            | _ -> invalidOp (tr Strings.GroupTemplates.unreadable)
+        let array (value:JToken) =
+            match value with
+            | :? JArray as values -> values
+            | _ -> invalidOp (tr Strings.GroupTemplates.unreadable)
         match root.["groupTemplates"] with
         | null -> []
         | token when token.Type=JTokenType.Null -> []
-        | :? JObject as data ->
-            if WorkspaceData.number data "version" 0<>1 then invalidOp (tr Strings.Workspaces.unsupportedVersion)
-            match data.["items"] with
-            | :? JArray as templates ->
-                templates |> Seq.map(function
-                    | :? JObject as obj ->
-                        match obj.["items"] with
-                        | :? JArray as items ->
-                            { id=WorkspaceData.text obj "id" ""; name=WorkspaceData.text obj "name" ""
-                              items=items |> Seq.map(function
-                                  | :? JObject as item ->
-                                      { target=WorkspaceData.text item "target" ""; arguments=WorkspaceData.text item "arguments" ""
-                                        directory=WorkspaceData.text item "directory" ""; appId=WorkspaceData.text item "appId" "" }
-                                  | _ -> invalidOp (tr Strings.GroupTemplates.invalid)) |> List.ofSeq }
-                        | _ -> invalidOp (tr Strings.GroupTemplates.invalid)
-                    | _ -> invalidOp (tr Strings.GroupTemplates.invalid)) |> List.ofSeq
-            | _ -> invalidOp (tr Strings.GroupTemplates.invalid)
-        | _ -> invalidOp (tr Strings.GroupTemplates.invalid)
+        | :? JObject as data when WorkspaceData.number data "version" 0=1 ->
+            array data.["items"] |> Seq.map(fun token ->
+                let obj = entry token
+                { id=WorkspaceData.text obj "id" ""; name=WorkspaceData.text obj "name" ""
+                  items=array obj.["items"] |> Seq.map(fun item ->
+                      let item = entry item
+                      { target=WorkspaceData.text item "target" ""; arguments=WorkspaceData.text item "arguments" ""
+                        directory=WorkspaceData.text item "directory" ""; appId=WorkspaceData.text item "appId" "" }) |> List.ofSeq }) |> List.ofSeq
+        | _ -> invalidOp (tr Strings.GroupTemplates.unreadable)
 
     let write (root:JObject) (templates:GroupTemplate list) =
         let array = JArray()

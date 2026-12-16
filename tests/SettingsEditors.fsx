@@ -160,7 +160,8 @@ let main() =
     let found query = SettingsCatalog.all |> List.filter(SettingsCatalog.matches query) |> List.map(fun item -> item.id)
     // Ordered as the settings window lists results: caption matches first.
     let ranked query = found query |> List.sortByDescending(fun id -> SettingsCatalog.searchRank query (SettingsCatalog.find id))
-    assertTrue (found "start" |> List.contains "new-tab") "A description word is not found"
+    for query in ["start";"启动";"啟動";"起動";"실행"] do
+        assertTrue (found query |> List.contains "new-tab") ("Lost a search term for opening another window: "+query)
     assertTrue (found "start" |> List.contains "settings-reset") "Descriptions are not matched inside words (restart)"
     // Keywords name the setting's own subject, not words that fit half the page.
     assertTrue (not (found "switcher" |> List.contains "search-tabs")) "Search tabs is found as an Alt+Tab switcher"
@@ -177,12 +178,24 @@ let main() =
     assertTrue (found "general" = general) "Page names find their settings but not the sidebar language picker"
     assertTrue (general |> List.forall(fun id -> found "ge" |> List.contains id)) "Page names support partial matching"
     assertTrue (SettingsCatalog.matchRanges "ge" "General" = [|0,2|]) "Page-name matches are highlighted"
+    assertTrue (found "WİNDOWS İLE BAŞLAT" |> List.contains "launch-at-sign-in") "Turkish uppercase search missed the startup setting"
+    assertTrue (found "بدء التشغيل تلقائيا" |> List.contains "launch-at-sign-in") "Arabic search required optional marks"
+    assertTrue (SettingsCatalog.matchRanges "مبدل لون" "مبدّل لون" = [|0,5;6,3|]) "Arabic marks shifted the settings highlights"
     assertTrue (found "runAtStartup" = ["launch-at-sign-in"]) "Settings-file keys find their setting"
     assertTrue (found "tray" |> List.contains "launch-at-sign-in") "Description words are not searched"
     assertTrue (SettingsCatalog.searchRank "tray" (SettingsCatalog.find "launch-at-sign-in") = 0) "A description-only match is not ranked last"
     assertTrue (found "边距" |> List.contains "tabIndentNormal") "Chinese captions or descriptions are not searched"
     Localization.setPreference "en"
     try
+        for code,_,_ in Localization.languages do
+            Localization.setPreference code
+            let columns = ProgramView.columns()
+            for column in List.tail columns do
+                let width = TextRenderer.MeasureText(column.Header,SettingsUi.bodyFont()).Width
+                assertTrue (width<=Dpi.scale column.Width-Dpi.scale 8) (code+" clips the heading "+column.Header)
+            assertTrue (List.sumBy (fun (column:TreeListColumn) -> column.Width) columns <= 290)
+                       (code+" leaves too little room for application names")
+        Localization.setPreference "en"
         assertTrue (List.head (ranked "start") = "launch-at-sign-in") "A caption match is not listed first"
         assertTrue (List.head (ranked "TART") = "launch-at-sign-in") "Substrings ignore case and can start inside words"
         let missing = SettingsCatalog.find "workspace-launch-missing"
@@ -677,6 +690,16 @@ let main() =
         let leaderKeys = view.control.Controls.Find("leader-keys",true).[0] :?> SettingsTextInput
         let keysText = leaderKeys.Controls.[0] :?> TextBox
         leaderToggle.Checked <- true
+        if Localization.current()="en" then
+            let original = form.ClientSize
+            form.ClientSize <- Size(Dpi.scale 750,original.Height)
+            Application.DoEvents()
+            for id in ["leader-keys";"pause-in-full-screen"] do
+                let row = view.control.Controls.Find(id,true).[0].Parent :?> SettingsRow
+                let labels = row.GetControlFromPosition(0,0) :?> TableLayoutPanel
+                let note = labels.GetControlFromPosition(0,1)
+                assertTrue (note.Visible && note.Height<note.Font.Height*3/2) (sprintf "%s description wraps: %s" id note.Text)
+            form.ClientSize <- original
         for index,(keys,_) in List.indexed SettingsCatalog.leaderKeyPresets do
             let preset = view.control.Controls.Find(sprintf "leader-keys-preset-%d" index,true).[0] :?> Button
             preset.PerformClick()
@@ -1713,6 +1736,9 @@ otepad.exe"]},
                             && dialog.Hint.Text=tr Strings.AppRules.windowTitleHint)
                            (sprintf "The condition dialog did not open ready for a pattern, or does not say what the field is: %s" dialog.Text)
                 let heading = descendants dialog |> Seq.find(fun control -> control.Name="rule-examples-heading")
+                assertTrue (dialog.Pattern.AccessibleName=tr Strings.AppRules.windowTitle &&
+                            dialog.Pattern.AccessibleDescription=dialog.Hint.Text && dialog.Method.AccessibleName=tr Strings.Workspaces.matchMethod)
+                           "The rule editor did not expose the translated field, hint and match method"
                 assertTrue (heading.Text=tr (if dialog.Examples.IsEmpty then Strings.AppRules.noOpenWindows else Strings.AppRules.openWindowsNow) && heading.Text<>"")
                            "The dialog does not say whose values it lists, or that there are none"
                 dialog.Examples |> List.tryHead |> Option.iter(fun example ->
@@ -1722,7 +1748,9 @@ otepad.exe"]},
                 press dialog.AcceptButton
                 assertTrue (dialog.Visible && dialog.Status.Text=tr Strings.AppRules.requiredTitle && saved().Head.field=AppOnly)
                            "OK with no pattern closed the dialog, saved, or did not ask for one"
+                assertTrue (dialog.Pattern.AccessibleDescription=dialog.Status.Text) "The rule editor still announced the hint instead of the error"
                 dialog.Pattern.Lines <- [|"Anki";"Settings";"Calculator";"Notepad"|]
+                assertTrue (dialog.Pattern.AccessibleDescription=dialog.Hint.Text) "The rule editor kept an outdated error after typing"
                 let bar = descendants dialog |> Seq.pick(fun control -> match control with :? SettingsScrollBar as bar -> Some bar | _ -> None)
                 assertTrue (bar.Visible && dialog.Pattern.ScrollBars=ScrollBars.None) "Overflowing conditions should use the settings scrollbar"
                 key bar Keys.End

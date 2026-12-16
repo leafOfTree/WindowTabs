@@ -81,7 +81,7 @@ type Settings(isStandAlone, ?saveDelay:int) as this =
             with ex ->
                 let errorMessage = tr (Strings.Messages.errorLoadingSettings this.path ex.Message)
                 Alert.showSystem AlertKind.Warning (tr Strings.Messages.settingsError) errorMessage
-                failwith "Error parsing settings json"
+                failwith (tr Strings.Messages.settingsError)
         and set(settingsJson:JObject) = this.settingsString <- Some(settingsJson.ToString())
 
     /// The settings to read from, never to change: `settingsJson` gives a copy for that. Parsed again
@@ -284,7 +284,7 @@ type Settings(isStandAlone, ?saveDelay:int) as this =
                 with ex ->
                     let errorMessage = tr (Strings.Messages.errorLoadingSettings this.path ex.Message)
                     Alert.showSystem AlertKind.Warning (tr Strings.Messages.settingsError) errorMessage
-                    failwith "Error parsing settings json"
+                    failwith (tr Strings.Messages.settingsError)
                     
             cachedSettingsRec.Value
 
