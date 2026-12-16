@@ -737,6 +737,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     let geometryChangedEvent = Event<unit>()
     let tabInfoChangedEvent = Event<IntPtr>()
     let previewReadyEvent = Event<IntPtr>()
+    let placementSettledEvent = Event<unit>()
     /// A window of the group hidden or destroyed, before discovery takes it out of the group.
     let closingEvent = Event<IntPtr>()
     let madeByHandEvent = Event<unit>()
@@ -1018,7 +1019,13 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                     this.checkRestoredOrder(order))
                 if this.isSplit && not(this.windows.items.all isMinimized) then this.applyLayout()
                 if not this.isEmpty then this.setTsParent(this.topWindow)
+                if this.isPlacementIdle then placementSettledEvent.Trigger()
             if reconcilePlacementState && FollowerPlacement.queue.isIdle(placementOwner) then
+                if groupLayout=GroupLayout.Single && not this.isEmpty then
+                    let wanted = zorderCell.value.where(fun hwnd -> this.windows.contains hwnd && WinUserApi.IsWindow hwnd && not(isMinimized hwnd))
+                    let actual : List2<IntPtr> = this.inZorder(wanted)
+                    if wanted.list.Length>1 && actual.tryHead<>wanted.tryHead then
+                        this.os.setZorder(wanted)
                 reconcilePlacementState <- false
                 splitMerging <- false
                 // One window fills the group now: the images that covered the change can go.
@@ -1026,6 +1033,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                 this.withUpdate(fun () -> this.updateIsVisible())
                 this.restoreTabStrip()
                 this.checkNativeZorder()
+                placementSettledEvent.Trigger()
             if splitPending && FollowerPlacement.queue.isIdle(placementOwner) then this.checkSplitSettled()
             if pendingMinimizeStates.Count=0 then minimizeStateTimer.Stop()
 
@@ -3825,6 +3833,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     member this.bounds = boundsExport :> ICellOutput<_>
     member this.previewBoundsChanged = previewBoundsExport.changed
     member this.previewReady = previewReadyEvent.Publish
+    member this.placementSettled = placementSettledEvent.Publish
     member this.isForeground = isForegroundExport :> ICellOutput<_>
     member this.zorder = zorderExport :> ICellOutput<_>
     member this.added = addedEvent.Publish

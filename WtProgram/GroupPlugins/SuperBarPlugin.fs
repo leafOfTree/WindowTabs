@@ -993,13 +993,13 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
                     let owner = WinUserApi.GetWindow(hwnd,GetWindowConstants.GW_OWNER)
                     let movedAway = adoptionAttempts.Contains hwnd && owner<>IntPtr.Zero && TaskbarProxies.contains owner && not(taskbarButton.ownsApplication hwnd)
                     if not movedAway && this.wtGroup.ownsWindow hwnd then
-                        // Not while the group minimizes or restores: Windows restores the windows
-                        // one by one, by their previews' order, and previews moved to an order
-                        // passing by in the meantime swapped tabs behind as the group came back.
+                        // Not while the group minimizes, restores or aligns followers: Windows raises each
+                        // owned window during placement, and moving its preview above the active tab's preview
+                        // makes a later follower placement re-stack the owner group with that tab in front.
                         // Native ownership becomes visible before the call returns. Remember the
                         // attempt first, so a concurrent transfer cannot make a refresh look new.
                         let firstAttempt = adoptionAttempts.Add hwnd
-                        let owned = taskbarButton.adoptWindow(hwnd,not this.wtGroup.isChangingMinimizeState && not(WinUserApi.IsIconic hwnd),allowTakeover=firstAttempt)
+                        let owned = taskbarButton.adoptWindow(hwnd,this.wtGroup.isPlacementIdle && not this.wtGroup.isChangingMinimizeState && not(WinUserApi.IsIconic hwnd),allowTakeover=firstAttempt)
                         // A window that keeps no owner of ours is not taken over: it keeps its own button.
                         if owned then refusedOwner.Remove hwnd |> ignore else refusedOwner.Add hwnd |> ignore
                         if owned && adopted.Add hwnd then
@@ -1235,6 +1235,12 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
     member this.onZorderChanged() =
         this.updateTaskbar(refreshDesktop=true)
 
+    member private this.syncPreviewOrder() =
+        if not disposed && taskbarButton<>null && this.wtGroup.isPlacementIdle && not this.wtGroup.isChangingMinimizeState then
+            for hwnd in this.members.list do
+                if adopted.Contains hwnd && WinUserApi.IsWindow hwnd && not(WinUserApi.IsIconic hwnd) && this.wtGroup.ownsWindow hwnd then
+                    taskbarButton.adoptWindow(hwnd,true,allowTakeover=false) |> ignore
+
     member this.onTabMoved(tab, index) =
         this.updateTaskbar()
 
@@ -1360,6 +1366,7 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
                     taskbarButton.tryTabWindow(TaskBarButton.key hwnd)
                     |> Option.iter(fun window -> window.dwmInvalidateIconicBitmaps()))
             this.wtGroup.zorder.changed.Add this.onZorderChanged
+            this.wtGroup.placementSettled.Add this.syncPreviewOrder
             this.ts.tabMoved.Add this.onTabMoved
             this.wtGroup.exited.Add this.onGroupExited
             placementRetry.Tick.Add(fun _ ->
