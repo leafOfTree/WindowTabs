@@ -14,11 +14,81 @@
         "keywords":  "热键"
     },
     {
+        "id":  "switch-to-tab-1",
+        "category":  "TabCommands",
+        "name":  "切换到第 1 个标签",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-2",
+        "category":  "TabCommands",
+        "name":  "切换到第 2 个标签",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-3",
+        "category":  "TabCommands",
+        "name":  "切换到第 3 个标签",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-4",
+        "category":  "TabCommands",
+        "name":  "切换到第 4 个标签",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-5",
+        "category":  "TabCommands",
+        "name":  "切换到第 5 个标签",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-6",
+        "category":  "TabCommands",
+        "name":  "切换到第 6 个标签",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-7",
+        "category":  "TabCommands",
+        "name":  "切换到第 7 个标签",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-8",
+        "category":  "TabCommands",
+        "name":  "切换到第 8 个标签",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-9",
+        "category":  "TabCommands",
+        "name":  "切换到第 9 个标签",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
         "id":  "last-used-tab",
         "category":  "TabCommands",
         "name":  "切换到上次使用的标签",
         "description":  "在当前标签和上次使用的标签之间切换。",
         "keywords":  "热键 最近 返回 来回"
+    },
+    {
+        "id":  "switch-group-windows",
+        "category":  "TabCommands",
+        "name":  "切换组内窗口",
+        "description":  "从当前标签组中选择要切换到的窗口。",
+        "keywords":  ""
     },
     {
         "id":  "search-tabs",
@@ -45,8 +115,8 @@
         "id":  "new-tab",
         "category":  "TabCommands",
         "name":  "新建标签",
-        "description":  "再次启动当前标签的应用。",
-        "keywords":  "新建窗口"
+        "description":  "为当前标签所属的应用再打开一个窗口。",
+        "keywords":  "新建窗口 启动 再次打开"
     },
     {
         "id":  "close-tab",
@@ -59,28 +129,28 @@
         "id":  "rename-tab",
         "category":  "TabCommands",
         "name":  "重命名标签",
-        "description":  "给当前标签改名。留空可恢复窗口原标题。",
+        "description":  "更改当前标签的名称。留空可重新使用窗口标题。",
         "keywords":  "标签"
     },
     {
         "id":  "reset-tab-name",
         "category":  "TabCommands",
         "name":  "重置标签名称",
-        "description":  "标签重新跟随窗口标题。",
+        "description":  "移除自定义名称，让标签重新显示窗口标题。",
         "keywords":  "标签"
     },
     {
         "id":  "pin-tab",
         "category":  "TabCommands",
         "name":  "固定标签",
-        "description":  "固定后，标签排在组内最前面，关闭按钮变为图钉。批量关闭窗口时会保留固定标签。",
+        "description":  "固定或取消固定当前标签。固定的标签排在分组最前面，关闭按钮会变成图钉。批量关闭标签时会保留固定的标签。",
         "keywords":  "固定 取消固定 置顶 钉住"
     },
     {
         "id":  "tab-color",
         "category":  "TabCommands",
         "name":  "标签颜色…",
-        "description":  "为当前标签选一种调色板颜色，或清除。",
+        "description":  "为当前标签选择颜色，或清除已设置的颜色。",
         "keywords":  "颜色 着色"
     },
     {
@@ -101,7 +171,7 @@
         "id":  "restore-tab-icon",
         "category":  "TabCommands",
         "name":  "恢复标签图标",
-        "description":  "自定义此标签的图片，并在右下角保留原图标。",
+        "description":  "移除自定义标签图标，恢复显示窗口原来的图标。",
         "keywords":  "标签"
     },
     {
@@ -115,21 +185,21 @@
         "id":  "remember-tab-color",
         "category":  "TabCommands",
         "name":  "为此应用记住标签颜色",
-        "description":  "让同一应用的新窗口沿用当前标签的颜色。再次执行可取消记忆。",
+        "description":  "将当前标签的颜色设为此应用的默认标签颜色。再次执行可清除保存的颜色。",
         "keywords":  "颜色 着色"
     },
     {
         "id":  "remember-group-color",
         "category":  "TabCommands",
         "name":  "为此分组记住标签颜色",
-        "description":  "让跨应用分组或手动拖成的分组统一使用当前标签的颜色。再次执行可取消记忆。",
+        "description":  "将当前标签的颜色设为分组的默认颜色，适用于跨应用分组和手动创建的分组。再次执行可清除保存的分组颜色。",
         "keywords":  "颜色 着色"
     },
     {
         "id":  "clear-tab-color",
         "category":  "TabCommands",
         "name":  "清除标签颜色",
-        "description":  "清除当前标签的颜色，以及为该应用保存的颜色。",
+        "description":  "清除当前标签的颜色，同时清除为其所属应用和分组保存的颜色。",
         "keywords":  "颜色 着色"
     },
     {
@@ -149,7 +219,7 @@
     {
         "id":  "new-group",
         "category":  "GroupCommands",
-        "name":  "新建组",
+        "name":  "新建分组",
         "description":  "选择已打开的窗口，组成一个新的标签组。",
         "keywords":  "合并窗口 加入分组"
     },
@@ -164,35 +234,35 @@
         "id":  "add-existing-window",
         "category":  "GroupCommands",
         "name":  "添加已有窗口",
-        "description":  "选择一个已打开的窗口，加入当前标签组。",
+        "description":  "选择一个或多个已打开的窗口，加入当前分组。",
         "keywords":  "合并窗口 加入分组"
     },
     {
         "id":  "sort-tabs",
         "category":  "TabCommands",
         "name":  "按应用和标题排序",
-        "description":  "先按应用排列当前组的标签，同一应用的标签再按窗口标题排列。",
+        "description":  "先按应用排列当前分组的标签，同一应用的标签再按窗口标题排列。",
         "keywords":  "排序"
     },
     {
         "id":  "close-other-tabs",
         "category":  "TabCommands",
         "name":  "关闭其他标签",
-        "description":  "关闭分组中的其他窗口，固定的标签除外。",
+        "description":  "保留当前标签和已固定的标签，关闭分组中的其他窗口。",
         "keywords":  "标签"
     },
     {
         "id":  "close-tabs-after",
         "category":  "TabCommands",
         "name":  "关闭右侧标签",
-        "description":  "关闭当前标签之后的所有窗口，固定的标签除外；标签在侧边时为下方。",
+        "description":  "关闭当前标签右侧的窗口。标签栏竖排时，关闭当前标签下方的窗口。已固定的标签会保留。",
         "keywords":  "标签 右侧 下方 之后"
     },
     {
         "id":  "close-app-tabs",
         "category":  "TabCommands",
         "name":  "关闭此应用的全部标签",
-        "description":  "关闭当前组中与所选标签属于同一应用的窗口。已固定的标签会保留。",
+        "description":  "关闭当前分组中此应用的窗口，保留已固定的标签。",
         "keywords":  "标签"
     },
     {
@@ -205,51 +275,51 @@
     {
         "id":  "detach-tab",
         "category":  "TabCommands",
-        "name":  "拆出到新分组",
-        "description":  "把标签单独拆出来，与拖到桌面上相同。",
+        "name":  "将标签移到新分组",
+        "description":  "将当前标签单独移到一个新分组。",
         "keywords":  "分离 取消分组"
     },
     {
         "id":  "ungroup-tabs",
         "category":  "GroupCommands",
         "name":  "解除此分组",
-        "description":  "将组内窗口逐个拆开，当前窗口留在原位。",
+        "description":  "将分组拆成独立窗口，当前窗口留在原位。",
         "keywords":  "打散 取消分组 拆分 全部拆出 分离"
     },
     {
         "id":  "group-app",
         "category":  "GroupCommands",
         "name":  "合并此应用的窗口",
-        "description":  "把当前应用的所有窗口都并入这个分组，不论它们在别的分组里还是单独一个。",
+        "description":  "将此应用的其他窗口并入当前分组，包括单独的窗口和其他分组中的窗口。",
         "keywords":  "合并 归组 汇总 加入 窗口"
     },
     {
         "id":  "edit-groups",
         "category":  "GroupCommands",
         "name":  "编辑分组…",
-        "description":  "可以在组之间移动标签，也可以合并整个组。保存后生效。",
+        "description":  "在分组之间移动标签，或合并整个分组。保存后生效。",
         "keywords":  "分组编辑器 布局 整理 重排"
     },
     {
         "id":  "move-tab-to-group",
         "category":  "TabCommands",
-        "name":  "移动标签到分组…",
-        "description":  "选择当前标签要移入的组。列表用各组的第一个标签标识分组。",
+        "name":  "将标签移到其他分组…",
+        "description":  "为当前标签选择目标分组。可以按分组名称或组内任一标签的标题搜索。",
         "keywords":  "加入 合并"
     },
     {
         "id":  "group-icons-only",
         "category":  "GroupCommands",
         "name":  "仅显示图标（此分组）",
-        "description":  "隐藏当前组的标签标题，只显示图标。再次执行可恢复标题。",
+        "description":  "隐藏当前分组的标签标题，只显示图标。再次执行可恢复标题。",
         "keywords":  "标题 紧凑"
     },
     {
         "id":  "group-tab-position",
         "category":  "GroupCommands",
-        "name":  "放置标签（此分组）…",
-        "description":  "只更改当前组。要调整新分组的默认值，请打开设置。",
-        "keywords":  "移动 顶部 左侧 右侧"
+        "name":  "标签栏位置（此分组）…",
+        "description":  "更改仅对当前分组生效。要调整新分组的默认值，请打开“设置”。",
+        "keywords":  "移动 顶部 底部 左侧 右侧"
     },
     {
         "id":  "group-always-on-top",
@@ -259,52 +329,94 @@
         "keywords":  "始终置顶 窗口行为"
     },
     {
+        "id":  "minimize-window",
+        "category":  "GroupCommands",
+        "name":  "最小化窗口",
+        "description":  "最小化当前窗口。",
+        "keywords":  "窗口 最小化 隐藏"
+    },
+    {
+        "id":  "maximize-window",
+        "category":  "GroupCommands",
+        "name":  "最大化或还原窗口",
+        "description":  "将当前窗口最大化。如果窗口已最大化，则还原到之前的大小。",
+        "keywords":  "窗口 最大化 还原 恢复"
+    },
+    {
+        "id":  "snap-window-left",
+        "category":  "GroupCommands",
+        "name":  "将窗口贴靠到屏幕左半边",
+        "description":  "将当前窗口放到所在屏幕的左半边。",
+        "keywords":  "窗口 左半屏 左半屏幕 贴靠 分屏"
+    },
+    {
+        "id":  "snap-window-right",
+        "category":  "GroupCommands",
+        "name":  "将窗口贴靠到屏幕右半边",
+        "description":  "将当前窗口放到所在屏幕的右半边。",
+        "keywords":  "窗口 右半屏 右半屏幕 贴靠 分屏"
+    },
+    {
+        "id":  "move-window-next-monitor",
+        "category":  "GroupCommands",
+        "name":  "移动窗口到下一个显示器",
+        "description":  "将当前窗口移到下一块屏幕。",
+        "keywords":  "窗口 显示器 屏幕 移动 副屏"
+    },
+    {
+        "id":  "close-window",
+        "category":  "GroupCommands",
+        "name":  "关闭窗口",
+        "description":  "关闭当前窗口（无论是否有标签）。",
+        "keywords":  "窗口 关闭"
+    },
+    {
         "id":  "group-keep-window-sizes",
         "category":  "GroupCommands",
         "name":  "保留各窗口的大小和位置",
-        "description":  "切换标签时，每个窗口使用各自的大小和位置。",
+        "description":  "切换标签时，每个窗口都会恢复到自己的大小和位置。",
         "keywords":  "独立窗口 窗口行为"
     },
     {
         "id":  "group-inactive-off-screen",
         "category":  "GroupCommands",
         "name":  "将同组后台窗口移出屏幕",
-        "description":  "把组内未选中的窗口移到屏幕外，避免它们透过当前的透明窗口显示出来。",
+        "description":  "适合透明窗口。",
         "keywords":  "窗口行为"
     },
     {
         "id":  "group-tab-alignment",
         "category":  "GroupCommands",
-        "name":  "对齐标签（此分组）…",
-        "description":  "只更改当前组。要调整新分组的默认值，请打开设置。",
+        "name":  "标签对齐方式（此分组）…",
+        "description":  "更改仅对当前分组生效。要调整新分组的默认值，请打开“设置”。",
         "keywords":  "移动 对齐 居中"
     },
     {
         "id":  "group-auto-hide",
         "category":  "GroupCommands",
         "name":  "自动隐藏标签（此分组）…",
-        "description":  "只更改当前组。要调整新分组的默认值，请打开设置。",
+        "description":  "更改仅对当前分组生效。要调整新分组的默认值，请打开“设置”。",
         "keywords":  "收起"
     },
     {
         "id":  "combine-group-taskbar-icons",
         "category":  "GroupCommands",
         "name":  "合并任务栏图标（此分组）",
-        "description":  "只更改当前组。要调整新分组的默认值，请打开设置。",
+        "description":  "更改仅对当前分组生效。要调整新分组的默认值，请打开“设置”。",
         "keywords":  "合并 任务栏"
     },
     {
         "id":  "change-group-icon",
         "category":  "GroupCommands",
-        "name":  "更换任务栏图标…",
-        "description":  "用于已合并任务栏图标的分组。",
+        "name":  "更改任务栏图标…",
+        "description":  "此分组共用一个任务栏图标时可用。",
         "keywords":  "图片 图像"
     },
     {
         "id":  "restore-group-icon",
         "category":  "GroupCommands",
         "name":  "恢复默认任务栏图标",
-        "description":  "用于已合并任务栏图标的分组。",
+        "description":  "此分组共用一个任务栏图标时可用。",
         "keywords":  "默认 图片"
     },
     {
@@ -317,7 +429,7 @@
     {
         "id":  "auto-group-app",
         "category":  "GroupCommands",
-        "name":  "自动分组此应用",
+        "name":  "自动将此应用的窗口分组",
         "description":  "让当前应用新打开的窗口自动归组。",
         "keywords":  "应用 分组"
     },
@@ -332,14 +444,14 @@
         "id":  "tab-shortcuts-for-app",
         "category":  "GroupCommands",
         "name":  "在此应用中使用标签快捷键",
-        "description":  "关闭后，Ctrl+Tab 等标签快捷键由这个应用处理。",
+        "description":  "关闭后，标签快捷键（包括数字快捷键）由此应用处理。WindowTabs 的全局快捷键仍然有效。",
         "keywords":  "排除 黑名单 应用 按键"
     },
     {
         "id":  "mouse-gestures-for-app",
         "category":  "GroupCommands",
         "name":  "在此应用中使用手势",
-        "description":  "关闭后，右键点击和右键拖动都由这个应用处理。全局手势在这个应用中也会停用。",
+        "description":  "关闭后，此应用中的所有手势（包括全局手势）都会停用。右键点击和右键拖动由应用自行处理。",
         "keywords":  "鼠标手势 排除 右键"
     },
     {
@@ -352,100 +464,121 @@
     {
         "id":  "split-pick-right",
         "category":  "SplitCommands",
-        "name":  "在右侧放入窗口…",
+        "name":  "在右侧添加窗口…",
         "description":  "选择一个已打开的窗口，放在当前窗口右侧。",
         "keywords":  "分屏 窗格"
     },
     {
         "id":  "split-pick-below",
         "category":  "SplitCommands",
-        "name":  "在下方放入窗口…",
+        "name":  "在下方添加窗口…",
         "description":  "选择一个已打开的窗口，放在当前窗口下方。",
         "keywords":  "分屏 窗格"
     },
     {
         "id":  "split-pick-left",
         "category":  "SplitCommands",
-        "name":  "在左侧放入窗口…",
+        "name":  "在左侧添加窗口…",
         "description":  "选择一个已打开的窗口，放在当前窗口左侧。",
         "keywords":  "分屏 窗格"
     },
     {
         "id":  "split-pick-above",
         "category":  "SplitCommands",
-        "name":  "在上方放入窗口…",
+        "name":  "在上方添加窗口…",
         "description":  "选择一个已打开的窗口，放在当前窗口上方。",
         "keywords":  "分屏 窗格"
     },
     {
         "id":  "split-focus-left",
         "category":  "SplitCommands",
-        "name":  "焦点切到左边的窗格",
+        "name":  "切换到左侧窗格",
         "description":  "将输入焦点移到当前窗格左侧的窗格。",
         "keywords":  "分屏 窗格"
     },
     {
         "id":  "split-focus-right",
         "category":  "SplitCommands",
-        "name":  "焦点切到右边的窗格",
+        "name":  "切换到右侧窗格",
         "description":  "将输入焦点移到当前窗格右侧的窗格。",
         "keywords":  "分屏 窗格"
     },
     {
         "id":  "split-focus-up",
         "category":  "SplitCommands",
-        "name":  "焦点切到上边的窗格",
+        "name":  "切换到上方窗格",
         "description":  "将输入焦点移到当前窗格上方的窗格。",
         "keywords":  "分屏 窗格"
     },
     {
         "id":  "split-focus-down",
         "category":  "SplitCommands",
-        "name":  "焦点切到下边的窗格",
+        "name":  "切换到下方窗格",
         "description":  "将输入焦点移到当前窗格下方的窗格。",
         "keywords":  "分屏 窗格"
     },
     {
         "id":  "split-focus-other",
         "category":  "SplitCommands",
-        "name":  "焦点切到下一个窗格",
-        "description":  "按顺序在各窗格之间轮换；已收起的窗格会重新显示。",
+        "name":  "切换到下一个窗格",
+        "description":  "切换到下一个窗格。如果分屏已收起，会先恢复显示。",
         "keywords":  "分屏 窗格"
     },
     {
         "id":  "split-swap",
         "category":  "SplitCommands",
         "name":  "交换窗格",
-        "description":  "当前窗格所在分屏的两个窗格互换位置。",
+        "description":  "交换当前窗格和分隔线另一侧的内容。",
         "keywords":  "分屏 窗格"
     },
     {
         "id":  "split-equalize",
         "category":  "SplitCommands",
         "name":  "均分窗格",
-        "description":  "将当前分屏的两侧调成相同大小。",
+        "description":  "将当前分隔线移到正中间，平分两侧空间。",
         "keywords":  "分屏 窗格"
     },
     {
         "id":  "split-turn",
         "category":  "SplitCommands",
         "name":  "切换分屏方向",
-        "description":  "在左右并排和上下排列之间切换。",
+        "description":  "在左右并排和上下排列之间切换当前分屏的布局。",
         "keywords":  "分屏 窗格"
     },
     {
         "id":  "split-close-pane",
         "category":  "SplitCommands",
         "name":  "关闭当前窗格",
-        "description":  "移除当前窗格，相邻窗格会扩展。原窗口仍可通过标签打开。",
+        "description":  "移除当前窗格，相邻窗格会扩展以填满空出的区域。窗口仍作为标签保留，不会关闭。",
         "keywords":  "分屏 窗格"
     },
     {
         "id":  "split-end",
         "category":  "SplitCommands",
         "name":  "结束分屏",
-        "description":  "所有窗口恢复为标签。",
+        "description":  "退出分屏，恢复为每次只显示一个窗口的标签视图。",
         "keywords":  "分屏 窗格"
+    },
+    {
+        "id":  "save-group-template",
+        "category":  "GroupCommands",
+        "name":  "将当前分组保存为模板",
+        "description":  "按标签顺序保存组内的应用和文件夹，不包含未保存的内容和应用会话。",
+        "keywords":  "分组模板"
+    },
+    {
+        "id":  "new-group-from-template",
+        "category":  "AppCommands",
+        "name":  "从模板打开新分组",
+        "description":  "按标签顺序保存组内的应用和文件夹，不包含未保存的内容和应用会话。",
+        "keywords":  "分组模板"
+    },
+    {
+        "id":  "manage-group-templates",
+        "category":  "AppCommands",
+        "name":  "管理分组模板",
+        "description":  "按标签顺序保存组内的应用和文件夹，不包含未保存的内容和应用会话。",
+        "keywords":  "分组模板"
     },
     {
         "id":  "save-workspace",
@@ -472,21 +605,21 @@
         "id":  "delete-workspace",
         "category":  "WorkspaceCommands",
         "name":  "删除工作区…",
-        "description":  "选择要删除的工作区。",
+        "description":  "选择已保存的工作区后会立即删除该记录。已打开的窗口不会关闭。",
         "keywords":  "移除 布局"
     },
     {
         "id":  "swap-tab-colors",
         "category":  "SettingsCommands",
-        "name":  "互换激活与非激活标签颜色",
-        "description":  "交换选中标签与未选中标签的颜色。",
+        "name":  "互换选中和未选中标签的颜色",
+        "description":  "互换选中和未选中标签的背景色。",
         "keywords":  "颜色 着色"
     },
     {
         "id":  "reset-tab-colors",
         "category":  "SettingsCommands",
         "name":  "重置标签配色",
-        "description":  "还原所选预设的配色。",
+        "description":  "将标签颜色恢复为所选预设的配色。",
         "keywords":  "颜色 着色"
     },
     {
@@ -497,10 +630,129 @@
         "keywords":  "偏好 选项"
     },
     {
+        "id":  "edge-top-up",
+        "category":  "SettingsCommands",
+        "name":  "屏幕上边缘 · 向上滚动",
+        "description":  "在屏幕外缘滚动鼠标滚轮或单击中键，即可执行指定动作。",
+        "keywords":  "鼠标手势 屏幕边缘 滚轮 中键 点击 音量"
+    },
+    {
+        "id":  "edge-top-down",
+        "category":  "SettingsCommands",
+        "name":  "屏幕上边缘 · 向下滚动",
+        "description":  "在屏幕外缘滚动鼠标滚轮或单击中键，即可执行指定动作。",
+        "keywords":  "鼠标手势 屏幕边缘 滚轮 中键 点击 音量"
+    },
+    {
+        "id":  "edge-top-middle",
+        "category":  "SettingsCommands",
+        "name":  "屏幕上边缘 · 中键点击",
+        "description":  "在屏幕外缘滚动鼠标滚轮或单击中键，即可执行指定动作。",
+        "keywords":  "鼠标手势 屏幕边缘 滚轮 中键 点击 音量"
+    },
+    {
+        "id":  "edge-bottom-up",
+        "category":  "SettingsCommands",
+        "name":  "屏幕下边缘 · 向上滚动",
+        "description":  "在屏幕外缘滚动鼠标滚轮或单击中键，即可执行指定动作。",
+        "keywords":  "鼠标手势 屏幕边缘 滚轮 中键 点击 音量"
+    },
+    {
+        "id":  "edge-bottom-down",
+        "category":  "SettingsCommands",
+        "name":  "屏幕下边缘 · 向下滚动",
+        "description":  "在屏幕外缘滚动鼠标滚轮或单击中键，即可执行指定动作。",
+        "keywords":  "鼠标手势 屏幕边缘 滚轮 中键 点击 音量"
+    },
+    {
+        "id":  "edge-bottom-middle",
+        "category":  "SettingsCommands",
+        "name":  "屏幕下边缘 · 中键点击",
+        "description":  "在屏幕外缘滚动鼠标滚轮或单击中键，即可执行指定动作。",
+        "keywords":  "鼠标手势 屏幕边缘 滚轮 中键 点击 音量"
+    },
+    {
+        "id":  "edge-left-up",
+        "category":  "SettingsCommands",
+        "name":  "屏幕左边缘 · 向上滚动",
+        "description":  "在屏幕外缘滚动鼠标滚轮或单击中键，即可执行指定动作。",
+        "keywords":  "鼠标手势 屏幕边缘 滚轮 中键 点击 音量"
+    },
+    {
+        "id":  "edge-left-down",
+        "category":  "SettingsCommands",
+        "name":  "屏幕左边缘 · 向下滚动",
+        "description":  "在屏幕外缘滚动鼠标滚轮或单击中键，即可执行指定动作。",
+        "keywords":  "鼠标手势 屏幕边缘 滚轮 中键 点击 音量"
+    },
+    {
+        "id":  "edge-left-middle",
+        "category":  "SettingsCommands",
+        "name":  "屏幕左边缘 · 中键点击",
+        "description":  "在屏幕外缘滚动鼠标滚轮或单击中键，即可执行指定动作。",
+        "keywords":  "鼠标手势 屏幕边缘 滚轮 中键 点击 音量"
+    },
+    {
+        "id":  "edge-right-up",
+        "category":  "SettingsCommands",
+        "name":  "屏幕右边缘 · 向上滚动",
+        "description":  "在屏幕外缘滚动鼠标滚轮或单击中键，即可执行指定动作。",
+        "keywords":  "鼠标手势 屏幕边缘 滚轮 中键 点击 音量"
+    },
+    {
+        "id":  "edge-right-down",
+        "category":  "SettingsCommands",
+        "name":  "屏幕右边缘 · 向下滚动",
+        "description":  "在屏幕外缘滚动鼠标滚轮或单击中键，即可执行指定动作。",
+        "keywords":  "鼠标手势 屏幕边缘 滚轮 中键 点击 音量"
+    },
+    {
+        "id":  "edge-right-middle",
+        "category":  "SettingsCommands",
+        "name":  "屏幕右边缘 · 中键点击",
+        "description":  "在屏幕外缘滚动鼠标滚轮或单击中键，即可执行指定动作。",
+        "keywords":  "鼠标手势 屏幕边缘 滚轮 中键 点击 音量"
+    },
+    {
+        "id":  "corner-top-left",
+        "category":  "SettingsCommands",
+        "name":  "左上角",
+        "description":  "将鼠标指针停在屏幕的一个外角，即可执行指定动作。",
+        "keywords":  "鼠标手势 屏幕四角 触发角 角落"
+    },
+    {
+        "id":  "corner-top-right",
+        "category":  "SettingsCommands",
+        "name":  "右上角",
+        "description":  "将鼠标指针停在屏幕的一个外角，即可执行指定动作。",
+        "keywords":  "鼠标手势 屏幕四角 触发角 角落"
+    },
+    {
+        "id":  "corner-bottom-left",
+        "category":  "SettingsCommands",
+        "name":  "左下角",
+        "description":  "将鼠标指针停在屏幕的一个外角，即可执行指定动作。",
+        "keywords":  "鼠标手势 屏幕四角 触发角 角落"
+    },
+    {
+        "id":  "corner-bottom-right",
+        "category":  "SettingsCommands",
+        "name":  "右下角",
+        "description":  "将鼠标指针停在屏幕的一个外角，即可执行指定动作。",
+        "keywords":  "鼠标手势 屏幕四角 触发角 角落"
+    },
+    {
+        "id":  "open-system-screenshot",
+        "category":  "AppCommands",
+        "name":  "系统截图",
+        "description":  "打开 Windows 截图工具（ms-screenclip:）。",
+        "keywords":  "截图 截屏 识字 OCR"
+    },
+    {
         "id":  "refresh-windows",
         "category":  "AppCommands",
         "name":  "重新扫描窗口",
-        "description":  "把漏掉的窗口加入分组。",
+        "description":  "重新查找 WindowTabs 遗漏的已打开窗口，并将符合条件的窗口加入分组。",
         "keywords":  "刷新 重新加载"
     },
     {

@@ -396,6 +396,7 @@ type RuleConditionDialog(title:string, field:string, hint:string, examplesNote:s
         row caption 0
         row hintLabel 1
         methodChoice.Name <- "rule-method"
+        methodChoice.AccessibleName <- tr Strings.Workspaces.matchMethod
         methodChoice.SelectedIndex <- ways |> Array.tryFindIndex ((=) matchType) |> Option.defaultValue 0
         methodChoice.FitToItems()
         methodChoice.Margin <- Padding(0,0,0,Dpi.scale 8)
@@ -426,7 +427,12 @@ type RuleConditionDialog(title:string, field:string, hint:string, examplesNote:s
             syncScroll())
         patternBox.FontChanged.Add(fun _ -> sizeInput(); syncScroll())
         this.Shown.Add(fun _ -> sizeInput(); syncScroll())
-        patternBox.TextChanged.Add(fun _ -> status.Text <- ""; syncScroll())
+        patternBox.AccessibleName <- field
+        patternBox.AccessibleDescription <- hint
+        patternBox.TextChanged.Add(fun _ ->
+            status.Text <- ""
+            patternBox.AccessibleDescription <- hint
+            syncScroll())
         for choice in choices do
             choice.LinkClicked.Add(fun _ ->
                 let value = examplePattern this.MatchType choice.Text
@@ -466,6 +472,7 @@ type RuleConditionDialog(title:string, field:string, hint:string, examplesNote:s
             match (if patterns.IsEmpty then [""] else patterns) |> List.tryPick (problem this.MatchType) with
             | Some text ->
                 status.Text <- text
+                patternBox.AccessibleDescription <- text
                 patternBox.Focus() |> ignore
             | None -> this.DialogResult <- DialogResult.OK)
         this.AcceptButton <- ok

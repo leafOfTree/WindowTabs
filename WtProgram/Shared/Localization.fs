@@ -90,6 +90,37 @@ module Localization =
         [text.en; text.zh; text.zhHant; text.ja; text.ar; text.ko; text.id; text.de; text.es; text.fr
          text.it; text.nl; text.pl; text.pt; text.vi; text.tr; text.ru; text.uk; text.hi; text.th]
 
+/// Search every language regardless of the Windows locale. Keep the original text for display.
+module SearchText =
+    let private variants = [|'I';'İ';'ı';'\u0307';'\u0640';'\u064b';'\u064c';'\u064d';'\u064e';'\u064f';'\u0650';'\u0651';'\u0652';'\u0670'|]
+    // Only Arabic elongation and optional vowel marks, plus the dot in decomposed Turkish İ.
+    // Other scripts, including Hindi and Thai, need their combining marks to distinguish words.
+    let private optional (text:string) i =
+        match text.[i] with
+        | '\u0307' -> i>0 && (text.[i-1]='i' || text.[i-1]='I')
+        | '\u0640' | '\u0670' -> true
+        | c -> c>='\u064b' && c<='\u0652'
+    let fold (text:string) =
+        if text.IndexOfAny(variants)<0 then text
+        else
+            let result = System.Text.StringBuilder(text.Length)
+            for i in 0..text.Length-1 do
+                if not (optional text i) then
+                    let c = match text.[i] with 'I' | 'İ' | 'ı' -> 'i' | c -> c
+                    result.Append(c) |> ignore
+            if result.Length=0 then text else result.ToString()
+    let key text = (fold text).ToLowerInvariant()
+    /// Include a letter's marks in its highlight and keep later matches at their true offsets.
+    let originalRange (text:string) (start,length) =
+        let mutable first,stop = start,start+length
+        let mutable i = 0
+        while i<text.Length && i<=stop do
+            if optional text i then
+                if i<=first then first <- first+1
+                stop <- stop+1
+            i <- i+1
+        if stop>text.Length then start,length else first,stop-first
+
 [<AutoOpen>]
 module LocalizationOperators =
     /// The text in the current language.

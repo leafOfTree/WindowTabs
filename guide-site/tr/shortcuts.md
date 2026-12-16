@@ -1,15 +1,23 @@
+---
+description: Kısayolları kontrol edin veya kendi tuşlarınızı atayın.
+---
+
 # Klavye kısayolları
 
 | Eylem | Varsayılan kısayol |
 | --- | --- |
-| Sonraki veya önceki sekme | `Ctrl + Alt + → / ←` |
-| Numarayla sekme seçme | `Ctrl + 1–9` |
+| Sonraki sekmeye geç | `Ctrl + Alt + →` |
+| Önceki sekmeye geç | `Ctrl + Alt + ←` |
+| Sekmeleri numarayla değiştir | `Ctrl + 1–9` |
 | Pencereler arasında geçiş yap | `Ctrl + Alt + T` |
+| Gruplar arasında geçiş yap | `Ctrl + Alt + G` |
 | Komut paleti | `Ctrl + Alt + P` |
 | Yeni sekme | `Ctrl + Alt + N` |
 | Sekmeyi kapat | `Ctrl + Alt + W` |
 
-Temel kısayolları **Ayarlar → Klavye kısayolları** bölümünde görebilir ve değiştirebilirsiniz. Başka bir komuta kısayol atamak için komut paletinde onu seçip `Alt + Enter` tuşlarına basın. Yeni kısayolu bir gruptaki pencerede deneyin. Sekmeleri numarayla seçmeyi her uygulama için ayrı ayrı açıp kapatabilirsiniz.
+1. Kısayolları **Ayarlar → Klavye kısayolları** bölümünde görebilir ve değiştirebilirsiniz.
+2. [Komut paletinde](./palette.md) bir komut da seçebilirsiniz. Altta `Alt + Enter` görünüyorsa önce bu tuşlara, ardından yeni tuş birleşimine basın.
+3. Sayı tuşlarıyla sekme değiştirmeyi tek bir uygulamada açıp kapatmak için o uygulamanın sekmelerinden birine sağ tıklayın ve **Sekmeleri numarayla değiştir** seçeneğini kullanın.
 
 ## Kısayol çalışmıyor {#troubleshooting}
 

@@ -14,6 +14,69 @@
         "keywords":  "kısayol klavye kısayolu"
     },
     {
+        "id":  "switch-to-tab-1",
+        "category":  "TabCommands",
+        "name":  "1. sekmeye geç",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-2",
+        "category":  "TabCommands",
+        "name":  "2. sekmeye geç",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-3",
+        "category":  "TabCommands",
+        "name":  "3. sekmeye geç",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-4",
+        "category":  "TabCommands",
+        "name":  "4. sekmeye geç",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-5",
+        "category":  "TabCommands",
+        "name":  "5. sekmeye geç",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-6",
+        "category":  "TabCommands",
+        "name":  "6. sekmeye geç",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-7",
+        "category":  "TabCommands",
+        "name":  "7. sekmeye geç",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-8",
+        "category":  "TabCommands",
+        "name":  "8. sekmeye geç",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-9",
+        "category":  "TabCommands",
+        "name":  "9. sekmeye geç",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
         "id":  "last-used-tab",
         "category":  "TabCommands",
         "name":  "Son kullanılan sekmeye geç",
@@ -21,10 +84,17 @@
         "keywords":  "kısayol son geri geçiş değiştir"
     },
     {
+        "id":  "switch-group-windows",
+        "category":  "TabCommands",
+        "name":  "Bu gruptaki pencereler arasında geçiş yap",
+        "description":  "Bu sekme grubundan bir pencere seçin.",
+        "keywords":  ""
+    },
+    {
         "id":  "search-tabs",
         "category":  "TabCommands",
         "name":  "Pencereler arasında geçiş yap",
-        "description":  "Başlığa veya uygulama adına göre bir pencereye geçin.",
+        "description":  "Başlığa veya uygulama adına göre bir pencereye geçer.",
         "keywords":  "bul ara"
     },
     {
@@ -38,15 +108,15 @@
         "id":  "command-palette",
         "category":  "TabCommands",
         "name":  "Komut paleti",
-        "description":  "Herhangi bir komutu veya ayarı adıyla çalıştırın.",
+        "description":  "Komutları ve ayarları ada göre arayın. Çalıştırmak istediğiniz komutu veya değerini değiştirmek istediğiniz ayarı seçin.",
         "keywords":  "eylemler ara her yerde"
     },
     {
         "id":  "new-tab",
         "category":  "TabCommands",
         "name":  "Yeni sekme",
-        "description":  "Etkin sekmenin uygulamasını bir kez daha başlatır.",
-        "keywords":  "yeni pencere"
+        "description":  "Etkin sekmedeki uygulamanın yeni bir penceresini açar.",
+        "keywords":  "yeni pencere başlat"
     },
     {
         "id":  "close-tab",
@@ -59,21 +129,21 @@
         "id":  "rename-tab",
         "category":  "TabCommands",
         "name":  "Sekmeyi yeniden adlandır",
-        "description":  "Sekme adını değiştirir. Pencere başlığını yeniden kullanmak için adı boş bırakın.",
+        "description":  "Etkin sekmenin adını değiştirir. Pencere başlığını yeniden kullanmak için alanı boş bırakın.",
         "keywords":  "sekme"
     },
     {
         "id":  "reset-tab-name",
         "category":  "TabCommands",
         "name":  "Sekme adını sıfırla",
-        "description":  "Sekme yeniden pencere başlığını gösterir.",
+        "description":  "Özel adı kaldırır ve sekmede yeniden pencere başlığını gösterir.",
         "keywords":  "sekme"
     },
     {
         "id":  "pin-tab",
         "category":  "TabCommands",
         "name":  "Sekmeyi sabitle",
-        "description":  "Sabitlenmiş sekmeler başta kalır ve kapatma düğmesi yerine raptiye gösterir. Birden fazla sekme birlikte kapatıldığında açık kalırlar.",
+        "description":  "Etkin sekmeyi sabitler veya sabitlemeyi kaldırır. Sabitlenen sekmeler grubun başında kalır ve kapatma düğmesi yerine raptiye simgesi gösterir. Birden çok sekmeyi aynı anda kapattığınızda bu sekmeler açık kalır.",
         "keywords":  "sabitle kaldır koru"
     },
     {
@@ -101,7 +171,7 @@
         "id":  "restore-tab-icon",
         "category":  "TabCommands",
         "name":  "Sekme simgesini geri yükle",
-        "description":  "Sekmenin resmini değiştirmenizi sağlar. Özgün simge sağ alt köşede kalır.",
+        "description":  "Özel sekme simgesini kaldırır ve pencerenin özgün simgesini yeniden gösterir.",
         "keywords":  "sekme"
     },
     {
@@ -115,21 +185,21 @@
         "id":  "remember-tab-color",
         "category":  "TabCommands",
         "name":  "Bu uygulama için sekme rengini hatırla",
-        "description":  "Uygulamanın yeni pencereleri bu sekmenin rengini alır. Kaydedilen rengi kaldırmak için komutu yineleyin.",
+        "description":  "Etkin sekmenin rengini bu uygulamanın varsayılan rengi olarak ayarlar. Kaydedilen rengi kaldırmak için komutu yeniden çalıştırın.",
         "keywords":  "renk renklendirme"
     },
     {
         "id":  "remember-group-color",
         "category":  "TabCommands",
         "name":  "Bu grup için sekme rengini hatırla",
-        "description":  "Farklı uygulamaları içeren veya sürükleyerek oluşturulan gruptaki tüm sekmelere bu sekmenin rengini uygular. Kaydedilen rengi kaldırmak için komutu yineleyin.",
+        "description":  "Etkin sekmenin rengini birden çok uygulama içeren veya elle oluşturulmuş grubun varsayılan rengi olarak ayarlar. Kaydedilen grup rengini kaldırmak için komutu yeniden çalıştırın.",
         "keywords":  "renk renklendirme"
     },
     {
         "id":  "clear-tab-color",
         "category":  "TabCommands",
         "name":  "Sekme rengini kaldır",
-        "description":  "Etkin sekmenin rengini ve uygulaması için kaydedilen rengi kaldırır.",
+        "description":  "Etkin sekmenin rengini ve bu sekmenin ait olduğu uygulama ile grup için kaydedilen renkleri kaldırır.",
         "keywords":  "renk renklendirme"
     },
     {
@@ -164,7 +234,7 @@
         "id":  "add-existing-window",
         "category":  "GroupCommands",
         "name":  "Açık bir pencere ekle",
-        "description":  "Geçerli gruba eklenecek açık bir pencere seçin.",
+        "description":  "Geçerli gruba eklemek için bir veya daha fazla açık pencere seçin.",
         "keywords":  "birleştir ekle pencere"
     },
     {
@@ -185,7 +255,7 @@
         "id":  "close-tabs-after",
         "category":  "TabCommands",
         "name":  "Sağdaki sekmeleri kapat",
-        "description":  "Etkin sekmeden sonraki pencereleri kapatır. Yan çubukta bunlar alttaki sekmelerdir. Sabitlenmiş sekmeler açık kalır.",
+        "description":  "Etkin sekmenin sağındaki pencereleri kapatır. Sekme çubuğu dikeyse etkin sekmenin altındaki pencereleri kapatır. Sabitlenmiş sekmeler açık kalır.",
         "keywords":  "sekme sağ alt sonra"
     },
     {
@@ -199,57 +269,57 @@
         "id":  "close-all-tabs",
         "category":  "TabCommands",
         "name":  "Tüm sekmeleri kapat",
-        "description":  "Grubun sabitlenmiş sekmelere ait pencereleri dışındaki tüm pencerelerini kapatır.",
+        "description":  "Gruptaki tüm pencereleri kapatır. Sabitlenmiş sekmeler açık kalır.",
         "keywords":  "sekme"
     },
     {
         "id":  "detach-tab",
         "category":  "TabCommands",
         "name":  "Sekmeyi yeni bir gruba taşı",
-        "description":  "Sekmeyi masaüstüne sürüklenmiş gibi ayrı bir gruba taşır.",
+        "description":  "Etkin sekmeyi ayrı bir gruba taşır.",
         "keywords":  "ayır böl grubu çöz"
     },
     {
         "id":  "ungroup-tabs",
         "category":  "GroupCommands",
         "name":  "Bu gruptaki pencereleri ayır",
-        "description":  "Diğer sekmelerin her birini masaüstüne sürüklenmiş gibi ayrı bir gruba taşır. Etkin sekme yerinde kalır.",
+        "description":  "Gruptaki pencereleri birbirinden ayırır. Etkin pencere yerinde kalır.",
         "keywords":  "grubu çöz ayır böl tümü"
     },
     {
         "id":  "group-app",
         "category":  "GroupCommands",
         "name":  "Bu uygulamanın pencerelerini grupla",
-        "description":  "Etkin uygulamanın tüm pencerelerini bu gruba taşır; bağımsız ve başka gruplardaki pencereler de dahildir.",
+        "description":  "Etkin uygulamanın ayrı duran veya başka gruplarda bulunan pencerelerini bu gruba taşır.",
         "keywords":  "pencereleri birleştir topla"
     },
     {
         "id":  "edit-groups",
         "category":  "GroupCommands",
         "name":  "Grupları düzenle…",
-        "description":  "Ön plandaki grubun sekmelerini ve bölmelerini yeniden düzenleme görünümü; kaydedilince uygulanır.",
+        "description":  "Sekmeleri gruplar arasında taşıyın veya grupları birleştirin. Değişiklikleri uygulamak için kaydedin.",
         "keywords":  "grup düzenleyici düzen yeniden sırala düzenle"
     },
     {
         "id":  "move-tab-to-group",
         "category":  "TabCommands",
         "name":  "Sekmeyi gruba taşı…",
-        "description":  "Diğer grupları ilk sekmelerinin adına göre listeler.",
+        "description":  "Etkin sekmenin taşınacağı grubu seçin. Grup adına veya gruptaki herhangi bir sekmenin başlığına göre arama yapabilirsiniz.",
         "keywords":  "ekle birleştir"
     },
     {
         "id":  "group-icons-only",
         "category":  "GroupCommands",
         "name":  "Yalnızca simgeleri göster (bu grup)",
-        "description":  "Sekme başlıklarını yeniden göstermek için komutu tekrar çalıştırın.",
+        "description":  "Bu gruptaki sekme başlıklarını gizler. Başlıkları göstermek için komutu yeniden çalıştırın.",
         "keywords":  "başlıklar sıkışık"
     },
     {
         "id":  "group-tab-position",
         "category":  "GroupCommands",
         "name":  "Sekme konumu (bu grup)…",
-        "description":  "Bu grup için geçerlidir. Ayarlardaki değer yeni gruplarda kullanılır.",
-        "keywords":  "taşı üst sol sağ kenar"
+        "description":  "Değişiklik yalnızca bu grup için geçerlidir. Yeni grupların varsayılan değerini değiştirmek için Ayarlar’ı açın.",
+        "keywords":  "taşı üst alt sol sağ kenar"
     },
     {
         "id":  "group-always-on-top",
@@ -257,6 +327,48 @@
         "name":  "Pencereyi veya grubu her zaman üstte tut",
         "description":  "Geçerli pencereyi veya grubu üstte tutar. Sabitlemeyi kaldırmak için yeniden çalıştırın.",
         "keywords":  "her zaman üstte"
+    },
+    {
+        "id":  "minimize-window",
+        "category":  "GroupCommands",
+        "name":  "Pencereyi simge durumuna küçült",
+        "description":  "Etkin pencereyi simge durumuna küçültür.",
+        "keywords":  "pencere gizle küçült"
+    },
+    {
+        "id":  "maximize-window",
+        "category":  "GroupCommands",
+        "name":  "Pencereyi büyüt veya önceki boyutuna döndür",
+        "description":  "Etkin pencereyi ekranı kaplayacak şekilde büyütür. Zaten büyütülmüşse önceki boyutuna döndürür.",
+        "keywords":  "pencere büyüt geri yükle yakınlaştır"
+    },
+    {
+        "id":  "snap-window-left",
+        "category":  "GroupCommands",
+        "name":  "Pencereyi ekranın sol yarısına yasla",
+        "description":  "Etkin pencereyi bulunduğu ekranın sol yarısına yerleştirir.",
+        "keywords":  "pencere yasla sol yarım döşe"
+    },
+    {
+        "id":  "snap-window-right",
+        "category":  "GroupCommands",
+        "name":  "Pencereyi ekranın sağ yarısına yasla",
+        "description":  "Etkin pencereyi bulunduğu ekranın sağ yarısına yerleştirir.",
+        "keywords":  "pencere yasla sağ yarım döşe"
+    },
+    {
+        "id":  "move-window-next-monitor",
+        "category":  "GroupCommands",
+        "name":  "Pencereyi sonraki monitöre taşı",
+        "description":  "Etkin pencereyi sonraki ekrana taşır.",
+        "keywords":  "pencere monitör ekran taşı sonraki"
+    },
+    {
+        "id":  "close-window",
+        "category":  "GroupCommands",
+        "name":  "Pencereyi kapat",
+        "description":  "Sekmesi olsun veya olmasın etkin pencereyi kapatır.",
+        "keywords":  "pencere kapat çıkış"
     },
     {
         "id":  "group-keep-window-sizes",
@@ -269,42 +381,42 @@
         "id":  "group-inactive-off-screen",
         "category":  "GroupCommands",
         "name":  "Etkin olmayan pencereleri ekran dışında tut",
-        "description":  "Etkin olmayan pencereleri saydam pencerelerin arkasından görünmemeleri için ekran dışına taşır.",
+        "description":  "Saydam pencereler için kullanışlıdır.",
         "keywords":  "Pencere davranışı"
     },
     {
         "id":  "group-tab-alignment",
         "category":  "GroupCommands",
         "name":  "Sekme hizalaması (bu grup)…",
-        "description":  "Bu grup için geçerlidir. Ayarlardaki değer yeni gruplarda kullanılır.",
+        "description":  "Değişiklik yalnızca bu grup için geçerlidir. Yeni grupların varsayılan değerini değiştirmek için Ayarlar’ı açın.",
         "keywords":  "taşı hizalama orta"
     },
     {
         "id":  "group-auto-hide",
         "category":  "GroupCommands",
         "name":  "Sekmeleri otomatik gizle (bu grup)…",
-        "description":  "Bu grup için geçerlidir. Ayarlardaki değer yeni gruplarda kullanılır.",
+        "description":  "Değişiklik yalnızca bu grup için geçerlidir. Yeni grupların varsayılan değerini değiştirmek için Ayarlar’ı açın.",
         "keywords":  "daralt gizle"
     },
     {
         "id":  "combine-group-taskbar-icons",
         "category":  "GroupCommands",
         "name":  "Görev çubuğu simgelerini birleştir (bu grup)",
-        "description":  "Bu grup için geçerlidir. Ayarlardaki değer yeni gruplarda kullanılır.",
+        "description":  "Değişiklik yalnızca bu grup için geçerlidir. Yeni grupların varsayılan değerini değiştirmek için Ayarlar’ı açın.",
         "keywords":  "birleştir görev çubuğu"
     },
     {
         "id":  "change-group-icon",
         "category":  "GroupCommands",
         "name":  "Görev çubuğu simgesini değiştir…",
-        "description":  "Görev çubuğu simgeleri birleştirilmiş gruplar için geçerlidir.",
+        "description":  "Grup, görev çubuğunda tek bir simge kullandığında kullanılabilir.",
         "keywords":  "görsel simge"
     },
     {
         "id":  "restore-group-icon",
         "category":  "GroupCommands",
         "name":  "Görev çubuğu simgesini geri yükle",
-        "description":  "Görev çubuğu simgeleri birleştirilmiş gruplar için geçerlidir.",
+        "description":  "Grup, görev çubuğunda tek bir simge kullandığında kullanılabilir.",
         "keywords":  "varsayılan simge"
     },
     {
@@ -318,28 +430,28 @@
         "id":  "auto-group-app",
         "category":  "GroupCommands",
         "name":  "Bu uygulamanın pencerelerini otomatik grupla",
-        "description":  "Etkin pencerenin uygulaması için bu özelliği açar veya kapatır.",
+        "description":  "Geçerli uygulamanın açtığı pencereleri otomatik olarak gruplandırır.",
         "keywords":  "uygulama gruplama grup"
     },
     {
         "id":  "number-shortcut-for-app",
         "category":  "GroupCommands",
         "name":  "Bu uygulamada sekmeleri numarayla değiştir",
-        "description":  "Etkin pencerenin uygulaması için bu özelliği açar veya kapatır.",
+        "description":  "Bu uygulamada sekmeyi konumuna göre seçmek için sayısal kısayolları kullanın.",
         "keywords":  "rakam numara sayı uygulama"
     },
     {
         "id":  "tab-shortcuts-for-app",
         "category":  "GroupCommands",
         "name":  "Bu uygulamada sekmeler için klavye kısayollarını kullan",
-        "description":  "Kapalıyken Ctrl+Tab gibi kısayolları uygulamanın kendisi işler.",
+        "description":  "Bu seçeneği kapatırsanız sayısal kısayollar dahil tüm sekme kısayollarını uygulama işler. WindowTabs genel kısayolları çalışmaya devam eder.",
         "keywords":  "hariç tut kara liste uygulama tuşlar"
     },
     {
         "id":  "mouse-gestures-for-app",
         "category":  "GroupCommands",
-        "name":  "Bu uygulamada fare hareketlerini kullan",
-        "description":  "Uygulamanın sağ tıklamaları kendisinin işlemesi ve bu uygulamada genel hareketlerin devre dışı kalması için kapatın.",
+        "name":  "Bu uygulamada hareketleri kullan",
+        "description":  "Bu seçeneği kapatırsanız genel hareketler dahil tüm hareketler bu uygulamada devre dışı kalır. Sağ tıklama ve farenin sağ düğmesiyle sürükleme işlemlerini uygulama kendisi yönetir.",
         "keywords":  "fare hareketleri hariç tut sağ tık"
     },
     {
@@ -353,7 +465,7 @@
         "id":  "split-pick-right",
         "category":  "SplitCommands",
         "name":  "Sağa pencere ekle…",
-        "description":  "Etkin sekmenin yanına yerleştirilebilecek pencereleri listeler.",
+        "description":  "Açık bir pencere seçip geçerli pencerenin sağına yerleştirin.",
         "keywords":  "bölünmüş görünüm bölme"
     },
     {
@@ -416,14 +528,14 @@
         "id":  "split-swap",
         "category":  "SplitCommands",
         "name":  "Bölmelerin yerini değiştir",
-        "description":  "Etkin bölmenin bulunduğu ayrımın iki tarafını yer değiştirir.",
+        "description":  "Etkin bölmeyle ayırıcının diğer tarafındaki içeriğin yerini değiştirir.",
         "keywords":  "bölünmüş görünüm bölme"
     },
     {
         "id":  "split-equalize",
         "category":  "SplitCommands",
         "name":  "Bölmeleri eşit boyutlandır",
-        "description":  "Etkin bölmenin bulunduğu ayrımın iki tarafına eşit alan verir.",
+        "description":  "Geçerli ayırıcının iki tarafına eşit alan ayırır.",
         "keywords":  "bölünmüş görünüm bölme"
     },
     {
@@ -444,14 +556,35 @@
         "id":  "split-end",
         "category":  "SplitCommands",
         "name":  "Bölünmüş görünümden çık",
-        "description":  "Tüm pencereler yeniden sekme olarak gösterilir.",
+        "description":  "Bir kerede tek pencere gösteren sekme görünümüne döner.",
         "keywords":  "bölünmüş görünüm bölme"
+    },
+    {
+        "id":  "save-group-template",
+        "category":  "GroupCommands",
+        "name":  "Geçerli grubu şablon olarak kaydet",
+        "description":  "Gruptaki uygulamalar ve klasörler sekme sırasına göre kaydedilir. Kaydedilmemiş içerikler ve uygulama oturumları şablona dahil edilmez.",
+        "keywords":  "Grup şablonları"
+    },
+    {
+        "id":  "new-group-from-template",
+        "category":  "AppCommands",
+        "name":  "Şablondan yeni grup aç",
+        "description":  "Gruptaki uygulamalar ve klasörler sekme sırasına göre kaydedilir. Kaydedilmemiş içerikler ve uygulama oturumları şablona dahil edilmez.",
+        "keywords":  "Grup şablonları"
+    },
+    {
+        "id":  "manage-group-templates",
+        "category":  "AppCommands",
+        "name":  "Grup şablonlarını yönet",
+        "description":  "Gruptaki uygulamalar ve klasörler sekme sırasına göre kaydedilir. Kaydedilmemiş içerikler ve uygulama oturumları şablona dahil edilmez.",
+        "keywords":  "Grup şablonları"
     },
     {
         "id":  "save-workspace",
         "category":  "WorkspaceCommands",
         "name":  "Çalışma alanını kaydet",
-        "description":  "Geçerli pencere gruplarını ve konumlarını yeni bir çalışma alanı olarak kaydeder.",
+        "description":  "Geçerli pencereleri, gruplarını ve konumlarını yeni bir çalışma alanı olarak kaydeder.",
         "keywords":  "çalışma alanı düzen"
     },
     {
@@ -465,21 +598,21 @@
         "id":  "restore-workspace-named",
         "category":  "WorkspaceCommands",
         "name":  "Çalışma alanını geri yükle…",
-        "description":  "Kayıtlı çalışma alanlarını listeler.",
+        "description":  "Pencereleri ve yerleşimlerini geri yüklemek için kayıtlı bir çalışma alanı seçin.",
         "keywords":  "düzen yerleşim"
     },
     {
         "id":  "delete-workspace",
         "category":  "WorkspaceCommands",
         "name":  "Çalışma alanını sil…",
-        "description":  "Silinecek çalışma alanını seçebilmeniz için kayıtlı çalışma alanlarını listeler.",
+        "description":  "Kayıtlı çalışma alanı seçtiğiniz anda silinir. Açık pencereler kapanmaz.",
         "keywords":  "kaldır sil düzen yerleşim"
     },
     {
         "id":  "swap-tab-colors",
         "category":  "SettingsCommands",
-        "name":  "Etkin ve etkin olmayan sekmelerin renklerini değiş tokuş et",
-        "description":  "Etkin sekmenin rengiyle etkin olmayan sekmelerin rengini birbiriyle değiştirir.",
+        "name":  "Etkin ve etkin olmayan sekmelerin renklerini birbiriyle değiştir",
+        "description":  "Etkin ve etkin olmayan sekmelerin arka plan renklerini birbiriyle değiştirir.",
         "keywords":  "renk renklendirme"
     },
     {
@@ -497,17 +630,136 @@
         "keywords":  "tercihler seçenekler"
     },
     {
+        "id":  "edge-top-up",
+        "category":  "SettingsCommands",
+        "name":  "Üst kenar · Yukarı kaydır",
+        "description":  "Bir eylemi çalıştırmak için ekranın dış kenarında fare tekerleğini döndürün veya orta düğmeye tıklayın.",
+        "keywords":  "fare hareketi kenar tekerlek orta tık ses düzeyi"
+    },
+    {
+        "id":  "edge-top-down",
+        "category":  "SettingsCommands",
+        "name":  "Üst kenar · Aşağı kaydır",
+        "description":  "Bir eylemi çalıştırmak için ekranın dış kenarında fare tekerleğini döndürün veya orta düğmeye tıklayın.",
+        "keywords":  "fare hareketi kenar tekerlek orta tık ses düzeyi"
+    },
+    {
+        "id":  "edge-top-middle",
+        "category":  "SettingsCommands",
+        "name":  "Üst kenar · Orta tıklama",
+        "description":  "Bir eylemi çalıştırmak için ekranın dış kenarında fare tekerleğini döndürün veya orta düğmeye tıklayın.",
+        "keywords":  "fare hareketi kenar tekerlek orta tık ses düzeyi"
+    },
+    {
+        "id":  "edge-bottom-up",
+        "category":  "SettingsCommands",
+        "name":  "Alt kenar · Yukarı kaydır",
+        "description":  "Bir eylemi çalıştırmak için ekranın dış kenarında fare tekerleğini döndürün veya orta düğmeye tıklayın.",
+        "keywords":  "fare hareketi kenar tekerlek orta tık ses düzeyi"
+    },
+    {
+        "id":  "edge-bottom-down",
+        "category":  "SettingsCommands",
+        "name":  "Alt kenar · Aşağı kaydır",
+        "description":  "Bir eylemi çalıştırmak için ekranın dış kenarında fare tekerleğini döndürün veya orta düğmeye tıklayın.",
+        "keywords":  "fare hareketi kenar tekerlek orta tık ses düzeyi"
+    },
+    {
+        "id":  "edge-bottom-middle",
+        "category":  "SettingsCommands",
+        "name":  "Alt kenar · Orta tıklama",
+        "description":  "Bir eylemi çalıştırmak için ekranın dış kenarında fare tekerleğini döndürün veya orta düğmeye tıklayın.",
+        "keywords":  "fare hareketi kenar tekerlek orta tık ses düzeyi"
+    },
+    {
+        "id":  "edge-left-up",
+        "category":  "SettingsCommands",
+        "name":  "Sol kenar · Yukarı kaydır",
+        "description":  "Bir eylemi çalıştırmak için ekranın dış kenarında fare tekerleğini döndürün veya orta düğmeye tıklayın.",
+        "keywords":  "fare hareketi kenar tekerlek orta tık ses düzeyi"
+    },
+    {
+        "id":  "edge-left-down",
+        "category":  "SettingsCommands",
+        "name":  "Sol kenar · Aşağı kaydır",
+        "description":  "Bir eylemi çalıştırmak için ekranın dış kenarında fare tekerleğini döndürün veya orta düğmeye tıklayın.",
+        "keywords":  "fare hareketi kenar tekerlek orta tık ses düzeyi"
+    },
+    {
+        "id":  "edge-left-middle",
+        "category":  "SettingsCommands",
+        "name":  "Sol kenar · Orta tıklama",
+        "description":  "Bir eylemi çalıştırmak için ekranın dış kenarında fare tekerleğini döndürün veya orta düğmeye tıklayın.",
+        "keywords":  "fare hareketi kenar tekerlek orta tık ses düzeyi"
+    },
+    {
+        "id":  "edge-right-up",
+        "category":  "SettingsCommands",
+        "name":  "Sağ kenar · Yukarı kaydır",
+        "description":  "Bir eylemi çalıştırmak için ekranın dış kenarında fare tekerleğini döndürün veya orta düğmeye tıklayın.",
+        "keywords":  "fare hareketi kenar tekerlek orta tık ses düzeyi"
+    },
+    {
+        "id":  "edge-right-down",
+        "category":  "SettingsCommands",
+        "name":  "Sağ kenar · Aşağı kaydır",
+        "description":  "Bir eylemi çalıştırmak için ekranın dış kenarında fare tekerleğini döndürün veya orta düğmeye tıklayın.",
+        "keywords":  "fare hareketi kenar tekerlek orta tık ses düzeyi"
+    },
+    {
+        "id":  "edge-right-middle",
+        "category":  "SettingsCommands",
+        "name":  "Sağ kenar · Orta tıklama",
+        "description":  "Bir eylemi çalıştırmak için ekranın dış kenarında fare tekerleğini döndürün veya orta düğmeye tıklayın.",
+        "keywords":  "fare hareketi kenar tekerlek orta tık ses düzeyi"
+    },
+    {
+        "id":  "corner-top-left",
+        "category":  "SettingsCommands",
+        "name":  "Sol üst köşe",
+        "description":  "Bir eylemi çalıştırmak için işaretçiyi ekranın dış köşelerinden birinde bekletin.",
+        "keywords":  "fare hareketi etkin köşe tetikleme"
+    },
+    {
+        "id":  "corner-top-right",
+        "category":  "SettingsCommands",
+        "name":  "Sağ üst köşe",
+        "description":  "Bir eylemi çalıştırmak için işaretçiyi ekranın dış köşelerinden birinde bekletin.",
+        "keywords":  "fare hareketi etkin köşe tetikleme"
+    },
+    {
+        "id":  "corner-bottom-left",
+        "category":  "SettingsCommands",
+        "name":  "Sol alt köşe",
+        "description":  "Bir eylemi çalıştırmak için işaretçiyi ekranın dış köşelerinden birinde bekletin.",
+        "keywords":  "fare hareketi etkin köşe tetikleme"
+    },
+    {
+        "id":  "corner-bottom-right",
+        "category":  "SettingsCommands",
+        "name":  "Sağ alt köşe",
+        "description":  "Bir eylemi çalıştırmak için işaretçiyi ekranın dış köşelerinden birinde bekletin.",
+        "keywords":  "fare hareketi etkin köşe tetikleme"
+    },
+    {
+        "id":  "open-system-screenshot",
+        "category":  "AppCommands",
+        "name":  "Ekran görüntüsü al",
+        "description":  "Windows Ekran Alıntısı Aracı’nı açar (ms-screenclip:).",
+        "keywords":  "ekran görüntüsü alıntı yakala OCR screenclip"
+    },
+    {
         "id":  "refresh-windows",
         "category":  "AppCommands",
         "name":  "Pencereleri yeniden tara",
-        "description":  "Önceden gözden kaçan pencereleri gruplar.",
+        "description":  "WindowTabs’ın algılamadığı açık pencereleri arar ve koşulları karşılayanları gruplandırır.",
         "keywords":  "yeniden tara yenile yükle"
     },
     {
         "id":  "exit",
         "category":  "AppCommands",
         "name":  "WindowTabs\u0027ten çık",
-        "description":  "Her pencere kendi çerçevesini geri alır.",
+        "description":  "WindowTabs’ı kapatır ve pencereleri yeniden ayrı ayrı gösterir.",
         "keywords":  "çık kapat"
     }
 ]

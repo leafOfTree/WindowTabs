@@ -8,11 +8,9 @@ while (walker.nextNode()) {
   if (key && !node.parentElement.closest('style, script, [data-language]:not([data-language=auto])')) textEntries.push({node, original, key});
 }
 const labels = Array.from(page.querySelectorAll('[aria-label]'), el => [el, el.ariaLabel]);
-const illustrationKeys = ['Bring related windows together','Switch with familiar tabs','Work side by side','Auto-group new windows','Keep apps together by rule','Restore a familiar layout'];
-const illustrationLabels = Array.from(page.querySelectorAll('.core-illustrations img,.concept-art img'), img => [img,img.alt]);
-const description = document.querySelector('meta[name="description"]');
-const originalDescription = description.content;
-const descriptions = {zh:'将桌面窗口归组为标签页，并排工作，随时恢复工作区布局。',ja:'デスクトップのウィンドウをタブにまとめ、並べて作業し、いつもの配置を保存できます。',ko:'데스크톱 창을 탭으로 묶고 나란히 작업하며 익숙한 배치를 저장하세요.',ar:'اجمع نوافذ سطح المكتب في تبويبات واعمل جنبًا إلى جنب واحفظ ترتيب نوافذك.'};
+const illustrations = Array.from(page.querySelectorAll('img[alt]:not([alt=""])'), img => [img, img.alt]);
+const descriptions = Array.from(document.querySelectorAll('meta[name="description"], meta[property="og:description"], meta[name="twitter:description"], meta[property="og:image:alt"], meta[name="twitter:image:alt"]'), meta => [meta, meta.content]);
+const titles = document.querySelectorAll('meta[property="og:title"], meta[name="twitter:title"]');
 
 const themeSwitch = document.querySelector('#site-theme');
 const picker = document.querySelector('.language-picker');
@@ -64,16 +62,26 @@ async function applyLanguage() {
   document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
   for (const {node, original, key} of textEntries) node.data = original.replace(key, () => translate(key));
   for (const [el, key] of labels) el.ariaLabel = translate(key);
-  illustrationLabels.forEach(([img, original], i) => { img.alt = language === 'en' ? original : translate(illustrationKeys[i]); });
+  for (const [img, key] of illustrations) img.alt = translate(key);
+  for (const [meta, key] of descriptions) meta.content = translate(key);
   document.title = 'WindowTabs — ' + translate('Browser-style tabs for your desktop windows');
-  description.content = descriptions[language] || (language === 'en' ? originalDescription : translate('Browser-style tabs for your desktop windows'));
+  for (const meta of titles) meta.content = document.title;
   themeSwitch.title = translate('Dark mode');
   document.dispatchEvent(new Event('site-languagechange'));
 }
-try {
-  const saved = localStorage.getItem('site-language');
-  if (languages.has(saved)) preference = saved;
-} catch { /* Storage may be disabled. */ }
+function readLanguage() {
+  try {
+    const saved = localStorage.getItem('site-language');
+    preference = languages.has(saved) ? saved : 'auto';
+  } catch { /* Storage may be disabled. */ }
+}
+readLanguage();
+// Back from the guide can restore a cached homepage with the previous language.
+window.addEventListener('pageshow', event => {
+  if (!event.persisted) return;
+  readLanguage();
+  applyLanguage();
+});
 let closeTimer;
 picker.addEventListener('pointerenter', event => {
   clearTimeout(closeTimer);

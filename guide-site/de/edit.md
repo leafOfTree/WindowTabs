@@ -1,10 +1,16 @@
+---
+description: Verteile Fenster auf Gruppen und speichere die neue Anordnung.
+---
+
 # Gruppen bearbeiten
 
-1. Öffne die [Befehlspalette](./palette.md) und wähle **Gruppen bearbeiten…**. Jede Zeile steht für eine Gruppe. Einzelne Fenster erscheinen darunter.
-2. Ziehe einen Tab auf die Leiste einer anderen Zeile oder auf **Neue Gruppe**. Um ganze Gruppen zusammenzuführen, ziehe eine freie Stelle der ersten Zeile auf die zweite.
+1. Öffne die [Befehlspalette](./palette.md) und wähle **Gruppen bearbeiten…**. Jede Zeile steht für eine Gruppe. Fenster ohne Gruppe findest du darunter im Bereich **Nicht gruppiert**.
+2. Ziehe einen Tab auf die Tableiste einer anderen Zeile oder auf **Neue Gruppe**. Um zwei Gruppen zusammenzuführen, ziehe eine Zeile an einer freien Stelle auf die andere.
 3. Prüfe die Anordnung und klicke auf **Speichern**. Jetzt übernehmen die Fenster auf dem Desktop die neue Gruppierung.
 
 <GuideScreenshot kind="edit" caption="Englische Oberfläche. Jede Zeile ist eine Gruppe. Jeder Tab darin steht für ein Fenster." />
+
+Auch wenn Tabs für eine App ausgeschaltet sind, kannst du ein Fenster vorübergehend zu einer Gruppe hinzufügen. Die Anwendungsregeln bleiben unverändert. Nach einem Neustart von WindowTabs kehrt das Fenster nicht in die Gruppe zurück.
 
 <GuideDiagram kind="edit" caption="Lege den markierten Tab in der Lücke auf der anderen Leiste ab." />
 
@@ -12,13 +18,13 @@
 
 ## Trennen, auflösen oder schließen
 
-Ziehe einen einzelnen Tab aus der Gruppe, um sein Fenster zu lösen. Um alle Fenster zu trennen, klicke mit der rechten Maustaste auf eine freie Stelle der Gruppenzeile und wähle **Gruppierung aufheben**. Die Fenster bleiben geöffnet.
-
-Ziehe einen Tab in den Schließbereich, wenn du sein Fenster beim Speichern schließen möchtest. Vor dem Speichern kannst du im Kontextmenü noch **Offen lassen** wählen.
+- Um ein einzelnes Fenster aus der Gruppe zu lösen, klicke mit der rechten Maustaste auf seinen Tab und wähle **Neue Gruppe**. Bei einem temporären Tab bringt **Gruppierung aufheben** das Fenster zurück in den Bereich **Nicht gruppiert**.
+- Um alle Fenster einer Gruppe zu trennen, klicke mit der rechten Maustaste auf eine freie Stelle der Zeile und wähle **Gruppierung aufheben**. Alle Fenster bleiben geöffnet.
+- Soll sich ein Fenster beim Speichern schließen, ziehe seinen Tab in den Bereich **Beim Speichern schließen**. Vor dem Speichern kannst du das rückgängig machen. Klicke dazu mit der rechten Maustaste auf den Tab in diesem Bereich und wähle **Offen lassen**.
 
 ## Nächste Schritte {#next}
 
 <div class="guide-next">
-<a href="./rules.html"><strong>Fenster verschiedener Apps per Regel gruppieren</strong><span>Bringe die Apps für eine Aufgabe in derselben Gruppe zusammen.</span></a>
-<a href="./workspace.html"><strong>Arbeitsbereiche speichern und wiederherstellen</strong><span>Hole deine Gruppen an ihre gespeicherten Positionen zurück.</span></a>
+<a href="./rules.html"><strong>Fenster verschiedener Apps per Regel gruppieren</strong><span>Fasse Fenster verschiedener Apps automatisch in einer Gruppe zusammen.</span></a>
+<a href="./workspace.html"><strong>Arbeitsbereiche speichern und wiederherstellen</strong><span>Stelle die gespeicherten Gruppen und Fensterpositionen wieder her.</span></a>
 </div>

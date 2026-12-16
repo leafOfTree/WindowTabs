@@ -15,19 +15,19 @@ description: 把記事本和檔案總管放進同一組，按一下分頁就能�
 
 按住**記事本視窗上方的 WindowTabs 分頁**，拖到檔案總管上方的 WindowTabs 分頁列後鬆開。現在兩個視窗共用一條分頁列。
 
-<ProductDemo kind="drag" label="示範中，記事本先加入分頁群組，再從組中拖出。" />
+<ProductDemo kind="drag" label="把記事本視窗拖曳到分頁群組，再將它拖出群組。" />
 
 ## 3. 切換分頁或移出視窗 {#switch}
 
 按一下分頁即可顯示對應視窗。要移出視窗，把它的分頁拖到桌面空白處再鬆開。
 
-## 新增已經開啟的視窗 {#add-window}
+## 加入已開啟的視窗 {#add-window}
 
-在群組分頁列的 **+** 上按一下滑鼠右鍵。輸入視窗標題或應用程式名稱，選取要新增的視窗，它就會加入目前群組。
+將滑鼠指標移到群組的分頁列，在 **+** 上按右鍵。依視窗標題或應用程式名稱搜尋，選取一或多個視窗，再按一下**加入選取的視窗**。
 
 ## 下一步 {#next}
 
 <div class="guide-next">
-<a href="./appearance.html"><strong>調整分頁列外觀</strong><span>把分頁列放在視窗頂部或側邊，也可以調整分頁樣式和隱藏方式。</span></a>
-<a href="./edit.html"><strong>編輯群組</strong><span>在同一個視窗裡整理多個組。按一下「儲存」後，更改才會生效。</span></a>
+<a href="./appearance.html"><strong>調整分頁列外觀</strong><span>將分頁列移到視窗上方、下方或左右兩側，調整樣式和自動隱藏方式。</span></a>
+<a href="./edit.html"><strong>編輯群組</strong><span>在同一個視窗中整理多個群組。按一下「儲存」後，變更才會生效。</span></a>
 </div>

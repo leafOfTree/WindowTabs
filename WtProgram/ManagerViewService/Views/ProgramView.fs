@@ -25,10 +25,7 @@ module private ProgramItems =
         TreeListItem(window.text,Icon=Option.toObj (ImgHelper.windowIcon window),Glyph=WindowGlyph)
 type ProgramView() as this=
     let invoker = InvokerService.invoker
-    let list =
-        new SettingsTreeList([TreeListColumn(tr Strings.Common.name,0,TextColumn)
-                              TreeListColumn(tr Strings.AppRules.tabs,130,CheckColumn)
-                              TreeListColumn(tr Strings.AppRules.autoGroup,130,CheckColumn)])
+    let list = new SettingsTreeList(ProgramView.columns())
     let apps() = list.Roots |> List.ofSeq
     let path (item:TreeListItem) = item.Tag :?> string
     /// The colour each app's tabs take, as a dot after its name. On this thread: the settings are read here.
@@ -124,6 +121,17 @@ type ProgramView() as this=
             subscription.Dispose()
             colorSubscription.Dispose()
             ImgHelper.disposeItems list.Roots)
+
+    /// Give a long Auto-group heading spare room from Tabs before taking space from app names.
+    static member columns() =
+        let needed text =
+            let size = TextRenderer.MeasureText(tr text,SettingsUi.bodyFont(),Size.Empty,TextFormatFlags.NoPrefix ||| TextFormatFlags.SingleLine)
+            int (ceil (float size.Width / Dpi.currentFactor())) + 12
+        let grouping = max 130 (needed Strings.AppRules.autoGroup)
+        let tabs = max (needed Strings.AppRules.tabs) (260-grouping)
+        [TreeListColumn(tr Strings.Common.name,0,TextColumn)
+         TreeListColumn(tr Strings.AppRules.tabs,tabs,CheckColumn)
+         TreeListColumn(tr Strings.AppRules.autoGroup,grouping,CheckColumn)]
 
     member private this.populateNodes() =
         // Only the first scan says so: later ones replace the list in place.

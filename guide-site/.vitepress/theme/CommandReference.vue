@@ -1,14 +1,15 @@
 <script setup>
 import { computed, ref } from 'vue'
+import { searchTerm } from '../searchTerm.mjs'
 
 const props = defineProps({ rows: Array, labels: Array })
 const query = ref('')
 const copied = ref('')
 const categories = ['TabCommands', 'GroupCommands', 'SplitCommands', 'WorkspaceCommands', 'SettingsCommands', 'AppCommands']
 const groups = computed(() => {
-  const words = query.value.trim().toLowerCase().split(/\s+/)
+  const words = searchTerm(query.value).trim().split(/\s+/)
   const matches = props.rows.filter(row => {
-    const text = [row.name, row.id, row.keywords, row.description].join(' ').toLowerCase()
+    const text = searchTerm([row.name, row.id, row.keywords, row.description].join(' '))
     return words.every(word => text.includes(word))
   })
   return categories.map((category, index) => ({

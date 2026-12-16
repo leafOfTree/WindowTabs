@@ -1,8 +1,14 @@
+---
+description: Sorteer je tabbladen en maak veelgebruikte tabbladen vast.
+---
+
 # Tabbladen kiezen, sorteren en vastmaken
 
-Klik op een tabblad om het venster naar voren te halen. Je kunt ook met het muiswiel over de balk door de tabbladen bladeren.
+Klik op een tabblad om het venster naar voren te halen. Beweeg de aanwijzer naar de tabbladbalk en draai aan het muiswiel om van tabblad te wisselen.
 
-Standaard verschijnt **+** als je de aanwijzer over de balk beweegt. Klik erop voor een nieuw venster van de actieve app of klik met rechts om een bestaand venster toe te voegen. Wil je tabbladen met het muiswiel sluiten, schakel dan **Tabblad sluiten met de middelste muisknop** in onder **Instellingen → Sneltoetsen**.
+Standaard verschijnt de knop `+` als je de aanwijzer over de balk beweegt. Klik erop voor een nieuw venster van de actieve app of klik met rechts om een bestaand venster toe te voegen.
+
+Klik met de middelste muisknop op een tabblad om het bijbehorende venster te sluiten. Onder **Instellingen → Sneltoetsen** kun je **Tabblad sluiten met de middelste muisknop** aan- of uitzetten.
 
 ## De volgorde aanpassen {#reorder}
 
@@ -18,11 +24,11 @@ Klik met de rechtermuisknop op het tabblad en kies **Tabblad vastmaken**. Het st
 
 ## Vensters met dezelfde titel herkennen {#rename}
 
-Selecteer een tabblad en kies **Tabblad hernoemen** in het [opdrachtenpalet](./palette.md). Geef twee Verkenner-vensters bijvoorbeeld de namen ‘Project’ en ‘Naslag’. Met **Tabbladnaam herstellen** gebruik je de oorspronkelijke venstertitel weer.
+Hebben twee tabbladen van Verkenner dezelfde titel? Selecteer ze één voor één en kies **Tabblad hernoemen** in het [opdrachtenpalet](./palette.md). Geef ze bijvoorbeeld de namen ‘Project’ en ‘Naslag’. Met **Tabbladnaam herstellen** gebruik je de oorspronkelijke venstertitel weer.
 
 <GuideDiagram kind="rename" :tab-names="['Map', 'Project', 'Naslag']" caption="Met eigen namen zie je meteen welk venster je nodig hebt." />
 
-Gebruik **Tabbladkleur…** om een kleur te kiezen. Met **Tabbladkleur voor deze groep onthouden** bewaar je die voor de groep.
+Kies **Tabbladkleur…** in het opdrachtenpalet om de kleur van het actieve tabblad te wijzigen. Heb je de groep handmatig of met een regel voor meerdere apps gemaakt? Dan kun je na het kiezen van een kleur ook **Tabbladkleur voor deze groep onthouden** selecteren.
 
 ## Volgende stappen {#next}
 

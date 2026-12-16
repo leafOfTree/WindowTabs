@@ -23,11 +23,11 @@ Cliquez sur un onglet pour afficher sa fenêtre. Pour la séparer du groupe, fai
 
 ## Ajouter une fenêtre déjà ouverte {#add-window}
 
-Survolez la barre du groupe, puis faites un clic droit sur **+**. Saisissez le titre de la fenêtre ou le nom de l’application et sélectionnez le résultat.
+Placez le pointeur sur la barre d’onglets du groupe et faites un clic droit sur **+**. Recherchez les fenêtres par titre ou par nom d’application. Sélectionnez-en une ou plusieurs, puis cliquez sur **Ajouter les fenêtres sélectionnées**.
 
 ## Pour aller plus loin {#next}
 
 <div class="guide-next">
-<a href="./appearance.html"><strong>Personnaliser la barre d’onglets</strong><span>Choisissez la position et le style de vos onglets.</span></a>
-<a href="./edit.html"><strong>Modifier les groupes</strong><span>Déplacez des fenêtres entre les groupes avant d’enregistrer.</span></a>
+<a href="./appearance.html"><strong>Personnaliser la barre d’onglets</strong><span>Placez la barre sur l’un des quatre bords de la fenêtre. Choisissez son apparence et le moment où elle se masque.</span></a>
+<a href="./edit.html"><strong>Modifier les groupes</strong><span>Déplacez les fenêtres d’un groupe à l’autre, puis enregistrez vos modifications.</span></a>
 </div>

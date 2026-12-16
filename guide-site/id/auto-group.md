@@ -1,20 +1,25 @@
-# Kelompokkan jendela dari satu aplikasi
+---
+description: Kelompokkan jendela baru File Explorer secara otomatis dan kenali aturan yang lebih diutamakan.
+---
 
-1. Buka jendela File Explorer. Klik kanan tab WindowTabs di atasnya dan aktifkan **Kelompokkan jendela secara otomatis**.
-2. Buka jendela File Explorer lain. Tab baru akan bergabung dengan grup yang sudah ada.
-3. Agar jendela berikutnya kembali terbuka secara terpisah, nonaktifkan opsi yang sama.
+# Mengelompokkan jendela satu aplikasi secara otomatis
 
-<GuideScreenshot kind="auto" caption="Antarmuka berbahasa Inggris. Di Pengaturan → Aturan aplikasi, centang Tab dan Pengelompokan otomatis pada baris explorer.exe." />
+1. Buka File Explorer. Di **Pengaturan → Aturan aplikasi**, centang **Pengelompokan otomatis** pada baris `explorer.exe`. Opsi **Tab** ikut dicentang. Jika hanya **Tab** yang aktif, jendela tetap terpisah kecuali ada aturan yang mengelompokkannya.
+2. Buka jendela File Explorer kedua di desktop virtual yang sama. Menambah tab di dalam File Explorer tidak memicu pengelompokan. Anda juga bisa mengaktifkan atau menonaktifkan fitur ini dengan mengeklik kanan tab WindowTabs lalu memilih **Kelompokkan jendela secara otomatis**.
 
-Jika jendela baru cocok dengan [aturan lintas aplikasi](./rules.md), jendela itu masuk ke grup yang ditentukan. Jendela lainnya mengikuti pengaturan pengelompokan otomatis aplikasi.
-
-Jika pengelompokan otomatis aktif, jendela Explorer yang baru akan mencari grup otomatis Explorer di desktop virtual yang sama. Jika tidak ada, jendela itu bisa bergabung dengan grup manual yang sudah berisi jendela Explorer. Mengubah pengaturan ini tidak mengembalikan jendela yang sudah terbuka ke grup manual.
+<GuideScreenshot kind="auto" caption="Pada tampilan berbahasa Inggris, Tabs (Tab) dan Auto-group (Pengelompokan otomatis) dicentang untuk File Explorer. Untuk Notepad, hanya Tabs yang dicentang." />
 
 <ProductDemo kind="auto-group" label="Jendela File Explorer bergabung dalam satu grup. Animasi penggabungan ditambahkan saat penyuntingan agar perpindahannya mudah diikuti." />
+
+## Ke grup mana jendela akan masuk? {#priority}
+
+1. Saat dimulai ulang, WindowTabs terlebih dahulu mencoba mengembalikan jendela yang masih terbuka ke grup sebelumnya. Untuk jendela baru, [aturan lintas aplikasi](./rules.md) yang cocok lebih diutamakan daripada pengelompokan otomatis.
+2. Jika **Pengelompokan otomatis** aktif, jendela baru lainnya masuk ke grup otomatis untuk aplikasi tersebut di desktop virtual yang sama. Jika belum ada grup seperti itu, jendela pertama memulai grup baru. Grup yang Anda buat sendiri tetap terpisah.
+3. Jika aturan **Semua jendela** aktif, baris aplikasi tidak dapat diubah. Pilihan Anda tetap tersimpan. Untuk mengubahnya, batasi aturan dengan syarat seperti judul jendela atau nonaktifkan aturan tersebut.
 
 ## Langkah berikutnya {#next}
 
 <div class="guide-next">
-<a href="./rules.html"><strong>Satukan aplikasi berbeda dengan aturan</strong><span>Satukan aplikasi yang digunakan untuk tugas yang sama.</span></a>
-<a href="./edit.html"><strong>Edit grup</strong><span>Pindahkan jendela antargrup dan simpan susunannya.</span></a>
+<a href="./rules.html"><strong>Mengelompokkan jendela dari beberapa aplikasi dengan aturan</strong><span>Gunakan aturan untuk menyatukan jendela dari beberapa aplikasi.</span></a>
+<a href="./edit.html"><strong>Mengedit grup</strong><span>Pindahkan jendela antargrup dan simpan susunannya.</span></a>
 </div>

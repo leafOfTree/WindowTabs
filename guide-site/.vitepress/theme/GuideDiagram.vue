@@ -7,6 +7,13 @@ defineProps({
   tabNames: Array,
   caption: { type: String, required: true }
 })
+
+const barPositions = [
+  'translate(2 46) rotate(90) translate(0 -11)',
+  'translate(17 31)',
+  'translate(141 46) rotate(90)',
+  'translate(17 134)'
+]
 </script>
 
 <template>
@@ -23,10 +30,10 @@ defineProps({
         <path class="arrow" d="M240 72v16m-5-5 5 5 5-5"/>
       </template>
       <template v-else-if="kind === 'position'">
-        <g v-for="(dock, i) in ['left', 'top', 'right']" :key="dock" :transform="`translate(${18 + i * 150} 0)`">
+        <g v-for="(dock, i) in barPositions" :key="dock" :transform="`translate(${12 + i * 116} 15) scale(.77)`">
           <rect class="window" x="15" y="44" width="113" height="88" rx="6"/>
           <path class="detail" d="M16 63h111 M32 82h54 M32 93h72"/>
-          <g :transform="dock === 'top' ? 'translate(17 31)' : dock === 'left' ? 'translate(2 46) rotate(90) translate(0 -11)' : 'translate(141 46) rotate(90)'">
+          <g :transform="dock">
             <rect class="selected" width="33" height="11" rx="3"/>
             <rect class="tab" x="36" width="33" height="11" rx="3"/>
           </g>
@@ -88,7 +95,7 @@ defineProps({
         <g v-for="(name,i) in ['Atlas','Atlas','Notes']" :key="i" :transform="`translate(62 ${16+i*47})`">
           <rect class="window" width="110" height="35" rx="5"/>
           <path class="detail" d="M1 10h108"/>
-          <text class="sample" x="12" y="27">{{ name }}</text>
+          <text class="sample" direction="ltr" x="12" y="27">{{ name }}</text>
         </g>
         <path class="arrow" d="M181 34h32q10 0 10 10v6q0 9 10 9h43 M181 80h32q10 0 10-10v-7 M269 53l7 6-7 6"/>
         <rect class="window" x="289" y="54" width="129" height="63" rx="5"/>
@@ -117,7 +124,7 @@ defineProps({
           <circle class="detail" cx="17" cy="16" r="5"/><path class="detail" d="m21 20 4 4 M34 17h62"/>
           <rect v-for="j in 2" :key="j" :class="j===i+1 ? 'selected' : 'tab'" :x="10+(j-1)*67" y="32" width="64" height="7" rx="3"/>
           <g v-for="(letter,j) in items" :key="letter" :transform="`translate(14 ${49+j*21})`">
-            <text class="sample" y="12">{{ letter }}</text><path class="detail" d="M20 7h79"/>
+            <text class="sample" direction="ltr" y="12">{{ letter }}</text><path class="detail" d="M20 7h79"/>
           </g>
         </g>
         <path class="arrow" d="M222 80h33m-7-7 7 7-7 7"/>

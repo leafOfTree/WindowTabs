@@ -24,6 +24,26 @@ type CommandLineRequest =
     | Invalid of string
 
 module CommandLine =
+    /// Console output follows the same file precedence as SettingsFileStore. Just listing
+    /// commands or workspaces must not repair or replace a settings file.
+    let private savedSettings (path:string,legacy:string) =
+        let read file =
+            try Some(JObject.Parse(File.ReadAllText file))
+            with _ -> None
+        let candidates file = [file;file+".bak"]
+        let files =
+            if File.Exists path || File.Exists(path+".bak") then candidates path
+            elif File.Exists legacy then candidates legacy
+            else []
+        files |> List.tryPick(fun file -> if File.Exists file then read file else None)
+    let private language (root:JObject) =
+        match root.["language"] with
+        | value when not (isNull value) && value.Type=JTokenType.String ->
+            value.Value<string>() |> SettingsCatalog.normalizeChoice "language"
+        | _ -> SettingsCatalog.choiceDefault "language"
+    let savedLanguage paths =
+        savedSettings paths |> Option.map language |> Option.defaultValue (SettingsCatalog.choiceDefault "language")
+
     let parse (argv:string[]) =
         match List.ofArray argv with
         | [] -> Start
@@ -37,7 +57,8 @@ module CommandLine =
         | other -> Invalid(String.Join(" ",other))
     let usage() = tr Strings.CommandLine.usage
     /// The options a command line may begin with, the long ones offered when one is mistyped.
-    let private options = ["--command";"-c";"--workspace";"-w";"--group";"-g";"--commands";"--list";"--workspaces";"--help";"-h";"/?";"--restart"]
+    let private optionsWithValue = ["--command";"-c";"--workspace";"-w";"--group";"-g"]
+    let private flags = ["--commands";"--list";"--workspaces";"--help";"-h";"/?";"--restart"]
     let private longOptions = ["--command";"--workspace";"--group";"--commands";"--workspaces";"--help"]
     let private distance (a:string) (b:string) =
         let row = Array.init (b.Length+1) id
@@ -49,12 +70,12 @@ module CommandLine =
                 row.[j] <- min (min (row.[j]+1) (row.[j-1]+1)) (diagonal+(if a.[i-1]=b.[j-1] then 0 else 1))
                 diagonal <- above
         row.[b.Length]
-    /// Why a command line is not one, in a line or two: the option that needs a value, or the one
-    /// not known with the nearest that is, then where the options are listed.
+    /// Explain missing or unexpected arguments and suggest a correction for mistyped options.
     let invalid (given:string) =
         let word = given.Split([|' '|],StringSplitOptions.RemoveEmptyEntries) |> Array.tryHead |> Option.defaultValue ""
         let problem =
-            if List.contains (word.ToLowerInvariant()) options then tr (Strings.CommandLine.needsValue word)
+            if List.contains word optionsWithValue then tr (Strings.CommandLine.needsValue word)
+            elif List.contains word flags then tr (Strings.CommandLine.noValue word)
             else
                 let near =
                     longOptions |> List.map(fun option -> option,distance (word.ToLowerInvariant()) option)
@@ -79,10 +100,10 @@ module CommandLine =
     /// Saved workspace names read from disk when no running copy answers the pipe.
     let savedWorkspaces (isStandAlone:bool) =
         try
-            let settingsPath,legacyPath = SettingsPaths.resolve isStandAlone
-            use store = new SettingsFileStore(settingsPath,250,ignore,legacyPath)
-            match store.Read() with
-            | Some text -> workspaceListing (JObject.Parse(text))
+            match SettingsPaths.resolve isStandAlone |> savedSettings with
+            | Some root ->
+                Localization.setPreference (language root)
+                workspaceListing root
             | None -> ""
         with _ -> ""
 

@@ -1,10 +1,14 @@
+---
+description: Choisissez les applications qui affichent des onglets et le réglage par défaut pour les nouvelles applications.
+---
+
 # Choisir les applications avec onglets
 
-Dans **Paramètres → Règles des applications**, cochez **Onglets** sur la ligne de l’application. Décochez la case pour masquer sa barre. Si l’application manque dans la liste, ouvrez une de ses fenêtres.
+Ouvrez **Paramètres → Règles des applications** et cherchez l’application. Si elle ne figure pas dans la liste, ouvrez l’une de ses fenêtres, puis revenez aux paramètres. Cochez **Onglets** pour afficher la barre d’onglets dans ses fenêtres. Si vous décochez cette case, vous désactivez aussi le regroupement automatique pour cette application.
 
-Si une règle couvre toutes les fenêtres d’une application, sa ligne dans la liste ci-dessus est grisée. [Groupes multi-applications](./rules.md)
+Si une règle s’applique à toutes les fenêtres de l’application, les deux cases sont grisées. Modifiez la règle sous [**Groupes multi-applications**](./rules.md).
 
-Pour réunir aussi ses nouvelles fenêtres dans le même groupe, cochez [**Regroupement automatique**](./auto-group.md).
+Cochez [**Regroupement automatique**](./auto-group.md) pour réunir les nouvelles fenêtres de l’application dans un même groupe. Cette option active aussi les onglets.
 
 ## Nouvelles applications
 

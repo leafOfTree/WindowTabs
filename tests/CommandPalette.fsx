@@ -346,8 +346,14 @@ let main() =
             runDone "remember-group-color" active
             note groupColor.Value.IsNone "Remember tab color for this group run again did not forget it")
         attempt "clear-tab-color" (fun () ->
+            runDone "remember-tab-color" active
+            runDone "remember-group-color" active
+            note (AppTabColors.remembered path && groupColor.Value.IsSome) "No remembered colours to clear"
             runDone "clear-tab-color" active
             settle active
+            note (not (AppTabColors.remembered path) && groupColor.Value.IsNone) "Clear tab color left an app or group colour"
+            let help = Strings.Commands.clearTabColor.description.en
+            note (help.Contains "app" && help.Contains "group") "Clear tab color must mention both remembered colours"
             note (not (tabColors.ContainsKey active)) "Clear tab color left the colour")
         commandsRun.Add "custom-tab-color" |> ignore
         commandsRun.Add "change-tab-icon" |> ignore
@@ -368,6 +374,9 @@ let main() =
                 settle active
             | _ -> failwith "Built-in icons did not open a choice list")
         attempt "restore-tab-icon" (fun () ->
+            note (List.forall2 (<>) (Localization.all Strings.Commands.restoreTabIcon.description)
+                                    (Localization.all Strings.Commands.changeTabIcon.description))
+                 "Restore tab icon must not describe choosing a custom picture"
             note (not ((Commands.find "restore-tab-icon").Value.enabled active)) "Restore tab icon is offered without a custom icon"
             let group = groups() |> List.find(fun group -> (group :> IGroup).windows.contains((=)active))
             (group :> IGroup).run(SetTabIcon(active,Some "missing-test-icon.png"))
@@ -405,6 +414,8 @@ let main() =
             note (not (called (sprintf "detachTab %d" active))) "Ungroup this group took out the tab in front too"
             note ((Commands.find "ungroup-tabs").Value.enabled (hwndOf "Delta")) "Ungroup this group is dimmed in a group of two")
         attempt "move-tab-to-group" (fun () ->
+            note (not (Strings.Commands.moveTabToGroup.description.en.Contains "first tab"))
+                 "Move tab to group still describes only the first tab"
             let bravo = hwndOf "Bravo"
             let options = choicesOf "move-tab-to-group" bravo
             // Each group by an icon for each of its apps and the title of its window in front, then
@@ -901,6 +912,8 @@ let main() =
             runDone "close-all-tabs" (hwndOf "All one")
             pumpUntil "Closing all tabs" (fun () -> not (WinUserApi.IsWindow (hwndOf "All one")) && not (WinUserApi.IsWindow (hwndOf "All two"))))
         attempt "add-existing-window" (fun () ->
+            note (Strings.Commands.addExisting.description.en.Contains "windows")
+                 "The command description must allow for selecting several windows"
             let picked = hwndOf "Delta"
             let sibling = hwndOf "Echo"
             candidates <- [picked,"Delta","app"; sibling,"Echo","app"]
@@ -1024,10 +1037,13 @@ let main() =
             for caption in Localization.all command.text.caption do
                 note (not (settingNames.Contains (bare caption)) || (Commands.find command.id).Value.category=SettingsCommands)
                      (sprintf "%s is named \"%s\" as a setting is" command.id caption)
+        let turkish = Globalization.CultureInfo.GetCultureInfo("tr-TR")
         for command in Commands.all |> List.filter(fun command -> command.listed) do
             note (List.contains (tr command.text.caption) titles) (sprintf "%s is not on the Actions page" command.id)
-            for caption in Localization.all command.text.caption do
-                let entry = page.entries |> List.find(fun entry -> entry.title=tr command.text.caption)
+            let entry = page.entries |> List.find(fun entry -> entry.title=tr command.text.caption)
+            let label = command.text.caption
+            let unmarked = Text.RegularExpressions.Regex.Replace(label.ar,@"[\u0640\u064b-\u0652\u0670]","")
+            for caption in label.tr.ToUpper(turkish) :: unmarked :: Localization.all label do
                 note (TabSearch.matches caption entry) (sprintf "%s is not found by its name \"%s\"" command.id caption)
         // Moving the tabs is how many put it: "move tab" finds where they sit and line up too.
         for text in [Strings.Settings.tabPosition.caption;Strings.Settings.tabAlignment.caption;Strings.Commands.groupTabPosition.caption;Strings.Commands.groupTabAlignment.caption] do
@@ -1262,7 +1278,7 @@ let main() =
                 note (TabSearch.shown "edit" rows |> List.map fst = [1;0])
                      (sprintf "Edit groups lost to Rename tab's description in %s" language)
                 for name in Localization.all Strings.Settings.editGroups.caption do
-                    let description = { rename with keywords=[name.ToLowerInvariant()] }
+                    let description = { rename with keywords=[SearchText.key name] }
                     note (TabSearch.best name [description;edit]=Some edit)
                          (sprintf "Translated name %s lost to a description in %s" name language)
             note (Strings.Commands.renameTab.caption.en="Rename tab") "Rename tab's English name changed"

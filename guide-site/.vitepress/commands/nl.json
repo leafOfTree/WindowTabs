@@ -3,15 +3,78 @@
         "id":  "next-tab",
         "category":  "TabCommands",
         "name":  "Naar het volgende tabblad gaan",
-        "description":  "Toon het venster van het volgende tabblad in deze groep.",
+        "description":  "Toont het venster van het volgende tabblad in deze groep.",
         "keywords":  "sneltoets hotkey"
     },
     {
         "id":  "previous-tab",
         "category":  "TabCommands",
         "name":  "Naar het vorige tabblad gaan",
-        "description":  "Toon het venster van het vorige tabblad in deze groep.",
+        "description":  "Toont het venster van het vorige tabblad in deze groep.",
         "keywords":  "sneltoets hotkey"
+    },
+    {
+        "id":  "switch-to-tab-1",
+        "category":  "TabCommands",
+        "name":  "Naar tabblad 1",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-2",
+        "category":  "TabCommands",
+        "name":  "Naar tabblad 2",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-3",
+        "category":  "TabCommands",
+        "name":  "Naar tabblad 3",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-4",
+        "category":  "TabCommands",
+        "name":  "Naar tabblad 4",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-5",
+        "category":  "TabCommands",
+        "name":  "Naar tabblad 5",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-6",
+        "category":  "TabCommands",
+        "name":  "Naar tabblad 6",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-7",
+        "category":  "TabCommands",
+        "name":  "Naar tabblad 7",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-8",
+        "category":  "TabCommands",
+        "name":  "Naar tabblad 8",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-9",
+        "category":  "TabCommands",
+        "name":  "Naar tabblad 9",
+        "description":  "",
+        "keywords":  ""
     },
     {
         "id":  "last-used-tab",
@@ -21,10 +84,17 @@
         "keywords":  "sneltoets recent terug wisselen"
     },
     {
+        "id":  "switch-group-windows",
+        "category":  "TabCommands",
+        "name":  "Wisselen tussen vensters in deze groep",
+        "description":  "Kies een venster uit deze tabbladgroep.",
+        "keywords":  ""
+    },
+    {
         "id":  "search-tabs",
         "category":  "TabCommands",
         "name":  "Tussen vensters schakelen",
-        "description":  "Schakelt naar een venster op basis van titel of app-naam.",
+        "description":  "Schakelt naar een venster op basis van de venstertitel of appnaam.",
         "keywords":  "zoeken vinden"
     },
     {
@@ -38,15 +108,15 @@
         "id":  "command-palette",
         "category":  "TabCommands",
         "name":  "Opdrachtenpalet",
-        "description":  "Voert elke opdracht of instelling op naam uit.",
+        "description":  "Zoek opdrachten en instellingen op naam. Kies een opdracht om deze uit te voeren of een instelling om de waarde te wijzigen.",
         "keywords":  "acties zoeken overal"
     },
     {
         "id":  "new-tab",
         "category":  "TabCommands",
         "name":  "Nieuw tabblad",
-        "description":  "Start de app van het huidige tabblad opnieuw.",
-        "keywords":  "nieuw venster"
+        "description":  "Opent een extra venster van de app op het actieve tabblad.",
+        "keywords":  "nieuw venster starten"
     },
     {
         "id":  "close-tab",
@@ -59,28 +129,28 @@
         "id":  "rename-tab",
         "category":  "TabCommands",
         "name":  "Tabblad hernoemen",
-        "description":  "Wijzigt de tabbladnaam. Laat de naam leeg om de venstertitel weer te gebruiken.",
+        "description":  "Wijzigt de naam van het actieve tabblad. Laat het veld leeg om weer de venstertitel te gebruiken.",
         "keywords":  "tabblad"
     },
     {
         "id":  "reset-tab-name",
         "category":  "TabCommands",
         "name":  "Tabbladnaam herstellen",
-        "description":  "Het tabblad toont weer de venstertitel.",
+        "description":  "Verwijdert de aangepaste naam zodat het tabblad weer de venstertitel toont.",
         "keywords":  "tabblad"
     },
     {
         "id":  "pin-tab",
         "category":  "TabCommands",
         "name":  "Tabblad vastmaken",
-        "description":  "Vastgemaakte tabbladen blijven vooraan staan en tonen een punaise in plaats van de sluitknop. Ze blijven open als u meerdere tabbladen tegelijk sluit.",
+        "description":  "Maakt het actieve tabblad vast of los. Vastgemaakte tabbladen blijven vooraan in de groep staan en tonen een punaise in plaats van de sluitknop. Ze blijven open als u meerdere tabbladen tegelijk sluit.",
         "keywords":  "vastmaken losmaken behouden"
     },
     {
         "id":  "tab-color",
         "category":  "TabCommands",
         "name":  "Tabbladkleur…",
-        "description":  "Kies een kleur uit het palet voor het actieve tabblad of laat het zonder kleur.",
+        "description":  "Kies een kleur voor het actieve tabblad of verwijder de ingestelde kleur.",
         "keywords":  "kleur"
     },
     {
@@ -101,7 +171,7 @@
         "id":  "restore-tab-icon",
         "category":  "TabCommands",
         "name":  "Tabbladpictogram herstellen",
-        "description":  "Pas de afbeelding van dit tabblad aan. Het oorspronkelijke pictogram blijft rechtsonder zichtbaar.",
+        "description":  "Verwijdert het aangepaste tabbladpictogram en toont weer het oorspronkelijke vensterpictogram.",
         "keywords":  "tabblad"
     },
     {
@@ -115,21 +185,21 @@
         "id":  "remember-tab-color",
         "category":  "TabCommands",
         "name":  "Tabbladkleur voor deze app onthouden",
-        "description":  "Nieuwe vensters van deze app krijgen de kleur van het actieve tabblad. Voer de opdracht opnieuw uit om de opgeslagen kleur te wissen.",
+        "description":  "Stelt de kleur van het actieve tabblad in als standaardkleur voor deze app. Voer de opdracht opnieuw uit om de opgeslagen kleur te wissen.",
         "keywords":  "kleur kleuren"
     },
     {
         "id":  "remember-group-color",
         "category":  "TabCommands",
         "name":  "Tabbladkleur voor deze groep onthouden",
-        "description":  "Geeft alle tabbladen in de groep de kleur van het actieve tabblad. Dit werkt bij groepen met meerdere apps en bij groepen die door slepen zijn gemaakt. Voer de opdracht opnieuw uit om de opgeslagen kleur te wissen.",
+        "description":  "Stelt de kleur van het actieve tabblad in als standaardkleur voor een groep met meerdere apps of een handmatig gemaakte groep. Voer de opdracht opnieuw uit om de opgeslagen groepskleur te wissen.",
         "keywords":  "kleur kleuren"
     },
     {
         "id":  "clear-tab-color",
         "category":  "TabCommands",
         "name":  "Tabbladkleur verwijderen",
-        "description":  "Verwijdert de kleur van het actieve tabblad en de opgeslagen kleur voor de bijbehorende app.",
+        "description":  "Verwijdert de kleur van het actieve tabblad en de kleuren die voor de bijbehorende app en groep zijn opgeslagen.",
         "keywords":  "kleur kleuren"
     },
     {
@@ -150,7 +220,7 @@
         "id":  "new-group",
         "category":  "GroupCommands",
         "name":  "Nieuwe groep",
-        "description":  "Kies de geopende vensters voor een nieuwe tabgroep.",
+        "description":  "Kies de geopende vensters die u in een nieuwe tabbladgroep wilt plaatsen.",
         "keywords":  "samenvoegen toevoegen venster"
     },
     {
@@ -164,7 +234,7 @@
         "id":  "add-existing-window",
         "category":  "GroupCommands",
         "name":  "Een bestaand venster toevoegen",
-        "description":  "Kies een geopend venster om aan deze groep toe te voegen.",
+        "description":  "Kies een of meer geopende vensters om aan de huidige groep toe te voegen.",
         "keywords":  "samenvoegen toevoegen venster"
     },
     {
@@ -185,7 +255,7 @@
         "id":  "close-tabs-after",
         "category":  "TabCommands",
         "name":  "Tabbladen rechts sluiten",
-        "description":  "Sluit de vensters na het actieve tabblad, op een zijbalk dus de tabbladen eronder. Vastgemaakte tabbladen blijven open.",
+        "description":  "Sluit de vensters rechts van het actieve tabblad of, bij een verticale tabbladbalk, de vensters eronder. Vastgemaakte tabbladen blijven open.",
         "keywords":  "tabblad rechts onder na"
     },
     {
@@ -206,14 +276,14 @@
         "id":  "detach-tab",
         "category":  "TabCommands",
         "name":  "Tabblad naar een nieuwe groep verplaatsen",
-        "description":  "Verplaatst het tabblad naar een eigen groep, net als bij slepen naar het bureaublad.",
+        "description":  "Verplaatst het actieve tabblad naar een eigen groep.",
         "keywords":  "losmaken splitsen groepering opheffen"
     },
     {
         "id":  "ungroup-tabs",
         "category":  "GroupCommands",
         "name":  "Deze venstergroep opheffen",
-        "description":  "Verplaatst elk ander tabblad naar een eigen groep, net als bij slepen naar het bureaublad. Het actieve tabblad blijft staan.",
+        "description":  "Splitst de groep op in afzonderlijke vensters. Het actieve venster blijft op zijn plaats.",
         "keywords":  "groepering opheffen losmaken scheiden splitsen"
     },
     {
@@ -227,36 +297,78 @@
         "id":  "edit-groups",
         "category":  "GroupCommands",
         "name":  "Groepen bewerken…",
-        "description":  "Overzicht van de actieve groep om tabbladen en deelvensters te herschikken; wordt toegepast bij opslaan.",
+        "description":  "Verplaats tabbladen tussen groepen of voeg hele groepen samen. Sla de wijzigingen op om ze toe te passen.",
         "keywords":  "groepseditor indeling herschikken ordenen"
     },
     {
         "id":  "move-tab-to-group",
         "category":  "TabCommands",
         "name":  "Tabblad naar groep verplaatsen…",
-        "description":  "Toont de andere groepen met de naam van hun eerste tabblad.",
+        "description":  "Kies de groep waarnaar u het actieve tabblad wilt verplaatsen. Zoek op de groepsnaam of op de titel van een van de tabbladen in de groep.",
         "keywords":  "toevoegen samenvoegen"
     },
     {
         "id":  "group-icons-only",
         "category":  "GroupCommands",
         "name":  "Alleen pictogrammen tonen (deze groep)",
-        "description":  "Voer de opdracht opnieuw uit om de tabbladtitels weer te tonen.",
+        "description":  "Verbergt de titels van de tabbladen in deze groep. Voer de opdracht opnieuw uit om ze weer te tonen.",
         "keywords":  "titels compact"
     },
     {
         "id":  "group-tab-position",
         "category":  "GroupCommands",
         "name":  "Tabbladpositie (deze groep)…",
-        "description":  "Geldt alleen voor deze groep. De optie in de instellingen geldt voor nieuwe groepen.",
-        "keywords":  "verplaatsen boven links rechts zijkant"
+        "description":  "De wijziging geldt alleen voor deze groep. U kunt de standaardwaarde voor nieuwe groepen wijzigen in de instellingen.",
+        "keywords":  "verplaatsen boven onder links rechts zijkant"
     },
     {
         "id":  "group-always-on-top",
         "category":  "GroupCommands",
         "name":  "Venster of groep altijd op de voorgrond houden",
-        "description":  "Houdt het huidige venster of de groep op de voorgrond. Herhaal om los te maken.",
+        "description":  "Houdt het huidige venster of de groep boven andere vensters. Voer de opdracht opnieuw uit om dit uit te schakelen.",
         "keywords":  "altijd op de voorgrond"
+    },
+    {
+        "id":  "minimize-window",
+        "category":  "GroupCommands",
+        "name":  "Venster minimaliseren",
+        "description":  "Minimaliseert het actieve venster.",
+        "keywords":  "venster verbergen minimaliseren"
+    },
+    {
+        "id":  "maximize-window",
+        "category":  "GroupCommands",
+        "name":  "Venster maximaliseren of herstellen",
+        "description":  "Maximaliseert het actieve venster of herstelt het vorige formaat als het al gemaximaliseerd is.",
+        "keywords":  "venster maximaliseren herstellen vergroten"
+    },
+    {
+        "id":  "snap-window-left",
+        "category":  "GroupCommands",
+        "name":  "Venster aan de linkerschermhelft vastmaken",
+        "description":  "Plaatst het actieve venster op de linkerhelft van het huidige scherm.",
+        "keywords":  "venster uitlijnen links helft tegels"
+    },
+    {
+        "id":  "snap-window-right",
+        "category":  "GroupCommands",
+        "name":  "Venster aan de rechterschermhelft vastmaken",
+        "description":  "Plaatst het actieve venster op de rechterhelft van het huidige scherm.",
+        "keywords":  "venster uitlijnen rechts helft tegels"
+    },
+    {
+        "id":  "move-window-next-monitor",
+        "category":  "GroupCommands",
+        "name":  "Venster naar het volgende beeldscherm verplaatsen",
+        "description":  "Verplaatst het actieve venster naar het volgende scherm.",
+        "keywords":  "venster monitor scherm verplaatsen volgend"
+    },
+    {
+        "id":  "close-window",
+        "category":  "GroupCommands",
+        "name":  "Venster sluiten",
+        "description":  "Sluit het actieve venster, met of zonder tabbladen.",
+        "keywords":  "venster sluiten afsluiten"
     },
     {
         "id":  "group-keep-window-sizes",
@@ -269,42 +381,42 @@
         "id":  "group-inactive-off-screen",
         "category":  "GroupCommands",
         "name":  "Inactieve vensters buiten het scherm houden",
-        "description":  "Verplaatst inactieve vensters buiten het scherm zodat ze niet door een transparant venster heen te zien zijn.",
+        "description":  "Handig voor transparante vensters.",
         "keywords":  "Venstergedrag"
     },
     {
         "id":  "group-tab-alignment",
         "category":  "GroupCommands",
         "name":  "Tabbladuitlijning (deze groep)…",
-        "description":  "Geldt alleen voor deze groep. De optie in de instellingen geldt voor nieuwe groepen.",
+        "description":  "De wijziging geldt alleen voor deze groep. U kunt de standaardwaarde voor nieuwe groepen wijzigen in de instellingen.",
         "keywords":  "verplaatsen uitlijning midden"
     },
     {
         "id":  "group-auto-hide",
         "category":  "GroupCommands",
         "name":  "Tabbladen automatisch verbergen (deze groep)…",
-        "description":  "Geldt alleen voor deze groep. De optie in de instellingen geldt voor nieuwe groepen.",
+        "description":  "De wijziging geldt alleen voor deze groep. U kunt de standaardwaarde voor nieuwe groepen wijzigen in de instellingen.",
         "keywords":  "samenvouwen verbergen"
     },
     {
         "id":  "combine-group-taskbar-icons",
         "category":  "GroupCommands",
         "name":  "Pictogrammen op de taakbalk groeperen (deze groep)",
-        "description":  "Geldt alleen voor deze groep. De optie in de instellingen geldt voor nieuwe groepen.",
+        "description":  "De wijziging geldt alleen voor deze groep. U kunt de standaardwaarde voor nieuwe groepen wijzigen in de instellingen.",
         "keywords":  "combineren taakbalk"
     },
     {
         "id":  "change-group-icon",
         "category":  "GroupCommands",
         "name":  "Taakbalkpictogram wijzigen…",
-        "description":  "Voor groepen waarvan de taakbalkpictogrammen zijn gecombineerd.",
+        "description":  "Beschikbaar als de groep één pictogram op de taakbalk heeft.",
         "keywords":  "afbeelding pictogram"
     },
     {
         "id":  "restore-group-icon",
         "category":  "GroupCommands",
         "name":  "Taakbalkpictogram herstellen",
-        "description":  "Voor groepen waarvan de taakbalkpictogrammen zijn gecombineerd.",
+        "description":  "Beschikbaar als de groep één pictogram op de taakbalk heeft.",
         "keywords":  "standaardpictogram"
     },
     {
@@ -318,28 +430,28 @@
         "id":  "auto-group-app",
         "category":  "GroupCommands",
         "name":  "Vensters van deze app automatisch groeperen",
-        "description":  "Aan of uit voor de app van het actieve venster.",
+        "description":  "Groepeert automatisch de vensters die de huidige app opent.",
         "keywords":  "applicatie app groeperen"
     },
     {
         "id":  "number-shortcut-for-app",
         "category":  "GroupCommands",
         "name":  "Tabbladen op nummer kiezen in deze app",
-        "description":  "Aan of uit voor de app van het actieve venster.",
+        "description":  "Gebruik sneltoetsen met cijfers om in deze app een tabblad op positie te kiezen.",
         "keywords":  "cijfer nummer applicatie app"
     },
     {
         "id":  "tab-shortcuts-for-app",
         "category":  "GroupCommands",
         "name":  "Sneltoetsen voor tabbladen gebruiken in deze app",
-        "description":  "Als deze optie uitstaat, verwerkt de app toetscombinaties zoals Ctrl+Tab zelf.",
+        "description":  "Schakel deze optie uit om de app zelf de sneltoetsen voor tabbladen te laten verwerken, ook die met cijfers. De algemene sneltoetsen van WindowTabs blijven werken.",
         "keywords":  "uitsluiten zwarte lijst applicatie app toetsen"
     },
     {
         "id":  "mouse-gestures-for-app",
         "category":  "GroupCommands",
-        "name":  "Muisgebaren gebruiken in deze app",
-        "description":  "Schakel dit uit zodat de app rechtermuisklikken zelf afhandelt en globale gebaren in deze app worden uitgeschakeld.",
+        "name":  "Gebaren gebruiken in deze app",
+        "description":  "Als u deze optie uitschakelt, werken er in deze app geen gebaren meer, ook geen algemene gebaren. De app verwerkt zelf klikken en slepen met de rechtermuisknop.",
         "keywords":  "muisgebaren uitsluiten rechtermuisklik"
     },
     {
@@ -353,7 +465,7 @@
         "id":  "split-pick-right",
         "category":  "SplitCommands",
         "name":  "Venster rechts toevoegen…",
-        "description":  "Toont de vensters die u naast het actieve tabblad kunt plaatsen.",
+        "description":  "Kies een geopend venster en plaats het rechts van het huidige venster.",
         "keywords":  "gesplitste weergave deelvenster"
     },
     {
@@ -394,14 +506,14 @@
     {
         "id":  "split-focus-up",
         "category":  "SplitCommands",
-        "name":  "Naar het bovenste deelvenster gaan",
+        "name":  "Naar het deelvenster erboven gaan",
         "description":  "Verplaats de focus naar het deelvenster boven het huidige deelvenster.",
         "keywords":  "gesplitste weergave deelvenster"
     },
     {
         "id":  "split-focus-down",
         "category":  "SplitCommands",
-        "name":  "Naar het onderste deelvenster gaan",
+        "name":  "Naar het deelvenster eronder gaan",
         "description":  "Verplaats de focus naar het deelvenster onder het huidige deelvenster.",
         "keywords":  "gesplitste weergave deelvenster"
     },
@@ -423,7 +535,7 @@
         "id":  "split-equalize",
         "category":  "SplitCommands",
         "name":  "Deelvensters even groot maken",
-        "description":  "Geeft beide delen van de splitsing rond het actieve deelvenster evenveel ruimte.",
+        "description":  "Verdeelt de ruimte gelijk over beide kanten van de huidige scheidingslijn.",
         "keywords":  "gesplitste weergave deelvenster"
     },
     {
@@ -444,14 +556,35 @@
         "id":  "split-end",
         "category":  "SplitCommands",
         "name":  "Gesplitste weergave beëindigen",
-        "description":  "Alle vensters worden weer als tabbladen weergegeven.",
+        "description":  "Keert terug naar de tabbladweergave, waarin u één venster tegelijk ziet.",
         "keywords":  "gesplitste weergave deelvenster"
+    },
+    {
+        "id":  "save-group-template",
+        "category":  "GroupCommands",
+        "name":  "Huidige groep als sjabloon opslaan",
+        "description":  "Slaat de apps en mappen van de groep op in de volgorde van de tabbladen. Niet-opgeslagen inhoud en appsessies worden niet meegenomen.",
+        "keywords":  "Groepssjablonen"
+    },
+    {
+        "id":  "new-group-from-template",
+        "category":  "AppCommands",
+        "name":  "Nieuwe groep openen vanuit een sjabloon",
+        "description":  "Slaat de apps en mappen van de groep op in de volgorde van de tabbladen. Niet-opgeslagen inhoud en appsessies worden niet meegenomen.",
+        "keywords":  "Groepssjablonen"
+    },
+    {
+        "id":  "manage-group-templates",
+        "category":  "AppCommands",
+        "name":  "Groepssjablonen beheren",
+        "description":  "Slaat de apps en mappen van de groep op in de volgorde van de tabbladen. Niet-opgeslagen inhoud en appsessies worden niet meegenomen.",
+        "keywords":  "Groepssjablonen"
     },
     {
         "id":  "save-workspace",
         "category":  "WorkspaceCommands",
         "name":  "Werkruimte opslaan",
-        "description":  "Sla de huidige venstergroepen en vensterposities op als een nieuwe werkruimte.",
+        "description":  "Slaat de huidige vensters met hun groepen en posities op als een nieuwe werkruimte.",
         "keywords":  "werkruimte indeling"
     },
     {
@@ -465,21 +598,21 @@
         "id":  "restore-workspace-named",
         "category":  "WorkspaceCommands",
         "name":  "Werkruimte herstellen…",
-        "description":  "Toont de opgeslagen werkruimten.",
+        "description":  "Kies een opgeslagen werkruimte om de vensters en hun indeling te herstellen.",
         "keywords":  "indeling layout"
     },
     {
         "id":  "delete-workspace",
         "category":  "WorkspaceCommands",
         "name":  "Werkruimte verwijderen…",
-        "description":  "Toont de opgeslagen werkruimten zodat u kunt kiezen welke u wilt verwijderen.",
+        "description":  "De opgeslagen werkruimte wordt verwijderd zodra u deze selecteert. Geopende vensters blijven open.",
         "keywords":  "verwijderen indeling layout"
     },
     {
         "id":  "swap-tab-colors",
         "category":  "SettingsCommands",
         "name":  "Kleuren van actieve en inactieve tabbladen omwisselen",
-        "description":  "Verwisselt de kleuren van actieve en inactieve tabbladen.",
+        "description":  "Verwisselt de achtergrondkleuren van actieve en inactieve tabbladen.",
         "keywords":  "kleur kleuren"
     },
     {
@@ -493,21 +626,140 @@
         "id":  "open-settings",
         "category":  "SettingsCommands",
         "name":  "Instellingen openen",
-        "description":  "Open de instellingen van WindowTabs voor weergave, sneltoetsen en appregels.",
+        "description":  "Opent de instellingen van WindowTabs, waar u de vormgeving, sneltoetsen en appregels kunt wijzigen.",
         "keywords":  "voorkeuren opties"
+    },
+    {
+        "id":  "edge-top-up",
+        "category":  "SettingsCommands",
+        "name":  "Bovenrand · Omhoog scrollen",
+        "description":  "Draai aan het muiswiel of klik met de middelste muisknop aan een buitenrand van het scherm om een actie uit te voeren.",
+        "keywords":  "muisgebaar rand wiel middelste muisknop volume"
+    },
+    {
+        "id":  "edge-top-down",
+        "category":  "SettingsCommands",
+        "name":  "Bovenrand · Omlaag scrollen",
+        "description":  "Draai aan het muiswiel of klik met de middelste muisknop aan een buitenrand van het scherm om een actie uit te voeren.",
+        "keywords":  "muisgebaar rand wiel middelste muisknop volume"
+    },
+    {
+        "id":  "edge-top-middle",
+        "category":  "SettingsCommands",
+        "name":  "Bovenrand · Middelklik",
+        "description":  "Draai aan het muiswiel of klik met de middelste muisknop aan een buitenrand van het scherm om een actie uit te voeren.",
+        "keywords":  "muisgebaar rand wiel middelste muisknop volume"
+    },
+    {
+        "id":  "edge-bottom-up",
+        "category":  "SettingsCommands",
+        "name":  "Onderrand · Omhoog scrollen",
+        "description":  "Draai aan het muiswiel of klik met de middelste muisknop aan een buitenrand van het scherm om een actie uit te voeren.",
+        "keywords":  "muisgebaar rand wiel middelste muisknop volume"
+    },
+    {
+        "id":  "edge-bottom-down",
+        "category":  "SettingsCommands",
+        "name":  "Onderrand · Omlaag scrollen",
+        "description":  "Draai aan het muiswiel of klik met de middelste muisknop aan een buitenrand van het scherm om een actie uit te voeren.",
+        "keywords":  "muisgebaar rand wiel middelste muisknop volume"
+    },
+    {
+        "id":  "edge-bottom-middle",
+        "category":  "SettingsCommands",
+        "name":  "Onderrand · Middelklik",
+        "description":  "Draai aan het muiswiel of klik met de middelste muisknop aan een buitenrand van het scherm om een actie uit te voeren.",
+        "keywords":  "muisgebaar rand wiel middelste muisknop volume"
+    },
+    {
+        "id":  "edge-left-up",
+        "category":  "SettingsCommands",
+        "name":  "Linkerrand · Omhoog scrollen",
+        "description":  "Draai aan het muiswiel of klik met de middelste muisknop aan een buitenrand van het scherm om een actie uit te voeren.",
+        "keywords":  "muisgebaar rand wiel middelste muisknop volume"
+    },
+    {
+        "id":  "edge-left-down",
+        "category":  "SettingsCommands",
+        "name":  "Linkerrand · Omlaag scrollen",
+        "description":  "Draai aan het muiswiel of klik met de middelste muisknop aan een buitenrand van het scherm om een actie uit te voeren.",
+        "keywords":  "muisgebaar rand wiel middelste muisknop volume"
+    },
+    {
+        "id":  "edge-left-middle",
+        "category":  "SettingsCommands",
+        "name":  "Linkerrand · Middelklik",
+        "description":  "Draai aan het muiswiel of klik met de middelste muisknop aan een buitenrand van het scherm om een actie uit te voeren.",
+        "keywords":  "muisgebaar rand wiel middelste muisknop volume"
+    },
+    {
+        "id":  "edge-right-up",
+        "category":  "SettingsCommands",
+        "name":  "Rechterrand · Omhoog scrollen",
+        "description":  "Draai aan het muiswiel of klik met de middelste muisknop aan een buitenrand van het scherm om een actie uit te voeren.",
+        "keywords":  "muisgebaar rand wiel middelste muisknop volume"
+    },
+    {
+        "id":  "edge-right-down",
+        "category":  "SettingsCommands",
+        "name":  "Rechterrand · Omlaag scrollen",
+        "description":  "Draai aan het muiswiel of klik met de middelste muisknop aan een buitenrand van het scherm om een actie uit te voeren.",
+        "keywords":  "muisgebaar rand wiel middelste muisknop volume"
+    },
+    {
+        "id":  "edge-right-middle",
+        "category":  "SettingsCommands",
+        "name":  "Rechterrand · Middelklik",
+        "description":  "Draai aan het muiswiel of klik met de middelste muisknop aan een buitenrand van het scherm om een actie uit te voeren.",
+        "keywords":  "muisgebaar rand wiel middelste muisknop volume"
+    },
+    {
+        "id":  "corner-top-left",
+        "category":  "SettingsCommands",
+        "name":  "Linkerbovenhoek",
+        "description":  "Laat de aanwijzer in een buitenhoek van het scherm rusten om een actie uit te voeren.",
+        "keywords":  "muisgebaar actieve hoek activeren"
+    },
+    {
+        "id":  "corner-top-right",
+        "category":  "SettingsCommands",
+        "name":  "Rechterbovenhoek",
+        "description":  "Laat de aanwijzer in een buitenhoek van het scherm rusten om een actie uit te voeren.",
+        "keywords":  "muisgebaar actieve hoek activeren"
+    },
+    {
+        "id":  "corner-bottom-left",
+        "category":  "SettingsCommands",
+        "name":  "Linkeronderhoek",
+        "description":  "Laat de aanwijzer in een buitenhoek van het scherm rusten om een actie uit te voeren.",
+        "keywords":  "muisgebaar actieve hoek activeren"
+    },
+    {
+        "id":  "corner-bottom-right",
+        "category":  "SettingsCommands",
+        "name":  "Rechteronderhoek",
+        "description":  "Laat de aanwijzer in een buitenhoek van het scherm rusten om een actie uit te voeren.",
+        "keywords":  "muisgebaar actieve hoek activeren"
+    },
+    {
+        "id":  "open-system-screenshot",
+        "category":  "AppCommands",
+        "name":  "Schermafbeelding maken",
+        "description":  "Opent het Knipprogramma van Windows (ms-screenclip:).",
+        "keywords":  "schermafbeelding knippen screenshot OCR screenclip"
     },
     {
         "id":  "refresh-windows",
         "category":  "AppCommands",
         "name":  "Vensters opnieuw zoeken",
-        "description":  "Groepeert vensters die eerder zijn overgeslagen.",
+        "description":  "Zoekt geopende vensters die WindowTabs heeft gemist en groepeert de vensters die aan de voorwaarden voldoen.",
         "keywords":  "opnieuw zoeken vernieuwen herladen"
     },
     {
         "id":  "exit",
         "category":  "AppCommands",
         "name":  "WindowTabs afsluiten",
-        "description":  "Elk venster krijgt zijn eigen kader terug.",
+        "description":  "Sluit WindowTabs af en toont elk venster weer afzonderlijk.",
         "keywords":  "afsluiten sluiten"
     }
 ]

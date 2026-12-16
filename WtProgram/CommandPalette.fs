@@ -7,7 +7,7 @@ open System
 module CommandPalette =
     open SettingRows
     let private words (texts:LocalizedText list) (extra:string list) =
-        (texts |> List.collect Localization.all) @ extra |> List.filter((<>) "") |> List.distinct |> List.map(fun text -> text.ToLowerInvariant())
+        (texts |> List.collect Localization.all) @ extra |> List.filter((<>) "") |> List.distinct |> List.map SearchText.key
     let private row index (caption:LocalizedText) texts extra group =
         { hwnd=IntPtr(index+1); title=tr caption; names=Localization.all caption; program=""; keywords=words texts extra; keys=[]; group=group; recency=index; desktop="" }
     /// What has a key besides `key`, which gives it up as the Shortcuts page's boxes do.

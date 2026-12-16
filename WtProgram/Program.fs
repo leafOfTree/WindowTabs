@@ -1437,7 +1437,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                             (group.label :: group.titles @ origTitles @ programs @ [desktop])
                             |> List.filter(fun text -> not (String.IsNullOrWhiteSpace text))
                             |> List.distinct
-                            |> List.map(fun text -> text.ToLowerInvariant())
+                            |> List.map SearchText.key
                         let key = (shortcutText group).ToLowerInvariant()
                         { hwnd=IntPtr(group.groupToken)
                           title=group.label
@@ -2311,6 +2311,8 @@ module Bootstrap =
         use logger = new ExceptionHandlerPlugin()
         (logger :> IPlugin).init()
         let request = CommandLine.parse argv
+        let useConsoleLanguage() =
+            SettingsPaths.resolve Diagnostics.Debugger.IsAttached |> CommandLine.savedLanguage |> Localization.setPreference
         try
             match request with
             | _ when argv.Length=2 && argv.[0]="--show-update-success" && UpdateDialog.validVersion argv.[1] ->
@@ -2324,13 +2326,16 @@ module Bootstrap =
                 Application.Run(context)
                 0
             | Help ->
+                useConsoleLanguage()
                 ConsoleOutput.write (CommandLine.usage())
                 0
             // What was wrong, briefly, rather than the whole help.
             | Invalid given ->
+                useConsoleLanguage()
                 ConsoleOutput.write (CommandLine.invalid given)
                 2
             | ListCommands ->
+                useConsoleLanguage()
                 ConsoleOutput.write (CommandLine.listing())
                 0
             | ListWorkspaces ->
@@ -2354,11 +2359,15 @@ module Bootstrap =
                 match CommandPipe.send CommandPipe.name argv 3000 with
                 | Some(Result.Ok text) -> (if text<>"" then ConsoleOutput.write text); 0
                 | Some(Result.Error text) -> ConsoleOutput.write text; 1
-                | None -> ConsoleOutput.write (tr Strings.CommandLine.notListening); 1
+                | None ->
+                    useConsoleLanguage()
+                    ConsoleOutput.write (tr Strings.CommandLine.notListening)
+                    1
             else
             // Only a copy that does not exit in time is reported as already running.
             let acquired = instance.TryAcquire(wait) || (replaceRequest.Set() && instance.TryAcquire(15000))
             if not acquired then
+                useConsoleLanguage()
                 Alert.showSystem AlertKind.Info "WindowTabs" (tr Strings.Messages.alreadyRunning)
                 0
             else

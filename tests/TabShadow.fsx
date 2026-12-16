@@ -303,7 +303,7 @@ let main () =
                 check (EmojiChoice.matches ch |> Seq.isEmpty) (sprintf "Ordinary symbol %s was treated as an emoji" ch)
             for ch in ["❤️";"☝🏻";"©️";"⭐"] do
                 check (not (EmojiChoice.matches ch |> Seq.isEmpty) && EmojiChoice.valid ch) (sprintf "Valid emoji %s was rejected" ch)
-            let catalogEntries = EmojiCatalog.names.Value.Result.Keys |> Seq.toArray
+            let catalogEntries = (EmojiCatalog.current()).names.Value.Result.Keys |> Seq.toArray
             check (catalogEntries.Length>3000 && Array.forall EmojiChoice.valid catalogEntries) "An EmojiCatalog entry failed EmojiChoice.valid"
             do
                 use darkModeGlyph = Bemo.Win32.Forms.EmojiBitmap.RenderGrid([|"好"|],1,32,Color.White)

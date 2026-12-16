@@ -1,11 +1,15 @@
+---
+description: Choose which apps show tabs and set the default for newly detected apps.
+---
+
 # Choose which apps get tabs
 
-Open **Settings → App rules**. Find the app in the list and select **Tabs** to give its windows a tab bar. Clear the box to hide its tabs. If the app isn’t listed, open one of its windows.
+Open **Settings → App rules** and find the app. If it’s missing, open one of its windows and return to Settings. Select **Tabs** to show a tab bar on the app’s windows. Clearing **Tabs** also turns off automatic grouping for that app.
 
-When a rule covers all windows of an app, its row above is read-only. [Groups across apps](./rules.md)
+If a rule covers all of the app’s windows, both checkboxes are disabled. Edit the rule under [**Groups across apps**](./rules.md).
 
-To put the app’s windows in one group as they open, also select [**Auto-group**](./auto-group.md).
+Select [**Auto-group**](./auto-group.md) to put the app’s new windows in one group. This also turns on tabs.
 
-## For new apps
+## Defaults for new apps
 
-Turn off **Use tabs for new apps** if you prefer to choose apps yourself. This applies when WindowTabs first sees an app. To change an app already on the list, use its checkbox.
+Turn off **Use tabs for new apps** if you want to choose each app yourself. This setting only applies when WindowTabs first detects an app. For an app already on the list, use its checkbox.

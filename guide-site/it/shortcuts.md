@@ -1,15 +1,23 @@
+---
+description: Controlla le scorciatoie o imposta le tue combinazioni.
+---
+
 # Scorciatoie da tastiera
 
 | Azione | Scorciatoia predefinita |
 | --- | --- |
-| Scheda successiva o precedente | `Ctrl + Alt + → / ←` |
-| Seleziona una scheda per numero | `Ctrl + 1–9` |
+| Passa alla scheda successiva | `Ctrl + Alt + →` |
+| Passa alla scheda precedente | `Ctrl + Alt + ←` |
+| Passa alle schede per numero | `Ctrl + 1–9` |
 | Cambia finestra | `Ctrl + Alt + T` |
+| Cambia gruppo | `Ctrl + Alt + G` |
 | Tavolozza dei comandi | `Ctrl + Alt + P` |
 | Nuova scheda | `Ctrl + Alt + N` |
 | Chiudi scheda | `Ctrl + Alt + W` |
 
-Controlla o modifica le scorciatoie principali in **Impostazioni → Scorciatoie da tastiera**. Per assegnare dei tasti a un altro comando, selezionalo nella tavolozza e premi `Alt + Invio`. Prova la combinazione in una finestra raggruppata. Puoi attivare o disattivare le scorciatoie numeriche per ogni app.
+1. Apri **Impostazioni → Scorciatoie da tastiera** per controllare o modificare le scorciatoie.
+2. Puoi anche selezionare un comando nella [tavolozza dei comandi](./palette.md). Se in basso compare `Alt + Enter`, premi questi tasti e poi la nuova combinazione.
+3. Per attivare o disattivare le scorciatoie numeriche in una singola app, fai clic con il tasto destro su una delle sue schede e scegli **Passa alle schede per numero**.
 
 ## Una scorciatoia non risponde {#troubleshooting}
 
@@ -21,5 +29,5 @@ Controlla o modifica le scorciatoie principali in **Impostazioni → Scorciatoie
 
 <div class="guide-next">
 <a href="./search.html"><strong>Trova una finestra o una scheda</strong><span>Trova una finestra per titolo o per nome dell’app.</span></a>
-<a href="./palette.html"><strong>Usa la tavolozza dei comandi</strong><span>Cerca impostazioni ed esegui azioni.</span></a>
+<a href="./palette.html"><strong>Usa la tavolozza dei comandi</strong><span>Cerca le impostazioni ed esegui i comandi.</span></a>
 </div>

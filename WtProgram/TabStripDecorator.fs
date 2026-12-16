@@ -434,8 +434,11 @@ type TabStripDecorator(group:WindowGroup) as this =
             let measured = TextRenderer.MeasureText(value + " ", font, Size.Empty, TextFormatFlags.NoPadding ||| TextFormatFlags.NoPrefix).Width
             min strip.size.width (List.max [text.size.width + padding; Dpi.scale 120; measured + 2 * padding])
         let form = new FloatingTextBox()
+        form.Text <- tr Strings.Commands.renameTab.caption
         form.BackColor <- fill
         let box = form.textBox
+        box.AccessibleName <- form.Text
+        box.AccessibleDescription <- tr Strings.Commands.renameTab.description
         box.BorderStyle <- BorderStyle.None
         box.Font <- font
         box.BackColor <- fill

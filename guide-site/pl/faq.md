@@ -1,3 +1,7 @@
+---
+description: Rozwiąż problemy z niewidocznymi kartami, przeciąganiem, paskiem zadań, gestami i skrótami klawiaturowymi.
+---
+
 # Najczęstsze pytania
 
 ## Dlaczego okno nie ma paska kart?
@@ -6,7 +10,7 @@ Najedź na krawędź, przy której zwykle jest pasek, aby sprawdzić, czy zosta�
 
 ## Dlaczego po upuszczeniu nic się nie dzieje?
 
-Aby połączyć okna, przeciągnij **kartę WindowTabs nad oknem** na pasek kart drugiego okna. Aby [podzielić widok](./split.md#drag), zatrzymaj kartę tuż przy krawędzi wewnątrz okna i puść dopiero po rozwinięciu podglądu. Jeśli przeciągasz plik, sprawdź uprawnienia. Windows blokuje upuszczanie plików ze zwykłej aplikacji do aplikacji uruchomionej jako administrator.
+Aby zgrupować okna, przeciągnij **kartę WindowTabs** na pasek kart drugiego okna. Aby [podzielić widok](./split.md#drag), przeciągnij kartę tuż za krawędź drugiego okna, do jego wnętrza. Przytrzymaj ją nieruchomo, aż podgląd się powiększy, i zwolnij przycisk. Jeśli nie możesz upuścić pliku, sprawdź uprawnienia obu aplikacji. System Windows może blokować przeciąganie plików z aplikacji ze zwykłymi uprawnieniami do aplikacji uruchomionej jako administrator.
 
 ## Dlaczego jedna grupa ma kilka przycisków na pasku zadań? {#taskbar-buttons}
 
@@ -14,7 +18,7 @@ Sprawdź, czy [grupowanie ikon](./taskbar.md) jest włączone. Jeśli tak, spraw
 
 ## Jak używać gestów tylko w Eksploratorze plików? {#explorer-gestures}
 
-W [ustawieniach gestów](./gestures.md) wyłącz **Wszędzie**. Dodaj gesty do Eksploratora (`explorer.exe`) i pozostaw włączoną tylko tę aplikację. Jeśli przeciągania prawym przyciskiem potrzebujesz tylko w Photoshopie, pozostaw **Wszędzie** włączone i wyłącz wpis Photoshopa. [Zgłoszenie na GitHubie nr 125](https://github.com/leafOfTree/WindowTabs/issues/125)
+Pozostaw włączoną opcję **Używaj gestów**. W [ustawieniach gestów](./gestures.md) wyłącz **Wszędzie**. Dodaj gesty do Eksploratora (`explorer.exe`) i pozostaw włączoną tylko tę aplikację. Jeśli przeciągania prawym przyciskiem potrzebujesz tylko w Photoshopie, pozostaw **Wszędzie** włączone i wyłącz wpis Photoshopa. [Zgłoszenie na GitHubie nr 125](https://github.com/leafOfTree/WindowTabs/issues/125)
 
 ## Jak zachować skróty Ctrl+cyfra dla mojej aplikacji? {#number-shortcuts}
 
@@ -22,8 +26,8 @@ Uaktywnij okno aplikacji i otwórz [paletę poleceń](./palette.md). Wyłącz **
 
 ## Inne pytania
 
-[Skrót nie działa](./shortcuts.md#troubleshooting) · [Brakuje okien po przywróceniu obszaru roboczego](./workspace.md)
+[Skrót nie działa](./shortcuts.md#troubleshooting) · [Brakuje okien po przywróceniu obszaru roboczego](./workspace.md#missing)
 
 ## Jak zgłosić problem?
 
-Otwórz **Ustawienia → Pomoc techniczna**. W sekcji **Raport diagnostyczny** wybierz **Kopiuj raport w formacie JSON**. Dołącz go do [zgłoszenia na GitHubie](https://github.com/leafOfTree/WindowTabs/issues). Opisz wykonane kroki, oczekiwany wynik i to, co faktycznie się wydarzyło.
+Przejdź do sekcji **Ustawienia → Pomoc techniczna**, rozwiń **Raport diagnostyczny** i wybierz **Kopiuj raport w formacie JSON**. Wklej raport do edytora tekstu i przejrzyj go przed udostępnieniem. Do [zgłoszenia na GitHubie](https://github.com/leafOfTree/WindowTabs/issues) dołącz przydatne fragmenty raportu. Opisz, jak odtworzyć problem, jaki miał być wynik i co się stało.

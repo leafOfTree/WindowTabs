@@ -1,10 +1,17 @@
+---
+description: Zoek een instelling of voer een opdracht uit.
+---
+
 # Het opdrachtenpalet gebruiken
 
-1. Activeer een venster van de groep die je wilt aanpassen. Open **Opdrachtenpalet** en typ een deel van de naam van een opdracht of instelling.
-2. Selecteer een resultaat om de instelling aan of uit te zetten of een waarde te kiezen.
-3. Wil je een eigen sneltoets aan een actie koppelen, selecteer de actie dan in de resultaten en druk op `Alt + Enter`.
+Kies een venster in de groep die je wilt aanpassen. Standaard open je het **Opdrachtenpalet** met `Ctrl + Alt + P`.
 
-Standaard open je het palet met `Ctrl + Alt + P`. Je kunt de huidige combinatie bekijken of wijzigen onder **Instellingen → Sneltoetsen**.
+1. Typ een deel van de naam van een opdracht of instelling.
+2. Selecteer een resultaat en druk op `Enter`. Afhankelijk van je keuze voer je een opdracht uit, zet je een instelling aan of uit of open je een keuzelijst.
+
+Wil je een sneltoets toewijzen? Selecteer dan het gewenste resultaat. Verschijnt onder in het palet `Alt + Enter`? Druk dan op die toetsen en daarna op de toetsencombinatie die je wilt gebruiken.
+
+Onder **Instellingen → Sneltoetsen** kun je de sneltoets voor het palet bekijken of wijzigen.
 
 <ProductDemo kind="palette" label="Verplaats de tabbladbalk, toon alleen pictogrammen en open de groepseditor." />
 

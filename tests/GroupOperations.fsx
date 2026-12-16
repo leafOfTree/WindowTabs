@@ -110,6 +110,37 @@ let previewed (target:ILayoutDropTarget) (data:obj,pt:Pt) =
     | Aimed(_,_,shown) -> shown
     | NearStrip _ -> false
 
+let checkEmojiLanguages() =
+    let bicycle =
+        Map.ofList ["en","bicycle";"zh","自行车";"zh-Hant","自行車";"ja","自転車";"ko","자전거";"ar","دراجة"
+                    "es","bicicleta";"fr","vélo";"de","Fahrrad";"pt-BR","bicicleta";"it","bicicletta"
+                    "nl","fiets";"pl","rower";"id","sepeda";"tr","bisiklet";"vi","xe đạp";"ru","велосипед"
+                    "uk","велосипед";"hi","साइकिल";"th","จักรยาน"]
+    try
+        for code,_,_ in Localization.languages do
+            Localization.setPreference code
+            let catalog = EmojiCatalog.current()
+            let labels = catalog.names.Value.Result
+            check (labels.Count=3953 && labels.Values |> Seq.forall (String.IsNullOrWhiteSpace >> not))
+                  (code+" has incomplete emoji labels")
+            check (EmojiCatalog.displayName labels "🚲"=bicycle.[code]) (code+" uses the wrong emoji language")
+            check (EmojiCatalog.displayName labels "custom"="custom") "Arbitrary tab text must keep its own tooltip"
+            let rows = catalog.available.Value.Result
+            for name in [bicycle.[code];"bicycle";"自行车"] do
+                check (EmojiCatalog.find rows 0 name 0 |> Array.tryHead=Some "🚲")
+                      (sprintf "%s did not prioritize the exact emoji name '%s'" code name)
+            if code="fr" then
+                check (EmojiCatalog.find rows 0 "décollage" 0 |> Array.contains "🚀") "A localized search keyword was lost"
+            if code="ar" then
+                check (EmojiCatalog.find rows 0 "وجه يقبل" 0 |> Array.tryHead=Some "😗") "Arabic emoji search required diacritics"
+            if code="tr" then
+                check (EmojiCatalog.find rows 0 "SIRITAN YÜZ" 0 |> Array.tryHead=Some "😀") "Turkish emoji search missed a dotless i"
+            if code="id" then
+                check (labels.["🔟"]="tombol angka 10") "An untranslated Indonesian keycap slipped through"
+            if code="hi" then
+                check (labels.["🍎"]="लाल सेब") "An emoji tooltip should not list search synonyms"
+    finally Localization.setPreference "system"
+
 let checkEmojiPicker setPickerIcon =
     let area = Rectangle(-1280,100,1280,900)
     let pickerSize = Size(360,340)
@@ -197,7 +228,8 @@ let checkEmojiPicker setPickerIcon =
     let opening = Stopwatch.StartNew()
     (EmojiPicker() :> IEmojiPicker).Choose(host,choices.Add,Some order)
     printfn "METRIC emoji-open=%dms" opening.ElapsedMilliseconds
-    check (not EmojiCatalog.available.IsValueCreated) "Opening the picker started a complete emoji scan"
+    let annotations = EmojiCatalog.current()
+    check (not annotations.available.IsValueCreated) "Opening the picker started a complete emoji scan"
     use picker = Application.OpenForms |> Seq.cast<Form> |> Seq.find(fun f -> f.Visible && f.Text=tr Strings.TabMenu.setTabIcon)
     check (not picker.Modal && host.Enabled) "The icon picker blocked the tab menu"
     let rec descendants (control:Control) = seq {
@@ -227,8 +259,8 @@ let checkEmojiPicker setPickerIcon =
     search.Text <- "face"
     search.Text <- "火箭"
     waitFor (fun () -> tiles.Head.AccessibleName="🚀" && not (isNull tiles.Head.Image))
-    check (List.contains tiles.Head.AccessibleDescription ["rocket";"火箭"]) "Expected a localized rocket tooltip"
-    let catalog = EmojiCatalog.available.Value.Result
+    check (tiles.Head.AccessibleDescription=EmojiCatalog.displayName annotations.names.Value.Result "🚀") "Expected a localized rocket tooltip"
+    let catalog = annotations.available.Value.Result
     printfn "METRIC emoji-supported=%d" catalog.Length
     check (catalog |> Array.forall(fun row -> EmojiChoice.valid row.emoji)) "An available emoji cannot be used as an icon"
     search.Text <- "RoCkEt"
@@ -255,7 +287,7 @@ let checkEmojiPicker setPickerIcon =
     let matches = EmojiCatalog.find catalog 0 "face" 0
     check scrollbar.Visible "Full catalog search should scroll"
     WinUserApi.SendMessage(scrollbar.Handle,0x0100,IntPtr(int Keys.Down),IntPtr.Zero) |> ignore
-    check (tiles.Head.AccessibleDescription=EmojiCatalog.displayName EmojiCatalog.names.Value.Result matches.[10]) "Scrolled emoji tooltip is stale"
+    check (tiles.Head.AccessibleDescription=EmojiCatalog.displayName annotations.names.Value.Result matches.[10]) "Scrolled emoji tooltip is stale"
     check (tiles.Head.AccessibleName=matches.[10]) "The next emoji row was not displayed"
     (category 2).PerformClick()
     let swatch = controls |> List.find(fun c -> c.AccessibleName=tr Strings.TabMenu.emojiTones.[3]) :?> Button
@@ -2265,6 +2297,7 @@ let main() =
                 check (List.contains closeTabText alone && not(List.contains closeTabText (closeTexts handles.Head))) "Close tab was not moved to the top level with its shortcut"
                 check (List.head (closeTexts handles.Head)=Localization.tr Strings.TabMenu.closeOthers) "Bulk close menu does not start with Close others"
                 checkEmojiPicker (fun icon -> pickerIcon <- icon)
+                checkEmojiLanguages()
                 // Inactive-tab right-click targets that tab until a tab switch occurs.
                 do
                     let activeTab = onGroup(fun group -> group.topWindow)
@@ -2358,6 +2391,9 @@ let main() =
                     let form = renameBox() |> Option.get
                     let text = form.textBox
                     let strip = group.ts.bounds
+                    check (form.Text=tr Strings.Commands.renameTab.caption && text.AccessibleName=form.Text &&
+                           text.AccessibleDescription=tr Strings.Commands.renameTab.description)
+                          "The rename box did not expose its translated action and instructions"
                     check (form.Top>=strip.y && form.Bottom<=strip.y+strip.size.height) "The rename field reaches outside the tab"
                     check (text.Text=group.tabName handles.Head && text.SelectionLength=text.Text.Length) "The rename field does not start with the whole name selected"
                     // The whole name shows, however long: the field widens past the tab, within the strip.

@@ -1,9 +1,18 @@
-# Faça backup das configurações
+---
+description: Exporte as configurações para um arquivo JSON, importe um backup ou restaure os padrões.
+---
+
+# Faça backup e restaure as configurações
 
 Antes de reinstalar o WindowTabs ou mudar de computador, abra **Configurações → Suporte**. Em **Backup e restauração**, escolha **Exportar…** e guarde o arquivo JSON.
 
-Para recuperar as configurações, escolha **Importar…** no mesmo local e selecione o arquivo. O WindowTabs substitui as configurações atuais e reinicia. A mensagem indica onde foi salva uma cópia das configurações anteriores.
+Para restaurar as configurações, escolha **Importar…** na mesma seção e abra o arquivo salvo. O WindowTabs faz um backup das configurações atuais, mostra onde salvou a cópia e reinicia com as configurações importadas.
 
-## Volte aos valores padrão
+## Redefinir para os padrões
 
-Escolha **Redefinir para os padrões**. As regras de aplicativos e os espaços de trabalho são mantidos, a menos que você marque essas opções para exclusão ao confirmar. Para recuperar a posição das janelas, consulte [Salve e restaure um espaço de trabalho](./workspace.md).
+Escolha **Redefinir…**. As duas caixas vêm desmarcadas. Deixe-as assim para manter os dados abaixo. Ao confirmar, o WindowTabs faz um backup das configurações atuais e reinicia com os valores padrão.
+
+- Se você marcar **Regras de aplicativos**, as regras, os gestos do mouse e os comandos personalizados serão excluídos.
+- Se você marcar **Espaços de trabalho + Modelos de grupo**, os espaços de trabalho, os modelos e a última sessão salva serão excluídos.
+
+Para recuperar a disposição das janelas, consulte [Salve e restaure um espaço de trabalho](./workspace.md).

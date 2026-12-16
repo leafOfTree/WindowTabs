@@ -1,6 +1,10 @@
+---
+description: Return to a saved arrangement of groups and windows.
+---
+
 # Save and restore a workspace
 
-A workspace remembers which windows belong in each group, how many there are, and where each group sits on the desktop.
+A workspace saves your window groups, positions and split views. It includes ungrouped windows by default. To save just the groups, turn off **Include ungrouped windows** in the command palette.
 
 1. Arrange the windows, then run **Save workspace** in the [command palette](./palette.md). WindowTabs saves the layout and assigns it a name.
 2. Run **Restore workspace** to return to the workspace you most recently saved or restored.
@@ -8,17 +12,21 @@ A workspace remembers which windows belong in each group, how many there are, an
 
 <GuideDiagram kind="workspace" caption="A and B were saved together on the left, with C on the right. After the three windows are separated and moved, restoring puts them back in the same groups and positions." />
 
-If some windows are missing, check their names in the restore message. Reopen them and restore again. When restoring from **Settings → Workspaces**, the results may also offer to launch missing apps.
+## If a window is missing {#missing}
+
+To restore a workspace or just one of its groups, select it in **Settings → Workspaces** and click **Restore selected**. By default, WindowTabs tries to start the app for each missing window and checks again. Turn off **Auto-launch missing apps** to skip this step during manual restores. If the results still list missing windows, open them yourself and try again.
 
 ## Pick up after signing in {#sign-in}
 
-In **Settings → General**, turn on **Start with Windows**, then set **Restore the last session after sign-in**. Choose **Windows only** to arrange open windows, or **Windows and missing apps** to also try to launch missing apps.
+Restoring the previous session is off by default. In **Settings → General**, turn on **Start with Windows**. Under **Restore the last session after sign-in**, choose **Open windows only** or **Also reopen closed apps**. The session tracks grouped windows only and is saved separately from your workspaces.
 
 ## Manage several workspaces {#manage}
 
-Suppose you saved Writing and Research layouts. Use **Restore workspace** for the last one you saved or restored. Use **Restore workspace…** to choose the other by name. To remove a saved layout, run **Delete workspace…** and select its name.
+In **Settings → Workspaces**, double-click a workspace name or hover over it and click the edit button. Give it a name you’ll recognize, such as *Writing*. To delete a saved layout, run **Delete workspace…** in the command palette. Check the name before selecting it. Selection deletes the layout immediately and leaves the windows open.
 
-In **Settings → Workspaces**, double-click the workspace name or hover over it and click its edit button. Rename it Writing, for example, so you can find it by name under **Restore workspace…**.
+## Group templates {#templates}
+
+To reopen the same apps and folders in tab order, go to **Settings → Workspaces**, click **Save group as template…** and choose a group. Next time, select the template and click **Launch new group**. Templates don’t include unsaved changes or app sessions.
 
 ## What’s next {#next}
 

@@ -1,20 +1,25 @@
-# Raggruppa le finestre di un’app
+---
+description: Raggruppa automaticamente le nuove finestre di Esplora file e scopri quando hanno la precedenza le regole per più app.
+---
 
-1. Apri una finestra di Esplora file. Fai clic con il tasto destro sulla scheda di WindowTabs e attiva **Raggruppa automaticamente le finestre**.
-2. Apri una seconda finestra di Esplora file. La nuova scheda si aggiunge al gruppo esistente.
-3. Per tornare ad aprire le nuove finestre separatamente, disattiva la stessa opzione.
+# Raggruppa automaticamente le finestre di un’app
 
-<GuideScreenshot kind="auto" caption="Interfaccia in inglese. In Impostazioni → Regole delle app, seleziona entrambe le caselle sulla riga explorer.exe." />
+1. Apri Esplora file. In **Impostazioni → Regole delle app**, seleziona **Raggruppamento automatico** nella riga `explorer.exe`. In questo modo si attiva anche **Schede**. Con la sola opzione **Schede** le finestre restano separate, a meno che non ci sia una regola che le raggruppa.
+2. Apri una seconda finestra di Esplora file sullo stesso desktop virtuale. Aprire una scheda in Esplora file non avvia il raggruppamento. Puoi anche fare clic con il tasto destro su una scheda di WindowTabs e selezionare o deselezionare **Raggruppa automaticamente le finestre**.
 
-Se una nuova finestra soddisfa una [regola tra app](./rules.md), entra nel gruppo indicato. Per le altre vale l’impostazione di raggruppamento automatico dell’app.
-
-Con il raggruppamento automatico attivo, una nuova finestra di Esplora file cerca prima un gruppo automatico di Esplora file sullo stesso desktop virtuale. Se non lo trova, può unirsi a un gruppo manuale che contiene già una finestra di Esplora file. Cambiare questa impostazione non riporta le finestre già aperte in un gruppo manuale.
+<GuideScreenshot kind="auto" caption="Nell’interfaccia in inglese, per Esplora file sono selezionate le opzioni Tabs (Schede) e Auto-group (Raggruppamento automatico). Per Blocco note è selezionata solo Tabs." />
 
 <ProductDemo kind="auto-group" label="Le finestre di Esplora file formano un gruppo. La transizione animata è stata aggiunta al video per illustrare il raggruppamento." />
+
+## In quale gruppo entra la finestra? {#priority}
+
+1. Al riavvio, WindowTabs prova prima a riportare le finestre ancora aperte nei gruppi precedenti. Per le nuove finestre, le [regole per più app](./rules.md) applicabili hanno la precedenza sul raggruppamento automatico.
+2. Con **Raggruppamento automatico** attivo, le altre finestre nuove entrano nel gruppo automatico dell’app sullo stesso desktop virtuale. Se il gruppo non esiste, ne viene creato uno con la prima finestra. I gruppi creati a mano restano separati.
+3. Se è attiva una regola per **Tutte le finestre**, la riga dell’app è disabilitata e le tue scelte vengono conservate. Per modificarle, limita la regola con una condizione, ad esempio il titolo della finestra, oppure disattivala.
 
 ## Passaggi successivi {#next}
 
 <div class="guide-next">
-<a href="./rules.html"><strong>Raggruppa app diverse con una regola</strong><span>Riunisci le app che usi per la stessa attività.</span></a>
+<a href="./rules.html"><strong>Raggruppa le finestre di app diverse con una regola</strong><span>Crea una regola per riunire le finestre di app diverse nello stesso gruppo.</span></a>
 <a href="./edit.html"><strong>Modifica i gruppi</strong><span>Sposta le finestre tra i gruppi e salva la disposizione.</span></a>
 </div>

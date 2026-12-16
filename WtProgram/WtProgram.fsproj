@@ -181,7 +181,7 @@
 
   <ItemGroup>
     <!-- Loaded by file name (GetManifestResourceStream "Bemo.ico"), so keep the bare names. -->
-    <EmbeddedResource Include="Resources\EmojiCatalog.txt" LogicalName="EmojiCatalog.txt" />
+    <EmbeddedResource Include="Resources\EmojiAnnotations.zip" LogicalName="EmojiAnnotations.zip" />
     <EmbeddedResource Include="Resources\*.ico" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>
 
@@ -190,6 +190,7 @@
     <Reference Include="UIAutomationClient" />
     <Reference Include="UIAutomationTypes" />
     <Reference Include="WindowsBase" />
+    <Reference Include="System.IO.Compression" />
     <Reference Include="System.Net.Http" />
     <Reference Include="System.Windows.Forms" />
     <ProjectReference Include="..\Win32\Win32.csproj" />

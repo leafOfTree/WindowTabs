@@ -23,11 +23,11 @@ Bir pencereyi göstermek için sekmesine tıklayın. Gruptan ayırmak için sekm
 
 ## Zaten açık olan bir pencereyi ekleyin {#add-window}
 
-İmleci grubun sekme çubuğuna getirin ve **+** işaretine sağ tıklayın. Pencere başlığını veya uygulamanın adını yazıp eklemek istediğiniz pencereyi seçin.
+İşaretçiyi grubun sekme çubuğuna getirip **+** işaretine sağ tıklayın. Pencere başlığına veya uygulama adına göre arama yapın. Bir ya da daha fazla pencere seçip **Seçili pencereleri ekle** düğmesine tıklayın.
 
 ## Sonraki adımlar {#next}
 
 <div class="guide-next">
-<a href="./appearance.html"><strong>Sekme çubuğunu özelleştirin</strong><span>Çubuğun konumunu ve sekmelerin görünümünü seçin.</span></a>
+<a href="./appearance.html"><strong>Sekme çubuğunu özelleştirin</strong><span>Sekme çubuğunu pencerenin dört kenarından birine yerleştirin. Görünümünü ve ne zaman otomatik olarak gizleneceğini ayarlayın.</span></a>
 <a href="./edit.html"><strong>Grupları düzenleyin</strong><span>Pencereleri gruplar arasında taşıyıp düzeni kaydedin.</span></a>
 </div>

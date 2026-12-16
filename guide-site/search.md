@@ -1,10 +1,14 @@
+---
+description: Jump to an open window by title or app name.
+---
+
 # Find a window or tab
 
-Use **Switch windows** to bring an open window to the front, even when it is a tab in a group.
+Use **Switch windows** to bring an open window to the front, even if it’s a tab in another group.
 
 ## Find an open window {#find}
 
-1. Press `Ctrl + Alt + T`, the default shortcut for **Switch windows**, to open the search box. If you changed it, use the keys shown in **Settings → Shortcuts**.
+1. Press `Ctrl + Alt + T` to open the search box. If you’ve changed the shortcut, check **Settings → Shortcuts** for the current key combination.
 2. Type part of the window title or app name. For example, if `Notes.txt` is open in Notepad, type `Notes`.
 3. Use `↑` or `↓` to select `Notes.txt`, then press `Enter` to bring it forward. To cancel, press `Esc`.
 
@@ -12,7 +16,7 @@ Use **Switch windows** to bring an open window to the front, even when it is a t
 
 ## Can’t find the window? {#scope}
 
-Look below the search box to see which windows you’re searching. If it shows only the current group and other windows are available, press `Tab` to search all windows.
+Check the search scope below the box. If **This group** is selected and **All windows** is available, press `Tab` to include windows outside the group. You can keep the same search text.
 
 <GuideDiagram kind="search-scope" caption="The same query finds A and B in this group. Searching all windows also finds C and D." />
 

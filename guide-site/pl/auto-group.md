@@ -1,20 +1,25 @@
-# Grupuj okna tej samej aplikacji
+---
+description: Grupuj automatycznie nowe okna Eksploratora i sprawdź, kiedy reguły dla wielu aplikacji mają pierwszeństwo.
+---
 
-1. Otwórz Eksplorator plików. Kliknij prawym przyciskiem jego kartę WindowTabs i włącz **Automatycznie grupuj okna**.
-2. Otwórz kolejne okno Eksploratora. Jego karta dołączy do istniejącej grupy.
-3. Aby nowe okna znów otwierały się osobno, wyłącz tę samą opcję.
+# Automatyczne grupowanie okien tej samej aplikacji
 
-<GuideScreenshot kind="auto" caption="Interfejs w języku angielskim. W sekcji Ustawienia → Reguły aplikacji zaznacz oba pola w wierszu explorer.exe." />
+1. Otwórz Eksplorator plików. W sekcji **Ustawienia → Reguły aplikacji** zaznacz **Automatyczne grupowanie** w wierszu `explorer.exe`. Pole **Karty** również zostanie zaznaczone. Po włączeniu samych kart okna pozostaną osobno, chyba że połączy je reguła.
+2. Otwórz drugie okno Eksploratora na tym samym pulpicie wirtualnym. Otwarcie nowej karty w samym Eksploratorze nie uruchomi grupowania. Tę funkcję możesz też włączyć lub wyłączyć, klikając kartę WindowTabs prawym przyciskiem myszy i wybierając **Automatycznie grupuj okna**.
 
-Jeśli nowe okno spełnia [regułę grupowania różnych aplikacji](./rules.md), trafia do wskazanej grupy. Pozostałe okna są grupowane zgodnie z ustawieniem aplikacji.
-
-Przy włączonym grupowaniu automatycznym nowe okno Eksploratora trafia w pierwszej kolejności do automatycznej grupy Eksploratora na tym samym pulpicie wirtualnym. Jeśli takiej grupy nie ma, okno może dołączyć do grupy utworzonej ręcznie, która zawiera już okno Eksploratora. Zmiana ustawienia nie przenosi otwartych okien z powrotem do grupy ręcznej.
+<GuideScreenshot kind="auto" caption="W angielskiej wersji dla Eksploratora zaznaczono Tabs (Karty) i Auto-group (Automatyczne grupowanie), a dla Notatnika tylko Tabs." />
 
 <ProductDemo kind="auto-group" label="Okna Eksploratora trafiają do wspólnej grupy. Animację przejścia dodano do filmu, aby pokazać efekt grupowania." />
+
+## Do której grupy trafi okno? {#priority}
+
+1. Po ponownym uruchomieniu WindowTabs najpierw próbuje przywrócić poprzednie grupy nadal otwartych okien. W przypadku nowych okien pasujące [reguły dla wielu aplikacji](./rules.md) mają pierwszeństwo przed grupowaniem automatycznym.
+2. Gdy opcja **Automatyczne grupowanie** jest włączona, pozostałe nowe okna trafiają do automatycznej grupy tej aplikacji na tym samym pulpicie wirtualnym. Jeśli takiej grupy jeszcze nie ma, pierwsze okno tworzy nową. Grupy utworzone ręcznie pozostają osobno.
+3. Gdy jest włączona reguła **Wszystkie okna**, wiersz aplikacji jest nieaktywny, ale program zachowuje ustawienia. Aby je zmienić, dodaj do reguły warunek, np. dotyczący tytułu okna, lub wyłącz regułę.
 
 ## Następne kroki {#next}
 
 <div class="guide-next">
-<a href="./rules.html"><strong>Połącz okna różnych aplikacji za pomocą reguły</strong><span>Zbierz aplikacje potrzebne do jednego zadania.</span></a>
-<a href="./edit.html"><strong>Edytuj grupy</strong><span>Przenoś okna między grupami i zapisz nowy układ.</span></a>
+<a href="./rules.html"><strong>Grupowanie okien różnych aplikacji za pomocą reguły</strong><span>Połącz okna różnych aplikacji w jedną grupę za pomocą reguły.</span></a>
+<a href="./edit.html"><strong>Edytowanie grup</strong><span>Przenieś okna między grupami i zapisz nowy układ.</span></a>
 </div>

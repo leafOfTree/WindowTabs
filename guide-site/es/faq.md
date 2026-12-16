@@ -1,3 +1,7 @@
+---
+description: Resuelve problemas con las pestañas, el arrastre de archivos y ventanas, la barra de tareas, los gestos y los atajos.
+---
+
 # Preguntas frecuentes
 
 ## ¿Por qué no aparece la barra de pestañas?
@@ -6,7 +10,7 @@ Acerca el puntero al borde donde suele aparecer la barra para comprobar si [est�
 
 ## ¿Por qué no pasa nada al soltar?
 
-Para agrupar ventanas, arrastra la **pestaña de WindowTabs situada encima de la ventana** hasta la barra de pestañas de otra ventana. Para [dividir la vista](./split.md#drag), mantén la pestaña justo dentro del borde y suéltala cuando se amplíe la vista previa. Si arrastras un archivo, comprueba los permisos. Windows impide soltar archivos desde una aplicación con permisos normales en otra que se ejecuta como administrador.
+Para agrupar ventanas, arrastra una **pestaña de WindowTabs** hasta la barra de pestañas de la otra ventana. Para [dividir la vista](./split.md#drag), coloca la pestaña justo dentro del borde de la otra ventana. Mantenla ahí hasta que se amplíe la vista previa y suéltala. Si no puedes soltar un archivo, comprueba los permisos de ambas aplicaciones. Windows puede impedir que arrastres archivos de una aplicación con permisos normales a otra que se ejecuta como administrador.
 
 ## ¿Por qué aparecen varios botones del mismo grupo en la barra de tareas? {#taskbar-buttons}
 
@@ -14,7 +18,7 @@ Comprueba que esté activada la opción de [combinar los iconos del grupo](./tas
 
 ## ¿Cómo uso gestos solo en el Explorador de archivos? {#explorer-gestures}
 
-En la [configuración de gestos](./gestures.md), desactiva **En todas partes**. Añade tus gestos al Explorador (`explorer.exe`) y deja activada solo esa aplicación. Si únicamente necesitas arrastrar con el botón derecho en Photoshop, puedes dejar **En todas partes** activado y desactivar la entrada de Photoshop. [Caso en GitHub #125](https://github.com/leafOfTree/WindowTabs/issues/125)
+Deja activada la opción **Usar gestos**. En la [configuración de gestos](./gestures.md), desactiva **En todas partes**. Añade tus gestos al Explorador (`explorer.exe`) y deja activada solo esa aplicación. Si únicamente necesitas arrastrar con el botón derecho en Photoshop, puedes dejar **En todas partes** activado y desactivar la entrada de Photoshop. [Caso en GitHub #125](https://github.com/leafOfTree/WindowTabs/issues/125)
 
 ## ¿Cómo conservo los atajos Ctrl+número de mi aplicación? {#number-shortcuts}
 
@@ -22,8 +26,8 @@ Activa la ventana de esa aplicación. Abre la [paleta de comandos](./palette.md)
 
 ## Otras dudas
 
-[Un atajo no responde](./shortcuts.md#troubleshooting) · [Faltan ventanas al restaurar un espacio de trabajo](./workspace.md)
+[Un atajo no responde](./shortcuts.md#troubleshooting) · [Faltan ventanas al restaurar un espacio de trabajo](./workspace.md#missing)
 
 ## ¿Necesitas ayuda?
 
-Abre **Configuración → Asistencia**. En **Informe de solución de problemas**, elige **Copiar informe como JSON**. Adjunta el informe a una [incidencia en GitHub](https://github.com/leafOfTree/WindowTabs/issues) y explica qué pasos seguiste, qué esperabas y qué ocurrió.
+Abre **Configuración → Asistencia**, despliega **Informe de diagnóstico** y elige **Copiar informe como JSON**. Pega el informe en un editor de texto y revísalo antes de compartirlo. Al [informar del problema en GitHub](https://github.com/leafOfTree/WindowTabs/issues), incluye los datos pertinentes del informe, los pasos para reproducir el problema, el resultado esperado y lo que ocurrió.

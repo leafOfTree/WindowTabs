@@ -1,17 +1,26 @@
+---
+description: Tạo quy tắc để đưa cửa sổ của nhiều ứng dụng vào cùng một nhóm.
+---
+
 # Nhóm cửa sổ của nhiều ứng dụng theo quy tắc
 
-1. Mở **Cài đặt → Quy tắc ứng dụng → Nhóm gồm nhiều ứng dụng**. Tạo nhóm rồi thêm các ứng dụng bạn thường dùng cho cùng một công việc.
-2. Để chỉ lấy một số cửa sổ, nhấp vào ứng dụng trong nhóm rồi chọn điều kiện: **Tiêu đề cửa sổ…**, **Dòng lệnh…**, **Lớp cửa sổ…**, **Tiêu đề thẻ…**.
-3. Khi bạn đổi quy tắc, những cửa sổ đang mở của ứng dụng cũng được nhóm lại. Mở một cửa sổ phù hợp và kiểm tra thẻ của nó. Nếu điều kiện dựa trên tiêu đề, thử mở thêm cửa sổ có tiêu đề khác. Cửa sổ này sẽ nằm ngoài nhóm.
+1. Mở **Cài đặt → Quy tắc ứng dụng → Nhóm gồm nhiều ứng dụng** và nhấp vào **Thêm nhóm**. Dùng nút **+** trên dòng của nhóm để thêm ứng dụng.
+2. Khi bạn thêm ứng dụng, tùy chọn **Tất cả cửa sổ** được chọn sẵn. Nhấp vào tên ứng dụng trong nhóm để giới hạn những cửa sổ được đưa vào nhóm. Thay đổi có hiệu lực ngay và có thể chuyển cả những cửa sổ đang mở. Các nhóm bạn tạo thủ công vẫn được giữ nguyên.
 
-<GuideScreenshot kind="cross" caption="Giao diện tiếng Anh. Chọn Thêm nhóm, sau đó nhấn + trên hàng của nhóm để thêm ứng dụng. Nhấp vào tên ứng dụng để đặt điều kiện." />
+<GuideScreenshot kind="cross" caption="Trong giao diện tiếng Anh, nhấp vào notepad.exe để mở danh sách điều kiện. Tùy chọn đang được chọn là All windows (Tất cả cửa sổ)." />
+
+Ví dụ, để nhóm các cửa sổ của một dự án, chọn **Tiêu đề cửa sổ…**, chọn **Có chứa** rồi nhập `Atlas`. Đặt điều kiện riêng cho từng ứng dụng cần lọc. Mỗi dòng nhập một giá trị. Chỉ cần khớp với một dòng bất kỳ, không phân biệt chữ hoa và chữ thường.
 
 <GuideDiagram kind="rule" caption="Điều kiện tiêu đề Atlas đưa hai cửa sổ Atlas vào cùng một nhóm. Cửa sổ Notes vẫn nằm ngoài." />
 
+**Tiêu đề thẻ…** dùng tiêu đề hiển thị trên thẻ, kể cả tên bạn tự đặt. **Lớp cửa sổ…** hữu ích khi tiêu đề cửa sổ thường xuyên thay đổi. **Dòng lệnh…** chỉ kiểm tra các đối số khởi chạy, không tính đường dẫn đến chương trình.
+
+WindowTabs áp dụng điều kiện đầu tiên khớp với cửa sổ của ứng dụng. Nếu không khớp với điều kiện nào, WindowTabs kiểm tra quy tắc **Tất cả cửa sổ** rồi đến tính năng [tự động nhóm](./auto-group.md).
+
 ## Cửa sổ vào nhầm nhóm {#troubleshooting}
 
-- Nếu các cửa sổ **cùng ứng dụng** cứ nhập vào nhau, nhấp chuột phải vào thẻ và kiểm tra **Tự động nhóm cửa sổ**.
-- Nếu đó là các cửa sổ **khác ứng dụng**, mở **Cài đặt → Quy tắc ứng dụng**. Kiểm tra các nhóm gồm nhiều ứng dụng và các nhóm thủ công đã ghi nhớ bên dưới.
+- Nếu các cửa sổ của cùng một ứng dụng cứ tự động vào cùng một nhóm, nhấp chuột phải vào thẻ và kiểm tra **Tự động nhóm cửa sổ**.
+- Nếu các cửa sổ thuộc nhiều ứng dụng, hãy kiểm tra quy tắc trong mục **Nhóm gồm nhiều ứng dụng** và danh sách **Nhóm được tạo thủ công** bên dưới. Chọn **Tách nhóm** để xóa nhóm thủ công đã lưu và tách các cửa sổ mà vẫn giữ chúng mở.
 - Sau khi sửa quy tắc, mở thêm một cửa sổ để kiểm tra. Để tách cửa sổ đang mở, kéo thẻ của nó ra ngoài.
 
 ## Bước tiếp theo {#next}

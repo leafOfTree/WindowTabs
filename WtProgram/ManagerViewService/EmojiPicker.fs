@@ -266,6 +266,7 @@ module private EmojiPickerUi =
         let mutable tone = 0
         let mutable category = 0
         let mutable entries = EmojiChoice.favorites
+        let annotations = EmojiCatalog.current()
         let tips = new ToolTip()
         form.Disposed.Add(fun _ -> tips.Dispose())
         let updateTips index =
@@ -274,7 +275,7 @@ module private EmojiPickerUi =
                 if tile.AccessibleDescription<>name then
                     tile.AccessibleDescription <- name
                     tips.SetToolTip(tile,name)
-        grid.HandleCreated.Add(fun _ -> onReady grid EmojiCatalog.names.Value updateTips)
+        grid.HandleCreated.Add(fun _ -> onReady grid annotations.names.Value updateTips)
         // The shared scrollbar uses 32 logical pixels per arrow-key step.
         let step = scale 32
         let mutable firstRow = 0
@@ -283,8 +284,8 @@ module private EmojiPickerUi =
             firstRow <- row
             let start = row*10
             update entries.[start..min (start+99) (entries.Length-1)]
-            if EmojiCatalog.names.Value.Status=Threading.Tasks.TaskStatus.RanToCompletion then
-                updateTips EmojiCatalog.names.Value.Result
+            if annotations.names.Value.Status=Threading.Tasks.TaskStatus.RanToCompletion then
+                updateTips annotations.names.Value.Result
         let scrollTo row =
             let last = lastRow()
             let row = max 0 (min last row)
@@ -312,7 +313,7 @@ module private EmojiPickerUi =
             if category=0 && browsing then show EmojiChoice.favorites ""
             elif waiting then show [||] (tr Strings.TabMenu.emojiLoading)
             else
-                let catalog = EmojiCatalog.available.Value
+                let catalog = annotations.available.Value
                 waiting <- true
                 if not catalog.IsCompleted then show [||] (tr Strings.TabMenu.emojiLoading)
                 // A single callback reads the latest query, even after rapid typing or switching tabs.

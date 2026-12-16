@@ -1,3 +1,7 @@
+---
+description: Regroupez les icônes de la barre des tâches et choisissez si Alt+Tab affiche les groupes ou chaque fenêtre séparément.
+---
+
 # Barre des tâches et Alt+Tab
 
 ## Un bouton par groupe
@@ -8,4 +12,4 @@ Un groupe configuré séparément conserve son réglage. Pour le modifier, faite
 
 ## Parcourir les groupes ou les fenêtres
 
-Sur la même page, activez **Utiliser WindowTabs pour Alt+Tab**. Cochez **Grouper les fenêtres dans Alt+Tab** pour afficher une entrée par groupe, ou décochez cette case pour voir chaque fenêtre. Maintenez `Alt`, appuyez sur `Tab` jusqu’à l’entrée voulue, puis relâchez `Alt`.
+Sur la même page, activez **Utiliser WindowTabs pour Alt+Tab**. Activez **Grouper les fenêtres dans Alt+Tab** pour afficher une entrée par groupe, ou désactivez cette option pour voir chaque fenêtre séparément. Maintenez `Alt` enfoncée, appuyez sur `Tab` jusqu’à l’entrée voulue, puis relâchez `Alt`.

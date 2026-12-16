@@ -1,23 +1,32 @@
-# 從命令列執行操作
+---
+description: 在 PowerShell 中列出命令、依 ID 執行命令或還原工作區。
+---
 
-在存放 `WindowTabs.exe` 的資料夾開啟 PowerShell。用下面的命令檢視可用操作及其 ID。
+# 在 PowerShell 中執行命令
+
+在 `WindowTabs.exe` 所在的資料夾開啟 PowerShell。執行下列命令，列出可用的命令及其 ID。
 
 ```powershell
 .\WindowTabs.exe --commands
 ```
 
-WindowTabs 執行時，可以用 ID 執行命令。下例切換到下一個分頁。命令作用於前臺視窗；從終端執行時，前臺視窗就是終端。要操作其他視窗，可以把命令放進快捷方式或熱鍵工具。
+在 `--command` 後面指定命令 ID，即可執行對應的操作。下例會切換到目前群組的下一個分頁。
 
 ```powershell
 .\WindowTabs.exe --command next-tab
 ```
 
-## 恢復工作區或啟動一組程式
+視窗操作會套用到前景視窗。直接在終端機執行這個範例，操作的就是終端機視窗。若要切換其他視窗的分頁，請先讓該視窗位於前景，再透過捷徑或快速鍵工具執行命令。
 
-把 `Project A` 換成已儲存的工作區名稱。第二行會啟動指定程式，並把它們開啟的視窗歸到一組。這兩種用法都可以在 WindowTabs 尚未執行時使用。
+## 還原工作區或同時啟動多個應用程式
+
+使用 `--workspaces` 可列出已儲存的工作區名稱。若要還原工作區，請將第一個範例中的 `Project A` 換成清單中的名稱。第二個範例會啟動記事本和檔案總管，並將開啟的視窗併入同一個群組。請依需要執行其中一個範例。若 WindowTabs 尚未執行，兩個範例都會自動啟動它。
 
 ```powershell
 .\WindowTabs.exe --workspace "Project A"
+```
+
+```powershell
 .\WindowTabs.exe --group notepad.exe explorer.exe
 ```
 

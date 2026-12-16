@@ -1,14 +1,18 @@
-# Dostosuj pasek kart
+---
+description: Umieść pasek kart przy dowolnej z czterech krawędzi okna. Wybierz styl paska i ustal, kiedy ma się ukrywać.
+---
 
-## Przenieś pasek {#position}
+# Dostosowywanie paska kart
 
-Kliknij kartę prawym przyciskiem myszy i w menu **Położenie kart** wybierz **Lewo** lub **Prawo**. Aby wrócić do poziomego paska, wybierz **Góra**.
+## Położenie kart {#position}
 
-Możesz też przytrzymać prawy przycisk myszy na karcie i przeciągnąć ją w okolice środka lewej, prawej lub górnej krawędzi okna. Gdy pasek zmieni położenie, zwolnij przycisk lub przeciągnij go dalej wzdłuż krawędzi, aby dokładniej ustawić pasek.
+Kliknij kartę WindowTabs prawym przyciskiem myszy i otwórz menu **Położenie kart**. Wybierz **Góra** lub **Dół**, aby ułożyć karty w rzędzie, albo **Lewo** lub **Prawo**, aby ułożyć je w kolumnie. Domyślne położenie zmienisz w sekcji **Ustawienia → Ogólne → Położenie kart**.
 
-<GuideDiagram kind="position" caption="Te same dwie karty po lewej stronie, u góry i po prawej stronie okna." />
+Możesz też przytrzymać prawy przycisk myszy na karcie i przeciągnąć ją w pobliże środka dowolnej krawędzi okna. Gdy pasek znajdzie się przy tej krawędzi, przesuń go wzdłuż niej w wybrane miejsce i zwolnij przycisk.
 
-## Wyświetlaj same ikony {#icons}
+<GuideDiagram kind="position" caption="Te same dwie karty przy każdej z czterech krawędzi okna." />
+
+## Pokazuj tylko ikony {#icons}
 
 W menu karty zaznacz **Pokazuj tylko ikony**. Usuń zaznaczenie, aby znów wyświetlać tytuły.
 
@@ -16,11 +20,13 @@ W menu karty zaznacz **Pokazuj tylko ikony**. Usuń zaznaczenie, aby znów wyśw
 
 ## Styl, kolor i automatyczne ukrywanie {#style}
 
-Wybierz styl w **Ustawienia → Wygląd**. Aby zmienić kolor pojedynczej karty, kliknij ją prawym przyciskiem i wybierz **Kolor karty**. Kolor można zapamiętać dla aplikacji lub grupy.
+Wybierz styl kart w sekcji **Ustawienia → Wygląd**.
+
+Kliknij kartę prawym przyciskiem myszy i wybierz kolor w menu **Kolor karty**. Aby użyć go ponownie, zaznacz opcję **Zapamiętaj kolor karty dla tej aplikacji**. Opcja **Zapamiętaj kolor karty dla tej grupy** jest dostępna w grupach utworzonych ręcznie lub za pomocą reguły łączącej okna różnych aplikacji.
 
 <GuideDiagram kind="colors" caption="Zależnie od stylu kolor wypełnia kartę albo pojawia się jako pasek." />
 
-W **Ustawienia → Ogólne → Automatycznie ukrywaj karty** wybierz, kiedy pasek ma znikać.
+W sekcji **Ustawienia → Ogólne → Automatycznie ukrywaj karty** wybierz, kiedy ukrywać pasek. Domyślna opcja to **Gdy okno jest zmaksymalizowane**. Jeśli w grupie jest tylko jedno okno, sprawdź też ustawienie **Sposób ukrywania przy jednym oknie**.
 
 Aby zmienić to ustawienie tylko dla jednej grupy, kliknij prawym przyciskiem myszy jedną z jej kart WindowTabs i wybierz **Automatycznie ukrywaj karty**.
 
@@ -28,11 +34,13 @@ Aby zmienić to ustawienie tylko dla jednej grupy, kliknij prawym przyciskiem my
 
 ## Nie widać paska kart? {#troubleshooting}
 
-Najedź na krawędź, przy której zwykle są karty. Jeśli pasek się pojawi, sprawdź ustawienie automatycznego ukrywania w sekcji **Ogólne**. Jeśli go nie widać, z obszaru powiadomień otwórz **Ustawienia → Reguły aplikacji** i sprawdź, czy karty są włączone dla tej aplikacji. Wypróbuj zwykłe okno. Okna dialogowe nie mają kart.
+1. Najedź na krawędź, przy której zwykle są karty. Jeśli pasek się pojawi, sprawdź ustawienie automatycznego ukrywania w sekcji **Ogólne**.
+2. Jeśli go nie widać, z obszaru powiadomień otwórz **Ustawienia → Reguły aplikacji** i sprawdź, czy karty są włączone dla tej aplikacji.
+3. Spróbuj otworzyć zwykłe okno tej samej aplikacji. Okna dialogowe nie mają kart.
 
 ## Następne kroki {#next}
 
 <div class="guide-next">
-<a href="./tabs.html"><strong>Przełączaj, porządkuj i przypinaj karty</strong><span>Uporządkuj karty i przypnij te najważniejsze.</span></a>
-<a href="./palette.html"><strong>Korzystaj z palety poleceń</strong><span>Znajduj ustawienia i uruchamiaj polecenia.</span></a>
+<a href="./tabs.html"><strong>Przełączanie, porządkowanie i przypinanie kart</strong><span>Uporządkuj karty i przypnij te najważniejsze.</span></a>
+<a href="./palette.html"><strong>Paleta poleceń</strong><span>Znajdź ustawienie lub uruchom polecenie.</span></a>
 </div>

@@ -19,15 +19,15 @@ Arrastra **la pestaña de WindowTabs que está encima del Bloc de notas** hasta 
 
 ## 3. Cambia de ventana o sepárala {#switch}
 
-Haz clic en una pestaña para mostrar su ventana. Para separarla, arrástrala hasta una zona vacía del escritorio.
+Haz clic en una pestaña para mostrar su ventana. Para separar una ventana, arrastra su pestaña hasta una zona vacía del escritorio.
 
 ## Añade una ventana que ya esté abierta {#add-window}
 
-Sitúa el puntero sobre la barra del grupo y haz clic derecho en **+**. Busca por título o por nombre de aplicación y selecciona la ventana que quieras añadir.
+Sitúa el puntero sobre la barra de pestañas del grupo y haz clic con el botón derecho en **+**. Busca por título de ventana o nombre de aplicación. Selecciona una o varias ventanas y haz clic en **Añadir las ventanas seleccionadas**.
 
 ## Siguiente paso {#next}
 
 <div class="guide-next">
-<a href="./appearance.html"><strong>Ajusta la barra de pestañas</strong><span>Elige dónde colocar la barra y cómo mostrar las pestañas.</span></a>
+<a href="./appearance.html"><strong>Ajusta la barra de pestañas</strong><span>Coloca la barra en cualquiera de los cuatro bordes de la ventana y ajusta su aspecto y cuándo se oculta.</span></a>
 <a href="./edit.html"><strong>Edita los grupos</strong><span>Mueve ventanas entre grupos y guarda los cambios.</span></a>
 </div>

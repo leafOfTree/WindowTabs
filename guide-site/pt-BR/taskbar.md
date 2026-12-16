@@ -1,3 +1,7 @@
+---
+description: Combine os ícones da barra de tarefas e escolha se o Alt+Tab mostra grupos ou janelas individuais.
+---
+
 # Barra de tarefas e Alt+Tab
 
 ## Um botão por grupo
@@ -8,4 +12,4 @@ Grupos configurados individualmente mantêm sua preferência. Para alterá-la, c
 
 ## Alterne entre grupos ou janelas
 
-Na mesma página, ative **Usar o WindowTabs para Alt+Tab**. Marque **Agrupar janelas no Alt+Tab** para ver uma entrada por grupo ou desmarque para ver as janelas individuais. Segure `Alt`, pressione `Tab` até selecionar a entrada e solte `Alt`.
+Na mesma página, ative **Usar o WindowTabs para Alt+Tab**. Ative **Agrupar janelas no Alt+Tab** para ver uma entrada por grupo ou desative essa opção para ver cada janela separadamente. Mantenha `Alt` pressionado, pressione `Tab` até selecionar a entrada desejada e solte `Alt`.

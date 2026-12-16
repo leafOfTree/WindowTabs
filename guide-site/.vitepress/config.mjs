@@ -3,12 +3,13 @@ import { fileURLToPath } from 'node:url'
 import sirv from 'sirv'
 import { defineConfig } from 'vitepress'
 import search from './search.mjs'
+import { ui, localizeNavigation, localizeMarkdown } from './ui.mjs'
 import { homepage } from '../homepage.mjs'
 
 // Most sidebar entries use the article heading.
 const sections = [
   [['Getting started', '快速上手', 'はじめに', '시작하기', 'الخطوات الأولى', '快速入門', 'Primeros pasos', 'Premiers pas', 'Erste Schritte', 'Primeiros passos', 'Primi passi', 'Aan de slag', 'Pierwsze kroki', 'Langkah awal', 'İlk adımlar', 'Bắt đầu', 'Начало работы', 'Початок роботи', 'शुरुआत करें', 'เริ่มต้นใช้งาน'], ['install', 'index', 'appearance', 'app-tabs', 'faq']],
-  [['Windows and tabs', '管理窗口和标签', 'ウィンドウとタブ', '창 및 탭 관리', 'إدارة النوافذ والتبويبات', '管理視窗與分頁', 'Ventanas y pestañas', 'Fenêtres et onglets', 'Fenster und Tabs', 'Janelas e abas', 'Finestre e schede', 'Vensters en tabbladen', 'Okna i karty', 'Jendela dan tab', 'Pencereler ve sekmeler', 'Cửa sổ và thẻ', 'Окна и вкладки', 'Вікна й вкладки', 'विंडो और टैब', 'หน้าต่างและแท็บ'], ['tabs', 'edit', 'split', 'search', 'taskbar']],
+  [['Windows and tabs', '管理窗口和标签', 'ウィンドウとタブ', '창 및 탭 관리', 'النوافذ وعلامات التبويب', '管理視窗與分頁', 'Ventanas y pestañas', 'Fenêtres et onglets', 'Fenster und Tabs', 'Janelas e abas', 'Finestre e schede', 'Vensters en tabbladen', 'Okna i karty', 'Jendela dan tab', 'Pencereler ve sekmeler', 'Cửa sổ và thẻ', 'Окна и вкладки', 'Вікна й вкладки', 'विंडो और टैब', 'หน้าต่างและแท็บ'], ['tabs', 'edit', 'split', 'search', 'taskbar']],
   [['Automation', '自动整理', '自動整理', '자동 정리', 'التنظيم التلقائي', '自動整理', 'Automatización', 'Automatisation', 'Automatisierung', 'Automação', 'Automazione', 'Automatisering', 'Automatyzacja', 'Otomatisasi', 'Otomasyon', 'Tự động hóa', 'Автоматизация', 'Автоматизація', 'अपने आप व्यवस्थित करें', 'จัดระเบียบอัตโนมัติ'], ['auto-group', 'rules', 'workspace', 'backup']],
   [['Commands and shortcuts', '命令与快捷键', 'コマンドとショートカット', '명령 및 단축키', 'الأوامر والاختصارات', '命令與快速鍵', 'Comandos y atajos', 'Commandes et raccourcis', 'Befehle und Tastenkürzel', 'Comandos e atalhos', 'Comandi e scorciatoie', 'Opdrachten en sneltoetsen', 'Polecenia i skróty', 'Perintah dan pintasan', 'Komutlar ve kısayollar', 'Lệnh và phím tắt', 'Команды и сочетания клавиш', 'Команди та сполучення клавіш', 'कमांड और शॉर्टकट', 'คำสั่งและแป้นพิมพ์ลัด'], ['palette', 'shortcuts', 'gestures', 'cli', 'commands']]
 ]
@@ -20,7 +21,7 @@ function sidebar(prefix, localeIndex) {
     items: pages.map(page => {
       const source = new URL(`..${prefix}${page}.md`, import.meta.url)
       const title = page === 'rules'
-        ? ['Cross-app group rules', '跨应用分组规则', 'アプリ間のグループ化ルール', '앱 간 그룹 규칙', 'قواعد التجميع بين التطبيقات', '跨應用程式群組規則', 'Reglas entre aplicaciones', 'Règles multi-applications', 'App-übergreifende Regeln', 'Regras entre aplicativos', 'Regole tra app', 'Regels voor meerdere apps', 'Reguły dla wielu aplikacji', 'Aturan lintas aplikasi', 'Uygulamalar arası kurallar', 'Quy tắc nhóm ứng dụng', 'Правила группировки', 'Правила групування', 'अलग-अलग ऐप के नियम', 'กฎกลุ่มหลายแอป'][localeIndex]
+        ? ['Cross-app group rules', '跨应用分组规则', 'アプリ間のグループ化ルール', '앱 간 그룹 규칙', 'قواعد تجميع نوافذ التطبيقات', '跨應用程式分組規則', 'Reglas para agrupar aplicaciones', 'Regrouper plusieurs applications', 'App-übergreifende Regeln', 'Regras entre aplicativos', 'Regole tra app', 'Regels voor meerdere apps', 'Reguły dla wielu aplikacji', 'Aturan lintas aplikasi', 'Uygulamalar arası kurallar', 'Quy tắc nhóm ứng dụng', 'Правила для разных приложений', 'Правила для різних програм', 'अलग-अलग ऐप को समूह में रखने के नियम', 'กฎกลุ่มหลายแอป'][localeIndex]
         : readFileSync(source, 'utf8').match(/^# (.+)$/m)[1].trim()
       return { text: title, link: prefix + (page === 'index' ? '' : page) }
     })
@@ -29,11 +30,13 @@ function sidebar(prefix, localeIndex) {
 
 export default defineConfig({
   title: 'WindowTabs',
+  description: 'WindowTabs user guide',
   base: '/guide/',
   sitemap: { hostname: 'https://windowtabs.app/guide/' },
+  markdown: { config: localizeMarkdown },
   vite: {
     resolve: { alias: [{ find: './VPNavBarTitle.vue', replacement: fileURLToPath(new URL('./theme/GuideTitle.vue', import.meta.url)) }] },
-    plugins: [{
+    plugins: [localizeNavigation, {
       name: 'local-homepage',
       configureServer(server) {
         const assets = sirv(fileURLToPath(new URL('../../assets/', import.meta.url)), { dev: true })
@@ -52,6 +55,7 @@ export default defineConfig({
       "label": "English",
       "lang": "en",
       "themeConfig": {
+        ...ui["root"],
         "siteTitle": "Docs",
         "sidebar": sidebar('/', 0),
         "sidebarMenuLabel": "Menu",
@@ -64,7 +68,8 @@ export default defineConfig({
       "label": "简体中文",
       "lang": "zh-Hans",
       "themeConfig": {
-        "siteTitle": "文档",
+        ...ui["zh"],
+        "siteTitle": "使用指南",
         "sidebar": sidebar('/zh/', 1),
         "sidebarMenuLabel": "目录",
         "langMenuLabel": "切换语言",
@@ -76,7 +81,8 @@ export default defineConfig({
       "label": "繁體中文",
       "lang": "zh-Hant",
       "themeConfig": {
-        "siteTitle": "文件",
+        ...ui["zh-Hant"],
+        "siteTitle": "使用指南",
         "sidebar": sidebar('/zh-Hant/', 5),
         "sidebarMenuLabel": "目錄",
         "langMenuLabel": "切換語言",
@@ -88,6 +94,7 @@ export default defineConfig({
       "label": "ไทย",
       "lang": "th",
       "themeConfig": {
+        ...ui["th"],
         "siteTitle": "คู่มือ",
         "sidebar": sidebar('/th/', 19),
         "sidebarMenuLabel": "เมนู",
@@ -100,6 +107,7 @@ export default defineConfig({
       "label": "हिन्दी",
       "lang": "hi",
       "themeConfig": {
+        ...ui["hi"],
         "siteTitle": "दस्तावेज़",
         "sidebar": sidebar('/hi/', 18),
         "sidebarMenuLabel": "मेन्यू",
@@ -112,6 +120,7 @@ export default defineConfig({
       "label": "Українська",
       "lang": "uk",
       "themeConfig": {
+        ...ui["uk"],
         "siteTitle": "Документація",
         "sidebar": sidebar('/uk/', 17),
         "sidebarMenuLabel": "Меню",
@@ -124,6 +133,7 @@ export default defineConfig({
       "label": "Русский",
       "lang": "ru",
       "themeConfig": {
+        ...ui["ru"],
         "siteTitle": "Документация",
         "sidebar": sidebar('/ru/', 16),
         "sidebarMenuLabel": "Меню",
@@ -136,6 +146,7 @@ export default defineConfig({
       "label": "Tiếng Việt",
       "lang": "vi",
       "themeConfig": {
+        ...ui["vi"],
         "siteTitle": "Tài liệu",
         "sidebar": sidebar('/vi/', 15),
         "sidebarMenuLabel": "Danh mục",
@@ -148,6 +159,7 @@ export default defineConfig({
       "label": "Türkçe",
       "lang": "tr",
       "themeConfig": {
+        ...ui["tr"],
         "siteTitle": "Belgeler",
         "sidebar": sidebar('/tr/', 14),
         "sidebarMenuLabel": "Menü",
@@ -160,6 +172,7 @@ export default defineConfig({
       "label": "Bahasa Indonesia",
       "lang": "id",
       "themeConfig": {
+        ...ui["id"],
         "siteTitle": "Panduan",
         "sidebar": sidebar('/id/', 13),
         "sidebarMenuLabel": "Menu",
@@ -172,6 +185,7 @@ export default defineConfig({
       "label": "Polski",
       "lang": "pl",
       "themeConfig": {
+        ...ui["pl"],
         "siteTitle": "Dokumentacja",
         "sidebar": sidebar('/pl/', 12),
         "sidebarMenuLabel": "Menu",
@@ -184,6 +198,7 @@ export default defineConfig({
       "label": "Nederlands",
       "lang": "nl",
       "themeConfig": {
+        ...ui["nl"],
         "siteTitle": "Documentatie",
         "sidebar": sidebar('/nl/', 11),
         "sidebarMenuLabel": "Menu",
@@ -196,6 +211,7 @@ export default defineConfig({
       "label": "Italiano",
       "lang": "it",
       "themeConfig": {
+        ...ui["it"],
         "siteTitle": "Documentazione",
         "sidebar": sidebar('/it/', 10),
         "sidebarMenuLabel": "Menu",
@@ -208,6 +224,7 @@ export default defineConfig({
       "label": "Português (Brasil)",
       "lang": "pt-BR",
       "themeConfig": {
+        ...ui["pt-BR"],
         "siteTitle": "Documentação",
         "sidebar": sidebar('/pt-BR/', 9),
         "sidebarMenuLabel": "Menu",
@@ -220,6 +237,7 @@ export default defineConfig({
       "label": "Deutsch",
       "lang": "de",
       "themeConfig": {
+        ...ui["de"],
         "siteTitle": "Dokumentation",
         "sidebar": sidebar('/de/', 8),
         "sidebarMenuLabel": "Menü",
@@ -232,6 +250,7 @@ export default defineConfig({
       "label": "Français",
       "lang": "fr",
       "themeConfig": {
+        ...ui["fr"],
         "siteTitle": "Documentation",
         "sidebar": sidebar('/fr/', 7),
         "sidebarMenuLabel": "Menu",
@@ -244,6 +263,7 @@ export default defineConfig({
       "label": "Español",
       "lang": "es",
       "themeConfig": {
+        ...ui["es"],
         "siteTitle": "Documentación",
         "sidebar": sidebar('/es/', 6),
         "sidebarMenuLabel": "Menú",
@@ -256,6 +276,7 @@ export default defineConfig({
       "label": "日本語",
       "lang": "ja",
       "themeConfig": {
+        ...ui["ja"],
         "siteTitle": "ガイド",
         "sidebar": sidebar('/ja/', 2),
         "sidebarMenuLabel": "メニュー",
@@ -268,6 +289,7 @@ export default defineConfig({
       "label": "한국어",
       "lang": "ko",
       "themeConfig": {
+        ...ui["ko"],
         "siteTitle": "가이드",
         "sidebar": sidebar('/ko/', 3),
         "sidebarMenuLabel": "메뉴",
@@ -281,6 +303,7 @@ export default defineConfig({
       "lang": "ar",
       "dir": "rtl",
       "themeConfig": {
+        ...ui["ar"],
         "siteTitle": "الدليل",
         "sidebar": sidebar('/ar/', 4),
         "sidebarMenuLabel": "القائمة",

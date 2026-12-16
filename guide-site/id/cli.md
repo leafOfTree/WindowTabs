@@ -1,25 +1,32 @@
-# Jalankan perintah dari PowerShell
+---
+description: Lihat daftar perintah, jalankan perintah berdasarkan ID, atau pulihkan ruang kerja dari PowerShell.
+---
 
-Buka PowerShell di folder yang berisi `WindowTabs.exe`. Untuk melihat daftar perintah dan ID-nya, jalankan:
+# Menjalankan perintah dari PowerShell
+
+Buka PowerShell di folder yang berisi `WindowTabs.exe`. Perintah berikut menampilkan daftar perintah yang tersedia beserta ID masing-masing.
 
 ```powershell
 .\WindowTabs.exe --commands
 ```
 
-Saat WindowTabs berjalan, gunakan ID perintah untuk menjalankan tindakan. Contoh ini beralih ke tab berikutnya:
+Masukkan ID perintah setelah `--command` untuk menjalankannya. Contoh ini beralih ke tab berikutnya dalam grup yang aktif.
 
 ```powershell
 .\WindowTabs.exe --command next-tab
 ```
 
-Perintah berlaku pada jendela paling depan. Jika dijalankan dari terminal, jendela tersebut adalah terminal itu sendiri. Gunakan pintasan atau alat pengelola tombol pintasan agar perintah berjalan saat jendela lain aktif.
+Perintah untuk mengontrol jendela berlaku pada jendela paling depan. Jika Anda menjalankan contoh ini di terminal, perintah akan berlaku pada jendela terminal itu sendiri. Untuk berpindah tab di jendela lain, aktifkan jendela tersebut lalu jalankan perintah melalui pintasan atau aplikasi pengelola pintasan keyboard.
 
-## Pulihkan ruang kerja atau jalankan aplikasi bersama
+## Pulihkan ruang kerja atau jalankan beberapa aplikasi sekaligus
 
-Ganti `Project A` dengan nama ruang kerja yang sudah disimpan. Contoh kedua menjalankan kedua program dan mengelompokkan jendela yang mereka buka. Kedua opsi ini juga menjalankan WindowTabs jika belum aktif.
+Gunakan `--workspaces` untuk melihat nama ruang kerja yang tersimpan. Pada contoh pertama, ganti `Project A` dengan nama ruang kerja yang ingin dipulihkan. Contoh kedua menjalankan Notepad dan File Explorer, lalu mengelompokkan jendela kedua aplikasi tersebut. Jalankan contoh yang Anda perlukan. Keduanya akan menjalankan WindowTabs jika belum aktif.
 
 ```powershell
 .\WindowTabs.exe --workspace "Project A"
+```
+
+```powershell
 .\WindowTabs.exe --group notepad.exe explorer.exe
 ```
 

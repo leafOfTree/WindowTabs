@@ -1,4 +1,8 @@
-# Wyświetl okna obok siebie
+---
+description: Ustaw okna obok siebie i dopasuj rozmiar paneli.
+---
+
+# Wyświetlanie okien obok siebie
 
 ## Przeciągnij kartę do krawędzi {#drag}
 
@@ -6,19 +10,23 @@ Przytrzymaj lewy przycisk myszy na karcie WindowTabs. Przeciągnij ją do wnętr
 
 <GuideDiagram kind="split-drop" caption="Zwolnij przycisk we wskazanym miejscu, gdy podgląd w pełni się rozwinie." />
 
-Użyj lewej krawędzi, aby umieścić okno po lewej, albo górnej lub dolnej, aby ustawić okna jedno nad drugim. Możesz też kliknąć kartę prawym przyciskiem i wybrać **Widok dzielony → Dodaj okno po prawej…**. Okna mogą początkowo należeć do różnych grup.
+Aby umieścić okno po lewej, przeciągnij kartę do lewej krawędzi. Użyj górnej lub dolnej krawędzi, aby ustawić okna jedno nad drugim.
+
+Możesz też kliknąć kartę WindowTabs prawym przyciskiem myszy i wybrać **Widok dzielony → Dodaj okno po prawej…**. Wskaż okno, które chcesz umieścić po prawej stronie. Może należeć do innej grupy.
 
 ## Dopasuj panele lub zakończ podział {#adjust}
 
-Przeciągnij separator, aby powiększyć jeden z paneli. Kliknij go prawym przyciskiem, aby zamienić panele miejscami, zmienić kierunek podziału lub wrócić do kart.
+Przeciągnij separator, aby zmienić rozmiary paneli. Kliknij go prawym przyciskiem myszy, aby wybrać **Zamień panele miejscami** lub zmienić kierunek podziału.
 
 <GuideDiagram kind="split" caption="Przesuń separator w stronę panelu, który potrzebuje mniej miejsca." />
 
 Aby dodać trzecie okno, przeciągnij jego kartę do krawędzi panelu, który chcesz podzielić. Upuść ją, gdy podgląd pokaże odpowiedni układ. Aby rozdzielić miejsce po równo, wybierz **Wyrównaj rozmiary paneli** w menu separatora.
 
+Aby wrócić do kart, kliknij separator prawym przyciskiem myszy i wybierz **Zakończ widok dzielony**. Okna pozostaną otwarte.
+
 ## Następne kroki {#next}
 
 <div class="guide-next">
-<a href="./workspace.html"><strong>Zapisz i przywróć obszar roboczy</strong><span>Odtwórz grupy i pozycje okien na pulpicie.</span></a>
+<a href="./workspace.html"><strong>Zapisywanie i przywracanie obszaru roboczego</strong><span>Przywróć zapisane grupy okien i ich położenie.</span></a>
 <a href="./shortcuts.html"><strong>Skróty klawiaturowe</strong><span>Sprawdź skróty lub wybierz własne kombinacje klawiszy.</span></a>
 </div>

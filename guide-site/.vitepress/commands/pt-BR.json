@@ -14,11 +14,81 @@
         "keywords":  "atalho tecla de atalho hotkey"
     },
     {
+        "id":  "switch-to-tab-1",
+        "category":  "TabCommands",
+        "name":  "Ir para a aba 1",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-2",
+        "category":  "TabCommands",
+        "name":  "Ir para a aba 2",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-3",
+        "category":  "TabCommands",
+        "name":  "Ir para a aba 3",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-4",
+        "category":  "TabCommands",
+        "name":  "Ir para a aba 4",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-5",
+        "category":  "TabCommands",
+        "name":  "Ir para a aba 5",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-6",
+        "category":  "TabCommands",
+        "name":  "Ir para a aba 6",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-7",
+        "category":  "TabCommands",
+        "name":  "Ir para a aba 7",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-8",
+        "category":  "TabCommands",
+        "name":  "Ir para a aba 8",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-9",
+        "category":  "TabCommands",
+        "name":  "Ir para a aba 9",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
         "id":  "last-used-tab",
         "category":  "TabCommands",
         "name":  "Ir para a última aba usada",
         "description":  "Volta para a aba ativa anterior; pressione novamente para retornar a esta.",
         "keywords":  "atalho recente voltar alternar"
+    },
+    {
+        "id":  "switch-group-windows",
+        "category":  "TabCommands",
+        "name":  "Alternar entre janelas deste grupo",
+        "description":  "Escolha uma janela deste grupo de abas.",
+        "keywords":  ""
     },
     {
         "id":  "search-tabs",
@@ -38,15 +108,15 @@
         "id":  "command-palette",
         "category":  "TabCommands",
         "name":  "Paleta de comandos",
-        "description":  "Executa qualquer comando ou configuração pelo nome.",
+        "description":  "Pesquise comandos e configurações pelo nome. Selecione um comando para executá-lo ou uma configuração para alterar seu valor.",
         "keywords":  "ações pesquisar tudo"
     },
     {
         "id":  "new-tab",
         "category":  "TabCommands",
         "name":  "Nova aba",
-        "description":  "Inicia novamente o aplicativo da aba atual.",
-        "keywords":  "nova janela"
+        "description":  "Abre outra janela do aplicativo da aba ativa.",
+        "keywords":  "nova janela iniciar"
     },
     {
         "id":  "close-tab",
@@ -59,21 +129,21 @@
         "id":  "rename-tab",
         "category":  "TabCommands",
         "name":  "Renomear aba",
-        "description":  "Altera o nome da aba. Deixe em branco para voltar a usar o título da janela.",
+        "description":  "Altera o nome da aba ativa. Deixe o campo em branco para voltar a usar o título da janela.",
         "keywords":  "aba"
     },
     {
         "id":  "reset-tab-name",
         "category":  "TabCommands",
         "name":  "Redefinir nome da aba",
-        "description":  "A aba volta a mostrar o título da janela.",
+        "description":  "Remove o nome personalizado para que a aba volte a mostrar o título da janela.",
         "keywords":  "aba"
     },
     {
         "id":  "pin-tab",
         "category":  "TabCommands",
         "name":  "Fixar aba",
-        "description":  "As abas fixadas ficam no início e exibem um alfinete no lugar do botão de fechar. Elas permanecem abertas ao fechar várias abas de uma vez.",
+        "description":  "Fixa ou desafixa a aba ativa. As abas fixadas ficam no início do grupo e exibem um alfinete no lugar do botão de fechar. Elas permanecem abertas quando você fecha várias abas de uma vez.",
         "keywords":  "fixar desafixar manter"
     },
     {
@@ -101,7 +171,7 @@
         "id":  "restore-tab-icon",
         "category":  "TabCommands",
         "name":  "Restaurar ícone da aba",
-        "description":  "Personalize a imagem desta aba. O ícone original continuará visível no canto inferior direito.",
+        "description":  "Remove o ícone personalizado da aba e volta a mostrar o ícone original da janela.",
         "keywords":  "aba"
     },
     {
@@ -115,21 +185,21 @@
         "id":  "remember-tab-color",
         "category":  "TabCommands",
         "name":  "Lembrar a cor da aba para este aplicativo",
-        "description":  "As novas janelas deste aplicativo usarão a cor da aba ativa. Execute o comando novamente para remover a cor salva.",
+        "description":  "Define a cor da aba ativa como padrão para este aplicativo. Execute o comando de novo para remover a cor salva.",
         "keywords":  "cor coloração"
     },
     {
         "id":  "remember-group-color",
         "category":  "TabCommands",
         "name":  "Lembrar a cor da aba para este grupo",
-        "description":  "Aplica a cor da aba ativa a todo o grupo. Funciona em grupos de vários aplicativos e nos criados ao arrastar abas. Execute o comando novamente para remover a cor salva.",
+        "description":  "Define a cor da aba ativa como padrão para grupos de vários aplicativos ou criados manualmente. Execute o comando de novo para remover a cor salva para o grupo.",
         "keywords":  "cor coloração"
     },
     {
         "id":  "clear-tab-color",
         "category":  "TabCommands",
         "name":  "Remover cor da aba",
-        "description":  "Remove a cor da aba ativa e a cor salva para o aplicativo.",
+        "description":  "Remove a cor da aba ativa e as cores salvas para o aplicativo e o grupo dessa aba.",
         "keywords":  "cor coloração"
     },
     {
@@ -150,7 +220,7 @@
         "id":  "new-group",
         "category":  "GroupCommands",
         "name":  "Novo grupo",
-        "description":  "Escolha as janelas abertas para criar um grupo de abas.",
+        "description":  "Escolha as janelas abertas que deseja reunir em um novo grupo de abas.",
         "keywords":  "mesclar unir janela"
     },
     {
@@ -164,7 +234,7 @@
         "id":  "add-existing-window",
         "category":  "GroupCommands",
         "name":  "Adicionar uma janela existente",
-        "description":  "Escolha uma janela aberta para adicionar ao grupo atual.",
+        "description":  "Escolha uma ou mais janelas abertas para adicionar ao grupo atual.",
         "keywords":  "mesclar unir janela"
     },
     {
@@ -185,7 +255,7 @@
         "id":  "close-tabs-after",
         "category":  "TabCommands",
         "name":  "Fechar abas à direita",
-        "description":  "Fecha as janelas após a aba ativa, exceto as fixadas. Na barra lateral, são as que ficam abaixo.",
+        "description":  "Fecha as janelas à direita da aba ativa ou abaixo dela se a barra for vertical. As abas fixadas permanecem abertas.",
         "keywords":  "aba direita abaixo depois"
     },
     {
@@ -206,14 +276,14 @@
         "id":  "detach-tab",
         "category":  "TabCommands",
         "name":  "Mover aba para um novo grupo",
-        "description":  "Move a aba para um grupo próprio, como ao arrastá-la para a área de trabalho.",
+        "description":  "Move a aba ativa para um grupo exclusivo para ela.",
         "keywords":  "separar dividir desagrupar"
     },
     {
         "id":  "ungroup-tabs",
         "category":  "GroupCommands",
         "name":  "Desagrupar estas janelas",
-        "description":  "Move cada uma das outras abas para um grupo próprio, como ao arrastá-la para a área de trabalho. A aba ativa fica onde está.",
+        "description":  "Separa as janelas do grupo. A janela ativa permanece no mesmo lugar.",
         "keywords":  "desagrupar separar desanexar dividir"
     },
     {
@@ -227,29 +297,29 @@
         "id":  "edit-groups",
         "category":  "GroupCommands",
         "name":  "Editar grupos…",
-        "description":  "Mostra o grupo ativo para reorganizar suas abas e painéis; as alterações são aplicadas ao salvar.",
+        "description":  "Mova abas entre grupos ou mescle grupos inteiros. Salve para aplicar as alterações.",
         "keywords":  "editor de grupos layout reorganizar organizar"
     },
     {
         "id":  "move-tab-to-group",
         "category":  "TabCommands",
         "name":  "Mover aba para um grupo…",
-        "description":  "Lista os outros grupos pelo nome da primeira aba de cada um.",
+        "description":  "Escolha o grupo para o qual deseja mover a aba ativa. Pesquise pelo nome do grupo ou pelo título de qualquer uma das abas dele.",
         "keywords":  "unir combinar"
     },
     {
         "id":  "group-icons-only",
         "category":  "GroupCommands",
         "name":  "Mostrar apenas ícones (este grupo)",
-        "description":  "Execute o comando novamente para mostrar os títulos das abas.",
+        "description":  "Oculta os títulos das abas deste grupo. Execute o comando novamente para exibi-los.",
         "keywords":  "títulos compacto"
     },
     {
         "id":  "group-tab-position",
         "category":  "GroupCommands",
         "name":  "Posição das abas (este grupo)…",
-        "description":  "Aplica-se apenas a este grupo. A opção nas configurações vale para novos grupos.",
-        "keywords":  "mover topo esquerda direita lado"
+        "description":  "A alteração vale apenas para este grupo. Para mudar o padrão dos novos grupos, abra as configurações.",
+        "keywords":  "mover topo embaixo esquerda direita lateral"
     },
     {
         "id":  "group-always-on-top",
@@ -257,6 +327,48 @@
         "name":  "Manter a janela ou o grupo sempre visível",
         "description":  "Mantém a janela ou o grupo atual acima dos demais. Repita para desafixar.",
         "keywords":  "sempre visível no topo"
+    },
+    {
+        "id":  "minimize-window",
+        "category":  "GroupCommands",
+        "name":  "Minimizar janela",
+        "description":  "Minimiza a janela ativa.",
+        "keywords":  "janela ocultar minimizar"
+    },
+    {
+        "id":  "maximize-window",
+        "category":  "GroupCommands",
+        "name":  "Maximizar ou restaurar a janela",
+        "description":  "Maximiza a janela ativa ou restaura seu tamanho anterior se já estiver maximizada.",
+        "keywords":  "janela maximizar restaurar ampliar"
+    },
+    {
+        "id":  "snap-window-left",
+        "category":  "GroupCommands",
+        "name":  "Ajustar a janela à metade esquerda da tela",
+        "description":  "Posiciona a janela ativa na metade esquerda da tela em que ela está.",
+        "keywords":  "janela ajustar esquerda metade lado"
+    },
+    {
+        "id":  "snap-window-right",
+        "category":  "GroupCommands",
+        "name":  "Ajustar a janela à metade direita da tela",
+        "description":  "Posiciona a janela ativa na metade direita da tela em que ela está.",
+        "keywords":  "janela ajustar direita metade lado"
+    },
+    {
+        "id":  "move-window-next-monitor",
+        "category":  "GroupCommands",
+        "name":  "Mover a janela para o próximo monitor",
+        "description":  "Move a janela ativa para a próxima tela.",
+        "keywords":  "janela monitor tela mover próximo"
+    },
+    {
+        "id":  "close-window",
+        "category":  "GroupCommands",
+        "name":  "Fechar janela",
+        "description":  "Fecha a janela ativa, com ou sem abas.",
+        "keywords":  "janela fechar sair"
     },
     {
         "id":  "group-keep-window-sizes",
@@ -269,42 +381,42 @@
         "id":  "group-inactive-off-screen",
         "category":  "GroupCommands",
         "name":  "Manter janelas inativas fora da tela",
-        "description":  "Move as janelas inativas para fora da tela para que não apareçam através de uma janela transparente.",
+        "description":  "Útil para janelas transparentes.",
         "keywords":  "Comportamento das janelas"
     },
     {
         "id":  "group-tab-alignment",
         "category":  "GroupCommands",
         "name":  "Alinhamento das abas (este grupo)…",
-        "description":  "Aplica-se apenas a este grupo. A opção nas configurações vale para novos grupos.",
+        "description":  "A alteração vale apenas para este grupo. Para mudar o padrão dos novos grupos, abra as configurações.",
         "keywords":  "mover alinhamento centro"
     },
     {
         "id":  "group-auto-hide",
         "category":  "GroupCommands",
         "name":  "Ocultar abas automaticamente (este grupo)…",
-        "description":  "Aplica-se apenas a este grupo. A opção nas configurações vale para novos grupos.",
+        "description":  "A alteração vale apenas para este grupo. Para mudar o padrão dos novos grupos, abra as configurações.",
         "keywords":  "recolher ocultar"
     },
     {
         "id":  "combine-group-taskbar-icons",
         "category":  "GroupCommands",
         "name":  "Combinar ícones na barra de tarefas (este grupo)",
-        "description":  "Aplica-se apenas a este grupo. A opção nas configurações vale para novos grupos.",
+        "description":  "A alteração vale apenas para este grupo. Para mudar o padrão dos novos grupos, abra as configurações.",
         "keywords":  "combinar barra de tarefas"
     },
     {
         "id":  "change-group-icon",
         "category":  "GroupCommands",
         "name":  "Alterar ícone da barra de tarefas…",
-        "description":  "Para grupos com ícones combinados na barra de tarefas.",
+        "description":  "Disponível quando o grupo usa um único ícone na barra de tarefas.",
         "keywords":  "imagem ícone"
     },
     {
         "id":  "restore-group-icon",
         "category":  "GroupCommands",
         "name":  "Restaurar ícone da barra de tarefas",
-        "description":  "Para grupos com ícones combinados na barra de tarefas.",
+        "description":  "Disponível quando o grupo usa um único ícone na barra de tarefas.",
         "keywords":  "ícone padrão"
     },
     {
@@ -318,28 +430,28 @@
         "id":  "auto-group-app",
         "category":  "GroupCommands",
         "name":  "Agrupar automaticamente as janelas deste aplicativo",
-        "description":  "Ativa ou desativa para o aplicativo da janela em primeiro plano.",
+        "description":  "Agrupa automaticamente as janelas abertas pelo aplicativo atual.",
         "keywords":  "aplicativo agrupamento agrupar"
     },
     {
         "id":  "number-shortcut-for-app",
         "category":  "GroupCommands",
         "name":  "Alternar abas pelo número neste aplicativo",
-        "description":  "Ativa ou desativa para o aplicativo da janela em primeiro plano.",
+        "description":  "Use atalhos numéricos para selecionar uma aba pela posição neste aplicativo.",
         "keywords":  "dígito número aplicativo"
     },
     {
         "id":  "tab-shortcuts-for-app",
         "category":  "GroupCommands",
         "name":  "Usar atalhos de teclado para abas neste aplicativo",
-        "description":  "Quando desativado, o aplicativo recebe combinações como Ctrl+Tab.",
+        "description":  "Desative esta opção para que o aplicativo gerencie os atalhos das abas, inclusive os numéricos. Os atalhos globais do WindowTabs continuam funcionando.",
         "keywords":  "excluir lista negra aplicativo teclas"
     },
     {
         "id":  "mouse-gestures-for-app",
         "category":  "GroupCommands",
-        "name":  "Usar gestos do mouse neste aplicativo",
-        "description":  "Desative para deixar o aplicativo lidar com cliques direitos e desativar gestos globais neste aplicativo.",
+        "name":  "Usar gestos neste aplicativo",
+        "description":  "Ao desativar esta opção, você desativa todos os gestos neste aplicativo, inclusive os globais. O próprio aplicativo passa a processar os cliques e os arrastos com o botão direito do mouse.",
         "keywords":  "gestos mouse excluir clique direito"
     },
     {
@@ -353,7 +465,7 @@
         "id":  "split-pick-right",
         "category":  "SplitCommands",
         "name":  "Adicionar uma janela à direita…",
-        "description":  "Lista as janelas que você pode colocar ao lado da aba ativa.",
+        "description":  "Escolha uma janela aberta para colocar à direita da atual.",
         "keywords":  "exibição dividida painel"
     },
     {
@@ -423,7 +535,7 @@
         "id":  "split-equalize",
         "category":  "SplitCommands",
         "name":  "Igualar o tamanho dos painéis",
-        "description":  "Deixa os dois lados da divisão que contém o painel atual com o mesmo tamanho.",
+        "description":  "Distribui o espaço igualmente entre os dois lados da divisória atual.",
         "keywords":  "exibição dividida painel"
     },
     {
@@ -444,14 +556,35 @@
         "id":  "split-end",
         "category":  "SplitCommands",
         "name":  "Sair da exibição dividida",
-        "description":  "Todas as janelas voltam a ser exibidas como abas.",
+        "description":  "Volta à exibição em abas para mostrar uma janela por vez.",
         "keywords":  "exibição dividida painel"
+    },
+    {
+        "id":  "save-group-template",
+        "category":  "GroupCommands",
+        "name":  "Salvar o grupo atual como modelo",
+        "description":  "Salva os aplicativos e as pastas do grupo na ordem das abas. Não inclui conteúdo não salvo nem sessões dos aplicativos.",
+        "keywords":  "Modelos de grupo"
+    },
+    {
+        "id":  "new-group-from-template",
+        "category":  "AppCommands",
+        "name":  "Abrir novo grupo a partir de um modelo",
+        "description":  "Salva os aplicativos e as pastas do grupo na ordem das abas. Não inclui conteúdo não salvo nem sessões dos aplicativos.",
+        "keywords":  "Modelos de grupo"
+    },
+    {
+        "id":  "manage-group-templates",
+        "category":  "AppCommands",
+        "name":  "Gerenciar modelos de grupo",
+        "description":  "Salva os aplicativos e as pastas do grupo na ordem das abas. Não inclui conteúdo não salvo nem sessões dos aplicativos.",
+        "keywords":  "Modelos de grupo"
     },
     {
         "id":  "save-workspace",
         "category":  "WorkspaceCommands",
         "name":  "Salvar espaço de trabalho",
-        "description":  "Salva os grupos e as posições das janelas atuais em um novo espaço de trabalho.",
+        "description":  "Salva as janelas atuais, seus grupos e suas posições em um novo espaço de trabalho.",
         "keywords":  "espaço de trabalho layout"
     },
     {
@@ -465,21 +598,21 @@
         "id":  "restore-workspace-named",
         "category":  "WorkspaceCommands",
         "name":  "Restaurar espaço de trabalho…",
-        "description":  "Lista os espaços de trabalho salvos.",
+        "description":  "Escolha um espaço de trabalho salvo para restaurar as janelas e a disposição delas.",
         "keywords":  "layout disposição"
     },
     {
         "id":  "delete-workspace",
         "category":  "WorkspaceCommands",
         "name":  "Excluir espaço de trabalho…",
-        "description":  "Lista os espaços de trabalho salvos para você escolher qual excluir.",
+        "description":  "O espaço de trabalho salvo é excluído assim que você o seleciona. As janelas abertas continuam abertas.",
         "keywords":  "remover excluir layout disposição"
     },
     {
         "id":  "swap-tab-colors",
         "category":  "SettingsCommands",
-        "name":  "Inverter as cores das abas ativas e inativas",
-        "description":  "Troca as cores das abas ativas e inativas entre si.",
+        "name":  "Trocar as cores das abas ativas e inativas entre si",
+        "description":  "Troca as cores de fundo das abas ativas e inativas entre si.",
         "keywords":  "cor coloração"
     },
     {
@@ -493,21 +626,140 @@
         "id":  "open-settings",
         "category":  "SettingsCommands",
         "name":  "Abrir configurações",
-        "description":  "Abre as configurações de aparência, atalhos e regras de aplicativos do WindowTabs.",
+        "description":  "Abre as configurações do WindowTabs para ajustar a aparência, os atalhos de teclado e as regras de aplicativos.",
         "keywords":  "preferências opções"
+    },
+    {
+        "id":  "edge-top-up",
+        "category":  "SettingsCommands",
+        "name":  "Borda superior · Rolar para cima",
+        "description":  "Em uma borda externa da tela, gire a roda do mouse ou clique com o botão do meio para executar uma ação.",
+        "keywords":  "gesto mouse borda roda botão do meio volume"
+    },
+    {
+        "id":  "edge-top-down",
+        "category":  "SettingsCommands",
+        "name":  "Borda superior · Rolar para baixo",
+        "description":  "Em uma borda externa da tela, gire a roda do mouse ou clique com o botão do meio para executar uma ação.",
+        "keywords":  "gesto mouse borda roda botão do meio volume"
+    },
+    {
+        "id":  "edge-top-middle",
+        "category":  "SettingsCommands",
+        "name":  "Borda superior · Clique do meio",
+        "description":  "Em uma borda externa da tela, gire a roda do mouse ou clique com o botão do meio para executar uma ação.",
+        "keywords":  "gesto mouse borda roda botão do meio volume"
+    },
+    {
+        "id":  "edge-bottom-up",
+        "category":  "SettingsCommands",
+        "name":  "Borda inferior · Rolar para cima",
+        "description":  "Em uma borda externa da tela, gire a roda do mouse ou clique com o botão do meio para executar uma ação.",
+        "keywords":  "gesto mouse borda roda botão do meio volume"
+    },
+    {
+        "id":  "edge-bottom-down",
+        "category":  "SettingsCommands",
+        "name":  "Borda inferior · Rolar para baixo",
+        "description":  "Em uma borda externa da tela, gire a roda do mouse ou clique com o botão do meio para executar uma ação.",
+        "keywords":  "gesto mouse borda roda botão do meio volume"
+    },
+    {
+        "id":  "edge-bottom-middle",
+        "category":  "SettingsCommands",
+        "name":  "Borda inferior · Clique do meio",
+        "description":  "Em uma borda externa da tela, gire a roda do mouse ou clique com o botão do meio para executar uma ação.",
+        "keywords":  "gesto mouse borda roda botão do meio volume"
+    },
+    {
+        "id":  "edge-left-up",
+        "category":  "SettingsCommands",
+        "name":  "Borda esquerda · Rolar para cima",
+        "description":  "Em uma borda externa da tela, gire a roda do mouse ou clique com o botão do meio para executar uma ação.",
+        "keywords":  "gesto mouse borda roda botão do meio volume"
+    },
+    {
+        "id":  "edge-left-down",
+        "category":  "SettingsCommands",
+        "name":  "Borda esquerda · Rolar para baixo",
+        "description":  "Em uma borda externa da tela, gire a roda do mouse ou clique com o botão do meio para executar uma ação.",
+        "keywords":  "gesto mouse borda roda botão do meio volume"
+    },
+    {
+        "id":  "edge-left-middle",
+        "category":  "SettingsCommands",
+        "name":  "Borda esquerda · Clique do meio",
+        "description":  "Em uma borda externa da tela, gire a roda do mouse ou clique com o botão do meio para executar uma ação.",
+        "keywords":  "gesto mouse borda roda botão do meio volume"
+    },
+    {
+        "id":  "edge-right-up",
+        "category":  "SettingsCommands",
+        "name":  "Borda direita · Rolar para cima",
+        "description":  "Em uma borda externa da tela, gire a roda do mouse ou clique com o botão do meio para executar uma ação.",
+        "keywords":  "gesto mouse borda roda botão do meio volume"
+    },
+    {
+        "id":  "edge-right-down",
+        "category":  "SettingsCommands",
+        "name":  "Borda direita · Rolar para baixo",
+        "description":  "Em uma borda externa da tela, gire a roda do mouse ou clique com o botão do meio para executar uma ação.",
+        "keywords":  "gesto mouse borda roda botão do meio volume"
+    },
+    {
+        "id":  "edge-right-middle",
+        "category":  "SettingsCommands",
+        "name":  "Borda direita · Clique do meio",
+        "description":  "Em uma borda externa da tela, gire a roda do mouse ou clique com o botão do meio para executar uma ação.",
+        "keywords":  "gesto mouse borda roda botão do meio volume"
+    },
+    {
+        "id":  "corner-top-left",
+        "category":  "SettingsCommands",
+        "name":  "Canto superior esquerdo",
+        "description":  "Deixe o ponteiro em um canto externo da tela para executar uma ação.",
+        "keywords":  "gesto mouse canto ativo acionamento"
+    },
+    {
+        "id":  "corner-top-right",
+        "category":  "SettingsCommands",
+        "name":  "Canto superior direito",
+        "description":  "Deixe o ponteiro em um canto externo da tela para executar uma ação.",
+        "keywords":  "gesto mouse canto ativo acionamento"
+    },
+    {
+        "id":  "corner-bottom-left",
+        "category":  "SettingsCommands",
+        "name":  "Canto inferior esquerdo",
+        "description":  "Deixe o ponteiro em um canto externo da tela para executar uma ação.",
+        "keywords":  "gesto mouse canto ativo acionamento"
+    },
+    {
+        "id":  "corner-bottom-right",
+        "category":  "SettingsCommands",
+        "name":  "Canto inferior direito",
+        "description":  "Deixe o ponteiro em um canto externo da tela para executar uma ação.",
+        "keywords":  "gesto mouse canto ativo acionamento"
+    },
+    {
+        "id":  "open-system-screenshot",
+        "category":  "AppCommands",
+        "name":  "Fazer captura de tela",
+        "description":  "Abre a Ferramenta de Captura do Windows (ms-screenclip:).",
+        "keywords":  "captura tela recorte OCR screenclip"
     },
     {
         "id":  "refresh-windows",
         "category":  "AppCommands",
         "name":  "Procurar janelas novamente",
-        "description":  "Agrupa as janelas que ficaram de fora.",
+        "description":  "Procura janelas abertas que o WindowTabs não detectou e agrupa as que atendem aos critérios.",
         "keywords":  "procurar atualizar recarregar"
     },
     {
         "id":  "exit",
         "category":  "AppCommands",
         "name":  "Sair do WindowTabs",
-        "description":  "Cada janela recupera sua própria moldura.",
+        "description":  "Encerra o WindowTabs e volta a exibir cada janela separadamente.",
         "keywords":  "sair fechar"
     }
 ]

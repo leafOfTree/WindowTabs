@@ -19,15 +19,15 @@ Arraste **a aba do WindowTabs acima do Bloco de Notas** até a barra de abas do 
 
 ## Alterne ou separe as janelas {#switch}
 
-Clique em uma aba para exibir a janela correspondente. Para separá-la, arraste a aba até uma área livre da área de trabalho.
+Clique em uma aba para exibir a janela correspondente. Para separá-la, arraste a aba até um espaço vazio na área de trabalho.
 
 ## Adicione uma janela que já está aberta {#add-window}
 
-Passe o ponteiro sobre a barra do grupo e clique com o botão direito no **+**. Pesquise pelo título da janela ou pelo nome do aplicativo e selecione o resultado.
+Passe o ponteiro sobre a barra de abas do grupo e clique com o botão direito em **+**. Pesquise pelo título da janela ou pelo nome do aplicativo. Selecione uma ou mais janelas e clique em **Adicionar janelas selecionadas**.
 
 ## Próximos passos {#next}
 
 <div class="guide-next">
-<a href="./appearance.html"><strong>Ajuste a barra de abas</strong><span>Escolha a posição e o estilo das abas.</span></a>
+<a href="./appearance.html"><strong>Ajuste a barra de abas</strong><span>Posicione a barra em qualquer uma das quatro bordas da janela. Escolha o estilo e quando ocultá-la automaticamente.</span></a>
 <a href="./edit.html"><strong>Edite os grupos</strong><span>Mova janelas entre grupos e salve a nova disposição.</span></a>
 </div>

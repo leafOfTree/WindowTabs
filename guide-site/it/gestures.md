@@ -1,7 +1,13 @@
+---
+description: Cambia scheda con i gesti del mouse e disattivali nelle app che usano il tasto destro per trascinare.
+---
+
 # Usa i gesti del mouse
 
-Apri **Impostazioni → Gesti** e attiva **Usa i gesti del mouse**. Fai una prova in un gruppo con due schede.
+Apri **Impostazioni → Gesti** e attiva **Usa i gesti**. Prova il gesto seguente in un gruppo con due schede.
 
-Nell’area dei contenuti di una finestra, tieni premuto il tasto destro, sposta il mouse verso l’alto, poi verso destra e rilascia. Per impostazione predefinita, questo gesto passa alla scheda successiva. Un clic destro senza trascinare apre il solito menu.
+All’interno della finestra, tieni premuto il tasto destro del mouse. Sposta il mouse verso l’alto, poi verso destra e rilascia il tasto. Per impostazione predefinita, passerai alla scheda successiva. Un clic destro senza trascinare apre il solito menu.
 
-Se un’app usa già il trascinamento con il tasto destro, apri la [tavolozza dei comandi](./palette.md) da quell’app e disattiva **Usa i gesti del mouse in questa app**. Nelle impostazioni dei gesti puoi anche sospenderli per le app a schermo intero.
+Se in un’app ti serve il tasto destro per trascinare, passa a quell’app, apri la [tavolozza dei comandi](./palette.md) e disattiva **Usa i gesti in questa app**.
+
+Per sospendere sia i gesti sia le scorciatoie da tastiera a schermo intero, vai in **Impostazioni → Scorciatoie da tastiera** e attiva **Sospendi quando un’app è a schermo intero**.

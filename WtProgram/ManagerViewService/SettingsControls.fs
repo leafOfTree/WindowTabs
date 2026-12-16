@@ -1482,8 +1482,8 @@ type SettingsCombo(items:string[]) as this =
                     list.Items.Clear()
                     shown.Clear()
                     for index in first..items.Length-1 do
-                        if query="" || items.[index].IndexOf(query,StringComparison.CurrentCultureIgnoreCase)>=0 ||
-                           (this.SearchAliases index |> List.exists(fun alias -> alias.IndexOf(query,StringComparison.OrdinalIgnoreCase)>=0)) then
+                        if query="" || (SearchText.fold items.[index]).IndexOf(query,StringComparison.CurrentCultureIgnoreCase)>=0 ||
+                           (this.SearchAliases index |> List.exists(fun alias -> (SearchText.fold alias).IndexOf(query,StringComparison.OrdinalIgnoreCase)>=0)) then
                             let group = this.GroupForItem index
                             if group<>previousGroup then group |> Option.iter(ChoiceRow.GroupHeading >> shown.Add)
                             previousGroup <- group
@@ -1520,7 +1520,8 @@ type SettingsCombo(items:string[]) as this =
                     |> Seq.fold max 0
             let drawText (graphics:Graphics) (rect:Rectangle) (foreground:Color) (text:string) =
                 if rect.Width>0 then
-                    let found = if words="" then -1 else text.IndexOf(words,StringComparison.CurrentCultureIgnoreCase)
+                    let folded = if words="" then text else SearchText.fold text
+                    let found = if words="" then -1 else folded.IndexOf(words,StringComparison.CurrentCultureIgnoreCase)
                     if found<0 then
                         TextRenderer.DrawText(graphics,text,this.Font,rect,foreground,TextFormatFlags.NoPrefix ||| TextFormatFlags.VerticalCenter ||| TextFormatFlags.EndEllipsis)
                     else
@@ -1530,7 +1531,8 @@ type SettingsCombo(items:string[]) as this =
                         let lead = TextRenderer.MeasureText(graphics,"x",this.Font,Size.Empty,TextFormatFlags.NoPrefix).Width-TextRenderer.MeasureText(graphics,"x",this.Font,Size.Empty,flags).Width
                         let mutable x = rect.X+lead/2
                         let mark = if SystemInformation.HighContrast then foreground else p.accentText
-                        let length = min words.Length (text.Length-found)
+                        let length = min words.Length (folded.Length-found)
+                        let found,length = if folded.Length=text.Length then found,length else SearchText.originalRange text (found,length)
                         for part,color in [text.Substring(0,found),foreground; text.Substring(found,length),mark; text.Substring(found+length),foreground] do
                             if part<>"" && x<rect.Right then
                                 TextRenderer.DrawText(graphics,part,this.Font,Rectangle(x,rect.Y,rect.Right-x,rect.Height),color,flags ||| TextFormatFlags.EndEllipsis)
@@ -1668,7 +1670,7 @@ type SettingsCombo(items:string[]) as this =
                     input.HandleCreated.Add(fun _ -> WinUserApi.SendMessage(input.Handle,0x1501,IntPtr(1),cue) |> ignore) // EM_SETCUEBANNER
                     let field = new SettingsSearchBox(input,Height=Dpi.scale 36,Underlined=true,BackColor=p.hover)
                     input.TextChanged.Add(fun _ ->
-                        words <- input.Text.Trim()
+                        words <- SearchText.fold (input.Text.Trim())
                         populate words
                         hovered <- -1
                         list.SelectedIndex <- selectable 0 1 |> Option.defaultValue -1

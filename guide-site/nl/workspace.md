@@ -1,24 +1,32 @@
+---
+description: Zet groepen en vensters terug op hun opgeslagen plek.
+---
+
 # Een werkruimte opslaan en herstellen
 
-Een werkruimte onthoudt welke vensters in elke groep zitten, hoeveel het er zijn en waar de groepen op het bureaublad staan.
+Een werkruimte bewaart je venstergroepen, de posities van de vensters en de gesplitste weergaven. Standaard worden ook vensters zonder groep opgeslagen. Wil je alleen de groepen bewaren? Schakel dan **Niet-gegroepeerde vensters opnemen** uit in het opdrachtenpalet.
 
 1. Zet de vensters op de gewenste plek en kies **Werkruimte opslaan** in het [opdrachtenpalet](./palette.md). WindowTabs slaat de indeling op en geeft deze een naam.
 2. Kies **Werkruimte herstellen** om terug te gaan naar de laatst opgeslagen of herstelde werkruimte.
 3. Met **Werkruimte herstellen…** kies je een andere indeling op naam.
 
-<GuideDiagram kind="workspace" caption="A en B zijn samen links opgeslagen en C rechts. Na het verplaatsen zet herstel ze terug in hun oorspronkelijke groepen en op hun oorspronkelijke plek." />
+<GuideDiagram kind="workspace" caption="Bij het opslaan stonden A en B samen in een groep links en stond C rechts. Ook als je de vensters losmaakt en verplaatst, staan ze na het herstellen weer in dezelfde groepen op dezelfde plek." />
 
-Ontbreken er vensters, kijk dan naar de namen in de herstelmelding. Open die vensters en herstel de werkruimte opnieuw. Herstel je via **Instellingen → Werkruimten**, dan kan WindowTabs ook aanbieden om ontbrekende apps te starten.
+## Als er een venster ontbreekt {#missing}
+
+Selecteer onder **Instellingen → Werkruimten** een hele werkruimte of één groep daaruit en klik op **Selectie herstellen**. Als een venster ontbreekt, probeert WindowTabs standaard de bijbehorende app te starten en zoekt het opnieuw naar het venster. Schakel **Ontbrekende apps automatisch starten** uit om deze stap over te slaan als je handmatig herstelt. Staan er in het overzicht nog ontbrekende vensters? Open die dan zelf en probeer het opnieuw.
 
 ## Verder werken na het aanmelden {#sign-in}
 
-Schakel onder **Instellingen → Algemeen** de optie **Starten met Windows** in en stel **Laatste sessie na het aanmelden herstellen** in. Kies **Alleen vensters** om geopende vensters te ordenen of **Vensters en ontbrekende apps** om ook te proberen ontbrekende apps te starten.
+Het herstel van de vorige sessie staat standaard uit. Schakel onder **Instellingen → Algemeen** de optie **Starten met Windows** in. Kies bij **Laatste sessie na het aanmelden herstellen** voor **Alleen geopende vensters** of **Ook gesloten apps starten**. De sessie bevat alleen gegroepeerde vensters en wordt apart van je werkruimten opgeslagen.
 
 ## Meerdere werkruimten beheren {#manage}
 
-Heb je een indeling voor schrijven en een voor onderzoek, gebruik dan **Werkruimte herstellen…** om een van beide op naam te kiezen. Kies **Werkruimte verwijderen…** en selecteer een naam om een opgeslagen werkruimte te verwijderen.
+Dubbelklik onder **Instellingen → Werkruimten** op de naam of beweeg de aanwijzer erover en klik op de bewerkknop. Kies een herkenbare naam zoals *Schrijven*. Wil je een werkruimte verwijderen? Kies dan **Werkruimte verwijderen…** in het opdrachtenpalet. Controleer de naam voordat je die selecteert. De werkruimte wordt meteen verwijderd en de vensters blijven open.
 
-Om een naam te wijzigen open je **Instellingen → Werkruimten**. Dubbelklik op de naam of beweeg de aanwijzer erover en klik op de bewerkknop. De nieuwe naam verschijnt in de keuzelijst bij het herstellen.
+## Groepssjablonen {#templates}
+
+Wil je dezelfde apps en mappen weer openen in de volgorde van de tabbladen? Klik dan onder **Instellingen → Werkruimten** op **Groep als sjabloon opslaan…** en kies een groep. Selecteer de volgende keer het sjabloon en klik op **Nieuwe groep openen**. Niet-opgeslagen wijzigingen en appsessies worden niet in het sjabloon opgenomen.
 
 ## Volgende stappen {#next}
 

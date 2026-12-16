@@ -1,3 +1,7 @@
+---
+description: Troubleshoot hidden tabs, drag and drop, taskbar buttons, gestures and shortcut conflicts.
+---
+
 # Common questions
 
 ## Why is a window missing its tab bar?
@@ -6,7 +10,7 @@ Move the pointer to the edge where the tabs usually appear to check [auto-hide](
 
 ## Why does dropping something have no effect?
 
-To group windows, drag the **WindowTabs tab above the window** onto another window’s tab bar. To [split a window](./split.md#drag), hold the tab just inside the window edge until the preview expands, then release. If you’re dragging a file, check whether the receiving app is running as administrator. Windows blocks file drops from an app running with normal permissions into an elevated app.
+To group windows, drag a **WindowTabs tab** onto the other window’s tab bar. For [split view](./split.md#drag), drag the tab just inside the other window’s edge. Hold it still until the preview expands, then release. If a file won’t drop, check the apps’ permissions. Windows can block drops from a regular app into one running as administrator.
 
 ## Why does a tab group still have several taskbar buttons? {#taskbar-buttons}
 
@@ -14,7 +18,7 @@ Check that [taskbar icons are combined](./taskbar.md) for this group. If they ar
 
 ## How can I use gestures only in File Explorer and keep right-drag in other apps? {#explorer-gestures}
 
-In [gesture settings](./gestures.md), turn off **Everywhere**. Add your gestures to File Explorer (`explorer.exe`) and leave only that app enabled. If you only need right-drag in Photoshop, keep Everywhere on and turn off the Photoshop entry instead. [GitHub #125](https://github.com/leafOfTree/WindowTabs/issues/125)
+Leave **Use gestures** on. In [gesture settings](./gestures.md), turn off **Everywhere**. Add your gestures to File Explorer (`explorer.exe`) and leave only that app enabled. If you only need right-drag in Photoshop, keep Everywhere on and turn off the Photoshop entry instead. [GitHub #125](https://github.com/leafOfTree/WindowTabs/issues/125)
 
 ## How do I keep Ctrl+number shortcuts for my app? {#number-shortcuts}
 
@@ -22,8 +26,8 @@ Switch to the app that needs those keys. Open the [command palette](./palette.md
 
 ## Other questions
 
-[A shortcut doesn’t work](./shortcuts.md#troubleshooting) · [Windows are missing after restoring a workspace](./workspace.md)
+[A shortcut doesn’t work](./shortcuts.md#troubleshooting) · [Windows are missing after restoring a workspace](./workspace.md#missing)
 
 ## Still need help?
 
-Open **Settings → Support**. Under **Troubleshooting report**, choose **Copy report as JSON**. Attach it to a [GitHub issue](https://github.com/leafOfTree/WindowTabs/issues) and describe the steps you took, what you expected and what actually happened.
+Open **Settings → Support**, expand **Troubleshooting report** and select **Copy report as JSON**. Paste the report into a text editor and review it before sharing. When you [report the issue on GitHub](https://github.com/leafOfTree/WindowTabs/issues), include the relevant details, the steps to reproduce the problem, what you expected and what happened.

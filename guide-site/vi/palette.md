@@ -1,12 +1,19 @@
+---
+description: Tìm cài đặt hoặc chạy lệnh cho nhóm hiện tại.
+---
+
 # Dùng bảng lệnh
 
-1. Chọn một cửa sổ trong nhóm cần chỉnh. Mở **Bảng lệnh** rồi nhập một phần tên lệnh hoặc cài đặt.
-2. Chọn kết quả để chạy lệnh, bật hoặc tắt cài đặt hay chọn giá trị trong danh sách.
-3. Để gán phím tắt cho một lệnh, chọn lệnh trong kết quả rồi nhấn `Alt + Enter`.
+Chọn một cửa sổ trong nhóm cần chỉnh sửa. Theo mặc định, bạn có thể nhấn `Ctrl + Alt + P` để mở **Bảng lệnh**.
 
-Phím tắt mặc định để mở bảng lệnh là `Ctrl + Alt + P`. Bạn có thể xem hoặc đổi tổ hợp trong **Cài đặt → Phím tắt**.
+1. Nhập một phần tên lệnh hoặc cài đặt.
+2. Chọn một kết quả rồi nhấn `Enter` để chạy lệnh, bật hoặc tắt cài đặt hay mở danh sách tùy chọn.
 
-<ProductDemo kind="palette" label="Đổi vị trí thẻ, bật chế độ chỉ hiện biểu tượng rồi mở trình chỉnh sửa nhóm." />
+Để gán phím tắt, hãy chọn kết quả mong muốn. Nếu thấy `Alt + Enter` ở cuối bảng lệnh, hãy nhấn tổ hợp phím này, sau đó nhấn tổ hợp phím bạn muốn dùng.
+
+Bạn có thể xem hoặc đổi phím tắt mở bảng lệnh trong **Cài đặt → Phím tắt**.
+
+<ProductDemo kind="palette" label="Đổi vị trí thanh thẻ, chuyển sang chế độ chỉ hiện biểu tượng rồi mở trình chỉnh sửa nhóm." />
 
 [Tra cứu lệnh](./commands.md)
 

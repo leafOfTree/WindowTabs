@@ -618,12 +618,34 @@ let main() =
         api.setValue("tabThemeMode",box "dark")
         Application.DoEvents()
         check (form.BackColor=SettingsUi.palette().background) "Live theme update missed form"
+        // Check the real column, since a longer choice on the right can wrap the note on the left.
+        let checkCompactNotes ids =
+            for id in ids do
+                let text = (SettingsCatalog.find id).text.description.en
+                let note = controls form |> Seq.find(fun c -> c.Visible && c :? SettingsEllipsisLabel && c.Text=text)
+                let size = TextRenderer.MeasureText(text,note.Font,Size.Empty,TextFormatFlags.NoPrefix ||| TextFormatFlags.SingleLine)
+                check (size.Width<=note.ClientSize.Width && note.Height<size.Height*3/2)
+                      (sprintf "English description for %s needs %A on one line, got %A" id size note.ClientSize)
         // Every page paints in either theme; how it looks is left to the eye.
         for mode in ["light";"dark"] do
             api.setValue("tabThemeMode",box mode)
             for page in [Strings.Pages.general;Strings.Pages.appearance;Strings.Pages.diagnostics] do
                 (controls form |> Seq.find(fun c -> c :? Button && c.Text=tr page) :?> Button).PerformClick()
                 Application.DoEvents()
+                if Localization.current()="en" then
+                    if page=Strings.Pages.general then
+                        let previous = api.getValue("replaceAltTab")
+                        api.setValue("replaceAltTab",box true)
+                        Application.DoEvents()
+                        checkCompactNotes ["tab-alignment";"auto-hide-style";"title-bar-drop";"switcher-style";"switcher-shortcuts"]
+                        let originalWidth = form.Width
+                        form.Width <- form.MinimumSize.Width
+                        Application.DoEvents()
+                        checkCompactNotes ["switcher-style"]
+                        form.Width <- originalWidth
+                        api.setValue("replaceAltTab",previous)
+                    elif page=Strings.Pages.appearance then checkCompactNotes ["tabStyle";"tab-close-button"]
+                    else checkCompactNotes ["settings-backup";"settings-reset"]
                 use image = new Bitmap(form.Width,form.Height)
                 let painted = try form.DrawToBitmap(image,Rectangle(Point.Empty,image.Size)); true with _ -> false
                 check painted (sprintf "The %s page failed to paint in the %s theme" (tr page) mode)
@@ -645,21 +667,6 @@ let main() =
                         Threading.Thread.Sleep(10)
                     check (overview |> Option.exists showsLive)
                           (sprintf "The Support page's overview does not show a reading of its own: %A" (overview |> Option.map(fun overview -> overview.AccessibleDescription)))
-                    // What each item is fits its foot on one line, in every language, as narrow as
-                    // the foot gets one line.
-                    if mode="light" then
-                        let width = overview.Value.OneLineFootWidth
-                        let font = SettingsUi.font (SettingsUi.uiFamily()) 9.5f FontStyle.Regular
-                        let meanings =
-                            typeof<LocalizedText>.Assembly.GetType("Bemo.Strings+Diagnostics").GetProperties()
-                            |> Array.filter(fun property -> property.Name.EndsWith("Meaning") && property.PropertyType=typeof<LocalizedText>)
-                        check (meanings.Length>=15) (sprintf "Found only %d meanings" meanings.Length)
-                        let tooLong =
-                            [ for property in meanings do
-                                for text in Localization.all (property.GetValue(null) :?> LocalizedText) do
-                                    let size = TextRenderer.MeasureText(text,font,Size(width,Int32.MaxValue),TextFormatFlags.NoPrefix ||| TextFormatFlags.WordBreak)
-                                    if size.Height>font.Height then yield sprintf "%s (%d lines): %s" property.Name (size.Height/font.Height) text ]
-                        check tooLong.IsEmpty (sprintf "Item meanings wrap past one line at %d px:\n%s" width (String.concat "\n" tooLong))
                     check (not (ResourceMonitor.isRecording())) "Resources were recorded in the background before the charts were switched on"
                     let charts = controls form |> Seq.pick(function :? ResourceCharts as charts -> Some charts | _ -> None)
                     let report = controls form |> Seq.pick(function :? SettingsTextView as view -> Some view | _ -> None)
@@ -805,10 +812,40 @@ let main() =
                   (sprintf "Unexpected settings fonts for %s: %A / %A" code heading body)
             let small = if expected=SettingsUi.defaultFamily() && variable then "Segoe UI Variable Small" else expected
             check (SettingsUi.smallFamily()=small) (sprintf "Unexpected small text face for %s" code)
+        let meanings =
+            typeof<LocalizedText>.Assembly.GetType("Bemo.Strings+Diagnostics").GetProperties()
+            |> Array.filter(fun property -> property.Name.EndsWith("Meaning") && property.PropertyType=typeof<LocalizedText>)
+        check (meanings.Length>=18) (sprintf "Found only %d meanings" meanings.Length)
+        let verifyResourceText code =
+            use overview = new ResourceOverview()
+            let width = overview.OneLineFootWidth
+            let caption = SettingsUi.font (SettingsUi.uiFamily()) 9.5f FontStyle.Regular
+            // At the first two-column width the description has one line, and the memory
+            // label shares half the space with a colour swatch, a reading and a percentage.
+            let available = (width-Dpi.scale 48)/2-Dpi.scale 22-Dpi.scale 90-Dpi.scale 52
+            for name in [Strings.Diagnostics.dotNetObjects;Strings.Diagnostics.heapFree;Strings.Diagnostics.tabPictures
+                         Strings.Diagnostics.compiledCode;Strings.Diagnostics.libraryData;Strings.Diagnostics.threadStacks;Strings.Diagnostics.otherMemory] do
+                let size = TextRenderer.MeasureText(tr name,SettingsUi.rowFont(),Size(Int32.MaxValue,Int32.MaxValue),
+                                                    TextFormatFlags.NoPrefix ||| TextFormatFlags.SingleLine)
+                check (size.Width<=available) (sprintf "Resource label clipped in %s: %s (%d > %d)" code (tr name) size.Width available)
+            for property in meanings do
+                let text = tr (property.GetValue(null) :?> LocalizedText)
+                // GDI can draw one line taller than Font.Height, especially at 96 DPI.
+                let line = TextRenderer.MeasureText(text,caption,Size.Empty,TextFormatFlags.NoPrefix ||| TextFormatFlags.SingleLine)
+                let size = TextRenderer.MeasureText(text,caption,Size(width,Int32.MaxValue),TextFormatFlags.NoPrefix ||| TextFormatFlags.WordBreak)
+                let foot = Size(width,Dpi.scale 26)
+                check (line.Width<=foot.Width && size.Height<=line.Height && size.Height<=foot.Height)
+                      (sprintf "%s in %s at %d DPI: single line %A, laid out %A, foot %A" property.Name code (Dpi.value()) line size foot)
+        let pageDpi = Dpi.value()
         try
             for code,_,_ in Localization.languages do
                 Localization.setPreference code
                 verifyFace code
+                try
+                    for dpi in List.distinct [96;120;pageDpi] do
+                        Dpi.set dpi
+                        verifyResourceText code
+                finally Dpi.set pageDpi
             Localization.setPreference "system"
             for culture,code in ["zh-TW","zh-Hant"; "ar-SA","ar"; "en-US","en"] do
                 thread.CurrentUICulture <- System.Globalization.CultureInfo.GetCultureInfo(culture)
@@ -1222,6 +1259,26 @@ let main() =
                 let leave = resume 2n false
                 check (leave.toggleGroup() && not remembered) "Returning to all windows did not remember the scope"
                 leave.switchEnd(true)
+                // Turning off the shortcuts must not leave Alt+Tab confined to the last group.
+                let mutable chosen = 0n
+                let openSwitcher enabled =
+                    TaskSwitchAction(List2([TaskWindowItem(1n,None);TaskWindowItem(2n,None)]),"List",view=view,
+                        origin=1n,shortcutsEnabled=enabled,startInGroup=remembered,scopeChanged=(fun value -> remembered <- value),
+                        groupWindows=(fun hwnd -> [TaskWindowItem(hwnd,None);TaskWindowItem(3n,None)]),
+                        search=(fun () -> fun _ -> []),activate=(fun hwnd -> chosen <- hwnd))
+                let before = openSwitcher true
+                check (before.toggleGroup() && remembered) "G did not remember the group before disabling shortcuts"
+                before.switchEnd(true)
+                let disabled = openSwitcher false
+                check (not shownGroupScope && not remembered && disabled.selectedHwnd=2n) "Disabled shortcuts kept the previous group"
+                check (not (disabled.toggleGroup()) && not (disabled.toggleGroup(target=true))) "G or T entered a group with shortcuts disabled"
+                check (not (disabled.enterHints("123"))) "F entered hint mode with shortcuts disabled"
+                disabled.enterSearch()
+                disabled.releaseAlt()
+                check (chosen=2n) "Q trapped Alt+Tab in search with shortcuts disabled"
+                let restored = openSwitcher true
+                check (not shownGroupScope && restored.toggleGroup(target=true)) "Re-enabling shortcuts restored a stale group or lost T"
+                restored.switchEnd(true)
                 let follow = TaskSwitchAction(List2([for i in 1..5 -> TaskWindowItem(nativeint i,None)]),"List",view=view,activate=activated.Add)
                 check (follow.enterHints("AS")) "F did not enter hint mode"
                 check (displayedHints = [|"AA";"AS";"SA";"SSA";"SSS"|]) "Switcher did not keep the earliest hints short at the two-key capacity boundary"
@@ -2114,6 +2171,30 @@ let main() =
             42)
         try retryValue() |> ignore with _ -> ()
         check (not retryScope.inComputation && retryValue()=42) "Failed computation poisoned the cache"
+        try
+            for code,_,_ in Localization.languages do
+                Localization.setPreference code
+                let sample = WorkspaceView()
+                use page = sample.panel
+                page.Font <- SettingsUi.bodyFont()
+                let methodName = tr Strings.Workspaces.matchMethod
+                let labelWidth = WorkspaceView.editLabelWidth [ChoiceField(methodName,[||],ref 0)]
+                check (labelWidth>=TextRenderer.MeasureText(methodName,page.Font).Width+Dpi.scale 8)
+                      (code+" wraps the workspace match method in the middle of a word")
+                let caption = controls page |> Seq.find(fun c -> c :? Label && c.Text=tr Strings.Workspaces.launchMissing)
+                let toggle = controls page |> Seq.find(fun c -> c :? SettingsToggle && c.AccessibleName=tr Strings.Workspaces.launchMissing)
+                let bounds (control:Control) = sample.parts.RectangleToClient(control.RectangleToScreen(control.ClientRectangle))
+                page.CreateControl()
+                for width in [616;840;616] do
+                    page.Size <- Size(Dpi.scale width,Dpi.scale 690)
+                    page.PerformLayout()
+                    let save,restore = bounds sample.newButton,bounds sample.restoreButton
+                    let label,switch = bounds caption,bounds toggle
+                    check (save.Right<=restore.Left && restore.Right<=sample.parts.Width &&
+                           (restore.Right<=label.Left || restore.Bottom<=label.Top) && label.Right<=switch.Left &&
+                           switch.Right=sample.parts.Width && switch.Bottom<=sample.parts.Height)
+                          (sprintf "%s workspace toolbar overflows at %d: %A %A %A %A in %A" code width save restore label switch sample.parts.Size)
+        finally Localization.setPreference preference
         let workspace = WorkspaceView() :> ISettingsView
         let mutable failPage = true
         let failingPage =
@@ -2213,8 +2294,15 @@ let main() =
         // This layout fixture supplies its own ungrouped row and has no running program to enumerate.
         api.setValue(SettingsCatalog.toggleKey "workspace-include-independent",box false)
         // A newly saved workspace goes below the earlier ones, selected.
-        workspaces.wm.create()
-        workspaces.wm.create()
+        try
+            Localization.setPreference "en"
+            workspaces.wm.create()
+            Localization.setPreference "ar"
+            workspaces.wm.create()
+            let names = workspaces.wm.workspaces.list |> List.map(fun ws -> ws.name)
+            check (names=["Workspace 1";Strings.Workspaces.workspace.ar+" 2"])
+                  (sprintf "Changing language restarted the numbering or changed an existing name: %A" names)
+        finally Localization.setPreference preference
         let tree = workspaces.list
         check ((tree.Roots |> Seq.map(fun row -> row.Tag) |> Seq.toList)=(workspaces.wm.workspaces.list |> List.map box))
               "Workspace rows are not in the order saved"
@@ -2269,9 +2357,8 @@ let main() =
         byShortcut.loadSettings()
         let mutable shortcutSaved = None
         byShortcut.create(fun ws -> shortcutSaved <- Some ws.name)
-        let numbered name = System.Text.RegularExpressions.Regex.IsMatch(name,@"^Workspace \d+$")
         check (shortcutSaved.IsSome && tree.Roots.Count=byShortcut.workspaces.length &&
-               (tree.Roots |> Seq.last).Text=shortcutSaved.Value && numbered shortcutSaved.Value)
+               (tree.Roots |> Seq.last).Text=shortcutSaved.Value && shortcutSaved.Value=Localization.plain Strings.Workspaces.workspace+" 3")
               "A workspace saved by shortcut did not show on the open Workspaces page"
         // Opened again, the saved workspaces start collapsed with none selected.
         let reopened = WorkspaceView()

@@ -1,3 +1,7 @@
+---
+description: Görünmeyen sekmeler, sürükleyip bırakma, görev çubuğu düğmeleri, fare hareketleri ve kısayollarla ilgili sorunları giderin.
+---
+
 # Sık sorulan sorular
 
 ## Sekme çubuğu neden görünmüyor?
@@ -6,7 +10,7 @@
 
 ## Fare düğmesini bıraktığımda neden bir şey olmuyor?
 
-Pencereleri gruplamak için **pencerenin üzerindeki WindowTabs sekmesini** diğer pencerenin sekme çubuğuna sürükleyin. [Bölünmüş görünüm](./split.md#drag) için sekmeyi pencerenin içinde, kenarın hemen yanında tutun ve önizleme genişleyince bırakın. Bir dosya sürüklüyorsanız izinleri kontrol edin. Windows, normal izinlerle çalışan bir uygulamadan yönetici olarak çalışan bir uygulamaya dosya bırakılmasını engeller.
+Pencereleri gruplandırmak için bir **WindowTabs sekmesini** diğer pencerenin sekme çubuğuna sürükleyin. [Bölünmüş görünüm](./split.md#drag) için sekmeyi diğer pencerenin kenarının hemen içine sürükleyin. Önizleme genişleyene kadar orada sabit tutup bırakın. Bir dosyayı bırakamıyorsanız iki uygulamanın da izinlerini kontrol edin. Windows, normal izinlerle çalışan bir uygulamadan yönetici olarak çalışan bir uygulamaya dosya bırakılmasını engelleyebilir.
 
 ## Bir grubun görev çubuğunda neden birden fazla düğmesi var? {#taskbar-buttons}
 
@@ -14,7 +18,7 @@ Pencereleri gruplamak için **pencerenin üzerindeki WindowTabs sekmesini** diğ
 
 ## Fare hareketlerini yalnızca Dosya Gezgini’nde nasıl kullanırım? {#explorer-gestures}
 
-[Hareket ayarlarında](./gestures.md) **Her yerde** seçeneğini kapatın. Hareketlerinizi Dosya Gezgini’ne (`explorer.exe`) ekleyip yalnızca bu uygulamayı etkin bırakın. Sağ düğmeyle sürüklemeyi yalnızca Photoshop’ta kullanmanız gerekiyorsa **Her yerde** seçeneğini açık bırakıp Photoshop kaydını kapatmanız yeterlidir. [GitHub bildirimi #125](https://github.com/leafOfTree/WindowTabs/issues/125)
+**Hareketleri kullan** seçeneğini açık bırakın. [Hareket ayarlarında](./gestures.md) **Her yerde** seçeneğini kapatın. Hareketlerinizi Dosya Gezgini’ne (`explorer.exe`) ekleyip yalnızca bu uygulamayı etkin bırakın. Sağ düğmeyle sürüklemeyi yalnızca Photoshop’ta kullanmanız gerekiyorsa **Her yerde** seçeneğini açık bırakıp Photoshop kaydını kapatmanız yeterlidir. [GitHub bildirimi #125](https://github.com/leafOfTree/WindowTabs/issues/125)
 
 ## Ctrl+rakam kısayollarını uygulamama nasıl bırakırım? {#number-shortcuts}
 
@@ -22,8 +26,8 @@ Pencereleri gruplamak için **pencerenin üzerindeki WindowTabs sekmesini** diğ
 
 ## Diğer sorular
 
-[Kısayol çalışmıyor](./shortcuts.md#troubleshooting) · [Çalışma alanını geri yükledikten sonra bazı pencereler eksik](./workspace.md)
+[Kısayol çalışmıyor](./shortcuts.md#troubleshooting) · [Çalışma alanını geri yükledikten sonra bazı pencereler eksik](./workspace.md#missing)
 
 ## Nasıl sorun bildirebilirim?
 
-**Ayarlar → Destek** bölümünü açın. **Tanılama raporu** altında **Raporu JSON biçiminde kopyala** seçeneğini kullanın. Raporu [GitHub’da açacağınız bildirime](https://github.com/leafOfTree/WindowTabs/issues) ekleyin. İzlediğiniz adımları, beklediğiniz sonucu ve gerçekte ne olduğunu açıklayın.
+**Ayarlar → Destek** bölümünü açın, **Tanılama raporu** bölümünü genişletin ve **Raporu JSON biçiminde kopyala** seçeneğini kullanın. Raporu bir metin düzenleyicisine yapıştırıp paylaşmadan önce içeriğini kontrol edin. [GitHub’da sorun bildirirken](https://github.com/leafOfTree/WindowTabs/issues) raporun ilgili kısımlarını ekleyin. Sorunu yeniden oluşturma adımlarını, beklediğiniz sonucu ve gerçekte ne olduğunu açıklayın.

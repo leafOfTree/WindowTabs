@@ -1,14 +1,16 @@
+---
+description: Choose any of the four window edges for the tab bar and adjust its style and visibility.
+---
+
 # Adjust the tab bar
 
-Move the tab bar to the top or either side of a window. You can also change its style or hide it when you don’t need it.
+## Position tabs {#position}
 
-## Move the tabs to a side {#position}
+Right-click a WindowTabs tab and open **Position tabs**. Choose **Top** or **Bottom** for a row of tabs, or **Left** or **Right** for a column. Set the default under **Settings → General → Position tabs**.
 
-Right-click a WindowTabs tab and choose **Position tabs → Left** or **Right**. To return to horizontal tabs, choose **Top**.
+You can also hold down the right mouse button on a tab and drag toward the middle of any window edge. When the bar moves to that edge, slide it along the edge to fine-tune its position, then release.
 
-Hold the right mouse button on a tab and drag it near the middle of the window’s left, right or top edge. The whole bar moves to that edge. Release to keep it there, or keep dragging along the edge to adjust its position.
-
-<GuideDiagram kind="position" caption="The same two tabs on the left, top, and right edges of a window." />
+<GuideDiagram kind="position" caption="The same two tabs on each of the four edges of a window." />
 
 ## Show icons only {#icons}
 
@@ -20,11 +22,11 @@ Right-click a tab in the group and select **Show icons only**. Select it again t
 
 Choose a tab style in **Settings → Appearance**.
 
-For an individual tab, open **Tab color** in its context menu. You can remember the color for this app or group.
+Right-click a tab and choose a color under **Tab color**. To reuse it, select **Remember color for this app**. The **Remember color for this group** option is available for groups you create manually or with a cross-app rule.
 
 <GuideDiagram kind="colors" caption="The same two tab colors shown as fills and as stripes." />
 
-To change when tabs hide, open **Settings → General → Auto-hide tabs**.
+Under **Settings → General → Auto-hide tabs**, choose when to hide the bar. The default is **Maximized**. For a window on its own, also check **Single-window hide style**.
 
 To change this for just one group, right-click a WindowTabs tab in that group and choose **Auto-hide tabs**.
 

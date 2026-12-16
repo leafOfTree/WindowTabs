@@ -1,3 +1,7 @@
+---
+description: Khắc phục sự cố về thẻ bị ẩn, thao tác kéo thả, nút trên thanh tác vụ, cử chỉ và phím tắt.
+---
+
 # Câu hỏi thường gặp
 
 ## Vì sao cửa sổ không có thanh thẻ?
@@ -6,7 +10,7 @@ Di chuột đến cạnh thường đặt thanh thẻ để kiểm tra [chế đ
 
 ## Vì sao kéo thả không có tác dụng?
 
-Để nhóm cửa sổ, kéo **thẻ WindowTabs phía trên cửa sổ** đến thanh thẻ của cửa sổ khác. Để [chia đôi cửa sổ](./split.md#drag), giữ thẻ sát mép trong của cửa sổ và đợi khung xem trước mở hết rồi thả. Nếu đang kéo một tệp, hãy kiểm tra quyền của ứng dụng nhận tệp. Windows chặn thao tác kéo tệp từ ứng dụng chạy với quyền thông thường vào ứng dụng chạy với quyền quản trị.
+Để nhóm cửa sổ, kéo **thẻ WindowTabs** đến thanh thẻ của cửa sổ kia rồi thả. Để [chia ngăn](./split.md#drag), kéo thẻ vào sát mép phía trong của cửa sổ kia. Giữ yên đến khi phần xem trước mở rộng rồi thả chuột. Nếu không thả được tệp, hãy kiểm tra quyền của hai ứng dụng. Windows có thể chặn thao tác thả tệp từ ứng dụng chạy với quyền thông thường vào ứng dụng chạy với quyền quản trị.
 
 ## Vì sao một nhóm vẫn có nhiều nút trên thanh tác vụ? {#taskbar-buttons}
 
@@ -14,7 +18,7 @@ Kiểm tra [cài đặt gộp biểu tượng](./taskbar.md). Nếu đã bật, 
 
 ## Làm sao chỉ dùng cử chỉ trong File Explorer? {#explorer-gestures}
 
-Trong [cài đặt cử chỉ](./gestures.md), tắt **Mọi nơi**. Thêm cử chỉ cho File Explorer (`explorer.exe`) và chỉ bật ứng dụng này. Nếu bạn chỉ cần giữ thao tác kéo bằng chuột phải trong Photoshop, hãy để **Mọi nơi** bật và tắt riêng mục Photoshop. [GitHub #125](https://github.com/leafOfTree/WindowTabs/issues/125)
+Giữ tùy chọn **Dùng cử chỉ** ở trạng thái bật. Trong [cài đặt cử chỉ](./gestures.md), tắt **Mọi nơi**. Thêm cử chỉ cho File Explorer (`explorer.exe`) và chỉ bật ứng dụng này. Nếu bạn chỉ cần giữ thao tác kéo bằng chuột phải trong Photoshop, hãy để **Mọi nơi** bật và tắt riêng mục Photoshop. [GitHub #125](https://github.com/leafOfTree/WindowTabs/issues/125)
 
 ## Làm sao dành Ctrl + phím số cho ứng dụng? {#number-shortcuts}
 
@@ -22,8 +26,8 @@ Chuyển đến ứng dụng cần dùng tổ hợp đó, mở [bảng lệnh](.
 
 ## Vấn đề khác
 
-[Phím tắt không hoạt động](./shortcuts.md#troubleshooting) · [Thiếu cửa sổ sau khi khôi phục không gian làm việc](./workspace.md)
+[Phím tắt không hoạt động](./shortcuts.md#troubleshooting) · [Thiếu cửa sổ sau khi khôi phục không gian làm việc](./workspace.md#missing)
 
 ## Bạn vẫn cần trợ giúp?
 
-Mở **Cài đặt → Hỗ trợ → Báo cáo khắc phục sự cố** và chọn **Sao chép báo cáo dưới dạng JSON**. Gửi báo cáo kèm [một issue trên GitHub](https://github.com/leafOfTree/WindowTabs/issues). Mô tả các bước bạn đã làm, kết quả mong muốn và điều thực tế xảy ra.
+Mở **Cài đặt → Hỗ trợ**, mở rộng mục **Báo cáo chẩn đoán** rồi chọn **Sao chép báo cáo dưới dạng JSON**. Dán báo cáo vào trình soạn thảo văn bản và kiểm tra nội dung trước khi chia sẻ. Khi [báo lỗi trên GitHub](https://github.com/leafOfTree/WindowTabs/issues), hãy gửi kèm phần liên quan của báo cáo, nêu các bước để tái hiện lỗi, kết quả mong đợi và kết quả thực tế.

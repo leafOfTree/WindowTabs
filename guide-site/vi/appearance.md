@@ -1,12 +1,16 @@
+---
+description: Đặt thanh thẻ ở một trong bốn cạnh cửa sổ, chọn kiểu hiển thị và thời điểm tự động ẩn.
+---
+
 # Điều chỉnh thanh thẻ
 
-## Đặt thẻ ở cạnh cửa sổ {#position}
+## Vị trí thẻ {#position}
 
-Nhấp chuột phải vào một thẻ WindowTabs, chọn **Vị trí thẻ → Trái** hoặc **Phải**. Chọn **Trên** để xếp thẻ theo chiều ngang.
+Nhấp chuột phải vào một thẻ WindowTabs rồi mở **Vị trí thẻ**. Chọn **Trên** hoặc **Dưới** để xếp thẻ theo hàng ngang, **Trái** hoặc **Phải** để xếp thẻ theo cột dọc. Bạn có thể đổi vị trí mặc định trong **Cài đặt → Chung → Vị trí thẻ**.
 
-Bạn cũng có thể giữ nút chuột phải trên một thẻ rồi kéo đến gần giữa cạnh trái, cạnh phải hoặc cạnh trên của cửa sổ. Khi thanh thẻ chuyển sang cạnh đó, kéo dọc theo cạnh để chỉnh vị trí rồi thả chuột.
+Bạn cũng có thể nhấn giữ nút chuột phải trên một thẻ rồi kéo đến gần giữa cạnh cửa sổ mong muốn. Khi thanh thẻ chuyển sang cạnh đó, kéo dọc theo cạnh để chỉnh vị trí rồi thả chuột.
 
-<GuideDiagram kind="position" caption="Cùng hai thẻ khi nằm ở cạnh trái, cạnh trên và cạnh phải." />
+<GuideDiagram kind="position" caption="Hai thẻ được đặt lần lượt ở bốn cạnh cửa sổ." />
 
 ## Chỉ hiện biểu tượng {#icons}
 
@@ -16,11 +20,13 @@ Nhấp chuột phải vào một thẻ và chọn **Chỉ hiện biểu tượng
 
 ## Kiểu thẻ, màu sắc và tự động ẩn {#style}
 
-Chọn kiểu thẻ trong **Cài đặt → Giao diện**. Để đổi màu một thẻ, nhấp chuột phải vào thẻ và chọn **Màu thẻ**. Bạn có thể ghi nhớ màu này cho ứng dụng hoặc nhóm.
+Chọn kiểu thẻ trong **Cài đặt → Giao diện**.
+
+Nhấp chuột phải vào một thẻ rồi chọn màu trong mục **Màu thẻ**. Để dùng lại màu này, chọn **Ghi nhớ màu thẻ cho ứng dụng này**. Bạn có thể chọn **Ghi nhớ màu thẻ cho nhóm này** nếu nhóm được tạo thủ công hoặc bằng quy tắc nhóm cửa sổ của nhiều ứng dụng.
 
 <GuideDiagram kind="colors" caption="Màu thẻ có thể phủ cả nền hoặc chỉ hiện thành một dải màu." />
 
-Để chọn khi nào thanh thẻ ẩn đi, mở **Cài đặt → Chung → Tự động ẩn thẻ**.
+Trong **Cài đặt → Chung → Tự động ẩn thẻ**, chọn thời điểm ẩn thanh thẻ. Tùy chọn mặc định là **Khi phóng to**. Nếu nhóm chỉ có một cửa sổ, hãy kiểm tra thêm mục **Cách ẩn thanh thẻ khi chỉ có một cửa sổ**.
 
 Để đổi riêng cho một nhóm, nhấp chuột phải vào một thẻ WindowTabs trong nhóm đó rồi chọn **Tự động ẩn thẻ**.
 

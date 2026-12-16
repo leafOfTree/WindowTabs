@@ -620,14 +620,39 @@ let main() =
         check ((WindowLaunch.startInfo {item with target=launch.FileName;arguments="explicit"}).Arguments="explicit") "Default window arguments replaced explicit arguments"
     (recipeRoot.["groupTemplates"] :?> JObject).["version"] <- JValue(99)
     let future = recipeRoot.ToString()
-    check (try GroupTemplates.read recipeRoot |> ignore; false with _ -> true) "A future template format was silently accepted"
+    check (try GroupTemplates.read recipeRoot |> ignore; false
+           with :? InvalidOperationException as ex -> ex.Message=tr Strings.GroupTemplates.unreadable)
+          "A future template format must explain the problem with templates, not workspaces"
     check (recipeRoot.ToString()=future) "Reading an unsupported template format mutated it"
+    for items in ["{}";"[null]";"""[{"items":{}}]""";"""[{"items":[1]}]"""] do
+        let broken = JObject.Parse("""{"groupTemplates":{"version":1,"items":""" + items + "}}")
+        check (try GroupTemplates.read broken |> ignore; false
+               with :? InvalidOperationException as ex -> ex.Message=tr Strings.GroupTemplates.unreadable)
+              "A malformed template exposed an internal conversion error"
+    for read,expected in [(fun () -> WorkspaceData.number (JObject.Parse("""{"x":"wide"}""")) "x" 0 |> ignore),Strings.Workspaces.expectedNumber
+                          (fun () -> WorkspaceData.number (JObject.Parse("""{"x":2147483648}""")) "x" 0 |> ignore),Strings.Workspaces.expectedNumber
+                          (fun () -> WorkspaceData.text (JObject.Parse("""{"title":1}""")) "title" "" |> ignore),Strings.Workspaces.expectedText
+                          (fun () -> WorkspaceData.placement (JObject.Parse("""{"width":-1,"height":800}""")) |> ignore),Strings.Workspaces.invalidDimensions] do
+        check (try read(); false with :? ArgumentException as ex -> ex.Message.Contains(tr expected) && not (ex.Message.Contains "\n"))
+              ("Untranslated workspace validation error: "+expected.en)
 
     let root = JObject.Parse("""{"workspaces":[{"name":"valid","groups":[{"placement":{"x":10,"y":20,"width":800,"height":600,"showCmd":1},"windows":[{"title":"Documents","matchType":0},{"title":"[","matchType":4}]}]},7]}""")
     let before = root.ToString()
     let workspaces,warnings,readOnly = WorkspaceData.read root
     check (workspaces.Length=1 && warnings.Length=2 && not readOnly) "Partial workspace recovery rejected valid entries"
     check (root.ToString()=before) "Workspace validation mutated saved data"
+    let unnamed = JObject.Parse("""{"workspaces":[{"groups":[{"placement":{"width":800,"height":600},"windows":[{"title":"Title"}]},7]}]}""")
+    try
+        for code in ["zh";"ar";"ja";"de"] do
+            Localization.setPreference code
+            let restored,messages,_ = WorkspaceData.read unnamed
+            let ws = Workspace.deserialize restored.Head
+            let group = ws.groups.head :?> WorkspaceGroup
+            let window = group.windows.head :?> WorkspaceWindow
+            check (ws.name=Localization.plain Strings.Workspaces.workspace && group.name=Localization.plain Strings.Workspaces.group &&
+                   window.name=Localization.plain Strings.MagicCards.window && messages.Head.Contains(tr Strings.Workspaces.group))
+                  (code+" fallback names or warnings use the wrong language or contain display-only formatting")
+    finally Localization.setPreference "system"
     let group = workspaces.Head.["groups"].[0] :?> JObject
     let placement = WorkspaceData.placement (group.["placement"] :?> JObject)
     check (placement.rcNormalPosition.x=10 && placement.rcNormalPosition.width=800) "Legacy placement migration lost bounds"
@@ -763,12 +788,12 @@ let main() =
     let lines = { both with windows=both.windows@["notepad.exe","A";"Notepad.exe","B"] }.noticeLines(fun _ -> true)
     Localization.setPreference "system"
     check (lines=[Note "Restored: editor.exe, other.exe, notepad.exe ×2"
-                  Entry("Report","Slow.exe · App started, but showed no window in time")
-                  Entry("Denied.exe","App would not start: Access is denied.")])
+                  Entry("Report","Slow.exe · The app started, but no window appeared before the timeout")
+                  Entry("Denied.exe","Couldn’t start the app: Access is denied.")])
           (sprintf "The restore notice listed the wrong lines: %A" lines)
     check ((lines |> List.map(fun line -> line.text))=["Restored: editor.exe, other.exe, notepad.exe ×2"
-                                                       "Report — Slow.exe · App started, but showed no window in time"
-                                                       "Denied.exe — App would not start: Access is denied."])
+                                                       "Report — Slow.exe · The app started, but no window appeared before the timeout"
+                                                       "Denied.exe — Couldn’t start the app: Access is denied."])
           (sprintf "The restore notice's lines read wrongly as text: %A" (lines |> List.map(fun line -> line.text)))
     // An app started once that opened fewer windows than were saved is started again, once for
     // each window still missing; not one that would not start, nor one that was never started.
@@ -992,7 +1017,8 @@ let main() =
            Strings.AppRules.noGroups.zhHant.Contains("「"+Strings.AppRules.addGroup.zhHant+"」"))
           "Traditional Chinese empty-state help must quote the Add group button"
     for count,windows,groups in [1,"نافذة واحدة","مجموعة واحدة"; 2,"نافذتان","مجموعتان"
-                                 3,"3 نوافذ","3 مجموعات"; 11,"11 نافذة","11 مجموعة"] do
+                                 3,"3 نوافذ","3 مجموعات"; 11,"11 نافذة","11 مجموعة"
+                                 103,"103 نوافذ","103 مجموعات"] do
         check ((windowCount count).ar=windows) "Incorrect Arabic window count"
         check ((Strings.GroupEditor.summary count 2).ar=sprintf "عدد المجموعات: %d، عدد النوافذ: 2" count)
               "Incorrect Arabic group summary"
@@ -1005,6 +1031,12 @@ let main() =
                (Strings.Notices.restored 2 count).ar=sprintf "استُعيدت نافذتان، عدد النوافذ التي لم يُعثر عليها: %d" count)
               "Incorrect Arabic restored or missing window count"
     check ((Strings.GroupEditor.applied 0 0 2 0).ar="أُنشئت مجموعتان") "Arabic group edits must omit zero counts"
+    check ((Strings.GroupEditor.applied 1 1 1 1).hi="1 विंडो स्थानांतरित की गई, 1 विंडो अलग की गई, 1 समूह बनाया गया, 1 विंडो बंद की गई" &&
+           (Strings.GroupEditor.applied 0 0 2 0).hi="2 समूह बनाए गए") "Hindi edit summaries must agree with each count"
+    check ((Strings.Notices.restored 0 1).fr="Aucune fenêtre restaurée, 1 introuvable" &&
+           (Strings.Notices.restored 0 1).ar.StartsWith("لم تُستعد أي نافذة")) "Zero restored windows need a separate message"
+    check ((Strings.GroupEditor.summary 0 2).fr="0 groupe, 2 fenêtres" && (windowCount 0).fr="0 fenêtre")
+          "French window and group counts must use the singular for zero"
     let missingSuffixes count =
         let text = Strings.Notices.restored 2 count
         [text.es; text.fr; text.pt; text.it] |> List.map (fun value -> value.Split(',') |> Array.last)
@@ -1037,6 +1069,46 @@ let main() =
         let instructions = Localization.plain Strings.Workspaces.help
         for button in [Strings.Workspaces.saveCurrent; Strings.Workspaces.restoreSelected] do
             check (instructions.Contains(Localization.plain button)) ("Workspace help uses a different button name: "+code)
+        let methodName = Localization.plain Strings.Workspaces.exactMatch
+        let ruleNote = Localization.plain (Strings.AppRules.conditionNote (Localization.plain Strings.AppRules.tabTitle) methodName "Tab 1")
+        check (ruleNote.Contains methodName && ruleNote.Contains "Tab 1")
+              ("The rule summary changed the match method or pattern: "+code)
+        for help,label in [Strings.General.resetMessage,Strings.Pages.appRules
+                           Strings.General.resetMessage,Strings.Pages.workspaces
+                           Strings.Settings.theme.description,Strings.Appearance.system
+                           Strings.Settings.tabStyle.description,Strings.Appearance.tabStyles.[2]
+                           Strings.Settings.switcherStyle.description,Strings.Appearance.switcherHorizontal
+                           Strings.Settings.switcherStyle.description,Strings.Appearance.switcherVertical
+                           Strings.Settings.switcherStyle.description,Strings.Appearance.switcherMagic
+                           Strings.Appearance.colorsByCoding,Strings.Settings.byWindow
+                           Strings.Appearance.colorsByCoding,Strings.Settings.byApp
+                           Strings.Appearance.colorsByCoding,Strings.Settings.fill
+                           Strings.Settings.language.description,Strings.SettingsWindow.followWindows
+                           Strings.GroupEditor.overviewHint,Strings.GroupEditor.newGroup
+                           Strings.AppRules.noGroups,Strings.AppRules.addGroup
+                           Strings.AppRules.handMadeHelp,Strings.GroupEditor.newGroup
+                           Strings.AppRules.handMadeHelp,Strings.AppRules.ungroup
+                           Strings.TabMenu.emojiUnavailable,Strings.TabMenu.emojiCategories.[0]
+                           Strings.MouseGestures.noInstalledApps,Strings.MouseGestures.browseFile] do
+            check ((Localization.plain help).Contains(Localization.plain label))
+                  (sprintf "%s instructions refer to a different control than %s" code label.en)
+        for help in [Strings.Commands.exit; Strings.Commands.refreshWindows; Strings.Commands.openSettings
+                     Strings.Commands.tabShortcutsForApp] do
+            check ((Localization.plain help.description).Contains "WindowTabs")
+                  (sprintf "%s help no longer identifies WindowTabs for %s" code help.caption.en)
+        check (Localization.plain Strings.Settings.tabStyle.description<>Localization.plain Strings.Settings.activeTabIndicator.description)
+              (code+" tab shape and the active indicator are different settings")
+        for prompt,inList in [Strings.Shortcuts.includeCtrlOrAlt,false; Strings.Shortcuts.includeCtrlAltOrTab,true] do
+            let text = Localization.plain prompt
+            check (text.Contains "F1" && text.Contains "F24" && text.Contains "Alt" && text.Contains("+Tab")=inList)
+                  ("Shortcut hints must distinguish list keys from global shortcuts: "+code)
+        let shortcuts = Localization.plain Strings.Settings.switcherShortcuts.description
+        for key in ['Q';'F';'G';'T'] do
+            check (shortcuts.Contains(string key)) (sprintf "%s switcher help omitted %c" code key)
+        let iconParts = (Localization.plain Strings.TabMenu.taskbarIconFiles).Split('|')
+        check (iconParts.Length=4 && iconParts.[1]="*.ico;*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.exe;*.dll" && iconParts.[3]="*.*"
+               && (iconParts.[1].Split(';') |> Array.forall(fun pattern -> iconParts.[0].Contains(pattern))))
+              ("The icon filter and its description must include all supported extensions: "+code)
         let parts = (Localization.plain Strings.General.settingsImportFiles).Split('|')
         check (parts.Length=4 && parts.[1]="*.json;*.txt" && parts.[3]="*.*") ("Invalid settings import filter: "+code)
         use toggle = new SettingsIconButton(WindowDetailsIcon,"",toggle=true)
@@ -1255,6 +1327,12 @@ let main() =
     // highest of everything else; both stop at their capacity.
     do
         let history = ResourceHistory(5,2)
+        // The overview and the history use different sampling intervals. Object limits
+        // and the number of hooks are not constants supplied by the counters either.
+        for meaning in [Strings.Diagnostics.cpuMeaning;Strings.Diagnostics.gdiObjectsMeaning;Strings.Diagnostics.userObjectsMeaning
+                        Strings.Diagnostics.eventHooksMeaning;Strings.Diagnostics.desktopHooksMeaning] do
+            for text in Localization.all meaning do
+                check (not (Seq.exists Char.IsDigit text)) (sprintf "Fixed sampling interval, limit or hook count in: %s" text)
         let start = DateTime(2026,11,9,10,0,0,DateTimeKind.Utc)
         let reading seconds cpu memory =
             { time=start.AddSeconds(float seconds); cpu=cpu; privateMB=memory; physicalMB=memory; managedMB=1.0f; picturesKB=0.0f

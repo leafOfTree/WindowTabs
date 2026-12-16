@@ -1,17 +1,26 @@
-# Agrupe aplicativos diferentes por regra
+---
+description: Crie uma regra para agrupar janelas de vários aplicativos.
+---
 
-1. Abra **Configurações → Regras de aplicativos → Grupos entre aplicativos**. Crie um grupo e adicione os aplicativos que você usa na mesma tarefa.
-2. Para incluir apenas algumas janelas, clique no aplicativo dentro do grupo e escolha uma condição: **Título da janela…**, **Linha de comando…**, **Classe da janela…**, **Título da aba…**.
-3. Ao alterar a regra, as janelas do aplicativo que já estão abertas também são reagrupadas. Abra uma janela que atenda à condição e veja se ela entra no grupo. Para testar uma regra de título, abra também uma janela com outro título. Ela deve ficar fora do grupo.
+# Agrupe janelas de vários aplicativos com uma regra
 
-<GuideScreenshot kind="cross" caption="Interface em inglês. Escolha Adicionar grupo e use o + na linha para incluir aplicativos. Clique em um deles para escolher quais janelas incluir." />
+1. Acesse **Configurações → Regras de aplicativos → Grupos com vários aplicativos** e clique em **Adicionar grupo**. Use o botão **+** na linha do grupo para adicionar aplicativos.
+2. A opção **Todas as janelas** vem selecionada para cada aplicativo adicionado. Clique no nome do aplicativo no grupo para limitar quais janelas entram nele. As alterações entram em vigor na hora e podem mover janelas já abertas. Os grupos criados manualmente permanecem intactos.
+
+<GuideScreenshot kind="cross" caption="Na interface em inglês, clicar em notepad.exe abre a lista de condições. A opção selecionada é All windows (Todas as janelas)." />
+
+Por exemplo, para agrupar as janelas de um projeto, escolha **Título da janela…**, selecione **Contém** e digite `Atlas`. Configure a condição para cada aplicativo que quiser filtrar. Digite um valor por linha. Basta que uma das linhas corresponda, sem distinção entre maiúsculas e minúsculas.
 
 <GuideDiagram kind="rule" caption="A condição de título Atlas reúne as duas janelas Atlas. A janela Notes permanece separada." />
+
+**Título da aba…** usa o título exibido na aba, inclusive o nome que você deu a ela. **Classe da janela…** é útil se o título da janela muda com frequência. **Linha de comando…** verifica apenas os argumentos de inicialização e ignora o caminho do programa.
+
+O WindowTabs aplica a primeira condição que se aplica à janela do aplicativo. Se nenhuma condição for atendida, verifica a regra **Todas as janelas** e depois o [agrupamento automático](./auto-group.md).
 
 ## Uma janela entrou no grupo errado {#troubleshooting}
 
 - Se forem janelas do mesmo aplicativo, confira **Agrupar janelas automaticamente** no menu de uma aba.
-- Se forem aplicativos diferentes, confira os grupos entre aplicativos em **Configurações → Regras de aplicativos** e os grupos manuais memorizados logo abaixo.
+- Se as janelas forem de aplicativos diferentes, confira as regras em **Grupos com vários aplicativos** e a lista **Grupos criados manualmente** logo abaixo. Use **Desagrupar** para remover o registro de um grupo manual e separar as janelas sem fechá-las.
 - Depois de alterar uma regra, abra outra janela para testar. Para separar uma janela já agrupada, arraste a aba para fora.
 
 ## Próximos passos {#next}

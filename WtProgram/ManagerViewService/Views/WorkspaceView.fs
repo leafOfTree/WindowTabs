@@ -447,8 +447,25 @@ type WorkspaceView() as this =
             row
         let toggle = SettingsBindings.settingToggle "workspaceLaunchMissing"
         toggle.AccessibleName <- tr Strings.Workspaces.launchMissing
-        let caption = new Label(Text=toggle.AccessibleName,AutoSize=true)
+        let caption = new Label(Text=toggle.AccessibleName,AutoSize=true,UseMnemonic=false,Cursor=Cursors.Hand)
         caption.Click.Add(fun _ -> toggle.Checked <- not toggle.Checked)
+        // Keep the switch with its caption when a translation is too wide for the button row.
+        let actions = line [this.newButton;this.restoreButton] []
+        let launch = line [] [caption;toggle]
+        launch.Anchor <- AnchorStyles.Right
+        actions.RowCount <- 2
+        actions.Controls.Add(launch,2,0)
+        let fitLaunch() =
+            let needed (control:Control) = control.GetPreferredSize(Size.Empty).Width+control.Margin.Horizontal
+            let below = needed this.newButton + needed this.restoreButton + needed launch > block.ClientSize.Width
+            if below<>(actions.GetRow(launch)=1) then
+                actions.SuspendLayout()
+                actions.SetCellPosition(launch,if below then TableLayoutPanelCellPosition(0,1) else TableLayoutPanelCellPosition(2,0))
+                actions.SetColumnSpan(launch,if below then 3 else 1)
+                launch.Margin <- Padding(0,(if below then Dpi.scale 8 else 0),0,0)
+                actions.ResumeLayout()
+        block.SizeChanged.Add(fun _ -> fitLaunch())
+        caption.FontChanged.Add(fun _ -> fitLaunch())
         let templateNote = new Label(Text=tr Strings.GroupTemplates.description,AutoSize=true,Tag="muted",UseMnemonic=false)
         for control in [ heading (tr Strings.Workspaces.groupsNow) 0 [] this.nowNote :> Control
                          line [this.editGroupsButton] []
@@ -456,7 +473,7 @@ type WorkspaceView() as this =
                          line [this.saveTemplateButton;this.openTemplateButton] []
                          this.templateCard :> Control
                          heading (tr Strings.Workspaces.savedWorkspaces) 24 [this.helpButton] this.savedNote
-                         line [this.newButton;this.restoreButton] [caption;toggle] ] do
+                         actions ] do
             SettingsUi.add block control
         // The list stands a little under the saved part's buttons.
         block.Padding <- Padding(0,0,0,Dpi.scale 8)
@@ -510,23 +527,34 @@ type WorkspaceView() as this =
             this.wm.remove()
             this.reload()
 
+    /// Long translated labels should fit on one line without shrinking the editor.
+    static member editLabelWidth (fields:EditField list) =
+        let width (TextField(caption,_) | ChoiceField(caption,_,_)) =
+            TextRenderer.MeasureText(caption,SettingsUi.bodyFont(),Size.Empty,TextFormatFlags.NoPrefix).Width+Dpi.scale 8
+        fields |> List.map width |> List.fold max (Dpi.scale 112)
+
     member private this.showEditDialog(editInfo:IEditInfo) =
         let fields = editInfo.fields
+        let labelWidth = WorkspaceView.editLabelWidth fields
         use form = new Form(Font=SettingsUi.bodyFont(),FormBorderStyle=FormBorderStyle.FixedDialog,
                             MaximizeBox=false,MinimizeBox=false,ShowInTaskbar=false,
                             StartPosition=FormStartPosition.CenterParent)
-        form.ClientSize <- Size(Dpi.scale 440,Dpi.scale (96+fields.Length*48))
+        form.ClientSize <- Size(labelWidth+Dpi.scale 328,Dpi.scale (96+fields.Length*48))
         let table = new TableLayoutPanel(Dock=DockStyle.Fill,ColumnCount=2,
                                           RowCount=fields.Length+1,Padding=Padding(Dpi.scale 20))
-        table.ColumnStyles.Add(ColumnStyle(SizeType.Absolute,float32(Dpi.scale 112))) |> ignore
+        table.ColumnStyles.Add(ColumnStyle(SizeType.Absolute,float32 labelWidth)) |> ignore
         table.ColumnStyles.Add(ColumnStyle(SizeType.Percent,100.0f)) |> ignore
         fields |> List.iteri (fun i field ->
             table.RowStyles.Add(RowStyle(SizeType.Absolute,float32(Dpi.scale 48))) |> ignore
             let caption,input =
                 match field with
-                | TextField(caption,editor) -> caption,new SettingsTextInput(editor.control) :> Control
+                | TextField(caption,editor) ->
+                    let control = editor.control
+                    control.AccessibleName <- caption
+                    caption,new SettingsTextInput(control) :> Control
                 | ChoiceField(caption,choices,selected) ->
                     let choice = SettingsUi.choice choices
+                    choice.AccessibleName <- caption
                     choice.SelectedIndex <- selected.Value
                     choice.SelectedIndexChanged.Add(fun _ -> selected.Value <- choice.SelectedIndex)
                     caption,choice :> Control

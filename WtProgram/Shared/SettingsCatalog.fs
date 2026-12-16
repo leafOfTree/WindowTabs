@@ -250,12 +250,15 @@ module SettingsCatalog =
             | _ -> None)
     let title id = tr (find id).text.caption
     /// Search and highlighting share case-insensitive substring matching.
-    let matchRanges (query:string) (text:string) =
-        query.Split([|' ';'\t'|],StringSplitOptions.RemoveEmptyEntries)
+    let private terms query = (SearchText.fold query).Split([|' ';'\t'|],StringSplitOptions.RemoveEmptyEntries)
+    let matchRanges (query:string) (original:string) =
+        let text = SearchText.fold original
+        terms query
         |> Array.collect(fun term ->
             [| for index in 0 .. text.Length-term.Length do
                 if String.Compare(text,index,term,0,term.Length,StringComparison.CurrentCultureIgnoreCase)=0 then
-                    yield index,term.Length |])
+                    let range = index,term.Length
+                    yield if text.Length=original.Length then range else SearchText.originalRange original range |])
         |> Array.distinct
         |> Array.sortBy fst
     let searchContext item =
@@ -269,9 +272,9 @@ module SettingsCatalog =
     let searchTexts item =
         ([item.text.caption;item.text.keywords;searchContext item] |> List.collect Localization.all) @ [storageKey item]
         |> List.filter((<>) "")
-    let private terms (query:string) = query.Split([|' ';'\t'|],StringSplitOptions.RemoveEmptyEntries)
     /// Filtering checks every language. Collect highlight ranges only when drawing the result.
     let private contains (term:string) (text:string) =
+        let text = SearchText.fold text
         let rec find index =
             index <= text.Length-term.Length &&
                 (String.Compare(text,index,term,0,term.Length,StringComparison.CurrentCultureIgnoreCase)=0 || find (index+1))

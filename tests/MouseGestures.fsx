@@ -81,6 +81,27 @@ let smoothTrail() =
     let twice (p:PointF) = PointF(2.0f*p.X,2.0f*p.Y)
     check (segments 2.0f turn=(corners |> List.map(fun (a,b) -> twice a,twice b))) "The trail changed shape at 200% DPI"
 
+let gestureTranslations() =
+    try
+        for code,_,_ in Localization.languages do
+            Localization.setPreference code
+            let drag = tr Strings.MouseGestures.holdToDrag
+            let shift = match code with "es" -> "Mayús" | "de" -> "Umschalt" | "it" -> "Maiusc" | "fr" -> "Maj" | _ -> "Shift"
+            let ctrl = if code="de" then "Strg" else "Ctrl"
+            check (drag.Contains shift && drag.Contains ctrl && drag.Contains "Alt") (code+" lost a right-drag modifier")
+            check ((tr Strings.MouseGestures.everywhereOff).Contains (Localization.plain Strings.MouseGestures.everywhere))
+                  (code+" did not name the switch that restores global gestures")
+            for preset in [Strings.MouseGestures.browserPreset;Strings.MouseGestures.explorerPreset] do
+                for width in [320;650] do
+                    let area = Rectangle(Dpi.scale 216,Dpi.scale 24,Dpi.scale width,0)
+                    let text,box,link = GestureUi.presetLayout area preset
+                    check (not (box.IntersectsWith link) && max box.Right link.Right<=area.Right-Dpi.scale 28)
+                          (code+" let the preset, link or dismiss button overlap")
+                    check (GestureUi.messageHeight box.Width text<=box.Height &&
+                           GestureUi.measure (tr Strings.MouseGestures.startEmpty) (GestureUi.smallFont())<=link.Width)
+                          (code+" clipped the gesture preset or its link")
+    finally Localization.setPreference "system"
+
 let freehandRecognition() =
     check (GestureUi.emptyMessage true false true=Strings.MouseGestures.appGesturesOff) "A disabled app claimed to inherit global gestures"
     check (GestureUi.emptyMessage true true true=Strings.MouseGestures.noOwnGestures) "An enabled app omitted its inherited gestures"
@@ -859,6 +880,7 @@ let main() =
               (sprintf "Browsing for %s started in %s instead of %s" target edited.InitialDirectory expected)
     smoothTrail()
     shortcutBadges()
+    gestureTranslations()
     freehandRecognition()
     recognizer()
     table()
@@ -1101,7 +1123,7 @@ let main() =
             let labels() = list.Items |> Seq.cast<string> |> List.ofSeq
             let all = labels()
             check (all |> List.contains caption.zh) "The Chinese command picker did not show the translated label"
-            for query in [caption.zh;"  "+caption.en.ToUpperInvariant()+"  "] do
+            for query in [caption.zh;"  "+caption.en.ToUpperInvariant()+"  ";caption.tr.ToUpper(Globalization.CultureInfo.GetCultureInfo("tr-TR"))] do
                 input.Text <- query
                 check (labels() |> List.contains caption.zh) "A localized or English query missed Close tab in Chinese"
                 check (not (labels() |> List.contains caption.en)) "English search replaced the displayed translation"
@@ -1158,8 +1180,14 @@ let main() =
             let appOnly = MouseGestures.addApp originalGestures "sample-only.exe" [drawn]
             MouseGestureRules.save appOnly
             checkThreshold true true
+            editor.Scope <- Some "sample-only.exe"
+            let enabledTop = editor.AddGestureButton.Top
             MouseGestureRules.setEnabled "sample-only.exe" false
             checkThreshold true false
+            let message = tr (Strings.MouseGestures.offIn (GestureUi.scopeName editor.Scope))
+            check (editor.AddGestureButton.Top-enabledTop>=GestureUi.messageHeight editor.Width message)
+                  "The disabled-app explanation had no room above Add action"
+            editor.Scope <- None
             MouseGestureRules.save originalGestures
             checkThreshold false false
             check (minimum()=87) "Changing sample availability lost the similarity threshold"

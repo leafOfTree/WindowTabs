@@ -625,8 +625,20 @@ type WorkspaceModel() as this =
     member this.selectedChanged = selectedChangedEvt.Publish
 
     member private this.newWorkspaceName() =
-        let nextNumber = this.workspaces.choose(fun(w) -> w.name.Replace("Workspace ", "").tryToInt()).maxBy 0 id + 1
-        sprintf "Workspace %A" nextNumber
+        // Continue the sequence after a language change without renaming saved workspaces.
+        let prefixes = Localization.all Strings.Workspaces.workspace |> List.map(fun name -> name+" ")
+        let number (workspace:Workspace) =
+            prefixes |> List.tryPick(fun prefix ->
+                if workspace.name.StartsWith(prefix,StringComparison.OrdinalIgnoreCase) then
+                    workspace.name.Substring(prefix.Length).tryToInt()
+                else None)
+        let last = this.workspaces.choose(number).maxBy 0 id
+        let rec unused index =
+            let name = sprintf "%s %d" (Localization.plain Strings.Workspaces.workspace) index
+            if this.workspaces.list |> List.exists(fun w -> String.Equals(w.name,name,StringComparison.OrdinalIgnoreCase)) then
+                unused (index+1L)
+            else name
+        unused (int64 last+1L)
 
     /// The groups as they are. Their tab layouts and splits are read on their own threads
     /// unless `fromCache`, which takes what was last read, for a save that cannot wait.
@@ -643,7 +655,7 @@ type WorkspaceModel() as this =
             let windowsInZorder = group.windows.sortBy(zorder.find)
             let innerZorder = Map2(windowsInZorder.enumerate.map(fun(innerZorder, hwnd) -> hwnd, innerZorder))
             let wsGroup = WorkspaceGroup(
-                name = sprintf "Group %d" (i + 1),
+                name = Localization.plain (Strings.AppRules.newGroup (i + 1)),
                 placement = (
                     let hwnd = windowsInZorder.head
                     os.windowFromHwnd(hwnd).placement)

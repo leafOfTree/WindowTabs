@@ -1,8 +1,14 @@
-# Przełączaj, porządkuj i przypinaj karty
+---
+description: Uporządkuj karty i przypnij te najważniejsze.
+---
+
+# Przełączanie, porządkowanie i przypinanie kart
 
 Kliknij kartę, aby wyświetlić jej okno. Możesz również przełączać karty, obracając kółkiem myszy nad paskiem.
 
-Domyślnie po najechaniu na pasek pojawia się **+**. Kliknij go, aby otworzyć nowe okno bieżącej aplikacji, lub kliknij prawym przyciskiem, aby dodać już otwarte okno. Aby zamykać karty kółkiem myszy, włącz **Zamykaj kartę środkowym przyciskiem myszy** w **Ustawienia → Skróty klawiaturowe**.
+Domyślnie po najechaniu na pasek kart pojawia się przycisk `+`. Kliknij go, aby otworzyć nowe okno bieżącej aplikacji, lub kliknij prawym przyciskiem myszy, aby dodać już otwarte okno.
+
+Kliknij kartę środkowym przyciskiem myszy, aby zamknąć jej okno. W sekcji **Ustawienia → Skróty klawiaturowe** możesz włączyć lub wyłączyć opcję **Zamykaj kartę środkowym przyciskiem myszy**.
 
 ## Zmień kolejność {#reorder}
 
@@ -14,19 +20,19 @@ Przeciągnij kartę wzdłuż paska. Aby przenieść kilka kart naraz, przytrzyma
 
 Kliknij kartę prawym przyciskiem i wybierz **Przypnij kartę**. Znajdzie się na początku grupy i pozostanie otwarta podczas zamykania wielu kart naraz.
 
-<GuideDiagram kind="pin" caption="Przypięta karta C jest przed A i B i ma symbol pinezki." />
+<GuideDiagram kind="pin" caption="Po przypięciu karta C pojawia się przed kartami A i B. Widać na niej ikonę pinezki." />
 
 ## Rozróżnij okna o tym samym tytule {#rename}
 
-Wybierz kartę i uruchom polecenie **Zmień nazwę karty** w [palecie poleceń](./palette.md). Dwóm oknom Eksploratora możesz na przykład nadać nazwy „Projekt” i „Materiały”. Aby przywrócić tytuł okna, wybierz **Przywróć nazwę karty**.
+Jeśli dwie karty Eksploratora plików mają ten sam tytuł, wybierz kolejno każdą z nich i uruchom polecenie **Zmień nazwę karty** w [palecie poleceń](./palette.md). Jedną nazwij „Projekt”, a drugą „Materiały”. Aby przywrócić tytuł okna, wybierz **Przywróć nazwę karty**.
 
 <GuideDiagram kind="rename" :tab-names="['Folder', 'Projekt', 'Materiały']" caption="Własne nazwy pomagają odróżnić okna przed przełączeniem karty." />
 
-Aby nadać karcie kolor, użyj **Kolor karty…**. Aby zachować go dla całej grupy, wybierz **Zapamiętaj kolor karty dla tej grupy**.
+Aby zmienić kolor aktywnej karty, wybierz w palecie polecenie **Kolor karty…**. Jeśli grupa została utworzona ręcznie lub za pomocą reguły dla wielu aplikacji, po wybraniu koloru możesz też użyć polecenia **Zapamiętaj kolor karty dla tej grupy**.
 
 ## Następne kroki {#next}
 
 <div class="guide-next">
-<a href="./edit.html"><strong>Edytuj grupy</strong><span>Przenoś okna między grupami i zapisz nowy układ.</span></a>
-<a href="./split.html"><strong>Wyświetl okna obok siebie</strong><span>Ustaw okna obok siebie i dopasuj rozmiar paneli.</span></a>
+<a href="./edit.html"><strong>Edytowanie grup</strong><span>Przenieś okna między grupami i zapisz nowy układ.</span></a>
+<a href="./split.html"><strong>Wyświetlanie okien obok siebie</strong><span>Ustaw okna obok siebie i dopasuj rozmiar paneli.</span></a>
 </div>
