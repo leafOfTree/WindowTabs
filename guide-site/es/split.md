@@ -1,3 +1,7 @@
+---
+description: Coloca dos ventanas juntas y ajusta el separador.
+---
+
 # Trabaja en vista dividida
 
 ## Arrastra una pestaña al borde {#drag}
@@ -6,15 +10,19 @@ Mantén pulsado el botón izquierdo sobre una pestaña de WindowTabs. Arrástral
 
 <GuideDiagram kind="split-drop" caption="Suelta la pestaña en el punto señalado cuando la vista previa haya terminado de expandirse." />
 
-Usa el borde izquierdo para colocar la ventana a la izquierda, o el superior o inferior para apilar las ventanas. También puedes hacer clic derecho en una pestaña y elegir **Vista dividida → Añadir una ventana a la derecha…**. Las ventanas pueden pertenecer inicialmente a grupos distintos.
+Usa el borde izquierdo para colocar la ventana a la izquierda o el borde superior o inferior para colocar una ventana encima de la otra.
+
+También puedes hacer clic con el botón derecho en una pestaña de WindowTabs y elegir **Vista dividida → Añadir una ventana a la derecha…**. Selecciona la ventana que quieras colocar a la derecha. Puede pertenecer a otro grupo.
 
 ## Ajusta los paneles o termina la división {#adjust}
 
-Arrastra el separador para dar más espacio a un panel. Haz clic derecho sobre él para intercambiar los paneles, cambiar la orientación o salir de la vista dividida y volver a las pestañas.
+Arrastra el separador para cambiar el tamaño de los paneles. Haz clic con el botón derecho en él para elegir **Intercambiar paneles** o cambiar la orientación.
 
 <GuideDiagram kind="split" caption="Mueve el separador hacia el lado que necesite menos espacio." />
 
-Para añadir una tercera ventana, arrastra su pestaña al borde del panel que quieras dividir y suéltala cuando aparezca la distribución deseada. Para repartir el espacio por igual, haz clic derecho en el separador y selecciona **Igualar el tamaño de los paneles**.
+Para añadir una tercera ventana, arrastra su pestaña hasta el borde del panel que quieras dividir. Espera a que se expanda la vista previa y suelta el botón. Para repartir el espacio por igual entre los dos paneles, haz clic con el botón derecho en el separador y elige **Igualar el tamaño de los paneles**.
+
+Para volver a las pestañas, haz clic con el botón derecho en el separador y elige **Salir de la vista dividida**. Las ventanas seguirán abiertas.
 
 ## Siguiente paso {#next}
 

@@ -14,11 +14,81 @@
         "keywords":  "단축키 핫키"
     },
     {
+        "id":  "switch-to-tab-1",
+        "category":  "TabCommands",
+        "name":  "1번째 탭으로 전환",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-2",
+        "category":  "TabCommands",
+        "name":  "2번째 탭으로 전환",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-3",
+        "category":  "TabCommands",
+        "name":  "3번째 탭으로 전환",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-4",
+        "category":  "TabCommands",
+        "name":  "4번째 탭으로 전환",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-5",
+        "category":  "TabCommands",
+        "name":  "5번째 탭으로 전환",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-6",
+        "category":  "TabCommands",
+        "name":  "6번째 탭으로 전환",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-7",
+        "category":  "TabCommands",
+        "name":  "7번째 탭으로 전환",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-8",
+        "category":  "TabCommands",
+        "name":  "8번째 탭으로 전환",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-9",
+        "category":  "TabCommands",
+        "name":  "9번째 탭으로 전환",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
         "id":  "last-used-tab",
         "category":  "TabCommands",
         "name":  "마지막으로 사용한 탭으로 전환",
         "description":  "현재 탭과 직전에 사용한 탭 사이를 전환합니다.",
         "keywords":  "단축키 최근 뒤로 번갈아"
+    },
+    {
+        "id":  "switch-group-windows",
+        "category":  "TabCommands",
+        "name":  "이 그룹 내 창 전환",
+        "description":  "이 탭 그룹에서 창을 선택하세요.",
+        "keywords":  ""
     },
     {
         "id":  "search-tabs",
@@ -38,15 +108,15 @@
         "id":  "command-palette",
         "category":  "TabCommands",
         "name":  "명령 팔레트",
-        "description":  "이름으로 명령이나 설정을 실행합니다.",
+        "description":  "이름으로 명령과 설정을 검색합니다. 명령을 선택해 실행하거나 설정을 선택해 값을 변경할 수 있습니다.",
         "keywords":  "동작 명령 검색"
     },
     {
         "id":  "new-tab",
         "category":  "TabCommands",
         "name":  "새 탭",
-        "description":  "현재 탭의 앱을 다시 실행합니다.",
-        "keywords":  "새 창 열기"
+        "description":  "현재 탭의 앱에서 창을 하나 더 엽니다.",
+        "keywords":  "새 창 열기 실행"
     },
     {
         "id":  "close-tab",
@@ -59,49 +129,49 @@
         "id":  "rename-tab",
         "category":  "TabCommands",
         "name":  "탭 이름 바꾸기",
-        "description":  "탭에서 이름을 편집합니다. 비워 두면 창의 원래 제목으로 돌아갑니다.",
+        "description":  "현재 탭의 이름을 변경합니다. 입력란을 비워 두면 창 제목이 다시 표시됩니다.",
         "keywords":  "탭"
     },
     {
         "id":  "reset-tab-name",
         "category":  "TabCommands",
         "name":  "탭 이름 초기화",
-        "description":  "탭이 다시 창 제목을 따릅니다.",
+        "description":  "직접 지정한 탭 이름을 지우고 창 제목을 다시 표시합니다.",
         "keywords":  "탭"
     },
     {
         "id":  "pin-tab",
         "category":  "TabCommands",
         "name":  "탭 고정",
-        "description":  "고정한 탭은 맨 앞에 유지되며 닫기 버튼 자리에 핀이 표시됩니다. 탭을 한꺼번에 닫아도 남습니다.",
-        "keywords":  "고정 고정 해제 핀"
+        "description":  "현재 탭을 고정하거나 고정을 해제합니다. 고정한 탭은 그룹 맨 앞에 표시되고 닫기 버튼 자리에 핀이 나타납니다. 탭을 한꺼번에 닫아도 고정한 탭은 열린 상태로 남습니다.",
+        "keywords":  "고정 해제 핀"
     },
     {
         "id":  "tab-color",
         "category":  "TabCommands",
         "name":  "탭 색…",
-        "description":  "현재 탭에 팔레트 색을 지정하거나 해제합니다.",
+        "description":  "현재 탭에 색을 지정하거나 지정한 색을 지웁니다.",
         "keywords":  "색 색상 컬러"
     },
     {
         "id":  "tab-icon",
         "category":  "TabCommands",
         "name":  "탭 아이콘",
-        "description":  "원래 아이콘을 오른쪽 아래에 유지하며 이 탭의 그림을 변경합니다.",
+        "description":  "이 탭의 이미지를 변경합니다. 원래 아이콘은 오른쪽 아래에 계속 표시됩니다.",
         "keywords":  "탭"
     },
     {
         "id":  "change-tab-icon",
         "category":  "TabCommands",
         "name":  "탭 아이콘 변경…",
-        "description":  "원래 아이콘을 오른쪽 아래에 유지하며 이 탭의 그림을 변경합니다.",
+        "description":  "이 탭의 이미지를 변경합니다. 원래 아이콘은 오른쪽 아래에 계속 표시됩니다.",
         "keywords":  "탭"
     },
     {
         "id":  "restore-tab-icon",
         "category":  "TabCommands",
         "name":  "탭 아이콘 복원",
-        "description":  "원래 아이콘을 오른쪽 아래에 유지하며 이 탭의 그림을 변경합니다.",
+        "description":  "직접 지정한 탭 아이콘을 지우고 창의 원래 아이콘을 다시 표시합니다.",
         "keywords":  "탭"
     },
     {
@@ -115,35 +185,35 @@
         "id":  "remember-tab-color",
         "category":  "TabCommands",
         "name":  "이 앱의 탭 색 기억",
-        "description":  "앱의 새 창에도 이 탭 색을 씁니다. 한 번 더 실행하면 기억한 색을 지웁니다.",
+        "description":  "현재 탭의 색을 이 앱의 기본 탭 색으로 설정합니다. 명령을 다시 실행하면 저장한 색이 지워집니다.",
         "keywords":  "색 색상 컬러"
     },
     {
         "id":  "remember-group-color",
         "category":  "TabCommands",
         "name":  "이 그룹의 탭 색 기억",
-        "description":  "그룹의 모든 탭에 이 색을 씁니다. 여러 앱에 걸친 그룹이나 끌어다 놓아 만든 그룹에 유용합니다. 한 번 더 실행하면 기억한 색을 지웁니다.",
+        "description":  "현재 탭의 색을 그룹의 기본 탭 색으로 설정합니다. 여러 앱이 포함된 그룹이나 직접 만든 그룹에 적용됩니다. 명령을 다시 실행하면 저장한 그룹 색이 지워집니다.",
         "keywords":  "색 색상 컬러"
     },
     {
         "id":  "clear-tab-color",
         "category":  "TabCommands",
         "name":  "탭 색 지우기",
-        "description":  "현재 탭의 색과 그 앱에 기억한 색을 지웁니다.",
+        "description":  "현재 탭의 색과 해당 앱 및 그룹에 저장한 색을 모두 지웁니다.",
         "keywords":  "색 색상 컬러"
     },
     {
         "id":  "move-tab-left",
         "category":  "TabCommands",
         "name":  "탭을 왼쪽으로 이동",
-        "description":  "한 칸 이동합니다. 탭이 측면에 있으면 위로 이동합니다.",
+        "description":  "현재 탭을 왼쪽으로 한 칸 이동합니다. 세로 탭 표시줄에서는 위로 이동합니다.",
         "keywords":  "순서 위로"
     },
     {
         "id":  "move-tab-right",
         "category":  "TabCommands",
         "name":  "탭을 오른쪽으로 이동",
-        "description":  "한 칸 이동합니다. 탭이 측면에 있으면 아래로 이동합니다.",
+        "description":  "현재 탭을 오른쪽으로 한 칸 이동합니다. 세로 탭 표시줄에서는 아래로 이동합니다.",
         "keywords":  "순서 아래로"
     },
     {
@@ -164,7 +234,7 @@
         "id":  "add-existing-window",
         "category":  "GroupCommands",
         "name":  "기존 창 추가",
-        "description":  "열려 있는 창을 선택해 현재 탭 그룹에 추가합니다.",
+        "description":  "열려 있는 창을 하나 이상 선택해 현재 그룹에 추가합니다.",
         "keywords":  "창 합치기 그룹 추가"
     },
     {
@@ -185,7 +255,7 @@
         "id":  "close-tabs-after",
         "category":  "TabCommands",
         "name":  "오른쪽 탭 닫기",
-        "description":  "고정한 탭을 제외하고 현재 탭 뒤의 창을 모두 닫습니다. 탭이 측면에 있으면 아래쪽 창을 닫습니다.",
+        "description":  "현재 탭 오른쪽에 있는 창을 닫습니다. 세로 탭 표시줄에서는 아래쪽 창을 닫습니다. 고정한 탭은 열린 상태로 남습니다.",
         "keywords":  "탭 오른쪽 아래 뒤"
     },
     {
@@ -206,14 +276,14 @@
         "id":  "detach-tab",
         "category":  "TabCommands",
         "name":  "탭을 새 그룹으로 이동",
-        "description":  "탭을 따로 떼어 냅니다. 바탕 화면으로 끌어다 놓는 것과 같습니다.",
+        "description":  "현재 탭만 새 그룹으로 이동합니다.",
         "keywords":  "분리 떼어내기 그룹 해제"
     },
     {
         "id":  "ungroup-tabs",
         "category":  "GroupCommands",
         "name":  "이 그룹 해제",
-        "description":  "다른 탭을 모두 하나씩 떼어 냅니다. 각각 바탕 화면으로 끌어다 놓는 것과 같습니다. 현재 탭은 남습니다.",
+        "description":  "그룹을 개별 창으로 분리합니다. 현재 창은 원래 위치에 그대로 남습니다.",
         "keywords":  "그룹 해제 분리 모두 떼어내기"
     },
     {
@@ -234,22 +304,22 @@
         "id":  "move-tab-to-group",
         "category":  "TabCommands",
         "name":  "탭을 그룹으로 이동…",
-        "description":  "현재 탭을 옮길 그룹을 선택합니다. 각 그룹은 첫 번째 탭 이름으로 표시됩니다.",
+        "description":  "현재 탭을 옮길 그룹을 선택합니다. 그룹 이름이나 그룹에 있는 탭의 제목으로 검색할 수 있습니다.",
         "keywords":  "합치기 추가"
     },
     {
         "id":  "group-icons-only",
         "category":  "GroupCommands",
         "name":  "아이콘만 표시 (이 그룹)",
-        "description":  "한 번 더 실행하면 제목이 돌아옵니다.",
+        "description":  "이 그룹의 탭 제목을 숨깁니다. 명령을 다시 실행하면 제목이 표시됩니다.",
         "keywords":  "제목 간단히"
     },
     {
         "id":  "group-tab-position",
         "category":  "GroupCommands",
-        "name":  "탭 위치 (이 그룹)…",
+        "name":  "탭 표시줄 위치 (이 그룹)…",
         "description":  "이 그룹에만 적용되며, 설정 창의 값은 새 그룹에 적용됩니다.",
-        "keywords":  "이동 위쪽 왼쪽 오른쪽"
+        "keywords":  "이동 위쪽 아래쪽 왼쪽 오른쪽"
     },
     {
         "id":  "group-always-on-top",
@@ -259,17 +329,59 @@
         "keywords":  "항상 위 창 동작"
     },
     {
+        "id":  "minimize-window",
+        "category":  "GroupCommands",
+        "name":  "창 최소화",
+        "description":  "활성 창을 최소화합니다.",
+        "keywords":  "창 숨기기 최소화"
+    },
+    {
+        "id":  "maximize-window",
+        "category":  "GroupCommands",
+        "name":  "창 최대화 또는 복원",
+        "description":  "활성 창을 최대화합니다. 이미 최대화된 경우 이전 크기로 복원합니다.",
+        "keywords":  "창 최대화 복원 확대"
+    },
+    {
+        "id":  "snap-window-left",
+        "category":  "GroupCommands",
+        "name":  "창을 화면 왼쪽 절반에 맞추기",
+        "description":  "활성 창을 현재 화면의 왼쪽 절반에 배치합니다.",
+        "keywords":  "창 왼쪽 절반 맞춤 배치"
+    },
+    {
+        "id":  "snap-window-right",
+        "category":  "GroupCommands",
+        "name":  "창을 화면 오른쪽 절반에 맞추기",
+        "description":  "활성 창을 현재 화면의 오른쪽 절반에 배치합니다.",
+        "keywords":  "창 오른쪽 절반 맞춤 배치"
+    },
+    {
+        "id":  "move-window-next-monitor",
+        "category":  "GroupCommands",
+        "name":  "창을 다음 모니터로 이동",
+        "description":  "활성 창을 다음 디스플레이로 이동합니다.",
+        "keywords":  "창 모니터 디스플레이 화면 이동 다음"
+    },
+    {
+        "id":  "close-window",
+        "category":  "GroupCommands",
+        "name":  "창 닫기",
+        "description":  "탭 유무에 관계없이 활성 창을 닫습니다.",
+        "keywords":  "창 닫기 종료"
+    },
+    {
         "id":  "group-keep-window-sizes",
         "category":  "GroupCommands",
         "name":  "각 창의 크기와 위치 유지",
         "description":  "탭을 전환하면 각 창이 고유한 크기와 위치로 표시됩니다.",
-        "keywords":  "독립 창 크기 창 동작"
+        "keywords":  "독립 창 크기"
     },
     {
         "id":  "group-inactive-off-screen",
         "category":  "GroupCommands",
         "name":  "비활성 창을 화면 밖에 두기",
-        "description":  "비활성 창을 화면 밖으로 옮겨 투명한 창 뒤로 비치지 않게 합니다.",
+        "description":  "투명한 창에 유용합니다.",
         "keywords":  "창 동작"
     },
     {
@@ -297,14 +409,14 @@
         "id":  "change-group-icon",
         "category":  "GroupCommands",
         "name":  "작업 표시줄 아이콘 변경…",
-        "description":  "작업 표시줄 아이콘을 합친 그룹용입니다.",
+        "description":  "그룹이 작업 표시줄에서 아이콘 하나를 공유할 때 사용할 수 있습니다.",
         "keywords":  "그림 이미지"
     },
     {
         "id":  "restore-group-icon",
         "category":  "GroupCommands",
         "name":  "작업 표시줄 아이콘 복원",
-        "description":  "작업 표시줄 아이콘을 합친 그룹용입니다.",
+        "description":  "그룹이 작업 표시줄에서 아이콘 하나를 공유할 때 사용할 수 있습니다.",
         "keywords":  "기본값 그림"
     },
     {
@@ -317,7 +429,7 @@
     {
         "id":  "auto-group-app",
         "category":  "GroupCommands",
-        "name":  "이 앱 자동 그룹화",
+        "name":  "이 앱의 창 자동 그룹화",
         "description":  "현재 앱에서 여는 창을 자동으로 그룹화합니다.",
         "keywords":  "앱 그룹화"
     },
@@ -332,20 +444,20 @@
         "id":  "tab-shortcuts-for-app",
         "category":  "GroupCommands",
         "name":  "이 앱에서 탭 단축키 사용",
-        "description":  "끄면 이 앱이 Ctrl+Tab 같은 탭 단축키를 처리합니다.",
+        "description":  "이 옵션을 끄면 숫자 단축키를 포함한 탭 단축키를 이 앱에서 처리합니다. WindowTabs의 전역 단축키는 계속 사용할 수 있습니다.",
         "keywords":  "제외 차단 앱 키"
     },
     {
         "id":  "mouse-gestures-for-app",
         "category":  "GroupCommands",
         "name":  "이 앱에서 제스처 사용",
-        "description":  "끄면 이 앱이 마우스 오른쪽 버튼 클릭과 드래그를 처리합니다. 이 앱에서는 공통 제스처도 꺼집니다.",
+        "description":  "이 옵션을 끄면 이 앱에서 공통 제스처를 포함한 모든 제스처가 꺼집니다. 마우스 오른쪽 버튼으로 클릭하거나 끌 때는 이 앱이 직접 처리합니다.",
         "keywords":  "마우스 제스처 제외 오른쪽 클릭"
     },
     {
         "id":  "split-next",
         "category":  "SplitCommands",
-        "name":  "다음 탭과 분할",
+        "name":  "다음 탭과 나란히 표시",
         "description":  "현재 탭과 그다음 탭을 나란히 놓습니다.",
         "keywords":  "분할 보기 창 영역"
     },
@@ -408,44 +520,65 @@
     {
         "id":  "split-focus-other",
         "category":  "SplitCommands",
-        "name":  "다음 창 영역으로 포커스",
-        "description":  "창 영역을 차례로 이동합니다. 숨겨진 창 영역은 다시 표시합니다.",
+        "name":  "다음 창 영역으로 이동",
+        "description":  "다음 창 영역으로 이동합니다. 숨겨진 창 영역은 다시 표시합니다.",
         "keywords":  "분할 보기 창 영역"
     },
     {
         "id":  "split-swap",
         "category":  "SplitCommands",
-        "name":  "창 영역 바꾸기",
-        "description":  "포커스가 있는 창 영역의 분할에서 양쪽 위치를 서로 바꿉니다.",
+        "name":  "두 창 영역의 위치 바꾸기",
+        "description":  "현재 창 영역과 구분선 반대편의 내용을 서로 바꿉니다.",
         "keywords":  "분할 보기 창 영역"
     },
     {
         "id":  "split-equalize",
         "category":  "SplitCommands",
         "name":  "창 영역 균등 분할",
-        "description":  "포커스가 있는 창 영역의 분할 양쪽을 같은 크기로 맞춥니다.",
+        "description":  "현재 구분선 양쪽의 크기를 같게 맞춥니다.",
         "keywords":  "분할 보기 창 영역"
     },
     {
         "id":  "split-turn",
         "category":  "SplitCommands",
         "name":  "분할 방향 전환",
-        "description":  "좌우 배치를 위아래로, 또는 그 반대로 바꿉니다.",
+        "description":  "현재 창 영역을 좌우 또는 위아래로 번갈아 배치합니다.",
         "keywords":  "분할 보기 창 영역"
     },
     {
         "id":  "split-close-pane",
         "category":  "SplitCommands",
         "name":  "창 영역 닫기",
-        "description":  "포커스가 있는 창 영역을 분할에서 빼고 옆 창 영역이 그 자리를 채웁니다. 창은 탭으로 남습니다.",
+        "description":  "현재 창 영역을 분할 보기에서 제거하고 인접한 영역을 확장합니다. 창은 탭으로 열린 상태를 유지합니다.",
         "keywords":  "분할 보기 창 영역"
     },
     {
         "id":  "split-end",
         "category":  "SplitCommands",
         "name":  "분할 보기 종료",
-        "description":  "모든 창이 다시 탭으로 돌아갑니다.",
+        "description":  "탭 보기로 돌아가 한 번에 창 하나만 표시합니다.",
         "keywords":  "분할 보기 창 영역"
+    },
+    {
+        "id":  "save-group-template",
+        "category":  "GroupCommands",
+        "name":  "현재 그룹을 템플릿으로 저장",
+        "description":  "그룹의 앱과 폴더를 탭 순서대로 저장합니다. 저장하지 않은 내용과 앱 세션은 포함되지 않습니다.",
+        "keywords":  "그룹 템플릿"
+    },
+    {
+        "id":  "new-group-from-template",
+        "category":  "AppCommands",
+        "name":  "템플릿으로 새 그룹 열기",
+        "description":  "그룹의 앱과 폴더를 탭 순서대로 저장합니다. 저장하지 않은 내용과 앱 세션은 포함되지 않습니다.",
+        "keywords":  "그룹 템플릿"
+    },
+    {
+        "id":  "manage-group-templates",
+        "category":  "AppCommands",
+        "name":  "그룹 템플릿 관리",
+        "description":  "그룹의 앱과 폴더를 탭 순서대로 저장합니다. 저장하지 않은 내용과 앱 세션은 포함되지 않습니다.",
+        "keywords":  "그룹 템플릿"
     },
     {
         "id":  "save-workspace",
@@ -465,21 +598,21 @@
         "id":  "restore-workspace-named",
         "category":  "WorkspaceCommands",
         "name":  "작업 공간 복원…",
-        "description":  "저장한 작업 공간을 선택해 창과 배치를 복원합니다.",
+        "description":  "저장한 작업 공간을 선택해 창과 창 배치를 복원합니다.",
         "keywords":  "레이아웃 배치"
     },
     {
         "id":  "delete-workspace",
         "category":  "WorkspaceCommands",
         "name":  "작업 공간 삭제…",
-        "description":  "삭제할 작업 공간을 선택합니다.",
+        "description":  "저장한 작업 공간을 선택하면 즉시 삭제됩니다. 열려 있는 창은 닫히지 않습니다.",
         "keywords":  "제거 레이아웃"
     },
     {
         "id":  "swap-tab-colors",
         "category":  "SettingsCommands",
-        "name":  "활성 탭과 비활성 탭 색 바꾸기",
-        "description":  "활성 탭과 비활성 탭의 색을 서로 바꿉니다.",
+        "name":  "활성 탭과 비활성 탭의 색 서로 바꾸기",
+        "description":  "활성 탭과 비활성 탭의 배경색을 서로 바꿉니다.",
         "keywords":  "색 색상 컬러"
     },
     {
@@ -497,17 +630,136 @@
         "keywords":  "환경 설정 옵션"
     },
     {
+        "id":  "edge-top-up",
+        "category":  "SettingsCommands",
+        "name":  "위쪽 가장자리 · 위로 스크롤",
+        "description":  "화면 바깥쪽 가장자리에서 마우스 휠을 돌리거나 가운데 버튼을 클릭하면 동작이 실행됩니다.",
+        "keywords":  "마우스 제스처 가장자리 휠 가운데 클릭 볼륨"
+    },
+    {
+        "id":  "edge-top-down",
+        "category":  "SettingsCommands",
+        "name":  "위쪽 가장자리 · 아래로 스크롤",
+        "description":  "화면 바깥쪽 가장자리에서 마우스 휠을 돌리거나 가운데 버튼을 클릭하면 동작이 실행됩니다.",
+        "keywords":  "마우스 제스처 가장자리 휠 가운데 클릭 볼륨"
+    },
+    {
+        "id":  "edge-top-middle",
+        "category":  "SettingsCommands",
+        "name":  "위쪽 가장자리 · 가운데 클릭",
+        "description":  "화면 바깥쪽 가장자리에서 마우스 휠을 돌리거나 가운데 버튼을 클릭하면 동작이 실행됩니다.",
+        "keywords":  "마우스 제스처 가장자리 휠 가운데 클릭 볼륨"
+    },
+    {
+        "id":  "edge-bottom-up",
+        "category":  "SettingsCommands",
+        "name":  "아래쪽 가장자리 · 위로 스크롤",
+        "description":  "화면 바깥쪽 가장자리에서 마우스 휠을 돌리거나 가운데 버튼을 클릭하면 동작이 실행됩니다.",
+        "keywords":  "마우스 제스처 가장자리 휠 가운데 클릭 볼륨"
+    },
+    {
+        "id":  "edge-bottom-down",
+        "category":  "SettingsCommands",
+        "name":  "아래쪽 가장자리 · 아래로 스크롤",
+        "description":  "화면 바깥쪽 가장자리에서 마우스 휠을 돌리거나 가운데 버튼을 클릭하면 동작이 실행됩니다.",
+        "keywords":  "마우스 제스처 가장자리 휠 가운데 클릭 볼륨"
+    },
+    {
+        "id":  "edge-bottom-middle",
+        "category":  "SettingsCommands",
+        "name":  "아래쪽 가장자리 · 가운데 클릭",
+        "description":  "화면 바깥쪽 가장자리에서 마우스 휠을 돌리거나 가운데 버튼을 클릭하면 동작이 실행됩니다.",
+        "keywords":  "마우스 제스처 가장자리 휠 가운데 클릭 볼륨"
+    },
+    {
+        "id":  "edge-left-up",
+        "category":  "SettingsCommands",
+        "name":  "왼쪽 가장자리 · 위로 스크롤",
+        "description":  "화면 바깥쪽 가장자리에서 마우스 휠을 돌리거나 가운데 버튼을 클릭하면 동작이 실행됩니다.",
+        "keywords":  "마우스 제스처 가장자리 휠 가운데 클릭 볼륨"
+    },
+    {
+        "id":  "edge-left-down",
+        "category":  "SettingsCommands",
+        "name":  "왼쪽 가장자리 · 아래로 스크롤",
+        "description":  "화면 바깥쪽 가장자리에서 마우스 휠을 돌리거나 가운데 버튼을 클릭하면 동작이 실행됩니다.",
+        "keywords":  "마우스 제스처 가장자리 휠 가운데 클릭 볼륨"
+    },
+    {
+        "id":  "edge-left-middle",
+        "category":  "SettingsCommands",
+        "name":  "왼쪽 가장자리 · 가운데 클릭",
+        "description":  "화면 바깥쪽 가장자리에서 마우스 휠을 돌리거나 가운데 버튼을 클릭하면 동작이 실행됩니다.",
+        "keywords":  "마우스 제스처 가장자리 휠 가운데 클릭 볼륨"
+    },
+    {
+        "id":  "edge-right-up",
+        "category":  "SettingsCommands",
+        "name":  "오른쪽 가장자리 · 위로 스크롤",
+        "description":  "화면 바깥쪽 가장자리에서 마우스 휠을 돌리거나 가운데 버튼을 클릭하면 동작이 실행됩니다.",
+        "keywords":  "마우스 제스처 가장자리 휠 가운데 클릭 볼륨"
+    },
+    {
+        "id":  "edge-right-down",
+        "category":  "SettingsCommands",
+        "name":  "오른쪽 가장자리 · 아래로 스크롤",
+        "description":  "화면 바깥쪽 가장자리에서 마우스 휠을 돌리거나 가운데 버튼을 클릭하면 동작이 실행됩니다.",
+        "keywords":  "마우스 제스처 가장자리 휠 가운데 클릭 볼륨"
+    },
+    {
+        "id":  "edge-right-middle",
+        "category":  "SettingsCommands",
+        "name":  "오른쪽 가장자리 · 가운데 클릭",
+        "description":  "화면 바깥쪽 가장자리에서 마우스 휠을 돌리거나 가운데 버튼을 클릭하면 동작이 실행됩니다.",
+        "keywords":  "마우스 제스처 가장자리 휠 가운데 클릭 볼륨"
+    },
+    {
+        "id":  "corner-top-left",
+        "category":  "SettingsCommands",
+        "name":  "왼쪽 위 모서리",
+        "description":  "화면 바깥쪽 모서리에 포인터를 잠시 두면 동작이 실행됩니다.",
+        "keywords":  "마우스 제스처 핫 코너 모서리 실행"
+    },
+    {
+        "id":  "corner-top-right",
+        "category":  "SettingsCommands",
+        "name":  "오른쪽 위 모서리",
+        "description":  "화면 바깥쪽 모서리에 포인터를 잠시 두면 동작이 실행됩니다.",
+        "keywords":  "마우스 제스처 핫 코너 모서리 실행"
+    },
+    {
+        "id":  "corner-bottom-left",
+        "category":  "SettingsCommands",
+        "name":  "왼쪽 아래 모서리",
+        "description":  "화면 바깥쪽 모서리에 포인터를 잠시 두면 동작이 실행됩니다.",
+        "keywords":  "마우스 제스처 핫 코너 모서리 실행"
+    },
+    {
+        "id":  "corner-bottom-right",
+        "category":  "SettingsCommands",
+        "name":  "오른쪽 아래 모서리",
+        "description":  "화면 바깥쪽 모서리에 포인터를 잠시 두면 동작이 실행됩니다.",
+        "keywords":  "마우스 제스처 핫 코너 모서리 실행"
+    },
+    {
+        "id":  "open-system-screenshot",
+        "category":  "AppCommands",
+        "name":  "스크린샷 찍기",
+        "description":  "Windows 캡처 도구(ms-screenclip:)를 엽니다.",
+        "keywords":  "스크린샷 캡처 OCR screenclip"
+    },
+    {
         "id":  "refresh-windows",
         "category":  "AppCommands",
         "name":  "창 다시 검색",
-        "description":  "빠진 창을 그룹에 넣습니다.",
+        "description":  "WindowTabs가 감지하지 못한 열린 창을 다시 찾아 조건에 맞는 창을 그룹에 추가합니다.",
         "keywords":  "새로 고침 다시 로드"
     },
     {
         "id":  "exit",
         "category":  "AppCommands",
         "name":  "WindowTabs 종료",
-        "description":  "모든 창이 원래 테두리로 돌아갑니다.",
+        "description":  "WindowTabs를 종료하고 각 창을 다시 개별적으로 표시합니다.",
         "keywords":  "종료 끝내기 닫기"
     }
 ]

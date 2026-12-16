@@ -1,23 +1,32 @@
+---
+description: List WindowTabs commands, run a command by ID and restore a workspace from PowerShell.
+---
+
 # Run commands from PowerShell
 
-Open PowerShell in the folder containing `WindowTabs.exe`. List the available commands and their IDs with:
+Open PowerShell in the folder that contains `WindowTabs.exe`. Run this command to list the available commands and their IDs.
 
 ```powershell
 .\WindowTabs.exe --commands
 ```
 
-While WindowTabs is running, use a command ID to run an action. This example switches to the next tab. Commands act on the foreground window, which is the terminal when you run them there. Use a shortcut or hotkey tool to run one while another window is in front.
+Pass a command ID to `--command` to run it. This example switches to the next tab in the active group.
 
 ```powershell
 .\WindowTabs.exe --command next-tab
 ```
 
+Window commands affect the foreground window. If you run this example in a terminal, it targets the terminal itself. To switch tabs in another window, run the command from a shortcut or a hotkey tool while that window is active.
+
 ## Restore a workspace or start apps together
 
-Replace `Project A` with the name of a saved workspace. The second example starts both programs and groups the windows they open. Both options can start WindowTabs if it isn’t running.
+Use `--workspaces` to list saved workspace names. In the first example, replace `Project A` with one of those names. The second example starts Notepad and File Explorer and groups the windows they open. Run the example you need. Either one starts WindowTabs if necessary.
 
 ```powershell
 .\WindowTabs.exe --workspace "Project A"
+```
+
+```powershell
 .\WindowTabs.exe --group notepad.exe explorer.exe
 ```
 

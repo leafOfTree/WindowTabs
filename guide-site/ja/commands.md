@@ -1,3 +1,7 @@
+---
+description: WindowTabs のコマンドを検索し、機能を確認してコマンド ID をコピーできます。
+---
+
 <script setup>
 import CommandReference from "../.vitepress/theme/CommandReference.vue"
 import rows from "../.vitepress/commands/ja.json"
@@ -6,7 +10,7 @@ const labels = ["コマンドを検索", "一致するコマンドがありま�
 
 # コマンド一覧
 
-名前、キーワード、またはコマンド ID で検索できます。ID をクリックするとコピーできます。インストール済みのバージョンの一覧を確認するコマンド：
+名前、キーワード、コマンド ID で検索できます。ID をクリックするとコピーできます。お使いのバージョンで利用できるコマンドは、PowerShell で次のように確認します。
 
 ```powershell
 .\WindowTabs.exe --commands

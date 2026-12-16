@@ -1,8 +1,14 @@
+---
+description: Reordene as abas e fixe as mais usadas.
+---
+
 # Alterne, reordene e fixe abas
 
-Clique em uma aba para trazer sua janela para a frente ou gire a roda do mouse sobre a barra para percorrer as abas. Por padrão, o **+** aparece ao passar o ponteiro pela barra. Clique para abrir outra janela do aplicativo atual ou clique com o botão direito para adicionar uma janela já aberta.
+Clique em uma aba para trazer sua janela para a frente. Gire a roda do mouse sobre a barra para percorrer as abas.
 
-Para fechar uma aba com o botão do meio, ative **Fechar a aba com o botão do meio do mouse** em **Configurações → Atalhos de teclado**.
+Por padrão, o botão `+` aparece quando você passa o ponteiro sobre a barra. Clique nele para abrir outra janela do aplicativo atual ou clique com o botão direito para adicionar uma janela já aberta.
+
+Para fechar uma janela, clique na aba dela com o botão do meio do mouse. Você pode ativar ou desativar **Fechar a aba com o botão do meio do mouse** em **Configurações → Atalhos de teclado**.
 
 ## Mude a ordem {#reorder}
 
@@ -18,11 +24,11 @@ Clique com o botão direito na aba e escolha **Fixar aba**. Ela fica no início 
 
 ## Diferencie janelas com o mesmo título {#rename}
 
-Selecione uma aba e execute **Renomear aba** na [paleta de comandos](./palette.md). Por exemplo, chame duas janelas do Explorador de “Projeto” e “Referência”. Para recuperar o título da janela, use **Redefinir nome da aba**.
+Se duas abas do Explorador de Arquivos tiverem o mesmo título, selecione uma de cada vez e execute **Renomear aba** na [paleta de comandos](./palette.md). Dê a uma o nome “Projeto” e à outra, “Referência”. Use **Redefinir nome da aba** para voltar a exibir o título da janela.
 
 <GuideDiagram kind="rename" :tab-names="['Pasta', 'Projeto', 'Referência']" caption="Nomes diferentes ajudam a identificar as janelas antes de trocar de aba." />
 
-Para escolher uma cor, use **Cor da aba…**. Para guardá-la para o grupo, escolha **Lembrar a cor da aba para este grupo**.
+Para mudar a cor da aba ativa, execute **Cor da aba…** na paleta. Se você criou o grupo manualmente ou com uma regra para vários aplicativos, depois de escolher a cor também pode selecionar **Lembrar a cor da aba para este grupo**.
 
 ## Próximos passos {#next}
 

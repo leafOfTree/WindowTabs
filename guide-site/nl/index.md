@@ -23,11 +23,11 @@ Klik op een tabblad om het bijbehorende venster te tonen. Sleep het tabblad naar
 
 ## Voeg een geopend venster toe {#add-window}
 
-Beweeg de aanwijzer over de balk en klik met de rechtermuisknop op **+**. Zoek op venstertitel of appnaam en kies het venster dat je wilt toevoegen.
+Beweeg de aanwijzer over de tabbladbalk van de groep en klik met de rechtermuisknop op **+**. Zoek op venstertitel of appnaam. Selecteer een of meer vensters en klik op **Geselecteerde vensters toevoegen**.
 
 ## Volgende stappen {#next}
 
 <div class="guide-next">
-<a href="./appearance.html"><strong>De tabbladbalk aanpassen</strong><span>Kies waar de balk staat en hoe de tabbladen eruitzien.</span></a>
+<a href="./appearance.html"><strong>De tabbladbalk aanpassen</strong><span>Kies aan welke van de vier randen de tabbladbalk staat, hoe hij eruitziet en wanneer hij automatisch verdwijnt.</span></a>
 <a href="./edit.html"><strong>Groepen bewerken</strong><span>Verplaats vensters tussen groepen en sla de indeling op.</span></a>
 </div>

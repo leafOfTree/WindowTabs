@@ -1,10 +1,17 @@
+---
+description: Cerca le impostazioni ed esegui i comandi.
+---
+
 # Usa la tavolozza dei comandi
 
-1. Attiva una finestra del gruppo da modificare. Apri **Tavolozza dei comandi** e digita parte del nome di un comando o di un’impostazione.
-2. Seleziona il risultato per attivare o disattivare l’impostazione oppure scegliere un valore dall’elenco.
-3. Per assegnare una scorciatoia a un’azione, selezionala nei risultati e premi `Alt + Invio`.
+Attiva una finestra del gruppo che vuoi modificare. Per impostazione predefinita, `Ctrl + Alt + P` apre la **Tavolozza dei comandi**.
 
-La scorciatoia iniziale della tavolozza è `Ctrl + Alt + P`. Puoi controllare o modificare la tua in **Impostazioni → Scorciatoie da tastiera**.
+1. Digita parte del nome di un comando o di un’impostazione.
+2. Seleziona un risultato e premi `Invio`. A seconda della voce scelta, esegui un comando, attivi o disattivi un’impostazione oppure apri un elenco di opzioni.
+
+Per assegnare una scorciatoia, seleziona la voce che ti interessa. Se in fondo alla tavolozza compare `Alt + Enter`, premi questi tasti e poi la combinazione che vuoi usare.
+
+Puoi controllare o modificare la scorciatoia per aprire la tavolozza in **Impostazioni → Scorciatoie da tastiera**.
 
 <ProductDemo kind="palette" label="Sposta la barra delle schede, mostra solo le icone e apri l’editor dei gruppi." />
 

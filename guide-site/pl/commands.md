@@ -1,3 +1,7 @@
+---
+description: Wyszukaj polecenia WindowTabs, sprawdź ich działanie i skopiuj identyfikatory.
+---
+
 <script setup>
 import CommandReference from "../.vitepress/theme/CommandReference.vue"
 import rows from "../.vitepress/commands/pl.json"
@@ -6,7 +10,7 @@ const labels = ["Szukaj poleceń", "Nie znaleziono poleceń.", "Kopiuj identyfik
 
 # Lista poleceń
 
-Szukaj według nazwy, słowa kluczowego lub identyfikatora. Kliknij identyfikator, aby go skopiować. Aby wyświetlić polecenia dostępne w zainstalowanej wersji, wpisz:
+Wyszukaj polecenie według nazwy, słowa kluczowego lub identyfikatora. Kliknij identyfikator, aby go skopiować. Poniższe polecenie programu PowerShell wyświetla listę poleceń dostępnych w Twojej wersji.
 
 ```powershell
 .\WindowTabs.exe --commands

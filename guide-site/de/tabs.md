@@ -1,8 +1,14 @@
+---
+description: Sortiere deine Tabs und hefte wichtige Tabs an.
+---
+
 # Tabs wechseln, sortieren und anheften
 
 Klicke auf einen Tab, um sein Fenster anzuzeigen. Mit dem Mausrad kannst du auf der Leiste durch die Tabs blättern.
 
-Standardmäßig erscheint beim Überfahren der Leiste ein **+**. Ein Klick öffnet ein neues Fenster der aktiven App. Mit einem Rechtsklick fügst du ein bereits geöffnetes Fenster hinzu. Um Tabs mit dem Mausrad zu schließen, aktiviere **Tab per Mittelklick schließen** unter **Einstellungen → Tastenkürzel**.
+Standardmäßig erscheint die Schaltfläche `+`, wenn du den Mauszeiger über die Tableiste bewegst. Ein Klick öffnet ein neues Fenster der aktiven App. Mit einem Rechtsklick fügst du ein bereits geöffnetes Fenster hinzu.
+
+Ein Klick mit der mittleren Maustaste auf einen Tab schließt dessen Fenster. Unter **Einstellungen → Tastenkürzel** kannst du **Tab per Mittelklick schließen** ein- oder ausschalten.
 
 ## Reihenfolge ändern {#reorder}
 
@@ -18,11 +24,11 @@ Wähle im Kontextmenü **Tab anheften**. Der Tab steht nun am Anfang der Gruppe 
 
 ## Gleichnamige Fenster unterscheiden {#rename}
 
-Wähle den Tab aus und rufe **Tab umbenennen** in der [Befehlspalette](./palette.md) auf. Gib zwei Explorer-Fenstern etwa die Namen „Projekt“ und „Vorlage“. Mit **Tabnamen zurücksetzen** zeigst du wieder den Fenstertitel an.
+Haben zwei Explorer-Tabs denselben Titel? Wähle den ersten aus und rufe in der [Befehlspalette](./palette.md) den Befehl **Tab umbenennen** auf. Nenne ihn „Projekt“ und den zweiten auf die gleiche Weise „Vorlage“. Mit **Tabnamen zurücksetzen** zeigst du wieder den Fenstertitel an.
 
-<GuideDiagram kind="rename" :tab-names="['Ordner', 'Projekt', 'Vorlage']" caption="Eigene Namen machen gleichnamige Fenster in der Leiste unterscheidbar." />
+<GuideDiagram kind="rename" :tab-names="['Ordner', 'Projekt', 'Vorlage']" caption="Mit eigenen Namen kannst du gleichnamige Fenster in der Tableiste auseinanderhalten." />
 
-Mit **Tabfarbe…** weist du dem Tab eine Farbe zu. Mit **Tabfarbe für diese Gruppe merken** behältst du sie für die Gruppe bei.
+Mit **Tabfarbe…** in der Befehlspalette änderst du die Farbe des aktiven Tabs. Bei manuell erstellten Gruppen und Gruppen aus App-übergreifenden Regeln kannst du anschließend **Tabfarbe für diese Gruppe merken** wählen.
 
 ## Nächste Schritte {#next}
 

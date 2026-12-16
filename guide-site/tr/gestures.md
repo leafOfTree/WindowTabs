@@ -1,7 +1,13 @@
+---
+description: Fare hareketleriyle sekme değiştirin ve sağ düğmeyle sürükleme yaptığınız uygulamalarda hareketleri kapatın.
+---
+
 # Fare hareketlerini kullanın
 
-**Ayarlar → Hareketler** bölümünde **Fare hareketlerini kullan** seçeneğini açın. İki sekmeli bir grupta deneyin.
+**Ayarlar → Hareketler** bölümünde **Hareketleri kullan** seçeneğini açın. Aşağıdaki hareketi iki sekmeli bir grupta deneyin.
 
-Pencerenin içerik alanında sağ fare düğmesini basılı tutun. Fareyi önce yukarı, sonra sağa hareket ettirip düğmeyi bırakın. Bu hareket varsayılan olarak sonraki sekmeye geçer. Sürüklemeden sağ tıkladığınızda normal menü açılır.
+Pencerenin içerik alanında farenin sağ düğmesini basılı tutun. Fareyi önce yukarı, sonra sağa hareket ettirip düğmeyi bırakın. Varsayılan ayarlarda bu hareketle sonraki sekmeye geçersiniz. Sürüklemeden sağ tıkladığınızda her zamanki menü açılır.
 
-Bir uygulama sağ düğmeyle sürüklemeyi kendi araçları için kullanıyorsa o uygulamada [komut paletini](./palette.md) açıp **Bu uygulamada fare hareketlerini kullan** seçeneğini kapatın. Hareket ayarlarından tam ekran uygulamalarda hareketleri duraklatabilirsiniz.
+Bir uygulamada farenin sağ düğmesiyle sürükleme yapmanız gerekiyorsa o uygulamaya geçin, [komut paletini](./palette.md) açın ve **Bu uygulamada hareketleri kullan** seçeneğini kapatın.
+
+Tam ekran modunda hem fare hareketlerini hem de klavye kısayollarını duraklatmak için **Ayarlar → Klavye kısayolları** bölümünde **Tam ekran bir uygulama çalışırken duraklat** seçeneğini açın.

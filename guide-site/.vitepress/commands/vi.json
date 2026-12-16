@@ -14,6 +14,69 @@
         "keywords":  "phím tắt phím nóng hotkey"
     },
     {
+        "id":  "switch-to-tab-1",
+        "category":  "TabCommands",
+        "name":  "Chuyển đến thẻ 1",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-2",
+        "category":  "TabCommands",
+        "name":  "Chuyển đến thẻ 2",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-3",
+        "category":  "TabCommands",
+        "name":  "Chuyển đến thẻ 3",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-4",
+        "category":  "TabCommands",
+        "name":  "Chuyển đến thẻ 4",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-5",
+        "category":  "TabCommands",
+        "name":  "Chuyển đến thẻ 5",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-6",
+        "category":  "TabCommands",
+        "name":  "Chuyển đến thẻ 6",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-7",
+        "category":  "TabCommands",
+        "name":  "Chuyển đến thẻ 7",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-8",
+        "category":  "TabCommands",
+        "name":  "Chuyển đến thẻ 8",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-9",
+        "category":  "TabCommands",
+        "name":  "Chuyển đến thẻ 9",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
         "id":  "last-used-tab",
         "category":  "TabCommands",
         "name":  "Quay lại thẻ vừa dùng",
@@ -21,11 +84,18 @@
         "keywords":  "phím tắt gần đây quay lại chuyển đổi"
     },
     {
+        "id":  "switch-group-windows",
+        "category":  "TabCommands",
+        "name":  "Chuyển giữa các cửa sổ trong nhóm này",
+        "description":  "Chọn một cửa sổ trong nhóm thẻ này.",
+        "keywords":  ""
+    },
+    {
         "id":  "search-tabs",
         "category":  "TabCommands",
         "name":  "Chuyển cửa sổ",
         "description":  "Chuyển đến cửa sổ theo tiêu đề hoặc tên ứng dụng.",
-        "keywords":  "tìm tìm kiếm"
+        "keywords":  "tìm kiếm"
     },
     {
         "id":  "switch-groups",
@@ -38,7 +108,7 @@
         "id":  "command-palette",
         "category":  "TabCommands",
         "name":  "Bảng lệnh",
-        "description":  "Chạy bất kỳ lệnh hoặc cài đặt nào theo tên.",
+        "description":  "Tìm lệnh và cài đặt theo tên. Chọn lệnh để thực hiện hoặc chọn cài đặt để thay đổi giá trị.",
         "keywords":  "hành động tìm kiếm tất cả"
     },
     {
@@ -46,7 +116,7 @@
         "category":  "TabCommands",
         "name":  "Thẻ mới",
         "description":  "Mở thêm một cửa sổ của ứng dụng ở thẻ hiện tại.",
-        "keywords":  "cửa sổ mới"
+        "keywords":  "cửa sổ mới khởi chạy"
     },
     {
         "id":  "close-tab",
@@ -59,21 +129,21 @@
         "id":  "rename-tab",
         "category":  "TabCommands",
         "name":  "Đổi tên thẻ",
-        "description":  "Đổi tên thẻ. Để trống để dùng lại tiêu đề cửa sổ.",
+        "description":  "Đổi tên thẻ hiện tại. Để trống nếu bạn muốn dùng lại tiêu đề cửa sổ.",
         "keywords":  "thẻ"
     },
     {
         "id":  "reset-tab-name",
         "category":  "TabCommands",
         "name":  "Đặt lại tên thẻ",
-        "description":  "Thẻ lại hiển thị tiêu đề cửa sổ.",
+        "description":  "Xóa tên tùy chỉnh để thẻ hiển thị lại tiêu đề cửa sổ.",
         "keywords":  "thẻ"
     },
     {
         "id":  "pin-tab",
         "category":  "TabCommands",
         "name":  "Ghim thẻ",
-        "description":  "Thẻ đã ghim nằm ở đầu và hiển thị ghim thay cho nút đóng. Khi đóng nhiều thẻ cùng lúc, các thẻ đã ghim vẫn mở.",
+        "description":  "Ghim hoặc bỏ ghim thẻ hiện tại. Thẻ đã ghim nằm ở đầu nhóm và hiển thị biểu tượng ghim thay cho nút đóng. Khi bạn đóng nhiều thẻ cùng lúc, các thẻ đã ghim vẫn mở.",
         "keywords":  "ghim bỏ ghim giữ"
     },
     {
@@ -81,7 +151,7 @@
         "category":  "TabCommands",
         "name":  "Màu thẻ…",
         "description":  "Chọn màu cho thẻ hiện tại hoặc xóa màu của thẻ.",
-        "keywords":  "màu màu sắc"
+        "keywords":  "màu sắc"
     },
     {
         "id":  "tab-icon",
@@ -101,7 +171,7 @@
         "id":  "restore-tab-icon",
         "category":  "TabCommands",
         "name":  "Khôi phục biểu tượng thẻ",
-        "description":  "Tùy chỉnh hình ảnh của thẻ này, giữ nguyên biểu tượng gốc ở góc dưới bên phải.",
+        "description":  "Xóa biểu tượng tùy chỉnh của thẻ và hiển thị lại biểu tượng gốc của cửa sổ.",
         "keywords":  "thẻ"
     },
     {
@@ -109,28 +179,28 @@
         "category":  "TabCommands",
         "name":  "Màu thẻ tùy chỉnh…",
         "description":  "Chọn màu tùy chỉnh cho thẻ hiện tại.",
-        "keywords":  "màu màu sắc"
+        "keywords":  "màu sắc"
     },
     {
         "id":  "remember-tab-color",
         "category":  "TabCommands",
         "name":  "Ghi nhớ màu thẻ cho ứng dụng này",
-        "description":  "Các cửa sổ mới của ứng dụng này sẽ dùng màu của thẻ hiện tại. Chạy lại lệnh này để bỏ ghi nhớ màu.",
-        "keywords":  "màu màu sắc"
+        "description":  "Dùng màu của thẻ hiện tại làm màu mặc định cho ứng dụng này. Chạy lại lệnh để xóa màu đã lưu.",
+        "keywords":  "màu sắc"
     },
     {
         "id":  "remember-group-color",
         "category":  "TabCommands",
         "name":  "Ghi nhớ màu thẻ cho nhóm này",
-        "description":  "Áp dụng màu của thẻ hiện tại cho mọi thẻ trong nhóm này, kể cả nhóm gồm nhiều ứng dụng hoặc được tạo bằng cách kéo. Chạy lại lệnh này để bỏ ghi nhớ màu.",
-        "keywords":  "màu màu sắc"
+        "description":  "Dùng màu của thẻ hiện tại làm màu mặc định cho nhóm gồm nhiều ứng dụng hoặc nhóm tạo thủ công. Chạy lại lệnh để xóa màu đã lưu cho nhóm.",
+        "keywords":  "màu sắc"
     },
     {
         "id":  "clear-tab-color",
         "category":  "TabCommands",
         "name":  "Xóa màu thẻ",
-        "description":  "Xóa màu của thẻ hiện tại và màu đã lưu cho ứng dụng của thẻ đó.",
-        "keywords":  "màu màu sắc"
+        "description":  "Xóa màu của thẻ hiện tại và các màu đã lưu cho ứng dụng và nhóm chứa thẻ đó.",
+        "keywords":  "màu sắc"
     },
     {
         "id":  "move-tab-left",
@@ -164,7 +234,7 @@
         "id":  "add-existing-window",
         "category":  "GroupCommands",
         "name":  "Thêm cửa sổ hiện có",
-        "description":  "Chọn cửa sổ đang mở để thêm vào nhóm hiện tại.",
+        "description":  "Chọn một hoặc nhiều cửa sổ đang mở để thêm vào nhóm hiện tại.",
         "keywords":  "gộp thêm cửa sổ"
     },
     {
@@ -185,7 +255,7 @@
         "id":  "close-tabs-after",
         "category":  "TabCommands",
         "name":  "Đóng các thẻ bên phải",
-        "description":  "Đóng các cửa sổ sau thẻ hiện tại, trừ các thẻ đã ghim. Nếu thanh thẻ nằm bên cạnh, đó là các thẻ bên dưới.",
+        "description":  "Đóng các cửa sổ bên phải thẻ hiện tại hoặc bên dưới nếu thanh thẻ nằm dọc. Các thẻ đã ghim vẫn mở.",
         "keywords":  "thẻ phải dưới sau"
     },
     {
@@ -206,14 +276,14 @@
         "id":  "detach-tab",
         "category":  "TabCommands",
         "name":  "Chuyển thẻ sang nhóm mới",
-        "description":  "Tách thẻ thành nhóm riêng như khi kéo thẻ ra màn hình nền.",
+        "description":  "Tách thẻ hiện tại thành một nhóm riêng.",
         "keywords":  "tách chia rã nhóm"
     },
     {
         "id":  "ungroup-tabs",
         "category":  "GroupCommands",
         "name":  "Tách các cửa sổ trong nhóm này",
-        "description":  "Tách từng thẻ khác thành nhóm riêng như khi kéo thẻ ra màn hình nền. Thẻ hiện tại giữ nguyên vị trí.",
+        "description":  "Tách nhóm thành các cửa sổ riêng lẻ. Cửa sổ hiện tại giữ nguyên vị trí.",
         "keywords":  "rã nhóm tách chia tất cả"
     },
     {
@@ -227,21 +297,21 @@
         "id":  "edit-groups",
         "category":  "GroupCommands",
         "name":  "Chỉnh sửa nhóm…",
-        "description":  "Sơ đồ của nhóm đang mở để sắp xếp lại các thẻ và ngăn, áp dụng khi lưu.",
+        "description":  "Di chuyển thẻ giữa các nhóm hoặc gộp toàn bộ nhóm với nhau. Lưu để áp dụng thay đổi.",
         "keywords":  "trình chỉnh sửa nhóm bố cục sắp xếp tổ chức"
     },
     {
         "id":  "move-tab-to-group",
         "category":  "TabCommands",
         "name":  "Chuyển thẻ sang nhóm…",
-        "description":  "Liệt kê các nhóm khác theo tên thẻ đầu tiên của mỗi nhóm.",
+        "description":  "Chọn nhóm đích cho thẻ hiện tại. Bạn có thể tìm theo tên nhóm hoặc tiêu đề của bất kỳ thẻ nào trong nhóm.",
         "keywords":  "gộp chuyển"
     },
     {
         "id":  "group-icons-only",
         "category":  "GroupCommands",
         "name":  "Chỉ hiện biểu tượng (nhóm này)",
-        "description":  "Chạy lại lệnh để hiện lại tiêu đề thẻ.",
+        "description":  "Ẩn tiêu đề các thẻ trong nhóm này. Chạy lại lệnh để hiện tiêu đề.",
         "keywords":  "tiêu đề thu gọn"
     },
     {
@@ -249,14 +319,56 @@
         "category":  "GroupCommands",
         "name":  "Vị trí thẻ (nhóm này)…",
         "description":  "Chỉ áp dụng cho nhóm này. Giá trị mặc định trong Cài đặt áp dụng cho các nhóm mới.",
-        "keywords":  "di chuyển trên trái phải cạnh"
+        "keywords":  "di chuyển trên dưới trái phải cạnh"
     },
     {
         "id":  "group-always-on-top",
         "category":  "GroupCommands",
         "name":  "Luôn hiển thị cửa sổ hoặc nhóm trên cùng",
-        "description":  "Giữ cửa sổ hoặc nhóm hiện tại ở trên cùng. Chạy lại để bỏ ghim.",
+        "description":  "Giữ cửa sổ hoặc nhóm hiện tại bên trên các cửa sổ khác. Chạy lại lệnh để tắt chế độ này.",
         "keywords":  "luôn trên cùng"
+    },
+    {
+        "id":  "minimize-window",
+        "category":  "GroupCommands",
+        "name":  "Thu nhỏ cửa sổ",
+        "description":  "Thu nhỏ cửa sổ hiện hoạt.",
+        "keywords":  "cửa sổ ẩn thu nhỏ"
+    },
+    {
+        "id":  "maximize-window",
+        "category":  "GroupCommands",
+        "name":  "Phóng to hoặc khôi phục cửa sổ",
+        "description":  "Phóng to cửa sổ hiện hoạt hoặc khôi phục kích thước trước đó nếu đã phóng to.",
+        "keywords":  "cửa sổ phóng to khôi phục"
+    },
+    {
+        "id":  "snap-window-left",
+        "category":  "GroupCommands",
+        "name":  "Đặt cửa sổ vào nửa trái màn hình",
+        "description":  "Đặt cửa sổ hiện hoạt vào nửa trái màn hình hiện tại.",
+        "keywords":  "cửa sổ đính trái nửa màn hình"
+    },
+    {
+        "id":  "snap-window-right",
+        "category":  "GroupCommands",
+        "name":  "Đặt cửa sổ vào nửa phải màn hình",
+        "description":  "Đặt cửa sổ hiện hoạt vào nửa phải màn hình hiện tại.",
+        "keywords":  "cửa sổ đính phải nửa màn hình"
+    },
+    {
+        "id":  "move-window-next-monitor",
+        "category":  "GroupCommands",
+        "name":  "Chuyển cửa sổ sang màn hình tiếp theo",
+        "description":  "Chuyển cửa sổ hiện hoạt sang màn hình tiếp theo.",
+        "keywords":  "cửa sổ màn hình chuyển tiếp theo"
+    },
+    {
+        "id":  "close-window",
+        "category":  "GroupCommands",
+        "name":  "Đóng cửa sổ",
+        "description":  "Đóng cửa sổ hiện hoạt dù có thẻ hay không.",
+        "keywords":  "cửa sổ đóng thoát"
     },
     {
         "id":  "group-keep-window-sizes",
@@ -269,7 +381,7 @@
         "id":  "group-inactive-off-screen",
         "category":  "GroupCommands",
         "name":  "Giữ các cửa sổ không hoạt động ở ngoài màn hình",
-        "description":  "Di chuyển các cửa sổ không hoạt động ra ngoài màn hình để chúng không hiện qua cửa sổ trong suốt.",
+        "description":  "Hữu ích cho cửa sổ trong suốt.",
         "keywords":  "Hoạt động của cửa sổ"
     },
     {
@@ -297,14 +409,14 @@
         "id":  "change-group-icon",
         "category":  "GroupCommands",
         "name":  "Đổi biểu tượng trên thanh tác vụ…",
-        "description":  "Dành cho nhóm có biểu tượng thanh tác vụ được gộp chung.",
+        "description":  "Chỉ dùng được khi cả nhóm dùng chung một biểu tượng trên thanh tác vụ.",
         "keywords":  "hình ảnh biểu tượng"
     },
     {
         "id":  "restore-group-icon",
         "category":  "GroupCommands",
         "name":  "Khôi phục biểu tượng trên thanh tác vụ",
-        "description":  "Dành cho nhóm có biểu tượng thanh tác vụ được gộp chung.",
+        "description":  "Chỉ dùng được khi cả nhóm dùng chung một biểu tượng trên thanh tác vụ.",
         "keywords":  "biểu tượng mặc định"
     },
     {
@@ -318,140 +430,161 @@
         "id":  "auto-group-app",
         "category":  "GroupCommands",
         "name":  "Tự động nhóm cửa sổ của ứng dụng này",
-        "description":  "Bật hoặc tắt cho ứng dụng của cửa sổ đang ở phía trước.",
+        "description":  "Tự động nhóm các cửa sổ do ứng dụng hiện tại mở.",
         "keywords":  "ứng dụng nhóm phân nhóm"
     },
     {
         "id":  "number-shortcut-for-app",
         "category":  "GroupCommands",
         "name":  "Chuyển thẻ theo số trong ứng dụng này",
-        "description":  "Bật hoặc tắt cho ứng dụng của cửa sổ đang ở phía trước.",
-        "keywords":  "chữ số số ứng dụng"
+        "description":  "Dùng phím tắt số để chọn thẻ theo vị trí trong ứng dụng này.",
+        "keywords":  "chữ số ứng dụng"
     },
     {
         "id":  "tab-shortcuts-for-app",
         "category":  "GroupCommands",
         "name":  "Dùng phím tắt cho thẻ trong ứng dụng này",
-        "description":  "Khi tắt, ứng dụng tự xử lý các tổ hợp phím như Ctrl+Tab.",
+        "description":  "Tắt tùy chọn này để ứng dụng tự xử lý phím tắt cho thẻ, kể cả phím tắt số. Các phím tắt chung của WindowTabs vẫn hoạt động.",
         "keywords":  "loại trừ danh sách đen ứng dụng phím"
     },
     {
         "id":  "mouse-gestures-for-app",
         "category":  "GroupCommands",
-        "name":  "Dùng cử chỉ chuột trong ứng dụng này",
-        "description":  "Tắt để ứng dụng tự xử lý nhấp chuột phải và vô hiệu hóa cử chỉ toàn cục trong ứng dụng này.",
+        "name":  "Dùng cử chỉ trong ứng dụng này",
+        "description":  "Khi tắt tùy chọn này, mọi cử chỉ trong ứng dụng này đều bị tắt, kể cả cử chỉ chung. Ứng dụng sẽ tự xử lý thao tác nhấp và kéo bằng nút chuột phải.",
         "keywords":  "cử chỉ chuột loại trừ nhấp chuột phải"
     },
     {
         "id":  "split-next",
         "category":  "SplitCommands",
-        "name":  "Chia đôi chế độ xem với thẻ tiếp theo",
+        "name":  "Chia ngăn với thẻ tiếp theo",
         "description":  "Hiện thẻ hiện tại và thẻ tiếp theo cạnh nhau.",
-        "keywords":  "chế độ chia đôi ngăn"
+        "keywords":  "chế độ chia ngăn chia đôi"
     },
     {
         "id":  "split-pick-right",
         "category":  "SplitCommands",
         "name":  "Thêm cửa sổ bên phải…",
-        "description":  "Hiển thị danh sách các cửa sổ để đặt bên cạnh thẻ đang mở.",
-        "keywords":  "chế độ chia đôi ngăn"
+        "description":  "Chọn một cửa sổ đang mở để đặt ở bên phải cửa sổ hiện tại.",
+        "keywords":  "chế độ chia ngăn chia đôi"
     },
     {
         "id":  "split-pick-below",
         "category":  "SplitCommands",
         "name":  "Thêm cửa sổ phía dưới…",
         "description":  "Chọn một cửa sổ đang mở để đặt ở phía dưới cửa sổ hiện tại.",
-        "keywords":  "chế độ chia đôi ngăn"
+        "keywords":  "chế độ chia ngăn chia đôi"
     },
     {
         "id":  "split-pick-left",
         "category":  "SplitCommands",
         "name":  "Thêm cửa sổ bên trái…",
         "description":  "Chọn một cửa sổ đang mở để đặt ở bên trái cửa sổ hiện tại.",
-        "keywords":  "chế độ chia đôi ngăn"
+        "keywords":  "chế độ chia ngăn chia đôi"
     },
     {
         "id":  "split-pick-above",
         "category":  "SplitCommands",
         "name":  "Thêm cửa sổ phía trên…",
         "description":  "Chọn một cửa sổ đang mở để đặt ở phía trên cửa sổ hiện tại.",
-        "keywords":  "chế độ chia đôi ngăn"
+        "keywords":  "chế độ chia ngăn chia đôi"
     },
     {
         "id":  "split-focus-left",
         "category":  "SplitCommands",
         "name":  "Chuyển sang ngăn bên trái",
         "description":  "Chuyển tiêu điểm sang ngăn ở bên trái ngăn hiện tại.",
-        "keywords":  "chế độ chia đôi ngăn"
+        "keywords":  "chế độ chia ngăn chia đôi"
     },
     {
         "id":  "split-focus-right",
         "category":  "SplitCommands",
         "name":  "Chuyển sang ngăn bên phải",
         "description":  "Chuyển tiêu điểm sang ngăn ở bên phải ngăn hiện tại.",
-        "keywords":  "chế độ chia đôi ngăn"
+        "keywords":  "chế độ chia ngăn chia đôi"
     },
     {
         "id":  "split-focus-up",
         "category":  "SplitCommands",
         "name":  "Chuyển sang ngăn phía trên",
         "description":  "Chuyển tiêu điểm sang ngăn ở phía trên ngăn hiện tại.",
-        "keywords":  "chế độ chia đôi ngăn"
+        "keywords":  "chế độ chia ngăn chia đôi"
     },
     {
         "id":  "split-focus-down",
         "category":  "SplitCommands",
         "name":  "Chuyển sang ngăn phía dưới",
         "description":  "Chuyển tiêu điểm sang ngăn ở phía dưới ngăn hiện tại.",
-        "keywords":  "chế độ chia đôi ngăn"
+        "keywords":  "chế độ chia ngăn chia đôi"
     },
     {
         "id":  "split-focus-other",
         "category":  "SplitCommands",
         "name":  "Chuyển sang ngăn tiếp theo",
         "description":  "Chuyển lần lượt qua các ngăn và hiện lại các ngăn đang ẩn.",
-        "keywords":  "chế độ chia đôi ngăn"
+        "keywords":  "chế độ chia ngăn chia đôi"
     },
     {
         "id":  "split-swap",
         "category":  "SplitCommands",
         "name":  "Hoán đổi vị trí hai ngăn",
-        "description":  "Hoán đổi hai bên của vùng chia chứa ngăn hiện tại.",
-        "keywords":  "chế độ chia đôi ngăn"
+        "description":  "Đổi chỗ ngăn hiện tại với phần ở phía bên kia đường phân cách.",
+        "keywords":  "chế độ chia ngăn chia đôi"
     },
     {
         "id":  "split-equalize",
         "category":  "SplitCommands",
         "name":  "Chia đều kích thước các ngăn",
-        "description":  "Chia đều không gian cho hai bên của vùng chia chứa ngăn hiện tại.",
-        "keywords":  "chế độ chia đôi ngăn"
+        "description":  "Chia đều không gian ở hai bên đường phân cách hiện tại.",
+        "keywords":  "chế độ chia ngăn chia đôi"
     },
     {
         "id":  "split-turn",
         "category":  "SplitCommands",
         "name":  "Đổi hướng chia",
-        "description":  "Chuyển giữa cách xếp các ngăn cạnh nhau và trên dưới.",
-        "keywords":  "chế độ chia đôi ngăn"
+        "description":  "Chuyển giữa cách xếp các ngăn cạnh nhau và cách xếp trên dưới.",
+        "keywords":  "chế độ chia ngăn chia đôi"
     },
     {
         "id":  "split-close-pane",
         "category":  "SplitCommands",
         "name":  "Đóng ngăn hiện tại",
-        "description":  "Ngăn hiện tại rời chế độ chia đôi và ngăn bên cạnh chiếm chỗ trống. Cửa sổ vẫn mở dưới dạng thẻ.",
-        "keywords":  "chế độ chia đôi ngăn"
+        "description":  "Đưa cửa sổ đang chọn ra khỏi chế độ chia ngăn và mở rộng ngăn bên cạnh. Cửa sổ vẫn mở dưới dạng thẻ.",
+        "keywords":  "chế độ chia ngăn chia đôi"
     },
     {
         "id":  "split-end",
         "category":  "SplitCommands",
-        "name":  "Thoát chế độ chia đôi",
-        "description":  "Mọi cửa sổ lại hiển thị dưới dạng thẻ.",
-        "keywords":  "chế độ chia đôi ngăn"
+        "name":  "Thoát chế độ chia ngăn",
+        "description":  "Trở về chế độ thẻ để chỉ hiển thị một cửa sổ mỗi lần.",
+        "keywords":  "chế độ chia ngăn chia đôi"
+    },
+    {
+        "id":  "save-group-template",
+        "category":  "GroupCommands",
+        "name":  "Lưu nhóm hiện tại làm mẫu",
+        "description":  "Lưu ứng dụng và thư mục trong nhóm theo thứ tự thẻ. Mẫu không bao gồm nội dung chưa lưu hay phiên làm việc của ứng dụng.",
+        "keywords":  "Mẫu nhóm"
+    },
+    {
+        "id":  "new-group-from-template",
+        "category":  "AppCommands",
+        "name":  "Mở nhóm mới từ mẫu",
+        "description":  "Lưu ứng dụng và thư mục trong nhóm theo thứ tự thẻ. Mẫu không bao gồm nội dung chưa lưu hay phiên làm việc của ứng dụng.",
+        "keywords":  "Mẫu nhóm"
+    },
+    {
+        "id":  "manage-group-templates",
+        "category":  "AppCommands",
+        "name":  "Quản lý mẫu nhóm",
+        "description":  "Lưu ứng dụng và thư mục trong nhóm theo thứ tự thẻ. Mẫu không bao gồm nội dung chưa lưu hay phiên làm việc của ứng dụng.",
+        "keywords":  "Mẫu nhóm"
     },
     {
         "id":  "save-workspace",
         "category":  "WorkspaceCommands",
         "name":  "Lưu không gian làm việc",
-        "description":  "Lưu các nhóm và vị trí cửa sổ hiện tại thành một không gian làm việc mới.",
+        "description":  "Lưu các cửa sổ hiện tại cùng nhóm và vị trí của chúng thành một không gian làm việc mới.",
         "keywords":  "không gian làm việc bố cục"
     },
     {
@@ -465,29 +598,29 @@
         "id":  "restore-workspace-named",
         "category":  "WorkspaceCommands",
         "name":  "Khôi phục không gian làm việc…",
-        "description":  "Liệt kê các không gian làm việc đã lưu.",
+        "description":  "Chọn một không gian làm việc đã lưu để khôi phục các cửa sổ và cách bố trí của chúng.",
         "keywords":  "bố cục layout"
     },
     {
         "id":  "delete-workspace",
         "category":  "WorkspaceCommands",
         "name":  "Xóa không gian làm việc…",
-        "description":  "Liệt kê các không gian làm việc đã lưu để bạn chọn mục cần xóa.",
+        "description":  "Không gian làm việc đã lưu sẽ bị xóa ngay khi bạn chọn. Các cửa sổ đang mở sẽ không bị đóng.",
         "keywords":  "xóa gỡ bố cục layout"
     },
     {
         "id":  "swap-tab-colors",
         "category":  "SettingsCommands",
-        "name":  "Hoán đổi màu thẻ đang hoạt động và không hoạt động",
-        "description":  "Hoán đổi màu giữa thẻ đang hoạt động và thẻ không hoạt động.",
-        "keywords":  "màu màu sắc"
+        "name":  "Hoán đổi màu giữa thẻ đang hoạt động và thẻ không hoạt động",
+        "description":  "Hoán đổi màu nền giữa thẻ đang hoạt động và thẻ không hoạt động.",
+        "keywords":  "màu sắc"
     },
     {
         "id":  "reset-tab-colors",
         "category":  "SettingsCommands",
         "name":  "Đặt lại màu thẻ",
         "description":  "Khôi phục màu của bộ cài đặt sẵn đã chọn.",
-        "keywords":  "màu màu sắc"
+        "keywords":  "màu sắc"
     },
     {
         "id":  "open-settings",
@@ -497,17 +630,136 @@
         "keywords":  "tùy chọn tùy chỉnh"
     },
     {
+        "id":  "edge-top-up",
+        "category":  "SettingsCommands",
+        "name":  "Cạnh trên · Cuộn lên",
+        "description":  "Cuộn con lăn hoặc nhấp nút chuột giữa ở mép ngoài màn hình để thực hiện hành động.",
+        "keywords":  "cử chỉ chuột cạnh con lăn nút giữa âm lượng"
+    },
+    {
+        "id":  "edge-top-down",
+        "category":  "SettingsCommands",
+        "name":  "Cạnh trên · Cuộn xuống",
+        "description":  "Cuộn con lăn hoặc nhấp nút chuột giữa ở mép ngoài màn hình để thực hiện hành động.",
+        "keywords":  "cử chỉ chuột cạnh con lăn nút giữa âm lượng"
+    },
+    {
+        "id":  "edge-top-middle",
+        "category":  "SettingsCommands",
+        "name":  "Cạnh trên · Nhấp chuột giữa",
+        "description":  "Cuộn con lăn hoặc nhấp nút chuột giữa ở mép ngoài màn hình để thực hiện hành động.",
+        "keywords":  "cử chỉ chuột cạnh con lăn nút giữa âm lượng"
+    },
+    {
+        "id":  "edge-bottom-up",
+        "category":  "SettingsCommands",
+        "name":  "Cạnh dưới · Cuộn lên",
+        "description":  "Cuộn con lăn hoặc nhấp nút chuột giữa ở mép ngoài màn hình để thực hiện hành động.",
+        "keywords":  "cử chỉ chuột cạnh con lăn nút giữa âm lượng"
+    },
+    {
+        "id":  "edge-bottom-down",
+        "category":  "SettingsCommands",
+        "name":  "Cạnh dưới · Cuộn xuống",
+        "description":  "Cuộn con lăn hoặc nhấp nút chuột giữa ở mép ngoài màn hình để thực hiện hành động.",
+        "keywords":  "cử chỉ chuột cạnh con lăn nút giữa âm lượng"
+    },
+    {
+        "id":  "edge-bottom-middle",
+        "category":  "SettingsCommands",
+        "name":  "Cạnh dưới · Nhấp chuột giữa",
+        "description":  "Cuộn con lăn hoặc nhấp nút chuột giữa ở mép ngoài màn hình để thực hiện hành động.",
+        "keywords":  "cử chỉ chuột cạnh con lăn nút giữa âm lượng"
+    },
+    {
+        "id":  "edge-left-up",
+        "category":  "SettingsCommands",
+        "name":  "Cạnh trái · Cuộn lên",
+        "description":  "Cuộn con lăn hoặc nhấp nút chuột giữa ở mép ngoài màn hình để thực hiện hành động.",
+        "keywords":  "cử chỉ chuột cạnh con lăn nút giữa âm lượng"
+    },
+    {
+        "id":  "edge-left-down",
+        "category":  "SettingsCommands",
+        "name":  "Cạnh trái · Cuộn xuống",
+        "description":  "Cuộn con lăn hoặc nhấp nút chuột giữa ở mép ngoài màn hình để thực hiện hành động.",
+        "keywords":  "cử chỉ chuột cạnh con lăn nút giữa âm lượng"
+    },
+    {
+        "id":  "edge-left-middle",
+        "category":  "SettingsCommands",
+        "name":  "Cạnh trái · Nhấp chuột giữa",
+        "description":  "Cuộn con lăn hoặc nhấp nút chuột giữa ở mép ngoài màn hình để thực hiện hành động.",
+        "keywords":  "cử chỉ chuột cạnh con lăn nút giữa âm lượng"
+    },
+    {
+        "id":  "edge-right-up",
+        "category":  "SettingsCommands",
+        "name":  "Cạnh phải · Cuộn lên",
+        "description":  "Cuộn con lăn hoặc nhấp nút chuột giữa ở mép ngoài màn hình để thực hiện hành động.",
+        "keywords":  "cử chỉ chuột cạnh con lăn nút giữa âm lượng"
+    },
+    {
+        "id":  "edge-right-down",
+        "category":  "SettingsCommands",
+        "name":  "Cạnh phải · Cuộn xuống",
+        "description":  "Cuộn con lăn hoặc nhấp nút chuột giữa ở mép ngoài màn hình để thực hiện hành động.",
+        "keywords":  "cử chỉ chuột cạnh con lăn nút giữa âm lượng"
+    },
+    {
+        "id":  "edge-right-middle",
+        "category":  "SettingsCommands",
+        "name":  "Cạnh phải · Nhấp chuột giữa",
+        "description":  "Cuộn con lăn hoặc nhấp nút chuột giữa ở mép ngoài màn hình để thực hiện hành động.",
+        "keywords":  "cử chỉ chuột cạnh con lăn nút giữa âm lượng"
+    },
+    {
+        "id":  "corner-top-left",
+        "category":  "SettingsCommands",
+        "name":  "Góc trên bên trái",
+        "description":  "Giữ con trỏ tại một góc ngoài màn hình để thực hiện hành động.",
+        "keywords":  "cử chỉ chuột góc nóng kích hoạt"
+    },
+    {
+        "id":  "corner-top-right",
+        "category":  "SettingsCommands",
+        "name":  "Góc trên bên phải",
+        "description":  "Giữ con trỏ tại một góc ngoài màn hình để thực hiện hành động.",
+        "keywords":  "cử chỉ chuột góc nóng kích hoạt"
+    },
+    {
+        "id":  "corner-bottom-left",
+        "category":  "SettingsCommands",
+        "name":  "Góc dưới bên trái",
+        "description":  "Giữ con trỏ tại một góc ngoài màn hình để thực hiện hành động.",
+        "keywords":  "cử chỉ chuột góc nóng kích hoạt"
+    },
+    {
+        "id":  "corner-bottom-right",
+        "category":  "SettingsCommands",
+        "name":  "Góc dưới bên phải",
+        "description":  "Giữ con trỏ tại một góc ngoài màn hình để thực hiện hành động.",
+        "keywords":  "cử chỉ chuột góc nóng kích hoạt"
+    },
+    {
+        "id":  "open-system-screenshot",
+        "category":  "AppCommands",
+        "name":  "Chụp ảnh màn hình",
+        "description":  "Mở Công cụ Cắt của Windows (ms-screenclip:).",
+        "keywords":  "chụp màn hình công cụ cắt OCR screenclip"
+    },
+    {
         "id":  "refresh-windows",
         "category":  "AppCommands",
         "name":  "Quét lại cửa sổ",
-        "description":  "Đưa các cửa sổ bị bỏ sót vào nhóm.",
+        "description":  "Tìm các cửa sổ đang mở mà WindowTabs đã bỏ sót và nhóm những cửa sổ đủ điều kiện.",
         "keywords":  "quét lại làm mới tải lại"
     },
     {
         "id":  "exit",
         "category":  "AppCommands",
         "name":  "Thoát WindowTabs",
-        "description":  "Mỗi cửa sổ sẽ lấy lại khung viền riêng của mình.",
+        "description":  "Thoát WindowTabs và hiển thị lại từng cửa sổ riêng biệt.",
         "keywords":  "thoát đóng"
     }
 ]

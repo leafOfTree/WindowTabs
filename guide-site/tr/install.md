@@ -1,8 +1,12 @@
+---
+description: WindowTabs’i indirin, ilk kez çalıştırın ve güncellemeleri denetleyin.
+---
+
 # Kurulum ve güncelleme
 
 ## İndirin ve çalıştırın {#install}
 
-[WindowTabs.exe dosyasını indirin](https://github.com/leafOfTree/WindowTabs/releases/latest/download/WindowTabs.exe), saklayacağınız klasöre taşıyın ve çift tıklayın. Görev çubuğunun bildirim alanında WindowTabs simgesi görünür. Görünmüyorsa gizli simgeleri açın.
+[En son kararlı sürümün WindowTabs.exe dosyasını indirin](https://github.com/leafOfTree/WindowTabs/releases/latest/download/WindowTabs.exe), saklayacağınız klasöre taşıyın ve çift tıklayın. Görev çubuğunun bildirim alanında WindowTabs simgesi görünür. Görünmüyorsa gizli simgeleri açın.
 
 <GuideDiagram kind="tray" caption="Gizli simgeler arasında üst üste duran iki sekmeyi arayın." />
 
@@ -12,11 +16,15 @@ Bildirim alanındaki simgeye sağ tıklayıp **Ayarlar… → Genel** bölümün
 
 ## Sürümü güncelleyin {#update}
 
+Ayarlar penceresinin altındaki sürüm numarasına tıklayıp **Şimdi denetle** seçeneğini belirleyin. **İndir ve güncelle** düğmesi görünürse güncellemeyi yüklemek için bu düğmeye tıklayın. WindowTabs yeniden başlar. Programı elle de güncelleyebilirsiniz.
+
 Yeni program dosyasını indirin. Simgenin menüsünden **WindowTabs'ten çık** seçeneğini seçin. Eski `WindowTabs.exe` dosyasını yenisiyle değiştirip çalıştırın. Ayarlarınız korunur.
 
 ## WindowTabs’i kaldırın {#remove}
 
-Etkinse **Windows ile başlat** seçeneğini kapatın. Bildirim alanındaki menüden çıkıp program dosyasını silin. Kişisel ayarlarınızı da kaldırmak isterseniz `%AppData%\WindowTabs\WindowTabsSettings.json` dosyasını silin. Taşınabilir yapılandırmada bu dosya programla aynı klasördedir.
+**Windows ile başlat** seçeneği açıksa kapatın. Bildirim alanındaki simgeye sağ tıklayın, **WindowTabs'ten çık** seçeneğini belirleyin ve `WindowTabs.exe` dosyasını silin.
+
+Ayarlarınızı da kaldırmak istiyorsanız çıkmadan önce **Ayarlar → Destek** bölümünde ayar dosyasının konumuna bakın. Dosya genellikle `%AppData%\WindowTabs\WindowTabsSettings.json` konumundadır. Taşınabilir modda program dosyasıyla aynı klasördedir. Programdan çıktıktan sonra ayar dosyasını silin. Klasörde `WindowTabsSettings.json.bak` veya `WindowTabsSettings.txt` varsa bu dosyaları başka bir yere taşıyın. Aksi takdirde WindowTabs bir sonraki açılışta eski ayarları yeniden yükleyebilir.
 
 ## Sonraki adımlar {#next}
 

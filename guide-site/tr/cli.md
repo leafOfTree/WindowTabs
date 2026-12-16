@@ -1,25 +1,32 @@
+---
+description: PowerShell’de komutları listeleyin, kimliğiyle bir komut çalıştırın veya çalışma alanını geri yükleyin.
+---
+
 # PowerShell üzerinden komut çalıştırın
 
-PowerShell’i `WindowTabs.exe` dosyasının bulunduğu klasörde açın. Kullanılabilir komutları ve kimliklerini listelemek için şunu çalıştırın:
+PowerShell’i `WindowTabs.exe` dosyasının bulunduğu klasörde açın. Aşağıdaki komut, kullanılabilir komutları ve kimliklerini listeler.
 
 ```powershell
 .\WindowTabs.exe --commands
 ```
 
-WindowTabs çalışırken bir eylemi komut kimliğiyle başlatabilirsiniz. Aşağıdaki örnek sonraki sekmeye geçer:
+Çalıştırmak istediğiniz komutun kimliğini `--command` seçeneğinden sonra yazın. Bu örnek, etkin grupta bir sonraki sekmeye geçer.
 
 ```powershell
 .\WindowTabs.exe --command next-tab
 ```
 
-Komut ön plandaki pencereyi etkiler. Terminalden çalıştırdığınızda bu pencere terminalin kendisidir. Başka bir pencere etkinken komutu çalıştırmak için bir kısayol veya kısayol tuşu aracı kullanın.
+Pencere komutları ön plandaki pencereyi etkiler. Örneği terminalde çalıştırırsanız komut terminal penceresine uygulanır. Başka bir pencerede sekme değiştirmek için o pencere ön plandayken komutu bir kısayol veya klavye kısayollarını yöneten bir araçla çalıştırın.
 
-## Çalışma alanını yükleyin veya uygulamaları birlikte başlatın
+## Çalışma alanını geri yükleyin veya birden çok uygulamayı birlikte başlatın
 
-`Project A` yerine kayıtlı çalışma alanınızın adını yazın. İkinci örnek iki programı başlatır ve açtıkları pencereleri gruplar. Her iki seçenek de gerekirse WindowTabs’i başlatır.
+Kayıtlı çalışma alanlarının adlarını görmek için `--workspaces` seçeneğini kullanın. İlk örnekteki `Project A` yerine geri yüklemek istediğiniz çalışma alanının adını yazın. İkinci örnek Not Defteri ile Dosya Gezgini’ni açar ve pencerelerini gruplandırır. İhtiyacınız olan komutu çalıştırın. WindowTabs çalışmıyorsa iki komut da programı başlatır.
 
 ```powershell
 .\WindowTabs.exe --workspace "Project A"
+```
+
+```powershell
 .\WindowTabs.exe --group notepad.exe explorer.exe
 ```
 

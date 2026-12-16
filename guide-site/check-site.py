@@ -15,11 +15,29 @@ class Page(HTMLParser):
         self.ids = set()
         self.language = None
         self.choices = {}
+        self.description = ""
+        self.heading = ""
+        self.card_titles = {}
+        self.in_heading = False
+        self.in_cards = False
+        self.card = None
+        self.in_card_title = False
 
     def handle_starttag(self, tag, attrs):
         fields = dict(attrs)
         if tag == "html":
             self.language = fields.get("lang")
+        if tag == "meta" and fields.get("name") == "description":
+            self.description = fields.get("content", "").strip()
+        if tag == "h1":
+            self.in_heading = True
+        if tag == "div" and fields.get("class") == "guide-next":
+            self.in_cards = True
+        if self.in_cards and tag == "a":
+            self.card = fields.get("href")
+        if self.card and tag == "strong":
+            self.in_card_title = True
+            self.card_titles[self.card] = ""
         if "data-language" in fields and fields["data-language"] != "auto":
             self.choices[fields["data-language"]] = fields
         if tag == "meta" and (fields.get("property") == "og:image" or fields.get("name") == "twitter:image"):
@@ -29,6 +47,54 @@ class Page(HTMLParser):
                 self.ids.add(value)
             if value and name in ("href", "src", "poster"):
                 self.links.append(value)
+
+    def handle_endtag(self, tag):
+        if tag == "h1":
+            self.in_heading = False
+        elif tag == "div":
+            self.in_cards = False
+        elif tag == "a":
+            self.card = None
+        elif tag == "strong":
+            self.in_card_title = False
+
+    def handle_data(self, data):
+        if self.in_heading:
+            self.heading += data.replace("\u200b", "")  # VitePress permalink
+        if self.in_card_title:
+            self.card_titles[self.card] += data
+
+
+class HomepageText(HTMLParser):
+    """Collect source strings even if a label went missing from every dictionary."""
+
+    def __init__(self):
+        super().__init__()
+        self.keys = set()
+        self.in_body = False
+        self.skip = None
+
+    def handle_starttag(self, tag, attrs):
+        fields = dict(attrs)
+        if tag == "body":
+            self.in_body = True
+        if tag == "meta" and fields.get("name", fields.get("property")) in (
+            "description", "og:description", "twitter:description", "og:image:alt", "twitter:image:alt"
+        ):
+            self.keys.add(fields["content"])
+        if tag in ("script", "style") or fields.get("data-language", "auto") != "auto":
+            self.skip = tag
+        for attr in ("aria-label", "alt"):
+            if fields.get(attr):
+                self.keys.add(fields[attr])
+
+    def handle_endtag(self, tag):
+        if tag == self.skip:
+            self.skip = None
+
+    def handle_data(self, data):
+        if self.in_body and not self.skip and any(c.isalpha() for c in data):
+            self.keys.add(data.strip())
 
 
 def check_languages(root, pages, errors):
@@ -64,13 +130,23 @@ def check_languages(root, pages, errors):
         anchors = set(re.findall(r'"(/guide/[^"]*#[^"]+)"', index))
         urls = {anchor.partition("#")[0] for anchor in anchors}
         for name in articles:
-            page = pages.get(directory / name)
+            file = directory / name
+            page = pages.get(file)
             if page is None or page.language != option["lang"]:
                 errors.add(f"{expected}{name}: missing article or incorrect language")
+            elif not page.description or page.description in ("A VitePress site", "WindowTabs user guide"):
+                errors.add(f"{expected}{name}: missing article description")
             url = "/" + expected + ("" if name == "index.html" else name)
             if url not in urls:
                 errors.add(f"{code}: article missing from search: {url}")
         reference = pages.get(directory / "commands.html")
+        rows = json.loads((source / f".vitepress/commands/{code}.json").read_text(encoding="utf-8"))
+        if [(r["id"], r["category"]) for r in rows] != [(r["id"], r["category"]) for r in commands]:
+            errors.add(f"{code}: command IDs or categories differ from the English reference")
+        for row, original in zip(rows, commands):
+            for field in ("name", "description", "keywords"):
+                if (field == "name" or original[field].strip()) and not row[field].strip():
+                    errors.add(f"{code}: missing {field} for command {row['id']}")
         for command in commands:
             identifier = command["id"]
             if not reference or identifier not in reference.ids or "/" + expected + "commands.html#" + identifier not in anchors:
@@ -83,21 +159,42 @@ def check_languages(root, pages, errors):
     if any(url.startswith("assets/site/preferences.js") for url in homepage.links):
         errors.add("Homepage must inline the language script before first display")
 
-    keys = set().union(*(entries.keys() for entries in dictionaries.values()))
+    markup = HomepageText()
+    markup.feed(html)
+    keys = markup.keys - {"WindowTabs", "GitHub"}
+    keys.update(re.findall(r"translate\('([^']+)'\)", html))
+    player = (root / "assets/site/player.js").read_text(encoding="utf-8")
+    keys.update(re.findall(r"'([A-Za-z][^'\n]*\{n\}[^'\n]*)'", player))
+    for entries in dictionaries.values():
+        keys.update(entries)
     for code, entries in dictionaries.items():
         for key in keys:
             if not entries.get(key, "").strip():
                 errors.add(f"{code}: missing translation for {key!r}")
+            elif sorted(re.findall(r"\{\w+\}", entries[key])) != sorted(re.findall(r"\{\w+\}", key)):
+                errors.add(f"{code}: incorrect placeholders for {key!r}")
 
 
 def check(root):
     pages = {}
-    for path in root.rglob("*.html"):
-        page = Page()
-        page.feed(path.read_text(encoding="utf-8"))
-        pages[path] = page
-
     errors = set()
+    for path in root.rglob("*.html"):
+        html = path.read_text(encoding="utf-8")
+        page = Page()
+        page.feed(html)
+        pages[path] = page
+        if root / "guide" in path.parents:
+            source = path.relative_to(root).as_posix()
+            markup = html.split("</main>", 1)[0]
+            if "**" in markup:
+                errors.add(f"{source}: unrendered Markdown emphasis")
+            if page.language != "en":
+                for label in ('aria-label="mobile navigation"', 'aria-label="extra navigation"',
+                              'aria-label="toggle section"', 'aria-label="Permalink to ',
+                              'title="Copy Code"', '>Skip to content<', ' Sidebar Navigation '):
+                    if label in markup:
+                        errors.add(f"{source}: untranslated control {label}")
+
     check_languages(root, pages, errors)
     for path, page in pages.items():
         source = path.relative_to(root).as_posix()
@@ -110,6 +207,8 @@ def check(root):
                 target = target / "index.html"
             if not target.is_file():
                 errors.add(f"{source}: missing {link}")
+            elif link in page.card_titles and target in pages and page.card_titles[link].strip() != pages[target].heading.strip():
+                errors.add(f"{source}: outdated guide card title for {link}")
             elif target in pages and url.fragment and unquote(url.fragment) not in pages[target].ids:
                 errors.add(f"{source}: missing anchor {link}")
     if errors:

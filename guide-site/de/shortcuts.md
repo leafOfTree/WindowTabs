@@ -1,19 +1,27 @@
+---
+description: Sieh dir die Standardbelegung an oder lege eigene Tastenkürzel fest.
+---
+
 # Tastenkürzel
 
 | Aktion | Voreinstellung |
 | --- | --- |
-| Nächster oder vorheriger Tab | `Strg + Alt + → / ←` |
-| Tab nach Nummer wählen | `Strg + 1–9` |
+| Zum nächsten Tab wechseln | `Strg + Alt + →` |
+| Zum vorherigen Tab wechseln | `Strg + Alt + ←` |
+| Tabs per Nummer wechseln | `Strg + 1–9` |
 | Fenster wechseln | `Strg + Alt + T` |
+| Gruppe wechseln | `Strg + Alt + G` |
 | Befehlspalette | `Strg + Alt + P` |
 | Neuer Tab | `Strg + Alt + N` |
 | Tab schließen | `Strg + Alt + W` |
 
-Öffne **Einstellungen → Tastenkürzel**, um die wichtigsten Belegungen nachzusehen oder zu ändern. Für einen anderen Befehl wähle ihn in der Befehlspalette und drücke `Alt + Eingabe`. Probiere das neue Kürzel in einem gruppierten Fenster aus. Das Wechseln per Ziffer lässt sich für jede App einzeln ein- oder ausschalten.
+1. Unter **Einstellungen → Tastenkürzel** kannst du deine Tastenkürzel nachsehen oder ändern. Die Taste `Strg` heißt in WindowTabs `Ctrl`.
+2. Du kannst auch einen Befehl in der [Befehlspalette](./palette.md) markieren. Wenn unten `Alt + Enter` angezeigt wird, drücke diese Tasten und dann die neue Kombination.
+3. Um das Wechseln per Zifferntaste für eine bestimmte App ein- oder auszuschalten, klicke mit der rechten Maustaste auf einen ihrer Tabs und wähle **Tabs per Nummer wechseln**.
 
 ## Ein Tastenkürzel reagiert nicht {#troubleshooting}
 
-1. Gib die Kombination, etwa `ctrl+alt+t`, in der **Befehlspalette** ein, um den zugehörigen Befehl zu finden. Um ein Fenster anhand seines Kürzels zu suchen, nutze **Fenster wechseln**.
+1. Gib in der **Befehlspalette** die Tastenkombination als Text ein, etwa `ctrl+alt+t`. So findest du den zugehörigen Befehl. Um ein Fenster anhand seines Kürzels zu finden, gib die Kombination unter **Fenster wechseln** ein.
 2. Öffnet sich die Palette selbst nicht, rufe **Einstellungen → Tastenkürzel** über den Infobereich auf. Wähle eine andere Kombination, falls eine andere App dieselben Tasten verwendet.
 3. Teste den Befehl in einem passenden Fenster. Für den nächsten oder vorherigen Tab brauchst du eine Gruppe mit mindestens zwei Tabs.
 

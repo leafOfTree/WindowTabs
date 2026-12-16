@@ -1,18 +1,21 @@
+---
+description: Group new File Explorer windows automatically and see when a cross-app rule takes priority.
+---
+
 # Auto-group an app’s windows
 
-Keep File Explorer windows together as you open them.
+1. Open File Explorer. In **Settings → App rules**, select **Auto-group** on the `explorer.exe` row. This also turns on **Tabs**. Enabling tabs alone keeps the windows separate unless a rule groups them.
+2. Open a second File Explorer window on the same virtual desktop. A new tab inside File Explorer won’t trigger grouping. You can also turn grouping on or off by right-clicking a WindowTabs tab and choosing **Auto-group windows**.
 
-1. Open a File Explorer window. Right-click its WindowTabs tab and enable **Auto-group windows**.
-2. Open another Explorer window. Its tab should join the existing Explorer group.
-3. To stop collecting new windows, turn off the same option in the tab menu.
-
-<GuideScreenshot kind="auto" caption="In Settings → App rules, enable Tabs and Auto-group on the explorer.exe row." />
-
-A matching [cross-app rule](./rules.md) takes priority. Other new windows use the app’s Auto-group setting.
-
-With auto-grouping on, a new Explorer window looks first for an automatic Explorer group on the same virtual desktop. If there is none, it can join a manual group there that already contains Explorer. Changing the setting does not send existing windows back to a manual group.
+<GuideScreenshot kind="auto" caption="File Explorer has both Tabs and Auto-group selected. Notepad has only Tabs selected." />
 
 <ProductDemo kind="auto-group" label="File Explorer windows join one group. The merge animation was added for illustration." />
+
+## Which group will a window join? {#priority}
+
+1. After a restart, WindowTabs first tries to return windows that are still open to their previous groups. For new windows, a matching [cross-app rule](./rules.md) takes priority over automatic grouping.
+2. With **Auto-group** on, other new windows join an automatic group for the same app on this virtual desktop. If none exists, the first window starts a new group. Groups you made by hand stay separate.
+3. If a rule for **All windows** is active, the app’s row is unavailable. Your choices are preserved. To change them, narrow the rule to a condition such as a window title or disable the rule.
 
 ## What’s next {#next}
 

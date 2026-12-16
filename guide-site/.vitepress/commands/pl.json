@@ -14,11 +14,81 @@
         "keywords":  "skrót klawiaturowy klawisz skrótu"
     },
     {
+        "id":  "switch-to-tab-1",
+        "category":  "TabCommands",
+        "name":  "Przejdź do karty 1",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-2",
+        "category":  "TabCommands",
+        "name":  "Przejdź do karty 2",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-3",
+        "category":  "TabCommands",
+        "name":  "Przejdź do karty 3",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-4",
+        "category":  "TabCommands",
+        "name":  "Przejdź do karty 4",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-5",
+        "category":  "TabCommands",
+        "name":  "Przejdź do karty 5",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-6",
+        "category":  "TabCommands",
+        "name":  "Przejdź do karty 6",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-7",
+        "category":  "TabCommands",
+        "name":  "Przejdź do karty 7",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-8",
+        "category":  "TabCommands",
+        "name":  "Przejdź do karty 8",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-9",
+        "category":  "TabCommands",
+        "name":  "Przejdź do karty 9",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
         "id":  "last-used-tab",
         "category":  "TabCommands",
         "name":  "Przejdź do ostatnio używanej karty",
         "description":  "Wraca do poprzednio aktywnej karty. Ponowne naciśnięcie przywraca bieżącą kartę.",
         "keywords":  "skrót ostatnia wstecz przełącz naprzemiennie"
+    },
+    {
+        "id":  "switch-group-windows",
+        "category":  "TabCommands",
+        "name":  "Przełączaj okna w tej grupie",
+        "description":  "Wybierz okno z tej grupy kart.",
+        "keywords":  ""
     },
     {
         "id":  "search-tabs",
@@ -38,15 +108,15 @@
         "id":  "command-palette",
         "category":  "TabCommands",
         "name":  "Paleta poleceń",
-        "description":  "Uruchamia dowolne polecenie lub ustawienie według nazwy.",
+        "description":  "Wyszukaj polecenie lub ustawienie według nazwy. Wybierz polecenie, aby je wykonać, lub ustawienie, aby zmienić jego wartość.",
         "keywords":  "akcje szukaj wszędzie"
     },
     {
         "id":  "new-tab",
         "category":  "TabCommands",
         "name":  "Nowa karta",
-        "description":  "Uruchamia ponownie aplikację aktywnej karty w nowym wystąpieniu.",
-        "keywords":  "nowe okno"
+        "description":  "Otwiera kolejne okno aplikacji z aktywnej karty.",
+        "keywords":  "nowe okno uruchom"
     },
     {
         "id":  "close-tab",
@@ -59,21 +129,21 @@
         "id":  "rename-tab",
         "category":  "TabCommands",
         "name":  "Zmień nazwę karty",
-        "description":  "Zmienia nazwę karty. Pozostaw puste pole, aby przywrócić tytuł okna.",
+        "description":  "Zmienia nazwę aktywnej karty. Pozostaw pole puste, aby ponownie używać tytułu okna.",
         "keywords":  "karta"
     },
     {
         "id":  "reset-tab-name",
         "category":  "TabCommands",
         "name":  "Przywróć nazwę karty",
-        "description":  "Karta ponownie wyświetla tytuł okna.",
+        "description":  "Usuwa własną nazwę karty i przywraca wyświetlanie tytułu okna.",
         "keywords":  "karta"
     },
     {
         "id":  "pin-tab",
         "category":  "TabCommands",
         "name":  "Przypnij kartę",
-        "description":  "Przypięte karty pozostają na początku i mają pinezkę zamiast przycisku zamykania. Pozostają otwarte podczas zbiorczego zamykania kart.",
+        "description":  "Przypina lub odpina aktywną kartę. Przypięte karty pozostają na początku grupy, a zamiast przycisku zamykania mają ikonę pinezki. Gdy zamykasz wiele kart naraz, przypięte karty pozostają otwarte.",
         "keywords":  "przypnij odepnij zachowaj"
     },
     {
@@ -101,7 +171,7 @@
         "id":  "restore-tab-icon",
         "category":  "TabCommands",
         "name":  "Przywróć ikonę karty",
-        "description":  "Pozwala zmienić obraz karty. Oryginalna ikona pozostaje w prawym dolnym rogu.",
+        "description":  "Usuwa niestandardową ikonę karty i przywraca oryginalną ikonę okna.",
         "keywords":  "karta"
     },
     {
@@ -115,21 +185,21 @@
         "id":  "remember-tab-color",
         "category":  "TabCommands",
         "name":  "Zapamiętaj kolor karty dla tej aplikacji",
-        "description":  "Nowe okna aplikacji przyjmują kolor tej karty. Ponów polecenie, aby usunąć zapamiętany kolor.",
+        "description":  "Ustawia kolor aktywnej karty jako domyślny dla tej aplikacji. Powtórz polecenie, aby usunąć zapisany kolor.",
         "keywords":  "kolor barwa"
     },
     {
         "id":  "remember-group-color",
         "category":  "TabCommands",
         "name":  "Zapamiętaj kolor karty dla tej grupy",
-        "description":  "Nadaje kolor karty wszystkim kartom w grupie różnych aplikacji lub grupie utworzonej przez przeciąganie. Ponów polecenie, aby usunąć zapamiętany kolor.",
+        "description":  "Ustawia kolor aktywnej karty jako domyślny dla grupy różnych aplikacji lub grupy utworzonej ręcznie. Powtórz polecenie, aby usunąć zapisany kolor grupy.",
         "keywords":  "kolor barwa"
     },
     {
         "id":  "clear-tab-color",
         "category":  "TabCommands",
         "name":  "Usuń kolor karty",
-        "description":  "Usuwa kolor aktywnej karty i kolor zapamiętany dla jej aplikacji.",
+        "description":  "Usuwa kolor aktywnej karty i kolory zapisane dla jej aplikacji oraz grupy.",
         "keywords":  "kolor barwa"
     },
     {
@@ -164,7 +234,7 @@
         "id":  "add-existing-window",
         "category":  "GroupCommands",
         "name":  "Dodaj otwarte okno",
-        "description":  "Wybierz otwarte okno do dodania do bieżącej grupy.",
+        "description":  "Wybierz jedno lub więcej otwartych okien, aby dodać je do bieżącej grupy.",
         "keywords":  "połącz dodaj okno"
     },
     {
@@ -177,7 +247,7 @@
     {
         "id":  "close-other-tabs",
         "category":  "TabCommands",
-        "name":  "Zamknij inne karty",
+        "name":  "Zamknij pozostałe karty",
         "description":  "Zamyka pozostałe okna grupy. Aktywna karta i przypięte karty pozostają otwarte.",
         "keywords":  "karta"
     },
@@ -185,7 +255,7 @@
         "id":  "close-tabs-after",
         "category":  "TabCommands",
         "name":  "Zamknij karty po prawej",
-        "description":  "Zamyka okna za aktywną kartą, z wyjątkiem przypiętych. Na pasku bocznym są to karty poniżej aktywnej.",
+        "description":  "Zamyka okna po prawej stronie aktywnej karty lub poniżej niej, jeśli pasek kart jest pionowy. Przypięte karty pozostają otwarte.",
         "keywords":  "karta prawo poniżej za"
     },
     {
@@ -206,14 +276,14 @@
         "id":  "detach-tab",
         "category":  "TabCommands",
         "name":  "Przenieś kartę do nowej grupy",
-        "description":  "Przenosi kartę do osobnej grupy, jak po przeciągnięciu jej na pulpit.",
+        "description":  "Przenosi aktywną kartę do osobnej grupy.",
         "keywords":  "odłącz podziel rozgrupuj"
     },
     {
         "id":  "ungroup-tabs",
         "category":  "GroupCommands",
         "name":  "Rozgrupuj te okna",
-        "description":  "Przenosi każdą z pozostałych kart do osobnej grupy, jak po przeciągnięciu jej na pulpit. Aktywna karta pozostaje na miejscu.",
+        "description":  "Rozdziela grupę na pojedyncze okna. Aktywne okno pozostaje na miejscu.",
         "keywords":  "rozgrupuj rozdziel odłącz podziel"
     },
     {
@@ -227,29 +297,29 @@
         "id":  "edit-groups",
         "category":  "GroupCommands",
         "name":  "Edytuj grupy…",
-        "description":  "Podgląd aktywnej grupy do zmiany układu kart i paneli; zmiany są stosowane po zapisaniu.",
+        "description":  "Przenoś karty między grupami lub łącz całe grupy. Zapisz zmiany, aby je zastosować.",
         "keywords":  "edytor grup układ zmiana kolejności organizuj"
     },
     {
         "id":  "move-tab-to-group",
         "category":  "TabCommands",
         "name":  "Przenieś kartę do grupy…",
-        "description":  "Wyświetla pozostałe grupy według nazwy pierwszej karty.",
+        "description":  "Wybierz grupę, do której chcesz przenieść aktywną kartę. Możesz ją znaleźć po nazwie grupy lub tytule dowolnej karty w grupie.",
         "keywords":  "dołącz połącz"
     },
     {
         "id":  "group-icons-only",
         "category":  "GroupCommands",
         "name":  "Pokazuj tylko ikony (ta grupa)",
-        "description":  "Uruchom polecenie ponownie, aby znów wyświetlić tytuły kart.",
+        "description":  "Ukrywa tytuły kart w tej grupie. Powtórz polecenie, aby je wyświetlić.",
         "keywords":  "tytuły kompaktowe"
     },
     {
         "id":  "group-tab-position",
         "category":  "GroupCommands",
         "name":  "Położenie kart (ta grupa)…",
-        "description":  "Dotyczy tej grupy. Wartość w ustawieniach jest stosowana do nowych grup.",
-        "keywords":  "przenieś góra lewo prawo bok"
+        "description":  "Zmiana dotyczy tylko tej grupy. Aby zmienić wartość domyślną dla nowych grup, otwórz ustawienia.",
+        "keywords":  "przenieś góra dół lewo prawo bok"
     },
     {
         "id":  "group-always-on-top",
@@ -257,6 +327,48 @@
         "name":  "Zawsze wyświetlaj okno lub grupę na wierzchu",
         "description":  "Utrzymuje okno lub grupę na wierzchu. Ponów polecenie, aby odpiąć.",
         "keywords":  "zawsze na wierzchu"
+    },
+    {
+        "id":  "minimize-window",
+        "category":  "GroupCommands",
+        "name":  "Minimalizuj okno",
+        "description":  "Minimalizuje aktywne okno.",
+        "keywords":  "okno ukryj minimalizuj"
+    },
+    {
+        "id":  "maximize-window",
+        "category":  "GroupCommands",
+        "name":  "Maksymalizuj lub przywróć okno",
+        "description":  "Maksymalizuje aktywne okno lub przywraca jego poprzedni rozmiar, jeśli jest już zmaksymalizowane.",
+        "keywords":  "okno maksymalizuj przywróć powiększ"
+    },
+    {
+        "id":  "snap-window-left",
+        "category":  "GroupCommands",
+        "name":  "Przyciągnij okno do lewej połowy ekranu",
+        "description":  "Umieszcza aktywne okno na lewej połowie bieżącego ekranu.",
+        "keywords":  "okno przyciągnij lewo połowa kafelek"
+    },
+    {
+        "id":  "snap-window-right",
+        "category":  "GroupCommands",
+        "name":  "Przyciągnij okno do prawej połowy ekranu",
+        "description":  "Umieszcza aktywne okno na prawej połowie bieżącego ekranu.",
+        "keywords":  "okno przyciągnij prawo połowa kafelek"
+    },
+    {
+        "id":  "move-window-next-monitor",
+        "category":  "GroupCommands",
+        "name":  "Przenieś okno na następny monitor",
+        "description":  "Przenosi aktywne okno na następny ekran.",
+        "keywords":  "okno monitor ekran przenieś następny"
+    },
+    {
+        "id":  "close-window",
+        "category":  "GroupCommands",
+        "name":  "Zamknij okno",
+        "description":  "Zamyka aktywne okno niezależnie od tego, czy ma karty.",
+        "keywords":  "okno zamknij zakończ"
     },
     {
         "id":  "group-keep-window-sizes",
@@ -268,78 +380,78 @@
     {
         "id":  "group-inactive-off-screen",
         "category":  "GroupCommands",
-        "name":  "Trzymaj nieaktywne okna poza ekranem",
-        "description":  "Przenosi nieaktywne okna poza ekran, aby nie prześwitywały przez przezroczyste okno.",
+        "name":  "Utrzymuj nieaktywne okna poza ekranem",
+        "description":  "Przydatne w przypadku przezroczystych okien.",
         "keywords":  "Zachowanie okien"
     },
     {
         "id":  "group-tab-alignment",
         "category":  "GroupCommands",
         "name":  "Wyrównanie kart (ta grupa)…",
-        "description":  "Dotyczy tej grupy. Wartość w ustawieniach jest stosowana do nowych grup.",
+        "description":  "Zmiana dotyczy tylko tej grupy. Aby zmienić wartość domyślną dla nowych grup, otwórz ustawienia.",
         "keywords":  "przenieś wyrównanie środek"
     },
     {
         "id":  "group-auto-hide",
         "category":  "GroupCommands",
         "name":  "Automatycznie ukrywaj karty (ta grupa)…",
-        "description":  "Dotyczy tej grupy. Wartość w ustawieniach jest stosowana do nowych grup.",
+        "description":  "Zmiana dotyczy tylko tej grupy. Aby zmienić wartość domyślną dla nowych grup, otwórz ustawienia.",
         "keywords":  "zwiń ukryj"
     },
     {
         "id":  "combine-group-taskbar-icons",
         "category":  "GroupCommands",
         "name":  "Grupuj ikony na pasku zadań (ta grupa)",
-        "description":  "Dotyczy tej grupy. Wartość w ustawieniach jest stosowana do nowych grup.",
+        "description":  "Zmiana dotyczy tylko tej grupy. Aby zmienić wartość domyślną dla nowych grup, otwórz ustawienia.",
         "keywords":  "połącz pasek zadań"
     },
     {
         "id":  "change-group-icon",
         "category":  "GroupCommands",
         "name":  "Zmień ikonę na pasku zadań…",
-        "description":  "Dotyczy grupy o połączonych ikonach na pasku zadań.",
+        "description":  "Dostępne, gdy grupa ma jedną wspólną ikonę na pasku zadań.",
         "keywords":  "obraz ikona"
     },
     {
         "id":  "restore-group-icon",
         "category":  "GroupCommands",
         "name":  "Przywróć ikonę na pasku zadań",
-        "description":  "Dotyczy grupy o połączonych ikonach na pasku zadań.",
+        "description":  "Dostępne, gdy grupa ma jedną wspólną ikonę na pasku zadań.",
         "keywords":  "ikona domyślna"
     },
     {
         "id":  "tabs-for-app",
         "category":  "GroupCommands",
         "name":  "Używaj kart w tej aplikacji",
-        "description":  "Włącza lub wyłącza karty w aplikacji aktywnego okna.",
+        "description":  "Włącza lub wyłącza karty w aplikacji, do której należy aktywne okno.",
         "keywords":  "włącz wyłącz aplikacja"
     },
     {
         "id":  "auto-group-app",
         "category":  "GroupCommands",
         "name":  "Automatycznie grupuj okna tej aplikacji",
-        "description":  "Włącza lub wyłącza tę funkcję w aplikacji aktywnego okna.",
+        "description":  "Automatycznie grupuje okna otwierane przez bieżącą aplikację.",
         "keywords":  "aplikacja grupowanie"
     },
     {
         "id":  "number-shortcut-for-app",
         "category":  "GroupCommands",
         "name":  "Przełączaj karty według numeru w tej aplikacji",
-        "description":  "Włącza lub wyłącza tę funkcję w aplikacji aktywnego okna.",
+        "description":  "Używaj skrótów z cyframi, aby wybierać karty według ich pozycji w tej aplikacji.",
         "keywords":  "cyfra numer liczba aplikacja"
     },
     {
         "id":  "tab-shortcuts-for-app",
         "category":  "GroupCommands",
         "name":  "Używaj skrótów klawiaturowych kart w tej aplikacji",
-        "description":  "Po wyłączeniu kombinacje takie jak Ctrl+Tab obsługuje sama aplikacja.",
+        "description":  "Wyłącz tę opcję, aby aplikacja sama obsługiwała skróty kart, także te z cyframi. Globalne skróty WindowTabs będą nadal działać.",
         "keywords":  "wyklucz czarna lista aplikacja klawisze"
     },
     {
         "id":  "mouse-gestures-for-app",
         "category":  "GroupCommands",
-        "name":  "Używaj gestów myszy w tej aplikacji",
-        "description":  "Wyłącz, aby aplikacja sama obsługiwała kliknięcia prawym przyciskiem, a globalne gesty były w niej wyłączone.",
+        "name":  "Używaj gestów w tej aplikacji",
+        "description":  "Po wyłączeniu tej opcji w aplikacji nie działają żadne gesty, nawet globalne. Aplikacja sama obsługuje kliknięcia i przeciąganie prawym przyciskiem myszy.",
         "keywords":  "gesty myszy wyklucz prawy przycisk kliknięcie"
     },
     {
@@ -353,7 +465,7 @@
         "id":  "split-pick-right",
         "category":  "SplitCommands",
         "name":  "Dodaj okno po prawej…",
-        "description":  "Wyświetla listę okien do umieszczenia obok aktywnej karty.",
+        "description":  "Wybierz otwarte okno i umieść je na prawo od aktywnego okna.",
         "keywords":  "widok dzielony panel"
     },
     {
@@ -423,7 +535,7 @@
         "id":  "split-equalize",
         "category":  "SplitCommands",
         "name":  "Wyrównaj rozmiary paneli",
-        "description":  "Przydziela tyle samo miejsca obu stronom podziału zawierającego bieżący panel.",
+        "description":  "Dzieli przestrzeń po równo po obu stronach bieżącego separatora.",
         "keywords":  "widok dzielony panel"
     },
     {
@@ -444,14 +556,35 @@
         "id":  "split-end",
         "category":  "SplitCommands",
         "name":  "Zakończ widok dzielony",
-        "description":  "Wszystkie okna są znów wyświetlane jako karty.",
+        "description":  "Przywraca widok kart, w którym widać tylko jedno okno naraz.",
         "keywords":  "widok dzielony panel"
+    },
+    {
+        "id":  "save-group-template",
+        "category":  "GroupCommands",
+        "name":  "Zapisz bieżącą grupę jako szablon",
+        "description":  "Zapisuje aplikacje i foldery grupy w kolejności kart. Szablon nie obejmuje niezapisanych danych ani sesji aplikacji.",
+        "keywords":  "Szablony grup"
+    },
+    {
+        "id":  "new-group-from-template",
+        "category":  "AppCommands",
+        "name":  "Otwórz nową grupę z szablonu",
+        "description":  "Zapisuje aplikacje i foldery grupy w kolejności kart. Szablon nie obejmuje niezapisanych danych ani sesji aplikacji.",
+        "keywords":  "Szablony grup"
+    },
+    {
+        "id":  "manage-group-templates",
+        "category":  "AppCommands",
+        "name":  "Zarządzaj szablonami grup",
+        "description":  "Zapisuje aplikacje i foldery grupy w kolejności kart. Szablon nie obejmuje niezapisanych danych ani sesji aplikacji.",
+        "keywords":  "Szablony grup"
     },
     {
         "id":  "save-workspace",
         "category":  "WorkspaceCommands",
         "name":  "Zapisz obszar roboczy",
-        "description":  "Zapisuje bieżące grupy i położenie okien jako nowy obszar roboczy.",
+        "description":  "Zapisuje bieżące okna wraz z ich grupami i położeniem jako nowy obszar roboczy.",
         "keywords":  "obszar roboczy układ"
     },
     {
@@ -465,21 +598,21 @@
         "id":  "restore-workspace-named",
         "category":  "WorkspaceCommands",
         "name":  "Przywróć obszar roboczy…",
-        "description":  "Wyświetla zapisane obszary robocze.",
+        "description":  "Wybierz zapisany obszar roboczy, aby przywrócić okna i ich układ.",
         "keywords":  "układ"
     },
     {
         "id":  "delete-workspace",
         "category":  "WorkspaceCommands",
         "name":  "Usuń obszar roboczy…",
-        "description":  "Wyświetla zapisane obszary robocze, aby można było wybrać obszar do usunięcia.",
+        "description":  "Wybrany obszar roboczy zostanie od razu usunięty. Otwarte okna nie zostaną zamknięte.",
         "keywords":  "usuń układ"
     },
     {
         "id":  "swap-tab-colors",
         "category":  "SettingsCommands",
-        "name":  "Zamień kolory kart aktywnych i nieaktywnych",
-        "description":  "Zamienia miejscami kolory kart aktywnych i nieaktywnych.",
+        "name":  "Zamień miejscami kolory kart aktywnych i nieaktywnych",
+        "description":  "Zamienia miejscami kolory tła kart aktywnych i nieaktywnych.",
         "keywords":  "kolor barwa"
     },
     {
@@ -493,21 +626,140 @@
         "id":  "open-settings",
         "category":  "SettingsCommands",
         "name":  "Otwórz ustawienia",
-        "description":  "Otwiera ustawienia wyglądu, skrótów i reguł aplikacji WindowTabs.",
+        "description":  "Otwiera ustawienia WindowTabs, w których możesz zmienić wygląd, skróty klawiaturowe i reguły aplikacji.",
         "keywords":  "preferencje opcje"
+    },
+    {
+        "id":  "edge-top-up",
+        "category":  "SettingsCommands",
+        "name":  "Górna krawędź · Przewiń w górę",
+        "description":  "Aby wykonać akcję, przy zewnętrznej krawędzi ekranu obróć kółko myszy lub kliknij środkowym przyciskiem.",
+        "keywords":  "gest myszy krawędź kółko środkowy przycisk głośność"
+    },
+    {
+        "id":  "edge-top-down",
+        "category":  "SettingsCommands",
+        "name":  "Górna krawędź · Przewiń w dół",
+        "description":  "Aby wykonać akcję, przy zewnętrznej krawędzi ekranu obróć kółko myszy lub kliknij środkowym przyciskiem.",
+        "keywords":  "gest myszy krawędź kółko środkowy przycisk głośność"
+    },
+    {
+        "id":  "edge-top-middle",
+        "category":  "SettingsCommands",
+        "name":  "Górna krawędź · Kliknięcie środkowym przyciskiem",
+        "description":  "Aby wykonać akcję, przy zewnętrznej krawędzi ekranu obróć kółko myszy lub kliknij środkowym przyciskiem.",
+        "keywords":  "gest myszy krawędź kółko środkowy przycisk głośność"
+    },
+    {
+        "id":  "edge-bottom-up",
+        "category":  "SettingsCommands",
+        "name":  "Dolna krawędź · Przewiń w górę",
+        "description":  "Aby wykonać akcję, przy zewnętrznej krawędzi ekranu obróć kółko myszy lub kliknij środkowym przyciskiem.",
+        "keywords":  "gest myszy krawędź kółko środkowy przycisk głośność"
+    },
+    {
+        "id":  "edge-bottom-down",
+        "category":  "SettingsCommands",
+        "name":  "Dolna krawędź · Przewiń w dół",
+        "description":  "Aby wykonać akcję, przy zewnętrznej krawędzi ekranu obróć kółko myszy lub kliknij środkowym przyciskiem.",
+        "keywords":  "gest myszy krawędź kółko środkowy przycisk głośność"
+    },
+    {
+        "id":  "edge-bottom-middle",
+        "category":  "SettingsCommands",
+        "name":  "Dolna krawędź · Kliknięcie środkowym przyciskiem",
+        "description":  "Aby wykonać akcję, przy zewnętrznej krawędzi ekranu obróć kółko myszy lub kliknij środkowym przyciskiem.",
+        "keywords":  "gest myszy krawędź kółko środkowy przycisk głośność"
+    },
+    {
+        "id":  "edge-left-up",
+        "category":  "SettingsCommands",
+        "name":  "Lewa krawędź · Przewiń w górę",
+        "description":  "Aby wykonać akcję, przy zewnętrznej krawędzi ekranu obróć kółko myszy lub kliknij środkowym przyciskiem.",
+        "keywords":  "gest myszy krawędź kółko środkowy przycisk głośność"
+    },
+    {
+        "id":  "edge-left-down",
+        "category":  "SettingsCommands",
+        "name":  "Lewa krawędź · Przewiń w dół",
+        "description":  "Aby wykonać akcję, przy zewnętrznej krawędzi ekranu obróć kółko myszy lub kliknij środkowym przyciskiem.",
+        "keywords":  "gest myszy krawędź kółko środkowy przycisk głośność"
+    },
+    {
+        "id":  "edge-left-middle",
+        "category":  "SettingsCommands",
+        "name":  "Lewa krawędź · Kliknięcie środkowym przyciskiem",
+        "description":  "Aby wykonać akcję, przy zewnętrznej krawędzi ekranu obróć kółko myszy lub kliknij środkowym przyciskiem.",
+        "keywords":  "gest myszy krawędź kółko środkowy przycisk głośność"
+    },
+    {
+        "id":  "edge-right-up",
+        "category":  "SettingsCommands",
+        "name":  "Prawa krawędź · Przewiń w górę",
+        "description":  "Aby wykonać akcję, przy zewnętrznej krawędzi ekranu obróć kółko myszy lub kliknij środkowym przyciskiem.",
+        "keywords":  "gest myszy krawędź kółko środkowy przycisk głośność"
+    },
+    {
+        "id":  "edge-right-down",
+        "category":  "SettingsCommands",
+        "name":  "Prawa krawędź · Przewiń w dół",
+        "description":  "Aby wykonać akcję, przy zewnętrznej krawędzi ekranu obróć kółko myszy lub kliknij środkowym przyciskiem.",
+        "keywords":  "gest myszy krawędź kółko środkowy przycisk głośność"
+    },
+    {
+        "id":  "edge-right-middle",
+        "category":  "SettingsCommands",
+        "name":  "Prawa krawędź · Kliknięcie środkowym przyciskiem",
+        "description":  "Aby wykonać akcję, przy zewnętrznej krawędzi ekranu obróć kółko myszy lub kliknij środkowym przyciskiem.",
+        "keywords":  "gest myszy krawędź kółko środkowy przycisk głośność"
+    },
+    {
+        "id":  "corner-top-left",
+        "category":  "SettingsCommands",
+        "name":  "Lewy górny róg",
+        "description":  "Zatrzymaj wskaźnik w zewnętrznym rogu ekranu, aby wykonać akcję.",
+        "keywords":  "gest myszy aktywny róg wyzwalanie"
+    },
+    {
+        "id":  "corner-top-right",
+        "category":  "SettingsCommands",
+        "name":  "Prawy górny róg",
+        "description":  "Zatrzymaj wskaźnik w zewnętrznym rogu ekranu, aby wykonać akcję.",
+        "keywords":  "gest myszy aktywny róg wyzwalanie"
+    },
+    {
+        "id":  "corner-bottom-left",
+        "category":  "SettingsCommands",
+        "name":  "Lewy dolny róg",
+        "description":  "Zatrzymaj wskaźnik w zewnętrznym rogu ekranu, aby wykonać akcję.",
+        "keywords":  "gest myszy aktywny róg wyzwalanie"
+    },
+    {
+        "id":  "corner-bottom-right",
+        "category":  "SettingsCommands",
+        "name":  "Prawy dolny róg",
+        "description":  "Zatrzymaj wskaźnik w zewnętrznym rogu ekranu, aby wykonać akcję.",
+        "keywords":  "gest myszy aktywny róg wyzwalanie"
+    },
+    {
+        "id":  "open-system-screenshot",
+        "category":  "AppCommands",
+        "name":  "Zrób zrzut ekranu",
+        "description":  "Otwiera narzędzie Wycinanie systemu Windows (ms-screenclip:).",
+        "keywords":  "zrzut ekranu wycinanie OCR screenclip"
     },
     {
         "id":  "refresh-windows",
         "category":  "AppCommands",
         "name":  "Wyszukaj okna ponownie",
-        "description":  "Dodaje do grup wcześniej pominięte okna.",
+        "description":  "Wyszukuje otwarte okna pominięte przez WindowTabs i grupuje te, które spełniają warunki.",
         "keywords":  "skanuj odśwież przeładuj"
     },
     {
         "id":  "exit",
         "category":  "AppCommands",
         "name":  "Zakończ WindowTabs",
-        "description":  "Każde okno odzyskuje własną ramkę.",
+        "description":  "Zamyka WindowTabs i ponownie wyświetla każde okno osobno.",
         "keywords":  "zakończ zamknij wyjdź"
     }
 ]

@@ -1,14 +1,19 @@
+---
+description: Find settings and edit groups without opening each window’s menu.
+---
+
 # Use the command palette
 
-Find settings and edit groups without opening each window’s menu.
+Select a window in the group you want to change. By default, `Ctrl + Alt + P` opens the **Command palette**.
 
-1. Focus a window in the group you want to change. Open **Command palette** and type part of a setting or command name.
-2. Select the result. Turn the setting on or off, or choose an option from the list.
-3. To give an action its own shortcut, select it in the results and press `Alt + Enter`.
+1. Type part of a command or setting name.
+2. Select a result and press `Enter`. This runs the command, toggles the setting or opens a list of options.
 
-Default shortcut: `Ctrl + Alt + P`. See the current binding or change it in **Settings → Shortcuts**.
+To assign a shortcut, highlight a result. If `Alt + Enter` appears at the bottom of the palette, press it and then press the key combination you want.
 
-<ProductDemo kind="palette" label="Change the tab position and icon display, then open the group editor." />
+You can check or change the shortcut for the palette under **Settings → Shortcuts**.
+
+<ProductDemo kind="palette" label="Move the tab bar, show icons only, then open the group editor." />
 
 [Command reference](./commands.md)
 

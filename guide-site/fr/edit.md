@@ -1,10 +1,16 @@
+---
+description: Déplacez les fenêtres d’un groupe à l’autre, puis enregistrez vos modifications.
+---
+
 # Modifier les groupes
 
-1. Dans la [palette de commandes](./palette.md), choisissez **Modifier les groupes…**. Chaque ligne correspond à un groupe. Les fenêtres isolées figurent en dessous.
-2. Faites glisser un onglet sur la barre d’une autre ligne ou sur **Nouveau groupe**. Pour fusionner deux groupes entiers, faites glisser une zone vide de la première ligne sur la seconde.
-3. Cliquez sur **Enregistrer** pour appliquer la nouvelle disposition au bureau.
+1. Dans la [palette de commandes](./palette.md), choisissez **Modifier les groupes…**. Chaque ligne correspond à un groupe. Les autres fenêtres figurent en dessous, dans la zone **Hors groupe**.
+2. Faites glisser un onglet sur la barre d’une autre ligne ou sur **Nouveau groupe**. Pour fusionner deux groupes, faites glisser une ligne sur l’autre en partant d’une zone vide.
+3. Vérifiez la disposition et cliquez sur **Enregistrer** pour l’appliquer aux fenêtres du bureau.
 
 <GuideScreenshot kind="edit" caption="Interface en anglais. Chaque ligne est un groupe. Chaque onglet de la ligne représente une fenêtre." />
+
+Même si les onglets sont désactivés pour une application, vous pouvez ajouter temporairement une de ses fenêtres à un groupe. Les règles de l’application restent inchangées. La fenêtre ne rejoindra pas le groupe au redémarrage de WindowTabs.
 
 <GuideDiagram kind="edit" caption="Déposez l’onglet sélectionné dans l’espace indiqué sur l’autre barre." />
 
@@ -12,13 +18,13 @@
 
 ## Séparer ou fermer des fenêtres
 
-Faites glisser un onglet hors du groupe pour séparer sa fenêtre. Pour séparer tout le groupe en laissant ses fenêtres ouvertes, faites un clic droit dans la partie vide de sa ligne et choisissez **Dissocier**.
-
-Pour fermer une fenêtre à l’enregistrement, déposez son onglet dans la zone de fermeture. Avant de cliquer sur **Enregistrer**, vous pouvez encore faire un clic droit dessus et choisir **Laisser ouverte**.
+- Pour séparer une seule fenêtre, faites un clic droit sur son onglet et choisissez **Nouveau groupe**. S’il s’agit d’un onglet temporaire, choisissez **Dissocier** pour remettre la fenêtre dans la zone **Hors groupe**.
+- Pour séparer toutes les fenêtres du groupe, faites un clic droit dans une zone vide de sa ligne et choisissez **Dissocier**. Les fenêtres restent ouvertes.
+- Pour fermer une fenêtre à l’enregistrement, déposez son onglet dans la zone **Fermer à l’enregistrement**. Si vous changez d’avis avant d’enregistrer, faites un clic droit sur l’onglet dans cette zone et choisissez **Laisser ouverte**.
 
 ## Pour aller plus loin {#next}
 
 <div class="guide-next">
-<a href="./rules.html"><strong>Regrouper plusieurs applications par règle</strong><span>Réunissez les applications utilisées pour une même tâche.</span></a>
+<a href="./rules.html"><strong>Regrouper les fenêtres de plusieurs applications avec une règle</strong><span>Regroupez automatiquement les fenêtres de plusieurs applications.</span></a>
 <a href="./workspace.html"><strong>Enregistrer et restaurer un espace de travail</strong><span>Retrouvez vos groupes et leur position sur le bureau.</span></a>
 </div>

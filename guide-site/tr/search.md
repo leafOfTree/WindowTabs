@@ -1,18 +1,22 @@
+---
+description: Açık bir pencereyi başlığına veya uygulama adına göre bulun.
+---
+
 # Pencere veya sekme bulun
 
-**Pencereler arasında geçiş yap** komutuyla açık bir pencereyi, başka bir grupta sekme olarak dursa bile öne getirebilirsiniz.
+**Pencereler arasında geçiş yap** komutuyla açık bir pencereyi başka bir grupta sekme olarak yer alsa bile öne getirebilirsiniz.
 
 ## Açık bir pencereyi bulun {#find}
 
-1. **Pencereler arasında geçiş yap** komutunu çalıştırın. Varsayılan kısayol `Ctrl + Alt + T` şeklindedir. Güncel atamayı **Ayarlar → Klavye kısayolları** bölümünde görebilirsiniz.
+1. Arama kutusunu açmak için `Ctrl + Alt + T` tuşlarına basın. Kısayolu değiştirdiyseniz geçerli tuş birleşimini **Ayarlar → Klavye kısayolları** bölümünde görebilirsiniz.
 2. Başlığın bir kısmını veya uygulamanın adını yazın. Örneğin Not Defteri’nde açık olan `Notlar.txt` dosyasını bulmak için `Notlar` yazın.
-3. Sonucu ok tuşlarıyla seçin ve pencereyi göstermek için `Enter` tuşuna basın. İptal etmek için `Esc` tuşunu kullanın.
+3. `↑` veya `↓` tuşuyla `Notlar.txt` dosyasını seçin ve pencereye geçmek için `Enter` tuşuna basın. İptal etmek için `Esc` tuşuna basın.
 
-<GuideDiagram kind="find-window" query="Notlar" caption="Notlar yazın, dosyayı seçin ve penceresine geçmek için Enter tuşuna basın." />
+<GuideDiagram kind="find-window" query="Notlar" caption="Notlar yazın, Notlar.txt dosyasını seçin ve ilgili pencereye geçmek için Enter tuşuna basın." />
 
 ## Aramayı genişletin {#scope}
 
-Arama alanının altındaki metin hangi pencerelerde arama yapıldığını gösterir. Yalnızca etkin grupta arama yapılıyorsa ve başka pencereler de açıksa `Tab` tuşuna basarak tüm pencerelerde arayabilirsiniz.
+Arama kutusunun altındaki kapsama bakın. **Bu grup** seçiliyse ve **Tüm pencereler** seçeneği de varsa `Tab` tuşuna basın. Böylece aynı metni yeniden yazmadan grubun dışında da arama yapabilirsiniz.
 
 <GuideDiagram kind="search-scope" caption="Grup içinde A ve B bulunur. Arama tüm pencerelere genişletildiğinde C ve D de görünür." />
 

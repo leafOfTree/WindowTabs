@@ -1,24 +1,28 @@
-# Znajdź okno lub kartę
+---
+description: Znajdź otwarte okno po tytule lub nazwie aplikacji.
+---
 
-Polecenie **Przełączaj okna** pozwala wyświetlić otwarte okno, nawet jeśli znajduje się ono na karcie w innej grupie.
+# Wyszukiwanie okien i kart
+
+Polecenie **Przełączaj okna** przenosi otwarte okno na pierwszy plan, nawet jeśli jest ono kartą w innej grupie.
 
 ## Znajdź otwarte okno {#find}
 
-1. Uruchom **Przełączaj okna**. Domyślny skrót to `Ctrl + Alt + T`. Swój skrót sprawdzisz w **Ustawienia → Skróty klawiaturowe**.
+1. Naciśnij `Ctrl + Alt + T`, aby otworzyć pole wyszukiwania. Po zmianie skrótu bieżącą kombinację klawiszy sprawdzisz w sekcji **Ustawienia → Skróty klawiaturowe**.
 2. Wpisz fragment tytułu lub nazwę aplikacji. Aby znaleźć otwarty w Notatniku plik `Notatki.txt`, wpisz na przykład `Notatki`.
-3. Wybierz wynik strzałkami i naciśnij `Enter`, aby wyświetlić okno. Naciśnij `Esc`, aby anulować.
+3. Klawiszami `↑` lub `↓` wybierz `Notatki.txt` i naciśnij `Enter`, aby przejść do okna. Aby anulować wyszukiwanie, naciśnij `Esc`.
 
-<GuideDiagram kind="find-window" query="Notatki" caption="Wpisz Notatki, wybierz plik i naciśnij Enter, aby przejść do jego okna." />
+<GuideDiagram kind="find-window" query="Notatki" caption="Wpisz Notatki, wybierz Notatki.txt i naciśnij Enter, aby przejść do okna." />
 
 ## Poszerz zakres wyszukiwania {#scope}
 
-Pod polem wyszukiwania widać bieżący zakres. Jeśli obejmuje tylko aktywną grupę, a dostępne są inne okna, naciśnij `Tab`, aby szukać we wszystkich.
+Sprawdź zakres wyszukiwania pod polem tekstowym. Jeśli wybrana jest opcja **Ta grupa** i widzisz też opcję **Wszystkie okna**, naciśnij `Tab`, aby uwzględnić okna spoza grupy. Nie musisz ponownie wpisywać tekstu.
 
-<GuideDiagram kind="search-scope" caption="Wyszukiwanie w grupie znajduje A i B. Po rozszerzeniu zakresu pojawiają się również C i D." />
+<GuideDiagram kind="search-scope" caption="W bieżącej grupie znajdziesz okna A i B. Po rozszerzeniu zakresu pojawią się też okna C i D." />
 
 ## Następne kroki {#next}
 
 <div class="guide-next">
-<a href="./palette.html"><strong>Korzystaj z palety poleceń</strong><span>Znajduj ustawienia i uruchamiaj polecenia.</span></a>
+<a href="./palette.html"><strong>Paleta poleceń</strong><span>Znajdź ustawienie lub uruchom polecenie.</span></a>
 <a href="./shortcuts.html"><strong>Skróty klawiaturowe</strong><span>Sprawdź skróty lub wybierz własne kombinacje klawiszy.</span></a>
 </div>

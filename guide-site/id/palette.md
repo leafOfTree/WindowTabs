@@ -1,18 +1,25 @@
-# Gunakan palet perintah
+---
+description: Cari pengaturan atau jalankan perintah.
+---
 
-1. Aktifkan jendela dalam grup yang ingin Anda ubah. Buka **Palet perintah** dan ketik sebagian nama perintah atau pengaturan.
-2. Pilih hasil untuk mengaktifkan atau menonaktifkan pengaturan, atau untuk memilih nilai dari daftar.
-3. Untuk menetapkan pintasan bagi suatu tindakan, pilih tindakan itu di hasil pencarian dan tekan `Alt + Enter`.
+# Menggunakan palet perintah
 
-Pintasan awal palet adalah `Ctrl + Alt + P`. Lihat atau ubah pintasan Anda di **Pengaturan → Pintasan papan ketik**.
+Pilih salah satu jendela di grup yang ingin Anda ubah. Secara default, tekan `Ctrl + Alt + P` untuk membuka **Palet perintah**.
 
-<ProductDemo kind="palette" label="Ubah posisi tab, tampilkan ikon saja, lalu buka editor grup." />
+1. Ketik sebagian nama perintah atau pengaturan.
+2. Pilih salah satu hasil, lalu tekan `Enter` untuk menjalankan perintah, mengaktifkan atau menonaktifkan pengaturan, atau membuka daftar pilihan.
+
+Untuk menetapkan pintasan, sorot hasil yang diinginkan. Jika `Alt + Enter` muncul di bagian bawah palet, tekan kedua tombol itu, lalu tekan kombinasi tombol yang ingin Anda gunakan.
+
+Anda bisa melihat atau mengubah pintasan untuk membuka palet di **Pengaturan → Pintasan papan ketik**.
+
+<ProductDemo kind="palette" label="Ubah posisi bilah tab, tampilkan ikon saja, lalu buka editor grup." />
 
 [Daftar perintah](./commands.md)
 
 ## Langkah berikutnya {#next}
 
 <div class="guide-next">
-<a href="./edit.html"><strong>Edit grup</strong><span>Pindahkan jendela antargrup dan simpan susunannya.</span></a>
+<a href="./edit.html"><strong>Mengedit grup</strong><span>Pindahkan jendela antargrup dan simpan susunannya.</span></a>
 <a href="./shortcuts.html"><strong>Pintasan papan ketik</strong><span>Periksa pintasan atau pilih kombinasi tombol sendiri.</span></a>
 </div>

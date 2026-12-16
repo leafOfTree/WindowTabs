@@ -6,6 +6,7 @@
   --guide-body: #50545b;
   --guide-emphasis: #494d54;
 }
+body { min-width: 0; }
 .dark {
   --vp-c-brand-1: #78beef;
   --vp-c-brand-2: #58a9e2;
@@ -29,6 +30,14 @@
 .drag-demo video { display: block; width: 100%; height: auto; border-radius: 12px; }
 .drag-demo figcaption { margin-block-start: 8px; font-size: 14px; color: var(--vp-c-text-2); }
 [dir=rtl] .vp-doc code { direction: ltr; unicode-bidi: isolate; }
+[dir=rtl] .vp-doc .header-anchor { left: auto; right: 0; margin-left: 0; margin-right: -0.87em; }
+[dir=rtl] .VPNavBar .VPFlyout .menu { left: 0; right: auto; }
+[dir=rtl] .VPLocalNav .menu-icon { margin-right: 0; margin-left: 8px; }
+@media (min-width: 768px) {
+  [dir=rtl] .VPNavBar .VPNavBarSearch { padding-left: 0; padding-right: 24px; }
+  [dir=rtl] .DocSearch-Button .DocSearch-Search-Icon { margin-right: 0; margin-left: 8px; }
+  [dir=rtl] .DocSearch-Button .DocSearch-Button-Placeholder { padding-right: 0; padding-left: 16px; }
+}
 .guide-next {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));

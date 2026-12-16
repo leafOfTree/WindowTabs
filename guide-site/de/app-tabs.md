@@ -1,11 +1,15 @@
+---
+description: Wähle aus, welche Apps Tabs bekommen, und lege den Standard für neue Apps fest.
+---
+
 # Apps mit Tabs auswählen
 
-Öffne **Einstellungen → Anwendungsregeln**. Setze in der Zeile der App das Häkchen bei **Tabs**, um ihren Fenstern eine Tableiste zu geben. Entferne es, um sie auszublenden. Fehlt die App, öffne eines ihrer Fenster.
+Öffne **Einstellungen → Anwendungsregeln** und suche die App. Fehlt sie in der Liste, öffne ein Fenster der App und kehre zu den Einstellungen zurück. Setze das Häkchen bei **Tabs**, damit die Fenster eine Tableiste erhalten. Entfernst du das Häkchen, wird auch die automatische Gruppierung für diese App ausgeschaltet.
 
-Gilt eine Regel für alle Fenster einer App, ist ihre Zeile in der Liste oben ausgegraut. [App-übergreifende Gruppen](./rules.md)
+Gilt eine Regel für alle Fenster der App, sind beide Kontrollkästchen deaktiviert. Ändere die Regel unter [**App-übergreifende Gruppen**](./rules.md).
 
-Sollen die neuen Fenster der App auch zusammenbleiben, aktiviere zusätzlich [**Automatische Gruppierung**](./auto-group.md).
+Aktiviere [**Automatische Gruppierung**](./auto-group.md), um neue Fenster der App in einer Gruppe zu sammeln. Dadurch werden auch die Tabs aktiviert.
 
 ## Neue Apps
 
-Deaktiviere **Tabs für neue Apps verwenden**, wenn du jede App selbst auswählen möchtest. Das gilt, sobald WindowTabs eine App zum ersten Mal erkennt. Bereits bekannte Apps änderst du über das Häkchen in ihrer Zeile.
+Deaktiviere **Tabs für neue Apps verwenden**, wenn du für jede App selbst entscheiden möchtest. Diese Einstellung gilt nur, wenn WindowTabs eine App zum ersten Mal erkennt. Für Apps in der Liste verwendest du das jeweilige Kontrollkästchen.

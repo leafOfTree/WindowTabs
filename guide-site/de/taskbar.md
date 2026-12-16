@@ -1,10 +1,14 @@
+---
+description: Fasse Taskleistensymbole zusammen und wähle, ob Alt+Tab Gruppen oder einzelne Fenster anzeigt.
+---
+
 # Taskleiste und Alt+Tab
 
 ## Ein Symbol pro Gruppe
 
 Aktiviere unter **Einstellungen → Allgemein** die Option **Taskleistensymbole je Gruppe zusammenfassen**. Dadurch teilen sich die Fenster einer Gruppe eine Schaltfläche in der Taskleiste.
 
-Eine Gruppe mit eigener Einstellung behält diese bei. Klicke zum Ändern mit der rechten Maustaste auf einen ihrer Tabs und wähle **Symbole in der Taskleiste gruppieren**.
+Hast du für eine Gruppe eine eigene Einstellung gewählt, bleibt sie erhalten. Um nur diese Gruppe zu ändern, klicke mit der rechten Maustaste auf einen ihrer Tabs und wähle **Symbole in der Taskleiste gruppieren**.
 
 ## Zwischen Gruppen oder Fenstern wechseln
 

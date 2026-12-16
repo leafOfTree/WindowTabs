@@ -1,19 +1,26 @@
+---
+description: Set a rule so windows from different apps join the same group.
+---
+
 # Group windows from different apps by rule
 
-Set a rule so windows from different apps join the same group.
+1. Open **Settings → App rules → Groups across apps** and click **Add group**. Use the **+** button in the group’s row to add apps.
+2. Each app starts with **All windows** selected. Click the app’s name to limit the rule to certain windows. Changes take effect immediately and can move windows that are already open. Groups you created by hand stay intact.
 
-1. Open **Settings → App rules → Groups across apps**. Create a group and add the apps you want to collect.
-2. To match only some windows, click the app in its group and choose a condition: **Window title…**, **Command line…**, **Window class…**, **Tab title…**.
-3. Changing a rule also regroups windows of that app that are already open. Open a matching window and check its tab. If your rule matches a title, open a window with a title that doesn’t match. It should stay outside the group.
+<GuideScreenshot kind="cross" caption="Clicking notepad.exe opens the list of conditions. All windows is currently selected for Notepad." />
 
-<GuideScreenshot kind="cross" caption="Choose Add group, then use + in the group row to add apps. Click an app in the row to choose which of its windows to include." />
+For example, to group project windows, choose **Window title…**, select **Contains** and enter `Atlas`. Set the condition for each app you want to filter. Enter one value per line. Matching ignores case, and a match on any line is enough.
 
 <GuideDiagram kind="rule" caption="A title condition for Atlas collects both Atlas windows. Notes stays outside the group." />
+
+**Tab title…** uses the title on the tab, including a name you assigned. **Window class…** is useful if the window title changes often. **Command line…** checks only the launch arguments and skips the path to the program.
+
+WindowTabs uses the first matching condition for the app. If none matches, it tries **All windows**, then [automatic grouping](./auto-group.md).
 
 ## A window joined the wrong group {#troubleshooting}
 
 - Windows from the same app keep joining? Right-click a tab and check **Auto-group windows**.
-- Windows from different apps keep joining? In **Settings → App rules**, check the cross-app rules and the remembered manual groups below them.
+- For windows from different apps, check the rules under **Groups across apps** and the list under **Groups created manually**. Use **Ungroup** to forget a manual group and separate its windows without closing them.
 - After changing a rule, open another window to test it. To separate a window now, drag its tab out.
 
 ## What’s next {#next}

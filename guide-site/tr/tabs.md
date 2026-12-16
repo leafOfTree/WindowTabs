@@ -1,8 +1,14 @@
-# Sekmeler arasında geçiş, sıralama ve sabitleme
+---
+description: Sekmeleri sıralayın ve sık kullandıklarınızı sabitleyin.
+---
+
+# Sekmeler arasında geçiş yapın, sekmeleri sıralayın ve sabitleyin
 
 Pencereyi öne getirmek için sekmesine tıklayın. Sekmeler arasında gezinmek için çubuğun üzerinde fare tekerleğini de kullanabilirsiniz.
 
-Varsayılan olarak çubuğun üzerine geldiğinizde **+** görünür. Etkin uygulamanın yeni bir penceresini açmak için tıklayın. Zaten açık bir pencere eklemek için sağ tıklayın. Sekmeleri tekerleğe basarak kapatmak isterseniz **Ayarlar → Klavye kısayolları** bölümünde **Orta fare düğmesiyle sekmeyi kapat** seçeneğini etkinleştirin.
+Varsayılan olarak işaretçiyi sekme çubuğunun üzerine getirdiğinizde `+` düğmesi görünür. Etkin uygulamada yeni bir pencere açmak için bu düğmeye tıklayın. Zaten açık olan bir pencereyi eklemek için düğmeye sağ tıklayın.
+
+Bir pencereyi kapatmak için sekmesine farenin orta düğmesiyle tıklayın. **Ayarlar → Klavye kısayolları** bölümünde **Orta fare düğmesiyle sekmeyi kapat** seçeneğini açıp kapatabilirsiniz.
 
 ## Sırayı değiştirin {#reorder}
 
@@ -18,11 +24,11 @@ Sekmeye sağ tıklayıp **Sekmeyi sabitle** komutunu seçin. Sekme grubun başı
 
 ## Başlıkları aynı olan pencereleri ayırt edin {#rename}
 
-Sekmeyi seçin ve [komut paletinden](./palette.md) **Sekmeyi yeniden adlandır** komutunu çalıştırın. Örneğin iki Dosya Gezgini penceresini “Proje” ve “Kaynak” olarak adlandırabilirsiniz. Pencere başlığına dönmek için **Sekme adını sıfırla** komutunu kullanın.
+İki Dosya Gezgini sekmesinin başlığı aynıysa her birini sırayla seçin ve [komut paletinden](./palette.md) **Sekmeyi yeniden adlandır** komutunu çalıştırın. Birine “Proje”, diğerine “Kaynak” adını verin. Pencere başlığını yeniden göstermek için **Sekme adını sıfırla** komutunu kullanın.
 
 <GuideDiagram kind="rename" :tab-names="['Klasör', 'Proje', 'Kaynak']" caption="Verdiğiniz adlar, sekmeye geçmeden önce doğru pencereyi tanımanızı sağlar." />
 
-Renk seçmek için **Sekme rengi…** komutunu kullanın. Grup için saklamak istiyorsanız **Bu grup için sekme rengini hatırla** seçeneğini kullanın.
+Etkin sekmenin rengini değiştirmek için komut paletinden **Sekme rengi…** komutunu çalıştırın. Grubu elle veya birden çok uygulamayı kapsayan bir kuralla oluşturduysanız rengi seçtikten sonra **Bu grup için sekme rengini hatırla** seçeneğini de kullanabilirsiniz.
 
 ## Sonraki adımlar {#next}
 

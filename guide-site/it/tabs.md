@@ -1,8 +1,14 @@
+---
+description: Riordina le schede e fissa quelle che usi più spesso.
+---
+
 # Cambia, riordina e fissa le schede
 
 Fai clic su una scheda per portare in primo piano la sua finestra. Puoi anche scorrere le schede con la rotellina del mouse sulla barra.
 
-Per impostazione predefinita, quando passi il puntatore sulla barra compare **+**. Un clic apre una nuova finestra dell’app attiva. Un clic con il tasto destro permette di aggiungere una finestra già aperta. Per chiudere una scheda con la rotellina, attiva **Chiudi la scheda con il pulsante centrale del mouse** in **Impostazioni → Scorciatoie da tastiera**.
+Per impostazione predefinita, il pulsante `+` compare quando passi il puntatore sulla barra. Un clic apre una nuova finestra dell’app attiva. Un clic con il tasto destro permette di aggiungere una finestra già aperta.
+
+Per chiudere una finestra, fai clic sulla sua scheda con il pulsante centrale del mouse. Puoi attivare o disattivare **Chiudi la scheda con il pulsante centrale del mouse** in **Impostazioni → Scorciatoie da tastiera**.
 
 ## Cambia l’ordine {#reorder}
 
@@ -18,11 +24,11 @@ Fai clic con il tasto destro sulla scheda e scegli **Fissa scheda**. La scheda s
 
 ## Distingui finestre con lo stesso titolo {#rename}
 
-Seleziona la scheda e scegli **Rinomina scheda** nella [tavolozza dei comandi](./palette.md). Per esempio, puoi chiamare due finestre di Esplora file “Progetto” e “Riferimento”. Per tornare al titolo della finestra, usa **Ripristina il nome della scheda**.
+Se due schede di Esplora file hanno lo stesso titolo, selezionale una alla volta e scegli **Rinomina scheda** nella [tavolozza dei comandi](./palette.md). Chiama una scheda “Progetto” e l’altra “Riferimento”. Per visualizzare di nuovo il titolo della finestra, usa **Ripristina il nome della scheda**.
 
-<GuideDiagram kind="rename" :tab-names="['Cartella', 'Progetto', 'Riferimento']" caption="Con un nome personalizzato puoi riconoscere la finestra prima di aprirla." />
+<GuideDiagram kind="rename" :tab-names="['Cartella', 'Progetto', 'Riferimento']" caption="Con i nomi personalizzati puoi riconoscere la finestra giusta prima di cambiare scheda." />
 
-Per assegnare un colore usa **Colore della scheda…**. Per conservarlo per il gruppo scegli **Memorizza il colore della scheda per questo gruppo**.
+Per cambiare il colore della scheda attiva, scegli **Colore della scheda…** nella tavolozza. Se hai creato il gruppo a mano o con una regola per più app, dopo aver scelto il colore puoi anche selezionare **Memorizza il colore della scheda per questo gruppo**.
 
 ## Passaggi successivi {#next}
 

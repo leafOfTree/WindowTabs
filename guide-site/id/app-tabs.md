@@ -1,10 +1,14 @@
-# Pilih aplikasi yang menggunakan tab
+---
+description: Pilih aplikasi yang menampilkan tab dan atur perilaku default untuk aplikasi baru.
+---
 
-Buka **Pengaturan → Aturan aplikasi**. Pada baris aplikasi, centang **Tab** untuk menampilkan bilah tab pada jendelanya. Hapus centang untuk menyembunyikannya. Jika aplikasi belum ada di daftar, buka salah satu jendelanya.
+# Memilih aplikasi yang menggunakan tab
 
-Jika aturan mencakup semua jendela aplikasi, barisnya di daftar atas hanya dapat dibaca. [Grup lintas aplikasi](./rules.md)
+Buka **Pengaturan → Aturan aplikasi** dan cari aplikasinya. Jika aplikasi belum terdaftar, buka salah satu jendelanya lalu kembali ke pengaturan. Centang **Tab** untuk menampilkan bilah tab di jendela aplikasi tersebut. Menghapus centang juga menonaktifkan pengelompokan otomatis untuk aplikasi itu.
 
-Agar jendela baru aplikasi itu juga masuk ke grup yang sama, centang [**Pengelompokan otomatis**](./auto-group.md).
+Jika aturan berlaku untuk semua jendela aplikasi, kedua kotak centang tidak dapat diubah. Edit aturannya di [**Grup lintas aplikasi**](./rules.md).
+
+Centang [**Pengelompokan otomatis**](./auto-group.md) agar jendela baru aplikasi itu masuk ke grup yang sama. Opsi ini juga mengaktifkan tab.
 
 ## Aplikasi baru
 

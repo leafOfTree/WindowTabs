@@ -1,25 +1,32 @@
+---
+description: Elenca i comandi, eseguili tramite ID o ripristina un’area di lavoro da PowerShell.
+---
+
 # Esegui comandi da PowerShell
 
-Apri PowerShell nella cartella di `WindowTabs.exe`. Per elencare i comandi disponibili e i relativi ID, esegui:
+Apri PowerShell nella cartella che contiene `WindowTabs.exe`. Il comando seguente elenca i comandi disponibili e i relativi ID.
 
 ```powershell
 .\WindowTabs.exe --commands
 ```
 
-Con WindowTabs in esecuzione, puoi usare un ID per avviare un’azione. Questo esempio passa alla scheda successiva:
+Specifica dopo `--command` l’ID del comando da eseguire. Questo esempio passa alla scheda successiva del gruppo attivo.
 
 ```powershell
 .\WindowTabs.exe --command next-tab
 ```
 
-Il comando agisce sulla finestra in primo piano. Se lo esegui dal terminale, quella finestra è il terminale stesso. Per usarlo mentre è attiva un’altra finestra, richiamalo con un collegamento o un programma per le scorciatoie da tastiera.
+I comandi che controllano le finestre agiscono sulla finestra in primo piano. Se esegui l’esempio dal terminale, il comando si applica al terminale stesso. Per cambiare scheda in un’altra finestra, tienila in primo piano ed esegui il comando tramite un collegamento o un gestore di scorciatoie da tastiera.
 
-## Ripristina un’area o avvia più app insieme
+## Ripristina un’area di lavoro o avvia più app insieme
 
-Sostituisci `Project A` con il nome di un’area salvata. Il secondo esempio avvia entrambi i programmi e riunisce le loro finestre. Entrambe le opzioni avviano anche WindowTabs se necessario.
+Usa `--workspaces` per elencare i nomi delle aree di lavoro salvate. Nel primo esempio sostituisci `Project A` con il nome dell’area da ripristinare. Il secondo esempio avvia Blocco note ed Esplora file e raggruppa le loro finestre. Esegui l’esempio che ti serve. Entrambi avviano anche WindowTabs se necessario.
 
 ```powershell
 .\WindowTabs.exe --workspace "Project A"
+```
+
+```powershell
 .\WindowTabs.exe --group notepad.exe explorer.exe
 ```
 

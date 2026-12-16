@@ -1,10 +1,14 @@
+---
+description: Sekmelerin hangi uygulamalarda görüneceğini seçin ve yeni uygulamalar için varsayılan davranışı belirleyin.
+---
+
 # Sekme kullanacak uygulamaları seçin
 
-**Ayarlar → Uygulama kuralları** bölümünü açın. Uygulamanın satırındaki **Sekmeler** kutusunu işaretleyerek pencerelerinde sekme çubuğunu gösterin. Gizlemek için işareti kaldırın. Uygulama listede yoksa bir penceresini açın.
+**Ayarlar → Uygulama kuralları** bölümünü açın ve uygulamayı bulun. Listede yoksa uygulamanın bir penceresini açıp ayarlara dönün. Sekme çubuğunu göstermek için **Sekmeler** kutusunu işaretleyin. İşareti kaldırırsanız o uygulama için otomatik gruplandırma da kapanır.
 
-Bir kural uygulamanın tüm pencerelerini kapsıyorsa yukarıdaki listede o uygulamanın satırı devre dışı kalır. [Uygulamalar arası gruplar](./rules.md)
+Bir kural uygulamanın tüm pencerelerini kapsıyorsa iki onay kutusu da devre dışı kalır. Kuralı [**Uygulamalar arası gruplar**](./rules.md) bölümünde düzenleyin.
 
-Yeni pencerelerin de aynı grupta açılması için [**Otomatik gruplandırma**](./auto-group.md) kutusunu işaretleyin.
+Yeni pencerelerin aynı gruba eklenmesi için [**Otomatik gruplandırma**](./auto-group.md) kutusunu işaretleyin. Bu işlem sekmeleri de etkinleştirir.
 
 ## Yeni uygulamalar
 

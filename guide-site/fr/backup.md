@@ -1,9 +1,18 @@
-# Sauvegarder les paramètres
+---
+description: Exportez vos paramètres dans un fichier JSON, importez une sauvegarde ou rétablissez les valeurs par défaut.
+---
+
+# Sauvegarder et restaurer les paramètres
 
 Avant de réinstaller WindowTabs ou de changer de PC, ouvrez **Paramètres → Assistance**. Sous **Sauvegarde et restauration**, choisissez **Exporter…** et conservez le fichier JSON.
 
-Pour récupérer vos réglages, choisissez **Importer…** au même endroit et sélectionnez ce fichier. WindowTabs remplace les réglages actuels et redémarre. Le message indique où retrouver la copie des réglages précédents.
+Pour restaurer vos paramètres, choisissez **Importer…** au même endroit et ouvrez le fichier enregistré. WindowTabs sauvegarde vos paramètres actuels, indique l’emplacement de la copie et redémarre avec les paramètres importés.
 
-## Repartir des réglages d’origine
+## Rétablir les valeurs par défaut
 
-Choisissez **Rétablir les valeurs par défaut**. Vos règles et vos espaces de travail sont conservés, sauf si vous demandez leur suppression lors de la confirmation. Pour retrouver une disposition de fenêtres, consultez [Restaurer un espace de travail](./workspace.md).
+Choisissez **Réinitialiser…**. Les deux cases sont décochées par défaut. Laissez-les décochées pour conserver les données ci-dessous. Après confirmation, WindowTabs sauvegarde les paramètres actuels et redémarre avec les valeurs par défaut.
+
+- Si vous cochez **Règles des applications**, vous supprimez aussi les gestes de la souris et les commandes personnalisées.
+- Si vous cochez **Espaces de travail + Modèles de groupe**, vous supprimez aussi la dernière session enregistrée.
+
+Pour retrouver la disposition de vos fenêtres, consultez [Enregistrer et restaurer un espace de travail](./workspace.md).

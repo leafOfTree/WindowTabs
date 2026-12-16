@@ -1,3 +1,7 @@
+---
+description: Busca comandos de WindowTabs, consulta su función y copia sus identificadores.
+---
+
 <script setup>
 import CommandReference from "../.vitepress/theme/CommandReference.vue"
 import rows from "../.vitepress/commands/es.json"
@@ -6,7 +10,7 @@ const labels = ["Buscar comandos", "No se encontraron comandos.", "Copiar ID del
 
 # Consulta de comandos
 
-Busca por nombre, palabra clave o identificador. Haz clic en un identificador para copiarlo. Para ver qué comandos incluye tu versión, ejecuta lo siguiente.
+Busca por nombre, palabra clave o ID de comando. Haz clic en un ID para copiarlo. Ejecuta el siguiente comando en PowerShell para ver qué comandos admite tu versión.
 
 ```powershell
 .\WindowTabs.exe --commands

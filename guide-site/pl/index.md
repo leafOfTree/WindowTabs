@@ -23,11 +23,11 @@ Kliknij kartę, aby wyświetlić jej okno. Jeśli chcesz oddzielić je od grupy,
 
 ## Dodaj już otwarte okno {#add-window}
 
-Najedź na pasek grupy i kliknij **+** prawym przyciskiem myszy. Wyszukaj okno po tytule lub nazwie aplikacji i wybierz je z listy.
+Najedź na pasek kart grupy i kliknij **+** prawym przyciskiem myszy. Wyszukaj okna po tytule lub nazwie aplikacji. Zaznacz co najmniej jedno okno i kliknij **Dodaj zaznaczone okna**.
 
 ## Następne kroki {#next}
 
 <div class="guide-next">
-<a href="./appearance.html"><strong>Dostosuj pasek kart</strong><span>Wybierz położenie paska i wygląd kart.</span></a>
-<a href="./edit.html"><strong>Edytuj grupy</strong><span>Przenoś okna między grupami i zapisz nowy układ.</span></a>
+<a href="./appearance.html"><strong>Dostosowywanie paska kart</strong><span>Umieść pasek kart przy dowolnej z czterech krawędzi okna. Wybierz styl paska i ustal, kiedy ma się ukrywać.</span></a>
+<a href="./edit.html"><strong>Edytowanie grup</strong><span>Przenieś okna między grupami i zapisz nowy układ.</span></a>
 </div>

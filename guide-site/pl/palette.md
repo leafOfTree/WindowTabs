@@ -1,18 +1,25 @@
-# Korzystaj z palety poleceń
+---
+description: Znajdź ustawienie lub uruchom polecenie.
+---
 
-1. Uaktywnij okno grupy, którą chcesz zmienić. Wybierz **Paleta poleceń** i wpisz fragment nazwy polecenia lub ustawienia.
-2. Wybierz wynik, aby włączyć lub wyłączyć ustawienie albo wybrać wartość z listy.
-3. Aby przypisać skrót do czynności, zaznacz ją na liście i naciśnij `Alt + Enter`.
+# Paleta poleceń
 
-Domyślny skrót palety to `Ctrl + Alt + P`. Swój skrót sprawdzisz lub zmienisz w **Ustawienia → Skróty klawiaturowe**.
+Wybierz okno z grupy, którą chcesz zmienić. Domyślnie paletę poleceń otworzysz skrótem `Ctrl + Alt + P`.
 
-<ProductDemo kind="palette" label="Zmiana położenia kart, włączenie samych ikon i otwarcie edytora grup." />
+1. Wpisz fragment nazwy polecenia lub ustawienia.
+2. Zaznacz wynik i naciśnij `Enter`. W zależności od wybranej pozycji wykonasz polecenie, włączysz lub wyłączysz ustawienie albo otworzysz listę opcji.
+
+Aby przypisać skrót, zaznacz odpowiedni wynik. Jeśli na dole palety pojawi się podpowiedź `Alt + Enter`, naciśnij te klawisze, a następnie wybraną kombinację klawiszy.
+
+Skrót otwierający paletę możesz sprawdzić lub zmienić w sekcji **Ustawienia → Skróty klawiaturowe**.
+
+<ProductDemo kind="palette" label="Zmiana położenia paska kart, wyświetlenie samych ikon i otwarcie edytora grup." />
 
 [Lista poleceń](./commands.md)
 
 ## Następne kroki {#next}
 
 <div class="guide-next">
-<a href="./edit.html"><strong>Edytuj grupy</strong><span>Przenoś okna między grupami i zapisz nowy układ.</span></a>
+<a href="./edit.html"><strong>Edytowanie grup</strong><span>Przenieś okna między grupami i zapisz nowy układ.</span></a>
 <a href="./shortcuts.html"><strong>Skróty klawiaturowe</strong><span>Sprawdź skróty lub wybierz własne kombinacje klawiszy.</span></a>
 </div>

@@ -1,3 +1,7 @@
+---
+description: Risolvi i problemi relativi alle schede, al trascinamento, alla barra delle applicazioni, ai gesti e alle scorciatoie.
+---
+
 # Domande frequenti
 
 ## Perché una finestra non ha la barra delle schede?
@@ -6,7 +10,7 @@ Porta il puntatore sul bordo abituale per verificare se la barra [è nascosta](.
 
 ## Perché non succede nulla quando rilascio il mouse?
 
-Per raggruppare due finestre, trascina **la scheda di WindowTabs sopra la finestra** sulla barra delle schede dell’altra finestra. Per [dividere la vista](./split.md#drag), mantieni la scheda appena all’interno del bordo e rilasciala quando l’anteprima si è estesa. Se stai trascinando un file, verifica i permessi: Windows impedisce di trascinare file da un’app con permessi normali a una avviata come amministratore.
+Per raggruppare due finestre, trascina una **scheda di WindowTabs** sulla barra delle schede dell’altra finestra. Per [dividere la vista](./split.md#drag), trascina la scheda appena all’interno del bordo dell’altra finestra. Tienila ferma finché l’anteprima si espande, poi rilascia il pulsante. Se non riesci a rilasciare un file, verifica i permessi delle due app. Windows può impedire il trascinamento da un’app con permessi normali a una avviata come amministratore.
 
 ## Perché un gruppo ha più pulsanti sulla barra delle applicazioni? {#taskbar-buttons}
 
@@ -14,7 +18,7 @@ Verifica che il [raggruppamento delle icone](./taskbar.md) sia attivo. Se lo è,
 
 ## Come uso i gesti solo in Esplora file? {#explorer-gestures}
 
-Nelle [impostazioni dei gesti](./gestures.md), disattiva **Ovunque**. Aggiungi i tuoi gesti a Esplora file (`explorer.exe`) e lascia attiva solo questa app. Se invece ti serve trascinare con il tasto destro solo in Photoshop, lascia attivo **Ovunque** e disattiva la voce di Photoshop. [Segnalazione GitHub n. 125](https://github.com/leafOfTree/WindowTabs/issues/125)
+Lascia attiva l’opzione **Usa i gesti**. Nelle [impostazioni dei gesti](./gestures.md), disattiva **Ovunque**. Aggiungi i tuoi gesti a Esplora file (`explorer.exe`) e lascia attiva solo questa app. Se invece ti serve trascinare con il tasto destro solo in Photoshop, lascia attivo **Ovunque** e disattiva la voce di Photoshop. [Segnalazione GitHub n. 125](https://github.com/leafOfTree/WindowTabs/issues/125)
 
 ## Come mantengo le scorciatoie Ctrl+numero per la mia app? {#number-shortcuts}
 
@@ -22,8 +26,8 @@ Attiva la finestra dell’app e apri la [tavolozza dei comandi](./palette.md). D
 
 ## Altri dubbi
 
-[Una scorciatoia non risponde](./shortcuts.md#troubleshooting) · [Mancano finestre dopo il ripristino](./workspace.md)
+[Una scorciatoia non risponde](./shortcuts.md#troubleshooting) · [Mancano finestre dopo il ripristino](./workspace.md#missing)
 
 ## Come segnalo un problema?
 
-Apri **Impostazioni → Assistenza**. In **Rapporto di risoluzione dei problemi** scegli **Copia il rapporto come JSON**. Allegalo a una [segnalazione su GitHub](https://github.com/leafOfTree/WindowTabs/issues) e descrivi i passaggi seguiti, il risultato atteso e quello ottenuto.
+Apri **Impostazioni → Assistenza**, espandi **Rapporto di diagnostica** e scegli **Copia il rapporto come JSON**. Incolla il rapporto in un editor di testo e controllane il contenuto prima di condividerlo. Nella [segnalazione su GitHub](https://github.com/leafOfTree/WindowTabs/issues), includi le parti pertinenti del rapporto e descrivi i passaggi per riprodurre il problema, il risultato previsto e quello effettivo.

@@ -1,14 +1,18 @@
+---
+description: Sekme çubuğunu pencerenin dört kenarından birine yerleştirin. Görünümünü ve ne zaman otomatik olarak gizleneceğini ayarlayın.
+---
+
 # Sekme çubuğunu özelleştirin
 
-## Çubuğu taşıyın {#position}
+## Sekme konumu {#position}
 
-Bir sekmeye sağ tıklayın. **Sekme konumu** menüsünden **Sol** veya **Sağ** seçeneğini seçin. Yatay çubuğa dönmek için **Üst** seçeneğini kullanın.
+Bir WindowTabs sekmesine sağ tıklayıp **Sekme konumu** menüsünü açın. Sekmeleri yatay dizmek için **Üst** veya **Alt**, dikey dizmek için **Sol** veya **Sağ** seçeneğini kullanın. Varsayılan konumu **Ayarlar → Genel → Sekme konumu** bölümünde değiştirebilirsiniz.
 
-Bir sekmede sağ fare düğmesini basılı tutup sekmeyi pencerenin sol, sağ veya üst kenarının ortasına doğru da sürükleyebilirsiniz. Çubuk kenar değiştirince düğmeyi bırakın. Konumunu ince ayarlamak için kenar boyunca sürüklemeye devam edin.
+Sekmenin üzerinde farenin sağ düğmesini basılı tutup sekmeyi istediğiniz pencere kenarının ortasına doğru da sürükleyebilirsiniz. Çubuk o kenara geçtiğinde kenar boyunca kaydırarak konumunu ayarlayın ve düğmeyi bırakın.
 
-<GuideDiagram kind="position" caption="Aynı iki sekme pencerenin solunda, üstünde ve sağında." />
+<GuideDiagram kind="position" caption="Aynı iki sekmenin pencerenin dört kenarındaki görünümü." />
 
-## Yalnızca simgeleri gösterin {#icons}
+## Yalnızca simgeleri göster {#icons}
 
 Sekmenin menüsünde **Yalnızca simgeleri göster** seçeneğini işaretleyin. Başlıkları yeniden görmek için işareti kaldırın.
 
@@ -16,11 +20,13 @@ Sekmenin menüsünde **Yalnızca simgeleri göster** seçeneğini işaretleyin. 
 
 ## Stil, renk ve otomatik gizleme {#style}
 
-**Ayarlar → Görünüm** bölümünde bir sekme stili seçin. Tek bir sekmenin rengini değiştirmek için sağ tıklayıp **Sekme rengi** menüsünü açın. Rengi uygulama veya grup için kaydedebilirsiniz.
+**Ayarlar → Görünüm** bölümünde bir sekme stili seçin.
+
+Sekmeye sağ tıklayıp **Sekme rengi** menüsünden bir renk seçin. Aynı rengi tekrar kullanmak için **Bu uygulama için sekme rengini hatırla** seçeneğini işaretleyin. **Bu grup için sekme rengini hatırla** seçeneğini elle oluşturduğunuz gruplarda veya farklı uygulamaların pencerelerini birleştiren bir kuralla oluşturulan gruplarda kullanabilirsiniz.
 
 <GuideDiagram kind="colors" caption="Seçilen stile göre renk sekmenin tamamını doldurur veya bir şerit olarak görünür." />
 
-Çubuğun ne zaman gizleneceğini **Ayarlar → Genel → Sekmeleri otomatik gizle** bölümünde belirleyin.
+Çubuğun ne zaman gizleneceğini **Ayarlar → Genel → Sekmeleri otomatik gizle** bölümünde belirleyin. Varsayılan seçenek **Pencere ekranı kapladığında** olarak ayarlanmıştır. Grupta tek bir pencere varsa **Tek pencerede gizleme biçimi** ayarını da kontrol edin.
 
 Bu ayarı yalnızca bir grup için değiştirmek isterseniz o gruptaki bir WindowTabs sekmesine sağ tıklayıp **Sekmeleri otomatik gizle** seçeneğini seçin.
 
@@ -28,11 +34,13 @@ Bu ayarı yalnızca bir grup için değiştirmek isterseniz o gruptaki bir Windo
 
 ## Sekme çubuğu görünmüyor mu? {#troubleshooting}
 
-İmleci çubuğun bulunduğu kenara getirin. Çubuk belirirse **Genel** bölümündeki otomatik gizleme ayarını kontrol edin. Belirmezse bildirim alanından **Ayarlar → Uygulama kuralları** bölümünü açıp uygulama için sekmelerin etkin olduğunu doğrulayın. Normal bir pencereyle deneyin. İletişim kutularına sekme eklenmez.
+1. İmleci çubuğun bulunduğu kenara getirin. Çubuk belirirse **Genel** bölümündeki otomatik gizleme ayarını kontrol edin.
+2. Belirmezse bildirim alanından **Ayarlar → Uygulama kuralları** bölümünü açıp uygulama için sekmelerin etkin olduğunu doğrulayın.
+3. Normal bir pencereyle deneyin. İletişim kutularına sekme eklenmez.
 
 ## Sonraki adımlar {#next}
 
 <div class="guide-next">
-<a href="./tabs.html"><strong>Sekmeler arasında geçiş, sıralama ve sabitleme</strong><span>Sekmeleri sıralayın ve sık kullandıklarınızı sabitleyin.</span></a>
+<a href="./tabs.html"><strong>Sekmeler arasında geçiş yapın, sekmeleri sıralayın ve sabitleyin</strong><span>Sekmeleri sıralayın ve sık kullandıklarınızı sabitleyin.</span></a>
 <a href="./palette.html"><strong>Komut paletini kullanın</strong><span>Ayarları bulun ve komutları çalıştırın.</span></a>
 </div>

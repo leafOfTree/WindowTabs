@@ -13,9 +13,9 @@ description: 把记事本和文件资源管理器放进同一组，点击标签�
 
 ## 2. 拖动标签，将窗口分组 {#group}
 
-按住**记事本窗口上方的 WindowTabs 标签**，拖到文件资源管理器上方的 WindowTabs 标签栏后松开。现在两个窗口共用一条标签栏。
+按住**记事本窗口上方的 WindowTabs 标签**，把它拖到文件资源管理器窗口上方的 WindowTabs 标签栏，松开鼠标。现在两个窗口共用一条标签栏。
 
-<ProductDemo kind="drag" label="演示中，记事本先加入标签组，再从组中拖出。" />
+<ProductDemo kind="drag" label="把记事本窗口拖入标签组，再将它拖出分组。" />
 
 ## 3. 切换标签或移出窗口 {#switch}
 
@@ -23,11 +23,11 @@ description: 把记事本和文件资源管理器放进同一组，点击标签�
 
 ## 添加已经打开的窗口 {#add-window}
 
-把鼠标移到组的标签栏上，右键点击 **+**。输入窗口标题或应用名称，选中要添加的窗口，它就会加入当前组。
+把鼠标移到分组的标签栏上，右键点击 **+**。按窗口标题或应用名称搜索，选中一个或多个窗口，再点击**添加所选窗口**。
 
 ## 下一步 {#next}
 
 <div class="guide-next">
-<a href="./appearance.html"><strong>调整标签栏外观</strong><span>把标签栏放在窗口顶部或侧边，也可以调整标签样式和隐藏方式。</span></a>
-<a href="./edit.html"><strong>编辑分组</strong><span>在同一个窗口里整理多个组。点击「保存」后，更改才会生效。</span></a>
+<a href="./appearance.html"><strong>调整标签栏外观</strong><span>把标签栏移到窗口上方、下方或左右两侧，调整样式和自动隐藏方式。</span></a>
+<a href="./edit.html"><strong>编辑分组</strong><span>在一个窗口中整理多个分组。点击“保存”后，更改才会生效。</span></a>
 </div>

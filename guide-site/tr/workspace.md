@@ -1,6 +1,10 @@
+---
+description: Kaydettiğiniz pencere gruplarını ve konumlarını geri yükleyin.
+---
+
 # Çalışma alanını kaydedin ve geri yükleyin
 
-Çalışma alanı, her gruptaki pencereleri, sayılarını ve grupların masaüstündeki konumlarını hatırlar.
+Çalışma alanı pencere gruplarını, pencerelerin konumlarını ve bölünmüş görünümleri kaydeder. Varsayılan olarak gruba dahil olmayan pencereler de kaydedilir. Yalnızca grupları kaydetmek için komut paletinde **Gruplanmamış pencereleri dahil et** seçeneğini kapatın.
 
 1. Pencereleri yerleştirin ve [komut paletinden](./palette.md) **Çalışma alanını kaydet** komutunu çalıştırın. WindowTabs düzeni kaydeder ve ona bir ad verir.
 2. Son kaydettiğiniz veya geri yüklediğiniz düzene dönmek için **Çalışma alanını geri yükle** komutunu kullanın.
@@ -8,17 +12,21 @@
 
 <GuideDiagram kind="workspace" caption="A ve B birlikte solda, C sağda kaydedilmiştir. Pencereleri ayırıp taşısanız bile geri yükleme onları önceki gruplarına ve konumlarına döndürür." />
 
-Eksik pencerelerin adlarını geri yükleme mesajında görebilirsiniz. Bu pencereleri açıp çalışma alanını yeniden yükleyin. **Ayarlar → Çalışma alanları** bölümünden geri yüklediğinizde sonuç ekranı eksik uygulamaları başlatmayı da önerebilir.
+## Bazı pencereler geri yüklenmezse {#missing}
+
+**Ayarlar → Çalışma alanları** bölümünde çalışma alanının tamamını veya içindeki tek bir grubu seçip **Seçileni geri yükle** düğmesine tıklayın. WindowTabs bir pencereyi bulamazsa varsayılan olarak ilgili uygulamayı başlatmayı dener ve pencereyi yeniden arar. Elle geri yüklerken bu adımı atlamak için **Eksik uygulamaları otomatik başlat** seçeneğini kapatın. Raporda hâlâ bulunamayan pencereler varsa bu pencereleri kendiniz açıp yeniden deneyin.
 
 ## Oturum açınca kaldığınız yerden devam edin {#sign-in}
 
-**Ayarlar → Genel** bölümünde **Windows ile başlat** seçeneğini açın ve **Oturum açıldıktan sonra son oturumu geri yükle** ayarını yapın. Açık pencereleri yerleştirmek için **Yalnızca pencereler** seçeneğini kullanın. Eksik uygulamaların da başlatılmasının denenmesi için **Pencereler ve çalışmayan uygulamalar** seçeneğini seçin.
+Son oturumu geri yükleme özelliği varsayılan olarak kapalıdır. **Ayarlar → Genel** bölümünde **Windows ile başlat** seçeneğini açın. **Oturum açıldıktan sonra son oturumu geri yükle** ayarı için **Yalnızca açık pencereler** veya **Kapalı uygulamaları da başlat** seçeneğini belirleyin. Oturum yalnızca gruplandırılmış pencereleri içerir ve çalışma alanlarından ayrı kaydedilir.
 
 ## Birden fazla çalışma alanını yönetin {#manage}
 
-Örneğin yazı yazmak ve araştırma yapmak için ayrı düzenleriniz varsa **Çalışma alanını geri yükle…** komutuyla ada göre seçim yapın. Bir düzeni silmek için **Çalışma alanını sil…** komutunu çalıştırıp adını seçin.
+**Ayarlar → Çalışma alanları** bölümünde çalışma alanının adına çift tıklayın veya işaretçiyi adın üzerine getirip düzenleme düğmesine tıklayın. *Araştırma* gibi kolayca tanıyacağınız bir ad verin. Çalışma alanını silmek için komut paletinde **Çalışma alanını sil…** komutunu çalıştırın. Seçim yapmadan önce adı kontrol edin. Çalışma alanı seçtiğiniz anda silinir, pencereler ise açık kalır.
 
-Bir çalışma alanını yeniden adlandırmak için **Ayarlar → Çalışma alanları** bölümünü açın. Ada çift tıklayın veya üzerine gelip düzenleme düğmesine tıklayın. Geri yükleme listesindeki ad da güncellenir.
+## Grup şablonları {#templates}
+
+Aynı uygulamaları ve klasörleri sekme sırasına göre yeniden açmak için **Ayarlar → Çalışma alanları** bölümünde **Grubu şablon olarak kaydet…** düğmesine tıklayıp bir grup seçin. Bir sonraki sefer şablonu seçip **Yeni grup aç** düğmesine tıklayın. Kaydedilmemiş değişiklikler ve uygulama oturumları şablona dahil edilmez.
 
 ## Sonraki adımlar {#next}
 

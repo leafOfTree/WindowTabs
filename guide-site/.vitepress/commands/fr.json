@@ -14,11 +14,81 @@
         "keywords":  "raccourci touche de raccourci hotkey"
     },
     {
+        "id":  "switch-to-tab-1",
+        "category":  "TabCommands",
+        "name":  "Passer à l’onglet 1",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-2",
+        "category":  "TabCommands",
+        "name":  "Passer à l’onglet 2",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-3",
+        "category":  "TabCommands",
+        "name":  "Passer à l’onglet 3",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-4",
+        "category":  "TabCommands",
+        "name":  "Passer à l’onglet 4",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-5",
+        "category":  "TabCommands",
+        "name":  "Passer à l’onglet 5",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-6",
+        "category":  "TabCommands",
+        "name":  "Passer à l’onglet 6",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-7",
+        "category":  "TabCommands",
+        "name":  "Passer à l’onglet 7",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-8",
+        "category":  "TabCommands",
+        "name":  "Passer à l’onglet 8",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
+        "id":  "switch-to-tab-9",
+        "category":  "TabCommands",
+        "name":  "Passer à l’onglet 9",
+        "description":  "",
+        "keywords":  ""
+    },
+    {
         "id":  "last-used-tab",
         "category":  "TabCommands",
         "name":  "Revenir au dernier onglet utilisé",
         "description":  "Revient à l’onglet actif précédent ; appuyez de nouveau pour revenir à celui-ci.",
         "keywords":  "raccourci récent retour basculer alterner"
+    },
+    {
+        "id":  "switch-group-windows",
+        "category":  "TabCommands",
+        "name":  "Changer de fenêtre dans ce groupe",
+        "description":  "Choisissez une fenêtre de ce groupe d’onglets.",
+        "keywords":  ""
     },
     {
         "id":  "search-tabs",
@@ -38,15 +108,15 @@
         "id":  "command-palette",
         "category":  "TabCommands",
         "name":  "Palette de commandes",
-        "description":  "Exécute n’importe quelle commande ou paramètre par son nom.",
+        "description":  "Recherchez des commandes et des paramètres par nom. Sélectionnez une commande pour l’exécuter ou un paramètre pour le modifier.",
         "keywords":  "actions rechercher partout"
     },
     {
         "id":  "new-tab",
         "category":  "TabCommands",
         "name":  "Nouvel onglet",
-        "description":  "Relance l’application de l’onglet actif.",
-        "keywords":  "nouvelle fenêtre"
+        "description":  "Ouvre une autre fenêtre de l’application de l’onglet actif.",
+        "keywords":  "nouvelle fenêtre lancer"
     },
     {
         "id":  "close-tab",
@@ -59,28 +129,28 @@
         "id":  "rename-tab",
         "category":  "TabCommands",
         "name":  "Renommer l’onglet",
-        "description":  "Modifie le nom de l’onglet. Laissez-le vide pour reprendre le titre de la fenêtre.",
+        "description":  "Modifie le nom de l’onglet actif. Laissez le champ vide pour réutiliser le titre de la fenêtre.",
         "keywords":  "onglet"
     },
     {
         "id":  "reset-tab-name",
         "category":  "TabCommands",
         "name":  "Rétablir le nom de l’onglet",
-        "description":  "L’onglet affiche de nouveau le titre de la fenêtre.",
+        "description":  "Supprime le nom personnalisé pour que l’onglet affiche à nouveau le titre de la fenêtre.",
         "keywords":  "onglet"
     },
     {
         "id":  "pin-tab",
         "category":  "TabCommands",
         "name":  "Épingler l’onglet",
-        "description":  "Les onglets épinglés restent en tête et affichent une épingle à la place du bouton de fermeture. Ils restent ouverts lors d’une fermeture groupée.",
+        "description":  "Épingle ou désépingle l’onglet actif. Les onglets épinglés restent en tête du groupe et affichent une épingle à la place du bouton de fermeture. Ils restent ouverts lorsque vous fermez plusieurs onglets à la fois.",
         "keywords":  "épingler désépingler conserver"
     },
     {
         "id":  "tab-color",
         "category":  "TabCommands",
         "name":  "Couleur de l’onglet…",
-        "description":  "Choisissez une couleur dans la palette pour l’onglet actif ou laissez-le sans couleur.",
+        "description":  "Choisissez une couleur pour l’onglet actif ou retirez celle qui lui a été attribuée.",
         "keywords":  "couleur"
     },
     {
@@ -101,7 +171,7 @@
         "id":  "restore-tab-icon",
         "category":  "TabCommands",
         "name":  "Rétablir l’icône de l’onglet",
-        "description":  "Personnalisez l’image de cet onglet. L’icône d’origine reste visible en bas à droite.",
+        "description":  "Supprime l’icône personnalisée de l’onglet et rétablit l’icône d’origine de la fenêtre.",
         "keywords":  "onglet"
     },
     {
@@ -115,21 +185,21 @@
         "id":  "remember-tab-color",
         "category":  "TabCommands",
         "name":  "Mémoriser la couleur de l’onglet pour cette application",
-        "description":  "Les nouvelles fenêtres de cette application utiliseront la couleur de l’onglet actif. Exécutez à nouveau la commande pour oublier cette couleur.",
+        "description":  "Utilise la couleur de l’onglet actif comme couleur par défaut pour cette application. Relancez la commande pour supprimer la couleur enregistrée.",
         "keywords":  "couleur couleurs"
     },
     {
         "id":  "remember-group-color",
         "category":  "TabCommands",
         "name":  "Mémoriser la couleur de l’onglet pour ce groupe",
-        "description":  "Applique la couleur de l’onglet actif à tout le groupe. Cette commande fonctionne pour les groupes de plusieurs applications et ceux créés par glisser-déposer. Exécutez-la à nouveau pour oublier cette couleur.",
+        "description":  "Utilise la couleur de l’onglet actif comme couleur par défaut du groupe. Cela s’applique aux groupes de plusieurs applications et à ceux créés manuellement. Relancez la commande pour supprimer la couleur du groupe.",
         "keywords":  "couleur couleurs"
     },
     {
         "id":  "clear-tab-color",
         "category":  "TabCommands",
         "name":  "Effacer la couleur de l’onglet",
-        "description":  "Supprime la couleur de l’onglet actif et celle enregistrée pour son application.",
+        "description":  "Supprime la couleur de l’onglet actif ainsi que les couleurs enregistrées pour son application et son groupe.",
         "keywords":  "couleur couleurs"
     },
     {
@@ -164,7 +234,7 @@
         "id":  "add-existing-window",
         "category":  "GroupCommands",
         "name":  "Ajouter une fenêtre existante",
-        "description":  "Choisissez une fenêtre ouverte à ajouter au groupe actuel.",
+        "description":  "Choisissez une ou plusieurs fenêtres ouvertes à ajouter au groupe actuel.",
         "keywords":  "fusionner joindre fenêtre"
     },
     {
@@ -185,7 +255,7 @@
         "id":  "close-tabs-after",
         "category":  "TabCommands",
         "name":  "Fermer les onglets à droite",
-        "description":  "Ferme les fenêtres qui suivent l’onglet actif, sauf celles épinglées. Dans une barre latérale, ce sont celles du dessous.",
+        "description":  "Ferme les fenêtres à droite de l’onglet actif, ou en dessous si la barre est verticale. Les onglets épinglés restent ouverts.",
         "keywords":  "onglet droite dessous après"
     },
     {
@@ -206,14 +276,14 @@
         "id":  "detach-tab",
         "category":  "TabCommands",
         "name":  "Déplacer l’onglet vers un nouveau groupe",
-        "description":  "Place l’onglet dans son propre groupe, comme si on le faisait glisser sur le bureau.",
+        "description":  "Déplace l’onglet actif dans un groupe à part.",
         "keywords":  "détacher séparer dissocier"
     },
     {
         "id":  "ungroup-tabs",
         "category":  "GroupCommands",
         "name":  "Dissocier les fenêtres de ce groupe",
-        "description":  "Place chaque autre onglet dans son propre groupe, comme si on le faisait glisser sur le bureau. L’onglet actif reste en place.",
+        "description":  "Dissocie les fenêtres du groupe. La fenêtre active reste en place.",
         "keywords":  "dégrouper séparer détacher scinder"
     },
     {
@@ -227,36 +297,78 @@
         "id":  "edit-groups",
         "category":  "GroupCommands",
         "name":  "Modifier les groupes…",
-        "description":  "Affiche le groupe actif pour réorganiser ses onglets et volets ; les modifications s’appliquent à l’enregistrement.",
+        "description":  "Déplacez des onglets d’un groupe à l’autre ou fusionnez des groupes entiers. Enregistrez vos modifications pour les appliquer.",
         "keywords":  "éditeur de groupes disposition réorganiser organiser"
     },
     {
         "id":  "move-tab-to-group",
         "category":  "TabCommands",
         "name":  "Déplacer l’onglet vers un groupe…",
-        "description":  "Affiche les autres groupes sous le nom de leur premier onglet.",
+        "description":  "Choisissez le groupe de destination de l’onglet actif. Recherchez-le par son nom ou par le titre de l’un de ses onglets.",
         "keywords":  "joindre fusionner"
     },
     {
         "id":  "group-icons-only",
         "category":  "GroupCommands",
         "name":  "Afficher uniquement les icônes (ce groupe)",
-        "description":  "Exécutez à nouveau la commande pour afficher les titres des onglets.",
+        "description":  "Masque les titres des onglets de ce groupe. Relancez la commande pour les réafficher.",
         "keywords":  "titres compact"
     },
     {
         "id":  "group-tab-position",
         "category":  "GroupCommands",
         "name":  "Position des onglets (ce groupe)…",
-        "description":  "S’applique uniquement à ce groupe. L’option des paramètres concerne les nouveaux groupes.",
-        "keywords":  "déplacer haut gauche droite côté"
+        "description":  "Cette modification ne s’applique qu’à ce groupe. Pour modifier la valeur par défaut des nouveaux groupes, ouvrez les paramètres.",
+        "keywords":  "déplacer haut bas gauche droite côté"
     },
     {
         "id":  "group-always-on-top",
         "category":  "GroupCommands",
         "name":  "Garder la fenêtre ou le groupe au premier plan",
-        "description":  "Garde la fenêtre ou le groupe au premier plan. Répétez l’action pour annuler.",
+        "description":  "Garde la fenêtre ou le groupe au premier plan. Relancez la commande pour annuler cet effet.",
         "keywords":  "toujours au premier plan"
+    },
+    {
+        "id":  "minimize-window",
+        "category":  "GroupCommands",
+        "name":  "Réduire la fenêtre",
+        "description":  "Réduit la fenêtre active.",
+        "keywords":  "fenêtre masquer réduire"
+    },
+    {
+        "id":  "maximize-window",
+        "category":  "GroupCommands",
+        "name":  "Agrandir ou restaurer la fenêtre",
+        "description":  "Agrandit la fenêtre active ou rétablit sa taille si elle est déjà agrandie.",
+        "keywords":  "fenêtre agrandir restaurer zoom"
+    },
+    {
+        "id":  "snap-window-left",
+        "category":  "GroupCommands",
+        "name":  "Ancrer la fenêtre dans la moitié gauche de l’écran",
+        "description":  "Place la fenêtre active dans la moitié gauche de son écran.",
+        "keywords":  "fenêtre ancrer gauche moitié mosaïque"
+    },
+    {
+        "id":  "snap-window-right",
+        "category":  "GroupCommands",
+        "name":  "Ancrer la fenêtre dans la moitié droite de l’écran",
+        "description":  "Place la fenêtre active dans la moitié droite de son écran.",
+        "keywords":  "fenêtre ancrer droite moitié mosaïque"
+    },
+    {
+        "id":  "move-window-next-monitor",
+        "category":  "GroupCommands",
+        "name":  "Déplacer la fenêtre vers l’écran suivant",
+        "description":  "Déplace la fenêtre active vers l’écran suivant.",
+        "keywords":  "fenêtre moniteur écran déplacer suivant"
+    },
+    {
+        "id":  "close-window",
+        "category":  "GroupCommands",
+        "name":  "Fermer la fenêtre",
+        "description":  "Ferme la fenêtre active, avec ou sans onglets.",
+        "keywords":  "fenêtre fermer quitter"
     },
     {
         "id":  "group-keep-window-sizes",
@@ -269,42 +381,42 @@
         "id":  "group-inactive-off-screen",
         "category":  "GroupCommands",
         "name":  "Garder les fenêtres inactives hors de l’écran",
-        "description":  "Déplace les fenêtres inactives hors écran pour les masquer derrière une fenêtre transparente.",
+        "description":  "Utile pour les fenêtres transparentes.",
         "keywords":  "Comportement des fenêtres"
     },
     {
         "id":  "group-tab-alignment",
         "category":  "GroupCommands",
         "name":  "Alignement des onglets (ce groupe)…",
-        "description":  "S’applique uniquement à ce groupe. L’option des paramètres concerne les nouveaux groupes.",
+        "description":  "Cette modification ne s’applique qu’à ce groupe. Pour modifier la valeur par défaut des nouveaux groupes, ouvrez les paramètres.",
         "keywords":  "déplacer alignement centrer"
     },
     {
         "id":  "group-auto-hide",
         "category":  "GroupCommands",
         "name":  "Masquer automatiquement les onglets (ce groupe)…",
-        "description":  "S’applique uniquement à ce groupe. L’option des paramètres concerne les nouveaux groupes.",
+        "description":  "Cette modification ne s’applique qu’à ce groupe. Pour modifier la valeur par défaut des nouveaux groupes, ouvrez les paramètres.",
         "keywords":  "réduire masquer"
     },
     {
         "id":  "combine-group-taskbar-icons",
         "category":  "GroupCommands",
         "name":  "Regrouper les icônes dans la barre des tâches (ce groupe)",
-        "description":  "S’applique uniquement à ce groupe. L’option des paramètres concerne les nouveaux groupes.",
+        "description":  "Cette modification ne s’applique qu’à ce groupe. Pour modifier la valeur par défaut des nouveaux groupes, ouvrez les paramètres.",
         "keywords":  "fusionner barre des tâches"
     },
     {
         "id":  "change-group-icon",
         "category":  "GroupCommands",
         "name":  "Changer l’icône de la barre des tâches…",
-        "description":  "Pour les groupes dont les icônes sont combinées dans la barre des tâches.",
+        "description":  "Disponible lorsque le groupe partage une seule icône dans la barre des tâches.",
         "keywords":  "image icône"
     },
     {
         "id":  "restore-group-icon",
         "category":  "GroupCommands",
         "name":  "Rétablir l’icône de la barre des tâches",
-        "description":  "Pour les groupes dont les icônes sont combinées dans la barre des tâches.",
+        "description":  "Disponible lorsque le groupe partage une seule icône dans la barre des tâches.",
         "keywords":  "icône par défaut"
     },
     {
@@ -318,34 +430,34 @@
         "id":  "auto-group-app",
         "category":  "GroupCommands",
         "name":  "Grouper automatiquement les fenêtres de cette application",
-        "description":  "Active ou désactive cette option pour l’application de la fenêtre au premier plan.",
+        "description":  "Regroupe automatiquement les fenêtres ouvertes par l’application active.",
         "keywords":  "application regroupement grouper"
     },
     {
         "id":  "number-shortcut-for-app",
         "category":  "GroupCommands",
         "name":  "Changer d’onglet par numéro dans cette application",
-        "description":  "Active ou désactive cette option pour l’application de la fenêtre au premier plan.",
+        "description":  "Utilisez les raccourcis numériques pour sélectionner un onglet selon sa position dans cette application.",
         "keywords":  "chiffre numéro application"
     },
     {
         "id":  "tab-shortcuts-for-app",
         "category":  "GroupCommands",
         "name":  "Utiliser les raccourcis clavier des onglets dans cette application",
-        "description":  "Si cette option est désactivée, l’application reçoit les raccourcis tels que Ctrl+Tab.",
+        "description":  "Désactivez cette option pour laisser l’application gérer les raccourcis des onglets, y compris ceux qui utilisent les chiffres. Les raccourcis globaux de WindowTabs restent actifs.",
         "keywords":  "exclure liste noire application touches"
     },
     {
         "id":  "mouse-gestures-for-app",
         "category":  "GroupCommands",
-        "name":  "Utiliser les gestes de la souris dans cette application",
-        "description":  "Désactivez cette option pour laisser l’application gérer le clic droit et désactiver les gestes globaux dans cette application.",
+        "name":  "Utiliser les gestes dans cette application",
+        "description":  "Si vous désactivez cette option, aucun geste ne fonctionnera dans cette application, pas même les gestes globaux. L’application gérera elle-même les clics et les glissements avec le bouton droit de la souris.",
         "keywords":  "gestes souris exclure clic droit"
     },
     {
         "id":  "split-next",
         "category":  "SplitCommands",
-        "name":  "Partager la vue avec l’onglet suivant",
+        "name":  "Afficher côte à côte avec l’onglet suivant",
         "description":  "Affiche l’onglet actif et le suivant côte à côte.",
         "keywords":  "vue fractionnée volet"
     },
@@ -353,7 +465,7 @@
         "id":  "split-pick-right",
         "category":  "SplitCommands",
         "name":  "Ajouter une fenêtre à droite…",
-        "description":  "Affiche les fenêtres que vous pouvez placer à côté de l’onglet actif.",
+        "description":  "Choisissez une fenêtre ouverte à placer à droite de la fenêtre active.",
         "keywords":  "vue fractionnée volet"
     },
     {
@@ -416,14 +528,14 @@
         "id":  "split-swap",
         "category":  "SplitCommands",
         "name":  "Permuter les volets",
-        "description":  "Permute les deux côtés de la séparation qui contient le volet actif.",
+        "description":  "Intervertit le volet actif et ce qui se trouve de l’autre côté du séparateur.",
         "keywords":  "vue fractionnée volet"
     },
     {
         "id":  "split-equalize",
         "category":  "SplitCommands",
         "name":  "Égaliser la taille des volets",
-        "description":  "Donne la même taille aux deux côtés de la séparation qui contient le volet actif.",
+        "description":  "Répartit l’espace à parts égales de chaque côté du séparateur actif.",
         "keywords":  "vue fractionnée volet"
     },
     {
@@ -444,14 +556,35 @@
         "id":  "split-end",
         "category":  "SplitCommands",
         "name":  "Quitter la vue fractionnée",
-        "description":  "Chaque fenêtre redevient un onglet.",
+        "description":  "Revient aux onglets pour afficher une seule fenêtre à la fois.",
         "keywords":  "vue fractionnée volet"
+    },
+    {
+        "id":  "save-group-template",
+        "category":  "GroupCommands",
+        "name":  "Enregistrer le groupe actif comme modèle",
+        "description":  "Enregistre les applications et dossiers du groupe dans l’ordre des onglets. Les modifications non enregistrées et les sessions des applications ne sont pas incluses.",
+        "keywords":  "Modèles de groupe"
+    },
+    {
+        "id":  "new-group-from-template",
+        "category":  "AppCommands",
+        "name":  "Ouvrir un nouveau groupe à partir d’un modèle",
+        "description":  "Enregistre les applications et dossiers du groupe dans l’ordre des onglets. Les modifications non enregistrées et les sessions des applications ne sont pas incluses.",
+        "keywords":  "Modèles de groupe"
+    },
+    {
+        "id":  "manage-group-templates",
+        "category":  "AppCommands",
+        "name":  "Gérer les modèles de groupe",
+        "description":  "Enregistre les applications et dossiers du groupe dans l’ordre des onglets. Les modifications non enregistrées et les sessions des applications ne sont pas incluses.",
+        "keywords":  "Modèles de groupe"
     },
     {
         "id":  "save-workspace",
         "category":  "WorkspaceCommands",
         "name":  "Enregistrer l’espace de travail",
-        "description":  "Enregistre les groupes et la position des fenêtres dans un nouvel espace de travail.",
+        "description":  "Enregistre les fenêtres actuelles, leurs groupes et leurs positions dans un nouvel espace de travail.",
         "keywords":  "espace de travail disposition"
     },
     {
@@ -465,21 +598,21 @@
         "id":  "restore-workspace-named",
         "category":  "WorkspaceCommands",
         "name":  "Restaurer l’espace de travail…",
-        "description":  "Affiche les espaces de travail enregistrés.",
+        "description":  "Choisissez un espace de travail enregistré pour restaurer ses fenêtres et leur disposition.",
         "keywords":  "disposition agencement layout"
     },
     {
         "id":  "delete-workspace",
         "category":  "WorkspaceCommands",
         "name":  "Supprimer un espace de travail…",
-        "description":  "Affiche les espaces de travail enregistrés pour choisir celui à supprimer.",
+        "description":  "L’espace de travail enregistré est supprimé dès que vous le sélectionnez. Les fenêtres ouvertes le restent.",
         "keywords":  "supprimer retirer disposition layout"
     },
     {
         "id":  "swap-tab-colors",
         "category":  "SettingsCommands",
         "name":  "Permuter les couleurs des onglets actifs et inactifs",
-        "description":  "Permute les couleurs des onglets actifs et inactifs.",
+        "description":  "Permute les couleurs de fond des onglets actifs et inactifs.",
         "keywords":  "couleur couleurs"
     },
     {
@@ -497,17 +630,136 @@
         "keywords":  "préférences options"
     },
     {
+        "id":  "edge-top-up",
+        "category":  "SettingsCommands",
+        "name":  "Bord supérieur · Faire défiler vers le haut",
+        "description":  "Faites défiler la molette ou cliquez avec le bouton central sur un bord extérieur de l’écran pour lancer une action.",
+        "keywords":  "geste souris bord molette clic milieu volume"
+    },
+    {
+        "id":  "edge-top-down",
+        "category":  "SettingsCommands",
+        "name":  "Bord supérieur · Faire défiler vers le bas",
+        "description":  "Faites défiler la molette ou cliquez avec le bouton central sur un bord extérieur de l’écran pour lancer une action.",
+        "keywords":  "geste souris bord molette clic milieu volume"
+    },
+    {
+        "id":  "edge-top-middle",
+        "category":  "SettingsCommands",
+        "name":  "Bord supérieur · Clic du milieu",
+        "description":  "Faites défiler la molette ou cliquez avec le bouton central sur un bord extérieur de l’écran pour lancer une action.",
+        "keywords":  "geste souris bord molette clic milieu volume"
+    },
+    {
+        "id":  "edge-bottom-up",
+        "category":  "SettingsCommands",
+        "name":  "Bord inférieur · Faire défiler vers le haut",
+        "description":  "Faites défiler la molette ou cliquez avec le bouton central sur un bord extérieur de l’écran pour lancer une action.",
+        "keywords":  "geste souris bord molette clic milieu volume"
+    },
+    {
+        "id":  "edge-bottom-down",
+        "category":  "SettingsCommands",
+        "name":  "Bord inférieur · Faire défiler vers le bas",
+        "description":  "Faites défiler la molette ou cliquez avec le bouton central sur un bord extérieur de l’écran pour lancer une action.",
+        "keywords":  "geste souris bord molette clic milieu volume"
+    },
+    {
+        "id":  "edge-bottom-middle",
+        "category":  "SettingsCommands",
+        "name":  "Bord inférieur · Clic du milieu",
+        "description":  "Faites défiler la molette ou cliquez avec le bouton central sur un bord extérieur de l’écran pour lancer une action.",
+        "keywords":  "geste souris bord molette clic milieu volume"
+    },
+    {
+        "id":  "edge-left-up",
+        "category":  "SettingsCommands",
+        "name":  "Bord gauche · Faire défiler vers le haut",
+        "description":  "Faites défiler la molette ou cliquez avec le bouton central sur un bord extérieur de l’écran pour lancer une action.",
+        "keywords":  "geste souris bord molette clic milieu volume"
+    },
+    {
+        "id":  "edge-left-down",
+        "category":  "SettingsCommands",
+        "name":  "Bord gauche · Faire défiler vers le bas",
+        "description":  "Faites défiler la molette ou cliquez avec le bouton central sur un bord extérieur de l’écran pour lancer une action.",
+        "keywords":  "geste souris bord molette clic milieu volume"
+    },
+    {
+        "id":  "edge-left-middle",
+        "category":  "SettingsCommands",
+        "name":  "Bord gauche · Clic du milieu",
+        "description":  "Faites défiler la molette ou cliquez avec le bouton central sur un bord extérieur de l’écran pour lancer une action.",
+        "keywords":  "geste souris bord molette clic milieu volume"
+    },
+    {
+        "id":  "edge-right-up",
+        "category":  "SettingsCommands",
+        "name":  "Bord droit · Faire défiler vers le haut",
+        "description":  "Faites défiler la molette ou cliquez avec le bouton central sur un bord extérieur de l’écran pour lancer une action.",
+        "keywords":  "geste souris bord molette clic milieu volume"
+    },
+    {
+        "id":  "edge-right-down",
+        "category":  "SettingsCommands",
+        "name":  "Bord droit · Faire défiler vers le bas",
+        "description":  "Faites défiler la molette ou cliquez avec le bouton central sur un bord extérieur de l’écran pour lancer une action.",
+        "keywords":  "geste souris bord molette clic milieu volume"
+    },
+    {
+        "id":  "edge-right-middle",
+        "category":  "SettingsCommands",
+        "name":  "Bord droit · Clic du milieu",
+        "description":  "Faites défiler la molette ou cliquez avec le bouton central sur un bord extérieur de l’écran pour lancer une action.",
+        "keywords":  "geste souris bord molette clic milieu volume"
+    },
+    {
+        "id":  "corner-top-left",
+        "category":  "SettingsCommands",
+        "name":  "Coin supérieur gauche",
+        "description":  "Laissez le pointeur dans un coin extérieur de l’écran pour déclencher une action.",
+        "keywords":  "geste souris coin actif déclenchement"
+    },
+    {
+        "id":  "corner-top-right",
+        "category":  "SettingsCommands",
+        "name":  "Coin supérieur droit",
+        "description":  "Laissez le pointeur dans un coin extérieur de l’écran pour déclencher une action.",
+        "keywords":  "geste souris coin actif déclenchement"
+    },
+    {
+        "id":  "corner-bottom-left",
+        "category":  "SettingsCommands",
+        "name":  "Coin inférieur gauche",
+        "description":  "Laissez le pointeur dans un coin extérieur de l’écran pour déclencher une action.",
+        "keywords":  "geste souris coin actif déclenchement"
+    },
+    {
+        "id":  "corner-bottom-right",
+        "category":  "SettingsCommands",
+        "name":  "Coin inférieur droit",
+        "description":  "Laissez le pointeur dans un coin extérieur de l’écran pour déclencher une action.",
+        "keywords":  "geste souris coin actif déclenchement"
+    },
+    {
+        "id":  "open-system-screenshot",
+        "category":  "AppCommands",
+        "name":  "Faire une capture d’écran",
+        "description":  "Ouvre l’Outil Capture d’écran de Windows (ms-screenclip:).",
+        "keywords":  "capture écran découpe OCR screenclip"
+    },
+    {
         "id":  "refresh-windows",
         "category":  "AppCommands",
         "name":  "Rechercher à nouveau les fenêtres",
-        "description":  "Ajoute à un groupe les fenêtres qui avaient été oubliées.",
+        "description":  "Recherche les fenêtres ouvertes que WindowTabs n’a pas détectées et regroupe celles qui remplissent les conditions.",
         "keywords":  "rechercher actualiser recharger"
     },
     {
         "id":  "exit",
         "category":  "AppCommands",
         "name":  "Quitter WindowTabs",
-        "description":  "Chaque fenêtre retrouve son propre cadre.",
+        "description":  "Quitte WindowTabs et réaffiche chaque fenêtre séparément.",
         "keywords":  "quitter fermer"
     }
 ]

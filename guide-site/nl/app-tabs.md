@@ -1,11 +1,15 @@
+---
+description: Kies welke apps tabbladen krijgen en stel in wat er standaard gebeurt bij nieuwe apps.
+---
+
 # Kiezen welke apps tabbladen krijgen
 
-Open **Instellingen → App-regels**. Vink op de regel van de app **Tabbladen** aan om de balk te tonen. Haal het vinkje weg om de balk te verbergen. Staat de app niet in de lijst, open dan een venster van die app.
+Open **Instellingen → Appregels** en zoek de app. Staat de app niet in de lijst? Open dan een venster van die app en ga terug naar de instellingen. Vink **Tabbladen** aan om de tabbladbalk te tonen. Als je het vinkje weghaalt, schakel je ook automatisch groeperen voor die app uit.
 
-Als een regel voor alle vensters van een app geldt, wordt de rij van die app in de lijst hierboven grijs. [Groepen met meerdere apps](./rules.md)
+Als een regel voor alle vensters van de app geldt, kun je de twee selectievakjes niet wijzigen. Pas de regel aan bij [**Groepen met meerdere apps**](./rules.md).
 
-Wil je nieuwe vensters van de app ook bij elkaar houden, vink dan [**Automatisch groeperen**](./auto-group.md) aan.
+Vink [**Automatisch groeperen**](./auto-group.md) aan om nieuwe vensters van de app in één groep te plaatsen. Daarmee schakel je ook tabbladen in.
 
 ## Nieuwe apps
 
-Schakel **Tabbladen gebruiken in nieuwe apps** uit als je zelf wilt kiezen. Deze instelling geldt wanneer WindowTabs een app voor het eerst ziet. Voor apps die al in de lijst staan gebruik je het vinkje op de betreffende regel.
+Schakel **Tabbladen gebruiken in nieuwe apps** uit als je zelf wilt kiezen welke apps tabbladen krijgen. Dit geldt alleen wanneer WindowTabs een app voor het eerst herkent. Voor apps die al in de lijst staan, gebruik je het selectievakje op de betreffende rij.

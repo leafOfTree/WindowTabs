@@ -1,12 +1,19 @@
+---
+description: Encontre configurações e execute comandos.
+---
+
 # Use a paleta de comandos
 
-1. Ative uma janela do grupo que deseja alterar. Abra **Paleta de comandos** e digite parte do nome de um comando ou configuração.
-2. Selecione o resultado para ativar ou desativar a opção ou escolher um valor na lista.
-3. Para atribuir um atalho a uma ação, selecione-a nos resultados e pressione `Alt + Enter`.
+Selecione uma janela do grupo que deseja alterar. Por padrão, `Ctrl + Alt + P` abre a **Paleta de comandos**.
 
-O atalho inicial da paleta é `Ctrl + Alt + P`. Consulte ou altere o seu em **Configurações → Atalhos de teclado**.
+1. Digite parte do nome de um comando ou de uma configuração.
+2. Selecione um resultado e pressione `Enter`. Dependendo da opção selecionada, você executa um comando, ativa ou desativa uma configuração ou abre uma lista de opções.
 
-<ProductDemo kind="palette" label="Mude a posição das abas, mostre apenas os ícones e abra o editor de grupos." />
+Para atribuir um atalho, selecione o resultado desejado. Se `Alt + Enter` aparecer na parte inferior da paleta, pressione essas teclas e, em seguida, a combinação que deseja usar.
+
+Você pode consultar ou alterar o atalho que abre a paleta em **Configurações → Atalhos de teclado**.
+
+<ProductDemo kind="palette" label="Mude a posição da barra de abas, mostre apenas os ícones e abra o editor de grupos." />
 
 [Referência de comandos](./commands.md)
 

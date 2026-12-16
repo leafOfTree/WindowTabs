@@ -1,25 +1,32 @@
-# Uruchamiaj polecenia w PowerShell
+---
+description: Wyświetl listę poleceń, uruchom polecenie według identyfikatora lub przywróć obszar roboczy w programie PowerShell.
+---
 
-Otwórz PowerShell w folderze z plikiem `WindowTabs.exe`. Aby wyświetlić dostępne polecenia i ich identyfikatory, wpisz:
+# Uruchamianie poleceń w programie PowerShell
+
+Otwórz program PowerShell w folderze z plikiem `WindowTabs.exe`. Poniższe polecenie wyświetla dostępne polecenia i ich identyfikatory.
 
 ```powershell
 .\WindowTabs.exe --commands
 ```
 
-Gdy WindowTabs jest uruchomiony, możesz wywołać polecenie za pomocą identyfikatora. Ten przykład przełącza na następną kartę:
+Po `--command` wpisz identyfikator polecenia, które chcesz wykonać. Ten przykład przełącza na następną kartę w aktywnej grupie.
 
 ```powershell
 .\WindowTabs.exe --command next-tab
 ```
 
-Polecenie działa na oknie na pierwszym planie. Jeśli wpisujesz je w terminalu, tym oknem jest terminal. Aby wykonać polecenie na innym aktywnym oknie, przypisz je do skrótu lub użyj programu do obsługi skrótów klawiaturowych.
+Polecenia sterujące oknami dotyczą okna na pierwszym planie. Jeśli uruchomisz ten przykład w terminalu, polecenie zadziała na okno terminala. Aby przełączyć kartę w innym oknie, pozostaw je na pierwszym planie i uruchom polecenie za pomocą skrótu lub programu do obsługi skrótów klawiaturowych.
 
-## Przywróć obszar roboczy lub uruchom kilka aplikacji razem
+## Przywracanie obszaru roboczego lub uruchamianie kilku aplikacji naraz
 
-Zastąp `Project A` nazwą zapisanego obszaru. Drugi przykład uruchamia oba programy i grupuje ich okna. Obie opcje w razie potrzeby uruchamiają też WindowTabs.
+Opcja `--workspaces` wyświetla nazwy zapisanych obszarów roboczych. W pierwszym przykładzie zastąp `Project A` nazwą obszaru, który chcesz przywrócić. Drugi przykład uruchamia Notatnik i Eksplorator plików oraz grupuje ich okna. Wybierz potrzebne polecenie. Oba uruchamiają też WindowTabs, jeśli program jeszcze nie działa.
 
 ```powershell
 .\WindowTabs.exe --workspace "Project A"
+```
+
+```powershell
 .\WindowTabs.exe --group notepad.exe explorer.exe
 ```
 

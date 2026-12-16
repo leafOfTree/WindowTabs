@@ -1,25 +1,32 @@
+---
+description: Xem danh sách lệnh, chạy lệnh theo ID hoặc khôi phục không gian làm việc từ PowerShell.
+---
+
 # Chạy lệnh từ PowerShell
 
-Mở PowerShell trong thư mục chứa `WindowTabs.exe`. Để xem các lệnh và mã lệnh tương ứng, chạy:
+Mở PowerShell trong thư mục chứa `WindowTabs.exe`. Lệnh sau liệt kê các lệnh có sẵn cùng với mã của từng lệnh.
 
 ```powershell
 .\WindowTabs.exe --commands
 ```
 
-Khi WindowTabs đang chạy, dùng mã lệnh để thực hiện thao tác. Ví dụ sau chuyển đến thẻ kế tiếp:
+Nhập mã lệnh sau `--command` để chạy lệnh tương ứng. Ví dụ này chuyển sang thẻ tiếp theo trong nhóm đang hoạt động.
 
 ```powershell
 .\WindowTabs.exe --command next-tab
 ```
 
-Lệnh tác động lên cửa sổ đang ở phía trước. Nếu chạy trực tiếp trong PowerShell thì đó là cửa sổ PowerShell. Để tác động lên cửa sổ khác, bạn có thể gán lệnh cho lối tắt hoặc công cụ phím nóng rồi kích hoạt khi đang ở cửa sổ cần dùng.
+Các lệnh điều khiển cửa sổ tác động đến cửa sổ ở phía trước. Nếu bạn chạy ví dụ này trong cửa sổ dòng lệnh, lệnh sẽ tác động đến chính cửa sổ đó. Để chuyển thẻ trong cửa sổ khác, hãy đưa cửa sổ đó lên trước rồi chạy lệnh bằng lối tắt hoặc công cụ quản lý phím tắt.
 
-## Khôi phục bố cục hoặc mở ứng dụng cùng nhóm
+## Khôi phục không gian làm việc hoặc mở nhiều ứng dụng cùng lúc
 
-Thay `Project A` bằng tên không gian làm việc đã lưu. Lệnh thứ hai mở Notepad và File Explorer rồi đưa các cửa sổ mới vào cùng một nhóm. Cả hai lệnh đều có thể khởi động WindowTabs nếu chương trình chưa chạy.
+Dùng `--workspaces` để xem tên các không gian làm việc đã lưu. Trong ví dụ đầu tiên, thay `Project A` bằng tên không gian làm việc cần khôi phục. Ví dụ thứ hai mở Notepad và File Explorer rồi đưa hai cửa sổ vào cùng một nhóm. Hãy chạy lệnh bạn cần. Cả hai lệnh đều tự khởi động WindowTabs nếu chương trình chưa chạy.
 
 ```powershell
 .\WindowTabs.exe --workspace "Project A"
+```
+
+```powershell
 .\WindowTabs.exe --group notepad.exe explorer.exe
 ```
 

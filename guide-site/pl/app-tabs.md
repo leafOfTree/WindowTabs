@@ -1,10 +1,14 @@
-# Wybierz aplikacje z kartami
+---
+description: Wybierz aplikacje, w których mają być widoczne karty, i ustaw domyślne działanie dla nowych aplikacji.
+---
 
-Otwórz **Ustawienia → Reguły aplikacji**. W wierszu aplikacji zaznacz **Karty**, aby jej okna miały pasek kart. Usuń zaznaczenie, aby go ukryć. Jeśli aplikacji nie ma na liście, otwórz jedno z jej okien.
+# Wybór aplikacji korzystających z kart
 
-Jeśli reguła obejmuje wszystkie okna aplikacji, jej wiersz na liście powyżej jest wyszarzony. [Grupy między aplikacjami](./rules.md)
+Otwórz **Ustawienia → Reguły aplikacji** i znajdź aplikację. Jeśli nie ma jej na liście, otwórz jedno z jej okien i wróć do ustawień. Zaznacz pole **Karty**, aby wyświetlić pasek kart w oknach aplikacji. Wyczyszczenie pola wyłącza także automatyczne grupowanie okien tej aplikacji.
 
-Aby nowe okna aplikacji trafiały do jednej grupy, zaznacz też [**Automatyczne grupowanie**](./auto-group.md).
+Jeśli reguła obejmuje wszystkie okna aplikacji, oba pola wyboru są nieaktywne. Zmień regułę w sekcji [**Grupy wielu aplikacji**](./rules.md).
+
+Zaznacz pole [**Automatyczne grupowanie**](./auto-group.md), aby nowe okna aplikacji trafiały do jednej grupy. Ta opcja włącza również karty.
 
 ## Nowe aplikacje
 

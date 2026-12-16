@@ -1,11 +1,15 @@
+---
+description: Chọn ứng dụng nào có thẻ và đặt chế độ mặc định cho các ứng dụng mới.
+---
+
 # Chọn ứng dụng có thẻ
 
-Mở **Cài đặt → Quy tắc ứng dụng**, tìm ứng dụng rồi đánh dấu **Thẻ**. Bỏ chọn để ẩn thanh thẻ của ứng dụng đó. Nếu chưa thấy ứng dụng trong danh sách, hãy mở một cửa sổ của nó.
+Mở **Cài đặt → Quy tắc ứng dụng** rồi tìm ứng dụng. Nếu ứng dụng chưa có trong danh sách, hãy mở một cửa sổ của ứng dụng rồi quay lại phần cài đặt. Chọn **Thẻ** để hiện thanh thẻ trên các cửa sổ của ứng dụng. Khi bỏ chọn, bạn cũng tắt tính năng tự động nhóm cho ứng dụng đó.
 
-Khi quy tắc áp dụng cho mọi cửa sổ của một ứng dụng, dòng tương ứng trong danh sách bên trên sẽ bị làm mờ. [Nhóm gồm nhiều ứng dụng](./rules.md)
+Nếu có quy tắc áp dụng cho mọi cửa sổ của ứng dụng, bạn không thể thay đổi hai ô chọn ở dòng đó. Hãy sửa quy tắc trong mục [**Nhóm gồm nhiều ứng dụng**](./rules.md).
 
-Để các cửa sổ mới của ứng dụng tự vào cùng một nhóm, chọn thêm [**Tự động nhóm**](./auto-group.md).
+Chọn [**Tự động nhóm**](./auto-group.md) để đưa các cửa sổ mới của ứng dụng vào cùng một nhóm. Tùy chọn này cũng bật thẻ.
 
 ## Ứng dụng mới
 
-Tắt **Dùng thẻ trong ứng dụng mới** nếu bạn muốn tự chọn từng ứng dụng. Tùy chọn này áp dụng khi WindowTabs gặp ứng dụng lần đầu. Với ứng dụng đã có trong danh sách, hãy dùng ô **Thẻ** của ứng dụng đó.
+Tắt **Dùng thẻ trong ứng dụng mới** nếu bạn muốn tự chọn ứng dụng nào sẽ dùng thẻ. Tùy chọn này chỉ áp dụng khi WindowTabs phát hiện một ứng dụng lần đầu. Với ứng dụng đã có trong danh sách, hãy dùng ô **Thẻ** trên dòng tương ứng.

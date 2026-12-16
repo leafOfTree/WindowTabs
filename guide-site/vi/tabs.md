@@ -1,8 +1,14 @@
+---
+description: Sắp xếp thẻ theo ý muốn và ghim những thẻ thường dùng.
+---
+
 # Chuyển, sắp xếp và ghim thẻ
 
 Nhấp vào một thẻ để đưa cửa sổ đó lên trước. Cuộn chuột trên thanh thẻ để chuyển giữa các cửa sổ trong nhóm.
 
-Theo mặc định, nút **+** hiện ra khi bạn di chuột lên thanh thẻ. Nhấp để mở thêm một cửa sổ của ứng dụng hiện tại, hoặc nhấp chuột phải để thêm một cửa sổ đang mở. Để đóng thẻ bằng nút chuột giữa, bật **Đóng thẻ bằng nút chuột giữa** trong **Cài đặt → Phím tắt**.
+Theo mặc định, nút `+` xuất hiện khi bạn di chuột lên thanh thẻ. Nhấp vào nút này để mở thêm một cửa sổ của ứng dụng hiện tại, hoặc nhấp chuột phải để thêm một cửa sổ đang mở.
+
+Nhấp chuột giữa vào thẻ để đóng cửa sổ tương ứng. Bạn có thể bật hoặc tắt **Đóng thẻ bằng nút chuột giữa** trong **Cài đặt → Phím tắt**.
 
 ## Sắp xếp lại thẻ {#reorder}
 
@@ -12,7 +18,7 @@ Kéo thẻ dọc theo thanh đến vị trí mới. Để di chuyển nhiều th
 
 ## Ghim thẻ {#pin}
 
-Nhấp chuột phải vào thẻ và chọn **Ghim thẻ**. Thẻ được đưa lên đầu nhóm và vẫn mở khi bạn đóng hàng loạt các thẻ khác.
+Nhấp chuột phải vào thẻ và chọn **Ghim thẻ**. Thẻ được ghim sẽ nằm ở đầu nhóm và vẫn mở khi bạn đóng nhiều thẻ cùng lúc.
 
 <GuideDiagram kind="pin" caption="Khi được ghim, C nằm trước hai thẻ A và B. Biểu tượng ghim cho biết vị trí mới." />
 
@@ -22,7 +28,7 @@ Nếu hai cửa sổ File Explorer có cùng tiêu đề, lần lượt chọn t
 
 <GuideDiagram kind="rename" :tab-names="['Thư mục', 'Dự án', 'Tài liệu']" caption="Tên riêng giúp bạn chọn đúng cửa sổ khi hai thẻ có cùng tiêu đề." />
 
-Để đổi màu thẻ hiện tại, chạy **Màu thẻ…**. Chọn **Ghi nhớ màu thẻ cho nhóm này** để dùng màu đó cho cả nhóm.
+Để đổi màu thẻ hiện tại, hãy chạy lệnh **Màu thẻ…** trong bảng lệnh. Nếu nhóm được tạo thủ công hoặc bằng quy tắc nhóm nhiều ứng dụng, bạn cũng có thể chọn **Ghi nhớ màu thẻ cho nhóm này** sau khi chọn màu.
 
 ## Bước tiếp theo {#next}
 

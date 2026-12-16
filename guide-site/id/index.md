@@ -23,11 +23,11 @@ Klik tab untuk menampilkan jendelanya. Untuk memisahkannya dari grup, seret tab 
 
 ## Tambahkan jendela yang sudah terbuka {#add-window}
 
-Arahkan penunjuk ke bilah tab grup, lalu klik kanan **+**. Cari berdasarkan judul jendela atau nama aplikasi, lalu pilih jendelanya.
+Arahkan penunjuk ke bilah tab grup, lalu klik kanan **+**. Cari berdasarkan judul jendela atau nama aplikasi. Pilih satu atau beberapa jendela, lalu klik **Tambahkan jendela yang dipilih**.
 
 ## Langkah berikutnya {#next}
 
 <div class="guide-next">
-<a href="./appearance.html"><strong>Sesuaikan bilah tab</strong><span>Pilih letak bilah dan gaya tab.</span></a>
-<a href="./edit.html"><strong>Edit grup</strong><span>Pindahkan jendela antargrup dan simpan susunannya.</span></a>
+<a href="./appearance.html"><strong>Menyesuaikan bilah tab</strong><span>Tempatkan bilah tab di salah satu dari empat sisi jendela. Sesuaikan tampilannya dan kapan bilah disembunyikan otomatis.</span></a>
+<a href="./edit.html"><strong>Mengedit grup</strong><span>Pindahkan jendela antargrup dan simpan susunannya.</span></a>
 </div>

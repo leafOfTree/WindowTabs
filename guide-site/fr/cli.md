@@ -1,25 +1,32 @@
+---
+description: Affichez les commandes disponibles, exécutez une commande par son identifiant ou restaurez un espace de travail depuis PowerShell.
+---
+
 # Exécuter des commandes dans PowerShell
 
-Ouvrez PowerShell dans le dossier de `WindowTabs.exe`. Cette commande affiche les actions disponibles et leurs identifiants.
+Ouvrez PowerShell dans le dossier qui contient `WindowTabs.exe`. La commande suivante affiche la liste des commandes disponibles et leurs identifiants.
 
 ```powershell
 .\WindowTabs.exe --commands
 ```
 
-Lorsque WindowTabs est lancé, utilisez un identifiant pour exécuter une action. Cet exemple passe à l’onglet suivant.
+Indiquez l’identifiant de la commande à exécuter après `--command`. Cet exemple passe à l’onglet suivant du groupe actif.
 
 ```powershell
 .\WindowTabs.exe --command next-tab
 ```
 
-L’action s’applique à la fenêtre au premier plan. Depuis PowerShell, il s’agit du terminal. Pour viser une autre fenêtre, déclenchez la commande depuis un raccourci ou un outil de raccourcis clavier.
+Les commandes qui agissent sur une fenêtre ciblent celle qui est au premier plan. Si vous lancez cet exemple dans un terminal, la commande s’applique au terminal lui-même. Pour changer d’onglet dans une autre fenêtre, placez-la au premier plan et lancez la commande à l’aide d’un raccourci ou d’un gestionnaire de raccourcis clavier.
 
-## Restaurer un espace ou lancer plusieurs applications
+## Restaurer un espace de travail ou lancer plusieurs applications à la fois
 
-Remplacez `Project A` par le nom d’un espace enregistré. Le second exemple lance les deux programmes et réunit leurs fenêtres. Ces deux options démarrent aussi WindowTabs si nécessaire.
+Utilisez `--workspaces` pour afficher les noms des espaces de travail enregistrés. Pour en restaurer un, remplacez `Project A` dans le premier exemple par son nom. Le deuxième exemple lance le Bloc-notes et l’Explorateur de fichiers et regroupe leurs fenêtres. Exécutez l’exemple qui vous convient. Les deux démarrent WindowTabs si nécessaire.
 
 ```powershell
 .\WindowTabs.exe --workspace "Project A"
+```
+
+```powershell
 .\WindowTabs.exe --group notepad.exe explorer.exe
 ```
 
