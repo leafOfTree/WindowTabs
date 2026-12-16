@@ -1448,16 +1448,18 @@ let main() =
                                   "Expanding a small Magic group lost the chosen window"
                         finally smallView.hide()
                     finally view.hide()
-                    for progress in [0.0f;0.25f;0.5f;1.0f] do
-                        let incoming = MagicCardLayout.tierTransition true 0.0f progress
-                        let outgoing = MagicCardLayout.tierTransition false 1.0f progress
-                        check (abs(incoming+outgoing-1.0f)<0.001f) "Multi-row Magic card transition is asymmetric"
-                    check (MagicCardLayout.tierTransition true 0.0f 0.25f>0.1f &&
-                           MagicCardLayout.tierTransition true 0.0f 0.5f=0.5f &&
-                           MagicCardLayout.tierTransition false 1.0f 0.5f=0.5f &&
-                           MagicCardLayout.tierTransition true 0.0f 1.0f=1.0f &&
-                           MagicCardLayout.tierTransition false 1.0f 1.0f=0.0f)
-                          "Multi-row Magic card transition stalls or misses endpoints"
+                    for progress in [0.0f;0.25f;0.45f] do
+                        check (MagicCardLayout.tierElevation progress=0.0f) "Multi-row card rose through its neighbour before the gap opened"
+                    check (abs(MagicCardLayout.tierElevation 0.725f-0.5f)<0.001f && MagicCardLayout.tierElevation 1.0f=1.0f)
+                          "Multi-row elevation curve did not complete smoothly"
+                    check (abs((MagicCardLayout.tierTransition false 1.0f 0.5f |> MagicCardLayout.tierElevation)-0.5f)<0.001f)
+                          "Outgoing multi-row card dropped too fast during its descent"
+                    for start in [0.2f;0.45f;0.75f;1.0f] do
+                        check (MagicCardLayout.tierTransition false start 0.0f=start && MagicCardLayout.tierTransition true start 0.0f=start &&
+                               MagicCardLayout.tierTransition false start 1.0f=0.0f && MagicCardLayout.tierTransition true start 1.0f=1.0f)
+                              "Multi-row transition jumped or missed its endpoints"
+                    check (MagicCardLayout.tierStackOrder 6 3 [|0.0f;0.8f;0.0f;0.0f;0.2f;0.0f|]=[0;2;1;3;5;4])
+                          "Multi-row Z-order popped a lifted card above later rows"
                     let tiered,tieredCount =
                         let candidate = TaskSwitchIconView(items 24,magic=true)
                         if ((candidate :> ITaskSwitchView).navigationSteps |> snd)>1 then candidate,24
