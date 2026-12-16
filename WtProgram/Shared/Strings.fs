@@ -10346,6 +10346,11 @@ module Strings =
 
     /// The group editor's popup.
     module GroupEditor =
+        // TODO(l10n)
+        let noNewWindow =
+            { Localization.literal "The app did not open a new window. It may only support one window." with
+                zh="应用未打开新窗口，可能只支持单个窗口。"
+                zhHant="應用程式未開啟新視窗，可能只支援單一視窗。" }
         let temporaryTab = { en="Temporary tab. App rules stay unchanged.";
                              zh="临时标签。应用规则不变。";
                              zhHant="暫時分頁。應用程式規則維持不變。";

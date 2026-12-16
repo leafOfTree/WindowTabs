@@ -1149,6 +1149,80 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
             |> Set.ofList
         GroupEditorApply.runWithTemporaryTabs temporary plan finished
 
+    member this.saveEditorDraft(edits:GroupEditorSave,launcher:WindowLaunchTracker) =
+        let title = tr Strings.GroupEditor.title
+        let rename (hwnd,name) =
+            if WinUserApi.IsWindow hwnd then
+                (this :> IProgram).setWindowNameOverride(hwnd,name)
+                this.groupInfoOf hwnd |> Option.iter(fun (info:GroupInfo) ->
+                    info.invokeGroup(fun () -> info.group.refreshTabName hwnd))
+
+        // Capture the recipe before Save can close its source window.
+        let requests = edits.Launches |> List.map(fun (id,source) ->
+            let item =
+                try
+                    if not(WinUserApi.IsWindow source) then None else
+                    Some(GroupTemplates.capture (os.windowFromHwnd(source).pid.processPath) source)
+                with _ -> None
+            id,item)
+        let plan,changes = edits.Resolve Map.empty
+        changes |> List.iter rename
+
+        // Start independently, but settle one attachment before looking up the next destination.
+        let arrivals = Queue<IntPtr * IntPtr>()
+        let mutable attaching = false
+        let mutable opened = Map.empty
+        let rec drain() =
+            if not attaching && arrivals.Count>0 then
+                let id,hwnd = arrivals.Dequeue()
+                let next = Map.add id hwnd opened
+                let finish attached =
+                    if attached then opened <- next
+                    else Notice.error title (tr Strings.GroupTemplates.attachFailed)
+                    attaching <- false
+                    drain()
+                attaching <- true
+                if not(WinUserApi.IsWindow hwnd) then finish false else
+                edits.names.TryFind id |> Option.iter(fun name -> rename(hwnd,name))
+                match edits.Arrival(next,hwnd) with
+                | None -> finish true
+                | Some(prior,step) ->
+                    // A row created on Save has no strip in the draft. Find it by its members.
+                    let strip =
+                        prior.tabs |> List.tryPick(fun h ->
+                            this.groupInfoFor h prior.tabs |> Option.map(fun (info:GroupInfo) -> info.hwnd)
+                            |> Option.filter(fun strip -> step.group |> Option.forall ((=) strip)))
+                    if strip.IsNone && not prior.tabs.IsEmpty then finish false else
+                    let temporary =
+                        if Services.filter.isAppWindow hwnd && not (Services.filter.isTabbableWindow hwnd) then Set.singleton hwnd
+                        else Set.empty
+                    GroupEditorApply.attachArrival prior temporary {step with group=strip}
+                        (fun outcome -> finish outcome.skipped.IsEmpty)
+        let launch() =
+            for id,item in requests do
+                match item with
+                | None -> Notice.error title (tr Strings.Notices.noWindowLeft)
+                | Some recipe ->
+                    launcher.LaunchEditorTabs([recipe],fun matches failures ->
+                        match matches with
+                        | [_,hwnd] ->
+                            arrivals.Enqueue(id,hwnd)
+                            drain()
+                        | _ ->
+                            let app = GroupTemplates.displayName recipe
+                            match failures with
+                            | (_,reason)::_ -> Notice.error app reason
+                            | [] -> Notice.warn app (tr Strings.GroupEditor.noNewWindow) [])
+        let saved message =
+            if message<>"" then Notice.show title message
+            if not requests.IsEmpty then InvokerService.invoker.asyncInvoke launch
+        if DesktopPlan.isEmpty plan then
+            saved (if changes.IsEmpty && requests.IsEmpty then tr Strings.GroupEditor.nothingChanged else "")
+        else
+            this.applyGroupEdits(plan,fun outcome ->
+                let summary = tr (Strings.GroupEditor.applied outcome.moved outcome.detached outcome.made outcome.closed)
+                saved (if summary="" && not plan.releaseManual.IsEmpty then tr Strings.GroupEditor.groupedByApp else summary))
+
     /// The group editor over the desktop in view: every group there as a folded row, and the
     /// loose windows, centred on the screen of the window in front; each group's layout read on
     /// its thread. Reuse the open editor on this desktop so its draft survives.
@@ -1232,18 +1306,13 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                         let front = if hwnd=IntPtr.Zero then None else Some(os.windowFromHwnd(hwnd).visibleBounds)
                         let temporary = windows |> List.choose(fun w ->
                             if Services.filter.getIsTabbingEnabledForProcess(this.appKey w.hwnd) then None else Some w.hwnd) |> set
-                        let editor = GroupEditorForm(draft,rows |> List.map fst,windows,None,?front=front,appKey=this.appKey,temporary=temporary,previews=(Services.settings.getValue "groupEditorPreviews" :?> bool))
+                        let editor = GroupEditorForm(draft,rows |> List.map fst,windows,None,?front=front,appKey=this.appKey,originalTitle=(title >> WindowTitle.tabName),temporary=temporary,previews=(Services.settings.getValue "groupEditorPreviews" :?> bool))
                         editor.PreviewChanged.Add(fun value -> Services.settings.setValue("groupEditorPreviews",box value))
                         let previewSubscription = Services.settings.notifyValue "groupEditorPreviews" (fun value -> editor.SetPreviews(unbox value))
                         editor.Ended.Add(fun () -> previewSubscription.Dispose())
                         editor.Ended.Add(fun () -> groupEditorCell.set None)
-                        editor.Saved.Add(fun plan ->
-                            if DesktopPlan.isEmpty plan then Notice.show (tr Strings.GroupEditor.title) (tr Strings.GroupEditor.nothingChanged)
-                            else
-                                this.applyGroupEdits(plan,fun outcome ->
-                                    let summary = tr (Strings.GroupEditor.applied outcome.moved outcome.detached outcome.made outcome.closed)
-                                    let message = if summary="" && not plan.releaseManual.IsEmpty then tr Strings.GroupEditor.groupedByApp else summary
-                                    Notice.show (tr Strings.GroupEditor.title) message))
+                        editor.SaveTemplate.Add(fun tabs -> groupTemplates.Capture(tabs,true))
+                        editor.Saved.Add(fun edits -> this.saveEditorDraft(edits,launches))
                         groupEditorCell.set(Some editor)
                         editor.Show()
                         let ui = InvokerService.invoker

@@ -607,7 +607,7 @@ let main() =
             // Save hands the plan on and the popup ends; Esc ends it with nothing.
             let planned = ref None
             let endings = ref 0
-            editor.Saved.Add(fun plan -> planned.Value <- Some plan)
+            editor.Saved.Add(fun edits -> planned.Value <- Some(fst (edits.Resolve Map.empty)))
             editor.Ended.Add(fun () -> endings.Value <- endings.Value+1)
             editor.Save()
             check (editor.IsClosed && endings.Value=1) "Save did not end the editor"
@@ -787,6 +787,71 @@ let main() =
             let frame = Rect(Pt(100,100),Sz(1600,900))
             let desk = DesktopDraft.ofDesktop [GroupDraft.ofGroup (IntPtr 1) [a;b;c] Set.empty (Split(pair a b)); GroupDraft.ofGroup (IntPtr 2) [d] Set.empty GroupLayout.Single] [e;f]
             let editor = GroupEditorForm(desk,[{group=Some(IntPtr 1); frame=frame; active=a};{group=Some(IntPtr 2); frame=frame; active=d}],shown,None)
+            do
+                let create() = GroupEditorForm(desk,[],shown,None)
+                let draft = create()
+                let mutable submitted = None
+                draft.Saved.Add(fun edits -> submitted <- Some edits)
+                let click h caption =
+                    draft.TabMenu h |> List.pick(function CmiRegular r when r.text=tr caption -> Some r.click | _ -> None) |> fun action -> action()
+                draft.Show()
+                let originalTabs = draft.Layout.rows.Head.tabs
+                let first = snd originalTabs.Head
+                draft.DoubleClick(Point(first.X+4,first.Y+4))
+                let rect = snd draft.Layout.rows.Head.tabs.Head
+                check (rect.Width=max first.Width (Dpi.scale 140) && rect.Right<=(snd draft.Layout.rows.Head.tabs.[1]).Left)
+                    "Renaming did not reserve 140 logical pixels or overlapped the next tab"
+                check (draft.NameBox.Text=names.Head) "Double click did not edit the tab title"
+                let box = draft.NameBox
+                check (box.BorderStyle=BorderStyle.None && rect.Contains box.Bounds &&
+                       box.Left>=rect.Left+Dpi.scale (GroupEditorMetrics.iconSize+8) &&
+                       abs (box.Top*2+box.Height-rect.Top*2-Dpi.scale GroupEditorMetrics.tabHeight)<=1)
+                    "The inline title field covered the icon, left the tab or was not centred"
+                use picture = draft.RenderHovered()
+                check (sameColor box.BackColor (picture.GetPixel(box.Left,box.Top))) "The editor background broke the tab fill"
+                let host = Control.FromHandle(draft.Handle)
+                use capture = new Bitmap(host.Width,host.Height)
+                host.DrawToBitmap(capture,Rectangle(Point.Empty,capture.Size))
+                capture.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug","group-editor-rename.png"))
+                draft.NameBox.Text <- "Discard"
+                draft.FinishName false
+                check (draft.Layout.rows.Head.tabs=originalTabs) "Cancelling rename retained the edit width"
+                click a Strings.TabMenu.renameTab
+                check (draft.NameBox.Text=names.Head) "Esc retained the edited name"
+                draft.NameBox.Text <- "Docs"
+                draft.FinishName true
+                check ((snd draft.Layout.rows.Head.tabs.Head).Width<Dpi.scale 140) "The saved short title kept its editing width"
+                draft.Press(Keys.Control ||| Keys.Z)
+                click a Strings.TabMenu.renameTab
+                check (draft.NameBox.Text=names.Head) "Undo kept the new title"
+                draft.FinishName false
+                draft.Press(Keys.Control ||| Keys.Y)
+                click b Strings.TabMenu.newTab
+                let id = draft.Draft.groups.Head.tabs.[2]
+                let mutable exported = []
+                draft.SaveTemplate.Add(fun tabs -> exported <- tabs)
+                draft.RowMenu 0 |> List.pick(function CmiRegular r when r.text=tr Strings.GroupTemplates.saveAsTemplate -> Some r.click | _ -> None) |> fun action -> action()
+                check (exported=[a,false;b,false;b,true;c,false] && submitted.IsNone) "Template export lost draft order or submitted edits"
+                click id Strings.GroupEditor.closeOnSave
+                draft.Press(Keys.Control ||| Keys.Z)
+                draft.Save()
+                let edits = submitted.Value
+                let plan,changes = edits.Resolve (Map.ofList [id,IntPtr 9000])
+                check (edits.Launches=[id,b] && changes=[a,Some "Docs"] && plan.groups.Head.tabs=[a;b;IntPtr 9000;c]) "Save lost a title or misplaced the new window"
+                check (DesktopPlan.isEmpty (fst (edits.Resolve Map.empty))) "Failed launch changed the layout"
+                let arriving = IntPtr 9000
+                let prior,step = edits.Arrival(Map.ofList [id,arriving],arriving).Value
+                check (prior.tabs=[a;b;c] && step.joining=[arriving]) "A late tab tried to move existing windows again"
+                check (GroupEditorApply.insertArrival arriving step.tabs [c;b;a;arriving]=[c;b;arriving;a])
+                    "A late tab reset the live order"
+                check (GroupEditorApply.insertArrival arriving step.tabs [c;arriving]=[arriving;c])
+                    "A late tab ignored the remaining neighbour"
+                let binned = {edits with draft=DesktopDraft.moveToClosing id edits.draft}
+                check (binned.Launches.IsEmpty && DesktopPlan.isEmpty (fst (binned.Resolve Map.empty))) "Binned placeholder created native work"
+                let cancel = create()
+                cancel.Saved.Add(fun _ -> failwith "Cancel submitted a draft")
+                cancel.TabMenu a |> List.pick(function CmiRegular r when r.text=tr Strings.TabMenu.newTab -> Some r.click | _ -> None) |> fun action -> action()
+                cancel.Close()
             let l = editor.Layout
             check (editor.Expanded=None && l.rows.Length=2 && l.rows |> List.forall(fun row -> not row.expanded) && (l.looseTabs |> List.map fst)=[e;f]) "The overview did not list the rows and the loose windows"
             check (l.rows |> List.forall(fun row -> row.cells.IsEmpty && row.tabs |> List.forall(fun (_,t) -> t.Right<=row.band.Right))) "A folded row did not keep to its tabs"
@@ -1010,10 +1075,10 @@ let main() =
                 let moveTo hwnd = editor.TabMenu hwnd |> List.tryPick(function CmiPopUp p when p.text=tr Strings.GroupEditor.moveTo -> Some p.items.list | _ -> None) |> Option.defaultValue []
                 let row = editor.Draft.groups |> List.findIndex(fun g -> g.tabs.Length>1)
                 let x = (editor.Draft.groups.[row]).tabs.Head
-                check (texts (editor.TabMenu x)=[tr Strings.GroupEditor.goToWindow;tr Strings.GroupEditor.moveTo;tr Strings.GroupEditor.newGroup;tr Strings.GroupEditor.closeOnSave] && not (texts (moveTo x) |> List.contains (tr Strings.GroupEditor.newGroup)))
+                check (texts (editor.TabMenu x)=[tr Strings.GroupEditor.goToWindow;tr Strings.TabMenu.newTab;tr Strings.TabMenu.renameTab;tr Strings.GroupEditor.moveTo;tr Strings.GroupEditor.newGroup;tr Strings.GroupEditor.closeOnSave] && not (texts (moveTo x) |> List.contains (tr Strings.GroupEditor.newGroup)))
                       (sprintf "A row tab's menu is not Go to window, Move to, New group, Close on save: %A / %A" (texts (editor.TabMenu x)) (texts (moveTo x)))
                 // A window in no group has the same, and comes back among them from the bin.
-                check (texts (editor.TabMenu e)=[tr Strings.GroupEditor.goToWindow;tr Strings.GroupEditor.moveTo;tr Strings.GroupEditor.newGroup;tr Strings.GroupEditor.closeOnSave])
+                check (texts (editor.TabMenu e)=[tr Strings.GroupEditor.goToWindow;tr Strings.TabMenu.newTab;tr Strings.TabMenu.renameTab;tr Strings.GroupEditor.moveTo;tr Strings.GroupEditor.newGroup;tr Strings.GroupEditor.closeOnSave])
                       (sprintf "The menu of a window in no group is not Move to (ending in New group), Close on save: %A" (texts (editor.TabMenu e)))
                 click e (tr Strings.GroupEditor.closeOnSave)
                 check (editor.Draft.closing=[e] && editor.Draft.loose=[f]) (sprintf "Close on save from the menu did not put the window in the bin: %A" editor.Draft)
@@ -1212,13 +1277,20 @@ let main() =
             let desk = DesktopDraft.ofDesktop [GroupDraft.ofGroup (IntPtr 1) [a;b] Set.empty GroupLayout.Single] []
             let editor = GroupEditorForm(desk,[{group=Some(IntPtr 1); frame=frame; active=a}],shown,None,frame)
             editor.Show()
+            let tabs = editor.Layout.rows.Head.tabs
+            let short = snd tabs.[1]
+            let font = SettingsUi.defaultBodyFont()
+            let text = TextRenderer.MeasureText("Short",font,Size(Int32.MaxValue,Int32.MaxValue),TextFormatFlags.NoPadding ||| TextFormatFlags.SingleLine)
+            let padding = [8;GroupEditorMetrics.iconSize;6;5;12] |> List.sumBy Dpi.scale
+            check (short.Width=text.Width+padding && (snd tabs.Head).Width=Dpi.scale GroupEditorMetrics.tabMaxWidth)
+                "The close button crowded a short title or widened a capped tab"
             let centre hwnd = let r = editor.Layout.rows.[0].tabs |> List.find(fun (each,_) -> each=hwnd) |> snd in Point(r.X+r.Width/2,r.Y+r.Height/2)
             editor.MouseMove(centre a)
             check (editor.TitleTipFor=Some a && not editor.TitleTipShown) "Resting on a cut tab did not wait to show its name, or showed it at once"
             editor.ShowTitleTip()
             check editor.TitleTipShown "The cut tab's full name was not shown once the pointer had rested"
             editor.MouseMove(centre b)
-            check (editor.TitleTipFor=None && not editor.TitleTipShown) "A tab whose name fits got a tip, or the last tab's stayed"
+            check (editor.Layout.rows.Head.tabs=tabs && editor.TitleTipFor=None && not editor.TitleTipShown) "Hover moved tabs or clipped a short title"
             editor.MouseMove(centre a)
             editor.ShowTitleTip()
             editor.ButtonDown(MouseButtons.Left,centre a)

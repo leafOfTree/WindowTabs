@@ -11,7 +11,8 @@ type private WorkspaceBatch =
     { session:bool
       failures:ResizeArray<string * string>
       mutable changed:int64
-      complete:Set<IntPtr> -> (string * string) list -> unit }
+      onePerItem:bool
+      complete:(int * IntPtr) list -> (string * string) list -> unit }
 
 type private LaunchKind =
     | Template of GroupTemplate
@@ -198,8 +199,9 @@ type WindowLaunchTracker(?start:GroupTemplateItem -> Process, ?timeout:TimeSpan,
         let mutable extra = None
         let direct =
             active |> Seq.tryPick(fun run ->
-                let collecting = match run.kind with WorkspaceBatch _ -> true | _ -> false
-                if closed run || (not collecting && not tabbable) then None else
+                let collecting = match run.kind with WorkspaceBatch batch -> not batch.onePerItem | _ -> false
+                let batchRun = match run.kind with WorkspaceBatch _ -> true | _ -> false
+                if closed run || (not batchRun && not tabbable) then None else
                 run.waiting |> List.tryPick(fun launch ->
                     let wasOpen = launch.before.Contains window.hwnd
                     let wasEmpty = wasOpen && launch.emptyFrames.Contains window.hwnd
@@ -413,13 +415,12 @@ type WindowLaunchTracker(?start:GroupTemplateItem -> Process, ?timeout:TimeSpan,
         match run.kind with
         | WorkspaceBatch batch ->
             let candidates =
-                run.placed |> List.choose(fun (_,hwnd) ->
+                run.placed |> List.choose(fun (index,hwnd) ->
                     let window = os.windowFromHwnd hwnd
                     match claimed.TryGetValue hwnd with
                     | true,(pid,owner) when obj.ReferenceEquals(owner,run) && window.isWindow &&
-                                             window.pid.pid=pid && not (protectedWindow hwnd) -> Some hwnd
+                                             window.pid.pid=pid && not (protectedWindow hwnd) -> Some(index,hwnd)
                     | _ -> None)
-                |> Set.ofList
             batch.complete candidates (List.ofSeq batch.failures)
         | Template template ->
             if run.failures.Count=0 then
@@ -541,10 +542,17 @@ type WindowLaunchTracker(?start:GroupTemplateItem -> Process, ?timeout:TimeSpan,
         this.LaunchMissingItems(List.map WindowLaunch.item paths,session,complete)
 
     member _.LaunchMissingItems(items,session,complete) =
-        let batch = { session=session; failures=ResizeArray(); changed=0L; complete=complete }
+        let batch = { session=session; failures=ResizeArray(); changed=0L; onePerItem=false
+                      complete=fun matches errors -> complete (matches |> List.map snd |> Set.ofList) errors }
         match items with
         | [] -> complete Set.empty []
         | _ -> beginRun (WorkspaceBatch batch) None items timeout
+
+    /// Wait for the requested windows before applying the editor's final order and splits.
+    member _.LaunchEditorTabs(items,complete) =
+        let batch = { session=false; failures=ResizeArray(); changed=0L; onePerItem=true; complete=complete }
+        if List.isEmpty items then complete [] []
+        else beginRun (WorkspaceBatch batch) None items timeout
 
     member _.ShowProgress id =
         match active |> Seq.tryFind(fun run -> match run.kind with Template t -> t.id=id | _ -> false) with
