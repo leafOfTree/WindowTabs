@@ -50,6 +50,7 @@ export default defineConfig({
     }]
   },
   head: [['link', { rel: 'icon', href: '/guide/windowtabs.svg', type: 'image/svg+xml' }]],
+  // Menu order follows the homepage. Sidebar indices refer to the section labels above.
   locales: {
     "root": {
       "label": "English",
@@ -90,56 +91,148 @@ export default defineConfig({
         "returnToTopLabel": "回到頁首"
       }
     },
-    "th": {
-      "label": "ไทย",
-      "lang": "th",
+    "ja": {
+      "label": "日本語",
+      "lang": "ja",
       "themeConfig": {
-        ...ui["th"],
-        "siteTitle": "คู่มือ",
-        "sidebar": sidebar('/th/', 19),
-        "sidebarMenuLabel": "เมนู",
-        "langMenuLabel": "เปลี่ยนภาษา",
-        "darkModeSwitchLabel": "ธีม",
-        "returnToTopLabel": "กลับขึ้นด้านบน"
+        ...ui["ja"],
+        "siteTitle": "ガイド",
+        "sidebar": sidebar('/ja/', 2),
+        "sidebarMenuLabel": "メニュー",
+        "langMenuLabel": "言語を変更",
+        "darkModeSwitchLabel": "外観",
+        "returnToTopLabel": "先頭に戻る"
       }
     },
-    "hi": {
-      "label": "हिन्दी",
-      "lang": "hi",
+    "ar": {
+      "label": "العربية",
+      "lang": "ar",
+      "dir": "rtl",
       "themeConfig": {
-        ...ui["hi"],
-        "siteTitle": "दस्तावेज़",
-        "sidebar": sidebar('/hi/', 18),
-        "sidebarMenuLabel": "मेन्यू",
-        "langMenuLabel": "भाषा बदलें",
-        "darkModeSwitchLabel": "थीम",
-        "returnToTopLabel": "ऊपर जाएँ"
+        ...ui["ar"],
+        "siteTitle": "الدليل",
+        "sidebar": sidebar('/ar/', 4),
+        "sidebarMenuLabel": "القائمة",
+        "langMenuLabel": "تغيير اللغة",
+        "darkModeSwitchLabel": "المظهر",
+        "returnToTopLabel": "العودة إلى الأعلى"
       }
     },
-    "uk": {
-      "label": "Українська",
-      "lang": "uk",
+    "ko": {
+      "label": "한국어",
+      "lang": "ko",
       "themeConfig": {
-        ...ui["uk"],
-        "siteTitle": "Документація",
-        "sidebar": sidebar('/uk/', 17),
-        "sidebarMenuLabel": "Меню",
-        "langMenuLabel": "Вибрати мову",
-        "darkModeSwitchLabel": "Оформлення",
-        "returnToTopLabel": "Нагору"
+        ...ui["ko"],
+        "siteTitle": "가이드",
+        "sidebar": sidebar('/ko/', 3),
+        "sidebarMenuLabel": "메뉴",
+        "langMenuLabel": "언어 변경",
+        "darkModeSwitchLabel": "화면 모드",
+        "returnToTopLabel": "맨 위로"
       }
     },
-    "ru": {
-      "label": "Русский",
-      "lang": "ru",
+    "id": {
+      "label": "Bahasa Indonesia",
+      "lang": "id",
       "themeConfig": {
-        ...ui["ru"],
-        "siteTitle": "Документация",
-        "sidebar": sidebar('/ru/', 16),
-        "sidebarMenuLabel": "Меню",
-        "langMenuLabel": "Выбрать язык",
-        "darkModeSwitchLabel": "Оформление",
-        "returnToTopLabel": "Наверх"
+        ...ui["id"],
+        "siteTitle": "Panduan",
+        "sidebar": sidebar('/id/', 13),
+        "sidebarMenuLabel": "Menu",
+        "langMenuLabel": "Ganti bahasa",
+        "darkModeSwitchLabel": "Tampilan",
+        "returnToTopLabel": "Kembali ke atas"
+      }
+    },
+    "de": {
+      "label": "Deutsch",
+      "lang": "de",
+      "themeConfig": {
+        ...ui["de"],
+        "siteTitle": "Dokumentation",
+        "sidebar": sidebar('/de/', 8),
+        "sidebarMenuLabel": "Menü",
+        "langMenuLabel": "Sprache wechseln",
+        "darkModeSwitchLabel": "Darstellung",
+        "returnToTopLabel": "Nach oben"
+      }
+    },
+    "es": {
+      "label": "Español",
+      "lang": "es",
+      "themeConfig": {
+        ...ui["es"],
+        "siteTitle": "Documentación",
+        "sidebar": sidebar('/es/', 6),
+        "sidebarMenuLabel": "Menú",
+        "langMenuLabel": "Cambiar de idioma",
+        "darkModeSwitchLabel": "Apariencia",
+        "returnToTopLabel": "Volver arriba"
+      }
+    },
+    "fr": {
+      "label": "Français",
+      "lang": "fr",
+      "themeConfig": {
+        ...ui["fr"],
+        "siteTitle": "Documentation",
+        "sidebar": sidebar('/fr/', 7),
+        "sidebarMenuLabel": "Menu",
+        "langMenuLabel": "Changer de langue",
+        "darkModeSwitchLabel": "Apparence",
+        "returnToTopLabel": "Retour en haut"
+      }
+    },
+    "it": {
+      "label": "Italiano",
+      "lang": "it",
+      "themeConfig": {
+        ...ui["it"],
+        "siteTitle": "Documentazione",
+        "sidebar": sidebar('/it/', 10),
+        "sidebarMenuLabel": "Menu",
+        "langMenuLabel": "Cambia lingua",
+        "darkModeSwitchLabel": "Aspetto",
+        "returnToTopLabel": "Torna in alto"
+      }
+    },
+    "nl": {
+      "label": "Nederlands",
+      "lang": "nl",
+      "themeConfig": {
+        ...ui["nl"],
+        "siteTitle": "Documentatie",
+        "sidebar": sidebar('/nl/', 11),
+        "sidebarMenuLabel": "Menu",
+        "langMenuLabel": "Taal wijzigen",
+        "darkModeSwitchLabel": "Weergave",
+        "returnToTopLabel": "Terug naar boven"
+      }
+    },
+    "pl": {
+      "label": "Polski",
+      "lang": "pl",
+      "themeConfig": {
+        ...ui["pl"],
+        "siteTitle": "Dokumentacja",
+        "sidebar": sidebar('/pl/', 12),
+        "sidebarMenuLabel": "Menu",
+        "langMenuLabel": "Zmień język",
+        "darkModeSwitchLabel": "Wygląd",
+        "returnToTopLabel": "Wróć na górę"
+      }
+    },
+    "pt-BR": {
+      "label": "Português (Brasil)",
+      "lang": "pt-BR",
+      "themeConfig": {
+        ...ui["pt-BR"],
+        "siteTitle": "Documentação",
+        "sidebar": sidebar('/pt-BR/', 9),
+        "sidebarMenuLabel": "Menu",
+        "langMenuLabel": "Alterar idioma",
+        "darkModeSwitchLabel": "Aparência",
+        "returnToTopLabel": "Voltar ao topo"
       }
     },
     "vi": {
@@ -168,148 +261,56 @@ export default defineConfig({
         "returnToTopLabel": "Başa dön"
       }
     },
-    "id": {
-      "label": "Bahasa Indonesia",
-      "lang": "id",
+    "ru": {
+      "label": "Русский",
+      "lang": "ru",
       "themeConfig": {
-        ...ui["id"],
-        "siteTitle": "Panduan",
-        "sidebar": sidebar('/id/', 13),
-        "sidebarMenuLabel": "Menu",
-        "langMenuLabel": "Ganti bahasa",
-        "darkModeSwitchLabel": "Tampilan",
-        "returnToTopLabel": "Kembali ke atas"
+        ...ui["ru"],
+        "siteTitle": "Документация",
+        "sidebar": sidebar('/ru/', 16),
+        "sidebarMenuLabel": "Меню",
+        "langMenuLabel": "Выбрать язык",
+        "darkModeSwitchLabel": "Оформление",
+        "returnToTopLabel": "Наверх"
       }
     },
-    "pl": {
-      "label": "Polski",
-      "lang": "pl",
+    "uk": {
+      "label": "Українська",
+      "lang": "uk",
       "themeConfig": {
-        ...ui["pl"],
-        "siteTitle": "Dokumentacja",
-        "sidebar": sidebar('/pl/', 12),
-        "sidebarMenuLabel": "Menu",
-        "langMenuLabel": "Zmień język",
-        "darkModeSwitchLabel": "Wygląd",
-        "returnToTopLabel": "Wróć na górę"
+        ...ui["uk"],
+        "siteTitle": "Документація",
+        "sidebar": sidebar('/uk/', 17),
+        "sidebarMenuLabel": "Меню",
+        "langMenuLabel": "Вибрати мову",
+        "darkModeSwitchLabel": "Оформлення",
+        "returnToTopLabel": "Нагору"
       }
     },
-    "nl": {
-      "label": "Nederlands",
-      "lang": "nl",
+    "hi": {
+      "label": "हिन्दी",
+      "lang": "hi",
       "themeConfig": {
-        ...ui["nl"],
-        "siteTitle": "Documentatie",
-        "sidebar": sidebar('/nl/', 11),
-        "sidebarMenuLabel": "Menu",
-        "langMenuLabel": "Taal wijzigen",
-        "darkModeSwitchLabel": "Weergave",
-        "returnToTopLabel": "Terug naar boven"
+        ...ui["hi"],
+        "siteTitle": "दस्तावेज़",
+        "sidebar": sidebar('/hi/', 18),
+        "sidebarMenuLabel": "मेन्यू",
+        "langMenuLabel": "भाषा बदलें",
+        "darkModeSwitchLabel": "थीम",
+        "returnToTopLabel": "ऊपर जाएँ"
       }
     },
-    "it": {
-      "label": "Italiano",
-      "lang": "it",
+    "th": {
+      "label": "ไทย",
+      "lang": "th",
       "themeConfig": {
-        ...ui["it"],
-        "siteTitle": "Documentazione",
-        "sidebar": sidebar('/it/', 10),
-        "sidebarMenuLabel": "Menu",
-        "langMenuLabel": "Cambia lingua",
-        "darkModeSwitchLabel": "Aspetto",
-        "returnToTopLabel": "Torna in alto"
-      }
-    },
-    "pt-BR": {
-      "label": "Português (Brasil)",
-      "lang": "pt-BR",
-      "themeConfig": {
-        ...ui["pt-BR"],
-        "siteTitle": "Documentação",
-        "sidebar": sidebar('/pt-BR/', 9),
-        "sidebarMenuLabel": "Menu",
-        "langMenuLabel": "Alterar idioma",
-        "darkModeSwitchLabel": "Aparência",
-        "returnToTopLabel": "Voltar ao topo"
-      }
-    },
-    "de": {
-      "label": "Deutsch",
-      "lang": "de",
-      "themeConfig": {
-        ...ui["de"],
-        "siteTitle": "Dokumentation",
-        "sidebar": sidebar('/de/', 8),
-        "sidebarMenuLabel": "Menü",
-        "langMenuLabel": "Sprache wechseln",
-        "darkModeSwitchLabel": "Darstellung",
-        "returnToTopLabel": "Nach oben"
-      }
-    },
-    "fr": {
-      "label": "Français",
-      "lang": "fr",
-      "themeConfig": {
-        ...ui["fr"],
-        "siteTitle": "Documentation",
-        "sidebar": sidebar('/fr/', 7),
-        "sidebarMenuLabel": "Menu",
-        "langMenuLabel": "Changer de langue",
-        "darkModeSwitchLabel": "Apparence",
-        "returnToTopLabel": "Retour en haut"
-      }
-    },
-    "es": {
-      "label": "Español",
-      "lang": "es",
-      "themeConfig": {
-        ...ui["es"],
-        "siteTitle": "Documentación",
-        "sidebar": sidebar('/es/', 6),
-        "sidebarMenuLabel": "Menú",
-        "langMenuLabel": "Cambiar de idioma",
-        "darkModeSwitchLabel": "Apariencia",
-        "returnToTopLabel": "Volver arriba"
-      }
-    },
-    "ja": {
-      "label": "日本語",
-      "lang": "ja",
-      "themeConfig": {
-        ...ui["ja"],
-        "siteTitle": "ガイド",
-        "sidebar": sidebar('/ja/', 2),
-        "sidebarMenuLabel": "メニュー",
-        "langMenuLabel": "言語を変更",
-        "darkModeSwitchLabel": "外観",
-        "returnToTopLabel": "先頭に戻る"
-      }
-    },
-    "ko": {
-      "label": "한국어",
-      "lang": "ko",
-      "themeConfig": {
-        ...ui["ko"],
-        "siteTitle": "가이드",
-        "sidebar": sidebar('/ko/', 3),
-        "sidebarMenuLabel": "메뉴",
-        "langMenuLabel": "언어 변경",
-        "darkModeSwitchLabel": "화면 모드",
-        "returnToTopLabel": "맨 위로"
-      }
-    },
-    "ar": {
-      "label": "العربية",
-      "lang": "ar",
-      "dir": "rtl",
-      "themeConfig": {
-        ...ui["ar"],
-        "siteTitle": "الدليل",
-        "sidebar": sidebar('/ar/', 4),
-        "sidebarMenuLabel": "القائمة",
-        "langMenuLabel": "تغيير اللغة",
-        "darkModeSwitchLabel": "المظهر",
-        "returnToTopLabel": "العودة إلى الأعلى"
+        ...ui["th"],
+        "siteTitle": "คู่มือ",
+        "sidebar": sidebar('/th/', 19),
+        "sidebarMenuLabel": "เมนู",
+        "langMenuLabel": "เปลี่ยนภาษา",
+        "darkModeSwitchLabel": "ธีม",
+        "returnToTopLabel": "กลับขึ้นด้านบน"
       }
     }
   },
