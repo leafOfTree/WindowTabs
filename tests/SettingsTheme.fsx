@@ -830,13 +830,22 @@ let main() =
                 check (size.Width<=available) (sprintf "Resource label clipped in %s: %s (%d > %d)" code (tr name) size.Width available)
             for property in meanings do
                 let text = tr (property.GetValue(null) :?> LocalizedText)
+                // GDI can draw one line taller than Font.Height, especially at 96 DPI.
+                let line = TextRenderer.MeasureText(text,caption,Size.Empty,TextFormatFlags.NoPrefix ||| TextFormatFlags.SingleLine)
                 let size = TextRenderer.MeasureText(text,caption,Size(width,Int32.MaxValue),TextFormatFlags.NoPrefix ||| TextFormatFlags.WordBreak)
-                check (size.Height<=caption.Height) (sprintf "%s wraps in %s at %d px: %s" property.Name code width text)
+                let foot = Size(width,Dpi.scale 26)
+                check (line.Width<=foot.Width && size.Height<=line.Height && size.Height<=foot.Height)
+                      (sprintf "%s in %s at %d DPI: single line %A, laid out %A, foot %A" property.Name code (Dpi.value()) line size foot)
+        let pageDpi = Dpi.value()
         try
             for code,_,_ in Localization.languages do
                 Localization.setPreference code
                 verifyFace code
-                verifyResourceText code
+                try
+                    for dpi in List.distinct [96;120;pageDpi] do
+                        Dpi.set dpi
+                        verifyResourceText code
+                finally Dpi.set pageDpi
             Localization.setPreference "system"
             for culture,code in ["zh-TW","zh-Hant"; "ar-SA","ar"; "en-US","en"] do
                 thread.CurrentUICulture <- System.Globalization.CultureInfo.GetCultureInfo(culture)
