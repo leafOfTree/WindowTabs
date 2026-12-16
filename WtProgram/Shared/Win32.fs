@@ -519,14 +519,18 @@ and
 
     member this.minimize() = WinUserApi.ShowWindow(hwnd, ShowWindowCommands.SW_MINIMIZE).ignore
     
-    member this.restore() = 
-        WinUserApi.ShowWindow(hwnd, ShowWindowCommands.SW_RESTORE).ignore
+    member this.restore() =
+        WinUserApi.ShowWindow(hwnd, ShowWindowCommands.SW_RESTORE) |> ignore
+        // ShowWindow reports prior visibility. An elevated window may still be minimized
+        // but accept the same Restore command as its system menu.
+        if this.isMinimized then
+            WinUserApi.PostMessage(hwnd, WindowMessages.WM_SYSCOMMAND, IntPtr(SystemMenuCommandValues.SC_RESTORE), IntPtr.Zero) |> ignore
 
     member this.close() = WinUserApi.PostMessage(hwnd, WindowMessages.WM_SYSCOMMAND, IntPtr(SystemMenuCommandValues.SC_CLOSE), IntPtr.Zero).ignore
 
     member this.setForegroundOrRestore(force) =
         if this.isMinimized then
-            WinUserApi.ShowWindow(this.hwnd, ShowWindowCommands.SW_RESTORE).ignore
+            this.restore()
         else 
             this.setForeground(force)
     
