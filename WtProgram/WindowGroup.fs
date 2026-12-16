@@ -2908,6 +2908,9 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         Services.program.setTabColorOverride(hwnd,color)
         this.refreshTabColor(hwnd)
 
+    member this.refreshTabName hwnd =
+        if this.windows.contains hwnd then this.setTabInfo(hwnd)
+
     member this.setTabName(hwnd,name) =
         Services.program.setWindowNameOverride(hwnd, name)
         this.setTabInfo(hwnd)

@@ -1234,6 +1234,31 @@ let main() =
                 Thread.Sleep(5)
         finally probe.DestroyHandle()
         check (insideCall.Value = Some true) (sprintf "A cloaked window counted as shown inside an input-synchronous call: %A" insideCall.Value)
+    // Simulate a target that stays minimized after the direct restore request.
+    do
+        let mutable commands = 0
+        use target =
+            { new System.Windows.Forms.Form(ShowInTaskbar=false) with
+                override this.WndProc(m) =
+                    if m.Msg=WindowMessages.WM_SYSCOMMAND && m.WParam=IntPtr(SystemMenuCommandValues.SC_RESTORE) then
+                        commands <- commands+1
+                    base.WndProc(&m) }
+        target.Show()
+        let window = OS().windowFromHwnd target.Handle
+        window.minimize()
+        window.setForegroundOrRestore(false)
+        System.Windows.Forms.Application.DoEvents()
+        check (not window.isMinimized && commands=0) "Direct restore sent a redundant system command"
+        window.minimize()
+        let mutable rejectOnce = true
+        target.Resize.Add(fun _ ->
+            if rejectOnce && not window.isMinimized then
+                rejectOnce <- false
+                window.minimize())
+        window.setForegroundOrRestore(false)
+        check (not rejectOnce && window.isMinimized) "The fixture did not stay minimized after direct restore"
+        System.Windows.Forms.Application.DoEvents()
+        check (not window.isMinimized && commands=1) "Switcher did not request one system restore after direct restore failed"
     // Owned application windows bypass the ordinary Alt+Tab ownership filter, but
     // must still disappear when DWM cloaks them on another desktop.
     do

@@ -1169,6 +1169,7 @@ let main() =
                             member _.showGroupScope _ = ()
                             member _.showHints _ = ()
                             member _.beginSearch(_,_) = ()
+                            member _.endSearch() = ()
                             member _.navigationSteps = 1,1
                             member _.replaceRows _ = ()
                             member _.show() = firstFrames.Add(selected)
@@ -1205,6 +1206,7 @@ let main() =
                     member _.showGroupScope enabled = shownGroupScope <- enabled
                     member _.showHints labels = displayedHints <- labels
                     member _.beginSearch(changed,_) = filterRows <- changed
+                    member _.endSearch() = filterRows <- ignore
                     member _.navigationSteps = 1,1
                     member _.replaceRows _ = replacedSearchRows <- replacedSearchRows+1
                     member _.show() = ()
@@ -1297,7 +1299,7 @@ let main() =
                 let browse = TaskSwitchAction(List2([TaskWindowItem(1n,None);TaskWindowItem(2n,None)]),"List",view=view,activate=activated.Add,search=(fun () -> fun _ -> [{window=TaskWindowItem(3n,None);title="Matched";highlights=[]}]))
                 let rowsBeforeSearch = replacedSearchRows
                 let chord = SwitchSearchChord()
-                let key message vk alt = chord.Handle(message,int vk,alt,browse.enterSearch)
+                let key message vk alt = chord.Handle(message,int vk,alt,browse.toggleSearch)
                 let down,up = Bemo.WindowMessages.WM_KEYDOWN,Bemo.WindowMessages.WM_KEYUP
                 check ((key down Keys.Q false).IsNone && (key down Keys.Space true).IsNone) "Search intercepted an unrelated key"
                 check (key down Keys.Q true=Some 1 && key down Keys.Q true=Some 1 && key up Keys.Q false=Some 1)
@@ -1310,6 +1312,14 @@ let main() =
                 check (Seq.toList activated=[2n]) "Releasing Alt after entering search activated the browsing selection"
                 filterRows "match"
                 check (browse.selectedHwnd=3n) "Inline search did not select the matching group member"
+                check (key down Keys.Q true=Some 1 && key down Keys.Q true=Some 1 && key up Keys.Q false=Some 1)
+                    "Returning from search leaked the Q chord"
+                browse.releaseAlt()
+                check (browse.browsingWithoutAlt && browse.selectedHwnd=2n && Seq.toList activated=[2n])
+                    "The second Alt+Q did not return to the original selection"
+                key down Keys.Q true |> ignore
+                key up Keys.Q false |> ignore
+                filterRows "match"
                 browse.switchEnd(false)
                 check (Seq.toList activated=[2n;3n]) "Enter activated a stale browsing selection"
             do
@@ -1354,11 +1364,11 @@ let main() =
                 check (Seq.toList duplicateTargets=[windows.[1].Handle]) "Same-title windows were not selected by their distinct handles"
                 List.iter2(fun (window:Form) title -> window.Text <- title) windows originalTitles
                 let items count = List2([ for index in 0..count-1 -> TaskWindowItem(windows.[index%windows.Length].Handle,(if index=1 then Some(GroupOfApps []) else None)) ])
-                for style in ["Icons";"List"] do
+                for style in ["Icons";"List";"Magic"] do
                     let browsing = items 2
                     let view =
                         if style="List" then TaskSwitchForm(TaskSwitchListControl(browsing),search=ignore) :> ITaskSwitchView
-                        else TaskSwitchIconView(browsing,search=ignore) :> ITaskSwitchView
+                        else TaskSwitchIconView(browsing,search=ignore,magic=(style="Magic")) :> ITaskSwitchView
                     let entries = windows |> List.map(fun w -> { TabSearch.create w.Handle w.Text w.Text "" with group=1 })
                     let search() = TabSearch.switcherResults entries
                     check ((search() "Studio" |> List.map(fun row -> row.title))=[windows.[2].Text]) "Alt+Tab appended a group label to a window title"
@@ -1393,8 +1403,21 @@ let main() =
                         check (action.selectedHwnd=windows.[0].Handle) "An empty search should keep the browsing selection"
                         input.Text <- "absent"
                         input.Text <- "Studio"
+                        if style="Magic" then settleSwitcherResize()
                         check (host.Visible && host.Handle=fst before && host.Bounds=searchBounds && action.selectedHwnd=windows.[2].Handle)
                               "Search did not filter in the original Alt+Tab window"
+                        action.toggleSearch()
+                        action.releaseAlt()
+                        Application.DoEvents()
+                        settleSwitcherResize()
+                        check (input.IsDisposed && host.Visible && host.Bounds=snd before && action.selectedHwnd=windows.[0].Handle && accepted.Count=0)
+                            (sprintf "%s did not restore browsing after Alt+Q" style)
+                        action.toggleSearch()
+                        Application.DoEvents()
+                        let reopened = controls host |> Seq.pick(function :? TextBox as t -> Some t | _ -> None)
+                        check (reopened.Text="") "Reopening search retained the previous query"
+                        reopened.Text <- "Studio"
+                        if style="Magic" then settleSwitcherResize()
                         action.switchEnd(false)
                         check (Seq.toList accepted=[windows.[2].Handle]) "Inline search activated a different window"
                     finally action.switchEnd(true)
@@ -1573,7 +1596,23 @@ let main() =
                 try
                     for progress in [0.0f;0.2f;0.5f;0.7f] do
                         check (MagicCardLayout.elevation progress=0.0f) "Magic card rises through its neighbour before sliding out"
-                        check (MagicCardLayout.stackOrder 3 ([|0.0f;progress;0.0f|] |> Array.map MagicCardLayout.elevation)=[0;1;2]) "Extracting Magic card jumps above its right neighbour"
+                        let incoming = MagicCardLayout.elevation progress
+                        for left,right in [1.0f,0.0f;0.0f,1.0f;0.8f,0.6f] do
+                            check (MagicCardLayout.handoffOrder 0 1 [|left;incoming;right|]=[0;1;2])
+                                "The sliding card must cover the left neighbour and stay under the right neighbour"
+                    check (MagicCardLayout.handoffOrder 0 1 [|0.8f;MagicCardLayout.elevation 0.85f;0.0f|]=[0;2;1])
+                        "The card did not come forward after clearing its neighbour"
+                    check (MagicCardLayout.handoffOrder 3 1 [|1.0f;0.0f;0.8f;0.0f|]=[0;1;2;3] &&
+                           MagicCardLayout.handoffOrder 3 1 [|0.8f;0.5f;0.0f;0.0f|]=[0;2;1;3])
+                        "Tiered cards lost their overlap during extraction or crossed into the next tier"
+                    for progress in [0.0f;0.25f;0.5f;0.75f;1.0f] do
+                        let returning = MagicCardLayout.tierTransition false 1.0f progress |> MagicCardLayout.tierElevation
+                        let incoming = MagicCardLayout.tierTransition true 0.0f progress |> MagicCardLayout.tierElevation
+                        let depth = [|0.0f;returning;0.0f;0.0f;incoming;0.0f|]
+                        check (MagicCardLayout.handoffOrder 3 4 depth |> List.take 3 = [0;1;2])
+                            "A returning card covered its right neighbour after switching rows"
+                        check (MagicCardLayout.handoffOrder 3 1 (Array.rev depth) |> List.skip 3 = [3;4;5])
+                            "Returning to the upper row changed the lower row's overlap"
                     check (MagicCardLayout.extraction 0.7f=1.0f && MagicCardLayout.elevation 1.0f=1.0f) "Magic extraction and elevation do not finish in order"
                     let startZoom,startRise,startAlpha = MagicCardPlay.progressValues 0.0f
                     let endZoom,endRise,endAlpha = MagicCardPlay.progressValues 1.0f

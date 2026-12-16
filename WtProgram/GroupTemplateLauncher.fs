@@ -29,20 +29,23 @@ type GroupTemplateLauncher(launches:WindowLaunchTracker) =
                     | _ -> ()
                 DebugLog.writef "Group template editor closed: saved=%b" editor.Saved.IsSome
 
-    member _.Save(hwnd:IntPtr) =
-        DebugLog.writef "Group template capture requested: hwnd=%A waiting=%d" hwnd captureTimers.Count
-        let failed() = Notice.error (tr Strings.GroupTemplates.title) (tr Strings.GroupTemplates.captureFailed)
-        if captureTimers.Count>0 then Notice.show (tr Strings.GroupTemplates.title) (tr Strings.GroupTemplates.saving) else
+    member this.Save(hwnd:IntPtr) =
         match Services.desktop.groups.list |> List.tryFind(fun group -> group.windows.contains((=) hwnd)) with
-        | None -> failed()
-        | Some group ->
-            let windows = group.windows.list
+        | None -> Notice.error (tr Strings.GroupTemplates.title) (tr Strings.GroupTemplates.captureFailed)
+        | Some group -> this.Capture(group.windows.list |> List.map(fun h -> h,false),false)
+
+    member this.Capture(tabs:(IntPtr * bool) list,confirm) =
+        DebugLog.writef "Group template capture requested: tabs=%d waiting=%d" tabs.Length captureTimers.Count
+        let failed() = Notice.error (tr Strings.GroupTemplates.title) (tr Strings.GroupTemplates.captureFailed)
+        if tabs.IsEmpty then failed()
+        elif captureTimers.Count>0 then Notice.show (tr Strings.GroupTemplates.title) (tr Strings.GroupTemplates.saving)
+        else
             // A slow Shell query must not discard locations already captured for other tabs.
-            let items = windows |> List.map(fun hwnd ->
+            let items = tabs |> List.map(fun (hwnd,pending) ->
                 let window = os.windowFromHwnd hwnd
                 let title = try window.text with _ -> ""
                 let task =
-                    if window.className="CabinetWClass" || window.className="ExploreWClass" then
+                    if not pending && (window.className="CabinetWClass" || window.className="ExploreWClass") then
                         Threading.Tasks.Task.Run(fun () -> Shell.templateFolder hwnd |> Option.map WindowLaunch.item)
                     else
                         let app = try window.pid.processPath with _ -> ""
@@ -52,7 +55,11 @@ type GroupTemplateLauncher(launches:WindowLaunchTracker) =
                 let captured = items |> List.map(fun (task,title) ->
                     (if task.Status=Threading.Tasks.TaskStatus.RanToCompletion then task.Result else None),title)
                 DebugLog.writef "Group template capture completed: items=%d" captured.Length
-                GroupTemplates.saveLive captured
+                if not confirm then GroupTemplates.saveLive captured
+                elif captured |> List.exists (fst >> Option.isNone) then failed()
+                else
+                    let name = tr (Strings.GroupTemplates.defaultName (GroupTemplates.list().Length+1))
+                    this.Edit {id=Guid.NewGuid().ToString("N");name=name;items=captured |> List.choose fst}
             if items |> List.forall(fun (task,_) -> task.IsCompleted) then complete()
             else
                 let timer = new Timer(Interval=100)

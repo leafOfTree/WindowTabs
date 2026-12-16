@@ -607,6 +607,33 @@ let main() =
                 let tab = forms.[forms.Count-1].Handle
                 pumpUntil "New tab did not join beside its anchor" (fun () ->
                     not launcher.IsBusy && (commandGroup :> IGroup).windows.list=[a;tab;b])
+                // One app creates a window, the other only activates its existing instance.
+                let mutable starts = 0
+                let mutable fresh = IntPtr.Zero
+                let startEditor _ =
+                    starts <- starts+1
+                    if starts=1 then fresh <- (makeForm "Background editor tab").Handle
+                    Diagnostics.Process.GetCurrentProcess()
+                use editorLaunch = new WindowLaunchTracker(start=startEditor,timeout=TimeSpan.FromSeconds 4.)
+                let row = GroupDraft.ofGroup commandGroup.hwnd [a;tab;b] Set.empty GroupLayout.Single
+                let original = DesktopDraft.ofDesktop [row] []
+                let pending = Map.ofList [-10001n,a;-10000n,b]
+                let edited = {original with groups=[{row with tabs=[b;-10001n;tab;a;-10000n]}]}
+                program.saveEditorDraft({original=original;draft=edited;pending=pending;names=Map.ofList [tab,Some "Saved now"]},editorLaunch)
+                let order() = (commandGroup :> IGroup).windows.list
+                pumpUntil "The editor did not start both launches" (fun () -> starts=2)
+                check (editorLaunch.IsBusy && order()=[b;tab;a] && Services.program.getWindowNameOverride tab=Some "Saved now")
+                    "A pending launch delayed the editor's title or order changes"
+                pumpUntil "The new tab waited for the single-instance app" (fun () -> order()=[b;fresh;tab;a])
+                check editorLaunch.IsBusy "The successful launch did not settle independently"
+                pumpUntil "The single-instance launch never timed out" (fun () -> not editorLaunch.IsBusy)
+                check (order()=[b;fresh;tab;a]) "A timeout moved an existing tab"
+                let mutable editorReply = None
+                let offset = forms.Count
+                launcher.LaunchEditorTabs([item "first";item "second"],fun matches errors -> editorReply <- Some(List.sort matches,errors))
+                pumpUntil "Editor launches did not settle" (fun () -> not launcher.IsBusy)
+                check (editorReply=Some([0,forms.[offset].Handle;1,forms.[offset+1].Handle],[]))
+                    "Editor launches did not preserve the placeholder for each requested window"
                 let mutable workspaceReply = None
                 launcher.LaunchMissing([path],false,fun handles errors -> workspaceReply <- Some(handles,errors))
                 let workspaceWindow = forms.[forms.Count-1].Handle

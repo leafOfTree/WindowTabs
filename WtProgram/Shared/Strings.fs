@@ -10346,6 +10346,27 @@ module Strings =
 
     /// The group editor's popup.
     module GroupEditor =
+        let noNewWindow =
+            { en="The app did not open a new window. It may only support one window."
+              zh="应用未打开新窗口，可能只支持单个窗口。"
+              zhHant="應用程式未開啟新視窗，可能只支援單一視窗。"
+              ja="アプリが新しいウィンドウを開きませんでした。一度に 1 つのウィンドウしか開けない可能性があります。"
+              ar="لم يفتح التطبيق نافذة جديدة. قد لا يدعم سوى نافذة واحدة."
+              ko="앱에서 새 창이 열리지 않았습니다. 한 번에 하나의 창만 지원하는 앱일 수 있습니다."
+              id="Aplikasi tidak membuka jendela baru. Aplikasi ini mungkin hanya mendukung satu jendela."
+              de="Die App hat kein neues Fenster geöffnet. Möglicherweise unterstützt sie nur ein Fenster."
+              es="La aplicación no abrió una ventana nueva. Es posible que solo admita una ventana."
+              fr="L’application n’a pas ouvert de nouvelle fenêtre. Elle ne prend peut-être en charge qu’une seule fenêtre."
+              it="L’app non ha aperto una nuova finestra. Potrebbe supportare una sola finestra."
+              nl="De app heeft geen nieuw venster geopend. Mogelijk ondersteunt de app maar één venster."
+              pl="Aplikacja nie otworzyła nowego okna. Być może obsługuje tylko jedno okno."
+              pt="O aplicativo não abriu uma nova janela. Talvez ele só permita abrir uma janela por vez."
+              vi="Ứng dụng không mở cửa sổ mới. Có thể ứng dụng chỉ hỗ trợ một cửa sổ."
+              tr="Uygulama yeni bir pencere açmadı. Yalnızca tek bir pencereyi destekliyor olabilir."
+              ru="Приложение не открыло новое окно. Возможно, оно поддерживает только одно окно."
+              uk="Програма не відкрила нове вікно. Можливо, вона підтримує лише одне вікно."
+              hi="ऐप ने नई विंडो नहीं खोली। हो सकता है कि ऐप एक बार में सिर्फ़ एक विंडो खोल सके।"
+              th="แอปไม่ได้เปิดหน้าต่างใหม่ แอปนี้อาจรองรับเพียงหน้าต่างเดียว" }
         let temporaryTab = { en="Temporary tab. App rules stay unchanged.";
                              zh="临时标签。应用规则不变。";
                              zhHant="暫時分頁。應用程式規則維持不變。";
