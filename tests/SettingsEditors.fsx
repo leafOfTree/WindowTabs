@@ -526,7 +526,7 @@ let main() =
     // An open window with an icon of its own stands for the Downloads folder.
     let openWindow = new Form(ShowInTaskbar=false,Icon=SystemIcons.Information)
     openWindow.CreateControl()
-    let draggedTogether() = [4711,"",["NOTEPAD.EXE","Notes - Notepad",IntPtr.Zero,true;"EXPLORER.EXE","Downloads",openWindow.Handle,false]]
+    let draggedTogether() = [4711,"",["NOTEPAD.EXE","Notes - Notepad",IntPtr.Zero,GroupRestoreStatus.Remembered;"EXPLORER.EXE","Downloads",openWindow.Handle,GroupRestoreStatus.SharedTitle]]
     let handMade = ref (draggedTogether())
     let windowKeys : WindowShortcut list ref = ref []
     let groupKeys : GroupShortcut list ref = ref []
@@ -1806,8 +1806,8 @@ otepad.exe"]},
         do
             let dragged = handMade.Value
             menu.UpdateApplications []
-            handMade.Value <- [4712,"",[Path.Combine(Environment.GetFolderPath Environment.SpecialFolder.Windows,"notepad.exe"),"Closed notes",IntPtr.Zero,true;
-                                        "NOT-RUNNING-APP.EXE","",IntPtr.Zero,true]]
+            handMade.Value <- [4712,"",[Path.Combine(Environment.GetFolderPath Environment.SpecialFolder.Windows,"notepad.exe"),"Closed notes",IntPtr.Zero,GroupRestoreStatus.Remembered;
+                                        "NOT-RUNNING-APP.EXE","",IntPtr.Zero,GroupRestoreStatus.Remembered]]
             groupView.Reload()
             let row = draggedTree.Roots |> Seq.find(fun row -> row.Glyph=TabsGlyph)
             assertTrue (row.Chips |> List.map(fun chip -> chip.Text)=["Closed notes";"NOT-RUNNING-APP.EXE"]
@@ -1815,8 +1815,10 @@ otepad.exe"]},
                        "A closed window of an app not running had no icon, or not a grey one"
             // A dragged group with a colour shows it as a dot in place of its mark.
             let chosen = PaletteColor Theme.tabColorOrder.Head
-            handMade.Value <- [4713,Theme.formatTabColor chosen,["NOTEPAD.EXE","Notes - Notepad",IntPtr.Zero,true;"EXPLORER.EXE","Downloads",IntPtr.Zero,true]]
+            handMade.Value <- [4713,Theme.formatTabColor chosen,["NOTEPAD.EXE","Notes - Notepad",IntPtr.Zero,GroupRestoreStatus.Remembered;"EXPLORER.EXE","Downloads",openWindow.Handle,GroupRestoreStatus.Temporary]]
             groupView.Reload()
+            assertTrue (draggedTree.Roots.[0].Chips.[1].Note=tr Strings.AppRules.temporaryGroup)
+                       "A temporary group member showed the duplicate title warning"
             assertTrue (draggedTree.Roots.Count=1 && draggedTree.Roots.[0].Swatch=Some(Theme.tabColor false chosen) && draggedTree.Roots.[0].Glyph=NoGlyph)
                        "A dragged group's colour is not shown as a dot on its row"
             handMade.Value <- dragged

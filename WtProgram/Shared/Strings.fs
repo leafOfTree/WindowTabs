@@ -10310,6 +10310,26 @@ module Strings =
     /// Written to the console a command line was given from.
     /// The group editor's popup.
     module GroupEditor =
+        let temporaryTab = { en="Temporary tab. App rules stay unchanged.";
+                             zh="临时标签。应用规则不变。";
+                             zhHant="暫時分頁。應用程式規則維持不變。";
+                             es="Pestaña temporal. Las reglas de la aplicación no cambian.";
+                             fr="Onglet temporaire. Les règles de l’application restent inchangées.";
+                             de="Temporärer Tab. Die Anwendungsregeln bleiben unverändert.";
+                             pt="Aba temporária. As regras do aplicativo não mudam.";
+                             it="Scheda temporanea. Le regole dell’app restano invariate.";
+                             ru="Временная вкладка. Правила приложения не изменятся.";
+                             hi="यह टैब अस्थायी है। ऐप के नियम नहीं बदलेंगे।";
+                             id="Tab sementara. Aturan aplikasi tidak berubah.";
+                             vi="Thẻ tạm thời. Quy tắc ứng dụng không thay đổi.";
+                             tr="Geçici sekme. Uygulama kuralları değişmez.";
+                             pl="Karta tymczasowa. Reguły aplikacji pozostają bez zmian.";
+                             nl="Tijdelijk tabblad. De appregels blijven ongewijzigd.";
+                             th="แท็บชั่วคราว กฎของแอปจะไม่เปลี่ยนแปลง";
+                             uk="Тимчасова вкладка. Правила програми не зміняться.";
+                             ja="一時的なタブです。アプリのルールは変わりません。";
+                             ko="임시 탭입니다. 앱 규칙은 바뀌지 않습니다.";
+                             ar="علامة تبويب مؤقتة. لن تتغيّر قواعد التطبيقات." }
         let undo = { en="Undo (Ctrl+Z)"; zh="撤销 (Ctrl+Z)"; zhHant="復原 (Ctrl+Z)"; es="Deshacer (Ctrl+Z)"; fr="Annuler (Ctrl+Z)";
                      de="Rückgängig (Ctrl+Z)"; pt="Desfazer (Ctrl+Z)"; it="Annulla (Ctrl+Z)"; ru="Отменить (Ctrl+Z)"; hi="पूर्ववत करें (Ctrl+Z)";
                      id="Urungkan (Ctrl+Z)"; vi="Hoàn tác (Ctrl+Z)"; tr="Geri al (Ctrl+Z)"; pl="Cofnij (Ctrl+Z)"; nl="Ongedaan maken (Ctrl+Z)";
@@ -15601,26 +15621,67 @@ module Strings =
         /// Said on hover over the icon of a group made by dragging tabs together, shown read-only
         /// after the named groups.
         /// An open window of a group made by hand that will not be put back in it after a restart.
-        let notKept = { en="Won't come back to this group after a restart: another window has had the same title"
-                        zh="重启后不会回到这个分组：有其他窗口用过同样的标题"
-                        zhHant="重新啟動後不會回到此群組：有其他視窗使用過相同的標題";
-                        es="No volverá a este grupo tras reiniciar: otra ventana ha tenido el mismo título";
-                        fr="Ne reviendra pas dans ce groupe après un redémarrage : une autre fenêtre a eu le même titre";
-                        de="Kehrt nach einem Neustart nicht in diese Gruppe zurück: Ein anderes Fenster hatte denselben Titel";
-                        pt="Não voltará para este grupo após reiniciar: outra janela já teve o mesmo título";
-                        it="Non tornerà in questo gruppo dopo il riavvio: un’altra finestra ha avuto lo stesso titolo";
-                        ru="Не вернётся в эту группу после перезапуска: у другого окна уже был такой же заголовок";
-                        hi="पुनरारंभ के बाद इस समूह में वापस नहीं आएगी: किसी अन्य विंडो का शीर्षक भी यही था";
-                        id="Tidak akan kembali ke grup ini setelah dimulai ulang: jendela lain pernah memiliki judul yang sama";
-                        vi="Sẽ không quay lại nhóm này sau khi khởi động lại: một cửa sổ khác từng có cùng tiêu đề";
-                        tr="Yeniden başlatmanın ardından bu gruba dönmeyecek: başka bir pencere aynı başlığa sahipti";
-                        pl="Nie wróci do tej grupy po ponownym uruchomieniu: inne okno miało już ten sam tytuł";
-                        nl="Keert na opnieuw opstarten niet terug naar deze groep: een ander venster heeft dezelfde titel gehad";
-                        th="จะไม่กลับมาที่กลุ่มนี้หลังรีสตาร์ท: มีหน้าต่างอื่นที่เคยใช้ชื่อเดียวกัน";
-                        uk="Не повернеться до цієї групи після перезапуску: інше вікно вже мало такий самий заголовок";
-                        ja="再起動後はこのグループに戻りません：同じタイトルのウィンドウが他にもありました"
-                        ar="لن تعود إلى هذه المجموعة بعد إعادة التشغيل: نافذة أخرى حملت العنوان نفسه"
-                        ko="다른 창과 제목이 같아 다시 시작하면 이 그룹으로 돌아오지 않습니다" }
+        let temporaryGroup = { en="Tabs are off for this app. This window won’t rejoin the group when WindowTabs restarts.";
+                               zh="此应用未启用标签。重启 WindowTabs 后，此窗口不会自动回到该分组。";
+                               zhHant="此應用程式未啟用分頁。重新啟動 WindowTabs 後，此視窗不會自動回到這個群組。";
+                               es="Las pestañas están desactivadas para esta aplicación. Esta ventana no volverá al grupo al reiniciar WindowTabs.";
+                               fr="Les onglets sont désactivés pour cette application. Cette fenêtre ne rejoindra pas le groupe au redémarrage de WindowTabs.";
+                               de="Für diese Anwendung sind Tabs deaktiviert. Nach einem Neustart von WindowTabs kehrt dieses Fenster nicht in die Gruppe zurück.";
+                               pt="As abas estão desativadas para este aplicativo. Esta janela não voltará ao grupo quando o WindowTabs for reiniciado.";
+                               it="Le schede sono disattivate per questa app. Al riavvio di WindowTabs, questa finestra non tornerà nel gruppo.";
+                               ru="Для этого приложения вкладки отключены. После перезапуска WindowTabs это окно не вернётся в группу.";
+                               hi="इस ऐप के लिए टैब बंद हैं। WindowTabs दोबारा शुरू होने पर यह विंडो समूह में वापस नहीं आएगी।";
+                               id="Tab dinonaktifkan untuk aplikasi ini. Jendela ini tidak akan kembali ke grup saat WindowTabs dimulai ulang.";
+                               vi="Ứng dụng này chưa bật thẻ. Cửa sổ này sẽ không trở lại nhóm khi bạn khởi động lại WindowTabs.";
+                               tr="Bu uygulama için sekmeler kapalı. WindowTabs yeniden başlatıldığında bu pencere gruba geri dönmez.";
+                               pl="Karty są wyłączone dla tej aplikacji. Po ponownym uruchomieniu WindowTabs to okno nie wróci do grupy.";
+                               nl="Tabbladen zijn uitgeschakeld voor deze app. Dit venster keert niet terug in de groep als u WindowTabs opnieuw start.";
+                               th="แอปนี้ไม่ได้เปิดใช้แท็บ เมื่อเริ่ม WindowTabs ใหม่ หน้าต่างนี้จะไม่กลับเข้ากลุ่ม";
+                               uk="Для цієї програми вкладки вимкнено. Після перезапуску WindowTabs це вікно не повернеться до групи.";
+                               ja="このアプリではタブが無効です。WindowTabs を再起動すると、このウィンドウはグループに戻りません。";
+                               ko="이 앱에서는 탭이 꺼져 있습니다. WindowTabs를 다시 시작하면 이 창은 그룹으로 돌아오지 않습니다.";
+                               ar="علامات التبويب معطّلة لهذا التطبيق. لن تعود هذه النافذة إلى المجموعة عند إعادة تشغيل WindowTabs." }
+        let unidentifiedWindow = { en="WindowTabs can’t identify this window, so it won’t rejoin the group after a restart.";
+                                   zh="WindowTabs 无法识别此窗口，重启后无法将它放回原分组。";
+                                   zhHant="WindowTabs 無法辨識此視窗，因此重新啟動後無法將它放回原來的群組。";
+                                   es="WindowTabs no puede identificar esta ventana, por lo que no volverá al grupo tras reiniciar WindowTabs.";
+                                   fr="WindowTabs ne peut pas identifier cette fenêtre. Elle ne rejoindra donc pas le groupe au redémarrage de WindowTabs.";
+                                   de="WindowTabs kann dieses Fenster nicht erkennen und es deshalb nach einem Neustart nicht wieder der Gruppe zuordnen.";
+                                   pt="O WindowTabs não consegue identificar esta janela. Por isso, ela não voltará ao grupo quando o WindowTabs for reiniciado.";
+                                   it="WindowTabs non riesce a identificare questa finestra e quindi non potrà reinserirla nel gruppo al riavvio.";
+                                   ru="WindowTabs не может распознать это окно, поэтому после перезапуска оно не вернётся в группу.";
+                                   hi="WindowTabs इस विंडो को पहचान नहीं पा रहा है। इसलिए दोबारा शुरू होने पर वह इसे समूह में वापस नहीं जोड़ पाएगा।";
+                                   id="WindowTabs tidak dapat mengenali jendela ini sehingga jendela tidak akan kembali ke grup saat WindowTabs dimulai ulang.";
+                                   vi="WindowTabs không nhận diện được cửa sổ này nên không thể đưa cửa sổ trở lại nhóm sau khi khởi động lại.";
+                                   tr="WindowTabs bu pencereyi tanıyamadığı için yeniden başlatıldığında pencereyi gruba geri ekleyemez.";
+                                   pl="WindowTabs nie rozpoznaje tego okna, więc po ponownym uruchomieniu nie doda go z powrotem do grupy.";
+                                   nl="WindowTabs herkent dit venster niet en kan het na een herstart daarom niet terugplaatsen in de groep.";
+                                   th="WindowTabs ระบุหน้าต่างนี้ไม่ได้ จึงไม่สามารถนำหน้าต่างกลับเข้ากลุ่มเมื่อเริ่มโปรแกรมใหม่";
+                                   uk="WindowTabs не може розпізнати це вікно, тому після перезапуску воно не повернеться до групи.";
+                                   ja="WindowTabs がこのウィンドウを識別できないため、再起動後に元のグループに戻せません。";
+                                   ko="WindowTabs에서 이 창을 식별할 수 없어 다시 시작해도 원래 그룹으로 되돌릴 수 없습니다.";
+                                   ar="يتعذّر على WindowTabs التعرّف على هذه النافذة، لذلك لن يعيدها إلى المجموعة عند إعادة تشغيله." }
+        let notKept = { en="Another window has used the same title. This window won’t rejoin the group when WindowTabs restarts."
+                        zh="其他窗口用过相同的标题。重启 WindowTabs 后，此窗口不会自动回到该分组。"
+                        zhHant="其他視窗曾使用相同的標題。重新啟動 WindowTabs 後，此視窗不會自動回到這個群組。";
+                        es="Otra ventana ha usado el mismo título. Esta ventana no volverá al grupo al reiniciar WindowTabs.";
+                        fr="Une autre fenêtre a déjà porté ce titre. Cette fenêtre ne rejoindra pas le groupe au redémarrage de WindowTabs.";
+                        de="Ein anderes Fenster hatte denselben Titel. Nach dem Neustart von WindowTabs kehrt dieses Fenster nicht in die Gruppe zurück.";
+                        pt="Outra janela já usou o mesmo título. Esta janela não voltará ao grupo quando o WindowTabs for reiniciado.";
+                        it="Un’altra finestra ha già avuto lo stesso titolo. Questa finestra non tornerà nel gruppo al riavvio di WindowTabs.";
+                        ru="У другого окна был такой же заголовок. После перезапуска WindowTabs это окно не вернётся в группу.";
+                        hi="एक और विंडो का शीर्षक भी यही था। WindowTabs दोबारा शुरू होने पर यह विंडो समूह में वापस नहीं आएगी।";
+                        id="Jendela lain pernah menggunakan judul yang sama. Jendela ini tidak akan kembali ke grup saat WindowTabs dimulai ulang.";
+                        vi="Một cửa sổ khác từng có cùng tiêu đề. Cửa sổ này sẽ không trở lại nhóm khi bạn khởi động lại WindowTabs.";
+                        tr="Başka bir pencere de aynı başlığı kullandı. WindowTabs yeniden başlatıldığında bu pencere gruba geri dönmez.";
+                        pl="Inne okno miało taki sam tytuł. Po ponownym uruchomieniu WindowTabs to okno nie wróci do grupy.";
+                        nl="Een ander venster had dezelfde titel. Dit venster keert niet terug in de groep als u WindowTabs opnieuw start.";
+                        th="หน้าต่างอื่นเคยใช้ชื่อเดียวกัน เมื่อเริ่ม WindowTabs ใหม่ หน้าต่างนี้จะไม่กลับเข้ากลุ่ม";
+                        uk="Інше вікно мало такий самий заголовок. Після перезапуску WindowTabs це вікно не повернеться до групи.";
+                        ja="ほかのウィンドウで同じタイトルが使われていたため、WindowTabs を再起動してもこのウィンドウはグループに戻りません。"
+                        ar="سبق أن استخدمت نافذة أخرى العنوان نفسه. لن تعود هذه النافذة إلى المجموعة عند إعادة تشغيل WindowTabs."
+                        ko="다른 창에서 같은 제목을 사용한 적이 있어 WindowTabs를 다시 시작해도 이 창은 그룹으로 돌아오지 않습니다." }
+        /// Shown over the icon of a group made by dragging tabs together.
         let handMadeGroups = { en="Manually grouped windows"; zh="手动分组的窗口"; zhHant="手動分組的視窗";
                                es="Ventanas agrupadas manualmente";
                                fr="Fenêtres regroupées manuellement";

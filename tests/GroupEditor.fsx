@@ -1278,6 +1278,30 @@ let main() =
              | None -> failwith "The row's menu offered no Ungroup")
             check ((editor.Draft.groups |> List.map(fun g -> g.tabs))=[[c];[a];[b]] && editor.Draft.loose.IsEmpty) (sprintf "Ungroup by the menu did not leave each window a row of its own: %A" editor.Draft)
             editor.Close()
+        do
+            let shown = [a;b] |> List.map(fun h -> {hwnd=h; name="Terminal"; icon=None; minimized=true})
+            let desk = DesktopDraft.ofDesktop [GroupDraft.ofGroup (IntPtr 1) [a;b] Set.empty GroupLayout.Single] []
+            let editor = GroupEditorForm(desk,[],shown,None,temporary=Set.singleton b)
+            let ungroup items = items |> List.pick(function CmiRegular r when r.text=tr Strings.GroupEditor.ungroup -> Some r.click | _ -> None)
+            ungroup (editor.TabMenu b) ()
+            check (editor.Draft.loose=[b] && editor.Draft.groups.Head.tabs=[a]) "Temporary tab did not return to ungrouped windows"
+            editor.Close()
+            for previews in [false;true] do
+                let editor = GroupEditorForm(desk,[],shown,None,temporary=Set.singleton b,previews=previews)
+                let centre (r:Rectangle) = Point(r.X+r.Width/2,r.Y+r.Height/2)
+                let drag (source:Rectangle) (target:Rectangle) =
+                    editor.MouseDown(centre source)
+                    editor.MouseMove(centre target)
+                    editor.MouseUp(centre target)
+                let tab() = editor.Layout.rows.Head.tabs |> List.find(fst >> (=) b) |> snd
+                check (editor.Layout.loose.Height>0 && editor.Layout.looseTabs.IsEmpty) "Temporary tabs lost their empty return target"
+                drag (tab()) editor.Layout.loose
+                check (editor.Draft.loose=[b] && (DesktopPlan.make desk editor.Draft).detached=[b]) "Dropping a temporary tab did not detach it"
+                drag (snd editor.Layout.looseTabs.Head) (snd editor.Layout.rows.Head.tabs.Head)
+                check (editor.Draft.loose.IsEmpty && editor.Layout.loose.Height>0) "Joining the last temporary window hid the return target"
+                drag (tab()) editor.Layout.loose
+                check (editor.Draft.loose=[b] && editor.Draft.closing.IsEmpty) "A temporary window could not be dragged back"
+                editor.Close()
         // A row with a long first title is named short in the menus, so one title does not set
         // the submenu's width.
         do
