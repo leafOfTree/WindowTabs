@@ -991,7 +991,7 @@ type TabStripDecorator(group:WindowGroup) as this =
                                     member _.OnCompleted() = obs.OnCompleted() }) } }
             makeIconMenu Strings.TabMenu.tabIcon Strings.TabMenu.restoreTabIcon
                 (fun () -> Services.program.getTabIcon hwnd) (fun path -> group.setTabIcon(hwnd,path))
-                (fun path -> group.run(SetTabIcon((if switched then group.topWindow else hwnd),path))) (Some targetTabs)
+                (fun path -> group.run(if switched then SetActiveTabIcon path else SetTabIcon(hwnd,path))) (Some targetTabs)
 
         List2([
             Some(newTabItem)
