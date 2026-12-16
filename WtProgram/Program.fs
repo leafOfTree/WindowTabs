@@ -970,7 +970,11 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                     | None -> this.showChoices(tr command.text.caption,options); Result.Ok ""
                     | Some wanted ->
                         match options |> List.tryFind(fun option -> String.Equals(option.label,wanted,StringComparison.CurrentCultureIgnoreCase)) with
-                        | Some option -> option.run() |> ignore; Result.Ok ""
+                        | Some option ->
+                            match option.run() with
+                            | Done | Stay | Again _ -> Result.Ok ""
+                            | Ask question -> this.showQuestion(option.label,question); Result.Ok ""
+                            | Choose nested -> this.showChoices(option.label,nested); Result.Ok ""
                         | None -> Result.Error (tr (Strings.CommandLine.noSuchChoice wanted (options |> List.map(fun option -> option.label))))
         | RestoreWorkspace name ->
             if this.workspaceSummaries() |> List.exists(fun (saved,_) -> saved=name) then this.restoreWorkspaceNamed name; Result.Ok ""
@@ -987,7 +991,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
     member private this.findGroupForWindow(window:Window) : GroupingPolicy.Source * IGroup option =
         GroupingPolicy.choose (isDroppedAndAwaitingGrouping.value.contains window.hwnd)
             (fun () -> launches.TryGroup window)
-            (fun () -> this.restoredDestination window)
+            (fun () -> if launches.HasPendingFolderFor window then None else this.restoredDestination window)
             (fun () -> this.tryGroupingRule window)
             (fun () -> this.tryAutoGroup window)
 
@@ -2163,7 +2167,8 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                     let members = batch.members |> List.filter(fun h -> WinUserApi.IsWindow h && source.windows.contains((=) h))
                     if not members.IsEmpty then
                         let strip,order = match target with Some(h,order) -> Some h,order | None -> None,members
-                        let step = {group=strip; tabs=order; appArrivals=Set.empty; joining=(if strip=Some batch.source then [] else members); reorder=true; parkedLayouts=None; layout=(if strip=Some batch.source then None else batch.split |> Option.map Split)}
+                        let deferSplit = strip.IsNone && batch.split.IsSome
+                        let step = {group=strip; tabs=order; appArrivals=Set.empty; joining=(if strip=Some batch.source then [] else members); reorder=true; parkedLayouts=None; layout=(if strip=Some batch.source || deferSplit then None else batch.split |> Option.map Split)}
                         GroupEditorApply.drop step (fun outcome ->
                             let (Tab grabbed) = batch.grabbed.tab
                             if strip.IsNone && not(List.contains grabbed outcome.skipped) then
@@ -2171,7 +2176,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                                 |> Option.iter(fun g ->
                                     let target = g :?> GroupInfo
                                     target.invokeGroup(fun () ->
-                                        if not target.isExited then Services.get<TabStripDecorator>().landBatch(batch.grabbed,pt)))))) :> IBatchMove)
+                                        if not target.isExited then Services.get<TabStripDecorator>().landBatch(batch.grabbed,pt,?split=batch.split,?splitFrame=batch.frame)))))) :> IBatchMove)
         Services.register(DispatchedProgram(this, dispatcher) :> IProgram)
         Services.register(DispatchedFilterService(FilterService(), dispatcher) :> IFilterService)
         Services.register(DispatchedManagerView(ManagerViewService(), dispatcher) :> IManagerView)

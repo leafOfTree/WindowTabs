@@ -39,7 +39,7 @@ type ITitleBarDropTarget =
     /// thread: the window's own, or with `whole` every tab of the group in its order, as a group
     /// of several joins whole. With where the window's own tab's middle is from the frame's top
     /// left, as the tab rides on the window: the gap is aimed from there, where the tab is seen.
-    abstract member tabInfos : whole:bool * IntPtr * ((Tab * TabInfo) list * Pt option -> unit) -> unit
+    abstract member tabInfos : whole:bool * IntPtr * ((Tab * TabInfo) list * (Pt * bool) option -> unit) -> unit
     /// The window's own tabs are shown in another group's row, where a release puts them: its own
     /// row, carried along with it, hides meanwhile, so they show in one place, as a tab drag's do.
     abstract member shownElsewhere : bool -> unit

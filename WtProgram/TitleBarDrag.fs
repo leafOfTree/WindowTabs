@@ -68,7 +68,7 @@ type TitleBarDrag(hwnd:IntPtr, strips:ITitleBarDropTarget list, ownStrip:IntPtr,
     /// The window's own row is hidden while its tabs show in the row aimed at.
     let mutable ownHidden = false
     /// The middle of the window's own tab from its frame's top left, as its group reports it.
-    let mutable tabMiddle : Pt option = None
+    let mutable tabMiddle : (Pt * bool) option = None
     let mutable buttonUpSince : int64 option = None
     /// The tabs the window brings, with what they show: its own, or its whole group's.
     let mutable brought : (Tab * TabInfo) list = []
@@ -129,7 +129,9 @@ type TitleBarDrag(hwnd:IntPtr, strips:ITitleBarDropTarget list, ownStrip:IntPtr,
     /// whose tab's place is not known.
     let tabAt (pt:Pt) =
         match tabMiddle with
-        | Some middle -> (Win32Helper.GetVisibleWindowRectangle hwnd).Rect.location.add(middle)
+        | Some(middle,fromBottom) ->
+            let rect = (Win32Helper.GetVisibleWindowRectangle hwnd).Rect
+            Pt(rect.left+middle.x,(if fromBottom then rect.bottom else rect.top)+middle.y)
         | None -> pt
 
     let aimAt (pt:Pt) =
@@ -229,7 +231,7 @@ type TitleBarDrag(hwnd:IntPtr, strips:ITitleBarDropTarget list, ownStrip:IntPtr,
         timer.Start()
 
     /// The tabs the window brings arrived from its group.
-    member this.tabs(infos:(Tab * TabInfo) list, middle:Pt option) =
+    member this.tabs(infos:(Tab * TabInfo) list, middle:(Pt * bool) option) =
         if not finished then
             brought <- infos
             tabMiddle <- middle

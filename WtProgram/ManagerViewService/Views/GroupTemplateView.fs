@@ -192,8 +192,10 @@ type GroupTemplateEditor(template:GroupTemplate) as this =
         this.StartPosition <- FormStartPosition.CenterScreen
         let area = Screen.FromPoint(Cursor.Position).WorkingArea
         let height = min 560 (240 + 40 * template.items.Length)
-        this.ClientSize <- Size(min (Dpi.scale 680) (area.Width-Dpi.scale 48),min (Dpi.scale height) (area.Height-Dpi.scale 72))
-        this.MinimumSize <- Size(Dpi.scale 600,Dpi.scale 290)
+        let maxWidth = max 1 (area.Width-Dpi.scale 48)
+        let maxHeight = max 1 (area.Height-Dpi.scale 72)
+        this.ClientSize <- Size(min (Dpi.scale 680) maxWidth,min (Dpi.scale height) maxHeight)
+        this.MinimumSize <- Size(min (Dpi.scale 600) maxWidth,min (Dpi.scale 290) maxHeight)
         items.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100.0f)) |> ignore
         let table = page.contentTable
         SettingsUi.section table (tr Strings.Common.name)

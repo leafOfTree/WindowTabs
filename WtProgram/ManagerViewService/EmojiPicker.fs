@@ -120,17 +120,17 @@ module private EmojiPickerUi =
 
     // Retain the home page and a bounded set of recently visited viewports.
     // Only managed bytes cross UI threads.
-    let private sheets = Collections.Generic.Dictionary<int * string,Threading.Tasks.Task<byte[]>>()
-    let private recent = Collections.Generic.Queue<int * string>()
-    let private loadSheet side (labels:string[]) =
+    let private sheets = Collections.Generic.Dictionary<int * int * string,Threading.Tasks.Task<byte[]>>()
+    let private recent = Collections.Generic.Queue<int * int * string>()
+    let private loadSheet side (ink:Color) (labels:string[]) =
         let home = labels=EmojiChoice.favorites
-        let key = side,String.concat "|" labels
+        let key = side,ink.ToArgb(),String.concat "|" labels
         lock sheets (fun () ->
             match sheets.TryGetValue key with
             | true,task when not task.IsFaulted -> task
             | _ ->
                 let task = Threading.Tasks.Task.Run<byte[]>(fun () ->
-                    use sheet = Bemo.Win32.Forms.EmojiBitmap.RenderGrid(labels,10,side)
+                    use sheet = Bemo.Win32.Forms.EmojiBitmap.RenderGrid(labels,10,side,ink)
                     use stream = new IO.MemoryStream()
                     sheet.Save(stream,Imaging.ImageFormat.Png)
                     stream.ToArray())
@@ -182,15 +182,21 @@ module private EmojiPickerUi =
             apply value
             showSelected value
         let side = min (cell-scale 6) (scale 30)
-        let sheet = loadSheet side EmojiChoice.favorites
+        let sheet = loadSheet side (SettingsColors.current()).text EmojiChoice.favorites
         let ready = sheet.Status=Threading.Tasks.TaskStatus.RanToCompletion
         grid.SuspendLayout()
         EmojiChoice.favorites |> Array.iteri(fun i emoji ->
             let tile = new Button(Tag="nav",AccessibleName=emoji,Dock=DockStyle.Fill,Margin=Padding(scale 1),FlatStyle=FlatStyle.Flat)
             tile.FlatAppearance.BorderSize <- 0
             tile.SizeChanged.Add(fun _ ->
+                let previous = tile.Region
                 use path = SettingsShapes.rounded (RectangleF(0.f,0.f,float32 tile.Width,float32 tile.Height)) (SettingsShapes.controlRadius())
-                tile.Region <- new Region(path))
+                tile.Region <- new Region(path)
+                if not (isNull previous) then previous.Dispose())
+            tile.Disposed.Add(fun _ ->
+                let region = tile.Region
+                tile.Region <- null
+                if not (isNull region) then region.Dispose())
             tile.Paint.Add(fun e ->
                 let chosen = selected=tile.AccessibleName
                 if chosen then
@@ -218,7 +224,7 @@ module private EmojiPickerUi =
         let delay = new Timer(Interval=90)
         grid.Disposed.Add(fun _ -> delay.Dispose())
         let mutable page = EmojiChoice.favorites
-        let load() = onReady grid (loadSheet side page) (display generation)
+        let load() = onReady grid (loadSheet side (SettingsColors.current()).text page) (display generation)
         delay.Tick.Add(fun _ -> delay.Stop(); load())
         let update (labels:string[]) =
             if labels<>page then
@@ -235,9 +241,9 @@ module private EmojiPickerUi =
                 grid.ResumeLayout()
                 if labels=EmojiChoice.favorites then load()
                 elif labels.Length>0 then delay.Start()
-        selectEmoji,showSelected,update
+        selectEmoji,showSelected,update,load
 
-    let browse (form:Form) (layout:TableLayoutPanel) (grid:TableLayoutPanel) update =
+    let browse (form:Form) (layout:TableLayoutPanel) (grid:TableLayoutPanel) update reload =
         let search = new TextBox(BorderStyle=BorderStyle.None,AccessibleName=tr Strings.TabMenu.searchEmoji)
         search.HandleCreated.Add(fun _ -> WinUserApi.SendMessage(search.Handle,0x1501,IntPtr(1),search.AccessibleName) |> ignore)
         let field = new SettingsSearchBox(search,Dock=DockStyle.Fill,Margin=Padding(0,0,0,scale 4))
@@ -320,6 +326,7 @@ module private EmojiPickerUi =
         swatches |> Array.iteri(fun i rgb ->
             let name = tr Strings.TabMenu.emojiTones.[i]
             let button = new Button(Tag="nav",AccessibleName=name,FlatStyle=FlatStyle.Flat,Size=Size(scale 32,scale 32),Margin=Padding.Empty)
+            button.FlatAppearance.BorderSize <- 0
             tips.SetToolTip(button,name)
             button.Paint.Add(fun e ->
                 e.Graphics.SmoothingMode <- Drawing2D.SmoothingMode.AntiAlias
@@ -332,7 +339,7 @@ module private EmojiPickerUi =
             tones.Controls.Add(button))
         let icons = [|"⭐";"😀";"👋";"🐻";"🍕";"🚗";"💡";"❤️"|]
         let side = scale 24
-        let sheet = loadSheet side icons
+        let sheet = loadSheet side (SettingsColors.current()).text icons
         icons |> Array.iteri(fun i icon ->
             categories.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,1.f)) |> ignore
             let name = tr Strings.TabMenu.emojiCategories.[i]
@@ -358,6 +365,10 @@ module private EmojiPickerUi =
             categories.Controls.Add(button,i,0))
         categories.HandleCreated.Add(fun _ -> onReady categories sheet (showSheet categories side))
         search.TextChanged.Add(fun _ -> refresh())
+        fun () ->
+            if categories.IsHandleCreated && not categories.IsDisposed then
+                onReady categories (loadSheet side (SettingsColors.current()).text icons) (showSheet categories side)
+            if grid.IsHandleCreated && not grid.IsDisposed then reload()
 
     let addHeading (layout:TableLayoutPanel) label hint =
         let heading = new TableLayoutPanel(ColumnCount=2,RowCount=1,Dock=DockStyle.Fill,Margin=Padding.Empty)
@@ -478,8 +489,8 @@ type EmojiPicker() =
             let label = tr Strings.TabMenu.customIconInput
             let hint = tr Strings.TabMenu.systemEmojiHint
             let input = new EmojiInput(AccessibleName=label,AccessibleDescription=hint)
-            let selectEmoji,showSelected,update = EmojiPickerUi.populateGrid grid cell input apply
-            EmojiPickerUi.browse form layout grid update
+            let selectEmoji,showSelected,update,reload = EmojiPickerUi.populateGrid grid cell input apply
+            let reloadTheme = EmojiPickerUi.browse form layout grid update reload
             EmojiPickerUi.addHeading layout label hint
             let footer = new TableLayoutPanel(ColumnCount=2,Dock=DockStyle.Fill,Margin=Padding.Empty)
             // Keep the controls inside the footer even when their preferred heights differ.
@@ -501,9 +512,20 @@ type EmojiPicker() =
             layout.Controls.Add(footer,0,6)
             form.AcceptButton <- closeButton
             form.KeyDown.Add(fun e -> if e.KeyCode=Keys.Escape then form.Close())
-            ThemeBinding.watch form (fun () -> SettingsUi.apply form)
+            let mutable inkArgb = (SettingsColors.current()).text.ToArgb()
+            ThemeBinding.watch form (fun () ->
+                SettingsUi.apply form
+                let currentInk = (SettingsColors.current()).text.ToArgb()
+                if currentInk<>inkArgb then
+                    inkArgb <- currentInk
+                    reloadTheme())
             form.Load.Add(fun _ -> form.Location <- EmojiPicker.Center(form.Size,area))
             form.Shown.Add(fun _ -> input.Focus() |> ignore)
             EmojiPickerUi.followTabs form input showSelected tabs
-            try form.Show(owner)
+            try
+                if not(isNull owner) && owner.Handle<>IntPtr.Zero && Win32Helper.IsUiThread(owner.Handle) then
+                    form.Show(owner)
+                else
+                    form.Show()
+                    form.Activate()
             with _ -> form.Dispose(); reraise()

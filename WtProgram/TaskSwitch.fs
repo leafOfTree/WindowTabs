@@ -564,6 +564,12 @@ module MagicCardLayout =
         [0..count-1] |> List.sortBy(fun index ->
             let lift = if index<lifts.Length then lifts.[index] else 0.0f
             if lift>0.001f then 1,lift,index else 0,0.0f,index)
+    /// Keep each tier behind the rows below it while still lifting active cards within their row.
+    let tierStackOrder count columns (raises:float32 array) =
+        [0..count-1] |> List.sortBy(fun index ->
+            let row = index/max 1 columns
+            let raised = if index<raises.Length then raises.[index] else 0.0f
+            if raised>0.001f then row,1,raised,index else row,0,0.0f,index)
     /// Lower in visual height space so extraction staging does not shorten the descent.
     let transitionValue incoming start progress =
         let p = max 0.0f (min 1.0f progress)
@@ -576,6 +582,22 @@ module MagicCardLayout =
             let height = elevation start*(1.0f-amount)
             let inverse = 0.5-Math.Sin(Math.Asin(max -1.0 (min 1.0 (1.0-2.0*float height)))/3.0)
             0.7f+0.3f*float32 inverse
+    /// In multi-row mode, wait briefly while neighbours ease out of the way before rising above them.
+    let tierElevation progress =
+        let p = max 0.0f (min 1.0f ((progress-0.45f)/0.55f))
+        p*p*(3.0f-2.0f*p)
+    /// Lower in visual height space so staged multi-row elevation descends smoothly without snapping.
+    let tierTransition incoming start progress =
+        let p = max 0.0f (min 1.0f progress)
+        let amount = p*p*(3.0f-2.0f*p)
+        if p=0.0f then start
+        elif p=1.0f then (if incoming then 1.0f else 0.0f)
+        elif incoming then start+(1.0f-start)*amount
+        elif start<=0.45f then start*(1.0f-amount)
+        else
+            let height = tierElevation start*(1.0f-amount)
+            let inverse = 0.5-Math.Sin(Math.Asin(max -1.0 (min 1.0 (1.0-2.0*float height)))/3.0)
+            0.45f+0.55f*float32 inverse
     /// A new selection only retargets the two affected cards; earlier descents keep their deadlines.
     let retarget (values:float32 array) (starts:float32 array) (times:float array) previous selected now =
         for index in [previous;selected] do
@@ -716,10 +738,14 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?search:unit -> unit, ?ma
     let mutable deferred = false
     let mutable lastCanvas : Bitmap = null
     let mutable lastCards : struct(float32 * float32 * float32 * bool * Bitmap) array = [||]
+    let mutable lastActiveTier = -1
+    let mutable lastTierAnimating = false
     let clearSprites() =
         deferred <- false
         lastCanvas <- null
         lastCards <- [||]
+        lastActiveTier <- -1
+        lastTierAnimating <- false
         for image in sprites.Values do image.Dispose()
         sprites.Clear()
     let animation = new Timer(Interval=8)
@@ -732,6 +758,15 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?search:unit -> unit, ?ma
     let mutable transitionStart : float32 array = [||]
     let mutable transitionTimes : float array = [||]
     let mutable transitionElapsed = 260.0f
+    let mutable tierAnimating = false
+    let mutable tierStartTime = 0.0
+    let mutable tierStartX : float32 array = [||]
+    let mutable tierTargetX : float32 array = [||]
+    let mutable tierCurrentX : float32 array = [||]
+    let mutable tierStartExpand : float32 array = [||]
+    let mutable tierTargetExpand : float32 array = [||]
+    let mutable tierCurrentExpand : float32 array = [||]
+    let tierDuration = 180.0
     let mutable repaint = fun () -> ()
     let mutable exitTimer : Timer option = None
     let shownClock = Diagnostics.Stopwatch()
@@ -869,9 +904,49 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?search:unit -> unit, ?ma
     let previewBounds index =
         let b = cellBounds index
         Rectangle(b.X+Dpi.scale 12,b.Y+Dpi.scale 51,b.Width-Dpi.scale 24,max 1 (b.Height-Dpi.scale 122))
+    let cardRaise lift = if tierRows=1 then MagicCardLayout.elevation lift else MagicCardLayout.tierElevation lift
     let drawOrder() =
-        if magic then MagicCardLayout.stackOrder items.Length (lifts |> Array.map MagicCardLayout.elevation)
-        else [0..items.Length-1]
+        if not magic then [0..items.Length-1]
+        elif tierRows=1 then MagicCardLayout.stackOrder items.Length (lifts |> Array.map cardRaise)
+        else MagicCardLayout.tierStackOrder items.Length tierColumns (lifts |> Array.map cardRaise)
+    let targetTierX targetSelected index =
+        let row,column = index/tierColumns,index%tierColumns
+        let count = min tierColumns (items.Length-row*tierColumns)
+        let activeRow = row=targetSelected/tierColumns
+        let expanded = activeRow && targetSelected%tierColumns<count-1
+        let gaps = count-1-(if expanded then 1 else 0)
+        let preview = cell+Dpi.scale 20
+        let space = max 0 (width-2*padding-cell-(if expanded then preview else 0))
+        let step = min (float32(cell+gap)) (float32 space/float32(max 1 gaps))
+        let span = step*float32 gaps+(if expanded then float32 preview else 0.0f)
+        let shift = if expanded && index>targetSelected then float32 preview-step else 0.0f
+        (float32 width-span)/2.0f+float32 column*step+shift
+    let snapTierLayout() =
+        if tierRows>1 then
+            tierStartX <- Array.init items.Length (targetTierX selected)
+            tierTargetX <- Array.copy tierStartX
+            tierCurrentX <- Array.copy tierStartX
+            tierStartExpand <- Array.init tierRows (fun r -> if r=selected/tierColumns then 1.0f else 0.0f)
+            tierTargetExpand <- Array.copy tierStartExpand
+            tierCurrentExpand <- Array.copy tierStartExpand
+        else
+            tierStartX <- [||]; tierTargetX <- [||]; tierCurrentX <- [||]
+            tierStartExpand <- [||]; tierTargetExpand <- [||]; tierCurrentExpand <- [||]
+        tierAnimating <- false
+        lastTierAnimating <- false
+    do if magic then snapTierLayout()
+    let advanceTierMotion now =
+        if tierAnimating && tierRows>1 && tierCurrentX.Length=items.Length && tierCurrentExpand.Length=tierRows then
+            let p = max 0.0f (min 1.0f (float32((now-tierStartTime)/tierDuration)))
+            let eased = 1.0f-(1.0f-p)*(1.0f-p)*(1.0f-p)
+            for i in 0..tierCurrentX.Length-1 do
+                tierCurrentX.[i] <- tierStartX.[i]+(tierTargetX.[i]-tierStartX.[i])*eased
+            for r in 0..tierCurrentExpand.Length-1 do
+                tierCurrentExpand.[r] <- tierStartExpand.[r]+(tierTargetExpand.[r]-tierStartExpand.[r])*eased
+            if p>=1.0f then
+                tierAnimating <- false
+            true
+        else false
     let singlePose index =
         let n = items.Length
         let t = if n<2 then 0.0f else float32 index/float32(n-1)*2.0f-1.0f
@@ -893,30 +968,34 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?search:unit -> unit, ?ma
         let cy = float32(gridTop+cardHeight/2+Dpi.scale 38)+t*t*float32(Dpi.scale 22)-elevation*float32(Dpi.scale 8)
         let slide = if groupSlide && searchMotion.IsRunning then MagicCardLayout.cycleOffset (float32(Dpi.scale 24)) (float32 searchMotion.Elapsed.TotalMilliseconds/180.0f) else 0.0f
         cx+slide,cy,t*MagicCardLayout.fanAngle n,1.0f+elevation*0.06f
-    let tierTop row =
-        Dpi.scale 68+row*tierPitch+(if row>selected/tierColumns then cardHeight+Dpi.scale 28-tierPitch else 0)
+    let tierExpand r =
+        if r<tierCurrentExpand.Length then tierCurrentExpand.[r]
+        elif r=selected/tierColumns then 1.0f
+        else 0.0f
+    let tierTopF row =
+        let extra = float32(cardHeight+Dpi.scale 28-tierPitch)
+        let mutable y = float32(Dpi.scale 68)
+        for r in 0..row-1 do y <- y+float32 tierPitch+extra*tierExpand r
+        y
     let tierBounds row =
-        let top = tierTop row
-        let bottom = if row=selected/tierColumns then top+cardHeight+Dpi.scale 26 else top+tierPitch-Dpi.scale 9
-        Rectangle(0,top-Dpi.scale 28,width,bottom-top+Dpi.scale 28)
+        let top = int(round(tierTopF row))
+        let weight = tierExpand row
+        let collapsedSpan = float32(tierPitch-Dpi.scale 9)
+        let expandedSpan = float32(cardHeight+Dpi.scale 26)
+        let bottom =
+            if row<tierRows-1 then int(round(tierTopF(row+1)))-int(round(float32(Dpi.scale 9)-float32(Dpi.scale 7)*weight))
+            else top+int(round(collapsedSpan+(expandedSpan-collapsedSpan)*weight))
+        Rectangle(0,top-Dpi.scale 28,width,max 1 (bottom-top+Dpi.scale 28))
     let pose index =
         if tierRows=1 then singlePose index
         else
             let row,column = index/tierColumns,index%tierColumns
             let count = min tierColumns (items.Length-row*tierColumns)
-            let activeRow = row=selected/tierColumns
-            let expanded = activeRow && selected%tierColumns<count-1
-            let gaps = count-1-(if expanded then 1 else 0)
-            let preview = cell+Dpi.scale 20
-            let space = max 0 (width-2*padding-cell-(if expanded then preview else 0))
-            let step = min (float32(cell+gap)) (float32 space/float32(max 1 gaps))
-            let span = step*float32 gaps+(if expanded then float32 preview else 0.0f)
-            let shift = if expanded && index>selected then float32 preview-step else 0.0f
             let t = if count<2 then 0.0f else float32 column/float32(count-1)*2.0f-1.0f
-            let lift = if index<lifts.Length then lifts.[index] else 0.0f
-            let raised = MagicCardLayout.elevation lift
-            let x = (float32 width-span)/2.0f+float32 column*step+shift
-            let y = float32(tierTop row+cardHeight/2)+t*t*float32(Dpi.scale 5)-raised*float32(Dpi.scale 4)
+            let lift = if index<lifts.Length then lifts.[index] else (if index=selected then 1.0f else 0.0f)
+            let raised = cardRaise lift
+            let x = if index<tierCurrentX.Length then tierCurrentX.[index] else targetTierX selected index
+            let y = tierTopF row+float32 cardHeight/2.0f+t*t*float32(Dpi.scale 5)-raised*float32(Dpi.scale 8)
             x,y,t*2.0f,1.0f+raised*0.06f
     let transform index =
         let x,y,angle,scale = pose index
@@ -1113,6 +1192,7 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?search:unit -> unit, ?ma
                 let progress = transitionElapsed/260.0f
                 lastTick <- motionNow
                 let mutable changed = searchMotion.IsRunning || cycleClock.IsRunning
+                if advanceTierMotion motionNow then changed <- true
                 if cycleClock.IsRunning then
                     let progress = min 1.0f (float32 cycleClock.Elapsed.TotalMilliseconds/260.0f)
                     for index,offset in cycleStart do
@@ -1126,7 +1206,9 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?search:unit -> unit, ?ma
                     if lifts.[i]<>target then
                         let start = if i<transitionStart.Length then transitionStart.[i] else lifts.[i]
                         let cardProgress = if i<transitionTimes.Length then float32((motionNow-transitionTimes.[i])/260.0) else progress
-                        let next = MagicCardLayout.transitionValue (i=selected) start cardProgress
+                        let next =
+                            if tierRows=1 then MagicCardLayout.transitionValue (i=selected) start cardProgress
+                            else MagicCardLayout.tierTransition (i=selected) start cardProgress
                         if next<>lifts.[i] then
                             lifts.[i] <- next
                             changed <- true
@@ -1195,7 +1277,7 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?search:unit -> unit, ?ma
             // then fill the faces between input events, starting with the exposed cards.
             deferred <- false
             let crowded = items.Length>16 && width-2*padding-cell < (items.Length-1)*cell/2 && hints.Length=0
-            let moving = form.Visible && (lifts |> Array.exists(fun lift -> lift>0.0f && lift<1.0f))
+            let moving = form.Visible && (tierAnimating || (lifts |> Array.exists(fun lift -> lift>0.0f && lift<1.0f)))
             let order = drawOrder()
             let states = Array.init items.Length (fun index ->
                 let lift = if index<lifts.Length then lifts.[index] else 0.0f
@@ -1203,7 +1285,7 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?search:unit -> unit, ?ma
                 let raster =
                     match sprites.TryGetValue index with
                     | true,image -> image
-                    | _ when crowded && index<>items.Length-1 && index<>selected && lift=0.0f -> null
+                    | _ when crowded && index<>items.Length-1 && abs(index-selected)>1 && lift=0.0f -> null
                     | _ -> rotatedSprite index
                 struct(x,y,lift,(index=selected),raster))
             if crowded then
@@ -1213,13 +1295,16 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?search:unit -> unit, ?ma
                     let index = (max 0 selected+offset)%items.Length
                     let struct(x,y,lift,active,raster) = states.[index]
                     if isNull raster then
-                        if not moving && budget.ElapsedMilliseconds<3L then
+                        if (not moving && budget.ElapsedMilliseconds<3L) ||
+                           (moving && tierRows>1 && index/tierColumns=selected/tierColumns && budget.ElapsedMilliseconds<2L) then
                             states.[index] <- struct(x,y,lift,active,rotatedSprite index)
                         else deferred <- true
                     offset <- offset+1
             // Recompose only the strip covered by a changed card, in the original stack order.
             // Search overlays and fresh targets always need a complete frame.
-            let reuse = searchFieldHeight=0 && isNull searchPrevious && items.Length>0
+            let activeTier = if tierRows>1 then selected/tierColumns else -1
+            let sameFrame = searchFieldHeight=0 && isNull searchPrevious && items.Length>0
+            let reuse = sameFrame && (tierRows<=1 || (lastActiveTier=activeTier && not tierAnimating && not lastTierAnimating))
             let radiusX = int(ceil(float(cell+2*shadowPadding)*0.53))+2
             let mutable left,right = 0,width
             if reuse && Object.ReferenceEquals(lastCanvas,bitmap) && lastCards.Length=states.Length then
@@ -1237,8 +1322,10 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?search:unit -> unit, ?ma
                 g.FillRectangle(Brushes.Transparent,strip)
                 g.CompositingMode <- Drawing2D.CompositingMode.SourceOver
             else g.Clear(Color.Transparent)
-            lastCanvas <- if reuse then bitmap else null
+            lastCanvas <- if sameFrame then bitmap else null
             lastCards <- states
+            lastActiveTier <- if sameFrame then activeTier else -1
+            lastTierAnimating <- if sameFrame then tierAnimating else false
             use back = SettingsShapes.rounded (RectangleF(0.5f,0.5f,float32 cell-1.0f,float32 cardHeight-1.0f)) (float32(Dpi.scale 10))
             use rim = new Pen(Color.FromArgb(115,125,140),float32(Dpi.scale 1))
             use paper = new SolidBrush(Color.FromArgb(37,42,50))
@@ -1256,12 +1343,15 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?search:unit -> unit, ?ma
                     g.DrawPath(rim,back)
                     g.Restore(saved)
                 else
-                    let scale = 1.0f+MagicCardLayout.elevation lift*0.06f
+                    let scale = 1.0f+cardRaise lift*0.06f
                     if scale=1.0f then
                         g.DrawImageUnscaled(raster,int(round x)-raster.Width/2,int(round y)-raster.Height/2)
                     else
                         g.DrawImage(raster,RectangleF(x-float32 raster.Width*scale/2.0f,y-float32 raster.Height*scale/2.0f,float32 raster.Width*scale,float32 raster.Height*scale))
-                    let glowAmount = MagicCardLayout.selectionGlow (index=selected) lift
+                    let glowAmount =
+                        if tierRows=1 then MagicCardLayout.selectionGlow (index=selected) lift
+                        elif index=selected then 1.0f
+                        else 0.15f*MagicCardLayout.glowAmount(cardRaise lift)
                     if glowAmount>0.001f then
                         let saved = g.Save()
                         use matrix = transform index
@@ -1279,7 +1369,7 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?search:unit -> unit, ?ma
                 let matrix = new Imaging.ColorMatrix()
                 matrix.Matrix33 <- 1.0f-reveal
                 outgoing.SetColorMatrix(matrix)
-                g.DrawImage(searchPrevious,Rectangle((if groupSlide then -int(float32(Dpi.scale 24)*reveal) else 0),0,width,height),0,0,width,height,GraphicsUnit.Pixel,outgoing)
+                g.DrawImage(searchPrevious,Rectangle((width-searchPrevious.Width)/2+(if groupSlide then -int(float32(Dpi.scale 24)*reveal) else 0),(height-searchPrevious.Height)/2,searchPrevious.Width,searchPrevious.Height),0,0,searchPrevious.Width,searchPrevious.Height,GraphicsUnit.Pixel,outgoing)
             if searchFieldHeight>0 then
                 for child in form.Controls do
                     if child.Width>0 && child.Height>0 then
@@ -1473,6 +1563,7 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?search:unit -> unit, ?ma
                 tierColumns <- cols
                 tierRows <- rows
                 tierPitch <- pitch
+                snapTierLayout()
                 let nextHeight = tierHeight()
                 if height<>nextHeight || form.Width<>width then
                     height <- nextHeight
@@ -1504,6 +1595,7 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?search:unit -> unit, ?ma
             this.wirePointer()
             if magic then
                 lifts <- Array.init items.Length (fun i -> if i=selected then 1.0f else 0.0f)
+                snapTierLayout()
                 repaint <- this.present
                 lastTick <- motionClock.Elapsed.TotalMilliseconds
                 animation.Start()
@@ -1541,6 +1633,7 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?search:unit -> unit, ?ma
             for icon in cache.Values do icon |> Option.iter(fun image -> image.Dispose())
         member this.select index =
             if magic && index<>selected then
+                let motionNow = motionClock.Elapsed.TotalMilliseconds
                 if tierRows=1 && form.Visible && selected>=0 && selected<items.Length then
                     let count = items.Length
                     let dpi = float32(Dpi.scale 100)/100.0f
@@ -1548,6 +1641,16 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?search:unit -> unit, ?ma
                     parkedOffsets.[selected] <- MagicCardLayout.offsetForLift count (step/dpi) (float32 cell/dpi) (float32 cardHeight/dpi) 1.0f selected
                     // A new pass must not keep resetting a card that has just been visited.
                     cycleStart <- cycleStart |> Array.filter(fun (i,_) -> i<>selected)
+                elif tierRows>1 && form.Visible && SystemInformation.IsMenuAnimationEnabled then
+                    advanceTierMotion motionNow |> ignore
+                    if tierCurrentX.Length<>items.Length || tierCurrentExpand.Length<>tierRows then
+                        snapTierLayout()
+                    tierStartX <- Array.copy tierCurrentX
+                    tierTargetX <- Array.init items.Length (targetTierX index)
+                    tierStartExpand <- Array.copy tierCurrentExpand
+                    tierTargetExpand <- Array.init tierRows (fun r -> if r=index/tierColumns then 1.0f else 0.0f)
+                    tierStartTime <- motionNow
+                    tierAnimating <- true
                 if selected=items.Length-1 && index=0 then
                     if form.Visible && SystemInformation.IsMenuAnimationEnabled then
                         cycleStart <- parkedOffsets |> Seq.map(fun pair -> pair.Key,pair.Value) |> Array.ofSeq
@@ -1555,13 +1658,14 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?search:unit -> unit, ?ma
                     else parkedOffsets.Clear()
                 if transitionStart.Length<>lifts.Length || transitionTimes.Length<>lifts.Length then
                     transitionStart <- Array.copy lifts
-                    transitionTimes <- Array.create lifts.Length motionClock.Elapsed.TotalMilliseconds
-                MagicCardLayout.retarget lifts transitionStart transitionTimes selected index motionClock.Elapsed.TotalMilliseconds
+                    transitionTimes <- Array.create lifts.Length motionNow
+                MagicCardLayout.retarget lifts transitionStart transitionTimes selected index motionNow
                 transitionElapsed <- 0.0f
-                lastTick <- motionClock.Elapsed.TotalMilliseconds
+                lastTick <- motionNow
             selected <- index
             if magic && (not form.Visible || not SystemInformation.IsMenuAnimationEnabled) then
                 lifts <- Array.init items.Length (fun i -> if i=selected then 1.0f else 0.0f)
+                snapTierLayout()
             if form.Visible && (not magic || not SystemInformation.IsMenuAnimationEnabled) then this.present()
         member this.inputControl = form :> Control
         member this.deactivated = form.Deactivate |> Event.map ignore

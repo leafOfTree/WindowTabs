@@ -254,8 +254,8 @@ let main() =
         let needsTab = set [TabCommands;GroupCommands;SplitCommands]
         // Listed with the tab and group commands, but open a box wherever the user is.
         let anywhere = set ["close-windows";"search-tabs";"switch-groups";"command-palette";"edit-groups";"new-group"]
-        // Dimmed while there is no workspace to choose.
-        let needsWorkspace = set ["restore-workspace-named";"delete-workspace"]
+        // Dimmed while there is no workspace or group template to choose.
+        let needsWorkspace = set ["restore-workspace-named";"delete-workspace";"new-group-from-template";"manage-group-templates"]
         // Open a system dialog and wait on the user: listed, but not run unattended.
         let interactive = set ["custom-tab-color";"change-group-icon";"change-tab-icon";"new-group";"open-system-screenshot"]
         for command in Commands.all do
@@ -483,7 +483,17 @@ let main() =
             note (options.Length=3) "Align tabs for this group… does not offer three places"
             if options.Length=3 then
                 options.[0].run() |> ignore
-                note (onGroupOf active (fun group -> group.ts.getAlignment TabUp)=TabLeft) "Align tabs for this group… did not align the tabs")
+                note (onGroupOf active (fun group -> group.ts.getAlignment TabUp)=TabLeft) "Align tabs for this group… did not align the tabs"
+                let pos = choicesOf "group-tab-position" active
+                if pos.Length=4 then
+                    pos.[2].run() |> ignore
+                    let alignmentCmd = (Commands.find "group-tab-alignment").Value
+                    pumpUntil "Vertical alignment label did not update after docking left" (fun () -> alignmentCmd.current active=tr Strings.Common.top)
+                    let verticalLabels = choicesOf "group-tab-alignment" active |> List.map(fun item -> item.label)
+                    note (verticalLabels=[tr Strings.Common.top;tr Strings.Common.center;tr Strings.Common.bottom])
+                         (sprintf "Vertical group alignment offered %A instead of Top/Center/Bottom" verticalLabels)
+                    pos.[0].run() |> ignore
+                    pumpUntil "Horizontal alignment label did not restore after docking top" (fun () -> alignmentCmd.current active=tr Strings.Common.left))
         attempt "group-auto-hide" (fun () ->
             let options = choicesOf "group-auto-hide" active
             note (options.Length=3) "Auto-hide tabs for this group… does not offer its three modes"
@@ -742,9 +752,15 @@ let main() =
             for id in needsSplit do
                 note (not ((Commands.find id).Value.enabled splitOne)) (id+" remains enabled after ending split view"))
         attempt "save-group-template" (fun () -> runDone "save-group-template" active; note (called "saveGroupTemplate") "Group template did not capture the current group")
+        note (not ((Commands.find "new-group-from-template").Value.enabled active) &&
+              not ((Commands.find "manage-group-templates").Value.enabled active))
+             "Template commands were enabled with no templates saved"
         let cmdItem = WindowLaunch.item (Path.Combine(Environment.SystemDirectory,"cmd.exe"))
         let template = {id="palette-template";name="Template fixture";items=[cmdItem;cmdItem]}
         GroupTemplates.update template
+        note ((Commands.find "new-group-from-template").Value.enabled active &&
+              (Commands.find "manage-group-templates").Value.enabled active)
+             "Template commands stayed dimmed after saving a template"
         attempt "new-group-from-template" (fun () ->
             match (Commands.find "new-group-from-template").Value.run active with
             | Choose [option] ->
@@ -772,6 +788,9 @@ let main() =
                     note (called "editGroupTemplate palette-template") "Template could not be edited from the palette"
                     actions.[2].run() |> ignore
                     note (GroupTemplates.list().IsEmpty) "Template deletion kept the recipe"
+                    note (not ((Commands.find "new-group-from-template").Value.enabled active) &&
+                          not ((Commands.find "manage-group-templates").Value.enabled active))
+                         "Template commands remained enabled after deleting the last template"
                 | _ -> failwith "Template management did not offer actions"
             | _ -> failwith "Template management did not list templates"
             commandsRun.Add "manage-group-templates" |> ignore)

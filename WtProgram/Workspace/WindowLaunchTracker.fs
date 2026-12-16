@@ -80,6 +80,10 @@ type WindowLaunchTracker(?start:GroupTemplateItem -> Process, ?timeout:TimeSpan,
     let claimed = Dictionary<IntPtr,int * LaunchRun>()
     let folders = Dictionary<IntPtr,Threading.Tasks.Task<string option>>()
     let closed run = run.group |> Option.exists(GroupPlacement.live >> not)
+    let isExplorer (window:Window) =
+        let name = window.className
+        name="CabinetWClass" || name="ExploreWClass"
+    let hasExited (child:Process) = try child.HasExited with _ -> false
     let release launch = launch.child |> Option.iter(fun child -> child.Dispose())
     let restoreAttention run =
         match run.kind,run.group with
@@ -114,18 +118,31 @@ type WindowLaunchTracker(?start:GroupTemplateItem -> Process, ?timeout:TimeSpan,
                 let package = packages.[key]
                 let item =
                     if isNull package then item
-                    else {item with target=package.Executable;appId=package.Id}
-                if String.IsNullOrWhiteSpace item.target || WindowsAppsIcon.matches item.target then
+                    else
+                        let target = if String.IsNullOrEmpty package.Executable then item.target else package.Executable
+                        {item with target=target;appId=package.Id}
+                if isNull package && (String.IsNullOrWhiteSpace item.target || WindowsAppsIcon.matches item.target) then
                     invalidOp (tr Strings.GroupTemplates.hostOnly)
-                let folder = if WindowLaunch.isFolder item.target then Some item.target else None
-                let handoff = if folder.IsSome then None else WindowLaunch.handoffTarget associated item.target
+                let folder = if isNull package && WindowLaunch.isFolder item.target then Some item.target else None
+                let handoff = if folder.IsSome || WindowsAppsIcon.matches item.target then None else WindowLaunch.handoffTarget associated item.target
                 let before = os.windowsInZorder.list |> List.map(fun window -> window.hwnd) |> Set.ofList
                 let emptyFrames = if item.appId="" then Set.empty else WindowLaunch.emptyFrames()
                 let started = DateTime.UtcNow
                 let child = startItem run.kind package item |> Option.ofObj
                 let freshProcess =
                     not emptyFrames.IsEmpty && child |> Option.exists(fun proc ->
-                        try proc.StartTime.ToUniversalTime()>=started with _ -> false)
+                        let pid = try Some proc.Id with _ -> None
+                        match pid with
+                        | None -> false
+                        | Some id ->
+                            let startedFresh = try proc.StartTime.ToUniversalTime()>=started.AddSeconds(-1.0) with _ -> false
+                            startedFresh ||
+                            not (before |> Seq.exists(fun hwnd ->
+                                not (emptyFrames.Contains hwnd) &&
+                                try
+                                    let w = os.windowFromHwnd hwnd
+                                    w.pid.pid=id || (w.className="ApplicationFrameWindow" && AppIcons.GetHostedProcessId hwnd=id)
+                                with _ -> false)))
                 if not emptyFrames.IsEmpty then
                     DebugLog.writef "Packaged activation: index=%d fresh=%b emptyFrames=%A" index freshProcess emptyFrames
                 DebugLog.writef "Window launch started: index=%d process=%b folder=%b packaged=%b" index child.IsSome folder.IsSome (not (isNull package))
@@ -138,7 +155,9 @@ type WindowLaunchTracker(?start:GroupTemplateItem -> Process, ?timeout:TimeSpan,
                       attaching=None; checking=false; attached=false } :: run.waiting
             with ex -> failed run index item ex.Message
 
-    let folderFor hwnd =
+    let folderFor (window:Window) =
+        if not (isExplorer window) then None else
+        let hwnd = window.hwnd
         match folders.TryGetValue hwnd with
         | true,task when task.Status=Threading.Tasks.TaskStatus.RanToCompletion ->
             folders.Remove hwnd |> ignore
@@ -168,7 +187,7 @@ type WindowLaunchTracker(?start:GroupTemplateItem -> Process, ?timeout:TimeSpan,
     // Prefer a direct child over a handoff from another outstanding launch.
     let claim consoles tabbable (window:Window) =
         if active.Count=0 || claimed.ContainsKey window.hwnd then None else
-        let actualFolder = lazy (folderFor window.hwnd)
+        let actualFolder = lazy (folderFor window)
         let path = lazy window.pid.processPath
         let title = lazy window.text
         let hostedPid = lazy (if window.className="ApplicationFrameWindow" then AppIcons.GetHostedProcessId window.hwnd else 0)
@@ -194,9 +213,9 @@ type WindowLaunchTracker(?start:GroupTemplateItem -> Process, ?timeout:TimeSpan,
                         (WindowLaunch.matches wasOpen pid window.pid.pid launch.folder folder &&
                          (not packaged || samePackage() || String.Equals(launch.item.target,path.Value,StringComparison.OrdinalIgnoreCase))) ||
                         (launch.folder.IsNone && WindowLaunch.matchesConsole consoles launch.before pid window.hwnd)
-                    let handoff = not wasOpen && not direct && launch.handoff.IsSome &&
-                                  (matchesHandoff run launch pid.IsSome window.pid.pid path title ||
-                                   (packaged && run.elapsed.Elapsed<=WindowLaunch.handoffPeriod && samePackage()))
+                    let handoff = not wasOpen && not direct &&
+                                  ((launch.handoff.IsSome && matchesHandoff run launch pid.IsSome window.pid.pid path title) ||
+                                   (packaged && samePackage()))
                     if launch.attaching.IsSome then
                         if (direct || handoff) && extra.IsNone then extra <- Some(run,launch)
                         None
@@ -281,16 +300,28 @@ type WindowLaunchTracker(?start:GroupTemplateItem -> Process, ?timeout:TimeSpan,
     // A short-lived launcher may have activated an existing window. Check once,
     // after the last path-only handoff probe, without claiming the old window.
     let reusedWindow run launch =
-        match run.kind,launch.handoff,launch.child with
-        | Template _,Some(app,None),Some child when not launch.checkedHandoff &&
-                                                  run.elapsed.Elapsed>=WindowLaunch.handoffPeriod ->
+        match run.kind,launch.handoff,launch.item.appId with
+        | Template _,Some(app,doc),"" when not launch.checkedHandoff &&
+                                          run.elapsed.Elapsed>=WindowLaunch.handoffPeriod ->
+            let ready =
+                match doc,launch.child with
+                | None,Some child -> hasExited child
+                | Some _,_ -> launch.child |> Option.forall hasExited
+                | None,None -> false
+            if not ready then false else
             launch.checkedHandoff <- true
-            let exited = try child.HasExited with _ -> false
-            exited && launch.matchedAt=TimeSpan.Zero && not (run.residents.HasApp launch.handoff) &&
+            launch.matchedAt=TimeSpan.Zero && not (run.residents.HasApp launch.handoff) &&
             Services.program.appWindows.list |> List.exists(fun hwnd ->
                 launch.before.Contains hwnd && not (claimed.ContainsKey hwnd) &&
                 try String.Equals(app,(os.windowFromHwnd hwnd).pid.processPath,StringComparison.OrdinalIgnoreCase)
                 with _ -> false)
+        | _ -> false
+
+    let expiredDocumentHandoff run launch =
+        match run.kind,launch.handoff with
+        | Template _,Some(_,Some _) ->
+            run.elapsed.Elapsed>WindowLaunch.handoffPeriod && launch.matchedAt=TimeSpan.Zero &&
+            (launch.child |> Option.forall hasExited)
         | _ -> false
 
     let poll run launch =
@@ -304,14 +335,17 @@ type WindowLaunchTracker(?start:GroupTemplateItem -> Process, ?timeout:TimeSpan,
         // group for the exact same live child and a single-window recipe.
         | Some hwnd when closed run && (match run.kind with Template _ -> true | _ -> false) && run.total=1 && attachingFor<run.timeout &&
                          launch.child |> Option.exists(fun child ->
-                             not child.HasExited && (os.windowFromHwnd hwnd).isWindow &&
-                             ((os.windowFromHwnd hwnd).pid.pid=child.Id ||
-                              WindowLaunch.matchesConsole (lazy (WindowLaunch.consoleOwners())) launch.before (Some child.Id) hwnd)) ->
+                             try
+                                 not child.HasExited && (os.windowFromHwnd hwnd).isWindow &&
+                                 ((os.windowFromHwnd hwnd).pid.pid=child.Id ||
+                                  WindowLaunch.matchesConsole (lazy (WindowLaunch.consoleOwners())) launch.before (Some child.Id) hwnd)
+                             with _ -> false) ->
             Services.desktop.groups.list |> List.tryPick(function
                 | :? GroupInfo as group when not group.isExited && not group.isRetiring &&
                                             (group :> IGroup).windows.list=[hwnd] -> Some group
                 | _ -> None)
             |> Option.iter(fun group ->
+                group.group.isManual <- true
                 run.group <- Some group
                 launch.checking <- false
                 launch.attached <- false)
@@ -321,6 +355,9 @@ type WindowLaunchTracker(?start:GroupTemplateItem -> Process, ?timeout:TimeSpan,
         | None when reusedWindow run launch ->
             DebugLog.writef "Launch ended without a new window: index=%d existing=true elapsed=%dms" launch.index run.elapsed.ElapsedMilliseconds
             fail Strings.GroupTemplates.alreadyOpen
+        | None when expiredDocumentHandoff run launch ->
+            DebugLog.writef "Document launch ended without a new window: index=%d elapsed=%dms" launch.index run.elapsed.ElapsedMilliseconds
+            fail (Strings.GroupTemplates.noWindow (int (Math.Ceiling WindowLaunch.handoffPeriod.TotalSeconds)))
         | None -> Waiting
         | Some hwnd when launch.attached && (run.group.Value :> IGroup).windows.contains((=) hwnd) -> Joined hwnd
         | Some _ when attachingFor>run.timeout -> fail Strings.GroupTemplates.attachFailed
@@ -488,6 +525,12 @@ type WindowLaunchTracker(?start:GroupTemplateItem -> Process, ?timeout:TimeSpan,
         destinationFor window |> Option.orElseWith(fun () -> claim (lazy (WindowLaunch.consoleOwners())) true window)
     member _.Owns(window,group:IGroup) =
         destinationFor window |> Option.exists(fun target -> obj.ReferenceEquals(target,group))
+    member _.HasPendingFolderFor(window:Window) =
+        active.Count>0 && isExplorer window &&
+        (active |> Seq.exists(fun run ->
+            not (closed run) &&
+            (run.waiting |> List.exists(fun launch ->
+                launch.folder.IsSome && launch.attaching.IsNone && not (launch.before.Contains window.hwnd)))))
     member _.Open(template:GroupTemplate) = beginRun (Template template) None template.items timeout
     member _.NewTab(group:GroupInfo,anchor,path) =
         beginRun (NewTab anchor) (Some group) [WindowLaunch.item path] timeout

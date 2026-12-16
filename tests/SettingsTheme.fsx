@@ -1448,6 +1448,69 @@ let main() =
                                   "Expanding a small Magic group lost the chosen window"
                         finally smallView.hide()
                     finally view.hide()
+                    for progress in [0.0f;0.25f;0.45f] do
+                        check (MagicCardLayout.tierElevation progress=0.0f) "Multi-row card rose through its neighbour before the gap opened"
+                    check (abs(MagicCardLayout.tierElevation 0.725f-0.5f)<0.001f && MagicCardLayout.tierElevation 1.0f=1.0f)
+                          "Multi-row elevation curve did not complete smoothly"
+                    check (abs((MagicCardLayout.tierTransition false 1.0f 0.5f |> MagicCardLayout.tierElevation)-0.5f)<0.001f)
+                          "Outgoing multi-row card dropped too fast during its descent"
+                    for start in [0.2f;0.45f;0.75f;1.0f] do
+                        check (MagicCardLayout.tierTransition false start 0.0f=start && MagicCardLayout.tierTransition true start 0.0f=start &&
+                               MagicCardLayout.tierTransition false start 1.0f=0.0f && MagicCardLayout.tierTransition true start 1.0f=1.0f)
+                              "Multi-row transition jumped or missed its endpoints"
+                    check (MagicCardLayout.tierStackOrder 6 3 [|0.0f;0.8f;0.0f;0.0f;0.2f;0.0f|]=[0;2;1;3;5;4])
+                          "Multi-row Z-order popped a lifted card above later rows"
+                    let tiered,tieredCount =
+                        let candidate = TaskSwitchIconView(items 24,magic=true)
+                        if ((candidate :> ITaskSwitchView).navigationSteps |> snd)>1 then candidate,24
+                        else
+                            (candidate :> ITaskSwitchView).hide()
+                            TaskSwitchIconView(items 60,magic=true),60
+                    let tieredView = tiered :> ITaskSwitchView
+                    let _,tieredStride = tieredView.navigationSteps
+                    let waitMotion (ms:int64) =
+                        let sw = Diagnostics.Stopwatch.StartNew()
+                        while sw.ElapsedMilliseconds<ms do
+                            Application.DoEvents()
+                            Threading.Thread.Sleep(5)
+                    try
+                        tieredView.show()
+                        if tieredStride>2 && SystemInformation.IsMenuAnimationEnabled then
+                            use beforeSameRow = tiered.Render()
+                            let beforeCenter1 = tiered.CardIconCenter 1
+                            tieredView.select 2
+                            let immediateCenter1 = tiered.CardIconCenter 1
+                            use immediateSameRow = tiered.Render()
+                            check (immediateCenter1=beforeCenter1) "Multi-row horizontal shift snapped immediately on select"
+                            check (seq {for y in 0..4..immediateSameRow.Height-1 do for x in 0..4..immediateSameRow.Width-1 do yield immediateSameRow.GetPixel(x,y)<>beforeSameRow.GetPixel(x,y)} |> Seq.exists id)
+                                  "Multi-row selection delayed immediate highlight feedback"
+                            waitMotion 50L
+                            use midSameRow = tiered.Render()
+                            check (seq {for y in 0..4..midSameRow.Height-1 do for x in 0..4..midSameRow.Width-1 do yield midSameRow.GetPixel(x,y)<>immediateSameRow.GetPixel(x,y)} |> Seq.exists id)
+                                  "Multi-row card animation stalled during early frames"
+                            waitMotion 280L
+                            let settledCenter1 = tiered.CardIconCenter 1
+                            check (settledCenter1<>immediateCenter1) "Multi-row same-row card never slid into its resting slot"
+                            let crossIndex = min (tieredCount-1) tieredStride
+                            let beforeBelow = tiered.CardIconCenter crossIndex
+                            tieredView.select crossIndex
+                            let immediateBelow = tiered.CardIconCenter crossIndex
+                            use immediateCross = tiered.Render()
+                            check (immediateBelow=beforeBelow) "Multi-row tier expansion snapped vertically on select"
+                            waitMotion 50L
+                            use midCross = tiered.Render()
+                            check (seq {for y in 0..4..midCross.Height-1 do for x in 0..4..midCross.Width-1 do yield midCross.GetPixel(x,y)<>immediateCross.GetPixel(x,y)} |> Seq.exists id)
+                                  "Multi-row tier expansion did not animate smoothly"
+                            waitMotion 280L
+                            let settledBelow = tiered.CardIconCenter crossIndex
+                            check (settledBelow<>immediateBelow) "Multi-row tier expansion never settled into its active pose"
+                            use settledFrame = tiered.Render()
+                            use cleanCross = new Bitmap(settledFrame.Width,settledFrame.Height,settledFrame.PixelFormat)
+                            ignore (tiered.Render(target=cleanCross))
+                            for y in 0..17..settledFrame.Height-1 do
+                                for x in 0..17..settledFrame.Width-1 do
+                                    check (settledFrame.GetPixel(x,y)=cleanCross.GetPixel(x,y)) "Multi-row animated selection left stale pixels after settling"
+                    finally tieredView.hide()
                 let magicCards = TaskSwitchIconView(items 12,magic=true,search=ignore,highlight=TabSearch.highlights)
                 let magicView = magicCards :> ITaskSwitchView
                 try

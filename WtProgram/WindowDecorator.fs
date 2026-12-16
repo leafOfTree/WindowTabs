@@ -60,24 +60,42 @@ type WindowDecorator = {
 
     /// Over the window's lower edge. Its tabs reach the row's last row, which therefore lies on the
     /// window's last row: the title-bar row above can hang a blank row over the edge, this one cannot.
-    member private this.insideBoundsBottom =
+    member private this.insideBoundsBottomOn(limitBottom:int option) =
         let rect = this.windowBounds
         let indent = this.decoratorIndentNormal
+        let bottom = match limitBottom with Some edge -> min rect.bottom edge | None -> rect.bottom
+        let y = max rect.top (bottom - this.decoratorHeight)
         Rect(
-            Pt(rect.x + indent, rect.y + rect.height - this.decoratorHeight),
+            Pt(rect.x + indent, y),
             Sz(rect.width - 2 * indent, this.decoratorHeight)
         )
+
+    member private this.insideBoundsBottom = this.insideBoundsBottomOn None
+
+    member private this.ownerArea =
+        let source = this.windowBounds
+        let overlap (area:Rect) =
+            let shared = source.intersection area
+            int64 shared.width * int64 shared.height
+        let touching = this.monitorBounds.list |> List.filter(fun area -> overlap area > 0L)
+        match touching with
+        | [] -> None
+        | _ -> Some(List.maxBy overlap touching)
 
     member private this.shouldShowInsideBottom =
         let inside,outside = this.insideBoundsBottom,this.outsideBoundsBottom
         let heightOn (area:Rect) (row:Rect) =
             if max area.left (min row.left row.right) >= min area.right (max row.left row.right) then 0
             else max 0 (min area.bottom row.bottom - max area.top row.top)
-        this.monitorBounds.any(fun area -> heightOn area inside > heightOn area outside)
+        match this.ownerArea with
+        | Some area -> outside.bottom > area.bottom || heightOn area inside > heightOn area outside
+        | None -> this.monitorBounds.any(fun area -> heightOn area inside > heightOn area outside)
 
     /// A row at the bottom of the window, mirroring topPlacement logic.
     member this.bottomPlacement(contentWidth:int) : TabStripPlacment =
-        if this.shouldShowInsideBottom then { showInside=true; bounds=this.insideBoundsBottom }
+        if this.shouldShowInsideBottom then
+            let limit = this.ownerArea |> Option.map(fun area -> area.bottom)
+            { showInside=true; bounds=this.insideBoundsBottomOn limit }
         else
             let width = this.windowBounds.width
             let corner = min (Dpi.scale 8) (max 0 ((width-1)/2))

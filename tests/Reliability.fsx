@@ -463,6 +463,11 @@ let main() =
     check (GroupTemplates.read (SettingsCatalog.resetRoot recipeRoot false true)=[]) "Clearing the Workspaces page kept group templates"
     check (recipeRoot.["workspaces"].ToString()=workspaceBefore && recipeRoot.["session"].ToString()=sessionBefore) "Saving templates changed a workspace or session"
     check (GroupTemplates.read (JObject())=[]) "Legacy settings invented templates"
+    check (GroupTemplates.read (JObject.Parse("""{"groupTemplates":null}"""))=[]) "Null groupTemplates was not treated as empty"
+    check (try GroupTemplates.read (JObject.Parse("""{"groupTemplates":{"version":1,"items":[7]}}""")) |> ignore; false with :? InvalidOperationException -> true)
+          "Malformed template entry did not raise InvalidOperationException"
+    check (try GroupTemplates.read (JObject.Parse("""{"groupTemplates":123}""")) |> ignore; false with :? InvalidOperationException -> true)
+          "Non-object groupTemplates did not raise InvalidOperationException"
     check (GroupTemplates.valid [] recipe) "An existing launch target was rejected"
     let locations =
         ["::{F874310E-B6B7-47DC-BC84-B9E6B38F5903}";"::{20D04FE0-3AEA-1069-A2D8-08002B30309D}"
@@ -482,11 +487,14 @@ let main() =
                 "Explorer matched a different virtual location"
     check (not (Shell.isLocation "shell:AppsFolder") && Shell.locationTarget "::{unknown}"=None)
         "An unsupported virtual location was accepted"
+    check (GroupTemplates.valid [] {recipe with items=[WindowLaunch.item @"shell:AppsFolder\Microsoft.WindowsCalculator_8wekyb3d8bbwe!App"]})
+          "A shell:AppsFolder target was rejected"
     check (not(GroupTemplates.valid [recipe] {recipe with id="other";name="project a"})) "Duplicate template names were accepted"
     check (not(GroupTemplates.valid [] {recipe with items=[]})) "An empty template was accepted"
     check (not(GroupTemplates.valid [] {recipe with items=[{item with target="missing-template-target.exe"}]})) "A missing launch target was accepted"
     check (GroupTemplates.valid [] {recipe with items=[WindowLaunch.item @"\\offline\share\project"]})
           "An unavailable network path was treated as a missing local target"
+    check (isNull (PackagedApp.Resolve(null,""))) "Null target threw in PackagedApp.Resolve"
     check (isNull (PackagedApp.Resolve(@"C:\Apps\WindowsTerminal.exe",""))) "A loose executable was redirected by name"
     // Hosts without Terminal still exercise legacy settings and ordinary executables.
     let family = "Microsoft.WindowsTerminal_8wekyb3d8bbwe"
@@ -521,6 +529,18 @@ let main() =
         "An ambiguous or incomplete address was taken as a known folder"
     let folderStart = WindowLaunch.startInfo {item with target=Path.GetTempPath()}
     check (Path.GetFileName(folderStart.FileName)="explorer.exe" && folderStart.Arguments.Contains(Path.GetTempPath())) "Folder recipe did not open its saved folder"
+    let driveStart = WindowLaunch.startInfo {item with target="C:\\"}
+    check (driveStart.Arguments="/n,\"C:\\\\\"") (sprintf "Root drive folder arguments were improperly quoted: %s" driveStart.Arguments)
+    ignore (WindowLaunch.startInfo (WindowLaunch.item @"shell:AppsFolder\Example!App"))
+    let firefoxApp =
+        let instance = Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof<PackagedApp>) :?> PackagedApp
+        typeof<PackagedApp>.GetProperty("Alias").SetValue(instance,@"C:\Aliases\firefox.exe")
+        instance
+    let firefoxItem = WindowLaunch.item @"C:\Program Files\Mozilla Firefox\firefox.exe"
+    check ((WindowLaunch.aliasInfo firefoxApp firefoxItem).Arguments="-new-window about:blank")
+          "Packaged Firefox alias did not forward default new-window arguments"
+    check ((WindowLaunch.aliasInfo firefoxApp {firefoxItem with arguments="-P dev"}).Arguments="-P dev")
+          "Explicit arguments were overridden for packaged Firefox alias"
     check (not(WindowLaunch.matches true (Some 10) 10 None None)) "A pre-existing window could be claimed"
     check (WindowLaunch.matchesHosted true true true (Some 10) 10 &&
            WindowLaunch.matchesHosted false false false (Some 10) 10)
@@ -534,6 +554,9 @@ let main() =
     check (not(WindowLaunch.matches false None 11 None None)) "An unknown launch claimed a window"
     check (WindowLaunch.matches false (Some 10) 10 None None) "A newly launched process was not matched"
     check (WindowLaunch.matches false None 11 (Some @"C:\Project") (Some @"c:\project\")) "An exact Explorer folder did not match"
+    check (WindowLaunch.matches false None 11 (Some "C:/Project/") (Some @"C:\Project") &&
+           WindowLaunch.matches false None 11 (Some @"C:\") (Some "c:/"))
+          "Folder canonicalization failed on forward slashes or drive roots"
     check (not(WindowLaunch.matches false (Some 10) 10 (Some @"C:\Project") (Some @"C:\Other"))) "Explorer matched by process instead of folder"
     let browser = WindowLaunch.handoffTarget (fun _ -> null) @"C:\Apps\brave.exe"
     let handoff old seconds app = WindowLaunch.matchesHandoff old false (TimeSpan.FromSeconds seconds) browser app ""
@@ -562,9 +585,35 @@ let main() =
     started <- None
     check (not (residents.Matches(residentApp,10,lazy editor))) "An unverified process matched a previous launch"
     let accepts = WindowLaunch.matchesHandoff false false TimeSpan.Zero document
-    check (accepts @"C:\Apps\editor.exe" "My Notes.txt - Editor" && not(accepts @"C:\Apps\editor.exe" "Other.txt - Editor") &&
+    check (accepts @"C:\Apps\editor.exe" "My Notes.txt - Editor" &&
+           accepts @"C:\Apps\editor.exe" "My Notes - Word" &&
+           accepts @"C:\Apps\editor.exe" "*My Notes - Notepad" &&
+           not(accepts @"C:\Apps\editor.exe" "Other.txt - Editor") &&
+           not(accepts @"C:\Apps\editor.exe" "Other - Word") &&
            not(accepts @"C:\Apps\editor.exe" "Old My Notes.txt - Editor") &&
+           not(accepts @"C:\Apps\editor.exe" "Old My Notes - Word") &&
            not(accepts @"C:\Other.exe" "My Notes.txt")) "File handoff ignored the associated executable or document title"
+    check (WindowLaunch.handoffTarget (fun _ -> null) (Path.Combine(Path.GetTempPath(),"missing-shortcut.lnk"))=None)
+          "Missing .lnk shortcut produced a handoff target"
+    let commonPrograms = Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms)
+    if Directory.Exists commonPrograms then
+        let rec findShortcut dir =
+            let files = try Directory.GetFiles(dir,"*.lnk") with _ -> [||]
+            let found = files |> Array.tryPick(fun lnk ->
+                let target = ShellApi.ResolveShortcut lnk
+                if not (String.IsNullOrEmpty target) && target.EndsWith(".exe",StringComparison.OrdinalIgnoreCase) then
+                    Some(lnk,target)
+                else None)
+            match found with
+            | Some _ -> found
+            | None ->
+                let subdirs = try Directory.GetDirectories dir with _ -> [||]
+                subdirs |> Array.tryPick findShortcut
+        match findShortcut commonPrograms with
+        | Some(lnk,target) ->
+            check (WindowLaunch.handoffTarget (fun _ -> null) lnk=Some(target,None))
+                  "Resolved Start Menu .lnk did not yield its executable handoff target"
+        | None -> ()
     for app,arg in ["brave.exe","--new-window";"chrome.exe","--new-window";"msedge.exe","--new-window";"firefox.exe","-new-window about:blank";"explorer.exe","/n"] do
         let launch = WindowLaunch.startInfo {item with target=Path.Combine(Path.GetTempPath(),app);arguments=""}
         check (launch.Arguments=arg) ("Template did not request a new window for "+app)

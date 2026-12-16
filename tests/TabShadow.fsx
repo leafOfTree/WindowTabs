@@ -86,6 +86,30 @@ let main () =
         gate.Release(2) |> ignore
         check ((run 25 (fun () -> Threading.Thread.Sleep(50); Some true)).IsNone) "A slow provider published stale data"
         check (run 5000 probe=Some true && probes=1 && gate.CurrentCount=2) "A cancelled or expired scan leaked a permit"
+        // Pre-cancelled tokens and disposed gates must return None rather than throwing.
+        check (WindowUnread.tryScan gate closing.Token 5000 probe |> Async.RunSynchronously |> Option.isNone) "Pre-cancelled tryScan ran probe"
+        check (probes=1) "Pre-cancelled tryScan executed probe"
+        do
+            let disposedGate = new Threading.SemaphoreSlim(1,1)
+            disposedGate.Dispose()
+            check (WindowUnread.tryScan disposedGate Threading.CancellationToken.None 500 probe |> Async.RunSynchronously |> Option.isNone) "Disposed SemaphoreSlim threw in tryScan"
+        let asm = typeof<BadgeGuess.State>.Assembly
+        let safeToastId = asm.GetType("Bemo.BadgeGuess").GetMethod("safeToastId",Reflection.BindingFlags.Static ||| Reflection.BindingFlags.NonPublic ||| Reflection.BindingFlags.Public)
+        for bad in ["";"   ";"App'1";"App\"1";"App&1";"App<1";"App>1";"App[1]";"App]1"] do
+            check (not (safeToastId.Invoke(null,[|box bad|]) :?> bool)) (sprintf "Unsafe toast AppId accepted: %s" bad)
+        check (safeToastId.Invoke(null,[|box "Contoso.Chat.App"|]) :?> bool) "Valid toast AppId rejected"
+        // Disposing an unused BadgeEvents.Watch must not spin up the background MTA queue.
+        let badgeEventsType = asm.GetType("Bemo.BadgeMonitorModule+BadgeEvents",false)
+        let watchType = if isNull badgeEventsType then asm.GetTypes() |> Array.tryFind(fun t -> t.Name="Watch") else Some(badgeEventsType.GetNestedType("Watch",Reflection.BindingFlags.NonPublic ||| Reflection.BindingFlags.Public))
+        match watchType with
+        | Some wt ->
+            let ctor = wt.GetConstructors().[0]
+            let watch = ctor.Invoke([|box "id"; box ([]: (IntPtr * int) list); box (FSharp.Core.FuncConvert.FromFunc<IntPtr option,unit>(ignore))|]) :?> IDisposable
+            watch.Dispose()
+        | None -> failwith "BadgeEvents.Watch type not found"
+        let queueProp = asm.GetTypes() |> Array.pick(fun t -> if t.Name.Contains("BadgeEvents") then t.GetProperty("queue",Reflection.BindingFlags.Static ||| Reflection.BindingFlags.NonPublic) |> Option.ofObj else None)
+        let lazyQueue = queueProp.GetValue(null) :?> Lazy<Collections.Concurrent.BlockingCollection<unit -> unit>>
+        check (not lazyQueue.IsValueCreated) "Disposing an unused BadgeEvents.Watch created the MTA queue thread"
     let pixels (bitmap:Bitmap) =
         let data = bitmap.LockBits(Rectangle(0,0,bitmap.Width,bitmap.Height),ImageLockMode.ReadOnly,PixelFormat.Format32bppArgb)
         try
@@ -270,7 +294,24 @@ let main () =
                           "The divider between tabs should stand out more than the outer frame"
             use glyph = (GroupIconFile.load (EmojiChoice.prefix+"好")).Value
             use emoji = (GroupIconFile.load (EmojiChoice.prefix+"🚀")).Value
-            check (GroupIconFile.isGlyph glyph && not (GroupIconFile.isGlyph emoji)) "Colour emoji and title glyphs were confused"
+            use panda = (GroupIconFile.load (EmojiChoice.prefix+"🐼")).Value
+            use ball = (GroupIconFile.load (EmojiChoice.prefix+"⚽")).Value
+            check (GroupIconFile.isGlyph glyph && not (GroupIconFile.isGlyph emoji) &&
+                   not (GroupIconFile.isGlyph panda) && not (GroupIconFile.isGlyph ball))
+                  "Colour emoji and title glyphs were confused"
+            for ch in ["●";"©";"®";"™";"✓";"★";"▶";"⌘";"①";"㈱"] do
+                check (EmojiChoice.matches ch |> Seq.isEmpty) (sprintf "Ordinary symbol %s was treated as an emoji" ch)
+            for ch in ["❤️";"☝🏻";"©️";"⭐"] do
+                check (not (EmojiChoice.matches ch |> Seq.isEmpty) && EmojiChoice.valid ch) (sprintf "Valid emoji %s was rejected" ch)
+            let catalogEntries = EmojiCatalog.names.Value.Result.Keys |> Seq.toArray
+            check (catalogEntries.Length>3000 && Array.forall EmojiChoice.valid catalogEntries) "An EmojiCatalog entry failed EmojiChoice.valid"
+            do
+                use darkModeGlyph = Bemo.Win32.Forms.EmojiBitmap.RenderGrid([|"好"|],1,32,Color.White)
+                let brightest =
+                    [for y in 0..darkModeGlyph.Height-1 do for x in 0..darkModeGlyph.Width-1 do yield darkModeGlyph.GetPixel(x,y)]
+                    |> List.filter(fun p -> p.A>128uy)
+                check (not brightest.IsEmpty && brightest |> List.forall(fun p -> p.R>200uy && p.G>200uy && p.B>200uy))
+                      "RenderGrid with white ink did not render light pixels for dark mode"
             for background in [Color.Black;Color.White] do
                 let tab = {active with displayInfo={active.displayInfo with icon=glyph; bgColor=Some background}}
                 let sprite = (tab :> ISprite).children.list |> List.pick(fun (_,child) ->
@@ -876,6 +917,14 @@ let main () =
                 let expected = if System.Windows.Forms.SystemInformation.HighContrast then SystemColors.Highlight else Color.FromRGB blue
                 check (sample marked=expected.ToArgb() && sample edged<>expected.ToArgb()) "Unread dot colour did not follow the tab background"
                 check (marked.Size=edged.Size) "Unread dots must preserve icon placement"
+            if not System.Windows.Forms.SystemInformation.HighContrast then
+                for background in [Color.FromRGB(0x0A84FF);Color.FromRGB(0x007AFF)] do
+                    let tab = { inactive with displayInfo={inactive.displayInfo with icon=icon; unread=true; bgColor=Some background} }
+                    let notified = (tab :> ISprite).children.list |> List.pick(fun (_,child) ->
+                        match child with :? IconSprite as logo -> Some { logo with size=sprite.size; rim=true } | _ -> None)
+                    use marked = (notified :> ISprite).image.bitmap
+                    check (TextContrast.ratio notified.unreadColor background >= 3.0) "Unread dot kept low-contrast blue on a blue tab"
+                    check (sample marked=notified.unreadColor.ToArgb()) "Unread dot pixel did not render in its contrasting colour"
             check (pad>0 && edged.Width=16+2*pad) "An edged icon has no room for its edge"
             for x,y in [pad-1,8+pad;pad+16,8+pad;8+pad,pad-1;8+pad,pad+16] do
                 check (edged.GetPixel(x,y).A>100uy) (sprintf "An icon filling its square lost its edge at %d,%d" x y)

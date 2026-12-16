@@ -267,10 +267,12 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool) as this =
         pid,tid
     let mutable badgeMembers = Set.empty<IntPtr>
     let mutable badges : BadgeMonitor option = None
-    let stopRefresh() =
-        badgeMembers <- Set.empty
+    let stopMonitor() =
         badges |> Option.iter(fun monitor -> (monitor :> IDisposable).Dispose())
         badges <- None
+    let stopRefresh() =
+        badgeMembers <- Set.empty
+        stopMonitor()
     let addTab hwnd =
         StartupTrace.measure "taskbar.proxy.add" (fun () -> taskbar.AddTab(hwnd))
     let registerTab(hwndTab) = 
@@ -541,7 +543,7 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool) as this =
         match sources.TryGetValue hwnd with
         | true,(owner,originalBit) ->
             sources.Remove hwnd |> ignore
-            if sources.Count=0 then stopRefresh()
+            if sources.Count=0 then stopMonitor()
             if WinUserApi.IsWindow hwnd && identity hwnd=owner then
                 // An application can assign its own AppID while grouped. Restore only
                 // the bit we borrowed and leave any replacement identity alone.
@@ -550,6 +552,8 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool) as this =
                     if Win32Helper.GetWindowAppId(hwnd)=appId then
                         Win32Helper.ClearWindowAppId hwnd
                 with _ -> ()
+                if this.ownsApplication hwnd then
+                    try taskbar.DeleteTab(hwnd) with _ -> ()
         | _ -> ()
 
     member this.restoreMembers() =
@@ -557,7 +561,8 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool) as this =
         for hwnd in List.ofSeq sources.Keys do this.restoreNative hwnd
 
     member this.startBadges(members:Set<IntPtr>, strip:TabStrip) =
-        let wanted = if members.Count>=2 && Set.forall this.ownsApplication members then members else Set.empty
+        let owned = members |> Set.filter this.ownsApplication
+        let wanted = if owned.Count>=2 then owned else Set.empty
         if badgeMembers<>wanted then this.restoreMembers()
         if not wanted.IsEmpty && badgeMembers.IsEmpty then
             try
@@ -581,7 +586,10 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool) as this =
                     // the previous sender when the most recent one clears its badge.
                     let releaseOverlay() = taskbar.SetOverlayIcon(this.window.hwnd,IntPtr.Zero,"")
                     badges <- Some(new BadgeMonitor(appId,windows,strip,nativeSource,settle,releaseOverlay))
-            with _ -> this.restoreMembers()
+            with _ ->
+                stopMonitor()
+                for hwnd in List.ofSeq sources.Keys do this.restoreNative hwnd
+                badgeMembers <- wanted
 
     member _.badgeActivated tab = badges |> Option.iter(fun monitor -> monitor.Activated tab)
     member _.badgeTitleChanged hwnd = badges |> Option.iter(fun monitor -> monitor.TitleChanged hwnd)
@@ -985,13 +993,13 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
                     let owner = WinUserApi.GetWindow(hwnd,GetWindowConstants.GW_OWNER)
                     let movedAway = adoptionAttempts.Contains hwnd && owner<>IntPtr.Zero && TaskbarProxies.contains owner && not(taskbarButton.ownsApplication hwnd)
                     if not movedAway && this.wtGroup.ownsWindow hwnd then
-                        // Not while the group minimizes or restores: Windows restores the windows
-                        // one by one, by their previews' order, and previews moved to an order
-                        // passing by in the meantime swapped tabs behind as the group came back.
+                        // Not while the group minimizes, restores or aligns followers: Windows raises each
+                        // owned window during placement, and moving its preview above the active tab's preview
+                        // makes a later follower placement re-stack the owner group with that tab in front.
                         // Native ownership becomes visible before the call returns. Remember the
                         // attempt first, so a concurrent transfer cannot make a refresh look new.
                         let firstAttempt = adoptionAttempts.Add hwnd
-                        let owned = taskbarButton.adoptWindow(hwnd,not this.wtGroup.isChangingMinimizeState && not(WinUserApi.IsIconic hwnd),allowTakeover=firstAttempt)
+                        let owned = taskbarButton.adoptWindow(hwnd,this.wtGroup.isPlacementIdle && not this.wtGroup.isChangingMinimizeState && not(WinUserApi.IsIconic hwnd),allowTakeover=firstAttempt)
                         // A window that keeps no owner of ours is not taken over: it keeps its own button.
                         if owned then refusedOwner.Remove hwnd |> ignore else refusedOwner.Add hwnd |> ignore
                         if owned && adopted.Add hwnd then
@@ -1227,6 +1235,12 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
     member this.onZorderChanged() =
         this.updateTaskbar(refreshDesktop=true)
 
+    member private this.syncPreviewOrder() =
+        if not disposed && taskbarButton<>null && this.wtGroup.isPlacementIdle && not this.wtGroup.isChangingMinimizeState then
+            for hwnd in this.members.list do
+                if adopted.Contains hwnd && WinUserApi.IsWindow hwnd && not(WinUserApi.IsIconic hwnd) && this.wtGroup.ownsWindow hwnd then
+                    taskbarButton.adoptWindow(hwnd,true,allowTakeover=false) |> ignore
+
     member this.onTabMoved(tab, index) =
         this.updateTaskbar()
 
@@ -1352,6 +1366,7 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
                     taskbarButton.tryTabWindow(TaskBarButton.key hwnd)
                     |> Option.iter(fun window -> window.dwmInvalidateIconicBitmaps()))
             this.wtGroup.zorder.changed.Add this.onZorderChanged
+            this.wtGroup.placementSettled.Add this.syncPreviewOrder
             this.ts.tabMoved.Add this.onTabMoved
             this.wtGroup.exited.Add this.onGroupExited
             placementRetry.Tick.Add(fun _ ->

@@ -124,7 +124,10 @@ namespace Bemo.Win32.Forms
         public static Bitmap RenderGrid(string[] labels, int columns, int side) =>
             RenderGrid(labels, columns, side, false);
 
-        private static Bitmap RenderGrid(string[] labels, int columns, int side, bool bold)
+        public static Bitmap RenderGrid(string[] labels, int columns, int side, Color inkColor) =>
+            RenderGrid(labels, columns, side, false, inkColor);
+
+        private static Bitmap RenderGrid(string[] labels, int columns, int side, bool bold, Color? inkColor = null)
         {
             int width = checked(columns * side);
             int height = checked(((labels.Length + columns - 1) / columns) * side);
@@ -152,7 +155,13 @@ namespace Bemo.Win32.Forms
                 var paragraph = (delegate* unmanaged[Stdcall]<IntPtr,int,int>)Method(format, 4);
                 Marshal.ThrowExceptionForHR(align(format, 2));
                 Marshal.ThrowExceptionForHR(paragraph(format, 2));
-                float* ink = stackalloc float[4] { 0.25f, 0.25f, 0.25f, 1 };
+                float* ink = stackalloc float[4]
+                {
+                    inkColor.HasValue ? inkColor.Value.R / 255f : 0.25f,
+                    inkColor.HasValue ? inkColor.Value.G / 255f : 0.25f,
+                    inkColor.HasValue ? inkColor.Value.B / 255f : 0.25f,
+                    inkColor.HasValue ? inkColor.Value.A / 255f : 1f
+                };
                 var createBrush = (delegate* unmanaged[Stdcall]<IntPtr,float*,IntPtr,IntPtr*,int>)Method(target, 8);
                 Marshal.ThrowExceptionForHR(createBrush(target, ink, IntPtr.Zero, &brush));
                 var begin = (delegate* unmanaged[Stdcall]<IntPtr,void>)Method(target, 48);

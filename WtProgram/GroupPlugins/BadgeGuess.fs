@@ -61,17 +61,22 @@ module WindowUnread =
     /// Keep its slot until it returns and discard answers past the deadline.
     let tryScan (gate:Threading.SemaphoreSlim) (cancel:Threading.CancellationToken) (timeoutMs:int) probe = async {
         let elapsed = Diagnostics.Stopwatch.StartNew()
-        try
-            let! acquired = gate.WaitAsync(timeoutMs,cancel) |> Async.AwaitTask
-            if not acquired then return None
-            else
-                try
-                    if cancel.IsCancellationRequested || elapsed.ElapsedMilliseconds>=int64 timeoutMs then return None
-                    else
-                        let result = probe()
-                        return if cancel.IsCancellationRequested || elapsed.ElapsedMilliseconds>=int64 timeoutMs then None else result
-                finally gate.Release() |> ignore
-        with :? OperationCanceledException -> return None
+        if cancel.IsCancellationRequested then return None
+        else
+            try
+                let! acquired = gate.WaitAsync(timeoutMs,cancel) |> Async.AwaitTask
+                if not acquired then return None
+                else
+                    try
+                        if cancel.IsCancellationRequested || elapsed.ElapsedMilliseconds>=int64 timeoutMs then return None
+                        else
+                            let result = probe()
+                            return if cancel.IsCancellationRequested || elapsed.ElapsedMilliseconds>=int64 timeoutMs then None else result
+                    finally
+                        try gate.Release() |> ignore with :? ObjectDisposedException -> ()
+            with
+            | :? OperationCanceledException -> return None
+            | :? ObjectDisposedException -> return None
     }
 
     let internal read hwnd pid cancel =
@@ -196,12 +201,29 @@ module BadgeGuess =
         if fallback then int (max 3000L (min (int64 fallbackMs+2000L) elapsedMs))
         else 3000
 
+    let internal safeToastId (id:string) =
+        not(String.IsNullOrWhiteSpace id) && id.IndexOfAny([|'\'';'"';'&';'<';'>';'[';']'|])<0
+
     let internal findButton id =
-        let shell = WinUserApi.FindWindow("Shell_TrayWnd",IntPtr.Zero)
-        if shell=IntPtr.Zero then null
-        else
-            let root = AutomationElement.FromHandle shell
-            root.FindFirst(TreeScope.Descendants,PropertyCondition(AutomationElement.AutomationIdProperty,"Appid: "+id))
+        let condition = PropertyCondition(AutomationElement.AutomationIdProperty,"Appid: "+id)
+        let findIn hwnd =
+            if hwnd=IntPtr.Zero then null
+            else
+                try
+                    let root = AutomationElement.FromHandle hwnd
+                    if isNull root then null else root.FindFirst(TreeScope.Descendants,condition)
+                with _ -> null
+        match findIn (WinUserApi.FindWindow("Shell_TrayWnd",IntPtr.Zero)) with
+        | null ->
+            let rec searchSecondary prev =
+                let tray = WinUserApi.FindWindowEx(IntPtr.Zero,prev,"Shell_SecondaryTrayWnd",null)
+                if tray=IntPtr.Zero then null
+                else
+                    match findIn tray with
+                    | null -> searchSecondary tray
+                    | hit -> hit
+            searchSecondary IntPtr.Zero
+        | hit -> hit
 
     /// Match only registered IDs of group members, and only on a changed positive count.
     let internal recentToast (windows:(IntPtr*int) list) (windowMs:int) =
@@ -211,8 +233,7 @@ module BadgeGuess =
                     if Win32Helper.GetWindowProcessId(hwnd)<>pid then None
                     else
                         let id = AppIcons.AppIdOfWindowProcess hwnd
-                        if String.IsNullOrWhiteSpace id || id.IndexOfAny([|'\'';'<';'>'; '[';']'|])>=0 then None
-                        else Some(id,Tab hwnd))
+                        if safeToastId id then Some(id,Tab hwnd) else None)
             if ids.IsEmpty then None
             else
                 let terms = ids |> List.map(fun (id,_) -> "Data[@Name='AppUserModelId']='"+id+"'") |> String.concat " or "
@@ -228,7 +249,7 @@ module BadgeGuess =
                         elif record.Version.GetValueOrDefault()=0uy && record.Properties.Count>=2 &&
                              String.Equals(record.Properties.[1].Value :?> string,"toast",StringComparison.OrdinalIgnoreCase) then
                             let id = record.Properties.[0].Value :?> string
-                            let matching = ids |> List.choose(fun (key,tab) -> if key=id then Some tab else None)
+                            let matching = ids |> List.choose(fun (key,tab) -> if String.Equals(key,id,StringComparison.OrdinalIgnoreCase) then Some tab else None)
                             read (remaining-1) (Set.union found (Set.ofList matching))
                         else read (remaining-1) found
                 read 8 Set.empty

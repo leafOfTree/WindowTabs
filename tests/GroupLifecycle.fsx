@@ -713,6 +713,22 @@ let main() =
             pumpUntil "Recombining did not restore existing unread markers" (fun () -> unread()=Set.singleton(Tab first))
             title permissionFirst "A"
             pumpUntil "A title clear waited for the periodic fallback" (fun () -> (unread()).IsEmpty)
+            // Unowned extra handles must not prevent owned members from keeping their badge group.
+            use third = new Form(ShowInTaskbar=false)
+            let invokeBadges (members:Set<IntPtr>) (strip:TabStrip) =
+                let tb = typeof<SuperBarPlugin>.GetField("taskbarButton",Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic).GetValue(permissionPlugin)
+                tb.GetType().GetMethod("startBadges").Invoke(tb,[|box members; box strip|]) |> ignore
+            onGroup permissionProbe (fun group -> invokeBadges (set [first;second;third.Handle]) group.ts)
+            check (combinedBadges()) "An unowned extra member cleared badges for owned members"
+            // When only one member remains owned, positive button count still marks that tab.
+            onGroup permissionProbe (fun group ->
+                let tab1 = Tab first
+                let asm = typeof<BadgeGuess.State>.Assembly
+                let monitorType = asm.GetType("Bemo.BadgeMonitor",true)
+                let visibleDots = monitorType.GetMethod("VisibleDots",Reflection.BindingFlags.Static ||| Reflection.BindingFlags.NonPublic ||| Reflection.BindingFlags.Public)
+                let dots = visibleDots.Invoke(null,[|box 2; box {BadgeGuess.initial with count=2}; box [tab1]; box Set.empty<Tab>|]) :?> Set<Tab>
+                check (dots=Set.singleton tab1) "Single remaining owned member missed unread badge"
+                invokeBadges (Set.ofList permissionHandles) group.ts)
             onGroup permissionProbe (fun group -> group.alwaysOnTop <- true)
             check (permissionHandles |> List.forall(fun hwnd -> GroupTopmost.marked hwnd && (OS().windowFromHwnd hwnd).isTopMost))
                   "Pinning a combined group missed a member"
@@ -1561,6 +1577,25 @@ let main() =
                 (fun () ->
                     onGroup combined (fun group -> group.isPlacementIdle) &&
                     [a;b;d] |> List.forall (fun hwnd -> OS().windowFromHwnd(hwnd).bounds=start))
+            // A taskbar update while followers are aligning must not move a transiently raised
+            // follower's preview above the active tab's preview; settling restores stacking and previews.
+            do
+                let flags = Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic
+                let reconcileField = typeof<WindowGroup>.GetField("reconcilePlacementState", flags)
+                let finishMethod = typeof<WindowGroup>.GetMethod("finishPlacementReconciliation", flags)
+                let infoEvent = typeof<WindowGroup>.GetField("tabInfoChangedEvent", flags)
+                OS().windowFromHwnd(b).insertAfter(WindowHandleTypes.HWND_TOP)
+                try
+                    onGroup combined (fun group ->
+                        reconcileField.SetValue(group, true)
+                        (infoEvent.GetValue(group) :?> Event<IntPtr>).Trigger(b))
+                    check (OS().windowFromHwnd(owner a).zorder < OS().windowFromHwnd(owner b).zorder)
+                          "Updating the taskbar during follower placement moved a follower's preview above the active tab's preview"
+                finally
+                    onGroup combined (fun group -> finishMethod.Invoke(group, [||]) |> ignore)
+                check (keyboardSource.zorder < OS().windowFromHwnd(b).zorder &&
+                       OS().windowFromHwnd(owner a).zorder < OS().windowFromHwnd(owner b).zorder)
+                      "Settling follower placement did not restore the originating tab and its preview ahead of the follower"
             for attempt in 1..3 do
                 keyboardSource.showWindow(ShowWindowCommands.SW_SHOWMAXIMIZED)
                 let followerState() =
@@ -1573,7 +1608,16 @@ let main() =
                 pumpUntilShowing "Combined followers did not maximize" followerState (fun () ->
                     onGroup combined (fun group -> group.isPlacementIdle) &&
                     [a;b;d] |> List.forall (fun hwnd -> OS().windowFromHwnd(hwnd).isMaximized))
-                check ([b;d] |> List.forall(fun hwnd -> keyboardSource.zorder<OS().windowFromHwnd(hwnd).zorder)) "Maximizing several owned followers covered the originating tab"
+                let stackingState() =
+                    let pa,pb,pd = owner a, owner b, owner d
+                    let strip = onGroup combined (fun g -> g.hwnd)
+                    [("a",a);("pa",pa);("b",b);("pb",pb);("d",d);("pd",pd);("strip",strip)]
+                    |> List.map(fun (name,h) -> sprintf "%s=%d" name (OS().windowFromHwnd(h).zorder))
+                    |> String.concat ", "
+                check ([b;d] |> List.forall(fun hwnd -> keyboardSource.zorder<OS().windowFromHwnd(hwnd).zorder))
+                      (sprintf "Maximizing several owned followers covered the originating tab (%s)" (stackingState()))
+                check ([b;d] |> List.forall(fun hwnd -> OS().windowFromHwnd(owner a).zorder<OS().windowFromHwnd(owner hwnd).zorder))
+                      (sprintf "Maximizing several owned followers left a follower's preview above the originating tab's preview (%s)" (stackingState()))
                 check (nativeOrder combined=tabsBeforeMove && onGroup combined (fun group -> group.topWindow=a)) "Returning from half-screen to maximized changed the active tab or tab positions"
                 check (WinUserApi.GetActiveWindow()=a) "Returning from half-screen to maximized activated a follower"
                 pumpUntil "Returning from half-screen to maximized left the strip hidden or behind its owner" (fun () ->
@@ -2084,7 +2128,7 @@ let main() =
                     pumpUntil "The dropped batch settled behind the covering window" (fun () ->
                         onGroup dragSource (fun group -> group.isPlacementIdle && rank group.topWindow < rank d))
                     let infos = onGroup dragSource (fun g -> [for h in [a;b] -> Tab h,g.ts.tabInfo(Tab h)])
-                    let batch = {split=None; source=dragSource.hwnd; grabbed=carried; members=[a;b]; infos=infos}
+                    let batch = {split=None; frame=None; source=dragSource.hwnd; grabbed=carried; members=[a;b]; infos=infos}
                     let hasPaint (strip:TabStrip) =
                         let image,_ = strip.rowImage()
                         use bitmap = image.bitmap
