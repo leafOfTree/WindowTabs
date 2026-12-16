@@ -1250,6 +1250,26 @@ let main() =
                 let leave = resume 2n false
                 check (leave.toggleGroup() && not remembered) "Returning to all windows did not remember the scope"
                 leave.switchEnd(true)
+                // Turning off the shortcuts must not leave Alt+Tab confined to the last group.
+                let mutable chosen = 0n
+                let openSwitcher enabled =
+                    TaskSwitchAction(List2([TaskWindowItem(1n,None);TaskWindowItem(2n,None)]),"List",view=view,
+                        origin=1n,shortcutsEnabled=enabled,startInGroup=remembered,scopeChanged=(fun value -> remembered <- value),
+                        groupWindows=(fun hwnd -> [TaskWindowItem(hwnd,None);TaskWindowItem(3n,None)]),
+                        search=(fun () -> fun _ -> []),activate=(fun hwnd -> chosen <- hwnd))
+                let before = openSwitcher true
+                check (before.toggleGroup() && remembered) "G did not remember the group before disabling shortcuts"
+                before.switchEnd(true)
+                let disabled = openSwitcher false
+                check (not shownGroupScope && not remembered && disabled.selectedHwnd=2n) "Disabled shortcuts kept the previous group"
+                check (not (disabled.toggleGroup()) && not (disabled.toggleGroup(target=true))) "G or T entered a group with shortcuts disabled"
+                check (not (disabled.enterHints("123"))) "F entered hint mode with shortcuts disabled"
+                disabled.enterSearch()
+                disabled.releaseAlt()
+                check (chosen=2n) "Q trapped Alt+Tab in search with shortcuts disabled"
+                let restored = openSwitcher true
+                check (not shownGroupScope && restored.toggleGroup(target=true)) "Re-enabling shortcuts restored a stale group or lost T"
+                restored.switchEnd(true)
                 let follow = TaskSwitchAction(List2([for i in 1..5 -> TaskWindowItem(nativeint i,None)]),"List",view=view,activate=activated.Add)
                 check (follow.enterHints("AS")) "F did not enter hint mode"
                 check (displayedHints = [|"AA";"AS";"SA";"SSA";"SSS"|]) "Switcher did not keep the earliest hints short at the two-key capacity boundary"

@@ -1672,10 +1672,18 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?search:unit -> unit, ?ma
         member this.hovered = hovered.Publish
         member this.clicked = clicked.Publish
 
-type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:bool, ?view:ITaskSwitchView, ?activate:IntPtr -> unit, ?search:unit -> (string -> SwitchSearchResult list), ?groupWindows:IntPtr -> TaskWindowItem list, ?origin:IntPtr, ?startInGroup:bool, ?scopeChanged:bool -> unit, ?highlight:(string -> string -> (int*int) list)) as this =
+type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:bool, ?view:ITaskSwitchView,
+                      ?activate:IntPtr -> unit, ?search:unit -> (string -> SwitchSearchResult list),
+                      ?groupWindows:IntPtr -> TaskWindowItem list, ?origin:IntPtr, ?startInGroup:bool,
+                      ?scopeChanged:bool -> unit, ?highlight:(string -> string -> (int*int) list),
+                      ?shortcutsEnabled:bool) as this =
     let origin = defaultArg origin (WinUserApi.GetForegroundWindow())
+    let shortcutsEnabled = defaultArg shortcutsEnabled true
+    let startInGroup = defaultArg startInGroup false
+    let search = if shortcutsEnabled then search else None
+    let groupWindows = if shortcutsEnabled then groupWindows else None
     let initialGroup =
-        if defaultArg startInGroup false then
+        if startInGroup then
             groupWindows |> Option.map(fun load -> load origin) |> Option.filter(fun items -> items.Length>1)
         else None
     let mutable parent = initialGroup |> Option.map(fun _ -> windows,0)
@@ -1723,6 +1731,8 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
             setIndex index
 
     do
+        // Without G or T there is no way back from a remembered group.
+        if startInGroup && not shortcutsEnabled then scopeChanged false
         form.showGroupScope initialGroup.IsSome
         if windows.length > 0 then
             // The opening chord already advances the choice, before either view paints.
@@ -1826,7 +1836,7 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
             | _ -> finish false
 
     member _.enterHints(keys:string) =
-        if not finished && not searching && labels.Length=0 && windows.length>0 then
+        if shortcutsEnabled && not finished && not searching && labels.Length=0 && windows.length>0 then
             let keys, codes = NumberLeaderKeys.hints keys windows.length
             alphabet <- keys
             labels <- codes
@@ -1948,7 +1958,7 @@ type TaskSwitcher(settings:Settings, desktop:ITaskSwitchDesktop, ?search:IntPtr 
                     Some 1
                 elif not ended && not up then
                     held.Add vk |> ignore
-                    if switcher.hintKey vk || ((alt || switcher.browsingWithoutAlt) && settings.settings.switcherShortcuts && vk=int Keys.F && switcher.enterHints(settings.settings.numberLeaderKeys)) then Some 1
+                    if switcher.hintKey vk || ((alt || switcher.browsingWithoutAlt) && vk=int Keys.F && switcher.enterHints(settings.settings.numberLeaderKeys)) then Some 1
                     elif (alt || switcher.browsingWithoutAlt) && vk=int Keys.G && switcher.toggleGroup() then Some 1
                     elif (alt || switcher.browsingWithoutAlt) && vk=int Keys.T && switcher.toggleGroup(target=true) then Some 1
                     elif switcher.browsingWithoutAlt && vk=int Keys.Escape then switcher.switchEnd(true); Some 1
@@ -1957,7 +1967,7 @@ type TaskSwitcher(settings:Settings, desktop:ITaskSwitchDesktop, ?search:IntPtr 
                     elif switcher.browsingWithoutAlt && switcher.moveArrow(enum<Keys> vk) then Some 1
                     else
                         held.Remove vk |> ignore
-                        if settings.settings.switcherShortcuts then chord.Handle(msg,vk,alt,switcher.enterSearch) else None
+                        chord.Handle(msg,vk,alt,switcher.enterSearch)
                 elif ended && not chord.Held then None
                 else chord.Handle(msg,vk,alt,switcher.enterSearch)
             if ended && not chord.Held && held.Count=0 then removeSearchHook()
@@ -1970,8 +1980,11 @@ type TaskSwitcher(settings:Settings, desktop:ITaskSwitchDesktop, ?search:IntPtr 
         | None ->
             let original = WinUserApi.GetForegroundWindow()
             let windows = this.windows
-            let openSearch = search |> Option.filter(fun _ -> settings.settings.switcherShortcuts) |> Option.map(fun load -> fun () -> load(original,windows))
-            let switcher = TaskSwitchAction(windows,settings.settings.switcherStyle,backward=not forward,activate=desktop.activate,?search=openSearch,?highlight=highlight,origin=original,startInGroup=groupScope,scopeChanged=(fun value -> groupScope <- value),
+            let shortcuts = settings.settings.switcherShortcuts
+            let openSearch = search |> Option.map(fun load -> fun () -> load(original,windows))
+            let switcher = TaskSwitchAction(windows,settings.settings.switcherStyle,backward=not forward,activate=desktop.activate,
+                ?search=openSearch,?highlight=highlight,origin=original,shortcutsEnabled=shortcuts,
+                startInGroup=groupScope,scopeChanged=(fun value -> groupScope <- value),
                 groupWindows=(fun hwnd ->
                     desktop.groups.tryFind(fun group -> group.windows.contains hwnd)
                     |> Option.map(fun group -> group.orderedWindows.list |> List.filter WinUserApi.IsWindow |> List.map(fun memberHwnd -> TaskWindowItem(memberHwnd,None)))
@@ -1979,7 +1992,7 @@ type TaskSwitcher(settings:Settings, desktop:ITaskSwitchDesktop, ?search:IntPtr 
             switcher.ended.Add <| fun() ->
                 switcherCell.set(None)
             switcherCell.set(Some(switcher))
-            watchSearchChord switcher
+            if shortcuts then watchSearchChord switcher
         | Some switcher ->
             if forward then switcher.switchPrev() else switcher.switchNext()
 
