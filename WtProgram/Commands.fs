@@ -822,11 +822,12 @@ module Commands =
         fromCatalog "split-turn" SplitCommands hasSplit (onGroup(fun g -> g.executeSplit(ToggleAxis None)))
         fromCatalog "split-close-pane" SplitCommands hasSplit (onGroup(fun g -> g.executeSplit(ClosePane None)))
         fromCatalog "split-end" SplitCommands hasSplit (onGroup(fun g -> g.executeSplit(EndSplit None)))
+        let hasTemplates _ = not (GroupTemplates.tryList().IsEmpty)
         plain "save-group-template" (Strings.GroupTemplates.text Strings.GroupTemplates.save) GroupCommands hasGroup (fun hwnd -> Services.program.saveGroupTemplate hwnd)
-        choosing "new-group-from-template" (Strings.GroupTemplates.text Strings.GroupTemplates.openGroup) AppCommands always (fun _ ->
+        choosing "new-group-from-template" (Strings.GroupTemplates.text Strings.GroupTemplates.openGroup) AppCommands hasTemplates (fun _ ->
             GroupTemplates.list() |> List.map(fun template ->
                 templateChoice template (fun () -> Services.program.openGroupTemplate template.id)))
-        choosing "manage-group-templates" (Strings.GroupTemplates.text Strings.GroupTemplates.manage) AppCommands always (fun _ ->
+        choosing "manage-group-templates" (Strings.GroupTemplates.text Strings.GroupTemplates.manage) AppCommands hasTemplates (fun _ ->
             GroupTemplates.list() |> List.map(fun template ->
                 { templateChoice template ignore with
                     concealed=false

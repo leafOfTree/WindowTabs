@@ -52,19 +52,25 @@ module GroupTemplates =
     let read (root:JObject) =
         match root.["groupTemplates"] with
         | null -> []
-        | :? JObject as data when WorkspaceData.number data "version" 0=1 ->
+        | token when token.Type=JTokenType.Null -> []
+        | :? JObject as data ->
+            if WorkspaceData.number data "version" 0<>1 then invalidOp (tr Strings.Workspaces.unsupportedVersion)
             match data.["items"] with
             | :? JArray as templates ->
-                templates |> Seq.map(fun token ->
-                    let obj = token :?> JObject
-                    let items = obj.["items"] :?> JArray
-                    { id=WorkspaceData.text obj "id" ""; name=WorkspaceData.text obj "name" ""
-                      items=items |> Seq.map(fun item ->
-                          let item = item :?> JObject
-                          { target=WorkspaceData.text item "target" ""; arguments=WorkspaceData.text item "arguments" ""
-                            directory=WorkspaceData.text item "directory" ""; appId=WorkspaceData.text item "appId" "" }) |> List.ofSeq }) |> List.ofSeq
+                templates |> Seq.map(function
+                    | :? JObject as obj ->
+                        match obj.["items"] with
+                        | :? JArray as items ->
+                            { id=WorkspaceData.text obj "id" ""; name=WorkspaceData.text obj "name" ""
+                              items=items |> Seq.map(function
+                                  | :? JObject as item ->
+                                      { target=WorkspaceData.text item "target" ""; arguments=WorkspaceData.text item "arguments" ""
+                                        directory=WorkspaceData.text item "directory" ""; appId=WorkspaceData.text item "appId" "" }
+                                  | _ -> invalidOp (tr Strings.GroupTemplates.invalid)) |> List.ofSeq }
+                        | _ -> invalidOp (tr Strings.GroupTemplates.invalid)
+                    | _ -> invalidOp (tr Strings.GroupTemplates.invalid)) |> List.ofSeq
             | _ -> invalidOp (tr Strings.GroupTemplates.invalid)
-        | _ -> invalidOp (tr Strings.Workspaces.unsupportedVersion)
+        | _ -> invalidOp (tr Strings.GroupTemplates.invalid)
 
     let write (root:JObject) (templates:GroupTemplate list) =
         let array = JArray()
@@ -77,9 +83,25 @@ module GroupTemplates =
             array.Add(JObject(JProperty("id",template.id),JProperty("name",template.name),JProperty("items",items)))
         root.["groupTemplates"] <- JObject(JProperty("version",1),JProperty("items",array))
 
+    let mutable private lastReadError : string option = None
+
+    let tryList() =
+        try
+            let templates = read Services.settings.root
+            lastReadError <- None
+            templates
+        with _ -> []
+
     let list() =
-        try read Services.settings.root
-        with ex -> Notice.error (tr Strings.GroupTemplates.title) ex.Message; []
+        try
+            let templates = read Services.settings.root
+            lastReadError <- None
+            templates
+        with ex ->
+            if lastReadError<>Some ex.Message then
+                lastReadError <- Some ex.Message
+                Notice.error (tr Strings.GroupTemplates.title) ex.Message
+            []
     let update template =
         let root = Services.settings.root
         let saved = read root
@@ -87,14 +109,19 @@ module GroupTemplates =
         Services.settings.root <- root
         changedEvent.Trigger(Some template.id)
     let delete id =
-        let root = Services.settings.root
-        write root (read root |> List.filter(fun entry -> entry.id<>id))
-        Services.settings.root <- root
-        changedEvent.Trigger None
+        try
+            let root = Services.settings.root
+            write root (read root |> List.filter(fun entry -> entry.id<>id))
+            Services.settings.root <- root
+            lastReadError <- None
+            changedEvent.Trigger None
+        with ex ->
+            Notice.error (tr Strings.GroupTemplates.title) (tr (Strings.Notices.saveFailed ex.Message))
 
     // A disconnected share, removable drive or access error does not prove a target is gone.
     let private missingLocalTarget (path:string) =
-        if path.StartsWith(@"\\") || path.StartsWith("//") then false else
+        if path.StartsWith(@"\\") || path.StartsWith("//") ||
+           (path.StartsWith(@"shell:AppsFolder\",StringComparison.OrdinalIgnoreCase) && path.Length > @"shell:AppsFolder\".Length) then false else
         try
             let root = Path.GetPathRoot(Path.GetFullPath path)
             if DriveInfo(root).DriveType<>DriveType.Fixed then false else
@@ -111,7 +138,7 @@ module GroupTemplates =
         if not host && not (String.IsNullOrWhiteSpace item.target) && not (missingLocalTarget item.target) then None
         else
             let app = PackagedApp.Resolve(item.target,item.appId)
-            if not (isNull app) && not (WindowsAppsIcon.matches app.Executable) then None
+            if not (isNull app) && (String.IsNullOrEmpty app.Executable || not (WindowsAppsIcon.matches app.Executable)) then None
             elif host || String.IsNullOrWhiteSpace item.target then Some(tr Strings.GroupTemplates.hostOnly)
             else Some(tr Strings.GroupTemplates.missingTarget)
 

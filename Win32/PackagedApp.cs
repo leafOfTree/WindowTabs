@@ -48,11 +48,20 @@ namespace Bemo
         {
             try
             {
+                const string appsFolder = @"shell:AppsFolder\";
+                if ((string.IsNullOrEmpty(id) || id.IndexOf('!') <= 0) &&
+                    !string.IsNullOrEmpty(target) &&
+                    target.StartsWith(appsFolder, StringComparison.OrdinalIgnoreCase))
+                {
+                    string suffix = target.Substring(appsFolder.Length);
+                    if (suffix.IndexOf('!') > 0) id = suffix;
+                }
                 string family, relative = null;
                 if (!string.IsNullOrEmpty(id) && id.IndexOf('!') > 0)
                     family = id.Substring(0, id.IndexOf('!'));
                 else
                 {
+                    if (string.IsNullOrEmpty(target)) return null;
                     const string marker = @"\WindowsApps\";
                     int start = target.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
                     if (start < 0 || !target.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) return null;
@@ -81,21 +90,23 @@ namespace Bemo
                     if (apps.Length != 1) continue;
                     var app = apps[0];
                     string exe = (string)app.Attribute("Executable");
-                    if (string.IsNullOrEmpty(exe)) continue;
-                    var aliases = app.Descendants().Where(e => e.Name.LocalName == "ExecutionAlias")
+                    if (relative != null && string.IsNullOrEmpty(exe)) continue;
+                    string executable = string.IsNullOrEmpty(exe) ? "" : Path.Combine(root, exe);
+                    string appRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                        "Microsoft", "WindowsApps", family);
+                    var existingAliases = app.Descendants().Where(e => e.Name.LocalName == "ExecutionAlias")
                         .Select(e => (string)e.Attribute("Alias"))
                         .Where(a => !string.IsNullOrEmpty(a) && Path.GetFileName(a) == a && Same(Path.GetExtension(a), ".exe"))
-                        .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
-                    string alias = null;
-                    if (aliases.Length == 1)
-                    {
-                        // The global alias may be assigned to another installed package.
-                        string entry = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                            "Microsoft", "WindowsApps", family, aliases[0]);
-                        if (File.Exists(entry)) alias = entry;
-                    }
+                        .Distinct(StringComparer.OrdinalIgnoreCase)
+                        .Select(a => Path.Combine(appRoot, a))
+                        .Where(File.Exists)
+                        .ToArray();
+                    string preferred = string.IsNullOrEmpty(exe) ? null : Path.GetFileName(exe);
+                    string alias = (preferred != null
+                        ? existingAliases.FirstOrDefault(p => Same(Path.GetFileName(p), preferred))
+                        : null) ?? existingAliases.FirstOrDefault();
                     return new PackagedApp { Id = family + "!" + (string)app.Attribute("Id"),
-                        Executable = Path.Combine(root, exe), Alias = alias };
+                        Executable = executable, Alias = alias };
                 }
             }
             catch (Exception e) when (e is EntryPointNotFoundException || e is IOException ||

@@ -970,7 +970,11 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                     | None -> this.showChoices(tr command.text.caption,options); Result.Ok ""
                     | Some wanted ->
                         match options |> List.tryFind(fun option -> String.Equals(option.label,wanted,StringComparison.CurrentCultureIgnoreCase)) with
-                        | Some option -> option.run() |> ignore; Result.Ok ""
+                        | Some option ->
+                            match option.run() with
+                            | Done | Stay | Again _ -> Result.Ok ""
+                            | Ask question -> this.showQuestion(option.label,question); Result.Ok ""
+                            | Choose nested -> this.showChoices(option.label,nested); Result.Ok ""
                         | None -> Result.Error (tr (Strings.CommandLine.noSuchChoice wanted (options |> List.map(fun option -> option.label))))
         | RestoreWorkspace name ->
             if this.workspaceSummaries() |> List.exists(fun (saved,_) -> saved=name) then this.restoreWorkspaceNamed name; Result.Ok ""
@@ -987,7 +991,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
     member private this.findGroupForWindow(window:Window) : GroupingPolicy.Source * IGroup option =
         GroupingPolicy.choose (isDroppedAndAwaitingGrouping.value.contains window.hwnd)
             (fun () -> launches.TryGroup window)
-            (fun () -> this.restoredDestination window)
+            (fun () -> if launches.HasPendingFolderFor window then None else this.restoredDestination window)
             (fun () -> this.tryGroupingRule window)
             (fun () -> this.tryAutoGroup window)
 

@@ -51,6 +51,9 @@ let run measure iterations (pixels:Bitmap -> string) (results:JArray) (images:JA
             member _.ungroupHandMade _ = ()
             member _.groupIcon _ = None
             member _.setGroupIcon(_,_) = ()
+            member _.saveGroupTemplate _ = ()
+            member _.openGroupTemplate _ = ()
+            member _.editGroupTemplate _ = ()
             member _.appWindows = List2()
             member _.autoGroupingForApp _ = { selected=false; editable=true }
             member _.setAutoGroupingEnabled _ _ = ()

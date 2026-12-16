@@ -685,6 +685,28 @@ let main() =
                 launcher.Open silent
                 (launcher :> IDisposable).Dispose()
                 check (not launcher.IsBusy) "Disposing a launcher left its timer running"
+                use folderLaunch = new WindowLaunchTracker(start=(fun _ -> null))
+                folderLaunch.Open {single with items=[WindowLaunch.item (Path.GetTempPath())]}
+                check (not (folderLaunch.HasPendingFolderFor(OS().windowFromHwnd old.Handle)))
+                      "HasPendingFolderFor matched a non-Explorer window"
+                (folderLaunch :> IDisposable).Dispose()
+                notices.Clear()
+                use packagedExit = new WindowLaunchTracker()
+                elapsed.Restart()
+                packagedExit.Open {single with items=[{item "--template-exit" with appId="Example_8wekyb3d8bbwe!App"}]}
+                pumpUntil "Packaged exit fixture did not pass the handoff period" (fun () -> elapsed.ElapsedMilliseconds>=3400L)
+                check (packagedExit.IsBusy && not (notices |> Seq.exists(fun (_,message) -> message.Contains(tr Strings.GroupTemplates.alreadyOpen))))
+                      "Packaged alias launch failed at handoffPeriod as alreadyOpen"
+                (packagedExit :> IDisposable).Dispose()
+                notices.Clear()
+                use docExisting = new WindowLaunchTracker(start=(fun _ -> null),associated=(fun _ -> path))
+                let docItem = WindowLaunch.item (Path.Combine(Path.GetTempPath(),"template-doc-handoff.txt"))
+                elapsed.Restart()
+                docExisting.Open {single with items=[docItem]}
+                pumpUntil "Document handoff with existing app did not finish promptly" (fun () -> not docExisting.IsBusy)
+                check (elapsed.Elapsed>=WindowLaunch.handoffPeriod && elapsed.ElapsedMilliseconds<9000L &&
+                       (snd (Seq.last notices)).Contains(tr Strings.GroupTemplates.alreadyOpen))
+                      "Document handoff with an existing app window did not report alreadyOpen promptly"
             finally
                 for form in forms do form.Dispose()
                 templateHandles.Clear()
@@ -841,6 +863,56 @@ let main() =
             finally
                 api.setValue("language",language)
                 api.setValue("tabThemeMode",theme)
+        let savedRoot = Services.settings.root
+        let recorded = ResizeArray<NoticeKind * string>()
+        Notice.install(fun kind _ message -> recorded.Add(kind,message))
+        try
+            let badRoot = JObject(savedRoot)
+            badRoot.["groupTemplates"] <- JObject(JProperty("version",99),JProperty("items",JArray()))
+            Services.settings.root <- badRoot
+            check (GroupTemplates.list().IsEmpty && GroupTemplates.list().IsEmpty)
+                  "Corrupt or unsupported groupTemplates JSON did not return an empty list"
+            let errorCount = recorded |> Seq.filter(fst >> (=) Error) |> Seq.length
+            check (errorCount=1) (sprintf "Repeated GroupTemplates.list() emitted %d errors instead of 1" errorCount)
+            GroupTemplates.delete "missing-template"
+            let afterDelete = recorded |> Seq.filter(fst >> (=) Error) |> Seq.length
+            check (afterDelete=2) "GroupTemplates.delete threw or failed to report an error on unsupported JSON"
+        finally
+            Services.settings.root <- savedRoot
+            GroupTemplates.tryList() |> ignore
+            Notice.install(fun _ _ _ -> ())
+        use sizeEditor = new GroupTemplateEditor({id="size-check";name="Size";items=[WindowLaunch.item path]})
+        let area = Screen.FromPoint(Cursor.Position).WorkingArea
+        check (sizeEditor.MinimumSize.Width<=area.Width && sizeEditor.MinimumSize.Height<=area.Height)
+              (sprintf "GroupTemplateEditor MinimumSize %A exceeded working area %A" sizeEditor.MinimumSize area.Size)
+        use emptyTracker = new WindowLaunchTracker()
+        let singleLauncher = new GroupTemplateLauncher(emptyTracker)
+        let editTemplate = {id="reentrant-edit";name="Edit test";items=[WindowLaunch.item path]}
+        let mutable sawOneEditor = false
+        let mutable stayedSingle = false
+        let mutable ticks = 0
+        let openEditors() =
+            Application.OpenForms |> Seq.cast<Form>
+            |> Seq.choose(function :? GroupTemplateEditor as form when not form.IsDisposed -> Some form | _ -> None)
+            |> Seq.toList
+        use driver = new System.Windows.Forms.Timer(Interval=60)
+        driver.Tick.Add(fun _ ->
+            ticks <- ticks+1
+            let editors = openEditors()
+            if not editors.IsEmpty then
+                driver.Stop()
+                sawOneEditor <- editors.Length=1
+                singleLauncher.Edit editTemplate
+                stayedSingle <- (openEditors()).Length=1
+                (singleLauncher :> IDisposable).Dispose()
+            elif ticks>80 then
+                driver.Stop())
+        driver.Start()
+        singleLauncher.Edit editTemplate
+        driver.Stop()
+        (singleLauncher :> IDisposable).Dispose()
+        check (sawOneEditor && stayedSingle && (openEditors()).IsEmpty)
+              "GroupTemplateLauncher.Edit stacked a second modal editor or Dispose left it open"
         for form in [keptA;keptB;apart] do form.Show()
         program.refresh()
         pumpUntil "Windows grouped before a restart were not put back together" (fun () ->
