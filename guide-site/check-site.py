@@ -15,6 +15,8 @@ class Page(HTMLParser):
         self.ids = set()
         self.language = None
         self.choices = {}
+        self.language_menus = []
+        self.menu_depth = 0
         self.description = ""
         self.heading = ""
         self.card_titles = {}
@@ -40,6 +42,14 @@ class Page(HTMLParser):
             self.card_titles[self.card] = ""
         if "data-language" in fields and fields["data-language"] != "auto":
             self.choices[fields["data-language"]] = fields
+        if tag == "div":
+            if "translations" in fields.get("class", "").split():
+                self.language_menus.append([])
+                self.menu_depth = 1
+            elif self.menu_depth:
+                self.menu_depth += 1
+        if self.menu_depth and (tag == "a" or fields.get("aria-current") == "true"):
+            self.language_menus[-1].append(fields.get("href"))
         if tag == "meta" and (fields.get("property") == "og:image" or fields.get("name") == "twitter:image"):
             self.links.append(fields["content"])
         for name, value in attrs:
@@ -53,6 +63,8 @@ class Page(HTMLParser):
             self.in_heading = False
         elif tag == "div":
             self.in_cards = False
+            if self.menu_depth:
+                self.menu_depth -= 1
         elif tag == "a":
             self.card = None
         elif tag == "strong":
@@ -136,7 +148,15 @@ def check_languages(root, pages, errors):
                 errors.add(f"{expected}{name}: missing article or incorrect language")
             elif not page.description or page.description in ("A VitePress site", "WindowTabs user guide"):
                 errors.add(f"{expected}{name}: missing article description")
-            url = "/" + expected + ("" if name == "index.html" else name)
+            article = "" if name == "index.html" else name
+            url = "/" + expected + article
+            # Desktop and compact navigation both render the current language without a link.
+            menu = [
+                None if other == code else "/" + choice.get("data-guide", "guide/") + article
+                for other, choice in homepage.choices.items()
+            ]
+            if page and page.language_menus != [menu, menu]:
+                errors.add(f"{url}: check language order against the homepage and links to the same article")
             if url not in urls:
                 errors.add(f"{code}: article missing from search: {url}")
         reference = pages.get(directory / "commands.html")

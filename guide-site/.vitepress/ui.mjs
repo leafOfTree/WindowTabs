@@ -122,17 +122,44 @@ const navigationLabels = {
   VPNavBarHamburger: ['aria-label="mobile navigation"', ':aria-label="guideTheme.navigation"']
 }
 
+// VitePress moves the current language above the links. Keep it in its menu
+// position without changing how the theme builds links to the current article.
+function orderLanguages(source, component) {
+  const title = component === 'VPNavBarExtra' ? 'trans-title' : 'title'
+  return source
+    .replace(`<p class="${title}">{{ currentLang.label }}</p>`, '')
+    .replace('v-for="locale in localeLinks" :key="locale.link"', 'v-for="locale in menuLanguages" :key="locale.text"')
+    .replace('<VPMenuLink :item="locale" />', `
+      <p v-if="!locale.link" class="${title}" aria-current="true">{{ locale.text }}</p>
+      <VPMenuLink v-else :item="locale" />`)
+    .replace('<VPLink class="link" :href="locale.link">', `
+      <strong v-if="!locale.link" class="link" aria-current="true">{{ locale.text }}</strong>
+      <VPLink v-else class="link" :href="locale.link">`)
+    .replace('</script>', `
+import { computed as menuComputed } from 'vue'
+const menuLanguages = menuComputed(() => {
+  const items = [...localeLinks.value]
+  const position = Object.keys(guideSite.value.locales).indexOf(guideLocale.value)
+  items.splice(position, 0, { text: currentLang.value.label })
+  return items
+})
+</script>`)
+}
+
 export const localizeNavigation = {
   name: 'guide-navigation-labels',
   enforce: 'pre',
   transform(source, id) {
     const component = /\/theme-default\/components\/(VP\w+)\.vue$/.exec(id)?.[1]
     const pair = navigationLabels[component]
-    if (!pair) return
-    return source.replace(pair[0], pair[1]).replace('</script>', `
+    const menu = ['VPNavBarTranslations', 'VPNavBarExtra', 'VPNavScreenTranslations'].includes(component)
+    if (!pair && !menu) return
+    if (pair) source = source.replace(pair[0], pair[1])
+    source = source.replace('</script>', `
 import { useData as useGuideData } from 'vitepress'
-const { theme: guideTheme } = useGuideData()
+const { theme: guideTheme, site: guideSite, localeIndex: guideLocale } = useGuideData()
 </script>`)
+    return menu ? orderLanguages(source, component) : source
   }
 }
 
