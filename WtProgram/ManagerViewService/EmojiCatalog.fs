@@ -1,42 +1,59 @@
 namespace Bemo
 
 open System
+open System.IO.Compression
 
-/// Unicode 17 emoji-test order with CLDR English and Chinese annotations.
-/// The embedded file ends with a blank line and the Unicode data licence.
+/// Unicode 17 emoji-test order and CLDR annotations, packed by packaging/import_emoji_annotations.py.
 module EmojiCatalog =
-    type Entry = { emoji:string; names:string; keywords:string }
+    type Entry = { emoji:string; name:string; names:string; keywords:string }
 
-    let private read() =
-        use stream = typeof<Entry>.Assembly.GetManifestResourceStream("EmojiCatalog.txt")
-        use reader = new IO.StreamReader(stream)
-        let entries = ResizeArray<Entry>()
-        let mutable line = reader.ReadLine()
-        while not (String.IsNullOrEmpty line) do
-            let fields = line.Split('\t')
-            entries.Add({emoji=fields.[1];names=fields.[2];keywords=fields.[3]})
-            line <- reader.ReadLine()
-        entries.ToArray()
+    let private read file =
+        use stream = typeof<Entry>.Assembly.GetManifestResourceStream("EmojiAnnotations.zip")
+        use archive = new ZipArchive(stream,ZipArchiveMode.Read)
+        use reader = new IO.StreamReader(archive.GetEntry(file).Open())
+        [| while not reader.EndOfStream do yield reader.ReadLine().Split('\t') |]
 
-    // Tooltips need the annotations but should never trigger the font support scan.
-    let private catalog = lazy (read())
-    let names = lazy (Threading.Tasks.Task.Run<Collections.Generic.IDictionary<string,string[]>>(fun () ->
-        catalog.Value |> Seq.map(fun row -> row.emoji,row.names.Split('|')) |> dict))
+    // Font support depends on the emoji, not the language. Opening the common page only needs
+    // the names, so defer the font scan until the first search or category change.
+    let private catalog = lazy (read "catalog.tsv")
+    let private supported = lazy (Bemo.Win32.Forms.EmojiBitmap.Supported(catalog.Value |> Array.map(fun row -> row.[0])))
+    type Catalog internal (code:string) =
+        let entries = lazy (
+            let local = if code="en" || code="zh" then None else Some(read (code+".tsv"))
+            catalog.Value |> Array.mapi(fun i row ->
+                let name,extra =
+                    match local with
+                    | Some table -> table.[i].[0],table.[i].[1]
+                    | None -> row.[1].Split('|').[if code="zh" then 0 else 1],""
+                { emoji=row.[0]; name=name
+                  names=SearchText.key (row.[1]+"|"+name)
+                  keywords=if extra="" then row.[2] else row.[2]+" "+SearchText.fold extra }))
+        let labels = lazy (Threading.Tasks.Task.Run<Collections.Generic.IDictionary<string,string>>(fun () ->
+            entries.Value |> Seq.map(fun row -> row.emoji,row.name) |> dict))
+        let visible = lazy (Threading.Tasks.Task.Run<Entry[]>(fun () ->
+            let mask = supported.Value
+            entries.Value |> Array.mapi(fun i row -> if mask.[i] then Some row else None) |> Array.choose id))
+        member _.names = labels
+        member _.available = visible
 
-    let displayName (index:Collections.Generic.IDictionary<string,string[]>) (emoji:string) =
+    /// Each picker keeps the language it opened in. Do not retain a full index for every language
+    /// the user has tried.
+    let private gate = obj()
+    let mutable private cached : (string * Catalog) option = None
+    let current() =
+        let code = Localization.current()
+        lock gate (fun () ->
+            match cached with
+            | Some(language,entries) when language=code -> entries
+            | _ ->
+                let entries = Catalog code
+                cached <- Some(code,entries)
+                entries)
+
+    let displayName (index:Collections.Generic.IDictionary<string,string>) (emoji:string) =
         match index.TryGetValue emoji with
-        | true,labels when labels.Length>1 ->
-            match Localization.current() with
-            | "zh" | "zh-Hant" -> labels.[0]
-            | _ -> labels.[1]
+        | true,name -> name
         | _ -> emoji
-
-    let private supportedRows() =
-        let rows = catalog.Value
-        let supported = Bemo.Win32.Forms.EmojiBitmap.Supported(rows |> Array.map(fun row -> row.emoji))
-        rows |> Array.mapi(fun i row -> if supported.[i] then Some row else None) |> Array.choose id
-
-    let available = lazy (Threading.Tasks.Task.Run<Entry[]>(fun () -> supportedRows()))
 
     let private tones = [|"";"🏻";"🏼";"🏽";"🏾";"🏿"|]
 
@@ -61,7 +78,7 @@ module EmojiCatalog =
             if supported.Contains variant then variant else emoji
 
     let find (rows:Entry[]) category (query:string) tone =
-        let key = query.Trim().ToLowerInvariant()
+        let key = SearchText.key (query.Trim())
         if key="" then
             if category=0 then EmojiChoice.favorites
             else
