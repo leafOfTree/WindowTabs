@@ -117,6 +117,7 @@ type ITaskSwitchView =
     abstract member show : unit -> unit
     abstract member hide : unit -> unit
     abstract member select : int -> unit
+    abstract member endSearch : unit -> unit
     abstract member beginSearch : (string -> unit) * (KeyEventArgs -> unit) -> unit
     abstract member showHints : string array -> unit
     abstract member navigationSteps : int * int
@@ -360,6 +361,7 @@ module private SwitchSearchField =
         input.TextChanged.Add(fun _ -> changed input.Text)
         input.KeyDown.Add keyDown
         input.Focus() |> ignore
+        fun () -> header.Dispose()
 
 module private SwitchGroupIndicator =
     let size() = Dpi.scale 18
@@ -381,7 +383,8 @@ module private SwitchGroupIndicator =
 type TaskSwitchForm(control:ITaskSwitchListControl, ?search:unit -> unit) =
     let os = OS()
     let mutable shadow : TaskSwitchShadow option = None
-    let mutable startInput = fun _ _ -> ()
+    let mutable startInput = fun _ _ -> ignore
+    let mutable stopInput : unit -> unit = ignore
     let form = 
         let f = { 
             new Form() with
@@ -521,7 +524,12 @@ type TaskSwitchForm(control:ITaskSwitchListControl, ?search:unit -> unit) =
 
     interface ITaskSwitchView with
         member _.showGroupScope enabled = groupScope <- enabled; scopeIndicator.Visible <- enabled; resize false
-        member _.beginSearch(changed,keys) = searching <- true; resize true; startInput changed keys
+        member _.beginSearch(changed,keys) = searching <- true; resize true; stopInput <- startInput changed keys
+        member _.endSearch() =
+            searching <- false
+            stopInput()
+            stopInput <- ignore
+            control.control.Focus() |> ignore
         member _.showHints labels = control.showHints labels
         member _.navigationSteps = control.navigationSteps
         member _.replaceRows rows = control.replaceRows rows; resize false
@@ -570,6 +578,13 @@ module MagicCardLayout =
             let row = index/max 1 columns
             let raised = if index<raises.Length then raises.[index] else 0.0f
             if raised>0.001f then row,1,raised,index else row,0,0.0f,index)
+    /// Keep returning cards in fan order even when selection moves to another tier.
+    /// Only the selected card comes forward once its gap has opened.
+    let handoffOrder columns selected (raises:float32 array) =
+        let depth = raises |> Array.mapi(fun i value -> if i=selected then value else 0.0f)
+        if columns=0 then stackOrder raises.Length depth
+        else tierStackOrder raises.Length columns depth
+
     /// Lower in visual height space so extraction staging does not shorten the descent.
     let transitionValue incoming start progress =
         let p = max 0.0f (min 1.0f progress)
@@ -818,7 +833,8 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?search:unit -> unit, ?ma
     let padding = Dpi.scale (if magic then 50 else 20)
     let titleHeight = Dpi.scale 36
     let radius = Dpi.scale 12
-    let mutable startInput = fun _ _ -> ()
+    let mutable startInput = fun _ _ -> ignore
+    let mutable stopInput : unit -> unit = ignore
     let cache = Collections.Generic.Dictionary<TaskWindowItem,Bitmap option>()
     let iconFor window =
         match cache.TryGetValue window with
@@ -907,8 +923,9 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?search:unit -> unit, ?ma
     let cardRaise lift = if tierRows=1 then MagicCardLayout.elevation lift else MagicCardLayout.tierElevation lift
     let drawOrder() =
         if not magic then [0..items.Length-1]
-        elif tierRows=1 then MagicCardLayout.stackOrder items.Length (lifts |> Array.map cardRaise)
-        else MagicCardLayout.tierStackOrder items.Length tierColumns (lifts |> Array.map cardRaise)
+        else
+            let raises = Array.init items.Length (fun i -> if i<lifts.Length then cardRaise lifts.[i] else 0.0f)
+            MagicCardLayout.handoffOrder (if tierRows=1 then 0 else tierColumns) selected raises
     let targetTierX targetSelected index =
         let row,column = index/tierColumns,index%tierColumns
         let count = min tierColumns (items.Length-row*tierColumns)
@@ -1491,7 +1508,7 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?search:unit -> unit, ?ma
             if form.Visible then this.present()
         member this.beginSearch(changed,keys) =
             searchFieldHeight <- SwitchSearchField.height()
-            startInput (fun value ->
+            stopInput <- startInput (fun value ->
                 if magic then
                     searchDelay.Stop()
                     applySearch <- fun () -> query <- value; changed value
@@ -1523,6 +1540,14 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?search:unit -> unit, ?ma
                 caretClock.Restart()
                 caretVisible <- true
             this.present()
+        member _.endSearch() =
+            searchDelay.Stop()
+            applySearch <- ignore
+            query <- ""
+            searchFieldHeight <- 0
+            stopInput()
+            stopInput <- ignore
+            form.Focus() |> ignore
         member this.showHints labels = hints <- labels; clearSprites(); this.present()
         member _.navigationSteps =
             if magic then 1,(if tierRows>1 then tierColumns else 1)
@@ -1706,8 +1731,16 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
     let mutable labels : string array = [||]
     let mutable alphabet = ""
     let mutable prefix = ""
-    let mutable altReleasedInHints = false
-    let originalRows = lazy (windows.list |> List.map(fun (TaskWindowItem(hwnd,_) as item) -> {window=item; title=OS().windowFromHwnd(hwnd).text; highlights=[]}))
+    let mutable stayOpen = false
+    let mutable browseIndex = 0
+    let rowsOf (items:List2<TaskWindowItem>) =
+        items.list |> List.map(fun (TaskWindowItem(hwnd,_) as item) ->
+            {window=item; title=os.windowFromHwnd(hwnd).text; highlights=[]})
+    let restoreRows items index =
+        switchIndex.set index
+        match form with
+        | :? TaskSwitchIconView as cards -> cards.ReplaceSelected(rowsOf items,index)
+        | _ -> form.replaceRows (rowsOf items); form.select index
     let mutable matches : SwitchSearchResult[] = [||]
     let pageSize = max 1 windows.length
     let mutable pageStart = 0
@@ -1765,12 +1798,7 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
             let replace items index =
                 windows <- items
                 pageStart <- 0
-                let rows = items.list |> List.map(fun (TaskWindowItem(hwnd,_) as item) ->
-                    {window=item; title=os.windowFromHwnd(hwnd).text; highlights=[]})
-                switchIndex.set index
-                match form with
-                | :? TaskSwitchIconView as cards -> cards.ReplaceSelected(rows,index)
-                | _ -> form.replaceRows rows; form.select index
+                restoreRows items index
             match parent with
             | Some(items,index) ->
                 parent <- None
@@ -1864,18 +1892,20 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
                 | _ -> ())
             key<>int Keys.Menu && key<>int Keys.LMenu && key<>int Keys.RMenu
 
-    member _.browsingWithoutAlt = altReleasedInHints && labels.Length=0 && not searching
+    member _.browsingWithoutAlt = stayOpen && labels.Length=0 && not searching
     member _.releaseAlt() =
-        if labels.Length>0 then altReleasedInHints <- true
-        elif not searching && not altReleasedInHints then this.switchEnd(false)
+        if labels.Length>0 then stayOpen <- true
+        elif not searching && not stayOpen then this.switchEnd(false)
     member _.enterSearch() =
         if not finished && not searching && labels.Length=0 then
             search |> Option.iter(fun load ->
+                browseIndex <- switchIndex.value
+                let originalRows = lazy (rowsOf windows)
                 searching <- true
                 form.showGroupScope false
                 let filter = lazy (load())
                 let update query =
-                    if not finished then
+                    if searching && not finished then
                         let previous = if count()>0 then Some(selectedWindow()) else None
                         matches <- (if String.IsNullOrWhiteSpace query then originalRows.Value else filter.Value query) |> Array.ofList
                         let next = matches |> Array.tryFindIndex(fun row -> Some row.window=previous) |> Option.defaultValue 0
@@ -1895,6 +1925,22 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
                         // The original rows are already visible; rebuilding them flashes row zero.
                         form.beginSearch(update,keys)
                 if form.inputControl.IsHandleCreated then form.inputControl.BeginInvoke(Action beginInput) |> ignore else beginInput())
+
+    member _.toggleSearch() =
+        if not searching then this.enterSearch()
+        elif not finished then
+            stayOpen <- true
+            searching <- false
+            matches <- [||]
+            pageStart <- 0
+            let index = browseIndex
+            switchIndex.set index
+            let restore() =
+                if not finished then
+                    form.endSearch()
+                    form.showGroupScope parent.IsSome
+                    restoreRows windows index
+            if form.inputControl.IsHandleCreated then form.inputControl.BeginInvoke(Action restore) |> ignore else restore()
 
     member this.selectedHwnd =
         let (TaskWindowItem(hwnd,_)) = selectedWindow()
@@ -1967,9 +2013,9 @@ type TaskSwitcher(settings:Settings, desktop:ITaskSwitchDesktop, ?search:IntPtr 
                     elif switcher.browsingWithoutAlt && switcher.moveArrow(enum<Keys> vk) then Some 1
                     else
                         held.Remove vk |> ignore
-                        chord.Handle(msg,vk,alt,switcher.enterSearch)
+                        chord.Handle(msg,vk,alt,switcher.toggleSearch)
                 elif ended && not chord.Held then None
-                else chord.Handle(msg,vk,alt,switcher.enterSearch)
+                else chord.Handle(msg,vk,alt,switcher.toggleSearch)
             if ended && not chord.Held && held.Count=0 then removeSearchHook()
             result))
         switcher.ended.Add(fun () ->
