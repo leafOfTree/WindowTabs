@@ -530,6 +530,43 @@ type TabCaptures(?now:unit -> int64) =
                 state.notify <- None
             entries.Clear())
 
+module GroupBorder =
+    let widthLimit, radiusLimit = 24,64
+    let defaultWidth, defaultRadius = 3,8
+    let private sizes zero limit =
+        (zero,0) :: [for n in 1..limit -> Strings.TabMenu.borderPixels n,n]
+    let widths = sizes Strings.TabMenu.borderOff widthLimit
+    let radii = sizes Strings.TabMenu.borderSquare radiusLimit
+    let colors = (Strings.TabMenu.borderAuto,None) ::
+                 (Theme.tabColorOrder |> List.map(fun index -> Strings.Settings.tabColorNames.[index],Some index))
+    let visible count width = count>1 && width>0
+    let color dark accent saved choice =
+        choice |> Option.map PaletteColor |> Option.orElse saved
+        |> Option.map(Theme.tabColor dark) |> Option.defaultValue accent
+
+    /// The outer curve is independent of the stroke width. A wide border with a
+    /// small radius can have round outer corners and square inner ones.
+    let paint (graphics:Graphics) (size:Size) (color:Color) width radius =
+        let shortest = min size.Width size.Height
+        if width>0 && shortest>=3 then
+            let w = float32 (Dpi.scale width |> max 1 |> min ((shortest-1)/2))
+            let r = min (float32 shortest/2.0f) (float32 (Dpi.scale radius))
+            let rect = RectangleF(0.0f,0.0f,float32 size.Width,float32 size.Height)
+            use outer = DrawingPaths.rounded rect r
+            use inner = DrawingPaths.rounded (RectangleF.Inflate(rect,-w,-w)) (max 0.0f (r-w))
+            outer.FillMode <- Drawing2D.FillMode.Alternate
+            outer.AddPath(inner,false)
+            use brush = new SolidBrush(color)
+            graphics.SmoothingMode <- Drawing2D.SmoothingMode.AntiAlias
+            graphics.PixelOffsetMode <- Drawing2D.PixelOffsetMode.Half
+            graphics.FillPath(brush,outer)
+
+    let render (size:Size) color width radius =
+        let image = new Bitmap(size.Width,size.Height,PixelFormat.Format32bppPArgb)
+        use graphics = Graphics.FromImage(image)
+        paint graphics size color width radius
+        image
+
 /// One transparent surface for the whole group, retained by Windows between repaints.
 module PinnedFrameDrawing =
     let margin maximized highContrast = if maximized || highContrast then 0 else Dpi.scale 12
@@ -571,14 +608,19 @@ type PinnedGroupFrame() =
         appearance <- (SettingsColors.current()).accent
         highContrast <- SystemInformation.HighContrast
 
-    member this.place(owner:IntPtr,frame:Rectangle,maximized:bool) =
-        let state = frame.Size,Dpi.value(),appearance,maximized,highContrast
-        let pad = PinnedFrameDrawing.margin maximized highContrast
+    member this.place(owner:IntPtr,frame:Rectangle,maximized:bool,?border:Color * int * int) =
+        let pinned = border.IsNone
+        let ink,width,radius = defaultArg border (appearance,1,8)
+        let color = if highContrast then SystemColors.Highlight else ink
+        let state = frame.Size,Dpi.value(),color,maximized,highContrast,width,radius,pinned
+        let pad = if pinned then PinnedFrameDrawing.margin maximized highContrast else 0
         let outer = Rectangle.Inflate(frame,pad,pad)
         if min frame.Width frame.Height<=Dpi.scale 4 then this.Hide()
         else
             if Some state<>drawn then
-                use image = PinnedFrameDrawing.render frame.Size appearance maximized highContrast
+                use image =
+                    if pinned then PinnedFrameDrawing.render frame.Size color maximized highContrast
+                    else GroupBorder.render frame.Size color width radius
                 Win32Helper.UpdateLayeredWindow(this.Handle,outer.Location,image,255uy)
                 drawn <- Some state
             // A position-only layered update can leave Form.Location at the first
@@ -681,6 +723,9 @@ module StandalonePinnedFrames =
 /// What a group's tab menu chose for that group alone, carried over when the group is rebuilt.
 type GroupMenuChoices = {
     alwaysOnTop: bool
+    borderWidth: int
+    borderRadius: int
+    borderColor: int option
     iconOnly: bool
     transparentMode: bool
     keepWindowSizes: bool
@@ -722,6 +767,10 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     let mutable hasSavedTabLayout = false
     let mutable transparentModeChosen = false
     let mutable topmostChosen = false
+    let mutable borderWidth = GroupBorder.defaultWidth
+    let mutable borderRadius = GroupBorder.defaultRadius
+    let mutable borderColor : int option = None
+    let mutable savedGroupColor : TabColorChoice option = None
     let mutable pinnedFrame : PinnedGroupFrame option = None
     let mutable keepWindowSizesChosen = false
     let mutable token = WindowGroupToken.fresh()
@@ -917,6 +966,8 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     let isDraggingCell = Cell.create(false)
     let isDraggingExport = Cell.export <| fun() -> isDraggingCell.value
     let zorderExport = Cell.export <| fun() -> zorderCell.value
+    // Joining or leaving a tab can change the outline without changing the bounds.
+    let groupedExport = Cell.export <| fun() -> windowsCell.value.count > 1
     let isVisibleCell = Cell.create(false)
     let locationGate = obj()
     let pendingLocations = Collections.Generic.HashSet<IntPtr>()
@@ -1106,7 +1157,9 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         isDraggingExport.init()
         zorderExport.init()
         boundsExport.init()
-        let refreshFrame() = if topmostChosen then this.updatePinnedFrame()
+        groupedExport.init()
+        let refreshFrame() = this.updatePinnedFrame()
+        groupedExport.changed.Add refreshFrame
         boundsExport.changed.Add refreshFrame
         isMaximizedExport.changed.Add refreshFrame
         previewBoundsExport.init()
@@ -1483,6 +1536,11 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         let hwnds = this.windows.items.list
         let peers = order @ (hwnds |> List.filter(fun hwnd -> not(List.contains hwnd order)))
         let colors = Services.program.getTabColors(hwnds,peers)
+        // Keep main-thread colour reads out of the move and resize path.
+        let saved = if hwnds.Length>1 then Services.program.getGroupColor hwnds.Head else None
+        if saved<>savedGroupColor then
+            savedGroupColor <- saved
+            this.updatePinnedFrame()
         tabColors <- List.zip hwnds colors |> List.fold (fun known (hwnd,color) ->
             match color with
             | Some color -> known.Add(hwnd,color)
@@ -1755,7 +1813,9 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
 
     member private this.updatePinnedFrame() =
         if not isDestroyed.value then
+            let grouped = GroupBorder.visible this.windows.count borderWidth
             match boundsExport.value with
+            | _ when not topmostChosen && not grouped -> this.clearPinnedFrame()
             | Some bounds when not this.isEmpty ->
                 let frame =
                     match pinnedFrame with
@@ -1765,7 +1825,10 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                         pinnedFrame <- Some frame
                         frame
                 let wasVisible = frame.Visible
-                frame.place(this.ts.hwnd,bounds.Rectangle,isMaximizedExport.value)
+                let border =
+                    if topmostChosen then None
+                    else Some(this.groupBorderInk, borderWidth, borderRadius)
+                frame.place(this.ts.hwnd,bounds.Rectangle,isMaximizedExport.value,?border=border)
                 if not wasVisible then this.syncPinnedFrameOrder()
             | _ -> pinnedFrame |> Option.iter(fun frame -> frame.Hide())
 
@@ -1775,13 +1838,32 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             if topmostChosen<>value then
                 topmostChosen <- value
                 let members = List.rev zorderCell.value.list |> List.map this.os.windowFromHwnd
-                if value then GroupTopmost.pinAll members else this.clearPinnedFrame()
+                // The owned overlay inherits its owner's z-order band when first shown.
+                // Recreate it after changing bands, in either direction.
+                this.clearPinnedFrame()
+                if value then GroupTopmost.pinAll members
                 if not this.isEmpty then
                     let strip = this.os.windowFromHwnd this.ts.hwnd
                     if value then strip.makeTopMost() else strip.makeNotTopMost()
                     if not value then members |> List.iter GroupTopmost.release
                     this.setTsParent(this.topWindow)
-                if value then this.updatePinnedFrame()
+                this.updatePinnedFrame()
+
+    member this.borderInk choice = GroupBorder.color this.tintsDark (SettingsColors.current()).accent savedGroupColor choice
+    member this.groupBorderInk = this.borderInk borderColor
+    member this.groupBorderWidth = borderWidth
+    member this.groupBorderRadius = borderRadius
+
+    member private this.setBorder(width,radius,color) =
+        if width>=0 && width<=GroupBorder.widthLimit && radius>=0 && radius<=GroupBorder.radiusLimit &&
+           (color |> Option.forall(fun index -> index>=0 && index<Theme.tabPaletteSize)) &&
+           (width<>borderWidth || radius<>borderRadius || color<>borderColor) then
+            borderWidth <- width
+            borderRadius <- radius
+            borderColor <- color
+            this.updatePinnedFrame()
+
+    member this.groupBorderColor = borderColor
 
     member this.transparentMode
         with get() = transparentModeChosen
@@ -1815,6 +1897,9 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
 
     member this.menuChoices = {
         alwaysOnTop = topmostChosen
+        borderWidth = borderWidth
+        borderRadius = borderRadius
+        borderColor = borderColor
         transparentMode = transparentModeChosen
         keepWindowSizes = keepWindowSizesChosen
         iconOnly = this.isIconOnly
@@ -1824,7 +1909,11 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         autoHideMode = Option.ofObj(this.bb.read<string>("autoHideMode", null)) }
 
     member this.applyMenuChoices(choices:GroupMenuChoices) =
+        borderWidth <- choices.borderWidth
+        borderRadius <- choices.borderRadius
+        borderColor <- choices.borderColor
         this.alwaysOnTop <- choices.alwaysOnTop
+        this.updatePinnedFrame()
         this.setWindowModes(choices.transparentMode,choices.keepWindowSizes)
         this.ts.dock <- choices.dock
         this.ts.columnWidth <- choices.columnWidth
@@ -2605,6 +2694,10 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                 |> List.iteri(fun index hwnd -> if this.lorder.list.[index]<>hwnd then this.ts.moveTab(Tab(hwnd),index))
                 this.arrangeSplits(None)
             | ToggleGroupTopmost -> this.alwaysOnTop <- not topmostChosen
+            | SetGroupBorderWidth width -> this.setBorder(width,borderRadius,borderColor)
+            | SetGroupBorderRadius radius -> this.setBorder(borderWidth,radius,borderColor)
+            | SetGroupBorderColor color -> this.setBorder(borderWidth,borderRadius,color)
+            | SetGroupBorder(width,radius,color) -> this.setBorder(width,radius,color)
             | ToggleIconsOnly -> this.isIconOnly <- not this.isIconOnly
             | ToggleKeepWindowSizes -> if this.canChangeWindowBehavior then this.keepWindowSizes <- not this.keepWindowSizes
             | ToggleInactiveOffScreen -> if this.canChangeWindowBehavior then this.transparentMode <- not this.transparentMode

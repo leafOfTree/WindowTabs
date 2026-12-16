@@ -117,6 +117,7 @@
     <Compile Include="SplitViewChrome.fs" />
     <Compile Include="Notice.fs" />
     <Compile Include="WindowGroup.fs" />
+    <Compile Include="BorderEditor.fs" />
     <Compile Include="TabStripDecorator.fs" />
     <Compile Include="GroupPlugins\BadgeGuess.fs" />
     <Compile Include="GroupPlugins\BadgeMonitor.fs" />

@@ -320,6 +320,9 @@ module Commands =
     let private verticalAlignments = [Strings.Common.top,TabLeft; Strings.Common.center,TabCenter; Strings.Common.bottom,TabRight]
     let private autoHides = [Strings.Common.never,"Never"; Strings.Common.whenMaximized,"Maximized"; Strings.Common.always,"Always"]
     let private positionChoice = groupChoice positions (fun shown -> Some shown.dock) SetTabDock
+    let private borderWidthChoice = groupChoice GroupBorder.widths (fun shown -> Some shown.borderWidth) SetGroupBorderWidth
+    let private borderRadiusChoice = groupChoice GroupBorder.radii (fun shown -> Some shown.borderRadius) SetGroupBorderRadius
+    let private borderColorChoice = groupChoice GroupBorder.colors (fun shown -> Some shown.borderColor) SetGroupBorderColor
     /// A row dragged to a place of its own is on no alignment.
     let private alignmentChoice =
         let optionsFor hwnd =
@@ -728,6 +731,12 @@ module Commands =
                         | Some shown,_ -> Some shown.iconOnly
                         | None,Some layout -> Some layout.iconOnly
                         | None,None -> Some(Services.settings.getValue("showIconsOnly") :?> bool) }
+        { choosing "group-border-width" Strings.Commands.borderWidth GroupCommands hasGroup (snd borderWidthChoice)
+            with current=fst borderWidthChoice; choiceLabels=List.map fst GroupBorder.widths }
+        { choosing "group-border-radius" Strings.Commands.borderRadius GroupCommands hasGroup (snd borderRadiusChoice)
+            with current=fst borderRadiusChoice; choiceLabels=List.map fst GroupBorder.radii }
+        { choosing "group-border-color" Strings.Commands.borderColor GroupCommands hasGroup (snd borderColorChoice)
+            with current=fst borderColorChoice; choiceLabels=List.map fst GroupBorder.colors }
         { choosing "group-tab-position" Strings.Commands.groupTabPosition GroupCommands hasGroup (snd positionChoice) with current=fst positionChoice; choiceLabels=List.map fst positions }
         { plain "group-always-on-top" Strings.Commands.groupTopmost GroupCommands WinUserApi.IsWindow (fun hwnd ->
               match groupOf hwnd with

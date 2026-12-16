@@ -344,6 +344,10 @@ type GroupCommand =
     | SetTabPinned of IntPtr * bool
     | ToggleIconsOnly
     | ToggleGroupTopmost
+    | SetGroupBorderWidth of int
+    | SetGroupBorderRadius of int
+    | SetGroupBorder of width:int * radius:int * color:int option
+    | SetGroupBorderColor of int option
     | ToggleKeepWindowSizes
     | ToggleInactiveOffScreen
     | SetTabDock of TabDock
