@@ -102,6 +102,11 @@ let main() =
     check (not(WindowInputOwnership.CanShareIntegrityLevels(Nullable<int>(),level 8192)) &&
            not(WindowInputOwnership.CanShareIntegrityLevels(level 12288,Nullable<int>()))) "Unknown integrity allowed an input queue attachment"
     check (WindowInputOwnership.GetProcessIntegrityLevel(Diagnostics.Process.GetCurrentProcess().Id).HasValue) "Native integrity query failed for the current process"
+    let self = Pid(WinBaseApi.GetCurrentProcessId())
+    check (self.canQueryProcess && String.Equals(self.processPath,Application.ExecutablePath,StringComparison.OrdinalIgnoreCase))
+          "Limited process access did not resolve a usable executable path"
+    check (not (Pid(0).canQueryProcess || WindowInputOwnership.HasDifferentIntegrity(0) || WindowInputOwnership.HasDifferentIntegrity(self.pid)))
+          "An unknown or same-level process produced a permissions warning or an invalid app was identified"
     check (not(WindowInputOwnership.GetProcessIntegrityLevel(0).HasValue) &&
            not(WindowInputOwnership.CanShareWithCurrentProcess(IntPtr.Zero))) "Invalid process/window was accepted as input-compatible"
     for pinned in [Guid.Empty;Guid("BB64D5B7-4DE3-4AB2-A87C-DB7601AEA7DC");Guid("C2DDEA68-66F2-4CF9-8264-1BFD00FBBBAC")] do

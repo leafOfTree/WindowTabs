@@ -14895,6 +14895,19 @@ module Strings =
                                     th="ยังไม่มีโปรแกรมหรือคำสั่งที่กำหนดเอง"; uk="Власні програми й команди ще не додано." }
 
     module AppRules =
+        // TODO(l10n)
+        let differentPermissions =
+            { Localization.literal "Different permissions" with zh="权限不同"; zhHant="權限不同" }
+        // TODO(l10n)
+        let permissionGuide =
+            { Localization.literal "You can still group apps marked “Different permissions”. To combine taskbar icons, run WindowTabs and all apps in the group at the same permission level. Use standard permissions when possible." with
+                zh="标有“权限不同”的应用仍可在下方添加到分组。若要合并任务栏图标，请让 WindowTabs 和组内所有应用以相同权限运行，建议优先使用普通权限。"
+                zhHant="標有「權限不同」的應用程式仍可在下方加入群組。若要合併工作列圖示，請讓 WindowTabs 和群組內所有應用程式以相同權限執行，建議優先使用一般權限。" }
+        // TODO(l10n)
+        let permissionHint =
+            { Localization.literal "Different permissions. You can group tabs, but switching windows may be limited. To combine taskbar icons, run WindowTabs and all grouped apps at the same permission level." with
+                zh="权限不同，仍可分组，但切换窗口可能受限。若要合并任务栏图标，请让 WindowTabs 和组内所有应用以相同权限运行。"
+                zhHant="權限不同，仍可分組，但切換視窗可能受限。若要合併工作列圖示，請讓 WindowTabs 和群組內所有應用程式以相同權限執行。" }
         let addApplication ={ en="Add application"; zh="添加应用"; zhHant="新增應用程式";
                               es="Añadir aplicación";
                               fr="Ajouter une application";

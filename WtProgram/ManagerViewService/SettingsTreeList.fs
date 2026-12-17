@@ -83,6 +83,8 @@ type TreeListItem(text:string) =
     /// Said on hover over the row's icon or glyph, for a row whose icon stands in for a name. The
     /// icon only explains; it does not light up as a button would.
     member val IconTip = "" with get,set
+    /// A warning suffix explained over the icon, name and suffix together.
+    member val WarningTip = "" with get,set
     /// Per text column, (start,length) runs of its text to mark, such as search matches.
     member val Highlights : (int * int) list[] = [||] with get,set
     member this.highlights index = if index<this.Highlights.Length then this.Highlights.[index] else []
@@ -435,6 +437,18 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
         let x = if hasIcon && not this.IconsAfterName then left+this.iconStripWidth+Dpi.scale 8 else left
         let edge = if this.IconsAfterName then iconLeft-Dpi.scale 8 else right
         iconBox,Rectangle(x,top,max 1 (edge-x),this.rowHeight)
+
+    member private this.suffixLayout(item:TreeListItem, bounds:Rectangle) =
+        let flags = TextFormatFlags.NoPrefix ||| TextFormatFlags.SingleLine
+        let measure (font:Font) (value:string) = TextRenderer.MeasureText(value,font,Size(Int32.MaxValue,this.rowHeight),flags).Width
+        let font = SettingsUi.font (SettingsUi.smallTextFamily this.Font.FontFamily.Name) (this.Font.SizeInPoints*0.86f) FontStyle.Regular
+        let gap = Dpi.scale 6
+        let width = measure font item.Suffix
+        let nameWidth = min (measure this.Font item.Text+Dpi.scale 2) (max 0 (bounds.Width-width-gap))
+        let left = bounds.X+nameWidth+gap
+        let name = Rectangle(bounds.X,bounds.Y,max 1 nameWidth,bounds.Height)
+        let suffix = Rectangle(left,bounds.Y,max 1 (min width (bounds.Right-left)),bounds.Height)
+        name,suffix,font
 
     /// Where a row's name ends and its chips go: the name keeps at most a quarter of the cell, and
     /// no more than a short name needs, when the row has chips. The chips, each with its x box when removable, then the "+" box; they
@@ -796,7 +810,8 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
                 this.Invalidate()
         | _ -> ()
         let item = match this.rowAt e.Y with Some(_,(item,_)) -> item | None -> null
-        if not (Object.ReferenceEquals(item,hovered)) then
+        let rowChanged = not (Object.ReferenceEquals(item,hovered))
+        if rowChanged then
             hovered <- item
             this.Invalidate()
         let action = this.actionAt e.Location |> Option.map snd |> Option.defaultValue -1
@@ -850,6 +865,11 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
             | None,Some(index,(item,_)) when (this.checkAt(index,item,e.Location)).IsSome ->
                 let column = (this.checkAt(index,item,e.Location)).Value
                 columns.[column].Tip,this.checkBounds(this.columnBounds.[column],this.rowTop index)
+            | None,Some(index,(item,level)) when item.WarningTip<>"" ->
+                let icon,bounds = this.nameLayout(item,level,this.rowTop index)
+                let _,suffix,_ = this.suffixLayout(item,bounds)
+                let area = Rectangle.FromLTRB(icon.Left,bounds.Top,min bounds.Right suffix.Right,bounds.Bottom)
+                (if area.Contains(e.Location) then item.WarningTip else ""),area
             | None,Some(index,(item,level)) when item.IconTip<>"" && (let icon,_ = this.nameLayout(item,level,this.rowTop index) in Rectangle.Inflate(icon,Dpi.scale 4,Dpi.scale 4).Contains(e.Location)) ->
                 let icon,_ = this.nameLayout(item,level,this.rowTop index)
                 item.IconTip,icon
@@ -871,8 +891,8 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
                     | true,"" -> Some(chip.Text,box)
                     | true,note -> Some(chip.Text+Environment.NewLine+note,box)
                     | false,"" -> None
-                    // A note shown under the text is not said again on hover.
-                    | false,_ when item.ChipDetails -> None
+                    // A long condition or permission warning may only fit in the tooltip.
+                    | false,note when item.ChipDetails && TextRenderer.MeasureText(note,this.detailFont,Size(Int32.MaxValue,box.Height),flags).Width <= right-left -> None
                     | false,note -> Some(note,box))
                 |> Option.defaultValue ("",around)
             | None,Some(index,(item,level)) when this.ShowTruncatedNameTip && e.X < (this.columnBounds).[0].Right ->
@@ -880,7 +900,7 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
                 (if TextRenderer.MeasureText(item.Text,this.Font).Width > bounds.Width then item.Text else ""),bounds
             | _ -> "",around
         let text = if chipDragging && chipPress.IsSome then "" else text
-        if text<>tooltipText then
+        if text<>tooltipText || (rowChanged && text<>"") then
             tooltipText <- text
             tooltip.Show(text,part)
 
@@ -1023,21 +1043,16 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
                             g.DrawEllipse(edge,dot)
                             g.Restore(state)
                         else
-                            // The note right after the name, which gives way to it when room is short.
-                            // Measured as drawn, with the padding the text is drawn with.
-                            let measureIn (font:Font) (value:string) = TextRenderer.MeasureText(g,value,font,Size(Int32.MaxValue,rowHeight),flags).Width
-                            let measure = measureIn this.Font
-                            // A step smaller than the name, so the name leads.
-                            let suffixFont = SettingsUi.font (SettingsUi.smallTextFamily this.Font.FontFamily.Name) (this.Font.SizeInPoints*0.86f) FontStyle.Regular
-                            let gap = Dpi.scale 6
-                            let suffixWidth = measureIn suffixFont item.Suffix
-                            let nameWidth = min (measure item.Text+Dpi.scale 2) (max 0 (nameBounds.Width-suffixWidth-gap))
-                            SettingsTreeList.drawMarked(g,item.Text,item.highlights 0,Rectangle(nameBounds.X,nameBounds.Y,max 1 nameWidth,nameBounds.Height),flags,this.Font,text,p,item.Dimmed)
-                            let left = nameBounds.X+nameWidth+gap
-                            // On the chosen row in the name's own colour, as the value at its right
-                            // end is: the muted grey sank into the highlight. Smaller, it still leads less.
-                            let muted = if isSelected || item.Dimmed then text else p.muted
-                            SettingsTreeList.drawMarked(g,item.Suffix,item.SuffixHighlights,Rectangle(left,nameBounds.Y,max 1 (nameBounds.Right-left),nameBounds.Height),flags,suffixFont,muted,p,item.Dimmed)
+                            let name,suffix,suffixFont = this.suffixLayout(item,nameBounds)
+                            SettingsTreeList.drawMarked(g,item.Text,item.highlights 0,name,flags,this.Font,text,p,item.Dimmed)
+                            let color =
+                                if item.WarningTip<>"" then
+                                    if not SystemInformation.HighContrast then p.usedGesture
+                                    elif isSelected then SystemColors.HighlightText
+                                    else SystemColors.WindowText
+                                elif isSelected || item.Dimmed then text
+                                else p.muted
+                            SettingsTreeList.drawMarked(g,item.Suffix,item.SuffixHighlights,suffix,flags,suffixFont,color,p,item.Dimmed)
                         // Chips: a shade of the text over the row, so they show on any highlight.
                         let chipFill = if SystemInformation.HighContrast then SystemColors.Window else Color.FromArgb(26,p.text)
                         for chipIndex,box,closeBox in laid do

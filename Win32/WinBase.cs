@@ -205,6 +205,8 @@ namespace Bemo
         public static extern IntPtr CreateMutex(IntPtr lpMutexAttributes, bool bInitialOwner, String lpName);
         [DllImport("kernel32.dll")]
         public static extern IntPtr OpenProcess(int dwDesiredAccess, bool bInheritHandle, int dwProcessId);
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        public static extern bool QueryFullProcessImageName(IntPtr process, int flags, StringBuilder path, ref int size);
         [DllImport("kernel32.dll")]
         public static extern bool GlobalMemoryStatusEx(ref MEMORYSTATUSEX status);
     }

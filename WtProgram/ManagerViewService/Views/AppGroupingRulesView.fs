@@ -76,6 +76,8 @@ module ImgHelper =
             for icon in item.MoreIcons do icon.Dispose()
 
 module ApplicationNames =
+    let differentPermissions (window:Window) =
+        WindowInputOwnership.HasDifferentIntegrity(window.pid.pid)
     /// ApplicationFrameHost.exe hosts every Store (UWP) app, so it stands for them all, under a
     /// name and icon that say so rather than the host's file name and blank icon.
     let isWindowsApps path = WindowsAppsIcon.matches path
@@ -580,7 +582,14 @@ type AppGroupingRulesView() as this =
                                        ChipsDimmed=(not members.IsEmpty && enabled=0),ChipMenu=true,
                                        ChipDetails=(members |> List.exists AppGroupingRules.isConditioned))
                 row.Chips <- members |> List.map(fun rule ->
-                    { Faded=false; Note=describe rule; Text=ApplicationNames.label rule.processPath; Icon=addMenu.Icon rule.processPath; Removable=false })
+                    let _,window = addMenu.Running rule.processPath
+                    let note = describe rule
+                    let detail =
+                        if window |> Option.exists ApplicationNames.differentPermissions then
+                            row.ChipDetails <- true
+                            [tr Strings.AppRules.permissionHint;note] |> List.filter ((<>) "") |> String.concat " "
+                        else note
+                    { Faded=false; Note=detail; Text=ApplicationNames.label rule.processPath; Icon=ApplicationNames.icon rule.processPath window; Removable=false })
                 chipRules.[group.id] <- members
                 tree.Roots.Add(row)
             // Groups made by dragging tabs, kept after a restart closes their windows: shown in their
