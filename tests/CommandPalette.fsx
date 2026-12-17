@@ -56,6 +56,7 @@ let main() =
     Directory.CreateDirectory(isolated) |> ignore
     Environment.CurrentDirectory <- isolated
     try
+        BorderEditor.showGlobal <- BorderEditorPopup.showGlobal
         use settings = new Settings(true)
         let api = settings :> ISettings
         api.setValue("enableCtrlNumberHotKey",box false)
@@ -475,6 +476,7 @@ let main() =
             pump 100
         api.setValue("tabThemeMode",themeBefore)
         attempt "group-icons-only" (fun () ->
+            runDone "group-border-inherit" active
             runDone "group-icons-only" active
             note (onGroupOf active (fun group -> group.isIconOnly)) "Show icons only did not take the titles away"
             runDone "group-icons-only" active
@@ -512,49 +514,154 @@ let main() =
                 options.[2].run() |> ignore
                 note (onGroupOf active (fun group -> group.bb.read("autoHideMode",""))="Always") "Auto-hide tabs for this group… did not set the group's mode"
                 options.[0].run() |> ignore)
-        attempt "group border sliders" (fun () ->
-            let mutable shape = 3,8,Some 6
+        attempt "group border editor" (fun () ->
+            let initial = {visibility=None;width=3;radius=8;includeTabs=false;activeOnly=false;color=Some(PaletteColor 6);opacity=100}
+            let mutable shape = initial
+            let matches (w,r,i) = shape={initial with width=w;radius=r;color=Option.map PaletteColor i}
             let ink = GroupBorder.color false Color.Blue None
-            let edit() = new BorderEditorWindow(3,8,Some 6,ink,"Sample",(fun values -> shape <- values))
+            let edit() = new BorderEditorWindow(initial,ink,"Sample",(fun values -> shape <- values))
             let swatches (window:BorderEditorWindow) =
                 window.Controls |> Seq.cast<Control> |> Seq.choose(function :? RadioButton as r -> Some r | _ -> None) |> Seq.toList
             use editor = edit()
             editor.Show()
             let colors = swatches editor
-            note (colors.Length=Theme.tabPaletteSize+1 && (colors |> List.filter(fun c -> c.Checked)).Length=1)
+            note (colors.Length=Theme.tabPaletteSize && (colors |> List.filter(fun c -> c.Checked)).Length=1)
                  "The border editor should offer the entire palette and a single current selection"
             note ((colors |> List.find(fun c -> c.Checked)).AccessibleName=tr Strings.Settings.tabColorNames.[6])
                  "The border editor lost the group's existing choice"
-            for i in 1..Theme.tabPaletteSize do
+            for i in 0..Theme.tabPaletteSize-1 do
                 colors.[i].PerformClick()
                 editor.Refresh()
-                note (shape=(3,8,Some Theme.tabColorOrder.[i-1])) "A swatch changed the shape or selected the wrong color"
+                note (matches (3,8,Some Theme.tabColorOrder.[i])) "A swatch changed the shape or selected the wrong color"
+            editor.GroupColorToggle.Checked <- true
+            editor.Refresh()
+            note (matches (3,8,None)) "The automatic color option should clear the override"
+            note (colors |> List.forall(fun c -> not c.Visible)) "Automatic color left palette swatches visible"
+            editor.GroupColorToggle.Checked <- false
+            note (colors |> List.forall(fun c -> c.Visible && c.Top>=editor.ColorInput.Bottom)) "Manual colors should appear below the color input"
             colors.[0].PerformClick()
+            let drag (slider:Control) =
+                let send name x =
+                    let method = typeof<Control>.GetMethod(name,Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic)
+                    method.Invoke(slider,[|box (MouseEventArgs(MouseButtons.Left,1,x,slider.Height/2,0))|]) |> ignore
+                send "OnMouseDown" 0
+                send "OnMouseMove" slider.Width
+                slider.Capture <- false
+            let widthSlider = editor.Controls.["border-width-slider"]
+            let radiusSlider = editor.Controls.["border-radius-slider"]
+            editor.OpacityInput.Value <- 47M
+            drag editor.Controls.["border-opacity-slider"]
+            note (editor.OpacityInput.Value=100M) "Dragging opacity did not update its field"
+            drag widthSlider
+            drag radiusSlider
+            note (editor.Thickness.Value=24M && editor.Rounding.Value=64M) "Dragging did not update both number fields"
+            let expanded = editor.Height
+            editor.MatchWindow.Checked <- true
+            note (not radiusSlider.Visible && not editor.Rounding.Visible && widthSlider.Visible && editor.Height<expanded) "Automatic corners should collapse only radius editing"
+            editor.MatchWindow.Checked <- false
+            note (radiusSlider.Visible && editor.Height=expanded && editor.Rounding.Value=64M) "Manual corners did not restore the radius slider"
             editor.Refresh()
-            note (shape=(3,8,None)) "The automatic color option should clear the override"
-            colors.[1].PerformClick()
-            editor.Thickness.Value <- 24
-            editor.Rounding.Value <- 64
+            note (matches (24,64,Some Theme.tabColorOrder.Head)) "Changing either field must redraw the new border with both values"
+            editor.Thickness.Value <- 0M
+            editor.Rounding.Value <- 0M
             editor.Refresh()
-            note (shape=(24,64,Some Theme.tabColorOrder.Head)) "Dragging either slider must redraw the new border with both values"
-            editor.Thickness.Value <- 0
-            editor.Rounding.Value <- 0
+            note (matches (0,0,Some Theme.tabColorOrder.Head)) "Zero must be reachable in both fields"
+            editor.HexInput.Text <- "#2e80BF"
+            editor.OpacityInput.Value <- 47M
             editor.Refresh()
-            note (shape=(0,0,Some Theme.tabColorOrder.Head)) "Zero must be reachable on both sliders"
-            editor.Finish false
-            note (shape=(3,8,Some 6)) "Cancel did not restore the original border shape and color"
+            note (shape.color=Theme.parseTabColor "#2E80BF" && shape.opacity=47) "HEX and opacity did not preview"
+            editor.HexInput.Text <- "#zzzzzz"
+            editor.Refresh()
+            note (shape.color=Theme.parseTabColor "#2E80BF") "Invalid HEX replaced a valid color"
+            let key = typeof<Form>.GetMethod("ProcessCmdKey",Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic)
+            key.Invoke(editor,[|box (Message());box Keys.Escape|]) |> ignore
+            note (editor.IsDisposed && shape.width=0 && shape.radius=0 && shape.opacity=47 && shape.color=Theme.parseTabColor "#2E80BF")
+                 "Escape should close and keep the last valid border edits"
             use kept = edit()
             kept.Show()
-            let reset = kept.Controls |> Seq.cast<Control> |> Seq.find(fun c -> c.Text=tr Strings.TabMenu.borderReset)
-            kept.Rounding.Value <- 62
-            (reset :?> Button).PerformClick()
+            let reset = kept.Controls.["border-reset"] :?> SettingsResetButton
+            let titleEnd = Dpi.scale 22 + TextRenderer.MeasureText(kept.Text,SettingsUi.sectionFont()).Width
+            note (reset.Left>=titleEnd && reset.Left<=titleEnd+Dpi.scale 10)
+                 "The reset icon should sit immediately after the border title"
+            kept.Rounding.Value <- 62M
+            reset.PerformClick()
+            note (not reset.Offered) "Reset should disappear at the default style"
             kept.Refresh()
-            note (shape=(2,8,None)) "Reset did not restore the automatic color with the default shape"
-            (swatches kept).[2].PerformClick()
-            kept.Thickness.Value <- 12
-            kept.Rounding.Value <- 37
-            kept.Finish true
-            note (shape=(12,37,Some Theme.tabColorOrder.[1])) "Closing before the next repaint lost the last slider values")
+            note (shape=GroupBorderStyle.Default) "Reset did not restore the automatic color with the default shape"
+            kept.GroupColorToggle.Checked <- false
+            (swatches kept).[1].PerformClick()
+            kept.Thickness.Value <- 12M
+            kept.MatchWindow.Checked <- false
+            kept.Rounding.Value <- 37M
+            let close = kept.Controls.["border-close"] :?> Button
+            let hit point =
+                let p = kept.PointToScreen(point)
+                let packed = (p.Y <<< 16) ||| (p.X &&& 0xffff)
+                WinUserApi.SendMessage(kept.Handle,WindowMessages.WM_NCHITTEST,IntPtr.Zero,IntPtr(packed))
+            note (reset.Offered && hit (Point(reset.Left+5,reset.Top+5))=IntPtr(HitTestMousePositionCodes.HTCLIENT) &&
+                  hit (Point(Dpi.scale 40,Dpi.scale 24))=IntPtr(HitTestMousePositionCodes.HTCAPTION) &&
+                  hit (Point(close.Left+5,close.Top+5))=IntPtr(HitTestMousePositionCodes.HTCLIENT) &&
+                  hit (Point(Dpi.scale 40,Dpi.scale 100))=IntPtr(HitTestMousePositionCodes.HTCLIENT))
+                 "Only the title should start a border editor drag"
+            // The hidden desktop need not grant another form foreground activation.
+            let mutable deactivated = false
+            kept.Deactivate.Add(fun _ -> deactivated <- true)
+            WinUserApi.SendMessage(kept.Handle,WindowMessages.WM_ACTIVATE,IntPtr.Zero,IntPtr.Zero) |> ignore
+            note deactivated "The editor did not receive deactivation"
+            note (kept.Visible && not kept.IsDisposed) "Changing focus closed the border editor"
+            kept.Activate()
+            close.PerformClick()
+            note kept.IsDisposed "The title bar close button left the editor open"
+            note (matches (12,37,Some Theme.tabColorOrder.[1])) "Closing before the next repaint lost the last field values"
+            let mutable local = Some initial
+            let mutable defaults = GroupBorderStyle.Default
+            use groupEditor = new BorderEditorWindow(initial,ink,"Sample",(fun style -> local <- Some style),
+                                                      globalEnabled=(fun () -> false),
+                                                      readCurrent=(fun () -> defaultArg local defaults,local.IsNone),
+                                                      useGlobal=(fun () -> local <- None; defaults))
+            groupEditor.Show()
+            let visible = groupEditor.Controls.["group-border-visible"] :?> SettingsToggle
+            note (not visible.Checked && local=Some initial) "Opening the editor should leave global borders off"
+            let compact = groupEditor.Height
+            let collapsed() =
+                visible.Visible && groupEditor.Controls.["border-footer-close"].Visible &&
+                not groupEditor.Thickness.Visible && not groupEditor.Rounding.Visible &&
+                not groupEditor.ColorInput.Visible && not groupEditor.Controls.["border-divider"].Visible &&
+                not groupEditor.Controls.["border-include-tabs"].Visible && not groupEditor.Controls.["active-group-border-only"].Visible &&
+                groupEditor.Height=compact
+            note (collapsed()) "Inherited off should hide appearance and behavior"
+            visible.Checked <- true
+            note (local=Some {initial with visibility=Some true}) "The editor did not opt this group in"
+            let includeTabs = groupEditor.Controls.["border-include-tabs"] :?> SettingsToggle
+            let activeOnly = groupEditor.Controls.["active-group-border-only"] :?> SettingsToggle
+            activeOnly.Checked <- true
+            includeTabs.Checked <- true
+            groupEditor.OpacityInput.Value <- 42M
+            visible.Checked <- false
+            note (collapsed()) "The group switch should collapse all border details"
+            visible.Checked <- true
+            note (groupEditor.Height>compact && groupEditor.Rounding.Visible && groupEditor.ColorInput.Visible &&
+                  activeOnly.Visible && activeOnly.Checked && includeTabs.Checked && groupEditor.OpacityInput.Value=42M)
+                 "Re-enabling the border should restore the previous controls and values"
+            note (local=Some {initial with visibility=Some true;opacity=42;includeTabs=true;activeOnly=true}) "Opacity should save before repaint or close"
+            groupEditor.Thickness.Value <- 0M
+            note (not visible.Checked) "A zero-width border should not appear enabled"
+            visible.Checked <- true
+            note (groupEditor.Thickness.Value=2M && local.Value.visibility=Some true) "Enabling a zero-width border should restore its default width"
+            let follow = groupEditor.Controls.["border-reset"] :?> SettingsResetButton
+            note (follow.Offered && follow.AccessibleName=tr Strings.TabMenu.useGlobalBorder) "Group reset should offer the global style"
+            follow.PerformClick()
+            note (not visible.Checked && collapsed()) "Reset should follow the disabled global switch"
+            note (not includeTabs.Checked && not activeOnly.Checked) "Reset did not restore the inherited border behavior"
+            note (not follow.Offered) "Inherited borders should hide reset"
+            note local.IsNone "Use global style should clear the override immediately"
+            defaults <- {defaults with width=9;opacity=52}
+            WinUserApi.SendMessage(groupEditor.Handle,WindowMessages.WM_ACTIVATE,IntPtr.Zero,IntPtr.Zero) |> ignore
+            WinUserApi.SendMessage(groupEditor.Handle,WindowMessages.WM_ACTIVATE,IntPtr(1),IntPtr.Zero) |> ignore
+            note (local.IsNone && groupEditor.Thickness.Value=9M && groupEditor.OpacityInput.Value=52M)
+                 "Returning to an open group editor should load changed defaults without creating an override"
+            groupEditor.Close()
+            note local.IsNone "Closing recreated a group override")
         // Each shows the group's value now beside it once read from the group, ticked among its choices.
         attempt "group values shown" (fun () ->
             let info = (groupOf active).Value
@@ -626,6 +733,24 @@ let main() =
             pumpUntil "The on-screen group getting a frame" (fun () -> onGroupOf active (fun group -> group.bounds.value.IsSome))
             let size = Size(160,100)
             let accent = Color.MediumVioletRed
+            let body = Rectangle(100,100,200,140)
+            let inset = Dpi.scale 2
+            note (SplitTransition.contentBounds(body,Rectangle.Empty,borderInset=inset)=Rectangle.Inflate(body,-inset,-inset))
+                 "The tab switch cover would flash over the live border"
+            let inside = Rectangle(100,100,200,30)
+            let cover = SplitTransition.contentBounds(body,inside,borderInset=inset)
+            note (cover.Top=inside.Bottom && cover.Left=body.Left+inset && cover.Right=body.Right-inset)
+                 "The fade must clear both inside tabs and the side borders"
+            note ((GroupBorder.extension body inside).IsEmpty) "Inside tabs should keep the ordinary outline"
+            for bar,edge,seam,empty in
+                [ Rectangle(140,70,120,30),Point(100,0),Point(100,30),Point(10,10)
+                  Rectangle(140,240,120,30),Point(100,169),Point(100,139),Point(10,160)
+                  Rectangle(70,120,30,100),Point(0,70),Point(30,70),Point(10,5)
+                  Rectangle(300,120,30,100),Point(229,70),Point(199,70),Point(220,5) ] do
+                note (GroupBorder.extension body bar=bar) "Lost the visible tab bar at a dock edge"
+                use joined = GroupBorder.renderJoined body bar accent 2 8
+                let pixel (p:Point) = joined.GetPixel(p.X,p.Y).A
+                note (pixel edge=255uy && pixel seam=0uy && pixel empty=0uy) ("Incorrect tab outline at "+string bar)
             let borderVisible() =
                 onGroupOf active (fun group ->
                     outlines() |> List.exists(fun frame ->
@@ -638,8 +763,14 @@ let main() =
                  "An ordinary border needs two windows and a nonzero width"
             note (GroupBorder.color false accent (Some(CustomColor Color.Green)) None=Color.Green &&
                   GroupBorder.color false accent None None=accent &&
-                  GroupBorder.color false accent (Some(CustomColor Color.Green)) (Some 1)=Theme.tabColor false (PaletteColor 1))
+                  GroupBorder.color false accent (Some(CustomColor Color.Green)) (Some(PaletteColor 1))=Theme.tabColor false (PaletteColor 1))
                  "A border must prefer its own color, then the saved group color, then the accent"
+            note (GroupBorder.alpha false true 100=255uy && GroupBorder.alpha false false 100=127uy &&
+                  GroupBorder.alpha true false 100=0uy && GroupBorder.alpha true true 60=153uy)
+                 "Focus must dim or hide inactive borders without changing the active opacity"
+            note (GroupBorder.automaticRadius false false 0=0 && GroupBorder.automaticRadius true true 0=0 &&
+                  GroupBorder.automaticRadius true false 1=0 && GroupBorder.automaticRadius true false 3=4 &&
+                  GroupBorder.automaticRadius true false 0=8) "Automatic corners ignored the desktop or window preference"
             use band = GroupBorder.render size accent 3 8
             note (band.Size=size && band.GetPixel(1,50).ToArgb()=accent.ToArgb() &&
                   band.GetPixel(Dpi.scale 3+1,50).A=0uy && band.GetPixel(80,50).A=0uy)
@@ -652,11 +783,61 @@ let main() =
                   curved.GetPixel(10,50).A=255uy && curved.GetPixel(80,50).A=0uy &&
                   tiny.GetPixel(5,3).A=0uy) "A thick border must preserve both the selected corners and a clear center"
             let widthOptions = choicesOf "group-border-width" active
+            widthOptions.[7].preview.Value()
+            pumpUntil "Preview overrides global width" (fun () -> onGroupOf active (fun g -> g.borderStyle.width=7))
+            widthOptions.[7].undo.Value()
+            pumpUntil "Cancel restores inheritance" (fun () -> onGroupOf active (fun g -> g.borderOverrideStyle.IsNone))
             let radiusOptions = choicesOf "group-border-radius" active
             let colorOptions = choicesOf "group-border-color" active
             note (not (api.getValue "showGroupBorders" :?> bool) && not (borderVisible())) "Group borders should default to off"
+            runDone "group-border-visible" active
+            pumpUntil "An individual group can show its border with global borders off" borderVisible
+            note (not (api.getValue "showGroupBorders" :?> bool)) "Showing one border changed the global switch"
+            runDone "group-border-visible" active
+            pumpUntil "The group can switch its border back off" (fun () -> not (borderVisible()))
             api.setValue("showGroupBorders",box true)
+            pumpUntil "The group received the global change" (fun () -> onGroupOf active (fun group -> group.groupBordersEnabled))
+            note (not (borderVisible())) "The global switch replaced an explicit opt-out"
+            runDone "group-border-inherit" active
             pumpUntil "An ordinary group has a click-through border without being pinned" borderVisible
+            api.setValue("borderIncludesTabs",box true)
+            pumpUntil "The outline follows the displayed row" (fun () ->
+                onGroupOf active (fun group ->
+                    let body = group.bounds.value.Value.Rectangle
+                    let tabs = group.ts.outlineAt body
+                    let bar = GroupBorder.extension body tabs
+                    let expected = if bar.IsEmpty then body else Rectangle.Union(body,bar)
+                    // UpdateLayeredWindow can leave the WinForms bounds at their original location.
+                    let actual = outlines() |> List.tryPick(fun frame ->
+                        let window = OS().windowFromHwnd frame.Handle
+                        if window.parent.hwnd=group.ts.hwnd then Some window.bounds.Rectangle else None)
+                    not tabs.IsEmpty && actual=Some expected))
+            runDone "group-border-tabs" active
+            pumpUntil "A group can exclude tabs while the default includes them" (fun () ->
+                onGroupOf active (fun group -> group.globalBorderStyle.includeTabs && not group.borderStyle.includeTabs))
+            onGroupOf active (fun group -> group.run UseGlobalBorder)
+            api.setValue("borderIncludesTabs",box false)
+            pumpUntil "Disabling tab outlines restores window bounds" borderVisible
+            let previous = onGroupOf active (fun group -> group.foreground)
+            runDone "group-border-active-only" active
+            pumpUntil "Only this group hides its inactive border" (fun () ->
+                onGroupOf active (fun group -> not group.globalBorderStyle.activeOnly && group.borderStyle.activeOnly))
+            onGroupOf active (fun group -> group.foreground <- IntPtr.Zero)
+            pumpUntil "Local focus setting hides the inactive outline" (fun () -> not (borderVisible()))
+            onGroupOf active (fun group -> group.foreground <- group.topWindow)
+            pumpUntil "Activating the group restores the local outline" borderVisible
+            runDone "group-border-active-only" active
+            api.setValue("activeGroupBorderOnly",box true)
+            pumpUntil "Local dimming survives a global focus change" (fun () ->
+                onGroupOf active (fun group -> group.globalBorderStyle.activeOnly && not group.borderStyle.activeOnly))
+            onGroupOf active (fun group -> group.foreground <- IntPtr.Zero)
+            note (borderVisible()) "A global change replaced local dimming"
+            onGroupOf active (fun group -> group.run UseGlobalBorder)
+            pumpUntil "An inactive group hides its border" (fun () -> not (borderVisible()))
+            onGroupOf active (fun group -> group.foreground <- group.topWindow)
+            pumpUntil "The newly focused group regains its border" borderVisible
+            api.setValue("activeGroupBorderOnly",box false)
+            onGroupOf active (fun group -> group.foreground <- previous)
             let hideTabs = choicesOf "group-auto-hide" active
             hideTabs.[2].run() |> ignore
             pumpUntil "Auto-hidden tabs retain the group border" (fun () ->
@@ -664,22 +845,29 @@ let main() =
             hideTabs.[0].run() |> ignore
             widthOptions.[0].run() |> ignore
             pumpUntil "Hiding the border" (fun () -> not (borderVisible()))
+            match (List.last colorOptions).run() with
+            | Ask q ->
+                note ((q.accept "#yz").IsSome && (q.accept "abcdef").IsNone) "Custom color must accept only RGB hex"
+                pumpUntil "Custom border color" (fun () -> onGroupOf active (fun g -> g.borderStyle.color=Theme.parseTabColor "#ABCDEF"))
+            | _ -> failwith "Missing custom border color input"
+            (choicesOf "group-border-opacity" active).[65].run() |> ignore
             colorOptions.[1].run() |> ignore
             widthOptions.[19].run() |> ignore
             radiusOptions.[39].run() |> ignore
             pumpUntil "Changing this group's border width, corners and color" (fun () ->
                 borderVisible() && onGroupOf active (fun group ->
-                    group.groupBorderWidth=19 && group.groupBorderRadius=39 && group.groupBorderColor=Some Theme.tabColorOrder.Head &&
+                    group.borderStyle={visibility=None;width=19;radius=39;includeTabs=false;activeOnly=false;opacity=66;color=Some(PaletteColor Theme.tabColorOrder.Head)} &&
                     group.windows.items.list |> List.forall(fun h -> not (OS().windowFromHwnd h).isTopMost)))
             colorOptions.[0].run() |> ignore
             widthOptions.[3].run() |> ignore
             radiusOptions.[8].run() |> ignore
             onGroupOf active (fun group ->
-                group.run(SetGroupBorder(11,29,Some 7))
-                group.run(SetGroupBorder(2,6,Some Theme.tabPaletteSize))
-                note ((group.groupBorderWidth,group.groupBorderRadius,group.groupBorderColor)=(11,29,Some 7))
-                     "An invalid color must leave the previous border intact"
-                group.run(SetGroupBorder(3,8,None)))
+                let valid = {visibility=None;width=11;radius=29;includeTabs=false;activeOnly=false;color=Some(PaletteColor 7);opacity=77}
+                group.run(SetGroupBorder valid)
+                group.run(SetGroupBorder {valid with color=Some(PaletteColor Theme.tabPaletteSize)})
+                group.run(SetGroupBorderOpacity 101)
+                note (group.borderStyle=valid) "Invalid border settings changed the previous style"
+                group.run(SetGroupBorder GroupBorderStyle.Default))
             let pad = PinnedFrameDrawing.margin false false
             note (pad>=Dpi.scale 12) "Pinned shadow should extend beyond the native border"
             use rounded = PinnedFrameDrawing.render size accent false false
@@ -1222,6 +1410,11 @@ let main() =
                         note ((page.aside "" entry).detail="") (sprintf "%s, run here, names a page it does not open" item.id)
                     | outcome -> issues.Add(sprintf "%s answered %A" item.id outcome))
             // The tab colour presets, picked in place as the Appearance page's list picks them.
+            | Some item when item.id="group-border-style" ->
+                attempt item.id (fun () ->
+                    page.choose entry |> ignore
+                    let window = Application.OpenForms |> Seq.cast<Form> |> Seq.pick(function :? BorderEditorWindow as w -> Some w | _ -> None)
+                    window.Close())
             | Some item when item.id=SettingRows.presetId ->
                 attempt ("setting "+item.id) (fun () ->
                     note (not (page.concealed entry)) "The color presets hide the palette to list them"

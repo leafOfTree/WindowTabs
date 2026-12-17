@@ -100,6 +100,18 @@ type AppearanceView(?settings:ISettings) =
         preview.TabBounds(ThemeService.currentAppearance().scaled.tabHeight)
     /// What the rest of the preview is drawn from besides its size, so it is redrawn only when one changes.
     let mutable previewFrame = None
+    let mutable showGroupBorders = false
+    let mutable borderStyle = GroupBorderStyle.Default
+    let mutable borderRow : SettingsRow option = None
+    let borderSummary (style:GroupBorderStyle) =
+        let color =
+            match style.color with
+            | None -> tr Strings.TabMenu.borderAuto
+            | Some(PaletteColor i) -> tr Strings.Settings.tabColorNames.[i]
+            | Some c -> Theme.formatTabColor c
+        let radius = if style.radius<0 then tr Strings.TabMenu.borderAutoRadius else tr (Strings.TabMenu.borderRadiusSummary style.radius)
+        if style.width=0 then tr Strings.TabMenu.borderOff
+        else String.concat " · " [color;sprintf "%s %d" (tr Strings.TabMenu.borderThickness) style.width;tr (Strings.TabMenu.borderPercent style.opacity);radius]
     // The palette alone offers some, such as the colour of a tab asking for attention.
     let colors =
         PaletteEditing.colorFields
@@ -157,6 +169,14 @@ type AppearanceView(?settings:ISettings) =
         try
             editingDark <- ThemeService.currentIsDark()
             preview.Position <- match settings.getValue("tabPosition") :?> string with "Left" -> TabDockLeft | "Right" -> TabDockRight | "Bottom" -> TabDockBottom | _ -> TabDockTop
+            showGroupBorders <- settings.getValue("showGroupBorders") :?> bool
+            borderStyle <- settings.getValue "groupBorderStyle" :?> GroupBorderStyle
+            borderRow |> Option.iter(fun row ->
+                row.Collapsed <- not showGroupBorders
+                let labels = row.GetControlFromPosition(0,0) :?> TableLayoutPanel
+                let summary = borderSummary borderStyle
+                labels.GetControlFromPosition(0,1).Text <- summary
+                row.GetControlFromPosition(1,0).AccessibleDescription <- summary)
             preview.ColumnWidth <- settings.getValue("tabColumnWidth") :?> int
             let buttonMode = settings.getValue("tabAddButton") :?> string
             preview.ReserveAddButton <- (buttonMode="Always")
@@ -191,7 +211,7 @@ type AppearanceView(?settings:ISettings) =
             // A reset with nothing to undo would do nothing visible, so it is not offered.
             resetColorsButton.Offered <- PaletteEditing.canReset editingDark settings
             resetLayoutButton.Offered <- not (Theme.isDefaultLayout geometry) || preview.ColumnWidth<>SettingsCatalog.columnWidthDefault
-            let frame = Some(SettingsColors.current(),editingDark,settings.geometry,preview.Position,preview.ColumnWidth)
+            let frame = Some(SettingsColors.current(),editingDark,settings.geometry,preview.Position,preview.ColumnWidth,showGroupBorders,borderStyle)
             if frame=previewFrame then preview.Invalidate(previewTabs())
             else
                 previewFrame <- frame
@@ -277,7 +297,26 @@ type AppearanceView(?settings:ISettings) =
                 match ts.buttonPlacement with
                 | Some(_,r) -> Rectangle(tabs.X+r.X,tabs.Y+r.Y,r.Width,r.Height)
                 | None -> Rectangle.Empty
-            e.Graphics.DrawImageUnscaled(bitmap,tabs.Left+ts.renderBounds.X,tabs.Top+ts.renderBounds.Y))
+            e.Graphics.DrawImageUnscaled(bitmap,tabs.Left+ts.renderBounds.X,tabs.Top+ts.renderBounds.Y)
+            if showGroupBorders then
+                let color = GroupBorder.color dark p.accent None borderStyle.color
+                let ink = if SystemInformation.HighContrast then SystemColors.Highlight else color
+                let radius = if borderStyle.radius<0 then GroupBorder.automaticRadius SystemCorners.supported.Value false 0 else borderStyle.radius
+                let ink = Color.FromArgb(int (GroupBorder.alpha false true borderStyle.opacity),ink)
+                let body = Rectangle(left,bodyTop,width,bodyHeight+1)
+                let bar =
+                    if not borderStyle.includeTabs then Rectangle.Empty
+                    else
+                        let r = ts.outlineBounds
+                        GroupBorder.extension body (Rectangle(tabs.X+r.X,tabs.Y+r.Y,r.Width,r.Height))
+                if bar.IsEmpty then
+                    let state = e.Graphics.Save()
+                    e.Graphics.TranslateTransform(float32 left,float32 bodyTop)
+                    GroupBorder.paint e.Graphics body.Size ink borderStyle.width radius
+                    e.Graphics.Restore(state)
+                else
+                    use image = GroupBorder.renderJoined body bar ink borderStyle.width radius
+                    e.Graphics.DrawImageUnscaled(image,Rectangle.Union(body,bar).Location))
         // Beside the preview, which shows the change at once.
         let styleCard = new SettingsCard()
         SettingsUi.add table styleCard
@@ -341,12 +380,18 @@ type AppearanceView(?settings:ISettings) =
         let showCard = new SettingsCard()
         SettingsUi.add table showCard
         SettingsBindings.toggleRow showCard "icons-only"
-        SettingsBindings.toggleRow showCard "group-borders"
         let closeButton = SettingsBindings.choice "tab-close-button"
         closeButton.SelectedIndexChanged.Add(fun _ -> preview.Invalidate())
         SettingsUi.settingRow showCard "tab-close-button" closeButton
         let addButton = SettingsBindings.choiceRow showCard "tab-add-button"
         addButton.SelectedIndexChanged.Add(fun _ -> refresh())
+        SettingsBindings.toggleRow showCard "group-borders"
+        let editBorder = SettingsUi.button (tr Strings.Common.edit)
+        let row = SettingsUi.settingRowWith showCard "group-border-style" (borderSummary borderStyle) editBorder
+        row.Padding <- Padding(Dpi.scale 24,row.Padding.Top,0,row.Padding.Bottom)
+        borderRow <- Some row
+        row.Collapsed <- not showGroupBorders
+        editBorder.Click.Add(fun _ -> BorderEditorPopup.showGlobal settings (panel.RectangleToScreen(panel.ClientRectangle)))
         let lists = [indicator;textBold;closeButton;addButton;preset]
         let listWidth = lists |> List.map(fun list -> list.Width) |> List.max
         for list in lists do list.Width <- listWidth
@@ -383,7 +428,7 @@ type AppearanceView(?settings:ISettings) =
                     update(fun s -> {s with geometry=write (int editor.Value) s.geometry}))
         ThemeBinding.watch panel refresh
         let subscriptions =
-            ["tabPosition";"tabColumnWidth";"showIconsOnly"] |> List.map(fun key ->
+            ["tabPosition";"tabColumnWidth";"showIconsOnly";"showGroupBorders";"groupBorderStyle"] |> List.map(fun key ->
                 settings.notifyValue key (fun _ ->
                     if not panel.IsDisposed && panel.IsHandleCreated then
                         try panel.BeginInvoke(Action(fun () -> if not panel.IsDisposed then refresh())) |> ignore

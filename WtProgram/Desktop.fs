@@ -34,7 +34,7 @@ module AutoGroup =
 type GroupChoicesShown = {
     dock:TabDock; alignment:Bemo.TabAlignment; placed:bool; autoHide:string option; iconOnly:bool
     alwaysOnTop:bool; keepWindowSizes:bool; transparentMode:bool
-    borderWidth:int; borderRadius:int; borderColor:int option }
+    border:GroupBorderStyle; followsGlobalBorder:bool }
 
 module SwitchActivation =
     let shouldRetry previous target current = current=previous && current<>target
@@ -160,9 +160,8 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
                            autoHide=Option.ofObj(_group.bb.read<string>("autoHideMode",null))
                            iconOnly=ts.isIconOnly
                            alwaysOnTop=_group.alwaysOnTop
-                           borderWidth=_group.groupBorderWidth
-                           borderRadius=_group.groupBorderRadius
-                           borderColor=_group.groupBorderColor
+                           border=_group.borderStyle
+                           followsGlobalBorder=_group.borderOverrideStyle.IsNone
                            keepWindowSizes=_group.keepWindowSizes
                            transparentMode=_group.transparentMode }
                 with _ -> None

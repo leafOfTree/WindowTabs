@@ -7,6 +7,37 @@ open System.Windows.Forms
 open Microsoft.FSharp.Reflection
 open Bemo.Json
 
+module BorderSettings =
+    let tryFlag (obj:JObject) (key:string) =
+        match obj.[key] with
+        | :? JValue as v when v.Type=JTokenType.Boolean -> Some(unbox<bool> v.Value)
+        | _ -> None
+
+    let read (token:JToken) =
+        let defaults = GroupBorderStyle.Default
+        match token with
+        | :? JObject as b ->
+            let readNumber (key:string) fallback =
+                match b.[key] with
+                | null -> fallback
+                | value when value.Type=JTokenType.Integer ->
+                    match Int32.TryParse(value.ToString()) with true,n -> n | _ -> fallback
+                | _ -> fallback
+            let style =
+                { visibility=tryFlag b "visible"
+                  width=readNumber "width" defaults.width; radius=readNumber "radius" defaults.radius
+                  activeOnly=tryFlag b "activeOnly" |> Option.defaultValue defaults.activeOnly
+                  includeTabs=tryFlag b "includeTabs" |> Option.defaultValue defaults.includeTabs
+                  opacity=readNumber "opacity" defaults.opacity; color=Theme.parseTabColor(string b.["color"]) }
+            if style.valid then Some style else None
+        | _ -> None
+
+    let write (style:GroupBorderStyle) =
+        let b = JObject(JProperty("width",style.width),JProperty("radius",style.radius),JProperty("opacity",style.opacity),JProperty("includeTabs",style.includeTabs),JProperty("activeOnly",style.activeOnly))
+        style.visibility |> Option.iter(fun visible -> b.["visible"] <- JValue(visible))
+        style.color |> Option.iter(fun c -> b.["color"] <- JValue(Theme.formatTabColor c))
+        b
+
 module SettingsPaths =
     let resolve (isStandAlone:bool) =
         let fileName = "WindowTabsSettings.json"
@@ -174,6 +205,16 @@ type Settings(isStandAlone, ?saveDelay:int) as this =
                         runAtStartup = settingsJson.getBool("runAtStartup").def(SettingsCatalog.toggleDefault "runAtStartup" hasExistingSettings)
                         hideInactiveTabs = settingsJson.getBool("hideInactiveTabs").def(SettingsCatalog.toggleDefault "hideInactiveTabs" hasExistingSettings)
                         showIconsOnly = settingsJson.getBool("showIconsOnly").def(SettingsCatalog.toggleDefault "showIconsOnly" hasExistingSettings)
+                        groupBorderStyle =
+                            let style = BorderSettings.read settingsJson.["groupBorderStyle"] |> Option.defaultValue GroupBorderStyle.Default
+                            // Older builds stored the two behavior switches outside the style.
+                            let behavior (field:string) key value =
+                                match settingsJson.["groupBorderStyle"] with
+                                | :? JObject as b when not (isNull b.[field]) -> value
+                                | _ -> BorderSettings.tryFlag settingsJson key |> Option.defaultValue value
+                            {style with visibility=None
+                                        includeTabs=behavior "includeTabs" "borderIncludesTabs" style.includeTabs
+                                        activeOnly=behavior "activeOnly" "activeGroupBorderOnly" style.activeOnly}
                         showGroupBorders = settingsJson.getBool("showGroupBorders").def(SettingsCatalog.toggleDefault "showGroupBorders" hasExistingSettings)
                         enableTabbingByDefault = settingsJson.getBool("enableTabbingByDefault").def(SettingsCatalog.toggleDefault "enableTabbingByDefault" hasExistingSettings)
                         combineIconsInTaskbar = settingsJson.getBool("combineIconsInTaskbar").def(SettingsCatalog.toggleDefault "combineIconsInTaskbar" hasExistingSettings)
@@ -309,7 +350,10 @@ type Settings(isStandAlone, ?saveDelay:int) as this =
             settingsJson.setBool("runAtStartup", settings.runAtStartup)
             settingsJson.setBool("hideInactiveTabs", settings.hideInactiveTabs)
             settingsJson.setBool("showIconsOnly", settings.showIconsOnly)
+            settingsJson.["groupBorderStyle"] <- BorderSettings.write settings.groupBorderStyle
             settingsJson.setBool("showGroupBorders", settings.showGroupBorders)
+            settingsJson.Remove("borderIncludesTabs") |> ignore
+            settingsJson.Remove("activeGroupBorderOnly") |> ignore
             settingsJson.setBool("enableTabbingByDefault", settings.enableTabbingByDefault)
             settingsJson.setBool("combineIconsInTaskbar", settings.combineIconsInTaskbar)
             settingsJson.setBool("replaceAltTab", settings.replaceAltTab)
@@ -433,6 +477,8 @@ type Settings(isStandAlone, ?saveDelay:int) as this =
             let value = if key="freehandSimilarity" then box(between SettingsCatalog.freehandSimilarityRange (unbox<int> value)) else value
             let value = if key="hotCornerDelay" then box(between SettingsCatalog.hotCornerDelayRange (unbox<int> value)) else value
             match key with
+            | "activeGroupBorderOnly" -> api.setValue("groupBorderStyle",box {x.settings.groupBorderStyle with activeOnly=unbox value})
+            | "borderIncludesTabs" -> api.setValue("groupBorderStyle",box {x.settings.groupBorderStyle with includeTabs=unbox value})
             | "tabAppearance" ->
                 let appearance = value :?> TabAppearanceInfo
                 api.updateAppearance(fun s -> {s with geometry=TabGeometry.fromAppearance appearance;legacyPalette=TabPalette.fromAppearance appearance})
@@ -451,9 +497,14 @@ type Settings(isStandAlone, ?saveDelay:int) as this =
                 let settings = Serialize.writeField x.settings key value
                 x.settings <- unbox<SettingsRec>(settings)
                 settingChangedEvent.Trigger(key,value)
+                if key="groupBorderStyle" then
+                    settingChangedEvent.Trigger("activeGroupBorderOnly",box x.settings.groupBorderStyle.activeOnly)
+                    settingChangedEvent.Trigger("borderIncludesTabs",box x.settings.groupBorderStyle.includeTabs)
         member x.getValue(key) =
             let appearance = x.settings.appearance
             match key with
+            | "activeGroupBorderOnly" -> box x.settings.groupBorderStyle.activeOnly
+            | "borderIncludesTabs" -> box x.settings.groupBorderStyle.includeTabs
             | "tabAppearance" -> box(TabPalette.compose appearance.geometry appearance.legacyPalette)
             | "tabThemeMode" -> box(ThemeMode.serialize appearance.mode)
             | "tabStyle" -> box(TabStyle.serialize appearance.geometry.style)

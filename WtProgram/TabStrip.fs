@@ -22,6 +22,10 @@ type TabStrip(monitor:ITabStripMonitor) as this =
     let Cell = CellScope(false, true)
     let _os = OS()
     let taskbar = _os.getTaskbar()
+    let outlineChangedEvent = Event<unit>()
+    let mutable outline = Rectangle.Empty
+    let mutable localOutline = Rectangle.Empty
+    let mutable trackingOutline = false
     let tabMovedEvent = Event<_>()
     let contentBoundsCell = Cell.create(Rect())
     let appearanceCell = Cell.create(None)
@@ -760,6 +764,32 @@ type TabStrip(monitor:ITabStripMonitor) as this =
     /// The window's opacity as last shown, 255 solid, for the same hosts.
     member internal _.shownAlpha = lastAlpha
 
+    /// Keep the outline relative to its owner. During a drag the frame and strip
+    /// receive their new screen positions in separate callbacks.
+    member private this.refreshOutline(repaint:bool) =
+        if trackingOutline then
+            if repaint then
+                localOutline <-
+                    if not this.visible || reveal<1.0 || this.isEmpty || this.batchCovered then Rectangle.Empty
+                    else this.ts.outlineBounds
+            let next =
+                match ownerFrame with
+                | Some frame when not localOutline.IsEmpty ->
+                    Rectangle(location.x-frame.x+localOutline.X,location.y-frame.y+localOutline.Y,localOutline.Width,localOutline.Height)
+                | _ -> Rectangle.Empty
+            if next<>outline then
+                outline <- next
+                outlineChangedEvent.Trigger()
+
+    member _.outlineChanged = outlineChangedEvent.Publish
+    member _.outlineAt(frame:Rectangle) =
+        if outline.IsEmpty then Rectangle.Empty
+        else Rectangle(frame.X+outline.X,frame.Y+outline.Y,outline.Width,outline.Height)
+    member this.trackOutline enabled =
+        if enabled<>trackingOutline then
+            trackingOutline <- enabled
+            if enabled then this.refreshOutline(true) else outline <- Rectangle.Empty
+
     member private this.update() =
         if not this.visible then this.hideTitle()
         let target = if this.isShrunk then 0.0 else 1.0
@@ -782,6 +812,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
             reveal <- target
             shadowWindow |> Option.iter (fun shadow -> shadow.hide())
             this.window.hide()
+            this.refreshOutline(true)
 
     member private this.stepReveal() =
         let span = TabReveal.duration*abs(revealTarget-revealFrom)
@@ -827,6 +858,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
             // Zero makes a layered window pass the pointer through. Keep the edge hittable.
             lastAlpha <- if hideCollapsedBarCell.value && reveal<=0.0 then 1uy else this.alpha
             this.window.update(image, this.location.add(this.renderedShift), lastAlpha)
+            this.refreshOutline(true)
             shadowWindow |> Option.iter (fun shadow ->
                 if reveal<1.0 || this.isEmpty || this.batchCovered || (this.isVertical && SystemInformation.HighContrast) then shadow.hide()
                 else shadow.update(image, lastAlpha, this.direction, flush=(TabShadow.flushOn this.dock this.direction)))
@@ -892,6 +924,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
         relocating <- true
         try
             this.window.updateLocation(this.location.add(this.renderedShift))
+            this.refreshOutline(false)
             shadowWindow |> Option.iter(fun shadow -> shadow.move())
         finally relocating <- false
 
@@ -1540,6 +1573,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
             entryClock.Restart()
 
     member this.setPlacement(placement, ?owner:Tab, ?frame:Rect) =
+        let frameChanged = ownerFrame<>frame
         ownerFrame <- frame
         let previous = location
         let previousReserve = this.hoverButtonReserve
@@ -1578,6 +1612,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
         if this.visible && renderedFrames>0L && renderedFrames=previousRender && not dockHoldCell.value then
             if previousReserve<>this.hoverButtonReserve || (this.showsAddButton && not this.isEmpty && (oldButton<>this.ts.buttonPlacement || previousRight<>windowRight)) then this.update()
             elif moved then this.move()
+            elif frameChanged then this.refreshOutline(false)
      
     member this.dimmed
         with get() = dimmedCell.value

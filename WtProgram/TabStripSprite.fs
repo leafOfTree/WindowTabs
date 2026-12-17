@@ -1635,6 +1635,16 @@ type TabStripSprite<'id> when 'id : equality = {
             | _ -> viewport
         else viewport
 
+    /// The layered window spans the entire row, including the empty space beside short tabs.
+    member this.outlineBounds =
+        if this.lorder.isEmpty then Rectangle.Empty
+        elif this.isVertical then this.columnFrame
+        else
+            let row = Rectangle.Union(this.tabBounds this.lorder.head,this.tabBounds (List.last this.lorder.list))
+            match this.buttonPlacement with
+            | Some(_,button) -> Rectangle.Union(row,button)
+            | _ -> row
+
     member private this.addButtons =
         match this.buttonPlacement,this.zorder.tryHead with
         | Some(edge,bounds),Some top ->

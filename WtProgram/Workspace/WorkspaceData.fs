@@ -42,7 +42,7 @@ module WorkspaceData =
             | "Left" -> TabDockLeft | "Right" -> TabDockRight
             | _ -> invalidArg "position" (tr Strings.Workspaces.invalidTabLayout)
         let keep = flag "keepWindowSizes" || flag "independentWindows"
-        { dock=dock
+        { dock=dock; border=BorderSettings.read obj.["border"]
           columnWidth=number obj "columnWidth" SettingsCatalog.columnWidthDefault |> between SettingsCatalog.columnWidthRange
           normalAlignment=alignment "normalAlignment"; insideAlignment=alignment "insideAlignment"
           // Workspaces saved before the choice was kept show their titles.
@@ -64,6 +64,7 @@ module WorkspaceData =
             JObject(JProperty("position",position),JProperty("columnWidth",between SettingsCatalog.columnWidthRange layout.columnWidth),
                     JProperty("normalAlignment",alignment layout.normalAlignment),JProperty("insideAlignment",alignment layout.insideAlignment),
                     JProperty("iconsOnly",layout.iconOnly))
+        layout.border |> Option.iter(fun style -> written.["border"] <- BorderSettings.write style)
         layout.position |> Option.iter(fun fraction -> written.["rowPosition"] <- JValue(fraction))
         if layout.transparentMode then written.["transparentMode"] <- JValue(true)
         if layout.keepWindowSizes && layout.transparentMode then written.["manualOffScreen"] <- JValue(true)

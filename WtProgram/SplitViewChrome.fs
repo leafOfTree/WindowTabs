@@ -526,7 +526,7 @@ type SplitMove = { hwnd:IntPtr; from:Rect; target:Rect; fade:SplitFade; border:P
 /// `crossFade`: the whole cover, images and all, fades out over the windows underneath and
 /// goes on its own: for a plain switch between tabs, the window shown fades into the one
 /// coming up, so an app that paints its background first when uncovered shows no blank.
-type SplitTransition(frame:Rect, moves:SplitMove list, ?durationMs:int, ?crossFade:bool, ?strip:IntPtr) =
+type SplitTransition(frame:Rect, moves:SplitMove list, ?durationMs:int, ?crossFade:bool, ?strip:IntPtr, ?borderInset:int) =
     inherit SplitChromeForm()
     let durationMs = float(defaultArg durationMs SplitTransition.DurationMs)
     let crossFade = defaultArg crossFade false
@@ -553,7 +553,7 @@ type SplitTransition(frame:Rect, moves:SplitMove list, ?durationMs:int, ?crossFa
                     let bounds = OS().windowFromHwnd(hwnd).bounds.Rectangle
                     Rectangle.Intersect(frame.Rectangle,bounds)
                 else Rectangle.Empty
-            let next = SplitTransition.contentBounds(frame.Rectangle,bounds)
+            let next = SplitTransition.contentBounds(frame.Rectangle,bounds,?borderInset=borderInset)
             if viewport<>next then
                 viewport <- next
                 this.Bounds <- viewport)
@@ -583,7 +583,10 @@ type SplitTransition(frame:Rect, moves:SplitMove list, ?durationMs:int, ?crossFa
             props.fVisible <- if shown.Width>0 && shown.Height>0 then 1 else 0
             DwmApi.DwmUpdateThumbnailProperties(thumb,&props) |> ignore
     /// A rectangular content viewport keeps DWM thumbnails out of the strip's whole edge.
-    static member contentBounds(frame:Rectangle, strip:Rectangle) =
+    static member contentBounds(frame:Rectangle, strip:Rectangle, ?borderInset:int) =
+        // The topmost thumbnail must not cover the live group outline during a switch.
+        let inset = min (defaultArg borderInset 0) (max 0 ((min frame.Width frame.Height-1)/2))
+        let frame = Rectangle.Inflate(frame,-inset,-inset)
         let overlap = Rectangle.Intersect(frame,strip)
         if overlap.Width<=0 || overlap.Height<=0 then frame
         else

@@ -3,11 +3,6 @@ open System
 open System.Windows.Forms
 open Bemo.Json
 
-/// A palette colour is kept by its place in the palette, so it follows the light or dark theme.
-type TabColorChoice =
-    | PaletteColor of int
-    | CustomColor of Drawing.Color
-
 /// A group across apps. `color` is a tab colour as `Theme.formatTabColor` writes it, or empty:
 /// every tab in the group takes it unless the tab was given a colour of its own.
 type AppGroupingTarget = { id:string; name:string; color:string }
@@ -50,6 +45,7 @@ type SettingsRec = {
     /// Tabs without titles, in every group until a group's tab menu chooses otherwise.
     showIconsOnly: bool
     showGroupBorders: bool
+    groupBorderStyle: GroupBorderStyle
     enableTabbingByDefault: bool
     replaceAltTab: bool
     switcherShortcuts: bool
@@ -347,8 +343,13 @@ type GroupCommand =
     | ToggleGroupTopmost
     | SetGroupBorderWidth of int
     | SetGroupBorderRadius of int
-    | SetGroupBorder of width:int * radius:int * color:int option
-    | SetGroupBorderColor of int option
+    | SetGroupBorder of GroupBorderStyle
+    | UseGlobalBorder
+    | SetGroupBorderColor of TabColorChoice option
+    | SetGroupBorderOpacity of int
+    | ToggleGroupBorder
+    | ToggleBorderTabs
+    | ToggleBorderActiveOnly
     | ToggleKeepWindowSizes
     | ToggleInactiveOffScreen
     | SetTabDock of TabDock
