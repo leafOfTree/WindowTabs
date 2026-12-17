@@ -198,8 +198,42 @@ module TabOrder =
 /// Native window properties survive WindowTabs restarts and expire with their owning HWND.
 module WindowTabLayout =
     let private key = "WindowTabs.TabLayout.v1"
+    // Two positive 32-bit properties keep the shape and the RGB or palette choice
+    // across restarts without changing the existing layout marker.
+    let private borderKey = "WindowTabs.Border.v1"
+    let private colorKey = "WindowTabs.BorderColor.v1"
+    let private saveBorder hwnd (style:GroupBorderStyle) =
+        let visibility = match style.visibility with None -> 0 | Some true -> 1 | Some false -> 2
+        let shape = (visibility <<< 21) ||| style.width ||| ((style.radius+1) <<< 5) ||| (style.opacity <<< 12) |||
+                    (if style.includeTabs then 1 <<< 19 else 0) ||| (if style.activeOnly then 1 <<< 20 else 0)
+        let color =
+            match style.color with
+            | None -> 0
+            | Some(PaletteColor i) -> i+1
+            | Some(CustomColor c) -> 0x1000000 ||| (c.ToArgb() &&& 0xffffff)
+        WinUserApi.SetProp(hwnd,borderKey,IntPtr(shape)) |> ignore
+        if color=0 then WinUserApi.RemoveProp(hwnd,colorKey) |> ignore
+        else WinUserApi.SetProp(hwnd,colorKey,IntPtr(color)) |> ignore
+
+    let private readBorder hwnd =
+        let shape = int (WinUserApi.GetProp(hwnd,borderKey).ToInt64())
+        let code = int (WinUserApi.GetProp(hwnd,colorKey).ToInt64())
+        let color =
+            if code>0 && code<=Theme.tabPaletteSize then Some(PaletteColor(code-1))
+            elif code>=0x1000000 && code<=0x1ffffff then Some(CustomColor(Color.FromRGB(code &&& 0xffffff)))
+            else None
+        let visibility = match shape >>> 21 with 1 -> Some true | 2 -> Some false | _ -> None
+        let style = { visibility=visibility; width=shape &&& 31; radius=((shape >>> 5) &&& 127)-1; opacity=(shape >>> 12) &&& 127
+                      includeTabs=(shape &&& (1 <<< 19))<>0; activeOnly=(shape &&& (1 <<< 20))<>0; color=color }
+        if style.valid then Some style else None
+
     let private markers = [|(0x57,false,false); (0x6f,true,true); (0x67,true,false); (0x77,false,true)|]
     let save hwnd (layout:GroupTabLayout) =
+        match layout.border with
+        | Some style -> saveBorder hwnd style
+        | None ->
+            WinUserApi.RemoveProp(hwnd,borderKey) |> ignore
+            WinUserApi.RemoveProp(hwnd,colorKey) |> ignore
         let dock = match layout.dock with TabDockTop -> 0 | TabDockBottom -> 1 | TabDockLeft -> 2 | TabDockRight -> 3
         let alignment = function TabLeft -> 0 | TabCenter -> 1 | TabRight -> 2
         let width = between SettingsCatalog.columnWidthRange layout.columnWidth
@@ -220,7 +254,7 @@ module WindowTabLayout =
         | Some(_,hide,keep) when width>=fst SettingsCatalog.columnWidthRange && width<=snd SettingsCatalog.columnWidthRange && normal<=2 && inside<=2 ->
             let alignment = function 0 -> TabLeft | 1 -> TabCenter | _ -> TabRight
             let dock = match int((value >>> 9) &&& 3L) with 0 -> TabDockTop | 1 -> TabDockBottom | 2 -> TabDockLeft | _ -> TabDockRight
-            Some {dock=dock;columnWidth=width;normalAlignment=alignment normal;insideAlignment=alignment inside;iconOnly=value &&& 32768L <> 0L
+            Some {border=readBorder hwnd;dock=dock;columnWidth=width;normalAlignment=alignment normal;insideAlignment=alignment inside;iconOnly=value &&& 32768L <> 0L
                   transparentMode=hide; keepWindowSizes=keep
                   position=(if placed=0 then None else Some(float(placed-1)/254.0))}
         | _ -> None
@@ -532,17 +566,37 @@ type TabCaptures(?now:unit -> int64) =
 
 module GroupBorder =
     let widthLimit, radiusLimit = 24,64
-    let defaultWidth, defaultRadius = 2,8
+    let defaultWidth, defaultRadius = GroupBorderStyle.Default.width,GroupBorderStyle.Default.radius
     let private sizes zero limit =
         (zero,0) :: [for n in 1..limit -> Strings.TabMenu.borderPixels n,n]
     let widths = sizes Strings.TabMenu.borderOff widthLimit
-    let radii = sizes Strings.TabMenu.borderSquare radiusLimit
+    let radii = sizes Strings.TabMenu.borderSquare radiusLimit @ [Strings.TabMenu.borderMatch,-1]
+    let opacities = [for n in 1..100 -> Strings.TabMenu.borderPercent n,n]
+    let tryHex (text:string) =
+        let code = text.Trim()
+        let digits = if code.StartsWith("#") then code.Substring(1) else code
+        if digits.Length=6 && Seq.forall Uri.IsHexDigit digits then Theme.parseTabColor ("#"+digits) else None
     let colors = (Strings.TabMenu.borderAuto,None) ::
-                 (Theme.tabColorOrder |> List.map(fun index -> Strings.Settings.tabColorNames.[index],Some index))
+                 (Theme.tabColorOrder |> List.map(fun index -> Strings.Settings.tabColorNames.[index],Some(PaletteColor index)))
     let visible count width = count>1 && width>0
+    let alpha activeOnly active opacity =
+        if activeOnly && not active then 0uy
+        else byte ((opacity*255 + 50) / (if active then 100 else 200))
     let cornerRadius maximized radius = if maximized then 0 else radius
+    let automaticRadius supported snapped preference =
+        if not supported || snapped || preference=1 then 0
+        elif preference=3 then 4 else 8
+    let windowRadius hwnd (frame:Rectangle) maximized radius =
+        if maximized || radius>=0 then cornerRadius maximized radius
+        elif not SystemCorners.supported.Value then 0
+        else
+            let work = Screen.FromRectangle(frame).WorkingArea
+            let snapped =
+                (frame.Left=work.Left || frame.Right=work.Right) &&
+                (frame.Top=work.Top || frame.Bottom=work.Bottom)
+            automaticRadius true snapped (DwmApi.CornerPreference hwnd)
     let color dark accent saved choice =
-        choice |> Option.map PaletteColor |> Option.orElse saved
+        choice |> Option.orElse saved
         |> Option.map(Theme.tabColor dark) |> Option.defaultValue accent
 
     /// The outer curve is independent of the stroke width. A wide border with a
@@ -566,6 +620,74 @@ module GroupBorder =
         let image = new Bitmap(size.Width,size.Height,PixelFormat.Format32bppPArgb)
         use graphics = Graphics.FromImage(image)
         paint graphics size color width radius
+        image
+
+    /// Only extend the edge touching the strip. An inside or collapsed strip adds no area.
+    let extension (body:Rectangle) (tabs:Rectangle) =
+        let gap = Dpi.scale 4
+        let left,right = max body.Left tabs.Left,min body.Right tabs.Right
+        let top,bottom = max body.Top tabs.Top,min body.Bottom tabs.Bottom
+        if tabs.IsEmpty then Rectangle.Empty
+        elif right>left && tabs.Bottom>=body.Top-gap && tabs.Top<body.Top && tabs.Bottom<body.Bottom then
+            Rectangle.FromLTRB(left,tabs.Top,right,body.Top)
+        elif right>left && tabs.Top<=body.Bottom+gap && tabs.Bottom>body.Bottom && tabs.Top>body.Top then
+            Rectangle.FromLTRB(left,body.Bottom,right,tabs.Bottom)
+        elif bottom>top && tabs.Right>=body.Left-gap && tabs.Left<body.Left then
+            Rectangle.FromLTRB(tabs.Left,top,body.Left,bottom)
+        elif bottom>top && tabs.Left<=body.Right+gap && tabs.Right>body.Right then
+            Rectangle.FromLTRB(body.Right,top,tabs.Right,bottom)
+        else Rectangle.Empty
+
+    /// Draw both contours in one fill so no line or double opacity remains at the join.
+    let renderJoined (body:Rectangle) (bar:Rectangle) (color:Color) width radius =
+        let outer = Rectangle.Union(body,bar)
+        let image = new Bitmap(outer.Width,outer.Height,PixelFormat.Format32bppPArgb)
+        use g = Graphics.FromImage(image)
+        g.SmoothingMode <- Drawing2D.SmoothingMode.AntiAlias
+        g.PixelOffsetMode <- Drawing2D.PixelOffsetMode.Half
+        // Work with the tabs above the window, then orient the path for the dock.
+        let w,h = float32 outer.Width,float32 outer.Height
+        let span,height,start,finish,depth =
+            if bar.Bottom=body.Top || bar.Top=body.Bottom then
+                if bar.Top=body.Bottom then g.TranslateTransform(0.f,h); g.ScaleTransform(1.f,-1.f)
+                w,h,bar.Left-body.Left,bar.Right-body.Left,bar.Height
+            else
+                use transform =
+                    if bar.Right=body.Left then new Drawing2D.Matrix(0.f,1.f,1.f,0.f,0.f,0.f)
+                    else new Drawing2D.Matrix(0.f,1.f,-1.f,0.f,w,0.f)
+                g.Transform <- transform
+                h,w,bar.Top-body.Top,bar.Bottom-body.Top,bar.Width
+        let a,b,d = float32 start,float32 finish,float32 depth
+        use path = new Drawing2D.GraphicsPath(Drawing2D.FillMode.Alternate)
+        let contour inset =
+            let r = max 0.f (float32 (Dpi.scale radius)-inset) |> min ((min span (height-d))/2.f-inset) |> max 0.f
+            let corner x y limit angle =
+                let n = max 0.f (min limit r)
+                let dx = if angle=180.f || angle=90.f then 0.f else -2.f*n
+                let dy = if angle>=180.f then 0.f else -2.f*n
+                if n>0.f then path.AddArc(x+dx,y+dy,2.f*n,2.f*n,angle,90.f)
+                else path.AddLine(x,y,x,y)
+            let l,t,u,v = inset,d+inset,span-inset,height-inset
+            if b-a>2.f*inset then
+                let cap = min d ((b-a)/2.f-inset)
+                if a>0.f then
+                    corner l t a 180.f
+                    path.AddLine(a+l,t,a+l,t)
+                corner (a+l) l cap 180.f
+                corner (b-l) l cap 270.f
+                if b<span then
+                    path.AddLine(b-l,t,b-l,t)
+                    corner u t (span-b) 270.f
+            else
+                corner l t r 180.f
+                corner u t r 270.f
+            corner u v r 0.f
+            corner l v r 90.f
+            path.CloseFigure()
+        contour 0.f
+        contour (min (float32 (Dpi.scale width)) ((min span (height-d)-1.f)/2.f))
+        use brush = new SolidBrush(color)
+        g.FillPath(brush,path)
         image
 
 /// One transparent surface for the whole group, retained by Windows between repaints.
@@ -599,6 +721,8 @@ type GroupFrame() =
     let mutable appearance = (SettingsColors.current()).accent
     let mutable highContrast = SystemInformation.HighContrast
     let mutable drawn = None
+    let mutable uploads = 0
+    member _.bitmapUploads = uploads
     override _.ShowWithoutActivation = true
     override _.CreateParams =
         let cp = base.CreateParams
@@ -609,20 +733,24 @@ type GroupFrame() =
         appearance <- (SettingsColors.current()).accent
         highContrast <- SystemInformation.HighContrast
 
-    member this.place(owner:IntPtr,frame:Rectangle,maximized:bool,?border:Color * int * int) =
+    member this.place(owner:IntPtr,frame:Rectangle,maximized:bool,?border:Color * int * int * byte,?tabs:Rectangle) =
         let pinned = border.IsNone
-        let ink,width,radius = defaultArg border (appearance,1,8)
+        let ink,width,radius,alpha = defaultArg border (appearance,1,8,255uy)
         let color = if highContrast then SystemColors.Highlight else ink
-        let state = frame.Size,Dpi.value(),color,maximized,highContrast,width,radius,pinned
+        let bar = GroupBorder.extension frame (defaultArg tabs Rectangle.Empty)
+        let relative = if bar.IsEmpty then Rectangle.Empty else Rectangle(bar.X-frame.X,bar.Y-frame.Y,bar.Width,bar.Height)
+        let state = frame.Size,Dpi.value(),color,maximized,highContrast,width,radius,pinned,alpha,relative
         let pad = if pinned then PinnedFrameDrawing.margin maximized highContrast else 0
-        let outer = Rectangle.Inflate(frame,pad,pad)
+        let outer = if bar.IsEmpty then Rectangle.Inflate(frame,pad,pad) else Rectangle.Union(frame,bar)
         if min frame.Width frame.Height<=Dpi.scale 4 then this.Hide()
         else
             if Some state<>drawn then
                 use image =
                     if pinned then PinnedFrameDrawing.render frame.Size color maximized highContrast
+                    elif not bar.IsEmpty then GroupBorder.renderJoined frame bar color width radius
                     else GroupBorder.render frame.Size color width radius
-                Win32Helper.UpdateLayeredWindow(this.Handle,outer.Location,image,255uy)
+                Win32Helper.UpdateLayeredWindow(this.Handle,outer.Location,image,alpha)
+                uploads <- uploads+1
                 drawn <- Some state
             // A position-only layered update can leave Form.Location at the first
             // position, so moving back there would skip the update.
@@ -724,9 +852,7 @@ module StandalonePinnedFrames =
 /// What a group's tab menu chose for that group alone, carried over when the group is rebuilt.
 type GroupMenuChoices = {
     alwaysOnTop: bool
-    borderWidth: int
-    borderRadius: int
-    borderColor: int option
+    border: GroupBorderStyle option
     iconOnly: bool
     transparentMode: bool
     keepWindowSizes: bool
@@ -769,9 +895,11 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     let mutable transparentModeChosen = false
     let mutable topmostChosen = false
     let mutable bordersEnabled = false
-    let mutable borderWidth = GroupBorder.defaultWidth
-    let mutable borderRadius = GroupBorder.defaultRadius
-    let mutable borderColor : int option = None
+    let mutable globalBorder = GroupBorderStyle.Default
+    let mutable borderOverride : GroupBorderStyle option = None
+    let currentBorder() = defaultArg borderOverride globalBorder
+    let borderEnabled() = (currentBorder()).enabledFor bordersEnabled
+    let mutable editingBorder = false
     let mutable savedGroupColor : TabColorChoice option = None
     let mutable groupFrame : GroupFrame option = None
     let mutable keepWindowSizesChosen = false
@@ -1170,6 +1298,16 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         isMaximizedExport.changed.Add refreshFrame
         previewBoundsExport.init()
         isForegroundExport.init()
+        isForegroundExport.changed.Add(fun () -> if borderEnabled() then refreshFrame())
+        zorderExport.changed.Add(fun () -> if borderEnabled() && (currentBorder()).radius<0 then refreshFrame())
+        let styleSubscription = Services.settings.notifyValue "groupBorderStyle" (fun value ->
+            this.invokeAsync(fun () ->
+                if not isDestroyed.value then
+                    globalBorder <- unbox value
+                    if borderOverride.IsNone then this.updateGroupFrame()))
+        exitedEvent.Publish.Add(fun _ -> styleSubscription.Dispose())
+        globalBorder <- Services.settings.getValue "groupBorderStyle" :?> GroupBorderStyle
+        this.ts.outlineChanged.Add refreshFrame
 
         this.ts.setTabAppearance(this.tabAppearance)
         let borderSubscription = Services.settings.notifyValue "showGroupBorders" (fun value ->
@@ -1551,7 +1689,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         let peers = order @ (hwnds |> List.filter(fun hwnd -> not(List.contains hwnd order)))
         let colors = Services.program.getTabColors(hwnds,peers)
         // Keep main-thread colour reads out of the move and resize path.
-        let saved = if bordersEnabled && hwnds.Length>1 then Services.program.getGroupColor hwnds.Head else None
+        let saved = if defaultArg (currentBorder()).visibility bordersEnabled && hwnds.Length>1 then Services.program.getGroupColor hwnds.Head else None
         if saved<>savedGroupColor then
             savedGroupColor <- saved
             this.updateGroupFrame()
@@ -1787,6 +1925,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         and set(value) = this.ts.isIconOnly <- value
 
     member this.tabLayout : GroupTabLayout = {
+        border=borderOverride
         dock=this.ts.dock; columnWidth=this.ts.columnWidth
         normalAlignment=this.ts.getAlignment (this.ts.directionFor false); insideAlignment=this.ts.getAlignment (this.ts.directionFor true)
         iconOnly=this.isIconOnly; position=this.ts.position; transparentMode=transparentModeChosen; keepWindowSizes=keepWindowSizesChosen }
@@ -1825,11 +1964,20 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         groupFrame |> Option.iter(fun frame -> frame.Dispose())
         groupFrame <- None
 
+    member private _.transitionInset =
+        match groupFrame with
+        | Some frame when frame.Visible -> Dpi.scale (if topmostChosen then 1 else (currentBorder()).width)
+        | _ -> 0
+
     member private this.updateGroupFrame() =
         if not isDestroyed.value then
-            let grouped = bordersEnabled && GroupBorder.visible this.windows.count borderWidth
+            let style = currentBorder()
+            let alpha = GroupBorder.alpha style.activeOnly (editingBorder || isForegroundExport.value) style.opacity
+            let grouped = borderEnabled() && GroupBorder.visible this.windows.count style.width
+            this.ts.trackOutline (style.includeTabs && grouped && not topmostChosen)
             match boundsExport.value with
             | _ when not topmostChosen && not grouped -> this.clearGroupFrame()
+            | _ when not topmostChosen && alpha=0uy -> groupFrame |> Option.iter(fun frame -> frame.Hide())
             // Visible bounds exclude the native resize margin. Use the raw window
             // to distinguish full screen from maximized over an auto-hidden taskbar.
             | Some bounds when not topmostChosen && not this.isEmpty &&
@@ -1847,8 +1995,10 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                 let wasVisible = frame.Visible
                 let border =
                     if topmostChosen then None
-                    else Some(this.groupBorderInk, borderWidth, GroupBorder.cornerRadius isMaximizedExport.value borderRadius)
-                frame.place(this.ts.hwnd,bounds.Rectangle,isMaximizedExport.value,?border=border)
+                    else
+                        let radius = GroupBorder.windowRadius this.topWindow bounds.Rectangle isMaximizedExport.value style.radius
+                        Some(this.borderInk style.color, style.width, radius, alpha)
+                frame.place(this.ts.hwnd,bounds.Rectangle,isMaximizedExport.value,?border=border,tabs=this.ts.outlineAt bounds.Rectangle)
                 if not wasVisible then this.syncGroupFrameOrder()
             | _ -> groupFrame |> Option.iter(fun frame -> frame.Hide())
 
@@ -1870,21 +2020,22 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                 this.updateGroupFrame()
 
     member this.borderInk choice = GroupBorder.color this.tintsDark (SettingsColors.current()).accent savedGroupColor choice
-    member this.groupBorderInk = this.borderInk borderColor
     member this.groupBordersEnabled = bordersEnabled
-    member this.groupBorderWidth = borderWidth
-    member this.groupBorderRadius = borderRadius
+    member this.borderStyle = currentBorder()
+    member this.borderOverrideStyle = borderOverride
+    member this.globalBorderStyle = globalBorder
+    member this.previewBorder value =
+        editingBorder <- value
+        this.updateGroupFrame()
 
-    member private this.setBorder(width,radius,color) =
-        if width>=0 && width<=GroupBorder.widthLimit && radius>=0 && radius<=GroupBorder.radiusLimit &&
-           (color |> Option.forall(fun index -> index>=0 && index<Theme.tabPaletteSize)) &&
-           (width<>borderWidth || radius<>borderRadius || color<>borderColor) then
-            borderWidth <- width
-            borderRadius <- radius
-            borderColor <- color
+    member private this.setBorder(value:GroupBorderStyle option) =
+        let validColor = function PaletteColor i -> i>=0 && i<Theme.tabPaletteSize | CustomColor _ -> true
+        if value<>borderOverride && Option.forall (fun (style:GroupBorderStyle) -> style.valid && Option.forall validColor style.color) value then
+            let wasEnabled = borderEnabled()
+            borderOverride <- value
+            if not wasEnabled && borderEnabled() then this.refreshTabColors()
+            this.saveTabLayout true
             this.updateGroupFrame()
-
-    member this.groupBorderColor = borderColor
 
     member this.transparentMode
         with get() = transparentModeChosen
@@ -1895,6 +2046,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         and set(value) = this.setWindowModes(transparentModeChosen,value)
 
     member this.applyTabLayout(layout:GroupTabLayout) =
+        this.setBorder layout.border
         this.setWindowModes(layout.transparentMode,layout.keepWindowSizes)
         this.ts.dock <- layout.dock
         this.ts.columnWidth <- layout.columnWidth
@@ -1918,9 +2070,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
 
     member this.menuChoices = {
         alwaysOnTop = topmostChosen
-        borderWidth = borderWidth
-        borderRadius = borderRadius
-        borderColor = borderColor
+        border = borderOverride
         transparentMode = transparentModeChosen
         keepWindowSizes = keepWindowSizesChosen
         iconOnly = this.isIconOnly
@@ -1930,9 +2080,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         autoHideMode = Option.ofObj(this.bb.read<string>("autoHideMode", null)) }
 
     member this.applyMenuChoices(choices:GroupMenuChoices) =
-        borderWidth <- choices.borderWidth
-        borderRadius <- choices.borderRadius
-        borderColor <- choices.borderColor
+        this.setBorder choices.border
         this.alwaysOnTop <- choices.alwaysOnTop
         this.updateGroupFrame()
         this.setWindowModes(choices.transparentMode,choices.keepWindowSizes)
@@ -2443,9 +2591,10 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             transitionIntoSplit <- (match next with Split _ -> true | _ -> false)
             let dpi = Dpi.value()
             let strip = this.ts.hwnd
+            let inset = this.transitionInset
             let transition,shown = this.chrome.invoke(fun () ->
                 Dpi.set dpi
-                let transition = new SplitTransition(frame,moves,?durationMs=durationMs,strip=strip)
+                let transition = new SplitTransition(frame,moves,?durationMs=durationMs,strip=strip,borderInset=inset)
                 transition,transition.start())
             if shown then coversShown <- coversShown+1
             match next with
@@ -2715,10 +2864,19 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                 |> List.iteri(fun index hwnd -> if this.lorder.list.[index]<>hwnd then this.ts.moveTab(Tab(hwnd),index))
                 this.arrangeSplits(None)
             | ToggleGroupTopmost -> this.alwaysOnTop <- not topmostChosen
-            | SetGroupBorderWidth width -> this.setBorder(width,borderRadius,borderColor)
-            | SetGroupBorderRadius radius -> this.setBorder(borderWidth,radius,borderColor)
-            | SetGroupBorderColor color -> this.setBorder(borderWidth,borderRadius,color)
-            | SetGroupBorder(width,radius,color) -> this.setBorder(width,radius,color)
+            | SetGroupBorderWidth width -> this.setBorder (Some {(currentBorder()) with width=width})
+            | SetGroupBorderRadius radius -> this.setBorder (Some {(currentBorder()) with radius=radius})
+            | SetGroupBorderColor color -> this.setBorder (Some {(currentBorder()) with color=color})
+            | ToggleGroupBorder -> this.setBorder (Some ((currentBorder()).withVisibility (not (borderEnabled()))))
+            | ToggleBorderActiveOnly ->
+                let style = currentBorder()
+                this.setBorder (Some {style with activeOnly=not style.activeOnly})
+            | ToggleBorderTabs ->
+                let style = currentBorder()
+                this.setBorder (Some {style with includeTabs=not style.includeTabs})
+            | SetGroupBorderOpacity opacity -> this.setBorder (Some {(currentBorder()) with opacity=opacity})
+            | SetGroupBorder style -> this.setBorder (Some style)
+            | UseGlobalBorder -> this.setBorder None
             | ToggleIconsOnly -> this.isIconOnly <- not this.isIconOnly
             | ToggleKeepWindowSizes -> if this.canChangeWindowBehavior then this.keepWindowSizes <- not this.keepWindowSizes
             | ToggleInactiveOffScreen -> if this.canChangeWindowBehavior then this.transparentMode <- not this.transparentMode
@@ -3748,10 +3906,11 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                          borderSize=Sz(bounds.width-visible.width,bounds.height-visible.height) }
             let dpi = Dpi.value()
             let strip = this.ts.hwnd
+            let inset = this.transitionInset
             let shownNow =
                 this.chrome.invoke(fun () ->
                     Dpi.set dpi
-                    let fade = new SplitTransition(frame,[move],durationMs=SplitTransition.CrossFadeMs,crossFade=true,strip=strip)
+                    let fade = new SplitTransition(frame,[move],durationMs=SplitTransition.CrossFadeMs,crossFade=true,strip=strip,borderInset=inset)
                     fade.start())
             if shownNow then coversShown <- coversShown+1
 

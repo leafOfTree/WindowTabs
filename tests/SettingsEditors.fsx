@@ -48,6 +48,7 @@ do settingValues.["appGroupingRules"] <- box ([] : AppGroupingRule list)
 do settingValues.["tabAddButton"] <- box (SettingsCatalog.choiceDefault "tabAddButton")
 do settingValues.["activeTabIndicator"] <- box "Edge"
 do settingValues.["tabCloseButton"] <- box "ActiveAndHover"
+do settingValues.["groupBorderStyle"] <- box GroupBorderStyle.Default
 do settingValues.["tabTextWeight"] <- box "Active"
 do settingValues.["appGroupingTargets"] <- box ([] : AppGroupingTarget list)
 let settings = { new ISettings with

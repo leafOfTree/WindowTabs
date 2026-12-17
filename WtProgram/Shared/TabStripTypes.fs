@@ -124,8 +124,33 @@ module PinnedTabs =
     /// The pinned ones first, each part in the order it had.
     let ordered (isPinned:'a -> bool) (items:'a list) = List.filter isPinned items @ List.filter (isPinned >> not) items
 
+/// Palette choices follow the theme. Custom colours keep their RGB value.
+type TabColorChoice =
+    | PaletteColor of int
+    | CustomColor of Color
+
+type GroupBorderStyle = {
+    /// None follows the global switch even when the group has custom colors or dimensions.
+    visibility:bool option
+    width:int
+    /// -1 follows the window, zero forces square corners.
+    radius:int
+    color:TabColorChoice option
+    activeOnly:bool
+    includeTabs:bool
+    opacity:int } with
+    static member Default = {visibility=None;width=2;radius= -1;color=None;includeTabs=false;activeOnly=false;opacity=100}
+    member this.enabledFor globalSwitch = defaultArg this.visibility globalSwitch && this.width>0
+    member this.withVisibility enabled =
+        {this with visibility=Some enabled
+                   width=if enabled && this.width=0 then GroupBorderStyle.Default.width else this.width}
+    member this.valid =
+        this.width>=0 && this.width<=24 && this.radius>= -1 && this.radius<=64 &&
+        this.opacity>=1 && this.opacity<=100
+
 /// Workspace widths stay in logical pixels across monitor DPI changes.
 type GroupTabLayout = {
+    border: GroupBorderStyle option
     dock: TabDock
     columnWidth: int
     normalAlignment: TabAlignment

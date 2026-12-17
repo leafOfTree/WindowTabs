@@ -62,6 +62,14 @@ namespace Bemo
         public static extern int DwmIsCompositionEnabled(out bool enabled);
         [DllImport("dwmapi.dll")]
         public static extern int DwmGetWindowAttribute(IntPtr hwnd, int dwAttribute, out RECT pvAttribute, int cbAttribute);
+        [DllImport("dwmapi.dll", EntryPoint = "DwmGetWindowAttribute")]
+        private static extern int GetIntAttribute(IntPtr hwnd, int attribute, out int value, int size);
+
+        public static int CornerPreference(IntPtr hwnd)
+        {
+            int preference;
+            return GetIntAttribute(hwnd, 33, out preference, sizeof(int)) == 0 ? preference : 0;
+        }
         [DllImport("dwmapi.dll")]
         public static extern int DwmSetIconicThumbnail(IntPtr hwnd, IntPtr hBmp, int dwSITFlags);
         [DllImport("dwmapi.dll")]

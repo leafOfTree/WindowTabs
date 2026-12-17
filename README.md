@@ -45,17 +45,32 @@ It runs in the system tray.
 - **Settings:** right-click a tab or the tray icon.
 
 Enable **Show group borders** in Appearance to outline groups of two or more
-windows. This preference is saved and defaults to off. Maximized windows use
-square corners and full-screen windows hide the group border. Right-click a tab and open
-**Group border** to pick from 18 colors and preview thickness from 0 to 24 px
-and rounding from 0 to 64 px. Zero thickness hides the border. Zero rounding
-gives it square corners. The outline leaves the app windows themselves unchanged.
-Press Enter or click outside to keep your changes. Press Esc to undo them.
-Reset restores the default 2 px width, 8 px radius and automatic color.
-The swatches change only the border. **Use group color** follows the group's
-saved tab color, falling back to the app accent.
-Pinning shows the pin outline until you unpin. The width, rounding and color overrides
-last for the current group. Reopening the app resets them.
+windows by default. To turn the border on or off for just one group, right-click
+a tab, choose **Group border**, and toggle **Show border for this group**.
+This works even when the global switch is off. **Use global settings** restores
+the global visibility, appearance and behavior settings. When borders are enabled globally, **Default group border**
+shows the current style. Choose **Edit** to change it for all groups that
+follow the default. Inactive groups use half the selected
+opacity. Turn on **Hide rather than dim inactive borders** under **Behavior**
+in the default border editor or in an individual group’s border editor.
+Turn on **Include tab bar** in the default border editor or in an individual
+group’s border editor to follow the outline of an external tab bar. When it retracts, the border follows the window alone.
+Pinning temporarily replaces the group border with the pin outline.
+
+Right-click a tab and choose **Group border** to preview a thickness of 0–24 px,
+opacity of 1–100%, and a color from the palette or a six-digit HEX value such
+as `#2864DC`. **Use group color** follows the saved group color and falls back
+to the app accent. Zero thickness hides the border.
+
+**Match window corners** estimates the corner radius from Windows’ corner preference
+and the window’s position. Turn off **Match window corners** to choose a fixed radius of 0–64 px.
+Maximized windows use square corners and full-screen windows hide the group
+border. **Reset** in the global editor restores 2 px, automatic corners,
+full opacity and group color. Choose **Use global settings** on an individual
+group to clear its override and follow future changes.
+Drag the title bar to move the editor. It stays open when you switch windows.
+Changes save automatically. Click × or press Enter or Esc to close. The border
+style is saved with the group’s layout in workspaces and restored sessions.
 
 By default, grouped windows move and resize together. To keep their individual sizes
 and positions, right-click a tab → **Window behavior** → **Keep each window’s size and position**.

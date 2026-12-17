@@ -91,6 +91,43 @@ let main() =
                                 member _.windowMsg _ = () }
         let dragOs = OS()
         let foregroundBeforeDrag = dragOs.foreground.hwnd
+        // The group can hear about a move before the strip. Neither callback
+        // should upload the full bitmap again.
+        for dpi,w,h in [96,1600,900;192,3840,2160] do
+            Dpi.set dpi
+            let strip = new TabStrip(dragMonitor)
+            try
+                strip.setTabAppearance(ThemeService.currentAppearance().scaled)
+                strip.setDefaultAlignment "Center"
+                for id in 1..4 do strip.addTab(Tab(IntPtr(400+id)))
+                let height = Dpi.scale 28
+                let body i = Rect(Pt(-20000+i*3,-20000+i*2),Sz(w,h))
+                let place (frame:Rect) =
+                    strip.setPlacement({bounds=Rect(Pt(frame.x,frame.y-height),Sz(w,height));showInside=false},frame=frame)
+                place (body 0)
+                strip.visible <- true
+                strip.trackOutline true
+                use frame = new GroupFrame()
+                let update (rect:Rect) =
+                    frame.place(strip.hwnd,rect.Rectangle,false,border=(Color.Blue,2,8,255uy),tabs=strip.outlineAt rect.Rectangle)
+                update (body 0)
+                let initial = strip.outlineAt (body 0).Rectangle
+                check (not (GroupBorder.extension (body 0).Rectangle initial).IsEmpty) "Drag test needs an external tab row"
+                let mutable changes = 0
+                strip.outlineChanged.Add(fun () -> changes <- changes+1)
+                let timings = Array.init 120 (fun i ->
+                    let next = body (i+1)
+                    let start = Diagnostics.Stopwatch.GetTimestamp()
+                    update next
+                    place next
+                    float(Diagnostics.Stopwatch.GetTimestamp()-start)*1000.0/float Diagnostics.Stopwatch.Frequency)
+                Array.sortInPlace timings
+                let final = (body 120).Rectangle
+                let expected = Rectangle.Union(final,GroupBorder.extension final (strip.outlineAt final))
+                check ((dragOs.windowFromHwnd frame.Handle).bounds.Rectangle=expected) "Border lagged behind the last drag step"
+                check (changes=0 && frame.bitmapUploads=1) "Moving a group re-rendered its joined outline"
+                printfn "PERF joined drag %dx%d dpi=%d median=%.3fms p95=%.3fms max=%.3fms redraws=%d" w h dpi timings.[60] timings.[114] timings.[119] (frame.bitmapUploads-1)
+            finally strip.destroy()
         // AltCover instruments TabShadow's per-pixel loop (~12x slower); keep a representative
         // matrix under coverage so every branch executes without exceeding the suite budget.
         let dragCases =
