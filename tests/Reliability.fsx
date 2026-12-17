@@ -701,6 +701,12 @@ let main() =
     savedGroup.addWindow second
     let roundTrip = WorkspaceGroup.deserialize(savedGroup.serialize())
     check roundTrip.tabLayout.IsNone "Legacy workspace acquired an unintended tab layout"
+    check (roundTrip.taskbarChoice.IsNone && savedGroup.serialize().["combineIconsInTaskbar"]=null)
+          "A workspace following the global taskbar setting stored an override"
+    for choice in [true;false] do
+        savedGroup.taskbarChoice <- Some choice
+        check ((WorkspaceGroup.deserialize(savedGroup.serialize())).taskbarChoice=Some choice) "Workspace lost its taskbar override"
+    savedGroup.taskbarChoice <- None
     for dock in [TabDockTop;TabDockLeft;TabDockRight] do
         // A row's dragged place goes with the layout; a column has none.
         let layout = {dock=dock;columnWidth=284;normalAlignment=TabRight;insideAlignment=TabLeft;transparentMode=(dock<>TabDockLeft);keepWindowSizes=(dock<>TabDockTop);iconOnly=(dock=TabDockLeft);position=(if dock=TabDockTop then Some 0.25 else None)}

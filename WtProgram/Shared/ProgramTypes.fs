@@ -314,7 +314,13 @@ module TaskbarCombineStates =
     let private states = Collections.Concurrent.ConcurrentDictionary<IntPtr,TaskbarCombineState>()
     let set (group:IntPtr) state = states.[group] <- state
     let tryGet (group:IntPtr) = match states.TryGetValue group with | true,state -> Some state | _ -> None
-    let remove (group:IntPtr) = states.TryRemove(group) |> ignore
+    let private previews = Collections.Concurrent.ConcurrentDictionary<IntPtr,string>()
+    let setPreviews group status = previews.[group] <- status
+    let tryPreviews group = match previews.TryGetValue group with | true,status -> Some status | _ -> None
+    let clearPreviews (group:IntPtr) = previews.TryRemove(group) |> ignore
+    let remove (group:IntPtr) =
+        clearPreviews group
+        states.TryRemove(group) |> ignore
     /// Not combined although the group should be, for a reason the user can act on.
     let isBlocked = function DifferentPermissions | DesktopUnknown | PlacementFailed -> true | Combined | SingleWindow -> false
 

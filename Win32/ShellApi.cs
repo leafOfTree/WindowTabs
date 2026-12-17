@@ -484,13 +484,13 @@ namespace Bemo
         [PreserveSig]
         void SetProgressState(IntPtr hwnd, int tbpFlags);
         [PreserveSig]
-        void RegisterTab(IntPtr hwndTab, IntPtr hwndMDI);
+        int RegisterTab(IntPtr hwndTab, IntPtr hwndMDI);
         [PreserveSig]
-        void UnregisterTab(IntPtr hwndTab);
+        int UnregisterTab(IntPtr hwndTab);
         [PreserveSig]
-        void SetTabOrder(IntPtr hwndTab, IntPtr hwndInsertBefore);
+        int SetTabOrder(IntPtr hwndTab, IntPtr hwndInsertBefore);
         [PreserveSig]
-        void SetTabActive(IntPtr hwndTab, IntPtr hwndMDI, int dwReserved);
+        int SetTabActive(IntPtr hwndTab, IntPtr hwndMDI, int dwReserved);
         [PreserveSig]
         int ThumbBarAddButtons(
             IntPtr hwnd,

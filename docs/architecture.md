@@ -539,6 +539,9 @@ after the app name.
 Workspace schema 3 stores placement points and rectangles as separate objects
 and an optional per-group tab layout (position, logical width, both alignments and,
 for a row dragged to a place of its own, `rowPosition`).
+Groups with an explicit taskbar choice also store `combineIconsInTaskbar`.
+Absent fields, including those in older snapshots, follow the current global
+setting. Workspace and session restores apply the choice when creating the group.
 Saving collects layouts asynchronously on their group STAs and publishes the
 workspace once all snapshots complete. Restore queues the saved layout before
 adding windows. Schemas 1 and 2 still load; absent or damaged layouts use current

@@ -42,6 +42,48 @@ module TaskbarPreview =
             setBefore hwnd next
             next <- hwnd
 
+    let buttonCreated = WinUserApi.RegisterWindowMessage("TaskbarButtonCreated")
+
+    /// Explorer can forget a preview while its HWND and the group's button survive.
+    /// Check each tab as the subject of SetTabOrder: a missing neighbour can still return S_OK.
+    type Registrations(register:IntPtr -> int, order:IntPtr -> IntPtr -> int, activate:IntPtr -> int, report:string -> unit) =
+        let known = Collections.Generic.HashSet<IntPtr>()
+        let mutable ready = false
+        let mutable retries = 0
+        do report "waiting for TaskbarButtonCreated"
+        member _.ButtonCreated() = ready <- true
+        member _.Forget hwnd = known.Remove hwnd
+        member _.Activate hwnd = not (known.Contains hwnd) || activate hwnd >= 0
+        member _.Sync(handles:IntPtr list, active, restart) =
+            if restart then retries <- 2
+            if not ready || handles.IsEmpty then false
+            else
+                let mutable failure = None
+                let mutable count = 0
+                applyOrder (fun hwnd next ->
+                    if known.Contains hwnd && order hwnd next >= 0 then count <- count+1
+                    else
+                        let hr = register hwnd
+                        if hr>=0 then
+                            known.Add hwnd |> ignore
+                            let hr = order hwnd next
+                            if hr>=0 then count <- count+1
+                            else failure <- Some("SetTabOrder",hr)
+                        else failure <- Some("RegisterTab",hr)) handles
+                if count=handles.Length then
+                    if known.Contains active then
+                        let hr = activate active
+                        if hr<0 then failure <- Some("SetTabActive",hr)
+                match failure with
+                | None ->
+                    report (sprintf "ok %d/%d" count handles.Length)
+                    false
+                | Some(operation,hr) ->
+                    let retry = retries>0
+                    if retry then retries <- retries-1
+                    report (sprintf "%s %d/%d %s=0x%08X" (if retry then "retrying" else "failed") count handles.Length operation hr)
+                    retry
+
     /// Explorer can keep a hidden flyout per monitor. The first match may
     /// belong to a different taskbar from the one showing the previews.
     let popupVisible explorer findNext visible processId =
@@ -228,7 +270,7 @@ type TbButton = {
     text : string
     bounds : Rect
     activate : unit -> unit
-    toggleMinimizeRestore: unit -> unit
+    setMinimized: bool -> unit
     tabs : List2<string * TbButtonTab>
     close : unit -> unit
     }
@@ -250,7 +292,7 @@ type DwmWindow = {
     }   
 
 [<AllowNullLiteral>]
-type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool) as this =
+type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool, ?reportPreviews:string -> unit) as this =
     let Cell = CellScope()
     let _os = OS()
     let taskbar = _os.getTaskbar().Value
@@ -275,24 +317,28 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool) as this =
         stopMonitor()
     let addTab hwnd =
         StartupTrace.measure "taskbar.proxy.add" (fun () -> taskbar.AddTab(hwnd))
-    let registerTab(hwndTab) = 
-        StartupTrace.measure "taskbar.preview.register" (fun () -> taskbar.RegisterTab(hwndTab, this.window.hwnd))
-        TaskbarPreviewTrace.write "register" hwndTab "" (sprintf "host=%d" (this.window.hwnd.ToInt64()))
+    let registerTab hwndTab =
+        let hr = StartupTrace.measure "taskbar.preview.register" (fun () -> taskbar.RegisterTab(hwndTab, this.window.hwnd))
+        TaskbarPreviewTrace.write "register" hwndTab "" (sprintf "host=%d hr=0x%08X" (this.window.hwnd.ToInt64()) hr)
+        hr
+    let orderTab hwnd (next:IntPtr) =
+        let hr = taskbar.SetTabOrder(hwnd,next)
+        TaskbarPreviewTrace.write "order" hwnd "" (sprintf "next=%d hr=0x%08X" (next.ToInt64()) hr)
+        hr
+    let registrations = TaskbarPreview.Registrations(registerTab,orderTab,
+                            (fun hwnd -> taskbar.SetTabActive(hwnd,this.window.hwnd,0)),defaultArg reportPreviews ignore)
+    let forgetPreview hwnd =
+        if registrations.Forget hwnd then taskbar.UnregisterTab(hwnd) |> ignore
     let tabOrder (config:TbButton) = config.tabs.map(fst).choose(tabWindowsCell.value.tryFind)
     let orderedPreviews() =
         match infoCell.value with
         | Some info -> (tabOrder info).list
         | None -> []
-    let sendTabOrder() =
-        let handles = orderedPreviews() |> List.map(fun (tab:TaskbarTab) -> tab.window.hwnd)
-        TaskbarPreview.applyOrder (fun hwnd next -> taskbar.SetTabOrder(hwnd,next)) handles
     /// A new window can leave its group and join again within moments (Neovide and Alacritty
     /// change their title as they start). Explorer can take the new preview's registration after
     /// the order that places it, and then shows it first, so the order is sent again once settled.
     let resendTabOrder = new System.Windows.Forms.Timer(Interval=500)
-    do resendTabOrder.Tick.Add(fun _ ->
-        resendTabOrder.Stop()
-        sendTabOrder())
+    let mutable verifyAfterSwitch = false
     /// Each application follows its preview's owner between virtual desktops, so this window
     /// owns the previews: a window without a taskbar button of its own shows on every desktop.
     /// Explorer, though, hands a click on a thumbnail to the last active window under the
@@ -301,21 +347,28 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool) as this =
     /// they were on meanwhile.
     let mutable previewsReleased = false
     let mutable activeTab = IntPtr.Zero
+    let syncPreviews restart repeat =
+        if not previewsReleased then
+            let handles = orderedPreviews() |> List.map(fun (tab:TaskbarTab) -> tab.window.hwnd)
+            let retry = registrations.Sync(handles,activeTab,restart)
+            if retry || (repeat && handles.Length>1) then
+                resendTabOrder.Stop()
+                resendTabOrder.Start()
+    do resendTabOrder.Tick.Add(fun _ ->
+        resendTabOrder.Stop()
+        let restart = verifyAfterSwitch
+        verifyAfterSwitch <- false
+        syncPreviews restart false)
     let showActive (preview:IntPtr) =
         activeTab <- preview
         taskbar.ActivateTab(this.window.hwnd)
-        taskbar.SetTabActive(preview,this.window.hwnd,0)
+        if not previewsReleased && not (registrations.Activate preview) then syncPreviews true false
     let refreshActive hwnd =
         let owner = WinUserApi.GetWindow(hwnd,GetWindowConstants.GW_OWNER)
         if TaskbarPreview.shouldRefreshActive previewsReleased hwnd (WinUserApi.GetForegroundWindow()) owner activeTab then
             showActive owner
     let nativeSource hwnd = this.isNative hwnd && this.ownsApplication hwnd
     let snap = new TaskbarSnap(nativeSource,refreshActive)
-    let syncRegisteredTabs() =
-        sendTabOrder()
-        resendTabOrder.Stop()
-        if not previewsReleased && infoCell.value |> Option.exists(fun info -> info.tabs.count>1) then
-            resendTabOrder.Start()
     let mutable livePopup = IntPtr.Zero
     let detectPopup live =
         let tray = WinUserApi.FindWindow("Shell_TrayWnd",(null:string))
@@ -356,12 +409,10 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool) as this =
             // each is registered again, in order, with the active one marked.
             for (tab:TaskbarTab) in orderedPreviews() do
                 chainPreview tab.window.hwnd
-                taskbar.UnregisterTab(tab.window.hwnd)
-                registerTab(tab.window.hwnd)
+                forgetPreview tab.window.hwnd
                 // Explorer keeps thumbnails it was given; asked again, the previews are let go again.
                 tab.invalidate()
-            if activeTab<>IntPtr.Zero && WinUserApi.IsWindow activeTab then showActive activeTab
-            syncRegisteredTabs())
+            syncPreviews true true)
     // DWM can request all the images before Explorer shows the popup. Check
     // briefly after the first request, even if the remaining images are cached.
     let popupCheck = new System.Windows.Forms.Timer(Interval=50)
@@ -370,6 +421,7 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool) as this =
         if not previewsReleased && thumbnailsShown live then
             popupCheck.Stop()
             resendTabOrder.Stop()
+            verifyAfterSwitch <- false
             previewsReleased <- true
             snap.previewOpened()
             TaskbarPreviewTrace.write "previews-released" this.window.hwnd "" ""
@@ -396,21 +448,28 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool) as this =
                 //not be shown in taskbar, the result is that we can't update the icon for the button for some
                 //reason unless we set appwindow style in addition to noactivate
                 WindowsExtendedStyles.WS_EX_APPWINDOW
-            activate = fun() -> config().activate()
+            activate = fun() ->
+                syncPreviews true false
+                config().activate()
             icon = fun() -> match badgedIcon with Some(badged) -> badged.icon | None -> config().icon
             handler = fun msg ->
                 match msg.msg with
+                | message when message=TaskbarPreview.buttonCreated && message<>0 ->
+                    TaskbarPreviewTrace.write "button-created" msg.hwnd "" ""
+                    registrations.ButtonCreated()
+                    syncPreviews true true
+                    0
                 | WindowMessages.WM_SYSCOMMAND ->
-                    match msg.wParam.ToInt32() with
+                    match msg.wParam.ToInt32() &&& 0xFFF0 with
                     | SystemMenuCommandValues.SC_CLOSE ->
                         config().close()
                         0
                     | SystemMenuCommandValues.SC_RESTORE ->
-                        config().toggleMinimizeRestore()
+                        config().setMinimized false
                         0
                     // Minimizing an owner hides the windows it owns, which would leave the group.
                     | SystemMenuCommandValues.SC_MINIMIZE ->
-                        config().toggleMinimizeRestore()
+                        config().setMinimized true
                         0
                     | _ ->
                         msg.def()
@@ -504,7 +563,6 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool) as this =
                 tabWindow.window.dwmSetAttribute DWMWINDOWATTRIBUTE.DWMWA_HAS_ICONIC_BITMAP 1
                 tabWindow.window.setAppId(appId)
                 chainPreview tabWindow.window.hwnd
-                registerTab(tabWindow.window.hwnd)
                 tabWindow
 
             let previous = prevInfo |> Option.bind(fun previous -> previous.tabs.tryFind(fst >> (=) tab)) |> Option.map snd
@@ -521,15 +579,24 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool) as this =
         let tabOrder = tabOrder info
         // Removed tabs are already absent from both lists. Only a new
         // registration needs the delayed repeat, not a drag within the strip.
-        if tabOrder.count>prevTabOrder.count then syncRegisteredTabs()
-        elif tabOrder.list<>prevTabOrder.list then sendTabOrder()
+        if tabOrder.count>prevTabOrder.count then syncPreviews true true
+        elif tabOrder.list<>prevTabOrder.list || prevInfo |> Option.exists(fun old -> old.tabs.count<>info.tabs.count) then
+            syncPreviews true false
        
     /// The order was just changed and is to be sent again.
     member this.isResendingTabOrder = resendTabOrder.Enabled
 
+    /// Switching tabs need not activate the taskbar host. Coalesce rapid switches
+    /// so a silent loss is checked once, outside the foreground change itself.
+    member _.verifyAfterTabSwitch() =
+        if not previewsReleased then
+            verifyAfterSwitch <- true
+            resendTabOrder.Start()
+
     /// Explorer keeps a destroyed preview in the group's list unless it is told the tab closed.
     member this.unregisterTab(hwnd:IntPtr) =
-        taskbar.UnregisterTab(hwnd)
+        forgetPreview hwnd
+        if hwnd=activeTab then activeTab <- IntPtr.Zero
 
     /// A group can announce a window before its tab joins the strip, so the tab may have no preview window yet.
     member this.tryTabWindow key = tabWindowsCell.value.tryFind(key) |> Option.map(fun tab -> tab.window)
@@ -1026,6 +1093,7 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
             this.releaseAll()
             (taskbarButton :> IDisposable).Dispose()
             taskbarButton <- null
+            TaskbarCombineStates.clearPreviews this.ts.hwnd
             activePreview <- None
             placedOwner <- IntPtr.Zero
             placedTabs.Clear()
@@ -1084,14 +1152,14 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
                     activate = fun() -> this.invokeAsync <| fun() ->
                         TaskbarPreviewTrace.write "group-proxy-activate" this.members.head "" (sprintf "foreground=%d" (WinUserApi.GetForegroundWindow().ToInt64()))
                         this.tabActivate(Tab(this.members.head), true)
-                    toggleMinimizeRestore = fun() -> 
-                        let hwnd = this.members.head
-                        let window = this.os.windowFromHwnd(hwnd)
-                        if window.isMinimized then
-                            window.restore()
-                            window.setForeground(true)
-                        else
-                            window.minimize()
+                    setMinimized = fun minimized ->
+                        // The shell can minimize the proxy after its members have already minimized.
+                        let window = this.os.windowFromHwnd(this.members.head)
+                        if window.isMinimized <> minimized then
+                            if minimized then window.minimize()
+                            else
+                                window.restore()
+                                window.setForeground(true)
                     tabs = this.ts.lorder.map <| fun tab ->
                         let (Tab(hwnd)) = tab
                         TaskBarButton.key hwnd, {
@@ -1148,7 +1216,7 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
                     match taskbarButton with
                     | null -> 
                         activePreview <- None
-                        let button = new TaskBarButton(tbButtonInfo)
+                        let button = new TaskBarButton(tbButtonInfo,reportPreviews=TaskbarCombineStates.setPreviews this.ts.hwnd)
                         taskbarButton <- button
                         button
                     | button -> 
@@ -1234,6 +1302,7 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
 
     member this.onZorderChanged() =
         this.updateTaskbar(refreshDesktop=true)
+        if taskbarButton<>null then taskbarButton.verifyAfterTabSwitch()
 
     member private this.syncPreviewOrder() =
         if not disposed && taskbarButton<>null && this.wtGroup.isPlacementIdle && not this.wtGroup.isChangingMinimizeState then
