@@ -822,6 +822,20 @@ let main() =
             note (not (borderVisible())) "The global switch replaced an explicit opt-out"
             runDone "group-border-inherit" active
             pumpUntil "An ordinary group has a click-through border without being pinned" borderVisible
+            // A link can bring Chrome over the outline while its strip stays in front.
+            // Recreate that order without changing focus, placement or the selected tab.
+            let covered = onGroupOf active (fun group ->
+                let os = OS()
+                let strip = os.windowFromHwnd group.ts.hwnd
+                let app = os.windowFromHwnd group.topWindow
+                let outline = outlines() |> List.map(fun f -> os.windowFromHwnd f.Handle)
+                                         |> List.find(fun w -> w.parent.hwnd=strip.hwnd)
+                outline.setOwner(os.nullWindow)
+                try outline.insertAfter(app)
+                finally outline.setOwner(strip)
+                strip.zorder<app.zorder && app.zorder<outline.zorder)
+            check covered "Could not put the application between its strip and border"
+            pumpUntil "Recovering the covered border without another tab switch" borderVisible
             api.setValue("borderIncludesTabs",box true)
             pumpUntil "The outline follows the displayed row" (fun () ->
                 onGroupOf active (fun group ->

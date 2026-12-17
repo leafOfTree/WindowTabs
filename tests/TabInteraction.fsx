@@ -126,6 +126,19 @@ let main() =
                 let expected = Rectangle.Union(final,GroupBorder.extension final (strip.outlineAt final))
                 check ((dragOs.windowFromHwnd frame.Handle).bounds.Rectangle=expected) "Border lagged behind the last drag step"
                 check (changes=0 && frame.bitmapUploads=1) "Moving a group re-rendered its joined outline"
+                // Maximized tabs sit inside the border, including the collapsed hover target.
+                let inside = Rect(Pt(final.X,final.Y-1),Sz(w,height))
+                strip.setPlacement({bounds=inside;showInside=true},frame=body 120)
+                for collapsed in [false;true] do
+                    strip.isShrunk <- collapsed
+                    let row = strip.outlineAt Rectangle.Empty
+                    let x = row.Left+row.Width/2
+                    check (row.Contains(x,0)) "Inside tabs lost their overlap with the top edge"
+                    use image = GroupBorder.renderBehindTabs final.Size Color.Blue 11 0 row
+                    check (image.GetPixel(x,0).A=0uy && image.GetPixel(x,h-1).A=255uy)
+                          "The border covered the header or lost its opposite edge"
+                    if collapsed then
+                        check (image.GetPixel(x,Dpi.scale 6).A=255uy) "Collapsed tabs cut out the whole border"
                 printfn "PERF joined drag %dx%d dpi=%d median=%.3fms p95=%.3fms max=%.3fms redraws=%d" w h dpi timings.[60] timings.[114] timings.[119] (frame.bitmapUploads-1)
             finally strip.destroy()
         // AltCover instruments TabShadow's per-pixel loop (~12x slower); keep a representative
