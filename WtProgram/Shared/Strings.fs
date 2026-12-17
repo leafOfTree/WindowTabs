@@ -10,26 +10,26 @@ module Strings =
 #if RELEASE_NOTES
     /// Replace for each release. Only the draft generator needs these translations.
     let releaseSummary =
-        { en="## What's new\n- Save a tab group as a template and open its apps and folders together later.\n- Place the tab bar at the bottom of a window.\n- Keep several independent split views in one tab group.\n- Choose from 20 interface languages.\n- Turn on Pre-release in the update dialog to try new features early."
-          zh="## 新功能\n- 把标签组保存为模板，下次可一起打开其中的应用和文件夹。\n- 可以把标签栏放在窗口底部。\n- 同一个标签组里可以保留多个独立的分屏。\n- 界面语言现已增加到 20 种。\n- 在更新窗口开启“预发布版”，提前体验新功能。"
-          zhHant="## 新功能\n- 將分頁群組儲存為範本，下次可一起開啟其中的應用程式和資料夾。\n- 可以將分頁列放在視窗底部。\n- 同一個分頁群組可保留多個獨立的分割檢視。\n- 介面語言現已增加至 20 種。\n- 在更新視窗開啟「預發行版」，搶先體驗新功能。"
-          ja="## 新機能\n- タブグループをテンプレートとして保存し、後でアプリやフォルダーをまとめて開けます。\n- タブバーをウィンドウの下部に配置できます。\n- 1 つのタブグループ内に複数の分割表示を個別に設定できます。\n- 表示言語を 20 言語から選べるようになりました。\n- 更新画面でプレリリース版を有効にすると、新機能をいち早く試せます。"
-          ar="## الميزات الجديدة\n- احفظ مجموعة علامات التبويب كقالب لفتح تطبيقاتها ومجلداتها معًا لاحقًا.\n- يمكنك وضع شريط علامات التبويب أسفل النافذة.\n- يمكنك الاحتفاظ بعدة عروض مقسّمة مستقلة في مجموعة علامات تبويب واحدة.\n- يمكنك الآن اختيار لغة الواجهة من بين 20 لغة.\n- فعّل الإصدارات التجريبية في نافذة التحديث لتجربة الميزات الجديدة مبكرًا."
-          ko="## 새로운 기능\n- 탭 그룹을 템플릿으로 저장하면 나중에 앱과 폴더를 한꺼번에 열 수 있습니다.\n- 탭 표시줄을 창 아래쪽에 배치할 수 있습니다.\n- 하나의 탭 그룹에서 여러 개의 분할 보기를 독립적으로 사용할 수 있습니다.\n- 표시 언어를 20개 언어 중에서 선택할 수 있습니다.\n- 업데이트 창에서 사전 릴리스를 켜면 새 기능을 미리 사용해 볼 수 있습니다."
-          id="## Fitur baru\n- Simpan grup tab sebagai templat agar Anda dapat membuka kembali semua aplikasi dan foldernya sekaligus.\n- Letakkan bilah tab di bagian bawah jendela.\n- Gunakan beberapa tampilan terbagi secara terpisah dalam satu grup tab.\n- Pilih salah satu dari 20 bahasa antarmuka.\n- Aktifkan versi prarilis di jendela pembaruan untuk mencoba fitur baru lebih awal."
-          de="## Neuerungen\n- Speichern Sie eine Tabgruppe als Vorlage, um ihre Apps und Ordner später gemeinsam zu öffnen.\n- Platzieren Sie die Tableiste unten im Fenster.\n- Behalten Sie mehrere unabhängige geteilte Ansichten in einer Tabgruppe bei.\n- Wählen Sie aus 20 Oberflächensprachen.\n- Aktivieren Sie Vorabversionen im Updatefenster, um neue Funktionen früher auszuprobieren."
-          es="## Novedades\n- Guarda un grupo de pestañas como plantilla para abrir sus aplicaciones y carpetas juntas más tarde.\n- Coloca la barra de pestañas en la parte inferior de la ventana.\n- Mantén varias vistas divididas independientes en un mismo grupo de pestañas.\n- Elige entre 20 idiomas para la interfaz.\n- Activa las versiones preliminares en la ventana de actualizaciones para probar antes las nuevas funciones."
-          fr="## Nouveautés\n- Enregistrez un groupe d’onglets comme modèle pour rouvrir ses applications et dossiers en une seule fois.\n- Placez la barre d’onglets en bas de la fenêtre.\n- Conservez plusieurs vues fractionnées indépendantes dans un même groupe d’onglets.\n- Choisissez parmi 20 langues pour l’interface.\n- Activez les préversions dans la fenêtre de mise à jour pour tester les nouveautés en avant-première."
-          it="## Novità\n- Salva un gruppo di schede come modello per riaprire insieme le app e le cartelle in un secondo momento.\n- Posiziona la barra delle schede in basso nella finestra.\n- Mantieni più viste divise indipendenti nello stesso gruppo di schede.\n- Scegli tra 20 lingue per l’interfaccia.\n- Attiva le versioni preliminari nella finestra degli aggiornamenti per provare in anteprima le nuove funzioni."
-          nl="## Nieuw\n- Sla een tabbladgroep op als sjabloon om de apps en mappen later samen te openen.\n- Plaats de tabbladbalk onderaan het venster.\n- Behoud meerdere onafhankelijke gesplitste weergaven in één tabbladgroep.\n- Kies uit 20 talen voor de interface.\n- Schakel voorlopige versies in het updatevenster in om nieuwe functies eerder uit te proberen."
-          pl="## Nowości\n- Zapisz grupę kart jako szablon, aby później otworzyć razem jej aplikacje i foldery.\n- Umieść pasek kart u dołu okna.\n- Zachowaj kilka niezależnych widoków dzielonych w jednej grupie kart.\n- Wybierz jeden z 20 języków interfejsu.\n- Włącz wersje testowe w oknie aktualizacji, aby wcześniej wypróbować nowe funkcje."
-          pt="## Novidades\n- Salve um grupo de abas como modelo para abrir os aplicativos e as pastas juntos mais tarde.\n- Posicione a barra de abas na parte inferior da janela.\n- Mantenha várias exibições divididas independentes no mesmo grupo de abas.\n- Escolha entre 20 idiomas para a interface.\n- Ative as versões de pré-lançamento na janela de atualização para experimentar novos recursos mais cedo."
-          vi="## Tính năng mới\n- Lưu nhóm thẻ làm mẫu để mở lại cùng lúc các ứng dụng và thư mục trong nhóm.\n- Đặt thanh thẻ ở cuối cửa sổ.\n- Sử dụng nhiều bố cục chia ngăn độc lập trong cùng một nhóm thẻ.\n- Chọn một trong 20 ngôn ngữ giao diện.\n- Bật bản phát hành thử trong cửa sổ cập nhật để trải nghiệm sớm các tính năng mới."
-          tr="## Yenilikler\n- Uygulamaları ve klasörleri daha sonra birlikte açmak için sekme grubunu şablon olarak kaydedin.\n- Sekme çubuğunu pencerenin altına yerleştirin.\n- Aynı sekme grubunda birden fazla bağımsız bölünmüş görünüm kullanın.\n- Arayüz için 20 dil arasından seçim yapın.\n- Yeni özellikleri erkenden denemek için güncelleme penceresinde ön sürümleri etkinleştirin."
-          ru="## Что нового\n- Сохраните группу вкладок как шаблон, чтобы позже открыть её приложения и папки вместе.\n- Разместите панель вкладок внизу окна.\n- В одной группе вкладок теперь можно использовать несколько независимых разделённых видов.\n- Для интерфейса доступно 20 языков.\n- Включите предварительные версии в окне обновлений, чтобы раньше попробовать новые функции."
-          uk="## Що нового\n- Збережіть групу вкладок як шаблон, щоб згодом відкрити її програми й папки разом.\n- Розмістіть панель вкладок унизу вікна.\n- В одній групі вкладок можна використовувати кілька незалежних розділених виглядів.\n- Для інтерфейсу доступно 20 мов.\n- Увімкніть попередні версії у вікні оновлень, щоб раніше спробувати нові функції."
-          hi="## नई सुविधाएँ\n- टैब समूह को टेम्पलेट के रूप में सहेजें ताकि बाद में उसके ऐप और फ़ोल्डर एक साथ खोल सकें।\n- टैब बार को विंडो के नीचे रखें।\n- एक ही टैब समूह में कई स्वतंत्र विभाजित दृश्य बनाए रखें।\n- इंटरफ़ेस के लिए 20 भाषाओं में से चुनें।\n- नई सुविधाएँ पहले आज़माने के लिए अपडेट विंडो में प्री-रिलीज़ चालू करें।"
-          th="## มีอะไรใหม่\n- บันทึกกลุ่มแท็บเป็นแม่แบบเพื่อเปิดแอปและโฟลเดอร์ในกลุ่มพร้อมกันได้ในภายหลัง\n- วางแถบแท็บไว้ที่ด้านล่างของหน้าต่างได้\n- ใช้มุมมองแบบแบ่งหน้าจอหลายชุดแยกกันได้ในกลุ่มแท็บเดียว\n- เลือกภาษาที่ใช้แสดงเมนูและข้อความได้ 20 ภาษา\n- เปิดใช้เวอร์ชันก่อนเผยแพร่ในหน้าต่างอัปเดตเพื่อลองใช้ฟีเจอร์ใหม่ก่อนใคร" }
+        { en="## What's new\n- Save a tab group as a template and open its apps and folders together later.\n- Place the tab bar at the bottom of a window.\n- Keep several independent split views in one tab group.\n- Choose from 20 interface languages.\n- Customize the color, width and corners of group borders.\n- Restore each group’s taskbar setting with its workspace and recover missing taskbar previews.\n- Turn on Pre-release in the update dialog to try new features early."
+          zh="## 新功能\n- 把标签组保存为模板，下次可一起打开其中的应用和文件夹。\n- 可以把标签栏放在窗口底部。\n- 同一个标签组里可以保留多个独立的分屏。\n- 界面语言现已增加到 20 种。\n- 可自定义分组边框的颜色、宽度和圆角。\n- 恢复工作区时保留各组的任务栏合并设置，并可自动恢复丢失的任务栏预览。\n- 在更新窗口开启“预发布版”，提前体验新功能。"
+          zhHant="## 新功能\n- 將分頁群組儲存為範本，下次可一起開啟其中的應用程式和資料夾。\n- 可以將分頁列放在視窗底部。\n- 同一個分頁群組可保留多個獨立的分割檢視。\n- 介面語言現已增加至 20 種。\n- 自訂群組框線的色彩、寬度和圓角。\n- 還原工作區時保留各群組的工作列合併設定，並可自動恢復遺失的工作列預覽。\n- 在更新視窗開啟「預發行版」，搶先體驗新功能。"
+          ja="## 新機能\n- タブグループをテンプレートとして保存し、後でアプリやフォルダーをまとめて開けます。\n- タブバーをウィンドウの下部に配置できます。\n- 1 つのタブグループ内に複数の分割表示を個別に設定できます。\n- 表示言語を 20 言語から選べるようになりました。\n- グループの枠線の色、幅、角の丸みを変更できます。\n- ワークスペースの復元時にグループごとのタスクバー設定を保持し、消えたタスクバーのプレビューを復旧します。\n- 更新画面でプレリリース版を有効にすると、新機能をいち早く試せます。"
+          ar="## الميزات الجديدة\n- احفظ مجموعة علامات التبويب كقالب لفتح تطبيقاتها ومجلداتها معًا لاحقًا.\n- يمكنك وضع شريط علامات التبويب أسفل النافذة.\n- يمكنك الاحتفاظ بعدة عروض مقسّمة مستقلة في مجموعة علامات تبويب واحدة.\n- يمكنك الآن اختيار لغة الواجهة من بين 20 لغة.\n- خصّص لون حدود المجموعات وعرضها وزواياها.\n- تحتفظ كل مجموعة بإعدادات شريط المهام عند استعادة مساحة العمل، وتُستعاد المعاينات المفقودة.\n- فعّل الإصدارات التجريبية في نافذة التحديث لتجربة الميزات الجديدة مبكرًا."
+          ko="## 새로운 기능\n- 탭 그룹을 템플릿으로 저장하면 나중에 앱과 폴더를 한꺼번에 열 수 있습니다.\n- 탭 표시줄을 창 아래쪽에 배치할 수 있습니다.\n- 하나의 탭 그룹에서 여러 개의 분할 보기를 독립적으로 사용할 수 있습니다.\n- 표시 언어를 20개 언어 중에서 선택할 수 있습니다.\n- 그룹 테두리 색, 너비 및 모서리 모양을 변경할 수 있습니다.\n- 작업 영역 복원 시 그룹별 작업 표시줄 설정을 유지하고 사라진 작업 표시줄 미리 보기를 복구합니다.\n- 업데이트 창에서 사전 릴리스를 켜면 새 기능을 미리 사용해 볼 수 있습니다."
+          id="## Fitur baru\n- Simpan grup tab sebagai templat agar Anda dapat membuka kembali semua aplikasi dan foldernya sekaligus.\n- Letakkan bilah tab di bagian bawah jendela.\n- Gunakan beberapa tampilan terbagi secara terpisah dalam satu grup tab.\n- Pilih salah satu dari 20 bahasa antarmuka.\n- Sesuaikan warna, lebar, dan sudut bingkai grup.\n- Pemulihan ruang kerja mempertahankan pengaturan bilah tugas tiap grup. Pratinjau yang hilang dipulihkan.\n- Aktifkan versi prarilis di jendela pembaruan untuk mencoba fitur baru lebih awal."
+          de="## Neuerungen\n- Speichern Sie eine Tabgruppe als Vorlage, um ihre Apps und Ordner später gemeinsam zu öffnen.\n- Platzieren Sie die Tableiste unten im Fenster.\n- Behalten Sie mehrere unabhängige geteilte Ansichten in einer Tabgruppe bei.\n- Wählen Sie aus 20 Oberflächensprachen.\n- Farbe, Breite und Ecken von Gruppenrahmen lassen sich anpassen.\n- Arbeitsbereiche behalten beim Wiederherstellen die Taskleisteneinstellungen jeder Gruppe. Fehlende Vorschauen werden wiederhergestellt.\n- Aktivieren Sie Vorabversionen im Updatefenster, um neue Funktionen früher auszuprobieren."
+          es="## Novedades\n- Guarda un grupo de pestañas como plantilla para abrir sus aplicaciones y carpetas juntas más tarde.\n- Coloca la barra de pestañas en la parte inferior de la ventana.\n- Mantén varias vistas divididas independientes en un mismo grupo de pestañas.\n- Elige entre 20 idiomas para la interfaz.\n- Personaliza el color, el ancho y las esquinas de los bordes de grupo.\n- Al restaurar espacios de trabajo se conserva la configuración de la barra de tareas de cada grupo. Se recuperan las vistas previas perdidas.\n- Activa las versiones preliminares en la ventana de actualizaciones para probar antes las nuevas funciones."
+          fr="## Nouveautés\n- Enregistrez un groupe d’onglets comme modèle pour rouvrir ses applications et dossiers en une seule fois.\n- Placez la barre d’onglets en bas de la fenêtre.\n- Conservez plusieurs vues fractionnées indépendantes dans un même groupe d’onglets.\n- Choisissez parmi 20 langues pour l’interface.\n- Personnalisez la couleur, la largeur et les angles des bordures de groupe.\n- La restauration des espaces de travail conserve les réglages de la barre des tâches de chaque groupe. Les aperçus manquants sont rétablis.\n- Activez les préversions dans la fenêtre de mise à jour pour tester les nouveautés en avant-première."
+          it="## Novità\n- Salva un gruppo di schede come modello per riaprire insieme le app e le cartelle in un secondo momento.\n- Posiziona la barra delle schede in basso nella finestra.\n- Mantieni più viste divise indipendenti nello stesso gruppo di schede.\n- Scegli tra 20 lingue per l’interfaccia.\n- Personalizza colore, larghezza e angoli dei bordi dei gruppi.\n- Il ripristino delle aree di lavoro mantiene le impostazioni della barra delle applicazioni di ogni gruppo. Le anteprime mancanti vengono recuperate.\n- Attiva le versioni preliminari nella finestra degli aggiornamenti per provare in anteprima le nuove funzioni."
+          nl="## Nieuw\n- Sla een tabbladgroep op als sjabloon om de apps en mappen later samen te openen.\n- Plaats de tabbladbalk onderaan het venster.\n- Behoud meerdere onafhankelijke gesplitste weergaven in één tabbladgroep.\n- Kies uit 20 talen voor de interface.\n- Pas de kleur, breedte en hoeken van groepsranden aan.\n- Bij het herstellen van werkruimten blijven de taakbalkinstellingen per groep behouden. Ontbrekende taakbalkvoorbeelden worden hersteld.\n- Schakel voorlopige versies in het updatevenster in om nieuwe functies eerder uit te proberen."
+          pl="## Nowości\n- Zapisz grupę kart jako szablon, aby później otworzyć razem jej aplikacje i foldery.\n- Umieść pasek kart u dołu okna.\n- Zachowaj kilka niezależnych widoków dzielonych w jednej grupie kart.\n- Wybierz jeden z 20 języków interfejsu.\n- Dostosuj kolor, szerokość i narożniki obramowań grup.\n- Przywracanie obszarów roboczych zachowuje ustawienia paska zadań każdej grupy. Brakujące podglądy są przywracane.\n- Włącz wersje testowe w oknie aktualizacji, aby wcześniej wypróbować nowe funkcje."
+          pt="## Novidades\n- Salve um grupo de abas como modelo para abrir os aplicativos e as pastas juntos mais tarde.\n- Posicione a barra de abas na parte inferior da janela.\n- Mantenha várias exibições divididas independentes no mesmo grupo de abas.\n- Escolha entre 20 idiomas para a interface.\n- Personalize a cor, a largura e os cantos das bordas de grupo.\n- Ao restaurar espaços de trabalho, as configurações da barra de tarefas de cada grupo são mantidas. As prévias ausentes são recuperadas.\n- Ative as versões de pré-lançamento na janela de atualização para experimentar novos recursos mais cedo."
+          vi="## Tính năng mới\n- Lưu nhóm thẻ làm mẫu để mở lại cùng lúc các ứng dụng và thư mục trong nhóm.\n- Đặt thanh thẻ ở cuối cửa sổ.\n- Sử dụng nhiều bố cục chia ngăn độc lập trong cùng một nhóm thẻ.\n- Chọn một trong 20 ngôn ngữ giao diện.\n- Tùy chỉnh màu, độ rộng và góc của viền nhóm.\n- Khi khôi phục không gian làm việc, mỗi nhóm giữ nguyên cài đặt thanh tác vụ. Các bản xem trước bị mất được khôi phục.\n- Bật bản phát hành thử trong cửa sổ cập nhật để trải nghiệm sớm các tính năng mới."
+          tr="## Yenilikler\n- Uygulamaları ve klasörleri daha sonra birlikte açmak için sekme grubunu şablon olarak kaydedin.\n- Sekme çubuğunu pencerenin altına yerleştirin.\n- Aynı sekme grubunda birden fazla bağımsız bölünmüş görünüm kullanın.\n- Arayüz için 20 dil arasından seçim yapın.\n- Grup kenarlıklarının rengini, genişliğini ve köşelerini özelleştirin.\n- Çalışma alanları geri yüklenirken her grubun görev çubuğu ayarı korunur. Kaybolan önizlemeler geri getirilir.\n- Yeni özellikleri erkenden denemek için güncelleme penceresinde ön sürümleri etkinleştirin."
+          ru="## Что нового\n- Сохраните группу вкладок как шаблон, чтобы позже открыть её приложения и папки вместе.\n- Разместите панель вкладок внизу окна.\n- В одной группе вкладок теперь можно использовать несколько независимых разделённых видов.\n- Для интерфейса доступно 20 языков.\n- Настраивайте цвет, ширину и углы рамок групп.\n- При восстановлении рабочей области сохраняются настройки панели задач для каждой группы. Пропавшие миниатюры восстанавливаются.\n- Включите предварительные версии в окне обновлений, чтобы раньше попробовать новые функции."
+          uk="## Що нового\n- Збережіть групу вкладок як шаблон, щоб згодом відкрити її програми й папки разом.\n- Розмістіть панель вкладок унизу вікна.\n- В одній групі вкладок можна використовувати кілька незалежних розділених виглядів.\n- Для інтерфейсу доступно 20 мов.\n- Налаштовуйте колір, ширину й кути рамок груп.\n- Відновлення робочого простору зберігає налаштування панелі завдань кожної групи. Зниклі ескізи відновлюються.\n- Увімкніть попередні версії у вікні оновлень, щоб раніше спробувати нові функції."
+          hi="## नई सुविधाएँ\n- टैब समूह को टेम्पलेट के रूप में सहेजें ताकि बाद में उसके ऐप और फ़ोल्डर एक साथ खोल सकें।\n- टैब बार को विंडो के नीचे रखें।\n- एक ही टैब समूह में कई स्वतंत्र विभाजित दृश्य बनाए रखें।\n- इंटरफ़ेस के लिए 20 भाषाओं में से चुनें।\n- समूह की बॉर्डर का रंग, चौड़ाई और कोने बदलें।\n- कार्यस्थान बहाल करने पर हर समूह की टास्कबार सेटिंग बनी रहती है। गायब पूर्वावलोकन वापस आ जाते हैं।\n- नई सुविधाएँ पहले आज़माने के लिए अपडेट विंडो में प्री-रिलीज़ चालू करें।"
+          th="## มีอะไรใหม่\n- บันทึกกลุ่มแท็บเป็นแม่แบบเพื่อเปิดแอปและโฟลเดอร์ในกลุ่มพร้อมกันได้ในภายหลัง\n- วางแถบแท็บไว้ที่ด้านล่างของหน้าต่างได้\n- ใช้มุมมองแบบแบ่งหน้าจอหลายชุดแยกกันได้ในกลุ่มแท็บเดียว\n- เลือกภาษาที่ใช้แสดงเมนูและข้อความได้ 20 ภาษา\n- ปรับสี ความกว้าง และมุมของเส้นขอบกลุ่มได้\n- เมื่อคืนค่าพื้นที่ทำงาน แต่ละกลุ่มจะคงการตั้งค่าแถบงานไว้ และระบบจะกู้คืนภาพตัวอย่างที่หายไป\n- เปิดใช้เวอร์ชันก่อนเผยแพร่ในหน้าต่างอัปเดตเพื่อลองใช้ฟีเจอร์ใหม่ก่อนใคร" }
 #else
     let private none = { en=""; zh=""; zhHant="";
                          es="";
@@ -290,13 +290,41 @@ module Strings =
               nl=sprintf "Resterende vensters: %d…" pending; th=sprintf "หน้าต่างที่รออยู่: %d…" pending;
               uk=sprintf "Очікування вікон: %d…" pending }
         let newTabFailed app =
-            { Localization.literal (sprintf "Couldn’t open a new tab · %s" app) with // TODO(l10n)
-                zh=sprintf "新建标签失败 · %s" app
-                zhHant=sprintf "新增分頁失敗 · %s" app }
+            { en=sprintf "Couldn’t open a new tab · %s" app; zh=sprintf "新建标签失败 · %s" app;
+              zhHant=sprintf "新增分頁失敗 · %s" app; ja=sprintf "新しいタブを開けませんでした · %s" app;
+              ar=sprintf "تعذر فتح علامة تبويب جديدة · %s" app; ko=sprintf "새 탭을 열 수 없음 · %s" app;
+              id=sprintf "Tidak dapat membuka tab baru · %s" app;
+              de=sprintf "Neuer Tab konnte nicht geöffnet werden · %s" app;
+              es=sprintf "No se pudo abrir una pestaña nueva · %s" app;
+              fr=sprintf "Impossible d’ouvrir un nouvel onglet · %s" app;
+              it=sprintf "Impossibile aprire una nuova scheda · %s" app;
+              nl=sprintf "Nieuw tabblad openen mislukt · %s" app;
+              pl=sprintf "Nie udało się otworzyć nowej karty · %s" app;
+              pt=sprintf "Não foi possível abrir uma nova aba · %s" app; vi=sprintf "Không thể mở thẻ mới · %s" app;
+              tr=sprintf "Yeni sekme açılamadı · %s" app; ru=sprintf "Не удалось открыть новую вкладку · %s" app;
+              uk=sprintf "Не вдалося відкрити нову вкладку · %s" app; hi=sprintf "नया टैब नहीं खुल सका · %s" app;
+              th=sprintf "เปิดแท็บใหม่ไม่ได้ · %s" app }
         let newTabTimeout seconds =
-            { Localization.literal (sprintf "WindowTabs waited %d seconds but found no new window to add to this group." seconds) with // TODO(l10n)
-                zh=sprintf "等待 %d 秒后，WindowTabs 仍未找到可加入当前分组的新窗口。" seconds
-                zhHant=sprintf "等候 %d 秒後，WindowTabs 仍找不到可加入目前群組的新視窗。" seconds }
+            { en=sprintf "WindowTabs waited %d seconds but found no new window to add to this group." seconds;
+              zh=sprintf "等待 %d 秒后，WindowTabs 仍未找到可加入当前分组的新窗口。" seconds;
+              zhHant=sprintf "等候 %d 秒後，WindowTabs 仍找不到可加入目前群組的新視窗。" seconds;
+              ja=sprintf "%d 秒待ちましたが、このグループに追加できる新しいウィンドウが見つかりませんでした。" seconds;
+              ar=sprintf "انتظر WindowTabs لمدة %d ث دون العثور على نافذة جديدة لإضافتها إلى المجموعة." seconds;
+              ko=sprintf "%d초 동안 기다렸지만 이 그룹에 추가할 새 창을 찾지 못했습니다." seconds;
+              id=sprintf "Setelah %d detik, WindowTabs tidak menemukan jendela baru untuk ditambahkan ke grup ini." seconds;
+              de=sprintf "Nach %d Sekunden hat WindowTabs kein neues Fenster für diese Gruppe gefunden." seconds;
+              es=sprintf "Tras %d segundos, WindowTabs no encontró ninguna ventana nueva para añadir al grupo." seconds;
+              fr=sprintf "Après %d secondes, WindowTabs n’a trouvé aucune nouvelle fenêtre à ajouter au groupe." seconds;
+              it=sprintf "Dopo %d secondi, WindowTabs non ha trovato nuove finestre da aggiungere al gruppo." seconds;
+              nl=sprintf "Na %d seconden heeft WindowTabs geen nieuw venster voor deze groep gevonden." seconds;
+              pl=sprintf "Po %d s WindowTabs nie znalazł nowego okna do dodania do tej grupy." seconds;
+              pt=sprintf "Após %d segundos, o WindowTabs não encontrou uma nova janela para adicionar ao grupo." seconds;
+              vi=sprintf "Sau %d giây, WindowTabs không tìm thấy cửa sổ mới để thêm vào nhóm này." seconds;
+              tr=sprintf "WindowTabs %d saniye bekledi ancak gruba eklenecek yeni bir pencere bulamadı." seconds;
+              ru=sprintf "За %d с WindowTabs не нашёл нового окна для добавления в группу." seconds;
+              uk=sprintf "За %d с WindowTabs не знайшов нового вікна для додавання до групи." seconds;
+              hi=sprintf "%d सेकंड इंतज़ार के बाद भी WindowTabs को इस समूह में जोड़ने के लिए कोई नई विंडो नहीं मिली।" seconds;
+              th=sprintf "WindowTabs รอ %d วินาทีแล้วแต่ไม่พบหน้าต่างใหม่ที่จะเพิ่มลงในกลุ่มนี้" seconds }
         let noWindow seconds =
             { en=sprintf "No matching new window appeared within %d seconds." seconds; zh=sprintf "%d 秒内未找到匹配的新窗口。" seconds;
               zhHant=sprintf "%d 秒內未出現符合條件的新視窗。" seconds; es=sprintf "No apareció ninguna ventana nueva que coincidiera en %d segundos." seconds;
@@ -992,25 +1020,116 @@ module Strings =
                       ja="グループ内"; ar="داخل المجموعة"; ko="그룹 내" }
 
     module TabMenu =
-        // TODO(l10n) Group border commands and size choices.
-        let borderDisabled = Localization.literal "Enable group borders in Appearance" // TODO(l10n)
-        let groupBorder = Localization.literal "Group border"
-        let borderWidth = Localization.literal "Group border width"
-        let borderColor = Localization.literal "Group border color"
-        let borderAuto = Localization.literal "Use group color"
-        let borderOff = Localization.literal "Off"
-        let borderEdit = Localization.literal "Group border…"
-        let borderPalette = Localization.literal "Color"
-        let borderRadius = Localization.literal "Group border corner radius"
-        let borderThickness = Localization.literal "Thickness"
-        let borderRounding = Localization.literal "Corner rounding"
-        let borderReset = Localization.literal "Reset"
-        let borderDone = Localization.literal "Done"
-        let borderPixels n = Localization.literal (sprintf "%d px" n)
-        let borderSquare = Localization.literal "Square"
-        let borderSample = Localization.literal "Preview"
-        let borderPinned = Localization.literal "Unpin to see this border"
-        let borderSingle = Localization.literal "Add a second window to see this border"
+        let borderDisabled =
+            { en="Enable group borders in Appearance"; zh="在“外观”中启用分组边框"; zhHant="在「外觀」中啟用群組框線";
+              ja="「外観」でグループの枠線を有効にしてください"; ar="فعّل حدود المجموعات في إعدادات المظهر"; ko="모양에서 그룹 테두리를 켜세요";
+              id="Aktifkan bingkai grup di Tampilan"; de="Gruppenrahmen unter „Darstellung“ aktivieren";
+              es="Activa los bordes de grupo en Apariencia"; fr="Activez les bordures de groupe dans Apparence";
+              it="Attiva i bordi dei gruppi in Aspetto"; nl="Schakel groepsranden in bij Uiterlijk";
+              pl="Włącz obramowania grup w sekcji Wygląd"; pt="Ative as bordas de grupo em Aparência";
+              vi="Bật viền nhóm trong Giao diện"; tr="Görünüm bölümünde grup kenarlıklarını açın";
+              ru="Включите рамки групп в разделе «Внешний вид»"; uk="Увімкніть рамки груп у розділі «Вигляд»";
+              hi="दिखावट में समूह की बॉर्डर चालू करें"; th="เปิดใช้เส้นขอบกลุ่มในหน้าลักษณะที่ปรากฏ" }
+        let groupBorder =
+            { en="Group border"; zh="分组边框"; zhHant="群組框線"; ja="グループの枠線"; ar="حدود المجموعة"; ko="그룹 테두리";
+              id="Bingkai grup"; de="Gruppenrahmen"; es="Borde del grupo"; fr="Bordure du groupe"; it="Bordo del gruppo";
+              nl="Groepsrand"; pl="Obramowanie grupy"; pt="Borda do grupo"; vi="Viền nhóm"; tr="Grup kenarlığı";
+              ru="Рамка группы"; uk="Рамка групи"; hi="समूह की बॉर्डर"; th="เส้นขอบกลุ่ม" }
+        let borderWidth =
+            { en="Group border width"; zh="分组边框宽度"; zhHant="群組框線寬度"; ja="グループの枠線の幅"; ar="عرض حدود المجموعة";
+              ko="그룹 테두리 너비"; id="Lebar bingkai grup"; de="Breite des Gruppenrahmens"; es="Ancho del borde del grupo";
+              fr="Largeur de la bordure du groupe"; it="Larghezza del bordo del gruppo"; nl="Breedte van groepsrand";
+              pl="Szerokość obramowania grupy"; pt="Largura da borda do grupo"; vi="Độ rộng viền nhóm";
+              tr="Grup kenarlığı genişliği"; ru="Ширина рамки группы"; uk="Ширина рамки групи";
+              hi="समूह की बॉर्डर की चौड़ाई"; th="ความกว้างเส้นขอบกลุ่ม" }
+        let borderColor =
+            { en="Group border color"; zh="分组边框颜色"; zhHant="群組框線色彩"; ja="グループの枠線の色"; ar="لون حدود المجموعة";
+              ko="그룹 테두리 색"; id="Warna bingkai grup"; de="Farbe des Gruppenrahmens"; es="Color del borde del grupo";
+              fr="Couleur de la bordure du groupe"; it="Colore del bordo del gruppo"; nl="Kleur van groepsrand";
+              pl="Kolor obramowania grupy"; pt="Cor da borda do grupo"; vi="Màu viền nhóm"; tr="Grup kenarlığı rengi";
+              ru="Цвет рамки группы"; uk="Колір рамки групи"; hi="समूह की बॉर्डर का रंग"; th="สีเส้นขอบกลุ่ม" }
+        let borderAuto =
+            { en="Use group color"; zh="使用分组颜色"; zhHant="使用群組色彩"; ja="グループの色を使う"; ar="استخدام لون المجموعة";
+              ko="그룹 색 사용"; id="Gunakan warna grup"; de="Gruppenfarbe verwenden"; es="Usar color del grupo";
+              fr="Utiliser la couleur du groupe"; it="Usa colore del gruppo"; nl="Groepskleur gebruiken";
+              pl="Użyj koloru grupy"; pt="Usar cor do grupo"; vi="Dùng màu nhóm"; tr="Grup rengini kullan";
+              ru="Использовать цвет группы"; uk="Використовувати колір групи"; hi="समूह का रंग इस्तेमाल करें";
+              th="ใช้สีกลุ่ม" }
+        let borderOff =
+            { en="Off"; zh="关闭"; zhHant="關閉"; ja="オフ"; ar="إيقاف"; ko="끔"; id="Nonaktif"; de="Aus"; es="Desactivado";
+              fr="Désactivé"; it="Disattivato"; nl="Uit"; pl="Wył."; pt="Desativado"; vi="Tắt"; tr="Kapalı"; ru="Выкл.";
+              uk="Вимк."; hi="बंद"; th="ปิด" }
+        let borderEdit =
+            { en="Group border…"; zh="分组边框…"; zhHant="群組框線…"; ja="グループの枠線…"; ar="حدود المجموعة…"; ko="그룹 테두리…";
+              id="Bingkai grup…"; de="Gruppenrahmen…"; es="Borde del grupo…"; fr="Bordure du groupe…";
+              it="Bordo del gruppo…"; nl="Groepsrand…"; pl="Obramowanie grupy…"; pt="Borda do grupo…"; vi="Viền nhóm…";
+              tr="Grup kenarlığı…"; ru="Рамка группы…"; uk="Рамка групи…"; hi="समूह की बॉर्डर…"; th="เส้นขอบกลุ่ม…" }
+        let borderPalette =
+            { en="Color"; zh="颜色"; zhHant="色彩"; ja="色"; ar="اللون"; ko="색"; id="Warna"; de="Farbe"; es="Color";
+              fr="Couleur"; it="Colore"; nl="Kleur"; pl="Kolor"; pt="Cor"; vi="Màu"; tr="Renk"; ru="Цвет"; uk="Колір";
+              hi="रंग"; th="สี" }
+        let borderRadius =
+            { en="Group border corner radius"; zh="分组边框圆角半径"; zhHant="群組框線圓角半徑"; ja="グループの枠線の角の半径";
+              ar="نصف قطر زوايا حدود المجموعة"; ko="그룹 테두리 모서리 반경"; id="Radius sudut bingkai grup";
+              de="Eckenradius des Gruppenrahmens"; es="Radio de las esquinas del borde del grupo";
+              fr="Rayon des angles de la bordure du groupe"; it="Raggio degli angoli del bordo del gruppo";
+              nl="Hoekstraal van groepsrand"; pl="Promień narożników obramowania grupy";
+              pt="Raio dos cantos da borda do grupo"; vi="Bán kính góc viền nhóm"; tr="Grup kenarlığı köşe yarıçapı";
+              ru="Радиус углов рамки группы"; uk="Радіус кутів рамки групи"; hi="समूह की बॉर्डर के कोनों की त्रिज्या";
+              th="รัศมีมุมเส้นขอบกลุ่ม" }
+        let borderThickness =
+            { en="Thickness"; zh="粗细"; zhHant="粗細"; ja="太さ"; ar="السماكة"; ko="두께"; id="Ketebalan"; de="Stärke";
+              es="Grosor"; fr="Épaisseur"; it="Spessore"; nl="Dikte"; pl="Grubość"; pt="Espessura"; vi="Độ dày";
+              tr="Kalınlık"; ru="Толщина"; uk="Товщина"; hi="मोटाई"; th="ความหนา" }
+        let borderRounding =
+            { en="Corner rounding"; zh="圆角"; zhHant="圓角"; ja="角の丸み"; ar="استدارة الزوايا"; ko="모서리 둥글기";
+              id="Lengkungan sudut"; de="Eckenrundung"; es="Redondeo"; fr="Arrondi des angles"; it="Arrotondamento";
+              nl="Afronding"; pl="Zaokrąglenie"; pt="Arredondamento"; vi="Độ bo góc"; tr="Köşe yuvarlama";
+              ru="Скругление углов"; uk="Заокруглення кутів"; hi="कोनों की गोलाई"; th="ความโค้งของมุม" }
+        let borderReset =
+            { en="Reset"; zh="重置"; zhHant="重設"; ja="リセット"; ar="إعادة ضبط"; ko="초기화"; id="Atur ulang"; de="Zurücksetzen";
+              es="Restablecer"; fr="Réinitialiser"; it="Ripristina"; nl="Herstellen"; pl="Resetuj"; pt="Redefinir";
+              vi="Đặt lại"; tr="Sıfırla"; ru="Сбросить"; uk="Скинути"; hi="रीसेट करें"; th="รีเซ็ต" }
+        let borderDone =
+            { en="Done"; zh="完成"; zhHant="完成"; ja="完了"; ar="تم"; ko="완료"; id="Selesai"; de="Fertig"; es="Listo";
+              fr="Terminé"; it="Fine"; nl="Klaar"; pl="Gotowe"; pt="Concluído"; vi="Xong"; tr="Bitti"; ru="Готово";
+              uk="Готово"; hi="हो गया"; th="เสร็จสิ้น" }
+        let borderPixels n =
+            { en=sprintf "%d px" n; zh=sprintf "%d px" n; zhHant=sprintf "%d px" n; ja=sprintf "%d px" n;
+              ar=sprintf "%d px" n; ko=sprintf "%d px" n; id=sprintf "%d px" n; de=sprintf "%d px" n;
+              es=sprintf "%d px" n; fr=sprintf "%d px" n; it=sprintf "%d px" n; nl=sprintf "%d px" n;
+              pl=sprintf "%d px" n; pt=sprintf "%d px" n; vi=sprintf "%d px" n; tr=sprintf "%d px" n;
+              ru=sprintf "%d px" n; uk=sprintf "%d px" n; hi=sprintf "%d px" n; th=sprintf "%d px" n }
+        let borderSquare =
+            { en="Square"; zh="直角"; zhHant="直角"; ja="直角"; ar="قائمة"; ko="직각"; id="Siku-siku"; de="Eckig"; es="Rectas";
+              fr="Angles droits"; it="Retti"; nl="Recht"; pl="Proste"; pt="Retos"; vi="Vuông"; tr="Dik"; ru="Прямые";
+              uk="Прямі"; hi="चौकोर"; th="มุมฉาก" }
+        let borderSample =
+            { en="Preview"; zh="预览"; zhHant="預覽"; ja="プレビュー"; ar="معاينة"; ko="미리 보기"; id="Pratinjau"; de="Vorschau";
+              es="Vista previa"; fr="Aperçu"; it="Anteprima"; nl="Voorbeeld"; pl="Podgląd"; pt="Prévia"; vi="Xem trước";
+              tr="Önizleme"; ru="Предпросмотр"; uk="Попередній перегляд"; hi="पूर्वावलोकन"; th="ตัวอย่าง" }
+        let borderPinned =
+            { en="Unpin to see this border"; zh="取消置顶后可看到此边框"; zhHant="取消置頂後即可看到此框線"; ja="固定を解除すると枠線が表示されます";
+              ar="ألغِ تثبيت المجموعة لرؤية الحدود"; ko="고정을 해제하면 이 테두리가 표시됩니다";
+              id="Lepas sematan untuk melihat bingkai"; de="Anheftung lösen, um den Rahmen zu sehen";
+              es="Desancla el grupo para ver el borde"; fr="Détachez le groupe pour voir la bordure";
+              it="Rimuovi il fissaggio per vedere il bordo"; nl="Maak de groep los om de rand te zien";
+              pl="Odepnij grupę, aby zobaczyć obramowanie"; pt="Desafixe o grupo para ver a borda";
+              vi="Bỏ ghim để xem viền"; tr="Kenarlığı görmek için sabitlemeyi kaldırın";
+              ru="Открепите группу, чтобы увидеть рамку"; uk="Відкріпіть групу, щоб побачити рамку";
+              hi="बॉर्डर देखने के लिए समूह अनपिन करें"; th="เลิกปักหมุดเพื่อดูเส้นขอบ" }
+        let borderSingle =
+            { en="Add a second window to see this border"; zh="添加第二个窗口后可看到此边框"; zhHant="新增第二個視窗後即可看到此框線";
+              ja="ウィンドウをもう一つ追加すると枠線が表示されます"; ar="أضف نافذة ثانية لرؤية الحدود"; ko="창을 하나 더 추가하면 이 테두리가 표시됩니다";
+              id="Tambahkan jendela kedua untuk melihat bingkai";
+              de="Ein zweites Fenster hinzufügen, um den Rahmen zu sehen"; es="Añade otra ventana para ver el borde";
+              fr="Ajoutez une deuxième fenêtre pour voir la bordure";
+              it="Aggiungi una seconda finestra per vedere il bordo";
+              nl="Voeg een tweede venster toe om de rand te zien"; pl="Dodaj drugie okno, aby zobaczyć obramowanie";
+              pt="Adicione outra janela para ver a borda"; vi="Thêm cửa sổ thứ hai để xem viền";
+              tr="Kenarlığı görmek için ikinci bir pencere ekleyin"; ru="Добавьте второе окно, чтобы увидеть рамку";
+              uk="Додайте друге вікно, щоб побачити рамку"; hi="बॉर्डर देखने के लिए दूसरी विंडो जोड़ें";
+              th="เพิ่มหน้าต่างที่สองเพื่อดูเส้นขอบ" }
         let taskbarIcon = { en="Taskbar icon"; zh="任务栏图标"; zhHant="工作列圖示";
                             es="Icono de la barra de tareas";
                             fr="Icône de la barre des tâches";
@@ -4018,11 +4137,41 @@ module Strings =
                                         th="ลาก วาง หน้าต่าง รวม";
                                         uk="перетягнути відпустити вікно об’єднати";
                                         ja="ドラッグ ドロップ ウィンドウ 結合"; ar="سحب إفلات نافذة دمج"; ko="끌기 놓기 창 합치기" } }
-        // TODO(l10n)
         let showGroupBorders = {
-            caption=Localization.literal "Show group borders"
-            description=Localization.literal "Outline groups of two or more windows. Right-click a tab to change the border."
-            keywords=Localization.literal "outline frame thickness rounding" }
+            caption={ en="Show group borders"; zh="显示分组边框"; zhHant="顯示群組框線"; ja="グループの枠線を表示"; ar="إظهار حدود المجموعات";
+                      ko="그룹 테두리 표시"; id="Tampilkan bingkai grup"; de="Gruppenrahmen anzeigen";
+                      es="Mostrar bordes de grupo"; fr="Afficher les bordures de groupe"; it="Mostra bordi dei gruppi";
+                      nl="Groepsranden tonen"; pl="Pokaż obramowania grup"; pt="Mostrar bordas de grupo";
+                      vi="Hiện viền nhóm"; tr="Grup kenarlıklarını göster"; ru="Показывать рамки групп";
+                      uk="Показувати рамки груп"; hi="समूह की बॉर्डर दिखाएँ"; th="แสดงเส้นขอบกลุ่ม" }
+            description={ en="Outline groups of two or more windows. Right-click a tab to change the border.";
+                          zh="为含两个或更多窗口的分组显示边框。右键单击标签可更改边框。"; zhHant="為至少有兩個視窗的群組顯示框線。在分頁上按右鍵可變更框線。";
+                          ja="ウィンドウが 2 つ以上のグループに枠線を表示します。タブを右クリックすると変更できます。";
+                          ar="يحيط المجموعات التي تضم نافذتين أو أكثر بإطار. انقر بزر الماوس الأيمن على علامة تبويب لتغييره.";
+                          ko="창이 두 개 이상인 그룹에 테두리를 표시합니다. 탭을 마우스 오른쪽 단추로 클릭하여 변경하세요.";
+                          id="Beri bingkai pada grup dengan dua jendela atau lebih. Klik kanan tab untuk mengubah bingkai.";
+                          de="Umrahmt Gruppen ab zwei Fenstern. Rechtsklick auf einen Tab zum Ändern des Rahmens.";
+                          es="Muestra un borde en grupos de dos o más ventanas. Haz clic derecho en una pestaña para cambiarlo.";
+                          fr="Encadre les groupes d’au moins deux fenêtres. Faites un clic droit sur un onglet pour modifier la bordure.";
+                          it="Contorna i gruppi con almeno due finestre. Fai clic destro su una scheda per modificare il bordo.";
+                          nl="Toon een rand rond groepen met minstens twee vensters. Rechtsklik op een tabblad om de rand te wijzigen.";
+                          pl="Otacza ramką grupy z co najmniej dwoma oknami. Kliknij kartę prawym przyciskiem myszy, aby zmienić ramkę.";
+                          pt="Contorna grupos de duas ou mais janelas. Clique com o botão direito em uma aba para alterar a borda.";
+                          vi="Hiện viền cho nhóm có ít nhất hai cửa sổ. Nhấp chuột phải vào thẻ để đổi viền.";
+                          tr="İki veya daha fazla pencereli grupları çerçeveler. Kenarlığı değiştirmek için bir sekmeye sağ tıklayın.";
+                          ru="Выделяет рамкой группы из двух и более окон. Щёлкните вкладку правой кнопкой мыши, чтобы изменить рамку.";
+                          uk="Виділяє рамкою групи з двох або більше вікон. Клацніть вкладку правою кнопкою миші, щоб змінити рамку.";
+                          hi="दो या अधिक विंडो वाले समूहों की बॉर्डर दिखाएँ। इसे बदलने के लिए टैब पर राइट-क्लिक करें।";
+                          th="แสดงเส้นขอบรอบกลุ่มที่มีอย่างน้อยสองหน้าต่าง คลิกขวาที่แท็บเพื่อเปลี่ยนเส้นขอบ" }
+            keywords={ en="outline frame thickness rounding"; zh="分组边框 粗细 圆角"; zhHant="群組框線 粗細 圓角"; ja="グループの枠線 太さ 角の丸み";
+                       ar="حدود المجموعة السماكة استدارة الزوايا"; ko="그룹 테두리 두께 모서리 둥글기";
+                       id="Bingkai grup Ketebalan Lengkungan sudut"; de="Gruppenrahmen Stärke Eckenrundung";
+                       es="Borde del grupo Grosor Redondeo"; fr="Bordure du groupe Épaisseur Arrondi des angles";
+                       it="Bordo del gruppo Spessore Arrotondamento"; nl="Groepsrand Dikte Afronding";
+                       pl="Obramowanie grupy Grubość Zaokrąglenie"; pt="Borda do grupo Espessura Arredondamento";
+                       vi="Viền nhóm Độ dày Độ bo góc"; tr="Grup kenarlığı Kalınlık Köşe yuvarlama";
+                       ru="Рамка группы Толщина Скругление углов"; uk="Рамка групи Товщина Заокруглення кутів";
+                       hi="समूह की बॉर्डर मोटाई कोनों की गोलाई"; th="เส้นขอบกลุ่ม ความหนา ความโค้งของมุม" } }
         let iconsOnly = { caption=TabMenu.showIconsOnly
                           description={ en="Tabs show their icons without titles."; zh="标签只显示图标，不显示标题。"; zhHant="分頁只顯示圖示，不顯示標題。";
                                         es="Las pestañas muestran sus iconos sin títulos.";
@@ -8474,16 +8623,93 @@ module Strings =
 
     /// Commands run by name, from the palette or the command line, that no setting names already.
     module Commands =
-        // TODO(l10n)
         let borderWidth = { caption=TabMenu.borderWidth
-                            description=Localization.literal "Outline this group when it has at least two windows. Pinning keeps its own outline."
-                            keywords=Localization.literal "frame thickness outline" }
+                            description={ en="Outline this group when it has at least two windows. Pinning keeps its own outline.";
+                                          zh="分组有至少两个窗口时显示边框。置顶时使用置顶边框。"; zhHant="群組有至少兩個視窗時顯示框線。置頂時使用置頂框線。";
+                                          ja="ウィンドウが 2 つ以上あるときに枠線を表示します。固定時は専用の枠線を使います。";
+                                          ar="يظهر الإطار عند وجود نافذتين على الأقل. تحتفظ المجموعات المثبتة بإطارها الخاص.";
+                                          ko="창이 두 개 이상이면 테두리를 표시합니다. 고정된 그룹은 별도 테두리를 사용합니다.";
+                                          id="Tampilkan bingkai jika ada minimal dua jendela. Grup yang disematkan memiliki bingkai sendiri.";
+                                          de="Umrahmt diese Gruppe ab zwei Fenstern. Angeheftete Gruppen behalten ihren eigenen Rahmen.";
+                                          es="Muestra un borde si hay al menos dos ventanas. Los grupos anclados tienen su propio borde.";
+                                          fr="Encadre ce groupe dès qu’il contient deux fenêtres. Les groupes épinglés gardent leur propre bordure.";
+                                          it="Contorna il gruppo se ha almeno due finestre. I gruppi fissati mantengono il proprio contorno.";
+                                          nl="Toon een rand vanaf twee vensters. Vastgemaakte groepen houden hun eigen rand.";
+                                          pl="Pokazuje ramkę od dwóch okien. Przypięte grupy mają własną ramkę.";
+                                          pt="Contorna o grupo se houver pelo menos duas janelas. Grupos fixados mantêm o próprio contorno.";
+                                          vi="Hiện viền khi có ít nhất hai cửa sổ. Nhóm được ghim có viền riêng.";
+                                          tr="En az iki pencere varsa grubu çerçeveler. Sabitlenen gruplar kendi çerçevesini korur.";
+                                          ru="Показывает рамку, если в группе хотя бы два окна. У закреплённых групп своя рамка.";
+                                          uk="Показує рамку, якщо в групі є хоча б два вікна. Закріплені групи мають власну рамку.";
+                                          hi="कम से कम दो विंडो होने पर बॉर्डर दिखाएँ। पिन किए गए समूह की अपनी बॉर्डर रहती है।";
+                                          th="แสดงเส้นขอบเมื่อมีอย่างน้อยสองหน้าต่าง กลุ่มที่ปักหมุดจะมีเส้นขอบของตัวเอง" }
+                            keywords={ en="frame thickness outline"; zh="分组边框 粗细"; zhHant="群組框線 粗細"; ja="グループの枠線 太さ";
+                                       ar="حدود المجموعة السماكة"; ko="그룹 테두리 두께"; id="Bingkai grup Ketebalan";
+                                       de="Gruppenrahmen Stärke"; es="Borde del grupo Grosor";
+                                       fr="Bordure du groupe Épaisseur"; it="Bordo del gruppo Spessore";
+                                       nl="Groepsrand Dikte"; pl="Obramowanie grupy Grubość";
+                                       pt="Borda do grupo Espessura"; vi="Viền nhóm Độ dày";
+                                       tr="Grup kenarlığı Kalınlık"; ru="Рамка группы Толщина"; uk="Рамка групи Товщина";
+                                       hi="समूह की बॉर्डर मोटाई"; th="เส้นขอบกลุ่ม ความหนา" } }
         let borderRadius = { caption=TabMenu.borderRadius
-                             description=Localization.literal "Round the corners of this group’s border or choose square corners."
-                             keywords=Localization.literal "curve frame outline shape rounding" }
+                             description={ en="Round the corners of this group’s border or choose square corners.";
+                                           zh="将分组边框设为圆角或直角。"; zhHant="將群組框線設為圓角或直角。"; ja="グループの枠線の角を丸くするか直角にします。";
+                                           ar="اجعل زوايا الإطار مستديرة أو قائمة.";
+                                           ko="그룹 테두리 모서리를 둥글게 하거나 직각으로 설정합니다.";
+                                           id="Pilih sudut bingkai membulat atau siku-siku.";
+                                           de="Runde oder rechtwinklige Ecken für den Rahmen wählen.";
+                                           es="Redondea las esquinas del borde o déjalas rectas.";
+                                           fr="Arrondissez les angles de la bordure ou gardez des angles droits.";
+                                           it="Arrotonda gli angoli del bordo o lasciali retti.";
+                                           nl="Kies afgeronde of rechte hoeken voor de groepsrand.";
+                                           pl="Wybierz zaokrąglone lub proste narożniki ramki.";
+                                           pt="Arredonde os cantos da borda ou deixe-os retos.";
+                                           vi="Bo tròn hoặc giữ vuông các góc của viền nhóm.";
+                                           tr="Kenarlık köşelerini yuvarlayın veya dik bırakın.";
+                                           ru="Скруглите углы рамки или оставьте их прямыми.";
+                                           uk="Заокругліть кути рамки або залиште їх прямими.";
+                                           hi="बॉर्डर के कोने गोल या चौकोर रखें।";
+                                           th="เลือกมุมโค้งหรือมุมฉากให้เส้นขอบกลุ่ม" }
+                             keywords={ en="curve frame outline shape rounding"; zh="分组边框 圆角 直角"; zhHant="群組框線 圓角 直角";
+                                        ja="グループの枠線 角の丸み 直角"; ar="حدود المجموعة استدارة الزوايا قائمة";
+                                        ko="그룹 테두리 모서리 둥글기 직각"; id="Bingkai grup Lengkungan sudut Siku-siku";
+                                        de="Gruppenrahmen Eckenrundung Eckig"; es="Borde del grupo Redondeo Rectas";
+                                        fr="Bordure du groupe Arrondi des angles Angles droits";
+                                        it="Bordo del gruppo Arrotondamento Retti"; nl="Groepsrand Afronding Recht";
+                                        pl="Obramowanie grupy Zaokrąglenie Proste";
+                                        pt="Borda do grupo Arredondamento Retos"; vi="Viền nhóm Độ bo góc Vuông";
+                                        tr="Grup kenarlığı Köşe yuvarlama Dik";
+                                        ru="Рамка группы Скругление углов Прямые";
+                                        uk="Рамка групи Заокруглення кутів Прямі";
+                                        hi="समूह की बॉर्डर कोनों की गोलाई चौकोर";
+                                        th="เส้นขอบกลุ่ม ความโค้งของมุม มุมฉาก" } }
         let borderColor = { caption=TabMenu.borderColor
-                            description=Localization.literal "Choose a border color for this group or follow its saved tab color."
-                            keywords=Localization.literal "frame outline accent" }
+                            description={ en="Choose a border color for this group or follow its saved tab color.";
+                                          zh="选择分组边框颜色，或跟随已保存的标签颜色。"; zhHant="選擇群組框線色彩，或沿用已儲存的分頁色彩。";
+                                          ja="枠線の色を選ぶか、保存済みのタブの色を使います。";
+                                          ar="اختر لون الإطار أو استخدم لون علامة التبويب المحفوظ.";
+                                          ko="테두리 색을 선택하거나 저장된 탭 색을 사용합니다.";
+                                          id="Pilih warna bingkai atau gunakan warna tab yang disimpan.";
+                                          de="Eine Rahmenfarbe wählen oder die gespeicherte Tabfarbe verwenden.";
+                                          es="Elige un color para el borde o usa el color guardado de la pestaña.";
+                                          fr="Choisissez une couleur de bordure ou utilisez la couleur enregistrée de l’onglet.";
+                                          it="Scegli il colore del bordo o usa il colore salvato della scheda.";
+                                          nl="Kies een randkleur of gebruik de opgeslagen tabbladkleur.";
+                                          pl="Wybierz kolor ramki lub użyj zapisanego koloru karty.";
+                                          pt="Escolha uma cor para a borda ou use a cor salva da aba.";
+                                          vi="Chọn màu viền hoặc dùng màu thẻ đã lưu.";
+                                          tr="Kenarlık rengini seçin veya kayıtlı sekme rengini kullanın.";
+                                          ru="Выберите цвет рамки или используйте сохранённый цвет вкладки.";
+                                          uk="Виберіть колір рамки або використайте збережений колір вкладки.";
+                                          hi="बॉर्डर का रंग चुनें या टैब का सहेजा हुआ रंग इस्तेमाल करें।";
+                                          th="เลือกสีเส้นขอบหรือใช้สีแท็บที่บันทึกไว้" }
+                            keywords={ en="frame outline accent"; zh="分组边框 颜色"; zhHant="群組框線 色彩"; ja="グループの枠線 色";
+                                       ar="حدود المجموعة اللون"; ko="그룹 테두리 색"; id="Bingkai grup Warna";
+                                       de="Gruppenrahmen Farbe"; es="Borde del grupo Color";
+                                       fr="Bordure du groupe Couleur"; it="Bordo del gruppo Colore";
+                                       nl="Groepsrand Kleur"; pl="Obramowanie grupy Kolor"; pt="Borda do grupo Cor";
+                                       vi="Viền nhóm Màu"; tr="Grup kenarlığı Renk"; ru="Рамка группы Цвет";
+                                       uk="Рамка групи Колір"; hi="समूह की बॉर्डर रंग"; th="เส้นขอบกลุ่ม สี" } }
         let switchGroupWindows =
             { caption={ en="Switch windows in this group"; zh="切换组内窗口"; zhHant="切換群組內視窗"; es="Cambiar de ventana en este grupo";
                         fr="Changer de fenêtre dans ce groupe"; de="Zwischen Fenstern dieser Gruppe wechseln";
@@ -14895,19 +15121,54 @@ module Strings =
                                     th="ยังไม่มีโปรแกรมหรือคำสั่งที่กำหนดเอง"; uk="Власні програми й команди ще не додано." }
 
     module AppRules =
-        // TODO(l10n)
         let differentPermissions =
-            { Localization.literal "Different permissions" with zh="权限不同"; zhHant="權限不同" }
-        // TODO(l10n)
+            { en="Different permissions"; zh="权限不同"; zhHant="權限不同"; ja="権限が異なります"; ar="أذونات مختلفة"; ko="권한이 다름";
+              id="Izin berbeda"; de="Andere Berechtigungen"; es="Permisos distintos"; fr="Droits différents";
+              it="Autorizzazioni diverse"; nl="Andere machtigingen"; pl="Inne uprawnienia"; pt="Permissões diferentes";
+              vi="Khác quyền"; tr="Farklı izinler"; ru="Разные права"; uk="Різні дозволи"; hi="अलग अनुमतियाँ";
+              th="สิทธิ์ต่างกัน" }
         let permissionGuide =
-            { Localization.literal "You can still group apps marked “Different permissions”. To combine taskbar icons, run WindowTabs and all apps in the group at the same permission level. Use standard permissions when possible." with
-                zh="标有“权限不同”的应用仍可在下方添加到分组。若要合并任务栏图标，请让 WindowTabs 和组内所有应用以相同权限运行，建议优先使用普通权限。"
-                zhHant="標有「權限不同」的應用程式仍可在下方加入群組。若要合併工作列圖示，請讓 WindowTabs 和群組內所有應用程式以相同權限執行，建議優先使用一般權限。" }
-        // TODO(l10n)
+            { en="You can still group apps marked “Different permissions”. To combine taskbar icons, run WindowTabs and all apps in the group at the same permission level. Use standard permissions when possible.";
+              zh="标有“权限不同”的应用仍可在下方添加到分组。若要合并任务栏图标，请让 WindowTabs 和组内所有应用以相同权限运行。建议优先使用普通权限。";
+              zhHant="標有「權限不同」的應用程式仍可在下方加入群組。若要合併工作列圖示，請讓 WindowTabs 和群組內所有應用程式以相同權限執行。建議優先使用一般權限。";
+              ja="「権限が異なります」と表示されたアプリもグループ化できます。タスクバーのアイコンをまとめるには、WindowTabs とグループ内の全アプリを同じ権限で実行してください。可能な限り標準権限を使用してください。";
+              ar="يمكنك تجميع التطبيقات المميزة بعبارة «أذونات مختلفة». لدمج أيقونات شريط المهام، شغّل WindowTabs وجميع تطبيقات المجموعة بالأذونات نفسها. استخدم الأذونات العادية إن أمكن.";
+              ko="‘권한이 다름’으로 표시된 앱도 그룹화할 수 있습니다. 작업 표시줄 아이콘을 합치려면 WindowTabs와 그룹의 모든 앱을 같은 권한으로 실행하세요. 가능하면 일반 권한을 사용하세요.";
+              id="Aplikasi bertanda “Izin berbeda” tetap dapat dikelompokkan. Untuk menggabungkan ikon bilah tugas, jalankan WindowTabs dan semua aplikasi dalam grup dengan izin yang sama. Jika memungkinkan, gunakan izin standar.";
+              de="Apps mit dem Hinweis „Andere Berechtigungen“ lassen sich weiterhin gruppieren. Zum Kombinieren der Taskleistensymbole müssen WindowTabs und alle Apps der Gruppe mit denselben Rechten laufen. Verwenden Sie möglichst Standardrechte.";
+              es="Puedes agrupar las aplicaciones marcadas con «Permisos distintos». Para combinar iconos en la barra de tareas, ejecuta WindowTabs y todas las aplicaciones del grupo con los mismos permisos. Usa permisos estándar siempre que sea posible.";
+              fr="Vous pouvez regrouper les applications marquées « Droits différents ». Pour combiner les icônes de la barre des tâches, lancez WindowTabs et les applications du groupe avec les mêmes droits. Privilégiez les droits standard.";
+              it="Puoi raggruppare le app contrassegnate con “Autorizzazioni diverse”. Per combinare le icone della barra delle applicazioni, esegui WindowTabs e le app del gruppo con le stesse autorizzazioni. Usa autorizzazioni standard quando possibile.";
+              nl="Apps met de melding ‘Andere machtigingen’ kunnen nog steeds worden gegroepeerd. Voer WindowTabs en alle apps in de groep met dezelfde rechten uit om taakbalkpictogrammen te combineren. Gebruik zo mogelijk standaardrechten.";
+              pl="Aplikacje oznaczone jako „Inne uprawnienia” nadal można grupować. Aby połączyć ikony na pasku zadań, uruchom WindowTabs i wszystkie aplikacje grupy z tymi samymi uprawnieniami. Jeśli to możliwe, używaj standardowych uprawnień.";
+              pt="Você pode agrupar apps marcados com “Permissões diferentes”. Para combinar ícones na barra de tarefas, execute o WindowTabs e todos os apps do grupo com as mesmas permissões. Prefira permissões padrão.";
+              vi="Bạn vẫn có thể nhóm các ứng dụng có nhãn “Khác quyền”. Để gộp biểu tượng trên thanh tác vụ, hãy chạy WindowTabs và mọi ứng dụng trong nhóm với cùng mức quyền. Ưu tiên quyền thông thường nếu có thể.";
+              tr="“Farklı izinler” işaretli uygulamaları da gruplandırabilirsiniz. Görev çubuğu simgelerini birleştirmek için WindowTabs ve gruptaki tüm uygulamaları aynı izinlerle çalıştırın. Mümkünse standart izinleri kullanın.";
+              ru="Приложения с пометкой «Разные права» можно объединять в группы. Чтобы объединить значки на панели задач, запустите WindowTabs и все приложения группы с одинаковыми правами. По возможности используйте обычные права.";
+              uk="Програми з позначкою «Різні дозволи» можна групувати. Щоб об’єднати піктограми на панелі завдань, запустіть WindowTabs і всі програми групи з однаковими дозволами. За можливості використовуйте звичайні права.";
+              hi="“अलग अनुमतियाँ” वाले ऐप भी समूह में जोड़े जा सकते हैं। टास्कबार आइकन मिलाने के लिए WindowTabs और समूह के सभी ऐप एक ही स्तर की अनुमतियों से चलाएँ। जहाँ संभव हो, सामान्य अनुमतियाँ इस्तेमाल करें।";
+              th="คุณยังจัดกลุ่มแอปที่ระบุว่า “สิทธิ์ต่างกัน” ได้ หากต้องการรวมไอคอนบนแถบงาน ให้เรียกใช้ WindowTabs และทุกแอปในกลุ่มด้วยสิทธิ์ระดับเดียวกัน ใช้สิทธิ์มาตรฐานหากทำได้" }
         let permissionHint =
-            { Localization.literal "Different permissions. You can group tabs, but switching windows may be limited. To combine taskbar icons, run WindowTabs and all grouped apps at the same permission level." with
-                zh="权限不同，仍可分组，但切换窗口可能受限。若要合并任务栏图标，请让 WindowTabs 和组内所有应用以相同权限运行。"
-                zhHant="權限不同，仍可分組，但切換視窗可能受限。若要合併工作列圖示，請讓 WindowTabs 和群組內所有應用程式以相同權限執行。" }
+            { en="Different permissions. You can group tabs, but switching windows may be limited. To combine taskbar icons, run WindowTabs and all apps in the group at the same permission level.";
+              zh="权限不同，仍可分组，但切换窗口可能受限。若要合并任务栏图标，请让 WindowTabs 和组内所有应用以相同权限运行。";
+              zhHant="權限不同，仍可分組，但切換視窗可能受限。若要合併工作列圖示，請讓 WindowTabs 和群組內所有應用程式以相同權限執行。";
+              ja="権限が異なります。グループ化できますが、ウィンドウの切り替えに制限が生じる場合があります。タスクバーのアイコンをまとめるには、WindowTabs とグループ内の全アプリを同じ権限で実行してください。";
+              ar="الأذونات مختلفة. يمكنك تجميع علامات التبويب، لكن قد يكون التبديل بين النوافذ محدودًا. لدمج أيقونات شريط المهام، شغّل WindowTabs وجميع تطبيقات المجموعة بالأذونات نفسها.";
+              ko="권한이 다릅니다. 그룹화할 수 있지만 창 전환이 제한될 수 있습니다. 작업 표시줄 아이콘을 합치려면 WindowTabs와 그룹의 모든 앱을 같은 권한으로 실행하세요.";
+              id="Izin berbeda. Tab dapat dikelompokkan, tetapi perpindahan jendela mungkin terbatas. Untuk menggabungkan ikon bilah tugas, jalankan WindowTabs dan semua aplikasi dalam grup dengan izin yang sama.";
+              de="Andere Berechtigungen. Gruppieren ist möglich, der Fensterwechsel kann eingeschränkt sein. Zum Kombinieren der Taskleistensymbole müssen WindowTabs und alle Apps der Gruppe mit denselben Rechten laufen.";
+              es="Permisos distintos. Puedes agrupar pestañas, pero el cambio de ventana podría estar limitado. Para combinar iconos en la barra de tareas, ejecuta WindowTabs y todas las aplicaciones del grupo con los mismos permisos.";
+              fr="Droits différents. Le regroupement reste possible, mais le changement de fenêtre peut être limité. Pour combiner les icônes de la barre des tâches, lancez WindowTabs et les applications du groupe avec les mêmes droits.";
+              it="Autorizzazioni diverse. Puoi raggruppare le schede, ma il passaggio tra finestre potrebbe essere limitato. Per combinare le icone della barra delle applicazioni, esegui WindowTabs e le app del gruppo con le stesse autorizzazioni.";
+              nl="Andere machtigingen. Groeperen kan, maar wisselen tussen vensters kan beperkt zijn. Voer WindowTabs en alle apps in de groep met dezelfde rechten uit om taakbalkpictogrammen te combineren.";
+              pl="Inne uprawnienia. Karty można grupować, ale przełączanie okien może być ograniczone. Aby połączyć ikony na pasku zadań, uruchom WindowTabs i wszystkie aplikacje grupy z tymi samymi uprawnieniami.";
+              pt="Permissões diferentes. É possível agrupar abas, mas a troca de janelas pode ser limitada. Para combinar ícones na barra de tarefas, execute o WindowTabs e todos os apps do grupo com as mesmas permissões.";
+              vi="Khác quyền. Bạn có thể nhóm thẻ nhưng việc chuyển cửa sổ có thể bị hạn chế. Để gộp biểu tượng trên thanh tác vụ, hãy chạy WindowTabs và mọi ứng dụng trong nhóm với cùng mức quyền.";
+              tr="İzinler farklı. Sekmeler gruplanabilir ancak pencere geçişleri sınırlı olabilir. Görev çubuğu simgelerini birleştirmek için WindowTabs ve gruptaki tüm uygulamaları aynı izinlerle çalıştırın.";
+              ru="Разные права. Вкладки можно группировать, но переключение окон может быть ограничено. Чтобы объединить значки на панели задач, запустите WindowTabs и все приложения группы с одинаковыми правами.";
+              uk="Різні дозволи. Вкладки можна групувати, але перемикання вікон може бути обмежено. Щоб об’єднати піктограми на панелі завдань, запустіть WindowTabs і всі програми групи з однаковими дозволами.";
+              hi="अनुमतियाँ अलग हैं। टैब समूह में जोड़ सकते हैं, लेकिन विंडो बदलने पर पाबंदी हो सकती है। टास्कबार आइकन मिलाने के लिए WindowTabs और समूह के सभी ऐप एक ही स्तर की अनुमतियों से चलाएँ।";
+              th="สิทธิ์ต่างกัน จัดกลุ่มแท็บได้แต่การสลับหน้าต่างอาจมีข้อจำกัด หากต้องการรวมไอคอนบนแถบงาน ให้เรียกใช้ WindowTabs และทุกแอปในกลุ่มด้วยสิทธิ์ระดับเดียวกัน" }
         let addApplication ={ en="Add application"; zh="添加应用"; zhHant="新增應用程式";
                               es="Añadir aplicación";
                               fr="Ajouter une application";

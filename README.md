@@ -5,6 +5,9 @@ between them with a click or a shortcut.
 
 Website: [windowtabs.app](https://windowtabs.app/)
 
+**Beta preview · v2026.12.17-beta.1** — Try group templates, bottom tabs, multiple split views,
+custom group borders and taskbar recovery. See the [preview notes](CHANGELOG.md#v20261217-beta1--2026-12-17-preview).
+
 [![Downloads](https://img.shields.io/github/downloads/leafoftree/windowtabs/total)](https://github.com/leafOfTree/WindowTabs/releases)
 [![Build](https://github.com/leafOfTree/WindowTabs/actions/workflows/build.yml/badge.svg)](https://github.com/leafOfTree/WindowTabs/actions/workflows/build.yml)
 
