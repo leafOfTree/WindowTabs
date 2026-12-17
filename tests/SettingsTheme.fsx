@@ -2110,6 +2110,12 @@ let main() =
                     check (localized.Text=tr Strings.TabMenu.globalBorder && (tr (Strings.TabMenu.borderPercent 37)).Contains("37"))
                           ("Missing localized border text for "+code)
                     let help = localized.Controls.["border-corner-help"] :?> SettingsHelpButton
+                    let corners =
+                        localized.Controls |> Seq.cast<Control>
+                        |> Seq.find(fun c -> c :? Label && c.Text=tr Strings.TabMenu.borderMatch)
+                    check (corners.Right<=help.Left && (corners.GetPreferredSize(Size.Empty).Width>Dpi.scale 280 ||
+                           corners.Width>=corners.GetPreferredSize(Size.Empty).Width))
+                          (code+" corner label wraps unnecessarily or overlaps its help icon")
                     check (help.Visible && help.Right<localized.MatchWindow.Left && help.AccessibleDescription=tr Strings.TabMenu.borderCornerHint)
                           (code+" missing or misplaced corner help")
                     for c in localized.Controls |> Seq.cast<Control> do

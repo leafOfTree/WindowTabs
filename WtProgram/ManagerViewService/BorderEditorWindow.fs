@@ -262,7 +262,9 @@ type BorderEditorWindow(initial:GroupBorderStyle,ink:TabColorChoice option -> Co
         let opacityRow = row opacity Strings.TabMenu.borderOpacityUnit (rowTop 1) "border-opacity-slider"
         let matchLabel = toggleLabel Strings.TabMenu.borderMatch (rowTop 2)
         let cornerHelp = new SettingsHelpButton(tr Strings.TabMenu.borderCornerHint,Name="border-corner-help",AccessibleName=matchLabel.Text)
-        matchLabel.Width <- min (px 280) (TextRenderer.MeasureText(matchLabel.Text,matchLabel.Font).Width)
+        // Label and TextRenderer can disagree about wrapping on different Windows fonts.
+        matchLabel.Width <- min (px 280) (matchLabel.GetPreferredSize(Size.Empty).Width + px 2)
+        matchLabel.Height <- max (px 34) (matchLabel.GetPreferredSize(Size(matchLabel.Width,0)).Height)
         place cornerHelp 0 (rowTop 2+5) 24 24
         cornerHelp.Left <- matchLabel.Right+px 4
         place matchWindow 336 (rowTop 2+3) 42 28
