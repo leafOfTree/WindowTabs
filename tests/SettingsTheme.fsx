@@ -2069,7 +2069,10 @@ let main() =
             let dot = (editor.ColorInput :> IPropEditor).value :?> Color
             check (SettingsHex.format dot="#209C82") "The settings color dot did not follow the typed HEX value"
             check (style.width=5 && style.color=Theme.parseTabColor "#209C82") "Global changes did not preview"
-            check (edit.AccessibleDescription.Contains("#209C82") && edit.AccessibleDescription.Contains(sprintf "%s 5" (tr Strings.TabMenu.borderThickness))) "Border summary did not follow the editor"
+            let expectedSummary =
+                String.concat " · " [sprintf "%s 5" (tr Strings.TabMenu.borderThickness);tr (Strings.TabMenu.borderPercent 100)
+                                     tr Strings.TabMenu.borderAutoRadius;"#209C82"]
+            check (edit.AccessibleDescription=expectedSummary) "Border summary should follow the editor's field order"
             use summary = new Bitmap(styleRow.Width,styleRow.Height)
             styleRow.DrawToBitmap(summary,Rectangle(Point.Empty,summary.Size))
             summary.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug","border-summary.png"),ImageFormat.Png)

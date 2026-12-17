@@ -540,18 +540,20 @@ let main() =
             editor.GroupColorToggle.Checked <- false
             note (colors |> List.forall(fun c -> c.Visible && c.Top>=editor.ColorInput.Bottom)) "Manual colors should appear below the color input"
             colors.[0].PerformClick()
+            let sendMouse (slider:Control) name x =
+                let method = typeof<Control>.GetMethod(name,Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic)
+                method.Invoke(slider,[|box (MouseEventArgs(MouseButtons.Left,1,x,slider.Height/2,0))|]) |> ignore
             let drag (slider:Control) =
-                let send name x =
-                    let method = typeof<Control>.GetMethod(name,Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic)
-                    method.Invoke(slider,[|box (MouseEventArgs(MouseButtons.Left,1,x,slider.Height/2,0))|]) |> ignore
-                send "OnMouseDown" 0
-                send "OnMouseMove" slider.Width
+                let before = shape
+                sendMouse slider "OnMouseDown" 0
+                sendMouse slider "OnMouseMove" slider.Width
+                note (shape=before) "A slider applied intermediate values outside the editor"
                 slider.Capture <- false
             let widthSlider = editor.Controls.["border-width-slider"]
             let radiusSlider = editor.Controls.["border-radius-slider"]
             editor.OpacityInput.Value <- 47M
             drag editor.Controls.["border-opacity-slider"]
-            note (editor.OpacityInput.Value=100M) "Dragging opacity did not update its field"
+            note (editor.OpacityInput.Value=100M && shape.opacity=100) "Losing capture did not save the last opacity"
             drag widthSlider
             drag radiusSlider
             note (editor.Thickness.Value=24M && editor.Rounding.Value=64M) "Dragging did not update both number fields"
@@ -613,6 +615,16 @@ let main() =
             close.PerformClick()
             note kept.IsDisposed "The title bar close button left the editor open"
             note (matches (12,37,Some Theme.tabColorOrder.[1])) "Closing before the next repaint lost the last field values"
+            let saves = ResizeArray<GroupBorderStyle>()
+            use closing = new BorderEditorWindow(initial,ink,"Sample",saves.Add)
+            closing.Show()
+            let opacitySlider = closing.Controls.["border-opacity-slider"]
+            sendMouse opacitySlider "OnMouseDown" 0
+            sendMouse opacitySlider "OnMouseMove" (opacitySlider.Width/2)
+            let pending = int closing.OpacityInput.Value
+            closing.Close()
+            note (pending<>initial.opacity && Seq.toList saves=[{initial with opacity=pending}])
+                 "Closing during a drag should save the pending border exactly once"
             let mutable local = Some initial
             let mutable defaults = GroupBorderStyle.Default
             use groupEditor = new BorderEditorWindow(initial,ink,"Sample",(fun style -> local <- Some style),
@@ -632,6 +644,16 @@ let main() =
             note (collapsed()) "Inherited off should hide appearance and behavior"
             visible.Checked <- true
             note (local=Some {initial with visibility=Some true}) "The editor did not opt this group in"
+            let width = groupEditor.Controls.["border-width-slider"]
+            sendMouse width "OnMouseDown" 0
+            note (width.Visible && width.Capture && groupEditor.Thickness.Value=0M && local.Value.width=3)
+                 "Passing through zero collapsed the editor or saved mid-drag"
+            sendMouse width "OnMouseMove" (width.Width/2)
+            note (groupEditor.Thickness.Value=12M && local.Value.width=3) "Dragging should preview locally"
+            sendMouse width "OnMouseUp" width.Width
+            width.Capture <- false
+            note (local.Value.width=24) "Mouse release did not commit the final pointer position"
+            groupEditor.Thickness.Value <- decimal initial.width
             let includeTabs = groupEditor.Controls.["border-include-tabs"] :?> SettingsToggle
             let activeOnly = groupEditor.Controls.["active-group-border-only"] :?> SettingsToggle
             activeOnly.Checked <- true

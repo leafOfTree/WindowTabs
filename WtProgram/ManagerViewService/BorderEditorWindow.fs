@@ -32,15 +32,27 @@ type private BorderSwatch(ink:Color,name:string,theme:SettingsPalette) =
             g.DrawLines(mark,[|PointF(cx-px 5,cy);PointF(cx-px 1,cy+px 4);PointF(cx+px 5,cy-px 4)|])
 
 /// The number field owns the value and keyboard focus, including during a drag.
-type private BorderSlider(field:SettingsNumberInput,theme:SettingsPalette) as this =
+type private BorderSlider(field:SettingsNumberInput,theme:SettingsPalette,dragChanged:bool -> unit) as this =
     inherit Control(TabStop=false,Cursor=Cursors.Hand,AccessibleRole=AccessibleRole.Slider,
                     AccessibleName=field.AccessibleName,BackColor=theme.background)
     let inset = Dpi.scale 9
     let span() = max 1 (this.Width-2*inset)
     let range = field.Maximum - field.Minimum
+    let mutable dragOffset = None
     let setAt x =
         let offset = max 0 (min (span()) (x-inset))
-        field.Value <- field.Minimum + Math.Round(decimal offset * range / decimal (span()),MidpointRounding.AwayFromZero)
+        if dragOffset <> Some offset then
+            let first = dragOffset.IsNone
+            dragOffset <- Some offset
+            if first then dragChanged true
+            let value = field.Minimum + Math.Round(decimal offset * range / decimal (span()),MidpointRounding.AwayFromZero)
+            if first || field.Value<>value then field.Value <- value
+            this.Invalidate()
+    let finish() =
+        if dragOffset.IsSome then
+            dragOffset <- None
+            this.Invalidate()
+            dragChanged false
     do
         this.DoubleBuffered <- true
         field.ValueChanged.Add(fun _ -> this.Invalidate())
@@ -53,14 +65,23 @@ type private BorderSlider(field:SettingsNumberInput,theme:SettingsPalette) as th
             setAt e.X
     override this.OnMouseMove(e) =
         base.OnMouseMove(e)
-        if this.Capture && e.Button=MouseButtons.Left then setAt e.X
+        if dragOffset.IsSome && e.Button=MouseButtons.Left then setAt e.X
+    override this.OnMouseUp(e) =
+        if dragOffset.IsSome && e.Button=MouseButtons.Left then
+            setAt e.X
+            finish()
+        base.OnMouseUp(e)
     override this.OnMouseCaptureChanged(e) =
         base.OnMouseCaptureChanged(e)
-        this.Invalidate()
+        if not this.Capture then finish()
     override this.OnPaint(e) =
         let g = e.Graphics
         g.SmoothingMode <- Drawing2D.SmoothingMode.AntiAlias
-        let x = inset + int (Math.Round(decimal (span()) * (field.Value-field.Minimum) / range))
+        let offset =
+            match dragOffset with
+            | Some pixels -> pixels
+            | None -> int (Math.Round(decimal (span()) * (field.Value-field.Minimum) / range))
+        let x = inset + offset
         let y = this.Height/2
         let ink = if this.Enabled then theme.accent else theme.disabledText
         use rail = new Pen((if this.Enabled then theme.muted else theme.border),float32 (Dpi.scale 3))
@@ -75,7 +96,7 @@ type private BorderSlider(field:SettingsNumberInput,theme:SettingsPalette) as th
             g.FillEllipse(brush,x-r,y-r,2*r,2*r)
         circle theme.border 8
         circle theme.surface 7
-        circle ink (if this.Capture then 4 else 5)
+        circle ink (if dragOffset.IsSome then 4 else 5)
 
 /// The settings page and each group's own STA use the same editor.
 type BorderEditorWindow(initial:GroupBorderStyle,ink:TabColorChoice option -> Color,
@@ -186,16 +207,25 @@ type BorderEditorWindow(initial:GroupBorderStyle,ink:TabColorChoice option -> Co
         closeButton.Click.Add(fun _ -> this.Close())
         let mutable resetting = false
         let mutable syncVisibility = ignore
+        let mutable dragging = false
         let edited() =
             if not resetting then
-                save()
-                syncVisibility()
-                this.Invalidate()
+                // Preview locally so a drag neither updates every group nor collapses the row at zero.
+                if dragging then
+                    this.Invalidate(Rectangle(px 22,px 50+this.AutoScrollPosition.Y,px 356,px 76))
+                else
+                    save()
+                    syncVisibility()
+                    this.Invalidate()
+        let dragChanged active =
+            dragging <- active
+            if not active then edited()
+        this.FormClosing.Add(fun _ -> if dragging then save())
         let row (field:SettingsNumberInput) name y sliderName =
             let caption = label name y
             let height = max (px 20) (caption.GetPreferredSize(Size(caption.Width,0)).Height)
             caption.SetBounds(px 22,px (y+16)-height,px 210,height)
-            let slider = new BorderSlider(field,palette,Name=sliderName)
+            let slider = new BorderSlider(field,palette,dragChanged,Name=sliderName)
             place slider 16 (y+16) 208 22
             place field 238 y 140 34
             field.ValueChanged.Add(fun _ -> edited())

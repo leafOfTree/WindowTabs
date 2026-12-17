@@ -1049,26 +1049,26 @@ module Strings =
               pl="Dopasuj do narożników okna"; tr="Pencere köşelerine uydur"; id="Sesuaikan dengan sudut jendela"; vi="Khớp với góc cửa sổ";
               ar="مطابقة زوايا النافذة"; hi="विंडो के कोनों से मिलाएँ"; th="ปรับมุมให้ตรงกับหน้าต่าง" }
         let borderCornerHint =
-            { en="Maximized windows have square corners. Full screen hides the border. With matching on, windows snapped to a corner also use square corners."
-              zh="窗口最大化时边框为直角，全屏时隐藏边框。开启自动匹配后，贴靠到工作区角落的窗口也使用直角。"
-              zhHant="視窗最大化時邊框為直角，全螢幕時隱藏邊框。開啟自動比對後，貼齊工作區角落的視窗也使用直角。"
-              ja="最大化時は直角になり、全画面では枠が非表示になります。自動調整がオンの場合、画面の隅にスナップしたウィンドウも直角になります。"
-              ko="최대화하면 모서리가 직각이 되고 전체 화면에서는 테두리가 숨겨집니다. 자동 맞춤을 켜면 화면 구석에 맞춘 창도 직각이 됩니다."
-              es="Las ventanas maximizadas tienen esquinas rectas. En pantalla completa se oculta el borde. Con el ajuste automático, las ventanas acopladas a una esquina también tienen esquinas rectas."
-              fr="Les fenêtres agrandies ont des angles droits. Le plein écran masque la bordure. Avec l’ajustement automatique, les fenêtres ancrées dans un coin ont aussi des angles droits."
-              de="Maximierte Fenster haben eckige Kanten. Im Vollbild ist der Rahmen ausgeblendet. Bei automatischer Anpassung bleiben auch die Ecken von in einer Bildschirmecke eingerasteten Fenstern eckig."
-              pt="Janelas maximizadas têm cantos retos. Em tela cheia, a borda fica oculta. Com o ajuste automático, janelas encaixadas em um canto também têm cantos retos."
-              it="Le finestre ingrandite hanno angoli retti. A schermo intero il bordo è nascosto. Con la regolazione automatica, anche le finestre ancorate a un angolo hanno angoli retti."
-              ru="У развёрнутых окон углы прямые. В полноэкранном режиме рамка скрыта. При автоподборе углы также остаются прямыми у окон, закреплённых в углу экрана."
-              uk="У розгорнутих вікон кути прямі. У повноекранному режимі рамку приховано. За автоматичного добору вікна, закріплені в куті екрана, теж мають прямі кути."
-              nl="Gemaximaliseerde vensters hebben rechte hoeken. Bij volledig scherm verdwijnt de rand. Bij automatische aanpassing hebben vensters die in een hoek zijn vastgezet ook rechte hoeken."
-              pl="Zmaksymalizowane okna mają kąty proste. Na pełnym ekranie ramka znika. Przy automatycznym dopasowaniu okna przyciągnięte do rogu ekranu też mają kąty proste."
-              tr="Ekranı kaplayan pencerelerin köşeleri diktir. Tam ekranda kenarlık gizlenir. Otomatik uyarlama açıkken ekranın bir köşesine yaslanan pencerelerin köşeleri de dik olur."
-              id="Jendela yang dimaksimalkan memiliki sudut siku-siku. Bingkai disembunyikan di layar penuh. Dengan penyesuaian otomatis, jendela yang ditata di pojok layar juga bersudut siku-siku."
-              vi="Cửa sổ phóng to có góc vuông. Viền bị ẩn ở chế độ toàn màn hình. Khi bật tự động khớp, cửa sổ được đính vào góc màn hình cũng có góc vuông."
-              ar="تكون زوايا النوافذ المكبّرة قائمة ويختفي الإطار في وضع ملء الشاشة. عند تفعيل المطابقة، تكون زوايا النوافذ المحاذاة لركن الشاشة قائمة أيضًا."
-              hi="विंडो को बड़ा करने पर कोने समकोण होते हैं। फ़ुल स्क्रीन में बॉर्डर छिप जाता है। अपने आप मिलान चालू होने पर स्क्रीन के कोने में स्नैप की गई विंडो के कोने भी समकोण होते हैं।"
-              th="หน้าต่างที่ขยายใหญ่สุดจะใช้มุมฉาก และเมื่อแสดงเต็มหน้าจอจะซ่อนเส้นขอบ หากเปิดการปรับอัตโนมัติ หน้าต่างที่จัดชิดมุมหน้าจอจะใช้มุมฉากด้วย" }
+            { en="Automatically match the window’s corners. Maximized windows always use square corners."
+              zh="自动匹配窗口圆角。窗口最大化时始终使用直角。"
+              zhHant="自動配合視窗的圓角。視窗最大化時一律使用直角。"
+              ja="ウィンドウに合わせて角の丸みを自動調整します。最大化したウィンドウの角は常に直角になります。"
+              ko="창에 맞게 테두리 모서리를 자동으로 조정합니다. 최대화된 창의 모서리는 항상 직각입니다."
+              es="Ajusta automáticamente las esquinas del borde a las de la ventana. Las ventanas maximizadas siempre tienen esquinas rectas."
+              fr="Adapte automatiquement les coins de la bordure à ceux de la fenêtre. Les fenêtres agrandies ont toujours des angles droits."
+              de="Passt die Ecken des Rahmens automatisch an die Fensterecken an. Maximierte Fenster haben immer rechtwinklige Ecken."
+              pt="Ajusta automaticamente os cantos da borda aos da janela. Janelas maximizadas sempre têm cantos retos."
+              it="Adatta automaticamente gli angoli del bordo a quelli della finestra. Le finestre ingrandite hanno sempre angoli retti."
+              ru="Скругление углов рамки автоматически подстраивается под углы окна. У развёрнутых окон углы всегда прямые."
+              uk="Заокруглення кутів рамки автоматично підлаштовується під кути вікна. У розгорнутих вікон кути завжди прямі."
+              nl="Past de hoeken van de rand automatisch aan die van het venster aan. Gemaximaliseerde vensters hebben altijd rechte hoeken."
+              pl="Automatycznie dopasowuje zaokrąglenie ramki do narożników okna. Zmaksymalizowane okna zawsze mają proste, niezaokrąglone narożniki."
+              tr="Kenarlık köşelerini pencerenin köşelerine otomatik olarak uyarlar. Ekranı kaplayan pencerelerin köşeleri her zaman diktir."
+              id="Secara otomatis menyesuaikan sudut bingkai dengan sudut jendela. Jendela yang dimaksimalkan selalu memiliki sudut siku-siku."
+              vi="Tự động điều chỉnh độ bo góc của viền cho khớp với cửa sổ. Cửa sổ phóng to luôn có góc vuông."
+              ar="تتطابق زوايا الإطار تلقائيًا مع زوايا النافذة. تكون زوايا النوافذ المكبّرة قائمة دائمًا."
+              hi="बॉर्डर के कोने अपने आप विंडो के कोनों से मेल खाते हैं। विंडो को अधिकतम करने पर कोने हमेशा समकोण होते हैं।"
+              th="ปรับมุมของเส้นขอบให้ตรงกับมุมหน้าต่างโดยอัตโนมัติ หน้าต่างที่ขยายใหญ่สุดจะใช้มุมฉากเสมอ" }
         let borderAutoRadius =
             { en="Auto corners"; zh="自动匹配圆角"; zhHant="自動調整圓角"; ja="角を自動調整"; ko="자동 모서리"; es="Esquinas automáticas"; fr="Angles automatiques";
               de="Automatische Ecken"; pt="Cantos automáticos"; it="Angoli automatici"; ru="Автоподбор углов"; uk="Автодобір кутів";

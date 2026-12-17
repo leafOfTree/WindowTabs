@@ -111,7 +111,7 @@ type AppearanceView(?settings:ISettings) =
             | Some c -> Theme.formatTabColor c
         let radius = if style.radius<0 then tr Strings.TabMenu.borderAutoRadius else tr (Strings.TabMenu.borderRadiusSummary style.radius)
         if style.width=0 then tr Strings.TabMenu.borderOff
-        else String.concat " · " [color;sprintf "%s %d" (tr Strings.TabMenu.borderThickness) style.width;tr (Strings.TabMenu.borderPercent style.opacity);radius]
+        else String.concat " · " [sprintf "%s %d" (tr Strings.TabMenu.borderThickness) style.width;tr (Strings.TabMenu.borderPercent style.opacity);radius;color]
     // The palette alone offers some, such as the colour of a tab asking for attention.
     let colors =
         PaletteEditing.colorFields
