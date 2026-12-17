@@ -2107,9 +2107,11 @@ let main() =
                                           TabDockTop,TabDockRight;TabDockRight,TabDockTop;
                                           TabDockLeft,TabDockRight;TabDockRight,TabDockLeft] do
                 // Keep parked windows and saved layouts from the taskbar cases out of each drop.
+                // Leave room for the batch below the pointer so fitting it on screen cannot shift the grip.
+                let sourceSize = Drawing.Size(min 640 (work.Width/2),min 480 (work.Height/2))
                 let makeWindow title =
                     new Form(Text=title, ShowInTaskbar=false, StartPosition=FormStartPosition.Manual,
-                             Location=Drawing.Point(work.Left+120,work.Top+150), Size=Drawing.Size(640,480))
+                             Location=Drawing.Point(work.Left+120,work.Top+150), Size=sourceSize)
                 use first = makeWindow "Source"
                 use incomingForm = makeWindow "Carried"
                 use destination = makeWindow "Destination"
@@ -2139,10 +2141,13 @@ let main() =
                                     tabInfo=group.ts.tabInfo tab; tabShift=0; tabAlignment=TabLeft; column=None; below=false}
                         Services.get<TabStripDecorator>().landBatch(drag,pointer)
                         drag)
-                    pumpUntil "Dropping a batch by its second tab lost the grab point" (fun () ->
-                        onGroup dragSource (fun group ->
-                            let tab = group.ts.rowTab carried.tab
-                            tab.location.add(carried.offsetIn tab.size).distance(pointer)<=3.0))
+                    let grip (group:WindowGroup) =
+                        let tab = group.ts.rowTab carried.tab
+                        tab.location.add(carried.offsetIn tab.size)
+                    pumpUntilShowing "Dropping a batch by its second tab lost the grab point"
+                        (fun () -> onGroup dragSource (fun group ->
+                            sprintf "work=%A frame=%A pointer=%A grip=%A" work group.layoutFrame pointer (grip group)))
+                        (fun () -> onGroup dragSource (fun group -> (grip group).distance(pointer)<=3.0))
                     pumpUntil "The dropped batch settled behind the covering window" (fun () ->
                         onGroup dragSource (fun group -> group.isPlacementIdle && rank group.topWindow < rank d))
                     let infos = onGroup dragSource (fun g -> [for h in [a;b] -> Tab h,g.ts.tabInfo(Tab h)])
