@@ -985,6 +985,7 @@ module Strings =
 
     module TabMenu =
         // TODO(l10n) Group border commands and size choices.
+        let borderDisabled = Localization.literal "Enable group borders in Appearance" // TODO(l10n)
         let groupBorder = Localization.literal "Group border"
         let borderWidth = Localization.literal "Group border width"
         let borderColor = Localization.literal "Group border color"
@@ -4009,6 +4010,11 @@ module Strings =
                                         th="ลาก วาง หน้าต่าง รวม";
                                         uk="перетягнути відпустити вікно об’єднати";
                                         ja="ドラッグ ドロップ ウィンドウ 結合"; ar="سحب إفلات نافذة دمج"; ko="끌기 놓기 창 합치기" } }
+        // TODO(l10n)
+        let showGroupBorders = {
+            caption=Localization.literal "Show group borders"
+            description=Localization.literal "Outline groups of two or more windows. Right-click a tab to change the border."
+            keywords=Localization.literal "outline frame thickness rounding" }
         let iconsOnly = { caption=TabMenu.showIconsOnly
                           description={ en="Tabs show their icons without titles."; zh="标签只显示图标，不显示标题。"; zhHant="分頁只顯示圖示，不顯示標題。";
                                         es="Las pestañas muestran sus iconos sin títulos.";

@@ -174,6 +174,7 @@ module BorderEditor =
     let show (group:WindowGroup) (area:Rectangle) =
         let hint =
             if group.alwaysOnTop then Strings.TabMenu.borderPinned
+            elif not group.groupBordersEnabled then Strings.TabMenu.borderDisabled
             elif group.windows.count<2 then Strings.TabMenu.borderSingle
             else Strings.TabMenu.borderSample
         let window = new BorderEditorWindow(group.groupBorderWidth,group.groupBorderRadius,group.groupBorderColor,group.borderInk,tr hint,

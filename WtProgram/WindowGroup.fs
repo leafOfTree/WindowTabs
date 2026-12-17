@@ -532,7 +532,7 @@ type TabCaptures(?now:unit -> int64) =
 
 module GroupBorder =
     let widthLimit, radiusLimit = 24,64
-    let defaultWidth, defaultRadius = 3,8
+    let defaultWidth, defaultRadius = 2,8
     let private sizes zero limit =
         (zero,0) :: [for n in 1..limit -> Strings.TabMenu.borderPixels n,n]
     let widths = sizes Strings.TabMenu.borderOff widthLimit
@@ -540,6 +540,7 @@ module GroupBorder =
     let colors = (Strings.TabMenu.borderAuto,None) ::
                  (Theme.tabColorOrder |> List.map(fun index -> Strings.Settings.tabColorNames.[index],Some index))
     let visible count width = count>1 && width>0
+    let cornerRadius maximized radius = if maximized then 0 else radius
     let color dark accent saved choice =
         choice |> Option.map PaletteColor |> Option.orElse saved
         |> Option.map(Theme.tabColor dark) |> Option.defaultValue accent
@@ -592,7 +593,7 @@ module PinnedFrameDrawing =
         graphics.DrawPath(ink,edge)
         bitmap
 
-type PinnedGroupFrame() =
+type GroupFrame() =
     inherit Form(FormBorderStyle=FormBorderStyle.None,ShowInTaskbar=false,StartPosition=FormStartPosition.Manual,
                  AutoScaleMode=AutoScaleMode.None)
     let mutable appearance = (SettingsColors.current()).accent
@@ -634,7 +635,7 @@ type PinnedGroupFrame() =
 /// The main STA tracks outlines for windows without a tab strip to own them.
 module StandalonePinnedFrames =
     let private os = OS()
-    let private frames = System.Collections.Generic.Dictionary<IntPtr,(int * int) * PinnedGroupFrame * IDisposable>()
+    let private frames = System.Collections.Generic.Dictionary<IntPtr,(int * int) * GroupFrame * IDisposable>()
     let private identity hwnd = Win32Helper.GetWindowProcessId(hwnd),Win32Helper.GetWindowThreadId(hwnd)
     let mutable private watch : (WindowRefreshQueue * IDisposable) option = None
 
@@ -699,7 +700,7 @@ module StandalonePinnedFrames =
     let show hwnd =
         remove hwnd
         let resources = new LifetimeScope(ignore)
-        let frame = resources.Own(new PinnedGroupFrame())
+        let frame = resources.Own(new GroupFrame())
         frames.Add(hwnd,(identity hwnd,frame,resources))
         refresh hwnd
         if frames.ContainsKey hwnd then
@@ -767,11 +768,12 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     let mutable hasSavedTabLayout = false
     let mutable transparentModeChosen = false
     let mutable topmostChosen = false
+    let mutable bordersEnabled = false
     let mutable borderWidth = GroupBorder.defaultWidth
     let mutable borderRadius = GroupBorder.defaultRadius
     let mutable borderColor : int option = None
     let mutable savedGroupColor : TabColorChoice option = None
-    let mutable pinnedFrame : PinnedGroupFrame option = None
+    let mutable groupFrame : GroupFrame option = None
     let mutable keepWindowSizesChosen = false
     let mutable token = WindowGroupToken.fresh()
     let addedEvent = Event<_>()
@@ -1162,7 +1164,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         zorderExport.init()
         boundsExport.init()
         groupedExport.init()
-        let refreshFrame() = this.updatePinnedFrame()
+        let refreshFrame() = this.updateGroupFrame()
         groupedExport.changed.Add refreshFrame
         boundsExport.changed.Add refreshFrame
         isMaximizedExport.changed.Add refreshFrame
@@ -1170,6 +1172,14 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         isForegroundExport.init()
 
         this.ts.setTabAppearance(this.tabAppearance)
+        let borderSubscription = Services.settings.notifyValue "showGroupBorders" (fun value ->
+            this.invokeAsync(fun () ->
+                if not isDestroyed.value then
+                    bordersEnabled <- unbox value
+                    if bordersEnabled then this.refreshTabColors()
+                    this.updateGroupFrame()))
+        exitedEvent.Publish.Add(fun _ -> borderSubscription.Dispose())
+        bordersEnabled <- Services.settings.getValue "showGroupBorders" :?> bool
         let appColorsSubscription = Services.settings.notifyValue "appTabColors" (fun _ ->
             this.invokeAsync(fun() -> if not isDestroyed.value then this.refreshTabColors()))
         exitedEvent.Publish.Add(fun _ -> appColorsSubscription.Dispose())
@@ -1212,7 +1222,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                         this.ts.setTabAppearance(next)
                         this.updateSplitChrome()
                         if geometryChanged then geometryChangedEvent.Trigger()
-                    pinnedFrame |> Option.iter(fun frame -> frame.refreshTheme(); this.updatePinnedFrame())))
+                    groupFrame |> Option.iter(fun frame -> frame.refreshTheme(); this.updateGroupFrame())))
 
         Cell.listen <| fun() ->
             this.ts.zorder <- zorderCell.value.map(Tab)
@@ -1541,10 +1551,10 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         let peers = order @ (hwnds |> List.filter(fun hwnd -> not(List.contains hwnd order)))
         let colors = Services.program.getTabColors(hwnds,peers)
         // Keep main-thread colour reads out of the move and resize path.
-        let saved = if hwnds.Length>1 then Services.program.getGroupColor hwnds.Head else None
+        let saved = if bordersEnabled && hwnds.Length>1 then Services.program.getGroupColor hwnds.Head else None
         if saved<>savedGroupColor then
             savedGroupColor <- saved
-            this.updatePinnedFrame()
+            this.updateGroupFrame()
         tabColors <- List.zip hwnds colors |> List.fold (fun known (hwnd,color) ->
             match color with
             | Some color -> known.Add(hwnd,color)
@@ -1683,7 +1693,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             let previous = parent.prevZorder
             if previous.hwnd<>strip.hwnd then strip.insertAfter(previous)
         this.keepPanesBelowStrip(parentHwnd)
-        this.syncPinnedFrameOrder()
+        this.syncGroupFrameOrder()
         this.ts.refreshShadow()
 
     /// In a split the strip covers both panes but belongs to the focused one. The other pane,
@@ -1800,8 +1810,8 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                 this.restoreTabStrip()
 
     /// An owned WinForms popup can still be in the ordinary z-order band while its owner is pinned.
-    member private this.syncPinnedFrameOrder() =
-        match pinnedFrame with
+    member private this.syncGroupFrameOrder() =
+        match groupFrame with
         | Some frame when frame.Visible && topmostChosen && not this.isEmpty ->
             let outline = this.os.windowFromHwnd(frame.Handle)
             let strip = this.os.windowFromHwnd(this.ts.hwnd)
@@ -1811,30 +1821,36 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                 else outline.insertAfter(above)
         | _ -> ()
 
-    member private this.clearPinnedFrame() =
-        pinnedFrame |> Option.iter(fun frame -> frame.Dispose())
-        pinnedFrame <- None
+    member private this.clearGroupFrame() =
+        groupFrame |> Option.iter(fun frame -> frame.Dispose())
+        groupFrame <- None
 
-    member private this.updatePinnedFrame() =
+    member private this.updateGroupFrame() =
         if not isDestroyed.value then
-            let grouped = GroupBorder.visible this.windows.count borderWidth
+            let grouped = bordersEnabled && GroupBorder.visible this.windows.count borderWidth
             match boundsExport.value with
-            | _ when not topmostChosen && not grouped -> this.clearPinnedFrame()
+            | _ when not topmostChosen && not grouped -> this.clearGroupFrame()
+            // Visible bounds exclude the native resize margin. Use the raw window
+            // to distinguish full screen from maximized over an auto-hidden taskbar.
+            | Some bounds when not topmostChosen && not this.isEmpty &&
+                               FullScreenWindow.covers (this.os.windowFromHwnd(this.topWindow).bounds)
+                                   (Screen.FromRectangle(bounds.Rectangle).Bounds) isMaximizedExport.value ->
+                groupFrame |> Option.iter(fun frame -> frame.Hide())
             | Some bounds when not this.isEmpty ->
                 let frame =
-                    match pinnedFrame with
+                    match groupFrame with
                     | Some frame -> frame
                     | None ->
-                        let frame = new PinnedGroupFrame()
-                        pinnedFrame <- Some frame
+                        let frame = new GroupFrame()
+                        groupFrame <- Some frame
                         frame
                 let wasVisible = frame.Visible
                 let border =
                     if topmostChosen then None
-                    else Some(this.groupBorderInk, borderWidth, borderRadius)
+                    else Some(this.groupBorderInk, borderWidth, GroupBorder.cornerRadius isMaximizedExport.value borderRadius)
                 frame.place(this.ts.hwnd,bounds.Rectangle,isMaximizedExport.value,?border=border)
-                if not wasVisible then this.syncPinnedFrameOrder()
-            | _ -> pinnedFrame |> Option.iter(fun frame -> frame.Hide())
+                if not wasVisible then this.syncGroupFrameOrder()
+            | _ -> groupFrame |> Option.iter(fun frame -> frame.Hide())
 
     member this.alwaysOnTop
         with get() = topmostChosen
@@ -1844,17 +1860,18 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                 let members = List.rev zorderCell.value.list |> List.map this.os.windowFromHwnd
                 // The owned overlay inherits its owner's z-order band when first shown.
                 // Recreate it after changing bands, in either direction.
-                this.clearPinnedFrame()
+                this.clearGroupFrame()
                 if value then GroupTopmost.pinAll members
                 if not this.isEmpty then
                     let strip = this.os.windowFromHwnd this.ts.hwnd
                     if value then strip.makeTopMost() else strip.makeNotTopMost()
                     if not value then members |> List.iter GroupTopmost.release
                     this.setTsParent(this.topWindow)
-                this.updatePinnedFrame()
+                this.updateGroupFrame()
 
     member this.borderInk choice = GroupBorder.color this.tintsDark (SettingsColors.current()).accent savedGroupColor choice
     member this.groupBorderInk = this.borderInk borderColor
+    member this.groupBordersEnabled = bordersEnabled
     member this.groupBorderWidth = borderWidth
     member this.groupBorderRadius = borderRadius
 
@@ -1865,7 +1882,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             borderWidth <- width
             borderRadius <- radius
             borderColor <- color
-            this.updatePinnedFrame()
+            this.updateGroupFrame()
 
     member this.groupBorderColor = borderColor
 
@@ -1917,7 +1934,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         borderRadius <- choices.borderRadius
         borderColor <- choices.borderColor
         this.alwaysOnTop <- choices.alwaysOnTop
-        this.updatePinnedFrame()
+        this.updateGroupFrame()
         this.setWindowModes(choices.transparentMode,choices.keepWindowSizes)
         this.ts.dock <- choices.dock
         this.ts.columnWidth <- choices.columnWidth
@@ -3112,7 +3129,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         this.saveTopWindowPlacement()
         this.adjustChildWindows()
         this.updateIsVisible()
-        this.syncPinnedFrameOrder()
+        this.syncGroupFrameOrder()
 
     member this.main(hwnd, evt) =
         let location = evt = WinEvent.EVENT_OBJECT_LOCATIONCHANGE
@@ -3323,7 +3340,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                 // An app raised by a click comes over the divider and the empty pane, which are
                 // owned by nothing: its invisible resize border then took their edges.
                 this.keepPanesBelowStrip(this.topWindow)
-                this.syncPinnedFrameOrder()
+                this.syncGroupFrameOrder()
             this.ts.refreshShadow()
         | WinEvent.EVENT_OBJECT_HIDE | WinEvent.EVENT_OBJECT_DESTROY ->
             if evt=WinEvent.EVENT_OBJECT_HIDE && BatchDragWindows.isHidden hwnd then ()
@@ -3628,7 +3645,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             let hide = Option.ofObj(this.bb.read<string>("autoHideMode",null))
             this.lorder.list |> List.iteri(fun rank hwnd -> GroupRestartState.save hwnd rank (hwnd=active) hide)
             isDestroyed.set(true)
-            this.clearPinnedFrame()
+            this.clearGroupFrame()
             this.windows.items.iter IndependentWindowParking.restore
             splitSettleTimer.Dispose()
             captureTimer.Dispose()

@@ -49,6 +49,7 @@ type SettingsRec = {
     hideInactiveTabs: bool
     /// Tabs without titles, in every group until a group's tab menu chooses otherwise.
     showIconsOnly: bool
+    showGroupBorders: bool
     enableTabbingByDefault: bool
     replaceAltTab: bool
     switcherShortcuts: bool

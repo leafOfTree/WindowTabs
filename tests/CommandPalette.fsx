@@ -549,7 +549,7 @@ let main() =
             kept.Rounding.Value <- 62
             (reset :?> Button).PerformClick()
             kept.Refresh()
-            note (shape=(3,8,None)) "Reset did not restore the automatic color with the default shape"
+            note (shape=(2,8,None)) "Reset did not restore the automatic color with the default shape"
             (swatches kept).[2].PerformClick()
             kept.Thickness.Value <- 12
             kept.Rounding.Value <- 37
@@ -583,7 +583,7 @@ let main() =
             standalone.Show()
             let outlines() =
                 Application.OpenForms |> Seq.cast<Form>
-                |> Seq.choose(function :? PinnedGroupFrame as frame when frame.Visible -> Some frame | _ -> None)
+                |> Seq.choose(function :? GroupFrame as frame when frame.Visible -> Some frame | _ -> None)
                 |> Seq.toList
             let outlineCount = outlines().Length
             let hookCount = ResourceCounters.hookCount()
@@ -644,7 +644,8 @@ let main() =
             note (band.Size=size && band.GetPixel(1,50).ToArgb()=accent.ToArgb() &&
                   band.GetPixel(Dpi.scale 3+1,50).A=0uy && band.GetPixel(80,50).A=0uy)
                  "The ordinary border should have a clear center and no glow outside the group"
-            use square = GroupBorder.render size accent 24 0
+            note (GroupBorder.cornerRadius false 32=32) "Restoring a group must preserve the chosen radius"
+            use square = GroupBorder.render size accent 24 (GroupBorder.cornerRadius true 32)
             use curved = GroupBorder.render size accent 24 64
             use tiny = GroupBorder.render (Size(11,7)) accent 24 64
             note (square.GetPixel(0,0).A=255uy && curved.GetPixel(0,0).A=0uy &&
@@ -653,7 +654,14 @@ let main() =
             let widthOptions = choicesOf "group-border-width" active
             let radiusOptions = choicesOf "group-border-radius" active
             let colorOptions = choicesOf "group-border-color" active
+            note (not (api.getValue "showGroupBorders" :?> bool) && not (borderVisible())) "Group borders should default to off"
+            api.setValue("showGroupBorders",box true)
             pumpUntil "An ordinary group has a click-through border without being pinned" borderVisible
+            let hideTabs = choicesOf "group-auto-hide" active
+            hideTabs.[2].run() |> ignore
+            pumpUntil "Auto-hidden tabs retain the group border" (fun () ->
+                onGroupOf active (fun group -> group.bb.read("autoHideMode","")="Always") && borderVisible())
+            hideTabs.[0].run() |> ignore
             widthOptions.[0].run() |> ignore
             pumpUntil "Hiding the border" (fun () -> not (borderVisible()))
             colorOptions.[1].run() |> ignore
@@ -688,7 +696,7 @@ let main() =
                     (OS().windowFromHwnd hwnd).isTopMost=expected && GroupTopmost.marked hwnd=expected)))
                      "Group topmost did not update every native member"
                 let framed = onGroupOf active (fun group ->
-                    Application.OpenForms |> Seq.cast<Form> |> Seq.choose(function :? PinnedGroupFrame as f -> Some f | _ -> None)
+                    Application.OpenForms |> Seq.cast<Form> |> Seq.choose(function :? GroupFrame as f -> Some f | _ -> None)
                     |> Seq.exists(fun f ->
                         let outline = OS().windowFromHwnd f.Handle
                         f.Visible && outline.isTopMost && outline.zorder<(OS().windowFromHwnd group.topWindow).zorder &&
@@ -697,7 +705,7 @@ let main() =
                 note (framed=expected) (sprintf "Pinned group outline should show only its click-through edges (pinned=%b)" expected)
                 if expected && framed then
                     onGroupOf active (fun group ->
-                        let frame = Application.OpenForms |> Seq.cast<Form> |> Seq.pick(function :? PinnedGroupFrame as f when f.Visible && (OS().windowFromHwnd f.Handle).parent.hwnd=group.ts.hwnd -> Some f | _ -> None)
+                        let frame = Application.OpenForms |> Seq.cast<Form> |> Seq.pick(function :? GroupFrame as f when f.Visible && (OS().windowFromHwnd f.Handle).parent.hwnd=group.ts.hwnd -> Some f | _ -> None)
                         let outline = OS().windowFromHwnd frame.Handle
                         group.onEnterMoveSize()
                         outline.makeNotTopMost()
@@ -705,6 +713,8 @@ let main() =
                         note (outline.isTopMost && outline.zorder<(OS().windowFromHwnd group.topWindow).zorder)
                              "The stationary pinned outline stayed below its window after a move")
             pumpUntil "Unpinning restores the ordinary border" borderVisible
+            api.setValue("showGroupBorders",box false)
+            pumpUntil "Disabling group borders removes existing outlines" (fun () -> not (borderVisible()))
             moveFront originalPosition.Point
             turn keepId keep
             checkModes true false
@@ -818,6 +828,15 @@ let main() =
             let before = picks.Count
             runDone "split-next" splitOne
             pumpUntil "Split with the next tab" isSplit
+            api.setValue("showGroupBorders",box true)
+            pumpUntil "One border surrounds both split panes" (fun () ->
+                onGroupOf splitOne (fun group ->
+                    Application.OpenForms |> Seq.cast<Form>
+                    |> Seq.choose(function
+                        | :? GroupFrame as f when f.Visible && (OS().windowFromHwnd f.Handle).parent.hwnd=group.ts.hwnd -> Some f.Bounds
+                        | _ -> None)
+                    |> Seq.toList = [group.layoutFrame.Rectangle]))
+            api.setValue("showGroupBorders",box false)
             for id in needsSplit do
                 note ((Commands.find id).Value.enabled splitOne) (id+" is dimmed during split view")
             for id in ["group-keep-window-sizes";"group-inactive-off-screen"] do
