@@ -12,8 +12,10 @@ $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot -Parent
 if (-not (Get-Command dotnet -ErrorAction SilentlyContinue)) { throw 'The .NET SDK (dotnet) is required.' }
 if (-not $Coverage -and ($MinimumLineCoverage -gt 0 -or $MinimumBranchCoverage -gt 0)) { throw 'Coverage thresholds require -Coverage.' }
-if ($Coverage -and -not $PSBoundParameters.ContainsKey('TimeoutSeconds')) { $TimeoutSeconds = 420 }
+$defaultTimeout = -not $PSBoundParameters.ContainsKey('TimeoutSeconds')
+if ($Coverage -and $defaultTimeout) { $TimeoutSeconds = 420 }
 $previousCoverageEnv = $env:WINDOWTABS_COVERAGE
+$previousStackSeconds = $env:WINDOWTABS_TEST_STACK_SECONDS
 if ($Coverage) { $env:WINDOWTABS_COVERAGE = '1' } else { Remove-Item Env:WINDOWTABS_COVERAGE -ErrorAction SilentlyContinue }
 Push-Location $repo
 $checkoutLock = $null
@@ -139,10 +141,15 @@ public sealed class DesktopProcess : IDisposable {
 '@
     }
     function Invoke-Test($name, $attempt) {
+        # StartupGrouping exercises real process launches and handoff deadlines in series.
+        $limit = if ($name -eq 'StartupGrouping' -and $defaultTimeout -and -not $Coverage) { 180 } else { $TimeoutSeconds }
+        # TestInit.fsx reports the main thread's stack shortly before this suite's deadline.
+        $env:WINDOWTABS_TEST_STACK_SECONDS = [Math]::Max(5, $limit - 10)
         $logName = if ($Repeat -gt 1) { "$name.run-$iteration" } else { $name }
         $stdout = Join-Path $output "$logName.attempt-$attempt.stdout.log"
         $stderr = Join-Path $output "$logName.attempt-$attempt.stderr.log"
         $executable = Join-Path $runOutput "$name.exe"
+        $watch = [Diagnostics.Stopwatch]::StartNew()
         if ($testDesktop) {
             $process = [DesktopProcess]::new($executable, $testDesktopName, $stdout, $stderr)
         } else {
@@ -150,15 +157,20 @@ public sealed class DesktopProcess : IDisposable {
             # Keep the native process handle open so Windows PowerShell retains ExitCode.
             $processHandle = $process.Handle
         }
-        $timedOut = -not $process.WaitForExit($TimeoutSeconds * 1000)
+        $timedOut = -not $process.WaitForExit($limit * 1000)
         if ($timedOut) {
             $process.Kill()
         }
         $process.WaitForExit(-1) | Out-Null
+        $watch.Stop()
         $exitCode = $process.ExitCode
         if ($testDesktop) { $process.Dispose() }
-        $record = [pscustomobject]@{ Suite = $name; Run = $iteration; Attempt = $attempt; ExitCode = $exitCode; TimedOut = $timedOut }
+        $record = [pscustomobject]@{
+            Suite = $name; Run = $iteration; Attempt = $attempt; ExitCode = $exitCode; TimedOut = $timedOut
+            DurationMs = $watch.ElapsedMilliseconds; TimeoutSeconds = $limit
+        }
         $record | ConvertTo-Json -Compress | Add-Content -LiteralPath (Join-Path $output 'test-results.jsonl')
+        Write-Host "$name run $iteration took $($watch.ElapsedMilliseconds) ms (limit $limit s)"
         if ($Coverage) {
             # Flush each process separately; do not leave multiple recorder streams
             # for one collection at the end of the suite.
@@ -167,14 +179,12 @@ public sealed class DesktopProcess : IDisposable {
         }
         Get-Content -LiteralPath $stdout | Out-Host
         Get-Content -LiteralPath $stderr | Out-Host
-        if ($timedOut) { throw "$name timed out after $TimeoutSeconds seconds." }
+        if ($timedOut) { throw "$name timed out after $limit seconds." }
         if ($exitCode -eq 0 -and -not (Select-String -LiteralPath $stdout -Pattern '^TEST_BODY_COMPLETE$' -Quiet)) {
             throw "$name exited without completing its test body and cleanup."
         }
         [pscustomobject]@{ ExitCode = $exitCode }
     }
-    # A suite writes its main thread's stack out shortly before it would be killed (TestInit.fsx).
-    $env:WINDOWTABS_TEST_STACK_SECONDS = [Math]::Max(5, $TimeoutSeconds - 10)
     # Wait only for the part that shares focus. Queue time does not count against a suite.
     $failures = @()
     $nativeLock = & "$PSScriptRoot\Enter-TestLock.ps1"
@@ -185,7 +195,7 @@ public sealed class DesktopProcess : IDisposable {
           $testDesktop = [DesktopProcess]::CreateDesktop($testDesktopName, [IntPtr]::Zero, [IntPtr]::Zero, 0, 0x10000000, [IntPtr]::Zero)
           if ($testDesktop -eq [IntPtr]::Zero) { throw 'Could not create the hidden test desktop; pass -VisibleDesktop to run on this one.' }
       }
-      Set-Content -LiteralPath (Join-Path $output 'test-results.jsonl') -Value ''
+      Set-Content -LiteralPath (Join-Path $output 'test-results.jsonl') -Value '' -NoNewline
       foreach ($iteration in 1..$Repeat) {
         foreach ($name in $names) {
             try {
@@ -218,6 +228,7 @@ public sealed class DesktopProcess : IDisposable {
     }
     if ($failures.Count -gt 0) { throw ($failures -join [Environment]::NewLine) }
 } finally {
+    $env:WINDOWTABS_TEST_STACK_SECONDS = $previousStackSeconds
     if ($null -eq $previousCoverageEnv) { Remove-Item Env:WINDOWTABS_COVERAGE -ErrorAction SilentlyContinue }
     else { $env:WINDOWTABS_COVERAGE = $previousCoverageEnv }
     if ($checkoutLock) { $checkoutLock.ReleaseMutex(); $checkoutLock.Dispose() }

@@ -1236,10 +1236,15 @@ let main() =
                     oldGroup.isExited && nativeOrder newGroup=[d;e;a;b;c] && WinUserApi.IsWindow c)
                 // A window gone before it could attach is reported so, on the group's thread: a
                 // rebuilt group waits for every transfer to be settled before it restores its split.
+                let gone =
+                    use closed = new Form()
+                    closed.Handle
                 let outcome = ref None
-                newGroup.addAfterDetaching(oldGroup,IntPtr 0x5555,afterAdd=(fun added -> outcome.Value <- Some added))
-                pumpUntil "A transfer of a window that is gone was never reported" (fun () -> outcome.Value.IsSome)
-                check (outcome.Value=Some false && nativeOrder newGroup=[d;e;a;b;c] && not((newGroup :> IGroup).windows.contains((=) (IntPtr 0x5555))))
+                newGroup.addAfterDetaching(oldGroup,gone,afterAdd=(fun added -> outcome.Value <- Some added))
+                // The group reports the result on its STA and posts membership cleanup to the desktop.
+                pumpUntil "A transfer of a window that is gone did not settle" (fun () ->
+                    outcome.Value.IsSome && not newGroup.hasPendingAdds)
+                check (outcome.Value=Some false && nativeOrder newGroup=[d;e;a;b;c] && publicOrder newGroup=[d;e;a;b;c])
                       "A transfer of a window that is gone was reported as added or kept as a member"
             finally
                 releaseSource.Set() |> ignore
@@ -2101,12 +2106,27 @@ let main() =
             for sourceDock,targetDock in [TabDockTop,TabDockLeft;TabDockTop,TabDockTop;TabDockLeft,TabDockTop;
                                           TabDockTop,TabDockRight;TabDockRight,TabDockTop;
                                           TabDockLeft,TabDockRight;TabDockRight,TabDockLeft] do
+                // Keep parked windows and saved layouts from the taskbar cases out of each drop.
+                // Leave room for the batch below the pointer so fitting it on screen cannot shift the grip.
+                let sourceSize = Drawing.Size(min 640 (work.Width/2),min 480 (work.Height/2))
+                let makeWindow title =
+                    new Form(Text=title, ShowInTaskbar=false, StartPosition=FormStartPosition.Manual,
+                             Location=Drawing.Point(work.Left+120,work.Top+150), Size=sourceSize)
+                use first = makeWindow "Source"
+                use incomingForm = makeWindow "Carried"
+                use destination = makeWindow "Destination"
+                destination.Bounds <- Drawing.Rectangle(work.Left+42,work.Top+55,800,520)
+                let a,b,d = first.Handle,incomingForm.Handle,destination.Handle
+                for hwnd in [a;b;d] do WinUserApi.ShowWindow(hwnd,ShowWindowCommands.SW_SHOWNOACTIVATE) |> ignore
                 let dragSource = desktopApi.createGroup(false) :?> GroupInfo
                 let dragTarget = desktopApi.createGroup(false) :?> GroupInfo
                 let wideRow = sourceDock=TabDockTop && targetDock=TabDockTop
+                let independent = sourceDock=TabDockTop && (targetDock=TabDockLeft || wideRow)
                 for hwnd in [a;b] do (dragSource :> IGroup).addWindow(hwnd,false)
                 (dragTarget :> IGroup).addWindow(d,false)
-                pumpUntil "Drag groups did not acquire windows" (fun () -> nativeOrder dragSource=[a;b] && nativeOrder dragTarget=[d])
+                pumpUntil "Drag groups did not acquire and place their windows" (fun () ->
+                    onGroup dragSource (fun group -> group.lorder.list=[a;b] && group.isPlacementIdle) &&
+                    onGroup dragTarget (fun group -> group.lorder.list=[d] && group.isPlacementIdle))
                 if wideRow then
                     let pointer = Pt(work.Left+work.Width/2,work.Top+work.Height/3)
                     let covering = OS().windowFromHwnd d
@@ -2121,10 +2141,13 @@ let main() =
                                     tabInfo=group.ts.tabInfo tab; tabShift=0; tabAlignment=TabLeft; column=None; below=false}
                         Services.get<TabStripDecorator>().landBatch(drag,pointer)
                         drag)
-                    pumpUntil "Dropping a batch by its second tab lost the grab point" (fun () ->
-                        onGroup dragSource (fun group ->
-                            let tab = group.ts.rowTab carried.tab
-                            tab.location.add(carried.offsetIn tab.size).distance(pointer)<=3.0))
+                    let grip (group:WindowGroup) =
+                        let tab = group.ts.rowTab carried.tab
+                        tab.location.add(carried.offsetIn tab.size)
+                    pumpUntilShowing "Dropping a batch by its second tab lost the grab point"
+                        (fun () -> onGroup dragSource (fun group ->
+                            sprintf "work=%A frame=%A pointer=%A grip=%A" work group.layoutFrame pointer (grip group)))
+                        (fun () -> onGroup dragSource (fun group -> (grip group).distance(pointer)<=3.0))
                     pumpUntil "The dropped batch settled behind the covering window" (fun () ->
                         onGroup dragSource (fun group -> group.isPlacementIdle && rank group.topWindow < rank d))
                     let infos = onGroup dragSource (fun g -> [for h in [a;b] -> Tab h,g.ts.tabInfo(Tab h)])
@@ -2218,14 +2241,17 @@ let main() =
                     target.dragExit()
                     data)
                 pumpUntil "Drag source retained moved window" (fun () -> nativeOrder dragSource=[a] && publicOrder dragSource=[a])
-                if sourceDock=TabDockTop && (targetDock=TabDockLeft || wideRow) then
-                    joining.Bounds <- Drawing.Rectangle(work.Left+70,work.Top+140,(if wideRow then work.Width-140 else 540),360)
+                if independent then
+                    destination.Bounds <- Drawing.Rectangle(work.Left+70,work.Top+140,(if wideRow then work.Width-140 else 540),360)
                     pumpUntilShowing "The destination group did not see its landing frame"
                       (fun () -> onGroup dragTarget (fun group ->
                         sprintf "dock=%A/%A top=%A expected=%A frame=%A native=%A minimized=%b placementIdle=%b"
                             sourceDock targetDock group.topWindow d group.layoutFrame (OS().windowFromHwnd d).visibleBounds
                             (OS().windowFromHwnd d).isMinimized group.isPlacementIdle)) (fun () ->
-                        onGroup dragTarget (fun group -> group.layoutFrame=(OS().windowFromHwnd d).visibleBounds))
+                        onGroup dragTarget (fun group ->
+                            let window = OS().windowFromHwnd d
+                            group.isPlacementIdle && not window.isMinimized && not group.layoutFrame.size.isEmptyArea &&
+                            group.layoutFrame=window.visibleBounds))
                 let targetFrame = (OS().windowFromHwnd d).visibleBounds
                 let incomingSize = (OS().windowFromHwnd b).bounds.size
                 let backgroundJoin = sourceDock=TabDockRight && targetDock=TabDockLeft
@@ -2234,11 +2260,16 @@ let main() =
                     unrelated.Activate()
                 let foregroundBeforeDrop = WinUserApi.GetForegroundWindow()
                 let mutable releasedAt = Pt.empty
+                let mutable dropSlot = None
                 onGroup dragTarget (fun group ->
-                    if sourceDock=TabDockTop && (targetDock=TabDockLeft || wideRow) then group.keepWindowSizes <- true
+                    if independent then group.keepWindowSizes <- true
                     group.ts.dock <- targetDock
                     let size = if group.ts.isVertical then Sz(220,400) else Sz(600,40)
-                    if not wideRow then group.ts.setPlacement({bounds=Rect(Pt(-20000,-20000),size);showInside=false})
+                    if wideRow then
+                        // Release left of centre in the first slot even on a wide monitor.
+                        group.ts.setAlignment(TabUp,TabCenter)
+                        group.ts.setAlignment(TabDown,TabCenter)
+                    else group.ts.setPlacement({bounds=Rect(Pt(-20000,-20000),size);showInside=false})
                     let target = dragTargetFor group.ts.hwnd
                     check (target.dragEnter (box data) (Pt(1,1))) "Destination rejected a drag"
                     if wideRow then
@@ -2251,8 +2282,12 @@ let main() =
                     // Hovering preserves the selected tab until the drop.
                     let front = group.ts.tabSprites.list |> List.filter(fun (_,sprite) -> sprite.isTop) |> List.map(fun (_,sprite) -> sprite.id)
                     check (front=[Tab d]) (sprintf "Hovering over the strip changed its selected tab: %A" front)
+                    dropSlot <- group.ts.movedTab
                     target.dragEnd())
-                pumpUntil "Cross-orientation drag lost its insertion order" (fun () -> nativeOrder dragTarget=[b;d] && publicOrder dragTarget=[b;d])
+                pumpUntilShowing "Cross-orientation drag lost its insertion order"
+                    (fun () -> sprintf "dock=%A/%A release=%A slot=%A expected=%A native=%A public=%A"
+                                    sourceDock targetDock releasedAt dropSlot [b;d] (nativeOrder dragTarget) (publicOrder dragTarget))
+                    (fun () -> nativeOrder dragTarget=[b;d] && publicOrder dragTarget=[b;d])
                 if wideRow then
                     pumpUntil "A narrower window jumped left of the grabbed tab on drop" (fun () ->
                         onGroup dragTarget (fun group ->
@@ -2277,7 +2312,17 @@ let main() =
                                     (onGroup dragTarget (fun group -> group.layoutFrame))) (fun () ->
                         incoming.visibleBounds.location=targetFrame.location && incoming.bounds.size=incomingSize &&
                         onGroup dragTarget (fun group -> group.layoutFrame=incoming.visibleBounds))
-                pumpUntil "The destination did not select the dropped tab" (fun () -> onGroup dragTarget (fun group -> group.topWindow=b))
+                // A follower placement can put the dropped window back under its former neighbour.
+                // Check the selection and the native order together after placement has settled.
+                pumpUntilShowing "The destination did not keep the dropped tab in front"
+                    (fun () -> onGroup dragTarget (fun group ->
+                        sprintf "dock=%A/%A top=%A dropped=%A target=%A frame=%A actual=%A idle=%b"
+                            sourceDock targetDock group.topWindow b d targetFrame (OS().windowFromHwnd b).visibleBounds group.isPlacementIdle))
+                    (fun () -> onGroup dragTarget (fun group ->
+                        group.isPlacementIdle && group.topWindow=b && group.ts.zorder.head=Tab b &&
+                        (independent ||
+                            let order = OS().windowZorders
+                            order.find b<order.find d && (OS().windowFromHwnd b).visibleBounds=targetFrame)))
                 if backgroundJoin then
                     let order = OS().windowZorders
                     check (WinUserApi.GetForegroundWindow()=foregroundBeforeDrop && order.find unrelated.Handle < order.find b)

@@ -1025,6 +1025,9 @@ let main() =
             check ((MouseTriggers.cornerAction (triggers()) CornerTopLeft).IsNone) "Choosing None for a corner in the palette left its action"
         | _ -> failwith "A corner's palette row did not offer None first"
         api.setValue("mouseTriggers",box MouseTriggers.empty)
+        let cornerTimer (input:MouseTriggerInput) =
+            let field = typeof<MouseTriggerInput>.GetField("cornerTimer",Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic)
+            field.GetValue(input) :?> Timer
         // Start from saved bindings, then change each kind while the input listener is running.
         do
             let action = Some(GestureCommand "next-tab")
@@ -1033,9 +1036,7 @@ let main() =
             let bind slot value = api.setValue("mouseTriggers",box (MouseTriggers.setAction (triggers()) slot value))
             bind corner action
             use input = new MouseTriggerInput()
-            let timerField = typeof<MouseTriggerInput>.GetFields(Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic)
-                             |> Array.find(fun field -> field.FieldType=typeof<System.Windows.Forms.Timer>)
-            let timer = timerField.GetValue(input) :?> System.Windows.Forms.Timer
+            let timer = cornerTimer input
             // Read back the actual layered window position, including after an external move.
             let privateFields = Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic
             let cue = typeof<MouseTriggerInput>.GetField("cue",privateFields).GetValue(input)
@@ -1082,21 +1083,27 @@ let main() =
             let bound = MouseTriggers.setAction MouseTriggers.empty (HotCorner CornerTopLeft) (Some(GestureCommand "next-tab"))
             api.setValue("mouseTriggers",box bound)
             use input = new MouseTriggerInput(pointerSource=read,runScreen=fire)
-            pump 250
+            let timer = cornerTimer input
+            let waitForIdle() =
+                check (timer.Enabled && timer.Interval=50) "Corner tracking did not wake on pointer movement"
+                let watch = Diagnostics.Stopwatch.StartNew()
+                while timer.Interval=50 && watch.ElapsedMilliseconds<5000L do pump 5
+                check (timer.Enabled && timer.Interval=2000) "Corner tracking did not return to the slow fallback"
+            waitForIdle()
             check (samples=1) "An idle pointer was still sampled at the animation rate"
             pt <- screen.Bounds.Location
             for _ in 1..100 do input.pointerChanged()
-            pump 850
+            waitForIdle()
             check (fired=1) "A stationary hot corner did not finish its dwell before the fallback"
             let afterFlash = samples
-            pump 200
-            check (samples=afterFlash && fired=1) "A fired corner kept running the fast timer"
             pt <- center
             input.pointerChanged()
-            pump 200
-            check (samples=afterFlash+1) "Leaving a fired corner did not wake exactly one check"
+            waitForIdle()
+            check (samples=afterFlash+1 && fired=1) "Leaving a fired corner did not wake exactly one check"
             pt <- screen.Bounds.Location
-            pump 2500
+            // No pointer notification this time. Let the real fallback tick start the dwell.
+            let watch = Diagnostics.Stopwatch.StartNew()
+            while fired<2 && watch.ElapsedMilliseconds<5000L do pump 5
             check (fired=2) "A missed move was not recovered by the slow fallback"
             api.setValue("mouseTriggers",box MouseTriggers.empty)
         ownWindows()
@@ -2330,6 +2337,13 @@ let main() =
             pump 50
             check (placed()=first) (sprintf "Another gesture moved the dialog from %A to %A" first (placed()))
             check (TextRenderer.MeasureText(tr Strings.MouseGestures.runCommand,dialog.Kind.Font).Width+Dpi.scale 60<=dialog.Kind.Width) "The kind list cuts its choices short"
+            // Drive the recorder's actual timer handler at each key boundary, without waiting for
+            // several three-second pauses or depending on when the UI thread gets a turn.
+            let flags = Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic
+            let pause = typeof<SettingsShortcutInput>.GetField("pauseTimer",flags).GetValue(dialog.Keys) :?> Timer
+            let expirePause() =
+                check (pause.Enabled && pause.Interval=3000) "Recording did not arm the three-second pause"
+                typeof<Timer>.GetMethod("OnTick",flags).Invoke(pause,[|box EventArgs.Empty|]) |> ignore
             // Offer the same presses as the low-level hook, including Alt+Tab as the third key.
             // Its repeat and release stay with the recorder after the sequence has finished.
             do
@@ -2349,17 +2363,19 @@ let main() =
                 let claimedA = pressCtrlChord Keys.A
                 check (release (int Keys.A)=claimedA && dialog.Keys.Sequence=[0x0241])
                       "Ctrl+A was not captured once while leaving Ctrl held"
-                pump 3200
+                expirePause()
                 check dialog.Keys.IsRecording "Holding Ctrl across the pause ended the sequence"
                 let claimedF1 = pressCtrlChord Keys.F1
                 check (not (release ctrl)) "Releasing the modifier was swallowed"
-                pump 3200
-                check (dialog.Keys.IsRecording && release (int Keys.F1)=claimedF1 && dialog.Keys.Sequence=[0x0241;0x0270])
+                expirePause()
+                check (dialog.Keys.IsRecording && dialog.Keys.Sequence=[0x0241;0x0270])
                       "Releasing Ctrl while F1 was still down ended the sequence"
-                pump 2100
-                check dialog.Keys.IsRecording "Releasing the last key did not start a fresh pause"
-                pump 1200
-                check (not dialog.Keys.IsRecording) "Recording did not end after the release pause"
+                // Disarm the old pause so only a fresh one started by the release can pass.
+                pause.Stop()
+                check (release (int Keys.F1)=claimedF1 && dialog.Keys.IsRecording && pause.Enabled)
+                      "Releasing the last key did not start a fresh pause"
+                expirePause()
+                check (not dialog.Keys.IsRecording && not pause.Enabled) "Recording did not end after the release pause"
                 dialog.Keys.StartRecording()
                 check (ShortcutRecording.routesToRecorder tab 0 && not (press tab false false false) && not (release tab)) "Unmodified Tab stopped navigating"
                 check (press tab false true false && release tab) "Alt+Tab was not recorded"
@@ -2407,7 +2423,7 @@ let main() =
             for key in [Keys.Control ||| Keys.K;Keys.Control ||| Keys.C] do pressKey dialog.Keys key |> ignore
             check (dialog.Keys.Sequence=[0x024B;0x0243] && dialog.Keys.IsRecording) (sprintf "Two keys in a row were taken as %A" dialog.Keys.Sequence)
             render dialog ("mouse-gestures-dialog-sequence-"+name)
-            pump 3300
+            expirePause()
             check (not dialog.Keys.IsRecording) "A pause after the keys did not end the recording"
             dialog.Keys.StartRecording()
             for key in [Keys.A;Keys.B;Keys.C;Keys.D] do pressKey dialog.Keys key |> ignore

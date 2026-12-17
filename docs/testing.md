@@ -15,7 +15,10 @@ locks its own output from build through reporting so a second run there waits
 before writing to the same files. Native suites and startup comparisons share
 one Windows session lock. A busy runner prints what it is waiting for and
 continues automatically when the lock is released. Ctrl+C cancels a queued run.
-Queue time does not count toward `-TimeoutSeconds`, which applies to each suite.
+The timeout starts when each suite launches, after the build and any queue wait.
+The default is 120 seconds, or 180 for `StartupGrouping` because it waits through
+several real application launches and handoffs. Coverage runs allow 420 seconds
+per suite. An explicit `-TimeoutSeconds` overrides all of these defaults.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File tests/Run-Tests.ps1
@@ -36,6 +39,9 @@ with local source and source-visible branches. Third-party assemblies and test
 hosts are excluded. HTML, Cobertura and a text summary are generated under
 `tests/coverage/<run-id>/report`. F# sequence points, branches and generated code
 mean that line percentages and AltCover's sequence-point percentages differ.
+AltCover also instruments the per-character comparisons in settings search.
+`SettingsTheme` checks both queries twice under coverage. Normal runs keep the
+full 50 updates and the two-second limit. Both runs check each first result.
 
 Set `WINDOWTABS_TEST_UI_CULTURE` to a culture such as `ko-KR` to run the suites with that display language while the app follows Windows.
 
@@ -44,7 +50,8 @@ from a thread not its own, as WinForms does under a debugger; the suites pass wi
 run with it finds what a debugging session would stop at.
 
 Each suite is still a standalone STA executable, not an individual test-case
-runner. `tests/Debug/test-results.jsonl` records suite attempts and exit codes.
+runner. `tests/Debug/test-results.jsonl` records each attempt, exit code, timeout
+status, execution time in milliseconds (`DurationMs`) and limit (`TimeoutSeconds`).
 Process failures are not retried. A zero exit code also requires the final
 `TEST_BODY_COMPLETE` marker, printed after the test body and cleanup checks.
 Reports from failed or interrupted runs are partial.
@@ -64,6 +71,10 @@ a complete local run reached 69.9% lines and 59.1% branches.
 and runs fresh test processes for each round. `-NoRetry` remains accepted for old
 commands but is no longer needed. Repeated runs include round numbers in filenames and JSON records. Use
 the full default suite when evaluating the CI coverage floors.
+
+`GroupOperations` runs all group sizes and checks on every run. Its dispatch
+measurements normally use a warm-up and up to four repeats. Set
+`WINDOWTABS_GROUP_BENCHMARKS=1` for the [full dispatch timing samples](performance.md#click-activation-and-grouped-operations-2026-10-04).
 
 GroupLifecycle exercises real, hidden helper HWNDs through the production desktop
 and group STAs: add, duplicate add, queued remove-then-add, reorder, cross-group transfer, removal after
@@ -93,20 +104,21 @@ dragging, shortcuts or user settings. Those need a separate end-to-end harness.
 CI runs Release build/smoke checks and three groups of Debug regression tests in
 parallel on separate runners. The final build check requires Release and every
 regression group to succeed. A failing group does not cancel the other groups.
-Each group uploads its own diagnostics. Groups are balanced by observed execution
-and compilation time rather than suite
-count: Architecture/SplitView/GroupEditor/StartupGrouping/WindowIcon, GroupOperations/SettingsEditors/CommandPalette,
-and the remaining nine suites.
+Each group uploads its own diagnostics. The [build workflow](../.github/workflows/build.yml)
+distributes all 18 default suites across the three runners according to measured
+compilation and execution time. `GroupOperations` and `PrintWindowProbe` share
+one runner so it builds their helper executable only once.
 Each job caches downloaded NuGet packages; each regression group restores the shared test-host
 dependencies once, and the Release job reuses its exe when compiling the desktop driver.
 Interactive desktop E2E still builds its own isolated Release copy. Native suites
-remain serial within each runner, with all 16 suites retained across the groups.
+remain serial within each runner.
 Push and pull request builds run without
 coverage instrumentation. The Monthly coverage workflow measures the full suite
 on the default branch at 08:00 China Standard Time on the first day of each month,
 enforces 50% line/branch coverage floors, and retains its reports for 90 days.
-It can also be triggered manually. Release CI uses the same three regression groups
-without coverage instrumentation. Its Full desktop E2E starts after the Release
+It can also be triggered manually. The [release workflow](../.github/workflows/release.yml)
+defines its own three regression groups without coverage instrumentation.
+Its Full desktop E2E starts after the Release
 build and smoke checks, in parallel with any remaining regression groups. Creating
 the release draft requires the build, every regression group and Full E2E to pass.
 The first cache miss still downloads dependencies; compare warm runs when measuring

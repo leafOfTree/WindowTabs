@@ -1989,12 +1989,20 @@ let main() =
         typeof<ListBox>.GetMethod("OnKeyDown",Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic).Invoke(result,[|box(new KeyEventArgs(Keys.Enter))|]) |> ignore
         Application.DoEvents()
         check (search.Text="" && appearance.control.Visible) "Search result did not navigate to the setting"
+        // AltCover instruments the character comparisons in all 20 languages.
+        // Exercise both queries twice under coverage and time the full burst on the normal build.
+        let updates = if TestInit.isCoverage then 4 else 50
         let searchTime = Diagnostics.Stopwatch.StartNew()
-        for i in 1..50 do
-            search.Text <- if i%2=0 then "Theme" else "Tab"
+        for i in 1..updates do
+            let query = if i%2=0 then "Theme" else "Tab"
+            search.Text <- query
+            let first = if result.Items.Count=0 then "" else string result.Items.[0]
+            check (first.IndexOf(query,StringComparison.OrdinalIgnoreCase)>=0)
+                  (sprintf "Search for %s left %A as the first result" query first)
         searchTime.Stop()
-        printfn "50 search updates: %d ms" searchTime.ElapsedMilliseconds
-        check (searchTime.ElapsedMilliseconds < 2000L) "Search updates are too slow"
+        printfn "%d search updates: %d ms" updates searchTime.ElapsedMilliseconds
+        check (searchTime.ElapsedMilliseconds < 2000L)
+              (sprintf "%d search updates took %d ms, expected less than 2000 ms" updates searchTime.ElapsedMilliseconds)
         search.Text <- "nonexistent-setting-xyz"
         Application.DoEvents()
         check (controls form |> Seq.exists(fun c -> c.Text="No matching settings.")) "Missing empty search state"
