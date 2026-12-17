@@ -108,7 +108,12 @@ type WindowLaunchTracker(?start:GroupTemplateItem -> Process, ?timeout:TimeSpan,
             let source = run.items.[index]
             let key = if source.appId="" then Path.GetFileName source.target else source.appId
             batch.failures.Add(key,reason)
-        | _ -> Notice.error (GroupTemplates.displayName item) reason
+        | NewTab _ ->
+            let app =
+                if AppIdentity.same item.target "explorer.exe" then tr Strings.MagicCards.fileExplorer
+                else GroupTemplates.displayName item
+            Notice.error (tr (Strings.GroupTemplates.newTabFailed app)) reason
+        | CommandLineGroup -> Notice.error (GroupTemplates.displayName item) reason
 
     let launchAll run =
         let packages = Dictionary<string * string,PackagedApp>()
@@ -353,7 +358,11 @@ type WindowLaunchTracker(?start:GroupTemplateItem -> Process, ?timeout:TimeSpan,
                 launch.attached <- false)
             Waiting
         | _ when closed run -> fail Strings.GroupTemplates.groupClosed
-        | None when run.elapsed.Elapsed>timeout -> fail (Strings.GroupTemplates.noWindow (int (Math.Ceiling timeout.TotalSeconds)))
+        | None when run.elapsed.Elapsed>timeout ->
+            let seconds = int (Math.Ceiling timeout.TotalSeconds)
+            match run.kind with
+            | NewTab _ -> fail (Strings.GroupTemplates.newTabTimeout seconds)
+            | _ -> fail (Strings.GroupTemplates.noWindow seconds)
         | None when reusedWindow run launch ->
             DebugLog.writef "Launch ended without a new window: index=%d existing=true elapsed=%dms" launch.index run.elapsed.ElapsedMilliseconds
             fail Strings.GroupTemplates.alreadyOpen

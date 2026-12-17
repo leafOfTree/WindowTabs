@@ -413,8 +413,10 @@ let main() =
             let mutable attempts = 0
             let mutable failLast = true
             let notices = ResizeArray<NoticeKind * string>()
+            let errors = ResizeArray<string * string>()
             let onlyProgress() = notices |> Seq.forall(fun (kind,_) -> kind=Progress)
             Notice.install(fun kind title message ->
+                if kind=NoticeKind.Error then errors.Add(title,message)
                 if title="Runtime template" || message.Contains(tr Strings.GroupTemplates.locationUnavailable) then
                     notices.Add(kind,message))
             let start (item:GroupTemplateItem) =
@@ -607,6 +609,12 @@ let main() =
                 let tab = forms.[forms.Count-1].Handle
                 pumpUntil "New tab did not join beside its anchor" (fun () ->
                     not launcher.IsBusy && (commandGroup :> IGroup).windows.list=[a;tab;b])
+                use silentTab = new WindowLaunchTracker(start=(fun _ -> null),timeout=TimeSpan.FromSeconds 1.)
+                silentTab.NewTab(commandGroup,a,Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows),"explorer.exe"))
+                pumpUntil "New tab never timed out" (fun () -> not silentTab.IsBusy)
+                check (errors.Contains(tr (Strings.GroupTemplates.newTabFailed (tr Strings.MagicCards.fileExplorer)),
+                                       tr (Strings.GroupTemplates.newTabTimeout 1)))
+                    "New tab timeout lost the action, app or wait time"
                 // One app creates a window, the other only activates its existing instance.
                 let mutable starts = 0
                 let mutable fresh = IntPtr.Zero
