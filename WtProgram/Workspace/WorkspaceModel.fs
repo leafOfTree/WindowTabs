@@ -131,6 +131,7 @@ and
     let removedEvent = Event<_>()
     member val independent = false with get,set
     member val tabLayout : GroupTabLayout option = None with get,set
+    member val taskbarChoice : bool option = None with get,set
     member val split : SavedSplit option = None with get,set
 
     member this.addWindow(window) =
@@ -168,6 +169,7 @@ and
         groupObj.setObject("placement", placementObj)
         groupObj.setObjectArray("windows", windowObjects)
         this.tabLayout |> Option.iter(fun layout -> groupObj.["tabLayout"] <- WorkspaceData.writeTabLayout layout)
+        this.taskbarChoice |> Option.iter(fun enabled -> groupObj.setBool("combineIconsInTaskbar",enabled))
         this.split |> Option.iter(fun split -> groupObj.["split"] <- WorkspaceData.writeSplit split)
         groupObj
 
@@ -176,6 +178,9 @@ and
             name = obj.getString("name").Value,
             placement = WorkspaceData.placement (obj.getObject("placement").Value))
         group.independent <- obj.["independent"] <> null && obj.["independent"].Type=JTokenType.Boolean && obj.getBool("independent")=Some true
+        match obj.["combineIconsInTaskbar"] with
+        | value when value<>null && value.Type=JTokenType.Boolean -> group.taskbarChoice <- obj.getBool("combineIconsInTaskbar")
+        | _ -> ()
         obj.getObjectArray("windows").Value.map(WorkspaceWindow.deserialize).iter(group.addWindow)
         match obj.["tabLayout"] with
         | :? JObject as layout -> group.tabLayout <- Some(WorkspaceData.tabLayout layout)
@@ -656,6 +661,7 @@ type WorkspaceModel() as this =
             let innerZorder = Map2(windowsInZorder.enumerate.map(fun(innerZorder, hwnd) -> hwnd, innerZorder))
             let wsGroup = WorkspaceGroup(
                 name = Localization.plain (Strings.AppRules.newGroup (i + 1)),
+                taskbarChoice = (group :?> GroupInfo).taskbarChoice,
                 placement = (
                     let hwnd = windowsInZorder.head
                     os.windowFromHwnd(hwnd).placement)
@@ -767,11 +773,14 @@ type WorkspaceModel() as this =
                                 // Kept on screen by its visible frame: the window frame sticks out of the
                                 // work area by its invisible border, which pulled every edge window in.
                                 window.setPlacement(WorkspaceData.fitPlacementOf monitors window.bounds window.visibleBounds (groupInfo?placement))
-                                if destination.IsNone && not (groupInfo :?> WorkspaceGroup).independent then
-                                    let next = Services.desktop.createGroup(Services.settings.getValue("combineIconsInTaskbar").cast<bool>())
-                                    if not (defaultArg session false) then (next :?> GroupInfo).group.isManual <- true
-                                    (groupInfo :?> WorkspaceGroup).tabLayout |> Option.iter(fun layout ->
-                                        (next :?> GroupInfo).invokeGroup(fun () -> (next :?> GroupInfo).group.applyTabLayout(layout)))
+                                let savedGroup = groupInfo :?> WorkspaceGroup
+                                if destination.IsNone && not savedGroup.independent then
+                                    let combined = savedGroup.taskbarChoice |> Option.defaultWith(fun () -> Services.settings.getValue("combineIconsInTaskbar").cast<bool>())
+                                    let next = Services.desktop.createGroup(combined) :?> GroupInfo
+                                    next.isTaskbarChosen <- savedGroup.taskbarChoice.IsSome
+                                    if not (defaultArg session false) then next.group.isManual <- true
+                                    savedGroup.tabLayout |> Option.iter(fun layout ->
+                                        next.invokeGroup(fun () -> next.group.applyTabLayout(layout)))
                                     destination <- Some next
                                     used.Add(groupInfo,next)
                                 match destination,owners.tryFind hwnd with

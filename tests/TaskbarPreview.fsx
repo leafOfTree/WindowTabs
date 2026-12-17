@@ -22,6 +22,32 @@ let main() =
     check (List.ofSeq previews=strip) "The first tab remained last in the preview list"
     TaskbarPreview.applyOrder (fun hwnd next -> if hwnd<>IntPtr(2) then place hwnd next) strip
     check (List.ofSeq previews=strip) "A missed registration-time move rotated correctly ordered previews"
+    let registered = ResizeArray<IntPtr>()
+    let mutable status = ""
+    let mutable selected = IntPtr.Zero
+    let mutable refuse = false
+    let register hwnd =
+        registered.Add hwnd
+        if refuse then -2147467259 else previews.Add hwnd; 0
+    let order hwnd next =
+        if not (previews.Contains hwnd) || (next<>IntPtr.Zero && not (previews.Contains next)) then -1
+        else place hwnd next; 0
+    let tabs = TaskbarPreview.Registrations(register,order,(fun hwnd -> selected <- hwnd; 0),(fun s -> status <- s))
+    let sync restart = tabs.Sync(strip,strip.Head,restart)
+    previews.Clear()
+    check (not (sync true) && registered.Count=0 && status.StartsWith("waiting")) "Registered before the button existed"
+    tabs.ButtonCreated()
+    check (not (sync true) && List.ofSeq previews=strip && selected=strip.Head) "Initial registration lost order or selection"
+    registered.Clear()
+    previews.Remove(IntPtr(2)) |> ignore
+    tabs.ButtonCreated()
+    check (not (sync true) && List.ofSeq registered=[IntPtr(2)] && List.ofSeq previews=strip) "Did not repair just the lost tab"
+    previews.Clear()
+    refuse <- true
+    check (sync true && sync false && not (sync false) && status="failed 0/4 RegisterTab=0x80004005") "Registration retries did not stop"
+    check (sync true) "A new event did not restart recovery"
+    refuse <- false
+    check (not (sync false) && List.ofSeq previews=strip && status="ok 4/4") "Delayed recovery failed"
     let changes = ResizeArray<IntPtr * bool>()
     let mutable shell = IntPtr(1)
     let visibility = TaskbarVisibility(changes.Add,shellIdentity=(fun () -> shell))

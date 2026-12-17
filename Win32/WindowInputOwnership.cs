@@ -25,6 +25,13 @@ namespace Bemo
         static readonly int CurrentPid = GetCurrentProcessId();
         static readonly int? CurrentIntegrity = GetProcessIntegrityLevel(CurrentPid);
 
+        // A missing token is not evidence of a permission mismatch.
+        public static bool HasDifferentIntegrity(int pid)
+        {
+            var target = GetProcessIntegrityLevel(pid);
+            return CurrentIntegrity.HasValue && target.HasValue && CurrentIntegrity.Value != target.Value;
+        }
+
         public static int? GetProcessIntegrityLevel(int pid)
         {
             if (pid <= 0) return null;

@@ -1,8 +1,22 @@
 # Changelog
 
-## Unreleased
+## v2026.12.17-beta.1 — 2026-12-17 (preview)
 
-Changes since v2026.11.20, not yet released.
+Changes since v2026.11.20.
+
+### Groups and workspaces
+
+- Save a group as a template to reopen its apps and folders together.
+- Move the tab bar to the bottom and keep multiple independent split views in a group.
+- Customize the color, thickness and corners of group borders.
+- Preserve each group's explicit taskbar choice across workspace and session restores. Groups without an override follow the global setting.
+
+### Taskbar and troubleshooting
+
+- Recover missing taskbar previews when switching tabs or rebuilding the taskbar button.
+- Keep repeated minimize and restore requests from reversing the previous action.
+- Identify more apps in settings and explain when different permissions prevent combining taskbar icons.
+- Show which app failed to open a new tab and explain when no new window appeared.
 
 ### Shortcuts and the palette
 

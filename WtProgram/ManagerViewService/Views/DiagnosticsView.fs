@@ -603,7 +603,10 @@ type DiagnosticsView() =
                     | Some DesktopUnknown -> "not combined: virtual desktop unknown"
                     | Some PlacementFailed -> "not combined: placement on the virtual desktop failed"
                     | None -> "off"
-                JObject(JProperty("windows",group.windows.count),JProperty("taskbar",state)) |> box) |> List.toArray)
+                let entry = JObject(JProperty("windows",group.windows.count),JProperty("taskbar",state))
+                TaskbarCombineStates.tryPreviews group.hwnd
+                |> Option.iter(fun status -> entry.["lastPreviewSync"] <- JValue(status))
+                box entry) |> List.toArray)
         // The longest part, and optional, comes last.
         if includeWindows.Checked then result.["windows"] <- windowDetails()
         result

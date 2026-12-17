@@ -335,16 +335,6 @@ type OS()=
                     with _ -> ()
         }
 
-    member this.dosDevices = 
-        let driveLetters = List2([0..25]).map(fun i -> char(int('A') + i))
-        driveLetters.choose <| fun driveLetter ->
-            let pathLength = 512
-            let path = StringBuilder(pathLength)
-            if WinBaseApi.QueryDosDevice(driveLetter.ToString() + ":", path, pathLength) then
-                Some(path.ToString(), driveLetter)
-            else
-                None
-
     member this.setSingleWinEvent (event:WinEvent) proc =
         let proc hWinEventHook _ hwnd idObject idChild dwEventThread dwmsEventTime =
             proc(hwnd)
@@ -784,28 +774,20 @@ and Pid(pid:int) =
     
     member this.isCurrentProcess = this.pid = os.pid
 
-    member this.canQueryProcess = Cell.cacheProp this <| fun() ->
-        let hProcess = WinBaseApi.OpenProcess(ProcessAccessRights.PROCESS_QUERY_INFORMATION, false, this.pid)
-        let result = hProcess <> IntPtr.Zero
-        WinBaseApi.CloseHandle(hProcess) |> ignore
-        result
-
-    member private this.processKernelPath = 
-        let hProcess = WinBaseApi.OpenProcess(ProcessAccessRights.PROCESS_QUERY_INFORMATION, false, this.pid)
-        let size = 1024
-        let sb = StringBuilder(size)
-        Psapi.GetProcessImageFileName(hProcess, sb, size) |> ignore
-        let processPath = sb.ToString()
-        WinBaseApi.CloseHandle(hProcess) |> ignore
-        processPath
-
+    /// Reading an elevated app's name needs less access than reading its command line.
     member this.processPath = Cell.cacheProp this <| fun() ->
-        let path = os.dosDevices.tryPick <| fun (device, drive) ->
-            if this.processKernelPath.StartsWith(device) then
-                Some(this.processKernelPath.Replace(device, drive.ToString() + ":"))
-            else
-                None
-        path.def(this.processKernelPath)
+        let handle = WinBaseApi.OpenProcess(ProcessAccessRights.PROCESS_QUERY_LIMITED_INFORMATION, false, pid)
+        if handle=IntPtr.Zero then "" else
+        try
+            let read (capacity:int) =
+                let mutable size = capacity
+                let buffer = StringBuilder(size)
+                if WinBaseApi.QueryFullProcessImageName(handle,0,buffer,&size) then buffer.ToString() else ""
+            let path = read 512
+            if path="" && Marshal.GetLastWin32Error()=122 then read 32768 else path
+        finally WinBaseApi.CloseHandle(handle) |> ignore
+
+    member this.canQueryProcess = not(String.IsNullOrWhiteSpace this.processPath)
 
     member this.exeName = Path.GetFileName(this.processPath).ToLower()
 

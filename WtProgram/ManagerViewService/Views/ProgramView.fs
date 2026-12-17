@@ -19,7 +19,7 @@ module private ProgramItems =
         item.Checks.[groupingColumn] <- Some grouping.selected
         if not grouping.editable then
             item.Dimmed <- true
-            item.Suffix <- tr Strings.AppRules.groupingRules
+            if item.Suffix="" then item.Suffix <- tr Strings.AppRules.groupingRules
             item.CheckEnabled <- [|true;false;false|]
     let window (window:Window) =
         TreeListItem(window.text,Icon=Option.toObj (ImgHelper.windowIcon window),Glyph=WindowGlyph)
@@ -66,6 +66,9 @@ type ProgramView() as this=
             showColors items
             list.Roots.AddRange(items)
             list.Rebuild()
+            panel.Description <-
+                if items |> List.exists(fun item -> item.WarningTip<>"") then tr Strings.AppRules.permissionGuide
+                else ""
             panel.Status <- ""),
         ImgHelper.disposeItems,
         (fun error -> panel.Status <- tr (Strings.AppRules.scanFailed error.Message)))
@@ -162,7 +165,11 @@ type ProgramView() as this=
                                         items.Add(item)
                                         item
                                 cancellation.ThrowIfCancellationRequested()
-                                if window.isWindow then exe.Add(ProgramItems.window window) |> ignore
+                                if window.isWindow then
+                                    if exe.Suffix="" && ApplicationNames.differentPermissions window then
+                                        exe.Suffix <- tr Strings.AppRules.differentPermissions
+                                        exe.WarningTip <- tr Strings.AppRules.permissionHint
+                                    exe.Add(ProgramItems.window window) |> ignore
                     with
                     | :? OperationCanceledException -> reraise()
                     | _ -> () // A window/process can disappear while scanning.

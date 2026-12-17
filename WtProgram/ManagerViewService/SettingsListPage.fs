@@ -137,6 +137,12 @@ type SettingsListPage(title:string, description:string, list:Control, actions:Co
         else base.OnMouseWheel(e)
     /// Short note above the list (scan progress, counts, errors).
     member _.Status with get() = status.Text and set(value) = status.Text <- value; this.PerformLayout()
+    member _.Description
+        with get() = detail.Text
+        and set(value) =
+            if detail.Text<>value then
+                detail.Text <- value
+                this.PerformLayout()
     override this.OnLayout(e) =
         base.OnLayout(e)
         if not (isNull heading) && not arranging then

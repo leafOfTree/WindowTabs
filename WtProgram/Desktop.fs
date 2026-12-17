@@ -195,6 +195,7 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
     member val combiningTurnedTo : bool option = None with get,set
     /// The group's tab menu chose whether to combine its taskbar icons, so the setting leaves it alone. Main thread only.
     member val isTaskbarChosen = false with get, set
+    member this.taskbarChoice = if this.isTaskbarChosen then Some enableSuperBar else None
     /// Its windows are moving to a group that replaces it. Main thread only.
     member val isRetiring = false with get, set
     /// Explicit rules claim only groups they created; manual groups remain untouched.
@@ -271,7 +272,7 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
             desktopDispatcher.Post attach)
     member private this.destroy() = this.invokeGroup <| fun() ->
         for hwnd in this.group.windows.items.list do
-            GroupRestartState.saveTaskbar hwnd (if this.isTaskbarChosen then Some enableSuperBar else None)
+            GroupRestartState.saveTaskbar hwnd this.taskbarChoice
         this.group.destroy()
     member private x.switchWindow(next, force) = this.invokeGroup <| fun() -> this.group.switchWindow(next, force)
 

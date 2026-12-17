@@ -1176,6 +1176,24 @@ let main() =
         assertTrue (hoveredAction() = -1) "A row's actions stay after the pointer leaves it"
         list.SetExpanded(workspace,true)
         assertTrue (expandedRows=["Morning",true]) "Expanding a row is not reported"
+    do
+        use list = new SettingsTreeList([TreeListColumn("App",0,TextColumn);TreeListColumn("Tabs",80,CheckColumn)],Size=Size(Dpi.scale 500,Dpi.scale 160))
+        let app = TreeListItem("Steam++.exe",Glyph=WindowGlyph,Suffix=tr Strings.AppRules.differentPermissions,WarningTip=tr Strings.AppRules.permissionHint,Checks=[|None;Some true|])
+        let other = TreeListItem("Other")
+        list.Roots.AddRange([app;other])
+        list.Rebuild()
+        let hover row x =
+            let bounds = (list.RowBounds row).Value
+            let mouse = MouseEventArgs(MouseButtons.None,0,x,bounds.Top+bounds.Height/2,0)
+            typeof<SettingsTreeList>.GetMethod("OnMouseMove",BindingFlags.Instance ||| BindingFlags.NonPublic ||| BindingFlags.Public).Invoke(list,[|box mouse|]) |> ignore
+            typeof<SettingsTreeList>.GetField("tooltipText",BindingFlags.Instance ||| BindingFlags.NonPublic).GetValue(list) :?> string
+        let left = list.NameLeft app
+        let suffix = left+TextRenderer.MeasureText(app.Text,list.Font).Width+Dpi.scale 12
+        for x in [left-Dpi.scale 14;left+Dpi.scale 5;suffix] do
+            assertTrue (hover app x=app.WarningTip) "The permission tip missed the icon, name or warning"
+            assertTrue (hover other x="") "The permission tip stayed on another app"
+        for x in [5;370;460;498] do
+            assertTrue (hover app (Dpi.scale x)="") "The permission tip covered empty space or a checkbox"
     // The report view scrolls its full-height text box by pixels from the settings scrollbar.
     do
         use host = new Form(ShowInTaskbar=false,StartPosition=FormStartPosition.Manual,Location=Point(-20000,-20000),ClientSize=Size(300,200))

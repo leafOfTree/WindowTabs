@@ -1667,9 +1667,20 @@ let main() =
             onGroup combined (fun group -> group.minimizeAll())
             pumpUntil "A combined group did not minimize" (fun () -> before |> List.forall WinUserApi.IsIconic)
             pumpUntil "A minimized combined group lost its tab order" (fun () -> zorder() = before)
+            let groupCommand (command:int) =
+                onGroup combined (fun _ ->
+                    let host = owner(owner before.Head)
+                    check (TaskbarProxies.contains host) "Missing combined taskbar host"
+                    WinUserApi.SendMessage(host,WindowMessages.WM_SYSCOMMAND,IntPtr(command),IntPtr.Zero) |> ignore)
+            pumpUntil "Combined minimize did not finish" (fun () -> onGroup combined (fun group -> group.isPlacementIdle))
+            groupCommand SystemMenuCommandValues.SC_MINIMIZE
+            check (before |> List.forall WinUserApi.IsIconic) "A repeated taskbar minimize restored a grouped window"
             WinUserApi.ShowWindow(before.Head, ShowWindowCommands.SW_RESTORE) |> ignore
             pumpUntil "A combined group did not restore with its tab" (fun () -> before |> List.forall (WinUserApi.IsIconic >> not))
             pumpUntil (sprintf "Restoring a combined group changed its tab order: %A, was %A" (zorder()) before) (fun () -> zorder() = before)
+            pumpUntil "Combined restore did not finish" (fun () -> onGroup combined (fun group -> group.isPlacementIdle))
+            groupCommand SystemMenuCommandValues.SC_RESTORE
+            check (before |> List.forall (WinUserApi.IsIconic >> not)) "A repeated taskbar restore minimized a grouped window"
             // Windows lays an owned window out above the taskbar when minimized, as a small title bar.
             let minimizedBar = OS().windowFromHwnd d
             WinUserApi.ShowWindow(d, ShowWindowCommands.SW_SHOWMINNOACTIVE) |> ignore
@@ -1779,6 +1790,7 @@ let main() =
             // Save and restore the production workspace across group STAs, after defaults change.
             let left = desktopApi.createGroup(false) :?> GroupInfo
             let right = desktopApi.createGroup(false) :?> GroupInfo
+            left.isTaskbarChosen <- true
             let leftLayout = {border=None;dock=TabDockLeft;columnWidth=284;normalAlignment=TabRight;insideAlignment=TabCenter;transparentMode=false;keepWindowSizes=false;iconOnly=true;position=None}
             let rightLayout = {border=Some {visibility=Some false;width=6;radius= -1;includeTabs=true;activeOnly=true;opacity=75;color=Some(PaletteColor 4)};dock=TabDockRight;columnWidth=316;normalAlignment=TabLeft;insideAlignment=TabRight;transparentMode=false;keepWindowSizes=false;iconOnly=false;position=None}
             for info,hwnd,layout in [left,a,leftLayout;right,b,rightLayout] do
@@ -1810,6 +1822,9 @@ let main() =
             let independent = saved.groups.list |> List.filter(fun group -> (group :?> WorkspaceGroup).independent)
             check (independent.Length=1) "The independent window was lost or a grouped window was saved twice"
             let selectedGroup = reloaded.workspaces.head.groups.list |> List.map(fun group -> group :?> WorkspaceGroup) |> List.find(fun group -> group.tabLayout=Some leftLayout)
+            check (selectedGroup.taskbarChoice=Some false &&
+                   (reloaded.workspaces.head.groups.list |> List.exists(fun group -> (group :?> WorkspaceGroup).taskbarChoice.IsNone)))
+                  "Workspace save confused a group's explicit taskbar choice with the global default"
             let untouchedBounds = OS().windowFromHwnd(b).bounds
             let untouchedLayout = onGroup right (fun group -> group.tabLayout)
             let workspaceBefore = reloaded.workspaces.head.serialize().ToString()
@@ -1837,6 +1852,7 @@ let main() =
             check (verified.Value.restored=0 && verified.Value.windows.IsEmpty && verified.Value.failed.Length=1)
                   "A window in another group was reported as successfully restored"
             check ((snd single.groups.Head :?> GroupInfo).group.isManual) "Auto grouping could merge a manually restored group"
+            check ((snd single.groups.Head :?> GroupInfo).taskbarChoice=Some false) "Restore lost the group's taskbar choice"
             check (nativeOrder right=[b] && OS().windowFromHwnd(b).bounds=untouchedBounds && onGroup right (fun group -> group.tabLayout)=untouchedLayout)
                   "Restoring one saved group changed another live group's membership, placement or layout"
             check (reloaded.workspaces.head.serialize().ToString()=workspaceBefore) "Restoring a single group changed the saved workspace"
@@ -1963,7 +1979,7 @@ let main() =
                             preview=fun thumbnail -> previewRequests.Add(text,thumbnail); Some(Img(Sz(320,200))) }
                 let info texts : TbButton =
                     { icon=Drawing.SystemIcons.Application; otherIcons=[]; text="Order"; bounds=Rect(Pt(-20000,-20000),Sz(320,200))
-                      activate=ignore; toggleMinimizeRestore=ignore; close=ignore; tabs=List2(texts |> List.map tab) }
+                      activate=ignore; setMinimized=ignore; close=ignore; tabs=List2(texts |> List.map tab) }
                 let mutable popupVisible = false
                 let flyout after cls title =
                     if cls<>"XamlExplorerHostIslandWindow" || title<>"TaskbarExtendedUIFlyout" then IntPtr.Zero
@@ -2031,6 +2047,9 @@ let main() =
                     check (not button.isResendingTabOrder) "An unchanged order is sent again"
                     button.update(info ["c";"a";"b"])
                     check (not button.isResendingTabOrder) "A drag without a new preview scheduled another sort"
+                    button.verifyAfterTabSwitch()
+                    check button.isResendingTabOrder "A tab switch did not schedule preview verification"
+                    pumpUntil "Preview verification did not settle" (fun () -> not button.isResendingTabOrder)
                     button.update(info ["a";"b";"c"])
                     let backgroundPreview = (button.tryTabWindow "b").Value.hwnd
                     for message in [WindowMessages.WM_DWMSENDICONICTHUMBNAIL; WindowMessages.WM_DWMSENDICONICLIVEPREVIEWBITMAP] do

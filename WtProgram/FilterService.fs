@@ -4,8 +4,6 @@ open System
 type FilterService() as this =
     let os = OS()
     let blackListedExeNames = 
-        // Elevated apps such as Task Manager need no entry: a process WindowTabs cannot query, as
-        // when WindowTabs is not elevated itself, is never an app window. Elevated, it manages them.
         if System.Diagnostics.Debugger.IsAttached then Set2(List2(["devenv.exe"])) else Set2(List2())
 
     member this.includedPaths 
@@ -39,12 +37,12 @@ type FilterService() as this =
 
     member this.isAppWindow (window:Window) =
         let tests = List2([
-            fun() -> window.pid.canQueryProcess
             fun() -> this.isAppWindowStyle(window)
             fun() -> window.pid.isCurrentProcess.not
             fun() -> window.isWindow
             fun() -> window.isVisible
             fun() -> not window.isTopMost || GroupTopmost.marked window.hwnd
+            fun() -> window.pid.canQueryProcess
             fun() -> this.isValidOwner(window)
             //Win32 Dialogue class
             fun() -> window.className <> "#32770"
