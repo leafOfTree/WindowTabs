@@ -1037,6 +1037,15 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             if splitPending && FollowerPlacement.queue.isIdle(placementOwner) then this.checkSplitSettled()
             if pendingMinimizeStates.Count=0 then minimizeStateTimer.Stop()
 
+    member private this.restoreOrderIfIdle(order:List2<IntPtr>) =
+        // A newer placement owns the stacking order until its completion has been handled.
+        if not isDestroyed.value && not this.isSplit && this.isPlacementIdle then
+            let wanted = order.where(fun hwnd -> this.windows.contains hwnd && WinUserApi.IsWindow hwnd && not(isMinimized hwnd))
+            let actual : List2<IntPtr> = this.inZorder(wanted)
+            if wanted.list.Length>1 && wanted.tryHead=zorderCell.value.tryHead && actual.list<>wanted.list then
+                this.os.setZorder(wanted)
+                this.withUpdate(fun () -> this.saveZorder())
+
     /// A tab can finish restoring after the order was put back, and Windows raises it as it does,
     /// over another tab behind. Once that has had the time, the order is put back again, unless
     /// another tab has come to the front meanwhile.
@@ -1045,12 +1054,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         timer.Tick.Add(fun _ ->
             timer.Stop()
             timer.Dispose()
-            if not isDestroyed.value && not reconcileMinimizeState && not this.isSplit then
-                let wanted = order.where(fun hwnd -> this.windows.contains hwnd && WinUserApi.IsWindow hwnd && not(isMinimized hwnd))
-                let actual : List2<IntPtr> = this.inZorder(wanted)
-                if wanted.list.Length>1 && wanted.tryHead=zorderCell.value.tryHead && actual.list<>wanted.list then
-                    this.os.setZorder(wanted)
-                    this.withUpdate(fun () -> this.saveZorder()))
+            this.restoreOrderIfIdle(order))
         timer.Start()
 
     /// Native snap events arrive for every follower. Wait for them to go quiet before fixing
@@ -3657,15 +3661,19 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                     else
                         let previous = (this.os.windowFromHwnd oldTop).prevZorder
                         Some(if previous.hwnd=this.ts.hwnd then previous.prevZorder.hwnd else previous.hwnd)
+                // Aligning a shared-size tab as a follower would put it behind the tab it
+                // replaces. Let activation choose the new top before taking the stacking anchor.
+                let alignAfterActivation = oldTop<>hwnd && groupLayout=GroupLayout.Single && not this.parkInactive
                 match landing with
                 | Some place when this.keepSizes && placement.value.IsSome && not (window.isMaximized || window.isMinimized) ->
                     let origin = (place window).add(window.bounds.location.sub(window.visibleBounds.location))
                     IndependentWindowParking.restoreAt hwnd origin
-                | _ -> this.adjustWindowPlacement hwnd
+                | _ -> if not alignAfterActivation then this.adjustWindowPlacement hwnd
                 dragReleasedEvent.Trigger hwnd
                 // Placement can already expose the dropped window. Fading the previous tab
                 // over it here briefly brings that tab back after the drop.
                 this.activate(hwnd,true,false,?aboveTarget=aboveTarget)
+                if alignAfterActivation then this.adjustWindowPlacement hwnd
     member this.dragReleased = dragReleasedEvent.Publish
 
     /// The tab after a closed one. No fade: the window shown is the one Windows brought up for

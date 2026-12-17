@@ -888,13 +888,17 @@ let main() =
                 let hook = cell.GetType().GetProperty("value").GetValue(cell) :?> IDisposable option
                 hook |> Option.iter(fun subscription -> subscription.Dispose())
                 cell.GetType().GetMethod("set").Invoke(cell,[|box (None:IDisposable option)|]) |> ignore)
+        let benchmark = Environment.GetEnvironmentVariable("WINDOWTABS_GROUP_BENCHMARKS")="1"
         let preparedSamples name count prepare action =
             let wait() = waitOperation()
             onGroup prepare
             wait()
             onGroup(fun group -> action group 0)
             wait()
-            let values = [for index in 1..count do
+            // The warm-up and four repeats visit all five selection targets and both move directions.
+            // Collect the longer timing distributions only for a benchmark run.
+            let repeats = if benchmark then count else min 4 count
+            let values = [for index in 1..repeats do
                             onGroup prepare
                             wait()
                             let value = onGroup(fun group ->
@@ -903,7 +907,8 @@ let main() =
                                 clock.Elapsed.TotalMilliseconds)
                             wait()
                             yield value] |> List.sort
-            printfn "PERF %s dispatch-median=%.3fms dispatch-p95=%.3fms" name values.[count/2] values.[min (count-1) (int(float count*0.95))]
+            if benchmark then
+                printfn "PERF %s dispatch-median=%.3fms dispatch-p95=%.3fms" name values.[count/2] values.[min (count-1) (int(float count*0.95))]
         let samples name count action = preparedSamples name count ignore action
         try
             for count in [2;5;10;20] do
@@ -1845,7 +1850,12 @@ let main() =
                     // Reorder may arrive between native placement and its stacking correction.
                     // Hold that phase by notification, rather than guessing its duration.
                     waitOperation()
-                    let source,follower = onGroup(fun group -> group.topWindow,group.zorder.value.tail.head)
+                    let source,order = onGroup(fun group -> group.topWindow,group.zorder.value)
+                    let follower = order.tail.head
+                    let stacking() =
+                        let windows = Win32Helper.GetWindowsInZOrder()
+                        Array.IndexOf(windows,follower),Array.IndexOf(windows,source)
+                    let restoreOrder group = invoke "restoreOrderIfIdle" group [|box order|] |> ignore
                     let followerForm = forms.[handles |> List.findIndex((=)follower)]
                     for command in [ShowWindowCommands.SW_SHOWMAXIMIZED;ShowWindowCommands.SW_SHOWNOACTIVATE] do
                         onHelper(fun () -> OS().windowFromHwnd(source).showWindow(command))
@@ -1872,17 +1882,32 @@ let main() =
                                     owner=pid && window.isVisible &&
                                     (WinUserApi.GetWindowLong(window.hwnd,WindowLongFieldOffset.GWL_EXSTYLE).ToInt64() &&& int64 WindowsExtendedStyles.WS_EX_TOPMOST)<>0L)
                                 |> List.map(fun window -> window.hwnd,window.bounds)
-                            check (OS().windowFromHwnd(follower).zorder < OS().windowFromHwnd(source).zorder)
+                            let f,s = stacking()
+                            check (f>=0 && f<s)
                                   (sprintf "Placement fixture did not temporarily raise the follower: follower %d source %d, our topmost windows %A, foreground %A"
-                                       (OS().windowFromHwnd(follower).zorder) (OS().windowFromHwnd(source).zorder) (topmost()) (WinUserApi.GetForegroundWindow()))
+                                       f s (topmost()) (WinUserApi.GetForegroundWindow()))
+                            // Deliver the previous restore's delayed check while the new placement is held.
+                            onGroup restoreOrder
+                            let f,s = stacking()
+                            check (f>=0 && f<s) "A delayed restore changed the stacking order during placement"
                             onGroup(fun group -> invoke "handleWindowEvent" group [|box follower;box WinEvent.EVENT_OBJECT_REORDER|] |> ignore)
                             check (onGroup(fun group -> group.topWindow=source && group.ts.zorder.head=Tab(source)))
                                   "A placement reorder changed the selected tab before completion"
                         finally resume.Set()
                         waitOperation()
-                        check (onGroup(fun group -> group.topWindow=source) && OS().windowFromHwnd(source).zorder < OS().windowFromHwnd(follower).zorder)
+                        let f,s = stacking()
+                        check (onGroup(fun group -> group.topWindow=source) && s>=0 && s<f)
                               "Placement completion did not keep the original tab above its follower"
                         check (WinUserApi.GetForegroundWindow()=focused) "Background placement stole the foreground"
+                    // A late native raise still needs correcting once placement is idle.
+                    onGroup(fun group ->
+                        OS().windowFromHwnd(follower).insertAfter(WindowHandleTypes.HWND_TOP)
+                        OS().windowFromHwnd(source).insertAfter(follower)
+                        let f,s = stacking()
+                        check (f>=0 && f<s) "Could not stage a late native raise after placement"
+                        restoreOrder group
+                        let f,s = stacking()
+                        check (s>=0 && s<f) "An idle restore left the follower above the selected window")
                     // Reproduce an owned strip being hidden after the early restore events.
                     // No foreground event or click is allowed to repair it for us.
                     let joining = handles.[1]
@@ -2219,26 +2244,7 @@ let main() =
                 let location = typeof<WindowGroup>.GetFields(flags) |> Array.find(fun field -> field.Name="pendingLocations")
                 check ((location.GetValue(group) :?> Collections.Generic.HashSet<IntPtr>).Count=0) "Processed location event remained queued")
 
-            // Same-process GetWindowText itself sends WM_GETTEXT synchronously.
-            // Use a foreign process to model ordinary desktop application tabs.
-            let options = ProcessStartInfo(Path.Combine(__SOURCE_DIRECTORY__,"Debug","PrintWindowHelper.exe"))
-            options.UseShellExecute <- false
-            options.CreateNoWindow <- true
-            options.RedirectStandardOutput <- true
-            options.RedirectStandardError <- true
-            use foreign = Process.Start(options)
-            let output = Collections.Concurrent.ConcurrentQueue<string>()
-            foreign.OutputDataReceived.Add(fun args -> if not(isNull args.Data) then output.Enqueue(args.Data))
-            foreign.ErrorDataReceived.Add(fun args -> if not(isNull args.Data) then output.Enqueue(args.Data))
-            foreign.BeginOutputReadLine()
-            foreign.BeginErrorReadLine()
-            let mutable foreignHwnd = IntPtr.Zero
-            try
-                pumpUntil(fun () ->
-                    output.ToArray() |> Array.tryFind(fun line -> line.StartsWith("PROBE_HWND="))
-                    |> Option.iter(fun line -> foreignHwnd <- IntPtr(Int64.Parse(line.Substring(11))))
-                    foreignHwnd<>IntPtr.Zero || foreign.HasExited)
-                check (foreignHwnd<>IntPtr.Zero) "Foreign icon helper did not start"
+            let menu,closeTexts,closeAllOf =
                 // The tab menu as the decorator builds it on a right click.
                 let menu hwnd = onGroup(fun group ->
                     let decorator = typeof<TabStrip>.GetFields(flags) |> Array.find(fun field -> field.FieldType=typeof<ITabStripMonitor>)
@@ -2452,6 +2458,31 @@ let main() =
                 (groupColorItem handles.Head).click()
                 check groupColor.Value.IsNone "Remember color for this group chosen again did not forget the group's colour"
                 check (not (List.contains (closeAllOf handles.Head) (closeTexts handles.Head))) "A group of one program offers closing that program's windows"
+                menu,closeTexts,closeAllOf
+
+            // Same-process GetWindowText itself sends WM_GETTEXT synchronously.
+            // Use a foreign process to model ordinary desktop application tabs.
+            let options = ProcessStartInfo(Path.Combine(__SOURCE_DIRECTORY__,"Debug","PrintWindowHelper.exe"))
+            options.UseShellExecute <- false
+            options.CreateNoWindow <- true
+            options.RedirectStandardOutput <- true
+            options.RedirectStandardError <- true
+            let gateName = "WindowTabs-Position-" + Guid.NewGuid().ToString("N")
+            use resumePosition = new EventWaitHandle(false,EventResetMode.ManualReset,gateName)
+            options.EnvironmentVariables.["WINDOWTABS_POSITION_GATE"] <- gateName
+            use foreign = Process.Start(options)
+            let output = Collections.Concurrent.ConcurrentQueue<string>()
+            foreign.OutputDataReceived.Add(fun args -> if not(isNull args.Data) then output.Enqueue(args.Data))
+            foreign.ErrorDataReceived.Add(fun args -> if not(isNull args.Data) then output.Enqueue(args.Data))
+            foreign.BeginOutputReadLine()
+            foreign.BeginErrorReadLine()
+            let mutable foreignHwnd = IntPtr.Zero
+            try
+                pumpUntil(fun () ->
+                    output.ToArray() |> Array.tryFind(fun line -> line.StartsWith("PROBE_HWND="))
+                    |> Option.iter(fun line -> foreignHwnd <- IntPtr(Int64.Parse(line.Substring(11))))
+                    foreignHwnd<>IntPtr.Zero || foreign.HasExited)
+                check (foreignHwnd<>IntPtr.Zero) "Foreign icon helper did not start"
                 (info :> IGroup).addWindow(foreignHwnd,false)
                 pumpUntil(fun () -> onGroup(fun group ->
                     group.windows.contains(foreignHwnd) &&
@@ -2538,6 +2569,7 @@ let main() =
                     cell.GetType().GetMethod("set").Invoke(cell,[|box value|]) |> ignore
                     invoke "updatePlacements" group [||] |> ignore)
                 let waitPlacement() = waitOperation()
+                let expectedFollowers = List.sort (handles.Tail@[foreignHwnd])
                 for delay in [0;50;100] do
                     WinUserApi.SendMessage(foreignHwnd,0x804E,IntPtr(delay),IntPtr.Zero) |> ignore
                     let timings = ResizeArray<float>()
@@ -2564,7 +2596,11 @@ let main() =
                         waitPlacement()
                         completions.Add(completion.Elapsed.TotalMilliseconds)
                         check (queued>=0.0) "Queued group UI marker was lost"
-                        check (onGroup(fun group -> group.zorder.value.tail.list |> List.forall(fun hwnd -> OS().windowFromHwnd(hwnd).isMaximized))) "Foreign slow follower did not maximize"
+                        let followers = onGroup(fun group -> group.zorder.value.tail.list)
+                        let missed = followers |> List.filter(fun hwnd -> not(OS().windowFromHwnd(hwnd).isMaximized))
+                        if foreign.HasExited || List.sort followers<>expectedFollowers || not missed.IsEmpty then
+                            failwithf "Foreign slow follower did not maximize: delay=%dms helper=%A exited=%b followers=%d not maximized=%A"
+                                delay foreignHwnd foreign.HasExited followers.Length missed
                         timings.Add(duration)
                         waits.Add(queued)
                         requests.Add(WinUserApi.SendMessage(foreignHwnd,0x8050,IntPtr.Zero,IntPtr.Zero).ToInt32())
@@ -2574,17 +2610,18 @@ let main() =
                     printfn "PERF 21tabs-maximize-foreign-%dms-position dispatch-median=%.3fms queued-ui-median=%.3fms completion-median=%.3fms requests=%A raw-ui-ms=%A" delay sorted.[2] queued.[2] complete.[2] (requests.ToArray()) (waits.ToArray())
                     if delay>0 then check (complete.[2]>=float delay) "Slow placement completion was not measured"
                     if delay=100 then check (queued.[2]<50.0) "An independent 100ms positioning handler still blocked group UI work"
-                // A restore supersedes pending maximize requests even while the
-                // slow foreign window is still processing the first transition.
+                // Hold the native request until its replacement is queued. The two processes
+                // may not both be scheduled within a single simulated 100 ms delay.
                 WinUserApi.SendMessage(foreignHwnd,0x804E,IntPtr(100),IntPtr.Zero) |> ignore
                 apply ShowWindowCommands.SW_SHOWNORMAL
                 waitPlacement()
-                let positionRequests() = output.ToArray() |> Array.filter((=) "POSITION_REQUEST") |> Array.length
-                let beforePosition = positionRequests()
-                apply ShowWindowCommands.SW_SHOWMAXIMIZED
-                pumpUntil(fun () -> positionRequests()>beforePosition)
-                check (not(onGroup(fun group -> group.isPlacementIdle))) "Slow transition finished before replacement could be tested"
-                apply ShowWindowCommands.SW_SHOWNORMAL
+                WinUserApi.SendMessage(foreignHwnd,0x8051,IntPtr.Zero,IntPtr.Zero) |> ignore
+                try
+                    apply ShowWindowCommands.SW_SHOWMAXIMIZED
+                    pumpUntil(fun () -> output.ToArray() |> Array.contains "POSITION_HELD")
+                    check (not(onGroup(fun group -> group.isPlacementIdle))) "A held placement was reported as idle"
+                    apply ShowWindowCommands.SW_SHOWNORMAL
+                finally resumePosition.Set() |> ignore
                 waitPlacement()
                 check (not(OS().windowFromHwnd(foreignHwnd).isMaximized)) "Restore was dropped while a maximize call was in flight"
                 for _ in 1..10 do

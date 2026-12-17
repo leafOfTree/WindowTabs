@@ -459,10 +459,11 @@ remain a separate investigation: a temporary experiment using the existing
 animation suppression did not consistently remove its high helper-window cost,
 and that unproven production change was reverted.
 
-Reproduce serially, without another native UI suite running:
+To collect the full dispatch distributions, enable the extra repetitions for
+the test process. The standard run keeps the same functional checks.
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -Command "& ./tests/Run-Tests.ps1 -Suites GroupOperations,GroupLifecycle,TabInteraction"
+powershell -NoProfile -ExecutionPolicy Bypass -Command '$env:WINDOWTABS_GROUP_BENCHMARKS=1; & ./tests/Run-Tests.ps1 -Suites GroupOperations,GroupLifecycle,TabInteraction'
 ```
 
 Component medians/p95 and the completion marker are recorded in

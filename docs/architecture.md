@@ -86,6 +86,9 @@ but removes its old stacking anchor. Foreground notifications do not replace the
 group's frame with that follower's unfinished native placement.
 If the previous top's native show state changed before its event arrived, selection
 captures that source state and queues its followers before promoting the new tab.
+When a tab drops into a single group with a shared frame, activation precedes
+alignment so the worker cannot place the new tab behind the one it replaces.
+Windows that keep their own size still land at the pointer before activation.
 When a foreground notification or restore completion observes a changed frame first,
 it also queues the followers: caching that frame alone would lose the transition
 if selection changed before the source's location notification arrived.
