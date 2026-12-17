@@ -2253,9 +2253,10 @@ let main() =
                     try
                         let items = decorator.GetType().GetMethod("contextMenu",flags).Invoke(decorator,[|box hwnd|]) :?> List2<ContextMenuItem>
                         match items.list |> List.skipWhile(function CmiDeferred(name,_) -> name<>Localization.tr Strings.Commands.moveTabToGroup.caption | _ -> true) with
-                        | CmiDeferred _ :: CmiRegular save :: CmiRegular pin :: CmiRegular top :: CmiPopUp behavior :: CmiSeparator :: _ ->
+                        | CmiDeferred _ :: CmiRegular save :: CmiRegular pin :: CmiRegular top :: CmiRegular border :: CmiPopUp behavior :: CmiSeparator :: _ ->
                             check (save.text=Localization.tr Strings.GroupTemplates.saveFromGroup &&
                                    top.text=Localization.tr Strings.TabMenu.groupTopmost &&
+                                   border.text=Localization.tr Strings.TabMenu.borderEdit &&
                                    behavior.text=Localization.tr Strings.TabMenu.windowBehavior &&
                                    List.contains pin.text [Localization.tr Strings.Commands.pinTab.caption;Localization.tr Strings.Commands.unpinTab.caption])
                                   "Tab group actions are out of order"
