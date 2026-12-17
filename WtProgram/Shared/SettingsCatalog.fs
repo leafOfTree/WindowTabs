@@ -125,9 +125,12 @@ module SettingsCatalog =
         { id="active-tab-indicator"; page=AppearanceSettings; text=Strings.Settings.activeTabIndicator; binding=Choice("activeTabIndicator",["Edge";"Bar";"Side";"Outline";"Off"],"Edge") }
         { id="tab-text-bold"; page=AppearanceSettings; text=Strings.Settings.tabTextBold; binding=Choice("tabTextWeight",["Never";"Active";"All"],"Active") }
         { id="icons-only"; page=AppearanceSettings; text=Strings.Settings.iconsOnly; binding=Toggle("showIconsOnly",false,false) }
-        { id="group-borders"; page=AppearanceSettings; text=Strings.Settings.showGroupBorders; binding=Toggle("showGroupBorders",false,false) }
         { id="tab-add-button"; page=AppearanceSettings; text=Strings.Settings.tabAddButton; binding=Choice("tabAddButton",["Never";"Hover";"Always"],"Hover") }
         { id="tab-close-button"; page=AppearanceSettings; text=Strings.Settings.tabCloseButton; binding=Choice("tabCloseButton",["Never";"Active";"ActiveAndHover"],"ActiveAndHover") }
+        { id="group-borders"; page=AppearanceSettings; text=Strings.Settings.showGroupBorders; binding=Toggle("showGroupBorders",false,false) }
+        { id="group-border-style"; page=AppearanceSettings; text=Strings.Settings.groupBorderStyle; binding=Navigation }
+        { id="border-includes-tabs"; page=AppearanceSettings; text=Strings.Settings.borderIncludesTabs; binding=Toggle("borderIncludesTabs",false,false) }
+        { id="active-group-border-only"; page=AppearanceSettings; text=Strings.Settings.activeGroupBorderOnly; binding=Toggle("activeGroupBorderOnly",false,false) }
         { id="tabOpacity"; page=AppearanceSettings; text=Strings.Settings.tabOpacity; binding=Number(opacityRange) }
         { id="tabHeight"; page=AppearanceSettings; text=Strings.Settings.tabHeight; binding=Number(12,120) }
         { id="tabMaxWidth"; page=AppearanceSettings; text=Strings.Settings.tabMaxWidth; binding=Number(60,1000) }
@@ -143,8 +146,8 @@ module SettingsCatalog =
         { id="settings-reset"; page=DiagnosticsSettings; text=Strings.Settings.settingsReset; binding=Navigation }
     ]
     let find id = all |> List.find(fun item -> item.id=id)
-    /// Found and set in the command palette only: the settings window has no row for them.
-    let paletteOnly = set ["tabFlashBgColor"]
+    /// The command palette offers these directly. They have no dedicated settings row.
+    let paletteOnly = set ["tabFlashBgColor";"border-includes-tabs";"active-group-border-only"]
     /// Whether the settings window has a row for it: not one the palette alone offers, nor a
     /// shortcut with no key to begin with, which the palette gives like every other command's.
     let inSettingsWindow item =
@@ -191,7 +194,7 @@ module SettingsCatalog =
     let help id =
         if id="tabHeight" then Some Strings.Settings.tabHeightHint
         elif id="tabColumnWidth" then Some Strings.Settings.tabColumnWidthHint
-        elif List.contains id ["tab-position";"icons-only";"auto-hide-tabs";"tab-alignment";"combine-taskbar-icons"] then Some Strings.General.tabMenuHint
+        elif List.contains id ["tab-position";"icons-only";"group-borders";"auto-hide-tabs";"tab-alignment";"combine-taskbar-icons"] then Some Strings.General.tabMenuHint
         // A tab's own color, picked from its menu, comes before the automatic one.
         elif id="tab-color-mode" then Some Strings.Settings.tabColorMenuHint
         elif id="switch-tabs-by-number" then Some Strings.Settings.numberShortcutMenuHint

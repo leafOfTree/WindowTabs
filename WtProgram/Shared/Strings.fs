@@ -1020,116 +1020,192 @@ module Strings =
                       ja="グループ内"; ar="داخل المجموعة"; ko="그룹 내" }
 
     module TabMenu =
-        let borderDisabled =
-            { en="Enable group borders in Appearance"; zh="在“外观”中启用分组边框"; zhHant="在「外觀」中啟用群組框線";
-              ja="「外観」でグループの枠線を有効にしてください"; ar="فعّل حدود المجموعات في إعدادات المظهر"; ko="모양에서 그룹 테두리를 켜세요";
-              id="Aktifkan bingkai grup di Tampilan"; de="Gruppenrahmen unter „Darstellung“ aktivieren";
-              es="Activa los bordes de grupo en Apariencia"; fr="Activez les bordures de groupe dans Apparence";
-              it="Attiva i bordi dei gruppi in Aspetto"; nl="Schakel groepsranden in bij Uiterlijk";
-              pl="Włącz obramowania grup w sekcji Wygląd"; pt="Ative as bordas de grupo em Aparência";
-              vi="Bật viền nhóm trong Giao diện"; tr="Görünüm bölümünde grup kenarlıklarını açın";
-              ru="Включите рамки групп в разделе «Внешний вид»"; uk="Увімкніть рамки груп у розділі «Вигляд»";
-              hi="दिखावट में समूह की बॉर्डर चालू करें"; th="เปิดใช้เส้นขอบกลุ่มในหน้าลักษณะที่ปรากฏ" }
+        let globalBorder =
+            { en="Default group border"; zh="默认分组边框"; zhHant="預設群組邊框"; ja="既定のグループ枠"; ko="기본 그룹 테두리"; es="Borde de grupo predeterminado";
+              fr="Bordure de groupe par défaut"; de="Standardrahmen für Gruppen"; pt="Borda padrão do grupo"; it="Bordo predefinito dei gruppi";
+              ru="Рамка группы по умолчанию"; uk="Типова рамка групи"; nl="Standaard groepsrand"; pl="Domyślne obramowanie grupy";
+              tr="Varsayılan grup kenarlığı"; id="Bingkai grup bawaan"; vi="Viền nhóm mặc định"; ar="إطار المجموعة الافتراضي"; hi="डिफ़ॉल्ट समूह बॉर्डर";
+              th="เส้นขอบกลุ่มเริ่มต้น" }
+        let useGlobalBorder =
+            { en="Use global settings"; zh="使用全局设置"; zhHant="使用全域設定"; ja="全体の設定を使用"; ko="전역 설정 사용"; es="Usar la configuración global";
+              fr="Utiliser les paramètres globaux"; de="Globale Einstellungen verwenden"; pt="Usar configurações globais"; it="Usa le impostazioni globali";
+              ru="Использовать общие настройки"; uk="Використовувати загальні налаштування"; nl="Algemene instellingen gebruiken"; pl="Użyj ustawień globalnych";
+              tr="Genel ayarları kullan"; id="Gunakan pengaturan global"; vi="Dùng cài đặt chung"; ar="استخدام الإعدادات العامة"; hi="वैश्विक सेटिंग इस्तेमाल करें";
+              th="ใช้การตั้งค่าส่วนกลาง" }
+        let borderPreview =
+            { en="Active window"; zh="活动窗口"; zhHant="作用中視窗"; ja="アクティブなウィンドウ"; ko="활성 창"; es="Ventana activa"; fr="Fenêtre active"; de="Aktives Fenster";
+              pt="Janela ativa"; it="Finestra attiva"; ru="Активное окно"; uk="Активне вікно"; nl="Actief venster"; pl="Aktywne okno"; tr="Etkin pencere";
+              id="Jendela aktif"; vi="Cửa sổ đang hoạt động"; ar="النافذة النشطة"; hi="सक्रिय विंडो"; th="หน้าต่างที่ใช้งานอยู่" }
+        let borderThickness =
+            { en="Thickness"; zh="粗细"; zhHant="粗細"; ja="太さ"; ko="두께"; es="Grosor"; fr="Épaisseur"; de="Stärke";
+              pt="Espessura"; it="Spessore"; ru="Толщина"; uk="Товщина"; nl="Dikte"; pl="Grubość"; tr="Kalınlık";
+              id="Ketebalan"; vi="Độ dày"; ar="السماكة"; hi="मोटाई"; th="ความหนา" }
+        let borderCornerRadius =
+            { en="Corner radius"; zh="圆角半径"; zhHant="圓角半徑"; ja="角の半径"; ko="모서리 반경"; es="Radio de esquina";
+              fr="Rayon des angles"; de="Eckenradius"; pt="Raio dos cantos"; it="Raggio degli angoli"; ru="Радиус углов";
+              uk="Радіус кутів"; nl="Hoekstraal"; pl="Promień narożników"; tr="Köşe yarıçapı"; id="Radius sudut";
+              vi="Bán kính góc"; ar="نصف قطر الزوايا"; hi="कोने की त्रिज्या"; th="รัศมีมุม" }
+        let borderBehavior =
+            { en="Behavior"; zh="行为"; zhHant="行為"; ja="動作"; ko="동작"; es="Comportamiento"; fr="Comportement"; de="Verhalten"; pt="Comportamento";
+              it="Comportamento"; ru="Поведение"; uk="Поведінка"; nl="Gedrag"; pl="Zachowanie"; tr="Davranış"; id="Perilaku"; vi="Hành vi"; ar="السلوك";
+              hi="व्यवहार"; th="ลักษณะการทำงาน" }
+        let borderTabs =
+            { en="Include tab bar"; zh="包含标签栏"; zhHant="包含分頁列"; ja="タブバーを含める"; ko="탭 표시줄 포함"; es="Incluir la barra de pestañas";
+              fr="Inclure la barre d’onglets"; de="Tableiste einbeziehen"; pt="Incluir barra de abas"; it="Includi la barra delle schede";
+              ru="Включать панель вкладок"; uk="Включати панель вкладок"; nl="Tabbalk opnemen"; pl="Uwzględnij pasek kart"; tr="Sekme çubuğunu dahil et";
+              id="Sertakan bilah tab"; vi="Bao gồm thanh thẻ"; ar="تضمين شريط علامات التبويب"; hi="टैब बार शामिल करें"; th="รวมแถบแท็บ" }
+        let borderActiveOnly =
+            { en="Hide rather than dim inactive borders"; zh="未激活时隐藏边框，而非调暗"; zhHant="非作用中時隱藏邊框，而非調暗"; ja="非アクティブ時は枠を薄くせずに隠す"; ko="비활성 테두리를 흐리게 하지 않고 숨기기";
+              es="Ocultar los bordes inactivos en vez de atenuarlos"; fr="Masquer les bordures inactives au lieu de les atténuer";
+              de="Inaktive Rahmen ausblenden statt abdunkeln"; pt="Ocultar bordas inativas em vez de esmaecê-las";
+              it="Nascondi i bordi inattivi anziché attenuarli"; ru="Скрывать неактивные рамки вместо затемнения";
+              uk="Приховувати неактивні рамки замість затемнення"; nl="Inactieve randen verbergen in plaats van dimmen";
+              pl="Ukrywaj nieaktywne obramowania zamiast je przyciemniać"; tr="Etkin olmayan kenarlıkları soluklaştırmak yerine gizle";
+              id="Sembunyikan bingkai tidak aktif alih-alih meredupkannya"; vi="Ẩn viền nhóm không hoạt động thay vì làm mờ";
+              ar="إخفاء الإطارات غير النشطة بدلًا من تعتيمها"; hi="निष्क्रिय बॉर्डर को फीका करने के बजाय छिपाएँ";
+              th="ซ่อนเส้นขอบที่ไม่ได้ใช้งานแทนการหรี่สี" }
+        let borderOpacityUnit =
+            { en="Opacity (%)"; zh="不透明度（%）"; zhHant="不透明度（%）"; ja="不透明度 (%)"; ko="불투명도(%)"; es="Opacidad (%)"; fr="Opacité (%)"; de="Deckkraft (%)";
+              pt="Opacidade (%)"; it="Opacità (%)"; ru="Непрозрачность (%)"; uk="Непрозорість (%)"; nl="Dekking (%)"; pl="Krycie (%)"; tr="Opaklık (%)";
+              id="Opasitas (%)"; vi="Độ đục (%)"; ar="التعتيم (%)"; hi="अपारदर्शिता (%)"; th="ความทึบ (%)" }
+        let borderInvalid =
+            { en="Enter #RRGGBB"; zh="请输入 #RRGGBB"; zhHant="請輸入 #RRGGBB"; ja="#RRGGBB を入力"; ko="#RRGGBB 입력"; es="Introduce #RRGGBB"; fr="Saisir #RRGGBB";
+              de="#RRGGBB eingeben"; pt="Digite #RRGGBB"; it="Inserisci #RRGGBB"; ru="Введите #RRGGBB"; uk="Введіть #RRGGBB"; nl="Voer #RRGGBB in";
+              pl="Wpisz #RRGGBB"; tr="#RRGGBB girin"; id="Masukkan #RRGGBB"; vi="Nhập #RRGGBB"; ar="أدخل ‎#RRGGBB"; hi="#RRGGBB दर्ज करें";
+              th="ป้อน #RRGGBB" }
+        let borderHex =
+            { en="Custom HEX color"; zh="自定义 HEX 颜色"; zhHant="自訂 HEX 色彩"; ja="カスタム色 (HEX)"; ko="사용자 지정 HEX 색"; es="Color HEX personalizado";
+              fr="Couleur HEX personnalisée"; de="Eigene HEX-Farbe"; pt="Cor HEX personalizada"; it="Colore HEX personalizzato"; ru="Свой цвет в HEX";
+              uk="Власний колір HEX"; nl="Aangepaste HEX-kleur"; pl="Własny kolor HEX"; tr="Özel HEX rengi"; id="Warna HEX khusus"; vi="Màu HEX tùy chỉnh";
+              ar="لون HEX مخصص"; hi="कस्टम HEX रंग"; th="สี HEX แบบกำหนดเอง" }
+        let borderMatch =
+            { en="Match window corners"; zh="匹配窗口圆角"; zhHant="符合視窗圓角"; ja="ウィンドウの角に合わせる"; ko="창 모서리에 맞추기"; es="Ajustar a las esquinas de la ventana";
+              fr="Suivre les angles de la fenêtre"; de="An Fensterecken anpassen"; pt="Ajustar aos cantos da janela";
+              it="Adatta agli angoli della finestra"; ru="Как у углов окна"; uk="Як у кутів вікна"; nl="Vensterhoeken volgen";
+              pl="Dopasuj do narożników okna"; tr="Pencere köşelerine uydur"; id="Sesuaikan dengan sudut jendela"; vi="Khớp với góc cửa sổ";
+              ar="مطابقة زوايا النافذة"; hi="विंडो के कोनों से मिलाएँ"; th="ปรับมุมให้ตรงกับหน้าต่าง" }
+        let borderCornerHint =
+            { en="Automatically match the window’s corners. Maximized windows always use square corners."
+              zh="自动匹配窗口圆角。窗口最大化时始终使用直角。"
+              zhHant="自動配合視窗的圓角。視窗最大化時一律使用直角。"
+              ja="ウィンドウに合わせて角の丸みを自動調整します。最大化したウィンドウの角は常に直角になります。"
+              ko="창에 맞게 테두리 모서리를 자동으로 조정합니다. 최대화된 창의 모서리는 항상 직각입니다."
+              es="Ajusta automáticamente las esquinas del borde a las de la ventana. Las ventanas maximizadas siempre tienen esquinas rectas."
+              fr="Adapte automatiquement les coins de la bordure à ceux de la fenêtre. Les fenêtres agrandies ont toujours des angles droits."
+              de="Passt die Ecken des Rahmens automatisch an die Fensterecken an. Maximierte Fenster haben immer rechtwinklige Ecken."
+              pt="Ajusta automaticamente os cantos da borda aos da janela. Janelas maximizadas sempre têm cantos retos."
+              it="Adatta automaticamente gli angoli del bordo a quelli della finestra. Le finestre ingrandite hanno sempre angoli retti."
+              ru="Скругление углов рамки автоматически подстраивается под углы окна. У развёрнутых окон углы всегда прямые."
+              uk="Заокруглення кутів рамки автоматично підлаштовується під кути вікна. У розгорнутих вікон кути завжди прямі."
+              nl="Past de hoeken van de rand automatisch aan die van het venster aan. Gemaximaliseerde vensters hebben altijd rechte hoeken."
+              pl="Automatycznie dopasowuje zaokrąglenie ramki do narożników okna. Zmaksymalizowane okna zawsze mają proste, niezaokrąglone narożniki."
+              tr="Kenarlık köşelerini pencerenin köşelerine otomatik olarak uyarlar. Ekranı kaplayan pencerelerin köşeleri her zaman diktir."
+              id="Secara otomatis menyesuaikan sudut bingkai dengan sudut jendela. Jendela yang dimaksimalkan selalu memiliki sudut siku-siku."
+              vi="Tự động điều chỉnh độ bo góc của viền cho khớp với cửa sổ. Cửa sổ phóng to luôn có góc vuông."
+              ar="تتطابق زوايا الإطار تلقائيًا مع زوايا النافذة. تكون زوايا النوافذ المكبّرة قائمة دائمًا."
+              hi="बॉर्डर के कोने अपने आप विंडो के कोनों से मेल खाते हैं। विंडो को अधिकतम करने पर कोने हमेशा समकोण होते हैं।"
+              th="ปรับมุมของเส้นขอบให้ตรงกับมุมหน้าต่างโดยอัตโนมัติ หน้าต่างที่ขยายใหญ่สุดจะใช้มุมฉากเสมอ" }
+        let borderAutoRadius =
+            { en="Auto corners"; zh="自动匹配圆角"; zhHant="自動調整圓角"; ja="角を自動調整"; ko="자동 모서리"; es="Esquinas automáticas"; fr="Angles automatiques";
+              de="Automatische Ecken"; pt="Cantos automáticos"; it="Angoli automatici"; ru="Автоподбор углов"; uk="Автодобір кутів";
+              nl="Automatische hoeken"; pl="Automatyczne narożniki"; tr="Otomatik köşeler"; id="Sudut otomatis"; vi="Bo góc tự động"; ar="زوايا تلقائية";
+              hi="स्वचालित कोने"; th="ปรับมุมอัตโนมัติ" }
+        let borderRadiusSummary n =
+            { en=sprintf "Radius %d" n; zh=sprintf "圆角半径 %d" n; zhHant=sprintf "圓角半徑 %d" n; ja=sprintf "半径 %d" n; ko=sprintf "반경 %d" n;
+              es=sprintf "Radio de %d" n; fr=sprintf "Rayon de %d" n; de=sprintf "Radius %d" n; pt=sprintf "Raio de %d" n;
+              it=sprintf "Raggio di %d" n; ru=sprintf "Радиус %d" n; uk=sprintf "Радіус %d" n; nl=sprintf "Straal %d" n;
+              pl=sprintf "Promień %d" n; tr=sprintf "Yarıçap %d" n; id=sprintf "Radius %d" n; vi=sprintf "Bán kính %d" n;
+              ar=sprintf "نصف القطر %d" n; hi=sprintf "त्रिज्या %d" n; th=sprintf "รัศมี %d" n }
+        let borderOpacity =
+            { en="Group border opacity"; zh="分组边框不透明度"; zhHant="群組邊框不透明度"; ja="グループ枠の不透明度"; ko="그룹 테두리 불투명도"; es="Opacidad del borde del grupo";
+              fr="Opacité de la bordure du groupe"; de="Deckkraft des Gruppenrahmens"; pt="Opacidade da borda do grupo"; it="Opacità del bordo del gruppo";
+              ru="Непрозрачность рамки группы"; uk="Непрозорість рамки групи"; nl="Dekking van de groepsrand"; pl="Krycie obramowania grupy";
+              tr="Grup kenarlığı opaklığı"; id="Opasitas bingkai grup"; vi="Độ đục của viền nhóm"; ar="تعتيم إطار المجموعة";
+              hi="समूह बॉर्डर की अपारदर्शिता"; th="ความทึบของเส้นขอบกลุ่ม" }
+        let borderPercent n =
+            { en=sprintf "%d%%" n; zh=sprintf "%d%%" n; zhHant=sprintf "%d%%" n; ja=sprintf "%d%%" n; ko=sprintf "%d%%" n; es=sprintf "%d %%" n;
+              fr=sprintf "%d %%" n; de=sprintf "%d %%" n; pt=sprintf "%d%%" n; it=sprintf "%d%%" n; ru=sprintf "%d %%" n; uk=sprintf "%d %%" n;
+              nl=sprintf "%d%%" n; pl=sprintf "%d %%" n; tr=sprintf "%%%d" n; id=sprintf "%d%%" n; vi=sprintf "%d%%" n; ar=sprintf "%d%%" n;
+              hi=sprintf "%d%%" n; th=sprintf "%d%%" n }
+        let showGroupBorder =
+            { en="Show border for this group"; zh="显示此分组的边框"; zhHant="顯示此群組的邊框"; ja="このグループの枠を表示"; ko="이 그룹의 테두리 표시";
+              es="Mostrar el borde de este grupo"; fr="Afficher la bordure de ce groupe"; de="Rahmen für diese Gruppe anzeigen";
+              pt="Mostrar borda deste grupo"; it="Mostra il bordo di questo gruppo"; ru="Показывать рамку этой группы"; uk="Показувати рамку цієї групи";
+              nl="Rand van deze groep tonen"; pl="Pokazuj obramowanie tej grupy"; tr="Bu grubun kenarlığını göster"; id="Tampilkan bingkai grup ini";
+              vi="Hiện viền cho nhóm này"; ar="إظهار إطار هذه المجموعة"; hi="इस समूह का बॉर्डर दिखाएँ"; th="แสดงเส้นขอบของกลุ่มนี้" }
         let groupBorder =
-            { en="Group border"; zh="分组边框"; zhHant="群組框線"; ja="グループの枠線"; ar="حدود المجموعة"; ko="그룹 테두리";
-              id="Bingkai grup"; de="Gruppenrahmen"; es="Borde del grupo"; fr="Bordure du groupe"; it="Bordo del gruppo";
-              nl="Groepsrand"; pl="Obramowanie grupy"; pt="Borda do grupo"; vi="Viền nhóm"; tr="Grup kenarlığı";
-              ru="Рамка группы"; uk="Рамка групи"; hi="समूह की बॉर्डर"; th="เส้นขอบกลุ่ม" }
+            { en="Group border"; zh="分组边框"; zhHant="群組邊框"; ja="グループ枠"; ko="그룹 테두리"; es="Borde del grupo"; fr="Bordure du groupe"; de="Gruppenrahmen";
+              pt="Borda do grupo"; it="Bordo del gruppo"; ru="Рамка группы"; uk="Рамка групи"; nl="Groepsrand"; pl="Obramowanie grupy";
+              tr="Grup kenarlığı"; id="Bingkai grup"; vi="Viền nhóm"; ar="إطار المجموعة"; hi="समूह बॉर्डर"; th="เส้นขอบกลุ่ม" }
         let borderWidth =
-            { en="Group border width"; zh="分组边框宽度"; zhHant="群組框線寬度"; ja="グループの枠線の幅"; ar="عرض حدود المجموعة";
-              ko="그룹 테두리 너비"; id="Lebar bingkai grup"; de="Breite des Gruppenrahmens"; es="Ancho del borde del grupo";
-              fr="Largeur de la bordure du groupe"; it="Larghezza del bordo del gruppo"; nl="Breedte van groepsrand";
-              pl="Szerokość obramowania grupy"; pt="Largura da borda do grupo"; vi="Độ rộng viền nhóm";
-              tr="Grup kenarlığı genişliği"; ru="Ширина рамки группы"; uk="Ширина рамки групи";
-              hi="समूह की बॉर्डर की चौड़ाई"; th="ความกว้างเส้นขอบกลุ่ม" }
+            { en="Group border width"; zh="分组边框粗细"; zhHant="群組邊框粗細"; ja="グループ枠の太さ"; ko="그룹 테두리 두께"; es="Grosor del borde del grupo";
+              fr="Épaisseur de la bordure du groupe"; de="Stärke des Gruppenrahmens"; pt="Espessura da borda do grupo"; it="Spessore del bordo del gruppo";
+              ru="Толщина рамки группы"; uk="Товщина рамки групи"; nl="Dikte van de groepsrand"; pl="Grubość obramowania grupy";
+              tr="Grup kenarlığı kalınlığı"; id="Ketebalan bingkai grup"; vi="Độ dày viền nhóm"; ar="سماكة إطار المجموعة"; hi="समूह बॉर्डर की मोटाई";
+              th="ความหนาของเส้นขอบกลุ่ม" }
         let borderColor =
-            { en="Group border color"; zh="分组边框颜色"; zhHant="群組框線色彩"; ja="グループの枠線の色"; ar="لون حدود المجموعة";
-              ko="그룹 테두리 색"; id="Warna bingkai grup"; de="Farbe des Gruppenrahmens"; es="Color del borde del grupo";
-              fr="Couleur de la bordure du groupe"; it="Colore del bordo del gruppo"; nl="Kleur van groepsrand";
-              pl="Kolor obramowania grupy"; pt="Cor da borda do grupo"; vi="Màu viền nhóm"; tr="Grup kenarlığı rengi";
-              ru="Цвет рамки группы"; uk="Колір рамки групи"; hi="समूह की बॉर्डर का रंग"; th="สีเส้นขอบกลุ่ม" }
+            { en="Group border color"; zh="分组边框颜色"; zhHant="群組邊框色彩"; ja="グループ枠の色"; ko="그룹 테두리 색"; es="Color del borde del grupo";
+              fr="Couleur de la bordure du groupe"; de="Farbe des Gruppenrahmens"; pt="Cor da borda do grupo"; it="Colore del bordo del gruppo";
+              ru="Цвет рамки группы"; uk="Колір рамки групи"; nl="Kleur van de groepsrand"; pl="Kolor obramowania grupy"; tr="Grup kenarlığı rengi";
+              id="Warna bingkai grup"; vi="Màu viền nhóm"; ar="لون إطار المجموعة"; hi="समूह बॉर्डर का रंग"; th="สีเส้นขอบกลุ่ม" }
         let borderAuto =
-            { en="Use group color"; zh="使用分组颜色"; zhHant="使用群組色彩"; ja="グループの色を使う"; ar="استخدام لون المجموعة";
-              ko="그룹 색 사용"; id="Gunakan warna grup"; de="Gruppenfarbe verwenden"; es="Usar color del grupo";
-              fr="Utiliser la couleur du groupe"; it="Usa colore del gruppo"; nl="Groepskleur gebruiken";
-              pl="Użyj koloru grupy"; pt="Usar cor do grupo"; vi="Dùng màu nhóm"; tr="Grup rengini kullan";
-              ru="Использовать цвет группы"; uk="Використовувати колір групи"; hi="समूह का रंग इस्तेमाल करें";
+            { en="Use group color"; zh="使用分组颜色"; zhHant="使用群組色彩"; ja="グループの色を使用"; ko="그룹 색 사용"; es="Usar el color del grupo";
+              fr="Utiliser la couleur du groupe"; de="Gruppenfarbe verwenden"; pt="Usar cor do grupo"; it="Usa il colore del gruppo";
+              ru="Использовать цвет группы"; uk="Використовувати колір групи"; nl="Groepskleur gebruiken"; pl="Użyj koloru grupy";
+              tr="Grup rengini kullan"; id="Gunakan warna grup"; vi="Dùng màu nhóm"; ar="استخدام لون المجموعة"; hi="समूह का रंग इस्तेमाल करें";
               th="ใช้สีกลุ่ม" }
         let borderOff =
-            { en="Off"; zh="关闭"; zhHant="關閉"; ja="オフ"; ar="إيقاف"; ko="끔"; id="Nonaktif"; de="Aus"; es="Desactivado";
-              fr="Désactivé"; it="Disattivato"; nl="Uit"; pl="Wył."; pt="Desativado"; vi="Tắt"; tr="Kapalı"; ru="Выкл.";
-              uk="Вимк."; hi="बंद"; th="ปิด" }
+            { en="Off"; zh="关闭"; zhHant="關閉"; ja="オフ"; ko="끔"; es="Desactivado"; fr="Désactivé"; de="Aus"; pt="Desativado"; it="Disattivato"; ru="Выкл.";
+              uk="Вимк."; nl="Uit"; pl="Wył."; tr="Kapalı"; id="Nonaktif"; vi="Tắt"; ar="إيقاف"; hi="बंद"; th="ปิด" }
         let borderEdit =
-            { en="Group border…"; zh="分组边框…"; zhHant="群組框線…"; ja="グループの枠線…"; ar="حدود المجموعة…"; ko="그룹 테두리…";
-              id="Bingkai grup…"; de="Gruppenrahmen…"; es="Borde del grupo…"; fr="Bordure du groupe…";
-              it="Bordo del gruppo…"; nl="Groepsrand…"; pl="Obramowanie grupy…"; pt="Borda do grupo…"; vi="Viền nhóm…";
-              tr="Grup kenarlığı…"; ru="Рамка группы…"; uk="Рамка групи…"; hi="समूह की बॉर्डर…"; th="เส้นขอบกลุ่ม…" }
+            { en="Group border…"; zh="分组边框…"; zhHant="群組邊框…"; ja="グループ枠…"; ko="그룹 테두리…"; es="Borde del grupo…"; fr="Bordure du groupe…";
+              de="Gruppenrahmen…"; pt="Borda do grupo…"; it="Bordo del gruppo…"; ru="Рамка группы…"; uk="Рамка групи…"; nl="Groepsrand…";
+              pl="Obramowanie grupy…"; tr="Grup kenarlığı…"; id="Bingkai grup…"; vi="Viền nhóm…"; ar="إطار المجموعة…"; hi="समूह बॉर्डर…";
+              th="เส้นขอบกลุ่ม…" }
         let borderPalette =
-            { en="Color"; zh="颜色"; zhHant="色彩"; ja="色"; ar="اللون"; ko="색"; id="Warna"; de="Farbe"; es="Color";
-              fr="Couleur"; it="Colore"; nl="Kleur"; pl="Kolor"; pt="Cor"; vi="Màu"; tr="Renk"; ru="Цвет"; uk="Колір";
-              hi="रंग"; th="สี" }
+            { en="Color"; zh="颜色"; zhHant="色彩"; ja="色"; ko="색"; es="Color"; fr="Couleur"; de="Farbe"; pt="Cor"; it="Colore"; ru="Цвет"; uk="Колір";
+              nl="Kleur"; pl="Kolor"; tr="Renk"; id="Warna"; vi="Màu"; ar="اللون"; hi="रंग"; th="สี" }
         let borderRadius =
-            { en="Group border corner radius"; zh="分组边框圆角半径"; zhHant="群組框線圓角半徑"; ja="グループの枠線の角の半径";
-              ar="نصف قطر زوايا حدود المجموعة"; ko="그룹 테두리 모서리 반경"; id="Radius sudut bingkai grup";
-              de="Eckenradius des Gruppenrahmens"; es="Radio de las esquinas del borde del grupo";
-              fr="Rayon des angles de la bordure du groupe"; it="Raggio degli angoli del bordo del gruppo";
-              nl="Hoekstraal van groepsrand"; pl="Promień narożników obramowania grupy";
-              pt="Raio dos cantos da borda do grupo"; vi="Bán kính góc viền nhóm"; tr="Grup kenarlığı köşe yarıçapı";
-              ru="Радиус углов рамки группы"; uk="Радіус кутів рамки групи"; hi="समूह की बॉर्डर के कोनों की त्रिज्या";
-              th="รัศมีมุมเส้นขอบกลุ่ม" }
-        let borderThickness =
-            { en="Thickness"; zh="粗细"; zhHant="粗細"; ja="太さ"; ar="السماكة"; ko="두께"; id="Ketebalan"; de="Stärke";
-              es="Grosor"; fr="Épaisseur"; it="Spessore"; nl="Dikte"; pl="Grubość"; pt="Espessura"; vi="Độ dày";
-              tr="Kalınlık"; ru="Толщина"; uk="Товщина"; hi="मोटाई"; th="ความหนา" }
-        let borderRounding =
-            { en="Corner rounding"; zh="圆角"; zhHant="圓角"; ja="角の丸み"; ar="استدارة الزوايا"; ko="모서리 둥글기";
-              id="Lengkungan sudut"; de="Eckenrundung"; es="Redondeo"; fr="Arrondi des angles"; it="Arrotondamento";
-              nl="Afronding"; pl="Zaokrąglenie"; pt="Arredondamento"; vi="Độ bo góc"; tr="Köşe yuvarlama";
-              ru="Скругление углов"; uk="Заокруглення кутів"; hi="कोनों की गोलाई"; th="ความโค้งของมุม" }
+            { en="Group border corner radius"; zh="分组边框圆角半径"; zhHant="群組邊框圓角半徑"; ja="グループ枠の角の半径"; ko="그룹 테두리 모서리 반경";
+              es="Radio de las esquinas del borde del grupo"; fr="Rayon des angles de la bordure du groupe"; de="Eckenradius des Gruppenrahmens";
+              pt="Raio dos cantos da borda do grupo"; it="Raggio degli angoli del bordo del gruppo"; ru="Радиус углов рамки группы";
+              uk="Радіус кутів рамки групи"; nl="Hoekstraal van de groepsrand"; pl="Promień narożników obramowania grupy";
+              tr="Grup kenarlığı köşe yarıçapı"; id="Radius sudut bingkai grup"; vi="Bán kính góc viền nhóm"; ar="نصف قطر زوايا إطار المجموعة";
+              hi="समूह बॉर्डर के कोनों की त्रिज्या"; th="รัศมีมุมเส้นขอบกลุ่ม" }
         let borderReset =
-            { en="Reset"; zh="重置"; zhHant="重設"; ja="リセット"; ar="إعادة ضبط"; ko="초기화"; id="Atur ulang"; de="Zurücksetzen";
-              es="Restablecer"; fr="Réinitialiser"; it="Ripristina"; nl="Herstellen"; pl="Resetuj"; pt="Redefinir";
-              vi="Đặt lại"; tr="Sıfırla"; ru="Сбросить"; uk="Скинути"; hi="रीसेट करें"; th="รีเซ็ต" }
-        let borderDone =
-            { en="Done"; zh="完成"; zhHant="完成"; ja="完了"; ar="تم"; ko="완료"; id="Selesai"; de="Fertig"; es="Listo";
-              fr="Terminé"; it="Fine"; nl="Klaar"; pl="Gotowe"; pt="Concluído"; vi="Xong"; tr="Bitti"; ru="Готово";
-              uk="Готово"; hi="हो गया"; th="เสร็จสิ้น" }
+            { en="Reset"; zh="重置"; zhHant="重設"; ja="リセット"; ko="초기화"; es="Restablecer"; fr="Réinitialiser"; de="Zurücksetzen"; pt="Redefinir";
+              it="Ripristina"; ru="Сбросить"; uk="Скинути"; nl="Herstellen"; pl="Resetuj"; tr="Sıfırla"; id="Atur ulang"; vi="Đặt lại"; ar="إعادة ضبط";
+              hi="रीसेट करें"; th="รีเซ็ต" }
         let borderPixels n =
-            { en=sprintf "%d px" n; zh=sprintf "%d px" n; zhHant=sprintf "%d px" n; ja=sprintf "%d px" n;
-              ar=sprintf "%d px" n; ko=sprintf "%d px" n; id=sprintf "%d px" n; de=sprintf "%d px" n;
-              es=sprintf "%d px" n; fr=sprintf "%d px" n; it=sprintf "%d px" n; nl=sprintf "%d px" n;
-              pl=sprintf "%d px" n; pt=sprintf "%d px" n; vi=sprintf "%d px" n; tr=sprintf "%d px" n;
-              ru=sprintf "%d px" n; uk=sprintf "%d px" n; hi=sprintf "%d px" n; th=sprintf "%d px" n }
+            { en=sprintf "%d px" n; zh=sprintf "%d 像素" n; zhHant=sprintf "%d 像素" n; ja=sprintf "%d px" n; ko=sprintf "%d px" n; es=sprintf "%d px" n;
+              fr=sprintf "%d px" n; de=sprintf "%d px" n; pt=sprintf "%d px" n; it=sprintf "%d px" n; ru=sprintf "%d пкс" n; uk=sprintf "%d пкс" n;
+              nl=sprintf "%d px" n; pl=sprintf "%d px" n; tr=sprintf "%d px" n; id=sprintf "%d px" n; vi=sprintf "%d px" n; ar=sprintf "%d بكسل" n;
+              hi=sprintf "%d px" n; th=sprintf "%d px" n }
         let borderSquare =
-            { en="Square"; zh="直角"; zhHant="直角"; ja="直角"; ar="قائمة"; ko="직각"; id="Siku-siku"; de="Eckig"; es="Rectas";
-              fr="Angles droits"; it="Retti"; nl="Recht"; pl="Proste"; pt="Retos"; vi="Vuông"; tr="Dik"; ru="Прямые";
-              uk="Прямі"; hi="चौकोर"; th="มุมฉาก" }
+            { en="Square"; zh="直角"; zhHant="直角"; ja="直角"; ko="직각"; es="Esquinas rectas"; fr="Angles droits"; de="Eckig"; pt="Cantos retos";
+              it="Angoli retti"; ru="Прямые углы"; uk="Прямі кути"; nl="Rechte hoeken"; pl="Kąty proste"; tr="Dik köşeler"; id="Siku-siku"; vi="Góc vuông";
+              ar="زوايا قائمة"; hi="समकोण"; th="มุมฉาก" }
         let borderSample =
-            { en="Preview"; zh="预览"; zhHant="預覽"; ja="プレビュー"; ar="معاينة"; ko="미리 보기"; id="Pratinjau"; de="Vorschau";
-              es="Vista previa"; fr="Aperçu"; it="Anteprima"; nl="Voorbeeld"; pl="Podgląd"; pt="Prévia"; vi="Xem trước";
-              tr="Önizleme"; ru="Предпросмотр"; uk="Попередній перегляд"; hi="पूर्वावलोकन"; th="ตัวอย่าง" }
+            { en="Preview"; zh="预览"; zhHant="預覽"; ja="プレビュー"; ko="미리 보기"; es="Vista previa"; fr="Aperçu"; de="Vorschau"; pt="Prévia"; it="Anteprima";
+              ru="Просмотр"; uk="Перегляд"; nl="Voorbeeld"; pl="Podgląd"; tr="Önizleme"; id="Pratinjau"; vi="Xem trước"; ar="معاينة"; hi="पूर्वावलोकन";
+              th="ตัวอย่าง" }
         let borderPinned =
-            { en="Unpin to see this border"; zh="取消置顶后可看到此边框"; zhHant="取消置頂後即可看到此框線"; ja="固定を解除すると枠線が表示されます";
-              ar="ألغِ تثبيت المجموعة لرؤية الحدود"; ko="고정을 해제하면 이 테두리가 표시됩니다";
-              id="Lepas sematan untuk melihat bingkai"; de="Anheftung lösen, um den Rahmen zu sehen";
-              es="Desancla el grupo para ver el borde"; fr="Détachez le groupe pour voir la bordure";
-              it="Rimuovi il fissaggio per vedere il bordo"; nl="Maak de groep los om de rand te zien";
-              pl="Odepnij grupę, aby zobaczyć obramowanie"; pt="Desafixe o grupo para ver a borda";
-              vi="Bỏ ghim để xem viền"; tr="Kenarlığı görmek için sabitlemeyi kaldırın";
-              ru="Открепите группу, чтобы увидеть рамку"; uk="Відкріпіть групу, щоб побачити рамку";
-              hi="बॉर्डर देखने के लिए समूह अनपिन करें"; th="เลิกปักหมุดเพื่อดูเส้นขอบ" }
+            { en="Unpin to see this border"; zh="取消置顶后可查看此边框"; zhHant="取消置頂後即可看到這個邊框"; ja="最前面表示を解除すると枠が表示されます"; ko="항상 위에 표시를 해제하면 테두리가 보입니다";
+              es="Desfija el grupo para ver este borde"; fr="Désépinglez le groupe pour voir cette bordure";
+              de="Zum Anzeigen des Rahmens die Fixierung aufheben"; pt="Desafixe o grupo para ver esta borda";
+              it="Rimuovi il gruppo dal primo piano per vedere il bordo"; ru="Открепите группу, чтобы увидеть рамку";
+              uk="Відкріпіть групу, щоб побачити рамку"; nl="Maak de groep los om deze rand te zien"; pl="Odepnij grupę, aby zobaczyć obramowanie";
+              tr="Kenarlığı görmek için sabitlemeyi kaldırın"; id="Lepas sematan untuk melihat bingkai ini"; vi="Bỏ ghim để xem viền này";
+              ar="ألغِ التثبيت لرؤية هذا الإطار"; hi="यह बॉर्डर देखने के लिए अनपिन करें"; th="เลิกปักหมุดเพื่อดูเส้นขอบนี้" }
         let borderSingle =
-            { en="Add a second window to see this border"; zh="添加第二个窗口后可看到此边框"; zhHant="新增第二個視窗後即可看到此框線";
-              ja="ウィンドウをもう一つ追加すると枠線が表示されます"; ar="أضف نافذة ثانية لرؤية الحدود"; ko="창을 하나 더 추가하면 이 테두리가 표시됩니다";
-              id="Tambahkan jendela kedua untuk melihat bingkai";
-              de="Ein zweites Fenster hinzufügen, um den Rahmen zu sehen"; es="Añade otra ventana para ver el borde";
-              fr="Ajoutez une deuxième fenêtre pour voir la bordure";
-              it="Aggiungi una seconda finestra per vedere il bordo";
-              nl="Voeg een tweede venster toe om de rand te zien"; pl="Dodaj drugie okno, aby zobaczyć obramowanie";
-              pt="Adicione outra janela para ver a borda"; vi="Thêm cửa sổ thứ hai để xem viền";
-              tr="Kenarlığı görmek için ikinci bir pencere ekleyin"; ru="Добавьте второе окно, чтобы увидеть рамку";
-              uk="Додайте друге вікно, щоб побачити рамку"; hi="बॉर्डर देखने के लिए दूसरी विंडो जोड़ें";
-              th="เพิ่มหน้าต่างที่สองเพื่อดูเส้นขอบ" }
+            { en="Add a second window to see this border"; zh="再添加一个窗口即可查看此边框"; zhHant="再加入一個視窗即可看到這個邊框"; ja="ウィンドウをもう一つ追加すると枠が表示されます";
+              ko="창을 하나 더 추가하면 테두리가 보입니다"; es="Añade otra ventana para ver este borde"; fr="Ajoutez une deuxième fenêtre pour voir cette bordure";
+              de="Für diesen Rahmen ein zweites Fenster hinzufügen"; pt="Adicione outra janela para ver esta borda";
+              it="Aggiungi una seconda finestra per vedere il bordo"; ru="Добавьте второе окно, чтобы увидеть рамку";
+              uk="Додайте друге вікно, щоб побачити рамку"; nl="Voeg een tweede venster toe om deze rand te zien";
+              pl="Dodaj drugie okno, aby zobaczyć obramowanie"; tr="Kenarlığı görmek için ikinci bir pencere ekleyin";
+              id="Tambahkan jendela kedua untuk melihat bingkai ini"; vi="Thêm cửa sổ thứ hai để xem viền này"; ar="أضف نافذة ثانية لرؤية هذا الإطار";
+              hi="यह बॉर्डर देखने के लिए दूसरी विंडो जोड़ें"; th="เพิ่มหน้าต่างอีกบานเพื่อดูเส้นขอบนี้" }
         let taskbarIcon = { en="Taskbar icon"; zh="任务栏图标"; zhHant="工作列圖示";
                             es="Icono de la barra de tareas";
                             fr="Icône de la barre des tâches";
@@ -4137,41 +4213,113 @@ module Strings =
                                         th="ลาก วาง หน้าต่าง รวม";
                                         uk="перетягнути відпустити вікно об’єднати";
                                         ja="ドラッグ ドロップ ウィンドウ 結合"; ar="سحب إفلات نافذة دمج"; ko="끌기 놓기 창 합치기" } }
+        let groupBorderStyle = {
+            caption=TabMenu.globalBorder
+            description={ en="Choose whether to include the tab bar and edit the default border style."; zh="设置默认边框样式，并选择是否包含标签栏。";
+                          zhHant="設定預設邊框樣式，並選擇是否包含分頁列。"; ja="既定の枠のスタイルとタブバーを含めるかどうかを設定します。"; ko="기본 테두리 스타일과 탭 표시줄 포함 여부를 설정합니다.";
+                          es="Edita el estilo del borde predeterminado y elige si incluir la barra de pestañas.";
+                          fr="Modifiez la bordure par défaut et choisissez d’inclure ou non la barre d’onglets.";
+                          de="Standardrahmen anpassen und die Tableiste nach Wunsch einbeziehen.";
+                          pt="Edite a borda padrão e escolha se deseja incluir a barra de abas.";
+                          it="Modifica lo stile del bordo predefinito e scegli se includere la barra delle schede.";
+                          ru="Измените стиль рамки по умолчанию и выберите, включать ли панель вкладок.";
+                          uk="Змініть типовий стиль рамки й виберіть, чи включати панель вкладок.";
+                          nl="Pas de standaardrand aan en kies of de tabbalk binnen de rand valt.";
+                          pl="Zmień domyślny styl obramowania i zdecyduj, czy uwzględnić pasek kart.";
+                          tr="Varsayılan kenarlık stilini düzenleyin ve sekme çubuğunun dahil edilip edilmeyeceğini seçin.";
+                          id="Ubah gaya bingkai bawaan dan pilih apakah bilah tab disertakan.";
+                          vi="Chỉnh kiểu viền mặc định và chọn có bao gồm thanh thẻ hay không.";
+                          ar="عدّل نمط الإطار الافتراضي واختر ما إذا كنت تريد تضمين شريط علامات التبويب.";
+                          hi="डिफ़ॉल्ट बॉर्डर शैली बदलें और चुनें कि टैब बार शामिल करना है या नहीं।";
+                          th="แก้ไขรูปแบบเส้นขอบเริ่มต้นและเลือกว่าจะรวมแถบแท็บหรือไม่" }
+            keywords={ en="outline frame hex rounding opacity thickness color radius include tabs strip active group only inactive behavior";
+                       zh="轮廓 描边 HEX 圆角 透明度 粗细 颜色 半径 宽度 包含标签栏 仅活动组 未激活 行为"; zhHant="外框 輪廓 HEX 圓角 透明度 粗細 顏色 半徑 包含分頁列 作用中 非作用中 行為";
+                       ja="枠線 輪郭 HEX 角丸 不透明度 太さ 色 半径 タブバー アクティブ 非アクティブ 動作"; ko="윤곽선 HEX 모서리 불투명도 두께 색 반경 탭 표시줄 활성 비활성 동작";
+                       es="contorno marco HEX redondeo opacidad grosor color radio barra pestañas activo inactivo comportamiento";
+                       fr="contour cadre HEX arrondi opacité épaisseur couleur rayon barre onglets actif inactif comportement";
+                       de="Kontur Rahmen HEX Rundung Deckkraft Stärke Farbe Radius Tableiste aktiv inaktiv Verhalten";
+                       pt="contorno moldura HEX arredondamento opacidade espessura cor raio barra abas ativo inativo comportamento";
+                       it="contorno cornice HEX arrotondamento opacità spessore colore raggio barra schede attivo inattivo comportamento";
+                       ru="контур граница HEX скругление непрозрачность толщина цвет радиус панель вкладок активная неактивная поведение";
+                       uk="контур межа HEX заокруглення непрозорість товщина колір радіус панель вкладок активна неактивна поведінка";
+                       nl="omtrek kader HEX afronding dekking dikte kleur straal tabbalk actief inactief gedrag";
+                       pl="kontur ramka HEX zaokrąglenie krycie grubość kolor promień pasek kart aktywna nieaktywna zachowanie";
+                       tr="çerçeve sınır HEX yuvarlama opaklık kalınlık renk yarıçap sekme çubuğu etkin davranış";
+                       id="garis tepi HEX sudut opasitas ketebalan warna radius bilah tab aktif nonaktif perilaku";
+                       vi="khung đường viền HEX bo góc độ đục độ dày màu bán kính thanh thẻ hoạt động hành vi";
+                       ar="حدود إطار HEX استدارة تعتيم سماكة لون نصف قطر شريط تبويب نشط غير نشط سلوك";
+                       hi="रूपरेखा सीमा HEX गोलाई अपारदर्शिता मोटाई रंग त्रिज्या टैब बार सक्रिय निष्क्रिय व्यवहार";
+                       th="กรอบ เส้นขอบ HEX มุมโค้ง ความทึบ ความหนา สี รัศมี แถบแท็บ ใช้งาน พฤติกรรม" } }
+        let borderIncludesTabs = {
+            caption={ en="Include tabs in the group border"; zh="分组边框包含标签栏"; zhHant="群組邊框包含分頁列"; ja="グループ枠にタブバーを含める"; ko="그룹 테두리에 탭 표시줄 포함";
+                      es="Incluir las pestañas en el borde del grupo"; fr="Inclure les onglets dans la bordure du groupe";
+                      de="Tableiste in den Gruppenrahmen einbeziehen"; pt="Incluir abas na borda do grupo"; it="Includi le schede nel bordo del gruppo";
+                      ru="Включать панель вкладок в рамку группы"; uk="Включати панель вкладок у рамку групи"; nl="Tabbalk binnen de groepsrand plaatsen";
+                      pl="Uwzględnij karty w obramowaniu grupy"; tr="Sekmeleri grup kenarlığına dahil et"; id="Sertakan tab dalam bingkai grup";
+                      vi="Bao gồm thanh thẻ trong viền nhóm"; ar="تضمين علامات التبويب في إطار المجموعة"; hi="समूह बॉर्डर में टैब बार शामिल करें";
+                      th="รวมแท็บในเส้นขอบกลุ่ม" }
+            description={ en="Extend the outline around the visible tab bar outside the window."; zh="让边框沿窗口外可见的标签栏延伸。"; zhHant="讓邊框沿著視窗外可見的分頁列延伸。";
+                          ja="ウィンドウの外に表示されるタブバーも枠で囲みます。"; ko="창 밖에 표시되는 탭 표시줄까지 테두리로 감쌉니다.";
+                          es="Rodea también la barra de pestañas visible fuera de la ventana.";
+                          fr="Englober la barre d’onglets visible à l’extérieur de la fenêtre.";
+                          de="Die sichtbare Tableiste außerhalb des Fensters mit umrahmen."; pt="Contorne também a barra de abas visível fora da janela.";
+                          it="Estendi il bordo intorno alla barra delle schede visibile fuori dalla finestra.";
+                          ru="Обводить рамкой видимую панель вкладок за пределами окна."; uk="Обводити рамкою видиму панель вкладок за межами вікна.";
+                          nl="Trek de rand om de zichtbare tabbalk buiten het venster."; pl="Obejmij obramowaniem widoczny pasek kart poza oknem.";
+                          tr="Pencere dışında görünen sekme çubuğunu da çevreleyin."; id="Lingkupi juga bilah tab yang terlihat di luar jendela.";
+                          vi="Vẽ viền quanh cả thanh thẻ đang hiển thị bên ngoài cửa sổ."; ar="وسّع الإطار ليشمل شريط علامات التبويب الظاهر خارج النافذة.";
+                          hi="विंडो के बाहर दिख रहे टैब बार को भी बॉर्डर में शामिल करें।"; th="ขยายเส้นขอบให้ล้อมแถบแท็บที่มองเห็นนอกหน้าต่าง" }
+            keywords={ en="wrap frame strip"; zh="包围 包含 标签栏 轮廓"; zhHant="包圍 外框 分頁列"; ja="囲む 枠線 タブバー"; ko="감싸기 윤곽선 탭 표시줄"; es="rodear marco pestañas";
+                       fr="englober cadre onglets"; de="umrahmen Kontur Tableiste"; pt="envolver moldura abas"; it="includi cornice schede";
+                       ru="обводка контур вкладки"; uk="обвести контур вкладки"; nl="omsluiten kader tabbalk"; pl="obejmij ramka pasek kart";
+                       tr="çevrele çerçeve sekme"; id="lingkupi tepi bilah tab"; vi="bao quanh khung thanh thẻ"; ar="إحاطة حدود شريط تبويب";
+                       hi="घेरा सीमा टैब बार"; th="ล้อม กรอบ แถบแท็บ" } }
+        let activeGroupBorderOnly = {
+            caption={ en="Only show the active group’s border"; zh="仅显示活动分组的边框"; zhHant="只顯示作用中群組的邊框"; ja="アクティブなグループの枠のみ表示"; ko="활성 그룹의 테두리만 표시";
+                      es="Mostrar solo el borde del grupo activo"; fr="Afficher uniquement la bordure du groupe actif";
+                      de="Nur den Rahmen der aktiven Gruppe anzeigen"; pt="Mostrar apenas a borda do grupo ativo";
+                      it="Mostra solo il bordo del gruppo attivo"; ru="Показывать рамку только активной группы"; uk="Показувати рамку лише активної групи";
+                      nl="Alleen de rand van de actieve groep tonen"; pl="Pokazuj obramowanie tylko aktywnej grupy";
+                      tr="Yalnızca etkin grubun kenarlığını göster"; id="Hanya tampilkan bingkai grup aktif"; vi="Chỉ hiện viền nhóm đang hoạt động";
+                      ar="إظهار إطار المجموعة النشطة فقط"; hi="केवल सक्रिय समूह का बॉर्डर दिखाएँ"; th="แสดงเฉพาะเส้นขอบกลุ่มที่ใช้งานอยู่" }
+            description={ en="Hide inactive group borders instead of dimming them."; zh="未激活的分组隐藏边框，而非调暗。"; zhHant="隱藏非作用中群組的邊框，而非調暗。";
+                          ja="非アクティブな枠を薄くせずに隠します。"; ko="비활성 그룹의 테두리를 흐리게 하는 대신 숨깁니다.";
+                          es="Oculta los bordes de los grupos inactivos en vez de atenuarlos.";
+                          fr="Masquer les bordures des groupes inactifs au lieu de les atténuer."; de="Inaktive Gruppenrahmen ausblenden statt abdunkeln.";
+                          pt="Oculte as bordas dos grupos inativos em vez de esmaecê-las."; it="Nascondi i bordi dei gruppi inattivi anziché attenuarli.";
+                          ru="Скрывать рамки неактивных групп, а не затемнять их."; uk="Приховувати рамки неактивних груп, а не затемнювати їх.";
+                          nl="Verberg inactieve groepsranden in plaats van ze te dimmen.";
+                          pl="Ukrywaj obramowania nieaktywnych grup zamiast je przyciemniać.";
+                          tr="Etkin olmayan grupların kenarlıklarını soluklaştırmak yerine gizleyin.";
+                          id="Sembunyikan bingkai grup yang tidak aktif alih-alih meredupkannya."; vi="Ẩn viền các nhóm không hoạt động thay vì làm mờ.";
+                          ar="إخفاء إطارات المجموعات غير النشطة بدلًا من تعتيمها."; hi="निष्क्रिय समूहों के बॉर्डर को फीका करने के बजाय छिपाएँ।";
+                          th="ซ่อนเส้นขอบกลุ่มที่ไม่ได้ใช้งานแทนการหรี่สี" }
+            keywords={ en="focus inactive outline"; zh="焦点 非活动 未激活 轮廓"; zhHant="焦點 非作用中 外框"; ja="フォーカス 非アクティブ 枠線"; ko="포커스 비활성 윤곽선";
+                       es="foco inactivo contorno"; fr="focus inactif contour"; de="Fokus inaktiv Kontur"; pt="foco inativo contorno";
+                       it="focus inattivo contorno"; ru="фокус неактивный контур"; uk="фокус неактивний контур"; nl="focus inactief omtrek";
+                       pl="fokus nieaktywny kontur"; tr="odak etkin olmayan çerçeve"; id="fokus nonaktif tepi"; vi="tiêu điểm không hoạt động khung";
+                       ar="تركيز غير نشط حدود"; hi="फ़ोकस निष्क्रिय रूपरेखा"; th="โฟกัส ไม่ใช้งาน กรอบ" } }
         let showGroupBorders = {
-            caption={ en="Show group borders"; zh="显示分组边框"; zhHant="顯示群組框線"; ja="グループの枠線を表示"; ar="إظهار حدود المجموعات";
-                      ko="그룹 테두리 표시"; id="Tampilkan bingkai grup"; de="Gruppenrahmen anzeigen";
-                      es="Mostrar bordes de grupo"; fr="Afficher les bordures de groupe"; it="Mostra bordi dei gruppi";
-                      nl="Groepsranden tonen"; pl="Pokaż obramowania grup"; pt="Mostrar bordas de grupo";
-                      vi="Hiện viền nhóm"; tr="Grup kenarlıklarını göster"; ru="Показывать рамки групп";
-                      uk="Показувати рамки груп"; hi="समूह की बॉर्डर दिखाएँ"; th="แสดงเส้นขอบกลุ่ม" }
-            description={ en="Outline groups of two or more windows. Right-click a tab to change the border.";
-                          zh="为含两个或更多窗口的分组显示边框。右键单击标签可更改边框。"; zhHant="為至少有兩個視窗的群組顯示框線。在分頁上按右鍵可變更框線。";
-                          ja="ウィンドウが 2 つ以上のグループに枠線を表示します。タブを右クリックすると変更できます。";
-                          ar="يحيط المجموعات التي تضم نافذتين أو أكثر بإطار. انقر بزر الماوس الأيمن على علامة تبويب لتغييره.";
-                          ko="창이 두 개 이상인 그룹에 테두리를 표시합니다. 탭을 마우스 오른쪽 단추로 클릭하여 변경하세요.";
-                          id="Beri bingkai pada grup dengan dua jendela atau lebih. Klik kanan tab untuk mengubah bingkai.";
-                          de="Umrahmt Gruppen ab zwei Fenstern. Rechtsklick auf einen Tab zum Ändern des Rahmens.";
-                          es="Muestra un borde en grupos de dos o más ventanas. Haz clic derecho en una pestaña para cambiarlo.";
-                          fr="Encadre les groupes d’au moins deux fenêtres. Faites un clic droit sur un onglet pour modifier la bordure.";
-                          it="Contorna i gruppi con almeno due finestre. Fai clic destro su una scheda per modificare il bordo.";
-                          nl="Toon een rand rond groepen met minstens twee vensters. Rechtsklik op een tabblad om de rand te wijzigen.";
-                          pl="Otacza ramką grupy z co najmniej dwoma oknami. Kliknij kartę prawym przyciskiem myszy, aby zmienić ramkę.";
-                          pt="Contorna grupos de duas ou mais janelas. Clique com o botão direito em uma aba para alterar a borda.";
-                          vi="Hiện viền cho nhóm có ít nhất hai cửa sổ. Nhấp chuột phải vào thẻ để đổi viền.";
-                          tr="İki veya daha fazla pencereli grupları çerçeveler. Kenarlığı değiştirmek için bir sekmeye sağ tıklayın.";
-                          ru="Выделяет рамкой группы из двух и более окон. Щёлкните вкладку правой кнопкой мыши, чтобы изменить рамку.";
-                          uk="Виділяє рамкою групи з двох або більше вікон. Клацніть вкладку правою кнопкою миші, щоб змінити рамку.";
-                          hi="दो या अधिक विंडो वाले समूहों की बॉर्डर दिखाएँ। इसे बदलने के लिए टैब पर राइट-क्लिक करें।";
-                          th="แสดงเส้นขอบรอบกลุ่มที่มีอย่างน้อยสองหน้าต่าง คลิกขวาที่แท็บเพื่อเปลี่ยนเส้นขอบ" }
-            keywords={ en="outline frame thickness rounding"; zh="分组边框 粗细 圆角"; zhHant="群組框線 粗細 圓角"; ja="グループの枠線 太さ 角の丸み";
-                       ar="حدود المجموعة السماكة استدارة الزوايا"; ko="그룹 테두리 두께 모서리 둥글기";
-                       id="Bingkai grup Ketebalan Lengkungan sudut"; de="Gruppenrahmen Stärke Eckenrundung";
-                       es="Borde del grupo Grosor Redondeo"; fr="Bordure du groupe Épaisseur Arrondi des angles";
-                       it="Bordo del gruppo Spessore Arrotondamento"; nl="Groepsrand Dikte Afronding";
-                       pl="Obramowanie grupy Grubość Zaokrąglenie"; pt="Borda do grupo Espessura Arredondamento";
-                       vi="Viền nhóm Độ dày Độ bo góc"; tr="Grup kenarlığı Kalınlık Köşe yuvarlama";
-                       ru="Рамка группы Толщина Скругление углов"; uk="Рамка групи Товщина Заокруглення кутів";
-                       hi="समूह की बॉर्डर मोटाई कोनों की गोलाई"; th="เส้นขอบกลุ่ม ความหนา ความโค้งของมุม" } }
+            caption={ en="Show group borders"; zh="显示分组边框"; zhHant="顯示群組邊框"; ja="グループ枠を表示"; ko="그룹 테두리 표시"; es="Mostrar bordes de grupo";
+                      fr="Afficher les bordures de groupe"; de="Gruppenrahmen anzeigen"; pt="Mostrar bordas de grupo"; it="Mostra i bordi dei gruppi";
+                      ru="Показывать рамки групп"; uk="Показувати рамки груп"; nl="Groepsranden tonen"; pl="Pokazuj obramowania grup";
+                      tr="Grup kenarlıklarını göster"; id="Tampilkan bingkai grup"; vi="Hiện viền nhóm"; ar="إظهار إطارات المجموعات";
+                      hi="समूह बॉर्डर दिखाएँ"; th="แสดงเส้นขอบกลุ่ม" }
+            description={ en="Outline groups of two or more windows."; zh="为包含两个或更多窗口的分组显示边框。"; zhHant="為含有兩個以上視窗的群組顯示邊框。";
+                          ja="ウィンドウが 2 つ以上あるグループを枠で囲みます。"; ko="창이 두 개 이상인 그룹에 테두리를 표시합니다."; es="Rodea los grupos de dos o más ventanas.";
+                          fr="Encadrer les groupes d’au moins deux fenêtres."; de="Gruppen mit mindestens zwei Fenstern umrahmen.";
+                          pt="Contorne grupos de duas ou mais janelas."; it="Contorna i gruppi di almeno due finestre.";
+                          ru="Обводить рамкой группы из двух и более окон."; uk="Обводити рамкою групи з двох і більше вікон.";
+                          nl="Toon een rand om groepen van twee of meer vensters."; pl="Otocz ramką grupy z co najmniej dwoma oknami.";
+                          tr="İki veya daha fazla pencere içeren grupları çevreleyin."; id="Beri bingkai pada grup berisi dua jendela atau lebih.";
+                          vi="Vẽ viền quanh nhóm có từ hai cửa sổ trở lên."; ar="ضع إطارًا حول المجموعات التي تضم نافذتين أو أكثر.";
+                          hi="दो या अधिक विंडो वाले समूहों के चारों ओर बॉर्डर दिखाएँ।"; th="ล้อมกลุ่มที่มีหน้าต่างตั้งแต่สองบานขึ้นไปด้วยเส้นขอบ" }
+            keywords={ en="outline frame thickness rounding"; zh="轮廓 描边 粗细 宽度 圆角"; zhHant="輪廓 外框 粗細 圓角"; ja="枠線 太さ 輪郭 角丸"; ko="윤곽선 두께 모서리";
+                       es="contorno marco grosor redondeo"; fr="contour cadre épaisseur arrondi"; de="Kontur Rahmen Stärke Rundung";
+                       pt="contorno moldura espessura cantos"; it="contorno cornice spessore angoli"; ru="контур граница толщина скругление";
+                       uk="контур межа товщина заокруглення"; nl="omtrek kader dikte afronding"; pl="kontur ramka grubość zaokrąglenie";
+                       tr="çerçeve sınır kalınlık yuvarlama"; id="garis tepi ketebalan sudut"; vi="đường viền khung độ dày bo góc";
+                       ar="حدود إطار سماكة استدارة"; hi="रूपरेखा सीमा मोटाई गोलाई"; th="กรอบ เส้นขอบ ความหนา มุมโค้ง" } }
         let iconsOnly = { caption=TabMenu.showIconsOnly
                           description={ en="Tabs show their icons without titles."; zh="标签只显示图标，不显示标题。"; zhHant="分頁只顯示圖示，不顯示標題。";
                                         es="Las pestañas muestran sus iconos sin títulos.";
@@ -8625,91 +8773,184 @@ module Strings =
     module Commands =
         let borderWidth = { caption=TabMenu.borderWidth
                             description={ en="Outline this group when it has at least two windows. Pinning keeps its own outline.";
-                                          zh="分组有至少两个窗口时显示边框。置顶时使用置顶边框。"; zhHant="群組有至少兩個視窗時顯示框線。置頂時使用置頂框線。";
-                                          ja="ウィンドウが 2 つ以上あるときに枠線を表示します。固定時は専用の枠線を使います。";
-                                          ar="يظهر الإطار عند وجود نافذتين على الأقل. تحتفظ المجموعات المثبتة بإطارها الخاص.";
-                                          ko="창이 두 개 이상이면 테두리를 표시합니다. 고정된 그룹은 별도 테두리를 사용합니다.";
-                                          id="Tampilkan bingkai jika ada minimal dua jendela. Grup yang disematkan memiliki bingkai sendiri.";
-                                          de="Umrahmt diese Gruppe ab zwei Fenstern. Angeheftete Gruppen behalten ihren eigenen Rahmen.";
-                                          es="Muestra un borde si hay al menos dos ventanas. Los grupos anclados tienen su propio borde.";
-                                          fr="Encadre ce groupe dès qu’il contient deux fenêtres. Les groupes épinglés gardent leur propre bordure.";
-                                          it="Contorna il gruppo se ha almeno due finestre. I gruppi fissati mantengono il proprio contorno.";
-                                          nl="Toon een rand vanaf twee vensters. Vastgemaakte groepen houden hun eigen rand.";
-                                          pl="Pokazuje ramkę od dwóch okien. Przypięte grupy mają własną ramkę.";
-                                          pt="Contorna o grupo se houver pelo menos duas janelas. Grupos fixados mantêm o próprio contorno.";
-                                          vi="Hiện viền khi có ít nhất hai cửa sổ. Nhóm được ghim có viền riêng.";
-                                          tr="En az iki pencere varsa grubu çerçeveler. Sabitlenen gruplar kendi çerçevesini korur.";
-                                          ru="Показывает рамку, если в группе хотя бы два окна. У закреплённых групп своя рамка.";
-                                          uk="Показує рамку, якщо в групі є хоча б два вікна. Закріплені групи мають власну рамку.";
-                                          hi="कम से कम दो विंडो होने पर बॉर्डर दिखाएँ। पिन किए गए समूह की अपनी बॉर्डर रहती है।";
-                                          th="แสดงเส้นขอบเมื่อมีอย่างน้อยสองหน้าต่าง กลุ่มที่ปักหมุดจะมีเส้นขอบของตัวเอง" }
-                            keywords={ en="frame thickness outline"; zh="分组边框 粗细"; zhHant="群組框線 粗細"; ja="グループの枠線 太さ";
-                                       ar="حدود المجموعة السماكة"; ko="그룹 테두리 두께"; id="Bingkai grup Ketebalan";
-                                       de="Gruppenrahmen Stärke"; es="Borde del grupo Grosor";
-                                       fr="Bordure du groupe Épaisseur"; it="Bordo del gruppo Spessore";
-                                       nl="Groepsrand Dikte"; pl="Obramowanie grupy Grubość";
-                                       pt="Borda do grupo Espessura"; vi="Viền nhóm Độ dày";
-                                       tr="Grup kenarlığı Kalınlık"; ru="Рамка группы Толщина"; uk="Рамка групи Товщина";
-                                       hi="समूह की बॉर्डर मोटाई"; th="เส้นขอบกลุ่ม ความหนา" } }
+                                          zh="分组至少有两个窗口时显示边框。置顶时使用独立的边框。"; zhHant="群組至少有兩個視窗時顯示邊框。置頂時使用專屬邊框。";
+                                          ja="ウィンドウが 2 つ以上のときに枠を表示します。最前面表示には専用の枠を使います。"; ko="창이 두 개 이상이면 테두리를 표시합니다. 항상 위에 고정하면 별도 테두리가 표시됩니다.";
+                                          es="Muestra el borde a partir de dos ventanas. Los grupos fijados conservan su propio contorno.";
+                                          fr="Encadrer ce groupe à partir de deux fenêtres. Les groupes épinglés gardent leur propre contour.";
+                                          de="Diese Gruppe ab zwei Fenstern umrahmen. Fixierte Gruppen behalten ihren eigenen Rahmen.";
+                                          pt="Mostre a borda a partir de duas janelas. Grupos fixados mantêm o próprio contorno.";
+                                          it="Mostra il bordo da due finestre in su. I gruppi fissati in primo piano mantengono il proprio contorno.";
+                                          ru="Показывать рамку, когда в группе не меньше двух окон. У закреплённых групп своя рамка.";
+                                          uk="Показувати рамку, коли в групі принаймні два вікна. Закріплені групи мають власну рамку.";
+                                          nl="Toon de rand vanaf twee vensters. Vastgezette groepen houden hun eigen rand.";
+                                          pl="Pokazuj ramkę od dwóch okien. Przypięte grupy zachowują własną ramkę.";
+                                          tr="Grupta en az iki pencere varsa kenarlık gösterin. Sabitlenen gruplar kendi çerçevesini korur.";
+                                          id="Tampilkan bingkai jika grup berisi minimal dua jendela. Grup yang disematkan memiliki bingkai sendiri.";
+                                          vi="Hiện viền khi nhóm có ít nhất hai cửa sổ. Nhóm đã ghim có viền riêng.";
+                                          ar="أظهر الإطار عندما تضم المجموعة نافذتين على الأقل. للمجموعات المثبتة إطار خاص بها.";
+                                          hi="समूह में कम से कम दो विंडो होने पर बॉर्डर दिखाएँ। पिन किए गए समूहों का अपना बॉर्डर होता है।";
+                                          th="แสดงเส้นขอบเมื่อกลุ่มมีอย่างน้อยสองหน้าต่าง กลุ่มที่ปักหมุดจะมีเส้นขอบของตัวเอง" }
+                            keywords={ en="frame thickness outline"; zh="轮廓 描边 粗细 宽度 圆角"; zhHant="輪廓 外框 粗細 圓角"; ja="枠線 太さ 輪郭 角丸"; ko="윤곽선 두께 모서리";
+                                       es="contorno marco grosor redondeo"; fr="contour cadre épaisseur arrondi"; de="Kontur Rahmen Stärke Rundung";
+                                       pt="contorno moldura espessura cantos"; it="contorno cornice spessore angoli";
+                                       ru="контур граница толщина скругление"; uk="контур межа товщина заокруглення"; nl="omtrek kader dikte afronding";
+                                       pl="kontur ramka grubość zaokrąglenie"; tr="çerçeve sınır kalınlık yuvarlama"; id="garis tepi ketebalan sudut";
+                                       vi="đường viền khung độ dày bo góc"; ar="حدود إطار سماكة استدارة"; hi="रूपरेखा सीमा मोटाई गोलाई";
+                                       th="กรอบ เส้นขอบ ความหนา มุมโค้ง" } }
         let borderRadius = { caption=TabMenu.borderRadius
-                             description={ en="Round the corners of this group’s border or choose square corners.";
-                                           zh="将分组边框设为圆角或直角。"; zhHant="將群組框線設為圓角或直角。"; ja="グループの枠線の角を丸くするか直角にします。";
-                                           ar="اجعل زوايا الإطار مستديرة أو قائمة.";
-                                           ko="그룹 테두리 모서리를 둥글게 하거나 직각으로 설정합니다.";
-                                           id="Pilih sudut bingkai membulat atau siku-siku.";
-                                           de="Runde oder rechtwinklige Ecken für den Rahmen wählen.";
-                                           es="Redondea las esquinas del borde o déjalas rectas.";
-                                           fr="Arrondissez les angles de la bordure ou gardez des angles droits.";
-                                           it="Arrotonda gli angoli del bordo o lasciali retti.";
-                                           nl="Kies afgeronde of rechte hoeken voor de groepsrand.";
-                                           pl="Wybierz zaokrąglone lub proste narożniki ramki.";
-                                           pt="Arredonde os cantos da borda ou deixe-os retos.";
-                                           vi="Bo tròn hoặc giữ vuông các góc của viền nhóm.";
-                                           tr="Kenarlık köşelerini yuvarlayın veya dik bırakın.";
-                                           ru="Скруглите углы рамки или оставьте их прямыми.";
-                                           uk="Заокругліть кути рамки або залиште їх прямими.";
-                                           hi="बॉर्डर के कोने गोल या चौकोर रखें।";
-                                           th="เลือกมุมโค้งหรือมุมฉากให้เส้นขอบกลุ่ม" }
-                             keywords={ en="curve frame outline shape rounding"; zh="分组边框 圆角 直角"; zhHant="群組框線 圓角 直角";
-                                        ja="グループの枠線 角の丸み 直角"; ar="حدود المجموعة استدارة الزوايا قائمة";
-                                        ko="그룹 테두리 모서리 둥글기 직각"; id="Bingkai grup Lengkungan sudut Siku-siku";
-                                        de="Gruppenrahmen Eckenrundung Eckig"; es="Borde del grupo Redondeo Rectas";
-                                        fr="Bordure du groupe Arrondi des angles Angles droits";
-                                        it="Bordo del gruppo Arrotondamento Retti"; nl="Groepsrand Afronding Recht";
-                                        pl="Obramowanie grupy Zaokrąglenie Proste";
-                                        pt="Borda do grupo Arredondamento Retos"; vi="Viền nhóm Độ bo góc Vuông";
-                                        tr="Grup kenarlığı Köşe yuvarlama Dik";
-                                        ru="Рамка группы Скругление углов Прямые";
-                                        uk="Рамка групи Заокруглення кутів Прямі";
-                                        hi="समूह की बॉर्डर कोनों की गोलाई चौकोर";
-                                        th="เส้นขอบกลุ่ม ความโค้งของมุม มุมฉาก" } }
+                             description={ en="Round the corners of this group’s border or choose square corners."; zh="为此分组的边框设置圆角或直角。";
+                                           zhHant="將此群組的邊框設為圓角或直角。"; ja="このグループの枠の角を丸くするか直角にします。"; ko="이 그룹의 테두리 모서리를 둥글게 하거나 직각으로 만듭니다.";
+                                           es="Redondea las esquinas del borde de este grupo o déjalas rectas.";
+                                           fr="Arrondir les angles de cette bordure ou les laisser droits.";
+                                           de="Die Ecken des Gruppenrahmens abrunden oder eckig lassen.";
+                                           pt="Arredonde os cantos da borda deste grupo ou deixe-os retos.";
+                                           it="Arrotonda gli angoli del bordo di questo gruppo o lasciali retti.";
+                                           ru="Скруглить углы рамки этой группы или оставить их прямыми.";
+                                           uk="Заокруглити кути рамки цієї групи або залишити їх прямими.";
+                                           nl="Maak de hoeken van deze groepsrand rond of recht.";
+                                           pl="Zaokrąglij narożniki ramki tej grupy lub pozostaw kąty proste.";
+                                           tr="Bu grubun kenarlık köşelerini yuvarlatın veya dik bırakın.";
+                                           id="Bulatkan sudut bingkai grup ini atau buat siku-siku."; vi="Bo tròn hoặc giữ góc vuông cho viền nhóm này.";
+                                           ar="اجعل زوايا إطار هذه المجموعة مستديرة أو قائمة."; hi="इस समूह के बॉर्डर के कोने गोल या समकोण बनाएँ।";
+                                           th="เลือกมุมโค้งหรือมุมฉากให้เส้นขอบกลุ่มนี้" }
+                             keywords={ en="curve frame outline shape rounding"; zh="弧度 轮廓 形状 圆角"; zhHant="弧度 外框 形狀 圓角"; ja="曲線 枠線 形状 角丸";
+                                        ko="곡선 윤곽선 모양 모서리"; es="curva marco forma redondeo"; fr="courbe cadre forme arrondi";
+                                        de="Kurve Rahmen Form Rundung"; pt="curva moldura forma arredondamento"; it="curva cornice forma arrotondamento";
+                                        ru="дуга контур форма скругление"; uk="дуга контур форма заокруглення"; nl="boog kader vorm afronding";
+                                        pl="łuk ramka kształt zaokrąglenie"; tr="eğri çerçeve şekil yuvarlama"; id="lengkung tepi bentuk sudut";
+                                        vi="cong khung hình dạng bo góc"; ar="منحنى حدود شكل استدارة"; hi="वक्र सीमा आकार गोलाई";
+                                        th="เส้นโค้ง กรอบ รูปร่าง มุมโค้ง" } }
+        let useGlobalBorder = {
+            caption=TabMenu.useGlobalBorder
+            description={ en="Use the global border visibility, appearance and behavior for this group."; zh="此分组的边框开关、外观和行为均跟随全局设置。";
+                          zhHant="此群組的邊框開關、外觀和行為皆跟隨全域設定。"; ja="このグループの枠の表示、外観、動作を全体の設定に戻します。";
+                          ko="이 그룹 테두리의 표시 여부, 모양 및 동작에 전역 설정을 사용합니다."; es="Usa los ajustes globales de visibilidad, aspecto y comportamiento del borde.";
+                          fr="Appliquer les paramètres globaux de visibilité, d’apparence et de comportement de la bordure.";
+                          de="Globale Einstellungen für Sichtbarkeit, Aussehen und Verhalten des Gruppenrahmens übernehmen.";
+                          pt="Use as configurações globais de visibilidade, aparência e comportamento da borda.";
+                          it="Usa le impostazioni globali per visibilità, aspetto e comportamento del bordo.";
+                          ru="Применить общие настройки видимости, вида и поведения рамки группы."; uk="Застосувати загальні налаштування видимості, вигляду й поведінки рамки групи.";
+                          nl="Gebruik de algemene instellingen voor zichtbaarheid, uiterlijk en gedrag van de groepsrand.";
+                          pl="Zastosuj globalne ustawienia widoczności, wyglądu i zachowania ramki grupy.";
+                          tr="Grup kenarlığının görünürlüğü, görünümü ve davranışı için genel ayarları kullanın.";
+                          id="Gunakan pengaturan global untuk visibilitas, tampilan, dan perilaku bingkai grup.";
+                          vi="Dùng cài đặt chung cho trạng thái hiển thị, giao diện và hành vi của viền nhóm.";
+                          ar="استخدام الإعدادات العامة لظهور إطار المجموعة ومظهره وسلوكه.";
+                          hi="समूह बॉर्डर की दृश्यता, दिखावट और व्यवहार के लिए वैश्विक सेटिंग इस्तेमाल करें।";
+                          th="ใช้การตั้งค่าส่วนกลางสำหรับการแสดงผล ลักษณะ และการทำงานของเส้นขอบกลุ่มนี้" }
+            keywords={ en="border reset inherit"; zh="边框 重置 继承 跟随"; zhHant="邊框 重設 繼承"; ja="枠 リセット 継承"; ko="테두리 초기화 상속"; es="borde restablecer heredar";
+                       fr="bordure réinitialiser hériter"; de="Rahmen zurücksetzen erben"; pt="borda redefinir herdar"; it="bordo ripristina eredita";
+                       ru="рамка сброс наследовать"; uk="рамка скинути успадкувати"; nl="rand herstellen overnemen"; pl="ramka przywróć dziedzicz";
+                       tr="kenarlık sıfırla devral"; id="bingkai atur ulang warisi"; vi="viền đặt lại kế thừa"; ar="إطار إعادة ضبط وراثة";
+                       hi="बॉर्डर रीसेट विरासत"; th="เส้นขอบ รีเซ็ต สืบทอด" } }
+        let groupBorderVisible = {
+            caption=TabMenu.showGroupBorder
+            description={ en="Override the global border switch for this group."; zh="单独控制此分组的边框，不受全局开关影响。";
+                          zhHant="單獨控制此群組的邊框，不受全域開關影響。"; ja="全体の設定に関係なく、このグループの枠を切り替えます。";
+                          ko="전체 설정과 별개로 이 그룹의 테두리를 켜거나 끕니다."; es="Controla el borde de este grupo al margen del ajuste global.";
+                          fr="Activer ou désactiver cette bordure indépendamment du réglage global."; de="Rahmen dieser Gruppe unabhängig von der globalen Einstellung umschalten.";
+                          pt="Controle esta borda independentemente da configuração global."; it="Attiva o disattiva il bordo indipendentemente dall’impostazione globale.";
+                          ru="Управлять рамкой этой группы независимо от общей настройки."; uk="Керувати рамкою цієї групи незалежно від загального налаштування.";
+                          nl="Schakel de rand van deze groep los van de algemene instelling in of uit."; pl="Ustaw ramkę tej grupy niezależnie od ustawienia globalnego.";
+                          tr="Bu grubun kenarlığını genel ayardan bağımsız olarak açın veya kapatın."; id="Atur bingkai grup ini terlepas dari pengaturan global.";
+                          vi="Bật hoặc tắt viền nhóm này độc lập với cài đặt chung."; ar="تحكّم في إطار هذه المجموعة بشكل مستقل عن الإعداد العام.";
+                          hi="वैश्विक सेटिंग से अलग इस समूह का बॉर्डर चालू या बंद करें।"; th="เปิดหรือปิดเส้นขอบกลุ่มนี้แยกจากการตั้งค่าส่วนกลาง" }
+            keywords=Settings.showGroupBorders.keywords }
+        let borderActiveOnly = {
+            caption={ en="Show this group’s border only when active"; zh="仅在此分组激活时显示边框"; zhHant="僅在此群組為作用中時顯示邊框"; ja="このグループがアクティブなときだけ枠を表示";
+                      ko="이 그룹이 활성 상태일 때만 테두리 표시"; es="Mostrar el borde solo si este grupo está activo";
+                      fr="Afficher la bordure uniquement quand ce groupe est actif"; de="Rahmen nur anzeigen, wenn diese Gruppe aktiv ist";
+                      pt="Mostrar a borda só quando este grupo estiver ativo"; it="Mostra il bordo solo quando questo gruppo è attivo";
+                      ru="Показывать рамку только при активной группе"; uk="Показувати рамку лише коли ця група активна";
+                      nl="Rand alleen tonen als deze groep actief is"; pl="Pokazuj ramkę tylko wtedy, gdy ta grupa jest aktywna";
+                      tr="Kenarlığı yalnızca bu grup etkinken göster"; id="Tampilkan bingkai hanya saat grup ini aktif";
+                      vi="Chỉ hiện viền khi nhóm này hoạt động"; ar="إظهار الإطار فقط عندما تكون هذه المجموعة نشطة";
+                      hi="इस समूह के सक्रिय होने पर ही बॉर्डर दिखाएँ"; th="แสดงเส้นขอบเมื่อกลุ่มนี้ใช้งานอยู่เท่านั้น" }
+            description={ en="Hide this group’s border when another window is active."; zh="其他窗口激活时隐藏此分组的边框。"; zhHant="其他視窗成為作用中視窗時隱藏此群組的邊框。";
+                          ja="別のウィンドウがアクティブになると枠を隠します。"; ko="다른 창이 활성화되면 이 그룹의 테두리를 숨깁니다."; es="Oculta el borde de este grupo al activar otra ventana.";
+                          fr="Masquer la bordure de ce groupe quand une autre fenêtre est active.";
+                          de="Den Rahmen ausblenden, wenn ein anderes Fenster aktiv ist.";
+                          pt="Oculte a borda deste grupo quando outra janela estiver ativa.";
+                          it="Nascondi il bordo del gruppo quando è attiva un’altra finestra.";
+                          ru="Скрывать рамку этой группы, когда активно другое окно."; uk="Приховувати рамку цієї групи, коли активне інше вікно.";
+                          nl="Verberg deze groepsrand als een ander venster actief is."; pl="Ukryj ramkę tej grupy, gdy aktywne jest inne okno.";
+                          tr="Başka bir pencere etkinken bu grubun kenarlığını gizleyin."; id="Sembunyikan bingkai grup ini saat jendela lain aktif.";
+                          vi="Ẩn viền nhóm này khi cửa sổ khác hoạt động."; ar="أخفِ إطار هذه المجموعة عندما تكون نافذة أخرى نشطة.";
+                          hi="दूसरी विंडो सक्रिय होने पर इस समूह का बॉर्डर छिपाएँ।"; th="ซ่อนเส้นขอบกลุ่มนี้เมื่อหน้าต่างอื่นกำลังใช้งานอยู่" }
+            keywords={ en="focus inactive outline"; zh="焦点 非活动 未激活 轮廓"; zhHant="焦點 非作用中 外框"; ja="フォーカス 非アクティブ 枠線"; ko="포커스 비활성 윤곽선";
+                       es="foco inactivo contorno"; fr="focus inactif contour"; de="Fokus inaktiv Kontur"; pt="foco inativo contorno";
+                       it="focus inattivo contorno"; ru="фокус неактивный контур"; uk="фокус неактивний контур"; nl="focus inactief omtrek";
+                       pl="fokus nieaktywny kontur"; tr="odak etkin olmayan çerçeve"; id="fokus nonaktif tepi"; vi="tiêu điểm không hoạt động khung";
+                       ar="تركيز غير نشط حدود"; hi="फ़ोकस निष्क्रिय रूपरेखा"; th="โฟกัส ไม่ใช้งาน กรอบ" } }
+        let borderTabs = {
+            caption={ en="Include tabs in this group’s border"; zh="此分组的边框包含标签栏"; zhHant="此群組的邊框包含分頁列"; ja="このグループの枠にタブバーを含める"; ko="이 그룹의 테두리에 탭 표시줄 포함";
+                      es="Incluir las pestañas en el borde de este grupo"; fr="Inclure les onglets dans la bordure de ce groupe";
+                      de="Tableiste dieser Gruppe mit umrahmen"; pt="Incluir abas na borda deste grupo"; it="Includi le schede nel bordo di questo gruppo";
+                      ru="Включать панель вкладок в рамку этой группы"; uk="Включати панель вкладок у рамку цієї групи";
+                      nl="Tabbalk binnen de rand van deze groep plaatsen"; pl="Uwzględnij karty w obramowaniu tej grupy";
+                      tr="Sekmeleri bu grubun kenarlığına dahil et"; id="Sertakan tab dalam bingkai grup ini"; vi="Bao gồm thanh thẻ trong viền nhóm này";
+                      ar="تضمين علامات التبويب في إطار هذه المجموعة"; hi="इस समूह के बॉर्डर में टैब बार शामिल करें"; th="รวมแท็บในเส้นขอบกลุ่มนี้" }
+            description={ en="Wrap this group’s border around its visible tab bar."; zh="让此分组的边框沿可见的标签栏延伸。"; zhHant="讓此群組的邊框沿著可見的分頁列延伸。";
+                          ja="このグループのタブバーが表示されているときに枠で囲みます。"; ko="이 그룹의 탭 표시줄이 보이면 테두리로 감쌉니다.";
+                          es="Rodea también la barra de pestañas visible de este grupo."; fr="Entourer la barre d’onglets visible de ce groupe.";
+                          de="Den Rahmen um die sichtbare Tableiste dieser Gruppe erweitern."; pt="Contorne a barra de abas visível deste grupo.";
+                          it="Contorna la barra delle schede visibile di questo gruppo."; ru="Обводить рамкой видимую панель вкладок этой группы.";
+                          uk="Обводити рамкою видиму панель вкладок цієї групи."; nl="Trek de rand om de zichtbare tabbalk van deze groep.";
+                          pl="Obejmij ramką widoczny pasek kart tej grupy."; tr="Bu grubun görünen sekme çubuğunu da çevreleyin.";
+                          id="Lingkupi bilah tab yang terlihat di grup ini."; vi="Vẽ viền quanh cả thanh thẻ đang hiển thị của nhóm này.";
+                          ar="أحط شريط علامات التبويب الظاهر لهذه المجموعة بالإطار."; hi="इस समूह के दिखाई दे रहे टैब बार को भी बॉर्डर में शामिल करें।";
+                          th="ขยายเส้นขอบให้ล้อมแถบแท็บที่มองเห็นของกลุ่มนี้" }
+            keywords={ en="outline strip frame"; zh="包围 包含 标签栏 轮廓"; zhHant="包圍 外框 分頁列"; ja="囲む 枠線 タブバー"; ko="감싸기 윤곽선 탭 표시줄"; es="rodear marco pestañas";
+                       fr="englober cadre onglets"; de="umrahmen Kontur Tableiste"; pt="envolver moldura abas"; it="includi cornice schede";
+                       ru="обводка контур вкладки"; uk="обвести контур вкладки"; nl="omsluiten kader tabbalk"; pl="obejmij ramka pasek kart";
+                       tr="çevrele çerçeve sekme"; id="lingkupi tepi bilah tab"; vi="bao quanh khung thanh thẻ"; ar="إحاطة حدود شريط تبويب";
+                       hi="घेरा सीमा टैब बार"; th="ล้อม กรอบ แถบแท็บ" } }
+        let borderOpacity = {
+            caption=TabMenu.borderOpacity
+            description={ en="Set the opacity of this group’s border. Inactive borders are dimmed."; zh="设置此分组边框的不透明度。分组未激活时边框会变暗。";
+                          zhHant="設定此群組邊框的不透明度。群組非作用中時邊框會變暗。"; ja="このグループの枠の不透明度を設定します。非アクティブ時は薄くなります。"; ko="이 그룹의 테두리 불투명도를 설정합니다. 비활성 상태에서는 흐려집니다.";
+                          es="Ajusta la opacidad del borde de este grupo. Los bordes inactivos se atenúan.";
+                          fr="Régler l’opacité de cette bordure. Les bordures inactives sont atténuées.";
+                          de="Deckkraft des Rahmens festlegen. Inaktive Rahmen werden abgedunkelt.";
+                          pt="Ajuste a opacidade da borda deste grupo. Bordas inativas ficam esmaecidas.";
+                          it="Regola l’opacità del bordo di questo gruppo. I bordi inattivi sono attenuati.";
+                          ru="Задать непрозрачность рамки группы. Неактивные рамки затемняются.";
+                          uk="Задати непрозорість рамки групи. Неактивні рамки затемнюються.";
+                          nl="Stel de dekking van deze groepsrand in. Inactieve randen worden gedimd.";
+                          pl="Ustaw krycie ramki tej grupy. Nieaktywne ramki są przyciemniane.";
+                          tr="Bu grubun kenarlık opaklığını ayarlayın. Etkin olmayan kenarlıklar soluklaşır.";
+                          id="Atur opasitas bingkai grup ini. Bingkai yang tidak aktif akan diredupkan.";
+                          vi="Đặt độ đục của viền nhóm này. Viền nhóm không hoạt động sẽ mờ đi.";
+                          ar="اضبط تعتيم إطار هذه المجموعة. تظهر الإطارات غير النشطة بلون باهت.";
+                          hi="इस समूह के बॉर्डर की अपारदर्शिता तय करें। निष्क्रिय बॉर्डर फीके दिखते हैं।";
+                          th="กำหนดความทึบของเส้นขอบกลุ่มนี้ เส้นขอบที่ไม่ได้ใช้งานจะจางลง" }
+            keywords={ en="transparency outline"; zh="透明度 轮廓"; zhHant="透明度 外框"; ja="透明度 枠線"; ko="투명도 윤곽선"; es="transparencia contorno";
+                       fr="transparence contour"; de="Transparenz Kontur"; pt="transparência contorno"; it="trasparenza contorno";
+                       ru="прозрачность контур"; uk="прозорість контур"; nl="transparantie omtrek"; pl="przezroczystość kontur"; tr="saydamlık çerçeve";
+                       id="transparansi tepi"; vi="độ trong suốt khung"; ar="شفافية حدود"; hi="पारदर्शिता रूपरेखा"; th="ความโปร่งใส กรอบ" } }
         let borderColor = { caption=TabMenu.borderColor
-                            description={ en="Choose a border color for this group or follow its saved tab color.";
-                                          zh="选择分组边框颜色，或跟随已保存的标签颜色。"; zhHant="選擇群組框線色彩，或沿用已儲存的分頁色彩。";
-                                          ja="枠線の色を選ぶか、保存済みのタブの色を使います。";
-                                          ar="اختر لون الإطار أو استخدم لون علامة التبويب المحفوظ.";
-                                          ko="테두리 색을 선택하거나 저장된 탭 색을 사용합니다.";
-                                          id="Pilih warna bingkai atau gunakan warna tab yang disimpan.";
-                                          de="Eine Rahmenfarbe wählen oder die gespeicherte Tabfarbe verwenden.";
-                                          es="Elige un color para el borde o usa el color guardado de la pestaña.";
-                                          fr="Choisissez une couleur de bordure ou utilisez la couleur enregistrée de l’onglet.";
-                                          it="Scegli il colore del bordo o usa il colore salvato della scheda.";
-                                          nl="Kies een randkleur of gebruik de opgeslagen tabbladkleur.";
-                                          pl="Wybierz kolor ramki lub użyj zapisanego koloru karty.";
-                                          pt="Escolha uma cor para a borda ou use a cor salva da aba.";
-                                          vi="Chọn màu viền hoặc dùng màu thẻ đã lưu.";
-                                          tr="Kenarlık rengini seçin veya kayıtlı sekme rengini kullanın.";
-                                          ru="Выберите цвет рамки или используйте сохранённый цвет вкладки.";
-                                          uk="Виберіть колір рамки або використайте збережений колір вкладки.";
-                                          hi="बॉर्डर का रंग चुनें या टैब का सहेजा हुआ रंग इस्तेमाल करें।";
-                                          th="เลือกสีเส้นขอบหรือใช้สีแท็บที่บันทึกไว้" }
-                            keywords={ en="frame outline accent"; zh="分组边框 颜色"; zhHant="群組框線 色彩"; ja="グループの枠線 色";
-                                       ar="حدود المجموعة اللون"; ko="그룹 테두리 색"; id="Bingkai grup Warna";
-                                       de="Gruppenrahmen Farbe"; es="Borde del grupo Color";
-                                       fr="Bordure du groupe Couleur"; it="Bordo del gruppo Colore";
-                                       nl="Groepsrand Kleur"; pl="Obramowanie grupy Kolor"; pt="Borda do grupo Cor";
-                                       vi="Viền nhóm Màu"; tr="Grup kenarlığı Renk"; ru="Рамка группы Цвет";
-                                       uk="Рамка групи Колір"; hi="समूह की बॉर्डर रंग"; th="เส้นขอบกลุ่ม สี" } }
+                            description={ en="Choose a border color for this group or follow its saved tab color."; zh="选择边框颜色，或沿用此分组已保存的标签颜色。";
+                                          zhHant="選擇邊框色彩，或沿用此群組已儲存的分頁色彩。"; ja="枠の色を選ぶか、保存したグループのタブの色を使います。"; ko="테두리 색을 선택하거나 이 그룹에 저장된 탭 색을 사용합니다.";
+                                          es="Elige un color de borde o usa el color de pestaña guardado para este grupo.";
+                                          fr="Choisir une couleur de bordure ou reprendre la couleur d’onglet enregistrée pour ce groupe.";
+                                          de="Eine Rahmenfarbe wählen oder die gespeicherte Tabfarbe dieser Gruppe verwenden.";
+                                          pt="Escolha uma cor para a borda ou use a cor de aba salva para este grupo.";
+                                          it="Scegli il colore del bordo o usa il colore delle schede salvato per questo gruppo.";
+                                          ru="Выбрать цвет рамки или использовать сохранённый цвет вкладок группы.";
+                                          uk="Вибрати колір рамки або використати збережений колір вкладок групи.";
+                                          nl="Kies een randkleur of gebruik de opgeslagen tabkleur van deze groep.";
+                                          pl="Wybierz kolor ramki lub użyj zapisanego koloru kart tej grupy.";
+                                          tr="Bir kenarlık rengi seçin veya grubun kayıtlı sekme rengini kullanın.";
+                                          id="Pilih warna bingkai atau gunakan warna tab yang disimpan untuk grup ini.";
+                                          vi="Chọn màu viền hoặc dùng màu thẻ đã lưu cho nhóm này.";
+                                          ar="اختر لونًا للإطار أو استخدم لون علامات التبويب المحفوظ لهذه المجموعة.";
+                                          hi="बॉर्डर का रंग चुनें या इस समूह के लिए सहेजा गया टैब रंग इस्तेमाल करें।";
+                                          th="เลือกสีเส้นขอบหรือใช้สีแท็บที่บันทึกไว้ของกลุ่มนี้" }
+                            keywords={ en="frame outline accent"; zh="轮廓 描边 强调色"; zhHant="輪廓 外框 輔色"; ja="枠線 輪郭 アクセント"; ko="윤곽선 강조색";
+                                       es="marco contorno acento"; fr="cadre contour accent"; de="Rahmen Kontur Akzent"; pt="moldura contorno destaque";
+                                       it="cornice contorno accento"; ru="рамка контур акцент"; uk="рамка контур акцент"; nl="kader omtrek accent";
+                                       pl="ramka kontur akcent"; tr="çerçeve sınır vurgu"; id="garis tepi aksen"; vi="khung đường viền màu nhấn";
+                                       ar="حدود إطار تمييز"; hi="सीमा रूपरेखा एक्सेंट"; th="กรอบ เส้นขอบ สีเน้น" } }
         let switchGroupWindows =
             { caption={ en="Switch windows in this group"; zh="切换组内窗口"; zhHant="切換群組內視窗"; es="Cambiar de ventana en este grupo";
                         fr="Changer de fenêtre dans ce groupe"; de="Zwischen Fenstern dieser Gruppe wechseln";

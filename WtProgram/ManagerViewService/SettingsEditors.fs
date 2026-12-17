@@ -962,7 +962,7 @@ type SettingsColorInput() as this =
             e.Graphics.SmoothingMode <- SmoothingMode.AntiAlias
             let size = Dpi.scale 16
             let dot = Rectangle((swatch.Width-size)/2,(swatch.Height-size)/2,size,size)
-            use fill = new SolidBrush(color)
+            use fill = new SolidBrush(if swatch.Enabled then color else p.disabledText)
             e.Graphics.FillEllipse(fill,dot)
             // A faint rim keeps a dot the colour of the field visible.
             use rim = new Pen(Color.FromArgb(65,p.text))

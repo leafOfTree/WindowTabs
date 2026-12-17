@@ -2376,6 +2376,8 @@ module Bootstrap =
         Dpi.enableWinFormsRescaling()
         ThemeService.moveSystemEventsOffMainThread()
         ColorPicker.show <- ColorPickerPopup.show
+        BorderEditor.show <- BorderEditorPopup.show
+        BorderEditor.showGlobal <- BorderEditorPopup.showGlobal
         Application.SetCompatibleTextRenderingDefault(false)
         use logger = new ExceptionHandlerPlugin()
         (logger :> IPlugin).init()

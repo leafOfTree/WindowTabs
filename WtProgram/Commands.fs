@@ -191,6 +191,9 @@ module SettingRows =
     let run (item:SettingDefinition) : CommandOutcome =
         match item.binding with
         | _ when not (available item) -> Stay
+        | _ when item.id="group-border-style" ->
+            BorderEditor.showGlobal Services.settings Drawing.Rectangle.Empty
+            Done
         | _ when item.id="switch-tabs-by-number" ->
             let now = numberKeysNow()
             let options = numberKeyOptions()
@@ -320,9 +323,40 @@ module Commands =
     let private verticalAlignments = [Strings.Common.top,TabLeft; Strings.Common.center,TabCenter; Strings.Common.bottom,TabRight]
     let private autoHides = [Strings.Common.never,"Never"; Strings.Common.whenMaximized,"Maximized"; Strings.Common.always,"Always"]
     let private positionChoice = groupChoice positions (fun shown -> Some shown.dock) SetTabDock
-    let private borderWidthChoice = groupChoice GroupBorder.widths (fun shown -> Some shown.borderWidth) SetGroupBorderWidth
-    let private borderRadiusChoice = groupChoice GroupBorder.radii (fun shown -> Some shown.borderRadius) SetGroupBorderRadius
-    let private borderColorChoice = groupChoice GroupBorder.colors (fun shown -> Some shown.borderColor) SetGroupBorderColor
+    let private borderChoice choices field command =
+        let current,options = groupChoice choices (fun shown -> Some(field shown.border)) command
+        let items hwnd =
+            let items = options hwnd
+            if shownChoices hwnd |> Option.exists(fun s -> s.followsGlobalBorder) then
+                let restore() = onGroup (fun g -> g.run UseGlobalBorder; readAgain g) hwnd
+                items |> List.map(fun item -> {item with undo=Some restore})
+            else items
+        current,items
+    let private borderWidthChoice = borderChoice GroupBorder.widths (fun style -> style.width) SetGroupBorderWidth
+    let private borderRadiusChoice = borderChoice GroupBorder.radii (fun style -> style.radius) SetGroupBorderRadius
+    let private borderOpacityChoice = borderChoice GroupBorder.opacities (fun style -> style.opacity) SetGroupBorderOpacity
+    let private borderColorChoice = borderChoice GroupBorder.colors (fun style -> style.color) SetGroupBorderColor
+    let private borderColorNow hwnd =
+        match shownChoices hwnd |> Option.bind(fun s -> s.border.color) with
+        | Some(CustomColor _ as c) -> Theme.formatTabColor c
+        | _ -> fst borderColorChoice hwnd
+    let private borderColors hwnd =
+        let initial =
+            shownChoices hwnd |> Option.bind(fun s -> s.border.color)
+            |> Option.map (Theme.tabColor (ThemeService.currentIsDark()))
+            |> Option.defaultValue (SettingsColors.current()).accent
+        let custom = tr Strings.TabMenu.borderHex
+        snd borderColorChoice hwnd @
+            [{ choice custom "" ignore with
+                run=fun () ->
+                    Ask { kind=ColorQuestion; live=false; prompt=custom; value=SettingRows.hex initial
+                          hint=tr Strings.Commands.borderColor.description
+                          accept=fun text ->
+                              match GroupBorder.tryHex text with
+                              | None -> Some(tr Strings.TabSearch.colorRefused)
+                              | Some c ->
+                                  onGroup (fun g -> g.run(SetGroupBorderColor(Some c)); readAgain g) hwnd
+                                  None } }]
     /// A row dragged to a place of its own is on no alignment.
     let private alignmentChoice =
         let optionsFor hwnd =
@@ -731,12 +765,29 @@ module Commands =
                         | Some shown,_ -> Some shown.iconOnly
                         | None,Some layout -> Some layout.iconOnly
                         | None,None -> Some(Services.settings.getValue("showIconsOnly") :?> bool) }
+        { plain "group-border-visible" Strings.Commands.groupBorderVisible GroupCommands hasGroup (onGroup(fun g ->
+              g.run ToggleGroupBorder
+              readAgain g))
+            with state=fun hwnd ->
+                shownChoices hwnd |> Option.map(fun shown -> shown.border.enabledFor (Services.settings.getValue "showGroupBorders" :?> bool)) }
+        { plain "group-border-active-only" Strings.Commands.borderActiveOnly GroupCommands hasGroup (onGroup(fun g ->
+              g.run ToggleBorderActiveOnly
+              readAgain g))
+            with state=fun hwnd -> shownChoices hwnd |> Option.map(fun shown -> shown.border.activeOnly) }
+        { plain "group-border-tabs" Strings.Commands.borderTabs GroupCommands hasGroup (onGroup(fun g ->
+              g.run ToggleBorderTabs
+              readAgain g))
+            with state=fun hwnd -> shownChoices hwnd |> Option.map(fun shown -> shown.border.includeTabs) }
+        plain "group-border-inherit" Strings.Commands.useGlobalBorder GroupCommands hasGroup
+            (onGroup(fun g -> g.run UseGlobalBorder; readAgain g))
         { choosing "group-border-width" Strings.Commands.borderWidth GroupCommands hasGroup (snd borderWidthChoice)
             with current=fst borderWidthChoice; choiceLabels=List.map fst GroupBorder.widths }
         { choosing "group-border-radius" Strings.Commands.borderRadius GroupCommands hasGroup (snd borderRadiusChoice)
             with current=fst borderRadiusChoice; choiceLabels=List.map fst GroupBorder.radii }
-        { choosing "group-border-color" Strings.Commands.borderColor GroupCommands hasGroup (snd borderColorChoice)
-            with current=fst borderColorChoice; choiceLabels=List.map fst GroupBorder.colors }
+        { choosing "group-border-opacity" Strings.Commands.borderOpacity GroupCommands hasGroup (snd borderOpacityChoice)
+            with current=fst borderOpacityChoice; choiceLabels=List.map fst GroupBorder.opacities }
+        { choosing "group-border-color" Strings.Commands.borderColor GroupCommands hasGroup borderColors
+            with current=borderColorNow; choiceLabels=Strings.TabMenu.borderHex :: List.map fst GroupBorder.colors }
         { choosing "group-tab-position" Strings.Commands.groupTabPosition GroupCommands hasGroup (snd positionChoice) with current=fst positionChoice; choiceLabels=List.map fst positions }
         { plain "group-always-on-top" Strings.Commands.groupTopmost GroupCommands WinUserApi.IsWindow (fun hwnd ->
               match groupOf hwnd with

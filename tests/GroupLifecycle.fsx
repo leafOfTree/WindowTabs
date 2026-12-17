@@ -221,17 +221,32 @@ let main() =
         // holds until the setting changes again.
         let iconOnly info = onGroup info (fun group -> group.ts.isIconOnly)
         check (not(iconOnly source)) "Missing icons-only setting hid tab titles"
+        check (not (api.getValue("borderIncludesTabs") :?> bool)) "Including tabs should be opt-in"
+        api.setValue("borderIncludesTabs",box true)
         api.setValue("showGroupBorders",box true)
         api.setValue("showIconsOnly",box true)
         settings.Flush() |> ignore
         settings.clearCaches()
         check (api.getValue("showGroupBorders") :?> bool) "Group borders did not survive reload"
+        check (api.getValue("borderIncludesTabs") :?> bool) "Including tabs did not survive reload"
+        api.setValue("borderIncludesTabs",box false)
         pumpUntil "Existing group missed the global border preference" (fun () -> onGroup source (fun group -> group.groupBordersEnabled))
         check (api.getValue("showIconsOnly") :?> bool) "Icons-only setting did not survive reload"
         pumpUntil "Showing icons only did not reach an existing group" (fun () -> iconOnly source)
         let iconDefaults = desktopApi.createGroup(false) :?> GroupInfo
         try
-            check (onGroup iconDefaults (fun group -> group.groupBordersEnabled && group.groupBorderWidth=2)) "New groups should inherit 2 px borders"
+            check (onGroup iconDefaults (fun group -> group.groupBordersEnabled && group.borderStyle.width=2)) "New groups should inherit 2 px borders"
+            let custom = {visibility=None;width=6;radius=14;includeTabs=true;activeOnly=true;opacity=83;color=Theme.parseTabColor "#884CF2"}
+            onGroup iconDefaults (fun group -> group.run(SetGroupBorderWidth 5))
+            api.setValue("groupBorderStyle",box custom)
+            settings.Flush() |> ignore
+            settings.clearCaches()
+            check ((api.getValue "groupBorderStyle" :?> GroupBorderStyle)=custom) "The global border style did not survive reload"
+            pumpUntil "The default border did not reach an existing group" (fun () -> onGroup source (fun group -> group.borderStyle=custom))
+            check (onGroup iconDefaults (fun group -> group.borderStyle.width=5)) "Global edits replaced an override"
+            onGroup iconDefaults (fun group -> group.run UseGlobalBorder)
+            check (onGroup iconDefaults (fun group -> group.borderStyle=custom && group.tabLayout.border.IsNone)) "Returning to global style left an override"
+            api.setValue("groupBorderStyle",box GroupBorderStyle.Default)
             api.setValue("showGroupBorders",box false)
             check (iconOnly iconDefaults) "New group ignored the icons-only setting"
             onGroup iconDefaults (fun group -> group.ts.isIconOnly <- false)
@@ -1411,7 +1426,7 @@ let main() =
             pumpUntil "Regrouping did not restore its window" (fun () -> nativeOrder source=handles)
             check (onGroup source (fun group -> group.ts.isShrunk)) "A background z-order change opened auto-hidden tabs"
             api.setValue("autoHideMode",box "Never")
-            let localLayout = {dock=TabDockRight;columnWidth=264;normalAlignment=TabRight;insideAlignment=TabCenter;transparentMode=false;keepWindowSizes=false;iconOnly=false;position=None}
+            let localLayout = {border=None;dock=TabDockRight;columnWidth=264;normalAlignment=TabRight;insideAlignment=TabCenter;transparentMode=false;keepWindowSizes=false;iconOnly=false;position=None}
             onGroup source (fun group -> group.applyTabLayout localLayout)
             api.setValue("tabPosition",box "Left")
             pumpUntil "Global position did not replace the group's menu choice" (fun () ->
@@ -1718,7 +1733,7 @@ let main() =
             (remembered :> IGroup).addWindow(a,false)
             pumpUntil "Remembered group did not acquire its window" (fun () -> nativeOrder remembered=[a])
             // Icons only too, so a window leaving its group takes that choice to the next one.
-            let rememberedLayout = {dock=TabDockRight;columnWidth=308;normalAlignment=TabRight;insideAlignment=TabLeft;transparentMode=false;keepWindowSizes=false;iconOnly=true;position=None}
+            let rememberedLayout = {border=None;dock=TabDockRight;columnWidth=308;normalAlignment=TabRight;insideAlignment=TabLeft;transparentMode=false;keepWindowSizes=false;iconOnly=true;position=None}
             onGroup remembered (fun group -> group.applyTabLayout rememberedLayout)
             check (WindowTabLayout.read a=Some rememberedLayout) "Menu layout was not saved immediately on its window"
             onGroup remembered (fun group -> group.removeWindow a)
@@ -1776,8 +1791,8 @@ let main() =
             let left = desktopApi.createGroup(false) :?> GroupInfo
             let right = desktopApi.createGroup(false) :?> GroupInfo
             left.isTaskbarChosen <- true
-            let leftLayout = {dock=TabDockLeft;columnWidth=284;normalAlignment=TabRight;insideAlignment=TabCenter;transparentMode=false;keepWindowSizes=false;iconOnly=true;position=None}
-            let rightLayout = {dock=TabDockRight;columnWidth=316;normalAlignment=TabLeft;insideAlignment=TabRight;transparentMode=false;keepWindowSizes=false;iconOnly=false;position=None}
+            let leftLayout = {border=None;dock=TabDockLeft;columnWidth=284;normalAlignment=TabRight;insideAlignment=TabCenter;transparentMode=false;keepWindowSizes=false;iconOnly=true;position=None}
+            let rightLayout = {border=Some {visibility=Some false;width=6;radius= -1;includeTabs=true;activeOnly=true;opacity=75;color=Some(PaletteColor 4)};dock=TabDockRight;columnWidth=316;normalAlignment=TabLeft;insideAlignment=TabRight;transparentMode=false;keepWindowSizes=false;iconOnly=false;position=None}
             for info,hwnd,layout in [left,a,leftLayout;right,b,rightLayout] do
                 onGroup info (fun group -> group.applyTabLayout layout)
                 (info :> IGroup).addWindow(hwnd,false)
@@ -1791,7 +1806,8 @@ let main() =
             model.create()
             pumpUntil "Workspace save did not collect group layouts" (fun () -> model.workspaces.length=1)
             let groupsOnly = model.workspaces.head
-            check (groupsOnly.groups.list |> List.map(fun group -> group.cast<WorkspaceGroup>().tabLayout) |> Set.ofList = Set.ofList [Some leftLayout;Some rightLayout])
+            let savedLayouts = groupsOnly.groups.list |> List.map(fun group -> group.cast<WorkspaceGroup>().tabLayout)
+            check (savedLayouts.Length=2 && List.contains (Some leftLayout) savedLayouts && List.contains (Some rightLayout) savedLayouts)
                   "Workspace snapshot lost different groups' layouts"
             let reloaded = WorkspaceModel()
             reloaded.init()
@@ -2100,7 +2116,7 @@ let main() =
             (following :> IGroup).addWindow(a,false)
             (chosen :> IGroup).addWindow(b,false)
             pumpUntil "Groups did not acquire their windows" (fun () -> nativeOrder following = [a] && nativeOrder chosen = [b])
-            let choices = { alwaysOnTop=true; borderWidth=17; borderRadius=45; borderColor=Some 2; transparentMode=true;keepWindowSizes=true; iconOnly=true; dock=TabDockLeft; columnWidth=280; alignments=[TabUp,TabRight]; autoHideMode=Some "Always" }
+            let choices = { alwaysOnTop=true; border=Some {visibility=Some true;width=17; radius=45;includeTabs=true;activeOnly=true; color=Some(PaletteColor 2); opacity=73}; transparentMode=true;keepWindowSizes=true; iconOnly=true; dock=TabDockLeft; columnWidth=280; alignments=[TabUp,TabRight]; autoHideMode=Some "Always" }
             let savedChoices = onGroup following (fun group -> group.applyMenuChoices choices; group.menuChoices)
             chosen.group.isManual <- true
             pumpUntil "The existing window did not retain its manual group marker for restart"

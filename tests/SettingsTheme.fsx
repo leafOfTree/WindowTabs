@@ -2018,6 +2018,118 @@ let main() =
                 let image = new Bitmap(preview.Width,preview.Height)
                 preview.DrawToBitmap(image,Rectangle(Point.Empty,image.Size))
                 image
+            let edit = appearance.control.Controls.Find("group-border-style",true).[0] :?> Button
+            let styleRow = edit.Parent :?> SettingsRow
+            check styleRow.Collapsed "The global style must be hidden while borders are off"
+            check (styleRow.Padding.Left>0 && appearance.control.Controls.Find("active-group-border-only",true).Length=0)
+                  "Only the indented border editor should follow the master toggle"
+            api.setValue("showGroupBorders",box true)
+            Application.DoEvents()
+            check (not styleRow.Collapsed) "Enabling borders did not reveal the style editor"
+            let showCard = styleRow.Parent :?> TableLayoutPanel
+            let master = appearance.control.Controls.Find("group-borders",true).[0].Parent
+            check (showCard.GetRow(master)+1=showCard.GetRow(styleRow) && showCard.GetRow(styleRow)=showCard.Controls.Count-1)
+                  "The border rows should finish the Show card"
+            check (controls master |> Seq.exists(fun c -> c :? SettingsHelpButton && c.AccessibleDescription=tr Strings.General.tabMenuHint))
+                  "The border toggle is missing the per-group help icon"
+            use showImage = new Bitmap(showCard.Width,showCard.Height)
+            showCard.DrawToBitmap(showImage,Rectangle(Point.Empty,showImage.Size))
+            showImage.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug","border-show-card.png"),ImageFormat.Png)
+            edit.PerformClick()
+            Application.DoEvents()
+            let editor = Application.OpenForms |> Seq.cast<Form> |> Seq.pick(function :? BorderEditorWindow as w -> Some w | _ -> None)
+            edit.PerformClick()
+            Application.DoEvents()
+            check (editor.Visible && (Application.OpenForms |> Seq.cast<Form> |> Seq.filter(fun f -> f :? BorderEditorWindow) |> Seq.length)=1)
+                  "Editing global borders twice opened competing editors"
+            check (editor.GroupColorToggle.Checked && not editor.ColorInput.Visible) "Group color must start with manual input hidden"
+            let collapsedHeight = editor.Height
+            let includeTabs = editor.Controls.["border-include-tabs"] :?> SettingsToggle
+            let activeOnly = editor.Controls.["active-group-border-only"] :?> SettingsToggle
+            check (not editor.Thickness.ContainsFocus && editor.Thickness.TextBox.SelectionLength=0)
+                  "Opening the border editor selected the thickness value"
+            check (editor.Controls |> Seq.cast<Control> |> Seq.exists(fun c -> c :? Label && c.Text=tr Strings.TabMenu.borderActiveOnly))
+                  "The inactive border behavior should be visible on the switch row"
+            activeOnly.Checked <- true
+            check (api.getValue "activeGroupBorderOnly" :?> bool) "The behavior section did not save the focus policy"
+            (editor.Controls.["border-reset"] :?> Button).PerformClick()
+            check (not activeOnly.Checked && not (api.getValue "activeGroupBorderOnly" :?> bool)) "Reset left the focus policy enabled"
+            includeTabs.Checked <- true
+            check ((api.getValue "groupBorderStyle" :?> GroupBorderStyle).includeTabs) "Global tab outline did not save in the style"
+            editor.GroupColorToggle.Checked <- false
+            check (editor.ColorInput.Visible && editor.Height>collapsedHeight) "Manual color did not expand the editor"
+            let divider = editor.Controls.["border-divider"]
+            check (editor.ColorInput.Bottom<divider.Top && divider.Bottom<includeTabs.Top && includeTabs.Bottom<activeOnly.Top)
+                  "The behavior section overlapped the expanded appearance controls"
+            editor.Thickness.Value <- 5M
+            editor.HexInput.Text <- "#209C82"
+            editor.Refresh()
+            Application.DoEvents()
+            let style = api.getValue "groupBorderStyle" :?> GroupBorderStyle
+            let dot = (editor.ColorInput :> IPropEditor).value :?> Color
+            check (SettingsHex.format dot="#209C82") "The settings color dot did not follow the typed HEX value"
+            check (style.width=5 && style.color=Theme.parseTabColor "#209C82") "Global changes did not preview"
+            let expectedSummary =
+                String.concat " · " [sprintf "%s 5" (tr Strings.TabMenu.borderThickness);tr (Strings.TabMenu.borderPercent 100)
+                                     tr Strings.TabMenu.borderAutoRadius;"#209C82"]
+            check (edit.AccessibleDescription=expectedSummary) "Border summary should follow the editor's field order"
+            use summary = new Bitmap(styleRow.Width,styleRow.Height)
+            styleRow.DrawToBitmap(summary,Rectangle(Point.Empty,summary.Size))
+            summary.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug","border-summary.png"),ImageFormat.Png)
+            use dialog = new Bitmap(editor.Width,editor.Height)
+            editor.DrawToBitmap(dialog,Rectangle(Point.Empty,dialog.Size))
+            dialog.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug","border-editor.png"),ImageFormat.Png)
+            editor.GroupColorToggle.Checked <- true
+            check (not editor.ColorInput.Visible && editor.Height=collapsedHeight) "Automatic color did not collapse the picker"
+            let slide = Diagnostics.Stopwatch.StartNew()
+            while editor.GroupColorToggle.KnobPosition<1.0f && slide.ElapsedMilliseconds<1000L do
+                Application.DoEvents()
+                System.Threading.Thread.Sleep(10)
+            use compact = new Bitmap(editor.Width,editor.Height)
+            editor.DrawToBitmap(compact,Rectangle(Point.Empty,compact.Size))
+            compact.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug","border-editor-auto.png"),ImageFormat.Png)
+            editor.GroupColorToggle.Checked <- false
+            check (editor.ColorInput.Visible && editor.HexInput.Text="#209C82") "The group color switch lost the previous manual color"
+            editor.ColorInput.OpenPicker()
+            Application.DoEvents()
+            check (editor.Visible && editor.ColorInput.PickerOpen) "The color picker dismissed the border editor"
+            let dismiss = editor.Controls.["border-footer-close"] :?> Button
+            check (dismiss.Text=tr Strings.TabMenu.close && dismiss.Top>editor.ColorInput.Bottom &&
+                   dismiss.Right=editor.ClientSize.Width-Dpi.scale 16 && dismiss.Bottom=editor.ClientSize.Height-Dpi.scale 16)
+                  "The close button should stay at the lower right after expanding the color controls"
+            dismiss.PerformClick()
+            check editor.IsDisposed "The footer close button left the border editor open"
+            Application.DoEvents()
+            check (api.getValue "groupBorderStyle" :?> GroupBorderStyle = style) "Closing discarded the saved global style"
+            try
+                for code,_,_ in Localization.languages do
+                    Localization.setPreference code
+                    let sample = {GroupBorderStyle.Default with radius=8;includeTabs=true;color=Some(PaletteColor 1)}
+                    use localized = new BorderEditorWindow(sample,GroupBorder.color true Color.Blue None,tr Strings.TabMenu.borderPreview,ignore,isGlobal=true)
+                    localized.Show()
+                    check (localized.Text=tr Strings.TabMenu.globalBorder && (tr (Strings.TabMenu.borderPercent 37)).Contains("37"))
+                          ("Missing localized border text for "+code)
+                    let help = localized.Controls.["border-corner-help"] :?> SettingsHelpButton
+                    let corners =
+                        localized.Controls |> Seq.cast<Control>
+                        |> Seq.find(fun c -> c :? Label && c.Text=tr Strings.TabMenu.borderMatch)
+                    check (corners.Right<=help.Left && (corners.GetPreferredSize(Size.Empty).Width>Dpi.scale 280 ||
+                           corners.Width>=corners.GetPreferredSize(Size.Empty).Width))
+                          (code+" corner label wraps unnecessarily or overlaps its help icon")
+                    check (help.Visible && help.Right<localized.MatchWindow.Left && help.AccessibleDescription=tr Strings.TabMenu.borderCornerHint)
+                          (code+" missing or misplaced corner help")
+                    for c in localized.Controls |> Seq.cast<Control> do
+                        if c :? Label && c.Visible then
+                            let needed = c.GetPreferredSize(Size(c.Width,0))
+                            check (needed.Height<=c.Height) (sprintf "%s border label clipped: %s (%A in %A)" code c.Text needed c.Size)
+                    if code="zh" || code="fr" then
+                        use shot = new Bitmap(localized.Width,localized.Height)
+                        localized.DrawToBitmap(shot,Rectangle(Point.Empty,shot.Size))
+                        shot.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug","border-editor-"+code+".png"),ImageFormat.Png)
+            finally Localization.setPreference preference
+            api.setValue("groupBorderStyle",box GroupBorderStyle.Default)
+            api.setValue("showGroupBorders",box false)
+            Application.DoEvents()
             let render name =
                 use image = snapshot()
                 image.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug","appearance-preview-"+name+".png"),ImageFormat.Png)
@@ -2044,6 +2156,28 @@ let main() =
                     check (seq {bounds.Left..bounds.Right-1} |> Seq.exists(fun x -> image.GetPixel(x,mid)<>frameFill))
                           "A bottom preview drew no tabs in its row"
                 render value
+                let edge = if dock=TabDockBottom then Dpi.scale 14 else preview.Height-Dpi.scale 14
+                let edgeColor() =
+                    use image = snapshot()
+                    image.GetPixel(preview.Width/2,edge).ToArgb()
+                let original = edgeColor()
+                api.setValue("showGroupBorders",box true)
+                Application.DoEvents()
+                let ink = if SystemInformation.HighContrast then SystemColors.Highlight else (SettingsColors.current()).accent
+                check (edgeColor()=ink.ToArgb()) ("Missing preview border for "+value)
+                render (value+"-border")
+                api.setValue("borderIncludesTabs",box true)
+                Application.DoEvents()
+                render (value+"-joined")
+                if preview.IsRow then
+                    use image = snapshot()
+                    let y = if dock=TabDockTop then bounds.Top+1 else bounds.Bottom-2
+                    check (seq {bounds.Left..bounds.Right-1} |> Seq.exists(fun x -> image.GetPixel(x,y).ToArgb()=ink.ToArgb()))
+                          ("Missing tab outline in "+value)
+                api.setValue("borderIncludesTabs",box false)
+                api.setValue("showGroupBorders",box false)
+                Application.DoEvents()
+                check (edgeColor()=original) ("Preview retained a disabled border for "+value)
             width.Value <- decimal(fst SettingsCatalog.columnWidthRange)
             Application.DoEvents()
             check (preview.ColumnWidth=48 && (preview.TabBounds(ThemeService.currentAppearance().scaled.tabHeight)).Width=Dpi.scale 48)
