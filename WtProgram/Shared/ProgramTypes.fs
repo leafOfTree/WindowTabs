@@ -49,6 +49,7 @@ type SettingsRec = {
     hideInactiveTabs: bool
     /// Tabs without titles, in every group until a group's tab menu chooses otherwise.
     showIconsOnly: bool
+    showGroupBorders: bool
     enableTabbingByDefault: bool
     replaceAltTab: bool
     switcherShortcuts: bool
@@ -344,6 +345,10 @@ type GroupCommand =
     | SetTabPinned of IntPtr * bool
     | ToggleIconsOnly
     | ToggleGroupTopmost
+    | SetGroupBorderWidth of int
+    | SetGroupBorderRadius of int
+    | SetGroupBorder of width:int * radius:int * color:int option
+    | SetGroupBorderColor of int option
     | ToggleKeepWindowSizes
     | ToggleInactiveOffScreen
     | SetTabDock of TabDock

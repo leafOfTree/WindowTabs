@@ -221,13 +221,18 @@ let main() =
         // holds until the setting changes again.
         let iconOnly info = onGroup info (fun group -> group.ts.isIconOnly)
         check (not(iconOnly source)) "Missing icons-only setting hid tab titles"
+        api.setValue("showGroupBorders",box true)
         api.setValue("showIconsOnly",box true)
         settings.Flush() |> ignore
         settings.clearCaches()
+        check (api.getValue("showGroupBorders") :?> bool) "Group borders did not survive reload"
+        pumpUntil "Existing group missed the global border preference" (fun () -> onGroup source (fun group -> group.groupBordersEnabled))
         check (api.getValue("showIconsOnly") :?> bool) "Icons-only setting did not survive reload"
         pumpUntil "Showing icons only did not reach an existing group" (fun () -> iconOnly source)
         let iconDefaults = desktopApi.createGroup(false) :?> GroupInfo
         try
+            check (onGroup iconDefaults (fun group -> group.groupBordersEnabled && group.groupBorderWidth=2)) "New groups should inherit 2 px borders"
+            api.setValue("showGroupBorders",box false)
             check (iconOnly iconDefaults) "New group ignored the icons-only setting"
             onGroup iconDefaults (fun group -> group.ts.isIconOnly <- false)
             check (not(iconOnly iconDefaults)) "Group could not show titles over the setting"
@@ -2076,7 +2081,7 @@ let main() =
             (following :> IGroup).addWindow(a,false)
             (chosen :> IGroup).addWindow(b,false)
             pumpUntil "Groups did not acquire their windows" (fun () -> nativeOrder following = [a] && nativeOrder chosen = [b])
-            let choices = { alwaysOnTop=true; transparentMode=true;keepWindowSizes=true; iconOnly=true; dock=TabDockLeft; columnWidth=280; alignments=[TabUp,TabRight]; autoHideMode=Some "Always" }
+            let choices = { alwaysOnTop=true; borderWidth=17; borderRadius=45; borderColor=Some 2; transparentMode=true;keepWindowSizes=true; iconOnly=true; dock=TabDockLeft; columnWidth=280; alignments=[TabUp,TabRight]; autoHideMode=Some "Always" }
             let savedChoices = onGroup following (fun group -> group.applyMenuChoices choices; group.menuChoices)
             chosen.group.isManual <- true
             pumpUntil "The existing window did not retain its manual group marker for restart"

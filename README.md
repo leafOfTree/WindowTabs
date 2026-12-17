@@ -44,6 +44,19 @@ It runs in the system tray.
   (see [Command palette](#command-palette-and-command-line)).
 - **Settings:** right-click a tab or the tray icon.
 
+Enable **Show group borders** in Appearance to outline groups of two or more
+windows. This preference is saved and defaults to off. Maximized windows use
+square corners and full-screen windows hide the group border. Right-click a tab and open
+**Group border** to pick from 18 colors and preview thickness from 0 to 24 px
+and rounding from 0 to 64 px. Zero thickness hides the border. Zero rounding
+gives it square corners. The outline leaves the app windows themselves unchanged.
+Press Enter or click outside to keep your changes. Press Esc to undo them.
+Reset restores the default 2 px width, 8 px radius and automatic color.
+The swatches change only the border. **Use group color** follows the group's
+saved tab color, falling back to the app accent.
+Pinning shows the pin outline until you unpin. The width, rounding and color overrides
+last for the current group. Reopening the app resets them.
+
 By default, grouped windows move and resize together. To keep their individual sizes
 and positions, right-click a tab → **Window behavior** → **Keep each window’s size and position**.
 Tabs hide on maximized windows; point at the tab edge to show them, or set **Auto-hide tabs**

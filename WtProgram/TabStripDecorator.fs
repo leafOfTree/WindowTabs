@@ -634,6 +634,10 @@ type TabStripDecorator(group:WindowGroup) as this =
                 ])
             })
 
+        let borderMenu =
+            CmiRegular({text=tr Strings.TabMenu.borderEdit; image=None; flags=List2()
+                        click=fun () -> BorderEditor.show group (Win32Helper.GetVisibleWindowRectangle hwnd)})
+
         let positionItem =
             let item (text,dock) = CmiRegular({
                 text=tr text; image=None; flags=checkedFlag(this.ts.dock=dock)
@@ -1015,6 +1019,7 @@ type TabStripDecorator(group:WindowGroup) as this =
             Some(pinTabItem)
             Some(CmiRegular({ text=tr Strings.TabMenu.groupTopmost; image=None; flags=checkedFlag group.alwaysOnTop
                               click=fun () -> group.run ToggleGroupTopmost }))
+            Some(borderMenu)
             Some(windowBehaviorMenu)
             Some(CmiSeparator)
             Some(sortTabsItem)

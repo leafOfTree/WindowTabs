@@ -984,6 +984,25 @@ module Strings =
                       ja="グループ内"; ar="داخل المجموعة"; ko="그룹 내" }
 
     module TabMenu =
+        // TODO(l10n) Group border commands and size choices.
+        let borderDisabled = Localization.literal "Enable group borders in Appearance" // TODO(l10n)
+        let groupBorder = Localization.literal "Group border"
+        let borderWidth = Localization.literal "Group border width"
+        let borderColor = Localization.literal "Group border color"
+        let borderAuto = Localization.literal "Use group color"
+        let borderOff = Localization.literal "Off"
+        let borderEdit = Localization.literal "Group border…"
+        let borderPalette = Localization.literal "Color"
+        let borderRadius = Localization.literal "Group border corner radius"
+        let borderThickness = Localization.literal "Thickness"
+        let borderRounding = Localization.literal "Corner rounding"
+        let borderReset = Localization.literal "Reset"
+        let borderDone = Localization.literal "Done"
+        let borderPixels n = Localization.literal (sprintf "%d px" n)
+        let borderSquare = Localization.literal "Square"
+        let borderSample = Localization.literal "Preview"
+        let borderPinned = Localization.literal "Unpin to see this border"
+        let borderSingle = Localization.literal "Add a second window to see this border"
         let taskbarIcon = { en="Taskbar icon"; zh="任务栏图标"; zhHant="工作列圖示";
                             es="Icono de la barra de tareas";
                             fr="Icône de la barre des tâches";
@@ -3991,6 +4010,11 @@ module Strings =
                                         th="ลาก วาง หน้าต่าง รวม";
                                         uk="перетягнути відпустити вікно об’єднати";
                                         ja="ドラッグ ドロップ ウィンドウ 結合"; ar="سحب إفلات نافذة دمج"; ko="끌기 놓기 창 합치기" } }
+        // TODO(l10n)
+        let showGroupBorders = {
+            caption=Localization.literal "Show group borders"
+            description=Localization.literal "Outline groups of two or more windows. Right-click a tab to change the border."
+            keywords=Localization.literal "outline frame thickness rounding" }
         let iconsOnly = { caption=TabMenu.showIconsOnly
                           description={ en="Tabs show their icons without titles."; zh="标签只显示图标，不显示标题。"; zhHant="分頁只顯示圖示，不顯示標題。";
                                         es="Las pestañas muestran sus iconos sin títulos.";
@@ -8442,6 +8466,16 @@ module Strings =
 
     /// Commands run by name, from the palette or the command line, that no setting names already.
     module Commands =
+        // TODO(l10n)
+        let borderWidth = { caption=TabMenu.borderWidth
+                            description=Localization.literal "Outline this group when it has at least two windows. Pinning keeps its own outline."
+                            keywords=Localization.literal "frame thickness outline" }
+        let borderRadius = { caption=TabMenu.borderRadius
+                             description=Localization.literal "Round the corners of this group’s border or choose square corners."
+                             keywords=Localization.literal "curve frame outline shape rounding" }
+        let borderColor = { caption=TabMenu.borderColor
+                            description=Localization.literal "Choose a border color for this group or follow its saved tab color."
+                            keywords=Localization.literal "frame outline accent" }
         let switchGroupWindows =
             { caption={ en="Switch windows in this group"; zh="切换组内窗口"; zhHant="切換群組內視窗"; es="Cambiar de ventana en este grupo";
                         fr="Changer de fenêtre dans ce groupe"; de="Zwischen Fenstern dieser Gruppe wechseln";

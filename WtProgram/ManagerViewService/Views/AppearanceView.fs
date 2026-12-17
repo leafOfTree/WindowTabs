@@ -341,6 +341,7 @@ type AppearanceView(?settings:ISettings) =
         let showCard = new SettingsCard()
         SettingsUi.add table showCard
         SettingsBindings.toggleRow showCard "icons-only"
+        SettingsBindings.toggleRow showCard "group-borders"
         let closeButton = SettingsBindings.choice "tab-close-button"
         closeButton.SelectedIndexChanged.Add(fun _ -> preview.Invalidate())
         SettingsUi.settingRow showCard "tab-close-button" closeButton
