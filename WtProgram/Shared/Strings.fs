@@ -289,6 +289,14 @@ module Strings =
               tr=sprintf "Beklenen pencere: %d…" pending; pl=sprintf "Oczekujące okna: %d…" pending;
               nl=sprintf "Resterende vensters: %d…" pending; th=sprintf "หน้าต่างที่รออยู่: %d…" pending;
               uk=sprintf "Очікування вікон: %d…" pending }
+        let newTabFailed app =
+            { Localization.literal (sprintf "Couldn’t open a new tab · %s" app) with // TODO(l10n)
+                zh=sprintf "新建标签失败 · %s" app
+                zhHant=sprintf "新增分頁失敗 · %s" app }
+        let newTabTimeout seconds =
+            { Localization.literal (sprintf "WindowTabs waited %d seconds but found no new window to add to this group." seconds) with // TODO(l10n)
+                zh=sprintf "等待 %d 秒后，WindowTabs 仍未找到可加入当前分组的新窗口。" seconds
+                zhHant=sprintf "等候 %d 秒後，WindowTabs 仍找不到可加入目前群組的新視窗。" seconds }
         let noWindow seconds =
             { en=sprintf "No matching new window appeared within %d seconds." seconds; zh=sprintf "%d 秒内未找到匹配的新窗口。" seconds;
               zhHant=sprintf "%d 秒內未出現符合條件的新視窗。" seconds; es=sprintf "No apareció ninguna ventana nueva que coincidiera en %d segundos." seconds;
