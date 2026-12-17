@@ -9,12 +9,13 @@ open System.Threading
 open System.Windows.Forms
 open Bemo
 
-type ProbeForm() =
+type ProbeForm(renew:unit -> unit) =
     inherit Form(Text="Capture probe",ShowInTaskbar=false,StartPosition=FormStartPosition.Manual,
                  Location=Point(-20000,-20000),Size=Size(320,200),BackColor=Color.CornflowerBlue)
     let mutable delay = 0
     let mutable iconDelay = 0
     let mutable positionDelay = 0
+    let mutable holdNextPosition = false
     let mutable positionRequests = 0
     let mutable icon = SystemIcons.Information
     override _.ShowWithoutActivation = true
@@ -23,16 +24,23 @@ type ProbeForm() =
         parameters.ExStyle <- parameters.ExStyle ||| 0x08000000 ||| 0x80
         parameters
     override this.WndProc(message:byref<Message>) =
+        // Only the parent sends probe commands. An orphan still exits after 30 seconds of silence.
+        if message.Msg>=0x804B && message.Msg<=0x8051 then renew()
         if message.Msg=0x804B then delay <- message.WParam.ToInt32()
         elif message.Msg=0x804C then iconDelay <- message.WParam.ToInt32()
         elif message.Msg=0x804D then icon <- (if message.WParam=IntPtr.Zero then SystemIcons.Information else SystemIcons.Warning)
         elif message.Msg=0x804E then positionDelay <- message.WParam.ToInt32()
         elif message.Msg=0x804F then positionRequests <- 0
         elif message.Msg=0x8050 then message.Result <- IntPtr(positionRequests)
+        elif message.Msg=0x8051 then holdNextPosition <- true
         elif message.Msg=0x46 then
             positionRequests <- positionRequests+1
-            if positionDelay>0 then printfn "POSITION_REQUEST"
-            Thread.Sleep(positionDelay)
+            if holdNextPosition then
+                holdNextPosition <- false
+                use resume = EventWaitHandle.OpenExisting(Environment.GetEnvironmentVariable("WINDOWTABS_POSITION_GATE"))
+                printfn "POSITION_HELD"
+                if not(resume.WaitOne(15000)) then failwith "The parent did not release the held placement"
+            else Thread.Sleep(positionDelay)
             // This independent process must remain off screen when maximized.
             let position = Marshal.PtrToStructure(message.LParam,typeof<WINDOWPOS>) :?> WINDOWPOS
             position.flags <- position.flags ||| SetWindowPosFlags.SWP_NOACTIVATE
@@ -52,8 +60,8 @@ type ProbeForm() =
         else base.WndProc(&message)
 
 let main() =
-    use form = new ProbeForm()
     use timeout = new System.Windows.Forms.Timer(Interval=30000)
+    use form = new ProbeForm(fun () -> timeout.Stop(); timeout.Start())
     timeout.Tick.Add(fun _ -> form.Close())
     timeout.Start()
     form.Shown.Add(fun _ ->

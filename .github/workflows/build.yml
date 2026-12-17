@@ -65,11 +65,11 @@ jobs:
       matrix:
         include:
           - group: architecture
-            suites: 'Architecture,SplitView,GroupEditor,StartupGrouping,WindowIcon'
+            suites: 'Architecture,SplitView,GroupEditor,StartupGrouping,WindowIcon,SettingsTheme'
           - group: operations
-            suites: 'GroupOperations,SettingsEditors,CommandPalette,MouseGestures'
+            suites: 'GroupOperations,SettingsEditors,CommandPalette,MouseGestures,PrintWindowProbe'
           - group: ui
-            suites: 'Reliability,DpiLayout,SettingsTheme,TabShadow,GroupLifecycle,PopupRendering,TabInteraction,TaskbarPreview,PrintWindowProbe'
+            suites: 'Reliability,DpiLayout,TabShadow,GroupLifecycle,PopupRendering,TabInteraction,TaskbarPreview'
 
     steps:
       - uses: actions/checkout@v6
