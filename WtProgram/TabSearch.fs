@@ -46,35 +46,36 @@ module TabSearch =
     /// 2 at the start of a word, 1 elsewhere, 0 not at all.
     let quality term text = termMatch term text |> Option.map fst |> Option.defaultValue 0
 
-    /// A text typed with its spaces left out, or as the first letters of its words: "movedown" or
-    /// "md" for "Move down". The indices of the letters it takes in `text`, in order; None when it
-    /// is not there. Run together, it must begin at the start of a word, so it does not turn up in
-    /// the middle of an unrelated one.
-    let private looseMatch (query:string) (text:string) : int list option =
-        let typed = String(query.ToLowerInvariant() |> Seq.filter Char.IsLetterOrDigit |> Array.ofSeq)
-        // Punctuation typed, as in a key such as "ctrl+]", is meant as it is: left out, every key
-        // with Ctrl matched "ctrl".
-        if typed.Length<2 || query |> Seq.exists(fun c -> not (Char.IsLetterOrDigit c || Char.IsWhiteSpace c)) then None
+    /// A shortcut such as "ctrl+]" must keep its punctuation.
+    let private compact (query:string) =
+        if query |> Seq.exists(fun c -> not (Char.IsLetterOrDigit c || Char.IsWhiteSpace c)) then ""
+        else String(query.ToLowerInvariant() |> Seq.filter Char.IsLetterOrDigit |> Array.ofSeq)
+
+    let private boundary (text:string) i = i=0 || not (Char.IsLetterOrDigit text.[i-1])
+
+    let rec private nextLetter initials (text:string) i =
+        if i=text.Length || (Char.IsLetterOrDigit text.[i] && (not initials || boundary text i)) then i
+        else nextLetter initials text (i+1)
+
+    /// Scan indexed keywords in place. A joined word beats initials even when it comes
+    /// later. Keep just the starting offset and mode until a visible row needs highlights.
+    let private looseMatch (typed:string) (text:string) =
+        if typed.Length<2 || typed.Length>text.Length then None
         else
-            let lower = text.ToLowerInvariant()
-            // Each letter or digit, where it stands and whether a word starts there.
-            let letters =
-                [| for i in 0..lower.Length-1 do
-                     if Char.IsLetterOrDigit lower.[i] then yield i,(i=0 || not (Char.IsLetterOrDigit lower.[i-1])) |]
-            let compact = String(letters |> Array.map(fun (i,_) -> lower.[i]))
-            let rec runTogether start =
-                match compact.IndexOf(typed,start,StringComparison.Ordinal) with
-                | -1 -> None
-                | at when snd letters.[at] -> Some [ for k in at..at+typed.Length-1 -> fst letters.[k] ]
-                | at -> runTogether (at+1)
-            match runTogether 0 with
-            | Some taken -> Some taken
-            | None ->
-                let starts = letters |> Array.filter snd |> Array.map fst
-                let initials = String(starts |> Array.map(fun i -> lower.[i]))
-                match initials.IndexOf(typed,StringComparison.Ordinal) with
-                | -1 -> None
-                | at -> Some [ for k in at..at+typed.Length-1 -> starts.[k] ]
+            let rec matches initials pos k =
+                if k=typed.Length then true
+                else
+                    let i = nextLetter initials text pos
+                    if i=text.Length || text.[i]<>typed.[k] then false
+                    else matches initials (i+1) (k+1)
+            let rec scan start firstInitials =
+                let at = text.IndexOf(typed.[0],start)
+                if at<0 then firstInitials
+                elif not (boundary text at) then scan (at+1) firstInitials
+                elif matches false (at+1) 1 then Some(at,false)
+                elif Option.isNone firstInitials && matches true (at+1) 1 then scan (at+1) (Some(at,true))
+                else scan (at+1) firstInitials
+            scan 0 None
 
     /// A search that starts as a shortcut does: a modifier's name or a function key, as "ctrl+",
     /// "alt t" or "f5". Only such a search looks at the rows' keys.
@@ -83,21 +84,38 @@ module TabSearch =
         ["ctrl";"alt";"shift";"win"] |> List.exists(fun name -> typed.StartsWith name)
         || (typed.Length>=2 && typed.[0]='f' && Char.IsDigit typed.[1])
 
+    type private Query = { terms:string[]; phrase:string; joined:string; keyed:bool }
+
+    let private prepare text =
+        let query = SearchText.fold text
+        let words = query.Split([|' ';'\t'|],StringSplitOptions.RemoveEmptyEntries)
+        { terms=Array.map (fun (word:string) -> word.ToLowerInvariant()) words
+          phrase=String.Join(" ",words); joined=compact query; keyed=looksLikeKey query }
+
+    let private strongest term words =
+        let rec scan best rest =
+            match rest with
+            | [] -> best
+            | text::tail ->
+                match best,termMatch term text with
+                | _,None -> scan best tail
+                | _,Some(2,0) -> Some(2,0)
+                | Some(q,p),Some(quality,at) when q>quality || (q=quality && p<=at) -> scan best tail
+                | _,hit -> scan hit tail
+        scan None words
+
     /// None when a term is missing; otherwise higher for better matches, with how many terms only
     /// the row's hidden words hold, not its name, app or key. Terms are separated by spaces and may
     /// come in any order; case is ignored.
-    let private wordRank (query:string) (entry:TabSearchEntry) =
+    let private wordRank (query:Query) (entry:TabSearchEntry) =
         let title = SearchText.key entry.title
-        let keyed = looksLikeKey query
+        let keyed = query.keyed
         let words = if keyed then entry.keywords @ entry.keys else entry.keywords
         let shown = title :: SearchText.key entry.program :: (if keyed then entry.keys |> List.map(fun key -> key.ToLowerInvariant()) else [])
-        query.ToLowerInvariant().Split([|' ';'\t'|],StringSplitOptions.RemoveEmptyEntries)
+        query.terms
         |> Array.fold (fun total term ->
             total |> Option.bind(fun (sum,position,hidden) ->
-                let best =
-                    words |> List.choose (termMatch term)
-                    |> List.sortBy(fun (quality,at) -> -quality,at)
-                    |> List.tryHead
+                let best = strongest term words
                 // Where it stands in the name, when the name has it as well as any: a keyword that
                 // has it sooner does not put a row above one named alike.
                 let best =
@@ -109,17 +127,18 @@ module TabSearch =
 
     /// As wordRank, or, when the words are not there, typed without spaces or as initials: such a
     /// row comes after every row with the words, the name before the other keywords.
-    let private rank (query:string) (entry:TabSearchEntry) =
+    let private rank (query:Query) (entry:TabSearchEntry) =
         match wordRank query entry with
         | Some found -> Some found
+        | None when query.joined.Length<2 -> None
         | None ->
-            match looseMatch query (SearchText.fold entry.title) |> Option.bind List.tryHead with
-            | Some at -> Some(0,at,0)
+            match looseMatch query.joined (SearchText.key entry.title) with
+            | Some(at,_) -> Some(0,at,0)
             | None ->
-                entry.keywords |> List.tryPick(fun keyword -> looseMatch query keyword |> Option.bind List.tryHead)
-                |> Option.map(fun at -> 0,1000+at,1)
+                entry.keywords |> List.tryPick (looseMatch query.joined)
+                |> Option.map(fun (at,_) -> 0,1000+at,1)
 
-    let score query entry = rank (SearchText.fold query) entry |> Option.map(fun (quality,_,_) -> quality)
+    let score query entry = rank (prepare query) entry |> Option.map(fun (quality,_,_) -> quality)
 
     let matches query entry = (score query entry).IsSome
 
@@ -127,11 +146,11 @@ module TabSearch =
     /// name or app has it as typed from the start of a word: the whole name of a command finds that
     /// command before a longer one, or a description, that mentions it, and "next t" finds
     /// "Switch to next tab" before "Focus the next pane".
-    let private named (query:string) (entry:TabSearchEntry) =
-        let typed = String.Join(" ",query.Split([|' ';'\t'|],StringSplitOptions.RemoveEmptyEntries))
+    let private named (query:Query) (entry:TabSearchEntry) =
+        let typed = query.phrase
         let phrase (text:string) = termMatch (typed.ToLowerInvariant()) (text.ToLowerInvariant()) |> Option.exists(fun (quality,_) -> quality=2)
         let names = entry.title :: entry.names |> List.map SearchText.fold
-        let terms = typed.ToLowerInvariant().Split([|' '|],StringSplitOptions.RemoveEmptyEntries)
+        let terms = query.terms
         if typed="" then 3
         elif names |> List.exists(fun name -> name.Equals(typed,StringComparison.CurrentCultureIgnoreCase)) then 0
         elif names |> List.exists(fun name -> name.StartsWith(typed,StringComparison.CurrentCultureIgnoreCase)) then 1
@@ -141,24 +160,26 @@ module TabSearch =
 
     /// How well an entry matches, best first: its name, match quality, terms its name shows, earlier
     /// positions, a window on the desktop in view, then recency. None when it does not match.
-    let order query (entry:TabSearchEntry) =
-        let query = SearchText.fold query
+    let private priority query (entry:TabSearchEntry) =
         rank query entry |> Option.map(fun (quality,position,hidden) -> named query entry,-quality,hidden,position,(if entry.desktop="" then 0 else 1),entry.recency)
+
+    let order query = priority (prepare query)
 
     /// The best match. With nothing typed that is the previous tab, so Enter goes back to it as
     /// Alt+Tab does.
     let best query (entries:TabSearchEntry list) =
+        let key = order query
         entries
-        |> List.choose(fun entry -> order query entry |> Option.map(fun key -> entry,key))
-        |> List.sortBy snd
-        |> List.tryHead
-        |> Option.map fst
+        |> List.choose(fun entry -> key entry |> Option.map(fun value -> entry,value))
+        |> function [] -> None | rows -> Some(fst (List.minBy snd rows))
 
     /// The matching entries to list: in their groups while nothing is typed, else best match first.
-    let shown query (entries:('a * TabSearchEntry) list) =
-        let matching = entries |> List.choose(fun (item,entry) -> order query entry |> Option.map(fun key -> (item,entry),key))
-        if String.IsNullOrWhiteSpace query then List.map fst matching
-        else matching |> List.sortBy snd |> List.map fst
+    let ranked query (entries:('a * TabSearchEntry) list) =
+        let key = order query
+        let matching = entries |> List.choose(fun row -> key (snd row) |> Option.map(fun value -> row,value))
+        if String.IsNullOrWhiteSpace query then matching else matching |> List.sortBy snd
+
+    let shown query entries = ranked query entries |> List.map fst
 
     /// Ctrl+Backspace: the text with the word before the caret gone, and the caret where it began;
     /// a selection goes instead. A plain text box put a box character in its place.
@@ -194,7 +215,16 @@ module TabSearch =
         // Typed without spaces or as initials: the letters it took, each run of them lit up.
         let found =
             if not found.IsEmpty then found
-            else looseMatch query text |> Option.defaultValue [] |> List.map(fun at -> at,at+1)
+            else
+                let typed,lower = compact query,text.ToLowerInvariant()
+                match looseMatch typed lower with
+                | None -> []
+                | Some(start,initials) ->
+                    let mutable pos = start
+                    [ for _ in typed do
+                        let at = nextLetter initials lower pos
+                        pos <- at+1
+                        yield at,pos ]
         // Overlapping and adjacent runs merge, as with "ab" and "bc" in "abc".
         found
         |> List.fold(fun runs (start,stop) ->
@@ -782,20 +812,23 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
         // In their groups while nothing is typed; then the best matches first, those that can do
         // nothing for the window in front after the rest, unless named just as typed.
         let shown =
-            let ranked = TabSearch.shown input.Text (List.ofArray (scoped()))
+            let ranked = TabSearch.ranked input.Text (List.ofArray (scoped()))
             if String.IsNullOrWhiteSpace input.Text then Array.ofList ranked
             else
                 let typed = input.Text.Trim()
-                let later (item:TreeListItem,entry:TabSearchEntry) =
+                let later ((item:TreeListItem,entry:TabSearchEntry),_) =
                     item.Dimmed && not (entry.title.Equals(typed,StringComparison.CurrentCultureIgnoreCase))
                 let dimmed,live = ranked |> List.partition later
                 Array.ofList (live @ dimmed)
         let shown =
             match promotedRow with
             | Some(query,hwnd) when query=input.Text && choices.IsEmpty ->
-                let first,others = shown |> Array.partition(fun (_,entry) -> entry.hwnd=hwnd)
+                let first,others = shown |> Array.partition(fun ((_,entry),_) -> entry.hwnd=hwnd)
                 Array.append first others
             | _ -> shown
+        // Preserve display order for equal scores, including promoted and disabled rows.
+        let preferred = if shown.Length=0 then None else Some(fst (Array.minBy snd shown))
+        let shown = Array.map fst shown
         // At the right: the row's own detail (the program, a shortcut) or its switch.
         let aside (entry:TabSearchEntry) : PaletteAside =
             match choices,page() with
@@ -858,9 +891,7 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
         let chosen =
             // The row chosen before, while the same rows are listed again for a value that changed.
             keptRow |> Option.bind(fun hwnd -> shown |> Array.tryFind(fun (_,candidate) -> candidate.hwnd=hwnd))
-            |> Option.orElse (
-                TabSearch.best input.Text (shown |> Array.map snd |> List.ofArray)
-                |> Option.bind(fun entry -> shown |> Array.tryFind(fun (_,candidate) -> candidate.hwnd=entry.hwnd)))
+            |> Option.orElse preferred
             |> Option.map fst
         selecting <- true
         try list.SelectedItem <- Option.toObj chosen finally selecting <- false
