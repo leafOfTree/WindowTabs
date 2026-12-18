@@ -503,11 +503,12 @@ module Commands =
     /// Whether an app's own switch is on, for the app of the window in front. `read` reaches the
     /// services only when asked: the commands are listed before any service is there.
     let private appState (read:string -> bool) hwnd = if hasApp hwnd then Some(read (processPath hwnd)) else None
-    let private combinesIcons hwnd =
-        groupOf hwnd |> Option.exists(fun group ->
-            match group with
-            | :? GroupInfo as info -> info.combiningTurnedTo |> Option.defaultValue info.isSuperBarEnabled
-            | _ -> false)
+    let private combinesIcons (group:IGroup) =
+        match group with
+        | :? GroupInfo as info -> info.combiningTurnedTo |> Option.defaultValue info.isSuperBarEnabled
+        | _ -> false
+    let private canChangeGroupIcon hwnd =
+        groupOf hwnd |> Option.exists(fun group -> group.windows.count>1 && combinesIcons group)
     let private tabName hwnd =
         Services.program.getWindowNameOverride hwnd |> Option.defaultValue (try OS().windowFromHwnd(hwnd).text with _ -> "")
     /// Groups as rows to pick from, the most recently used first: an icon for each of its apps,
@@ -833,13 +834,12 @@ module Commands =
                   info.combiningTurnedTo <- Some(not info.isSuperBarEnabled)
                   info.invokeGroup(fun () -> Services.desktop.restartGroup(info.group.hwnd,not info.isSuperBarEnabled))
               | _ -> ()))
-          with state=fun hwnd -> if hasGroup hwnd then Some(combinesIcons hwnd) else None }
-        // Only a group with combined icons has a taskbar button of its own to change.
-        choosing "change-group-icon" Strings.Commands.changeGroupIcon GroupCommands combinesIcons (fun hwnd ->
+          with state=fun hwnd -> groupOf hwnd |> Option.map combinesIcons }
+        choosing "change-group-icon" Strings.Commands.changeGroupIcon GroupCommands canChangeGroupIcon (fun hwnd ->
             let apply path = Services.program.setGroupIcon(hwnd,path)
             iconChoices hwnd Strings.TabMenu.taskbarIcon Strings.TabMenu.restoreTaskbarIcon (Services.program.groupIcon hwnd)
                 apply apply None)
-        plain "restore-group-icon" Strings.Commands.restoreGroupIcon GroupCommands combinesIcons (fun hwnd -> Services.program.setGroupIcon(hwnd,None))
+        plain "restore-group-icon" Strings.Commands.restoreGroupIcon GroupCommands canChangeGroupIcon (fun hwnd -> Services.program.setGroupIcon(hwnd,None))
         // The app's own switches: each shows whether it is on for the app in front, with or
         // without tabs, so their keys are held everywhere.
         { plain "tabs-for-app" Strings.Commands.tabsForApp GroupCommands hasApp (fun hwnd ->

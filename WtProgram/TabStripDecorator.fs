@@ -784,7 +784,6 @@ type TabStripDecorator(group:WindowGroup) as this =
                         | _ -> Strings.TabMenu.combineBlockedPlacement
                     CmiNote(tr text))
 
-        // Only a group with combined icons has a taskbar button of its own to change.
         let renameTabItem =
             CmiRegular({
                 text = withShortcut state.renameTabKey Strings.TabMenu.renameTab
@@ -989,6 +988,16 @@ type TabStripDecorator(group:WindowGroup) as this =
                 (fun () -> Services.program.getTabIcon hwnd) (fun path -> group.setTabIcon(hwnd,path))
                 (fun path -> group.run(if switched then SetActiveTabIcon path else SetTabIcon(hwnd,path))) (Some targetTabs)
 
+        let taskbarIconMenu =
+            if not group.isSuperBarEnabled then None
+            // A lone window keeps its own taskbar button even when combining is on.
+            elif group.windows.count<2 then
+                Some(CmiRegular {text=tr Strings.TabMenu.taskbarIcon;image=None;flags=grayed true;click=ignore})
+            else
+                Some(makeIconMenu Strings.TabMenu.taskbarIcon Strings.TabMenu.restoreTaskbarIcon (fun () -> Services.program.groupIcon hwnd)
+                        (fun path -> Services.program.setGroupIcon(hwnd,path))
+                        (fun path -> if group.windows.contains hwnd then Services.program.setGroupIcon(hwnd,path)) None)
+
         List2([
             Some(newTabItem)
             Some(renameTabItem)
@@ -1014,10 +1023,7 @@ type TabStripDecorator(group:WindowGroup) as this =
             Some(sortTabsItem)
             Some(combineIconsInTaskbar)
             combineBlockedItem
-            (if group.isSuperBarEnabled then
-                Some(makeIconMenu Strings.TabMenu.taskbarIcon Strings.TabMenu.restoreTaskbarIcon (fun () -> Services.program.groupIcon hwnd)
-                        (fun path -> Services.program.setGroupIcon(hwnd,path))
-                        (fun path -> if group.windows.contains hwnd then Services.program.setGroupIcon(hwnd,path)) None) else None)
+            taskbarIconMenu
             Some(CmiSeparator)
             Some(closeTabItem)
             Some(closeMenu)
