@@ -381,7 +381,6 @@ module private SwitchGroupIndicator =
             g.Restore(state)
 
 type TaskSwitchForm(control:ITaskSwitchListControl, ?search:unit -> unit) =
-    let os = OS()
     let mutable shadow : TaskSwitchShadow option = None
     let mutable startInput = fun _ _ -> ignore
     let mutable stopInput : unit -> unit = ignore
@@ -917,9 +916,6 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?search:unit -> unit, ?ma
             let inset = if searchFieldHeight>0 then max 0 (searchFieldHeight+gap-gridTop) else 0
             Rectangle(left+int(float index*step),gridTop+inset+(if index=selected then 0 else Dpi.scale 12),cell,cardHeight-inset-Dpi.scale 16)
         else Rectangle(left+column*(cell+gap),gridTop+row*(cell+gap)+inset,cell,cell-inset)
-    let previewBounds index =
-        let b = cellBounds index
-        Rectangle(b.X+Dpi.scale 12,b.Y+Dpi.scale 51,b.Width-Dpi.scale 24,max 1 (b.Height-Dpi.scale 122))
     let cardRaise lift = if tierRows=1 then MagicCardLayout.elevation lift else MagicCardLayout.tierElevation lift
     let drawOrder() =
         if not magic then [0..items.Length-1]

@@ -111,6 +111,14 @@ let previewed (target:ILayoutDropTarget) (data:obj,pt:Pt) =
     | NearStrip _ -> false
 
 let checkEmojiLanguages() =
+    let row emoji names keywords : EmojiCatalog.Entry =
+        {emoji=emoji; name=names; names=names; keywords=keywords}
+    let examples = [|row "a" "grinning face" ""; row "b" "脸|face|visage" ""
+                     row "c" "smile" "face"; row "d" "face|脸" ""; row "e" "脸|face" ""|]
+    check (EmojiCatalog.find examples 0 " FACE " 0 = [|"b";"d";"e";"a";"c"|])
+          "Whole emoji labels should precede partial matches in catalog order"
+    check (EmojiCatalog.find examples 0 "smile face" 0 = [|"c"|])
+          "Emoji query words can match across names and keywords"
     let bicycle =
         Map.ofList ["en","bicycle";"zh","自行车";"zh-Hant","自行車";"ja","自転車";"ko","자전거";"ar","دراجة"
                     "es","bicicleta";"fr","vélo";"de","Fahrrad";"pt-BR","bicicleta";"it","bicicletta"
@@ -1984,6 +1992,12 @@ let main() =
                     let actual = invoke "inZorder" group [|box group.windows.items|] :?> List2<IntPtr>
                     let expected = group.windows.items.sortBy(fun hwnd -> referenceOS.windowFromHwnd(hwnd).zorder)
                     check (actual.list=expected.list) "Group order differs from native order"
+                    let lowest (panes:IntPtr list) = invoke "lowestPane" group [|box panes|] :?> IntPtr option
+                    check (lowest []=None && lowest [handles.Head]=Some handles.Head &&
+                           lowest actual.list=List.tryLast expected.list)
+                          "Split panes chose the wrong bottom window"
+                    check (lowest [handles.Head;IntPtr.Zero;IntPtr(-1)]=Some IntPtr.Zero)
+                          "Missing panes lost their stable fallback order"
                     let subset = List2([handles.Head])
                     let selected = invoke "inZorder" group [|box subset|] :?> List2<IntPtr>
                     check (selected.list=[handles.Head]) "Ordering ignored its requested subset")
@@ -2005,6 +2019,16 @@ let main() =
                     group.windows.items.sortBy(fun hwnd -> referenceOS.windowFromHwnd(hwnd).zorder) |> ignore)
                 samples (sprintf "%dtabs-order" count) 100 (fun group _ -> invoke "inZorder" group [|box group.windows.items|] |> ignore)
                 let bounds = Rect(Pt(-20000,-20000),Sz(640,480))
+                waitOperation()
+                // These identical helpers have been restored at different times. Wait for
+                // DWM to report matching resize borders before measuring redundant moves.
+                let helpers = handles |> List.take count |> List.map referenceOS.windowFromHwnd
+                let borders (window:Window) =
+                    let own,seen = window.bounds,window.visibleBounds
+                    seen.x-own.x,seen.y-own.y,own.width-seen.width,own.height-seen.height
+                pumpUntil(fun () ->
+                    let (left,_,_,_) as expected = borders helpers.Head
+                    left>0 && helpers |> List.forall(fun w -> not w.isMinimized && borders w=expected))
                 let setBounds (group:WindowGroup) (target:Rect) =
                     let field = typeof<WindowGroup>.GetFields(flags) |> Array.find(fun field -> field.Name="placement")
                     let cell = field.GetValue(group)
@@ -2022,6 +2046,10 @@ let main() =
                     let visible = Win32Helper.GetVisibleWindowRectangle(handles.Head)
                     check (visible.Left>window.Left && visible.Right<window.Right && visible.Top>=window.Top) (sprintf "Visible frame %A keeps the resize borders of %A" visible window)
                     let frame = Rect(bounds.location.add(Pt(8,0)),bounds.size.add(Sz(-16,-8)))
+                    check (FollowerPlacement.frameTarget bounds frame bounds (frame.move(100,0))=bounds)
+                          "A stale pre-restore frame shifted the follower"
+                    check (FollowerPlacement.frameTarget bounds frame bounds bounds=frame)
+                          "A borderless follower did not take the visible frame"
                     onGroup(fun group ->
                         let field = typeof<WindowGroup>.GetFields(flags) |> Array.find(fun field -> field.Name="placement")
                         let cell = field.GetValue(group)

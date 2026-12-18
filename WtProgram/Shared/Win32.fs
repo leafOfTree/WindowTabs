@@ -158,6 +158,18 @@ type ShellEvent =
 type IWindow =
     abstract member hwnd : IntPtr
 
+/// Work directly with the native snapshot when only handle positions are needed.
+module WindowOrder =
+    let rank (handles:IntPtr[]) (hwnd:IntPtr) =
+        match Array.IndexOf(handles,hwnd) with
+        | -1 -> 9999
+        | index -> index
+
+    let ranks (handles:IntPtr[]) =
+        let positions = Collections.Generic.Dictionary<IntPtr,int>(handles.Length,HashIdentity.Structural)
+        handles |> Array.iteri(fun index hwnd -> positions.[hwnd] <- index)
+        Map2(positions)
+
 type OS()= 
     member this.getTaskbar() = if this.isWin7OrHigher then Some(ShellApi.GetTaskbar()) else None
     
@@ -302,8 +314,7 @@ type OS()=
             Win32Helper.GetWindowProcessId(hwnd)<>own && not(WindowCloaking.IsCloaked hwnd))
         |> List.map(fun hwnd -> hwnd,Win32Helper.GetWindowRectangle(hwnd).Rect)
 
-    member this.windowZorders =
-        Map2(this.windowsInZorder.enumerate.map(fun(z, window) -> window.hwnd,z))
+    member this.windowZorders = WindowOrder.ranks (Win32Helper.GetWindowsInZOrder())
 
     member this.setZorder(hwnds:List2<IntPtr>) =
         let hdswp = ref(WinUserApi.BeginDeferWindowPos(hwnds.length))
@@ -375,7 +386,7 @@ and
 
     member this.tid = Win32Helper.GetWindowThreadId(hwnd)
 
-    member this.zorder = os.windowsInZorder.tryFindIndex(fun w -> w.hwnd = hwnd).def(9999)
+    member this.zorder = WindowOrder.rank (Win32Helper.GetWindowsInZOrder()) hwnd
 
     member this.dwmPublishIconicLivePreview (image:Img) =
         if os.isWin7OrHigher then

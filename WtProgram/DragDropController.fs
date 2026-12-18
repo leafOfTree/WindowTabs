@@ -273,7 +273,6 @@ type DragFloatingStateInfo = {
     }
 
 type DragFloatingState(info:DragFloatingStateInfo) =
-    let os = OS()
     let animationWindow = info.animationWindow
     let clock = Diagnostics.Stopwatch.StartNew()
     let mutable candidate : (IntPtr * ILayoutDropTarget) option = None

@@ -128,27 +128,44 @@ module TaskbarPreview =
                     if not (obj.ReferenceEquals(prepared.bitmap,source.bitmap)) then prepared.bitmap.Dispose()
             finally source.bitmap.Dispose())
 
-    let compose (size:Sz) (contentLocation:Point) (stripLocation:Point) (content:unit -> Img) (strip:unit -> Img) =
+    let private composeAt scale (size:Sz) (contentLocation:Point) (stripLocation:Point) (content:unit -> Img) (strip:unit -> Img) =
         let contentImage = content()
         use contentBitmap = contentImage.bitmap
         let stripImage = strip()
         use stripBitmap = stripImage.bitmap
-        let result = Img(size)
+        let result = Img(TabCaptures.renderSize size scale)
         try
             use graphics = result.graphics
             graphics.Clear(Color.Transparent)
-            graphics.DrawImage(contentBitmap,contentLocation)
-            graphics.DrawImage(stripBitmap,stripLocation)
+            if scale=1.0 then
+                graphics.DrawImage(contentBitmap,contentLocation)
+                graphics.DrawImage(stripBitmap,stripLocation)
+            else
+                let offset value = int (Math.Round(float value*scale))
+                graphics.DrawImageUnscaled(contentBitmap,offset contentLocation.X,offset contentLocation.Y)
+                // Round the seam like the content edge. Bicubic filtering must sample the
+                // strip's edge pixels instead of transparent pixels beyond the bitmap.
+                let x,y = stripLocation.X,stripLocation.Y
+                let w,h = stripBitmap.Width,stripBitmap.Height
+                let target = Rectangle.FromLTRB(offset x,offset y,offset (x+w),offset (y+h))
+                if target.Width>0 && target.Height>0 then
+                    use edges = new ImageAttributes()
+                    edges.SetWrapMode(Drawing2D.WrapMode.TileFlipXY)
+                    graphics.InterpolationMode <- Drawing2D.InterpolationMode.HighQualityBicubic
+                    graphics.DrawImage(stripBitmap,target,0,0,w,h,GraphicsUnit.Pixel,edges)
             result
         with _ ->
             result.bitmap.Dispose()
             reraise()
 
+    let compose size contentLocation stripLocation content strip =
+        composeAt 1.0 size contentLocation stripLocation content strip
+
     /// The taskbar lays out a preview at the largest thumbnail size it asks for, before the
     /// thumbnail arrives, and keeps that slot. Filling the slot with the image centred leaves
     /// the space around a tall window even on both sides instead of all at its right.
-    let centre (box:Sz) (image:Img) =
-        use fitted = image.resize(box).bitmap
+    let private centreFrom original (box:Sz) (image:Img) =
+        use fitted = image.resizeFrom(original,box).bitmap
         let result = Img(box)
         try
             use graphics = result.graphics
@@ -158,6 +175,20 @@ module TaskbarPreview =
         with _ ->
             result.bitmap.Dispose()
             reraise()
+
+    let centre box (image:Img) = centreFrom image.size box image
+
+    /// Cached captures are at most 800 pixels on their longest side. Keep at least
+    /// that detail and three samples per thumbnail pixel for the strip and its text.
+    let render box (size:Sz) contentLocation stripLocation content strip =
+        match box with
+        | None -> compose size contentLocation stripLocation (fun () -> content 1.0) strip
+        | Some (limit:Sz) ->
+            let side = max TabCaptures.maxSide (3 * max limit.width limit.height)
+            let scale = min 1.0 (float side / float (max size.width size.height))
+            let image = composeAt scale size contentLocation stripLocation (fun () -> content scale) strip
+            use bitmap = image.bitmap
+            centreFrom size limit image
 
 /// The hidden windows that stand in for groups on the taskbar; window lists leave them out.
 module TaskbarProxies =
@@ -285,7 +316,7 @@ and TbButtonTab = {
     text : string
     activate : unit -> unit
     close : unit -> unit
-    preview : bool -> Img option
+    preview : Sz option -> Img option
     }
 
 type DwmWindow = {
@@ -793,8 +824,8 @@ and TaskbarTab(parent:TaskBarButton, config,size,key) =
                     parent.releasePreviews()
                     let msgWindow = os.windowFromHwnd(msg.hwnd)
                     TaskbarPreviewTrace.write "thumbnail-request" msg.hwnd key ""
-                    TaskbarPreview.send (fun () -> config().preview(true))
-                        (TaskbarPreview.centre msg.lParam.size) msgWindow.dwmSetIconicThumbnail
+                    TaskbarPreview.send (fun () -> config().preview(Some msg.lParam.size))
+                        id msgWindow.dwmSetIconicThumbnail
                     msg.def()
                 | WindowMessages.WM_DWMSENDICONICLIVEPREVIEWBITMAP ->
                     parent.releasePreviews(live=true)
@@ -804,7 +835,7 @@ and TaskbarTab(parent:TaskBarButton, config,size,key) =
                     let limit = size().intersect(msgWindow.clientSize)
                     if not limit.isEmptyArea then
                         TaskbarPreview.send (fun () ->
-                            let image = config().preview(false)
+                            let image = config().preview(None)
                             TaskbarPreviewTrace.write "capture" msg.hwnd key (sprintf "%A" (image |> Option.map(fun img -> img.size.record)))
                             image)
                             (fun img -> img.crop(limit))
@@ -1201,7 +1232,7 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
                             close = fun() -> 
                                 let (Tab(hwnd)) = tab
                                 this.os.windowFromHwnd(hwnd).close()
-                            preview = fun(isThumbnail) -> 
+                            preview = fun box ->
                                 try
                                     let (Tab(hwnd)) = tab
                                     let window = this.os.windowFromHwnd(hwnd)
@@ -1217,13 +1248,13 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
                                         elif stripShown then this.ts.bounds.union(area)
                                         else area
                                     let contentLocation = TaskbarPreview.relativeLocation previewBounds area
-                                    Some(TaskbarPreview.compose previewBounds.size
+                                    Some(TaskbarPreview.render box previewBounds.size
                                         contentLocation
                                         (this.ts.bounds.location.sub(previewBounds.location).Point)
                                         // The group stands in its last picture for a tab its app no longer paints.
-                                        (fun () ->
+                                        (fun scale ->
                                             let button = taskbarButton
-                                            this.ts.tabInfo(tab).cachedPreview(fun () ->
+                                            this.ts.tabInfo(tab).cachedPreview(scale,fun () ->
                                                 previewInvoker.asyncInvoke(fun () ->
                                                     if button<>null && obj.ReferenceEquals(button,taskbarButton) then
                                                         button.tryTabWindow(TaskBarButton.key hwnd)

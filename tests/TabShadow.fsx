@@ -564,6 +564,17 @@ let main () =
     check (not (has isPin (spriteOf { pinnedRow with onlyIcons=true } 1))) "A pin crowded a tab that shows its icon only"
     check (({ pinnedRow with slide=Some(3,0) }).movedTab=Some(3,1)) "A tab dragged before a pinned one went among the pinned tabs"
     check (({ pinnedRow with slide=Some(1,pinnedRow.size.width) }).movedTab=Some(1,0)) "A pinned tab dragged right left the pinned tabs"
+    let ids = [1..30]
+    let many = { ts with lorder=List2(ids); zorder=List2(List.rev ids)
+                         tabs=Map2(List2(ids |> List.map(fun id -> id,{info (string id) with isPinned=id<=2}))) }
+    for dock in [TabDockTop;TabDockRight] do
+        for slide in [Some(1,300);Some(30,0);Some(5,172);None] do
+            let row = { many with dock=dock; slide=slide }
+            let sprites = row.tabSprites.list
+            check (List.map (fun (_,tab:TabSprite<int>) -> tab.id) sprites=row.zorder.list) "Layout changed the painting order"
+            for point,tab in sprites do
+                check (row.tabBounds tab.id=Rectangle(point.Point,tab.size.Size))
+                      "Sliding tab and its hit target disagree"
     for appearance in [Theme.light;Theme.dark] do
         for icons in [false;true] do
             let badges = { ts with appearance=appearance;onlyIcons=icons;tabs=Map2(List2([1,{info "One" with numberBadge=Some "1"};2,{info "Ten" with numberBadge=Some "LA"}])) }
@@ -712,6 +723,11 @@ let main () =
                     let gap = mixed.rowStep-mixed.rowHeight
                     check (at 1=shade.ToArgb()) "The plain bar shows above the first coloured tab"
                     check (at (below 4+gap-1)=(Theme.inactiveTabShade Color.Red).ToArgb()) "The plain bar shows below the last coloured tab"
+                    let moving = { mixed with slide=Some(4,(mixed.tabLocation 2).y) }
+                    use bands = moving.sprite.image.bitmap
+                    let rowColour id = bands.GetPixel(bands.Width/2,(moving.tabLocation id).y+moving.rowHeight/2).ToArgb()
+                    check (rowColour 4=(Theme.inactiveTabShade Color.Red).ToArgb() && rowColour 2=shade.ToArgb())
+                          "A sliding tab left its colour behind or covered a neighbour's band"
                 let inactive = column.tabSprites.list |> List.map snd |> List.find(fun tab -> not tab.isTop)
                 let inactive = {inactive with hover=None;captured=None}
                 if not System.Windows.Forms.SystemInformation.HighContrast then

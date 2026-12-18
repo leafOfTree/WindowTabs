@@ -3,7 +3,6 @@ open System
 open System.Collections
 open System.Collections.Generic
 open System.Reflection
-open System.IO
 open System.Text.RegularExpressions
 open System.Threading
 open System.Windows.Forms
@@ -14,15 +13,6 @@ type IProperty<'a> =
 
 [<AutoOpen>]
 module BaseExtensions =
-
-    type System.Drawing.Icon with
-        member this.clone() =
-            let stream = new MemoryStream()
-            this.Save(stream)
-            let bytes = stream.ToArray()
-            stream.Position <- 0L
-            new Icon(stream)
-
 
     type System.IntPtr with
         member this.hasFlag (f:IntPtr) = this &&& f = f
@@ -188,9 +178,7 @@ module List2 =
             match this.tryFind(f) with
             | Some(item) ->
                 let whereNotItem (this:List2<_>) = this.where (f >> not)
-                let itemExists (this:List2<_>) = this.any f
                 let this = this.moveToBegining(f)
-                let idx = this.findIndex f
                 let i = max 0 (min index (this.length - 1))
                 let h = whereNotItem (this.take(i))
                 let t = whereNotItem (this.skip(i))

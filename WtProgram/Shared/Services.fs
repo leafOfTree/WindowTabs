@@ -184,7 +184,6 @@ type WtServiceProvider() =
     member this.dragDrop = this.get<IDragDrop>()
     member this.openResource(name) = typeof<WtServiceProvider>.Assembly.GetManifestResourceStream(name)
     member this.openIcon(name) = new Icon(this.openResource(name))
-    member this.openImage(name) = System.Drawing.Image.FromStream(this.openResource(name))
 
 [<AutoOpen>]
 module GS =

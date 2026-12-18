@@ -1641,6 +1641,14 @@ let main() =
                          (sprintf "Translated name %s lost to a description in %s" name language)
             note (Strings.Commands.renameTab.caption.en="Rename tab") "Rename tab's English name changed"
         finally Localization.setPreference (api.getValue "language" :?> string)
+        note (TabSearch.highlights "md" "Move down M-D" = [10,1;12,1])
+             "Joined letters lost priority over earlier initials"
+        note (TabSearch.highlights "md" "Move down" = [0,1;5,1])
+             "The initials did not highlight the matching word starts"
+        note (TabSearch.highlights "movedown" "Move - down" = [0,4;7,4])
+             "Joined letters did not keep their original positions"
+        note (TabSearch.highlights "ctrl+]" "Ctrl+Alt+T" = [])
+             "Shortcut punctuation was discarded"
         let englishEntries =
             Localization.setPreference "en"
             try (CommandPalette.actionsPage active).entries |> List.map(fun entry -> (),entry)

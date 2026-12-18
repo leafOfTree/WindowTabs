@@ -61,7 +61,6 @@ type SettingsActionButton() as this =
         e.Graphics.SmoothingMode <- SmoothingMode.AntiAlias
         use shape = SettingsShapes.rounded (SettingsShapes.outlineRect this.Width this.Height) (SettingsShapes.controlRadius())
         let highContrast = SystemInformation.HighContrast
-        let light = not highContrast && not (ThemeService.currentIsDark())
         let hot = hovering && this.Enabled
         let pressed = this.IsPressed
         let mix (a:Color) (b:Color) (t:float32) =

@@ -116,15 +116,6 @@ namespace Bemo
         /// <summary>
     }
 
-	[StructLayout(LayoutKind.Sequential)]
-	public struct RECTL       /* rcl */
-	{
-		public int left;
-		public int top;
-		public int right;
-		public int bottom;
-	}
-
     /// <summary>
     /// A win32 point.
     /// </summary>
@@ -262,66 +253,6 @@ namespace Bemo
             return size;
         }
 	}
-
-	[StructLayout(LayoutKind.Sequential)]
-    public struct POINTS
-	{
-		public short x;
-		public short y;
-	}
-
-	//
-	//  File System time stamps are represented with the following structure:
-	//
-
-	[StructLayout(LayoutKind.Sequential)]
-    public struct FILETIME
-	{
-		public int dwLowDateTime;
-		public int dwHighDateTime;
-	}
-	#endregion
-
-	#region Constants
-    public sealed class DeviceModes
-	{
-		/* mode selections for the device mode function */
-		public const int DM_UPDATE           = 1;
-		public const int DM_COPY             = 2;
-		public const int DM_PROMPT           = 4;
-		public const int DM_MODIFY           = 8;
-
-		public const int DM_IN_BUFFER        = DM_MODIFY;
-		public const int DM_IN_PROMPT        = DM_PROMPT;
-		public const int DM_OUT_BUFFER       = DM_COPY;
-		public const int DM_OUT_DEFAULT      = DM_UPDATE;
-	}
-
-    public sealed class DeviceCapabilities
-	{
-		/* device capabilities indices */
-		public const int DC_FIELDS           = 1;
-		public const int DC_PAPERS           = 2;
-		public const int DC_PAPERSIZE        = 3;
-		public const int DC_MINEXTENT        = 4;
-		public const int DC_MAXEXTENT        = 5;
-		public const int DC_BINS             = 6;
-		public const int DC_DUPLEX           = 7;
-		public const int DC_SIZE             = 8;
-		public const int DC_EXTRA            = 9;
-		public const int DC_VERSION          = 10;
-		public const int DC_DRIVER           = 11;
-		public const int DC_BINNAMES         = 12;
-		public const int DC_ENUMRESOLUTIONS  = 13;
-		public const int DC_FILEDEPENDENCIES = 14;
-		public const int DC_TRUETYPE         = 15;
-		public const int DC_PAPERNAMES       = 16;
-		public const int DC_ORIENTATION      = 17;
-		public const int DC_COPIES           = 18;
-	}
-	#endregion
-
-	#region Delegates
 	#endregion
 
     public class WinDefApi

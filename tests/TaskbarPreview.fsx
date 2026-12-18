@@ -222,6 +222,50 @@ let main() =
     check (centred.Width=250 && centred.Height=135) "Thumbnail does not fill the taskbar's box"
     check (centred.GetPixel(125,67).A=255uy && centred.GetPixel(5,67).A=0uy && centred.GetPixel(244,67).A=0uy) "Tall thumbnail is not centred in the taskbar's box"
 
+    let solidImage size colour =
+        let img = Img(size:Sz)
+        use g = img.graphics
+        g.Clear(colour)
+        img
+    let box = Sz(320,180)
+    let area = Sz(3840,2160)
+    for left in [true;false] do
+        let contentX,stripX = if left then 240,0 else 0,3600
+        let thumbnail =
+            TaskbarPreview.render (Some box) area (Point(contentX,0)) (Point(stripX,0))
+                (fun scale ->
+                    let size = TabCaptures.renderSize (Sz(3600,2160)) scale
+                    check (size=Sz(900,540)) "A thumbnail decoded a full desktop-sized capture"
+                    solidImage size Color.Red)
+                (fun () -> solidImage (Sz(240,2160)) Color.Blue)
+        use bitmap = thumbnail.bitmap
+        check (bitmap.Size=box.Size && bitmap.GetPixel(160,90).R=255uy &&
+               bitmap.GetPixel((if left then 10 else 310),90).B=255uy)
+              "A scaled thumbnail lost its strip or moved the content"
+    // Fractional boundaries used to leave a translucent line between two opaque images.
+    for side in [true;false] do
+        let stripSize,location,outer =
+            if side then Sz(167,731),Point(1365,0),Sz(1532,731)
+            else Sz(1365,33),Point(0,731),Sz(1365,764)
+        let image =
+            TaskbarPreview.render (Some box) outer Point.Empty location
+                (fun scale -> solidImage (TabCaptures.renderSize (Sz(1365,731)) scale) Color.Red)
+                (fun () -> solidImage stripSize Color.Blue)
+        use bitmap = image.bitmap
+        let _,height = outer.resize box
+        let seam =
+            if side then location.X*box.width/outer.width
+            else (box.height-int height)/2+location.Y*box.width/outer.width
+        for i in seam-2..seam+2 do
+            let pixel = if side then bitmap.GetPixel(i,90) else bitmap.GetPixel(160,i)
+            check (pixel.A=255uy) "Taskbar thumbnail has a translucent seam beside the tab strip"
+    let live =
+        TaskbarPreview.render None (Sz(1024,64)) Point.Empty Point.Empty
+            (fun scale -> check (scale=1.0) "Live Peek was downscaled"; solidImage (Sz(1024,64)) Color.Red)
+            (fun () -> Img(Sz(1,1)))
+    use liveBitmap = live.bitmap
+    check (liveBitmap.Width=1024) "Live Peek lost the original window width"
+
     // A group's taskbar icon carries the badge at the bottom right and leaves the rest of the app's icon.
     use solid = new Bitmap(32,32)
     do
@@ -301,12 +345,6 @@ let main() =
     WinUserApi.DestroyIcon(appHandle) |> ignore
     // A hidden Chromium tab prints blank: its last capture from the front stands in for it,
     // and it is not printed again until it has been in front.
-    let solidImage (size:Sz) (color:Color) =
-        let image = Img(size)
-        do
-            use g = image.graphics
-            g.Clear(color)
-        image
     let drawn (size:Sz) =
         let image = solidImage size Color.White
         do
@@ -435,6 +473,27 @@ let main() =
           "An uncached blank tab was printed repeatedly or lost its refresh"
     check (ResourceCounters.captureByteCount()=picturesBefore) "The resources still counted a forgotten tab's capture"
     (captures :> IDisposable).Dispose()
+    // The worker updates the cache. Only the caller displaying the preview needs a fallback.
+    do
+        use cache = new TabCaptures()
+        let bound = cache.bind hwnd
+        let mutable placeholders = 0
+        let fallback() =
+            Threading.Interlocked.Increment(&placeholders) |> ignore
+            drawn (Sz(64,48))
+        use ready = new Threading.ManualResetEventSlim()
+        let blank = solidImage (Sz(64,48)) Color.Black
+        use initial = (bound (Size(64,48)) false false fallback (fun () -> blank) (Some ready.Set)).bitmap
+        check (ready.Wait(3000) && disposed blank.bitmap && placeholders=1 && cache.needsFrontCapture hwnd)
+              "A blank background capture rendered a second fallback or failed to request a refresh"
+        cache.shown hwnd
+        let front = drawn (Sz(64,48))
+        use refreshed = new Threading.ManualResetEventSlim()
+        cache.refreshFront hwnd (fun () -> front) refreshed.Set
+        check (refreshed.Wait(3000) && disposed front.bitmap && cache.count=1)
+              "A front refresh did not publish its capture and release the source"
+        use saved = (bound (Size(128,96)) true false unexpectedPlaceholder (fun () -> failwith "Unexpected print") None).bitmap
+        check (saved.GetPixel(64,48).ToArgb()=Color.SeaGreen.ToArgb()) "A refreshed preview was unavailable to DWM"
     // While PrintWindow is blocked, both DWM requests return immediately. A late result
     // belongs to the membership that started it, even when the HWND rejoins the same group.
     for closeGroup in [false;true] do

@@ -305,7 +305,11 @@ type NoticeWindow() =
     /// The app's icon at the size it is drawn.
     member private this.appIcon =
         if icon.IsNone then
-            icon <- (try Some(new Icon(Services.openIcon(ThemeService.appIconName),Size(this.iconSide,this.iconSide))) with _ -> None)
+            icon <-
+                try
+                    use source = Services.openIcon(ThemeService.appIconName)
+                    Some(new Icon(source,Size(this.iconSide,this.iconSide)))
+                with _ -> None
         icon
     /// A warning or an error's sign: a rounded amber triangle with an exclamation mark, drawn as
     /// shapes so it is sharp at any scale; the system's icon, a bitmap, frayed at its edges.

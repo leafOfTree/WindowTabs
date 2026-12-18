@@ -77,6 +77,15 @@ module EmojiCatalog =
             let variant = String.Join("\u200d",parts)
             if supported.Contains variant then variant else emoji
 
+    /// Compare whole labels without splitting every matching row into strings.
+    let private exactName (names:string) (key:string) =
+        let rec check first =
+            let separator = names.IndexOf('|',first)
+            let last = if separator<0 then names.Length else separator
+            (last-first=key.Length && String.CompareOrdinal(names,first,key,0,key.Length)=0) ||
+            (separator>=0 && check (separator+1))
+        check 0
+
     let find (rows:Entry[]) category (query:string) tone =
         let key = SearchText.key (query.Trim())
         if key="" then
@@ -87,8 +96,17 @@ module EmojiCatalog =
                 if category=2 then page |> Array.map (withTone supported tone) else page
         else
             let words = key.Split([|' '|],StringSplitOptions.RemoveEmptyEntries)
-            let exact,other =
-                rows |> Array.filter(fun row ->
-                    row.emoji=key || words |> Array.forall(fun word -> row.names.Contains(word) || row.keywords.Contains(word)))
-                |> Array.partition(fun row -> row.emoji=key || row.names.Split('|') |> Array.contains key)
-            Array.append exact other |> Array.map(fun row -> row.emoji)
+            let exact,other = ResizeArray<string>(),ResizeArray<string>()
+            for row in rows do
+                if row.emoji=key then exact.Add row.emoji
+                else
+                    let mutable i = 0
+                    while i<words.Length && (row.names.Contains(words.[i]) || row.keywords.Contains(words.[i])) do
+                        i <- i+1
+                    if i=words.Length then
+                        if exactName row.names key then exact.Add row.emoji
+                        else other.Add row.emoji
+            let matches = Array.zeroCreate (exact.Count+other.Count)
+            exact.CopyTo(matches,0)
+            other.CopyTo(matches,exact.Count)
+            matches

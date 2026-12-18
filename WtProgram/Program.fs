@@ -356,7 +356,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
 
     member this.tryAutoGroup(window:Window) =
         if ((this :> IProgram).autoGroupingForApp(window.pid.processPath)).effective then
-            let hwndZorders = this.hwndZorders()
+            let hwndZorders = os.windowZorders
             let groups = this.desktop.groups
             let groups = groups.where(fun g ->
                 g.windows.count > 0 && not(g.windows.contains((=)window.hwnd)) &&
@@ -886,7 +886,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
         if not this.desktop.isDragging && shared then
             // A group is where its front tab is, as Windows reports it now: a desktop remembered or
             // guessed from the one in view merged groups from different desktops.
-            let zorders = this.hwndZorders()
+            let zorders = os.windowZorders
             let desktopOf (group:GroupInfo) =
                 (group :> IGroup).windows.list
                 |> List.minBy(fun hwnd -> zorders.tryFind(hwnd).def(Int32.MaxValue))
@@ -1928,8 +1928,6 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
         | Ask question -> this.showQuestion(tr command.text.caption,question)
 
    
-    member this.hwndZorders() : Map2<IntPtr, int>= Map2(os.windowsInZorder.enumerate.map(fun(i,w) -> w.hwnd,i))
-    
     member this.isInGroup hwnd : bool =
         this.desktop.groups.any(fun group -> group.windows.contains((=)hwnd))
 

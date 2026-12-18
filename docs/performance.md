@@ -134,8 +134,11 @@ While a merge preview represents the moving group, the source hides its layered
 row and restores it at the latest position. Changes to its contents cause a
 fresh paint on return. A border that changes shape over the target can keep
 one hidden alternate frame until the drag ends.
-For whole groups the preview reuses the destination's cached row for each gap.
-It slides the carried tabs together and moves their neighbours over 180 ms.
+A title bar drag caches up to four row bitmaps across all destinations.
+The displayed row stays in the cache even if earlier requests arrive late.
+Revisiting an evicted gap requests a fresh row from the destination.
+For whole groups the preview slides the carried tabs together and moves their
+neighbours over 180 ms.
 Only the preview updates during the transition, with no per-frame calls into
 the groups. Both transitions respect the Windows animation preference.
 
