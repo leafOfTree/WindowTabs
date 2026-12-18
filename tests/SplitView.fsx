@@ -365,7 +365,7 @@ let main() =
               textFont=font; textBrush=Brushes.Black; splitOwner=owner id; splitTrail=Map.tryFind id sides; isPinned=false; activeIndicator="Off"; closeButton="ActiveAndHover" })))
           lorder=List2([1;2;3]); zorder=List2([1;2;3]); size=Sz(630,Dpi.scale 28)
           slide=None; direction=TabUp; alignment=TabLeft; onlyIcons=false
-          transparent=true; held=None; position=None; rowSlide=None; showAddButton=false; reserveAddButton=false; buttonScreen=None; windowRight=None; centerShift=0.0; blocked=[]; dock=TabDockTop; scrollOffset=0; scrollExpansion=0.0f; appearance=appearance; hover=None; captured=None }
+          transparent=true; held=None; position=None; rowSlide=None; showAddButton=false; reserveAddButton=false; buttonScreen=None; windowRight=None; visibleSpan=None; centerShift=0.0; blocked=[]; dock=TabDockTop; scrollOffset=0; scrollExpansion=0.0f; appearance=appearance; hover=None; captured=None }
     let strip = makeStrip (fun _ -> IntPtr.Zero)
     let paired = strip (Map.ofList [1,[SideBySide,First];2,[SideBySide,Second]])
     let seam = paired.tabLocation 2

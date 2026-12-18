@@ -730,10 +730,9 @@ and
         if this.isConsoleWindow then ConsoleHost.ProcessId(this.pid.pid),0
         else this.pid.pid, this.tid
 
-    member this.setWinEventHooks events handler =
+    member internal this.setWinEventHooksFrom (pid,tid) events handler =
         let receive _ event target _ _ _ _ =
             if target=hwnd then handler (enum<WinEvent> event)
-        let pid,tid = this.eventSource
         let hooks = new LifetimeScope(ignore)
         try
             for first,last in WinEventRanges.ofEvents events do
@@ -742,6 +741,9 @@ and
         with _ ->
             (hooks :> IDisposable).Dispose()
             reraise()
+
+    member this.setWinEventHooks events handler =
+        this.setWinEventHooksFrom this.eventSource events handler
 
     member this.setWinEventHook (event:WinEvent) handler =
         this.setWinEventHooks [event] (fun _ -> handler())

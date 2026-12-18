@@ -964,6 +964,22 @@ let main() =
                         check (onGroup(fun group -> group.bounds.value.IsSome)) "A window moved by its title bar hid its tabs"
                         check (onGroup(fun group -> group.isMoving.value)) "A window moved by its title bar was not marked moving, so its auto-hidden tabs stayed shrunk"
                         let before = onGroup(fun group -> group.placementBounds)
+                        let frame name (group:WindowGroup) =
+                            typeof<WindowGroup>.GetField(name,flags).GetValue(group) :?> GroupFrame option
+                        onGroup(fun group ->
+                            group.run(SetGroupBorder {GroupBorderStyle.Default with visibility=Some true;includeTabs=true})
+                            let visible() = (OS().windowFromHwnd group.ts.hwnd).isVisible
+                            let joined = (frame "groupFrame" group).Value
+                            group.setMergePreview true
+                            check (not (visible())) "Carried tabs overlapped the merge preview"
+                            let plain = (frame "groupFrame" group).Value
+                            check (not joined.Visible && plain.Visible) "The merge preview did not switch to the body outline"
+                            group.setMergePreview false
+                            check (visible() && joined.Visible && not plain.Visible) "Leaving the merge preview lost the carried tabs or outline"
+                            let uploads = joined.bitmapUploads+plain.bitmapUploads
+                            group.setMergePreview true
+                            group.setMergePreview false
+                            check (joined.bitmapUploads+plain.bitmapUploads=uploads) "Crossing the target again redrew a cached border")
                         let previewChanges = ref 0
                         use previewWatch = onGroup(fun group -> group.previewBoundsChanged.Subscribe(fun () -> previewChanges.Value <- previewChanges.Value+1))
                         onHelper(fun () -> let window = OS().windowFromHwnd(source) in window.move(window.bounds.move(30,20)))
@@ -980,6 +996,9 @@ let main() =
                         check (onGroup(fun group -> group.bounds.value.IsNone)) "The tabs of a window being resized stayed on it"
                         event WinEvent.EVENT_SYSTEM_MOVESIZEEND
                         waitOperation()
+                        onGroup(fun group ->
+                            check ((frame "parkedFrame" group).IsNone) "A merge preview left its alternate outline behind"
+                            group.run UseGlobalBorder)
                         check (previewChanges.Value>0) "The taskbar missed the settled frame after a title bar drag"
                         check (not(onGroup(fun group -> group.isMoving.value))) "A window let go stayed marked moving"
                         onHelper(fun () -> OS().windowFromHwnd(source).move(Rect(Pt(60,60),Sz(900,600))))

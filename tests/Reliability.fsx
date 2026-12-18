@@ -1463,6 +1463,54 @@ let main() =
         check (List.ofSeq received=[moved;named]) (sprintf "Merged hook changed event identity, order or scope: %A" received)
         subscription.Dispose()
         check (ResourceCounters.hookCount()=hooks) "Merged hooks survived disposal"
+        let shared = ThreadWindowEvents(InvokerService.invoker :> IDispatcher)
+        let source = (os.windowFromHwnd hwnd).eventSource
+        let routed = ResizeArray<IntPtr * WinEvent>()
+        use first = shared.subscribe(source,hwnd,fun e -> routed.Add(hwnd,e))
+        use second = shared.subscribe(source,otherHwnd,fun e -> routed.Add(otherHwnd,e))
+        check (ResourceCounters.hookCount()=hooks+1) "Same-thread windows registered duplicate location hooks"
+        let awaitCount count =
+            wait.Restart()
+            while routed.Count<count && wait.ElapsedMilliseconds<2000L do
+                System.Windows.Forms.Application.DoEvents()
+                Thread.Sleep(5)
+        NotifyWinEvent(int moved,otherHwnd,-4,0)
+        NotifyWinEvent(int moved,hwnd,0,0)
+        NotifyWinEvent(int named,otherHwnd,0,0)
+        awaitCount 2
+        check (List.ofSeq routed=[hwnd,moved;otherHwnd,named]) "Shared hook crossed window or object boundaries"
+        first.Dispose()
+        first.Dispose()
+        NotifyWinEvent(int moved,hwnd,0,0)
+        NotifyWinEvent(int moved,otherHwnd,0,0)
+        awaitCount 3
+        check (List.ofSeq routed=[hwnd,moved;otherHwnd,named;otherHwnd,moved]) "Removing a window broke its sibling's hook"
+        use replacement = shared.subscribe(source,otherHwnd,fun e -> routed.Add(otherHwnd,e))
+        second.Dispose()
+        NotifyWinEvent(int named,otherHwnd,0,0)
+        awaitCount 4
+        check (routed.Count=4 && routed.[3]=(otherHwnd,named)) "Removing an old group lost the new group's subscription"
+        replacement.Dispose()
+        check (ResourceCounters.hookCount()=hooks) "Last subscriber left its thread hook installed"
+        use floating = new System.Windows.Forms.Form(Owner=target)
+        let floatingHwnd = floating.Handle
+        let barSource = fst source,0
+        routed.Clear()
+        use watchA = shared.subscribe(barSource,hwnd,fun e -> routed.Add(hwnd,e))
+        use watchB = shared.subscribe(barSource,otherHwnd,fun e -> routed.Add(otherHwnd,e))
+        check (ResourceCounters.hookCount()=hooks+1) "Floating bar moves registered multiple hooks for one process"
+        NotifyWinEvent(int moved,hwnd,0,0)
+        NotifyWinEvent(int named,floatingHwnd,0,0)
+        NotifyWinEvent(int moved,floatingHwnd,0,0)
+        awaitCount 1
+        check (List.ofSeq routed=[hwnd,moved]) "An unrelated group received a floating bar move"
+        watchA.Dispose()
+        floating.Owner <- other
+        NotifyWinEvent(int moved,floatingHwnd,0,0)
+        awaitCount 2
+        check (List.ofSeq routed=[hwnd,moved;otherHwnd,moved]) "Floating bar move did not follow its owner"
+        watchB.Dispose()
+        check (ResourceCounters.hookCount()=hooks) "Last group left its floating bar hook installed"
     printfn "PASS:startup ownership, singleton, transactional shortcuts, workspace recovery and regex timeout, private diagnostics, single-flight cancellation, DPI geometry and cloaked windows inside an input-synchronous call and the switcher, console windows heard from their conhost."
 
 TestInit.run main

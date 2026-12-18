@@ -42,7 +42,12 @@ type TabStrip(monitor:ITabStripMonitor) as this =
     let entryTimer = new Timer(Interval=15)
     let mutable renderedFrames = 0L
     let mutable renderedShift = Pt.empty
-    let mutable screenArea = Rectangle.Empty
+    let mutable buttonArea = Rectangle.Empty
+    let mutable visibleSpan : (int * int) option = None
+    let mutable mergePreview = false
+    let mutable previewDirty = false
+    // Re-enter the render listener after a deferred paint so it tracks the new tab data.
+    let previewRefresh = Cell.create(false)
     let mutable windowRight : int option = None
     let mutable relocating = false
     /// Set from a dock change until the strip is placed at its new edge, so no frame is drawn in
@@ -268,6 +273,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
                 this.refreshHover())
 
         Cell.listen <| fun() ->
+            previewRefresh.value |> ignore
             this.update()
 
     member _.setTabTint(tab,color) =
@@ -339,13 +345,21 @@ type TabStrip(monitor:ITabStripMonitor) as this =
             textBrush = SystemBrushes.MenuText
         }
 
+    member private _.workAreaAt(bounds:Rect) =
+        let area = Screen.FromRectangle(bounds.Rectangle).WorkingArea
+        if area.IntersectsWith(bounds.Rectangle) then
+            Rectangle(area.Left-bounds.x,area.Top-bounds.y,area.Width,area.Height)
+        else Rectangle.Empty
+
+    member private this.buttonScreenAt(area:Rectangle,size:Sz,inside) =
+        if area.IsEmpty || addButtonModeCell.value="Never" then None
+        // Only a row inside the top of the window has caption buttons beside it.
+        elif inside && this.dock=TabDockTop then
+            Some(Rectangle.FromLTRB(area.Left,area.Top,min area.Right size.width,area.Bottom))
+        else Some area
+
     member private this.buttonScreen =
-        if screenArea.IsEmpty || addButtonModeCell.value="Never" then None
-        else
-            // Only a row inside the top of the window has caption buttons beside it.
-            let insideTop = this.showInside && this.dock=TabDockTop
-            let right = if insideTop then min screenArea.Right (location.x+this.size.width) else screenArea.Right
-            Some(Rectangle.FromLTRB(screenArea.Left-location.x,screenArea.Top-location.y,right-location.x,screenArea.Bottom-location.y))
+        this.buttonScreenAt(buttonArea,this.size,this.showInside)
 
     member private this.hoverButtonReserve =
         if not this.isVertical && addButtonModeCell.value="Hover" then TabAddButton.hoverReserve this.size this.buttonScreen else 0
@@ -371,6 +385,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
             showAddButton = this.showsAddButton
             windowRight = windowRight
             buttonScreen = this.buttonScreen
+            visibleSpan = visibleSpan
             scrollOffset = scrollOffsetCell.value
             scrollExpansion = scrollExpansionCell.value
             held = heldLayoutCell.value
@@ -762,7 +777,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
         if trackingOutline then
             if repaint then
                 localOutline <-
-                    if not this.visible || this.isEmpty || this.batchCovered then Rectangle.Empty
+                    if mergePreview || not this.visible || this.isEmpty || this.batchCovered then Rectangle.Empty
                     elif not this.showInside && reveal<1.0 then Rectangle.Empty
                     elif reveal>0.0 then this.ts.outlineBounds
                     elif hideCollapsedBarCell.value then Rectangle.Empty
@@ -827,7 +842,9 @@ type TabStrip(monitor:ITabStripMonitor) as this =
     member private this.paint() =
         // Both are always read: the painting listens to the cells it read last.
         let pending,held = dockPendingCell.value,dockHoldCell.value
-        if not pending && not held then this.paintNow()
+        if not pending && not held then
+            if mergePreview then previewDirty <- true
+            else this.paintNow()
 
     member private this.paintNow() =
         let image,offset =
@@ -1479,8 +1496,13 @@ type TabStrip(monitor:ITabStripMonitor) as this =
     /// The grabbed point after the row fits the incoming window and the drag slide ends.
     member this.dropOffset(drag:TabDragInfo, placement:TabStripPlacment) =
         let direction = this.directionFor placement.showInside
-        let row = { this.tsBase direction with size=placement.bounds.size; slide=None
-                                               centerShift=if placement.showInside && this.dock=TabDockTop then float(this.appearance.tabIndentFlipped-this.appearance.tabIndentNormal)/2.0 else 0.0 }
+        // Landing fits the new frame into its work area. Do not carry over the old edge clipping.
+        let bounds = placement.bounds
+        let row =
+            { this.tsBase direction with
+                size=bounds.size; slide=None; visibleSpan=None
+                buttonScreen=this.buttonScreenAt(this.workAreaAt bounds,bounds.size,placement.showInside)
+                centerShift=if placement.showInside && this.dock=TabDockTop then float(this.appearance.tabIndentFlipped-this.appearance.tabIndentNormal)/2.0 else 0.0 }
         let tab = row.tabBounds drag.tab
         tab.Location.Pt.add(drag.offsetIn tab.Size.Sz)
     
@@ -1568,16 +1590,28 @@ type TabStrip(monitor:ITabStripMonitor) as this =
             shortcutTarget <- Some(tab,origin)
             entryClock.Restart()
 
-    member this.setPlacement(placement, ?owner:Tab, ?frame:Rect) =
+    member this.setPlacement(placement, ?owner:Tab, ?frame:Rect, ?moving:bool) =
         let frameChanged = ownerFrame<>frame
         ownerFrame <- frame
         let previous = location
+        let previousSpan = visibleSpan
         let previousReserve = this.hoverButtonReserve
         let previousRight = windowRight
+        // A pixel of lost room on the right must not lay out the entire row again.
+        let freeze = defaultArg moving false && not this.isVertical &&
+                     placement.bounds.size=this.size && placement.showInside=this.showInside
         windowRight <- frame |> Option.map(fun bounds -> bounds.right-placement.bounds.x)
         let oldButton = if this.showsAddButton && not this.isEmpty then this.ts.buttonPlacement else None
-        let area = Screen.FromRectangle(placement.bounds.Rectangle).WorkingArea
-        screenArea <- if area.IntersectsWith(placement.bounds.Rectangle) then area else Rectangle.Empty
+        // Work in strip coordinates. An unchanged row needs no monitor lookup while
+        // moving. On release, centre on the exposed part of the frame.
+        if not freeze then
+            buttonArea <- this.workAreaAt placement.bounds
+            let bounds = defaultArg frame placement.bounds
+            let x = placement.bounds.x
+            let left,right = max buttonArea.Left (bounds.left-x),min buttonArea.Right (bounds.right-x)
+            visibleSpan <-
+                if this.isVertical || buttonArea.IsEmpty || right<=left || (left=bounds.left-x && right=bounds.right-x) then None
+                else Some(left,right)
         let target = placement.bounds.location
         if destination<>target then
             entryTimer.Stop()
@@ -1606,10 +1640,34 @@ type TabStrip(monitor:ITabStripMonitor) as this =
         // A size/direction change already uploaded fresh pixels at the new
         // position. Otherwise keep the existing strip/shadow surfaces; held back, they are old.
         if this.visible && renderedFrames>0L && renderedFrames=previousRender && not dockHoldCell.value then
-            if previousReserve<>this.hoverButtonReserve || (this.showsAddButton && not this.isEmpty && (oldButton<>this.ts.buttonPlacement || previousRight<>windowRight)) then this.update()
-            elif moved then this.move()
+            let recenter = previousSpan<>visibleSpan && positionCell.value.IsNone && alignment.value.find this.direction=TabCenter
+            if recenter || previousReserve<>this.hoverButtonReserve || (this.showsAddButton && not this.isEmpty && (oldButton<>this.ts.buttonPlacement || previousRight<>windowRight)) then this.update()
+            elif moved && not mergePreview then this.move()
             elif frameChanged then this.refreshOutline(false)
      
+    member _.inMergePreview = mergePreview
+
+    /// The target row represents these tabs until the pointer leaves it. Keep the
+    /// layered pixels and restore at the latest location unless the contents changed.
+    member this.setMergePreview shown =
+        if shown<>mergePreview then
+            mergePreview <- shown
+            if shown then
+                this.hideTitle()
+                this.window.hide()
+                this.refreshOutline(true)
+            elif previewDirty then
+                previewDirty <- false
+                previewRefresh.set(not previewRefresh.value)
+            elif this.visible && renderedFrames>0L then
+                relocating <- true
+                try
+                    this.window.updateLocation(this.location.add(this.renderedShift))
+                    this.window.showNoActivate()
+                    shadowWindow |> Option.iter(fun shadow -> shadow.move())
+                finally relocating <- false
+                this.refreshOutline(true)
+
     member this.dimmed
         with get() = dimmedCell.value
         and set(value) = dimmedCell.set(value)
@@ -1623,7 +1681,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
                 this.cancelShortcutMove()
                 // Hidden under the pointer, the column hears no leave: shown again, it was still open.
                 this.dropHoverOpen()
-            if value && visibleCell.value && not this.window.isVisible then this.update()
+            if value && visibleCell.value && not mergePreview && not this.window.isVisible then this.update()
             else visibleCell.set(value)
             
     member this.transparent 

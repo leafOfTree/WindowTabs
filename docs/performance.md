@@ -274,6 +274,17 @@ the strip through the drag target. Across DPI boundaries, appearance is updated
 before geometry and placement; multiple renders are possible by code inspection,
 but mixed-monitor behavior has not been measured on-screen in these checks.
 
+During a title-bar move, the row keeps its horizontal layout and hover button
+margin until release or a change of size or edge. On release, centred tabs use
+the part of the frame visible in the monitor work area. A row that moved inside
+waits for eight extra logical pixels of clearance before moving outside again
+during the drag. Releasing the window removes this margin immediately.
+
+While a merge preview represents the moving group, the source hides its layered
+row and restores it at the latest position. Changes to its contents cause a
+fresh paint on return. A border that changes shape over the target can keep
+one hidden alternate frame until the drag ends.
+
 ### Shadow and preview improvements: 2026-10-04
 
 Tab shadows now retain convolution scratch storage per helper, compute uniform

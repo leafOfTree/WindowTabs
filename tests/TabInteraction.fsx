@@ -91,6 +91,58 @@ let main() =
                                 member _.windowMsg _ = () }
         let dragOs = OS()
         let foregroundBeforeDrag = dragOs.foreground.hwnd
+        Dpi.set 120
+        let edge =
+            { windowBounds=Rect(Pt(0,30),Sz(800,400)); monitorBounds=List2([Rect(Pt.empty,Sz(800,460))])
+              decoratorHeight=30; decoratorHeightOffset=0; decoratorIndentFlipped=100; decoratorIndentNormal=2 }
+        check (not (edge.topPlacement(200)).showInside && (edge.topPlacement(200,true)).showInside)
+              "The top row flipped back outside before release"
+        check (not (edge.bottomPlacement(200)).showInside && (edge.bottomPlacement(200,true)).showInside)
+              "The bottom row flipped back outside before release"
+        let clear = { edge with windowBounds=edge.windowBounds.move(0,Dpi.scale 8) }
+        check (not (clear.topPlacement(200,true)).showInside) "The row stayed inside beyond the drag margin"
+
+        let area = Screen.PrimaryScreen.WorkingArea
+        let a = ThemeService.currentAppearance().scaled
+        let w = min (Dpi.scale 840) (area.Width-8)
+        let centred = new TabStrip(dragMonitor)
+        try
+            centred.setTabAppearance(a)
+            centred.setDefaultAlignment "Center"
+            centred.addButtonMode <- "Hover"
+            let tab = Tab(IntPtr 601)
+            centred.addTab tab
+            let place x moving =
+                let bounds = Rect(Pt(x,area.Top+60),Sz(w,a.tabHeight))
+                let frame = Rect(Pt(x,bounds.bottom),Sz(w,400))
+                centred.setPlacement({bounds=bounds;showInside=false},frame=frame,moving=moving)
+                centred.visible <- true
+            let start = area.Right-w
+            place start false
+            let before = frames centred
+            for x in start..start+40 do place x true
+            check (frames centred=before) "Dragging across the right edge repainted the row"
+            for x in [start+w/4;area.Left-w/4;start] do
+                let previous = frames centred
+                place x true
+                check (frames centred=previous) "The moving row repainted before release"
+                place x false
+                let row = centred.rowTab tab
+                let error = row.left+row.right - max area.Left x - min area.Right (x+w)
+                check (abs error<=1) "The row was not centred on the exposed frame after release"
+            let previous = frames centred
+            let native = dragOs.windowFromHwnd centred.hwnd
+            centred.setMergePreview true
+            place (start-4) true
+            check (not native.isVisible) "Placement revealed the carried tabs over the merge preview"
+            centred.setMergePreview false
+            check (native.isVisible && frames centred=previous && native.location=centred.bounds.location)
+                  "Leaving a merge preview did not reuse the row at its latest location"
+            centred.setMergePreview true
+            centred.setTabInfo(tab,{centred.tabInfo tab with text="Changed during preview"})
+            centred.setMergePreview false
+            check (frames centred>previous) "The merge preview retained stale title pixels"
+        finally centred.destroy()
         // The group can hear about a move before the strip. Neither callback
         // should upload the full bitmap again.
         for dpi,w,h in [96,1600,900;192,3840,2160] do

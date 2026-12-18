@@ -39,8 +39,11 @@ type WindowDecorator = {
         this.monitorBounds.any(fun area -> heightOn area inside > heightOn area outside)
 
     /// A row wide enough to reach both upper corners sits on the straight part of the frame.
-    member this.topPlacement(contentWidth:int) : TabStripPlacment =
-        if this.shouldShowInside then { showInside=true; bounds=this.insideBounds }
+    member this.topPlacement(contentWidth:int, ?keepInside:bool) : TabStripPlacment =
+        // Move inside immediately, but wait for spare room before moving back out.
+        let hold = defaultArg keepInside false &&
+                   { this with windowBounds=this.windowBounds.move(0,-Dpi.scale 8) }.shouldShowInside
+        if this.shouldShowInside || hold then { showInside=true; bounds=this.insideBounds }
         else
             let width = this.windowBounds.width
             let corner = min (Dpi.scale 8) (max 0 ((width-1)/2))
@@ -92,8 +95,10 @@ type WindowDecorator = {
         | None -> this.monitorBounds.any(fun area -> heightOn area inside > heightOn area outside)
 
     /// A row at the bottom of the window, mirroring topPlacement logic.
-    member this.bottomPlacement(contentWidth:int) : TabStripPlacment =
-        if this.shouldShowInsideBottom then
+    member this.bottomPlacement(contentWidth:int, ?keepInside:bool) : TabStripPlacment =
+        let hold = defaultArg keepInside false &&
+                   { this with windowBounds=this.windowBounds.move(0,Dpi.scale 8) }.shouldShowInsideBottom
+        if this.shouldShowInsideBottom || hold then
             let limit = this.ownerArea |> Option.map(fun area -> area.bottom)
             { showInside=true; bounds=this.insideBoundsBottomOn limit }
         else

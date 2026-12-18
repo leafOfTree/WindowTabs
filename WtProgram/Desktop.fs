@@ -48,7 +48,7 @@ module GroupSnapshot =
             |> List.filter(fun hwnd -> isPending hwnd && not (order.contains((=) hwnd)))
         if extras.IsEmpty then order else List2(order.list @ extras)
 
-type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher, ?taskbarPlugin:unit -> IPlugin, ?foregroundEvents:IEvent<IntPtr>) as this =
+type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher, ?taskbarPlugin:unit -> IPlugin, ?foregroundEvents:IEvent<IntPtr>, ?threadEvents:ThreadWindowEvents) as this =
     let Cell = CellScope(true, true)
     let windowsCell = Cell.create(List2())
     // Main STA only. An editor exception belongs to this membership, never to the app.
@@ -85,7 +85,7 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
             ])
         let plugins = plugins.choose(id)
 
-        let _group = WindowGroup(enableSuperBar, plugins, initialAppearance, ?foregroundEvents=foregroundEvents)
+        let _group = WindowGroup(enableSuperBar, plugins, initialAppearance, ?foregroundEvents=foregroundEvents, ?threadEvents=threadEvents)
         _group.exited.Add <| fun _ ->
             System.Threading.Volatile.Write(&_isExited,1)
             Application.ExitThread()
@@ -312,6 +312,7 @@ type Desktop(notify:IDesktopNotification, settings:ISettings, dispatcher:IDispat
     let os = OS()
     let Cell = CellScope()
     let groupCell = Cell.create(Set2<GroupInfo>())
+    let threadEvents = ThreadWindowEvents(dispatcher)
     let foregroundEvents = Event<IntPtr>()
     let mutable foregroundHook : IDisposable option = None
     let isDraggingCell = Cell.create(false)
@@ -358,7 +359,7 @@ type Desktop(notify:IDesktopNotification, settings:ISettings, dispatcher:IDispat
     member private this.isDragging = isDraggingCell.value
     member private this.createGroupInfo(enableSuperBar) =
         let group = StartupTrace.measure "group.create" (fun () ->
-            GroupInfo(enableSuperBar, settings, dispatcher,?taskbarPlugin=taskbarPlugin,foregroundEvents=foregroundEvents.Publish))
+            GroupInfo(enableSuperBar, settings, dispatcher,?taskbarPlugin=taskbarPlugin,foregroundEvents=foregroundEvents.Publish,threadEvents=threadEvents))
         groupCell.map(fun g -> g.add(group))
         // The desktop owns the hook. Subscribers only post to their group STA.
         if foregroundHook.IsNone then
