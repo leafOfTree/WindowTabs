@@ -1992,6 +1992,12 @@ let main() =
                     let actual = invoke "inZorder" group [|box group.windows.items|] :?> List2<IntPtr>
                     let expected = group.windows.items.sortBy(fun hwnd -> referenceOS.windowFromHwnd(hwnd).zorder)
                     check (actual.list=expected.list) "Group order differs from native order"
+                    let lowest (panes:IntPtr list) = invoke "lowestPane" group [|box panes|] :?> IntPtr option
+                    check (lowest []=None && lowest [handles.Head]=Some handles.Head &&
+                           lowest actual.list=List.tryLast expected.list)
+                          "Split panes chose the wrong bottom window"
+                    check (lowest [handles.Head;IntPtr.Zero;IntPtr(-1)]=Some IntPtr.Zero)
+                          "Missing panes lost their stable fallback order"
                     let subset = List2([handles.Head])
                     let selected = invoke "inZorder" group [|box subset|] :?> List2<IntPtr>
                     check (selected.list=[handles.Head]) "Ordering ignored its requested subset")

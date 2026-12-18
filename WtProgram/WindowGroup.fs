@@ -1924,10 +1924,21 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             this.updateSplitChrome()
         | _ -> ()
 
+    /// Rank the panes against one snapshot. Each Window.zorder enumerates the entire desktop.
+    member private this.lowestPane(panes:IntPtr list) =
+        match panes with
+        | [] | [_] -> List.tryHead panes
+        | _ ->
+            let order = Win32Helper.GetWindowsInZOrder()
+            let rank (hwnd:IntPtr) =
+                match Array.IndexOf(order,hwnd) with
+                | -1 -> 9999
+                | index -> index
+            Some(List.maxBy rank panes)
+
     /// A tab behind the panes found above any of them, or above the backdrop, goes below the backdrop.
     member private this.tabsBehindBelowPanes(panes:IntPtr list) =
-        let lowest = panes |> List.sortByDescending(fun hwnd -> this.os.windowFromHwnd(hwnd).zorder) |> List.tryHead
-        lowest |> Option.iter(fun lowest ->
+        this.lowestPane panes |> Option.iter(fun lowest ->
             let under = if backdropHandle<>IntPtr.Zero && WinUserApi.IsWindow backdropHandle then backdropHandle else lowest
             for hwnd in this.windows.items.list do
                 if not(List.contains hwnd panes) && not(isMinimized hwnd) && FollowerPlacement.queue.isWindowIdle(placementOwner,hwnd) &&
@@ -2343,7 +2354,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                     backdrop
             let lowestPane =
                 SplitView.windows s |> List.filter(fun hwnd -> this.windows.contains hwnd && not(isMinimized hwnd))
-                |> List.sortByDescending(fun hwnd -> this.os.windowFromHwnd(hwnd).zorder) |> List.tryHead |> Option.defaultValue IntPtr.Zero
+                |> this.lowestPane |> Option.defaultValue IntPtr.Zero
             this.onChrome(fun () -> if not backdrop.IsDisposed then backdrop.update(frame,lowestPane,visible))
             // One window per empty pane, by its place; panes filled or gone lose theirs.
             let empties = SplitGeometry.leafRects gap frame (SplitView.root s) [] |> List.filter(fun (_,pane,_) -> pane=Empty)
