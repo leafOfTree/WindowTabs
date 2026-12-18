@@ -185,7 +185,26 @@
     <!-- Loaded by file name (GetManifestResourceStream "Bemo.ico"), so keep the bare names. -->
     <EmbeddedResource Include="Resources\EmojiAnnotations.zip" LogicalName="EmojiAnnotations.zip" />
     <EmbeddedResource Include="Resources\*.ico" LogicalName="%(Filename)%(Extension)" />
+    <LocaleFile Include="Resources\Locale\*.tsv" />
   </ItemGroup>
+
+  <Target Name="PackLocales"
+          Inputs="@(LocaleFile)"
+          Outputs="$(IntermediateOutputPath)Locale.zip">
+    <MakeDir Directories="$(IntermediateOutputPath)" />
+    <ZipDirectory SourceDirectory="$(MSBuildProjectDirectory)\Resources\Locale"
+                  DestinationFile="$(IntermediateOutputPath)Locale.zip"
+                  Overwrite="true" />
+  </Target>
+
+  <Target Name="IncludeLocaleResource"
+          BeforeTargets="AssignTargetPaths"
+          DependsOnTargets="PackLocales">
+    <ItemGroup>
+      <EmbeddedResource Include="$(IntermediateOutputPath)Locale.zip" LogicalName="Locale.zip" />
+      <FileWrites Include="$(IntermediateOutputPath)Locale.zip" />
+    </ItemGroup>
+  </Target>
 
   <ItemGroup>
     <PackageReference Update="FSharp.Core" Version="10.1.401" />

@@ -1,0 +1,1368 @@
+GroupTemplates.unreadable	WindowTabs bu grup şablonu biçimini okuyamıyor. Kayıtlı şablonlarınız değiştirilmeyecek.
+GroupTemplates.locationUnavailable	Dosya Gezgini’ndeki bu konum okunamadı. Klasörü açıp grubu yeniden kaydedin.
+GroupTemplates.saveAsTemplate	Şablon olarak kaydet
+GroupTemplates.launchNewGroup	Yeni grup aç
+GroupTemplates.captureFailed	Grup kaydedilemedi. Her sekmenin uygulamasına veya klasörüne erişilebildiğini kontrol edin.
+GroupTemplates.saving	Grup kaydediliyor. İşlem bitince tekrar deneyin.
+GroupTemplates.saveFromGroup	Grubu şablon olarak kaydet…
+GroupTemplates.description	Bir grubu daha sonra yeniden açmak için şablon olarak kaydedin.
+GroupTemplates.choose	Kaydedilecek grubu seç
+GroupTemplates.items	Başlatılacak öğeler
+GroupTemplates.addItem	Öğe ekle
+GroupTemplates.removeItem	Kaldır
+GroupTemplates.title	Grup şablonları
+GroupTemplates.save	Geçerli grubu şablon olarak kaydet
+GroupTemplates.openGroup	Şablondan yeni grup aç
+GroupTemplates.manage	Grup şablonlarını yönet
+GroupTemplates.edit	Düzenle
+GroupTemplates.delete	Şablonu sil
+GroupTemplates.target	Uygulama, klasör veya dosya
+GroupTemplates.arguments	Bağımsız değişkenler
+GroupTemplates.addFolder	Klasör ekle…
+GroupTemplates.chooseDirectory	Klasör seç…
+GroupTemplates.directory	Çalışma dizini
+GroupTemplates.help	Gruptaki uygulamalar ve klasörler sekme sırasına göre kaydedilir. Kaydedilmemiş içerikler ve uygulama oturumları şablona dahil edilmez.
+GroupTemplates.invalid	Benzersiz bir ad girin ve en az bir öğe bırakın. Tüm yolların geçerli olduğunu doğrulayın. Çalışma dizini alanını boş bırakabilirsiniz.
+GroupTemplates.groupClosed	Hedef grup kapatıldı.
+GroupTemplates.alreadyOpen	Bir pencere zaten açıktı. Yeni pencere bulunamadı.
+GroupTemplates.leftGroup	Pencere kapatıldı veya yeni gruptan çıkarıldı.
+GroupTemplates.groupUnconfirmed	Pencerenin hâlâ yeni grupta olup olmadığı doğrulanamadı.
+GroupTemplates.attachFailed	Pencere açıldı ancak gruba zamanında katılamadı.
+GroupTemplates.unknownApp	Bilinmeyen uygulama
+GroupTemplates.hostOnly	Bu uygulamanın nasıl başlatılacağı belirlenemedi.
+GroupTemplates.missingTarget	Dosya veya klasör bulunamadı.
+GroupTemplates.editNotSaved	Değişiklikler kaydedilmedi. Kullanılamayan öğeleri denetleyin veya listeden kaldırın.
+GroupTemplates.noneSaved	Başlatılabilecek öğe olmadığı için şablon kaydedilmedi.
+GroupTemplates.packageDirectory	Bu uygulamanın çalıştırma diğer adı yok. Başlatmak için çalışma dizini alanını boş bırakın.
+Common.ok	Tamam
+Common.cancel	İptal
+Common.save	Kaydet
+Common.edit	Düzenle
+Common.refresh	Yenile
+Common.name	Ad
+Common.title	Başlık
+Common.left	Sol
+Common.top	Üst
+Common.bottom	Alt
+Common.center	Orta
+Common.right	Sağ
+Common.never	Hiçbir zaman
+Common.whenMaximized	Pencere ekranı kapladığında
+Common.always	Her zaman
+Common.operationFailed	İşlem başarısız oldu
+Messages.alreadyRunning	WindowTabs zaten çalışıyor.
+Messages.couldNotContinue	WindowTabs devam edemedi
+Messages.settingsSaveFailed	Ayarlar kaydedilemedi
+Messages.settingsError	Ayar hatası
+Updates.prereleases	Ön sürümleri dahil et
+Updates.prereleaseHint	Ön sürümlerle yeni özellikleri erkenden deneyin. Bu sürümler daha az kararlı olabilir.
+Updates.skip	Bu sürümü atla
+Updates.reminders	Bu sürümü hatırlat
+Updates.skipped	Bu sürümün hatırlatmaları kapalı
+Updates.saveOnly	Yalnızca indir
+Updates.save	Dosyayı indir
+Updates.downloaded	İndirme tamamlandı
+Updates.saved	Yeniden indir
+Updates.title	WindowTabs güncellemeleri
+Updates.available	Güncelleme var
+Updates.check	Şimdi denetle
+Updates.checking	Denetleniyor…
+Updates.latest	En güncel sürümü kullanıyorsunuz
+Updates.failed	Güncellemeler denetlenemedi
+Updates.download	İndirme sayfasına git
+Updates.install	İndir ve güncelle
+Updates.installed	WindowTabs {0} sürümüne güncellendi
+Updates.restartHint	WindowTabs güncellemeyi tamamlamak için yeniden başlatılacak
+Updates.connecting	Bağlanıyor…
+Updates.downloading	İndiriliyor
+Updates.verifying	Doğrulanıyor…
+Updates.installFailed	Güncelleme başarısız. Bu sürümü GitHub’dan indirebilirsiniz.
+Updates.openRelease	Sürüm sayfasını aç
+Updates.automatic	Güncellemeleri otomatik denetle
+Updates.description	GitHub’da WindowTabs güncellemelerini her gün denetle
+Tray.exit	WindowTabs'ten çık
+Tray.errorTitle	WindowTabs bir sorunla karşılaştı
+Tray.errorText	WindowTabs çalışmaya devam ediyor. Ayrıntıları çökme günlüğünde görmek için tıklayın.
+MagicCards.fileExplorer	Dosya Gezgini
+MagicCards.window	Pencere
+SwitchScope.group	Grupta
+TabMenu.globalBorder	Varsayılan grup kenarlığı
+TabMenu.useGlobalBorder	Genel ayarları kullan
+TabMenu.borderPreview	Etkin pencere
+TabMenu.borderThickness	Kalınlık
+TabMenu.borderCornerRadius	Köşe yarıçapı
+TabMenu.borderBehavior	Davranış
+TabMenu.borderTabs	Sekme çubuğunu dahil et
+TabMenu.borderActiveOnly	Etkin olmayan kenarlıkları soluklaştırmak yerine gizle
+TabMenu.borderOpacityUnit	Opaklık (%)
+TabMenu.borderInvalid	#RRGGBB girin
+TabMenu.borderHex	Özel HEX rengi
+TabMenu.borderMatch	Pencere köşelerine uydur
+TabMenu.borderCornerHint	Kenarlık köşelerini pencerenin köşelerine otomatik olarak uyarlar. Ekranı kaplayan pencerelerin köşeleri her zaman diktir.
+TabMenu.borderAutoRadius	Otomatik köşeler
+TabMenu.borderOpacity	Grup kenarlığı opaklığı
+TabMenu.showGroupBorder	Bu grubun kenarlığını göster
+TabMenu.groupBorder	Grup kenarlığı
+TabMenu.borderWidth	Grup kenarlığı kalınlığı
+TabMenu.borderColor	Grup kenarlığı rengi
+TabMenu.borderAuto	Grup rengini kullan
+TabMenu.borderOff	Kapalı
+TabMenu.borderEdit	Grup kenarlığı…
+TabMenu.borderPalette	Renk
+TabMenu.borderRadius	Grup kenarlığı köşe yarıçapı
+TabMenu.borderReset	Sıfırla
+TabMenu.borderSquare	Dik köşeler
+TabMenu.borderSample	Önizleme
+TabMenu.borderPinned	Kenarlığı görmek için sabitlemeyi kaldırın
+TabMenu.borderSingle	Kenarlığı görmek için ikinci bir pencere ekleyin
+TabMenu.taskbarIcon	Görev çubuğu simgesi
+TabMenu.iconDocument	Belge
+TabMenu.iconDrive	Sürücü
+TabMenu.iconPrinter	Yazıcı
+TabMenu.iconRecycle	Geri Dönüşüm Kutusu
+TabMenu.setTabIcon	Sekme simgesini ayarla
+TabMenu.setTaskbarIcon	Görev çubuğu simgesini ayarla
+TabMenu.chooseEmoji	Emoji veya metin seç…
+TabMenu.searchEmoji	Emoji ara
+TabMenu.emojiLoading	Emojiler yükleniyor…
+TabMenu.emojiUnavailable	Emojiler yüklenemedi. “Sık kullanılanlar” sekmesini deneyin.
+TabMenu.emojiEmpty	Eşleşen emoji yok
+TabMenu.emojiCategories.0	Sık kullanılanlar
+TabMenu.emojiCategories.1	Yüzler ve duygular
+TabMenu.emojiCategories.2	İnsanlar ve hareketler
+TabMenu.emojiCategories.3	Hayvanlar ve doğa
+TabMenu.emojiCategories.4	Yiyecek ve içecekler
+TabMenu.emojiCategories.5	Seyahat ve yerler
+TabMenu.emojiCategories.6	Etkinlikler ve nesneler
+TabMenu.emojiCategories.7	Simgeler ve bayraklar
+TabMenu.emojiResults	Arama sonuçları
+TabMenu.emojiTones.0	Varsayılan cilt tonu
+TabMenu.emojiTones.1	Açık cilt tonu
+TabMenu.emojiTones.2	Orta açık cilt tonu
+TabMenu.emojiTones.3	Orta cilt tonu
+TabMenu.emojiTones.4	Orta koyu cilt tonu
+TabMenu.emojiTones.5	Koyu cilt tonu
+TabMenu.systemEmojiHint	Windows emojisi seçmek için Win + . tuşlarına basın.
+TabMenu.customIconInput	Emoji yapıştırın veya metin yazın
+TabMenu.noIconChoices	Kullanılabilir simge yok
+TabMenu.iconStar	Yıldız
+TabMenu.iconHeart	Kalp
+TabMenu.iconHome	Ev
+TabMenu.iconFolder	Klasör
+TabMenu.iconNote	Notlar
+TabMenu.iconBook	Okuma
+TabMenu.iconWork	İş
+TabMenu.iconTools	Araçlar
+TabMenu.iconMusic	Müzik
+TabMenu.iconGame	Oyunlar
+TabMenu.iconGlobe	Web
+TabMenu.iconCoffee	Mola
+TabMenu.currentIcon	Geçerli simge
+TabMenu.tabIcon	Sekme simgesi
+TabMenu.systemTabIcons	Windows simgeleri
+TabMenu.appTabIcons	Açık uygulamalar
+TabMenu.recentTabIcons	Son kullanılan özel simgeler
+TabMenu.iconApplication	Uygulama
+TabMenu.iconInformation	Bilgi
+TabMenu.iconWarning	Uyarı
+TabMenu.iconError	Hata
+TabMenu.iconQuestion	Soru
+TabMenu.iconShield	Kalkan
+TabMenu.closeSelected	Seçili sekmeleri kapat
+TabMenu.windowBehavior	Pencere davranışı
+TabMenu.groupTopmost	Grubu her zaman üstte tut
+TabMenu.keepWindowSizes	Her pencerenin boyutunu ve konumunu koru
+TabMenu.transparentMode	Etkin olmayan pencereleri ekran dışında tut
+TabMenu.transparentModeNote	Saydam pencereler için kullanışlıdır.
+TabMenu.dragToPlace	Farenin sağ düğmesini basılı tutarak sekmeyi pencere kenarı boyunca sürükleyin
+TabMenu.dragToChangePosition	Farenin sağ düğmesini basılı tutarak sekmeyi pencerenin başka bir kenarına sürükleyin
+TabMenu.draggedPlace	Özel konum
+TabMenu.split	Bölünmüş görünüm
+TabMenu.splitPickRight	Sağa pencere ekle…
+TabMenu.splitPickBelow	Alta pencere ekle…
+TabMenu.splitPickLeft	Sola pencere ekle…
+TabMenu.splitPickAbove	Üste pencere ekle…
+TabMenu.splitEmpty	Sekmeyi veya pencereyi buraya bırakın
+TabMenu.splitChoose	Pencere seç…
+TabMenu.splitOr	veya
+TabMenu.click	Tıklama
+TabMenu.pickAdd	Ekle
+TabMenu.pickToggle	Seçimi değiştir
+TabMenu.pickMultiple	Çoklu seçim
+TabMenu.pickRange	Aralık seç
+TabMenu.closeWindows	Pencereleri kapat…
+TabMenu.addSelectedCount	Seçili pencereleri ekle ({0})
+TabMenu.createGroupCount	Yeni grup ({0})
+TabMenu.addToWindowGroup	{0} penceresinin grubuna ekle
+TabMenu.closeSelectedCount	Seçili pencereleri kapat ({0})
+TabMenu.selectionHidden	Geçerli sonuçlarda görünmeyen seçili pencere sayısı: {0}
+TabMenu.pinnedProtected	Sabitlenmiş ve korumalı
+TabMenu.confirmSelection	Onayla
+TabMenu.addExisting	Açık bir pencere ekle
+TabMenu.splitSearch	Bu bölmeye eklenecek pencereyi başlığa veya uygulama adına göre ara
+TabMenu.splitShow	Bölünmüş görünümü göster
+TabMenu.splitNoWindows	Başka pencere yok
+TabMenu.splitMerge	Bölünmüş görünümden çık
+TabMenu.splitMakeStacked	Bölmeleri alt alta yerleştir
+TabMenu.splitMakeSideBySide	Bölmeleri yan yana yerleştir
+TabMenu.splitSwap	Bölmelerin yerini değiştir
+TabMenu.splitEqual	Bölmeleri eşit boyutlandır
+TabMenu.splitRatio	Bölme ayırıcısı
+TabMenu.splitFailed	Pencereler bölünmüş düzene sığmadı. Bölünmüş görünüm kapatıldı.
+TabMenu.top	Üst
+TabMenu.bottom	Alt
+TabMenu.showIconsOnly	Yalnızca simgeleri göster
+TabMenu.newTab	Yeni sekme
+TabMenu.renameTab	Yeniden adlandır
+TabMenu.restoreTabName	Adı sıfırla
+TabMenu.pinTab	Sabitle
+TabMenu.unpinTab	Sabitlemeyi kaldır
+TabMenu.sortTabs	Uygulamaya ve başlığa göre sırala
+TabMenu.combineTaskbarIcons	Görev çubuğu simgelerini birleştir
+TabMenu.combineBlockedPermissions	Simgeler birleştirilmedi. WindowTabs ve gruptaki tüm uygulamaların aynı yetkilerle çalıştığını kontrol edin.
+TabMenu.combineBlockedDesktop	Birleştirilmedi: Windows bu pencerelerin hangi sanal masaüstünde olduğunu bildirmedi
+TabMenu.combineBlockedPlacement	Birleştirilmedi: Windows, görev çubuğu düğmesinin bu sanal masaüstüne taşınmasına izin vermedi
+TabMenu.chooseTabIconFile	Dosyadan seç…
+TabMenu.changeTabIcon	Sekme simgesini değiştir…
+TabMenu.restoreTabIcon	Sekme simgesini geri yükle
+TabMenu.invalidTabIcon	Bu dosya simge veya görüntü olarak okunamadı.
+TabMenu.changeTaskbarIcon	Görev çubuğu simgesini değiştir…
+TabMenu.restoreTaskbarIcon	Görev çubuğu simgesini geri yükle
+TabMenu.taskbarIconFiles	Simge dosyaları (*.ico, *.png, *.jpg, *.jpeg, *.bmp, *.gif, *.exe, *.dll)|*.ico;*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.exe;*.dll|Tüm dosyalar (*.*)|*.*
+TabMenu.numberShortcut	Sekmeleri numarayla değiştir
+TabMenu.tabShortcuts	Sekmeler için klavye kısayollarını kullan
+TabMenu.enableTabs	Sekmeleri kullan
+TabMenu.autoGroupWindows	Pencereleri otomatik grupla
+TabMenu.close	Kapat
+TabMenu.closeOthers	Diğer sekmeleri kapat
+TabMenu.closeToRight	Sağdaki sekmeleri kapat
+TabMenu.closeBelow	Alttaki sekmeleri kapat
+TabMenu.closeAll	Tüm sekmeleri kapat
+TabMenu.settings	Ayarlar…
+DropMenu.copy	Kopyala
+DropMenu.move	Taşı
+DropMenu.moveTo	%1 konumuna taşı
+DropMenu.copyTo	%1 konumuna kopyala
+TitleBarDrop.holdShift	Shift tuşunu basılı tut
+TitleBarDrop.holdCtrl	Ctrl tuşunu basılı tut
+TitleBarDrop.off	Kapalı
+SettingsWindow.title	WindowTabs Ayarları
+SettingsWindow.search	Ara
+SettingsWindow.searchSettings	Ayarlarda ara
+SettingsWindow.searchSuggestions	Arama önerileri
+SettingsWindow.sidebar	Kenar çubuğu
+SettingsWindow.searchResults	Arama sonuçları
+SettingsWindow.noMatches	Eşleşen ayar bulunamadı.
+SettingsWindow.followWindows	Windows dilini kullan
+SettingsWindow.howToUse	Nasıl kullanılır
+SettingsWindow.pageScroll	Sayfa kaydırma çubuğu
+Pages.general	Genel
+Pages.appearance	Görünüm
+Pages.shortcuts	Klavye kısayolları
+Pages.appRules	Uygulama kuralları
+Pages.workspaces	Çalışma alanları
+Pages.diagnostics	Destek
+Pages.mouseGestures	Hareketler
+Settings.colorWords	sekme renk
+Settings.tabTextWords	sekme metin başlık yazı tipi renk kapat düğmesi
+Settings.sizeWords	boyut
+Settings.hotkeyWords	kısayol klavye kısayolu
+Settings.theme.caption	Tema
+Settings.theme.description	“Sistem” seçeneği, Windows’ta uygulamalar için seçtiğiniz açık veya koyu modu kullanır.
+Settings.theme.keywords	koyu mod karanlık mod
+Settings.language.caption	Dil
+Settings.language.description	“Windows dilini kullan” seçeneğiyle arayüz Windows’un görüntüleme dilinde açılır. Bu dil desteklenmiyorsa İngilizce kullanılır.
+Settings.language.keywords	dil yerel ayar görüntüleme dili
+Settings.launchAtSignIn.caption	Windows ile başlat
+Settings.launchAtSignIn.description	Oturum açtıktan sonra sistem tepsisinde çalışır.
+Settings.launchAtSignIn.keywords	başlangıç otomatik başlatma
+Settings.restoreSession.caption	Oturum açıldıktan sonra son oturumu geri yükle
+Settings.restoreSession.description	Pencereleri önceki gruplarına, konumlarına ve bölünmüş görünümlerine geri yerleştirir.
+Settings.restoreSession.keywords	oturum yeniden başlatma
+Settings.enableTabsByDefault.caption	Yeni uygulamalarda sekmeleri kullan
+Settings.enableTabsByDefault.description	Yalnızca bu değişiklikten sonra ilk kez algılanan uygulamalar için geçerlidir. Mevcut uygulamalar sekme ayarlarını korur.
+Settings.dimInactiveGroups.caption	Etkin olmayan gruplardaki sekmeleri soluklaştır
+Settings.dimInactiveGroups.description	Etkin grubu daha kolay fark etmenizi sağlar.
+Settings.dimInactiveGroups.keywords	soluklaştır karart soldur fade
+Settings.mouseGestures.caption	Hareketleri kullan
+Settings.mouseGestures.description	Bir eylemi çalıştırmak için farenin sağ düğmesini basılı tutarak bir hareket çizin veya atadığınız tuşa basın.
+Settings.mouseGestures.keywords	fare hareketleri çizgi sürükle sağ tık
+Settings.gestureHint.caption	Hareketi çizerken ipucu göster
+Settings.gestureHint.description	İşaretçinin yanında, hareketin hangi eylemi gerçekleştireceğini gösterir.
+Settings.gestureHint.keywords	araç ipucu fare hareketi geri bildirim tooltip
+Settings.gestureTrail.caption	Çizerken fare izini göster
+Settings.gestureTrail.description	Farenin sağ düğmesini basılı tuttuğunuz sürece işaretçinin izini ekranda gösterir.
+Settings.gestureTrail.keywords	fare hareketi çizgi iz yol
+Settings.screenEdge.caption	Ekran kenarı
+Settings.screenEdge.description	Bir eylemi çalıştırmak için ekranın dış kenarında fare tekerleğini döndürün veya orta düğmeye tıklayın.
+Settings.screenEdge.keywords	fare hareketi kenar tekerlek orta tık ses düzeyi
+Settings.hotCorners.caption	Ekran köşeleri
+Settings.hotCorners.description	Bir eylemi çalıştırmak için işaretçiyi ekranın dış köşelerinden birinde bekletin.
+Settings.hotCorners.keywords	fare hareketi etkin köşe tetikleme
+Settings.freehandSimilarity.caption	Serbest hareketler için en düşük benzerlik (%)
+Settings.freehandSimilarity.description	Eylemin çalışması için en çok benzeyen hareketin en az bu benzerlik oranına ulaşması gerekir.
+Settings.freehandSimilarity.keywords	fare hareketi şekil eşleşme eşik hassasiyet
+Settings.hotCornerDelay.caption	Köşe tetikleme gecikmesi (ms)
+Settings.hotCornerDelay.description	Eylemin çalışması için işaretçinin köşede ne kadar beklemesi gerektiğini belirler.
+Settings.hotCornerDelay.keywords	etkin köşe gecikme bekleme süre ms
+Settings.pauseInFullScreen.caption	Tam ekran bir uygulama çalışırken duraklat
+Settings.pauseInFullScreen.description	Kısayolları ve hareketleri tam ekran uygulaması işler. WindowTabs, bildirimleri uygulamayı kapattığınızda veya tam ekran modundan çıktığınızda gösterir.
+Settings.pauseInFullScreen.keywords	tam ekran rahatsız etme fullscreen
+Settings.keepStrip	İnce şerit
+Settings.hideFully	Tamamen gizle
+Settings.followAutoHide	Varsayılan
+Settings.autoHideStyle.caption	Gizleme biçimi
+Settings.autoHideStyle.description	Sekmeleri görmek için imleci şeride, gizliyse grup başlık çubuğuna getirin.
+Settings.autoHideStyle.keywords	sekmeler otomatik gizle üzerine gel işaretçi
+Settings.hideSingleTab.caption	Tek pencerede gizleme biçimi
+Settings.hideSingleTab.description	Varsayılan olarak otomatik gizleme ayarlarınız kullanılır.
+Settings.hideSingleTab.keywords	tek sekme otomatik gizle
+Settings.autoHide.caption	Sekmeleri otomatik gizle
+Settings.autoHide.description	Sekme çubuğunun ne zaman gizleneceğini seçin.
+Settings.autoHide.keywords	daralt gizle
+Settings.titleBarDrop.caption	Pencereleri gruplamak için başlık çubuklarını sürükle
+Settings.titleBarDrop.description	Bir pencereyi başlık çubuğundan tutup sekmesi başka bir pencerenin sekmesine yaklaşana kadar sürükleyin, ardından bırakın.
+Settings.titleBarDrop.keywords	sürükle bırak pencere birleştir
+Settings.groupBorderStyle.description	Varsayılan kenarlık stilini düzenleyin ve sekme çubuğunun dahil edilip edilmeyeceğini seçin.
+Settings.groupBorderStyle.keywords	çerçeve sınır HEX yuvarlama opaklık kalınlık renk yarıçap sekme çubuğu etkin davranış
+Settings.borderIncludesTabs.caption	Sekmeleri grup kenarlığına dahil et
+Settings.borderIncludesTabs.description	Pencere dışında görünen sekme çubuğunu da çevreleyin.
+Settings.borderIncludesTabs.keywords	çevrele çerçeve sekme
+Settings.activeGroupBorderOnly.caption	Yalnızca etkin grubun kenarlığını göster
+Settings.activeGroupBorderOnly.description	Etkin olmayan grupların kenarlıklarını soluklaştırmak yerine gizleyin.
+Settings.activeGroupBorderOnly.keywords	odak etkin olmayan çerçeve
+Settings.showGroupBorders.caption	Grup kenarlıklarını göster
+Settings.showGroupBorders.description	İki veya daha fazla pencere içeren grupları çevreleyin.
+Settings.showGroupBorders.keywords	çerçeve sınır kalınlık yuvarlama
+Settings.iconsOnly.description	Sekmeler başlık olmadan yalnızca simgelerini gösterir.
+Settings.iconsOnly.keywords	kompakt başlıklar
+Settings.showTabsOnSwitch.caption	Geçişten sonra sekmeleri kısa süre göster
+Settings.showTabsOnSwitch.description	Hangi sekmenin etkin olduğunu görebilmeniz için sekme çubuğu yaklaşık bir saniye görünür.
+Settings.showTabsOnSwitch.keywords	kısa göster göz at peek
+Settings.tabPosition.caption	Sekme konumu
+Settings.tabPosition.keywords	taşı dikey yatay kenar çubuğu üst alt sol sağ
+Settings.tabColumnWidthHint	Soldaki veya sağdaki sekmeler için. Bir grubun genişliğini ayarlamak için sütun kenarını sürükleyin; yalnızca simgeler kalana kadar daraltabilirsiniz.
+Settings.tabColumnWidth.caption	Dikey sekme genişliği
+Settings.tabColumnWidth.keywords	dikey kenar çubuğu genişlik boyut
+Settings.tabAlignment.caption	Sekme hizalaması
+Settings.tabAlignment.description	Bir sekmede farenin sağ düğmesini basılı tutarak sekme çubuğunu pencere kenarı boyunca da sürükleyebilirsiniz.
+Settings.tabAlignment.keywords	taşı hizalama konum
+Settings.combineTaskbarIcons.caption	Görev çubuğu simgelerini gruba göre birleştir
+Settings.combineTaskbarIcons.keywords	birleştir grupla
+Settings.replaceAltTab.caption	Alt+Tab için WindowTabs kullan
+Settings.replaceAltTab.description	Windows’un yerleşik pencere değiştiricisinin yerini alır.
+Settings.replaceAltTab.keywords	görev değiştirici pencere değiştirici
+Settings.switcherStyle.caption	Pencere değiştiricinin görünümü
+Settings.switcherStyle.description	Yatay simgeler, Dikey liste veya Sihirli kartlar.
+Settings.switcherStyle.keywords	düzen görünüm
+Settings.switcherShortcuts.caption	Pencere değiştirici kısayollarını kullan
+Settings.switcherShortcuts.description	Aramak için Q, pencere seçim tuşlarını göstermek için F, başlangıç penceresinin grubu için G veya seçili pencerenin grubu için T tuşuna basın. Geri dönmek için G veya T tuşuna tekrar basın.
+Settings.switcherShortcuts.keywords	Alt+Tab
+Settings.groupWindowsInSwitcher.caption	Alt+Tab içinde pencereleri grupla
+Settings.groupWindowsInSwitcher.description	Her grup, görev çubuğu düğmesindeki simgeyle tek bir öğe olarak görünür.
+Settings.groupWindowsInSwitcher.keywords	pencere değiştirici
+Settings.nextTab.caption	Sonraki sekmeye geç
+Settings.nextTab.description	Bu gruptaki sonraki sekmenin penceresini gösterir.
+Settings.previousTab.caption	Önceki sekmeye geç
+Settings.previousTab.description	Bu gruptaki önceki sekmenin penceresini gösterir.
+Settings.lastUsedTab.caption	Son kullanılan sekmeye geç
+Settings.lastUsedTab.description	Önceki etkin sekmeye geçer. Yeniden bastığınızda bu sekmeye dönersiniz.
+Settings.lastUsedTab.keywords	kısayol son geri geçiş değiştir
+Settings.searchTabs.caption	Pencereler arasında geçiş yap
+Settings.searchTabs.description	Başlığa veya uygulama adına göre bir pencereye geçer.
+Settings.searchTabs.keywords	bul ara
+Settings.switchGroups.caption	Gruplar arasında geçiş yap
+Settings.switchGroups.description	Ad, başlık veya uygulamaya göre bir pencere grubuna geçer.
+Settings.switchGroups.keywords	bul grup sekmeler
+Settings.listNext.caption	Listede aşağı git
+Settings.listNext.description	Seçimi ↓ tuşu gibi aşağı taşır. Yalnızca komut paletinde ve pencere aramasında çalışır.
+Settings.listNext.keywords	sonraki aşağı seç taşı palet ara
+Settings.listPrevious.caption	Listede yukarı git
+Settings.listPrevious.description	Seçimi ↑ tuşu gibi yukarı taşır. Yalnızca komut paletinde ve pencere aramasında çalışır.
+Settings.listPrevious.keywords	önceki yukarı seç taşı palet ara
+Settings.commandPalette.caption	Komut paleti
+Settings.commandPalette.description	Komutları ve ayarları ada göre arayın. Çalıştırmak istediğiniz komutu veya değerini değiştirmek istediğiniz ayarı seçin.
+Settings.commandPalette.keywords	eylemler ara her yerde
+Settings.newTab.caption	Yeni sekme
+Settings.newTab.description	Etkin sekmedeki uygulamanın yeni bir penceresini açar.
+Settings.newTab.keywords	yeni pencere başlat
+Settings.closeTab.caption	Sekmeyi kapat
+Settings.closeTab.description	Etkin sekmenin penceresini kapatır.
+Settings.closeTab.keywords	pencereyi kapat
+Settings.workspaceWords	çalışma alanı düzen
+Settings.saveWorkspace.caption	Çalışma alanını kaydet
+Settings.saveWorkspace.description	Geçerli pencereleri, gruplarını ve konumlarını yeni bir çalışma alanı olarak kaydeder.
+Settings.restoreWorkspace.caption	Çalışma alanını geri yükle
+Settings.restoreWorkspace.description	En son kaydedilen veya geri yüklenen çalışma alanını geri yükler.
+Settings.splitWords	bölünmüş görünüm bölme
+Settings.editGroups.caption	Grupları düzenle…
+Settings.editGroups.description	Sekmeleri gruplar arasında taşıyın veya grupları birleştirin. Değişiklikleri uygulamak için kaydedin.
+Settings.editGroups.keywords	grup düzenleyici düzen yeniden sırala düzenle
+Settings.splitPickRight.caption	Sağa pencere ekle…
+Settings.splitPickRight.description	Açık bir pencere seçip geçerli pencerenin sağına yerleştirin.
+Settings.splitPickBelow.caption	Alta pencere ekle…
+Settings.splitPickBelow.description	Açık bir pencere seçip geçerli pencerenin altına yerleştirin.
+Settings.splitPickLeft.caption	Sola pencere ekle…
+Settings.splitPickLeft.description	Açık bir pencere seçip geçerli pencerenin soluna yerleştirin.
+Settings.splitPickAbove.caption	Üste pencere ekle…
+Settings.splitPickAbove.description	Açık bir pencere seçip geçerli pencerenin üstüne yerleştirin.
+Settings.splitFocusLeft.caption	Soldaki bölmeye geç
+Settings.splitFocusLeft.description	Odağı geçerli bölmenin solundaki bölmeye taşır.
+Settings.splitFocusRight.caption	Sağdaki bölmeye geç
+Settings.splitFocusRight.description	Odağı geçerli bölmenin sağındaki bölmeye taşır.
+Settings.splitFocusUp.caption	Üstteki bölmeye geç
+Settings.splitFocusUp.description	Odağı geçerli bölmenin üstündeki bölmeye taşır.
+Settings.splitFocusDown.caption	Alttaki bölmeye geç
+Settings.splitFocusDown.description	Odağı geçerli bölmenin altındaki bölmeye taşır.
+Settings.switchTabsByNumber.description	Değiştirici tuşu basılı tutup 1–9 arasındaki bir rakama basın.
+Settings.switchTabsByNumber.keywords	rakam sayı
+Settings.numberShortcut.caption	1–9 için değiştirici tuş
+Settings.numberShortcut.keywords	sayı rakam numara
+Settings.enableNumberLeader.caption	Ön ek tuşuyla sekme değiştir
+Settings.enableNumberLeader.description	Ön ek tuşuna, ardından istediğiniz sekmede gösterilen tuşlara sırayla basın. İptal etmek için Esc tuşuna basın.
+Settings.leaderKeys.caption	Seçim tuşları
+Settings.leaderKeys.description	Tuşları sekme sırasına göre, her birini yalnızca bir kez girin. A–Z, 0–9 veya virgül ve noktalı virgül gibi noktalama işaretlerini kullanabilirsiniz.
+Settings.leaderKeys.keywords	ön ek tuşu leader harfler temel sıra
+Settings.leaderKeyPresets.0	123456789
+Settings.leaderKeyPresets.1	QWERTYUIOP
+Settings.leaderKeyPresets.2	ASDFGHJKL;
+Settings.invalidLeaderKeys	En az bir tuş girin. A–Z, 0–9 veya Shift gerektirmeyen noktalama işaretlerini kullanın. Aynı tuşu tekrarlamayın.
+Settings.numberLeader.caption	Ön ek tuşu
+Settings.tabColors	Sekme rengi
+Settings.customTabColor	Özel…
+Settings.clearTabColor	Rengi kaldır
+Settings.rememberTabColor	Bu uygulama için sekme rengini hatırla
+Settings.rememberGroupColor	Bu grup için sekme rengini hatırla
+Settings.tabColorNames.0	Gri
+Settings.tabColorNames.1	Mavi
+Settings.tabColorNames.2	Kırmızı
+Settings.tabColorNames.3	Hardal sarısı
+Settings.tabColorNames.4	Yeşil
+Settings.tabColorNames.5	Pembe
+Settings.tabColorNames.6	Mor
+Settings.tabColorNames.7	Petrol mavisi
+Settings.tabColorNames.8	Turuncu
+Settings.tabColorNames.9	Menekşe moru
+Settings.tabColorNames.10	Zeytin yeşili
+Settings.tabColorNames.11	Gül pembesi
+Settings.tabColorNames.12	Yosun yeşili
+Settings.tabColorNames.13	Lacivert
+Settings.tabColorNames.14	Maviye çalan yeşil
+Settings.tabColorNames.15	Pas rengi
+Settings.tabColorNames.16	Siyah
+Settings.tabColorNames.17	Beyaz
+Settings.tabColorSample	Aa
+Settings.tabColorMode.caption	Sekme renklerini atama
+Settings.tabColorMode.description	Pencereye veya uygulamaya göre renkleri otomatik olarak atar.
+Settings.tabColorMode.keywords	renklendir gökkuşağı renk
+Settings.colorsOff	Kapalı
+Settings.byWindow	Pencereye göre
+Settings.byApp	Uygulamaya göre
+Settings.tabColorMenuHint	Sekmenin menüsünden o sekmeye bir renk seçebilirsiniz. Bu renk önceliklidir ve otomatik renklendirme kapalıyken de görünür.
+Settings.tabColorStyle.caption	Renkleri şöyle göster
+Settings.tabColorStyle.keywords	şerit dolgu
+Settings.tabColorPreset.caption	Sekme renk önayarı
+Settings.tabColorPreset.keywords	sekme renkler renk tema palet şema
+Settings.stripe	Şerit
+Settings.fill	Dolgu
+Settings.numberShortcutMenuHint	Sekme menüsünden her uygulama için sayı tuşlarıyla kullanılan kısayolları açıp kapatabilirsiniz.
+Settings.tabShortcutsHint	Sekme kısayolları yalnızca sekmeli pencerelerde çalışır; bunları sekme menüsünden tek bir uygulama için kapatabilirsiniz.
+Settings.numberShortcutOff	Kapalı
+Settings.numberShortcutCtrl	Ctrl
+Settings.numberShortcutAlt	Alt
+Settings.activateOnHover.caption	Üzerine gelindiğinde sekmeye geç
+Settings.activateOnHover.description	Tıklamak yerine işaretçiyi bir sekmenin üzerinde bekletin.
+Settings.activateOnHover.keywords	fare işaretçisi üzerine gel
+Settings.tabHoverPreview.caption	Sekmenin üzerine gelindiğinde pencere önizlemesini göster
+Settings.tabHoverPreview.description	Arka plandaki bir sekmenin penceresini ve tam başlığını görmek için işaretçiyi üzerinde bekletin.
+Settings.tabHoverPreview.keywords	küçük resim ekran görüntüsü önizleme üzerine gel
+Settings.shiftScroll.caption	Shift ve fare tekerleğiyle sekme değiştir
+Settings.shiftScroll.description	Gruplanmış bir pencerenin herhangi bir yerinde çalışır. Sekme çubuğunun üzerinde Shift gerekmez.
+Settings.shiftScroll.keywords	tekerlek kaydırma
+Settings.ctrlScroll.caption	Ctrl ve fare tekerleğiyle sekmeleri taşı
+Settings.ctrlScroll.description	Etkin sekmenin yerini değiştirmek için Ctrl tuşunu basılı tutup sekme çubuğu üzerinde fare tekerleğini çevirin.
+Settings.ctrlScroll.keywords	tekerlek kaydırma sıralama
+Settings.middleClickClose.caption	Orta fare düğmesiyle sekmeyi kapat
+Settings.middleClickClose.description	Penceresini kapatmak için sekmenin üzerinde fare tekerleğine basın.
+Settings.middleClickClose.keywords	tekerlek tıklama
+Settings.tabTextColor.caption	Metin
+Settings.tabOpacity.caption	Sekme opaklığı (%)
+Settings.tabOpacity.description	%100'ün altında sekmeler yarı saydamdır; işaretçi üzerlerine geldiğinde opaklaşırlar.
+Settings.tabOpacity.keywords	saydamlık şeffaflık şeffaf yarı saydam alfa
+Settings.activeTabIndicator.caption	Etkin sekme göstergesi
+Settings.activeTabIndicator.description	Etkin sekmenin nasıl vurgulanacağını seçin.
+Settings.activeTabIndicator.keywords	seçili sekme vurgulama
+Settings.indicatorStyles.0	Uzun çubuk
+Settings.indicatorStyles.1	Kısa çubuk
+Settings.indicatorStyles.2	Yan çubuk
+Settings.indicatorStyles.3	Çerçeve
+Settings.indicatorStyles.4	Kapalı
+Settings.tabTextBold.caption	Sekme metnini kalın göster
+Settings.tabTextBold.description	Hangi sekme başlıklarının kalın yazılacağını belirler.
+Settings.tabAddButton.caption	Yeni sekme düğmesini göster
+Settings.tabAddButton.keywords	artı ekle mevcut pencere üzerine gel göster gizle
+Settings.addButtonHover	Üzerine gelindiğinde
+Settings.tabCloseButton.caption	Kapatma düğmelerini göster
+Settings.tabCloseButton.description	Pencereyi kapatan × düğmesinin hangi sekmelerde gösterileceğini belirler.
+Settings.tabCloseButton.keywords	kapatma düğmesi x gizle
+Settings.closeOnActiveAndHover	Etkin sekmede ve üzerine gelindiğinde
+Settings.closeOnActive	Yalnızca etkin sekme
+Settings.boldAllTabs	Tüm sekmeler
+Settings.tabNormalBgColor.caption	Etkin olmayan sekme
+Settings.tabActiveBgColor.caption	Etkin sekme
+Settings.tabHighlightBgColor.caption	İşaretçinin altındaki sekme
+Settings.tabFlashBgColor.caption	Dikkat isteyen sekme
+Settings.tabFlashBgColor.description	Pencere dikkat gerektirdiğinde, örneğin görev çubuğundaki düğmesi yanıp söndüğünde, sekme bu renkte görünür.
+Settings.tabFlashBgColor.keywords	sekme yanıp sönme dikkat uyarı tehlike bildirim renk
+Settings.tabStyle.caption	Sekme stili
+Settings.tabStyle.description	Üstteki veya alttaki sekmelerin şeklini seçin. Soldaki ve sağdaki sekmeler her zaman “Yüzen” stilini kullanır.
+Settings.tabStyle.keywords	şekil klasör yüzen kapsül
+Settings.tabHeightHint	Sağdaki veya soldaki sekmelerin yüksekliği en az 32 pikseldir.
+Settings.tabHeight.caption	Sekme yüksekliği
+Settings.tabMaxWidth.caption	En büyük sekme genişliği
+Settings.tabOverlap.caption	Sekme aralığı
+Settings.tabOverlap.keywords	boşluk aralık
+Settings.tabIndent.caption	Yan kenar boşluğu
+Settings.tabIndent.description	Pencere kenarlarına olan uzaklık.
+Settings.tabIndent.keywords	girinti dolgu boşluk
+Settings.appRules.description	Hangi uygulamalarda sekme kullanılacağını ve hangilerinin pencerelerinin otomatik gruplanacağını seçin.
+Settings.appRules.keywords	işlem program uygulama
+Settings.workspaces.description	Pencere düzenlerini kaydedin ve geri yükleyin.
+Settings.workspaces.keywords	oturum
+Settings.diagnostics.description	Sorun giderme raporu ve yardım alma yolları.
+Settings.diagnostics.keywords	hakkında sürüm günlük log
+Settings.recordResources.caption	Kaynak kullanımını kaydet
+Settings.recordResources.description	Arka planda her 5 saniyede bir kaynak kullanımını ölçer. Son 24 saatin verileri yalnızca bellekte tutulur.
+Settings.recordResources.keywords	cpu bellek geçmiş kullanım izleyici sızıntı
+Settings.settingsLocation.caption	Konum
+Settings.settingsLocation.keywords	klasör yol taşınabilir portable
+Settings.settingsBackup.caption	Yedekleme ve geri yükleme
+Settings.settingsBackup.description	Tüm ayarları bir dosyaya aktarın. Bir dosyayı içe aktardığınızda geçerli ayarlar dosyadakilerle değiştirilir ve WindowTabs yeniden başlatılır.
+Settings.settingsBackup.keywords	dışa aktar içe aktar
+Settings.settingsReset.caption	Varsayılanlara sıfırla
+Settings.settingsReset.description	Sıfırlamanın ardından WindowTabs yeniden başlatılır. Uygulama kuralları, çalışma alanları ve grup şablonları varsayılan olarak korunur.
+Settings.settingsReset.keywords	fabrika varsayılan sıfırla
+Notices.lastSession	Son oturum
+Notices.restoring	Geri yükleniyor…
+Notices.deleted	Silindi
+Notices.groupNotOpen	Grup açık değil
+Notices.unknownApp	Bu pencerenin uygulama bilgileri kaydedilmedi
+Notices.storeApp	Bu Microsoft Store uygulaması otomatik başlatılamıyor. Uygulamayı açıp geri yüklemeyi yeniden deneyin.
+Notices.noWindowLeft	Uygulama açık ancak eşleşen penceresi yok
+Notices.noWindowAfterStart	Uygulama başlatıldı ancak süre dolmadan bir pencere açılmadı
+Notices.appGone	Uygulamanın dosyası artık mevcut değil
+Notices.notRunning	Uygulama çalışmıyor
+General.sessionOff	Kapalı
+General.sessionWindows	Yalnızca açık pencereler
+General.sessionApps	Kapalı uygulamaları da başlat
+General.settingsImportFiles	Ayar dosyası (*.json;*.txt)|*.json;*.txt|Tüm dosyalar (*.*)|*.*
+General.settingsFile	Ayar dosyası
+General.openFolder	Klasörü aç
+General.export	Dışa aktar…
+General.import	İçe aktar…
+General.settingsFileHelp	WindowTabs.exe ile aynı klasörde bir ayar dosyası varsa WindowTabs bu dosyayı kullanır (taşınabilir mod). Yoksa %APPDATA%\\WindowTabs klasörünü kullanır. Seçilen klasörde önce WindowTabsSettings.json dosyasını arar. Bulamazsa eski WindowTabsSettings.txt dosyasını okur.
+General.exported	Ayarlar dışa aktarıldı.
+General.reset	Sıfırla…
+General.resetConfirm	Sıfırla
+General.resetTitle	Ayarları sıfırla
+General.resetMessage	Ayarlar sıfırlanıp WindowTabs yeniden başlatılsın mı? Önce, daha sonra içe aktarabileceğiniz bir yedek oluşturulacak.\n\n“Uygulama kuralları” temizlenirse hareketler ve özel komutlar da silinir. “Çalışma alanları” temizlenirse grup şablonları ve son kaydedilen oturum da silinir.
+General.resetAlsoClear	Şunları da temizle:
+General.importTitle	Ayarları içe aktar
+General.notSettingsFile	Bu dosya WindowTabs ayarlarını içermiyor.
+General.tabMenuHint	Bunu sekme menüsünden tek bir grup için değiştirin.
+General.startup	Başlangıç
+General.tabBehavior	Sekme davranışı
+General.taskbar	Görev çubuğu
+General.windowSwitcher	Pencere değiştirici
+Appearance.system	Sistem
+Appearance.light	Açık
+Appearance.dark	Koyu
+Appearance.explorerPreview	Dosya Gezgini tema önizlemesi
+Appearance.tabColors	Sekme renkleri
+Appearance.show	Göster
+Appearance.colorPreset	Renk önayarı
+Appearance.custom	Özel
+Appearance.switcherMagic	Sihirli kartlar
+Appearance.switcherHorizontal	Yatay
+Appearance.switcherVertical	Dikey
+Appearance.tabStyles.0	Birleşik
+Appearance.tabStyles.1	Klasör
+Appearance.tabStyles.2	Yüzen
+Appearance.textBefore	Önce
+Appearance.textAfter	Sonra
+Appearance.colorsByCoding	“Pencereye göre” veya “Uygulamaya göre” seçeneğiyle birlikte “Dolgu” stilini kullandığınızda sekme renkleri otomatik olarak ayarlanır.
+Appearance.textAdjusted	Metin rengi, okunabilir kalması için bazı sekmelerde ayarlanır.
+Appearance.resetColors	Renkleri sıfırla
+Appearance.swapActiveInactive	Etkin ve etkin olmayan sekmelerin renklerini birbiriyle değiştir
+Appearance.tabLayout	Sekme düzeni
+Appearance.resetTabLayout	Sekme düzenini sıfırla
+Appearance.presets.0	Varsayılan
+Appearance.presets.1	Arduvaz grisi
+Appearance.presets.2	Kum rengi
+Appearance.presets.3	Kehribar
+Appearance.presets.4	Windows vurgu rengi
+Appearance.pickerHelp	Renk seçici: ok tuşları doygunluğu ve parlaklığı ayarlar; Shift + ok tuşları renk tonunu ayarlar
+Appearance.chooseColor	Renk seç
+Appearance.decrease	Azalt
+Appearance.increase	Artır
+Shortcuts.keyboard	Klavye
+Shortcuts.startHere	Buradan başlayın
+Shortcuts.startHereNote	Bir pencere veya grup bulmak, komut çalıştırmak ya da bir ayarı değiştirmek için birkaç harf yazın.
+Shortcuts.mouse	Fare
+Shortcuts.keyboardNote	Bir kısayola tıklayıp yeni tuş birleşimine basın. İptal etmek için Esc tuşuna basın. Komut paletinde de bir komut seçip Alt+Enter tuşlarına basarak kısayol atayabilirsiniz.
+Shortcuts.restoreDefaultsHelp	Bu sayfanın ve komut paletindeki komutlarla listelerin varsayılan kısayollarını geri yükler. Pencerelere veya gruplara atanan kısayollar silinir.
+Shortcuts.restoreDefaults	Varsayılan klavye kısayollarını geri yükle
+Shortcuts.inUse	Bu klavye kısayolu zaten kullanılıyor
+Shortcuts.inUseByAnotherApp	Bu kısayol başka bir uygulamada kullanılıyor
+Shortcuts.alreadySet	Zaten atanmış
+Shortcuts.usedByPalette	Komut paleti tarafından kullanılıyor (kısayol ata)
+Shortcuts.includeCtrlOrAlt	F1–F24, Ctrl+tuş veya Alt+tuş
+Shortcuts.includeCtrlAltOrTab	Tab, Shift+Tab, F1–F24, Ctrl+tuş veya Alt+tuş
+Shortcuts.pressShortcut	Kısayola basın…
+Shortcuts.pressKeys	Tuşlara sırayla basın…
+Shortcuts.notSet	Atanmamış
+Commands.borderWidth.description	Grupta en az iki pencere varsa kenarlık gösterin. Sabitlenen gruplar kendi çerçevesini korur.
+Commands.borderWidth.keywords	çerçeve sınır kalınlık yuvarlama
+Commands.borderRadius.description	Bu grubun kenarlık köşelerini yuvarlatın veya dik bırakın.
+Commands.borderRadius.keywords	eğri çerçeve şekil yuvarlama
+Commands.useGlobalBorder.description	Grup kenarlığının görünürlüğü, görünümü ve davranışı için genel ayarları kullanın.
+Commands.useGlobalBorder.keywords	kenarlık sıfırla devral
+Commands.groupBorderVisible.description	Bu grubun kenarlığını genel ayardan bağımsız olarak açın veya kapatın.
+Commands.borderActiveOnly.caption	Kenarlığı yalnızca bu grup etkinken göster
+Commands.borderActiveOnly.description	Başka bir pencere etkinken bu grubun kenarlığını gizleyin.
+Commands.borderActiveOnly.keywords	odak etkin olmayan çerçeve
+Commands.borderTabs.caption	Sekmeleri bu grubun kenarlığına dahil et
+Commands.borderTabs.description	Bu grubun görünen sekme çubuğunu da çevreleyin.
+Commands.borderTabs.keywords	çevrele çerçeve sekme
+Commands.borderOpacity.description	Bu grubun kenarlık opaklığını ayarlayın. Etkin olmayan kenarlıklar soluklaşır.
+Commands.borderOpacity.keywords	saydamlık çerçeve
+Commands.borderColor.description	Bir kenarlık rengi seçin veya grubun kayıtlı sekme rengini kullanın.
+Commands.borderColor.keywords	çerçeve sınır vurgu
+Commands.switchGroupWindows.caption	Bu gruptaki pencereler arasında geçiş yap
+Commands.switchGroupWindows.description	Bu sekme grubundan bir pencere seçin.
+Commands.splitWords	bölünmüş görünüm bölme
+Commands.splitSwap.description	Etkin bölmeyle ayırıcının diğer tarafındaki içeriğin yerini değiştirir.
+Commands.splitEqualize.description	Geçerli ayırıcının iki tarafına eşit alan ayırır.
+Commands.splitTurn.caption	Bölme yönünü değiştir
+Commands.splitTurn.description	Bölmeleri yan yana veya alt alta yerleştirir.
+Commands.splitClosePane.caption	Geçerli bölmeyi kapat
+Commands.splitClosePane.description	Geçerli bölme bölünmüş görünümden çıkar ve yanındaki bölme onun yerini alır. Pencere sekme olarak açık kalır.
+Commands.splitWithNext.caption	Görünümü sonraki sekmeyle böl
+Commands.splitWithNext.description	Etkin sekmeyi ve sonraki sekmeyi yan yana gösterir.
+Commands.splitEnd.description	Bir kerede tek pencere gösteren sekme görünümüne döner.
+Commands.splitFocusOther.caption	Sonraki bölmeye geç
+Commands.splitFocusOther.description	Bölmeler arasında sırayla geçiş yapar ve gizli bölmeleri geri getirir.
+Commands.tabWords	sekme
+Commands.renameTab.caption	Sekmeyi yeniden adlandır
+Commands.renameTab.description	Etkin sekmenin adını değiştirir. Pencere başlığını yeniden kullanmak için alanı boş bırakın.
+Commands.resetTabName.caption	Sekme adını sıfırla
+Commands.resetTabName.description	Özel adı kaldırır ve sekmede yeniden pencere başlığını gösterir.
+Commands.pinWords	sabitle kaldır koru
+Commands.pinTab.caption	Sekmeyi sabitle
+Commands.pinTab.description	Etkin sekmeyi sabitler veya sabitlemeyi kaldırır. Sabitlenen sekmeler grubun başında kalır ve kapatma düğmesi yerine raptiye simgesi gösterir. Birden çok sekmeyi aynı anda kapattığınızda bu sekmeler açık kalır.
+Commands.unpinTab.caption	Sekme sabitlemesini kaldır
+Commands.tabColor.caption	Sekme rengi…
+Commands.tabColor.description	Etkin sekme için paletten renk seçmenizi veya rengi kaldırmanızı sağlar.
+Commands.tabColor.keywords	renk
+Commands.colorWords	renk renklendirme
+Commands.swapTabColors.caption	Etkin ve etkin olmayan sekmelerin renklerini birbiriyle değiştir
+Commands.swapTabColors.description	Etkin ve etkin olmayan sekmelerin arka plan renklerini birbiriyle değiştirir.
+Commands.resetTabColors.caption	Sekme renklerini sıfırla
+Commands.resetTabColors.description	Seçili hazır ayarın renklerini geri yükler.
+Commands.customTabColor.caption	Özel sekme rengi seç…
+Commands.customTabColor.description	Etkin sekme için özel bir renk seçmenizi sağlar.
+Commands.rememberTabColor.caption	Bu uygulama için sekme rengini hatırla
+Commands.rememberTabColor.description	Etkin sekmenin rengini bu uygulamanın varsayılan rengi olarak ayarlar. Kaydedilen rengi kaldırmak için komutu yeniden çalıştırın.
+Commands.rememberGroupColor.caption	Bu grup için sekme rengini hatırla
+Commands.rememberGroupColor.description	Etkin sekmenin rengini birden çok uygulama içeren veya elle oluşturulmuş grubun varsayılan rengi olarak ayarlar. Kaydedilen grup rengini kaldırmak için komutu yeniden çalıştırın.
+Commands.clearTabColor.caption	Sekme rengini kaldır
+Commands.clearTabColor.description	Etkin sekmenin rengini ve bu sekmenin ait olduğu uygulama ile grup için kaydedilen renkleri kaldırır.
+Commands.moveTabLeft.caption	Sekmeyi sola taşı
+Commands.moveTabLeft.description	Sekmeyi bir sıra sola, dikey sekme çubuğunda ise yukarı taşır.
+Commands.moveTabLeft.keywords	yeniden sırala yukarı
+Commands.moveTabRight.caption	Sekmeyi sağa taşı
+Commands.moveTabRight.description	Sekmeyi bir sıra sağa, dikey sekme çubuğunda ise aşağı taşır.
+Commands.moveTabRight.keywords	yeniden sırala aşağı
+Commands.sortTabs.description	Gruptaki sekmeleri önce uygulamaya, sonra pencere başlığına göre sıralar.
+Commands.sortTabs.keywords	sıra sıralama
+Commands.closeOtherTabs.caption	Diğer sekmeleri kapat
+Commands.closeOtherTabs.description	Gruptaki diğer pencereleri kapatır. Etkin sekme ve sabitlenmiş sekmeler açık kalır.
+Commands.closeTabsAfter.description	Etkin sekmenin sağındaki pencereleri kapatır. Sekme çubuğu dikeyse etkin sekmenin altındaki pencereleri kapatır. Sabitlenmiş sekmeler açık kalır.
+Commands.closeTabsAfter.keywords	sekme sağ alt sonra
+Commands.closeAppTabs.caption	Bu uygulamanın tüm sekmelerini kapat
+Commands.closeAppTabs.description	Bu grupta etkin sekmeyle aynı uygulamaya ait pencereleri kapatır. Sabitlenmiş sekmeler açık kalır.
+Commands.iconNote	Grup, görev çubuğunda tek bir simge kullandığında kullanılabilir.
+Commands.tabIconNote	Sekmenin resmini değiştirmenizi sağlar. Özgün simge sağ alt köşede kalır.
+Commands.restoreTabIcon.description	Özel sekme simgesini kaldırır ve pencerenin özgün simgesini yeniden gösterir.
+Commands.changeGroupIcon.keywords	görsel simge
+Commands.restoreGroupIcon.keywords	varsayılan simge
+Commands.closeAllTabs.caption	Tüm sekmeleri kapat
+Commands.closeAllTabs.description	Gruptaki tüm pencereleri kapatır. Sabitlenmiş sekmeler açık kalır.
+Commands.detachTab.caption	Sekmeyi yeni bir gruba taşı
+Commands.detachTab.description	Etkin sekmeyi ayrı bir gruba taşır.
+Commands.detachTab.keywords	ayır böl grubu çöz
+Commands.ungroupTabs.caption	Bu gruptaki pencereleri ayır
+Commands.ungroupTabs.description	Gruptaki pencereleri birbirinden ayırır. Etkin pencere yerinde kalır.
+Commands.ungroupTabs.keywords	grubu çöz ayır böl tümü
+Commands.groupApp.caption	Bu uygulamanın pencerelerini grupla
+Commands.groupApp.description	Etkin uygulamanın ayrı duran veya başka gruplarda bulunan pencerelerini bu gruba taşır.
+Commands.groupApp.keywords	pencereleri birleştir topla
+Commands.newGroupDescription	Yeni sekme grubuna eklenecek açık pencereleri seçin.
+Commands.addExisting.description	Geçerli gruba eklemek için bir veya daha fazla açık pencere seçin.
+Commands.addExisting.keywords	birleştir ekle pencere
+Commands.moveTabToGroup.caption	Sekmeyi gruba taşı…
+Commands.moveTabToGroup.description	Etkin sekmenin taşınacağı grubu seçin. Grup adına veya gruptaki herhangi bir sekmenin başlığına göre arama yapabilirsiniz.
+Commands.moveTabToGroup.keywords	ekle birleştir
+Commands.groupNote	Değişiklik yalnızca bu grup için geçerlidir. Yeni grupların varsayılan değerini değiştirmek için Ayarlar’ı açın.
+Commands.iconsOnly.description	Bu gruptaki sekme başlıklarını gizler. Başlıkları göstermek için komutu yeniden çalıştırın.
+Commands.iconsOnly.keywords	başlıklar sıkışık
+Commands.groupTopmost.caption	Pencereyi veya grubu her zaman üstte tut
+Commands.groupTopmost.description	Geçerli pencereyi veya grubu üstte tutar. Sabitlemeyi kaldırmak için yeniden çalıştırın.
+Commands.groupTopmost.keywords	her zaman üstte
+Commands.keepWindowSizes.description	Sekme değiştirirken her pencere kendi boyutunu ve konumunu korur.
+Commands.keepWindowSizes.keywords	bağımsız pencereler
+Commands.groupTabPosition.keywords	taşı üst alt sol sağ kenar
+Commands.groupTabAlignment.keywords	taşı hizalama orta
+Commands.groupAutoHide.keywords	daralt gizle
+Commands.combineGroupIcons.keywords	birleştir görev çubuğu
+Commands.tabsForApp.caption	Bu uygulamada sekmeleri kullan
+Commands.tabsForApp.description	Etkin pencerenin uygulaması için sekmeleri açar veya kapatır.
+Commands.tabsForApp.keywords	etkinleştir devre dışı bırak uygulama
+Commands.autoGroupApp.caption	Bu uygulamanın pencerelerini otomatik grupla
+Commands.autoGroupApp.description	Geçerli uygulamanın açtığı pencereleri otomatik olarak gruplandırır.
+Commands.autoGroupApp.keywords	uygulama gruplama grup
+Commands.numberShortcutForApp.caption	Bu uygulamada sekmeleri numarayla değiştir
+Commands.numberShortcutForApp.description	Bu uygulamada sekmeyi konumuna göre seçmek için sayısal kısayolları kullanın.
+Commands.numberShortcutForApp.keywords	rakam numara sayı uygulama
+Commands.tabShortcutsForApp.caption	Bu uygulamada sekmeler için klavye kısayollarını kullan
+Commands.tabShortcutsForApp.description	Bu seçeneği kapatırsanız sayısal kısayollar dahil tüm sekme kısayollarını uygulama işler. WindowTabs genel kısayolları çalışmaya devam eder.
+Commands.tabShortcutsForApp.keywords	hariç tut kara liste uygulama tuşlar
+Commands.mouseGesturesForApp.caption	Bu uygulamada hareketleri kullan
+Commands.mouseGesturesForApp.description	Bu seçeneği kapatırsanız genel hareketler dahil tüm hareketler bu uygulamada devre dışı kalır. Sağ tıklama ve farenin sağ düğmesiyle sürükleme işlemlerini uygulama kendisi yönetir.
+Commands.mouseGesturesForApp.keywords	fare hareketleri hariç tut sağ tık
+Commands.restoreWorkspaceNamed.caption	Çalışma alanını geri yükle…
+Commands.restoreWorkspaceNamed.description	Pencereleri ve yerleşimlerini geri yüklemek için kayıtlı bir çalışma alanı seçin.
+Commands.restoreWorkspaceNamed.keywords	düzen yerleşim
+Commands.deleteWorkspace.caption	Çalışma alanını sil…
+Commands.deleteWorkspace.description	Kayıtlı çalışma alanı seçtiğiniz anda silinir. Açık pencereler kapanmaz.
+Commands.deleteWorkspace.keywords	kaldır sil düzen yerleşim
+Commands.openSettings.caption	Ayarları aç
+Commands.openSettings.description	Görünümü, kısayolları ve uygulama kurallarını değiştirmek için WindowTabs ayarlarını açar.
+Commands.openSettings.keywords	tercihler seçenekler
+Commands.settingsPage.keywords	aç sayfa
+Commands.exit.description	WindowTabs’ı kapatır ve pencereleri yeniden ayrı ayrı gösterir.
+Commands.exit.keywords	çık kapat
+Commands.refreshWindows.caption	Pencereleri yeniden tara
+Commands.refreshWindows.description	WindowTabs’ın algılamadığı açık pencereleri arar ve koşulları karşılayanları gruplandırır.
+Commands.refreshWindows.keywords	yeniden tara yenile yükle
+Commands.minimizeWindow.caption	Pencereyi simge durumuna küçült
+Commands.minimizeWindow.description	Etkin pencereyi simge durumuna küçültür.
+Commands.minimizeWindow.keywords	pencere gizle küçült
+Commands.toggleMaximizeWindow.caption	Pencereyi büyüt veya önceki boyutuna döndür
+Commands.toggleMaximizeWindow.description	Etkin pencereyi ekranı kaplayacak şekilde büyütür. Zaten büyütülmüşse önceki boyutuna döndürür.
+Commands.toggleMaximizeWindow.keywords	pencere büyüt geri yükle yakınlaştır
+Commands.snapWindowLeft.caption	Pencereyi ekranın sol yarısına yasla
+Commands.snapWindowLeft.description	Etkin pencereyi bulunduğu ekranın sol yarısına yerleştirir.
+Commands.snapWindowLeft.keywords	pencere yasla sol yarım döşe
+Commands.snapWindowRight.caption	Pencereyi ekranın sağ yarısına yasla
+Commands.snapWindowRight.description	Etkin pencereyi bulunduğu ekranın sağ yarısına yerleştirir.
+Commands.snapWindowRight.keywords	pencere yasla sağ yarım döşe
+Commands.moveWindowNextMonitor.caption	Pencereyi sonraki monitöre taşı
+Commands.moveWindowNextMonitor.description	Etkin pencereyi sonraki ekrana taşır.
+Commands.moveWindowNextMonitor.keywords	pencere monitör ekran taşı sonraki
+Commands.closeWindow.caption	Pencereyi kapat
+Commands.closeWindow.description	Sekmesi olsun veya olmasın etkin pencereyi kapatır.
+Commands.closeWindow.keywords	pencere kapat çıkış
+Commands.systemScreenshot.caption	Ekran görüntüsü al
+Commands.systemScreenshot.description	Windows Ekran Alıntısı Aracı’nı açar (ms-screenclip:).
+Commands.systemScreenshot.keywords	ekran görüntüsü alıntı yakala OCR screenclip
+GroupEditor.noNewWindow	Uygulama yeni bir pencere açmadı. Yalnızca tek bir pencereyi destekliyor olabilir.
+GroupEditor.temporaryTab	Geçici sekme. Uygulama kuralları değişmez.
+GroupEditor.undo	Geri al (Ctrl+Z)
+GroupEditor.redo	Yinele (Ctrl+Y)
+GroupEditor.groupByApp	Uygulamaya göre grupla
+GroupEditor.previews	Önizlemeleri göster
+GroupEditor.previewSetting.caption	Grup düzenleyicisinde pencere önizlemeleri
+GroupEditor.previewSetting.description	Grup düzenleyicisinde pencere önizlemelerini gösterir. Tek satıra sığmazlarsa birden fazla satıra yayılırlar.
+GroupEditor.previewSetting.keywords	grup düzenleyici küçük resim önizleme
+GroupEditor.title	Grupları düzenle
+GroupEditor.save	Kaydet
+GroupEditor.hint	Sekmeleri çubuk boyunca veya bir bölmenin üzerine sürükleyin. Köşedeki düğme bölmeyi ikiye ayırır. Diğer seçenekler için sekmeye sağ tıklayın. Geri dönmek için Esc tuşuna basın.
+GroupEditor.noGroup	Bu masaüstünde düzenlenebilecek grup veya pencere yok.
+GroupEditor.groupedByApp	Uygulamaya göre gruplandı.
+GroupEditor.nothingChanged	Hiçbir şey değişmedi.
+GroupEditor.dropHere	Pencereyi buraya bırakın
+GroupEditor.splitButton	Bu bölmeyi böl
+GroupEditor.closeBin	Kaydederken kapat
+GroupEditor.closeBinEmpty	Kaydederken kapatmak için buraya bırakın
+GroupEditor.closeRow	Kaydederken grubun pencerelerini kapat
+GroupEditor.newGroup	Yeni grup
+GroupEditor.notGrouped	Gruplandırılmamış
+GroupEditor.moveTo	Şuraya taşı
+GroupEditor.closeOnSave	Kaydederken kapat
+GroupEditor.closeSelectedOnSave	Kaydederken seçili pencereleri kapat
+GroupEditor.keepOpen	Açık tut
+GroupEditor.goToWindow	Pencereye git
+GroupEditor.expandRow	Genişlet
+GroupEditor.collapseRow	Daralt
+GroupEditor.overviewHint	Sekmeleri satırlar arasında veya “+ Yeni grup” üzerine sürükleyin. İki grubu birleştirmek için bir satırı boş bir yerinden tutup diğerine sürükleyin. Diğer seçenekler için sağ tıklayın.
+GroupEditor.leavePane	Bölmeden çıkar
+GroupEditor.mergeInto	Şununla birleştir
+GroupEditor.ungroup	Grubu çöz
+CommandLine.usage	Kullanım: WindowTabs [seçenek]\n\nSeçenekler:\n  -c, --command <id> [seçim]    Komutu kimliğine göre çalıştırır. Bir seçim gerekiyorsa\n                                komut paletinde gösterilen adı kullanın.\n  -w, --workspace <ad>          Kaydedilmiş bir çalışma alanını geri yükler.\n  -g, --group <program>...      Programları başlatır ve açtıkları pencereleri tek bir grupta toplar.\n      --commands                Komutları ve kimliklerini listeler.\n      --workspaces              Kaydedilmiş çalışma alanı adlarını listeler.\n  -h, --help                    Bu yardımı gösterir.\n\nSeçenek belirtilmezse WindowTabs başlatılır ve çalışan bir örnek varsa onun yerini alır.\n\nÖrnekler:\n  WindowTabs --commands\n  WindowTabs --workspaces\n  WindowTabs --command next-tab\n  WindowTabs --command tab-color Mavi\n  WindowTabs --command group-tab-position Sol\n  WindowTabs --command restore-workspace-named "Project A"\n  WindowTabs --workspace "Project A"\n  WindowTabs --group notepad.exe "C:\\Program Files\\App\\app.exe"\n\nPencere komutları ön plandaki pencereye uygulanır. Komutları bir kısayoldan veya kısayol tuşu\naracıyla çalıştırın. Terminalden çalıştırırsanız komut doğrudan terminal penceresine uygulanır.
+CommandLine.seeHelp	Seçenekleri listelemek için WindowTabs --help komutunu çalıştırın.
+CommandLine.notListening	WindowTabs çalışıyor ancak komuta yanıt vermedi. WindowTabs’ı yeniden başlatıp tekrar deneyin.
+TabSearch.prompt	Pencere değiştirmek için başlık veya uygulama adı yazın
+TabSearch.noMatches	Eşleşen pencere bulunamadı.
+TabSearch.otherDesktop	Diğer masaüstü
+TabSearch.actions	İşlemler
+TabSearch.groups	Gruplar
+TabSearch.actionPrompt	Komut veya ayar adı yazın
+TabSearch.groupPrompt	Grup değiştirmek için grup adı, pencere başlığı veya uygulama adı yazın
+TabSearch.choicePrompt	Bir seçenek seçin veya filtrelemek için yazın
+TabSearch.noActions	Eşleşen komut veya ayar bulunamadı.
+TabSearch.noGroups	Eşleşen grup bulunamadı.
+TabSearch.noOpenGroups	Açık grup yok.
+TabSearch.noChoices	Eşleşen seçenek bulunamadı.
+TabSearch.colorRefused	Rengi #RRGGBB biçiminde yazın.
+TabSearch.setShortcut	Kısayol ata
+TabSearch.on	Açık
+TabSearch.off	Kapalı
+WindowsShortcuts.common	Sık kullanılan kısayollar
+WindowsShortcuts.screenOcr	Ekrandaki metni ayıkla (OCR)
+WindowsShortcuts.find	Ada veya tuşa göre ara
+WindowsShortcuts.maximizeWindow	Pencereyi ekranı kaplayacak şekilde büyüt
+WindowsShortcuts.restoreOrMinimize	Pencereyi önceki boyutuna döndür veya simge durumuna küçült
+WindowsShortcuts.moveMonitorRight	Pencereyi sağdaki monitöre taşı
+WindowsShortcuts.moveMonitorLeft	Pencereyi soldaki monitöre taşı
+WindowsShortcuts.groups.0	Windows
+WindowsShortcuts.groups.1	Başlat menüsü
+WindowsShortcuts.groups.2	Başlat menüsü
+WindowsShortcuts.groups.3	Pencereler arasında açılış sırasına göre geçiş yap
+WindowsShortcuts.groups.4	Pencereyi kapat veya masaüstündeyken kapatma iletişim kutusunu aç
+WindowsShortcuts.groups.5	Etkin pencerenin sistem menüsünü aç
+WindowsShortcuts.groups.6	Açık bir pencere seç
+WindowsShortcuts.groups.7	Geri
+WindowsShortcuts.groups.8	İleri
+WindowsShortcuts.groups.9	Bir ekran yukarı
+WindowsShortcuts.groups.10	Bir ekran aşağı
+WindowsShortcuts.groups.11	Etkin pencerenin ekran görüntüsünü panoya kopyala
+WindowsShortcuts.groups.12	Ayarlara göre Ekran Alıntısı Aracı’nı aç veya tüm ekranı kopyala
+WindowsShortcuts.groups.13	Varsa önerilen ilk eyleme odaklan
+WindowsShortcuts.groups.14	Odağı Windows Korumalı Alanı’ndan ana bilgisayara taşı
+WindowsShortcuts.groups.15	Etkin belgeyi kapat
+WindowsShortcuts.groups.16	Pencereyi yenile
+WindowsShortcuts.groups.17	Pencereyi yenile
+WindowsShortcuts.groups.18	Pencereyi yenile
+WindowsShortcuts.groups.19	İptal et veya durdur
+WindowsShortcuts.groups.20	Penceredeki öğeler arasında odağı değiştir
+WindowsShortcuts.groups.21	Menü çubuğunu etkinleştir
+WindowsShortcuts.groups.22	Klavye düzenini değiştir
+WindowsShortcuts.groups.23	Çince giriş yöntemini aç veya kapat
+WindowsShortcuts.groups.24	Hızlı ayarlar (Windows 11) veya İşlem Merkezi (Windows 10)
+WindowsShortcuts.groups.25	Windows ipucuna odaklan
+WindowsShortcuts.groups.26	HDR’yi aç veya kapat
+WindowsShortcuts.groups.27	Copilot veya Arama (Windows 11)
+WindowsShortcuts.groups.28	Tarih ve saati göster veya gizle
+WindowsShortcuts.groups.29	Pencereyi ekranın alt yarısına yasla
+WindowsShortcuts.groups.30	Pencereyi ekranın üst yarısına yasla
+WindowsShortcuts.groups.31	Dikte sırasında klavyeye odaklan
+WindowsShortcuts.groups.32	Desteklenen uygulamalarda mikrofonun sesini kapat veya aç
+WindowsShortcuts.groups.33	Masaüstüne göz at
+WindowsShortcuts.groups.34	Renk filtrelerini aç veya kapat (kısayol etkin olmalıdır)
+WindowsShortcuts.groups.35	Ekran Okuyucusu’nu aç veya kapat
+WindowsShortcuts.groups.36	Ağdaki bilgisayarları bul
+WindowsShortcuts.groups.37	Hızlı Yardım
+WindowsShortcuts.groups.38	Ekran karardığında grafik sürücüsünü sıfırla
+WindowsShortcuts.groups.39	Önceki giriş yöntemi
+WindowsShortcuts.groups.40	Ses çıkışı ayarlarını aç (Windows 11)
+WindowsShortcuts.groups.41	Büyüteci kapat
+WindowsShortcuts.groups.42	Geri Bildirim Merkezi
+WindowsShortcuts.groups.43	Metni IME ile yeniden dönüştür
+WindowsShortcuts.groups.44	Game Bar
+WindowsShortcuts.groups.45	Sesle yazma
+WindowsShortcuts.groups.46	Diğer pencereleri simge durumuna küçült veya geri yükle
+WindowsShortcuts.groups.47	Recall (desteklenen bilgisayarlarda)
+WindowsShortcuts.groups.48	Kablosuz ekran seçmek için yayın panelini aç
+WindowsShortcuts.groups.49	Bilgisayarı kilitle
+WindowsShortcuts.groups.50	Tüm pencereleri simge durumuna küçült
+WindowsShortcuts.groups.51	Büyüteçte uzaklaştır
+WindowsShortcuts.groups.52	Bildirimler ve takvim
+WindowsShortcuts.groups.53	Ekran döndürme kilidini aç veya kapat
+WindowsShortcuts.groups.54	Yansıtma modunu seç
+WindowsShortcuts.groups.55	Sistem > Hakkında
+WindowsShortcuts.groups.56	Emoji paneli
+WindowsShortcuts.groups.57	Emoji paneli
+WindowsShortcuts.groups.58	Büyüteçte yakınlaştır
+WindowsShortcuts.groups.59	Tam ekran görüntüsünü Resimler/Ekran Görüntüleri klasörüne kaydet
+WindowsShortcuts.groups.60	Windows Arama
+WindowsShortcuts.groups.61	Pencereyi önceki yüksekliğine döndür
+WindowsShortcuts.groups.62	UWP uygulamalarında tam ekran
+WindowsShortcuts.groups.63	Simge durumuna küçültülmüş pencereleri geri yükle
+WindowsShortcuts.groups.64	Ekranın bir bölümünü kaydet
+WindowsShortcuts.groups.65	Ekran Alıntısı Aracı ile metin ayıkla
+WindowsShortcuts.groups.66	Önceki klavye düzeni
+WindowsShortcuts.groups.67	Pencereyi dikey olarak genişlet
+WindowsShortcuts.groups.68	Bildirimler arasında geçiş yap
+WindowsShortcuts.groups.69	Sonraki klavye düzeni
+WindowsShortcuts.groups.70	Erişilebilirlik ayarları
+WindowsShortcuts.groups.71	Pencere öğeleri
+WindowsShortcuts.groups.72	Hızlı bağlantı menüsü
+WindowsShortcuts.groups.73	Girişi masaüstü ile Windows Mixed Reality arasında değiştir (eski sürümler)
+WindowsShortcuts.groups.74	Yaslama düzenleri (Windows 11)
+WindowsShortcuts.groups.75	Metin düzenleme
+WindowsShortcuts.groups.76	Önceki karakteri sil
+WindowsShortcuts.groups.77	Sonraki karakteri sil
+WindowsShortcuts.groups.78	Tümünü seç
+WindowsShortcuts.groups.79	Kalın
+WindowsShortcuts.groups.80	İtalik
+WindowsShortcuts.groups.81	Altı çizili
+WindowsShortcuts.groups.82	Önceki sözcüğü sil
+WindowsShortcuts.groups.83	Sonraki sözcüğü sil
+WindowsShortcuts.groups.84	Önceki sözcük
+WindowsShortcuts.groups.85	Sonraki sözcük
+WindowsShortcuts.groups.86	Sonraki paragraf
+WindowsShortcuts.groups.87	Önceki paragraf
+WindowsShortcuts.groups.88	Belge başı
+WindowsShortcuts.groups.89	Belge sonu
+WindowsShortcuts.groups.90	Metin bul
+WindowsShortcuts.groups.91	Metni değiştir
+WindowsShortcuts.groups.92	Düz metin olarak yapıştır
+WindowsShortcuts.groups.93	Seçimi kopyala
+WindowsShortcuts.groups.94	Pano içeriğini yapıştır
+WindowsShortcuts.groups.95	Kes
+WindowsShortcuts.groups.96	Yinele
+WindowsShortcuts.groups.97	Sonraki satır
+WindowsShortcuts.groups.98	Önceki satır
+WindowsShortcuts.groups.99	Önceki karakter
+WindowsShortcuts.groups.100	Sonraki karakter
+WindowsShortcuts.groups.101	Satır başı
+WindowsShortcuts.groups.102	Satır sonu
+WindowsShortcuts.groups.103	Sayfa aşağı
+WindowsShortcuts.groups.104	Sayfa yukarı
+WindowsShortcuts.groups.105	Sonraki sekme durağına kadar girintile
+WindowsShortcuts.groups.106	Seçimi bir paragraf aşağı genişlet
+WindowsShortcuts.groups.107	Seçimi bir paragraf yukarı genişlet
+WindowsShortcuts.groups.108	Belgenin sonuna kadar seç
+WindowsShortcuts.groups.109	Belgenin başına kadar seç
+WindowsShortcuts.groups.110	Önceki sözcüğü seç
+WindowsShortcuts.groups.111	Sonraki sözcüğü seç
+WindowsShortcuts.groups.112	Seçimi bir satır aşağı genişlet
+WindowsShortcuts.groups.113	Seçimi bir satır yukarı genişlet
+WindowsShortcuts.groups.114	Satırın sonuna kadar seç
+WindowsShortcuts.groups.115	Satırın başına kadar seç
+WindowsShortcuts.groups.116	Önceki karakteri seç
+WindowsShortcuts.groups.117	Sonraki karakteri seç
+WindowsShortcuts.groups.118	Seçimi bir sayfa aşağı genişlet
+WindowsShortcuts.groups.119	Seçimi bir sayfa yukarı genişlet
+WindowsShortcuts.groups.120	Dosya Gezgini
+WindowsShortcuts.groups.121	Adres çubuğuna odaklan
+WindowsShortcuts.groups.122	Adres çubuğuna odaklan
+WindowsShortcuts.groups.123	Öğe özellikleri
+WindowsShortcuts.groups.124	Geçmişteki önceki klasöre dön
+WindowsShortcuts.groups.125	Geçmişteki önceki klasöre dön
+WindowsShortcuts.groups.126	Geçmişteki sonraki klasöre git
+WindowsShortcuts.groups.127	Üst klasöre git
+WindowsShortcuts.groups.128	Önizleme bölmesini göster veya gizle
+WindowsShortcuts.groups.129	Ayrıntılar bölmesini göster veya gizle
+WindowsShortcuts.groups.130	Öğeyi Geri Dönüşüm Kutusu’na taşı
+WindowsShortcuts.groups.131	Öğeyi Geri Dönüşüm Kutusu’na taşı
+WindowsShortcuts.groups.132	Seçili öğeyi Geri Dönüşüm Kutusu’na taşımadan sil
+WindowsShortcuts.groups.133	Dosya arama kutusuna odaklan
+WindowsShortcuts.groups.134	Dosya arama kutusuna odaklan
+WindowsShortcuts.groups.135	Dosya ara
+WindowsShortcuts.groups.136	Yeni Dosya Gezgini penceresi
+WindowsShortcuts.groups.137	Sütun genişliklerini içeriğe göre ayarla (sayısal tuş takımı)
+WindowsShortcuts.groups.138	Gezinti bölmesindeki klasörleri genişlet
+WindowsShortcuts.groups.139	Yeni klasör
+WindowsShortcuts.groups.140	Önceki sekme
+WindowsShortcuts.groups.141	Yeni sekme
+WindowsShortcuts.groups.142	Geçerli sekmeyi kapat (son sekmeyse pencere de kapanır)
+WindowsShortcuts.groups.143	Sonraki sekme
+WindowsShortcuts.groups.144	Dosya listesinin sonuna git
+WindowsShortcuts.groups.145	Dosya listesinin başına git
+WindowsShortcuts.groups.146	Öğeyi yeniden adlandır
+WindowsShortcuts.groups.147	Yolu düzenlemek için adres çubuğunu etkinleştir
+WindowsShortcuts.groups.148	Klasörü yenile
+WindowsShortcuts.groups.149	Dosya Gezgini bölmeleri arasında geçiş yap
+WindowsShortcuts.groups.150	Tam ekran modunu aç veya kapat
+WindowsShortcuts.groups.151	Klasörü daralt veya üst klasörü seç
+WindowsShortcuts.groups.152	Klasörü genişlet veya alt klasörü seç
+WindowsShortcuts.groups.153	Dosya seçimini genişlet
+WindowsShortcuts.groups.154	Seçimi değiştirmeden odağı taşı
+WindowsShortcuts.groups.155	Öğenin bağlam menüsü
+WindowsShortcuts.groups.156	Tüm alt klasörleri genişlet (sayısal tuş takımı)
+WindowsShortcuts.groups.157	Klasörü genişlet (sayısal tuş takımı)
+WindowsShortcuts.groups.158	Klasörü daralt (sayısal tuş takımı)
+WindowsShortcuts.groups.159	Sanal masaüstleri
+WindowsShortcuts.groups.160	Yeni sanal masaüstü
+WindowsShortcuts.groups.161	Sonraki sanal masaüstü
+WindowsShortcuts.groups.162	Önceki sanal masaüstü
+WindowsShortcuts.groups.163	Geçerli sanal masaüstünü kapat
+WindowsShortcuts.groups.164	Görev çubuğu
+WindowsShortcuts.groups.165	Bildirim alanındaki ilk simgeye odaklan
+WindowsShortcuts.groups.166	Görev çubuğundaki sonraki uygulamaya odaklan
+WindowsShortcuts.groups.167	Görev çubuğunda gezinirken önceki uygulamaya odaklan
+WindowsShortcuts.groups.168	Görev çubuğundaki bir öğe odaktayken görev çubuğu ayarlarını aç
+WindowsShortcuts.groups.169	Görev çubuğunda odaktaki simgeyi taşı
+WindowsShortcuts.groups.170	Komut İstemi
+WindowsShortcuts.groups.171	Seçili metni kopyala veya seçim yoksa kesme sinyali gönder
+WindowsShortcuts.groups.172	Konsoldaki seçimi kopyala
+WindowsShortcuts.groups.173	Konsola yapıştır
+WindowsShortcuts.groups.174	Konsola yapıştır
+WindowsShortcuts.groups.175	İşaretleme moduna gir
+WindowsShortcuts.groups.176	İşaretleme modunda metin bloğu seç
+WindowsShortcuts.groups.177	Konsol imlecini taşı
+WindowsShortcuts.groups.178	Önceki konsol sayfası
+WindowsShortcuts.groups.179	Sonraki konsol sayfası
+WindowsShortcuts.groups.180	İşaretleme modunda arabelleğin başına git
+WindowsShortcuts.groups.181	İşaretleme modunda arabelleğin sonuna git
+WindowsShortcuts.groups.182	Satır başına kadar sil, satır boşsa arabelleğin başına kaydır
+WindowsShortcuts.groups.183	Satır sonuna kadar sil, satır boşsa komut istemine dön
+WindowsShortcuts.groups.184	Geçmişi yukarı kaydır
+WindowsShortcuts.groups.185	Geçmişi aşağı kaydır
+WindowsShortcuts.groups.186	Kısa çizgi – ekle (Büyüteç kapalıyken)
+WindowsShortcuts.groups.187	Uzun çizgi — ekle
+WindowsShortcuts.groups.188	Menüde gezinme
+WindowsShortcuts.groups.189	Alt menüyü kapat
+WindowsShortcuts.groups.190	Alt menüyü aç
+WindowsShortcuts.groups.191	İletişim kutuları
+WindowsShortcuts.groups.192	Etkin listeyi genişlet
+WindowsShortcuts.groups.193	İletişim kutusundaki sonraki sekme
+WindowsShortcuts.groups.194	İletişim kutusundaki önceki sekme
+WindowsShortcuts.groups.195	Sonraki denetim
+WindowsShortcuts.groups.196	Önceki denetim
+WindowsShortcuts.groups.197	Odaktaki onay kutusunun durumunu değiştir
+WindowsShortcuts.groups.198	Dosya seçicisinde üst klasöre git
+WindowsShortcuts.groups.199	Gruptaki başka bir seçenek düğmesini seç
+WindowsShortcuts.groups.200	Ayarlar
+WindowsShortcuts.groups.201	Ayarlarda gezin
+WindowsShortcuts.groups.202	Önceki ayarlar sayfası
+WindowsShortcuts.groups.203	Seçili ayar öğesini etkinleştir
+WindowsShortcuts.groups.204	Seçili ayar öğesini etkinleştir
+WindowsShortcuts.groups.205	Ayarlardaki önceki denetim
+WindowsShortcuts.groups.206	Ayarlardaki sonraki denetim
+WindowsShortcuts.groups.207	Windows 10’un eski özellikleri
+WindowsShortcuts.groups.208	Cortana’yı aç (eski Windows 10 sürümleri)
+WindowsShortcuts.groups.209	Düğmeler menüsü
+WindowsShortcuts.groups.210	My People bildirimleri (Shoulder Taps)
+WindowsShortcuts.groups.211	Tam ekran uygulamadaki komutları göster
+WindowsShortcuts.groups.212	Başlat menüsündeki kutucuğu taşı
+WindowsShortcuts.groups.213	Başlat menüsü kutucuklarını bir klasörde grupla
+WindowsCommands.quickAdd	Hızlı Windows komutu ekle
+WindowsCommands.find	Ada veya komuta göre ara
+WindowsCommands.groups.0	Uygulamalar ve dosyalar
+WindowsCommands.groups.1	Hesap Makinesi
+WindowsCommands.groups.2	Not Defteri
+WindowsCommands.groups.3	Ekran Alıntısı Aracı
+WindowsCommands.groups.4	Paint
+WindowsCommands.groups.5	Karakter Eşlem
+WindowsCommands.groups.6	Dosya Gezgini
+WindowsCommands.groups.7	İndirilenler
+WindowsCommands.groups.8	Geri Dönüşüm Kutusu
+WindowsCommands.groups.9	Sistem araçları
+WindowsCommands.groups.10	Görev Yöneticisi
+WindowsCommands.groups.11	Uzak Masaüstü Bağlantısı
+WindowsCommands.groups.12	Denetim Masası
+WindowsCommands.groups.13	Olay Görüntüleyicisi
+WindowsCommands.groups.14	Ses düzeyi karıştırıcısı
+WindowsCommands.groups.15	Kaynak İzleyicisi
+WindowsCommands.groups.16	Sistem Bilgisi
+WindowsCommands.groups.17	Büyüteç
+WindowsCommands.groups.18	Ekran Klavyesi
+WindowsCommands.groups.19	Windows ayarları
+WindowsCommands.groups.20	Görüntü ayarları
+WindowsCommands.groups.21	Ses ayarları
+WindowsCommands.groups.22	Bluetooth ayarları
+WindowsCommands.groups.23	Ağ ve internet ayarları
+WindowsCommands.groups.24	Başlangıç uygulamaları
+WindowsCommands.groups.25	Yüklü uygulamalar
+WindowsCommands.groups.26	Windows Update
+WindowsCommands.groups.27	Güç ve oturum
+WindowsCommands.groups.28	Şimdi yeniden başlat
+WindowsCommands.groups.29	60 saniye sonra yeniden başlat
+WindowsCommands.groups.30	Şimdi kapat
+WindowsCommands.groups.31	60 saniye sonra kapat
+WindowsCommands.groups.32	Oturumu kapat
+WindowsCommands.groups.33	Hazırda beklet
+WindowsCommands.groups.34	Zamanlanmış kapatmayı veya yeniden başlatmayı iptal et
+MouseGestures.quickAddShortcut	Hızlı Windows klavye kısayolu ekle
+MouseGestures.clipboardHistory	Pano geçmişi
+MouseGestures.windowsSettings	Windows ayarları
+MouseGestures.runDialog	Çalıştır iletişim kutusu
+MouseGestures.snapLeft	Pencereyi sola yasla
+MouseGestures.snapRight	Pencereyi sağa yasla
+MouseGestures.paste	Yapıştır
+MouseGestures.undo	Geri al
+MouseGestures.showDesktop	Masaüstünü göster veya gizle
+MouseGestures.taskManager	Görev Yöneticisi
+MouseGestures.taskView	Görev görünümü
+MouseGestures.edgeOrCorner	Kenar veya köşe
+MouseGestures.middleClick	Orta tıklama
+MouseGestures.cornerDwell	Etkin köşe
+MouseGestures.pickScreenPosition	Ekran çiziminin kenarında bir konum seçin.
+MouseGestures.keyPress	Tuşa basma
+MouseGestures.triggerKey	Tetikleme tuşu veya kısayolu
+MouseGestures.needTriggerKey	Önce bir tetikleme tuşu kaydedin.
+MouseGestures.directions	Yön hareketleri
+MouseGestures.freehand	Serbest hareket
+MouseGestures.samplesLabel	Hareket örnekleri
+MouseGestures.testGesture	Hareketi test et
+MouseGestures.testHint	Test etmek için tekrar çizin
+MouseGestures.drawSample	Fare düğmesini basılı tutup hareketi tek seferde çizin.
+MouseGestures.currentGesture	Geçerli hareket
+MouseGestures.trialMatch	Geçerli hareketle eşleşti
+MouseGestures.trialOther	Başka bir hareketle eşleşti
+MouseGestures.candidateRanking	Benzerlik sırasına göre olası hareketler
+MouseGestures.ambiguousMatch	İki hareket birbirine çok benziyor
+MouseGestures.trialMiss	Belirgin bir eşleşme yok
+MouseGestures.saveAsSample	Örnek olarak kaydet
+MouseGestures.addSample	Örnek ekle
+MouseGestures.removeSample	Bu çizimi kaldır
+MouseGestures.similarShape	Benzer hareket
+MouseGestures.recordedSamples	Kayıtlı örnek
+MouseGestures.validSample	Örnek kaydetmek için daha uzun bir çizgi çizin.
+MouseGestures.scopes	Uygulandığı yer
+MouseGestures.everywhere	Her yerde
+MouseGestures.allApps	Tüm uygulamalar
+MouseGestures.addApp	Uygulama ekle
+MouseGestures.addAction	Eylem ekle
+MouseGestures.drawInstead	Fareyle çizin
+MouseGestures.hideDrawing	Çizim alanını gizle
+MouseGestures.editAction	Eylemi düzenle
+MouseGestures.gesture	Hareket
+MouseGestures.action	Eylem
+MouseGestures.does	Çalıştırır
+MouseGestures.commandKind	Komut
+MouseGestures.shortcutSequence	Kısayollar (art arda en fazla 3)
+MouseGestures.keysKind	Klavye kısayolu
+MouseGestures.runKind	Program
+MouseGestures.resetEverywhere	Tüm uygulamalar için varsayılan hareketleri geri yükle
+MouseGestures.resetApp	Bu uygulamanın varsayılan hareketlerini geri yükle
+MouseGestures.legend	Dairede farenin sağ düğmesini basılı tutun ve okta bırakın
+MouseGestures.targetWindow	Hareket, başka bir yere sürükleseniz de sağ düğmeye bastığınız pencereye uygulanır.
+MouseGestures.holdToDrag	Sağ düğmeyle sürüklemek için kısa süre bekleyin veya Shift, Ctrl ya da Alt’a basın.
+MouseGestures.passedToApp	Sağ tıklama uygulamaya aktarıldı
+MouseGestures.browserPreset	Tarayıcı ön ayarı
+MouseGestures.explorerPreset	Dosya Gezgini ön ayarı
+MouseGestures.startEmpty	Ön ayar olmadan başla
+MouseGestures.noGesturesAdded	Henüz hareket eklenmedi.
+MouseGestures.appGesturesOff	Bu uygulamada genel hareketler de dahil tüm hareketler kapalı.
+MouseGestures.noOwnGestures	Bu uygulamaya özel hareket yok. Genel hareketler burada da çalışır.
+MouseGestures.everywhereOff	Genel hareketler kapalı. Uygulamaya özel hareketler çalışmaya devam eder. Genel hareketleri yeniden kullanmak için “Her yerde” seçeneğini açın.
+MouseGestures.useEverywhere	Tüm uygulamalar için hareketleri kullan
+MouseGestures.back	Geri
+MouseGestures.forward	İleri
+MouseGestures.closeWebTab	Tarayıcı sekmesini kapat
+MouseGestures.upOneFolder	Üst klasöre git
+MouseGestures.pickOne	Bir hareket seçin
+MouseGestures.orDraw	Yukarıdan bir hareket seçin veya fareyle buraya çizin
+MouseGestures.thisApp	Bu uygulama
+MouseGestures.findCommand	Komutları ara
+MouseGestures.keepGoing	Çizmeye devam edin…
+MouseGestures.tooShort	Çok kısa, tekrar deneyin
+MouseGestures.tooMany	İkiden fazla çizgi
+MouseGestures.notRecognized	Hareket tanınmadı. Yukarı, aşağı, sola veya sağa en fazla iki çizgi çizin.
+MouseGestures.usedEverywhere	Genel eylem
+MouseGestures.used	Kullanımda
+MouseGestures.replaceAction	Eylemi değiştir
+MouseGestures.runCommand	Bir WindowTabs komutu çalıştır
+MouseGestures.sendKeys	Klavye kısayolu gönder
+MouseGestures.runProgram	Program veya betik çalıştır
+MouseGestures.chooseCommand	Bir komut seçin…
+MouseGestures.programTarget	Program, betik veya bağlantı
+MouseGestures.programArgs	Bağımsız değişkenler (isteğe bağlı)
+MouseGestures.runHidden	Başlatırken pencereyi gizle
+MouseGestures.runHiddenHelp	Arka planda çalışan betiklerin konsol penceresini gizlemek için bu seçeneği açın. Uygulamanın penceresini görmek veya kullanmak istiyorsanız kapalı bırakın.
+MouseGestures.chooseApp	Uygulama seç
+MouseGestures.browseFile	Göz at…
+MouseGestures.noInstalledApps	Uygulama bulunamadı. Dosya seçmek için “Göz at…” düğmesine tıklayın.
+MouseGestures.chooseProgram	Program seç
+MouseGestures.executableFiles	Programlar (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|Tüm dosyalar (*.*)|*.*
+MouseGestures.name	Ad (isteğe bağlı)
+MouseGestures.add	Ekle
+MouseGestures.needGesture	Yukarıdan bir hareket seçin.
+MouseGestures.needCommand	Çalıştırılacak komutu seçin.
+MouseGestures.needKeys	Kısayol kutusuna tıklayın ve gönderilecek tuşlara basın.
+MouseGestures.needTarget	Çalıştırılacak programın yolunu, bir betik veya komut girin.
+MouseGestures.edgeTop	Üst kenar
+MouseGestures.edgeBottom	Alt kenar
+MouseGestures.edgeLeft	Sol kenar
+MouseGestures.edgeRight	Sağ kenar
+MouseGestures.scrollUp	Yukarı kaydır
+MouseGestures.scrollDown	Aşağı kaydır
+MouseGestures.cornerTopLeft	Sol üst köşe
+MouseGestures.cornerTopRight	Sağ üst köşe
+MouseGestures.cornerBottomLeft	Sol alt köşe
+MouseGestures.cornerBottomRight	Sağ alt köşe
+MouseGestures.chooseAction	Eylem seç
+MouseGestures.noAction	Yok
+MouseGestures.deleteBinding	Atamayı sil
+MouseGestures.removeAction	Eylemi kaldır
+MouseGestures.customCommandsHeading	Özel programlar ve komutlar
+MouseGestures.customCommandsNote	Uygulamaları, betikleri veya sistem araçlarını klavye kısayolu, komut paleti ya da fare hareketiyle başlatın.
+MouseGestures.addCustomCommand	Program veya komut ekle
+MouseGestures.editCustomCommand	Programı veya komutu düzenle
+MouseGestures.customCommandsEmpty	Henüz özel program veya komut eklenmedi.
+AppRules.differentPermissions	Farklı izinler
+AppRules.permissionGuide	“Farklı izinler” işaretli uygulamaları da gruplandırabilirsiniz. Görev çubuğu simgelerini birleştirmek için WindowTabs ve gruptaki tüm uygulamaları aynı izinlerle çalıştırın. Mümkünse standart izinleri kullanın.
+AppRules.permissionHint	İzinler farklı. Sekmeler gruplanabilir ancak pencere geçişleri sınırlı olabilir. Görev çubuğu simgelerini birleştirmek için WindowTabs ve gruptaki tüm uygulamaları aynı izinlerle çalıştırın.
+AppRules.addApplication	Uygulama ekle
+AppRules.deleteRule	Sil
+AppRules.applicationRuleExists	Bu uygulama için zaten bir gruplama kuralı var.
+AppRules.groupingRules	Uygulamalar arası gruplar
+AppRules.applications	Uygulamalar
+AppRules.addGroup	Grup ekle
+AppRules.noGroups	Farklı uygulamaların pencerelerini gruplamak için “Grup ekle”yi seçin.
+AppRules.selectRule	Düzenlemek için bir grup veya kural seçin. Değişiklikler otomatik olarak kaydedilir.
+AppRules.newRule	Yeni kural
+AppRules.groupRulesHelp	Farklı uygulamaların pencerelerini gruplandırın. Pencereleri pencere veya sekme başlığına, pencere sınıfına ya da komut satırına göre filtrelemek veya uygulamayı gruptan çıkarmak için gruptaki uygulamaya tıklayın. Etkin bir kural uygulamanın tüm pencerelerini kapsıyorsa yukarıdaki listede o uygulamanın ayarlarını değiştiremezsiniz.
+AppRules.handMadeHelp	“Yeni grup” ile veya sekmeleri bir araya sürükleyerek grup oluşturun. WindowTabs yeniden başlatıldığında önce açık kalan pencerelerin gruplarını geri yükler, ardından kuralları ve otomatik gruplamayı uygular. “Grubu çöz” grup kaydını siler ve açık pencereleri ayırır.
+AppRules.application	Uygulama
+AppRules.chooseApplication	Uygulama ekle
+AppRules.ungroup	Grubu çöz
+AppRules.removeFromGroup	Gruptan kaldır
+AppRules.multiPickHint	Birden fazla uygulama seçmek için Ctrl tuşunu basılı tutarak tıklayın
+AppRules.browseApplication	Göz at…
+AppRules.findApplication	Uygulama bul
+AppRules.applicationFiles	Uygulamalar (*.exe)|*.exe
+AppRules.allWindows	Tüm pencereler
+AppRules.targetGroup	Hedef grup
+AppRules.chooseGroup	Mevcut grup
+AppRules.enabled	Etkin
+AppRules.addRule	Kural ekle
+AppRules.invalidRule	Geçersiz gruplama kuralı
+AppRules.requiredFields	Bir uygulama ve hedef grup seçin.
+AppRules.requiredTitle	Eşleştirilecek metni girin.
+AppRules.windowTitle	Pencere başlığı
+AppRules.windowClass	Pencere sınıfı
+AppRules.commandLine	Komut satırı
+AppRules.tabTitle	Sekme başlığı
+AppRules.tabTitleHint	Kendi belirlediğiniz ad dahil olmak üzere sekmede gösterilen başlık.
+AppRules.windowTitleHint	Başlık çubuğundaki metin pencerenin içeriğine göre değişebilir.
+AppRules.windowClassHint	Uygulama yeniden başlatıldığında pencere sınıfının adı genellikle değişmez. Başlık sık sık değişiyorsa bu adı kullanın.
+AppRules.commandLineHint	Yalnızca başlangıç bağımsız değişkenleri karşılaştırılır. Program yolu dikkate alınmaz. Böylece pythonw veya java gibi aynı programla başlatılan uygulamaları ayırt edebilirsiniz.
+AppRules.menuHeading	Dahil edilecek pencereler
+AppRules.noArguments	Bu uygulamanın açık pencereleri için başlangıç bağımsız değişkeni bulunamadı.
+AppRules.openWindowsNow	Eklemek istediğiniz değere tıklayın. Bir satırın eşleşmesi yeterlidir.
+AppRules.noOpenWindows	Uygulamanın şu anda açık penceresi yok.
+AppRules.chipTip	Tüm pencereleri seçin veya pencere başlığına, sekme başlığına, pencere sınıfına ya da komut satırına göre filtreleyin. Uygulamayı gruptan da çıkarabilirsiniz.
+AppRules.description	Hangi uygulamaların sekme kullanacağını seçin. Otomatik gruplandırma, bir uygulamanın pencerelerini tek bir grupta toplar. Pencerelerini görmek için bir uygulamayı genişletin.
+AppRules.tabs	Sekmeler
+AppRules.autoGroup	Otomatik gruplandırma
+AppRules.windowsApps	Windows uygulamaları
+AppRules.temporaryGroup	Bu uygulama için sekmeler kapalı. WindowTabs yeniden başlatıldığında bu pencere gruba geri dönmez.
+AppRules.unidentifiedWindow	WindowTabs bu pencereyi tanıyamadığı için yeniden başlatıldığında pencereyi gruba geri ekleyemez.
+AppRules.notKept	Başka bir pencere de aynı başlığı kullandı. WindowTabs yeniden başlatıldığında bu pencere gruba geri dönmez.
+AppRules.handMadeGroups	Elle gruplandırılmış pencereler
+AppRules.scanning	Taranıyor…
+Workspaces.workspace	Çalışma alanı
+Workspaces.group	Grup
+Workspaces.expectedNumber	Geçerli bir tam sayı bekleniyordu.
+Workspaces.expectedText	Bir metin bekleniyordu.
+Workspaces.invalidDimensions	Kayıtlı pencere boyutu geçersiz.
+Workspaces.attachmentFailed	Geri yüklemeden sonra pencerenin grubu doğrulanamadı.
+Workspaces.independentWindows	Gruplanmamış pencereler
+Workspaces.launchMissing	Eksik uygulamaları otomatik başlat
+Workspaces.launchMissingDescription	Çalışma alanı veya grup geri yüklenirken bir pencere bulunamazsa WindowTabs ilgili uygulamayı başlatıp yeniden dener.
+Workspaces.includeIndependent	Gruplanmamış pencereleri dahil et
+Workspaces.independentDescription	Sekme gruplarına dahil olmayan pencerelerin konumlarını kaydeder.
+Workspaces.groupsNow	Geçerli gruplar
+Workspaces.groupsNowDescription	Bu masaüstündeki sekmeleri ve bölmeleri yeniden düzenleyin.
+Workspaces.savedWorkspaces	Kaydedilmiş çalışma alanları
+Workspaces.savedDescription	Grupları ve pencere konumlarını kaydedin.
+Workspaces.help	Nasıl kullanılır\n1  Pencerelerinizi gruplandırıp yerleştirin ve “Çalışma alanını kaydet” düğmesine tıklayın.\n2  Bir çalışma alanı veya içindeki bir grubu seçip “Seçileni geri yükle” düğmesine tıklayın.\n3  Adı veya pencere başlığının eşleştirme yöntemini değiştirmek için öğeye çift tıklayın ya da üzerine gelip düzenle düğmesine tıklayın.\nWindowTabs önce açık pencereleri arar. Başlık değişmişse pencereyi uygulamasına göre tanıyabilir.\nVarsayılan olarak, bulunamayan pencerelerin uygulamalarını başlatmayı dener. Bu seçeneği kapatırsanız kullanılabilir uygulamaları sonuç ekranından başlatabilirsiniz.
+Workspaces.saveCurrent	Çalışma alanını kaydet
+Workspaces.restoreSelected	Seçileni geri yükle
+Workspaces.matchMethod	Eşleştirme yöntemi
+Workspaces.exactMatch	Tam eşleşme
+Workspaces.startsWith	Şununla başlar
+Workspaces.endsWith	Şununla biter
+Workspaces.contains	İçerir
+Workspaces.regularExpression	Düzenli ifade
+Workspaces.restoreTitle	Çalışma alanını geri yükleme
+Workspaces.restoredState	Geri yüklendi
+Workspaces.notFoundState	Bulunamadı
+Workspaces.failedState	Geri yüklenemedi
+Workspaces.notFoundHint	Bu pencereler kapalı olabilir veya ilgili uygulamalar çalışmıyor olabilir.
+Workspaces.noneSaved	Henüz kaydedilmiş çalışma alanı yok
+Workspaces.invalidSetting	Geçersiz çalışma alanı ayarı
+Workspaces.dataWarnings	Çalışma alanı verileri
+Workspaces.titleInvalid	Eşleştirilecek metin eksik veya 4.096 karakterden uzun.
+Workspaces.unknownMatchMethod	Pencere başlığını eşleştirme yöntemi bilinmiyor.
+Workspaces.expectedObject	Bir nesne bekleniyordu.
+Workspaces.expectedList	: bir liste bekleniyordu.
+Workspaces.missingPlacement	Pencere konumu belirtilmemiş.
+Workspaces.invalidTabLayout	Kaydedilen sekme düzeni geçersiz. Grup için geçerli varsayılan ayarlar kullanılacak.
+Workspaces.invalidSplit	Kaydedilen bölünmüş görünüm geçersiz. Grup bölünmeden geri yüklenecek.
+Workspaces.noValidWindows	Bu grupta geçerli pencere yok.
+Workspaces.unsupportedVersion	Bu çalışma alanı biçimi desteklenmiyor. Kayıtlı çalışma alanları değiştirilmeyecek.
+Diagnostics.rawReport	Ham JSON verisini göster
+Diagnostics.taskbarSummary	Görev çubuğunda gruplama
+Diagnostics.noGroups	Birden fazla pencere içeren grup yok
+Diagnostics.combined	Birleştirilmiş
+Diagnostics.singleWindow	Tek pencere
+Diagnostics.displays	Ekranlar ve ölçeklendirme
+Diagnostics.primary	Birincil
+Diagnostics.unknown	Bilinmeyen
+Diagnostics.environmentTitle	Çalışma zamanı ortamı
+Diagnostics.recentCrashes	Son çökmeler
+Diagnostics.description	Raporda pencere başlıkları ve dosya yolları yer almaz. Özellikle pencere ayrıntılarını eklediyseniz paylaşmadan önce raporu gözden geçirin.
+Diagnostics.copyReport	Raporu JSON biçiminde kopyala
+Diagnostics.includeWindowsHelp	Program adı, pencere sınıfı ve sekme ayarları gibi pencere ayrıntılarını ekler. Pencere başlıkları eklenmez.
+Diagnostics.refreshReport	Raporu yenile
+Diagnostics.reportCopied	Rapor kopyalandı
+Diagnostics.reportRefreshed	Rapor yenilendi
+Diagnostics.reportTitle	Tanılama raporu
+Diagnostics.projectPage	Proje sayfası
+Diagnostics.reportIssue	Sorun bildir
+Diagnostics.releases	Sürümleri görüntüle
+Diagnostics.releasesHint	Sürümleri görüntüle ↗
+Diagnostics.openCrashLog	Çökme günlüğü
+Diagnostics.resourcesTitle	Kaynaklar
+Diagnostics.resourcesHelp	WindowTabs uygulamasının işlemci ve bellek kullanımını görün.
+Diagnostics.chartsHelp	Kullanımın zamanla nasıl değiştiğini görmek için kaydı açın.
+Diagnostics.charts	Grafikler
+Diagnostics.chartsCpuMemory	İşlemci ve bellek
+Diagnostics.chartsSystemObjects	Sistem nesneleri
+Diagnostics.chartsWindowEvents	Pencere olayları
+Diagnostics.chartsGroupsTabs	Gruplar ve sekmeler
+Diagnostics.pointForMeaning	Açıklamasını görmek için işaretçiyi öğenin üzerine getirin.
+Diagnostics.privateMemoryMeaning	Diske aktarılan sayfalar da dahil olmak üzere WindowTabs’e ayrılan özel bellek.
+Diagnostics.dotNetObjectsMeaning	Sekme önizlemeleri dışında .NET nesnelerinin kullandığı bellek.
+Diagnostics.heapFreeMeaning	.NET yığınında yeni nesneler için ayrılan alan.
+Diagnostics.tabPicturesMeaning	Sekme önizlemelerinde kullanılan, arkada kalan her pencerenin son görüntüsü.
+Diagnostics.compiledCodeMeaning	WindowTabs çalışırken .NET’in bu işlemci için derlediği kod.
+Diagnostics.libraryDataMeaning	WindowTabs’in yüklediği Windows ve .NET kitaplıklarındaki yazılabilir veriler.
+Diagnostics.threadStacksMeaning	Her iş parçacığının işlev çağrıları ve yerel değişkenler için kullandığı bellek.
+Diagnostics.otherMemoryMeaning	Yukarıdaki kalemlere dahil olmayan özel bellek. Yerel kitaplıkların belleğini de içerir.
+Diagnostics.cpuMeaning	Ölçüm süresince WindowTabs’in kullandığı toplam işlemci kapasitesinin ortalama yüzdesi.
+Diagnostics.physicalMemoryMeaning	WindowTabs’in şu anda kullandığı RAM. Ayrı ölçülebiliyorsa paylaşılan bellek hariç tutulur.
+Diagnostics.threadsMeaning	Her grubun kendi iş parçacığı vardır. WindowTabs diğer işler için ek iş parçacıkları kullanır.
+Diagnostics.handlesMeaning	Dosya, işlem ve olay gibi sistem nesneleri için açık olan tanıtıcılar.
+Diagnostics.gdiObjectsMeaning	Bit eşlem, yazı tipi ve fırça gibi çizim kaynakları.
+Diagnostics.userObjectsMeaning	Pencere, menü ve simge gibi arabirim nesneleri.
+Diagnostics.eventHooksMeaning	Genel kancalar dahil olmak üzere pencere olaylarını alan tüm kancaların sayısı.
+Diagnostics.desktopHooksMeaning	Masaüstündeki tüm uygulamalarda pencere geçişi gibi olayları izleyen kancalar.
+Diagnostics.groupsMeaning	Tek pencereli gruplar da dahil olmak üzere tüm pencere grupları.
+Diagnostics.tabsMeaning	Tüm gruplardaki toplam pencere sayısı.
+Diagnostics.dotNetObjects	.NET nesneleri
+Diagnostics.heapFree	Yığındaki boş alan
+Diagnostics.compiledCode	Derlenmiş kod
+Diagnostics.libraryData	Kitaplık verileri
+Diagnostics.threadStacks	İş parçacığı yığınları
+Diagnostics.otherMemory	Diğer
+Diagnostics.collecting	Ölçülüyor…
+Diagnostics.cpu	CPU
+Diagnostics.privateMemory	Özel bellek
+Diagnostics.physicalMemory	Fiziksel bellek
+Diagnostics.managedHeap	.NET yığını
+Diagnostics.tabPictures	Sekme önizlemeleri
+Diagnostics.threads	İş parçacıkları
+Diagnostics.handles	Tanıtıcılar
+Diagnostics.gdiObjects	GDI nesneleri
+Diagnostics.userObjects	USER nesneleri
+Diagnostics.eventHooks	Olay kancaları
+Diagnostics.desktopHooks	Genel kancalar
+Diagnostics.groups	Gruplar
+Diagnostics.tabs	Sekmeler

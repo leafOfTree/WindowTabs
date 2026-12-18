@@ -1,0 +1,1368 @@
+GroupTemplates.unreadable	WindowTabs kan deze indeling voor groepssjablonen niet lezen. Uw opgeslagen sjablonen blijven ongewijzigd.
+GroupTemplates.locationUnavailable	Deze locatie in Verkenner kan niet worden gelezen. Open de map en sla de groep opnieuw op.
+GroupTemplates.saveAsTemplate	Als sjabloon opslaan
+GroupTemplates.launchNewGroup	Nieuwe groep openen
+GroupTemplates.captureFailed	Kan de groep niet opslaan. Controleer of de app of map van elk tabblad toegankelijk is.
+GroupTemplates.saving	Er wordt een groep opgeslagen. Probeer het daarna opnieuw.
+GroupTemplates.saveFromGroup	Groep als sjabloon opslaan…
+GroupTemplates.description	Sla een groep op als sjabloon om deze later opnieuw te openen.
+GroupTemplates.choose	Kies een groep om op te slaan
+GroupTemplates.items	Te openen items
+GroupTemplates.addItem	Item toevoegen
+GroupTemplates.removeItem	Verwijderen
+GroupTemplates.title	Groepssjablonen
+GroupTemplates.save	Huidige groep als sjabloon opslaan
+GroupTemplates.openGroup	Nieuwe groep openen vanuit een sjabloon
+GroupTemplates.manage	Groepssjablonen beheren
+GroupTemplates.edit	Bewerken
+GroupTemplates.delete	Sjabloon verwijderen
+GroupTemplates.target	App, map of bestand
+GroupTemplates.arguments	Opdrachtregelargumenten
+GroupTemplates.addFolder	Map toevoegen…
+GroupTemplates.chooseDirectory	Map kiezen…
+GroupTemplates.directory	Werkmap
+GroupTemplates.help	Slaat de apps en mappen van de groep op in de volgorde van de tabbladen. Niet-opgeslagen inhoud en appsessies worden niet meegenomen.
+GroupTemplates.invalid	Gebruik een unieke naam en behoud ten minste één item. Controleer of alle paden bestaan. U kunt het veld voor de werkmap leeg laten.
+GroupTemplates.groupClosed	De groep waaraan u het venster wilde toevoegen, is gesloten.
+GroupTemplates.alreadyOpen	Er stond al een venster open. Er is geen nieuw venster gevonden.
+GroupTemplates.leftGroup	Het venster is gesloten of uit de nieuwe groep gehaald.
+GroupTemplates.groupUnconfirmed	Er kon niet worden vastgesteld of het venster nog bij de nieuwe groep hoort.
+GroupTemplates.attachFailed	Het venster is geopend, maar niet op tijd aan de groep toegevoegd.
+GroupTemplates.unknownApp	Onbekende app
+GroupTemplates.hostOnly	Kan niet bepalen hoe deze app moet worden gestart.
+GroupTemplates.missingTarget	Bestand of map niet gevonden.
+GroupTemplates.editNotSaved	De wijzigingen zijn niet opgeslagen. Controleer de niet-beschikbare items of haal ze uit de lijst.
+GroupTemplates.noneSaved	Geen items om te starten. De sjabloon is niet opgeslagen.
+GroupTemplates.packageDirectory	Deze app heeft geen uitvoeringsalias. Laat het veld voor de werkmap leeg om de app te starten.
+Common.ok	OK
+Common.cancel	Annuleren
+Common.save	Opslaan
+Common.edit	Bewerken
+Common.refresh	Vernieuwen
+Common.name	Naam
+Common.title	Titel
+Common.left	Links
+Common.top	Boven
+Common.bottom	Onder
+Common.center	Midden
+Common.right	Rechts
+Common.never	Nooit
+Common.whenMaximized	Bij gemaximaliseerd venster
+Common.always	Altijd
+Common.operationFailed	Bewerking mislukt
+Messages.alreadyRunning	WindowTabs wordt al uitgevoerd.
+Messages.couldNotContinue	WindowTabs kan niet doorgaan
+Messages.settingsSaveFailed	Opslaan van instellingen mislukt
+Messages.settingsError	Instellingsfout
+Updates.prereleases	Voorlopige versies opnemen
+Updates.prereleaseHint	Probeer nieuwe functies eerder uit met voorlopige versies. Deze kunnen minder stabiel zijn.
+Updates.skip	Deze versie overslaan
+Updates.reminders	Herinner me aan deze versie
+Updates.skipped	Herinneringen voor deze versie uit
+Updates.saveOnly	Alleen downloaden
+Updates.save	Bestand downloaden
+Updates.downloaded	Download voltooid
+Updates.saved	Opnieuw downloaden
+Updates.title	WindowTabs-updates
+Updates.available	Update beschikbaar
+Updates.check	Nu controleren
+Updates.checking	Controleren…
+Updates.latest	U hebt de nieuwste versie
+Updates.failed	Controleren op updates is mislukt
+Updates.download	Naar downloadpagina
+Updates.install	Downloaden en bijwerken
+Updates.installed	WindowTabs is bijgewerkt naar {0}
+Updates.restartHint	WindowTabs start opnieuw om de update te voltooien
+Updates.connecting	Verbinden…
+Updates.downloading	Downloaden
+Updates.verifying	Verifiëren…
+Updates.installFailed	Bijwerken mislukt. U kunt deze versie downloaden via GitHub.
+Updates.openRelease	Releasepagina openen
+Updates.automatic	Automatisch op updates controleren
+Updates.description	Dagelijks op GitHub controleren op WindowTabs-updates
+Tray.exit	WindowTabs afsluiten
+Tray.errorTitle	WindowTabs heeft een probleem ondervonden
+Tray.errorText	WindowTabs blijft actief. Klik om de details in het crashlogboek te bekijken.
+MagicCards.fileExplorer	Verkenner
+MagicCards.window	Venster
+SwitchScope.group	In groep
+TabMenu.globalBorder	Standaard groepsrand
+TabMenu.useGlobalBorder	Algemene instellingen gebruiken
+TabMenu.borderPreview	Actief venster
+TabMenu.borderThickness	Dikte
+TabMenu.borderCornerRadius	Hoekstraal
+TabMenu.borderBehavior	Gedrag
+TabMenu.borderTabs	Tabbalk opnemen
+TabMenu.borderActiveOnly	Inactieve randen verbergen in plaats van dimmen
+TabMenu.borderOpacityUnit	Dekking (%)
+TabMenu.borderInvalid	Voer #RRGGBB in
+TabMenu.borderHex	Aangepaste HEX-kleur
+TabMenu.borderMatch	Vensterhoeken volgen
+TabMenu.borderCornerHint	Past de hoeken van de rand automatisch aan die van het venster aan. Gemaximaliseerde vensters hebben altijd rechte hoeken.
+TabMenu.borderAutoRadius	Automatische hoeken
+TabMenu.borderOpacity	Dekking van de groepsrand
+TabMenu.showGroupBorder	Rand van deze groep tonen
+TabMenu.groupBorder	Groepsrand
+TabMenu.borderWidth	Dikte van de groepsrand
+TabMenu.borderColor	Kleur van de groepsrand
+TabMenu.borderAuto	Groepskleur gebruiken
+TabMenu.borderOff	Uit
+TabMenu.borderEdit	Groepsrand…
+TabMenu.borderPalette	Kleur
+TabMenu.borderRadius	Hoekstraal van de groepsrand
+TabMenu.borderReset	Herstellen
+TabMenu.borderSquare	Rechte hoeken
+TabMenu.borderSample	Voorbeeld
+TabMenu.borderPinned	Maak de groep los om deze rand te zien
+TabMenu.borderSingle	Voeg een tweede venster toe om deze rand te zien
+TabMenu.taskbarIcon	Taakbalkpictogram
+TabMenu.iconDocument	Document
+TabMenu.iconDrive	Schijfstation
+TabMenu.iconPrinter	Printer
+TabMenu.iconRecycle	Prullenbak
+TabMenu.setTabIcon	Tabbladpictogram instellen
+TabMenu.setTaskbarIcon	Taakbalkpictogram instellen
+TabMenu.chooseEmoji	Emoji of tekst kiezen…
+TabMenu.searchEmoji	Emoji’s zoeken
+TabMenu.emojiLoading	Emoji’s laden…
+TabMenu.emojiUnavailable	Kan emoji’s niet laden. Probeer het tabblad ‘Veelgebruikt’.
+TabMenu.emojiEmpty	Geen overeenkomende emoji’s
+TabMenu.emojiCategories.0	Veelgebruikt
+TabMenu.emojiCategories.1	Smileys en emoties
+TabMenu.emojiCategories.2	Mensen en gebaren
+TabMenu.emojiCategories.3	Dieren en natuur
+TabMenu.emojiCategories.4	Eten en drinken
+TabMenu.emojiCategories.5	Reizen en plaatsen
+TabMenu.emojiCategories.6	Activiteiten en voorwerpen
+TabMenu.emojiCategories.7	Symbolen en vlaggen
+TabMenu.emojiResults	Zoekresultaten
+TabMenu.emojiTones.0	Standaardhuidskleur
+TabMenu.emojiTones.1	Lichte huidskleur
+TabMenu.emojiTones.2	Lichtgetinte huidskleur
+TabMenu.emojiTones.3	Getinte huidskleur
+TabMenu.emojiTones.4	Donkergetinte huidskleur
+TabMenu.emojiTones.5	Donkere huidskleur
+TabMenu.systemEmojiHint	Druk op Win + . om een Windows-emoji te kiezen.
+TabMenu.customIconInput	Plak een emoji of typ tekst
+TabMenu.noIconChoices	Geen pictogrammen beschikbaar
+TabMenu.iconStar	Ster
+TabMenu.iconHeart	Hart
+TabMenu.iconHome	Huis
+TabMenu.iconFolder	Map
+TabMenu.iconNote	Notities
+TabMenu.iconBook	Lezen
+TabMenu.iconWork	Werk
+TabMenu.iconTools	Gereedschap
+TabMenu.iconMusic	Muziek
+TabMenu.iconGame	Games
+TabMenu.iconGlobe	Web
+TabMenu.iconCoffee	Pauze
+TabMenu.currentIcon	Huidig pictogram
+TabMenu.tabIcon	Tabbladpictogram
+TabMenu.systemTabIcons	Windows-pictogrammen
+TabMenu.appTabIcons	Geopende toepassingen
+TabMenu.recentTabIcons	Recent gebruikte eigen pictogrammen
+TabMenu.iconApplication	App
+TabMenu.iconInformation	Informatie
+TabMenu.iconWarning	Waarschuwing
+TabMenu.iconError	Fout
+TabMenu.iconQuestion	Vraag
+TabMenu.iconShield	Schild
+TabMenu.closeSelected	Geselecteerde tabbladen sluiten
+TabMenu.windowBehavior	Venstergedrag
+TabMenu.groupTopmost	Groep altijd op de voorgrond houden
+TabMenu.keepWindowSizes	Grootte en positie van elk venster behouden
+TabMenu.transparentMode	Inactieve vensters buiten het scherm houden
+TabMenu.transparentModeNote	Handig voor transparante vensters.
+TabMenu.dragToPlace	Sleep een tabblad met de rechtermuisknop ingedrukt langs de vensterrand
+TabMenu.dragToChangePosition	Sleep een tabblad met de rechtermuisknop ingedrukt naar een andere vensterrand
+TabMenu.draggedPlace	Aangepaste positie
+TabMenu.split	Gesplitste weergave
+TabMenu.splitPickRight	Venster rechts toevoegen…
+TabMenu.splitPickBelow	Venster onderaan toevoegen…
+TabMenu.splitPickLeft	Venster links toevoegen…
+TabMenu.splitPickAbove	Venster bovenaan toevoegen…
+TabMenu.splitEmpty	Sleep een tabblad of venster hierheen
+TabMenu.splitChoose	Venster kiezen…
+TabMenu.splitOr	of
+TabMenu.click	Klik
+TabMenu.pickAdd	Toevoegen
+TabMenu.pickToggle	Selectie wisselen
+TabMenu.pickMultiple	Meervoudige selectie
+TabMenu.pickRange	Bereik selecteren
+TabMenu.closeWindows	Vensters sluiten…
+TabMenu.addSelectedCount	Geselecteerde vensters toevoegen ({0})
+TabMenu.createGroupCount	Nieuwe groep ({0})
+TabMenu.addToWindowGroup	Toevoegen aan de groep met: {0}
+TabMenu.closeSelectedCount	Geselecteerde vensters sluiten ({0})
+TabMenu.selectionHidden	Geselecteerde vensters buiten de huidige resultaten: {0}
+TabMenu.pinnedProtected	Vastgemaakt en beveiligd
+TabMenu.confirmSelection	Bevestigen
+TabMenu.addExisting	Een bestaand venster toevoegen
+TabMenu.splitSearch	Zoek een venster voor dit deelvenster op titel of appnaam
+TabMenu.splitShow	Gesplitste weergave tonen
+TabMenu.splitNoWindows	Geen andere vensters
+TabMenu.splitMerge	Gesplitste weergave beëindigen
+TabMenu.splitMakeStacked	Deelvensters onder elkaar plaatsen
+TabMenu.splitMakeSideBySide	Deelvensters naast elkaar plaatsen
+TabMenu.splitSwap	Deelvensters verwisselen
+TabMenu.splitEqual	Deelvensters even groot maken
+TabMenu.splitRatio	Scheiding tussen deelvensters
+TabMenu.splitFailed	De vensters passen niet in deze indeling. De gesplitste weergave is beëindigd.
+TabMenu.top	Boven
+TabMenu.bottom	Onder
+TabMenu.showIconsOnly	Alleen pictogrammen tonen
+TabMenu.newTab	Nieuw tabblad
+TabMenu.renameTab	Naam wijzigen
+TabMenu.restoreTabName	Naam herstellen
+TabMenu.pinTab	Vastmaken
+TabMenu.unpinTab	Losmaken
+TabMenu.sortTabs	Sorteren op app en titel
+TabMenu.combineTaskbarIcons	Pictogrammen op de taakbalk groeperen
+TabMenu.combineBlockedPermissions	Pictogrammen niet gegroepeerd. Controleer of WindowTabs en alle apps in de groep met dezelfde rechten worden uitgevoerd.
+TabMenu.combineBlockedDesktop	Niet gegroepeerd: Windows heeft niet doorgegeven op welk virtueel bureaublad deze vensters staan
+TabMenu.combineBlockedPlacement	Niet gegroepeerd: Windows stond niet toe dat de taakbalkknop naar dit virtuele bureaublad werd verplaatst
+TabMenu.chooseTabIconFile	Uit bestand kiezen…
+TabMenu.changeTabIcon	Tabbladpictogram wijzigen…
+TabMenu.restoreTabIcon	Tabbladpictogram herstellen
+TabMenu.invalidTabIcon	Dit bestand kan niet als pictogram of afbeelding worden gelezen.
+TabMenu.changeTaskbarIcon	Taakbalkpictogram wijzigen…
+TabMenu.restoreTaskbarIcon	Taakbalkpictogram herstellen
+TabMenu.taskbarIconFiles	Pictogrambestanden (*.ico, *.png, *.jpg, *.jpeg, *.bmp, *.gif, *.exe, *.dll)|*.ico;*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.exe;*.dll|Alle bestanden (*.*)|*.*
+TabMenu.numberShortcut	Tabbladen op nummer kiezen
+TabMenu.tabShortcuts	Sneltoetsen voor tabbladen gebruiken
+TabMenu.enableTabs	Tabbladen gebruiken
+TabMenu.autoGroupWindows	Vensters automatisch groeperen
+TabMenu.close	Sluiten
+TabMenu.closeOthers	Andere tabbladen sluiten
+TabMenu.closeToRight	Tabbladen rechts sluiten
+TabMenu.closeBelow	Tabbladen eronder sluiten
+TabMenu.closeAll	Alle tabbladen sluiten
+TabMenu.settings	Instellingen…
+DropMenu.copy	Kopiëren
+DropMenu.move	Verplaatsen
+DropMenu.moveTo	Naar %1 verplaatsen
+DropMenu.copyTo	Naar %1 kopiëren
+TitleBarDrop.holdShift	Shift vasthouden
+TitleBarDrop.holdCtrl	Ctrl vasthouden
+TitleBarDrop.off	Uit
+SettingsWindow.title	WindowTabs-instellingen
+SettingsWindow.search	Zoeken
+SettingsWindow.searchSettings	Instellingen doorzoeken
+SettingsWindow.searchSuggestions	Zoeksuggesties
+SettingsWindow.sidebar	Zijbalk
+SettingsWindow.searchResults	Zoekresultaten
+SettingsWindow.noMatches	Geen overeenkomende instellingen.
+SettingsWindow.followWindows	Windows-taal gebruiken
+SettingsWindow.howToUse	Gebruiksaanwijzing
+SettingsWindow.pageScroll	Schuifbalk van de pagina
+Pages.general	Algemeen
+Pages.appearance	Vormgeving
+Pages.shortcuts	Sneltoetsen
+Pages.appRules	Appregels
+Pages.workspaces	Werkruimten
+Pages.diagnostics	Ondersteuning
+Pages.mouseGestures	Gebaren
+Settings.colorWords	tabblad kleur
+Settings.tabTextWords	tabblad tekst titel lettertype kleur sluitknop
+Settings.sizeWords	grootte
+Settings.hotkeyWords	sneltoets hotkey
+Settings.theme.caption	Thema
+Settings.theme.description	Met ‘Systeem’ volgt het thema de lichte of donkere modus die u in Windows voor apps hebt gekozen.
+Settings.theme.keywords	donkere modus donker thema
+Settings.language.caption	Taal
+Settings.language.description	Met ‘Windows-taal gebruiken’ neemt WindowTabs de weergavetaal van Windows over. Als die taal niet beschikbaar is, gebruikt WindowTabs Engels.
+Settings.language.keywords	taal weergavetaal landinstelling locale
+Settings.launchAtSignIn.caption	Starten met Windows
+Settings.launchAtSignIn.description	Wordt na het aanmelden uitgevoerd in het systeemvak.
+Settings.launchAtSignIn.keywords	opstarten automatisch starten autostart
+Settings.restoreSession.caption	Laatste sessie na het aanmelden herstellen
+Settings.restoreSession.description	Herstelt de groepen, posities en gesplitste weergaven van de vensters.
+Settings.restoreSession.keywords	sessie herstart
+Settings.enableTabsByDefault.caption	Tabbladen gebruiken in nieuwe apps
+Settings.enableTabsByDefault.description	Geldt alleen voor apps die na deze wijziging voor het eerst worden gedetecteerd. Bestaande apps behouden hun tabbladinstelling.
+Settings.dimInactiveGroups.caption	Tabbladen in inactieve groepen dimmen
+Settings.dimInactiveGroups.description	Maakt de actieve groep gemakkelijker te herkennen.
+Settings.dimInactiveGroups.keywords	dimmen vervagen donkerder fade
+Settings.mouseGestures.caption	Gebaren gebruiken
+Settings.mouseGestures.description	Teken een gebaar met de rechtermuisknop ingedrukt of druk op een ingestelde toets om een actie uit te voeren.
+Settings.mouseGestures.keywords	muisgebaren beweging slepen rechtsklik
+Settings.gestureHint.caption	Een hint tonen tijdens het tekenen van een gebaar
+Settings.gestureHint.description	Toont naast de aanwijzer welke actie het gebaar uitvoert.
+Settings.gestureHint.keywords	tooltip hint muisgebaar feedback
+Settings.gestureTrail.caption	Spoor tonen tijdens het tekenen
+Settings.gestureTrail.description	Toont het spoor van de aanwijzer op het scherm zolang u de rechtermuisknop ingedrukt houdt.
+Settings.gestureTrail.keywords	muisgebaar lijn spoor pad
+Settings.screenEdge.caption	Schermrand
+Settings.screenEdge.description	Draai aan het muiswiel of klik met de middelste muisknop aan een buitenrand van het scherm om een actie uit te voeren.
+Settings.screenEdge.keywords	muisgebaar rand wiel middelste muisknop volume
+Settings.hotCorners.caption	Schermhoeken
+Settings.hotCorners.description	Laat de aanwijzer in een buitenhoek van het scherm rusten om een actie uit te voeren.
+Settings.hotCorners.keywords	muisgebaar actieve hoek activeren
+Settings.freehandSimilarity.caption	Minimale gelijkenis voor vrij getekende gebaren (%)
+Settings.freehandSimilarity.description	De actie wordt alleen uitgevoerd als het meest gelijkende gebaar dit percentage haalt.
+Settings.freehandSimilarity.keywords	muisgebaar vorm overeenkomst drempel gevoeligheid
+Settings.hotCornerDelay.caption	Vertraging voor actieve hoeken (ms)
+Settings.hotCornerDelay.description	Hoe lang de aanwijzer in een hoek moet blijven voordat de actie wordt uitgevoerd.
+Settings.hotCornerDelay.keywords	actieve hoek vertraging wachttijd ms
+Settings.pauseInFullScreen.caption	Pauzeren bij een app op volledig scherm
+Settings.pauseInFullScreen.description	De app op volledig scherm verwerkt sneltoetsen en gebaren. WindowTabs toont meldingen zodra u de app sluit of de modus Volledig scherm verlaat.
+Settings.pauseInFullScreen.keywords	volledig scherm niet storen fullscreen
+Settings.keepStrip	Smalle strook
+Settings.hideFully	Volledig verbergen
+Settings.followAutoHide	Standaard
+Settings.autoHideStyle.caption	Verbergstijl
+Settings.autoHideStyle.description	Wijs de smalle strook aan om de tabbladen te zien. Is de strook verborgen, wijs dan de titelbalk van de groep aan.
+Settings.autoHideStyle.keywords	tabbladen automatisch verbergen aanwijzen muis
+Settings.hideSingleTab.caption	Manier van verbergen bij één venster
+Settings.hideSingleTab.description	Standaard gelden de instellingen voor automatisch verbergen.
+Settings.hideSingleTab.keywords	één tabblad automatisch verbergen
+Settings.autoHide.caption	Tabbladen automatisch verbergen
+Settings.autoHide.description	Kies wanneer de tabbladbalk wordt verborgen.
+Settings.autoHide.keywords	samenvouwen inklappen verbergen collapse
+Settings.titleBarDrop.caption	Vensters groeperen door titelbalken te slepen
+Settings.titleBarDrop.description	Sleep het venster aan de titelbalk. Laat los zodra het tabblad dicht bij dat van een ander venster staat.
+Settings.titleBarDrop.keywords	slepen neerzetten venster samenvoegen
+Settings.groupBorderStyle.description	Pas de standaardrand aan en kies of de tabbalk binnen de rand valt.
+Settings.groupBorderStyle.keywords	omtrek kader HEX afronding dekking dikte kleur straal tabbalk actief inactief gedrag
+Settings.borderIncludesTabs.caption	Tabbalk binnen de groepsrand plaatsen
+Settings.borderIncludesTabs.description	Trek de rand om de zichtbare tabbalk buiten het venster.
+Settings.borderIncludesTabs.keywords	omsluiten kader tabbalk
+Settings.activeGroupBorderOnly.caption	Alleen de rand van de actieve groep tonen
+Settings.activeGroupBorderOnly.description	Verberg inactieve groepsranden in plaats van ze te dimmen.
+Settings.activeGroupBorderOnly.keywords	focus inactief omtrek
+Settings.showGroupBorders.caption	Groepsranden tonen
+Settings.showGroupBorders.description	Toon een rand om groepen van twee of meer vensters.
+Settings.showGroupBorders.keywords	omtrek kader dikte afronding
+Settings.iconsOnly.description	Tabbladen tonen alleen hun pictogram zonder titel.
+Settings.iconsOnly.keywords	compact titels
+Settings.showTabsOnSwitch.caption	Tabbladen kort tonen na het wisselen
+Settings.showTabsOnSwitch.description	Toont de tabbladbalk ongeveer één seconde zodat u ziet welk tabblad actief is.
+Settings.showTabsOnSwitch.keywords	kort tonen glimp peek
+Settings.tabPosition.caption	Tabbladpositie
+Settings.tabPosition.keywords	verplaatsen verticaal horizontaal zijbalk boven onder links rechts
+Settings.tabColumnWidthHint	Voor tabbladen links of rechts. Sleep de kolomrand om de breedte van één groep aan te passen, tot alleen de pictogrammen overblijven.
+Settings.tabColumnWidth.caption	Breedte van verticale tabbladen
+Settings.tabColumnWidth.keywords	verticaal zijbalk breedte grootte
+Settings.tabAlignment.caption	Tabbladuitlijning
+Settings.tabAlignment.description	U kunt ook de rechtermuisknop op een tabblad ingedrukt houden en de tabbladbalk langs de vensterrand slepen.
+Settings.tabAlignment.keywords	verplaatsen uitlijning positie
+Settings.combineTaskbarIcons.caption	Taakbalkpictogrammen per groep groeperen
+Settings.combineTaskbarIcons.keywords	samenvoegen groeperen
+Settings.replaceAltTab.caption	WindowTabs gebruiken voor Alt+Tab
+Settings.replaceAltTab.description	Vervangt de vensterwisselaar van Windows.
+Settings.replaceAltTab.keywords	taakwisselaar vensterwisselaar
+Settings.switcherStyle.caption	Stijl van de vensterwisselaar
+Settings.switcherStyle.description	Horizontaal (pictogrammen), Verticaal (lijst) of Magische kaarten.
+Settings.switcherStyle.keywords	indeling weergave layout
+Settings.switcherShortcuts.caption	Sneltoetsen voor de vensterwisselaar gebruiken
+Settings.switcherShortcuts.description	Druk op Q om te zoeken of op F om de toetsen voor het kiezen van een venster te zien. G toont de groep van het oorspronkelijke venster en T die van het geselecteerde venster. Druk nogmaals op G of T om terug te gaan.
+Settings.switcherShortcuts.keywords	Alt+Tab
+Settings.groupWindowsInSwitcher.caption	Vensters groeperen in Alt+Tab
+Settings.groupWindowsInSwitcher.description	Elke groep verschijnt als één item met hetzelfde pictogram als op de taakbalk.
+Settings.groupWindowsInSwitcher.keywords	vensterwisselaar
+Settings.nextTab.caption	Naar het volgende tabblad gaan
+Settings.nextTab.description	Toont het venster van het volgende tabblad in deze groep.
+Settings.previousTab.caption	Naar het vorige tabblad gaan
+Settings.previousTab.description	Toont het venster van het vorige tabblad in deze groep.
+Settings.lastUsedTab.caption	Naar het laatst gebruikte tabblad gaan
+Settings.lastUsedTab.description	Gaat terug naar het vorige actieve tabblad; druk nogmaals om terug te keren.
+Settings.lastUsedTab.keywords	sneltoets recent terug wisselen
+Settings.searchTabs.caption	Tussen vensters schakelen
+Settings.searchTabs.description	Schakelt naar een venster op basis van de venstertitel of appnaam.
+Settings.searchTabs.keywords	zoeken vinden
+Settings.switchGroups.caption	Tussen groepen schakelen
+Settings.switchGroups.description	Schakelt naar een venstergroep op naam, titel of app.
+Settings.switchGroups.keywords	zoeken groep tabbladen
+Settings.listNext.caption	Omlaag in de lijst gaan
+Settings.listNext.description	Verplaatst de selectie omlaag zoals de toets ↓. Werkt alleen in het opdrachtenpalet en bij het zoeken naar vensters.
+Settings.listNext.keywords	volgende omlaag selecteren verplaatsen palet zoeken
+Settings.listPrevious.caption	Omhoog in de lijst gaan
+Settings.listPrevious.description	Verplaatst de selectie omhoog zoals de toets ↑. Werkt alleen in het opdrachtenpalet en bij het zoeken naar vensters.
+Settings.listPrevious.keywords	vorige omhoog selecteren verplaatsen palet zoeken
+Settings.commandPalette.caption	Opdrachtenpalet
+Settings.commandPalette.description	Zoek opdrachten en instellingen op naam. Kies een opdracht om deze uit te voeren of een instelling om de waarde te wijzigen.
+Settings.commandPalette.keywords	acties zoeken overal
+Settings.newTab.caption	Nieuw tabblad
+Settings.newTab.description	Opent een extra venster van de app op het actieve tabblad.
+Settings.newTab.keywords	nieuw venster starten
+Settings.closeTab.caption	Tabblad sluiten
+Settings.closeTab.description	Sluit het venster van het actieve tabblad.
+Settings.closeTab.keywords	venster sluiten
+Settings.workspaceWords	werkruimte indeling
+Settings.saveWorkspace.caption	Werkruimte opslaan
+Settings.saveWorkspace.description	Slaat de huidige vensters met hun groepen en posities op als een nieuwe werkruimte.
+Settings.restoreWorkspace.caption	Werkruimte herstellen
+Settings.restoreWorkspace.description	Herstelt de laatst opgeslagen of herstelde werkruimte.
+Settings.splitWords	gesplitste weergave deelvenster
+Settings.editGroups.caption	Groepen bewerken…
+Settings.editGroups.description	Verplaats tabbladen tussen groepen of voeg hele groepen samen. Sla de wijzigingen op om ze toe te passen.
+Settings.editGroups.keywords	groepseditor indeling herschikken ordenen
+Settings.splitPickRight.caption	Venster rechts toevoegen…
+Settings.splitPickRight.description	Kies een geopend venster en plaats het rechts van het huidige venster.
+Settings.splitPickBelow.caption	Venster onderaan toevoegen…
+Settings.splitPickBelow.description	Kies een geopend venster en plaats het onder het huidige venster.
+Settings.splitPickLeft.caption	Venster links toevoegen…
+Settings.splitPickLeft.description	Kies een geopend venster en plaats het links van het huidige venster.
+Settings.splitPickAbove.caption	Venster bovenaan toevoegen…
+Settings.splitPickAbove.description	Kies een geopend venster en plaats het boven het huidige venster.
+Settings.splitFocusLeft.caption	Naar het linker deelvenster gaan
+Settings.splitFocusLeft.description	Verplaats de focus naar het deelvenster links van het huidige deelvenster.
+Settings.splitFocusRight.caption	Naar het rechter deelvenster gaan
+Settings.splitFocusRight.description	Verplaats de focus naar het deelvenster rechts van het huidige deelvenster.
+Settings.splitFocusUp.caption	Naar het deelvenster erboven gaan
+Settings.splitFocusUp.description	Verplaats de focus naar het deelvenster boven het huidige deelvenster.
+Settings.splitFocusDown.caption	Naar het deelvenster eronder gaan
+Settings.splitFocusDown.description	Verplaats de focus naar het deelvenster onder het huidige deelvenster.
+Settings.switchTabsByNumber.description	Houd een wijzigingstoets ingedrukt en druk op een cijfer van 1 tot en met 9.
+Settings.switchTabsByNumber.keywords	cijfer nummer
+Settings.numberShortcut.caption	Wijzigingstoets voor 1–9
+Settings.numberShortcut.keywords	nummer cijfer getal
+Settings.enableNumberLeader.caption	Van tabblad wisselen met een voorlooptoets
+Settings.enableNumberLeader.description	Druk op de voorlooptoets en daarna op de toetsen die op het gewenste tabblad staan. Druk op Esc om te annuleren.
+Settings.leaderKeys.caption	Selectietoetsen
+Settings.leaderKeys.description	Voer de toetsen in de volgorde van de tabbladen in, zonder herhalingen. Gebruik A–Z, 0–9 of leestekens zoals de komma en de puntkomma.
+Settings.leaderKeys.keywords	voorlooptoets leader toetsen letters basisrij
+Settings.leaderKeyPresets.0	123456789
+Settings.leaderKeyPresets.1	QWERTYUIOP
+Settings.leaderKeyPresets.2	ASDFGHJKL;
+Settings.invalidLeaderKeys	Voer ten minste één toets in. Gebruik A–Z, 0–9 of leestekens waarvoor Shift niet nodig is. Gebruik elke toets maar één keer.
+Settings.numberLeader.caption	Voorlooptoets
+Settings.tabColors	Tabbladkleur
+Settings.customTabColor	Aangepast…
+Settings.clearTabColor	Kleur verwijderen
+Settings.rememberTabColor	Tabbladkleur voor deze app onthouden
+Settings.rememberGroupColor	Tabbladkleur voor deze groep onthouden
+Settings.tabColorNames.0	Grijs
+Settings.tabColorNames.1	Blauw
+Settings.tabColorNames.2	Rood
+Settings.tabColorNames.3	Mosterdgeel
+Settings.tabColorNames.4	Groen
+Settings.tabColorNames.5	Roze
+Settings.tabColorNames.6	Paars
+Settings.tabColorNames.7	Petrolblauw
+Settings.tabColorNames.8	Oranje
+Settings.tabColorNames.9	Violet
+Settings.tabColorNames.10	Olijfgroen
+Settings.tabColorNames.11	Rozerood
+Settings.tabColorNames.12	Mosgroen
+Settings.tabColorNames.13	Marineblauw
+Settings.tabColorNames.14	Blauwgroen
+Settings.tabColorNames.15	Roestbruin
+Settings.tabColorNames.16	Zwart
+Settings.tabColorNames.17	Wit
+Settings.tabColorSample	Aa
+Settings.tabColorMode.caption	Kleurtoewijzing voor tabbladen
+Settings.tabColorMode.description	Wijs kleuren automatisch toe per venster of app.
+Settings.tabColorMode.keywords	inkleuren kleuren regenboog
+Settings.colorsOff	Uit
+Settings.byWindow	Per venster
+Settings.byApp	Per app
+Settings.tabColorMenuHint	Kies in het tabbladmenu een kleur voor dat tabblad. Deze kleur heeft voorrang en blijft zichtbaar als u de automatische kleurtoewijzing uitschakelt.
+Settings.tabColorStyle.caption	Kleuren weergeven als
+Settings.tabColorStyle.keywords	streep vulling
+Settings.tabColorPreset.caption	Voorinstelling voor tabbladkleuren
+Settings.tabColorPreset.keywords	tabblad kleuren kleur thema palet kleurenschema
+Settings.stripe	Streep
+Settings.fill	Vulling
+Settings.numberShortcutMenuHint	In het tabbladmenu kunt u sneltoetsen met cijfers per app in- of uitschakelen.
+Settings.tabShortcutsHint	Tabbladsneltoetsen werken alleen in vensters met tabbladen; schakel ze voor één app uit via het tabbladmenu.
+Settings.numberShortcutOff	Uit
+Settings.numberShortcutCtrl	Ctrl
+Settings.numberShortcutAlt	Alt
+Settings.activateOnHover.caption	Van tabblad wisselen bij aanwijzen
+Settings.activateOnHover.description	Houd de muisaanwijzer op een tabblad in plaats van te klikken.
+Settings.activateOnHover.keywords	muis aanwijzen zweven
+Settings.tabHoverPreview.caption	Venstervoorbeeld tonen bij aanwijzen van een tabblad
+Settings.tabHoverPreview.description	Houd de muisaanwijzer op een tabblad op de achtergrond om het venster en de volledige titel te zien.
+Settings.tabHoverPreview.keywords	miniatuur schermafbeelding afbeelding voorbeeld aanwijzen
+Settings.shiftScroll.caption	Van tabblad wisselen met Shift en het muiswiel
+Settings.shiftScroll.description	Dit werkt overal in een gegroepeerd venster. Op de tabbladbalk kunt u zonder Shift scrollen.
+Settings.shiftScroll.keywords	muiswiel scrollen
+Settings.ctrlScroll.caption	Tabbladen verplaatsen met Ctrl en het muiswiel
+Settings.ctrlScroll.description	Houd Ctrl ingedrukt en scrol op de tabbladbalk om het actieve tabblad te verplaatsen.
+Settings.ctrlScroll.keywords	muiswiel herschikken volgorde
+Settings.middleClickClose.caption	Tabblad sluiten met de middelste muisknop
+Settings.middleClickClose.description	Klik met het muiswiel op een tabblad om het bijbehorende venster te sluiten.
+Settings.middleClickClose.keywords	muiswiel klikken middelste knop
+Settings.tabTextColor.caption	Tekst
+Settings.tabOpacity.caption	Dekking van tabbladen (%)
+Settings.tabOpacity.description	Onder 100% zijn tabbladen doorschijnend. Onder de muisaanwijzer worden ze ondoorzichtig.
+Settings.tabOpacity.keywords	transparantie transparant doorschijnend alfa
+Settings.activeTabIndicator.caption	Markering van actief tabblad
+Settings.activeTabIndicator.description	Kies hoe het actieve tabblad wordt gemarkeerd.
+Settings.activeTabIndicator.keywords	geselecteerd tabblad markeren
+Settings.indicatorStyles.0	Lange balk
+Settings.indicatorStyles.1	Korte balk
+Settings.indicatorStyles.2	Zijbalk
+Settings.indicatorStyles.3	Omlijning
+Settings.indicatorStyles.4	Uit
+Settings.tabTextBold.caption	Tabbladtekst vet weergeven
+Settings.tabTextBold.description	Bepaalt welke tabbladtitels vet worden weergegeven.
+Settings.tabAddButton.caption	Knop voor een nieuw tabblad tonen
+Settings.tabAddButton.keywords	plus toevoegen bestaand venster aanwijzen tonen verbergen
+Settings.addButtonHover	Bij aanwijzen
+Settings.tabCloseButton.caption	Sluitknoppen tonen
+Settings.tabCloseButton.description	Bepaalt op welke tabbladen de × wordt weergegeven waarmee het venster wordt gesloten.
+Settings.tabCloseButton.keywords	sluitknop sluiten x verbergen
+Settings.closeOnActiveAndHover	Op het actieve tabblad en bij aanwijzen
+Settings.closeOnActive	Alleen actief tabblad
+Settings.boldAllTabs	Alle tabbladen
+Settings.tabNormalBgColor.caption	Inactief tabblad
+Settings.tabActiveBgColor.caption	Actief tabblad
+Settings.tabHighlightBgColor.caption	Tabblad onder de aanwijzer
+Settings.tabFlashBgColor.caption	Tabblad dat om aandacht vraagt
+Settings.tabFlashBgColor.description	Het tabblad krijgt deze kleur als het venster om aandacht vraagt, bijvoorbeeld wanneer de knop op de taakbalk knippert.
+Settings.tabFlashBgColor.keywords	tabblad knipperen aandacht waarschuwing gevaar melding kleur
+Settings.tabStyle.caption	Tabbladstijl
+Settings.tabStyle.description	Kies de vorm van de tabbladen boven of onder het venster. Aan de zijkanten geldt altijd de stijl ‘Zwevend’.
+Settings.tabStyle.keywords	vorm map zwevend capsule
+Settings.tabHeightHint	Tabbladen links of rechts hebben een minimumhoogte van 32 px.
+Settings.tabHeight.caption	Tabbladhoogte
+Settings.tabMaxWidth.caption	Maximale tabbladbreedte
+Settings.tabOverlap.caption	Tabbladafstand
+Settings.tabOverlap.keywords	ruimte tussenruimte opening
+Settings.tabIndent.caption	Zijmarge
+Settings.tabIndent.description	Afstand tot de vensterranden.
+Settings.tabIndent.keywords	inspringing opvulling marge
+Settings.appRules.description	Kies welke apps tabbladen gebruiken en van welke apps de vensters automatisch worden gegroepeerd.
+Settings.appRules.keywords	proces programma toepassing
+Settings.workspaces.description	Sla vensterindelingen op en herstel ze.
+Settings.workspaces.keywords	sessie
+Settings.diagnostics.description	Bekijk het diagnoserapport en lees waar u hulp kunt krijgen.
+Settings.diagnostics.keywords	over versie logboek log
+Settings.recordResources.caption	Gebruik van systeembronnen registreren
+Settings.recordResources.description	Meet het gebruik van systeembronnen elke 5 seconden op de achtergrond. De gegevens van de afgelopen 24 uur worden alleen in het geheugen bewaard.
+Settings.recordResources.keywords	cpu geheugen geschiedenis gebruik monitor lek
+Settings.settingsLocation.caption	Locatie
+Settings.settingsLocation.keywords	map pad draagbaar portable
+Settings.settingsBackup.caption	Back-up en herstel
+Settings.settingsBackup.description	Exporteer alle instellingen naar een bestand. Bij het importeren worden de huidige instellingen vervangen en wordt WindowTabs opnieuw gestart.
+Settings.settingsBackup.keywords	exporteren importeren
+Settings.settingsReset.caption	Standaardwaarden herstellen
+Settings.settingsReset.description	Na het herstellen van de standaardinstellingen start WindowTabs opnieuw. Appregels, werkruimten en groepssjablonen blijven standaard behouden.
+Settings.settingsReset.keywords	fabrieksinstellingen standaard herstellen
+Notices.lastSession	Laatste sessie
+Notices.restoring	Herstellen…
+Notices.deleted	Verwijderd
+Notices.groupNotOpen	Groep is niet geopend
+Notices.unknownApp	Voor dit venster zijn geen appgegevens opgeslagen
+Notices.storeApp	Deze Microsoft Store-app kan niet automatisch worden gestart. Open de app en probeer opnieuw te herstellen.
+Notices.noWindowLeft	De app is geopend, maar geen enkel venster komt overeen
+Notices.noWindowAfterStart	De app is gestart, maar heeft niet op tijd een venster getoond
+Notices.appGone	App-bestand bestaat niet meer
+Notices.notRunning	De app wordt niet uitgevoerd
+General.sessionOff	Uit
+General.sessionWindows	Alleen geopende vensters
+General.sessionApps	Ook gesloten apps starten
+General.settingsImportFiles	Instellingenbestand (*.json;*.txt)|*.json;*.txt|Alle bestanden (*.*)|*.*
+General.settingsFile	Instellingenbestand
+General.openFolder	Map openen
+General.export	Exporteren…
+General.import	Importeren…
+General.settingsFileHelp	Als er een instellingenbestand naast WindowTabs.exe staat, gebruikt WindowTabs dat bestand (draagbare modus). Anders gebruikt WindowTabs de map %APPDATA%\\WindowTabs. In de gekozen map zoekt WindowTabs eerst naar WindowTabsSettings.json. Ontbreekt dit bestand, dan wordt de oudere versie WindowTabsSettings.txt gebruikt.
+General.exported	Instellingen geëxporteerd.
+General.reset	Opnieuw instellen…
+General.resetConfirm	Opnieuw instellen
+General.resetTitle	Instellingen opnieuw instellen
+General.resetMessage	Standaardinstellingen herstellen en WindowTabs opnieuw starten? Eerst wordt een back-up gemaakt die u later kunt importeren.\n\nAls u ‘Appregels’ wist, verwijdert u ook gebaren en eigen opdrachten. Als u ‘Werkruimten’ wist, verwijdert u ook groepssjablonen en de laatst opgeslagen sessie.
+General.resetAlsoClear	Ook wissen:
+General.importTitle	Instellingen importeren
+General.notSettingsFile	Dit bestand bevat geen WindowTabs-instellingen.
+General.tabMenuHint	Wijzig dit voor één groep via het tabbladmenu.
+General.startup	Opstarten
+General.tabBehavior	Tabbladgedrag
+General.taskbar	Taakbalk
+General.windowSwitcher	Vensterwisselaar
+Appearance.system	Systeem
+Appearance.light	Licht
+Appearance.dark	Donker
+Appearance.explorerPreview	Themavoorbeeld van Verkenner
+Appearance.tabColors	Tabbladkleuren
+Appearance.show	Weergeven
+Appearance.colorPreset	Kleurvoorinstelling
+Appearance.custom	Aangepast
+Appearance.switcherMagic	Magische kaarten
+Appearance.switcherHorizontal	Horizontaal
+Appearance.switcherVertical	Verticaal
+Appearance.tabStyles.0	Aaneengesloten
+Appearance.tabStyles.1	Map
+Appearance.tabStyles.2	Zwevend
+Appearance.textBefore	Voor
+Appearance.textAfter	Na
+Appearance.colorsByCoding	De tabbladkleuren worden automatisch ingesteld als u ‘Vulling’ combineert met ‘Per venster’ of ‘Per app’.
+Appearance.textAdjusted	De tekstkleur wordt op sommige tabbladen aangepast om leesbaar te blijven.
+Appearance.resetColors	Kleuren herstellen
+Appearance.swapActiveInactive	Kleuren van actieve en inactieve tabbladen omwisselen
+Appearance.tabLayout	Tabbladindeling
+Appearance.resetTabLayout	Tabbladindeling herstellen
+Appearance.presets.0	Standaard
+Appearance.presets.1	Leigrijs
+Appearance.presets.2	Zandkleur
+Appearance.presets.3	Amber
+Appearance.presets.4	Windows-accentkleur
+Appearance.pickerHelp	Kleurkiezer: pijltjestoetsen passen verzadiging en helderheid aan; Shift + pijltjestoetsen passen de tint aan
+Appearance.chooseColor	Kleur kiezen
+Appearance.decrease	Verlagen
+Appearance.increase	Verhogen
+Shortcuts.keyboard	Toetsenbord
+Shortcuts.startHere	Begin hier
+Shortcuts.startHereNote	Typ een paar letters om een venster of groep te zoeken, een opdracht uit te voeren of een instelling te wijzigen.
+Shortcuts.mouse	Muis
+Shortcuts.keyboardNote	Klik op een sneltoets en druk op de nieuwe toetscombinatie. Druk op Esc om te annuleren. U kunt ook een opdracht in het opdrachtenpalet selecteren en op Alt+Enter drukken om er een sneltoets aan toe te wijzen.
+Shortcuts.restoreDefaultsHelp	Herstelt de standaardsneltoetsen van deze pagina en van opdrachten en lijsten in het opdrachtenpalet. Sneltoetsen voor vensters of groepen worden gewist.
+Shortcuts.restoreDefaults	Standaardsneltoetsen herstellen
+Shortcuts.inUse	Sneltoets is al in gebruik
+Shortcuts.inUseByAnotherApp	Een andere toepassing gebruikt deze sneltoets
+Shortcuts.alreadySet	Al toegewezen
+Shortcuts.usedByPalette	Gebruikt door het opdrachtenpalet (sneltoets instellen)
+Shortcuts.includeCtrlOrAlt	F1–F24, Ctrl+toets of Alt+toets
+Shortcuts.includeCtrlAltOrTab	Tab, Shift+Tab, F1–F24, Ctrl+toets of Alt+toets
+Shortcuts.pressShortcut	Druk op een sneltoets…
+Shortcuts.pressKeys	Druk de toetsen na elkaar in…
+Shortcuts.notSet	Niet toegewezen
+Commands.borderWidth.description	Toon de rand vanaf twee vensters. Vastgezette groepen houden hun eigen rand.
+Commands.borderWidth.keywords	omtrek kader dikte afronding
+Commands.borderRadius.description	Maak de hoeken van deze groepsrand rond of recht.
+Commands.borderRadius.keywords	boog kader vorm afronding
+Commands.useGlobalBorder.description	Gebruik de algemene instellingen voor zichtbaarheid, uiterlijk en gedrag van de groepsrand.
+Commands.useGlobalBorder.keywords	rand herstellen overnemen
+Commands.groupBorderVisible.description	Schakel de rand van deze groep los van de algemene instelling in of uit.
+Commands.borderActiveOnly.caption	Rand alleen tonen als deze groep actief is
+Commands.borderActiveOnly.description	Verberg deze groepsrand als een ander venster actief is.
+Commands.borderActiveOnly.keywords	focus inactief omtrek
+Commands.borderTabs.caption	Tabbalk binnen de rand van deze groep plaatsen
+Commands.borderTabs.description	Trek de rand om de zichtbare tabbalk van deze groep.
+Commands.borderTabs.keywords	omsluiten kader tabbalk
+Commands.borderOpacity.description	Stel de dekking van deze groepsrand in. Inactieve randen worden gedimd.
+Commands.borderOpacity.keywords	transparantie omtrek
+Commands.borderColor.description	Kies een randkleur of gebruik de opgeslagen tabkleur van deze groep.
+Commands.borderColor.keywords	kader omtrek accent
+Commands.switchGroupWindows.caption	Wisselen tussen vensters in deze groep
+Commands.switchGroupWindows.description	Kies een venster uit deze tabbladgroep.
+Commands.splitWords	gesplitste weergave deelvenster
+Commands.splitSwap.description	Verwisselt de twee delen van de splitsing die het actieve deelvenster bevat.
+Commands.splitEqualize.description	Verdeelt de ruimte gelijk over beide kanten van de huidige scheidingslijn.
+Commands.splitTurn.caption	Splitsrichting wijzigen
+Commands.splitTurn.description	Wisselt tussen deelvensters naast elkaar en onder elkaar.
+Commands.splitClosePane.caption	Huidig deelvenster sluiten
+Commands.splitClosePane.description	Het actieve deelvenster verlaat de gesplitste weergave. Het aangrenzende deelvenster neemt de ruimte over. Het venster blijft als tabblad open.
+Commands.splitWithNext.caption	Weergave splitsen met het volgende tabblad
+Commands.splitWithNext.description	Toont het actieve en het volgende tabblad naast elkaar.
+Commands.splitEnd.description	Keert terug naar de tabbladweergave, waarin u één venster tegelijk ziet.
+Commands.splitFocusOther.caption	Naar het volgende deelvenster gaan
+Commands.splitFocusOther.description	Doorloopt de deelvensters en brengt verborgen deelvensters weer in beeld.
+Commands.tabWords	tabblad
+Commands.renameTab.caption	Tabblad hernoemen
+Commands.renameTab.description	Wijzigt de naam van het actieve tabblad. Laat het veld leeg om weer de venstertitel te gebruiken.
+Commands.resetTabName.caption	Tabbladnaam herstellen
+Commands.resetTabName.description	Verwijdert de aangepaste naam zodat het tabblad weer de venstertitel toont.
+Commands.pinWords	vastmaken losmaken behouden
+Commands.pinTab.caption	Tabblad vastmaken
+Commands.pinTab.description	Maakt het actieve tabblad vast of los. Vastgemaakte tabbladen blijven vooraan in de groep staan en tonen een punaise in plaats van de sluitknop. Ze blijven open als u meerdere tabbladen tegelijk sluit.
+Commands.unpinTab.caption	Tabblad losmaken
+Commands.tabColor.caption	Tabbladkleur…
+Commands.tabColor.description	Kies een kleur voor het actieve tabblad of verwijder de ingestelde kleur.
+Commands.tabColor.keywords	kleur
+Commands.colorWords	kleur kleuren
+Commands.swapTabColors.caption	Kleuren van actieve en inactieve tabbladen omwisselen
+Commands.swapTabColors.description	Verwisselt de achtergrondkleuren van actieve en inactieve tabbladen.
+Commands.resetTabColors.caption	Tabbladkleuren herstellen
+Commands.resetTabColors.description	Herstelt de kleuren van de gekozen voorinstelling.
+Commands.customTabColor.caption	Aangepaste tabbladkleur…
+Commands.customTabColor.description	Kies een eigen kleur voor het actieve tabblad.
+Commands.rememberTabColor.caption	Tabbladkleur voor deze app onthouden
+Commands.rememberTabColor.description	Stelt de kleur van het actieve tabblad in als standaardkleur voor deze app. Voer de opdracht opnieuw uit om de opgeslagen kleur te wissen.
+Commands.rememberGroupColor.caption	Tabbladkleur voor deze groep onthouden
+Commands.rememberGroupColor.description	Stelt de kleur van het actieve tabblad in als standaardkleur voor een groep met meerdere apps of een handmatig gemaakte groep. Voer de opdracht opnieuw uit om de opgeslagen groepskleur te wissen.
+Commands.clearTabColor.caption	Tabbladkleur verwijderen
+Commands.clearTabColor.description	Verwijdert de kleur van het actieve tabblad en de kleuren die voor de bijbehorende app en groep zijn opgeslagen.
+Commands.moveTabLeft.caption	Tabblad naar links verplaatsen
+Commands.moveTabLeft.description	Verplaatst het tabblad één plaats naar links, of omhoog op een verticale balk.
+Commands.moveTabLeft.keywords	volgorde omhoog
+Commands.moveTabRight.caption	Tabblad naar rechts verplaatsen
+Commands.moveTabRight.description	Verplaatst het tabblad één plaats naar rechts, of omlaag op een verticale balk.
+Commands.moveTabRight.keywords	volgorde omlaag
+Commands.sortTabs.description	Sorteert de tabbladen van de groep op app en vervolgens op venstertitel.
+Commands.sortTabs.keywords	volgorde
+Commands.closeOtherTabs.caption	Andere tabbladen sluiten
+Commands.closeOtherTabs.description	Sluit de andere vensters in de groep. Het actieve tabblad en de vastgemaakte tabbladen blijven open.
+Commands.closeTabsAfter.description	Sluit de vensters rechts van het actieve tabblad of, bij een verticale tabbladbalk, de vensters eronder. Vastgemaakte tabbladen blijven open.
+Commands.closeTabsAfter.keywords	tabblad rechts onder na
+Commands.closeAppTabs.caption	Alle tabbladen van deze app sluiten
+Commands.closeAppTabs.description	Sluit in deze groep de vensters van dezelfde app als het actieve tabblad. Vastgemaakte tabbladen blijven open.
+Commands.iconNote	Beschikbaar als de groep één pictogram op de taakbalk heeft.
+Commands.tabIconNote	Pas de afbeelding van dit tabblad aan. Het oorspronkelijke pictogram blijft rechtsonder zichtbaar.
+Commands.restoreTabIcon.description	Verwijdert het aangepaste tabbladpictogram en toont weer het oorspronkelijke vensterpictogram.
+Commands.changeGroupIcon.keywords	afbeelding pictogram
+Commands.restoreGroupIcon.keywords	standaardpictogram
+Commands.closeAllTabs.caption	Alle tabbladen sluiten
+Commands.closeAllTabs.description	Sluit alle vensters in de groep, behalve die met een vastgemaakt tabblad.
+Commands.detachTab.caption	Tabblad naar een nieuwe groep verplaatsen
+Commands.detachTab.description	Verplaatst het actieve tabblad naar een eigen groep.
+Commands.detachTab.keywords	losmaken splitsen groepering opheffen
+Commands.ungroupTabs.caption	Deze venstergroep opheffen
+Commands.ungroupTabs.description	Splitst de groep op in afzonderlijke vensters. Het actieve venster blijft op zijn plaats.
+Commands.ungroupTabs.keywords	groepering opheffen losmaken scheiden splitsen
+Commands.groupApp.caption	Vensters van deze app groeperen
+Commands.groupApp.description	Verplaatst alle vensters van de actieve app naar deze groep, ook losse vensters en vensters uit andere groepen.
+Commands.groupApp.keywords	vensters samenvoegen verzamelen combineren
+Commands.newGroupDescription	Kies de geopende vensters die u in een nieuwe tabbladgroep wilt plaatsen.
+Commands.addExisting.description	Kies een of meer geopende vensters om aan de huidige groep toe te voegen.
+Commands.addExisting.keywords	samenvoegen toevoegen venster
+Commands.moveTabToGroup.caption	Tabblad naar groep verplaatsen…
+Commands.moveTabToGroup.description	Kies de groep waarnaar u het actieve tabblad wilt verplaatsen. Zoek op de groepsnaam of op de titel van een van de tabbladen in de groep.
+Commands.moveTabToGroup.keywords	toevoegen samenvoegen
+Commands.groupNote	De wijziging geldt alleen voor deze groep. U kunt de standaardwaarde voor nieuwe groepen wijzigen in de instellingen.
+Commands.iconsOnly.description	Verbergt de titels van de tabbladen in deze groep. Voer de opdracht opnieuw uit om ze weer te tonen.
+Commands.iconsOnly.keywords	titels compact
+Commands.groupTopmost.caption	Venster of groep altijd op de voorgrond houden
+Commands.groupTopmost.description	Houdt het huidige venster of de groep boven andere vensters. Voer de opdracht opnieuw uit om dit uit te schakelen.
+Commands.groupTopmost.keywords	altijd op de voorgrond
+Commands.keepWindowSizes.description	Bij het wisselen van tabblad behoudt elk venster zijn eigen grootte en positie.
+Commands.keepWindowSizes.keywords	onafhankelijke vensters
+Commands.groupTabPosition.keywords	verplaatsen boven onder links rechts zijkant
+Commands.groupTabAlignment.keywords	verplaatsen uitlijning midden
+Commands.groupAutoHide.keywords	samenvouwen verbergen
+Commands.combineGroupIcons.keywords	combineren taakbalk
+Commands.tabsForApp.caption	Tabbladen gebruiken in deze app
+Commands.tabsForApp.description	Schakelt tabbladen in of uit voor de app van het actieve venster.
+Commands.tabsForApp.keywords	inschakelen uitschakelen app toepassing
+Commands.autoGroupApp.caption	Vensters van deze app automatisch groeperen
+Commands.autoGroupApp.description	Groepeert automatisch de vensters die de huidige app opent.
+Commands.autoGroupApp.keywords	applicatie app groeperen
+Commands.numberShortcutForApp.caption	Tabbladen op nummer kiezen in deze app
+Commands.numberShortcutForApp.description	Gebruik sneltoetsen met cijfers om in deze app een tabblad op positie te kiezen.
+Commands.numberShortcutForApp.keywords	cijfer nummer applicatie app
+Commands.tabShortcutsForApp.caption	Sneltoetsen voor tabbladen gebruiken in deze app
+Commands.tabShortcutsForApp.description	Schakel deze optie uit om de app zelf de sneltoetsen voor tabbladen te laten verwerken, ook die met cijfers. De algemene sneltoetsen van WindowTabs blijven werken.
+Commands.tabShortcutsForApp.keywords	uitsluiten zwarte lijst applicatie app toetsen
+Commands.mouseGesturesForApp.caption	Gebaren gebruiken in deze app
+Commands.mouseGesturesForApp.description	Als u deze optie uitschakelt, werken er in deze app geen gebaren meer, ook geen algemene gebaren. De app verwerkt zelf klikken en slepen met de rechtermuisknop.
+Commands.mouseGesturesForApp.keywords	muisgebaren uitsluiten rechtermuisklik
+Commands.restoreWorkspaceNamed.caption	Werkruimte herstellen…
+Commands.restoreWorkspaceNamed.description	Kies een opgeslagen werkruimte om de vensters en hun indeling te herstellen.
+Commands.restoreWorkspaceNamed.keywords	indeling layout
+Commands.deleteWorkspace.caption	Werkruimte verwijderen…
+Commands.deleteWorkspace.description	De opgeslagen werkruimte wordt verwijderd zodra u deze selecteert. Geopende vensters blijven open.
+Commands.deleteWorkspace.keywords	verwijderen indeling layout
+Commands.openSettings.caption	Instellingen openen
+Commands.openSettings.description	Opent de instellingen van WindowTabs, waar u de vormgeving, sneltoetsen en appregels kunt wijzigen.
+Commands.openSettings.keywords	voorkeuren opties
+Commands.settingsPage.keywords	openen pagina
+Commands.exit.description	Sluit WindowTabs af en toont elk venster weer afzonderlijk.
+Commands.exit.keywords	afsluiten sluiten
+Commands.refreshWindows.caption	Vensters opnieuw zoeken
+Commands.refreshWindows.description	Zoekt geopende vensters die WindowTabs heeft gemist en groepeert de vensters die aan de voorwaarden voldoen.
+Commands.refreshWindows.keywords	opnieuw zoeken vernieuwen herladen
+Commands.minimizeWindow.caption	Venster minimaliseren
+Commands.minimizeWindow.description	Minimaliseert het actieve venster.
+Commands.minimizeWindow.keywords	venster verbergen minimaliseren
+Commands.toggleMaximizeWindow.caption	Venster maximaliseren of herstellen
+Commands.toggleMaximizeWindow.description	Maximaliseert het actieve venster of herstelt het vorige formaat als het al gemaximaliseerd is.
+Commands.toggleMaximizeWindow.keywords	venster maximaliseren herstellen vergroten
+Commands.snapWindowLeft.caption	Venster aan de linkerschermhelft vastmaken
+Commands.snapWindowLeft.description	Plaatst het actieve venster op de linkerhelft van het huidige scherm.
+Commands.snapWindowLeft.keywords	venster uitlijnen links helft tegels
+Commands.snapWindowRight.caption	Venster aan de rechterschermhelft vastmaken
+Commands.snapWindowRight.description	Plaatst het actieve venster op de rechterhelft van het huidige scherm.
+Commands.snapWindowRight.keywords	venster uitlijnen rechts helft tegels
+Commands.moveWindowNextMonitor.caption	Venster naar het volgende beeldscherm verplaatsen
+Commands.moveWindowNextMonitor.description	Verplaatst het actieve venster naar het volgende scherm.
+Commands.moveWindowNextMonitor.keywords	venster monitor scherm verplaatsen volgend
+Commands.closeWindow.caption	Venster sluiten
+Commands.closeWindow.description	Sluit het actieve venster, met of zonder tabbladen.
+Commands.closeWindow.keywords	venster sluiten afsluiten
+Commands.systemScreenshot.caption	Schermafbeelding maken
+Commands.systemScreenshot.description	Opent het Knipprogramma van Windows (ms-screenclip:).
+Commands.systemScreenshot.keywords	schermafbeelding knippen screenshot OCR screenclip
+GroupEditor.noNewWindow	De app heeft geen nieuw venster geopend. Mogelijk ondersteunt de app maar één venster.
+GroupEditor.temporaryTab	Tijdelijk tabblad. De appregels blijven ongewijzigd.
+GroupEditor.undo	Ongedaan maken (Ctrl+Z)
+GroupEditor.redo	Opnieuw (Ctrl+Y)
+GroupEditor.groupByApp	Groeperen op app
+GroupEditor.previews	Voorbeelden tonen
+GroupEditor.previewSetting.caption	Venstervoorbeelden in de groepseditor
+GroupEditor.previewSetting.description	Toont voorbeeldkaarten in de groepseditor, zo nodig verdeeld over meerdere rijen.
+GroupEditor.previewSetting.keywords	groepseditor miniatuur voorbeeld
+GroupEditor.title	Groepen bewerken
+GroupEditor.save	Opslaan
+GroupEditor.hint	Sleep tabbladen binnen de balk of naar een deelvenster. De knop in de hoek splitst het deelvenster. Klik met de rechtermuisknop op een tabblad voor meer opties. Druk op Esc om terug te gaan.
+GroupEditor.noGroup	Op dit bureaublad zijn geen groepen of vensters om te bewerken.
+GroupEditor.groupedByApp	Gegroepeerd op app.
+GroupEditor.nothingChanged	Geen wijzigingen.
+GroupEditor.dropHere	Sleep hier een venster naartoe
+GroupEditor.splitButton	Dit deelvenster splitsen
+GroupEditor.closeBin	Sluiten bij opslaan
+GroupEditor.closeBinEmpty	Sleep hierheen om te sluiten bij het opslaan
+GroupEditor.closeRow	Vensters van deze groep sluiten bij het opslaan
+GroupEditor.newGroup	Nieuwe groep
+GroupEditor.notGrouped	Niet gegroepeerd
+GroupEditor.moveTo	Verplaatsen naar
+GroupEditor.closeOnSave	Sluiten bij opslaan
+GroupEditor.closeSelectedOnSave	Geselecteerde vensters sluiten bij het opslaan
+GroupEditor.keepOpen	Open laten
+GroupEditor.goToWindow	Naar venster gaan
+GroupEditor.expandRow	Uitvouwen
+GroupEditor.collapseRow	Samenvouwen
+GroupEditor.overviewHint	Sleep tabbladen tussen rijen of naar ‘+ Nieuwe groep’ om er een aparte groep van te maken. Wilt u twee rijen samenvoegen, sleep dan de ene rij aan een lege plek naar de andere. Klik met de rechtermuisknop voor meer opties.
+GroupEditor.leavePane	Uit deelvenster halen
+GroupEditor.mergeInto	Samenvoegen met
+GroupEditor.ungroup	Groepering opheffen
+CommandLine.usage	Gebruik: WindowTabs [optie]\n\nOpties:\n  -c, --command <id> [keuze]    Voert een opdracht uit op basis van de ID. Als u een keuze\n                                kunt maken, gebruikt u de naam uit het opdrachtenpalet.\n  -w, --workspace <naam>        Herstelt een opgeslagen werkruimte.\n  -g, --group <programma>...    Start de programma’s en groepeert de vensters die ze openen.\n      --commands                Toont de opdrachten en hun ID’s.\n      --workspaces              Toont de namen van de opgeslagen werkruimten.\n  -h, --help                    Toont deze hulptekst.\n\nZonder opties start WindowTabs en vervangt het een eventueel actieve instantie.\n\nVoorbeelden:\n  WindowTabs --commands\n  WindowTabs --workspaces\n  WindowTabs --command next-tab\n  WindowTabs --command tab-color Blauw\n  WindowTabs --command group-tab-position Links\n  WindowTabs --command restore-workspace-named "Project A"\n  WindowTabs --workspace "Project A"\n  WindowTabs --group notepad.exe "C:\\Program Files\\App\\app.exe"\n\nVensteropdrachten werken op het venster op de voorgrond. Gebruik een snelkoppeling of een\nprogramma voor sneltoetsen. Vanuit een terminal werkt de opdracht op het terminalvenster zelf.
+CommandLine.seeHelp	Voer WindowTabs --help uit om de opties te zien.
+CommandLine.notListening	WindowTabs is actief maar heeft niet op de opdracht gereageerd. Start WindowTabs opnieuw en probeer het nog eens.
+TabSearch.prompt	Typ een titel of appnaam om van venster te wisselen
+TabSearch.noMatches	Geen overeenkomende vensters.
+TabSearch.otherDesktop	Ander bureaublad
+TabSearch.actions	Acties
+TabSearch.groups	Groepen
+TabSearch.actionPrompt	Typ een opdracht of instelling
+TabSearch.groupPrompt	Typ een groepsnaam, venstertitel of appnaam om van groep te wisselen
+TabSearch.choicePrompt	Kies een optie of typ om te filteren
+TabSearch.noActions	Geen overeenkomende opdrachten of instellingen.
+TabSearch.noGroups	Geen overeenkomende groepen.
+TabSearch.noOpenGroups	Geen geopende groepen.
+TabSearch.noChoices	Geen overeenkomende opties.
+TabSearch.colorRefused	Typ een kleur in de vorm #RRGGBB.
+TabSearch.setShortcut	Sneltoets instellen
+TabSearch.on	Aan
+TabSearch.off	Uit
+WindowsShortcuts.common	Veelgebruikte sneltoetsen
+WindowsShortcuts.screenOcr	Tekst van het scherm halen (OCR)
+WindowsShortcuts.find	Zoeken op naam of toets
+WindowsShortcuts.maximizeWindow	Venster maximaliseren
+WindowsShortcuts.restoreOrMinimize	Venster herstellen of minimaliseren
+WindowsShortcuts.moveMonitorRight	Venster naar het rechterscherm verplaatsen
+WindowsShortcuts.moveMonitorLeft	Venster naar het linkerscherm verplaatsen
+WindowsShortcuts.groups.0	Windows
+WindowsShortcuts.groups.1	Startmenu
+WindowsShortcuts.groups.2	Startmenu
+WindowsShortcuts.groups.3	Vensters doorlopen in de volgorde waarin ze zijn geopend
+WindowsShortcuts.groups.4	Venster sluiten of op het bureaublad het afsluitvenster openen
+WindowsShortcuts.groups.5	Systeemmenu van het actieve venster openen
+WindowsShortcuts.groups.6	Een geopend venster kiezen
+WindowsShortcuts.groups.7	Terug
+WindowsShortcuts.groups.8	Vooruit
+WindowsShortcuts.groups.9	Eén scherm omhoog
+WindowsShortcuts.groups.10	Eén scherm omlaag
+WindowsShortcuts.groups.11	Schermafbeelding van het actieve venster naar het klembord kopiëren
+WindowsShortcuts.groups.12	Afhankelijk van de instellingen Knipprogramma openen of het hele scherm kopiëren
+WindowsShortcuts.groups.13	Focus naar de eerste voorgestelde actie verplaatsen, indien beschikbaar
+WindowsShortcuts.groups.14	Focus van Windows Sandbox naar de host verplaatsen
+WindowsShortcuts.groups.15	Actief document sluiten
+WindowsShortcuts.groups.16	Venster vernieuwen
+WindowsShortcuts.groups.17	Venster vernieuwen
+WindowsShortcuts.groups.18	Venster vernieuwen
+WindowsShortcuts.groups.19	Annuleren of stoppen
+WindowsShortcuts.groups.20	Focus tussen onderdelen van het venster verplaatsen
+WindowsShortcuts.groups.21	Menubalk activeren
+WindowsShortcuts.groups.22	Toetsenbordindeling wijzigen
+WindowsShortcuts.groups.23	Chinese IME in- of uitschakelen
+WindowsShortcuts.groups.24	Snelle instellingen (Windows 11) of Actiecentrum (Windows 10)
+WindowsShortcuts.groups.25	Focus op de Windows-tip plaatsen
+WindowsShortcuts.groups.26	HDR in- of uitschakelen
+WindowsShortcuts.groups.27	Copilot of Zoeken (Windows 11)
+WindowsShortcuts.groups.28	Datum en tijd weergeven of verbergen
+WindowsShortcuts.groups.29	Venster aan de onderste schermhelft vastmaken
+WindowsShortcuts.groups.30	Venster aan de bovenste schermhelft vastmaken
+WindowsShortcuts.groups.31	Focus tijdens het dicteren naar het toetsenbord verplaatsen
+WindowsShortcuts.groups.32	Microfoon dempen of dempen opheffen in ondersteunde apps
+WindowsShortcuts.groups.33	Bureaublad kort weergeven
+WindowsShortcuts.groups.34	Kleurfilters in- of uitschakelen (sneltoets moet zijn ingeschakeld)
+WindowsShortcuts.groups.35	Verteller in- of uitschakelen
+WindowsShortcuts.groups.36	Computers in het netwerk zoeken
+WindowsShortcuts.groups.37	Snelle hulp
+WindowsShortcuts.groups.38	Grafisch stuurprogramma opnieuw instellen bij een zwart scherm
+WindowsShortcuts.groups.39	Vorige invoermethode
+WindowsShortcuts.groups.40	Instellingen voor geluidsuitvoer openen (Windows 11)
+WindowsShortcuts.groups.41	Vergrootglas sluiten
+WindowsShortcuts.groups.42	Feedback-hub
+WindowsShortcuts.groups.43	Tekst opnieuw converteren met de IME
+WindowsShortcuts.groups.44	Game Bar
+WindowsShortcuts.groups.45	Typen met stem
+WindowsShortcuts.groups.46	Andere vensters minimaliseren of herstellen
+WindowsShortcuts.groups.47	Recall (op ondersteunde pc’s)
+WindowsShortcuts.groups.48	Het castmenu openen om een draadloos beeldscherm te kiezen
+WindowsShortcuts.groups.49	Computer vergrendelen
+WindowsShortcuts.groups.50	Alle vensters minimaliseren
+WindowsShortcuts.groups.51	Uitzoomen met Vergrootglas
+WindowsShortcuts.groups.52	Meldingen en agenda
+WindowsShortcuts.groups.53	Schermrotatie vergrendelen of ontgrendelen
+WindowsShortcuts.groups.54	Projectiemodus kiezen
+WindowsShortcuts.groups.55	Systeem > Info
+WindowsShortcuts.groups.56	Emojipaneel
+WindowsShortcuts.groups.57	Emojipaneel
+WindowsShortcuts.groups.58	Inzoomen met Vergrootglas
+WindowsShortcuts.groups.59	Schermafbeelding van het hele scherm opslaan in Afbeeldingen/Schermopnamen
+WindowsShortcuts.groups.60	Windows Search
+WindowsShortcuts.groups.61	Vensterhoogte herstellen
+WindowsShortcuts.groups.62	Volledig scherm in UWP-apps
+WindowsShortcuts.groups.63	Geminimaliseerde vensters herstellen
+WindowsShortcuts.groups.64	Een deel van het scherm opnemen
+WindowsShortcuts.groups.65	Tekst ophalen met het Knipprogramma
+WindowsShortcuts.groups.66	Vorige toetsenbordindeling
+WindowsShortcuts.groups.67	Venster verticaal uitrekken
+WindowsShortcuts.groups.68	Meldingen doorlopen
+WindowsShortcuts.groups.69	Volgende toetsenbordindeling
+WindowsShortcuts.groups.70	Toegankelijkheidsinstellingen
+WindowsShortcuts.groups.71	Widgets
+WindowsShortcuts.groups.72	Snelmenu van de startknop
+WindowsShortcuts.groups.73	Invoer wisselen tussen het bureaublad en Windows Mixed Reality (oudere versies)
+WindowsShortcuts.groups.74	Uitlijningsindelingen (Windows 11)
+WindowsShortcuts.groups.75	Tekstbewerking
+WindowsShortcuts.groups.76	Vorig teken verwijderen
+WindowsShortcuts.groups.77	Volgend teken verwijderen
+WindowsShortcuts.groups.78	Alles selecteren
+WindowsShortcuts.groups.79	Vet
+WindowsShortcuts.groups.80	Cursief
+WindowsShortcuts.groups.81	Onderstrepen
+WindowsShortcuts.groups.82	Vorig woord verwijderen
+WindowsShortcuts.groups.83	Volgend woord verwijderen
+WindowsShortcuts.groups.84	Vorig woord
+WindowsShortcuts.groups.85	Volgend woord
+WindowsShortcuts.groups.86	Volgende alinea
+WindowsShortcuts.groups.87	Vorige alinea
+WindowsShortcuts.groups.88	Begin van het document
+WindowsShortcuts.groups.89	Einde van het document
+WindowsShortcuts.groups.90	Tekst zoeken
+WindowsShortcuts.groups.91	Tekst vervangen
+WindowsShortcuts.groups.92	Plakken als tekst zonder opmaak
+WindowsShortcuts.groups.93	Selectie kopiëren
+WindowsShortcuts.groups.94	Inhoud van het klembord plakken
+WindowsShortcuts.groups.95	Knippen
+WindowsShortcuts.groups.96	Opnieuw
+WindowsShortcuts.groups.97	Volgende regel
+WindowsShortcuts.groups.98	Vorige regel
+WindowsShortcuts.groups.99	Vorig teken
+WindowsShortcuts.groups.100	Volgend teken
+WindowsShortcuts.groups.101	Begin van de regel
+WindowsShortcuts.groups.102	Einde van de regel
+WindowsShortcuts.groups.103	Pagina omlaag
+WindowsShortcuts.groups.104	Pagina omhoog
+WindowsShortcuts.groups.105	Inspringen tot de volgende tabstop
+WindowsShortcuts.groups.106	Selectie één alinea omlaag uitbreiden
+WindowsShortcuts.groups.107	Selectie één alinea omhoog uitbreiden
+WindowsShortcuts.groups.108	Tot het einde van het document selecteren
+WindowsShortcuts.groups.109	Tot het begin van het document selecteren
+WindowsShortcuts.groups.110	Vorig woord selecteren
+WindowsShortcuts.groups.111	Volgend woord selecteren
+WindowsShortcuts.groups.112	Selectie één regel omlaag uitbreiden
+WindowsShortcuts.groups.113	Selectie één regel omhoog uitbreiden
+WindowsShortcuts.groups.114	Tot het einde van de regel selecteren
+WindowsShortcuts.groups.115	Tot het begin van de regel selecteren
+WindowsShortcuts.groups.116	Vorig teken selecteren
+WindowsShortcuts.groups.117	Volgend teken selecteren
+WindowsShortcuts.groups.118	Selectie één pagina omlaag uitbreiden
+WindowsShortcuts.groups.119	Selectie één pagina omhoog uitbreiden
+WindowsShortcuts.groups.120	Verkenner
+WindowsShortcuts.groups.121	Focus naar de adresbalk verplaatsen
+WindowsShortcuts.groups.122	Focus naar de adresbalk verplaatsen
+WindowsShortcuts.groups.123	Eigenschappen van het item
+WindowsShortcuts.groups.124	Terug naar de vorige map in de geschiedenis
+WindowsShortcuts.groups.125	Terug naar de vorige map in de geschiedenis
+WindowsShortcuts.groups.126	Vooruit naar de volgende map in de geschiedenis
+WindowsShortcuts.groups.127	Eén map omhoog
+WindowsShortcuts.groups.128	Voorbeeldvenster weergeven of verbergen
+WindowsShortcuts.groups.129	Detailvenster weergeven of verbergen
+WindowsShortcuts.groups.130	Item naar de Prullenbak verplaatsen
+WindowsShortcuts.groups.131	Item naar de Prullenbak verplaatsen
+WindowsShortcuts.groups.132	Geselecteerd item verwijderen zonder het naar de Prullenbak te verplaatsen
+WindowsShortcuts.groups.133	Focus naar het zoekvak voor bestanden verplaatsen
+WindowsShortcuts.groups.134	Focus naar het zoekvak voor bestanden verplaatsen
+WindowsShortcuts.groups.135	Bestanden zoeken
+WindowsShortcuts.groups.136	Nieuw Verkenner-venster
+WindowsShortcuts.groups.137	Kolombreedte aanpassen aan de inhoud (numeriek toetsenblok)
+WindowsShortcuts.groups.138	Mappen in het navigatievenster uitvouwen
+WindowsShortcuts.groups.139	Nieuwe map
+WindowsShortcuts.groups.140	Vorig tabblad
+WindowsShortcuts.groups.141	Nieuw tabblad
+WindowsShortcuts.groups.142	Huidig tabblad sluiten (bij het laatste tabblad sluit ook het venster)
+WindowsShortcuts.groups.143	Volgend tabblad
+WindowsShortcuts.groups.144	Naar het einde van de bestandslijst gaan
+WindowsShortcuts.groups.145	Naar het begin van de bestandslijst gaan
+WindowsShortcuts.groups.146	Naam van item wijzigen
+WindowsShortcuts.groups.147	Adresbalk activeren om het pad te bewerken
+WindowsShortcuts.groups.148	Map vernieuwen
+WindowsShortcuts.groups.149	Deelvensters in Verkenner doorlopen
+WindowsShortcuts.groups.150	Volledig scherm in- of uitschakelen
+WindowsShortcuts.groups.151	Map samenvouwen of bovenliggende map selecteren
+WindowsShortcuts.groups.152	Map uitvouwen of submap selecteren
+WindowsShortcuts.groups.153	Bestandsselectie uitbreiden
+WindowsShortcuts.groups.154	Focus verplaatsen zonder de selectie te wijzigen
+WindowsShortcuts.groups.155	Contextmenu van het item
+WindowsShortcuts.groups.156	Alle submappen uitvouwen (numeriek toetsenblok)
+WindowsShortcuts.groups.157	Map uitvouwen (numeriek toetsenblok)
+WindowsShortcuts.groups.158	Map samenvouwen (numeriek toetsenblok)
+WindowsShortcuts.groups.159	Virtuele bureaubladen
+WindowsShortcuts.groups.160	Nieuw virtueel bureaublad
+WindowsShortcuts.groups.161	Volgend virtueel bureaublad
+WindowsShortcuts.groups.162	Vorig virtueel bureaublad
+WindowsShortcuts.groups.163	Huidig virtueel bureaublad sluiten
+WindowsShortcuts.groups.164	Taakbalk
+WindowsShortcuts.groups.165	Focus naar het eerste pictogram in het systeemvak verplaatsen
+WindowsShortcuts.groups.166	Focus naar de volgende app op de taakbalk verplaatsen
+WindowsShortcuts.groups.167	Bij navigatie op de taakbalk de focus naar de vorige app verplaatsen
+WindowsShortcuts.groups.168	Taakbalkinstellingen openen als een taakbalkitem de focus heeft
+WindowsShortcuts.groups.169	Taakbalkpictogram met focus verplaatsen
+WindowsShortcuts.groups.170	Opdrachtprompt
+WindowsShortcuts.groups.171	Geselecteerde tekst kopiëren of bij geen selectie een onderbrekingssignaal verzenden
+WindowsShortcuts.groups.172	Selectie in de console kopiëren
+WindowsShortcuts.groups.173	In de console plakken
+WindowsShortcuts.groups.174	In de console plakken
+WindowsShortcuts.groups.175	Markeermodus inschakelen
+WindowsShortcuts.groups.176	Tekstblok selecteren in de markeermodus
+WindowsShortcuts.groups.177	Cursor in de console verplaatsen
+WindowsShortcuts.groups.178	Vorige consolepagina
+WindowsShortcuts.groups.179	Volgende consolepagina
+WindowsShortcuts.groups.180	In de markeermodus naar het begin van de buffer gaan
+WindowsShortcuts.groups.181	In de markeermodus naar het einde van de buffer gaan
+WindowsShortcuts.groups.182	Tot het begin van de regel wissen of bij een lege regel naar het begin van de buffer scrollen
+WindowsShortcuts.groups.183	Tot het einde van de regel wissen of bij een lege regel teruggaan naar de opdrachtprompt
+WindowsShortcuts.groups.184	Omhoog scrollen in de geschiedenis
+WindowsShortcuts.groups.185	Omlaag scrollen in de geschiedenis
+WindowsShortcuts.groups.186	Halflang streepje – invoegen (Vergrootglas uit)
+WindowsShortcuts.groups.187	Lang streepje — invoegen
+WindowsShortcuts.groups.188	Menunavigatie
+WindowsShortcuts.groups.189	Submenu sluiten
+WindowsShortcuts.groups.190	Submenu openen
+WindowsShortcuts.groups.191	Dialoogvensters
+WindowsShortcuts.groups.192	Actieve lijst uitklappen
+WindowsShortcuts.groups.193	Volgend tabblad in het dialoogvenster
+WindowsShortcuts.groups.194	Vorig tabblad in het dialoogvenster
+WindowsShortcuts.groups.195	Volgend besturingselement
+WindowsShortcuts.groups.196	Vorig besturingselement
+WindowsShortcuts.groups.197	Selectievakje met focus in- of uitschakelen
+WindowsShortcuts.groups.198	Eén map omhoog in het bestandsvenster
+WindowsShortcuts.groups.199	Een ander keuzerondje in de groep selecteren
+WindowsShortcuts.groups.200	Instellingen
+WindowsShortcuts.groups.201	Door instellingen navigeren
+WindowsShortcuts.groups.202	Vorige instellingenpagina
+WindowsShortcuts.groups.203	Geselecteerd onderdeel in Instellingen activeren
+WindowsShortcuts.groups.204	Geselecteerd onderdeel in Instellingen activeren
+WindowsShortcuts.groups.205	Vorig besturingselement in Instellingen
+WindowsShortcuts.groups.206	Volgend besturingselement in Instellingen
+WindowsShortcuts.groups.207	Oudere functies van Windows 10
+WindowsShortcuts.groups.208	Cortana openen (oudere versies van Windows 10)
+WindowsShortcuts.groups.209	Charms-menu
+WindowsShortcuts.groups.210	Meldingen van My People (Shoulder Taps)
+WindowsShortcuts.groups.211	Opdrachten in een app op volledig scherm weergeven
+WindowsShortcuts.groups.212	Tegel in het startmenu verplaatsen
+WindowsShortcuts.groups.213	Tegels van het startmenu in een map groeperen
+WindowsCommands.quickAdd	Snel Windows-opdrachten toevoegen
+WindowsCommands.find	Zoeken op naam of opdracht
+WindowsCommands.groups.0	Apps en bestanden
+WindowsCommands.groups.1	Rekenmachine
+WindowsCommands.groups.2	Kladblok
+WindowsCommands.groups.3	Knipprogramma
+WindowsCommands.groups.4	Paint
+WindowsCommands.groups.5	Speciale tekens
+WindowsCommands.groups.6	Verkenner
+WindowsCommands.groups.7	Downloads
+WindowsCommands.groups.8	Prullenbak
+WindowsCommands.groups.9	Systeemhulpprogramma’s
+WindowsCommands.groups.10	Taakbeheer
+WindowsCommands.groups.11	Verbinding met extern bureaublad
+WindowsCommands.groups.12	Configuratiescherm
+WindowsCommands.groups.13	Logboeken
+WindowsCommands.groups.14	Volumemixer
+WindowsCommands.groups.15	Broncontrole
+WindowsCommands.groups.16	Systeeminformatie
+WindowsCommands.groups.17	Vergrootglas
+WindowsCommands.groups.18	Schermtoetsenbord
+WindowsCommands.groups.19	Windows-instellingen
+WindowsCommands.groups.20	Beeldscherminstellingen
+WindowsCommands.groups.21	Geluidsinstellingen
+WindowsCommands.groups.22	Bluetooth-instellingen
+WindowsCommands.groups.23	Netwerk- en internetinstellingen
+WindowsCommands.groups.24	Opstart-apps
+WindowsCommands.groups.25	Geïnstalleerde apps
+WindowsCommands.groups.26	Windows Update
+WindowsCommands.groups.27	Energie en sessie
+WindowsCommands.groups.28	Nu opnieuw opstarten
+WindowsCommands.groups.29	Over 60 seconden opnieuw opstarten
+WindowsCommands.groups.30	Nu afsluiten
+WindowsCommands.groups.31	Over 60 seconden afsluiten
+WindowsCommands.groups.32	Afmelden
+WindowsCommands.groups.33	Sluimerstand
+WindowsCommands.groups.34	Gepland afsluiten of opnieuw opstarten annuleren
+MouseGestures.quickAddShortcut	Snel Windows-sneltoetsen toevoegen
+MouseGestures.clipboardHistory	Klembordgeschiedenis
+MouseGestures.windowsSettings	Windows-instellingen
+MouseGestures.runDialog	Venster Uitvoeren
+MouseGestures.snapLeft	Venster links vastmaken
+MouseGestures.snapRight	Venster rechts vastmaken
+MouseGestures.paste	Plakken
+MouseGestures.undo	Ongedaan maken
+MouseGestures.showDesktop	Bureaublad weergeven of verbergen
+MouseGestures.taskManager	Taakbeheer
+MouseGestures.taskView	Taakweergave
+MouseGestures.edgeOrCorner	Rand of hoek
+MouseGestures.middleClick	Middelklik
+MouseGestures.cornerDwell	Actieve hoek
+MouseGestures.pickScreenPosition	Kies een positie op de omtrek van het afgebeelde scherm.
+MouseGestures.keyPress	Toetsaanslag
+MouseGestures.triggerKey	Activeringstoets of sneltoets
+MouseGestures.needTriggerKey	Leg eerst een activeringstoets vast.
+MouseGestures.directions	Richtingsgebaren
+MouseGestures.freehand	Vrij getekend gebaar
+MouseGestures.samplesLabel	Voorbeelden van gebaren
+MouseGestures.testGesture	Gebaar testen
+MouseGestures.testHint	Teken opnieuw om te testen
+MouseGestures.drawSample	Houd de muisknop ingedrukt en teken het gebaar in één beweging.
+MouseGestures.currentGesture	Huidig gebaar
+MouseGestures.trialMatch	Komt overeen met het huidige gebaar
+MouseGestures.trialOther	Komt overeen met een ander gebaar
+MouseGestures.candidateRanking	Mogelijke gebaren op volgorde van gelijkenis
+MouseGestures.ambiguousMatch	Twee gebaren lijken te veel op elkaar
+MouseGestures.trialMiss	Geen duidelijke overeenkomst
+MouseGestures.saveAsSample	Opslaan als voorbeeld
+MouseGestures.addSample	Voorbeeld toevoegen
+MouseGestures.removeSample	Deze tekening verwijderen
+MouseGestures.similarShape	Vergelijkbaar gebaar
+MouseGestures.recordedSamples	Opgeslagen voorbeeld
+MouseGestures.validSample	Teken een langere lijn om een voorbeeld op te nemen.
+MouseGestures.scopes	Van toepassing op
+MouseGestures.everywhere	Overal
+MouseGestures.allApps	Alle apps
+MouseGestures.addApp	App toevoegen
+MouseGestures.addAction	Actie toevoegen
+MouseGestures.drawInstead	Teken met de muis
+MouseGestures.hideDrawing	Tekenveld verbergen
+MouseGestures.editAction	Actie bewerken
+MouseGestures.gesture	Gebaar
+MouseGestures.action	Actie
+MouseGestures.does	Voert uit
+MouseGestures.commandKind	Opdracht
+MouseGestures.shortcutSequence	Sneltoetsen (maximaal 3 achter elkaar)
+MouseGestures.keysKind	Sneltoets
+MouseGestures.runKind	Programma
+MouseGestures.resetEverywhere	Standaardgebaren voor alle apps herstellen
+MouseGestures.resetApp	Standaardgebaren van deze app herstellen
+MouseGestures.legend	Druk op de rechterknop bij de cirkel en laat los bij de pijl
+MouseGestures.targetWindow	Het gebaar geldt voor het venster waarin u de rechtermuisknop hebt ingedrukt.
+MouseGestures.holdToDrag	Wacht even vóór het slepen met rechts of houd Shift, Ctrl of Alt ingedrukt.
+MouseGestures.passedToApp	Rechtermuisklik doorgegeven aan de app
+MouseGestures.browserPreset	browservoorinstelling
+MouseGestures.explorerPreset	Verkenner-voorinstelling
+MouseGestures.startEmpty	Zonder voorinstelling beginnen
+MouseGestures.noGesturesAdded	Nog geen gebaren toegevoegd.
+MouseGestures.appGesturesOff	Alle gebaren zijn uitgeschakeld voor deze app, ook de algemene gebaren.
+MouseGestures.noOwnGestures	Deze app heeft geen eigen gebaren. Algemene gebaren werken hier wel.
+MouseGestures.everywhereOff	Algemene gebaren staan uit. Gebaren voor afzonderlijke apps blijven werken. Schakel ‘Overal’ in om algemene gebaren weer te gebruiken.
+MouseGestures.useEverywhere	Gebaren voor alle apps gebruiken
+MouseGestures.back	Terug
+MouseGestures.forward	Vooruit
+MouseGestures.closeWebTab	Browsertabblad sluiten
+MouseGestures.upOneFolder	Naar de bovenliggende map gaan
+MouseGestures.pickOne	Kies een gebaar
+MouseGestures.orDraw	Kies hierboven een gebaar of teken er hier een met de muis
+MouseGestures.thisApp	Deze app
+MouseGestures.findCommand	Opdrachten zoeken
+MouseGestures.keepGoing	Teken verder…
+MouseGestures.tooShort	Te kort, probeer het opnieuw
+MouseGestures.tooMany	Meer dan twee bewegingen
+MouseGestures.notRecognized	Gebaar niet herkend. Maak hoogstens twee bewegingen, omhoog, omlaag, naar links of naar rechts.
+MouseGestures.usedEverywhere	Algemene actie
+MouseGestures.used	Gebruikt
+MouseGestures.replaceAction	Actie vervangen
+MouseGestures.runCommand	Een WindowTabs-opdracht uitvoeren
+MouseGestures.sendKeys	Een sneltoets verzenden
+MouseGestures.runProgram	Programma of script uitvoeren
+MouseGestures.chooseCommand	Kies een opdracht…
+MouseGestures.programTarget	Programma, script of link
+MouseGestures.programArgs	Argumenten (optioneel)
+MouseGestures.runHidden	Venster verbergen bij het starten
+MouseGestures.runHiddenHelp	Schakel dit in om het consolevenster van achtergrondscripts te verbergen. Laat dit uit als u het app-venster wilt zien of gebruiken.
+MouseGestures.chooseApp	App kiezen
+MouseGestures.browseFile	Bladeren…
+MouseGestures.noInstalledApps	Geen apps gevonden. Kies een bestand via ‘Bladeren…’.
+MouseGestures.chooseProgram	Programma kiezen
+MouseGestures.executableFiles	Programma’s (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|Alle bestanden (*.*)|*.*
+MouseGestures.name	Naam (optioneel)
+MouseGestures.add	Toevoegen
+MouseGestures.needGesture	Kies hierboven een gebaar.
+MouseGestures.needCommand	Kies de opdracht die u wilt uitvoeren.
+MouseGestures.needKeys	Klik in het sneltoetsvak en druk op de toetsen die u wilt verzenden.
+MouseGestures.needTarget	Voer een programmapad, script of opdracht in om uit te voeren.
+MouseGestures.edgeTop	Bovenrand
+MouseGestures.edgeBottom	Onderrand
+MouseGestures.edgeLeft	Linkerrand
+MouseGestures.edgeRight	Rechterrand
+MouseGestures.scrollUp	Omhoog scrollen
+MouseGestures.scrollDown	Omlaag scrollen
+MouseGestures.cornerTopLeft	Linkerbovenhoek
+MouseGestures.cornerTopRight	Rechterbovenhoek
+MouseGestures.cornerBottomLeft	Linkeronderhoek
+MouseGestures.cornerBottomRight	Rechteronderhoek
+MouseGestures.chooseAction	Actie kiezen
+MouseGestures.noAction	Geen
+MouseGestures.deleteBinding	Toewijzing verwijderen
+MouseGestures.removeAction	Actie verwijderen
+MouseGestures.customCommandsHeading	Eigen programma’s en opdrachten
+MouseGestures.customCommandsNote	Start apps, scripts of systeemhulpprogramma’s met een sneltoets, het opdrachtenpalet of een muisgebaar.
+MouseGestures.addCustomCommand	Programma of opdracht toevoegen
+MouseGestures.editCustomCommand	Programma of opdracht bewerken
+MouseGestures.customCommandsEmpty	Nog geen eigen programma’s of opdrachten toegevoegd.
+AppRules.differentPermissions	Andere machtigingen
+AppRules.permissionGuide	Apps met de melding ‘Andere machtigingen’ kunnen nog steeds worden gegroepeerd. Voer WindowTabs en alle apps in de groep met dezelfde rechten uit om taakbalkpictogrammen te combineren. Gebruik zo mogelijk standaardrechten.
+AppRules.permissionHint	Andere machtigingen. Groeperen kan, maar wisselen tussen vensters kan beperkt zijn. Voer WindowTabs en alle apps in de groep met dezelfde rechten uit om taakbalkpictogrammen te combineren.
+AppRules.addApplication	App toevoegen
+AppRules.deleteRule	Verwijderen
+AppRules.applicationRuleExists	Voor deze app bestaat al een groeperingsregel.
+AppRules.groupingRules	Groepen met meerdere apps
+AppRules.applications	Apps
+AppRules.addGroup	Groep toevoegen
+AppRules.noGroups	Kies ‘Groep toevoegen’ om vensters van meerdere apps te groeperen.
+AppRules.selectRule	Selecteer een groep of regel om deze te bewerken. Wijzigingen worden automatisch opgeslagen.
+AppRules.newRule	Nieuwe regel
+AppRules.groupRulesHelp	Groepeer vensters van verschillende apps. Klik op een app in de groep om te filteren op venstertitel, tabbladtitel, vensterklasse of opdrachtregel, of om de app uit de groep te halen. Als een actieve regel voor alle vensters van de app geldt, kunt u de instellingen van die app in de lijst hierboven niet wijzigen.
+AppRules.handMadeHelp	Maak een groep met ‘Nieuwe groep’ of door tabbladen bij elkaar te slepen. Bij het opnieuw starten herstelt WindowTabs eerst de groepen van nog open vensters. Daarna worden de regels en automatische groepering toegepast. ‘Groepering opheffen’ verwijdert de groep en maakt de open vensters weer los.
+AppRules.application	App
+AppRules.chooseApplication	App toevoegen
+AppRules.ungroup	Groepering opheffen
+AppRules.removeFromGroup	Uit groep verwijderen
+AppRules.multiPickHint	Houd Ctrl ingedrukt en klik om meerdere apps te selecteren
+AppRules.browseApplication	Bladeren…
+AppRules.findApplication	App zoeken
+AppRules.applicationFiles	Toepassingen (*.exe)|*.exe
+AppRules.allWindows	Alle vensters
+AppRules.targetGroup	Groep voor de vensters
+AppRules.chooseGroup	Bestaande groep
+AppRules.enabled	Ingeschakeld
+AppRules.addRule	Regel toevoegen
+AppRules.invalidRule	Ongeldige groeperingsregel
+AppRules.requiredFields	Kies een app en de groep waaraan u de vensters wilt toevoegen.
+AppRules.requiredTitle	Voer de tekst in waarop u wilt filteren.
+AppRules.windowTitle	Venstertitel
+AppRules.windowClass	Vensterklasse
+AppRules.commandLine	Opdrachtregel
+AppRules.tabTitle	Tabbladtitel
+AppRules.tabTitleHint	De titel die op het tabblad wordt weergegeven, inclusief een naam die u zelf hebt ingesteld.
+AppRules.windowTitleHint	De tekst in de titelbalk kan veranderen met de inhoud van het venster.
+AppRules.windowClassHint	De naam van de vensterklasse blijft meestal gelijk als u de app opnieuw start. Gebruik deze naam als de titel vaak verandert.
+AppRules.commandLineHint	Alleen de opstartargumenten worden vergeleken, zonder het pad naar het programma. Zo kunt u apps onderscheiden die via hetzelfde programma starten, zoals pythonw of java.
+AppRules.menuHeading	Op te nemen vensters
+AppRules.noArguments	Voor de geopende vensters van deze app zijn geen opstartargumenten gevonden.
+AppRules.openWindowsNow	Klik op een waarde om deze toe te voegen. Eén overeenkomende regel is genoeg.
+AppRules.noOpenWindows	De app heeft momenteel geen open vensters.
+AppRules.chipTip	Voeg alle vensters toe of filter op venstertitel, tabbladtitel, vensterklasse of opdrachtregel. U kunt de app ook uit de groep halen.
+AppRules.description	Kies welke apps tabbladen krijgen. Bij automatisch groeperen komen de vensters van een app in één groep. Vouw een app uit om de bijbehorende vensters te zien.
+AppRules.tabs	Tabbladen
+AppRules.autoGroup	Automatisch groeperen
+AppRules.windowsApps	Windows-apps
+AppRules.temporaryGroup	Tabbladen zijn uitgeschakeld voor deze app. Dit venster keert niet terug in de groep als u WindowTabs opnieuw start.
+AppRules.unidentifiedWindow	WindowTabs herkent dit venster niet en kan het na een herstart daarom niet terugplaatsen in de groep.
+AppRules.notKept	Een ander venster had dezelfde titel. Dit venster keert niet terug in de groep als u WindowTabs opnieuw start.
+AppRules.handMadeGroups	Handmatig gegroepeerde vensters
+AppRules.scanning	Scannen…
+Workspaces.workspace	Werkruimte
+Workspaces.group	Groep
+Workspaces.expectedNumber	Een geldig geheel getal is vereist.
+Workspaces.expectedText	Tekst verwacht.
+Workspaces.invalidDimensions	De opgeslagen venstergrootte is ongeldig.
+Workspaces.attachmentFailed	Na het herstellen kon niet worden vastgesteld bij welke groep het venster hoort.
+Workspaces.independentWindows	Niet-gegroepeerde vensters
+Workspaces.launchMissing	Ontbrekende apps automatisch starten
+Workspaces.launchMissingDescription	Als bij het herstellen van een werkruimte of groep een venster ontbreekt, start WindowTabs de bijbehorende app en probeert het opnieuw.
+Workspaces.includeIndependent	Niet-gegroepeerde vensters opnemen
+Workspaces.independentDescription	Bewaar de positie van vensters die niet in een tabbladgroep zitten.
+Workspaces.groupsNow	Huidige groepen
+Workspaces.groupsNowDescription	Orden tabbladen en deelvensters op dit bureaublad.
+Workspaces.savedWorkspaces	Opgeslagen werkruimten
+Workspaces.savedDescription	Sla groepen en vensterposities op.
+Workspaces.help	Zo werkt het\n1  Groepeer de vensters en zet ze op de gewenste plek. Klik op ‘Werkruimte opslaan’.\n2  Selecteer een werkruimte of een groep daaruit en klik op ‘Selectie herstellen’.\n3  Wilt u de naam of de vergelijking van venstertitels wijzigen? Dubbelklik op het item of wijs het aan en klik op de bewerkknop.\nWindowTabs zoekt eerst in de open vensters. Als een titel is gewijzigd, kan het venster nog aan de app worden herkend.\nStandaard probeert WindowTabs de apps van ontbrekende vensters te starten. Schakelt u dit uit, dan kunt u beschikbare apps vanuit de resultaten starten.
+Workspaces.saveCurrent	Werkruimte opslaan
+Workspaces.restoreSelected	Selectie herstellen
+Workspaces.matchMethod	Vergelijkingsmethode
+Workspaces.exactMatch	Exacte overeenkomst
+Workspaces.startsWith	Begint met
+Workspaces.endsWith	Eindigt op
+Workspaces.contains	Bevat
+Workspaces.regularExpression	Reguliere expressie
+Workspaces.restoreTitle	Werkruimte herstellen
+Workspaces.restoredState	Hersteld
+Workspaces.notFoundState	Niet gevonden
+Workspaces.failedState	Mislukt
+Workspaces.notFoundHint	Mogelijk zijn deze vensters gesloten of zijn de bijbehorende apps niet actief.
+Workspaces.noneSaved	Nog geen werkruimten opgeslagen
+Workspaces.invalidSetting	Ongeldige werkruimte-instelling
+Workspaces.dataWarnings	Werkruimtegegevens
+Workspaces.titleInvalid	De tekst voor de vergelijking ontbreekt of is langer dan 4.096 tekens.
+Workspaces.unknownMatchMethod	Onbekende methode voor het vergelijken van titels.
+Workspaces.expectedObject	Object verwacht.
+Workspaces.expectedList	: lijst verwacht.
+Workspaces.missingPlacement	Vensterpositie ontbreekt.
+Workspaces.invalidTabLayout	De opgeslagen tabbladindeling is ongeldig. Deze groep gebruikt de huidige standaardindeling.
+Workspaces.invalidSplit	De opgeslagen gesplitste weergave is ongeldig. De groep wordt hersteld zonder de weergave te splitsen.
+Workspaces.noValidWindows	Geen geldige vensters in deze groep.
+Workspaces.unsupportedVersion	Deze indeling voor werkruimten wordt niet ondersteund. Opgeslagen werkruimten blijven ongewijzigd.
+Diagnostics.rawReport	Ruwe JSON weergeven
+Diagnostics.taskbarSummary	Groepering op de taakbalk
+Diagnostics.noGroups	Geen groepen met meerdere vensters
+Diagnostics.combined	Gecombineerd
+Diagnostics.singleWindow	Eén venster
+Diagnostics.displays	Beeldschermen en schaal
+Diagnostics.primary	Primair
+Diagnostics.unknown	Onbekend
+Diagnostics.environmentTitle	Uitvoeringsomgeving
+Diagnostics.recentCrashes	Recente crashes
+Diagnostics.description	Het rapport bevat geen venstertitels of bestandspaden. Controleer het voordat u het deelt, vooral als u venstergegevens opneemt.
+Diagnostics.copyReport	Rapport kopiëren als JSON
+Diagnostics.includeWindowsHelp	Neem venstergegevens op, zoals de programmanaam, de vensterklasse en de tabbladinstellingen. Venstertitels worden weggelaten.
+Diagnostics.refreshReport	Rapport vernieuwen
+Diagnostics.reportCopied	Rapport gekopieerd
+Diagnostics.reportRefreshed	Rapport vernieuwd
+Diagnostics.reportTitle	Diagnostisch rapport
+Diagnostics.projectPage	Projectpagina
+Diagnostics.reportIssue	Probleem melden
+Diagnostics.releases	Versies bekijken
+Diagnostics.releasesHint	Versies bekijken ↗
+Diagnostics.openCrashLog	Crashlogboek
+Diagnostics.resourcesTitle	Systeembronnen
+Diagnostics.resourcesHelp	Bekijk het CPU- en geheugengebruik van WindowTabs.
+Diagnostics.chartsHelp	Schakel de registratie in om te zien hoe het gebruik in de loop van de tijd verandert.
+Diagnostics.charts	Grafieken
+Diagnostics.chartsCpuMemory	CPU en geheugen
+Diagnostics.chartsSystemObjects	Systeemobjecten
+Diagnostics.chartsWindowEvents	Venstergebeurtenissen
+Diagnostics.chartsGroupsTabs	Groepen en tabbladen
+Diagnostics.pointForMeaning	Wijs een item aan om de beschrijving te zien.
+Diagnostics.privateMemoryMeaning	Geheugen dat alleen WindowTabs gebruikt, inclusief pagina’s in het wisselbestand.
+Diagnostics.dotNetObjectsMeaning	Geheugen voor .NET-objecten, exclusief de voorbeelden van tabbladen.
+Diagnostics.heapFreeMeaning	Ruimte in de .NET-heap voor nieuwe objecten.
+Diagnostics.tabPicturesMeaning	De laatste opname van elk bedekt venster voor het tabbladvoorbeeld.
+Diagnostics.compiledCodeMeaning	Code die .NET voor deze processor compileert terwijl WindowTabs actief is.
+Diagnostics.libraryDataMeaning	Beschrijfbare gegevens van de Windows- en .NET-bibliotheken die WindowTabs laadde.
+Diagnostics.threadStacksMeaning	Geheugen dat elke thread gebruikt voor functieaanroepen en lokale variabelen.
+Diagnostics.otherMemoryMeaning	Overig privégeheugen, onder meer voor systeemeigen bibliotheken.
+Diagnostics.cpuMeaning	Gemiddeld percentage van de totale CPU-capaciteit dat WindowTabs tijdens de meting gebruikt.
+Diagnostics.physicalMemoryMeaning	RAM dat WindowTabs nu gebruikt, zo mogelijk zonder gedeeld geheugen.
+Diagnostics.threadsMeaning	Elke groep heeft een eigen thread. WindowTabs gebruikt extra threads voor andere taken.
+Diagnostics.handlesMeaning	Open handles naar systeemobjecten zoals bestanden, processen en gebeurtenissen.
+Diagnostics.gdiObjectsMeaning	Grafische middelen zoals bitmaps, lettertypen en penselen.
+Diagnostics.userObjectsMeaning	Onderdelen van de gebruikersinterface zoals vensters, menu’s en pictogrammen.
+Diagnostics.eventHooksMeaning	Totaal aantal hooks voor venstergebeurtenissen, inclusief globale hooks.
+Diagnostics.desktopHooksMeaning	Hooks die in alle apps op het bureaublad onder meer vensterwisselingen registreren.
+Diagnostics.groupsMeaning	Groepen vensters met een tabbladbalk, ook met slechts één venster.
+Diagnostics.tabsMeaning	Totaal aantal vensters in alle groepen.
+Diagnostics.dotNetObjects	.NET-objecten
+Diagnostics.heapFree	Vrije heapruimte
+Diagnostics.compiledCode	Gecompileerde code
+Diagnostics.libraryData	Bibliotheekgegevens
+Diagnostics.threadStacks	Threadstacks
+Diagnostics.otherMemory	Overig
+Diagnostics.collecting	Bezig met meten…
+Diagnostics.cpu	CPU
+Diagnostics.privateMemory	Privégeheugen
+Diagnostics.physicalMemory	Fysiek geheugen
+Diagnostics.managedHeap	.NET-heap
+Diagnostics.tabPictures	Tabbladvoorbeelden
+Diagnostics.threads	Threads
+Diagnostics.handles	Handles
+Diagnostics.gdiObjects	GDI-objecten
+Diagnostics.userObjects	USER-objecten
+Diagnostics.eventHooks	Gebeurtenishooks
+Diagnostics.desktopHooks	Globale hooks
+Diagnostics.groups	Groepen
+Diagnostics.tabs	Tabbladen

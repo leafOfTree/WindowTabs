@@ -1,0 +1,1368 @@
+GroupTemplates.unreadable	WindowTabs не може прочитати шаблони груп у цьому форматі. Збережені шаблони залишаться без змін.
+GroupTemplates.locationUnavailable	Не вдалося визначити поточне розташування в Провіднику. Відкрийте папку й збережіть групу ще раз.
+GroupTemplates.saveAsTemplate	Зберегти як шаблон
+GroupTemplates.launchNewGroup	Відкрити нову групу
+GroupTemplates.captureFailed	Не вдалося зберегти групу. Перевірте доступність програми або папки кожної вкладки.
+GroupTemplates.saving	Триває збереження групи. Спробуйте ще раз після завершення.
+GroupTemplates.saveFromGroup	Зберегти групу як шаблон…
+GroupTemplates.description	Збережіть групу як шаблон, щоб відкрити її пізніше.
+GroupTemplates.choose	Виберіть групу для збереження
+GroupTemplates.items	Елементи запуску
+GroupTemplates.addItem	Додати елемент
+GroupTemplates.removeItem	Вилучити
+GroupTemplates.title	Шаблони груп
+GroupTemplates.save	Зберегти поточну групу як шаблон
+GroupTemplates.openGroup	Відкрити нову групу за шаблоном
+GroupTemplates.manage	Керування шаблонами груп
+GroupTemplates.edit	Редагувати
+GroupTemplates.delete	Видалити шаблон
+GroupTemplates.target	Програма, папка або файл
+GroupTemplates.arguments	Аргументи запуску
+GroupTemplates.addFolder	Додати папку…
+GroupTemplates.chooseDirectory	Вибрати папку…
+GroupTemplates.directory	Робоча папка
+GroupTemplates.help	Зберігає програми й папки групи в порядку вкладок. Незбережений вміст і сеанси програм до шаблону не входять.
+GroupTemplates.invalid	Введіть унікальну назву та залиште хоча б один елемент. Перевірте, чи існують усі вказані шляхи. Поле «Робоча папка» можна не заповнювати.
+GroupTemplates.groupClosed	Цільову групу закрито.
+GroupTemplates.alreadyOpen	Вікно вже було відкрито. Нового вікна не знайдено.
+GroupTemplates.leftGroup	Вікно закрито або вилучено з нової групи.
+GroupTemplates.groupUnconfirmed	Не вдалося перевірити, чи вікно досі належить до нової групи.
+GroupTemplates.attachFailed	Вікно відкрилося, але не встигло приєднатися до групи.
+GroupTemplates.unknownApp	Невідома програма
+GroupTemplates.hostOnly	Не вдалося визначити, як запустити цю програму.
+GroupTemplates.missingTarget	Файл або папку не знайдено.
+GroupTemplates.editNotSaved	Зміни не збережено. Перевірте недоступні елементи або вилучіть їх зі списку.
+GroupTemplates.noneSaved	Немає доступних елементів для запуску. Шаблон не збережено.
+GroupTemplates.packageDirectory	Програма не має псевдоніма запуску. Залиште поле робочої папки порожнім, щоб запустити її.
+Common.ok	OK
+Common.cancel	Скасувати
+Common.save	Зберегти
+Common.edit	Редагувати
+Common.refresh	Оновити
+Common.name	Назва
+Common.title	Заголовок
+Common.left	Ліворуч
+Common.top	Зверху
+Common.bottom	Знизу
+Common.center	По центру
+Common.right	Праворуч
+Common.never	Ніколи
+Common.whenMaximized	Коли вікно розгорнуто
+Common.always	Завжди
+Common.operationFailed	Не вдалося виконати операцію
+Messages.alreadyRunning	WindowTabs уже запущено.
+Messages.couldNotContinue	WindowTabs не може продовжити роботу
+Messages.settingsSaveFailed	Не вдалося зберегти налаштування
+Messages.settingsError	Помилка налаштувань
+Updates.prereleases	Включати попередні версії
+Updates.prereleaseHint	У попередніх версіях можна раніше випробувати нові функції. Ці версії можуть працювати менш стабільно.
+Updates.skip	Пропустити цю версію
+Updates.reminders	Нагадувати про цю версію
+Updates.skipped	Нагадування про цю версію вимкнено
+Updates.saveOnly	Лише завантажити
+Updates.save	Завантажити файл
+Updates.downloaded	Завантаження завершено
+Updates.saved	Завантажити знову
+Updates.title	Оновлення WindowTabs
+Updates.available	Доступне оновлення
+Updates.check	Перевірити зараз
+Updates.checking	Перевірка…
+Updates.latest	Установлено найновішу версію
+Updates.failed	Не вдалося перевірити оновлення
+Updates.download	Відкрити сторінку завантаження
+Updates.install	Завантажити й оновити
+Updates.installed	WindowTabs оновлено до {0}
+Updates.restartHint	WindowTabs перезапуститься для завершення оновлення
+Updates.connecting	З’єднання…
+Updates.downloading	Завантаження
+Updates.verifying	Перевірка…
+Updates.installFailed	Не вдалося оновити. Цю версію можна завантажити з GitHub.
+Updates.openRelease	Відкрити сторінку випуску
+Updates.automatic	Автоматично перевіряти оновлення
+Updates.description	Щодня перевіряти оновлення WindowTabs на GitHub
+Tray.exit	Вийти з WindowTabs
+Tray.errorTitle	У WindowTabs виникла проблема
+Tray.errorText	WindowTabs продовжує працювати. Клацніть, щоб переглянути подробиці в журналі збоїв.
+MagicCards.fileExplorer	Провідник
+MagicCards.window	Вікно
+SwitchScope.group	У групі
+TabMenu.globalBorder	Типова рамка групи
+TabMenu.useGlobalBorder	Використовувати загальні налаштування
+TabMenu.borderPreview	Активне вікно
+TabMenu.borderThickness	Товщина
+TabMenu.borderCornerRadius	Радіус кутів
+TabMenu.borderBehavior	Поведінка
+TabMenu.borderTabs	Включати панель вкладок
+TabMenu.borderActiveOnly	Приховувати неактивні рамки замість затемнення
+TabMenu.borderOpacityUnit	Непрозорість (%)
+TabMenu.borderInvalid	Введіть #RRGGBB
+TabMenu.borderHex	Власний колір HEX
+TabMenu.borderMatch	Як у кутів вікна
+TabMenu.borderCornerHint	Заокруглення кутів рамки автоматично підлаштовується під кути вікна. У розгорнутих вікон кути завжди прямі.
+TabMenu.borderAutoRadius	Автодобір кутів
+TabMenu.borderOpacity	Непрозорість рамки групи
+TabMenu.showGroupBorder	Показувати рамку цієї групи
+TabMenu.groupBorder	Рамка групи
+TabMenu.borderWidth	Товщина рамки групи
+TabMenu.borderColor	Колір рамки групи
+TabMenu.borderAuto	Використовувати колір групи
+TabMenu.borderOff	Вимк.
+TabMenu.borderEdit	Рамка групи…
+TabMenu.borderPalette	Колір
+TabMenu.borderRadius	Радіус кутів рамки групи
+TabMenu.borderReset	Скинути
+TabMenu.borderSquare	Прямі кути
+TabMenu.borderSample	Перегляд
+TabMenu.borderPinned	Відкріпіть групу, щоб побачити рамку
+TabMenu.borderSingle	Додайте друге вікно, щоб побачити рамку
+TabMenu.taskbarIcon	Піктограма на панелі завдань
+TabMenu.iconDocument	Документ
+TabMenu.iconDrive	Диск
+TabMenu.iconPrinter	Принтер
+TabMenu.iconRecycle	Кошик
+TabMenu.setTabIcon	Задати піктограму вкладки
+TabMenu.setTaskbarIcon	Задати піктограму панелі завдань
+TabMenu.chooseEmoji	Вибрати емодзі або текст…
+TabMenu.searchEmoji	Пошук емодзі
+TabMenu.emojiLoading	Завантаження емодзі…
+TabMenu.emojiUnavailable	Не вдалося завантажити емодзі. Спробуйте відкрити вкладку «Часті».
+TabMenu.emojiEmpty	Відповідних емодзі не знайдено
+TabMenu.emojiCategories.0	Часті
+TabMenu.emojiCategories.1	Смайлики й емоції
+TabMenu.emojiCategories.2	Люди й жести
+TabMenu.emojiCategories.3	Тварини й природа
+TabMenu.emojiCategories.4	Їжа й напої
+TabMenu.emojiCategories.5	Подорожі й місця
+TabMenu.emojiCategories.6	Заняття й предмети
+TabMenu.emojiCategories.7	Символи й прапори
+TabMenu.emojiResults	Результати пошуку
+TabMenu.emojiTones.0	Стандартний тон шкіри
+TabMenu.emojiTones.1	Світлий тон шкіри
+TabMenu.emojiTones.2	Помірно світлий тон шкіри
+TabMenu.emojiTones.3	Середній тон шкіри
+TabMenu.emojiTones.4	Помірно темний тон шкіри
+TabMenu.emojiTones.5	Темний тон шкіри
+TabMenu.systemEmojiHint	Натисніть Win + . і виберіть емодзі Windows.
+TabMenu.customIconInput	Вставте емодзі або введіть текст
+TabMenu.noIconChoices	Немає доступних піктограм
+TabMenu.iconStar	Зірка
+TabMenu.iconHeart	Серце
+TabMenu.iconHome	Дім
+TabMenu.iconFolder	Папка
+TabMenu.iconNote	Нотатки
+TabMenu.iconBook	Читання
+TabMenu.iconWork	Робота
+TabMenu.iconTools	Інструменти
+TabMenu.iconMusic	Музика
+TabMenu.iconGame	Ігри
+TabMenu.iconGlobe	Веб
+TabMenu.iconCoffee	Перерва
+TabMenu.currentIcon	Поточна піктограма
+TabMenu.tabIcon	Піктограма вкладки
+TabMenu.systemTabIcons	Піктограми Windows
+TabMenu.appTabIcons	Відкриті програми
+TabMenu.recentTabIcons	Нещодавні власні піктограми
+TabMenu.iconApplication	Програма
+TabMenu.iconInformation	Інформація
+TabMenu.iconWarning	Попередження
+TabMenu.iconError	Помилка
+TabMenu.iconQuestion	Питання
+TabMenu.iconShield	Щит
+TabMenu.closeSelected	Закрити вибрані вкладки
+TabMenu.windowBehavior	Поведінка вікон
+TabMenu.groupTopmost	Тримати групу поверх інших вікон
+TabMenu.keepWindowSizes	Зберігати розмір і положення кожного вікна
+TabMenu.transparentMode	Тримати неактивні вікна за межами екрана
+TabMenu.transparentModeNote	Корисно для прозорих вікон.
+TabMenu.dragToPlace	Утримуючи праву кнопку миші, перетягніть вкладку вздовж краю вікна
+TabMenu.dragToChangePosition	Утримуючи праву кнопку миші, перетягніть вкладку до іншого краю вікна
+TabMenu.draggedPlace	Довільне розташування
+TabMenu.split	Розділений вигляд
+TabMenu.splitPickRight	Додати вікно праворуч…
+TabMenu.splitPickBelow	Додати вікно знизу…
+TabMenu.splitPickLeft	Додати вікно ліворуч…
+TabMenu.splitPickAbove	Додати вікно зверху…
+TabMenu.splitEmpty	Перетягніть сюди вкладку чи вікно
+TabMenu.splitChoose	Вибрати вікно…
+TabMenu.splitOr	або
+TabMenu.click	Клік
+TabMenu.pickAdd	Додати
+TabMenu.pickToggle	Змінити виділення
+TabMenu.pickMultiple	Множинний вибір
+TabMenu.pickRange	Вибрати діапазон
+TabMenu.closeWindows	Закрити вікна…
+TabMenu.addSelectedCount	Додати вибрані вікна ({0})
+TabMenu.createGroupCount	Нова група ({0})
+TabMenu.addToWindowGroup	Додати до групи з вікном {0}
+TabMenu.closeSelectedCount	Закрити вибрані вікна ({0})
+TabMenu.selectionHidden	Вибрано вікон поза поточними результатами: {0}
+TabMenu.pinnedProtected	Закріплено й захищено
+TabMenu.confirmSelection	Підтвердити
+TabMenu.addExisting	Додати відкрите вікно
+TabMenu.splitSearch	Знайти вікно для цієї панелі за заголовком або назвою програми
+TabMenu.splitShow	Показати розділений вигляд
+TabMenu.splitNoWindows	Немає інших вікон
+TabMenu.splitMerge	Вийти з розділеного вигляду
+TabMenu.splitMakeStacked	Розташувати панелі одна над одною
+TabMenu.splitMakeSideBySide	Розташувати панелі поруч
+TabMenu.splitSwap	Поміняти панелі місцями
+TabMenu.splitEqual	Зрівняти розміри панелей
+TabMenu.splitRatio	Роздільник панелей
+TabMenu.splitFailed	Вікна не вмістилися у вибрану розкладку. Розділений вигляд закрито.
+TabMenu.top	Зверху
+TabMenu.bottom	Знизу
+TabMenu.showIconsOnly	Показувати лише піктограми
+TabMenu.newTab	Нова вкладка
+TabMenu.renameTab	Перейменувати
+TabMenu.restoreTabName	Скинути назву
+TabMenu.pinTab	Закріпити
+TabMenu.unpinTab	Відкріпити
+TabMenu.sortTabs	Сортувати за програмою й заголовком
+TabMenu.combineTaskbarIcons	Об’єднувати піктограми на панелі завдань
+TabMenu.combineBlockedPermissions	Піктограми не об’єднано. Перевірте, чи з однаковими правами запущено WindowTabs і всі програми групи.
+TabMenu.combineBlockedDesktop	Піктограми не об’єднано. Не вдалося отримати від Windows відомості про віртуальний робочий стіл цих вікон.
+TabMenu.combineBlockedPlacement	Піктограми не об’єднано. Windows не дозволила перемістити кнопку панелі завдань на цей віртуальний робочий стіл.
+TabMenu.chooseTabIconFile	Вибрати з файлу…
+TabMenu.changeTabIcon	Змінити піктограму вкладки…
+TabMenu.restoreTabIcon	Відновити піктограму вкладки
+TabMenu.invalidTabIcon	Не вдалося прочитати цей файл як піктограму чи зображення.
+TabMenu.changeTaskbarIcon	Змінити піктограму на панелі завдань…
+TabMenu.restoreTaskbarIcon	Відновити піктограму на панелі завдань
+TabMenu.taskbarIconFiles	Файли піктограм (*.ico, *.png, *.jpg, *.jpeg, *.bmp, *.gif, *.exe, *.dll)|*.ico;*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.exe;*.dll|Усі файли (*.*)|*.*
+TabMenu.numberShortcut	Перемикати вкладки за номером
+TabMenu.tabShortcuts	Використовувати сполучення клавіш для вкладок
+TabMenu.enableTabs	Використовувати вкладки
+TabMenu.autoGroupWindows	Автоматично групувати вікна
+TabMenu.close	Закрити
+TabMenu.closeOthers	Закрити інші вкладки
+TabMenu.closeToRight	Закрити вкладки праворуч
+TabMenu.closeBelow	Закрити вкладки нижче
+TabMenu.closeAll	Закрити всі вкладки
+TabMenu.settings	Налаштування…
+DropMenu.copy	Копіювати
+DropMenu.move	Перемістити
+DropMenu.moveTo	Перемістити до %1
+DropMenu.copyTo	Копіювати до %1
+TitleBarDrop.holdShift	Утримувати Shift
+TitleBarDrop.holdCtrl	Утримувати Ctrl
+TitleBarDrop.off	Вимк.
+SettingsWindow.title	Налаштування WindowTabs
+SettingsWindow.search	Пошук
+SettingsWindow.searchSettings	Пошук налаштувань
+SettingsWindow.searchSuggestions	Пошукові підказки
+SettingsWindow.sidebar	Бічна панель
+SettingsWindow.searchResults	Результати пошуку
+SettingsWindow.noMatches	Відповідних налаштувань не знайдено.
+SettingsWindow.followWindows	Як у Windows
+SettingsWindow.howToUse	Як користуватися
+SettingsWindow.pageScroll	Смуга прокручування сторінки
+Pages.general	Загальні
+Pages.appearance	Вигляд
+Pages.shortcuts	Сполучення клавіш
+Pages.appRules	Правила програм
+Pages.workspaces	Робочі простори
+Pages.diagnostics	Підтримка
+Pages.mouseGestures	Жести
+Settings.colorWords	вкладка колір
+Settings.tabTextWords	вкладка текст заголовок шрифт колір кнопка закриття
+Settings.sizeWords	розмір
+Settings.hotkeyWords	гаряча клавіша сполучення клавіш
+Settings.theme.caption	Тема
+Settings.theme.description	Якщо вибрано тему «Системна», світлий або темний режим визначають налаштування програм у Windows.
+Settings.theme.keywords	темна тема темний режим
+Settings.language.caption	Мова
+Settings.language.description	Параметр «Як у Windows» застосовує мову інтерфейсу Windows. Якщо ця мова не підтримується, інтерфейс відображатиметься англійською.
+Settings.language.keywords	мова інтерфейсу локаль регіон
+Settings.launchAtSignIn.caption	Запускати разом із Windows
+Settings.launchAtSignIn.description	Запускається в області сповіщень після входу в систему.
+Settings.launchAtSignIn.keywords	автозавантаження автозапуск запуск
+Settings.restoreSession.caption	Відновлювати попередній сеанс після входу
+Settings.restoreSession.description	Відновлює групи вікон, їхнє розташування та розділені вигляди.
+Settings.restoreSession.keywords	сеанс перезавантаження
+Settings.enableTabsByDefault.caption	Використовувати вкладки в нових програмах
+Settings.enableTabsByDefault.description	Лише для програм, виявлених уперше після цієї зміни. Наявні програми зберігають свої налаштування вкладок.
+Settings.dimInactiveGroups.caption	Приглушувати вкладки неактивних груп
+Settings.dimInactiveGroups.description	Допомагає легше помітити активну групу.
+Settings.dimInactiveGroups.keywords	приглушення затемнення тьмяний fade
+Settings.mouseGestures.caption	Використовувати жести
+Settings.mouseGestures.description	Щоб виконати дію, намалюйте жест, утримуючи праву кнопку миші, або натисніть призначену клавішу.
+Settings.mouseGestures.keywords	жести миші штрих перетягнути права кнопка
+Settings.gestureHint.caption	Показувати підказку під час малювання жесту
+Settings.gestureHint.description	Показує біля вказівника, яку дію викличе жест.
+Settings.gestureHint.keywords	підказка жест миші відгук tooltip
+Settings.gestureTrail.caption	Показувати слід під час малювання жесту
+Settings.gestureTrail.description	Показує на екрані слід вказівника, доки ви утримуєте праву кнопку миші.
+Settings.gestureTrail.keywords	жест миші лінія слід траєкторія
+Settings.screenEdge.caption	Край екрана
+Settings.screenEdge.description	Щоб виконати дію, біля зовнішнього краю екрана прокрутіть коліщатко миші або натисніть середню кнопку.
+Settings.screenEdge.keywords	жест миші край коліщатко середня кнопка гучність
+Settings.hotCorners.caption	Кути екрана
+Settings.hotCorners.description	Щоб виконати дію, затримайте вказівник у зовнішньому куті екрана.
+Settings.hotCorners.keywords	жест миші активний кут запуск
+Settings.freehandSimilarity.caption	Мінімальна подібність довільних жестів (%)
+Settings.freehandSimilarity.description	Дія виконується, лише якщо подібність найближчого жесту не нижча за це значення.
+Settings.freehandSimilarity.keywords	жест миші форма збіг поріг чутливість
+Settings.hotCornerDelay.caption	Затримка спрацювання кутів (мс)
+Settings.hotCornerDelay.description	Скільки часу вказівник має залишатися в куті до виконання дії.
+Settings.hotCornerDelay.keywords	активний кут затримка очікування час мс
+Settings.pauseInFullScreen.caption	Призупиняти під час роботи повноекранної програми
+Settings.pauseInFullScreen.description	У повноекранному режимі сполучення клавіш і жести обробляє сама програма. WindowTabs покаже сповіщення, коли ви закриєте програму або вийдете з повноекранного режиму.
+Settings.pauseInFullScreen.keywords	повний екран не турбувати fullscreen
+Settings.keepStrip	Вузька смужка
+Settings.hideFully	Повністю приховати
+Settings.followAutoHide	Типово
+Settings.autoHideStyle.caption	Спосіб приховування
+Settings.autoHideStyle.description	Щоб побачити вкладки, наведіть вказівник на смужку, а якщо її приховано — на рядок заголовка групи.
+Settings.autoHideStyle.keywords	автоприховування вкладки наведення вказівник
+Settings.hideSingleTab.caption	Спосіб приховування для одного вікна
+Settings.hideSingleTab.description	Типово використовуються налаштування автоматичного приховування.
+Settings.hideSingleTab.keywords	одна вкладка автоматичне приховування
+Settings.autoHide.caption	Автоматично ховати вкладки
+Settings.autoHide.description	Виберіть, коли приховувати панель вкладок.
+Settings.autoHide.keywords	згорнути приховати
+Settings.titleBarDrop.caption	Групувати вікна перетягуванням заголовків
+Settings.titleBarDrop.description	Перетягніть вікно за заголовок, доки його вкладка не опиниться поруч із вкладкою іншого вікна, а потім відпустіть.
+Settings.titleBarDrop.keywords	перетягнути відпустити вікно об’єднати
+Settings.groupBorderStyle.description	Змініть типовий стиль рамки й виберіть, чи включати панель вкладок.
+Settings.groupBorderStyle.keywords	контур межа HEX заокруглення непрозорість товщина колір радіус панель вкладок активна неактивна поведінка
+Settings.borderIncludesTabs.caption	Включати панель вкладок у рамку групи
+Settings.borderIncludesTabs.description	Обводити рамкою видиму панель вкладок за межами вікна.
+Settings.borderIncludesTabs.keywords	обвести контур вкладки
+Settings.activeGroupBorderOnly.caption	Показувати рамку лише активної групи
+Settings.activeGroupBorderOnly.description	Приховувати рамки неактивних груп, а не затемнювати їх.
+Settings.activeGroupBorderOnly.keywords	фокус неактивний контур
+Settings.showGroupBorders.caption	Показувати рамки груп
+Settings.showGroupBorders.description	Обводити рамкою групи з двох і більше вікон.
+Settings.showGroupBorders.keywords	контур межа товщина заокруглення
+Settings.iconsOnly.description	На вкладках відображаються лише піктограми без заголовків.
+Settings.iconsOnly.keywords	компактний заголовки
+Settings.showTabsOnSwitch.caption	Ненадовго показувати вкладки після перемикання
+Settings.showTabsOnSwitch.description	Панель вкладок з’являється приблизно на секунду, щоб ви могли побачити активну вкладку.
+Settings.showTabsOnSwitch.keywords	короткий показ мигцем peek
+Settings.tabPosition.caption	Положення вкладок
+Settings.tabPosition.keywords	перемістити вертикально горизонтально бічна панель зверху знизу ліворуч праворуч
+Settings.tabColumnWidthHint	Для вкладок ліворуч або праворуч. Перетягніть край панелі вкладок, щоб змінити її ширину для окремої групи. За мінімальної ширини видно лише піктограми.
+Settings.tabColumnWidth.caption	Ширина вертикальних вкладок
+Settings.tabColumnWidth.keywords	вертикальний бічна панель ширина розмір
+Settings.tabAlignment.caption	Вирівнювання вкладок
+Settings.tabAlignment.description	Можна також затиснути праву кнопку миші на вкладці й перетягнути панель вкладок уздовж краю вікна.
+Settings.tabAlignment.keywords	переміщення вирівнювання позиція положення
+Settings.combineTaskbarIcons.caption	Об’єднувати піктограми на панелі завдань за групами
+Settings.combineTaskbarIcons.keywords	об’єднати групувати
+Settings.replaceAltTab.caption	Використовувати WindowTabs для Alt+Tab
+Settings.replaceAltTab.description	Замінює стандартний перемикач вікон Windows.
+Settings.replaceAltTab.keywords	перемикач завдань перемикач вікон
+Settings.switcherStyle.caption	Вигляд перемикача вікон
+Settings.switcherStyle.description	Горизонтальний ряд, Вертикальний список або Магічні картки.
+Settings.switcherStyle.keywords	макет вигляд відображення
+Settings.switcherShortcuts.caption	Використовувати сполучення клавіш перемикача вікон
+Settings.switcherShortcuts.description	Натисніть Q для пошуку, F для показу клавіш вибору вікон, G для групи початкового вікна або T для групи вибраного вікна. Натисніть G або T ще раз, щоб повернутися.
+Settings.switcherShortcuts.keywords	Alt+Tab
+Settings.groupWindowsInSwitcher.caption	Групувати вікна в Alt+Tab
+Settings.groupWindowsInSwitcher.description	Кожна група відображається як один елемент із тією самою піктограмою, що й на панелі завдань.
+Settings.groupWindowsInSwitcher.keywords	перемикач вікон
+Settings.nextTab.caption	Перейти до наступної вкладки
+Settings.nextTab.description	Показує вікно наступної вкладки групи.
+Settings.previousTab.caption	Перейти до попередньої вкладки
+Settings.previousTab.description	Показує вікно попередньої вкладки групи.
+Settings.lastUsedTab.caption	Повернутися до останньої використаної вкладки
+Settings.lastUsedTab.description	Повертає до попередньої активної вкладки. Повторне натискання поверне до поточної.
+Settings.lastUsedTab.keywords	гаряча клавіша сполучення недавня назад перемкнути
+Settings.searchTabs.caption	Перемикати вікна
+Settings.searchTabs.description	Перемикає на вікно за заголовком або назвою програми.
+Settings.searchTabs.keywords	знайти пошук
+Settings.switchGroups.caption	Перемикати групи
+Settings.switchGroups.description	Перемикає на групу вікон за назвою, заголовком або програмою.
+Settings.switchGroups.keywords	знайти група вкладки
+Settings.listNext.caption	Перейти вниз списком
+Settings.listNext.description	Переміщує виділення вниз, як клавіша ↓. Працює лише в палітрі команд і під час пошуку вікон.
+Settings.listNext.keywords	наступний вниз вибрати перемістити палітра пошук
+Settings.listPrevious.caption	Перейти вгору списком
+Settings.listPrevious.description	Переміщує виділення вгору, як клавіша ↑. Працює лише в палітрі команд і під час пошуку вікон.
+Settings.listPrevious.keywords	попередній вгору вибрати перемістити палітра пошук
+Settings.commandPalette.caption	Палітра команд
+Settings.commandPalette.description	Знайдіть команду чи параметр за назвою. Виберіть команду, щоб виконати її, або параметр, щоб змінити його значення.
+Settings.commandPalette.keywords	дії пошук всюди
+Settings.newTab.caption	Нова вкладка
+Settings.newTab.description	Відкриває ще одне вікно програми з активної вкладки.
+Settings.newTab.keywords	нове вікно запустити
+Settings.closeTab.caption	Закрити вкладку
+Settings.closeTab.description	Закриває вікно активної вкладки.
+Settings.closeTab.keywords	закрити вікно
+Settings.workspaceWords	робочий простір макет розташування
+Settings.saveWorkspace.caption	Зберегти робочий простір
+Settings.saveWorkspace.description	Зберігає поточні вікна, їхні групи й розташування в новому робочому просторі.
+Settings.restoreWorkspace.caption	Відновити робочий простір
+Settings.restoreWorkspace.description	Відновлює останній збережений або відновлений робочий простір.
+Settings.splitWords	розділений вигляд панель
+Settings.editGroups.caption	Редагувати групи…
+Settings.editGroups.description	Переміщуйте вкладки між групами або об’єднуйте цілі групи. Збережіть зміни, щоб застосувати їх.
+Settings.editGroups.keywords	редактор груп макет перевпорядкувати організувати
+Settings.splitPickRight.caption	Додати вікно праворуч…
+Settings.splitPickRight.description	Виберіть відкрите вікно й розмістіть його праворуч від поточного.
+Settings.splitPickBelow.caption	Додати вікно знизу…
+Settings.splitPickBelow.description	Виберіть відкрите вікно й розмістіть його нижче поточного.
+Settings.splitPickLeft.caption	Додати вікно ліворуч…
+Settings.splitPickLeft.description	Виберіть відкрите вікно й розмістіть його ліворуч від поточного.
+Settings.splitPickAbove.caption	Додати вікно зверху…
+Settings.splitPickAbove.description	Виберіть відкрите вікно й розмістіть його вище поточного.
+Settings.splitFocusLeft.caption	Перейти до панелі ліворуч
+Settings.splitFocusLeft.description	Переміщує фокус на панель ліворуч від поточної.
+Settings.splitFocusRight.caption	Перейти до панелі праворуч
+Settings.splitFocusRight.description	Переміщує фокус на панель праворуч від поточної.
+Settings.splitFocusUp.caption	Перейти до панелі зверху
+Settings.splitFocusUp.description	Переміщує фокус на панель вище поточної.
+Settings.splitFocusDown.caption	Перейти до панелі знизу
+Settings.splitFocusDown.description	Переміщує фокус на панель нижче поточної.
+Settings.switchTabsByNumber.description	Утримуючи клавішу-модифікатор, натисніть цифру від 1 до 9.
+Settings.switchTabsByNumber.keywords	цифра цифри
+Settings.numberShortcut.caption	Клавіша-модифікатор для 1–9
+Settings.numberShortcut.keywords	номер число цифра
+Settings.enableNumberLeader.caption	Перемикати вкладки за допомогою клавіші-префікса
+Settings.enableNumberLeader.description	Натисніть клавішу-префікс, а потім по черзі натисніть клавіші, указані на потрібній вкладці. Щоб скасувати, натисніть Esc.
+Settings.leaderKeys.caption	Клавіші вибору
+Settings.leaderKeys.description	Укажіть клавіші в порядку вкладок, без повторів. Можна використовувати A–Z, 0–9 і розділові знаки, наприклад кому та крапку з комою.
+Settings.leaderKeys.keywords	клавіша префікс лідер літери домашній ряд
+Settings.leaderKeyPresets.0	123456789
+Settings.leaderKeyPresets.1	QWERTYUIOP
+Settings.leaderKeyPresets.2	ASDFGHJKL;
+Settings.invalidLeaderKeys	Укажіть принаймні одну клавішу. Використовуйте A–Z, 0–9 або розділові знаки, які вводяться без Shift. Не повторюйте клавіші.
+Settings.numberLeader.caption	Клавіша-префікс
+Settings.tabColors	Колір вкладки
+Settings.customTabColor	Власний…
+Settings.clearTabColor	Прибрати колір
+Settings.rememberTabColor	Запам’ятати колір вкладки для цієї програми
+Settings.rememberGroupColor	Запам’ятати колір вкладки для цієї групи
+Settings.tabColorNames.0	Сірий
+Settings.tabColorNames.1	Синій
+Settings.tabColorNames.2	Червоний
+Settings.tabColorNames.3	Гірчичний
+Settings.tabColorNames.4	Зелений
+Settings.tabColorNames.5	Рожевий
+Settings.tabColorNames.6	Пурпуровий
+Settings.tabColorNames.7	Темний синьо-зелений
+Settings.tabColorNames.8	Помаранчевий
+Settings.tabColorNames.9	Фіолетовий
+Settings.tabColorNames.10	Оливковий
+Settings.tabColorNames.11	Трояндовий
+Settings.tabColorNames.12	Мохово-зелений
+Settings.tabColorNames.13	Темно-синій
+Settings.tabColorNames.14	Синьо-зелений
+Settings.tabColorNames.15	Іржаво-червоний
+Settings.tabColorNames.16	Чорний
+Settings.tabColorNames.17	Білий
+Settings.tabColorSample	Aa
+Settings.tabColorMode.caption	Призначення кольорів вкладкам
+Settings.tabColorMode.description	Автоматичне призначення кольорів за вікном або програмою.
+Settings.tabColorMode.keywords	розфарбувати веселка колір
+Settings.colorsOff	Вимк.
+Settings.byWindow	За вікном
+Settings.byApp	За програмою
+Settings.tabColorMenuHint	Виберіть колір вкладки в її меню. Цей колір має пріоритет і відображається, навіть якщо автоматичне призначення кольорів вимкнено.
+Settings.tabColorStyle.caption	Відображати кольори як
+Settings.tabColorStyle.keywords	смуга заливка
+Settings.tabColorPreset.caption	Набір кольорів вкладок
+Settings.tabColorPreset.keywords	вкладка кольори тема палітра колірна схема
+Settings.stripe	Смуга
+Settings.fill	Заливка
+Settings.numberShortcutMenuHint	У меню вкладки можна ввімкнути або вимкнути сполучення клавіш із цифрами для окремої програми.
+Settings.tabShortcutsHint	Сполучення клавіш для вкладок працюють лише у вікнах із вкладками; їх можна вимкнути для окремої програми в меню вкладки.
+Settings.numberShortcutOff	Вимк.
+Settings.numberShortcutCtrl	Ctrl
+Settings.numberShortcutAlt	Alt
+Settings.activateOnHover.caption	Перемикати вкладки при наведенні
+Settings.activateOnHover.description	Наведіть вказівник на вкладку замість клацання.
+Settings.activateOnHover.keywords	наведення вказівник миша
+Settings.tabHoverPreview.caption	Показувати попередній перегляд вікна при наведенні на вкладку
+Settings.tabHoverPreview.description	Наведіть вказівник на неактивну вкладку, щоб побачити її вікно та повний заголовок.
+Settings.tabHoverPreview.keywords	мініатюра ескіз знімок екрана попередній перегляд наведення
+Settings.shiftScroll.caption	Перемикати вкладки клавішею Shift і коліщатком миші
+Settings.shiftScroll.description	Працює в будь-якій області згрупованого вікна. Над панеллю вкладок Shift не потрібен.
+Settings.shiftScroll.keywords	колесо коліщатко прокручування
+Settings.ctrlScroll.caption	Переміщувати вкладки клавішею Ctrl і коліщатком миші
+Settings.ctrlScroll.description	Утримуйте Ctrl і прокручуйте коліщатко миші над панеллю вкладок, щоб змінити розташування активної вкладки.
+Settings.ctrlScroll.keywords	коліщатко прокручування порядок
+Settings.middleClickClose.caption	Закривати вкладку середньою кнопкою миші
+Settings.middleClickClose.description	Натисніть коліщатко миші на вкладці, щоб закрити її вікно.
+Settings.middleClickClose.keywords	коліщатко клік середня кнопка
+Settings.tabTextColor.caption	Текст
+Settings.tabOpacity.caption	Непрозорість вкладок (%)
+Settings.tabOpacity.description	За значення нижче 100 % вкладки напівпрозорі, а при наведенні стають непрозорими.
+Settings.tabOpacity.keywords	прозорість прозорий напівпрозорий альфа
+Settings.activeTabIndicator.caption	Індикатор активної вкладки
+Settings.activeTabIndicator.description	Виберіть, як виділяти активну вкладку.
+Settings.activeTabIndicator.keywords	вибрана вкладка підсвічування
+Settings.indicatorStyles.0	Довга смуга
+Settings.indicatorStyles.1	Коротка смуга
+Settings.indicatorStyles.2	Бічна смуга
+Settings.indicatorStyles.3	Рамка
+Settings.indicatorStyles.4	Вимк.
+Settings.tabTextBold.caption	Жирний текст вкладок
+Settings.tabTextBold.description	Виберіть, які заголовки вкладок виділяти напівжирним.
+Settings.tabAddButton.caption	Показувати кнопку нової вкладки
+Settings.tabAddButton.keywords	плюс додати наявне вікно наведення показати сховати
+Settings.addButtonHover	При наведенні
+Settings.tabCloseButton.caption	Показувати кнопки закриття
+Settings.tabCloseButton.description	Виберіть, на яких вкладках показувати кнопку закриття вікна ×.
+Settings.tabCloseButton.keywords	кнопка закрити хрестик x сховати
+Settings.closeOnActiveAndHover	На активній вкладці й при наведенні
+Settings.closeOnActive	Лише активна вкладка
+Settings.boldAllTabs	Усі вкладки
+Settings.tabNormalBgColor.caption	Неактивна вкладка
+Settings.tabActiveBgColor.caption	Активна вкладка
+Settings.tabHighlightBgColor.caption	Вкладка під вказівником
+Settings.tabFlashBgColor.caption	Вкладка, що потребує уваги
+Settings.tabFlashBgColor.description	Вкладка набуває цього кольору, коли вікно потребує уваги, наприклад коли його кнопка блимає на панелі завдань.
+Settings.tabFlashBgColor.keywords	вкладка блимання увага попередження небезпека сповіщення колір
+Settings.tabStyle.caption	Стиль вкладок
+Settings.tabStyle.description	Виберіть форму вкладок угорі або внизу вікна. Для бічних вкладок завжди використовується стиль «Плаваючі».
+Settings.tabStyle.keywords	форма тека плаваюча капсула
+Settings.tabHeightHint	Мінімальна висота вкладок ліворуч і праворуч — 32 px.
+Settings.tabHeight.caption	Висота вкладок
+Settings.tabMaxWidth.caption	Максимальна ширина вкладки
+Settings.tabOverlap.caption	Відстань між вкладками
+Settings.tabOverlap.keywords	проміжок відступ
+Settings.tabIndent.caption	Бічний відступ
+Settings.tabIndent.description	Відстань від країв вікна.
+Settings.tabIndent.keywords	відступ поля
+Settings.appRules.description	Виберіть, для яких програм використовувати вкладки, а для яких автоматично групувати вікна.
+Settings.appRules.keywords	процес програма застосунок
+Settings.workspaces.description	Збереження та відновлення розташування вікон.
+Settings.workspaces.keywords	сеанс сесія
+Settings.diagnostics.description	Діагностичний звіт і способи отримання допомоги.
+Settings.diagnostics.keywords	про програму версія журнал лог
+Settings.recordResources.caption	Записувати дані про використання ресурсів
+Settings.recordResources.description	Кожні 5 секунд у фоновому режимі вимірює використання ресурсів. Дані за останні 24 години зберігаються лише в пам’яті.
+Settings.recordResources.keywords	cpu пам'ять історія використання моніторинг витік
+Settings.settingsLocation.caption	Розташування
+Settings.settingsLocation.keywords	тека папка шлях портативний
+Settings.settingsBackup.caption	Резервне копіювання та відновлення
+Settings.settingsBackup.description	Експортуйте всі налаштування у файл. Під час імпорту поточні налаштування буде замінено налаштуваннями з файлу, а WindowTabs перезапуститься.
+Settings.settingsBackup.keywords	експорт імпорт
+Settings.settingsReset.caption	Відновити типові налаштування
+Settings.settingsReset.description	Після скидання налаштувань WindowTabs перезапуститься. За замовчуванням правила програм, робочі простори й шаблони груп зберігаються.
+Settings.settingsReset.keywords	заводські скидання типові
+Notices.lastSession	Останній сеанс
+Notices.restoring	Відновлення…
+Notices.deleted	Видалено
+Notices.groupNotOpen	Групу не відкрито
+Notices.unknownApp	Для цього вікна не збережено відомостей про програму
+Notices.storeApp	Не вдалося автоматично запустити програму з Microsoft Store. Відкрийте її та повторіть відновлення.
+Notices.noWindowLeft	Програму запущено, але відповідних вікон немає
+Notices.noWindowAfterStart	Програма запустилася, але вікно не з’явилося за відведений час
+Notices.appGone	Файлу програми більше не існує
+Notices.notRunning	Програму не запущено
+General.sessionOff	Вимк.
+General.sessionWindows	Лише відкриті вікна
+General.sessionApps	Також запускати закриті програми
+General.settingsImportFiles	Файл налаштувань (*.json;*.txt)|*.json;*.txt|Усі файли (*.*)|*.*
+General.settingsFile	Файл налаштувань
+General.openFolder	Відкрити папку
+General.export	Експорт…
+General.import	Імпорт…
+General.settingsFileHelp	Якщо в папці з WindowTabs.exe є файл налаштувань, WindowTabs використовує його в портативному режимі. Інакше програма використовує папку %APPDATA%\\WindowTabs. У вибраній папці вона читає WindowTabsSettings.json, а якщо його немає — старий файл WindowTabsSettings.txt.
+General.exported	Налаштування експортовано.
+General.reset	Скинути…
+General.resetConfirm	Скинути
+General.resetTitle	Скидання налаштувань
+General.resetMessage	Скинути налаштування й перезапустити WindowTabs? Спочатку буде створено резервну копію, яку згодом можна імпортувати.\n\nОчищення розділу «Правила програм» також видаляє жести й власні команди. Очищення розділу «Робочі простори» також видаляє шаблони груп і останній збережений сеанс.
+General.resetAlsoClear	Також очистити:
+General.importTitle	Імпорт налаштувань
+General.notSettingsFile	Цей файл не містить налаштувань WindowTabs.
+General.tabMenuHint	Змініть це для однієї групи через меню вкладки.
+General.startup	Запуск
+General.tabBehavior	Поведінка вкладок
+General.taskbar	Панель завдань
+General.windowSwitcher	Перемикач вікон
+Appearance.system	Системна
+Appearance.light	Світла
+Appearance.dark	Темна
+Appearance.explorerPreview	Попередній перегляд теми Провідника
+Appearance.tabColors	Кольори вкладок
+Appearance.show	Показати
+Appearance.colorPreset	Набір кольорів
+Appearance.custom	Власний
+Appearance.switcherMagic	Магічні картки
+Appearance.switcherHorizontal	Горизонтальний
+Appearance.switcherVertical	Вертикальний
+Appearance.tabStyles.0	З’єднані
+Appearance.tabStyles.1	Папка
+Appearance.tabStyles.2	Плаваючі
+Appearance.textBefore	До
+Appearance.textAfter	Після
+Appearance.colorsByCoding	Кольори вкладок задаються автоматично, якщо вибрати стиль «Заливка» й один із варіантів «За вікном» або «За програмою».
+Appearance.textAdjusted	Колір тексту на деяких вкладках коригується, щоб він залишався читабельним.
+Appearance.resetColors	Скинути кольори
+Appearance.swapActiveInactive	Поміняти місцями кольори активних і неактивних вкладок
+Appearance.tabLayout	Розташування вкладок
+Appearance.resetTabLayout	Скинути розташування вкладок
+Appearance.presets.0	Типово
+Appearance.presets.1	Сланцево-сірий
+Appearance.presets.2	Пісочний
+Appearance.presets.3	Бурштиновий
+Appearance.presets.4	Колір акценту Windows
+Appearance.pickerHelp	Вибір кольору: клавіші зі стрілками регулюють насиченість і яскравість; Shift + клавіші зі стрілками регулюють відтінок
+Appearance.chooseColor	Вибрати колір
+Appearance.decrease	Зменшити
+Appearance.increase	Збільшити
+Shortcuts.keyboard	Клавіатура
+Shortcuts.startHere	Почніть тут
+Shortcuts.startHereNote	Введіть кілька літер, щоб знайти вікно чи групу, виконати команду або змінити налаштування.
+Shortcuts.mouse	Миша
+Shortcuts.keyboardNote	Клацніть сполучення клавіш і натисніть нову комбінацію. Щоб скасувати, натисніть Esc. У палітрі команд виберіть команду й натисніть Alt+Enter, щоб призначити їй сполучення.
+Shortcuts.restoreDefaultsHelp	Відновлює типові сполучення клавіш на цій сторінці й для команд та списків палітри. Сполучення для вікон і груп буде очищено.
+Shortcuts.restoreDefaults	Відновити типові сполучення клавіш
+Shortcuts.inUse	Це сполучення клавіш уже використовується
+Shortcuts.inUseByAnotherApp	Це сполучення клавіш використовує інша програма
+Shortcuts.alreadySet	Уже призначено
+Shortcuts.usedByPalette	Використовується палітрою команд (призначити сполучення клавіш)
+Shortcuts.includeCtrlOrAlt	F1–F24, Ctrl+клавіша або Alt+клавіша
+Shortcuts.includeCtrlAltOrTab	Tab, Shift+Tab, F1–F24, Ctrl+клавіша або Alt+клавіша
+Shortcuts.pressShortcut	Натисніть сполучення клавіш…
+Shortcuts.pressKeys	Натискайте клавіші по черзі…
+Shortcuts.notSet	Не призначено
+Commands.borderWidth.description	Показувати рамку, коли в групі принаймні два вікна. Закріплені групи мають власну рамку.
+Commands.borderWidth.keywords	контур межа товщина заокруглення
+Commands.borderRadius.description	Заокруглити кути рамки цієї групи або залишити їх прямими.
+Commands.borderRadius.keywords	дуга контур форма заокруглення
+Commands.useGlobalBorder.description	Застосувати загальні налаштування видимості, вигляду й поведінки рамки групи.
+Commands.useGlobalBorder.keywords	рамка скинути успадкувати
+Commands.groupBorderVisible.description	Керувати рамкою цієї групи незалежно від загального налаштування.
+Commands.borderActiveOnly.caption	Показувати рамку лише коли ця група активна
+Commands.borderActiveOnly.description	Приховувати рамку цієї групи, коли активне інше вікно.
+Commands.borderActiveOnly.keywords	фокус неактивний контур
+Commands.borderTabs.caption	Включати панель вкладок у рамку цієї групи
+Commands.borderTabs.description	Обводити рамкою видиму панель вкладок цієї групи.
+Commands.borderTabs.keywords	обвести контур вкладки
+Commands.borderOpacity.description	Задати непрозорість рамки групи. Неактивні рамки затемнюються.
+Commands.borderOpacity.keywords	прозорість контур
+Commands.borderColor.description	Вибрати колір рамки або використати збережений колір вкладок групи.
+Commands.borderColor.keywords	рамка контур акцент
+Commands.switchGroupWindows.caption	Перемикатися між вікнами цієї групи
+Commands.switchGroupWindows.description	Виберіть вікно з цієї групи вкладок.
+Commands.splitWords	розділений вигляд панель
+Commands.splitSwap.description	Міняє місцями поточну панель і вміст по інший бік роздільника.
+Commands.splitEqualize.description	Ділить простір порівну по обидва боки поточного роздільника.
+Commands.splitTurn.caption	Змінити напрямок поділу
+Commands.splitTurn.description	Перемикає розташування панелей: поруч або одна над одною.
+Commands.splitClosePane.caption	Закрити поточну панель
+Commands.splitClosePane.description	Прибирає поточну панель і розширює сусідню. Вікно залишається відкритим у вкладці.
+Commands.splitWithNext.caption	Розділити вигляд із наступною вкладкою
+Commands.splitWithNext.description	Показує активну й наступну вкладки поруч.
+Commands.splitEnd.description	Повертає режим вкладок, у якому одночасно видно лише одне вікно.
+Commands.splitFocusOther.caption	Перейти до наступної панелі
+Commands.splitFocusOther.description	Перемикає панелі по колу, повертаючи приховані панелі.
+Commands.tabWords	вкладка
+Commands.renameTab.caption	Перейменувати вкладку
+Commands.renameTab.description	Змінює назву активної вкладки. Залиште поле порожнім, щоб знову використовувати заголовок вікна.
+Commands.resetTabName.caption	Скинути назву вкладки
+Commands.resetTabName.description	Видаляє задану вручну назву вкладки й знову показує заголовок вікна.
+Commands.pinWords	закріпити відкріпити зберегти
+Commands.pinTab.caption	Закріпити вкладку
+Commands.pinTab.description	Закріплює або відкріплює активну вкладку. Закріплені вкладки залишаються на початку групи, а замість кнопки закриття на них видно піктограму шпильки. Якщо закрити кілька вкладок одночасно, закріплені залишаться відкритими.
+Commands.unpinTab.caption	Відкріпити вкладку
+Commands.tabColor.caption	Колір вкладки…
+Commands.tabColor.description	Дає змогу вибрати колір активної вкладки з палітри або прибрати його.
+Commands.tabColor.keywords	колір
+Commands.colorWords	колір забарвлення
+Commands.swapTabColors.caption	Поміняти місцями кольори активних і неактивних вкладок
+Commands.swapTabColors.description	Міняє місцями кольори тла активних і неактивних вкладок.
+Commands.resetTabColors.caption	Скинути кольори вкладок
+Commands.resetTabColors.description	Відновлює кольори вибраного набору.
+Commands.customTabColor.caption	Задати колір вкладки…
+Commands.customTabColor.description	Дає змогу задати власний колір активної вкладки.
+Commands.rememberTabColor.caption	Запам’ятати колір вкладки для цієї програми
+Commands.rememberTabColor.description	Установлює колір активної вкладки як типовий для цієї програми. Повторіть команду, щоб видалити збережений колір.
+Commands.rememberGroupColor.caption	Запам’ятати колір вкладки для цієї групи
+Commands.rememberGroupColor.description	Установлює колір активної вкладки як типовий для групи з різних програм або групи, створеної вручну. Повторіть команду, щоб видалити збережений колір групи.
+Commands.clearTabColor.caption	Прибрати колір вкладки
+Commands.clearTabColor.description	Прибирає колір активної вкладки й кольори, збережені для її програми та групи.
+Commands.moveTabLeft.caption	Перемістити вкладку ліворуч
+Commands.moveTabLeft.description	Зсуває вкладку на одну позицію ліворуч, а на бічній панелі — вгору.
+Commands.moveTabLeft.keywords	порядок переставити вгору
+Commands.moveTabRight.caption	Перемістити вкладку праворуч
+Commands.moveTabRight.description	Зсуває вкладку на одну позицію праворуч, а на бічній панелі — вниз.
+Commands.moveTabRight.keywords	порядок переставити вниз
+Commands.sortTabs.description	Сортує вкладки групи за програмою, а потім за заголовком вікна.
+Commands.sortTabs.keywords	порядок сортування
+Commands.closeOtherTabs.caption	Закрити інші вкладки
+Commands.closeOtherTabs.description	Закриває решту вікон групи, залишаючи активну й закріплені вкладки відкритими.
+Commands.closeTabsAfter.description	Закриває вікна праворуч від активної вкладки або під нею, якщо панель вкладок розташована збоку. Закріплені вкладки залишаються відкритими.
+Commands.closeTabsAfter.keywords	вкладка праворуч нижче після
+Commands.closeAppTabs.caption	Закрити всі вкладки цієї програми
+Commands.closeAppTabs.description	Закриває в цій групі вікна тієї самої програми, що й активна вкладка, крім закріплених.
+Commands.iconNote	Доступно, якщо група має одну спільну піктограму на панелі завдань.
+Commands.tabIconNote	Дає змогу вибрати зображення вкладки. Початкова піктограма залишається в правому нижньому куті.
+Commands.restoreTabIcon.description	Видаляє вибрану для вкладки піктограму й знову показує початкову піктограму вікна.
+Commands.changeGroupIcon.keywords	зображення піктограма
+Commands.restoreGroupIcon.keywords	типова піктограма
+Commands.closeAllTabs.caption	Закрити всі вкладки
+Commands.closeAllTabs.description	Закриває всі вікна групи, крім вікон із закріпленими вкладками.
+Commands.detachTab.caption	Перемістити вкладку до нової групи
+Commands.detachTab.description	Переміщує активну вкладку в окрему групу.
+Commands.detachTab.keywords	від’єднати розділити розгрупувати
+Commands.ungroupTabs.caption	Розгрупувати ці вікна
+Commands.ungroupTabs.description	Розділяє групу на окремі вікна. Активне вікно залишається на місці.
+Commands.ungroupTabs.keywords	розгрупувати розділити від’єднати всі
+Commands.groupApp.caption	Згрупувати вікна цієї програми
+Commands.groupApp.description	Збирає в цю групу всі вікна активної програми, зокрема окремі вікна й вікна з інших груп.
+Commands.groupApp.keywords	об’єднати зібрати з’єднати вікна
+Commands.newGroupDescription	Виберіть відкриті вікна для нової групи вкладок.
+Commands.addExisting.description	Виберіть одне чи кілька відкритих вікон, щоб додати їх до поточної групи.
+Commands.addExisting.keywords	об’єднати додати вікно
+Commands.moveTabToGroup.caption	Перемістити вкладку до групи…
+Commands.moveTabToGroup.description	Виберіть групу, до якої слід перемістити активну вкладку. Знайти її можна за назвою групи або заголовком будь-якої вкладки в ній.
+Commands.moveTabToGroup.keywords	додати об’єднати
+Commands.groupNote	Зміна стосується лише цієї групи. Щоб змінити типове значення для нових груп, відкрийте налаштування.
+Commands.iconsOnly.description	Приховує заголовки вкладок у цій групі. Повторіть команду, щоб знову їх показати.
+Commands.iconsOnly.keywords	заголовки компактний
+Commands.groupTopmost.caption	Тримати вікно або групу поверх інших вікон
+Commands.groupTopmost.description	Закріплює вікно або групу поверх інших. Повторіть, щоб відкріпити.
+Commands.groupTopmost.keywords	поверх усіх вікон
+Commands.keepWindowSizes.description	Під час перемикання вкладок кожне вікно повертається до свого розміру й положення.
+Commands.keepWindowSizes.keywords	незалежні вікна
+Commands.groupTabPosition.keywords	перемістити зверху знизу ліворуч праворуч збоку
+Commands.groupTabAlignment.keywords	перемістити вирівнювання центр
+Commands.groupAutoHide.keywords	згорнути приховати
+Commands.combineGroupIcons.keywords	об’єднати панель завдань
+Commands.tabsForApp.caption	Використовувати вкладки в цій програмі
+Commands.tabsForApp.description	Вмикає або вимикає вкладки для програми, якій належить активне вікно.
+Commands.tabsForApp.keywords	увімкнути вимкнути програма
+Commands.autoGroupApp.caption	Автоматично групувати вікна цієї програми
+Commands.autoGroupApp.description	Автоматично групує вікна, які відкриває поточна програма.
+Commands.autoGroupApp.keywords	програма групування
+Commands.numberShortcutForApp.caption	Перемикати вкладки за номером у цій програмі
+Commands.numberShortcutForApp.description	Використовуйте сполучення клавіш із цифрами, щоб вибрати вкладку за її позицією в цій програмі.
+Commands.numberShortcutForApp.keywords	цифра номер програма
+Commands.tabShortcutsForApp.caption	Використовувати сполучення клавіш для вкладок у цій програмі
+Commands.tabShortcutsForApp.description	Якщо вимкнути цей параметр, програма сама оброблятиме сполучення клавіш для вкладок, зокрема з цифрами. Глобальні сполучення клавіш WindowTabs і далі працюватимуть.
+Commands.tabShortcutsForApp.keywords	виключити чорний список програма клавіші
+Commands.mouseGesturesForApp.caption	Використовувати жести в цій програмі
+Commands.mouseGesturesForApp.description	Якщо вимкнути цей параметр, у програмі не діятимуть жодні жести, зокрема глобальні. Програма сама оброблятиме клацання правою кнопкою миші й перетягування з натиснутою правою кнопкою.
+Commands.mouseGesturesForApp.keywords	жести миші виключити правий клік
+Commands.restoreWorkspaceNamed.caption	Відновити робочий простір…
+Commands.restoreWorkspaceNamed.description	Виберіть збережений робочий простір, щоб відновити вікна та їх розташування.
+Commands.restoreWorkspaceNamed.keywords	макет розташування
+Commands.deleteWorkspace.caption	Видалити робочий простір…
+Commands.deleteWorkspace.description	Вибраний робочий простір буде видалено одразу. Відкриті вікна не закриються.
+Commands.deleteWorkspace.keywords	видалити прибрати макет розташування
+Commands.openSettings.caption	Відкрити налаштування
+Commands.openSettings.description	Відкриває налаштування WindowTabs, де можна змінити вигляд, сполучення клавіш і правила для програм.
+Commands.openSettings.keywords	параметри опції налаштування
+Commands.settingsPage.keywords	відкрити сторінка
+Commands.exit.description	Завершує роботу WindowTabs. Усі вікна знову відображаються окремо.
+Commands.exit.keywords	вийти закрити
+Commands.refreshWindows.caption	Повторити пошук вікон
+Commands.refreshWindows.description	Шукає відкриті вікна, які WindowTabs пропустив, і додає до груп ті, що відповідають умовам.
+Commands.refreshWindows.keywords	повторити пошук оновити перезавантажити
+Commands.minimizeWindow.caption	Згорнути вікно
+Commands.minimizeWindow.description	Згортає активне вікно.
+Commands.minimizeWindow.keywords	вікно приховати згорнути
+Commands.toggleMaximizeWindow.caption	Розгорнути або відновити вікно
+Commands.toggleMaximizeWindow.description	Розгортає активне вікно або повертає попередній розмір, якщо вікно вже розгорнуто.
+Commands.toggleMaximizeWindow.keywords	вікно розгорнути відновити збільшити
+Commands.snapWindowLeft.caption	Прикріпити вікно до лівої половини екрана
+Commands.snapWindowLeft.description	Розміщує активне вікно на лівій половині поточного екрана.
+Commands.snapWindowLeft.keywords	вікно прив’язка ліворуч половина плитка
+Commands.snapWindowRight.caption	Прикріпити вікно до правої половини екрана
+Commands.snapWindowRight.description	Розміщує активне вікно на правій половині поточного екрана.
+Commands.snapWindowRight.keywords	вікно прив’язка праворуч половина плитка
+Commands.moveWindowNextMonitor.caption	Перемістити вікно на наступний монітор
+Commands.moveWindowNextMonitor.description	Переміщує активне вікно на наступний монітор.
+Commands.moveWindowNextMonitor.keywords	вікно монітор екран перемістити наступний
+Commands.closeWindow.caption	Закрити вікно
+Commands.closeWindow.description	Закриває активне вікно незалежно від наявності вкладок.
+Commands.closeWindow.keywords	вікно закрити вийти
+Commands.systemScreenshot.caption	Зробити знімок екрана
+Commands.systemScreenshot.description	Відкриває засіб «Ножиці» у Windows (ms-screenclip:).
+Commands.systemScreenshot.keywords	знімок екрана скриншот ножиці OCR screenclip
+GroupEditor.noNewWindow	Програма не відкрила нове вікно. Можливо, вона підтримує лише одне вікно.
+GroupEditor.temporaryTab	Тимчасова вкладка. Правила програми не зміняться.
+GroupEditor.undo	Скасувати (Ctrl+Z)
+GroupEditor.redo	Повторити (Ctrl+Y)
+GroupEditor.groupByApp	Групувати за програмою
+GroupEditor.previews	Показувати ескізи
+GroupEditor.previewSetting.caption	Попередній перегляд вікон у редакторі груп
+GroupEditor.previewSetting.description	Показує ескізи вікон у редакторі груп. Якщо місця замало, їх розміщено в кілька рядів.
+GroupEditor.previewSetting.keywords	редактор груп мініатюра попередній перегляд
+GroupEditor.title	Редагувати групи
+GroupEditor.save	Зберегти
+GroupEditor.hint	Перетягуйте вкладки вздовж смуги або на потрібну панель. Кнопка в куті ділить панель. Клацніть вкладку правою кнопкою миші, щоб переглянути інші дії. Натисніть Esc, щоб повернутися.
+GroupEditor.noGroup	На цьому робочому столі немає груп або вікон для редагування.
+GroupEditor.groupedByApp	Згруповано за програмою.
+GroupEditor.nothingChanged	Нічого не змінилося.
+GroupEditor.dropHere	Перетягніть вікно сюди
+GroupEditor.splitButton	Розділити цю панель
+GroupEditor.closeBin	Закрити під час збереження
+GroupEditor.closeBinEmpty	Перетягніть сюди, щоб закрити під час збереження
+GroupEditor.closeRow	Закрити вікна групи під час збереження
+GroupEditor.newGroup	Нова група
+GroupEditor.notGrouped	Без групи
+GroupEditor.moveTo	Перемістити до
+GroupEditor.closeOnSave	Закрити під час збереження
+GroupEditor.closeSelectedOnSave	Закрити вибрані вікна під час збереження
+GroupEditor.keepOpen	Залишити відкритим
+GroupEditor.goToWindow	Перейти до вікна
+GroupEditor.expandRow	Розгорнути
+GroupEditor.collapseRow	Згорнути
+GroupEditor.overviewHint	Перетягуйте вкладки між рядками. Щоб створити окрему групу, перетягніть вкладку на «+ Нова група». Щоб об’єднати дві групи, перетягніть один рядок за вільне місце на інший. Додаткові дії доступні в меню правої кнопки миші.
+GroupEditor.leavePane	Прибрати з панелі
+GroupEditor.mergeInto	Об’єднати з
+GroupEditor.ungroup	Розгрупувати
+CommandLine.usage	Використання: WindowTabs [параметр]\n\nПараметри:\n  -c, --command <id> [варіант]  Виконує команду за ідентифікатором. Якщо є вибір,\n                                укажіть назву варіанта з палітри команд.\n  -w, --workspace <назва>       Відновити збережений робочий простір.\n  -g, --group <програма>...     Запустити програми та об’єднати відкриті ними вікна в одну групу.\n      --commands                Вивести список команд та їхніх ідентифікаторів.\n      --workspaces              Вивести список назв збережених робочих просторів.\n  -h, --help                    Показати цю довідку.\n\nБез параметрів WindowTabs запускається й замінює вже запущений екземпляр програми.\n\nПриклади:\n  WindowTabs --commands\n  WindowTabs --workspaces\n  WindowTabs --command next-tab\n  WindowTabs --command tab-color Синій\n  WindowTabs --command group-tab-position Ліворуч\n  WindowTabs --command restore-workspace-named "Project A"\n  WindowTabs --workspace "Project A"\n  WindowTabs --group notepad.exe "C:\\Program Files\\App\\app.exe"\n\nКоманди керування вікнами діють на активне вікно. Використовуйте ярлик або програму\nдля призначення сполучень клавіш. Якщо запустити команду з термінала, вона діятиме на сам термінал.
+CommandLine.seeHelp	Команда WindowTabs --help виводить список параметрів.
+CommandLine.notListening	WindowTabs працює, але не відповів на команду. Перезапустіть WindowTabs і повторіть спробу.
+TabSearch.prompt	Введіть заголовок або назву програми, щоб перейти до вікна
+TabSearch.noMatches	Відповідних вікон не знайдено.
+TabSearch.otherDesktop	Інший робочий стіл
+TabSearch.actions	Дії
+TabSearch.groups	Групи
+TabSearch.actionPrompt	Введіть команду або назву налаштування
+TabSearch.groupPrompt	Введіть назву групи, заголовок вікна або назву програми, щоб перейти до групи
+TabSearch.choicePrompt	Виберіть варіант або введіть текст для фільтрування
+TabSearch.noActions	Відповідних команд або налаштувань не знайдено.
+TabSearch.noGroups	Відповідних груп не знайдено.
+TabSearch.noOpenGroups	Немає відкритих груп.
+TabSearch.noChoices	Відповідних варіантів не знайдено.
+TabSearch.colorRefused	Введіть колір у форматі #RRGGBB.
+TabSearch.setShortcut	Призначити сполучення клавіш
+TabSearch.on	Увімк.
+TabSearch.off	Вимк.
+WindowsShortcuts.common	Часто вживані сполучення клавіш
+WindowsShortcuts.screenOcr	Видобути текст з екрана (OCR)
+WindowsShortcuts.find	Пошук за назвою або клавішею
+WindowsShortcuts.maximizeWindow	Розгорнути вікно
+WindowsShortcuts.restoreOrMinimize	Відновити або згорнути вікно
+WindowsShortcuts.moveMonitorRight	Перемістити вікно на правий монітор
+WindowsShortcuts.moveMonitorLeft	Перемістити вікно на лівий монітор
+WindowsShortcuts.groups.0	Windows
+WindowsShortcuts.groups.1	Меню «Пуск»
+WindowsShortcuts.groups.2	Меню «Пуск»
+WindowsShortcuts.groups.3	Перемикатися між вікнами в порядку їх відкриття
+WindowsShortcuts.groups.4	Закрити вікно або відкрити діалог завершення роботи на робочому столі
+WindowsShortcuts.groups.5	Відкрити системне меню активного вікна
+WindowsShortcuts.groups.6	Вибрати відкрите вікно
+WindowsShortcuts.groups.7	Назад
+WindowsShortcuts.groups.8	Уперед
+WindowsShortcuts.groups.9	На екран угору
+WindowsShortcuts.groups.10	На екран униз
+WindowsShortcuts.groups.11	Скопіювати знімок активного вікна до буфера обміну
+WindowsShortcuts.groups.12	Відкрити «Ножиці» або скопіювати весь екран залежно від налаштувань
+WindowsShortcuts.groups.13	Перемістити фокус на першу запропоновану дію, якщо вона є
+WindowsShortcuts.groups.14	Перемістити фокус із Пісочниці Windows до основної системи
+WindowsShortcuts.groups.15	Закрити активний документ
+WindowsShortcuts.groups.16	Оновити вікно
+WindowsShortcuts.groups.17	Оновити вікно
+WindowsShortcuts.groups.18	Оновити вікно
+WindowsShortcuts.groups.19	Скасувати або зупинити
+WindowsShortcuts.groups.20	Переміщувати фокус між елементами вікна
+WindowsShortcuts.groups.21	Активувати рядок меню
+WindowsShortcuts.groups.22	Перемкнути розкладку клавіатури
+WindowsShortcuts.groups.23	Увімкнути або вимкнути китайський метод вводу
+WindowsShortcuts.groups.24	Швидкі параметри (Windows 11) або Центр підтримки (Windows 10)
+WindowsShortcuts.groups.25	Перемістити фокус на підказку Windows
+WindowsShortcuts.groups.26	Увімкнути або вимкнути HDR
+WindowsShortcuts.groups.27	Copilot або пошук (Windows 11)
+WindowsShortcuts.groups.28	Показати або приховати дату й час
+WindowsShortcuts.groups.29	Прикріпити вікно до нижньої половини екрана
+WindowsShortcuts.groups.30	Прикріпити вікно до верхньої половини екрана
+WindowsShortcuts.groups.31	Перемістити фокус на клавіатуру під час диктування
+WindowsShortcuts.groups.32	Вимкнути або ввімкнути мікрофон у підтримуваних програмах
+WindowsShortcuts.groups.33	Тимчасово показати робочий стіл
+WindowsShortcuts.groups.34	Увімкнути або вимкнути колірні фільтри (спочатку ввімкніть сполучення клавіш)
+WindowsShortcuts.groups.35	Увімкнути або вимкнути Екранний диктор
+WindowsShortcuts.groups.36	Знайти комп’ютери в мережі
+WindowsShortcuts.groups.37	Швидка допомога
+WindowsShortcuts.groups.38	Перезапустити графічний драйвер, якщо екран чорний
+WindowsShortcuts.groups.39	Попередній метод вводу
+WindowsShortcuts.groups.40	Відкрити параметри виведення звуку (Windows 11)
+WindowsShortcuts.groups.41	Закрити екранну лупу
+WindowsShortcuts.groups.42	Центр відгуків
+WindowsShortcuts.groups.43	Повторно перетворити текст за допомогою IME
+WindowsShortcuts.groups.44	Game Bar
+WindowsShortcuts.groups.45	Голосове введення
+WindowsShortcuts.groups.46	Згорнути або відновити решту вікон
+WindowsShortcuts.groups.47	Recall (на підтримуваних ПК)
+WindowsShortcuts.groups.48	Відкрити панель трансляції для вибору безпровідного дисплея
+WindowsShortcuts.groups.49	Заблокувати комп’ютер
+WindowsShortcuts.groups.50	Згорнути всі вікна
+WindowsShortcuts.groups.51	Зменшити масштаб екранної лупи
+WindowsShortcuts.groups.52	Сповіщення й календар
+WindowsShortcuts.groups.53	Заблокувати або розблокувати обертання екрана
+WindowsShortcuts.groups.54	Вибрати режим проєктування
+WindowsShortcuts.groups.55	Система > Про систему
+WindowsShortcuts.groups.56	Панель емодзі
+WindowsShortcuts.groups.57	Панель емодзі
+WindowsShortcuts.groups.58	Збільшити масштаб екранної лупи
+WindowsShortcuts.groups.59	Зберегти знімок усього екрана в папці «Зображення/Знімки екрана»
+WindowsShortcuts.groups.60	Пошук Windows
+WindowsShortcuts.groups.61	Відновити висоту вікна
+WindowsShortcuts.groups.62	Повноекранний режим у програмах UWP
+WindowsShortcuts.groups.63	Відновити згорнуті вікна
+WindowsShortcuts.groups.64	Записати відео ділянки екрана
+WindowsShortcuts.groups.65	Видобути текст за допомогою «Ножиць»
+WindowsShortcuts.groups.66	Попередня розкладка клавіатури
+WindowsShortcuts.groups.67	Розтягнути вікно по вертикалі
+WindowsShortcuts.groups.68	Перемикатися між сповіщеннями
+WindowsShortcuts.groups.69	Наступна розкладка клавіатури
+WindowsShortcuts.groups.70	Параметри спеціальних можливостей
+WindowsShortcuts.groups.71	Виджети
+WindowsShortcuts.groups.72	Меню швидких посилань
+WindowsShortcuts.groups.73	Перемкнути ввід між робочим столом і Windows Mixed Reality (старі версії)
+WindowsShortcuts.groups.74	Макети фіксації вікон (Windows 11)
+WindowsShortcuts.groups.75	Редагування тексту
+WindowsShortcuts.groups.76	Видалити попередній символ
+WindowsShortcuts.groups.77	Видалити наступний символ
+WindowsShortcuts.groups.78	Виділити все
+WindowsShortcuts.groups.79	Жирний
+WindowsShortcuts.groups.80	Курсив
+WindowsShortcuts.groups.81	Підкреслення
+WindowsShortcuts.groups.82	Видалити попереднє слово
+WindowsShortcuts.groups.83	Видалити наступне слово
+WindowsShortcuts.groups.84	Попереднє слово
+WindowsShortcuts.groups.85	Наступне слово
+WindowsShortcuts.groups.86	Наступний абзац
+WindowsShortcuts.groups.87	Попередній абзац
+WindowsShortcuts.groups.88	Початок документа
+WindowsShortcuts.groups.89	Кінець документа
+WindowsShortcuts.groups.90	Знайти текст
+WindowsShortcuts.groups.91	Замінити текст
+WindowsShortcuts.groups.92	Вставити як звичайний текст
+WindowsShortcuts.groups.93	Копіювати виділене
+WindowsShortcuts.groups.94	Вставити вміст буфера обміну
+WindowsShortcuts.groups.95	Вирізати
+WindowsShortcuts.groups.96	Повторити
+WindowsShortcuts.groups.97	Наступний рядок
+WindowsShortcuts.groups.98	Попередній рядок
+WindowsShortcuts.groups.99	Попередній символ
+WindowsShortcuts.groups.100	Наступний символ
+WindowsShortcuts.groups.101	Початок рядка
+WindowsShortcuts.groups.102	Кінець рядка
+WindowsShortcuts.groups.103	На сторінку вниз
+WindowsShortcuts.groups.104	На сторінку вгору
+WindowsShortcuts.groups.105	Зробити відступ до наступної позиції табуляції
+WindowsShortcuts.groups.106	Розширити виділення на один абзац униз
+WindowsShortcuts.groups.107	Розширити виділення на один абзац угору
+WindowsShortcuts.groups.108	Виділити до кінця документа
+WindowsShortcuts.groups.109	Виділити до початку документа
+WindowsShortcuts.groups.110	Виділити попереднє слово
+WindowsShortcuts.groups.111	Виділити наступне слово
+WindowsShortcuts.groups.112	Розширити виділення на один рядок униз
+WindowsShortcuts.groups.113	Розширити виділення на один рядок угору
+WindowsShortcuts.groups.114	Виділити до кінця рядка
+WindowsShortcuts.groups.115	Виділити до початку рядка
+WindowsShortcuts.groups.116	Виділити попередній символ
+WindowsShortcuts.groups.117	Виділити наступний символ
+WindowsShortcuts.groups.118	Розширити виділення на одну сторінку вниз
+WindowsShortcuts.groups.119	Розширити виділення на одну сторінку вгору
+WindowsShortcuts.groups.120	Провідник
+WindowsShortcuts.groups.121	Перейти до адресного рядка
+WindowsShortcuts.groups.122	Перейти до адресного рядка
+WindowsShortcuts.groups.123	Властивості елемента
+WindowsShortcuts.groups.124	Перейти до попередньої папки в історії
+WindowsShortcuts.groups.125	Перейти до попередньої папки в історії
+WindowsShortcuts.groups.126	Перейти до наступної папки в історії
+WindowsShortcuts.groups.127	Перейти на рівень вище
+WindowsShortcuts.groups.128	Показати або приховати область попереднього перегляду
+WindowsShortcuts.groups.129	Показати або приховати область відомостей
+WindowsShortcuts.groups.130	Перемістити елемент до кошика
+WindowsShortcuts.groups.131	Перемістити елемент до кошика
+WindowsShortcuts.groups.132	Видалити вибраний елемент, оминаючи кошик
+WindowsShortcuts.groups.133	Перейти до поля пошуку файлів
+WindowsShortcuts.groups.134	Перейти до поля пошуку файлів
+WindowsShortcuts.groups.135	Знайти файли
+WindowsShortcuts.groups.136	Нове вікно Файлового провідника
+WindowsShortcuts.groups.137	Припасувати ширину стовпців до вмісту (цифрова клавіатура)
+WindowsShortcuts.groups.138	Розгорнути папки в області переходів
+WindowsShortcuts.groups.139	Нова папка
+WindowsShortcuts.groups.140	Попередня вкладка
+WindowsShortcuts.groups.141	Нова вкладка
+WindowsShortcuts.groups.142	Закрити поточну вкладку, а якщо вона остання — вікно
+WindowsShortcuts.groups.143	Наступна вкладка
+WindowsShortcuts.groups.144	Перейти в кінець списку файлів
+WindowsShortcuts.groups.145	Перейти на початок списку файлів
+WindowsShortcuts.groups.146	Перейменувати елемент
+WindowsShortcuts.groups.147	Перейти до адресного рядка, щоб змінити шлях
+WindowsShortcuts.groups.148	Оновити папку
+WindowsShortcuts.groups.149	Перемикатися між областями Файлового провідника
+WindowsShortcuts.groups.150	Увімкнути або вимкнути повноекранний режим
+WindowsShortcuts.groups.151	Згорнути папку або вибрати батьківську папку
+WindowsShortcuts.groups.152	Розгорнути папку або вибрати вкладену папку
+WindowsShortcuts.groups.153	Розширити виділення файлів
+WindowsShortcuts.groups.154	Перемістити фокус, не змінюючи виділення
+WindowsShortcuts.groups.155	Контекстне меню елемента
+WindowsShortcuts.groups.156	Розгорнути всі вкладені папки (цифрова клавіатура)
+WindowsShortcuts.groups.157	Розгорнути папку (цифрова клавіатура)
+WindowsShortcuts.groups.158	Згорнути папку (цифрова клавіатура)
+WindowsShortcuts.groups.159	Віртуальні робочі столи
+WindowsShortcuts.groups.160	Новий віртуальний робочий стіл
+WindowsShortcuts.groups.161	Наступний віртуальний робочий стіл
+WindowsShortcuts.groups.162	Попередній віртуальний робочий стіл
+WindowsShortcuts.groups.163	Закрити поточний віртуальний робочий стіл
+WindowsShortcuts.groups.164	Панель завдань
+WindowsShortcuts.groups.165	Перемістити фокус на першу піктограму в області сповіщень
+WindowsShortcuts.groups.166	Перемістити фокус на наступну програму на панелі завдань
+WindowsShortcuts.groups.167	Під час навігації панеллю завдань перемістити фокус на попередню програму
+WindowsShortcuts.groups.168	Відкрити параметри панелі завдань, коли фокус на одному з її елементів
+WindowsShortcuts.groups.169	Перемістити піктограму у фокусі на панелі завдань
+WindowsShortcuts.groups.170	Командний рядок
+WindowsShortcuts.groups.171	Скопіювати виділений текст або надіслати сигнал переривання, якщо нічого не виділено
+WindowsShortcuts.groups.172	Копіювати виділене в консолі
+WindowsShortcuts.groups.173	Вставити в консоль
+WindowsShortcuts.groups.174	Вставити в консоль
+WindowsShortcuts.groups.175	Увімкнути режим позначення
+WindowsShortcuts.groups.176	Виділити блок тексту в режимі позначення
+WindowsShortcuts.groups.177	Перемістити курсор консолі
+WindowsShortcuts.groups.178	Попередня сторінка консолі
+WindowsShortcuts.groups.179	Наступна сторінка консолі
+WindowsShortcuts.groups.180	Перейти на початок буфера в режимі позначення
+WindowsShortcuts.groups.181	Перейти в кінець буфера в режимі позначення
+WindowsShortcuts.groups.182	Видалити текст до початку рядка, а якщо рядок порожній, прокрутити до початку буфера
+WindowsShortcuts.groups.183	Видалити текст до кінця рядка, а якщо рядок порожній, повернутися до запрошення командного рядка
+WindowsShortcuts.groups.184	Прокрутити історію виводу вгору
+WindowsShortcuts.groups.185	Прокрутити історію виводу вниз
+WindowsShortcuts.groups.186	Вставити коротке тире – (коли лупу вимкнено)
+WindowsShortcuts.groups.187	Вставити довге тире —
+WindowsShortcuts.groups.188	Навігація меню
+WindowsShortcuts.groups.189	Закрити підменю
+WindowsShortcuts.groups.190	Відкрити підменю
+WindowsShortcuts.groups.191	Діалогові вікна
+WindowsShortcuts.groups.192	Розгорнути активний список
+WindowsShortcuts.groups.193	Наступна вкладка діалогового вікна
+WindowsShortcuts.groups.194	Попередня вкладка діалогового вікна
+WindowsShortcuts.groups.195	Наступний елемент керування
+WindowsShortcuts.groups.196	Попередній елемент керування
+WindowsShortcuts.groups.197	Перемкнути прапорець у фокусі
+WindowsShortcuts.groups.198	Перейти на рівень вище у вікні вибору файлу
+WindowsShortcuts.groups.199	Вибрати інший перемикач у групі
+WindowsShortcuts.groups.200	Параметри
+WindowsShortcuts.groups.201	Переходити між параметрами
+WindowsShortcuts.groups.202	Попередня сторінка параметрів
+WindowsShortcuts.groups.203	Активувати вибраний пункт параметрів
+WindowsShortcuts.groups.204	Активувати вибраний пункт параметрів
+WindowsShortcuts.groups.205	Попередній елемент керування в параметрах
+WindowsShortcuts.groups.206	Наступний елемент керування в параметрах
+WindowsShortcuts.groups.207	Застарілі функції Windows 10
+WindowsShortcuts.groups.208	Відкрити Cortana (старі версії Windows 10)
+WindowsShortcuts.groups.209	Панель ключових кнопок
+WindowsShortcuts.groups.210	Сповіщення My People (Shoulder Taps)
+WindowsShortcuts.groups.211	Показати команди в повноекранній програмі
+WindowsShortcuts.groups.212	Перемістити плитку в меню «Пуск»
+WindowsShortcuts.groups.213	Згрупувати плитки меню «Пуск» у папці
+WindowsCommands.quickAdd	Швидке додавання команд Windows
+WindowsCommands.find	Пошук за назвою або командою
+WindowsCommands.groups.0	Програми та файли
+WindowsCommands.groups.1	Калькулятор
+WindowsCommands.groups.2	Блокнот
+WindowsCommands.groups.3	Ножиці
+WindowsCommands.groups.4	Paint
+WindowsCommands.groups.5	Таблиця символів
+WindowsCommands.groups.6	Провідник
+WindowsCommands.groups.7	Завантаження
+WindowsCommands.groups.8	Кошик
+WindowsCommands.groups.9	Системні засоби
+WindowsCommands.groups.10	Диспетчер завдань
+WindowsCommands.groups.11	Підключення до віддаленого робочого стола
+WindowsCommands.groups.12	Панель керування
+WindowsCommands.groups.13	Перегляд подій
+WindowsCommands.groups.14	Мікшер гучності
+WindowsCommands.groups.15	Монітор ресурсів
+WindowsCommands.groups.16	Відомості про систему
+WindowsCommands.groups.17	Екранна лупа
+WindowsCommands.groups.18	Екранна клавіатура
+WindowsCommands.groups.19	Параметри Windows
+WindowsCommands.groups.20	Параметри дисплея
+WindowsCommands.groups.21	Параметри звуку
+WindowsCommands.groups.22	Параметри Bluetooth
+WindowsCommands.groups.23	Параметри мережі й Інтернету
+WindowsCommands.groups.24	Програми автозапуску
+WindowsCommands.groups.25	Інстальовані програми
+WindowsCommands.groups.26	Windows Update
+WindowsCommands.groups.27	Живлення й сеанс
+WindowsCommands.groups.28	Перезавантажити зараз
+WindowsCommands.groups.29	Перезавантажити через 60 секунд
+WindowsCommands.groups.30	Вимкнути зараз
+WindowsCommands.groups.31	Вимкнути через 60 секунд
+WindowsCommands.groups.32	Вийти із системи
+WindowsCommands.groups.33	Гібернація
+WindowsCommands.groups.34	Скасувати заплановане вимкнення або перезапуск
+MouseGestures.quickAddShortcut	Швидке додавання сполучень клавіш Windows
+MouseGestures.clipboardHistory	Журнал буфера обміну
+MouseGestures.windowsSettings	Параметри Windows
+MouseGestures.runDialog	Вікно «Виконати»
+MouseGestures.snapLeft	Прикріпити вікно ліворуч
+MouseGestures.snapRight	Прикріпити вікно праворуч
+MouseGestures.paste	Вставити
+MouseGestures.undo	Скасувати
+MouseGestures.showDesktop	Показати або приховати робочий стіл
+MouseGestures.taskManager	Диспетчер завдань
+MouseGestures.taskView	Подання завдань
+MouseGestures.edgeOrCorner	Край або кут
+MouseGestures.middleClick	Клацання середньою кнопкою
+MouseGestures.cornerDwell	Активний кут
+MouseGestures.pickScreenPosition	Виберіть місце на контурі екрана.
+MouseGestures.keyPress	Натискання клавіші
+MouseGestures.triggerKey	Клавіша або сполучення для запуску
+MouseGestures.needTriggerKey	Спочатку задайте клавішу запуску.
+MouseGestures.directions	Жести за напрямками
+MouseGestures.freehand	Довільний жест
+MouseGestures.samplesLabel	Зразки жестів
+MouseGestures.testGesture	Перевірити жест
+MouseGestures.testHint	Повторіть жест для перевірки
+MouseGestures.drawSample	Утримуючи кнопку миші, намалюйте жест одним рухом.
+MouseGestures.currentGesture	Поточний жест
+MouseGestures.trialMatch	Розпізнано поточний жест
+MouseGestures.trialOther	Розпізнано інший жест
+MouseGestures.candidateRanking	Можливі жести за ступенем подібності
+MouseGestures.ambiguousMatch	Два жести надто схожі
+MouseGestures.trialMiss	Немає однозначного збігу
+MouseGestures.saveAsSample	Зберегти як зразок
+MouseGestures.addSample	Додати зразок
+MouseGestures.removeSample	Видалити цей малюнок
+MouseGestures.similarShape	Схожий жест
+MouseGestures.recordedSamples	Збережений зразок
+MouseGestures.validSample	Щоб записати зразок, проведіть довшу лінію.
+MouseGestures.scopes	Застосовується до
+MouseGestures.everywhere	Усюди
+MouseGestures.allApps	Усі програми
+MouseGestures.addApp	Додати програму
+MouseGestures.addAction	Додати дію
+MouseGestures.drawInstead	Намалювати мишею
+MouseGestures.hideDrawing	Сховати область малювання
+MouseGestures.editAction	Редагувати дію
+MouseGestures.gesture	Жест
+MouseGestures.action	Дія
+MouseGestures.does	Виконує
+MouseGestures.commandKind	Команда
+MouseGestures.shortcutSequence	Сполучення клавіш (до 3 поспіль)
+MouseGestures.keysKind	Сполучення клавіш
+MouseGestures.runKind	Програма
+MouseGestures.resetEverywhere	Відновити стандартні жести для всіх програм
+MouseGestures.resetApp	Відновити стандартні жести для цієї програми
+MouseGestures.legend	Натисніть праву кнопку на колі й відпустіть на стрілці
+MouseGestures.targetWindow	Жест діє на вікно, у якому ви натиснули праву кнопку миші.
+MouseGestures.holdToDrag	Перед перетягуванням правою кнопкою зачекайте або затисніть Shift, Ctrl чи Alt.
+MouseGestures.passedToApp	Натискання правої кнопки передано програмі
+MouseGestures.browserPreset	набір для браузера
+MouseGestures.explorerPreset	набір для Провідника
+MouseGestures.startEmpty	Почати без набору жестів
+MouseGestures.noGesturesAdded	Жести ще не додано.
+MouseGestures.appGesturesOff	Для цієї програми вимкнено всі жести, зокрема глобальні.
+MouseGestures.noOwnGestures	Для цієї програми немає окремих жестів. Глобальні жести діють і тут.
+MouseGestures.everywhereOff	Глобальні жести вимкнено. Жести для окремих програм і далі працюють. Щоб знову використовувати глобальні жести, увімкніть «Усюди».
+MouseGestures.useEverywhere	Використовувати жести для всіх програм
+MouseGestures.back	Назад
+MouseGestures.forward	Уперед
+MouseGestures.closeWebTab	Закрити вкладку браузера
+MouseGestures.upOneFolder	Перейти до батьківської папки
+MouseGestures.pickOne	Виберіть жест
+MouseGestures.orDraw	Виберіть жест угорі або намалюйте його тут мишею
+MouseGestures.thisApp	Ця програма
+MouseGestures.findCommand	Пошук команд
+MouseGestures.keepGoing	Продовжуйте малювати…
+MouseGestures.tooShort	Занадто коротко, спробуйте ще раз
+MouseGestures.tooMany	Більше двох рухів
+MouseGestures.notRecognized	Жест не розпізнано. Зробіть щонайбільше два рухи: вгору, вниз, ліворуч або праворуч.
+MouseGestures.usedEverywhere	Глобальна дія
+MouseGestures.used	Використовується
+MouseGestures.replaceAction	Замінити дію
+MouseGestures.runCommand	Виконати команду WindowTabs
+MouseGestures.sendKeys	Надіслати сполучення клавіш
+MouseGestures.runProgram	Запустити програму або скрипт
+MouseGestures.chooseCommand	Виберіть команду…
+MouseGestures.programTarget	Програма, скрипт або посилання
+MouseGestures.programArgs	Аргументи (необов’язково)
+MouseGestures.runHidden	Приховувати вікно під час запуску
+MouseGestures.runHiddenHelp	Увімкніть цей параметр, щоб приховати вікно консолі фонових сценаріїв. Залиште його вимкненим, якщо вам потрібно бачити вікно програми або працювати з ним.
+MouseGestures.chooseApp	Вибрати програму
+MouseGestures.browseFile	Огляд…
+MouseGestures.noInstalledApps	Програм не знайдено. Натисніть «Огляд…», щоб вибрати файл.
+MouseGestures.chooseProgram	Вибрати програму
+MouseGestures.executableFiles	Програми (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|Усі файли (*.*)|*.*
+MouseGestures.name	Назва (необов’язково)
+MouseGestures.add	Додати
+MouseGestures.needGesture	Виберіть жест вище.
+MouseGestures.needCommand	Виберіть команду для виконання.
+MouseGestures.needKeys	Клацніть у полі сполучення клавіш і натисніть потрібні клавіші.
+MouseGestures.needTarget	Введіть шлях до програми, сценарій або команду для виконання.
+MouseGestures.edgeTop	Верхній край
+MouseGestures.edgeBottom	Нижній край
+MouseGestures.edgeLeft	Лівий край
+MouseGestures.edgeRight	Правий край
+MouseGestures.scrollUp	Прокрутити вгору
+MouseGestures.scrollDown	Прокрутити вниз
+MouseGestures.cornerTopLeft	Верхній лівий кут
+MouseGestures.cornerTopRight	Верхній правий кут
+MouseGestures.cornerBottomLeft	Нижній лівий кут
+MouseGestures.cornerBottomRight	Нижній правий кут
+MouseGestures.chooseAction	Вибрати дію
+MouseGestures.noAction	Немає
+MouseGestures.deleteBinding	Видалити прив’язку
+MouseGestures.removeAction	Вилучити дію
+MouseGestures.customCommandsHeading	Власні програми й команди
+MouseGestures.customCommandsNote	Запускайте програми, сценарії й системні засоби за допомогою сполучення клавіш, палітри команд або жесту миші.
+MouseGestures.addCustomCommand	Додати програму або команду
+MouseGestures.editCustomCommand	Змінити програму або команду
+MouseGestures.customCommandsEmpty	Власні програми й команди ще не додано.
+AppRules.differentPermissions	Різні дозволи
+AppRules.permissionGuide	Програми з позначкою «Різні дозволи» можна групувати. Щоб об’єднати піктограми на панелі завдань, запустіть WindowTabs і всі програми групи з однаковими дозволами. За можливості використовуйте звичайні права.
+AppRules.permissionHint	Різні дозволи. Вкладки можна групувати, але перемикання вікон може бути обмежено. Щоб об’єднати піктограми на панелі завдань, запустіть WindowTabs і всі програми групи з однаковими дозволами.
+AppRules.addApplication	Додати програму
+AppRules.deleteRule	Видалити
+AppRules.applicationRuleExists	Для цієї програми вже існує правило групування.
+AppRules.groupingRules	Групи з різних програм
+AppRules.applications	Програми
+AppRules.addGroup	Додати групу
+AppRules.noGroups	Натисніть «Додати групу», щоб об’єднати вікна різних програм.
+AppRules.selectRule	Виберіть групу або правило для редагування. Зміни зберігаються автоматично.
+AppRules.newRule	Нове правило
+AppRules.groupRulesHelp	Об’єднуйте вікна різних програм. Натисніть назву програми в групі, щоб відфільтрувати вікна за заголовком вікна чи вкладки, класом вікна або командним рядком чи вилучити програму з групи. Якщо активне правило охоплює всі вікна програми, змінити її налаштування в списку вище не можна.
+AppRules.handMadeHelp	Створіть групу командою «Нова група» або перетягніть вкладки одна до одної. Після перезапуску WindowTabs спершу відновлює групи досі відкритих вікон, а потім застосовує правила й автоматичне групування. Команда «Розгрупувати» видаляє групу й розділяє відкриті вікна.
+AppRules.application	Програма
+AppRules.chooseApplication	Додати програму
+AppRules.ungroup	Розгрупувати
+AppRules.removeFromGroup	Вилучити з групи
+AppRules.multiPickHint	Щоб вибрати кілька програм, клацайте їх, утримуючи Ctrl
+AppRules.browseApplication	Огляд…
+AppRules.findApplication	Знайти програму
+AppRules.applicationFiles	Програми (*.exe)|*.exe
+AppRules.allWindows	Усі вікна
+AppRules.targetGroup	Цільова група
+AppRules.chooseGroup	Наявна група
+AppRules.enabled	Увімкнено
+AppRules.addRule	Додати правило
+AppRules.invalidRule	Неприпустиме правило групування
+AppRules.requiredFields	Виберіть програму й цільову групу.
+AppRules.requiredTitle	Введіть текст для зіставлення.
+AppRules.windowTitle	Заголовок вікна
+AppRules.windowClass	Клас вікна
+AppRules.commandLine	Командний рядок
+AppRules.tabTitle	Заголовок вкладки
+AppRules.tabTitleHint	Заголовок, що відображається на вкладці, включно з назвою, заданою вручну.
+AppRules.windowTitleHint	Текст у рядку заголовка може змінюватися залежно від вмісту вікна.
+AppRules.windowClassHint	Назва класу вікна зазвичай не змінюється після перезапуску програми. Використовуйте її, якщо заголовок часто змінюється.
+AppRules.commandLineHint	Враховуються лише аргументи запуску без шляху до програми. Так можна розрізнити застосунки, запущені через ту саму програму, наприклад pythonw або java.
+AppRules.menuHeading	Які вікна включати
+AppRules.noArguments	Для відкритих вікон цієї програми не знайдено аргументів запуску.
+AppRules.openWindowsNow	Натисніть значення, щоб додати його. Достатньо збігу з одним рядком.
+AppRules.noOpenWindows	У цієї програми зараз немає відкритих вікон.
+AppRules.chipTip	Виберіть усі вікна або відфільтруйте їх за заголовком вікна чи вкладки, класом вікна або командним рядком. Ви також можете вилучити програму з групи.
+AppRules.description	Виберіть, які програми використовуватимуть вкладки. Автогрупування об’єднує вікна однієї програми в групу. Розгорніть рядок програми, щоб переглянути її вікна.
+AppRules.tabs	Вкладки
+AppRules.autoGroup	Автогрупування
+AppRules.windowsApps	Програми Windows
+AppRules.temporaryGroup	Для цієї програми вкладки вимкнено. Після перезапуску WindowTabs це вікно не повернеться до групи.
+AppRules.unidentifiedWindow	WindowTabs не може розпізнати це вікно, тому після перезапуску воно не повернеться до групи.
+AppRules.notKept	Інше вікно мало такий самий заголовок. Після перезапуску WindowTabs це вікно не повернеться до групи.
+AppRules.handMadeGroups	Вікна, згруповані вручну
+AppRules.scanning	Сканування…
+Workspaces.workspace	Робочий простір
+Workspaces.group	Група
+Workspaces.expectedNumber	Очікується припустиме ціле число.
+Workspaces.expectedText	Очікується текст.
+Workspaces.invalidDimensions	Збережений розмір вікна неприпустимий.
+Workspaces.attachmentFailed	Після відновлення не вдалося визначити, до якої групи належить вікно.
+Workspaces.independentWindows	Незгруповані вікна
+Workspaces.launchMissing	Автоматично запускати відсутні програми
+Workspaces.launchMissingDescription	Якщо під час відновлення робочого простору або групи вікно не знайдено, WindowTabs запускає відповідну програму й повторює спробу.
+Workspaces.includeIndependent	Включати вікна без групи
+Workspaces.independentDescription	Зберігати розташування вікон, що не входять до груп вкладок.
+Workspaces.groupsNow	Поточні групи
+Workspaces.groupsNowDescription	Змініть порядок вкладок і панелей на цьому робочому столі.
+Workspaces.savedWorkspaces	Збережені робочі простори
+Workspaces.savedDescription	Збережіть групи й розташування вікон.
+Workspaces.help	Як користуватися\n1  Згрупуйте й розташуйте вікна, а потім натисніть «Зберегти робочий простір».\n2  Виберіть робочий простір або одну з його груп і натисніть «Відновити вибране».\n3  Щоб змінити назву або спосіб зіставлення заголовків, двічі клацніть елемент або наведіть на нього вказівник і натисніть кнопку редагування.\nСпершу WindowTabs шукає серед відкритих вікон. Якщо заголовок змінився, вікно можна знайти за програмою.\nЗа замовчуванням WindowTabs намагається запустити програми для відсутніх вікон. Якщо вимкнути цю функцію, доступні програми можна запустити з вікна результатів.
+Workspaces.saveCurrent	Зберегти робочий простір
+Workspaces.restoreSelected	Відновити вибране
+Workspaces.matchMethod	Спосіб зіставлення
+Workspaces.exactMatch	Точний збіг
+Workspaces.startsWith	Починається з
+Workspaces.endsWith	Закінчується на
+Workspaces.contains	Містить
+Workspaces.regularExpression	Регулярний вираз
+Workspaces.restoreTitle	Відновлення робочого простору
+Workspaces.restoredState	Відновлено
+Workspaces.notFoundState	Не знайдено
+Workspaces.failedState	Не вдалося відновити
+Workspaces.notFoundHint	Можливо, ці вікна закрито або відповідні програми не запущено.
+Workspaces.noneSaved	Ще немає збережених робочих просторів
+Workspaces.invalidSetting	Некоректне налаштування робочого простору
+Workspaces.dataWarnings	Дані робочого простору
+Workspaces.titleInvalid	Текст для зіставлення відсутній або перевищує 4 096 символів.
+Workspaces.unknownMatchMethod	Невідомий спосіб зіставлення заголовків.
+Workspaces.expectedObject	Очікується об’єкт.
+Workspaces.expectedList	: очікується список.
+Workspaces.missingPlacement	Не вказано розташування вікна.
+Workspaces.invalidTabLayout	Збережене розташування вкладок некоректне. Для групи буде застосовано поточні типові налаштування.
+Workspaces.invalidSplit	Збережений розділений вигляд некоректний. Групу буде відновлено без поділу.
+Workspaces.noValidWindows	У цій групі немає коректних вікон.
+Workspaces.unsupportedVersion	Цей формат робочого простору не підтримується. Збережені робочі простори залишаться без змін.
+Diagnostics.rawReport	Показати вихідний JSON
+Diagnostics.taskbarSummary	Групування на панелі завдань
+Diagnostics.noGroups	Немає груп із кількома вікнами
+Diagnostics.combined	Об’єднано
+Diagnostics.singleWindow	Одне вікно
+Diagnostics.displays	Монітори й масштабування
+Diagnostics.primary	Основний
+Diagnostics.unknown	Масштаб невідомий
+Diagnostics.environmentTitle	Середовище виконання
+Diagnostics.recentCrashes	Останні збої
+Diagnostics.description	Звіт не містить заголовків вікон і шляхів до файлів. Перегляньте його перед надсиланням, особливо якщо додали відомості про вікна.
+Diagnostics.copyReport	Скопіювати звіт у форматі JSON
+Diagnostics.includeWindowsHelp	Додати відомості про вікна, зокрема назву програми, клас вікна й налаштування вкладок. Заголовки вікон не додаються.
+Diagnostics.refreshReport	Оновити звіт
+Diagnostics.reportCopied	Звіт скопійовано
+Diagnostics.reportRefreshed	Звіт оновлено
+Diagnostics.reportTitle	Діагностичний звіт
+Diagnostics.projectPage	Сторінка проєкту
+Diagnostics.reportIssue	Повідомити про проблему
+Diagnostics.releases	Переглянути випуски
+Diagnostics.releasesHint	Переглянути випуски ↗
+Diagnostics.openCrashLog	Журнал збоїв
+Diagnostics.resourcesTitle	Ресурси
+Diagnostics.resourcesHelp	Дізнайтеся, як сильно WindowTabs завантажує процесор і скільки пам’яті займає.
+Diagnostics.chartsHelp	Увімкніть запис, щоб бачити, як навантаження змінюється з часом.
+Diagnostics.charts	Графіки
+Diagnostics.chartsCpuMemory	Процесор і пам’ять
+Diagnostics.chartsSystemObjects	Системні об’єкти
+Diagnostics.chartsWindowEvents	Події вікон
+Diagnostics.chartsGroupsTabs	Групи й вкладки
+Diagnostics.pointForMeaning	Наведіть вказівник на елемент, щоб побачити його опис.
+Diagnostics.privateMemoryMeaning	Пам’ять, виділена лише для WindowTabs, зокрема сторінки у файлі підкачки.
+Diagnostics.dotNetObjectsMeaning	Пам’ять, яку займають об’єкти .NET, без урахування знімків вкладок.
+Diagnostics.heapFreeMeaning	Місце в купі .NET, зарезервоване для нових об’єктів.
+Diagnostics.tabPicturesMeaning	Останні знімки перекритих вікон для попереднього перегляду вкладок.
+Diagnostics.compiledCodeMeaning	Код, який .NET компілює для цього процесора під час роботи WindowTabs.
+Diagnostics.libraryDataMeaning	Змінювані дані бібліотек Windows і .NET, які завантажила програма WindowTabs.
+Diagnostics.threadStacksMeaning	Пам’ять кожного потоку для викликів функцій і зберігання локальних змінних.
+Diagnostics.otherMemoryMeaning	Решта приватної пам’яті, зокрема та, яку використовують нативні бібліотеки.
+Diagnostics.cpuMeaning	Середнє навантаження від WindowTabs на всі логічні процесори за час вимірювання.
+Diagnostics.physicalMemoryMeaning	Обсяг оперативної пам’яті WindowTabs, по змозі без урахування спільної пам’яті.
+Diagnostics.threadsMeaning	Кожна група має власний потік. Для інших завдань WindowTabs використовує додаткові потоки.
+Diagnostics.handlesMeaning	Відкриті дескриптори системних об’єктів, наприклад файлів, процесів і подій.
+Diagnostics.gdiObjectsMeaning	Графічні ресурси, зокрема растрові зображення, шрифти та пензлі.
+Diagnostics.userObjectsMeaning	Об’єкти інтерфейсу, зокрема вікна, меню та піктограми.
+Diagnostics.eventHooksMeaning	Загальна кількість перехоплювачів подій вікон, включно з глобальними.
+Diagnostics.desktopHooksMeaning	Перехоплювачі подій усіх програм на робочому столі, зокрема зміни активного вікна.
+Diagnostics.groupsMeaning	Групи вікон із панеллю вкладок, включно з групами з одного вікна.
+Diagnostics.tabsMeaning	Загальна кількість вікон у всіх групах.
+Diagnostics.dotNetObjects	Об’єкти .NET
+Diagnostics.heapFree	Вільно в купі .NET
+Diagnostics.compiledCode	Скомпільований код
+Diagnostics.libraryData	Дані бібліотек
+Diagnostics.threadStacks	Стеки потоків
+Diagnostics.otherMemory	Інше
+Diagnostics.collecting	Вимірювання…
+Diagnostics.cpu	CPU
+Diagnostics.privateMemory	Приватна пам’ять
+Diagnostics.physicalMemory	Фізична пам’ять
+Diagnostics.managedHeap	Купа .NET
+Diagnostics.tabPictures	Знімки вкладок
+Diagnostics.threads	Потоки
+Diagnostics.handles	Дескриптори
+Diagnostics.gdiObjects	Об’єкти GDI
+Diagnostics.userObjects	Об’єкти USER
+Diagnostics.eventHooks	Перехоплювачі подій
+Diagnostics.desktopHooks	Глобальні перехоплювачі
+Diagnostics.groups	Групи
+Diagnostics.tabs	Вкладки

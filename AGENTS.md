@@ -64,17 +64,20 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "& ./tests/Run-Tests.ps1 
   group runs its own STA. Cross-thread calls go through the `Dispatched*` adapters in
   `Shared/Services.fs`. Group threads may `Send` to the main thread, never the other
   way round (except group creation). A new service method needs a line in its adapter.
-- **Text.** Keep user-visible strings in `Shared/Strings.fs`. During feature development,
-  English is sufficient. For a new entry, use `Localization.literal "English text"`
-  with a `// TODO(l10n)` comment so all interface languages display the English text.
-  When changing existing English copy, mark the entry if its translations need updating.
-  Follow the [release checklist](docs/releasing.md) to finish translations before tagging.
-  Use `tr` for display, including accessible names and descriptions.
+- **Text.** Keep static user-visible translations in `WtProgram/Resources/Locale/<code>.tsv`
+  (packed into `Locale.zip` at build time) and reference them from `Shared/Strings.fs`,
+  where formatted/dynamic entries and `releaseSummary` remain inline. During feature
+  development, English is sufficient: use `Localization.literal "English text"` with a
+  `// TODO(l10n)` comment in `Shared/Strings.fs` so all interface languages display the
+  English text. When changing existing English copy, mark the entry if its translations
+  need updating. Follow the [release checklist](docs/releasing.md) to finish translations
+  before tagging. Use `tr` for display, including accessible names and descriptions.
   Use `Localization.plain` for parsed strings such as file-dialog filters, and
   `Localization.all` for multilingual search. Keep option names in command examples
   and wildcard patterns in filters valid in every translation.
-  When adding a language, update `LocalizedText`, `Localization.languages`, `plain`
-  and `all`, and test both its explicit selection and Follow Windows.
+  When adding a language, update `LocalizedRecord`, `LocaleStore.allCodes`,
+  `Localization.languages`, `LocalizedText.forLanguage`, `Strings.fs` inline entries,
+  and add `Resources/Locale/<code>.tsv`; test both its explicit selection and Follow Windows.
 - **Settings.** Captions, defaults, ranges, choices with their labels (`choiceLabels`) and
   shortcut defaults live in `Shared/SettingsCatalog.fs`; search, editors, the command palette
   and reset all read from there.

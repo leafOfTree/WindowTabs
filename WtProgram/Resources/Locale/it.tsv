@@ -1,0 +1,1368 @@
+GroupTemplates.unreadable	WindowTabs non riesce a leggere questo formato di modello di gruppo. I modelli salvati rimarranno invariati.
+GroupTemplates.locationUnavailable	Impossibile leggere questa posizione in Esplora file. Apri la cartella e salva di nuovo il gruppo.
+GroupTemplates.saveAsTemplate	Salva come modello
+GroupTemplates.launchNewGroup	Apri nuovo gruppo
+GroupTemplates.captureFailed	Impossibile salvare il gruppo. Verifica che l’app o la cartella di ogni scheda sia accessibile.
+GroupTemplates.saving	Salvataggio del gruppo in corso. Riprova al termine.
+GroupTemplates.saveFromGroup	Salva il gruppo come modello…
+GroupTemplates.description	Salva un gruppo come modello per riaprirlo in seguito.
+GroupTemplates.choose	Scegli un gruppo da salvare
+GroupTemplates.items	Elementi da avviare
+GroupTemplates.addItem	Aggiungi elemento
+GroupTemplates.removeItem	Rimuovi
+GroupTemplates.title	Modelli di gruppo
+GroupTemplates.save	Salva il gruppo corrente come modello
+GroupTemplates.openGroup	Apri un nuovo gruppo da un modello
+GroupTemplates.manage	Gestisci i modelli di gruppo
+GroupTemplates.edit	Modifica
+GroupTemplates.delete	Elimina modello
+GroupTemplates.target	App, cartella o file
+GroupTemplates.arguments	Argomenti
+GroupTemplates.addFolder	Aggiungi cartella…
+GroupTemplates.chooseDirectory	Scegli cartella…
+GroupTemplates.directory	Cartella di lavoro
+GroupTemplates.help	Salva le app e le cartelle del gruppo nell’ordine delle schede. I contenuti non salvati e le sessioni delle app non sono inclusi.
+GroupTemplates.invalid	Usa un nome univoco e mantieni almeno un elemento. Verifica che tutti i percorsi esistano. Puoi lasciare vuoto il campo della cartella di lavoro.
+GroupTemplates.groupClosed	Il gruppo di destinazione è stato chiuso.
+GroupTemplates.alreadyOpen	Una finestra era già aperta. Non è stata trovata alcuna nuova finestra.
+GroupTemplates.leftGroup	La finestra è stata chiusa o rimossa dal nuovo gruppo.
+GroupTemplates.groupUnconfirmed	Non è stato possibile verificare se la finestra fa ancora parte del nuovo gruppo.
+GroupTemplates.attachFailed	La finestra si è aperta, ma non è stata aggiunta al gruppo in tempo.
+GroupTemplates.unknownApp	App sconosciuta
+GroupTemplates.hostOnly	Impossibile determinare come avviare questa app.
+GroupTemplates.missingTarget	File o cartella non trovati.
+GroupTemplates.editNotSaved	Le modifiche non sono state salvate. Controlla o rimuovi gli elementi non disponibili.
+GroupTemplates.noneSaved	Nessun elemento da avviare. Non è stato salvato nulla.
+GroupTemplates.packageDirectory	Questa app non ha un alias di esecuzione. Per avviarla, lascia vuoto il campo della cartella di lavoro.
+Common.ok	OK
+Common.cancel	Annulla
+Common.save	Salva
+Common.edit	Modifica
+Common.refresh	Aggiorna
+Common.name	Nome
+Common.title	Titolo
+Common.left	Sinistra
+Common.top	In alto
+Common.bottom	In basso
+Common.center	Centro
+Common.right	Destra
+Common.never	Mai
+Common.whenMaximized	Con la finestra ingrandita
+Common.always	Sempre
+Common.operationFailed	Operazione non riuscita
+Messages.alreadyRunning	WindowTabs è già in esecuzione.
+Messages.couldNotContinue	WindowTabs non ha potuto continuare
+Messages.settingsSaveFailed	Salvataggio delle impostazioni non riuscito
+Messages.settingsError	Errore delle impostazioni
+Updates.prereleases	Includi versioni preliminari
+Updates.prereleaseHint	Prova in anteprima le nuove funzioni con le versioni preliminari. Potrebbero essere meno stabili.
+Updates.skip	Salta questa versione
+Updates.reminders	Ricordami questa versione
+Updates.skipped	Promemoria disattivati per questa versione
+Updates.saveOnly	Scarica soltanto
+Updates.save	Scarica file
+Updates.downloaded	Download completato
+Updates.saved	Scarica di nuovo
+Updates.title	Aggiornamenti di WindowTabs
+Updates.available	Aggiornamento disponibile
+Updates.check	Controlla ora
+Updates.checking	Controllo…
+Updates.latest	La versione è aggiornata
+Updates.failed	Impossibile verificare gli aggiornamenti
+Updates.download	Vai alla pagina di download
+Updates.install	Scarica e aggiorna
+Updates.installed	WindowTabs è stato aggiornato a {0}
+Updates.restartHint	WindowTabs si riavvierà per completare l’aggiornamento
+Updates.connecting	Connessione…
+Updates.downloading	Download in corso
+Updates.verifying	Verifica…
+Updates.installFailed	Aggiornamento non riuscito. Puoi scaricare questa versione da GitHub.
+Updates.openRelease	Apri pagina della versione
+Updates.automatic	Cerca aggiornamenti automaticamente
+Updates.description	Cerca ogni giorno aggiornamenti di WindowTabs su GitHub
+Tray.exit	Esci da WindowTabs
+Tray.errorTitle	WindowTabs ha riscontrato un problema
+Tray.errorText	WindowTabs è ancora in esecuzione. Fai clic per leggere i dettagli nel registro degli arresti anomali.
+MagicCards.fileExplorer	Esplora file
+MagicCards.window	Finestra
+SwitchScope.group	Nel gruppo
+TabMenu.globalBorder	Bordo predefinito dei gruppi
+TabMenu.useGlobalBorder	Usa le impostazioni globali
+TabMenu.borderPreview	Finestra attiva
+TabMenu.borderThickness	Spessore
+TabMenu.borderCornerRadius	Raggio degli angoli
+TabMenu.borderBehavior	Comportamento
+TabMenu.borderTabs	Includi la barra delle schede
+TabMenu.borderActiveOnly	Nascondi i bordi inattivi anziché attenuarli
+TabMenu.borderOpacityUnit	Opacità (%)
+TabMenu.borderInvalid	Inserisci #RRGGBB
+TabMenu.borderHex	Colore HEX personalizzato
+TabMenu.borderMatch	Adatta agli angoli della finestra
+TabMenu.borderCornerHint	Adatta automaticamente gli angoli del bordo a quelli della finestra. Le finestre ingrandite hanno sempre angoli retti.
+TabMenu.borderAutoRadius	Angoli automatici
+TabMenu.borderOpacity	Opacità del bordo del gruppo
+TabMenu.showGroupBorder	Mostra il bordo di questo gruppo
+TabMenu.groupBorder	Bordo del gruppo
+TabMenu.borderWidth	Spessore del bordo del gruppo
+TabMenu.borderColor	Colore del bordo del gruppo
+TabMenu.borderAuto	Usa il colore del gruppo
+TabMenu.borderOff	Disattivato
+TabMenu.borderEdit	Bordo del gruppo…
+TabMenu.borderPalette	Colore
+TabMenu.borderRadius	Raggio degli angoli del bordo del gruppo
+TabMenu.borderReset	Ripristina
+TabMenu.borderSquare	Angoli retti
+TabMenu.borderSample	Anteprima
+TabMenu.borderPinned	Rimuovi il gruppo dal primo piano per vedere il bordo
+TabMenu.borderSingle	Aggiungi una seconda finestra per vedere il bordo
+TabMenu.taskbarIcon	Icona della barra delle applicazioni
+TabMenu.iconDocument	Documento
+TabMenu.iconDrive	Unità disco
+TabMenu.iconPrinter	Stampante
+TabMenu.iconRecycle	Cestino
+TabMenu.setTabIcon	Imposta icona della scheda
+TabMenu.setTaskbarIcon	Imposta icona della barra delle applicazioni
+TabMenu.chooseEmoji	Scegli un’emoji o del testo…
+TabMenu.searchEmoji	Cerca emoji
+TabMenu.emojiLoading	Caricamento delle emoji…
+TabMenu.emojiUnavailable	Impossibile caricare le emoji. Prova la scheda «Comuni».
+TabMenu.emojiEmpty	Nessuna emoji corrispondente
+TabMenu.emojiCategories.0	Comuni
+TabMenu.emojiCategories.1	Faccine ed emozioni
+TabMenu.emojiCategories.2	Persone e gesti
+TabMenu.emojiCategories.3	Animali e natura
+TabMenu.emojiCategories.4	Cibi e bevande
+TabMenu.emojiCategories.5	Viaggi e luoghi
+TabMenu.emojiCategories.6	Attività e oggetti
+TabMenu.emojiCategories.7	Simboli e bandiere
+TabMenu.emojiResults	Risultati della ricerca
+TabMenu.emojiTones.0	Tonalità della pelle predefinita
+TabMenu.emojiTones.1	Carnagione chiara
+TabMenu.emojiTones.2	Carnagione medio-chiara
+TabMenu.emojiTones.3	Carnagione media
+TabMenu.emojiTones.4	Carnagione medio-scura
+TabMenu.emojiTones.5	Carnagione scura
+TabMenu.systemEmojiHint	Premi Win + . per scegliere un’emoji di Windows.
+TabMenu.customIconInput	Incolla un’emoji o digita del testo
+TabMenu.noIconChoices	Nessuna icona disponibile
+TabMenu.iconStar	Stella
+TabMenu.iconHeart	Cuore
+TabMenu.iconHome	Home
+TabMenu.iconFolder	Cartella
+TabMenu.iconNote	Note
+TabMenu.iconBook	Lettura
+TabMenu.iconWork	Lavoro
+TabMenu.iconTools	Strumenti
+TabMenu.iconMusic	Musica
+TabMenu.iconGame	Giochi
+TabMenu.iconGlobe	Web
+TabMenu.iconCoffee	Pausa
+TabMenu.currentIcon	Icona attuale
+TabMenu.tabIcon	Icona della scheda
+TabMenu.systemTabIcons	Icone di Windows
+TabMenu.appTabIcons	Applicazioni aperte
+TabMenu.recentTabIcons	Icone personalizzate recenti
+TabMenu.iconApplication	App
+TabMenu.iconInformation	Informazioni
+TabMenu.iconWarning	Avviso
+TabMenu.iconError	Errore
+TabMenu.iconQuestion	Domanda
+TabMenu.iconShield	Scudo
+TabMenu.closeSelected	Chiudi le schede selezionate
+TabMenu.windowBehavior	Comportamento delle finestre
+TabMenu.groupTopmost	Mantieni il gruppo in primo piano
+TabMenu.keepWindowSizes	Mantieni dimensioni e posizione di ogni finestra
+TabMenu.transparentMode	Mantieni le finestre inattive fuori dallo schermo
+TabMenu.transparentModeNote	Utile per le finestre trasparenti.
+TabMenu.dragToPlace	Tieni premuto il pulsante destro e trascina una scheda lungo il bordo della finestra
+TabMenu.dragToChangePosition	Tieni premuto il pulsante destro e trascina una scheda su un altro bordo della finestra
+TabMenu.draggedPlace	Posizione personalizzata
+TabMenu.split	Vista divisa
+TabMenu.splitPickRight	Aggiungi una finestra a destra…
+TabMenu.splitPickBelow	Aggiungi una finestra sotto…
+TabMenu.splitPickLeft	Aggiungi una finestra a sinistra…
+TabMenu.splitPickAbove	Aggiungi una finestra sopra…
+TabMenu.splitEmpty	Rilascia qui una scheda o una finestra
+TabMenu.splitChoose	Scegli una finestra…
+TabMenu.splitOr	o
+TabMenu.click	Clic
+TabMenu.pickAdd	Aggiungi
+TabMenu.pickToggle	Seleziona o deseleziona
+TabMenu.pickMultiple	Selezione multipla
+TabMenu.pickRange	Seleziona intervallo
+TabMenu.closeWindows	Chiudi finestre…
+TabMenu.addSelectedCount	Aggiungi le finestre selezionate ({0})
+TabMenu.createGroupCount	Nuovo gruppo ({0})
+TabMenu.addToWindowGroup	Aggiungi al gruppo che contiene: {0}
+TabMenu.closeSelectedCount	Chiudi le finestre selezionate ({0})
+TabMenu.selectionHidden	Finestre selezionate non incluse nei risultati attuali: {0}
+TabMenu.pinnedProtected	Fissata e protetta
+TabMenu.confirmSelection	Conferma
+TabMenu.addExisting	Aggiungi una finestra esistente
+TabMenu.splitSearch	Cerca per titolo o nome dell’app la finestra da inserire nel riquadro
+TabMenu.splitShow	Mostra vista divisa
+TabMenu.splitNoWindows	Nessun’altra finestra
+TabMenu.splitMerge	Esci dalla vista divisa
+TabMenu.splitMakeStacked	Disponi i riquadri uno sopra l’altro
+TabMenu.splitMakeSideBySide	Disponi i riquadri affiancati
+TabMenu.splitSwap	Scambia i riquadri
+TabMenu.splitEqual	Rendi uguali i riquadri
+TabMenu.splitRatio	Separatore dei riquadri
+TabMenu.splitFailed	Le finestre non rientrano nello spazio disponibile. La vista divisa è stata chiusa.
+TabMenu.top	In alto
+TabMenu.bottom	In basso
+TabMenu.showIconsOnly	Mostra solo le icone
+TabMenu.newTab	Nuova scheda
+TabMenu.renameTab	Rinomina
+TabMenu.restoreTabName	Ripristina nome
+TabMenu.pinTab	Fissa
+TabMenu.unpinTab	Sblocca
+TabMenu.sortTabs	Ordina per app e titolo
+TabMenu.combineTaskbarIcons	Raggruppa le icone sulla barra delle applicazioni
+TabMenu.combineBlockedPermissions	Icone non raggruppate. Verifica che WindowTabs e tutte le app del gruppo siano in esecuzione con gli stessi privilegi.
+TabMenu.combineBlockedDesktop	Non raggruppate: Windows non ha indicato su quale desktop virtuale si trovano queste finestre
+TabMenu.combineBlockedPlacement	Non raggruppate: Windows non ha consentito di spostare il pulsante della barra delle applicazioni su questo desktop virtuale
+TabMenu.chooseTabIconFile	Scegli da un file…
+TabMenu.changeTabIcon	Cambia icona della scheda…
+TabMenu.restoreTabIcon	Ripristina icona della scheda
+TabMenu.invalidTabIcon	Impossibile leggere il file come icona o immagine.
+TabMenu.changeTaskbarIcon	Cambia icona della barra delle applicazioni…
+TabMenu.restoreTaskbarIcon	Ripristina icona della barra delle applicazioni
+TabMenu.taskbarIconFiles	File di icone (*.ico, *.png, *.jpg, *.jpeg, *.bmp, *.gif, *.exe, *.dll)|*.ico;*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.exe;*.dll|Tutti i file (*.*)|*.*
+TabMenu.numberShortcut	Passa alle schede per numero
+TabMenu.tabShortcuts	Usa le scorciatoie da tastiera delle schede
+TabMenu.enableTabs	Usa schede
+TabMenu.autoGroupWindows	Raggruppa automaticamente le finestre
+TabMenu.close	Chiudi
+TabMenu.closeOthers	Chiudi le altre schede
+TabMenu.closeToRight	Chiudi le schede a destra
+TabMenu.closeBelow	Chiudi le schede sottostanti
+TabMenu.closeAll	Chiudi tutte le schede
+TabMenu.settings	Impostazioni…
+DropMenu.copy	Copia
+DropMenu.move	Sposta
+DropMenu.moveTo	Sposta in %1
+DropMenu.copyTo	Copia in %1
+TitleBarDrop.holdShift	Tieni premuto Maiusc
+TitleBarDrop.holdCtrl	Tieni premuto Ctrl
+TitleBarDrop.off	Disattivato
+SettingsWindow.title	Impostazioni di WindowTabs
+SettingsWindow.search	Cerca
+SettingsWindow.searchSettings	Cerca nelle impostazioni
+SettingsWindow.searchSuggestions	Suggerimenti di ricerca
+SettingsWindow.sidebar	Barra laterale
+SettingsWindow.searchResults	Risultati della ricerca
+SettingsWindow.noMatches	Nessuna impostazione corrispondente.
+SettingsWindow.followWindows	Usa la lingua di Windows
+SettingsWindow.howToUse	Come si usa
+SettingsWindow.pageScroll	Barra di scorrimento della pagina
+Pages.general	Generali
+Pages.appearance	Aspetto
+Pages.shortcuts	Scorciatoie da tastiera
+Pages.appRules	Regole delle app
+Pages.workspaces	Aree di lavoro
+Pages.diagnostics	Assistenza
+Pages.mouseGestures	Gesti
+Settings.colorWords	scheda colore
+Settings.tabTextWords	scheda testo titolo carattere font colore pulsante chiudi
+Settings.sizeWords	dimensione dimensioni
+Settings.hotkeyWords	scorciatoia tasto di scelta rapida hotkey
+Settings.theme.caption	Tema
+Settings.theme.description	Con «Sistema», il tema segue la modalità chiara o scura scelta per le app in Windows.
+Settings.theme.keywords	modalità scura tema scuro
+Settings.language.caption	Lingua
+Settings.language.description	Con «Usa la lingua di Windows», l’interfaccia adotta la lingua di visualizzazione di Windows, se disponibile. Altrimenti usa l’inglese.
+Settings.language.keywords	lingua impostazioni internazionali locale
+Settings.launchAtSignIn.caption	Avvia con Windows
+Settings.launchAtSignIn.description	Viene eseguito nell’area di notifica dopo l’accesso.
+Settings.launchAtSignIn.keywords	avvio automatico esecuzione automatica
+Settings.restoreSession.caption	Ripristina l’ultima sessione dopo l’accesso
+Settings.restoreSession.description	Ripristina i gruppi, le posizioni e le viste divise delle finestre.
+Settings.restoreSession.keywords	sessione riavvio
+Settings.enableTabsByDefault.caption	Usa le schede nelle nuove app
+Settings.enableTabsByDefault.description	Solo per le app rilevate per la prima volta dopo questa modifica. Le app esistenti mantengono la propria impostazione delle schede.
+Settings.dimInactiveGroups.caption	Attenua le schede dei gruppi inattivi
+Settings.dimInactiveGroups.description	Rende più facile individuare il gruppo attivo.
+Settings.dimInactiveGroups.keywords	attenua sfuma scurisci fade
+Settings.mouseGestures.caption	Usa i gesti
+Settings.mouseGestures.description	Per eseguire un’azione, disegna un gesto tenendo premuto il pulsante destro del mouse o premi un tasto configurato.
+Settings.mouseGestures.keywords	gesti mouse tratto trascina clic destro
+Settings.gestureHint.caption	Mostra un suggerimento mentre tracci il gesto
+Settings.gestureHint.description	Mostra accanto al puntatore l’azione associata al gesto.
+Settings.gestureHint.keywords	descrizione suggerimento gesto mouse feedback tooltip
+Settings.gestureTrail.caption	Mostra la traccia mentre disegni
+Settings.gestureTrail.description	Mostra il percorso del puntatore sullo schermo mentre tieni premuto il pulsante destro del mouse.
+Settings.gestureTrail.keywords	gesto mouse linea traccia percorso
+Settings.screenEdge.caption	Bordo dello schermo
+Settings.screenEdge.description	Per eseguire un’azione, scorri la rotellina o fai clic con il pulsante centrale su un bordo esterno dello schermo.
+Settings.screenEdge.keywords	gesto mouse bordo rotellina clic centrale volume
+Settings.hotCorners.caption	Angoli dello schermo
+Settings.hotCorners.description	Lascia il puntatore in un angolo esterno dello schermo per eseguire un’azione.
+Settings.hotCorners.keywords	gesto mouse angolo attivo attivazione
+Settings.freehandSimilarity.caption	Somiglianza minima per i gesti a mano libera (%)
+Settings.freehandSimilarity.description	L’azione viene eseguita solo se il gesto più simile raggiunge questa percentuale di somiglianza.
+Settings.freehandSimilarity.keywords	gesto mouse forma corrispondenza soglia sensibilità
+Settings.hotCornerDelay.caption	Ritardo di attivazione degli angoli (ms)
+Settings.hotCornerDelay.description	Tempo di permanenza del puntatore in un angolo prima che venga eseguita l’azione.
+Settings.hotCornerDelay.keywords	angolo attivo ritardo attesa tempo ms
+Settings.pauseInFullScreen.caption	Sospendi quando un’app è a schermo intero
+Settings.pauseInFullScreen.description	L’app a schermo intero gestisce le scorciatoie e i gesti. WindowTabs mostra le notifiche quando chiudi l’app o esci dalla modalità a schermo intero.
+Settings.pauseInFullScreen.keywords	schermo intero non disturbare fullscreen
+Settings.keepStrip	Striscia sottile
+Settings.hideFully	Nascondi del tutto
+Settings.followAutoHide	Predefinito
+Settings.autoHideStyle.caption	Modalità di nascondimento
+Settings.autoHideStyle.description	Per vedere le schede, passa il puntatore sulla striscia o, se è nascosta, sulla barra del titolo del gruppo.
+Settings.autoHideStyle.keywords	nascondi automaticamente schede passaggio mouse puntatore
+Settings.hideSingleTab.caption	Modalità di nascondimento con una sola finestra
+Settings.hideSingleTab.description	Per impostazione predefinita segue le preferenze per la scomparsa automatica della barra.
+Settings.hideSingleTab.keywords	scheda singola nascondi automaticamente
+Settings.autoHide.caption	Nascondi automaticamente le schede
+Settings.autoHide.description	Scegli quando nascondere la barra delle schede.
+Settings.autoHide.keywords	comprimi riduci nascondi collapse
+Settings.titleBarDrop.caption	Trascina le barre del titolo per raggruppare le finestre
+Settings.titleBarDrop.description	Trascina una finestra dalla barra del titolo finché la sua scheda non è vicina a quella di un’altra finestra, poi rilascia.
+Settings.titleBarDrop.keywords	trascina rilascia finestra unisci
+Settings.groupBorderStyle.description	Modifica lo stile del bordo predefinito e scegli se includere la barra delle schede.
+Settings.groupBorderStyle.keywords	contorno cornice HEX arrotondamento opacità spessore colore raggio barra schede attivo inattivo comportamento
+Settings.borderIncludesTabs.caption	Includi le schede nel bordo del gruppo
+Settings.borderIncludesTabs.description	Estendi il bordo intorno alla barra delle schede visibile fuori dalla finestra.
+Settings.borderIncludesTabs.keywords	includi cornice schede
+Settings.activeGroupBorderOnly.caption	Mostra solo il bordo del gruppo attivo
+Settings.activeGroupBorderOnly.description	Nascondi i bordi dei gruppi inattivi anziché attenuarli.
+Settings.activeGroupBorderOnly.keywords	focus inattivo contorno
+Settings.showGroupBorders.caption	Mostra i bordi dei gruppi
+Settings.showGroupBorders.description	Contorna i gruppi di almeno due finestre.
+Settings.showGroupBorders.keywords	contorno cornice spessore angoli
+Settings.iconsOnly.description	Le schede mostrano le loro icone senza titoli.
+Settings.iconsOnly.keywords	compatto titoli
+Settings.showTabsOnSwitch.caption	Mostra brevemente le schede dopo il passaggio
+Settings.showTabsOnSwitch.description	Mostra la barra delle schede per circa un secondo per farti vedere qual è la scheda attiva.
+Settings.showTabsOnSwitch.keywords	anteprima breve sguardo peek
+Settings.tabPosition.caption	Posizione delle schede
+Settings.tabPosition.keywords	sposta verticale orizzontale barra laterale alto basso sinistra destra
+Settings.tabColumnWidthHint	Per le schede laterali. Trascina il bordo della colonna per regolare la larghezza di un gruppo, fino a lasciare solo le icone.
+Settings.tabColumnWidth.caption	Larghezza delle schede verticali
+Settings.tabColumnWidth.keywords	verticale barra laterale larghezza dimensione
+Settings.tabAlignment.caption	Allineamento delle schede
+Settings.tabAlignment.description	Puoi anche tenere premuto il pulsante destro su una scheda e trascinare la barra delle schede lungo il bordo della finestra.
+Settings.tabAlignment.keywords	sposta allineamento posizione
+Settings.combineTaskbarIcons.caption	Raggruppa le icone sulla barra delle applicazioni per gruppo
+Settings.combineTaskbarIcons.keywords	unisci raggruppa combina
+Settings.replaceAltTab.caption	Usa WindowTabs per Alt+Tab
+Settings.replaceAltTab.description	Sostituisce il selettore di finestre di Windows.
+Settings.replaceAltTab.keywords	selettore di finestre cambio attività
+Settings.switcherStyle.caption	Stile del selettore di finestre
+Settings.switcherStyle.description	Orizzontale (icone), Verticale (elenco) o Carte magiche.
+Settings.switcherStyle.keywords	layout disposizione vista
+Settings.switcherShortcuts.caption	Usa le scorciatoie del selettore di finestre
+Settings.switcherShortcuts.description	Premi Q per cercare o F per mostrare i tasti di selezione delle finestre. G mostra il gruppo della finestra di partenza e T quello della finestra selezionata. Premi di nuovo G o T per tornare indietro.
+Settings.switcherShortcuts.keywords	Alt+Tab
+Settings.groupWindowsInSwitcher.caption	Raggruppa le finestre in Alt+Tab
+Settings.groupWindowsInSwitcher.description	Ogni gruppo appare come un’unica voce, con la stessa icona della barra delle applicazioni.
+Settings.groupWindowsInSwitcher.keywords	selettore di finestre
+Settings.nextTab.caption	Passa alla scheda successiva
+Settings.nextTab.description	Mostra la finestra della scheda successiva del gruppo.
+Settings.previousTab.caption	Passa alla scheda precedente
+Settings.previousTab.description	Mostra la finestra della scheda precedente del gruppo.
+Settings.lastUsedTab.caption	Torna all’ultima scheda usata
+Settings.lastUsedTab.description	Torna alla scheda attiva precedente; premi di nuovo per tornare a questa.
+Settings.lastUsedTab.keywords	scorciatoia recente indietro alterna
+Settings.searchTabs.caption	Cambia finestra
+Settings.searchTabs.description	Passa a una finestra cercandola per titolo o nome dell’app.
+Settings.searchTabs.keywords	cerca trova
+Settings.switchGroups.caption	Cambia gruppo
+Settings.switchGroups.description	Passa a un gruppo di finestre per nome, titolo o app.
+Settings.switchGroups.keywords	trova gruppo schede
+Settings.listNext.caption	Sposta la selezione in basso
+Settings.listNext.description	Sposta la selezione verso il basso come il tasto ↓. Funziona solo nella tavolozza dei comandi e nella ricerca delle finestre.
+Settings.listNext.keywords	successivo giù seleziona sposta tavolozza cerca
+Settings.listPrevious.caption	Sposta la selezione in alto
+Settings.listPrevious.description	Sposta la selezione verso l’alto come il tasto ↑. Funziona solo nella tavolozza dei comandi e nella ricerca delle finestre.
+Settings.listPrevious.keywords	precedente su seleziona sposta tavolozza cerca
+Settings.commandPalette.caption	Tavolozza dei comandi
+Settings.commandPalette.description	Cerca comandi e impostazioni per nome. Seleziona un comando per eseguirlo o un’impostazione per modificarne il valore.
+Settings.commandPalette.keywords	azioni cerca ovunque
+Settings.newTab.caption	Nuova scheda
+Settings.newTab.description	Apre un’altra finestra dell’app della scheda attiva.
+Settings.newTab.keywords	nuova finestra avviare
+Settings.closeTab.caption	Chiudi scheda
+Settings.closeTab.description	Chiude la finestra della scheda attiva.
+Settings.closeTab.keywords	chiudi finestra
+Settings.workspaceWords	area di lavoro layout
+Settings.saveWorkspace.caption	Salva area di lavoro
+Settings.saveWorkspace.description	Salva le finestre attuali, i loro gruppi e le loro posizioni in una nuova area di lavoro.
+Settings.restoreWorkspace.caption	Ripristina area di lavoro
+Settings.restoreWorkspace.description	Ripristina l’ultima area di lavoro salvata o ripristinata.
+Settings.splitWords	vista divisa riquadro
+Settings.editGroups.caption	Modifica gruppi…
+Settings.editGroups.description	Sposta le schede tra i gruppi o unisci gruppi interi. Salva per applicare le modifiche.
+Settings.editGroups.keywords	editor gruppi layout riorganizza organizza
+Settings.splitPickRight.caption	Aggiungi una finestra a destra…
+Settings.splitPickRight.description	Scegli una finestra aperta da affiancare a destra di quella attiva.
+Settings.splitPickBelow.caption	Aggiungi una finestra sotto…
+Settings.splitPickBelow.description	Scegli una finestra aperta da posizionare sotto quella attiva.
+Settings.splitPickLeft.caption	Aggiungi una finestra a sinistra…
+Settings.splitPickLeft.description	Scegli una finestra aperta da affiancare a sinistra di quella attiva.
+Settings.splitPickAbove.caption	Aggiungi una finestra sopra…
+Settings.splitPickAbove.description	Scegli una finestra aperta da posizionare sopra quella attiva.
+Settings.splitFocusLeft.caption	Passa al riquadro a sinistra
+Settings.splitFocusLeft.description	Sposta il focus sul riquadro a sinistra di quello attivo.
+Settings.splitFocusRight.caption	Passa al riquadro a destra
+Settings.splitFocusRight.description	Sposta il focus sul riquadro a destra di quello attivo.
+Settings.splitFocusUp.caption	Passa al riquadro in alto
+Settings.splitFocusUp.description	Sposta il focus sul riquadro al di sopra di quello attivo.
+Settings.splitFocusDown.caption	Passa al riquadro in basso
+Settings.splitFocusDown.description	Sposta il focus sul riquadro al di sotto di quello attivo.
+Settings.switchTabsByNumber.description	Tieni premuto un tasto modificatore e premi un numero da 1 a 9.
+Settings.switchTabsByNumber.keywords	cifra numero
+Settings.numberShortcut.caption	Tasto modificatore per 1–9
+Settings.numberShortcut.keywords	Numero
+Settings.enableNumberLeader.caption	Cambia scheda con un tasto prefisso
+Settings.enableNumberLeader.description	Premi il tasto prefisso e poi i tasti indicati sulla scheda desiderata. Premi Esc per annullare.
+Settings.leaderKeys.caption	Tasti di selezione
+Settings.leaderKeys.description	Inserisci i tasti nell’ordine delle schede, senza ripeterli. Puoi usare A–Z, 0–9 o segni come la virgola e il punto e virgola.
+Settings.leaderKeys.keywords	tasto prefisso leader lettere riga base
+Settings.leaderKeyPresets.0	123456789
+Settings.leaderKeyPresets.1	QWERTYUIOP
+Settings.leaderKeyPresets.2	ASDFGHJKL;
+Settings.invalidLeaderKeys	Inserisci almeno un tasto. Usa A–Z, 0–9 o segni di punteggiatura che non richiedono Maiusc. Non ripetere i tasti.
+Settings.numberLeader.caption	Tasto prefisso
+Settings.tabColors	Colore della scheda
+Settings.customTabColor	Personalizzato…
+Settings.clearTabColor	Rimuovi colore
+Settings.rememberTabColor	Memorizza il colore della scheda per questa app
+Settings.rememberGroupColor	Memorizza il colore della scheda per questo gruppo
+Settings.tabColorNames.0	Grigio
+Settings.tabColorNames.1	Blu
+Settings.tabColorNames.2	Rosso
+Settings.tabColorNames.3	Giallo senape
+Settings.tabColorNames.4	Verde
+Settings.tabColorNames.5	Rosa
+Settings.tabColorNames.6	Porpora
+Settings.tabColorNames.7	Blu petrolio
+Settings.tabColorNames.8	Arancione
+Settings.tabColorNames.9	Violetto
+Settings.tabColorNames.10	Verde oliva
+Settings.tabColorNames.11	Rosa intenso
+Settings.tabColorNames.12	Verde muschio
+Settings.tabColorNames.13	Blu marino
+Settings.tabColorNames.14	Verde petrolio
+Settings.tabColorNames.15	Ruggine
+Settings.tabColorNames.16	Nero
+Settings.tabColorNames.17	Bianco
+Settings.tabColorSample	Aa
+Settings.tabColorMode.caption	Assegnazione dei colori alle schede
+Settings.tabColorMode.description	Assegna automaticamente i colori per finestra o app.
+Settings.tabColorMode.keywords	colorare arcobaleno colori
+Settings.colorsOff	Disattivato
+Settings.byWindow	Per finestra
+Settings.byApp	Per app
+Settings.tabColorMenuHint	Scegli un colore dal menu della scheda. Il colore scelto ha la precedenza e resta visibile anche se disattivi l’assegnazione automatica dei colori.
+Settings.tabColorStyle.caption	Mostra i colori come
+Settings.tabColorStyle.keywords	striscia riempimento
+Settings.tabColorPreset.caption	Combinazione di colori delle schede
+Settings.tabColorPreset.keywords	scheda colori colore tema tavolozza combinazione
+Settings.stripe	Striscia
+Settings.fill	Riempimento
+Settings.numberShortcutMenuHint	Dal menu della scheda puoi attivare o disattivare le scorciatoie numeriche per ciascuna app.
+Settings.tabShortcutsHint	Le scorciatoie delle schede funzionano solo sulle finestre con schede; disattivale per una singola app dal menu della scheda.
+Settings.numberShortcutOff	Disattivato
+Settings.numberShortcutCtrl	Ctrl
+Settings.numberShortcutAlt	Alt
+Settings.activateOnHover.caption	Cambia scheda al passaggio del puntatore
+Settings.activateOnHover.description	Posiziona il puntatore su una scheda invece di fare clic.
+Settings.activateOnHover.keywords	passaggio puntatore mouse
+Settings.tabHoverPreview.caption	Mostra un’anteprima della finestra al passaggio del puntatore sulla scheda
+Settings.tabHoverPreview.description	Posiziona il puntatore su una scheda in secondo piano per vederne la finestra con il titolo completo.
+Settings.tabHoverPreview.keywords	miniatura schermata immagine anteprima passaggio
+Settings.shiftScroll.caption	Cambia scheda con Maiusc e la rotellina
+Settings.shiftScroll.description	Funziona ovunque su una finestra raggruppata. Sulla barra delle schede non serve Maiusc.
+Settings.shiftScroll.keywords	rotellina scorrimento
+Settings.ctrlScroll.caption	Sposta le schede con Ctrl e la rotellina
+Settings.ctrlScroll.description	Tieni premuto Ctrl e gira la rotellina sulla barra delle schede per spostare la scheda attiva.
+Settings.ctrlScroll.keywords	rotellina riordina
+Settings.middleClickClose.caption	Chiudi la scheda con il pulsante centrale del mouse
+Settings.middleClickClose.description	Fai clic con la rotellina su una scheda per chiudere la sua finestra.
+Settings.middleClickClose.keywords	rotellina clic centrale
+Settings.tabTextColor.caption	Testo
+Settings.tabOpacity.caption	Opacità delle schede (%)
+Settings.tabOpacity.description	Sotto il 100% le schede sono semitrasparenti e diventano opache al passaggio del puntatore.
+Settings.tabOpacity.keywords	trasparenza trasparente semitrasparente alfa
+Settings.activeTabIndicator.caption	Indicatore della scheda attiva
+Settings.activeTabIndicator.description	Scegli come evidenziare la scheda attiva.
+Settings.activeTabIndicator.keywords	scheda selezionata evidenzia
+Settings.indicatorStyles.0	Barra lunga
+Settings.indicatorStyles.1	Barra corta
+Settings.indicatorStyles.2	Barra laterale
+Settings.indicatorStyles.3	Contorno
+Settings.indicatorStyles.4	Disattivato
+Settings.tabTextBold.caption	Testo delle schede in grassetto
+Settings.tabTextBold.description	Indica quali titoli delle schede vengono mostrati in grassetto.
+Settings.tabAddButton.caption	Mostra il pulsante per una nuova scheda
+Settings.tabAddButton.keywords	più aggiungi finestra esistente passaggio mostra nascondi
+Settings.addButtonHover	Al passaggio del puntatore
+Settings.tabCloseButton.caption	Mostra i pulsanti di chiusura
+Settings.tabCloseButton.description	Indica su quali schede mostrare il pulsante × per chiudere la finestra.
+Settings.tabCloseButton.keywords	pulsante chiudi x nascondi
+Settings.closeOnActiveAndHover	Sulla scheda attiva o sotto il puntatore
+Settings.closeOnActive	Solo la scheda attiva
+Settings.boldAllTabs	Tutte le schede
+Settings.tabNormalBgColor.caption	Scheda inattiva
+Settings.tabActiveBgColor.caption	Scheda attiva
+Settings.tabHighlightBgColor.caption	Scheda sotto il puntatore
+Settings.tabFlashBgColor.caption	Scheda che richiede attenzione
+Settings.tabFlashBgColor.description	La scheda assume questo colore quando la finestra richiede la tua attenzione, ad esempio quando il suo pulsante lampeggia sulla barra delle applicazioni.
+Settings.tabFlashBgColor.keywords	scheda lampeggio attenzione avviso pericolo notifica colore
+Settings.tabStyle.caption	Stile delle schede
+Settings.tabStyle.description	Scegli la forma delle schede in alto o in basso. Ai lati si usa sempre lo stile «Fluttuanti».
+Settings.tabStyle.keywords	forma cartella fluttuante capsula
+Settings.tabHeightHint	Le schede a sinistra o a destra hanno un’altezza minima di 32 px.
+Settings.tabHeight.caption	Altezza delle schede
+Settings.tabMaxWidth.caption	Larghezza massima delle schede
+Settings.tabOverlap.caption	Spaziatura delle schede
+Settings.tabOverlap.keywords	spazio intervallo distanza
+Settings.tabIndent.caption	Margine laterale
+Settings.tabIndent.description	Distanza dai bordi della finestra.
+Settings.tabIndent.keywords	rientro spaziatura margine
+Settings.appRules.description	Scegli quali app usano le schede e per quali raggruppare automaticamente le finestre.
+Settings.appRules.keywords	processo programma applicazione
+Settings.workspaces.description	Salva e ripristina la disposizione delle finestre.
+Settings.workspaces.keywords	sessione
+Settings.diagnostics.description	Consulta il rapporto di diagnostica e scopri come ricevere assistenza.
+Settings.diagnostics.keywords	informazioni versione registro log
+Settings.recordResources.caption	Registra l’uso delle risorse
+Settings.recordResources.description	Rileva l’uso delle risorse in background ogni 5 secondi. Conserva i dati delle ultime 24 ore solo in memoria.
+Settings.recordResources.keywords	cpu memoria cronologia utilizzo monitor perdita
+Settings.settingsLocation.caption	Posizione
+Settings.settingsLocation.keywords	cartella percorso portatile
+Settings.settingsBackup.caption	Backup e ripristino
+Settings.settingsBackup.description	Esporta tutte le impostazioni in un file. L’importazione di un file sostituisce le impostazioni attuali e riavvia WindowTabs.
+Settings.settingsBackup.keywords	esporta importa
+Settings.settingsReset.caption	Ripristina i valori predefiniti
+Settings.settingsReset.description	Dopo il ripristino WindowTabs si riavvia. Per impostazione predefinita conserva le regole delle app, le aree di lavoro e i modelli di gruppo.
+Settings.settingsReset.keywords	fabbrica predefiniti ripristina
+Notices.lastSession	Ultima sessione
+Notices.restoring	Ripristino in corso…
+Notices.deleted	Area di lavoro eliminata
+Notices.groupNotOpen	Il gruppo non è aperto
+Notices.unknownApp	Non sono state salvate informazioni sull’app di questa finestra
+Notices.storeApp	Non è possibile avviare automaticamente questa app di Microsoft Store. Aprila e riprova il ripristino.
+Notices.noWindowLeft	L’app è aperta, ma nessuna delle sue finestre corrisponde
+Notices.noWindowAfterStart	L’app si è avviata, ma non ha mostrato alcuna finestra in tempo
+Notices.appGone	Il file dell’app non esiste più
+Notices.notRunning	L’app non è in esecuzione
+General.sessionOff	Disattivato
+General.sessionWindows	Solo finestre aperte
+General.sessionApps	Avvia anche le app chiuse
+General.settingsImportFiles	File delle impostazioni (*.json;*.txt)|*.json;*.txt|Tutti i file (*.*)|*.*
+General.settingsFile	File delle impostazioni
+General.openFolder	Apri cartella
+General.export	Esporta…
+General.import	Importa…
+General.settingsFileHelp	Se nella cartella di WindowTabs.exe è presente un file delle impostazioni, WindowTabs lo usa in modalità portatile. Altrimenti cerca in %APPDATA%\\WindowTabs. Nella cartella scelta legge WindowTabsSettings.json o, se manca, il vecchio file WindowTabsSettings.txt.
+General.exported	Impostazioni esportate.
+General.reset	Ripristina…
+General.resetConfirm	Ripristina
+General.resetTitle	Ripristina impostazioni
+General.resetMessage	Ripristinare le impostazioni predefinite e riavviare WindowTabs? Prima verrà salvata una copia di backup che potrai importare in seguito.\n\nSe cancelli «Regole delle app», elimini anche i gesti e i comandi personalizzati. Se cancelli «Aree di lavoro», elimini anche i modelli di gruppo e l’ultima sessione salvata.
+General.resetAlsoClear	Cancella anche:
+General.importTitle	Importa impostazioni
+General.notSettingsFile	Questo file non contiene impostazioni di WindowTabs.
+General.tabMenuHint	Dal menu della scheda puoi modificare questa impostazione per un singolo gruppo.
+General.startup	Avvio
+General.tabBehavior	Comportamento delle schede
+General.taskbar	Barra delle applicazioni
+General.windowSwitcher	Selettore di finestre
+Appearance.system	Sistema
+Appearance.light	Chiaro
+Appearance.dark	Scuro
+Appearance.explorerPreview	Anteprima del tema di Esplora file
+Appearance.tabColors	Colori delle schede
+Appearance.show	Mostra
+Appearance.colorPreset	Combinazione di colori
+Appearance.custom	Personalizzata
+Appearance.switcherMagic	Carte magiche
+Appearance.switcherHorizontal	Orizzontale
+Appearance.switcherVertical	Verticale
+Appearance.tabStyles.0	Unite
+Appearance.tabStyles.1	Cartella
+Appearance.tabStyles.2	Fluttuanti
+Appearance.textBefore	Prima
+Appearance.textAfter	Dopo
+Appearance.colorsByCoding	I colori delle schede vengono impostati automaticamente se usi «Riempimento» con «Per finestra» o «Per app».
+Appearance.textAdjusted	Il colore del testo viene regolato su alcune schede per rimanere leggibile.
+Appearance.resetColors	Ripristina colori
+Appearance.swapActiveInactive	Scambia i colori delle schede attive e inattive
+Appearance.tabLayout	Disposizione delle schede
+Appearance.resetTabLayout	Ripristina la disposizione delle schede
+Appearance.presets.0	Predefinito
+Appearance.presets.1	Grigio ardesia
+Appearance.presets.2	Sabbia
+Appearance.presets.3	Ambra
+Appearance.presets.4	Colore principale di Windows
+Appearance.pickerHelp	Selettore colore: i tasti freccia regolano saturazione e luminosità; Shift + tasti freccia regolano la tonalità
+Appearance.chooseColor	Scegli colore
+Appearance.decrease	Diminuisci
+Appearance.increase	Aumenta
+Shortcuts.keyboard	Tastiera
+Shortcuts.startHere	Inizia qui
+Shortcuts.startHereNote	Digita alcune lettere per trovare una finestra o un gruppo, eseguire un comando o modificare un’impostazione.
+Shortcuts.mouse	Mouse
+Shortcuts.keyboardNote	Fai clic su una scorciatoia e premi la nuova combinazione di tasti. Premi Esc per annullare. Puoi anche selezionare un comando nella tavolozza dei comandi e premere Alt+Invio per assegnargli una scorciatoia.
+Shortcuts.restoreDefaultsHelp	Ripristina le scorciatoie predefinite per questa pagina e per i comandi e gli elenchi della tavolozza. Le scorciatoie assegnate a finestre o gruppi vengono rimosse.
+Shortcuts.restoreDefaults	Ripristina le scorciatoie da tastiera predefinite
+Shortcuts.inUse	Scorciatoia già in uso
+Shortcuts.inUseByAnotherApp	Un’altra applicazione usa questa scorciatoia
+Shortcuts.alreadySet	Già assegnato
+Shortcuts.usedByPalette	In uso nella tavolozza dei comandi (imposta scorciatoia)
+Shortcuts.includeCtrlOrAlt	F1–F24, Ctrl+tasto o Alt+tasto
+Shortcuts.includeCtrlAltOrTab	Tab, Maiusc+Tab, F1–F24, Ctrl+tasto o Alt+tasto
+Shortcuts.pressShortcut	Premi una scorciatoia…
+Shortcuts.pressKeys	Premi i tasti uno dopo l’altro…
+Shortcuts.notSet	Non assegnato
+Commands.borderWidth.description	Mostra il bordo da due finestre in su. I gruppi fissati in primo piano mantengono il proprio contorno.
+Commands.borderWidth.keywords	contorno cornice spessore angoli
+Commands.borderRadius.description	Arrotonda gli angoli del bordo di questo gruppo o lasciali retti.
+Commands.borderRadius.keywords	curva cornice forma arrotondamento
+Commands.useGlobalBorder.description	Usa le impostazioni globali per visibilità, aspetto e comportamento del bordo.
+Commands.useGlobalBorder.keywords	bordo ripristina eredita
+Commands.groupBorderVisible.description	Attiva o disattiva il bordo indipendentemente dall’impostazione globale.
+Commands.borderActiveOnly.caption	Mostra il bordo solo quando questo gruppo è attivo
+Commands.borderActiveOnly.description	Nascondi il bordo del gruppo quando è attiva un’altra finestra.
+Commands.borderActiveOnly.keywords	focus inattivo contorno
+Commands.borderTabs.caption	Includi le schede nel bordo di questo gruppo
+Commands.borderTabs.description	Contorna la barra delle schede visibile di questo gruppo.
+Commands.borderTabs.keywords	includi cornice schede
+Commands.borderOpacity.description	Regola l’opacità del bordo di questo gruppo. I bordi inattivi sono attenuati.
+Commands.borderOpacity.keywords	trasparenza contorno
+Commands.borderColor.description	Scegli il colore del bordo o usa il colore delle schede salvato per questo gruppo.
+Commands.borderColor.keywords	cornice contorno accento
+Commands.switchGroupWindows.caption	Passa da una finestra all’altra nel gruppo
+Commands.switchGroupWindows.description	Scegli una finestra di questo gruppo di schede.
+Commands.splitWords	vista divisa riquadro
+Commands.splitSwap.description	Scambia i due lati della divisione che contiene il riquadro attivo.
+Commands.splitEqualize.description	Distribuisce lo spazio in parti uguali ai due lati del divisore attivo.
+Commands.splitTurn.caption	Cambia l’orientamento della divisione
+Commands.splitTurn.description	Alterna tra riquadri affiancati e riquadri disposti uno sopra l’altro.
+Commands.splitClosePane.caption	Chiudi il riquadro attivo
+Commands.splitClosePane.description	Il riquadro attivo esce dalla vista divisa e quello accanto ne occupa lo spazio. La finestra resta aperta come scheda.
+Commands.splitWithNext.caption	Dividi la vista con la scheda successiva
+Commands.splitWithNext.description	Mostra affiancate la scheda attiva e quella successiva.
+Commands.splitEnd.description	Torna alla vista a schede per mostrare una finestra alla volta.
+Commands.splitFocusOther.caption	Passa al riquadro successivo
+Commands.splitFocusOther.description	Passa ai riquadri uno alla volta e mostra di nuovo quelli nascosti.
+Commands.tabWords	scheda
+Commands.renameTab.caption	Rinomina scheda
+Commands.renameTab.description	Modifica il nome della scheda attiva. Lascia il campo vuoto per tornare a usare il titolo della finestra.
+Commands.resetTabName.caption	Ripristina il nome della scheda
+Commands.resetTabName.description	Rimuove il nome personalizzato e torna a mostrare il titolo della finestra nella scheda.
+Commands.pinWords	fissa sblocca mantieni
+Commands.pinTab.caption	Fissa scheda
+Commands.pinTab.description	Fissa o sblocca la scheda attiva. Le schede fissate restano all’inizio del gruppo e mostrano una puntina al posto del pulsante di chiusura. Restano aperte quando chiudi più schede insieme.
+Commands.unpinTab.caption	Sblocca scheda
+Commands.tabColor.caption	Colore della scheda…
+Commands.tabColor.description	Scegli un colore per la scheda attiva o rimuovi quello assegnato.
+Commands.tabColor.keywords	colore
+Commands.colorWords	colore colori
+Commands.swapTabColors.caption	Scambia i colori delle schede attive e inattive
+Commands.swapTabColors.description	Scambia i colori di sfondo delle schede attive e inattive.
+Commands.resetTabColors.caption	Ripristina i colori delle schede
+Commands.resetTabColors.description	Ripristina i colori della preimpostazione selezionata.
+Commands.customTabColor.caption	Colore personalizzato della scheda…
+Commands.customTabColor.description	Scegli un colore personalizzato per la scheda attiva.
+Commands.rememberTabColor.caption	Memorizza il colore della scheda per questa app
+Commands.rememberTabColor.description	Imposta il colore della scheda attiva come predefinito per questa app. Esegui di nuovo il comando per rimuovere il colore salvato.
+Commands.rememberGroupColor.caption	Memorizza il colore della scheda per questo gruppo
+Commands.rememberGroupColor.description	Imposta il colore della scheda attiva come predefinito per un gruppo di più app o creato manualmente. Esegui di nuovo il comando per rimuovere il colore salvato per il gruppo.
+Commands.clearTabColor.caption	Rimuovi il colore della scheda
+Commands.clearTabColor.description	Rimuove il colore della scheda attiva e i colori salvati per la sua app e il suo gruppo.
+Commands.moveTabLeft.caption	Sposta scheda a sinistra
+Commands.moveTabLeft.description	Sposta la scheda di un posto a sinistra, o in alto se la barra è verticale.
+Commands.moveTabLeft.keywords	riordina alto
+Commands.moveTabRight.caption	Sposta scheda a destra
+Commands.moveTabRight.description	Sposta la scheda di un posto a destra, o in basso se la barra è verticale.
+Commands.moveTabRight.keywords	riordina basso
+Commands.sortTabs.description	Ordina le schede del gruppo per app e poi per titolo della finestra.
+Commands.sortTabs.keywords	ordine
+Commands.closeOtherTabs.caption	Chiudi le altre schede
+Commands.closeOtherTabs.description	Chiude le altre finestre del gruppo, mantenendo aperte la scheda attiva e quelle fissate.
+Commands.closeTabsAfter.description	Chiude le finestre a destra della scheda attiva o sotto di essa se la barra è verticale. Le schede fissate restano aperte.
+Commands.closeTabsAfter.keywords	scheda destra sotto dopo
+Commands.closeAppTabs.caption	Chiudi tutte le schede di questa app
+Commands.closeAppTabs.description	Chiude le finestre del gruppo che appartengono alla stessa app della scheda attiva, tranne quelle fissate.
+Commands.iconNote	Disponibile quando il gruppo usa un’unica icona sulla barra delle applicazioni.
+Commands.tabIconNote	Personalizza l’immagine di questa scheda. L’icona originale rimane visibile in basso a destra.
+Commands.restoreTabIcon.description	Rimuove l’icona personalizzata della scheda e ripristina l’icona originale della finestra.
+Commands.changeGroupIcon.keywords	immagine icona
+Commands.restoreGroupIcon.keywords	icona predefinita
+Commands.closeAllTabs.caption	Chiudi tutte le schede
+Commands.closeAllTabs.description	Chiude tutte le finestre del gruppo tranne quelle con una scheda fissata.
+Commands.detachTab.caption	Sposta la scheda in un nuovo gruppo
+Commands.detachTab.description	Sposta la scheda attiva in un gruppo a sé.
+Commands.detachTab.keywords	separa dividi scollega
+Commands.ungroupTabs.caption	Separa le finestre di questo gruppo
+Commands.ungroupTabs.description	Separa le finestre del gruppo. La finestra attiva resta al suo posto.
+Commands.ungroupTabs.keywords	separa scollega dividi sciogli gruppo
+Commands.groupApp.caption	Raggruppa le finestre di questa app
+Commands.groupApp.description	Riunisce in questo gruppo tutte le finestre dell’app attiva, sia quelle singole sia quelle di altri gruppi.
+Commands.groupApp.keywords	unire raccogliere combinare finestre
+Commands.newGroupDescription	Scegli le finestre aperte da riunire in un nuovo gruppo.
+Commands.addExisting.description	Scegli una o più finestre aperte da aggiungere al gruppo attuale.
+Commands.addExisting.keywords	unire aggiungere finestra
+Commands.moveTabToGroup.caption	Sposta la scheda in un gruppo…
+Commands.moveTabToGroup.description	Scegli il gruppo in cui spostare la scheda attiva. Puoi cercarlo per nome o per titolo di una delle sue schede.
+Commands.moveTabToGroup.keywords	unire aggiungere
+Commands.groupNote	La modifica vale solo per questo gruppo. Per cambiare il valore predefinito per i nuovi gruppi, apri le impostazioni.
+Commands.iconsOnly.description	Nasconde i titoli delle schede di questo gruppo. Esegui di nuovo il comando per mostrarli.
+Commands.iconsOnly.keywords	titoli compatto
+Commands.groupTopmost.caption	Mantieni la finestra o il gruppo in primo piano
+Commands.groupTopmost.description	Mantiene in primo piano la finestra o il gruppo. Ripeti per annullare.
+Commands.groupTopmost.keywords	sempre in primo piano
+Commands.keepWindowSizes.description	Ogni finestra mantiene dimensioni e posizione quando cambi scheda.
+Commands.keepWindowSizes.keywords	finestre indipendenti
+Commands.groupTabPosition.keywords	spostare alto basso sinistra destra lato
+Commands.groupTabAlignment.keywords	spostare allineamento centro
+Commands.groupAutoHide.keywords	comprimi nascondi
+Commands.combineGroupIcons.keywords	combina barra delle applicazioni
+Commands.tabsForApp.caption	Usa le schede in questa app
+Commands.tabsForApp.description	Attiva o disattiva le schede per l’app della finestra attiva.
+Commands.tabsForApp.keywords	attiva disattiva app applicazione
+Commands.autoGroupApp.caption	Raggruppa automaticamente le finestre di questa app
+Commands.autoGroupApp.description	Raggruppa automaticamente le finestre aperte dall’app corrente.
+Commands.autoGroupApp.keywords	applicazione app raggruppamento
+Commands.numberShortcutForApp.caption	Passa alle schede per numero in questa app
+Commands.numberShortcutForApp.description	Usa le scorciatoie numeriche per selezionare una scheda in base alla sua posizione in questa app.
+Commands.numberShortcutForApp.keywords	cifra numero applicazione app
+Commands.tabShortcutsForApp.caption	Usa le scorciatoie da tastiera delle schede in questa app
+Commands.tabShortcutsForApp.description	Disattiva questa opzione per lasciare che l’app gestisca le scorciatoie delle schede, incluse quelle numeriche. Le scorciatoie globali di WindowTabs restano attive.
+Commands.tabShortcutsForApp.keywords	escludere lista nera applicazione app tasti
+Commands.mouseGesturesForApp.caption	Usa i gesti in questa app
+Commands.mouseGesturesForApp.description	Se disattivi questa opzione, nessun gesto sarà attivo in questa app, nemmeno quelli globali. L’app gestirà i clic e i trascinamenti con il pulsante destro del mouse.
+Commands.mouseGesturesForApp.keywords	gesti mouse escludere clic destro
+Commands.restoreWorkspaceNamed.caption	Ripristina area di lavoro…
+Commands.restoreWorkspaceNamed.description	Scegli un’area di lavoro salvata per ripristinare le finestre e la loro disposizione.
+Commands.restoreWorkspaceNamed.keywords	layout disposizione
+Commands.deleteWorkspace.caption	Elimina area di lavoro…
+Commands.deleteWorkspace.description	L’area di lavoro salvata viene eliminata appena la selezioni. Le finestre aperte restano aperte.
+Commands.deleteWorkspace.keywords	rimuovi elimina layout disposizione
+Commands.openSettings.caption	Apri impostazioni
+Commands.openSettings.description	Apre le impostazioni di WindowTabs per modificare aspetto, scorciatoie e regole delle app.
+Commands.openSettings.keywords	preferenze opzioni
+Commands.settingsPage.keywords	apri pagina
+Commands.exit.description	Chiude WindowTabs e torna a mostrare ogni finestra separatamente.
+Commands.exit.keywords	esci chiudi
+Commands.refreshWindows.caption	Cerca di nuovo le finestre
+Commands.refreshWindows.description	Cerca le finestre aperte che WindowTabs non ha rilevato e raggruppa quelle che soddisfano i requisiti.
+Commands.refreshWindows.keywords	cerca aggiorna ricarica
+Commands.minimizeWindow.caption	Riduci a icona la finestra
+Commands.minimizeWindow.description	Riduce a icona la finestra attiva.
+Commands.minimizeWindow.keywords	finestra nascondi riduci icona
+Commands.toggleMaximizeWindow.caption	Ingrandisci o ripristina la finestra
+Commands.toggleMaximizeWindow.description	Ingrandisce la finestra attiva o ne ripristina le dimensioni precedenti se è già ingrandita.
+Commands.toggleMaximizeWindow.keywords	finestra ingrandisci ripristina zoom
+Commands.snapWindowLeft.caption	Affianca la finestra nella metà sinistra dello schermo
+Commands.snapWindowLeft.description	Posiziona la finestra attiva nella metà sinistra dello schermo in cui si trova.
+Commands.snapWindowLeft.keywords	finestra affianca sinistra metà ancoraggio
+Commands.snapWindowRight.caption	Affianca la finestra nella metà destra dello schermo
+Commands.snapWindowRight.description	Posiziona la finestra attiva nella metà destra dello schermo in cui si trova.
+Commands.snapWindowRight.keywords	finestra affianca destra metà ancoraggio
+Commands.moveWindowNextMonitor.caption	Sposta la finestra sul monitor successivo
+Commands.moveWindowNextMonitor.description	Sposta la finestra attiva sullo schermo successivo.
+Commands.moveWindowNextMonitor.keywords	finestra monitor schermo sposta successivo
+Commands.closeWindow.caption	Chiudi finestra
+Commands.closeWindow.description	Chiude la finestra attiva, con o senza schede.
+Commands.closeWindow.keywords	finestra chiudi esci
+Commands.systemScreenshot.caption	Acquisisci schermata
+Commands.systemScreenshot.description	Apre lo Strumento di cattura di Windows (ms-screenclip:).
+Commands.systemScreenshot.keywords	schermata cattura ritaglio OCR screenclip
+GroupEditor.noNewWindow	L’app non ha aperto una nuova finestra. Potrebbe supportare una sola finestra.
+GroupEditor.temporaryTab	Scheda temporanea. Le regole dell’app restano invariate.
+GroupEditor.undo	Annulla (Ctrl+Z)
+GroupEditor.redo	Ripristina (Ctrl+Y)
+GroupEditor.groupByApp	Raggruppa per app
+GroupEditor.previews	Mostra anteprime
+GroupEditor.previewSetting.caption	Anteprime delle finestre nell’editor dei gruppi
+GroupEditor.previewSetting.description	Mostra le anteprime nell’editor dei gruppi, disponendole su più righe se necessario.
+GroupEditor.previewSetting.keywords	editor gruppi miniatura anteprima
+GroupEditor.title	Modifica gruppi
+GroupEditor.save	Salva
+GroupEditor.hint	Trascina le schede lungo la barra o su un riquadro. Il pulsante nell’angolo divide il riquadro. Fai clic destro su una scheda per altre opzioni. Premi Esc per tornare indietro.
+GroupEditor.noGroup	Su questo desktop non ci sono gruppi o finestre da modificare.
+GroupEditor.groupedByApp	Raggruppate per app.
+GroupEditor.nothingChanged	Nessuna modifica.
+GroupEditor.dropHere	Rilascia una finestra qui
+GroupEditor.splitButton	Dividi questo riquadro
+GroupEditor.closeBin	Chiudi al salvataggio
+GroupEditor.closeBinEmpty	Rilascia qui per chiudere al salvataggio
+GroupEditor.closeRow	Chiudi le finestre del gruppo al salvataggio
+GroupEditor.newGroup	Nuovo gruppo
+GroupEditor.notGrouped	Non raggruppate
+GroupEditor.moveTo	Sposta in
+GroupEditor.closeOnSave	Chiudi al salvataggio
+GroupEditor.closeSelectedOnSave	Chiudi le finestre selezionate al salvataggio
+GroupEditor.keepOpen	Mantieni aperta
+GroupEditor.goToWindow	Vai alla finestra
+GroupEditor.expandRow	Espandi
+GroupEditor.collapseRow	Comprimi
+GroupEditor.overviewHint	Trascina le schede tra le righe o su «+ Nuovo gruppo» per creare un gruppo separato. Per unire due righe, trascinane una da uno spazio vuoto e rilasciala sull’altra. Fai clic destro per altre opzioni.
+GroupEditor.leavePane	Rimuovi dal riquadro
+GroupEditor.mergeInto	Unisci a
+GroupEditor.ungroup	Separa il gruppo
+CommandLine.usage	Uso: WindowTabs [opzione]\n\nOpzioni:\n  -c, --command <id> [scelta]   Esegue un comando in base al suo ID. Se sono disponibili\n                                più opzioni, usa il nome indicato nella tavolozza dei comandi.\n  -w, --workspace <nome>        Ripristina un’area di lavoro salvata.\n  -g, --group <programma>...    Avvia i programmi e raggruppa le finestre che aprono.\n      --commands                Elenca i comandi e i relativi identificatori.\n      --workspaces              Elenca i nomi delle aree di lavoro salvate.\n  -h, --help                    Mostra questa guida.\n\nSenza opzioni, WindowTabs si avvia e sostituisce l’eventuale istanza già in esecuzione.\n\nEsempi:\n  WindowTabs --commands\n  WindowTabs --workspaces\n  WindowTabs --command next-tab\n  WindowTabs --command tab-color Blu\n  WindowTabs --command group-tab-position Sinistra\n  WindowTabs --command restore-workspace-named "Project A"\n  WindowTabs --workspace "Project A"\n  WindowTabs --group notepad.exe "C:\\Program Files\\App\\app.exe"\n\nI comandi per le finestre agiscono sulla finestra in primo piano. Usa un collegamento\no uno strumento per le scorciatoie da tastiera. Dal terminale, il comando agisce sul terminale stesso.
+CommandLine.seeHelp	Esegui WindowTabs --help per visualizzare le opzioni.
+CommandLine.notListening	WindowTabs è in esecuzione ma non ha risposto al comando. Riavvia WindowTabs e riprova.
+TabSearch.prompt	Digita un titolo o il nome di un’app per cambiare finestra
+TabSearch.noMatches	Nessuna finestra corrispondente.
+TabSearch.otherDesktop	Altro desktop
+TabSearch.actions	Azioni
+TabSearch.groups	Gruppi
+TabSearch.actionPrompt	Digita un comando o il nome di un’impostazione
+TabSearch.groupPrompt	Digita il nome di un gruppo, il titolo di una finestra o il nome di un’app per cambiare gruppo
+TabSearch.choicePrompt	Scegli un’opzione o digita per filtrare
+TabSearch.noActions	Nessun comando o impostazione corrispondente.
+TabSearch.noGroups	Nessun gruppo corrispondente.
+TabSearch.noOpenGroups	Nessun gruppo aperto.
+TabSearch.noChoices	Nessuna opzione corrispondente.
+TabSearch.colorRefused	Inserisci un colore nel formato #RRGGBB.
+TabSearch.setShortcut	Imposta scorciatoia da tastiera
+TabSearch.on	Attivato
+TabSearch.off	Disattivato
+WindowsShortcuts.common	Scorciatoie frequenti
+WindowsShortcuts.screenOcr	Estrai testo dallo schermo (OCR)
+WindowsShortcuts.find	Cerca per nome o tasto
+WindowsShortcuts.maximizeWindow	Ingrandisci la finestra
+WindowsShortcuts.restoreOrMinimize	Ripristina o riduci a icona la finestra
+WindowsShortcuts.moveMonitorRight	Sposta la finestra sul monitor a destra
+WindowsShortcuts.moveMonitorLeft	Sposta la finestra sul monitor a sinistra
+WindowsShortcuts.groups.0	Windows
+WindowsShortcuts.groups.1	Menu Start
+WindowsShortcuts.groups.2	Menu Start
+WindowsShortcuts.groups.3	Scorri le finestre nell’ordine di apertura
+WindowsShortcuts.groups.4	Chiudi la finestra o, sul desktop, apri la finestra di arresto del sistema
+WindowsShortcuts.groups.5	Apri il menu di sistema della finestra attiva
+WindowsShortcuts.groups.6	Scegli una finestra aperta
+WindowsShortcuts.groups.7	Indietro
+WindowsShortcuts.groups.8	Avanti
+WindowsShortcuts.groups.9	Sali di una schermata
+WindowsShortcuts.groups.10	Scendi di una schermata
+WindowsShortcuts.groups.11	Copia negli Appunti una schermata della finestra attiva
+WindowsShortcuts.groups.12	Apri lo strumento di cattura o copia l’intero schermo in base alle impostazioni
+WindowsShortcuts.groups.13	Sposta lo stato attivo sulla prima azione suggerita, se disponibile
+WindowsShortcuts.groups.14	Sposta lo stato attivo da Windows Sandbox al computer host
+WindowsShortcuts.groups.15	Chiudi il documento attivo
+WindowsShortcuts.groups.16	Aggiorna finestra
+WindowsShortcuts.groups.17	Aggiorna finestra
+WindowsShortcuts.groups.18	Aggiorna finestra
+WindowsShortcuts.groups.19	Annulla o interrompi
+WindowsShortcuts.groups.20	Sposta lo stato attivo tra gli elementi della finestra
+WindowsShortcuts.groups.21	Attiva la barra dei menu
+WindowsShortcuts.groups.22	Cambia layout di tastiera
+WindowsShortcuts.groups.23	Attiva o disattiva l’IME cinese
+WindowsShortcuts.groups.24	Impostazioni rapide (Windows 11) o Centro notifiche (Windows 10)
+WindowsShortcuts.groups.25	Sposta lo stato attivo sul suggerimento di Windows
+WindowsShortcuts.groups.26	Attiva o disattiva HDR
+WindowsShortcuts.groups.27	Copilot o Ricerca (Windows 11)
+WindowsShortcuts.groups.28	Mostra o nascondi data e ora
+WindowsShortcuts.groups.29	Affianca la finestra nella metà inferiore dello schermo
+WindowsShortcuts.groups.30	Affianca la finestra nella metà superiore dello schermo
+WindowsShortcuts.groups.31	Sposta lo stato attivo sulla tastiera durante la dettatura
+WindowsShortcuts.groups.32	Disattiva o riattiva il microfono nelle app supportate
+WindowsShortcuts.groups.33	Visualizza temporaneamente il desktop
+WindowsShortcuts.groups.34	Attiva o disattiva i filtri colore (la scelta rapida deve essere abilitata)
+WindowsShortcuts.groups.35	Attiva o disattiva l’Assistente vocale
+WindowsShortcuts.groups.36	Cerca computer in rete
+WindowsShortcuts.groups.37	Assistenza rapida
+WindowsShortcuts.groups.38	Reimposta il driver grafico se lo schermo diventa nero
+WindowsShortcuts.groups.39	Metodo di input precedente
+WindowsShortcuts.groups.40	Apri le impostazioni di uscita audio (Windows 11)
+WindowsShortcuts.groups.41	Chiudi la lente di ingrandimento
+WindowsShortcuts.groups.42	Hub di Feedback
+WindowsShortcuts.groups.43	Riconverti il testo con l’IME
+WindowsShortcuts.groups.44	Game Bar
+WindowsShortcuts.groups.45	Digitazione vocale
+WindowsShortcuts.groups.46	Riduci a icona o ripristina le altre finestre
+WindowsShortcuts.groups.47	Recall (su PC compatibili)
+WindowsShortcuts.groups.48	Apri Trasmetti per scegliere uno schermo wireless
+WindowsShortcuts.groups.49	Blocca il computer
+WindowsShortcuts.groups.50	Riduci a icona tutte le finestre
+WindowsShortcuts.groups.51	Riduci con la lente di ingrandimento
+WindowsShortcuts.groups.52	Notifiche e calendario
+WindowsShortcuts.groups.53	Blocca o sblocca la rotazione dello schermo
+WindowsShortcuts.groups.54	Scegli la modalità di proiezione
+WindowsShortcuts.groups.55	Sistema > Informazioni sul sistema
+WindowsShortcuts.groups.56	Pannello emoji
+WindowsShortcuts.groups.57	Pannello emoji
+WindowsShortcuts.groups.58	Ingrandisci con la lente di ingrandimento
+WindowsShortcuts.groups.59	Salva una cattura dell’intero schermo in Immagini/Screenshot
+WindowsShortcuts.groups.60	Ricerca di Windows
+WindowsShortcuts.groups.61	Ripristina l’altezza della finestra
+WindowsShortcuts.groups.62	Schermo intero nelle app UWP
+WindowsShortcuts.groups.63	Ripristina le finestre ridotte a icona
+WindowsShortcuts.groups.64	Registra un’area dello schermo
+WindowsShortcuts.groups.65	Estrai il testo con lo Strumento di cattura
+WindowsShortcuts.groups.66	Layout di tastiera precedente
+WindowsShortcuts.groups.67	Estendi la finestra in verticale
+WindowsShortcuts.groups.68	Scorri le notifiche
+WindowsShortcuts.groups.69	Layout di tastiera successivo
+WindowsShortcuts.groups.70	Impostazioni di accessibilità
+WindowsShortcuts.groups.71	Widget
+WindowsShortcuts.groups.72	Menu di accesso rapido
+WindowsShortcuts.groups.73	Alterna l’input tra il desktop e Windows Mixed Reality (versioni precedenti)
+WindowsShortcuts.groups.74	Layout di ancoraggio (Windows 11)
+WindowsShortcuts.groups.75	Modifica del testo
+WindowsShortcuts.groups.76	Elimina il carattere precedente
+WindowsShortcuts.groups.77	Elimina il carattere successivo
+WindowsShortcuts.groups.78	Seleziona tutto
+WindowsShortcuts.groups.79	Grassetto
+WindowsShortcuts.groups.80	Corsivo
+WindowsShortcuts.groups.81	Sottolineato
+WindowsShortcuts.groups.82	Elimina la parola precedente
+WindowsShortcuts.groups.83	Elimina la parola successiva
+WindowsShortcuts.groups.84	Parola precedente
+WindowsShortcuts.groups.85	Parola successiva
+WindowsShortcuts.groups.86	Paragrafo successivo
+WindowsShortcuts.groups.87	Paragrafo precedente
+WindowsShortcuts.groups.88	Inizio del documento
+WindowsShortcuts.groups.89	Fine del documento
+WindowsShortcuts.groups.90	Trova testo
+WindowsShortcuts.groups.91	Sostituisci testo
+WindowsShortcuts.groups.92	Incolla come testo semplice
+WindowsShortcuts.groups.93	Copia selezione
+WindowsShortcuts.groups.94	Incolla il contenuto degli Appunti
+WindowsShortcuts.groups.95	Taglia
+WindowsShortcuts.groups.96	Ripristina
+WindowsShortcuts.groups.97	Riga successiva
+WindowsShortcuts.groups.98	Riga precedente
+WindowsShortcuts.groups.99	Carattere precedente
+WindowsShortcuts.groups.100	Carattere successivo
+WindowsShortcuts.groups.101	Inizio riga
+WindowsShortcuts.groups.102	Fine riga
+WindowsShortcuts.groups.103	Pagina giù
+WindowsShortcuts.groups.104	Pagina su
+WindowsShortcuts.groups.105	Aumenta il rientro fino alla tabulazione successiva
+WindowsShortcuts.groups.106	Estendi la selezione di un paragrafo verso il basso
+WindowsShortcuts.groups.107	Estendi la selezione di un paragrafo verso l’alto
+WindowsShortcuts.groups.108	Seleziona fino alla fine del documento
+WindowsShortcuts.groups.109	Seleziona fino all’inizio del documento
+WindowsShortcuts.groups.110	Seleziona la parola precedente
+WindowsShortcuts.groups.111	Seleziona la parola successiva
+WindowsShortcuts.groups.112	Estendi la selezione di una riga verso il basso
+WindowsShortcuts.groups.113	Estendi la selezione di una riga verso l’alto
+WindowsShortcuts.groups.114	Seleziona fino alla fine della riga
+WindowsShortcuts.groups.115	Seleziona fino all’inizio della riga
+WindowsShortcuts.groups.116	Seleziona il carattere precedente
+WindowsShortcuts.groups.117	Seleziona il carattere successivo
+WindowsShortcuts.groups.118	Estendi la selezione di una pagina verso il basso
+WindowsShortcuts.groups.119	Estendi la selezione di una pagina verso l’alto
+WindowsShortcuts.groups.120	Esplora file
+WindowsShortcuts.groups.121	Vai alla barra degli indirizzi
+WindowsShortcuts.groups.122	Vai alla barra degli indirizzi
+WindowsShortcuts.groups.123	Proprietà dell’elemento
+WindowsShortcuts.groups.124	Torna alla cartella precedente nella cronologia
+WindowsShortcuts.groups.125	Torna alla cartella precedente nella cronologia
+WindowsShortcuts.groups.126	Vai alla cartella successiva nella cronologia
+WindowsShortcuts.groups.127	Vai alla cartella superiore
+WindowsShortcuts.groups.128	Mostra o nascondi il riquadro di anteprima
+WindowsShortcuts.groups.129	Mostra o nascondi il riquadro dei dettagli
+WindowsShortcuts.groups.130	Sposta l’elemento nel Cestino
+WindowsShortcuts.groups.131	Sposta l’elemento nel Cestino
+WindowsShortcuts.groups.132	Elimina l’elemento selezionato senza spostarlo nel Cestino
+WindowsShortcuts.groups.133	Vai alla casella di ricerca dei file
+WindowsShortcuts.groups.134	Vai alla casella di ricerca dei file
+WindowsShortcuts.groups.135	Cerca file
+WindowsShortcuts.groups.136	Nuova finestra di Esplora file
+WindowsShortcuts.groups.137	Adatta le colonne al contenuto (tastierino numerico)
+WindowsShortcuts.groups.138	Espandi le cartelle nel riquadro di spostamento
+WindowsShortcuts.groups.139	Nuova cartella
+WindowsShortcuts.groups.140	Scheda precedente
+WindowsShortcuts.groups.141	Nuova scheda
+WindowsShortcuts.groups.142	Chiudi la scheda corrente o la finestra se è l’ultima scheda
+WindowsShortcuts.groups.143	Scheda successiva
+WindowsShortcuts.groups.144	Vai alla fine dell’elenco dei file
+WindowsShortcuts.groups.145	Vai all’inizio dell’elenco dei file
+WindowsShortcuts.groups.146	Rinomina elemento
+WindowsShortcuts.groups.147	Attiva la barra degli indirizzi per modificare il percorso
+WindowsShortcuts.groups.148	Aggiorna cartella
+WindowsShortcuts.groups.149	Passa da un riquadro all’altro in Esplora file
+WindowsShortcuts.groups.150	Attiva o disattiva lo schermo intero
+WindowsShortcuts.groups.151	Comprimi la cartella o seleziona quella superiore
+WindowsShortcuts.groups.152	Espandi la cartella o seleziona una sottocartella
+WindowsShortcuts.groups.153	Estendi la selezione dei file
+WindowsShortcuts.groups.154	Sposta lo stato attivo senza modificare la selezione
+WindowsShortcuts.groups.155	Menu di scelta rapida dell’elemento
+WindowsShortcuts.groups.156	Espandi tutte le sottocartelle (tastierino numerico)
+WindowsShortcuts.groups.157	Espandi cartella (tastierino numerico)
+WindowsShortcuts.groups.158	Comprimi cartella (tastierino numerico)
+WindowsShortcuts.groups.159	Desktop virtuali
+WindowsShortcuts.groups.160	Nuovo desktop virtuale
+WindowsShortcuts.groups.161	Desktop virtuale successivo
+WindowsShortcuts.groups.162	Desktop virtuale precedente
+WindowsShortcuts.groups.163	Chiudi il desktop virtuale corrente
+WindowsShortcuts.groups.164	Barra delle applicazioni
+WindowsShortcuts.groups.165	Sposta lo stato attivo sulla prima icona dell’area di notifica
+WindowsShortcuts.groups.166	Sposta lo stato attivo sull’app successiva nella barra delle applicazioni
+WindowsShortcuts.groups.167	Durante la navigazione nella barra delle applicazioni, passa all’app precedente
+WindowsShortcuts.groups.168	Apri le impostazioni della barra delle applicazioni quando un suo elemento è attivo
+WindowsShortcuts.groups.169	Sposta l’icona attiva sulla barra delle applicazioni
+WindowsShortcuts.groups.170	Prompt dei comandi
+WindowsShortcuts.groups.171	Copia il testo selezionato o invia un segnale di interruzione se non c’è una selezione
+WindowsShortcuts.groups.172	Copia la selezione della console
+WindowsShortcuts.groups.173	Incolla nella console
+WindowsShortcuts.groups.174	Incolla nella console
+WindowsShortcuts.groups.175	Attiva la modalità di selezione
+WindowsShortcuts.groups.176	Seleziona un blocco di testo in modalità di selezione
+WindowsShortcuts.groups.177	Sposta il cursore della console
+WindowsShortcuts.groups.178	Pagina precedente della console
+WindowsShortcuts.groups.179	Pagina successiva della console
+WindowsShortcuts.groups.180	Vai all’inizio del buffer in modalità di selezione
+WindowsShortcuts.groups.181	Vai alla fine del buffer in modalità di selezione
+WindowsShortcuts.groups.182	Cancella fino a inizio riga o, se la riga è vuota, scorri fino all’inizio del buffer
+WindowsShortcuts.groups.183	Cancella fino a fine riga o, se la riga è vuota, torna al prompt
+WindowsShortcuts.groups.184	Scorri la cronologia verso l’alto
+WindowsShortcuts.groups.185	Scorri la cronologia verso il basso
+WindowsShortcuts.groups.186	Inserisci un trattino medio – (Lente di ingrandimento disattivata)
+WindowsShortcuts.groups.187	Inserisci un trattino lungo —
+WindowsShortcuts.groups.188	Navigazione nei menu
+WindowsShortcuts.groups.189	Chiudi sottomenu
+WindowsShortcuts.groups.190	Apri sottomenu
+WindowsShortcuts.groups.191	Finestre di dialogo
+WindowsShortcuts.groups.192	Espandi l’elenco attivo
+WindowsShortcuts.groups.193	Scheda successiva della finestra di dialogo
+WindowsShortcuts.groups.194	Scheda precedente della finestra di dialogo
+WindowsShortcuts.groups.195	Controllo successivo
+WindowsShortcuts.groups.196	Controllo precedente
+WindowsShortcuts.groups.197	Attiva o disattiva la casella di controllo con lo stato attivo
+WindowsShortcuts.groups.198	Passa alla cartella superiore nella finestra di selezione dei file
+WindowsShortcuts.groups.199	Seleziona un altro pulsante di opzione nel gruppo
+WindowsShortcuts.groups.200	Impostazioni
+WindowsShortcuts.groups.201	Spostati tra le impostazioni
+WindowsShortcuts.groups.202	Pagina delle impostazioni precedente
+WindowsShortcuts.groups.203	Attiva l’elemento selezionato nelle impostazioni
+WindowsShortcuts.groups.204	Attiva l’elemento selezionato nelle impostazioni
+WindowsShortcuts.groups.205	Controllo precedente nelle impostazioni
+WindowsShortcuts.groups.206	Controllo successivo nelle impostazioni
+WindowsShortcuts.groups.207	Funzionalità precedenti di Windows 10
+WindowsShortcuts.groups.208	Apri Cortana (versioni precedenti di Windows 10)
+WindowsShortcuts.groups.209	Barra degli accessi
+WindowsShortcuts.groups.210	Notifiche di My People (Shoulder Taps)
+WindowsShortcuts.groups.211	Mostra i comandi di un’app a schermo intero
+WindowsShortcuts.groups.212	Sposta un riquadro del menu Start
+WindowsShortcuts.groups.213	Raggruppa i riquadri del menu Start in una cartella
+WindowsCommands.quickAdd	Aggiunta rapida di comandi di Windows
+WindowsCommands.find	Cerca per nome o comando
+WindowsCommands.groups.0	Applicazioni e file
+WindowsCommands.groups.1	Calcolatrice
+WindowsCommands.groups.2	Blocco note
+WindowsCommands.groups.3	Strumento di cattura
+WindowsCommands.groups.4	Paint
+WindowsCommands.groups.5	Mappa caratteri
+WindowsCommands.groups.6	Esplora file
+WindowsCommands.groups.7	Download
+WindowsCommands.groups.8	Cestino
+WindowsCommands.groups.9	Strumenti di sistema
+WindowsCommands.groups.10	Gestione attività
+WindowsCommands.groups.11	Connessione Desktop remoto
+WindowsCommands.groups.12	Pannello di controllo
+WindowsCommands.groups.13	Visualizzatore eventi
+WindowsCommands.groups.14	Mixer volume
+WindowsCommands.groups.15	Monitoraggio risorse
+WindowsCommands.groups.16	Informazioni di sistema
+WindowsCommands.groups.17	Lente di ingrandimento
+WindowsCommands.groups.18	Tastiera su schermo
+WindowsCommands.groups.19	Impostazioni di Windows
+WindowsCommands.groups.20	Impostazioni schermo
+WindowsCommands.groups.21	Impostazioni audio
+WindowsCommands.groups.22	Impostazioni Bluetooth
+WindowsCommands.groups.23	Impostazioni di rete e Internet
+WindowsCommands.groups.24	App di avvio
+WindowsCommands.groups.25	App installate
+WindowsCommands.groups.26	Windows Update
+WindowsCommands.groups.27	Alimentazione e sessione
+WindowsCommands.groups.28	Riavvia ora
+WindowsCommands.groups.29	Riavvia tra 60 secondi
+WindowsCommands.groups.30	Arresta ora
+WindowsCommands.groups.31	Arresta tra 60 secondi
+WindowsCommands.groups.32	Disconnetti
+WindowsCommands.groups.33	Iberna
+WindowsCommands.groups.34	Annulla arresto o riavvio pianificato
+MouseGestures.quickAddShortcut	Aggiunta rapida di scorciatoie da tastiera di Windows
+MouseGestures.clipboardHistory	Cronologia degli Appunti
+MouseGestures.windowsSettings	Impostazioni di Windows
+MouseGestures.runDialog	Finestra Esegui
+MouseGestures.snapLeft	Affianca la finestra a sinistra
+MouseGestures.snapRight	Affianca la finestra a destra
+MouseGestures.paste	Incolla
+MouseGestures.undo	Annulla
+MouseGestures.showDesktop	Mostra o nascondi il desktop
+MouseGestures.taskManager	Gestione attività
+MouseGestures.taskView	Visualizzazione attività
+MouseGestures.edgeOrCorner	Bordo o angolo
+MouseGestures.middleClick	Clic centrale
+MouseGestures.cornerDwell	Angolo attivo
+MouseGestures.pickScreenPosition	Scegli una posizione sul contorno dello schermo.
+MouseGestures.keyPress	Pressione di un tasto
+MouseGestures.triggerKey	Tasto o scorciatoia di attivazione
+MouseGestures.needTriggerKey	Registra prima un tasto di attivazione.
+MouseGestures.directions	Gesti direzionali
+MouseGestures.freehand	Gesto a mano libera
+MouseGestures.samplesLabel	Esempi di gesti
+MouseGestures.testGesture	Prova gesto
+MouseGestures.testHint	Disegna di nuovo per provare
+MouseGestures.drawSample	Tieni premuto il pulsante del mouse e disegna il gesto con un tratto continuo.
+MouseGestures.currentGesture	Gesto corrente
+MouseGestures.trialMatch	Corrisponde al gesto corrente
+MouseGestures.trialOther	Corrisponde a un altro gesto
+MouseGestures.candidateRanking	Gesti possibili in ordine di somiglianza
+MouseGestures.ambiguousMatch	Due gesti sono troppo simili
+MouseGestures.trialMiss	Nessuna corrispondenza chiara
+MouseGestures.saveAsSample	Salva come esempio
+MouseGestures.addSample	Aggiungi esempio
+MouseGestures.removeSample	Rimuovi questo disegno
+MouseGestures.similarShape	Gesto simile
+MouseGestures.recordedSamples	Esempio salvato
+MouseGestures.validSample	Disegna un tratto più lungo per registrare un esempio.
+MouseGestures.scopes	Si applica a
+MouseGestures.everywhere	Ovunque
+MouseGestures.allApps	Tutte le app
+MouseGestures.addApp	Aggiungi app
+MouseGestures.addAction	Aggiungi azione
+MouseGestures.drawInstead	Disegna un gesto con il mouse
+MouseGestures.hideDrawing	Nascondi l’area di disegno
+MouseGestures.editAction	Modifica azione
+MouseGestures.gesture	Gesto
+MouseGestures.action	Azione
+MouseGestures.does	Esegue
+MouseGestures.commandKind	Comando
+MouseGestures.shortcutSequence	Scorciatoie (fino a 3 in sequenza)
+MouseGestures.keysKind	Scorciatoia da tastiera
+MouseGestures.runKind	Programma
+MouseGestures.resetEverywhere	Ripristina i gesti predefiniti per tutte le app
+MouseGestures.resetApp	Ripristina i gesti predefiniti di questa app
+MouseGestures.legend	Tieni premuto il pulsante destro del mouse sul cerchio e rilascialo sulla freccia
+MouseGestures.targetWindow	Il gesto agisce sulla finestra in cui premi il tasto destro, anche se ne esci.
+MouseGestures.holdToDrag	Per trascinare col tasto destro, attendi un attimo o tieni premuto Maiusc, Ctrl o Alt.
+MouseGestures.passedToApp	Clic destro inviato all’app
+MouseGestures.browserPreset	preimpostazione del browser
+MouseGestures.explorerPreset	preimpostazione di Esplora file
+MouseGestures.startEmpty	Inizia senza preimpostazione
+MouseGestures.noGesturesAdded	Non è stato ancora aggiunto alcun gesto.
+MouseGestures.appGesturesOff	Tutti i gesti sono disattivati per questa app, compresi quelli globali.
+MouseGestures.noOwnGestures	Questa app non ha gesti propri. I gesti globali restano attivi.
+MouseGestures.everywhereOff	I gesti globali sono disattivati. Quelli delle singole app continuano a funzionare. Attiva «Ovunque» per tornare a usare i gesti globali.
+MouseGestures.useEverywhere	Usa i gesti per tutte le app
+MouseGestures.back	Indietro
+MouseGestures.forward	Avanti
+MouseGestures.closeWebTab	Chiudi scheda del browser
+MouseGestures.upOneFolder	Vai alla cartella superiore
+MouseGestures.pickOne	Scegli un gesto
+MouseGestures.orDraw	Scegli un gesto qui sopra o disegnane uno qui con il mouse
+MouseGestures.thisApp	Questa app
+MouseGestures.findCommand	Cerca comandi
+MouseGestures.keepGoing	Continua a tracciare…
+MouseGestures.tooShort	Troppo corto, riprova
+MouseGestures.tooMany	Più di due segmenti
+MouseGestures.notRecognized	Gesto non riconosciuto. Traccia al massimo due segmenti, in alto, in basso, a sinistra o a destra.
+MouseGestures.usedEverywhere	Azione globale
+MouseGestures.used	Assegnato
+MouseGestures.replaceAction	Sostituisci azione
+MouseGestures.runCommand	Esegui un comando di WindowTabs
+MouseGestures.sendKeys	Invia una scorciatoia da tastiera
+MouseGestures.runProgram	Esegui un programma o uno script
+MouseGestures.chooseCommand	Scegli un comando…
+MouseGestures.programTarget	Programma, script o collegamento
+MouseGestures.programArgs	Argomenti (facoltativi)
+MouseGestures.runHidden	Nascondi la finestra all’avvio
+MouseGestures.runHiddenHelp	Attiva questa opzione per nascondere la console degli script eseguiti in background. Lasciala disattivata se devi vedere o usare la finestra dell’app.
+MouseGestures.chooseApp	Scegli un’app
+MouseGestures.browseFile	Sfoglia…
+MouseGestures.noInstalledApps	Nessuna app trovata. Usa «Sfoglia…» per scegliere un file.
+MouseGestures.chooseProgram	Scegli un programma
+MouseGestures.executableFiles	Programmi (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|Tutti i file (*.*)|*.*
+MouseGestures.name	Nome (opzionale)
+MouseGestures.add	Aggiungi
+MouseGestures.needGesture	Scegli un gesto qui sopra.
+MouseGestures.needCommand	Scegli il comando da eseguire.
+MouseGestures.needKeys	Fai clic nella casella della scorciatoia e premi i tasti da inviare.
+MouseGestures.needTarget	Inserisci il percorso di un programma, uno script o un comando da eseguire.
+MouseGestures.edgeTop	Bordo superiore
+MouseGestures.edgeBottom	Bordo inferiore
+MouseGestures.edgeLeft	Bordo sinistro
+MouseGestures.edgeRight	Bordo destro
+MouseGestures.scrollUp	Scorri verso l’alto
+MouseGestures.scrollDown	Scorri verso il basso
+MouseGestures.cornerTopLeft	Angolo in alto a sinistra
+MouseGestures.cornerTopRight	Angolo in alto a destra
+MouseGestures.cornerBottomLeft	Angolo in basso a sinistra
+MouseGestures.cornerBottomRight	Angolo in basso a destra
+MouseGestures.chooseAction	Scegli un’azione
+MouseGestures.noAction	Nessuna
+MouseGestures.deleteBinding	Elimina associazione
+MouseGestures.removeAction	Rimuovi azione
+MouseGestures.customCommandsHeading	Programmi e comandi personalizzati
+MouseGestures.customCommandsNote	Avvia app, script o strumenti di sistema con una scorciatoia da tastiera, la tavolozza dei comandi o un gesto.
+MouseGestures.addCustomCommand	Aggiungi programma o comando
+MouseGestures.editCustomCommand	Modifica programma o comando
+MouseGestures.customCommandsEmpty	Non hai ancora aggiunto programmi o comandi personalizzati.
+AppRules.differentPermissions	Autorizzazioni diverse
+AppRules.permissionGuide	Puoi raggruppare le app contrassegnate con “Autorizzazioni diverse”. Per combinare le icone della barra delle applicazioni, esegui WindowTabs e le app del gruppo con le stesse autorizzazioni. Usa autorizzazioni standard quando possibile.
+AppRules.permissionHint	Autorizzazioni diverse. Puoi raggruppare le schede, ma il passaggio tra finestre potrebbe essere limitato. Per combinare le icone della barra delle applicazioni, esegui WindowTabs e le app del gruppo con le stesse autorizzazioni.
+AppRules.addApplication	Aggiungi app
+AppRules.deleteRule	Elimina
+AppRules.applicationRuleExists	Questa app ha già una regola di raggruppamento.
+AppRules.groupingRules	Gruppi con più app
+AppRules.applications	App
+AppRules.addGroup	Aggiungi gruppo
+AppRules.noGroups	Usa «Aggiungi gruppo» per riunire le finestre di più app.
+AppRules.selectRule	Seleziona un gruppo o una regola da modificare. Le modifiche vengono salvate automaticamente.
+AppRules.newRule	Nuova regola
+AppRules.groupRulesHelp	Riunisci le finestre di più app. Fai clic su un’app del gruppo per filtrare le finestre per titolo della finestra o della scheda, classe della finestra o riga di comando, oppure per rimuovere l’app dal gruppo. Se una regola attiva riguarda tutte le sue finestre, le impostazioni dell’app nell’elenco in alto sono di sola lettura.
+AppRules.handMadeHelp	Crea un gruppo con «Nuovo gruppo» o trascinando le schede una sull’altra. Al riavvio, WindowTabs ripristina i gruppi delle finestre ancora aperte prima di applicare le regole e il raggruppamento automatico. «Separa il gruppo» rimuove il gruppo e separa le finestre aperte.
+AppRules.application	App
+AppRules.chooseApplication	Aggiungi app
+AppRules.ungroup	Separa il gruppo
+AppRules.removeFromGroup	Rimuovi dal gruppo
+AppRules.multiPickHint	Tieni premuto Ctrl e fai clic per selezionare più app
+AppRules.browseApplication	Sfoglia…
+AppRules.findApplication	Trova un’app
+AppRules.applicationFiles	Applicazioni (*.exe)|*.exe
+AppRules.allWindows	Tutte le finestre
+AppRules.targetGroup	Gruppo di destinazione
+AppRules.chooseGroup	Gruppo esistente
+AppRules.enabled	Attivato
+AppRules.addRule	Aggiungi regola
+AppRules.invalidRule	Regola di raggruppamento non valida
+AppRules.requiredFields	Seleziona un’app e un gruppo di destinazione.
+AppRules.requiredTitle	Inserisci il testo da cercare.
+AppRules.windowTitle	Titolo della finestra
+AppRules.windowClass	Classe della finestra
+AppRules.commandLine	Riga di comando
+AppRules.tabTitle	Titolo della scheda
+AppRules.tabTitleHint	Il titolo mostrato sulla scheda, incluso un nome impostato manualmente.
+AppRules.windowTitleHint	Il testo nella barra del titolo può cambiare in base al contenuto della finestra.
+AppRules.windowClassHint	Il nome della classe della finestra di solito resta invariato al riavvio dell’app. Usalo se il titolo cambia spesso.
+AppRules.commandLineHint	Il confronto considera solo gli argomenti di avvio ed esclude il percorso del programma. Puoi così distinguere le app avviate dallo stesso programma, ad esempio pythonw o java.
+AppRules.menuHeading	Finestre da includere
+AppRules.noArguments	Nessun argomento di avvio trovato per le finestre aperte di questa app.
+AppRules.openWindowsNow	Fai clic su un valore per aggiungerlo. Basta che una riga corrisponda.
+AppRules.noOpenWindows	L’app non ha finestre aperte al momento.
+AppRules.chipTip	Includi tutte le finestre o filtra per titolo della finestra o della scheda, classe della finestra o riga di comando. Puoi anche rimuovere l’app dal gruppo.
+AppRules.description	Scegli quali app avranno le schede. Il raggruppamento automatico riunisce le finestre di un’app in un unico gruppo. Espandi un’app per vederne le finestre.
+AppRules.tabs	Schede
+AppRules.autoGroup	Raggruppamento automatico
+AppRules.windowsApps	App di Windows
+AppRules.temporaryGroup	Le schede sono disattivate per questa app. Al riavvio di WindowTabs, questa finestra non tornerà nel gruppo.
+AppRules.unidentifiedWindow	WindowTabs non riesce a identificare questa finestra e quindi non potrà reinserirla nel gruppo al riavvio.
+AppRules.notKept	Un’altra finestra ha già avuto lo stesso titolo. Questa finestra non tornerà nel gruppo al riavvio di WindowTabs.
+AppRules.handMadeGroups	Finestre raggruppate manualmente
+AppRules.scanning	Scansione in corso…
+Workspaces.workspace	Area di lavoro
+Workspaces.group	Gruppo
+Workspaces.expectedNumber	È richiesto un numero intero valido.
+Workspaces.expectedText	È previsto un testo.
+Workspaces.invalidDimensions	Le dimensioni salvate della finestra non sono valide.
+Workspaces.attachmentFailed	Non è stato possibile verificare il gruppo della finestra dopo il ripristino.
+Workspaces.independentWindows	Finestre non raggruppate
+Workspaces.launchMissing	Avvia automaticamente le app mancanti
+Workspaces.launchMissingDescription	Se durante il ripristino di un’area di lavoro o di un gruppo manca una finestra, WindowTabs avvia l’app corrispondente e riprova.
+Workspaces.includeIndependent	Includi finestre non raggruppate
+Workspaces.independentDescription	Salva la posizione delle finestre che non appartengono a un gruppo di schede.
+Workspaces.groupsNow	Gruppi attuali
+Workspaces.groupsNowDescription	Riorganizza le schede e i riquadri di questo desktop.
+Workspaces.savedWorkspaces	Aree di lavoro salvate
+Workspaces.savedDescription	Salva i gruppi e la posizione delle finestre.
+Workspaces.help	Come si usa\n1  Raggruppa e posiziona le finestre, poi fai clic su «Salva area di lavoro».\n2  Scegli un’area di lavoro o uno dei suoi gruppi e fai clic su «Ripristina selezione».\n3  Per rinominare un elemento o cambiare il criterio di confronto dei titoli, fai doppio clic sull’elemento oppure passaci sopra con il puntatore e fai clic sul pulsante di modifica.\nWindowTabs cerca prima tra le finestre aperte. Se un titolo è cambiato, può ancora riconoscere la finestra dall’app.\nPer impostazione predefinita, WindowTabs prova ad avviare le app delle finestre mancanti. Se disattivi questa opzione, puoi avviare le app disponibili dai risultati.
+Workspaces.saveCurrent	Salva area di lavoro
+Workspaces.restoreSelected	Ripristina selezione
+Workspaces.matchMethod	Tipo di corrispondenza
+Workspaces.exactMatch	Corrispondenza esatta
+Workspaces.startsWith	Inizia con
+Workspaces.endsWith	Termina con
+Workspaces.contains	Contiene
+Workspaces.regularExpression	Espressione regolare
+Workspaces.restoreTitle	Ripristino area di lavoro
+Workspaces.restoredState	Ripristinato
+Workspaces.notFoundState	Non trovato
+Workspaces.failedState	Non riuscito
+Workspaces.notFoundHint	Le finestre potrebbero essere chiuse o le app corrispondenti potrebbero non essere in esecuzione.
+Workspaces.noneSaved	Non hai ancora salvato aree di lavoro
+Workspaces.invalidSetting	Impostazione dell’area di lavoro non valida
+Workspaces.dataWarnings	Dati dell’area di lavoro
+Workspaces.titleInvalid	Il testo da confrontare manca o supera i 4.096 caratteri.
+Workspaces.unknownMatchMethod	Metodo di corrispondenza del titolo sconosciuto.
+Workspaces.expectedObject	È previsto un oggetto.
+Workspaces.expectedList	: è previsto un elenco.
+Workspaces.missingPlacement	Posizione della finestra mancante.
+Workspaces.invalidTabLayout	La disposizione delle schede salvata non è valida. Il gruppo userà la disposizione predefinita attuale.
+Workspaces.invalidSplit	La vista divisa salvata non è valida. Il gruppo verrà ripristinato senza dividere la vista.
+Workspaces.noValidWindows	Nessuna finestra valida in questo gruppo.
+Workspaces.unsupportedVersion	Questo formato di area di lavoro non è supportato. Le aree di lavoro salvate rimarranno invariate.
+Diagnostics.rawReport	Visualizza JSON grezzo
+Diagnostics.taskbarSummary	Raggruppamento sulla barra delle applicazioni
+Diagnostics.noGroups	Nessun gruppo con più finestre
+Diagnostics.combined	Combinato
+Diagnostics.singleWindow	Finestra singola
+Diagnostics.displays	Schermi e ridimensionamento
+Diagnostics.primary	Principale
+Diagnostics.unknown	Sconosciuto
+Diagnostics.environmentTitle	Ambiente di esecuzione
+Diagnostics.recentCrashes	Arresti anomali recenti
+Diagnostics.description	Il rapporto non contiene titoli di finestre né percorsi di file. Controllalo prima di condividerlo, soprattutto se includi i dettagli delle finestre.
+Diagnostics.copyReport	Copia il rapporto come JSON
+Diagnostics.includeWindowsHelp	Includi dettagli come il nome del programma, la classe della finestra e le impostazioni delle schede. I titoli delle finestre sono esclusi.
+Diagnostics.refreshReport	Aggiorna il rapporto
+Diagnostics.reportCopied	Rapporto copiato
+Diagnostics.reportRefreshed	Rapporto aggiornato
+Diagnostics.reportTitle	Rapporto di diagnostica
+Diagnostics.projectPage	Pagina del progetto
+Diagnostics.reportIssue	Segnala un problema
+Diagnostics.releases	Vedi le versioni
+Diagnostics.releasesHint	Vedi le versioni ↗
+Diagnostics.openCrashLog	Registro degli arresti anomali
+Diagnostics.resourcesTitle	Risorse
+Diagnostics.resourcesHelp	Controlla l’uso di CPU e memoria di WindowTabs.
+Diagnostics.chartsHelp	Attiva la registrazione per seguire l’andamento del consumo di risorse.
+Diagnostics.charts	Grafici
+Diagnostics.chartsCpuMemory	CPU e memoria
+Diagnostics.chartsSystemObjects	Oggetti di sistema
+Diagnostics.chartsWindowEvents	Eventi delle finestre
+Diagnostics.chartsGroupsTabs	Gruppi e schede
+Diagnostics.pointForMeaning	Passa il puntatore su un elemento per vederne la descrizione.
+Diagnostics.privateMemoryMeaning	Memoria riservata a WindowTabs, incluse le pagine trasferite su disco.
+Diagnostics.dotNetObjectsMeaning	Memoria occupata dagli oggetti .NET, escluse le anteprime delle schede.
+Diagnostics.heapFreeMeaning	Spazio riservato ai nuovi oggetti nell’heap .NET.
+Diagnostics.tabPicturesMeaning	Ultima immagine di ogni finestra coperta, usata per l’anteprima della scheda.
+Diagnostics.compiledCodeMeaning	Codice che .NET compila per questo processore durante l’esecuzione di WindowTabs.
+Diagnostics.libraryDataMeaning	Dati modificabili delle librerie Windows e .NET caricate da WindowTabs.
+Diagnostics.threadStacksMeaning	Memoria usata da ogni thread per le chiamate alle funzioni e le variabili locali.
+Diagnostics.otherMemoryMeaning	Memoria privata non conteggiata sopra, inclusa quella delle librerie native.
+Diagnostics.cpuMeaning	Percentuale media della capacità totale della CPU usata da WindowTabs tra due rilevazioni.
+Diagnostics.physicalMemoryMeaning	RAM in uso da WindowTabs, esclusa la memoria condivisa quando è possibile distinguerla.
+Diagnostics.threadsMeaning	Ogni gruppo ha un thread dedicato. WindowTabs usa altri thread per le restanti attività.
+Diagnostics.handlesMeaning	Handle aperti per oggetti di sistema come file, processi ed eventi.
+Diagnostics.gdiObjectsMeaning	Risorse grafiche come bitmap, tipi di carattere e pennelli.
+Diagnostics.userObjectsMeaning	Oggetti dell’interfaccia come finestre, menu e icone.
+Diagnostics.eventHooksMeaning	Numero totale di hook per gli eventi delle finestre, inclusi gli hook globali.
+Diagnostics.desktopHooksMeaning	Hook che rilevano eventi come il cambio di finestra in tutte le app del desktop.
+Diagnostics.groupsMeaning	Gruppi con barra delle schede, inclusi quelli con una sola finestra.
+Diagnostics.tabsMeaning	Numero totale di finestre in tutti i gruppi.
+Diagnostics.dotNetObjects	Oggetti .NET
+Diagnostics.heapFree	Spazio libero nell’heap
+Diagnostics.compiledCode	Codice compilato
+Diagnostics.libraryData	Dati delle librerie
+Diagnostics.threadStacks	Stack dei thread
+Diagnostics.otherMemory	Altro
+Diagnostics.collecting	Misurazione…
+Diagnostics.cpu	CPU
+Diagnostics.privateMemory	Memoria privata
+Diagnostics.physicalMemory	Memoria fisica
+Diagnostics.managedHeap	Heap .NET
+Diagnostics.tabPictures	Anteprime delle schede
+Diagnostics.threads	Thread
+Diagnostics.handles	Handle
+Diagnostics.gdiObjects	Oggetti GDI
+Diagnostics.userObjects	Oggetti USER
+Diagnostics.eventHooks	Hook di eventi
+Diagnostics.desktopHooks	Hook globali
+Diagnostics.groups	Gruppi
+Diagnostics.tabs	Schede

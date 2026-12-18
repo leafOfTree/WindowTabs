@@ -1,0 +1,1368 @@
+GroupTemplates.unreadable	WindowTabs ne peut pas lire ce format de modèle de groupe. Vos modèles enregistrés resteront intacts.
+GroupTemplates.locationUnavailable	Impossible de lire cet emplacement dans l’Explorateur de fichiers. Ouvrez le dossier et enregistrez à nouveau le groupe.
+GroupTemplates.saveAsTemplate	Enregistrer comme modèle
+GroupTemplates.launchNewGroup	Ouvrir un nouveau groupe
+GroupTemplates.captureFailed	Impossible d’enregistrer le groupe. Vérifiez que l’application ou le dossier de chaque onglet est accessible.
+GroupTemplates.saving	Enregistrement d’un groupe en cours. Réessayez une fois l’opération terminée.
+GroupTemplates.saveFromGroup	Enregistrer le groupe comme modèle…
+GroupTemplates.description	Enregistrez un groupe comme modèle pour le rouvrir plus tard.
+GroupTemplates.choose	Choisir un groupe à enregistrer
+GroupTemplates.items	Éléments à lancer
+GroupTemplates.addItem	Ajouter un élément
+GroupTemplates.removeItem	Retirer
+GroupTemplates.title	Modèles de groupe
+GroupTemplates.save	Enregistrer le groupe actif comme modèle
+GroupTemplates.openGroup	Ouvrir un nouveau groupe à partir d’un modèle
+GroupTemplates.manage	Gérer les modèles de groupe
+GroupTemplates.edit	Modifier
+GroupTemplates.delete	Supprimer le modèle
+GroupTemplates.target	Application, dossier ou fichier
+GroupTemplates.arguments	Arguments
+GroupTemplates.addFolder	Ajouter un dossier…
+GroupTemplates.chooseDirectory	Choisir un dossier…
+GroupTemplates.directory	Dossier de travail
+GroupTemplates.help	Enregistre les applications et dossiers du groupe dans l’ordre des onglets. Les modifications non enregistrées et les sessions des applications ne sont pas incluses.
+GroupTemplates.invalid	Choisissez un nom unique et conservez au moins un élément. Vérifiez que tous les chemins existent. Le dossier de travail peut rester vide.
+GroupTemplates.groupClosed	Le groupe de destination a été fermé.
+GroupTemplates.alreadyOpen	Une fenêtre était déjà ouverte. Aucune nouvelle fenêtre n’a été trouvée.
+GroupTemplates.leftGroup	La fenêtre a été fermée ou retirée du nouveau groupe.
+GroupTemplates.groupUnconfirmed	Impossible de vérifier si la fenêtre fait toujours partie du nouveau groupe.
+GroupTemplates.attachFailed	La fenêtre s’est ouverte, mais n’a pas rejoint le groupe à temps.
+GroupTemplates.unknownApp	Application inconnue
+GroupTemplates.hostOnly	Impossible de déterminer comment lancer cette application.
+GroupTemplates.missingTarget	Fichier ou dossier introuvable.
+GroupTemplates.editNotSaved	Les modifications n’ont pas été enregistrées. Vérifiez ou retirez les éléments indisponibles.
+GroupTemplates.noneSaved	Aucun élément à lancer. Rien n’a été enregistré.
+GroupTemplates.packageDirectory	Cette application n’a pas d’alias d’exécution. Laissez le champ du dossier de travail vide pour la lancer.
+Common.ok	OK
+Common.cancel	Annuler
+Common.save	Enregistrer
+Common.edit	Modifier
+Common.refresh	Actualiser
+Common.name	Nom
+Common.title	Titre
+Common.left	Gauche
+Common.top	En haut
+Common.bottom	En bas
+Common.center	Centre
+Common.right	Droite
+Common.never	Jamais
+Common.whenMaximized	Quand la fenêtre est agrandie
+Common.always	Toujours
+Common.operationFailed	Échec de l’opération
+Messages.alreadyRunning	WindowTabs est déjà en cours d’exécution.
+Messages.couldNotContinue	WindowTabs n’a pas pu continuer
+Messages.settingsSaveFailed	Échec de l’enregistrement des paramètres
+Messages.settingsError	Erreur de paramètres
+Updates.prereleases	Inclure les préversions
+Updates.prereleaseHint	Testez les nouveautés en avant-première avec les préversions. Elles peuvent être moins stables.
+Updates.skip	Ignorer cette version
+Updates.reminders	Me rappeler cette version
+Updates.skipped	Rappels désactivés pour cette version
+Updates.saveOnly	Télécharger uniquement
+Updates.save	Télécharger le fichier
+Updates.downloaded	Téléchargement terminé
+Updates.saved	Télécharger à nouveau
+Updates.title	Mises à jour de WindowTabs
+Updates.available	Mise à jour disponible
+Updates.check	Vérifier maintenant
+Updates.checking	Vérification…
+Updates.latest	Vous disposez de la dernière version
+Updates.failed	Impossible de rechercher les mises à jour
+Updates.download	Ouvrir la page de téléchargement
+Updates.install	Télécharger et mettre à jour
+Updates.installed	WindowTabs a été mis à jour vers {0}
+Updates.restartHint	WindowTabs redémarrera pour terminer la mise à jour
+Updates.connecting	Connexion…
+Updates.downloading	Téléchargement
+Updates.verifying	Vérification…
+Updates.installFailed	La mise à jour a échoué. Vous pouvez télécharger cette version sur GitHub.
+Updates.openRelease	Ouvrir la page de la version
+Updates.automatic	Rechercher automatiquement les mises à jour
+Updates.description	Rechercher chaque jour les mises à jour de WindowTabs sur GitHub
+Tray.exit	Quitter WindowTabs
+Tray.errorTitle	WindowTabs a rencontré un problème
+Tray.errorText	WindowTabs continue de fonctionner. Cliquez pour consulter le journal des plantages.
+MagicCards.fileExplorer	Explorateur de fichiers
+MagicCards.window	Fenêtre
+SwitchScope.group	Dans le groupe
+TabMenu.globalBorder	Bordure de groupe par défaut
+TabMenu.useGlobalBorder	Utiliser les paramètres globaux
+TabMenu.borderPreview	Fenêtre active
+TabMenu.borderThickness	Épaisseur
+TabMenu.borderCornerRadius	Rayon des angles
+TabMenu.borderBehavior	Comportement
+TabMenu.borderTabs	Inclure la barre d’onglets
+TabMenu.borderActiveOnly	Masquer les bordures inactives au lieu de les atténuer
+TabMenu.borderOpacityUnit	Opacité (%)
+TabMenu.borderInvalid	Saisir #RRGGBB
+TabMenu.borderHex	Couleur HEX personnalisée
+TabMenu.borderMatch	Suivre les angles de la fenêtre
+TabMenu.borderCornerHint	Adapte automatiquement les coins de la bordure à ceux de la fenêtre. Les fenêtres agrandies ont toujours des angles droits.
+TabMenu.borderAutoRadius	Angles automatiques
+TabMenu.borderOpacity	Opacité de la bordure du groupe
+TabMenu.showGroupBorder	Afficher la bordure de ce groupe
+TabMenu.groupBorder	Bordure du groupe
+TabMenu.borderWidth	Épaisseur de la bordure du groupe
+TabMenu.borderColor	Couleur de la bordure du groupe
+TabMenu.borderAuto	Utiliser la couleur du groupe
+TabMenu.borderOff	Désactivé
+TabMenu.borderEdit	Bordure du groupe…
+TabMenu.borderPalette	Couleur
+TabMenu.borderRadius	Rayon des angles de la bordure du groupe
+TabMenu.borderReset	Réinitialiser
+TabMenu.borderSquare	Angles droits
+TabMenu.borderSample	Aperçu
+TabMenu.borderPinned	Désépinglez le groupe pour voir cette bordure
+TabMenu.borderSingle	Ajoutez une deuxième fenêtre pour voir cette bordure
+TabMenu.taskbarIcon	Icône de la barre des tâches
+TabMenu.iconDocument	Document
+TabMenu.iconDrive	Lecteur de disque
+TabMenu.iconPrinter	Imprimante
+TabMenu.iconRecycle	Corbeille
+TabMenu.setTabIcon	Définir l’icône de l’onglet
+TabMenu.setTaskbarIcon	Définir l’icône de la barre des tâches
+TabMenu.chooseEmoji	Choisir un émoji ou du texte…
+TabMenu.searchEmoji	Rechercher des émojis
+TabMenu.emojiLoading	Chargement des émojis…
+TabMenu.emojiUnavailable	Impossible de charger les émojis. Essayez l’onglet « Fréquents ».
+TabMenu.emojiEmpty	Aucun émoji correspondant
+TabMenu.emojiCategories.0	Fréquents
+TabMenu.emojiCategories.1	Visages et émotions
+TabMenu.emojiCategories.2	Personnes et gestes
+TabMenu.emojiCategories.3	Animaux et nature
+TabMenu.emojiCategories.4	Aliments et boissons
+TabMenu.emojiCategories.5	Voyages et lieux
+TabMenu.emojiCategories.6	Activités et objets
+TabMenu.emojiCategories.7	Symboles et drapeaux
+TabMenu.emojiResults	Résultats de recherche
+TabMenu.emojiTones.0	Couleur de peau par défaut
+TabMenu.emojiTones.1	Peau claire
+TabMenu.emojiTones.2	Peau moyennement claire
+TabMenu.emojiTones.3	Peau intermédiaire
+TabMenu.emojiTones.4	Peau moyennement foncée
+TabMenu.emojiTones.5	Peau foncée
+TabMenu.systemEmojiHint	Appuyez sur Win + . pour choisir un émoji Windows.
+TabMenu.customIconInput	Collez un émoji ou saisissez du texte
+TabMenu.noIconChoices	Aucune icône disponible
+TabMenu.iconStar	Étoile
+TabMenu.iconHeart	Cœur
+TabMenu.iconHome	Maison
+TabMenu.iconFolder	Dossier
+TabMenu.iconNote	Notes
+TabMenu.iconBook	Lecture
+TabMenu.iconWork	Travail
+TabMenu.iconTools	Outils
+TabMenu.iconMusic	Musique
+TabMenu.iconGame	Jeux
+TabMenu.iconGlobe	Web
+TabMenu.iconCoffee	Pause
+TabMenu.currentIcon	Icône actuelle
+TabMenu.tabIcon	Icône de l’onglet
+TabMenu.systemTabIcons	Icônes Windows
+TabMenu.appTabIcons	Applications ouvertes
+TabMenu.recentTabIcons	Icônes personnalisées récentes
+TabMenu.iconApplication	Application
+TabMenu.iconInformation	Information
+TabMenu.iconWarning	Avertissement
+TabMenu.iconError	Erreur
+TabMenu.iconQuestion	Question
+TabMenu.iconShield	Bouclier
+TabMenu.closeSelected	Fermer les onglets sélectionnés
+TabMenu.windowBehavior	Comportement des fenêtres
+TabMenu.groupTopmost	Garder le groupe au premier plan
+TabMenu.keepWindowSizes	Conserver la taille et la position de chaque fenêtre
+TabMenu.transparentMode	Garder les fenêtres inactives hors de l’écran
+TabMenu.transparentModeNote	Utile pour les fenêtres transparentes.
+TabMenu.dragToPlace	Faites glisser un onglet le long du bord de la fenêtre avec le bouton droit enfoncé
+TabMenu.dragToChangePosition	Faites glisser un onglet vers un autre bord de la fenêtre avec le bouton droit enfoncé
+TabMenu.draggedPlace	Position personnalisée
+TabMenu.split	Vue fractionnée
+TabMenu.splitPickRight	Ajouter une fenêtre à droite…
+TabMenu.splitPickBelow	Ajouter une fenêtre en dessous…
+TabMenu.splitPickLeft	Ajouter une fenêtre à gauche…
+TabMenu.splitPickAbove	Ajouter une fenêtre au-dessus…
+TabMenu.splitEmpty	Déposez un onglet ou une fenêtre ici
+TabMenu.splitChoose	Choisir une fenêtre…
+TabMenu.splitOr	ou
+TabMenu.click	Clic
+TabMenu.pickAdd	Ajouter
+TabMenu.pickToggle	Sélectionner ou désélectionner
+TabMenu.pickMultiple	Sélection multiple
+TabMenu.pickRange	Sélectionner une plage
+TabMenu.closeWindows	Fermer des fenêtres…
+TabMenu.addSelectedCount	Ajouter les fenêtres sélectionnées ({0})
+TabMenu.createGroupCount	Nouveau groupe ({0})
+TabMenu.addToWindowGroup	Ajouter au groupe contenant : {0}
+TabMenu.closeSelectedCount	Fermer les fenêtres sélectionnées ({0})
+TabMenu.selectionHidden	Fenêtres sélectionnées hors des résultats actuels : {0}
+TabMenu.pinnedProtected	Épinglé et protégé
+TabMenu.confirmSelection	Confirmer
+TabMenu.addExisting	Ajouter une fenêtre existante
+TabMenu.splitSearch	Recherchez une fenêtre pour ce volet par titre ou nom d’application
+TabMenu.splitShow	Afficher la vue fractionnée
+TabMenu.splitNoWindows	Aucune autre fenêtre
+TabMenu.splitMerge	Quitter la vue fractionnée
+TabMenu.splitMakeStacked	Disposer les volets l’un au-dessus de l’autre
+TabMenu.splitMakeSideBySide	Disposer les volets côte à côte
+TabMenu.splitSwap	Permuter les volets
+TabMenu.splitEqual	Égaliser la taille des volets
+TabMenu.splitRatio	Séparateur de volets
+TabMenu.splitFailed	Ces fenêtres ne tiennent pas dans l’espace disponible. La vue fractionnée a été fermée.
+TabMenu.top	En haut
+TabMenu.bottom	En bas
+TabMenu.showIconsOnly	Afficher uniquement les icônes
+TabMenu.newTab	Nouvel onglet
+TabMenu.renameTab	Renommer
+TabMenu.restoreTabName	Rétablir le nom
+TabMenu.pinTab	Épingler
+TabMenu.unpinTab	Désépingler
+TabMenu.sortTabs	Trier par application et par titre
+TabMenu.combineTaskbarIcons	Regrouper les icônes dans la barre des tâches
+TabMenu.combineBlockedPermissions	Icônes non regroupées. Vérifiez que WindowTabs et toutes les applications du groupe s’exécutent avec les mêmes droits.
+TabMenu.combineBlockedDesktop	Non regroupées : Windows n’a pas indiqué sur quel bureau virtuel se trouvent ces fenêtres
+TabMenu.combineBlockedPlacement	Non regroupées : Windows n’a pas autorisé le déplacement du bouton de la barre des tâches vers ce bureau virtuel
+TabMenu.chooseTabIconFile	Choisir dans un fichier…
+TabMenu.changeTabIcon	Changer l’icône de l’onglet…
+TabMenu.restoreTabIcon	Rétablir l’icône de l’onglet
+TabMenu.invalidTabIcon	Impossible de lire ce fichier en tant qu’icône ou image.
+TabMenu.changeTaskbarIcon	Changer l’icône de la barre des tâches…
+TabMenu.restoreTaskbarIcon	Rétablir l’icône de la barre des tâches
+TabMenu.taskbarIconFiles	Fichiers d’icônes (*.ico, *.png, *.jpg, *.jpeg, *.bmp, *.gif, *.exe, *.dll)|*.ico;*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.exe;*.dll|Tous les fichiers (*.*)|*.*
+TabMenu.numberShortcut	Changer d’onglet par numéro
+TabMenu.tabShortcuts	Utiliser les raccourcis clavier des onglets
+TabMenu.enableTabs	Utiliser les onglets
+TabMenu.autoGroupWindows	Grouper automatiquement les fenêtres
+TabMenu.close	Fermer
+TabMenu.closeOthers	Fermer les autres onglets
+TabMenu.closeToRight	Fermer les onglets à droite
+TabMenu.closeBelow	Fermer les onglets en dessous
+TabMenu.closeAll	Fermer tous les onglets
+TabMenu.settings	Paramètres…
+DropMenu.copy	Copier
+DropMenu.move	Déplacer
+DropMenu.moveTo	Déplacer vers %1
+DropMenu.copyTo	Copier vers %1
+TitleBarDrop.holdShift	Maintenir la touche Maj enfoncée
+TitleBarDrop.holdCtrl	Maintenir la touche Ctrl enfoncée
+TitleBarDrop.off	Désactivé
+SettingsWindow.title	Paramètres de WindowTabs
+SettingsWindow.search	Rechercher
+SettingsWindow.searchSettings	Rechercher un paramètre
+SettingsWindow.searchSuggestions	Suggestions de recherche
+SettingsWindow.sidebar	Barre latérale
+SettingsWindow.searchResults	Résultats de recherche
+SettingsWindow.noMatches	Aucun paramètre correspondant.
+SettingsWindow.followWindows	Utiliser la langue de Windows
+SettingsWindow.howToUse	Mode d’emploi
+SettingsWindow.pageScroll	Barre de défilement de la page
+Pages.general	Général
+Pages.appearance	Apparence
+Pages.shortcuts	Raccourcis clavier
+Pages.appRules	Règles des applications
+Pages.workspaces	Espaces de travail
+Pages.diagnostics	Assistance
+Pages.mouseGestures	Gestes
+Settings.colorWords	onglet couleur
+Settings.tabTextWords	onglet texte titre police couleur bouton fermer
+Settings.sizeWords	taille
+Settings.hotkeyWords	raccourci touche de raccourci hotkey
+Settings.theme.caption	Thème
+Settings.theme.description	Avec « Système », le thème reprend le mode clair ou sombre choisi pour les applications dans Windows.
+Settings.theme.keywords	mode sombre thème sombre
+Settings.language.caption	Langue
+Settings.language.description	Avec « Utiliser la langue de Windows », l’interface reprend la langue d’affichage de Windows si elle est disponible, sinon l’anglais.
+Settings.language.keywords	langue paramètres régionaux locale
+Settings.launchAtSignIn.caption	Démarrer avec Windows
+Settings.launchAtSignIn.description	S’exécute dans la zone de notification après la connexion.
+Settings.launchAtSignIn.keywords	démarrage automatique lancement
+Settings.restoreSession.caption	Restaurer la session précédente à la connexion
+Settings.restoreSession.description	Rétablit les groupes, les positions et les vues fractionnées des fenêtres.
+Settings.restoreSession.keywords	session redémarrage
+Settings.enableTabsByDefault.caption	Utiliser les onglets dans les nouvelles applications
+Settings.enableTabsByDefault.description	S’applique uniquement aux applications détectées pour la première fois après ce changement. Les applications existantes conservent leur réglage d’onglets.
+Settings.dimInactiveGroups.caption	Atténuer les onglets des groupes inactifs
+Settings.dimInactiveGroups.description	Permet de repérer plus facilement le groupe actif.
+Settings.dimInactiveGroups.keywords	atténuer estomper assombrir fade
+Settings.mouseGestures.caption	Utiliser les gestes
+Settings.mouseGestures.description	Pour exécuter une action, dessinez un geste en maintenant le bouton droit de la souris enfoncé ou appuyez sur une touche configurée.
+Settings.mouseGestures.keywords	gestes souris tracé glisser clic droit
+Settings.gestureHint.caption	Afficher une indication pendant le tracé du geste
+Settings.gestureHint.description	Affiche près du pointeur l’action associée au geste en cours.
+Settings.gestureHint.keywords	infobulle indication geste souris retour tooltip
+Settings.gestureTrail.caption	Afficher le tracé du geste
+Settings.gestureTrail.description	Affiche le trajet du pointeur tant que le bouton droit de la souris reste enfoncé.
+Settings.gestureTrail.keywords	geste souris ligne trace trajectoire
+Settings.screenEdge.caption	Bord de l’écran
+Settings.screenEdge.description	Faites défiler la molette ou cliquez avec le bouton central sur un bord extérieur de l’écran pour lancer une action.
+Settings.screenEdge.keywords	geste souris bord molette clic milieu volume
+Settings.hotCorners.caption	Coins de l’écran
+Settings.hotCorners.description	Laissez le pointeur dans un coin extérieur de l’écran pour déclencher une action.
+Settings.hotCorners.keywords	geste souris coin actif déclenchement
+Settings.freehandSimilarity.caption	Similarité minimale des gestes à main levée (%)
+Settings.freehandSimilarity.description	Le geste le plus proche doit atteindre ce pourcentage de similarité pour déclencher l’action.
+Settings.freehandSimilarity.keywords	geste souris forme correspondance seuil sensibilité
+Settings.hotCornerDelay.caption	Délai d’activation des coins (ms)
+Settings.hotCornerDelay.description	Durée pendant laquelle le pointeur doit rester dans un coin pour déclencher l’action.
+Settings.hotCornerDelay.keywords	coin actif délai attente temporisation ms
+Settings.pauseInFullScreen.caption	Suspendre lorsqu’une application est en plein écran
+Settings.pauseInFullScreen.description	L’application en plein écran gère les raccourcis et les gestes. WindowTabs affiche les notifications quand vous fermez l’application ou quittez le plein écran.
+Settings.pauseInFullScreen.keywords	plein écran ne pas déranger fullscreen
+Settings.keepStrip	Bande fine
+Settings.hideFully	Masquer complètement
+Settings.followAutoHide	Par défaut
+Settings.autoHideStyle.caption	Mode de masquage
+Settings.autoHideStyle.description	Survolez la bande pour afficher les onglets. Si elle est masquée, survolez la barre de titre du groupe.
+Settings.autoHideStyle.keywords	masquage automatique onglets survol pointeur
+Settings.hideSingleTab.caption	Mode de masquage avec une seule fenêtre
+Settings.hideSingleTab.description	Par défaut, les réglages de masquage automatique s’appliquent.
+Settings.hideSingleTab.keywords	onglet unique masquage automatique
+Settings.autoHide.caption	Masquer automatiquement les onglets
+Settings.autoHide.description	Choisissez quand masquer la barre d’onglets.
+Settings.autoHide.keywords	réduire masquer replier collapse
+Settings.titleBarDrop.caption	Faire glisser les barres de titre pour grouper les fenêtres
+Settings.titleBarDrop.description	Faites glisser une fenêtre par sa barre de titre. Relâchez le bouton de la souris lorsque son onglet est proche de celui d’une autre fenêtre.
+Settings.titleBarDrop.keywords	glisser déposer fenêtre fusionner
+Settings.groupBorderStyle.description	Modifiez la bordure par défaut et choisissez d’inclure ou non la barre d’onglets.
+Settings.groupBorderStyle.keywords	contour cadre HEX arrondi opacité épaisseur couleur rayon barre onglets actif inactif comportement
+Settings.borderIncludesTabs.caption	Inclure les onglets dans la bordure du groupe
+Settings.borderIncludesTabs.description	Englober la barre d’onglets visible à l’extérieur de la fenêtre.
+Settings.borderIncludesTabs.keywords	englober cadre onglets
+Settings.activeGroupBorderOnly.caption	Afficher uniquement la bordure du groupe actif
+Settings.activeGroupBorderOnly.description	Masquer les bordures des groupes inactifs au lieu de les atténuer.
+Settings.activeGroupBorderOnly.keywords	focus inactif contour
+Settings.showGroupBorders.caption	Afficher les bordures de groupe
+Settings.showGroupBorders.description	Encadrer les groupes d’au moins deux fenêtres.
+Settings.showGroupBorders.keywords	contour cadre épaisseur arrondi
+Settings.iconsOnly.description	Les onglets affichent uniquement leur icône, sans titre.
+Settings.iconsOnly.keywords	compact titres
+Settings.showTabsOnSwitch.caption	Afficher brièvement les onglets après le changement
+Settings.showTabsOnSwitch.description	Affiche la barre d’onglets pendant environ une seconde pour vous permettre de repérer l’onglet actif.
+Settings.showTabsOnSwitch.keywords	aperçu bref peek
+Settings.tabPosition.caption	Position des onglets
+Settings.tabPosition.keywords	déplacer vertical horizontal barre latérale haut bas gauche droite
+Settings.tabColumnWidthHint	Pour les onglets latéraux. Faites glisser le bord de la colonne pour régler la largeur d’un groupe, jusqu’à ne laisser que les icônes.
+Settings.tabColumnWidth.caption	Largeur des onglets verticaux
+Settings.tabColumnWidth.keywords	vertical barre latérale largeur taille
+Settings.tabAlignment.caption	Alignement des onglets
+Settings.tabAlignment.description	Vous pouvez aussi maintenir le bouton droit enfoncé sur un onglet et faire glisser la barre d’onglets le long du bord de la fenêtre.
+Settings.tabAlignment.keywords	déplacer alignement position
+Settings.combineTaskbarIcons.caption	Regrouper les icônes de la barre des tâches par groupe
+Settings.combineTaskbarIcons.keywords	fusionner regrouper
+Settings.replaceAltTab.caption	Utiliser WindowTabs pour Alt+Tab
+Settings.replaceAltTab.description	Remplace le sélecteur de fenêtres de Windows.
+Settings.replaceAltTab.keywords	sélecteur de fenêtres changement de tâche
+Settings.switcherStyle.caption	Style du sélecteur de fenêtres
+Settings.switcherStyle.description	Horizontal (icônes), Vertical (liste) ou Cartes magiques.
+Settings.switcherStyle.keywords	disposition affichage layout
+Settings.switcherShortcuts.caption	Utiliser les raccourcis du sélecteur de fenêtres
+Settings.switcherShortcuts.description	Appuyez sur Q pour rechercher ou sur F pour afficher les touches de sélection des fenêtres. G affiche le groupe de la fenêtre de départ et T celui de la fenêtre sélectionnée. Appuyez de nouveau sur G ou T pour revenir.
+Settings.switcherShortcuts.keywords	Alt+Tab
+Settings.groupWindowsInSwitcher.caption	Grouper les fenêtres dans Alt+Tab
+Settings.groupWindowsInSwitcher.description	Chaque groupe apparaît sous la forme d’un seul élément avec la même icône que dans la barre des tâches.
+Settings.groupWindowsInSwitcher.keywords	sélecteur de fenêtres
+Settings.nextTab.caption	Passer à l’onglet suivant
+Settings.nextTab.description	Affiche la fenêtre de l’onglet suivant du groupe.
+Settings.previousTab.caption	Passer à l’onglet précédent
+Settings.previousTab.description	Affiche la fenêtre de l’onglet précédent du groupe.
+Settings.lastUsedTab.caption	Revenir au dernier onglet utilisé
+Settings.lastUsedTab.description	Revient à l’onglet actif précédent ; appuyez de nouveau pour revenir à celui-ci.
+Settings.lastUsedTab.keywords	raccourci récent retour basculer alterner
+Settings.searchTabs.caption	Changer de fenêtre
+Settings.searchTabs.description	Bascule vers une fenêtre par son titre ou le nom de son application.
+Settings.searchTabs.keywords	rechercher trouver
+Settings.switchGroups.caption	Changer de groupe
+Settings.switchGroups.description	Bascule vers un groupe de fenêtres par nom, titre ou application.
+Settings.switchGroups.keywords	rechercher groupe onglets
+Settings.listNext.caption	Descendre dans la liste
+Settings.listNext.description	Déplace la sélection vers le bas comme la touche ↓, uniquement dans la palette de commandes et la recherche de fenêtres.
+Settings.listNext.keywords	suivant bas sélectionner déplacer palette rechercher
+Settings.listPrevious.caption	Monter dans la liste
+Settings.listPrevious.description	Déplace la sélection vers le haut comme la touche ↑, uniquement dans la palette de commandes et la recherche de fenêtres.
+Settings.listPrevious.keywords	précédent haut sélectionner déplacer palette rechercher
+Settings.commandPalette.caption	Palette de commandes
+Settings.commandPalette.description	Recherchez des commandes et des paramètres par nom. Sélectionnez une commande pour l’exécuter ou un paramètre pour le modifier.
+Settings.commandPalette.keywords	actions rechercher partout
+Settings.newTab.caption	Nouvel onglet
+Settings.newTab.description	Ouvre une autre fenêtre de l’application de l’onglet actif.
+Settings.newTab.keywords	nouvelle fenêtre lancer
+Settings.closeTab.caption	Fermer l’onglet
+Settings.closeTab.description	Ferme la fenêtre de l’onglet actif.
+Settings.closeTab.keywords	fermer fenêtre
+Settings.workspaceWords	espace de travail disposition
+Settings.saveWorkspace.caption	Enregistrer l’espace de travail
+Settings.saveWorkspace.description	Enregistre les fenêtres actuelles, leurs groupes et leurs positions dans un nouvel espace de travail.
+Settings.restoreWorkspace.caption	Restaurer l’espace de travail
+Settings.restoreWorkspace.description	Restaure le dernier espace de travail enregistré ou restauré.
+Settings.splitWords	vue fractionnée volet
+Settings.editGroups.caption	Modifier les groupes…
+Settings.editGroups.description	Déplacez des onglets d’un groupe à l’autre ou fusionnez des groupes entiers. Enregistrez vos modifications pour les appliquer.
+Settings.editGroups.keywords	éditeur de groupes disposition réorganiser organiser
+Settings.splitPickRight.caption	Ajouter une fenêtre à droite…
+Settings.splitPickRight.description	Choisissez une fenêtre ouverte à placer à droite de la fenêtre active.
+Settings.splitPickBelow.caption	Ajouter une fenêtre en dessous…
+Settings.splitPickBelow.description	Choisissez une fenêtre ouverte à placer au-dessous de la fenêtre active.
+Settings.splitPickLeft.caption	Ajouter une fenêtre à gauche…
+Settings.splitPickLeft.description	Choisissez une fenêtre ouverte à placer à gauche de la fenêtre active.
+Settings.splitPickAbove.caption	Ajouter une fenêtre au-dessus…
+Settings.splitPickAbove.description	Choisissez une fenêtre ouverte à placer au-dessus de la fenêtre active.
+Settings.splitFocusLeft.caption	Passer au volet de gauche
+Settings.splitFocusLeft.description	Placez le focus dans le volet situé à gauche du volet actif.
+Settings.splitFocusRight.caption	Passer au volet de droite
+Settings.splitFocusRight.description	Placez le focus dans le volet situé à droite du volet actif.
+Settings.splitFocusUp.caption	Passer au volet du haut
+Settings.splitFocusUp.description	Placez le focus dans le volet situé au-dessus du volet actif.
+Settings.splitFocusDown.caption	Passer au volet du bas
+Settings.splitFocusDown.description	Placez le focus dans le volet situé au-dessous du volet actif.
+Settings.switchTabsByNumber.description	Maintenez une touche de modification enfoncée et appuyez sur un chiffre de 1 à 9.
+Settings.switchTabsByNumber.keywords	chiffre numéro
+Settings.numberShortcut.caption	Touche de modification pour 1–9
+Settings.numberShortcut.keywords	numéro
+Settings.enableNumberLeader.caption	Changer d’onglet avec une touche de préfixe
+Settings.enableNumberLeader.description	Appuyez sur la touche de préfixe, puis sur les touches indiquées sur l’onglet souhaité. Appuyez sur Échap pour annuler.
+Settings.leaderKeys.caption	Touches de sélection
+Settings.leaderKeys.description	Saisissez les touches dans l’ordre des onglets, sans doublons. Utilisez A–Z, 0–9 ou des signes de ponctuation comme la virgule ou le point-virgule.
+Settings.leaderKeys.keywords	touche préfixe leader lettres rangée repos
+Settings.leaderKeyPresets.0	123456789
+Settings.leaderKeyPresets.1	QWERTYUIOP
+Settings.leaderKeyPresets.2	ASDFGHJKL;
+Settings.invalidLeaderKeys	Saisissez au moins une touche. Utilisez A–Z, 0–9 ou des signes de ponctuation accessibles sans Maj. Ne répétez aucune touche.
+Settings.numberLeader.caption	Touche de préfixe
+Settings.tabColors	Couleur de l’onglet
+Settings.customTabColor	Couleur personnalisée…
+Settings.clearTabColor	Effacer la couleur
+Settings.rememberTabColor	Mémoriser la couleur de l’onglet pour cette application
+Settings.rememberGroupColor	Mémoriser la couleur de l’onglet pour ce groupe
+Settings.tabColorNames.0	Gris
+Settings.tabColorNames.1	Bleu
+Settings.tabColorNames.2	Rouge
+Settings.tabColorNames.3	Jaune moutarde
+Settings.tabColorNames.4	Vert
+Settings.tabColorNames.5	Rose
+Settings.tabColorNames.6	Pourpre
+Settings.tabColorNames.7	Bleu pétrole
+Settings.tabColorNames.8	Orange
+Settings.tabColorNames.9	Violet
+Settings.tabColorNames.10	Vert olive
+Settings.tabColorNames.11	Rose soutenu
+Settings.tabColorNames.12	Vert mousse
+Settings.tabColorNames.13	Bleu marine
+Settings.tabColorNames.14	Bleu sarcelle
+Settings.tabColorNames.15	Rouille
+Settings.tabColorNames.16	Noir
+Settings.tabColorNames.17	Blanc
+Settings.tabColorSample	Aa
+Settings.tabColorMode.caption	Attribution des couleurs aux onglets
+Settings.tabColorMode.description	Attribue automatiquement les couleurs par fenêtre ou par application.
+Settings.tabColorMode.keywords	colorer colorier arc-en-ciel couleur
+Settings.colorsOff	Désactivé
+Settings.byWindow	Par fenêtre
+Settings.byApp	Par application
+Settings.tabColorMenuHint	Choisissez une couleur dans le menu d’un onglet. Elle est prioritaire et reste visible même si l’attribution automatique des couleurs est désactivée.
+Settings.tabColorStyle.caption	Afficher les couleurs sous forme de
+Settings.tabColorStyle.keywords	bande remplissage
+Settings.tabColorPreset.caption	Préréglage des couleurs d’onglets
+Settings.tabColorPreset.keywords	onglet couleurs couleur thème palette jeu
+Settings.stripe	Bande
+Settings.fill	Remplissage
+Settings.numberShortcutMenuHint	Le menu de l’onglet permet d’activer ou de désactiver les raccourcis numériques pour chaque application.
+Settings.tabShortcutsHint	Les raccourcis des onglets ne fonctionnent que dans les fenêtres à onglets. Vous pouvez les désactiver pour chaque application dans le menu de l’onglet.
+Settings.numberShortcutOff	Désactivé
+Settings.numberShortcutCtrl	Ctrl
+Settings.numberShortcutAlt	Alt
+Settings.activateOnHover.caption	Changer d’onglet au survol
+Settings.activateOnHover.description	Placez le pointeur sur un onglet au lieu de cliquer.
+Settings.activateOnHover.keywords	survol souris pointeur
+Settings.tabHoverPreview.caption	Afficher un aperçu de la fenêtre au survol de l’onglet
+Settings.tabHoverPreview.description	Placez le pointeur sur un onglet en arrière-plan pour voir sa fenêtre et son titre complet.
+Settings.tabHoverPreview.keywords	miniature vignette capture image aperçu survol
+Settings.shiftScroll.caption	Changer d’onglet avec Maj et la molette
+Settings.shiftScroll.description	Fonctionne partout sur une fenêtre groupée. Sur la barre d’onglets, la touche Maj n’est pas nécessaire.
+Settings.shiftScroll.keywords	molette défilement
+Settings.ctrlScroll.caption	Déplacer les onglets avec Ctrl et la molette
+Settings.ctrlScroll.description	Maintenez Ctrl enfoncée et tournez la molette sur la barre d’onglets pour déplacer l’onglet actif.
+Settings.ctrlScroll.keywords	molette réorganiser ordre
+Settings.middleClickClose.caption	Fermer l’onglet avec le bouton du milieu
+Settings.middleClickClose.description	Cliquez sur un onglet avec la molette pour fermer sa fenêtre.
+Settings.middleClickClose.keywords	molette clic milieu
+Settings.tabTextColor.caption	Texte
+Settings.tabOpacity.caption	Opacité des onglets (%)
+Settings.tabOpacity.description	En dessous de 100 %, les onglets sont translucides et deviennent opaques au survol.
+Settings.tabOpacity.keywords	transparence transparent translucide alpha
+Settings.activeTabIndicator.caption	Indicateur de l’onglet actif
+Settings.activeTabIndicator.description	Choisissez comment mettre en évidence l’onglet actif.
+Settings.activeTabIndicator.keywords	onglet sélectionné surbrillance
+Settings.indicatorStyles.0	Barre longue
+Settings.indicatorStyles.1	Barre courte
+Settings.indicatorStyles.2	Barre latérale
+Settings.indicatorStyles.3	Contour
+Settings.indicatorStyles.4	Désactivé
+Settings.tabTextBold.caption	Texte des onglets en gras
+Settings.tabTextBold.description	Détermine quels titres d’onglets s’affichent en gras.
+Settings.tabAddButton.caption	Afficher le bouton de nouvel onglet
+Settings.tabAddButton.keywords	plus ajouter fenêtre existante survol afficher masquer
+Settings.addButtonHover	Au survol
+Settings.tabCloseButton.caption	Afficher les boutons de fermeture
+Settings.tabCloseButton.description	Détermine quels onglets affichent le × permettant de fermer leur fenêtre.
+Settings.tabCloseButton.keywords	bouton fermer x masquer
+Settings.closeOnActiveAndHover	Sur l’onglet actif ou survolé
+Settings.closeOnActive	Onglet actif uniquement
+Settings.boldAllTabs	Tous les onglets
+Settings.tabNormalBgColor.caption	Onglet inactif
+Settings.tabActiveBgColor.caption	Onglet actif
+Settings.tabHighlightBgColor.caption	Onglet survolé
+Settings.tabFlashBgColor.caption	Onglet demandant votre attention
+Settings.tabFlashBgColor.description	L’onglet prend cette couleur lorsque sa fenêtre demande votre attention, par exemple quand son bouton clignote dans la barre des tâches.
+Settings.tabFlashBgColor.keywords	onglet clignoter attention alerte danger notification couleur
+Settings.tabStyle.caption	Style des onglets
+Settings.tabStyle.description	Choisissez la forme des onglets en haut ou en bas. Sur les côtés, les onglets utilisent toujours le style « Flottants ».
+Settings.tabStyle.keywords	forme dossier flottant capsule
+Settings.tabHeightHint	Les onglets à gauche ou à droite ont une hauteur minimale de 32 px.
+Settings.tabHeight.caption	Hauteur des onglets
+Settings.tabMaxWidth.caption	Largeur maximale des onglets
+Settings.tabOverlap.caption	Espacement des onglets
+Settings.tabOverlap.keywords	espace écart intervalle
+Settings.tabIndent.caption	Marge latérale
+Settings.tabIndent.description	Distance par rapport aux bords de la fenêtre.
+Settings.tabIndent.keywords	retrait marge espacement
+Settings.appRules.description	Choisissez les applications qui utilisent des onglets et celles dont les fenêtres sont regroupées automatiquement.
+Settings.appRules.keywords	processus programme application
+Settings.workspaces.description	Enregistrez et restaurez la disposition des fenêtres.
+Settings.workspaces.keywords	session
+Settings.diagnostics.description	Consultez le rapport de diagnostic et les options d’assistance.
+Settings.diagnostics.keywords	à propos version journal log
+Settings.recordResources.caption	Enregistrer l’utilisation des ressources
+Settings.recordResources.description	Relève l’utilisation des ressources toutes les 5 secondes en arrière-plan. Seules les données des dernières 24 heures sont conservées, uniquement en mémoire.
+Settings.recordResources.keywords	cpu mémoire historique utilisation moniteur fuite
+Settings.settingsLocation.caption	Emplacement
+Settings.settingsLocation.keywords	dossier chemin portable
+Settings.settingsBackup.caption	Sauvegarde et restauration
+Settings.settingsBackup.description	Exportez tous les paramètres dans un fichier. L’importation d’un fichier remplace les paramètres actuels et redémarre WindowTabs.
+Settings.settingsBackup.keywords	exporter importer
+Settings.settingsReset.caption	Rétablir les valeurs par défaut
+Settings.settingsReset.description	WindowTabs redémarre après la réinitialisation. Par défaut, les règles des applications, les espaces de travail et les modèles de groupe sont conservés.
+Settings.settingsReset.keywords	usine défaut réinitialiser
+Notices.lastSession	Dernière session
+Notices.restoring	Restauration…
+Notices.deleted	Supprimé
+Notices.groupNotOpen	Le groupe n’est pas ouvert
+Notices.unknownApp	Aucune information sur l’application n’a été enregistrée pour cette fenêtre
+Notices.storeApp	Cette application du Microsoft Store ne peut pas être lancée automatiquement. Ouvrez-la, puis relancez la restauration.
+Notices.noWindowLeft	L’application est ouverte, mais aucune de ses fenêtres ne correspond
+Notices.noWindowAfterStart	L’application a démarré, mais n’a affiché aucune fenêtre à temps
+Notices.appGone	Le fichier de l’application n’existe plus
+Notices.notRunning	L’application n’est pas en cours d’exécution
+General.sessionOff	Désactivé
+General.sessionWindows	Fenêtres ouvertes uniquement
+General.sessionApps	Lancer aussi les applications fermées
+General.settingsImportFiles	Fichier de paramètres (*.json;*.txt)|*.json;*.txt|Tous les fichiers (*.*)|*.*
+General.settingsFile	Fichier de paramètres
+General.openFolder	Ouvrir le dossier
+General.export	Exporter…
+General.import	Importer…
+General.settingsFileHelp	Si un fichier de paramètres se trouve à côté de WindowTabs.exe, WindowTabs l’utilise en mode portable. Sinon, il cherche dans %APPDATA%\\WindowTabs. Dans le dossier retenu, il lit WindowTabsSettings.json ou, à défaut, l’ancien fichier WindowTabsSettings.txt.
+General.exported	Paramètres exportés.
+General.reset	Réinitialiser…
+General.resetConfirm	Réinitialiser
+General.resetTitle	Réinitialiser les paramètres
+General.resetMessage	Rétablir les paramètres par défaut et redémarrer WindowTabs ? Une sauvegarde sera créée au préalable pour vous permettre de réimporter vos paramètres.\n\nEffacer « Règles des applications » supprime aussi les gestes et les commandes personnalisées. Effacer « Espaces de travail » supprime aussi les modèles de groupe et la dernière session enregistrée.
+General.resetAlsoClear	Effacer aussi :
+General.importTitle	Importer les paramètres
+General.notSettingsFile	Ce fichier ne contient pas de paramètres WindowTabs.
+General.tabMenuHint	Le menu de l’onglet permet de modifier ce réglage pour un seul groupe.
+General.startup	Démarrage
+General.tabBehavior	Comportement des onglets
+General.taskbar	Barre des tâches
+General.windowSwitcher	Sélecteur de fenêtres
+Appearance.system	Système
+Appearance.light	Clair
+Appearance.dark	Sombre
+Appearance.explorerPreview	Aperçu du thème de l’Explorateur de fichiers
+Appearance.tabColors	Couleurs des onglets
+Appearance.show	Afficher
+Appearance.colorPreset	Préréglage de couleurs
+Appearance.custom	Personnalisé
+Appearance.switcherMagic	Cartes magiques
+Appearance.switcherHorizontal	Horizontal
+Appearance.switcherVertical	Vertical
+Appearance.tabStyles.0	Accolés
+Appearance.tabStyles.1	Dossier
+Appearance.tabStyles.2	Flottants
+Appearance.textBefore	Avant
+Appearance.textAfter	Après
+Appearance.colorsByCoding	Les couleurs des onglets sont définies automatiquement si vous associez « Remplissage » à « Par fenêtre » ou « Par application ».
+Appearance.textAdjusted	La couleur du texte est ajustée sur certains onglets pour rester lisible.
+Appearance.resetColors	Réinitialiser les couleurs
+Appearance.swapActiveInactive	Permuter les couleurs des onglets actifs et inactifs
+Appearance.tabLayout	Disposition des onglets
+Appearance.resetTabLayout	Rétablir la disposition des onglets
+Appearance.presets.0	Par défaut
+Appearance.presets.1	Gris ardoise
+Appearance.presets.2	Sable
+Appearance.presets.3	Ambre
+Appearance.presets.4	Couleur d’accentuation de Windows
+Appearance.pickerHelp	Sélecteur de couleur : les touches fléchées règlent la saturation et la luminosité ; Shift + touches fléchées règlent la teinte
+Appearance.chooseColor	Choisir la couleur
+Appearance.decrease	Diminuer
+Appearance.increase	Augmenter
+Shortcuts.keyboard	Clavier
+Shortcuts.startHere	Commencez ici
+Shortcuts.startHereNote	Tapez quelques lettres pour rechercher une fenêtre ou un groupe, exécuter une commande ou modifier un paramètre.
+Shortcuts.mouse	Souris
+Shortcuts.keyboardNote	Cliquez sur un raccourci et appuyez sur la nouvelle combinaison de touches. Appuyez sur Échap pour annuler. Vous pouvez aussi sélectionner une commande dans la palette et appuyer sur Alt+Entrée pour lui attribuer un raccourci.
+Shortcuts.restoreDefaultsHelp	Rétablit les raccourcis par défaut de cette page, des commandes et des listes de la palette. Les raccourcis attribués aux fenêtres ou aux groupes sont effacés.
+Shortcuts.restoreDefaults	Rétablir les raccourcis clavier par défaut
+Shortcuts.inUse	Ce raccourci est déjà utilisé
+Shortcuts.inUseByAnotherApp	Une autre application utilise ce raccourci
+Shortcuts.alreadySet	Déjà attribué
+Shortcuts.usedByPalette	Utilisé par la palette de commandes (définir un raccourci)
+Shortcuts.includeCtrlOrAlt	F1–F24, Ctrl+touche ou Alt+touche
+Shortcuts.includeCtrlAltOrTab	Tab, Maj+Tab, F1–F24, Ctrl+touche ou Alt+touche
+Shortcuts.pressShortcut	Appuyez sur un raccourci clavier…
+Shortcuts.pressKeys	Appuyez sur les touches l’une après l’autre…
+Shortcuts.notSet	Non attribué
+Commands.borderWidth.description	Encadrer ce groupe à partir de deux fenêtres. Les groupes épinglés gardent leur propre contour.
+Commands.borderWidth.keywords	contour cadre épaisseur arrondi
+Commands.borderRadius.description	Arrondir les angles de cette bordure ou les laisser droits.
+Commands.borderRadius.keywords	courbe cadre forme arrondi
+Commands.useGlobalBorder.description	Appliquer les paramètres globaux de visibilité, d’apparence et de comportement de la bordure.
+Commands.useGlobalBorder.keywords	bordure réinitialiser hériter
+Commands.groupBorderVisible.description	Activer ou désactiver cette bordure indépendamment du réglage global.
+Commands.borderActiveOnly.caption	Afficher la bordure uniquement quand ce groupe est actif
+Commands.borderActiveOnly.description	Masquer la bordure de ce groupe quand une autre fenêtre est active.
+Commands.borderActiveOnly.keywords	focus inactif contour
+Commands.borderTabs.caption	Inclure les onglets dans la bordure de ce groupe
+Commands.borderTabs.description	Entourer la barre d’onglets visible de ce groupe.
+Commands.borderTabs.keywords	englober cadre onglets
+Commands.borderOpacity.description	Régler l’opacité de cette bordure. Les bordures inactives sont atténuées.
+Commands.borderOpacity.keywords	transparence contour
+Commands.borderColor.description	Choisir une couleur de bordure ou reprendre la couleur d’onglet enregistrée pour ce groupe.
+Commands.borderColor.keywords	cadre contour accent
+Commands.switchGroupWindows.caption	Changer de fenêtre dans ce groupe
+Commands.switchGroupWindows.description	Choisissez une fenêtre de ce groupe d’onglets.
+Commands.splitWords	vue fractionnée volet
+Commands.splitSwap.description	Intervertit le volet actif et ce qui se trouve de l’autre côté du séparateur.
+Commands.splitEqualize.description	Répartit l’espace à parts égales de chaque côté du séparateur actif.
+Commands.splitTurn.caption	Changer l’orientation de la séparation
+Commands.splitTurn.description	Alterne entre des volets côte à côte et des volets superposés.
+Commands.splitClosePane.caption	Fermer le volet actif
+Commands.splitClosePane.description	Le volet actif quitte la vue fractionnée. Le volet voisin prend sa place et la fenêtre reste ouverte dans un onglet.
+Commands.splitWithNext.caption	Afficher côte à côte avec l’onglet suivant
+Commands.splitWithNext.description	Affiche l’onglet actif et le suivant côte à côte.
+Commands.splitEnd.description	Revient aux onglets pour afficher une seule fenêtre à la fois.
+Commands.splitFocusOther.caption	Passer au volet suivant
+Commands.splitFocusOther.description	Passe d’un volet à l’autre et réaffiche les volets masqués.
+Commands.tabWords	onglet
+Commands.renameTab.caption	Renommer l’onglet
+Commands.renameTab.description	Modifie le nom de l’onglet actif. Laissez le champ vide pour réutiliser le titre de la fenêtre.
+Commands.resetTabName.caption	Rétablir le nom de l’onglet
+Commands.resetTabName.description	Supprime le nom personnalisé pour que l’onglet affiche à nouveau le titre de la fenêtre.
+Commands.pinWords	épingler désépingler conserver
+Commands.pinTab.caption	Épingler l’onglet
+Commands.pinTab.description	Épingle ou désépingle l’onglet actif. Les onglets épinglés restent en tête du groupe et affichent une épingle à la place du bouton de fermeture. Ils restent ouverts lorsque vous fermez plusieurs onglets à la fois.
+Commands.unpinTab.caption	Désépingler l’onglet
+Commands.tabColor.caption	Couleur de l’onglet…
+Commands.tabColor.description	Choisissez une couleur pour l’onglet actif ou retirez celle qui lui a été attribuée.
+Commands.tabColor.keywords	couleur
+Commands.colorWords	couleur couleurs
+Commands.swapTabColors.caption	Permuter les couleurs des onglets actifs et inactifs
+Commands.swapTabColors.description	Permute les couleurs de fond des onglets actifs et inactifs.
+Commands.resetTabColors.caption	Rétablir les couleurs des onglets
+Commands.resetTabColors.description	Rétablit les couleurs du préréglage sélectionné.
+Commands.customTabColor.caption	Couleur d’onglet personnalisée…
+Commands.customTabColor.description	Choisissez une couleur personnalisée pour l’onglet actif.
+Commands.rememberTabColor.caption	Mémoriser la couleur de l’onglet pour cette application
+Commands.rememberTabColor.description	Utilise la couleur de l’onglet actif comme couleur par défaut pour cette application. Relancez la commande pour supprimer la couleur enregistrée.
+Commands.rememberGroupColor.caption	Mémoriser la couleur de l’onglet pour ce groupe
+Commands.rememberGroupColor.description	Utilise la couleur de l’onglet actif comme couleur par défaut du groupe. Cela s’applique aux groupes de plusieurs applications et à ceux créés manuellement. Relancez la commande pour supprimer la couleur du groupe.
+Commands.clearTabColor.caption	Effacer la couleur de l’onglet
+Commands.clearTabColor.description	Supprime la couleur de l’onglet actif ainsi que les couleurs enregistrées pour son application et son groupe.
+Commands.moveTabLeft.caption	Déplacer l’onglet vers la gauche
+Commands.moveTabLeft.description	Déplace l’onglet d’une place vers la gauche, ou vers le haut si la barre est verticale.
+Commands.moveTabLeft.keywords	réorganiser haut
+Commands.moveTabRight.caption	Déplacer l’onglet vers la droite
+Commands.moveTabRight.description	Déplace l’onglet d’une place vers la droite, ou vers le bas si la barre est verticale.
+Commands.moveTabRight.keywords	réorganiser bas
+Commands.sortTabs.description	Trie les onglets du groupe par application, puis par titre de fenêtre.
+Commands.sortTabs.keywords	ordre
+Commands.closeOtherTabs.caption	Fermer les autres onglets
+Commands.closeOtherTabs.description	Ferme les autres fenêtres du groupe et conserve l’onglet actif et les onglets épinglés.
+Commands.closeTabsAfter.description	Ferme les fenêtres à droite de l’onglet actif, ou en dessous si la barre est verticale. Les onglets épinglés restent ouverts.
+Commands.closeTabsAfter.keywords	onglet droite dessous après
+Commands.closeAppTabs.caption	Fermer tous les onglets de cette application
+Commands.closeAppTabs.description	Ferme les fenêtres du groupe appartenant à la même application que l’onglet actif, sauf celles épinglées.
+Commands.iconNote	Disponible lorsque le groupe partage une seule icône dans la barre des tâches.
+Commands.tabIconNote	Personnalisez l’image de cet onglet. L’icône d’origine reste visible en bas à droite.
+Commands.restoreTabIcon.description	Supprime l’icône personnalisée de l’onglet et rétablit l’icône d’origine de la fenêtre.
+Commands.changeGroupIcon.keywords	image icône
+Commands.restoreGroupIcon.keywords	icône par défaut
+Commands.closeAllTabs.caption	Fermer tous les onglets
+Commands.closeAllTabs.description	Ferme toutes les fenêtres du groupe sauf celles dont l’onglet est épinglé.
+Commands.detachTab.caption	Déplacer l’onglet vers un nouveau groupe
+Commands.detachTab.description	Déplace l’onglet actif dans un groupe à part.
+Commands.detachTab.keywords	détacher séparer dissocier
+Commands.ungroupTabs.caption	Dissocier les fenêtres de ce groupe
+Commands.ungroupTabs.description	Dissocie les fenêtres du groupe. La fenêtre active reste en place.
+Commands.ungroupTabs.keywords	dégrouper séparer détacher scinder
+Commands.groupApp.caption	Grouper les fenêtres de cette application
+Commands.groupApp.description	Réunit dans ce groupe toutes les fenêtres de l’application active, qu’elles soient isolées ou dans d’autres groupes.
+Commands.groupApp.keywords	fusionner réunir combiner fenêtres
+Commands.newGroupDescription	Choisissez les fenêtres ouvertes à réunir dans un nouveau groupe.
+Commands.addExisting.description	Choisissez une ou plusieurs fenêtres ouvertes à ajouter au groupe actuel.
+Commands.addExisting.keywords	fusionner joindre fenêtre
+Commands.moveTabToGroup.caption	Déplacer l’onglet vers un groupe…
+Commands.moveTabToGroup.description	Choisissez le groupe de destination de l’onglet actif. Recherchez-le par son nom ou par le titre de l’un de ses onglets.
+Commands.moveTabToGroup.keywords	joindre fusionner
+Commands.groupNote	Cette modification ne s’applique qu’à ce groupe. Pour modifier la valeur par défaut des nouveaux groupes, ouvrez les paramètres.
+Commands.iconsOnly.description	Masque les titres des onglets de ce groupe. Relancez la commande pour les réafficher.
+Commands.iconsOnly.keywords	titres compact
+Commands.groupTopmost.caption	Garder la fenêtre ou le groupe au premier plan
+Commands.groupTopmost.description	Garde la fenêtre ou le groupe au premier plan. Relancez la commande pour annuler cet effet.
+Commands.groupTopmost.keywords	toujours au premier plan
+Commands.keepWindowSizes.description	Chaque fenêtre conserve sa taille et sa position lors du changement d’onglet.
+Commands.keepWindowSizes.keywords	fenêtres indépendantes
+Commands.groupTabPosition.keywords	déplacer haut bas gauche droite côté
+Commands.groupTabAlignment.keywords	déplacer alignement centrer
+Commands.groupAutoHide.keywords	réduire masquer
+Commands.combineGroupIcons.keywords	fusionner barre des tâches
+Commands.tabsForApp.caption	Utiliser les onglets dans cette application
+Commands.tabsForApp.description	Active ou désactive les onglets pour l’application de la fenêtre active.
+Commands.tabsForApp.keywords	activer désactiver application
+Commands.autoGroupApp.caption	Grouper automatiquement les fenêtres de cette application
+Commands.autoGroupApp.description	Regroupe automatiquement les fenêtres ouvertes par l’application active.
+Commands.autoGroupApp.keywords	application regroupement grouper
+Commands.numberShortcutForApp.caption	Changer d’onglet par numéro dans cette application
+Commands.numberShortcutForApp.description	Utilisez les raccourcis numériques pour sélectionner un onglet selon sa position dans cette application.
+Commands.numberShortcutForApp.keywords	chiffre numéro application
+Commands.tabShortcutsForApp.caption	Utiliser les raccourcis clavier des onglets dans cette application
+Commands.tabShortcutsForApp.description	Désactivez cette option pour laisser l’application gérer les raccourcis des onglets, y compris ceux qui utilisent les chiffres. Les raccourcis globaux de WindowTabs restent actifs.
+Commands.tabShortcutsForApp.keywords	exclure liste noire application touches
+Commands.mouseGesturesForApp.caption	Utiliser les gestes dans cette application
+Commands.mouseGesturesForApp.description	Si vous désactivez cette option, aucun geste ne fonctionnera dans cette application, pas même les gestes globaux. L’application gérera elle-même les clics et les glissements avec le bouton droit de la souris.
+Commands.mouseGesturesForApp.keywords	gestes souris exclure clic droit
+Commands.restoreWorkspaceNamed.caption	Restaurer l’espace de travail…
+Commands.restoreWorkspaceNamed.description	Choisissez un espace de travail enregistré pour restaurer ses fenêtres et leur disposition.
+Commands.restoreWorkspaceNamed.keywords	disposition agencement layout
+Commands.deleteWorkspace.caption	Supprimer un espace de travail…
+Commands.deleteWorkspace.description	L’espace de travail enregistré est supprimé dès que vous le sélectionnez. Les fenêtres ouvertes le restent.
+Commands.deleteWorkspace.keywords	supprimer retirer disposition layout
+Commands.openSettings.caption	Ouvrir les paramètres
+Commands.openSettings.description	Ouvre les paramètres de WindowTabs pour régler l’apparence, les raccourcis et les règles des applications.
+Commands.openSettings.keywords	préférences options
+Commands.settingsPage.keywords	ouvrir page
+Commands.exit.description	Quitte WindowTabs et réaffiche chaque fenêtre séparément.
+Commands.exit.keywords	quitter fermer
+Commands.refreshWindows.caption	Rechercher à nouveau les fenêtres
+Commands.refreshWindows.description	Recherche les fenêtres ouvertes que WindowTabs n’a pas détectées et regroupe celles qui remplissent les conditions.
+Commands.refreshWindows.keywords	rechercher actualiser recharger
+Commands.minimizeWindow.caption	Réduire la fenêtre
+Commands.minimizeWindow.description	Réduit la fenêtre active.
+Commands.minimizeWindow.keywords	fenêtre masquer réduire
+Commands.toggleMaximizeWindow.caption	Agrandir ou restaurer la fenêtre
+Commands.toggleMaximizeWindow.description	Agrandit la fenêtre active ou rétablit sa taille si elle est déjà agrandie.
+Commands.toggleMaximizeWindow.keywords	fenêtre agrandir restaurer zoom
+Commands.snapWindowLeft.caption	Ancrer la fenêtre dans la moitié gauche de l’écran
+Commands.snapWindowLeft.description	Place la fenêtre active dans la moitié gauche de son écran.
+Commands.snapWindowLeft.keywords	fenêtre ancrer gauche moitié mosaïque
+Commands.snapWindowRight.caption	Ancrer la fenêtre dans la moitié droite de l’écran
+Commands.snapWindowRight.description	Place la fenêtre active dans la moitié droite de son écran.
+Commands.snapWindowRight.keywords	fenêtre ancrer droite moitié mosaïque
+Commands.moveWindowNextMonitor.caption	Déplacer la fenêtre vers l’écran suivant
+Commands.moveWindowNextMonitor.description	Déplace la fenêtre active vers l’écran suivant.
+Commands.moveWindowNextMonitor.keywords	fenêtre moniteur écran déplacer suivant
+Commands.closeWindow.caption	Fermer la fenêtre
+Commands.closeWindow.description	Ferme la fenêtre active, avec ou sans onglets.
+Commands.closeWindow.keywords	fenêtre fermer quitter
+Commands.systemScreenshot.caption	Faire une capture d’écran
+Commands.systemScreenshot.description	Ouvre l’Outil Capture d’écran de Windows (ms-screenclip:).
+Commands.systemScreenshot.keywords	capture écran découpe OCR screenclip
+GroupEditor.noNewWindow	L’application n’a pas ouvert de nouvelle fenêtre. Elle ne prend peut-être en charge qu’une seule fenêtre.
+GroupEditor.temporaryTab	Onglet temporaire. Les règles de l’application restent inchangées.
+GroupEditor.undo	Annuler (Ctrl+Z)
+GroupEditor.redo	Rétablir (Ctrl+Y)
+GroupEditor.groupByApp	Grouper par application
+GroupEditor.previews	Afficher les aperçus
+GroupEditor.previewSetting.caption	Aperçus des fenêtres dans l’éditeur de groupes
+GroupEditor.previewSetting.description	Affiche les aperçus dans l’éditeur de groupes sur plusieurs lignes si nécessaire.
+GroupEditor.previewSetting.keywords	éditeur groupes miniature aperçu
+GroupEditor.title	Modifier les groupes
+GroupEditor.save	Enregistrer
+GroupEditor.hint	Faites glisser les onglets le long de la barre ou déposez-les sur un volet. Le bouton dans le coin divise le volet. Un clic droit sur un onglet affiche d’autres options. Appuyez sur Échap pour revenir.
+GroupEditor.noGroup	Aucun groupe ni aucune fenêtre à modifier sur ce bureau.
+GroupEditor.groupedByApp	Groupés par application.
+GroupEditor.nothingChanged	Aucune modification.
+GroupEditor.dropHere	Déposez une fenêtre ici
+GroupEditor.splitButton	Diviser ce volet
+GroupEditor.closeBin	Fermer à l’enregistrement
+GroupEditor.closeBinEmpty	Déposez ici pour fermer à l’enregistrement
+GroupEditor.closeRow	Fermer les fenêtres de ce groupe à l’enregistrement
+GroupEditor.newGroup	Nouveau groupe
+GroupEditor.notGrouped	Hors groupe
+GroupEditor.moveTo	Déplacer vers
+GroupEditor.closeOnSave	Fermer à l’enregistrement
+GroupEditor.closeSelectedOnSave	Fermer les fenêtres sélectionnées à l’enregistrement
+GroupEditor.keepOpen	Laisser ouverte
+GroupEditor.goToWindow	Aller à la fenêtre
+GroupEditor.expandRow	Développer
+GroupEditor.collapseRow	Réduire
+GroupEditor.overviewHint	Faites glisser les onglets entre les lignes ou vers « + Nouveau groupe » pour créer un groupe distinct. Pour fusionner deux lignes, saisissez une ligne par une zone vide et déposez-la sur l’autre. Un clic droit affiche d’autres options.
+GroupEditor.leavePane	Retirer du volet
+GroupEditor.mergeInto	Fusionner avec
+GroupEditor.ungroup	Dissocier
+CommandLine.usage	Utilisation : WindowTabs [option]\n\nOptions :\n  -c, --command <id> [choix]    Exécute une commande à partir de son identifiant.\n                                Pour un choix, utilisez le nom affiché dans la palette de commandes.\n  -w, --workspace <nom>         Restaure un espace de travail enregistré.\n  -g, --group <programme>...    Lance les programmes et regroupe les fenêtres qu’ils ouvrent.\n      --commands                Affiche les commandes et leurs identifiants.\n      --workspaces              Affiche les noms des espaces de travail enregistrés.\n  -h, --help                    Affiche cette aide.\n\nSans option, WindowTabs démarre et remplace toute instance déjà en cours d’exécution.\n\nExemples :\n  WindowTabs --commands\n  WindowTabs --workspaces\n  WindowTabs --command next-tab\n  WindowTabs --command tab-color Bleu\n  WindowTabs --command group-tab-position Gauche\n  WindowTabs --command restore-workspace-named "Project A"\n  WindowTabs --workspace "Project A"\n  WindowTabs --group notepad.exe "C:\\Program Files\\App\\app.exe"\n\nLes commandes de fenêtre s’appliquent à la fenêtre au premier plan. Utilisez un raccourci\nou un outil de raccourcis clavier. Depuis un terminal, ces commandes agissent sur le terminal.
+CommandLine.seeHelp	Exécutez WindowTabs --help pour afficher les options.
+CommandLine.notListening	WindowTabs est en cours d’exécution mais n’a pas répondu à la commande. Redémarrez WindowTabs et réessayez.
+TabSearch.prompt	Saisissez un titre ou un nom d’application pour changer de fenêtre
+TabSearch.noMatches	Aucune fenêtre correspondante.
+TabSearch.otherDesktop	Autre bureau
+TabSearch.actions	Actions
+TabSearch.groups	Groupes
+TabSearch.actionPrompt	Saisissez une commande ou un nom de paramètre
+TabSearch.groupPrompt	Saisissez un nom de groupe, un titre de fenêtre ou un nom d’application pour changer de groupe
+TabSearch.choicePrompt	Choisissez une option ou saisissez du texte pour filtrer
+TabSearch.noActions	Aucune commande ni aucun paramètre correspondant.
+TabSearch.noGroups	Aucun groupe correspondant.
+TabSearch.noOpenGroups	Aucun groupe ouvert.
+TabSearch.noChoices	Aucune option correspondante.
+TabSearch.colorRefused	Saisissez une couleur au format #RRGGBB.
+TabSearch.setShortcut	Définir le raccourci clavier
+TabSearch.on	Activé
+TabSearch.off	Désactivé
+WindowsShortcuts.common	Raccourcis fréquents
+WindowsShortcuts.screenOcr	Extraire le texte à l’écran (OCR)
+WindowsShortcuts.find	Rechercher par nom ou par touche
+WindowsShortcuts.maximizeWindow	Agrandir la fenêtre
+WindowsShortcuts.restoreOrMinimize	Restaurer ou réduire la fenêtre
+WindowsShortcuts.moveMonitorRight	Déplacer la fenêtre vers le moniteur de droite
+WindowsShortcuts.moveMonitorLeft	Déplacer la fenêtre vers le moniteur de gauche
+WindowsShortcuts.groups.0	Windows
+WindowsShortcuts.groups.1	Menu Démarrer
+WindowsShortcuts.groups.2	Menu Démarrer
+WindowsShortcuts.groups.3	Parcourir les fenêtres dans leur ordre d’ouverture
+WindowsShortcuts.groups.4	Fermer la fenêtre ou, sur le Bureau, ouvrir la boîte de dialogue d’arrêt
+WindowsShortcuts.groups.5	Ouvrir le menu système de la fenêtre active
+WindowsShortcuts.groups.6	Choisir une fenêtre ouverte
+WindowsShortcuts.groups.7	Précédent
+WindowsShortcuts.groups.8	Suivant
+WindowsShortcuts.groups.9	Remonter d’un écran
+WindowsShortcuts.groups.10	Descendre d’un écran
+WindowsShortcuts.groups.11	Copier une capture de la fenêtre active dans le Presse-papiers
+WindowsShortcuts.groups.12	Ouvrir l’outil de capture ou copier tout l’écran selon les paramètres
+WindowsShortcuts.groups.13	Placer le focus sur la première action suggérée, si disponible
+WindowsShortcuts.groups.14	Replacer le focus sur l’hôte depuis le Bac à sable Windows
+WindowsShortcuts.groups.15	Fermer le document actif
+WindowsShortcuts.groups.16	Actualiser la fenêtre
+WindowsShortcuts.groups.17	Actualiser la fenêtre
+WindowsShortcuts.groups.18	Actualiser la fenêtre
+WindowsShortcuts.groups.19	Annuler ou arrêter
+WindowsShortcuts.groups.20	Parcourir les éléments de la fenêtre
+WindowsShortcuts.groups.21	Activer la barre de menus
+WindowsShortcuts.groups.22	Changer de disposition du clavier
+WindowsShortcuts.groups.23	Activer ou désactiver l’IME chinois
+WindowsShortcuts.groups.24	Paramètres rapides (Windows 11) ou Centre de notifications (Windows 10)
+WindowsShortcuts.groups.25	Placer le focus sur le conseil Windows
+WindowsShortcuts.groups.26	Activer ou désactiver le HDR
+WindowsShortcuts.groups.27	Copilot ou Recherche (Windows 11)
+WindowsShortcuts.groups.28	Afficher ou masquer la date et l’heure
+WindowsShortcuts.groups.29	Ancrer la fenêtre dans la moitié inférieure de l’écran
+WindowsShortcuts.groups.30	Ancrer la fenêtre dans la moitié supérieure de l’écran
+WindowsShortcuts.groups.31	Placer le focus sur le clavier pendant la dictée
+WindowsShortcuts.groups.32	Couper ou réactiver le micro dans les applications compatibles
+WindowsShortcuts.groups.33	Afficher brièvement le Bureau
+WindowsShortcuts.groups.34	Activer ou désactiver les filtres de couleur (raccourci à activer au préalable)
+WindowsShortcuts.groups.35	Activer ou désactiver le Narrateur
+WindowsShortcuts.groups.36	Rechercher des ordinateurs sur le réseau
+WindowsShortcuts.groups.37	Assistance rapide
+WindowsShortcuts.groups.38	Réinitialiser le pilote graphique en cas d’écran noir
+WindowsShortcuts.groups.39	Méthode de saisie précédente
+WindowsShortcuts.groups.40	Ouvrir les paramètres de sortie audio (Windows 11)
+WindowsShortcuts.groups.41	Fermer la Loupe
+WindowsShortcuts.groups.42	Hub de commentaires
+WindowsShortcuts.groups.43	Reconvertir le texte avec l’IME
+WindowsShortcuts.groups.44	Game Bar
+WindowsShortcuts.groups.45	Saisie vocale
+WindowsShortcuts.groups.46	Réduire ou restaurer les autres fenêtres
+WindowsShortcuts.groups.47	Recall (sur les PC compatibles)
+WindowsShortcuts.groups.48	Ouvrir le volet Diffuser pour choisir un écran sans fil
+WindowsShortcuts.groups.49	Verrouiller l’ordinateur
+WindowsShortcuts.groups.50	Réduire toutes les fenêtres
+WindowsShortcuts.groups.51	Zoom arrière avec la Loupe
+WindowsShortcuts.groups.52	Notifications et calendrier
+WindowsShortcuts.groups.53	Verrouiller ou déverrouiller la rotation de l’écran
+WindowsShortcuts.groups.54	Choisir un mode de projection
+WindowsShortcuts.groups.55	Système > Informations système
+WindowsShortcuts.groups.56	Panneau des émojis
+WindowsShortcuts.groups.57	Panneau des émojis
+WindowsShortcuts.groups.58	Zoom avant avec la Loupe
+WindowsShortcuts.groups.59	Enregistrer une capture de tout l’écran dans Images/Captures d’écran
+WindowsShortcuts.groups.60	Recherche Windows
+WindowsShortcuts.groups.61	Rétablir la hauteur de la fenêtre
+WindowsShortcuts.groups.62	Plein écran dans les applications UWP
+WindowsShortcuts.groups.63	Restaurer les fenêtres réduites
+WindowsShortcuts.groups.64	Enregistrer une zone de l’écran en vidéo
+WindowsShortcuts.groups.65	Extraire du texte avec l’Outil Capture d’écran
+WindowsShortcuts.groups.66	Disposition de clavier précédente
+WindowsShortcuts.groups.67	Étirer la fenêtre en hauteur
+WindowsShortcuts.groups.68	Parcourir les notifications
+WindowsShortcuts.groups.69	Disposition de clavier suivante
+WindowsShortcuts.groups.70	Paramètres d’accessibilité
+WindowsShortcuts.groups.71	Widgets
+WindowsShortcuts.groups.72	Menu d’accès rapide
+WindowsShortcuts.groups.73	Basculer la saisie entre le Bureau et Windows Mixed Reality (anciennes versions)
+WindowsShortcuts.groups.74	Dispositions d’ancrage (Windows 11)
+WindowsShortcuts.groups.75	Édition de texte
+WindowsShortcuts.groups.76	Supprimer le caractère précédent
+WindowsShortcuts.groups.77	Supprimer le caractère suivant
+WindowsShortcuts.groups.78	Tout sélectionner
+WindowsShortcuts.groups.79	Gras
+WindowsShortcuts.groups.80	Italique
+WindowsShortcuts.groups.81	Souligné
+WindowsShortcuts.groups.82	Supprimer le mot précédent
+WindowsShortcuts.groups.83	Supprimer le mot suivant
+WindowsShortcuts.groups.84	Mot précédent
+WindowsShortcuts.groups.85	Mot suivant
+WindowsShortcuts.groups.86	Paragraphe suivant
+WindowsShortcuts.groups.87	Paragraphe précédent
+WindowsShortcuts.groups.88	Début du document
+WindowsShortcuts.groups.89	Fin du document
+WindowsShortcuts.groups.90	Rechercher du texte
+WindowsShortcuts.groups.91	Remplacer du texte
+WindowsShortcuts.groups.92	Coller en texte brut
+WindowsShortcuts.groups.93	Copier la sélection
+WindowsShortcuts.groups.94	Coller le contenu du Presse-papiers
+WindowsShortcuts.groups.95	Couper
+WindowsShortcuts.groups.96	Rétablir
+WindowsShortcuts.groups.97	Ligne suivante
+WindowsShortcuts.groups.98	Ligne précédente
+WindowsShortcuts.groups.99	Caractère précédent
+WindowsShortcuts.groups.100	Caractère suivant
+WindowsShortcuts.groups.101	Début de ligne
+WindowsShortcuts.groups.102	Fin de ligne
+WindowsShortcuts.groups.103	Page suivante
+WindowsShortcuts.groups.104	Page précédente
+WindowsShortcuts.groups.105	Augmenter le retrait jusqu’au prochain taquet de tabulation
+WindowsShortcuts.groups.106	Étendre la sélection d’un paragraphe vers le bas
+WindowsShortcuts.groups.107	Étendre la sélection d’un paragraphe vers le haut
+WindowsShortcuts.groups.108	Sélectionner jusqu’à la fin du document
+WindowsShortcuts.groups.109	Sélectionner jusqu’au début du document
+WindowsShortcuts.groups.110	Sélectionner le mot précédent
+WindowsShortcuts.groups.111	Sélectionner le mot suivant
+WindowsShortcuts.groups.112	Étendre la sélection d’une ligne vers le bas
+WindowsShortcuts.groups.113	Étendre la sélection d’une ligne vers le haut
+WindowsShortcuts.groups.114	Sélectionner jusqu’à la fin de la ligne
+WindowsShortcuts.groups.115	Sélectionner jusqu’au début de la ligne
+WindowsShortcuts.groups.116	Sélectionner le caractère précédent
+WindowsShortcuts.groups.117	Sélectionner le caractère suivant
+WindowsShortcuts.groups.118	Étendre la sélection d’une page vers le bas
+WindowsShortcuts.groups.119	Étendre la sélection d’une page vers le haut
+WindowsShortcuts.groups.120	Explorateur de fichiers
+WindowsShortcuts.groups.121	Placer le focus dans la barre d’adresse
+WindowsShortcuts.groups.122	Placer le focus dans la barre d’adresse
+WindowsShortcuts.groups.123	Propriétés de l’élément
+WindowsShortcuts.groups.124	Revenir au dossier précédent de l’historique
+WindowsShortcuts.groups.125	Revenir au dossier précédent de l’historique
+WindowsShortcuts.groups.126	Passer au dossier suivant de l’historique
+WindowsShortcuts.groups.127	Remonter d’un dossier
+WindowsShortcuts.groups.128	Afficher ou masquer le volet de visualisation
+WindowsShortcuts.groups.129	Afficher ou masquer le volet des détails
+WindowsShortcuts.groups.130	Déplacer l’élément vers la Corbeille
+WindowsShortcuts.groups.131	Déplacer l’élément vers la Corbeille
+WindowsShortcuts.groups.132	Supprimer l’élément sélectionné sans passer par la Corbeille
+WindowsShortcuts.groups.133	Placer le focus dans la zone de recherche de fichiers
+WindowsShortcuts.groups.134	Placer le focus dans la zone de recherche de fichiers
+WindowsShortcuts.groups.135	Rechercher des fichiers
+WindowsShortcuts.groups.136	Nouvelle fenêtre de l’Explorateur de fichiers
+WindowsShortcuts.groups.137	Ajuster la largeur des colonnes au contenu (pavé numérique)
+WindowsShortcuts.groups.138	Développer les dossiers dans le volet de navigation
+WindowsShortcuts.groups.139	Nouveau dossier
+WindowsShortcuts.groups.140	Onglet précédent
+WindowsShortcuts.groups.141	Nouvel onglet
+WindowsShortcuts.groups.142	Fermer l’onglet actif ou la fenêtre s’il ne reste qu’un onglet
+WindowsShortcuts.groups.143	Onglet suivant
+WindowsShortcuts.groups.144	Aller à la fin de la liste des fichiers
+WindowsShortcuts.groups.145	Aller au début de la liste des fichiers
+WindowsShortcuts.groups.146	Renommer l’élément
+WindowsShortcuts.groups.147	Activer la barre d’adresse pour modifier le chemin
+WindowsShortcuts.groups.148	Actualiser le dossier
+WindowsShortcuts.groups.149	Parcourir les volets de l’Explorateur de fichiers
+WindowsShortcuts.groups.150	Activer ou quitter le plein écran
+WindowsShortcuts.groups.151	Réduire le dossier ou sélectionner le dossier parent
+WindowsShortcuts.groups.152	Développer le dossier ou sélectionner un sous-dossier
+WindowsShortcuts.groups.153	Étendre la sélection de fichiers
+WindowsShortcuts.groups.154	Déplacer le focus sans modifier la sélection
+WindowsShortcuts.groups.155	Menu contextuel de l’élément
+WindowsShortcuts.groups.156	Développer tous les sous-dossiers (pavé numérique)
+WindowsShortcuts.groups.157	Développer le dossier (pavé numérique)
+WindowsShortcuts.groups.158	Réduire le dossier (pavé numérique)
+WindowsShortcuts.groups.159	Bureaux virtuels
+WindowsShortcuts.groups.160	Nouveau bureau virtuel
+WindowsShortcuts.groups.161	Bureau virtuel suivant
+WindowsShortcuts.groups.162	Bureau virtuel précédent
+WindowsShortcuts.groups.163	Fermer le bureau virtuel actif
+WindowsShortcuts.groups.164	Barre des tâches
+WindowsShortcuts.groups.165	Placer le focus sur la première icône de la zone de notification
+WindowsShortcuts.groups.166	Placer le focus sur l’application suivante de la barre des tâches
+WindowsShortcuts.groups.167	Pendant la navigation dans la barre des tâches, revenir à l’application précédente
+WindowsShortcuts.groups.168	Ouvrir les paramètres de la barre des tâches si l’un de ses éléments a le focus
+WindowsShortcuts.groups.169	Déplacer l’icône de la barre des tâches qui a le focus
+WindowsShortcuts.groups.170	Invite de commandes
+WindowsShortcuts.groups.171	Copier le texte sélectionné ou envoyer un signal d’interruption si rien n’est sélectionné
+WindowsShortcuts.groups.172	Copier la sélection de la console
+WindowsShortcuts.groups.173	Coller dans la console
+WindowsShortcuts.groups.174	Coller dans la console
+WindowsShortcuts.groups.175	Passer en mode Marquer
+WindowsShortcuts.groups.176	Sélectionner un bloc de texte en mode Marquer
+WindowsShortcuts.groups.177	Déplacer le curseur de la console
+WindowsShortcuts.groups.178	Page précédente de la console
+WindowsShortcuts.groups.179	Page suivante de la console
+WindowsShortcuts.groups.180	Aller au début de la mémoire tampon en mode Marquer
+WindowsShortcuts.groups.181	Aller à la fin de la mémoire tampon en mode Marquer
+WindowsShortcuts.groups.182	Effacer jusqu’au début de la ligne ou, si elle est vide, remonter au début de la mémoire tampon
+WindowsShortcuts.groups.183	Effacer jusqu’à la fin de la ligne ou, si elle est vide, revenir à l’invite de commandes
+WindowsShortcuts.groups.184	Remonter dans l’historique
+WindowsShortcuts.groups.185	Descendre dans l’historique
+WindowsShortcuts.groups.186	Insérer un tiret demi-cadratin – (Loupe désactivée)
+WindowsShortcuts.groups.187	Insérer un tiret cadratin —
+WindowsShortcuts.groups.188	Navigation dans les menus
+WindowsShortcuts.groups.189	Fermer le sous-menu
+WindowsShortcuts.groups.190	Ouvrir le sous-menu
+WindowsShortcuts.groups.191	Boîtes de dialogue
+WindowsShortcuts.groups.192	Dérouler la liste active
+WindowsShortcuts.groups.193	Onglet suivant de la boîte de dialogue
+WindowsShortcuts.groups.194	Onglet précédent de la boîte de dialogue
+WindowsShortcuts.groups.195	Contrôle suivant
+WindowsShortcuts.groups.196	Contrôle précédent
+WindowsShortcuts.groups.197	Cocher ou décocher la case ayant le focus
+WindowsShortcuts.groups.198	Dossier parent dans le sélecteur de fichiers
+WindowsShortcuts.groups.199	Sélectionner un autre bouton radio du groupe
+WindowsShortcuts.groups.200	Paramètres
+WindowsShortcuts.groups.201	Parcourir les paramètres
+WindowsShortcuts.groups.202	Page de paramètres précédente
+WindowsShortcuts.groups.203	Activer l’élément sélectionné des paramètres
+WindowsShortcuts.groups.204	Activer l’élément sélectionné des paramètres
+WindowsShortcuts.groups.205	Contrôle précédent dans les paramètres
+WindowsShortcuts.groups.206	Contrôle suivant dans les paramètres
+WindowsShortcuts.groups.207	Anciennes fonctionnalités de Windows 10
+WindowsShortcuts.groups.208	Ouvrir Cortana (anciennes versions de Windows 10)
+WindowsShortcuts.groups.209	Barre des icônes
+WindowsShortcuts.groups.210	Notifications de My People (Shoulder Taps)
+WindowsShortcuts.groups.211	Afficher les commandes d’une application en plein écran
+WindowsShortcuts.groups.212	Déplacer une vignette du menu Démarrer
+WindowsShortcuts.groups.213	Regrouper des vignettes du menu Démarrer dans un dossier
+WindowsCommands.quickAdd	Ajout rapide de commandes Windows
+WindowsCommands.find	Rechercher par nom ou par commande
+WindowsCommands.groups.0	Applications et fichiers
+WindowsCommands.groups.1	Calculatrice
+WindowsCommands.groups.2	Bloc-notes
+WindowsCommands.groups.3	Outil Capture d’écran
+WindowsCommands.groups.4	Paint
+WindowsCommands.groups.5	Table des caractères
+WindowsCommands.groups.6	Explorateur de fichiers
+WindowsCommands.groups.7	Téléchargements
+WindowsCommands.groups.8	Corbeille
+WindowsCommands.groups.9	Outils système
+WindowsCommands.groups.10	Gestionnaire des tâches
+WindowsCommands.groups.11	Connexion Bureau à distance
+WindowsCommands.groups.12	Panneau de configuration
+WindowsCommands.groups.13	Observateur d’événements
+WindowsCommands.groups.14	Mélangeur de volume
+WindowsCommands.groups.15	Moniteur de ressources
+WindowsCommands.groups.16	Informations système
+WindowsCommands.groups.17	Loupe
+WindowsCommands.groups.18	Clavier visuel
+WindowsCommands.groups.19	Paramètres Windows
+WindowsCommands.groups.20	Paramètres d’affichage
+WindowsCommands.groups.21	Paramètres audio
+WindowsCommands.groups.22	Paramètres Bluetooth
+WindowsCommands.groups.23	Paramètres réseau et Internet
+WindowsCommands.groups.24	Applications au démarrage
+WindowsCommands.groups.25	Applications installées
+WindowsCommands.groups.26	Windows Update
+WindowsCommands.groups.27	Alimentation et session
+WindowsCommands.groups.28	Redémarrer maintenant
+WindowsCommands.groups.29	Redémarrer dans 60 secondes
+WindowsCommands.groups.30	Arrêter maintenant
+WindowsCommands.groups.31	Arrêter dans 60 secondes
+WindowsCommands.groups.32	Se déconnecter
+WindowsCommands.groups.33	Mettre en veille prolongée
+WindowsCommands.groups.34	Annuler l’arrêt ou le redémarrage prévu
+MouseGestures.quickAddShortcut	Ajout rapide de raccourcis clavier Windows
+MouseGestures.clipboardHistory	Historique du Presse-papiers
+MouseGestures.windowsSettings	Paramètres Windows
+MouseGestures.runDialog	Boîte de dialogue Exécuter
+MouseGestures.snapLeft	Ancrer la fenêtre à gauche
+MouseGestures.snapRight	Ancrer la fenêtre à droite
+MouseGestures.paste	Coller
+MouseGestures.undo	Annuler
+MouseGestures.showDesktop	Afficher ou masquer le Bureau
+MouseGestures.taskManager	Gestionnaire des tâches
+MouseGestures.taskView	Affichage des tâches
+MouseGestures.edgeOrCorner	Bord ou coin
+MouseGestures.middleClick	Clic du milieu
+MouseGestures.cornerDwell	Coin actif
+MouseGestures.pickScreenPosition	Choisissez une position sur le contour de l’écran.
+MouseGestures.keyPress	Appui sur une touche
+MouseGestures.triggerKey	Touche ou raccourci de déclenchement
+MouseGestures.needTriggerKey	Enregistrez d’abord une touche de déclenchement.
+MouseGestures.directions	Gestes directionnels
+MouseGestures.freehand	Geste à main levée
+MouseGestures.samplesLabel	Exemples de gestes
+MouseGestures.testGesture	Tester le geste
+MouseGestures.testHint	Redessinez pour tester
+MouseGestures.drawSample	Maintenez le bouton de la souris enfoncé et dessinez le geste d’un seul trait.
+MouseGestures.currentGesture	Geste actuel
+MouseGestures.trialMatch	Correspond au geste actuel
+MouseGestures.trialOther	Correspond à un autre geste
+MouseGestures.candidateRanking	Gestes possibles par ordre de similarité
+MouseGestures.ambiguousMatch	Deux gestes se ressemblent trop
+MouseGestures.trialMiss	Aucune correspondance nette
+MouseGestures.saveAsSample	Enregistrer comme exemple
+MouseGestures.addSample	Ajouter un exemple
+MouseGestures.removeSample	Supprimer ce tracé
+MouseGestures.similarShape	Geste similaire
+MouseGestures.recordedSamples	Exemple enregistré
+MouseGestures.validSample	Dessinez un trait plus long pour enregistrer un exemple.
+MouseGestures.scopes	S’applique à
+MouseGestures.everywhere	Partout
+MouseGestures.allApps	Toutes les applications
+MouseGestures.addApp	Ajouter une application
+MouseGestures.addAction	Ajouter une action
+MouseGestures.drawInstead	Dessiner un geste avec la souris
+MouseGestures.hideDrawing	Masquer la zone de dessin
+MouseGestures.editAction	Modifier l’action
+MouseGestures.gesture	Geste
+MouseGestures.action	Action
+MouseGestures.does	Exécute
+MouseGestures.commandKind	Commande
+MouseGestures.shortcutSequence	Raccourcis (jusqu’à 3 à la suite)
+MouseGestures.keysKind	Raccourci clavier
+MouseGestures.runKind	Programme
+MouseGestures.resetEverywhere	Restaurer les gestes par défaut pour toutes les applications
+MouseGestures.resetApp	Restaurer les gestes par défaut de cette application
+MouseGestures.legend	Enfoncez le bouton droit sur le cercle et relâchez-le sur la flèche
+MouseGestures.targetWindow	Le geste s’applique à la fenêtre du clic droit initial, même si le pointeur en sort.
+MouseGestures.holdToDrag	Pour glisser avec le bouton droit, attendez un instant ou maintenez Maj, Ctrl ou Alt.
+MouseGestures.passedToApp	Clic droit transmis à l’application
+MouseGestures.browserPreset	préréglage du navigateur
+MouseGestures.explorerPreset	préréglage de l’Explorateur de fichiers
+MouseGestures.startEmpty	Commencer sans préréglage
+MouseGestures.noGesturesAdded	Aucun geste ajouté pour le moment.
+MouseGestures.appGesturesOff	Tous les gestes sont désactivés pour cette application, y compris les gestes globaux.
+MouseGestures.noOwnGestures	Aucun geste n’est défini pour cette application. Les gestes globaux restent actifs.
+MouseGestures.everywhereOff	Les gestes globaux sont désactivés. Les gestes propres à chaque application restent actifs. Activez « Partout » pour rétablir les gestes globaux.
+MouseGestures.useEverywhere	Utiliser les gestes pour toutes les applications
+MouseGestures.back	Précédent
+MouseGestures.forward	Suivant
+MouseGestures.closeWebTab	Fermer l’onglet du navigateur
+MouseGestures.upOneFolder	Remonter au dossier parent
+MouseGestures.pickOne	Choisissez un geste
+MouseGestures.orDraw	Choisissez un geste ci-dessus ou tracez-en un ici avec la souris
+MouseGestures.thisApp	Cette application
+MouseGestures.findCommand	Rechercher des commandes
+MouseGestures.keepGoing	Continuez à tracer le geste…
+MouseGestures.tooShort	Geste trop court. Réessayez.
+MouseGestures.tooMany	Plus de deux traits
+MouseGestures.notRecognized	Geste non reconnu. Tracez au plus deux traits, vers le haut, le bas, la gauche ou la droite.
+MouseGestures.usedEverywhere	Action globale
+MouseGestures.used	Attribué
+MouseGestures.replaceAction	Remplacer l’action
+MouseGestures.runCommand	Exécuter une commande WindowTabs
+MouseGestures.sendKeys	Envoyer un raccourci clavier
+MouseGestures.runProgram	Exécuter un programme ou un script
+MouseGestures.chooseCommand	Choisir une commande…
+MouseGestures.programTarget	Programme, script ou lien
+MouseGestures.programArgs	Arguments (facultatifs)
+MouseGestures.runHidden	Masquer la fenêtre au lancement
+MouseGestures.runHiddenHelp	Activez cette option pour masquer la console des scripts exécutés en arrière-plan. Laissez-la désactivée si vous devez voir ou utiliser la fenêtre de l’application.
+MouseGestures.chooseApp	Choisir une application
+MouseGestures.browseFile	Parcourir…
+MouseGestures.noInstalledApps	Aucune application trouvée. Cliquez sur « Parcourir… » pour choisir un fichier.
+MouseGestures.chooseProgram	Choisir un programme
+MouseGestures.executableFiles	Programmes (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|Tous les fichiers (*.*)|*.*
+MouseGestures.name	Nom (facultatif)
+MouseGestures.add	Ajouter
+MouseGestures.needGesture	Choisissez un geste ci-dessus.
+MouseGestures.needCommand	Choisissez la commande à exécuter.
+MouseGestures.needKeys	Cliquez dans le champ de raccourci et appuyez sur les touches à envoyer.
+MouseGestures.needTarget	Saisissez le chemin d’un programme, un script ou une commande à exécuter.
+MouseGestures.edgeTop	Bord supérieur
+MouseGestures.edgeBottom	Bord inférieur
+MouseGestures.edgeLeft	Bord gauche
+MouseGestures.edgeRight	Bord droit
+MouseGestures.scrollUp	Faire défiler vers le haut
+MouseGestures.scrollDown	Faire défiler vers le bas
+MouseGestures.cornerTopLeft	Coin supérieur gauche
+MouseGestures.cornerTopRight	Coin supérieur droit
+MouseGestures.cornerBottomLeft	Coin inférieur gauche
+MouseGestures.cornerBottomRight	Coin inférieur droit
+MouseGestures.chooseAction	Choisir une action
+MouseGestures.noAction	Aucune
+MouseGestures.deleteBinding	Supprimer l’affectation
+MouseGestures.removeAction	Retirer l’action
+MouseGestures.customCommandsHeading	Programmes et commandes personnalisés
+MouseGestures.customCommandsNote	Lancez des applications, des scripts ou des outils système avec un raccourci clavier, la palette de commandes ou un geste.
+MouseGestures.addCustomCommand	Ajouter un programme ou une commande
+MouseGestures.editCustomCommand	Modifier un programme ou une commande
+MouseGestures.customCommandsEmpty	Vous n’avez pas encore ajouté de programme ni de commande personnalisés.
+AppRules.differentPermissions	Droits différents
+AppRules.permissionGuide	Vous pouvez regrouper les applications marquées « Droits différents ». Pour combiner les icônes de la barre des tâches, lancez WindowTabs et les applications du groupe avec les mêmes droits. Privilégiez les droits standard.
+AppRules.permissionHint	Droits différents. Le regroupement reste possible, mais le changement de fenêtre peut être limité. Pour combiner les icônes de la barre des tâches, lancez WindowTabs et les applications du groupe avec les mêmes droits.
+AppRules.addApplication	Ajouter une application
+AppRules.deleteRule	Supprimer
+AppRules.applicationRuleExists	Cette application a déjà une règle de regroupement.
+AppRules.groupingRules	Groupes multi-applications
+AppRules.applications	Applications
+AppRules.addGroup	Ajouter un groupe
+AppRules.noGroups	« Ajouter un groupe » réunit les fenêtres de plusieurs applications.
+AppRules.selectRule	Sélectionnez un groupe ou une règle à modifier. Les changements sont enregistrés automatiquement.
+AppRules.newRule	Nouvelle règle
+AppRules.groupRulesHelp	Regroupez les fenêtres de plusieurs applications. Cliquez sur une application du groupe pour filtrer ses fenêtres par titre de fenêtre ou d’onglet, classe de fenêtre ou ligne de commande, ou pour la retirer du groupe. Si une règle active couvre toutes ses fenêtres, ses paramètres sont en lecture seule dans la liste ci-dessus.
+AppRules.handMadeHelp	Créez un groupe avec « Nouveau groupe » ou en faisant glisser les onglets les uns vers les autres. Au redémarrage, WindowTabs restaure d’abord les groupes des fenêtres encore ouvertes, puis applique les règles et le regroupement automatique. « Dissocier » supprime le groupe et sépare ses fenêtres ouvertes.
+AppRules.application	Application
+AppRules.chooseApplication	Ajouter une application
+AppRules.ungroup	Dissocier
+AppRules.removeFromGroup	Retirer du groupe
+AppRules.multiPickHint	Maintenez Ctrl enfoncée et cliquez pour sélectionner plusieurs applications
+AppRules.browseApplication	Parcourir…
+AppRules.findApplication	Rechercher une application
+AppRules.applicationFiles	Applications (*.exe)|*.exe
+AppRules.allWindows	Toutes les fenêtres
+AppRules.targetGroup	Groupe cible
+AppRules.chooseGroup	Groupe existant
+AppRules.enabled	Activé
+AppRules.addRule	Ajouter une règle
+AppRules.invalidRule	Règle de regroupement non valide
+AppRules.requiredFields	Sélectionnez une application et un groupe cible.
+AppRules.requiredTitle	Saisissez le texte à rechercher.
+AppRules.windowTitle	Titre de la fenêtre
+AppRules.windowClass	Classe de fenêtre
+AppRules.commandLine	Ligne de commande
+AppRules.tabTitle	Titre de l’onglet
+AppRules.tabTitleHint	Le titre affiché sur l’onglet tient compte du nom que vous lui avez donné.
+AppRules.windowTitleHint	Le texte de la barre de titre peut changer selon le contenu de la fenêtre.
+AppRules.windowClassHint	Le nom de la classe de fenêtre reste généralement le même après le redémarrage de l’application. Utilisez-le si le titre change souvent.
+AppRules.commandLineHint	Seuls les arguments de lancement sont pris en compte, sans le chemin du programme. Ils distinguent les applications lancées par un même programme, comme pythonw ou java.
+AppRules.menuHeading	Fenêtres à inclure
+AppRules.noArguments	Aucun argument de lancement trouvé pour les fenêtres ouvertes de cette application.
+AppRules.openWindowsNow	Cliquez sur une valeur pour l’ajouter. Il suffit qu’une ligne corresponde.
+AppRules.noOpenWindows	L’application n’a aucune fenêtre ouverte.
+AppRules.chipTip	Incluez toutes les fenêtres ou filtrez-les par titre de fenêtre ou d’onglet, classe de fenêtre ou ligne de commande. Vous pouvez aussi retirer l’application du groupe.
+AppRules.description	Choisissez les applications qui auront des onglets. Le regroupement automatique réunit les fenêtres d’une application dans un même groupe. Développez une application pour voir ses fenêtres.
+AppRules.tabs	Onglets
+AppRules.autoGroup	Regroupement automatique
+AppRules.windowsApps	Applications Windows
+AppRules.temporaryGroup	Les onglets sont désactivés pour cette application. Cette fenêtre ne rejoindra pas le groupe au redémarrage de WindowTabs.
+AppRules.unidentifiedWindow	WindowTabs ne peut pas identifier cette fenêtre. Elle ne rejoindra donc pas le groupe au redémarrage de WindowTabs.
+AppRules.notKept	Une autre fenêtre a déjà porté ce titre. Cette fenêtre ne rejoindra pas le groupe au redémarrage de WindowTabs.
+AppRules.handMadeGroups	Fenêtres regroupées manuellement
+AppRules.scanning	Analyse en cours…
+Workspaces.workspace	Espace de travail
+Workspaces.group	Groupe
+Workspaces.expectedNumber	Un nombre entier valide est attendu.
+Workspaces.expectedText	Une chaîne de caractères est attendue.
+Workspaces.invalidDimensions	Les dimensions enregistrées de la fenêtre ne sont pas valides.
+Workspaces.attachmentFailed	Impossible de vérifier le groupe de la fenêtre après la restauration.
+Workspaces.independentWindows	Fenêtres non groupées
+Workspaces.launchMissing	Lancer automatiquement les applications manquantes
+Workspaces.launchMissingDescription	Si une fenêtre est introuvable lors de la restauration d’un espace de travail ou d’un groupe, WindowTabs lance l’application correspondante et réessaie.
+Workspaces.includeIndependent	Inclure les fenêtres non groupées
+Workspaces.independentDescription	Enregistrer la position des fenêtres qui ne font partie d’aucun groupe d’onglets.
+Workspaces.groupsNow	Groupes actuels
+Workspaces.groupsNowDescription	Réorganisez les onglets et les volets de ce bureau.
+Workspaces.savedWorkspaces	Espaces de travail enregistrés
+Workspaces.savedDescription	Enregistrez les groupes et la position des fenêtres.
+Workspaces.help	Mode d’emploi\n1  Regroupez et disposez vos fenêtres, puis cliquez sur « Enregistrer l’espace de travail ».\n2  Sélectionnez un espace de travail ou l’un de ses groupes et cliquez sur « Restaurer la sélection ».\n3  Pour renommer un élément ou modifier la comparaison des titres, double-cliquez sur l’élément ou survolez-le et cliquez sur le bouton de modification.\nWindowTabs recherche d’abord les fenêtres ouvertes. Si un titre a changé, il peut retrouver la fenêtre grâce à son application.\nPar défaut, WindowTabs tente de lancer les applications des fenêtres introuvables. Si vous désactivez cette option, vous pouvez lancer les applications disponibles depuis les résultats.
+Workspaces.saveCurrent	Enregistrer l’espace de travail
+Workspaces.restoreSelected	Restaurer la sélection
+Workspaces.matchMethod	Mode de correspondance
+Workspaces.exactMatch	Correspondance exacte
+Workspaces.startsWith	Commence par
+Workspaces.endsWith	Se termine par
+Workspaces.contains	Contient
+Workspaces.regularExpression	Expression régulière
+Workspaces.restoreTitle	Restauration de l’espace de travail
+Workspaces.restoredState	Restauré
+Workspaces.notFoundState	Introuvable
+Workspaces.failedState	Échec
+Workspaces.notFoundHint	Ces fenêtres sont peut-être fermées ou les applications correspondantes ne sont pas en cours d’exécution.
+Workspaces.noneSaved	Aucun espace de travail enregistré pour le moment
+Workspaces.invalidSetting	Paramètre de l’espace de travail non valide
+Workspaces.dataWarnings	Données de l’espace de travail
+Workspaces.titleInvalid	Le texte à comparer est absent ou dépasse 4 096 caractères.
+Workspaces.unknownMatchMethod	Mode de comparaison des titres inconnu.
+Workspaces.expectedObject	Un objet est attendu.
+Workspaces.expectedList	 : une liste est attendue.
+Workspaces.missingPlacement	La position de la fenêtre n’est pas indiquée.
+Workspaces.invalidTabLayout	La disposition des onglets enregistrée n’est pas valide. Le groupe utilisera la disposition par défaut actuelle.
+Workspaces.invalidSplit	La vue fractionnée enregistrée n’est pas valide. Le groupe sera restauré sans fractionnement.
+Workspaces.noValidWindows	Aucune fenêtre valide dans ce groupe.
+Workspaces.unsupportedVersion	Ce format d’espace de travail n’est pas pris en charge. Vos espaces de travail enregistrés resteront intacts.
+Diagnostics.rawReport	Afficher le JSON brut
+Diagnostics.taskbarSummary	Regroupement dans la barre des tâches
+Diagnostics.noGroups	Aucun groupe multifenêtre
+Diagnostics.combined	Combiné
+Diagnostics.singleWindow	Fenêtre unique
+Diagnostics.displays	Écrans et mise à l’échelle
+Diagnostics.primary	Principal
+Diagnostics.unknown	Inconnu
+Diagnostics.environmentTitle	Environnement d’exécution
+Diagnostics.recentCrashes	Plantages récents
+Diagnostics.description	Le rapport ne contient ni titres de fenêtres ni chemins de fichiers. Relisez-le avant de le partager, surtout si vous y ajoutez les détails des fenêtres.
+Diagnostics.copyReport	Copier le rapport en JSON
+Diagnostics.includeWindowsHelp	Ajoute des détails sur les fenêtres, dont le nom du programme, la classe de fenêtre et les paramètres des onglets. Les titres sont exclus.
+Diagnostics.refreshReport	Actualiser le rapport
+Diagnostics.reportCopied	Rapport copié
+Diagnostics.reportRefreshed	Rapport actualisé
+Diagnostics.reportTitle	Rapport de diagnostic
+Diagnostics.projectPage	Page du projet
+Diagnostics.reportIssue	Signaler un problème
+Diagnostics.releases	Voir les versions
+Diagnostics.releasesHint	Voir les versions ↗
+Diagnostics.openCrashLog	Journal des plantages
+Diagnostics.resourcesTitle	Ressources
+Diagnostics.resourcesHelp	Consultez la consommation de mémoire et de processeur de WindowTabs.
+Diagnostics.chartsHelp	Activez l’enregistrement pour suivre l’évolution de la consommation de ressources.
+Diagnostics.charts	Graphiques
+Diagnostics.chartsCpuMemory	Processeur et mémoire
+Diagnostics.chartsSystemObjects	Objets système
+Diagnostics.chartsWindowEvents	Événements de fenêtre
+Diagnostics.chartsGroupsTabs	Groupes et onglets
+Diagnostics.pointForMeaning	Survolez un élément pour voir sa description.
+Diagnostics.privateMemoryMeaning	Mémoire réservée à WindowTabs, y compris les pages transférées sur disque.
+Diagnostics.dotNetObjectsMeaning	Mémoire utilisée par les objets .NET, hors aperçus des onglets.
+Diagnostics.heapFreeMeaning	Espace réservé aux nouveaux objets dans le tas .NET.
+Diagnostics.tabPicturesMeaning	Dernière capture de chaque fenêtre masquée, utilisée pour l’aperçu de l’onglet.
+Diagnostics.compiledCodeMeaning	Code compilé par .NET pour ce processeur pendant l’exécution de WindowTabs.
+Diagnostics.libraryDataMeaning	Données modifiables des bibliothèques Windows et .NET chargées par WindowTabs.
+Diagnostics.threadStacksMeaning	Mémoire utilisée par chaque thread pour les appels de fonctions et les variables locales.
+Diagnostics.otherMemoryMeaning	Mémoire privée non comptée ci-dessus, notamment celle des bibliothèques natives.
+Diagnostics.cpuMeaning	Part moyenne de la capacité totale du processeur utilisée par WindowTabs entre deux relevés.
+Diagnostics.physicalMemoryMeaning	Mémoire vive utilisée par WindowTabs, hors mémoire partagée si le système la distingue.
+Diagnostics.threadsMeaning	Chaque groupe a son propre thread. WindowTabs en utilise d’autres pour les tâches annexes.
+Diagnostics.handlesMeaning	Handles ouverts sur des objets système tels que des fichiers, processus et événements.
+Diagnostics.gdiObjectsMeaning	Ressources graphiques telles que les images bitmap, les polices et les pinceaux.
+Diagnostics.userObjectsMeaning	Éléments d’interface tels que les fenêtres, les menus et les icônes.
+Diagnostics.eventHooksMeaning	Nombre total de hooks pour les événements de fenêtre, y compris les hooks globaux.
+Diagnostics.desktopHooksMeaning	Hooks qui suivent les changements de fenêtre et autres événements de toutes les applications.
+Diagnostics.groupsMeaning	Groupes avec barre d’onglets, y compris ceux d’une seule fenêtre.
+Diagnostics.tabsMeaning	Nombre total de fenêtres dans l’ensemble des groupes.
+Diagnostics.dotNetObjects	Objets .NET
+Diagnostics.heapFree	Espace libre du tas
+Diagnostics.compiledCode	Code compilé
+Diagnostics.libraryData	Données des bibliothèques
+Diagnostics.threadStacks	Piles des threads
+Diagnostics.otherMemory	Autres
+Diagnostics.collecting	Mesure en cours…
+Diagnostics.cpu	CPU
+Diagnostics.privateMemory	Mémoire privée
+Diagnostics.physicalMemory	Mémoire physique
+Diagnostics.managedHeap	Tas .NET
+Diagnostics.tabPictures	Aperçus des onglets
+Diagnostics.threads	Threads
+Diagnostics.handles	Handles
+Diagnostics.gdiObjects	Objets GDI
+Diagnostics.userObjects	Objets USER
+Diagnostics.eventHooks	Hooks d’événements
+Diagnostics.desktopHooks	Hooks globaux
+Diagnostics.groups	Groupes
+Diagnostics.tabs	Onglets

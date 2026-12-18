@@ -1,0 +1,1368 @@
+GroupTemplates.unreadable	O WindowTabs não consegue ler este formato de modelo de grupo. Os modelos salvos não serão alterados.
+GroupTemplates.locationUnavailable	Não foi possível ler este local no Explorador de Arquivos. Abra a pasta e salve o grupo novamente.
+GroupTemplates.saveAsTemplate	Salvar como modelo
+GroupTemplates.launchNewGroup	Abrir novo grupo
+GroupTemplates.captureFailed	Não foi possível salvar o grupo. Verifique se o aplicativo ou a pasta de cada aba está acessível.
+GroupTemplates.saving	Um grupo está sendo salvo. Tente novamente ao terminar.
+GroupTemplates.saveFromGroup	Salvar grupo como modelo…
+GroupTemplates.description	Salve um grupo como modelo para abri-lo novamente quando quiser.
+GroupTemplates.choose	Escolher um grupo para salvar
+GroupTemplates.items	Itens a abrir
+GroupTemplates.addItem	Adicionar item
+GroupTemplates.removeItem	Remover
+GroupTemplates.title	Modelos de grupo
+GroupTemplates.save	Salvar o grupo atual como modelo
+GroupTemplates.openGroup	Abrir novo grupo a partir de um modelo
+GroupTemplates.manage	Gerenciar modelos de grupo
+GroupTemplates.edit	Editar
+GroupTemplates.delete	Excluir modelo
+GroupTemplates.target	Aplicativo, pasta ou arquivo
+GroupTemplates.arguments	Argumentos
+GroupTemplates.addFolder	Adicionar pasta…
+GroupTemplates.chooseDirectory	Escolher pasta…
+GroupTemplates.directory	Diretório de trabalho
+GroupTemplates.help	Salva os aplicativos e as pastas do grupo na ordem das abas. Não inclui conteúdo não salvo nem sessões dos aplicativos.
+GroupTemplates.invalid	Use um nome exclusivo e mantenha pelo menos um item. Verifique se todos os caminhos existem. O campo do diretório de trabalho pode ficar em branco.
+GroupTemplates.groupClosed	O grupo de destino foi fechado.
+GroupTemplates.alreadyOpen	Já havia uma janela aberta. Nenhuma nova janela foi encontrada.
+GroupTemplates.leftGroup	A janela foi fechada ou removida do novo grupo.
+GroupTemplates.groupUnconfirmed	Não foi possível confirmar se a janela ainda está no novo grupo.
+GroupTemplates.attachFailed	A janela foi aberta, mas não entrou no grupo a tempo.
+GroupTemplates.unknownApp	Aplicativo desconhecido
+GroupTemplates.hostOnly	Não foi possível determinar como iniciar este aplicativo.
+GroupTemplates.missingTarget	Arquivo ou pasta não encontrado.
+GroupTemplates.editNotSaved	As alterações não foram salvas. Verifique ou remova os itens indisponíveis.
+GroupTemplates.noneSaved	Nada foi salvo. Não havia itens disponíveis para iniciar.
+GroupTemplates.packageDirectory	Este aplicativo não tem alias de execução. Deixe o campo do diretório de trabalho em branco para iniciá-lo.
+Common.ok	OK
+Common.cancel	Cancelar
+Common.save	Salvar
+Common.edit	Editar
+Common.refresh	Atualizar
+Common.name	Nome
+Common.title	Título
+Common.left	Esquerda
+Common.top	Acima
+Common.bottom	Abaixo
+Common.center	Centro
+Common.right	Direita
+Common.never	Nunca
+Common.whenMaximized	Com a janela maximizada
+Common.always	Sempre
+Common.operationFailed	A operação falhou
+Messages.alreadyRunning	O WindowTabs já está em execução.
+Messages.couldNotContinue	O WindowTabs não pôde continuar
+Messages.settingsSaveFailed	Falha ao salvar as configurações
+Messages.settingsError	Erro de configuração
+Updates.prereleases	Incluir versões de pré-lançamento
+Updates.prereleaseHint	Experimente novos recursos mais cedo com versões de pré-lançamento. Elas podem ser menos estáveis.
+Updates.skip	Ignorar esta versão
+Updates.reminders	Lembrar desta versão
+Updates.skipped	Lembretes desativados para esta versão
+Updates.saveOnly	Apenas baixar
+Updates.save	Baixar arquivo
+Updates.downloaded	Download concluído
+Updates.saved	Baixar novamente
+Updates.title	Atualizações do WindowTabs
+Updates.available	Atualização disponível
+Updates.check	Verificar agora
+Updates.checking	Verificando…
+Updates.latest	Você já tem a versão mais recente
+Updates.failed	Não foi possível verificar atualizações
+Updates.download	Ir para a página de download
+Updates.install	Baixar e atualizar
+Updates.installed	WindowTabs foi atualizado para {0}
+Updates.restartHint	O WindowTabs será reiniciado para concluir a atualização
+Updates.connecting	Conectando…
+Updates.downloading	Baixando
+Updates.verifying	Verificando…
+Updates.installFailed	Falha na atualização. Você pode baixar esta versão no GitHub.
+Updates.openRelease	Abrir página da versão
+Updates.automatic	Verificar atualizações automaticamente
+Updates.description	Verificar diariamente no GitHub se há atualizações do WindowTabs
+Tray.exit	Sair do WindowTabs
+Tray.errorTitle	O WindowTabs encontrou um problema
+Tray.errorText	O WindowTabs continua em execução. Clique para ver os detalhes no registro de falhas.
+MagicCards.fileExplorer	Explorador de Arquivos
+MagicCards.window	Janela
+SwitchScope.group	No grupo
+TabMenu.globalBorder	Borda padrão do grupo
+TabMenu.useGlobalBorder	Usar configurações globais
+TabMenu.borderPreview	Janela ativa
+TabMenu.borderThickness	Espessura
+TabMenu.borderCornerRadius	Raio dos cantos
+TabMenu.borderBehavior	Comportamento
+TabMenu.borderTabs	Incluir barra de abas
+TabMenu.borderActiveOnly	Ocultar bordas inativas em vez de esmaecê-las
+TabMenu.borderOpacityUnit	Opacidade (%)
+TabMenu.borderInvalid	Digite #RRGGBB
+TabMenu.borderHex	Cor HEX personalizada
+TabMenu.borderMatch	Ajustar aos cantos da janela
+TabMenu.borderCornerHint	Ajusta automaticamente os cantos da borda aos da janela. Janelas maximizadas sempre têm cantos retos.
+TabMenu.borderAutoRadius	Cantos automáticos
+TabMenu.borderOpacity	Opacidade da borda do grupo
+TabMenu.showGroupBorder	Mostrar borda deste grupo
+TabMenu.groupBorder	Borda do grupo
+TabMenu.borderWidth	Espessura da borda do grupo
+TabMenu.borderColor	Cor da borda do grupo
+TabMenu.borderAuto	Usar cor do grupo
+TabMenu.borderOff	Desativado
+TabMenu.borderEdit	Borda do grupo…
+TabMenu.borderPalette	Cor
+TabMenu.borderRadius	Raio dos cantos da borda do grupo
+TabMenu.borderReset	Redefinir
+TabMenu.borderSquare	Cantos retos
+TabMenu.borderSample	Prévia
+TabMenu.borderPinned	Desafixe o grupo para ver esta borda
+TabMenu.borderSingle	Adicione outra janela para ver esta borda
+TabMenu.taskbarIcon	Ícone da barra de tarefas
+TabMenu.iconDocument	Documento
+TabMenu.iconDrive	Unidade de disco
+TabMenu.iconPrinter	Impressora
+TabMenu.iconRecycle	Lixeira
+TabMenu.setTabIcon	Definir ícone da aba
+TabMenu.setTaskbarIcon	Definir ícone da barra de tarefas
+TabMenu.chooseEmoji	Escolher emoji ou texto…
+TabMenu.searchEmoji	Pesquisar emojis
+TabMenu.emojiLoading	Carregando emojis…
+TabMenu.emojiUnavailable	Não foi possível carregar os emojis. Tente a aba “Comuns”.
+TabMenu.emojiEmpty	Nenhum emoji correspondente
+TabMenu.emojiCategories.0	Comuns
+TabMenu.emojiCategories.1	Carinhas e emoções
+TabMenu.emojiCategories.2	Pessoas e gestos
+TabMenu.emojiCategories.3	Animais e natureza
+TabMenu.emojiCategories.4	Comidas e bebidas
+TabMenu.emojiCategories.5	Viagens e lugares
+TabMenu.emojiCategories.6	Atividades e objetos
+TabMenu.emojiCategories.7	Símbolos e bandeiras
+TabMenu.emojiResults	Resultados da pesquisa
+TabMenu.emojiTones.0	Tom de pele padrão
+TabMenu.emojiTones.1	Pele clara
+TabMenu.emojiTones.2	Pele média clara
+TabMenu.emojiTones.3	Pele média
+TabMenu.emojiTones.4	Pele média escura
+TabMenu.emojiTones.5	Pele escura
+TabMenu.systemEmojiHint	Pressione Win + . para escolher um emoji do Windows.
+TabMenu.customIconInput	Cole um emoji ou digite um texto
+TabMenu.noIconChoices	Nenhum ícone disponível
+TabMenu.iconStar	Estrela
+TabMenu.iconHeart	Coração
+TabMenu.iconHome	Casa
+TabMenu.iconFolder	Pasta
+TabMenu.iconNote	Notas
+TabMenu.iconBook	Leitura
+TabMenu.iconWork	Trabalho
+TabMenu.iconTools	Ferramentas
+TabMenu.iconMusic	Música
+TabMenu.iconGame	Jogos
+TabMenu.iconGlobe	Web
+TabMenu.iconCoffee	Pausa
+TabMenu.currentIcon	Ícone atual
+TabMenu.tabIcon	Ícone da aba
+TabMenu.systemTabIcons	Ícones do Windows
+TabMenu.appTabIcons	Aplicativos abertos
+TabMenu.recentTabIcons	Ícones personalizados recentes
+TabMenu.iconApplication	Aplicativo
+TabMenu.iconInformation	Informação
+TabMenu.iconWarning	Aviso
+TabMenu.iconError	Erro
+TabMenu.iconQuestion	Pergunta
+TabMenu.iconShield	Escudo
+TabMenu.closeSelected	Fechar abas selecionadas
+TabMenu.windowBehavior	Comportamento das janelas
+TabMenu.groupTopmost	Manter o grupo sempre em primeiro plano
+TabMenu.keepWindowSizes	Manter o tamanho e a posição de cada janela
+TabMenu.transparentMode	Manter janelas inativas fora da tela
+TabMenu.transparentModeNote	Útil para janelas transparentes.
+TabMenu.dragToPlace	Com o botão direito pressionado, arraste uma aba ao longo da borda da janela
+TabMenu.dragToChangePosition	Com o botão direito pressionado, arraste uma aba até outra borda da janela
+TabMenu.draggedPlace	Posição personalizada
+TabMenu.split	Exibição dividida
+TabMenu.splitPickRight	Adicionar uma janela à direita…
+TabMenu.splitPickBelow	Adicionar uma janela abaixo…
+TabMenu.splitPickLeft	Adicionar uma janela à esquerda…
+TabMenu.splitPickAbove	Adicionar uma janela acima…
+TabMenu.splitEmpty	Solte uma aba ou janela aqui
+TabMenu.splitChoose	Escolher uma janela…
+TabMenu.splitOr	ou
+TabMenu.click	Clique
+TabMenu.pickAdd	Adicionar
+TabMenu.pickToggle	Alternar seleção
+TabMenu.pickMultiple	Seleção múltipla
+TabMenu.pickRange	Selecionar intervalo
+TabMenu.closeWindows	Fechar janelas…
+TabMenu.addSelectedCount	Adicionar janelas selecionadas ({0})
+TabMenu.createGroupCount	Novo grupo ({0})
+TabMenu.addToWindowGroup	Adicionar ao grupo que contém: {0}
+TabMenu.closeSelectedCount	Fechar janelas selecionadas ({0})
+TabMenu.selectionHidden	Janelas selecionadas fora dos resultados atuais: {0}
+TabMenu.pinnedProtected	Fixada e protegida
+TabMenu.confirmSelection	Confirmar
+TabMenu.addExisting	Adicionar uma janela existente
+TabMenu.splitSearch	Busque uma janela para este painel pelo título ou pelo nome do aplicativo
+TabMenu.splitShow	Mostrar exibição dividida
+TabMenu.splitNoWindows	Não há outras janelas
+TabMenu.splitMerge	Sair da exibição dividida
+TabMenu.splitMakeStacked	Dispor os painéis um acima do outro
+TabMenu.splitMakeSideBySide	Dispor os painéis lado a lado
+TabMenu.splitSwap	Trocar os painéis de lugar
+TabMenu.splitEqual	Igualar o tamanho dos painéis
+TabMenu.splitRatio	Divisor de painéis
+TabMenu.splitFailed	As janelas não cabem no espaço disponível. A exibição dividida foi encerrada.
+TabMenu.top	Parte superior
+TabMenu.bottom	Parte inferior
+TabMenu.showIconsOnly	Mostrar apenas ícones
+TabMenu.newTab	Nova aba
+TabMenu.renameTab	Renomear
+TabMenu.restoreTabName	Redefinir nome
+TabMenu.pinTab	Fixar
+TabMenu.unpinTab	Desafixar
+TabMenu.sortTabs	Ordenar por aplicativo e título
+TabMenu.combineTaskbarIcons	Combinar ícones na barra de tarefas
+TabMenu.combineBlockedPermissions	Ícones não combinados. Verifique se o WindowTabs e todos os aplicativos do grupo estão sendo executados com as mesmas permissões.
+TabMenu.combineBlockedDesktop	Ícones não combinados. O Windows não informou em qual área de trabalho virtual estão estas janelas.
+TabMenu.combineBlockedPlacement	Ícones não combinados. O Windows não permitiu mover o botão da barra de tarefas para esta área de trabalho virtual.
+TabMenu.chooseTabIconFile	Escolher de um arquivo…
+TabMenu.changeTabIcon	Alterar ícone da aba…
+TabMenu.restoreTabIcon	Restaurar ícone da aba
+TabMenu.invalidTabIcon	Não foi possível ler este arquivo como ícone ou imagem.
+TabMenu.changeTaskbarIcon	Alterar ícone da barra de tarefas…
+TabMenu.restoreTaskbarIcon	Restaurar ícone da barra de tarefas
+TabMenu.taskbarIconFiles	Arquivos de ícones (*.ico, *.png, *.jpg, *.jpeg, *.bmp, *.gif, *.exe, *.dll)|*.ico;*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.exe;*.dll|Todos os arquivos (*.*)|*.*
+TabMenu.numberShortcut	Alternar abas pelo número
+TabMenu.tabShortcuts	Usar atalhos de teclado para abas
+TabMenu.enableTabs	Usar abas
+TabMenu.autoGroupWindows	Agrupar janelas automaticamente
+TabMenu.close	Fechar
+TabMenu.closeOthers	Fechar outras abas
+TabMenu.closeToRight	Fechar abas à direita
+TabMenu.closeBelow	Fechar abas abaixo
+TabMenu.closeAll	Fechar todas as abas
+TabMenu.settings	Configurações…
+DropMenu.copy	Copiar
+DropMenu.move	Mover
+DropMenu.moveTo	Mover para %1
+DropMenu.copyTo	Copiar para %1
+TitleBarDrop.holdShift	Manter Shift pressionado
+TitleBarDrop.holdCtrl	Manter Ctrl pressionado
+TitleBarDrop.off	Desativado
+SettingsWindow.title	Configurações do WindowTabs
+SettingsWindow.search	Pesquisar
+SettingsWindow.searchSettings	Pesquisar nas configurações
+SettingsWindow.searchSuggestions	Sugestões de pesquisa
+SettingsWindow.sidebar	Barra lateral
+SettingsWindow.searchResults	Resultados da pesquisa
+SettingsWindow.noMatches	Nenhuma configuração corresponde à pesquisa.
+SettingsWindow.followWindows	Usar o idioma do Windows
+SettingsWindow.howToUse	Como usar
+SettingsWindow.pageScroll	Barra de rolagem da página
+Pages.general	Geral
+Pages.appearance	Aparência
+Pages.shortcuts	Atalhos de teclado
+Pages.appRules	Regras de aplicativos
+Pages.workspaces	Espaços de trabalho
+Pages.diagnostics	Suporte
+Pages.mouseGestures	Gestos
+Settings.colorWords	aba cor
+Settings.tabTextWords	aba texto título fonte cor botão fechar
+Settings.sizeWords	tamanho
+Settings.hotkeyWords	atalho tecla de atalho hotkey
+Settings.theme.caption	Tema
+Settings.theme.description	Com a opção “Sistema”, o tema segue o modo claro ou escuro escolhido para os aplicativos no Windows.
+Settings.theme.keywords	modo escuro tema escuro
+Settings.language.caption	Idioma
+Settings.language.description	A opção “Usar o idioma do Windows” aplica o idioma de exibição do Windows. Se não houver tradução para esse idioma, a interface será exibida em inglês.
+Settings.language.keywords	idioma localidade região locale
+Settings.launchAtSignIn.caption	Iniciar com o Windows
+Settings.launchAtSignIn.description	Executa na bandeja do sistema após entrar no Windows.
+Settings.launchAtSignIn.keywords	inicialização início automático autostart
+Settings.restoreSession.caption	Restaurar a última sessão após o login
+Settings.restoreSession.description	Restaura os grupos, as posições e as exibições divididas das janelas.
+Settings.restoreSession.keywords	sessão reinicialização
+Settings.enableTabsByDefault.caption	Usar abas em novos aplicativos
+Settings.enableTabsByDefault.description	Apenas para aplicativos detectados pela primeira vez após esta alteração. Aplicativos existentes mantêm sua configuração de abas.
+Settings.dimInactiveGroups.caption	Escurecer abas de grupos inativos
+Settings.dimInactiveGroups.description	Facilita identificar o grupo ativo.
+Settings.dimInactiveGroups.keywords	esmaecer escurecer atenuar fade
+Settings.mouseGestures.caption	Usar gestos
+Settings.mouseGestures.description	Desenhe um gesto com o botão direito do mouse pressionado ou pressione uma tecla configurada para executar uma ação.
+Settings.mouseGestures.keywords	gestos mouse traço arrastar clique direito
+Settings.gestureHint.caption	Mostrar uma dica ao desenhar o gesto
+Settings.gestureHint.description	Mostra ao lado do ponteiro a ação que o gesto vai executar.
+Settings.gestureHint.keywords	dica gesto mouse retorno tooltip
+Settings.gestureTrail.caption	Mostrar o traço ao desenhar
+Settings.gestureTrail.description	Mostra o caminho do ponteiro na tela enquanto você mantém o botão direito do mouse pressionado.
+Settings.gestureTrail.keywords	gesto mouse linha rastro trajetória
+Settings.screenEdge.caption	Borda da tela
+Settings.screenEdge.description	Em uma borda externa da tela, gire a roda do mouse ou clique com o botão do meio para executar uma ação.
+Settings.screenEdge.keywords	gesto mouse borda roda botão do meio volume
+Settings.hotCorners.caption	Cantos da tela
+Settings.hotCorners.description	Deixe o ponteiro em um canto externo da tela para executar uma ação.
+Settings.hotCorners.keywords	gesto mouse canto ativo acionamento
+Settings.freehandSimilarity.caption	Semelhança mínima dos gestos à mão livre (%)
+Settings.freehandSimilarity.description	O gesto mais parecido precisa atingir essa porcentagem de semelhança para acionar a ação.
+Settings.freehandSimilarity.keywords	gesto mouse forma correspondência limite sensibilidade
+Settings.hotCornerDelay.caption	Atraso de ativação dos cantos (ms)
+Settings.hotCornerDelay.description	Tempo que o ponteiro deve permanecer em um canto para que a ação seja executada.
+Settings.hotCornerDelay.keywords	canto ativo atraso espera tempo ms
+Settings.pauseInFullScreen.caption	Pausar enquanto um aplicativo estiver em tela cheia
+Settings.pauseInFullScreen.description	O aplicativo em tela cheia recebe os atalhos e os gestos. O WindowTabs mostra as notificações quando você fecha o aplicativo ou sai da tela cheia.
+Settings.pauseInFullScreen.keywords	tela cheia não perturbe fullscreen
+Settings.keepStrip	Faixa fina
+Settings.hideFully	Ocultar totalmente
+Settings.followAutoHide	Padrão
+Settings.autoHideStyle.caption	Estilo de ocultação
+Settings.autoHideStyle.description	Para ver as abas, passe o ponteiro sobre a faixa ou, se ela estiver oculta, sobre a barra de título do grupo.
+Settings.autoHideStyle.keywords	ocultar automaticamente abas passar mouse ponteiro
+Settings.hideSingleTab.caption	Modo de ocultação com uma única janela
+Settings.hideSingleTab.description	Por padrão, usa as configurações de ocultação automática.
+Settings.hideSingleTab.keywords	uma aba ocultar automaticamente
+Settings.autoHide.caption	Ocultar abas automaticamente
+Settings.autoHide.description	Escolha quando ocultar a barra de abas.
+Settings.autoHide.keywords	recolher ocultar minimizar collapse
+Settings.titleBarDrop.caption	Arrastar as barras de título para agrupar janelas
+Settings.titleBarDrop.description	Arraste uma janela pela barra de título até que sua aba fique próxima à aba de outra janela e solte.
+Settings.titleBarDrop.keywords	arrastar soltar janela mesclar
+Settings.groupBorderStyle.description	Edite a borda padrão e escolha se deseja incluir a barra de abas.
+Settings.groupBorderStyle.keywords	contorno moldura HEX arredondamento opacidade espessura cor raio barra abas ativo inativo comportamento
+Settings.borderIncludesTabs.caption	Incluir abas na borda do grupo
+Settings.borderIncludesTabs.description	Contorne também a barra de abas visível fora da janela.
+Settings.borderIncludesTabs.keywords	envolver moldura abas
+Settings.activeGroupBorderOnly.caption	Mostrar apenas a borda do grupo ativo
+Settings.activeGroupBorderOnly.description	Oculte as bordas dos grupos inativos em vez de esmaecê-las.
+Settings.activeGroupBorderOnly.keywords	foco inativo contorno
+Settings.showGroupBorders.caption	Mostrar bordas de grupo
+Settings.showGroupBorders.description	Contorne grupos de duas ou mais janelas.
+Settings.showGroupBorders.keywords	contorno moldura espessura cantos
+Settings.iconsOnly.description	As abas mostram apenas seus ícones, sem títulos.
+Settings.iconsOnly.keywords	compacto títulos
+Settings.showTabsOnSwitch.caption	Mostrar abas brevemente após alternar
+Settings.showTabsOnSwitch.description	Mostra a barra de abas por cerca de um segundo para você identificar a aba ativa.
+Settings.showTabsOnSwitch.keywords	espiar breve visualização peek
+Settings.tabPosition.caption	Posição das abas
+Settings.tabPosition.keywords	mover vertical horizontal barra lateral acima abaixo esquerda direita
+Settings.tabColumnWidthHint	Para abas laterais. Arraste a borda da coluna para ajustar a largura de um grupo até deixar apenas os ícones.
+Settings.tabColumnWidth.caption	Largura das abas verticais
+Settings.tabColumnWidth.keywords	vertical barra lateral largura tamanho
+Settings.tabAlignment.caption	Alinhamento das abas
+Settings.tabAlignment.description	Você também pode manter o botão direito do mouse pressionado sobre uma aba e arrastar a barra de abas ao longo da borda da janela.
+Settings.tabAlignment.keywords	mover alinhamento posição
+Settings.combineTaskbarIcons.caption	Combinar ícones na barra de tarefas por grupo
+Settings.combineTaskbarIcons.keywords	combinar mesclar agrupar
+Settings.replaceAltTab.caption	Usar o WindowTabs para Alt+Tab
+Settings.replaceAltTab.description	Substitui o alternador de janelas do Windows.
+Settings.replaceAltTab.keywords	alternador de janelas alternador de tarefas
+Settings.switcherStyle.caption	Estilo do alternador de janelas
+Settings.switcherStyle.description	Horizontal (ícones), Vertical (lista) ou Cartões mágicos.
+Settings.switcherStyle.keywords	layout visualização estilo
+Settings.switcherShortcuts.caption	Usar atalhos do alternador de janelas
+Settings.switcherShortcuts.description	Pressione Q para pesquisar ou F para mostrar as teclas de seleção de janelas. G mostra o grupo da janela inicial e T mostra o da janela selecionada. Pressione G ou T de novo para voltar.
+Settings.switcherShortcuts.keywords	Alt+Tab
+Settings.groupWindowsInSwitcher.caption	Agrupar janelas no Alt+Tab
+Settings.groupWindowsInSwitcher.description	Cada grupo aparece como um único item, com o mesmo ícone da barra de tarefas.
+Settings.groupWindowsInSwitcher.keywords	alternador de janelas
+Settings.nextTab.caption	Ir para a próxima aba
+Settings.nextTab.description	Mostra a janela da aba seguinte do grupo.
+Settings.previousTab.caption	Ir para a aba anterior
+Settings.previousTab.description	Mostra a janela da aba anterior do grupo.
+Settings.lastUsedTab.caption	Ir para a última aba usada
+Settings.lastUsedTab.description	Volta para a aba ativa anterior; pressione novamente para retornar a esta.
+Settings.lastUsedTab.keywords	atalho recente voltar alternar
+Settings.searchTabs.caption	Alternar janelas
+Settings.searchTabs.description	Alterna para uma janela pelo título ou nome do aplicativo.
+Settings.searchTabs.keywords	buscar encontrar localizar
+Settings.switchGroups.caption	Alternar grupos
+Settings.switchGroups.description	Alterna para um grupo de janelas por nome, título ou aplicativo.
+Settings.switchGroups.keywords	encontrar grupo abas
+Settings.listNext.caption	Descer na lista
+Settings.listNext.description	Move a seleção para baixo como a tecla ↓. Funciona apenas na paleta de comandos e na pesquisa de janelas.
+Settings.listNext.keywords	próximo abaixo selecionar mover paleta pesquisar
+Settings.listPrevious.caption	Subir na lista
+Settings.listPrevious.description	Move a seleção para cima como a tecla ↑. Funciona apenas na paleta de comandos e na pesquisa de janelas.
+Settings.listPrevious.keywords	anterior acima selecionar mover paleta pesquisar
+Settings.commandPalette.caption	Paleta de comandos
+Settings.commandPalette.description	Pesquise comandos e configurações pelo nome. Selecione um comando para executá-lo ou uma configuração para alterar seu valor.
+Settings.commandPalette.keywords	ações pesquisar tudo
+Settings.newTab.caption	Nova aba
+Settings.newTab.description	Abre outra janela do aplicativo da aba ativa.
+Settings.newTab.keywords	nova janela iniciar
+Settings.closeTab.caption	Fechar aba
+Settings.closeTab.description	Fecha a janela da aba ativa.
+Settings.closeTab.keywords	fechar janela
+Settings.workspaceWords	espaço de trabalho layout
+Settings.saveWorkspace.caption	Salvar espaço de trabalho
+Settings.saveWorkspace.description	Salva as janelas atuais, seus grupos e suas posições em um novo espaço de trabalho.
+Settings.restoreWorkspace.caption	Restaurar espaço de trabalho
+Settings.restoreWorkspace.description	Restaura o último espaço de trabalho salvo ou restaurado.
+Settings.splitWords	exibição dividida painel
+Settings.editGroups.caption	Editar grupos…
+Settings.editGroups.description	Mova abas entre grupos ou mescle grupos inteiros. Salve para aplicar as alterações.
+Settings.editGroups.keywords	editor de grupos layout reorganizar organizar
+Settings.splitPickRight.caption	Adicionar uma janela à direita…
+Settings.splitPickRight.description	Escolha uma janela aberta para colocar à direita da atual.
+Settings.splitPickBelow.caption	Adicionar uma janela abaixo…
+Settings.splitPickBelow.description	Escolha uma janela aberta para colocar abaixo da atual.
+Settings.splitPickLeft.caption	Adicionar uma janela à esquerda…
+Settings.splitPickLeft.description	Escolha uma janela aberta para colocar à esquerda da atual.
+Settings.splitPickAbove.caption	Adicionar uma janela acima…
+Settings.splitPickAbove.description	Escolha uma janela aberta para colocar acima da atual.
+Settings.splitFocusLeft.caption	Ir para o painel à esquerda
+Settings.splitFocusLeft.description	Move o foco para o painel à esquerda do atual.
+Settings.splitFocusRight.caption	Ir para o painel à direita
+Settings.splitFocusRight.description	Move o foco para o painel à direita do atual.
+Settings.splitFocusUp.caption	Ir para o painel acima
+Settings.splitFocusUp.description	Move o foco para o painel acima do atual.
+Settings.splitFocusDown.caption	Ir para o painel abaixo
+Settings.splitFocusDown.description	Move o foco para o painel abaixo do atual.
+Settings.switchTabsByNumber.description	Mantenha uma tecla modificadora pressionada e pressione um número de 1 a 9.
+Settings.switchTabsByNumber.keywords	dígito número
+Settings.numberShortcut.caption	Tecla modificadora para 1–9
+Settings.numberShortcut.keywords	Número
+Settings.enableNumberLeader.caption	Alternar abas com uma tecla de prefixo
+Settings.enableNumberLeader.description	Pressione a tecla de prefixo e depois as teclas exibidas na aba desejada. Pressione Esc para cancelar.
+Settings.leaderKeys.caption	Teclas de seleção
+Settings.leaderKeys.description	Digite as teclas na ordem das abas, sem repeti-las. Use A–Z, 0–9 ou sinais como vírgula e ponto e vírgula.
+Settings.leaderKeys.keywords	tecla prefixo líder letras linha base
+Settings.leaderKeyPresets.0	123456789
+Settings.leaderKeyPresets.1	QWERTYUIOP
+Settings.leaderKeyPresets.2	ASDFGHJKL;
+Settings.invalidLeaderKeys	Digite pelo menos uma tecla. Use A–Z, 0–9 ou sinais de pontuação que não exijam Shift. Não repita teclas.
+Settings.numberLeader.caption	Tecla de prefixo
+Settings.tabColors	Cor da aba
+Settings.customTabColor	Cor personalizada…
+Settings.clearTabColor	Remover cor
+Settings.rememberTabColor	Lembrar a cor da aba para este aplicativo
+Settings.rememberGroupColor	Lembrar a cor da aba para este grupo
+Settings.tabColorNames.0	Cinza
+Settings.tabColorNames.1	Azul
+Settings.tabColorNames.2	Vermelho
+Settings.tabColorNames.3	Amarelo-mostarda
+Settings.tabColorNames.4	Verde
+Settings.tabColorNames.5	Rosa
+Settings.tabColorNames.6	Roxo
+Settings.tabColorNames.7	Azul-petróleo
+Settings.tabColorNames.8	Laranja
+Settings.tabColorNames.9	Violeta
+Settings.tabColorNames.10	Verde-oliva
+Settings.tabColorNames.11	Rosa intenso
+Settings.tabColorNames.12	Verde-musgo
+Settings.tabColorNames.13	Azul-marinho
+Settings.tabColorNames.14	Verde-azulado
+Settings.tabColorNames.15	Ferrugem
+Settings.tabColorNames.16	Preto
+Settings.tabColorNames.17	Branco
+Settings.tabColorSample	Aa
+Settings.tabColorMode.caption	Atribuição de cores às abas
+Settings.tabColorMode.description	Atribui cores automaticamente por janela ou aplicativo.
+Settings.tabColorMode.keywords	colorir arco-íris cor
+Settings.colorsOff	Desativado
+Settings.byWindow	Por janela
+Settings.byApp	Por aplicativo
+Settings.tabColorMenuHint	Escolha uma cor no menu da aba. Essa cor tem prioridade e aparece mesmo com a atribuição automática de cores desativada.
+Settings.tabColorStyle.caption	Mostrar cores como
+Settings.tabColorStyle.keywords	faixa preenchimento
+Settings.tabColorPreset.caption	Predefinição de cores das abas
+Settings.tabColorPreset.keywords	aba cores cor tema paleta esquema
+Settings.stripe	Faixa
+Settings.fill	Preenchimento
+Settings.numberShortcutMenuHint	No menu da aba, você pode ativar ou desativar os atalhos numéricos para cada aplicativo.
+Settings.tabShortcutsHint	Os atalhos de aba funcionam apenas em janelas com abas; desative-os para um aplicativo no menu da aba.
+Settings.numberShortcutOff	Desativado
+Settings.numberShortcutCtrl	Ctrl
+Settings.numberShortcutAlt	Alt
+Settings.activateOnHover.caption	Alternar abas ao passar o ponteiro
+Settings.activateOnHover.description	Mantenha o ponteiro sobre uma aba em vez de clicar.
+Settings.activateOnHover.keywords	passar ponteiro mouse
+Settings.tabHoverPreview.caption	Mostrar prévia da janela ao passar o ponteiro sobre a aba
+Settings.tabHoverPreview.description	Mantenha o ponteiro sobre uma aba em segundo plano para ver a janela e o título completo.
+Settings.tabHoverPreview.keywords	miniatura captura imagem prévia passar ponteiro
+Settings.shiftScroll.caption	Alternar abas com Shift e a roda do mouse
+Settings.shiftScroll.description	Funciona em qualquer lugar sobre uma janela agrupada. Sobre a barra de abas, não é preciso pressionar Shift.
+Settings.shiftScroll.keywords	roda rolagem
+Settings.ctrlScroll.caption	Mover abas com Ctrl e a roda do mouse
+Settings.ctrlScroll.description	Segure Ctrl e gire a roda do mouse sobre a barra de abas para mudar a posição da aba ativa.
+Settings.ctrlScroll.keywords	roda reordenar
+Settings.middleClickClose.caption	Fechar a aba com o botão do meio do mouse
+Settings.middleClickClose.description	Clique com a roda do mouse em uma aba para fechar a janela correspondente.
+Settings.middleClickClose.keywords	roda clique botão do meio
+Settings.tabTextColor.caption	Texto
+Settings.tabOpacity.caption	Opacidade das abas (%)
+Settings.tabOpacity.description	Abaixo de 100%, as abas ficam translúcidas e tornam-se opacas sob o ponteiro.
+Settings.tabOpacity.keywords	transparência transparente translúcido alfa
+Settings.activeTabIndicator.caption	Indicador da aba ativa
+Settings.activeTabIndicator.description	Escolha como destacar a aba ativa.
+Settings.activeTabIndicator.keywords	aba selecionada destaque
+Settings.indicatorStyles.0	Barra longa
+Settings.indicatorStyles.1	Barra curta
+Settings.indicatorStyles.2	Barra lateral
+Settings.indicatorStyles.3	Contorno
+Settings.indicatorStyles.4	Desativado
+Settings.tabTextBold.caption	Texto das abas em negrito
+Settings.tabTextBold.description	Define quais títulos de abas são exibidos em negrito.
+Settings.tabAddButton.caption	Mostrar botão de nova aba
+Settings.tabAddButton.keywords	mais adicionar janela existente passar ponteiro mostrar ocultar
+Settings.addButtonHover	Ao passar o ponteiro
+Settings.tabCloseButton.caption	Mostrar botões de fechar
+Settings.tabCloseButton.description	Define em quais abas o × para fechar a janela é exibido.
+Settings.tabCloseButton.keywords	botão fechar x ocultar
+Settings.closeOnActiveAndHover	Na aba ativa ou sob o ponteiro
+Settings.closeOnActive	Somente a aba ativa
+Settings.boldAllTabs	Todas as abas
+Settings.tabNormalBgColor.caption	Aba inativa
+Settings.tabActiveBgColor.caption	Aba ativa
+Settings.tabHighlightBgColor.caption	Aba sob o ponteiro
+Settings.tabFlashBgColor.caption	Aba que solicita atenção
+Settings.tabFlashBgColor.description	A aba usa esta cor quando a janela pede sua atenção, por exemplo, quando o botão dela pisca na barra de tarefas.
+Settings.tabFlashBgColor.keywords	aba piscar atenção alerta perigo notificação cor
+Settings.tabStyle.caption	Estilo das abas
+Settings.tabStyle.description	Escolha o formato das abas na parte superior ou inferior. Nas laterais, as abas sempre usam o estilo “Flutuantes”.
+Settings.tabStyle.keywords	forma pasta flutuante cápsula
+Settings.tabHeightHint	Abas à esquerda ou à direita têm altura mínima de 32 px.
+Settings.tabHeight.caption	Altura das abas
+Settings.tabMaxWidth.caption	Largura máxima das abas
+Settings.tabOverlap.caption	Espaçamento das abas
+Settings.tabOverlap.keywords	espaço folga intervalo
+Settings.tabIndent.caption	Margem lateral
+Settings.tabIndent.description	Distância das bordas da janela.
+Settings.tabIndent.keywords	recuo preenchimento margem
+Settings.appRules.description	Escolha quais aplicativos usam abas e quais têm as janelas agrupadas automaticamente.
+Settings.appRules.keywords	processo programa aplicativo
+Settings.workspaces.description	Salve e restaure a disposição das janelas.
+Settings.workspaces.keywords	sessão
+Settings.diagnostics.description	Relatório de solução de problemas e onde obter ajuda.
+Settings.diagnostics.keywords	sobre versão registro log
+Settings.recordResources.caption	Registrar o uso de recursos
+Settings.recordResources.description	Registra o uso de recursos em segundo plano a cada 5 segundos. Os dados das últimas 24 horas ficam apenas na memória.
+Settings.recordResources.keywords	cpu memória histórico uso monitor vazamento
+Settings.settingsLocation.caption	Local
+Settings.settingsLocation.keywords	pasta caminho portátil
+Settings.settingsBackup.caption	Backup e restauração
+Settings.settingsBackup.description	Exporte todas as configurações para um arquivo. A importação de um arquivo substitui as configurações atuais e reinicia o WindowTabs.
+Settings.settingsBackup.keywords	exportar importar
+Settings.settingsReset.caption	Redefinir para os padrões
+Settings.settingsReset.description	O WindowTabs é reiniciado após a redefinição. Por padrão, as regras de aplicativos, os espaços de trabalho e os modelos de grupo são mantidos.
+Settings.settingsReset.keywords	fábrica padrão redefinir
+Notices.lastSession	Última sessão
+Notices.restoring	Restaurando…
+Notices.deleted	Excluído
+Notices.groupNotOpen	O grupo não está aberto
+Notices.unknownApp	Não foram salvas informações sobre o aplicativo desta janela
+Notices.storeApp	Não foi possível iniciar automaticamente este aplicativo da Microsoft Store. Abra-o e tente restaurar novamente.
+Notices.noWindowLeft	O aplicativo está aberto, mas nenhuma janela dele corresponde
+Notices.noWindowAfterStart	O aplicativo foi iniciado, mas não exibiu nenhuma janela a tempo
+Notices.appGone	O arquivo do aplicativo não existe mais
+Notices.notRunning	O aplicativo não está em execução
+General.sessionOff	Desativado
+General.sessionWindows	Apenas janelas abertas
+General.sessionApps	Iniciar também os aplicativos fechados
+General.settingsImportFiles	Arquivo de configurações (*.json;*.txt)|*.json;*.txt|Todos os arquivos (*.*)|*.*
+General.settingsFile	Arquivo de configurações
+General.openFolder	Abrir pasta
+General.export	Exportar…
+General.import	Importar…
+General.settingsFileHelp	Se houver um arquivo de configurações na pasta de WindowTabs.exe, o WindowTabs usará esse arquivo em modo portátil. Caso contrário, usará a pasta %APPDATA%\\WindowTabs. Na pasta escolhida, o programa lê WindowTabsSettings.json. Se esse arquivo não existir, lê o arquivo antigo WindowTabsSettings.txt.
+General.exported	Configurações exportadas.
+General.reset	Redefinir…
+General.resetConfirm	Redefinir
+General.resetTitle	Redefinir configurações
+General.resetMessage	Redefinir as configurações e reiniciar o WindowTabs? Antes disso, será criada uma cópia de segurança que você poderá importar depois.\n\nLimpar “Regras de aplicativos” também exclui os gestos e comandos personalizados. Limpar “Espaços de trabalho” também exclui os modelos de grupo e a última sessão salva.
+General.resetAlsoClear	Limpar também:
+General.importTitle	Importar configurações
+General.notSettingsFile	Este arquivo não contém configurações do WindowTabs.
+General.tabMenuHint	No menu da aba, você pode alterar essa configuração para um único grupo.
+General.startup	Inicialização
+General.tabBehavior	Comportamento das abas
+General.taskbar	Barra de tarefas
+General.windowSwitcher	Alternador de janelas
+Appearance.system	Sistema
+Appearance.light	Claro
+Appearance.dark	Escuro
+Appearance.explorerPreview	Pré-visualização do tema do Explorador de Arquivos
+Appearance.tabColors	Cores das abas
+Appearance.show	Mostrar
+Appearance.colorPreset	Predefinição de cores
+Appearance.custom	Personalizada
+Appearance.switcherMagic	Cartões mágicos
+Appearance.switcherHorizontal	Horizontal
+Appearance.switcherVertical	Vertical
+Appearance.tabStyles.0	Unidas
+Appearance.tabStyles.1	Pasta
+Appearance.tabStyles.2	Flutuantes
+Appearance.textBefore	Antes
+Appearance.textAfter	Depois
+Appearance.colorsByCoding	As cores das abas são definidas automaticamente ao usar “Preenchimento” com “Por janela” ou “Por aplicativo”.
+Appearance.textAdjusted	A cor do texto é ajustada em algumas abas para continuar legível.
+Appearance.resetColors	Redefinir cores
+Appearance.swapActiveInactive	Trocar as cores das abas ativas e inativas entre si
+Appearance.tabLayout	Disposição das abas
+Appearance.resetTabLayout	Redefinir disposição das abas
+Appearance.presets.0	Padrão
+Appearance.presets.1	Cinza-ardósia
+Appearance.presets.2	Areia
+Appearance.presets.3	Âmbar
+Appearance.presets.4	Cor de destaque do Windows
+Appearance.pickerHelp	Seletor de cores: as teclas de seta ajustam a saturação e o brilho; Shift + teclas de seta ajustam o matiz
+Appearance.chooseColor	Escolher cor
+Appearance.decrease	Diminuir
+Appearance.increase	Aumentar
+Shortcuts.keyboard	Teclado
+Shortcuts.startHere	Comece aqui
+Shortcuts.startHereNote	Digite algumas letras para encontrar uma janela ou um grupo, executar um comando ou alterar uma configuração.
+Shortcuts.mouse	Mouse
+Shortcuts.keyboardNote	Clique em um atalho e pressione a nova combinação de teclas. Pressione Esc para cancelar. Você também pode selecionar um comando na paleta de comandos e pressionar Alt+Enter para atribuir um atalho a ele.
+Shortcuts.restoreDefaultsHelp	Restaura os atalhos padrão desta página e dos comandos e listas da paleta. Os atalhos atribuídos a janelas ou grupos são removidos.
+Shortcuts.restoreDefaults	Restaurar atalhos de teclado padrão
+Shortcuts.inUse	O atalho já está em uso
+Shortcuts.inUseByAnotherApp	Outro aplicativo usa este atalho
+Shortcuts.alreadySet	Já atribuído
+Shortcuts.usedByPalette	Usado pela paleta de comandos (definir atalho)
+Shortcuts.includeCtrlOrAlt	F1–F24, Ctrl+tecla ou Alt+tecla
+Shortcuts.includeCtrlAltOrTab	Tab, Shift+Tab, F1–F24, Ctrl+tecla ou Alt+tecla
+Shortcuts.pressShortcut	Pressione um atalho…
+Shortcuts.pressKeys	Pressione as teclas uma após a outra…
+Shortcuts.notSet	Não atribuído
+Commands.borderWidth.description	Mostre a borda a partir de duas janelas. Grupos fixados mantêm o próprio contorno.
+Commands.borderWidth.keywords	contorno moldura espessura cantos
+Commands.borderRadius.description	Arredonde os cantos da borda deste grupo ou deixe-os retos.
+Commands.borderRadius.keywords	curva moldura forma arredondamento
+Commands.useGlobalBorder.description	Use as configurações globais de visibilidade, aparência e comportamento da borda.
+Commands.useGlobalBorder.keywords	borda redefinir herdar
+Commands.groupBorderVisible.description	Controle esta borda independentemente da configuração global.
+Commands.borderActiveOnly.caption	Mostrar a borda só quando este grupo estiver ativo
+Commands.borderActiveOnly.description	Oculte a borda deste grupo quando outra janela estiver ativa.
+Commands.borderActiveOnly.keywords	foco inativo contorno
+Commands.borderTabs.caption	Incluir abas na borda deste grupo
+Commands.borderTabs.description	Contorne a barra de abas visível deste grupo.
+Commands.borderTabs.keywords	envolver moldura abas
+Commands.borderOpacity.description	Ajuste a opacidade da borda deste grupo. Bordas inativas ficam esmaecidas.
+Commands.borderOpacity.keywords	transparência contorno
+Commands.borderColor.description	Escolha uma cor para a borda ou use a cor de aba salva para este grupo.
+Commands.borderColor.keywords	moldura contorno destaque
+Commands.switchGroupWindows.caption	Alternar entre janelas deste grupo
+Commands.switchGroupWindows.description	Escolha uma janela deste grupo de abas.
+Commands.splitWords	exibição dividida painel
+Commands.splitSwap.description	Troca os dois lados da divisão que contém o painel atual.
+Commands.splitEqualize.description	Distribui o espaço igualmente entre os dois lados da divisória atual.
+Commands.splitTurn.caption	Alternar a direção da divisão
+Commands.splitTurn.description	Alterna entre painéis lado a lado e um acima do outro.
+Commands.splitClosePane.caption	Fechar o painel atual
+Commands.splitClosePane.description	O painel atual sai da exibição dividida e o painel ao lado ocupa seu lugar. A janela continua aberta como aba.
+Commands.splitWithNext.caption	Dividir a exibição com a próxima aba
+Commands.splitWithNext.description	Mostra a aba ativa e a próxima lado a lado.
+Commands.splitEnd.description	Volta à exibição em abas para mostrar uma janela por vez.
+Commands.splitFocusOther.caption	Ir para o próximo painel
+Commands.splitFocusOther.description	Percorre os painéis e volta a mostrar os que estavam ocultos.
+Commands.tabWords	aba
+Commands.renameTab.caption	Renomear aba
+Commands.renameTab.description	Altera o nome da aba ativa. Deixe o campo em branco para voltar a usar o título da janela.
+Commands.resetTabName.caption	Redefinir nome da aba
+Commands.resetTabName.description	Remove o nome personalizado para que a aba volte a mostrar o título da janela.
+Commands.pinWords	fixar desafixar manter
+Commands.pinTab.caption	Fixar aba
+Commands.pinTab.description	Fixa ou desafixa a aba ativa. As abas fixadas ficam no início do grupo e exibem um alfinete no lugar do botão de fechar. Elas permanecem abertas quando você fecha várias abas de uma vez.
+Commands.unpinTab.caption	Desafixar aba
+Commands.tabColor.caption	Cor da aba…
+Commands.tabColor.description	Escolha uma cor da paleta para a aba ativa ou deixe-a sem cor.
+Commands.tabColor.keywords	cor coloração
+Commands.colorWords	cor coloração
+Commands.swapTabColors.caption	Trocar as cores das abas ativas e inativas entre si
+Commands.swapTabColors.description	Troca as cores de fundo das abas ativas e inativas entre si.
+Commands.resetTabColors.caption	Redefinir cores das abas
+Commands.resetTabColors.description	Restaura as cores da predefinição selecionada.
+Commands.customTabColor.caption	Cor personalizada da aba…
+Commands.customTabColor.description	Escolha uma cor personalizada para a aba ativa.
+Commands.rememberTabColor.caption	Lembrar a cor da aba para este aplicativo
+Commands.rememberTabColor.description	Define a cor da aba ativa como padrão para este aplicativo. Execute o comando de novo para remover a cor salva.
+Commands.rememberGroupColor.caption	Lembrar a cor da aba para este grupo
+Commands.rememberGroupColor.description	Define a cor da aba ativa como padrão para grupos de vários aplicativos ou criados manualmente. Execute o comando de novo para remover a cor salva para o grupo.
+Commands.clearTabColor.caption	Remover cor da aba
+Commands.clearTabColor.description	Remove a cor da aba ativa e as cores salvas para o aplicativo e o grupo dessa aba.
+Commands.moveTabLeft.caption	Mover aba para a esquerda
+Commands.moveTabLeft.description	Move a aba uma posição para a esquerda, ou para cima se a barra for vertical.
+Commands.moveTabLeft.keywords	reordenar cima
+Commands.moveTabRight.caption	Mover aba para a direita
+Commands.moveTabRight.description	Move a aba uma posição para a direita, ou para baixo se a barra for vertical.
+Commands.moveTabRight.keywords	reordenar baixo
+Commands.sortTabs.description	Ordena as abas do grupo por aplicativo e depois por título da janela.
+Commands.sortTabs.keywords	ordem
+Commands.closeOtherTabs.caption	Fechar outras abas
+Commands.closeOtherTabs.description	Fecha as outras janelas do grupo. A aba ativa e as abas fixadas permanecem abertas.
+Commands.closeTabsAfter.description	Fecha as janelas à direita da aba ativa ou abaixo dela se a barra for vertical. As abas fixadas permanecem abertas.
+Commands.closeTabsAfter.keywords	aba direita abaixo depois
+Commands.closeAppTabs.caption	Fechar todas as abas deste aplicativo
+Commands.closeAppTabs.description	Fecha as janelas deste grupo que pertencem ao mesmo aplicativo da aba ativa, exceto as fixadas.
+Commands.iconNote	Disponível quando o grupo usa um único ícone na barra de tarefas.
+Commands.tabIconNote	Personalize a imagem desta aba. O ícone original continuará visível no canto inferior direito.
+Commands.restoreTabIcon.description	Remove o ícone personalizado da aba e volta a mostrar o ícone original da janela.
+Commands.changeGroupIcon.keywords	imagem ícone
+Commands.restoreGroupIcon.keywords	ícone padrão
+Commands.closeAllTabs.caption	Fechar todas as abas
+Commands.closeAllTabs.description	Fecha todas as janelas do grupo, exceto as que têm uma aba fixada.
+Commands.detachTab.caption	Mover aba para um novo grupo
+Commands.detachTab.description	Move a aba ativa para um grupo exclusivo para ela.
+Commands.detachTab.keywords	separar dividir desagrupar
+Commands.ungroupTabs.caption	Desagrupar estas janelas
+Commands.ungroupTabs.description	Separa as janelas do grupo. A janela ativa permanece no mesmo lugar.
+Commands.ungroupTabs.keywords	desagrupar separar desanexar dividir
+Commands.groupApp.caption	Agrupar as janelas deste aplicativo
+Commands.groupApp.description	Traz para este grupo todas as janelas do aplicativo ativo, inclusive as isoladas e as de outros grupos.
+Commands.groupApp.keywords	mesclar reunir combinar janelas
+Commands.newGroupDescription	Escolha as janelas abertas que deseja reunir em um novo grupo de abas.
+Commands.addExisting.description	Escolha uma ou mais janelas abertas para adicionar ao grupo atual.
+Commands.addExisting.keywords	mesclar unir janela
+Commands.moveTabToGroup.caption	Mover aba para um grupo…
+Commands.moveTabToGroup.description	Escolha o grupo para o qual deseja mover a aba ativa. Pesquise pelo nome do grupo ou pelo título de qualquer uma das abas dele.
+Commands.moveTabToGroup.keywords	unir combinar
+Commands.groupNote	A alteração vale apenas para este grupo. Para mudar o padrão dos novos grupos, abra as configurações.
+Commands.iconsOnly.description	Oculta os títulos das abas deste grupo. Execute o comando novamente para exibi-los.
+Commands.iconsOnly.keywords	títulos compacto
+Commands.groupTopmost.caption	Manter a janela ou o grupo sempre visível
+Commands.groupTopmost.description	Mantém a janela ou o grupo atual acima dos demais. Repita para desafixar.
+Commands.groupTopmost.keywords	sempre visível no topo
+Commands.keepWindowSizes.description	Cada janela mantém seu tamanho e posição ao alternar entre abas.
+Commands.keepWindowSizes.keywords	janelas independentes
+Commands.groupTabPosition.keywords	mover topo embaixo esquerda direita lateral
+Commands.groupTabAlignment.keywords	mover alinhamento centro
+Commands.groupAutoHide.keywords	recolher ocultar
+Commands.combineGroupIcons.keywords	combinar barra de tarefas
+Commands.tabsForApp.caption	Usar abas neste aplicativo
+Commands.tabsForApp.description	Ativa ou desativa as abas para o aplicativo da janela ativa.
+Commands.tabsForApp.keywords	ativar desativar aplicativo
+Commands.autoGroupApp.caption	Agrupar automaticamente as janelas deste aplicativo
+Commands.autoGroupApp.description	Agrupa automaticamente as janelas abertas pelo aplicativo atual.
+Commands.autoGroupApp.keywords	aplicativo agrupamento agrupar
+Commands.numberShortcutForApp.caption	Alternar abas pelo número neste aplicativo
+Commands.numberShortcutForApp.description	Use atalhos numéricos para selecionar uma aba pela posição neste aplicativo.
+Commands.numberShortcutForApp.keywords	dígito número aplicativo
+Commands.tabShortcutsForApp.caption	Usar atalhos de teclado para abas neste aplicativo
+Commands.tabShortcutsForApp.description	Desative esta opção para que o aplicativo gerencie os atalhos das abas, inclusive os numéricos. Os atalhos globais do WindowTabs continuam funcionando.
+Commands.tabShortcutsForApp.keywords	excluir lista negra aplicativo teclas
+Commands.mouseGesturesForApp.caption	Usar gestos neste aplicativo
+Commands.mouseGesturesForApp.description	Ao desativar esta opção, você desativa todos os gestos neste aplicativo, inclusive os globais. O próprio aplicativo passa a processar os cliques e os arrastos com o botão direito do mouse.
+Commands.mouseGesturesForApp.keywords	gestos mouse excluir clique direito
+Commands.restoreWorkspaceNamed.caption	Restaurar espaço de trabalho…
+Commands.restoreWorkspaceNamed.description	Escolha um espaço de trabalho salvo para restaurar as janelas e a disposição delas.
+Commands.restoreWorkspaceNamed.keywords	layout disposição
+Commands.deleteWorkspace.caption	Excluir espaço de trabalho…
+Commands.deleteWorkspace.description	O espaço de trabalho salvo é excluído assim que você o seleciona. As janelas abertas continuam abertas.
+Commands.deleteWorkspace.keywords	remover excluir layout disposição
+Commands.openSettings.caption	Abrir configurações
+Commands.openSettings.description	Abre as configurações do WindowTabs para ajustar a aparência, os atalhos de teclado e as regras de aplicativos.
+Commands.openSettings.keywords	preferências opções
+Commands.settingsPage.keywords	abrir página
+Commands.exit.description	Encerra o WindowTabs e volta a exibir cada janela separadamente.
+Commands.exit.keywords	sair fechar
+Commands.refreshWindows.caption	Procurar janelas novamente
+Commands.refreshWindows.description	Procura janelas abertas que o WindowTabs não detectou e agrupa as que atendem aos critérios.
+Commands.refreshWindows.keywords	procurar atualizar recarregar
+Commands.minimizeWindow.caption	Minimizar janela
+Commands.minimizeWindow.description	Minimiza a janela ativa.
+Commands.minimizeWindow.keywords	janela ocultar minimizar
+Commands.toggleMaximizeWindow.caption	Maximizar ou restaurar a janela
+Commands.toggleMaximizeWindow.description	Maximiza a janela ativa ou restaura seu tamanho anterior se já estiver maximizada.
+Commands.toggleMaximizeWindow.keywords	janela maximizar restaurar ampliar
+Commands.snapWindowLeft.caption	Ajustar a janela à metade esquerda da tela
+Commands.snapWindowLeft.description	Posiciona a janela ativa na metade esquerda da tela em que ela está.
+Commands.snapWindowLeft.keywords	janela ajustar esquerda metade lado
+Commands.snapWindowRight.caption	Ajustar a janela à metade direita da tela
+Commands.snapWindowRight.description	Posiciona a janela ativa na metade direita da tela em que ela está.
+Commands.snapWindowRight.keywords	janela ajustar direita metade lado
+Commands.moveWindowNextMonitor.caption	Mover a janela para o próximo monitor
+Commands.moveWindowNextMonitor.description	Move a janela ativa para a próxima tela.
+Commands.moveWindowNextMonitor.keywords	janela monitor tela mover próximo
+Commands.closeWindow.caption	Fechar janela
+Commands.closeWindow.description	Fecha a janela ativa, com ou sem abas.
+Commands.closeWindow.keywords	janela fechar sair
+Commands.systemScreenshot.caption	Fazer captura de tela
+Commands.systemScreenshot.description	Abre a Ferramenta de Captura do Windows (ms-screenclip:).
+Commands.systemScreenshot.keywords	captura tela recorte OCR screenclip
+GroupEditor.noNewWindow	O aplicativo não abriu uma nova janela. Talvez ele só permita abrir uma janela por vez.
+GroupEditor.temporaryTab	Aba temporária. As regras do aplicativo não mudam.
+GroupEditor.undo	Desfazer (Ctrl+Z)
+GroupEditor.redo	Refazer (Ctrl+Y)
+GroupEditor.groupByApp	Agrupar por aplicativo
+GroupEditor.previews	Mostrar visualizações
+GroupEditor.previewSetting.caption	Prévias das janelas no editor de grupos
+GroupEditor.previewSetting.description	Mostra prévias no editor de grupos e as distribui em várias linhas quando necessário.
+GroupEditor.previewSetting.keywords	editor grupos miniatura prévia
+GroupEditor.title	Editar grupos
+GroupEditor.save	Salvar
+GroupEditor.hint	Arraste as abas pela barra ou solte-as em um painel. O botão no canto divide o painel. Clique com o botão direito em uma aba para ver mais opções. Pressione Esc para voltar.
+GroupEditor.noGroup	Não há grupos ou janelas para editar nesta área de trabalho.
+GroupEditor.groupedByApp	Agrupadas por aplicativo.
+GroupEditor.nothingChanged	Nenhuma alteração.
+GroupEditor.dropHere	Solte uma janela aqui
+GroupEditor.splitButton	Dividir este painel
+GroupEditor.closeBin	Fechar ao salvar
+GroupEditor.closeBinEmpty	Solte aqui para fechar ao salvar
+GroupEditor.closeRow	Fechar as janelas deste grupo ao salvar
+GroupEditor.newGroup	Novo grupo
+GroupEditor.notGrouped	Sem grupo
+GroupEditor.moveTo	Mover para
+GroupEditor.closeOnSave	Fechar ao salvar
+GroupEditor.closeSelectedOnSave	Fechar as janelas selecionadas ao salvar
+GroupEditor.keepOpen	Manter aberta
+GroupEditor.goToWindow	Ir para a janela
+GroupEditor.expandRow	Expandir
+GroupEditor.collapseRow	Recolher
+GroupEditor.overviewHint	Arraste as abas entre as linhas ou para “+ Novo grupo” para criar um grupo separado. Para mesclar duas linhas, arraste uma delas por uma área vazia e solte-a sobre a outra. Clique com o botão direito para ver mais opções.
+GroupEditor.leavePane	Remover do painel
+GroupEditor.mergeInto	Mesclar com
+GroupEditor.ungroup	Desagrupar
+CommandLine.usage	Uso: WindowTabs [opção]\n\nOpções:\n  -c, --command <id> [opção]    Executa um comando pelo ID. Se houver opções,\n                                use o nome mostrado na paleta de comandos.\n  -w, --workspace <nome>        Restaura um espaço de trabalho salvo.\n  -g, --group <programa>...     Inicia os programas e agrupa as janelas que eles abrirem.\n      --commands                Lista os comandos e seus identificadores.\n      --workspaces              Lista os nomes dos espaços de trabalho salvos.\n  -h, --help                    Mostra esta ajuda.\n\nSem opções, o WindowTabs é iniciado e substitui a instância que estiver em execução.\n\nExemplos:\n  WindowTabs --commands\n  WindowTabs --workspaces\n  WindowTabs --command next-tab\n  WindowTabs --command tab-color Azul\n  WindowTabs --command group-tab-position Esquerda\n  WindowTabs --command restore-workspace-named "Project A"\n  WindowTabs --workspace "Project A"\n  WindowTabs --group notepad.exe "C:\\Program Files\\App\\app.exe"\n\nOs comandos de janela atuam na janela em primeiro plano. Use um atalho ou uma ferramenta\nde atalhos de teclado. Se você executar o comando em um terminal, ele atuará no próprio terminal.
+CommandLine.seeHelp	Execute WindowTabs --help para listar as opções.
+CommandLine.notListening	O WindowTabs está em execução, mas não respondeu ao comando. Reinicie o WindowTabs e tente de novo.
+TabSearch.prompt	Digite o título de uma janela ou o nome de um aplicativo para alternar entre janelas
+TabSearch.noMatches	Nenhuma janela correspondente.
+TabSearch.otherDesktop	Outra área de trabalho
+TabSearch.actions	Ações
+TabSearch.groups	Grupos
+TabSearch.actionPrompt	Digite um comando ou o nome de uma configuração
+TabSearch.groupPrompt	Digite o nome do grupo, o título da janela ou o nome do aplicativo para alternar entre grupos
+TabSearch.choicePrompt	Escolha uma opção ou digite para filtrar
+TabSearch.noActions	Nenhum comando ou configuração correspondente.
+TabSearch.noGroups	Nenhum grupo correspondente.
+TabSearch.noOpenGroups	Nenhum grupo aberto.
+TabSearch.noChoices	Nenhuma opção correspondente.
+TabSearch.colorRefused	Digite uma cor no formato #RRGGBB.
+TabSearch.setShortcut	Definir atalho de teclado
+TabSearch.on	Ativado
+TabSearch.off	Desativado
+WindowsShortcuts.common	Atalhos frequentes
+WindowsShortcuts.screenOcr	Extrair texto da tela (OCR)
+WindowsShortcuts.find	Pesquisar por nome ou tecla
+WindowsShortcuts.maximizeWindow	Maximizar janela
+WindowsShortcuts.restoreOrMinimize	Restaurar ou minimizar a janela
+WindowsShortcuts.moveMonitorRight	Mover janela para o monitor à direita
+WindowsShortcuts.moveMonitorLeft	Mover janela para o monitor à esquerda
+WindowsShortcuts.groups.0	Windows
+WindowsShortcuts.groups.1	Menu Iniciar
+WindowsShortcuts.groups.2	Menu Iniciar
+WindowsShortcuts.groups.3	Alternar entre janelas na ordem em que foram abertas
+WindowsShortcuts.groups.4	Fechar a janela ou, na área de trabalho, abrir a caixa de diálogo de desligamento
+WindowsShortcuts.groups.5	Abrir o menu do sistema da janela ativa
+WindowsShortcuts.groups.6	Escolher uma janela aberta
+WindowsShortcuts.groups.7	Voltar
+WindowsShortcuts.groups.8	Avançar
+WindowsShortcuts.groups.9	Subir uma tela
+WindowsShortcuts.groups.10	Descer uma tela
+WindowsShortcuts.groups.11	Copiar uma captura da janela ativa para a área de transferência
+WindowsShortcuts.groups.12	Abrir a Ferramenta de Captura ou copiar a tela inteira, conforme as configurações
+WindowsShortcuts.groups.13	Mover o foco para a primeira ação sugerida, se houver
+WindowsShortcuts.groups.14	Mover o foco da Área Restrita do Windows para o host
+WindowsShortcuts.groups.15	Fechar o documento ativo
+WindowsShortcuts.groups.16	Atualizar janela
+WindowsShortcuts.groups.17	Atualizar janela
+WindowsShortcuts.groups.18	Atualizar janela
+WindowsShortcuts.groups.19	Cancelar ou parar
+WindowsShortcuts.groups.20	Alternar o foco entre os elementos da janela
+WindowsShortcuts.groups.21	Ativar a barra de menus
+WindowsShortcuts.groups.22	Alternar o layout do teclado
+WindowsShortcuts.groups.23	Ativar ou desativar o IME chinês
+WindowsShortcuts.groups.24	Configurações rápidas (Windows 11) ou Central de Ações (Windows 10)
+WindowsShortcuts.groups.25	Mover o foco para a dica do Windows
+WindowsShortcuts.groups.26	Ativar ou desativar o HDR
+WindowsShortcuts.groups.27	Copilot ou Pesquisa (Windows 11)
+WindowsShortcuts.groups.28	Mostrar ou ocultar a data e a hora
+WindowsShortcuts.groups.29	Ajustar a janela à metade inferior da tela
+WindowsShortcuts.groups.30	Ajustar a janela à metade superior da tela
+WindowsShortcuts.groups.31	Mover o foco para o teclado durante o ditado
+WindowsShortcuts.groups.32	Silenciar ou reativar o microfone em aplicativos compatíveis
+WindowsShortcuts.groups.33	Espiar a área de trabalho
+WindowsShortcuts.groups.34	Ativar ou desativar filtros de cor (é preciso habilitar o atalho)
+WindowsShortcuts.groups.35	Ativar ou desativar o Narrador
+WindowsShortcuts.groups.36	Procurar computadores na rede
+WindowsShortcuts.groups.37	Assistência Rápida
+WindowsShortcuts.groups.38	Redefinir o driver de vídeo se a tela ficar preta
+WindowsShortcuts.groups.39	Método de entrada anterior
+WindowsShortcuts.groups.40	Abrir as configurações de saída de som (Windows 11)
+WindowsShortcuts.groups.41	Fechar a Lupa
+WindowsShortcuts.groups.42	Hub de Feedback
+WindowsShortcuts.groups.43	Reconverter texto com o IME
+WindowsShortcuts.groups.44	Game Bar
+WindowsShortcuts.groups.45	Digitação por voz
+WindowsShortcuts.groups.46	Minimizar ou restaurar as outras janelas
+WindowsShortcuts.groups.47	Recall (em PCs compatíveis)
+WindowsShortcuts.groups.48	Abrir o painel Transmitir para escolher uma tela sem fio
+WindowsShortcuts.groups.49	Bloquear o computador
+WindowsShortcuts.groups.50	Minimizar todas as janelas
+WindowsShortcuts.groups.51	Diminuir zoom da Lupa
+WindowsShortcuts.groups.52	Notificações e calendário
+WindowsShortcuts.groups.53	Bloquear ou desbloquear a rotação da tela
+WindowsShortcuts.groups.54	Escolher o modo de projeção
+WindowsShortcuts.groups.55	Sistema > Sobre
+WindowsShortcuts.groups.56	Painel de emojis
+WindowsShortcuts.groups.57	Painel de emojis
+WindowsShortcuts.groups.58	Aumentar zoom da Lupa
+WindowsShortcuts.groups.59	Salvar uma captura da tela inteira em Imagens/Capturas de Tela
+WindowsShortcuts.groups.60	Pesquisa do Windows
+WindowsShortcuts.groups.61	Restaurar a altura da janela
+WindowsShortcuts.groups.62	Tela inteira em aplicativos UWP
+WindowsShortcuts.groups.63	Restaurar janelas minimizadas
+WindowsShortcuts.groups.64	Gravar uma área da tela
+WindowsShortcuts.groups.65	Extrair texto com a Ferramenta de Captura
+WindowsShortcuts.groups.66	Layout de teclado anterior
+WindowsShortcuts.groups.67	Estender a janela na vertical
+WindowsShortcuts.groups.68	Alternar entre notificações
+WindowsShortcuts.groups.69	Próximo layout de teclado
+WindowsShortcuts.groups.70	Configurações de acessibilidade
+WindowsShortcuts.groups.71	Widgets
+WindowsShortcuts.groups.72	Menu de acesso rápido
+WindowsShortcuts.groups.73	Alternar a entrada entre a área de trabalho e o Windows Mixed Reality (versões anteriores)
+WindowsShortcuts.groups.74	Layouts de ajuste (Windows 11)
+WindowsShortcuts.groups.75	Edição de texto
+WindowsShortcuts.groups.76	Excluir o caractere anterior
+WindowsShortcuts.groups.77	Excluir o próximo caractere
+WindowsShortcuts.groups.78	Selecionar tudo
+WindowsShortcuts.groups.79	Negrito
+WindowsShortcuts.groups.80	Itálico
+WindowsShortcuts.groups.81	Sublinhado
+WindowsShortcuts.groups.82	Excluir a palavra anterior
+WindowsShortcuts.groups.83	Excluir a próxima palavra
+WindowsShortcuts.groups.84	Palavra anterior
+WindowsShortcuts.groups.85	Próxima palavra
+WindowsShortcuts.groups.86	Próximo parágrafo
+WindowsShortcuts.groups.87	Parágrafo anterior
+WindowsShortcuts.groups.88	Início do documento
+WindowsShortcuts.groups.89	Fim do documento
+WindowsShortcuts.groups.90	Localizar texto
+WindowsShortcuts.groups.91	Substituir texto
+WindowsShortcuts.groups.92	Colar como texto sem formatação
+WindowsShortcuts.groups.93	Copiar seleção
+WindowsShortcuts.groups.94	Colar o conteúdo da área de transferência
+WindowsShortcuts.groups.95	Recortar
+WindowsShortcuts.groups.96	Refazer
+WindowsShortcuts.groups.97	Próxima linha
+WindowsShortcuts.groups.98	Linha anterior
+WindowsShortcuts.groups.99	Caractere anterior
+WindowsShortcuts.groups.100	Próximo caractere
+WindowsShortcuts.groups.101	Início da linha
+WindowsShortcuts.groups.102	Fim da linha
+WindowsShortcuts.groups.103	Página abaixo
+WindowsShortcuts.groups.104	Página acima
+WindowsShortcuts.groups.105	Recuar até a próxima parada de tabulação
+WindowsShortcuts.groups.106	Estender a seleção um parágrafo para baixo
+WindowsShortcuts.groups.107	Estender a seleção um parágrafo para cima
+WindowsShortcuts.groups.108	Selecionar até o fim do documento
+WindowsShortcuts.groups.109	Selecionar até o início do documento
+WindowsShortcuts.groups.110	Selecionar a palavra anterior
+WindowsShortcuts.groups.111	Selecionar a próxima palavra
+WindowsShortcuts.groups.112	Estender a seleção uma linha para baixo
+WindowsShortcuts.groups.113	Estender a seleção uma linha para cima
+WindowsShortcuts.groups.114	Selecionar até o fim da linha
+WindowsShortcuts.groups.115	Selecionar até o início da linha
+WindowsShortcuts.groups.116	Selecionar o caractere anterior
+WindowsShortcuts.groups.117	Selecionar o próximo caractere
+WindowsShortcuts.groups.118	Estender a seleção uma página para baixo
+WindowsShortcuts.groups.119	Estender a seleção uma página para cima
+WindowsShortcuts.groups.120	Explorador de Arquivos
+WindowsShortcuts.groups.121	Mover o foco para a barra de endereços
+WindowsShortcuts.groups.122	Mover o foco para a barra de endereços
+WindowsShortcuts.groups.123	Propriedades do item
+WindowsShortcuts.groups.124	Voltar à pasta anterior no histórico
+WindowsShortcuts.groups.125	Voltar à pasta anterior no histórico
+WindowsShortcuts.groups.126	Avançar para a próxima pasta no histórico
+WindowsShortcuts.groups.127	Subir um nível
+WindowsShortcuts.groups.128	Mostrar ou ocultar o painel de visualização
+WindowsShortcuts.groups.129	Mostrar ou ocultar o painel de detalhes
+WindowsShortcuts.groups.130	Mover o item para a Lixeira
+WindowsShortcuts.groups.131	Mover o item para a Lixeira
+WindowsShortcuts.groups.132	Excluir o item selecionado sem enviá-lo para a Lixeira
+WindowsShortcuts.groups.133	Mover o foco para a caixa de pesquisa de arquivos
+WindowsShortcuts.groups.134	Mover o foco para a caixa de pesquisa de arquivos
+WindowsShortcuts.groups.135	Pesquisar arquivos
+WindowsShortcuts.groups.136	Nova janela do Explorador de Arquivos
+WindowsShortcuts.groups.137	Ajustar a largura das colunas ao conteúdo (teclado numérico)
+WindowsShortcuts.groups.138	Expandir pastas no painel de navegação
+WindowsShortcuts.groups.139	Nova pasta
+WindowsShortcuts.groups.140	Aba anterior
+WindowsShortcuts.groups.141	Nova aba
+WindowsShortcuts.groups.142	Fechar a aba atual ou a janela se for a última aba
+WindowsShortcuts.groups.143	Próxima aba
+WindowsShortcuts.groups.144	Ir para o fim da lista de arquivos
+WindowsShortcuts.groups.145	Ir para o início da lista de arquivos
+WindowsShortcuts.groups.146	Renomear item
+WindowsShortcuts.groups.147	Ativar a barra de endereços para editar o caminho
+WindowsShortcuts.groups.148	Atualizar pasta
+WindowsShortcuts.groups.149	Alternar entre os painéis do Explorador de Arquivos
+WindowsShortcuts.groups.150	Entrar ou sair da tela inteira
+WindowsShortcuts.groups.151	Recolher a pasta ou selecionar a pasta pai
+WindowsShortcuts.groups.152	Expandir a pasta ou selecionar uma subpasta
+WindowsShortcuts.groups.153	Estender a seleção de arquivos
+WindowsShortcuts.groups.154	Mover o foco sem alterar a seleção
+WindowsShortcuts.groups.155	Menu de contexto do item
+WindowsShortcuts.groups.156	Expandir todas as subpastas (teclado numérico)
+WindowsShortcuts.groups.157	Expandir pasta (teclado numérico)
+WindowsShortcuts.groups.158	Recolher pasta (teclado numérico)
+WindowsShortcuts.groups.159	Áreas de trabalho virtuais
+WindowsShortcuts.groups.160	Nova área de trabalho virtual
+WindowsShortcuts.groups.161	Próxima área de trabalho virtual
+WindowsShortcuts.groups.162	Área de trabalho virtual anterior
+WindowsShortcuts.groups.163	Fechar a área de trabalho virtual atual
+WindowsShortcuts.groups.164	Barra de tarefas
+WindowsShortcuts.groups.165	Mover o foco para o primeiro ícone da área de notificação
+WindowsShortcuts.groups.166	Mover o foco para o próximo aplicativo da barra de tarefas
+WindowsShortcuts.groups.167	Ao navegar na barra de tarefas, mover o foco para o aplicativo anterior
+WindowsShortcuts.groups.168	Abrir as configurações da barra de tarefas quando um item dela estiver em foco
+WindowsShortcuts.groups.169	Mover o ícone em foco na barra de tarefas
+WindowsShortcuts.groups.170	Prompt de Comando
+WindowsShortcuts.groups.171	Copiar o texto selecionado ou enviar um sinal de interrupção se nada estiver selecionado
+WindowsShortcuts.groups.172	Copiar seleção do console
+WindowsShortcuts.groups.173	Colar no console
+WindowsShortcuts.groups.174	Colar no console
+WindowsShortcuts.groups.175	Entrar no modo de marcação
+WindowsShortcuts.groups.176	Selecionar um bloco de texto no modo de marcação
+WindowsShortcuts.groups.177	Mover o cursor do console
+WindowsShortcuts.groups.178	Página anterior do console
+WindowsShortcuts.groups.179	Próxima página do console
+WindowsShortcuts.groups.180	Ir para o início do buffer no modo de marcação
+WindowsShortcuts.groups.181	Ir para o fim do buffer no modo de marcação
+WindowsShortcuts.groups.182	Apagar até o início da linha ou, se estiver vazia, rolar até o início do buffer
+WindowsShortcuts.groups.183	Apagar até o fim da linha ou, se estiver vazia, voltar ao prompt
+WindowsShortcuts.groups.184	Rolar para cima no histórico
+WindowsShortcuts.groups.185	Rolar para baixo no histórico
+WindowsShortcuts.groups.186	Inserir meia-risca – (Lupa desativada)
+WindowsShortcuts.groups.187	Inserir travessão —
+WindowsShortcuts.groups.188	Navegação nos menus
+WindowsShortcuts.groups.189	Fechar submenu
+WindowsShortcuts.groups.190	Abrir submenu
+WindowsShortcuts.groups.191	Caixas de diálogo
+WindowsShortcuts.groups.192	Expandir a lista ativa
+WindowsShortcuts.groups.193	Próxima guia da caixa de diálogo
+WindowsShortcuts.groups.194	Guia anterior da caixa de diálogo
+WindowsShortcuts.groups.195	Próximo controle
+WindowsShortcuts.groups.196	Controle anterior
+WindowsShortcuts.groups.197	Alternar o estado da caixa de seleção em foco
+WindowsShortcuts.groups.198	Subir um nível no seletor de arquivos
+WindowsShortcuts.groups.199	Selecionar outro botão de opção do grupo
+WindowsShortcuts.groups.200	Configurações
+WindowsShortcuts.groups.201	Navegar pelas configurações
+WindowsShortcuts.groups.202	Página de configurações anterior
+WindowsShortcuts.groups.203	Ativar o item selecionado nas configurações
+WindowsShortcuts.groups.204	Ativar o item selecionado nas configurações
+WindowsShortcuts.groups.205	Controle anterior nas configurações
+WindowsShortcuts.groups.206	Próximo controle nas configurações
+WindowsShortcuts.groups.207	Recursos antigos do Windows 10
+WindowsShortcuts.groups.208	Abrir a Cortana (versões anteriores do Windows 10)
+WindowsShortcuts.groups.209	Barra de botões
+WindowsShortcuts.groups.210	Notificações do My People (Shoulder Taps)
+WindowsShortcuts.groups.211	Mostrar comandos em um aplicativo em tela inteira
+WindowsShortcuts.groups.212	Mover um bloco do menu Iniciar
+WindowsShortcuts.groups.213	Agrupar blocos do menu Iniciar em uma pasta
+WindowsCommands.quickAdd	Adicionar comandos do Windows rapidamente
+WindowsCommands.find	Pesquisar por nome ou comando
+WindowsCommands.groups.0	Aplicativos e arquivos
+WindowsCommands.groups.1	Calculadora
+WindowsCommands.groups.2	Bloco de Notas
+WindowsCommands.groups.3	Ferramenta de Captura
+WindowsCommands.groups.4	Paint
+WindowsCommands.groups.5	Mapa de Caracteres
+WindowsCommands.groups.6	Explorador de Arquivos
+WindowsCommands.groups.7	Downloads
+WindowsCommands.groups.8	Lixeira
+WindowsCommands.groups.9	Ferramentas do sistema
+WindowsCommands.groups.10	Gerenciador de Tarefas
+WindowsCommands.groups.11	Conexão de Área de Trabalho Remota
+WindowsCommands.groups.12	Painel de Controle
+WindowsCommands.groups.13	Visualizador de Eventos
+WindowsCommands.groups.14	Mixer de volume
+WindowsCommands.groups.15	Monitor de Recursos
+WindowsCommands.groups.16	Informações do Sistema
+WindowsCommands.groups.17	Lupa
+WindowsCommands.groups.18	Teclado Virtual
+WindowsCommands.groups.19	Configurações do Windows
+WindowsCommands.groups.20	Configurações de tela
+WindowsCommands.groups.21	Configurações de som
+WindowsCommands.groups.22	Configurações de Bluetooth
+WindowsCommands.groups.23	Configurações de rede e Internet
+WindowsCommands.groups.24	Aplicativos de inicialização
+WindowsCommands.groups.25	Aplicativos instalados
+WindowsCommands.groups.26	Windows Update
+WindowsCommands.groups.27	Energia e sessão
+WindowsCommands.groups.28	Reiniciar agora
+WindowsCommands.groups.29	Reiniciar em 60 segundos
+WindowsCommands.groups.30	Desligar agora
+WindowsCommands.groups.31	Desligar em 60 segundos
+WindowsCommands.groups.32	Sair da conta
+WindowsCommands.groups.33	Hibernar
+WindowsCommands.groups.34	Cancelar desligamento ou reinicialização agendada
+MouseGestures.quickAddShortcut	Adicionar atalhos de teclado do Windows rapidamente
+MouseGestures.clipboardHistory	Histórico da área de transferência
+MouseGestures.windowsSettings	Configurações do Windows
+MouseGestures.runDialog	Caixa de diálogo Executar
+MouseGestures.snapLeft	Ajustar a janela à esquerda
+MouseGestures.snapRight	Ajustar a janela à direita
+MouseGestures.paste	Colar
+MouseGestures.undo	Desfazer
+MouseGestures.showDesktop	Mostrar ou ocultar a área de trabalho
+MouseGestures.taskManager	Gerenciador de Tarefas
+MouseGestures.taskView	Visão de tarefas
+MouseGestures.edgeOrCorner	Borda ou canto
+MouseGestures.middleClick	Clique do meio
+MouseGestures.cornerDwell	Canto ativo
+MouseGestures.pickScreenPosition	Escolha uma posição no contorno da tela.
+MouseGestures.keyPress	Pressionamento de tecla
+MouseGestures.triggerKey	Tecla ou atalho de ativação
+MouseGestures.needTriggerKey	Primeiro registre uma tecla de ativação.
+MouseGestures.directions	Gestos direcionais
+MouseGestures.freehand	Gesto à mão livre
+MouseGestures.samplesLabel	Amostras de gestos
+MouseGestures.testGesture	Testar gesto
+MouseGestures.testHint	Desenhe novamente para testar
+MouseGestures.drawSample	Segure o botão do mouse e desenhe o gesto em um só traço.
+MouseGestures.currentGesture	Gesto atual
+MouseGestures.trialMatch	Corresponde ao gesto atual
+MouseGestures.trialOther	Corresponde a outro gesto
+MouseGestures.candidateRanking	Gestos possíveis por semelhança
+MouseGestures.ambiguousMatch	Dois gestos são parecidos demais
+MouseGestures.trialMiss	Nenhuma correspondência clara
+MouseGestures.saveAsSample	Salvar como amostra
+MouseGestures.addSample	Adicionar amostra
+MouseGestures.removeSample	Remover este desenho
+MouseGestures.similarShape	Gesto semelhante
+MouseGestures.recordedSamples	Amostra salva
+MouseGestures.validSample	Desenhe um traço mais longo para registrar uma amostra.
+MouseGestures.scopes	Aplica-se a
+MouseGestures.everywhere	Em todo lugar
+MouseGestures.allApps	Todos os aplicativos
+MouseGestures.addApp	Adicionar aplicativo
+MouseGestures.addAction	Adicionar ação
+MouseGestures.drawInstead	Desenhe com o mouse
+MouseGestures.hideDrawing	Ocultar a área de desenho
+MouseGestures.editAction	Editar ação
+MouseGestures.gesture	Gesto
+MouseGestures.action	Ação
+MouseGestures.does	Executa
+MouseGestures.commandKind	Comando
+MouseGestures.shortcutSequence	Atalhos (até 3 em sequência)
+MouseGestures.keysKind	Atalho de teclado
+MouseGestures.runKind	Programa
+MouseGestures.resetEverywhere	Restaurar os gestos padrão para todos os aplicativos
+MouseGestures.resetApp	Restaurar os gestos padrão deste aplicativo
+MouseGestures.legend	Pressione o botão direito no círculo e solte na seta
+MouseGestures.targetWindow	O gesto vale para a janela onde você apertou o botão direito, mesmo se sair dela.
+MouseGestures.holdToDrag	Para arrastar com o botão direito, espere um instante ou segure Shift, Ctrl ou Alt.
+MouseGestures.passedToApp	Clique com o botão direito enviado ao aplicativo
+MouseGestures.browserPreset	predefinição do navegador
+MouseGestures.explorerPreset	predefinição do Explorador de Arquivos
+MouseGestures.startEmpty	Começar sem predefinição
+MouseGestures.noGesturesAdded	Nenhum gesto adicionado ainda.
+MouseGestures.appGesturesOff	Todos os gestos estão desativados neste aplicativo, inclusive os globais.
+MouseGestures.noOwnGestures	Este aplicativo não tem gestos próprios. Os gestos globais continuam ativos.
+MouseGestures.everywhereOff	Os gestos globais estão desativados. Os gestos específicos de cada aplicativo continuam funcionando. Ative “Em todo lugar” para voltar a usar os gestos globais.
+MouseGestures.useEverywhere	Usar os gestos para todos os aplicativos
+MouseGestures.back	Voltar
+MouseGestures.forward	Avançar
+MouseGestures.closeWebTab	Fechar aba do navegador
+MouseGestures.upOneFolder	Subir uma pasta
+MouseGestures.pickOne	Escolha um gesto
+MouseGestures.orDraw	Escolha um gesto acima ou desenhe um aqui com o mouse
+MouseGestures.thisApp	Este aplicativo
+MouseGestures.findCommand	Pesquisar comandos
+MouseGestures.keepGoing	Continue desenhando…
+MouseGestures.tooShort	Muito curto, tente novamente
+MouseGestures.tooMany	Mais de dois traços
+MouseGestures.notRecognized	Gesto não reconhecido. Faça no máximo dois traços, para cima, para baixo, para a esquerda ou para a direita.
+MouseGestures.usedEverywhere	Ação global
+MouseGestures.used	Atribuído
+MouseGestures.replaceAction	Substituir ação
+MouseGestures.runCommand	Executar um comando do WindowTabs
+MouseGestures.sendKeys	Enviar um atalho de teclado
+MouseGestures.runProgram	Executar um programa ou script
+MouseGestures.chooseCommand	Escolher um comando…
+MouseGestures.programTarget	Programa, script ou link
+MouseGestures.programArgs	Argumentos (opcionais)
+MouseGestures.runHidden	Ocultar a janela ao iniciar
+MouseGestures.runHiddenHelp	Ative esta opção para ocultar o console dos scripts executados em segundo plano. Deixe-a desativada se precisar ver ou usar a janela do aplicativo.
+MouseGestures.chooseApp	Escolher aplicativo
+MouseGestures.browseFile	Procurar arquivo…
+MouseGestures.noInstalledApps	Nenhum aplicativo encontrado. Use “Procurar arquivo…” para escolher um arquivo.
+MouseGestures.chooseProgram	Escolher programa
+MouseGestures.executableFiles	Programas (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|Todos os arquivos (*.*)|*.*
+MouseGestures.name	Nome (opcional)
+MouseGestures.add	Adicionar
+MouseGestures.needGesture	Escolha um gesto acima.
+MouseGestures.needCommand	Escolha o comando a executar.
+MouseGestures.needKeys	Clique na caixa de atalho e pressione as teclas a enviar.
+MouseGestures.needTarget	Digite o caminho de um programa, um script ou um comando a ser executado.
+MouseGestures.edgeTop	Borda superior
+MouseGestures.edgeBottom	Borda inferior
+MouseGestures.edgeLeft	Borda esquerda
+MouseGestures.edgeRight	Borda direita
+MouseGestures.scrollUp	Rolar para cima
+MouseGestures.scrollDown	Rolar para baixo
+MouseGestures.cornerTopLeft	Canto superior esquerdo
+MouseGestures.cornerTopRight	Canto superior direito
+MouseGestures.cornerBottomLeft	Canto inferior esquerdo
+MouseGestures.cornerBottomRight	Canto inferior direito
+MouseGestures.chooseAction	Escolher uma ação
+MouseGestures.noAction	Nenhuma
+MouseGestures.deleteBinding	Excluir associação
+MouseGestures.removeAction	Remover ação
+MouseGestures.customCommandsHeading	Programas e comandos personalizados
+MouseGestures.customCommandsNote	Inicie aplicativos, scripts ou ferramentas do sistema com um atalho de teclado, pela paleta de comandos ou com um gesto.
+MouseGestures.addCustomCommand	Adicionar programa ou comando
+MouseGestures.editCustomCommand	Editar programa ou comando
+MouseGestures.customCommandsEmpty	Nenhum programa ou comando personalizado adicionado ainda.
+AppRules.differentPermissions	Permissões diferentes
+AppRules.permissionGuide	Você pode agrupar apps marcados com “Permissões diferentes”. Para combinar ícones na barra de tarefas, execute o WindowTabs e todos os apps do grupo com as mesmas permissões. Prefira permissões padrão.
+AppRules.permissionHint	Permissões diferentes. É possível agrupar abas, mas a troca de janelas pode ser limitada. Para combinar ícones na barra de tarefas, execute o WindowTabs e todos os apps do grupo com as mesmas permissões.
+AppRules.addApplication	Adicionar aplicativo
+AppRules.deleteRule	Excluir
+AppRules.applicationRuleExists	Este aplicativo já tem uma regra de agrupamento.
+AppRules.groupingRules	Grupos com vários aplicativos
+AppRules.applications	Aplicativos
+AppRules.addGroup	Adicionar grupo
+AppRules.noGroups	Clique em “Adicionar grupo” para reunir janelas de vários aplicativos.
+AppRules.selectRule	Selecione um grupo ou uma regra para editar. As alterações são salvas automaticamente.
+AppRules.newRule	Nova regra
+AppRules.groupRulesHelp	Reúna janelas de vários aplicativos. Clique em um aplicativo do grupo para filtrar por título da janela ou da aba, classe da janela ou linha de comando, ou para remover o aplicativo do grupo. Se uma regra ativa abranger todas as janelas do aplicativo, não será possível alterar as configurações dele na lista acima.
+AppRules.handMadeHelp	Use “Novo grupo” ou arraste as abas para reuni-las. Ao reiniciar, o WindowTabs restaura os grupos das janelas ainda abertas antes de aplicar as regras e o agrupamento automático. “Desagrupar” remove o grupo e separa as janelas abertas.
+AppRules.application	Aplicativo
+AppRules.chooseApplication	Adicionar aplicativo
+AppRules.ungroup	Desagrupar
+AppRules.removeFromGroup	Remover do grupo
+AppRules.multiPickHint	Use Ctrl+clique para selecionar vários aplicativos
+AppRules.browseApplication	Procurar…
+AppRules.findApplication	Procurar um aplicativo
+AppRules.applicationFiles	Aplicativos (*.exe)|*.exe
+AppRules.allWindows	Todas as janelas
+AppRules.targetGroup	Grupo de destino
+AppRules.chooseGroup	Grupo existente
+AppRules.enabled	Ativado
+AppRules.addRule	Adicionar regra
+AppRules.invalidRule	Regra de agrupamento inválida
+AppRules.requiredFields	Selecione um aplicativo e um grupo de destino.
+AppRules.requiredTitle	Digite o texto que deve corresponder.
+AppRules.windowTitle	Título da janela
+AppRules.windowClass	Classe da janela
+AppRules.commandLine	Linha de comando
+AppRules.tabTitle	Título da aba
+AppRules.tabTitleHint	O título exibido na aba, incluindo um nome definido por você.
+AppRules.windowTitleHint	O texto na barra de título pode mudar de acordo com o conteúdo da janela.
+AppRules.windowClassHint	O nome da classe da janela costuma permanecer o mesmo depois que o aplicativo é reiniciado. Use esse nome se o título mudar com frequência.
+AppRules.commandLineHint	Apenas os argumentos de inicialização são comparados, sem o caminho do programa. Eles ajudam a distinguir aplicativos iniciados pelo mesmo programa, como pythonw ou java.
+AppRules.menuHeading	Janelas a incluir
+AppRules.noArguments	Nenhum argumento de inicialização foi encontrado para as janelas abertas deste aplicativo.
+AppRules.openWindowsNow	Clique em um valor para adicioná-lo. Basta que uma das linhas corresponda.
+AppRules.noOpenWindows	O aplicativo não tem nenhuma janela aberta.
+AppRules.chipTip	Inclua todas as janelas ou filtre por título da janela ou da aba, classe da janela ou linha de comando. Você também pode remover o aplicativo do grupo.
+AppRules.description	Escolha quais aplicativos terão abas. O agrupamento automático reúne as janelas de um aplicativo em um só grupo. Expanda um aplicativo para ver suas janelas.
+AppRules.tabs	Abas
+AppRules.autoGroup	Agrupamento automático
+AppRules.windowsApps	Aplicativos do Windows
+AppRules.temporaryGroup	As abas estão desativadas para este aplicativo. Esta janela não voltará ao grupo quando o WindowTabs for reiniciado.
+AppRules.unidentifiedWindow	O WindowTabs não consegue identificar esta janela. Por isso, ela não voltará ao grupo quando o WindowTabs for reiniciado.
+AppRules.notKept	Outra janela já usou o mesmo título. Esta janela não voltará ao grupo quando o WindowTabs for reiniciado.
+AppRules.handMadeGroups	Janelas agrupadas manualmente
+AppRules.scanning	Escaneando…
+Workspaces.workspace	Espaço de trabalho
+Workspaces.group	Grupo
+Workspaces.expectedNumber	O valor deve ser um número inteiro válido.
+Workspaces.expectedText	Era esperado um texto.
+Workspaces.invalidDimensions	O tamanho salvo da janela é inválido.
+Workspaces.attachmentFailed	Não foi possível confirmar o grupo da janela após a restauração.
+Workspaces.independentWindows	Janelas não agrupadas
+Workspaces.launchMissing	Iniciar automaticamente os aplicativos ausentes
+Workspaces.launchMissingDescription	Se uma janela não for encontrada ao restaurar um espaço de trabalho ou grupo, o WindowTabs inicia o aplicativo correspondente e tenta novamente.
+Workspaces.includeIndependent	Incluir janelas não agrupadas
+Workspaces.independentDescription	Salvar a posição das janelas que não pertencem a nenhum grupo de abas.
+Workspaces.groupsNow	Grupos atuais
+Workspaces.groupsNowDescription	Reorganize as abas e os painéis desta área de trabalho.
+Workspaces.savedWorkspaces	Espaços de trabalho salvos
+Workspaces.savedDescription	Salve os grupos e as posições das janelas.
+Workspaces.help	Como usar\n1  Agrupe e posicione as janelas e clique em “Salvar espaço de trabalho”.\n2  Selecione um espaço de trabalho ou um de seus grupos e clique em “Restaurar seleção”.\n3  Para mudar um nome ou o modo de comparar títulos, clique duas vezes no item ou passe o ponteiro sobre ele e clique no botão de edição.\nO WindowTabs procura primeiro nas janelas abertas. Se o título mudou, ele ainda pode identificar a janela pelo aplicativo.\nPor padrão, o WindowTabs tenta iniciar os aplicativos das janelas que faltam. Se desativar essa opção, você poderá iniciar os aplicativos disponíveis pelos resultados.
+Workspaces.saveCurrent	Salvar espaço de trabalho
+Workspaces.restoreSelected	Restaurar seleção
+Workspaces.matchMethod	Tipo de correspondência
+Workspaces.exactMatch	Correspondência exata
+Workspaces.startsWith	Começa com
+Workspaces.endsWith	Termina com
+Workspaces.contains	Contém
+Workspaces.regularExpression	Expressão regular
+Workspaces.restoreTitle	Restauração do espaço de trabalho
+Workspaces.restoredState	Restaurado
+Workspaces.notFoundState	Não encontrado
+Workspaces.failedState	Falhou
+Workspaces.notFoundHint	As janelas podem estar fechadas ou os aplicativos correspondentes podem não estar em execução.
+Workspaces.noneSaved	Nenhum espaço de trabalho salvo ainda
+Workspaces.invalidSetting	Configuração inválida do espaço de trabalho
+Workspaces.dataWarnings	Dados do espaço de trabalho
+Workspaces.titleInvalid	O texto a comparar está ausente ou tem mais de 4.096 caracteres.
+Workspaces.unknownMatchMethod	Método de correspondência de título desconhecido.
+Workspaces.expectedObject	Era esperado um objeto.
+Workspaces.expectedList	: era esperada uma lista.
+Workspaces.missingPlacement	Faltam os dados de posição da janela.
+Workspaces.invalidTabLayout	O layout de abas salvo é inválido. O grupo usará o layout padrão atual.
+Workspaces.invalidSplit	A exibição dividida salva é inválida. O grupo será restaurado sem dividir a exibição.
+Workspaces.noValidWindows	Não há janelas válidas neste grupo.
+Workspaces.unsupportedVersion	Este formato de espaço de trabalho não é compatível. Os espaços de trabalho salvos não serão alterados.
+Diagnostics.rawReport	Ver JSON bruto
+Diagnostics.taskbarSummary	Agrupamento na barra de tarefas
+Diagnostics.noGroups	Nenhum grupo com várias janelas
+Diagnostics.combined	Combinado
+Diagnostics.singleWindow	Janela única
+Diagnostics.displays	Telas e escala
+Diagnostics.primary	Principal
+Diagnostics.unknown	Escala desconhecida
+Diagnostics.environmentTitle	Ambiente de execução
+Diagnostics.recentCrashes	Falhas recentes
+Diagnostics.description	O relatório omite títulos de janelas e caminhos de arquivos. Revise-o antes de compartilhar, especialmente se incluir detalhes das janelas.
+Diagnostics.copyReport	Copiar relatório como JSON
+Diagnostics.includeWindowsHelp	Inclui detalhes das janelas, como o nome do programa, a classe da janela e as configurações de abas. Os títulos ficam de fora.
+Diagnostics.refreshReport	Atualizar o relatório
+Diagnostics.reportCopied	Relatório copiado
+Diagnostics.reportRefreshed	Relatório atualizado
+Diagnostics.reportTitle	Relatório de diagnóstico
+Diagnostics.projectPage	Página do projeto
+Diagnostics.reportIssue	Relatar um problema
+Diagnostics.releases	Ver versões
+Diagnostics.releasesHint	Ver versões ↗
+Diagnostics.openCrashLog	Registro de falhas
+Diagnostics.resourcesTitle	Recursos
+Diagnostics.resourcesHelp	Veja o uso de CPU e memória do WindowTabs.
+Diagnostics.chartsHelp	Ative o registro para acompanhar o uso de recursos ao longo do tempo.
+Diagnostics.charts	Gráficos
+Diagnostics.chartsCpuMemory	CPU e memória
+Diagnostics.chartsSystemObjects	Objetos do sistema
+Diagnostics.chartsWindowEvents	Eventos de janela
+Diagnostics.chartsGroupsTabs	Grupos e abas
+Diagnostics.pointForMeaning	Passe o mouse sobre um item para ver sua descrição.
+Diagnostics.privateMemoryMeaning	Memória exclusiva do WindowTabs, incluindo as páginas transferidas para o disco.
+Diagnostics.dotNetObjectsMeaning	Memória usada pelos objetos .NET, sem contar as prévias das abas.
+Diagnostics.heapFreeMeaning	Espaço reservado no heap do .NET para novos objetos.
+Diagnostics.tabPicturesMeaning	Captura mais recente de cada janela encoberta, usada na prévia da aba.
+Diagnostics.compiledCodeMeaning	Código que o .NET compila para este processador durante a execução do WindowTabs.
+Diagnostics.libraryDataMeaning	Dados graváveis das bibliotecas do Windows e do .NET carregadas pelo WindowTabs.
+Diagnostics.threadStacksMeaning	Memória que cada thread usa para chamadas de funções e variáveis locais.
+Diagnostics.otherMemoryMeaning	Memória privada não contabilizada acima, incluindo a das bibliotecas nativas.
+Diagnostics.cpuMeaning	Porcentagem média da capacidade total da CPU usada pelo WindowTabs no período de medição.
+Diagnostics.physicalMemoryMeaning	RAM em uso pelo WindowTabs, sem a memória compartilhada quando é possível separá-la.
+Diagnostics.threadsMeaning	Cada grupo tem uma thread própria. O WindowTabs usa outras threads para as demais tarefas.
+Diagnostics.handlesMeaning	Identificadores abertos para objetos do sistema, como arquivos, processos e eventos.
+Diagnostics.gdiObjectsMeaning	Recursos gráficos como bitmaps, fontes e pincéis.
+Diagnostics.userObjectsMeaning	Objetos da interface, como janelas, menus e ícones.
+Diagnostics.eventHooksMeaning	Total de hooks que recebem eventos de janelas, incluindo os hooks globais.
+Diagnostics.desktopHooksMeaning	Hooks que detectam eventos como a troca de janelas em todos os aplicativos da área de trabalho.
+Diagnostics.groupsMeaning	Grupos de janelas com barra de abas, incluindo os de uma única janela.
+Diagnostics.tabsMeaning	Total de janelas em todos os grupos.
+Diagnostics.dotNetObjects	Objetos .NET
+Diagnostics.heapFree	Espaço livre no heap
+Diagnostics.compiledCode	Código compilado
+Diagnostics.libraryData	Dados de bibliotecas
+Diagnostics.threadStacks	Pilhas de threads
+Diagnostics.otherMemory	Outros
+Diagnostics.collecting	Medindo…
+Diagnostics.cpu	CPU
+Diagnostics.privateMemory	Memória privada
+Diagnostics.physicalMemory	Memória física
+Diagnostics.managedHeap	Heap .NET
+Diagnostics.tabPictures	Prévias das abas
+Diagnostics.threads	Threads
+Diagnostics.handles	Identificadores
+Diagnostics.gdiObjects	Objetos GDI
+Diagnostics.userObjects	Objetos USER
+Diagnostics.eventHooks	Hooks de eventos
+Diagnostics.desktopHooks	Hooks globais
+Diagnostics.groups	Grupos
+Diagnostics.tabs	Abas

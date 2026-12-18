@@ -1,0 +1,1368 @@
+GroupTemplates.unreadable	WindowTabs không đọc được định dạng mẫu nhóm này. Các mẫu đã lưu sẽ được giữ nguyên.
+GroupTemplates.locationUnavailable	Không đọc được vị trí này trong File Explorer. Hãy mở thư mục rồi lưu lại nhóm.
+GroupTemplates.saveAsTemplate	Lưu làm mẫu
+GroupTemplates.launchNewGroup	Mở nhóm mới
+GroupTemplates.captureFailed	Không thể lưu nhóm. Kiểm tra xem có thể truy cập ứng dụng hoặc thư mục của từng thẻ hay không.
+GroupTemplates.saving	Đang lưu nhóm. Hãy thử lại sau khi lưu xong.
+GroupTemplates.saveFromGroup	Lưu nhóm làm mẫu…
+GroupTemplates.description	Lưu nhóm làm mẫu để mở lại sau.
+GroupTemplates.choose	Chọn nhóm để lưu
+GroupTemplates.items	Mục khởi chạy
+GroupTemplates.addItem	Thêm mục
+GroupTemplates.removeItem	Gỡ
+GroupTemplates.title	Mẫu nhóm
+GroupTemplates.save	Lưu nhóm hiện tại làm mẫu
+GroupTemplates.openGroup	Mở nhóm mới từ mẫu
+GroupTemplates.manage	Quản lý mẫu nhóm
+GroupTemplates.edit	Chỉnh sửa
+GroupTemplates.delete	Xóa mẫu
+GroupTemplates.target	Ứng dụng, thư mục hoặc tệp
+GroupTemplates.arguments	Đối số
+GroupTemplates.addFolder	Thêm thư mục…
+GroupTemplates.chooseDirectory	Chọn thư mục…
+GroupTemplates.directory	Thư mục làm việc
+GroupTemplates.help	Lưu ứng dụng và thư mục trong nhóm theo thứ tự thẻ. Mẫu không bao gồm nội dung chưa lưu hay phiên làm việc của ứng dụng.
+GroupTemplates.invalid	Đặt tên không trùng và giữ lại ít nhất một mục. Kiểm tra xem tất cả đường dẫn có tồn tại không. Bạn có thể để trống thư mục làm việc.
+GroupTemplates.groupClosed	Nhóm đích đã đóng.
+GroupTemplates.alreadyOpen	Đã có cửa sổ đang mở. Không tìm thấy cửa sổ mới.
+GroupTemplates.leftGroup	Cửa sổ đã đóng hoặc không còn trong nhóm mới.
+GroupTemplates.groupUnconfirmed	Không xác nhận được cửa sổ còn nằm trong nhóm mới hay không.
+GroupTemplates.attachFailed	Cửa sổ đã mở nhưng không kịp tham gia nhóm.
+GroupTemplates.unknownApp	Ứng dụng không xác định
+GroupTemplates.hostOnly	Không xác định được cách khởi chạy ứng dụng này.
+GroupTemplates.missingTarget	Không tìm thấy tệp hoặc thư mục.
+GroupTemplates.editNotSaved	Thay đổi chưa được lưu. Hãy kiểm tra hoặc loại bỏ các mục không khả dụng.
+GroupTemplates.noneSaved	Không có mục nào có thể khởi chạy nên mẫu chưa được lưu.
+GroupTemplates.packageDirectory	Ứng dụng không có bí danh thực thi. Để trống trường thư mục làm việc để khởi chạy.
+Common.ok	OK
+Common.cancel	Hủy
+Common.save	Lưu
+Common.edit	Chỉnh sửa
+Common.refresh	Làm mới
+Common.name	Tên
+Common.title	Tiêu đề
+Common.left	Trái
+Common.top	Trên
+Common.bottom	Dưới
+Common.center	Giữa
+Common.right	Phải
+Common.never	Không bao giờ
+Common.whenMaximized	Khi phóng to
+Common.always	Luôn luôn
+Common.operationFailed	Thao tác thất bại
+Messages.alreadyRunning	WindowTabs đang chạy.
+Messages.couldNotContinue	WindowTabs không thể tiếp tục
+Messages.settingsSaveFailed	Không thể lưu cài đặt
+Messages.settingsError	Lỗi cài đặt
+Updates.prereleases	Bao gồm bản phát hành thử
+Updates.prereleaseHint	Trải nghiệm sớm các tính năng mới với bản phát hành thử. Các bản này có thể kém ổn định hơn.
+Updates.skip	Bỏ qua phiên bản này
+Updates.reminders	Nhắc tôi về phiên bản này
+Updates.skipped	Đã tắt nhắc nhở cho phiên bản này
+Updates.saveOnly	Chỉ tải xuống
+Updates.save	Tải tệp xuống
+Updates.downloaded	Đã tải xuống
+Updates.saved	Tải lại
+Updates.title	Bản cập nhật WindowTabs
+Updates.available	Có bản cập nhật
+Updates.check	Kiểm tra ngay
+Updates.checking	Đang kiểm tra…
+Updates.latest	Bạn đang dùng phiên bản mới nhất
+Updates.failed	Không thể kiểm tra bản cập nhật
+Updates.download	Đến trang tải xuống
+Updates.install	Tải xuống và cập nhật
+Updates.installed	Đã cập nhật WindowTabs lên {0}
+Updates.restartHint	WindowTabs sẽ khởi động lại để hoàn tất cập nhật
+Updates.connecting	Đang kết nối…
+Updates.downloading	Đang tải xuống
+Updates.verifying	Đang xác minh…
+Updates.installFailed	Cập nhật thất bại. Bạn có thể tải phiên bản này từ GitHub.
+Updates.openRelease	Mở trang phát hành
+Updates.automatic	Tự động kiểm tra bản cập nhật
+Updates.description	Kiểm tra bản cập nhật WindowTabs trên GitHub hằng ngày
+Tray.exit	Thoát WindowTabs
+Tray.errorTitle	WindowTabs gặp sự cố
+Tray.errorText	WindowTabs vẫn đang chạy. Nhấp để xem chi tiết trong nhật ký sự cố.
+MagicCards.fileExplorer	File Explorer
+MagicCards.window	Cửa sổ
+SwitchScope.group	Trong nhóm
+TabMenu.globalBorder	Viền nhóm mặc định
+TabMenu.useGlobalBorder	Dùng cài đặt chung
+TabMenu.borderPreview	Cửa sổ đang hoạt động
+TabMenu.borderThickness	Độ dày
+TabMenu.borderCornerRadius	Bán kính góc
+TabMenu.borderBehavior	Hành vi
+TabMenu.borderTabs	Bao gồm thanh thẻ
+TabMenu.borderActiveOnly	Ẩn viền nhóm không hoạt động thay vì làm mờ
+TabMenu.borderOpacityUnit	Độ đục (%)
+TabMenu.borderInvalid	Nhập #RRGGBB
+TabMenu.borderHex	Màu HEX tùy chỉnh
+TabMenu.borderMatch	Khớp với góc cửa sổ
+TabMenu.borderCornerHint	Tự động điều chỉnh độ bo góc của viền cho khớp với cửa sổ. Cửa sổ phóng to luôn có góc vuông.
+TabMenu.borderAutoRadius	Bo góc tự động
+TabMenu.borderOpacity	Độ đục của viền nhóm
+TabMenu.showGroupBorder	Hiện viền cho nhóm này
+TabMenu.groupBorder	Viền nhóm
+TabMenu.borderWidth	Độ dày viền nhóm
+TabMenu.borderColor	Màu viền nhóm
+TabMenu.borderAuto	Dùng màu nhóm
+TabMenu.borderOff	Tắt
+TabMenu.borderEdit	Viền nhóm…
+TabMenu.borderPalette	Màu
+TabMenu.borderRadius	Bán kính góc viền nhóm
+TabMenu.borderReset	Đặt lại
+TabMenu.borderSquare	Góc vuông
+TabMenu.borderSample	Xem trước
+TabMenu.borderPinned	Bỏ ghim để xem viền này
+TabMenu.borderSingle	Thêm cửa sổ thứ hai để xem viền này
+TabMenu.taskbarIcon	Biểu tượng trên thanh tác vụ
+TabMenu.iconDocument	Tài liệu
+TabMenu.iconDrive	Ổ đĩa
+TabMenu.iconPrinter	Máy in
+TabMenu.iconRecycle	Thùng rác
+TabMenu.setTabIcon	Đặt biểu tượng thẻ
+TabMenu.setTaskbarIcon	Đặt biểu tượng thanh tác vụ
+TabMenu.chooseEmoji	Chọn emoji hoặc văn bản…
+TabMenu.searchEmoji	Tìm emoji
+TabMenu.emojiLoading	Đang tải emoji…
+TabMenu.emojiUnavailable	Không tải được emoji. Hãy thử mở thẻ “Phổ biến”.
+TabMenu.emojiEmpty	Không có emoji phù hợp
+TabMenu.emojiCategories.0	Phổ biến
+TabMenu.emojiCategories.1	Khuôn mặt và cảm xúc
+TabMenu.emojiCategories.2	Người và cử chỉ
+TabMenu.emojiCategories.3	Động vật và thiên nhiên
+TabMenu.emojiCategories.4	Đồ ăn và thức uống
+TabMenu.emojiCategories.5	Du lịch và địa điểm
+TabMenu.emojiCategories.6	Hoạt động và đồ vật
+TabMenu.emojiCategories.7	Ký hiệu và cờ
+TabMenu.emojiResults	Kết quả tìm kiếm
+TabMenu.emojiTones.0	Màu da mặc định
+TabMenu.emojiTones.1	Da sáng
+TabMenu.emojiTones.2	Da hơi sáng
+TabMenu.emojiTones.3	Da trung bình
+TabMenu.emojiTones.4	Da hơi sẫm
+TabMenu.emojiTones.5	Da sẫm
+TabMenu.systemEmojiHint	Nhấn Win + . để chọn emoji của Windows.
+TabMenu.customIconInput	Dán emoji hoặc nhập văn bản
+TabMenu.noIconChoices	Không có biểu tượng nào
+TabMenu.iconStar	Ngôi sao
+TabMenu.iconHeart	Trái tim
+TabMenu.iconHome	Nhà
+TabMenu.iconFolder	Thư mục
+TabMenu.iconNote	Ghi chú
+TabMenu.iconBook	Đọc
+TabMenu.iconWork	Công việc
+TabMenu.iconTools	Công cụ
+TabMenu.iconMusic	Âm nhạc
+TabMenu.iconGame	Trò chơi
+TabMenu.iconGlobe	Web
+TabMenu.iconCoffee	Nghỉ giải lao
+TabMenu.currentIcon	Biểu tượng hiện tại
+TabMenu.tabIcon	Biểu tượng thẻ
+TabMenu.systemTabIcons	Biểu tượng Windows
+TabMenu.appTabIcons	Ứng dụng đang mở
+TabMenu.recentTabIcons	Biểu tượng tùy chỉnh gần đây
+TabMenu.iconApplication	Ứng dụng
+TabMenu.iconInformation	Thông tin
+TabMenu.iconWarning	Cảnh báo
+TabMenu.iconError	Lỗi
+TabMenu.iconQuestion	Câu hỏi
+TabMenu.iconShield	Khiên
+TabMenu.closeSelected	Đóng các thẻ đã chọn
+TabMenu.windowBehavior	Hoạt động của cửa sổ
+TabMenu.groupTopmost	Luôn hiển thị nhóm trên cùng
+TabMenu.keepWindowSizes	Giữ nguyên kích thước và vị trí của từng cửa sổ
+TabMenu.transparentMode	Giữ các cửa sổ không hoạt động ở ngoài màn hình
+TabMenu.transparentModeNote	Hữu ích cho cửa sổ trong suốt.
+TabMenu.dragToPlace	Giữ nút chuột phải và kéo thẻ dọc theo mép cửa sổ
+TabMenu.dragToChangePosition	Giữ nút chuột phải và kéo thẻ đến một mép khác của cửa sổ
+TabMenu.draggedPlace	Vị trí tùy chỉnh
+TabMenu.split	Chế độ chia ngăn
+TabMenu.splitPickRight	Thêm cửa sổ bên phải…
+TabMenu.splitPickBelow	Thêm cửa sổ phía dưới…
+TabMenu.splitPickLeft	Thêm cửa sổ bên trái…
+TabMenu.splitPickAbove	Thêm cửa sổ phía trên…
+TabMenu.splitEmpty	Thả thẻ hoặc cửa sổ vào đây
+TabMenu.splitChoose	Chọn cửa sổ…
+TabMenu.splitOr	hoặc
+TabMenu.click	Nhấp
+TabMenu.pickAdd	Thêm
+TabMenu.pickToggle	Đảo trạng thái chọn
+TabMenu.pickMultiple	Chọn nhiều mục
+TabMenu.pickRange	Chọn phạm vi
+TabMenu.closeWindows	Đóng cửa sổ…
+TabMenu.addSelectedCount	Thêm cửa sổ đã chọn ({0})
+TabMenu.createGroupCount	Nhóm mới ({0})
+TabMenu.addToWindowGroup	Thêm vào nhóm chứa: {0}
+TabMenu.closeSelectedCount	Đóng cửa sổ đã chọn ({0})
+TabMenu.selectionHidden	Số cửa sổ đã chọn không có trong kết quả hiện tại: {0}
+TabMenu.pinnedProtected	Đã ghim và bảo vệ
+TabMenu.confirmSelection	Xác nhận
+TabMenu.addExisting	Thêm cửa sổ hiện có
+TabMenu.splitSearch	Tìm cửa sổ cho ngăn này theo tiêu đề hoặc tên ứng dụng
+TabMenu.splitShow	Hiện chế độ chia ngăn
+TabMenu.splitNoWindows	Không có cửa sổ nào khác
+TabMenu.splitMerge	Thoát chế độ chia ngăn
+TabMenu.splitMakeStacked	Xếp các ngăn trên dưới
+TabMenu.splitMakeSideBySide	Xếp các ngăn cạnh nhau
+TabMenu.splitSwap	Hoán đổi vị trí hai ngăn
+TabMenu.splitEqual	Chia đều kích thước các ngăn
+TabMenu.splitRatio	Đường phân cách giữa các ngăn
+TabMenu.splitFailed	Không đủ chỗ cho các cửa sổ trong bố cục này. Chế độ chia ngăn đã kết thúc.
+TabMenu.top	Trên
+TabMenu.bottom	Dưới
+TabMenu.showIconsOnly	Chỉ hiện biểu tượng
+TabMenu.newTab	Thẻ mới
+TabMenu.renameTab	Đổi tên
+TabMenu.restoreTabName	Đặt lại tên
+TabMenu.pinTab	Ghim
+TabMenu.unpinTab	Bỏ ghim
+TabMenu.sortTabs	Sắp xếp theo ứng dụng và tiêu đề
+TabMenu.combineTaskbarIcons	Gộp biểu tượng trên thanh tác vụ
+TabMenu.combineBlockedPermissions	Không thể gộp biểu tượng. Hãy kiểm tra xem WindowTabs và tất cả ứng dụng trong nhóm có chạy với cùng cấp quyền hay không.
+TabMenu.combineBlockedDesktop	Không gộp: Windows không cho biết các cửa sổ này đang ở màn hình nền ảo nào
+TabMenu.combineBlockedPlacement	Không gộp: Windows không cho phép chuyển nút trên thanh tác vụ sang màn hình nền ảo này
+TabMenu.chooseTabIconFile	Chọn từ tệp…
+TabMenu.changeTabIcon	Đổi biểu tượng thẻ…
+TabMenu.restoreTabIcon	Khôi phục biểu tượng thẻ
+TabMenu.invalidTabIcon	Không thể đọc tệp này dưới dạng biểu tượng hoặc hình ảnh.
+TabMenu.changeTaskbarIcon	Đổi biểu tượng trên thanh tác vụ…
+TabMenu.restoreTaskbarIcon	Khôi phục biểu tượng trên thanh tác vụ
+TabMenu.taskbarIconFiles	Tệp biểu tượng (*.ico, *.png, *.jpg, *.jpeg, *.bmp, *.gif, *.exe, *.dll)|*.ico;*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.exe;*.dll|Tất cả tệp (*.*)|*.*
+TabMenu.numberShortcut	Chuyển thẻ theo số
+TabMenu.tabShortcuts	Dùng phím tắt cho thẻ
+TabMenu.enableTabs	Dùng thẻ
+TabMenu.autoGroupWindows	Tự động nhóm cửa sổ
+TabMenu.close	Đóng
+TabMenu.closeOthers	Đóng các thẻ khác
+TabMenu.closeToRight	Đóng các thẻ bên phải
+TabMenu.closeBelow	Đóng các thẻ bên dưới
+TabMenu.closeAll	Đóng tất cả thẻ
+TabMenu.settings	Cài đặt…
+DropMenu.copy	Sao chép
+DropMenu.move	Di chuyển
+DropMenu.moveTo	Di chuyển đến %1
+DropMenu.copyTo	Sao chép đến %1
+TitleBarDrop.holdShift	Giữ Shift
+TitleBarDrop.holdCtrl	Giữ Ctrl
+TitleBarDrop.off	Tắt
+SettingsWindow.title	Cài đặt WindowTabs
+SettingsWindow.search	Tìm kiếm
+SettingsWindow.searchSettings	Tìm cài đặt
+SettingsWindow.searchSuggestions	Gợi ý tìm kiếm
+SettingsWindow.sidebar	Thanh bên
+SettingsWindow.searchResults	Kết quả tìm kiếm
+SettingsWindow.noMatches	Không tìm thấy cài đặt phù hợp.
+SettingsWindow.followWindows	Dùng ngôn ngữ Windows
+SettingsWindow.howToUse	Cách sử dụng
+SettingsWindow.pageScroll	Thanh cuộn trang
+Pages.general	Chung
+Pages.appearance	Giao diện
+Pages.shortcuts	Phím tắt
+Pages.appRules	Quy tắc ứng dụng
+Pages.workspaces	Không gian làm việc
+Pages.diagnostics	Hỗ trợ
+Pages.mouseGestures	Cử chỉ
+Settings.colorWords	thẻ tab màu sắc
+Settings.tabTextWords	thẻ tab văn bản tiêu đề phông chữ màu sắc nút đóng
+Settings.sizeWords	kích thước
+Settings.hotkeyWords	phím tắt phím nóng hotkey
+Settings.theme.caption	Chủ đề
+Settings.theme.description	Khi chọn “Hệ thống”, giao diện sẽ dùng chế độ sáng hoặc tối mà bạn đã chọn cho ứng dụng trong Windows.
+Settings.theme.keywords	chế độ tối giao diện tối
+Settings.language.caption	Ngôn ngữ
+Settings.language.description	Nếu bạn chọn “Dùng ngôn ngữ Windows”, giao diện sẽ dùng ngôn ngữ hiển thị của Windows. Nếu ngôn ngữ đó không được hỗ trợ, giao diện sẽ hiển thị bằng tiếng Anh.
+Settings.language.keywords	ngôn ngữ ngôn ngữ hiển thị locale
+Settings.launchAtSignIn.caption	Khởi động cùng Windows
+Settings.launchAtSignIn.description	Chạy trong khay hệ thống sau khi bạn đăng nhập.
+Settings.launchAtSignIn.keywords	khởi động tự động khởi động
+Settings.restoreSession.caption	Khôi phục phiên trước sau khi đăng nhập
+Settings.restoreSession.description	Đưa các cửa sổ về đúng nhóm, vị trí và bố cục chia ngăn đã lưu.
+Settings.restoreSession.keywords	phiên khởi động lại
+Settings.enableTabsByDefault.caption	Dùng thẻ trong ứng dụng mới
+Settings.enableTabsByDefault.description	Chỉ áp dụng cho các ứng dụng được phát hiện lần đầu sau thay đổi này. Các ứng dụng hiện có vẫn giữ nguyên cài đặt thẻ.
+Settings.dimInactiveGroups.caption	Làm mờ thẻ trong nhóm không hoạt động
+Settings.dimInactiveGroups.description	Giúp dễ nhận biết nhóm đang hoạt động hơn.
+Settings.dimInactiveGroups.keywords	làm mờ nhạt tối fade
+Settings.mouseGestures.caption	Dùng cử chỉ
+Settings.mouseGestures.description	Giữ nút chuột phải và vẽ cử chỉ hoặc nhấn phím đã gán để thực hiện hành động.
+Settings.mouseGestures.keywords	cử chỉ chuột nét kéo nhấp phải
+Settings.gestureHint.caption	Hiện gợi ý khi vẽ cử chỉ
+Settings.gestureHint.description	Hiển thị bên cạnh con trỏ thao tác sẽ được thực hiện khi vẽ cử chỉ này.
+Settings.gestureHint.keywords	chú giải gợi ý cử chỉ chuột phản hồi tooltip
+Settings.gestureTrail.caption	Hiện nét vẽ khi thực hiện cử chỉ
+Settings.gestureTrail.description	Hiện đường đi của con trỏ trên màn hình khi bạn giữ nút chuột phải.
+Settings.gestureTrail.keywords	cử chỉ chuột nét vẽ đường đi
+Settings.screenEdge.caption	Cạnh màn hình
+Settings.screenEdge.description	Cuộn con lăn hoặc nhấp nút chuột giữa ở mép ngoài màn hình để thực hiện hành động.
+Settings.screenEdge.keywords	cử chỉ chuột cạnh con lăn nút giữa âm lượng
+Settings.hotCorners.caption	Góc màn hình
+Settings.hotCorners.description	Giữ con trỏ tại một góc ngoài màn hình để thực hiện hành động.
+Settings.hotCorners.keywords	cử chỉ chuột góc nóng kích hoạt
+Settings.freehandSimilarity.caption	Độ tương đồng tối thiểu của cử chỉ vẽ tự do (%)
+Settings.freehandSimilarity.description	Chỉ thực hiện hành động nếu độ tương đồng của cử chỉ gần nhất đạt mức này.
+Settings.freehandSimilarity.keywords	cử chỉ chuột hình dạng khớp ngưỡng độ nhạy
+Settings.hotCornerDelay.caption	Độ trễ kích hoạt góc màn hình (ms)
+Settings.hotCornerDelay.description	Thời gian cần giữ con trỏ ở góc màn hình trước khi hành động được thực hiện.
+Settings.hotCornerDelay.keywords	góc nóng độ trễ thời gian chờ ms
+Settings.pauseInFullScreen.caption	Tạm dừng khi có ứng dụng chạy toàn màn hình
+Settings.pauseInFullScreen.description	Ứng dụng toàn màn hình sẽ xử lý phím tắt và cử chỉ. WindowTabs chỉ hiện thông báo khi bạn đóng ứng dụng hoặc thoát chế độ toàn màn hình.
+Settings.pauseInFullScreen.keywords	toàn màn hình không làm phiền fullscreen
+Settings.keepStrip	Dải mỏng
+Settings.hideFully	Ẩn hoàn toàn
+Settings.followAutoHide	Mặc định
+Settings.autoHideStyle.caption	Kiểu ẩn
+Settings.autoHideStyle.description	Trỏ vào dải mỏng để hiện thẻ. Nếu dải bị ẩn, trỏ vào thanh tiêu đề nhóm.
+Settings.autoHideStyle.keywords	tự động ẩn thẻ di chuột con trỏ
+Settings.hideSingleTab.caption	Cách ẩn thanh thẻ khi chỉ có một cửa sổ
+Settings.hideSingleTab.description	Mặc định dùng cài đặt tự động ẩn.
+Settings.hideSingleTab.keywords	một thẻ tự động ẩn
+Settings.autoHide.caption	Tự động ẩn thẻ
+Settings.autoHide.description	Chọn thời điểm ẩn thanh thẻ.
+Settings.autoHide.keywords	thu gọn ẩn collapse
+Settings.titleBarDrop.caption	Kéo thanh tiêu đề để nhóm các cửa sổ
+Settings.titleBarDrop.description	Kéo một cửa sổ bằng thanh tiêu đề cho đến khi thẻ của nó nằm gần thẻ của cửa sổ khác, rồi thả ra.
+Settings.titleBarDrop.keywords	kéo thả cửa sổ gộp
+Settings.groupBorderStyle.description	Chỉnh kiểu viền mặc định và chọn có bao gồm thanh thẻ hay không.
+Settings.groupBorderStyle.keywords	khung đường viền HEX bo góc độ đục độ dày màu bán kính thanh thẻ hoạt động hành vi
+Settings.borderIncludesTabs.caption	Bao gồm thanh thẻ trong viền nhóm
+Settings.borderIncludesTabs.description	Vẽ viền quanh cả thanh thẻ đang hiển thị bên ngoài cửa sổ.
+Settings.borderIncludesTabs.keywords	bao quanh khung thanh thẻ
+Settings.activeGroupBorderOnly.caption	Chỉ hiện viền nhóm đang hoạt động
+Settings.activeGroupBorderOnly.description	Ẩn viền các nhóm không hoạt động thay vì làm mờ.
+Settings.activeGroupBorderOnly.keywords	tiêu điểm không hoạt động khung
+Settings.showGroupBorders.caption	Hiện viền nhóm
+Settings.showGroupBorders.description	Vẽ viền quanh nhóm có từ hai cửa sổ trở lên.
+Settings.showGroupBorders.keywords	đường viền khung độ dày bo góc
+Settings.iconsOnly.description	Các thẻ chỉ hiển thị biểu tượng mà không có tiêu đề.
+Settings.iconsOnly.keywords	gọn tiêu đề
+Settings.showTabsOnSwitch.caption	Hiện nhanh các thẻ sau khi chuyển
+Settings.showTabsOnSwitch.description	Thanh thẻ hiện trong khoảng một giây để bạn biết thẻ nào đang được chọn.
+Settings.showTabsOnSwitch.keywords	xem nhanh thoáng qua peek
+Settings.tabPosition.caption	Vị trí thẻ
+Settings.tabPosition.keywords	di chuyển dọc ngang thanh bên trên dưới trái phải
+Settings.tabColumnWidthHint	Dành cho thẻ nằm bên trái hoặc phải. Kéo mép cột để chỉnh độ rộng của một nhóm, có thể thu hẹp đến khi chỉ còn biểu tượng.
+Settings.tabColumnWidth.caption	Chiều rộng thẻ dọc
+Settings.tabColumnWidth.keywords	dọc thanh bên chiều rộng kích thước
+Settings.tabAlignment.caption	Căn chỉnh thẻ
+Settings.tabAlignment.description	Bạn cũng có thể giữ nút chuột phải trên một thẻ rồi kéo thanh thẻ dọc theo mép cửa sổ.
+Settings.tabAlignment.keywords	di chuyển căn chỉnh vị trí
+Settings.combineTaskbarIcons.caption	Gộp biểu tượng trên thanh tác vụ theo nhóm
+Settings.combineTaskbarIcons.keywords	gộp hợp nhất
+Settings.replaceAltTab.caption	Dùng WindowTabs cho Alt+Tab
+Settings.replaceAltTab.description	Thay thế bộ chuyển cửa sổ mặc định của Windows.
+Settings.replaceAltTab.keywords	bộ chuyển tác vụ bộ chuyển cửa sổ
+Settings.switcherStyle.caption	Kiểu bộ chuyển cửa sổ
+Settings.switcherStyle.description	Ngang (biểu tượng), Dọc (danh sách) hoặc Thẻ Magic.
+Settings.switcherStyle.keywords	bố cục giao diện layout
+Settings.switcherShortcuts.caption	Dùng phím tắt của bộ chuyển cửa sổ
+Settings.switcherShortcuts.description	Nhấn Q để tìm kiếm, F để hiện phím chọn cửa sổ, G để mở nhóm của cửa sổ ban đầu, hoặc T cho nhóm của cửa sổ đang chọn. Nhấn G hoặc T lần nữa để quay lại.
+Settings.switcherShortcuts.keywords	Alt+Tab
+Settings.groupWindowsInSwitcher.caption	Nhóm cửa sổ trong Alt+Tab
+Settings.groupWindowsInSwitcher.description	Mỗi nhóm hiển thị như một mục duy nhất, dùng chung biểu tượng với nút trên thanh tác vụ.
+Settings.groupWindowsInSwitcher.keywords	bộ chuyển cửa sổ
+Settings.nextTab.caption	Chuyển sang thẻ tiếp theo
+Settings.nextTab.description	Hiển thị cửa sổ của thẻ kế tiếp trong nhóm.
+Settings.previousTab.caption	Chuyển sang thẻ trước
+Settings.previousTab.description	Hiển thị cửa sổ của thẻ trước trong nhóm.
+Settings.lastUsedTab.caption	Quay lại thẻ vừa dùng
+Settings.lastUsedTab.description	Quay lại thẻ đang mở ngay trước đó; nhấn lần nữa để trở về thẻ hiện tại.
+Settings.lastUsedTab.keywords	phím tắt gần đây quay lại chuyển đổi
+Settings.searchTabs.caption	Chuyển cửa sổ
+Settings.searchTabs.description	Chuyển đến cửa sổ theo tiêu đề hoặc tên ứng dụng.
+Settings.searchTabs.keywords	tìm kiếm
+Settings.switchGroups.caption	Chuyển nhóm
+Settings.switchGroups.description	Chuyển đến một nhóm cửa sổ theo tên, tiêu đề hoặc ứng dụng.
+Settings.switchGroups.keywords	tìm nhóm thẻ
+Settings.listNext.caption	Di chuyển xuống trong danh sách
+Settings.listNext.description	Di chuyển vùng chọn xuống dưới như phím ↓. Chỉ có tác dụng trong bảng lệnh và khi tìm cửa sổ.
+Settings.listNext.keywords	tiếp xuống chọn di chuyển bảng lệnh tìm kiếm
+Settings.listPrevious.caption	Di chuyển lên trong danh sách
+Settings.listPrevious.description	Di chuyển vùng chọn lên trên như phím ↑. Chỉ có tác dụng trong bảng lệnh và khi tìm cửa sổ.
+Settings.listPrevious.keywords	trước lên chọn di chuyển bảng lệnh tìm kiếm
+Settings.commandPalette.caption	Bảng lệnh
+Settings.commandPalette.description	Tìm lệnh và cài đặt theo tên. Chọn lệnh để thực hiện hoặc chọn cài đặt để thay đổi giá trị.
+Settings.commandPalette.keywords	hành động tìm kiếm tất cả
+Settings.newTab.caption	Thẻ mới
+Settings.newTab.description	Mở thêm một cửa sổ của ứng dụng ở thẻ hiện tại.
+Settings.newTab.keywords	cửa sổ mới khởi chạy
+Settings.closeTab.caption	Đóng thẻ
+Settings.closeTab.description	Đóng cửa sổ của thẻ đang mở.
+Settings.closeTab.keywords	đóng cửa sổ
+Settings.workspaceWords	không gian làm việc bố cục
+Settings.saveWorkspace.caption	Lưu không gian làm việc
+Settings.saveWorkspace.description	Lưu các cửa sổ hiện tại cùng nhóm và vị trí của chúng thành một không gian làm việc mới.
+Settings.restoreWorkspace.caption	Khôi phục không gian làm việc
+Settings.restoreWorkspace.description	Khôi phục không gian làm việc được lưu hoặc khôi phục gần nhất.
+Settings.splitWords	chế độ chia ngăn chia đôi
+Settings.editGroups.caption	Chỉnh sửa nhóm…
+Settings.editGroups.description	Di chuyển thẻ giữa các nhóm hoặc gộp toàn bộ nhóm với nhau. Lưu để áp dụng thay đổi.
+Settings.editGroups.keywords	trình chỉnh sửa nhóm bố cục sắp xếp tổ chức
+Settings.splitPickRight.caption	Thêm cửa sổ bên phải…
+Settings.splitPickRight.description	Chọn một cửa sổ đang mở để đặt ở bên phải cửa sổ hiện tại.
+Settings.splitPickBelow.caption	Thêm cửa sổ phía dưới…
+Settings.splitPickBelow.description	Chọn một cửa sổ đang mở để đặt ở phía dưới cửa sổ hiện tại.
+Settings.splitPickLeft.caption	Thêm cửa sổ bên trái…
+Settings.splitPickLeft.description	Chọn một cửa sổ đang mở để đặt ở bên trái cửa sổ hiện tại.
+Settings.splitPickAbove.caption	Thêm cửa sổ phía trên…
+Settings.splitPickAbove.description	Chọn một cửa sổ đang mở để đặt ở phía trên cửa sổ hiện tại.
+Settings.splitFocusLeft.caption	Chuyển sang ngăn bên trái
+Settings.splitFocusLeft.description	Chuyển tiêu điểm sang ngăn ở bên trái ngăn hiện tại.
+Settings.splitFocusRight.caption	Chuyển sang ngăn bên phải
+Settings.splitFocusRight.description	Chuyển tiêu điểm sang ngăn ở bên phải ngăn hiện tại.
+Settings.splitFocusUp.caption	Chuyển sang ngăn phía trên
+Settings.splitFocusUp.description	Chuyển tiêu điểm sang ngăn ở phía trên ngăn hiện tại.
+Settings.splitFocusDown.caption	Chuyển sang ngăn phía dưới
+Settings.splitFocusDown.description	Chuyển tiêu điểm sang ngăn ở phía dưới ngăn hiện tại.
+Settings.switchTabsByNumber.description	Giữ phím bổ trợ rồi nhấn một phím số từ 1 đến 9.
+Settings.switchTabsByNumber.keywords	chữ số
+Settings.numberShortcut.caption	Phím bổ trợ cho 1–9
+Settings.numberShortcut.keywords	Số
+Settings.enableNumberLeader.caption	Chuyển thẻ bằng phím tiền tố
+Settings.enableNumberLeader.description	Nhấn phím tiền tố, rồi lần lượt nhấn các phím hiển thị trên thẻ bạn muốn chọn. Nhấn Esc để hủy.
+Settings.leaderKeys.caption	Phím chọn
+Settings.leaderKeys.description	Nhập các phím theo thứ tự thẻ, không lặp lại. Bạn có thể dùng A–Z, 0–9 hoặc dấu câu như dấu phẩy và dấu chấm phẩy.
+Settings.leaderKeys.keywords	phím tiền tố leader chữ cái hàng phím chính
+Settings.leaderKeyPresets.0	123456789
+Settings.leaderKeyPresets.1	QWERTYUIOP
+Settings.leaderKeyPresets.2	ASDFGHJKL;
+Settings.invalidLeaderKeys	Nhập ít nhất một phím. Dùng A–Z, 0–9 hoặc các dấu câu không cần nhấn Shift. Không lặp lại phím.
+Settings.numberLeader.caption	Phím tiền tố
+Settings.tabColors	Màu thẻ
+Settings.customTabColor	Tùy chỉnh…
+Settings.clearTabColor	Xóa màu
+Settings.rememberTabColor	Ghi nhớ màu thẻ cho ứng dụng này
+Settings.rememberGroupColor	Ghi nhớ màu thẻ cho nhóm này
+Settings.tabColorNames.0	Xám
+Settings.tabColorNames.1	Xanh dương
+Settings.tabColorNames.2	Đỏ
+Settings.tabColorNames.3	Vàng mù tạt
+Settings.tabColorNames.4	Xanh lá
+Settings.tabColorNames.5	Hồng
+Settings.tabColorNames.6	Tím
+Settings.tabColorNames.7	Xanh cổ vịt đậm
+Settings.tabColorNames.8	Cam
+Settings.tabColorNames.9	Tím violet
+Settings.tabColorNames.10	Xanh ô liu
+Settings.tabColorNames.11	Hồng đậm
+Settings.tabColorNames.12	Xanh rêu
+Settings.tabColorNames.13	Xanh hải quân
+Settings.tabColorNames.14	Xanh mòng két
+Settings.tabColorNames.15	Đỏ gỉ sắt
+Settings.tabColorNames.16	Đen
+Settings.tabColorNames.17	Trắng
+Settings.tabColorSample	Aa
+Settings.tabColorMode.caption	Cách gán màu cho thẻ
+Settings.tabColorMode.description	Tự động gán màu theo cửa sổ hoặc ứng dụng.
+Settings.tabColorMode.keywords	tô màu cầu vồng màu sắc
+Settings.colorsOff	Tắt
+Settings.byWindow	Theo cửa sổ
+Settings.byApp	Theo ứng dụng
+Settings.tabColorMenuHint	Chọn màu cho từng thẻ trong menu của thẻ đó. Màu này được ưu tiên và vẫn hiển thị khi bạn tắt tính năng tự động gán màu.
+Settings.tabColorStyle.caption	Hiển thị màu dạng
+Settings.tabColorStyle.keywords	dải màu viền màu tô đầy
+Settings.tabColorPreset.caption	Bộ màu thẻ định sẵn
+Settings.tabColorPreset.keywords	thẻ tab màu sắc chủ đề bảng màu phối màu
+Settings.stripe	Dải màu
+Settings.fill	Tô đầy
+Settings.numberShortcutMenuHint	Bạn có thể bật hoặc tắt phím tắt dùng số cho từng ứng dụng trong menu thẻ.
+Settings.tabShortcutsHint	Phím tắt thẻ chỉ hoạt động trên cửa sổ có thẻ; tắt cho một ứng dụng từ menu thẻ.
+Settings.numberShortcutOff	Tắt
+Settings.numberShortcutCtrl	Ctrl
+Settings.numberShortcutAlt	Alt
+Settings.activateOnHover.caption	Chuyển thẻ khi di chuột qua
+Settings.activateOnHover.description	Đặt con trỏ lên thẻ thay vì nhấp chuột.
+Settings.activateOnHover.keywords	di chuột con trỏ
+Settings.tabHoverPreview.caption	Xem trước cửa sổ khi di chuột qua thẻ
+Settings.tabHoverPreview.description	Di chuột lên thẻ không được chọn để xem trước cửa sổ và đọc toàn bộ tiêu đề.
+Settings.tabHoverPreview.keywords	hình thu nhỏ ảnh chụp màn hình xem trước di chuột
+Settings.shiftScroll.caption	Chuyển thẻ bằng Shift và con lăn chuột
+Settings.shiftScroll.description	Hoạt động ở mọi vị trí trên cửa sổ đã nhóm. Trên thanh thẻ, không cần giữ Shift.
+Settings.shiftScroll.keywords	con lăn cuộn
+Settings.ctrlScroll.caption	Di chuyển thẻ bằng Ctrl và con lăn chuột
+Settings.ctrlScroll.description	Giữ Ctrl và lăn chuột trên thanh thẻ để thay đổi vị trí của thẻ đang chọn.
+Settings.ctrlScroll.keywords	con lăn sắp xếp lại
+Settings.middleClickClose.caption	Đóng thẻ bằng nút chuột giữa
+Settings.middleClickClose.description	Nhấn con lăn chuột trên thẻ để đóng cửa sổ tương ứng.
+Settings.middleClickClose.keywords	con lăn chuột giữa nhấp
+Settings.tabTextColor.caption	Văn bản
+Settings.tabOpacity.caption	Độ mờ đục của thẻ (%)
+Settings.tabOpacity.description	Khi giá trị dưới 100%, các thẻ sẽ trong mờ. Di chuột lên thẻ để hiển thị thẻ ở độ đục 100%.
+Settings.tabOpacity.keywords	độ trong suốt trong suốt trong mờ alpha
+Settings.activeTabIndicator.caption	Chỉ báo thẻ hiện hoạt
+Settings.activeTabIndicator.description	Chọn cách làm nổi bật thẻ hiện hoạt.
+Settings.activeTabIndicator.keywords	thẻ đã chọn tô sáng
+Settings.indicatorStyles.0	Thanh dài
+Settings.indicatorStyles.1	Thanh ngắn
+Settings.indicatorStyles.2	Thanh bên
+Settings.indicatorStyles.3	Đường viền
+Settings.indicatorStyles.4	Tắt
+Settings.tabTextBold.caption	In đậm chữ trên thẻ
+Settings.tabTextBold.description	Chọn những tiêu đề thẻ nào được hiển thị in đậm.
+Settings.tabAddButton.caption	Hiện nút mở thẻ mới
+Settings.tabAddButton.keywords	dấu cộng thêm cửa sổ hiện có di chuột hiện ẩn
+Settings.addButtonHover	Khi di chuột qua
+Settings.tabCloseButton.caption	Hiện nút đóng
+Settings.tabCloseButton.description	Chọn những thẻ nào hiển thị nút × để đóng cửa sổ của chúng.
+Settings.tabCloseButton.keywords	nút đóng x ẩn
+Settings.closeOnActiveAndHover	Trên thẻ hiện tại hoặc khi di chuột qua
+Settings.closeOnActive	Chỉ thẻ đang hoạt động
+Settings.boldAllTabs	Tất cả thẻ
+Settings.tabNormalBgColor.caption	Thẻ không hoạt động
+Settings.tabActiveBgColor.caption	Thẻ đang hoạt động
+Settings.tabHighlightBgColor.caption	Thẻ dưới con trỏ
+Settings.tabFlashBgColor.caption	Thẻ cần chú ý
+Settings.tabFlashBgColor.description	Thẻ hiển thị màu này khi cửa sổ cần bạn chú ý, chẳng hạn khi nút của cửa sổ nhấp nháy trên thanh tác vụ.
+Settings.tabFlashBgColor.keywords	thẻ nhấp nháy chú ý cảnh báo nguy hiểm thông báo màu sắc
+Settings.tabStyle.caption	Kiểu thẻ
+Settings.tabStyle.description	Chọn hình dạng thẻ ở cạnh trên hoặc dưới. Thẻ ở cạnh trái hoặc phải luôn dùng kiểu “Nổi”.
+Settings.tabStyle.keywords	hình dạng thư mục nổi viên nang
+Settings.tabHeightHint	Thẻ ở bên trái/phải có chiều cao tối thiểu là 32 px.
+Settings.tabHeight.caption	Chiều cao thẻ
+Settings.tabMaxWidth.caption	Chiều rộng thẻ tối đa
+Settings.tabOverlap.caption	Khoảng cách giữa các thẻ
+Settings.tabOverlap.keywords	khoảng trống khoảng cách
+Settings.tabIndent.caption	Lề hai bên
+Settings.tabIndent.description	Khoảng cách từ cạnh cửa sổ.
+Settings.tabIndent.keywords	thụt lề đệm lề
+Settings.appRules.description	Chọn ứng dụng nào dùng thẻ và ứng dụng nào tự động nhóm các cửa sổ.
+Settings.appRules.keywords	tiến trình chương trình ứng dụng
+Settings.workspaces.description	Lưu và khôi phục bố cục cửa sổ.
+Settings.workspaces.keywords	phiên
+Settings.diagnostics.description	Báo cáo khắc phục sự cố và nơi nhận trợ giúp.
+Settings.diagnostics.keywords	giới thiệu phiên bản nhật ký log
+Settings.recordResources.caption	Ghi lại mức sử dụng tài nguyên
+Settings.recordResources.description	Ghi lại mức sử dụng tài nguyên ở chế độ nền mỗi 5 giây. Dữ liệu của 24 giờ gần nhất chỉ được lưu trong bộ nhớ.
+Settings.recordResources.keywords	cpu bộ nhớ lịch sử theo dõi mức sử dụng rò rỉ
+Settings.settingsLocation.caption	Vị trí
+Settings.settingsLocation.keywords	thư mục đường dẫn di động portable
+Settings.settingsBackup.caption	Sao lưu và khôi phục
+Settings.settingsBackup.description	Xuất tất cả cài đặt ra tệp. Khi bạn nhập tệp, các cài đặt hiện tại sẽ bị thay thế và WindowTabs sẽ khởi động lại.
+Settings.settingsBackup.keywords	xuất nhập
+Settings.settingsReset.caption	Đặt lại về mặc định
+Settings.settingsReset.description	WindowTabs sẽ khởi động lại sau khi đặt lại cài đặt. Theo mặc định, các quy tắc ứng dụng, không gian làm việc và mẫu nhóm vẫn được giữ lại.
+Settings.settingsReset.keywords	gốc mặc định đặt lại
+Notices.lastSession	Phiên gần nhất
+Notices.restoring	Đang khôi phục…
+Notices.deleted	Đã xóa
+Notices.groupNotOpen	Nhóm chưa mở
+Notices.unknownApp	Thông tin về ứng dụng của cửa sổ này chưa được lưu
+Notices.storeApp	Không thể tự động mở ứng dụng Microsoft Store này. Hãy mở ứng dụng rồi thử khôi phục lại.
+Notices.noWindowLeft	Ứng dụng đang mở nhưng không có cửa sổ nào khớp
+Notices.noWindowAfterStart	Ứng dụng đã khởi động nhưng không có cửa sổ nào xuất hiện trước khi hết thời gian chờ
+Notices.appGone	Tệp ứng dụng không còn tồn tại
+Notices.notRunning	Ứng dụng không chạy
+General.sessionOff	Tắt
+General.sessionWindows	Chỉ cửa sổ đang mở
+General.sessionApps	Khôi phục cửa sổ và mở ứng dụng chưa chạy
+General.settingsImportFiles	Tệp cài đặt (*.json;*.txt)|*.json;*.txt|Tất cả tệp (*.*)|*.*
+General.settingsFile	Tệp cài đặt
+General.openFolder	Mở thư mục
+General.export	Xuất…
+General.import	Nhập…
+General.settingsFileHelp	Nếu thư mục chứa WindowTabs.exe có tệp cài đặt, WindowTabs sẽ dùng tệp đó (chế độ di động). Nếu không, WindowTabs sẽ tìm trong %APPDATA%\\WindowTabs. Trong thư mục đã chọn, chương trình đọc WindowTabsSettings.json. Nếu không có tệp này, chương trình sẽ đọc tệp cũ WindowTabsSettings.txt.
+General.exported	Đã xuất cài đặt.
+General.reset	Đặt lại…
+General.resetConfirm	Đặt lại
+General.resetTitle	Đặt lại cài đặt
+General.resetMessage	Đặt lại cài đặt và khởi động lại WindowTabs? Bản sao lưu sẽ được tạo trước để bạn có thể nhập lại sau.\n\nXóa “Quy tắc ứng dụng” cũng sẽ xóa cử chỉ và lệnh tùy chỉnh. Xóa “Không gian làm việc” cũng sẽ xóa mẫu nhóm và phiên đã lưu gần nhất.
+General.resetAlsoClear	Xóa cả:
+General.importTitle	Nhập cài đặt
+General.notSettingsFile	Tệp này không chứa cài đặt WindowTabs.
+General.tabMenuHint	Thay đổi cho một nhóm từ menu thẻ.
+General.startup	Khởi động
+General.tabBehavior	Hoạt động của thẻ
+General.taskbar	Thanh tác vụ
+General.windowSwitcher	Bộ chuyển cửa sổ
+Appearance.system	Hệ thống
+Appearance.light	Sáng
+Appearance.dark	Tối
+Appearance.explorerPreview	Xem trước chủ đề File Explorer
+Appearance.tabColors	Màu các thẻ
+Appearance.show	Hiển thị
+Appearance.colorPreset	Bộ màu định sẵn
+Appearance.custom	Tùy chỉnh
+Appearance.switcherMagic	Thẻ Magic
+Appearance.switcherHorizontal	Ngang
+Appearance.switcherVertical	Dọc
+Appearance.tabStyles.0	Liền nhau
+Appearance.tabStyles.1	Thư mục
+Appearance.tabStyles.2	Nổi
+Appearance.textBefore	Trước
+Appearance.textAfter	Sau
+Appearance.colorsByCoding	Màu thẻ được đặt tự động khi bạn dùng kiểu “Tô đầy” cùng với “Theo cửa sổ” hoặc “Theo ứng dụng”.
+Appearance.textAdjusted	Màu chữ trên một số thẻ được điều chỉnh để vẫn dễ đọc.
+Appearance.resetColors	Đặt lại màu sắc
+Appearance.swapActiveInactive	Hoán đổi màu giữa thẻ đang hoạt động và thẻ không hoạt động
+Appearance.tabLayout	Bố cục thẻ
+Appearance.resetTabLayout	Đặt lại bố cục thẻ
+Appearance.presets.0	Mặc định
+Appearance.presets.1	Xám đá phiến
+Appearance.presets.2	Màu cát
+Appearance.presets.3	Hổ phách
+Appearance.presets.4	Màu nhấn của Windows
+Appearance.pickerHelp	Bộ chọn màu: các phím mũi tên điều chỉnh độ bão hòa và độ sáng; Shift + phím mũi tên điều chỉnh sắc độ
+Appearance.chooseColor	Chọn màu
+Appearance.decrease	Giảm
+Appearance.increase	Tăng
+Shortcuts.keyboard	Bàn phím
+Shortcuts.startHere	Bắt đầu từ đây
+Shortcuts.startHereNote	Nhập vài ký tự để tìm cửa sổ hoặc nhóm, chạy lệnh hoặc thay đổi cài đặt.
+Shortcuts.mouse	Chuột
+Shortcuts.keyboardNote	Nhấp vào phím tắt rồi nhấn tổ hợp phím mới. Nhấn Esc để hủy. Bạn cũng có thể chọn một lệnh trong bảng lệnh rồi nhấn Alt+Enter để gán phím tắt cho lệnh đó.
+Shortcuts.restoreDefaultsHelp	Khôi phục phím tắt mặc định trên trang này và của các lệnh, danh sách trong bảng lệnh. Các phím tắt đã gán cho cửa sổ hoặc nhóm sẽ bị xóa.
+Shortcuts.restoreDefaults	Khôi phục phím tắt mặc định
+Shortcuts.inUse	Phím tắt đang được sử dụng
+Shortcuts.inUseByAnotherApp	Ứng dụng khác đang dùng phím tắt này
+Shortcuts.alreadySet	Đã được đặt
+Shortcuts.usedByPalette	Được dùng bởi bảng lệnh (đặt phím tắt)
+Shortcuts.includeCtrlOrAlt	F1–F24, Ctrl+phím hoặc Alt+phím
+Shortcuts.includeCtrlAltOrTab	Tab, Shift+Tab, F1–F24, Ctrl+phím hoặc Alt+phím
+Shortcuts.pressShortcut	Nhấn phím tắt…
+Shortcuts.pressKeys	Nhấn lần lượt từng phím…
+Shortcuts.notSet	Chưa đặt
+Commands.borderWidth.description	Hiện viền khi nhóm có ít nhất hai cửa sổ. Nhóm đã ghim có viền riêng.
+Commands.borderWidth.keywords	đường viền khung độ dày bo góc
+Commands.borderRadius.description	Bo tròn hoặc giữ góc vuông cho viền nhóm này.
+Commands.borderRadius.keywords	cong khung hình dạng bo góc
+Commands.useGlobalBorder.description	Dùng cài đặt chung cho trạng thái hiển thị, giao diện và hành vi của viền nhóm.
+Commands.useGlobalBorder.keywords	viền đặt lại kế thừa
+Commands.groupBorderVisible.description	Bật hoặc tắt viền nhóm này độc lập với cài đặt chung.
+Commands.borderActiveOnly.caption	Chỉ hiện viền khi nhóm này hoạt động
+Commands.borderActiveOnly.description	Ẩn viền nhóm này khi cửa sổ khác hoạt động.
+Commands.borderActiveOnly.keywords	tiêu điểm không hoạt động khung
+Commands.borderTabs.caption	Bao gồm thanh thẻ trong viền nhóm này
+Commands.borderTabs.description	Vẽ viền quanh cả thanh thẻ đang hiển thị của nhóm này.
+Commands.borderTabs.keywords	bao quanh khung thanh thẻ
+Commands.borderOpacity.description	Đặt độ đục của viền nhóm này. Viền nhóm không hoạt động sẽ mờ đi.
+Commands.borderOpacity.keywords	độ trong suốt khung
+Commands.borderColor.description	Chọn màu viền hoặc dùng màu thẻ đã lưu cho nhóm này.
+Commands.borderColor.keywords	khung đường viền màu nhấn
+Commands.switchGroupWindows.caption	Chuyển giữa các cửa sổ trong nhóm này
+Commands.switchGroupWindows.description	Chọn một cửa sổ trong nhóm thẻ này.
+Commands.splitWords	chế độ chia ngăn chia đôi
+Commands.splitSwap.description	Đổi chỗ ngăn hiện tại với phần ở phía bên kia đường phân cách.
+Commands.splitEqualize.description	Chia đều không gian ở hai bên đường phân cách hiện tại.
+Commands.splitTurn.caption	Đổi hướng chia
+Commands.splitTurn.description	Chuyển giữa cách xếp các ngăn cạnh nhau và cách xếp trên dưới.
+Commands.splitClosePane.caption	Đóng ngăn hiện tại
+Commands.splitClosePane.description	Đưa cửa sổ đang chọn ra khỏi chế độ chia ngăn và mở rộng ngăn bên cạnh. Cửa sổ vẫn mở dưới dạng thẻ.
+Commands.splitWithNext.caption	Chia ngăn với thẻ tiếp theo
+Commands.splitWithNext.description	Hiện thẻ hiện tại và thẻ tiếp theo cạnh nhau.
+Commands.splitEnd.description	Trở về chế độ thẻ để chỉ hiển thị một cửa sổ mỗi lần.
+Commands.splitFocusOther.caption	Chuyển sang ngăn tiếp theo
+Commands.splitFocusOther.description	Chuyển lần lượt qua các ngăn và hiện lại các ngăn đang ẩn.
+Commands.tabWords	thẻ
+Commands.renameTab.caption	Đổi tên thẻ
+Commands.renameTab.description	Đổi tên thẻ hiện tại. Để trống nếu bạn muốn dùng lại tiêu đề cửa sổ.
+Commands.resetTabName.caption	Đặt lại tên thẻ
+Commands.resetTabName.description	Xóa tên tùy chỉnh để thẻ hiển thị lại tiêu đề cửa sổ.
+Commands.pinWords	ghim bỏ ghim giữ
+Commands.pinTab.caption	Ghim thẻ
+Commands.pinTab.description	Ghim hoặc bỏ ghim thẻ hiện tại. Thẻ đã ghim nằm ở đầu nhóm và hiển thị biểu tượng ghim thay cho nút đóng. Khi bạn đóng nhiều thẻ cùng lúc, các thẻ đã ghim vẫn mở.
+Commands.unpinTab.caption	Bỏ ghim thẻ
+Commands.tabColor.caption	Màu thẻ…
+Commands.tabColor.description	Chọn màu cho thẻ hiện tại hoặc xóa màu của thẻ.
+Commands.tabColor.keywords	màu sắc
+Commands.colorWords	màu sắc
+Commands.swapTabColors.caption	Hoán đổi màu giữa thẻ đang hoạt động và thẻ không hoạt động
+Commands.swapTabColors.description	Hoán đổi màu nền giữa thẻ đang hoạt động và thẻ không hoạt động.
+Commands.resetTabColors.caption	Đặt lại màu thẻ
+Commands.resetTabColors.description	Khôi phục màu của bộ cài đặt sẵn đã chọn.
+Commands.customTabColor.caption	Màu thẻ tùy chỉnh…
+Commands.customTabColor.description	Chọn màu tùy chỉnh cho thẻ hiện tại.
+Commands.rememberTabColor.caption	Ghi nhớ màu thẻ cho ứng dụng này
+Commands.rememberTabColor.description	Dùng màu của thẻ hiện tại làm màu mặc định cho ứng dụng này. Chạy lại lệnh để xóa màu đã lưu.
+Commands.rememberGroupColor.caption	Ghi nhớ màu thẻ cho nhóm này
+Commands.rememberGroupColor.description	Dùng màu của thẻ hiện tại làm màu mặc định cho nhóm gồm nhiều ứng dụng hoặc nhóm tạo thủ công. Chạy lại lệnh để xóa màu đã lưu cho nhóm.
+Commands.clearTabColor.caption	Xóa màu thẻ
+Commands.clearTabColor.description	Xóa màu của thẻ hiện tại và các màu đã lưu cho ứng dụng và nhóm chứa thẻ đó.
+Commands.moveTabLeft.caption	Di chuyển thẻ sang trái
+Commands.moveTabLeft.description	Di chuyển thẻ sang trái một vị trí, hoặc lên một vị trí nếu thanh thẻ nằm dọc.
+Commands.moveTabLeft.keywords	sắp xếp lại lên
+Commands.moveTabRight.caption	Di chuyển thẻ sang phải
+Commands.moveTabRight.description	Di chuyển thẻ sang phải một vị trí, hoặc xuống một vị trí nếu thanh thẻ nằm dọc.
+Commands.moveTabRight.keywords	sắp xếp lại xuống
+Commands.sortTabs.description	Sắp xếp thẻ trong nhóm theo ứng dụng rồi theo tiêu đề cửa sổ.
+Commands.sortTabs.keywords	thứ tự sắp xếp
+Commands.closeOtherTabs.caption	Đóng các thẻ khác
+Commands.closeOtherTabs.description	Đóng các cửa sổ khác trong nhóm. Thẻ hiện tại và các thẻ đã ghim vẫn mở.
+Commands.closeTabsAfter.description	Đóng các cửa sổ bên phải thẻ hiện tại hoặc bên dưới nếu thanh thẻ nằm dọc. Các thẻ đã ghim vẫn mở.
+Commands.closeTabsAfter.keywords	thẻ phải dưới sau
+Commands.closeAppTabs.caption	Đóng tất cả thẻ của ứng dụng này
+Commands.closeAppTabs.description	Đóng các cửa sổ trong nhóm thuộc cùng ứng dụng với thẻ hiện tại, trừ các thẻ đã ghim.
+Commands.iconNote	Chỉ dùng được khi cả nhóm dùng chung một biểu tượng trên thanh tác vụ.
+Commands.tabIconNote	Tùy chỉnh hình ảnh của thẻ này, giữ nguyên biểu tượng gốc ở góc dưới bên phải.
+Commands.restoreTabIcon.description	Xóa biểu tượng tùy chỉnh của thẻ và hiển thị lại biểu tượng gốc của cửa sổ.
+Commands.changeGroupIcon.keywords	hình ảnh biểu tượng
+Commands.restoreGroupIcon.keywords	biểu tượng mặc định
+Commands.closeAllTabs.caption	Đóng tất cả thẻ
+Commands.closeAllTabs.description	Đóng tất cả cửa sổ trong nhóm, trừ những cửa sổ có thẻ đã ghim.
+Commands.detachTab.caption	Chuyển thẻ sang nhóm mới
+Commands.detachTab.description	Tách thẻ hiện tại thành một nhóm riêng.
+Commands.detachTab.keywords	tách chia rã nhóm
+Commands.ungroupTabs.caption	Tách các cửa sổ trong nhóm này
+Commands.ungroupTabs.description	Tách nhóm thành các cửa sổ riêng lẻ. Cửa sổ hiện tại giữ nguyên vị trí.
+Commands.ungroupTabs.keywords	rã nhóm tách chia tất cả
+Commands.groupApp.caption	Nhóm các cửa sổ của ứng dụng này
+Commands.groupApp.description	Đưa mọi cửa sổ của ứng dụng hiện tại vào nhóm này, kể cả cửa sổ riêng lẻ và cửa sổ thuộc nhóm khác.
+Commands.groupApp.keywords	gộp gom hợp nhất cửa sổ
+Commands.newGroupDescription	Chọn các cửa sổ đang mở để tạo nhóm thẻ mới.
+Commands.addExisting.description	Chọn một hoặc nhiều cửa sổ đang mở để thêm vào nhóm hiện tại.
+Commands.addExisting.keywords	gộp thêm cửa sổ
+Commands.moveTabToGroup.caption	Chuyển thẻ sang nhóm…
+Commands.moveTabToGroup.description	Chọn nhóm đích cho thẻ hiện tại. Bạn có thể tìm theo tên nhóm hoặc tiêu đề của bất kỳ thẻ nào trong nhóm.
+Commands.moveTabToGroup.keywords	gộp chuyển
+Commands.groupNote	Chỉ áp dụng cho nhóm này. Giá trị mặc định trong Cài đặt áp dụng cho các nhóm mới.
+Commands.iconsOnly.description	Ẩn tiêu đề các thẻ trong nhóm này. Chạy lại lệnh để hiện tiêu đề.
+Commands.iconsOnly.keywords	tiêu đề thu gọn
+Commands.groupTopmost.caption	Luôn hiển thị cửa sổ hoặc nhóm trên cùng
+Commands.groupTopmost.description	Giữ cửa sổ hoặc nhóm hiện tại bên trên các cửa sổ khác. Chạy lại lệnh để tắt chế độ này.
+Commands.groupTopmost.keywords	luôn trên cùng
+Commands.keepWindowSizes.description	Mỗi cửa sổ giữ kích thước và vị trí riêng khi chuyển thẻ.
+Commands.keepWindowSizes.keywords	cửa sổ độc lập
+Commands.groupTabPosition.keywords	di chuyển trên dưới trái phải cạnh
+Commands.groupTabAlignment.keywords	di chuyển căn chỉnh giữa
+Commands.groupAutoHide.keywords	thu gọn ẩn
+Commands.combineGroupIcons.keywords	gộp thanh tác vụ
+Commands.tabsForApp.caption	Dùng thẻ trong ứng dụng này
+Commands.tabsForApp.description	Bật hoặc tắt thẻ cho ứng dụng của cửa sổ hiện tại.
+Commands.tabsForApp.keywords	bật tắt ứng dụng
+Commands.autoGroupApp.caption	Tự động nhóm cửa sổ của ứng dụng này
+Commands.autoGroupApp.description	Tự động nhóm các cửa sổ do ứng dụng hiện tại mở.
+Commands.autoGroupApp.keywords	ứng dụng nhóm phân nhóm
+Commands.numberShortcutForApp.caption	Chuyển thẻ theo số trong ứng dụng này
+Commands.numberShortcutForApp.description	Dùng phím tắt số để chọn thẻ theo vị trí trong ứng dụng này.
+Commands.numberShortcutForApp.keywords	chữ số ứng dụng
+Commands.tabShortcutsForApp.caption	Dùng phím tắt cho thẻ trong ứng dụng này
+Commands.tabShortcutsForApp.description	Tắt tùy chọn này để ứng dụng tự xử lý phím tắt cho thẻ, kể cả phím tắt số. Các phím tắt chung của WindowTabs vẫn hoạt động.
+Commands.tabShortcutsForApp.keywords	loại trừ danh sách đen ứng dụng phím
+Commands.mouseGesturesForApp.caption	Dùng cử chỉ trong ứng dụng này
+Commands.mouseGesturesForApp.description	Khi tắt tùy chọn này, mọi cử chỉ trong ứng dụng này đều bị tắt, kể cả cử chỉ chung. Ứng dụng sẽ tự xử lý thao tác nhấp và kéo bằng nút chuột phải.
+Commands.mouseGesturesForApp.keywords	cử chỉ chuột loại trừ nhấp chuột phải
+Commands.restoreWorkspaceNamed.caption	Khôi phục không gian làm việc…
+Commands.restoreWorkspaceNamed.description	Chọn một không gian làm việc đã lưu để khôi phục các cửa sổ và cách bố trí của chúng.
+Commands.restoreWorkspaceNamed.keywords	bố cục layout
+Commands.deleteWorkspace.caption	Xóa không gian làm việc…
+Commands.deleteWorkspace.description	Không gian làm việc đã lưu sẽ bị xóa ngay khi bạn chọn. Các cửa sổ đang mở sẽ không bị đóng.
+Commands.deleteWorkspace.keywords	xóa gỡ bố cục layout
+Commands.openSettings.caption	Mở cài đặt
+Commands.openSettings.description	Mở cài đặt WindowTabs để thay đổi giao diện, phím tắt và quy tắc ứng dụng.
+Commands.openSettings.keywords	tùy chọn tùy chỉnh
+Commands.settingsPage.keywords	mở trang
+Commands.exit.description	Thoát WindowTabs và hiển thị lại từng cửa sổ riêng biệt.
+Commands.exit.keywords	thoát đóng
+Commands.refreshWindows.caption	Quét lại cửa sổ
+Commands.refreshWindows.description	Tìm các cửa sổ đang mở mà WindowTabs đã bỏ sót và nhóm những cửa sổ đủ điều kiện.
+Commands.refreshWindows.keywords	quét lại làm mới tải lại
+Commands.minimizeWindow.caption	Thu nhỏ cửa sổ
+Commands.minimizeWindow.description	Thu nhỏ cửa sổ hiện hoạt.
+Commands.minimizeWindow.keywords	cửa sổ ẩn thu nhỏ
+Commands.toggleMaximizeWindow.caption	Phóng to hoặc khôi phục cửa sổ
+Commands.toggleMaximizeWindow.description	Phóng to cửa sổ hiện hoạt hoặc khôi phục kích thước trước đó nếu đã phóng to.
+Commands.toggleMaximizeWindow.keywords	cửa sổ phóng to khôi phục
+Commands.snapWindowLeft.caption	Đặt cửa sổ vào nửa trái màn hình
+Commands.snapWindowLeft.description	Đặt cửa sổ hiện hoạt vào nửa trái màn hình hiện tại.
+Commands.snapWindowLeft.keywords	cửa sổ đính trái nửa màn hình
+Commands.snapWindowRight.caption	Đặt cửa sổ vào nửa phải màn hình
+Commands.snapWindowRight.description	Đặt cửa sổ hiện hoạt vào nửa phải màn hình hiện tại.
+Commands.snapWindowRight.keywords	cửa sổ đính phải nửa màn hình
+Commands.moveWindowNextMonitor.caption	Chuyển cửa sổ sang màn hình tiếp theo
+Commands.moveWindowNextMonitor.description	Chuyển cửa sổ hiện hoạt sang màn hình tiếp theo.
+Commands.moveWindowNextMonitor.keywords	cửa sổ màn hình chuyển tiếp theo
+Commands.closeWindow.caption	Đóng cửa sổ
+Commands.closeWindow.description	Đóng cửa sổ hiện hoạt dù có thẻ hay không.
+Commands.closeWindow.keywords	cửa sổ đóng thoát
+Commands.systemScreenshot.caption	Chụp ảnh màn hình
+Commands.systemScreenshot.description	Mở Công cụ Cắt của Windows (ms-screenclip:).
+Commands.systemScreenshot.keywords	chụp màn hình công cụ cắt OCR screenclip
+GroupEditor.noNewWindow	Ứng dụng không mở cửa sổ mới. Có thể ứng dụng chỉ hỗ trợ một cửa sổ.
+GroupEditor.temporaryTab	Thẻ tạm thời. Quy tắc ứng dụng không thay đổi.
+GroupEditor.undo	Hoàn tác (Ctrl+Z)
+GroupEditor.redo	Làm lại (Ctrl+Y)
+GroupEditor.groupByApp	Nhóm theo ứng dụng
+GroupEditor.previews	Hiện bản xem trước
+GroupEditor.previewSetting.caption	Xem trước cửa sổ trong trình chỉnh sửa nhóm
+GroupEditor.previewSetting.description	Hiển thị các thẻ xem trước tự động xuống dòng trong trình chỉnh sửa nhóm.
+GroupEditor.previewSetting.keywords	trình chỉnh sửa nhóm hình thu nhỏ xem trước
+GroupEditor.title	Chỉnh sửa nhóm
+GroupEditor.save	Lưu
+GroupEditor.hint	Kéo thẻ để đổi thứ tự hoặc thả vào một ngăn. Dùng nút ở góc để chia ngăn. Nhấp chuột phải vào thẻ để xem thêm tùy chọn. Nhấn Esc để quay lại.
+GroupEditor.noGroup	Không có nhóm hay cửa sổ nào để chỉnh sửa trên màn hình nền này.
+GroupEditor.groupedByApp	Đã nhóm theo ứng dụng.
+GroupEditor.nothingChanged	Không có gì thay đổi.
+GroupEditor.dropHere	Thả cửa sổ vào đây
+GroupEditor.splitButton	Chia ngăn này
+GroupEditor.closeBin	Đóng khi lưu
+GroupEditor.closeBinEmpty	Thả vào đây để đóng khi lưu
+GroupEditor.closeRow	Đóng các cửa sổ của nhóm này khi lưu
+GroupEditor.newGroup	Nhóm mới
+GroupEditor.notGrouped	Chưa nhóm
+GroupEditor.moveTo	Di chuyển đến
+GroupEditor.closeOnSave	Đóng khi lưu
+GroupEditor.closeSelectedOnSave	Đóng các cửa sổ đã chọn khi lưu
+GroupEditor.keepOpen	Giữ mở
+GroupEditor.goToWindow	Chuyển đến cửa sổ
+GroupEditor.expandRow	Mở rộng
+GroupEditor.collapseRow	Thu gọn
+GroupEditor.overviewHint	Kéo thẻ sang hàng khác hoặc vào “+ Nhóm mới”. Để gộp hai nhóm, hãy kéo từ phần trống của hàng này sang hàng kia. Nhấp chuột phải để xem thêm tùy chọn.
+GroupEditor.leavePane	Tách khỏi ngăn
+GroupEditor.mergeInto	Gộp vào
+GroupEditor.ungroup	Tách nhóm
+CommandLine.usage	Cách dùng: WindowTabs [tùy chọn]\n\nTùy chọn:\n  -c, --command <id> [lựa chọn]  Chạy lệnh theo ID. Nếu lệnh có nhiều lựa chọn,\n                                 hãy dùng tên hiển thị trong bảng lệnh.\n  -w, --workspace <tên>          Khôi phục không gian làm việc đã lưu.\n  -g, --group <chương trình>...  Khởi chạy các chương trình và gộp cửa sổ chúng mở vào một nhóm.\n      --commands                 Liệt kê các lệnh và ID của chúng.\n      --workspaces               Liệt kê tên các không gian làm việc đã lưu.\n  -h, --help                     Hiển thị trợ giúp này.\n\nKhi không có tùy chọn, WindowTabs sẽ khởi động và thay thế phiên bản đang chạy.\n\nVí dụ:\n  WindowTabs --commands\n  WindowTabs --workspaces\n  WindowTabs --command next-tab\n  WindowTabs --command tab-color "Xanh dương"\n  WindowTabs --command group-tab-position Trái\n  WindowTabs --command restore-workspace-named "Project A"\n  WindowTabs --workspace "Project A"\n  WindowTabs --group notepad.exe "C:\\Program Files\\App\\app.exe"\n\nLệnh thao tác với cửa sổ sẽ áp dụng cho cửa sổ đang ở phía trước. Hãy dùng lối tắt hoặc công cụ\ngán phím tắt. Nếu chạy lệnh từ cửa sổ dòng lệnh, lệnh sẽ tác động lên chính cửa sổ đó.
+CommandLine.seeHelp	Chạy WindowTabs --help để xem các tùy chọn.
+CommandLine.notListening	WindowTabs đang chạy nhưng không phản hồi lệnh. Hãy khởi động lại WindowTabs rồi thử lại.
+TabSearch.prompt	Nhập tiêu đề hoặc tên ứng dụng để chuyển cửa sổ
+TabSearch.noMatches	Không tìm thấy cửa sổ phù hợp.
+TabSearch.otherDesktop	Màn hình nền khác
+TabSearch.actions	Thao tác
+TabSearch.groups	Nhóm
+TabSearch.actionPrompt	Nhập lệnh hoặc tên cài đặt
+TabSearch.groupPrompt	Nhập tên nhóm, tiêu đề cửa sổ hoặc tên ứng dụng để chuyển nhóm
+TabSearch.choicePrompt	Chọn một mục hoặc nhập để lọc
+TabSearch.noActions	Không tìm thấy lệnh hoặc cài đặt phù hợp.
+TabSearch.noGroups	Không tìm thấy nhóm phù hợp.
+TabSearch.noOpenGroups	Không có nhóm nào đang mở.
+TabSearch.noChoices	Không tìm thấy tùy chọn phù hợp.
+TabSearch.colorRefused	Nhập màu theo định dạng #RRGGBB.
+TabSearch.setShortcut	Đặt phím tắt
+TabSearch.on	Bật
+TabSearch.off	Tắt
+WindowsShortcuts.common	Phím tắt thường dùng
+WindowsShortcuts.screenOcr	Trích xuất văn bản trên màn hình (OCR)
+WindowsShortcuts.find	Tìm theo tên hoặc phím
+WindowsShortcuts.maximizeWindow	Phóng to cửa sổ
+WindowsShortcuts.restoreOrMinimize	Khôi phục hoặc thu nhỏ cửa sổ
+WindowsShortcuts.moveMonitorRight	Chuyển cửa sổ sang màn hình bên phải
+WindowsShortcuts.moveMonitorLeft	Chuyển cửa sổ sang màn hình bên trái
+WindowsShortcuts.groups.0	Windows
+WindowsShortcuts.groups.1	Menu Bắt đầu
+WindowsShortcuts.groups.2	Menu Bắt đầu
+WindowsShortcuts.groups.3	Chuyển giữa các cửa sổ theo thứ tự mở
+WindowsShortcuts.groups.4	Đóng cửa sổ hoặc mở hộp thoại tắt máy khi ở màn hình nền
+WindowsShortcuts.groups.5	Mở menu hệ thống của cửa sổ hiện hoạt
+WindowsShortcuts.groups.6	Chọn một cửa sổ đang mở
+WindowsShortcuts.groups.7	Quay lại
+WindowsShortcuts.groups.8	Tiến
+WindowsShortcuts.groups.9	Lên một màn hình
+WindowsShortcuts.groups.10	Xuống một màn hình
+WindowsShortcuts.groups.11	Sao chép ảnh chụp cửa sổ hiện hoạt vào bảng tạm
+WindowsShortcuts.groups.12	Mở công cụ chụp hoặc sao chép toàn màn hình tùy theo cài đặt
+WindowsShortcuts.groups.13	Chuyển tiêu điểm đến hành động được đề xuất đầu tiên, nếu có
+WindowsShortcuts.groups.14	Chuyển tiêu điểm từ Windows Sandbox về máy chủ
+WindowsShortcuts.groups.15	Đóng tài liệu hiện hoạt
+WindowsShortcuts.groups.16	Làm mới cửa sổ
+WindowsShortcuts.groups.17	Làm mới cửa sổ
+WindowsShortcuts.groups.18	Làm mới cửa sổ
+WindowsShortcuts.groups.19	Hủy hoặc dừng
+WindowsShortcuts.groups.20	Chuyển tiêu điểm giữa các thành phần trong cửa sổ
+WindowsShortcuts.groups.21	Kích hoạt thanh menu
+WindowsShortcuts.groups.22	Chuyển bố trí bàn phím
+WindowsShortcuts.groups.23	Bật hoặc tắt bộ gõ tiếng Trung
+WindowsShortcuts.groups.24	Cài đặt nhanh (Windows 11) hoặc Trung tâm hành động (Windows 10)
+WindowsShortcuts.groups.25	Chuyển tiêu điểm đến mẹo Windows
+WindowsShortcuts.groups.26	Bật hoặc tắt HDR
+WindowsShortcuts.groups.27	Copilot hoặc Tìm kiếm (Windows 11)
+WindowsShortcuts.groups.28	Hiện hoặc ẩn ngày và giờ
+WindowsShortcuts.groups.29	Đặt cửa sổ vào nửa dưới màn hình
+WindowsShortcuts.groups.30	Đặt cửa sổ vào nửa trên màn hình
+WindowsShortcuts.groups.31	Chuyển tiêu điểm đến bàn phím khi đọc chính tả
+WindowsShortcuts.groups.32	Tắt hoặc bật lại micrô trong ứng dụng được hỗ trợ
+WindowsShortcuts.groups.33	Xem nhanh màn hình nền
+WindowsShortcuts.groups.34	Bật hoặc tắt bộ lọc màu (cần bật phím tắt trước)
+WindowsShortcuts.groups.35	Bật hoặc tắt Trình tường thuật
+WindowsShortcuts.groups.36	Tìm máy tính trên mạng
+WindowsShortcuts.groups.37	Hỗ trợ nhanh
+WindowsShortcuts.groups.38	Đặt lại trình điều khiển đồ họa khi màn hình bị đen
+WindowsShortcuts.groups.39	Phương thức nhập trước
+WindowsShortcuts.groups.40	Mở cài đặt đầu ra âm thanh (Windows 11)
+WindowsShortcuts.groups.41	Đóng Kính lúp
+WindowsShortcuts.groups.42	Hub Phản hồi
+WindowsShortcuts.groups.43	Chuyển đổi lại văn bản bằng IME
+WindowsShortcuts.groups.44	Game Bar
+WindowsShortcuts.groups.45	Nhập bằng giọng nói
+WindowsShortcuts.groups.46	Thu nhỏ hoặc khôi phục các cửa sổ khác
+WindowsShortcuts.groups.47	Recall (trên PC được hỗ trợ)
+WindowsShortcuts.groups.48	Mở bảng truyền màn hình để chọn màn hình không dây
+WindowsShortcuts.groups.49	Khóa máy tính
+WindowsShortcuts.groups.50	Thu nhỏ tất cả cửa sổ
+WindowsShortcuts.groups.51	Thu nhỏ bằng Kính lúp
+WindowsShortcuts.groups.52	Thông báo và lịch
+WindowsShortcuts.groups.53	Khóa hoặc mở khóa xoay màn hình
+WindowsShortcuts.groups.54	Chọn chế độ chiếu
+WindowsShortcuts.groups.55	Hệ thống > Giới thiệu
+WindowsShortcuts.groups.56	Bảng emoji
+WindowsShortcuts.groups.57	Bảng emoji
+WindowsShortcuts.groups.58	Phóng to bằng Kính lúp
+WindowsShortcuts.groups.59	Lưu ảnh chụp toàn màn hình vào Ảnh/Ảnh chụp màn hình
+WindowsShortcuts.groups.60	Tìm kiếm Windows
+WindowsShortcuts.groups.61	Khôi phục chiều cao cửa sổ
+WindowsShortcuts.groups.62	Chế độ toàn màn hình trong ứng dụng UWP
+WindowsShortcuts.groups.63	Khôi phục các cửa sổ đã thu nhỏ
+WindowsShortcuts.groups.64	Quay một vùng màn hình
+WindowsShortcuts.groups.65	Trích xuất văn bản bằng Công cụ Cắt
+WindowsShortcuts.groups.66	Bố trí bàn phím trước
+WindowsShortcuts.groups.67	Kéo giãn cửa sổ theo chiều dọc
+WindowsShortcuts.groups.68	Chuyển giữa các thông báo
+WindowsShortcuts.groups.69	Bố trí bàn phím tiếp theo
+WindowsShortcuts.groups.70	Cài đặt trợ năng
+WindowsShortcuts.groups.71	Widget
+WindowsShortcuts.groups.72	Menu liên kết nhanh
+WindowsShortcuts.groups.73	Chuyển đầu vào giữa màn hình nền và Windows Mixed Reality (phiên bản cũ)
+WindowsShortcuts.groups.74	Bố cục đính cửa sổ (Windows 11)
+WindowsShortcuts.groups.75	Chỉnh sửa văn bản
+WindowsShortcuts.groups.76	Xóa ký tự trước
+WindowsShortcuts.groups.77	Xóa ký tự tiếp theo
+WindowsShortcuts.groups.78	Chọn tất cả
+WindowsShortcuts.groups.79	In đậm
+WindowsShortcuts.groups.80	In nghiêng
+WindowsShortcuts.groups.81	Gạch chân
+WindowsShortcuts.groups.82	Xóa từ trước
+WindowsShortcuts.groups.83	Xóa từ tiếp theo
+WindowsShortcuts.groups.84	Từ trước
+WindowsShortcuts.groups.85	Từ tiếp theo
+WindowsShortcuts.groups.86	Đoạn tiếp theo
+WindowsShortcuts.groups.87	Đoạn trước
+WindowsShortcuts.groups.88	Đầu tài liệu
+WindowsShortcuts.groups.89	Cuối tài liệu
+WindowsShortcuts.groups.90	Tìm văn bản
+WindowsShortcuts.groups.91	Thay thế văn bản
+WindowsShortcuts.groups.92	Dán dưới dạng văn bản thuần túy
+WindowsShortcuts.groups.93	Sao chép phần đã chọn
+WindowsShortcuts.groups.94	Dán nội dung bảng tạm
+WindowsShortcuts.groups.95	Cắt
+WindowsShortcuts.groups.96	Làm lại
+WindowsShortcuts.groups.97	Dòng tiếp theo
+WindowsShortcuts.groups.98	Dòng trước
+WindowsShortcuts.groups.99	Ký tự trước
+WindowsShortcuts.groups.100	Ký tự tiếp theo
+WindowsShortcuts.groups.101	Đầu dòng
+WindowsShortcuts.groups.102	Cuối dòng
+WindowsShortcuts.groups.103	Trang xuống
+WindowsShortcuts.groups.104	Trang lên
+WindowsShortcuts.groups.105	Thụt lề đến điểm dừng tab tiếp theo
+WindowsShortcuts.groups.106	Mở rộng vùng chọn xuống một đoạn
+WindowsShortcuts.groups.107	Mở rộng vùng chọn lên một đoạn
+WindowsShortcuts.groups.108	Chọn đến cuối tài liệu
+WindowsShortcuts.groups.109	Chọn đến đầu tài liệu
+WindowsShortcuts.groups.110	Chọn từ trước
+WindowsShortcuts.groups.111	Chọn từ tiếp theo
+WindowsShortcuts.groups.112	Mở rộng vùng chọn xuống một dòng
+WindowsShortcuts.groups.113	Mở rộng vùng chọn lên một dòng
+WindowsShortcuts.groups.114	Chọn đến cuối dòng
+WindowsShortcuts.groups.115	Chọn đến đầu dòng
+WindowsShortcuts.groups.116	Chọn ký tự trước
+WindowsShortcuts.groups.117	Chọn ký tự tiếp theo
+WindowsShortcuts.groups.118	Mở rộng vùng chọn xuống một trang
+WindowsShortcuts.groups.119	Mở rộng vùng chọn lên một trang
+WindowsShortcuts.groups.120	File Explorer
+WindowsShortcuts.groups.121	Chuyển tiêu điểm đến thanh địa chỉ
+WindowsShortcuts.groups.122	Chuyển tiêu điểm đến thanh địa chỉ
+WindowsShortcuts.groups.123	Thuộc tính của mục
+WindowsShortcuts.groups.124	Quay lại thư mục trước trong lịch sử
+WindowsShortcuts.groups.125	Quay lại thư mục trước trong lịch sử
+WindowsShortcuts.groups.126	Tiến đến thư mục tiếp theo trong lịch sử
+WindowsShortcuts.groups.127	Lên thư mục mẹ
+WindowsShortcuts.groups.128	Hiện hoặc ẩn ngăn xem trước
+WindowsShortcuts.groups.129	Hiện hoặc ẩn ngăn chi tiết
+WindowsShortcuts.groups.130	Chuyển mục vào Thùng rác
+WindowsShortcuts.groups.131	Chuyển mục vào Thùng rác
+WindowsShortcuts.groups.132	Xóa mục đã chọn mà không chuyển vào Thùng rác
+WindowsShortcuts.groups.133	Chuyển tiêu điểm đến ô tìm kiếm tệp
+WindowsShortcuts.groups.134	Chuyển tiêu điểm đến ô tìm kiếm tệp
+WindowsShortcuts.groups.135	Tìm tệp
+WindowsShortcuts.groups.136	Cửa sổ File Explorer mới
+WindowsShortcuts.groups.137	Tự chỉnh độ rộng cột theo nội dung (bàn phím số)
+WindowsShortcuts.groups.138	Bung rộng các thư mục trong ngăn điều hướng
+WindowsShortcuts.groups.139	Thư mục mới
+WindowsShortcuts.groups.140	Thẻ trước
+WindowsShortcuts.groups.141	Thẻ mới
+WindowsShortcuts.groups.142	Đóng thẻ hiện tại (đóng cả cửa sổ nếu là thẻ cuối cùng)
+WindowsShortcuts.groups.143	Thẻ tiếp theo
+WindowsShortcuts.groups.144	Đến cuối danh sách tệp
+WindowsShortcuts.groups.145	Đến đầu danh sách tệp
+WindowsShortcuts.groups.146	Đổi tên mục
+WindowsShortcuts.groups.147	Kích hoạt thanh địa chỉ để sửa đường dẫn
+WindowsShortcuts.groups.148	Làm mới thư mục
+WindowsShortcuts.groups.149	Chuyển giữa các ngăn trong File Explorer
+WindowsShortcuts.groups.150	Bật hoặc tắt chế độ toàn màn hình
+WindowsShortcuts.groups.151	Thu gọn thư mục hoặc chọn thư mục mẹ
+WindowsShortcuts.groups.152	Bung rộng thư mục hoặc chọn thư mục con
+WindowsShortcuts.groups.153	Mở rộng vùng chọn tệp
+WindowsShortcuts.groups.154	Di chuyển tiêu điểm mà không thay đổi vùng chọn
+WindowsShortcuts.groups.155	Menu ngữ cảnh của mục
+WindowsShortcuts.groups.156	Bung rộng mọi thư mục con (bàn phím số)
+WindowsShortcuts.groups.157	Bung rộng thư mục (bàn phím số)
+WindowsShortcuts.groups.158	Thu gọn thư mục (bàn phím số)
+WindowsShortcuts.groups.159	Màn hình nền ảo
+WindowsShortcuts.groups.160	Màn hình nền ảo mới
+WindowsShortcuts.groups.161	Màn hình nền ảo tiếp theo
+WindowsShortcuts.groups.162	Màn hình nền ảo trước
+WindowsShortcuts.groups.163	Đóng màn hình nền ảo hiện tại
+WindowsShortcuts.groups.164	Thanh tác vụ
+WindowsShortcuts.groups.165	Chuyển tiêu điểm đến biểu tượng đầu tiên trong vùng thông báo
+WindowsShortcuts.groups.166	Chuyển tiêu điểm đến ứng dụng tiếp theo trên thanh tác vụ
+WindowsShortcuts.groups.167	Khi duyệt thanh tác vụ, chuyển tiêu điểm về ứng dụng trước
+WindowsShortcuts.groups.168	Mở cài đặt thanh tác vụ khi tiêu điểm nằm trên một mục của thanh này
+WindowsShortcuts.groups.169	Di chuyển biểu tượng đang có tiêu điểm trên thanh tác vụ
+WindowsShortcuts.groups.170	Dấu nhắc Lệnh
+WindowsShortcuts.groups.171	Sao chép văn bản đã chọn hoặc gửi tín hiệu ngắt nếu chưa chọn gì
+WindowsShortcuts.groups.172	Sao chép phần đã chọn trong bảng điều khiển
+WindowsShortcuts.groups.173	Dán vào cửa sổ dòng lệnh
+WindowsShortcuts.groups.174	Dán vào cửa sổ dòng lệnh
+WindowsShortcuts.groups.175	Vào chế độ đánh dấu
+WindowsShortcuts.groups.176	Chọn một khối văn bản trong chế độ đánh dấu
+WindowsShortcuts.groups.177	Di chuyển con trỏ trong cửa sổ dòng lệnh
+WindowsShortcuts.groups.178	Trang trước trong cửa sổ dòng lệnh
+WindowsShortcuts.groups.179	Trang tiếp theo trong cửa sổ dòng lệnh
+WindowsShortcuts.groups.180	Đến đầu bộ đệm trong chế độ đánh dấu
+WindowsShortcuts.groups.181	Đến cuối bộ đệm trong chế độ đánh dấu
+WindowsShortcuts.groups.182	Xóa đến đầu dòng hoặc cuộn đến đầu bộ đệm nếu dòng trống
+WindowsShortcuts.groups.183	Xóa đến cuối dòng hoặc trở về dấu nhắc nếu dòng trống
+WindowsShortcuts.groups.184	Cuộn lên trong lịch sử
+WindowsShortcuts.groups.185	Cuộn xuống trong lịch sử
+WindowsShortcuts.groups.186	Chèn dấu gạch ngang ngắn – (khi tắt Kính lúp)
+WindowsShortcuts.groups.187	Chèn dấu gạch ngang dài —
+WindowsShortcuts.groups.188	Điều hướng menu
+WindowsShortcuts.groups.189	Đóng menu con
+WindowsShortcuts.groups.190	Mở menu con
+WindowsShortcuts.groups.191	Hộp thoại
+WindowsShortcuts.groups.192	Mở rộng danh sách hiện hoạt
+WindowsShortcuts.groups.193	Thẻ tiếp theo trong hộp thoại
+WindowsShortcuts.groups.194	Thẻ trước trong hộp thoại
+WindowsShortcuts.groups.195	Điều khiển tiếp theo
+WindowsShortcuts.groups.196	Điều khiển trước
+WindowsShortcuts.groups.197	Bật hoặc tắt hộp kiểm đang có tiêu điểm
+WindowsShortcuts.groups.198	Lên một cấp trong hộp thoại chọn tệp
+WindowsShortcuts.groups.199	Chọn nút tùy chọn khác trong nhóm
+WindowsShortcuts.groups.200	Cài đặt
+WindowsShortcuts.groups.201	Di chuyển giữa các mục cài đặt
+WindowsShortcuts.groups.202	Trang cài đặt trước
+WindowsShortcuts.groups.203	Kích hoạt mục cài đặt đã chọn
+WindowsShortcuts.groups.204	Kích hoạt mục cài đặt đã chọn
+WindowsShortcuts.groups.205	Điều khiển trước trong Cài đặt
+WindowsShortcuts.groups.206	Điều khiển tiếp theo trong Cài đặt
+WindowsShortcuts.groups.207	Các tính năng cũ của Windows 10
+WindowsShortcuts.groups.208	Mở Cortana (Windows 10 phiên bản cũ)
+WindowsShortcuts.groups.209	Thanh Charms
+WindowsShortcuts.groups.210	Thông báo My People (Shoulder Taps)
+WindowsShortcuts.groups.211	Hiện lệnh trong ứng dụng toàn màn hình
+WindowsShortcuts.groups.212	Di chuyển ô trong menu Bắt đầu
+WindowsShortcuts.groups.213	Nhóm các ô trong menu Bắt đầu vào một thư mục
+WindowsCommands.quickAdd	Thêm nhanh lệnh Windows
+WindowsCommands.find	Tìm theo tên hoặc lệnh
+WindowsCommands.groups.0	Ứng dụng và tệp
+WindowsCommands.groups.1	Máy tính
+WindowsCommands.groups.2	Notepad
+WindowsCommands.groups.3	Công cụ Cắt
+WindowsCommands.groups.4	Paint
+WindowsCommands.groups.5	Bảng ký tự
+WindowsCommands.groups.6	File Explorer
+WindowsCommands.groups.7	Tải xuống
+WindowsCommands.groups.8	Thùng rác
+WindowsCommands.groups.9	Công cụ hệ thống
+WindowsCommands.groups.10	Trình quản lý tác vụ
+WindowsCommands.groups.11	Kết nối Máy tính Từ xa
+WindowsCommands.groups.12	Pa-nen Điều khiển
+WindowsCommands.groups.13	Trình xem sự kiện
+WindowsCommands.groups.14	Bộ trộn âm lượng
+WindowsCommands.groups.15	Trình giám sát tài nguyên
+WindowsCommands.groups.16	Thông tin hệ thống
+WindowsCommands.groups.17	Kính lúp
+WindowsCommands.groups.18	Bàn phím ảo
+WindowsCommands.groups.19	Cài đặt Windows
+WindowsCommands.groups.20	Cài đặt hiển thị
+WindowsCommands.groups.21	Cài đặt âm thanh
+WindowsCommands.groups.22	Cài đặt Bluetooth
+WindowsCommands.groups.23	Cài đặt mạng và Internet
+WindowsCommands.groups.24	Ứng dụng khởi động
+WindowsCommands.groups.25	Ứng dụng đã cài đặt
+WindowsCommands.groups.26	Windows Update
+WindowsCommands.groups.27	Nguồn và phiên làm việc
+WindowsCommands.groups.28	Khởi động lại ngay
+WindowsCommands.groups.29	Khởi động lại sau 60 giây
+WindowsCommands.groups.30	Tắt máy ngay
+WindowsCommands.groups.31	Tắt máy sau 60 giây
+WindowsCommands.groups.32	Đăng xuất
+WindowsCommands.groups.33	Ngủ đông
+WindowsCommands.groups.34	Hủy lịch tắt máy hoặc khởi động lại
+MouseGestures.quickAddShortcut	Thêm nhanh phím tắt Windows
+MouseGestures.clipboardHistory	Lịch sử bảng tạm
+MouseGestures.windowsSettings	Cài đặt Windows
+MouseGestures.runDialog	Hộp thoại Chạy
+MouseGestures.snapLeft	Đính cửa sổ sang trái
+MouseGestures.snapRight	Đính cửa sổ sang phải
+MouseGestures.paste	Dán
+MouseGestures.undo	Hoàn tác
+MouseGestures.showDesktop	Hiện hoặc ẩn màn hình nền
+MouseGestures.taskManager	Trình quản lý tác vụ
+MouseGestures.taskView	Chế độ xem tác vụ
+MouseGestures.edgeOrCorner	Cạnh hoặc góc
+MouseGestures.middleClick	Nhấp chuột giữa
+MouseGestures.cornerDwell	Góc kích hoạt
+MouseGestures.pickScreenPosition	Chọn một vị trí trên đường viền mô phỏng màn hình.
+MouseGestures.keyPress	Nhấn phím
+MouseGestures.triggerKey	Phím hoặc phím tắt kích hoạt
+MouseGestures.needTriggerKey	Ghi phím kích hoạt trước.
+MouseGestures.directions	Cử chỉ theo hướng
+MouseGestures.freehand	Cử chỉ vẽ tự do
+MouseGestures.samplesLabel	Mẫu cử chỉ
+MouseGestures.testGesture	Thử cử chỉ
+MouseGestures.testHint	Vẽ lại để kiểm tra
+MouseGestures.drawSample	Giữ nút chuột và vẽ cử chỉ bằng một nét.
+MouseGestures.currentGesture	Cử chỉ hiện tại
+MouseGestures.trialMatch	Khớp với cử chỉ hiện tại
+MouseGestures.trialOther	Khớp với cử chỉ khác
+MouseGestures.candidateRanking	Các cử chỉ có thể khớp theo độ tương đồng
+MouseGestures.ambiguousMatch	Hai cử chỉ quá giống nhau
+MouseGestures.trialMiss	Không có kết quả khớp rõ ràng
+MouseGestures.saveAsSample	Lưu làm mẫu
+MouseGestures.addSample	Thêm mẫu
+MouseGestures.removeSample	Xóa hình vẽ này
+MouseGestures.similarShape	Cử chỉ tương tự
+MouseGestures.recordedSamples	Mẫu đã lưu
+MouseGestures.validSample	Vẽ một nét dài hơn để ghi lại mẫu.
+MouseGestures.scopes	Áp dụng cho
+MouseGestures.everywhere	Mọi nơi
+MouseGestures.allApps	Tất cả ứng dụng
+MouseGestures.addApp	Thêm ứng dụng
+MouseGestures.addAction	Thêm thao tác
+MouseGestures.drawInstead	Vẽ bằng chuột
+MouseGestures.hideDrawing	Ẩn khung vẽ
+MouseGestures.editAction	Chỉnh sửa thao tác
+MouseGestures.gesture	Cử chỉ
+MouseGestures.action	Thao tác
+MouseGestures.does	Thực hiện
+MouseGestures.commandKind	Lệnh
+MouseGestures.shortcutSequence	Phím tắt (tối đa 3 tổ hợp liên tiếp)
+MouseGestures.keysKind	Phím tắt
+MouseGestures.runKind	Chương trình
+MouseGestures.resetEverywhere	Khôi phục cử chỉ mặc định cho tất cả ứng dụng
+MouseGestures.resetApp	Khôi phục cử chỉ mặc định của ứng dụng này
+MouseGestures.legend	Nhấn nút chuột phải tại vòng tròn, thả ra tại mũi tên
+MouseGestures.targetWindow	Cử chỉ áp dụng cho cửa sổ nơi bạn nhấn nút phải, kể cả khi kéo sang cửa sổ khác.
+MouseGestures.holdToDrag	Để kéo bằng nút phải, hãy nhấn và chờ một lát hoặc giữ Shift, Ctrl hay Alt.
+MouseGestures.passedToApp	Đã chuyển thao tác nhấn nút phải cho ứng dụng
+MouseGestures.browserPreset	bộ cử chỉ cho trình duyệt
+MouseGestures.explorerPreset	bộ cử chỉ cho File Explorer
+MouseGestures.startEmpty	Không dùng bộ cử chỉ có sẵn
+MouseGestures.noGesturesAdded	Chưa thêm cử chỉ nào.
+MouseGestures.appGesturesOff	Ứng dụng này đã tắt mọi cử chỉ, kể cả cử chỉ chung.
+MouseGestures.noOwnGestures	Ứng dụng này chưa có cử chỉ riêng. Các cử chỉ chung vẫn hoạt động.
+MouseGestures.everywhereOff	Đã tắt cử chỉ chung. Cử chỉ riêng của từng ứng dụng vẫn hoạt động. Bật “Mọi nơi” để dùng lại cử chỉ chung.
+MouseGestures.useEverywhere	Dùng cử chỉ cho tất cả ứng dụng
+MouseGestures.back	Quay lại
+MouseGestures.forward	Tiến
+MouseGestures.closeWebTab	Đóng thẻ trình duyệt
+MouseGestures.upOneFolder	Lên thư mục cha
+MouseGestures.pickOne	Chọn cử chỉ
+MouseGestures.orDraw	Chọn một cử chỉ ở trên hoặc dùng chuột vẽ tại đây
+MouseGestures.thisApp	Ứng dụng này
+MouseGestures.findCommand	Tìm kiếm lệnh
+MouseGestures.keepGoing	Tiếp tục vẽ…
+MouseGestures.tooShort	Quá ngắn, hãy thử lại
+MouseGestures.tooMany	Hơn hai nét
+MouseGestures.notRecognized	Không nhận ra cử chỉ. Vẽ tối đa hai nét theo hướng lên, xuống, trái hoặc phải.
+MouseGestures.usedEverywhere	Thao tác chung
+MouseGestures.used	Đang dùng
+MouseGestures.replaceAction	Thay thế hành động
+MouseGestures.runCommand	Chạy một lệnh WindowTabs
+MouseGestures.sendKeys	Gửi phím tắt
+MouseGestures.runProgram	Chạy chương trình hoặc tập lệnh
+MouseGestures.chooseCommand	Chọn một lệnh…
+MouseGestures.programTarget	Chương trình, tập lệnh hoặc liên kết
+MouseGestures.programArgs	Đối số (không bắt buộc)
+MouseGestures.runHidden	Ẩn cửa sổ khi khởi chạy
+MouseGestures.runHiddenHelp	Bật để ẩn cửa sổ dòng lệnh của tập lệnh chạy nền. Hãy tắt tùy chọn này nếu bạn cần xem hoặc thao tác trong cửa sổ ứng dụng.
+MouseGestures.chooseApp	Chọn ứng dụng
+MouseGestures.browseFile	Duyệt tệp…
+MouseGestures.noInstalledApps	Không tìm thấy ứng dụng. Nhấn “Duyệt tệp…” để chọn tệp.
+MouseGestures.chooseProgram	Chọn chương trình
+MouseGestures.executableFiles	Chương trình (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|Tất cả tệp (*.*)|*.*
+MouseGestures.name	Tên (tùy chọn)
+MouseGestures.add	Thêm
+MouseGestures.needGesture	Chọn một cử chỉ ở trên.
+MouseGestures.needCommand	Chọn lệnh cần chạy.
+MouseGestures.needKeys	Nhấp vào ô phím tắt và nhấn các phím cần gửi.
+MouseGestures.needTarget	Nhập đường dẫn chương trình, tập lệnh hoặc lệnh cần chạy.
+MouseGestures.edgeTop	Cạnh trên
+MouseGestures.edgeBottom	Cạnh dưới
+MouseGestures.edgeLeft	Cạnh trái
+MouseGestures.edgeRight	Cạnh phải
+MouseGestures.scrollUp	Cuộn lên
+MouseGestures.scrollDown	Cuộn xuống
+MouseGestures.cornerTopLeft	Góc trên bên trái
+MouseGestures.cornerTopRight	Góc trên bên phải
+MouseGestures.cornerBottomLeft	Góc dưới bên trái
+MouseGestures.cornerBottomRight	Góc dưới bên phải
+MouseGestures.chooseAction	Chọn thao tác
+MouseGestures.noAction	Không có
+MouseGestures.deleteBinding	Xóa liên kết
+MouseGestures.removeAction	Gỡ thao tác
+MouseGestures.customCommandsHeading	Chương trình và lệnh tùy chỉnh
+MouseGestures.customCommandsNote	Chạy ứng dụng, tập lệnh hoặc công cụ hệ thống bằng phím tắt, bảng lệnh hoặc cử chỉ.
+MouseGestures.addCustomCommand	Thêm chương trình hoặc lệnh
+MouseGestures.editCustomCommand	Sửa chương trình hoặc lệnh
+MouseGestures.customCommandsEmpty	Chưa có chương trình hoặc lệnh tùy chỉnh nào.
+AppRules.differentPermissions	Khác quyền
+AppRules.permissionGuide	Bạn vẫn có thể nhóm các ứng dụng có nhãn “Khác quyền”. Để gộp biểu tượng trên thanh tác vụ, hãy chạy WindowTabs và mọi ứng dụng trong nhóm với cùng mức quyền. Ưu tiên quyền thông thường nếu có thể.
+AppRules.permissionHint	Khác quyền. Bạn có thể nhóm thẻ nhưng việc chuyển cửa sổ có thể bị hạn chế. Để gộp biểu tượng trên thanh tác vụ, hãy chạy WindowTabs và mọi ứng dụng trong nhóm với cùng mức quyền.
+AppRules.addApplication	Thêm ứng dụng
+AppRules.deleteRule	Xóa
+AppRules.applicationRuleExists	Ứng dụng này đã có quy tắc nhóm.
+AppRules.groupingRules	Nhóm gồm nhiều ứng dụng
+AppRules.applications	Ứng dụng
+AppRules.addGroup	Thêm nhóm
+AppRules.noGroups	Chọn “Thêm nhóm” để nhóm các cửa sổ của nhiều ứng dụng.
+AppRules.selectRule	Chọn nhóm hoặc quy tắc để chỉnh sửa. Các thay đổi được lưu tự động.
+AppRules.newRule	Quy tắc mới
+AppRules.groupRulesHelp	Nhóm các cửa sổ của nhiều ứng dụng. Nhấp vào một ứng dụng trong nhóm để lọc theo tiêu đề cửa sổ, tiêu đề thẻ, lớp cửa sổ hoặc dòng lệnh, hoặc để đưa ứng dụng ra khỏi nhóm. Nếu một quy tắc đang bật áp dụng cho mọi cửa sổ của ứng dụng, bạn không thể thay đổi cài đặt của ứng dụng đó trong danh sách trên.
+AppRules.handMadeHelp	Chọn “Nhóm mới” hoặc kéo các thẻ lại với nhau để tạo nhóm. Khi khởi động lại, WindowTabs khôi phục nhóm cho các cửa sổ vẫn mở rồi mới áp dụng quy tắc và tính năng tự động nhóm. “Tách nhóm” xóa nhóm và tách các cửa sổ đang mở.
+AppRules.application	Ứng dụng
+AppRules.chooseApplication	Thêm ứng dụng
+AppRules.ungroup	Tách nhóm
+AppRules.removeFromGroup	Đưa ra khỏi nhóm
+AppRules.multiPickHint	Giữ Ctrl và nhấp để chọn nhiều ứng dụng
+AppRules.browseApplication	Duyệt…
+AppRules.findApplication	Tìm ứng dụng
+AppRules.applicationFiles	Ứng dụng (*.exe)|*.exe
+AppRules.allWindows	Tất cả cửa sổ
+AppRules.targetGroup	Nhóm đích
+AppRules.chooseGroup	Nhóm hiện có
+AppRules.enabled	Đã bật
+AppRules.addRule	Thêm quy tắc
+AppRules.invalidRule	Quy tắc nhóm không hợp lệ
+AppRules.requiredFields	Chọn ứng dụng và nhóm đích.
+AppRules.requiredTitle	Nhập nội dung cần so khớp.
+AppRules.windowTitle	Tiêu đề cửa sổ
+AppRules.windowClass	Lớp cửa sổ
+AppRules.commandLine	Dòng lệnh
+AppRules.tabTitle	Tiêu đề thẻ
+AppRules.tabTitleHint	Tiêu đề hiển thị trên thẻ, bao gồm cả tên do bạn tự đặt.
+AppRules.windowTitleHint	Nội dung trên thanh tiêu đề có thể thay đổi theo nội dung cửa sổ.
+AppRules.windowClassHint	Tên lớp cửa sổ thường không đổi khi khởi động lại ứng dụng. Hãy dùng tên này nếu tiêu đề cửa sổ thường xuyên thay đổi.
+AppRules.commandLineHint	Chỉ so khớp các đối số khởi chạy, không bao gồm đường dẫn chương trình. Nhờ đó, bạn có thể phân biệt các ứng dụng chạy qua cùng một chương trình như pythonw hoặc java.
+AppRules.menuHeading	Cửa sổ được thêm vào nhóm
+AppRules.noArguments	Không tìm thấy đối số khởi chạy cho các cửa sổ đang mở của ứng dụng này.
+AppRules.openWindowsNow	Nhấp vào một giá trị để thêm. Chỉ cần khớp một dòng.
+AppRules.noOpenWindows	Ứng dụng hiện không có cửa sổ nào đang mở.
+AppRules.chipTip	Chọn tất cả cửa sổ hoặc lọc theo tiêu đề cửa sổ, tiêu đề thẻ, lớp cửa sổ hoặc dòng lệnh. Bạn cũng có thể đưa ứng dụng ra khỏi nhóm.
+AppRules.description	Chọn ứng dụng sẽ dùng thẻ. Khi bật tính năng tự động nhóm, các cửa sổ của cùng một ứng dụng sẽ được xếp chung vào một nhóm. Mở rộng hàng của ứng dụng để xem các cửa sổ.
+AppRules.tabs	Thẻ
+AppRules.autoGroup	Tự động nhóm
+AppRules.windowsApps	Ứng dụng Windows
+AppRules.temporaryGroup	Ứng dụng này chưa bật thẻ. Cửa sổ này sẽ không trở lại nhóm khi bạn khởi động lại WindowTabs.
+AppRules.unidentifiedWindow	WindowTabs không nhận diện được cửa sổ này nên không thể đưa cửa sổ trở lại nhóm sau khi khởi động lại.
+AppRules.notKept	Một cửa sổ khác từng có cùng tiêu đề. Cửa sổ này sẽ không trở lại nhóm khi bạn khởi động lại WindowTabs.
+AppRules.handMadeGroups	Cửa sổ được nhóm thủ công
+AppRules.scanning	Đang quét…
+Workspaces.workspace	Không gian làm việc
+Workspaces.group	Nhóm
+Workspaces.expectedNumber	Giá trị phải là một số nguyên hợp lệ.
+Workspaces.expectedText	Giá trị phải là văn bản.
+Workspaces.invalidDimensions	Kích thước cửa sổ đã lưu không hợp lệ.
+Workspaces.attachmentFailed	Không xác định được nhóm của cửa sổ sau khi khôi phục.
+Workspaces.independentWindows	Cửa sổ chưa nhóm
+Workspaces.launchMissing	Tự mở ứng dụng còn thiếu
+Workspaces.launchMissingDescription	Nếu không tìm thấy cửa sổ khi khôi phục không gian làm việc hoặc nhóm, WindowTabs sẽ mở ứng dụng tương ứng và thử lại.
+Workspaces.includeIndependent	Gồm cả cửa sổ chưa nhóm
+Workspaces.independentDescription	Lưu vị trí các cửa sổ không thuộc nhóm thẻ nào.
+Workspaces.groupsNow	Các nhóm hiện tại
+Workspaces.groupsNowDescription	Sắp xếp lại các thẻ và ngăn trên màn hình nền này.
+Workspaces.savedWorkspaces	Không gian làm việc đã lưu
+Workspaces.savedDescription	Lưu các nhóm và vị trí cửa sổ.
+Workspaces.help	Cách sử dụng\n1  Nhóm và sắp xếp các cửa sổ rồi nhấp vào “Lưu không gian làm việc”.\n2  Chọn một không gian làm việc hoặc một nhóm trong đó rồi nhấp vào “Khôi phục mục đã chọn”.\n3  Để đổi tên hoặc thay đổi cách so khớp tiêu đề cửa sổ, hãy nhấp đúp vào mục đó hoặc di chuột lên mục rồi nhấp vào nút chỉnh sửa.\nWindowTabs tìm trong các cửa sổ đang mở trước. Nếu tiêu đề đã thay đổi, WindowTabs vẫn có thể nhận diện cửa sổ theo ứng dụng.\nTheo mặc định, nếu không tìm thấy cửa sổ, WindowTabs sẽ thử mở ứng dụng tương ứng. Nếu tắt tùy chọn này, bạn có thể mở các ứng dụng có sẵn từ kết quả khôi phục.
+Workspaces.saveCurrent	Lưu không gian làm việc
+Workspaces.restoreSelected	Khôi phục mục đã chọn
+Workspaces.matchMethod	Cách so khớp
+Workspaces.exactMatch	Khớp chính xác
+Workspaces.startsWith	Bắt đầu bằng
+Workspaces.endsWith	Kết thúc bằng
+Workspaces.contains	Có chứa
+Workspaces.regularExpression	Biểu thức chính quy
+Workspaces.restoreTitle	Khôi phục không gian làm việc
+Workspaces.restoredState	Đã khôi phục
+Workspaces.notFoundState	Không tìm thấy
+Workspaces.failedState	Thất bại
+Workspaces.notFoundHint	Có thể các cửa sổ này đã đóng hoặc ứng dụng tương ứng chưa chạy.
+Workspaces.noneSaved	Chưa có không gian làm việc nào được lưu
+Workspaces.invalidSetting	Cài đặt không gian làm việc không hợp lệ
+Workspaces.dataWarnings	Dữ liệu không gian làm việc
+Workspaces.titleInvalid	Thiếu nội dung cần so khớp hoặc nội dung dài quá 4.096 ký tự.
+Workspaces.unknownMatchMethod	Cách so khớp tiêu đề không được nhận dạng.
+Workspaces.expectedObject	Giá trị phải là một đối tượng.
+Workspaces.expectedList	: giá trị phải là một danh sách.
+Workspaces.missingPlacement	Thiếu thông tin vị trí cửa sổ.
+Workspaces.invalidTabLayout	Bố cục thẻ đã lưu không hợp lệ. Nhóm sẽ dùng cài đặt mặc định hiện tại.
+Workspaces.invalidSplit	Chế độ chia ngăn đã lưu không hợp lệ. Nhóm sẽ được khôi phục mà không chia ngăn.
+Workspaces.noValidWindows	Không có cửa sổ hợp lệ trong nhóm này.
+Workspaces.unsupportedVersion	Phiên bản không gian làm việc này không được hỗ trợ. Các không gian làm việc đã lưu sẽ được giữ nguyên.
+Diagnostics.rawReport	Xem JSON thô
+Diagnostics.taskbarSummary	Nhóm trên thanh tác vụ
+Diagnostics.noGroups	Không có nhóm nào chứa nhiều cửa sổ
+Diagnostics.combined	Đã gộp
+Diagnostics.singleWindow	Cửa sổ đơn
+Diagnostics.displays	Màn hình và tỷ lệ hiển thị
+Diagnostics.primary	Chính
+Diagnostics.unknown	Không xác định
+Diagnostics.environmentTitle	Môi trường thực thi
+Diagnostics.recentCrashes	Sự cố gần đây
+Diagnostics.description	Báo cáo không chứa tiêu đề cửa sổ hay đường dẫn tệp. Hãy kiểm tra trước khi chia sẻ, nhất là khi bạn thêm thông tin chi tiết về cửa sổ.
+Diagnostics.copyReport	Sao chép báo cáo dưới dạng JSON
+Diagnostics.includeWindowsHelp	Thêm thông tin về cửa sổ như tên chương trình, lớp cửa sổ và cài đặt thẻ. Không bao gồm tiêu đề cửa sổ.
+Diagnostics.refreshReport	Làm mới báo cáo
+Diagnostics.reportCopied	Đã sao chép báo cáo
+Diagnostics.reportRefreshed	Đã làm mới báo cáo
+Diagnostics.reportTitle	Báo cáo chẩn đoán
+Diagnostics.projectPage	Trang dự án
+Diagnostics.reportIssue	Báo cáo sự cố
+Diagnostics.releases	Xem các bản phát hành
+Diagnostics.releasesHint	Xem các bản phát hành ↗
+Diagnostics.openCrashLog	Nhật ký sự cố
+Diagnostics.resourcesTitle	Tài nguyên
+Diagnostics.resourcesHelp	Xem mức sử dụng CPU và bộ nhớ của WindowTabs.
+Diagnostics.chartsHelp	Bật tính năng ghi dữ liệu để theo dõi mức sử dụng tài nguyên theo thời gian.
+Diagnostics.charts	Biểu đồ
+Diagnostics.chartsCpuMemory	CPU và bộ nhớ
+Diagnostics.chartsSystemObjects	Đối tượng hệ thống
+Diagnostics.chartsWindowEvents	Sự kiện cửa sổ
+Diagnostics.chartsGroupsTabs	Nhóm và thẻ
+Diagnostics.pointForMeaning	Di chuột lên một mục để xem giải thích.
+Diagnostics.privateMemoryMeaning	Bộ nhớ dành riêng cho WindowTabs, kể cả các trang đã chuyển sang ổ đĩa.
+Diagnostics.dotNetObjectsMeaning	Bộ nhớ các đối tượng .NET sử dụng, không tính ảnh xem trước thẻ.
+Diagnostics.heapFreeMeaning	Dung lượng dành cho đối tượng mới trong heap .NET.
+Diagnostics.tabPicturesMeaning	Ảnh chụp gần nhất của từng cửa sổ bị che, dùng để xem trước thẻ.
+Diagnostics.compiledCodeMeaning	Mã mà .NET biên dịch cho bộ xử lý này khi WindowTabs chạy.
+Diagnostics.libraryDataMeaning	Dữ liệu có thể ghi trong các thư viện Windows và .NET mà WindowTabs đã tải.
+Diagnostics.threadStacksMeaning	Bộ nhớ mỗi luồng dùng để gọi hàm và lưu các biến cục bộ.
+Diagnostics.otherMemoryMeaning	Phần bộ nhớ riêng còn lại, gồm cả bộ nhớ các thư viện gốc sử dụng.
+Diagnostics.cpuMeaning	Tỷ lệ sử dụng CPU trung bình của WindowTabs trên tất cả các bộ xử lý trong kỳ lấy mẫu.
+Diagnostics.physicalMemoryMeaning	RAM WindowTabs đang dùng, không tính bộ nhớ dùng chung nếu hệ thống phân biệt được.
+Diagnostics.threadsMeaning	Mỗi nhóm có một luồng riêng. WindowTabs còn dùng các luồng khác cho những tác vụ khác.
+Diagnostics.handlesMeaning	Các handle đang mở cho đối tượng hệ thống như tệp, tiến trình và sự kiện.
+Diagnostics.gdiObjectsMeaning	Tài nguyên đồ họa như ảnh bitmap, phông chữ và bút vẽ.
+Diagnostics.userObjectsMeaning	Đối tượng giao diện như cửa sổ, menu và biểu tượng.
+Diagnostics.eventHooksMeaning	Tổng số hook nhận sự kiện cửa sổ, bao gồm cả hook toàn cục.
+Diagnostics.desktopHooksMeaning	Các hook nhận sự kiện như chuyển cửa sổ từ mọi ứng dụng trên màn hình nền.
+Diagnostics.groupsMeaning	Các nhóm cửa sổ có thanh thẻ, kể cả nhóm chỉ có một cửa sổ.
+Diagnostics.tabsMeaning	Tổng số cửa sổ trong tất cả các nhóm.
+Diagnostics.dotNetObjects	Đối tượng .NET
+Diagnostics.heapFree	Bộ nhớ trống trên heap
+Diagnostics.compiledCode	Mã đã biên dịch
+Diagnostics.libraryData	Dữ liệu thư viện
+Diagnostics.threadStacks	Ngăn xếp luồng
+Diagnostics.otherMemory	Khác
+Diagnostics.collecting	Đang đo…
+Diagnostics.cpu	CPU
+Diagnostics.privateMemory	Bộ nhớ riêng
+Diagnostics.physicalMemory	Bộ nhớ vật lý
+Diagnostics.managedHeap	Heap .NET
+Diagnostics.tabPictures	Ảnh xem trước thẻ
+Diagnostics.threads	Luồng
+Diagnostics.handles	Handle
+Diagnostics.gdiObjects	Đối tượng GDI
+Diagnostics.userObjects	Đối tượng USER
+Diagnostics.eventHooks	Hook sự kiện
+Diagnostics.desktopHooks	Hook toàn cục
+Diagnostics.groups	Nhóm
+Diagnostics.tabs	Thẻ

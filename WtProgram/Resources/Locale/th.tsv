@@ -1,0 +1,1368 @@
+GroupTemplates.unreadable	WindowTabs อ่านแม่แบบกลุ่มรูปแบบนี้ไม่ได้ แม่แบบที่บันทึกไว้จะคงเดิม
+GroupTemplates.locationUnavailable	อ่านตำแหน่งนี้ใน File Explorer ไม่ได้ โปรดเปิดโฟลเดอร์แล้วบันทึกกลุ่มอีกครั้ง
+GroupTemplates.saveAsTemplate	บันทึกเป็นแม่แบบ
+GroupTemplates.launchNewGroup	เปิดกลุ่มใหม่
+GroupTemplates.captureFailed	บันทึกกลุ่มไม่ได้ โปรดตรวจสอบว่าเข้าถึงแอปหรือโฟลเดอร์ของแต่ละแท็บได้
+GroupTemplates.saving	กำลังบันทึกกลุ่ม โปรดลองอีกครั้งเมื่อเสร็จสิ้น
+GroupTemplates.saveFromGroup	บันทึกกลุ่มเป็นแม่แบบ…
+GroupTemplates.description	บันทึกกลุ่มเป็นแม่แบบเพื่อเปิดอีกครั้งในภายหลัง
+GroupTemplates.choose	เลือกกลุ่มที่จะบันทึก
+GroupTemplates.items	รายการที่จะเปิด
+GroupTemplates.addItem	เพิ่มรายการ
+GroupTemplates.removeItem	นำออก
+GroupTemplates.title	แม่แบบกลุ่ม
+GroupTemplates.save	บันทึกกลุ่มปัจจุบันเป็นแม่แบบ
+GroupTemplates.openGroup	เปิดกลุ่มใหม่จากแม่แบบ
+GroupTemplates.manage	จัดการแม่แบบกลุ่ม
+GroupTemplates.edit	แก้ไข
+GroupTemplates.delete	ลบแม่แบบ
+GroupTemplates.target	แอป โฟลเดอร์ หรือไฟล์
+GroupTemplates.arguments	อาร์กิวเมนต์
+GroupTemplates.addFolder	เพิ่มโฟลเดอร์…
+GroupTemplates.chooseDirectory	เลือกโฟลเดอร์…
+GroupTemplates.directory	โฟลเดอร์ทำงาน
+GroupTemplates.help	บันทึกแอปและโฟลเดอร์ในกลุ่มตามลำดับแท็บ โดยไม่รวมเนื้อหาที่ยังไม่ได้บันทึกและเซสชันของแอป
+GroupTemplates.invalid	ใช้ชื่อที่ไม่ซ้ำและเก็บไว้อย่างน้อยหนึ่งรายการ ตรวจสอบว่าเส้นทางทั้งหมดมีอยู่จริง โดยเว้นช่องโฟลเดอร์ทำงานว่างไว้ได้
+GroupTemplates.groupClosed	กลุ่มปลายทางปิดไปแล้ว
+GroupTemplates.alreadyOpen	มีหน้าต่างเปิดอยู่แล้วและไม่พบหน้าต่างใหม่
+GroupTemplates.leftGroup	หน้าต่างปิดไปแล้วหรือออกจากกลุ่มใหม่แล้ว
+GroupTemplates.groupUnconfirmed	ยืนยันไม่ได้ว่าหน้าต่างยังอยู่ในกลุ่มใหม่หรือไม่
+GroupTemplates.attachFailed	หน้าต่างเปิดแล้วแต่เข้ากลุ่มไม่ทันเวลาที่กำหนด
+GroupTemplates.unknownApp	แอปที่ไม่รู้จัก
+GroupTemplates.hostOnly	ไม่สามารถระบุวิธีเปิดแอปนี้ได้
+GroupTemplates.missingTarget	ไม่พบไฟล์หรือโฟลเดอร์
+GroupTemplates.editNotSaved	ไม่ได้บันทึกการเปลี่ยนแปลง โปรดตรวจสอบหรือนำรายการที่ใช้ไม่ได้ออก
+GroupTemplates.noneSaved	ไม่มีรายการที่เปิดได้ จึงไม่ได้บันทึกแม่แบบ
+GroupTemplates.packageDirectory	แอปนี้ไม่มีนามแฝงสำหรับเรียกใช้ ให้เว้นช่องโฟลเดอร์ทำงานว่างไว้เพื่อเปิดแอป
+Common.ok	ตกลง
+Common.cancel	ยกเลิก
+Common.save	บันทึก
+Common.edit	แก้ไข
+Common.refresh	รีเฟรช
+Common.name	ชื่อ
+Common.title	ชื่อเรื่อง
+Common.left	ซ้าย
+Common.top	ด้านบน
+Common.bottom	ด้านล่าง
+Common.center	กึ่งกลาง
+Common.right	ขวา
+Common.never	ไม่เลย
+Common.whenMaximized	เมื่อขยายหน้าต่างเต็มจอ
+Common.always	เสมอ
+Common.operationFailed	การดำเนินการล้มเหลว
+Messages.alreadyRunning	WindowTabs ทำงานอยู่แล้ว
+Messages.couldNotContinue	WindowTabs ไม่สามารถดำเนินการต่อได้
+Messages.settingsSaveFailed	บันทึกการตั้งค่าไม่สำเร็จ
+Messages.settingsError	การตั้งค่ามีข้อผิดพลาด
+Updates.prereleases	รวมเวอร์ชันก่อนเผยแพร่
+Updates.prereleaseHint	ลองใช้ฟีเจอร์ใหม่ได้ก่อนใครด้วยเวอร์ชันก่อนเผยแพร่ ซึ่งอาจทำงานได้ไม่เสถียรเท่าเวอร์ชันปกติ
+Updates.skip	ข้ามรุ่นนี้
+Updates.reminders	เตือนเกี่ยวกับรุ่นนี้
+Updates.skipped	ปิดการเตือนสำหรับรุ่นนี้แล้ว
+Updates.saveOnly	ดาวน์โหลดเท่านั้น
+Updates.save	ดาวน์โหลดไฟล์
+Updates.downloaded	ดาวน์โหลดเสร็จแล้ว
+Updates.saved	ดาวน์โหลดอีกครั้ง
+Updates.title	การอัปเดต WindowTabs
+Updates.available	มีการอัปเดต
+Updates.check	ตรวจสอบตอนนี้
+Updates.checking	กำลังตรวจสอบ…
+Updates.latest	คุณใช้รุ่นล่าสุดแล้ว
+Updates.failed	ตรวจหาการอัปเดตไม่สำเร็จ
+Updates.download	ไปที่หน้าดาวน์โหลด
+Updates.install	ดาวน์โหลดและอัปเดต
+Updates.installed	อัปเดต WindowTabs เป็น {0} แล้ว
+Updates.restartHint	WindowTabs จะเริ่มใหม่เพื่ออัปเดตให้เสร็จ
+Updates.connecting	กำลังเชื่อมต่อ…
+Updates.downloading	กำลังดาวน์โหลด
+Updates.verifying	กำลังยืนยัน…
+Updates.installFailed	อัปเดตไม่สำเร็จ คุณดาวน์โหลดรุ่นนี้จาก GitHub ได้
+Updates.openRelease	เปิดหน้ารายละเอียดรุ่น
+Updates.automatic	ตรวจหาการอัปเดตอัตโนมัติ
+Updates.description	ตรวจหาการอัปเดต WindowTabs บน GitHub ทุกวัน
+Tray.exit	ออกจาก WindowTabs
+Tray.errorTitle	WindowTabs พบปัญหา
+Tray.errorText	WindowTabs ยังทำงานอยู่ คลิกเพื่อดูรายละเอียดในบันทึกข้อขัดข้อง
+MagicCards.fileExplorer	File Explorer
+MagicCards.window	หน้าต่าง
+SwitchScope.group	ในกลุ่ม
+TabMenu.globalBorder	เส้นขอบกลุ่มเริ่มต้น
+TabMenu.useGlobalBorder	ใช้การตั้งค่าส่วนกลาง
+TabMenu.borderPreview	หน้าต่างที่ใช้งานอยู่
+TabMenu.borderThickness	ความหนา
+TabMenu.borderCornerRadius	รัศมีมุม
+TabMenu.borderBehavior	ลักษณะการทำงาน
+TabMenu.borderTabs	รวมแถบแท็บ
+TabMenu.borderActiveOnly	ซ่อนเส้นขอบที่ไม่ได้ใช้งานแทนการหรี่สี
+TabMenu.borderOpacityUnit	ความทึบ (%)
+TabMenu.borderInvalid	ป้อน #RRGGBB
+TabMenu.borderHex	สี HEX แบบกำหนดเอง
+TabMenu.borderMatch	ปรับมุมให้ตรงกับหน้าต่าง
+TabMenu.borderCornerHint	ปรับมุมของเส้นขอบให้ตรงกับมุมหน้าต่างโดยอัตโนมัติ หน้าต่างที่ขยายใหญ่สุดจะใช้มุมฉากเสมอ
+TabMenu.borderAutoRadius	ปรับมุมอัตโนมัติ
+TabMenu.borderOpacity	ความทึบของเส้นขอบกลุ่ม
+TabMenu.showGroupBorder	แสดงเส้นขอบของกลุ่มนี้
+TabMenu.groupBorder	เส้นขอบกลุ่ม
+TabMenu.borderWidth	ความหนาของเส้นขอบกลุ่ม
+TabMenu.borderColor	สีเส้นขอบกลุ่ม
+TabMenu.borderAuto	ใช้สีกลุ่ม
+TabMenu.borderOff	ปิด
+TabMenu.borderEdit	เส้นขอบกลุ่ม…
+TabMenu.borderPalette	สี
+TabMenu.borderRadius	รัศมีมุมเส้นขอบกลุ่ม
+TabMenu.borderReset	รีเซ็ต
+TabMenu.borderSquare	มุมฉาก
+TabMenu.borderSample	ตัวอย่าง
+TabMenu.borderPinned	เลิกปักหมุดเพื่อดูเส้นขอบนี้
+TabMenu.borderSingle	เพิ่มหน้าต่างอีกบานเพื่อดูเส้นขอบนี้
+TabMenu.taskbarIcon	ไอคอนบนแถบงาน
+TabMenu.iconDocument	เอกสาร
+TabMenu.iconDrive	ไดรฟ์
+TabMenu.iconPrinter	เครื่องพิมพ์
+TabMenu.iconRecycle	ถังรีไซเคิล
+TabMenu.setTabIcon	ตั้งค่าไอคอนแท็บ
+TabMenu.setTaskbarIcon	ตั้งค่าไอคอนแถบงาน
+TabMenu.chooseEmoji	เลือกอีโมจิหรือข้อความ…
+TabMenu.searchEmoji	ค้นหาอีโมจิ
+TabMenu.emojiLoading	กำลังโหลดอีโมจิ…
+TabMenu.emojiUnavailable	โหลดอีโมจิไม่ได้ ลองเปิดแท็บ “ใช้บ่อย”
+TabMenu.emojiEmpty	ไม่พบอีโมจิที่ตรงกัน
+TabMenu.emojiCategories.0	ใช้บ่อย
+TabMenu.emojiCategories.1	ใบหน้าและอารมณ์
+TabMenu.emojiCategories.2	ผู้คนและท่าทาง
+TabMenu.emojiCategories.3	สัตว์และธรรมชาติ
+TabMenu.emojiCategories.4	อาหารและเครื่องดื่ม
+TabMenu.emojiCategories.5	การเดินทางและสถานที่
+TabMenu.emojiCategories.6	กิจกรรมและสิ่งของ
+TabMenu.emojiCategories.7	สัญลักษณ์และธง
+TabMenu.emojiResults	ผลการค้นหา
+TabMenu.emojiTones.0	สีผิวเริ่มต้น
+TabMenu.emojiTones.1	สีผิวอ่อน
+TabMenu.emojiTones.2	สีผิวค่อนข้างอ่อน
+TabMenu.emojiTones.3	สีผิวปานกลาง
+TabMenu.emojiTones.4	สีผิวค่อนข้างเข้ม
+TabMenu.emojiTones.5	สีผิวเข้ม
+TabMenu.systemEmojiHint	กด Win + . เพื่อเลือกอีโมจิของ Windows
+TabMenu.customIconInput	วางอีโมจิหรือพิมพ์ข้อความ
+TabMenu.noIconChoices	ไม่มีไอคอนที่ใช้ได้
+TabMenu.iconStar	ดาว
+TabMenu.iconHeart	หัวใจ
+TabMenu.iconHome	บ้าน
+TabMenu.iconFolder	โฟลเดอร์
+TabMenu.iconNote	บันทึก
+TabMenu.iconBook	การอ่าน
+TabMenu.iconWork	งาน
+TabMenu.iconTools	เครื่องมือ
+TabMenu.iconMusic	เพลง
+TabMenu.iconGame	เกม
+TabMenu.iconGlobe	เว็บ
+TabMenu.iconCoffee	พัก
+TabMenu.currentIcon	ไอคอนปัจจุบัน
+TabMenu.tabIcon	ไอคอนแท็บ
+TabMenu.systemTabIcons	ไอคอนของ Windows
+TabMenu.appTabIcons	แอปที่เปิดอยู่
+TabMenu.recentTabIcons	ไอคอนกำหนดเองที่ใช้ล่าสุด
+TabMenu.iconApplication	แอป
+TabMenu.iconInformation	ข้อมูล
+TabMenu.iconWarning	คำเตือน
+TabMenu.iconError	ข้อผิดพลาด
+TabMenu.iconQuestion	คำถาม
+TabMenu.iconShield	โล่
+TabMenu.closeSelected	ปิดแท็บที่เลือก
+TabMenu.windowBehavior	ลักษณะการทำงานของหน้าต่าง
+TabMenu.groupTopmost	ให้กลุ่มอยู่ด้านบนเสมอ
+TabMenu.keepWindowSizes	คงขนาดและตำแหน่งของแต่ละหน้าต่าง
+TabMenu.transparentMode	เก็บหน้าต่างที่ไม่ได้ใช้งานไว้นอกหน้าจอ
+TabMenu.transparentModeNote	มีประโยชน์สำหรับหน้าต่างโปร่งใส
+TabMenu.dragToPlace	กดปุ่มขวาของเมาส์ค้างไว้แล้วลากแท็บไปตามขอบหน้าต่าง
+TabMenu.dragToChangePosition	กดปุ่มขวาของเมาส์ค้างไว้แล้วลากแท็บไปที่ขอบด้านอื่นของหน้าต่าง
+TabMenu.draggedPlace	ตำแหน่งที่กำหนดเอง
+TabMenu.split	มุมมองแบบแบ่งหน้าจอ
+TabMenu.splitPickRight	เพิ่มหน้าต่างทางขวา…
+TabMenu.splitPickBelow	เพิ่มหน้าต่างด้านล่าง…
+TabMenu.splitPickLeft	เพิ่มหน้าต่างทางซ้าย…
+TabMenu.splitPickAbove	เพิ่มหน้าต่างด้านบน…
+TabMenu.splitEmpty	วางแท็บหรือหน้าต่างที่นี่
+TabMenu.splitChoose	เลือกหน้าต่าง…
+TabMenu.splitOr	หรือ
+TabMenu.click	คลิก
+TabMenu.pickAdd	เพิ่ม
+TabMenu.pickToggle	สลับการเลือก
+TabMenu.pickMultiple	เลือกหลายรายการ
+TabMenu.pickRange	เลือกช่วง
+TabMenu.closeWindows	ปิดหน้าต่าง…
+TabMenu.addSelectedCount	เพิ่มหน้าต่างที่เลือก ({0})
+TabMenu.createGroupCount	กลุ่มใหม่ ({0})
+TabMenu.addToWindowGroup	เพิ่มไปยังกลุ่มที่มี: {0}
+TabMenu.closeSelectedCount	ปิดหน้าต่างที่เลือก ({0})
+TabMenu.selectionHidden	จำนวนหน้าต่างที่เลือกไว้นอกผลลัพธ์ปัจจุบัน: {0}
+TabMenu.pinnedProtected	ปักหมุดและป้องกันไว้
+TabMenu.confirmSelection	ยืนยัน
+TabMenu.addExisting	เพิ่มหน้าต่างที่มีอยู่
+TabMenu.splitSearch	ค้นหาหน้าต่างที่จะวางในช่องนี้ด้วยชื่อหน้าต่างหรือชื่อแอป
+TabMenu.splitShow	แสดงมุมมองแบบแบ่งหน้าจอ
+TabMenu.splitNoWindows	ไม่มีหน้าต่างอื่น
+TabMenu.splitMerge	ออกจากมุมมองแบบแบ่งหน้าจอ
+TabMenu.splitMakeStacked	จัดบานหน้าต่างไว้ด้านบนและด้านล่าง
+TabMenu.splitMakeSideBySide	จัดบานหน้าต่างไว้ข้างกัน
+TabMenu.splitSwap	สลับตำแหน่งบานหน้าต่าง
+TabMenu.splitEqual	ปรับบานหน้าต่างให้เท่ากัน
+TabMenu.splitRatio	เส้นคั่นบานหน้าต่าง
+TabMenu.splitFailed	พื้นที่ในเค้าโครงนี้ไม่พอสำหรับหน้าต่างเหล่านี้ จึงปิดมุมมองแบบแบ่งหน้าจอแล้ว
+TabMenu.top	ด้านบน
+TabMenu.bottom	ด้านล่าง
+TabMenu.showIconsOnly	แสดงเฉพาะไอคอน
+TabMenu.newTab	แท็บใหม่
+TabMenu.renameTab	เปลี่ยนชื่อ
+TabMenu.restoreTabName	รีเซ็ตชื่อ
+TabMenu.pinTab	ปักหมุด
+TabMenu.unpinTab	เลิกปักหมุด
+TabMenu.sortTabs	เรียงตามแอปและชื่อหน้าต่าง
+TabMenu.combineTaskbarIcons	รวมไอคอนบนแถบงาน
+TabMenu.combineBlockedPermissions	ไม่ได้รวมไอคอน โปรดตรวจสอบว่า WindowTabs และแอปทั้งหมดในกลุ่มทำงานด้วยสิทธิ์ระดับเดียวกันหรือไม่
+TabMenu.combineBlockedDesktop	ไม่ได้รวม: Windows ไม่ได้ระบุว่าหน้าต่างเหล่านี้อยู่บนเดสก์ท็อปเสมือนใด
+TabMenu.combineBlockedPlacement	ไม่ได้รวม: Windows ไม่อนุญาตให้ย้ายปุ่มบนแถบงานไปยังเดสก์ท็อปเสมือนนี้
+TabMenu.chooseTabIconFile	เลือกจากไฟล์…
+TabMenu.changeTabIcon	เปลี่ยนไอคอนแท็บ…
+TabMenu.restoreTabIcon	คืนค่าไอคอนแท็บ
+TabMenu.invalidTabIcon	ไม่สามารถอ่านไฟล์นี้เป็นไอคอนหรือรูปภาพได้
+TabMenu.changeTaskbarIcon	เปลี่ยนไอคอนบนแถบงาน…
+TabMenu.restoreTaskbarIcon	คืนค่าไอคอนบนแถบงาน
+TabMenu.taskbarIconFiles	ไฟล์ไอคอน (*.ico, *.png, *.jpg, *.jpeg, *.bmp, *.gif, *.exe, *.dll)|*.ico;*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.exe;*.dll|ไฟล์ทั้งหมด (*.*)|*.*
+TabMenu.numberShortcut	สลับแท็บตามหมายเลข
+TabMenu.tabShortcuts	ใช้ปุ่มลัดสำหรับแท็บ
+TabMenu.enableTabs	ใช้แท็บ
+TabMenu.autoGroupWindows	จัดกลุ่มหน้าต่างโดยอัตโนมัติ
+TabMenu.close	ปิด
+TabMenu.closeOthers	ปิดแท็บอื่น
+TabMenu.closeToRight	ปิดแท็บทางขวา
+TabMenu.closeBelow	ปิดแท็บด้านล่าง
+TabMenu.closeAll	ปิดแท็บทั้งหมด
+TabMenu.settings	การตั้งค่า…
+DropMenu.copy	คัดลอก
+DropMenu.move	ย้าย
+DropMenu.moveTo	ย้ายไปยัง %1
+DropMenu.copyTo	คัดลอกไปยัง %1
+TitleBarDrop.holdShift	กด Shift ค้างไว้
+TitleBarDrop.holdCtrl	กด Ctrl ค้างไว้
+TitleBarDrop.off	ปิด
+SettingsWindow.title	การตั้งค่า WindowTabs
+SettingsWindow.search	ค้นหา
+SettingsWindow.searchSettings	ค้นหาการตั้งค่า
+SettingsWindow.searchSuggestions	คำแนะนำการค้นหา
+SettingsWindow.sidebar	แถบด้านข้าง
+SettingsWindow.searchResults	ผลการค้นหา
+SettingsWindow.noMatches	ไม่พบการตั้งค่าที่ตรงกัน
+SettingsWindow.followWindows	ใช้ภาษาของ Windows
+SettingsWindow.howToUse	วิธีใช้
+SettingsWindow.pageScroll	แถบเลื่อนหน้า
+Pages.general	ทั่วไป
+Pages.appearance	ลักษณะที่ปรากฏ
+Pages.shortcuts	แป้นพิมพ์ลัด
+Pages.appRules	กฎของแอป
+Pages.workspaces	พื้นที่ทำงาน
+Pages.diagnostics	การสนับสนุน
+Pages.mouseGestures	ท่าทาง
+Settings.colorWords	แท็บ สี
+Settings.tabTextWords	แท็บ ข้อความ ชื่อเรื่อง แบบอักษร ฟอนต์ สี ปุ่มปิด
+Settings.sizeWords	ขนาด
+Settings.hotkeyWords	ปุ่มลัด แป้นพิมพ์ลัด ฮอตคีย์
+Settings.theme.caption	ธีม
+Settings.theme.description	เมื่อเลือก “ระบบ” ธีมจะเปลี่ยนตามโหมดสว่างหรือมืดที่คุณเลือกไว้สำหรับแอปใน Windows
+Settings.theme.keywords	โหมดมืด ธีมมืด
+Settings.language.caption	ภาษา
+Settings.language.description	เมื่อเลือก “ใช้ภาษาของ Windows” เมนูและข้อความจะแสดงเป็นภาษาเดียวกับ Windows หากไม่รองรับภาษานั้น จะแสดงเป็นภาษาอังกฤษ
+Settings.language.keywords	ภาษา ภาษาที่แสดง โลแคล
+Settings.launchAtSignIn.caption	เริ่มพร้อม Windows
+Settings.launchAtSignIn.description	ทำงานในถาดระบบหลังจากลงชื่อเข้าใช้
+Settings.launchAtSignIn.keywords	เริ่มต้นอัตโนมัติ เปิดอัตโนมัติ
+Settings.restoreSession.caption	คืนค่าเซสชันล่าสุดหลังลงชื่อเข้าใช้
+Settings.restoreSession.description	คืนค่ากลุ่มหน้าต่าง ตำแหน่ง และมุมมองแบบแบ่งหน้าจอให้เหมือนเดิม
+Settings.restoreSession.keywords	เซสชัน เริ่มระบบใหม่
+Settings.enableTabsByDefault.caption	ใช้แท็บในแอปใหม่
+Settings.enableTabsByDefault.description	มีผลเฉพาะกับแอปที่ตรวจพบครั้งแรกหลังการเปลี่ยนแปลงนี้ แอปที่มีอยู่เดิมจะคงการตั้งค่าแท็บไว้
+Settings.dimInactiveGroups.caption	หรี่แท็บในกลุ่มที่ไม่ได้ใช้งาน
+Settings.dimInactiveGroups.description	ช่วยให้สังเกตเห็นกลุ่มที่ใช้งานอยู่ได้ง่ายขึ้น
+Settings.dimInactiveGroups.keywords	หรี่ จาง มืดลง fade
+Settings.mouseGestures.caption	ใช้ท่าทาง
+Settings.mouseGestures.description	กดปุ่มเมาส์ขวาค้างไว้แล้ววาดท่าทาง หรือกดปุ่มที่กำหนดไว้เพื่อเรียกใช้การดำเนินการ
+Settings.mouseGestures.keywords	ท่าทางเมาส์ ลากเส้น คลิกขวา
+Settings.gestureHint.caption	แสดงคำแนะนำขณะวาดท่าทาง
+Settings.gestureHint.description	แสดงการทำงานของท่าทางที่กำลังวาดไว้ข้างตัวชี้เมาส์
+Settings.gestureHint.keywords	คำแนะนำ ทูลทิป ท่าทางเมาส์ การตอบสนอง tooltip
+Settings.gestureTrail.caption	แสดงเส้นขณะวาดท่าทาง
+Settings.gestureTrail.description	แสดงเส้นทางของตัวชี้บนหน้าจอขณะกดปุ่มเมาส์ขวาค้างไว้
+Settings.gestureTrail.keywords	ท่าทาง เมาส์ เส้น รอยลาก เส้นทาง
+Settings.screenEdge.caption	ขอบหน้าจอ
+Settings.screenEdge.description	หมุนล้อเมาส์หรือคลิกปุ่มกลางที่ขอบด้านนอกของหน้าจอเพื่อเรียกใช้การดำเนินการ
+Settings.screenEdge.keywords	ท่าทาง เมาส์ ขอบ ล้อ ปุ่มกลาง ระดับเสียง
+Settings.hotCorners.caption	มุมหน้าจอ
+Settings.hotCorners.description	วางตัวชี้ค้างไว้ที่มุมด้านนอกของหน้าจอเพื่อเรียกใช้การดำเนินการ
+Settings.hotCorners.keywords	ท่าทาง เมาส์ มุมด่วน เรียกใช้
+Settings.freehandSimilarity.caption	ความคล้ายขั้นต่ำของท่าทางวาดอิสระ (%)
+Settings.freehandSimilarity.description	ท่าทางที่ใกล้เคียงที่สุดต้องมีความคล้ายอย่างน้อยเท่านี้จึงจะเรียกใช้การดำเนินการได้
+Settings.freehandSimilarity.keywords	ท่าทาง เมาส์ รูปร่าง ตรงกัน เกณฑ์ ความไว
+Settings.hotCornerDelay.caption	เวลาหน่วงก่อนทำงานที่มุมจอ (มิลลิวินาที)
+Settings.hotCornerDelay.description	ระยะเวลาที่ต้องวางตัวชี้ไว้ที่มุมจอก่อนเริ่มการทำงาน
+Settings.hotCornerDelay.keywords	มุมด่วน หน่วง รอ เวลา มิลลิวินาที
+Settings.pauseInFullScreen.caption	หยุดชั่วคราวเมื่อแอปทำงานเต็มหน้าจอ
+Settings.pauseInFullScreen.description	แอปที่เปิดเต็มหน้าจอจะจัดการปุ่มลัดและท่าทางเอง WindowTabs จะแสดงการแจ้งเตือนเมื่อคุณปิดแอปหรือออกจากโหมดเต็มหน้าจอ
+Settings.pauseInFullScreen.keywords	เต็มหน้าจอ ห้ามรบกวน fullscreen
+Settings.keepStrip	แถบบาง
+Settings.hideFully	ซ่อนทั้งหมด
+Settings.followAutoHide	ค่าเริ่มต้น
+Settings.autoHideStyle.caption	รูปแบบการซ่อน
+Settings.autoHideStyle.description	วางตัวชี้บนแถบบางเพื่อแสดงแท็บ หากแถบถูกซ่อน ให้วางตัวชี้บนแถบชื่อเรื่องของกลุ่ม
+Settings.autoHideStyle.keywords	ซ่อนแท็บอัตโนมัติ วางเมาส์ ตัวชี้
+Settings.hideSingleTab.caption	วิธีซ่อนแถบแท็บเมื่อมีหน้าต่างเดียว
+Settings.hideSingleTab.description	ค่าเริ่มต้นใช้การตั้งค่าการซ่อนอัตโนมัติ
+Settings.hideSingleTab.keywords	แท็บเดียว ซ่อนอัตโนมัติ
+Settings.autoHide.caption	ซ่อนแท็บอัตโนมัติ
+Settings.autoHide.description	เลือกเวลาที่ต้องการซ่อนแถบแท็บ
+Settings.autoHide.keywords	ยุบ ซ่อน พับเก็บ collapse
+Settings.titleBarDrop.caption	ลากแถบชื่อเรื่องเพื่อจัดกลุ่มหน้าต่าง
+Settings.titleBarDrop.description	ลากหน้าต่างจากแถบชื่อเรื่องจนแท็บของหน้าต่างนั้นอยู่ใกล้กับแท็บของอีกหน้าต่างหนึ่ง แล้วปล่อย
+Settings.titleBarDrop.keywords	ลาก วาง หน้าต่าง รวม
+Settings.groupBorderStyle.description	แก้ไขรูปแบบเส้นขอบเริ่มต้นและเลือกว่าจะรวมแถบแท็บหรือไม่
+Settings.groupBorderStyle.keywords	กรอบ เส้นขอบ HEX มุมโค้ง ความทึบ ความหนา สี รัศมี แถบแท็บ ใช้งาน พฤติกรรม
+Settings.borderIncludesTabs.caption	รวมแท็บในเส้นขอบกลุ่ม
+Settings.borderIncludesTabs.description	ขยายเส้นขอบให้ล้อมแถบแท็บที่มองเห็นนอกหน้าต่าง
+Settings.borderIncludesTabs.keywords	ล้อม กรอบ แถบแท็บ
+Settings.activeGroupBorderOnly.caption	แสดงเฉพาะเส้นขอบกลุ่มที่ใช้งานอยู่
+Settings.activeGroupBorderOnly.description	ซ่อนเส้นขอบกลุ่มที่ไม่ได้ใช้งานแทนการหรี่สี
+Settings.activeGroupBorderOnly.keywords	โฟกัส ไม่ใช้งาน กรอบ
+Settings.showGroupBorders.caption	แสดงเส้นขอบกลุ่ม
+Settings.showGroupBorders.description	ล้อมกลุ่มที่มีหน้าต่างตั้งแต่สองบานขึ้นไปด้วยเส้นขอบ
+Settings.showGroupBorders.keywords	กรอบ เส้นขอบ ความหนา มุมโค้ง
+Settings.iconsOnly.description	แท็บจะแสดงเฉพาะไอคอนโดยไม่แสดงชื่อเรื่อง
+Settings.iconsOnly.keywords	กะทัดรัด ชื่อเรื่อง
+Settings.showTabsOnSwitch.caption	แสดงแท็บชั่วครู่หลังสลับ
+Settings.showTabsOnSwitch.description	แสดงแถบแท็บประมาณหนึ่งวินาทีเพื่อให้เห็นว่ากำลังใช้แท็บใดอยู่
+Settings.showTabsOnSwitch.keywords	แสดงชั่วครู่ แอบดู peek
+Settings.tabPosition.caption	ตำแหน่งแท็บ
+Settings.tabPosition.keywords	ย้าย แนวตั้ง แนวนอน แถบด้านข้าง ด้านบน ด้านล่าง ซ้าย ขวา
+Settings.tabColumnWidthHint	สำหรับแท็บด้านซ้ายหรือขวา ลากขอบคอลัมน์เพื่อปรับความกว้างของกลุ่มนั้น โดยย่อให้เหลือเฉพาะไอคอนได้
+Settings.tabColumnWidth.caption	ความกว้างของแท็บแนวตั้ง
+Settings.tabColumnWidth.keywords	แนวตั้ง แถบด้านข้าง ความกว้าง ขนาด
+Settings.tabAlignment.caption	การจัดแนวแท็บ
+Settings.tabAlignment.description	คุณยังสามารถกดปุ่มขวาของเมาส์ค้างไว้บนแท็บแล้วลากแถบแท็บไปตามขอบหน้าต่างได้
+Settings.tabAlignment.keywords	ย้าย การจัดแนว ตำแหน่ง
+Settings.combineTaskbarIcons.caption	รวมไอคอนบนแถบงานตามกลุ่ม
+Settings.combineTaskbarIcons.keywords	รวม ผสาน
+Settings.replaceAltTab.caption	ใช้ WindowTabs สำหรับ Alt+Tab
+Settings.replaceAltTab.description	ใช้แทนตัวสลับหน้าต่างเริ่มต้นของ Windows
+Settings.replaceAltTab.keywords	ตัวสลับงาน ตัวสลับหน้าต่าง
+Settings.switcherStyle.caption	รูปแบบตัวสลับหน้าต่าง
+Settings.switcherStyle.description	ไอคอนแนวนอน รายการแนวตั้ง หรือการ์ด Magic
+Settings.switcherStyle.keywords	เค้าโครง รูปแบบ
+Settings.switcherShortcuts.caption	ใช้แป้นพิมพ์ลัดของตัวสลับหน้าต่าง
+Settings.switcherShortcuts.description	กด Q เพื่อค้นหา, F เพื่อแสดงปุ่มเลือกหน้าต่าง, G สำหรับกลุ่มของหน้าต่างเริ่มต้น หรือ T สำหรับกลุ่มของหน้าต่างที่เลือก กด G หรือ T อีกครั้งเพื่อย้อนกลับ
+Settings.switcherShortcuts.keywords	Alt+Tab
+Settings.groupWindowsInSwitcher.caption	จัดกลุ่มหน้าต่างใน Alt+Tab
+Settings.groupWindowsInSwitcher.description	แต่ละกลุ่มจะแสดงเป็นหนึ่งรายการ โดยใช้ไอคอนเดียวกับปุ่มบนแถบงาน
+Settings.groupWindowsInSwitcher.keywords	ตัวสลับหน้าต่าง
+Settings.nextTab.caption	สลับไปยังแท็บถัดไป
+Settings.nextTab.description	แสดงหน้าต่างของแท็บถัดไปในกลุ่มนี้
+Settings.previousTab.caption	สลับไปยังแท็บก่อนหน้า
+Settings.previousTab.description	แสดงหน้าต่างของแท็บก่อนหน้าในกลุ่มนี้
+Settings.lastUsedTab.caption	สลับไปยังแท็บที่ใช้ล่าสุด
+Settings.lastUsedTab.description	กลับไปยังแท็บที่ใช้งานก่อนหน้า กดอีกครั้งเพื่อกลับมาแท็บนี้
+Settings.lastUsedTab.keywords	ปุ่มลัด ล่าสุด ย้อนกลับ สลับ
+Settings.searchTabs.caption	สลับหน้าต่าง
+Settings.searchTabs.description	สลับไปยังหน้าต่างตามชื่อหน้าต่างหรือชื่อแอป
+Settings.searchTabs.keywords	ค้นหา หา
+Settings.switchGroups.caption	สลับกลุ่ม
+Settings.switchGroups.description	สลับไปยังกลุ่มหน้าต่างตามชื่อ ชื่อเรื่อง หรือแอป
+Settings.switchGroups.keywords	ค้นหา กลุ่ม แท็บ
+Settings.listNext.caption	เลื่อนการเลือกลงในรายการ
+Settings.listNext.description	เลื่อนการเลือกลงเหมือนปุ่ม ↓ ใช้ได้เฉพาะในแผงคำสั่งและการค้นหาหน้าต่าง
+Settings.listNext.keywords	ถัดไป ลง เลือก ย้าย แผงคำสั่ง ชุดคำสั่ง ค้นหา
+Settings.listPrevious.caption	เลื่อนการเลือกขึ้นในรายการ
+Settings.listPrevious.description	เลื่อนการเลือกขึ้นเหมือนปุ่ม ↑ ใช้ได้เฉพาะในแผงคำสั่งและการค้นหาหน้าต่าง
+Settings.listPrevious.keywords	ก่อนหน้า ขึ้น เลือก ย้าย แผงคำสั่ง ชุดคำสั่ง ค้นหา
+Settings.commandPalette.caption	แผงคำสั่ง
+Settings.commandPalette.description	ค้นหาคำสั่งและการตั้งค่าตามชื่อ เลือกคำสั่งเพื่อเรียกใช้ หรือเลือกการตั้งค่าเพื่อเปลี่ยนค่า
+Settings.commandPalette.keywords	การกระทำ ค้นหา ทั้งหมด
+Settings.newTab.caption	แท็บใหม่
+Settings.newTab.description	เปิดอีกหน้าต่างหนึ่งของแอปในแท็บที่ใช้งานอยู่
+Settings.newTab.keywords	หน้าต่างใหม่ เริ่ม
+Settings.closeTab.caption	ปิดแท็บ
+Settings.closeTab.description	ปิดหน้าต่างของแท็บที่ใช้งานอยู่
+Settings.closeTab.keywords	ปิดหน้าต่าง
+Settings.workspaceWords	พื้นที่ทำงาน เค้าโครง
+Settings.saveWorkspace.caption	บันทึกพื้นที่ทำงาน
+Settings.saveWorkspace.description	บันทึกหน้าต่างปัจจุบันพร้อมกลุ่มและตำแหน่งเป็นพื้นที่ทำงานใหม่
+Settings.restoreWorkspace.caption	คืนค่าพื้นที่ทำงาน
+Settings.restoreWorkspace.description	คืนค่าพื้นที่ทำงานที่บันทึกหรือคืนค่าล่าสุด
+Settings.splitWords	มุมมองแบบแบ่งหน้าจอ บานหน้าต่าง
+Settings.editGroups.caption	แก้ไขกลุ่ม…
+Settings.editGroups.description	ย้ายแท็บระหว่างกลุ่มหรือรวมกลุ่มเข้าด้วยกัน บันทึกเพื่อให้การเปลี่ยนแปลงมีผล
+Settings.editGroups.keywords	ตัวแก้ไขกลุ่ม เค้าโครง จัดเรียง จัดระเบียบ
+Settings.splitPickRight.caption	เพิ่มหน้าต่างทางขวา…
+Settings.splitPickRight.description	เลือกหน้าต่างที่เปิดอยู่เพื่อวางด้านขวาของหน้าต่างปัจจุบัน
+Settings.splitPickBelow.caption	เพิ่มหน้าต่างด้านล่าง…
+Settings.splitPickBelow.description	เลือกหน้าต่างที่เปิดอยู่เพื่อวางใต้หน้าต่างปัจจุบัน
+Settings.splitPickLeft.caption	เพิ่มหน้าต่างทางซ้าย…
+Settings.splitPickLeft.description	เลือกหน้าต่างที่เปิดอยู่เพื่อวางด้านซ้ายของหน้าต่างปัจจุบัน
+Settings.splitPickAbove.caption	เพิ่มหน้าต่างด้านบน…
+Settings.splitPickAbove.description	เลือกหน้าต่างที่เปิดอยู่เพื่อวางเหนือหน้าต่างปัจจุบัน
+Settings.splitFocusLeft.caption	สลับไปยังบานหน้าต่างด้านซ้าย
+Settings.splitFocusLeft.description	ย้ายโฟกัสไปยังบานหน้าต่างด้านซ้ายของบานปัจจุบัน
+Settings.splitFocusRight.caption	สลับไปยังบานหน้าต่างด้านขวา
+Settings.splitFocusRight.description	ย้ายโฟกัสไปยังบานหน้าต่างด้านขวาของบานปัจจุบัน
+Settings.splitFocusUp.caption	สลับไปยังบานหน้าต่างด้านบน
+Settings.splitFocusUp.description	ย้ายโฟกัสไปยังบานหน้าต่างเหนือบานปัจจุบัน
+Settings.splitFocusDown.caption	สลับไปยังบานหน้าต่างด้านล่าง
+Settings.splitFocusDown.description	ย้ายโฟกัสไปยังบานหน้าต่างใต้บานปัจจุบัน
+Settings.switchTabsByNumber.description	กดปุ่มปรับค่าค้างไว้แล้วกดปุ่มตัวเลขใดก็ได้ตั้งแต่ 1 ถึง 9
+Settings.switchTabsByNumber.keywords	ตัวเลข หมายเลข
+Settings.numberShortcut.caption	ปุ่มปรับค่าที่ใช้ร่วมกับ 1–9
+Settings.numberShortcut.keywords	หมายเลข
+Settings.enableNumberLeader.caption	สลับแท็บด้วยปุ่มนำ
+Settings.enableNumberLeader.description	กดปุ่มนำ แล้วกดปุ่มที่แสดงบนแท็บที่ต้องการตามลำดับ กด Esc เพื่อยกเลิก
+Settings.leaderKeys.caption	ปุ่มเลือก
+Settings.leaderKeys.description	ป้อนปุ่มตามลำดับแท็บโดยไม่ใช้ปุ่มซ้ำกัน ใช้ A–Z, 0–9 หรือเครื่องหมายวรรคตอน เช่น จุลภาคหรืออัฒภาค
+Settings.leaderKeys.keywords	ปุ่มนำ ปุ่มเลือก ตัวอักษร แถวเหย้า
+Settings.leaderKeyPresets.0	123456789
+Settings.leaderKeyPresets.1	QWERTYUIOP
+Settings.leaderKeyPresets.2	ASDFGHJKL;
+Settings.invalidLeaderKeys	ป้อนอย่างน้อยหนึ่งปุ่ม ใช้ A–Z, 0–9 หรือเครื่องหมายวรรคตอนที่ไม่ต้องกด Shift และอย่าใช้ปุ่มซ้ำกัน
+Settings.numberLeader.caption	ปุ่มนำ
+Settings.tabColors	สีแท็บ
+Settings.customTabColor	กำหนดเอง…
+Settings.clearTabColor	ล้างสี
+Settings.rememberTabColor	จดจำสีแท็บสำหรับแอปนี้
+Settings.rememberGroupColor	จดจำสีแท็บสำหรับกลุ่มนี้
+Settings.tabColorNames.0	เทา
+Settings.tabColorNames.1	น้ำเงิน
+Settings.tabColorNames.2	แดง
+Settings.tabColorNames.3	เหลืองมัสตาร์ด
+Settings.tabColorNames.4	เขียว
+Settings.tabColorNames.5	ชมพู
+Settings.tabColorNames.6	ม่วง
+Settings.tabColorNames.7	น้ำเงินอมเขียวเข้ม
+Settings.tabColorNames.8	ส้ม
+Settings.tabColorNames.9	ม่วงไวโอเลต
+Settings.tabColorNames.10	เขียวมะกอก
+Settings.tabColorNames.11	สีกุหลาบ
+Settings.tabColorNames.12	เขียวมอส
+Settings.tabColorNames.13	กรมท่า
+Settings.tabColorNames.14	เขียวอมฟ้า
+Settings.tabColorNames.15	สีสนิม
+Settings.tabColorNames.16	ดำ
+Settings.tabColorNames.17	ขาว
+Settings.tabColorSample	Aa
+Settings.tabColorMode.caption	การกำหนดสีให้แท็บ
+Settings.tabColorMode.description	กำหนดสีโดยอัตโนมัติตามหน้าต่างหรือแอป
+Settings.tabColorMode.keywords	ลงสี สายรุ้ง สี
+Settings.colorsOff	ปิด
+Settings.byWindow	ตามหน้าต่าง
+Settings.byApp	ตามแอป
+Settings.tabColorMenuHint	เลือกสีของแต่ละแท็บได้จากเมนูของแท็บนั้น สีที่เลือกจะใช้แทนสีอัตโนมัติและยังแสดงอยู่แม้ปิดการกำหนดสีอัตโนมัติ
+Settings.tabColorStyle.caption	แสดงสีเป็น
+Settings.tabColorStyle.keywords	แถบสี เติมสี
+Settings.tabColorPreset.caption	ชุดสีแท็บสำเร็จรูป
+Settings.tabColorPreset.keywords	แท็บ สี ชุดสี ธีม จานสี
+Settings.stripe	แถบสี
+Settings.fill	เติมสี
+Settings.numberShortcutMenuHint	เปิดหรือปิดปุ่มลัดตัวเลขสำหรับแต่ละแอปได้จากเมนูแท็บ
+Settings.tabShortcutsHint	ปุ่มลัดแท็บใช้ได้เฉพาะกับหน้าต่างที่มีแท็บเท่านั้น สามารถปิดสำหรับแต่ละแอปได้จากเมนูแท็บ
+Settings.numberShortcutOff	ปิด
+Settings.numberShortcutCtrl	Ctrl
+Settings.numberShortcutAlt	Alt
+Settings.activateOnHover.caption	สลับแท็บเมื่อวางตัวชี้เมาส์เหนือแท็บ
+Settings.activateOnHover.description	วางตัวชี้เมาส์ค้างไว้บนแท็บแทนการคลิก
+Settings.activateOnHover.keywords	วางตัวชี้เมาส์ ชี้เมาส์
+Settings.tabHoverPreview.caption	แสดงตัวอย่างหน้าต่างเมื่อวางตัวชี้เมาส์เหนือแท็บ
+Settings.tabHoverPreview.description	วางตัวชี้เมาส์ค้างไว้บนแท็บที่ไม่ได้เลือกเพื่อดูตัวอย่างหน้าต่างและชื่อเต็ม
+Settings.tabHoverPreview.keywords	ภาพขนาดย่อ ภาพหน้าจอ ตัวอย่าง วางเมาส์
+Settings.shiftScroll.caption	สลับแท็บโดยกด Shift แล้วหมุนล้อเมาส์
+Settings.shiftScroll.description	ใช้งานได้ทุกตำแหน่งเหนือหน้าต่างที่จัดกลุ่มไว้ หากอยู่เหนือแถบแท็บไม่จำเป็นต้องกด Shift
+Settings.shiftScroll.keywords	ล้อเมาส์ เลื่อน
+Settings.ctrlScroll.caption	ย้ายแท็บโดยกด Ctrl แล้วหมุนล้อเมาส์
+Settings.ctrlScroll.description	กด Ctrl ค้างไว้แล้วหมุนล้อเมาส์บนแถบแท็บเพื่อเปลี่ยนตำแหน่งของแท็บที่ใช้งานอยู่
+Settings.ctrlScroll.keywords	ล้อเมาส์ เรียงลำดับใหม่
+Settings.middleClickClose.caption	คลิกปุ่มกลางของเมาส์เพื่อปิดแท็บ
+Settings.middleClickClose.description	คลิกลูกกลิ้งบนแท็บเพื่อปิดหน้าต่าง
+Settings.middleClickClose.keywords	ลูกกลิ้ง คลิก กลาง
+Settings.tabTextColor.caption	ข้อความ
+Settings.tabOpacity.caption	ความทึบของแท็บ (%)
+Settings.tabOpacity.description	เมื่อค่าต่ำกว่า 100% แท็บจะโปร่งแสงและจะทึบเมื่อวางตัวชี้เมาส์เหนือแท็บ
+Settings.tabOpacity.keywords	ความโปร่งใส โปร่งใส โปร่งแสง อัลฟา
+Settings.activeTabIndicator.caption	ตัวบ่งชี้แท็บที่ใช้งาน
+Settings.activeTabIndicator.description	เลือกวิธีเน้นแท็บที่กำลังใช้งาน
+Settings.activeTabIndicator.keywords	แท็บที่เลือก เน้น
+Settings.indicatorStyles.0	แถบยาว
+Settings.indicatorStyles.1	แถบสั้น
+Settings.indicatorStyles.2	แถบด้านข้าง
+Settings.indicatorStyles.3	เส้นขอบ
+Settings.indicatorStyles.4	ปิด
+Settings.tabTextBold.caption	ข้อความแท็บตัวหนา
+Settings.tabTextBold.description	กำหนดว่าจะแสดงชื่อแท็บใดเป็นตัวหนา
+Settings.tabAddButton.caption	แสดงปุ่มเปิดแท็บใหม่
+Settings.tabAddButton.keywords	บวก เพิ่ม หน้าต่างที่มีอยู่ ชี้เมาส์ แสดง ซ่อน
+Settings.addButtonHover	เมื่อวางตัวชี้เมาส์
+Settings.tabCloseButton.caption	แสดงปุ่มปิด
+Settings.tabCloseButton.description	กำหนดว่าจะแสดงปุ่ม × สำหรับปิดหน้าต่างบนแท็บใด
+Settings.tabCloseButton.keywords	ปุ่มปิด กากบาท x ซ่อน
+Settings.closeOnActiveAndHover	บนแท็บที่ใช้งานหรือเมื่อวางตัวชี้เมาส์
+Settings.closeOnActive	เฉพาะแท็บที่ใช้งาน
+Settings.boldAllTabs	แท็บทั้งหมด
+Settings.tabNormalBgColor.caption	แท็บที่ไม่ได้ใช้งาน
+Settings.tabActiveBgColor.caption	แท็บที่ใช้งาน
+Settings.tabHighlightBgColor.caption	แท็บที่ตัวชี้เมาส์วางอยู่
+Settings.tabFlashBgColor.caption	แท็บที่ต้องการความสนใจ
+Settings.tabFlashBgColor.description	แท็บจะแสดงสีนี้เมื่อหน้าต่างแจ้งให้คุณทราบว่ามีสิ่งที่ต้องดู เช่น เมื่อปุ่มบนแถบงานกะพริบ
+Settings.tabFlashBgColor.keywords	แท็บ กะพริบ ความสนใจ แจ้งเตือน อันตราย สี
+Settings.tabStyle.caption	รูปแบบแท็บ
+Settings.tabStyle.description	เลือกรูปทรงของแท็บด้านบนหรือด้านล่าง แท็บด้านซ้ายและขวาจะใช้รูปแบบ “ลอยตัว” เสมอ
+Settings.tabStyle.keywords	รูปร่าง โฟลเดอร์ ลอย แคปซูล
+Settings.tabHeightHint	แท็บด้านซ้าย/ขวามีความสูงขั้นต่ำ 32 px
+Settings.tabHeight.caption	ความสูงของแท็บ
+Settings.tabMaxWidth.caption	ความกว้างสูงสุดของแท็บ
+Settings.tabOverlap.caption	ระยะห่างระหว่างแท็บ
+Settings.tabOverlap.keywords	ช่องว่าง ระยะห่าง
+Settings.tabIndent.caption	ระยะขอบด้านข้าง
+Settings.tabIndent.description	ระยะห่างจากขอบหน้าต่าง
+Settings.tabIndent.keywords	เยื้อง ระยะห่าง ขอบ
+Settings.appRules.description	เลือกแอปที่จะใช้แท็บและแอปที่ต้องการให้จัดกลุ่มหน้าต่างโดยอัตโนมัติ
+Settings.appRules.keywords	กระบวนการ โปรแกรม แอป
+Settings.workspaces.description	บันทึกและคืนค่าการจัดวางหน้าต่าง
+Settings.workspaces.keywords	เซสชัน
+Settings.diagnostics.description	รายงานการแก้ไขปัญหาและช่องทางขอความช่วยเหลือ
+Settings.diagnostics.keywords	เกี่ยวกับ เวอร์ชัน บันทึก ล็อก
+Settings.recordResources.caption	บันทึกการใช้ทรัพยากร
+Settings.recordResources.description	บันทึกการใช้ทรัพยากรในเบื้องหลังทุก 5 วินาที โดยเก็บข้อมูลย้อนหลัง 24 ชั่วโมงไว้ในหน่วยความจำเท่านั้น
+Settings.recordResources.keywords	cpu หน่วยความจำ ประวัติ การใช้งาน ตรวจสอบ รั่วไหล
+Settings.settingsLocation.caption	ตำแหน่ง
+Settings.settingsLocation.keywords	โฟลเดอร์ เส้นทาง พกพา
+Settings.settingsBackup.caption	สำรองและคืนค่า
+Settings.settingsBackup.description	ส่งออกการตั้งค่าทั้งหมดเป็นไฟล์ เมื่อนำเข้าไฟล์ การตั้งค่าในไฟล์จะแทนที่การตั้งค่าปัจจุบันและ WindowTabs จะเริ่มทำงานใหม่
+Settings.settingsBackup.keywords	ส่งออก นำเข้า
+Settings.settingsReset.caption	คืนค่าเริ่มต้น
+Settings.settingsReset.description	WindowTabs จะเริ่มทำงานใหม่หลังรีเซ็ต โดยค่าเริ่มต้นจะเก็บกฎของแอป พื้นที่ทำงาน และแม่แบบกลุ่มไว้
+Settings.settingsReset.keywords	ค่าโรงงาน ค่าเริ่มต้น รีเซ็ต
+Notices.lastSession	เซสชันล่าสุด
+Notices.restoring	กำลังคืนค่า…
+Notices.deleted	ลบแล้ว
+Notices.groupNotOpen	กลุ่มยังไม่ได้เปิด
+Notices.unknownApp	ไม่ได้บันทึกข้อมูลแอปของหน้าต่างนี้ไว้
+Notices.storeApp	ไม่สามารถเปิดแอปจาก Microsoft Store นี้โดยอัตโนมัติได้ โปรดเปิดแอปแล้วลองคืนค่าอีกครั้ง
+Notices.noWindowLeft	แอปเปิดอยู่ แต่ไม่มีหน้าต่างที่ตรงกัน
+Notices.noWindowAfterStart	แอปเริ่มทำงานแล้ว แต่ไม่แสดงหน้าต่างภายในเวลาที่กำหนด
+Notices.appGone	ไม่พบไฟล์แอปแล้ว
+Notices.notRunning	แอปไม่ได้ทำงานอยู่
+General.sessionOff	ปิด
+General.sessionWindows	เฉพาะหน้าต่างที่เปิดอยู่
+General.sessionApps	คืนค่าหน้าต่างและเปิดแอปที่ยังไม่ได้เปิด
+General.settingsImportFiles	ไฟล์การตั้งค่า (*.json;*.txt)|*.json;*.txt|ไฟล์ทั้งหมด (*.*)|*.*
+General.settingsFile	ไฟล์การตั้งค่า
+General.openFolder	เปิดโฟลเดอร์
+General.export	ส่งออก…
+General.import	นำเข้า…
+General.settingsFileHelp	หากมีไฟล์การตั้งค่าอยู่ในโฟลเดอร์เดียวกับ WindowTabs.exe โปรแกรมจะใช้ไฟล์นั้น (โหมดพกพา) หากไม่มี จะใช้โฟลเดอร์ %APPDATA%\\WindowTabs โปรแกรมจะอ่าน WindowTabsSettings.json จากโฟลเดอร์ที่เลือก หากไม่พบจึงจะอ่านไฟล์เดิม WindowTabsSettings.txt
+General.exported	ส่งออกการตั้งค่าแล้ว
+General.reset	รีเซ็ต…
+General.resetConfirm	รีเซ็ต
+General.resetTitle	รีเซ็ตการตั้งค่า
+General.resetMessage	ต้องการรีเซ็ตการตั้งค่าและเริ่ม WindowTabs ใหม่หรือไม่ ระบบจะสำรองการตั้งค่าไว้ก่อนเพื่อให้คุณนำเข้ากลับมาได้ในภายหลัง\n\nการล้าง “กฎของแอป” จะลบท่าทางและคำสั่งที่กำหนดเองด้วย การล้าง “พื้นที่ทำงาน” จะลบแม่แบบกลุ่มและเซสชันที่บันทึกไว้ล่าสุดด้วย
+General.resetAlsoClear	ล้างข้อมูลต่อไปนี้ด้วย:
+General.importTitle	นำเข้าการตั้งค่า
+General.notSettingsFile	ไฟล์นี้ไม่มีการตั้งค่าของ WindowTabs
+General.tabMenuHint	เปลี่ยนสำหรับกลุ่มเดียวได้จากเมนูแท็บ
+General.startup	การเริ่มต้นระบบ
+General.tabBehavior	ลักษณะการทำงานของแท็บ
+General.taskbar	แถบงาน
+General.windowSwitcher	ตัวสลับหน้าต่าง
+Appearance.system	ระบบ
+Appearance.light	สว่าง
+Appearance.dark	มืด
+Appearance.explorerPreview	ตัวอย่างธีม File Explorer
+Appearance.tabColors	สีของแท็บ
+Appearance.show	แสดง
+Appearance.colorPreset	ชุดสีสำเร็จรูป
+Appearance.custom	กำหนดเอง
+Appearance.switcherMagic	การ์ด Magic
+Appearance.switcherHorizontal	แนวนอน
+Appearance.switcherVertical	แนวตั้ง
+Appearance.tabStyles.0	ติดกัน
+Appearance.tabStyles.1	โฟลเดอร์
+Appearance.tabStyles.2	ลอยตัว
+Appearance.textBefore	ก่อน
+Appearance.textAfter	หลัง
+Appearance.colorsByCoding	ระบบจะตั้งค่าสีแท็บให้อัตโนมัติเมื่อใช้รูปแบบ “เติมสี” ร่วมกับ “ตามหน้าต่าง” หรือ “ตามแอป”
+Appearance.textAdjusted	ระบบจะปรับสีข้อความบนบางแท็บเพื่อให้ยังอ่านได้ชัดเจน
+Appearance.resetColors	รีเซ็ตสี
+Appearance.swapActiveInactive	สลับสีแท็บที่ใช้งานกับแท็บที่ไม่ได้ใช้งาน
+Appearance.tabLayout	เค้าโครงแท็บ
+Appearance.resetTabLayout	รีเซ็ตเค้าโครงแท็บ
+Appearance.presets.0	ค่าเริ่มต้น
+Appearance.presets.1	เทาหินชนวน
+Appearance.presets.2	สีทราย
+Appearance.presets.3	สีอำพัน
+Appearance.presets.4	สีที่ใช้เน้นของ Windows
+Appearance.pickerHelp	ตัวเลือกสี: ปุ่มลูกศรปรับความอิ่มตัวและความสว่าง; Shift + ปุ่มลูกศรปรับเฉดสี
+Appearance.chooseColor	เลือกสี
+Appearance.decrease	ลด
+Appearance.increase	เพิ่ม
+Shortcuts.keyboard	แป้นพิมพ์
+Shortcuts.startHere	เริ่มต้นที่นี่
+Shortcuts.startHereNote	พิมพ์ตัวอักษรสองสามตัวเพื่อค้นหาหน้าต่างหรือกลุ่ม เรียกใช้คำสั่ง หรือเปลี่ยนการตั้งค่า
+Shortcuts.mouse	เมาส์
+Shortcuts.keyboardNote	คลิกแป้นพิมพ์ลัดแล้วกดแป้นชุดใหม่ กด Esc เพื่อยกเลิก หรือเลือกคำสั่งในแผงคำสั่งแล้วกด Alt+Enter เพื่อกำหนดแป้นพิมพ์ลัดให้คำสั่งนั้น
+Shortcuts.restoreDefaultsHelp	คืนค่าแป้นพิมพ์ลัดเริ่มต้นของหน้านี้ รวมถึงคำสั่งและรายการในแผงคำสั่ง และล้างแป้นพิมพ์ลัดที่กำหนดให้หน้าต่างหรือกลุ่ม
+Shortcuts.restoreDefaults	คืนค่าแป้นพิมพ์ลัดเริ่มต้น
+Shortcuts.inUse	มีการใช้แป้นพิมพ์ลัดนี้อยู่แล้ว
+Shortcuts.inUseByAnotherApp	แอปอื่นใช้แป้นพิมพ์ลัดนี้อยู่
+Shortcuts.alreadySet	ตั้งค่าไว้แล้ว
+Shortcuts.usedByPalette	ใช้งานโดยแผงคำสั่ง (ตั้งค่าปุ่มลัด)
+Shortcuts.includeCtrlOrAlt	F1–F24, Ctrl+แป้น หรือ Alt+แป้น
+Shortcuts.includeCtrlAltOrTab	Tab, Shift+Tab, F1–F24, Ctrl+แป้น หรือ Alt+แป้น
+Shortcuts.pressShortcut	กดแป้นพิมพ์ลัด…
+Shortcuts.pressKeys	กดแป้นทีละแป้น…
+Shortcuts.notSet	ยังไม่ได้ตั้งค่า
+Commands.borderWidth.description	แสดงเส้นขอบเมื่อกลุ่มมีอย่างน้อยสองหน้าต่าง กลุ่มที่ปักหมุดจะมีเส้นขอบของตัวเอง
+Commands.borderWidth.keywords	กรอบ เส้นขอบ ความหนา มุมโค้ง
+Commands.borderRadius.description	เลือกมุมโค้งหรือมุมฉากให้เส้นขอบกลุ่มนี้
+Commands.borderRadius.keywords	เส้นโค้ง กรอบ รูปร่าง มุมโค้ง
+Commands.useGlobalBorder.description	ใช้การตั้งค่าส่วนกลางสำหรับการแสดงผล ลักษณะ และการทำงานของเส้นขอบกลุ่มนี้
+Commands.useGlobalBorder.keywords	เส้นขอบ รีเซ็ต สืบทอด
+Commands.groupBorderVisible.description	เปิดหรือปิดเส้นขอบกลุ่มนี้แยกจากการตั้งค่าส่วนกลาง
+Commands.borderActiveOnly.caption	แสดงเส้นขอบเมื่อกลุ่มนี้ใช้งานอยู่เท่านั้น
+Commands.borderActiveOnly.description	ซ่อนเส้นขอบกลุ่มนี้เมื่อหน้าต่างอื่นกำลังใช้งานอยู่
+Commands.borderActiveOnly.keywords	โฟกัส ไม่ใช้งาน กรอบ
+Commands.borderTabs.caption	รวมแท็บในเส้นขอบกลุ่มนี้
+Commands.borderTabs.description	ขยายเส้นขอบให้ล้อมแถบแท็บที่มองเห็นของกลุ่มนี้
+Commands.borderTabs.keywords	ล้อม กรอบ แถบแท็บ
+Commands.borderOpacity.description	กำหนดความทึบของเส้นขอบกลุ่มนี้ เส้นขอบที่ไม่ได้ใช้งานจะจางลง
+Commands.borderOpacity.keywords	ความโปร่งใส กรอบ
+Commands.borderColor.description	เลือกสีเส้นขอบหรือใช้สีแท็บที่บันทึกไว้ของกลุ่มนี้
+Commands.borderColor.keywords	กรอบ เส้นขอบ สีเน้น
+Commands.switchGroupWindows.caption	สลับหน้าต่างในกลุ่มนี้
+Commands.switchGroupWindows.description	เลือกหน้าต่างจากกลุ่มแท็บนี้
+Commands.splitWords	มุมมองแบบแบ่งหน้าจอ บานหน้าต่าง
+Commands.splitSwap.description	สลับตำแหน่งทั้งสองด้านของส่วนแบ่งที่มีบานหน้าต่างปัจจุบัน
+Commands.splitEqualize.description	แบ่งพื้นที่สองด้านของเส้นแบ่งปัจจุบันให้เท่ากัน
+Commands.splitTurn.caption	สลับทิศทางการแบ่ง
+Commands.splitTurn.description	สลับระหว่างการวางบานหน้าต่างไว้ข้างกันกับวางบนล่าง
+Commands.splitClosePane.caption	ปิดบานหน้าต่างปัจจุบัน
+Commands.splitClosePane.description	บานหน้าต่างปัจจุบันจะออกจากมุมมองแบบแบ่ง และบานข้างเคียงจะขยายมาแทน หน้าต่างยังเปิดอยู่ในแท็บ
+Commands.splitWithNext.caption	แบ่งมุมมองร่วมกับแท็บถัดไป
+Commands.splitWithNext.description	แสดงแท็บปัจจุบันและแท็บถัดไปไว้ข้างกัน
+Commands.splitEnd.description	กลับไปใช้มุมมองแบบแท็บเพื่อแสดงทีละหน้าต่าง
+Commands.splitFocusOther.caption	สลับไปยังบานหน้าต่างถัดไป
+Commands.splitFocusOther.description	สลับวนตามบานหน้าต่างทั้งหมด และแสดงบานหน้าต่างที่ซ่อนอยู่กลับมา
+Commands.tabWords	แท็บ
+Commands.renameTab.caption	เปลี่ยนชื่อแท็บ
+Commands.renameTab.description	เปลี่ยนชื่อแท็บปัจจุบัน เว้นว่างไว้เพื่อกลับไปใช้ชื่อหน้าต่าง
+Commands.resetTabName.caption	รีเซ็ตชื่อแท็บ
+Commands.resetTabName.description	ลบชื่อที่ตั้งเองเพื่อให้แท็บกลับมาแสดงชื่อหน้าต่าง
+Commands.pinWords	ปักหมุด เลิกปักหมุด เก็บ
+Commands.pinTab.caption	ปักหมุดแท็บ
+Commands.pinTab.description	ปักหมุดหรือเลิกปักหมุดแท็บปัจจุบัน แท็บที่ปักหมุดจะอยู่ต้นกลุ่มและแสดงหมุดแทนปุ่มปิด เมื่อปิดหลายแท็บพร้อมกัน แท็บที่ปักหมุดจะยังเปิดอยู่
+Commands.unpinTab.caption	เลิกปักหมุดแท็บ
+Commands.tabColor.caption	สีแท็บ…
+Commands.tabColor.description	เลือกสีสำหรับแท็บปัจจุบัน หรือล้างสีออก
+Commands.tabColor.keywords	สี
+Commands.colorWords	สี แต่งสี
+Commands.swapTabColors.caption	สลับสีแท็บที่ใช้งานกับแท็บที่ไม่ได้ใช้งาน
+Commands.swapTabColors.description	สลับสีพื้นหลังของแท็บที่ใช้งานกับแท็บที่ไม่ได้ใช้งาน
+Commands.resetTabColors.caption	รีเซ็ตสีแท็บ
+Commands.resetTabColors.description	คืนค่าสีของชุดสีที่เลือก
+Commands.customTabColor.caption	สีแท็บแบบกำหนดเอง…
+Commands.customTabColor.description	เลือกสีที่กำหนดเองสำหรับแท็บปัจจุบัน
+Commands.rememberTabColor.caption	จดจำสีแท็บสำหรับแอปนี้
+Commands.rememberTabColor.description	ใช้สีของแท็บปัจจุบันเป็นสีเริ่มต้นสำหรับแอปนี้ เรียกใช้คำสั่งอีกครั้งเพื่อลบสีที่บันทึกไว้
+Commands.rememberGroupColor.caption	จดจำสีแท็บสำหรับกลุ่มนี้
+Commands.rememberGroupColor.description	ใช้สีของแท็บปัจจุบันเป็นสีเริ่มต้นของกลุ่มที่มีหลายแอปหรือกลุ่มที่สร้างเอง เรียกใช้คำสั่งอีกครั้งเพื่อลบสีที่บันทึกไว้สำหรับกลุ่ม
+Commands.clearTabColor.caption	ล้างสีแท็บ
+Commands.clearTabColor.description	ล้างสีของแท็บปัจจุบัน รวมถึงสีที่บันทึกไว้สำหรับแอปและกลุ่มของแท็บนี้
+Commands.moveTabLeft.caption	ย้ายแท็บไปทางซ้าย
+Commands.moveTabLeft.description	ย้ายแท็บไปทางซ้ายหนึ่งตำแหน่ง หรือขึ้นหนึ่งตำแหน่งเมื่อแถบแท็บอยู่ด้านข้าง
+Commands.moveTabLeft.keywords	จัดลำดับใหม่ ขึ้น
+Commands.moveTabRight.caption	ย้ายแท็บไปทางขวา
+Commands.moveTabRight.description	ย้ายแท็บไปทางขวาหนึ่งตำแหน่ง หรือลงหนึ่งตำแหน่งเมื่อแถบแท็บอยู่ด้านข้าง
+Commands.moveTabRight.keywords	จัดลำดับใหม่ ลง
+Commands.sortTabs.description	เรียงแท็บในกลุ่มตามแอปแล้วตามชื่อหน้าต่าง
+Commands.sortTabs.keywords	ลำดับ เรียงลำดับ
+Commands.closeOtherTabs.caption	ปิดแท็บอื่น
+Commands.closeOtherTabs.description	ปิดหน้าต่างอื่นในกลุ่ม โดยคงแท็บปัจจุบันและแท็บที่ปักหมุดไว้
+Commands.closeTabsAfter.description	ปิดหน้าต่างของแท็บทางขวาของแท็บปัจจุบัน หากแถบแท็บอยู่ด้านข้าง จะปิดหน้าต่างของแท็บที่อยู่ด้านล่าง โดยไม่ปิดแท็บที่ปักหมุดไว้
+Commands.closeTabsAfter.keywords	แท็บ ขวา ล่าง ถัดไป หลัง
+Commands.closeAppTabs.caption	ปิดแท็บทั้งหมดของแอปนี้
+Commands.closeAppTabs.description	ปิดหน้าต่างในกลุ่มที่มาจากแอปเดียวกับแท็บปัจจุบัน ยกเว้นแท็บที่ปักหมุดไว้
+Commands.iconNote	ใช้ได้เมื่อกลุ่มใช้ไอคอนเดียวกันบนแถบงาน
+Commands.tabIconNote	ปรับแต่งรูปภาพของแท็บนี้ โดยคงไอคอนเดิมไว้ที่มุมขวาล่าง
+Commands.restoreTabIcon.description	ลบไอคอนแท็บที่กำหนดเองและแสดงไอคอนเดิมของหน้าต่างอีกครั้ง
+Commands.changeGroupIcon.keywords	รูปภาพ ไอคอน
+Commands.restoreGroupIcon.keywords	ไอคอนเริ่มต้น
+Commands.closeAllTabs.caption	ปิดแท็บทั้งหมด
+Commands.closeAllTabs.description	ปิดหน้าต่างทั้งหมดในกลุ่ม ยกเว้นหน้าต่างของแท็บที่ปักหมุดไว้
+Commands.detachTab.caption	ย้ายแท็บไปยังกลุ่มใหม่
+Commands.detachTab.description	ย้ายแท็บปัจจุบันไปไว้ในกลุ่มใหม่เพียงแท็บเดียว
+Commands.detachTab.keywords	แยก แบ่ง ยกเลิกกลุ่ม
+Commands.ungroupTabs.caption	ยกเลิกการจัดกลุ่มหน้าต่างเหล่านี้
+Commands.ungroupTabs.description	แยกกลุ่มออกเป็นหน้าต่างเดี่ยว โดยหน้าต่างปัจจุบันยังอยู่ที่เดิม
+Commands.ungroupTabs.keywords	ยกเลิกกลุ่ม แยก แบ่ง ทั้งหมด
+Commands.groupApp.caption	จัดกลุ่มหน้าต่างของแอปนี้
+Commands.groupApp.description	นำหน้าต่างทั้งหมดของแอปที่ใช้งานอยู่เข้ากลุ่มนี้ รวมทั้งหน้าต่างเดี่ยวและหน้าต่างในกลุ่มอื่น
+Commands.groupApp.keywords	รวม รวบรวม เชื่อม หน้าต่าง
+Commands.newGroupDescription	เลือกหน้าต่างที่เปิดอยู่เพื่อสร้างกลุ่มแท็บใหม่
+Commands.addExisting.description	เลือกหน้าต่างที่เปิดอยู่หนึ่งหน้าต่างขึ้นไปเพื่อเพิ่มลงในกลุ่มปัจจุบัน
+Commands.addExisting.keywords	รวม เพิ่ม หน้าต่าง
+Commands.moveTabToGroup.caption	ย้ายแท็บไปยังกลุ่ม…
+Commands.moveTabToGroup.description	เลือกกลุ่มที่จะย้ายแท็บปัจจุบันไป ค้นหาได้จากชื่อกลุ่มหรือชื่อแท็บใดก็ได้ในกลุ่มนั้น
+Commands.moveTabToGroup.keywords	รวม ย้าย
+Commands.groupNote	ใช้เฉพาะกับกลุ่มนี้ ค่าเริ่มต้นในการตั้งค่าจะใช้กับกลุ่มใหม่
+Commands.iconsOnly.description	ซ่อนชื่อแท็บในกลุ่มนี้ เรียกใช้คำสั่งอีกครั้งเพื่อแสดงชื่อแท็บ
+Commands.iconsOnly.keywords	ชื่อแท็บ กะทัดรัด
+Commands.groupTopmost.caption	ให้หน้าต่างหรือกลุ่มอยู่ด้านบนเสมอ
+Commands.groupTopmost.description	ให้หน้าต่างหรือกลุ่มปัจจุบันอยู่เหนือหน้าต่างอื่น ทำซ้ำเพื่อเลิกตรึง
+Commands.groupTopmost.keywords	อยู่ด้านบนเสมอ
+Commands.keepWindowSizes.description	เมื่อสลับแท็บ แต่ละหน้าต่างจะคงขนาดและตำแหน่งของตัวเอง
+Commands.keepWindowSizes.keywords	หน้าต่างอิสระ
+Commands.groupTabPosition.keywords	ย้าย บน ด้านล่าง ซ้าย ขวา ด้านข้าง
+Commands.groupTabAlignment.keywords	ย้าย การจัดแนว กึ่งกลาง
+Commands.groupAutoHide.keywords	ยุบ ซ่อน
+Commands.combineGroupIcons.keywords	รวม แถบงาน
+Commands.tabsForApp.caption	ใช้แท็บในแอปนี้
+Commands.tabsForApp.description	เปิดหรือปิดแท็บสำหรับแอปของหน้าต่างที่ใช้งานอยู่
+Commands.tabsForApp.keywords	เปิดใช้งาน ปิดใช้งาน แอป
+Commands.autoGroupApp.caption	จัดกลุ่มหน้าต่างของแอปนี้โดยอัตโนมัติ
+Commands.autoGroupApp.description	จัดกลุ่มหน้าต่างที่แอปปัจจุบันเปิดโดยอัตโนมัติ
+Commands.autoGroupApp.keywords	แอป แอปพลิเคชัน จัดกลุ่ม
+Commands.numberShortcutForApp.caption	สลับแท็บตามหมายเลขในแอปนี้
+Commands.numberShortcutForApp.description	ใช้แป้นพิมพ์ลัดตัวเลขเพื่อเลือกแท็บตามตำแหน่งในแอปนี้
+Commands.numberShortcutForApp.keywords	ตัวเลข หมายเลข แอป
+Commands.tabShortcutsForApp.caption	ใช้แป้นพิมพ์ลัดสำหรับแท็บในแอปนี้
+Commands.tabShortcutsForApp.description	ปิดตัวเลือกนี้เพื่อให้แอปจัดการแป้นพิมพ์ลัดของแท็บเอง รวมถึงแป้นพิมพ์ลัดตัวเลข แป้นพิมพ์ลัดส่วนกลางของ WindowTabs จะยังใช้งานได้
+Commands.tabShortcutsForApp.keywords	ยกเว้น บัญชีดำ แอป ปุ่ม
+Commands.mouseGesturesForApp.caption	ใช้ท่าทางในแอปนี้
+Commands.mouseGesturesForApp.description	เมื่อปิดตัวเลือกนี้ ท่าทางทั้งหมดรวมถึงท่าทางส่วนกลางจะใช้ไม่ได้ในแอปนี้ แอปจะจัดการการคลิกและการลากด้วยปุ่มเมาส์ขวาเอง
+Commands.mouseGesturesForApp.keywords	ท่าทางเมาส์ ยกเว้น คลิกขวา
+Commands.restoreWorkspaceNamed.caption	คืนค่าพื้นที่ทำงาน…
+Commands.restoreWorkspaceNamed.description	เลือกพื้นที่ทำงานที่บันทึกไว้เพื่อคืนค่าหน้าต่างและการจัดวาง
+Commands.restoreWorkspaceNamed.keywords	เลย์เอาต์ เค้าโครง
+Commands.deleteWorkspace.caption	ลบพื้นที่ทำงาน…
+Commands.deleteWorkspace.description	ระบบจะลบพื้นที่ทำงานที่บันทึกไว้ทันทีที่เลือก โดยไม่ปิดหน้าต่างที่เปิดอยู่
+Commands.deleteWorkspace.keywords	ลบ นำออก เลย์เอาต์ เค้าโครง
+Commands.openSettings.caption	เปิดการตั้งค่า
+Commands.openSettings.description	เปิดการตั้งค่า WindowTabs เพื่อปรับลักษณะที่ปรากฏ แป้นพิมพ์ลัด และกฎของแอป
+Commands.openSettings.keywords	การตั้งค่า ตัวเลือก
+Commands.settingsPage.keywords	เปิด หน้า
+Commands.exit.description	ออกจาก WindowTabs แล้วแสดงแต่ละหน้าต่างแยกกันอีกครั้ง
+Commands.exit.keywords	ออก ปิด
+Commands.refreshWindows.caption	สแกนหน้าต่างอีกครั้ง
+Commands.refreshWindows.description	ค้นหาหน้าต่างที่เปิดอยู่แต่ WindowTabs ตรวจไม่พบ แล้วจัดกลุ่มหน้าต่างที่ตรงตามเงื่อนไข
+Commands.refreshWindows.keywords	สแกนใหม่ รีเฟรช โหลดใหม่
+Commands.minimizeWindow.caption	ย่อหน้าต่าง
+Commands.minimizeWindow.description	ย่อหน้าต่างที่ใช้งานอยู่
+Commands.minimizeWindow.keywords	หน้าต่าง ซ่อน ย่อ
+Commands.toggleMaximizeWindow.caption	ขยายหน้าต่างเต็มจอหรือคืนขนาดเดิม
+Commands.toggleMaximizeWindow.description	ขยายหน้าต่างที่ใช้งานอยู่ให้เต็มจอ หากเต็มจออยู่แล้วจะคืนขนาดเดิม
+Commands.toggleMaximizeWindow.keywords	หน้าต่าง ขยาย คืนค่า ซูม
+Commands.snapWindowLeft.caption	จัดหน้าต่างให้พอดีกับครึ่งซ้ายของหน้าจอ
+Commands.snapWindowLeft.description	จัดหน้าต่างที่ใช้งานอยู่ไว้ที่ครึ่งซ้ายของหน้าจอปัจจุบัน
+Commands.snapWindowLeft.keywords	หน้าต่าง ชิด ซ้าย ครึ่งจอ เรียง
+Commands.snapWindowRight.caption	จัดหน้าต่างให้พอดีกับครึ่งขวาของหน้าจอ
+Commands.snapWindowRight.description	จัดหน้าต่างที่ใช้งานอยู่ไว้ที่ครึ่งขวาของหน้าจอปัจจุบัน
+Commands.snapWindowRight.keywords	หน้าต่าง ชิด ขวา ครึ่งจอ เรียง
+Commands.moveWindowNextMonitor.caption	ย้ายหน้าต่างไปยังจอถัดไป
+Commands.moveWindowNextMonitor.description	ย้ายหน้าต่างที่ใช้งานอยู่ไปยังจอถัดไป
+Commands.moveWindowNextMonitor.keywords	หน้าต่าง จอภาพ หน้าจอ ย้าย ถัดไป
+Commands.closeWindow.caption	ปิดหน้าต่าง
+Commands.closeWindow.description	ปิดหน้าต่างที่ใช้งานอยู่ไม่ว่าจะมีแท็บหรือไม่
+Commands.closeWindow.keywords	หน้าต่าง ปิด ออก
+Commands.systemScreenshot.caption	จับภาพหน้าจอ
+Commands.systemScreenshot.description	เปิดเครื่องมือสนิปของ Windows (ms-screenclip:)
+Commands.systemScreenshot.keywords	จับภาพหน้าจอ สนิป ตัดภาพ OCR screenclip
+GroupEditor.noNewWindow	แอปไม่ได้เปิดหน้าต่างใหม่ แอปนี้อาจรองรับเพียงหน้าต่างเดียว
+GroupEditor.temporaryTab	แท็บชั่วคราว กฎของแอปจะไม่เปลี่ยนแปลง
+GroupEditor.undo	เลิกทำ (Ctrl+Z)
+GroupEditor.redo	ทำซ้ำ (Ctrl+Y)
+GroupEditor.groupByApp	จัดกลุ่มตามแอป
+GroupEditor.previews	แสดงตัวอย่าง
+GroupEditor.previewSetting.caption	ตัวอย่างหน้าต่างในตัวแก้ไขกลุ่ม
+GroupEditor.previewSetting.description	แสดงตัวอย่างหน้าต่างในตัวแก้ไขกลุ่ม หากพื้นที่ไม่พอจะแสดงหลายแถว
+GroupEditor.previewSetting.keywords	แก้ไขกลุ่ม ตัวแก้ไขกลุ่ม ภาพขนาดย่อ ตัวอย่าง
+GroupEditor.title	แก้ไขกลุ่ม
+GroupEditor.save	บันทึก
+GroupEditor.hint	ลากแท็บไปตามแถบหรือวางบนบานหน้าต่าง ปุ่มที่มุมใช้แบ่งบานหน้าต่าง คลิกขวาที่แท็บเพื่อดูตัวเลือกเพิ่มเติม กด Esc เพื่อกลับ
+GroupEditor.noGroup	ไม่มีหน้าต่างหรือกลุ่มที่แก้ไขได้บนเดสก์ท็อปนี้
+GroupEditor.groupedByApp	จัดกลุ่มตามแอปแล้ว
+GroupEditor.nothingChanged	ไม่มีอะไรเปลี่ยนแปลง
+GroupEditor.dropHere	วางหน้าต่างที่นี่
+GroupEditor.splitButton	แบ่งบานหน้าต่างนี้
+GroupEditor.closeBin	ปิดเมื่อบันทึก
+GroupEditor.closeBinEmpty	วางที่นี่เพื่อปิดเมื่อบันทึก
+GroupEditor.closeRow	ปิดหน้าต่างในกลุ่มนี้เมื่อบันทึก
+GroupEditor.newGroup	กลุ่มใหม่
+GroupEditor.notGrouped	ไม่ได้จัดกลุ่ม
+GroupEditor.moveTo	ย้ายไปที่
+GroupEditor.closeOnSave	ปิดเมื่อบันทึก
+GroupEditor.closeSelectedOnSave	ปิดหน้าต่างที่เลือกเมื่อบันทึก
+GroupEditor.keepOpen	เปิดไว้
+GroupEditor.goToWindow	ไปยังหน้าต่าง
+GroupEditor.expandRow	ขยาย
+GroupEditor.collapseRow	ยุบ
+GroupEditor.overviewHint	ลากแท็บไปยังแถวอื่นหรือไปที่ “+ กลุ่มใหม่” หากต้องการรวมสองกลุ่ม ให้ลากแถวหนึ่งจากพื้นที่ว่างไปวางบนอีกแถว คลิกขวาเพื่อดูตัวเลือกเพิ่มเติม
+GroupEditor.leavePane	นำออกจากบานหน้าต่าง
+GroupEditor.mergeInto	รวมเข้ากับ
+GroupEditor.ungroup	ยกเลิกการจัดกลุ่ม
+CommandLine.usage	การใช้งาน: WindowTabs [ตัวเลือก]\n\nตัวเลือก:\n  -c, --command <id> [ชื่อรายการ]  เรียกใช้คำสั่งตามรหัส หากมีรายการให้เลือก\n                                  ให้ใช้ชื่อที่แสดงในแผงคำสั่ง\n  -w, --workspace <ชื่อ>           คืนค่าพื้นที่ทำงานที่บันทึกไว้\n  -g, --group <โปรแกรม>...        เปิดโปรแกรมและจัดหน้าต่างที่เปิดขึ้นมาไว้ในกลุ่มเดียวกัน\n      --commands                  แสดงรายการคำสั่งและรหัสของคำสั่ง\n      --workspaces                แสดงรายการชื่อพื้นที่ทำงานที่บันทึกไว้\n  -h, --help                      แสดงความช่วยเหลือนี้\n\nหากไม่ระบุตัวเลือก WindowTabs จะเริ่มทำงานแทนตัวที่กำลังทำงานอยู่\n\nตัวอย่าง:\n  WindowTabs --commands\n  WindowTabs --workspaces\n  WindowTabs --command next-tab\n  WindowTabs --command tab-color น้ำเงิน\n  WindowTabs --command group-tab-position ซ้าย\n  WindowTabs --command restore-workspace-named "Project A"\n  WindowTabs --workspace "Project A"\n  WindowTabs --group notepad.exe "C:\\Program Files\\App\\app.exe"\n\nคำสั่งจัดการหน้าต่างจะมีผลกับหน้าต่างที่อยู่ด้านหน้า ควรเรียกใช้ผ่านทางลัดหรือเครื่องมือกำหนดแป้นพิมพ์ลัด\nหากเรียกใช้จากเทอร์มินัล คำสั่งจะมีผลกับหน้าต่างเทอร์มินัลเอง
+CommandLine.seeHelp	เรียกใช้ WindowTabs --help เพื่อดูตัวเลือก
+CommandLine.notListening	WindowTabs กำลังทำงานอยู่แต่ไม่ตอบสนองต่อคำสั่ง โปรดเริ่ม WindowTabs ใหม่แล้วลองอีกครั้ง
+TabSearch.prompt	พิมพ์ชื่อหน้าต่างหรือชื่อแอปเพื่อสลับหน้าต่าง
+TabSearch.noMatches	ไม่พบหน้าต่างที่ตรงกัน
+TabSearch.otherDesktop	เดสก์ท็อปอื่น
+TabSearch.actions	การทำงาน
+TabSearch.groups	กลุ่ม
+TabSearch.actionPrompt	พิมพ์คำสั่งหรือชื่อการตั้งค่า
+TabSearch.groupPrompt	พิมพ์ชื่อกลุ่ม ชื่อหน้าต่าง หรือชื่อแอปเพื่อสลับกลุ่ม
+TabSearch.choicePrompt	เลือกรายการหรือพิมพ์เพื่อกรอง
+TabSearch.noActions	ไม่พบคำสั่งหรือการตั้งค่าที่ตรงกัน
+TabSearch.noGroups	ไม่พบกลุ่มที่ตรงกัน
+TabSearch.noOpenGroups	ไม่มีกลุ่มที่เปิดอยู่
+TabSearch.noChoices	ไม่พบตัวเลือกที่ตรงกัน
+TabSearch.colorRefused	ป้อนสีในรูปแบบ #RRGGBB
+TabSearch.setShortcut	กำหนดแป้นพิมพ์ลัด
+TabSearch.on	เปิด
+TabSearch.off	ปิด
+WindowsShortcuts.common	แป้นพิมพ์ลัดที่ใช้บ่อย
+WindowsShortcuts.screenOcr	ดึงข้อความจากหน้าจอ (OCR)
+WindowsShortcuts.find	ค้นหาตามชื่อหรือปุ่ม
+WindowsShortcuts.maximizeWindow	ขยายหน้าต่างให้เต็มหน้าจอ
+WindowsShortcuts.restoreOrMinimize	คืนขนาดเดิมหรือย่อหน้าต่าง
+WindowsShortcuts.moveMonitorRight	ย้ายหน้าต่างไปยังจอด้านขวา
+WindowsShortcuts.moveMonitorLeft	ย้ายหน้าต่างไปยังจอด้านซ้าย
+WindowsShortcuts.groups.0	Windows
+WindowsShortcuts.groups.1	เมนูเริ่ม
+WindowsShortcuts.groups.2	เมนูเริ่ม
+WindowsShortcuts.groups.3	สลับหน้าต่างตามลำดับที่เปิด
+WindowsShortcuts.groups.4	ปิดหน้าต่าง หรือเปิดกล่องโต้ตอบปิดเครื่องเมื่ออยู่บนเดสก์ท็อป
+WindowsShortcuts.groups.5	เปิดเมนูระบบของหน้าต่างที่ใช้งานอยู่
+WindowsShortcuts.groups.6	เลือกหน้าต่างที่เปิดอยู่
+WindowsShortcuts.groups.7	ย้อนกลับ
+WindowsShortcuts.groups.8	ไปข้างหน้า
+WindowsShortcuts.groups.9	เลื่อนขึ้นหนึ่งหน้าจอ
+WindowsShortcuts.groups.10	เลื่อนลงหนึ่งหน้าจอ
+WindowsShortcuts.groups.11	คัดลอกภาพหน้าต่างที่ใช้งานอยู่ไปยังคลิปบอร์ด
+WindowsShortcuts.groups.12	เปิดเครื่องมือสนิปหรือคัดลอกทั้งหน้าจอตามการตั้งค่า
+WindowsShortcuts.groups.13	ย้ายโฟกัสไปยังการดำเนินการแรกที่แนะนำ หากมี
+WindowsShortcuts.groups.14	ย้ายโฟกัสจาก Windows Sandbox กลับไปยังเครื่องโฮสต์
+WindowsShortcuts.groups.15	ปิดเอกสารที่ใช้งานอยู่
+WindowsShortcuts.groups.16	รีเฟรชหน้าต่าง
+WindowsShortcuts.groups.17	รีเฟรชหน้าต่าง
+WindowsShortcuts.groups.18	รีเฟรชหน้าต่าง
+WindowsShortcuts.groups.19	ยกเลิกหรือหยุด
+WindowsShortcuts.groups.20	สลับโฟกัสระหว่างองค์ประกอบในหน้าต่าง
+WindowsShortcuts.groups.21	เปิดใช้งานแถบเมนู
+WindowsShortcuts.groups.22	สลับเค้าโครงแป้นพิมพ์
+WindowsShortcuts.groups.23	เปิดหรือปิด IME ภาษาจีน
+WindowsShortcuts.groups.24	การตั้งค่าด่วน (Windows 11) หรือศูนย์ปฏิบัติการ (Windows 10)
+WindowsShortcuts.groups.25	ย้ายโฟกัสไปยังเคล็ดลับของ Windows
+WindowsShortcuts.groups.26	เปิดหรือปิด HDR
+WindowsShortcuts.groups.27	Copilot หรือค้นหา (Windows 11)
+WindowsShortcuts.groups.28	แสดงหรือซ่อนวันที่และเวลา
+WindowsShortcuts.groups.29	จัดหน้าต่างให้พอดีกับครึ่งล่างของหน้าจอ
+WindowsShortcuts.groups.30	จัดหน้าต่างให้พอดีกับครึ่งบนของหน้าจอ
+WindowsShortcuts.groups.31	ย้ายโฟกัสไปยังแป้นพิมพ์ขณะเขียนตามคำบอก
+WindowsShortcuts.groups.32	ปิดหรือเปิดเสียงไมโครโฟนในแอปที่รองรับ
+WindowsShortcuts.groups.33	ดูเดสก์ท็อปชั่วคราว
+WindowsShortcuts.groups.34	เปิดหรือปิดตัวกรองสี (ต้องเปิดใช้แป้นพิมพ์ลัดก่อน)
+WindowsShortcuts.groups.35	เปิดหรือปิดโปรแกรมผู้บรรยาย
+WindowsShortcuts.groups.36	ค้นหาคอมพิวเตอร์ในเครือข่าย
+WindowsShortcuts.groups.37	ความช่วยเหลือด่วน
+WindowsShortcuts.groups.38	รีเซ็ตไดรเวอร์กราฟิกเมื่อหน้าจอดำ
+WindowsShortcuts.groups.39	วิธีป้อนข้อมูลก่อนหน้า
+WindowsShortcuts.groups.40	เปิดการตั้งค่าเอาต์พุตเสียง (Windows 11)
+WindowsShortcuts.groups.41	ปิดแว่นขยาย
+WindowsShortcuts.groups.42	ฮับคำติชม
+WindowsShortcuts.groups.43	แปลงข้อความอีกครั้งด้วย IME
+WindowsShortcuts.groups.44	Game Bar
+WindowsShortcuts.groups.45	การพิมพ์ด้วยเสียง
+WindowsShortcuts.groups.46	ย่อหรือคืนขนาดหน้าต่างอื่น
+WindowsShortcuts.groups.47	Recall (บนพีซีที่รองรับ)
+WindowsShortcuts.groups.48	เปิดแผงแคสต์เพื่อเลือกจอแสดงผลไร้สาย
+WindowsShortcuts.groups.49	ล็อกคอมพิวเตอร์
+WindowsShortcuts.groups.50	ย่อหน้าต่างทั้งหมด
+WindowsShortcuts.groups.51	ย่อด้วยแว่นขยาย
+WindowsShortcuts.groups.52	การแจ้งเตือนและปฏิทิน
+WindowsShortcuts.groups.53	ล็อกหรือปลดล็อกการหมุนหน้าจอ
+WindowsShortcuts.groups.54	เลือกโหมดการฉายภาพ
+WindowsShortcuts.groups.55	ระบบ > เกี่ยวกับ
+WindowsShortcuts.groups.56	แผงอีโมจิ
+WindowsShortcuts.groups.57	แผงอีโมจิ
+WindowsShortcuts.groups.58	ขยายด้วยแว่นขยาย
+WindowsShortcuts.groups.59	บันทึกภาพทั้งหน้าจอในรูปภาพ/ภาพหน้าจอ
+WindowsShortcuts.groups.60	การค้นหาของ Windows
+WindowsShortcuts.groups.61	คืนความสูงเดิมของหน้าต่าง
+WindowsShortcuts.groups.62	โหมดเต็มหน้าจอในแอป UWP
+WindowsShortcuts.groups.63	คืนขนาดหน้าต่างที่ย่อไว้
+WindowsShortcuts.groups.64	บันทึกวิดีโอบางส่วนของหน้าจอ
+WindowsShortcuts.groups.65	ดึงข้อความด้วยเครื่องมือสนิป
+WindowsShortcuts.groups.66	เค้าโครงแป้นพิมพ์ก่อนหน้า
+WindowsShortcuts.groups.67	ขยายหน้าต่างในแนวตั้ง
+WindowsShortcuts.groups.68	สลับระหว่างการแจ้งเตือน
+WindowsShortcuts.groups.69	เค้าโครงแป้นพิมพ์ถัดไป
+WindowsShortcuts.groups.70	การตั้งค่าการช่วยสำหรับการเข้าถึง
+WindowsShortcuts.groups.71	วิดเจ็ต
+WindowsShortcuts.groups.72	เมนูลิงก์ด่วน
+WindowsShortcuts.groups.73	สลับการป้อนข้อมูลระหว่างเดสก์ท็อปกับ Windows Mixed Reality (รุ่นเก่า)
+WindowsShortcuts.groups.74	เค้าโครงสแนป (Windows 11)
+WindowsShortcuts.groups.75	การแก้ไขข้อความ
+WindowsShortcuts.groups.76	ลบอักขระก่อนหน้า
+WindowsShortcuts.groups.77	ลบอักขระถัดไป
+WindowsShortcuts.groups.78	เลือกทั้งหมด
+WindowsShortcuts.groups.79	ตัวหนา
+WindowsShortcuts.groups.80	ตัวเอียง
+WindowsShortcuts.groups.81	ขีดเส้นใต้
+WindowsShortcuts.groups.82	ลบคำก่อนหน้า
+WindowsShortcuts.groups.83	ลบคำถัดไป
+WindowsShortcuts.groups.84	คำก่อนหน้า
+WindowsShortcuts.groups.85	คำถัดไป
+WindowsShortcuts.groups.86	ย่อหน้าถัดไป
+WindowsShortcuts.groups.87	ย่อหน้าก่อนหน้า
+WindowsShortcuts.groups.88	ต้นเอกสาร
+WindowsShortcuts.groups.89	ท้ายเอกสาร
+WindowsShortcuts.groups.90	ค้นหาข้อความ
+WindowsShortcuts.groups.91	แทนที่ข้อความ
+WindowsShortcuts.groups.92	วางเป็นข้อความธรรมดา
+WindowsShortcuts.groups.93	คัดลอกส่วนที่เลือก
+WindowsShortcuts.groups.94	วางเนื้อหาจากคลิปบอร์ด
+WindowsShortcuts.groups.95	ตัด
+WindowsShortcuts.groups.96	ทำซ้ำ
+WindowsShortcuts.groups.97	บรรทัดถัดไป
+WindowsShortcuts.groups.98	บรรทัดก่อนหน้า
+WindowsShortcuts.groups.99	อักขระก่อนหน้า
+WindowsShortcuts.groups.100	อักขระถัดไป
+WindowsShortcuts.groups.101	ต้นบรรทัด
+WindowsShortcuts.groups.102	ท้ายบรรทัด
+WindowsShortcuts.groups.103	เลื่อนลงหนึ่งหน้า
+WindowsShortcuts.groups.104	เลื่อนขึ้นหนึ่งหน้า
+WindowsShortcuts.groups.105	เยื้องไปยังจุดหยุดแท็บถัดไป
+WindowsShortcuts.groups.106	ขยายส่วนที่เลือกลงหนึ่งย่อหน้า
+WindowsShortcuts.groups.107	ขยายส่วนที่เลือกขึ้นหนึ่งย่อหน้า
+WindowsShortcuts.groups.108	เลือกจนถึงท้ายเอกสาร
+WindowsShortcuts.groups.109	เลือกจนถึงต้นเอกสาร
+WindowsShortcuts.groups.110	เลือกคำก่อนหน้า
+WindowsShortcuts.groups.111	เลือกคำถัดไป
+WindowsShortcuts.groups.112	ขยายส่วนที่เลือกลงหนึ่งบรรทัด
+WindowsShortcuts.groups.113	ขยายส่วนที่เลือกขึ้นหนึ่งบรรทัด
+WindowsShortcuts.groups.114	เลือกจนถึงท้ายบรรทัด
+WindowsShortcuts.groups.115	เลือกจนถึงต้นบรรทัด
+WindowsShortcuts.groups.116	เลือกอักขระก่อนหน้า
+WindowsShortcuts.groups.117	เลือกอักขระถัดไป
+WindowsShortcuts.groups.118	ขยายส่วนที่เลือกลงหนึ่งหน้า
+WindowsShortcuts.groups.119	ขยายส่วนที่เลือกขึ้นหนึ่งหน้า
+WindowsShortcuts.groups.120	File Explorer
+WindowsShortcuts.groups.121	ย้ายโฟกัสไปยังแถบที่อยู่
+WindowsShortcuts.groups.122	ย้ายโฟกัสไปยังแถบที่อยู่
+WindowsShortcuts.groups.123	คุณสมบัติของรายการ
+WindowsShortcuts.groups.124	กลับไปยังโฟลเดอร์ก่อนหน้าในประวัติ
+WindowsShortcuts.groups.125	กลับไปยังโฟลเดอร์ก่อนหน้าในประวัติ
+WindowsShortcuts.groups.126	ไปยังโฟลเดอร์ถัดไปในประวัติ
+WindowsShortcuts.groups.127	ขึ้นไปหนึ่งระดับ
+WindowsShortcuts.groups.128	แสดงหรือซ่อนบานหน้าต่างแสดงตัวอย่าง
+WindowsShortcuts.groups.129	แสดงหรือซ่อนบานหน้าต่างรายละเอียด
+WindowsShortcuts.groups.130	ย้ายรายการไปยังถังรีไซเคิล
+WindowsShortcuts.groups.131	ย้ายรายการไปยังถังรีไซเคิล
+WindowsShortcuts.groups.132	ลบรายการที่เลือกโดยไม่ย้ายไปยังถังรีไซเคิล
+WindowsShortcuts.groups.133	ย้ายโฟกัสไปยังช่องค้นหาไฟล์
+WindowsShortcuts.groups.134	ย้ายโฟกัสไปยังช่องค้นหาไฟล์
+WindowsShortcuts.groups.135	ค้นหาไฟล์
+WindowsShortcuts.groups.136	หน้าต่าง File Explorer ใหม่
+WindowsShortcuts.groups.137	ปรับความกว้างคอลัมน์ให้พอดีกับเนื้อหา (แป้นตัวเลข)
+WindowsShortcuts.groups.138	ขยายโฟลเดอร์ในบานหน้าต่างนำทาง
+WindowsShortcuts.groups.139	โฟลเดอร์ใหม่
+WindowsShortcuts.groups.140	แท็บก่อนหน้า
+WindowsShortcuts.groups.141	แท็บใหม่
+WindowsShortcuts.groups.142	ปิดแท็บปัจจุบัน (หากเป็นแท็บสุดท้าย หน้าต่างจะปิดด้วย)
+WindowsShortcuts.groups.143	แท็บถัดไป
+WindowsShortcuts.groups.144	ไปที่ท้ายรายการไฟล์
+WindowsShortcuts.groups.145	ไปที่ต้นรายการไฟล์
+WindowsShortcuts.groups.146	เปลี่ยนชื่อรายการ
+WindowsShortcuts.groups.147	เปิดใช้งานแถบที่อยู่เพื่อแก้ไขเส้นทาง
+WindowsShortcuts.groups.148	รีเฟรชโฟลเดอร์
+WindowsShortcuts.groups.149	สลับบานหน้าต่างใน File Explorer
+WindowsShortcuts.groups.150	เปิดหรือปิดโหมดเต็มหน้าจอ
+WindowsShortcuts.groups.151	ยุบโฟลเดอร์หรือเลือกโฟลเดอร์ระดับบน
+WindowsShortcuts.groups.152	ขยายโฟลเดอร์หรือเลือกโฟลเดอร์ย่อย
+WindowsShortcuts.groups.153	ขยายช่วงไฟล์ที่เลือก
+WindowsShortcuts.groups.154	ย้ายโฟกัสโดยไม่เปลี่ยนรายการที่เลือก
+WindowsShortcuts.groups.155	เมนูบริบทของรายการ
+WindowsShortcuts.groups.156	ขยายโฟลเดอร์ย่อยทั้งหมด (แป้นตัวเลข)
+WindowsShortcuts.groups.157	ขยายโฟลเดอร์ (แป้นตัวเลข)
+WindowsShortcuts.groups.158	ยุบโฟลเดอร์ (แป้นตัวเลข)
+WindowsShortcuts.groups.159	เดสก์ท็อปเสมือน
+WindowsShortcuts.groups.160	เดสก์ท็อปเสมือนใหม่
+WindowsShortcuts.groups.161	เดสก์ท็อปเสมือนถัดไป
+WindowsShortcuts.groups.162	เดสก์ท็อปเสมือนก่อนหน้า
+WindowsShortcuts.groups.163	ปิดเดสก์ท็อปเสมือนปัจจุบัน
+WindowsShortcuts.groups.164	แถบงาน
+WindowsShortcuts.groups.165	ย้ายโฟกัสไปยังไอคอนแรกในพื้นที่แจ้งเตือน
+WindowsShortcuts.groups.166	ย้ายโฟกัสไปยังแอปถัดไปบนแถบงาน
+WindowsShortcuts.groups.167	ย้ายโฟกัสไปยังแอปก่อนหน้าขณะเลื่อนดูแถบงาน
+WindowsShortcuts.groups.168	เปิดการตั้งค่าแถบงานเมื่อโฟกัสอยู่ที่รายการบนแถบงาน
+WindowsShortcuts.groups.169	ย้ายไอคอนบนแถบงานที่มีโฟกัส
+WindowsShortcuts.groups.170	พร้อมท์คำสั่ง
+WindowsShortcuts.groups.171	คัดลอกข้อความที่เลือก หรือส่งสัญญาณขัดจังหวะหากไม่ได้เลือกข้อความ
+WindowsShortcuts.groups.172	คัดลอกส่วนที่เลือกในคอนโซล
+WindowsShortcuts.groups.173	วางในคอนโซล
+WindowsShortcuts.groups.174	วางในคอนโซล
+WindowsShortcuts.groups.175	เข้าสู่โหมดทำเครื่องหมาย
+WindowsShortcuts.groups.176	เลือกข้อความเป็นบล็อกในโหมดทำเครื่องหมาย
+WindowsShortcuts.groups.177	ย้ายเคอร์เซอร์ในคอนโซล
+WindowsShortcuts.groups.178	หน้าก่อนหน้าในคอนโซล
+WindowsShortcuts.groups.179	หน้าถัดไปในคอนโซล
+WindowsShortcuts.groups.180	ไปที่ต้นบัฟเฟอร์ในโหมดทำเครื่องหมาย
+WindowsShortcuts.groups.181	ไปที่ท้ายบัฟเฟอร์ในโหมดทำเครื่องหมาย
+WindowsShortcuts.groups.182	ลบจนถึงต้นบรรทัด หากบรรทัดว่างให้เลื่อนไปที่ต้นบัฟเฟอร์
+WindowsShortcuts.groups.183	ลบจนถึงท้ายบรรทัด หากบรรทัดว่างให้กลับไปที่พร้อมท์คำสั่ง
+WindowsShortcuts.groups.184	เลื่อนประวัติขึ้น
+WindowsShortcuts.groups.185	เลื่อนประวัติลง
+WindowsShortcuts.groups.186	แทรกขีดกลางสั้น – (เมื่อปิดแว่นขยาย)
+WindowsShortcuts.groups.187	แทรกขีดกลางยาว —
+WindowsShortcuts.groups.188	การนำทางในเมนู
+WindowsShortcuts.groups.189	ปิดเมนูย่อย
+WindowsShortcuts.groups.190	เปิดเมนูย่อย
+WindowsShortcuts.groups.191	กล่องโต้ตอบ
+WindowsShortcuts.groups.192	ขยายรายการที่ใช้งานอยู่
+WindowsShortcuts.groups.193	แท็บถัดไปในกล่องโต้ตอบ
+WindowsShortcuts.groups.194	แท็บก่อนหน้าในกล่องโต้ตอบ
+WindowsShortcuts.groups.195	ตัวควบคุมถัดไป
+WindowsShortcuts.groups.196	ตัวควบคุมก่อนหน้า
+WindowsShortcuts.groups.197	สลับสถานะช่องทำเครื่องหมายที่มีโฟกัส
+WindowsShortcuts.groups.198	ขึ้นหนึ่งระดับในหน้าต่างเลือกไฟล์
+WindowsShortcuts.groups.199	เลือกปุ่มตัวเลือกอื่นในกลุ่ม
+WindowsShortcuts.groups.200	การตั้งค่า
+WindowsShortcuts.groups.201	เลื่อนดูการตั้งค่า
+WindowsShortcuts.groups.202	หน้าการตั้งค่าก่อนหน้า
+WindowsShortcuts.groups.203	เปิดใช้งานรายการที่เลือกในการตั้งค่า
+WindowsShortcuts.groups.204	เปิดใช้งานรายการที่เลือกในการตั้งค่า
+WindowsShortcuts.groups.205	ตัวควบคุมก่อนหน้าในการตั้งค่า
+WindowsShortcuts.groups.206	ตัวควบคุมถัดไปในการตั้งค่า
+WindowsShortcuts.groups.207	ฟีเจอร์รุ่นเก่าของ Windows 10
+WindowsShortcuts.groups.208	เปิด Cortana (Windows 10 รุ่นเก่า)
+WindowsShortcuts.groups.209	เมนูชาร์ม
+WindowsShortcuts.groups.210	การแจ้งเตือน My People (Shoulder Taps)
+WindowsShortcuts.groups.211	แสดงคำสั่งในแอปแบบเต็มหน้าจอ
+WindowsShortcuts.groups.212	ย้ายไทล์ในเมนูเริ่ม
+WindowsShortcuts.groups.213	จัดกลุ่มไทล์ในเมนูเริ่มเป็นโฟลเดอร์
+WindowsCommands.quickAdd	เพิ่มคำสั่ง Windows อย่างรวดเร็ว
+WindowsCommands.find	ค้นหาตามชื่อหรือคำสั่ง
+WindowsCommands.groups.0	แอปและไฟล์
+WindowsCommands.groups.1	เครื่องคิดเลข
+WindowsCommands.groups.2	แผ่นจดบันทึก
+WindowsCommands.groups.3	เครื่องมือสนิป
+WindowsCommands.groups.4	Paint
+WindowsCommands.groups.5	ผังอักขระ
+WindowsCommands.groups.6	File Explorer
+WindowsCommands.groups.7	ดาวน์โหลด
+WindowsCommands.groups.8	ถังรีไซเคิล
+WindowsCommands.groups.9	เครื่องมือระบบ
+WindowsCommands.groups.10	ตัวจัดการงาน
+WindowsCommands.groups.11	การเชื่อมต่อเดสก์ท็อประยะไกล
+WindowsCommands.groups.12	แผงควบคุม
+WindowsCommands.groups.13	ตัวแสดงเหตุการณ์
+WindowsCommands.groups.14	ตัวปรับแต่งระดับเสียง
+WindowsCommands.groups.15	ตัวตรวจสอบทรัพยากร
+WindowsCommands.groups.16	ข้อมูลระบบ
+WindowsCommands.groups.17	แว่นขยาย
+WindowsCommands.groups.18	แป้นพิมพ์บนหน้าจอ
+WindowsCommands.groups.19	การตั้งค่า Windows
+WindowsCommands.groups.20	การตั้งค่าจอแสดงผล
+WindowsCommands.groups.21	การตั้งค่าเสียง
+WindowsCommands.groups.22	การตั้งค่า Bluetooth
+WindowsCommands.groups.23	การตั้งค่าเครือข่ายและอินเทอร์เน็ต
+WindowsCommands.groups.24	แอปเริ่มต้นระบบ
+WindowsCommands.groups.25	แอปที่ติดตั้ง
+WindowsCommands.groups.26	Windows Update
+WindowsCommands.groups.27	พลังงานและเซสชัน
+WindowsCommands.groups.28	เริ่มระบบใหม่ทันที
+WindowsCommands.groups.29	เริ่มระบบใหม่ใน 60 วินาที
+WindowsCommands.groups.30	ปิดเครื่องทันที
+WindowsCommands.groups.31	ปิดเครื่องใน 60 วินาที
+WindowsCommands.groups.32	ลงชื่อออก
+WindowsCommands.groups.33	ไฮเบอร์เนต
+WindowsCommands.groups.34	ยกเลิกการปิดหรือเริ่มระบบใหม่ที่ตั้งไว้
+MouseGestures.quickAddShortcut	เพิ่มแป้นพิมพ์ลัด Windows อย่างรวดเร็ว
+MouseGestures.clipboardHistory	ประวัติคลิปบอร์ด
+MouseGestures.windowsSettings	การตั้งค่า Windows
+MouseGestures.runDialog	กล่องโต้ตอบเรียกใช้
+MouseGestures.snapLeft	จัดหน้าต่างชิดซ้าย
+MouseGestures.snapRight	จัดหน้าต่างชิดขวา
+MouseGestures.paste	วาง
+MouseGestures.undo	เลิกทำ
+MouseGestures.showDesktop	แสดงหรือซ่อนเดสก์ท็อป
+MouseGestures.taskManager	ตัวจัดการงาน
+MouseGestures.taskView	มุมมองงาน
+MouseGestures.edgeOrCorner	ขอบหรือมุม
+MouseGestures.middleClick	คลิกปุ่มกลาง
+MouseGestures.cornerDwell	มุมด่วน
+MouseGestures.pickScreenPosition	เลือกตำแหน่งบนเส้นขอบของภาพหน้าจอจำลอง
+MouseGestures.keyPress	การกดแป้น
+MouseGestures.triggerKey	แป้นหรือทางลัดที่ใช้เรียก
+MouseGestures.needTriggerKey	บันทึกแป้นที่ใช้เรียกก่อน
+MouseGestures.directions	ท่าทางตามทิศทาง
+MouseGestures.freehand	ท่าทางวาดอิสระ
+MouseGestures.samplesLabel	ตัวอย่างท่าทาง
+MouseGestures.testGesture	ทดสอบท่าทาง
+MouseGestures.testHint	วาดอีกครั้งเพื่อทดสอบ
+MouseGestures.drawSample	กดปุ่มเมาส์ค้างไว้แล้ววาดท่าทางในครั้งเดียวโดยไม่ปล่อยปุ่ม
+MouseGestures.currentGesture	ท่าทางปัจจุบัน
+MouseGestures.trialMatch	ตรงกับท่าทางปัจจุบัน
+MouseGestures.trialOther	ตรงกับท่าทางอื่น
+MouseGestures.candidateRanking	ท่าทางที่อาจตรงกัน เรียงตามความคล้าย
+MouseGestures.ambiguousMatch	ท่าทางสองแบบคล้ายกันเกินไป
+MouseGestures.trialMiss	ไม่พบรายการที่ตรงกันอย่างชัดเจน
+MouseGestures.saveAsSample	บันทึกเป็นตัวอย่าง
+MouseGestures.addSample	เพิ่มตัวอย่าง
+MouseGestures.removeSample	ลบรูปวาดนี้
+MouseGestures.similarShape	ท่าทางที่คล้ายกัน
+MouseGestures.recordedSamples	ตัวอย่างที่บันทึกไว้
+MouseGestures.validSample	ลากเส้นให้ยาวขึ้นเพื่อบันทึกตัวอย่าง
+MouseGestures.scopes	ใช้กับ
+MouseGestures.everywhere	ทุกที่
+MouseGestures.allApps	แอปทั้งหมด
+MouseGestures.addApp	เพิ่มแอป
+MouseGestures.addAction	เพิ่มการดำเนินการ
+MouseGestures.drawInstead	วาดด้วยเมาส์
+MouseGestures.hideDrawing	ซ่อนพื้นที่วาด
+MouseGestures.editAction	แก้ไขการดำเนินการ
+MouseGestures.gesture	ท่าทาง
+MouseGestures.action	การดำเนินการ
+MouseGestures.does	ผลลัพธ์
+MouseGestures.commandKind	คำสั่ง
+MouseGestures.shortcutSequence	แป้นพิมพ์ลัด (สูงสุด 3 ชุดตามลำดับ)
+MouseGestures.keysKind	แป้นพิมพ์ลัด
+MouseGestures.runKind	โปรแกรม
+MouseGestures.resetEverywhere	คืนค่าท่าทางเริ่มต้นสำหรับทุกแอป
+MouseGestures.resetApp	คืนค่าท่าทางเริ่มต้นของแอปนี้
+MouseGestures.legend	กดปุ่มขวาที่วงกลม แล้วปล่อยที่ลูกศร
+MouseGestures.targetWindow	ท่าทางจะมีผลกับหน้าต่างที่คุณกดปุ่มเมาส์ขวา แม้จะลากไปยังหน้าต่างอื่น
+MouseGestures.holdToDrag	หากต้องการลากด้วยปุ่มขวา ให้กดปุ่มขวาค้างไว้ครู่หนึ่งก่อนลาก หรือกด Shift, Ctrl หรือ Alt ค้างไว้
+MouseGestures.passedToApp	ส่งการคลิกขวาไปยังแอปแล้ว
+MouseGestures.browserPreset	ค่าที่ตั้งไว้สำหรับเบราว์เซอร์
+MouseGestures.explorerPreset	ค่าที่ตั้งไว้สำหรับ File Explorer
+MouseGestures.startEmpty	เริ่มโดยไม่ใช้ค่าที่ตั้งไว้
+MouseGestures.noGesturesAdded	ยังไม่ได้เพิ่มท่าทาง
+MouseGestures.appGesturesOff	ปิดท่าทางทั้งหมดสำหรับแอปนี้แล้ว รวมถึงท่าทางที่ใช้กับทุกแอป
+MouseGestures.noOwnGestures	ยังไม่ได้ตั้งค่าท่าทางเฉพาะแอปนี้ ท่าทางส่วนกลางยังใช้งานได้
+MouseGestures.everywhereOff	ปิดท่าทางส่วนกลางแล้ว แต่ยังใช้ท่าทางเฉพาะของแต่ละแอปได้ เปิดสวิตช์ “ทุกที่” เพื่อใช้ท่าทางส่วนกลางอีกครั้ง
+MouseGestures.useEverywhere	ใช้ท่าทางสำหรับทุกแอป
+MouseGestures.back	ย้อนกลับ
+MouseGestures.forward	ไปข้างหน้า
+MouseGestures.closeWebTab	ปิดแท็บเบราว์เซอร์
+MouseGestures.upOneFolder	ไปยังโฟลเดอร์ระดับบน
+MouseGestures.pickOne	เลือกท่าทาง
+MouseGestures.orDraw	เลือกท่าทางด้านบนหรือใช้เมาส์วาดที่นี่
+MouseGestures.thisApp	แอปนี้
+MouseGestures.findCommand	ค้นหาคำสั่ง
+MouseGestures.keepGoing	ลากต่อ…
+MouseGestures.tooShort	สั้นเกินไป ลองอีกครั้ง
+MouseGestures.tooMany	เกินสองเส้น
+MouseGestures.notRecognized	ไม่รู้จักท่าทาง ลากได้ไม่เกินสองเส้น โดยลากขึ้น ลง ซ้าย หรือขวา
+MouseGestures.usedEverywhere	การดำเนินการส่วนกลาง
+MouseGestures.used	ใช้งานอยู่
+MouseGestures.replaceAction	แทนที่การดำเนินการ
+MouseGestures.runCommand	เรียกใช้คำสั่งของ WindowTabs
+MouseGestures.sendKeys	ส่งปุ่มลัด
+MouseGestures.runProgram	เรียกใช้โปรแกรมหรือสคริปต์
+MouseGestures.chooseCommand	เลือกคำสั่ง…
+MouseGestures.programTarget	โปรแกรม สคริปต์ หรือลิงก์
+MouseGestures.programArgs	อาร์กิวเมนต์ (ไม่บังคับ)
+MouseGestures.runHidden	ซ่อนหน้าต่างเมื่อเริ่มทำงาน
+MouseGestures.runHiddenHelp	เปิดเพื่อซ่อนหน้าต่างคอนโซลของสคริปต์ที่ทำงานเบื้องหลัง ปิดตัวเลือกนี้ไว้หากต้องการดูหรือใช้งานหน้าต่างแอป
+MouseGestures.chooseApp	เลือกแอป
+MouseGestures.browseFile	เรียกดูไฟล์…
+MouseGestures.noInstalledApps	ไม่พบแอป คลิก “เรียกดูไฟล์…” เพื่อเลือกไฟล์
+MouseGestures.chooseProgram	เลือกโปรแกรม
+MouseGestures.executableFiles	โปรแกรม (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|ไฟล์ทั้งหมด (*.*)|*.*
+MouseGestures.name	ชื่อ (ไม่บังคับ)
+MouseGestures.add	เพิ่ม
+MouseGestures.needGesture	เลือกท่าทางด้านบน
+MouseGestures.needCommand	เลือกคำสั่งที่จะเรียกใช้
+MouseGestures.needKeys	คลิกที่กล่องปุ่มลัดแล้วกดปุ่มที่ต้องการส่ง
+MouseGestures.needTarget	ป้อนเส้นทางของโปรแกรม สคริปต์ หรือคำสั่งที่จะเรียกใช้
+MouseGestures.edgeTop	ขอบบน
+MouseGestures.edgeBottom	ขอบล่าง
+MouseGestures.edgeLeft	ขอบซ้าย
+MouseGestures.edgeRight	ขอบขวา
+MouseGestures.scrollUp	เลื่อนขึ้น
+MouseGestures.scrollDown	เลื่อนลง
+MouseGestures.cornerTopLeft	มุมซ้ายบน
+MouseGestures.cornerTopRight	มุมขวาบน
+MouseGestures.cornerBottomLeft	มุมซ้ายล่าง
+MouseGestures.cornerBottomRight	มุมขวาล่าง
+MouseGestures.chooseAction	เลือกการดำเนินการ
+MouseGestures.noAction	ไม่มี
+MouseGestures.deleteBinding	ลบการกำหนด
+MouseGestures.removeAction	นำการดำเนินการออก
+MouseGestures.customCommandsHeading	โปรแกรมและคำสั่งที่กำหนดเอง
+MouseGestures.customCommandsNote	เปิดแอป เรียกใช้สคริปต์หรือเครื่องมือระบบด้วยแป้นพิมพ์ลัด แผงคำสั่ง หรือท่าทาง
+MouseGestures.addCustomCommand	เพิ่มโปรแกรมหรือคำสั่ง
+MouseGestures.editCustomCommand	แก้ไขโปรแกรมหรือคำสั่ง
+MouseGestures.customCommandsEmpty	ยังไม่มีโปรแกรมหรือคำสั่งที่กำหนดเอง
+AppRules.differentPermissions	สิทธิ์ต่างกัน
+AppRules.permissionGuide	คุณยังจัดกลุ่มแอปที่ระบุว่า “สิทธิ์ต่างกัน” ได้ หากต้องการรวมไอคอนบนแถบงาน ให้เรียกใช้ WindowTabs และทุกแอปในกลุ่มด้วยสิทธิ์ระดับเดียวกัน ใช้สิทธิ์มาตรฐานหากทำได้
+AppRules.permissionHint	สิทธิ์ต่างกัน จัดกลุ่มแท็บได้แต่การสลับหน้าต่างอาจมีข้อจำกัด หากต้องการรวมไอคอนบนแถบงาน ให้เรียกใช้ WindowTabs และทุกแอปในกลุ่มด้วยสิทธิ์ระดับเดียวกัน
+AppRules.addApplication	เพิ่มแอป
+AppRules.deleteRule	ลบ
+AppRules.applicationRuleExists	แอปนี้มีกฎการจัดกลุ่มอยู่แล้ว
+AppRules.groupingRules	กลุ่มที่รวมหลายแอป
+AppRules.applications	แอป
+AppRules.addGroup	เพิ่มกลุ่ม
+AppRules.noGroups	เลือก “เพิ่มกลุ่ม” เพื่อรวมหน้าต่างของหลายแอปไว้ด้วยกัน
+AppRules.selectRule	เลือกกลุ่มหรือกฎที่ต้องการแก้ไข ระบบจะบันทึกการเปลี่ยนแปลงโดยอัตโนมัติ
+AppRules.newRule	กฎใหม่
+AppRules.groupRulesHelp	รวมหน้าต่างของหลายแอปไว้ในกลุ่มเดียวกัน คลิกแอปในกลุ่มเพื่อกรองตามชื่อหน้าต่าง ชื่อแท็บ คลาสหน้าต่าง หรือบรรทัดคำสั่ง หรือนำแอปออกจากกลุ่ม หากกฎที่เปิดใช้อยู่ครอบคลุมทุกหน้าต่างของแอป จะเปลี่ยนการตั้งค่าของแอปนั้นในรายการด้านบนไม่ได้
+AppRules.handMadeHelp	เลือก “กลุ่มใหม่” หรือลากแท็บมารวมกันเพื่อสร้างกลุ่ม เมื่อเริ่มใหม่ WindowTabs จะคืนค่ากลุ่มของหน้าต่างที่ยังเปิดอยู่ก่อนใช้กฎและการจัดกลุ่มอัตโนมัติ “ยกเลิกการจัดกลุ่ม” จะลบข้อมูลกลุ่มและแยกหน้าต่างที่เปิดอยู่ออกจากกัน
+AppRules.application	แอป
+AppRules.chooseApplication	เพิ่มแอป
+AppRules.ungroup	ยกเลิกการจัดกลุ่ม
+AppRules.removeFromGroup	นำออกจากกลุ่ม
+AppRules.multiPickHint	กด Ctrl ค้างไว้แล้วคลิกเพื่อเลือกหลายแอป
+AppRules.browseApplication	เรียกดู…
+AppRules.findApplication	ค้นหาแอป
+AppRules.applicationFiles	แอปพลิเคชัน (*.exe)|*.exe
+AppRules.allWindows	ทุกหน้าต่าง
+AppRules.targetGroup	กลุ่มปลายทาง
+AppRules.chooseGroup	กลุ่มที่มีอยู่
+AppRules.enabled	เปิดใช้งาน
+AppRules.addRule	เพิ่มกฎ
+AppRules.invalidRule	กฎการจัดกลุ่มไม่ถูกต้อง
+AppRules.requiredFields	เลือกแอปและกลุ่มปลายทาง
+AppRules.requiredTitle	ป้อนข้อความที่ต้องการจับคู่
+AppRules.windowTitle	ชื่อหน้าต่าง
+AppRules.windowClass	คลาสหน้าต่าง
+AppRules.commandLine	บรรทัดคำสั่ง
+AppRules.tabTitle	ชื่อแท็บ
+AppRules.tabTitleHint	ชื่อที่แสดงบนแท็บ รวมถึงชื่อที่คุณตั้งเอง
+AppRules.windowTitleHint	ข้อความในแถบชื่อเรื่องอาจเปลี่ยนไปตามเนื้อหาในหน้าต่าง
+AppRules.windowClassHint	ชื่อคลาสหน้าต่างมักจะคงเดิมเมื่อเปิดแอปใหม่ จึงเหมาะกับหน้าต่างที่เปลี่ยนชื่อบ่อย
+AppRules.commandLineHint	จับคู่เฉพาะอาร์กิวเมนต์ที่ใช้เริ่มโปรแกรม โดยไม่รวมเส้นทางของโปรแกรม จึงใช้แยกแอปที่เปิดด้วยโปรแกรมเดียวกัน เช่น pythonw หรือ java ได้
+AppRules.menuHeading	หน้าต่างที่จะเข้ากลุ่ม
+AppRules.noArguments	ไม่พบอาร์กิวเมนต์เริ่มต้นของหน้าต่างที่เปิดอยู่ในแอปนี้
+AppRules.openWindowsNow	คลิกค่าที่ต้องการเพิ่ม ตรงกับบรรทัดใดบรรทัดหนึ่งก็เพียงพอ
+AppRules.noOpenWindows	แอปนี้ไม่มีหน้าต่างเปิดในขณะนี้
+AppRules.chipTip	เลือกทุกหน้าต่างหรือกรองตามชื่อหน้าต่าง ชื่อแท็บ คลาสหน้าต่าง หรือบรรทัดคำสั่ง หรือนำแอปออกจากกลุ่มได้
+AppRules.description	เลือกแอปที่ต้องการให้แสดงแท็บ การจัดกลุ่มอัตโนมัติจะรวมหน้าต่างของแอปเดียวกันไว้ในกลุ่มเดียว ขยายรายการแอปเพื่อดูหน้าต่างของแอปนั้น
+AppRules.tabs	แท็บ
+AppRules.autoGroup	จัดกลุ่มอัตโนมัติ
+AppRules.windowsApps	แอป Windows
+AppRules.temporaryGroup	แอปนี้ไม่ได้เปิดใช้แท็บ เมื่อเริ่ม WindowTabs ใหม่ หน้าต่างนี้จะไม่กลับเข้ากลุ่ม
+AppRules.unidentifiedWindow	WindowTabs ระบุหน้าต่างนี้ไม่ได้ จึงไม่สามารถนำหน้าต่างกลับเข้ากลุ่มเมื่อเริ่มโปรแกรมใหม่
+AppRules.notKept	หน้าต่างอื่นเคยใช้ชื่อเดียวกัน เมื่อเริ่ม WindowTabs ใหม่ หน้าต่างนี้จะไม่กลับเข้ากลุ่ม
+AppRules.handMadeGroups	หน้าต่างที่จัดกลุ่มด้วยตนเอง
+AppRules.scanning	กำลังสแกน…
+Workspaces.workspace	พื้นที่ทำงาน
+Workspaces.group	กลุ่ม
+Workspaces.expectedNumber	ค่าต้องเป็นจำนวนเต็มที่ถูกต้อง
+Workspaces.expectedText	ค่าต้องเป็นข้อความ
+Workspaces.invalidDimensions	ขนาดหน้าต่างที่บันทึกไว้ไม่ถูกต้อง
+Workspaces.attachmentFailed	ยืนยันไม่ได้ว่าหน้าต่างอยู่ในกลุ่มใดหลังจากคืนค่า
+Workspaces.independentWindows	หน้าต่างที่ไม่ได้จัดกลุ่ม
+Workspaces.launchMissing	เปิดแอปอัตโนมัติเมื่อไม่พบหน้าต่าง
+Workspaces.launchMissingDescription	เมื่อคืนค่าพื้นที่ทำงานหรือกลุ่ม หากไม่พบหน้าต่าง WindowTabs จะเปิดแอปที่เกี่ยวข้องแล้วลองอีกครั้ง
+Workspaces.includeIndependent	รวมหน้าต่างที่ไม่ได้จัดกลุ่ม
+Workspaces.independentDescription	บันทึกตำแหน่งของหน้าต่างที่ไม่ได้อยู่ในกลุ่มแท็บ
+Workspaces.groupsNow	กลุ่มในขณะนี้
+Workspaces.groupsNowDescription	จัดเรียงแท็บและบานหน้าต่างบนเดสก์ท็อปนี้ใหม่
+Workspaces.savedWorkspaces	พื้นที่ทำงานที่บันทึกไว้
+Workspaces.savedDescription	บันทึกกลุ่มและตำแหน่งหน้าต่าง
+Workspaces.help	วิธีใช้\n1  จัดกลุ่มและจัดตำแหน่งหน้าต่าง แล้วคลิก “บันทึกพื้นที่ทำงาน”\n2  เลือกพื้นที่ทำงานหรือกลุ่มในพื้นที่ทำงานนั้น แล้วคลิก “คืนค่ารายการที่เลือก”\n3  หากต้องการเปลี่ยนชื่อหรือวิธีจับคู่ชื่อหน้าต่าง ให้ดับเบิลคลิกรายการ หรือเลื่อนตัวชี้ไปที่รายการแล้วคลิกปุ่มแก้ไข\nWindowTabs จะค้นหาในหน้าต่างที่เปิดอยู่ก่อน แม้ชื่อจะเปลี่ยนไป ก็ยังจับคู่หน้าต่างตามแอปได้\nหากไม่พบหน้าต่าง ตามค่าเริ่มต้น WindowTabs จะลองเปิดแอปที่เกี่ยวข้อง หากปิดตัวเลือกนี้ คุณยังเปิดแอปที่พร้อมใช้งานได้จากหน้าผลการคืนค่า
+Workspaces.saveCurrent	บันทึกพื้นที่ทำงาน
+Workspaces.restoreSelected	คืนค่ารายการที่เลือก
+Workspaces.matchMethod	วิธีจับคู่
+Workspaces.exactMatch	ตรงกันทุกตัวอักษร
+Workspaces.startsWith	ขึ้นต้นด้วย
+Workspaces.endsWith	ลงท้ายด้วย
+Workspaces.contains	มีข้อความ
+Workspaces.regularExpression	นิพจน์ปกติ
+Workspaces.restoreTitle	คืนค่าพื้นที่ทำงาน
+Workspaces.restoredState	คืนค่าแล้ว
+Workspaces.notFoundState	ไม่พบ
+Workspaces.failedState	ไม่สำเร็จ
+Workspaces.notFoundHint	หน้าต่างเหล่านี้อาจปิดอยู่ หรือแอปที่เกี่ยวข้องอาจยังไม่ได้ทำงาน
+Workspaces.noneSaved	ยังไม่มีพื้นที่ทำงานที่บันทึกไว้
+Workspaces.invalidSetting	การตั้งค่าพื้นที่ทำงานไม่ถูกต้อง
+Workspaces.dataWarnings	ข้อมูลพื้นที่ทำงาน
+Workspaces.titleInvalid	ไม่มีข้อความที่จะใช้จับคู่หรือข้อความยาวเกิน 4,096 อักขระ
+Workspaces.unknownMatchMethod	ไม่รู้จักวิธีจับคู่ชื่อหน้าต่าง
+Workspaces.expectedObject	ค่าต้องเป็นออบเจ็กต์
+Workspaces.expectedList	: ค่าต้องเป็นรายการ
+Workspaces.missingPlacement	ไม่มีข้อมูลตำแหน่งหน้าต่าง
+Workspaces.invalidTabLayout	เค้าโครงแท็บที่บันทึกไว้ไม่ถูกต้อง กลุ่มจะใช้ค่าเริ่มต้นปัจจุบัน
+Workspaces.invalidSplit	มุมมองแบบแบ่งหน้าจอที่บันทึกไว้ไม่ถูกต้อง ระบบจะคืนค่ากลุ่มโดยไม่แบ่งหน้าจอ
+Workspaces.noValidWindows	ไม่มีหน้าต่างที่ถูกต้องในกลุ่มนี้
+Workspaces.unsupportedVersion	ไม่รองรับพื้นที่ทำงานรุ่นนี้ พื้นที่ทำงานที่บันทึกไว้จะคงเดิม
+Diagnostics.rawReport	ดู JSON ดิบ
+Diagnostics.taskbarSummary	การจัดกลุ่มบนแถบงาน
+Diagnostics.noGroups	ไม่มีกลุ่มที่มีหลายหน้าต่าง
+Diagnostics.combined	รวมแล้ว
+Diagnostics.singleWindow	หน้าต่างเดียว
+Diagnostics.displays	จอแสดงผลและมาตราส่วน
+Diagnostics.primary	หลัก
+Diagnostics.unknown	ไม่ทราบ
+Diagnostics.environmentTitle	สภาพแวดล้อมรันไทม์
+Diagnostics.recentCrashes	เหตุขัดข้องล่าสุด
+Diagnostics.description	รายงานไม่รวมชื่อหน้าต่างหรือเส้นทางไฟล์ โปรดตรวจสอบก่อนแชร์ โดยเฉพาะเมื่อรวมรายละเอียดหน้าต่างไว้ด้วย
+Diagnostics.copyReport	คัดลอกรายงานในรูปแบบ JSON
+Diagnostics.includeWindowsHelp	รวมรายละเอียดหน้าต่าง เช่น ชื่อโปรแกรม คลาสหน้าต่าง และการตั้งค่าแท็บ โดยไม่รวมชื่อหน้าต่าง
+Diagnostics.refreshReport	รีเฟรชรายงาน
+Diagnostics.reportCopied	คัดลอกรายงานแล้ว
+Diagnostics.reportRefreshed	รีเฟรชรายงานแล้ว
+Diagnostics.reportTitle	รายงานการแก้ไขปัญหา
+Diagnostics.projectPage	หน้าโครงการ
+Diagnostics.reportIssue	รายงานปัญหา
+Diagnostics.releases	ดูรุ่นที่เผยแพร่
+Diagnostics.releasesHint	ดูรุ่นที่เผยแพร่ ↗
+Diagnostics.openCrashLog	บันทึกข้อขัดข้อง
+Diagnostics.resourcesTitle	ทรัพยากร
+Diagnostics.resourcesHelp	ดูว่า WindowTabs ใช้ CPU และหน่วยความจำเท่าใด
+Diagnostics.chartsHelp	เปิดการบันทึกเพื่อดูว่าการใช้ทรัพยากรเปลี่ยนแปลงไปอย่างไร
+Diagnostics.charts	แผนภูมิ
+Diagnostics.chartsCpuMemory	CPU และหน่วยความจำ
+Diagnostics.chartsSystemObjects	ออบเจ็กต์ระบบ
+Diagnostics.chartsWindowEvents	เหตุการณ์ของหน้าต่าง
+Diagnostics.chartsGroupsTabs	กลุ่มและแท็บ
+Diagnostics.pointForMeaning	เลื่อนตัวชี้ไปที่รายการเพื่อดูคำอธิบาย
+Diagnostics.privateMemoryMeaning	หน่วยความจำที่จัดสรรให้ WindowTabs โดยเฉพาะ รวมถึงส่วนที่ย้ายไปไว้บนดิสก์
+Diagnostics.dotNetObjectsMeaning	หน่วยความจำที่ออบเจ็กต์ .NET ใช้ ไม่รวมภาพตัวอย่างแท็บ
+Diagnostics.heapFreeMeaning	พื้นที่ในฮีป .NET ที่สำรองไว้สำหรับออบเจ็กต์ใหม่
+Diagnostics.tabPicturesMeaning	ภาพล่าสุดของแต่ละหน้าต่างที่ถูกบัง ใช้แสดงตัวอย่างแท็บ
+Diagnostics.compiledCodeMeaning	โค้ดที่ .NET คอมไพล์สำหรับตัวประมวลผลนี้ขณะ WindowTabs ทำงาน
+Diagnostics.libraryDataMeaning	ข้อมูลที่เขียนได้ของไลบรารี Windows และ .NET ที่ WindowTabs โหลดไว้
+Diagnostics.threadStacksMeaning	หน่วยความจำที่แต่ละเธรดใช้เรียกฟังก์ชันและเก็บตัวแปรภายใน
+Diagnostics.otherMemoryMeaning	หน่วยความจำส่วนตัวที่ไม่ได้รวมไว้ข้างต้น รวมถึงส่วนที่ไลบรารีเนทีฟใช้
+Diagnostics.cpuMeaning	เปอร์เซ็นต์เฉลี่ยของกำลังประมวลผลทั้งหมดที่ WindowTabs ใช้ในช่วงเก็บตัวอย่าง
+Diagnostics.physicalMemoryMeaning	RAM ที่ WindowTabs ใช้อยู่ โดยไม่นับหน่วยความจำที่ใช้ร่วมกันหากแยกได้
+Diagnostics.threadsMeaning	แต่ละกลุ่มมีเธรดของตัวเอง และ WindowTabs ใช้เธรดเพิ่มเติมสำหรับงานอื่น
+Diagnostics.handlesMeaning	แฮนเดิลที่เปิดอยู่สำหรับออบเจ็กต์ระบบ เช่น ไฟล์ โปรเซส และเหตุการณ์
+Diagnostics.gdiObjectsMeaning	ทรัพยากรที่ใช้วาดภาพ เช่น บิตแมป แบบอักษร และแปรง
+Diagnostics.userObjectsMeaning	ออบเจ็กต์ในส่วนติดต่อผู้ใช้ เช่น หน้าต่าง เมนู และไอคอน
+Diagnostics.eventHooksMeaning	จำนวนฮุกทั้งหมดที่รับเหตุการณ์ของหน้าต่าง รวมถึงฮุกที่ทำงานทั่วทั้งเดสก์ท็อป
+Diagnostics.desktopHooksMeaning	ฮุกที่รับเหตุการณ์ เช่น การสลับหน้าต่าง จากทุกแอปบนเดสก์ท็อป
+Diagnostics.groupsMeaning	กลุ่มหน้าต่างที่มีแถบแท็บ นับรวมกลุ่มที่มีเพียงหน้าต่างเดียว
+Diagnostics.tabsMeaning	จำนวนหน้าต่างรวมของทุกกลุ่ม
+Diagnostics.dotNetObjects	ออบเจ็กต์ .NET
+Diagnostics.heapFree	พื้นที่ว่างในฮีป .NET
+Diagnostics.compiledCode	โค้ดที่คอมไพล์แล้ว
+Diagnostics.libraryData	ข้อมูลไลบรารี
+Diagnostics.threadStacks	สแตกของเธรด
+Diagnostics.otherMemory	อื่น ๆ
+Diagnostics.collecting	กำลังวัดค่า…
+Diagnostics.cpu	CPU
+Diagnostics.privateMemory	หน่วยความจำส่วนตัว
+Diagnostics.physicalMemory	หน่วยความจำกายภาพ
+Diagnostics.managedHeap	ฮีป .NET
+Diagnostics.tabPictures	ภาพตัวอย่างแท็บ
+Diagnostics.threads	เธรด
+Diagnostics.handles	แฮนเดิล
+Diagnostics.gdiObjects	ออบเจ็กต์ GDI
+Diagnostics.userObjects	ออบเจ็กต์ USER
+Diagnostics.eventHooks	ฮุกเหตุการณ์
+Diagnostics.desktopHooks	ฮุกทั่วทั้งเดสก์ท็อป
+Diagnostics.groups	กลุ่ม
+Diagnostics.tabs	แท็บ

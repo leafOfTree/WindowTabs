@@ -1,0 +1,1368 @@
+GroupTemplates.unreadable	WindowTabs इस फ़ॉर्मैट के समूह टेम्पलेट नहीं पढ़ सकता। आपके सहेजे गए टेम्पलेट नहीं बदले जाएँगे।
+GroupTemplates.locationUnavailable	फ़ाइल एक्सप्लोरर में यह स्थान पढ़ा नहीं जा सका। फ़ोल्डर खोलें और समूह को फिर से सहेजें।
+GroupTemplates.saveAsTemplate	टेम्पलेट के रूप में सहेजें
+GroupTemplates.launchNewGroup	नया समूह खोलें
+GroupTemplates.captureFailed	समूह सहेजा नहीं जा सका। जाँचें कि हर टैब का ऐप या फ़ोल्डर उपलब्ध है।
+GroupTemplates.saving	समूह सहेजा जा रहा है। पूरा होने पर फिर कोशिश करें।
+GroupTemplates.saveFromGroup	समूह को टेम्पलेट के रूप में सहेजें…
+GroupTemplates.description	समूह को बाद में फिर से खोलने के लिए उसे टेम्पलेट के रूप में सहेजें।
+GroupTemplates.choose	सहेजने के लिए समूह चुनें
+GroupTemplates.items	शुरू होने वाले आइटम
+GroupTemplates.addItem	आइटम जोड़ें
+GroupTemplates.removeItem	हटाएँ
+GroupTemplates.title	समूह टेम्पलेट
+GroupTemplates.save	मौजूदा समूह को टेम्पलेट के रूप में सहेजें
+GroupTemplates.openGroup	टेम्पलेट से नया समूह खोलें
+GroupTemplates.manage	समूह के टेम्पलेट प्रबंधित करें
+GroupTemplates.edit	संपादित करें
+GroupTemplates.delete	टेम्पलेट हटाएँ
+GroupTemplates.target	ऐप, फ़ोल्डर या फ़ाइल
+GroupTemplates.arguments	आर्ग्युमेंट
+GroupTemplates.addFolder	फ़ोल्डर जोड़ें…
+GroupTemplates.chooseDirectory	फ़ोल्डर चुनें…
+GroupTemplates.directory	कार्य फ़ोल्डर
+GroupTemplates.help	समूह के ऐप और फ़ोल्डर टैब के क्रम में सहेजे जाते हैं। बिना सहेजी गई सामग्री और ऐप के सत्र शामिल नहीं होते।
+GroupTemplates.invalid	ऐसा नाम दें जो पहले से इस्तेमाल में न हो और कम से कम एक आइटम रखें। जाँचें कि सभी पथ मौजूद हैं। “कार्य फ़ोल्डर” खाली छोड़ सकते हैं।
+GroupTemplates.groupClosed	जिस समूह में विंडो जोड़नी थी, वह बंद हो गया।
+GroupTemplates.alreadyOpen	एक विंडो पहले से खुली थी। कोई नई विंडो नहीं मिली।
+GroupTemplates.leftGroup	विंडो बंद हो गई है या अब नए समूह में नहीं है।
+GroupTemplates.groupUnconfirmed	पुष्टि नहीं हो सकी कि विंडो अब भी नए समूह में है या नहीं।
+GroupTemplates.attachFailed	विंडो खुल गई, लेकिन समय पर समूह में नहीं जुड़ पाई।
+GroupTemplates.unknownApp	अज्ञात ऐप
+GroupTemplates.hostOnly	इस ऐप को शुरू करने का तरीका पता नहीं चल सका।
+GroupTemplates.missingTarget	फ़ाइल या फ़ोल्डर नहीं मिला।
+GroupTemplates.editNotSaved	बदलाव सहेजे नहीं गए। अनुपलब्ध आइटम जाँचें या उन्हें सूची से हटाएँ।
+GroupTemplates.noneSaved	शुरू करने के लिए कोई आइटम उपलब्ध नहीं था। कुछ भी सहेजा नहीं गया।
+GroupTemplates.packageDirectory	इस ऐप का कोई निष्पादन उपनाम नहीं है। इसे शुरू करने के लिए “कार्य फ़ोल्डर” फ़ील्ड खाली छोड़ें।
+Common.ok	ठीक है
+Common.cancel	रद्द करें
+Common.save	सहेजें
+Common.edit	संपादित करें
+Common.refresh	रीफ़्रेश करें
+Common.name	नाम
+Common.title	शीर्षक
+Common.left	बाएँ
+Common.top	ऊपर
+Common.bottom	नीचे
+Common.center	बीच में
+Common.right	दाएँ
+Common.never	कभी नहीं
+Common.whenMaximized	विंडो अधिकतम होने पर
+Common.always	हमेशा
+Common.operationFailed	ऑपरेशन विफल
+Messages.alreadyRunning	WindowTabs पहले से चल रहा है।
+Messages.couldNotContinue	WindowTabs काम जारी नहीं रख सका
+Messages.settingsSaveFailed	सेटिंग सहेजी नहीं जा सकीं
+Messages.settingsError	सेटिंग में त्रुटि
+Updates.prereleases	प्री-रिलीज़ शामिल करें
+Updates.prereleaseHint	प्री-रिलीज़ में नई सुविधाएँ पहले आज़माएँ। ये संस्करण कम स्थिर हो सकते हैं।
+Updates.skip	यह संस्करण छोड़ें
+Updates.reminders	इस संस्करण की याद दिलाएँ
+Updates.skipped	इस संस्करण के रिमाइंडर बंद हैं
+Updates.saveOnly	केवल डाउनलोड करें
+Updates.save	फ़ाइल डाउनलोड करें
+Updates.downloaded	डाउनलोड पूरा हुआ
+Updates.saved	फिर डाउनलोड करें
+Updates.title	WindowTabs अपडेट
+Updates.available	अपडेट उपलब्ध है
+Updates.check	अभी जाँचें
+Updates.checking	जाँच जारी है…
+Updates.latest	नवीनतम संस्करण स्थापित है
+Updates.failed	अपडेट की जाँच नहीं हो सकी
+Updates.download	डाउनलोड पेज खोलें
+Updates.install	डाउनलोड और अपडेट करें
+Updates.installed	WindowTabs को {0} पर अपडेट किया गया
+Updates.restartHint	अपडेट पूरा करने के लिए WindowTabs फिर शुरू होगा
+Updates.connecting	कनेक्ट हो रहा है…
+Updates.downloading	डाउनलोड जारी है
+Updates.verifying	सत्यापन जारी है…
+Updates.installFailed	अपडेट विफल रहा। यह संस्करण GitHub से डाउनलोड कर सकते हैं।
+Updates.openRelease	संस्करण पेज खोलें
+Updates.automatic	अपडेट स्वतः जाँचें
+Updates.description	GitHub पर रोज़ WindowTabs अपडेट जाँचें
+Tray.exit	WindowTabs से बाहर निकलें
+Tray.errorTitle	WindowTabs में समस्या आई
+Tray.errorText	WindowTabs अभी भी चल रहा है। क्रैश लॉग में विवरण देखने के लिए क्लिक करें।
+MagicCards.fileExplorer	फ़ाइल एक्सप्लोरर
+MagicCards.window	विंडो
+SwitchScope.group	समूह में
+TabMenu.globalBorder	डिफ़ॉल्ट समूह बॉर्डर
+TabMenu.useGlobalBorder	वैश्विक सेटिंग इस्तेमाल करें
+TabMenu.borderPreview	सक्रिय विंडो
+TabMenu.borderThickness	मोटाई
+TabMenu.borderCornerRadius	कोने की त्रिज्या
+TabMenu.borderBehavior	व्यवहार
+TabMenu.borderTabs	टैब बार शामिल करें
+TabMenu.borderActiveOnly	निष्क्रिय बॉर्डर को फीका करने के बजाय छिपाएँ
+TabMenu.borderOpacityUnit	अपारदर्शिता (%)
+TabMenu.borderInvalid	#RRGGBB दर्ज करें
+TabMenu.borderHex	कस्टम HEX रंग
+TabMenu.borderMatch	विंडो के कोनों से मिलाएँ
+TabMenu.borderCornerHint	बॉर्डर के कोने अपने आप विंडो के कोनों से मेल खाते हैं। विंडो को अधिकतम करने पर कोने हमेशा समकोण होते हैं।
+TabMenu.borderAutoRadius	स्वचालित कोने
+TabMenu.borderOpacity	समूह बॉर्डर की अपारदर्शिता
+TabMenu.showGroupBorder	इस समूह का बॉर्डर दिखाएँ
+TabMenu.groupBorder	समूह बॉर्डर
+TabMenu.borderWidth	समूह बॉर्डर की मोटाई
+TabMenu.borderColor	समूह बॉर्डर का रंग
+TabMenu.borderAuto	समूह का रंग इस्तेमाल करें
+TabMenu.borderOff	बंद
+TabMenu.borderEdit	समूह बॉर्डर…
+TabMenu.borderPalette	रंग
+TabMenu.borderRadius	समूह बॉर्डर के कोनों की त्रिज्या
+TabMenu.borderReset	रीसेट करें
+TabMenu.borderSquare	समकोण
+TabMenu.borderSample	पूर्वावलोकन
+TabMenu.borderPinned	यह बॉर्डर देखने के लिए अनपिन करें
+TabMenu.borderSingle	यह बॉर्डर देखने के लिए दूसरी विंडो जोड़ें
+TabMenu.taskbarIcon	टास्कबार का आइकन
+TabMenu.iconDocument	दस्तावेज़
+TabMenu.iconDrive	डिस्क ड्राइव
+TabMenu.iconPrinter	प्रिंटर
+TabMenu.iconRecycle	रीसायकल बिन
+TabMenu.setTabIcon	टैब आइकन सेट करें
+TabMenu.setTaskbarIcon	टास्कबार आइकन सेट करें
+TabMenu.chooseEmoji	इमोजी या टेक्स्ट चुनें…
+TabMenu.searchEmoji	इमोजी खोजें
+TabMenu.emojiLoading	इमोजी लोड हो रहे हैं…
+TabMenu.emojiUnavailable	इमोजी लोड नहीं हो सके। “सामान्य” टैब आज़माएँ।
+TabMenu.emojiEmpty	कोई मेल खाता इमोजी नहीं मिला
+TabMenu.emojiCategories.0	सामान्य
+TabMenu.emojiCategories.1	चेहरे और भावनाएँ
+TabMenu.emojiCategories.2	लोग और हाव-भाव
+TabMenu.emojiCategories.3	जानवर और प्रकृति
+TabMenu.emojiCategories.4	खाना और पेय
+TabMenu.emojiCategories.5	यात्रा और स्थान
+TabMenu.emojiCategories.6	गतिविधियाँ और वस्तुएँ
+TabMenu.emojiCategories.7	प्रतीक और झंडे
+TabMenu.emojiResults	खोज परिणाम
+TabMenu.emojiTones.0	त्वचा का डिफ़ॉल्ट रंग
+TabMenu.emojiTones.1	हल्का रंग
+TabMenu.emojiTones.2	मध्यम हल्का रंग
+TabMenu.emojiTones.3	मध्यम रंग
+TabMenu.emojiTones.4	मध्यम गहरा रंग
+TabMenu.emojiTones.5	गहरा रंग
+TabMenu.systemEmojiHint	Windows का इमोजी चुनने के लिए Win + . दबाएँ।
+TabMenu.customIconInput	इमोजी पेस्ट करें या टेक्स्ट लिखें
+TabMenu.noIconChoices	कोई आइकन उपलब्ध नहीं है
+TabMenu.iconStar	तारा
+TabMenu.iconHeart	दिल
+TabMenu.iconHome	घर
+TabMenu.iconFolder	फ़ोल्डर
+TabMenu.iconNote	नोट्स
+TabMenu.iconBook	पढ़ना
+TabMenu.iconWork	काम
+TabMenu.iconTools	उपकरण
+TabMenu.iconMusic	संगीत
+TabMenu.iconGame	गेम
+TabMenu.iconGlobe	वेब
+TabMenu.iconCoffee	विराम
+TabMenu.currentIcon	मौजूदा आइकन
+TabMenu.tabIcon	टैब का आइकन
+TabMenu.systemTabIcons	Windows आइकन
+TabMenu.appTabIcons	खुले हुए ऐप
+TabMenu.recentTabIcons	हाल के कस्टम आइकन
+TabMenu.iconApplication	ऐप
+TabMenu.iconInformation	जानकारी
+TabMenu.iconWarning	चेतावनी
+TabMenu.iconError	त्रुटि
+TabMenu.iconQuestion	प्रश्न
+TabMenu.iconShield	ढाल
+TabMenu.closeSelected	चुने हुए टैब बंद करें
+TabMenu.windowBehavior	विंडो व्यवहार
+TabMenu.groupTopmost	समूह को हमेशा सबसे ऊपर रखें
+TabMenu.keepWindowSizes	प्रत्येक विंडो का आकार और स्थिति बनाए रखें
+TabMenu.transparentMode	निष्क्रिय विंडो को स्क्रीन के बाहर रखें
+TabMenu.transparentModeNote	पारदर्शी विंडो के लिए उपयोगी।
+TabMenu.dragToPlace	माउस का दायाँ बटन दबाए रखकर टैब को विंडो के किनारे के साथ-साथ खींचें
+TabMenu.dragToChangePosition	माउस का दायाँ बटन दबाए रखकर टैब को विंडो के किसी दूसरे किनारे तक खींचें
+TabMenu.draggedPlace	कस्टम स्थान
+TabMenu.split	विभाजित दृश्य
+TabMenu.splitPickRight	दाईं ओर विंडो जोड़ें…
+TabMenu.splitPickBelow	नीचे विंडो जोड़ें…
+TabMenu.splitPickLeft	बाईं ओर विंडो जोड़ें…
+TabMenu.splitPickAbove	ऊपर विंडो जोड़ें…
+TabMenu.splitEmpty	टैब या विंडो यहाँ छोड़ें
+TabMenu.splitChoose	विंडो चुनें…
+TabMenu.splitOr	या
+TabMenu.click	क्लिक
+TabMenu.pickAdd	जोड़ें
+TabMenu.pickToggle	चयन बदलें
+TabMenu.pickMultiple	एक से अधिक चुनें
+TabMenu.pickRange	लगातार आइटम चुनें
+TabMenu.closeWindows	विंडो बंद करें…
+TabMenu.addSelectedCount	चुनी हुई विंडो जोड़ें ({0})
+TabMenu.createGroupCount	नया समूह ({0})
+TabMenu.addToWindowGroup	{0} वाले समूह में जोड़ें
+TabMenu.closeSelectedCount	चुनी हुई विंडो बंद करें ({0})
+TabMenu.selectionHidden	मौजूदा नतीजों में न दिखने वाली चुनी हुई विंडो: {0}
+TabMenu.pinnedProtected	पिन किया गया और सुरक्षित
+TabMenu.confirmSelection	पुष्टि करें
+TabMenu.addExisting	मौजूदा विंडो जोड़ें
+TabMenu.splitSearch	इस फलक के लिए शीर्षक या ऐप के नाम से विंडो खोजें
+TabMenu.splitShow	विभाजित दृश्य दिखाएँ
+TabMenu.splitNoWindows	कोई अन्य विंडो नहीं
+TabMenu.splitMerge	विभाजित दृश्य बंद करें
+TabMenu.splitMakeStacked	फलक ऊपर और नीचे रखें
+TabMenu.splitMakeSideBySide	फलक अगल-बगल रखें
+TabMenu.splitSwap	फलकों की जगह बदलें
+TabMenu.splitEqual	फलकों का आकार बराबर करें
+TabMenu.splitRatio	फलक विभाजक
+TabMenu.splitFailed	ये विंडो विभाजित लेआउट में नहीं समा सकीं। विभाजित दृश्य बंद हो गया है।
+TabMenu.top	ऊपर
+TabMenu.bottom	नीचे
+TabMenu.showIconsOnly	केवल आइकन दिखाएँ
+TabMenu.newTab	नया टैब
+TabMenu.renameTab	नाम बदलें
+TabMenu.restoreTabName	नाम रीसेट करें
+TabMenu.pinTab	पिन करें
+TabMenu.unpinTab	अनपिन करें
+TabMenu.sortTabs	ऐप और शीर्षक के अनुसार क्रमबद्ध करें
+TabMenu.combineTaskbarIcons	टास्कबार के आइकन मिलाएँ
+TabMenu.combineBlockedPermissions	आइकन नहीं मिलाए गए। जाँचें कि WindowTabs और समूह के सभी ऐप एक जैसी अनुमतियों के साथ चल रहे हैं या नहीं।
+TabMenu.combineBlockedDesktop	आइकन नहीं मिलाए गए। Windows ने यह नहीं बताया कि ये विंडो किस वर्चुअल डेस्कटॉप पर हैं।
+TabMenu.combineBlockedPlacement	आइकन नहीं मिलाए गए। Windows ने टास्कबार के बटन को इस वर्चुअल डेस्कटॉप पर ले जाने की अनुमति नहीं दी।
+TabMenu.chooseTabIconFile	फ़ाइल से चुनें…
+TabMenu.changeTabIcon	टैब का आइकन बदलें…
+TabMenu.restoreTabIcon	टैब का आइकन पुनर्स्थापित करें
+TabMenu.invalidTabIcon	इस फ़ाइल को आइकन या चित्र के रूप में नहीं पढ़ा जा सका।
+TabMenu.changeTaskbarIcon	टास्कबार का आइकन बदलें…
+TabMenu.restoreTaskbarIcon	टास्कबार का आइकन पुनर्स्थापित करें
+TabMenu.taskbarIconFiles	आइकन फ़ाइलें (*.ico, *.png, *.jpg, *.jpeg, *.bmp, *.gif, *.exe, *.dll)|*.ico;*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.exe;*.dll|सभी फ़ाइलें (*.*)|*.*
+TabMenu.numberShortcut	नंबर से टैब बदलें
+TabMenu.tabShortcuts	टैब के लिए कीबोर्ड शॉर्टकट इस्तेमाल करें
+TabMenu.enableTabs	टैब इस्तेमाल करें
+TabMenu.autoGroupWindows	विंडो अपने आप समूह में रखें
+TabMenu.close	बंद करें
+TabMenu.closeOthers	अन्य टैब बंद करें
+TabMenu.closeToRight	दाईं ओर के टैब बंद करें
+TabMenu.closeBelow	नीचे के टैब बंद करें
+TabMenu.closeAll	सभी टैब बंद करें
+TabMenu.settings	सेटिंग्स…
+DropMenu.copy	कॉपी करें
+DropMenu.move	ले जाएँ
+DropMenu.moveTo	%1 में ले जाएँ
+DropMenu.copyTo	%1 में कॉपी करें
+TitleBarDrop.holdShift	Shift दबाए रखें
+TitleBarDrop.holdCtrl	Ctrl दबाए रखें
+TitleBarDrop.off	बंद
+SettingsWindow.title	WindowTabs सेटिंग्स
+SettingsWindow.search	खोजें
+SettingsWindow.searchSettings	सेटिंग्स खोजें
+SettingsWindow.searchSuggestions	खोज सुझाव
+SettingsWindow.sidebar	साइडबार
+SettingsWindow.searchResults	खोज परिणाम
+SettingsWindow.noMatches	कोई मेल खाती सेटिंग नहीं मिली।
+SettingsWindow.followWindows	Windows की भाषा इस्तेमाल करें
+SettingsWindow.howToUse	इस्तेमाल का तरीका
+SettingsWindow.pageScroll	पेज का स्क्रॉलबार
+Pages.general	सामान्य
+Pages.appearance	दिखावट
+Pages.shortcuts	कीबोर्ड शॉर्टकट
+Pages.appRules	ऐप नियम
+Pages.workspaces	कार्यस्थान
+Pages.diagnostics	सहायता
+Pages.mouseGestures	जेस्चर
+Settings.colorWords	टैब रंग
+Settings.tabTextWords	टैब टेक्स्ट शीर्षक फ़ॉन्ट रंग बंद बटन
+Settings.sizeWords	आकार
+Settings.hotkeyWords	हॉटकी शॉर्टकट
+Settings.theme.caption	थीम
+Settings.theme.description	“सिस्टम” चुनने पर थीम उसी हल्के या गहरे मोड में दिखती है जिसे आपने Windows में ऐप के लिए चुना है।
+Settings.theme.keywords	डार्क मोड गहरा रंग
+Settings.language.caption	भाषा
+Settings.language.description	“Windows की भाषा इस्तेमाल करें” चुनने पर इंटरफ़ेस Windows की डिस्प्ले भाषा में दिखता है। वह भाषा उपलब्ध न हो तो इंटरफ़ेस अंग्रेज़ी में दिखता है।
+Settings.language.keywords	भाषा लोकेल प्रदर्शन भाषा
+Settings.launchAtSignIn.caption	Windows के साथ शुरू करें
+Settings.launchAtSignIn.description	साइन इन करने के बाद सिस्टम ट्रे में चलता है।
+Settings.launchAtSignIn.keywords	स्टार्टअप ऑटोस्टार्ट स्वतः प्रारंभ
+Settings.restoreSession.caption	साइन इन करने के बाद पिछला सत्र बहाल करें
+Settings.restoreSession.description	विंडो के समूह, उनकी स्थिति और विभाजित दृश्य पहले जैसे कर देता है।
+Settings.restoreSession.keywords	सत्र रीबूट
+Settings.enableTabsByDefault.caption	नए ऐप में टैब इस्तेमाल करें
+Settings.enableTabsByDefault.description	यह सेटिंग सिर्फ़ उन ऐप पर लागू होती है जिनका पता इस बदलाव के बाद पहली बार चलता है। मौजूदा ऐप की टैब सेटिंग नहीं बदलती।
+Settings.dimInactiveGroups.caption	निष्क्रिय समूहों के टैब का रंग हल्का करें
+Settings.dimInactiveGroups.description	सक्रिय समूह को पहचानना आसान बनाता है।
+Settings.dimInactiveGroups.keywords	धुंधला फीका मंद fade
+Settings.mouseGestures.caption	जेस्चर इस्तेमाल करें
+Settings.mouseGestures.description	कार्रवाई चलाने के लिए माउस का दायाँ बटन दबाकर जेस्चर बनाएँ या तय की गई कुंजी दबाएँ।
+Settings.mouseGestures.keywords	माउस जेस्चर रेखा खींचें दायाँ क्लिक
+Settings.gestureHint.caption	जेस्चर बनाते समय संकेत दिखाएँ
+Settings.gestureHint.description	पॉइंटर के पास दिखाता है कि इस जेस्चर से कौन-सी कार्रवाई होगी।
+Settings.gestureHint.keywords	टूलटिप संकेत माउस जेस्चर फ़ीडबैक
+Settings.gestureTrail.caption	जेस्चर बनाते समय लकीर दिखाएँ
+Settings.gestureTrail.description	माउस का दायाँ बटन दबाए रखने पर स्क्रीन पर पॉइंटर का रास्ता दिखता है।
+Settings.gestureTrail.keywords	माउस जेस्चर लकीर रेखा पथ
+Settings.screenEdge.caption	स्क्रीन का किनारा
+Settings.screenEdge.description	कार्रवाई चलाने के लिए स्क्रीन के बाहरी किनारे पर माउस व्हील घुमाएँ या बीच का बटन दबाएँ।
+Settings.screenEdge.keywords	माउस जेस्चर किनारा व्हील बीच का बटन वॉल्यूम
+Settings.hotCorners.caption	स्क्रीन के कोने
+Settings.hotCorners.description	कार्रवाई चलाने के लिए पॉइंटर को स्क्रीन के किसी बाहरी कोने पर थोड़ी देर रखें।
+Settings.hotCorners.keywords	माउस जेस्चर हॉट कॉर्नर ट्रिगर
+Settings.freehandSimilarity.caption	मुक्तहस्त जेस्चर के लिए न्यूनतम समानता (%)
+Settings.freehandSimilarity.description	कार्रवाई तभी चलेगी जब सबसे अधिक मेल खाने वाले जेस्चर की समानता कम से कम इतनी हो।
+Settings.freehandSimilarity.keywords	माउस जेस्चर आकृति मिलान सीमा संवेदनशीलता
+Settings.hotCornerDelay.caption	कोने में कार्रवाई शुरू होने की देरी (मि॰से॰)
+Settings.hotCornerDelay.description	कार्रवाई शुरू होने से पहले पॉइंटर को कितनी देर कोने में रखना है।
+Settings.hotCornerDelay.keywords	हॉट कॉर्नर देरी प्रतीक्षा समय मिलीसेकंड
+Settings.pauseInFullScreen.caption	फ़ुल-स्क्रीन ऐप चलते समय रोकें
+Settings.pauseInFullScreen.description	फ़ुल स्क्रीन में शॉर्टकट और जेस्चर ऐप खुद संभालता है। ऐप बंद करने या फ़ुल स्क्रीन से बाहर आने पर WindowTabs सूचनाएँ दिखाता है।
+Settings.pauseInFullScreen.keywords	फ़ुलस्क्रीन परेशान न करें fullscreen
+Settings.keepStrip	पतली पट्टी
+Settings.hideFully	पूरी तरह छिपाएँ
+Settings.followAutoHide	डिफ़ॉल्ट
+Settings.autoHideStyle.caption	छिपाने का तरीका
+Settings.autoHideStyle.description	टैब देखने के लिए पट्टी पर पॉइंटर रखें। पट्टी छिपी हो तो समूह के टाइटल बार पर रखें।
+Settings.autoHideStyle.keywords	टैब अपने आप छिपाएँ पॉइंटर होवर
+Settings.hideSingleTab.caption	एक विंडो के लिए छिपाने का तरीका
+Settings.hideSingleTab.description	डिफ़ॉल्ट रूप से अपने आप छिपाने की सेटिंग लागू होती हैं।
+Settings.hideSingleTab.keywords	एक टैब अपने आप छिपाएँ
+Settings.autoHide.caption	टैब अपने आप छिपाएँ
+Settings.autoHide.description	चुनें कि टैब बार कब छिपाना है।
+Settings.autoHide.keywords	समेटें छिपाएँ संक्षिप्त collapse
+Settings.titleBarDrop.caption	विंडो को समूह में रखने के लिए शीर्षक पट्टियाँ खींचें
+Settings.titleBarDrop.description	किसी विंडो को उसकी शीर्षक पट्टी से तब तक खींचें जब तक उसका टैब दूसरी विंडो के टैब के पास न आ जाए, फिर छोड़ दें।
+Settings.titleBarDrop.keywords	खींचें छोड़ें विंडो मिलाएँ
+Settings.groupBorderStyle.description	डिफ़ॉल्ट बॉर्डर शैली बदलें और चुनें कि टैब बार शामिल करना है या नहीं।
+Settings.groupBorderStyle.keywords	रूपरेखा सीमा HEX गोलाई अपारदर्शिता मोटाई रंग त्रिज्या टैब बार सक्रिय निष्क्रिय व्यवहार
+Settings.borderIncludesTabs.caption	समूह बॉर्डर में टैब बार शामिल करें
+Settings.borderIncludesTabs.description	विंडो के बाहर दिख रहे टैब बार को भी बॉर्डर में शामिल करें।
+Settings.borderIncludesTabs.keywords	घेरा सीमा टैब बार
+Settings.activeGroupBorderOnly.caption	केवल सक्रिय समूह का बॉर्डर दिखाएँ
+Settings.activeGroupBorderOnly.description	निष्क्रिय समूहों के बॉर्डर को फीका करने के बजाय छिपाएँ।
+Settings.activeGroupBorderOnly.keywords	फ़ोकस निष्क्रिय रूपरेखा
+Settings.showGroupBorders.caption	समूह बॉर्डर दिखाएँ
+Settings.showGroupBorders.description	दो या अधिक विंडो वाले समूहों के चारों ओर बॉर्डर दिखाएँ।
+Settings.showGroupBorders.keywords	रूपरेखा सीमा मोटाई गोलाई
+Settings.iconsOnly.description	टैब पर शीर्षक के बिना केवल आइकन दिखते हैं।
+Settings.iconsOnly.keywords	कॉम्पैक्ट शीर्षक
+Settings.showTabsOnSwitch.caption	बदलने के बाद टैब थोड़ी देर दिखाएँ
+Settings.showTabsOnSwitch.description	टैब बार करीब एक सेकंड के लिए दिखता है ताकि आप देख सकें कि कौन-सा टैब सक्रिय है।
+Settings.showTabsOnSwitch.keywords	झलक क्षणिक दिखाएँ peek
+Settings.tabPosition.caption	टैब की स्थिति
+Settings.tabPosition.keywords	स्थानांतरित लंबवत क्षैतिज साइडबार ऊपर नीचे बाएँ दाएँ
+Settings.tabColumnWidthHint	बाईं या दाईं ओर के टैब के लिए। किसी समूह की चौड़ाई बदलने के लिए कॉलम का किनारा खींचें। इसे केवल आइकन दिखने तक संकरा कर सकते हैं।
+Settings.tabColumnWidth.caption	लंबवत टैब की चौड़ाई
+Settings.tabColumnWidth.keywords	लंबवत ऊर्ध्वाधर साइडबार चौड़ाई आकार
+Settings.tabAlignment.caption	टैब संरेखण
+Settings.tabAlignment.description	आप किसी टैब पर माउस का दायाँ बटन दबाए रखकर टैब बार को विंडो के किनारे के साथ-साथ खींच भी सकते हैं।
+Settings.tabAlignment.keywords	खिसकाएँ संरेखण स्थिति स्थान
+Settings.combineTaskbarIcons.caption	टास्कबार के आइकन समूह के अनुसार मिलाएँ
+Settings.combineTaskbarIcons.keywords	मिलाएँ संयोजित करें
+Settings.replaceAltTab.caption	Alt+Tab के लिए WindowTabs इस्तेमाल करें
+Settings.replaceAltTab.description	Windows के डिफ़ॉल्ट विंडो स्विचर की जगह लेता है।
+Settings.replaceAltTab.keywords	टास्क स्विचर विंडो स्विचर
+Settings.switcherStyle.caption	विंडो स्विचर की शैली
+Settings.switcherStyle.description	क्षैतिज आइकन, लंबवत सूची या मैजिक कार्ड।
+Settings.switcherStyle.keywords	लेआउट रूपरेखा
+Settings.switcherShortcuts.caption	विंडो स्विचर के शॉर्टकट इस्तेमाल करें
+Settings.switcherShortcuts.description	खोजने के लिए Q, विंडो चयन कुंजियाँ दिखाने के लिए F, शुरुआती विंडो के समूह के लिए G, या चयनित विंडो के समूह के लिए T दबाएँ। वापस जाने के लिए फिर से G या T दबाएँ।
+Settings.switcherShortcuts.keywords	Alt+Tab
+Settings.groupWindowsInSwitcher.caption	Alt+Tab में विंडो को समूहों में दिखाएँ
+Settings.groupWindowsInSwitcher.description	प्रत्येक समूह एक आइटम के रूप में दिखता है, उसी आइकन के साथ जो उसके टास्कबार बटन पर होता है।
+Settings.groupWindowsInSwitcher.keywords	विंडो स्विचर
+Settings.nextTab.caption	अगले टैब पर जाएँ
+Settings.nextTab.description	इस समूह में अगले टैब की विंडो दिखाएँ।
+Settings.previousTab.caption	पिछले टैब पर जाएँ
+Settings.previousTab.description	इस समूह में पिछले टैब की विंडो दिखाएँ।
+Settings.lastUsedTab.caption	पिछली बार इस्तेमाल किए गए टैब पर जाएँ
+Settings.lastUsedTab.description	पिछले सक्रिय टैब पर लौटता है; दोबारा दबाने पर वर्तमान टैब पर वापस आ जाता है।
+Settings.lastUsedTab.keywords	शॉर्टकट हालिया वापस टॉगल बदलें
+Settings.searchTabs.caption	विंडो बदलें
+Settings.searchTabs.description	शीर्षक या ऐप के नाम से किसी विंडो पर जाएँ।
+Settings.searchTabs.keywords	खोजें तलाशें
+Settings.switchGroups.caption	समूह बदलें
+Settings.switchGroups.description	नाम, शीर्षक या ऐप से किसी विंडो समूह पर स्विच करें।
+Settings.switchGroups.keywords	खोजें समूह टैब
+Settings.listNext.caption	सूची में नीचे जाएँ
+Settings.listNext.description	↓ कुंजी की तरह चयन को नीचे ले जाता है। सिर्फ़ कमांड पैलेट और विंडो खोज में काम करता है।
+Settings.listNext.keywords	अगला नीचे चुनें ले जाएँ पैलेट खोज
+Settings.listPrevious.caption	सूची में ऊपर जाएँ
+Settings.listPrevious.description	↑ कुंजी की तरह चयन को ऊपर ले जाता है। सिर्फ़ कमांड पैलेट और विंडो खोज में काम करता है।
+Settings.listPrevious.keywords	पिछला ऊपर चुनें ले जाएँ पैलेट खोज
+Settings.commandPalette.caption	कमांड पैलेट
+Settings.commandPalette.description	नाम से कमांड या सेटिंग खोजें। चलाने के लिए कमांड चुनें या मान बदलने के लिए सेटिंग चुनें।
+Settings.commandPalette.keywords	क्रियाएँ खोज सभी
+Settings.newTab.caption	नया टैब
+Settings.newTab.description	सक्रिय टैब में चल रहे ऐप की एक और विंडो खोलता है।
+Settings.newTab.keywords	नई विंडो शुरू करें
+Settings.closeTab.caption	टैब बंद करें
+Settings.closeTab.description	सक्रिय टैब की विंडो बंद करता है।
+Settings.closeTab.keywords	विंडो बंद करें
+Settings.workspaceWords	कार्यस्थान लेआउट
+Settings.saveWorkspace.caption	कार्यस्थान सहेजें
+Settings.saveWorkspace.description	मौजूदा विंडो, उनके समूह और उनकी स्थिति को नए कार्यस्थान में सहेजता है।
+Settings.restoreWorkspace.caption	कार्यस्थान बहाल करें
+Settings.restoreWorkspace.description	अंतिम बार सहेजे या बहाल किए गए कार्यस्थान को बहाल करता है।
+Settings.splitWords	विभाजित दृश्य फलक
+Settings.editGroups.caption	समूह संपादित करें…
+Settings.editGroups.description	टैब को एक समूह से दूसरे में ले जाएँ या पूरे समूहों को मिला दें। बदलाव लागू करने के लिए उन्हें सहेजें।
+Settings.editGroups.keywords	समूह संपादक लेआउट पुनर्व्यवस्थित व्यवस्थित
+Settings.splitPickRight.caption	दाईं ओर विंडो जोड़ें…
+Settings.splitPickRight.description	खुली विंडो चुनें और उसे वर्तमान विंडो के दाईं ओर रखें।
+Settings.splitPickBelow.caption	नीचे विंडो जोड़ें…
+Settings.splitPickBelow.description	खुली विंडो चुनें और उसे वर्तमान विंडो के नीचे रखें।
+Settings.splitPickLeft.caption	बाईं ओर विंडो जोड़ें…
+Settings.splitPickLeft.description	खुली विंडो चुनें और उसे वर्तमान विंडो के बाईं ओर रखें।
+Settings.splitPickAbove.caption	ऊपर विंडो जोड़ें…
+Settings.splitPickAbove.description	खुली विंडो चुनें और उसे वर्तमान विंडो के ऊपर रखें।
+Settings.splitFocusLeft.caption	बाएँ वाले फलक पर जाएँ
+Settings.splitFocusLeft.description	वर्तमान फलक के बाईं ओर वाले फलक में फ़ोकस ले जाएँ।
+Settings.splitFocusRight.caption	दाईं ओर के फलक पर जाएँ
+Settings.splitFocusRight.description	वर्तमान फलक के दाईं ओर वाले फलक में फ़ोकस ले जाएँ।
+Settings.splitFocusUp.caption	ऊपर वाले फलक पर जाएँ
+Settings.splitFocusUp.description	वर्तमान फलक के ऊपर वाले फलक में फ़ोकस ले जाएँ।
+Settings.splitFocusDown.caption	नीचे वाले फलक पर जाएँ
+Settings.splitFocusDown.description	वर्तमान फलक के नीचे वाले फलक में फ़ोकस ले जाएँ।
+Settings.switchTabsByNumber.description	मॉडिफ़ायर कुंजी दबाए रखें और 1 से 9 तक कोई एक अंक दबाएँ।
+Settings.switchTabsByNumber.keywords	अंक संख्या
+Settings.numberShortcut.caption	1–9 के लिए मॉडिफ़ायर कुंजी
+Settings.numberShortcut.keywords	संख्या
+Settings.enableNumberLeader.caption	लीडर कुंजी से टैब बदलें
+Settings.enableNumberLeader.description	पहले लीडर कुंजी दबाएँ, फिर जिस टैब पर जाना है उस पर दिखाई गई कुंजियाँ क्रम से दबाएँ। रद्द करने के लिए Esc दबाएँ।
+Settings.leaderKeys.caption	चयन कुंजियाँ
+Settings.leaderKeys.description	टैब के क्रम में कुंजियाँ दर्ज करें। किसी कुंजी को दोहराएँ नहीं। आप A–Z, 0–9 और कॉमा या सेमीकोलन जैसे चिह्न इस्तेमाल कर सकते हैं।
+Settings.leaderKeys.keywords	उपसर्ग लीडर कुंजी अक्षर होम रो
+Settings.leaderKeyPresets.0	123456789
+Settings.leaderKeyPresets.1	QWERTYUIOP
+Settings.leaderKeyPresets.2	ASDFGHJKL;
+Settings.invalidLeaderKeys	कम से कम एक कुंजी दर्ज करें। A–Z, 0–9 या बिना Shift के टाइप होने वाले विराम चिह्न इस्तेमाल करें। कोई कुंजी दोहराएँ नहीं।
+Settings.numberLeader.caption	लीडर कुंजी
+Settings.tabColors	टैब का रंग
+Settings.customTabColor	कस्टम…
+Settings.clearTabColor	रंग हटाएँ
+Settings.rememberTabColor	इस ऐप के लिए टैब का रंग याद रखें
+Settings.rememberGroupColor	इस समूह के लिए टैब का रंग याद रखें
+Settings.tabColorNames.0	धूसर
+Settings.tabColorNames.1	नीला
+Settings.tabColorNames.2	लाल
+Settings.tabColorNames.3	सरसों जैसा पीला
+Settings.tabColorNames.4	हरा
+Settings.tabColorNames.5	गुलाबी
+Settings.tabColorNames.6	बैंगनी
+Settings.tabColorNames.7	गहरा नीला-हरा
+Settings.tabColorNames.8	नारंगी
+Settings.tabColorNames.9	नील-बैंगनी
+Settings.tabColorNames.10	जैतूनी हरा
+Settings.tabColorNames.11	गहरा गुलाबी
+Settings.tabColorNames.12	काई जैसा हरा
+Settings.tabColorNames.13	गहरा नीला
+Settings.tabColorNames.14	नीला-हरा
+Settings.tabColorNames.15	जंग जैसा लाल
+Settings.tabColorNames.16	काला
+Settings.tabColorNames.17	सफ़ेद
+Settings.tabColorSample	Aa
+Settings.tabColorMode.caption	टैब को रंग देने का तरीका
+Settings.tabColorMode.description	विंडो या ऐप के अनुसार रंग स्वतः निर्धारित करें।
+Settings.tabColorMode.keywords	रंगना इंद्रधनुष रंग
+Settings.colorsOff	बंद
+Settings.byWindow	विंडो के अनुसार
+Settings.byApp	ऐप के अनुसार
+Settings.tabColorMenuHint	किसी टैब का रंग उसके मेन्यू से चुनें। चुना हुआ रंग अपने आप तय किए गए रंग की जगह दिखता है और अपने आप रंग तय करने का विकल्प बंद करने पर भी दिखता है।
+Settings.tabColorStyle.caption	रंग दिखाने का तरीका
+Settings.tabColorStyle.keywords	पट्टी भरण स्ट्रिप
+Settings.tabColorPreset.caption	टैब रंग प्रीसेट
+Settings.tabColorPreset.keywords	टैब रंग थीम पैलेट योजना
+Settings.stripe	पट्टी
+Settings.fill	भरण
+Settings.numberShortcutMenuHint	टैब मेन्यू से हर ऐप के लिए नंबर वाले शॉर्टकट चालू या बंद कर सकते हैं।
+Settings.tabShortcutsHint	टैब शॉर्टकट केवल टैब वाली विंडो पर काम करते हैं; इन्हें टैब मेनू से किसी एक ऐप के लिए बंद करें।
+Settings.numberShortcutOff	बंद
+Settings.numberShortcutCtrl	Ctrl
+Settings.numberShortcutAlt	Alt
+Settings.activateOnHover.caption	पॉइंटर रखने पर उस टैब पर जाएँ
+Settings.activateOnHover.description	क्लिक करने के बजाय टैब पर पॉइंटर रखें।
+Settings.activateOnHover.keywords	माउस पॉइंटर होवर
+Settings.tabHoverPreview.caption	टैब पर पॉइंटर रखने पर विंडो का पूर्वावलोकन दिखाएँ
+Settings.tabHoverPreview.description	किसी ऐसे टैब पर पॉइंटर रखें जो सक्रिय नहीं है। उसकी विंडो का पूर्वावलोकन और पूरा शीर्षक दिखाई देगा।
+Settings.tabHoverPreview.keywords	थंबनेल स्क्रीनशॉट चित्र पूर्वावलोकन होवर
+Settings.shiftScroll.caption	Shift और माउस व्हील से टैब बदलें
+Settings.shiftScroll.description	समूहित विंडो के ऊपर कहीं भी काम करता है। टैब बार के ऊपर Shift की आवश्यकता नहीं है।
+Settings.shiftScroll.keywords	व्हील स्क्रॉल
+Settings.ctrlScroll.caption	Ctrl और माउस व्हील से टैब खिसकाएँ
+Settings.ctrlScroll.description	सक्रिय टैब की जगह बदलने के लिए Ctrl दबाए रखकर टैब बार पर माउस व्हील घुमाएँ।
+Settings.ctrlScroll.keywords	व्हील क्रम बदलें
+Settings.middleClickClose.caption	माउस के बीच वाले बटन से टैब बंद करें
+Settings.middleClickClose.description	किसी टैब की विंडो बंद करने के लिए उस टैब पर माउस व्हील दबाएँ।
+Settings.middleClickClose.keywords	व्हील क्लिक मध्य बटन
+Settings.tabTextColor.caption	टेक्स्ट
+Settings.tabOpacity.caption	टैब की अपारदर्शिता (%)
+Settings.tabOpacity.description	100% से कम पर टैब अर्धपारदर्शी होते हैं। पॉइंटर रखने पर वे अपारदर्शी हो जाते हैं।
+Settings.tabOpacity.keywords	पारदर्शिता पारदर्शी अर्धपारदर्शी अल्फ़ा
+Settings.activeTabIndicator.caption	सक्रिय टैब का संकेतक
+Settings.activeTabIndicator.description	चुनें कि सक्रिय टैब को कैसे हाइलाइट करना है।
+Settings.activeTabIndicator.keywords	चुना हुआ टैब हाइलाइट
+Settings.indicatorStyles.0	लंबी पट्टी
+Settings.indicatorStyles.1	छोटी पट्टी
+Settings.indicatorStyles.2	किनारे की पट्टी
+Settings.indicatorStyles.3	रूपरेखा
+Settings.indicatorStyles.4	बंद
+Settings.tabTextBold.caption	टैब का टेक्स्ट बोल्ड करें
+Settings.tabTextBold.description	चुनें कि कौन-से टैब शीर्षक बोल्ड में दिखाए जाएँ।
+Settings.tabAddButton.caption	नए टैब का बटन दिखाएँ
+Settings.tabAddButton.keywords	प्लस जोड़ें मौजूदा विंडो होवर दिखाएँ छिपाएँ
+Settings.addButtonHover	पॉइंटर रखने पर
+Settings.tabCloseButton.caption	बंद करने के बटन दिखाएँ
+Settings.tabCloseButton.description	चुनें कि किन टैब पर विंडो बंद करने वाला × बटन दिखे।
+Settings.tabCloseButton.keywords	बंद बटन x छिपाएँ
+Settings.closeOnActiveAndHover	सक्रिय टैब पर या पॉइंटर रखने पर
+Settings.closeOnActive	केवल सक्रिय टैब
+Settings.boldAllTabs	सभी टैब
+Settings.tabNormalBgColor.caption	निष्क्रिय टैब
+Settings.tabActiveBgColor.caption	सक्रिय टैब
+Settings.tabHighlightBgColor.caption	पॉइंटर के नीचे का टैब
+Settings.tabFlashBgColor.caption	ध्यान खींचने वाला टैब
+Settings.tabFlashBgColor.description	जब कोई विंडो आपका ध्यान खींचती है, जैसे कि टास्कबार पर उसका बटन चमकता है, तो टैब इस रंग में दिखता है।
+Settings.tabFlashBgColor.keywords	टैब फ्लैश ध्यान चेतावनी अलर्ट सूचना रंग
+Settings.tabStyle.caption	टैब की शैली
+Settings.tabStyle.description	ऊपर या नीचे दिखने वाले टैब का आकार चुनें। दाएँ और बाएँ के टैब हमेशा “फ्लोटिंग” शैली में दिखते हैं।
+Settings.tabStyle.keywords	आकार फ़ोल्डर फ़्लोटिंग कैप्सूल
+Settings.tabHeightHint	बाईं या दाईं ओर के टैब की ऊँचाई कम से कम 32 पिक्सेल होती है।
+Settings.tabHeight.caption	टैब की ऊँचाई
+Settings.tabMaxWidth.caption	टैब की अधिकतम चौड़ाई
+Settings.tabOverlap.caption	टैब की दूरी
+Settings.tabOverlap.keywords	अंतर दूरी गैप
+Settings.tabIndent.caption	साइड मार्जिन
+Settings.tabIndent.description	विंडो के किनारों से दूरी।
+Settings.tabIndent.keywords	इंडेंट पैडिंग मार्जिन
+Settings.appRules.description	चुनें कि किन ऐप में टैब इस्तेमाल करने हैं और किन ऐप की विंडो अपने आप समूह में रखनी हैं।
+Settings.appRules.keywords	प्रोसेस प्रोग्राम ऐप
+Settings.workspaces.description	विंडो लेआउट को सहेजें और पुनर्स्थापित करें।
+Settings.workspaces.keywords	सत्र
+Settings.diagnostics.description	समस्या निवारण रिपोर्ट और सहायता प्राप्त करने के स्रोत।
+Settings.diagnostics.keywords	परिचय संस्करण लॉग
+Settings.recordResources.caption	संसाधनों का उपयोग रिकॉर्ड करें
+Settings.recordResources.description	हर 5 सेकंड में बैकग्राउंड में संसाधनों का इस्तेमाल दर्ज करता है। पिछले 24 घंटे का डेटा सिर्फ़ मेमोरी में रखा जाता है।
+Settings.recordResources.keywords	सीपीयू मेमोरी इतिहास उपयोग मॉनिटर लीक
+Settings.settingsLocation.caption	स्थान
+Settings.settingsLocation.keywords	फ़ोल्डर पथ पोर्टेबल
+Settings.settingsBackup.caption	बैकअप और पुनर्स्थापना
+Settings.settingsBackup.description	सभी सेटिंग्स एक फ़ाइल में एक्सपोर्ट करें। फ़ाइल इम्पोर्ट करने पर मौजूदा सेटिंग्स की जगह फ़ाइल की सेटिंग्स लागू होंगी और WindowTabs फिर से शुरू होगा।
+Settings.settingsBackup.keywords	निर्यात आयात एक्सपोर्ट इम्पोर्ट
+Settings.settingsReset.caption	डिफ़ॉल्ट सेटिंग्स पर रीसेट करें
+Settings.settingsReset.description	रीसेट करने के बाद WindowTabs फिर से शुरू होगा। डिफ़ॉल्ट रूप से ऐप के नियम, कार्यस्थान और समूह टेम्पलेट बने रहेंगे।
+Settings.settingsReset.keywords	फ़ैक्टरी डिफ़ॉल्ट रीसेट
+Notices.lastSession	पिछला सत्र
+Notices.restoring	बहाल किया जा रहा है…
+Notices.deleted	हटाया गया
+Notices.groupNotOpen	समूह खुला नहीं है
+Notices.unknownApp	इस विंडो के ऐप की जानकारी नहीं सहेजी गई
+Notices.storeApp	Microsoft Store का यह ऐप अपने आप शुरू नहीं किया जा सकता। इसे खोलें और फिर से बहाल करें।
+Notices.noWindowLeft	ऐप खुला है, लेकिन इसकी कोई विंडो मेल नहीं खाती
+Notices.noWindowAfterStart	ऐप शुरू हुआ, लेकिन समय पर कोई विंडो दिखाई नहीं दी
+Notices.appGone	ऐप की फ़ाइल अब मौजूद नहीं है
+Notices.notRunning	ऐप नहीं चल रहा है
+General.sessionOff	बंद
+General.sessionWindows	सिर्फ़ खुली विंडो
+General.sessionApps	बंद ऐप भी शुरू करें
+General.settingsImportFiles	सेटिंग्स फ़ाइल (*.json;*.txt)|*.json;*.txt|सभी फ़ाइलें (*.*)|*.*
+General.settingsFile	सेटिंग्स फ़ाइल
+General.openFolder	फ़ोल्डर खोलें
+General.export	एक्सपोर्ट करें…
+General.import	इम्पोर्ट करें…
+General.settingsFileHelp	अगर WindowTabs.exe के फ़ोल्डर में सेटिंग्स फ़ाइल है, तो WindowTabs उसका इस्तेमाल करता है (पोर्टेबल मोड)। नहीं तो वह %APPDATA%\\WindowTabs में देखता है। चुने गए फ़ोल्डर में WindowTabsSettings.json न मिलने पर पुरानी फ़ाइल WindowTabsSettings.txt पढ़ी जाती है।
+General.exported	सेटिंग्स एक्सपोर्ट हो गई हैं।
+General.reset	रीसेट करें…
+General.resetConfirm	रीसेट करें
+General.resetTitle	सेटिंग्स रीसेट करें
+General.resetMessage	सेटिंग्स रीसेट करके WindowTabs फिर से शुरू करें? पहले एक बैकअप सहेजा जाएगा, जिसे आप बाद में इम्पोर्ट कर सकते हैं।\n\n“ऐप नियम” मिटाने से जेस्चर और कस्टम कमांड भी हट जाएँगे। “कार्यस्थान” मिटाने से समूह टेम्पलेट और पिछला सहेजा गया सत्र भी हट जाएँगे।
+General.resetAlsoClear	इन्हें भी मिटाएँ:
+General.importTitle	सेटिंग्स इम्पोर्ट करें
+General.notSettingsFile	इस फ़ाइल में WindowTabs की सेटिंग नहीं हैं।
+General.tabMenuHint	इसे टैब मेनू से किसी एक समूह के लिए बदलें।
+General.startup	स्टार्टअप
+General.tabBehavior	टैब व्यवहार
+General.taskbar	टास्कबार
+General.windowSwitcher	विंडो स्विचर
+Appearance.system	सिस्टम
+Appearance.light	हल्का
+Appearance.dark	गहरा
+Appearance.explorerPreview	फ़ाइल एक्सप्लोरर थीम पूर्वावलोकन
+Appearance.tabColors	टैब के रंग
+Appearance.show	दिखाएँ
+Appearance.colorPreset	रंग प्रीसेट
+Appearance.custom	कस्टम
+Appearance.switcherMagic	मैजिक कार्ड
+Appearance.switcherHorizontal	क्षैतिज
+Appearance.switcherVertical	लंबवत
+Appearance.tabStyles.0	जुड़े हुए
+Appearance.tabStyles.1	फ़ोल्डर
+Appearance.tabStyles.2	फ्लोटिंग
+Appearance.textBefore	पहले
+Appearance.textAfter	बाद में
+Appearance.colorsByCoding	“विंडो के अनुसार” या “ऐप के अनुसार” के साथ “भरण” चुनने पर टैब के रंग अपने आप सेट हो जाते हैं।
+Appearance.textAdjusted	कुछ टैब पर टेक्स्ट का रंग समायोजित किया जाता है ताकि वह पढ़ने योग्य रहे।
+Appearance.resetColors	रंग रीसेट करें
+Appearance.swapActiveInactive	सक्रिय और निष्क्रिय टैब के रंग आपस में बदलें
+Appearance.tabLayout	टैब लेआउट
+Appearance.resetTabLayout	टैब लेआउट रीसेट करें
+Appearance.presets.0	डिफ़ॉल्ट
+Appearance.presets.1	स्लेटी
+Appearance.presets.2	रेतीला रंग
+Appearance.presets.3	अंबर
+Appearance.presets.4	Windows का एक्सेंट रंग
+Appearance.pickerHelp	रंग चयनकर्ता: ऐरो कुंजियाँ संतृप्ति और चमक समायोजित करती हैं; Shift + ऐरो कुंजियाँ रंगत समायोजित करती हैं
+Appearance.chooseColor	रंग चुनें
+Appearance.decrease	घटाएँ
+Appearance.increase	बढ़ाएँ
+Shortcuts.keyboard	कीबोर्ड
+Shortcuts.startHere	यहाँ से शुरू करें
+Shortcuts.startHereNote	विंडो या समूह ढूँढने, कमांड चलाने या सेटिंग बदलने के लिए कुछ अक्षर टाइप करें।
+Shortcuts.mouse	माउस
+Shortcuts.keyboardNote	किसी शॉर्टकट पर क्लिक करें और नई कुंजियाँ एक साथ दबाएँ। रद्द करने के लिए Esc दबाएँ। आप कमांड पैलेट में कोई कमांड चुनकर Alt+Enter से उसका शॉर्टकट भी सेट कर सकते हैं।
+Shortcuts.restoreDefaultsHelp	इस पेज और कमांड पैलेट के कमांड व सूचियों के डिफ़ॉल्ट शॉर्टकट बहाल करता है। विंडो और समूहों को दिए गए शॉर्टकट हटा दिए जाएँगे।
+Shortcuts.restoreDefaults	डिफ़ॉल्ट कीबोर्ड शॉर्टकट बहाल करें
+Shortcuts.inUse	शॉर्टकट पहले से उपयोग में है
+Shortcuts.inUseByAnotherApp	यह शॉर्टकट किसी दूसरे ऐप में इस्तेमाल हो रहा है
+Shortcuts.alreadySet	पहले से सेट
+Shortcuts.usedByPalette	कमांड पैलेट द्वारा उपयोग में (शॉर्टकट सेट करें)
+Shortcuts.includeCtrlOrAlt	F1–F24, Ctrl+कुंजी या Alt+कुंजी
+Shortcuts.includeCtrlAltOrTab	Tab, Shift+Tab, F1–F24, Ctrl+कुंजी या Alt+कुंजी
+Shortcuts.pressShortcut	शॉर्टकट दबाएँ…
+Shortcuts.pressKeys	एक-एक करके कुंजियाँ दबाएँ…
+Shortcuts.notSet	सेट नहीं है
+Commands.borderWidth.description	समूह में कम से कम दो विंडो होने पर बॉर्डर दिखाएँ। पिन किए गए समूहों का अपना बॉर्डर होता है।
+Commands.borderWidth.keywords	रूपरेखा सीमा मोटाई गोलाई
+Commands.borderRadius.description	इस समूह के बॉर्डर के कोने गोल या समकोण बनाएँ।
+Commands.borderRadius.keywords	वक्र सीमा आकार गोलाई
+Commands.useGlobalBorder.description	समूह बॉर्डर की दृश्यता, दिखावट और व्यवहार के लिए वैश्विक सेटिंग इस्तेमाल करें।
+Commands.useGlobalBorder.keywords	बॉर्डर रीसेट विरासत
+Commands.groupBorderVisible.description	वैश्विक सेटिंग से अलग इस समूह का बॉर्डर चालू या बंद करें।
+Commands.borderActiveOnly.caption	इस समूह के सक्रिय होने पर ही बॉर्डर दिखाएँ
+Commands.borderActiveOnly.description	दूसरी विंडो सक्रिय होने पर इस समूह का बॉर्डर छिपाएँ।
+Commands.borderActiveOnly.keywords	फ़ोकस निष्क्रिय रूपरेखा
+Commands.borderTabs.caption	इस समूह के बॉर्डर में टैब बार शामिल करें
+Commands.borderTabs.description	इस समूह के दिखाई दे रहे टैब बार को भी बॉर्डर में शामिल करें।
+Commands.borderTabs.keywords	घेरा सीमा टैब बार
+Commands.borderOpacity.description	इस समूह के बॉर्डर की अपारदर्शिता तय करें। निष्क्रिय बॉर्डर फीके दिखते हैं।
+Commands.borderOpacity.keywords	पारदर्शिता रूपरेखा
+Commands.borderColor.description	बॉर्डर का रंग चुनें या इस समूह के लिए सहेजा गया टैब रंग इस्तेमाल करें।
+Commands.borderColor.keywords	सीमा रूपरेखा एक्सेंट
+Commands.switchGroupWindows.caption	इस समूह की विंडो के बीच स्विच करें
+Commands.switchGroupWindows.description	इस टैब समूह में से कोई विंडो चुनें।
+Commands.splitWords	विभाजित दृश्य फलक
+Commands.splitSwap.description	मौजूदा फलक और विभाजक के दूसरी ओर की सामग्री की जगह आपस में बदलता है।
+Commands.splitEqualize.description	मौजूदा विभाजक के दोनों ओर बराबर जगह देता है।
+Commands.splitTurn.caption	विभाजन की दिशा बदलें
+Commands.splitTurn.description	फलकों को अगल-बगल से ऊपर-नीचे या ऊपर-नीचे से अगल-बगल कर देता है।
+Commands.splitClosePane.caption	मौजूदा फलक बंद करें
+Commands.splitClosePane.description	मौजूदा फलक विभाजित दृश्य से हट जाएगा और पास वाला फलक उसकी जगह लेगा। विंडो टैब के रूप में खुली रहेगी।
+Commands.splitWithNext.caption	अगले टैब के साथ दृश्य बाँटें
+Commands.splitWithNext.description	सक्रिय और अगला टैब अगल-बगल दिखाता है।
+Commands.splitEnd.description	टैब वाले दृश्य पर लौटता है, जहाँ एक बार में एक ही विंडो दिखाई देती है।
+Commands.splitFocusOther.caption	अगले फलक पर जाएँ
+Commands.splitFocusOther.description	अगले फलक पर जाता है और छिपे हुए फलकों को फिर से दिखाता है।
+Commands.tabWords	टैब
+Commands.renameTab.caption	टैब का नाम बदलें
+Commands.renameTab.description	सक्रिय टैब का नाम बदलें। विंडो का शीर्षक फिर से इस्तेमाल करने के लिए फ़ील्ड खाली छोड़ें।
+Commands.resetTabName.caption	टैब का नाम रीसेट करें
+Commands.resetTabName.description	टैब का दिया हुआ नाम हटाकर फिर से विंडो का शीर्षक दिखाएँ।
+Commands.pinWords	पिन अनपिन रखें
+Commands.pinTab.caption	टैब पिन करें
+Commands.pinTab.description	सक्रिय टैब को पिन या अनपिन करें। पिन किए गए टैब समूह की शुरुआत में रहते हैं और उन पर बंद करने के बटन की जगह पिन दिखता है। कई टैब एक साथ बंद करने पर ये खुले रहते हैं।
+Commands.unpinTab.caption	टैब अनपिन करें
+Commands.tabColor.caption	टैब का रंग…
+Commands.tabColor.description	मौजूदा टैब के लिए कोई रंग चुनें या उसका रंग हटाएँ।
+Commands.tabColor.keywords	रंग
+Commands.colorWords	रंग कलर
+Commands.swapTabColors.caption	सक्रिय और निष्क्रिय टैब के रंग आपस में बदलें
+Commands.swapTabColors.description	सक्रिय और निष्क्रिय टैब की पृष्ठभूमि के रंग आपस में बदलें।
+Commands.resetTabColors.caption	टैब के रंग रीसेट करें
+Commands.resetTabColors.description	चयनित प्रीसेट के मूल रंग पुनर्स्थापित करें।
+Commands.customTabColor.caption	कस्टम टैब रंग…
+Commands.customTabColor.description	मौजूदा टैब के लिए कोई कस्टम रंग चुनें।
+Commands.rememberTabColor.caption	इस ऐप के लिए टैब का रंग याद रखें
+Commands.rememberTabColor.description	सक्रिय टैब का रंग इस ऐप के लिए डिफ़ॉल्ट रंग के रूप में सेट करें। सहेजा गया रंग हटाने के लिए कमांड फिर से चलाएँ।
+Commands.rememberGroupColor.caption	इस समूह के लिए टैब का रंग याद रखें
+Commands.rememberGroupColor.description	सक्रिय टैब का रंग समूह के लिए डिफ़ॉल्ट रंग के रूप में सेट करें। यह विकल्प कई ऐप वाले या मैन्युअल रूप से बनाए गए समूहों के लिए है। समूह का सहेजा गया रंग हटाने के लिए कमांड फिर से चलाएँ।
+Commands.clearTabColor.caption	टैब का रंग हटाएँ
+Commands.clearTabColor.description	सक्रिय टैब का रंग और उसके ऐप व समूह के लिए सहेजे गए रंग हटाएँ।
+Commands.moveTabLeft.caption	टैब बाएँ ले जाएँ
+Commands.moveTabLeft.description	सक्रिय टैब को एक स्थान बाएँ ले जाता है। टैब बार लंबवत हो तो टैब एक स्थान ऊपर जाता है।
+Commands.moveTabLeft.keywords	क्रम बदलें ऊपर
+Commands.moveTabRight.caption	टैब दाएँ ले जाएँ
+Commands.moveTabRight.description	सक्रिय टैब को एक स्थान दाएँ ले जाता है। टैब बार लंबवत हो तो टैब एक स्थान नीचे जाता है।
+Commands.moveTabRight.keywords	क्रम बदलें नीचे
+Commands.sortTabs.description	समूह के टैब पहले ऐप और फिर विंडो के शीर्षक के अनुसार क्रम में लगाएँ।
+Commands.sortTabs.keywords	क्रम सॉर्ट
+Commands.closeOtherTabs.caption	अन्य टैब बंद करें
+Commands.closeOtherTabs.description	सक्रिय और पिन किए गए टैब को खुला रखते हुए समूह की बाकी विंडो बंद करता है।
+Commands.closeTabsAfter.description	सक्रिय टैब के दाईं ओर की विंडो बंद करता है। टैब बार लंबवत हो तो सक्रिय टैब के नीचे की विंडो बंद होती हैं। पिन किए गए टैब खुले रहते हैं।
+Commands.closeTabsAfter.keywords	टैब दायाँ नीचे बाद
+Commands.closeAppTabs.caption	इस ऐप के सभी टैब बंद करें
+Commands.closeAppTabs.description	इस समूह में सक्रिय टैब के ऐप की विंडो बंद करता है। पिन किए गए टैब खुले रहते हैं।
+Commands.iconNote	यह विकल्प तभी उपलब्ध है जब पूरे समूह के लिए टास्कबार पर एक ही आइकन हो।
+Commands.tabIconNote	इस टैब की तस्वीर बदलें। मूल आइकन नीचे दाईं ओर दिखाई देता रहेगा।
+Commands.restoreTabIcon.description	टैब का कस्टम आइकन हटाकर विंडो का मूल आइकन फिर से दिखाएँ।
+Commands.changeGroupIcon.keywords	चित्र आइकन
+Commands.restoreGroupIcon.keywords	डिफ़ॉल्ट आइकन
+Commands.closeAllTabs.caption	सभी टैब बंद करें
+Commands.closeAllTabs.description	समूह की सभी विंडो बंद करता है, पिन किए गए टैब की विंडो को छोड़कर।
+Commands.detachTab.caption	टैब को नए समूह में ले जाएँ
+Commands.detachTab.description	सक्रिय टैब को एक अलग समूह में ले जाएँ।
+Commands.detachTab.keywords	अलग विभाजित समूह हटाएँ
+Commands.ungroupTabs.caption	इस समूह की विंडो अलग करें
+Commands.ungroupTabs.description	समूह की विंडो अलग-अलग कर दें। सक्रिय विंडो अपनी जगह पर रहेगी।
+Commands.ungroupTabs.keywords	समूह हटाएँ अलग करें विभाजित
+Commands.groupApp.caption	इस ऐप की विंडो एक समूह में रखें
+Commands.groupApp.description	सक्रिय ऐप की सभी विंडो इस समूह में लाता है, चाहे वे अलग हों या दूसरे समूह में।
+Commands.groupApp.keywords	विंडो मिलाएँ जोड़ें समूह
+Commands.newGroupDescription	नया टैब समूह बनाने के लिए खुली विंडो चुनें।
+Commands.addExisting.description	मौजूदा समूह में जोड़ने के लिए एक या ज़्यादा खुली विंडो चुनें।
+Commands.addExisting.keywords	मिलाएँ जोड़ें विंडो
+Commands.moveTabToGroup.caption	टैब को समूह में ले जाएँ…
+Commands.moveTabToGroup.description	सक्रिय टैब को जिस समूह में ले जाना है, उसे चुनें। आप समूह के नाम या उसके किसी भी टैब के शीर्षक से खोज सकते हैं।
+Commands.moveTabToGroup.keywords	जोड़ें मिलाएँ
+Commands.groupNote	यह बदलाव केवल इस समूह पर लागू होता है। नए समूहों के लिए सेटिंग का डिफ़ॉल्ट मान लागू होता है।
+Commands.iconsOnly.description	इस समूह के टैब के शीर्षक छिपाएँ। उन्हें फिर से दिखाने के लिए कमांड दोबारा चलाएँ।
+Commands.iconsOnly.keywords	शीर्षक संक्षिप्त
+Commands.groupTopmost.caption	विंडो या समूह को हमेशा सबसे ऊपर रखें
+Commands.groupTopmost.description	मौजूदा विंडो या समूह को बाकी विंडो के ऊपर रखें। यह विकल्प बंद करने के लिए कमांड फिर से चलाएँ।
+Commands.groupTopmost.keywords	हमेशा सबसे ऊपर
+Commands.keepWindowSizes.description	टैब बदलने पर हर विंडो का अपना आकार और स्थान बना रहता है।
+Commands.keepWindowSizes.keywords	स्वतंत्र विंडो
+Commands.groupTabPosition.keywords	खिसकाएँ ऊपर नीचे बायाँ दायाँ किनारा
+Commands.groupTabAlignment.keywords	खिसकाएँ संरेखण केंद्र मध्य
+Commands.groupAutoHide.keywords	समेटें छिपाएँ
+Commands.combineGroupIcons.keywords	संयुक्त टास्कबार
+Commands.tabsForApp.caption	इस ऐप में टैब इस्तेमाल करें
+Commands.tabsForApp.description	सक्रिय विंडो के ऐप के लिए टैब चालू या बंद करता है।
+Commands.tabsForApp.keywords	चालू बंद सक्षम अक्षम ऐप
+Commands.autoGroupApp.caption	इस ऐप की विंडो अपने आप समूह में रखें
+Commands.autoGroupApp.description	मौजूदा ऐप में खुलने वाली विंडो को अपने आप एक समूह में रखें।
+Commands.autoGroupApp.keywords	ऐप एप्लिकेशन समूह ग्रुपिंग
+Commands.numberShortcutForApp.caption	इस ऐप में नंबर से टैब बदलें
+Commands.numberShortcutForApp.description	इस ऐप में टैब की स्थिति के अनुसार उसे चुनने के लिए अंक वाले शॉर्टकट इस्तेमाल करें।
+Commands.numberShortcutForApp.keywords	अंक संख्या नंबर ऐप
+Commands.tabShortcutsForApp.caption	इस ऐप में टैब के लिए कीबोर्ड शॉर्टकट इस्तेमाल करें
+Commands.tabShortcutsForApp.description	इसे बंद करने पर टैब के शॉर्टकट, जिनमें अंकों वाले शॉर्टकट भी शामिल हैं, ऐप खुद संभालेगा। WindowTabs के ग्लोबल शॉर्टकट काम करते रहेंगे।
+Commands.tabShortcutsForApp.keywords	बाहर करें ब्लैकलिस्ट ऐप कुंजियाँ
+Commands.mouseGesturesForApp.caption	इस ऐप में जेस्चर इस्तेमाल करें
+Commands.mouseGesturesForApp.description	इसे बंद करने पर इस ऐप में ग्लोबल जेस्चर समेत सभी जेस्चर बंद हो जाएँगे। माउस के दाएँ बटन से क्लिक करने और खींचने की कार्रवाइयाँ ऐप खुद संभालेगा।
+Commands.mouseGesturesForApp.keywords	माउस जेस्चर बाहर करें दायाँ क्लिक
+Commands.restoreWorkspaceNamed.caption	कार्यस्थान बहाल करें…
+Commands.restoreWorkspaceNamed.description	विंडो और उनका लेआउट बहाल करने के लिए कोई सहेजा गया कार्यस्थान चुनें।
+Commands.restoreWorkspaceNamed.keywords	लेआउट
+Commands.deleteWorkspace.caption	कार्यस्थान हटाएँ…
+Commands.deleteWorkspace.description	सहेजा गया कार्यस्थान चुनते ही वह हट जाएगा। खुली विंडो बंद नहीं होंगी।
+Commands.deleteWorkspace.keywords	हटाएँ लेआउट
+Commands.openSettings.caption	सेटिंग्स खोलें
+Commands.openSettings.description	दिखावट, कीबोर्ड शॉर्टकट और ऐप नियम बदलने के लिए WindowTabs की सेटिंग्स खोलें।
+Commands.openSettings.keywords	प्राथमिकताएँ विकल्प
+Commands.settingsPage.keywords	खोलें पृष्ठ पेज
+Commands.exit.description	WindowTabs बंद करें और हर विंडो को फिर से अलग दिखाएँ।
+Commands.exit.keywords	बाहर निकलें बंद करें
+Commands.refreshWindows.caption	विंडो फिर से खोजें
+Commands.refreshWindows.description	वे खुली विंडो खोजें जिन्हें WindowTabs ने नहीं पहचाना था और शर्तें पूरी करने वाली विंडो को समूह में जोड़ें।
+Commands.refreshWindows.keywords	फिर खोजें रीफ़्रेश रीलोड
+Commands.minimizeWindow.caption	विंडो छोटी करें
+Commands.minimizeWindow.description	सक्रिय विंडो को छोटा करता है।
+Commands.minimizeWindow.keywords	विंडो छिपाएँ छोटा मिनिमाइज़
+Commands.toggleMaximizeWindow.caption	विंडो को अधिकतम करें या पिछले आकार में लाएँ
+Commands.toggleMaximizeWindow.description	सक्रिय विंडो को अधिकतम करता है। अगर वह पहले से अधिकतम है तो उसे पिछले आकार में लाता है।
+Commands.toggleMaximizeWindow.keywords	विंडो अधिकतम बहाल ज़ूम
+Commands.snapWindowLeft.caption	विंडो को स्क्रीन के बाएँ आधे हिस्से में स्नैप करें
+Commands.snapWindowLeft.description	सक्रिय विंडो को मौजूदा स्क्रीन के बाएँ आधे हिस्से में रखता है।
+Commands.snapWindowLeft.keywords	विंडो स्नैप बायाँ आधा टाइल
+Commands.snapWindowRight.caption	विंडो को स्क्रीन के दाएँ आधे हिस्से में स्नैप करें
+Commands.snapWindowRight.description	सक्रिय विंडो को मौजूदा स्क्रीन के दाएँ आधे हिस्से में रखता है।
+Commands.snapWindowRight.keywords	विंडो स्नैप दायाँ आधा टाइल
+Commands.moveWindowNextMonitor.caption	विंडो अगले मॉनिटर पर ले जाएँ
+Commands.moveWindowNextMonitor.description	सक्रिय विंडो को अगली स्क्रीन पर ले जाता है।
+Commands.moveWindowNextMonitor.keywords	विंडो मॉनिटर डिस्प्ले स्क्रीन अगला
+Commands.closeWindow.caption	विंडो बंद करें
+Commands.closeWindow.description	सक्रिय विंडो बंद करता है, चाहे उसमें टैब हों या नहीं।
+Commands.closeWindow.keywords	विंडो बंद करें बाहर निकलें
+Commands.systemScreenshot.caption	स्क्रीनशॉट लें
+Commands.systemScreenshot.description	Windows का स्निपिंग टूल खोलता है (ms-screenclip:)।
+Commands.systemScreenshot.keywords	स्क्रीनशॉट स्निपिंग टूल कैप्चर OCR screenclip
+GroupEditor.noNewWindow	ऐप ने नई विंडो नहीं खोली। हो सकता है कि ऐप एक बार में सिर्फ़ एक विंडो खोल सके।
+GroupEditor.temporaryTab	यह टैब अस्थायी है। ऐप के नियम नहीं बदलेंगे।
+GroupEditor.undo	पूर्ववत करें (Ctrl+Z)
+GroupEditor.redo	फिर से करें (Ctrl+Y)
+GroupEditor.groupByApp	ऐप के अनुसार समूह बनाएँ
+GroupEditor.previews	पूर्वावलोकन दिखाएँ
+GroupEditor.previewSetting.caption	समूह संपादक में विंडो का पूर्वावलोकन
+GroupEditor.previewSetting.description	समूह संपादक में विंडो के पूर्वावलोकन दिखाएँ। जगह कम होने पर वे कई पंक्तियों में दिखेंगे।
+GroupEditor.previewSetting.keywords	समूह संपादक थंबनेल पूर्वावलोकन
+GroupEditor.title	समूह संपादित करें
+GroupEditor.save	सहेजें
+GroupEditor.hint	टैब को खींचकर उनका क्रम बदलें या उन्हें किसी फलक में छोड़ें। फलक बाँटने के लिए कोने का बटन दबाएँ। और विकल्पों के लिए टैब पर राइट-क्लिक करें। वापस जाने के लिए Esc दबाएँ।
+GroupEditor.noGroup	इस डेस्कटॉप पर संपादित करने के लिए कोई समूह या विंडो नहीं है।
+GroupEditor.groupedByApp	ऐप के अनुसार समूह बनाए गए।
+GroupEditor.nothingChanged	कुछ भी नहीं बदला।
+GroupEditor.dropHere	विंडो यहाँ खींचकर छोड़ें
+GroupEditor.splitButton	इस फलक को बाँटें
+GroupEditor.closeBin	सहेजने पर बंद करें
+GroupEditor.closeBinEmpty	सहेजने पर बंद करने के लिए यहाँ छोड़ें
+GroupEditor.closeRow	सहेजने पर इस समूह की विंडो बंद करें
+GroupEditor.newGroup	नया समूह
+GroupEditor.notGrouped	समूह में नहीं
+GroupEditor.moveTo	इसमें ले जाएँ
+GroupEditor.closeOnSave	सहेजने पर बंद करें
+GroupEditor.closeSelectedOnSave	सहेजने पर चुनी हुई विंडो बंद करें
+GroupEditor.keepOpen	खुला रखें
+GroupEditor.goToWindow	विंडो पर जाएँ
+GroupEditor.expandRow	विस्तार करें
+GroupEditor.collapseRow	समेटें
+GroupEditor.overviewHint	टैब को दूसरी पंक्ति में या “+ नया समूह” पर खींचें। दो समूह मिलाने के लिए एक पंक्ति की खाली जगह पकड़कर उसे दूसरी पंक्ति पर खींचें। अन्य विकल्पों के लिए राइट-क्लिक करें।
+GroupEditor.leavePane	फलक से बाहर निकालें
+GroupEditor.mergeInto	इसमें मिलाएँ
+GroupEditor.ungroup	समूह भंग करें
+CommandLine.usage	उपयोग: WindowTabs [विकल्प]\n\nविकल्प:\n  -c, --command <id> [चयन]      ID से कमांड चलाएँ। अगर कई विकल्प हों,\n                                तो कमांड पैलेट में दिखाया गया नाम इस्तेमाल करें।\n  -w, --workspace <नाम>         सहेजा गया कार्यस्थान बहाल करें।\n  -g, --group <प्रोग्राम>...      प्रोग्राम शुरू करें और उनसे खुलने वाली विंडो को एक समूह में रखें।\n      --commands                सभी कमांड और उनकी ID सूचीबद्ध करें।\n      --workspaces              सहेजे गए कार्यस्थानों के नाम सूचीबद्ध करें।\n  -h, --help                    यह सहायता दिखाएँ।\n\nबिना विकल्प के WindowTabs शुरू होता है और पहले से चल रहे इंस्टेंस की जगह लेता है।\n\nउदाहरण:\n  WindowTabs --commands\n  WindowTabs --workspaces\n  WindowTabs --command next-tab\n  WindowTabs --command tab-color नीला\n  WindowTabs --command group-tab-position बाएँ\n  WindowTabs --command restore-workspace-named "Project A"\n  WindowTabs --workspace "Project A"\n  WindowTabs --group notepad.exe "C:\\Program Files\\App\\app.exe"\n\nविंडो वाली कमांड सामने की विंडो पर लागू होती हैं। इन्हें शॉर्टकट या हॉटकी टूल से चलाएँ।\nटर्मिनल से चलाने पर कमांड टर्मिनल की विंडो पर ही लागू होगी।
+CommandLine.seeHelp	विकल्प देखने के लिए WindowTabs --help चलाएँ।
+CommandLine.notListening	WindowTabs चल रहा है, लेकिन कमांड का जवाब नहीं मिला। WindowTabs को फिर से शुरू करके दोबारा कोशिश करें।
+TabSearch.prompt	विंडो बदलने के लिए उसका शीर्षक या ऐप का नाम लिखें
+TabSearch.noMatches	कोई मेल खाती विंडो नहीं मिली।
+TabSearch.otherDesktop	अन्य डेस्कटॉप
+TabSearch.actions	कार्रवाइयाँ
+TabSearch.groups	समूह
+TabSearch.actionPrompt	कमांड या सेटिंग का नाम लिखें
+TabSearch.groupPrompt	समूह बदलने के लिए समूह का नाम, विंडो का शीर्षक या ऐप का नाम लिखें
+TabSearch.choicePrompt	विकल्प चुनें या फ़िल्टर करने के लिए लिखें
+TabSearch.noActions	कोई मेल खाती कमांड या सेटिंग नहीं मिली।
+TabSearch.noGroups	कोई मेल खाता समूह नहीं मिला।
+TabSearch.noOpenGroups	कोई समूह खुला नहीं है।
+TabSearch.noChoices	कोई मेल खाता विकल्प नहीं मिला।
+TabSearch.colorRefused	रंग #RRGGBB प्रारूप में लिखें।
+TabSearch.setShortcut	कीबोर्ड शॉर्टकट सेट करें
+TabSearch.on	चालू
+TabSearch.off	बंद
+WindowsShortcuts.common	अक्सर इस्तेमाल होने वाले शॉर्टकट
+WindowsShortcuts.screenOcr	स्क्रीन से टेक्स्ट निकालें (OCR)
+WindowsShortcuts.find	नाम या कुंजी से खोजें
+WindowsShortcuts.maximizeWindow	विंडो को अधिकतम करें
+WindowsShortcuts.restoreOrMinimize	विंडो को पिछले आकार में लाएँ या छोटा करें
+WindowsShortcuts.moveMonitorRight	विंडो को दाएँ मॉनिटर पर ले जाएँ
+WindowsShortcuts.moveMonitorLeft	विंडो को बाएँ मॉनिटर पर ले जाएँ
+WindowsShortcuts.groups.0	Windows
+WindowsShortcuts.groups.1	प्रारंभ मेनू
+WindowsShortcuts.groups.2	प्रारंभ मेनू
+WindowsShortcuts.groups.3	विंडो खुलने के क्रम में उनके बीच स्विच करें
+WindowsShortcuts.groups.4	विंडो बंद करें या डेस्कटॉप पर शटडाउन संवाद खोलें
+WindowsShortcuts.groups.5	सक्रिय विंडो का सिस्टम मेनू खोलें
+WindowsShortcuts.groups.6	कोई खुली विंडो चुनें
+WindowsShortcuts.groups.7	पीछे जाएँ
+WindowsShortcuts.groups.8	आगे जाएँ
+WindowsShortcuts.groups.9	एक स्क्रीन ऊपर जाएँ
+WindowsShortcuts.groups.10	एक स्क्रीन नीचे जाएँ
+WindowsShortcuts.groups.11	सक्रिय विंडो का स्क्रीनशॉट क्लिपबोर्ड पर कॉपी करें
+WindowsShortcuts.groups.12	सेटिंग के अनुसार स्निपिंग टूल खोलें या पूरी स्क्रीन कॉपी करें
+WindowsShortcuts.groups.13	सुझाव उपलब्ध होने पर पहली सुझाई गई कार्रवाई पर फ़ोकस करें
+WindowsShortcuts.groups.14	फ़ोकस Windows Sandbox से होस्ट पर ले जाएँ
+WindowsShortcuts.groups.15	सक्रिय दस्तावेज़ बंद करें
+WindowsShortcuts.groups.16	विंडो रीफ़्रेश करें
+WindowsShortcuts.groups.17	विंडो रीफ़्रेश करें
+WindowsShortcuts.groups.18	विंडो रीफ़्रेश करें
+WindowsShortcuts.groups.19	रद्द करें या रोकें
+WindowsShortcuts.groups.20	विंडो के अलग-अलग हिस्सों में फ़ोकस ले जाएँ
+WindowsShortcuts.groups.21	मेन्यू बार सक्रिय करें
+WindowsShortcuts.groups.22	कीबोर्ड लेआउट बदलें
+WindowsShortcuts.groups.23	चीनी इनपुट पद्धति (IME) चालू या बंद करें
+WindowsShortcuts.groups.24	त्वरित सेटिंग (Windows 11) या कार्रवाई केंद्र (Windows 10)
+WindowsShortcuts.groups.25	Windows की टिप पर फ़ोकस करें
+WindowsShortcuts.groups.26	HDR चालू या बंद करें
+WindowsShortcuts.groups.27	Copilot या खोज (Windows 11)
+WindowsShortcuts.groups.28	तारीख और समय दिखाएँ या छिपाएँ
+WindowsShortcuts.groups.29	विंडो को स्क्रीन के निचले आधे हिस्से में स्नैप करें
+WindowsShortcuts.groups.30	विंडो को स्क्रीन के ऊपरी आधे हिस्से में स्नैप करें
+WindowsShortcuts.groups.31	बोलकर लिखते समय कीबोर्ड पर फ़ोकस करें
+WindowsShortcuts.groups.32	समर्थित ऐप में माइक्रोफ़ोन म्यूट या अनम्यूट करें
+WindowsShortcuts.groups.33	डेस्कटॉप की झलक देखें
+WindowsShortcuts.groups.34	रंग फ़िल्टर चालू या बंद करें (पहले शॉर्टकट सक्षम करें)
+WindowsShortcuts.groups.35	नैरेटर चालू या बंद करें
+WindowsShortcuts.groups.36	नेटवर्क पर कंप्यूटर खोजें
+WindowsShortcuts.groups.37	त्वरित सहायता
+WindowsShortcuts.groups.38	स्क्रीन काली हो जाने पर ग्राफ़िक्स ड्राइवर रीसेट करें
+WindowsShortcuts.groups.39	पिछली इनपुट पद्धति
+WindowsShortcuts.groups.40	ऑडियो आउटपुट की सेटिंग खोलें (Windows 11)
+WindowsShortcuts.groups.41	आवर्धक बंद करें
+WindowsShortcuts.groups.42	फ़ीडबैक हब
+WindowsShortcuts.groups.43	IME से टेक्स्ट को फिर से बदलें
+WindowsShortcuts.groups.44	Game Bar
+WindowsShortcuts.groups.45	बोलकर लिखना
+WindowsShortcuts.groups.46	अन्य विंडो छोटी करें या पहले के आकार में लाएँ
+WindowsShortcuts.groups.47	Recall (समर्थित पीसी पर)
+WindowsShortcuts.groups.48	वायरलेस डिस्प्ले चुनने के लिए कास्ट पैनल खोलें
+WindowsShortcuts.groups.49	कंप्यूटर लॉक करें
+WindowsShortcuts.groups.50	सभी विंडो छोटी करें
+WindowsShortcuts.groups.51	आवर्धक में ज़ूम आउट करें
+WindowsShortcuts.groups.52	सूचनाएँ और कैलेंडर
+WindowsShortcuts.groups.53	स्क्रीन घुमाना लॉक या अनलॉक करें
+WindowsShortcuts.groups.54	प्रोजेक्शन मोड चुनें
+WindowsShortcuts.groups.55	सिस्टम > परिचय
+WindowsShortcuts.groups.56	इमोजी पैनल
+WindowsShortcuts.groups.57	इमोजी पैनल
+WindowsShortcuts.groups.58	आवर्धक में ज़ूम इन करें
+WindowsShortcuts.groups.59	पूरी स्क्रीन का स्क्रीनशॉट चित्र/स्क्रीनशॉट में सहेजें
+WindowsShortcuts.groups.60	Windows खोज
+WindowsShortcuts.groups.61	विंडो की पिछली ऊँचाई बहाल करें
+WindowsShortcuts.groups.62	UWP ऐप में फ़ुल स्क्रीन
+WindowsShortcuts.groups.63	छोटी की गई विंडो पहले के आकार में लाएँ
+WindowsShortcuts.groups.64	स्क्रीन का एक हिस्सा रिकॉर्ड करें
+WindowsShortcuts.groups.65	स्निपिंग टूल से टेक्स्ट निकालें
+WindowsShortcuts.groups.66	पिछला कीबोर्ड लेआउट
+WindowsShortcuts.groups.67	विंडो को लंबवत फैलाएँ
+WindowsShortcuts.groups.68	सूचनाओं के बीच स्विच करें
+WindowsShortcuts.groups.69	अगला कीबोर्ड लेआउट
+WindowsShortcuts.groups.70	सुलभता सेटिंग
+WindowsShortcuts.groups.71	विजेट
+WindowsShortcuts.groups.72	त्वरित लिंक मेन्यू
+WindowsShortcuts.groups.73	डेस्कटॉप और Windows Mixed Reality के बीच इनपुट बदलें (पुराने संस्करण)
+WindowsShortcuts.groups.74	स्नैप लेआउट (Windows 11)
+WindowsShortcuts.groups.75	टेक्स्ट संपादन
+WindowsShortcuts.groups.76	पिछला वर्ण हटाएँ
+WindowsShortcuts.groups.77	अगला वर्ण हटाएँ
+WindowsShortcuts.groups.78	सभी चुनें
+WindowsShortcuts.groups.79	बोल्ड
+WindowsShortcuts.groups.80	इटैलिक
+WindowsShortcuts.groups.81	रेखांकित करें
+WindowsShortcuts.groups.82	पिछला शब्द हटाएँ
+WindowsShortcuts.groups.83	अगला शब्द हटाएँ
+WindowsShortcuts.groups.84	पिछला शब्द
+WindowsShortcuts.groups.85	अगला शब्द
+WindowsShortcuts.groups.86	अगला अनुच्छेद
+WindowsShortcuts.groups.87	पिछला अनुच्छेद
+WindowsShortcuts.groups.88	दस्तावेज़ की शुरुआत
+WindowsShortcuts.groups.89	दस्तावेज़ का अंत
+WindowsShortcuts.groups.90	टेक्स्ट खोजें
+WindowsShortcuts.groups.91	टेक्स्ट बदलें
+WindowsShortcuts.groups.92	सादे टेक्स्ट के रूप में पेस्ट करें
+WindowsShortcuts.groups.93	चुना हुआ टेक्स्ट कॉपी करें
+WindowsShortcuts.groups.94	क्लिपबोर्ड की सामग्री पेस्ट करें
+WindowsShortcuts.groups.95	काटें
+WindowsShortcuts.groups.96	फिर से करें
+WindowsShortcuts.groups.97	अगली पंक्ति
+WindowsShortcuts.groups.98	पिछली पंक्ति
+WindowsShortcuts.groups.99	पिछला वर्ण
+WindowsShortcuts.groups.100	अगला वर्ण
+WindowsShortcuts.groups.101	पंक्ति की शुरुआत
+WindowsShortcuts.groups.102	पंक्ति का अंत
+WindowsShortcuts.groups.103	पेज नीचे
+WindowsShortcuts.groups.104	पेज ऊपर
+WindowsShortcuts.groups.105	अगले टैब स्टॉप तक इंडेंट करें
+WindowsShortcuts.groups.106	चयन को एक अनुच्छेद नीचे तक बढ़ाएँ
+WindowsShortcuts.groups.107	चयन को एक अनुच्छेद ऊपर तक बढ़ाएँ
+WindowsShortcuts.groups.108	दस्तावेज़ के अंत तक चुनें
+WindowsShortcuts.groups.109	दस्तावेज़ की शुरुआत तक चुनें
+WindowsShortcuts.groups.110	पिछला शब्द चुनें
+WindowsShortcuts.groups.111	अगला शब्द चुनें
+WindowsShortcuts.groups.112	चयन को एक पंक्ति नीचे तक बढ़ाएँ
+WindowsShortcuts.groups.113	चयन को एक पंक्ति ऊपर तक बढ़ाएँ
+WindowsShortcuts.groups.114	पंक्ति के अंत तक चुनें
+WindowsShortcuts.groups.115	पंक्ति की शुरुआत तक चुनें
+WindowsShortcuts.groups.116	पिछला वर्ण चुनें
+WindowsShortcuts.groups.117	अगला वर्ण चुनें
+WindowsShortcuts.groups.118	चयन को एक पेज नीचे तक बढ़ाएँ
+WindowsShortcuts.groups.119	चयन को एक पेज ऊपर तक बढ़ाएँ
+WindowsShortcuts.groups.120	फ़ाइल एक्सप्लोरर
+WindowsShortcuts.groups.121	पता बार पर फ़ोकस करें
+WindowsShortcuts.groups.122	पता बार पर फ़ोकस करें
+WindowsShortcuts.groups.123	आइटम के गुण
+WindowsShortcuts.groups.124	इतिहास में पिछले फ़ोल्डर पर जाएँ
+WindowsShortcuts.groups.125	इतिहास में पिछले फ़ोल्डर पर जाएँ
+WindowsShortcuts.groups.126	इतिहास में अगले फ़ोल्डर पर जाएँ
+WindowsShortcuts.groups.127	एक स्तर ऊपर के फ़ोल्डर में जाएँ
+WindowsShortcuts.groups.128	पूर्वावलोकन फलक दिखाएँ या छिपाएँ
+WindowsShortcuts.groups.129	विवरण फलक दिखाएँ या छिपाएँ
+WindowsShortcuts.groups.130	आइटम को रीसायकल बिन में भेजें
+WindowsShortcuts.groups.131	आइटम को रीसायकल बिन में भेजें
+WindowsShortcuts.groups.132	चुने हुए आइटम को रीसायकल बिन में भेजे बिना हटाएँ
+WindowsShortcuts.groups.133	फ़ाइल खोज बॉक्स पर फ़ोकस करें
+WindowsShortcuts.groups.134	फ़ाइल खोज बॉक्स पर फ़ोकस करें
+WindowsShortcuts.groups.135	फ़ाइलें खोजें
+WindowsShortcuts.groups.136	फ़ाइल एक्सप्लोरर की नई विंडो
+WindowsShortcuts.groups.137	सामग्री के अनुसार कॉलम की चौड़ाई बदलें (न्यूमेरिक कीपैड)
+WindowsShortcuts.groups.138	नेविगेशन फलक में फ़ोल्डर फैलाएँ
+WindowsShortcuts.groups.139	नया फ़ोल्डर
+WindowsShortcuts.groups.140	पिछला टैब
+WindowsShortcuts.groups.141	नया टैब
+WindowsShortcuts.groups.142	मौजूदा टैब बंद करें। आखिरी टैब बंद करने से विंडो भी बंद होगी
+WindowsShortcuts.groups.143	अगला टैब
+WindowsShortcuts.groups.144	फ़ाइल सूची के अंत में जाएँ
+WindowsShortcuts.groups.145	फ़ाइल सूची की शुरुआत में जाएँ
+WindowsShortcuts.groups.146	आइटम का नाम बदलें
+WindowsShortcuts.groups.147	पथ बदलने के लिए पता बार सक्रिय करें
+WindowsShortcuts.groups.148	फ़ोल्डर रीफ़्रेश करें
+WindowsShortcuts.groups.149	फ़ाइल एक्सप्लोरर के फलकों के बीच स्विच करें
+WindowsShortcuts.groups.150	फ़ुल स्क्रीन मोड चालू या बंद करें
+WindowsShortcuts.groups.151	फ़ोल्डर समेटें या एक स्तर ऊपर का फ़ोल्डर चुनें
+WindowsShortcuts.groups.152	फ़ोल्डर फैलाएँ या सबफ़ोल्डर चुनें
+WindowsShortcuts.groups.153	फ़ाइलों का चयन बढ़ाएँ
+WindowsShortcuts.groups.154	चयन बदले बिना फ़ोकस ले जाएँ
+WindowsShortcuts.groups.155	आइटम का संदर्भ मेन्यू
+WindowsShortcuts.groups.156	सभी सबफ़ोल्डर फैलाएँ (न्यूमेरिक कीपैड)
+WindowsShortcuts.groups.157	फ़ोल्डर फैलाएँ (न्यूमेरिक कीपैड)
+WindowsShortcuts.groups.158	फ़ोल्डर समेटें (न्यूमेरिक कीपैड)
+WindowsShortcuts.groups.159	वर्चुअल डेस्कटॉप
+WindowsShortcuts.groups.160	नया वर्चुअल डेस्कटॉप
+WindowsShortcuts.groups.161	अगला वर्चुअल डेस्कटॉप
+WindowsShortcuts.groups.162	पिछला वर्चुअल डेस्कटॉप
+WindowsShortcuts.groups.163	मौजूदा वर्चुअल डेस्कटॉप बंद करें
+WindowsShortcuts.groups.164	टास्कबार
+WindowsShortcuts.groups.165	सूचना क्षेत्र के पहले आइकन पर फ़ोकस करें
+WindowsShortcuts.groups.166	टास्कबार के अगले ऐप पर फ़ोकस करें
+WindowsShortcuts.groups.167	टास्कबार पर नेविगेट करते समय पिछले ऐप पर फ़ोकस करें
+WindowsShortcuts.groups.168	टास्कबार के किसी आइटम पर फ़ोकस होने पर टास्कबार की सेटिंग खोलें
+WindowsShortcuts.groups.169	टास्कबार पर फ़ोकस वाले आइकन को खिसकाएँ
+WindowsShortcuts.groups.170	कमांड प्रॉम्प्ट
+WindowsShortcuts.groups.171	चुना हुआ टेक्स्ट कॉपी करें या कुछ भी न चुना हो तो इंटरप्ट सिग्नल भेजें
+WindowsShortcuts.groups.172	कंसोल में चुना हुआ टेक्स्ट कॉपी करें
+WindowsShortcuts.groups.173	कंसोल में पेस्ट करें
+WindowsShortcuts.groups.174	कंसोल में पेस्ट करें
+WindowsShortcuts.groups.175	मार्क मोड में जाएँ
+WindowsShortcuts.groups.176	मार्क मोड में टेक्स्ट का ब्लॉक चुनें
+WindowsShortcuts.groups.177	कंसोल का कर्सर खिसकाएँ
+WindowsShortcuts.groups.178	कंसोल का पिछला पेज
+WindowsShortcuts.groups.179	कंसोल का अगला पेज
+WindowsShortcuts.groups.180	मार्क मोड में बफ़र की शुरुआत में जाएँ
+WindowsShortcuts.groups.181	मार्क मोड में बफ़र के अंत में जाएँ
+WindowsShortcuts.groups.182	पंक्ति की शुरुआत तक मिटाएँ। पंक्ति खाली हो तो बफ़र की शुरुआत तक स्क्रॉल करें
+WindowsShortcuts.groups.183	पंक्ति के अंत तक मिटाएँ। पंक्ति खाली हो तो प्रॉम्प्ट पर लौटें
+WindowsShortcuts.groups.184	इतिहास में ऊपर स्क्रॉल करें
+WindowsShortcuts.groups.185	इतिहास में नीचे स्क्रॉल करें
+WindowsShortcuts.groups.186	छोटा डैश – डालें (आवर्धक बंद होने पर)
+WindowsShortcuts.groups.187	लंबा डैश — डालें
+WindowsShortcuts.groups.188	मेन्यू में नेविगेशन
+WindowsShortcuts.groups.189	सबमेन्यू बंद करें
+WindowsShortcuts.groups.190	सबमेन्यू खोलें
+WindowsShortcuts.groups.191	संवाद बॉक्स
+WindowsShortcuts.groups.192	सक्रिय सूची खोलें
+WindowsShortcuts.groups.193	संवाद बॉक्स का अगला टैब
+WindowsShortcuts.groups.194	संवाद बॉक्स का पिछला टैब
+WindowsShortcuts.groups.195	अगला नियंत्रण
+WindowsShortcuts.groups.196	पिछला नियंत्रण
+WindowsShortcuts.groups.197	फ़ोकस वाले चेकबॉक्स की स्थिति बदलें
+WindowsShortcuts.groups.198	फ़ाइल चयन विंडो में एक स्तर ऊपर जाएँ
+WindowsShortcuts.groups.199	समूह का कोई दूसरा विकल्प चुनें
+WindowsShortcuts.groups.200	सेटिंग
+WindowsShortcuts.groups.201	सेटिंग के बीच जाएँ
+WindowsShortcuts.groups.202	सेटिंग का पिछला पेज
+WindowsShortcuts.groups.203	सेटिंग में चुना गया आइटम सक्रिय करें
+WindowsShortcuts.groups.204	सेटिंग में चुना गया आइटम सक्रिय करें
+WindowsShortcuts.groups.205	सेटिंग में पिछला नियंत्रण
+WindowsShortcuts.groups.206	सेटिंग में अगला नियंत्रण
+WindowsShortcuts.groups.207	Windows 10 की पुरानी सुविधाएँ
+WindowsShortcuts.groups.208	Cortana खोलें (Windows 10 के पुराने संस्करण)
+WindowsShortcuts.groups.209	चार्म्स मेनू
+WindowsShortcuts.groups.210	My People की सूचनाएँ (Shoulder Taps)
+WindowsShortcuts.groups.211	फ़ुल स्क्रीन ऐप में कमांड दिखाएँ
+WindowsShortcuts.groups.212	प्रारंभ मेन्यू की टाइल खिसकाएँ
+WindowsShortcuts.groups.213	प्रारंभ मेन्यू की टाइलों को एक फ़ोल्डर में रखें
+WindowsCommands.quickAdd	Windows कमांड तुरंत जोड़ें
+WindowsCommands.find	नाम या कमांड से खोजें
+WindowsCommands.groups.0	ऐप और फ़ाइलें
+WindowsCommands.groups.1	कैलकुलेटर
+WindowsCommands.groups.2	नोटपैड
+WindowsCommands.groups.3	स्निपिंग टूल
+WindowsCommands.groups.4	Paint
+WindowsCommands.groups.5	वर्ण मैप
+WindowsCommands.groups.6	फ़ाइल एक्सप्लोरर
+WindowsCommands.groups.7	डाउनलोड
+WindowsCommands.groups.8	रीसायकल बिन
+WindowsCommands.groups.9	सिस्टम उपकरण
+WindowsCommands.groups.10	कार्य प्रबंधक
+WindowsCommands.groups.11	रिमोट डेस्कटॉप कनेक्शन
+WindowsCommands.groups.12	कंट्रोल पैनल
+WindowsCommands.groups.13	इवेंट व्यूअर
+WindowsCommands.groups.14	वॉल्यूम मिक्सर
+WindowsCommands.groups.15	संसाधन मॉनिटर
+WindowsCommands.groups.16	सिस्टम जानकारी
+WindowsCommands.groups.17	आवर्धक
+WindowsCommands.groups.18	ऑन-स्क्रीन कीबोर्ड
+WindowsCommands.groups.19	Windows सेटिंग्स
+WindowsCommands.groups.20	डिस्प्ले सेटिंग
+WindowsCommands.groups.21	ध्वनि सेटिंग
+WindowsCommands.groups.22	Bluetooth सेटिंग
+WindowsCommands.groups.23	नेटवर्क और इंटरनेट सेटिंग
+WindowsCommands.groups.24	स्टार्टअप ऐप
+WindowsCommands.groups.25	इंस्टॉल किए गए ऐप
+WindowsCommands.groups.26	Windows Update
+WindowsCommands.groups.27	पावर और सत्र
+WindowsCommands.groups.28	अभी पुनरारंभ करें
+WindowsCommands.groups.29	60 सेकंड में पुनरारंभ करें
+WindowsCommands.groups.30	अभी बंद करें
+WindowsCommands.groups.31	60 सेकंड में बंद करें
+WindowsCommands.groups.32	साइन आउट करें
+WindowsCommands.groups.33	हाइबरनेट करें
+WindowsCommands.groups.34	निर्धारित शटडाउन या पुनरारंभ रद्द करें
+MouseGestures.quickAddShortcut	Windows कीबोर्ड शॉर्टकट तुरंत जोड़ें
+MouseGestures.clipboardHistory	क्लिपबोर्ड इतिहास
+MouseGestures.windowsSettings	Windows सेटिंग्स
+MouseGestures.runDialog	चलाएँ संवाद
+MouseGestures.snapLeft	विंडो बाईं ओर स्नैप करें
+MouseGestures.snapRight	विंडो दाईं ओर स्नैप करें
+MouseGestures.paste	चिपकाएँ
+MouseGestures.undo	पूर्ववत करें
+MouseGestures.showDesktop	डेस्कटॉप दिखाएँ या छिपाएँ
+MouseGestures.taskManager	कार्य प्रबंधक
+MouseGestures.taskView	कार्य दृश्य
+MouseGestures.edgeOrCorner	किनारा या कोना
+MouseGestures.middleClick	मध्य क्लिक
+MouseGestures.cornerDwell	सक्रिय कोना
+MouseGestures.pickScreenPosition	स्क्रीन की रूपरेखा पर कोई स्थान चुनें।
+MouseGestures.keyPress	कुंजी दबाना
+MouseGestures.triggerKey	सक्रियण कुंजी या शॉर्टकट
+MouseGestures.needTriggerKey	पहले सक्रियण कुंजी रिकॉर्ड करें।
+MouseGestures.directions	दिशा वाले जेस्चर
+MouseGestures.freehand	मुक्तहस्त जेस्चर
+MouseGestures.samplesLabel	जेस्चर के नमूने
+MouseGestures.testGesture	जेस्चर जाँचें
+MouseGestures.testHint	जाँचने के लिए फिर बनाएँ
+MouseGestures.drawSample	माउस बटन दबाए रखें और एक ही बार में जेस्चर बनाएँ।
+MouseGestures.currentGesture	मौजूदा जेस्चर
+MouseGestures.trialMatch	मौजूदा जेस्चर से मेल खाता है
+MouseGestures.trialOther	किसी दूसरे जेस्चर से मेल खाता है
+MouseGestures.candidateRanking	समानता के क्रम में संभावित जेस्चर
+MouseGestures.ambiguousMatch	दो जेस्चर बहुत ज़्यादा मिलते हैं
+MouseGestures.trialMiss	कोई स्पष्ट मिलान नहीं मिला
+MouseGestures.saveAsSample	नमूने के रूप में सहेजें
+MouseGestures.addSample	नमूना जोड़ें
+MouseGestures.removeSample	यह चित्र हटाएँ
+MouseGestures.similarShape	मिलता-जुलता जेस्चर
+MouseGestures.recordedSamples	सहेजा गया नमूना
+MouseGestures.validSample	नमूना रिकॉर्ड करने के लिए लंबी रेखा खींचें।
+MouseGestures.scopes	इस पर लागू
+MouseGestures.everywhere	हर जगह
+MouseGestures.allApps	सभी ऐप्स
+MouseGestures.addApp	ऐप जोड़ें
+MouseGestures.addAction	कार्रवाई जोड़ें
+MouseGestures.drawInstead	माउस से बनाएँ
+MouseGestures.hideDrawing	ड्राइंग क्षेत्र छिपाएँ
+MouseGestures.editAction	कार्रवाई संपादित करें
+MouseGestures.gesture	जेस्चर
+MouseGestures.action	कार्रवाई
+MouseGestures.does	कार्य
+MouseGestures.commandKind	कमांड
+MouseGestures.shortcutSequence	शॉर्टकट (क्रम से अधिकतम 3)
+MouseGestures.keysKind	कीबोर्ड शॉर्टकट
+MouseGestures.runKind	प्रोग्राम
+MouseGestures.resetEverywhere	डिफ़ॉल्ट ग्लोबल जेस्चर बहाल करें
+MouseGestures.resetApp	इस ऐप के डिफ़ॉल्ट जेस्चर बहाल करें
+MouseGestures.legend	गोले पर माउस का दायाँ बटन दबाकर रखें और तीर पर छोड़ें
+MouseGestures.targetWindow	जेस्चर उसी विंडो पर लागू होता है जहाँ आप दायाँ बटन दबाते हैं, भले ही आप दूसरी विंडो पर खींचें।
+MouseGestures.holdToDrag	दाएँ बटन से खींचने से पहले थोड़ा रुकें या Shift, Ctrl या Alt दबाकर रखें।
+MouseGestures.passedToApp	राइट-क्लिक ऐप को भेज दिया गया
+MouseGestures.browserPreset	ब्राउज़र प्रीसेट
+MouseGestures.explorerPreset	फ़ाइल एक्सप्लोरर प्रीसेट
+MouseGestures.startEmpty	बिना प्रीसेट शुरू करें
+MouseGestures.noGesturesAdded	अभी तक कोई जेस्चर नहीं जोड़ा गया है।
+MouseGestures.appGesturesOff	इस ऐप के लिए ग्लोबल जेस्चर समेत सभी जेस्चर बंद हैं।
+MouseGestures.noOwnGestures	इस ऐप के लिए अलग से कोई जेस्चर सेट नहीं है। ग्लोबल जेस्चर यहाँ काम करते हैं।
+MouseGestures.everywhereOff	ग्लोबल जेस्चर बंद हैं। अलग-अलग ऐप के लिए सेट किए गए जेस्चर अब भी काम करते हैं। ग्लोबल जेस्चर फिर से इस्तेमाल करने के लिए “हर जगह” चालू करें।
+MouseGestures.useEverywhere	ग्लोबल जेस्चर इस्तेमाल करें
+MouseGestures.back	पीछे जाएँ
+MouseGestures.forward	आगे जाएँ
+MouseGestures.closeWebTab	ब्राउज़र टैब बंद करें
+MouseGestures.upOneFolder	एक फ़ोल्डर ऊपर जाएँ
+MouseGestures.pickOne	जेस्चर चुनें
+MouseGestures.orDraw	ऊपर कोई जेस्चर चुनें या यहाँ माउस से बनाएँ
+MouseGestures.thisApp	यह ऐप
+MouseGestures.findCommand	कमांड खोजें
+MouseGestures.keepGoing	जेस्चर बनाते रहें…
+MouseGestures.tooShort	बहुत छोटा है, फिर से प्रयास करें
+MouseGestures.tooMany	दो से अधिक रेखाएँ
+MouseGestures.notRecognized	जेस्चर पहचाना नहीं गया। अधिकतम दो रेखाएँ बनाएँ, ऊपर, नीचे, बाएँ या दाएँ।
+MouseGestures.usedEverywhere	ग्लोबल कार्रवाई
+MouseGestures.used	उपयोग में
+MouseGestures.replaceAction	कार्रवाई बदलें
+MouseGestures.runCommand	WindowTabs कमांड चलाएँ
+MouseGestures.sendKeys	कीबोर्ड शॉर्टकट भेजें
+MouseGestures.runProgram	प्रोग्राम या स्क्रिप्ट चलाएँ
+MouseGestures.chooseCommand	कोई कमांड चुनें…
+MouseGestures.programTarget	प्रोग्राम, स्क्रिप्ट या लिंक
+MouseGestures.programArgs	आर्ग्युमेंट (वैकल्पिक)
+MouseGestures.runHidden	शुरू करते समय विंडो छिपाएँ
+MouseGestures.runHiddenHelp	बैकग्राउंड में चलने वाली स्क्रिप्ट की कंसोल विंडो छिपाने के लिए इसे चालू करें। जिस ऐप की विंडो आपको देखनी या इस्तेमाल करनी है, उसके लिए इसे बंद रखें।
+MouseGestures.chooseApp	ऐप चुनें
+MouseGestures.browseFile	फ़ाइल ब्राउज़ करें…
+MouseGestures.noInstalledApps	कोई ऐप नहीं मिला। फ़ाइल चुनने के लिए “फ़ाइल ब्राउज़ करें…” पर क्लिक करें।
+MouseGestures.chooseProgram	प्रोग्राम चुनें
+MouseGestures.executableFiles	प्रोग्राम (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|सभी फ़ाइलें (*.*)|*.*
+MouseGestures.name	नाम (वैकल्पिक)
+MouseGestures.add	जोड़ें
+MouseGestures.needGesture	ऊपर से कोई जेस्चर चुनें।
+MouseGestures.needCommand	चलाने के लिए कमांड चुनें।
+MouseGestures.needKeys	शॉर्टकट बॉक्स पर क्लिक करें और भेजने के लिए कुंजियाँ दबाएँ।
+MouseGestures.needTarget	चलाने के लिए प्रोग्राम का पथ, स्क्रिप्ट या कमांड दर्ज करें।
+MouseGestures.edgeTop	ऊपरी किनारा
+MouseGestures.edgeBottom	निचला किनारा
+MouseGestures.edgeLeft	बायाँ किनारा
+MouseGestures.edgeRight	दायाँ किनारा
+MouseGestures.scrollUp	ऊपर स्क्रॉल करें
+MouseGestures.scrollDown	नीचे स्क्रॉल करें
+MouseGestures.cornerTopLeft	ऊपरी बायाँ कोना
+MouseGestures.cornerTopRight	ऊपरी दायाँ कोना
+MouseGestures.cornerBottomLeft	निचला बायाँ कोना
+MouseGestures.cornerBottomRight	निचला दायाँ कोना
+MouseGestures.chooseAction	कार्रवाई चुनें
+MouseGestures.noAction	कोई नहीं
+MouseGestures.deleteBinding	असाइनमेंट हटाएँ
+MouseGestures.removeAction	कार्रवाई हटाएँ
+MouseGestures.customCommandsHeading	कस्टम प्रोग्राम और कमांड
+MouseGestures.customCommandsNote	कीबोर्ड शॉर्टकट, कमांड पैलेट या जेस्चर से ऐप, स्क्रिप्ट या सिस्टम उपकरण चलाएँ।
+MouseGestures.addCustomCommand	प्रोग्राम या कमांड जोड़ें
+MouseGestures.editCustomCommand	प्रोग्राम या कमांड संपादित करें
+MouseGestures.customCommandsEmpty	अभी तक कोई कस्टम प्रोग्राम या कमांड नहीं है।
+AppRules.differentPermissions	अलग अनुमतियाँ
+AppRules.permissionGuide	“अलग अनुमतियाँ” वाले ऐप भी समूह में जोड़े जा सकते हैं। टास्कबार आइकन मिलाने के लिए WindowTabs और समूह के सभी ऐप एक ही स्तर की अनुमतियों से चलाएँ। जहाँ संभव हो, सामान्य अनुमतियाँ इस्तेमाल करें।
+AppRules.permissionHint	अनुमतियाँ अलग हैं। टैब समूह में जोड़ सकते हैं, लेकिन विंडो बदलने पर पाबंदी हो सकती है। टास्कबार आइकन मिलाने के लिए WindowTabs और समूह के सभी ऐप एक ही स्तर की अनुमतियों से चलाएँ।
+AppRules.addApplication	ऐप जोड़ें
+AppRules.deleteRule	हटाएँ
+AppRules.applicationRuleExists	इस ऐप के लिए समूह बनाने का नियम पहले से मौजूद है।
+AppRules.groupingRules	अलग-अलग ऐप के समूह
+AppRules.applications	ऐप्स
+AppRules.addGroup	समूह जोड़ें
+AppRules.noGroups	अलग-अलग ऐप की विंडो एक साथ रखने के लिए “समूह जोड़ें” चुनें।
+AppRules.selectRule	संपादित करने के लिए कोई समूह या नियम चुनें। बदलाव अपने आप सहेजे जाते हैं।
+AppRules.newRule	नया नियम
+AppRules.groupRulesHelp	अलग-अलग ऐप की विंडो एक समूह में रखें। समूह में किसी ऐप पर क्लिक करके आप विंडो या टैब के शीर्षक, विंडो क्लास या कमांड लाइन के आधार पर विंडो चुन सकते हैं या ऐप को समूह से हटा सकते हैं। अगर कोई सक्रिय नियम ऐप की सभी विंडो पर लागू होता है, तो ऊपर की सूची में उस ऐप की सेटिंग नहीं बदली जा सकती।
+AppRules.handMadeHelp	“नया समूह” चुनें या टैब को खींचकर एक साथ रखें। दोबारा शुरू होने पर WindowTabs पहले उन विंडो के समूह बहाल करता है जो अब भी खुली हैं, फिर नियम और अपने आप समूह बनाने की सेटिंग लागू करता है। “समूह भंग करें” से समूह का रिकॉर्ड मिट जाता है और उसकी खुली विंडो अलग हो जाती हैं।
+AppRules.application	ऐप
+AppRules.chooseApplication	ऐप जोड़ें
+AppRules.ungroup	समूह भंग करें
+AppRules.removeFromGroup	समूह से हटाएँ
+AppRules.multiPickHint	कई ऐप चुनने के लिए Ctrl दबाकर क्लिक करें
+AppRules.browseApplication	ब्राउज़ करें…
+AppRules.findApplication	ऐप खोजें
+AppRules.applicationFiles	ऐप (*.exe)|*.exe
+AppRules.allWindows	सभी विंडो
+AppRules.targetGroup	लक्ष्य समूह
+AppRules.chooseGroup	मौजूदा समूह
+AppRules.enabled	सक्रिय
+AppRules.addRule	नियम जोड़ें
+AppRules.invalidRule	समूहीकरण का नियम अमान्य है
+AppRules.requiredFields	ऐप और लक्ष्य समूह चुनें।
+AppRules.requiredTitle	मिलान के लिए टेक्स्ट लिखें।
+AppRules.windowTitle	विंडो का शीर्षक
+AppRules.windowClass	विंडो क्लास
+AppRules.commandLine	कमांड लाइन
+AppRules.tabTitle	टैब का शीर्षक
+AppRules.tabTitleHint	टैब पर दिखने वाला शीर्षक। अगर आपने टैब का नाम बदला है, तो वही नाम इस्तेमाल होगा।
+AppRules.windowTitleHint	टाइटल बार का टेक्स्ट विंडो की सामग्री के साथ बदल सकता है।
+AppRules.windowClassHint	ऐप दोबारा शुरू करने पर भी आमतौर पर विंडो क्लास का नाम नहीं बदलता। अगर विंडो का शीर्षक अक्सर बदलता है, तो इस नाम का इस्तेमाल करें।
+AppRules.commandLineHint	सिर्फ़ लॉन्च आर्ग्युमेंट का मिलान होता है। प्रोग्राम का पथ शामिल नहीं होता। इससे pythonw या java जैसे एक ही प्रोग्राम से शुरू होने वाले ऐप की अलग-अलग पहचान की जा सकती है।
+AppRules.menuHeading	कौन-सी विंडो समूह में शामिल हों
+AppRules.noArguments	इस ऐप की खुली विंडो के लिए कोई लॉन्च आर्ग्युमेंट नहीं मिला।
+AppRules.openWindowsNow	कोई मान जोड़ने के लिए उस पर क्लिक करें। किसी भी एक पंक्ति से मिलान काफ़ी है।
+AppRules.noOpenWindows	इस ऐप की अभी कोई विंडो खुली नहीं है।
+AppRules.chipTip	सभी विंडो शामिल करें या विंडो या टैब के शीर्षक, विंडो क्लास या कमांड लाइन के आधार पर फ़िल्टर करें। आप ऐप को समूह से भी हटा सकते हैं।
+AppRules.description	चुनें कि किन ऐप की विंडो पर टैब दिखें। अपने आप समूह बनाने का विकल्प चालू करने पर एक ऐप की सभी विंडो एक समूह में आ जाती हैं। ऐप की विंडो देखने के लिए उसकी सूची खोलें।
+AppRules.tabs	टैब
+AppRules.autoGroup	स्वतः समूहीकरण
+AppRules.windowsApps	Windows ऐप
+AppRules.temporaryGroup	इस ऐप के लिए टैब बंद हैं। WindowTabs दोबारा शुरू होने पर यह विंडो समूह में वापस नहीं आएगी।
+AppRules.unidentifiedWindow	WindowTabs इस विंडो को पहचान नहीं पा रहा है। इसलिए दोबारा शुरू होने पर वह इसे समूह में वापस नहीं जोड़ पाएगा।
+AppRules.notKept	एक और विंडो का शीर्षक भी यही था। WindowTabs दोबारा शुरू होने पर यह विंडो समूह में वापस नहीं आएगी।
+AppRules.handMadeGroups	हाथ से समूह में जोड़ी गई विंडो
+AppRules.scanning	स्कैन किया जा रहा है…
+Workspaces.workspace	कार्यस्थान
+Workspaces.group	समूह
+Workspaces.expectedNumber	यहाँ एक मान्य पूर्णांक होना चाहिए।
+Workspaces.expectedText	यहाँ टेक्स्ट होना चाहिए।
+Workspaces.invalidDimensions	विंडो का सहेजा गया आकार अमान्य है।
+Workspaces.attachmentFailed	बहाल करने के बाद विंडो के समूह की पुष्टि नहीं हो सकी।
+Workspaces.independentWindows	बिना समूह की विंडो
+Workspaces.launchMissing	विंडो न मिलने पर ऐप अपने आप शुरू करें
+Workspaces.launchMissingDescription	कार्यस्थान या समूह बहाल करते समय कोई विंडो नहीं मिलती है तो WindowTabs उसका ऐप शुरू करके फिर से कोशिश करता है।
+Workspaces.includeIndependent	बिना समूह की विंडो शामिल करें
+Workspaces.independentDescription	टैब समूहों से बाहर की विंडो की स्थिति सहेजें।
+Workspaces.groupsNow	मौजूदा समूह
+Workspaces.groupsNowDescription	इस डेस्कटॉप के टैब और फलक फिर से व्यवस्थित करें।
+Workspaces.savedWorkspaces	सहेजे गए कार्यस्थान
+Workspaces.savedDescription	समूह और विंडो की स्थिति सहेजें।
+Workspaces.help	इस्तेमाल का तरीका\n1  विंडो के समूह बनाएँ, उनकी जगह तय करें और “कार्यस्थान सहेजें” पर क्लिक करें।\n2  कार्यस्थान या उसका कोई समूह चुनें और “चयन बहाल करें” पर क्लिक करें।\n3  नाम या विंडो के शीर्षक के मिलान का तरीका बदलने के लिए आइटम पर डबल-क्लिक करें या उस पर पॉइंटर रखकर संपादन बटन पर क्लिक करें।\nWindowTabs पहले खुली हुई विंडो में खोजता है। शीर्षक बदलने पर भी ऐप के ज़रिए विंडो की पहचान हो सकती है।\nडिफ़ॉल्ट रूप से, विंडो न मिलने पर WindowTabs उसका ऐप शुरू करने की कोशिश करता है। यह विकल्प बंद करने पर आप उपलब्ध ऐप नतीजों से शुरू कर सकते हैं।
+Workspaces.saveCurrent	कार्यस्थान सहेजें
+Workspaces.restoreSelected	चयन बहाल करें
+Workspaces.matchMethod	मिलान का तरीका
+Workspaces.exactMatch	सटीक मिलान
+Workspaces.startsWith	इससे शुरू होता है
+Workspaces.endsWith	इस पर समाप्त होता है
+Workspaces.contains	इसमें शामिल है
+Workspaces.regularExpression	रेगुलर एक्सप्रेशन
+Workspaces.restoreTitle	कार्यस्थान की बहाली
+Workspaces.restoredState	बहाल हो गया
+Workspaces.notFoundState	नहीं मिला
+Workspaces.failedState	विफल
+Workspaces.notFoundHint	हो सकता है कि ये विंडो बंद हों या इनके ऐप न चल रहे हों।
+Workspaces.noneSaved	अभी तक कोई कार्यस्थान नहीं सहेजा गया है
+Workspaces.invalidSetting	कार्यस्थान की सेटिंग अमान्य है
+Workspaces.dataWarnings	कार्यस्थान का डेटा
+Workspaces.titleInvalid	मिलान के लिए टेक्स्ट नहीं दिया गया है या उसमें 4,096 से ज़्यादा वर्ण हैं।
+Workspaces.unknownMatchMethod	शीर्षक मिलाने का तरीका अज्ञात है।
+Workspaces.expectedObject	यहाँ एक ऑब्जेक्ट होना चाहिए।
+Workspaces.expectedList	: यहाँ एक सूची होनी चाहिए।
+Workspaces.missingPlacement	विंडो की स्थिति उपलब्ध नहीं है।
+Workspaces.invalidTabLayout	सहेजा गया टैब लेआउट अमान्य है। समूह मौजूदा डिफ़ॉल्ट सेटिंग का उपयोग करेगा।
+Workspaces.invalidSplit	सहेजा गया विभाजित दृश्य अमान्य है। समूह को उसके बिना बहाल किया जाएगा।
+Workspaces.noValidWindows	इस समूह में कोई वैध विंडो नहीं है।
+Workspaces.unsupportedVersion	कार्यस्थान का यह संस्करण समर्थित नहीं है। सहेजे गए कार्यस्थान नहीं बदले जाएँगे।
+Diagnostics.rawReport	मूल JSON देखें
+Diagnostics.taskbarSummary	टास्कबार पर समूहीकरण
+Diagnostics.noGroups	एक से अधिक विंडो वाला कोई समूह नहीं है
+Diagnostics.combined	आइकन एक साथ दिखते हैं
+Diagnostics.singleWindow	एकल विंडो
+Diagnostics.displays	डिस्प्ले और स्केलिंग
+Diagnostics.primary	मुख्य
+Diagnostics.unknown	अज्ञात
+Diagnostics.environmentTitle	रनटाइम परिवेश
+Diagnostics.recentCrashes	हाल में हुए क्रैश
+Diagnostics.description	रिपोर्ट में विंडो के शीर्षक और फ़ाइल पथ शामिल नहीं होते। साझा करने से पहले इसे जाँच लें, ख़ासकर अगर आपने विंडो का विवरण शामिल किया है।
+Diagnostics.copyReport	रिपोर्ट JSON के रूप में कॉपी करें
+Diagnostics.includeWindowsHelp	विंडो का विवरण शामिल करें, जैसे प्रोग्राम का नाम, विंडो क्लास और टैब की सेटिंग। विंडो के शीर्षक शामिल नहीं होंगे।
+Diagnostics.refreshReport	रिपोर्ट रीफ़्रेश करें
+Diagnostics.reportCopied	रिपोर्ट कॉपी हो गई
+Diagnostics.reportRefreshed	रिपोर्ट रीफ़्रेश हो गई
+Diagnostics.reportTitle	समस्या निवारण रिपोर्ट
+Diagnostics.projectPage	प्रोजेक्ट पृष्ठ
+Diagnostics.reportIssue	समस्या की रिपोर्ट करें
+Diagnostics.releases	रिलीज़ देखें
+Diagnostics.releasesHint	रिलीज़ देखें ↗
+Diagnostics.openCrashLog	क्रैश लॉग
+Diagnostics.resourcesTitle	संसाधन
+Diagnostics.resourcesHelp	देखें कि WindowTabs कितना CPU और कितनी मेमोरी इस्तेमाल कर रहा है।
+Diagnostics.chartsHelp	समय के साथ संसाधनों के उपयोग में बदलाव देखने के लिए रिकॉर्डिंग चालू करें।
+Diagnostics.charts	चार्ट
+Diagnostics.chartsCpuMemory	CPU और मेमोरी
+Diagnostics.chartsSystemObjects	सिस्टम ऑब्जेक्ट
+Diagnostics.chartsWindowEvents	विंडो इवेंट
+Diagnostics.chartsGroupsTabs	समूह और टैब
+Diagnostics.pointForMeaning	विवरण देखने के लिए किसी आइटम पर पॉइंटर रखें।
+Diagnostics.privateMemoryMeaning	सिर्फ़ WindowTabs के लिए आवंटित मेमोरी। इसमें डिस्क पर भेजे गए पेज भी शामिल हैं।
+Diagnostics.dotNetObjectsMeaning	.NET ऑब्जेक्ट की मेमोरी। टैब के पूर्वावलोकन की मेमोरी अलग से गिनी जाती है।
+Diagnostics.heapFreeMeaning	नए ऑब्जेक्ट के लिए .NET हीप में आरक्षित जगह।
+Diagnostics.tabPicturesMeaning	टैब के पूर्वावलोकन में दिखाई जाने वाली हर छिपी विंडो का सबसे हाल का स्क्रीनशॉट।
+Diagnostics.compiledCodeMeaning	WindowTabs चलते समय .NET इस प्रोसेसर के लिए जो कोड कंपाइल करता है।
+Diagnostics.libraryDataMeaning	WindowTabs ने Windows और .NET की जो लाइब्रेरी लोड की हैं, उनका लिखने योग्य डेटा।
+Diagnostics.threadStacksMeaning	हर थ्रेड फ़ंक्शन कॉल और स्थानीय वेरिएबल के लिए जितनी मेमोरी इस्तेमाल करता है।
+Diagnostics.otherMemoryMeaning	बाकी निजी मेमोरी। इसमें नेटिव लाइब्रेरी की मेमोरी भी शामिल है।
+Diagnostics.cpuMeaning	माप के दौरान WindowTabs ने कुल CPU क्षमता का औसतन कितना प्रतिशत इस्तेमाल किया।
+Diagnostics.physicalMemoryMeaning	WindowTabs की मौजूदा RAM खपत। जहाँ संभव हो, साझा मेमोरी को इसमें नहीं गिना जाता।
+Diagnostics.threadsMeaning	हर समूह का अपना थ्रेड होता है। बाकी कामों के लिए WindowTabs दूसरे थ्रेड इस्तेमाल करता है।
+Diagnostics.handlesMeaning	फ़ाइलों, प्रोसेस और इवेंट जैसे सिस्टम ऑब्जेक्ट के खुले हुए हैंडल।
+Diagnostics.gdiObjectsMeaning	बिटमैप, फ़ॉन्ट और ब्रश जैसे ग्राफ़िक्स संसाधन।
+Diagnostics.userObjectsMeaning	विंडो, मेनू और आइकन जैसे इंटरफ़ेस ऑब्जेक्ट।
+Diagnostics.eventHooksMeaning	विंडो इवेंट पाने के लिए इस्तेमाल होने वाले हुक की कुल संख्या। इसमें ग्लोबल हुक भी शामिल हैं।
+Diagnostics.desktopHooksMeaning	डेस्कटॉप के सभी ऐप से विंडो बदलने जैसे इवेंट पाने वाले हुक।
+Diagnostics.groupsMeaning	सभी विंडो समूह। इनमें एक विंडो वाले समूह भी शामिल हैं।
+Diagnostics.tabsMeaning	सभी समूहों में विंडो की कुल संख्या।
+Diagnostics.dotNetObjects	.NET ऑब्जेक्ट
+Diagnostics.heapFree	हीप में खाली जगह
+Diagnostics.compiledCode	कंपाइल किया गया कोड
+Diagnostics.libraryData	लाइब्रेरी डेटा
+Diagnostics.threadStacks	थ्रेड स्टैक
+Diagnostics.otherMemory	अन्य
+Diagnostics.collecting	माप जारी है…
+Diagnostics.cpu	CPU
+Diagnostics.privateMemory	निजी मेमोरी
+Diagnostics.physicalMemory	भौतिक मेमोरी
+Diagnostics.managedHeap	.NET हीप
+Diagnostics.tabPictures	टैब पूर्वावलोकन
+Diagnostics.threads	थ्रेड
+Diagnostics.handles	हैंडल
+Diagnostics.gdiObjects	GDI ऑब्जेक्ट
+Diagnostics.userObjects	USER ऑब्जेक्ट
+Diagnostics.eventHooks	इवेंट हुक
+Diagnostics.desktopHooks	ग्लोबल हुक
+Diagnostics.groups	समूह
+Diagnostics.tabs	टैब

@@ -44,15 +44,15 @@ namespace Bemo
         private const uint WritableAny = 0x04 | 0x08 | 0x40 | 0x80;
 
         /// <summary>
-        /// `heapAddress` is an address inside the .NET heap, such as a pinned object's: the
-        /// reservation that holds it is the heap's.
+        /// `heapAddresses` are addresses inside the .NET heap, such as pinned objects: each
+        /// reservation that holds one is part of the managed heap.
         /// </summary>
-        public static ProcessMemoryParts Read(IntPtr heapAddress)
+        public static ProcessMemoryParts Read(params IntPtr[] heapAddresses)
         {
             var parts = new ProcessMemoryParts();
             var committedByAllocation = new Dictionary<long, long>();
             var stacks = new HashSet<long>();
-            IntPtr heapBase = IntPtr.Zero;
+            var heapBases = new HashSet<long>();
             var size = (IntPtr)Marshal.SizeOf(typeof(MEMORY_BASIC_INFORMATION));
             long address = 0;
             MEMORY_BASIC_INFORMATION info;
@@ -60,8 +60,14 @@ namespace Bemo
             {
                 long region = info.RegionSize.ToInt64();
                 long start = info.BaseAddress.ToInt64();
-                if (heapAddress != IntPtr.Zero && heapAddress.ToInt64() >= start && heapAddress.ToInt64() < start + region)
-                    heapBase = info.AllocationBase;
+                if (heapAddresses != null)
+                {
+                    foreach (var heapAddress in heapAddresses)
+                    {
+                        if (heapAddress != IntPtr.Zero && heapAddress.ToInt64() >= start && heapAddress.ToInt64() < start + region)
+                            heapBases.Add(info.AllocationBase.ToInt64());
+                    }
+                }
                 if (info.State == MEM_COMMIT)
                 {
                     if (info.Type == MEM_PRIVATE)
@@ -86,9 +92,12 @@ namespace Bemo
             // A 32-bit process on 64-bit Windows gives each thread a 64-bit stack beside its own.
             bool wow64 = Environment.Is64BitOperatingSystem && !Environment.Is64BitProcess;
             parts.Threads = wow64 ? stacks.Count / 2 : stacks.Count;
-            long heap;
-            if (heapBase != IntPtr.Zero && committedByAllocation.TryGetValue(heapBase.ToInt64(), out heap))
-                parts.DotNetHeap = heap;
+            foreach (var heapBase in heapBases)
+            {
+                long heap;
+                if (committedByAllocation.TryGetValue(heapBase, out heap))
+                    parts.DotNetHeap += heap;
+            }
             return parts;
         }
     }

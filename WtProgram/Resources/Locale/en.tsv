@@ -1,0 +1,1368 @@
+GroupTemplates.unreadable	WindowTabs can’t read this group template format. Your saved templates will remain unchanged.
+GroupTemplates.locationUnavailable	Couldn’t read this File Explorer location. Open the folder and save the group again.
+GroupTemplates.saveAsTemplate	Save as template
+GroupTemplates.launchNewGroup	Launch new group
+GroupTemplates.captureFailed	Could not save this group. Check that each tab still has an accessible application or folder.
+GroupTemplates.saving	A group is being saved. Try again when it finishes.
+GroupTemplates.saveFromGroup	Save group as template…
+GroupTemplates.description	Save a group as a template to launch it later.
+GroupTemplates.choose	Choose a group to save
+GroupTemplates.items	Launch items
+GroupTemplates.addItem	Add item
+GroupTemplates.removeItem	Remove
+GroupTemplates.title	Group templates
+GroupTemplates.save	Save current group as template
+GroupTemplates.openGroup	Launch new group from template
+GroupTemplates.manage	Manage group templates
+GroupTemplates.edit	Edit
+GroupTemplates.delete	Delete template
+GroupTemplates.target	Application, folder or file
+GroupTemplates.arguments	Arguments
+GroupTemplates.addFolder	Add folder…
+GroupTemplates.chooseDirectory	Choose folder…
+GroupTemplates.directory	Working directory
+GroupTemplates.help	Save a group’s apps and folders in tab order. Unsaved content and app sessions are not included.
+GroupTemplates.invalid	Use a unique name and keep at least one item. Check that all paths exist or leave the working directory blank.
+GroupTemplates.groupClosed	The destination group closed.
+GroupTemplates.alreadyOpen	A window was already open. No new window was found.
+GroupTemplates.leftGroup	The window closed or left the new group.
+GroupTemplates.groupUnconfirmed	Couldn’t confirm whether the window is still in the new group.
+GroupTemplates.attachFailed	The window opened but did not join the group in time.
+GroupTemplates.unknownApp	Unknown app
+GroupTemplates.hostOnly	Couldn’t determine how to launch this app.
+GroupTemplates.missingTarget	File or folder not found.
+GroupTemplates.editNotSaved	Changes weren’t saved. Check or remove the unavailable items.
+GroupTemplates.noneSaved	Nothing was saved. No launch items were available.
+GroupTemplates.packageDirectory	This app has no execution alias. Leave the Working directory field blank to launch it.
+Common.ok	OK
+Common.cancel	Cancel
+Common.save	Save
+Common.edit	Edit
+Common.refresh	Refresh
+Common.name	Name
+Common.title	Title
+Common.left	Left
+Common.top	Top
+Common.bottom	Bottom
+Common.center	Center
+Common.right	Right
+Common.never	Never
+Common.whenMaximized	Maximized
+Common.always	Always
+Common.operationFailed	Operation failed
+Messages.alreadyRunning	WindowTabs is already running.
+Messages.couldNotContinue	WindowTabs could not continue
+Messages.settingsSaveFailed	Settings save failed
+Messages.settingsError	Settings error
+Updates.prereleases	Pre-release
+Updates.prereleaseHint	Try new features early with pre-release builds. They may be less stable.
+Updates.skip	Skip this version
+Updates.reminders	Remind me about this version
+Updates.skipped	Reminders off for this version
+Updates.saveOnly	Download only
+Updates.save	Download file
+Updates.downloaded	Download complete
+Updates.saved	Download again
+Updates.title	WindowTabs updates
+Updates.available	Update available
+Updates.check	Check now
+Updates.checking	Checking…
+Updates.latest	You’re up to date
+Updates.failed	Could not check for updates
+Updates.download	Go to download
+Updates.install	Download and update
+Updates.installed	WindowTabs has updated to {0}
+Updates.restartHint	WindowTabs will restart to finish the update
+Updates.connecting	Connecting…
+Updates.downloading	Downloading
+Updates.verifying	Verifying…
+Updates.installFailed	Update failed. You can download this version from GitHub.
+Updates.openRelease	Open release page
+Updates.automatic	Auto-check
+Updates.description	Check for WindowTabs updates on GitHub daily
+Tray.exit	Exit WindowTabs
+Tray.errorTitle	WindowTabs ran into a problem
+Tray.errorText	WindowTabs is still running. Click to see the details in the crash log.
+MagicCards.fileExplorer	File Explorer
+MagicCards.window	Window
+SwitchScope.group	In group
+TabMenu.globalBorder	Default group border
+TabMenu.useGlobalBorder	Use global settings
+TabMenu.borderPreview	Active window
+TabMenu.borderThickness	Thickness
+TabMenu.borderCornerRadius	Corner radius
+TabMenu.borderBehavior	Behavior
+TabMenu.borderTabs	Include tab bar
+TabMenu.borderActiveOnly	Hide rather than dim inactive borders
+TabMenu.borderOpacityUnit	Opacity (%)
+TabMenu.borderInvalid	Enter #RRGGBB
+TabMenu.borderHex	Custom HEX color
+TabMenu.borderMatch	Match window corners
+TabMenu.borderCornerHint	Automatically match the window’s corners. Maximized windows always use square corners.
+TabMenu.borderAutoRadius	Auto corners
+TabMenu.borderOpacity	Group border opacity
+TabMenu.showGroupBorder	Show border for this group
+TabMenu.groupBorder	Group border
+TabMenu.borderWidth	Group border width
+TabMenu.borderColor	Group border color
+TabMenu.borderAuto	Use group color
+TabMenu.borderOff	Off
+TabMenu.borderEdit	Group border…
+TabMenu.borderPalette	Color
+TabMenu.borderRadius	Group border corner radius
+TabMenu.borderReset	Reset
+TabMenu.borderSquare	Square
+TabMenu.borderSample	Preview
+TabMenu.borderPinned	Unpin to see this border
+TabMenu.borderSingle	Add a second window to see this border
+TabMenu.taskbarIcon	Taskbar icon
+TabMenu.iconDocument	Document
+TabMenu.iconDrive	Drive
+TabMenu.iconPrinter	Printer
+TabMenu.iconRecycle	Recycle Bin
+TabMenu.setTabIcon	Set tab icon
+TabMenu.setTaskbarIcon	Set taskbar icon
+TabMenu.chooseEmoji	Choose emoji or text…
+TabMenu.searchEmoji	Search emoji
+TabMenu.emojiLoading	Loading emoji…
+TabMenu.emojiUnavailable	Couldn’t load emoji. Try the Common tab.
+TabMenu.emojiEmpty	No matching emoji
+TabMenu.emojiCategories.0	Common
+TabMenu.emojiCategories.1	Smileys & emotion
+TabMenu.emojiCategories.2	People & actions
+TabMenu.emojiCategories.3	Animals & nature
+TabMenu.emojiCategories.4	Food & drink
+TabMenu.emojiCategories.5	Travel & places
+TabMenu.emojiCategories.6	Activities & objects
+TabMenu.emojiCategories.7	Symbols & flags
+TabMenu.emojiResults	Search results
+TabMenu.emojiTones.0	Default skin tone
+TabMenu.emojiTones.1	Light skin tone
+TabMenu.emojiTones.2	Medium-light skin tone
+TabMenu.emojiTones.3	Medium skin tone
+TabMenu.emojiTones.4	Medium-dark skin tone
+TabMenu.emojiTones.5	Dark skin tone
+TabMenu.systemEmojiHint	Press Win + . to choose a Windows emoji.
+TabMenu.customIconInput	Paste an emoji or type text
+TabMenu.noIconChoices	No icons available
+TabMenu.iconStar	Star
+TabMenu.iconHeart	Heart
+TabMenu.iconHome	Home
+TabMenu.iconFolder	Folder
+TabMenu.iconNote	Notes
+TabMenu.iconBook	Reading
+TabMenu.iconWork	Work
+TabMenu.iconTools	Tools
+TabMenu.iconMusic	Music
+TabMenu.iconGame	Games
+TabMenu.iconGlobe	Web
+TabMenu.iconCoffee	Break
+TabMenu.currentIcon	Current
+TabMenu.tabIcon	Tab icon
+TabMenu.systemTabIcons	Windows icons
+TabMenu.appTabIcons	Open applications
+TabMenu.recentTabIcons	Recent custom icons
+TabMenu.iconApplication	Application
+TabMenu.iconInformation	Information
+TabMenu.iconWarning	Warning
+TabMenu.iconError	Error
+TabMenu.iconQuestion	Question
+TabMenu.iconShield	Shield
+TabMenu.closeSelected	Close selected tabs
+TabMenu.windowBehavior	Window behavior
+TabMenu.groupTopmost	Pin group on top
+TabMenu.keepWindowSizes	Keep each window’s size and position
+TabMenu.transparentMode	Keep inactive windows off-screen
+TabMenu.transparentModeNote	Useful for transparent windows.
+TabMenu.dragToPlace	Drag a tab along the edge with the right button
+TabMenu.dragToChangePosition	Drag a tab to another edge with the right button
+TabMenu.draggedPlace	Custom position
+TabMenu.split	Split view
+TabMenu.splitPickRight	Window on the right…
+TabMenu.splitPickBelow	Window below…
+TabMenu.splitPickLeft	Window on the left…
+TabMenu.splitPickAbove	Window above…
+TabMenu.splitEmpty	Drop a tab or window here
+TabMenu.splitChoose	Choose a window…
+TabMenu.splitOr	or
+TabMenu.click	Click
+TabMenu.pickAdd	Add
+TabMenu.pickToggle	Toggle
+TabMenu.pickMultiple	Multi-select
+TabMenu.pickRange	Range
+TabMenu.closeWindows	Close windows…
+TabMenu.addSelectedCount	Add selected ({0})
+TabMenu.createGroupCount	New group ({0})
+TabMenu.addToWindowGroup	Add to the group containing: {0}
+TabMenu.closeSelectedCount	Close selected ({0})
+TabMenu.selectionHidden	Selected outside these results: {0}
+TabMenu.pinnedProtected	Pinned — protected
+TabMenu.confirmSelection	Confirm
+TabMenu.addExisting	Add an existing window
+TabMenu.splitSearch	Find a window for this pane by title or app name
+TabMenu.splitShow	Show split view
+TabMenu.splitNoWindows	No other windows
+TabMenu.splitMerge	End split view
+TabMenu.splitMakeStacked	Switch to top and bottom
+TabMenu.splitMakeSideBySide	Switch to side by side
+TabMenu.splitSwap	Swap panes
+TabMenu.splitEqual	Equal panes
+TabMenu.splitRatio	Split divider
+TabMenu.splitFailed	These windows could not fit the split layout. Split view has ended.
+TabMenu.top	Top
+TabMenu.bottom	Bottom
+TabMenu.showIconsOnly	Show icons only
+TabMenu.newTab	New tab
+TabMenu.renameTab	Rename
+TabMenu.restoreTabName	Reset name
+TabMenu.pinTab	Pin
+TabMenu.unpinTab	Unpin
+TabMenu.sortTabs	Sort by app and title
+TabMenu.combineTaskbarIcons	Combine taskbar icons
+TabMenu.combineBlockedPermissions	Icons not combined. Check that WindowTabs and every app in the group are running with the same permissions.
+TabMenu.combineBlockedDesktop	Icons not combined. Windows didn’t report which virtual desktop these windows are on.
+TabMenu.combineBlockedPlacement	Icons not combined. Windows blocked moving the taskbar button to this virtual desktop.
+TabMenu.chooseTabIconFile	Choose from file…
+TabMenu.changeTabIcon	Change tab icon…
+TabMenu.restoreTabIcon	Restore tab icon
+TabMenu.invalidTabIcon	This file could not be read as an icon or image.
+TabMenu.changeTaskbarIcon	Change taskbar icon…
+TabMenu.restoreTaskbarIcon	Restore taskbar icon
+TabMenu.taskbarIconFiles	Icon files (*.ico, *.png, *.jpg, *.jpeg, *.bmp, *.gif, *.exe, *.dll)|*.ico;*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.exe;*.dll|All files (*.*)|*.*
+TabMenu.numberShortcut	Switch tabs by number
+TabMenu.tabShortcuts	Use tab shortcuts
+TabMenu.enableTabs	Use tabs
+TabMenu.autoGroupWindows	Auto-group windows
+TabMenu.close	Close
+TabMenu.closeOthers	Close other tabs
+TabMenu.closeToRight	Close tabs to the right
+TabMenu.closeBelow	Close tabs below
+TabMenu.closeAll	Close all tabs
+TabMenu.settings	Settings…
+DropMenu.copy	Copy
+DropMenu.move	Move
+DropMenu.moveTo	Move to %1
+DropMenu.copyTo	Copy to %1
+TitleBarDrop.holdShift	Hold Shift
+TitleBarDrop.holdCtrl	Hold Ctrl
+TitleBarDrop.off	Off
+SettingsWindow.title	WindowTabs Settings
+SettingsWindow.search	Search
+SettingsWindow.searchSettings	Search settings
+SettingsWindow.searchSuggestions	Search suggestions
+SettingsWindow.sidebar	Sidebar
+SettingsWindow.searchResults	Search results
+SettingsWindow.noMatches	No matching settings.
+SettingsWindow.followWindows	Follow Windows
+SettingsWindow.howToUse	How to use
+SettingsWindow.pageScroll	Page scroll bar
+Pages.general	General
+Pages.appearance	Appearance
+Pages.shortcuts	Shortcuts
+Pages.appRules	App rules
+Pages.workspaces	Workspaces
+Pages.diagnostics	Support
+Pages.mouseGestures	Gestures
+Settings.colorWords	tab color colour
+Settings.tabTextWords	tab text title font color colour close button
+Settings.sizeWords	size
+Settings.hotkeyWords	hotkey
+Settings.theme.caption	Theme
+Settings.theme.description	“System” follows the Windows app theme.
+Settings.theme.keywords	dark mode
+Settings.language.caption	Language
+Settings.language.description	“Follow Windows” uses your display language if available, or English.
+Settings.language.keywords	locale
+Settings.launchAtSignIn.caption	Start with Windows
+Settings.launchAtSignIn.description	Runs in the system tray after you sign in.
+Settings.launchAtSignIn.keywords	startup autostart
+Settings.restoreSession.caption	Restore the last session after sign-in
+Settings.restoreSession.description	Restores groups, positions and split views.
+Settings.restoreSession.keywords	session reboot
+Settings.enableTabsByDefault.caption	Use tabs for new apps
+Settings.enableTabsByDefault.description	Only apps first discovered after this change. Existing apps keep their tab setting.
+Settings.dimInactiveGroups.caption	Dim tabs in inactive groups
+Settings.dimInactiveGroups.description	Make the active group easier to spot.
+Settings.dimInactiveGroups.keywords	fade
+Settings.mouseGestures.caption	Use gestures
+Settings.mouseGestures.description	Draw with the right mouse button or press a configured key to run an action.
+Settings.mouseGestures.keywords	mouse gestures stroke drag right click right-drag
+Settings.gestureHint.caption	Show a hint while drawing
+Settings.gestureHint.description	Shows the gesture’s action next to the pointer.
+Settings.gestureHint.keywords	tooltip mouse gesture feedback
+Settings.gestureTrail.caption	Show trail while drawing
+Settings.gestureTrail.description	Draws the stroke line on screen while holding the right button.
+Settings.gestureTrail.keywords	mouse gesture trail line path stroke
+Settings.screenEdge.caption	Screen edge
+Settings.screenEdge.description	Scroll or middle-click at an outer screen edge to run an action.
+Settings.screenEdge.keywords	mouse gesture edge wheel middle click border volume
+Settings.hotCorners.caption	Screen corners
+Settings.hotCorners.description	Rest the pointer in an outer corner of the screen to run an action.
+Settings.hotCorners.keywords	mouse gesture hot corner trigger
+Settings.freehandSimilarity.caption	Freehand gesture similarity threshold (%)
+Settings.freehandSimilarity.description	The closest gesture must reach this similarity to trigger.
+Settings.freehandSimilarity.keywords	mouse gesture shape match threshold sensitivity
+Settings.hotCornerDelay.caption	Corner trigger delay (ms)
+Settings.hotCornerDelay.description	How long the pointer stays in a corner before the action runs.
+Settings.hotCornerDelay.keywords	hot corner delay dwell timeout ms
+Settings.pauseInFullScreen.caption	Pause while a full-screen app runs
+Settings.pauseInFullScreen.description	The app handles shortcuts and gestures. Notifications appear afterward.
+Settings.pauseInFullScreen.keywords	fullscreen do not disturb
+Settings.keepStrip	Thin strip
+Settings.hideFully	Hidden
+Settings.followAutoHide	Default
+Settings.autoHideStyle.caption	Hide style
+Settings.autoHideStyle.description	Hover over the strip to show tabs. In Hidden mode, use the group’s title bar.
+Settings.autoHideStyle.keywords	auto-hide tabs hover
+Settings.hideSingleTab.caption	Single-window hide style
+Settings.hideSingleTab.description	Defaults to your auto-hide settings.
+Settings.hideSingleTab.keywords	single tab auto-hide
+Settings.autoHide.caption	Auto-hide tabs
+Settings.autoHide.description	Choose when to hide the tab bar.
+Settings.autoHide.keywords	collapse
+Settings.titleBarDrop.caption	Drag title bars to group windows
+Settings.titleBarDrop.description	Release when the window’s tab is next to another tab.
+Settings.titleBarDrop.keywords	drag drop window merge
+Settings.groupBorderStyle.description	Choose whether to include the tab bar and edit the default border style.
+Settings.groupBorderStyle.keywords	outline frame hex rounding opacity thickness color radius include tabs strip active group only inactive behavior
+Settings.borderIncludesTabs.caption	Include tabs in the group border
+Settings.borderIncludesTabs.description	Extend the outline around the visible tab bar outside the window.
+Settings.borderIncludesTabs.keywords	wrap frame strip
+Settings.activeGroupBorderOnly.caption	Only show the active group’s border
+Settings.activeGroupBorderOnly.description	Hide inactive group borders instead of dimming them.
+Settings.activeGroupBorderOnly.keywords	focus inactive outline
+Settings.showGroupBorders.caption	Show group borders
+Settings.showGroupBorders.description	Outline groups of two or more windows.
+Settings.showGroupBorders.keywords	outline frame thickness rounding
+Settings.iconsOnly.description	Tabs show their icons without titles.
+Settings.iconsOnly.keywords	compact titles
+Settings.showTabsOnSwitch.caption	Show tabs briefly after switching
+Settings.showTabsOnSwitch.description	Shows the tab bar for about a second.
+Settings.showTabsOnSwitch.keywords	peek
+Settings.tabPosition.caption	Position tabs
+Settings.tabPosition.keywords	move vertical horizontal sidebar top bottom left right
+Settings.tabColumnWidthHint	Drag the edge to resize a vertical tab bar for one group. At minimum width, only icons appear.
+Settings.tabColumnWidth.caption	Vertical tab width
+Settings.tabColumnWidth.keywords	vertical sidebar width size
+Settings.tabAlignment.caption	Align tabs
+Settings.tabAlignment.description	Drag a tab along the edge with the right mouse button.
+Settings.tabAlignment.keywords	move alignment position
+Settings.combineTaskbarIcons.caption	Combine taskbar icons per group
+Settings.combineTaskbarIcons.keywords	merge
+Settings.replaceAltTab.caption	Use WindowTabs for Alt+Tab
+Settings.replaceAltTab.description	Replaces the Windows switcher.
+Settings.replaceAltTab.keywords	task switcher
+Settings.switcherStyle.caption	Switcher style
+Settings.switcherStyle.description	Horizontal icons, Vertical lists or Magic cards.
+Settings.switcherStyle.keywords	layout
+Settings.switcherShortcuts.caption	Use switcher shortcuts
+Settings.switcherShortcuts.description	Q searches. F shows keys. G toggles your group, T the selected one.
+Settings.switcherShortcuts.keywords	Alt+Tab
+Settings.groupWindowsInSwitcher.caption	Group windows in Alt+Tab
+Settings.groupWindowsInSwitcher.description	Each group appears once, with its taskbar icon.
+Settings.groupWindowsInSwitcher.keywords	switcher
+Settings.nextTab.caption	Switch to next tab
+Settings.nextTab.description	Show the next window in this tab group.
+Settings.previousTab.caption	Switch to previous tab
+Settings.previousTab.description	Show the previous window in this tab group.
+Settings.lastUsedTab.caption	Switch to last used tab
+Settings.lastUsedTab.description	Switch between this tab and the one you last used.
+Settings.lastUsedTab.keywords	hotkey recent back toggle alternate
+Settings.searchTabs.caption	Switch windows
+Settings.searchTabs.description	Switch to a window by title or app name.
+Settings.searchTabs.keywords	find
+Settings.switchGroups.caption	Switch groups
+Settings.switchGroups.description	Switch to a window group by name, title or app.
+Settings.switchGroups.keywords	find group tabs
+Settings.listNext.caption	Move down the list
+Settings.listNext.description	Works like ↓ in the command palette and window search only.
+Settings.listNext.keywords	next down select move palette search
+Settings.listPrevious.caption	Move up the list
+Settings.listPrevious.description	Works like ↑ in the command palette and window search only.
+Settings.listPrevious.keywords	previous up select move palette search
+Settings.commandPalette.caption	Command palette
+Settings.commandPalette.description	Find commands and settings by name. Choose one to run it or change its value.
+Settings.commandPalette.keywords	actions search everywhere
+Settings.newTab.caption	New tab
+Settings.newTab.description	Open another window of the active tab’s app.
+Settings.newTab.keywords	new window start launch
+Settings.closeTab.caption	Close tab
+Settings.closeTab.description	Close the window shown in the active tab.
+Settings.closeTab.keywords	close window
+Settings.workspaceWords	workspace layout
+Settings.saveWorkspace.caption	Save workspace
+Settings.saveWorkspace.description	Save the current windows, groups and positions as a new workspace.
+Settings.restoreWorkspace.caption	Restore workspace
+Settings.restoreWorkspace.description	Restore the workspace you most recently saved or restored.
+Settings.splitWords	split view pane
+Settings.editGroups.caption	Edit groups…
+Settings.editGroups.description	Move tabs between groups or merge entire groups. Save to apply your changes.
+Settings.editGroups.keywords	group editor layout rearrange organize
+Settings.splitPickRight.caption	Window on the right…
+Settings.splitPickRight.description	Choose an open window to place to the right of the current window.
+Settings.splitPickBelow.caption	Window below…
+Settings.splitPickBelow.description	Choose an open window to place below the current window.
+Settings.splitPickLeft.caption	Window on the left…
+Settings.splitPickLeft.description	Choose an open window to place to the left of the current window.
+Settings.splitPickAbove.caption	Window above…
+Settings.splitPickAbove.description	Choose an open window to place above the current window.
+Settings.splitFocusLeft.caption	Focus the pane to the left
+Settings.splitFocusLeft.description	Send keyboard input to the pane to the left of the current pane.
+Settings.splitFocusRight.caption	Focus the pane to the right
+Settings.splitFocusRight.description	Send keyboard input to the pane to the right of the current pane.
+Settings.splitFocusUp.caption	Focus the pane above
+Settings.splitFocusUp.description	Send keyboard input to the pane above the current pane.
+Settings.splitFocusDown.caption	Focus the pane below
+Settings.splitFocusDown.description	Send keyboard input to the pane below the current pane.
+Settings.switchTabsByNumber.description	Hold the selected key and press 1–9.
+Settings.switchTabsByNumber.keywords	digit
+Settings.numberShortcut.caption	Modifier key for 1–9
+Settings.numberShortcut.keywords	number
+Settings.enableNumberLeader.caption	Switch tabs with a leader key
+Settings.enableNumberLeader.description	Press the leader key, then type the keys shown on the tab. Esc cancels.
+Settings.leaderKeys.caption	Selection keys
+Settings.leaderKeys.description	Enter keys in tab order. Use each key only once.
+Settings.leaderKeys.keywords	leader keys letters home row
+Settings.leaderKeyPresets.0	123456789
+Settings.leaderKeyPresets.1	QWERTYUIOP
+Settings.leaderKeyPresets.2	ASDFGHJKL;
+Settings.invalidLeaderKeys	Enter at least one key. Use A–Z, 0–9 or punctuation that doesn’t require Shift. Don’t repeat keys.
+Settings.numberLeader.caption	Leader key
+Settings.tabColors	Tab color
+Settings.customTabColor	Custom…
+Settings.clearTabColor	Clear color
+Settings.rememberTabColor	Remember color for this app
+Settings.rememberGroupColor	Remember color for this group
+Settings.tabColorNames.0	Grey
+Settings.tabColorNames.1	Blue
+Settings.tabColorNames.2	Red
+Settings.tabColorNames.3	Mustard
+Settings.tabColorNames.4	Green
+Settings.tabColorNames.5	Pink
+Settings.tabColorNames.6	Purple
+Settings.tabColorNames.7	Petrol
+Settings.tabColorNames.8	Orange
+Settings.tabColorNames.9	Violet
+Settings.tabColorNames.10	Olive
+Settings.tabColorNames.11	Rose
+Settings.tabColorNames.12	Moss
+Settings.tabColorNames.13	Navy
+Settings.tabColorNames.14	Teal
+Settings.tabColorNames.15	Rust
+Settings.tabColorNames.16	Black
+Settings.tabColorNames.17	White
+Settings.tabColorSample	Aa
+Settings.tabColorMode.caption	Tab color coding
+Settings.tabColorMode.description	Auto-assign colors by window or app.
+Settings.tabColorMode.keywords	colorize rainbow
+Settings.colorsOff	Off
+Settings.byWindow	By window
+Settings.byApp	By app
+Settings.tabColorMenuHint	Choose a color for a tab from its menu. This color takes priority even when automatic coloring is off.
+Settings.tabColorStyle.caption	Show colors as
+Settings.tabColorStyle.keywords	stripe fill
+Settings.tabColorPreset.caption	Tab color preset
+Settings.tabColorPreset.keywords	tab colors colour theme palette scheme
+Settings.stripe	Stripe
+Settings.fill	Fill
+Settings.numberShortcutMenuHint	Use the tab menu to turn number shortcuts on or off for individual apps.
+Settings.tabShortcutsHint	Tab shortcuts work only in windows with tabs. You can turn them off for individual apps from the tab menu.
+Settings.numberShortcutOff	Off
+Settings.numberShortcutCtrl	Ctrl
+Settings.numberShortcutAlt	Alt
+Settings.activateOnHover.caption	Switch tabs on hover
+Settings.activateOnHover.description	Rest the pointer on a tab instead of clicking.
+Settings.activateOnHover.keywords	mouse over
+Settings.tabHoverPreview.caption	Preview a tab's window on hover
+Settings.tabHoverPreview.description	Hover over an inactive tab to preview its window and see the full title.
+Settings.tabHoverPreview.keywords	thumbnail screenshot picture hover card
+Settings.shiftScroll.caption	Switch tabs with Shift + scroll
+Settings.shiftScroll.description	Works anywhere over a grouped window. Over the tab bar, Shift isn't needed.
+Settings.shiftScroll.keywords	wheel
+Settings.ctrlScroll.caption	Move tabs with Ctrl + scroll
+Settings.ctrlScroll.description	Scroll over the tab bar to move the active tab.
+Settings.ctrlScroll.keywords	wheel reorder
+Settings.middleClickClose.caption	Middle-click closes a tab
+Settings.middleClickClose.description	Press the wheel on a tab to close its window.
+Settings.middleClickClose.keywords	wheel click
+Settings.tabTextColor.caption	Text
+Settings.tabOpacity.caption	Tab opacity (%)
+Settings.tabOpacity.description	Below 100%, tabs become opaque on hover.
+Settings.tabOpacity.keywords	transparency transparent see-through alpha
+Settings.activeTabIndicator.caption	Active tab indicator
+Settings.activeTabIndicator.description	Choose how to highlight the active tab.
+Settings.activeTabIndicator.keywords	selected tab highlight
+Settings.indicatorStyles.0	Long bar
+Settings.indicatorStyles.1	Short bar
+Settings.indicatorStyles.2	Side bar
+Settings.indicatorStyles.3	Outline
+Settings.indicatorStyles.4	Off
+Settings.tabTextBold.caption	Bold tab text
+Settings.tabTextBold.description	Choose which tab titles to display in bold.
+Settings.tabAddButton.caption	Show new tab button
+Settings.tabAddButton.keywords	plus add existing window hover show hide
+Settings.addButtonHover	On hover
+Settings.tabCloseButton.caption	Show close buttons
+Settings.tabCloseButton.description	Choose which tabs show the × button.
+Settings.tabCloseButton.keywords	close button x hide
+Settings.closeOnActiveAndHover	Active and hovered tabs
+Settings.closeOnActive	Active tab only
+Settings.boldAllTabs	All tabs
+Settings.tabNormalBgColor.caption	Inactive tab
+Settings.tabActiveBgColor.caption	Active tab
+Settings.tabHighlightBgColor.caption	Hovered tab
+Settings.tabFlashBgColor.caption	Tab asking for attention
+Settings.tabFlashBgColor.description	This color appears when the window requests attention, such as when its taskbar button flashes.
+Settings.tabFlashBgColor.keywords	tab flash attention alert danger notify blink color colour
+Settings.tabStyle.caption	Tab style
+Settings.tabStyle.description	Choose a tab shape. Side tabs always use Floating.
+Settings.tabStyle.keywords	shape folder floating pill
+Settings.tabHeightHint	Tabs on the left or right are at least 32 px tall.
+Settings.tabHeight.caption	Tab height
+Settings.tabMaxWidth.caption	Maximum tab width
+Settings.tabOverlap.caption	Tab spacing
+Settings.tabOverlap.keywords	gap
+Settings.tabIndent.caption	Side margin
+Settings.tabIndent.description	Distance from the window edges.
+Settings.tabIndent.keywords	indent padding
+Settings.appRules.description	Choose which apps use tabs and which group their windows automatically.
+Settings.appRules.keywords	process program
+Settings.workspaces.description	Save and restore window layouts.
+Settings.workspaces.keywords	session
+Settings.diagnostics.description	View a diagnostic report and find out where to get help.
+Settings.diagnostics.keywords	about version log
+Settings.recordResources.caption	Record resource usage
+Settings.recordResources.description	Records usage every 5 seconds and keeps the last 24 hours in memory only.
+Settings.recordResources.keywords	cpu memory history usage monitor leak
+Settings.settingsLocation.caption	Location
+Settings.settingsLocation.keywords	folder path portable
+Settings.settingsBackup.caption	Back up and restore
+Settings.settingsBackup.description	Importing replaces settings and restarts the app.
+Settings.settingsBackup.keywords	export import
+Settings.settingsReset.caption	Reset to defaults
+Settings.settingsReset.description	Keeps app rules, workspaces and templates by default, then restarts.
+Settings.settingsReset.keywords	factory
+Notices.lastSession	Last session
+Notices.restoring	Restoring…
+Notices.deleted	Deleted
+Notices.groupNotOpen	Group is not open
+Notices.unknownApp	No app information was saved for this window
+Notices.storeApp	This Microsoft Store app can’t start automatically. Open it and try restoring again.
+Notices.noWindowLeft	The app is running, but none of its windows match
+Notices.noWindowAfterStart	The app started, but no window appeared before the timeout
+Notices.appGone	App file no longer exists
+Notices.notRunning	App is not running
+General.sessionOff	Off
+General.sessionWindows	Open windows only
+General.sessionApps	Also reopen closed apps
+General.settingsImportFiles	Settings file (*.json;*.txt)|*.json;*.txt|All files (*.*)|*.*
+General.settingsFile	Settings file
+General.openFolder	Open folder
+General.export	Export…
+General.import	Import…
+General.settingsFileHelp	WindowTabs uses the settings file next to WindowTabs.exe if one exists (portable mode). Otherwise, it uses %APPDATA%\\WindowTabs. In that folder, WindowTabs reads WindowTabsSettings.json first. If it’s missing, it reads the older WindowTabsSettings.txt file.
+General.exported	Settings exported.
+General.reset	Reset…
+General.resetConfirm	Reset
+General.resetTitle	Reset settings
+General.resetMessage	Reset settings and restart WindowTabs? A backup will be saved first so you can import it later.\n\nClearing “App rules” also removes gestures and custom commands. Clearing “Workspaces” also removes group templates and the last saved session.
+General.resetAlsoClear	Also clear:
+General.importTitle	Import settings
+General.notSettingsFile	This file does not contain WindowTabs settings.
+General.tabMenuHint	Use the tab menu to change this for one group.
+General.startup	Startup
+General.tabBehavior	Tab behavior
+General.taskbar	Taskbar
+General.windowSwitcher	Window switcher
+Appearance.system	System
+Appearance.light	Light
+Appearance.dark	Dark
+Appearance.explorerPreview	File Explorer theme preview
+Appearance.tabColors	Tab colors
+Appearance.show	Show
+Appearance.colorPreset	Color preset
+Appearance.custom	Custom
+Appearance.switcherMagic	Magic cards
+Appearance.switcherHorizontal	Horizontal
+Appearance.switcherVertical	Vertical
+Appearance.tabStyles.0	Joined
+Appearance.tabStyles.1	Folder
+Appearance.tabStyles.2	Floating
+Appearance.textBefore	Before
+Appearance.textAfter	After
+Appearance.colorsByCoding	Tab colors are set automatically when you use “Fill” with “By window” or “By app”.
+Appearance.textAdjusted	Text color is adjusted on some tabs to stay readable.
+Appearance.resetColors	Reset colors
+Appearance.swapActiveInactive	Swap active and inactive tab colors
+Appearance.tabLayout	Tab layout
+Appearance.resetTabLayout	Reset tab layout
+Appearance.presets.0	Default
+Appearance.presets.1	Slate
+Appearance.presets.2	Sand
+Appearance.presets.3	Amber
+Appearance.presets.4	Windows accent
+Appearance.pickerHelp	Color picker: arrow keys adjust saturation and brightness; Shift + arrow keys adjust hue
+Appearance.chooseColor	Choose color
+Appearance.decrease	Decrease
+Appearance.increase	Increase
+Shortcuts.keyboard	Keyboard
+Shortcuts.startHere	Start here
+Shortcuts.startHereNote	Type a few letters to find a window or group, run a command, or change a setting.
+Shortcuts.mouse	Mouse
+Shortcuts.keyboardNote	Click a shortcut and press the new keys. Esc cancels. In the palette, use Alt+Enter.
+Shortcuts.restoreDefaultsHelp	Restore the default shortcuts on this page and for commands and lists in the command palette. This also clears shortcuts assigned to windows or groups.
+Shortcuts.restoreDefaults	Restore default shortcuts
+Shortcuts.inUse	Shortcut already in use
+Shortcuts.inUseByAnotherApp	Shortcut is used by another application
+Shortcuts.alreadySet	Already set
+Shortcuts.usedByPalette	Used by the command palette (set shortcut)
+Shortcuts.includeCtrlOrAlt	F1–F24, Ctrl+key or Alt+key
+Shortcuts.includeCtrlAltOrTab	Tab, Shift+Tab, F1–F24, Ctrl+key or Alt+key
+Shortcuts.pressShortcut	Press a shortcut…
+Shortcuts.pressKeys	Press keys, one after another…
+Shortcuts.notSet	Not set
+Commands.borderWidth.description	Outline this group when it has at least two windows. Pinning keeps its own outline.
+Commands.borderWidth.keywords	frame thickness outline
+Commands.borderRadius.description	Round the corners of this group’s border or choose square corners.
+Commands.borderRadius.keywords	curve frame outline shape rounding
+Commands.useGlobalBorder.description	Use the global border visibility, appearance and behavior for this group.
+Commands.useGlobalBorder.keywords	border reset inherit
+Commands.groupBorderVisible.description	Override the global border switch for this group.
+Commands.borderActiveOnly.caption	Show this group’s border only when active
+Commands.borderActiveOnly.description	Hide this group’s border when another window is active.
+Commands.borderActiveOnly.keywords	focus inactive outline
+Commands.borderTabs.caption	Include tabs in this group’s border
+Commands.borderTabs.description	Wrap this group’s border around its visible tab bar.
+Commands.borderTabs.keywords	outline strip frame
+Commands.borderOpacity.description	Set the opacity of this group’s border. Inactive borders are dimmed.
+Commands.borderOpacity.keywords	transparency outline
+Commands.borderColor.description	Choose a border color for this group or follow its saved tab color.
+Commands.borderColor.keywords	frame outline accent
+Commands.switchGroupWindows.caption	Switch windows in this group
+Commands.switchGroupWindows.description	Choose a window from this tab group.
+Commands.splitWords	split view pane
+Commands.splitSwap.description	Swap the two sides of the split that contains the focused pane.
+Commands.splitEqualize.description	Give both sides of the current split equal space.
+Commands.splitTurn.caption	Toggle split direction
+Commands.splitTurn.description	Switch the current split between side-by-side and stacked panes.
+Commands.splitClosePane.caption	Close the pane
+Commands.splitClosePane.description	Remove the focused pane and expand its neighbor. The window stays open as a tab.
+Commands.splitWithNext.caption	Split with the next tab
+Commands.splitWithNext.description	Show the active tab and the next tab side by side.
+Commands.splitEnd.description	Return to tabs so you can view one window at a time.
+Commands.splitFocusOther.caption	Focus the next pane
+Commands.splitFocusOther.description	Move focus to the next pane, bringing parked panes back into view.
+Commands.tabWords	tab
+Commands.renameTab.caption	Rename tab
+Commands.renameTab.description	Edit the active tab's name. Leave it blank to use the window title again.
+Commands.resetTabName.caption	Reset tab name
+Commands.resetTabName.description	Remove the custom name so the tab follows the window title again.
+Commands.pinWords	pin unpin keep
+Commands.pinTab.caption	Pin tab
+Commands.pinTab.description	Pin or unpin the active tab. Pinned tabs stay at the start of the group, show a pin instead of a close button, and stay open when you close tabs in bulk.
+Commands.unpinTab.caption	Unpin tab
+Commands.tabColor.caption	Tab color…
+Commands.tabColor.description	Choose a color for the active tab, or clear its color.
+Commands.tabColor.keywords	colour
+Commands.colorWords	colour color
+Commands.swapTabColors.caption	Swap active and inactive tab colors
+Commands.swapTabColors.description	Swap the background colors of active and inactive tabs.
+Commands.resetTabColors.caption	Reset tab colors
+Commands.resetTabColors.description	Restore the tab colors from the selected preset.
+Commands.customTabColor.caption	Custom tab color…
+Commands.customTabColor.description	Choose a custom color for the active tab.
+Commands.rememberTabColor.caption	Remember tab color for this app
+Commands.rememberTabColor.description	Use this tab’s color as the default for this app. Run the command again to remove the saved color.
+Commands.rememberGroupColor.caption	Remember tab color for this group
+Commands.rememberGroupColor.description	Use this tab’s color as the default for a cross-app or manually created group. Run the command again to remove the saved group color.
+Commands.clearTabColor.caption	Clear tab color
+Commands.clearTabColor.description	Clear the active tab’s color and any colors saved for its app and group.
+Commands.moveTabLeft.caption	Move tab left
+Commands.moveTabLeft.description	Move the active tab one place left, or up on a vertical tab bar.
+Commands.moveTabLeft.keywords	reorder up
+Commands.moveTabRight.caption	Move tab right
+Commands.moveTabRight.description	Move the active tab one place right, or down on a vertical tab bar.
+Commands.moveTabRight.keywords	reorder down
+Commands.sortTabs.description	Sort this group’s tabs by app, then by window title.
+Commands.sortTabs.keywords	order
+Commands.closeOtherTabs.caption	Close other tabs
+Commands.closeOtherTabs.description	Close the other windows in this group. Pinned tabs stay open.
+Commands.closeTabsAfter.description	Close the windows to the right of the active tab, or below it on a vertical tab bar. Pinned tabs stay open.
+Commands.closeTabsAfter.keywords	tab right below after
+Commands.closeAppTabs.caption	Close all tabs of this app
+Commands.closeAppTabs.description	Close this app’s windows in the current group. Pinned tabs stay open.
+Commands.iconNote	Available when the group shares a single taskbar icon.
+Commands.tabIconNote	Customize this tab's picture, keeping the original icon at the bottom right.
+Commands.restoreTabIcon.description	Remove the custom tab icon and show the original window icon again.
+Commands.changeGroupIcon.keywords	picture image
+Commands.restoreGroupIcon.keywords	default picture
+Commands.closeAllTabs.caption	Close all tabs
+Commands.closeAllTabs.description	Close all windows in this group except those with pinned tabs.
+Commands.detachTab.caption	Move tab to a new group
+Commands.detachTab.description	Move the active tab into a group of its own.
+Commands.detachTab.keywords	detach split ungroup
+Commands.ungroupTabs.caption	Ungroup this group
+Commands.ungroupTabs.description	Separate the group into individual windows. The active window stays in place.
+Commands.ungroupTabs.keywords	ungroup break apart separate detach all split
+Commands.groupApp.caption	Group this app
+Commands.groupApp.description	Bring this app’s other windows into the current group, including windows in other groups.
+Commands.groupApp.keywords	merge gather combine join windows
+Commands.newGroupDescription	Choose open windows to put in a new tab group.
+Commands.addExisting.description	Choose one or more open windows to add to the current tab group.
+Commands.addExisting.keywords	merge join window
+Commands.moveTabToGroup.caption	Move tab to group…
+Commands.moveTabToGroup.description	Choose a group to move the active tab to. Search by group name or any tab title.
+Commands.moveTabToGroup.keywords	join
+Commands.groupNote	Change only this group. To change the default for new groups, use Settings.
+Commands.iconsOnly.description	Hide tab titles in this group. Run again to show them.
+Commands.iconsOnly.keywords	titles compact
+Commands.groupTopmost.caption	Pin window or group on top
+Commands.groupTopmost.description	Keep the current window or tab group above other windows. Run again to unpin it.
+Commands.groupTopmost.keywords	always on top window behavior
+Commands.keepWindowSizes.description	When you switch tabs, each window returns to its own size and position.
+Commands.keepWindowSizes.keywords	independent windows window behavior
+Commands.groupTabPosition.keywords	move top bottom left right side
+Commands.groupTabAlignment.keywords	move alignment center
+Commands.groupAutoHide.keywords	collapse
+Commands.combineGroupIcons.keywords	merge taskbar
+Commands.tabsForApp.caption	Use tabs for this app
+Commands.tabsForApp.description	Turns tabs on or off for the app of the window in front.
+Commands.tabsForApp.keywords	enable disable application
+Commands.autoGroupApp.caption	Auto-group this app
+Commands.autoGroupApp.description	Automatically group windows opened by the current app.
+Commands.autoGroupApp.keywords	application grouping
+Commands.numberShortcutForApp.caption	Switch tabs by number in this app
+Commands.numberShortcutForApp.description	Use numbered shortcuts to select a tab by its position in this app.
+Commands.numberShortcutForApp.keywords	digit application
+Commands.tabShortcutsForApp.caption	Use tab shortcuts in this app
+Commands.tabShortcutsForApp.description	Turn this off to let the app handle tab shortcuts, including number shortcuts. Global WindowTabs shortcuts still work.
+Commands.tabShortcutsForApp.keywords	exclude blacklist application keys
+Commands.mouseGesturesForApp.caption	Use gestures in this app
+Commands.mouseGesturesForApp.description	Turn this off to disable all gestures in this app, including global gestures. The app handles right-clicks and right-button drags itself.
+Commands.mouseGesturesForApp.keywords	mouse gestures exclude right click
+Commands.restoreWorkspaceNamed.caption	Restore workspace…
+Commands.restoreWorkspaceNamed.description	Choose a saved workspace to restore its windows and layout.
+Commands.restoreWorkspaceNamed.keywords	layout
+Commands.deleteWorkspace.caption	Delete workspace…
+Commands.deleteWorkspace.description	Select a saved workspace to delete it immediately. Its open windows stay open.
+Commands.deleteWorkspace.keywords	remove layout
+Commands.openSettings.caption	Open settings
+Commands.openSettings.description	Open WindowTabs settings to change appearance, shortcuts and app rules.
+Commands.openSettings.keywords	preferences options
+Commands.settingsPage.keywords	open page
+Commands.exit.description	Quit WindowTabs and show each window separately again.
+Commands.exit.keywords	quit close
+Commands.refreshWindows.caption	Rescan windows
+Commands.refreshWindows.description	Check for open windows that WindowTabs missed and group eligible windows.
+Commands.refreshWindows.keywords	rescan refresh reload
+Commands.minimizeWindow.caption	Minimize window
+Commands.minimizeWindow.description	Minimizes the window in front.
+Commands.minimizeWindow.keywords	window hide minimize
+Commands.toggleMaximizeWindow.caption	Maximize or restore window
+Commands.toggleMaximizeWindow.description	Maximizes the window in front, or restores it if already maximized.
+Commands.toggleMaximizeWindow.keywords	window maximize restore zoom
+Commands.snapWindowLeft.caption	Snap window to left half
+Commands.snapWindowLeft.description	Places the window in front on the left half of its screen.
+Commands.snapWindowLeft.keywords	window snap left half tile
+Commands.snapWindowRight.caption	Snap window to right half
+Commands.snapWindowRight.description	Places the window in front on the right half of its screen.
+Commands.snapWindowRight.keywords	window snap right half tile
+Commands.moveWindowNextMonitor.caption	Move window to next monitor
+Commands.moveWindowNextMonitor.description	Moves the window in front to the next display.
+Commands.moveWindowNextMonitor.keywords	window monitor display screen move next
+Commands.closeWindow.caption	Close window
+Commands.closeWindow.description	Closes the window in front, whether it has tabs or not.
+Commands.closeWindow.keywords	window close exit
+Commands.systemScreenshot.caption	Take screenshot
+Commands.systemScreenshot.description	Opens Windows Snipping Tool (ms-screenclip:).
+Commands.systemScreenshot.keywords	screenshot snip capture ocr screenclip
+GroupEditor.noNewWindow	The app did not open a new window. It may only support one window.
+GroupEditor.temporaryTab	Temporary tab. App rules stay unchanged.
+GroupEditor.undo	Undo (Ctrl+Z)
+GroupEditor.redo	Redo (Ctrl+Y)
+GroupEditor.groupByApp	Group by app
+GroupEditor.previews	Show previews
+GroupEditor.previewSetting.caption	Window previews in the group editor
+GroupEditor.previewSetting.description	Show window previews in the group editor, using multiple rows if needed.
+GroupEditor.previewSetting.keywords	group editor thumbnail preview
+GroupEditor.title	Edit groups
+GroupEditor.save	Save
+GroupEditor.hint	Drag tabs to reorder them or move them to a pane. Split panes with the corner button. Right-click for options. Esc goes back.
+GroupEditor.noGroup	There are no groups or windows to edit on this desktop.
+GroupEditor.groupedByApp	Grouped by app.
+GroupEditor.nothingChanged	Nothing changed.
+GroupEditor.dropHere	Drop a window here
+GroupEditor.splitButton	Split this pane
+GroupEditor.closeBin	Close on save
+GroupEditor.closeBinEmpty	Drop here to close on Save
+GroupEditor.closeRow	Close this group’s windows on save
+GroupEditor.newGroup	New group
+GroupEditor.notGrouped	Not grouped
+GroupEditor.moveTo	Move to
+GroupEditor.closeOnSave	Close on save
+GroupEditor.closeSelectedOnSave	Close selected windows on save
+GroupEditor.keepOpen	Keep open
+GroupEditor.goToWindow	Go to window
+GroupEditor.expandRow	Expand
+GroupEditor.collapseRow	Collapse
+GroupEditor.overviewHint	Drag tabs between rows or onto “+ New group”. To merge two groups, drag one row by an empty area onto the other. Right-click for more options.
+GroupEditor.leavePane	Take out of the pane
+GroupEditor.mergeInto	Merge into
+GroupEditor.ungroup	Ungroup
+CommandLine.usage	Usage: WindowTabs [option]\n\nOptions:\n  -c, --command <id> [choice]   Run a command by ID. If it offers a choice,\n                                use the name shown in the command palette.\n  -w, --workspace <name>        Restore a saved workspace.\n  -g, --group <program>...      Start the programs and put the windows they open into one group.\n      --commands                List commands and their IDs.\n      --workspaces              List the saved workspace names.\n  -h, --help                    Show this help.\n\nWith no options, WindowTabs starts and replaces any running instance.\n\nExamples:\n  WindowTabs --commands\n  WindowTabs --workspaces\n  WindowTabs --command next-tab\n  WindowTabs --command tab-color Blue\n  WindowTabs --command group-tab-position Left\n  WindowTabs --command restore-workspace-named "Project A"\n  WindowTabs --workspace "Project A"\n  WindowTabs --group notepad.exe "C:\\Program Files\\App\\app.exe"\n\nWindow commands act on the foreground window. Run them from a shortcut or a hotkey tool.\nIf you run one from a terminal, the terminal itself is the target.
+CommandLine.seeHelp	WindowTabs --help lists the options.
+CommandLine.notListening	The running copy of WindowTabs didn’t respond to the command. Restart WindowTabs and try again.
+TabSearch.prompt	Type a title or app name to switch windows
+TabSearch.noMatches	No matching windows.
+TabSearch.otherDesktop	Another desktop
+TabSearch.actions	Actions
+TabSearch.groups	Groups
+TabSearch.actionPrompt	Type a command or setting
+TabSearch.groupPrompt	Find a group by name, window title or app
+TabSearch.choicePrompt	Choose, or type to filter
+TabSearch.noActions	No matching commands or settings.
+TabSearch.noGroups	No matching groups.
+TabSearch.noOpenGroups	No open groups.
+TabSearch.noChoices	No matching choices.
+TabSearch.colorRefused	Enter a color in #RRGGBB format.
+TabSearch.setShortcut	Set shortcut
+TabSearch.on	On
+TabSearch.off	Off
+WindowsShortcuts.common	Frequently used
+WindowsShortcuts.screenOcr	Extract text from screen (OCR)
+WindowsShortcuts.find	Search names or keys
+WindowsShortcuts.maximizeWindow	Maximize window
+WindowsShortcuts.restoreOrMinimize	Restore or minimize window
+WindowsShortcuts.moveMonitorRight	Move window to right monitor
+WindowsShortcuts.moveMonitorLeft	Move window to left monitor
+WindowsShortcuts.groups.0	Windows
+WindowsShortcuts.groups.1	Start menu
+WindowsShortcuts.groups.2	Start menu
+WindowsShortcuts.groups.3	Cycle windows in opening order
+WindowsShortcuts.groups.4	Close window or show shutdown dialog on desktop
+WindowsShortcuts.groups.5	Open active window’s system menu
+WindowsShortcuts.groups.6	Choose an open window
+WindowsShortcuts.groups.7	Go back
+WindowsShortcuts.groups.8	Go forward
+WindowsShortcuts.groups.9	Move up one screen
+WindowsShortcuts.groups.10	Move down one screen
+WindowsShortcuts.groups.11	Copy active window screenshot to clipboard
+WindowsShortcuts.groups.12	Open screen snipping or copy full screen (per settings)
+WindowsShortcuts.groups.13	Focus first suggested action, when available
+WindowsShortcuts.groups.14	Move focus from Windows Sandbox to host
+WindowsShortcuts.groups.15	Close active document
+WindowsShortcuts.groups.16	Refresh window
+WindowsShortcuts.groups.17	Refresh window
+WindowsShortcuts.groups.18	Refresh window
+WindowsShortcuts.groups.19	Dismiss or stop
+WindowsShortcuts.groups.20	Cycle window focus
+WindowsShortcuts.groups.21	Activate menu bar
+WindowsShortcuts.groups.22	Switch keyboard layout
+WindowsShortcuts.groups.23	Toggle Chinese IME
+WindowsShortcuts.groups.24	Quick Settings (Windows 11) or Action Center (Windows 10)
+WindowsShortcuts.groups.25	Focus Windows tip
+WindowsShortcuts.groups.26	Toggle HDR
+WindowsShortcuts.groups.27	Copilot or Search (Windows 11)
+WindowsShortcuts.groups.28	Show or hide date and time
+WindowsShortcuts.groups.29	Snap to bottom half
+WindowsShortcuts.groups.30	Snap to top half
+WindowsShortcuts.groups.31	Focus keyboard during dictation
+WindowsShortcuts.groups.32	Toggle microphone in supported apps
+WindowsShortcuts.groups.33	Peek at desktop
+WindowsShortcuts.groups.34	Toggle color filters (shortcut must be enabled)
+WindowsShortcuts.groups.35	Toggle Narrator
+WindowsShortcuts.groups.36	Find network computers
+WindowsShortcuts.groups.37	Quick Assist
+WindowsShortcuts.groups.38	Reset graphics driver for a blank screen
+WindowsShortcuts.groups.39	Previous input method
+WindowsShortcuts.groups.40	Open sound output settings (Windows 11)
+WindowsShortcuts.groups.41	Close Magnifier
+WindowsShortcuts.groups.42	Feedback Hub
+WindowsShortcuts.groups.43	IME reconversion
+WindowsShortcuts.groups.44	Game Bar
+WindowsShortcuts.groups.45	Voice typing
+WindowsShortcuts.groups.46	Minimize or restore other windows
+WindowsShortcuts.groups.47	Recall (supported PCs)
+WindowsShortcuts.groups.48	Open Cast to choose a wireless display
+WindowsShortcuts.groups.49	Lock computer
+WindowsShortcuts.groups.50	Minimize all windows
+WindowsShortcuts.groups.51	Zoom out in Magnifier
+WindowsShortcuts.groups.52	Notifications and calendar
+WindowsShortcuts.groups.53	Lock or unlock screen rotation
+WindowsShortcuts.groups.54	Choose a projection mode
+WindowsShortcuts.groups.55	Open System > About
+WindowsShortcuts.groups.56	Emoji panel
+WindowsShortcuts.groups.57	Emoji panel
+WindowsShortcuts.groups.58	Zoom in with Magnifier
+WindowsShortcuts.groups.59	Save full-screen capture to Pictures/Screenshots
+WindowsShortcuts.groups.60	Windows search
+WindowsShortcuts.groups.61	Restore window height
+WindowsShortcuts.groups.62	Full screen in UWP apps
+WindowsShortcuts.groups.63	Restore minimized windows
+WindowsShortcuts.groups.64	Record a screen region
+WindowsShortcuts.groups.65	Extract text with Snipping Tool
+WindowsShortcuts.groups.66	Previous keyboard layout
+WindowsShortcuts.groups.67	Stretch window vertically
+WindowsShortcuts.groups.68	Cycle notifications
+WindowsShortcuts.groups.69	Next keyboard layout
+WindowsShortcuts.groups.70	Accessibility settings
+WindowsShortcuts.groups.71	Widgets
+WindowsShortcuts.groups.72	Quick Link menu
+WindowsShortcuts.groups.73	Switch input between desktop and Windows Mixed Reality (legacy)
+WindowsShortcuts.groups.74	Snap layouts (Windows 11)
+WindowsShortcuts.groups.75	Text editing
+WindowsShortcuts.groups.76	Delete previous character
+WindowsShortcuts.groups.77	Delete next character
+WindowsShortcuts.groups.78	Select all
+WindowsShortcuts.groups.79	Bold
+WindowsShortcuts.groups.80	Italic
+WindowsShortcuts.groups.81	Underline
+WindowsShortcuts.groups.82	Delete previous word
+WindowsShortcuts.groups.83	Delete next word
+WindowsShortcuts.groups.84	Previous word
+WindowsShortcuts.groups.85	Next word
+WindowsShortcuts.groups.86	Next paragraph
+WindowsShortcuts.groups.87	Previous paragraph
+WindowsShortcuts.groups.88	Document start
+WindowsShortcuts.groups.89	Document end
+WindowsShortcuts.groups.90	Find text
+WindowsShortcuts.groups.91	Replace text
+WindowsShortcuts.groups.92	Paste plain text
+WindowsShortcuts.groups.93	Copy selection
+WindowsShortcuts.groups.94	Paste clipboard
+WindowsShortcuts.groups.95	Cut
+WindowsShortcuts.groups.96	Redo
+WindowsShortcuts.groups.97	Next line
+WindowsShortcuts.groups.98	Previous line
+WindowsShortcuts.groups.99	Previous character
+WindowsShortcuts.groups.100	Next character
+WindowsShortcuts.groups.101	Line start
+WindowsShortcuts.groups.102	Line end
+WindowsShortcuts.groups.103	Page down
+WindowsShortcuts.groups.104	Page up
+WindowsShortcuts.groups.105	Indent to next tab stop
+WindowsShortcuts.groups.106	Extend selection forward by paragraph
+WindowsShortcuts.groups.107	Extend selection backward by paragraph
+WindowsShortcuts.groups.108	Select to document end
+WindowsShortcuts.groups.109	Select to document start
+WindowsShortcuts.groups.110	Select previous word
+WindowsShortcuts.groups.111	Select next word
+WindowsShortcuts.groups.112	Extend selection down one line
+WindowsShortcuts.groups.113	Extend selection up one line
+WindowsShortcuts.groups.114	Select to line end
+WindowsShortcuts.groups.115	Select to line start
+WindowsShortcuts.groups.116	Select previous character
+WindowsShortcuts.groups.117	Select next character
+WindowsShortcuts.groups.118	Extend selection down one page
+WindowsShortcuts.groups.119	Extend selection up one page
+WindowsShortcuts.groups.120	File Explorer
+WindowsShortcuts.groups.121	Focus address bar
+WindowsShortcuts.groups.122	Focus address bar
+WindowsShortcuts.groups.123	Item properties
+WindowsShortcuts.groups.124	Previous folder in history
+WindowsShortcuts.groups.125	Previous folder in history
+WindowsShortcuts.groups.126	Next folder in history
+WindowsShortcuts.groups.127	Parent folder
+WindowsShortcuts.groups.128	Show or hide preview pane
+WindowsShortcuts.groups.129	Show or hide details pane
+WindowsShortcuts.groups.130	Move item to Recycle Bin
+WindowsShortcuts.groups.131	Move item to Recycle Bin
+WindowsShortcuts.groups.132	Delete selected item without using Recycle Bin
+WindowsShortcuts.groups.133	Focus file search box
+WindowsShortcuts.groups.134	Focus file search box
+WindowsShortcuts.groups.135	Search files
+WindowsShortcuts.groups.136	New Explorer window
+WindowsShortcuts.groups.137	Fit column widths (numpad)
+WindowsShortcuts.groups.138	Expand folders in navigation pane
+WindowsShortcuts.groups.139	New folder
+WindowsShortcuts.groups.140	Previous tab
+WindowsShortcuts.groups.141	New tab
+WindowsShortcuts.groups.142	Close current tab (last tab closes window)
+WindowsShortcuts.groups.143	Next tab
+WindowsShortcuts.groups.144	Go to bottom of file list
+WindowsShortcuts.groups.145	Go to top of file list
+WindowsShortcuts.groups.146	Rename item
+WindowsShortcuts.groups.147	Activate address bar to edit path
+WindowsShortcuts.groups.148	Refresh folder
+WindowsShortcuts.groups.149	Cycle Explorer panes
+WindowsShortcuts.groups.150	Toggle full screen
+WindowsShortcuts.groups.151	Collapse folder or select parent
+WindowsShortcuts.groups.152	Expand folder or select child
+WindowsShortcuts.groups.153	Extend file selection
+WindowsShortcuts.groups.154	Move focus without changing selection
+WindowsShortcuts.groups.155	Item context menu
+WindowsShortcuts.groups.156	Expand all subfolders (numpad)
+WindowsShortcuts.groups.157	Expand folder (numpad)
+WindowsShortcuts.groups.158	Collapse folder (numpad)
+WindowsShortcuts.groups.159	Virtual desktops
+WindowsShortcuts.groups.160	New virtual desktop
+WindowsShortcuts.groups.161	Next virtual desktop
+WindowsShortcuts.groups.162	Previous virtual desktop
+WindowsShortcuts.groups.163	Close current desktop
+WindowsShortcuts.groups.164	Taskbar
+WindowsShortcuts.groups.165	Focus first notification area icon
+WindowsShortcuts.groups.166	Focus next app on taskbar
+WindowsShortcuts.groups.167	Focus previous taskbar app during taskbar navigation
+WindowsShortcuts.groups.168	Open taskbar settings when a taskbar item has focus
+WindowsShortcuts.groups.169	Move focused taskbar icon
+WindowsShortcuts.groups.170	Command Prompt
+WindowsShortcuts.groups.171	Copy selection or send interrupt if nothing is selected
+WindowsShortcuts.groups.172	Copy console selection
+WindowsShortcuts.groups.173	Paste into console
+WindowsShortcuts.groups.174	Paste into console
+WindowsShortcuts.groups.175	Enter Mark mode
+WindowsShortcuts.groups.176	Block selection in Mark mode
+WindowsShortcuts.groups.177	Move console cursor
+WindowsShortcuts.groups.178	Previous console page
+WindowsShortcuts.groups.179	Next console page
+WindowsShortcuts.groups.180	Buffer start in Mark mode
+WindowsShortcuts.groups.181	Buffer end in Mark mode
+WindowsShortcuts.groups.182	Delete to line start, scroll to buffer top if line is empty
+WindowsShortcuts.groups.183	Delete to line end, return to prompt if line is empty
+WindowsShortcuts.groups.184	Scroll history up
+WindowsShortcuts.groups.185	Scroll history down
+WindowsShortcuts.groups.186	Insert en dash (Magnifier off)
+WindowsShortcuts.groups.187	Insert em dash
+WindowsShortcuts.groups.188	Menu navigation
+WindowsShortcuts.groups.189	Close submenu
+WindowsShortcuts.groups.190	Open submenu
+WindowsShortcuts.groups.191	Dialog boxes
+WindowsShortcuts.groups.192	Expand active list
+WindowsShortcuts.groups.193	Next tab in dialog
+WindowsShortcuts.groups.194	Previous tab in dialog
+WindowsShortcuts.groups.195	Next control
+WindowsShortcuts.groups.196	Previous control
+WindowsShortcuts.groups.197	Toggle focused checkbox
+WindowsShortcuts.groups.198	Parent folder in file picker
+WindowsShortcuts.groups.199	Select another radio button in the group
+WindowsShortcuts.groups.200	Settings
+WindowsShortcuts.groups.201	Navigate settings
+WindowsShortcuts.groups.202	Previous settings page
+WindowsShortcuts.groups.203	Activate setting
+WindowsShortcuts.groups.204	Activate setting
+WindowsShortcuts.groups.205	Previous settings control
+WindowsShortcuts.groups.206	Next settings control
+WindowsShortcuts.groups.207	Windows 10 legacy features
+WindowsShortcuts.groups.208	Open Cortana (legacy Windows 10)
+WindowsShortcuts.groups.209	Charms menu
+WindowsShortcuts.groups.210	Open My People notifications (Shoulder Taps)
+WindowsShortcuts.groups.211	Show commands in a full-screen app
+WindowsShortcuts.groups.212	Move Start menu tile
+WindowsShortcuts.groups.213	Group Start menu tiles
+WindowsCommands.quickAdd	Quick add Windows commands
+WindowsCommands.find	Search names or commands
+WindowsCommands.groups.0	Apps and files
+WindowsCommands.groups.1	Calculator
+WindowsCommands.groups.2	Notepad
+WindowsCommands.groups.3	Snipping Tool
+WindowsCommands.groups.4	Paint
+WindowsCommands.groups.5	Character Map
+WindowsCommands.groups.6	File Explorer
+WindowsCommands.groups.7	Downloads
+WindowsCommands.groups.8	Recycle Bin
+WindowsCommands.groups.9	System tools
+WindowsCommands.groups.10	Task Manager
+WindowsCommands.groups.11	Remote Desktop Connection
+WindowsCommands.groups.12	Control Panel
+WindowsCommands.groups.13	Event Viewer
+WindowsCommands.groups.14	Volume mixer
+WindowsCommands.groups.15	Resource Monitor
+WindowsCommands.groups.16	System Information
+WindowsCommands.groups.17	Magnifier
+WindowsCommands.groups.18	On-Screen Keyboard
+WindowsCommands.groups.19	Windows Settings
+WindowsCommands.groups.20	Display settings
+WindowsCommands.groups.21	Sound settings
+WindowsCommands.groups.22	Bluetooth settings
+WindowsCommands.groups.23	Network and internet settings
+WindowsCommands.groups.24	Startup apps
+WindowsCommands.groups.25	Installed apps
+WindowsCommands.groups.26	Windows Update
+WindowsCommands.groups.27	Power and session
+WindowsCommands.groups.28	Restart now
+WindowsCommands.groups.29	Restart in 60 seconds
+WindowsCommands.groups.30	Shut down now
+WindowsCommands.groups.31	Shut down in 60 seconds
+WindowsCommands.groups.32	Sign out
+WindowsCommands.groups.33	Hibernate
+WindowsCommands.groups.34	Cancel pending shutdown or restart
+MouseGestures.quickAddShortcut	Quick add Windows shortcuts
+MouseGestures.clipboardHistory	Clipboard history
+MouseGestures.windowsSettings	Windows Settings
+MouseGestures.runDialog	Run dialog
+MouseGestures.snapLeft	Snap window left
+MouseGestures.snapRight	Snap window right
+MouseGestures.paste	Paste
+MouseGestures.undo	Undo
+MouseGestures.showDesktop	Show or hide desktop
+MouseGestures.taskManager	Task Manager
+MouseGestures.taskView	Task view
+MouseGestures.edgeOrCorner	Edge or corner
+MouseGestures.middleClick	Middle click
+MouseGestures.cornerDwell	Hot corner
+MouseGestures.pickScreenPosition	Choose a position on the screen outline.
+MouseGestures.keyPress	Key press
+MouseGestures.triggerKey	Trigger key or shortcut
+MouseGestures.needTriggerKey	Record a trigger key first.
+MouseGestures.directions	Direction gestures
+MouseGestures.freehand	Freehand gesture
+MouseGestures.samplesLabel	Gesture samples
+MouseGestures.testGesture	Test gesture
+MouseGestures.testHint	Draw again to test
+MouseGestures.drawSample	Hold the mouse button and draw in one stroke
+MouseGestures.currentGesture	Current gesture
+MouseGestures.trialMatch	Matched the current gesture
+MouseGestures.trialOther	Matched another gesture
+MouseGestures.candidateRanking	Candidate gestures by similarity
+MouseGestures.ambiguousMatch	Two gestures look too similar
+MouseGestures.trialMiss	No clear match
+MouseGestures.saveAsSample	Save as sample
+MouseGestures.addSample	Add sample
+MouseGestures.removeSample	Remove this drawing
+MouseGestures.similarShape	Similar gesture
+MouseGestures.recordedSamples	Saved sample
+MouseGestures.validSample	Draw a longer stroke to record a sample.
+MouseGestures.scopes	Applies to
+MouseGestures.everywhere	Everywhere
+MouseGestures.allApps	All apps
+MouseGestures.addApp	Add app
+MouseGestures.addAction	Add action
+MouseGestures.drawInstead	Draw a gesture with the mouse
+MouseGestures.hideDrawing	Hide the drawing box
+MouseGestures.editAction	Edit action
+MouseGestures.gesture	Gesture
+MouseGestures.action	Action
+MouseGestures.does	Does
+MouseGestures.commandKind	Command
+MouseGestures.shortcutSequence	Shortcuts (up to 3 in sequence)
+MouseGestures.keysKind	Shortcut
+MouseGestures.runKind	Program
+MouseGestures.resetEverywhere	Restore the default gestures for all apps
+MouseGestures.resetApp	Restore this app's default gestures
+MouseGestures.legend	Press the right mouse button at the circle and release at the arrow.
+MouseGestures.targetWindow	The gesture applies to the window where you start it.
+MouseGestures.holdToDrag	To right-drag in the app, pause before dragging or hold Shift, Ctrl or Alt.
+MouseGestures.passedToApp	Right-click passed to the app
+MouseGestures.browserPreset	browser preset
+MouseGestures.explorerPreset	File Explorer preset
+MouseGestures.startEmpty	Start without a preset
+MouseGestures.noGesturesAdded	No gestures added yet.
+MouseGestures.appGesturesOff	Gestures are off for this app, including global gestures.
+MouseGestures.noOwnGestures	No gestures are set for this app. Global gestures still work here.
+MouseGestures.everywhereOff	Global gestures are off. App-specific gestures still work. Turn on “Everywhere” to use global gestures again.
+MouseGestures.useEverywhere	Use global gestures
+MouseGestures.back	Back
+MouseGestures.forward	Forward
+MouseGestures.closeWebTab	Close browser tab
+MouseGestures.upOneFolder	Up one folder
+MouseGestures.pickOne	Choose a gesture
+MouseGestures.orDraw	Choose a gesture above or draw one here with the mouse
+MouseGestures.thisApp	This app
+MouseGestures.findCommand	Search commands
+MouseGestures.keepGoing	Keep drawing…
+MouseGestures.tooShort	Gesture too short. Try again.
+MouseGestures.tooMany	Use at most two segments
+MouseGestures.notRecognized	Gesture not recognized. Draw up to two segments, each going up, down, left or right.
+MouseGestures.usedEverywhere	Global action
+MouseGestures.used	Assigned
+MouseGestures.replaceAction	Replace action
+MouseGestures.runCommand	Run a WindowTabs command
+MouseGestures.sendKeys	Send a shortcut
+MouseGestures.runProgram	Run a program or script
+MouseGestures.chooseCommand	Choose a command…
+MouseGestures.programTarget	Program, script or link
+MouseGestures.programArgs	Arguments (optional)
+MouseGestures.runHidden	Hide startup window
+MouseGestures.runHiddenHelp	Use this for background scripts to hide their console window. Leave it off for apps you want to see and interact with.
+MouseGestures.chooseApp	Choose app
+MouseGestures.browseFile	Browse file…
+MouseGestures.noInstalledApps	No apps found. Use Browse file… to choose a file.
+MouseGestures.chooseProgram	Choose a program
+MouseGestures.executableFiles	Programs (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|All files (*.*)|*.*
+MouseGestures.name	Name (optional)
+MouseGestures.add	Add
+MouseGestures.needGesture	Pick a gesture above.
+MouseGestures.needCommand	Choose the command to run.
+MouseGestures.needKeys	Click the shortcut box and press the keys to send.
+MouseGestures.needTarget	Enter a program path, script or command to run.
+MouseGestures.edgeTop	Top edge
+MouseGestures.edgeBottom	Bottom edge
+MouseGestures.edgeLeft	Left edge
+MouseGestures.edgeRight	Right edge
+MouseGestures.scrollUp	Scroll up
+MouseGestures.scrollDown	Scroll down
+MouseGestures.cornerTopLeft	Top-left corner
+MouseGestures.cornerTopRight	Top-right corner
+MouseGestures.cornerBottomLeft	Bottom-left corner
+MouseGestures.cornerBottomRight	Bottom-right corner
+MouseGestures.chooseAction	Choose an action
+MouseGestures.noAction	None
+MouseGestures.deleteBinding	Delete binding
+MouseGestures.removeAction	Remove action
+MouseGestures.customCommandsHeading	Custom programs and commands
+MouseGestures.customCommandsNote	Run apps, scripts or tools with a shortcut, a gesture or the command palette.
+MouseGestures.addCustomCommand	Add program or command
+MouseGestures.editCustomCommand	Edit program or command
+MouseGestures.customCommandsEmpty	No custom programs or commands yet.
+AppRules.differentPermissions	Different permissions
+AppRules.permissionGuide	You can still group apps marked “Different permissions”. To combine taskbar icons, run WindowTabs and all apps in the group at the same permission level. Use standard permissions when possible.
+AppRules.permissionHint	Different permissions. You can group tabs, but switching windows may be limited. To combine taskbar icons, run WindowTabs and all apps in the group at the same permission level.
+AppRules.addApplication	Add application
+AppRules.deleteRule	Delete
+AppRules.applicationRuleExists	This application already has a grouping rule.
+AppRules.groupingRules	Groups across apps
+AppRules.applications	Applications
+AppRules.addGroup	Add group
+AppRules.noGroups	Select “Add group” to group windows from different apps.
+AppRules.selectRule	Select a group or rule to edit here. Changes save automatically.
+AppRules.newRule	New rule
+AppRules.groupRulesHelp	Group windows from different apps. Click an app in the group to filter by window title, tab title, window class or command line, or to remove the app from the group. If an active rule covers all its windows, you can’t change its settings in the list above.
+AppRules.handMadeHelp	Create a group with New group or by dragging tabs together. On restart, WindowTabs restores these groups for still-open windows before applying grouping rules or automatic grouping. Ungroup forgets the group and separates its open windows.
+AppRules.application	Application
+AppRules.chooseApplication	Add an app
+AppRules.ungroup	Ungroup
+AppRules.removeFromGroup	Remove from group
+AppRules.multiPickHint	Ctrl+click to select multiple apps
+AppRules.browseApplication	Browse…
+AppRules.findApplication	Find an app
+AppRules.applicationFiles	Applications (*.exe)|*.exe
+AppRules.allWindows	All windows
+AppRules.targetGroup	Target group
+AppRules.chooseGroup	Existing group
+AppRules.enabled	Enabled
+AppRules.addRule	Add rule
+AppRules.invalidRule	Invalid grouping rule
+AppRules.requiredFields	Select an app and a target group.
+AppRules.requiredTitle	Enter what to match.
+AppRules.windowTitle	Window title
+AppRules.windowClass	Window class
+AppRules.commandLine	Command line
+AppRules.tabTitle	Tab title
+AppRules.tabTitleHint	Use the title on the tab, including any name you’ve given it.
+AppRules.windowTitleHint	The title bar text can change as the window’s contents change.
+AppRules.windowClassHint	A window’s class name usually stays the same after the app restarts. Use it when the title changes often.
+AppRules.commandLineHint	Match only the launch arguments, excluding the program path. Use them to distinguish apps started by the same program, such as pythonw or java.
+AppRules.menuHeading	Windows to include
+AppRules.noArguments	No launch arguments were found for this app’s open windows.
+AppRules.openWindowsNow	Click a value to add it. Any line can match.
+AppRules.noOpenWindows	This app has no open windows.
+AppRules.chipTip	Include all windows or filter by window title, tab title, window class or command line. You can also remove the app from the group.
+AppRules.description	Choose which apps get tabs. Auto-group puts the windows of an app into one group. Expand an app to see its windows.
+AppRules.tabs	Tabs
+AppRules.autoGroup	Auto-group
+AppRules.windowsApps	Windows apps
+AppRules.temporaryGroup	Tabs are off for this app. This window won’t rejoin the group when WindowTabs restarts.
+AppRules.unidentifiedWindow	WindowTabs can’t identify this window, so it won’t rejoin the group after a restart.
+AppRules.notKept	Another window has used the same title. This window won’t rejoin the group when WindowTabs restarts.
+AppRules.handMadeGroups	Manually grouped windows
+AppRules.scanning	Scanning…
+Workspaces.workspace	Workspace
+Workspaces.group	Group
+Workspaces.expectedNumber	Expected a valid integer.
+Workspaces.expectedText	Expected text.
+Workspaces.invalidDimensions	The saved window size is invalid.
+Workspaces.attachmentFailed	Could not confirm the window's group after restoring.
+Workspaces.independentWindows	Ungrouped windows
+Workspaces.launchMissing	Auto-launch missing apps
+Workspaces.launchMissingDescription	When you restore a workspace or group, WindowTabs starts the app for each missing window and tries again.
+Workspaces.includeIndependent	Include ungrouped windows
+Workspaces.independentDescription	Save the positions of windows outside tab groups.
+Workspaces.groupsNow	Current groups
+Workspaces.groupsNowDescription	Arrange tabs and panes on this desktop.
+Workspaces.savedWorkspaces	Saved workspaces
+Workspaces.savedDescription	Save groups and window positions for later.
+Workspaces.help	How to use\n1  Arrange your windows in groups, then click “Save workspace”.\n2  Select a workspace or a group and click “Restore selected”.\n3  To rename an item or change how window titles are matched, double-click the item or hover over it and click Edit.\nWindowTabs first looks for open windows. If a title has changed, it can still match by app.\nBy default, it tries to launch the apps for missing windows. If you turn this off, you can launch available apps from the results.
+Workspaces.saveCurrent	Save workspace
+Workspaces.restoreSelected	Restore selected
+Workspaces.matchMethod	Match method
+Workspaces.exactMatch	Exact match
+Workspaces.startsWith	Starts with
+Workspaces.endsWith	Ends with
+Workspaces.contains	Contains
+Workspaces.regularExpression	Regular expression
+Workspaces.restoreTitle	Workspace restore
+Workspaces.restoredState	Restored
+Workspaces.notFoundState	Not found
+Workspaces.failedState	Failed
+Workspaces.notFoundHint	These windows may be closed, or their apps may not be running.
+Workspaces.noneSaved	No saved workspaces yet
+Workspaces.invalidSetting	Invalid workspace setting
+Workspaces.dataWarnings	Workspace data
+Workspaces.titleInvalid	The text to match is missing or exceeds 4,096 characters.
+Workspaces.unknownMatchMethod	Unknown title match method.
+Workspaces.expectedObject	Expected an object.
+Workspaces.expectedList	: expected a list.
+Workspaces.missingPlacement	Missing window placement.
+Workspaces.invalidTabLayout	The saved tab layout is invalid. This group will use the current default layout.
+Workspaces.invalidSplit	The saved split view is invalid. This group will be restored without a split view.
+Workspaces.noValidWindows	No valid windows in this group.
+Workspaces.unsupportedVersion	This workspace format is unsupported. Saved workspaces will remain unchanged.
+Diagnostics.rawReport	View raw JSON
+Diagnostics.taskbarSummary	Taskbar icon grouping
+Diagnostics.noGroups	No multi-window groups
+Diagnostics.combined	Combined
+Diagnostics.singleWindow	Single window
+Diagnostics.displays	Displays and scaling
+Diagnostics.primary	Primary
+Diagnostics.unknown	Unknown
+Diagnostics.environmentTitle	Runtime environment
+Diagnostics.recentCrashes	Recent crashes
+Diagnostics.description	The report omits window titles and file paths. Review it before sharing.
+Diagnostics.copyReport	Copy report as JSON
+Diagnostics.includeWindowsHelp	Include window details such as the program name, window class and tab settings. Window titles are excluded.
+Diagnostics.refreshReport	Refresh the report
+Diagnostics.reportCopied	Report copied
+Diagnostics.reportRefreshed	Report refreshed
+Diagnostics.reportTitle	Troubleshooting report
+Diagnostics.projectPage	Project page
+Diagnostics.reportIssue	Report an issue
+Diagnostics.releases	View releases
+Diagnostics.releasesHint	View releases ↗
+Diagnostics.openCrashLog	Crash log
+Diagnostics.resourcesTitle	Resources
+Diagnostics.resourcesHelp	See how much CPU and memory WindowTabs is using.
+Diagnostics.chartsHelp	Turn on recording to see how usage changes over time.
+Diagnostics.charts	Charts
+Diagnostics.chartsCpuMemory	CPU and memory
+Diagnostics.chartsSystemObjects	System objects
+Diagnostics.chartsWindowEvents	Window events
+Diagnostics.chartsGroupsTabs	Groups and tabs
+Diagnostics.pointForMeaning	Hover over an item to see its description.
+Diagnostics.privateMemoryMeaning	Memory allocated exclusively to WindowTabs, including any data paged out to disk.
+Diagnostics.dotNetObjectsMeaning	Memory used by .NET objects, excluding tab previews.
+Diagnostics.heapFreeMeaning	Space available for new objects on the .NET heap.
+Diagnostics.tabPicturesMeaning	The most recent snapshot of each covered window, used for tab previews.
+Diagnostics.compiledCodeMeaning	Code that .NET compiles for this processor while WindowTabs runs.
+Diagnostics.libraryDataMeaning	Writable data in the libraries loaded by WindowTabs, including Windows and .NET libraries.
+Diagnostics.threadStacksMeaning	Memory each thread uses for function calls and local variables.
+Diagnostics.otherMemoryMeaning	Private memory not counted above, including memory used by native libraries.
+Diagnostics.cpuMeaning	Average share of total CPU capacity used by WindowTabs over the sampling interval.
+Diagnostics.physicalMemoryMeaning	RAM currently used by WindowTabs. Shared memory is excluded when Windows reports it separately.
+Diagnostics.threadsMeaning	Each group has its own thread. WindowTabs also uses threads for other tasks.
+Diagnostics.handlesMeaning	Open handles to system objects such as files, processes and events.
+Diagnostics.gdiObjectsMeaning	Drawing resources such as bitmaps, fonts and brushes.
+Diagnostics.userObjectsMeaning	User interface objects such as windows, menus and icons.
+Diagnostics.eventHooksMeaning	Total hooks WindowTabs uses to receive window events, including desktop-wide hooks.
+Diagnostics.desktopHooksMeaning	Hooks that receive events such as window switches from all apps on the desktop.
+Diagnostics.groupsMeaning	All window groups, including those with only one window.
+Diagnostics.tabsMeaning	Total number of windows across all groups.
+Diagnostics.dotNetObjects	.NET objects
+Diagnostics.heapFree	Free .NET heap space
+Diagnostics.compiledCode	Compiled code
+Diagnostics.libraryData	Library data
+Diagnostics.threadStacks	Thread stacks
+Diagnostics.otherMemory	Other
+Diagnostics.collecting	Measuring…
+Diagnostics.cpu	CPU
+Diagnostics.privateMemory	Private memory
+Diagnostics.physicalMemory	Physical memory
+Diagnostics.managedHeap	.NET heap
+Diagnostics.tabPictures	Tab previews
+Diagnostics.threads	Threads
+Diagnostics.handles	Handles
+Diagnostics.gdiObjects	GDI objects
+Diagnostics.userObjects	USER objects
+Diagnostics.eventHooks	Event hooks
+Diagnostics.desktopHooks	Global hooks
+Diagnostics.groups	Groups
+Diagnostics.tabs	Tabs

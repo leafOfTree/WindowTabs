@@ -1,0 +1,1368 @@
+GroupTemplates.unreadable	WindowTabs kann dieses Format für Gruppenvorlagen nicht lesen. Ihre gespeicherten Vorlagen bleiben unverändert.
+GroupTemplates.locationUnavailable	Dieser Speicherort im Datei-Explorer konnte nicht gelesen werden. Öffnen Sie den Ordner und speichern Sie die Gruppe erneut.
+GroupTemplates.saveAsTemplate	Als Vorlage speichern
+GroupTemplates.launchNewGroup	Neue Gruppe öffnen
+GroupTemplates.captureFailed	Gruppe konnte nicht gespeichert werden. Prüfen Sie, ob die App oder der Ordner jedes Tabs erreichbar ist.
+GroupTemplates.saving	Eine Gruppe wird gespeichert. Versuchen Sie es anschließend erneut.
+GroupTemplates.saveFromGroup	Gruppe als Vorlage speichern…
+GroupTemplates.description	Speichern Sie eine Gruppe als Vorlage, um sie später erneut zu öffnen.
+GroupTemplates.choose	Gruppe zum Speichern auswählen
+GroupTemplates.items	Startelemente
+GroupTemplates.addItem	Element hinzufügen
+GroupTemplates.removeItem	Entfernen
+GroupTemplates.title	Gruppenvorlagen
+GroupTemplates.save	Aktuelle Gruppe als Vorlage speichern
+GroupTemplates.openGroup	Neue Gruppe aus einer Vorlage öffnen
+GroupTemplates.manage	Gruppenvorlagen verwalten
+GroupTemplates.edit	Bearbeiten
+GroupTemplates.delete	Vorlage löschen
+GroupTemplates.target	App, Ordner oder Datei
+GroupTemplates.arguments	Startargumente
+GroupTemplates.addFolder	Ordner hinzufügen…
+GroupTemplates.chooseDirectory	Ordner auswählen…
+GroupTemplates.directory	Arbeitsverzeichnis
+GroupTemplates.help	Speichert die Apps und Ordner der Gruppe in der Reihenfolge der Tabs. Ungespeicherte Inhalte und App-Sitzungen werden nicht übernommen.
+GroupTemplates.invalid	Vergeben Sie einen eindeutigen Namen und behalten Sie mindestens ein Element bei. Prüfen Sie, ob alle Pfade existieren. Das Feld für das Arbeitsverzeichnis darf leer bleiben.
+GroupTemplates.groupClosed	Die Gruppe, der das Fenster hinzugefügt werden sollte, wurde geschlossen.
+GroupTemplates.alreadyOpen	Ein Fenster war bereits geöffnet. Es wurde kein neues Fenster gefunden.
+GroupTemplates.leftGroup	Das Fenster wurde geschlossen oder aus der neuen Gruppe entfernt.
+GroupTemplates.groupUnconfirmed	Es ließ sich nicht feststellen, ob das Fenster noch zur neuen Gruppe gehört.
+GroupTemplates.attachFailed	Das Fenster wurde geöffnet, aber nicht rechtzeitig zur Gruppe hinzugefügt.
+GroupTemplates.unknownApp	Unbekannte App
+GroupTemplates.hostOnly	Es konnte nicht ermittelt werden, wie diese App gestartet wird.
+GroupTemplates.missingTarget	Datei oder Ordner nicht gefunden.
+GroupTemplates.editNotSaved	Die Änderungen wurden nicht gespeichert. Überprüfen oder entfernen Sie die nicht verfügbaren Elemente.
+GroupTemplates.noneSaved	Keine Startelemente verfügbar. Es wurde nichts gespeichert.
+GroupTemplates.packageDirectory	Diese App hat keinen Ausführungsalias. Lassen Sie das Feld für das Arbeitsverzeichnis leer, um sie zu starten.
+Common.ok	OK
+Common.cancel	Abbrechen
+Common.save	Speichern
+Common.edit	Bearbeiten
+Common.refresh	Aktualisieren
+Common.name	Name
+Common.title	Titel
+Common.left	Links
+Common.top	Oben
+Common.bottom	Unten
+Common.center	Mitte
+Common.right	Rechts
+Common.never	Nie
+Common.whenMaximized	Bei maximiertem Fenster
+Common.always	Immer
+Common.operationFailed	Vorgang fehlgeschlagen
+Messages.alreadyRunning	WindowTabs wird bereits ausgeführt.
+Messages.couldNotContinue	WindowTabs konnte nicht fortgesetzt werden
+Messages.settingsSaveFailed	Speichern der Einstellungen fehlgeschlagen
+Messages.settingsError	Einstellungsfehler
+Updates.prereleases	Vorabversionen einbeziehen
+Updates.prereleaseHint	Mit Vorabversionen können Sie neue Funktionen früher ausprobieren. Sie können weniger stabil sein.
+Updates.skip	Diese Version überspringen
+Updates.reminders	An diese Version erinnern
+Updates.skipped	Erinnerungen für diese Version aus
+Updates.saveOnly	Nur herunterladen
+Updates.save	Datei herunterladen
+Updates.downloaded	Download abgeschlossen
+Updates.saved	Erneut herunterladen
+Updates.title	WindowTabs-Updates
+Updates.available	Update verfügbar
+Updates.check	Jetzt prüfen
+Updates.checking	Prüfung läuft…
+Updates.latest	Die Version ist aktuell
+Updates.failed	Updates konnten nicht geprüft werden
+Updates.download	Zur Downloadseite
+Updates.install	Herunterladen und aktualisieren
+Updates.installed	WindowTabs wurde auf {0} aktualisiert
+Updates.restartHint	WindowTabs wird zum Abschließen des Updates neu gestartet
+Updates.connecting	Verbindung wird hergestellt…
+Updates.downloading	Wird heruntergeladen
+Updates.verifying	Wird überprüft…
+Updates.installFailed	Update fehlgeschlagen. Diese Version kann von GitHub heruntergeladen werden.
+Updates.openRelease	Versionsseite öffnen
+Updates.automatic	Automatisch nach Updates suchen
+Updates.description	Täglich auf GitHub nach WindowTabs-Updates suchen
+Tray.exit	WindowTabs beenden
+Tray.errorTitle	Bei WindowTabs ist ein Problem aufgetreten
+Tray.errorText	WindowTabs läuft weiter. Klicken Sie hier, um die Details im Absturzprotokoll anzuzeigen.
+MagicCards.fileExplorer	Datei-Explorer
+MagicCards.window	Fenster
+SwitchScope.group	In der Gruppe
+TabMenu.globalBorder	Standardrahmen für Gruppen
+TabMenu.useGlobalBorder	Globale Einstellungen verwenden
+TabMenu.borderPreview	Aktives Fenster
+TabMenu.borderThickness	Stärke
+TabMenu.borderCornerRadius	Eckenradius
+TabMenu.borderBehavior	Verhalten
+TabMenu.borderTabs	Tableiste einbeziehen
+TabMenu.borderActiveOnly	Inaktive Rahmen ausblenden statt abdunkeln
+TabMenu.borderOpacityUnit	Deckkraft (%)
+TabMenu.borderInvalid	#RRGGBB eingeben
+TabMenu.borderHex	Eigene HEX-Farbe
+TabMenu.borderMatch	An Fensterecken anpassen
+TabMenu.borderCornerHint	Passt die Ecken des Rahmens automatisch an die Fensterecken an. Maximierte Fenster haben immer rechtwinklige Ecken.
+TabMenu.borderAutoRadius	Automatische Ecken
+TabMenu.borderOpacity	Deckkraft des Gruppenrahmens
+TabMenu.showGroupBorder	Rahmen für diese Gruppe anzeigen
+TabMenu.groupBorder	Gruppenrahmen
+TabMenu.borderWidth	Stärke des Gruppenrahmens
+TabMenu.borderColor	Farbe des Gruppenrahmens
+TabMenu.borderAuto	Gruppenfarbe verwenden
+TabMenu.borderOff	Aus
+TabMenu.borderEdit	Gruppenrahmen…
+TabMenu.borderPalette	Farbe
+TabMenu.borderRadius	Eckenradius des Gruppenrahmens
+TabMenu.borderReset	Zurücksetzen
+TabMenu.borderSquare	Eckig
+TabMenu.borderSample	Vorschau
+TabMenu.borderPinned	Zum Anzeigen des Rahmens die Fixierung aufheben
+TabMenu.borderSingle	Für diesen Rahmen ein zweites Fenster hinzufügen
+TabMenu.taskbarIcon	Taskleistensymbol
+TabMenu.iconDocument	Dokument
+TabMenu.iconDrive	Laufwerk
+TabMenu.iconPrinter	Drucker
+TabMenu.iconRecycle	Papierkorb
+TabMenu.setTabIcon	Tabsymbol festlegen
+TabMenu.setTaskbarIcon	Taskleistensymbol festlegen
+TabMenu.chooseEmoji	Emoji oder Text auswählen…
+TabMenu.searchEmoji	Emojis suchen
+TabMenu.emojiLoading	Emojis werden geladen…
+TabMenu.emojiUnavailable	Emojis konnten nicht geladen werden. Versuchen Sie es auf dem Tab „Häufig“.
+TabMenu.emojiEmpty	Keine passenden Emojis
+TabMenu.emojiCategories.0	Häufig
+TabMenu.emojiCategories.1	Smileys und Emotionen
+TabMenu.emojiCategories.2	Menschen und Gesten
+TabMenu.emojiCategories.3	Tiere und Natur
+TabMenu.emojiCategories.4	Essen und Trinken
+TabMenu.emojiCategories.5	Reisen und Orte
+TabMenu.emojiCategories.6	Aktivitäten und Gegenstände
+TabMenu.emojiCategories.7	Symbole und Flaggen
+TabMenu.emojiResults	Suchergebnisse
+TabMenu.emojiTones.0	Standardhautton
+TabMenu.emojiTones.1	Heller Hautton
+TabMenu.emojiTones.2	Mittelheller Hautton
+TabMenu.emojiTones.3	Mittlerer Hautton
+TabMenu.emojiTones.4	Mitteldunkler Hautton
+TabMenu.emojiTones.5	Dunkler Hautton
+TabMenu.systemEmojiHint	Drücken Sie Win + . und wählen Sie ein Windows-Emoji aus.
+TabMenu.customIconInput	Emoji einfügen oder Text eingeben
+TabMenu.noIconChoices	Keine Symbole verfügbar
+TabMenu.iconStar	Stern
+TabMenu.iconHeart	Herz
+TabMenu.iconHome	Haus
+TabMenu.iconFolder	Ordner
+TabMenu.iconNote	Notizen
+TabMenu.iconBook	Lesen
+TabMenu.iconWork	Arbeit
+TabMenu.iconTools	Werkzeuge
+TabMenu.iconMusic	Musik
+TabMenu.iconGame	Spiele
+TabMenu.iconGlobe	Web
+TabMenu.iconCoffee	Pause
+TabMenu.currentIcon	Aktuelles Symbol
+TabMenu.tabIcon	Tabsymbol
+TabMenu.systemTabIcons	Windows-Symbole
+TabMenu.appTabIcons	Geöffnete Anwendungen
+TabMenu.recentTabIcons	Zuletzt verwendete eigene Symbole
+TabMenu.iconApplication	App
+TabMenu.iconInformation	Information
+TabMenu.iconWarning	Warnung
+TabMenu.iconError	Fehler
+TabMenu.iconQuestion	Frage
+TabMenu.iconShield	Schild
+TabMenu.closeSelected	Ausgewählte Tabs schließen
+TabMenu.windowBehavior	Fensterverhalten
+TabMenu.groupTopmost	Gruppe immer im Vordergrund halten
+TabMenu.keepWindowSizes	Größe und Position jedes Fensters beibehalten
+TabMenu.transparentMode	Inaktive Fenster außerhalb des Bildschirms halten
+TabMenu.transparentModeNote	Nützlich für transparente Fenster.
+TabMenu.dragToPlace	Tab mit gedrückter rechter Maustaste am Fensterrand entlangziehen
+TabMenu.dragToChangePosition	Tab mit gedrückter rechter Maustaste an einen anderen Fensterrand ziehen
+TabMenu.draggedPlace	Benutzerdefinierte Position
+TabMenu.split	Geteilte Ansicht
+TabMenu.splitPickRight	Fenster rechts hinzufügen…
+TabMenu.splitPickBelow	Fenster unten hinzufügen…
+TabMenu.splitPickLeft	Fenster links hinzufügen…
+TabMenu.splitPickAbove	Fenster oben hinzufügen…
+TabMenu.splitEmpty	Tab oder Fenster hier ablegen
+TabMenu.splitChoose	Fenster auswählen…
+TabMenu.splitOr	oder
+TabMenu.click	Klick
+TabMenu.pickAdd	Hinzufügen
+TabMenu.pickToggle	Auswahl umschalten
+TabMenu.pickMultiple	Mehrfachauswahl
+TabMenu.pickRange	Bereich auswählen
+TabMenu.closeWindows	Fenster schließen…
+TabMenu.addSelectedCount	Ausgewählte Fenster hinzufügen ({0})
+TabMenu.createGroupCount	Neue Gruppe ({0})
+TabMenu.addToWindowGroup	Zur Gruppe mit {0} hinzufügen
+TabMenu.closeSelectedCount	Ausgewählte Fenster schließen ({0})
+TabMenu.selectionHidden	Ausgewählte Fenster außerhalb der aktuellen Ergebnisse: {0}
+TabMenu.pinnedProtected	Angeheftet und geschützt
+TabMenu.confirmSelection	Bestätigen
+TabMenu.addExisting	Vorhandenes Fenster hinzufügen
+TabMenu.splitSearch	Fenster für diesen Bereich nach Titel oder App-Namen suchen
+TabMenu.splitShow	Geteilte Ansicht anzeigen
+TabMenu.splitNoWindows	Keine anderen Fenster
+TabMenu.splitMerge	Geteilte Ansicht beenden
+TabMenu.splitMakeStacked	Bereiche untereinander anordnen
+TabMenu.splitMakeSideBySide	Bereiche nebeneinander anordnen
+TabMenu.splitSwap	Bereiche tauschen
+TabMenu.splitEqual	Bereiche gleich groß machen
+TabMenu.splitRatio	Trennlinie zwischen Bereichen
+TabMenu.splitFailed	Die Fenster passen nicht in die Aufteilung. Die geteilte Ansicht wurde beendet.
+TabMenu.top	Oben
+TabMenu.bottom	Unten
+TabMenu.showIconsOnly	Nur Symbole anzeigen
+TabMenu.newTab	Neuer Tab
+TabMenu.renameTab	Umbenennen
+TabMenu.restoreTabName	Namen zurücksetzen
+TabMenu.pinTab	Anheften
+TabMenu.unpinTab	Lösen
+TabMenu.sortTabs	Nach App und Titel sortieren
+TabMenu.combineTaskbarIcons	Symbole in der Taskleiste gruppieren
+TabMenu.combineBlockedPermissions	Symbole nicht gruppiert. Prüfen Sie, ob WindowTabs und alle Apps der Gruppe mit denselben Berechtigungen ausgeführt werden.
+TabMenu.combineBlockedDesktop	Nicht gruppiert: Windows hat nicht mitgeteilt, auf welchem virtuellen Desktop sich diese Fenster befinden
+TabMenu.combineBlockedPlacement	Nicht gruppiert: Windows hat das Verschieben der Taskleistenschaltfläche auf diesen virtuellen Desktop nicht zugelassen
+TabMenu.chooseTabIconFile	Aus Datei auswählen…
+TabMenu.changeTabIcon	Tabsymbol ändern…
+TabMenu.restoreTabIcon	Tabsymbol wiederherstellen
+TabMenu.invalidTabIcon	Die Datei konnte nicht als Symbol oder Bild gelesen werden.
+TabMenu.changeTaskbarIcon	Taskleistensymbol ändern…
+TabMenu.restoreTaskbarIcon	Taskleistensymbol wiederherstellen
+TabMenu.taskbarIconFiles	Symboldateien (*.ico, *.png, *.jpg, *.jpeg, *.bmp, *.gif, *.exe, *.dll)|*.ico;*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.exe;*.dll|Alle Dateien (*.*)|*.*
+TabMenu.numberShortcut	Tabs per Nummer wechseln
+TabMenu.tabShortcuts	Tastenkürzel für Tabs verwenden
+TabMenu.enableTabs	Tabs verwenden
+TabMenu.autoGroupWindows	Fenster automatisch gruppieren
+TabMenu.close	Schließen
+TabMenu.closeOthers	Andere Tabs schließen
+TabMenu.closeToRight	Tabs rechts schließen
+TabMenu.closeBelow	Darunterliegende Tabs schließen
+TabMenu.closeAll	Alle Tabs schließen
+TabMenu.settings	Einstellungen…
+DropMenu.copy	Kopieren
+DropMenu.move	Verschieben
+DropMenu.moveTo	Nach %1 verschieben
+DropMenu.copyTo	Nach %1 kopieren
+TitleBarDrop.holdShift	Umschalttaste gedrückt halten
+TitleBarDrop.holdCtrl	Strg gedrückt halten
+TitleBarDrop.off	Aus
+SettingsWindow.title	WindowTabs-Einstellungen
+SettingsWindow.search	Suchen
+SettingsWindow.searchSettings	Einstellungen durchsuchen
+SettingsWindow.searchSuggestions	Suchvorschläge
+SettingsWindow.sidebar	Seitenleiste
+SettingsWindow.searchResults	Suchergebnisse
+SettingsWindow.noMatches	Keine passenden Einstellungen.
+SettingsWindow.followWindows	Windows-Sprache verwenden
+SettingsWindow.howToUse	Bedienung
+SettingsWindow.pageScroll	Bildlaufleiste der Seite
+Pages.general	Allgemein
+Pages.appearance	Darstellung
+Pages.shortcuts	Tastenkürzel
+Pages.appRules	Anwendungsregeln
+Pages.workspaces	Arbeitsbereiche
+Pages.diagnostics	Support
+Pages.mouseGestures	Gesten
+Settings.colorWords	Tab Farbe
+Settings.tabTextWords	Tab Text Titel Schriftart Schriftfarbe Farbe Schließen Schaltfläche
+Settings.sizeWords	Größe
+Settings.hotkeyWords	Tastenkürzel Tastenkombination Hotkey
+Settings.theme.caption	Design
+Settings.theme.description	Mit „System“ gilt der helle oder dunkle Modus, den Sie in Windows für Apps ausgewählt haben.
+Settings.theme.keywords	Dunkelmodus dunkler Modus dark mode
+Settings.language.caption	Sprache
+Settings.language.description	Mit „Windows-Sprache verwenden“ übernimmt WindowTabs die Anzeigesprache von Windows. Ist sie nicht verfügbar, wird Englisch verwendet.
+Settings.language.keywords	Sprache Gebietsschema Anzeigesprache locale
+Settings.launchAtSignIn.caption	Mit Windows starten
+Settings.launchAtSignIn.description	Wird nach der Anmeldung im Infobereich ausgeführt.
+Settings.launchAtSignIn.keywords	Autostart Start Windows-Start
+Settings.restoreSession.caption	Letzte Sitzung nach der Anmeldung wiederherstellen
+Settings.restoreSession.description	Stellt Fenstergruppen, Fensterpositionen und geteilte Ansichten wieder her.
+Settings.restoreSession.keywords	Sitzung Neustart
+Settings.enableTabsByDefault.caption	Tabs für neue Apps verwenden
+Settings.enableTabsByDefault.description	Gilt nur für Apps, die nach dieser Änderung erstmals erkannt werden. Bestehende Apps behalten ihre Tab-Einstellung.
+Settings.dimInactiveGroups.caption	Tabs in inaktiven Gruppen abdunkeln
+Settings.dimInactiveGroups.description	Macht die aktive Gruppe leichter erkennbar.
+Settings.dimInactiveGroups.keywords	abdunkeln ausblenden verblassen fade
+Settings.mouseGestures.caption	Gesten verwenden
+Settings.mouseGestures.description	Zeichnen Sie mit gedrückter rechter Maustaste eine Geste oder drücken Sie eine festgelegte Taste, um eine Aktion auszuführen.
+Settings.mouseGestures.keywords	Mausgesten Strich ziehen Rechtsklick
+Settings.gestureHint.caption	Beim Zeichnen der Geste einen Hinweis anzeigen
+Settings.gestureHint.description	Zeigt neben dem Mauszeiger an, welche Aktion die Geste auslöst.
+Settings.gestureHint.keywords	Tooltip Hinweis Mausgeste Rückmeldung
+Settings.gestureTrail.caption	Mausspur beim Zeichnen anzeigen
+Settings.gestureTrail.description	Zeigt die Mausspur auf dem Bildschirm, solange Sie die rechte Maustaste gedrückt halten.
+Settings.gestureTrail.keywords	Mausgeste Spur Linie Pfad
+Settings.screenEdge.caption	Bildschirmrand
+Settings.screenEdge.description	Drehen Sie am äußeren Bildschirmrand das Mausrad oder drücken Sie die mittlere Maustaste, um eine Aktion auszuführen.
+Settings.screenEdge.keywords	Mausgeste Rand Mausrad Mittelklick Lautstärke
+Settings.hotCorners.caption	Bildschirmecken
+Settings.hotCorners.description	Lassen Sie den Mauszeiger in einer äußeren Bildschirmecke ruhen, um eine Aktion auszulösen.
+Settings.hotCorners.keywords	Mausgeste aktive Ecke Auslöser
+Settings.freehandSimilarity.caption	Mindestähnlichkeit für Freihandgesten (%)
+Settings.freehandSimilarity.description	Die Aktion wird nur ausgelöst, wenn die ähnlichste Geste mindestens diesen Wert erreicht.
+Settings.freehandSimilarity.keywords	Mausgeste Form Erkennung Schwelle Empfindlichkeit
+Settings.hotCornerDelay.caption	Verzögerung für aktive Ecken (ms)
+Settings.hotCornerDelay.description	So lange muss der Mauszeiger in einer Ecke bleiben, bis die Aktion ausgelöst wird.
+Settings.hotCornerDelay.keywords	aktive Ecke Verzögerung Verweildauer Wartezeit ms
+Settings.pauseInFullScreen.caption	Bei Apps im Vollbildmodus pausieren
+Settings.pauseInFullScreen.description	Die Vollbild-App verarbeitet Tastenkürzel und Gesten. WindowTabs zeigt Benachrichtigungen erst an, wenn Sie die App schließen oder den Vollbildmodus verlassen.
+Settings.pauseInFullScreen.keywords	Vollbild nicht stören fullscreen
+Settings.keepStrip	Schmaler Streifen
+Settings.hideFully	Ganz ausblenden
+Settings.followAutoHide	Standard
+Settings.autoHideStyle.caption	Art des Ausblendens
+Settings.autoHideStyle.description	Zeigen Sie auf den Streifen, um die Tabs einzublenden. Ist er ausgeblendet, zeigen Sie auf die Titelleiste der Gruppe.
+Settings.autoHideStyle.keywords	Tabs automatisch ausblenden Mauszeiger darüberfahren
+Settings.hideSingleTab.caption	Ausblendmodus bei einem einzelnen Fenster
+Settings.hideSingleTab.description	Standardmäßig gelten die Einstellungen für das automatische Ausblenden.
+Settings.hideSingleTab.keywords	einzelner Tab automatisch ausblenden
+Settings.autoHide.caption	Tabs automatisch ausblenden
+Settings.autoHide.description	Legen Sie fest, wann die Tableiste ausgeblendet wird.
+Settings.autoHide.keywords	einklappen ausblenden minimieren collapse
+Settings.titleBarDrop.caption	Fenster durch Ziehen der Titelleisten gruppieren
+Settings.titleBarDrop.description	Ziehen Sie ein Fenster an seiner Titelleiste, bis sein Tab nahe am Tab eines anderen Fensters liegt, und lassen Sie dann los.
+Settings.titleBarDrop.keywords	ziehen ablegen Fenster zusammenführen
+Settings.groupBorderStyle.description	Standardrahmen anpassen und die Tableiste nach Wunsch einbeziehen.
+Settings.groupBorderStyle.keywords	Kontur Rahmen HEX Rundung Deckkraft Stärke Farbe Radius Tableiste aktiv inaktiv Verhalten
+Settings.borderIncludesTabs.caption	Tableiste in den Gruppenrahmen einbeziehen
+Settings.borderIncludesTabs.description	Die sichtbare Tableiste außerhalb des Fensters mit umrahmen.
+Settings.borderIncludesTabs.keywords	umrahmen Kontur Tableiste
+Settings.activeGroupBorderOnly.caption	Nur den Rahmen der aktiven Gruppe anzeigen
+Settings.activeGroupBorderOnly.description	Inaktive Gruppenrahmen ausblenden statt abdunkeln.
+Settings.activeGroupBorderOnly.keywords	Fokus inaktiv Kontur
+Settings.showGroupBorders.caption	Gruppenrahmen anzeigen
+Settings.showGroupBorders.description	Gruppen mit mindestens zwei Fenstern umrahmen.
+Settings.showGroupBorders.keywords	Kontur Rahmen Stärke Rundung
+Settings.iconsOnly.description	Tabs zeigen nur ihre Symbole ohne Titel an.
+Settings.iconsOnly.keywords	kompakt Titel
+Settings.showTabsOnSwitch.caption	Tabs nach dem Wechsel kurz einblenden
+Settings.showTabsOnSwitch.description	Blendet die Tableiste etwa eine Sekunde lang ein, damit Sie den aktiven Tab sehen.
+Settings.showTabsOnSwitch.keywords	kurz anzeigen Vorschau peek
+Settings.tabPosition.caption	Tabposition
+Settings.tabPosition.keywords	verschieben vertikal horizontal Seitenleiste oben unten links rechts
+Settings.tabColumnWidthHint	Für seitliche Tabs. Ziehen Sie den Spaltenrand, um die Breite einer Gruppe zu ändern, bis nur noch die Symbole sichtbar sind.
+Settings.tabColumnWidth.caption	Breite vertikaler Tabs
+Settings.tabColumnWidth.keywords	vertikal Seitenleiste Sidebar Breite Größe
+Settings.tabAlignment.caption	Tabausrichtung
+Settings.tabAlignment.description	Sie können auch die rechte Maustaste auf einem Tab gedrückt halten und die Tableiste am Fensterrand entlangziehen.
+Settings.tabAlignment.keywords	verschieben Ausrichtung Position
+Settings.combineTaskbarIcons.caption	Taskleistensymbole je Gruppe zusammenfassen
+Settings.combineTaskbarIcons.keywords	zusammenfassen gruppieren
+Settings.replaceAltTab.caption	WindowTabs für Alt+Tab verwenden
+Settings.replaceAltTab.description	Ersetzt den Fensterwechsler von Windows.
+Settings.replaceAltTab.keywords	Fensterwechsler Taskwechsler Aufgabenwechsel
+Settings.switcherStyle.caption	Darstellung des Fensterwechslers
+Settings.switcherStyle.description	Horizontal (Symbole), Vertikal (Liste) oder Magische Karten.
+Settings.switcherStyle.keywords	Layout Anordnung Ansicht
+Settings.switcherShortcuts.caption	Tastenkürzel des Fensterwechslers verwenden
+Settings.switcherShortcuts.description	Mit Q suchen Sie, mit F zeigen Sie die Tasten zur Fensterauswahl an. G zeigt die Gruppe des Ausgangsfensters, T die des ausgewählten Fensters. Drücken Sie erneut G oder T, um zurückzukehren.
+Settings.switcherShortcuts.keywords	Alt+Tab
+Settings.groupWindowsInSwitcher.caption	Fenster in Alt+Tab gruppieren
+Settings.groupWindowsInSwitcher.description	Jede Gruppe erscheint als einzelner Eintrag mit demselben Symbol wie in der Taskleiste.
+Settings.groupWindowsInSwitcher.keywords	Fensterwechsler
+Settings.nextTab.caption	Zum nächsten Tab wechseln
+Settings.nextTab.description	Zeigt das Fenster auf dem nächsten Tab dieser Gruppe.
+Settings.previousTab.caption	Zum vorherigen Tab wechseln
+Settings.previousTab.description	Zeigt das Fenster auf dem vorherigen Tab dieser Gruppe.
+Settings.lastUsedTab.caption	Zum zuletzt verwendeten Tab wechseln
+Settings.lastUsedTab.description	Wechselt zum vorher aktiven Tab; erneut drücken, um zurückzukehren.
+Settings.lastUsedTab.keywords	Tastenkürzel zuletzt zurück wechseln umschalten
+Settings.searchTabs.caption	Fenster wechseln
+Settings.searchTabs.description	Wechselt anhand des Titels oder App-Namens zu einem Fenster.
+Settings.searchTabs.keywords	suchen finden
+Settings.switchGroups.caption	Gruppe wechseln
+Settings.switchGroups.description	Wechselt per Name, Titel oder App zu einer Fenstergruppe.
+Settings.switchGroups.keywords	suchen Gruppe Tabs
+Settings.listNext.caption	In der Liste nach unten gehen
+Settings.listNext.description	Verschiebt die Auswahl wie die Taste ↓ nach unten. Funktioniert nur in der Befehlspalette und der Fenstersuche.
+Settings.listNext.keywords	weiter abwärts auswählen verschieben Palette suchen
+Settings.listPrevious.caption	In der Liste nach oben gehen
+Settings.listPrevious.description	Verschiebt die Auswahl wie die Taste ↑ nach oben. Funktioniert nur in der Befehlspalette und der Fenstersuche.
+Settings.listPrevious.keywords	vorherige aufwärts auswählen verschieben Palette suchen
+Settings.commandPalette.caption	Befehlspalette
+Settings.commandPalette.description	Suchen Sie nach dem Namen eines Befehls oder einer Einstellung. Wählen Sie einen Befehl aus, um ihn auszuführen, oder eine Einstellung, um ihren Wert zu ändern.
+Settings.commandPalette.keywords	Aktionen Suche überall
+Settings.newTab.caption	Neuer Tab
+Settings.newTab.description	Öffnet ein weiteres Fenster der App im aktiven Tab.
+Settings.newTab.keywords	neues Fenster starten
+Settings.closeTab.caption	Tab schließen
+Settings.closeTab.description	Schließt das Fenster des aktiven Tabs.
+Settings.closeTab.keywords	Fenster schließen
+Settings.workspaceWords	Arbeitsbereich Layout Anordnung
+Settings.saveWorkspace.caption	Arbeitsbereich speichern
+Settings.saveWorkspace.description	Speichert die aktuellen Fenster mit ihren Gruppen und Positionen als neuen Arbeitsbereich.
+Settings.restoreWorkspace.caption	Arbeitsbereich wiederherstellen
+Settings.restoreWorkspace.description	Stellt den zuletzt gespeicherten oder wiederhergestellten Arbeitsbereich wieder her.
+Settings.splitWords	geteilte Ansicht Bereich
+Settings.editGroups.caption	Gruppen bearbeiten…
+Settings.editGroups.description	Verschieben Sie Tabs zwischen Gruppen oder führen Sie ganze Gruppen zusammen. Die Änderungen werden beim Speichern übernommen.
+Settings.editGroups.keywords	Gruppeneditor Layout neu ordnen organisieren
+Settings.splitPickRight.caption	Fenster rechts hinzufügen…
+Settings.splitPickRight.description	Ein geöffnetes Fenster auswählen und rechts neben dem aktuellen Fenster anordnen.
+Settings.splitPickBelow.caption	Fenster unten hinzufügen…
+Settings.splitPickBelow.description	Ein geöffnetes Fenster auswählen und unter dem aktuellen Fenster anordnen.
+Settings.splitPickLeft.caption	Fenster links hinzufügen…
+Settings.splitPickLeft.description	Ein geöffnetes Fenster auswählen und links neben dem aktuellen Fenster anordnen.
+Settings.splitPickAbove.caption	Fenster oben hinzufügen…
+Settings.splitPickAbove.description	Ein geöffnetes Fenster auswählen und über dem aktuellen Fenster anordnen.
+Settings.splitFocusLeft.caption	Zum linken Bereich wechseln
+Settings.splitFocusLeft.description	Verschiebt den Eingabefokus in den Bereich links neben dem aktuellen Bereich.
+Settings.splitFocusRight.caption	Zum rechten Bereich wechseln
+Settings.splitFocusRight.description	Verschiebt den Eingabefokus in den Bereich rechts neben dem aktuellen Bereich.
+Settings.splitFocusUp.caption	Zum oberen Bereich wechseln
+Settings.splitFocusUp.description	Verschiebt den Eingabefokus in den Bereich über dem aktuellen Bereich.
+Settings.splitFocusDown.caption	Zum unteren Bereich wechseln
+Settings.splitFocusDown.description	Verschiebt den Eingabefokus in den Bereich unter dem aktuellen Bereich.
+Settings.switchTabsByNumber.description	Halten Sie eine Zusatztaste gedrückt und drücken Sie eine Ziffer von 1 bis 9.
+Settings.switchTabsByNumber.keywords	Ziffer Zahl
+Settings.numberShortcut.caption	Zusatztaste für 1–9
+Settings.numberShortcut.keywords	Zahl
+Settings.enableNumberLeader.caption	Tabs mit einer Präfixtaste wechseln
+Settings.enableNumberLeader.description	Drücken Sie die Präfixtaste und dann die auf dem gewünschten Tab angezeigten Tasten. Mit Esc brechen Sie ab.
+Settings.leaderKeys.caption	Auswahltasten
+Settings.leaderKeys.description	Geben Sie die Tasten in der Reihenfolge der Tabs ein, jede nur einmal. Möglich sind A–Z, 0–9 und Satzzeichen wie Komma oder Semikolon.
+Settings.leaderKeys.keywords	Präfixtaste Leader Tasten Buchstaben Grundreihe
+Settings.leaderKeyPresets.0	123456789
+Settings.leaderKeyPresets.1	QWERTYUIOP
+Settings.leaderKeyPresets.2	ASDFGHJKL;
+Settings.invalidLeaderKeys	Geben Sie mindestens eine Taste ein. Verwenden Sie A–Z, 0–9 oder Satzzeichen ohne Umschalttaste. Jede Taste darf nur einmal vorkommen.
+Settings.numberLeader.caption	Präfixtaste
+Settings.tabColors	Tabfarbe
+Settings.customTabColor	Benutzerdefiniert…
+Settings.clearTabColor	Farbe entfernen
+Settings.rememberTabColor	Tabfarbe für diese App merken
+Settings.rememberGroupColor	Tabfarbe für diese Gruppe merken
+Settings.tabColorNames.0	Grau
+Settings.tabColorNames.1	Blau
+Settings.tabColorNames.2	Rot
+Settings.tabColorNames.3	Senfgelb
+Settings.tabColorNames.4	Grün
+Settings.tabColorNames.5	Rosa
+Settings.tabColorNames.6	Purpur
+Settings.tabColorNames.7	Petrolblau
+Settings.tabColorNames.8	Orange
+Settings.tabColorNames.9	Violett
+Settings.tabColorNames.10	Olivgrün
+Settings.tabColorNames.11	Rosenrot
+Settings.tabColorNames.12	Moosgrün
+Settings.tabColorNames.13	Marineblau
+Settings.tabColorNames.14	Blaugrün
+Settings.tabColorNames.15	Rostrot
+Settings.tabColorNames.16	Schwarz
+Settings.tabColorNames.17	Weiß
+Settings.tabColorSample	Aa
+Settings.tabColorMode.caption	Farbzuordnung für Tabs
+Settings.tabColorMode.description	Weist Farben automatisch nach Fenster oder App zu.
+Settings.tabColorMode.keywords	einfärben färben Regenbogen Farben
+Settings.colorsOff	Aus
+Settings.byWindow	Nach Fenster
+Settings.byApp	Nach App
+Settings.tabColorMenuHint	Wählen Sie im Tab-Menü eine Farbe für den einzelnen Tab. Sie hat Vorrang und bleibt auch bei ausgeschalteter automatischer Farbzuordnung sichtbar.
+Settings.tabColorStyle.caption	Farben anzeigen als
+Settings.tabColorStyle.keywords	Streifen Füllung
+Settings.tabColorPreset.caption	Farbvorlage für Tabs
+Settings.tabColorPreset.keywords	Tab Farben Farbe Design Palette Farbschema
+Settings.stripe	Streifen
+Settings.fill	Füllung
+Settings.numberShortcutMenuHint	Im Tab-Menü können Sie die Tastenkürzel mit Ziffern für einzelne Apps ein- oder ausschalten.
+Settings.tabShortcutsHint	Tab-Tastenkürzel funktionieren nur in Fenstern mit Tabs. Im Tab-Menü können Sie die Kürzel für einzelne Apps deaktivieren.
+Settings.numberShortcutOff	Aus
+Settings.numberShortcutCtrl	Strg
+Settings.numberShortcutAlt	Alt
+Settings.activateOnHover.caption	Beim Zeigen auf einen Tab dorthin wechseln
+Settings.activateOnHover.description	Zeigen Sie einfach auf einen Tab, anstatt zu klicken.
+Settings.activateOnHover.keywords	Mauszeiger überfahren
+Settings.tabHoverPreview.caption	Beim Zeigen auf einen Tab eine Fenstervorschau anzeigen
+Settings.tabHoverPreview.description	Zeigen Sie auf einen Tab im Hintergrund, um sein Fenster samt vollständigem Titel zu sehen.
+Settings.tabHoverPreview.keywords	Miniaturansicht Vorschau Screenshot Bild Zeigen
+Settings.shiftScroll.caption	Mit Umschalttaste und Mausrad den Tab wechseln
+Settings.shiftScroll.description	Mit gedrückter Umschalttaste können Sie überall im gruppierten Fenster scrollen, um den Tab zu wechseln. Auf der Tableiste genügt das Mausrad.
+Settings.shiftScroll.keywords	Mausrad Scrollen
+Settings.ctrlScroll.caption	Tabs mit Strg und Mausrad verschieben
+Settings.ctrlScroll.description	Halten Sie Strg gedrückt und drehen Sie das Mausrad auf der Tableiste, um den aktiven Tab zu verschieben.
+Settings.ctrlScroll.keywords	Mausrad neu anordnen sortieren
+Settings.middleClickClose.caption	Tab per Mittelklick schließen
+Settings.middleClickClose.description	Klicken Sie mit dem Mausrad auf einen Tab, um sein Fenster zu schließen.
+Settings.middleClickClose.keywords	Mausrad Mittelklick Klick
+Settings.tabTextColor.caption	Text
+Settings.tabOpacity.caption	Deckkraft der Tabs (%)
+Settings.tabOpacity.description	Unter 100 % sind die Tabs durchscheinend. Unter dem Mauszeiger werden sie undurchsichtig.
+Settings.tabOpacity.keywords	Transparenz transparent durchscheinend Alpha
+Settings.activeTabIndicator.caption	Markierung des aktiven Tabs
+Settings.activeTabIndicator.description	Legen Sie fest, wie der aktive Tab hervorgehoben wird.
+Settings.activeTabIndicator.keywords	ausgewählter Tab hervorheben
+Settings.indicatorStyles.0	Langer Balken
+Settings.indicatorStyles.1	Kurzer Balken
+Settings.indicatorStyles.2	Seitlicher Balken
+Settings.indicatorStyles.3	Umrandung
+Settings.indicatorStyles.4	Aus
+Settings.tabTextBold.caption	Tabtext fett anzeigen
+Settings.tabTextBold.description	Legt fest, welche Tabtitel fett angezeigt werden.
+Settings.tabAddButton.caption	Schaltfläche für neue Tabs anzeigen
+Settings.tabAddButton.keywords	Plus hinzufügen bestehendes Fenster Mauszeiger anzeigen ausblenden
+Settings.addButtonHover	Beim Zeigen mit der Maus
+Settings.tabCloseButton.caption	Schließen-Schaltflächen anzeigen
+Settings.tabCloseButton.description	Legt fest, welche Tabs das × zum Schließen ihres Fensters anzeigen.
+Settings.tabCloseButton.keywords	Schließen Schaltfläche x ausblenden
+Settings.closeOnActiveAndHover	Aktiver Tab und Tab unter dem Mauszeiger
+Settings.closeOnActive	Nur aktiver Tab
+Settings.boldAllTabs	Alle Tabs
+Settings.tabNormalBgColor.caption	Inaktiver Tab
+Settings.tabActiveBgColor.caption	Aktiver Tab
+Settings.tabHighlightBgColor.caption	Tab unter dem Mauszeiger
+Settings.tabFlashBgColor.caption	Tab, der Aufmerksamkeit erfordert
+Settings.tabFlashBgColor.description	Der Tab nimmt diese Farbe an, wenn das Fenster Ihre Aufmerksamkeit erfordert, etwa wenn seine Schaltfläche in der Taskleiste blinkt.
+Settings.tabFlashBgColor.keywords	Tab blinken Aufmerksamkeit Warnung Gefahr Benachrichtigung Farbe
+Settings.tabStyle.caption	Tabstil
+Settings.tabStyle.description	Wählen Sie die Form der Tabs oben und unten. Links und rechts gilt immer der Stil „Schwebend“.
+Settings.tabStyle.keywords	Form Ordner schwebend Kapsel
+Settings.tabHeightHint	Tabs links oder rechts haben eine Mindesthöhe von 32 px.
+Settings.tabHeight.caption	Tabhöhe
+Settings.tabMaxWidth.caption	Maximale Tabbreite
+Settings.tabOverlap.caption	Tababstand
+Settings.tabOverlap.keywords	Lücke Abstand
+Settings.tabIndent.caption	Seitenrand
+Settings.tabIndent.description	Abstand zu den Fensterrändern.
+Settings.tabIndent.keywords	Einzug Innenabstand Rand
+Settings.appRules.description	Wählen Sie aus, welche Apps Tabs verwenden und bei welchen Apps die Fenster automatisch gruppiert werden.
+Settings.appRules.keywords	Prozess Programm Anwendung
+Settings.workspaces.description	Fensteranordnungen speichern und wiederherstellen.
+Settings.workspaces.keywords	Sitzung
+Settings.diagnostics.description	Diagnosebericht und Hinweise, wo Sie Hilfe erhalten.
+Settings.diagnostics.keywords	Info Über Version Protokoll Log
+Settings.recordResources.caption	Ressourcennutzung aufzeichnen
+Settings.recordResources.description	Erfasst die Ressourcennutzung im Hintergrund alle 5 Sekunden. Die Daten der letzten 24 Stunden werden nur im Arbeitsspeicher aufbewahrt.
+Settings.recordResources.keywords	CPU Speicher Verlauf Nutzung Monitor Leck
+Settings.settingsLocation.caption	Speicherort
+Settings.settingsLocation.keywords	Ordner Pfad portabel
+Settings.settingsBackup.caption	Sichern und Wiederherstellen
+Settings.settingsBackup.description	Exportieren Sie alle Einstellungen in eine Datei. Beim Import werden die aktuellen Einstellungen ersetzt und WindowTabs wird neu gestartet.
+Settings.settingsBackup.keywords	Exportieren Importieren
+Settings.settingsReset.caption	Auf Standardwerte zurücksetzen
+Settings.settingsReset.description	WindowTabs startet nach dem Zurücksetzen neu. Anwendungsregeln, Arbeitsbereiche und Gruppenvorlagen bleiben standardmäßig erhalten.
+Settings.settingsReset.keywords	Werkseinstellungen Standard zurücksetzen
+Notices.lastSession	Letzte Sitzung
+Notices.restoring	Wird wiederhergestellt…
+Notices.deleted	Gelöscht
+Notices.groupNotOpen	Gruppe ist nicht geöffnet
+Notices.unknownApp	Für dieses Fenster wurden keine Angaben zur App gespeichert
+Notices.storeApp	Diese App aus dem Microsoft Store lässt sich nicht automatisch starten. Öffnen Sie die App und versuchen Sie die Wiederherstellung erneut.
+Notices.noWindowLeft	Die App läuft, aber keines ihrer Fenster entspricht den gespeicherten Kriterien
+Notices.noWindowAfterStart	Die App wurde gestartet, aber innerhalb der Wartezeit wurde kein Fenster angezeigt
+Notices.appGone	App-Datei existiert nicht mehr
+Notices.notRunning	Die App wird nicht ausgeführt
+General.sessionOff	Aus
+General.sessionWindows	Nur geöffnete Fenster
+General.sessionApps	Auch geschlossene Apps starten
+General.settingsImportFiles	Einstellungsdatei (*.json;*.txt)|*.json;*.txt|Alle Dateien (*.*)|*.*
+General.settingsFile	Einstellungsdatei
+General.openFolder	Ordner öffnen
+General.export	Exportieren…
+General.import	Importieren…
+General.settingsFileHelp	Liegt eine Einstellungsdatei neben WindowTabs.exe, verwendet WindowTabs sie im portablen Modus. Andernfalls sucht es in %APPDATA%\\WindowTabs. Im jeweiligen Ordner liest es WindowTabsSettings.json. Fehlt diese Datei, liest es die ältere WindowTabsSettings.txt.
+General.exported	Einstellungen exportiert.
+General.reset	Zurücksetzen…
+General.resetConfirm	Zurücksetzen
+General.resetTitle	Einstellungen zurücksetzen
+General.resetMessage	Einstellungen zurücksetzen und WindowTabs neu starten? Zuvor wird eine Sicherung erstellt, die Sie später importieren können.\n\nWenn Sie „Anwendungsregeln“ löschen, werden auch Gesten und eigene Befehle entfernt. Mit „Arbeitsbereiche“ löschen Sie auch Gruppenvorlagen und die letzte gespeicherte Sitzung.
+General.resetAlsoClear	Auch löschen:
+General.importTitle	Einstellungen importieren
+General.notSettingsFile	Diese Datei enthält keine WindowTabs-Einstellungen.
+General.tabMenuHint	Im Tab-Menü können Sie diese Einstellung für eine einzelne Gruppe ändern.
+General.startup	Start
+General.tabBehavior	Tabverhalten
+General.taskbar	Taskleiste
+General.windowSwitcher	Fensterwechsler
+Appearance.system	System
+Appearance.light	Hell
+Appearance.dark	Dunkel
+Appearance.explorerPreview	Designvorschau für den Datei-Explorer
+Appearance.tabColors	Tabfarben
+Appearance.show	Anzeigen
+Appearance.colorPreset	Farbvorlage
+Appearance.custom	Benutzerdefiniert
+Appearance.switcherMagic	Magische Karten
+Appearance.switcherHorizontal	Horizontal
+Appearance.switcherVertical	Vertikal
+Appearance.tabStyles.0	Verbunden
+Appearance.tabStyles.1	Ordner
+Appearance.tabStyles.2	Schwebend
+Appearance.textBefore	Vorher
+Appearance.textAfter	Nachher
+Appearance.colorsByCoding	Mit „Füllung“ und der Einstellung „Nach Fenster“ oder „Nach App“ werden die Tabfarben automatisch festgelegt.
+Appearance.textAdjusted	Die Textfarbe wird auf einigen Tabs angepasst, damit sie gut lesbar bleibt.
+Appearance.resetColors	Farben zurücksetzen
+Appearance.swapActiveInactive	Farben aktiver und inaktiver Tabs tauschen
+Appearance.tabLayout	Tabanordnung
+Appearance.resetTabLayout	Tabanordnung zurücksetzen
+Appearance.presets.0	Standard
+Appearance.presets.1	Schiefergrau
+Appearance.presets.2	Sandfarben
+Appearance.presets.3	Bernstein
+Appearance.presets.4	Windows-Akzentfarbe
+Appearance.pickerHelp	Farbwähler: Pfeiltasten passen Sättigung und Helligkeit an; Shift + Pfeiltasten passen den Farbton an
+Appearance.chooseColor	Farbe wählen
+Appearance.decrease	Verringern
+Appearance.increase	Erhöhen
+Shortcuts.keyboard	Tastatur
+Shortcuts.startHere	Hier starten
+Shortcuts.startHereNote	Geben Sie ein paar Buchstaben ein, um ein Fenster oder eine Gruppe zu finden, einen Befehl auszuführen oder eine Einstellung zu ändern.
+Shortcuts.mouse	Maus
+Shortcuts.keyboardNote	Klicken Sie auf ein Tastenkürzel und drücken Sie die neue Tastenkombination. Mit Esc brechen Sie ab. Sie können auch einen Befehl in der Befehlspalette auswählen und ihm mit Alt+Enter ein Tastenkürzel zuweisen.
+Shortcuts.restoreDefaultsHelp	Stellt die Standard-Tastenkürzel dieser Seite und der Befehle und Listen in der Befehlspalette wieder her. Zuweisungen für Fenster und Gruppen werden gelöscht.
+Shortcuts.restoreDefaults	Standard-Tastenkürzel wiederherstellen
+Shortcuts.inUse	Tastenkürzel wird bereits verwendet
+Shortcuts.inUseByAnotherApp	Eine andere Anwendung verwendet dieses Tastenkürzel
+Shortcuts.alreadySet	Bereits zugewiesen
+Shortcuts.usedByPalette	Wird von der Befehlspalette verwendet (Tastenkürzel festlegen)
+Shortcuts.includeCtrlOrAlt	F1–F24, Strg+Taste oder Alt+Taste
+Shortcuts.includeCtrlAltOrTab	Tab, Umschalt+Tab, F1–F24, Strg+Taste oder Alt+Taste
+Shortcuts.pressShortcut	Tastenkürzel drücken…
+Shortcuts.pressKeys	Drücken Sie die Tasten nacheinander…
+Shortcuts.notSet	Nicht zugewiesen
+Commands.borderWidth.description	Diese Gruppe ab zwei Fenstern umrahmen. Fixierte Gruppen behalten ihren eigenen Rahmen.
+Commands.borderWidth.keywords	Kontur Rahmen Stärke Rundung
+Commands.borderRadius.description	Die Ecken des Gruppenrahmens abrunden oder eckig lassen.
+Commands.borderRadius.keywords	Kurve Rahmen Form Rundung
+Commands.useGlobalBorder.description	Globale Einstellungen für Sichtbarkeit, Aussehen und Verhalten des Gruppenrahmens übernehmen.
+Commands.useGlobalBorder.keywords	Rahmen zurücksetzen erben
+Commands.groupBorderVisible.description	Rahmen dieser Gruppe unabhängig von der globalen Einstellung umschalten.
+Commands.borderActiveOnly.caption	Rahmen nur anzeigen, wenn diese Gruppe aktiv ist
+Commands.borderActiveOnly.description	Den Rahmen ausblenden, wenn ein anderes Fenster aktiv ist.
+Commands.borderActiveOnly.keywords	Fokus inaktiv Kontur
+Commands.borderTabs.caption	Tableiste dieser Gruppe mit umrahmen
+Commands.borderTabs.description	Den Rahmen um die sichtbare Tableiste dieser Gruppe erweitern.
+Commands.borderTabs.keywords	umrahmen Kontur Tableiste
+Commands.borderOpacity.description	Deckkraft des Rahmens festlegen. Inaktive Rahmen werden abgedunkelt.
+Commands.borderOpacity.keywords	Transparenz Kontur
+Commands.borderColor.description	Eine Rahmenfarbe wählen oder die gespeicherte Tabfarbe dieser Gruppe verwenden.
+Commands.borderColor.keywords	Rahmen Kontur Akzent
+Commands.switchGroupWindows.caption	Zwischen Fenstern dieser Gruppe wechseln
+Commands.switchGroupWindows.description	Wählen Sie ein Fenster aus dieser Tabgruppe aus.
+Commands.splitWords	geteilte Ansicht Bereich
+Commands.splitSwap.description	Tauscht den aktiven Bereich mit dem Inhalt auf der anderen Seite der Trennlinie.
+Commands.splitEqualize.description	Verteilt den Platz gleichmäßig auf beide Seiten der aktuellen Trennlinie.
+Commands.splitTurn.caption	Teilungsrichtung wechseln
+Commands.splitTurn.description	Wechselt zwischen nebeneinander und untereinander angeordneten Bereichen.
+Commands.splitClosePane.caption	Aktiven Bereich schließen
+Commands.splitClosePane.description	Der aktive Bereich verlässt die geteilte Ansicht. Der benachbarte Bereich nimmt seinen Platz ein. Das Fenster bleibt als Tab geöffnet.
+Commands.splitWithNext.caption	Ansicht mit dem nächsten Tab teilen
+Commands.splitWithNext.description	Zeigt den aktiven und den nächsten Tab nebeneinander.
+Commands.splitEnd.description	Kehrt zur Tabansicht zurück, in der jeweils nur ein Fenster zu sehen ist.
+Commands.splitFocusOther.caption	Zum nächsten Bereich wechseln
+Commands.splitFocusOther.description	Wechselt der Reihe nach durch die Bereiche und blendet ausgeblendete Bereiche wieder ein.
+Commands.tabWords	Tab
+Commands.renameTab.caption	Tab umbenennen
+Commands.renameTab.description	Ändert den Namen des aktiven Tabs. Lassen Sie das Feld leer, um wieder den Fenstertitel zu verwenden.
+Commands.resetTabName.caption	Tabnamen zurücksetzen
+Commands.resetTabName.description	Entfernt den eigenen Namen des Tabs, sodass wieder der Fenstertitel angezeigt wird.
+Commands.pinWords	anheften lösen behalten
+Commands.pinTab.caption	Tab anheften
+Commands.pinTab.description	Heftet den aktiven Tab an oder löst ihn wieder. Angeheftete Tabs stehen am Anfang der Gruppe und zeigen eine Stecknadel anstelle der Schaltfläche zum Schließen. Wenn Sie mehrere Tabs auf einmal schließen, bleiben sie geöffnet.
+Commands.unpinTab.caption	Tab lösen
+Commands.tabColor.caption	Tabfarbe…
+Commands.tabColor.description	Wählen Sie eine Palettenfarbe für den aktiven Tab oder entfernen Sie die Farbe.
+Commands.tabColor.keywords	Farbe
+Commands.colorWords	Farbe Farben
+Commands.swapTabColors.caption	Farben aktiver und inaktiver Tabs tauschen
+Commands.swapTabColors.description	Tauscht die Hintergrundfarben aktiver und inaktiver Tabs.
+Commands.resetTabColors.caption	Tabfarben zurücksetzen
+Commands.resetTabColors.description	Stellt die Farben der ausgewählten Voreinstellung wieder her.
+Commands.customTabColor.caption	Benutzerdefinierte Tabfarbe…
+Commands.customTabColor.description	Wählen Sie eine eigene Farbe für den aktiven Tab.
+Commands.rememberTabColor.caption	Tabfarbe für diese App merken
+Commands.rememberTabColor.description	Legt die Farbe des aktiven Tabs als Standard für diese App fest. Führen Sie den Befehl erneut aus, um die gespeicherte Farbe zu entfernen.
+Commands.rememberGroupColor.caption	Tabfarbe für diese Gruppe merken
+Commands.rememberGroupColor.description	Legt die Farbe des aktiven Tabs als Standard für eine appübergreifende oder manuell erstellte Gruppe fest. Führen Sie den Befehl erneut aus, um die gespeicherte Gruppenfarbe zu entfernen.
+Commands.clearTabColor.caption	Tabfarbe entfernen
+Commands.clearTabColor.description	Entfernt die Farbe des aktiven Tabs und die für seine App und seine Gruppe gespeicherten Farben.
+Commands.moveTabLeft.caption	Tab nach links verschieben
+Commands.moveTabLeft.description	Verschiebt den Tab um eine Position nach links, bei seitlicher Tableiste nach oben.
+Commands.moveTabLeft.keywords	umsortieren aufwärts
+Commands.moveTabRight.caption	Tab nach rechts verschieben
+Commands.moveTabRight.description	Verschiebt den Tab um eine Position nach rechts, bei seitlicher Tableiste nach unten.
+Commands.moveTabRight.keywords	umsortieren abwärts
+Commands.sortTabs.description	Sortiert die Tabs der Gruppe nach App und dann nach Fenstertitel.
+Commands.sortTabs.keywords	Reihenfolge
+Commands.closeOtherTabs.caption	Andere Tabs schließen
+Commands.closeOtherTabs.description	Schließt die anderen Fenster der Gruppe. Der aktive Tab und angeheftete Tabs bleiben geöffnet.
+Commands.closeTabsAfter.description	Schließt die Fenster rechts vom aktiven Tab oder bei vertikaler Tableiste die Fenster darunter. Angeheftete Tabs bleiben offen.
+Commands.closeTabsAfter.keywords	Tab rechts unten danach
+Commands.closeAppTabs.caption	Alle Tabs dieser App schließen
+Commands.closeAppTabs.description	Schließt in dieser Gruppe die Fenster derselben App wie der aktive Tab. Angeheftete Tabs bleiben offen.
+Commands.iconNote	Verfügbar, wenn die Gruppe ein gemeinsames Taskleistensymbol verwendet.
+Commands.tabIconNote	Ändern Sie das Bild dieses Tabs. Das ursprüngliche Symbol bleibt unten rechts sichtbar.
+Commands.restoreTabIcon.description	Entfernt das benutzerdefinierte Tabsymbol und zeigt wieder das ursprüngliche Fenstersymbol an.
+Commands.changeGroupIcon.keywords	Bild Symbol
+Commands.restoreGroupIcon.keywords	Standardsymbol
+Commands.closeAllTabs.caption	Alle Tabs schließen
+Commands.closeAllTabs.description	Schließt alle Fenster der Gruppe außer denen mit angeheftetem Tab.
+Commands.detachTab.caption	Tab in eine neue Gruppe verschieben
+Commands.detachTab.description	Verschiebt den aktiven Tab in eine eigene Gruppe.
+Commands.detachTab.keywords	lösen trennen Gruppierung aufheben
+Commands.ungroupTabs.caption	Diese Fenstergruppe auflösen
+Commands.ungroupTabs.description	Löst die Gruppe in einzelne Fenster auf. Das aktive Fenster bleibt an seinem Platz.
+Commands.ungroupTabs.keywords	Gruppierung aufheben trennen lösen teilen
+Commands.groupApp.caption	Fenster dieser App gruppieren
+Commands.groupApp.description	Holt alle Fenster der aktiven App in diese Gruppe, auch einzelne Fenster und Fenster aus anderen Gruppen.
+Commands.groupApp.keywords	Fenster zusammenführen sammeln verbinden
+Commands.newGroupDescription	Wählen Sie geöffnete Fenster für eine neue Tabgruppe aus.
+Commands.addExisting.description	Wählen Sie ein oder mehrere geöffnete Fenster aus, um sie der aktuellen Gruppe hinzuzufügen.
+Commands.addExisting.keywords	zusammenführen verbinden Fenster
+Commands.moveTabToGroup.caption	Tab in eine Gruppe verschieben…
+Commands.moveTabToGroup.description	Wählen Sie die Gruppe aus, in die Sie den aktiven Tab verschieben möchten. Suchen Sie nach dem Gruppennamen oder dem Titel eines Tabs.
+Commands.moveTabToGroup.keywords	hinzufügen zusammenführen
+Commands.groupNote	Diese Änderung gilt nur für die aktuelle Gruppe. Die Vorgabe für neue Gruppen können Sie in den Einstellungen ändern.
+Commands.iconsOnly.description	Blendet die Tabtitel in dieser Gruppe aus. Führen Sie den Befehl erneut aus, um sie wieder einzublenden.
+Commands.iconsOnly.keywords	Titel kompakt
+Commands.groupTopmost.caption	Fenster oder Gruppe immer im Vordergrund halten
+Commands.groupTopmost.description	Hält das aktuelle Fenster oder die Gruppe im Vordergrund. Erneutes Ausführen hebt die Fixierung auf.
+Commands.groupTopmost.keywords	immer im Vordergrund
+Commands.keepWindowSizes.description	Beim Tabwechsel behält jedes Fenster seine eigene Größe und Position.
+Commands.keepWindowSizes.keywords	unabhängige Fenster
+Commands.groupTabPosition.keywords	verschieben oben unten links rechts Seite
+Commands.groupTabAlignment.keywords	verschieben Ausrichtung zentrieren Mitte
+Commands.groupAutoHide.keywords	einklappen ausblenden
+Commands.combineGroupIcons.keywords	zusammenfassen Taskleiste
+Commands.tabsForApp.caption	Tabs für diese App verwenden
+Commands.tabsForApp.description	Aktiviert oder deaktiviert Tabs für die App des aktiven Fensters.
+Commands.tabsForApp.keywords	aktivieren deaktivieren App Anwendung
+Commands.autoGroupApp.caption	Fenster dieser App automatisch gruppieren
+Commands.autoGroupApp.description	Gruppiert neue Fenster der aktuellen App automatisch.
+Commands.autoGroupApp.keywords	Anwendung App Gruppierung gruppieren
+Commands.numberShortcutForApp.caption	In dieser App Tabs per Nummer wechseln
+Commands.numberShortcutForApp.description	Verwenden Sie in dieser App Tastenkürzel mit Ziffern, um Tabs nach ihrer Position auszuwählen.
+Commands.numberShortcutForApp.keywords	Ziffer Nummer Zahl Anwendung App
+Commands.tabShortcutsForApp.caption	In dieser App Tastenkürzel für Tabs verwenden
+Commands.tabShortcutsForApp.description	Deaktivieren Sie diese Option, damit die App Tastenkürzel für Tabs einschließlich der Zahlenkombinationen selbst verarbeitet. Globale Tastenkürzel von WindowTabs bleiben aktiv.
+Commands.tabShortcutsForApp.keywords	ausschließen Ausschlussliste Blacklist Anwendung App Tasten
+Commands.mouseGesturesForApp.caption	Gesten in dieser App verwenden
+Commands.mouseGesturesForApp.description	Wenn Sie diese Option deaktivieren, sind in dieser App auch globale Gesten ausgeschaltet. Die App verarbeitet Rechtsklicks und das Ziehen mit der rechten Maustaste selbst.
+Commands.mouseGesturesForApp.keywords	Mausgesten Gesten ausschließen Rechtsklick
+Commands.restoreWorkspaceNamed.caption	Arbeitsbereich wiederherstellen…
+Commands.restoreWorkspaceNamed.description	Wählen Sie einen gespeicherten Arbeitsbereich, um seine Fenster und deren Anordnung wiederherzustellen.
+Commands.restoreWorkspaceNamed.keywords	Layout Anordnung
+Commands.deleteWorkspace.caption	Arbeitsbereich löschen…
+Commands.deleteWorkspace.description	Der ausgewählte Arbeitsbereich wird sofort gelöscht. Geöffnete Fenster bleiben geöffnet.
+Commands.deleteWorkspace.keywords	entfernen löschen Layout Anordnung
+Commands.openSettings.caption	Einstellungen öffnen
+Commands.openSettings.description	Öffnet die Einstellungen von WindowTabs, um die Darstellung, Tastenkürzel und Anwendungsregeln zu ändern.
+Commands.openSettings.keywords	Einstellungen Präferenzen Optionen
+Commands.settingsPage.keywords	öffnen Seite
+Commands.exit.description	Beendet WindowTabs und zeigt jedes Fenster wieder einzeln an.
+Commands.exit.keywords	beenden schließen
+Commands.refreshWindows.caption	Fenster erneut suchen
+Commands.refreshWindows.description	Sucht nach geöffneten Fenstern, die WindowTabs übersehen hat, und gruppiert die dafür geeigneten Fenster.
+Commands.refreshWindows.keywords	erneut suchen aktualisieren neu laden
+Commands.minimizeWindow.caption	Fenster minimieren
+Commands.minimizeWindow.description	Minimiert das aktive Fenster.
+Commands.minimizeWindow.keywords	Fenster ausblenden minimieren
+Commands.toggleMaximizeWindow.caption	Fenster maximieren oder wiederherstellen
+Commands.toggleMaximizeWindow.description	Maximiert das aktive Fenster oder stellt bei einem maximierten Fenster die vorherige Größe wieder her.
+Commands.toggleMaximizeWindow.keywords	Fenster maximieren wiederherstellen vergrößern
+Commands.snapWindowLeft.caption	Fenster an der linken Bildschirmhälfte andocken
+Commands.snapWindowLeft.description	Ordnet das aktive Fenster auf der linken Hälfte seines Bildschirms an.
+Commands.snapWindowLeft.keywords	Fenster andocken links Hälfte anordnen
+Commands.snapWindowRight.caption	Fenster an der rechten Bildschirmhälfte andocken
+Commands.snapWindowRight.description	Ordnet das aktive Fenster auf der rechten Hälfte seines Bildschirms an.
+Commands.snapWindowRight.keywords	Fenster andocken rechts Hälfte anordnen
+Commands.moveWindowNextMonitor.caption	Fenster auf den nächsten Monitor verschieben
+Commands.moveWindowNextMonitor.description	Verschiebt das aktive Fenster auf den nächsten Bildschirm.
+Commands.moveWindowNextMonitor.keywords	Fenster Monitor Bildschirm verschieben nächster
+Commands.closeWindow.caption	Fenster schließen
+Commands.closeWindow.description	Schließt das aktive Fenster, auch wenn es keine Tabs hat.
+Commands.closeWindow.keywords	Fenster schließen beenden
+Commands.systemScreenshot.caption	Screenshot erstellen
+Commands.systemScreenshot.description	Öffnet das Snipping Tool von Windows (ms-screenclip:).
+Commands.systemScreenshot.keywords	Screenshot Bildschirmaufnahme Snipping Tool OCR screenclip
+GroupEditor.noNewWindow	Die App hat kein neues Fenster geöffnet. Möglicherweise unterstützt sie nur ein Fenster.
+GroupEditor.temporaryTab	Temporärer Tab. Die Anwendungsregeln bleiben unverändert.
+GroupEditor.undo	Rückgängig (Ctrl+Z)
+GroupEditor.redo	Wiederholen (Ctrl+Y)
+GroupEditor.groupByApp	Nach App gruppieren
+GroupEditor.previews	Vorschauen anzeigen
+GroupEditor.previewSetting.caption	Fenstervorschauen im Gruppeneditor
+GroupEditor.previewSetting.description	Zeigt Vorschaukarten im Gruppeneditor an, bei Bedarf in mehreren Zeilen.
+GroupEditor.previewSetting.keywords	Gruppeneditor Miniaturansicht Vorschau
+GroupEditor.title	Gruppen bearbeiten
+GroupEditor.save	Speichern
+GroupEditor.hint	Ziehen Sie Tabs innerhalb der Leiste oder auf einen Bereich. Die Schaltfläche in der Ecke teilt den Bereich. Ein Rechtsklick auf einen Tab zeigt weitere Optionen. Mit Esc gehen Sie zurück.
+GroupEditor.noGroup	Auf diesem Desktop gibt es keine Gruppen oder Fenster zum Bearbeiten.
+GroupEditor.groupedByApp	Nach App gruppiert.
+GroupEditor.nothingChanged	Keine Änderungen.
+GroupEditor.dropHere	Fenster hier ablegen
+GroupEditor.splitButton	Diesen Bereich teilen
+GroupEditor.closeBin	Beim Speichern schließen
+GroupEditor.closeBinEmpty	Hier ablegen, um beim Speichern zu schließen
+GroupEditor.closeRow	Fenster dieser Gruppe beim Speichern schließen
+GroupEditor.newGroup	Neue Gruppe
+GroupEditor.notGrouped	Nicht gruppiert
+GroupEditor.moveTo	Verschieben nach
+GroupEditor.closeOnSave	Beim Speichern schließen
+GroupEditor.closeSelectedOnSave	Ausgewählte Fenster beim Speichern schließen
+GroupEditor.keepOpen	Offen lassen
+GroupEditor.goToWindow	Zum Fenster wechseln
+GroupEditor.expandRow	Erweitern
+GroupEditor.collapseRow	Reduzieren
+GroupEditor.overviewHint	Ziehen Sie Tabs zwischen den Zeilen oder auf „+ Neue Gruppe“, um eine eigene Gruppe anzulegen. Zum Zusammenführen ziehen Sie eine Zeile an einer freien Stelle auf die andere. Ein Rechtsklick zeigt weitere Optionen.
+GroupEditor.leavePane	Aus dem Bereich herauslösen
+GroupEditor.mergeInto	Zusammenführen mit
+GroupEditor.ungroup	Gruppierung aufheben
+CommandLine.usage	Aufruf: WindowTabs [Option]\n\nOptionen:\n  -c, --command <id> [Auswahl]  Führt einen Befehl anhand seiner ID aus. Bei einer Auswahl\n                                geben Sie den Namen aus der Befehlspalette an.\n  -w, --workspace <Name>        Stellt einen gespeicherten Arbeitsbereich wieder her.\n  -g, --group <Programm>...     Startet die Programme und fasst die von ihnen geöffneten Fenster in einer Gruppe zusammen.\n      --commands                Zeigt die Befehle und ihre IDs an.\n      --workspaces              Zeigt die Namen der gespeicherten Arbeitsbereiche an.\n  -h, --help                    Zeigt diese Hilfe an.\n\nOhne Optionen startet WindowTabs und ersetzt eine bereits laufende Instanz.\n\nBeispiele:\n  WindowTabs --commands\n  WindowTabs --workspaces\n  WindowTabs --command next-tab\n  WindowTabs --command tab-color Blau\n  WindowTabs --command group-tab-position Links\n  WindowTabs --command restore-workspace-named "Project A"\n  WindowTabs --workspace "Project A"\n  WindowTabs --group notepad.exe "C:\\Program Files\\App\\app.exe"\n\nFensterbefehle wirken auf das Fenster im Vordergrund. Starten Sie sie über eine Verknüpfung\noder ein Hotkey-Tool. Beim Aufruf im Terminal ist das Terminalfenster selbst das Ziel.
+CommandLine.seeHelp	WindowTabs --help zeigt die Optionen an.
+CommandLine.notListening	Die laufende Instanz von WindowTabs hat nicht auf den Befehl reagiert. Starten Sie WindowTabs neu und versuchen Sie es noch einmal.
+TabSearch.prompt	Fenstertitel oder App-Namen eingeben, um das Fenster zu wechseln
+TabSearch.noMatches	Keine passenden Fenster gefunden.
+TabSearch.otherDesktop	Anderer Desktop
+TabSearch.actions	Aktionen
+TabSearch.groups	Gruppen
+TabSearch.actionPrompt	Befehl oder Einstellung eingeben
+TabSearch.groupPrompt	Zum Gruppenwechsel Gruppenname, Fenstertitel oder App-Name eingeben
+TabSearch.choicePrompt	Option wählen oder zum Filtern tippen
+TabSearch.noActions	Keine passenden Befehle oder Einstellungen gefunden.
+TabSearch.noGroups	Keine passenden Gruppen gefunden.
+TabSearch.noOpenGroups	Keine Gruppen geöffnet.
+TabSearch.noChoices	Keine passenden Optionen gefunden.
+TabSearch.colorRefused	Farbe im Format #RRGGBB eingeben.
+TabSearch.setShortcut	Tastenkürzel festlegen
+TabSearch.on	Ein
+TabSearch.off	Aus
+WindowsShortcuts.common	Häufige Tastenkombinationen
+WindowsShortcuts.screenOcr	Text auf dem Bildschirm erkennen (OCR)
+WindowsShortcuts.find	Nach Namen oder Tasten suchen
+WindowsShortcuts.maximizeWindow	Fenster maximieren
+WindowsShortcuts.restoreOrMinimize	Fenster wiederherstellen oder minimieren
+WindowsShortcuts.moveMonitorRight	Fenster auf den rechten Monitor verschieben
+WindowsShortcuts.moveMonitorLeft	Fenster auf den linken Monitor verschieben
+WindowsShortcuts.groups.0	Windows
+WindowsShortcuts.groups.1	Startmenü
+WindowsShortcuts.groups.2	Startmenü
+WindowsShortcuts.groups.3	Fenster in der Reihenfolge des Öffnens durchlaufen
+WindowsShortcuts.groups.4	Fenster schließen oder auf dem Desktop den Dialog zum Herunterfahren öffnen
+WindowsShortcuts.groups.5	Systemmenü des aktiven Fensters öffnen
+WindowsShortcuts.groups.6	Ein geöffnetes Fenster auswählen
+WindowsShortcuts.groups.7	Zurück
+WindowsShortcuts.groups.8	Vorwärts
+WindowsShortcuts.groups.9	Eine Bildschirmseite nach oben
+WindowsShortcuts.groups.10	Eine Bildschirmseite nach unten
+WindowsShortcuts.groups.11	Screenshot des aktiven Fensters in die Zwischenablage kopieren
+WindowsShortcuts.groups.12	Je nach Einstellung Bildschirmausschnitt starten oder gesamten Bildschirm kopieren
+WindowsShortcuts.groups.13	Erste vorgeschlagene Aktion fokussieren, falls vorhanden
+WindowsShortcuts.groups.14	Fokus von der Windows-Sandbox zum Host wechseln
+WindowsShortcuts.groups.15	Aktives Dokument schließen
+WindowsShortcuts.groups.16	Fenster aktualisieren
+WindowsShortcuts.groups.17	Fenster aktualisieren
+WindowsShortcuts.groups.18	Fenster aktualisieren
+WindowsShortcuts.groups.19	Abbrechen oder anhalten
+WindowsShortcuts.groups.20	Fokus zwischen Elementen im Fenster wechseln
+WindowsShortcuts.groups.21	Menüleiste aktivieren
+WindowsShortcuts.groups.22	Tastaturlayout wechseln
+WindowsShortcuts.groups.23	Chinesischen Eingabemethoden-Editor ein- oder ausschalten
+WindowsShortcuts.groups.24	Schnelleinstellungen (Windows 11) oder Info-Center (Windows 10)
+WindowsShortcuts.groups.25	Windows-Tipp fokussieren
+WindowsShortcuts.groups.26	HDR ein- oder ausschalten
+WindowsShortcuts.groups.27	Copilot oder Suche (Windows 11)
+WindowsShortcuts.groups.28	Datum und Uhrzeit ein- oder ausblenden
+WindowsShortcuts.groups.29	Fenster an der unteren Bildschirmhälfte andocken
+WindowsShortcuts.groups.30	Fenster an der oberen Bildschirmhälfte andocken
+WindowsShortcuts.groups.31	Beim Diktieren die Tastatur fokussieren
+WindowsShortcuts.groups.32	Mikrofon in unterstützten Apps stummschalten oder wieder aktivieren
+WindowsShortcuts.groups.33	Desktop kurz einblenden
+WindowsShortcuts.groups.34	Farbfilter ein- oder ausschalten (Tastenkombination muss aktiviert sein)
+WindowsShortcuts.groups.35	Sprachausgabe ein- oder ausschalten
+WindowsShortcuts.groups.36	Computer im Netzwerk suchen
+WindowsShortcuts.groups.37	Remotehilfe
+WindowsShortcuts.groups.38	Grafiktreiber bei schwarzem Bildschirm zurücksetzen
+WindowsShortcuts.groups.39	Vorherige Eingabemethode
+WindowsShortcuts.groups.40	Einstellungen für die Audioausgabe öffnen (Windows 11)
+WindowsShortcuts.groups.41	Bildschirmlupe schließen
+WindowsShortcuts.groups.42	Feedback-Hub
+WindowsShortcuts.groups.43	Text mit dem IME erneut konvertieren
+WindowsShortcuts.groups.44	Game Bar
+WindowsShortcuts.groups.45	Spracheingabe
+WindowsShortcuts.groups.46	Andere Fenster minimieren oder wiederherstellen
+WindowsShortcuts.groups.47	Recall (auf unterstützten PCs)
+WindowsShortcuts.groups.48	Übertragungsmenü öffnen und drahtlose Anzeige auswählen
+WindowsShortcuts.groups.49	Computer sperren
+WindowsShortcuts.groups.50	Alle Fenster minimieren
+WindowsShortcuts.groups.51	Mit der Bildschirmlupe verkleinern
+WindowsShortcuts.groups.52	Benachrichtigungen und Kalender
+WindowsShortcuts.groups.53	Bildschirmdrehung sperren oder entsperren
+WindowsShortcuts.groups.54	Projektionsmodus auswählen
+WindowsShortcuts.groups.55	System > Info
+WindowsShortcuts.groups.56	Emoji-Bereich
+WindowsShortcuts.groups.57	Emoji-Bereich
+WindowsShortcuts.groups.58	Mit der Bildschirmlupe vergrößern
+WindowsShortcuts.groups.59	Screenshot des gesamten Bildschirms unter Bilder/Screenshots speichern
+WindowsShortcuts.groups.60	Windows-Suche
+WindowsShortcuts.groups.61	Fensterhöhe wiederherstellen
+WindowsShortcuts.groups.62	Vollbildmodus in UWP-Apps
+WindowsShortcuts.groups.63	Minimierte Fenster wiederherstellen
+WindowsShortcuts.groups.64	Einen Bildschirmbereich als Video aufnehmen
+WindowsShortcuts.groups.65	Text mit dem Snipping Tool extrahieren
+WindowsShortcuts.groups.66	Vorheriges Tastaturlayout
+WindowsShortcuts.groups.67	Fenster vertikal strecken
+WindowsShortcuts.groups.68	Benachrichtigungen durchlaufen
+WindowsShortcuts.groups.69	Nächstes Tastaturlayout
+WindowsShortcuts.groups.70	Barrierefreiheitseinstellungen
+WindowsShortcuts.groups.71	Widgets
+WindowsShortcuts.groups.72	Schnellzugriffsmenü
+WindowsShortcuts.groups.73	Eingabe zwischen Desktop und Windows Mixed Reality umschalten (ältere Versionen)
+WindowsShortcuts.groups.74	Andocklayouts (Windows 11)
+WindowsShortcuts.groups.75	Textbearbeitung
+WindowsShortcuts.groups.76	Vorheriges Zeichen löschen
+WindowsShortcuts.groups.77	Nächstes Zeichen löschen
+WindowsShortcuts.groups.78	Alles auswählen
+WindowsShortcuts.groups.79	Fett
+WindowsShortcuts.groups.80	Kursiv
+WindowsShortcuts.groups.81	Unterstreichen
+WindowsShortcuts.groups.82	Vorheriges Wort löschen
+WindowsShortcuts.groups.83	Nächstes Wort löschen
+WindowsShortcuts.groups.84	Vorheriges Wort
+WindowsShortcuts.groups.85	Nächstes Wort
+WindowsShortcuts.groups.86	Nächster Absatz
+WindowsShortcuts.groups.87	Vorheriger Absatz
+WindowsShortcuts.groups.88	Dokumentanfang
+WindowsShortcuts.groups.89	Dokumentende
+WindowsShortcuts.groups.90	Text suchen
+WindowsShortcuts.groups.91	Text ersetzen
+WindowsShortcuts.groups.92	Als unformatierten Text einfügen
+WindowsShortcuts.groups.93	Auswahl kopieren
+WindowsShortcuts.groups.94	Inhalt der Zwischenablage einfügen
+WindowsShortcuts.groups.95	Ausschneiden
+WindowsShortcuts.groups.96	Wiederholen
+WindowsShortcuts.groups.97	Nächste Zeile
+WindowsShortcuts.groups.98	Vorherige Zeile
+WindowsShortcuts.groups.99	Vorheriges Zeichen
+WindowsShortcuts.groups.100	Nächstes Zeichen
+WindowsShortcuts.groups.101	Zeilenanfang
+WindowsShortcuts.groups.102	Zeilenende
+WindowsShortcuts.groups.103	Bild ab
+WindowsShortcuts.groups.104	Bild auf
+WindowsShortcuts.groups.105	Bis zum nächsten Tabstopp einrücken
+WindowsShortcuts.groups.106	Auswahl um einen Absatz nach unten erweitern
+WindowsShortcuts.groups.107	Auswahl um einen Absatz nach oben erweitern
+WindowsShortcuts.groups.108	Bis zum Dokumentende auswählen
+WindowsShortcuts.groups.109	Bis zum Dokumentanfang auswählen
+WindowsShortcuts.groups.110	Vorheriges Wort auswählen
+WindowsShortcuts.groups.111	Nächstes Wort auswählen
+WindowsShortcuts.groups.112	Auswahl um eine Zeile nach unten erweitern
+WindowsShortcuts.groups.113	Auswahl um eine Zeile nach oben erweitern
+WindowsShortcuts.groups.114	Bis zum Zeilenende auswählen
+WindowsShortcuts.groups.115	Bis zum Zeilenanfang auswählen
+WindowsShortcuts.groups.116	Vorheriges Zeichen auswählen
+WindowsShortcuts.groups.117	Nächstes Zeichen auswählen
+WindowsShortcuts.groups.118	Auswahl um eine Seite nach unten erweitern
+WindowsShortcuts.groups.119	Auswahl um eine Seite nach oben erweitern
+WindowsShortcuts.groups.120	Datei-Explorer
+WindowsShortcuts.groups.121	Adressleiste fokussieren
+WindowsShortcuts.groups.122	Adressleiste fokussieren
+WindowsShortcuts.groups.123	Eigenschaften des Elements
+WindowsShortcuts.groups.124	Zum vorherigen Ordner im Verlauf wechseln
+WindowsShortcuts.groups.125	Zum vorherigen Ordner im Verlauf wechseln
+WindowsShortcuts.groups.126	Zum nächsten Ordner im Verlauf wechseln
+WindowsShortcuts.groups.127	Zum übergeordneten Ordner wechseln
+WindowsShortcuts.groups.128	Vorschaufenster ein- oder ausblenden
+WindowsShortcuts.groups.129	Detailbereich ein- oder ausblenden
+WindowsShortcuts.groups.130	Element in den Papierkorb verschieben
+WindowsShortcuts.groups.131	Element in den Papierkorb verschieben
+WindowsShortcuts.groups.132	Ausgewähltes Element ohne Umweg über den Papierkorb löschen
+WindowsShortcuts.groups.133	Suchfeld für Dateien fokussieren
+WindowsShortcuts.groups.134	Suchfeld für Dateien fokussieren
+WindowsShortcuts.groups.135	Dateien suchen
+WindowsShortcuts.groups.136	Neues Explorer-Fenster
+WindowsShortcuts.groups.137	Spaltenbreiten an den Inhalt anpassen (Ziffernblock)
+WindowsShortcuts.groups.138	Ordner im Navigationsbereich aufklappen
+WindowsShortcuts.groups.139	Neuer Ordner
+WindowsShortcuts.groups.140	Vorheriger Tab
+WindowsShortcuts.groups.141	Neuer Tab
+WindowsShortcuts.groups.142	Aktiven Tab schließen, beim letzten Tab auch das Fenster
+WindowsShortcuts.groups.143	Nächster Tab
+WindowsShortcuts.groups.144	Zum Ende der Dateiliste springen
+WindowsShortcuts.groups.145	Zum Anfang der Dateiliste springen
+WindowsShortcuts.groups.146	Element umbenennen
+WindowsShortcuts.groups.147	Adressleiste zum Bearbeiten des Pfads aktivieren
+WindowsShortcuts.groups.148	Ordner aktualisieren
+WindowsShortcuts.groups.149	Zwischen den Bereichen im Explorer wechseln
+WindowsShortcuts.groups.150	Vollbildmodus ein- oder ausschalten
+WindowsShortcuts.groups.151	Ordner reduzieren oder übergeordneten Ordner auswählen
+WindowsShortcuts.groups.152	Ordner erweitern oder Unterordner auswählen
+WindowsShortcuts.groups.153	Dateiauswahl erweitern
+WindowsShortcuts.groups.154	Fokus ohne Änderung der Auswahl verschieben
+WindowsShortcuts.groups.155	Kontextmenü des Elements
+WindowsShortcuts.groups.156	Alle Unterordner erweitern (Ziffernblock)
+WindowsShortcuts.groups.157	Ordner erweitern (Ziffernblock)
+WindowsShortcuts.groups.158	Ordner reduzieren (Ziffernblock)
+WindowsShortcuts.groups.159	Virtuelle Desktops
+WindowsShortcuts.groups.160	Neuer virtueller Desktop
+WindowsShortcuts.groups.161	Nächster virtueller Desktop
+WindowsShortcuts.groups.162	Vorheriger virtueller Desktop
+WindowsShortcuts.groups.163	Aktuellen virtuellen Desktop schließen
+WindowsShortcuts.groups.164	Taskleiste
+WindowsShortcuts.groups.165	Erstes Symbol im Infobereich fokussieren
+WindowsShortcuts.groups.166	Nächste App auf der Taskleiste fokussieren
+WindowsShortcuts.groups.167	Bei der Navigation auf der Taskleiste die vorherige App fokussieren
+WindowsShortcuts.groups.168	Taskleisteneinstellungen öffnen, wenn ein Element der Taskleiste den Fokus hat
+WindowsShortcuts.groups.169	Fokussiertes Taskleistensymbol verschieben
+WindowsShortcuts.groups.170	Eingabeaufforderung
+WindowsShortcuts.groups.171	Auswahl kopieren oder ohne Auswahl ein Unterbrechungssignal senden
+WindowsShortcuts.groups.172	Auswahl in der Konsole kopieren
+WindowsShortcuts.groups.173	In die Konsole einfügen
+WindowsShortcuts.groups.174	In die Konsole einfügen
+WindowsShortcuts.groups.175	Markierungsmodus aktivieren
+WindowsShortcuts.groups.176	Im Markierungsmodus einen Textblock auswählen
+WindowsShortcuts.groups.177	Cursor in der Konsole bewegen
+WindowsShortcuts.groups.178	Vorherige Konsolenseite
+WindowsShortcuts.groups.179	Nächste Konsolenseite
+WindowsShortcuts.groups.180	Im Markierungsmodus zum Pufferanfang wechseln
+WindowsShortcuts.groups.181	Im Markierungsmodus zum Pufferende wechseln
+WindowsShortcuts.groups.182	Bis zum Zeilenanfang löschen, bei leerer Zeile zum Pufferanfang scrollen
+WindowsShortcuts.groups.183	Bis zum Zeilenende löschen, bei leerer Zeile zur Eingabeaufforderung zurückkehren
+WindowsShortcuts.groups.184	Im Verlauf nach oben scrollen
+WindowsShortcuts.groups.185	Im Verlauf nach unten scrollen
+WindowsShortcuts.groups.186	Halbgeviertstrich – einfügen (Bildschirmlupe aus)
+WindowsShortcuts.groups.187	Geviertstrich — einfügen
+WindowsShortcuts.groups.188	Menünavigation
+WindowsShortcuts.groups.189	Untermenü schließen
+WindowsShortcuts.groups.190	Untermenü öffnen
+WindowsShortcuts.groups.191	Dialogfelder
+WindowsShortcuts.groups.192	Aktive Liste aufklappen
+WindowsShortcuts.groups.193	Nächste Registerkarte im Dialogfeld
+WindowsShortcuts.groups.194	Vorherige Registerkarte im Dialogfeld
+WindowsShortcuts.groups.195	Nächstes Steuerelement
+WindowsShortcuts.groups.196	Vorheriges Steuerelement
+WindowsShortcuts.groups.197	Fokussiertes Kontrollkästchen umschalten
+WindowsShortcuts.groups.198	Im Dateiauswahldialog eine Ebene höher wechseln
+WindowsShortcuts.groups.199	Anderes Optionsfeld in der Gruppe auswählen
+WindowsShortcuts.groups.200	Einstellungen
+WindowsShortcuts.groups.201	Durch die Einstellungen navigieren
+WindowsShortcuts.groups.202	Vorherige Einstellungsseite
+WindowsShortcuts.groups.203	Ausgewähltes Einstellungselement aktivieren
+WindowsShortcuts.groups.204	Ausgewähltes Einstellungselement aktivieren
+WindowsShortcuts.groups.205	Vorheriges Steuerelement in den Einstellungen
+WindowsShortcuts.groups.206	Nächstes Steuerelement in den Einstellungen
+WindowsShortcuts.groups.207	Ältere Funktionen von Windows 10
+WindowsShortcuts.groups.208	Cortana öffnen (ältere Windows 10-Versionen)
+WindowsShortcuts.groups.209	Charms-Leiste
+WindowsShortcuts.groups.210	My People-Benachrichtigungen (Shoulder Taps)
+WindowsShortcuts.groups.211	Befehle in einer Vollbild-App anzeigen
+WindowsShortcuts.groups.212	Kachel im Startmenü verschieben
+WindowsShortcuts.groups.213	Kacheln im Startmenü in einem Ordner gruppieren
+WindowsCommands.quickAdd	Windows-Befehle schnell hinzufügen
+WindowsCommands.find	Nach Namen oder Befehlen suchen
+WindowsCommands.groups.0	Apps und Dateien
+WindowsCommands.groups.1	Rechner
+WindowsCommands.groups.2	Editor
+WindowsCommands.groups.3	Snipping Tool
+WindowsCommands.groups.4	Paint
+WindowsCommands.groups.5	Zeichentabelle
+WindowsCommands.groups.6	Datei-Explorer
+WindowsCommands.groups.7	Downloads
+WindowsCommands.groups.8	Papierkorb
+WindowsCommands.groups.9	Systemtools
+WindowsCommands.groups.10	Task-Manager
+WindowsCommands.groups.11	Remotedesktopverbindung
+WindowsCommands.groups.12	Systemsteuerung
+WindowsCommands.groups.13	Ereignisanzeige
+WindowsCommands.groups.14	Lautstärkemixer
+WindowsCommands.groups.15	Ressourcenmonitor
+WindowsCommands.groups.16	Systeminformationen
+WindowsCommands.groups.17	Bildschirmlupe
+WindowsCommands.groups.18	Bildschirmtastatur
+WindowsCommands.groups.19	Windows-Einstellungen
+WindowsCommands.groups.20	Anzeigeeinstellungen
+WindowsCommands.groups.21	Soundeinstellungen
+WindowsCommands.groups.22	Bluetooth-Einstellungen
+WindowsCommands.groups.23	Netzwerk- und Interneteinstellungen
+WindowsCommands.groups.24	Autostart-Apps
+WindowsCommands.groups.25	Installierte Apps
+WindowsCommands.groups.26	Windows Update
+WindowsCommands.groups.27	Energie und Sitzung
+WindowsCommands.groups.28	Jetzt neu starten
+WindowsCommands.groups.29	In 60 Sekunden neu starten
+WindowsCommands.groups.30	Jetzt herunterfahren
+WindowsCommands.groups.31	In 60 Sekunden herunterfahren
+WindowsCommands.groups.32	Abmelden
+WindowsCommands.groups.33	Ruhezustand
+WindowsCommands.groups.34	Geplantes Herunterfahren oder Neustarten abbrechen
+MouseGestures.quickAddShortcut	Windows-Tastenkombinationen schnell hinzufügen
+MouseGestures.clipboardHistory	Zwischenablageverlauf
+MouseGestures.windowsSettings	Windows-Einstellungen
+MouseGestures.runDialog	Dialog „Ausführen“
+MouseGestures.snapLeft	Fenster links andocken
+MouseGestures.snapRight	Fenster rechts andocken
+MouseGestures.paste	Einfügen
+MouseGestures.undo	Rückgängig
+MouseGestures.showDesktop	Desktop ein- oder ausblenden
+MouseGestures.taskManager	Task-Manager
+MouseGestures.taskView	Taskansicht
+MouseGestures.edgeOrCorner	Rand oder Ecke
+MouseGestures.middleClick	Mittelklick
+MouseGestures.cornerDwell	Aktive Ecke
+MouseGestures.pickScreenPosition	Wählen Sie eine Position am Rand der Bildschirmgrafik.
+MouseGestures.keyPress	Tastendruck
+MouseGestures.triggerKey	Auslösetaste oder Tastenkürzel
+MouseGestures.needTriggerKey	Legen Sie zuerst eine Auslösetaste fest.
+MouseGestures.directions	Richtungsgesten
+MouseGestures.freehand	Freihandgeste
+MouseGestures.samplesLabel	Gestenmuster
+MouseGestures.testGesture	Geste testen
+MouseGestures.testHint	Zum Testen erneut zeichnen
+MouseGestures.drawSample	Halten Sie die Maustaste gedrückt und zeichnen Sie die Geste in einem Zug.
+MouseGestures.currentGesture	Aktuelle Geste
+MouseGestures.trialMatch	Aktuelle Geste erkannt
+MouseGestures.trialOther	Andere Geste erkannt
+MouseGestures.candidateRanking	Mögliche Gesten nach Ähnlichkeit
+MouseGestures.ambiguousMatch	Zwei Gesten sind zu ähnlich
+MouseGestures.trialMiss	Keine eindeutige Übereinstimmung
+MouseGestures.saveAsSample	Als Muster speichern
+MouseGestures.addSample	Muster hinzufügen
+MouseGestures.removeSample	Diese Zeichnung entfernen
+MouseGestures.similarShape	Ähnliche Geste
+MouseGestures.recordedSamples	Gespeichertes Muster
+MouseGestures.validSample	Zeichnen Sie einen längeren Strich, um ein Muster aufzuzeichnen.
+MouseGestures.scopes	Gilt für
+MouseGestures.everywhere	Überall
+MouseGestures.allApps	Alle Apps
+MouseGestures.addApp	App hinzufügen
+MouseGestures.addAction	Aktion hinzufügen
+MouseGestures.drawInstead	Mit der Maus zeichnen
+MouseGestures.hideDrawing	Zeichenbereich ausblenden
+MouseGestures.editAction	Aktion bearbeiten
+MouseGestures.gesture	Geste
+MouseGestures.action	Aktion
+MouseGestures.does	Führt aus
+MouseGestures.commandKind	Befehl
+MouseGestures.shortcutSequence	Tastenkürzel (bis zu 3 in Folge)
+MouseGestures.keysKind	Tastenkürzel
+MouseGestures.runKind	Programm
+MouseGestures.resetEverywhere	Standardgesten für alle Apps wiederherstellen
+MouseGestures.resetApp	Standardgesten dieser App wiederherstellen
+MouseGestures.legend	Rechte Maustaste am Kreis drücken, am Pfeil loslassen
+MouseGestures.targetWindow	Die Geste gilt für das Fenster, in dem Sie die rechte Maustaste gedrückt haben.
+MouseGestures.holdToDrag	Zum Ziehen mit der rechten Maustaste kurz warten oder Umschalt, Strg oder Alt halten.
+MouseGestures.passedToApp	Rechtsklick an die App weitergegeben
+MouseGestures.browserPreset	Browser-Voreinstellung
+MouseGestures.explorerPreset	Voreinstellung für den Datei-Explorer
+MouseGestures.startEmpty	Ohne Voreinstellung beginnen
+MouseGestures.noGesturesAdded	Noch keine Gesten hinzugefügt.
+MouseGestures.appGesturesOff	Für diese App sind alle Gesten deaktiviert, auch die globalen.
+MouseGestures.noOwnGestures	Für diese App sind keine eigenen Gesten festgelegt. Globale Gesten sind hier aktiv.
+MouseGestures.everywhereOff	Globale Gesten sind deaktiviert. App-spezifische Gesten funktionieren weiterhin. Aktivieren Sie „Überall“, um globale Gesten wieder zu verwenden.
+MouseGestures.useEverywhere	Gesten für alle Apps verwenden
+MouseGestures.back	Zurück
+MouseGestures.forward	Vorwärts
+MouseGestures.closeWebTab	Browser-Tab schließen
+MouseGestures.upOneFolder	Zum übergeordneten Ordner wechseln
+MouseGestures.pickOne	Geste auswählen
+MouseGestures.orDraw	Wählen Sie oben eine Geste aus oder zeichnen Sie hier eine mit der Maus
+MouseGestures.thisApp	Diese App
+MouseGestures.findCommand	Befehle durchsuchen
+MouseGestures.keepGoing	Weiterzeichnen…
+MouseGestures.tooShort	Zu kurz, versuchen Sie es erneut
+MouseGestures.tooMany	Mehr als zwei Striche
+MouseGestures.notRecognized	Geste nicht erkannt. Zeichnen Sie höchstens zwei Striche nach oben, unten, links oder rechts.
+MouseGestures.usedEverywhere	Globale Aktion
+MouseGestures.used	Zugewiesen
+MouseGestures.replaceAction	Aktion ersetzen
+MouseGestures.runCommand	Einen WindowTabs-Befehl ausführen
+MouseGestures.sendKeys	Eine Tastenkombination senden
+MouseGestures.runProgram	Programm oder Skript ausführen
+MouseGestures.chooseCommand	Befehl auswählen…
+MouseGestures.programTarget	Programm, Skript oder Link
+MouseGestures.programArgs	Argumente (optional)
+MouseGestures.runHidden	Fenster beim Start ausblenden
+MouseGestures.runHiddenHelp	Blendet das Konsolenfenster von Hintergrundskripten aus. Lassen Sie diese Option deaktiviert, wenn Sie das App-Fenster sehen oder bedienen möchten.
+MouseGestures.chooseApp	App auswählen
+MouseGestures.browseFile	Durchsuchen…
+MouseGestures.noInstalledApps	Keine Apps gefunden. Wählen Sie über „Durchsuchen…“ eine Datei aus.
+MouseGestures.chooseProgram	Programm auswählen
+MouseGestures.executableFiles	Programme (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|Alle Dateien (*.*)|*.*
+MouseGestures.name	Name (optional)
+MouseGestures.add	Hinzufügen
+MouseGestures.needGesture	Wählen Sie oben eine Geste aus.
+MouseGestures.needCommand	Wählen Sie den auszuführenden Befehl aus.
+MouseGestures.needKeys	Klicken Sie in das Feld für die Tastenkombination und drücken Sie die gewünschten Tasten.
+MouseGestures.needTarget	Geben Sie einen Programmpfad, ein Skript oder einen auszuführenden Befehl ein.
+MouseGestures.edgeTop	Oberer Rand
+MouseGestures.edgeBottom	Unterer Rand
+MouseGestures.edgeLeft	Linker Rand
+MouseGestures.edgeRight	Rechter Rand
+MouseGestures.scrollUp	Nach oben scrollen
+MouseGestures.scrollDown	Nach unten scrollen
+MouseGestures.cornerTopLeft	Obere linke Ecke
+MouseGestures.cornerTopRight	Obere rechte Ecke
+MouseGestures.cornerBottomLeft	Untere linke Ecke
+MouseGestures.cornerBottomRight	Untere rechte Ecke
+MouseGestures.chooseAction	Aktion auswählen
+MouseGestures.noAction	Keine
+MouseGestures.deleteBinding	Zuordnung löschen
+MouseGestures.removeAction	Aktion entfernen
+MouseGestures.customCommandsHeading	Benutzerdefinierte Programme und Befehle
+MouseGestures.customCommandsNote	Starten Sie Apps, Skripte oder Systemtools per Tastenkombination, Befehlspalette oder Mausgeste.
+MouseGestures.addCustomCommand	Programm oder Befehl hinzufügen
+MouseGestures.editCustomCommand	Programm oder Befehl bearbeiten
+MouseGestures.customCommandsEmpty	Noch keine eigenen Programme oder Befehle hinzugefügt.
+AppRules.differentPermissions	Andere Berechtigungen
+AppRules.permissionGuide	Apps mit dem Hinweis „Andere Berechtigungen“ lassen sich weiterhin gruppieren. Zum Kombinieren der Taskleistensymbole müssen WindowTabs und alle Apps der Gruppe mit denselben Rechten laufen. Verwenden Sie möglichst Standardrechte.
+AppRules.permissionHint	Andere Berechtigungen. Gruppieren ist möglich, der Fensterwechsel kann eingeschränkt sein. Zum Kombinieren der Taskleistensymbole müssen WindowTabs und alle Apps der Gruppe mit denselben Rechten laufen.
+AppRules.addApplication	App hinzufügen
+AppRules.deleteRule	Löschen
+AppRules.applicationRuleExists	Für diese App gibt es bereits eine Gruppierungsregel.
+AppRules.groupingRules	App-übergreifende Gruppen
+AppRules.applications	Apps
+AppRules.addGroup	Gruppe hinzufügen
+AppRules.noGroups	Mit „Gruppe hinzufügen“ gruppieren Sie Fenster mehrerer Apps.
+AppRules.selectRule	Wählen Sie eine Gruppe oder Regel zur Bearbeitung aus. Änderungen werden automatisch gespeichert.
+AppRules.newRule	Neue Regel
+AppRules.groupRulesHelp	Fassen Sie Fenster verschiedener Apps zusammen. Klicken Sie auf eine App in der Gruppe, um nach Fenster- oder Tabtitel, Fensterklasse oder Befehlszeile zu filtern oder die App aus der Gruppe zu entfernen. Gilt eine aktive Regel für alle Fenster der App, sind ihre Einstellungen in der Liste oben schreibgeschützt.
+AppRules.handMadeHelp	Erstellen Sie mit „Neue Gruppe“ oder durch Zusammenziehen von Tabs eine Gruppe. Beim Neustart stellt WindowTabs zunächst die Gruppen noch offener Fenster wieder her. Erst dann greifen die Regeln und die automatische Gruppierung. „Gruppierung aufheben“ entfernt die Gruppe und trennt ihre offenen Fenster.
+AppRules.application	App
+AppRules.chooseApplication	App hinzufügen
+AppRules.ungroup	Gruppierung aufheben
+AppRules.removeFromGroup	Aus Gruppe entfernen
+AppRules.multiPickHint	Mit Strg+Klick mehrere Apps auswählen
+AppRules.browseApplication	Durchsuchen…
+AppRules.findApplication	App suchen
+AppRules.applicationFiles	Anwendungen (*.exe)|*.exe
+AppRules.allWindows	Alle Fenster
+AppRules.targetGroup	Gruppe für die Fenster
+AppRules.chooseGroup	Vorhandene Gruppe
+AppRules.enabled	Aktiviert
+AppRules.addRule	Regel hinzufügen
+AppRules.invalidRule	Ungültige Gruppierungsregel
+AppRules.requiredFields	Wählen Sie eine App und die Gruppe für ihre Fenster aus.
+AppRules.requiredTitle	Geben Sie den Text für den Abgleich ein.
+AppRules.windowTitle	Fenstertitel
+AppRules.windowClass	Fensterklasse
+AppRules.commandLine	Befehlszeile
+AppRules.tabTitle	Tabtitel
+AppRules.tabTitleHint	Der auf dem Tab angezeigte Titel, einschließlich eines selbst festgelegten Namens.
+AppRules.windowTitleHint	Der Text in der Titelleiste kann sich mit dem Fensterinhalt ändern.
+AppRules.windowClassHint	Der Name der Fensterklasse bleibt nach einem Neustart der App meist gleich. Verwenden Sie ihn, wenn sich der Titel oft ändert.
+AppRules.commandLineHint	Verglichen werden nur die Startargumente, ohne den Programmpfad. So können Sie Apps unterscheiden, die über dasselbe Programm gestartet werden, etwa über pythonw oder java.
+AppRules.menuHeading	Fensterauswahl
+AppRules.noArguments	Für die geöffneten Fenster dieser App wurden keine Startargumente gefunden.
+AppRules.openWindowsNow	Klicken Sie auf einen Wert, um ihn hinzuzufügen. Eine passende Zeile genügt.
+AppRules.noOpenWindows	Die App hat derzeit keine geöffneten Fenster.
+AppRules.chipTip	Wählen Sie alle Fenster aus oder filtern Sie nach Fenster- oder Tabtitel, Fensterklasse oder Befehlszeile. Sie können die App auch aus der Gruppe entfernen.
+AppRules.description	Wählen Sie aus, welche Apps Tabs erhalten. Die automatische Gruppierung fasst die Fenster einer App in einer Gruppe zusammen. Klappen Sie eine App auf, um ihre Fenster zu sehen.
+AppRules.tabs	Tabs
+AppRules.autoGroup	Automatische Gruppierung
+AppRules.windowsApps	Windows-Apps
+AppRules.temporaryGroup	Für diese Anwendung sind Tabs deaktiviert. Nach einem Neustart von WindowTabs kehrt dieses Fenster nicht in die Gruppe zurück.
+AppRules.unidentifiedWindow	WindowTabs kann dieses Fenster nicht erkennen und es deshalb nach einem Neustart nicht wieder der Gruppe zuordnen.
+AppRules.notKept	Ein anderes Fenster hatte denselben Titel. Nach dem Neustart von WindowTabs kehrt dieses Fenster nicht in die Gruppe zurück.
+AppRules.handMadeGroups	Manuell gruppierte Fenster
+AppRules.scanning	Wird gescannt…
+Workspaces.workspace	Arbeitsbereich
+Workspaces.group	Gruppe
+Workspaces.expectedNumber	Gültige ganze Zahl erwartet.
+Workspaces.expectedText	Text erwartet.
+Workspaces.invalidDimensions	Die gespeicherte Fenstergröße ist ungültig.
+Workspaces.attachmentFailed	Nach der Wiederherstellung ließ sich die Gruppe des Fensters nicht ermitteln.
+Workspaces.independentWindows	Nicht gruppierte Fenster
+Workspaces.launchMissing	Fehlende Apps automatisch starten
+Workspaces.launchMissingDescription	Fehlt beim Wiederherstellen eines Arbeitsbereichs oder einer Gruppe ein Fenster, startet WindowTabs die zugehörige App und versucht es erneut.
+Workspaces.includeIndependent	Nicht gruppierte Fenster einbeziehen
+Workspaces.independentDescription	Speichert die Positionen von Fenstern, die keiner Tabgruppe angehören.
+Workspaces.groupsNow	Aktuelle Gruppen
+Workspaces.groupsNowDescription	Ordnen Sie Tabs und Bereiche auf diesem Desktop neu an.
+Workspaces.savedWorkspaces	Gespeicherte Arbeitsbereiche
+Workspaces.savedDescription	Speichern Sie Gruppen und Fensterpositionen.
+Workspaces.help	Anleitung\n1  Gruppieren und positionieren Sie die Fenster. Klicken Sie auf „Arbeitsbereich speichern“.\n2  Wählen Sie einen Arbeitsbereich oder eine seiner Gruppen und klicken Sie auf „Auswahl wiederherstellen“.\n3  Zum Umbenennen oder Ändern des Titelabgleichs doppelklicken Sie auf den Eintrag oder zeigen Sie darauf und klicken Sie auf das Bearbeitungssymbol.\nWindowTabs sucht zuerst nach offenen Fenstern. Hat sich ein Titel geändert, kann das Fenster noch anhand der App zugeordnet werden.\nStandardmäßig versucht WindowTabs, die Apps fehlender Fenster zu starten. Wenn Sie diese Option deaktivieren, können Sie verfügbare Apps im Ergebnisfenster starten.
+Workspaces.saveCurrent	Arbeitsbereich speichern
+Workspaces.restoreSelected	Auswahl wiederherstellen
+Workspaces.matchMethod	Art des Abgleichs
+Workspaces.exactMatch	Exakte Übereinstimmung
+Workspaces.startsWith	Beginnt mit
+Workspaces.endsWith	Endet mit
+Workspaces.contains	Enthält
+Workspaces.regularExpression	Regulärer Ausdruck
+Workspaces.restoreTitle	Arbeitsbereich wiederherstellen
+Workspaces.restoredState	Wiederhergestellt
+Workspaces.notFoundState	Nicht gefunden
+Workspaces.failedState	Fehlgeschlagen
+Workspaces.notFoundHint	Möglicherweise sind diese Fenster geschlossen oder die zugehörigen Apps laufen nicht.
+Workspaces.noneSaved	Noch keine Arbeitsbereiche gespeichert
+Workspaces.invalidSetting	Ungültige Arbeitsbereichseinstellung
+Workspaces.dataWarnings	Arbeitsbereichsdaten
+Workspaces.titleInvalid	Der Vergleichstext fehlt oder ist länger als 4.096 Zeichen.
+Workspaces.unknownMatchMethod	Unbekannte Methode zum Titelabgleich.
+Workspaces.expectedObject	Objekt erwartet.
+Workspaces.expectedList	: Liste erwartet.
+Workspaces.missingPlacement	Fensterposition fehlt.
+Workspaces.invalidTabLayout	Das gespeicherte Tab-Layout ist ungültig. Für diese Gruppe wird das aktuelle Standardlayout verwendet.
+Workspaces.invalidSplit	Die gespeicherte geteilte Ansicht ist ungültig. Die Gruppe wird ohne Aufteilung wiederhergestellt.
+Workspaces.noValidWindows	Keine gültigen Fenster in dieser Gruppe.
+Workspaces.unsupportedVersion	Dieses Arbeitsbereichsformat wird nicht unterstützt. Gespeicherte Arbeitsbereiche bleiben unverändert.
+Diagnostics.rawReport	Roh-JSON anzeigen
+Diagnostics.taskbarSummary	Gruppierung in der Taskleiste
+Diagnostics.noGroups	Keine Gruppen mit mehreren Fenstern
+Diagnostics.combined	Kombiniert
+Diagnostics.singleWindow	Einzelnes Fenster
+Diagnostics.displays	Bildschirme und Skalierung
+Diagnostics.primary	Primär
+Diagnostics.unknown	Unbekannt
+Diagnostics.environmentTitle	Laufzeitumgebung
+Diagnostics.recentCrashes	Letzte Abstürze
+Diagnostics.description	Der Bericht enthält weder Fenstertitel noch Dateipfade. Prüfen Sie ihn vor der Weitergabe, insbesondere wenn Sie Fensterdetails einschließen.
+Diagnostics.copyReport	Bericht als JSON kopieren
+Diagnostics.includeWindowsHelp	Fügt Fensterdetails wie Programmname, Fensterklasse und Tab-Einstellungen hinzu. Fenstertitel werden ausgelassen.
+Diagnostics.refreshReport	Bericht aktualisieren
+Diagnostics.reportCopied	Bericht kopiert
+Diagnostics.reportRefreshed	Bericht aktualisiert
+Diagnostics.reportTitle	Diagnosebericht
+Diagnostics.projectPage	Projektseite
+Diagnostics.reportIssue	Problem melden
+Diagnostics.releases	Versionen anzeigen
+Diagnostics.releasesHint	Versionen anzeigen ↗
+Diagnostics.openCrashLog	Absturzprotokoll
+Diagnostics.resourcesTitle	Ressourcen
+Diagnostics.resourcesHelp	Zeigt die CPU-Auslastung und den Speicherverbrauch von WindowTabs an.
+Diagnostics.chartsHelp	Aktivieren Sie die Aufzeichnung, um die Auslastung im Zeitverlauf zu sehen.
+Diagnostics.charts	Diagramme
+Diagnostics.chartsCpuMemory	CPU und Arbeitsspeicher
+Diagnostics.chartsSystemObjects	Systemobjekte
+Diagnostics.chartsWindowEvents	Fensterereignisse
+Diagnostics.chartsGroupsTabs	Gruppen und Tabs
+Diagnostics.pointForMeaning	Zeigen Sie auf ein Element, um seine Beschreibung zu sehen.
+Diagnostics.privateMemoryMeaning	Nur von WindowTabs genutzter Speicher, einschließlich ausgelagerter Seiten.
+Diagnostics.dotNetObjectsMeaning	Speicher für .NET-Objekte ohne die Vorschaubilder der Tabs.
+Diagnostics.heapFreeMeaning	Im .NET-Heap für neue Objekte reservierter Platz.
+Diagnostics.tabPicturesMeaning	Letztes Bild jedes verdeckten Fensters für die Tabvorschau.
+Diagnostics.compiledCodeMeaning	Code, den .NET zur Laufzeit von WindowTabs für diesen Prozessor kompiliert.
+Diagnostics.libraryDataMeaning	Beschreibbare Daten der von WindowTabs geladenen Windows- und .NET-Bibliotheken.
+Diagnostics.threadStacksMeaning	Speicher, den jeder Thread für Funktionsaufrufe und lokale Variablen nutzt.
+Diagnostics.otherMemoryMeaning	Übriger privater Speicher, etwa für native Bibliotheken.
+Diagnostics.cpuMeaning	Mittlerer Anteil der gesamten CPU-Leistung, den WindowTabs im Messzeitraum nutzt.
+Diagnostics.physicalMemoryMeaning	Aktuell von WindowTabs belegter RAM, soweit messbar ohne gemeinsam genutzten Speicher.
+Diagnostics.threadsMeaning	Jede Gruppe hat einen eigenen Thread. Für weitere Aufgaben nutzt WindowTabs andere Threads.
+Diagnostics.handlesMeaning	Offene Handles für Systemobjekte wie Dateien, Prozesse und Ereignisse.
+Diagnostics.gdiObjectsMeaning	Grafikressourcen wie Bitmaps, Schriftarten und Pinsel.
+Diagnostics.userObjectsMeaning	Objekte der Benutzeroberfläche wie Fenster, Menüs und Symbole.
+Diagnostics.eventHooksMeaning	Alle Hooks für Fensterereignisse, einschließlich der globalen Hooks.
+Diagnostics.desktopHooksMeaning	Hooks für Ereignisse wie Fensterwechsel in allen Apps auf dem Desktop.
+Diagnostics.groupsMeaning	Fenstergruppen mit Tableiste, einschließlich Gruppen mit nur einem Fenster.
+Diagnostics.tabsMeaning	Gesamtzahl der Fenster in allen Gruppen.
+Diagnostics.dotNetObjects	.NET-Objekte
+Diagnostics.heapFree	Freier Heap-Speicher
+Diagnostics.compiledCode	Kompilierter Code
+Diagnostics.libraryData	Bibliotheksdaten
+Diagnostics.threadStacks	Thread-Stacks
+Diagnostics.otherMemory	Sonstiges
+Diagnostics.collecting	Wird gemessen…
+Diagnostics.cpu	CPU
+Diagnostics.privateMemory	Privater Speicher
+Diagnostics.physicalMemory	Physischer Speicher
+Diagnostics.managedHeap	.NET-Heap
+Diagnostics.tabPictures	Tabvorschauen
+Diagnostics.threads	Threads
+Diagnostics.handles	Handles
+Diagnostics.gdiObjects	GDI-Objekte
+Diagnostics.userObjects	USER-Objekte
+Diagnostics.eventHooks	Ereignis-Hooks
+Diagnostics.desktopHooks	Globale Hooks
+Diagnostics.groups	Gruppen
+Diagnostics.tabs	Tabs
