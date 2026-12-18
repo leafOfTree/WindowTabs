@@ -39,8 +39,11 @@ jobs:
           key: nuget-${{ runner.os }}-${{ hashFiles('**/*.fsproj', '**/*.csproj', 'dotnet-tools.json') }}
           restore-keys: nuget-${{ runner.os }}-
 
+      - name: Install release resource compressor
+        run: python -m pip install --only-binary=:all: -r packaging/requirements.txt
+
       - name: Build Release
-        run: dotnet build WindowTabs.sln -c Release -p:Version=${{ steps.version.outputs.number }}
+        run: dotnet build WindowTabs.sln -c Release -p:UseZopfli=true -p:Version=${{ steps.version.outputs.number }}
 
       # The settings window, crash reports and settings migration all read this version.
       - name: Check the executable carries the tag's version

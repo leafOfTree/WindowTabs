@@ -187,20 +187,30 @@
   </ItemGroup>
 
   <Target Name="PackLocales"
-          Inputs="@(LocaleFile)"
+          Inputs="@(LocaleFile);Shared\Localization.fs;..\packaging\PackLocales.fsx;$(MSBuildProjectFullPath)"
           Outputs="$(IntermediateOutputPath)Locale.zip">
     <MakeDir Directories="$(IntermediateOutputPath)" />
-    <ZipDirectory SourceDirectory="$(MSBuildProjectDirectory)\Resources\Locale"
-                  DestinationFile="$(IntermediateOutputPath)Locale.zip"
-                  Overwrite="true" />
+    <Exec Command="dotnet fsi --exec &quot;../packaging/PackLocales.fsx&quot; &quot;Resources/Locale&quot; &quot;$(IntermediateOutputPath)Locale.zip&quot;" />
+  </Target>
+
+  <Target Name="CompressLocales" DependsOnTargets="PackLocales"
+          Condition="'$(UseZopfli)' == 'true'"
+          Inputs="$(IntermediateOutputPath)Locale.zip;..\packaging\compress_zip.py"
+          Outputs="$(IntermediateOutputPath)Locale.zopfli.zip">
+    <Exec Command="python &quot;../packaging/compress_zip.py&quot; &quot;$(IntermediateOutputPath)Locale.zip&quot; &quot;$(IntermediateOutputPath)Locale.zopfli.zip&quot;" />
   </Target>
 
   <Target Name="IncludeLocaleResource"
           BeforeTargets="AssignTargetPaths"
-          DependsOnTargets="PackLocales">
+          DependsOnTargets="PackLocales;CompressLocales">
+    <PropertyGroup>
+      <LocaleArchive>$(IntermediateOutputPath)Locale.zip</LocaleArchive>
+      <LocaleArchive Condition="'$(UseZopfli)' == 'true'">$(IntermediateOutputPath)Locale.zopfli.zip</LocaleArchive>
+    </PropertyGroup>
     <ItemGroup>
-      <EmbeddedResource Include="$(IntermediateOutputPath)Locale.zip" LogicalName="Locale.zip" />
+      <EmbeddedResource Include="$(LocaleArchive)" LogicalName="Locale.zip" />
       <FileWrites Include="$(IntermediateOutputPath)Locale.zip" />
+      <FileWrites Include="$(IntermediateOutputPath)Locale.zopfli.zip" Condition="'$(UseZopfli)' == 'true'" />
     </ItemGroup>
   </Target>
 

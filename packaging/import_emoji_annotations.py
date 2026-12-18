@@ -1,11 +1,13 @@
 """Package the project's Unicode 17 emoji list with CLDR names and search words.
 
-Run manually with Python 3.10+ after changing EmojiCatalog.txt or EmojiLabels.tsv.
+Run manually with Python 3.10+ and zopfli==0.4.3 after changing EmojiCatalog.txt or EmojiLabels.tsv.
 Supply the directory containing the unmodified Unicode CLDR JSON archives from
 https://registry.npmjs.org/cldr-annotations-full/-/cldr-annotations-full-49.0.0.tgz
 https://registry.npmjs.org/cldr-annotations-derived-full/-/cldr-annotations-derived-full-49.0.0.tgz
 
 Neither building WindowTabs nor using the picker needs Python or a network connection.
+Each catalog row has a category, emoji, Chinese|English names and optional
+space-separated search terms. Keep the Unicode notice after the blank line.
 """
 
 import argparse
@@ -17,6 +19,8 @@ from pathlib import Path
 import re
 import tarfile
 import zipfile
+
+from compress_zip import recompress
 
 
 APP = Path(__file__).resolve().parents[1] / "WtProgram"
@@ -32,6 +36,12 @@ ARCHIVES = {
 def symbol(emoji):
     # CLDR omits the emoji presentation selector on some sequences.
     return emoji.replace("\ufe0f", "")
+
+
+def extra_keywords(names, search):
+    # EmojiCatalog.find tests each word as a substring of either field.
+    # Keep the first occurrence so search order and the archive stay stable.
+    return " ".join(dict.fromkeys(word for word in search.split(" ") if word and word not in names))
 
 
 def read_cldr(directory, languages):
@@ -76,7 +86,9 @@ def build(directory):
     base = []
     extra = {code: [] for code in languages if code not in ("en", "zh")}
     for line in rows:
-        _, emoji, names, search = line.split("\t")
+        _, emoji, fields = line.split("\t", 2)
+        names, _, search = fields.partition("\t")
+        search = extra_keywords(names, search)
         key = symbol(emoji)
         # Restore proper names such as country names to their original capitalization.
         original = "|".join(annotations[code][key]["tts"][0] for code in ("zh", "en"))
@@ -109,7 +121,7 @@ def build(directory):
         write("catalog.tsv", "\n".join(base) + "\n")
         for code, lines in extra.items():
             write(code + ".tsv", "\n".join(lines) + "\n")
-    return output.getvalue()
+    return recompress(output.getvalue())
 
 
 if __name__ == "__main__":

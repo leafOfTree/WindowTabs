@@ -44,28 +44,22 @@ module internal LocaleStore =
     let private readEntryFromArchive (archive:obj) (code:string) =
 #if !RELEASE_NOTES
         let archive = archive :?> System.IO.Compression.ZipArchive
-        let entry = archive.GetEntry(code + ".tsv")
-        if isNull entry then failwithf "Missing locale '%s.tsv' in Locale.zip" code
-        use reader = new StreamReader(entry.Open(), Encoding.UTF8)
-        let values = ResizeArray<string>(max 1400 keyIndex.Count)
-        for _ in 1..keyIndex.Count do values.Add(null)
-        while not reader.EndOfStream do
-            let line = reader.ReadLine()
-            if not (String.IsNullOrEmpty(line)) then
-                let tab = line.IndexOf('\t')
-                if tab > 0 then
-                    let key = line.Substring(0, tab)
-                    let value = unescape (line.Substring(tab + 1))
-                    let idx =
-                        match keyIndex.TryGetValue(key) with
-                        | true, i -> i
-                        | false, _ ->
-                            let i = keyIndex.Count
-                            keyIndex.[key] <- i
-                            i
-                    while values.Count <= idx do values.Add(null)
-                    values.[idx] <- value
-        tables.[code] <- values.ToArray()
+        let openTable name =
+            let entry = archive.GetEntry(name)
+            if isNull entry then failwithf "Missing %s in Locale.zip" name
+            new StreamReader(entry.Open(),Encoding.UTF8)
+        // Complete the shared index under loadGate before publishing the first table.
+        if keyIndex.Count=0 then
+            use keys = openTable "keys"
+            while not keys.EndOfStream do
+                keyIndex.Add(keys.ReadLine(),keyIndex.Count)
+        use reader = openTable (code+".tsv")
+        let values = Array.init keyIndex.Count (fun _ ->
+            let value = reader.ReadLine()
+            if isNull value then failwithf "Incomplete locale %s" code
+            unescape value)
+        if not reader.EndOfStream then failwithf "Extra rows in locale %s" code
+        tables.[code] <- values
 #else
         ignore archive
         tables.[code] <- [||]
@@ -109,14 +103,9 @@ module internal LocaleStore =
 
     let lookup (code:string) (key:string) =
         let arr = ensureLoaded code
-        let found, idx = lock loadGate (fun () -> keyIndex.TryGetValue(key))
-        if found && idx < arr.Length && not (isNull arr.[idx]) then arr.[idx]
-        elif code <> "en" then
-            let enArr = ensureLoaded "en"
-            let enFound, enIdx = lock loadGate (fun () -> keyIndex.TryGetValue(key))
-            if enFound && enIdx < enArr.Length && not (isNull enArr.[enIdx]) then enArr.[enIdx]
-            else failwithf "Missing translation key '%s' for language '%s'" key code
-        else failwithf "Missing translation key '%s' for language '%s'" key code
+        match keyIndex.TryGetValue(key) with
+        | true, idx -> arr.[idx]
+        | _ -> failwithf "Missing translation key '%s' for language '%s'" key code
 
     let loadedLanguages () = tables.Keys |> Seq.toList
 

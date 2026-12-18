@@ -26,10 +26,13 @@ jobs:
           key: nuget-${{ runner.os }}-${{ hashFiles('**/*.fsproj', '**/*.csproj', 'dotnet-tools.json') }}
           restore-keys: nuget-${{ runner.os }}-
 
+      - name: Install release resource compressor
+        run: python -m pip install --only-binary=:all: -r packaging/requirements.txt
+
       # The SDK-style projects target .NET Framework 4.8 and restore their NuGet
-      # packages; the Release configuration static-links them into a single exe.
+      # packages. Release static-links them into a single exe.
       - name: Build Release
-        run: dotnet build WindowTabs.sln -c Release
+        run: dotnet build WindowTabs.sln -c Release -p:UseZopfli=true
 
       - name: Smoke test isolated Release assembly
         shell: powershell
