@@ -143,9 +143,16 @@ module TaskbarPreview =
             else
                 let offset value = int (Math.Round(float value*scale))
                 graphics.DrawImageUnscaled(contentBitmap,offset contentLocation.X,offset contentLocation.Y)
-                graphics.InterpolationMode <- Drawing2D.InterpolationMode.HighQualityBicubic
-                graphics.ScaleTransform(float32 scale,float32 scale)
-                graphics.DrawImage(stripBitmap,stripLocation)
+                // Round the seam like the content edge. Bicubic filtering must sample the
+                // strip's edge pixels instead of transparent pixels beyond the bitmap.
+                let x,y = stripLocation.X,stripLocation.Y
+                let w,h = stripBitmap.Width,stripBitmap.Height
+                let target = Rectangle.FromLTRB(offset x,offset y,offset (x+w),offset (y+h))
+                if target.Width>0 && target.Height>0 then
+                    use edges = new ImageAttributes()
+                    edges.SetWrapMode(Drawing2D.WrapMode.TileFlipXY)
+                    graphics.InterpolationMode <- Drawing2D.InterpolationMode.HighQualityBicubic
+                    graphics.DrawImage(stripBitmap,target,0,0,w,h,GraphicsUnit.Pixel,edges)
             result
         with _ ->
             result.bitmap.Dispose()

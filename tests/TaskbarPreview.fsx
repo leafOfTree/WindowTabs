@@ -242,6 +242,23 @@ let main() =
         check (bitmap.Size=box.Size && bitmap.GetPixel(160,90).R=255uy &&
                bitmap.GetPixel((if left then 10 else 310),90).B=255uy)
               "A scaled thumbnail lost its strip or moved the content"
+    // Fractional boundaries used to leave a translucent line between two opaque images.
+    for side in [true;false] do
+        let stripSize,location,outer =
+            if side then Sz(167,731),Point(1365,0),Sz(1532,731)
+            else Sz(1365,33),Point(0,731),Sz(1365,764)
+        let image =
+            TaskbarPreview.render (Some box) outer Point.Empty location
+                (fun scale -> solidImage (TabCaptures.renderSize (Sz(1365,731)) scale) Color.Red)
+                (fun () -> solidImage stripSize Color.Blue)
+        use bitmap = image.bitmap
+        let _,height = outer.resize box
+        let seam =
+            if side then location.X*box.width/outer.width
+            else (box.height-int height)/2+location.Y*box.width/outer.width
+        for i in seam-2..seam+2 do
+            let pixel = if side then bitmap.GetPixel(i,90) else bitmap.GetPixel(160,i)
+            check (pixel.A=255uy) "Taskbar thumbnail has a translucent seam beside the tab strip"
     let live =
         TaskbarPreview.render None (Sz(1024,64)) Point.Empty Point.Empty
             (fun scale -> check (scale=1.0) "Live Peek was downscaled"; solidImage (Sz(1024,64)) Color.Red)
