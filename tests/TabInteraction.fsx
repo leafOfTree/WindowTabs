@@ -294,12 +294,14 @@ let main() =
             centred.setMergePreview false
             check (frames centred>previous) "The merge preview retained stale title pixels"
             TabReveal.forced <- Some true
+            centred.trackOutline true
             centred.beginSlide(front,fun () -> centred.addTab front; Some(front,0))
             let beforeRelease = centred.rowTab front
             let moved,index = centred.movedTab.Value
             centred.moveTab(moved,index)
             centred.slide <- None
             let settled = centred.rowTab front
+            let releasing = centred.outlineAt Rectangle.Empty
             let count = frames centred
             let clock = Diagnostics.Stopwatch.StartNew()
             while clock.ElapsedMilliseconds<260L do
@@ -307,6 +309,8 @@ let main() =
                 Threading.Thread.Sleep 2
             check (beforeRelease<>settled && frames centred>count && centred.rowTab front=settled)
                   "The released tab did not animate independently of its final slot"
+            check (releasing.Left<(centred.outlineAt Rectangle.Empty).Left)
+                  "The outline jumped to the final slot while the released tab was still sliding"
             TabReveal.forced <- Some false
         finally centred.destroy()
         // The group can hear about a move before the strip. Neither callback
@@ -344,6 +348,20 @@ let main() =
                 let expected = Rectangle.Union(final,GroupBorder.extension final (strip.outlineAt final))
                 check ((dragOs.windowFromHwnd frame.Handle).bounds.Rectangle=expected) "Border lagged behind the last drag step"
                 check (changes=0 && frame.bitmapUploads=1) "Moving a group re-rendered its joined outline"
+                let middle = w/2 - (strip.rowTab strip.lorder.head).width/2
+                let checkOutline() =
+                    let tabs = strip.rowTabs |> List.map(fun r -> r.Rectangle)
+                    let row = tabs |> List.reduce(fun a b -> Rectangle.Union(a,b))
+                    check (strip.outlineAt final=row) "The group border cut through the tabs beyond the dragged tab"
+                for tab in [strip.lorder.head;List.last strip.lorder.list] do
+                    strip.slide <- Some(tab,middle)
+                    checkOutline()
+                    strip.slide <- None
+                let incoming = Tab 405n
+                strip.beginSlide(incoming,fun () -> strip.addTab incoming; Some(incoming,middle))
+                checkOutline()
+                strip.slide <- None
+                strip.removeTab incoming
                 // Maximized tabs sit inside the border, including the collapsed hover target.
                 let inside = Rect(Pt(final.X,final.Y-1),Sz(w,height))
                 strip.setPlacement({bounds=inside;showInside=true},frame=body 120)

@@ -112,6 +112,8 @@ type TabStrip(monitor:ITabStripMonitor) as this =
     let reorderTimer = new Timer(Interval=15)
     let reorderClock = Diagnostics.Stopwatch()
     let mutable reorderOffsets : Map<Tab,Pt> = Map.empty
+    // The outline follows the same frame as the tab bitmap, even if rendering takes a while.
+    let mutable paintedReorder = 0.0
     let reorderPosition remaining tab (point:Pt) =
         match Map.tryFind tab reorderOffsets with
         | Some offset -> point.add(offset.mulf(remaining,remaining))
@@ -686,7 +688,9 @@ type TabStrip(monitor:ITabStripMonitor) as this =
                 localOutline <-
                     if mergePreview || not this.visible || this.isEmpty || this.batchCovered then Rectangle.Empty
                     elif not this.showInside && reveal<1.0 then Rectangle.Empty
-                    elif reveal>0.0 then this.ts.outlineBounds
+                    elif reveal>0.0 then
+                        let position = if reorderOffsets.IsEmpty then None else Some(reorderPosition paintedReorder)
+                        this.ts.outlineBoundsAt position
                     elif hideCollapsedBarCell.value then Rectangle.Empty
                     else
                         // The collapsed edge is still visible inside the window. Protect just
@@ -754,6 +758,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
             else this.paintNow()
 
     member private this.paintNow() =
+        if not reorderOffsets.IsEmpty then paintedReorder <- reorderRemaining()
         let image,offset =
             if reveal>=1.0 then this.renderAt false,0
             elif reveal<=0.0 then
@@ -824,7 +829,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
                 let image =
                     if collapsed then ts.renderCollapsed
                     elif Map.isEmpty reorderOffsets then ts.render
-                    else ts.renderAt(reorderPosition (reorderRemaining()))
+                    else ts.renderAt(reorderPosition paintedReorder)
                 if dimmedCell.value && not SystemInformation.HighContrast then
                     let keep =
                         if collapsed then None else
