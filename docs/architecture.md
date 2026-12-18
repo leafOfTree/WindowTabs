@@ -232,6 +232,9 @@ Recovery only reconciles managed windows and needs no recovery file or periodic
 taskbar scan. The [notification badge fallback](background-timers.md) runs separately.
 When badge registration settles, clear `WS_EX_APPWINDOW` before Explorer builds
 its thumbnail list. Keep the group AppID and native overlay registration.
+File Explorer windows skip native overlay registration so a startup flash cannot
+leave a second, unresponsive thumbnail beside the group's preview. They still
+participate in temporary button changes for Snap.
 For Win+Arrow (including Shift), the keyboard hook posts to the foreground
 window's preview before looking up app rules. It never waits for the group STA.
 The group checks ownership, focus and whether the thumbnail flyout is still
@@ -518,7 +521,9 @@ programs to start into one group. A start that finds a copy running sends its ar
 over a named pipe (`CommandPipe`, per sign-in session; `CommandServer` listens in the running
 copy and answers on the main thread) and prints the reply to the console it was started from
 (`ConsoleOutput`); without a running copy it starts one, which does the request once its first
-scan is over, a workspace asked for taking the session restore's place. A command-line group
+scan is over. An explicit workspace or named template takes the session restore's
+place. A template client passes foreground permission to the connected server
+before sending its request so the tray process can activate the launch. A command-line group
 gets a minute to match its windows. A bare executable name supplied to `--group`
 can match by file name during the three-second handoff period. Explicit paths
 still require a full path match for handoffs. The first match creates a manual group. Its final

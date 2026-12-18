@@ -133,6 +133,14 @@ let cacheChecks() =
     explorer.explorerNavigation(hwnd)
     pumpUntil(fun () -> navigationChanges=2)
     check (navigationReads=3) "Explorer kept the previous folder icon after navigation"
+    let home = "shell:::{F874310E-B6B7-47DC-BC84-B9E6B38F5903}"
+    check (WindowIconPair.forLocation @"C:\Home" |> Option.isNone) "A regular Home folder got the shell location icon"
+    use homeImage = LaunchIcons.file home 32
+    if not (isNull homeImage) then
+        let expected = GroupIconFile.fromBitmap homeImage
+        use template = new WindowIconPair(expected,expected)
+        use tab = WindowIconPair.forLocation home |> Option.get
+        check (tab.fingerprint=template.fingerprint) "Explorer Home did not use the template's shell icon"
     printfn "PASS: nonblocking icon cache, merged requests, unchanged/changed refresh, removal, HWND reuse and dropped-dispatcher disposal."
 
 let main () =

@@ -217,7 +217,7 @@ module GroupIconFile =
 
     let private pictures = set [".png";".jpg";".jpeg";".bmp";".gif"]
     /// An icon that owns its own copy of the bitmap's handle.
-    let private fromBitmap (bitmap:Bitmap) =
+    let fromBitmap (bitmap:Bitmap) =
         let handle = bitmap.GetHicon()
         try (Icon.FromHandle(handle).Clone() :?> Icon) finally WinUserApi.DestroyIcon(handle) |> ignore
     /// An .ico, a picture (square and whole, centred), or a program's or library's icon; None when

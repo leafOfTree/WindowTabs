@@ -164,7 +164,7 @@ module Shell =
 
     /// Home can show an empty breadcrumb bar. Require Explorer's special view as well
     /// as the localized tab name to avoid mistaking a directory named Home for it.
-    let private emptyBarLocation hwnd =
+    let explorerLocation hwnd =
         let tab = ExplorerTabs.ActiveTab hwnd
         if tab=IntPtr.Zero then None else
         let mutable special = false
@@ -186,7 +186,7 @@ module Shell =
         let parts =
             bar.FindAll(TreeScope.Descendants,PropertyCondition(AutomationElement.ClassNameProperty,"FileExplorerExtensions.BreadcrumbBarItemControl"))
             |> Seq.cast<AutomationElement> |> Seq.map(fun item -> item.Current.Name) |> Seq.toList
-        if parts.IsEmpty then emptyBarLocation hwnd else
+        if parts.IsEmpty then explorerLocation hwnd else
         withCom (Activator.CreateInstance(Type.GetTypeFromProgID("Shell.Application",true))) (fun shell ->
             ["Downloads";"My Video";"Personal";"My Pictures";"My Music";"Profile";"Desktop"]
             |> List.choose(fun name ->

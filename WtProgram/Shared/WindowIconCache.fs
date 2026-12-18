@@ -25,11 +25,24 @@ type WindowIconPair(small:Icon, big:Icon) =
                 disposed <- true
                 small.Dispose()
                 if not(obj.ReferenceEquals(small,big)) then big.Dispose()
+    static member forLocation(path) =
+        if not (Shell.isLocation path) then None else
+        use bitmap = LaunchIcons.file path 32
+        if isNull bitmap then None else
+        let icon = GroupIconFile.fromBitmap bitmap
+        Some(new WindowIconPair(icon,icon))
     static member load(hwnd) =
         let window = OS().windowFromHwnd(hwnd)
-        let small = window.copyIcon(IconTypeCodes.ICON_SMALL)
-        try new WindowIconPair(small,window.copyIcon(IconTypeCodes.ICON_BIG))
-        with _ -> small.Dispose(); reraise()
+        let location =
+            try
+                if window.className="CabinetWClass" then
+                    Shell.explorerLocation hwnd |> Option.bind WindowIconPair.forLocation
+                else None
+            with _ -> None
+        location |> Option.defaultWith(fun () ->
+            let small = window.copyIcon(IconTypeCodes.ICON_SMALL)
+            try new WindowIconPair(small,window.copyIcon(IconTypeCodes.ICON_BIG))
+            with _ -> small.Dispose(); reraise())
 
 type private WindowIconEntry(hwnd:IntPtr, identity:int * int) =
     member _.hwnd = hwnd

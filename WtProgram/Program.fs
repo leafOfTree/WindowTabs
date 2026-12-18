@@ -49,12 +49,13 @@ module GroupLookup =
 /// The winning source determines both the destination and the metadata of a new group.
 /// A saved token or rule without a live target still wins and starts its own group.
 module GroupingPolicy =
-    type Source = Dropped | Requested | Restored of int | Rule of string | Automatic | Independent
+    type Source = Dropped | Requested | PendingFolder | Restored of int | Rule of string | Automatic | Independent
 
-    let choose dropped requested restored rule automatic =
+    let choose dropped requested pendingFolder restored rule automatic =
         if dropped then Dropped,None else
         match requested() with
         | Some group -> Requested,Some group
+        | None when pendingFolder() -> PendingFolder,None
         | None ->
             match restored() with
             | Some(token,group) -> Restored token,group
@@ -236,7 +237,8 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
     let mutable sessionEnding = false
     /// What the command line that started this copy asked for, done once the first scan is over.
     let mutable startupRequest : CommandLineRequest option = None
-    let launches = lifetime.Own(new WindowLaunchTracker(isManual=(fun group -> this.isHandMade group)))
+    let launches = lifetime.Own(new WindowLaunchTracker(isManual=(fun group -> this.isHandMade group),
+                                                        rediscover=refreshQueue.RequestWindow))
     let groupTemplates = lifetime.Own(new GroupTemplateLauncher(launches))
     /// Automatic groups of one app that have come to share a desktop are looked for at most once a second.
     let mergeSoon = lifetime.Own(new CoalescedAction(1000, fun () -> this.mergeAutoGroups()))
@@ -480,11 +482,10 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
     /// started with Windows still open their windows. Saving waits for it.
     member private this.restoreSessionAtStart() =
         let mode = this.sessionMode
-        // A workspace asked for on the command line takes the session's place.
-        let workspaceAsked = match startupRequest with Some(RestoreWorkspace _) -> true | _ -> false
-        DebugLog.writef "Started, pid %d; session restore: mode %s, group tokens seen %b, workspace asked %b"
-            (Diagnostics.Process.GetCurrentProcess().Id) mode tokensSeen workspaceAsked
-        if mode="Off" || tokensSeen || workspaceAsked then sessionReady <- true
+        let explicitLayout = startupRequest |> Option.exists CommandLine.replacesSession
+        DebugLog.writef "Started, pid %d; session restore: mode %s, group tokens seen %b, explicit layout %b"
+            (Diagnostics.Process.GetCurrentProcess().Id) mode tokensSeen explicitLayout
+        if mode="Off" || tokensSeen || explicitLayout then sessionReady <- true
         else
             let timer = new System.Windows.Forms.Timer(Interval=4000)
             timer.Tick.Add(fun _ ->
@@ -994,13 +995,17 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
     member private this.findGroupForWindow(window:Window) : GroupingPolicy.Source * IGroup option =
         GroupingPolicy.choose (isDroppedAndAwaitingGrouping.value.contains window.hwnd)
             (fun () -> launches.TryGroup window)
-            (fun () -> if launches.HasPendingFolderFor window then None else this.restoredDestination window)
+            (fun () -> launches.DeferFolder window)
+            (fun () -> this.restoredDestination window)
             (fun () -> this.tryGroupingRule window)
             (fun () -> this.tryAutoGroup window)
 
     member this.addWindowToGroup(window:Window) =
-        let hwnd = window.hwnd
         let source,target = this.findGroupForWindow window
+        if source<>GroupingPolicy.PendingFolder then this.placeWindow(window,source,target)
+
+    member private this.placeWindow(window:Window,source,target:IGroup option) =
+        let hwnd = window.hwnd
         let isDropped = source=GroupingPolicy.Dropped
         let group =
             match target with

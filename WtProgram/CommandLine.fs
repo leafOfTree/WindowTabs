@@ -24,6 +24,10 @@ type CommandLineRequest =
     | Invalid of string
 
 module CommandLine =
+    let replacesSession = function
+        | RestoreWorkspace _ | RunCommand("new-group-from-template",Some _) -> true
+        | _ -> false
+
     /// Console output follows the same file precedence as SettingsFileStore. Just listing
     /// commands or workspaces must not repair or replace a settings file.
     let private savedSettings (path:string,legacy:string) =
@@ -132,15 +136,24 @@ module ConsoleOutput =
 /// connection: the arguments, a line each, then an empty line; the reply is "ok" or "error",
 /// then its text.
 module CommandPipe =
+    [<DllImport("kernel32.dll",SetLastError=true)>]
+    extern bool private GetNamedPipeServerProcessId(Microsoft.Win32.SafeHandles.SafePipeHandle pipe, int& pid)
+
     /// Per sign-in session, as the single-instance mutex is.
     let name = sprintf "BemoSoftware.WindowTabs.%d" (Diagnostics.Process.GetCurrentProcess().SessionId)
     let private encoding = UTF8Encoding(false)
     /// Sends the arguments to the running copy and brings back its reply; None when nothing
     /// listens on the pipe within the time given.
-    let send (pipe:string) (argv:string[]) (timeout:int) : Result<string,string> option =
+    let sendWithForeground grant (pipe:string) (argv:string[]) (timeout:int) : Result<string,string> option =
         try
             use client = new NamedPipeClientStream(".",pipe,PipeDirection.InOut)
             client.Connect(timeout)
+            // The shortcut's process can activate windows. Its background tray instance may not.
+            match CommandLine.parse argv with
+            | RunCommand("new-group-from-template",_) ->
+                let mutable pid = 0
+                if GetNamedPipeServerProcessId(client.SafePipeHandle,&pid) && pid>0 then grant pid
+            | _ -> ()
             let writer = new StreamWriter(client,encoding,1024,true,AutoFlush=true)
             for arg in argv do writer.WriteLine(arg)
             writer.WriteLine()
@@ -151,6 +164,9 @@ module CommandPipe =
             Some(if status="ok" then Result.Ok text else Result.Error text)
         with
         | :? TimeoutException | :? IOException | :? UnauthorizedAccessException | :? ObjectDisposedException -> None
+
+    let send pipe argv timeout =
+        sendWithForeground (WinUserApi.AllowSetForegroundWindow >> ignore) pipe argv timeout
 
 /// Listens on the pipe and answers each command line with what `handle` says of it, on a
 /// thread of its own; `handle` marshals to the main thread itself.

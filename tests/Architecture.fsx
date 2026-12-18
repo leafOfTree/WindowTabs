@@ -1691,6 +1691,14 @@ let main() =
     let pipe = "BemoSoftware.WindowTabs.Test."+Guid.NewGuid().ToString("N")
     do
         use server = new CommandServer(pipe,fun argv -> if argv.Length=0 then Result.Error "nothing" else Result.Ok(String.Join("+",argv)))
+        let template = [|"--command";"new-group-from-template";"Coaching"|]
+        let grants = ResizeArray<int>()
+        check (CommandPipe.sendWithForeground grants.Add pipe template 3000=Some(Result.Ok (String.Join("+",template))) &&
+               List.ofSeq grants=[System.Diagnostics.Process.GetCurrentProcess().Id])
+              "A template shortcut did not pass activation to the instance handling its command"
+        check (CommandLine.replacesSession (CommandLine.parse template) &&
+               not (CommandLine.replacesSession (RunCommand("next-tab",None))))
+              "A template shortcut also restored the whole session or disabled normal startup restore"
         check (CommandPipe.send pipe [|"--command";"next-tab"|] 3000=Some(Result.Ok "--command+next-tab")) "The pipe did not carry a command line and its reply"
         for name in multilingualNames do
             check (CommandPipe.send pipe [|"--workspace";name|] 3000=Some(Result.Ok ("--workspace+"+name))) "The pipe changed a multilingual workspace name"
