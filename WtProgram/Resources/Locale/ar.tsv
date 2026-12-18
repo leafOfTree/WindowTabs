@@ -1,0 +1,1368 @@
+GroupTemplates.unreadable	يتعذّر على WindowTabs قراءة قوالب المجموعات بهذا التنسيق. ستبقى القوالب المحفوظة من دون تغيير.
+GroupTemplates.locationUnavailable	تعذرت قراءة هذا الموقع في مستكشف الملفات. افتح المجلد واحفظ المجموعة مرة أخرى.
+GroupTemplates.saveAsTemplate	حفظ كقالب
+GroupTemplates.launchNewGroup	فتح مجموعة جديدة
+GroupTemplates.captureFailed	تعذر حفظ المجموعة. تأكد من إمكانية الوصول إلى التطبيق أو المجلد في كل علامة تبويب.
+GroupTemplates.saving	جارٍ حفظ المجموعة. حاول مجددًا عند الانتهاء.
+GroupTemplates.saveFromGroup	حفظ المجموعة كقالب…
+GroupTemplates.description	احفظ المجموعة كقالب لفتحها مرة أخرى لاحقًا.
+GroupTemplates.choose	اختيار مجموعة لحفظها
+GroupTemplates.items	عناصر التشغيل
+GroupTemplates.addItem	إضافة عنصر
+GroupTemplates.removeItem	إزالة
+GroupTemplates.title	قوالب المجموعات
+GroupTemplates.save	حفظ المجموعة الحالية كقالب
+GroupTemplates.openGroup	فتح مجموعة جديدة من قالب
+GroupTemplates.manage	إدارة قوالب المجموعات
+GroupTemplates.edit	تعديل
+GroupTemplates.delete	حذف القالب
+GroupTemplates.target	تطبيق أو مجلد أو ملف
+GroupTemplates.arguments	وسيطات التشغيل
+GroupTemplates.addFolder	إضافة مجلد…
+GroupTemplates.chooseDirectory	اختيار مجلد…
+GroupTemplates.directory	مجلد العمل
+GroupTemplates.help	يحفظ تطبيقات المجموعة ومجلداتها بترتيب علامات التبويب. لا يشمل القالب المحتوى غير المحفوظ أو جلسات التطبيقات.
+GroupTemplates.invalid	اختر اسمًا غير مستخدم واحتفظ بعنصر واحد على الأقل. تأكد من وجود جميع المسارات. يمكنك ترك حقل مجلد العمل فارغًا.
+GroupTemplates.groupClosed	أُغلقت المجموعة المستهدفة.
+GroupTemplates.alreadyOpen	كانت هناك نافذة مفتوحة بالفعل. لم يُعثر على نافذة جديدة.
+GroupTemplates.leftGroup	أُغلقت النافذة أو أُزيلت من المجموعة الجديدة.
+GroupTemplates.groupUnconfirmed	تعذّر التأكد مما إذا كانت النافذة لا تزال ضمن المجموعة الجديدة.
+GroupTemplates.attachFailed	فُتحت النافذة، لكنها لم تنضم إلى المجموعة في الوقت المحدد.
+GroupTemplates.unknownApp	تطبيق غير معروف
+GroupTemplates.hostOnly	تعذر تحديد كيفية تشغيل هذا التطبيق.
+GroupTemplates.missingTarget	تعذّر العثور على الملف أو المجلد.
+GroupTemplates.editNotSaved	لم تُحفظ التغييرات. تحقّق من العناصر غير المتاحة أو أزلها من القائمة.
+GroupTemplates.noneSaved	لم يُحفظ القالب لعدم توفر عناصر يمكن تشغيلها.
+GroupTemplates.packageDirectory	ليس لهذا التطبيق اسم مستعار للتنفيذ. اترك حقل مجلد العمل فارغًا لتشغيله.
+Common.ok	موافق
+Common.cancel	إلغاء
+Common.save	حفظ
+Common.edit	تعديل
+Common.refresh	تحديث
+Common.name	الاسم
+Common.title	العنوان
+Common.left	يسار
+Common.top	أعلى
+Common.bottom	أسفل
+Common.center	الوسط
+Common.right	يمين
+Common.never	أبدًا
+Common.whenMaximized	عند التكبير
+Common.always	دائمًا
+Common.operationFailed	فشلت العملية
+Messages.alreadyRunning	برنامج WindowTabs قيد التشغيل بالفعل.
+Messages.couldNotContinue	تعذّر على WindowTabs المتابعة
+Messages.settingsSaveFailed	فشل حفظ الإعدادات
+Messages.settingsError	خطأ في الإعدادات
+Updates.prereleases	الإصدارات التجريبية
+Updates.prereleaseHint	جرّب الميزات الجديدة مبكرًا مع الإصدارات التجريبية. قد تكون أقل استقرارًا.
+Updates.skip	تخطي هذا الإصدار
+Updates.reminders	ذكّرني بهذا الإصدار
+Updates.skipped	تنبيهات هذا الإصدار متوقفة
+Updates.saveOnly	تنزيل فقط
+Updates.save	تنزيل الملف
+Updates.downloaded	اكتمل التنزيل
+Updates.saved	تنزيل مرة أخرى
+Updates.title	تحديثات WindowTabs
+Updates.available	يتوفر تحديث
+Updates.check	تحقق الآن
+Updates.checking	جارٍ التحقق…
+Updates.latest	لديك أحدث إصدار
+Updates.failed	تعذر التحقق من التحديثات
+Updates.download	فتح صفحة التنزيل
+Updates.install	تنزيل وتحديث
+Updates.installed	تم تحديث WindowTabs إلى {0}
+Updates.restartHint	ستتم إعادة تشغيل WindowTabs لإكمال التحديث
+Updates.connecting	جارٍ الاتصال…
+Updates.downloading	جارٍ التنزيل
+Updates.verifying	جارٍ التحقق…
+Updates.installFailed	تعذّر التحديث. يمكنك تنزيل هذا الإصدار من GitHub.
+Updates.openRelease	فتح صفحة الإصدار
+Updates.automatic	التحقق تلقائيًا من التحديثات
+Updates.description	تحقق يوميًا من وجود إصدار جديد على صفحة إصدارات WindowTabs في GitHub
+Tray.exit	إنهاء WindowTabs
+Tray.errorTitle	واجه WindowTabs مشكلة
+Tray.errorText	لا يزال WindowTabs قيد التشغيل. انقر لعرض التفاصيل في سجل الأعطال.
+MagicCards.fileExplorer	مستكشف الملفات
+MagicCards.window	نافذة
+SwitchScope.group	داخل المجموعة
+TabMenu.globalBorder	إطار المجموعة الافتراضي
+TabMenu.useGlobalBorder	استخدام الإعدادات العامة
+TabMenu.borderPreview	النافذة النشطة
+TabMenu.borderThickness	السماكة
+TabMenu.borderCornerRadius	نصف قطر الزوايا
+TabMenu.borderBehavior	السلوك
+TabMenu.borderTabs	تضمين شريط علامات التبويب
+TabMenu.borderActiveOnly	إخفاء الإطارات غير النشطة بدلًا من تعتيمها
+TabMenu.borderOpacityUnit	التعتيم (%)
+TabMenu.borderInvalid	أدخل ‎#RRGGBB
+TabMenu.borderHex	لون HEX مخصص
+TabMenu.borderMatch	مطابقة زوايا النافذة
+TabMenu.borderCornerHint	تتطابق زوايا الإطار تلقائيًا مع زوايا النافذة. تكون زوايا النوافذ المكبّرة قائمة دائمًا.
+TabMenu.borderAutoRadius	زوايا تلقائية
+TabMenu.borderOpacity	تعتيم إطار المجموعة
+TabMenu.showGroupBorder	إظهار إطار هذه المجموعة
+TabMenu.groupBorder	إطار المجموعة
+TabMenu.borderWidth	سماكة إطار المجموعة
+TabMenu.borderColor	لون إطار المجموعة
+TabMenu.borderAuto	استخدام لون المجموعة
+TabMenu.borderOff	إيقاف
+TabMenu.borderEdit	إطار المجموعة…
+TabMenu.borderPalette	اللون
+TabMenu.borderRadius	نصف قطر زوايا إطار المجموعة
+TabMenu.borderReset	إعادة ضبط
+TabMenu.borderSquare	زوايا قائمة
+TabMenu.borderSample	معاينة
+TabMenu.borderPinned	ألغِ التثبيت لرؤية هذا الإطار
+TabMenu.borderSingle	أضف نافذة ثانية لرؤية هذا الإطار
+TabMenu.taskbarIcon	أيقونة شريط المهام
+TabMenu.iconDocument	مستند
+TabMenu.iconDrive	قرص
+TabMenu.iconPrinter	طابعة
+TabMenu.iconRecycle	سلة المحذوفات
+TabMenu.setTabIcon	تعيين أيقونة علامة التبويب
+TabMenu.setTaskbarIcon	تعيين أيقونة شريط المهام
+TabMenu.chooseEmoji	اختيار رمز تعبيري أو نص…
+TabMenu.searchEmoji	البحث عن رموز تعبيرية
+TabMenu.emojiLoading	جارٍ تحميل الرموز التعبيرية…
+TabMenu.emojiUnavailable	تعذّر تحميل الرموز التعبيرية. جرّب علامة التبويب «شائعة».
+TabMenu.emojiEmpty	لا توجد رموز تعبيرية مطابقة
+TabMenu.emojiCategories.0	شائعة
+TabMenu.emojiCategories.1	وجوه ومشاعر
+TabMenu.emojiCategories.2	أشخاص وحركات
+TabMenu.emojiCategories.3	حيوانات وطبيعة
+TabMenu.emojiCategories.4	أطعمة ومشروبات
+TabMenu.emojiCategories.5	سفر وأماكن
+TabMenu.emojiCategories.6	أنشطة وأشياء
+TabMenu.emojiCategories.7	رموز وأعلام
+TabMenu.emojiResults	نتائج البحث
+TabMenu.emojiTones.0	لون البشرة الافتراضي
+TabMenu.emojiTones.1	بشرة فاتحة
+TabMenu.emojiTones.2	بشرة متوسطة فاتحة
+TabMenu.emojiTones.3	بشرة متوسطة
+TabMenu.emojiTones.4	بشرة متوسطة داكنة
+TabMenu.emojiTones.5	بشرة داكنة
+TabMenu.systemEmojiHint	اضغط على Win + . لاختيار رمز تعبيري من Windows.
+TabMenu.customIconInput	الصق رمزًا تعبيريًا أو اكتب نصًا
+TabMenu.noIconChoices	لا توجد أيقونات متاحة
+TabMenu.iconStar	نجمة
+TabMenu.iconHeart	قلب
+TabMenu.iconHome	منزل
+TabMenu.iconFolder	مجلد
+TabMenu.iconNote	ملاحظات
+TabMenu.iconBook	قراءة
+TabMenu.iconWork	عمل
+TabMenu.iconTools	أدوات
+TabMenu.iconMusic	موسيقى
+TabMenu.iconGame	ألعاب
+TabMenu.iconGlobe	ويب
+TabMenu.iconCoffee	استراحة
+TabMenu.currentIcon	الأيقونة الحالية
+TabMenu.tabIcon	أيقونة علامة التبويب
+TabMenu.systemTabIcons	أيقونات Windows
+TabMenu.appTabIcons	التطبيقات المفتوحة
+TabMenu.recentTabIcons	الأيقونات المخصصة الأخيرة
+TabMenu.iconApplication	تطبيق
+TabMenu.iconInformation	معلومات
+TabMenu.iconWarning	تحذير
+TabMenu.iconError	خطأ
+TabMenu.iconQuestion	سؤال
+TabMenu.iconShield	درع
+TabMenu.closeSelected	إغلاق علامات التبويب المحددة
+TabMenu.windowBehavior	سلوك النوافذ
+TabMenu.groupTopmost	إبقاء المجموعة في المقدمة
+TabMenu.keepWindowSizes	الاحتفاظ بحجم كل نافذة وموضعها
+TabMenu.transparentMode	إبقاء النوافذ غير النشطة في المجموعة خارج الشاشة
+TabMenu.transparentModeNote	مفيد للنوافذ الشفافة.
+TabMenu.dragToPlace	اضغط باستمرار على زر الفأرة الأيمن واسحب علامة التبويب على طول حافة النافذة
+TabMenu.dragToChangePosition	اضغط باستمرار على زر الفأرة الأيمن واسحب علامة التبويب إلى حافة أخرى للنافذة
+TabMenu.draggedPlace	موضع مخصّص
+TabMenu.split	العرض المقسّم
+TabMenu.splitPickRight	إضافة نافذة إلى اليمين…
+TabMenu.splitPickBelow	إضافة نافذة في الأسفل…
+TabMenu.splitPickLeft	إضافة نافذة إلى اليسار…
+TabMenu.splitPickAbove	إضافة نافذة في الأعلى…
+TabMenu.splitEmpty	أفلت علامة تبويب أو نافذة هنا
+TabMenu.splitChoose	اختر نافذة…
+TabMenu.splitOr	أو
+TabMenu.click	نقر
+TabMenu.pickAdd	إضافة
+TabMenu.pickToggle	تبديل التحديد
+TabMenu.pickMultiple	تحديد متعدد
+TabMenu.pickRange	تحديد نطاق
+TabMenu.closeWindows	إغلاق النوافذ…
+TabMenu.addSelectedCount	إضافة النوافذ المحددة ({0})
+TabMenu.createGroupCount	مجموعة جديدة ({0})
+TabMenu.addToWindowGroup	إضافة إلى مجموعة النافذة: {0}
+TabMenu.closeSelectedCount	إغلاق النوافذ المحددة ({0})
+TabMenu.selectionHidden	النوافذ المحددة غير الظاهرة في النتائج الحالية: {0}
+TabMenu.pinnedProtected	مثبتة — محمية
+TabMenu.confirmSelection	تأكيد
+TabMenu.addExisting	إضافة نافذة موجودة
+TabMenu.splitSearch	ابحث عن نافذة لهذا الجزء حسب العنوان أو اسم التطبيق
+TabMenu.splitShow	إظهار العرض المقسّم
+TabMenu.splitNoWindows	لا توجد نوافذ أخرى
+TabMenu.splitMerge	إنهاء العرض المقسّم
+TabMenu.splitMakeStacked	ترتيب الجزأين أحدهما فوق الآخر
+TabMenu.splitMakeSideBySide	ترتيب الجزأين جنبًا إلى جنب
+TabMenu.splitSwap	تبديل موضعي الجزأين
+TabMenu.splitEqual	مساواة حجم الجزأين
+TabMenu.splitRatio	فاصل التقسيم
+TabMenu.splitFailed	تعذّر احتواء هذه النوافذ في تخطيط التقسيم. انتهى العرض المقسّم.
+TabMenu.top	أعلى
+TabMenu.bottom	أسفل
+TabMenu.showIconsOnly	إظهار الأيقونات فقط
+TabMenu.newTab	علامة تبويب جديدة
+TabMenu.renameTab	إعادة تسمية
+TabMenu.restoreTabName	إعادة تعيين الاسم
+TabMenu.pinTab	تثبيت
+TabMenu.unpinTab	إلغاء تثبيت علامة التبويب
+TabMenu.sortTabs	ترتيب حسب التطبيق والعنوان
+TabMenu.combineTaskbarIcons	دمج أيقونات شريط المهام
+TabMenu.combineBlockedPermissions	لم تُدمج الأيقونات. تحقق من أن WindowTabs وجميع تطبيقات المجموعة تعمل بالصلاحيات نفسها.
+TabMenu.combineBlockedDesktop	لم يتم الدمج: لم يُحدّد Windows سطح المكتب الافتراضي الذي توجد عليه هذه النوافذ
+TabMenu.combineBlockedPlacement	لم يتم الدمج: لم يسمح Windows بنقل زر شريط المهام إلى سطح المكتب الافتراضي هذا
+TabMenu.chooseTabIconFile	اختيار من ملف…
+TabMenu.changeTabIcon	تغيير أيقونة علامة التبويب…
+TabMenu.restoreTabIcon	استعادة أيقونة علامة التبويب
+TabMenu.invalidTabIcon	تعذرت قراءة هذا الملف كأيقونة أو صورة.
+TabMenu.changeTaskbarIcon	تغيير أيقونة شريط المهام…
+TabMenu.restoreTaskbarIcon	استعادة أيقونة شريط المهام
+TabMenu.taskbarIconFiles	ملفات الأيقونات (*.ico, *.png, *.jpg, *.jpeg, *.bmp, *.gif, *.exe, *.dll)|*.ico;*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.exe;*.dll|كل الملفات (*.*)|*.*
+TabMenu.numberShortcut	التبديل بين علامات التبويب باستخدام الأرقام
+TabMenu.tabShortcuts	استخدام اختصارات علامات التبويب
+TabMenu.enableTabs	استخدام علامات التبويب
+TabMenu.autoGroupWindows	تجميع النوافذ تلقائيًا
+TabMenu.close	إغلاق
+TabMenu.closeOthers	إغلاق علامات التبويب الأخرى
+TabMenu.closeToRight	إغلاق علامات التبويب على اليمين
+TabMenu.closeBelow	إغلاق علامات التبويب أدناه
+TabMenu.closeAll	إغلاق جميع علامات التبويب
+TabMenu.settings	الإعدادات…
+DropMenu.copy	نسخ
+DropMenu.move	نقل
+DropMenu.moveTo	نقل إلى %1
+DropMenu.copyTo	نسخ إلى %1
+TitleBarDrop.holdShift	الضغط مطولًا على Shift
+TitleBarDrop.holdCtrl	الضغط مطولًا على Ctrl
+TitleBarDrop.off	إيقاف
+SettingsWindow.title	إعدادات WindowTabs
+SettingsWindow.search	بحث
+SettingsWindow.searchSettings	البحث في الإعدادات
+SettingsWindow.searchSuggestions	اقتراحات البحث
+SettingsWindow.sidebar	الشريط الجانبي
+SettingsWindow.searchResults	نتائج البحث
+SettingsWindow.noMatches	لا توجد إعدادات مطابقة.
+SettingsWindow.followWindows	لغة Windows
+SettingsWindow.howToUse	طريقة الاستخدام
+SettingsWindow.pageScroll	شريط تمرير الصفحة
+Pages.general	عام
+Pages.appearance	المظهر
+Pages.shortcuts	الاختصارات
+Pages.appRules	قواعد التطبيقات
+Pages.workspaces	مساحات العمل
+Pages.diagnostics	الدعم
+Pages.mouseGestures	الإيماءات
+Settings.colorWords	علامة تبويب اللون الألوان
+Settings.tabTextWords	نص علامة التبويب علامة تبويب نص عنوان خط اللون زر الإغلاق
+Settings.sizeWords	الحجم
+Settings.hotkeyWords	مفتاح الاختصار
+Settings.theme.caption	السمة
+Settings.theme.description	عند اختيار «النظام»، تتبع السمة الوضع الفاتح أو الداكن الذي اخترته للتطبيقات في Windows.
+Settings.theme.keywords	الوضع الداكن
+Settings.language.caption	اللغة
+Settings.language.description	عند اختيار «لغة Windows»، تظهر الواجهة بلغة العرض في Windows. إذا لم تكن هذه اللغة مدعومة، تظهر الواجهة بالإنجليزية.
+Settings.language.keywords	الإعدادات المحلية
+Settings.launchAtSignIn.caption	التشغيل مع Windows
+Settings.launchAtSignIn.description	يعمل في منطقة الإعلام بعد تسجيل الدخول.
+Settings.launchAtSignIn.keywords	بدء التشغيل تلقائيًا
+Settings.restoreSession.caption	استعادة الجلسة الأخيرة بعد تسجيل الدخول
+Settings.restoreSession.description	يعيد النوافذ إلى مجموعاتها ومواضعها وتقسيماتها.
+Settings.restoreSession.keywords	جلسة إعادة التشغيل
+Settings.enableTabsByDefault.caption	استخدام علامات التبويب للتطبيقات الجديدة
+Settings.enableTabsByDefault.description	ينطبق ذلك على التطبيقات التي يكتشفها البرنامج لأول مرة بعد هذا التغيير فقط. وتحتفظ التطبيقات الموجودة بإعداد علامات التبويب الحالي.
+Settings.dimInactiveGroups.caption	تخفيف لون علامات التبويب في المجموعات غير النشطة
+Settings.dimInactiveGroups.description	يسهّل تمييز المجموعة النشطة.
+Settings.dimInactiveGroups.keywords	تعتيم
+Settings.mouseGestures.caption	استخدام الإيماءات
+Settings.mouseGestures.description	لتنفيذ إجراء، ارسم إيماءة مع الضغط باستمرار على زر الفأرة الأيمن أو اضغط على المفتاح المعيّن.
+Settings.mouseGestures.keywords	إيماءات الفأرة الماوس رسم سحب نقر بالزر الأيمن
+Settings.gestureHint.caption	إظهار تلميح أثناء رسم الإيماءة
+Settings.gestureHint.description	يعرض بجوار المؤشر الإجراء المرتبط بالإيماءة التي ترسمها.
+Settings.gestureHint.keywords	تلميح إيماءة الفأرة الماوس ملاحظات
+Settings.gestureTrail.caption	إظهار المسار أثناء الرسم
+Settings.gestureTrail.description	يعرض مسار المؤشر على الشاشة عند تحريك الفأرة مع الضغط على زرها الأيمن.
+Settings.gestureTrail.keywords	إيماءة ماوس خط مسار أثر
+Settings.screenEdge.caption	حافة الشاشة
+Settings.screenEdge.description	لتنفيذ إجراء، مرّر عجلة الفأرة أو انقر بزرها الأوسط عند إحدى الحواف الخارجية للشاشة.
+Settings.screenEdge.keywords	إيماءة ماوس حافة عجلة زر أوسط مستوى الصوت
+Settings.hotCorners.caption	زوايا الشاشة
+Settings.hotCorners.description	اترك المؤشر قليلًا في إحدى الزوايا الخارجية للشاشة لتنفيذ إجراء.
+Settings.hotCorners.keywords	إيماءة ماوس زاوية نشطة تشغيل
+Settings.freehandSimilarity.caption	الحد الأدنى لتشابه الإيماءات الحرة (%)
+Settings.freehandSimilarity.description	لن يُنفّذ الإجراء إلا إذا بلغت نسبة التشابه مع أقرب إيماءة هذا الحد على الأقل.
+Settings.freehandSimilarity.keywords	إيماءة ماوس شكل تطابق عتبة حساسية
+Settings.hotCornerDelay.caption	مهلة تنشيط الزاوية (مللي ثانية)
+Settings.hotCornerDelay.description	المدة التي يجب أن يبقى فيها المؤشر في الزاوية قبل تنفيذ الإجراء.
+Settings.hotCornerDelay.keywords	زاوية نشطة تأخير انتظار مهلة مللي ثانية
+Settings.pauseInFullScreen.caption	الإيقاف المؤقت أثناء تشغيل تطبيق بملء الشاشة
+Settings.pauseInFullScreen.description	يتولى التطبيق الذي يعمل بملء الشاشة معالجة الاختصارات والإيماءات. يعرض WindowTabs الإشعارات عند إغلاق التطبيق أو الخروج من وضع ملء الشاشة.
+Settings.pauseInFullScreen.keywords	ملء الشاشة عدم الإزعاج
+Settings.keepStrip	شريط رفيع
+Settings.hideFully	إخفاء بالكامل
+Settings.followAutoHide	افتراضي
+Settings.autoHideStyle.caption	طريقة الإخفاء
+Settings.autoHideStyle.description	لعرض علامات التبويب، أشر إلى الشريط، وإن اختفى فإلى شريط عنوان المجموعة.
+Settings.autoHideStyle.keywords	إخفاء تلقائي علامات تبويب تمرير المؤشر
+Settings.hideSingleTab.caption	طريقة الإخفاء عند وجود نافذة واحدة
+Settings.hideSingleTab.description	تُستخدم إعدادات الإخفاء التلقائي بشكل افتراضي.
+Settings.hideSingleTab.keywords	علامة تبويب واحدة إخفاء تلقائي
+Settings.autoHide.caption	إخفاء علامات التبويب تلقائيًا
+Settings.autoHide.description	اختر متى يُخفى شريط علامات التبويب.
+Settings.autoHide.keywords	طيّ
+Settings.titleBarDrop.caption	اسحب شريط العنوان لتجميع النوافذ
+Settings.titleBarDrop.description	اسحب النافذة من شريط عنوانها حتى يقترب تبويبها من تبويب نافذة أخرى، ثم أفلتها.
+Settings.titleBarDrop.keywords	سحب إفلات نافذة دمج
+Settings.groupBorderStyle.description	عدّل نمط الإطار الافتراضي واختر ما إذا كنت تريد تضمين شريط علامات التبويب.
+Settings.groupBorderStyle.keywords	حدود إطار HEX استدارة تعتيم سماكة لون نصف قطر شريط تبويب نشط غير نشط سلوك
+Settings.borderIncludesTabs.caption	تضمين علامات التبويب في إطار المجموعة
+Settings.borderIncludesTabs.description	وسّع الإطار ليشمل شريط علامات التبويب الظاهر خارج النافذة.
+Settings.borderIncludesTabs.keywords	إحاطة حدود شريط تبويب
+Settings.activeGroupBorderOnly.caption	إظهار إطار المجموعة النشطة فقط
+Settings.activeGroupBorderOnly.description	إخفاء إطارات المجموعات غير النشطة بدلًا من تعتيمها.
+Settings.activeGroupBorderOnly.keywords	تركيز غير نشط حدود
+Settings.showGroupBorders.caption	إظهار إطارات المجموعات
+Settings.showGroupBorders.description	ضع إطارًا حول المجموعات التي تضم نافذتين أو أكثر.
+Settings.showGroupBorders.keywords	حدود إطار سماكة استدارة
+Settings.iconsOnly.description	تعرض علامات التبويب أيقوناتها دون عناوين.
+Settings.iconsOnly.keywords	مضغوط عناوين
+Settings.showTabsOnSwitch.caption	إظهار علامات التبويب لفترة وجيزة بعد التبديل
+Settings.showTabsOnSwitch.description	يظهر شريط علامات التبويب لمدة ثانية تقريبًا لتتمكن من معرفة علامة التبويب النشطة.
+Settings.showTabsOnSwitch.keywords	معاينة
+Settings.tabPosition.caption	موضع علامات التبويب
+Settings.tabPosition.keywords	نقل رأسي أفقي شريط جانبي أعلى أسفل يسار يمين
+Settings.tabColumnWidthHint	لعلامات التبويب على اليسار أو اليمين. اسحب حافة العمود لتغيير عرض مجموعة واحدة، حتى لا يبقى منها إلا شريط أيقونات.
+Settings.tabColumnWidth.caption	عرض علامات التبويب الرأسية
+Settings.tabColumnWidth.keywords	رأسي شريط جانبي عرض حجم
+Settings.tabAlignment.caption	محاذاة علامات التبويب
+Settings.tabAlignment.description	يمكنك أيضًا الضغط باستمرار على زر الفأرة الأيمن فوق إحدى علامات التبويب وسحب الشريط على طول حافة النافذة.
+Settings.tabAlignment.keywords	نقل محاذاة موضع
+Settings.combineTaskbarIcons.caption	دمج أيقونات شريط المهام لكل مجموعة
+Settings.combineTaskbarIcons.keywords	دمج
+Settings.replaceAltTab.caption	استخدام WindowTabs عند الضغط على Alt+Tab
+Settings.replaceAltTab.description	يحل محل مبدّل النوافذ في Windows.
+Settings.replaceAltTab.keywords	مبدّل المهام
+Settings.switcherStyle.caption	نمط المبدّل
+Settings.switcherStyle.description	أفقي (أيقونات) أو رأسي (قائمة) أو بطاقات Magic.
+Settings.switcherStyle.keywords	التخطيط
+Settings.switcherShortcuts.caption	استخدام اختصارات المبدّل
+Settings.switcherShortcuts.description	اضغط على Q للبحث أو على F لعرض مفاتيح اختيار النوافذ. يعرض G مجموعة النافذة التي بدأت منها، ويعرض T مجموعة النافذة المحددة. اضغط على G أو T مجددًا للعودة.
+Settings.switcherShortcuts.keywords	Alt+Tab
+Settings.groupWindowsInSwitcher.caption	تجميع النوافذ في Alt+Tab
+Settings.groupWindowsInSwitcher.description	تظهر كل مجموعة كعنصر واحد بالأيقونة نفسها التي يحملها زر شريط المهام.
+Settings.groupWindowsInSwitcher.keywords	المبدّل
+Settings.nextTab.caption	الانتقال إلى علامة التبويب التالية
+Settings.nextTab.description	يعرض نافذة علامة التبويب التالية في هذه المجموعة.
+Settings.previousTab.caption	الانتقال إلى علامة التبويب السابقة
+Settings.previousTab.description	يعرض نافذة علامة التبويب السابقة في هذه المجموعة.
+Settings.lastUsedTab.caption	الانتقال إلى آخر علامة تبويب مستخدمة
+Settings.lastUsedTab.description	يبدّل بين علامة التبويب الحالية وآخر علامة تبويب استخدمتها.
+Settings.lastUsedTab.keywords	مفتاح الاختصار الأخيرة رجوع تبديل
+Settings.searchTabs.caption	التبديل بين النوافذ
+Settings.searchTabs.description	الانتقال إلى نافذة باستخدام عنوانها أو اسم التطبيق.
+Settings.searchTabs.keywords	بحث
+Settings.switchGroups.caption	التبديل بين المجموعات
+Settings.switchGroups.description	الانتقال إلى مجموعة نوافذ باسمها أو عنوانها أو تطبيقها.
+Settings.switchGroups.keywords	بحث مجموعة علامات التبويب
+Settings.listNext.caption	النزول في القائمة
+Settings.listNext.description	ينقل التحديد لأسفل مثل مفتاح ↓. يعمل فقط في لوحة الأوامر وعند البحث عن النوافذ.
+Settings.listNext.keywords	التالي أسفل تحديد نقل لوحة بحث
+Settings.listPrevious.caption	الصعود في القائمة
+Settings.listPrevious.description	ينقل التحديد لأعلى مثل مفتاح ↑. يعمل فقط في لوحة الأوامر وعند البحث عن النوافذ.
+Settings.listPrevious.keywords	السابق أعلى تحديد نقل لوحة بحث
+Settings.commandPalette.caption	لوحة الأوامر
+Settings.commandPalette.description	ابحث عن الأوامر والإعدادات بالاسم. اختر أمرًا لتنفيذه أو إعدادًا لتغيير قيمته.
+Settings.commandPalette.keywords	إجراءات بحث شامل
+Settings.newTab.caption	علامة تبويب جديدة
+Settings.newTab.description	يفتح نافذة أخرى للتطبيق الموجود في علامة التبويب النشطة.
+Settings.newTab.keywords	نافذة جديدة تشغيل
+Settings.closeTab.caption	إغلاق علامة التبويب
+Settings.closeTab.description	يغلق النافذة المعروضة في علامة التبويب النشطة.
+Settings.closeTab.keywords	إغلاق النافذة
+Settings.workspaceWords	مساحة العمل التخطيط
+Settings.saveWorkspace.caption	حفظ مساحة العمل
+Settings.saveWorkspace.description	يحفظ النوافذ الحالية ومجموعاتها ومواضعها في مساحة عمل جديدة.
+Settings.restoreWorkspace.caption	استعادة مساحة العمل
+Settings.restoreWorkspace.description	يستعيد آخر مساحة عمل تم حفظها أو استعادتها.
+Settings.splitWords	عرض مقسّم جزء
+Settings.editGroups.caption	تحرير المجموعات…
+Settings.editGroups.description	انقل علامات التبويب بين المجموعات أو ادمج مجموعات بأكملها. احفظ التغييرات لتطبيقها.
+Settings.editGroups.keywords	محرر المجموعات تخطيط ترتيب
+Settings.splitPickRight.caption	إضافة نافذة إلى اليمين…
+Settings.splitPickRight.description	اختر نافذة مفتوحة لوضعها يمين النافذة الحالية.
+Settings.splitPickBelow.caption	إضافة نافذة في الأسفل…
+Settings.splitPickBelow.description	اختر نافذة مفتوحة لوضعها أسفل النافذة الحالية.
+Settings.splitPickLeft.caption	إضافة نافذة إلى اليسار…
+Settings.splitPickLeft.description	اختر نافذة مفتوحة لوضعها يسار النافذة الحالية.
+Settings.splitPickAbove.caption	إضافة نافذة في الأعلى…
+Settings.splitPickAbove.description	اختر نافذة مفتوحة لوضعها أعلى النافذة الحالية.
+Settings.splitFocusLeft.caption	التركيز على الجزء الأيسر
+Settings.splitFocusLeft.description	انقل تركيز لوحة المفاتيح إلى الجزء الواقع يسار الجزء الحالي.
+Settings.splitFocusRight.caption	التركيز على الجزء الأيمن
+Settings.splitFocusRight.description	انقل تركيز لوحة المفاتيح إلى الجزء الواقع يمين الجزء الحالي.
+Settings.splitFocusUp.caption	التركيز على الجزء الأعلى
+Settings.splitFocusUp.description	انقل تركيز لوحة المفاتيح إلى الجزء الواقع أعلى الجزء الحالي.
+Settings.splitFocusDown.caption	التركيز على الجزء الأسفل
+Settings.splitFocusDown.description	انقل تركيز لوحة المفاتيح إلى الجزء الواقع أسفل الجزء الحالي.
+Settings.switchTabsByNumber.description	اضغط باستمرار على مفتاح تعديل ثم اضغط على رقم من 1 إلى 9.
+Settings.switchTabsByNumber.keywords	رقم
+Settings.numberShortcut.caption	مفتاح التعديل للأرقام من 1 إلى 9
+Settings.numberShortcut.keywords	رقم
+Settings.enableNumberLeader.caption	التبديل بين علامات التبويب بمفتاح تمهيدي
+Settings.enableNumberLeader.description	اضغط على المفتاح التمهيدي، ثم اضغط بالترتيب على المفاتيح الظاهرة على علامة التبويب المطلوبة. للإلغاء، اضغط على Esc.
+Settings.leaderKeys.caption	مفاتيح الاختيار
+Settings.leaderKeys.description	أدخل المفاتيح حسب ترتيب علامات التبويب دون تكرار. يمكنك استخدام الحروف A–Z والأرقام 0–9 وعلامات الترقيم مثل الفاصلة والفاصلة المنقوطة بالإنجليزية.
+Settings.leaderKeys.keywords	مفتاح تمهيدي أحرف الصف الأوسط
+Settings.leaderKeyPresets.0	123456789
+Settings.leaderKeyPresets.1	QWERTYUIOP
+Settings.leaderKeyPresets.2	ASDFGHJKL;
+Settings.invalidLeaderKeys	أدخل مفتاحًا واحدًا على الأقل. استخدم A–Z أو 0–9 أو علامات الترقيم التي لا تتطلب الضغط على Shift. لا تكرّر أي مفتاح.
+Settings.numberLeader.caption	المفتاح التمهيدي
+Settings.tabColors	لون علامة التبويب
+Settings.customTabColor	مخصص…
+Settings.clearTabColor	مسح اللون
+Settings.rememberTabColor	تذكّر اللون لهذا التطبيق
+Settings.rememberGroupColor	تذكّر اللون لهذه المجموعة
+Settings.tabColorNames.0	رمادي
+Settings.tabColorNames.1	أزرق
+Settings.tabColorNames.2	أحمر
+Settings.tabColorNames.3	خردلي
+Settings.tabColorNames.4	أخضر
+Settings.tabColorNames.5	وردي
+Settings.tabColorNames.6	أرجواني
+Settings.tabColorNames.7	أزرق بترولي
+Settings.tabColorNames.8	برتقالي
+Settings.tabColorNames.9	بنفسجي
+Settings.tabColorNames.10	زيتي
+Settings.tabColorNames.11	وردي داكن
+Settings.tabColorNames.12	طحلبي
+Settings.tabColorNames.13	كحلي
+Settings.tabColorNames.14	أزرق مخضر
+Settings.tabColorNames.15	صدئي
+Settings.tabColorNames.16	أسود
+Settings.tabColorNames.17	أبيض
+Settings.tabColorSample	Aa
+Settings.tabColorMode.caption	تلوين علامات التبويب
+Settings.tabColorMode.description	تعيين الألوان تلقائيًا حسب النافذة أو التطبيق.
+Settings.tabColorMode.keywords	تلوين قوس قزح
+Settings.colorsOff	إيقاف
+Settings.byWindow	حسب النافذة
+Settings.byApp	حسب التطبيق
+Settings.tabColorMenuHint	اختر لونًا لعلامة تبويب من قائمتها. تكون الأولوية لهذا اللون ويظل ظاهرًا حتى عند إيقاف التلوين التلقائي.
+Settings.tabColorStyle.caption	طريقة عرض الألوان
+Settings.tabColorStyle.keywords	شريط تعبئة
+Settings.tabColorPreset.caption	مجموعة ألوان علامات التبويب
+Settings.tabColorPreset.keywords	ألوان علامات التبويب سمة لوحة
+Settings.stripe	شريط
+Settings.fill	تعبئة
+Settings.numberShortcutMenuHint	يمكنك تشغيل اختصارات الأرقام أو إيقافها لكل تطبيق من قائمة علامة التبويب.
+Settings.tabShortcutsHint	تعمل اختصارات علامات التبويب في النوافذ التي تحتوي على علامات تبويب فقط. يمكنك إيقافها لكل تطبيق من قائمة علامة التبويب.
+Settings.numberShortcutOff	إيقاف
+Settings.numberShortcutCtrl	Ctrl
+Settings.numberShortcutAlt	Alt
+Settings.activateOnHover.caption	التبديل بين علامات التبويب عند تمرير المؤشر
+Settings.activateOnHover.description	ضع المؤشر فوق علامة تبويب بدلًا من النقر عليها.
+Settings.activateOnHover.keywords	تمرير المؤشر
+Settings.tabHoverPreview.caption	معاينة نافذة علامة التبويب عند تمرير المؤشر
+Settings.tabHoverPreview.description	ضع المؤشر فوق علامة تبويب غير نشطة لمعاينة نافذتها ورؤية العنوان الكامل.
+Settings.tabHoverPreview.keywords	صورة مصغرة لقطة شاشة معاينة
+Settings.shiftScroll.caption	التبديل بين علامات التبويب باستخدام Shift والتمرير
+Settings.shiftScroll.description	يعمل في أي مكان فوق نافذة مجمّعة. وفوق شريط علامات التبويب لا حاجة إلى Shift.
+Settings.shiftScroll.keywords	عجلة التمرير
+Settings.ctrlScroll.caption	تحريك علامات التبويب باستخدام Ctrl والتمرير
+Settings.ctrlScroll.description	اضغط باستمرار على Ctrl ومرّر عجلة الفأرة فوق شريط علامات التبويب لتغيير موضع علامة التبويب النشطة.
+Settings.ctrlScroll.keywords	عجلة التمرير لإعادة الترتيب
+Settings.middleClickClose.caption	إغلاق علامة التبويب بزر الفأرة الأوسط
+Settings.middleClickClose.description	اضغط على عجلة الفأرة فوق علامة تبويب لإغلاق نافذتها.
+Settings.middleClickClose.keywords	النقر بعجلة الفأرة
+Settings.tabTextColor.caption	النص
+Settings.tabOpacity.caption	عتامة علامات التبويب (%)
+Settings.tabOpacity.description	عند اختيار قيمة أقل من 100%، تصبح علامات التبويب شبه شفافة وتعود معتمة عند وضع المؤشر فوقها.
+Settings.tabOpacity.keywords	شفافية شفاف
+Settings.activeTabIndicator.caption	مؤشر علامة التبويب النشطة
+Settings.activeTabIndicator.description	اختر كيفية تمييز علامة التبويب النشطة.
+Settings.activeTabIndicator.keywords	علامة تبويب محددة تمييز
+Settings.indicatorStyles.0	شريط طويل
+Settings.indicatorStyles.1	شريط قصير
+Settings.indicatorStyles.2	شريط جانبي
+Settings.indicatorStyles.3	إطار
+Settings.indicatorStyles.4	إيقاف
+Settings.tabTextBold.caption	نص علامات التبويب بخط عريض
+Settings.tabTextBold.description	اختر علامات التبويب التي تريد عرض عناوينها بخط عريض.
+Settings.tabAddButton.caption	إظهار زر علامة تبويب جديدة
+Settings.tabAddButton.keywords	زائد إضافة نافذة موجودة تمرير المؤشر إظهار إخفاء
+Settings.addButtonHover	عند وضع المؤشر
+Settings.tabCloseButton.caption	إظهار أزرار الإغلاق
+Settings.tabCloseButton.description	اختر علامات التبويب التي يظهر عليها زر × لإغلاق النافذة.
+Settings.tabCloseButton.keywords	زر الإغلاق إخفاء
+Settings.closeOnActiveAndHover	علامة التبويب النشطة والتي يشير إليها المؤشر
+Settings.closeOnActive	علامة التبويب النشطة فقط
+Settings.boldAllTabs	كل علامات التبويب
+Settings.tabNormalBgColor.caption	علامة تبويب غير نشطة
+Settings.tabActiveBgColor.caption	علامة تبويب نشطة
+Settings.tabHighlightBgColor.caption	علامة التبويب التي يشير إليها المؤشر
+Settings.tabFlashBgColor.caption	علامة تبويب تطلب الانتباه
+Settings.tabFlashBgColor.description	تظهر علامة التبويب بهذا اللون عندما تتطلب نافذتها انتباهك، مثلما يحدث عند وميض زرها في شريط المهام.
+Settings.tabFlashBgColor.keywords	علامة تبويب وميض انتباه تنبيه خطر لون
+Settings.tabStyle.caption	نمط علامة التبويب
+Settings.tabStyle.description	اختر شكل علامات التبويب أعلى النافذة أو أسفلها. تستخدم علامات التبويب على الجانبين النمط «عائم» دائمًا.
+Settings.tabStyle.keywords	شكل مجلد عائم كبسولة
+Settings.tabHeightHint	يبلغ الحد الأدنى لارتفاع علامات التبويب الجانبية 32 بكسل.
+Settings.tabHeight.caption	ارتفاع علامة التبويب
+Settings.tabMaxWidth.caption	أقصى عرض لعلامة التبويب
+Settings.tabOverlap.caption	المسافة بين علامات التبويب
+Settings.tabOverlap.keywords	فجوة
+Settings.tabIndent.caption	الهامش الجانبي
+Settings.tabIndent.description	المسافة من حواف النافذة.
+Settings.tabIndent.keywords	مسافة بادئة حشو
+Settings.appRules.description	اختر التطبيقات التي تستخدم علامات التبويب والتطبيقات التي تُجمّع نوافذها تلقائيًا.
+Settings.appRules.keywords	عملية برنامج
+Settings.workspaces.description	حفظ تخطيطات النوافذ واستعادتها.
+Settings.workspaces.keywords	جلسة
+Settings.diagnostics.description	تقرير استكشاف الأخطاء وإصلاحها ومكان الحصول على المساعدة.
+Settings.diagnostics.keywords	حول الإصدار السجل
+Settings.recordResources.caption	تسجيل استخدام الموارد
+Settings.recordResources.description	يسجّل استخدام الموارد في الخلفية كل 5 ثوانٍ. تُحفظ بيانات آخر 24 ساعة في الذاكرة فقط.
+Settings.recordResources.keywords	المعالج الذاكرة السجل الاستخدام مراقبة تسرب
+Settings.settingsLocation.caption	الموقع
+Settings.settingsLocation.keywords	مجلد مسار محمول
+Settings.settingsBackup.caption	النسخ الاحتياطي والاستعادة
+Settings.settingsBackup.description	صدّر جميع الإعدادات إلى ملف. عند استيراد ملف، تحل إعداداته محل الإعدادات الحالية ويُعاد تشغيل WindowTabs.
+Settings.settingsBackup.keywords	تصدير استيراد
+Settings.settingsReset.caption	إعادة التعيين إلى الإعدادات الافتراضية
+Settings.settingsReset.description	يُعاد تشغيل WindowTabs بعد إعادة التعيين. يُحتفظ افتراضيًا بقواعد التطبيقات ومساحات العمل وقوالب المجموعات.
+Settings.settingsReset.keywords	إعدادات المصنع
+Notices.lastSession	الجلسة الأخيرة
+Notices.restoring	جارٍ الاستعادة…
+Notices.deleted	تم الحذف
+Notices.groupNotOpen	المجموعة غير مفتوحة
+Notices.unknownApp	لم تُحفظ معلومات التطبيق الخاص بهذه النافذة
+Notices.storeApp	تعذّر تشغيل هذا التطبيق من Microsoft Store تلقائيًا. افتحه ثم أعد محاولة الاستعادة.
+Notices.noWindowLeft	التطبيق قيد التشغيل، لكن لا توجد نافذة مطابقة
+Notices.noWindowAfterStart	بدأ تشغيل التطبيق لكن لم تظهر نافذة قبل انتهاء المهلة
+Notices.appGone	ملف التطبيق لم يعد موجودًا
+Notices.notRunning	التطبيق ليس قيد التشغيل
+General.sessionOff	إيقاف
+General.sessionWindows	النوافذ المفتوحة فقط
+General.sessionApps	استعادة النوافذ وتشغيل التطبيقات المغلقة
+General.settingsImportFiles	ملف الإعدادات (*.json;*.txt)|*.json;*.txt|كل الملفات (*.*)|*.*
+General.settingsFile	ملف الإعدادات
+General.openFolder	فتح المجلد
+General.export	تصدير…
+General.import	استيراد…
+General.settingsFileHelp	إذا وُجد ملف إعدادات في مجلد WindowTabs.exe، يستخدمه البرنامج في الوضع المحمول. وإلا فيستخدم المجلد %APPDATA%\\WindowTabs. يقرأ البرنامج ملف WindowTabsSettings.json في المجلد المحدد، وإن لم يجده يقرأ الملف القديم WindowTabsSettings.txt.
+General.exported	تم تصدير الإعدادات.
+General.reset	إعادة تعيين…
+General.resetConfirm	إعادة تعيين
+General.resetTitle	إعادة تعيين الإعدادات
+General.resetMessage	هل تريد إعادة الإعدادات إلى قيمها الافتراضية وإعادة تشغيل WindowTabs؟ ستُحفظ أولًا نسخة احتياطية يمكنك استيرادها لاحقًا.\n\nيؤدي مسح «قواعد التطبيقات» أيضًا إلى حذف الإيماءات والأوامر المخصصة. ويؤدي مسح «مساحات العمل» أيضًا إلى حذف قوالب المجموعات وآخر جلسة محفوظة.
+General.resetAlsoClear	مسح أيضًا:
+General.importTitle	استيراد الإعدادات
+General.notSettingsFile	لا يحتوي هذا الملف على إعدادات WindowTabs.
+General.tabMenuHint	يمكنك تغيير هذا الإعداد لمجموعة واحدة من قائمة علامة التبويب.
+General.startup	بدء التشغيل
+General.tabBehavior	سلوك علامات التبويب
+General.taskbar	شريط المهام
+General.windowSwitcher	مبدّل النوافذ
+Appearance.system	النظام
+Appearance.light	فاتح
+Appearance.dark	داكن
+Appearance.explorerPreview	معاينة سمة مستكشف الملفات
+Appearance.tabColors	ألوان علامات التبويب
+Appearance.show	عرض
+Appearance.colorPreset	مجموعة ألوان جاهزة
+Appearance.custom	مخصص
+Appearance.switcherMagic	بطاقات Magic
+Appearance.switcherHorizontal	أفقي
+Appearance.switcherVertical	رأسي
+Appearance.tabStyles.0	متصل
+Appearance.tabStyles.1	مجلد
+Appearance.tabStyles.2	عائم
+Appearance.textBefore	قبل
+Appearance.textAfter	بعد
+Appearance.colorsByCoding	تُضبط ألوان علامات التبويب تلقائيًا عند استخدام «تعبئة» مع «حسب النافذة» أو «حسب التطبيق».
+Appearance.textAdjusted	يُعدّل لون النص في بعض علامات التبويب ليظل مقروءًا.
+Appearance.resetColors	إعادة تعيين الألوان
+Appearance.swapActiveInactive	تبديل ألوان علامات التبويب النشطة وغير النشطة
+Appearance.tabLayout	تخطيط علامات التبويب
+Appearance.resetTabLayout	إعادة تعيين تخطيط علامات التبويب
+Appearance.presets.0	افتراضي
+Appearance.presets.1	رمادي أردوازي
+Appearance.presets.2	رملي
+Appearance.presets.3	كهرماني
+Appearance.presets.4	لون تمييز Windows
+Appearance.pickerHelp	منتقي الألوان: تعدّل مفاتيح الأسهم التشبع والسطوع؛ وتعدّل الأسهم مع Shift درجة اللون
+Appearance.chooseColor	اختيار اللون
+Appearance.decrease	تقليل
+Appearance.increase	زيادة
+Shortcuts.keyboard	لوحة المفاتيح
+Shortcuts.startHere	ابدأ من هنا
+Shortcuts.startHereNote	اكتب بضعة أحرف للبحث عن نافذة أو مجموعة أو لتنفيذ أمر أو تغيير إعداد.
+Shortcuts.mouse	الفأرة
+Shortcuts.keyboardNote	انقر على اختصار ثم اضغط على مجموعة المفاتيح الجديدة. اضغط على Esc للإلغاء. ويمكنك أيضًا تحديد أمر في لوحة الأوامر والضغط على Alt+Enter لتعيين اختصار له.
+Shortcuts.restoreDefaultsHelp	يعيد اختصارات هذه الصفحة واختصارات الأوامر والقوائم في لوحة الأوامر إلى قيمها الافتراضية. ويزيل الاختصارات المعيّنة للنوافذ أو المجموعات.
+Shortcuts.restoreDefaults	استعادة الاختصارات الافتراضية
+Shortcuts.inUse	اختصار لوحة المفاتيح هذا مستخدم بالفعل
+Shortcuts.inUseByAnotherApp	الاختصار مستخدم بواسطة تطبيق آخر
+Shortcuts.alreadySet	هذا هو الاختصار الحالي
+Shortcuts.usedByPalette	تستخدمه لوحة الأوامر (تعيين اختصار)
+Shortcuts.includeCtrlOrAlt	F1–F24 أو Ctrl مع مفتاح أو Alt مع مفتاح
+Shortcuts.includeCtrlAltOrTab	Tab أو Shift+Tab أو F1–F24 أو Ctrl مع مفتاح أو Alt مع مفتاح
+Shortcuts.pressShortcut	اضغط اختصارًا…
+Shortcuts.pressKeys	اضغط على المفاتيح تباعًا…
+Shortcuts.notSet	لم يُعيّن
+Commands.borderWidth.description	أظهر الإطار عندما تضم المجموعة نافذتين على الأقل. للمجموعات المثبتة إطار خاص بها.
+Commands.borderWidth.keywords	حدود إطار سماكة استدارة
+Commands.borderRadius.description	اجعل زوايا إطار هذه المجموعة مستديرة أو قائمة.
+Commands.borderRadius.keywords	منحنى حدود شكل استدارة
+Commands.useGlobalBorder.description	استخدام الإعدادات العامة لظهور إطار المجموعة ومظهره وسلوكه.
+Commands.useGlobalBorder.keywords	إطار إعادة ضبط وراثة
+Commands.groupBorderVisible.description	تحكّم في إطار هذه المجموعة بشكل مستقل عن الإعداد العام.
+Commands.borderActiveOnly.caption	إظهار الإطار فقط عندما تكون هذه المجموعة نشطة
+Commands.borderActiveOnly.description	أخفِ إطار هذه المجموعة عندما تكون نافذة أخرى نشطة.
+Commands.borderActiveOnly.keywords	تركيز غير نشط حدود
+Commands.borderTabs.caption	تضمين علامات التبويب في إطار هذه المجموعة
+Commands.borderTabs.description	أحط شريط علامات التبويب الظاهر لهذه المجموعة بالإطار.
+Commands.borderTabs.keywords	إحاطة حدود شريط تبويب
+Commands.borderOpacity.description	اضبط تعتيم إطار هذه المجموعة. تظهر الإطارات غير النشطة بلون باهت.
+Commands.borderOpacity.keywords	شفافية حدود
+Commands.borderColor.description	اختر لونًا للإطار أو استخدم لون علامات التبويب المحفوظ لهذه المجموعة.
+Commands.borderColor.keywords	حدود إطار تمييز
+Commands.switchGroupWindows.caption	التبديل بين نوافذ هذه المجموعة
+Commands.switchGroupWindows.description	اختر نافذة من مجموعة علامات التبويب هذه.
+Commands.splitWords	عرض مقسّم جزء
+Commands.splitSwap.description	يبدّل موضع الجزء النشط مع ما على الجانب الآخر من الفاصل.
+Commands.splitEqualize.description	يوزّع المساحة بالتساوي على جانبي الفاصل الحالي.
+Commands.splitTurn.caption	تغيير اتجاه التقسيم
+Commands.splitTurn.description	يغيّر ترتيب الأجزاء في التقسيم الحالي بين التجاور أفقيًا والتتابع رأسيًا.
+Commands.splitClosePane.caption	إغلاق الجزء
+Commands.splitClosePane.description	يزيل الجزء النشط من العرض المقسّم ويوسّع الجزء المجاور ليشغل مساحته. تبقى النافذة مفتوحة في علامة تبويب.
+Commands.splitWithNext.caption	تقسيم العرض مع علامة التبويب التالية
+Commands.splitWithNext.description	يعرض علامة التبويب النشطة والتالية لها جنبًا إلى جنب.
+Commands.splitEnd.description	يعيد عرض علامات التبويب لتظهر نافذة واحدة في كل مرة.
+Commands.splitFocusOther.caption	التركيز على الجزء التالي
+Commands.splitFocusOther.description	ينقل التركيز إلى الجزء التالي ويُظهر الأجزاء المخفية من جديد.
+Commands.tabWords	علامة تبويب
+Commands.renameTab.caption	إعادة تسمية علامة التبويب
+Commands.renameTab.description	يغيّر اسم علامة التبويب النشطة. اترك الحقل فارغًا لاستخدام عنوان النافذة من جديد.
+Commands.resetTabName.caption	إعادة تعيين اسم علامة التبويب
+Commands.resetTabName.description	يزيل الاسم المخصّص لتعرض علامة التبويب عنوان النافذة من جديد.
+Commands.pinWords	تثبيت إلغاء التثبيت إبقاء
+Commands.pinTab.caption	تثبيت علامة التبويب
+Commands.pinTab.description	يثبّت علامة التبويب النشطة أو يلغي تثبيتها. تظهر علامات التبويب المثبّتة في بداية المجموعة وعليها دبوس مكان زر الإغلاق. وتبقى مفتوحة عند إغلاق عدة علامات تبويب دفعة واحدة.
+Commands.unpinTab.caption	إلغاء تثبيت علامة التبويب
+Commands.tabColor.caption	لون علامة التبويب…
+Commands.tabColor.description	اختر لونًا لعلامة التبويب النشطة أو أزل اللون المعيّن لها.
+Commands.tabColor.keywords	لون
+Commands.colorWords	لون
+Commands.swapTabColors.caption	تبديل ألوان علامات التبويب النشطة وغير النشطة
+Commands.swapTabColors.description	يبدّل لون خلفية علامة التبويب النشطة بلون خلفية علامات التبويب غير النشطة.
+Commands.resetTabColors.caption	إعادة تعيين ألوان علامات التبويب
+Commands.resetTabColors.description	يعيد ألوان علامات التبويب إلى ألوان النمط المحدد مسبقًا.
+Commands.customTabColor.caption	لون مخصص لعلامة التبويب…
+Commands.customTabColor.description	اختر لونًا مخصّصًا لعلامة التبويب النشطة.
+Commands.rememberTabColor.caption	تذكّر لون علامة التبويب لهذا التطبيق
+Commands.rememberTabColor.description	يجعل لون علامة التبويب النشطة اللون الافتراضي لهذا التطبيق. نفّذ الأمر مرة أخرى لإزالة اللون المحفوظ.
+Commands.rememberGroupColor.caption	تذكّر لون علامة التبويب لهذه المجموعة
+Commands.rememberGroupColor.description	يجعل لون علامة التبويب النشطة اللون الافتراضي للمجموعة. ينطبق ذلك على المجموعات التي تضم عدة تطبيقات أو التي أنشأتها يدويًا. نفّذ الأمر مرة أخرى لإزالة لون المجموعة المحفوظ.
+Commands.clearTabColor.caption	مسح لون علامة التبويب
+Commands.clearTabColor.description	يزيل لون علامة التبويب النشطة والألوان المحفوظة للتطبيق والمجموعة اللذين تنتمي إليهما.
+Commands.moveTabLeft.caption	نقل علامة التبويب إلى اليسار
+Commands.moveTabLeft.description	ينقل علامة التبويب النشطة موضعًا واحدًا إلى اليسار، أو إلى الأعلى إذا كان شريط علامات التبويب رأسيًا.
+Commands.moveTabLeft.keywords	ترتيب أعلى
+Commands.moveTabRight.caption	نقل علامة التبويب إلى اليمين
+Commands.moveTabRight.description	ينقل علامة التبويب النشطة موضعًا واحدًا إلى اليمين، أو إلى الأسفل إذا كان شريط علامات التبويب رأسيًا.
+Commands.moveTabRight.keywords	ترتيب أسفل
+Commands.sortTabs.description	يرتّب علامات التبويب في المجموعة حسب التطبيق، ثم حسب عنوان النافذة.
+Commands.sortTabs.keywords	ترتيب
+Commands.closeOtherTabs.caption	إغلاق علامات التبويب الأخرى
+Commands.closeOtherTabs.description	يغلق النوافذ الأخرى في المجموعة ويُبقي علامة التبويب النشطة وعلامات التبويب المثبّتة مفتوحة.
+Commands.closeTabsAfter.description	يغلق النوافذ التي تلي علامة التبويب النشطة، أو التي تقع أسفلها إذا كان الشريط رأسيًا. تبقى علامات التبويب المثبّتة مفتوحة.
+Commands.closeTabsAfter.keywords	علامة تبويب يمين أسفل بعد
+Commands.closeAppTabs.caption	إغلاق جميع علامات تبويب هذا التطبيق
+Commands.closeAppTabs.description	يغلق نوافذ هذا التطبيق في المجموعة الحالية. تبقى علامات التبويب المثبّتة مفتوحة.
+Commands.iconNote	يتوفر هذا الخيار عندما تشترك نوافذ المجموعة في أيقونة واحدة على شريط المهام.
+Commands.tabIconNote	غيّر صورة علامة التبويب هذه. تظل الأيقونة الأصلية ظاهرة في الزاوية السفلية اليمنى.
+Commands.restoreTabIcon.description	يزيل الأيقونة المخصّصة لعلامة التبويب ويعيد عرض أيقونة النافذة الأصلية.
+Commands.changeGroupIcon.keywords	صورة
+Commands.restoreGroupIcon.keywords	افتراضي صورة
+Commands.closeAllTabs.caption	إغلاق جميع علامات التبويب
+Commands.closeAllTabs.description	يغلق جميع نوافذ المجموعة باستثناء النوافذ ذات علامات التبويب المثبّتة.
+Commands.detachTab.caption	نقل علامة التبويب إلى مجموعة جديدة
+Commands.detachTab.description	ينقل علامة التبويب النشطة إلى مجموعة مستقلة.
+Commands.detachTab.keywords	فصل إلغاء التجميع
+Commands.ungroupTabs.caption	إلغاء تجميع هذه النوافذ
+Commands.ungroupTabs.description	يفصل نوافذ المجموعة بعضها عن بعض. تبقى النافذة النشطة في مكانها.
+Commands.ungroupTabs.keywords	فصل تفكيك الكل إلغاء التجميع
+Commands.groupApp.caption	تجميع نوافذ هذا التطبيق
+Commands.groupApp.description	يضمّ نوافذ التطبيق النشط الأخرى إلى هذه المجموعة، بما فيها النوافذ المنفردة وتلك الموجودة في مجموعات أخرى.
+Commands.groupApp.keywords	دمج جمع ضم نوافذ
+Commands.newGroupDescription	اختر النوافذ المفتوحة التي تريد جمعها في مجموعة جديدة من علامات التبويب.
+Commands.addExisting.description	اختر نافذة مفتوحة واحدة أو أكثر لإضافتها إلى المجموعة الحالية.
+Commands.addExisting.keywords	دمج نافذة
+Commands.moveTabToGroup.caption	نقل علامة التبويب إلى مجموعة…
+Commands.moveTabToGroup.description	اختر المجموعة التي تريد نقل علامة التبويب النشطة إليها. يمكنك البحث باسم المجموعة أو بعنوان أي علامة تبويب فيها.
+Commands.moveTabToGroup.keywords	انضمام
+Commands.groupNote	ينطبق التغيير على هذه المجموعة فقط. لتغيير القيمة الافتراضية للمجموعات الجديدة، افتح الإعدادات.
+Commands.iconsOnly.description	يخفي عناوين علامات التبويب في هذه المجموعة. نفّذ الأمر مرة أخرى لإظهارها.
+Commands.iconsOnly.keywords	عناوين مضغوط
+Commands.groupTopmost.caption	إبقاء النافذة أو المجموعة في المقدمة
+Commands.groupTopmost.description	أبقِ النافذة أو المجموعة الحالية فوق النوافذ الأخرى. نفّذ الأمر مجددًا لإلغاء التثبيت.
+Commands.groupTopmost.keywords	دائما في المقدمة سلوك النافذة
+Commands.keepWindowSizes.description	عند التبديل بين علامات التبويب، تعود كل نافذة إلى حجمها وموضعها السابقين.
+Commands.keepWindowSizes.keywords	نوافذ مستقلة
+Commands.groupTabPosition.keywords	نقل أعلى أسفل يسار يمين
+Commands.groupTabAlignment.keywords	نقل محاذاة وسط
+Commands.groupAutoHide.keywords	طيّ
+Commands.combineGroupIcons.keywords	دمج شريط المهام
+Commands.tabsForApp.caption	استخدام علامات التبويب لهذا التطبيق
+Commands.tabsForApp.description	يفعّل علامات التبويب أو يعطّلها للتطبيق الذي تنتمي إليه النافذة النشطة.
+Commands.tabsForApp.keywords	تمكين تعطيل تطبيق
+Commands.autoGroupApp.caption	تجميع نوافذ هذا التطبيق تلقائيًا
+Commands.autoGroupApp.description	يجمّع نوافذ التطبيق الحالي تلقائيًا عند فتحها.
+Commands.autoGroupApp.keywords	تطبيق تجميع
+Commands.numberShortcutForApp.caption	التبديل بين علامات التبويب باستخدام الأرقام في هذا التطبيق
+Commands.numberShortcutForApp.description	استخدم اختصارات الأرقام لاختيار علامة تبويب حسب موضعها في هذا التطبيق.
+Commands.numberShortcutForApp.keywords	رقم تطبيق
+Commands.tabShortcutsForApp.caption	استخدام اختصارات علامات التبويب في هذا التطبيق
+Commands.tabShortcutsForApp.description	عند إيقاف هذا الخيار، يتولى التطبيق معالجة اختصارات علامات التبويب، بما فيها اختصارات الأرقام. تظل اختصارات WindowTabs العامة فعّالة.
+Commands.tabShortcutsForApp.keywords	استبعاد قائمة سوداء تطبيق مفاتيح
+Commands.mouseGesturesForApp.caption	استخدام الإيماءات في هذا التطبيق
+Commands.mouseGesturesForApp.description	عند إيقاف هذا الخيار، تتعطّل جميع الإيماءات في هذا التطبيق، بما فيها الإيماءات العامة. يتولى التطبيق نفسه معالجة النقر والسحب بزر الفأرة الأيمن.
+Commands.mouseGesturesForApp.keywords	إيماءات الفأرة الماوس استبعاد نقر بزر الفأرة الأيمن
+Commands.restoreWorkspaceNamed.caption	استعادة مساحة عمل…
+Commands.restoreWorkspaceNamed.description	اختر مساحة عمل محفوظة لاستعادة نوافذها وترتيبها.
+Commands.restoreWorkspaceNamed.keywords	تخطيط
+Commands.deleteWorkspace.caption	حذف مساحة عمل…
+Commands.deleteWorkspace.description	تُحذف مساحة العمل المحفوظة فور اختيارها. تبقى النوافذ المفتوحة كما هي.
+Commands.deleteWorkspace.keywords	إزالة تخطيط
+Commands.openSettings.caption	فتح الإعدادات
+Commands.openSettings.description	افتح إعدادات WindowTabs لتغيير المظهر والاختصارات وقواعد التطبيقات.
+Commands.openSettings.keywords	التفضيلات الخيارات
+Commands.settingsPage.keywords	فتح صفحة
+Commands.exit.description	ينهي تشغيل WindowTabs ويعيد عرض كل نافذة على حدة.
+Commands.exit.keywords	إنهاء إغلاق
+Commands.refreshWindows.caption	إعادة فحص النوافذ
+Commands.refreshWindows.description	يبحث عن النوافذ المفتوحة التي لم يرصدها WindowTabs ويجمّع ما يستوفي الشروط منها.
+Commands.refreshWindows.keywords	تحديث إعادة تحميل
+Commands.minimizeWindow.caption	تصغير النافذة
+Commands.minimizeWindow.description	يصغّر النافذة النشطة.
+Commands.minimizeWindow.keywords	نافذة إخفاء تصغير
+Commands.toggleMaximizeWindow.caption	تكبير النافذة أو استعادة حجمها
+Commands.toggleMaximizeWindow.description	يكبّر النافذة النشطة أو يعيدها إلى حجمها السابق إذا كانت مكبّرة بالفعل.
+Commands.toggleMaximizeWindow.keywords	نافذة تكبير استعادة حجم
+Commands.snapWindowLeft.caption	محاذاة النافذة إلى النصف الأيسر من الشاشة
+Commands.snapWindowLeft.description	يضع النافذة النشطة في النصف الأيسر من شاشتها الحالية.
+Commands.snapWindowLeft.keywords	نافذة محاذاة يسار نصف تجانب
+Commands.snapWindowRight.caption	محاذاة النافذة إلى النصف الأيمن من الشاشة
+Commands.snapWindowRight.description	يضع النافذة النشطة في النصف الأيمن من شاشتها الحالية.
+Commands.snapWindowRight.keywords	نافذة محاذاة يمين نصف تجانب
+Commands.moveWindowNextMonitor.caption	نقل النافذة إلى الشاشة التالية
+Commands.moveWindowNextMonitor.description	ينقل النافذة النشطة إلى الشاشة التالية.
+Commands.moveWindowNextMonitor.keywords	نافذة شاشة عرض نقل التالية
+Commands.closeWindow.caption	إغلاق النافذة
+Commands.closeWindow.description	يغلق النافذة النشطة سواء كانت بها علامات تبويب أم لا.
+Commands.closeWindow.keywords	نافذة إغلاق خروج
+Commands.systemScreenshot.caption	التقاط لقطة شاشة
+Commands.systemScreenshot.description	يفتح أداة القص في Windows ‏(ms-screenclip:).
+Commands.systemScreenshot.keywords	لقطة شاشة قص التقاط OCR screenclip
+GroupEditor.noNewWindow	لم يفتح التطبيق نافذة جديدة. قد لا يدعم سوى نافذة واحدة.
+GroupEditor.temporaryTab	علامة تبويب مؤقتة. لن تتغيّر قواعد التطبيقات.
+GroupEditor.undo	تراجع (Ctrl+Z)
+GroupEditor.redo	إعادة (Ctrl+Y)
+GroupEditor.groupByApp	تجميع حسب التطبيق
+GroupEditor.previews	عرض المعاينات
+GroupEditor.previewSetting.caption	معاينات النوافذ في محرر المجموعات
+GroupEditor.previewSetting.description	يعرض معاينات النوافذ في محرر المجموعات ويوزّعها على عدة صفوف عند الحاجة.
+GroupEditor.previewSetting.keywords	مجموعة محرر مصغرة معاينة
+GroupEditor.title	تحرير المجموعات
+GroupEditor.save	حفظ
+GroupEditor.hint	اسحب علامات التبويب على طول الشريط أو إلى أحد الأجزاء. يقسم الزر في الزاوية الجزء إلى قسمين. انقر بزر الفأرة الأيمن على علامة تبويب لعرض خيارات إضافية. اضغط على Esc للرجوع.
+GroupEditor.noGroup	لا توجد على سطح المكتب هذا مجموعات أو نوافذ يمكن تحريرها.
+GroupEditor.groupedByApp	تم التجميع حسب التطبيق.
+GroupEditor.nothingChanged	لم يتغير شيء.
+GroupEditor.dropHere	أفلت نافذة هنا
+GroupEditor.splitButton	تقسيم هذا الجزء
+GroupEditor.closeBin	إغلاق عند الحفظ
+GroupEditor.closeBinEmpty	أفلت هنا للإغلاق عند الحفظ
+GroupEditor.closeRow	إغلاق نوافذ المجموعة عند الحفظ
+GroupEditor.newGroup	مجموعة جديدة
+GroupEditor.notGrouped	غير مجمّعة
+GroupEditor.moveTo	نقل إلى
+GroupEditor.closeOnSave	إغلاق عند الحفظ
+GroupEditor.closeSelectedOnSave	إغلاق النوافذ المحددة عند الحفظ
+GroupEditor.keepOpen	إبقاء النافذة مفتوحة
+GroupEditor.goToWindow	الانتقال إلى النافذة
+GroupEditor.expandRow	توسيع
+GroupEditor.collapseRow	طيّ
+GroupEditor.overviewHint	اسحب علامات التبويب بين الصفوف، أو أسقط علامة تبويب على «+ مجموعة جديدة» لإنشاء مجموعة مستقلة. لدمج مجموعتين، اسحب أحد الصفين من مساحة فارغة فيه إلى الصف الآخر. انقر بزر الفأرة الأيمن لعرض مزيد من الخيارات.
+GroupEditor.leavePane	إخراج من الجزء
+GroupEditor.mergeInto	دمج مع
+GroupEditor.ungroup	إلغاء التجميع
+CommandLine.usage	الاستخدام: WindowTabs [خيار]\n\nالخيارات:\n  -c, --command <id> [اختيار]   ينفّذ أمرًا باستخدام معرّفه. إذا كان للأمر عدة خيارات،\n                                فاستخدم اسم الخيار كما يظهر في لوحة الأوامر.\n  -w, --workspace <اسم>         يستعيد مساحة عمل محفوظة.\n  -g, --group <برنامج>...       يشغّل البرامج ويضع النوافذ التي تفتحها في مجموعة واحدة.\n      --commands                يعرض الأوامر ومعرّفاتها.\n      --workspaces              يعرض أسماء مساحات العمل المحفوظة.\n  -h, --help                    يعرض هذه المساعدة.\n\nعند التشغيل بلا خيارات، يبدأ WindowTabs ويحلّ محل أي نسخة قيد التشغيل.\n\nأمثلة:\n  WindowTabs --commands\n  WindowTabs --workspaces\n  WindowTabs --command next-tab\n  WindowTabs --command tab-color أزرق\n  WindowTabs --command group-tab-position يسار\n  WindowTabs --command restore-workspace-named "Project A"\n  WindowTabs --workspace "Project A"\n  WindowTabs --group notepad.exe "C:\\Program Files\\App\\app.exe"\n\nتُطبّق أوامر النوافذ على النافذة النشطة. نفّذها باستخدام اختصار أو أداة لاختصارات لوحة المفاتيح.\nإذا نفّذت الأمر من نافذة الطرفية، فسيُطبّق على نافذة الطرفية نفسها.
+CommandLine.seeHelp	يعرض WindowTabs --help الخيارات.
+CommandLine.notListening	لم يستجب WindowTabs للأمر مع أنه قيد التشغيل. أعد تشغيل WindowTabs وحاول مرة أخرى.
+TabSearch.prompt	اكتب عنوانًا أو اسم تطبيق للتبديل بين النوافذ
+TabSearch.noMatches	لا توجد نوافذ مطابقة.
+TabSearch.otherDesktop	سطح مكتب آخر
+TabSearch.actions	الإجراءات
+TabSearch.groups	المجموعات
+TabSearch.actionPrompt	اكتب أمرًا أو إعدادًا
+TabSearch.groupPrompt	اكتب اسم مجموعة أو عنوان نافذة أو اسم تطبيق للتبديل بين المجموعات
+TabSearch.choicePrompt	اختر عنصرًا أو اكتب لتصفية القائمة
+TabSearch.noActions	لا توجد أوامر أو إعدادات مطابقة.
+TabSearch.noGroups	لا توجد مجموعات مطابقة.
+TabSearch.noOpenGroups	لا توجد مجموعات مفتوحة.
+TabSearch.noChoices	لا توجد خيارات مطابقة.
+TabSearch.colorRefused	اكتب اللون بالصيغة ‎#RRGGBB.
+TabSearch.setShortcut	تعيين اختصار
+TabSearch.on	مفعّل
+TabSearch.off	معطّل
+WindowsShortcuts.common	الاختصارات الشائعة
+WindowsShortcuts.screenOcr	استخراج النص من الشاشة (OCR)
+WindowsShortcuts.find	البحث بالاسم أو المفتاح
+WindowsShortcuts.maximizeWindow	تكبير النافذة
+WindowsShortcuts.restoreOrMinimize	استعادة حجم النافذة أو تصغيرها
+WindowsShortcuts.moveMonitorRight	نقل النافذة إلى الشاشة اليمنى
+WindowsShortcuts.moveMonitorLeft	نقل النافذة إلى الشاشة اليسرى
+WindowsShortcuts.groups.0	Windows
+WindowsShortcuts.groups.1	قائمة ابدأ
+WindowsShortcuts.groups.2	قائمة ابدأ
+WindowsShortcuts.groups.3	التنقل بين النوافذ بترتيب فتحها
+WindowsShortcuts.groups.4	إغلاق النافذة أو فتح مربع حوار إيقاف التشغيل على سطح المكتب
+WindowsShortcuts.groups.5	فتح قائمة النظام للنافذة النشطة
+WindowsShortcuts.groups.6	اختيار نافذة مفتوحة
+WindowsShortcuts.groups.7	رجوع
+WindowsShortcuts.groups.8	انتقال للأمام
+WindowsShortcuts.groups.9	الانتقال شاشة واحدة لأعلى
+WindowsShortcuts.groups.10	الانتقال شاشة واحدة لأسفل
+WindowsShortcuts.groups.11	نسخ لقطة للنافذة النشطة إلى الحافظة
+WindowsShortcuts.groups.12	فتح أداة القص أو نسخ الشاشة بأكملها حسب الإعدادات
+WindowsShortcuts.groups.13	نقل التركيز إلى أول إجراء مقترح إن وُجد
+WindowsShortcuts.groups.14	نقل التركيز من Windows Sandbox إلى الجهاز المضيف
+WindowsShortcuts.groups.15	إغلاق المستند النشط
+WindowsShortcuts.groups.16	تحديث النافذة
+WindowsShortcuts.groups.17	تحديث النافذة
+WindowsShortcuts.groups.18	تحديث النافذة
+WindowsShortcuts.groups.19	إلغاء أو إيقاف
+WindowsShortcuts.groups.20	التنقل بين عناصر النافذة
+WindowsShortcuts.groups.21	تنشيط شريط القوائم
+WindowsShortcuts.groups.22	تبديل تخطيط لوحة المفاتيح
+WindowsShortcuts.groups.23	تشغيل محرر أسلوب الإدخال الصيني أو إيقافه
+WindowsShortcuts.groups.24	الإعدادات السريعة (Windows 11) أو مركز الإجراءات (Windows 10)
+WindowsShortcuts.groups.25	نقل التركيز إلى تلميح Windows
+WindowsShortcuts.groups.26	تشغيل HDR أو إيقافه
+WindowsShortcuts.groups.27	Copilot أو البحث (Windows 11)
+WindowsShortcuts.groups.28	إظهار التاريخ والوقت أو إخفاؤهما
+WindowsShortcuts.groups.29	محاذاة النافذة إلى النصف السفلي من الشاشة
+WindowsShortcuts.groups.30	محاذاة النافذة إلى النصف العلوي من الشاشة
+WindowsShortcuts.groups.31	نقل التركيز إلى لوحة المفاتيح أثناء الإملاء
+WindowsShortcuts.groups.32	كتم صوت الميكروفون أو إلغاء كتمه في التطبيقات المدعومة
+WindowsShortcuts.groups.33	إلقاء نظرة على سطح المكتب
+WindowsShortcuts.groups.34	تشغيل عوامل تصفية الألوان أو إيقافها (يجب تمكين الاختصار أولًا)
+WindowsShortcuts.groups.35	تشغيل الراوي أو إيقافه
+WindowsShortcuts.groups.36	البحث عن أجهزة الكمبيوتر على الشبكة
+WindowsShortcuts.groups.37	المساعدة السريعة
+WindowsShortcuts.groups.38	إعادة ضبط برنامج تشغيل الرسومات عند ظهور شاشة سوداء
+WindowsShortcuts.groups.39	أسلوب الإدخال السابق
+WindowsShortcuts.groups.40	فتح إعدادات إخراج الصوت (Windows 11)
+WindowsShortcuts.groups.41	إغلاق المكبّر
+WindowsShortcuts.groups.42	مركز تقديم الملاحظات
+WindowsShortcuts.groups.43	إعادة تحويل النص باستخدام محرر أسلوب الإدخال (IME)
+WindowsShortcuts.groups.44	Game Bar
+WindowsShortcuts.groups.45	الكتابة بالصوت
+WindowsShortcuts.groups.46	تصغير النوافذ الأخرى أو استعادتها
+WindowsShortcuts.groups.47	Recall (على أجهزة الكمبيوتر المدعومة)
+WindowsShortcuts.groups.48	فتح لوحة البث لاختيار شاشة لاسلكية
+WindowsShortcuts.groups.49	تأمين الكمبيوتر
+WindowsShortcuts.groups.50	تصغير كل النوافذ
+WindowsShortcuts.groups.51	تصغير باستخدام المكبّر
+WindowsShortcuts.groups.52	الإشعارات والتقويم
+WindowsShortcuts.groups.53	قفل تدوير الشاشة أو إلغاء قفله
+WindowsShortcuts.groups.54	اختيار وضع العرض
+WindowsShortcuts.groups.55	النظام > حول
+WindowsShortcuts.groups.56	لوحة الرموز التعبيرية
+WindowsShortcuts.groups.57	لوحة الرموز التعبيرية
+WindowsShortcuts.groups.58	تكبير باستخدام المكبّر
+WindowsShortcuts.groups.59	حفظ لقطة للشاشة بأكملها في مجلد لقطات الشاشة ضمن الصور
+WindowsShortcuts.groups.60	بحث Windows
+WindowsShortcuts.groups.61	استعادة ارتفاع النافذة
+WindowsShortcuts.groups.62	وضع ملء الشاشة في تطبيقات UWP
+WindowsShortcuts.groups.63	استعادة النوافذ المصغّرة
+WindowsShortcuts.groups.64	تسجيل فيديو لجزء من الشاشة
+WindowsShortcuts.groups.65	استخراج النص باستخدام أداة القص
+WindowsShortcuts.groups.66	تخطيط لوحة المفاتيح السابق
+WindowsShortcuts.groups.67	تمديد النافذة عموديًا
+WindowsShortcuts.groups.68	التنقل بين الإشعارات
+WindowsShortcuts.groups.69	تخطيط لوحة المفاتيح التالي
+WindowsShortcuts.groups.70	إعدادات إمكانية الوصول
+WindowsShortcuts.groups.71	الأدوات
+WindowsShortcuts.groups.72	قائمة الارتباط السريع
+WindowsShortcuts.groups.73	تبديل الإدخال بين سطح المكتب وWindows Mixed Reality (الإصدارات القديمة)
+WindowsShortcuts.groups.74	تخطيطات محاذاة النوافذ (Windows 11)
+WindowsShortcuts.groups.75	تحرير النص
+WindowsShortcuts.groups.76	حذف الحرف السابق
+WindowsShortcuts.groups.77	حذف الحرف التالي
+WindowsShortcuts.groups.78	تحديد الكل
+WindowsShortcuts.groups.79	غامق
+WindowsShortcuts.groups.80	مائل
+WindowsShortcuts.groups.81	تسطير
+WindowsShortcuts.groups.82	حذف الكلمة السابقة
+WindowsShortcuts.groups.83	حذف الكلمة التالية
+WindowsShortcuts.groups.84	الكلمة السابقة
+WindowsShortcuts.groups.85	الكلمة التالية
+WindowsShortcuts.groups.86	الفقرة التالية
+WindowsShortcuts.groups.87	الفقرة السابقة
+WindowsShortcuts.groups.88	بداية المستند
+WindowsShortcuts.groups.89	نهاية المستند
+WindowsShortcuts.groups.90	البحث عن نص
+WindowsShortcuts.groups.91	استبدال النص
+WindowsShortcuts.groups.92	لصق كنص عادي
+WindowsShortcuts.groups.93	نسخ التحديد
+WindowsShortcuts.groups.94	لصق محتوى الحافظة
+WindowsShortcuts.groups.95	قص
+WindowsShortcuts.groups.96	إعادة
+WindowsShortcuts.groups.97	السطر التالي
+WindowsShortcuts.groups.98	السطر السابق
+WindowsShortcuts.groups.99	الحرف السابق
+WindowsShortcuts.groups.100	الحرف التالي
+WindowsShortcuts.groups.101	بداية السطر
+WindowsShortcuts.groups.102	نهاية السطر
+WindowsShortcuts.groups.103	صفحة لأسفل
+WindowsShortcuts.groups.104	صفحة لأعلى
+WindowsShortcuts.groups.105	زيادة المسافة البادئة حتى موضع الجدولة التالي
+WindowsShortcuts.groups.106	توسيع التحديد فقرة واحدة إلى الأسفل
+WindowsShortcuts.groups.107	توسيع التحديد فقرة واحدة إلى الأعلى
+WindowsShortcuts.groups.108	التحديد حتى نهاية المستند
+WindowsShortcuts.groups.109	التحديد حتى بداية المستند
+WindowsShortcuts.groups.110	تحديد الكلمة السابقة
+WindowsShortcuts.groups.111	تحديد الكلمة التالية
+WindowsShortcuts.groups.112	توسيع التحديد سطرًا واحدًا إلى الأسفل
+WindowsShortcuts.groups.113	توسيع التحديد سطرًا واحدًا إلى الأعلى
+WindowsShortcuts.groups.114	التحديد حتى نهاية السطر
+WindowsShortcuts.groups.115	التحديد حتى بداية السطر
+WindowsShortcuts.groups.116	تحديد الحرف السابق
+WindowsShortcuts.groups.117	تحديد الحرف التالي
+WindowsShortcuts.groups.118	توسيع التحديد صفحة واحدة إلى الأسفل
+WindowsShortcuts.groups.119	توسيع التحديد صفحة واحدة إلى الأعلى
+WindowsShortcuts.groups.120	مستكشف الملفات
+WindowsShortcuts.groups.121	نقل التركيز إلى شريط العناوين
+WindowsShortcuts.groups.122	نقل التركيز إلى شريط العناوين
+WindowsShortcuts.groups.123	خصائص العنصر
+WindowsShortcuts.groups.124	الرجوع إلى المجلد السابق في المحفوظات
+WindowsShortcuts.groups.125	الرجوع إلى المجلد السابق في المحفوظات
+WindowsShortcuts.groups.126	الانتقال إلى المجلد التالي في المحفوظات
+WindowsShortcuts.groups.127	الانتقال إلى المجلد الأعلى
+WindowsShortcuts.groups.128	إظهار جزء المعاينة أو إخفاؤه
+WindowsShortcuts.groups.129	إظهار جزء التفاصيل أو إخفاؤه
+WindowsShortcuts.groups.130	نقل العنصر إلى سلة المحذوفات
+WindowsShortcuts.groups.131	نقل العنصر إلى سلة المحذوفات
+WindowsShortcuts.groups.132	حذف العنصر المحدد دون نقله إلى سلة المحذوفات
+WindowsShortcuts.groups.133	نقل التركيز إلى مربع البحث عن الملفات
+WindowsShortcuts.groups.134	نقل التركيز إلى مربع البحث عن الملفات
+WindowsShortcuts.groups.135	البحث عن ملفات
+WindowsShortcuts.groups.136	نافذة جديدة لمستكشف الملفات
+WindowsShortcuts.groups.137	ضبط عرض الأعمدة ليلائم المحتوى (لوحة المفاتيح الرقمية)
+WindowsShortcuts.groups.138	توسيع المجلدات في جزء التنقل
+WindowsShortcuts.groups.139	مجلد جديد
+WindowsShortcuts.groups.140	علامة التبويب السابقة
+WindowsShortcuts.groups.141	علامة تبويب جديدة
+WindowsShortcuts.groups.142	إغلاق علامة التبويب الحالية وإغلاق النافذة إذا كانت الأخيرة
+WindowsShortcuts.groups.143	علامة التبويب التالية
+WindowsShortcuts.groups.144	الانتقال إلى نهاية قائمة الملفات
+WindowsShortcuts.groups.145	الانتقال إلى بداية قائمة الملفات
+WindowsShortcuts.groups.146	إعادة تسمية العنصر
+WindowsShortcuts.groups.147	تنشيط شريط العناوين لتعديل المسار
+WindowsShortcuts.groups.148	تحديث المجلد
+WindowsShortcuts.groups.149	التنقل بين أجزاء مستكشف الملفات
+WindowsShortcuts.groups.150	تبديل وضع ملء الشاشة
+WindowsShortcuts.groups.151	طي المجلد أو تحديد المجلد الأعلى
+WindowsShortcuts.groups.152	توسيع المجلد أو تحديد مجلد فرعي
+WindowsShortcuts.groups.153	توسيع نطاق تحديد الملفات
+WindowsShortcuts.groups.154	نقل التركيز دون تغيير التحديد
+WindowsShortcuts.groups.155	قائمة سياق العنصر
+WindowsShortcuts.groups.156	توسيع كل المجلدات الفرعية (لوحة المفاتيح الرقمية)
+WindowsShortcuts.groups.157	توسيع المجلد (لوحة المفاتيح الرقمية)
+WindowsShortcuts.groups.158	طي المجلد (لوحة المفاتيح الرقمية)
+WindowsShortcuts.groups.159	أسطح المكتب الظاهرية
+WindowsShortcuts.groups.160	سطح مكتب ظاهري جديد
+WindowsShortcuts.groups.161	سطح المكتب الظاهري التالي
+WindowsShortcuts.groups.162	سطح المكتب الظاهري السابق
+WindowsShortcuts.groups.163	إغلاق سطح المكتب الظاهري الحالي
+WindowsShortcuts.groups.164	شريط المهام
+WindowsShortcuts.groups.165	نقل التركيز إلى الأيقونة الأولى في منطقة الإعلام
+WindowsShortcuts.groups.166	نقل التركيز إلى التطبيق التالي على شريط المهام
+WindowsShortcuts.groups.167	نقل التركيز إلى التطبيق السابق أثناء التنقل في شريط المهام
+WindowsShortcuts.groups.168	فتح إعدادات شريط المهام عندما يكون التركيز على أحد عناصره
+WindowsShortcuts.groups.169	نقل الأيقونة التي عليها التركيز في شريط المهام
+WindowsShortcuts.groups.170	موجه الأوامر
+WindowsShortcuts.groups.171	نسخ النص المحدد أو إرسال إشارة مقاطعة إذا لم يُحدّد شيء
+WindowsShortcuts.groups.172	نسخ التحديد في وحدة التحكم
+WindowsShortcuts.groups.173	اللصق في وحدة التحكم
+WindowsShortcuts.groups.174	اللصق في وحدة التحكم
+WindowsShortcuts.groups.175	الدخول في وضع التمييز
+WindowsShortcuts.groups.176	تحديد كتلة نصية في وضع التمييز
+WindowsShortcuts.groups.177	تحريك مؤشر وحدة التحكم
+WindowsShortcuts.groups.178	الصفحة السابقة في وحدة التحكم
+WindowsShortcuts.groups.179	الصفحة التالية في وحدة التحكم
+WindowsShortcuts.groups.180	الانتقال إلى بداية المخزن المؤقت في وضع التمييز
+WindowsShortcuts.groups.181	الانتقال إلى نهاية المخزن المؤقت في وضع التمييز
+WindowsShortcuts.groups.182	الحذف حتى بداية السطر أو التمرير إلى أعلى المخزن المؤقت إذا كان السطر فارغًا
+WindowsShortcuts.groups.183	الحذف حتى نهاية السطر أو العودة إلى موجه الأوامر إذا كان السطر فارغًا
+WindowsShortcuts.groups.184	التمرير لأعلى في المحفوظات
+WindowsShortcuts.groups.185	التمرير لأسفل في المحفوظات
+WindowsShortcuts.groups.186	إدراج شرطة قصيرة – (عند إيقاف تشغيل المكبّر)
+WindowsShortcuts.groups.187	إدراج شرطة طويلة —
+WindowsShortcuts.groups.188	التنقل في القوائم
+WindowsShortcuts.groups.189	إغلاق القائمة الفرعية
+WindowsShortcuts.groups.190	فتح القائمة الفرعية
+WindowsShortcuts.groups.191	مربعات الحوار
+WindowsShortcuts.groups.192	توسيع القائمة النشطة
+WindowsShortcuts.groups.193	علامة التبويب التالية في مربع الحوار
+WindowsShortcuts.groups.194	علامة التبويب السابقة في مربع الحوار
+WindowsShortcuts.groups.195	عنصر التحكم التالي
+WindowsShortcuts.groups.196	عنصر التحكم السابق
+WindowsShortcuts.groups.197	تبديل حالة خانة الاختيار التي عليها التركيز
+WindowsShortcuts.groups.198	الانتقال إلى المجلد الأعلى في نافذة اختيار الملفات
+WindowsShortcuts.groups.199	تحديد زر خيار آخر في المجموعة
+WindowsShortcuts.groups.200	الإعدادات
+WindowsShortcuts.groups.201	التنقل بين الإعدادات
+WindowsShortcuts.groups.202	صفحة الإعدادات السابقة
+WindowsShortcuts.groups.203	تنشيط العنصر المحدد في الإعدادات
+WindowsShortcuts.groups.204	تنشيط العنصر المحدد في الإعدادات
+WindowsShortcuts.groups.205	عنصر التحكم السابق في الإعدادات
+WindowsShortcuts.groups.206	عنصر التحكم التالي في الإعدادات
+WindowsShortcuts.groups.207	ميزات Windows 10 القديمة
+WindowsShortcuts.groups.208	فتح Cortana (الإصدارات القديمة من Windows 10)
+WindowsShortcuts.groups.209	قائمة الرموز
+WindowsShortcuts.groups.210	إشعارات My People (Shoulder Taps)
+WindowsShortcuts.groups.211	إظهار الأوامر في تطبيق بملء الشاشة
+WindowsShortcuts.groups.212	نقل لوحة في قائمة البدء
+WindowsShortcuts.groups.213	تجميع لوحات قائمة البدء في مجلد
+WindowsCommands.quickAdd	إضافة أوامر Windows بسرعة
+WindowsCommands.find	البحث بالاسم أو الأمر
+WindowsCommands.groups.0	التطبيقات والملفات
+WindowsCommands.groups.1	الحاسبة
+WindowsCommands.groups.2	المفكرة
+WindowsCommands.groups.3	أداة القص
+WindowsCommands.groups.4	الرسام
+WindowsCommands.groups.5	مخطط توزيع الأحرف
+WindowsCommands.groups.6	مستكشف الملفات
+WindowsCommands.groups.7	التنزيلات
+WindowsCommands.groups.8	سلة المحذوفات
+WindowsCommands.groups.9	أدوات النظام
+WindowsCommands.groups.10	إدارة المهام
+WindowsCommands.groups.11	الاتصال بسطح المكتب البعيد
+WindowsCommands.groups.12	لوحة التحكم
+WindowsCommands.groups.13	عارض الأحداث
+WindowsCommands.groups.14	خالط مستوى الصوت
+WindowsCommands.groups.15	مراقب الموارد
+WindowsCommands.groups.16	معلومات النظام
+WindowsCommands.groups.17	المكبّر
+WindowsCommands.groups.18	لوحة المفاتيح على الشاشة
+WindowsCommands.groups.19	إعدادات Windows
+WindowsCommands.groups.20	إعدادات العرض
+WindowsCommands.groups.21	إعدادات الصوت
+WindowsCommands.groups.22	إعدادات Bluetooth
+WindowsCommands.groups.23	إعدادات الشبكة والإنترنت
+WindowsCommands.groups.24	تطبيقات بدء التشغيل
+WindowsCommands.groups.25	التطبيقات المثبتة
+WindowsCommands.groups.26	Windows Update
+WindowsCommands.groups.27	الطاقة وجلسة العمل
+WindowsCommands.groups.28	إعادة التشغيل الآن
+WindowsCommands.groups.29	إعادة التشغيل بعد 60 ثانية
+WindowsCommands.groups.30	إيقاف التشغيل الآن
+WindowsCommands.groups.31	إيقاف التشغيل بعد 60 ثانية
+WindowsCommands.groups.32	تسجيل الخروج
+WindowsCommands.groups.33	إسبات
+WindowsCommands.groups.34	إلغاء إيقاف التشغيل أو إعادة التشغيل المجدول
+MouseGestures.quickAddShortcut	إضافة اختصارات لوحة مفاتيح Windows بسرعة
+MouseGestures.clipboardHistory	محفوظات الحافظة
+MouseGestures.windowsSettings	إعدادات Windows
+MouseGestures.runDialog	مربع حوار تشغيل
+MouseGestures.snapLeft	محاذاة النافذة إلى اليسار
+MouseGestures.snapRight	محاذاة النافذة إلى اليمين
+MouseGestures.paste	لصق
+MouseGestures.undo	تراجع
+MouseGestures.showDesktop	إظهار سطح المكتب أو إخفاؤه
+MouseGestures.taskManager	إدارة المهام
+MouseGestures.taskView	عرض المهام
+MouseGestures.edgeOrCorner	حافة أو زاوية
+MouseGestures.middleClick	نقر بالزر الأوسط
+MouseGestures.cornerDwell	زاوية نشطة
+MouseGestures.pickScreenPosition	اختر موضعًا على إطار الرسم الذي يمثّل الشاشة.
+MouseGestures.keyPress	ضغط مفتاح
+MouseGestures.triggerKey	مفتاح التشغيل أو الاختصار
+MouseGestures.needTriggerKey	سجّل مفتاح التشغيل أولًا.
+MouseGestures.directions	إيماءات الاتجاه
+MouseGestures.freehand	إيماءة حرة
+MouseGestures.samplesLabel	نماذج الإيماءات
+MouseGestures.testGesture	اختبار الإيماءة
+MouseGestures.testHint	ارسم مرة أخرى للاختبار
+MouseGestures.drawSample	اضغط باستمرار على زر الفأرة وارسم الإيماءة بحركة واحدة
+MouseGestures.currentGesture	الإيماءة الحالية
+MouseGestures.trialMatch	تطابق مع الإيماءة الحالية
+MouseGestures.trialOther	تطابق مع إيماءة أخرى
+MouseGestures.candidateRanking	الإيماءات المحتملة مرتبة حسب التشابه
+MouseGestures.ambiguousMatch	إيماءتان متشابهتان جدًا
+MouseGestures.trialMiss	لا يوجد تطابق واضح
+MouseGestures.saveAsSample	حفظ كنموذج
+MouseGestures.addSample	إضافة نموذج
+MouseGestures.removeSample	إزالة هذا الرسم
+MouseGestures.similarShape	إيماءة مشابهة
+MouseGestures.recordedSamples	النموذج المحفوظ
+MouseGestures.validSample	ارسم خطًا أطول لتسجيل نموذج.
+MouseGestures.scopes	ينطبق على
+MouseGestures.everywhere	في كل مكان
+MouseGestures.allApps	كل التطبيقات
+MouseGestures.addApp	إضافة تطبيق
+MouseGestures.addAction	إضافة إجراء
+MouseGestures.drawInstead	رسم إيماءة بالفأرة
+MouseGestures.hideDrawing	إخفاء مربع الرسم
+MouseGestures.editAction	تعديل الإجراء
+MouseGestures.gesture	الإيماءة
+MouseGestures.action	الإجراء
+MouseGestures.does	ينفّذ
+MouseGestures.commandKind	أمر
+MouseGestures.shortcutSequence	الاختصارات (حتى 3 بالتتابع)
+MouseGestures.keysKind	اختصار
+MouseGestures.runKind	برنامج
+MouseGestures.resetEverywhere	استعادة الإيماءات الافتراضية لكل التطبيقات
+MouseGestures.resetApp	استعادة الإيماءات الافتراضية لهذا التطبيق
+MouseGestures.legend	اضغط مطولًا على زر الفأرة الأيمن عند الدائرة ثم أفلت الزر عند السهم
+MouseGestures.targetWindow	تستهدف الإيماءة النافذة التي تضغط فيها زر الفأرة الأيمن، حتى لو سحبت المؤشر إلى نافذة أخرى.
+MouseGestures.holdToDrag	للسحب بالزر الأيمن، اضغطه وانتظر قليلًا قبل السحب، أو اضغطه مع Shift أو Ctrl أو Alt.
+MouseGestures.passedToApp	أُرسل النقر بالزر الأيمن إلى التطبيق
+MouseGestures.browserPreset	الإعداد المسبق للمتصفح
+MouseGestures.explorerPreset	الإعداد المسبق لمستكشف الملفات
+MouseGestures.startEmpty	البدء من دون إعداد مسبق
+MouseGestures.noGesturesAdded	لم تُضف أي إيماءات بعد.
+MouseGestures.appGesturesOff	جميع الإيماءات معطّلة لهذا التطبيق، بما فيها الإيماءات العامة.
+MouseGestures.noOwnGestures	لم تُحدَّد إيماءات خاصة بهذا التطبيق. تظل الإيماءات العامة فعّالة هنا.
+MouseGestures.everywhereOff	الإيماءات العامة معطّلة. لا تزال الإيماءات الخاصة بكل تطبيق تعمل. فعّل «في كل مكان» لاستخدام الإيماءات العامة مجددًا.
+MouseGestures.useEverywhere	استخدام إيماءات كل التطبيقات
+MouseGestures.back	رجوع
+MouseGestures.forward	انتقال للأمام
+MouseGestures.closeWebTab	إغلاق علامة تبويب المتصفح
+MouseGestures.upOneFolder	الانتقال إلى المجلد الأصل
+MouseGestures.pickOne	اختر إيماءة
+MouseGestures.orDraw	اختر إيماءة من الأعلى أو ارسمها هنا بالفأرة
+MouseGestures.thisApp	هذا التطبيق
+MouseGestures.findCommand	ابحث في الأوامر
+MouseGestures.keepGoing	تابع الرسم…
+MouseGestures.tooShort	الإيماءة قصيرة جدًا. حاول مرة أخرى.
+MouseGestures.tooMany	أكثر من خطين
+MouseGestures.notRecognized	تعذّر التعرّف على الإيماءة. حرّك الفأرة مرتين على الأكثر إلى أعلى أو أسفل أو يمينًا أو يسارًا.
+MouseGestures.usedEverywhere	الإجراء العام
+MouseGestures.used	مستخدمة
+MouseGestures.replaceAction	استبدال الإجراء
+MouseGestures.runCommand	تشغيل أمر WindowTabs
+MouseGestures.sendKeys	إرسال اختصار لوحة المفاتيح
+MouseGestures.runProgram	تشغيل برنامج أو برنامج نصي
+MouseGestures.chooseCommand	اختر أمرًا…
+MouseGestures.programTarget	برنامج أو برنامج نصي أو رابط
+MouseGestures.programArgs	الوسيطات (اختياري)
+MouseGestures.runHidden	إخفاء النافذة عند التشغيل
+MouseGestures.runHiddenHelp	فعّل هذا الخيار لإخفاء نافذة وحدة التحكم للنصوص البرمجية التي تعمل في الخلفية. اتركه معطّلًا إذا أردت رؤية نافذة التطبيق أو التفاعل معها.
+MouseGestures.chooseApp	اختيار تطبيق
+MouseGestures.browseFile	استعراض الملفات…
+MouseGestures.noInstalledApps	لم يُعثر على تطبيقات. استخدم «استعراض الملفات…» لاختيار ملف.
+MouseGestures.chooseProgram	اختيار برنامج
+MouseGestures.executableFiles	البرامج (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|كل الملفات (*.*)|*.*
+MouseGestures.name	الاسم (اختياري)
+MouseGestures.add	إضافة
+MouseGestures.needGesture	اختر إيماءة أعلاه.
+MouseGestures.needCommand	اختر الأمر المطلوب تشغيله.
+MouseGestures.needKeys	انقر في حقل الاختصار واضغط على المفاتيح التي تريد إرسالها.
+MouseGestures.needTarget	أدخل مسار برنامج أو نصًا برمجيًا أو أمرًا لتشغيله.
+MouseGestures.edgeTop	الحافة العلوية
+MouseGestures.edgeBottom	الحافة السفلية
+MouseGestures.edgeLeft	الحافة اليسرى
+MouseGestures.edgeRight	الحافة اليمنى
+MouseGestures.scrollUp	تمرير لأعلى
+MouseGestures.scrollDown	تمرير لأسفل
+MouseGestures.cornerTopLeft	الزاوية العلوية اليسرى
+MouseGestures.cornerTopRight	الزاوية العلوية اليمنى
+MouseGestures.cornerBottomLeft	الزاوية السفلية اليسرى
+MouseGestures.cornerBottomRight	الزاوية السفلية اليمنى
+MouseGestures.chooseAction	اختيار إجراء
+MouseGestures.noAction	لا شيء
+MouseGestures.deleteBinding	حذف التعيين
+MouseGestures.removeAction	إزالة الإجراء
+MouseGestures.customCommandsHeading	البرامج والأوامر المخصصة
+MouseGestures.customCommandsNote	شغّل التطبيقات أو النصوص البرمجية أو أدوات النظام باستخدام اختصار لوحة المفاتيح أو لوحة الأوامر أو إيماءة بالفأرة.
+MouseGestures.addCustomCommand	إضافة برنامج أو أمر
+MouseGestures.editCustomCommand	تعديل برنامج أو أمر
+MouseGestures.customCommandsEmpty	لم تُضف أي برامج أو أوامر مخصصة بعد.
+AppRules.differentPermissions	أذونات مختلفة
+AppRules.permissionGuide	يمكنك تجميع التطبيقات المميزة بعبارة «أذونات مختلفة». لدمج أيقونات شريط المهام، شغّل WindowTabs وجميع تطبيقات المجموعة بالأذونات نفسها. استخدم الأذونات العادية إن أمكن.
+AppRules.permissionHint	الأذونات مختلفة. يمكنك تجميع علامات التبويب، لكن قد يكون التبديل بين النوافذ محدودًا. لدمج أيقونات شريط المهام، شغّل WindowTabs وجميع تطبيقات المجموعة بالأذونات نفسها.
+AppRules.addApplication	إضافة تطبيق
+AppRules.deleteRule	حذف
+AppRules.applicationRuleExists	لدى هذا التطبيق قاعدة تجميع بالفعل.
+AppRules.groupingRules	مجموعات تضم تطبيقات مختلفة
+AppRules.applications	التطبيقات
+AppRules.addGroup	إضافة مجموعة
+AppRules.noGroups	اختر «إضافة مجموعة» لجمع نوافذ تطبيقات مختلفة.
+AppRules.selectRule	حدد مجموعة أو قاعدة لتحريرها هنا. تُحفظ التغييرات تلقائيًا.
+AppRules.newRule	قاعدة جديدة
+AppRules.groupRulesHelp	اجمع نوافذ تطبيقات مختلفة. انقر على تطبيق في المجموعة لتصفية نوافذه حسب عنوان النافذة أو علامة التبويب أو فئة النافذة أو سطر الأوامر، أو لإخراج التطبيق من المجموعة. إذا شملت قاعدة مفعّلة كل نوافذ التطبيق، فلن تتمكن من تغيير إعداداته في القائمة أعلاه.
+AppRules.handMadeHelp	أنشئ مجموعة باستخدام «مجموعة جديدة» أو بسحب علامات التبويب بعضها إلى بعض. عند إعادة التشغيل، يستعيد WindowTabs مجموعات النوافذ التي لا تزال مفتوحة قبل تطبيق القواعد والتجميع التلقائي. يحذف «إلغاء التجميع» سجل المجموعة ويفصل نوافذها المفتوحة.
+AppRules.application	التطبيق
+AppRules.chooseApplication	إضافة تطبيق
+AppRules.ungroup	إلغاء التجميع
+AppRules.removeFromGroup	إزالة من المجموعة
+AppRules.multiPickHint	اضغط باستمرار على Ctrl وانقر لتحديد عدة تطبيقات
+AppRules.browseApplication	استعراض…
+AppRules.findApplication	ابحث عن تطبيق
+AppRules.applicationFiles	التطبيقات (*.exe)|*.exe
+AppRules.allWindows	كل النوافذ
+AppRules.targetGroup	المجموعة المستهدفة
+AppRules.chooseGroup	مجموعة موجودة
+AppRules.enabled	ممكّن
+AppRules.addRule	إضافة قاعدة
+AppRules.invalidRule	قاعدة التجميع غير صالحة
+AppRules.requiredFields	اختر تطبيقًا والمجموعة التي سينضم إليها.
+AppRules.requiredTitle	أدخل ما تريد مطابقته.
+AppRules.windowTitle	عنوان النافذة
+AppRules.windowClass	فئة النافذة
+AppRules.commandLine	سطر الأوامر
+AppRules.tabTitle	عنوان علامة التبويب
+AppRules.tabTitleHint	العنوان المعروض على علامة التبويب، بما في ذلك الاسم الذي تحدده بنفسك.
+AppRules.windowTitleHint	قد يتغيّر النص في شريط العنوان حسب محتوى النافذة.
+AppRules.windowClassHint	عادةً ما يظل اسم فئة النافذة كما هو بعد إعادة تشغيل التطبيق. استخدمه إذا كان العنوان يتغيّر كثيرًا.
+AppRules.commandLineHint	تقتصر المطابقة على وسيطات التشغيل من دون مسار البرنامج. وهذا يتيح التمييز بين تطبيقات يشغّلها البرنامج نفسه، مثل pythonw أو java.
+AppRules.menuHeading	النوافذ المراد ضمّها
+AppRules.noArguments	لم يُعثر على وسيطات تشغيل للنوافذ المفتوحة لهذا التطبيق.
+AppRules.openWindowsNow	انقر على قيمة لإضافتها. يكفي أن يتطابق سطر واحد.
+AppRules.noOpenWindows	لا توجد نافذة مفتوحة لهذا التطبيق الآن.
+AppRules.chipTip	ضمّ جميع النوافذ أو صفِّها حسب عنوان النافذة أو علامة التبويب أو فئة النافذة أو سطر الأوامر. يمكنك أيضًا إخراج التطبيق من المجموعة.
+AppRules.description	اختر التطبيقات التي تستخدم علامات التبويب. عند تفعيل التجميع التلقائي، توضع نوافذ التطبيق الواحد في مجموعة واحدة. وسّع صف التطبيق لرؤية نوافذه.
+AppRules.tabs	علامات التبويب
+AppRules.autoGroup	التجميع التلقائي
+AppRules.windowsApps	تطبيقات Windows
+AppRules.temporaryGroup	علامات التبويب معطّلة لهذا التطبيق. لن تعود هذه النافذة إلى المجموعة عند إعادة تشغيل WindowTabs.
+AppRules.unidentifiedWindow	يتعذّر على WindowTabs التعرّف على هذه النافذة، لذلك لن يعيدها إلى المجموعة عند إعادة تشغيله.
+AppRules.notKept	سبق أن استخدمت نافذة أخرى العنوان نفسه. لن تعود هذه النافذة إلى المجموعة عند إعادة تشغيل WindowTabs.
+AppRules.handMadeGroups	نوافذ مجمّعة يدويًا
+AppRules.scanning	جارٍ الفحص…
+Workspaces.workspace	مساحة العمل
+Workspaces.group	المجموعة
+Workspaces.expectedNumber	يجب أن تكون القيمة عددًا صحيحًا صالحًا.
+Workspaces.expectedText	يجب أن تكون القيمة نصًا.
+Workspaces.invalidDimensions	حجم النافذة المحفوظ غير صالح.
+Workspaces.attachmentFailed	تعذّر التحقق من مجموعة النافذة بعد الاستعادة.
+Workspaces.independentWindows	النوافذ غير المجمّعة
+Workspaces.launchMissing	تشغيل التطبيق تلقائيًا عند تعذّر العثور على نافذته
+Workspaces.launchMissingDescription	إذا تعذّر العثور على نافذة عند استعادة مساحة عمل أو مجموعة، يشغّل WindowTabs التطبيق المعني ويحاول مرة أخرى.
+Workspaces.includeIndependent	تضمين النوافذ غير المجمّعة
+Workspaces.independentDescription	حفظ مواضع النوافذ التي لا تنتمي إلى مجموعة علامات تبويب.
+Workspaces.groupsNow	المجموعات الحالية
+Workspaces.groupsNowDescription	رتّب علامات التبويب والأجزاء على سطح المكتب هذا.
+Workspaces.savedWorkspaces	مساحات العمل المحفوظة
+Workspaces.savedDescription	احفظ المجموعات ومواضع النوافذ.
+Workspaces.help	طريقة الاستخدام\n١  جمّع النوافذ ورتّبها، ثم انقر على «حفظ مساحة العمل».\n٢  اختر مساحة عمل أو مجموعة منها وانقر على «استعادة المحدد».\n٣  لتغيير الاسم أو طريقة مطابقة عناوين النوافذ، انقر نقرًا مزدوجًا على العنصر، أو أشر إليه ثم انقر على زر التحرير.\nيبحث WindowTabs أولًا بين النوافذ المفتوحة. وإذا تغيّر عنوان نافذة، يمكنه التعرّف عليها من خلال تطبيقها.\nيحاول WindowTabs تلقائيًا تشغيل التطبيقات المرتبطة بالنوافذ التي لم يعثر عليها. إذا عطّلت هذا الخيار، يمكنك تشغيل التطبيقات المتاحة من نتائج الاستعادة.
+Workspaces.saveCurrent	حفظ مساحة العمل
+Workspaces.restoreSelected	استعادة المحدد
+Workspaces.matchMethod	طريقة المطابقة
+Workspaces.exactMatch	تطابق تام
+Workspaces.startsWith	يبدأ بـ
+Workspaces.endsWith	ينتهي بـ
+Workspaces.contains	يحتوي على
+Workspaces.regularExpression	تعبير نمطي
+Workspaces.restoreTitle	استعادة مساحة العمل
+Workspaces.restoredState	تمت الاستعادة
+Workspaces.notFoundState	غير موجود
+Workspaces.failedState	تعذرت الاستعادة
+Workspaces.notFoundHint	قد تكون هذه النوافذ مغلقة أو قد لا تكون تطبيقاتها قيد التشغيل.
+Workspaces.noneSaved	لم تُحفظ أي مساحة عمل بعد
+Workspaces.invalidSetting	إعداد مساحة العمل غير صالح
+Workspaces.dataWarnings	بيانات مساحة العمل
+Workspaces.titleInvalid	النص المراد مطابقته غير متوفر أو يتجاوز 4096 حرفًا.
+Workspaces.unknownMatchMethod	طريقة مطابقة عنوان النافذة غير معروفة.
+Workspaces.expectedObject	يجب أن تكون القيمة كائنًا.
+Workspaces.expectedList	: يجب أن تكون القيمة قائمة.
+Workspaces.missingPlacement	موضع النافذة غير محدد.
+Workspaces.invalidTabLayout	تخطيط علامات التبويب المحفوظ غير صالح. ستستخدم المجموعة الإعدادات الافتراضية الحالية.
+Workspaces.invalidSplit	العرض المقسّم المحفوظ غير صالح. ستُستعاد المجموعة من دون تقسيم.
+Workspaces.noValidWindows	لا توجد نوافذ صالحة في هذه المجموعة.
+Workspaces.unsupportedVersion	تنسيق مساحة العمل هذا غير مدعوم. ستبقى مساحات العمل المحفوظة من دون تغيير.
+Diagnostics.rawReport	عرض JSON الخام
+Diagnostics.taskbarSummary	تجميع أيقونات شريط المهام
+Diagnostics.noGroups	لا توجد مجموعات متعددة النوافذ
+Diagnostics.combined	مدمجة
+Diagnostics.singleWindow	نافذة واحدة
+Diagnostics.displays	الشاشات ونسبة التكبير
+Diagnostics.primary	الرئيسية
+Diagnostics.unknown	غير معروف
+Diagnostics.environmentTitle	بيئة التشغيل
+Diagnostics.recentCrashes	الأعطال الأخيرة
+Diagnostics.description	لا يتضمّن التقرير عناوين النوافذ أو مسارات الملفات. راجعه قبل مشاركته، خصوصًا إذا أضفت تفاصيل النوافذ.
+Diagnostics.copyReport	نسخ التقرير بصيغة JSON
+Diagnostics.includeWindowsHelp	أضف تفاصيل النوافذ، مثل اسم البرنامج وفئة النافذة وإعدادات علامات التبويب. لا تُدرج عناوين النوافذ.
+Diagnostics.refreshReport	تحديث التقرير
+Diagnostics.reportCopied	تم نسخ التقرير
+Diagnostics.reportRefreshed	تم تحديث التقرير
+Diagnostics.reportTitle	تقرير تشخيصي
+Diagnostics.projectPage	صفحة المشروع
+Diagnostics.reportIssue	الإبلاغ عن مشكلة
+Diagnostics.releases	عرض الإصدارات
+Diagnostics.releasesHint	عرض الإصدارات ↗
+Diagnostics.openCrashLog	سجل الأعطال
+Diagnostics.resourcesTitle	الموارد
+Diagnostics.resourcesHelp	اطّلع على استخدام WindowTabs الحالي للمعالج والذاكرة.
+Diagnostics.chartsHelp	فعّل التسجيل لمتابعة تغيّر الاستخدام بمرور الوقت.
+Diagnostics.charts	المخططات
+Diagnostics.chartsCpuMemory	المعالج والذاكرة
+Diagnostics.chartsSystemObjects	كائنات النظام
+Diagnostics.chartsWindowEvents	أحداث النوافذ
+Diagnostics.chartsGroupsTabs	المجموعات وعلامات التبويب
+Diagnostics.pointForMeaning	حرّك المؤشر فوق أي عنصر لعرض وصفه.
+Diagnostics.privateMemoryMeaning	الذاكرة المخصّصة حصريًا لبرنامج WindowTabs، بما فيها الصفحات المنقولة إلى القرص.
+Diagnostics.dotNetObjectsMeaning	الذاكرة التي تشغلها كائنات ‎.NET، باستثناء صور معاينة علامات التبويب.
+Diagnostics.heapFreeMeaning	المساحة المتاحة للكائنات الجديدة في كومة ‎.NET.
+Diagnostics.tabPicturesMeaning	أحدث لقطة لكل نافذة تحجبها نافذة أخرى، وتُستخدم لمعاينة علامة التبويب.
+Diagnostics.compiledCodeMeaning	الشيفرة التي يترجمها ‎.NET لهذا المعالج أثناء تشغيل WindowTabs.
+Diagnostics.libraryDataMeaning	البيانات القابلة للكتابة في مكتبات Windows و‎.NET التي حمّلها WindowTabs.
+Diagnostics.threadStacksMeaning	الذاكرة التي تستخدمها كل سلسلة تنفيذ لاستدعاء الدوال وتخزين المتغيّرات المحلية.
+Diagnostics.otherMemoryMeaning	الذاكرة الخاصة غير المحسوبة أعلاه، بما فيها الذاكرة التي تستخدمها المكتبات الأصلية.
+Diagnostics.cpuMeaning	متوسط النسبة التي استخدمها WindowTabs من إجمالي قدرة المعالجات خلال فترة القياس.
+Diagnostics.physicalMemoryMeaning	ذاكرة الوصول العشوائي التي يستخدمها WindowTabs حاليًا، باستثناء الذاكرة المشتركة متى أمكن.
+Diagnostics.threadsMeaning	لكل مجموعة سلسلة تنفيذ خاصة بها، ويستخدم WindowTabs سلاسل إضافية للمهام الأخرى.
+Diagnostics.handlesMeaning	المقابض المفتوحة لكائنات النظام، مثل الملفات والعمليات والأحداث.
+Diagnostics.gdiObjectsMeaning	موارد الرسم مثل الصور النقطية والخطوط والفُرش.
+Diagnostics.userObjectsMeaning	عناصر واجهة المستخدم مثل النوافذ والقوائم والأيقونات.
+Diagnostics.eventHooksMeaning	إجمالي عدد الخطافات التي تتلقى أحداث النوافذ، بما فيها الخطافات العامة.
+Diagnostics.desktopHooksMeaning	الخطافات التي تتلقى أحداثًا مثل تبديل النوافذ من جميع التطبيقات على سطح المكتب.
+Diagnostics.groupsMeaning	جميع مجموعات النوافذ، بما فيها المجموعات التي تضم نافذة واحدة فقط.
+Diagnostics.tabsMeaning	إجمالي عدد النوافذ في جميع المجموعات.
+Diagnostics.dotNetObjects	كائنات .NET
+Diagnostics.heapFree	المساحة المتاحة في الكومة
+Diagnostics.compiledCode	الشيفرة المترجمة
+Diagnostics.libraryData	بيانات المكتبات
+Diagnostics.threadStacks	مكدسات سلاسل التنفيذ
+Diagnostics.otherMemory	أخرى
+Diagnostics.collecting	جارٍ القياس…
+Diagnostics.cpu	المعالج
+Diagnostics.privateMemory	الذاكرة الخاصة
+Diagnostics.physicalMemory	الذاكرة الفعلية
+Diagnostics.managedHeap	كومة .NET
+Diagnostics.tabPictures	معاينات علامات التبويب
+Diagnostics.threads	سلاسل التنفيذ
+Diagnostics.handles	المقابض
+Diagnostics.gdiObjects	كائنات GDI
+Diagnostics.userObjects	كائنات USER
+Diagnostics.eventHooks	خطافات الأحداث
+Diagnostics.desktopHooks	الخطافات العامة
+Diagnostics.groups	المجموعات
+Diagnostics.tabs	علامات التبويب

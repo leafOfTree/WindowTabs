@@ -141,11 +141,16 @@ module ResourceMonitor =
             if elapsed<=0.0 then 0.0f
             else float32(max 0.0 (min 100.0 (float(ticks-before)/elapsed/float Environment.ProcessorCount*100.0)))
     let private historyClock = CpuClock()
-    /// An object pinned for a moment says where the .NET heap is.
+    /// Objects pinned for a moment say where the .NET heap segments are (Gen2 and ephemeral).
     let private heapProbe = Array.zeroCreate<byte> 16
     let private memoryMap() =
-        let pinned = GCHandle.Alloc(heapProbe,GCHandleType.Pinned)
-        try ProcessMemoryMap.Read(pinned.AddrOfPinnedObject()) finally pinned.Free()
+        let ephemeralProbe = Array.zeroCreate<byte> 16
+        let pinnedStatic = GCHandle.Alloc(heapProbe,GCHandleType.Pinned)
+        let pinnedEphemeral = GCHandle.Alloc(ephemeralProbe,GCHandleType.Pinned)
+        try ProcessMemoryMap.Read(pinnedStatic.AddrOfPinnedObject(), pinnedEphemeral.AddrOfPinnedObject())
+        finally
+            pinnedEphemeral.Free()
+            pinnedStatic.Free()
     /// A reading, about a millisecond: each figure asked about this process alone, and threads
     /// counted by their stacks in the same scan that splits the memory.
     let readWith (clock:CpuClock) (groups:int, tabs:int) =

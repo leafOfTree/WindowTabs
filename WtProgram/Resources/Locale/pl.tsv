@@ -1,0 +1,1368 @@
+GroupTemplates.unreadable	WindowTabs nie może odczytać tego formatu szablonów grup. Zapisane szablony pozostaną bez zmian.
+GroupTemplates.locationUnavailable	Nie można odczytać tej lokalizacji w Eksploratorze plików. Otwórz folder i ponownie zapisz grupę.
+GroupTemplates.saveAsTemplate	Zapisz jako szablon
+GroupTemplates.launchNewGroup	Otwórz nową grupę
+GroupTemplates.captureFailed	Nie można zapisać grupy. Sprawdź dostępność aplikacji lub folderu każdej karty.
+GroupTemplates.saving	Trwa zapisywanie grupy. Spróbuj ponownie po zakończeniu.
+GroupTemplates.saveFromGroup	Zapisz grupę jako szablon…
+GroupTemplates.description	Zapisz grupę jako szablon, aby później otworzyć ją ponownie.
+GroupTemplates.choose	Wybierz grupę do zapisania
+GroupTemplates.items	Elementy do uruchomienia
+GroupTemplates.addItem	Dodaj element
+GroupTemplates.removeItem	Usuń
+GroupTemplates.title	Szablony grup
+GroupTemplates.save	Zapisz bieżącą grupę jako szablon
+GroupTemplates.openGroup	Otwórz nową grupę z szablonu
+GroupTemplates.manage	Zarządzaj szablonami grup
+GroupTemplates.edit	Edytuj
+GroupTemplates.delete	Usuń szablon
+GroupTemplates.target	Aplikacja, folder lub plik
+GroupTemplates.arguments	Argumenty
+GroupTemplates.addFolder	Dodaj folder…
+GroupTemplates.chooseDirectory	Wybierz folder…
+GroupTemplates.directory	Katalog roboczy
+GroupTemplates.help	Zapisuje aplikacje i foldery grupy w kolejności kart. Szablon nie obejmuje niezapisanych danych ani sesji aplikacji.
+GroupTemplates.invalid	Podaj unikatową nazwę i pozostaw co najmniej jeden element. Sprawdź, czy wszystkie ścieżki istnieją. Pole katalogu roboczego może pozostać puste.
+GroupTemplates.groupClosed	Grupa docelowa została zamknięta.
+GroupTemplates.alreadyOpen	Okno było już otwarte. Nie znaleziono nowego okna.
+GroupTemplates.leftGroup	Okno zostało zamknięte lub usunięte z nowej grupy.
+GroupTemplates.groupUnconfirmed	Nie udało się sprawdzić, czy okno nadal należy do nowej grupy.
+GroupTemplates.attachFailed	Okno zostało otwarte, ale nie dołączyło do grupy na czas.
+GroupTemplates.unknownApp	Nieznana aplikacja
+GroupTemplates.hostOnly	Nie udało się ustalić, jak uruchomić tę aplikację.
+GroupTemplates.missingTarget	Nie znaleziono pliku lub folderu.
+GroupTemplates.editNotSaved	Nie zapisano zmian. Sprawdź niedostępne elementy lub usuń je z listy.
+GroupTemplates.noneSaved	Brak elementów do uruchomienia. Nie zapisano szablonu.
+GroupTemplates.packageDirectory	Aplikacja nie ma aliasu wykonywania. Aby ją uruchomić, pozostaw pole katalogu roboczego puste.
+Common.ok	OK
+Common.cancel	Anuluj
+Common.save	Zapisz
+Common.edit	Edytuj
+Common.refresh	Odśwież
+Common.name	Nazwa
+Common.title	Tytuł
+Common.left	Lewo
+Common.top	Góra
+Common.bottom	Dół
+Common.center	Środek
+Common.right	Prawo
+Common.never	Nigdy
+Common.whenMaximized	Gdy okno jest zmaksymalizowane
+Common.always	Zawsze
+Common.operationFailed	Operacja nie powiodła się
+Messages.alreadyRunning	WindowTabs jest już uruchomiony.
+Messages.couldNotContinue	WindowTabs nie może kontynuować pracy
+Messages.settingsSaveFailed	Nie udało się zapisać ustawień
+Messages.settingsError	Błąd ustawień
+Updates.prereleases	Uwzględniaj wersje testowe
+Updates.prereleaseHint	Wypróbuj nowe funkcje wcześniej w wersjach testowych. Mogą być mniej stabilne.
+Updates.skip	Pomiń tę wersję
+Updates.reminders	Przypominaj o tej wersji
+Updates.skipped	Przypomnienia o tej wersji wyłączone
+Updates.saveOnly	Tylko pobierz
+Updates.save	Pobierz plik
+Updates.downloaded	Pobieranie zakończone
+Updates.saved	Pobierz ponownie
+Updates.title	Aktualizacje WindowTabs
+Updates.available	Dostępna aktualizacja
+Updates.check	Sprawdź teraz
+Updates.checking	Sprawdzanie…
+Updates.latest	Masz aktualną wersję
+Updates.failed	Nie udało się sprawdzić aktualizacji
+Updates.download	Przejdź do strony pobierania
+Updates.install	Pobierz i zaktualizuj
+Updates.installed	Zaktualizowano WindowTabs do {0}
+Updates.restartHint	WindowTabs uruchomi się ponownie, aby zakończyć aktualizację
+Updates.connecting	Łączenie…
+Updates.downloading	Pobieranie
+Updates.verifying	Weryfikowanie…
+Updates.installFailed	Aktualizacja nie powiodła się. Możesz pobrać tę wersję z serwisu GitHub.
+Updates.openRelease	Otwórz stronę wydania
+Updates.automatic	Automatycznie sprawdzaj aktualizacje
+Updates.description	Codziennie sprawdzaj aktualizacje WindowTabs na GitHub
+Tray.exit	Zakończ WindowTabs
+Tray.errorTitle	WindowTabs napotkał problem
+Tray.errorText	WindowTabs nadal działa. Kliknij, aby zobaczyć szczegóły w dzienniku awarii.
+MagicCards.fileExplorer	Eksplorator plików
+MagicCards.window	Okno
+SwitchScope.group	W grupie
+TabMenu.globalBorder	Domyślne obramowanie grupy
+TabMenu.useGlobalBorder	Użyj ustawień globalnych
+TabMenu.borderPreview	Aktywne okno
+TabMenu.borderThickness	Grubość
+TabMenu.borderCornerRadius	Promień narożników
+TabMenu.borderBehavior	Zachowanie
+TabMenu.borderTabs	Uwzględnij pasek kart
+TabMenu.borderActiveOnly	Ukrywaj nieaktywne obramowania zamiast je przyciemniać
+TabMenu.borderOpacityUnit	Krycie (%)
+TabMenu.borderInvalid	Wpisz #RRGGBB
+TabMenu.borderHex	Własny kolor HEX
+TabMenu.borderMatch	Dopasuj do narożników okna
+TabMenu.borderCornerHint	Automatycznie dopasowuje zaokrąglenie ramki do narożników okna. Zmaksymalizowane okna zawsze mają proste, niezaokrąglone narożniki.
+TabMenu.borderAutoRadius	Automatyczne narożniki
+TabMenu.borderOpacity	Krycie obramowania grupy
+TabMenu.showGroupBorder	Pokazuj obramowanie tej grupy
+TabMenu.groupBorder	Obramowanie grupy
+TabMenu.borderWidth	Grubość obramowania grupy
+TabMenu.borderColor	Kolor obramowania grupy
+TabMenu.borderAuto	Użyj koloru grupy
+TabMenu.borderOff	Wył.
+TabMenu.borderEdit	Obramowanie grupy…
+TabMenu.borderPalette	Kolor
+TabMenu.borderRadius	Promień narożników obramowania grupy
+TabMenu.borderReset	Resetuj
+TabMenu.borderSquare	Kąty proste
+TabMenu.borderSample	Podgląd
+TabMenu.borderPinned	Odepnij grupę, aby zobaczyć obramowanie
+TabMenu.borderSingle	Dodaj drugie okno, aby zobaczyć obramowanie
+TabMenu.taskbarIcon	Ikona na pasku zadań
+TabMenu.iconDocument	Dokument
+TabMenu.iconDrive	Dysk
+TabMenu.iconPrinter	Drukarka
+TabMenu.iconRecycle	Kosz
+TabMenu.setTabIcon	Ustaw ikonę karty
+TabMenu.setTaskbarIcon	Ustaw ikonę paska zadań
+TabMenu.chooseEmoji	Wybierz emoji lub tekst…
+TabMenu.searchEmoji	Szukaj emoji
+TabMenu.emojiLoading	Wczytywanie emoji…
+TabMenu.emojiUnavailable	Nie udało się wczytać emoji. Spróbuj otworzyć kartę „Częste”.
+TabMenu.emojiEmpty	Brak pasujących emoji
+TabMenu.emojiCategories.0	Częste
+TabMenu.emojiCategories.1	Buźki i emocje
+TabMenu.emojiCategories.2	Ludzie i gesty
+TabMenu.emojiCategories.3	Zwierzęta i przyroda
+TabMenu.emojiCategories.4	Jedzenie i napoje
+TabMenu.emojiCategories.5	Podróże i miejsca
+TabMenu.emojiCategories.6	Zajęcia i przedmioty
+TabMenu.emojiCategories.7	Symbole i flagi
+TabMenu.emojiResults	Wyniki wyszukiwania
+TabMenu.emojiTones.0	Domyślny odcień skóry
+TabMenu.emojiTones.1	Jasny odcień skóry
+TabMenu.emojiTones.2	Średnio jasny odcień skóry
+TabMenu.emojiTones.3	Średni odcień skóry
+TabMenu.emojiTones.4	Średnio ciemny odcień skóry
+TabMenu.emojiTones.5	Ciemny odcień skóry
+TabMenu.systemEmojiHint	Naciśnij Win + . i wybierz emoji z panelu Windows.
+TabMenu.customIconInput	Wklej emoji lub wpisz tekst
+TabMenu.noIconChoices	Brak dostępnych ikon
+TabMenu.iconStar	Gwiazda
+TabMenu.iconHeart	Serce
+TabMenu.iconHome	Dom
+TabMenu.iconFolder	Folder
+TabMenu.iconNote	Notatki
+TabMenu.iconBook	Czytanie
+TabMenu.iconWork	Praca
+TabMenu.iconTools	Narzędzia
+TabMenu.iconMusic	Muzyka
+TabMenu.iconGame	Gry
+TabMenu.iconGlobe	Sieć
+TabMenu.iconCoffee	Przerwa
+TabMenu.currentIcon	Bieżąca ikona
+TabMenu.tabIcon	Ikona karty
+TabMenu.systemTabIcons	Ikony systemu Windows
+TabMenu.appTabIcons	Otwarte aplikacje
+TabMenu.recentTabIcons	Ostatnio używane ikony niestandardowe
+TabMenu.iconApplication	Aplikacja
+TabMenu.iconInformation	Informacja
+TabMenu.iconWarning	Ostrzeżenie
+TabMenu.iconError	Błąd
+TabMenu.iconQuestion	Pytanie
+TabMenu.iconShield	Tarcza
+TabMenu.closeSelected	Zamknij zaznaczone karty
+TabMenu.windowBehavior	Zachowanie okien
+TabMenu.groupTopmost	Zawsze wyświetlaj grupę na wierzchu
+TabMenu.keepWindowSizes	Zachowaj rozmiar i położenie każdego okna
+TabMenu.transparentMode	Utrzymuj nieaktywne okna poza ekranem
+TabMenu.transparentModeNote	Przydatne w przypadku przezroczystych okien.
+TabMenu.dragToPlace	Przytrzymaj prawy przycisk myszy i przeciągnij kartę wzdłuż krawędzi okna
+TabMenu.dragToChangePosition	Przytrzymaj prawy przycisk myszy i przeciągnij kartę do innej krawędzi okna
+TabMenu.draggedPlace	Położenie niestandardowe
+TabMenu.split	Widok dzielony
+TabMenu.splitPickRight	Dodaj okno po prawej…
+TabMenu.splitPickBelow	Dodaj okno poniżej…
+TabMenu.splitPickLeft	Dodaj okno po lewej…
+TabMenu.splitPickAbove	Dodaj okno powyżej…
+TabMenu.splitEmpty	Upuść tutaj kartę lub okno
+TabMenu.splitChoose	Wybierz okno…
+TabMenu.splitOr	lub
+TabMenu.click	Klik
+TabMenu.pickAdd	Dodaj
+TabMenu.pickToggle	Przełącz zaznaczenie
+TabMenu.pickMultiple	Wybór wielu elementów
+TabMenu.pickRange	Zaznacz zakres
+TabMenu.closeWindows	Zamknij okna…
+TabMenu.addSelectedCount	Dodaj zaznaczone okna ({0})
+TabMenu.createGroupCount	Nowa grupa ({0})
+TabMenu.addToWindowGroup	Dodaj do grupy z oknem {0}
+TabMenu.closeSelectedCount	Zamknij zaznaczone okna ({0})
+TabMenu.selectionHidden	Zaznaczone okna poza bieżącymi wynikami: {0}
+TabMenu.pinnedProtected	Przypięta i chroniona
+TabMenu.confirmSelection	Potwierdź
+TabMenu.addExisting	Dodaj otwarte okno
+TabMenu.splitSearch	Znajdź okno do tego panelu według tytułu lub nazwy aplikacji
+TabMenu.splitShow	Pokaż widok dzielony
+TabMenu.splitNoWindows	Brak innych okien
+TabMenu.splitMerge	Zakończ widok dzielony
+TabMenu.splitMakeStacked	Ułóż panele jeden nad drugim
+TabMenu.splitMakeSideBySide	Ułóż panele obok siebie
+TabMenu.splitSwap	Zamień panele miejscami
+TabMenu.splitEqual	Wyrównaj rozmiary paneli
+TabMenu.splitRatio	Separator paneli
+TabMenu.splitFailed	Okna nie mieszczą się w tym układzie. Widok dzielony został zamknięty.
+TabMenu.top	Góra
+TabMenu.bottom	Dół
+TabMenu.showIconsOnly	Pokazuj tylko ikony
+TabMenu.newTab	Nowa karta
+TabMenu.renameTab	Zmień nazwę
+TabMenu.restoreTabName	Przywróć nazwę
+TabMenu.pinTab	Przypnij
+TabMenu.unpinTab	Odepnij
+TabMenu.sortTabs	Sortuj według aplikacji i tytułu
+TabMenu.combineTaskbarIcons	Grupuj ikony na pasku zadań
+TabMenu.combineBlockedPermissions	Ikony nie zostały zgrupowane. Sprawdź, czy WindowTabs i wszystkie aplikacje w grupie działają z takimi samymi uprawnieniami.
+TabMenu.combineBlockedDesktop	Nie zgrupowano: system Windows nie przekazał, na którym wirtualnym pulpicie znajdują się te okna
+TabMenu.combineBlockedPlacement	Nie zgrupowano: system Windows nie pozwolił przenieść przycisku paska zadań na ten wirtualny pulpit
+TabMenu.chooseTabIconFile	Wybierz z pliku…
+TabMenu.changeTabIcon	Zmień ikonę karty…
+TabMenu.restoreTabIcon	Przywróć ikonę karty
+TabMenu.invalidTabIcon	Nie można odczytać tego pliku jako ikony ani obrazu.
+TabMenu.changeTaskbarIcon	Zmień ikonę na pasku zadań…
+TabMenu.restoreTaskbarIcon	Przywróć ikonę na pasku zadań
+TabMenu.taskbarIconFiles	Pliki ikon (*.ico, *.png, *.jpg, *.jpeg, *.bmp, *.gif, *.exe, *.dll)|*.ico;*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.exe;*.dll|Wszystkie pliki (*.*)|*.*
+TabMenu.numberShortcut	Przełączaj karty według numeru
+TabMenu.tabShortcuts	Używaj skrótów klawiaturowych kart
+TabMenu.enableTabs	Używaj kart
+TabMenu.autoGroupWindows	Automatycznie grupuj okna
+TabMenu.close	Zamknij
+TabMenu.closeOthers	Zamknij pozostałe karty
+TabMenu.closeToRight	Zamknij karty po prawej
+TabMenu.closeBelow	Zamknij karty poniżej
+TabMenu.closeAll	Zamknij wszystkie karty
+TabMenu.settings	Ustawienia…
+DropMenu.copy	Kopiuj
+DropMenu.move	Przenieś
+DropMenu.moveTo	Przenieś do %1
+DropMenu.copyTo	Kopiuj do %1
+TitleBarDrop.holdShift	Przytrzymaj Shift
+TitleBarDrop.holdCtrl	Przytrzymaj Ctrl
+TitleBarDrop.off	Wyłączone
+SettingsWindow.title	Ustawienia WindowTabs
+SettingsWindow.search	Szukaj
+SettingsWindow.searchSettings	Szukaj w ustawieniach
+SettingsWindow.searchSuggestions	Podpowiedzi wyszukiwania
+SettingsWindow.sidebar	Pasek boczny
+SettingsWindow.searchResults	Wyniki wyszukiwania
+SettingsWindow.noMatches	Nie znaleziono pasujących ustawień.
+SettingsWindow.followWindows	Użyj języka systemu Windows
+SettingsWindow.howToUse	Jak korzystać
+SettingsWindow.pageScroll	Pasek przewijania strony
+Pages.general	Ogólne
+Pages.appearance	Wygląd
+Pages.shortcuts	Skróty klawiaturowe
+Pages.appRules	Reguły aplikacji
+Pages.workspaces	Obszary robocze
+Pages.diagnostics	Pomoc techniczna
+Pages.mouseGestures	Gesty
+Settings.colorWords	karta kolor
+Settings.tabTextWords	karta tekst tytuł czcionka kolor przycisk zamknij
+Settings.sizeWords	rozmiar wielkość
+Settings.hotkeyWords	skrót klawiaturowy klawisz skrótu
+Settings.theme.caption	Motyw
+Settings.theme.description	Motyw „Systemowy” korzysta z jasnego lub ciemnego trybu wybranego dla aplikacji w systemie Windows.
+Settings.theme.keywords	tryb ciemny motyw nocny
+Settings.language.caption	Język
+Settings.language.description	Opcja „Użyj języka systemu Windows” ustawia język wyświetlania systemu Windows. Jeśli nie jest on obsługiwany, interfejs będzie w języku angielskim.
+Settings.language.keywords	język ustawienia regionalne locale
+Settings.launchAtSignIn.caption	Uruchamiaj z systemem Windows
+Settings.launchAtSignIn.description	Działa w zasobniku systemowym po zalogowaniu się.
+Settings.launchAtSignIn.keywords	autostart uruchamianie automatyczne
+Settings.restoreSession.caption	Przywracaj ostatnią sesję po zalogowaniu
+Settings.restoreSession.description	Przywraca grupy okien, ich położenie i widoki dzielone.
+Settings.restoreSession.keywords	sesja ponowne uruchomienie
+Settings.enableTabsByDefault.caption	Używaj kart w nowych aplikacjach
+Settings.enableTabsByDefault.description	Dotyczy tylko aplikacji wykrytych po raz pierwszy po tej zmianie. Istniejące aplikacje zachowują swoje ustawienie kart.
+Settings.dimInactiveGroups.caption	Przyciemniaj karty w nieaktywnych grupach
+Settings.dimInactiveGroups.description	Ułatwia szybkie zauważenie aktywnej grupy.
+Settings.dimInactiveGroups.keywords	przyciemnij wyblaknij zanik fade
+Settings.mouseGestures.caption	Używaj gestów
+Settings.mouseGestures.description	Aby wykonać akcję, przytrzymaj prawy przycisk myszy i narysuj gest lub naciśnij przypisany klawisz.
+Settings.mouseGestures.keywords	gesty myszy ruch przeciągnij prawy przycisk
+Settings.gestureHint.caption	Pokazuj podpowiedź podczas rysowania gestu
+Settings.gestureHint.description	Pokazuje obok wskaźnika, jaką akcję wywoła wykonywany gest.
+Settings.gestureHint.keywords	podpowiedź etykieta gest myszy informacja tooltip
+Settings.gestureTrail.caption	Pokazuj ślad podczas rysowania
+Settings.gestureTrail.description	Pokazuje na ekranie ślad wskaźnika, gdy przytrzymujesz prawy przycisk myszy.
+Settings.gestureTrail.keywords	gest myszy linia ślad ścieżka
+Settings.screenEdge.caption	Krawędź ekranu
+Settings.screenEdge.description	Aby wykonać akcję, przy zewnętrznej krawędzi ekranu obróć kółko myszy lub kliknij środkowym przyciskiem.
+Settings.screenEdge.keywords	gest myszy krawędź kółko środkowy przycisk głośność
+Settings.hotCorners.caption	Rogi ekranu
+Settings.hotCorners.description	Zatrzymaj wskaźnik w zewnętrznym rogu ekranu, aby wykonać akcję.
+Settings.hotCorners.keywords	gest myszy aktywny róg wyzwalanie
+Settings.freehandSimilarity.caption	Minimalne podobieństwo gestów odręcznych (%)
+Settings.freehandSimilarity.description	Akcja zostanie wykonana, jeśli najbardziej podobny gest osiągnie co najmniej ten próg podobieństwa.
+Settings.freehandSimilarity.keywords	gest myszy kształt dopasowanie próg czułość
+Settings.hotCornerDelay.caption	Opóźnienie aktywacji rogów (ms)
+Settings.hotCornerDelay.description	Czas, przez jaki wskaźnik musi pozostać w rogu, aby wywołać akcję.
+Settings.hotCornerDelay.keywords	aktywny róg opóźnienie czas oczekiwania ms
+Settings.pauseInFullScreen.caption	Wstrzymuj podczas pracy aplikacji pełnoekranowej
+Settings.pauseInFullScreen.description	Skróty i gesty obsługuje aplikacja pełnoekranowa. WindowTabs wyświetli powiadomienia po zamknięciu aplikacji lub wyjściu z trybu pełnoekranowego.
+Settings.pauseInFullScreen.keywords	pełny ekran nie przeszkadzać fullscreen
+Settings.keepStrip	Wąski pasek
+Settings.hideFully	Ukryj całkowicie
+Settings.followAutoHide	Domyślne
+Settings.autoHideStyle.caption	Sposób ukrywania
+Settings.autoHideStyle.description	Aby zobaczyć karty, wskaż pasek, a gdy jest ukryty – pasek tytułu grupy.
+Settings.autoHideStyle.keywords	automatyczne ukrywanie kart najechanie wskaźnik
+Settings.hideSingleTab.caption	Sposób ukrywania przy jednym oknie
+Settings.hideSingleTab.description	Domyślnie obowiązują ustawienia automatycznego ukrywania.
+Settings.hideSingleTab.keywords	jedna karta automatyczne ukrywanie
+Settings.autoHide.caption	Automatycznie ukrywaj karty
+Settings.autoHide.description	Wybierz, kiedy ukrywać pasek kart.
+Settings.autoHide.keywords	zwiń ukryj
+Settings.titleBarDrop.caption	Grupuj okna, przeciągając paski tytułu
+Settings.titleBarDrop.description	Przeciągnij okno za pasek tytułu, aż jego karta znajdzie się blisko karty innego okna, a następnie puść.
+Settings.titleBarDrop.keywords	przeciągnij upuść okno połącz
+Settings.groupBorderStyle.description	Zmień domyślny styl obramowania i zdecyduj, czy uwzględnić pasek kart.
+Settings.groupBorderStyle.keywords	kontur ramka HEX zaokrąglenie krycie grubość kolor promień pasek kart aktywna nieaktywna zachowanie
+Settings.borderIncludesTabs.caption	Uwzględnij karty w obramowaniu grupy
+Settings.borderIncludesTabs.description	Obejmij obramowaniem widoczny pasek kart poza oknem.
+Settings.borderIncludesTabs.keywords	obejmij ramka pasek kart
+Settings.activeGroupBorderOnly.caption	Pokazuj obramowanie tylko aktywnej grupy
+Settings.activeGroupBorderOnly.description	Ukrywaj obramowania nieaktywnych grup zamiast je przyciemniać.
+Settings.activeGroupBorderOnly.keywords	fokus nieaktywny kontur
+Settings.showGroupBorders.caption	Pokazuj obramowania grup
+Settings.showGroupBorders.description	Otocz ramką grupy z co najmniej dwoma oknami.
+Settings.showGroupBorders.keywords	kontur ramka grubość zaokrąglenie
+Settings.iconsOnly.description	Karty wyświetlają tylko swoje ikony, bez tytułów.
+Settings.iconsOnly.keywords	kompaktowy tytuły
+Settings.showTabsOnSwitch.caption	Pokazuj karty na chwilę po przełączeniu
+Settings.showTabsOnSwitch.description	Pasek kart pojawia się na około sekundę, aby można było zobaczyć, która karta jest aktywna.
+Settings.showTabsOnSwitch.keywords	podgląd krótko pokaż peek
+Settings.tabPosition.caption	Położenie kart
+Settings.tabPosition.keywords	przenieś pionowo poziomo pasek boczny góra dół lewo prawo
+Settings.tabColumnWidthHint	Dla kart z lewej lub prawej strony. Przeciągnij krawędź kolumny, aby zmienić szerokość pojedynczej grupy, aż zostaną same ikony.
+Settings.tabColumnWidth.caption	Szerokość kart pionowych
+Settings.tabColumnWidth.keywords	pionowy pasek boczny szerokość rozmiar
+Settings.tabAlignment.caption	Wyrównanie kart
+Settings.tabAlignment.description	Możesz też przytrzymać prawy przycisk myszy na karcie i przeciągnąć pasek kart wzdłuż krawędzi okna.
+Settings.tabAlignment.keywords	przenieś wyrównanie pozycja położenie
+Settings.combineTaskbarIcons.caption	Grupuj ikony na pasku zadań według grup okien
+Settings.combineTaskbarIcons.keywords	połącz grupuj
+Settings.replaceAltTab.caption	Używaj WindowTabs do obsługi Alt+Tab
+Settings.replaceAltTab.description	Zastępuje domyślny przełącznik okien systemu Windows.
+Settings.replaceAltTab.keywords	przełącznik zadań przełącznik okien
+Settings.switcherStyle.caption	Wygląd przełącznika okien
+Settings.switcherStyle.description	Poziomy (ikony), Pionowy (lista) lub Magiczne karty.
+Settings.switcherStyle.keywords	układ widok
+Settings.switcherShortcuts.caption	Używaj skrótów przełącznika okien
+Settings.switcherShortcuts.description	Naciśnij Q, aby wyszukać, F, aby pokazać klawisze wyboru okien, G dla grupy okna początkowego lub T dla grupy wybranego okna. Naciśnij G lub T ponownie, aby wrócić.
+Settings.switcherShortcuts.keywords	Alt+Tab
+Settings.groupWindowsInSwitcher.caption	Grupuj okna w Alt+Tab
+Settings.groupWindowsInSwitcher.description	Każda grupa wyświetla się jako jeden element z tą samą ikoną co na pasku zadań.
+Settings.groupWindowsInSwitcher.keywords	przełącznik okien
+Settings.nextTab.caption	Przejdź do następnej karty
+Settings.nextTab.description	Wyświetla okno następnej karty w grupie.
+Settings.previousTab.caption	Przejdź do poprzedniej karty
+Settings.previousTab.description	Wyświetla okno poprzedniej karty w grupie.
+Settings.lastUsedTab.caption	Przejdź do ostatnio używanej karty
+Settings.lastUsedTab.description	Wraca do poprzednio aktywnej karty. Ponowne naciśnięcie przywraca bieżącą kartę.
+Settings.lastUsedTab.keywords	skrót ostatnia wstecz przełącz naprzemiennie
+Settings.searchTabs.caption	Przełączaj okna
+Settings.searchTabs.description	Przełącza do okna według tytułu lub nazwy aplikacji.
+Settings.searchTabs.keywords	znajdź szukaj
+Settings.switchGroups.caption	Przełączaj grupy
+Settings.switchGroups.description	Przełącza do grupy okien według nazwy, tytułu lub aplikacji.
+Settings.switchGroups.keywords	znajdź grupa karty
+Settings.listNext.caption	Przejdź w dół listy
+Settings.listNext.description	Przesuwa zaznaczenie w dół jak klawisz ↓. Działa tylko w palecie poleceń i podczas wyszukiwania okien.
+Settings.listNext.keywords	następny dół wybierz przesuń paleta szukaj
+Settings.listPrevious.caption	Przejdź w górę listy
+Settings.listPrevious.description	Przesuwa zaznaczenie w górę jak klawisz ↑. Działa tylko w palecie poleceń i podczas wyszukiwania okien.
+Settings.listPrevious.keywords	poprzedni góra wybierz przesuń paleta szukaj
+Settings.commandPalette.caption	Paleta poleceń
+Settings.commandPalette.description	Wyszukaj polecenie lub ustawienie według nazwy. Wybierz polecenie, aby je wykonać, lub ustawienie, aby zmienić jego wartość.
+Settings.commandPalette.keywords	akcje szukaj wszędzie
+Settings.newTab.caption	Nowa karta
+Settings.newTab.description	Otwiera kolejne okno aplikacji z aktywnej karty.
+Settings.newTab.keywords	nowe okno uruchom
+Settings.closeTab.caption	Zamknij kartę
+Settings.closeTab.description	Zamyka okno aktywnej karty.
+Settings.closeTab.keywords	zamknij okno
+Settings.workspaceWords	obszar roboczy układ
+Settings.saveWorkspace.caption	Zapisz obszar roboczy
+Settings.saveWorkspace.description	Zapisuje bieżące okna wraz z ich grupami i położeniem jako nowy obszar roboczy.
+Settings.restoreWorkspace.caption	Przywróć obszar roboczy
+Settings.restoreWorkspace.description	Przywraca ostatnio zapisany lub przywrócony obszar roboczy.
+Settings.splitWords	widok dzielony panel
+Settings.editGroups.caption	Edytuj grupy…
+Settings.editGroups.description	Przenoś karty między grupami lub łącz całe grupy. Zapisz zmiany, aby je zastosować.
+Settings.editGroups.keywords	edytor grup układ zmiana kolejności organizuj
+Settings.splitPickRight.caption	Dodaj okno po prawej…
+Settings.splitPickRight.description	Wybierz otwarte okno i umieść je na prawo od aktywnego okna.
+Settings.splitPickBelow.caption	Dodaj okno poniżej…
+Settings.splitPickBelow.description	Wybierz otwarte okno i umieść je poniżej aktywnego okna.
+Settings.splitPickLeft.caption	Dodaj okno po lewej…
+Settings.splitPickLeft.description	Wybierz otwarte okno i umieść je na lewo od aktywnego okna.
+Settings.splitPickAbove.caption	Dodaj okno powyżej…
+Settings.splitPickAbove.description	Wybierz otwarte okno i umieść je powyżej aktywnego okna.
+Settings.splitFocusLeft.caption	Przejdź do panelu po lewej
+Settings.splitFocusLeft.description	Przenosi fokus do panelu na lewo od aktywnego panelu.
+Settings.splitFocusRight.caption	Przejdź do panelu po prawej
+Settings.splitFocusRight.description	Przenosi fokus do panelu na prawo od aktywnego panelu.
+Settings.splitFocusUp.caption	Przejdź do panelu powyżej
+Settings.splitFocusUp.description	Przenosi fokus do panelu powyżej aktywnego panelu.
+Settings.splitFocusDown.caption	Przejdź do panelu poniżej
+Settings.splitFocusDown.description	Przenosi fokus do panelu poniżej aktywnego panelu.
+Settings.switchTabsByNumber.description	Przytrzymaj klawisz modyfikujący i naciśnij cyfrę od 1 do 9.
+Settings.switchTabsByNumber.keywords	cyfra cyfry
+Settings.numberShortcut.caption	Klawisz modyfikujący dla 1–9
+Settings.numberShortcut.keywords	liczba numer
+Settings.enableNumberLeader.caption	Przełączaj karty za pomocą klawisza prefiksu
+Settings.enableNumberLeader.description	Naciśnij klawisz prefiksu, a następnie kolejno klawisze widoczne na wybranej karcie. Aby anulować, naciśnij Esc.
+Settings.leaderKeys.caption	Klawisze wyboru
+Settings.leaderKeys.description	Wpisz klawisze w kolejności kart, bez powtórzeń. Możesz użyć liter A–Z, cyfr 0–9 oraz znaków takich jak przecinek i średnik.
+Settings.leaderKeys.keywords	klawisz prefiksu leader litery rząd bazowy
+Settings.leaderKeyPresets.0	123456789
+Settings.leaderKeyPresets.1	QWERTYUIOP
+Settings.leaderKeyPresets.2	ASDFGHJKL;
+Settings.invalidLeaderKeys	Wpisz co najmniej jeden klawisz. Użyj liter A–Z, cyfr 0–9 lub znaków interpunkcyjnych niewymagających klawisza Shift. Nie powtarzaj klawiszy.
+Settings.numberLeader.caption	Klawisz prefiksu
+Settings.tabColors	Kolor karty
+Settings.customTabColor	Niestandardowy…
+Settings.clearTabColor	Usuń kolor
+Settings.rememberTabColor	Zapamiętaj kolor karty dla tej aplikacji
+Settings.rememberGroupColor	Zapamiętaj kolor karty dla tej grupy
+Settings.tabColorNames.0	Szary
+Settings.tabColorNames.1	Niebieski
+Settings.tabColorNames.2	Czerwony
+Settings.tabColorNames.3	Musztardowy
+Settings.tabColorNames.4	Zielony
+Settings.tabColorNames.5	Różowy
+Settings.tabColorNames.6	Purpurowy
+Settings.tabColorNames.7	Petrolowy
+Settings.tabColorNames.8	Pomarańczowy
+Settings.tabColorNames.9	Fioletowy
+Settings.tabColorNames.10	Oliwkowy
+Settings.tabColorNames.11	Różany
+Settings.tabColorNames.12	Zieleń mchu
+Settings.tabColorNames.13	Granatowy
+Settings.tabColorNames.14	Morski
+Settings.tabColorNames.15	Rdzawy
+Settings.tabColorNames.16	Czarny
+Settings.tabColorNames.17	Biały
+Settings.tabColorSample	Aa
+Settings.tabColorMode.caption	Przypisywanie kolorów kartom
+Settings.tabColorMode.description	Automatycznie przypisuj kolory według okna lub aplikacji.
+Settings.tabColorMode.keywords	koloruj tęcza kolor
+Settings.colorsOff	Wyłączone
+Settings.byWindow	Według okna
+Settings.byApp	Według aplikacji
+Settings.tabColorMenuHint	Wybierz kolor karty w jej menu. Ten kolor ma pierwszeństwo i pozostaje widoczny nawet po wyłączeniu automatycznego przypisywania kolorów.
+Settings.tabColorStyle.caption	Wyświetlaj kolory jako
+Settings.tabColorStyle.keywords	pasek wypełnienie
+Settings.tabColorPreset.caption	Zestaw kolorów kart
+Settings.tabColorPreset.keywords	karta kolory kolor motyw paleta schemat
+Settings.stripe	Pasek
+Settings.fill	Wypełnienie
+Settings.numberShortcutMenuHint	W menu karty możesz włączyć lub wyłączyć skróty z cyframi dla poszczególnych aplikacji.
+Settings.tabShortcutsHint	Skróty kart działają tylko w oknach z kartami; możesz je wyłączyć dla jednej aplikacji z menu karty.
+Settings.numberShortcutOff	Wyłączone
+Settings.numberShortcutCtrl	Ctrl
+Settings.numberShortcutAlt	Alt
+Settings.activateOnHover.caption	Przełączaj karty po najechaniu wskaźnikiem
+Settings.activateOnHover.description	Przytrzymaj wskaźnik na karcie zamiast klikać.
+Settings.activateOnHover.keywords	najedź myszą wskaźnik
+Settings.tabHoverPreview.caption	Pokazuj podgląd okna po najechaniu na kartę
+Settings.tabHoverPreview.description	Przytrzymaj wskaźnik na nieaktywnej karcie, aby zobaczyć jej okno wraz z pełnym tytułem.
+Settings.tabHoverPreview.keywords	miniatura zrzut ekranu obraz podgląd najechanie
+Settings.shiftScroll.caption	Przełączaj karty klawiszem Shift i kółkiem myszy
+Settings.shiftScroll.description	Działa w dowolnym miejscu nad zgrupowanym oknem. Nad paskiem kart klawisz Shift nie jest potrzebny.
+Settings.shiftScroll.keywords	kółko przewijanie
+Settings.ctrlScroll.caption	Przesuwaj karty klawiszem Ctrl i kółkiem myszy
+Settings.ctrlScroll.description	Przytrzymaj Ctrl i obróć kółko myszy nad paskiem kart, aby zmienić położenie aktywnej karty.
+Settings.ctrlScroll.keywords	kółko przewijanie kolejność
+Settings.middleClickClose.caption	Zamykaj kartę środkowym przyciskiem myszy
+Settings.middleClickClose.description	Naciśnij kółko myszy na karcie, aby zamknąć jej okno.
+Settings.middleClickClose.keywords	kółko kliknięcie środkowy przycisk
+Settings.tabTextColor.caption	Tekst
+Settings.tabOpacity.caption	Krycie kart (%)
+Settings.tabOpacity.description	Poniżej 100% karty są półprzezroczyste, a po najechaniu wskaźnikiem stają się nieprzezroczyste.
+Settings.tabOpacity.keywords	przezroczystość przezroczysty półprzezroczysty alfa
+Settings.activeTabIndicator.caption	Wskaźnik aktywnej karty
+Settings.activeTabIndicator.description	Wybierz sposób wyróżniania aktywnej karty.
+Settings.activeTabIndicator.keywords	zaznaczona karta wyróżnienie
+Settings.indicatorStyles.0	Długi pasek
+Settings.indicatorStyles.1	Krótki pasek
+Settings.indicatorStyles.2	Pasek z boku
+Settings.indicatorStyles.3	Obramowanie
+Settings.indicatorStyles.4	Wyłączone
+Settings.tabTextBold.caption	Pogrubiony tekst kart
+Settings.tabTextBold.description	Określa, które tytuły kart mają być pogrubione.
+Settings.tabAddButton.caption	Pokazuj przycisk nowej karty
+Settings.tabAddButton.keywords	plus dodaj istniejące okno najechanie pokaż ukryj
+Settings.addButtonHover	Po najechaniu wskaźnikiem
+Settings.tabCloseButton.caption	Pokazuj przyciski zamykania
+Settings.tabCloseButton.description	Określa, na których kartach widać przycisk × zamykający okno.
+Settings.tabCloseButton.keywords	przycisk zamknij x ukryj
+Settings.closeOnActiveAndHover	Na aktywnej karcie i po najechaniu
+Settings.closeOnActive	Tylko aktywna karta
+Settings.boldAllTabs	Wszystkie karty
+Settings.tabNormalBgColor.caption	Nieaktywna karta
+Settings.tabActiveBgColor.caption	Aktywna karta
+Settings.tabHighlightBgColor.caption	Karta pod wskaźnikiem
+Settings.tabFlashBgColor.caption	Karta wymagająca uwagi
+Settings.tabFlashBgColor.description	Karta przybiera ten kolor, gdy okno wymaga uwagi, na przykład gdy jego przycisk miga na pasku zadań.
+Settings.tabFlashBgColor.keywords	karta miganie uwaga alert niebezpieczeństwo powiadomienie kolor
+Settings.tabStyle.caption	Styl kart
+Settings.tabStyle.description	Wybierz kształt kart u góry lub u dołu okna. Karty po bokach zawsze mają styl „Pływające”.
+Settings.tabStyle.keywords	kształt folder unoszące się kapsułka
+Settings.tabHeightHint	Karty po lewej lub prawej stronie mają minimalną wysokość 32 px.
+Settings.tabHeight.caption	Wysokość kart
+Settings.tabMaxWidth.caption	Maksymalna szerokość karty
+Settings.tabOverlap.caption	Odstęp między kartami
+Settings.tabOverlap.keywords	odstęp przerwa luka
+Settings.tabIndent.caption	Margines boczny
+Settings.tabIndent.description	Odległość od krawędzi okna.
+Settings.tabIndent.keywords	wcięcie odstęp margines
+Settings.appRules.description	Wybierz aplikacje, w których chcesz używać kart, oraz te, których okna mają być automatycznie grupowane.
+Settings.appRules.keywords	proces program aplikacja
+Settings.workspaces.description	Zapisywanie i przywracanie układów okien.
+Settings.workspaces.keywords	sesja
+Settings.diagnostics.description	Zobacz raport diagnostyczny i dowiedz się, gdzie uzyskać pomoc.
+Settings.diagnostics.keywords	informacje wersja dziennik log
+Settings.recordResources.caption	Rejestruj użycie zasobów
+Settings.recordResources.description	Co 5 sekund mierzy w tle użycie zasobów. Dane z ostatnich 24 godzin przechowuje tylko w pamięci.
+Settings.recordResources.keywords	cpu pamięć historia użycie monitor wyciek
+Settings.settingsLocation.caption	Lokalizacja
+Settings.settingsLocation.keywords	folder ścieżka przenośny portable
+Settings.settingsBackup.caption	Kopia zapasowa i przywracanie
+Settings.settingsBackup.description	Wyeksportuj wszystkie ustawienia do pliku. Import zastąpi bieżące ustawienia tymi z pliku i ponownie uruchomi WindowTabs.
+Settings.settingsBackup.keywords	eksport import
+Settings.settingsReset.caption	Przywróć ustawienia domyślne
+Settings.settingsReset.description	Po przywróceniu ustawień domyślnych WindowTabs uruchomi się ponownie. Domyślnie reguły aplikacji, obszary robocze i szablony grup zostaną zachowane.
+Settings.settingsReset.keywords	fabryczne domyślne reset
+Notices.lastSession	Ostatnia sesja
+Notices.restoring	Przywracanie…
+Notices.deleted	Usunięto
+Notices.groupNotOpen	Grupa nie jest otwarta
+Notices.unknownApp	Nie zapisano informacji o aplikacji tego okna
+Notices.storeApp	Nie można automatycznie uruchomić tej aplikacji ze sklepu Microsoft Store. Otwórz ją i ponów przywracanie.
+Notices.noWindowLeft	Aplikacja działa, ale żadne z jej okien nie pasuje
+Notices.noWindowAfterStart	Aplikacja została uruchomiona, ale jej okno nie pojawiło się w wyznaczonym czasie
+Notices.appGone	Plik aplikacji już nie istnieje
+Notices.notRunning	Aplikacja nie jest uruchomiona
+General.sessionOff	Wyłączone
+General.sessionWindows	Tylko otwarte okna
+General.sessionApps	Uruchamiaj także zamknięte aplikacje
+General.settingsImportFiles	Plik ustawień (*.json;*.txt)|*.json;*.txt|Wszystkie pliki (*.*)|*.*
+General.settingsFile	Plik ustawień
+General.openFolder	Otwórz folder
+General.export	Eksportuj…
+General.import	Importuj…
+General.settingsFileHelp	Jeśli obok pliku WindowTabs.exe znajduje się plik ustawień, WindowTabs używa go w trybie przenośnym. W przeciwnym razie korzysta z folderu %APPDATA%\\WindowTabs. W wybranym folderze program odczytuje plik WindowTabsSettings.json, a jeśli go nie ma, starszy plik WindowTabsSettings.txt.
+General.exported	Wyeksportowano ustawienia.
+General.reset	Resetuj…
+General.resetConfirm	Resetuj
+General.resetTitle	Resetuj ustawienia
+General.resetMessage	Przywrócić ustawienia domyślne i ponownie uruchomić WindowTabs? Najpierw powstanie kopia zapasowa, którą można później zaimportować.\n\nWyczyszczenie sekcji „Reguły aplikacji” usuwa też gesty i własne polecenia. Wyczyszczenie sekcji „Obszary robocze” usuwa też szablony grup i ostatnią zapisaną sesję.
+General.resetAlsoClear	Wyczyść również:
+General.importTitle	Importuj ustawienia
+General.notSettingsFile	Ten plik nie zawiera ustawień programu WindowTabs.
+General.tabMenuHint	Zmień to dla jednej grupy w menu karty.
+General.startup	Uruchamianie
+General.tabBehavior	Zachowanie kart
+General.taskbar	Pasek zadań
+General.windowSwitcher	Przełącznik okien
+Appearance.system	Systemowy
+Appearance.light	Jasny
+Appearance.dark	Ciemny
+Appearance.explorerPreview	Podgląd motywu Eksploratora plików
+Appearance.tabColors	Kolory kart
+Appearance.show	Pokaż
+Appearance.colorPreset	Zestaw kolorów
+Appearance.custom	Niestandardowy
+Appearance.switcherMagic	Magiczne karty
+Appearance.switcherHorizontal	Poziomy
+Appearance.switcherVertical	Pionowy
+Appearance.tabStyles.0	Połączone
+Appearance.tabStyles.1	Folder
+Appearance.tabStyles.2	Pływające
+Appearance.textBefore	Przed
+Appearance.textAfter	Po
+Appearance.colorsByCoding	Kolory kart są ustawiane automatycznie, gdy styl „Wypełnienie” jest używany z opcją „Według okna” lub „Według aplikacji”.
+Appearance.textAdjusted	Kolor tekstu na niektórych kartach jest dostosowywany, aby pozostał czytelny.
+Appearance.resetColors	Resetuj kolory
+Appearance.swapActiveInactive	Zamień miejscami kolory kart aktywnych i nieaktywnych
+Appearance.tabLayout	Układ kart
+Appearance.resetTabLayout	Przywróć układ kart
+Appearance.presets.0	Domyślne
+Appearance.presets.1	Łupkowy
+Appearance.presets.2	Piaskowy
+Appearance.presets.3	Bursztynowy
+Appearance.presets.4	Kolor wiodący systemu Windows
+Appearance.pickerHelp	Wybór koloru: klawisze strzałek regulują nasycenie i jasność; Shift + klawisze strzałek regulują odcień
+Appearance.chooseColor	Wybierz kolor
+Appearance.decrease	Zmniejsz
+Appearance.increase	Zwiększ
+Shortcuts.keyboard	Klawiatura
+Shortcuts.startHere	Zacznij tutaj
+Shortcuts.startHereNote	Wpisz kilka liter, aby znaleźć okno lub grupę, wykonać polecenie albo zmienić ustawienie.
+Shortcuts.mouse	Mysz
+Shortcuts.keyboardNote	Kliknij skrót i naciśnij nową kombinację klawiszy. Aby anulować, naciśnij Esc. Możesz też wybrać polecenie w palecie poleceń i nacisnąć Alt+Enter, aby przypisać mu skrót.
+Shortcuts.restoreDefaultsHelp	Przywraca domyślne skróty na tej stronie oraz dla poleceń i list w palecie. Skróty przypisane do okien lub grup zostaną usunięte.
+Shortcuts.restoreDefaults	Przywróć domyślne skróty klawiaturowe
+Shortcuts.inUse	Ten skrót klawiaturowy jest już używany
+Shortcuts.inUseByAnotherApp	Inna aplikacja używa tego skrótu
+Shortcuts.alreadySet	Już przypisano
+Shortcuts.usedByPalette	Używane przez paletę poleceń (ustaw skrót)
+Shortcuts.includeCtrlOrAlt	F1–F24, Ctrl+klawisz lub Alt+klawisz
+Shortcuts.includeCtrlAltOrTab	Tab, Shift+Tab, F1–F24, Ctrl+klawisz lub Alt+klawisz
+Shortcuts.pressShortcut	Naciśnij skrót…
+Shortcuts.pressKeys	Naciskaj klawisze po kolei…
+Shortcuts.notSet	Nie przypisano
+Commands.borderWidth.description	Pokazuj ramkę od dwóch okien. Przypięte grupy zachowują własną ramkę.
+Commands.borderWidth.keywords	kontur ramka grubość zaokrąglenie
+Commands.borderRadius.description	Zaokrąglij narożniki ramki tej grupy lub pozostaw kąty proste.
+Commands.borderRadius.keywords	łuk ramka kształt zaokrąglenie
+Commands.useGlobalBorder.description	Zastosuj globalne ustawienia widoczności, wyglądu i zachowania ramki grupy.
+Commands.useGlobalBorder.keywords	ramka przywróć dziedzicz
+Commands.groupBorderVisible.description	Ustaw ramkę tej grupy niezależnie od ustawienia globalnego.
+Commands.borderActiveOnly.caption	Pokazuj ramkę tylko wtedy, gdy ta grupa jest aktywna
+Commands.borderActiveOnly.description	Ukryj ramkę tej grupy, gdy aktywne jest inne okno.
+Commands.borderActiveOnly.keywords	fokus nieaktywny kontur
+Commands.borderTabs.caption	Uwzględnij karty w obramowaniu tej grupy
+Commands.borderTabs.description	Obejmij ramką widoczny pasek kart tej grupy.
+Commands.borderTabs.keywords	obejmij ramka pasek kart
+Commands.borderOpacity.description	Ustaw krycie ramki tej grupy. Nieaktywne ramki są przyciemniane.
+Commands.borderOpacity.keywords	przezroczystość kontur
+Commands.borderColor.description	Wybierz kolor ramki lub użyj zapisanego koloru kart tej grupy.
+Commands.borderColor.keywords	ramka kontur akcent
+Commands.switchGroupWindows.caption	Przełączaj okna w tej grupie
+Commands.switchGroupWindows.description	Wybierz okno z tej grupy kart.
+Commands.splitWords	widok dzielony panel
+Commands.splitSwap.description	Zamienia miejscami obie strony podziału zawierającego bieżący panel.
+Commands.splitEqualize.description	Dzieli przestrzeń po równo po obu stronach bieżącego separatora.
+Commands.splitTurn.caption	Zmień kierunek podziału
+Commands.splitTurn.description	Przełącza układ paneli między poziomym a pionowym.
+Commands.splitClosePane.caption	Zamknij bieżący panel
+Commands.splitClosePane.description	Bieżący panel znika z widoku dzielonego, a sąsiedni zajmuje jego miejsce. Okno pozostaje otwarte jako karta.
+Commands.splitWithNext.caption	Podziel widok z następną kartą
+Commands.splitWithNext.description	Wyświetla obok siebie aktywną i następną kartę.
+Commands.splitEnd.description	Przywraca widok kart, w którym widać tylko jedno okno naraz.
+Commands.splitFocusOther.caption	Przejdź do następnego panelu
+Commands.splitFocusOther.description	Przechodzi kolejno przez panele, przywracając ukryte panele.
+Commands.tabWords	karta
+Commands.renameTab.caption	Zmień nazwę karty
+Commands.renameTab.description	Zmienia nazwę aktywnej karty. Pozostaw pole puste, aby ponownie używać tytułu okna.
+Commands.resetTabName.caption	Przywróć nazwę karty
+Commands.resetTabName.description	Usuwa własną nazwę karty i przywraca wyświetlanie tytułu okna.
+Commands.pinWords	przypnij odepnij zachowaj
+Commands.pinTab.caption	Przypnij kartę
+Commands.pinTab.description	Przypina lub odpina aktywną kartę. Przypięte karty pozostają na początku grupy, a zamiast przycisku zamykania mają ikonę pinezki. Gdy zamykasz wiele kart naraz, przypięte karty pozostają otwarte.
+Commands.unpinTab.caption	Odepnij kartę
+Commands.tabColor.caption	Kolor karty…
+Commands.tabColor.description	Pozwala wybrać kolor aktywnej karty z palety lub go usunąć.
+Commands.tabColor.keywords	kolor
+Commands.colorWords	kolor barwa
+Commands.swapTabColors.caption	Zamień miejscami kolory kart aktywnych i nieaktywnych
+Commands.swapTabColors.description	Zamienia miejscami kolory tła kart aktywnych i nieaktywnych.
+Commands.resetTabColors.caption	Przywróć kolory kart
+Commands.resetTabColors.description	Przywraca kolory wybranego zestawu.
+Commands.customTabColor.caption	Ustaw własny kolor karty…
+Commands.customTabColor.description	Pozwala ustawić własny kolor aktywnej karty.
+Commands.rememberTabColor.caption	Zapamiętaj kolor karty dla tej aplikacji
+Commands.rememberTabColor.description	Ustawia kolor aktywnej karty jako domyślny dla tej aplikacji. Powtórz polecenie, aby usunąć zapisany kolor.
+Commands.rememberGroupColor.caption	Zapamiętaj kolor karty dla tej grupy
+Commands.rememberGroupColor.description	Ustawia kolor aktywnej karty jako domyślny dla grupy różnych aplikacji lub grupy utworzonej ręcznie. Powtórz polecenie, aby usunąć zapisany kolor grupy.
+Commands.clearTabColor.caption	Usuń kolor karty
+Commands.clearTabColor.description	Usuwa kolor aktywnej karty i kolory zapisane dla jej aplikacji oraz grupy.
+Commands.moveTabLeft.caption	Przesuń kartę w lewo
+Commands.moveTabLeft.description	Przesuwa kartę o jedno miejsce w lewo, a na pasku bocznym w górę.
+Commands.moveTabLeft.keywords	kolejność w górę
+Commands.moveTabRight.caption	Przesuń kartę w prawo
+Commands.moveTabRight.description	Przesuwa kartę o jedno miejsce w prawo, a na pasku bocznym w dół.
+Commands.moveTabRight.keywords	kolejność w dół
+Commands.sortTabs.description	Sortuje karty grupy według aplikacji, a następnie tytułu okna.
+Commands.sortTabs.keywords	kolejność sortowanie
+Commands.closeOtherTabs.caption	Zamknij pozostałe karty
+Commands.closeOtherTabs.description	Zamyka pozostałe okna grupy. Aktywna karta i przypięte karty pozostają otwarte.
+Commands.closeTabsAfter.description	Zamyka okna po prawej stronie aktywnej karty lub poniżej niej, jeśli pasek kart jest pionowy. Przypięte karty pozostają otwarte.
+Commands.closeTabsAfter.keywords	karta prawo poniżej za
+Commands.closeAppTabs.caption	Zamknij wszystkie karty tej aplikacji
+Commands.closeAppTabs.description	Zamyka w tej grupie okna należące do tej samej aplikacji co aktywna karta, z wyjątkiem przypiętych.
+Commands.iconNote	Dostępne, gdy grupa ma jedną wspólną ikonę na pasku zadań.
+Commands.tabIconNote	Pozwala zmienić obraz karty. Oryginalna ikona pozostaje w prawym dolnym rogu.
+Commands.restoreTabIcon.description	Usuwa niestandardową ikonę karty i przywraca oryginalną ikonę okna.
+Commands.changeGroupIcon.keywords	obraz ikona
+Commands.restoreGroupIcon.keywords	ikona domyślna
+Commands.closeAllTabs.caption	Zamknij wszystkie karty
+Commands.closeAllTabs.description	Zamyka wszystkie okna grupy poza oknami z przypiętymi kartami.
+Commands.detachTab.caption	Przenieś kartę do nowej grupy
+Commands.detachTab.description	Przenosi aktywną kartę do osobnej grupy.
+Commands.detachTab.keywords	odłącz podziel rozgrupuj
+Commands.ungroupTabs.caption	Rozgrupuj te okna
+Commands.ungroupTabs.description	Rozdziela grupę na pojedyncze okna. Aktywne okno pozostaje na miejscu.
+Commands.ungroupTabs.keywords	rozgrupuj rozdziel odłącz podziel
+Commands.groupApp.caption	Zgrupuj okna tej aplikacji
+Commands.groupApp.description	Przenosi do tej grupy wszystkie okna aktywnej aplikacji, zarówno osobne, jak i należące do innych grup.
+Commands.groupApp.keywords	scal zbierz połącz okna
+Commands.newGroupDescription	Wybierz otwarte okna do nowej grupy kart.
+Commands.addExisting.description	Wybierz jedno lub więcej otwartych okien, aby dodać je do bieżącej grupy.
+Commands.addExisting.keywords	połącz dodaj okno
+Commands.moveTabToGroup.caption	Przenieś kartę do grupy…
+Commands.moveTabToGroup.description	Wybierz grupę, do której chcesz przenieść aktywną kartę. Możesz ją znaleźć po nazwie grupy lub tytule dowolnej karty w grupie.
+Commands.moveTabToGroup.keywords	dołącz połącz
+Commands.groupNote	Zmiana dotyczy tylko tej grupy. Aby zmienić wartość domyślną dla nowych grup, otwórz ustawienia.
+Commands.iconsOnly.description	Ukrywa tytuły kart w tej grupie. Powtórz polecenie, aby je wyświetlić.
+Commands.iconsOnly.keywords	tytuły kompaktowe
+Commands.groupTopmost.caption	Zawsze wyświetlaj okno lub grupę na wierzchu
+Commands.groupTopmost.description	Utrzymuje okno lub grupę na wierzchu. Ponów polecenie, aby odpiąć.
+Commands.groupTopmost.keywords	zawsze na wierzchu
+Commands.keepWindowSizes.description	Podczas przełączania kart każde okno zachowuje własny rozmiar i położenie.
+Commands.keepWindowSizes.keywords	niezależne okna
+Commands.groupTabPosition.keywords	przenieś góra dół lewo prawo bok
+Commands.groupTabAlignment.keywords	przenieś wyrównanie środek
+Commands.groupAutoHide.keywords	zwiń ukryj
+Commands.combineGroupIcons.keywords	połącz pasek zadań
+Commands.tabsForApp.caption	Używaj kart w tej aplikacji
+Commands.tabsForApp.description	Włącza lub wyłącza karty w aplikacji, do której należy aktywne okno.
+Commands.tabsForApp.keywords	włącz wyłącz aplikacja
+Commands.autoGroupApp.caption	Automatycznie grupuj okna tej aplikacji
+Commands.autoGroupApp.description	Automatycznie grupuje okna otwierane przez bieżącą aplikację.
+Commands.autoGroupApp.keywords	aplikacja grupowanie
+Commands.numberShortcutForApp.caption	Przełączaj karty według numeru w tej aplikacji
+Commands.numberShortcutForApp.description	Używaj skrótów z cyframi, aby wybierać karty według ich pozycji w tej aplikacji.
+Commands.numberShortcutForApp.keywords	cyfra numer liczba aplikacja
+Commands.tabShortcutsForApp.caption	Używaj skrótów klawiaturowych kart w tej aplikacji
+Commands.tabShortcutsForApp.description	Wyłącz tę opcję, aby aplikacja sama obsługiwała skróty kart, także te z cyframi. Globalne skróty WindowTabs będą nadal działać.
+Commands.tabShortcutsForApp.keywords	wyklucz czarna lista aplikacja klawisze
+Commands.mouseGesturesForApp.caption	Używaj gestów w tej aplikacji
+Commands.mouseGesturesForApp.description	Po wyłączeniu tej opcji w aplikacji nie działają żadne gesty, nawet globalne. Aplikacja sama obsługuje kliknięcia i przeciąganie prawym przyciskiem myszy.
+Commands.mouseGesturesForApp.keywords	gesty myszy wyklucz prawy przycisk kliknięcie
+Commands.restoreWorkspaceNamed.caption	Przywróć obszar roboczy…
+Commands.restoreWorkspaceNamed.description	Wybierz zapisany obszar roboczy, aby przywrócić okna i ich układ.
+Commands.restoreWorkspaceNamed.keywords	układ
+Commands.deleteWorkspace.caption	Usuń obszar roboczy…
+Commands.deleteWorkspace.description	Wybrany obszar roboczy zostanie od razu usunięty. Otwarte okna nie zostaną zamknięte.
+Commands.deleteWorkspace.keywords	usuń układ
+Commands.openSettings.caption	Otwórz ustawienia
+Commands.openSettings.description	Otwiera ustawienia WindowTabs, w których możesz zmienić wygląd, skróty klawiaturowe i reguły aplikacji.
+Commands.openSettings.keywords	preferencje opcje
+Commands.settingsPage.keywords	otwórz strona
+Commands.exit.description	Zamyka WindowTabs i ponownie wyświetla każde okno osobno.
+Commands.exit.keywords	zakończ zamknij wyjdź
+Commands.refreshWindows.caption	Wyszukaj okna ponownie
+Commands.refreshWindows.description	Wyszukuje otwarte okna pominięte przez WindowTabs i grupuje te, które spełniają warunki.
+Commands.refreshWindows.keywords	skanuj odśwież przeładuj
+Commands.minimizeWindow.caption	Minimalizuj okno
+Commands.minimizeWindow.description	Minimalizuje aktywne okno.
+Commands.minimizeWindow.keywords	okno ukryj minimalizuj
+Commands.toggleMaximizeWindow.caption	Maksymalizuj lub przywróć okno
+Commands.toggleMaximizeWindow.description	Maksymalizuje aktywne okno lub przywraca jego poprzedni rozmiar, jeśli jest już zmaksymalizowane.
+Commands.toggleMaximizeWindow.keywords	okno maksymalizuj przywróć powiększ
+Commands.snapWindowLeft.caption	Przyciągnij okno do lewej połowy ekranu
+Commands.snapWindowLeft.description	Umieszcza aktywne okno na lewej połowie bieżącego ekranu.
+Commands.snapWindowLeft.keywords	okno przyciągnij lewo połowa kafelek
+Commands.snapWindowRight.caption	Przyciągnij okno do prawej połowy ekranu
+Commands.snapWindowRight.description	Umieszcza aktywne okno na prawej połowie bieżącego ekranu.
+Commands.snapWindowRight.keywords	okno przyciągnij prawo połowa kafelek
+Commands.moveWindowNextMonitor.caption	Przenieś okno na następny monitor
+Commands.moveWindowNextMonitor.description	Przenosi aktywne okno na następny ekran.
+Commands.moveWindowNextMonitor.keywords	okno monitor ekran przenieś następny
+Commands.closeWindow.caption	Zamknij okno
+Commands.closeWindow.description	Zamyka aktywne okno niezależnie od tego, czy ma karty.
+Commands.closeWindow.keywords	okno zamknij zakończ
+Commands.systemScreenshot.caption	Zrób zrzut ekranu
+Commands.systemScreenshot.description	Otwiera narzędzie Wycinanie systemu Windows (ms-screenclip:).
+Commands.systemScreenshot.keywords	zrzut ekranu wycinanie OCR screenclip
+GroupEditor.noNewWindow	Aplikacja nie otworzyła nowego okna. Być może obsługuje tylko jedno okno.
+GroupEditor.temporaryTab	Karta tymczasowa. Reguły aplikacji pozostają bez zmian.
+GroupEditor.undo	Cofnij (Ctrl+Z)
+GroupEditor.redo	Ponów (Ctrl+Y)
+GroupEditor.groupByApp	Grupuj według aplikacji
+GroupEditor.previews	Pokaż podglądy
+GroupEditor.previewSetting.caption	Podgląd okien w edytorze grup
+GroupEditor.previewSetting.description	Pokazuje podglądy okien w edytorze grup, w razie potrzeby w kilku wierszach.
+GroupEditor.previewSetting.keywords	edytor grup miniatura podgląd
+GroupEditor.title	Edytuj grupy
+GroupEditor.save	Zapisz
+GroupEditor.hint	Przeciągaj karty wzdłuż paska lub na panel. Przycisk w rogu dzieli panel. Kliknij kartę prawym przyciskiem myszy, aby zobaczyć więcej opcji. Naciśnij Esc, aby wrócić.
+GroupEditor.noGroup	Na tym pulpicie nie ma grup ani okien do edycji.
+GroupEditor.groupedByApp	Pogrupowano według aplikacji.
+GroupEditor.nothingChanged	Nic się nie zmieniło.
+GroupEditor.dropHere	Upuść okno tutaj
+GroupEditor.splitButton	Podziel ten panel
+GroupEditor.closeBin	Zamknij przy zapisywaniu
+GroupEditor.closeBinEmpty	Upuść tutaj, aby zamknąć przy zapisywaniu
+GroupEditor.closeRow	Zamknij okna grupy przy zapisywaniu
+GroupEditor.newGroup	Nowa grupa
+GroupEditor.notGrouped	Niezgrupowane
+GroupEditor.moveTo	Przenieś do
+GroupEditor.closeOnSave	Zamknij przy zapisywaniu
+GroupEditor.closeSelectedOnSave	Zamknij zaznaczone okna przy zapisywaniu
+GroupEditor.keepOpen	Pozostaw otwarte
+GroupEditor.goToWindow	Przejdź do okna
+GroupEditor.expandRow	Rozwiń
+GroupEditor.collapseRow	Zwiń
+GroupEditor.overviewHint	Przeciągaj karty między wierszami. Aby utworzyć osobną grupę, przeciągnij kartę na „+ Nowa grupa”. Aby połączyć dwie grupy, chwyć wiersz w pustym miejscu i przeciągnij go na drugi wiersz. Kliknij prawym przyciskiem myszy, aby zobaczyć więcej opcji.
+GroupEditor.leavePane	Usuń z panelu
+GroupEditor.mergeInto	Połącz z
+GroupEditor.ungroup	Rozgrupuj
+CommandLine.usage	Użycie: WindowTabs [opcja]\n\nOpcje:\n  -c, --command <id> [wybór]    Wykonuje polecenie o podanym identyfikatorze. Jeśli trzeba\n                                wybrać opcję, podaj jej nazwę z palety poleceń.\n  -w, --workspace <nazwa>       Przywraca zapisany obszar roboczy.\n  -g, --group <program>...      Uruchamia programy i grupuje otwarte przez nie okna w jednej grupie.\n      --commands                Wyświetla listę poleceń i ich identyfikatorów.\n      --workspaces              Wyświetla nazwy zapisanych obszarów roboczych.\n  -h, --help                    Wyświetla tę pomoc.\n\nBez opcji WindowTabs uruchamia się i zastępuje już działającą instancję.\n\nPrzykłady:\n  WindowTabs --commands\n  WindowTabs --workspaces\n  WindowTabs --command next-tab\n  WindowTabs --command tab-color Niebieski\n  WindowTabs --command group-tab-position Lewo\n  WindowTabs --command restore-workspace-named "Project A"\n  WindowTabs --workspace "Project A"\n  WindowTabs --group notepad.exe "C:\\Program Files\\App\\app.exe"\n\nPolecenia dotyczące okien działają na okno na pierwszym planie. Użyj skrótu lub programu\ndo obsługi skrótów klawiaturowych. Polecenie uruchomione z terminala zadziała na jego okno.
+CommandLine.seeHelp	Uruchom WindowTabs --help, aby wyświetlić opcje.
+CommandLine.notListening	Uruchomiony program WindowTabs nie odpowiedział na polecenie. Uruchom go ponownie i spróbuj jeszcze raz.
+TabSearch.prompt	Wpisz tytuł lub nazwę aplikacji, aby przejść do okna
+TabSearch.noMatches	Nie znaleziono pasujących okien.
+TabSearch.otherDesktop	Inny pulpit
+TabSearch.actions	Działania
+TabSearch.groups	Grupy
+TabSearch.actionPrompt	Wpisz polecenie lub nazwę ustawienia
+TabSearch.groupPrompt	Wpisz nazwę grupy, tytuł okna lub nazwę aplikacji, aby przejść do grupy
+TabSearch.choicePrompt	Wybierz opcję lub wpisz tekst, aby filtrować
+TabSearch.noActions	Nie znaleziono pasujących poleceń ani ustawień.
+TabSearch.noGroups	Nie znaleziono pasujących grup.
+TabSearch.noOpenGroups	Brak otwartych grup.
+TabSearch.noChoices	Nie znaleziono pasujących opcji.
+TabSearch.colorRefused	Wpisz kolor w formacie #RRGGBB.
+TabSearch.setShortcut	Ustaw skrót
+TabSearch.on	Włączone
+TabSearch.off	Wyłączone
+WindowsShortcuts.common	Często używane skróty
+WindowsShortcuts.screenOcr	Wyodrębnij tekst z ekranu (OCR)
+WindowsShortcuts.find	Szukaj według nazwy lub klawisza
+WindowsShortcuts.maximizeWindow	Maksymalizuj okno
+WindowsShortcuts.restoreOrMinimize	Przywróć lub zminimalizuj okno
+WindowsShortcuts.moveMonitorRight	Przenieś okno na prawy monitor
+WindowsShortcuts.moveMonitorLeft	Przenieś okno na lewy monitor
+WindowsShortcuts.groups.0	Windows
+WindowsShortcuts.groups.1	Menu Start
+WindowsShortcuts.groups.2	Menu Start
+WindowsShortcuts.groups.3	Przełączaj okna w kolejności otwierania
+WindowsShortcuts.groups.4	Zamknij okno lub na pulpicie otwórz okno zamykania systemu
+WindowsShortcuts.groups.5	Otwórz menu systemowe aktywnego okna
+WindowsShortcuts.groups.6	Wybierz otwarte okno
+WindowsShortcuts.groups.7	Wstecz
+WindowsShortcuts.groups.8	Dalej
+WindowsShortcuts.groups.9	O ekran w górę
+WindowsShortcuts.groups.10	O ekran w dół
+WindowsShortcuts.groups.11	Skopiuj zrzut aktywnego okna do schowka
+WindowsShortcuts.groups.12	Zależnie od ustawień otwórz narzędzie Wycinanie lub skopiuj cały ekran
+WindowsShortcuts.groups.13	Przenieś fokus na pierwszą sugerowaną akcję, jeśli jest dostępna
+WindowsShortcuts.groups.14	Przenieś fokus z Piaskownicy systemu Windows na komputer hosta
+WindowsShortcuts.groups.15	Zamknij aktywny dokument
+WindowsShortcuts.groups.16	Odśwież okno
+WindowsShortcuts.groups.17	Odśwież okno
+WindowsShortcuts.groups.18	Odśwież okno
+WindowsShortcuts.groups.19	Anuluj lub zatrzymaj
+WindowsShortcuts.groups.20	Przenoś fokus między elementami okna
+WindowsShortcuts.groups.21	Aktywuj pasek menu
+WindowsShortcuts.groups.22	Przełącz układ klawiatury
+WindowsShortcuts.groups.23	Włącz lub wyłącz chiński edytor IME
+WindowsShortcuts.groups.24	Szybkie ustawienia (Windows 11) lub Centrum akcji (Windows 10)
+WindowsShortcuts.groups.25	Przenieś fokus na wskazówkę systemu Windows
+WindowsShortcuts.groups.26	Włącz lub wyłącz HDR
+WindowsShortcuts.groups.27	Copilot lub wyszukiwanie (Windows 11)
+WindowsShortcuts.groups.28	Pokaż lub ukryj datę i godzinę
+WindowsShortcuts.groups.29	Przyciągnij okno do dolnej połowy ekranu
+WindowsShortcuts.groups.30	Przyciągnij okno do górnej połowy ekranu
+WindowsShortcuts.groups.31	Przenieś fokus na klawiaturę podczas dyktowania
+WindowsShortcuts.groups.32	Wycisz mikrofon lub wyłącz wyciszenie w obsługiwanych aplikacjach
+WindowsShortcuts.groups.33	Podejrzyj pulpit
+WindowsShortcuts.groups.34	Włącz lub wyłącz filtry kolorów (skrót musi być włączony)
+WindowsShortcuts.groups.35	Włącz lub wyłącz Narratora
+WindowsShortcuts.groups.36	Znajdź komputery w sieci
+WindowsShortcuts.groups.37	Szybka pomoc
+WindowsShortcuts.groups.38	Zresetuj sterownik graficzny, gdy ekran jest czarny
+WindowsShortcuts.groups.39	Poprzednia metoda wprowadzania
+WindowsShortcuts.groups.40	Otwórz ustawienia wyjścia dźwięku (Windows 11)
+WindowsShortcuts.groups.41	Zamknij Lupę
+WindowsShortcuts.groups.42	Centrum opinii
+WindowsShortcuts.groups.43	Ponownie przekonwertuj tekst za pomocą edytora IME
+WindowsShortcuts.groups.44	Game Bar
+WindowsShortcuts.groups.45	Pisanie głosowe
+WindowsShortcuts.groups.46	Zminimalizuj lub przywróć pozostałe okna
+WindowsShortcuts.groups.47	Recall (na obsługiwanych komputerach)
+WindowsShortcuts.groups.48	Otwórz panel przesyłania, aby wybrać wyświetlacz bezprzewodowy
+WindowsShortcuts.groups.49	Zablokuj komputer
+WindowsShortcuts.groups.50	Zminimalizuj wszystkie okna
+WindowsShortcuts.groups.51	Pomniejsz w Lupie
+WindowsShortcuts.groups.52	Powiadomienia i kalendarz
+WindowsShortcuts.groups.53	Włącz lub wyłącz blokadę obracania ekranu
+WindowsShortcuts.groups.54	Wybierz tryb projekcji
+WindowsShortcuts.groups.55	System > Informacje
+WindowsShortcuts.groups.56	Panel emoji
+WindowsShortcuts.groups.57	Panel emoji
+WindowsShortcuts.groups.58	Powiększ w Lupie
+WindowsShortcuts.groups.59	Zapisz zrzut całego ekranu w folderze Obrazy/Zrzuty ekranu
+WindowsShortcuts.groups.60	Wyszukiwanie w systemie Windows
+WindowsShortcuts.groups.61	Przywróć wysokość okna
+WindowsShortcuts.groups.62	Pełny ekran w aplikacjach UWP
+WindowsShortcuts.groups.63	Przywróć zminimalizowane okna
+WindowsShortcuts.groups.64	Nagraj fragment ekranu
+WindowsShortcuts.groups.65	Wyodrębnij tekst narzędziem Wycinanie
+WindowsShortcuts.groups.66	Poprzedni układ klawiatury
+WindowsShortcuts.groups.67	Rozciągnij okno w pionie
+WindowsShortcuts.groups.68	Przełączaj się między powiadomieniami
+WindowsShortcuts.groups.69	Następny układ klawiatury
+WindowsShortcuts.groups.70	Ustawienia ułatwień dostępu
+WindowsShortcuts.groups.71	Widgety
+WindowsShortcuts.groups.72	Menu szybkiego dostępu
+WindowsShortcuts.groups.73	Przełącz wprowadzanie między pulpitem a Windows Mixed Reality (starsze wersje)
+WindowsShortcuts.groups.74	Układy przyciągania (Windows 11)
+WindowsShortcuts.groups.75	Edycja tekstu
+WindowsShortcuts.groups.76	Usuń poprzedni znak
+WindowsShortcuts.groups.77	Usuń następny znak
+WindowsShortcuts.groups.78	Zaznacz wszystko
+WindowsShortcuts.groups.79	Pogrubienie
+WindowsShortcuts.groups.80	Kursywa
+WindowsShortcuts.groups.81	Podkreślenie
+WindowsShortcuts.groups.82	Usuń poprzednie słowo
+WindowsShortcuts.groups.83	Usuń następne słowo
+WindowsShortcuts.groups.84	Poprzednie słowo
+WindowsShortcuts.groups.85	Następne słowo
+WindowsShortcuts.groups.86	Następny akapit
+WindowsShortcuts.groups.87	Poprzedni akapit
+WindowsShortcuts.groups.88	Początek dokumentu
+WindowsShortcuts.groups.89	Koniec dokumentu
+WindowsShortcuts.groups.90	Znajdź tekst
+WindowsShortcuts.groups.91	Zamień tekst
+WindowsShortcuts.groups.92	Wklej jako zwykły tekst
+WindowsShortcuts.groups.93	Kopiuj zaznaczenie
+WindowsShortcuts.groups.94	Wklej zawartość schowka
+WindowsShortcuts.groups.95	Wytnij
+WindowsShortcuts.groups.96	Ponów
+WindowsShortcuts.groups.97	Następny wiersz
+WindowsShortcuts.groups.98	Poprzedni wiersz
+WindowsShortcuts.groups.99	Poprzedni znak
+WindowsShortcuts.groups.100	Następny znak
+WindowsShortcuts.groups.101	Początek wiersza
+WindowsShortcuts.groups.102	Koniec wiersza
+WindowsShortcuts.groups.103	Strona w dół
+WindowsShortcuts.groups.104	Strona w górę
+WindowsShortcuts.groups.105	Zwiększ wcięcie do następnego tabulatora
+WindowsShortcuts.groups.106	Rozszerz zaznaczenie o akapit w dół
+WindowsShortcuts.groups.107	Rozszerz zaznaczenie o akapit w górę
+WindowsShortcuts.groups.108	Zaznacz do końca dokumentu
+WindowsShortcuts.groups.109	Zaznacz do początku dokumentu
+WindowsShortcuts.groups.110	Zaznacz poprzednie słowo
+WindowsShortcuts.groups.111	Zaznacz następne słowo
+WindowsShortcuts.groups.112	Rozszerz zaznaczenie o wiersz w dół
+WindowsShortcuts.groups.113	Rozszerz zaznaczenie o wiersz w górę
+WindowsShortcuts.groups.114	Zaznacz do końca wiersza
+WindowsShortcuts.groups.115	Zaznacz do początku wiersza
+WindowsShortcuts.groups.116	Zaznacz poprzedni znak
+WindowsShortcuts.groups.117	Zaznacz następny znak
+WindowsShortcuts.groups.118	Rozszerz zaznaczenie o stronę w dół
+WindowsShortcuts.groups.119	Rozszerz zaznaczenie o stronę w górę
+WindowsShortcuts.groups.120	Eksplorator plików
+WindowsShortcuts.groups.121	Przejdź do paska adresu
+WindowsShortcuts.groups.122	Przejdź do paska adresu
+WindowsShortcuts.groups.123	Właściwości elementu
+WindowsShortcuts.groups.124	Wróć do poprzedniego folderu w historii
+WindowsShortcuts.groups.125	Wróć do poprzedniego folderu w historii
+WindowsShortcuts.groups.126	Przejdź do następnego folderu w historii
+WindowsShortcuts.groups.127	Przejdź do folderu nadrzędnego
+WindowsShortcuts.groups.128	Pokaż lub ukryj okienko podglądu
+WindowsShortcuts.groups.129	Pokaż lub ukryj okienko szczegółów
+WindowsShortcuts.groups.130	Przenieś element do Kosza
+WindowsShortcuts.groups.131	Przenieś element do Kosza
+WindowsShortcuts.groups.132	Usuń zaznaczony element z pominięciem Kosza
+WindowsShortcuts.groups.133	Przejdź do pola wyszukiwania plików
+WindowsShortcuts.groups.134	Przejdź do pola wyszukiwania plików
+WindowsShortcuts.groups.135	Wyszukaj pliki
+WindowsShortcuts.groups.136	Nowe okno Eksploratora plików
+WindowsShortcuts.groups.137	Dopasuj szerokość kolumn do zawartości (klawiatura numeryczna)
+WindowsShortcuts.groups.138	Rozwiń foldery w okienku nawigacji
+WindowsShortcuts.groups.139	Nowy folder
+WindowsShortcuts.groups.140	Poprzednia karta
+WindowsShortcuts.groups.141	Nowa karta
+WindowsShortcuts.groups.142	Zamknij bieżącą kartę, a jeśli jest ostatnia, zamknij okno
+WindowsShortcuts.groups.143	Następna karta
+WindowsShortcuts.groups.144	Przejdź na koniec listy plików
+WindowsShortcuts.groups.145	Przejdź na początek listy plików
+WindowsShortcuts.groups.146	Zmień nazwę elementu
+WindowsShortcuts.groups.147	Aktywuj pasek adresu, aby edytować ścieżkę
+WindowsShortcuts.groups.148	Odśwież folder
+WindowsShortcuts.groups.149	Przełączaj się między okienkami Eksploratora plików
+WindowsShortcuts.groups.150	Włącz lub wyłącz tryb pełnoekranowy
+WindowsShortcuts.groups.151	Zwiń folder lub zaznacz folder nadrzędny
+WindowsShortcuts.groups.152	Rozwiń folder lub zaznacz podfolder
+WindowsShortcuts.groups.153	Rozszerz zaznaczenie plików
+WindowsShortcuts.groups.154	Przenieś fokus bez zmiany zaznaczenia
+WindowsShortcuts.groups.155	Menu kontekstowe elementu
+WindowsShortcuts.groups.156	Rozwiń wszystkie podfoldery (klawiatura numeryczna)
+WindowsShortcuts.groups.157	Rozwiń folder (klawiatura numeryczna)
+WindowsShortcuts.groups.158	Zwiń folder (klawiatura numeryczna)
+WindowsShortcuts.groups.159	Pulpity wirtualne
+WindowsShortcuts.groups.160	Nowy pulpit wirtualny
+WindowsShortcuts.groups.161	Następny pulpit wirtualny
+WindowsShortcuts.groups.162	Poprzedni pulpit wirtualny
+WindowsShortcuts.groups.163	Zamknij bieżący pulpit wirtualny
+WindowsShortcuts.groups.164	Pasek zadań
+WindowsShortcuts.groups.165	Przenieś fokus na pierwszą ikonę w obszarze powiadomień
+WindowsShortcuts.groups.166	Przenieś fokus na następną aplikację na pasku zadań
+WindowsShortcuts.groups.167	Podczas poruszania się po pasku zadań przenieś fokus na poprzednią aplikację
+WindowsShortcuts.groups.168	Otwórz ustawienia paska zadań, gdy fokus znajduje się na jego elemencie
+WindowsShortcuts.groups.169	Przenieś ikonę z fokusem na pasku zadań
+WindowsShortcuts.groups.170	Wiersz polecenia
+WindowsShortcuts.groups.171	Kopiuj zaznaczony tekst lub wyślij sygnał przerwania, jeśli nic nie zaznaczono
+WindowsShortcuts.groups.172	Kopiuj zaznaczenie w konsoli
+WindowsShortcuts.groups.173	Wklej do konsoli
+WindowsShortcuts.groups.174	Wklej do konsoli
+WindowsShortcuts.groups.175	Włącz tryb oznaczania
+WindowsShortcuts.groups.176	Zaznacz blok tekstu w trybie oznaczania
+WindowsShortcuts.groups.177	Przesuń kursor w konsoli
+WindowsShortcuts.groups.178	Poprzednia strona konsoli
+WindowsShortcuts.groups.179	Następna strona konsoli
+WindowsShortcuts.groups.180	Przejdź na początek buforu w trybie oznaczania
+WindowsShortcuts.groups.181	Przejdź na koniec buforu w trybie oznaczania
+WindowsShortcuts.groups.182	Usuń do początku wiersza, a jeśli jest pusty, przewiń na początek buforu
+WindowsShortcuts.groups.183	Usuń do końca wiersza, a jeśli jest pusty, wróć do wiersza polecenia
+WindowsShortcuts.groups.184	Przewiń historię w górę
+WindowsShortcuts.groups.185	Przewiń historię w dół
+WindowsShortcuts.groups.186	Wstaw półpauzę – (gdy Lupa jest wyłączona)
+WindowsShortcuts.groups.187	Wstaw pauzę —
+WindowsShortcuts.groups.188	Nawigacja po menu
+WindowsShortcuts.groups.189	Zamknij podmenu
+WindowsShortcuts.groups.190	Otwórz podmenu
+WindowsShortcuts.groups.191	Okna dialogowe
+WindowsShortcuts.groups.192	Rozwiń aktywną listę
+WindowsShortcuts.groups.193	Następna karta okna dialogowego
+WindowsShortcuts.groups.194	Poprzednia karta okna dialogowego
+WindowsShortcuts.groups.195	Następny formant
+WindowsShortcuts.groups.196	Poprzedni formant
+WindowsShortcuts.groups.197	Zmień stan pola wyboru z fokusem
+WindowsShortcuts.groups.198	Przejdź do folderu nadrzędnego w oknie wyboru pliku
+WindowsShortcuts.groups.199	Wybierz inny przycisk opcji w grupie
+WindowsShortcuts.groups.200	Ustawienia
+WindowsShortcuts.groups.201	Przechodź między ustawieniami
+WindowsShortcuts.groups.202	Poprzednia strona ustawień
+WindowsShortcuts.groups.203	Aktywuj zaznaczony element ustawień
+WindowsShortcuts.groups.204	Aktywuj zaznaczony element ustawień
+WindowsShortcuts.groups.205	Poprzedni formant w ustawieniach
+WindowsShortcuts.groups.206	Następny formant w ustawieniach
+WindowsShortcuts.groups.207	Starsze funkcje systemu Windows 10
+WindowsShortcuts.groups.208	Otwórz Cortanę (starsze wersje Windows 10)
+WindowsShortcuts.groups.209	Pasek paneli
+WindowsShortcuts.groups.210	Powiadomienia My People (Shoulder Taps)
+WindowsShortcuts.groups.211	Pokaż polecenia w aplikacji pełnoekranowej
+WindowsShortcuts.groups.212	Przenieś kafelek w menu Start
+WindowsShortcuts.groups.213	Zgrupuj kafelki menu Start w folderze
+WindowsCommands.quickAdd	Szybkie dodawanie poleceń systemu Windows
+WindowsCommands.find	Szukaj według nazwy lub polecenia
+WindowsCommands.groups.0	Aplikacje i pliki
+WindowsCommands.groups.1	Kalkulator
+WindowsCommands.groups.2	Notatnik
+WindowsCommands.groups.3	Narzędzie Wycinanie
+WindowsCommands.groups.4	Paint
+WindowsCommands.groups.5	Tablica znaków
+WindowsCommands.groups.6	Eksplorator plików
+WindowsCommands.groups.7	Pobrane
+WindowsCommands.groups.8	Kosz
+WindowsCommands.groups.9	Narzędzia systemowe
+WindowsCommands.groups.10	Menedżer zadań
+WindowsCommands.groups.11	Podłączanie pulpitu zdalnego
+WindowsCommands.groups.12	Panel sterowania
+WindowsCommands.groups.13	Podgląd zdarzeń
+WindowsCommands.groups.14	Mikser głośności
+WindowsCommands.groups.15	Monitor zasobów
+WindowsCommands.groups.16	Informacje o systemie
+WindowsCommands.groups.17	Lupa
+WindowsCommands.groups.18	Klawiatura ekranowa
+WindowsCommands.groups.19	Ustawienia systemu Windows
+WindowsCommands.groups.20	Ustawienia ekranu
+WindowsCommands.groups.21	Ustawienia dźwięku
+WindowsCommands.groups.22	Ustawienia Bluetooth
+WindowsCommands.groups.23	Ustawienia sieci i Internetu
+WindowsCommands.groups.24	Aplikacje autostartu
+WindowsCommands.groups.25	Zainstalowane aplikacje
+WindowsCommands.groups.26	Windows Update
+WindowsCommands.groups.27	Zasilanie i sesja
+WindowsCommands.groups.28	Uruchom ponownie teraz
+WindowsCommands.groups.29	Uruchom ponownie za 60 sekund
+WindowsCommands.groups.30	Wyłącz teraz
+WindowsCommands.groups.31	Wyłącz za 60 sekund
+WindowsCommands.groups.32	Wyloguj się
+WindowsCommands.groups.33	Hibernacja
+WindowsCommands.groups.34	Anuluj zaplanowane wyłączenie lub ponowne uruchomienie
+MouseGestures.quickAddShortcut	Szybkie dodawanie skrótów klawiaturowych systemu Windows
+MouseGestures.clipboardHistory	Historia schowka
+MouseGestures.windowsSettings	Ustawienia systemu Windows
+MouseGestures.runDialog	Okno Uruchom
+MouseGestures.snapLeft	Przyciągnij okno do lewej
+MouseGestures.snapRight	Przyciągnij okno do prawej
+MouseGestures.paste	Wklej
+MouseGestures.undo	Cofnij
+MouseGestures.showDesktop	Pokaż lub ukryj pulpit
+MouseGestures.taskManager	Menedżer zadań
+MouseGestures.taskView	Widok zadań
+MouseGestures.edgeOrCorner	Krawędź lub róg
+MouseGestures.middleClick	Kliknięcie środkowym przyciskiem
+MouseGestures.cornerDwell	Aktywny róg
+MouseGestures.pickScreenPosition	Wybierz miejsce na obrysie ekranu.
+MouseGestures.keyPress	Naciśnięcie klawisza
+MouseGestures.triggerKey	Klawisz lub skrót wyzwalający
+MouseGestures.needTriggerKey	Najpierw zarejestruj klawisz wyzwalający.
+MouseGestures.directions	Gesty kierunkowe
+MouseGestures.freehand	Gest odręczny
+MouseGestures.samplesLabel	Wzory gestów
+MouseGestures.testGesture	Testuj gest
+MouseGestures.testHint	Narysuj ponownie, aby sprawdzić
+MouseGestures.drawSample	Przytrzymaj przycisk myszy i narysuj gest jednym ruchem.
+MouseGestures.currentGesture	Bieżący gest
+MouseGestures.trialMatch	Rozpoznano bieżący gest
+MouseGestures.trialOther	Rozpoznano inny gest
+MouseGestures.candidateRanking	Możliwe gesty według podobieństwa
+MouseGestures.ambiguousMatch	Dwa gesty są zbyt podobne
+MouseGestures.trialMiss	Brak jednoznacznego dopasowania
+MouseGestures.saveAsSample	Zapisz jako wzór
+MouseGestures.addSample	Dodaj wzór
+MouseGestures.removeSample	Usuń ten rysunek
+MouseGestures.similarShape	Podobny gest
+MouseGestures.recordedSamples	Zapisany wzór
+MouseGestures.validSample	Narysuj dłuższą linię, aby zapisać wzór.
+MouseGestures.scopes	Dotyczy
+MouseGestures.everywhere	Wszędzie
+MouseGestures.allApps	Wszystkie aplikacje
+MouseGestures.addApp	Dodaj aplikację
+MouseGestures.addAction	Dodaj akcję
+MouseGestures.drawInstead	Narysuj myszą
+MouseGestures.hideDrawing	Ukryj pole rysowania
+MouseGestures.editAction	Edytuj akcję
+MouseGestures.gesture	Gest
+MouseGestures.action	Akcja
+MouseGestures.does	Wykonuje
+MouseGestures.commandKind	Polecenie
+MouseGestures.shortcutSequence	Skróty (do 3 po kolei)
+MouseGestures.keysKind	Skrót klawiaturowy
+MouseGestures.runKind	Program
+MouseGestures.resetEverywhere	Przywróć domyślne gesty dla wszystkich aplikacji
+MouseGestures.resetApp	Przywróć domyślne gesty tej aplikacji
+MouseGestures.legend	Naciśnij prawy przycisk w kółku i puść przy strzałce
+MouseGestures.targetWindow	Gest działa w oknie, w którym naciśnięto prawy przycisk, nawet gdy kursor je opuści.
+MouseGestures.holdToDrag	Aby przeciągać prawym przyciskiem, odczekaj chwilę lub przytrzymaj Shift, Ctrl albo Alt.
+MouseGestures.passedToApp	Kliknięcie prawym przyciskiem przekazano aplikacji
+MouseGestures.browserPreset	zestaw dla przeglądarki
+MouseGestures.explorerPreset	zestaw dla Eksploratora plików
+MouseGestures.startEmpty	Zacznij bez zestawu gestów
+MouseGestures.noGesturesAdded	Nie dodano jeszcze żadnych gestów.
+MouseGestures.appGesturesOff	W tej aplikacji wszystkie gesty są wyłączone, także globalne.
+MouseGestures.noOwnGestures	Ta aplikacja nie ma własnych gestów. Gesty globalne nadal działają.
+MouseGestures.everywhereOff	Gesty globalne są wyłączone. Gesty dla poszczególnych aplikacji nadal działają. Włącz opcję „Wszędzie”, aby ponownie używać gestów globalnych.
+MouseGestures.useEverywhere	Użyj gestów dla wszystkich aplikacji
+MouseGestures.back	Wstecz
+MouseGestures.forward	Dalej
+MouseGestures.closeWebTab	Zamknij kartę przeglądarki
+MouseGestures.upOneFolder	Przejdź do folderu nadrzędnego
+MouseGestures.pickOne	Wybierz gest
+MouseGestures.orDraw	Wybierz gest powyżej lub narysuj go tutaj myszą
+MouseGestures.thisApp	Ta aplikacja
+MouseGestures.findCommand	Szukaj poleceń
+MouseGestures.keepGoing	Rysuj dalej…
+MouseGestures.tooShort	Gest jest za krótki. Spróbuj ponownie.
+MouseGestures.tooMany	Więcej niż dwa ruchy
+MouseGestures.notRecognized	Nie rozpoznano gestu. Wykonaj najwyżej dwa ruchy w górę, w dół, w lewo lub w prawo.
+MouseGestures.usedEverywhere	Akcja globalna
+MouseGestures.used	Używany
+MouseGestures.replaceAction	Zastąp akcję
+MouseGestures.runCommand	Uruchom polecenie WindowTabs
+MouseGestures.sendKeys	Wyślij skrót klawiszowy
+MouseGestures.runProgram	Uruchom program lub skrypt
+MouseGestures.chooseCommand	Wybierz polecenie…
+MouseGestures.programTarget	Program, skrypt lub łącze
+MouseGestures.programArgs	Argumenty (opcjonalnie)
+MouseGestures.runHidden	Ukryj okno przy uruchamianiu
+MouseGestures.runHiddenHelp	Włącz tę opcję, aby ukryć okno konsoli skryptów działających w tle. Pozostaw ją wyłączoną, jeśli chcesz widzieć okno aplikacji lub z niego korzystać.
+MouseGestures.chooseApp	Wybierz aplikację
+MouseGestures.browseFile	Przeglądaj…
+MouseGestures.noInstalledApps	Nie znaleziono aplikacji. Kliknij „Przeglądaj…”, aby wybrać plik.
+MouseGestures.chooseProgram	Wybierz program
+MouseGestures.executableFiles	Programy (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|Wszystkie pliki (*.*)|*.*
+MouseGestures.name	Nazwa (opcjonalna)
+MouseGestures.add	Dodaj
+MouseGestures.needGesture	Wybierz gest powyżej.
+MouseGestures.needCommand	Wybierz polecenie do uruchomienia.
+MouseGestures.needKeys	Kliknij pole skrótu i naciśnij klawisze do wysłania.
+MouseGestures.needTarget	Wpisz ścieżkę do programu, skrypt lub polecenie do wykonania.
+MouseGestures.edgeTop	Górna krawędź
+MouseGestures.edgeBottom	Dolna krawędź
+MouseGestures.edgeLeft	Lewa krawędź
+MouseGestures.edgeRight	Prawa krawędź
+MouseGestures.scrollUp	Przewiń w górę
+MouseGestures.scrollDown	Przewiń w dół
+MouseGestures.cornerTopLeft	Lewy górny róg
+MouseGestures.cornerTopRight	Prawy górny róg
+MouseGestures.cornerBottomLeft	Lewy dolny róg
+MouseGestures.cornerBottomRight	Prawy dolny róg
+MouseGestures.chooseAction	Wybierz akcję
+MouseGestures.noAction	Brak
+MouseGestures.deleteBinding	Usuń przypisanie
+MouseGestures.removeAction	Usuń akcję
+MouseGestures.customCommandsHeading	Własne programy i polecenia
+MouseGestures.customCommandsNote	Uruchamiaj aplikacje, skrypty lub narzędzia systemowe za pomocą skrótu klawiaturowego, palety poleceń lub gestu myszy.
+MouseGestures.addCustomCommand	Dodaj program lub polecenie
+MouseGestures.editCustomCommand	Edytuj program lub polecenie
+MouseGestures.customCommandsEmpty	Nie dodano jeszcze własnych programów ani poleceń.
+AppRules.differentPermissions	Inne uprawnienia
+AppRules.permissionGuide	Aplikacje oznaczone jako „Inne uprawnienia” nadal można grupować. Aby połączyć ikony na pasku zadań, uruchom WindowTabs i wszystkie aplikacje grupy z tymi samymi uprawnieniami. Jeśli to możliwe, używaj standardowych uprawnień.
+AppRules.permissionHint	Inne uprawnienia. Karty można grupować, ale przełączanie okien może być ograniczone. Aby połączyć ikony na pasku zadań, uruchom WindowTabs i wszystkie aplikacje grupy z tymi samymi uprawnieniami.
+AppRules.addApplication	Dodaj aplikację
+AppRules.deleteRule	Usuń
+AppRules.applicationRuleExists	Ta aplikacja ma już regułę grupowania.
+AppRules.groupingRules	Grupy wielu aplikacji
+AppRules.applications	Aplikacje
+AppRules.addGroup	Dodaj grupę
+AppRules.noGroups	Kliknij „Dodaj grupę”, aby połączyć okna różnych aplikacji.
+AppRules.selectRule	Wybierz grupę lub regułę do edycji. Zmiany zapisują się automatycznie.
+AppRules.newRule	Nowa reguła
+AppRules.groupRulesHelp	Grupuj okna różnych aplikacji. Kliknij aplikację w grupie, aby filtrować okna według tytułu okna lub karty, klasy okna albo wiersza polecenia lub usunąć aplikację z grupy. Jeśli aktywna reguła obejmuje wszystkie okna aplikacji, na liście powyżej nie można zmienić jej ustawień.
+AppRules.handMadeHelp	Utwórz grupę poleceniem „Nowa grupa” lub przeciągnij karty do siebie. Po ponownym uruchomieniu WindowTabs przywraca grupy nadal otwartych okien, po czym stosuje reguły i automatyczne grupowanie. „Rozgrupuj” usuwa grupę i rozdziela jej otwarte okna.
+AppRules.application	Aplikacja
+AppRules.chooseApplication	Dodaj aplikację
+AppRules.ungroup	Rozgrupuj
+AppRules.removeFromGroup	Usuń z grupy
+AppRules.multiPickHint	Przytrzymaj Ctrl i klikaj, aby zaznaczyć kilka aplikacji
+AppRules.browseApplication	Przeglądaj…
+AppRules.findApplication	Znajdź aplikację
+AppRules.applicationFiles	Aplikacje (*.exe)|*.exe
+AppRules.allWindows	Wszystkie okna
+AppRules.targetGroup	Grupa docelowa
+AppRules.chooseGroup	Istniejąca grupa
+AppRules.enabled	Włączone
+AppRules.addRule	Dodaj regułę
+AppRules.invalidRule	Nieprawidłowa reguła grupowania
+AppRules.requiredFields	Wybierz aplikację i grupę docelową.
+AppRules.requiredTitle	Wpisz tekst do dopasowania.
+AppRules.windowTitle	Tytuł okna
+AppRules.windowClass	Klasa okna
+AppRules.commandLine	Wiersz polecenia
+AppRules.tabTitle	Tytuł karty
+AppRules.tabTitleHint	Tytuł wyświetlany na karcie, w tym nazwa ustawiona samodzielnie.
+AppRules.windowTitleHint	Tekst na pasku tytułu może się zmieniać wraz z zawartością okna.
+AppRules.windowClassHint	Nazwa klasy okna zwykle nie zmienia się po ponownym uruchomieniu aplikacji. Użyj jej, jeśli tytuł często się zmienia.
+AppRules.commandLineHint	Porównywane są tylko argumenty uruchomienia, bez ścieżki do programu. Pozwala to odróżnić aplikacje uruchamiane przez ten sam program, np. pythonw lub java.
+AppRules.menuHeading	Które okna uwzględnić
+AppRules.noArguments	Nie znaleziono argumentów uruchomienia dla otwartych okien tej aplikacji.
+AppRules.openWindowsNow	Kliknij wartość, aby ją dodać. Wystarczy zgodność z jednym wierszem.
+AppRules.noOpenWindows	Aplikacja nie ma obecnie otwartych okien.
+AppRules.chipTip	Uwzględnij wszystkie okna lub filtruj według tytułu okna lub karty, klasy okna albo wiersza polecenia. Możesz też usunąć aplikację z grupy.
+AppRules.description	Wybierz, które aplikacje mają używać kart. Automatyczne grupowanie łączy okna jednej aplikacji w jedną grupę. Rozwiń aplikację, aby zobaczyć jej okna.
+AppRules.tabs	Karty
+AppRules.autoGroup	Automatyczne grupowanie
+AppRules.windowsApps	Aplikacje Windows
+AppRules.temporaryGroup	Karty są wyłączone dla tej aplikacji. Po ponownym uruchomieniu WindowTabs to okno nie wróci do grupy.
+AppRules.unidentifiedWindow	WindowTabs nie rozpoznaje tego okna, więc po ponownym uruchomieniu nie doda go z powrotem do grupy.
+AppRules.notKept	Inne okno miało taki sam tytuł. Po ponownym uruchomieniu WindowTabs to okno nie wróci do grupy.
+AppRules.handMadeGroups	Ręcznie zgrupowane okna
+AppRules.scanning	Skanowanie…
+Workspaces.workspace	Obszar roboczy
+Workspaces.group	Grupa
+Workspaces.expectedNumber	Wymagana jest prawidłowa liczba całkowita.
+Workspaces.expectedText	Oczekiwano tekstu.
+Workspaces.invalidDimensions	Zapisany rozmiar okna jest nieprawidłowy.
+Workspaces.attachmentFailed	Po przywróceniu nie udało się potwierdzić, do której grupy należy okno.
+Workspaces.independentWindows	Niezgrupowane okna
+Workspaces.launchMissing	Uruchamiaj brakujące aplikacje automatycznie
+Workspaces.launchMissingDescription	Jeśli podczas przywracania obszaru roboczego lub grupy brakuje okna, WindowTabs uruchamia odpowiednią aplikację i ponawia próbę.
+Workspaces.includeIndependent	Uwzględnij niezgrupowane okna
+Workspaces.independentDescription	Zapisuj położenie okien nienależących do żadnej grupy kart.
+Workspaces.groupsNow	Bieżące grupy
+Workspaces.groupsNowDescription	Zmień układ kart i paneli na tym pulpicie.
+Workspaces.savedWorkspaces	Zapisane obszary robocze
+Workspaces.savedDescription	Zapisz grupy i położenie okien.
+Workspaces.help	Jak korzystać\n1  Pogrupuj i rozmieść okna, a następnie kliknij „Zapisz obszar roboczy”.\n2  Wybierz obszar roboczy lub jedną z jego grup i kliknij „Przywróć zaznaczenie”.\n3  Aby zmienić nazwę lub sposób dopasowywania tytułów okien, kliknij element dwukrotnie albo wskaż go i kliknij przycisk edycji.\nWindowTabs najpierw szuka wśród otwartych okien. Jeśli tytuł się zmienił, nadal może rozpoznać okno po aplikacji.\nDomyślnie WindowTabs próbuje uruchomić aplikacje dla brakujących okien. Po wyłączeniu tej opcji możesz uruchamiać dostępne aplikacje z okna wyników.
+Workspaces.saveCurrent	Zapisz obszar roboczy
+Workspaces.restoreSelected	Przywróć zaznaczenie
+Workspaces.matchMethod	Sposób dopasowania
+Workspaces.exactMatch	Dokładne dopasowanie
+Workspaces.startsWith	Zaczyna się od
+Workspaces.endsWith	Kończy się na
+Workspaces.contains	Zawiera
+Workspaces.regularExpression	Wyrażenie regularne
+Workspaces.restoreTitle	Przywracanie obszaru roboczego
+Workspaces.restoredState	Przywrócono
+Workspaces.notFoundState	Nie znaleziono
+Workspaces.failedState	Nie udało się przywrócić
+Workspaces.notFoundHint	Te okna mogą być zamknięte lub powiązane aplikacje mogą być wyłączone.
+Workspaces.noneSaved	Nie zapisano jeszcze żadnego obszaru roboczego
+Workspaces.invalidSetting	Nieprawidłowe ustawienie obszaru roboczego
+Workspaces.dataWarnings	Dane obszaru roboczego
+Workspaces.titleInvalid	Brak tekstu do dopasowania lub tekst przekracza 4 096 znaków.
+Workspaces.unknownMatchMethod	Nieznany sposób dopasowania tytułu okna.
+Workspaces.expectedObject	Oczekiwano obiektu.
+Workspaces.expectedList	: oczekiwano listy.
+Workspaces.missingPlacement	Brak informacji o położeniu okna.
+Workspaces.invalidTabLayout	Zapisany układ kart jest nieprawidłowy. Grupa użyje bieżących ustawień domyślnych.
+Workspaces.invalidSplit	Zapisany widok dzielony jest nieprawidłowy. Grupa zostanie przywrócona bez podziału.
+Workspaces.noValidWindows	W tej grupie nie ma prawidłowych okien.
+Workspaces.unsupportedVersion	Ten format obszaru roboczego nie jest obsługiwany. Zapisane obszary robocze pozostaną bez zmian.
+Diagnostics.rawReport	Pokaż źródłowy JSON
+Diagnostics.taskbarSummary	Grupowanie na pasku zadań
+Diagnostics.noGroups	Brak grup z wieloma oknami
+Diagnostics.combined	Połączono
+Diagnostics.singleWindow	Jedno okno
+Diagnostics.displays	Monitory i skalowanie
+Diagnostics.primary	Główny
+Diagnostics.unknown	Nieznana skala
+Diagnostics.environmentTitle	Środowisko uruchomieniowe
+Diagnostics.recentCrashes	Ostatnie awarie
+Diagnostics.description	Raport nie zawiera tytułów okien ani ścieżek plików. Sprawdź go przed udostępnieniem, zwłaszcza jeśli dołączasz szczegóły okien.
+Diagnostics.copyReport	Kopiuj raport w formacie JSON
+Diagnostics.includeWindowsHelp	Dołącz szczegóły okien, takie jak nazwa programu, klasa okna i ustawienia kart. Tytuły okien zostaną pominięte.
+Diagnostics.refreshReport	Odśwież raport
+Diagnostics.reportCopied	Skopiowano raport
+Diagnostics.reportRefreshed	Odświeżono raport
+Diagnostics.reportTitle	Raport diagnostyczny
+Diagnostics.projectPage	Strona projektu
+Diagnostics.reportIssue	Zgłoś problem
+Diagnostics.releases	Zobacz wydania
+Diagnostics.releasesHint	Zobacz wydania ↗
+Diagnostics.openCrashLog	Dziennik awarii
+Diagnostics.resourcesTitle	Zasoby
+Diagnostics.resourcesHelp	Sprawdź użycie procesora i pamięci przez WindowTabs.
+Diagnostics.chartsHelp	Włącz rejestrowanie, aby śledzić zmiany użycia zasobów w czasie.
+Diagnostics.charts	Wykresy
+Diagnostics.chartsCpuMemory	Procesor i pamięć
+Diagnostics.chartsSystemObjects	Obiekty systemowe
+Diagnostics.chartsWindowEvents	Zdarzenia okien
+Diagnostics.chartsGroupsTabs	Grupy i karty
+Diagnostics.pointForMeaning	Wskaż element, aby zobaczyć jego opis.
+Diagnostics.privateMemoryMeaning	Pamięć przydzielona wyłącznie WindowTabs, w tym strony przeniesione na dysk.
+Diagnostics.dotNetObjectsMeaning	Pamięć zajmowana przez obiekty .NET, bez podglądów kart.
+Diagnostics.heapFreeMeaning	Miejsce na nowe obiekty zarezerwowane na stercie .NET.
+Diagnostics.tabPicturesMeaning	Najnowszy zrzut każdego zasłoniętego okna używany w podglądzie karty.
+Diagnostics.compiledCodeMeaning	Kod kompilowany przez .NET dla tego procesora podczas działania WindowTabs.
+Diagnostics.libraryDataMeaning	Zapisywalne dane bibliotek Windows i .NET załadowanych przez WindowTabs.
+Diagnostics.threadStacksMeaning	Pamięć używana przez każdy wątek do wywołań funkcji i przechowywania zmiennych lokalnych.
+Diagnostics.otherMemoryMeaning	Pozostała pamięć prywatna, w tym pamięć używana przez biblioteki natywne.
+Diagnostics.cpuMeaning	Średni procent łącznej mocy procesorów wykorzystywany przez WindowTabs w okresie pomiaru.
+Diagnostics.physicalMemoryMeaning	Pamięć RAM używana przez WindowTabs, w miarę możliwości bez pamięci współdzielonej.
+Diagnostics.threadsMeaning	Każda grupa ma własny wątek. Do pozostałych zadań WindowTabs używa dodatkowych wątków.
+Diagnostics.handlesMeaning	Otwarte uchwyty do obiektów systemowych, takich jak pliki, procesy i zdarzenia.
+Diagnostics.gdiObjectsMeaning	Zasoby graficzne, takie jak mapy bitowe, czcionki i pędzle.
+Diagnostics.userObjectsMeaning	Obiekty interfejsu, takie jak okna, menu i ikony.
+Diagnostics.eventHooksMeaning	Łączna liczba hooków, które odbierają zdarzenia okien, w tym hooków globalnych.
+Diagnostics.desktopHooksMeaning	Hooki śledzące m.in. zmiany aktywnego okna we wszystkich aplikacjach na pulpicie.
+Diagnostics.groupsMeaning	Grupy okien z paskiem kart, w tym grupy z jednym oknem.
+Diagnostics.tabsMeaning	Łączna liczba okien we wszystkich grupach.
+Diagnostics.dotNetObjects	Obiekty .NET
+Diagnostics.heapFree	Wolne miejsce na stercie
+Diagnostics.compiledCode	Skompilowany kod
+Diagnostics.libraryData	Dane bibliotek
+Diagnostics.threadStacks	Stosy wątków
+Diagnostics.otherMemory	Inne
+Diagnostics.collecting	Trwa pomiar…
+Diagnostics.cpu	CPU
+Diagnostics.privateMemory	Pamięć prywatna
+Diagnostics.physicalMemory	Pamięć fizyczna
+Diagnostics.managedHeap	Sterta .NET
+Diagnostics.tabPictures	Podglądy kart
+Diagnostics.threads	Wątki
+Diagnostics.handles	Uchwyty
+Diagnostics.gdiObjects	Obiekty GDI
+Diagnostics.userObjects	Obiekty USER
+Diagnostics.eventHooks	Hooki zdarzeń
+Diagnostics.desktopHooks	Hooki globalne
+Diagnostics.groups	Grupy
+Diagnostics.tabs	Karty

@@ -258,11 +258,7 @@ module Commands =
     let private triggerText : (GestureAction -> string) ref = ref (fun _ -> "")
     let private triggersNow() = Services.settings.getValue "mouseTriggers" :?> MouseTriggerTable
     let private both (a:LocalizedText) (b:LocalizedText) =
-        let join (x:string) (y:string) = x+" · "+y
-        { en=join a.en b.en; zh=join a.zh b.zh; ja=join a.ja b.ja; ar=join a.ar b.ar; ko=join a.ko b.ko
-          zhHant=join a.zhHant b.zhHant; es=join a.es b.es; fr=join a.fr b.fr; de=join a.de b.de; pt=join a.pt b.pt
-          it=join a.it b.it; ru=join a.ru b.ru; hi=join a.hi b.hi; id=join a.id b.id; vi=join a.vi b.vi
-          tr=join a.tr b.tr; pl=join a.pl b.pl; nl=join a.nl b.nl; th=join a.th b.th; uk=join a.uk b.uk }
+        LocalizedText.dynamic (fun code -> a.forLanguage code + " · " + b.forLanguage code)
     /// Each edge input, then each corner: its id, its name, what it holds and how
     /// to set it, as the Mouse Gestures page has them.
     let screenTriggerSettings =

@@ -1,0 +1,1368 @@
+GroupTemplates.unreadable	この形式のグループテンプレートは WindowTabs で読み取れません。保存済みのテンプレートは変更されません。
+GroupTemplates.locationUnavailable	エクスプローラーで現在の場所を読み取れませんでした。フォルダーを開いてグループを再度保存してください。
+GroupTemplates.saveAsTemplate	テンプレートとして保存
+GroupTemplates.launchNewGroup	新しいグループを開く
+GroupTemplates.captureFailed	グループを保存できません。各タブのアプリやフォルダーにアクセスできるか確認してください。
+GroupTemplates.saving	グループを保存しています。完了後にもう一度お試しください。
+GroupTemplates.saveFromGroup	グループをテンプレートとして保存…
+GroupTemplates.description	グループをテンプレートとして保存すると、後でまとめて開けます。
+GroupTemplates.choose	保存するグループを選択
+GroupTemplates.items	起動する項目
+GroupTemplates.addItem	項目を追加
+GroupTemplates.removeItem	削除
+GroupTemplates.title	グループテンプレート
+GroupTemplates.save	現在のグループをテンプレートとして保存
+GroupTemplates.openGroup	テンプレートから新しいグループを開く
+GroupTemplates.manage	グループテンプレートを管理
+GroupTemplates.edit	編集
+GroupTemplates.delete	テンプレートを削除
+GroupTemplates.target	アプリ、フォルダー、ファイル
+GroupTemplates.arguments	起動引数
+GroupTemplates.addFolder	フォルダーを追加…
+GroupTemplates.chooseDirectory	フォルダーを選択…
+GroupTemplates.directory	作業ディレクトリ
+GroupTemplates.help	グループのアプリとフォルダーをタブ順に保存します。未保存の内容やアプリのセッションは含まれません。
+GroupTemplates.invalid	重複しない名前を入力し、項目を1つ以上残してください。すべてのパスが存在するか確認してください。作業ディレクトリ欄は空欄でも構いません。
+GroupTemplates.groupClosed	追加先のグループは閉じられました。
+GroupTemplates.alreadyOpen	既に開いているウィンドウがあり、新しいウィンドウは見つかりませんでした。
+GroupTemplates.leftGroup	ウィンドウが閉じられたか、新しいグループから外されました。
+GroupTemplates.groupUnconfirmed	ウィンドウがまだ新しいグループにあるか確認できませんでした。
+GroupTemplates.attachFailed	ウィンドウは開きましたが、時間内にグループに追加されませんでした。
+GroupTemplates.unknownApp	不明なアプリ
+GroupTemplates.hostOnly	このアプリの起動方法を特定できませんでした。
+GroupTemplates.missingTarget	ファイルまたはフォルダーが見つかりません。
+GroupTemplates.editNotSaved	変更は保存されませんでした。利用できない項目を確認するか、一覧から削除してください。
+GroupTemplates.noneSaved	起動できる項目がないため、テンプレートは保存されませんでした。
+GroupTemplates.packageDirectory	このアプリには実行エイリアスがありません。作業ディレクトリ欄を空にして起動してください。
+Common.ok	OK
+Common.cancel	キャンセル
+Common.save	保存
+Common.edit	編集
+Common.refresh	更新
+Common.name	名称
+Common.title	タイトル
+Common.left	左
+Common.top	上
+Common.bottom	下
+Common.center	中央
+Common.right	右
+Common.never	しない
+Common.whenMaximized	最大化時
+Common.always	常に
+Common.operationFailed	操作に失敗しました
+Messages.alreadyRunning	WindowTabs は既に実行中です。
+Messages.couldNotContinue	WindowTabs の実行を続けられません
+Messages.settingsSaveFailed	設定を保存できませんでした
+Messages.settingsError	設定エラー
+Updates.prereleases	プレリリース版
+Updates.prereleaseHint	プレリリース版で新機能をいち早く試せます。動作が不安定な場合があります。
+Updates.skip	このバージョンをスキップ
+Updates.reminders	このバージョンの更新通知
+Updates.skipped	このバージョンの通知はオフです
+Updates.saveOnly	ダウンロードのみ
+Updates.save	ファイルをダウンロード
+Updates.downloaded	ダウンロード完了
+Updates.saved	もう一度ダウンロード
+Updates.title	WindowTabs の更新
+Updates.available	更新があります
+Updates.check	今すぐ確認
+Updates.checking	確認中…
+Updates.latest	最新版です
+Updates.failed	更新を確認できませんでした
+Updates.download	ダウンロードページへ
+Updates.install	ダウンロードして更新
+Updates.installed	WindowTabs を {0} に更新しました
+Updates.restartHint	更新を完了するため WindowTabs が再起動します
+Updates.connecting	接続中…
+Updates.downloading	ダウンロード中
+Updates.verifying	検証中…
+Updates.installFailed	更新に失敗しました。このバージョンは GitHub からダウンロードできます。
+Updates.openRelease	リリースページを開く
+Updates.automatic	更新を自動的に確認
+Updates.description	GitHub の WindowTabs リリースページで新しいバージョンを毎日確認します
+Tray.exit	WindowTabs を終了
+Tray.errorTitle	WindowTabs で問題が発生しました
+Tray.errorText	WindowTabs は引き続き動作しています。クリックするとクラッシュログで詳細を確認できます。
+MagicCards.fileExplorer	エクスプローラー
+MagicCards.window	ウィンドウ
+SwitchScope.group	グループ内
+TabMenu.globalBorder	既定のグループ枠
+TabMenu.useGlobalBorder	全体の設定を使用
+TabMenu.borderPreview	アクティブなウィンドウ
+TabMenu.borderThickness	太さ
+TabMenu.borderCornerRadius	角の半径
+TabMenu.borderBehavior	動作
+TabMenu.borderTabs	タブバーを含める
+TabMenu.borderActiveOnly	非アクティブ時は枠を薄くせずに隠す
+TabMenu.borderOpacityUnit	不透明度 (%)
+TabMenu.borderInvalid	#RRGGBB を入力
+TabMenu.borderHex	カスタム色 (HEX)
+TabMenu.borderMatch	ウィンドウの角に合わせる
+TabMenu.borderCornerHint	ウィンドウに合わせて角の丸みを自動調整します。最大化したウィンドウの角は常に直角になります。
+TabMenu.borderAutoRadius	角を自動調整
+TabMenu.borderOpacity	グループ枠の不透明度
+TabMenu.showGroupBorder	このグループの枠を表示
+TabMenu.groupBorder	グループ枠
+TabMenu.borderWidth	グループ枠の太さ
+TabMenu.borderColor	グループ枠の色
+TabMenu.borderAuto	グループの色を使用
+TabMenu.borderOff	オフ
+TabMenu.borderEdit	グループ枠…
+TabMenu.borderPalette	色
+TabMenu.borderRadius	グループ枠の角の半径
+TabMenu.borderReset	リセット
+TabMenu.borderSquare	直角
+TabMenu.borderSample	プレビュー
+TabMenu.borderPinned	最前面表示を解除すると枠が表示されます
+TabMenu.borderSingle	ウィンドウをもう一つ追加すると枠が表示されます
+TabMenu.taskbarIcon	タスクバーアイコン
+TabMenu.iconDocument	ドキュメント
+TabMenu.iconDrive	ドライブ
+TabMenu.iconPrinter	プリンター
+TabMenu.iconRecycle	ごみ箱
+TabMenu.setTabIcon	タブアイコンを設定
+TabMenu.setTaskbarIcon	タスクバーのアイコンを設定
+TabMenu.chooseEmoji	絵文字またはテキストを選択…
+TabMenu.searchEmoji	絵文字を検索
+TabMenu.emojiLoading	絵文字を読み込んでいます…
+TabMenu.emojiUnavailable	絵文字を読み込めませんでした。「よく使う項目」タブをお試しください。
+TabMenu.emojiEmpty	一致する絵文字がありません
+TabMenu.emojiCategories.0	よく使う項目
+TabMenu.emojiCategories.1	顔と感情
+TabMenu.emojiCategories.2	人と動作
+TabMenu.emojiCategories.3	動物と自然
+TabMenu.emojiCategories.4	食べ物と飲み物
+TabMenu.emojiCategories.5	旅行と場所
+TabMenu.emojiCategories.6	活動と物
+TabMenu.emojiCategories.7	記号と旗
+TabMenu.emojiResults	検索結果
+TabMenu.emojiTones.0	デフォルトの肌の色
+TabMenu.emojiTones.1	明るい肌の色
+TabMenu.emojiTones.2	やや明るい肌の色
+TabMenu.emojiTones.3	中間の肌の色
+TabMenu.emojiTones.4	やや濃い肌の色
+TabMenu.emojiTones.5	濃い肌の色
+TabMenu.systemEmojiHint	Win + .（ピリオド）を押して Windows の絵文字を選択します。
+TabMenu.customIconInput	絵文字を貼り付けるかテキストを入力
+TabMenu.noIconChoices	利用できるアイコンがありません
+TabMenu.iconStar	星
+TabMenu.iconHeart	ハート
+TabMenu.iconHome	ホーム
+TabMenu.iconFolder	フォルダー
+TabMenu.iconNote	メモ
+TabMenu.iconBook	読書
+TabMenu.iconWork	仕事
+TabMenu.iconTools	ツール
+TabMenu.iconMusic	音楽
+TabMenu.iconGame	ゲーム
+TabMenu.iconGlobe	ウェブ
+TabMenu.iconCoffee	休憩
+TabMenu.currentIcon	現在のアイコン
+TabMenu.tabIcon	タブアイコン
+TabMenu.systemTabIcons	Windows アイコン
+TabMenu.appTabIcons	開いているアプリ
+TabMenu.recentTabIcons	最近のカスタムアイコン
+TabMenu.iconApplication	アプリ
+TabMenu.iconInformation	情報
+TabMenu.iconWarning	警告
+TabMenu.iconError	エラー
+TabMenu.iconQuestion	質問
+TabMenu.iconShield	シールド
+TabMenu.closeSelected	選択したタブを閉じる
+TabMenu.windowBehavior	ウィンドウの動作
+TabMenu.groupTopmost	グループを常に手前に表示
+TabMenu.keepWindowSizes	各ウィンドウのサイズと位置を保持
+TabMenu.transparentMode	グループ内の非アクティブなウィンドウを画面外に置く
+TabMenu.transparentModeNote	半透明のウィンドウに便利です。
+TabMenu.dragToPlace	タブを右ボタンでウィンドウの端に沿ってドラッグ
+TabMenu.dragToChangePosition	タブを右ボタンでウィンドウの別の端までドラッグ
+TabMenu.draggedPlace	カスタム位置
+TabMenu.split	分割表示
+TabMenu.splitPickRight	右側にウィンドウを配置…
+TabMenu.splitPickBelow	下側にウィンドウを配置…
+TabMenu.splitPickLeft	左側にウィンドウを配置…
+TabMenu.splitPickAbove	上側にウィンドウを配置…
+TabMenu.splitEmpty	ここにタブまたはウィンドウをドロップ
+TabMenu.splitChoose	ウィンドウを選択…
+TabMenu.splitOr	または
+TabMenu.click	クリック
+TabMenu.pickAdd	追加
+TabMenu.pickToggle	選択を切り替え
+TabMenu.pickMultiple	複数選択
+TabMenu.pickRange	範囲選択
+TabMenu.closeWindows	ウィンドウを閉じる…
+TabMenu.addSelectedCount	選択したウィンドウを追加 ({0})
+TabMenu.createGroupCount	新しいグループ ({0})
+TabMenu.addToWindowGroup	このウィンドウのグループに追加：{0}
+TabMenu.closeSelectedCount	選択したウィンドウを閉じる ({0})
+TabMenu.selectionHidden	選択したウィンドウのうち {0} 件は現在の検索結果に含まれていません
+TabMenu.pinnedProtected	固定済み・保護中
+TabMenu.confirmSelection	確定
+TabMenu.addExisting	既存のウィンドウを追加
+TabMenu.splitSearch	このペインに表示するウィンドウをタイトルまたはアプリ名で検索
+TabMenu.splitShow	分割表示に戻す
+TabMenu.splitNoWindows	他のウィンドウはありません
+TabMenu.splitMerge	分割表示を終了
+TabMenu.splitMakeStacked	上下に切り替え
+TabMenu.splitMakeSideBySide	左右に切り替え
+TabMenu.splitSwap	ペインを入れ替え
+TabMenu.splitEqual	均等に分割
+TabMenu.splitRatio	分割境界
+TabMenu.splitFailed	各ウィンドウを分割領域に収められないため、分割表示を終了しました。
+TabMenu.top	上部
+TabMenu.bottom	下部
+TabMenu.showIconsOnly	アイコンのみ表示
+TabMenu.newTab	新しいタブ
+TabMenu.renameTab	名前を変更
+TabMenu.restoreTabName	名前をリセット
+TabMenu.pinTab	固定
+TabMenu.unpinTab	固定を解除
+TabMenu.sortTabs	アプリとタイトル順に並べ替え
+TabMenu.combineTaskbarIcons	タスクバーアイコンをまとめる
+TabMenu.combineBlockedPermissions	アイコンをまとめられません。WindowTabs とグループ内のすべてのアプリが同じ権限で実行されているか確認してください。
+TabMenu.combineBlockedDesktop	各ウィンドウがどの仮想デスクトップにあるかを Windows から取得できないため、アイコンをまとめられません。
+TabMenu.combineBlockedPlacement	Windows がタスクバーのボタンをこの仮想デスクトップに移動することを許可しなかったため、アイコンをまとめられません。
+TabMenu.chooseTabIconFile	ファイルから選択…
+TabMenu.changeTabIcon	タブアイコンを変更…
+TabMenu.restoreTabIcon	タブアイコンを元に戻す
+TabMenu.invalidTabIcon	このファイルをアイコンや画像として読み込めません。
+TabMenu.changeTaskbarIcon	タスクバーアイコンを変更…
+TabMenu.restoreTaskbarIcon	タスクバーアイコンを元に戻す
+TabMenu.taskbarIconFiles	アイコン ファイル (*.ico, *.png, *.jpg, *.jpeg, *.bmp, *.gif, *.exe, *.dll)|*.ico;*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.exe;*.dll|すべてのファイル (*.*)|*.*
+TabMenu.numberShortcut	番号でタブを切り替え
+TabMenu.tabShortcuts	タブのショートカットを使う
+TabMenu.enableTabs	タブを使う
+TabMenu.autoGroupWindows	ウィンドウを自動グループ化
+TabMenu.close	閉じる
+TabMenu.closeOthers	他のタブを閉じる
+TabMenu.closeToRight	右側のタブを閉じる
+TabMenu.closeBelow	下のタブを閉じる
+TabMenu.closeAll	すべてのタブを閉じる
+TabMenu.settings	設定…
+DropMenu.copy	コピー
+DropMenu.move	移動
+DropMenu.moveTo	%1 へ移動
+DropMenu.copyTo	%1 へコピー
+TitleBarDrop.holdShift	Shift キーを押したまま
+TitleBarDrop.holdCtrl	Ctrl キーを押したまま
+TitleBarDrop.off	オフ
+SettingsWindow.title	WindowTabs の設定
+SettingsWindow.search	検索
+SettingsWindow.searchSettings	設定を検索
+SettingsWindow.searchSuggestions	検索候補
+SettingsWindow.sidebar	サイドバー
+SettingsWindow.searchResults	検索結果
+SettingsWindow.noMatches	一致する設定はありません。
+SettingsWindow.followWindows	Windows に従う
+SettingsWindow.howToUse	使い方
+SettingsWindow.pageScroll	ページのスクロールバー
+Pages.general	全般
+Pages.appearance	外観
+Pages.shortcuts	ショートカット
+Pages.appRules	アプリのルール
+Pages.workspaces	ワークスペース
+Pages.diagnostics	サポート
+Pages.mouseGestures	ジェスチャー
+Settings.colorWords	タブ 色 カラー
+Settings.tabTextWords	タブの文字 タブ テキスト 文字 タイトル フォント 色 閉じるボタン
+Settings.sizeWords	サイズ 大きさ
+Settings.hotkeyWords	ホットキー
+Settings.theme.caption	テーマ
+Settings.theme.description	「システム」を選ぶと、Windows のアプリの設定に合わせてライト モードとダーク モードが切り替わります。
+Settings.theme.keywords	ダークモード
+Settings.language.caption	言語
+Settings.language.description	「Windows に従う」を選ぶと、Windows の表示言語が使われます。対応していない言語の場合は英語で表示されます。
+Settings.language.keywords	表示言語
+Settings.launchAtSignIn.caption	Windows と同時に起動
+Settings.launchAtSignIn.description	サインイン後、システムトレイで動作します。
+Settings.launchAtSignIn.keywords	スタートアップ 自動起動
+Settings.restoreSession.caption	サインイン後に前回のセッションを復元
+Settings.restoreSession.description	ウィンドウのグループ、位置、分割表示のレイアウトを復元します。
+Settings.restoreSession.keywords	セッション 再起動
+Settings.enableTabsByDefault.caption	新しいアプリでタブを使う
+Settings.enableTabsByDefault.description	変更後に初めて検出されたアプリにのみ適用されます。既存のアプリのタブ設定は変わりません。
+Settings.dimInactiveGroups.caption	非アクティブなグループのタブの色を薄くする
+Settings.dimInactiveGroups.description	アクティブなグループを見分けやすくします。
+Settings.dimInactiveGroups.keywords	薄く 暗く
+Settings.mouseGestures.caption	ジェスチャーを使う
+Settings.mouseGestures.description	マウスの右ボタンを押したままジェスチャーを描くか、設定したキーを押すとアクションを実行できます。
+Settings.mouseGestures.keywords	マウスジェスチャー ストローク ドラッグ 右クリック
+Settings.gestureHint.caption	ジェスチャーの入力中にヒントを表示
+Settings.gestureHint.description	入力中のジェスチャーで実行される操作をポインターの横に表示します。
+Settings.gestureHint.keywords	ツールチップ マウスジェスチャー
+Settings.gestureTrail.caption	描画中に軌跡を表示
+Settings.gestureTrail.description	マウスの右ボタンを押している間、ポインターの軌跡を画面に表示します。
+Settings.gestureTrail.keywords	マウスジェスチャー 軌跡 線 ストローク
+Settings.screenEdge.caption	画面端
+Settings.screenEdge.description	画面の外縁でホイールを回すかマウスの中央ボタンをクリックすると、アクションを実行できます。
+Settings.screenEdge.keywords	マウスジェスチャー 画面端 ホイール 中クリック 音量
+Settings.hotCorners.caption	画面の四隅
+Settings.hotCorners.description	画面の外側の角にポインターをしばらく置くと、アクションを実行できます。
+Settings.hotCorners.keywords	マウスジェスチャー ホットコーナー 四隅
+Settings.freehandSimilarity.caption	フリーハンドジェスチャーの最小類似度（%）
+Settings.freehandSimilarity.description	最も似ているジェスチャーの類似度がこの値以上の場合にのみ、アクションを実行します。
+Settings.freehandSimilarity.keywords	マウスジェスチャー 形状 一致 しきい値 感度
+Settings.hotCornerDelay.caption	画面の隅での実行待ち時間（ミリ秒）
+Settings.hotCornerDelay.description	画面の隅にポインターを置いてからアクションを実行するまでの時間です。
+Settings.hotCornerDelay.keywords	ホットコーナー 遅延 待機 時間 ミリ秒
+Settings.pauseInFullScreen.caption	全画面アプリの実行中は一時停止
+Settings.pauseInFullScreen.description	全画面表示中はアプリ側でショートカットとジェスチャーを処理します。アプリを閉じるか全画面表示を終了すると、WindowTabs の通知が表示されます。
+Settings.pauseInFullScreen.keywords	フルスクリーン 応答不可
+Settings.keepStrip	細いバー
+Settings.hideFully	完全に隠す
+Settings.followAutoHide	既定
+Settings.autoHideStyle.caption	非表示にする方法
+Settings.autoHideStyle.description	細いバー（非表示時はグループのタイトルバー）にマウスを重ねるとタブが表示されます。
+Settings.autoHideStyle.keywords	タブ 自動非表示 マウスオーバー ポインター
+Settings.hideSingleTab.caption	ウィンドウが1つのときの非表示方法
+Settings.hideSingleTab.description	既定では自動非表示の設定に従います。
+Settings.hideSingleTab.keywords	単一タブ 自動的に隠す
+Settings.autoHide.caption	タブを自動的に隠す
+Settings.autoHide.description	タブバーを隠すタイミングを選択します。
+Settings.autoHide.keywords	折りたたみ
+Settings.titleBarDrop.caption	タイトルバーをドラッグしてグループ化
+Settings.titleBarDrop.description	タイトルバーをドラッグし、そのウィンドウのタブを別のウィンドウのタブに近づけてから離します。
+Settings.titleBarDrop.keywords	ドラッグ ドロップ ウィンドウ 結合
+Settings.groupBorderStyle.description	既定の枠のスタイルとタブバーを含めるかどうかを設定します。
+Settings.groupBorderStyle.keywords	枠線 輪郭 HEX 角丸 不透明度 太さ 色 半径 タブバー アクティブ 非アクティブ 動作
+Settings.borderIncludesTabs.caption	グループ枠にタブバーを含める
+Settings.borderIncludesTabs.description	ウィンドウの外に表示されるタブバーも枠で囲みます。
+Settings.borderIncludesTabs.keywords	囲む 枠線 タブバー
+Settings.activeGroupBorderOnly.caption	アクティブなグループの枠のみ表示
+Settings.activeGroupBorderOnly.description	非アクティブな枠を薄くせずに隠します。
+Settings.activeGroupBorderOnly.keywords	フォーカス 非アクティブ 枠線
+Settings.showGroupBorders.caption	グループ枠を表示
+Settings.showGroupBorders.description	ウィンドウが 2 つ以上あるグループを枠で囲みます。
+Settings.showGroupBorders.keywords	枠線 太さ 輪郭 角丸
+Settings.iconsOnly.description	タブにタイトルを出さず、アイコンだけを表示します。
+Settings.iconsOnly.keywords	コンパクト タイトル
+Settings.showTabsOnSwitch.caption	切り替え後にタブを一時的に表示
+Settings.showTabsOnSwitch.description	タブバーを約 1 秒間表示し、どのタブが選択されているか確認できるようにします。
+Settings.showTabsOnSwitch.keywords	一時表示
+Settings.tabPosition.caption	タブバーの位置
+Settings.tabPosition.keywords	移動 縦 横 サイドバー 上 下 左 右
+Settings.tabColumnWidthHint	左右に配置したタブバーの端をドラッグすると、グループごとに幅を変更できます。最小幅ではアイコンのみが表示されます。
+Settings.tabColumnWidth.caption	縦タブ幅
+Settings.tabColumnWidth.keywords	縦 サイドバー 幅 サイズ
+Settings.tabAlignment.caption	タブの配置
+Settings.tabAlignment.description	タブ上でマウスの右ボタンを押したまま、ウィンドウの端に沿ってタブバーをドラッグすることもできます。
+Settings.tabAlignment.keywords	移動 配置 位置
+Settings.combineTaskbarIcons.caption	グループのタスクバーアイコンをまとめる
+Settings.combineTaskbarIcons.keywords	結合
+Settings.replaceAltTab.caption	Alt+Tab に WindowTabs を使う
+Settings.replaceAltTab.description	Windows 標準のウィンドウ切り替えを置き換えます。
+Settings.replaceAltTab.keywords	タスク切り替え
+Settings.switcherStyle.caption	スイッチャーの表示
+Settings.switcherStyle.description	横並びのアイコン、縦並びのリスト、または Magic カード。
+Settings.switcherStyle.keywords	レイアウト
+Settings.switcherShortcuts.caption	ウィンドウ切り替えのショートカットを使う
+Settings.switcherShortcuts.description	Q で検索、F で選択キーを表示、G で開始時のウィンドウのグループ、T で選択中のウィンドウのグループを表示します。G または T を再度押すと戻ります。
+Settings.switcherShortcuts.keywords	Alt+Tab
+Settings.groupWindowsInSwitcher.caption	Alt+Tab でウィンドウをグループごとに表示
+Settings.groupWindowsInSwitcher.description	グループごとに 1 項目として表示し、タスクバーのボタンと同じアイコンを使います。
+Settings.groupWindowsInSwitcher.keywords	切り替え
+Settings.nextTab.caption	次のタブに切り替え
+Settings.nextTab.description	このグループで次のタブのウィンドウを表示します。
+Settings.previousTab.caption	前のタブに切り替え
+Settings.previousTab.description	このグループで前のタブのウィンドウを表示します。
+Settings.lastUsedTab.caption	最後に使ったタブに切り替え
+Settings.lastUsedTab.description	現在のタブと直前に使ったタブを切り替えます。
+Settings.lastUsedTab.keywords	ホットキー 最近 戻る 交互
+Settings.searchTabs.caption	ウィンドウを切り替え
+Settings.searchTabs.description	タイトルやアプリ名でウィンドウを探して切り替えます。
+Settings.searchTabs.keywords	検索
+Settings.switchGroups.caption	グループを切り替え
+Settings.switchGroups.description	グループ名、タイトル、アプリ名でグループを探して切り替えます。
+Settings.switchGroups.keywords	検索 グループ タブ
+Settings.listNext.caption	リストで下へ移動
+Settings.listNext.description	コマンドパレットとウィンドウ検索でのみ、↓ キーと同じように選択を下に移動します。
+Settings.listNext.keywords	次 下 選択 移動 パレット 検索
+Settings.listPrevious.caption	リストで上へ移動
+Settings.listPrevious.description	コマンドパレットとウィンドウ検索でのみ、↑ キーと同じように選択を上に移動します。
+Settings.listPrevious.keywords	前 上 選択 移動 パレット 検索
+Settings.commandPalette.caption	コマンドパレット
+Settings.commandPalette.description	名前でコマンドや設定を検索します。コマンドを選ぶと実行でき、設定を選ぶと値を変更できます。
+Settings.commandPalette.keywords	アクション 検索
+Settings.newTab.caption	新しいタブ
+Settings.newTab.description	現在のタブのアプリでもう 1 つウィンドウを開きます。
+Settings.newTab.keywords	新しいウィンドウ 起動
+Settings.closeTab.caption	タブを閉じる
+Settings.closeTab.description	現在のタブのウィンドウを閉じます。
+Settings.closeTab.keywords	ウィンドウを閉じる
+Settings.workspaceWords	ワークスペース 配置
+Settings.saveWorkspace.caption	ワークスペースを保存
+Settings.saveWorkspace.description	現在のウィンドウ、グループ、位置を新しいワークスペースに保存します。
+Settings.restoreWorkspace.caption	ワークスペースを復元
+Settings.restoreWorkspace.description	最後に保存または復元したワークスペースを復元します。
+Settings.splitWords	分割 ペイン
+Settings.editGroups.caption	グループを編集…
+Settings.editGroups.description	グループ間でタブを移動したり、グループ同士を結合したりできます。保存すると変更が反映されます。
+Settings.editGroups.keywords	グループ エディター レイアウト 整理
+Settings.splitPickRight.caption	右側にウィンドウを配置…
+Settings.splitPickRight.description	開いているウィンドウを選び、現在のウィンドウの右に配置します。
+Settings.splitPickBelow.caption	下側にウィンドウを配置…
+Settings.splitPickBelow.description	開いているウィンドウを選び、現在のウィンドウの下に配置します。
+Settings.splitPickLeft.caption	左側にウィンドウを配置…
+Settings.splitPickLeft.description	開いているウィンドウを選び、現在のウィンドウの左に配置します。
+Settings.splitPickAbove.caption	上側にウィンドウを配置…
+Settings.splitPickAbove.description	開いているウィンドウを選び、現在のウィンドウの上に配置します。
+Settings.splitFocusLeft.caption	左のペインにフォーカス
+Settings.splitFocusLeft.description	現在のペインの左にあるペインでキーボード入力できるようにします。
+Settings.splitFocusRight.caption	右のペインにフォーカス
+Settings.splitFocusRight.description	現在のペインの右にあるペインでキーボード入力できるようにします。
+Settings.splitFocusUp.caption	上のペインにフォーカス
+Settings.splitFocusUp.description	現在のペインの上にあるペインでキーボード入力できるようにします。
+Settings.splitFocusDown.caption	下のペインにフォーカス
+Settings.splitFocusDown.description	現在のペインの下にあるペインでキーボード入力できるようにします。
+Settings.switchTabsByNumber.description	修飾キーを押しながら 1～9 のいずれかの数字キーを押します。
+Settings.switchTabsByNumber.keywords	数字
+Settings.numberShortcut.caption	1～9 と組み合わせるキー
+Settings.numberShortcut.keywords	番号
+Settings.enableNumberLeader.caption	リーダーキーでタブを切り替え
+Settings.enableNumberLeader.description	リーダーキーを押してから、切り替え先のタブに表示されたキーを順に押します。Esc でキャンセルできます。
+Settings.leaderKeys.caption	選択キー
+Settings.leaderKeys.description	タブの順に、キーを重複しないように入力します。A～Z、0～9 のほか、半角のコンマやセミコロンなども使えます。
+Settings.leaderKeys.keywords	リーダーキー 英字 ホームポジション
+Settings.leaderKeyPresets.0	123456789
+Settings.leaderKeyPresets.1	QWERTYUIOP
+Settings.leaderKeyPresets.2	ASDFGHJKL;
+Settings.invalidLeaderKeys	A～Z、0～9、または Shift を使わずに入力できる半角記号を 1 つ以上指定してください。同じキーは複数回使えません。
+Settings.numberLeader.caption	リーダーキー
+Settings.tabColors	タブの色
+Settings.customTabColor	カスタム…
+Settings.clearTabColor	色を解除
+Settings.rememberTabColor	このアプリの色を記憶
+Settings.rememberGroupColor	このグループの色を記憶
+Settings.tabColorNames.0	グレー
+Settings.tabColorNames.1	青
+Settings.tabColorNames.2	赤
+Settings.tabColorNames.3	マスタード
+Settings.tabColorNames.4	緑
+Settings.tabColorNames.5	ピンク
+Settings.tabColorNames.6	紫
+Settings.tabColorNames.7	ピーコックブルー
+Settings.tabColorNames.8	オレンジ
+Settings.tabColorNames.9	バイオレット
+Settings.tabColorNames.10	オリーブ
+Settings.tabColorNames.11	ローズ
+Settings.tabColorNames.12	モスグリーン
+Settings.tabColorNames.13	ネイビー
+Settings.tabColorNames.14	ティール
+Settings.tabColorNames.15	赤錆色
+Settings.tabColorNames.16	黒
+Settings.tabColorNames.17	白
+Settings.tabColorSample	Aa
+Settings.tabColorMode.caption	タブの色分け
+Settings.tabColorMode.description	ウィンドウ・アプリ別に色を自動で割り当てます。
+Settings.tabColorMode.keywords	色分け
+Settings.colorsOff	オフ
+Settings.byWindow	ウィンドウ別
+Settings.byApp	アプリ別
+Settings.tabColorMenuHint	タブのメニューで個別に指定した色が優先されます。自動色分けをオフにしても、指定した色は表示されます。
+Settings.tabColorStyle.caption	色の付け方
+Settings.tabColorStyle.keywords	ライン 塗りつぶし
+Settings.tabColorPreset.caption	タブの配色プリセット
+Settings.tabColorPreset.keywords	タブの色 配色 テーマ パレット
+Settings.stripe	色のライン
+Settings.fill	塗りつぶし
+Settings.numberShortcutMenuHint	タブメニューでアプリごとに番号ショートカットを有効・無効にできます。
+Settings.tabShortcutsHint	タブのショートカットはタブのあるウィンドウでのみ使えます。タブのメニューでアプリごとに無効にできます。
+Settings.numberShortcutOff	オフ
+Settings.numberShortcutCtrl	Ctrl
+Settings.numberShortcutAlt	Alt
+Settings.activateOnHover.caption	ポインターを合わせるとタブを切り替える
+Settings.activateOnHover.description	クリックしなくても、タブにポインターを置くだけで済みます。
+Settings.activateOnHover.keywords	マウスオーバー
+Settings.tabHoverPreview.caption	タブにポインターを合わせるとウィンドウをプレビュー
+Settings.tabHoverPreview.description	選択中以外のタブにポインターを合わせると、ウィンドウのプレビューとタイトル全体が表示されます。
+Settings.tabHoverPreview.keywords	サムネイル スクリーンショット プレビュー
+Settings.shiftScroll.caption	Shift + スクロールでタブを切り替え
+Settings.shiftScroll.description	グループ化されたウィンドウ上ならどこでも使えます。タブバー上では Shift は不要です。
+Settings.shiftScroll.keywords	ホイール
+Settings.ctrlScroll.caption	Ctrl + スクロールでタブを移動
+Settings.ctrlScroll.description	Ctrl キーを押しながらタブバー上でスクロールすると、選択中のタブの位置を変更できます。
+Settings.ctrlScroll.keywords	ホイール 並べ替え
+Settings.middleClickClose.caption	中クリックでタブを閉じる
+Settings.middleClickClose.description	タブ上でホイールを押すと、そのウィンドウを閉じます。
+Settings.middleClickClose.keywords	ホイール クリック
+Settings.tabTextColor.caption	文字
+Settings.tabOpacity.caption	タブの不透明度 (%)
+Settings.tabOpacity.description	100% 未満にするとタブが半透明になり、ポインターを合わせると不透明になります。
+Settings.tabOpacity.keywords	透明度 透明 半透明
+Settings.activeTabIndicator.caption	アクティブなタブの印
+Settings.activeTabIndicator.description	アクティブなタブの強調方法を選択します。
+Settings.activeTabIndicator.keywords	選択中のタブ 強調 ハイライト
+Settings.indicatorStyles.0	長いバー
+Settings.indicatorStyles.1	短いバー
+Settings.indicatorStyles.2	側面のバー
+Settings.indicatorStyles.3	輪郭
+Settings.indicatorStyles.4	オフ
+Settings.tabTextBold.caption	タブの文字を太字にする
+Settings.tabTextBold.description	タイトルを太字で表示するタブを選びます。
+Settings.tabAddButton.caption	「新しいタブ」ボタンを表示
+Settings.tabAddButton.keywords	プラス 追加 ウィンドウ ホバー 表示 非表示
+Settings.addButtonHover	ホバー時
+Settings.tabCloseButton.caption	閉じるボタンを表示
+Settings.tabCloseButton.description	ウィンドウを閉じる × ボタンを表示するタブを選びます。
+Settings.tabCloseButton.keywords	閉じるボタン × 非表示
+Settings.closeOnActiveAndHover	選択中のタブとポインターを合わせたタブ
+Settings.closeOnActive	アクティブなタブのみ
+Settings.boldAllTabs	すべてのタブ
+Settings.tabNormalBgColor.caption	非アクティブなタブ
+Settings.tabActiveBgColor.caption	アクティブなタブ
+Settings.tabHighlightBgColor.caption	ホバー中のタブ
+Settings.tabFlashBgColor.caption	通知のあるタブ
+Settings.tabFlashBgColor.description	タスクバーのボタンが点滅するなど、ウィンドウが注意を促しているときに、タブがこの色で表示されます。
+Settings.tabFlashBgColor.keywords	タブ 点滅 注意 警告 通知 色
+Settings.tabStyle.caption	タブのスタイル
+Settings.tabStyle.description	ウィンドウの上部または下部に並ぶタブの形を選びます。左右のタブは常に「フローティング」で表示されます。
+Settings.tabStyle.keywords	形 フォルダー フローティング ピル
+Settings.tabHeightHint	タブバーを左右に配置した場合、タブの高さは最小で 32 ピクセルです。
+Settings.tabHeight.caption	タブの高さ
+Settings.tabMaxWidth.caption	タブの最大幅
+Settings.tabOverlap.caption	タブの間隔
+Settings.tabOverlap.keywords	隙間
+Settings.tabIndent.caption	左右の余白
+Settings.tabIndent.description	ウィンドウの左右端からの距離です。
+Settings.tabIndent.keywords	インデント 余白
+Settings.appRules.description	タブを使うアプリと、ウィンドウを自動的にグループ化するアプリを選びます。
+Settings.appRules.keywords	プロセス プログラム
+Settings.workspaces.description	ウィンドウの配置を保存して復元します。
+Settings.workspaces.keywords	セッション
+Settings.diagnostics.description	診断レポートとサポートの利用方法を確認できます。
+Settings.diagnostics.keywords	バージョン ログ
+Settings.recordResources.caption	リソース使用状況を記録
+Settings.recordResources.description	バックグラウンドで 5 秒ごとにリソースの使用状況を記録します。直近 24 時間分のデータをメモリ内にのみ保持します。
+Settings.recordResources.keywords	CPU メモリ 履歴 使用量 監視 リーク
+Settings.settingsLocation.caption	場所
+Settings.settingsLocation.keywords	フォルダー パス ポータブル
+Settings.settingsBackup.caption	バックアップと復元
+Settings.settingsBackup.description	すべての設定をファイルにエクスポートできます。インポートすると現在の設定がファイルの内容に置き換わり、WindowTabs が再起動します。
+Settings.settingsBackup.keywords	エクスポート インポート
+Settings.settingsReset.caption	既定値に戻す
+Settings.settingsReset.description	リセット後に WindowTabs が再起動します。既定ではアプリのルール、ワークスペース、グループテンプレートは保持されます。
+Settings.settingsReset.keywords	初期化
+Notices.lastSession	前回のセッション
+Notices.restoring	復元しています…
+Notices.deleted	削除しました
+Notices.groupNotOpen	このグループは開いていません
+Notices.unknownApp	このウィンドウのアプリ情報が保存されていません
+Notices.storeApp	この Microsoft Store アプリは自動で起動できません。手動で開いてから、もう一度復元してください。
+Notices.noWindowLeft	アプリは起動していますが、条件に一致するウィンドウがありません
+Notices.noWindowAfterStart	アプリは起動しましたが、制限時間内にウィンドウが表示されませんでした
+Notices.appGone	アプリのファイルがありません
+Notices.notRunning	アプリが実行されていません
+General.sessionOff	オフ
+General.sessionWindows	開いているウィンドウのみ
+General.sessionApps	ウィンドウを復元して未起動のアプリを開く
+General.settingsImportFiles	設定ファイル (*.json;*.txt)|*.json;*.txt|すべてのファイル (*.*)|*.*
+General.settingsFile	設定ファイル
+General.openFolder	フォルダーを開く
+General.export	エクスポート…
+General.import	インポート…
+General.settingsFileHelp	WindowTabs.exe と同じフォルダーに設定ファイルがあれば、そのファイルを使います（ポータブル モード）。なければ %APPDATA%\\WindowTabs を使います。使用するフォルダーに WindowTabsSettings.json がない場合は、旧形式の WindowTabsSettings.txt を読み込みます。
+General.exported	設定をエクスポートしました。
+General.reset	リセット…
+General.resetConfirm	リセット
+General.resetTitle	設定のリセット
+General.resetMessage	設定をリセットして WindowTabs を再起動しますか？先にバックアップが作成されるので、後でインポートして元に戻せます。\n\n「アプリのルール」を消去すると、ジェスチャーとカスタムコマンドも削除されます。「ワークスペース」を消去すると、グループテンプレートと前回保存したセッションも削除されます。
+General.resetAlsoClear	次も消去する：
+General.importTitle	設定のインポート
+General.notSettingsFile	このファイルには WindowTabs の設定が含まれていません。
+General.tabMenuHint	タブメニューでグループごとに変更できます。
+General.startup	起動
+General.tabBehavior	タブの動作
+General.taskbar	タスクバー
+General.windowSwitcher	ウィンドウ切り替え
+Appearance.system	システム
+Appearance.light	ライト
+Appearance.dark	ダーク
+Appearance.explorerPreview	エクスプローラーのテーマのプレビュー
+Appearance.tabColors	タブの色
+Appearance.show	表示
+Appearance.colorPreset	配色プリセット
+Appearance.custom	カスタム
+Appearance.switcherMagic	Magic カード
+Appearance.switcherHorizontal	横
+Appearance.switcherVertical	縦
+Appearance.tabStyles.0	連結型
+Appearance.tabStyles.1	フォルダー型
+Appearance.tabStyles.2	フローティング
+Appearance.textBefore	調整前
+Appearance.textAfter	調整後
+Appearance.colorsByCoding	「ウィンドウ別」または「アプリ別」で「塗りつぶし」を選ぶと、タブの色が自動的に設定されます。
+Appearance.textAdjusted	一部のタブでは、読みやすさのため文字の色を調整しています。
+Appearance.resetColors	配色をリセット
+Appearance.swapActiveInactive	アクティブなタブと非アクティブなタブの色を入れ替え
+Appearance.tabLayout	タブのレイアウト
+Appearance.resetTabLayout	タブのレイアウトをリセット
+Appearance.presets.0	既定
+Appearance.presets.1	スレート
+Appearance.presets.2	サンド
+Appearance.presets.3	アンバー
+Appearance.presets.4	Windows のアクセント カラー
+Appearance.pickerHelp	色の選択：方向キーで彩度と明るさを調整し、Shift + 方向キーで色相を調整します
+Appearance.chooseColor	色を選択
+Appearance.decrease	減らす
+Appearance.increase	増やす
+Shortcuts.keyboard	キーボード
+Shortcuts.startHere	ここから始める
+Shortcuts.startHereNote	数文字入力すると、ウィンドウやグループの検索、コマンドの実行、設定の変更ができます。
+Shortcuts.mouse	マウス
+Shortcuts.keyboardNote	ショートカットをクリックし、新しいキーの組み合わせを押します。Esc キーでキャンセルできます。コマンドパレットでコマンドを選び、Alt+Enter キーを押してショートカットを設定することもできます。
+Shortcuts.restoreDefaultsHelp	このページと、コマンドパレット内のコマンドやリストのショートカットを既定に戻します。ウィンドウやグループに割り当てたショートカットは解除されます。
+Shortcuts.restoreDefaults	既定のショートカットに戻す
+Shortcuts.inUse	ショートカットは使用中です
+Shortcuts.inUseByAnotherApp	ショートカットは別のアプリで使用されています
+Shortcuts.alreadySet	設定済み
+Shortcuts.usedByPalette	コマンドパレットが使用中（ショートカットの設定）
+Shortcuts.includeCtrlOrAlt	F1～F24、Ctrl+キー、または Alt+キー
+Shortcuts.includeCtrlAltOrTab	Tab、Shift+Tab、F1～F24、Ctrl+キー、または Alt+キー
+Shortcuts.pressShortcut	ショートカットキーを押してください…
+Shortcuts.pressKeys	キーを順に押してください…
+Shortcuts.notSet	未設定
+Commands.borderWidth.description	ウィンドウが 2 つ以上のときに枠を表示します。最前面表示には専用の枠を使います。
+Commands.borderWidth.keywords	枠線 太さ 輪郭 角丸
+Commands.borderRadius.description	このグループの枠の角を丸くするか直角にします。
+Commands.borderRadius.keywords	曲線 枠線 形状 角丸
+Commands.useGlobalBorder.description	このグループの枠の表示、外観、動作を全体の設定に戻します。
+Commands.useGlobalBorder.keywords	枠 リセット 継承
+Commands.groupBorderVisible.description	全体の設定に関係なく、このグループの枠を切り替えます。
+Commands.borderActiveOnly.caption	このグループがアクティブなときだけ枠を表示
+Commands.borderActiveOnly.description	別のウィンドウがアクティブになると枠を隠します。
+Commands.borderActiveOnly.keywords	フォーカス 非アクティブ 枠線
+Commands.borderTabs.caption	このグループの枠にタブバーを含める
+Commands.borderTabs.description	このグループのタブバーが表示されているときに枠で囲みます。
+Commands.borderTabs.keywords	囲む 枠線 タブバー
+Commands.borderOpacity.description	このグループの枠の不透明度を設定します。非アクティブ時は薄くなります。
+Commands.borderOpacity.keywords	透明度 枠線
+Commands.borderColor.description	枠の色を選ぶか、保存したグループのタブの色を使います。
+Commands.borderColor.keywords	枠線 輪郭 アクセント
+Commands.switchGroupWindows.caption	このグループ内のウィンドウを切り替える
+Commands.switchGroupWindows.description	このタブグループからウィンドウを選択します。
+Commands.splitWords	分割 ペイン
+Commands.splitSwap.description	現在のペインと、仕切りの反対側にある内容を入れ替えます。
+Commands.splitEqualize.description	現在の仕切りの両側が同じ広さになるように調整します。
+Commands.splitTurn.caption	分割の向きを切り替え
+Commands.splitTurn.description	現在のペインの配置を左右分割と上下分割の間で切り替えます。
+Commands.splitClosePane.caption	ペインを閉じる
+Commands.splitClosePane.description	現在のペインを分割表示から外し、隣のペインを広げます。ウィンドウはタブとして開いたままになります。
+Commands.splitWithNext.caption	次のタブと分割表示
+Commands.splitWithNext.description	現在のタブと次のタブを左右に並べて表示します。
+Commands.splitEnd.description	タブ表示に戻し、ウィンドウを一度に 1 つずつ表示します。
+Commands.splitFocusOther.caption	次のペインにフォーカス
+Commands.splitFocusOther.description	次のペインに移動します。分割表示が隠れている場合は再表示します。
+Commands.tabWords	タブ
+Commands.renameTab.caption	タブの名前を変更
+Commands.renameTab.description	現在のタブの名前を変更します。空欄にすると、再びウィンドウのタイトルが表示されます。
+Commands.resetTabName.caption	タブ名をリセット
+Commands.resetTabName.description	タブに付けた名前を削除し、再びウィンドウのタイトルを表示します。
+Commands.pinWords	固定 固定解除 ピン留め
+Commands.pinTab.caption	タブを固定
+Commands.pinTab.description	現在のタブを固定、または固定を解除します。固定したタブはグループの先頭に並び、閉じるボタンの代わりにピンが表示されます。複数のタブをまとめて閉じても、固定したタブは残ります。
+Commands.unpinTab.caption	タブの固定を解除
+Commands.tabColor.caption	タブの色…
+Commands.tabColor.description	現在のタブに色を付けるか、設定した色を解除します。
+Commands.tabColor.keywords	色 カラー
+Commands.colorWords	色 カラー
+Commands.swapTabColors.caption	アクティブなタブと非アクティブなタブの色を入れ替え
+Commands.swapTabColors.description	アクティブなタブと非アクティブなタブの背景色を入れ替えます。
+Commands.resetTabColors.caption	タブの配色をリセット
+Commands.resetTabColors.description	選んだプリセット本来の色に戻します。
+Commands.customTabColor.caption	タブの色を指定…
+Commands.customTabColor.description	現在のタブに好きな色を付けます。
+Commands.rememberTabColor.caption	このアプリのタブの色を記憶
+Commands.rememberTabColor.description	現在のタブの色をこのアプリの既定の色に設定します。もう一度実行すると、保存した色を解除します。
+Commands.rememberGroupColor.caption	このグループのタブの色を記憶
+Commands.rememberGroupColor.description	現在のタブの色をグループの既定の色に設定します。複数のアプリを含むグループと手動で作成したグループが対象です。もう一度実行すると、保存したグループの色を解除します。
+Commands.clearTabColor.caption	タブの色を解除
+Commands.clearTabColor.description	現在のタブの色と、そのタブのアプリおよびグループに保存した色を解除します。
+Commands.moveTabLeft.caption	タブを左へ移動
+Commands.moveTabLeft.description	現在のタブを左に 1 つ移動します。タブバーが縦の場合は上に移動します。
+Commands.moveTabLeft.keywords	並べ替え 上
+Commands.moveTabRight.caption	タブを右へ移動
+Commands.moveTabRight.description	現在のタブを右に 1 つ移動します。タブバーが縦の場合は下に移動します。
+Commands.moveTabRight.keywords	並べ替え 下
+Commands.sortTabs.description	このグループのタブをアプリ別に並べ、同じアプリ内ではウィンドウタイトル順に並べます。
+Commands.sortTabs.keywords	並べ替え
+Commands.closeOtherTabs.caption	他のタブを閉じる
+Commands.closeOtherTabs.description	現在のタブと固定したタブを残し、グループ内の他のウィンドウを閉じます。
+Commands.closeTabsAfter.description	現在のタブより右にあるタブのウィンドウを閉じます。タブバーが縦の場合は、下にあるタブが対象です。固定したタブは残ります。
+Commands.closeTabsAfter.keywords	タブ 右 下 後ろ
+Commands.closeAppTabs.caption	このアプリのタブをすべて閉じる
+Commands.closeAppTabs.description	このグループにある同じアプリのウィンドウを閉じます。固定したタブは残ります。
+Commands.iconNote	グループのタスクバーアイコンを 1 つにまとめている場合に使用できます。
+Commands.tabIconNote	元のアイコンを右下に残し、このタブの画像を変更します。
+Commands.restoreTabIcon.description	タブに設定したアイコンを削除し、元のウィンドウアイコンに戻します。
+Commands.changeGroupIcon.keywords	画像 ピクチャ
+Commands.restoreGroupIcon.keywords	既定 画像
+Commands.closeAllTabs.caption	すべてのタブを閉じる
+Commands.closeAllTabs.description	グループ内のすべてのウィンドウを閉じます。固定したタブは残ります。
+Commands.detachTab.caption	タブを新しいグループに移動
+Commands.detachTab.description	現在のタブだけを新しいグループに移動します。
+Commands.detachTab.keywords	分離 グループ解除
+Commands.ungroupTabs.caption	このグループを解除
+Commands.ungroupTabs.description	グループを個別のウィンドウに分けます。現在のウィンドウの位置は変わりません。
+Commands.ungroupTabs.keywords	グループ解除 分離 すべて 取り出す
+Commands.groupApp.caption	このアプリのウィンドウをまとめる
+Commands.groupApp.description	現在のアプリの他のウィンドウをこのグループにまとめます。別のグループにあるウィンドウも対象です。
+Commands.groupApp.keywords	結合 まとめる 集める ウィンドウ
+Commands.newGroupDescription	開いているウィンドウを選んで、新しいタブグループを作ります。
+Commands.addExisting.description	開いているウィンドウを 1 つ以上選び、現在のグループに追加します。
+Commands.addExisting.keywords	ウィンドウを結合
+Commands.moveTabToGroup.caption	タブをグループへ移動…
+Commands.moveTabToGroup.description	現在のタブの移動先を選びます。グループ名やグループ内の任意のタブのタイトルで検索できます。
+Commands.moveTabToGroup.keywords	参加 結合
+Commands.groupNote	変更はこのグループにのみ適用されます。新しいグループの既定値は「設定」で変更できます。
+Commands.iconsOnly.description	このグループのタブのタイトルを非表示にします。もう一度実行すると再表示します。
+Commands.iconsOnly.keywords	タイトル コンパクト
+Commands.groupTopmost.caption	ウィンドウまたはグループを最前面に固定
+Commands.groupTopmost.description	現在のウィンドウまたはグループを最前面に表示します。もう一度実行すると解除できます。
+Commands.groupTopmost.keywords	最前面 ウィンドウの動作
+Commands.keepWindowSizes.description	タブを切り替えると、各ウィンドウがそれぞれのサイズと位置で表示されます。
+Commands.keepWindowSizes.keywords	独立ウィンドウ
+Commands.groupTabPosition.keywords	移動 上 下 左 右
+Commands.groupTabAlignment.keywords	移動 配置 中央
+Commands.groupAutoHide.keywords	折りたたみ
+Commands.combineGroupIcons.keywords	結合 タスクバー
+Commands.tabsForApp.caption	このアプリでタブを使う
+Commands.tabsForApp.description	現在のウィンドウのアプリでタブの有効と無効を切り替えます。
+Commands.tabsForApp.keywords	有効 無効 アプリ
+Commands.autoGroupApp.caption	このアプリのウィンドウを自動でグループ化
+Commands.autoGroupApp.description	このアプリで開いたウィンドウを自動でまとめます。
+Commands.autoGroupApp.keywords	アプリ グループ化
+Commands.numberShortcutForApp.caption	このアプリのタブを番号で切り替え
+Commands.numberShortcutForApp.description	このアプリで数字のショートカットを使い、指定した位置のタブを表示します。
+Commands.numberShortcutForApp.keywords	数字 アプリ
+Commands.tabShortcutsForApp.caption	このアプリでタブのショートカットを使う
+Commands.tabShortcutsForApp.description	オフにすると、数字を使うものも含め、タブのショートカットはこのアプリが処理します。WindowTabs のグローバルショートカットは引き続き使えます。
+Commands.tabShortcutsForApp.keywords	除外 ブラックリスト アプリ キー
+Commands.mouseGesturesForApp.caption	このアプリでジェスチャーを使う
+Commands.mouseGesturesForApp.description	オフにすると、共通のジェスチャーを含むすべてのジェスチャーがこのアプリで無効になります。右クリックと右ドラッグはこのアプリが処理します。
+Commands.mouseGesturesForApp.keywords	マウスジェスチャー 除外 右クリック
+Commands.restoreWorkspaceNamed.caption	ワークスペースを復元…
+Commands.restoreWorkspaceNamed.description	保存したワークスペースを選び、ウィンドウとその配置を復元します。
+Commands.restoreWorkspaceNamed.keywords	配置
+Commands.deleteWorkspace.caption	ワークスペースを削除…
+Commands.deleteWorkspace.description	保存したワークスペースを選ぶと、すぐに削除されます。開いているウィンドウは閉じません。
+Commands.deleteWorkspace.keywords	削除 配置
+Commands.openSettings.caption	設定を開く
+Commands.openSettings.description	WindowTabs の設定を開き、外観やショートカット、アプリのルールを変更します。
+Commands.openSettings.keywords	環境設定 オプション
+Commands.settingsPage.keywords	開く ページ
+Commands.exit.description	WindowTabs を終了し、各ウィンドウを再び個別に表示します。
+Commands.exit.keywords	終了
+Commands.refreshWindows.caption	ウィンドウを再スキャン
+Commands.refreshWindows.description	WindowTabs が検出できなかったウィンドウを再検索し、条件に合うものをグループに追加します。
+Commands.refreshWindows.keywords	更新 再読み込み
+Commands.minimizeWindow.caption	ウィンドウを最小化
+Commands.minimizeWindow.description	手前のウィンドウを最小化します。
+Commands.minimizeWindow.keywords	ウィンドウ 隠す 最小化
+Commands.toggleMaximizeWindow.caption	ウィンドウを最大化するか元に戻す
+Commands.toggleMaximizeWindow.description	手前のウィンドウを最大化します。既に最大化されている場合は元のサイズに戻します。
+Commands.toggleMaximizeWindow.keywords	ウィンドウ 最大化 元に戻す 拡大
+Commands.snapWindowLeft.caption	ウィンドウを画面の左半分に配置
+Commands.snapWindowLeft.description	手前のウィンドウを現在の画面の左半分に配置します。
+Commands.snapWindowLeft.keywords	ウィンドウ 左半分 スナップ 配置
+Commands.snapWindowRight.caption	ウィンドウを画面の右半分に配置
+Commands.snapWindowRight.description	手前のウィンドウを現在の画面の右半分に配置します。
+Commands.snapWindowRight.keywords	ウィンドウ 右半分 スナップ 配置
+Commands.moveWindowNextMonitor.caption	ウィンドウを次のモニターに移動
+Commands.moveWindowNextMonitor.description	手前のウィンドウを次のディスプレイに移動します。
+Commands.moveWindowNextMonitor.keywords	ウィンドウ モニター 画面 ディスプレイ 移動
+Commands.closeWindow.caption	ウィンドウを閉じる
+Commands.closeWindow.description	タブの有無にかかわらず手前のウィンドウを閉じます。
+Commands.closeWindow.keywords	ウィンドウ 閉じる 終了
+Commands.systemScreenshot.caption	スクリーンショットを撮る
+Commands.systemScreenshot.description	Windows の Snipping Tool（ms-screenclip:）を開きます。
+Commands.systemScreenshot.keywords	スクリーンショット 切り取り OCR screenclip
+GroupEditor.noNewWindow	アプリが新しいウィンドウを開きませんでした。一度に 1 つのウィンドウしか開けない可能性があります。
+GroupEditor.temporaryTab	一時的なタブです。アプリのルールは変わりません。
+GroupEditor.undo	元に戻す (Ctrl+Z)
+GroupEditor.redo	やり直す (Ctrl+Y)
+GroupEditor.groupByApp	アプリごとにグループ化
+GroupEditor.previews	プレビューを表示
+GroupEditor.previewSetting.caption	グループ編集時のウィンドウプレビュー
+GroupEditor.previewSetting.description	グループの編集中にウィンドウのプレビューを表示します。1 行に収まらない場合は複数行に並べます。
+GroupEditor.previewSetting.keywords	グループ 編集 サムネイル プレビュー
+GroupEditor.title	グループを編集
+GroupEditor.save	保存
+GroupEditor.hint	タブをドラッグして並べ替えたり、ペインに移動したりできます。ペインは隅のボタンで分割できます。タブを右クリックすると他の操作が表示されます。Esc キーで戻ります。
+GroupEditor.noGroup	このデスクトップには編集できるグループやウィンドウがありません。
+GroupEditor.groupedByApp	アプリごとにグループ化しました。
+GroupEditor.nothingChanged	変更はありません。
+GroupEditor.dropHere	ここにウィンドウをドロップ
+GroupEditor.splitButton	このペインを分割
+GroupEditor.closeBin	保存時に閉じる
+GroupEditor.closeBinEmpty	ここにドロップすると保存時に閉じます
+GroupEditor.closeRow	保存時にこのグループのウィンドウを閉じる
+GroupEditor.newGroup	新しいグループ
+GroupEditor.notGrouped	グループなし
+GroupEditor.moveTo	移動先
+GroupEditor.closeOnSave	保存時に閉じる
+GroupEditor.closeSelectedOnSave	保存時に選択したウィンドウを閉じる
+GroupEditor.keepOpen	閉じない
+GroupEditor.goToWindow	このウィンドウに切り替え
+GroupEditor.expandRow	展開
+GroupEditor.collapseRow	折りたたむ
+GroupEditor.overviewHint	タブを別の行にドラッグすると移動できます。「+ 新しいグループ」にドロップすると、新しいグループを作成できます。行の空いている部分を別の行にドラッグすると、グループが結合されます。右クリックでその他の操作を表示できます。
+GroupEditor.leavePane	ペインから外す
+GroupEditor.mergeInto	統合先
+GroupEditor.ungroup	グループを解除
+CommandLine.usage	使い方: WindowTabs [オプション]\n\nオプション:\n  -c, --command <id> [選択肢]   ID を指定してコマンドを実行します。選択肢がある場合は、\n                                コマンドパレットに表示される名前を指定してください。\n  -w, --workspace <名前>        保存済みのワークスペースを復元します。\n  -g, --group <プログラム>...   プログラムを起動し、開いたウィンドウを 1 つのグループにまとめます。\n      --commands                コマンドとその ID を一覧表示します。\n      --workspaces              保存済みのワークスペース名を一覧表示します。\n  -h, --help                    このヘルプを表示します。\n\nオプションなしで実行すると、起動中の WindowTabs を終了し、新しく起動します。\n\n例:\n  WindowTabs --commands\n  WindowTabs --workspaces\n  WindowTabs --command next-tab\n  WindowTabs --command tab-color 青\n  WindowTabs --command group-tab-position 左\n  WindowTabs --command restore-workspace-named "Project A"\n  WindowTabs --workspace "Project A"\n  WindowTabs --group notepad.exe "C:\\Program Files\\App\\app.exe"\n\nウィンドウ操作の対象は最前面のウィンドウです。ショートカットやホットキーツールから実行してください。\nターミナルから実行すると、ターミナルのウィンドウ自体が対象になります。
+CommandLine.seeHelp	WindowTabs --help でオプションを一覧表示します。
+CommandLine.notListening	起動中の WindowTabs からコマンドへの応答がありません。WindowTabs を再起動して、もう一度お試しください。
+TabSearch.prompt	ウィンドウのタイトルやアプリ名を入力して切り替え
+TabSearch.noMatches	一致するウィンドウはありません。
+TabSearch.otherDesktop	別のデスクトップ
+TabSearch.actions	アクション
+TabSearch.groups	グループ
+TabSearch.actionPrompt	コマンドや設定名を入力
+TabSearch.groupPrompt	グループ名、ウィンドウのタイトル、アプリ名を入力してグループを切り替え
+TabSearch.choicePrompt	項目を選択するか、文字を入力して絞り込み
+TabSearch.noActions	一致するコマンドや設定はありません。
+TabSearch.noGroups	一致するグループはありません。
+TabSearch.noOpenGroups	開いているグループはありません。
+TabSearch.noChoices	一致する項目はありません。
+TabSearch.colorRefused	色を #RRGGBB の形式で入力してください。
+TabSearch.setShortcut	ショートカットを設定
+TabSearch.on	オン
+TabSearch.off	オフ
+WindowsShortcuts.common	よく使うショートカット
+WindowsShortcuts.screenOcr	画面からテキストを抽出（OCR）
+WindowsShortcuts.find	名前またはキーで検索
+WindowsShortcuts.maximizeWindow	ウィンドウを最大化
+WindowsShortcuts.restoreOrMinimize	ウィンドウを元のサイズに戻すか最小化
+WindowsShortcuts.moveMonitorRight	右側のモニターにウィンドウを移動
+WindowsShortcuts.moveMonitorLeft	左側のモニターにウィンドウを移動
+WindowsShortcuts.groups.0	Windows
+WindowsShortcuts.groups.1	スタートメニュー
+WindowsShortcuts.groups.2	スタートメニュー
+WindowsShortcuts.groups.3	ウィンドウを開いた順に切り替える
+WindowsShortcuts.groups.4	ウィンドウを閉じる。デスクトップではシャットダウン画面を開く
+WindowsShortcuts.groups.5	アクティブなウィンドウのシステムメニューを開く
+WindowsShortcuts.groups.6	開いているウィンドウを選択
+WindowsShortcuts.groups.7	戻る
+WindowsShortcuts.groups.8	進む
+WindowsShortcuts.groups.9	1 画面上へ移動
+WindowsShortcuts.groups.10	1 画面下へ移動
+WindowsShortcuts.groups.11	アクティブなウィンドウのスクリーンショットをクリップボードにコピー
+WindowsShortcuts.groups.12	設定に応じて画面の切り取りを開始するか、画面全体をコピー
+WindowsShortcuts.groups.13	提案された操作があれば最初の項目にフォーカスを移す
+WindowsShortcuts.groups.14	Windows サンドボックスからホストにフォーカスを戻す
+WindowsShortcuts.groups.15	アクティブなドキュメントを閉じる
+WindowsShortcuts.groups.16	ウィンドウを更新する
+WindowsShortcuts.groups.17	ウィンドウを更新する
+WindowsShortcuts.groups.18	ウィンドウを更新する
+WindowsShortcuts.groups.19	キャンセルまたは停止
+WindowsShortcuts.groups.20	ウィンドウ内のフォーカスを順に移動
+WindowsShortcuts.groups.21	メニューバーをアクティブにする
+WindowsShortcuts.groups.22	キーボードレイアウトを切り替える
+WindowsShortcuts.groups.23	中国語 IME のオンとオフを切り替える
+WindowsShortcuts.groups.24	クイック設定（Windows 11）またはアクション センター（Windows 10）
+WindowsShortcuts.groups.25	Windows のヒントにフォーカスを移す
+WindowsShortcuts.groups.26	HDR のオンとオフを切り替える
+WindowsShortcuts.groups.27	Copilot または検索 (Windows 11)
+WindowsShortcuts.groups.28	日付と時刻の表示を切り替える
+WindowsShortcuts.groups.29	ウィンドウを画面の下半分に配置
+WindowsShortcuts.groups.30	ウィンドウを画面の上半分に配置
+WindowsShortcuts.groups.31	音声入力中にキーボードにフォーカスを移す
+WindowsShortcuts.groups.32	対応アプリでマイクのミュートを切り替える
+WindowsShortcuts.groups.33	デスクトップを一時的に表示
+WindowsShortcuts.groups.34	カラー フィルターのオンとオフを切り替える（ショートカットの有効化が必要）
+WindowsShortcuts.groups.35	ナレーターのオンとオフを切り替える
+WindowsShortcuts.groups.36	ネットワーク上のコンピューターを検索
+WindowsShortcuts.groups.37	クイック アシスト
+WindowsShortcuts.groups.38	画面が真っ暗なときにグラフィックスドライバーをリセット
+WindowsShortcuts.groups.39	前の入力方法
+WindowsShortcuts.groups.40	サウンド出力設定を開く（Windows 11）
+WindowsShortcuts.groups.41	拡大鏡を閉じる
+WindowsShortcuts.groups.42	フィードバック Hub
+WindowsShortcuts.groups.43	IME で再変換
+WindowsShortcuts.groups.44	Game Bar
+WindowsShortcuts.groups.45	音声入力
+WindowsShortcuts.groups.46	ほかのウィンドウを最小化するか元に戻す
+WindowsShortcuts.groups.47	Recall（対応 PC のみ）
+WindowsShortcuts.groups.48	キャストを開いてワイヤレス ディスプレイを選択
+WindowsShortcuts.groups.49	コンピューターをロック
+WindowsShortcuts.groups.50	すべてのウィンドウを最小化
+WindowsShortcuts.groups.51	拡大鏡で縮小
+WindowsShortcuts.groups.52	通知とカレンダー
+WindowsShortcuts.groups.53	画面の回転をロックまたは解除
+WindowsShortcuts.groups.54	投影モードを選択
+WindowsShortcuts.groups.55	システム > バージョン情報
+WindowsShortcuts.groups.56	絵文字パネル
+WindowsShortcuts.groups.57	絵文字パネル
+WindowsShortcuts.groups.58	拡大鏡で拡大
+WindowsShortcuts.groups.59	画面全体のスクリーンショットを「ピクチャ」の「スクリーンショット」に保存
+WindowsShortcuts.groups.60	Windows 検索
+WindowsShortcuts.groups.61	ウィンドウの高さを元に戻す
+WindowsShortcuts.groups.62	UWP アプリで全画面表示
+WindowsShortcuts.groups.63	最小化したウィンドウを元に戻す
+WindowsShortcuts.groups.64	画面の一部を録画
+WindowsShortcuts.groups.65	Snipping Tool でテキストを抽出
+WindowsShortcuts.groups.66	前のキーボードレイアウト
+WindowsShortcuts.groups.67	ウィンドウを縦方向に広げる
+WindowsShortcuts.groups.68	通知を順に切り替える
+WindowsShortcuts.groups.69	次のキーボードレイアウト
+WindowsShortcuts.groups.70	アクセシビリティの設定
+WindowsShortcuts.groups.71	ウィジェット
+WindowsShortcuts.groups.72	スタートボタンの右クリックメニュー
+WindowsShortcuts.groups.73	デスクトップと Windows Mixed Reality の間で入力を切り替える（旧バージョン）
+WindowsShortcuts.groups.74	スナップ レイアウト（Windows 11）
+WindowsShortcuts.groups.75	テキスト編集
+WindowsShortcuts.groups.76	前の文字を削除
+WindowsShortcuts.groups.77	次の文字を削除
+WindowsShortcuts.groups.78	すべて選択
+WindowsShortcuts.groups.79	太字
+WindowsShortcuts.groups.80	斜体
+WindowsShortcuts.groups.81	下線
+WindowsShortcuts.groups.82	前の単語を削除
+WindowsShortcuts.groups.83	次の単語を削除
+WindowsShortcuts.groups.84	前の単語
+WindowsShortcuts.groups.85	次の単語
+WindowsShortcuts.groups.86	次の段落
+WindowsShortcuts.groups.87	前の段落
+WindowsShortcuts.groups.88	文書の先頭
+WindowsShortcuts.groups.89	文書の末尾
+WindowsShortcuts.groups.90	テキストを検索
+WindowsShortcuts.groups.91	テキストを置換
+WindowsShortcuts.groups.92	書式なしで貼り付け
+WindowsShortcuts.groups.93	選択範囲をコピー
+WindowsShortcuts.groups.94	クリップボードの内容を貼り付け
+WindowsShortcuts.groups.95	切り取り
+WindowsShortcuts.groups.96	やり直す
+WindowsShortcuts.groups.97	次の行
+WindowsShortcuts.groups.98	前の行
+WindowsShortcuts.groups.99	前の文字
+WindowsShortcuts.groups.100	次の文字
+WindowsShortcuts.groups.101	行頭
+WindowsShortcuts.groups.102	行末
+WindowsShortcuts.groups.103	1 ページ下へ
+WindowsShortcuts.groups.104	1 ページ上へ
+WindowsShortcuts.groups.105	次のタブ位置までインデントする
+WindowsShortcuts.groups.106	選択範囲を1段落下まで広げる
+WindowsShortcuts.groups.107	選択範囲を1段落上まで広げる
+WindowsShortcuts.groups.108	文書の末尾まで選択
+WindowsShortcuts.groups.109	文書の先頭まで選択
+WindowsShortcuts.groups.110	前の単語を選択
+WindowsShortcuts.groups.111	次の単語を選択
+WindowsShortcuts.groups.112	選択範囲を1行下まで広げる
+WindowsShortcuts.groups.113	選択範囲を1行上まで広げる
+WindowsShortcuts.groups.114	行末まで選択
+WindowsShortcuts.groups.115	行頭まで選択
+WindowsShortcuts.groups.116	前の文字を選択
+WindowsShortcuts.groups.117	次の文字を選択
+WindowsShortcuts.groups.118	選択範囲を1ページ下まで広げる
+WindowsShortcuts.groups.119	選択範囲を1ページ上まで広げる
+WindowsShortcuts.groups.120	エクスプローラー
+WindowsShortcuts.groups.121	アドレスバーにフォーカスを移す
+WindowsShortcuts.groups.122	アドレスバーにフォーカスを移す
+WindowsShortcuts.groups.123	項目のプロパティ
+WindowsShortcuts.groups.124	履歴の前のフォルダーに戻る
+WindowsShortcuts.groups.125	履歴の前のフォルダーに戻る
+WindowsShortcuts.groups.126	履歴の次のフォルダーに進む
+WindowsShortcuts.groups.127	1つ上のフォルダーに移動
+WindowsShortcuts.groups.128	プレビュー ウィンドウの表示を切り替える
+WindowsShortcuts.groups.129	詳細ウィンドウの表示を切り替える
+WindowsShortcuts.groups.130	項目をごみ箱に移動
+WindowsShortcuts.groups.131	項目をごみ箱に移動
+WindowsShortcuts.groups.132	選択した項目をごみ箱に移動せずに削除
+WindowsShortcuts.groups.133	ファイルの検索ボックスにフォーカスを移す
+WindowsShortcuts.groups.134	ファイルの検索ボックスにフォーカスを移す
+WindowsShortcuts.groups.135	ファイルを検索
+WindowsShortcuts.groups.136	エクスプローラーの新しいウィンドウ
+WindowsShortcuts.groups.137	列の幅を内容に合わせる（テンキー）
+WindowsShortcuts.groups.138	ナビゲーション ウィンドウでフォルダーを展開
+WindowsShortcuts.groups.139	新しいフォルダー
+WindowsShortcuts.groups.140	前のタブ
+WindowsShortcuts.groups.141	新しいタブ
+WindowsShortcuts.groups.142	現在のタブを閉じる（最後のタブならウィンドウも閉じる）
+WindowsShortcuts.groups.143	次のタブ
+WindowsShortcuts.groups.144	ファイル一覧の末尾に移動
+WindowsShortcuts.groups.145	ファイル一覧の先頭に移動
+WindowsShortcuts.groups.146	項目の名前を変更
+WindowsShortcuts.groups.147	アドレスバーでパスを編集
+WindowsShortcuts.groups.148	フォルダーを更新
+WindowsShortcuts.groups.149	エクスプローラー内のペインを順に切り替える
+WindowsShortcuts.groups.150	全画面表示を切り替える
+WindowsShortcuts.groups.151	フォルダーを折りたたむか、親フォルダーを選択
+WindowsShortcuts.groups.152	フォルダーを展開するか、サブフォルダーを選択
+WindowsShortcuts.groups.153	ファイルの選択範囲を広げる
+WindowsShortcuts.groups.154	選択を変えずにフォーカスを移動
+WindowsShortcuts.groups.155	項目のコンテキストメニュー
+WindowsShortcuts.groups.156	すべてのサブフォルダーを展開（テンキー）
+WindowsShortcuts.groups.157	フォルダーを展開（テンキー）
+WindowsShortcuts.groups.158	フォルダーを折りたたむ（テンキー）
+WindowsShortcuts.groups.159	仮想デスクトップ
+WindowsShortcuts.groups.160	新しい仮想デスクトップ
+WindowsShortcuts.groups.161	次の仮想デスクトップ
+WindowsShortcuts.groups.162	前の仮想デスクトップ
+WindowsShortcuts.groups.163	現在の仮想デスクトップを閉じる
+WindowsShortcuts.groups.164	タスクバー
+WindowsShortcuts.groups.165	通知領域の最初のアイコンにフォーカスを移す
+WindowsShortcuts.groups.166	タスクバーの次のアプリにフォーカスを移す
+WindowsShortcuts.groups.167	タスクバーの操作中に前のアプリにフォーカスを移す
+WindowsShortcuts.groups.168	タスクバーの項目にフォーカスがあるときにタスクバーの設定を開く
+WindowsShortcuts.groups.169	タスクバーでフォーカスのあるアイコンを移動
+WindowsShortcuts.groups.170	コマンド プロンプト
+WindowsShortcuts.groups.171	選択したテキストをコピー。未選択の場合は割り込み信号を送信
+WindowsShortcuts.groups.172	コンソールの選択範囲をコピー
+WindowsShortcuts.groups.173	コンソールに貼り付け
+WindowsShortcuts.groups.174	コンソールに貼り付け
+WindowsShortcuts.groups.175	マークモードに入る
+WindowsShortcuts.groups.176	マークモードでテキストを矩形選択
+WindowsShortcuts.groups.177	コンソールのカーソルを移動
+WindowsShortcuts.groups.178	コンソールの前のページ
+WindowsShortcuts.groups.179	コンソールの次のページ
+WindowsShortcuts.groups.180	マークモードでバッファーの先頭に移動
+WindowsShortcuts.groups.181	マークモードでバッファーの末尾に移動
+WindowsShortcuts.groups.182	行頭まで削除。空行ならバッファーの先頭までスクロール
+WindowsShortcuts.groups.183	行末まで削除。空行ならプロンプトに戻る
+WindowsShortcuts.groups.184	履歴を上にスクロール
+WindowsShortcuts.groups.185	履歴を下にスクロール
+WindowsShortcuts.groups.186	短いダッシュ「–」を挿入（拡大鏡がオフのとき）
+WindowsShortcuts.groups.187	長いダッシュ「—」を挿入
+WindowsShortcuts.groups.188	メニュー操作
+WindowsShortcuts.groups.189	サブメニューを閉じる
+WindowsShortcuts.groups.190	サブメニューを開く
+WindowsShortcuts.groups.191	ダイアログ ボックス
+WindowsShortcuts.groups.192	アクティブなリストを展開
+WindowsShortcuts.groups.193	ダイアログ内の次のタブ
+WindowsShortcuts.groups.194	ダイアログ内の前のタブ
+WindowsShortcuts.groups.195	次のコントロール
+WindowsShortcuts.groups.196	前のコントロール
+WindowsShortcuts.groups.197	フォーカスのあるチェックボックスをオンまたはオフにする
+WindowsShortcuts.groups.198	ファイル選択画面で1つ上のフォルダーに移動
+WindowsShortcuts.groups.199	グループ内の別のラジオボタンを選択
+WindowsShortcuts.groups.200	設定
+WindowsShortcuts.groups.201	設定項目間を移動
+WindowsShortcuts.groups.202	前の設定ページ
+WindowsShortcuts.groups.203	選択した設定項目を実行
+WindowsShortcuts.groups.204	選択した設定項目を実行
+WindowsShortcuts.groups.205	設定内の前のコントロール
+WindowsShortcuts.groups.206	設定内の次のコントロール
+WindowsShortcuts.groups.207	Windows 10 の旧機能
+WindowsShortcuts.groups.208	Cortana を開く（旧バージョンの Windows 10）
+WindowsShortcuts.groups.209	チャームメニュー
+WindowsShortcuts.groups.210	My People の通知 (Shoulder Taps)
+WindowsShortcuts.groups.211	全画面アプリのコマンドを表示
+WindowsShortcuts.groups.212	スタートメニューのタイルを移動
+WindowsShortcuts.groups.213	スタートメニューのタイルをフォルダーにまとめる
+WindowsCommands.quickAdd	Windows コマンドをすばやく追加
+WindowsCommands.find	名前またはコマンドで検索
+WindowsCommands.groups.0	アプリとファイル
+WindowsCommands.groups.1	電卓
+WindowsCommands.groups.2	メモ帳
+WindowsCommands.groups.3	Snipping Tool
+WindowsCommands.groups.4	ペイント
+WindowsCommands.groups.5	文字コード表
+WindowsCommands.groups.6	エクスプローラー
+WindowsCommands.groups.7	ダウンロード
+WindowsCommands.groups.8	ごみ箱
+WindowsCommands.groups.9	システムツール
+WindowsCommands.groups.10	タスク マネージャー
+WindowsCommands.groups.11	リモート デスクトップ接続
+WindowsCommands.groups.12	コントロール パネル
+WindowsCommands.groups.13	イベント ビューアー
+WindowsCommands.groups.14	音量ミキサー
+WindowsCommands.groups.15	リソース モニター
+WindowsCommands.groups.16	システム情報
+WindowsCommands.groups.17	拡大鏡
+WindowsCommands.groups.18	スクリーン キーボード
+WindowsCommands.groups.19	Windows の設定
+WindowsCommands.groups.20	ディスプレイ設定
+WindowsCommands.groups.21	サウンド設定
+WindowsCommands.groups.22	Bluetooth の設定
+WindowsCommands.groups.23	ネットワークとインターネットの設定
+WindowsCommands.groups.24	スタートアップ アプリ
+WindowsCommands.groups.25	インストールされているアプリ
+WindowsCommands.groups.26	Windows Update
+WindowsCommands.groups.27	電源とセッション
+WindowsCommands.groups.28	今すぐ再起動
+WindowsCommands.groups.29	60 秒後に再起動
+WindowsCommands.groups.30	今すぐシャットダウン
+WindowsCommands.groups.31	60 秒後にシャットダウン
+WindowsCommands.groups.32	サインアウト
+WindowsCommands.groups.33	休止状態
+WindowsCommands.groups.34	シャットダウンまたは再起動の予約を取り消す
+MouseGestures.quickAddShortcut	Windows のショートカットキーをすばやく追加
+MouseGestures.clipboardHistory	クリップボードの履歴
+MouseGestures.windowsSettings	Windows の設定
+MouseGestures.runDialog	「ファイル名を指定して実行」ダイアログ
+MouseGestures.snapLeft	ウィンドウを左にスナップ
+MouseGestures.snapRight	ウィンドウを右にスナップ
+MouseGestures.paste	貼り付け
+MouseGestures.undo	元に戻す
+MouseGestures.showDesktop	デスクトップの表示を切り替える
+MouseGestures.taskManager	タスク マネージャー
+MouseGestures.taskView	タスク ビュー
+MouseGestures.edgeOrCorner	画面の端または隅
+MouseGestures.middleClick	中クリック
+MouseGestures.cornerDwell	ホットコーナー
+MouseGestures.pickScreenPosition	画面の図の外枠から位置を選択してください。
+MouseGestures.keyPress	キー入力
+MouseGestures.triggerKey	起動キーまたはショートカット
+MouseGestures.needTriggerKey	先に起動キーを登録してください。
+MouseGestures.directions	方向ジェスチャー
+MouseGestures.freehand	フリーハンドジェスチャー
+MouseGestures.samplesLabel	ジェスチャーのサンプル
+MouseGestures.testGesture	ジェスチャーをテスト
+MouseGestures.testHint	もう一度描いてテスト
+MouseGestures.drawSample	マウスボタンを押したまま、ひと筆でジェスチャーを描いてください。
+MouseGestures.currentGesture	現在のジェスチャー
+MouseGestures.trialMatch	現在のジェスチャーと一致
+MouseGestures.trialOther	別のジェスチャーと一致
+MouseGestures.candidateRanking	類似度順のジェスチャー候補
+MouseGestures.ambiguousMatch	2つのジェスチャーが似すぎています
+MouseGestures.trialMiss	一致するジェスチャーを特定できません
+MouseGestures.saveAsSample	サンプルとして保存
+MouseGestures.addSample	サンプルを追加
+MouseGestures.removeSample	この描画を削除
+MouseGestures.similarShape	似ているジェスチャー
+MouseGestures.recordedSamples	保存したサンプル
+MouseGestures.validSample	サンプルを記録するには、もう少し長く線を描いてください。
+MouseGestures.scopes	適用先
+MouseGestures.everywhere	全体
+MouseGestures.allApps	すべてのアプリ
+MouseGestures.addApp	アプリを追加
+MouseGestures.addAction	アクションを追加
+MouseGestures.drawInstead	マウスで描く
+MouseGestures.hideDrawing	描画エリアを隠す
+MouseGestures.editAction	アクションを編集
+MouseGestures.gesture	ジェスチャー
+MouseGestures.action	アクション
+MouseGestures.does	実行内容
+MouseGestures.commandKind	コマンド
+MouseGestures.shortcutSequence	ショートカット（最大 3 組を順に実行）
+MouseGestures.keysKind	ショートカット
+MouseGestures.runKind	プログラム
+MouseGestures.resetEverywhere	共通のジェスチャーを既定に戻す
+MouseGestures.resetApp	このアプリのジェスチャーを既定に戻す
+MouseGestures.legend	丸の位置でマウスの右ボタンを押し、矢印の位置で離します
+MouseGestures.targetWindow	右ボタンを押したウィンドウが対象です。別のウィンドウまでドラッグしても対象は変わりません。
+MouseGestures.holdToDrag	アプリで右ドラッグするには、右ボタンを押して少し待つか、Shift、Ctrl、Alt のいずれかを併用します。
+MouseGestures.passedToApp	右ボタンの入力をアプリに渡しました
+MouseGestures.browserPreset	ブラウザー用のプリセット
+MouseGestures.explorerPreset	エクスプローラー用のプリセット
+MouseGestures.startEmpty	プリセットを使わない
+MouseGestures.noGesturesAdded	ジェスチャーはまだ追加されていません。
+MouseGestures.appGesturesOff	このアプリでは、共通のジェスチャーを含むすべてのジェスチャーが無効です。
+MouseGestures.noOwnGestures	このアプリ専用のジェスチャーはありません。共通のジェスチャーは使えます。
+MouseGestures.everywhereOff	共通のジェスチャーは無効です。アプリ専用のジェスチャーは引き続き使えます。共通のジェスチャーを再度使うには「全体」をオンにしてください。
+MouseGestures.useEverywhere	共通のジェスチャーを使う
+MouseGestures.back	戻る
+MouseGestures.forward	進む
+MouseGestures.closeWebTab	ブラウザーのタブを閉じる
+MouseGestures.upOneFolder	1 つ上のフォルダーに移動
+MouseGestures.pickOne	ジェスチャーを選択
+MouseGestures.orDraw	上の一覧からジェスチャーを選ぶか、ここにマウスで描いてください
+MouseGestures.thisApp	このアプリ
+MouseGestures.findCommand	コマンドを検索
+MouseGestures.keepGoing	そのまま描き続けてください…
+MouseGestures.tooShort	短すぎます。もう一度描いてください
+MouseGestures.tooMany	2 区間以内で描いてください
+MouseGestures.notRecognized	ジェスチャーを認識できません。上下左右のいずれかに、続けて 2 回まで動かしてください。
+MouseGestures.usedEverywhere	共通のアクション
+MouseGestures.used	割り当て済み
+MouseGestures.replaceAction	アクションを置き換える
+MouseGestures.runCommand	WindowTabs のコマンドを実行する
+MouseGestures.sendKeys	ショートカットキーを送信
+MouseGestures.runProgram	プログラムまたはスクリプトを実行
+MouseGestures.chooseCommand	コマンドを選択…
+MouseGestures.programTarget	プログラム、スクリプト、またはリンク
+MouseGestures.programArgs	引数（省略可）
+MouseGestures.runHidden	起動時にウィンドウを非表示にする
+MouseGestures.runHiddenHelp	バックグラウンドで実行するスクリプトのコンソールを隠すには、オンにします。ウィンドウを見たり操作したりするアプリではオフのままにしてください。
+MouseGestures.chooseApp	アプリを選択
+MouseGestures.browseFile	参照…
+MouseGestures.noInstalledApps	アプリが見つかりません。「参照…」からファイルを選択してください。
+MouseGestures.chooseProgram	プログラムを選択
+MouseGestures.executableFiles	プログラム (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|すべてのファイル (*.*)|*.*
+MouseGestures.name	名前 (省略可)
+MouseGestures.add	追加
+MouseGestures.needGesture	上の一覧からジェスチャーを選んでください。
+MouseGestures.needCommand	実行するコマンドを選んでください。
+MouseGestures.needKeys	ショートカットキーの欄をクリックし、送信するキーを押してください。
+MouseGestures.needTarget	実行するプログラムのパス、スクリプト、またはコマンドを入力してください。
+MouseGestures.edgeTop	画面の上端
+MouseGestures.edgeBottom	画面の下端
+MouseGestures.edgeLeft	画面の左端
+MouseGestures.edgeRight	画面の右端
+MouseGestures.scrollUp	上スクロール
+MouseGestures.scrollDown	下スクロール
+MouseGestures.cornerTopLeft	左上隅
+MouseGestures.cornerTopRight	右上隅
+MouseGestures.cornerBottomLeft	左下隅
+MouseGestures.cornerBottomRight	右下隅
+MouseGestures.chooseAction	アクションを選択
+MouseGestures.noAction	なし
+MouseGestures.deleteBinding	割り当てを削除
+MouseGestures.removeAction	アクションを削除
+MouseGestures.customCommandsHeading	カスタムプログラムとコマンド
+MouseGestures.customCommandsNote	ショートカットキー、コマンドパレット、マウスジェスチャーでアプリやスクリプト、システムツールを起動できます。
+MouseGestures.addCustomCommand	プログラムまたはコマンドを追加
+MouseGestures.editCustomCommand	プログラムまたはコマンドを編集
+MouseGestures.customCommandsEmpty	カスタムプログラムやコマンドはまだありません。
+AppRules.differentPermissions	権限が異なります
+AppRules.permissionGuide	「権限が異なります」と表示されたアプリもグループ化できます。タスクバーのアイコンをまとめるには、WindowTabs とグループ内の全アプリを同じ権限で実行してください。可能な限り標準権限を使用してください。
+AppRules.permissionHint	権限が異なります。グループ化できますが、ウィンドウの切り替えに制限が生じる場合があります。タスクバーのアイコンをまとめるには、WindowTabs とグループ内の全アプリを同じ権限で実行してください。
+AppRules.addApplication	アプリを追加
+AppRules.deleteRule	削除
+AppRules.applicationRuleExists	このアプリには既にグループ化ルールがあります。
+AppRules.groupingRules	複数のアプリをまとめる
+AppRules.applications	アプリ
+AppRules.addGroup	グループを追加
+AppRules.noGroups	「グループを追加」で複数のアプリのウィンドウをまとめられます。
+AppRules.selectRule	グループかルールを選択して編集します。変更は自動保存されます。
+AppRules.newRule	新しいルール
+AppRules.groupRulesHelp	複数のアプリのウィンドウをまとめます。グループ内のアプリをクリックすると、ウィンドウやタブのタイトル、ウィンドウクラス、コマンドラインで対象を絞り込んだり、アプリをグループから外したりできます。有効なルールがアプリの全ウィンドウに適用されている場合、上の一覧でそのアプリの設定は変更できません。
+AppRules.handMadeHelp	「新しいグループ」を選ぶか、タブをドラッグしてまとめます。WindowTabs の再起動時には、開いたままのウィンドウのグループを復元してから、ルールと自動グループ化を適用します。「グループを解除」でグループの記録が削除され、開いているウィンドウが個別に戻ります。
+AppRules.application	アプリ
+AppRules.chooseApplication	アプリを追加
+AppRules.ungroup	グループを解除
+AppRules.removeFromGroup	グループから外す
+AppRules.multiPickHint	Ctrl キーを押しながらクリックして複数のアプリを選択
+AppRules.browseApplication	参照…
+AppRules.findApplication	アプリを検索
+AppRules.applicationFiles	アプリ (*.exe)|*.exe
+AppRules.allWindows	すべてのウィンドウ
+AppRules.targetGroup	宛先グループ
+AppRules.chooseGroup	既存のグループ
+AppRules.enabled	有効
+AppRules.addRule	ルールを追加
+AppRules.invalidRule	無効なグループ化ルール
+AppRules.requiredFields	アプリとグループを選択してください。
+AppRules.requiredTitle	一致させる内容を入力してください。
+AppRules.windowTitle	ウィンドウのタイトル
+AppRules.windowClass	ウィンドウクラス
+AppRules.commandLine	コマンドライン
+AppRules.tabTitle	タブのタイトル
+AppRules.tabTitleHint	タブに表示されるタイトルです。タブの名前を変更した場合は、変更後の名前を使います。
+AppRules.windowTitleHint	タイトルバーの文字は、ウィンドウの表示内容によって変わることがあります。
+AppRules.windowClassHint	ウィンドウクラスの名前は通常、アプリを再起動しても変わりません。タイトルがよく変わる場合に便利です。
+AppRules.commandLineHint	プログラムのパスを除き、起動時の引数だけを照合します。pythonw や java など、同じプログラムから起動する複数のアプリを区別できます。
+AppRules.menuHeading	含めるウィンドウ
+AppRules.noArguments	このアプリで開いているウィンドウの起動引数は見つかりませんでした。
+AppRules.openWindowsNow	下の値をクリックすると追加できます。いずれか 1 行に一致すれば対象になります。
+AppRules.noOpenWindows	このアプリのウィンドウは今開いていません。
+AppRules.chipTip	すべてのウィンドウを対象にするか、ウィンドウやタブのタイトル、ウィンドウクラス、コマンドラインで絞り込みます。アプリをグループから外すこともできます。
+AppRules.description	タブを使うアプリを選びます。「自動グループ化」をオンにすると、同じアプリのウィンドウが 1 つのグループにまとまります。アプリの行を展開すると、開いているウィンドウを確認できます。
+AppRules.tabs	タブ
+AppRules.autoGroup	自動グループ化
+AppRules.windowsApps	Windows アプリ
+AppRules.temporaryGroup	このアプリではタブが無効です。WindowTabs を再起動すると、このウィンドウはグループに戻りません。
+AppRules.unidentifiedWindow	WindowTabs がこのウィンドウを識別できないため、再起動後に元のグループに戻せません。
+AppRules.notKept	ほかのウィンドウで同じタイトルが使われていたため、WindowTabs を再起動してもこのウィンドウはグループに戻りません。
+AppRules.handMadeGroups	手動でまとめたウィンドウ
+AppRules.scanning	スキャン中…
+Workspaces.workspace	ワークスペース
+Workspaces.group	グループ
+Workspaces.expectedNumber	有効な整数が必要です。
+Workspaces.expectedText	文字列が必要です。
+Workspaces.invalidDimensions	保存されたウィンドウサイズが無効です。
+Workspaces.attachmentFailed	復元後にウィンドウの所属グループを確認できませんでした。
+Workspaces.independentWindows	グループ化されていないウィンドウ
+Workspaces.launchMissing	見つからないウィンドウのアプリを自動起動
+Workspaces.launchMissingDescription	ワークスペースやグループの復元時にウィンドウが見つからない場合は、対応するアプリを起動して再試行します。
+Workspaces.includeIndependent	未グループ化のウィンドウを含める
+Workspaces.independentDescription	タブグループに属していないウィンドウの位置を保存します。
+Workspaces.groupsNow	現在のグループ
+Workspaces.groupsNowDescription	このデスクトップのタブとペインを並べ替えます。
+Workspaces.savedWorkspaces	保存したワークスペース
+Workspaces.savedDescription	グループとウィンドウの位置を保存します。
+Workspaces.help	使い方\n1  ウィンドウをグループ化して配置し、「ワークスペースを保存」をクリックします。\n2  ワークスペース全体またはその中のグループを選び、「選択項目を復元」をクリックします。\n3  項目をダブルクリックするか、ポインターを合わせて編集ボタンをクリックすると、名前やウィンドウタイトルの照合方法を変更できます。\nまず開いているウィンドウを探します。タイトルが変わっていても、アプリを手がかりに照合できます。\nウィンドウが見つからない場合、既定では対応するアプリの起動を試みます。自動起動をオフにしても、復元結果から利用可能なアプリを起動できます。
+Workspaces.saveCurrent	ワークスペースを保存
+Workspaces.restoreSelected	選択項目を復元
+Workspaces.matchMethod	照合方法
+Workspaces.exactMatch	完全一致
+Workspaces.startsWith	前方一致
+Workspaces.endsWith	後方一致
+Workspaces.contains	部分一致
+Workspaces.regularExpression	正規表現
+Workspaces.restoreTitle	ワークスペースの復元
+Workspaces.restoredState	復元済み
+Workspaces.notFoundState	見つからない
+Workspaces.failedState	失敗
+Workspaces.notFoundHint	これらのウィンドウは閉じられているか、対応するアプリが起動していない可能性があります。
+Workspaces.noneSaved	保存されたワークスペースはまだありません
+Workspaces.invalidSetting	ワークスペースの設定が無効です
+Workspaces.dataWarnings	ワークスペースのデータ
+Workspaces.titleInvalid	照合する文字列が指定されていないか、4,096 文字を超えています。
+Workspaces.unknownMatchMethod	タイトルの照合方法が不明です。
+Workspaces.expectedObject	オブジェクトが必要です。
+Workspaces.expectedList	：リストが必要です。
+Workspaces.missingPlacement	ウィンドウの配置がありません。
+Workspaces.invalidTabLayout	保存されたタブの配置が無効です。このグループには現在の既定の配置を使用します。
+Workspaces.invalidSplit	保存された分割表示が無効です。このグループは分割せずに復元します。
+Workspaces.noValidWindows	このグループに有効なウィンドウがありません。
+Workspaces.unsupportedVersion	このワークスペースのバージョンには対応していません。保存済みのワークスペースは変更されません。
+Diagnostics.rawReport	元の JSON を表示
+Diagnostics.taskbarSummary	タスクバーのアイコンの結合
+Diagnostics.noGroups	複数のウィンドウを含むグループはありません
+Diagnostics.combined	結合済み
+Diagnostics.singleWindow	単一ウィンドウ
+Diagnostics.displays	ディスプレイと拡大率
+Diagnostics.primary	メイン
+Diagnostics.unknown	不明
+Diagnostics.environmentTitle	実行環境
+Diagnostics.recentCrashes	最近のクラッシュ
+Diagnostics.description	レポートにはウィンドウのタイトルやファイルのパスは含まれません。共有前に内容を確認してください。特にウィンドウの詳細を含める場合はご注意ください。
+Diagnostics.copyReport	レポートを JSON としてコピー
+Diagnostics.includeWindowsHelp	プログラム名、ウィンドウクラス、タブ設定などの詳細を含めます。ウィンドウのタイトルは含めません。
+Diagnostics.refreshReport	レポートを更新
+Diagnostics.reportCopied	レポートをコピーしました
+Diagnostics.reportRefreshed	レポートを更新しました
+Diagnostics.reportTitle	トラブルシューティングレポート
+Diagnostics.projectPage	プロジェクトページ
+Diagnostics.reportIssue	問題を報告
+Diagnostics.releases	リリース一覧
+Diagnostics.releasesHint	リリース一覧 ↗
+Diagnostics.openCrashLog	クラッシュログ
+Diagnostics.resourcesTitle	リソース
+Diagnostics.resourcesHelp	WindowTabs の CPU 使用率とメモリ使用量を確認できます。
+Diagnostics.chartsHelp	記録をオンにすると、使用量の推移を確認できます。
+Diagnostics.charts	詳細グラフ
+Diagnostics.chartsCpuMemory	CPU とメモリ
+Diagnostics.chartsSystemObjects	システム オブジェクト
+Diagnostics.chartsWindowEvents	ウィンドウ イベント
+Diagnostics.chartsGroupsTabs	グループとタブ
+Diagnostics.pointForMeaning	項目にポインターを合わせると、説明が表示されます。
+Diagnostics.privateMemoryMeaning	WindowTabs 専用のメモリ。ディスクに退避した分も含みます。
+Diagnostics.dotNetObjectsMeaning	.NET オブジェクトが使うメモリ。タブのプレビュー画像は別に集計します。
+Diagnostics.heapFreeMeaning	.NET ヒープ内で新しいオブジェクトに使える領域です。
+Diagnostics.tabPicturesMeaning	背面のウィンドウごとに保存する最新の画像です。タブのプレビューに使います。
+Diagnostics.compiledCodeMeaning	WindowTabs の実行中に .NET がこのプロセッサ向けにコンパイルしたコードです。
+Diagnostics.libraryDataMeaning	WindowTabs が読み込んだ Windows と .NET のライブラリ内の書き込み可能なデータです。
+Diagnostics.threadStacksMeaning	各スレッドが関数の呼び出しやローカル変数の保存に使うメモリです。
+Diagnostics.otherMemoryMeaning	上記に含まれないプライベート メモリです。ネイティブ ライブラリの使用分などが該当します。
+Diagnostics.cpuMeaning	測定期間中に WindowTabs が使用した CPU の割合です。全論理プロセッサの平均を示します。
+Diagnostics.physicalMemoryMeaning	現在 WindowTabs が使っている物理メモリです。共有分を区別できる場合は除きます。
+Diagnostics.threadsMeaning	グループごとに専用のスレッドがあり、ほかの処理にも別のスレッドを使います。
+Diagnostics.handlesMeaning	ファイル、プロセス、イベントなどのシステム オブジェクトに対して開いているハンドルです。
+Diagnostics.gdiObjectsMeaning	ビットマップ、フォント、ブラシなどの描画リソースです。
+Diagnostics.userObjectsMeaning	ウィンドウ、メニュー、アイコンなどのユーザー インターフェイス要素です。
+Diagnostics.eventHooksMeaning	ウィンドウ イベントを受け取るフックの総数です。グローバル フックも含みます。
+Diagnostics.desktopHooksMeaning	デスクトップ上のすべてのアプリから、ウィンドウの切り替えなどのイベントを受け取るフックです。
+Diagnostics.groupsMeaning	ウィンドウが 1 つだけのグループを含む、すべてのグループの数です。
+Diagnostics.tabsMeaning	すべてのグループに含まれるウィンドウの合計数です。
+Diagnostics.dotNetObjects	.NET オブジェクト
+Diagnostics.heapFree	.NET ヒープの空き
+Diagnostics.compiledCode	コンパイル済みコード
+Diagnostics.libraryData	ライブラリのデータ
+Diagnostics.threadStacks	スレッドのスタック
+Diagnostics.otherMemory	その他
+Diagnostics.collecting	測定中…
+Diagnostics.cpu	CPU
+Diagnostics.privateMemory	プライベート メモリ
+Diagnostics.physicalMemory	物理メモリ
+Diagnostics.managedHeap	.NET ヒープ
+Diagnostics.tabPictures	タブのプレビュー画像
+Diagnostics.threads	スレッド
+Diagnostics.handles	ハンドル
+Diagnostics.gdiObjects	GDI オブジェクト
+Diagnostics.userObjects	USER オブジェクト
+Diagnostics.eventHooks	イベント フック
+Diagnostics.desktopHooks	グローバル フック
+Diagnostics.groups	グループ
+Diagnostics.tabs	タブ

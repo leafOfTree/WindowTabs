@@ -1,4 +1,5 @@
 #r "System.Drawing"
+#r "System.IO.Compression"
 #r "System.Windows.Forms"
 #r "Debug/Win32.dll"
 #r "Debug/WindowTabs.exe"
@@ -35,6 +36,22 @@ let pump milliseconds =
         Thread.Sleep(5)
 
 let main() =
+    // Verify per-language lazy loading before any Localization.all call loads all 20 tables.
+    Localization.setPreference "en"
+    check (tr Strings.Common.ok = "OK") "Expected English OK label"
+    check (Localization.loadedLanguages() = ["en"])
+          (sprintf "Expected only en locale to load on startup, got %A" (Localization.loadedLanguages()))
+    Localization.setPreference "system"
+    use localeStream = typeof<LocalizedText>.Assembly.GetManifestResourceStream("Locale.zip")
+    check (not (isNull localeStream)) "Locale.zip embedded resource is missing"
+    use localeArchive = new System.IO.Compression.ZipArchive(localeStream, System.IO.Compression.ZipArchiveMode.Read)
+    for code,_,_ in Localization.languages do
+        check (not (isNull (localeArchive.GetEntry(code + ".tsv")))) (sprintf "Missing %s.tsv in Locale.zip" code)
+    let inlineSave = LocalizedText.ofRecord { LocalizedRecord.empty with en="Save"; zh="保存"; zhHant="儲存"; ja="保存"; ar="حفظ"; ko="저장"; id="Simpan"; de="Speichern"; es="Guardar"; fr="Enregistrer"; it="Salva"; nl="Opslaan"; pl="Zapisz"; pt="Salvar"; vi="Lưu"; tr="Kaydet"; ru="Сохранить"; uk="Зберегти"; hi="सहेजें"; th="บันทึก" }
+    let dynamicSave = LocalizedText.dynamic (fun code -> Strings.Common.save.forLanguage code)
+    check (Strings.Common.save = inlineSave && Strings.Common.save = dynamicSave) "LocalizedText equality should compare translations across Key, Inline and Dynamic"
+    check (Strings.Common.save.GetHashCode() = inlineSave.GetHashCode() && Strings.Common.save.GetHashCode() = dynamicSave.GetHashCode()) "LocalizedText hash codes should agree for equal texts"
+    check (Strings.Common.ok <> Localization.literal "OK") "LocalizedText equality should distinguish differing non-English translations"
     let tag = "v2026.11.13-beta.1"
     let releaseUrl = "https://github.com/leafOfTree/WindowTabs/releases/tag/"+tag
     let compareUrl = "https://github.com/leafOfTree/WindowTabs/compare/"+tag+"...v2026.11.20"

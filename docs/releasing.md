@@ -3,7 +3,9 @@
 ## Prepare the candidate PR
 
 Before merging the release candidate, finish translations for new or revised interface
-text. From the repository root, run the same catalog check as the tag workflow:
+text across `WtProgram/Resources/Locale/*.tsv` (static strings packed into `Locale.zip`
+at build time) and `WtProgram/Shared/Strings.fs` (formatted/dynamic entries and
+`releaseSummary`). From the repository root, run the same catalog check as the tag workflow:
 
 ```powershell
 python tests/check_translations.py

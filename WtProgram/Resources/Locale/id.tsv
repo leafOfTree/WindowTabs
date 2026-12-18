@@ -1,0 +1,1368 @@
+GroupTemplates.unreadable	WindowTabs tidak dapat membaca format templat grup ini. Templat yang tersimpan tidak akan diubah.
+GroupTemplates.locationUnavailable	Lokasi ini tidak dapat dibaca di File Explorer. Buka folder lalu simpan kembali grup.
+GroupTemplates.saveAsTemplate	Simpan sebagai templat
+GroupTemplates.launchNewGroup	Buka grup baru
+GroupTemplates.captureFailed	Grup tidak dapat disimpan. Pastikan aplikasi atau folder setiap tab dapat diakses.
+GroupTemplates.saving	Grup sedang disimpan. Coba lagi setelah selesai.
+GroupTemplates.saveFromGroup	Simpan grup sebagai templat…
+GroupTemplates.description	Simpan grup sebagai templat agar dapat dibuka kembali nanti.
+GroupTemplates.choose	Pilih grup yang akan disimpan
+GroupTemplates.items	Item yang akan dibuka
+GroupTemplates.addItem	Tambah item
+GroupTemplates.removeItem	Hapus
+GroupTemplates.title	Templat grup
+GroupTemplates.save	Simpan grup saat ini sebagai templat
+GroupTemplates.openGroup	Buka grup baru dari templat
+GroupTemplates.manage	Kelola templat grup
+GroupTemplates.edit	Edit
+GroupTemplates.delete	Hapus templat
+GroupTemplates.target	Aplikasi, folder, atau file
+GroupTemplates.arguments	Argumen
+GroupTemplates.addFolder	Tambah folder…
+GroupTemplates.chooseDirectory	Pilih folder…
+GroupTemplates.directory	Direktori kerja
+GroupTemplates.help	Menyimpan aplikasi dan folder dalam grup sesuai urutan tab. Konten yang belum disimpan dan sesi aplikasi tidak disertakan.
+GroupTemplates.invalid	Gunakan nama yang belum dipakai dan sisakan setidaknya satu item. Pastikan semua jalur ada. Kolom direktori kerja boleh dikosongkan.
+GroupTemplates.groupClosed	Grup tujuan telah ditutup.
+GroupTemplates.alreadyOpen	Sudah ada jendela yang terbuka. Tidak ditemukan jendela baru.
+GroupTemplates.leftGroup	Jendela ditutup atau dikeluarkan dari grup baru.
+GroupTemplates.groupUnconfirmed	Tidak dapat memastikan apakah jendela masih berada di grup baru.
+GroupTemplates.attachFailed	Jendela terbuka, tetapi tidak bergabung dengan grup tepat waktu.
+GroupTemplates.unknownApp	Aplikasi tidak dikenal
+GroupTemplates.hostOnly	Tidak dapat menentukan cara menjalankan aplikasi ini.
+GroupTemplates.missingTarget	File atau folder tidak ditemukan.
+GroupTemplates.editNotSaved	Perubahan tidak disimpan. Periksa atau keluarkan item yang tidak tersedia.
+GroupTemplates.noneSaved	Tidak ada item yang dapat dijalankan. Templat tidak disimpan.
+GroupTemplates.packageDirectory	Aplikasi ini tidak memiliki alias eksekusi. Kosongkan kolom direktori kerja untuk menjalankannya.
+Common.ok	OK
+Common.cancel	Batal
+Common.save	Simpan
+Common.edit	Edit
+Common.refresh	Segarkan
+Common.name	Nama
+Common.title	Judul
+Common.left	Kiri
+Common.top	Atas
+Common.bottom	Bawah
+Common.center	Tengah
+Common.right	Kanan
+Common.never	Tidak pernah
+Common.whenMaximized	Saat jendela dimaksimalkan
+Common.always	Selalu
+Common.operationFailed	Operasi gagal
+Messages.alreadyRunning	WindowTabs sudah berjalan.
+Messages.couldNotContinue	WindowTabs tidak dapat melanjutkan
+Messages.settingsSaveFailed	Gagal menyimpan pengaturan
+Messages.settingsError	Kesalahan pengaturan
+Updates.prereleases	Sertakan versi prarilis
+Updates.prereleaseHint	Coba fitur baru lebih awal dengan versi prarilis. Versi ini mungkin kurang stabil.
+Updates.skip	Lewati versi ini
+Updates.reminders	Ingatkan saya tentang versi ini
+Updates.skipped	Pengingat versi ini nonaktif
+Updates.saveOnly	Unduh saja
+Updates.save	Unduh file
+Updates.downloaded	Unduhan selesai
+Updates.saved	Unduh lagi
+Updates.title	Pembaruan WindowTabs
+Updates.available	Pembaruan tersedia
+Updates.check	Periksa sekarang
+Updates.checking	Memeriksa…
+Updates.latest	Anda sudah menggunakan versi terbaru
+Updates.failed	Gagal memeriksa pembaruan
+Updates.download	Buka halaman unduhan
+Updates.install	Unduh dan perbarui
+Updates.installed	WindowTabs diperbarui ke {0}
+Updates.restartHint	WindowTabs akan dimulai ulang untuk menyelesaikan pembaruan
+Updates.connecting	Menghubungkan…
+Updates.downloading	Mengunduh
+Updates.verifying	Memverifikasi…
+Updates.installFailed	Pembaruan gagal. Anda dapat mengunduh versi ini dari GitHub.
+Updates.openRelease	Buka halaman rilis
+Updates.automatic	Periksa pembaruan secara otomatis
+Updates.description	Periksa pembaruan WindowTabs di GitHub setiap hari
+Tray.exit	Keluar dari WindowTabs
+Tray.errorTitle	WindowTabs mengalami masalah
+Tray.errorText	WindowTabs tetap berjalan. Klik untuk melihat detail dalam log kerusakan aplikasi.
+MagicCards.fileExplorer	File Explorer
+MagicCards.window	Jendela
+SwitchScope.group	Dalam grup
+TabMenu.globalBorder	Bingkai grup bawaan
+TabMenu.useGlobalBorder	Gunakan pengaturan global
+TabMenu.borderPreview	Jendela aktif
+TabMenu.borderThickness	Ketebalan
+TabMenu.borderCornerRadius	Radius sudut
+TabMenu.borderBehavior	Perilaku
+TabMenu.borderTabs	Sertakan bilah tab
+TabMenu.borderActiveOnly	Sembunyikan bingkai tidak aktif alih-alih meredupkannya
+TabMenu.borderOpacityUnit	Opasitas (%)
+TabMenu.borderInvalid	Masukkan #RRGGBB
+TabMenu.borderHex	Warna HEX khusus
+TabMenu.borderMatch	Sesuaikan dengan sudut jendela
+TabMenu.borderCornerHint	Secara otomatis menyesuaikan sudut bingkai dengan sudut jendela. Jendela yang dimaksimalkan selalu memiliki sudut siku-siku.
+TabMenu.borderAutoRadius	Sudut otomatis
+TabMenu.borderOpacity	Opasitas bingkai grup
+TabMenu.showGroupBorder	Tampilkan bingkai grup ini
+TabMenu.groupBorder	Bingkai grup
+TabMenu.borderWidth	Ketebalan bingkai grup
+TabMenu.borderColor	Warna bingkai grup
+TabMenu.borderAuto	Gunakan warna grup
+TabMenu.borderOff	Nonaktif
+TabMenu.borderEdit	Bingkai grup…
+TabMenu.borderPalette	Warna
+TabMenu.borderRadius	Radius sudut bingkai grup
+TabMenu.borderReset	Atur ulang
+TabMenu.borderSquare	Siku-siku
+TabMenu.borderSample	Pratinjau
+TabMenu.borderPinned	Lepas sematan untuk melihat bingkai ini
+TabMenu.borderSingle	Tambahkan jendela kedua untuk melihat bingkai ini
+TabMenu.taskbarIcon	Ikon bilah tugas
+TabMenu.iconDocument	Dokumen
+TabMenu.iconDrive	Drive
+TabMenu.iconPrinter	Printer
+TabMenu.iconRecycle	Keranjang Sampah
+TabMenu.setTabIcon	Atur ikon tab
+TabMenu.setTaskbarIcon	Atur ikon bilah tugas
+TabMenu.chooseEmoji	Pilih emoji atau teks…
+TabMenu.searchEmoji	Cari emoji
+TabMenu.emojiLoading	Memuat emoji…
+TabMenu.emojiUnavailable	Emoji tidak dapat dimuat. Coba buka tab “Umum”.
+TabMenu.emojiEmpty	Tidak ada emoji yang cocok
+TabMenu.emojiCategories.0	Umum
+TabMenu.emojiCategories.1	Wajah dan emosi
+TabMenu.emojiCategories.2	Orang dan gerakan
+TabMenu.emojiCategories.3	Hewan dan alam
+TabMenu.emojiCategories.4	Makanan dan minuman
+TabMenu.emojiCategories.5	Perjalanan dan tempat
+TabMenu.emojiCategories.6	Aktivitas dan benda
+TabMenu.emojiCategories.7	Simbol dan bendera
+TabMenu.emojiResults	Hasil pencarian
+TabMenu.emojiTones.0	Warna kulit bawaan
+TabMenu.emojiTones.1	Kulit terang
+TabMenu.emojiTones.2	Kulit agak terang
+TabMenu.emojiTones.3	Warna kulit sedang
+TabMenu.emojiTones.4	Kulit agak gelap
+TabMenu.emojiTones.5	Kulit gelap
+TabMenu.systemEmojiHint	Tekan Win + . untuk memilih emoji Windows.
+TabMenu.customIconInput	Tempel emoji atau ketik teks
+TabMenu.noIconChoices	Tidak ada ikon yang tersedia
+TabMenu.iconStar	Bintang
+TabMenu.iconHeart	Hati
+TabMenu.iconHome	Rumah
+TabMenu.iconFolder	Folder
+TabMenu.iconNote	Catatan
+TabMenu.iconBook	Membaca
+TabMenu.iconWork	Kerja
+TabMenu.iconTools	Alat
+TabMenu.iconMusic	Musik
+TabMenu.iconGame	Permainan
+TabMenu.iconGlobe	Web
+TabMenu.iconCoffee	Istirahat
+TabMenu.currentIcon	Ikon saat ini
+TabMenu.tabIcon	Ikon tab
+TabMenu.systemTabIcons	Ikon Windows
+TabMenu.appTabIcons	Aplikasi yang terbuka
+TabMenu.recentTabIcons	Ikon kustom terbaru
+TabMenu.iconApplication	Aplikasi
+TabMenu.iconInformation	Informasi
+TabMenu.iconWarning	Peringatan
+TabMenu.iconError	Kesalahan
+TabMenu.iconQuestion	Pertanyaan
+TabMenu.iconShield	Perisai
+TabMenu.closeSelected	Tutup tab yang dipilih
+TabMenu.windowBehavior	Perilaku jendela
+TabMenu.groupTopmost	Selalu tampilkan grup di atas
+TabMenu.keepWindowSizes	Pertahankan ukuran dan posisi setiap jendela
+TabMenu.transparentMode	Pertahankan jendela yang tidak aktif di luar layar
+TabMenu.transparentModeNote	Berguna untuk jendela transparan.
+TabMenu.dragToPlace	Tahan tombol kanan mouse dan seret tab di sepanjang tepi jendela
+TabMenu.dragToChangePosition	Tahan tombol kanan mouse dan seret tab ke tepi lain jendela
+TabMenu.draggedPlace	Posisi khusus
+TabMenu.split	Tampilan terbagi
+TabMenu.splitPickRight	Tambahkan jendela di kanan…
+TabMenu.splitPickBelow	Tambahkan jendela di bawah…
+TabMenu.splitPickLeft	Tambahkan jendela di kiri…
+TabMenu.splitPickAbove	Tambahkan jendela di atas…
+TabMenu.splitEmpty	Letakkan tab atau jendela di sini
+TabMenu.splitChoose	Pilih jendela…
+TabMenu.splitOr	atau
+TabMenu.click	Klik
+TabMenu.pickAdd	Tambah
+TabMenu.pickToggle	Ubah pilihan
+TabMenu.pickMultiple	Pilih beberapa
+TabMenu.pickRange	Pilih rentang
+TabMenu.closeWindows	Tutup jendela…
+TabMenu.addSelectedCount	Tambahkan jendela yang dipilih ({0})
+TabMenu.createGroupCount	Grup baru ({0})
+TabMenu.addToWindowGroup	Tambahkan ke grup yang berisi: {0}
+TabMenu.closeSelectedCount	Tutup jendela yang dipilih ({0})
+TabMenu.selectionHidden	Jendela terpilih di luar hasil saat ini: {0}
+TabMenu.pinnedProtected	Disematkan dan dilindungi
+TabMenu.confirmSelection	Konfirmasi
+TabMenu.addExisting	Tambahkan jendela yang ada
+TabMenu.splitSearch	Cari jendela untuk panel ini berdasarkan judul atau nama aplikasi
+TabMenu.splitShow	Tampilkan tampilan terbagi
+TabMenu.splitNoWindows	Tidak ada jendela lain
+TabMenu.splitMerge	Akhiri tampilan terbagi
+TabMenu.splitMakeStacked	Susun panel atas dan bawah
+TabMenu.splitMakeSideBySide	Susun panel berdampingan
+TabMenu.splitSwap	Tukar posisi panel
+TabMenu.splitEqual	Samakan ukuran panel
+TabMenu.splitRatio	Pemisah panel
+TabMenu.splitFailed	Jendela tidak muat dalam tata letak terbagi. Tampilan terbagi telah ditutup.
+TabMenu.top	Atas
+TabMenu.bottom	Bawah
+TabMenu.showIconsOnly	Tampilkan ikon saja
+TabMenu.newTab	Tab baru
+TabMenu.renameTab	Ubah nama
+TabMenu.restoreTabName	Atur ulang nama
+TabMenu.pinTab	Sematkan
+TabMenu.unpinTab	Lepas sematan
+TabMenu.sortTabs	Urutkan menurut aplikasi dan judul
+TabMenu.combineTaskbarIcons	Gabungkan ikon di bilah tugas
+TabMenu.combineBlockedPermissions	Ikon tidak digabungkan. Pastikan WindowTabs dan semua aplikasi dalam grup berjalan dengan hak akses yang sama.
+TabMenu.combineBlockedDesktop	Tidak digabungkan: Windows tidak melaporkan di desktop virtual mana jendela ini berada
+TabMenu.combineBlockedPlacement	Tidak digabungkan: Windows tidak mengizinkan tombol bilah tugas dipindahkan ke desktop virtual ini
+TabMenu.chooseTabIconFile	Pilih dari file…
+TabMenu.changeTabIcon	Ubah ikon tab…
+TabMenu.restoreTabIcon	Pulihkan ikon tab
+TabMenu.invalidTabIcon	File ini tidak dapat dibaca sebagai ikon atau gambar.
+TabMenu.changeTaskbarIcon	Ubah ikon bilah tugas…
+TabMenu.restoreTaskbarIcon	Pulihkan ikon bilah tugas
+TabMenu.taskbarIconFiles	File ikon (*.ico, *.png, *.jpg, *.jpeg, *.bmp, *.gif, *.exe, *.dll)|*.ico;*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.exe;*.dll|Semua file (*.*)|*.*
+TabMenu.numberShortcut	Beralih tab berdasarkan nomor
+TabMenu.tabShortcuts	Gunakan pintasan papan ketik untuk tab
+TabMenu.enableTabs	Gunakan tab
+TabMenu.autoGroupWindows	Kelompokkan jendela secara otomatis
+TabMenu.close	Tutup
+TabMenu.closeOthers	Tutup tab lain
+TabMenu.closeToRight	Tutup tab di sebelah kanan
+TabMenu.closeBelow	Tutup tab di bawah
+TabMenu.closeAll	Tutup semua tab
+TabMenu.settings	Pengaturan…
+DropMenu.copy	Salin
+DropMenu.move	Pindahkan
+DropMenu.moveTo	Pindahkan ke %1
+DropMenu.copyTo	Salin ke %1
+TitleBarDrop.holdShift	Tahan Shift
+TitleBarDrop.holdCtrl	Tahan Ctrl
+TitleBarDrop.off	Nonaktif
+SettingsWindow.title	Pengaturan WindowTabs
+SettingsWindow.search	Cari
+SettingsWindow.searchSettings	Cari pengaturan
+SettingsWindow.searchSuggestions	Saran pencarian
+SettingsWindow.sidebar	Bilah samping
+SettingsWindow.searchResults	Hasil pencarian
+SettingsWindow.noMatches	Tidak ada pengaturan yang cocok.
+SettingsWindow.followWindows	Ikuti bahasa Windows
+SettingsWindow.howToUse	Cara menggunakan
+SettingsWindow.pageScroll	Bilah gulir halaman
+Pages.general	Umum
+Pages.appearance	Tampilan
+Pages.shortcuts	Pintasan papan ketik
+Pages.appRules	Aturan aplikasi
+Pages.workspaces	Ruang kerja
+Pages.diagnostics	Dukungan
+Pages.mouseGestures	Gestur
+Settings.colorWords	tab warna
+Settings.tabTextWords	tab teks judul font huruf warna tombol tutup
+Settings.sizeWords	ukuran
+Settings.hotkeyWords	pintasan tombol pintas hotkey
+Settings.theme.caption	Tema
+Settings.theme.description	Dengan opsi “Sistem”, tema mengikuti mode terang atau gelap yang Anda pilih untuk aplikasi di Windows.
+Settings.theme.keywords	mode gelap tema gelap
+Settings.language.caption	Bahasa
+Settings.language.description	Jika Anda memilih “Ikuti bahasa Windows”, WindowTabs menggunakan bahasa tampilan Windows. Jika bahasa itu tidak tersedia, WindowTabs menggunakan bahasa Inggris.
+Settings.language.keywords	bahasa lokal bahasa tampilan
+Settings.launchAtSignIn.caption	Mulai bersama Windows
+Settings.launchAtSignIn.description	Berjalan di baki sistem setelah Anda masuk.
+Settings.launchAtSignIn.keywords	startup mulai otomatis autostart
+Settings.restoreSession.caption	Pulihkan sesi terakhir setelah masuk
+Settings.restoreSession.description	Memulihkan grup, posisi jendela, dan tampilan terbagi sebelumnya.
+Settings.restoreSession.keywords	sesi mulai ulang
+Settings.enableTabsByDefault.caption	Gunakan tab di aplikasi baru
+Settings.enableTabsByDefault.description	Hanya untuk aplikasi yang pertama kali terdeteksi setelah perubahan ini. Aplikasi yang sudah ada mempertahankan pengaturan tabnya.
+Settings.dimInactiveGroups.caption	Redupkan tab dalam grup yang tidak aktif
+Settings.dimInactiveGroups.description	Membuat grup aktif lebih mudah dikenali.
+Settings.dimInactiveGroups.keywords	redup pudar gelap fade
+Settings.mouseGestures.caption	Gunakan gestur
+Settings.mouseGestures.description	Tahan tombol kanan mouse dan gambar gestur, atau tekan tombol yang ditetapkan untuk menjalankan tindakan.
+Settings.mouseGestures.keywords	gestur mouse tetikus gores seret klik kanan
+Settings.gestureHint.caption	Tampilkan petunjuk saat menggambar gestur
+Settings.gestureHint.description	Menampilkan tindakan untuk gestur saat ini di samping penunjuk.
+Settings.gestureHint.keywords	tooltip petunjuk gestur mouse tetikus umpan balik
+Settings.gestureTrail.caption	Tampilkan jejak saat menggambar
+Settings.gestureTrail.description	Menampilkan jejak penunjuk di layar selama tombol kanan mouse ditahan.
+Settings.gestureTrail.keywords	gestur mouse garis jejak jalur
+Settings.screenEdge.caption	Tepi layar
+Settings.screenEdge.description	Gulir roda mouse atau klik tombol tengah di tepi luar layar untuk menjalankan tindakan.
+Settings.screenEdge.keywords	gestur mouse tepi roda klik tengah volume
+Settings.hotCorners.caption	Sudut layar
+Settings.hotCorners.description	Diamkan penunjuk di sudut luar layar untuk menjalankan tindakan.
+Settings.hotCorners.keywords	gestur mouse sudut aktif pemicu
+Settings.freehandSimilarity.caption	Kemiripan minimum gestur bebas (%)
+Settings.freehandSimilarity.description	Tindakan hanya dijalankan jika gestur yang paling mirip mencapai persentase ini.
+Settings.freehandSimilarity.keywords	gestur mouse bentuk kecocokan ambang sensitivitas
+Settings.hotCornerDelay.caption	Jeda pemicu sudut (ms)
+Settings.hotCornerDelay.description	Lama penunjuk harus berada di sudut sebelum tindakan dijalankan.
+Settings.hotCornerDelay.keywords	sudut aktif jeda tunggu waktu ms
+Settings.pauseInFullScreen.caption	Jeda saat aplikasi berjalan dalam layar penuh
+Settings.pauseInFullScreen.description	Aplikasi layar penuh menangani pintasan dan gestur. WindowTabs menampilkan pemberitahuan setelah Anda menutup aplikasi atau keluar dari mode layar penuh.
+Settings.pauseInFullScreen.keywords	layar penuh jangan ganggu fullscreen
+Settings.keepStrip	Garis tipis
+Settings.hideFully	Sembunyikan sepenuhnya
+Settings.followAutoHide	Bawaan
+Settings.autoHideStyle.caption	Cara menyembunyikan
+Settings.autoHideStyle.description	Untuk melihat tab, arahkan penunjuk ke garis tipis. Jika garis tersembunyi, arahkan ke bilah judul grup.
+Settings.autoHideStyle.keywords	sembunyikan otomatis tab arahkan penunjuk
+Settings.hideSingleTab.caption	Cara menyembunyikan bilah tab untuk satu jendela
+Settings.hideSingleTab.description	Secara default, pengaturan sembunyikan otomatis digunakan.
+Settings.hideSingleTab.keywords	satu tab sembunyikan otomatis
+Settings.autoHide.caption	Sembunyikan tab secara otomatis
+Settings.autoHide.description	Pilih kapan bilah tab disembunyikan.
+Settings.autoHide.keywords	ciutkan sembunyikan lipat collapse
+Settings.titleBarDrop.caption	Seret bilah judul untuk mengelompokkan jendela
+Settings.titleBarDrop.description	Seret jendela dari bilah judulnya hingga tabnya berada dekat tab jendela lain, lalu lepaskan.
+Settings.titleBarDrop.keywords	seret lepas jendela gabung
+Settings.groupBorderStyle.description	Ubah gaya bingkai bawaan dan pilih apakah bilah tab disertakan.
+Settings.groupBorderStyle.keywords	garis tepi HEX sudut opasitas ketebalan warna radius bilah tab aktif nonaktif perilaku
+Settings.borderIncludesTabs.caption	Sertakan tab dalam bingkai grup
+Settings.borderIncludesTabs.description	Lingkupi juga bilah tab yang terlihat di luar jendela.
+Settings.borderIncludesTabs.keywords	lingkupi tepi bilah tab
+Settings.activeGroupBorderOnly.caption	Hanya tampilkan bingkai grup aktif
+Settings.activeGroupBorderOnly.description	Sembunyikan bingkai grup yang tidak aktif alih-alih meredupkannya.
+Settings.activeGroupBorderOnly.keywords	fokus nonaktif tepi
+Settings.showGroupBorders.caption	Tampilkan bingkai grup
+Settings.showGroupBorders.description	Beri bingkai pada grup berisi dua jendela atau lebih.
+Settings.showGroupBorders.keywords	garis tepi ketebalan sudut
+Settings.iconsOnly.description	Tab hanya menampilkan ikon tanpa judul.
+Settings.iconsOnly.keywords	ringkas judul
+Settings.showTabsOnSwitch.caption	Tampilkan tab sebentar setelah beralih
+Settings.showTabsOnSwitch.description	Bilah tab muncul selama sekitar satu detik agar Anda dapat melihat tab yang aktif.
+Settings.showTabsOnSwitch.keywords	intip sekilas tampil sebentar peek
+Settings.tabPosition.caption	Posisi tab
+Settings.tabPosition.keywords	pindah vertikal horizontal bilah sisi atas bawah kiri kanan
+Settings.tabColumnWidthHint	Untuk tab di kiri atau kanan. Seret tepi kolom untuk mengubah lebar satu grup hingga hanya ikon yang terlihat.
+Settings.tabColumnWidth.caption	Lebar tab vertikal
+Settings.tabColumnWidth.keywords	vertikal bilah samping sidebar lebar ukuran
+Settings.tabAlignment.caption	Perataan tab
+Settings.tabAlignment.description	Anda juga dapat menahan tombol kanan mouse pada tab lalu menyeret bilah tab di sepanjang tepi jendela.
+Settings.tabAlignment.keywords	pindah perataan posisi
+Settings.combineTaskbarIcons.caption	Gabungkan ikon di bilah tugas menurut grup
+Settings.combineTaskbarIcons.keywords	gabungkan satukan
+Settings.replaceAltTab.caption	Gunakan WindowTabs untuk Alt+Tab
+Settings.replaceAltTab.description	Menggantikan pengalih jendela bawaan Windows.
+Settings.replaceAltTab.keywords	pengalih tugas pengalih jendela
+Settings.switcherStyle.caption	Gaya pengalih jendela
+Settings.switcherStyle.description	Horizontal (ikon), Vertikal (daftar), atau Kartu ajaib.
+Settings.switcherStyle.keywords	tata letak tampilan layout
+Settings.switcherShortcuts.caption	Gunakan pintasan pengalih jendela
+Settings.switcherShortcuts.description	Tekan Q untuk mencari, F untuk menampilkan tombol pilih jendela, G untuk grup jendela awal, atau T untuk grup jendela yang dipilih. Tekan G atau T lagi untuk kembali.
+Settings.switcherShortcuts.keywords	Alt+Tab
+Settings.groupWindowsInSwitcher.caption	Kelompokkan jendela di Alt+Tab
+Settings.groupWindowsInSwitcher.description	Setiap grup tampil sebagai satu item dengan ikon yang sama seperti tombol bilah tugasnya.
+Settings.groupWindowsInSwitcher.keywords	pengalih jendela
+Settings.nextTab.caption	Beralih ke tab berikutnya
+Settings.nextTab.description	Tampilkan jendela tab berikutnya dalam grup ini.
+Settings.previousTab.caption	Beralih ke tab sebelumnya
+Settings.previousTab.description	Tampilkan jendela tab sebelumnya dalam grup ini.
+Settings.lastUsedTab.caption	Beralih ke tab yang terakhir digunakan
+Settings.lastUsedTab.description	Kembali ke tab aktif sebelumnya; tekan lagi untuk kembali ke tab ini.
+Settings.lastUsedTab.keywords	pintasan terbaru kembali beralih
+Settings.searchTabs.caption	Beralih jendela
+Settings.searchTabs.description	Beralih ke jendela berdasarkan judul atau nama aplikasi.
+Settings.searchTabs.keywords	cari temukan
+Settings.switchGroups.caption	Beralih grup
+Settings.switchGroups.description	Beralih ke grup jendela berdasarkan nama, judul, atau aplikasi.
+Settings.switchGroups.keywords	cari grup tab
+Settings.listNext.caption	Pindah ke bawah dalam daftar
+Settings.listNext.description	Memindahkan pilihan ke bawah seperti tombol ↓. Hanya berfungsi di palet perintah dan pencarian jendela.
+Settings.listNext.keywords	berikutnya bawah pilih pindah palet cari
+Settings.listPrevious.caption	Pindah ke atas dalam daftar
+Settings.listPrevious.description	Memindahkan pilihan ke atas seperti tombol ↑. Hanya berfungsi di palet perintah dan pencarian jendela.
+Settings.listPrevious.keywords	sebelumnya atas pilih pindah palet cari
+Settings.commandPalette.caption	Palet perintah
+Settings.commandPalette.description	Cari perintah dan pengaturan berdasarkan nama. Pilih perintah untuk menjalankannya atau pengaturan untuk mengubah nilainya.
+Settings.commandPalette.keywords	tindakan cari semua
+Settings.newTab.caption	Tab baru
+Settings.newTab.description	Membuka jendela lain dari aplikasi di tab aktif.
+Settings.newTab.keywords	jendela baru jalankan
+Settings.closeTab.caption	Tutup tab
+Settings.closeTab.description	Menutup jendela tab yang aktif.
+Settings.closeTab.keywords	tutup jendela
+Settings.workspaceWords	ruang kerja tata letak
+Settings.saveWorkspace.caption	Simpan ruang kerja
+Settings.saveWorkspace.description	Menyimpan jendela saat ini beserta grup dan posisinya sebagai ruang kerja baru.
+Settings.restoreWorkspace.caption	Pulihkan ruang kerja
+Settings.restoreWorkspace.description	Memulihkan ruang kerja yang terakhir disimpan atau dipulihkan.
+Settings.splitWords	tampilan terbagi panel
+Settings.editGroups.caption	Edit grup…
+Settings.editGroups.description	Pindahkan tab antargrup atau gabungkan seluruh grup. Simpan untuk menerapkan perubahan.
+Settings.editGroups.keywords	editor grup tata letak atur ulang kelola
+Settings.splitPickRight.caption	Tambahkan jendela di kanan…
+Settings.splitPickRight.description	Pilih jendela terbuka untuk ditempatkan di kanan jendela aktif.
+Settings.splitPickBelow.caption	Tambahkan jendela di bawah…
+Settings.splitPickBelow.description	Pilih jendela terbuka untuk ditempatkan di bawah jendela aktif.
+Settings.splitPickLeft.caption	Tambahkan jendela di kiri…
+Settings.splitPickLeft.description	Pilih jendela terbuka untuk ditempatkan di kiri jendela aktif.
+Settings.splitPickAbove.caption	Tambahkan jendela di atas…
+Settings.splitPickAbove.description	Pilih jendela terbuka untuk ditempatkan di atas jendela aktif.
+Settings.splitFocusLeft.caption	Beralih ke panel di sebelah kiri
+Settings.splitFocusLeft.description	Pindahkan fokus ke panel di kiri panel aktif.
+Settings.splitFocusRight.caption	Beralih ke panel di sebelah kanan
+Settings.splitFocusRight.description	Pindahkan fokus ke panel di kanan panel aktif.
+Settings.splitFocusUp.caption	Beralih ke panel di atas
+Settings.splitFocusUp.description	Pindahkan fokus ke panel di atas panel aktif.
+Settings.splitFocusDown.caption	Beralih ke panel di bawah
+Settings.splitFocusDown.description	Pindahkan fokus ke panel di bawah panel aktif.
+Settings.switchTabsByNumber.description	Tahan tombol pengubah, lalu tekan salah satu tombol angka dari 1 hingga 9.
+Settings.switchTabsByNumber.keywords	digit angka
+Settings.numberShortcut.caption	Tombol pengubah untuk 1–9
+Settings.numberShortcut.keywords	nomor angka
+Settings.enableNumberLeader.caption	Beralih tab dengan tombol awalan
+Settings.enableNumberLeader.description	Tekan tombol awalan, lalu tekan tombol yang ditampilkan pada tab yang diinginkan secara berurutan. Tekan Esc untuk membatalkan.
+Settings.leaderKeys.caption	Tombol pemilihan
+Settings.leaderKeys.description	Masukkan tombol sesuai urutan tab tanpa pengulangan. Gunakan A–Z, 0–9, atau tanda baca seperti koma dan titik koma.
+Settings.leaderKeys.keywords	tombol awalan leader huruf baris utama
+Settings.leaderKeyPresets.0	123456789
+Settings.leaderKeyPresets.1	QWERTYUIOP
+Settings.leaderKeyPresets.2	ASDFGHJKL;
+Settings.invalidLeaderKeys	Masukkan setidaknya satu tombol. Gunakan A–Z, 0–9, atau tanda baca yang tidak memerlukan Shift. Jangan ulangi tombol yang sama.
+Settings.numberLeader.caption	Tombol awalan
+Settings.tabColors	Warna tab
+Settings.customTabColor	Kustom…
+Settings.clearTabColor	Hapus warna
+Settings.rememberTabColor	Ingat warna tab untuk aplikasi ini
+Settings.rememberGroupColor	Ingat warna tab untuk grup ini
+Settings.tabColorNames.0	Abu-abu
+Settings.tabColorNames.1	Biru
+Settings.tabColorNames.2	Merah
+Settings.tabColorNames.3	Kuning mustard
+Settings.tabColorNames.4	Hijau
+Settings.tabColorNames.5	Merah muda
+Settings.tabColorNames.6	Ungu
+Settings.tabColorNames.7	Biru kehijauan tua
+Settings.tabColorNames.8	Jingga
+Settings.tabColorNames.9	Violet
+Settings.tabColorNames.10	Hijau zaitun
+Settings.tabColorNames.11	Merah mawar
+Settings.tabColorNames.12	Hijau lumut
+Settings.tabColorNames.13	Biru dongker
+Settings.tabColorNames.14	Hijau kebiruan
+Settings.tabColorNames.15	Merah karat
+Settings.tabColorNames.16	Hitam
+Settings.tabColorNames.17	Putih
+Settings.tabColorSample	Aa
+Settings.tabColorMode.caption	Penetapan warna tab
+Settings.tabColorMode.description	Tetapkan warna secara otomatis berdasarkan jendela atau aplikasi.
+Settings.tabColorMode.keywords	warnai pelangi warna
+Settings.colorsOff	Nonaktif
+Settings.byWindow	Menurut jendela
+Settings.byApp	Menurut aplikasi
+Settings.tabColorMenuHint	Pilih warna untuk satu tab dari menu tab tersebut. Warna ini diutamakan dan tetap terlihat meskipun pewarnaan otomatis dinonaktifkan.
+Settings.tabColorStyle.caption	Tampilkan warna sebagai
+Settings.tabColorStyle.keywords	garis isi penuh
+Settings.tabColorPreset.caption	Prasetel warna tab
+Settings.tabColorPreset.keywords	tab warna tema palet skema
+Settings.stripe	Garis
+Settings.fill	Isi penuh
+Settings.numberShortcutMenuHint	Gunakan menu tab untuk mengaktifkan atau menonaktifkan pintasan angka bagi tiap aplikasi.
+Settings.tabShortcutsHint	Pintasan tab hanya berfungsi pada jendela yang memiliki tab; nonaktifkan untuk satu aplikasi dari menu tab.
+Settings.numberShortcutOff	Nonaktif
+Settings.numberShortcutCtrl	Ctrl
+Settings.numberShortcutAlt	Alt
+Settings.activateOnHover.caption	Beralih tab saat penunjuk diarahkan ke tab
+Settings.activateOnHover.description	Arahkan penunjuk ke tab alih-alih mengeklik.
+Settings.activateOnHover.keywords	arahkan penunjuk mouse tetikus
+Settings.tabHoverPreview.caption	Tampilkan pratinjau jendela saat penunjuk diarahkan ke tab
+Settings.tabHoverPreview.description	Arahkan penunjuk ke tab di latar belakang untuk melihat jendela beserta judul lengkapnya.
+Settings.tabHoverPreview.keywords	thumbnail tangkapan layar gambar pratinjau
+Settings.shiftScroll.caption	Beralih tab dengan Shift dan roda gulir
+Settings.shiftScroll.description	Berfungsi di mana saja di atas jendela yang dikelompokkan. Di atas bilah tab, Shift tidak diperlukan.
+Settings.shiftScroll.keywords	roda gulir
+Settings.ctrlScroll.caption	Pindahkan tab dengan Ctrl dan roda gulir
+Settings.ctrlScroll.description	Tahan Ctrl dan gulir di atas bilah tab untuk mengubah posisi tab aktif.
+Settings.ctrlScroll.keywords	roda urutkan ulang
+Settings.middleClickClose.caption	Tutup tab dengan tombol tengah mouse
+Settings.middleClickClose.description	Tekan roda gulir pada tab untuk menutup jendelanya.
+Settings.middleClickClose.keywords	roda gulir klik tengah
+Settings.tabTextColor.caption	Teks
+Settings.tabOpacity.caption	Opasitas tab (%)
+Settings.tabOpacity.description	Di bawah 100%, tab terlihat semi-transparan hingga penunjuk diarahkan ke tab.
+Settings.tabOpacity.keywords	transparansi transparan tembus pandang alfa
+Settings.activeTabIndicator.caption	Indikator tab aktif
+Settings.activeTabIndicator.description	Pilih cara menyorot tab aktif.
+Settings.activeTabIndicator.keywords	tab terpilih sorotan
+Settings.indicatorStyles.0	Bilah panjang
+Settings.indicatorStyles.1	Bilah pendek
+Settings.indicatorStyles.2	Bilah samping
+Settings.indicatorStyles.3	Garis tepi
+Settings.indicatorStyles.4	Nonaktif
+Settings.tabTextBold.caption	Teks tab tebal
+Settings.tabTextBold.description	Menentukan judul tab mana yang ditampilkan tebal.
+Settings.tabAddButton.caption	Tampilkan tombol tab baru
+Settings.tabAddButton.keywords	tambah plus jendela ada sorot tampilkan sembunyikan
+Settings.addButtonHover	Saat penunjuk diarahkan
+Settings.tabCloseButton.caption	Tampilkan tombol tutup
+Settings.tabCloseButton.description	Menentukan tab mana yang menampilkan × untuk menutup jendelanya.
+Settings.tabCloseButton.keywords	tombol tutup x sembunyikan
+Settings.closeOnActiveAndHover	Pada tab aktif atau saat ditunjuk
+Settings.closeOnActive	Hanya tab aktif
+Settings.boldAllTabs	Semua tab
+Settings.tabNormalBgColor.caption	Tab tidak aktif
+Settings.tabActiveBgColor.caption	Tab aktif
+Settings.tabHighlightBgColor.caption	Tab di bawah penunjuk
+Settings.tabFlashBgColor.caption	Tab yang meminta perhatian
+Settings.tabFlashBgColor.description	Tab menggunakan warna ini saat jendelanya memerlukan perhatian, misalnya saat tombolnya berkedip di bilah tugas.
+Settings.tabFlashBgColor.keywords	tab kedip perhatian peringatan bahaya notifikasi warna
+Settings.tabStyle.caption	Gaya tab
+Settings.tabStyle.description	Pilih bentuk tab di bagian atas atau bawah. Tab di sisi kiri dan kanan selalu menggunakan gaya Mengambang.
+Settings.tabStyle.keywords	bentuk folder mengambang kapsul
+Settings.tabHeightHint	Tab di kiri/kanan memiliki tinggi minimum 32 px.
+Settings.tabHeight.caption	Tinggi tab
+Settings.tabMaxWidth.caption	Lebar tab maksimum
+Settings.tabOverlap.caption	Jarak antartab
+Settings.tabOverlap.keywords	jarak celah spasi
+Settings.tabIndent.caption	Margin samping
+Settings.tabIndent.description	Jarak dari tepi jendela.
+Settings.tabIndent.keywords	inden padding margin
+Settings.appRules.description	Pilih aplikasi yang menggunakan tab dan aplikasi yang jendelanya dikelompokkan secara otomatis.
+Settings.appRules.keywords	proses program aplikasi
+Settings.workspaces.description	Simpan dan pulihkan tata letak jendela.
+Settings.workspaces.keywords	sesi
+Settings.diagnostics.description	Laporan pemecahan masalah dan tempat mendapatkan bantuan.
+Settings.diagnostics.keywords	tentang versi log
+Settings.recordResources.caption	Rekam penggunaan sumber daya
+Settings.recordResources.description	Mencatat penggunaan sumber daya di latar belakang setiap 5 detik. Data 24 jam terakhir hanya disimpan di memori.
+Settings.recordResources.keywords	cpu memori riwayat penggunaan monitor kebocoran
+Settings.settingsLocation.caption	Lokasi
+Settings.settingsLocation.keywords	folder jalur path portabel
+Settings.settingsBackup.caption	Pencadangan dan pemulihan
+Settings.settingsBackup.description	Ekspor semua pengaturan ke file. Mengimpor file akan mengganti pengaturan saat ini dan memulai ulang WindowTabs.
+Settings.settingsBackup.keywords	ekspor impor
+Settings.settingsReset.caption	Kembalikan ke pengaturan bawaan
+Settings.settingsReset.description	WindowTabs dimulai ulang setelah pengaturan direset. Secara default, aturan aplikasi, ruang kerja, dan templat grup dipertahankan.
+Settings.settingsReset.keywords	pabrik bawaan setel ulang
+Notices.lastSession	Sesi terakhir
+Notices.restoring	Memulihkan…
+Notices.deleted	Dihapus
+Notices.groupNotOpen	Grup belum terbuka
+Notices.unknownApp	Informasi aplikasi untuk jendela ini tidak disimpan
+Notices.storeApp	Aplikasi Microsoft Store ini tidak dapat dimulai secara otomatis. Buka aplikasinya, lalu coba pulihkan lagi.
+Notices.noWindowLeft	Aplikasi berjalan, tetapi tidak ada jendela yang cocok
+Notices.noWindowAfterStart	Aplikasi dimulai, tetapi tidak menampilkan jendela tepat waktu
+Notices.appGone	File aplikasi sudah tidak ada
+Notices.notRunning	Aplikasi tidak berjalan
+General.sessionOff	Nonaktif
+General.sessionWindows	Hanya jendela yang terbuka
+General.sessionApps	Jalankan juga aplikasi yang belum berjalan
+General.settingsImportFiles	File pengaturan (*.json;*.txt)|*.json;*.txt|Semua file (*.*)|*.*
+General.settingsFile	File pengaturan
+General.openFolder	Buka folder
+General.export	Ekspor…
+General.import	Impor…
+General.settingsFileHelp	Jika ada file pengaturan di folder yang sama dengan WindowTabs.exe, WindowTabs akan menggunakannya dalam mode portabel. Jika tidak, WindowTabs menggunakan folder %APPDATA%\\WindowTabs. Di folder yang dipilih, WindowTabs membaca WindowTabsSettings.json terlebih dahulu. Jika file ini tidak ada, WindowTabs membaca file lama WindowTabsSettings.txt.
+General.exported	Pengaturan telah diekspor.
+General.reset	Atur ulang…
+General.resetConfirm	Atur ulang
+General.resetTitle	Atur ulang pengaturan
+General.resetMessage	Reset pengaturan dan mulai ulang WindowTabs? Cadangan akan dibuat terlebih dahulu agar dapat Anda impor nanti.\n\nMenghapus “Aturan aplikasi” juga menghapus gestur dan perintah khusus. Menghapus “Ruang kerja” juga menghapus templat grup dan sesi terakhir yang disimpan.
+General.resetAlsoClear	Hapus juga:
+General.importTitle	Impor pengaturan
+General.notSettingsFile	File ini tidak berisi pengaturan WindowTabs.
+General.tabMenuHint	Gunakan menu tab untuk mengubah pengaturan ini hanya untuk satu grup.
+General.startup	Saat mulai
+General.tabBehavior	Perilaku tab
+General.taskbar	Bilah tugas
+General.windowSwitcher	Pengalih jendela
+Appearance.system	Sistem
+Appearance.light	Terang
+Appearance.dark	Gelap
+Appearance.explorerPreview	Pratinjau tema File Explorer
+Appearance.tabColors	Warna tab
+Appearance.show	Tampilkan
+Appearance.colorPreset	Prasetel warna
+Appearance.custom	Kustom
+Appearance.switcherMagic	Kartu ajaib
+Appearance.switcherHorizontal	Horizontal
+Appearance.switcherVertical	Vertikal
+Appearance.tabStyles.0	Tersambung
+Appearance.tabStyles.1	Folder
+Appearance.tabStyles.2	Mengambang
+Appearance.textBefore	Sebelumnya
+Appearance.textAfter	Sesudah
+Appearance.colorsByCoding	Warna tab diatur otomatis jika Anda memilih “Isi penuh” bersama “Menurut jendela” atau “Menurut aplikasi”.
+Appearance.textAdjusted	Warna teks disesuaikan pada beberapa tab agar tetap mudah dibaca.
+Appearance.resetColors	Atur ulang warna
+Appearance.swapActiveInactive	Tukar warna tab aktif dan tidak aktif
+Appearance.tabLayout	Tata letak tab
+Appearance.resetTabLayout	Atur ulang tata letak tab
+Appearance.presets.0	Bawaan
+Appearance.presets.1	Abu-abu sabak
+Appearance.presets.2	Warna pasir
+Appearance.presets.3	Kuning ambar
+Appearance.presets.4	Warna aksen Windows
+Appearance.pickerHelp	Pemilih warna: tombol panah menyesuaikan saturasi dan kecerahan; Shift + tombol panah menyesuaikan rona
+Appearance.chooseColor	Pilih warna
+Appearance.decrease	Kurangi
+Appearance.increase	Tambah
+Shortcuts.keyboard	Papan ketik
+Shortcuts.startHere	Mulai di sini
+Shortcuts.startHereNote	Ketik beberapa huruf untuk mencari jendela atau grup, menjalankan perintah, atau mengubah pengaturan.
+Shortcuts.mouse	Mouse
+Shortcuts.keyboardNote	Klik pintasan, lalu tekan kombinasi tombol baru. Tekan Esc untuk membatalkan. Anda juga dapat memilih perintah di palet perintah dan menekan Alt+Enter untuk menetapkan pintasannya.
+Shortcuts.restoreDefaultsHelp	Memulihkan pintasan bawaan pada halaman ini serta untuk perintah dan daftar di palet. Pintasan yang ditetapkan ke jendela atau grup akan dihapus.
+Shortcuts.restoreDefaults	Pulihkan pintasan papan ketik bawaan
+Shortcuts.inUse	Pintasan sudah digunakan
+Shortcuts.inUseByAnotherApp	Pintasan ini digunakan aplikasi lain
+Shortcuts.alreadySet	Sudah ditetapkan
+Shortcuts.usedByPalette	Digunakan oleh palet perintah (atur pintasan)
+Shortcuts.includeCtrlOrAlt	F1–F24, Ctrl+tombol, atau Alt+tombol
+Shortcuts.includeCtrlAltOrTab	Tab, Shift+Tab, F1–F24, Ctrl+tombol, atau Alt+tombol
+Shortcuts.pressShortcut	Tekan tombol pintasan…
+Shortcuts.pressKeys	Tekan tombol satu per satu…
+Shortcuts.notSet	Belum ditetapkan
+Commands.borderWidth.description	Tampilkan bingkai jika grup berisi minimal dua jendela. Grup yang disematkan memiliki bingkai sendiri.
+Commands.borderWidth.keywords	garis tepi ketebalan sudut
+Commands.borderRadius.description	Bulatkan sudut bingkai grup ini atau buat siku-siku.
+Commands.borderRadius.keywords	lengkung tepi bentuk sudut
+Commands.useGlobalBorder.description	Gunakan pengaturan global untuk visibilitas, tampilan, dan perilaku bingkai grup.
+Commands.useGlobalBorder.keywords	bingkai atur ulang warisi
+Commands.groupBorderVisible.description	Atur bingkai grup ini terlepas dari pengaturan global.
+Commands.borderActiveOnly.caption	Tampilkan bingkai hanya saat grup ini aktif
+Commands.borderActiveOnly.description	Sembunyikan bingkai grup ini saat jendela lain aktif.
+Commands.borderActiveOnly.keywords	fokus nonaktif tepi
+Commands.borderTabs.caption	Sertakan tab dalam bingkai grup ini
+Commands.borderTabs.description	Lingkupi bilah tab yang terlihat di grup ini.
+Commands.borderTabs.keywords	lingkupi tepi bilah tab
+Commands.borderOpacity.description	Atur opasitas bingkai grup ini. Bingkai yang tidak aktif akan diredupkan.
+Commands.borderOpacity.keywords	transparansi tepi
+Commands.borderColor.description	Pilih warna bingkai atau gunakan warna tab yang disimpan untuk grup ini.
+Commands.borderColor.keywords	garis tepi aksen
+Commands.switchGroupWindows.caption	Beralih antarjendela dalam grup ini
+Commands.switchGroupWindows.description	Pilih jendela dari grup tab ini.
+Commands.splitWords	tampilan terbagi panel
+Commands.splitSwap.description	Menukar kedua sisi pembagian yang memuat panel aktif.
+Commands.splitEqualize.description	Membagi ruang secara merata di kedua sisi pemisah saat ini.
+Commands.splitTurn.caption	Ubah arah pembagian
+Commands.splitTurn.description	Mengubah susunan panel dari kiri dan kanan ke atas dan bawah atau sebaliknya.
+Commands.splitClosePane.caption	Tutup panel saat ini
+Commands.splitClosePane.description	Panel aktif keluar dari tampilan terbagi dan panel di sebelahnya mengisi ruang tersebut. Jendela tetap terbuka sebagai tab.
+Commands.splitWithNext.caption	Bagi tampilan dengan tab berikutnya
+Commands.splitWithNext.description	Menampilkan tab aktif dan tab berikutnya secara berdampingan.
+Commands.splitEnd.description	Kembali ke tampilan tab untuk menampilkan satu jendela dalam satu waktu.
+Commands.splitFocusOther.caption	Beralih ke panel berikutnya
+Commands.splitFocusOther.description	Berpindah antarpanel secara bergantian dan menampilkan kembali panel yang tersembunyi.
+Commands.tabWords	tab
+Commands.renameTab.caption	Ubah nama tab
+Commands.renameTab.description	Mengubah nama tab aktif. Kosongkan kolom untuk kembali menggunakan judul jendela.
+Commands.resetTabName.caption	Atur ulang nama tab
+Commands.resetTabName.description	Menghapus nama khusus agar tab kembali menampilkan judul jendela.
+Commands.pinWords	sematkan lepas pertahankan
+Commands.pinTab.caption	Sematkan tab
+Commands.pinTab.description	Menyematkan atau melepas sematan tab aktif. Tab yang disematkan berada di awal grup dan menampilkan ikon pin sebagai pengganti tombol tutup. Tab ini tetap terbuka saat Anda menutup beberapa tab sekaligus.
+Commands.unpinTab.caption	Lepas sematan tab
+Commands.tabColor.caption	Warna tab…
+Commands.tabColor.description	Pilih warna untuk tab saat ini, atau hapus warnanya.
+Commands.tabColor.keywords	warna
+Commands.colorWords	warna pewarnaan
+Commands.swapTabColors.caption	Tukar warna tab aktif dan tidak aktif
+Commands.swapTabColors.description	Menukar warna latar tab aktif dan tidak aktif.
+Commands.resetTabColors.caption	Atur ulang warna tab
+Commands.resetTabColors.description	Mengembalikan warna dari prasetel yang dipilih.
+Commands.customTabColor.caption	Warna tab kustom…
+Commands.customTabColor.description	Pilih warna kustom untuk tab saat ini.
+Commands.rememberTabColor.caption	Ingat warna tab untuk aplikasi ini
+Commands.rememberTabColor.description	Menetapkan warna tab aktif sebagai warna bawaan untuk aplikasi ini. Jalankan kembali perintah ini untuk menghapus warna yang disimpan.
+Commands.rememberGroupColor.caption	Ingat warna tab untuk grup ini
+Commands.rememberGroupColor.description	Menetapkan warna tab aktif sebagai warna bawaan untuk grup lintas aplikasi atau grup yang dibuat secara manual. Jalankan kembali perintah ini untuk menghapus warna grup yang disimpan.
+Commands.clearTabColor.caption	Hapus warna tab
+Commands.clearTabColor.description	Menghapus warna tab aktif beserta warna yang disimpan untuk aplikasi dan grupnya.
+Commands.moveTabLeft.caption	Pindahkan tab ke kiri
+Commands.moveTabLeft.description	Memindahkan tab satu posisi ke kiri, atau ke atas jika bilah tab vertikal.
+Commands.moveTabLeft.keywords	urutkan ulang atas
+Commands.moveTabRight.caption	Pindahkan tab ke kanan
+Commands.moveTabRight.description	Memindahkan tab satu posisi ke kanan, atau ke bawah jika bilah tab vertikal.
+Commands.moveTabRight.keywords	urutkan ulang bawah
+Commands.sortTabs.description	Urutkan tab grup menurut aplikasi, lalu judul jendela.
+Commands.sortTabs.keywords	urutan urutkan
+Commands.closeOtherTabs.caption	Tutup tab lain
+Commands.closeOtherTabs.description	Menutup jendela lain dalam grup. Tab aktif dan tab yang disematkan tetap terbuka.
+Commands.closeTabsAfter.description	Menutup jendela di sebelah kanan tab aktif atau di bawahnya jika bilah tab vertikal. Tab yang disematkan tetap terbuka.
+Commands.closeTabsAfter.keywords	tab kanan bawah setelah
+Commands.closeAppTabs.caption	Tutup semua tab aplikasi ini
+Commands.closeAppTabs.description	Menutup jendela dalam grup ini yang berasal dari aplikasi yang sama dengan tab aktif, kecuali yang disematkan.
+Commands.iconNote	Tersedia jika grup menggunakan satu ikon bersama di taskbar.
+Commands.tabIconNote	Sesuaikan gambar tab ini dengan tetap menampilkan ikon asli di kanan bawah.
+Commands.restoreTabIcon.description	Menghapus ikon khusus tab dan menampilkan kembali ikon asli jendela.
+Commands.changeGroupIcon.keywords	gambar ikon
+Commands.restoreGroupIcon.keywords	ikon bawaan
+Commands.closeAllTabs.caption	Tutup semua tab
+Commands.closeAllTabs.description	Menutup semua jendela dalam grup kecuali yang tabnya disematkan.
+Commands.detachTab.caption	Pindahkan tab ke grup baru
+Commands.detachTab.description	Memindahkan tab aktif ke grup tersendiri.
+Commands.detachTab.keywords	lepas pisah pecah grup
+Commands.ungroupTabs.caption	Pisahkan jendela dalam grup ini
+Commands.ungroupTabs.description	Memisahkan grup menjadi jendela tersendiri. Jendela aktif tetap di tempatnya.
+Commands.ungroupTabs.keywords	pisahkan lepas semua pecah grup
+Commands.groupApp.caption	Kelompokkan jendela aplikasi ini
+Commands.groupApp.description	Mengumpulkan semua jendela aplikasi aktif ke grup ini, baik jendela tersendiri maupun yang ada di grup lain.
+Commands.groupApp.keywords	gabung kumpulkan satukan jendela
+Commands.newGroupDescription	Pilih jendela yang terbuka untuk membuat grup tab baru.
+Commands.addExisting.description	Pilih satu atau beberapa jendela yang terbuka untuk ditambahkan ke grup saat ini.
+Commands.addExisting.keywords	gabung tambah jendela
+Commands.moveTabToGroup.caption	Pindahkan tab ke grup…
+Commands.moveTabToGroup.description	Pilih grup tujuan untuk tab aktif. Cari berdasarkan nama grup atau judul salah satu tab di dalamnya.
+Commands.moveTabToGroup.keywords	gabung pindah
+Commands.groupNote	Hanya berlaku untuk grup ini. Nilai bawaan di Pengaturan berlaku untuk grup baru.
+Commands.iconsOnly.description	Menyembunyikan judul tab dalam grup ini. Jalankan kembali perintah ini untuk menampilkannya lagi.
+Commands.iconsOnly.keywords	judul ringkas
+Commands.groupTopmost.caption	Tampilkan jendela atau grup selalu di atas
+Commands.groupTopmost.description	Menjaga jendela atau grup aktif tetap di atas jendela lain. Jalankan kembali perintah ini untuk membatalkannya.
+Commands.groupTopmost.keywords	selalu di atas
+Commands.keepWindowSizes.description	Setiap jendela mempertahankan ukuran dan posisinya saat berpindah tab.
+Commands.keepWindowSizes.keywords	jendela terpisah independen
+Commands.groupTabPosition.keywords	pindah atas bawah kiri kanan sisi
+Commands.groupTabAlignment.keywords	pindah perataan tengah
+Commands.groupAutoHide.keywords	ciutkan sembunyikan
+Commands.combineGroupIcons.keywords	gabung taskbar
+Commands.tabsForApp.caption	Gunakan tab di aplikasi ini
+Commands.tabsForApp.description	Mengaktifkan atau menonaktifkan tab untuk aplikasi dari jendela aktif.
+Commands.tabsForApp.keywords	aktifkan nonaktifkan aplikasi
+Commands.autoGroupApp.caption	Kelompokkan jendela aplikasi ini secara otomatis
+Commands.autoGroupApp.description	Mengelompokkan jendela yang dibuka oleh aplikasi saat ini secara otomatis.
+Commands.autoGroupApp.keywords	aplikasi pengelompokan grup
+Commands.numberShortcutForApp.caption	Beralih tab berdasarkan nomor di aplikasi ini
+Commands.numberShortcutForApp.description	Gunakan pintasan angka untuk memilih tab berdasarkan posisinya di aplikasi ini.
+Commands.numberShortcutForApp.keywords	angka nomor aplikasi
+Commands.tabShortcutsForApp.caption	Gunakan pintasan papan ketik untuk tab di aplikasi ini
+Commands.tabShortcutsForApp.description	Nonaktifkan opsi ini agar aplikasi menangani pintasan tab, termasuk pintasan angka. Pintasan global WindowTabs tetap berfungsi.
+Commands.tabShortcutsForApp.keywords	kecualikan daftar hitam aplikasi tombol
+Commands.mouseGesturesForApp.caption	Gunakan gestur di aplikasi ini
+Commands.mouseGesturesForApp.description	Jika opsi ini dinonaktifkan, semua gestur di aplikasi ini akan dinonaktifkan, termasuk gestur global. Aplikasi akan menangani sendiri klik dan seret dengan tombol kanan mouse.
+Commands.mouseGesturesForApp.keywords	gestur tetikus mouse kecualikan klik kanan
+Commands.restoreWorkspaceNamed.caption	Pulihkan ruang kerja…
+Commands.restoreWorkspaceNamed.description	Pilih ruang kerja yang disimpan untuk memulihkan jendela dan tata letaknya.
+Commands.restoreWorkspaceNamed.keywords	tata letak layout
+Commands.deleteWorkspace.caption	Hapus ruang kerja…
+Commands.deleteWorkspace.description	Ruang kerja yang disimpan langsung dihapus saat Anda memilihnya. Jendela yang terbuka tidak akan ditutup.
+Commands.deleteWorkspace.keywords	hapus tata letak layout
+Commands.openSettings.caption	Buka pengaturan
+Commands.openSettings.description	Buka pengaturan WindowTabs untuk mengubah tampilan, pintasan, dan aturan aplikasi.
+Commands.openSettings.keywords	preferensi opsi pilihan
+Commands.settingsPage.keywords	buka halaman
+Commands.exit.description	Menutup WindowTabs dan menampilkan kembali setiap jendela secara terpisah.
+Commands.exit.keywords	keluar tutup
+Commands.refreshWindows.caption	Pindai ulang jendela
+Commands.refreshWindows.description	Mencari jendela terbuka yang terlewat oleh WindowTabs dan mengelompokkan jendela yang memenuhi syarat.
+Commands.refreshWindows.keywords	pindai ulang segarkan muat ulang
+Commands.minimizeWindow.caption	Minimalkan jendela
+Commands.minimizeWindow.description	Meminimalkan jendela aktif.
+Commands.minimizeWindow.keywords	jendela sembunyikan minimalkan
+Commands.toggleMaximizeWindow.caption	Maksimalkan atau pulihkan jendela
+Commands.toggleMaximizeWindow.description	Memaksimalkan jendela aktif atau mengembalikan ukuran sebelumnya jika sudah maksimal.
+Commands.toggleMaximizeWindow.keywords	jendela maksimalkan pulihkan perbesar
+Commands.snapWindowLeft.caption	Posisikan jendela di separuh kiri layar
+Commands.snapWindowLeft.description	Menempatkan jendela aktif di separuh kiri layar saat ini.
+Commands.snapWindowLeft.keywords	jendela snap kiri separuh ubin
+Commands.snapWindowRight.caption	Posisikan jendela di separuh kanan layar
+Commands.snapWindowRight.description	Menempatkan jendela aktif di separuh kanan layar saat ini.
+Commands.snapWindowRight.keywords	jendela snap kanan separuh ubin
+Commands.moveWindowNextMonitor.caption	Pindahkan jendela ke monitor berikutnya
+Commands.moveWindowNextMonitor.description	Memindahkan jendela aktif ke layar berikutnya.
+Commands.moveWindowNextMonitor.keywords	jendela monitor layar pindah berikutnya
+Commands.closeWindow.caption	Tutup jendela
+Commands.closeWindow.description	Menutup jendela aktif, baik dengan tab maupun tanpa tab.
+Commands.closeWindow.keywords	jendela tutup keluar
+Commands.systemScreenshot.caption	Ambil tangkapan layar
+Commands.systemScreenshot.description	Membuka Snipping Tool di Windows (ms-screenclip:).
+Commands.systemScreenshot.keywords	tangkapan layar cuplikan Snipping Tool OCR screenclip
+GroupEditor.noNewWindow	Aplikasi tidak membuka jendela baru. Aplikasi ini mungkin hanya mendukung satu jendela.
+GroupEditor.temporaryTab	Tab sementara. Aturan aplikasi tidak berubah.
+GroupEditor.undo	Urungkan (Ctrl+Z)
+GroupEditor.redo	Ulangi (Ctrl+Y)
+GroupEditor.groupByApp	Kelompokkan menurut aplikasi
+GroupEditor.previews	Tampilkan pratinjau
+GroupEditor.previewSetting.caption	Pratinjau jendela di editor grup
+GroupEditor.previewSetting.description	Tampilkan pratinjau jendela di editor grup dalam beberapa baris jika perlu.
+GroupEditor.previewSetting.keywords	editor grup gambar mini pratinjau
+GroupEditor.title	Edit grup
+GroupEditor.save	Simpan
+GroupEditor.hint	Seret tab untuk mengubah urutan atau letakkan di panel. Gunakan tombol di sudut untuk membagi panel. Klik kanan tab untuk opsi lainnya. Tekan Esc untuk kembali.
+GroupEditor.noGroup	Tidak ada grup atau jendela yang dapat diedit di desktop ini.
+GroupEditor.groupedByApp	Dikelompokkan menurut aplikasi.
+GroupEditor.nothingChanged	Tidak ada yang berubah.
+GroupEditor.dropHere	Letakkan jendela di sini
+GroupEditor.splitButton	Bagi panel ini
+GroupEditor.closeBin	Tutup saat disimpan
+GroupEditor.closeBinEmpty	Letakkan di sini agar ditutup saat disimpan
+GroupEditor.closeRow	Tutup jendela grup ini saat disimpan
+GroupEditor.newGroup	Grup baru
+GroupEditor.notGrouped	Tanpa grup
+GroupEditor.moveTo	Pindahkan ke
+GroupEditor.closeOnSave	Tutup saat disimpan
+GroupEditor.closeSelectedOnSave	Tutup jendela terpilih saat disimpan
+GroupEditor.keepOpen	Biarkan terbuka
+GroupEditor.goToWindow	Beralih ke jendela
+GroupEditor.expandRow	Perluas
+GroupEditor.collapseRow	Ciutkan
+GroupEditor.overviewHint	Seret tab ke baris lain atau ke “+ Grup baru”. Untuk menggabungkan dua grup, seret satu baris dari bagian kosongnya ke baris lain. Klik kanan untuk melihat opsi lain.
+GroupEditor.leavePane	Keluarkan dari panel
+GroupEditor.mergeInto	Gabungkan ke
+GroupEditor.ungroup	Pisahkan grup
+CommandLine.usage	Penggunaan: WindowTabs [opsi]\n\nOpsi:\n  -c, --command <id> [pilihan]  Menjalankan perintah berdasarkan ID. Jika ada pilihan,\n                                gunakan nama yang ditampilkan di palet perintah.\n  -w, --workspace <nama>        Memulihkan ruang kerja yang disimpan.\n  -g, --group <program>...      Memulai program dan mengelompokkan jendela yang dibukanya ke satu grup.\n      --commands                Menampilkan daftar perintah beserta ID-nya.\n      --workspaces              Menampilkan daftar nama ruang kerja yang disimpan.\n  -h, --help                    Menampilkan bantuan ini.\n\nTanpa opsi, WindowTabs akan dimulai dan menggantikan instans yang sedang berjalan.\n\nContoh:\n  WindowTabs --commands\n  WindowTabs --workspaces\n  WindowTabs --command next-tab\n  WindowTabs --command tab-color Biru\n  WindowTabs --command group-tab-position Kiri\n  WindowTabs --command restore-workspace-named "Project A"\n  WindowTabs --workspace "Project A"\n  WindowTabs --group notepad.exe "C:\\Program Files\\App\\app.exe"\n\nPerintah untuk jendela berlaku pada jendela terdepan. Gunakan pintasan atau alat pengatur\ntombol pintas. Jika dijalankan dari terminal, perintah akan berlaku pada jendela terminal itu sendiri.
+CommandLine.seeHelp	Jalankan WindowTabs --help untuk melihat daftar opsi.
+CommandLine.notListening	WindowTabs sedang berjalan, tetapi tidak menanggapi perintah. Mulai ulang WindowTabs dan coba lagi.
+TabSearch.prompt	Ketik judul atau nama aplikasi untuk beralih jendela
+TabSearch.noMatches	Tidak ada jendela yang cocok.
+TabSearch.otherDesktop	Desktop lainnya
+TabSearch.actions	Tindakan
+TabSearch.groups	Grup
+TabSearch.actionPrompt	Ketik perintah atau nama pengaturan
+TabSearch.groupPrompt	Ketik nama grup, judul jendela, atau nama aplikasi untuk beralih grup
+TabSearch.choicePrompt	Pilih opsi atau ketik untuk memfilter
+TabSearch.noActions	Tidak ada perintah atau pengaturan yang cocok.
+TabSearch.noGroups	Tidak ada grup yang cocok.
+TabSearch.noOpenGroups	Tidak ada grup yang terbuka.
+TabSearch.noChoices	Tidak ada opsi yang cocok.
+TabSearch.colorRefused	Masukkan warna dalam format #RRGGBB.
+TabSearch.setShortcut	Tetapkan pintasan
+TabSearch.on	Aktif
+TabSearch.off	Nonaktif
+WindowsShortcuts.common	Pintasan yang sering digunakan
+WindowsShortcuts.screenOcr	Ekstrak teks dari layar (OCR)
+WindowsShortcuts.find	Cari berdasarkan nama atau tombol
+WindowsShortcuts.maximizeWindow	Maksimalkan jendela
+WindowsShortcuts.restoreOrMinimize	Pulihkan atau minimalkan jendela
+WindowsShortcuts.moveMonitorRight	Pindahkan jendela ke monitor kanan
+WindowsShortcuts.moveMonitorLeft	Pindahkan jendela ke monitor kiri
+WindowsShortcuts.groups.0	Windows
+WindowsShortcuts.groups.1	Menu Mulai
+WindowsShortcuts.groups.2	Menu Mulai
+WindowsShortcuts.groups.3	Beralih antarjendela sesuai urutan dibuka
+WindowsShortcuts.groups.4	Tutup jendela atau buka dialog matikan komputer di desktop
+WindowsShortcuts.groups.5	Buka menu sistem jendela aktif
+WindowsShortcuts.groups.6	Pilih jendela yang terbuka
+WindowsShortcuts.groups.7	Kembali
+WindowsShortcuts.groups.8	Maju
+WindowsShortcuts.groups.9	Naik satu layar
+WindowsShortcuts.groups.10	Turun satu layar
+WindowsShortcuts.groups.11	Salin tangkapan layar jendela aktif ke papan klip
+WindowsShortcuts.groups.12	Buka alat cuplikan atau salin seluruh layar sesuai pengaturan
+WindowsShortcuts.groups.13	Pindahkan fokus ke tindakan pertama yang disarankan, jika ada
+WindowsShortcuts.groups.14	Pindahkan fokus dari Windows Sandbox ke komputer host
+WindowsShortcuts.groups.15	Tutup dokumen aktif
+WindowsShortcuts.groups.16	Segarkan jendela
+WindowsShortcuts.groups.17	Segarkan jendela
+WindowsShortcuts.groups.18	Segarkan jendela
+WindowsShortcuts.groups.19	Batalkan atau hentikan
+WindowsShortcuts.groups.20	Alihkan fokus antarelemen jendela
+WindowsShortcuts.groups.21	Aktifkan bilah menu
+WindowsShortcuts.groups.22	Ganti tata letak keyboard
+WindowsShortcuts.groups.23	Aktifkan atau nonaktifkan IME bahasa Mandarin
+WindowsShortcuts.groups.24	Pengaturan cepat (Windows 11) atau Pusat tindakan (Windows 10)
+WindowsShortcuts.groups.25	Pindahkan fokus ke tips Windows
+WindowsShortcuts.groups.26	Aktifkan atau nonaktifkan HDR
+WindowsShortcuts.groups.27	Copilot atau Pencarian (Windows 11)
+WindowsShortcuts.groups.28	Tampilkan atau sembunyikan tanggal dan waktu
+WindowsShortcuts.groups.29	Posisikan jendela di separuh bawah layar
+WindowsShortcuts.groups.30	Posisikan jendela di separuh atas layar
+WindowsShortcuts.groups.31	Pindahkan fokus ke keyboard saat mendikte
+WindowsShortcuts.groups.32	Bisukan atau aktifkan kembali mikrofon di aplikasi yang mendukungnya
+WindowsShortcuts.groups.33	Intip desktop
+WindowsShortcuts.groups.34	Aktifkan atau nonaktifkan filter warna (pintasan harus diaktifkan)
+WindowsShortcuts.groups.35	Aktifkan atau nonaktifkan Narator
+WindowsShortcuts.groups.36	Cari komputer di jaringan
+WindowsShortcuts.groups.37	Bantuan Cepat
+WindowsShortcuts.groups.38	Atur ulang driver grafis jika layar menjadi kosong
+WindowsShortcuts.groups.39	Metode input sebelumnya
+WindowsShortcuts.groups.40	Buka pengaturan output suara (Windows 11)
+WindowsShortcuts.groups.41	Tutup kaca pembesar
+WindowsShortcuts.groups.42	Hub Tanggapan
+WindowsShortcuts.groups.43	Konversi ulang teks dengan IME
+WindowsShortcuts.groups.44	Game Bar
+WindowsShortcuts.groups.45	Pengetikan suara
+WindowsShortcuts.groups.46	Minimalkan atau pulihkan jendela lain
+WindowsShortcuts.groups.47	Recall (di PC yang didukung)
+WindowsShortcuts.groups.48	Buka panel Transmisikan untuk memilih layar nirkabel
+WindowsShortcuts.groups.49	Kunci komputer
+WindowsShortcuts.groups.50	Minimalkan semua jendela
+WindowsShortcuts.groups.51	Perkecil tampilan dengan kaca pembesar
+WindowsShortcuts.groups.52	Notifikasi dan kalender
+WindowsShortcuts.groups.53	Kunci atau buka kunci rotasi layar
+WindowsShortcuts.groups.54	Pilih mode proyeksi
+WindowsShortcuts.groups.55	Sistem > Tentang
+WindowsShortcuts.groups.56	Panel emoji
+WindowsShortcuts.groups.57	Panel emoji
+WindowsShortcuts.groups.58	Perbesar tampilan dengan kaca pembesar
+WindowsShortcuts.groups.59	Simpan tangkapan seluruh layar di Gambar/Cuplikan Layar
+WindowsShortcuts.groups.60	Pencarian Windows
+WindowsShortcuts.groups.61	Pulihkan tinggi jendela
+WindowsShortcuts.groups.62	Layar penuh di aplikasi UWP
+WindowsShortcuts.groups.63	Pulihkan jendela yang diminimalkan
+WindowsShortcuts.groups.64	Rekam sebagian layar
+WindowsShortcuts.groups.65	Ekstrak teks dengan Snipping Tool
+WindowsShortcuts.groups.66	Tata letak keyboard sebelumnya
+WindowsShortcuts.groups.67	Rentangkan jendela secara vertikal
+WindowsShortcuts.groups.68	Beralih antarnotifikasi
+WindowsShortcuts.groups.69	Tata letak keyboard berikutnya
+WindowsShortcuts.groups.70	Pengaturan aksesibilitas
+WindowsShortcuts.groups.71	Widget
+WindowsShortcuts.groups.72	Menu tautan cepat
+WindowsShortcuts.groups.73	Alihkan input antara desktop dan Windows Mixed Reality (versi lama)
+WindowsShortcuts.groups.74	Tata letak Snap (Windows 11)
+WindowsShortcuts.groups.75	Penyuntingan teks
+WindowsShortcuts.groups.76	Hapus karakter sebelumnya
+WindowsShortcuts.groups.77	Hapus karakter berikutnya
+WindowsShortcuts.groups.78	Pilih semua
+WindowsShortcuts.groups.79	Tebal
+WindowsShortcuts.groups.80	Miring
+WindowsShortcuts.groups.81	Garis bawah
+WindowsShortcuts.groups.82	Hapus kata sebelumnya
+WindowsShortcuts.groups.83	Hapus kata berikutnya
+WindowsShortcuts.groups.84	Kata sebelumnya
+WindowsShortcuts.groups.85	Kata berikutnya
+WindowsShortcuts.groups.86	Paragraf berikutnya
+WindowsShortcuts.groups.87	Paragraf sebelumnya
+WindowsShortcuts.groups.88	Awal dokumen
+WindowsShortcuts.groups.89	Akhir dokumen
+WindowsShortcuts.groups.90	Cari teks
+WindowsShortcuts.groups.91	Ganti teks
+WindowsShortcuts.groups.92	Tempel sebagai teks biasa
+WindowsShortcuts.groups.93	Salin pilihan
+WindowsShortcuts.groups.94	Tempel isi papan klip
+WindowsShortcuts.groups.95	Potong
+WindowsShortcuts.groups.96	Ulangi
+WindowsShortcuts.groups.97	Baris berikutnya
+WindowsShortcuts.groups.98	Baris sebelumnya
+WindowsShortcuts.groups.99	Karakter sebelumnya
+WindowsShortcuts.groups.100	Karakter berikutnya
+WindowsShortcuts.groups.101	Awal baris
+WindowsShortcuts.groups.102	Akhir baris
+WindowsShortcuts.groups.103	Halaman bawah
+WindowsShortcuts.groups.104	Halaman atas
+WindowsShortcuts.groups.105	Tambah inden hingga perhentian tab berikutnya
+WindowsShortcuts.groups.106	Perluas pilihan satu paragraf ke bawah
+WindowsShortcuts.groups.107	Perluas pilihan satu paragraf ke atas
+WindowsShortcuts.groups.108	Pilih hingga akhir dokumen
+WindowsShortcuts.groups.109	Pilih hingga awal dokumen
+WindowsShortcuts.groups.110	Pilih kata sebelumnya
+WindowsShortcuts.groups.111	Pilih kata berikutnya
+WindowsShortcuts.groups.112	Perluas pilihan satu baris ke bawah
+WindowsShortcuts.groups.113	Perluas pilihan satu baris ke atas
+WindowsShortcuts.groups.114	Pilih hingga akhir baris
+WindowsShortcuts.groups.115	Pilih hingga awal baris
+WindowsShortcuts.groups.116	Pilih karakter sebelumnya
+WindowsShortcuts.groups.117	Pilih karakter berikutnya
+WindowsShortcuts.groups.118	Perluas pilihan satu halaman ke bawah
+WindowsShortcuts.groups.119	Perluas pilihan satu halaman ke atas
+WindowsShortcuts.groups.120	File Explorer
+WindowsShortcuts.groups.121	Pindahkan fokus ke bilah alamat
+WindowsShortcuts.groups.122	Pindahkan fokus ke bilah alamat
+WindowsShortcuts.groups.123	Properti item
+WindowsShortcuts.groups.124	Kembali ke folder sebelumnya dalam riwayat
+WindowsShortcuts.groups.125	Kembali ke folder sebelumnya dalam riwayat
+WindowsShortcuts.groups.126	Maju ke folder berikutnya dalam riwayat
+WindowsShortcuts.groups.127	Naik satu tingkat folder
+WindowsShortcuts.groups.128	Tampilkan atau sembunyikan panel pratinjau
+WindowsShortcuts.groups.129	Tampilkan atau sembunyikan panel detail
+WindowsShortcuts.groups.130	Pindahkan item ke Keranjang Sampah
+WindowsShortcuts.groups.131	Pindahkan item ke Keranjang Sampah
+WindowsShortcuts.groups.132	Hapus item yang dipilih tanpa memindahkannya ke Keranjang Sampah
+WindowsShortcuts.groups.133	Pindahkan fokus ke kotak pencarian file
+WindowsShortcuts.groups.134	Pindahkan fokus ke kotak pencarian file
+WindowsShortcuts.groups.135	Cari file
+WindowsShortcuts.groups.136	Jendela File Explorer baru
+WindowsShortcuts.groups.137	Sesuaikan lebar kolom dengan isinya (keypad numerik)
+WindowsShortcuts.groups.138	Perluas folder di panel navigasi
+WindowsShortcuts.groups.139	Folder baru
+WindowsShortcuts.groups.140	Tab sebelumnya
+WindowsShortcuts.groups.141	Tab baru
+WindowsShortcuts.groups.142	Tutup tab saat ini atau tutup jendela jika ini tab terakhir
+WindowsShortcuts.groups.143	Tab berikutnya
+WindowsShortcuts.groups.144	Lompat ke akhir daftar file
+WindowsShortcuts.groups.145	Lompat ke awal daftar file
+WindowsShortcuts.groups.146	Ganti nama item
+WindowsShortcuts.groups.147	Aktifkan bilah alamat untuk mengedit jalur
+WindowsShortcuts.groups.148	Segarkan folder
+WindowsShortcuts.groups.149	Beralih antarpanel di File Explorer
+WindowsShortcuts.groups.150	Masuk atau keluar dari mode layar penuh
+WindowsShortcuts.groups.151	Ciutkan folder atau pilih folder induk
+WindowsShortcuts.groups.152	Perluas folder atau pilih subfolder
+WindowsShortcuts.groups.153	Perluas pilihan file
+WindowsShortcuts.groups.154	Pindahkan fokus tanpa mengubah pilihan
+WindowsShortcuts.groups.155	Menu konteks item
+WindowsShortcuts.groups.156	Perluas semua subfolder (keypad numerik)
+WindowsShortcuts.groups.157	Perluas folder (keypad numerik)
+WindowsShortcuts.groups.158	Ciutkan folder (keypad numerik)
+WindowsShortcuts.groups.159	Desktop virtual
+WindowsShortcuts.groups.160	Desktop virtual baru
+WindowsShortcuts.groups.161	Desktop virtual berikutnya
+WindowsShortcuts.groups.162	Desktop virtual sebelumnya
+WindowsShortcuts.groups.163	Tutup desktop virtual saat ini
+WindowsShortcuts.groups.164	Bilah tugas
+WindowsShortcuts.groups.165	Pindahkan fokus ke ikon pertama di area notifikasi
+WindowsShortcuts.groups.166	Pindahkan fokus ke aplikasi berikutnya di taskbar
+WindowsShortcuts.groups.167	Saat menelusuri taskbar, pindahkan fokus ke aplikasi sebelumnya
+WindowsShortcuts.groups.168	Buka pengaturan taskbar saat fokus berada pada salah satu itemnya
+WindowsShortcuts.groups.169	Pindahkan ikon yang mendapat fokus di taskbar
+WindowsShortcuts.groups.170	Prompt Perintah
+WindowsShortcuts.groups.171	Salin teks yang dipilih atau kirim sinyal interupsi jika tidak ada pilihan
+WindowsShortcuts.groups.172	Salin pilihan di konsol
+WindowsShortcuts.groups.173	Tempel ke konsol
+WindowsShortcuts.groups.174	Tempel ke konsol
+WindowsShortcuts.groups.175	Masuk ke mode Tandai
+WindowsShortcuts.groups.176	Pilih blok teks dalam mode Tandai
+WindowsShortcuts.groups.177	Pindahkan kursor konsol
+WindowsShortcuts.groups.178	Halaman konsol sebelumnya
+WindowsShortcuts.groups.179	Halaman konsol berikutnya
+WindowsShortcuts.groups.180	Ke awal buffer dalam mode Tandai
+WindowsShortcuts.groups.181	Ke akhir buffer dalam mode Tandai
+WindowsShortcuts.groups.182	Hapus hingga awal baris atau gulir ke awal buffer jika baris kosong
+WindowsShortcuts.groups.183	Hapus hingga akhir baris atau kembali ke prompt jika baris kosong
+WindowsShortcuts.groups.184	Gulir riwayat ke atas
+WindowsShortcuts.groups.185	Gulir riwayat ke bawah
+WindowsShortcuts.groups.186	Sisipkan tanda pisah pendek – (Kaca Pembesar nonaktif)
+WindowsShortcuts.groups.187	Sisipkan tanda pisah panjang —
+WindowsShortcuts.groups.188	Navigasi menu
+WindowsShortcuts.groups.189	Tutup submenu
+WindowsShortcuts.groups.190	Buka submenu
+WindowsShortcuts.groups.191	Kotak dialog
+WindowsShortcuts.groups.192	Perluas daftar aktif
+WindowsShortcuts.groups.193	Tab berikutnya di kotak dialog
+WindowsShortcuts.groups.194	Tab sebelumnya di kotak dialog
+WindowsShortcuts.groups.195	Kontrol berikutnya
+WindowsShortcuts.groups.196	Kontrol sebelumnya
+WindowsShortcuts.groups.197	Ubah status kotak centang yang mendapat fokus
+WindowsShortcuts.groups.198	Naik satu tingkat di pemilih file
+WindowsShortcuts.groups.199	Pilih tombol radio lain dalam grup
+WindowsShortcuts.groups.200	Pengaturan
+WindowsShortcuts.groups.201	Telusuri pengaturan
+WindowsShortcuts.groups.202	Halaman pengaturan sebelumnya
+WindowsShortcuts.groups.203	Aktifkan item pengaturan yang dipilih
+WindowsShortcuts.groups.204	Aktifkan item pengaturan yang dipilih
+WindowsShortcuts.groups.205	Kontrol sebelumnya di pengaturan
+WindowsShortcuts.groups.206	Kontrol berikutnya di pengaturan
+WindowsShortcuts.groups.207	Fitur lama Windows 10
+WindowsShortcuts.groups.208	Buka Cortana (Windows 10 versi lama)
+WindowsShortcuts.groups.209	Menu Charm
+WindowsShortcuts.groups.210	Notifikasi My People (Shoulder Taps)
+WindowsShortcuts.groups.211	Tampilkan perintah di aplikasi layar penuh
+WindowsShortcuts.groups.212	Pindahkan ubin menu Mulai
+WindowsShortcuts.groups.213	Kelompokkan ubin menu Mulai dalam satu folder
+WindowsCommands.quickAdd	Tambah cepat perintah Windows
+WindowsCommands.find	Cari berdasarkan nama atau perintah
+WindowsCommands.groups.0	Aplikasi dan file
+WindowsCommands.groups.1	Kalkulator
+WindowsCommands.groups.2	Notepad
+WindowsCommands.groups.3	Snipping Tool
+WindowsCommands.groups.4	Paint
+WindowsCommands.groups.5	Peta Karakter
+WindowsCommands.groups.6	File Explorer
+WindowsCommands.groups.7	Unduhan
+WindowsCommands.groups.8	Keranjang Sampah
+WindowsCommands.groups.9	Alat sistem
+WindowsCommands.groups.10	Pengelola Tugas
+WindowsCommands.groups.11	Koneksi Desktop Jarak Jauh
+WindowsCommands.groups.12	Panel Kontrol
+WindowsCommands.groups.13	Penampil Kejadian
+WindowsCommands.groups.14	Mixer volume
+WindowsCommands.groups.15	Pemantau Sumber Daya
+WindowsCommands.groups.16	Informasi Sistem
+WindowsCommands.groups.17	Kaca pembesar
+WindowsCommands.groups.18	Keyboard Layar
+WindowsCommands.groups.19	Pengaturan Windows
+WindowsCommands.groups.20	Pengaturan tampilan
+WindowsCommands.groups.21	Pengaturan suara
+WindowsCommands.groups.22	Pengaturan Bluetooth
+WindowsCommands.groups.23	Pengaturan jaringan dan internet
+WindowsCommands.groups.24	Aplikasi startup
+WindowsCommands.groups.25	Aplikasi terinstal
+WindowsCommands.groups.26	Windows Update
+WindowsCommands.groups.27	Daya dan sesi
+WindowsCommands.groups.28	Mulai ulang sekarang
+WindowsCommands.groups.29	Mulai ulang dalam 60 detik
+WindowsCommands.groups.30	Matikan sekarang
+WindowsCommands.groups.31	Matikan dalam 60 detik
+WindowsCommands.groups.32	Keluar dari akun
+WindowsCommands.groups.33	Hibernasi
+WindowsCommands.groups.34	Batalkan pematian atau mulai ulang terjadwal
+MouseGestures.quickAddShortcut	Tambah cepat pintasan keyboard Windows
+MouseGestures.clipboardHistory	Riwayat papan klip
+MouseGestures.windowsSettings	Pengaturan Windows
+MouseGestures.runDialog	Dialog Jalankan
+MouseGestures.snapLeft	Posisikan jendela di kiri
+MouseGestures.snapRight	Posisikan jendela di kanan
+MouseGestures.paste	Tempel
+MouseGestures.undo	Urungkan
+MouseGestures.showDesktop	Tampilkan atau sembunyikan desktop
+MouseGestures.taskManager	Pengelola Tugas
+MouseGestures.taskView	Tampilan tugas
+MouseGestures.edgeOrCorner	Tepi atau sudut
+MouseGestures.middleClick	Klik tengah
+MouseGestures.cornerDwell	Sudut aktif
+MouseGestures.pickScreenPosition	Pilih posisi pada garis tepi gambar layar.
+MouseGestures.keyPress	Penekanan tombol
+MouseGestures.triggerKey	Tombol atau pintasan pemicu
+MouseGestures.needTriggerKey	Rekam tombol pemicu terlebih dahulu.
+MouseGestures.directions	Gestur arah
+MouseGestures.freehand	Gestur bebas
+MouseGestures.samplesLabel	Contoh gestur
+MouseGestures.testGesture	Uji gestur
+MouseGestures.testHint	Gambar lagi untuk menguji
+MouseGestures.drawSample	Tahan tombol mouse dan gambar gestur dalam satu goresan.
+MouseGestures.currentGesture	Gestur saat ini
+MouseGestures.trialMatch	Cocok dengan gestur saat ini
+MouseGestures.trialOther	Cocok dengan gestur lain
+MouseGestures.candidateRanking	Kandidat gestur menurut kemiripan
+MouseGestures.ambiguousMatch	Dua gestur terlalu mirip
+MouseGestures.trialMiss	Tidak ada kecocokan yang jelas
+MouseGestures.saveAsSample	Simpan sebagai contoh
+MouseGestures.addSample	Tambah contoh
+MouseGestures.removeSample	Hapus gambar ini
+MouseGestures.similarShape	Gestur serupa
+MouseGestures.recordedSamples	Contoh tersimpan
+MouseGestures.validSample	Buat goresan yang lebih panjang untuk merekam contoh.
+MouseGestures.scopes	Berlaku untuk
+MouseGestures.everywhere	Di mana saja
+MouseGestures.allApps	Semua aplikasi
+MouseGestures.addApp	Tambahkan aplikasi
+MouseGestures.addAction	Tambahkan tindakan
+MouseGestures.drawInstead	Gambar gestur dengan mouse
+MouseGestures.hideDrawing	Sembunyikan area gambar
+MouseGestures.editAction	Edit tindakan
+MouseGestures.gesture	Gestur
+MouseGestures.action	Tindakan
+MouseGestures.does	Menjalankan
+MouseGestures.commandKind	Perintah
+MouseGestures.shortcutSequence	Pintasan (hingga 3 secara berurutan)
+MouseGestures.keysKind	Pintasan papan ketik
+MouseGestures.runKind	Program
+MouseGestures.resetEverywhere	Pulihkan gestur bawaan untuk semua aplikasi
+MouseGestures.resetApp	Pulihkan gestur bawaan aplikasi ini
+MouseGestures.legend	Tekan dan tahan tombol kanan mouse di lingkaran, lalu lepaskan di tanda panah
+MouseGestures.targetWindow	Gestur berlaku di jendela tempat Anda menekan tombol kanan, meski kursor keluar.
+MouseGestures.holdToDrag	Untuk menyeret dengan tombol kanan, tunggu sebentar atau tahan Shift, Ctrl, atau Alt.
+MouseGestures.passedToApp	Klik kanan diteruskan ke aplikasi
+MouseGestures.browserPreset	prasetel peramban
+MouseGestures.explorerPreset	prasetel File Explorer
+MouseGestures.startEmpty	Mulai tanpa prasetel
+MouseGestures.noGesturesAdded	Belum ada gestur yang ditambahkan.
+MouseGestures.appGesturesOff	Semua gestur dinonaktifkan untuk aplikasi ini, termasuk gestur global.
+MouseGestures.noOwnGestures	Belum ada gestur khusus untuk aplikasi ini. Gestur global tetap berfungsi.
+MouseGestures.everywhereOff	Gestur global dinonaktifkan. Gestur khusus aplikasi tetap berfungsi. Aktifkan “Di mana saja” untuk menggunakan kembali gestur global.
+MouseGestures.useEverywhere	Gunakan gestur untuk semua aplikasi
+MouseGestures.back	Kembali
+MouseGestures.forward	Maju
+MouseGestures.closeWebTab	Tutup tab peramban
+MouseGestures.upOneFolder	Naik satu tingkat folder
+MouseGestures.pickOne	Pilih gestur
+MouseGestures.orDraw	Pilih gestur di atas atau gambar gestur di sini dengan mouse
+MouseGestures.thisApp	Aplikasi ini
+MouseGestures.findCommand	Cari perintah
+MouseGestures.keepGoing	Lanjutkan menggambar…
+MouseGestures.tooShort	Terlalu pendek, coba lagi
+MouseGestures.tooMany	Lebih dari dua goresan
+MouseGestures.notRecognized	Gestur tidak dikenali. Buat paling banyak dua goresan, ke atas, bawah, kiri, atau kanan.
+MouseGestures.usedEverywhere	Tindakan global
+MouseGestures.used	Digunakan
+MouseGestures.replaceAction	Ganti tindakan
+MouseGestures.runCommand	Jalankan perintah WindowTabs
+MouseGestures.sendKeys	Kirim pintasan keyboard
+MouseGestures.runProgram	Jalankan program atau skrip
+MouseGestures.chooseCommand	Pilih perintah…
+MouseGestures.programTarget	Program, skrip, atau tautan
+MouseGestures.programArgs	Argumen (opsional)
+MouseGestures.runHidden	Sembunyikan jendela saat dijalankan
+MouseGestures.runHiddenHelp	Aktifkan untuk menyembunyikan jendela konsol skrip yang berjalan di latar belakang. Biarkan nonaktif jika Anda perlu melihat atau menggunakan jendela aplikasi.
+MouseGestures.chooseApp	Pilih aplikasi
+MouseGestures.browseFile	Telusuri file…
+MouseGestures.noInstalledApps	Tidak ada aplikasi yang ditemukan. Gunakan “Telusuri file…” untuk memilih file.
+MouseGestures.chooseProgram	Pilih program
+MouseGestures.executableFiles	Program (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|Semua file (*.*)|*.*
+MouseGestures.name	Nama (opsional)
+MouseGestures.add	Tambah
+MouseGestures.needGesture	Pilih gestur di atas.
+MouseGestures.needCommand	Pilih perintah yang akan dijalankan.
+MouseGestures.needKeys	Klik kotak pintasan lalu tekan tombol yang ingin dikirim.
+MouseGestures.needTarget	Masukkan jalur program, skrip, atau perintah yang akan dijalankan.
+MouseGestures.edgeTop	Tepi atas
+MouseGestures.edgeBottom	Tepi bawah
+MouseGestures.edgeLeft	Tepi kiri
+MouseGestures.edgeRight	Tepi kanan
+MouseGestures.scrollUp	Gulir ke atas
+MouseGestures.scrollDown	Gulir ke bawah
+MouseGestures.cornerTopLeft	Sudut kiri atas
+MouseGestures.cornerTopRight	Sudut kanan atas
+MouseGestures.cornerBottomLeft	Sudut kiri bawah
+MouseGestures.cornerBottomRight	Sudut kanan bawah
+MouseGestures.chooseAction	Pilih tindakan
+MouseGestures.noAction	Tidak ada
+MouseGestures.deleteBinding	Hapus penetapan
+MouseGestures.removeAction	Hapus tindakan
+MouseGestures.customCommandsHeading	Program dan perintah kustom
+MouseGestures.customCommandsNote	Jalankan aplikasi, skrip, atau alat sistem dengan pintasan keyboard, palet perintah, atau gestur.
+MouseGestures.addCustomCommand	Tambah program atau perintah
+MouseGestures.editCustomCommand	Edit program atau perintah
+MouseGestures.customCommandsEmpty	Belum ada program atau perintah kustom.
+AppRules.differentPermissions	Izin berbeda
+AppRules.permissionGuide	Aplikasi bertanda “Izin berbeda” tetap dapat dikelompokkan. Untuk menggabungkan ikon bilah tugas, jalankan WindowTabs dan semua aplikasi dalam grup dengan izin yang sama. Jika memungkinkan, gunakan izin standar.
+AppRules.permissionHint	Izin berbeda. Tab dapat dikelompokkan, tetapi perpindahan jendela mungkin terbatas. Untuk menggabungkan ikon bilah tugas, jalankan WindowTabs dan semua aplikasi dalam grup dengan izin yang sama.
+AppRules.addApplication	Tambah aplikasi
+AppRules.deleteRule	Hapus
+AppRules.applicationRuleExists	Aplikasi ini sudah memiliki aturan pengelompokan.
+AppRules.groupingRules	Grup lintas aplikasi
+AppRules.applications	Aplikasi
+AppRules.addGroup	Tambah grup
+AppRules.noGroups	Pilih “Tambah grup” untuk menyatukan jendela beberapa aplikasi.
+AppRules.selectRule	Pilih grup atau aturan yang ingin diedit. Perubahan disimpan otomatis.
+AppRules.newRule	Aturan baru
+AppRules.groupRulesHelp	Kelompokkan jendela dari berbagai aplikasi. Klik aplikasi dalam grup untuk memfilter berdasarkan judul jendela, judul tab, kelas jendela, atau baris perintah, atau untuk mengeluarkan aplikasi dari grup. Jika aturan aktif mencakup semua jendela aplikasi, pengaturannya di daftar atas tidak dapat diubah.
+AppRules.handMadeHelp	Buat grup dengan “Grup baru” atau seret tab agar bergabung. Saat dimulai ulang, WindowTabs memulihkan grup untuk jendela yang masih terbuka sebelum menerapkan aturan dan pengelompokan otomatis. “Pisahkan grup” menghapus grup dan memisahkan jendela yang terbuka.
+AppRules.application	Aplikasi
+AppRules.chooseApplication	Tambah aplikasi
+AppRules.ungroup	Pisahkan grup
+AppRules.removeFromGroup	Hapus dari grup
+AppRules.multiPickHint	Tahan Ctrl dan klik untuk memilih beberapa aplikasi
+AppRules.browseApplication	Telusuri…
+AppRules.findApplication	Cari aplikasi
+AppRules.applicationFiles	Aplikasi (*.exe)|*.exe
+AppRules.allWindows	Semua jendela
+AppRules.targetGroup	Grup tujuan
+AppRules.chooseGroup	Grup yang ada
+AppRules.enabled	Aktif
+AppRules.addRule	Tambah aturan
+AppRules.invalidRule	Aturan pengelompokan tidak valid
+AppRules.requiredFields	Pilih aplikasi dan grup tujuan.
+AppRules.requiredTitle	Masukkan teks yang ingin dicocokkan.
+AppRules.windowTitle	Judul jendela
+AppRules.windowClass	Kelas jendela
+AppRules.commandLine	Baris perintah
+AppRules.tabTitle	Judul tab
+AppRules.tabTitleHint	Judul yang ditampilkan pada tab, termasuk nama yang Anda tentukan sendiri.
+AppRules.windowTitleHint	Teks di bilah judul dapat berubah sesuai isi jendela.
+AppRules.windowClassHint	Nama kelas jendela biasanya tetap sama setelah aplikasi dimulai ulang. Gunakan nama ini jika judul sering berubah.
+AppRules.commandLineHint	Hanya argumen saat peluncuran yang dicocokkan, tanpa jalur program. Gunakan argumen untuk membedakan aplikasi yang dijalankan oleh program yang sama, seperti pythonw atau java.
+AppRules.menuHeading	Jendela yang masuk ke grup
+AppRules.noArguments	Tidak ditemukan argumen peluncuran untuk jendela aplikasi ini yang terbuka.
+AppRules.openWindowsNow	Klik nilai untuk menambahkannya. Cukup satu baris yang cocok.
+AppRules.noOpenWindows	Aplikasi ini tidak memiliki jendela yang sedang terbuka.
+AppRules.chipTip	Sertakan semua jendela atau filter berdasarkan judul jendela, judul tab, kelas jendela, atau baris perintah. Anda juga dapat mengeluarkan aplikasi dari grup.
+AppRules.description	Pilih aplikasi yang jendelanya diberi tab. Pengelompokan otomatis menyatukan jendela dari aplikasi yang sama dalam satu grup. Perluas baris aplikasi untuk melihat jendelanya.
+AppRules.tabs	Tab
+AppRules.autoGroup	Pengelompokan otomatis
+AppRules.windowsApps	Aplikasi Windows
+AppRules.temporaryGroup	Tab dinonaktifkan untuk aplikasi ini. Jendela ini tidak akan kembali ke grup saat WindowTabs dimulai ulang.
+AppRules.unidentifiedWindow	WindowTabs tidak dapat mengenali jendela ini sehingga jendela tidak akan kembali ke grup saat WindowTabs dimulai ulang.
+AppRules.notKept	Jendela lain pernah menggunakan judul yang sama. Jendela ini tidak akan kembali ke grup saat WindowTabs dimulai ulang.
+AppRules.handMadeGroups	Jendela yang dikelompokkan secara manual
+AppRules.scanning	Memindai…
+Workspaces.workspace	Ruang kerja
+Workspaces.group	Grup
+Workspaces.expectedNumber	Nilai harus berupa bilangan bulat yang valid.
+Workspaces.expectedText	Nilai harus berupa teks.
+Workspaces.invalidDimensions	Ukuran jendela yang disimpan tidak valid.
+Workspaces.attachmentFailed	Grup jendela tidak dapat dipastikan setelah pemulihan.
+Workspaces.independentWindows	Jendela tanpa grup
+Workspaces.launchMissing	Jalankan aplikasi jika jendela tidak ditemukan
+Workspaces.launchMissingDescription	Jika jendela tidak ditemukan saat memulihkan ruang kerja atau grup, WindowTabs menjalankan aplikasi terkait lalu mencoba lagi.
+Workspaces.includeIndependent	Sertakan jendela tanpa grup
+Workspaces.independentDescription	Simpan posisi jendela yang tidak tergabung dalam grup tab.
+Workspaces.groupsNow	Grup saat ini
+Workspaces.groupsNowDescription	Atur ulang tab dan panel di desktop ini.
+Workspaces.savedWorkspaces	Ruang kerja tersimpan
+Workspaces.savedDescription	Simpan grup dan posisi jendela.
+Workspaces.help	Cara menggunakan\n1  Kelompokkan dan atur posisi jendela, lalu klik “Simpan ruang kerja”.\n2  Pilih ruang kerja atau salah satu grupnya, lalu klik “Pulihkan yang dipilih”.\n3  Untuk mengubah nama atau cara mencocokkan judul jendela, klik dua kali item atau arahkan penunjuk ke item lalu klik tombol edit.\nWindowTabs mencari di antara jendela yang terbuka terlebih dahulu. Jika judul berubah, jendela masih dapat dikenali berdasarkan aplikasinya.\nSecara default, WindowTabs mencoba menjalankan aplikasi untuk jendela yang tidak ditemukan. Jika opsi ini dinonaktifkan, Anda dapat menjalankan aplikasi yang tersedia dari hasil pemulihan.
+Workspaces.saveCurrent	Simpan ruang kerja
+Workspaces.restoreSelected	Pulihkan yang dipilih
+Workspaces.matchMethod	Metode pencocokan
+Workspaces.exactMatch	Cocok persis
+Workspaces.startsWith	Diawali dengan
+Workspaces.endsWith	Diakhiri dengan
+Workspaces.contains	Mengandung
+Workspaces.regularExpression	Ekspresi reguler
+Workspaces.restoreTitle	Pemulihan ruang kerja
+Workspaces.restoredState	Dipulihkan
+Workspaces.notFoundState	Tidak ditemukan
+Workspaces.failedState	Gagal
+Workspaces.notFoundHint	Jendela ini mungkin sudah ditutup atau aplikasinya tidak berjalan.
+Workspaces.noneSaved	Belum ada ruang kerja tersimpan
+Workspaces.invalidSetting	Pengaturan ruang kerja tidak valid
+Workspaces.dataWarnings	Data ruang kerja
+Workspaces.titleInvalid	Teks yang akan dicocokkan tidak ada atau melebihi 4.096 karakter.
+Workspaces.unknownMatchMethod	Metode pencocokan judul tidak dikenal.
+Workspaces.expectedObject	Nilai harus berupa objek.
+Workspaces.expectedList	: nilai harus berupa daftar.
+Workspaces.missingPlacement	Posisi jendela tidak tersedia.
+Workspaces.invalidTabLayout	Tata letak tab tersimpan tidak valid. Grup akan memakai pengaturan bawaan saat ini.
+Workspaces.invalidSplit	Tampilan terbagi yang disimpan tidak valid. Grup akan dipulihkan tanpa tampilan tersebut.
+Workspaces.noValidWindows	Tidak ada jendela yang valid di grup ini.
+Workspaces.unsupportedVersion	Versi ruang kerja ini tidak didukung. Ruang kerja tersimpan tidak akan diubah.
+Diagnostics.rawReport	Lihat JSON mentah
+Diagnostics.taskbarSummary	Pengelompokan di bilah tugas
+Diagnostics.noGroups	Tidak ada grup dengan beberapa jendela
+Diagnostics.combined	Digabungkan
+Diagnostics.singleWindow	Jendela tunggal
+Diagnostics.displays	Layar dan penskalaan
+Diagnostics.primary	Utama
+Diagnostics.unknown	Tidak diketahui
+Diagnostics.environmentTitle	Lingkungan runtime
+Diagnostics.recentCrashes	Aplikasi berhenti tak terduga
+Diagnostics.description	Laporan tidak menyertakan judul jendela atau jalur file. Periksa sebelum membagikannya, terutama jika Anda menyertakan detail jendela.
+Diagnostics.copyReport	Salin laporan dalam format JSON
+Diagnostics.includeWindowsHelp	Sertakan detail jendela seperti nama program, kelas jendela, dan pengaturan tab. Judul jendela tidak disertakan.
+Diagnostics.refreshReport	Muat ulang laporan
+Diagnostics.reportCopied	Laporan disalin
+Diagnostics.reportRefreshed	Laporan diperbarui
+Diagnostics.reportTitle	Laporan diagnostik
+Diagnostics.projectPage	Halaman proyek
+Diagnostics.reportIssue	Laporkan masalah
+Diagnostics.releases	Lihat rilis
+Diagnostics.releasesHint	Lihat rilis ↗
+Diagnostics.openCrashLog	Log aplikasi yang berhenti tak terduga
+Diagnostics.resourcesTitle	Sumber daya
+Diagnostics.resourcesHelp	Lihat penggunaan CPU dan memori oleh WindowTabs.
+Diagnostics.chartsHelp	Aktifkan perekaman untuk melihat perubahan penggunaan sumber daya.
+Diagnostics.charts	Grafik
+Diagnostics.chartsCpuMemory	CPU dan memori
+Diagnostics.chartsSystemObjects	Objek sistem
+Diagnostics.chartsWindowEvents	Peristiwa jendela
+Diagnostics.chartsGroupsTabs	Grup dan tab
+Diagnostics.pointForMeaning	Arahkan penunjuk ke item untuk melihat keterangannya.
+Diagnostics.privateMemoryMeaning	Memori khusus WindowTabs, termasuk halaman memori yang dipindahkan ke disk.
+Diagnostics.dotNetObjectsMeaning	Memori yang digunakan objek .NET, tidak termasuk pratinjau tab.
+Diagnostics.heapFreeMeaning	Ruang di heap .NET yang dicadangkan untuk objek baru.
+Diagnostics.tabPicturesMeaning	Tangkapan layar terbaru tiap jendela yang terhalang untuk pratinjau tab.
+Diagnostics.compiledCodeMeaning	Kode yang dikompilasi .NET untuk prosesor ini saat WindowTabs berjalan.
+Diagnostics.libraryDataMeaning	Data yang dapat diubah dalam pustaka Windows dan .NET yang dimuat oleh WindowTabs.
+Diagnostics.threadStacksMeaning	Memori yang digunakan tiap thread untuk pemanggilan fungsi dan variabel lokal.
+Diagnostics.otherMemoryMeaning	Memori privat yang belum dihitung di atas, termasuk memori pustaka native.
+Diagnostics.cpuMeaning	Rata-rata persentase kapasitas total CPU yang digunakan WindowTabs selama pengukuran.
+Diagnostics.physicalMemoryMeaning	RAM yang digunakan WindowTabs saat ini, di luar memori bersama jika dapat dibedakan.
+Diagnostics.threadsMeaning	Setiap grup memiliki thread sendiri. WindowTabs memakai thread lain untuk tugas lainnya.
+Diagnostics.handlesMeaning	Handle yang terbuka untuk objek sistem seperti file, proses, dan peristiwa.
+Diagnostics.gdiObjectsMeaning	Sumber daya grafis seperti bitmap, font, dan kuas.
+Diagnostics.userObjectsMeaning	Objek antarmuka seperti jendela, menu, dan ikon.
+Diagnostics.eventHooksMeaning	Jumlah seluruh hook untuk menerima peristiwa jendela, termasuk hook global.
+Diagnostics.desktopHooksMeaning	Hook yang memantau peristiwa seperti perpindahan jendela di semua aplikasi di desktop.
+Diagnostics.groupsMeaning	Grup jendela dengan bilah tab, termasuk grup berisi satu jendela.
+Diagnostics.tabsMeaning	Jumlah seluruh jendela di semua grup.
+Diagnostics.dotNetObjects	Objek .NET
+Diagnostics.heapFree	Ruang kosong heap
+Diagnostics.compiledCode	Kode hasil kompilasi
+Diagnostics.libraryData	Data pustaka
+Diagnostics.threadStacks	Stack thread
+Diagnostics.otherMemory	Lainnya
+Diagnostics.collecting	Mengukur…
+Diagnostics.cpu	CPU
+Diagnostics.privateMemory	Memori privat
+Diagnostics.physicalMemory	Memori fisik
+Diagnostics.managedHeap	Heap .NET
+Diagnostics.tabPictures	Pratinjau tab
+Diagnostics.threads	Thread
+Diagnostics.handles	Handle
+Diagnostics.gdiObjects	Objek GDI
+Diagnostics.userObjects	Objek USER
+Diagnostics.eventHooks	Hook peristiwa
+Diagnostics.desktopHooks	Hook global
+Diagnostics.groups	Grup
+Diagnostics.tabs	Tab

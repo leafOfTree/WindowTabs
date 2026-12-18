@@ -1,0 +1,1368 @@
+GroupTemplates.unreadable	WindowTabs 無法讀取此格式的群組範本。已儲存的範本將維持原狀。
+GroupTemplates.locationUnavailable	無法讀取檔案總管的目前位置。請開啟該資料夾，然後重新儲存群組。
+GroupTemplates.saveAsTemplate	儲存為範本
+GroupTemplates.launchNewGroup	開啟新群組
+GroupTemplates.captureFailed	無法儲存此群組。請檢查每個分頁對應的應用程式或資料夾是否仍可存取。
+GroupTemplates.saving	正在儲存群組，請稍後再試。
+GroupTemplates.saveFromGroup	將群組儲存為範本…
+GroupTemplates.description	將群組儲存為範本，方便下次一併開啟群組中的應用程式和資料夾。
+GroupTemplates.choose	選擇要儲存的群組
+GroupTemplates.items	啟動項目
+GroupTemplates.addItem	新增項目
+GroupTemplates.removeItem	移除
+GroupTemplates.title	群組範本
+GroupTemplates.save	儲存目前群組為範本
+GroupTemplates.openGroup	從範本開啟新群組
+GroupTemplates.manage	管理群組範本
+GroupTemplates.edit	編輯
+GroupTemplates.delete	刪除範本
+GroupTemplates.target	應用程式、資料夾或檔案
+GroupTemplates.arguments	啟動參數
+GroupTemplates.addFolder	新增資料夾…
+GroupTemplates.chooseDirectory	選擇資料夾…
+GroupTemplates.directory	工作目錄
+GroupTemplates.help	依分頁順序儲存群組內的應用程式和資料夾，不包含未儲存的內容和應用程式工作階段。
+GroupTemplates.invalid	名稱不能重複，請至少保留一項。請確認所有路徑都存在，工作目錄可以留空。
+GroupTemplates.groupClosed	目標群組已關閉。
+GroupTemplates.alreadyOpen	已有視窗開啟，找不到新視窗。
+GroupTemplates.leftGroup	視窗已關閉或已移出新群組。
+GroupTemplates.groupUnconfirmed	無法確認視窗是否仍在新群組中。
+GroupTemplates.attachFailed	視窗已開啟，但未能及時加入群組。
+GroupTemplates.unknownApp	不明的應用程式
+GroupTemplates.hostOnly	無法判斷如何啟動此應用程式。
+GroupTemplates.missingTarget	找不到檔案或資料夾。
+GroupTemplates.editNotSaved	變更未儲存，請檢查或移除無法使用的啟動項目。
+GroupTemplates.noneSaved	沒有可用的啟動項目，因此未儲存範本。
+GroupTemplates.packageDirectory	此應用程式沒有執行別名。請將「工作目錄」欄位留空後再啟動。
+Common.ok	確定
+Common.cancel	取消
+Common.save	儲存
+Common.edit	編輯
+Common.refresh	重新整理
+Common.name	名稱
+Common.title	標題
+Common.left	左側
+Common.top	靠上
+Common.bottom	靠下
+Common.center	置中
+Common.right	右側
+Common.never	從不
+Common.whenMaximized	最大化時
+Common.always	始終
+Common.operationFailed	操作失敗
+Messages.alreadyRunning	WindowTabs 已在執行。
+Messages.couldNotContinue	WindowTabs 無法繼續執行
+Messages.settingsSaveFailed	設定儲存失敗
+Messages.settingsError	設定錯誤
+Updates.prereleases	預發行版
+Updates.prereleaseHint	使用預發行版，搶先體驗新功能。預發行版可能較不穩定。
+Updates.skip	略過此版本
+Updates.reminders	此版本的更新提醒
+Updates.skipped	已關閉此版本的提醒
+Updates.saveOnly	僅下載
+Updates.save	下載檔案
+Updates.downloaded	下載完成
+Updates.saved	再次下載
+Updates.title	WindowTabs 更新
+Updates.available	有可用更新
+Updates.check	立即檢查
+Updates.checking	正在檢查…
+Updates.latest	已是最新版本
+Updates.failed	無法檢查更新
+Updates.download	前往下載頁面
+Updates.install	下載並更新
+Updates.installed	WindowTabs 已更新至 {0}
+Updates.restartHint	WindowTabs 將重新啟動以完成更新
+Updates.connecting	正在連線…
+Updates.downloading	正在下載
+Updates.verifying	正在驗證…
+Updates.installFailed	更新失敗。您可以從 GitHub 下載此版本。
+Updates.openRelease	開啟版本發行頁面
+Updates.automatic	自動檢查更新
+Updates.description	每天在 GitHub 檢查 WindowTabs 更新
+Tray.exit	結束 WindowTabs
+Tray.errorTitle	WindowTabs 遇到了問題
+Tray.errorText	WindowTabs 仍在執行。按一下即可查看當機記錄中的詳細資料。
+MagicCards.fileExplorer	檔案總管
+MagicCards.window	視窗
+SwitchScope.group	群組內
+TabMenu.globalBorder	預設群組邊框
+TabMenu.useGlobalBorder	使用全域設定
+TabMenu.borderPreview	作用中視窗
+TabMenu.borderThickness	粗細
+TabMenu.borderCornerRadius	圓角半徑
+TabMenu.borderBehavior	行為
+TabMenu.borderTabs	包含分頁列
+TabMenu.borderActiveOnly	非作用中時隱藏邊框，而非調暗
+TabMenu.borderOpacityUnit	不透明度（%）
+TabMenu.borderInvalid	請輸入 #RRGGBB
+TabMenu.borderHex	自訂 HEX 色彩
+TabMenu.borderMatch	符合視窗圓角
+TabMenu.borderCornerHint	自動配合視窗的圓角。視窗最大化時一律使用直角。
+TabMenu.borderAutoRadius	自動調整圓角
+TabMenu.borderOpacity	群組邊框不透明度
+TabMenu.showGroupBorder	顯示此群組的邊框
+TabMenu.groupBorder	群組邊框
+TabMenu.borderWidth	群組邊框粗細
+TabMenu.borderColor	群組邊框色彩
+TabMenu.borderAuto	使用群組色彩
+TabMenu.borderOff	關閉
+TabMenu.borderEdit	群組邊框…
+TabMenu.borderPalette	色彩
+TabMenu.borderRadius	群組邊框圓角半徑
+TabMenu.borderReset	重設
+TabMenu.borderSquare	直角
+TabMenu.borderSample	預覽
+TabMenu.borderPinned	取消置頂後即可看到這個邊框
+TabMenu.borderSingle	再加入一個視窗即可看到這個邊框
+TabMenu.taskbarIcon	工作列圖示
+TabMenu.iconDocument	文件
+TabMenu.iconDrive	磁碟機
+TabMenu.iconPrinter	印表機
+TabMenu.iconRecycle	資源回收筒
+TabMenu.setTabIcon	設定分頁圖示
+TabMenu.setTaskbarIcon	設定工作列圖示
+TabMenu.chooseEmoji	選擇表情或文字…
+TabMenu.searchEmoji	搜尋表情
+TabMenu.emojiLoading	正在載入表情…
+TabMenu.emojiUnavailable	無法載入表情，請切換至「常用」。
+TabMenu.emojiEmpty	沒有符合的表情
+TabMenu.emojiCategories.0	常用
+TabMenu.emojiCategories.1	表情與情感
+TabMenu.emojiCategories.2	人物與動作
+TabMenu.emojiCategories.3	動物與自然
+TabMenu.emojiCategories.4	食物與飲品
+TabMenu.emojiCategories.5	旅行與地點
+TabMenu.emojiCategories.6	活動與物品
+TabMenu.emojiCategories.7	符號與旗幟
+TabMenu.emojiResults	搜尋結果
+TabMenu.emojiTones.0	預設膚色
+TabMenu.emojiTones.1	淺膚色
+TabMenu.emojiTones.2	中淺膚色
+TabMenu.emojiTones.3	中等膚色
+TabMenu.emojiTones.4	中深膚色
+TabMenu.emojiTones.5	深膚色
+TabMenu.systemEmojiHint	按 Win + .（句點）選擇系統表情。
+TabMenu.customIconInput	貼上表情或輸入文字
+TabMenu.noIconChoices	暫無圖示
+TabMenu.iconStar	星形
+TabMenu.iconHeart	愛心
+TabMenu.iconHome	首頁
+TabMenu.iconFolder	資料夾
+TabMenu.iconNote	筆記
+TabMenu.iconBook	閱讀
+TabMenu.iconWork	工作
+TabMenu.iconTools	工具
+TabMenu.iconMusic	音樂
+TabMenu.iconGame	遊戲
+TabMenu.iconGlobe	網路
+TabMenu.iconCoffee	休息
+TabMenu.currentIcon	目前使用的圖示
+TabMenu.tabIcon	分頁圖示
+TabMenu.systemTabIcons	Windows 常用圖示
+TabMenu.appTabIcons	已開啟的應用程式
+TabMenu.recentTabIcons	最近使用的自訂圖示
+TabMenu.iconApplication	應用程式
+TabMenu.iconInformation	資訊
+TabMenu.iconWarning	警告
+TabMenu.iconError	錯誤
+TabMenu.iconQuestion	問號
+TabMenu.iconShield	盾牌
+TabMenu.closeSelected	關閉選取的分頁
+TabMenu.windowBehavior	視窗行為
+TabMenu.groupTopmost	將群組保持在最上層
+TabMenu.keepWindowSizes	保留各視窗的大小和位置
+TabMenu.transparentMode	將同一群組的非作用中視窗移出螢幕
+TabMenu.transparentModeNote	適合透明視窗。
+TabMenu.dragToPlace	按住滑鼠右鍵，沿著視窗邊緣拖曳分頁
+TabMenu.dragToChangePosition	按住滑鼠右鍵，將分頁拖曳到視窗的另一側
+TabMenu.draggedPlace	自訂位置
+TabMenu.split	分割檢視
+TabMenu.splitPickRight	在右側加入視窗…
+TabMenu.splitPickBelow	在下方加入視窗…
+TabMenu.splitPickLeft	在左側加入視窗…
+TabMenu.splitPickAbove	在上方加入視窗…
+TabMenu.splitEmpty	將分頁或視窗拖放到這裡
+TabMenu.splitChoose	選擇視窗…
+TabMenu.splitOr	或
+TabMenu.click	按一下
+TabMenu.pickAdd	新增
+TabMenu.pickToggle	切換選取狀態
+TabMenu.pickMultiple	多重選取
+TabMenu.pickRange	選取範圍
+TabMenu.closeWindows	關閉視窗…
+TabMenu.addSelectedCount	加入選取的視窗（{0}）
+TabMenu.createGroupCount	新增群組（{0}）
+TabMenu.addToWindowGroup	加入此視窗所在的群組：{0}
+TabMenu.closeSelectedCount	關閉選取的視窗（{0}）
+TabMenu.selectionHidden	有 {0} 個已選取的視窗不在目前的結果中
+TabMenu.pinnedProtected	已釘選，受到保護
+TabMenu.confirmSelection	確認
+TabMenu.addExisting	加入現有視窗
+TabMenu.splitSearch	依標題或應用程式名稱尋找要放入此窗格的視窗
+TabMenu.splitShow	顯示分割檢視
+TabMenu.splitNoWindows	沒有其他視窗
+TabMenu.splitMerge	結束分割檢視
+TabMenu.splitMakeStacked	改為上下排列
+TabMenu.splitMakeSideBySide	改為左右並排
+TabMenu.splitSwap	交換窗格位置
+TabMenu.splitEqual	均分窗格大小
+TabMenu.splitRatio	窗格分隔線
+TabMenu.splitFailed	目前的分割配置無法容納這些視窗，已結束分割檢視。
+TabMenu.top	頂部
+TabMenu.bottom	底部
+TabMenu.showIconsOnly	只顯示圖示
+TabMenu.newTab	新增分頁
+TabMenu.renameTab	重新命名
+TabMenu.restoreTabName	還原名稱
+TabMenu.pinTab	釘選
+TabMenu.unpinTab	取消釘選
+TabMenu.sortTabs	依應用程式及視窗標題排序
+TabMenu.combineTaskbarIcons	合併工作列圖示
+TabMenu.combineBlockedPermissions	圖示未合併。請確認 WindowTabs 與群組內所有應用程式的執行權限是否相同。
+TabMenu.combineBlockedDesktop	圖示未合併。無法從 Windows 取得這些視窗所在的虛擬桌面資訊。
+TabMenu.combineBlockedPlacement	圖示未合併。Windows 不允許將工作列按鈕移到這個虛擬桌面。
+TabMenu.chooseTabIconFile	從檔案選擇…
+TabMenu.changeTabIcon	變更分頁圖示…
+TabMenu.restoreTabIcon	還原分頁圖示
+TabMenu.invalidTabIcon	無法從此檔案讀取圖示或圖片。
+TabMenu.changeTaskbarIcon	變更工作列圖示…
+TabMenu.restoreTaskbarIcon	還原工作列圖示
+TabMenu.taskbarIconFiles	圖示檔案 (*.ico, *.png, *.jpg, *.jpeg, *.bmp, *.gif, *.exe, *.dll)|*.ico;*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.exe;*.dll|所有檔案 (*.*)|*.*
+TabMenu.numberShortcut	依編號切換分頁
+TabMenu.tabShortcuts	使用分頁快速鍵
+TabMenu.enableTabs	使用分頁
+TabMenu.autoGroupWindows	自動將視窗分組
+TabMenu.close	關閉
+TabMenu.closeOthers	關閉其他分頁
+TabMenu.closeToRight	關閉右側分頁
+TabMenu.closeBelow	關閉下方分頁
+TabMenu.closeAll	關閉所有分頁
+TabMenu.settings	設定…
+DropMenu.copy	複製
+DropMenu.move	移動
+DropMenu.moveTo	移至 %1
+DropMenu.copyTo	複製到 %1
+TitleBarDrop.holdShift	按住 Shift
+TitleBarDrop.holdCtrl	按住 Ctrl
+TitleBarDrop.off	關閉
+SettingsWindow.title	WindowTabs 設定
+SettingsWindow.search	搜尋
+SettingsWindow.searchSettings	搜尋設定
+SettingsWindow.searchSuggestions	搜尋建議
+SettingsWindow.sidebar	側邊欄
+SettingsWindow.searchResults	搜尋結果
+SettingsWindow.noMatches	找不到相符的設定。
+SettingsWindow.followWindows	跟隨系統
+SettingsWindow.howToUse	使用說明
+SettingsWindow.pageScroll	頁面捲軸
+Pages.general	一般
+Pages.appearance	外觀
+Pages.shortcuts	快速鍵
+Pages.appRules	應用程式規則
+Pages.workspaces	工作區
+Pages.diagnostics	支援
+Pages.mouseGestures	手勢
+Settings.colorWords	分頁 顏色 配色
+Settings.tabTextWords	分頁文字 分頁 文字 標題 字型 顏色 關閉按鈕
+Settings.sizeWords	尺寸 大小
+Settings.hotkeyWords	熱鍵 快速鍵
+Settings.theme.caption	主題
+Settings.theme.description	選取「跟隨系統」後，佈景主題會依 Windows 的應用程式模式切換為淺色或深色。
+Settings.theme.keywords	暗色 深色模式
+Settings.language.caption	語言
+Settings.language.description	選取「跟隨系統」後，介面會使用 Windows 的顯示語言。若不支援該語言，則顯示英文。
+Settings.language.keywords	介面語言 語系
+Settings.launchAtSignIn.caption	隨 Windows 啟動
+Settings.launchAtSignIn.description	登入後在系統匣中執行。
+Settings.launchAtSignIn.keywords	開機啟動 自動啟動
+Settings.restoreSession.caption	登入後還原上次的工作階段
+Settings.restoreSession.description	還原視窗原本的群組、位置和分割檢視配置。
+Settings.restoreSession.keywords	工作階段 重新啟動
+Settings.enableTabsByDefault.caption	在新應用程式中使用分頁
+Settings.enableTabsByDefault.description	僅影響此後首次偵測到的應用程式。現有應用程式會保留原本的分頁設定。
+Settings.dimInactiveGroups.caption	淡化非作用中群組的分頁
+Settings.dimInactiveGroups.description	讓目前作用中的群組更容易辨識。
+Settings.dimInactiveGroups.keywords	變暗 淡化
+Settings.mouseGestures.caption	使用手勢
+Settings.mouseGestures.description	按住滑鼠右鍵繪製手勢，或按下已設定的按鍵來執行動作。
+Settings.mouseGestures.keywords	滑鼠手勢 滑動 右鍵 拖曳
+Settings.gestureHint.caption	繪製手勢時顯示提示
+Settings.gestureHint.description	在指標旁顯示此手勢將執行的動作。
+Settings.gestureHint.keywords	提示 工具提示 滑鼠手勢 回饋
+Settings.gestureTrail.caption	繪製手勢時顯示軌跡
+Settings.gestureTrail.description	按住滑鼠右鍵移動時，在螢幕上顯示指標軌跡。
+Settings.gestureTrail.keywords	滑鼠手勢 軌跡 線條 路徑 划動
+Settings.screenEdge.caption	螢幕邊緣
+Settings.screenEdge.description	在螢幕外緣捲動滑鼠滾輪或按一下中鍵，即可執行指定動作。
+Settings.screenEdge.keywords	滑鼠手勢 螢幕邊緣 滾輪 中鍵 點選 音量
+Settings.hotCorners.caption	螢幕四角觸發
+Settings.hotCorners.description	將滑鼠指標停在螢幕的任一外角，即可執行指定動作。
+Settings.hotCorners.keywords	滑鼠手勢 螢幕四角 觸發角 角落
+Settings.freehandSimilarity.caption	自由繪製手勢的最低相似度（%）
+Settings.freehandSimilarity.description	只有最相似的手勢達到這個百分比，才會執行對應的動作。
+Settings.freehandSimilarity.keywords	滑鼠 手勢 自訂 形狀 比對 門檻 臨界值 靈敏度
+Settings.hotCornerDelay.caption	四角觸發延遲（毫秒）
+Settings.hotCornerDelay.description	指標在螢幕角落停留多久後執行動作。
+Settings.hotCornerDelay.keywords	觸發角 延遲 停留 毫秒
+Settings.pauseInFullScreen.caption	使用全螢幕應用程式時暫停
+Settings.pauseInFullScreen.description	全螢幕時，快速鍵和手勢由目前的應用程式處理。關閉應用程式或離開全螢幕後，WindowTabs 才會顯示通知。
+Settings.pauseInFullScreen.keywords	全螢幕 勿擾
+Settings.keepStrip	保留細條
+Settings.hideFully	完全隱藏
+Settings.followAutoHide	預設
+Settings.autoHideStyle.caption	隱藏方式
+Settings.autoHideStyle.description	將滑鼠移到細條上即可顯示分頁列。若已完全隱藏，請移到群組的標題列上。
+Settings.autoHideStyle.keywords	自動隱藏分頁 懸停
+Settings.hideSingleTab.caption	單一視窗隱藏方式
+Settings.hideSingleTab.description	預設沿用自動隱藏設定。
+Settings.hideSingleTab.keywords	單一視窗 單一分頁 跟隨自動隱藏
+Settings.autoHide.caption	自動隱藏分頁
+Settings.autoHide.description	選擇何時隱藏分頁列。
+Settings.autoHide.keywords	收起
+Settings.titleBarDrop.caption	拖曳標題列將視窗分組
+Settings.titleBarDrop.description	拖曳視窗的標題列，等兩個視窗的分頁靠近後再放開滑鼠。
+Settings.titleBarDrop.keywords	拖放 視窗 合併
+Settings.groupBorderStyle.description	設定預設邊框樣式，並選擇是否包含分頁列。
+Settings.groupBorderStyle.keywords	外框 輪廓 HEX 圓角 透明度 粗細 顏色 半徑 包含分頁列 作用中 非作用中 行為
+Settings.borderIncludesTabs.caption	群組邊框包含分頁列
+Settings.borderIncludesTabs.description	讓邊框沿著視窗外可見的分頁列延伸。
+Settings.borderIncludesTabs.keywords	包圍 外框 分頁列
+Settings.activeGroupBorderOnly.caption	只顯示作用中群組的邊框
+Settings.activeGroupBorderOnly.description	隱藏非作用中群組的邊框，而非調暗。
+Settings.activeGroupBorderOnly.keywords	焦點 非作用中 外框
+Settings.showGroupBorders.caption	顯示群組邊框
+Settings.showGroupBorders.description	為含有兩個以上視窗的群組顯示邊框。
+Settings.showGroupBorders.keywords	輪廓 外框 粗細 圓角
+Settings.iconsOnly.description	分頁只顯示圖示，不顯示標題。
+Settings.iconsOnly.keywords	緊湊 標題
+Settings.showTabsOnSwitch.caption	切換後短暫顯示分頁
+Settings.showTabsOnSwitch.description	分頁列會顯示約一秒，方便您確認目前選取的分頁。
+Settings.showTabsOnSwitch.keywords	短暫顯示
+Settings.tabPosition.caption	分頁列位置
+Settings.tabPosition.keywords	移動 垂直 橫向 側邊欄 頂部 底部 左 右
+Settings.tabColumnWidthHint	適用於左側或右側的分頁列。拖曳分頁列邊緣可調整目前群組的分頁列寬度，最窄時只顯示圖示。
+Settings.tabColumnWidth.caption	垂直分頁列寬度
+Settings.tabColumnWidth.keywords	垂直 側欄 寬度 大小
+Settings.tabAlignment.caption	分頁對齊方式
+Settings.tabAlignment.description	也可以在任一分頁上按住滑鼠右鍵，沿視窗邊緣拖曳整個分頁列。
+Settings.tabAlignment.keywords	移動 對齊 位置
+Settings.combineTaskbarIcons.caption	依群組合併工作列圖示
+Settings.combineTaskbarIcons.keywords	合併
+Settings.replaceAltTab.caption	使用 WindowTabs 處理 Alt+Tab
+Settings.replaceAltTab.description	取代 Windows 內建的視窗切換器。
+Settings.replaceAltTab.keywords	工作切換 視窗切換
+Settings.switcherStyle.caption	切換器樣式
+Settings.switcherStyle.description	橫向圖示、縱向清單或 Magic 卡牌。
+Settings.switcherStyle.keywords	版面配置 佈局
+Settings.switcherShortcuts.caption	使用視窗切換器快速鍵
+Settings.switcherShortcuts.description	按 Q 搜尋，按 F 顯示視窗選擇鍵。按 G 查看開啟切換器時所在的群組，按 T 查看目前選取視窗的群組。再按 G 或 T 即可返回。
+Settings.switcherShortcuts.keywords	Alt+Tab
+Settings.groupWindowsInSwitcher.caption	在 Alt+Tab 中依群組顯示視窗
+Settings.groupWindowsInSwitcher.description	每個群組只顯示一項，圖示與工作列按鈕相同。
+Settings.groupWindowsInSwitcher.keywords	視窗切換器
+Settings.nextTab.caption	切換到下一個分頁
+Settings.nextTab.description	顯示此群組中下一個分頁的視窗。
+Settings.previousTab.caption	切換到上一個分頁
+Settings.previousTab.description	顯示此群組中上一個分頁的視窗。
+Settings.lastUsedTab.caption	切換到上次使用的分頁
+Settings.lastUsedTab.description	在目前的分頁與上次使用的分頁之間切換。
+Settings.lastUsedTab.keywords	熱鍵 快速鍵 最近 返回 來回
+Settings.searchTabs.caption	切換視窗
+Settings.searchTabs.description	依標題或應用程式名稱搜尋並切換視窗。
+Settings.searchTabs.keywords	尋找 搜尋
+Settings.switchGroups.caption	切換群組
+Settings.switchGroups.description	依群組名稱、標題或應用程式名稱切換視窗群組。
+Settings.switchGroups.keywords	尋找 群組 分組 分頁
+Settings.listNext.caption	在清單中往下選取
+Settings.listNext.description	和 ↓ 鍵一樣，會選取下一個項目。僅在命令面板和視窗搜尋中有效。
+Settings.listNext.keywords	下一個 向下 選取 移動 命令面板 搜尋
+Settings.listPrevious.caption	在清單中往上選取
+Settings.listPrevious.description	和 ↑ 鍵一樣，會選取上一個項目。僅在命令面板和視窗搜尋中有效。
+Settings.listPrevious.keywords	上一項 向上 選擇 移動 面板 搜尋
+Settings.commandPalette.caption	命令面板
+Settings.commandPalette.description	依名稱尋找命令或設定，選取後即可執行命令或變更設定。
+Settings.commandPalette.keywords	動作 全域搜尋
+Settings.newTab.caption	新增分頁
+Settings.newTab.description	為目前分頁所屬的應用程式再開啟一個視窗。
+Settings.newTab.keywords	新增視窗 啟動 再次開啟
+Settings.closeTab.caption	關閉分頁
+Settings.closeTab.description	關閉目前分頁的視窗。
+Settings.closeTab.keywords	關閉視窗
+Settings.workspaceWords	工作區 佈局
+Settings.saveWorkspace.caption	儲存工作區
+Settings.saveWorkspace.description	將目前的視窗、群組和位置儲存為新的工作區。
+Settings.restoreWorkspace.caption	還原工作區
+Settings.restoreWorkspace.description	還原最近一次儲存或還原的工作區。
+Settings.splitWords	分割檢視 窗格
+Settings.editGroups.caption	編輯群組…
+Settings.editGroups.description	在群組之間移動分頁，或合併整個群組。儲存後變更才會生效。
+Settings.editGroups.keywords	群組編輯器 佈局 整理 重排
+Settings.splitPickRight.caption	在右側加入視窗…
+Settings.splitPickRight.description	選擇已開啟的視窗，放在目前視窗的右側。
+Settings.splitPickBelow.caption	在下方加入視窗…
+Settings.splitPickBelow.description	選擇已開啟的視窗，放在目前視窗的下方。
+Settings.splitPickLeft.caption	在左側加入視窗…
+Settings.splitPickLeft.description	選擇已開啟的視窗，放在目前視窗的左側。
+Settings.splitPickAbove.caption	在上方加入視窗…
+Settings.splitPickAbove.description	選擇已開啟的視窗，放在目前視窗的上方。
+Settings.splitFocusLeft.caption	切換到左側窗格
+Settings.splitFocusLeft.description	將輸入焦點移至左側的窗格。
+Settings.splitFocusRight.caption	切換到右側窗格
+Settings.splitFocusRight.description	將輸入焦點移至右側的窗格。
+Settings.splitFocusUp.caption	切換到上方窗格
+Settings.splitFocusUp.description	將輸入焦點移至上方的窗格。
+Settings.splitFocusDown.caption	切換到下方窗格
+Settings.splitFocusDown.description	將輸入焦點移至下方的窗格。
+Settings.switchTabsByNumber.description	按住修飾鍵，再按 1 到 9 中的任一數字鍵。
+Settings.switchTabsByNumber.keywords	數字
+Settings.numberShortcut.caption	搭配數字鍵 1–9 的修飾鍵
+Settings.numberShortcut.keywords	數字
+Settings.enableNumberLeader.caption	使用前置鍵切換分頁
+Settings.enableNumberLeader.description	先按前置鍵，再依序按下目標分頁上顯示的按鍵。按 Esc 取消。
+Settings.leaderKeys.caption	選取鍵
+Settings.leaderKeys.description	依分頁順序輸入不重複的按鍵。可使用 A–Z、0–9，以及半形逗號、分號等符號。
+Settings.leaderKeys.keywords	前置鍵 引導鍵 字母 主鍵區
+Settings.leaderKeyPresets.0	123456789
+Settings.leaderKeyPresets.1	QWERTYUIOP
+Settings.leaderKeyPresets.2	ASDFGHJKL;
+Settings.invalidLeaderKeys	請至少輸入一個按鍵。可使用 A–Z、0–9 或不必按 Shift 的半形標點符號，按鍵不可重複。
+Settings.numberLeader.caption	前置鍵
+Settings.tabColors	分頁顏色
+Settings.customTabColor	自訂…
+Settings.clearTabColor	清除顏色
+Settings.rememberTabColor	記住此應用程式的分頁顏色
+Settings.rememberGroupColor	記住此群組的分頁顏色
+Settings.tabColorNames.0	灰色
+Settings.tabColorNames.1	藍色
+Settings.tabColorNames.2	紅色
+Settings.tabColorNames.3	芥末黃
+Settings.tabColorNames.4	綠色
+Settings.tabColorNames.5	粉紅色
+Settings.tabColorNames.6	紫色
+Settings.tabColorNames.7	深藍綠色
+Settings.tabColorNames.8	橙色
+Settings.tabColorNames.9	藍紫色
+Settings.tabColorNames.10	橄欖綠
+Settings.tabColorNames.11	玫瑰色
+Settings.tabColorNames.12	苔蘚綠
+Settings.tabColorNames.13	海軍藍
+Settings.tabColorNames.14	藍綠色
+Settings.tabColorNames.15	鐵鏽紅
+Settings.tabColorNames.16	黑色
+Settings.tabColorNames.17	白色
+Settings.tabColorSample	Aa
+Settings.tabColorMode.caption	分頁顏色標示方式
+Settings.tabColorMode.description	依視窗或應用程式自動指派顏色。
+Settings.tabColorMode.keywords	著色 彩虹
+Settings.colorsOff	關閉
+Settings.byWindow	依視窗
+Settings.byApp	依應用程式
+Settings.tabColorMenuHint	在分頁選單中為個別分頁指定的顏色會優先顯示，即使關閉自動配色也一樣。
+Settings.tabColorStyle.caption	著色方式
+Settings.tabColorStyle.keywords	色條 填充
+Settings.tabColorPreset.caption	分頁配色預設
+Settings.tabColorPreset.keywords	分頁配色 顏色 主題 調色盤 配色方案
+Settings.stripe	色條
+Settings.fill	填充
+Settings.numberShortcutMenuHint	可在分頁右鍵選單中為單一應用程式啟用或停用數字快速鍵。
+Settings.tabShortcutsHint	分頁快速鍵只在有分頁的視窗上生效，可在分頁右鍵選單中為單一應用程式關閉。
+Settings.numberShortcutOff	關閉
+Settings.numberShortcutCtrl	Ctrl
+Settings.numberShortcutAlt	Alt
+Settings.activateOnHover.caption	滑鼠指向分頁時切換到該分頁
+Settings.activateOnHover.description	滑鼠停在分頁上即可，無需點選。
+Settings.activateOnHover.keywords	滑鼠指向 游標停留
+Settings.tabHoverPreview.caption	滑鼠指向分頁時預覽視窗
+Settings.tabHoverPreview.description	將滑鼠指標停在未選取的分頁上，即可預覽視窗並查看完整標題。
+Settings.tabHoverPreview.keywords	縮圖 截圖 預覽 懸停
+Settings.shiftScroll.caption	按住 Shift 並捲動滾輪以切換分頁
+Settings.shiftScroll.description	在群組內視窗的任一位置按住 Shift 並捲動滾輪即可切換分頁。在分頁列上則不必按 Shift。
+Settings.shiftScroll.keywords	滾輪
+Settings.ctrlScroll.caption	按住 Ctrl 並捲動滾輪以移動分頁
+Settings.ctrlScroll.description	在分頁列上按住 Ctrl 並捲動滾輪，即可調整目前分頁在群組中的順序。
+Settings.ctrlScroll.keywords	滾輪 排序
+Settings.middleClickClose.caption	按一下滑鼠中鍵關閉分頁
+Settings.middleClickClose.description	在分頁上按下滑鼠滾輪即可關閉對應的視窗。
+Settings.middleClickClose.keywords	中鍵 滾輪
+Settings.tabTextColor.caption	文字
+Settings.tabOpacity.caption	分頁不透明度（%）
+Settings.tabOpacity.description	低於 100% 時，分頁會呈現半透明。將滑鼠指標移到分頁上時，分頁會變為不透明。
+Settings.tabOpacity.keywords	透明度 透明 半透明
+Settings.activeTabIndicator.caption	作用中分頁指示器
+Settings.activeTabIndicator.description	選擇如何突顯作用中分頁。
+Settings.activeTabIndicator.keywords	目前分頁 醒目提示
+Settings.indicatorStyles.0	長條
+Settings.indicatorStyles.1	短條
+Settings.indicatorStyles.2	側邊條
+Settings.indicatorStyles.3	外框
+Settings.indicatorStyles.4	關閉
+Settings.tabTextBold.caption	分頁文字使用粗體
+Settings.tabTextBold.description	選擇要以粗體顯示標題的分頁。
+Settings.tabAddButton.caption	顯示「新增分頁」按鈕
+Settings.tabAddButton.keywords	加號 加入現有視窗 滑鼠指向 懸停 顯示 隱藏
+Settings.addButtonHover	滑鼠指向時
+Settings.tabCloseButton.caption	顯示關閉按鈕
+Settings.tabCloseButton.description	選擇要在哪些分頁上顯示關閉視窗的 × 按鈕。
+Settings.tabCloseButton.keywords	關閉按鈕 叉 隱藏
+Settings.closeOnActiveAndHover	目前的分頁及滑鼠指向的分頁
+Settings.closeOnActive	僅目前分頁
+Settings.boldAllTabs	所有分頁
+Settings.tabNormalBgColor.caption	非作用中分頁
+Settings.tabActiveBgColor.caption	作用中分頁
+Settings.tabHighlightBgColor.caption	滑鼠指向的分頁
+Settings.tabFlashBgColor.caption	有通知的分頁
+Settings.tabFlashBgColor.description	視窗發出提醒時（例如工作列按鈕閃爍時），對應的分頁會顯示此顏色。
+Settings.tabFlashBgColor.keywords	分頁 閃爍 提醒 警示 注意 危險 顏色
+Settings.tabStyle.caption	分頁樣式
+Settings.tabStyle.description	選擇上方或下方分頁的形狀。左右兩側的分頁一律使用「懸浮」樣式。
+Settings.tabStyle.keywords	形狀 資料夾 浮動 膠囊
+Settings.tabHeightHint	分頁列位於視窗左側或右側時，分頁高度至少為 32 像素。
+Settings.tabHeight.caption	分頁高度
+Settings.tabMaxWidth.caption	分頁最大寬度
+Settings.tabOverlap.caption	分頁間距
+Settings.tabOverlap.keywords	間隙
+Settings.tabIndent.caption	兩側邊距
+Settings.tabIndent.description	與視窗兩側的距離。
+Settings.tabIndent.keywords	縮排 邊距
+Settings.appRules.description	分別設定哪些應用程式使用分頁，以及哪些應用程式的視窗會自動分組。
+Settings.appRules.keywords	程式 處理程序
+Settings.workspaces.description	儲存並還原視窗配置。
+Settings.workspaces.keywords	工作階段 會話
+Settings.diagnostics.description	檢視診斷報告，瞭解如何取得協助。
+Settings.diagnostics.keywords	關於 版本 日誌
+Settings.recordResources.caption	記錄資源使用量
+Settings.recordResources.description	每 5 秒在背景收集一次資源使用資料，只在記憶體中保留最近 24 小時的記錄。
+Settings.recordResources.keywords	CPU 記憶體 歷史 佔用 監控 洩漏
+Settings.settingsLocation.caption	位置
+Settings.settingsLocation.keywords	資料夾 路徑 可攜式 便攜
+Settings.settingsBackup.caption	備份與還原
+Settings.settingsBackup.description	可將所有設定匯出成檔案。匯入檔案會取代目前的設定並重新啟動 WindowTabs。
+Settings.settingsBackup.keywords	匯出 匯入
+Settings.settingsReset.caption	還原預設值
+Settings.settingsReset.description	重設後 WindowTabs 會重新啟動。預設會保留應用程式規則、工作區和群組範本。
+Settings.settingsReset.keywords	還原預設 出廠
+Notices.lastSession	上次工作階段
+Notices.restoring	正在還原…
+Notices.deleted	已刪除
+Notices.groupNotOpen	群組尚未開啟
+Notices.unknownApp	儲存時未記錄此視窗所屬的應用程式
+Notices.storeApp	無法自動啟動此 Microsoft Store 應用程式。請先手動開啟，再試一次。
+Notices.noWindowLeft	應用程式正在執行，但沒有相符的視窗
+Notices.noWindowAfterStart	應用程式已啟動，但未在時限內顯示視窗
+Notices.appGone	應用程式檔案已不存在
+Notices.notRunning	應用程式未執行
+General.sessionOff	關閉
+General.sessionWindows	僅還原已開啟的視窗
+General.sessionApps	還原視窗並啟動尚未執行的應用程式
+General.settingsImportFiles	設定檔 (*.json;*.txt)|*.json;*.txt|所有檔案 (*.*)|*.*
+General.settingsFile	設定檔
+General.openFolder	開啟資料夾
+General.export	匯出…
+General.import	匯入…
+General.settingsFileHelp	如果 WindowTabs.exe 所在的資料夾中有設定檔，WindowTabs 就會使用該檔案（可攜模式）。否則會使用 %APPDATA%\\WindowTabs 中的設定檔。程式會在選定的資料夾中優先讀取 WindowTabsSettings.json，找不到時才會讀取舊版的 WindowTabsSettings.txt。
+General.exported	設定已匯出。
+General.reset	重設…
+General.resetConfirm	重設
+General.resetTitle	重設設定
+General.resetMessage	要還原預設值並重新啟動 WindowTabs 嗎？目前的設定會先備份，之後可重新匯入。\n\n清除「應用程式規則」也會刪除手勢和自訂命令。清除「工作區」也會刪除群組範本和上次儲存的工作階段。
+General.resetAlsoClear	同時清除：
+General.importTitle	匯入設定
+General.notSettingsFile	此檔案不包含 WindowTabs 設定。
+General.tabMenuHint	可在分頁的快顯選單中單獨變更目前群組的這項設定。
+General.startup	啟動
+General.tabBehavior	分頁行為
+General.taskbar	工作列
+General.windowSwitcher	視窗切換器
+Appearance.system	跟隨系統
+Appearance.light	淺色
+Appearance.dark	深色
+Appearance.explorerPreview	檔案總管主題預覽
+Appearance.tabColors	分頁配色
+Appearance.show	顯示
+Appearance.colorPreset	配色預設
+Appearance.custom	自訂
+Appearance.switcherMagic	Magic 卡牌
+Appearance.switcherHorizontal	橫向
+Appearance.switcherVertical	縱向
+Appearance.tabStyles.0	相連
+Appearance.tabStyles.1	資料夾
+Appearance.tabStyles.2	懸浮
+Appearance.textBefore	調整前
+Appearance.textAfter	調整後
+Appearance.colorsByCoding	選取「依視窗」或「依應用程式」並使用「填充」樣式時，系統會自動設定分頁顏色。
+Appearance.textAdjusted	為方便閱讀，部分分頁的文字顏色已自動調整。
+Appearance.resetColors	重設配色
+Appearance.swapActiveInactive	互換作用中與非作用中分頁的顏色
+Appearance.tabLayout	分頁佈局
+Appearance.resetTabLayout	重設分頁佈局
+Appearance.presets.0	預設
+Appearance.presets.1	石板灰
+Appearance.presets.2	沙色
+Appearance.presets.3	琥珀色
+Appearance.presets.4	Windows 輔色
+Appearance.pickerHelp	顏色選擇器：方向鍵調整飽和度和亮度；Shift + 方向鍵調整色相
+Appearance.chooseColor	選擇顏色
+Appearance.decrease	減小
+Appearance.increase	增大
+Shortcuts.keyboard	鍵盤
+Shortcuts.startHere	從這裡開始
+Shortcuts.startHereNote	輸入幾個字即可尋找視窗或群組、執行命令或變更設定。
+Shortcuts.mouse	滑鼠
+Shortcuts.keyboardNote	點選快速鍵後按下新的組合鍵。按 Esc 取消。在命令面板中選取命令後按 Alt+Enter 也可設定。
+Shortcuts.restoreDefaultsHelp	將本頁及命令面板中各命令和清單的快速鍵還原為預設值，並清除指派給視窗或群組的快速鍵。
+Shortcuts.restoreDefaults	還原預設快速鍵
+Shortcuts.inUse	快速鍵已被佔用
+Shortcuts.inUseByAnotherApp	快速鍵已被其他應用程式佔用
+Shortcuts.alreadySet	已是目前快速鍵
+Shortcuts.usedByPalette	命令面板已佔用（設定快速鍵）
+Shortcuts.includeCtrlOrAlt	F1–F24，或含 Ctrl 或 Alt 的組合鍵
+Shortcuts.includeCtrlAltOrTab	Tab、Shift+Tab、F1–F24，或含 Ctrl 或 Alt 的組合鍵
+Shortcuts.pressShortcut	請按下快速鍵…
+Shortcuts.pressKeys	請依序按鍵…
+Shortcuts.notSet	未設定
+Commands.borderWidth.description	群組至少有兩個視窗時顯示邊框。置頂時使用專屬邊框。
+Commands.borderWidth.keywords	輪廓 外框 粗細 圓角
+Commands.borderRadius.description	將此群組的邊框設為圓角或直角。
+Commands.borderRadius.keywords	弧度 外框 形狀 圓角
+Commands.useGlobalBorder.description	此群組的邊框開關、外觀和行為皆跟隨全域設定。
+Commands.useGlobalBorder.keywords	邊框 重設 繼承
+Commands.groupBorderVisible.description	單獨控制此群組的邊框，不受全域開關影響。
+Commands.borderActiveOnly.caption	僅在此群組為作用中時顯示邊框
+Commands.borderActiveOnly.description	其他視窗成為作用中視窗時隱藏此群組的邊框。
+Commands.borderActiveOnly.keywords	焦點 非作用中 外框
+Commands.borderTabs.caption	此群組的邊框包含分頁列
+Commands.borderTabs.description	讓此群組的邊框沿著可見的分頁列延伸。
+Commands.borderTabs.keywords	包圍 外框 分頁列
+Commands.borderOpacity.description	設定此群組邊框的不透明度。群組非作用中時邊框會變暗。
+Commands.borderOpacity.keywords	透明度 外框
+Commands.borderColor.description	選擇邊框色彩，或沿用此群組已儲存的分頁色彩。
+Commands.borderColor.keywords	輪廓 外框 輔色
+Commands.switchGroupWindows.caption	切換群組內視窗
+Commands.switchGroupWindows.description	從目前的分頁群組中選擇要切換到的視窗。
+Commands.splitWords	分割檢視 窗格
+Commands.splitSwap.description	將目前窗格與分隔線另一側的內容互換。
+Commands.splitEqualize.description	將目前的分隔線移到正中央，平分兩側的空間。
+Commands.splitTurn.caption	切換分割方向
+Commands.splitTurn.description	在左右並排和上下排列之間切換目前的分割配置。
+Commands.splitClosePane.caption	關閉目前窗格
+Commands.splitClosePane.description	目前窗格會移出分割檢視，相鄰窗格將填滿空間。視窗仍保留為分頁。
+Commands.splitWithNext.caption	與下一個分頁並排顯示
+Commands.splitWithNext.description	並排顯示目前分頁和下一個分頁。
+Commands.splitEnd.description	結束分割檢視，回到一次只顯示一個視窗的分頁檢視。
+Commands.splitFocusOther.caption	切換到下一個窗格
+Commands.splitFocusOther.description	切換到下一個窗格。若分割檢視已收合，會先重新顯示。
+Commands.tabWords	分頁
+Commands.renameTab.caption	重新命名分頁
+Commands.renameTab.description	變更目前分頁的名稱。留白即可重新使用視窗標題。
+Commands.resetTabName.caption	還原分頁名稱
+Commands.resetTabName.description	移除自訂名稱，讓分頁重新顯示視窗標題。
+Commands.pinWords	釘選 取消釘選 保留
+Commands.pinTab.caption	釘選分頁
+Commands.pinTab.description	釘選目前分頁或取消釘選。釘選的分頁會排在群組最前面，關閉按鈕會換成圖釘。一次關閉多個分頁時，會保留釘選的分頁。
+Commands.unpinTab.caption	取消釘選分頁
+Commands.tabColor.caption	分頁顏色…
+Commands.tabColor.description	為目前分頁選擇顏色，或清除已設定的顏色。
+Commands.tabColor.keywords	顏色 著色
+Commands.colorWords	顏色 著色
+Commands.swapTabColors.caption	互換作用中與非作用中分頁的顏色
+Commands.swapTabColors.description	互換作用中與非作用中分頁的背景色。
+Commands.resetTabColors.caption	重設分頁配色
+Commands.resetTabColors.description	將分頁顏色還原為所選預設的配色。
+Commands.customTabColor.caption	自訂分頁顏色…
+Commands.customTabColor.description	為目前分頁選擇自訂顏色。
+Commands.rememberTabColor.caption	記住此應用程式的分頁顏色
+Commands.rememberTabColor.description	將目前分頁的顏色設為此應用程式的預設分頁顏色。再次執行可清除儲存的顏色。
+Commands.rememberGroupColor.caption	記住此群組的分頁顏色
+Commands.rememberGroupColor.description	將目前分頁的顏色設為群組的預設顏色，適用於跨應用程式群組及手動建立的群組。再次執行可清除儲存的群組顏色。
+Commands.clearTabColor.caption	清除分頁顏色
+Commands.clearTabColor.description	清除目前分頁的顏色，以及為其所屬應用程式和群組儲存的顏色。
+Commands.moveTabLeft.caption	向左移動分頁
+Commands.moveTabLeft.description	將目前分頁向左移一格。分頁列在側邊時，則向上移一格。
+Commands.moveTabLeft.keywords	排序 上移
+Commands.moveTabRight.caption	向右移動分頁
+Commands.moveTabRight.description	將目前分頁向右移一格。分頁列在側邊時，則向下移一格。
+Commands.moveTabRight.keywords	排序 下移
+Commands.sortTabs.description	先依應用程式排列目前群組的分頁，再依視窗標題排列同一應用程式的分頁。
+Commands.sortTabs.keywords	排序
+Commands.closeOtherTabs.caption	關閉其他分頁
+Commands.closeOtherTabs.description	保留目前分頁和已釘選的分頁，關閉群組中的其他視窗。
+Commands.closeTabsAfter.description	關閉目前分頁右側的視窗。分頁列在側邊時，則關閉目前分頁下方的視窗。已釘選的分頁會保留。
+Commands.closeTabsAfter.keywords	分頁 右側 下方 之後
+Commands.closeAppTabs.caption	關閉此應用程式的所有分頁
+Commands.closeAppTabs.description	關閉目前群組中此應用程式的視窗，保留已釘選的分頁。
+Commands.iconNote	此群組共用一個工作列圖示時才能使用。
+Commands.tabIconNote	自訂此分頁的圖片，並在右下角保留原圖示。
+Commands.restoreTabIcon.description	移除自訂分頁圖示，重新顯示視窗原本的圖示。
+Commands.changeGroupIcon.keywords	圖片 圖示
+Commands.restoreGroupIcon.keywords	預設 圖示
+Commands.closeAllTabs.caption	關閉所有分頁
+Commands.closeAllTabs.description	關閉群組中所有未釘選的視窗。
+Commands.detachTab.caption	將分頁移至新群組
+Commands.detachTab.description	將目前分頁單獨移到新的群組。
+Commands.detachTab.keywords	拆出 分開 解散群組
+Commands.ungroupTabs.caption	解散這個群組
+Commands.ungroupTabs.description	將群組拆成獨立的視窗，目前視窗留在原位。
+Commands.ungroupTabs.keywords	解散 取消群組 拆分 全部拆出 分離
+Commands.groupApp.caption	將此應用程式的視窗合併為一組
+Commands.groupApp.description	將此應用程式的其他視窗移入目前群組，包括獨立視窗及其他群組中的視窗。
+Commands.groupApp.keywords	合併 歸組 彙總 加入 視窗
+Commands.newGroupDescription	選擇已開啟的視窗，建立新的分頁群組。
+Commands.addExisting.description	選取一或多個已開啟的視窗，加入目前群組。
+Commands.addExisting.keywords	合併視窗 加入群組
+Commands.moveTabToGroup.caption	將分頁移至群組…
+Commands.moveTabToGroup.description	選擇目前分頁要移入的群組。可以依群組名稱或群組內任一分頁的標題搜尋。
+Commands.moveTabToGroup.keywords	加入 合併
+Commands.groupNote	變更只會套用到目前群組。若要調整新群組的預設值，請開啟「設定」。
+Commands.iconsOnly.description	隱藏目前群組的分頁標題，只顯示圖示。再次執行即可顯示標題。
+Commands.iconsOnly.keywords	標題 精簡
+Commands.groupTopmost.caption	將視窗或群組保持在最上層
+Commands.groupTopmost.description	讓目前的視窗或群組保持在最上層。再次執行即可取消。
+Commands.groupTopmost.keywords	保持在最上層
+Commands.keepWindowSizes.description	切換分頁時，各視窗保留自己的大小和位置。
+Commands.keepWindowSizes.keywords	獨立視窗
+Commands.groupTabPosition.keywords	移動 頂部 底部 左側 右側
+Commands.groupTabAlignment.keywords	移動 對齊 置中
+Commands.groupAutoHide.keywords	收合 隱藏
+Commands.combineGroupIcons.keywords	合併 工作列
+Commands.tabsForApp.caption	在此應用程式中使用分頁
+Commands.tabsForApp.description	為目前視窗所屬的應用程式開啟或關閉分頁。
+Commands.tabsForApp.keywords	啟用 停用 應用程式
+Commands.autoGroupApp.caption	自動將此應用程式的視窗分組
+Commands.autoGroupApp.description	自動將目前應用程式新開啟的視窗分組。
+Commands.autoGroupApp.keywords	應用程式 應用 分組
+Commands.numberShortcutForApp.caption	在此應用程式中依編號切換分頁
+Commands.numberShortcutForApp.description	在目前應用程式中，使用數字快速鍵切換至對應位置的分頁。
+Commands.numberShortcutForApp.keywords	數字 編號 應用程式
+Commands.tabShortcutsForApp.caption	在此應用程式中使用分頁快速鍵
+Commands.tabShortcutsForApp.description	關閉後，分頁快速鍵（包括數字快速鍵）會交由此應用程式處理。WindowTabs 的全域快速鍵仍然有效。
+Commands.tabShortcutsForApp.keywords	排除 黑名單 應用程式 按鍵
+Commands.mouseGesturesForApp.caption	在此應用程式中使用手勢
+Commands.mouseGesturesForApp.description	關閉後，此應用程式中的所有手勢（包括全域手勢）都會停用。按一下滑鼠右鍵或按住右鍵拖曳時，會由應用程式自行處理。
+Commands.mouseGesturesForApp.keywords	滑鼠手勢 排除 右鍵
+Commands.restoreWorkspaceNamed.caption	還原工作區…
+Commands.restoreWorkspaceNamed.description	選擇已儲存的工作區，還原其中的視窗和配置。
+Commands.restoreWorkspaceNamed.keywords	佈局 配置
+Commands.deleteWorkspace.caption	刪除工作區…
+Commands.deleteWorkspace.description	選取已儲存的工作區後會立即刪除該記錄。已開啟的視窗不會關閉。
+Commands.deleteWorkspace.keywords	移除 佈局
+Commands.openSettings.caption	開啟設定
+Commands.openSettings.description	開啟 WindowTabs 設定，調整外觀、快速鍵和應用程式規則。
+Commands.openSettings.keywords	偏好 選項
+Commands.settingsPage.keywords	開啟 頁面
+Commands.exit.description	結束 WindowTabs，讓每個視窗恢復獨立顯示。
+Commands.exit.keywords	退出 結束 關閉
+Commands.refreshWindows.caption	重新掃描視窗
+Commands.refreshWindows.description	重新尋找 WindowTabs 遺漏的已開啟視窗，並將符合條件的視窗加入群組。
+Commands.refreshWindows.keywords	重新掃描 重新整理 重新載入
+Commands.minimizeWindow.caption	最小化視窗
+Commands.minimizeWindow.description	最小化目前的視窗。
+Commands.minimizeWindow.keywords	視窗 最小化 隱藏
+Commands.toggleMaximizeWindow.caption	最大化或還原視窗
+Commands.toggleMaximizeWindow.description	將目前的視窗最大化。若已最大化，則還原為原來的大小。
+Commands.toggleMaximizeWindow.keywords	視窗 最大化 還原 放大
+Commands.snapWindowLeft.caption	將視窗貼齊螢幕左半部
+Commands.snapWindowLeft.description	將目前的視窗放在所在螢幕的左半部。
+Commands.snapWindowLeft.keywords	視窗 左半部 左側 貼齊 分割畫面
+Commands.snapWindowRight.caption	將視窗貼齊螢幕右半部
+Commands.snapWindowRight.description	將目前的視窗放在所在螢幕的右半部。
+Commands.snapWindowRight.keywords	視窗 右半部 右側 貼齊 分割畫面
+Commands.moveWindowNextMonitor.caption	將視窗移至下一台顯示器
+Commands.moveWindowNextMonitor.description	將目前的視窗移至下一個螢幕。
+Commands.moveWindowNextMonitor.keywords	視窗 顯示器 螢幕 移動 副螢幕
+Commands.closeWindow.caption	關閉視窗
+Commands.closeWindow.description	關閉目前的視窗，無論是否有分頁。
+Commands.closeWindow.keywords	視窗 關閉
+Commands.systemScreenshot.caption	系統截圖
+Commands.systemScreenshot.description	開啟 Windows 剪取工具（ms-screenclip:）。
+Commands.systemScreenshot.keywords	截圖 螢幕擷取 剪取 文字辨識 OCR
+GroupEditor.noNewWindow	應用程式未開啟新視窗，可能只支援單一視窗。
+GroupEditor.temporaryTab	暫時分頁。應用程式規則維持不變。
+GroupEditor.undo	復原 (Ctrl+Z)
+GroupEditor.redo	取消復原 (Ctrl+Y)
+GroupEditor.groupByApp	依應用程式分組
+GroupEditor.previews	顯示預覽
+GroupEditor.previewSetting.caption	群組編輯器中的視窗預覽
+GroupEditor.previewSetting.description	在群組編輯器中顯示視窗預覽。單列空間不足時會自動換列。
+GroupEditor.previewSetting.keywords	群組編輯器 縮圖 預覽
+GroupEditor.title	編輯群組
+GroupEditor.save	儲存
+GroupEditor.hint	拖曳分頁可調整順序，也可將分頁拖入窗格。按一下角落的按鈕可分割窗格。在分頁上按右鍵可查看更多操作。按 Esc 返回群組清單。
+GroupEditor.noGroup	目前桌面上沒有可編輯的群組或視窗。
+GroupEditor.groupedByApp	已依應用程式分組。
+GroupEditor.nothingChanged	未做任何變更。
+GroupEditor.dropHere	將視窗拖曳到這裡
+GroupEditor.splitButton	分割此窗格
+GroupEditor.closeBin	儲存時關閉
+GroupEditor.closeBinEmpty	拖曳到這裡，儲存時關閉視窗
+GroupEditor.closeRow	儲存時關閉此群組的視窗
+GroupEditor.newGroup	新增群組
+GroupEditor.notGrouped	未分組
+GroupEditor.moveTo	移到
+GroupEditor.closeOnSave	儲存時關閉
+GroupEditor.closeSelectedOnSave	儲存時關閉選取的視窗
+GroupEditor.keepOpen	保持開啟
+GroupEditor.goToWindow	切換到此視窗
+GroupEditor.expandRow	展開
+GroupEditor.collapseRow	收合
+GroupEditor.overviewHint	將分頁拖到其他列，或拖到「+ 新增群組」。若要合併兩個群組，請按住一列的空白處拖到另一列。按右鍵可查看更多操作。
+GroupEditor.leavePane	移出窗格
+GroupEditor.mergeInto	合併到
+GroupEditor.ungroup	解散群組
+CommandLine.usage	用法：WindowTabs [選項]\n\n選項：\n  -c, --command <id> [選項名稱]  依 ID 執行命令。若命令提供多個選項，\n                                 請使用命令面板中顯示的選項名稱。\n  -w, --workspace <名稱>         還原已儲存的工作區。\n  -g, --group <程式>...          啟動指定程式，將其開啟的視窗合併到同一群組。\n      --commands                 列出所有命令及其 ID。\n      --workspaces               列出所有已儲存的工作區名稱。\n  -h, --help                     顯示此說明。\n\n若未指定選項，WindowTabs 會啟動並取代正在執行的版本。\n\n範例：\n  WindowTabs --commands\n  WindowTabs --workspaces\n  WindowTabs --command next-tab\n  WindowTabs --command tab-color 藍色\n  WindowTabs --command group-tab-position 左側\n  WindowTabs --command restore-workspace-named "Project A"\n  WindowTabs --workspace "Project A"\n  WindowTabs --group notepad.exe "C:\\Program Files\\App\\app.exe"\n\n視窗命令會套用到前景視窗。建議透過捷徑或快速鍵工具執行。\n若在終端機中執行，操作對象就是終端機視窗本身。
+CommandLine.seeHelp	執行 WindowTabs --help 可查看可用選項。
+CommandLine.notListening	正在執行的 WindowTabs 未回應命令。請重新啟動 WindowTabs 後再試一次。
+TabSearch.prompt	輸入視窗標題或應用程式名稱以切換視窗
+TabSearch.noMatches	找不到符合的視窗。
+TabSearch.otherDesktop	其他桌面
+TabSearch.actions	動作
+TabSearch.groups	群組
+TabSearch.actionPrompt	輸入命令或設定名稱
+TabSearch.groupPrompt	輸入群組名稱、視窗標題或應用程式名稱以切換群組
+TabSearch.choicePrompt	選擇項目，或輸入文字篩選
+TabSearch.noActions	找不到符合的命令或設定。
+TabSearch.noGroups	找不到符合的群組。
+TabSearch.noOpenGroups	目前沒有開啟的群組。
+TabSearch.noChoices	找不到符合的選項。
+TabSearch.colorRefused	請以 #RRGGBB 格式輸入色碼。
+TabSearch.setShortcut	設定快速鍵
+TabSearch.on	開啟
+TabSearch.off	關閉
+WindowsShortcuts.common	常用快速鍵
+WindowsShortcuts.screenOcr	螢幕取詞（OCR）
+WindowsShortcuts.find	搜尋名稱或按鍵
+WindowsShortcuts.maximizeWindow	最大化視窗
+WindowsShortcuts.restoreOrMinimize	還原或最小化視窗
+WindowsShortcuts.moveMonitorRight	移到右側顯示器
+WindowsShortcuts.moveMonitorLeft	移到左側顯示器
+WindowsShortcuts.groups.0	Windows 系統
+WindowsShortcuts.groups.1	開始選單
+WindowsShortcuts.groups.2	開始選單
+WindowsShortcuts.groups.3	按開啟順序切換視窗
+WindowsShortcuts.groups.4	關閉目前視窗；在桌面上則開啟關機對話方塊
+WindowsShortcuts.groups.5	開啟目前視窗的系統功能表
+WindowsShortcuts.groups.6	選擇已開啟的視窗
+WindowsShortcuts.groups.7	後退
+WindowsShortcuts.groups.8	前進
+WindowsShortcuts.groups.9	向上移動一個畫面
+WindowsShortcuts.groups.10	向下移動一個畫面
+WindowsShortcuts.groups.11	將目前視窗的螢幕擷取畫面複製到剪貼簿
+WindowsShortcuts.groups.12	依設定開啟剪取工具或複製整個螢幕畫面
+WindowsShortcuts.groups.13	將焦點移至第一個建議的動作（如有）
+WindowsShortcuts.groups.14	將焦點從 Windows 沙箱移回主機
+WindowsShortcuts.groups.15	關閉目前文件
+WindowsShortcuts.groups.16	重新整理視窗
+WindowsShortcuts.groups.17	重新整理視窗
+WindowsShortcuts.groups.18	重新整理視窗
+WindowsShortcuts.groups.19	關閉或停止目前的操作
+WindowsShortcuts.groups.20	在視窗內依序切換焦點
+WindowsShortcuts.groups.21	啟用功能表列
+WindowsShortcuts.groups.22	切換鍵盤配置
+WindowsShortcuts.groups.23	切換中文輸入法
+WindowsShortcuts.groups.24	快速設定（Windows 11）或操作中心（Windows 10）
+WindowsShortcuts.groups.25	將焦點移至 Windows 提示
+WindowsShortcuts.groups.26	切換 HDR
+WindowsShortcuts.groups.27	Copilot 或搜尋（Windows 11）
+WindowsShortcuts.groups.28	顯示或隱藏日期和時間
+WindowsShortcuts.groups.29	貼靠到螢幕下半部
+WindowsShortcuts.groups.30	貼靠到螢幕上半部
+WindowsShortcuts.groups.31	聽寫時將焦點移至鍵盤
+WindowsShortcuts.groups.32	在支援的應用程式中將麥克風靜音或取消靜音
+WindowsShortcuts.groups.33	速覽桌面
+WindowsShortcuts.groups.34	切換色彩濾鏡（需先啟用此快速鍵）
+WindowsShortcuts.groups.35	切換講述人
+WindowsShortcuts.groups.36	尋找網路上的電腦
+WindowsShortcuts.groups.37	快速助手
+WindowsShortcuts.groups.38	黑畫面時重設顯示卡驅動程式
+WindowsShortcuts.groups.39	上一個輸入法
+WindowsShortcuts.groups.40	開啟聲音輸出設定（Windows 11）
+WindowsShortcuts.groups.41	關閉放大鏡
+WindowsShortcuts.groups.42	意見反應中樞
+WindowsShortcuts.groups.43	使用輸入法重新轉換文字
+WindowsShortcuts.groups.44	遊戲欄
+WindowsShortcuts.groups.45	語音輸入
+WindowsShortcuts.groups.46	最小化或還原其他視窗
+WindowsShortcuts.groups.47	回顧（僅限支援此功能的電腦）
+WindowsShortcuts.groups.48	開啟投放面板，選擇無線顯示器
+WindowsShortcuts.groups.49	鎖定電腦
+WindowsShortcuts.groups.50	最小化所有視窗
+WindowsShortcuts.groups.51	放大鏡縮小
+WindowsShortcuts.groups.52	通知和日曆
+WindowsShortcuts.groups.53	鎖定或解鎖螢幕旋轉
+WindowsShortcuts.groups.54	選擇投影模式
+WindowsShortcuts.groups.55	開啟系統設定中的「關於」
+WindowsShortcuts.groups.56	表情符號面板
+WindowsShortcuts.groups.57	表情符號面板
+WindowsShortcuts.groups.58	放大鏡放大
+WindowsShortcuts.groups.59	將全螢幕擷取畫面儲存至「圖片」下的「螢幕擷取畫面」
+WindowsShortcuts.groups.60	Windows 搜尋
+WindowsShortcuts.groups.61	還原視窗高度
+WindowsShortcuts.groups.62	將 UWP 應用程式切換為全螢幕
+WindowsShortcuts.groups.63	還原已最小化的視窗
+WindowsShortcuts.groups.64	錄製螢幕區域
+WindowsShortcuts.groups.65	使用剪取工具擷取文字
+WindowsShortcuts.groups.66	上一個鍵盤配置
+WindowsShortcuts.groups.67	垂直延伸視窗
+WindowsShortcuts.groups.68	切換通知焦點
+WindowsShortcuts.groups.69	下一個鍵盤配置
+WindowsShortcuts.groups.70	輔助功能設定
+WindowsShortcuts.groups.71	小工具
+WindowsShortcuts.groups.72	開始按鈕的快顯功能表
+WindowsShortcuts.groups.73	在桌面和 Windows 混合現實之間切換輸入（舊版系統）
+WindowsShortcuts.groups.74	貼齊配置（Windows 11）
+WindowsShortcuts.groups.75	文字編輯
+WindowsShortcuts.groups.76	刪除前一個字元
+WindowsShortcuts.groups.77	刪除後一個字元
+WindowsShortcuts.groups.78	全選
+WindowsShortcuts.groups.79	粗體
+WindowsShortcuts.groups.80	斜體
+WindowsShortcuts.groups.81	底線
+WindowsShortcuts.groups.82	刪除前一個詞
+WindowsShortcuts.groups.83	刪除後一個詞
+WindowsShortcuts.groups.84	上一個詞
+WindowsShortcuts.groups.85	下一個詞
+WindowsShortcuts.groups.86	下一段
+WindowsShortcuts.groups.87	上一段
+WindowsShortcuts.groups.88	文件開頭
+WindowsShortcuts.groups.89	文件末尾
+WindowsShortcuts.groups.90	尋找文字
+WindowsShortcuts.groups.91	取代文字
+WindowsShortcuts.groups.92	貼上為純文字
+WindowsShortcuts.groups.93	複製所選內容
+WindowsShortcuts.groups.94	貼上剪貼簿內容
+WindowsShortcuts.groups.95	剪下
+WindowsShortcuts.groups.96	重做
+WindowsShortcuts.groups.97	下一行
+WindowsShortcuts.groups.98	上一行
+WindowsShortcuts.groups.99	前一個字元
+WindowsShortcuts.groups.100	後一個字元
+WindowsShortcuts.groups.101	行首
+WindowsShortcuts.groups.102	行尾
+WindowsShortcuts.groups.103	向下翻頁
+WindowsShortcuts.groups.104	向上翻頁
+WindowsShortcuts.groups.105	縮排至下一個定位點
+WindowsShortcuts.groups.106	向下延伸選取範圍一個段落
+WindowsShortcuts.groups.107	向上延伸選取範圍一個段落
+WindowsShortcuts.groups.108	選取至文末
+WindowsShortcuts.groups.109	選取至文首
+WindowsShortcuts.groups.110	選取前一個詞
+WindowsShortcuts.groups.111	選取後一個詞
+WindowsShortcuts.groups.112	向下選取一行
+WindowsShortcuts.groups.113	向上選取一行
+WindowsShortcuts.groups.114	選取至行尾
+WindowsShortcuts.groups.115	選取至行首
+WindowsShortcuts.groups.116	選取前一個字元
+WindowsShortcuts.groups.117	選取後一個字元
+WindowsShortcuts.groups.118	向下選取一頁
+WindowsShortcuts.groups.119	向上選取一頁
+WindowsShortcuts.groups.120	檔案總管
+WindowsShortcuts.groups.121	將焦點移至網址列
+WindowsShortcuts.groups.122	將焦點移至網址列
+WindowsShortcuts.groups.123	項目內容
+WindowsShortcuts.groups.124	返回上一個瀏覽過的資料夾
+WindowsShortcuts.groups.125	返回上一個瀏覽過的資料夾
+WindowsShortcuts.groups.126	前往下一個瀏覽過的資料夾
+WindowsShortcuts.groups.127	上一層資料夾
+WindowsShortcuts.groups.128	顯示或隱藏預覽窗格
+WindowsShortcuts.groups.129	顯示或隱藏詳細資訊窗格
+WindowsShortcuts.groups.130	移至資源回收筒
+WindowsShortcuts.groups.131	移至資源回收筒
+WindowsShortcuts.groups.132	直接刪除選取的項目，不移至資源回收筒
+WindowsShortcuts.groups.133	將焦點移至檔案搜尋方塊
+WindowsShortcuts.groups.134	將焦點移至檔案搜尋方塊
+WindowsShortcuts.groups.135	搜尋檔案
+WindowsShortcuts.groups.136	開啟新的檔案總管視窗
+WindowsShortcuts.groups.137	自動調整欄寬（數字鍵盤）
+WindowsShortcuts.groups.138	展開瀏覽窗格中的資料夾
+WindowsShortcuts.groups.139	新增資料夾
+WindowsShortcuts.groups.140	上一個分頁
+WindowsShortcuts.groups.141	新增分頁
+WindowsShortcuts.groups.142	關閉目前分頁（若為最後一個分頁，會一併關閉視窗）
+WindowsShortcuts.groups.143	下一個分頁
+WindowsShortcuts.groups.144	移至檔案清單底端
+WindowsShortcuts.groups.145	移至檔案清單頂端
+WindowsShortcuts.groups.146	重新命名項目
+WindowsShortcuts.groups.147	啟用位址列以編輯路徑
+WindowsShortcuts.groups.148	重新整理資料夾
+WindowsShortcuts.groups.149	在檔案總管的窗格之間切換
+WindowsShortcuts.groups.150	切換全螢幕
+WindowsShortcuts.groups.151	摺疊資料夾或選取上一層資料夾
+WindowsShortcuts.groups.152	展開資料夾或選取子資料夾
+WindowsShortcuts.groups.153	延伸檔案選取範圍
+WindowsShortcuts.groups.154	移動焦點並保留選取範圍
+WindowsShortcuts.groups.155	項目的快顯功能表
+WindowsShortcuts.groups.156	展開所有子資料夾（數字鍵盤）
+WindowsShortcuts.groups.157	展開資料夾（數字鍵盤）
+WindowsShortcuts.groups.158	摺疊資料夾（數字鍵盤）
+WindowsShortcuts.groups.159	虛擬桌面
+WindowsShortcuts.groups.160	新增虛擬桌面
+WindowsShortcuts.groups.161	下一個虛擬桌面
+WindowsShortcuts.groups.162	上一個虛擬桌面
+WindowsShortcuts.groups.163	關閉目前的虛擬桌面
+WindowsShortcuts.groups.164	工作列
+WindowsShortcuts.groups.165	將焦點移至通知區域的第一個圖示
+WindowsShortcuts.groups.166	將焦點移至工作列上的下一個應用程式
+WindowsShortcuts.groups.167	瀏覽工作列時將焦點移至上一個應用程式
+WindowsShortcuts.groups.168	焦點在工作列項目上時開啟工作列設定
+WindowsShortcuts.groups.169	移動目前焦點所在的工作列圖示
+WindowsShortcuts.groups.170	命令提示字元
+WindowsShortcuts.groups.171	複製選取的文字，未選取文字時則傳送中斷要求
+WindowsShortcuts.groups.172	複製主控台中選取的文字
+WindowsShortcuts.groups.173	貼至主控台
+WindowsShortcuts.groups.174	貼至主控台
+WindowsShortcuts.groups.175	進入標記模式
+WindowsShortcuts.groups.176	在標記模式下選取矩形文字區塊
+WindowsShortcuts.groups.177	移動主控台游標
+WindowsShortcuts.groups.178	主控台上一頁
+WindowsShortcuts.groups.179	主控台下一頁
+WindowsShortcuts.groups.180	標記模式下移到緩衝區開頭
+WindowsShortcuts.groups.181	標記模式下移到緩衝區末尾
+WindowsShortcuts.groups.182	刪除至行首，若為空白行則捲動至緩衝區頂端
+WindowsShortcuts.groups.183	刪除至行尾，若為空白行則回到提示字元
+WindowsShortcuts.groups.184	向上捲動先前的輸出
+WindowsShortcuts.groups.185	向下捲動先前的輸出
+WindowsShortcuts.groups.186	插入短破折號「–」（放大鏡關閉時）
+WindowsShortcuts.groups.187	插入長破折號「—」
+WindowsShortcuts.groups.188	功能表導覽
+WindowsShortcuts.groups.189	關閉子功能表
+WindowsShortcuts.groups.190	開啟子功能表
+WindowsShortcuts.groups.191	對話方塊
+WindowsShortcuts.groups.192	展開目前的清單
+WindowsShortcuts.groups.193	切換至對話方塊中的下一個分頁
+WindowsShortcuts.groups.194	切換至對話方塊中的上一個分頁
+WindowsShortcuts.groups.195	下一個控制項
+WindowsShortcuts.groups.196	上一個控制項
+WindowsShortcuts.groups.197	切換目前焦點所在核取方塊的勾選狀態
+WindowsShortcuts.groups.198	前往檔案選擇對話方塊中的上一層資料夾
+WindowsShortcuts.groups.199	選取同一群組中的其他選項按鈕
+WindowsShortcuts.groups.200	設定
+WindowsShortcuts.groups.201	瀏覽設定項
+WindowsShortcuts.groups.202	上一個設定頁面
+WindowsShortcuts.groups.203	啟用設定項
+WindowsShortcuts.groups.204	啟用設定項
+WindowsShortcuts.groups.205	設定中的上一個控制項
+WindowsShortcuts.groups.206	設定中的下一個控制項
+WindowsShortcuts.groups.207	Windows 10 舊版功能
+WindowsShortcuts.groups.208	開啟 Cortana（舊版 Windows 10）
+WindowsShortcuts.groups.209	常用鍵功能表
+WindowsShortcuts.groups.210	檢視工作列聯絡人的提醒（舊版人脈功能）
+WindowsShortcuts.groups.211	顯示全螢幕應用程式的命令
+WindowsShortcuts.groups.212	移動開始功能表中的動態磚
+WindowsShortcuts.groups.213	將開始功能表中的動態磚組成資料夾
+WindowsCommands.quickAdd	快速新增 Windows 命令
+WindowsCommands.find	搜尋名稱或命令
+WindowsCommands.groups.0	應用程式和檔案
+WindowsCommands.groups.1	小算盤
+WindowsCommands.groups.2	記事本
+WindowsCommands.groups.3	剪取工具
+WindowsCommands.groups.4	小畫家
+WindowsCommands.groups.5	字元對映表
+WindowsCommands.groups.6	檔案總管
+WindowsCommands.groups.7	下載資料夾
+WindowsCommands.groups.8	資源回收筒
+WindowsCommands.groups.9	系統工具
+WindowsCommands.groups.10	工作管理員
+WindowsCommands.groups.11	遠端桌面連線
+WindowsCommands.groups.12	控制台
+WindowsCommands.groups.13	事件檢視器
+WindowsCommands.groups.14	音量混音程式
+WindowsCommands.groups.15	資源監視器
+WindowsCommands.groups.16	系統資訊
+WindowsCommands.groups.17	放大鏡
+WindowsCommands.groups.18	螢幕鍵盤
+WindowsCommands.groups.19	Windows 設定
+WindowsCommands.groups.20	顯示設定
+WindowsCommands.groups.21	聲音設定
+WindowsCommands.groups.22	藍牙設定
+WindowsCommands.groups.23	網路和 Internet 設定
+WindowsCommands.groups.24	啟動應用程式
+WindowsCommands.groups.25	已安裝的應用程式
+WindowsCommands.groups.26	Windows 更新
+WindowsCommands.groups.27	電源和工作階段
+WindowsCommands.groups.28	立即重新啟動
+WindowsCommands.groups.29	60 秒後重新啟動
+WindowsCommands.groups.30	立即關機
+WindowsCommands.groups.31	60 秒後關機
+WindowsCommands.groups.32	登出
+WindowsCommands.groups.33	休眠
+WindowsCommands.groups.34	取消排定的關機或重新啟動
+MouseGestures.quickAddShortcut	新增 Windows 快速鍵
+MouseGestures.clipboardHistory	剪貼簿歷史記錄
+MouseGestures.windowsSettings	Windows 設定
+MouseGestures.runDialog	執行對話方塊
+MouseGestures.snapLeft	將視窗貼齊左側
+MouseGestures.snapRight	將視窗貼齊右側
+MouseGestures.paste	貼上
+MouseGestures.undo	復原
+MouseGestures.showDesktop	顯示或隱藏桌面
+MouseGestures.taskManager	工作管理員
+MouseGestures.taskView	工作檢視
+MouseGestures.edgeOrCorner	螢幕邊緣或熱角
+MouseGestures.middleClick	中鍵點選
+MouseGestures.cornerDwell	螢幕熱角
+MouseGestures.pickScreenPosition	請在螢幕示意圖上選擇觸發位置。
+MouseGestures.keyPress	按鍵
+MouseGestures.triggerKey	觸發按鍵或組合鍵
+MouseGestures.needTriggerKey	請先錄製觸發按鍵。
+MouseGestures.directions	方向手勢
+MouseGestures.freehand	自由繪製
+MouseGestures.samplesLabel	手勢樣本
+MouseGestures.testGesture	試畫
+MouseGestures.testHint	在這裡再畫一次，測試辨識效果
+MouseGestures.drawSample	按住滑鼠按鈕，一筆畫出手勢
+MouseGestures.currentGesture	目前的手勢
+MouseGestures.trialMatch	符合目前的手勢
+MouseGestures.trialOther	符合其他手勢
+MouseGestures.candidateRanking	候選手勢（依相似度排序）
+MouseGestures.ambiguousMatch	兩個手勢太像，無法區分
+MouseGestures.trialMiss	無法確定是哪個手勢
+MouseGestures.saveAsSample	儲存為樣本
+MouseGestures.addSample	新增樣本
+MouseGestures.removeSample	刪除此樣本
+MouseGestures.similarShape	相似手勢
+MouseGestures.recordedSamples	已記錄的樣本
+MouseGestures.validSample	請畫長一點再放開滑鼠按鈕，以便記錄樣本。
+MouseGestures.scopes	套用於
+MouseGestures.everywhere	全域
+MouseGestures.allApps	所有應用程式
+MouseGestures.addApp	新增應用程式
+MouseGestures.addAction	新增動作
+MouseGestures.drawInstead	用滑鼠畫出手勢
+MouseGestures.hideDrawing	收合繪圖區域
+MouseGestures.editAction	編輯動作
+MouseGestures.gesture	手勢
+MouseGestures.action	動作
+MouseGestures.does	執行
+MouseGestures.commandKind	命令
+MouseGestures.shortcutSequence	快速鍵（最多連續輸入 3 組）
+MouseGestures.keysKind	快速鍵
+MouseGestures.runKind	程式
+MouseGestures.resetEverywhere	還原預設的全域手勢
+MouseGestures.resetApp	還原此應用程式的預設手勢
+MouseGestures.legend	在圓圈處按住滑鼠右鍵，拖曳到箭頭處放開
+MouseGestures.targetWindow	手勢的目標是按下右鍵時游標所在的視窗，拖曳到其他視窗也不會改變。
+MouseGestures.holdToDrag	若要在應用程式中用右鍵拖曳，請按住右鍵稍候再拖曳，或先按住 Shift、Ctrl 或 Alt。
+MouseGestures.passedToApp	右鍵操作已交由應用程式處理
+MouseGestures.browserPreset	瀏覽器手勢預設
+MouseGestures.explorerPreset	檔案總管手勢預設
+MouseGestures.startEmpty	不使用預設
+MouseGestures.noGesturesAdded	還沒有新增手勢。
+MouseGestures.appGesturesOff	此應用程式已停用所有手勢，包括全域手勢。
+MouseGestures.noOwnGestures	尚未為此應用程式設定專屬手勢。全域手勢仍然有效。
+MouseGestures.everywhereOff	全域手勢已關閉，各應用程式的專屬手勢仍可使用。開啟「全域」開關即可重新啟用全域手勢。
+MouseGestures.useEverywhere	使用全域手勢
+MouseGestures.back	後退
+MouseGestures.forward	前進
+MouseGestures.closeWebTab	關閉瀏覽器分頁
+MouseGestures.upOneFolder	上一層資料夾
+MouseGestures.pickOne	選擇手勢
+MouseGestures.orDraw	從上方選擇手勢，或用滑鼠在這裡畫出手勢
+MouseGestures.thisApp	此應用程式
+MouseGestures.findCommand	搜尋命令
+MouseGestures.keepGoing	繼續繪製…
+MouseGestures.tooShort	手勢軌跡太短，請再試一次。
+MouseGestures.tooMany	手勢最多只能有兩段
+MouseGestures.notRecognized	無法辨識手勢。最多可畫兩段，每段只能向上、下、左或右移動。
+MouseGestures.usedEverywhere	全域動作
+MouseGestures.used	已指派
+MouseGestures.replaceAction	替換動作
+MouseGestures.runCommand	執行 WindowTabs 命令
+MouseGestures.sendKeys	傳送快速鍵
+MouseGestures.runProgram	執行程式或指令碼
+MouseGestures.chooseCommand	選擇命令…
+MouseGestures.programTarget	程式、指令碼或連結
+MouseGestures.programArgs	引數（選填）
+MouseGestures.runHidden	啟動時隱藏視窗
+MouseGestures.runHiddenHelp	執行背景指令碼時，開啟此選項可隱藏主控台視窗。若需查看或操作應用程式視窗，請保持關閉。
+MouseGestures.chooseApp	選擇應用程式
+MouseGestures.browseFile	瀏覽檔案…
+MouseGestures.noInstalledApps	找不到應用程式。請按一下「瀏覽檔案…」選擇檔案。
+MouseGestures.chooseProgram	選擇程式
+MouseGestures.executableFiles	程式 (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|所有檔案 (*.*)|*.*
+MouseGestures.name	名稱（選填）
+MouseGestures.add	新增
+MouseGestures.needGesture	請先在上方選擇一個手勢。
+MouseGestures.needCommand	選擇要執行的命令。
+MouseGestures.needKeys	按一下快速鍵輸入框，然後按下要傳送的按鍵組合。
+MouseGestures.needTarget	請輸入要執行的程式路徑、指令碼或命令。
+MouseGestures.edgeTop	螢幕上邊緣
+MouseGestures.edgeBottom	螢幕下邊緣
+MouseGestures.edgeLeft	螢幕左邊緣
+MouseGestures.edgeRight	螢幕右邊緣
+MouseGestures.scrollUp	向上捲動
+MouseGestures.scrollDown	向下捲動
+MouseGestures.cornerTopLeft	左上角
+MouseGestures.cornerTopRight	右上角
+MouseGestures.cornerBottomLeft	左下角
+MouseGestures.cornerBottomRight	右下角
+MouseGestures.chooseAction	請選擇動作
+MouseGestures.noAction	無
+MouseGestures.deleteBinding	刪除繫結
+MouseGestures.removeAction	移除動作
+MouseGestures.customCommandsHeading	自訂程式與命令
+MouseGestures.customCommandsNote	透過快速鍵、命令面板或滑鼠手勢啟動應用程式、指令碼或系統工具。
+MouseGestures.addCustomCommand	新增程式或命令
+MouseGestures.editCustomCommand	編輯程式或命令
+MouseGestures.customCommandsEmpty	尚未新增自訂程式或命令。
+AppRules.differentPermissions	權限不同
+AppRules.permissionGuide	標有「權限不同」的應用程式仍可在下方加入群組。若要合併工作列圖示，請讓 WindowTabs 和群組內所有應用程式以相同權限執行。建議優先使用一般權限。
+AppRules.permissionHint	權限不同，仍可分組，但切換視窗可能受限。若要合併工作列圖示，請讓 WindowTabs 和群組內所有應用程式以相同權限執行。
+AppRules.addApplication	新增應用程式
+AppRules.deleteRule	刪除
+AppRules.applicationRuleExists	此應用程式已有分組規則。
+AppRules.groupingRules	跨應用程式群組
+AppRules.applications	應用程式
+AppRules.addGroup	新增群組
+AppRules.noGroups	按一下「新增群組」，將不同應用程式的視窗放在一起。
+AppRules.selectRule	選取要編輯的群組或規則。變更會自動儲存。
+AppRules.newRule	新規則
+AppRules.groupRulesHelp	將不同應用程式的視窗放進同一群組。按一下群組中的應用程式，可依視窗標題、分頁標題、視窗類別或命令列篩選視窗，也可以將應用程式從群組中移除。若已啟用的規則適用於該應用程式的所有視窗，就無法在上方清單中變更其設定。
+AppRules.handMadeHelp	按一下「新增群組」或將分頁拖曳到一起即可建立群組。WindowTabs 重新啟動時，會先還原仍開啟的視窗所屬的手動群組，再套用分組規則和自動分組。「解散群組」會刪除群組記錄，並將仍開啟的視窗分開。
+AppRules.application	應用程式
+AppRules.chooseApplication	新增應用程式
+AppRules.ungroup	解散群組
+AppRules.removeFromGroup	從群組中移除
+AppRules.multiPickHint	按住 Ctrl 鍵並點選即可選取多個應用程式
+AppRules.browseApplication	瀏覽…
+AppRules.findApplication	尋找應用程式
+AppRules.applicationFiles	應用程式 (*.exe)|*.exe
+AppRules.allWindows	全部視窗
+AppRules.targetGroup	目標群組
+AppRules.chooseGroup	現有群組
+AppRules.enabled	啟用
+AppRules.addRule	新增規則
+AppRules.invalidRule	分組規則無效
+AppRules.requiredFields	請選擇應用程式和目標群組。
+AppRules.requiredTitle	請輸入要比對的內容。
+AppRules.windowTitle	視窗標題
+AppRules.windowClass	視窗類別
+AppRules.commandLine	命令列
+AppRules.tabTitle	分頁標題
+AppRules.tabTitleHint	依分頁上顯示的標題比對。若曾重新命名分頁，則使用你設定的名稱。
+AppRules.windowTitleHint	視窗標題列中的文字可能會隨視窗內容改變。
+AppRules.windowClassHint	應用程式以視窗類別名稱識別視窗類型，重新啟動後通常不會改變。若視窗標題經常變動，可以依類別名稱比對。
+AppRules.commandLineHint	只比對啟動引數，不含程式路徑。若多個應用程式都透過同一個程式（例如 pythonw 或 java）啟動，可用引數區分。
+AppRules.menuHeading	要加入群組的視窗
+AppRules.noArguments	找不到此應用程式目前已開啟視窗的啟動引數。
+AppRules.openWindowsNow	按一下下方的值即可加入。每行輸入一個值，符合任一行即可。
+AppRules.noOpenWindows	此應用程式目前沒有開啟的視窗。
+AppRules.chipTip	可選擇所有視窗，或依視窗標題、分頁標題、視窗類別或命令列篩選。也可將應用程式從群組中移除。
+AppRules.description	選擇哪些應用程式要使用分頁。勾選「自動分組」後，同一應用程式的視窗會放入同一群組。展開應用程式即可查看其視窗。
+AppRules.tabs	分頁
+AppRules.autoGroup	自動分組
+AppRules.windowsApps	Windows 應用程式
+AppRules.temporaryGroup	此應用程式未啟用分頁。重新啟動 WindowTabs 後，此視窗不會自動回到這個群組。
+AppRules.unidentifiedWindow	WindowTabs 無法辨識此視窗，因此重新啟動後無法將它放回原來的群組。
+AppRules.notKept	其他視窗曾使用相同的標題。重新啟動 WindowTabs 後，此視窗不會自動回到這個群組。
+AppRules.handMadeGroups	手動分組的視窗
+AppRules.scanning	正在掃描…
+Workspaces.workspace	工作區
+Workspaces.group	群組
+Workspaces.expectedNumber	此處應為有效的整數。
+Workspaces.expectedText	此處應為文字。
+Workspaces.invalidDimensions	儲存的視窗大小無效。
+Workspaces.attachmentFailed	還原後無法確認視窗是否已歸入目標群組。
+Workspaces.independentWindows	獨立視窗
+Workspaces.launchMissing	找不到視窗時自動啟動對應的應用程式
+Workspaces.launchMissingDescription	手動還原工作區或群組時，若找不到某個視窗，WindowTabs 會啟動對應的應用程式並重試。
+Workspaces.includeIndependent	包含獨立視窗
+Workspaces.independentDescription	儲存未加入群組的視窗位置。
+Workspaces.groupsNow	目前群組
+Workspaces.groupsNowDescription	調整目前桌面上的分頁與窗格配置。
+Workspaces.savedWorkspaces	已儲存的工作區
+Workspaces.savedDescription	儲存群組和視窗位置，方便日後還原。
+Workspaces.help	使用說明\n1  將視窗分組並調整位置，再按一下「儲存工作區」。\n2  選取工作區或其中一個群組，再按一下「還原所選」。\n3  若要重新命名或變更視窗標題的比對方式，請按兩下項目，或將指標移到項目上再按一下編輯按鈕。\n還原時會先尋找已開啟的視窗。即使標題已變更，WindowTabs 仍可依應用程式比對。\n若找不到視窗，預設會嘗試啟動對應的應用程式。關閉自動啟動後，仍可從還原結果中手動啟動可用的應用程式。
+Workspaces.saveCurrent	儲存工作區
+Workspaces.restoreSelected	還原所選
+Workspaces.matchMethod	比對方式
+Workspaces.exactMatch	完全相符
+Workspaces.startsWith	開頭為
+Workspaces.endsWith	結尾為
+Workspaces.contains	包含
+Workspaces.regularExpression	正規表示式
+Workspaces.restoreTitle	還原工作區
+Workspaces.restoredState	已還原
+Workspaces.notFoundState	找不到
+Workspaces.failedState	失敗
+Workspaces.notFoundHint	這些視窗可能已關閉，或對應的應用程式尚未執行。
+Workspaces.noneSaved	尚未儲存任何工作區
+Workspaces.invalidSetting	工作區設定無效
+Workspaces.dataWarnings	工作區資料
+Workspaces.titleInvalid	未提供要比對的內容，或內容超過 4,096 個字元。
+Workspaces.unknownMatchMethod	無法識別標題比對方式。
+Workspaces.expectedObject	此處應為物件。
+Workspaces.expectedList	：應為清單。
+Workspaces.missingPlacement	缺少視窗位置。
+Workspaces.invalidTabLayout	儲存的分頁配置無效。此群組將使用目前的預設配置。
+Workspaces.invalidSplit	儲存的分割檢視配置無效。還原此群組時將略過分割檢視配置。
+Workspaces.noValidWindows	此群組中沒有有效視窗。
+Workspaces.unsupportedVersion	不支援此版本的工作區格式。已儲存的工作區將維持原狀。
+Diagnostics.rawReport	檢視原始 JSON
+Diagnostics.taskbarSummary	工作列圖示合併
+Diagnostics.noGroups	目前沒有包含多個視窗的群組
+Diagnostics.combined	已合併
+Diagnostics.singleWindow	單一視窗
+Diagnostics.displays	顯示器與縮放
+Diagnostics.primary	主顯示器
+Diagnostics.unknown	未知
+Diagnostics.environmentTitle	執行環境
+Diagnostics.recentCrashes	最近的當機記錄
+Diagnostics.description	報告不含視窗標題和檔案路徑。分享前請先檢查報告內容，尤其是啟用「包含視窗詳細資料」時。
+Diagnostics.copyReport	複製 JSON 報告
+Diagnostics.includeWindowsHelp	包含視窗詳細資料，例如程式名稱、視窗類別和分頁設定。不含視窗標題。
+Diagnostics.refreshReport	重新整理報告
+Diagnostics.reportCopied	報告已複製
+Diagnostics.reportRefreshed	報告已重新整理
+Diagnostics.reportTitle	疑難排解報告
+Diagnostics.projectPage	專案主頁
+Diagnostics.reportIssue	回報問題
+Diagnostics.releases	查看發行版本
+Diagnostics.releasesHint	查看發行版本 ↗
+Diagnostics.openCrashLog	當機記錄
+Diagnostics.resourcesTitle	資源佔用
+Diagnostics.resourcesHelp	檢視 WindowTabs 目前佔用的 CPU 和記憶體。
+Diagnostics.chartsHelp	開啟記錄，檢視資源佔用隨時間的變化。
+Diagnostics.charts	詳細圖表
+Diagnostics.chartsCpuMemory	CPU 和記憶體
+Diagnostics.chartsSystemObjects	系統物件
+Diagnostics.chartsWindowEvents	視窗事件
+Diagnostics.chartsGroupsTabs	群組與分頁
+Diagnostics.pointForMeaning	將滑鼠移到項目上即可查看說明。
+Diagnostics.privateMemoryMeaning	WindowTabs 專用的記憶體，包含已移至磁碟分頁檔的部分。
+Diagnostics.dotNetObjectsMeaning	.NET 物件佔用的記憶體。分頁預覽圖另計。
+Diagnostics.heapFreeMeaning	.NET 堆積中可供新物件使用的空間。
+Diagnostics.tabPicturesMeaning	遭遮住的視窗最近一次的螢幕擷取畫面，用於預覽分頁。
+Diagnostics.compiledCodeMeaning	WindowTabs 執行時，.NET 為目前的處理器編譯的程式碼。
+Diagnostics.libraryDataMeaning	已載入的程式庫中可寫入的資料，包含 Windows 和 .NET 程式庫的資料。
+Diagnostics.threadStacksMeaning	各執行緒用於呼叫函式及儲存區域變數的記憶體。
+Diagnostics.otherMemoryMeaning	未計入上述各項的專用記憶體，包含原生程式庫佔用的記憶體。
+Diagnostics.cpuMeaning	本次取樣期間 WindowTabs 的平均 CPU 使用率，依所有邏輯處理器計算。
+Diagnostics.physicalMemoryMeaning	WindowTabs 目前佔用的實體記憶體。若系統能區分共用記憶體，則不計入共用部分。
+Diagnostics.threadsMeaning	每個群組都有獨立的執行緒。WindowTabs 也會使用其他執行緒來處理其他工作。
+Diagnostics.handlesMeaning	檔案、處理程序、事件等系統物件目前開啟的控制代碼。
+Diagnostics.gdiObjectsMeaning	點陣圖、字型、筆刷等繪圖資源。
+Diagnostics.userObjectsMeaning	視窗、選單、圖示等介面物件。
+Diagnostics.eventHooksMeaning	WindowTabs 用來接收視窗事件的掛鉤總數，包含全域掛鉤。
+Diagnostics.desktopHooksMeaning	用來接收桌面上所有應用程式的視窗切換等事件的掛鉤。
+Diagnostics.groupsMeaning	所有視窗群組，包含只有一個視窗的群組。
+Diagnostics.tabsMeaning	所有群組中的視窗總數。
+Diagnostics.dotNetObjects	.NET 物件
+Diagnostics.heapFree	.NET 堆積可用空間
+Diagnostics.compiledCode	編譯後的程式碼
+Diagnostics.libraryData	程式庫資料
+Diagnostics.threadStacks	執行緒堆疊
+Diagnostics.otherMemory	其他
+Diagnostics.collecting	正在測量…
+Diagnostics.cpu	CPU
+Diagnostics.privateMemory	專用記憶體
+Diagnostics.physicalMemory	實體記憶體
+Diagnostics.managedHeap	.NET 堆積
+Diagnostics.tabPictures	分頁預覽圖
+Diagnostics.threads	執行緒
+Diagnostics.handles	控制代碼
+Diagnostics.gdiObjects	GDI 物件
+Diagnostics.userObjects	USER 物件
+Diagnostics.eventHooks	事件掛鉤
+Diagnostics.desktopHooks	全域掛鉤
+Diagnostics.groups	群組
+Diagnostics.tabs	分頁

@@ -211,7 +211,7 @@ let main() =
         assertTrue (SettingsCatalog.searchEvidence "runatstartup" startup = ["runAtStartup"]) "A settings-file key match is not shown"
         assertTrue (SettingsCatalog.searchEvidence "tray" startup = [tr startup.text.description]) "A short description match is not shown whole"
         let margin = SettingsCatalog.find "tabIndentNormal"
-        let longDescription = { Localization.literal "" with en="Distance from the window edges. Centered tabs use it only once they fill the row." }
+        let longDescription = LocalizedText.ofRecord { LocalizedRecord.empty with en="Distance from the window edges. Centered tabs use it only once they fill the row." }
         let margin = {margin with text={margin.text with description=longDescription}}
         match SettingsCatalog.searchEvidence "row" margin with
         | [part] -> assertTrue (part.StartsWith("…") && part.EndsWith("they fill the row.") && part.Length<longDescription.en.Length)

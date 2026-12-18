@@ -1,0 +1,1368 @@
+GroupTemplates.unreadable	WindowTabs 无法读取此格式的分组模板。已保存的模板不会被修改。
+GroupTemplates.locationUnavailable	无法读取文件资源管理器的当前位置。请打开该文件夹，然后重新保存分组。
+GroupTemplates.saveAsTemplate	保存为模板
+GroupTemplates.launchNewGroup	打开新分组
+GroupTemplates.captureFailed	无法保存此分组。请检查每个标签对应的应用或文件夹是否仍可访问。
+GroupTemplates.saving	正在保存分组，请稍后重试。
+GroupTemplates.saveFromGroup	将分组保存为模板…
+GroupTemplates.description	将分组保存为模板，方便下次一起打开其中的应用和文件夹。
+GroupTemplates.choose	选择要保存的分组
+GroupTemplates.items	启动项
+GroupTemplates.addItem	添加项目
+GroupTemplates.removeItem	移除
+GroupTemplates.title	分组模板
+GroupTemplates.save	将当前分组保存为模板
+GroupTemplates.openGroup	从模板打开新分组
+GroupTemplates.manage	管理分组模板
+GroupTemplates.edit	编辑
+GroupTemplates.delete	删除模板
+GroupTemplates.target	应用、文件夹或文件
+GroupTemplates.arguments	启动参数
+GroupTemplates.addFolder	添加文件夹…
+GroupTemplates.chooseDirectory	选择文件夹…
+GroupTemplates.directory	工作目录
+GroupTemplates.help	按标签顺序保存组内的应用和文件夹，不包含未保存的内容和应用会话。
+GroupTemplates.invalid	名称不能重复，请至少保留一项。请确认所有路径都存在，工作目录可以留空。
+GroupTemplates.groupClosed	目标分组已关闭。
+GroupTemplates.alreadyOpen	已有窗口打开，未找到新窗口。
+GroupTemplates.leftGroup	窗口已关闭或已移出新分组。
+GroupTemplates.groupUnconfirmed	无法确认窗口是否仍在新分组中。
+GroupTemplates.attachFailed	窗口已打开，但未能及时加入分组。
+GroupTemplates.unknownApp	未知应用
+GroupTemplates.hostOnly	无法确定如何启动此应用。
+GroupTemplates.missingTarget	找不到文件或文件夹。
+GroupTemplates.editNotSaved	更改未保存，请检查或移除不可用的启动项。
+GroupTemplates.noneSaved	没有可用的启动项，未保存模板。
+GroupTemplates.packageDirectory	此应用没有执行别名。请将“工作目录”输入框留空后再启动。
+Common.ok	确定
+Common.cancel	取消
+Common.save	保存
+Common.edit	编辑
+Common.refresh	刷新
+Common.name	名称
+Common.title	标题
+Common.left	左侧
+Common.top	靠上
+Common.bottom	靠下
+Common.center	居中
+Common.right	右侧
+Common.never	从不
+Common.whenMaximized	最大化时
+Common.always	始终
+Common.operationFailed	操作失败
+Messages.alreadyRunning	WindowTabs 已在运行。
+Messages.couldNotContinue	WindowTabs 无法继续运行
+Messages.settingsSaveFailed	设置保存失败
+Messages.settingsError	设置错误
+Updates.prereleases	预发布版
+Updates.prereleaseHint	使用预发布版，提前体验新功能。预发布版可能不够稳定。
+Updates.skip	忽略此版本
+Updates.reminders	此版本的更新提醒
+Updates.skipped	已关闭此版本的提醒
+Updates.saveOnly	仅下载
+Updates.save	下载文件
+Updates.downloaded	下载完成
+Updates.saved	再次下载
+Updates.title	WindowTabs 更新
+Updates.available	发现新版本
+Updates.check	立即检查
+Updates.checking	正在检查…
+Updates.latest	已是最新版本
+Updates.failed	无法检查更新
+Updates.download	前往下载页
+Updates.install	下载并更新
+Updates.installed	WindowTabs 已成功更新至 {0}
+Updates.restartHint	WindowTabs 将自动重启以完成更新
+Updates.connecting	正在连接…
+Updates.downloading	正在下载
+Updates.verifying	正在校验…
+Updates.installFailed	更新失败。你可以从 GitHub 下载此版本。
+Updates.openRelease	打开版本发布页
+Updates.automatic	自动检查更新
+Updates.description	每天检查 WindowTabs 的 GitHub 发布页是否有新版本
+Tray.exit	退出 WindowTabs
+Tray.errorTitle	WindowTabs 遇到了问题
+Tray.errorText	程序仍在运行。详细信息已写入崩溃日志，点击查看。
+MagicCards.fileExplorer	文件资源管理器
+MagicCards.window	窗口
+SwitchScope.group	组内
+TabMenu.globalBorder	默认分组边框
+TabMenu.useGlobalBorder	使用全局设置
+TabMenu.borderPreview	活动窗口
+TabMenu.borderThickness	粗细
+TabMenu.borderCornerRadius	圆角半径
+TabMenu.borderBehavior	行为
+TabMenu.borderTabs	包含标签栏
+TabMenu.borderActiveOnly	未激活时隐藏边框，而非调暗
+TabMenu.borderOpacityUnit	不透明度（%）
+TabMenu.borderInvalid	请输入 #RRGGBB
+TabMenu.borderHex	自定义 HEX 颜色
+TabMenu.borderMatch	匹配窗口圆角
+TabMenu.borderCornerHint	自动匹配窗口圆角。窗口最大化时始终使用直角。
+TabMenu.borderAutoRadius	自动匹配圆角
+TabMenu.borderOpacity	分组边框不透明度
+TabMenu.showGroupBorder	显示此分组的边框
+TabMenu.groupBorder	分组边框
+TabMenu.borderWidth	分组边框粗细
+TabMenu.borderColor	分组边框颜色
+TabMenu.borderAuto	使用分组颜色
+TabMenu.borderOff	关闭
+TabMenu.borderEdit	分组边框…
+TabMenu.borderPalette	颜色
+TabMenu.borderRadius	分组边框圆角半径
+TabMenu.borderReset	重置
+TabMenu.borderSquare	直角
+TabMenu.borderSample	预览
+TabMenu.borderPinned	取消置顶后可查看此边框
+TabMenu.borderSingle	再添加一个窗口即可查看此边框
+TabMenu.taskbarIcon	任务栏图标
+TabMenu.iconDocument	文档
+TabMenu.iconDrive	磁盘
+TabMenu.iconPrinter	打印机
+TabMenu.iconRecycle	回收站
+TabMenu.setTabIcon	设置标签图标
+TabMenu.setTaskbarIcon	设置任务栏图标
+TabMenu.chooseEmoji	选择表情或文字…
+TabMenu.searchEmoji	搜索表情
+TabMenu.emojiLoading	正在加载表情…
+TabMenu.emojiUnavailable	无法加载表情，请切换到“常用”。
+TabMenu.emojiEmpty	没有匹配的表情
+TabMenu.emojiCategories.0	常用
+TabMenu.emojiCategories.1	表情与情感
+TabMenu.emojiCategories.2	人物与动作
+TabMenu.emojiCategories.3	动物与自然
+TabMenu.emojiCategories.4	食物与饮品
+TabMenu.emojiCategories.5	旅行与地点
+TabMenu.emojiCategories.6	活动与物品
+TabMenu.emojiCategories.7	符号与旗帜
+TabMenu.emojiResults	搜索结果
+TabMenu.emojiTones.0	默认肤色
+TabMenu.emojiTones.1	浅肤色
+TabMenu.emojiTones.2	中浅肤色
+TabMenu.emojiTones.3	中等肤色
+TabMenu.emojiTones.4	中深肤色
+TabMenu.emojiTones.5	深肤色
+TabMenu.systemEmojiHint	按 Win + .（句号）选择系统表情。
+TabMenu.customIconInput	粘贴表情或输入文字
+TabMenu.noIconChoices	暂无图标
+TabMenu.iconStar	星标
+TabMenu.iconHeart	爱心
+TabMenu.iconHome	主页
+TabMenu.iconFolder	文件夹
+TabMenu.iconNote	笔记
+TabMenu.iconBook	阅读
+TabMenu.iconWork	工作
+TabMenu.iconTools	工具
+TabMenu.iconMusic	音乐
+TabMenu.iconGame	游戏
+TabMenu.iconGlobe	网络
+TabMenu.iconCoffee	休息
+TabMenu.currentIcon	当前图标
+TabMenu.tabIcon	标签图标
+TabMenu.systemTabIcons	Windows 常用图标
+TabMenu.appTabIcons	已打开的应用
+TabMenu.recentTabIcons	最近使用的自定义图标
+TabMenu.iconApplication	应用
+TabMenu.iconInformation	信息
+TabMenu.iconWarning	警告
+TabMenu.iconError	错误
+TabMenu.iconQuestion	问号
+TabMenu.iconShield	盾牌
+TabMenu.closeSelected	关闭选中的标签
+TabMenu.windowBehavior	窗口行为
+TabMenu.groupTopmost	分组置顶
+TabMenu.keepWindowSizes	保留各窗口的大小和位置
+TabMenu.transparentMode	将同组后台窗口移出屏幕
+TabMenu.transparentModeNote	适合透明窗口。
+TabMenu.dragToPlace	按住鼠标右键，沿窗口边缘拖动标签
+TabMenu.dragToChangePosition	按住鼠标右键，将标签拖到窗口的另一条边
+TabMenu.draggedPlace	自定义位置
+TabMenu.split	组内分屏
+TabMenu.splitPickRight	在右侧添加窗口…
+TabMenu.splitPickBelow	在下方添加窗口…
+TabMenu.splitPickLeft	在左侧添加窗口…
+TabMenu.splitPickAbove	在上方添加窗口…
+TabMenu.splitEmpty	将标签或窗口拖到这里
+TabMenu.splitChoose	选择窗口…
+TabMenu.splitOr	或
+TabMenu.click	单击
+TabMenu.pickAdd	添加
+TabMenu.pickToggle	选中或取消
+TabMenu.pickMultiple	多选
+TabMenu.pickRange	连续选择
+TabMenu.closeWindows	关闭窗口…
+TabMenu.addSelectedCount	添加所选窗口（{0}）
+TabMenu.createGroupCount	新建分组（{0}）
+TabMenu.addToWindowGroup	添加到此窗口所在的组：{0}
+TabMenu.closeSelectedCount	关闭所选窗口（{0}）
+TabMenu.selectionHidden	有 {0} 个已选窗口不在当前结果中
+TabMenu.pinnedProtected	已固定 · 受保护
+TabMenu.confirmSelection	确认
+TabMenu.addExisting	添加已有窗口
+TabMenu.splitSearch	按标题或应用名称查找要放入此窗格的窗口
+TabMenu.splitShow	显示分屏
+TabMenu.splitNoWindows	没有其他窗口
+TabMenu.splitMerge	结束分屏
+TabMenu.splitMakeStacked	切换为上下排列
+TabMenu.splitMakeSideBySide	切换为左右排列
+TabMenu.splitSwap	交换窗格
+TabMenu.splitEqual	均分窗格
+TabMenu.splitRatio	分屏分隔条
+TabMenu.splitFailed	当前分屏布局容纳不下这些窗口，已结束分屏。
+TabMenu.top	顶部
+TabMenu.bottom	底部
+TabMenu.showIconsOnly	仅显示图标
+TabMenu.newTab	新建标签
+TabMenu.renameTab	重命名
+TabMenu.restoreTabName	重置名称
+TabMenu.pinTab	固定
+TabMenu.unpinTab	取消固定
+TabMenu.sortTabs	按应用和标题排序
+TabMenu.combineTaskbarIcons	合并任务栏图标
+TabMenu.combineBlockedPermissions	图标未合并。请检查 WindowTabs 与组内各应用的运行权限是否一致。
+TabMenu.combineBlockedDesktop	图标未合并。无法从 Windows 获取这些窗口所在的虚拟桌面。
+TabMenu.combineBlockedPlacement	图标未合并。Windows 不允许将任务栏按钮移到此虚拟桌面。
+TabMenu.chooseTabIconFile	从文件选择…
+TabMenu.changeTabIcon	更改标签图标…
+TabMenu.restoreTabIcon	恢复标签图标
+TabMenu.invalidTabIcon	无法从此文件读取图标或图片。
+TabMenu.changeTaskbarIcon	更改任务栏图标…
+TabMenu.restoreTaskbarIcon	恢复默认任务栏图标
+TabMenu.taskbarIconFiles	图标文件 (*.ico, *.png, *.jpg, *.jpeg, *.bmp, *.gif, *.exe, *.dll)|*.ico;*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.exe;*.dll|所有文件 (*.*)|*.*
+TabMenu.numberShortcut	按数字切换标签
+TabMenu.tabShortcuts	使用标签快捷键
+TabMenu.enableTabs	使用标签
+TabMenu.autoGroupWindows	自动分组
+TabMenu.close	关闭
+TabMenu.closeOthers	关闭其他标签
+TabMenu.closeToRight	关闭右侧标签
+TabMenu.closeBelow	关闭下方标签
+TabMenu.closeAll	关闭全部标签
+TabMenu.settings	设置…
+DropMenu.copy	复制
+DropMenu.move	移动
+DropMenu.moveTo	移动到 %1
+DropMenu.copyTo	复制到 %1
+TitleBarDrop.holdShift	按住 Shift
+TitleBarDrop.holdCtrl	按住 Ctrl
+TitleBarDrop.off	关闭
+SettingsWindow.title	WindowTabs 设置
+SettingsWindow.search	搜索
+SettingsWindow.searchSettings	搜索设置
+SettingsWindow.searchSuggestions	搜索建议
+SettingsWindow.sidebar	侧边栏
+SettingsWindow.searchResults	搜索结果
+SettingsWindow.noMatches	没有找到匹配的设置。
+SettingsWindow.followWindows	跟随系统
+SettingsWindow.howToUse	使用说明
+SettingsWindow.pageScroll	页面滚动条
+Pages.general	常规
+Pages.appearance	外观
+Pages.shortcuts	快捷键
+Pages.appRules	应用规则
+Pages.workspaces	工作区
+Pages.diagnostics	支持
+Pages.mouseGestures	手势
+Settings.colorWords	标签 颜色 配色
+Settings.tabTextWords	标签文本 标签文字 标签 文本 文字 标题 字体 颜色 关闭按钮
+Settings.sizeWords	尺寸 大小
+Settings.hotkeyWords	热键
+Settings.theme.caption	主题
+Settings.theme.description	选择“跟随系统”后，主题会随 Windows 的应用模式切换为浅色或深色。
+Settings.theme.keywords	暗色 深色模式
+Settings.language.caption	语言
+Settings.language.description	选择“跟随系统”后，界面会使用 Windows 的显示语言。若不支持该语言，则显示英文。
+Settings.language.keywords	界面语言
+Settings.launchAtSignIn.caption	随 Windows 启动
+Settings.launchAtSignIn.description	登录后在系统托盘中运行。
+Settings.launchAtSignIn.keywords	开机启动 自启动
+Settings.restoreSession.caption	登录后恢复上次会话
+Settings.restoreSession.description	恢复窗口原来的分组、位置和分屏布局。
+Settings.restoreSession.keywords	会话 重启
+Settings.enableTabsByDefault.caption	新应用使用标签
+Settings.enableTabsByDefault.description	仅影响更改设置后首次检测到的应用。已有应用的标签设置保持不变。
+Settings.dimInactiveGroups.caption	淡化非活动分组的标签
+Settings.dimInactiveGroups.description	让当前活动的分组更容易辨认。
+Settings.dimInactiveGroups.keywords	变暗
+Settings.mouseGestures.caption	使用手势
+Settings.mouseGestures.description	按住鼠标右键绘制手势，或按已设置的按键来执行动作。
+Settings.mouseGestures.keywords	鼠标手势 划动 右键 拖动
+Settings.gestureHint.caption	绘制手势时显示提示
+Settings.gestureHint.description	在鼠标指针旁显示当前手势将执行的动作。
+Settings.gestureHint.keywords	提示 鼠标手势 反馈
+Settings.gestureTrail.caption	绘制手势时显示轨迹
+Settings.gestureTrail.description	按住鼠标右键移动时，在屏幕上显示指针轨迹。
+Settings.gestureTrail.keywords	鼠标手势 轨迹 线条 路径 划动
+Settings.screenEdge.caption	屏幕边缘
+Settings.screenEdge.description	在屏幕外缘滚动鼠标滚轮或单击中键，即可执行指定动作。
+Settings.screenEdge.keywords	鼠标手势 屏幕边缘 滚轮 中键 点击 音量
+Settings.hotCorners.caption	屏幕四角触发
+Settings.hotCorners.description	将鼠标指针停在屏幕的一个外角，即可执行指定动作。
+Settings.hotCorners.keywords	鼠标手势 屏幕四角 触发角 角落
+Settings.freehandSimilarity.caption	自由绘制手势的最低相似度（%）
+Settings.freehandSimilarity.description	只有最相似的手势达到这个百分比，才会执行对应动作。
+Settings.freehandSimilarity.keywords	鼠标 手势 自定义 形状 匹配 门槛 阈值 灵敏度
+Settings.hotCornerDelay.caption	四角触发延迟（毫秒）
+Settings.hotCornerDelay.description	指针在屏幕角落停留多长时间后执行动作。
+Settings.hotCornerDelay.keywords	触发角 延迟 停留 毫秒
+Settings.pauseInFullScreen.caption	全屏应用运行时暂停
+Settings.pauseInFullScreen.description	全屏时，快捷键和手势由当前应用处理。关闭应用或退出全屏后，WindowTabs 再显示通知。
+Settings.pauseInFullScreen.keywords	全屏 勿扰
+Settings.keepStrip	保留细条
+Settings.hideFully	完全隐藏
+Settings.followAutoHide	默认
+Settings.autoHideStyle.caption	隐藏方式
+Settings.autoHideStyle.description	鼠标悬停在细条上即可显示标签栏。完全隐藏时，请悬停在分组的标题栏上。
+Settings.autoHideStyle.keywords	自动隐藏标签 悬停
+Settings.hideSingleTab.caption	单窗口隐藏方式
+Settings.hideSingleTab.description	默认沿用自动隐藏设置。
+Settings.hideSingleTab.keywords	单窗口 单个标签 跟随自动隐藏
+Settings.autoHide.caption	自动隐藏标签
+Settings.autoHide.description	选择何时隐藏标签栏。
+Settings.autoHide.keywords	收起
+Settings.titleBarDrop.caption	拖动标题栏为窗口分组
+Settings.titleBarDrop.description	拖动窗口的标题栏，等两个窗口的标签靠近后再松开鼠标。
+Settings.titleBarDrop.keywords	拖放 窗口 合并
+Settings.groupBorderStyle.description	设置默认边框样式，并选择是否包含标签栏。
+Settings.groupBorderStyle.keywords	轮廓 描边 HEX 圆角 透明度 粗细 颜色 半径 宽度 包含标签栏 仅活动组 未激活 行为
+Settings.borderIncludesTabs.caption	分组边框包含标签栏
+Settings.borderIncludesTabs.description	让边框沿窗口外可见的标签栏延伸。
+Settings.borderIncludesTabs.keywords	包围 包含 标签栏 轮廓
+Settings.activeGroupBorderOnly.caption	仅显示活动分组的边框
+Settings.activeGroupBorderOnly.description	未激活的分组隐藏边框，而非调暗。
+Settings.activeGroupBorderOnly.keywords	焦点 非活动 未激活 轮廓
+Settings.showGroupBorders.caption	显示分组边框
+Settings.showGroupBorders.description	为包含两个或更多窗口的分组显示边框。
+Settings.showGroupBorders.keywords	轮廓 描边 粗细 宽度 圆角
+Settings.iconsOnly.description	标签只显示图标，不显示标题。
+Settings.iconsOnly.keywords	紧凑 标题
+Settings.showTabsOnSwitch.caption	切换后短暂显示标签
+Settings.showTabsOnSwitch.description	标签栏会显示约一秒，方便确认当前选中了哪个标签。
+Settings.showTabsOnSwitch.keywords	短暂显示
+Settings.tabPosition.caption	标签栏位置
+Settings.tabPosition.keywords	移动 垂直 横向 侧栏 顶部 底部 左 右
+Settings.tabColumnWidthHint	适用于左侧或右侧的标签栏。拖动标签栏边缘可单独调整当前分组的标签栏宽度，最窄时只显示图标。
+Settings.tabColumnWidth.caption	垂直标签宽度
+Settings.tabColumnWidth.keywords	垂直 侧栏 宽度 大小
+Settings.tabAlignment.caption	标签对齐方式
+Settings.tabAlignment.description	也可以在任一标签上按住鼠标右键，沿窗口边缘拖动整条标签栏。
+Settings.tabAlignment.keywords	移动 对齐 位置
+Settings.combineTaskbarIcons.caption	合并每个分组的任务栏图标
+Settings.combineTaskbarIcons.keywords	合并
+Settings.replaceAltTab.caption	按 Alt+Tab 时使用 WindowTabs 窗口切换器
+Settings.replaceAltTab.description	替换 Windows 自带的窗口切换器。
+Settings.replaceAltTab.keywords	任务切换
+Settings.switcherStyle.caption	切换器样式
+Settings.switcherStyle.description	横向图标、纵向列表或 Magic 卡牌。
+Settings.switcherStyle.keywords	布局
+Settings.switcherShortcuts.caption	使用切换器快捷键
+Settings.switcherShortcuts.description	按 Q 搜索，按 F 显示窗口选择键。按 G 查看打开切换器时所在的分组，按 T 查看当前选中窗口的分组。再按 G 或 T 返回。
+Settings.switcherShortcuts.keywords	Alt+Tab
+Settings.groupWindowsInSwitcher.caption	在 Alt+Tab 中按分组显示
+Settings.groupWindowsInSwitcher.description	每个分组只显示一项，图标与任务栏按钮相同。
+Settings.groupWindowsInSwitcher.keywords	切换器
+Settings.nextTab.caption	切换到下一个标签
+Settings.nextTab.description	显示当前组中下一个标签的窗口。
+Settings.previousTab.caption	切换到上一个标签
+Settings.previousTab.description	显示当前组中上一个标签的窗口。
+Settings.lastUsedTab.caption	切换到上次使用的标签
+Settings.lastUsedTab.description	在当前标签和上次使用的标签之间切换。
+Settings.lastUsedTab.keywords	热键 最近 返回 来回
+Settings.searchTabs.caption	切换窗口
+Settings.searchTabs.description	按标题或应用名查找并切换窗口。
+Settings.searchTabs.keywords	查找
+Settings.switchGroups.caption	切换分组
+Settings.switchGroups.description	按分组名、标题或应用名查找并切换分组。
+Settings.switchGroups.keywords	查找 分组 组 标签
+Settings.listNext.caption	在列表中下移
+Settings.listNext.description	像 ↓ 键一样选中下一项，仅在命令面板和窗口搜索中生效。
+Settings.listNext.keywords	下一项 向下 选择 移动 面板 搜索
+Settings.listPrevious.caption	在列表中上移
+Settings.listPrevious.description	像 ↑ 键一样选中上一项，仅在命令面板和窗口搜索中生效。
+Settings.listPrevious.keywords	上一项 向上 选择 移动 面板 搜索
+Settings.commandPalette.caption	命令面板
+Settings.commandPalette.description	按名称查找命令或设置，选中后执行命令或修改设置。
+Settings.commandPalette.keywords	动作 全局搜索
+Settings.newTab.caption	新建标签
+Settings.newTab.description	为当前标签所属的应用再打开一个窗口。
+Settings.newTab.keywords	新建窗口 启动 再次打开
+Settings.closeTab.caption	关闭标签
+Settings.closeTab.description	关闭当前标签的窗口。
+Settings.closeTab.keywords	关闭窗口
+Settings.workspaceWords	工作区 布局
+Settings.saveWorkspace.caption	保存工作区
+Settings.saveWorkspace.description	将当前窗口、分组和位置保存为一个新工作区。
+Settings.restoreWorkspace.caption	恢复工作区
+Settings.restoreWorkspace.description	恢复最近一次保存或恢复的工作区。
+Settings.splitWords	分屏 窗格
+Settings.editGroups.caption	编辑分组…
+Settings.editGroups.description	在分组之间移动标签，或合并整个分组。保存后生效。
+Settings.editGroups.keywords	分组编辑器 布局 整理 重排
+Settings.splitPickRight.caption	在右侧添加窗口…
+Settings.splitPickRight.description	选择一个已打开的窗口，放在当前窗口右侧。
+Settings.splitPickBelow.caption	在下方添加窗口…
+Settings.splitPickBelow.description	选择一个已打开的窗口，放在当前窗口下方。
+Settings.splitPickLeft.caption	在左侧添加窗口…
+Settings.splitPickLeft.description	选择一个已打开的窗口，放在当前窗口左侧。
+Settings.splitPickAbove.caption	在上方添加窗口…
+Settings.splitPickAbove.description	选择一个已打开的窗口，放在当前窗口上方。
+Settings.splitFocusLeft.caption	切换到左侧窗格
+Settings.splitFocusLeft.description	将输入焦点移到当前窗格左侧的窗格。
+Settings.splitFocusRight.caption	切换到右侧窗格
+Settings.splitFocusRight.description	将输入焦点移到当前窗格右侧的窗格。
+Settings.splitFocusUp.caption	切换到上方窗格
+Settings.splitFocusUp.description	将输入焦点移到当前窗格上方的窗格。
+Settings.splitFocusDown.caption	切换到下方窗格
+Settings.splitFocusDown.description	将输入焦点移到当前窗格下方的窗格。
+Settings.switchTabsByNumber.description	按住修饰键，再按 1 到 9 中的任一数字键。
+Settings.switchTabsByNumber.keywords	数字
+Settings.numberShortcut.caption	与数字键 1–9 搭配的修饰键
+Settings.numberShortcut.keywords	数字
+Settings.enableNumberLeader.caption	用引导键切换标签
+Settings.enableNumberLeader.description	先按引导键，再依次按下目标标签上显示的按键。按 Esc 取消。
+Settings.leaderKeys.caption	选择键
+Settings.leaderKeys.description	按标签顺序输入不重复的按键。可用 A–Z、0–9，以及英文逗号、分号等符号。
+Settings.leaderKeys.keywords	引导键 字母 主键区
+Settings.leaderKeyPresets.0	123456789
+Settings.leaderKeyPresets.1	QWERTYUIOP
+Settings.leaderKeyPresets.2	ASDFGHJKL;
+Settings.invalidLeaderKeys	请至少输入一个按键。可用 A–Z、0–9 或无需按 Shift 的英文标点，按键不能重复。
+Settings.numberLeader.caption	引导键
+Settings.tabColors	标签颜色
+Settings.customTabColor	自定义…
+Settings.clearTabColor	清除颜色
+Settings.rememberTabColor	为此应用记住颜色
+Settings.rememberGroupColor	为此分组记住颜色
+Settings.tabColorNames.0	灰色
+Settings.tabColorNames.1	蓝色
+Settings.tabColorNames.2	红色
+Settings.tabColorNames.3	芥末黄
+Settings.tabColorNames.4	绿色
+Settings.tabColorNames.5	粉色
+Settings.tabColorNames.6	紫色
+Settings.tabColorNames.7	孔雀蓝
+Settings.tabColorNames.8	橙色
+Settings.tabColorNames.9	堇紫
+Settings.tabColorNames.10	橄榄色
+Settings.tabColorNames.11	玫红色
+Settings.tabColorNames.12	苔绿
+Settings.tabColorNames.13	藏青色
+Settings.tabColorNames.14	蓝绿色
+Settings.tabColorNames.15	铁锈红
+Settings.tabColorNames.16	黑色
+Settings.tabColorNames.17	白色
+Settings.tabColorSample	Aa
+Settings.tabColorMode.caption	标签着色
+Settings.tabColorMode.description	按窗口或应用自动分配颜色。
+Settings.tabColorMode.keywords	着色 彩虹
+Settings.colorsOff	关闭
+Settings.byWindow	按窗口
+Settings.byApp	按应用
+Settings.tabColorMenuHint	在标签菜单中为单个标签指定的颜色会优先显示，即使关闭自动着色也会保留。
+Settings.tabColorStyle.caption	着色方式
+Settings.tabColorStyle.keywords	色条 填充
+Settings.tabColorPreset.caption	标签配色预设
+Settings.tabColorPreset.keywords	标签配色 颜色 主题 调色板 配色方案
+Settings.stripe	色条
+Settings.fill	填充
+Settings.numberShortcutMenuHint	可在标签右键菜单中为单个应用启用或禁用数字快捷键。
+Settings.tabShortcutsHint	标签快捷键只在有标签的窗口上生效，可在标签右键菜单中为单个应用关闭。
+Settings.numberShortcutOff	关闭
+Settings.numberShortcutCtrl	Ctrl
+Settings.numberShortcutAlt	Alt
+Settings.activateOnHover.caption	鼠标悬停时切换标签
+Settings.activateOnHover.description	鼠标停在标签上即可，无需点击。
+Settings.activateOnHover.keywords	悬停
+Settings.tabHoverPreview.caption	鼠标悬停时预览窗口
+Settings.tabHoverPreview.description	将鼠标指针停在未选中的标签上，即可预览窗口并查看完整标题。
+Settings.tabHoverPreview.keywords	缩略图 截图 预览 悬停
+Settings.shiftScroll.caption	用 Shift + 滚轮切换标签
+Settings.shiftScroll.description	在组内窗口的任意位置按住 Shift 滚动即可切换标签。在标签栏上直接滚动即可。
+Settings.shiftScroll.keywords	滚轮
+Settings.ctrlScroll.caption	用 Ctrl + 滚轮移动标签
+Settings.ctrlScroll.description	在标签栏上按住 Ctrl 滚动，调整当前标签在组内的顺序。
+Settings.ctrlScroll.keywords	滚轮 排序
+Settings.middleClickClose.caption	单击鼠标中键关闭标签
+Settings.middleClickClose.description	在标签上按下鼠标滚轮即可关闭对应的窗口。
+Settings.middleClickClose.keywords	中键 滚轮
+Settings.tabTextColor.caption	文字
+Settings.tabOpacity.caption	标签不透明度（%）
+Settings.tabOpacity.description	低于 100% 时，标签呈半透明。将鼠标指针移到标签上时，标签会变为不透明。
+Settings.tabOpacity.keywords	透明度 透明 半透明
+Settings.activeTabIndicator.caption	当前标签指示器
+Settings.activeTabIndicator.description	选择当前标签的高亮方式。
+Settings.activeTabIndicator.keywords	当前标签 高亮
+Settings.indicatorStyles.0	长条
+Settings.indicatorStyles.1	短条
+Settings.indicatorStyles.2	侧边条
+Settings.indicatorStyles.3	描边
+Settings.indicatorStyles.4	关闭
+Settings.tabTextBold.caption	标签文字加粗
+Settings.tabTextBold.description	选择哪些标签的标题以粗体显示。
+Settings.tabAddButton.caption	显示“新建标签”按钮
+Settings.tabAddButton.keywords	加号 添加已有窗口 悬停 隐藏
+Settings.addButtonHover	悬停时
+Settings.tabCloseButton.caption	显示关闭按钮
+Settings.tabCloseButton.description	选择哪些标签显示用于关闭窗口的 × 按钮。
+Settings.tabCloseButton.keywords	关闭按钮 叉 隐藏
+Settings.closeOnActiveAndHover	当前标签和鼠标指向的标签
+Settings.closeOnActive	仅当前标签
+Settings.boldAllTabs	所有标签
+Settings.tabNormalBgColor.caption	未选中的标签
+Settings.tabActiveBgColor.caption	选中的标签
+Settings.tabHighlightBgColor.caption	鼠标指向的标签
+Settings.tabFlashBgColor.caption	有提醒的标签
+Settings.tabFlashBgColor.description	窗口需要你注意时（例如任务栏按钮闪烁时），对应的标签会显示此颜色。
+Settings.tabFlashBgColor.keywords	标签 闪烁 提醒 警示 注意 危险 颜色
+Settings.tabStyle.caption	标签样式
+Settings.tabStyle.description	选择顶部或底部标签的形状。左右两侧的标签始终使用“悬浮”样式。
+Settings.tabStyle.keywords	形状 文件夹 悬浮 胶囊
+Settings.tabHeightHint	标签栏位于窗口左侧或右侧时，标签高度至少为 32 像素。
+Settings.tabHeight.caption	标签高度
+Settings.tabMaxWidth.caption	标签最大宽度
+Settings.tabOverlap.caption	标签间距
+Settings.tabOverlap.keywords	间隙
+Settings.tabIndent.caption	两侧边距
+Settings.tabIndent.description	与窗口两侧的距离。
+Settings.tabIndent.keywords	缩进 边距
+Settings.appRules.description	分别设置哪些应用使用标签、哪些应用自动分组。
+Settings.appRules.keywords	程序 进程
+Settings.workspaces.description	保存和恢复窗口布局。
+Settings.workspaces.keywords	会话
+Settings.diagnostics.description	查看诊断报告，了解如何获取帮助。
+Settings.diagnostics.keywords	关于 版本 日志
+Settings.recordResources.caption	记录资源使用情况
+Settings.recordResources.description	每 5 秒在后台采集一次资源使用数据，仅在内存中保留最近 24 小时的记录。
+Settings.recordResources.keywords	CPU 内存 历史 占用 监控 泄漏
+Settings.settingsLocation.caption	位置
+Settings.settingsLocation.keywords	文件夹 路径 便携
+Settings.settingsBackup.caption	备份与恢复
+Settings.settingsBackup.description	可将全部设置导出为文件。导入文件会替换当前设置并重启 WindowTabs。
+Settings.settingsBackup.keywords	导出 导入
+Settings.settingsReset.caption	恢复默认设置
+Settings.settingsReset.description	重置后 WindowTabs 会重启。默认保留应用规则、工作区和分组模板。
+Settings.settingsReset.keywords	恢复默认 出厂
+Notices.lastSession	上次会话
+Notices.restoring	正在恢复…
+Notices.deleted	已删除
+Notices.groupNotOpen	该分组未打开
+Notices.unknownApp	保存时未记录此窗口所属的应用
+Notices.storeApp	无法自动启动此 Microsoft Store 应用。请手动打开应用，然后重试恢复。
+Notices.noWindowLeft	应用正在运行，但没有匹配的窗口
+Notices.noWindowAfterStart	应用已启动，但等待超时，仍未出现窗口
+Notices.appGone	应用文件已不存在
+Notices.notRunning	应用未运行
+General.sessionOff	关闭
+General.sessionWindows	仅恢复已打开的窗口
+General.sessionApps	恢复窗口并启动未运行的应用
+General.settingsImportFiles	设置文件 (*.json;*.txt)|*.json;*.txt|所有文件 (*.*)|*.*
+General.settingsFile	设置文件
+General.openFolder	打开文件夹
+General.export	导出…
+General.import	导入…
+General.settingsFileHelp	如果 WindowTabs.exe 所在的文件夹中有设置文件，WindowTabs 会使用该文件（便携模式）。否则，设置文件位于 %APPDATA%\\WindowTabs。程序会在选定的文件夹中优先读取 WindowTabsSettings.json，找不到时才读取旧版的 WindowTabsSettings.txt。
+General.exported	设置已导出。
+General.reset	重置…
+General.resetConfirm	重置
+General.resetTitle	重置设置
+General.resetMessage	要恢复默认设置并重启 WindowTabs 吗？当前设置会先备份，之后可重新导入。\n\n清除“应用规则”也会删除手势和自定义命令。清除“工作区”也会删除分组模板和上次保存的会话。
+General.resetAlsoClear	同时清除：
+General.importTitle	导入设置
+General.notSettingsFile	此文件不包含 WindowTabs 设置。
+General.tabMenuHint	可在标签右键菜单中单独修改当前分组的此项设置。
+General.startup	启动
+General.tabBehavior	标签行为
+General.taskbar	任务栏
+General.windowSwitcher	窗口切换器
+Appearance.system	跟随系统
+Appearance.light	浅色
+Appearance.dark	深色
+Appearance.explorerPreview	文件资源管理器主题预览
+Appearance.tabColors	标签配色
+Appearance.show	显示
+Appearance.colorPreset	配色预设
+Appearance.custom	自定义
+Appearance.switcherMagic	Magic 卡牌
+Appearance.switcherHorizontal	横向
+Appearance.switcherVertical	纵向
+Appearance.tabStyles.0	连排
+Appearance.tabStyles.1	文件夹
+Appearance.tabStyles.2	悬浮
+Appearance.textBefore	调整前
+Appearance.textAfter	调整后
+Appearance.colorsByCoding	选择“按窗口”或“按应用”并使用“填充”样式时，标签颜色会自动设置。
+Appearance.textAdjusted	为方便阅读，部分标签的文字颜色已自动调整。
+Appearance.resetColors	重置配色
+Appearance.swapActiveInactive	互换选中和未选中标签的颜色
+Appearance.tabLayout	标签布局
+Appearance.resetTabLayout	重置标签布局
+Appearance.presets.0	默认
+Appearance.presets.1	石板灰
+Appearance.presets.2	沙色
+Appearance.presets.3	琥珀橙
+Appearance.presets.4	Windows 强调色
+Appearance.pickerHelp	颜色选择器：方向键调整饱和度和亮度；Shift + 方向键调整色相
+Appearance.chooseColor	选择颜色
+Appearance.decrease	减小
+Appearance.increase	增大
+Shortcuts.keyboard	键盘
+Shortcuts.startHere	从这里开始
+Shortcuts.startHereNote	输入几个字即可查找窗口或分组、执行命令或更改设置。
+Shortcuts.mouse	鼠标
+Shortcuts.keyboardNote	点击快捷键后按下新的组合键。按 Esc 取消。在命令面板中选中命令后按 Alt+Enter 也可设置。
+Shortcuts.restoreDefaultsHelp	将本页的快捷键以及命令面板中命令和列表的快捷键恢复为默认值，同时清除分配给窗口或分组的快捷键。
+Shortcuts.restoreDefaults	恢复默认快捷键
+Shortcuts.inUse	快捷键已被占用
+Shortcuts.inUseByAnotherApp	快捷键已被其他应用占用
+Shortcuts.alreadySet	已是当前快捷键
+Shortcuts.usedByPalette	命令面板已占用（设置快捷键）
+Shortcuts.includeCtrlOrAlt	F1–F24，或含 Ctrl 或 Alt 的组合键
+Shortcuts.includeCtrlAltOrTab	Tab、Shift+Tab、F1–F24，或含 Ctrl 或 Alt 的组合键
+Shortcuts.pressShortcut	请按下快捷键…
+Shortcuts.pressKeys	请依次按键…
+Shortcuts.notSet	未设置
+Commands.borderWidth.description	分组至少有两个窗口时显示边框。置顶时使用独立的边框。
+Commands.borderWidth.keywords	轮廓 描边 粗细 宽度 圆角
+Commands.borderRadius.description	为此分组的边框设置圆角或直角。
+Commands.borderRadius.keywords	弧度 轮廓 形状 圆角
+Commands.useGlobalBorder.description	此分组的边框开关、外观和行为均跟随全局设置。
+Commands.useGlobalBorder.keywords	边框 重置 继承 跟随
+Commands.groupBorderVisible.description	单独控制此分组的边框，不受全局开关影响。
+Commands.borderActiveOnly.caption	仅在此分组激活时显示边框
+Commands.borderActiveOnly.description	其他窗口激活时隐藏此分组的边框。
+Commands.borderActiveOnly.keywords	焦点 非活动 未激活 轮廓
+Commands.borderTabs.caption	此分组的边框包含标签栏
+Commands.borderTabs.description	让此分组的边框沿可见的标签栏延伸。
+Commands.borderTabs.keywords	包围 包含 标签栏 轮廓
+Commands.borderOpacity.description	设置此分组边框的不透明度。分组未激活时边框会变暗。
+Commands.borderOpacity.keywords	透明度 轮廓
+Commands.borderColor.description	选择边框颜色，或沿用此分组已保存的标签颜色。
+Commands.borderColor.keywords	轮廓 描边 强调色
+Commands.switchGroupWindows.caption	切换组内窗口
+Commands.switchGroupWindows.description	从当前标签组中选择要切换到的窗口。
+Commands.splitWords	分屏 窗格
+Commands.splitSwap.description	交换当前窗格和分隔线另一侧的内容。
+Commands.splitEqualize.description	将当前分隔线移到正中间，平分两侧空间。
+Commands.splitTurn.caption	切换分屏方向
+Commands.splitTurn.description	在左右并排和上下排列之间切换当前分屏的布局。
+Commands.splitClosePane.caption	关闭当前窗格
+Commands.splitClosePane.description	移除当前窗格，相邻窗格会扩展以填满空出的区域。窗口仍作为标签保留，不会关闭。
+Commands.splitWithNext.caption	与下一个标签分屏
+Commands.splitWithNext.description	并排显示当前标签和下一个标签。
+Commands.splitEnd.description	退出分屏，恢复为每次只显示一个窗口的标签视图。
+Commands.splitFocusOther.caption	切换到下一个窗格
+Commands.splitFocusOther.description	切换到下一个窗格。如果分屏已收起，会先恢复显示。
+Commands.tabWords	标签
+Commands.renameTab.caption	重命名标签
+Commands.renameTab.description	更改当前标签的名称。留空可重新使用窗口标题。
+Commands.resetTabName.caption	重置标签名称
+Commands.resetTabName.description	移除自定义名称，让标签重新显示窗口标题。
+Commands.pinWords	固定 取消固定 置顶 钉住
+Commands.pinTab.caption	固定标签
+Commands.pinTab.description	固定或取消固定当前标签。固定的标签排在分组最前面，关闭按钮会变成图钉。批量关闭标签时会保留固定的标签。
+Commands.unpinTab.caption	取消固定标签
+Commands.tabColor.caption	标签颜色…
+Commands.tabColor.description	为当前标签选择颜色，或清除已设置的颜色。
+Commands.tabColor.keywords	颜色 着色
+Commands.colorWords	颜色 着色
+Commands.swapTabColors.caption	互换选中和未选中标签的颜色
+Commands.swapTabColors.description	互换选中和未选中标签的背景色。
+Commands.resetTabColors.caption	重置标签配色
+Commands.resetTabColors.description	将标签颜色恢复为所选预设的配色。
+Commands.customTabColor.caption	自定义标签颜色…
+Commands.customTabColor.description	为当前标签选择自定义颜色。
+Commands.rememberTabColor.caption	为此应用记住标签颜色
+Commands.rememberTabColor.description	将当前标签的颜色设为此应用的默认标签颜色。再次执行可清除保存的颜色。
+Commands.rememberGroupColor.caption	为此分组记住标签颜色
+Commands.rememberGroupColor.description	将当前标签的颜色设为分组的默认颜色，适用于跨应用分组和手动创建的分组。再次执行可清除保存的分组颜色。
+Commands.clearTabColor.caption	清除标签颜色
+Commands.clearTabColor.description	清除当前标签的颜色，同时清除为其所属应用和分组保存的颜色。
+Commands.moveTabLeft.caption	向左移动标签
+Commands.moveTabLeft.description	将当前标签向左移动一格。竖排时向上移动。
+Commands.moveTabLeft.keywords	排序 上移
+Commands.moveTabRight.caption	向右移动标签
+Commands.moveTabRight.description	将当前标签向右移动一格。竖排时向下移动。
+Commands.moveTabRight.keywords	排序 下移
+Commands.sortTabs.description	先按应用排列当前分组的标签，同一应用的标签再按窗口标题排列。
+Commands.sortTabs.keywords	排序
+Commands.closeOtherTabs.caption	关闭其他标签
+Commands.closeOtherTabs.description	保留当前标签和已固定的标签，关闭分组中的其他窗口。
+Commands.closeTabsAfter.description	关闭当前标签右侧的窗口。标签栏竖排时，关闭当前标签下方的窗口。已固定的标签会保留。
+Commands.closeTabsAfter.keywords	标签 右侧 下方 之后
+Commands.closeAppTabs.caption	关闭此应用的全部标签
+Commands.closeAppTabs.description	关闭当前分组中此应用的窗口，保留已固定的标签。
+Commands.iconNote	此分组共用一个任务栏图标时可用。
+Commands.tabIconNote	自定义此标签的图片，并在右下角保留原图标。
+Commands.restoreTabIcon.description	移除自定义标签图标，恢复显示窗口原来的图标。
+Commands.changeGroupIcon.keywords	图片 图像
+Commands.restoreGroupIcon.keywords	默认 图片
+Commands.closeAllTabs.caption	关闭全部标签
+Commands.closeAllTabs.description	关闭分组中的所有窗口，固定的标签除外。
+Commands.detachTab.caption	将标签移到新分组
+Commands.detachTab.description	将当前标签单独移到一个新分组。
+Commands.detachTab.keywords	分离 取消分组
+Commands.ungroupTabs.caption	解除此分组
+Commands.ungroupTabs.description	将分组拆成独立窗口，当前窗口留在原位。
+Commands.ungroupTabs.keywords	打散 取消分组 拆分 全部拆出 分离
+Commands.groupApp.caption	合并此应用的窗口
+Commands.groupApp.description	将此应用的其他窗口并入当前分组，包括单独的窗口和其他分组中的窗口。
+Commands.groupApp.keywords	合并 归组 汇总 加入 窗口
+Commands.newGroupDescription	选择已打开的窗口，组成一个新的标签组。
+Commands.addExisting.description	选择一个或多个已打开的窗口，加入当前分组。
+Commands.addExisting.keywords	合并窗口 加入分组
+Commands.moveTabToGroup.caption	将标签移到其他分组…
+Commands.moveTabToGroup.description	为当前标签选择目标分组。可以按分组名称或组内任一标签的标题搜索。
+Commands.moveTabToGroup.keywords	加入 合并
+Commands.groupNote	更改仅对当前分组生效。要调整新分组的默认值，请打开“设置”。
+Commands.iconsOnly.description	隐藏当前分组的标签标题，只显示图标。再次执行可恢复标题。
+Commands.iconsOnly.keywords	标题 紧凑
+Commands.groupTopmost.caption	窗口或分组置顶
+Commands.groupTopmost.description	让当前窗口或标签组保持在其他窗口上方。再次执行可取消置顶。
+Commands.groupTopmost.keywords	始终置顶 窗口行为
+Commands.keepWindowSizes.description	切换标签时，每个窗口都会恢复到自己的大小和位置。
+Commands.keepWindowSizes.keywords	独立窗口 窗口行为
+Commands.groupTabPosition.keywords	移动 顶部 底部 左侧 右侧
+Commands.groupTabAlignment.keywords	移动 对齐 居中
+Commands.groupAutoHide.keywords	收起
+Commands.combineGroupIcons.keywords	合并 任务栏
+Commands.tabsForApp.caption	此应用使用标签
+Commands.tabsForApp.description	为当前窗口所属的应用开启或关闭标签。
+Commands.tabsForApp.keywords	启用 禁用 应用
+Commands.autoGroupApp.caption	自动将此应用的窗口分组
+Commands.autoGroupApp.description	让当前应用新打开的窗口自动归组。
+Commands.autoGroupApp.keywords	应用 分组
+Commands.numberShortcutForApp.caption	在此应用中按数字切换标签
+Commands.numberShortcutForApp.description	在当前应用中，用数字快捷键切换到对应位置的标签。
+Commands.numberShortcutForApp.keywords	数字 应用
+Commands.tabShortcutsForApp.caption	在此应用中使用标签快捷键
+Commands.tabShortcutsForApp.description	关闭后，标签快捷键（包括数字快捷键）由此应用处理。WindowTabs 的全局快捷键仍然有效。
+Commands.tabShortcutsForApp.keywords	排除 黑名单 应用 按键
+Commands.mouseGesturesForApp.caption	在此应用中使用手势
+Commands.mouseGesturesForApp.description	关闭后，此应用中的所有手势（包括全局手势）都会停用。右键点击和右键拖动由应用自行处理。
+Commands.mouseGesturesForApp.keywords	鼠标手势 排除 右键
+Commands.restoreWorkspaceNamed.caption	恢复工作区…
+Commands.restoreWorkspaceNamed.description	选择一个已保存的工作区，恢复其中的窗口和布局。
+Commands.restoreWorkspaceNamed.keywords	布局
+Commands.deleteWorkspace.caption	删除工作区…
+Commands.deleteWorkspace.description	选择已保存的工作区后会立即删除该记录。已打开的窗口不会关闭。
+Commands.deleteWorkspace.keywords	移除 布局
+Commands.openSettings.caption	打开设置
+Commands.openSettings.description	打开 WindowTabs 设置，调整外观、快捷键和应用规则。
+Commands.openSettings.keywords	偏好 选项
+Commands.settingsPage.keywords	打开 页面
+Commands.exit.description	退出 WindowTabs，让各窗口恢复独立显示。
+Commands.exit.keywords	退出 关闭
+Commands.refreshWindows.caption	重新扫描窗口
+Commands.refreshWindows.description	重新查找 WindowTabs 遗漏的已打开窗口，并将符合条件的窗口加入分组。
+Commands.refreshWindows.keywords	刷新 重新加载
+Commands.minimizeWindow.caption	最小化窗口
+Commands.minimizeWindow.description	最小化当前窗口。
+Commands.minimizeWindow.keywords	窗口 最小化 隐藏
+Commands.toggleMaximizeWindow.caption	最大化或还原窗口
+Commands.toggleMaximizeWindow.description	将当前窗口最大化。如果窗口已最大化，则还原到之前的大小。
+Commands.toggleMaximizeWindow.keywords	窗口 最大化 还原 恢复
+Commands.snapWindowLeft.caption	将窗口贴靠到屏幕左半边
+Commands.snapWindowLeft.description	将当前窗口放到所在屏幕的左半边。
+Commands.snapWindowLeft.keywords	窗口 左半屏 左半屏幕 贴靠 分屏
+Commands.snapWindowRight.caption	将窗口贴靠到屏幕右半边
+Commands.snapWindowRight.description	将当前窗口放到所在屏幕的右半边。
+Commands.snapWindowRight.keywords	窗口 右半屏 右半屏幕 贴靠 分屏
+Commands.moveWindowNextMonitor.caption	移动窗口到下一个显示器
+Commands.moveWindowNextMonitor.description	将当前窗口移到下一块屏幕。
+Commands.moveWindowNextMonitor.keywords	窗口 显示器 屏幕 移动 副屏
+Commands.closeWindow.caption	关闭窗口
+Commands.closeWindow.description	关闭当前窗口（无论是否有标签）。
+Commands.closeWindow.keywords	窗口 关闭
+Commands.systemScreenshot.caption	系统截图
+Commands.systemScreenshot.description	打开 Windows 截图工具（ms-screenclip:）。
+Commands.systemScreenshot.keywords	截图 截屏 识字 OCR
+GroupEditor.noNewWindow	应用未打开新窗口，可能只支持单个窗口。
+GroupEditor.temporaryTab	临时标签。应用规则不变。
+GroupEditor.undo	撤销 (Ctrl+Z)
+GroupEditor.redo	重做 (Ctrl+Y)
+GroupEditor.groupByApp	按应用分组
+GroupEditor.previews	显示预览
+GroupEditor.previewSetting.caption	分组编辑器中的窗口预览
+GroupEditor.previewSetting.description	在分组编辑器中显示窗口预览。一行放不下时会自动换行。
+GroupEditor.previewSetting.keywords	分组编辑器 缩略图 预览
+GroupEditor.title	编辑分组
+GroupEditor.save	保存
+GroupEditor.hint	拖动标签可调整顺序，也可将标签拖入窗格。点击窗格一角的按钮可拆分窗格。右键点击标签可查看更多操作。按 Esc 返回分组列表。
+GroupEditor.noGroup	当前桌面上没有可编辑的分组或窗口。
+GroupEditor.groupedByApp	已按应用分组。
+GroupEditor.nothingChanged	未做任何更改。
+GroupEditor.dropHere	将窗口拖到这里
+GroupEditor.splitButton	拆分此窗格
+GroupEditor.closeBin	保存时关闭
+GroupEditor.closeBinEmpty	拖到这里，保存时关闭窗口
+GroupEditor.closeRow	保存时关闭此分组的窗口
+GroupEditor.newGroup	新建分组
+GroupEditor.notGrouped	未分组
+GroupEditor.moveTo	移到
+GroupEditor.closeOnSave	保存时关闭
+GroupEditor.closeSelectedOnSave	保存时关闭选中的窗口
+GroupEditor.keepOpen	保持打开
+GroupEditor.goToWindow	切换到此窗口
+GroupEditor.expandRow	展开
+GroupEditor.collapseRow	折叠
+GroupEditor.overviewHint	将标签拖到其他行，或拖到“+ 新建分组”。要合并两个分组，按住一行的空白处拖到另一行。右键点击可查看更多操作。
+GroupEditor.leavePane	移出窗格
+GroupEditor.mergeInto	合并到
+GroupEditor.ungroup	解除分组
+CommandLine.usage	用法：WindowTabs [选项]\n\n选项：\n  -c, --command <id> [选项名]   按 ID 执行命令。如果命令有多个选项，\n                                请使用命令面板中显示的选项名称。\n  -w, --workspace <名称>        恢复已保存的工作区。\n  -g, --group <程序>...         启动指定程序，将它们打开的窗口合并到同一分组。\n      --commands                列出所有命令及其 ID。\n      --workspaces              列出所有已保存的工作区名称。\n  -h, --help                    显示本帮助。\n\n不带选项时，WindowTabs 会启动并替换已在运行的实例。\n\n示例：\n  WindowTabs --commands\n  WindowTabs --workspaces\n  WindowTabs --command next-tab\n  WindowTabs --command tab-color 蓝色\n  WindowTabs --command group-tab-position 左侧\n  WindowTabs --command restore-workspace-named "Project A"\n  WindowTabs --workspace "Project A"\n  WindowTabs --group notepad.exe "C:\\Program Files\\App\\app.exe"\n\n窗口命令会作用于前台窗口。建议通过快捷方式或热键工具执行。\n如果在终端中执行，操作对象就是终端窗口本身。
+CommandLine.seeHelp	运行 WindowTabs --help 查看可用选项。
+CommandLine.notListening	正在运行的 WindowTabs 未响应命令。请重启 WindowTabs 后重试。
+TabSearch.prompt	输入窗口标题或应用名称以切换窗口
+TabSearch.noMatches	没有匹配的窗口。
+TabSearch.otherDesktop	其他桌面
+TabSearch.actions	操作
+TabSearch.groups	分组
+TabSearch.actionPrompt	输入命令或设置名称
+TabSearch.groupPrompt	输入分组名称、窗口标题或应用名称以切换分组
+TabSearch.choicePrompt	选择一项，或输入文字筛选
+TabSearch.noActions	没有匹配的命令或设置。
+TabSearch.noGroups	没有匹配的分组。
+TabSearch.noOpenGroups	当前没有打开的分组。
+TabSearch.noChoices	没有匹配的选项。
+TabSearch.colorRefused	请按 #RRGGBB 格式输入颜色值。
+TabSearch.setShortcut	设置快捷键
+TabSearch.on	开
+TabSearch.off	关
+WindowsShortcuts.common	常用快捷键
+WindowsShortcuts.screenOcr	屏幕取词（OCR）
+WindowsShortcuts.find	搜索名称或按键
+WindowsShortcuts.maximizeWindow	最大化窗口
+WindowsShortcuts.restoreOrMinimize	还原或最小化窗口
+WindowsShortcuts.moveMonitorRight	移到右侧显示器
+WindowsShortcuts.moveMonitorLeft	移到左侧显示器
+WindowsShortcuts.groups.0	Windows 系统
+WindowsShortcuts.groups.1	开始菜单
+WindowsShortcuts.groups.2	开始菜单
+WindowsShortcuts.groups.3	按打开顺序切换窗口
+WindowsShortcuts.groups.4	关闭当前窗口；在桌面上则打开关机对话框
+WindowsShortcuts.groups.5	打开当前窗口的系统菜单
+WindowsShortcuts.groups.6	选择已打开的窗口
+WindowsShortcuts.groups.7	后退
+WindowsShortcuts.groups.8	前进
+WindowsShortcuts.groups.9	上移一屏
+WindowsShortcuts.groups.10	下移一屏
+WindowsShortcuts.groups.11	将当前窗口截图复制到剪贴板
+WindowsShortcuts.groups.12	打开截图工具或复制全屏（取决于设置）
+WindowsShortcuts.groups.13	聚焦第一项建议操作（如有）
+WindowsShortcuts.groups.14	将焦点从 Windows 沙盒切回主机
+WindowsShortcuts.groups.15	关闭当前文档
+WindowsShortcuts.groups.16	刷新窗口
+WindowsShortcuts.groups.17	刷新窗口
+WindowsShortcuts.groups.18	刷新窗口
+WindowsShortcuts.groups.19	关闭或停止当前操作
+WindowsShortcuts.groups.20	在窗口内依次切换焦点
+WindowsShortcuts.groups.21	激活菜单栏
+WindowsShortcuts.groups.22	切换键盘布局
+WindowsShortcuts.groups.23	切换中文输入法
+WindowsShortcuts.groups.24	快速设置（Windows 11）或操作中心（Windows 10）
+WindowsShortcuts.groups.25	聚焦 Windows 提示
+WindowsShortcuts.groups.26	切换 HDR
+WindowsShortcuts.groups.27	Copilot 或搜索（Windows 11）
+WindowsShortcuts.groups.28	显示或隐藏日期和时间
+WindowsShortcuts.groups.29	贴靠到屏幕下半部
+WindowsShortcuts.groups.30	贴靠到屏幕上半部
+WindowsShortcuts.groups.31	听写时聚焦键盘
+WindowsShortcuts.groups.32	在支持的应用中将麦克风静音或取消静音
+WindowsShortcuts.groups.33	速览桌面
+WindowsShortcuts.groups.34	切换颜色滤镜（需先启用此快捷键）
+WindowsShortcuts.groups.35	切换讲述人
+WindowsShortcuts.groups.36	查找网络计算机
+WindowsShortcuts.groups.37	快速助手
+WindowsShortcuts.groups.38	黑屏时重置显卡驱动
+WindowsShortcuts.groups.39	上一个输入法
+WindowsShortcuts.groups.40	打开声音输出设置（Windows 11）
+WindowsShortcuts.groups.41	关闭放大镜
+WindowsShortcuts.groups.42	反馈中心
+WindowsShortcuts.groups.43	用输入法重新转换文字
+WindowsShortcuts.groups.44	游戏栏
+WindowsShortcuts.groups.45	语音输入
+WindowsShortcuts.groups.46	最小化或还原其他窗口
+WindowsShortcuts.groups.47	回顾（仅限支持此功能的电脑）
+WindowsShortcuts.groups.48	打开投放面板，选择无线显示器
+WindowsShortcuts.groups.49	锁定计算机
+WindowsShortcuts.groups.50	最小化所有窗口
+WindowsShortcuts.groups.51	放大镜缩小
+WindowsShortcuts.groups.52	通知和日历
+WindowsShortcuts.groups.53	锁定或解锁屏幕旋转
+WindowsShortcuts.groups.54	选择投影模式
+WindowsShortcuts.groups.55	打开系统设置中的「关于」
+WindowsShortcuts.groups.56	表情符号面板
+WindowsShortcuts.groups.57	表情符号面板
+WindowsShortcuts.groups.58	放大镜放大
+WindowsShortcuts.groups.59	保存全屏截图到「图片」中的「屏幕截图」
+WindowsShortcuts.groups.60	Windows 搜索
+WindowsShortcuts.groups.61	还原窗口高度
+WindowsShortcuts.groups.62	UWP 应用全屏
+WindowsShortcuts.groups.63	还原已最小化的窗口
+WindowsShortcuts.groups.64	录制屏幕区域
+WindowsShortcuts.groups.65	使用截图工具提取文字
+WindowsShortcuts.groups.66	上一个键盘布局
+WindowsShortcuts.groups.67	垂直拉伸窗口
+WindowsShortcuts.groups.68	切换通知焦点
+WindowsShortcuts.groups.69	下一个键盘布局
+WindowsShortcuts.groups.70	辅助功能设置
+WindowsShortcuts.groups.71	小组件
+WindowsShortcuts.groups.72	开始按钮快捷菜单
+WindowsShortcuts.groups.73	在桌面和 Windows 混合现实之间切换输入（旧版系统）
+WindowsShortcuts.groups.74	贴靠布局（Windows 11）
+WindowsShortcuts.groups.75	文本编辑
+WindowsShortcuts.groups.76	删除前一个字符
+WindowsShortcuts.groups.77	删除后一个字符
+WindowsShortcuts.groups.78	全选
+WindowsShortcuts.groups.79	粗体
+WindowsShortcuts.groups.80	斜体
+WindowsShortcuts.groups.81	下划线
+WindowsShortcuts.groups.82	删除前一个词
+WindowsShortcuts.groups.83	删除后一个词
+WindowsShortcuts.groups.84	上一个词
+WindowsShortcuts.groups.85	下一个词
+WindowsShortcuts.groups.86	下一段
+WindowsShortcuts.groups.87	上一段
+WindowsShortcuts.groups.88	文档开头
+WindowsShortcuts.groups.89	文档末尾
+WindowsShortcuts.groups.90	查找文本
+WindowsShortcuts.groups.91	替换文本
+WindowsShortcuts.groups.92	粘贴为纯文本
+WindowsShortcuts.groups.93	复制所选内容
+WindowsShortcuts.groups.94	粘贴剪贴板内容
+WindowsShortcuts.groups.95	剪切
+WindowsShortcuts.groups.96	重做
+WindowsShortcuts.groups.97	下一行
+WindowsShortcuts.groups.98	上一行
+WindowsShortcuts.groups.99	前一个字符
+WindowsShortcuts.groups.100	后一个字符
+WindowsShortcuts.groups.101	行首
+WindowsShortcuts.groups.102	行尾
+WindowsShortcuts.groups.103	向下翻页
+WindowsShortcuts.groups.104	向上翻页
+WindowsShortcuts.groups.105	缩进到下一个制表位
+WindowsShortcuts.groups.106	向下扩展选区一个段落
+WindowsShortcuts.groups.107	向上扩展选区一个段落
+WindowsShortcuts.groups.108	选取至文末
+WindowsShortcuts.groups.109	选取至文首
+WindowsShortcuts.groups.110	选取前一个词
+WindowsShortcuts.groups.111	选取后一个词
+WindowsShortcuts.groups.112	向下选取一行
+WindowsShortcuts.groups.113	向上选取一行
+WindowsShortcuts.groups.114	选取至行尾
+WindowsShortcuts.groups.115	选取至行首
+WindowsShortcuts.groups.116	选取前一个字符
+WindowsShortcuts.groups.117	选取后一个字符
+WindowsShortcuts.groups.118	向下选取一页
+WindowsShortcuts.groups.119	向上选取一页
+WindowsShortcuts.groups.120	文件资源管理器
+WindowsShortcuts.groups.121	聚焦地址栏
+WindowsShortcuts.groups.122	聚焦地址栏
+WindowsShortcuts.groups.123	项目属性
+WindowsShortcuts.groups.124	返回上一个浏览过的文件夹
+WindowsShortcuts.groups.125	返回上一个浏览过的文件夹
+WindowsShortcuts.groups.126	前进到下一个浏览过的文件夹
+WindowsShortcuts.groups.127	上级文件夹
+WindowsShortcuts.groups.128	显示或隐藏预览窗格
+WindowsShortcuts.groups.129	显示或隐藏详细信息窗格
+WindowsShortcuts.groups.130	移入回收站
+WindowsShortcuts.groups.131	移入回收站
+WindowsShortcuts.groups.132	直接删除所选项，不移入回收站
+WindowsShortcuts.groups.133	聚焦文件搜索框
+WindowsShortcuts.groups.134	聚焦文件搜索框
+WindowsShortcuts.groups.135	搜索文件
+WindowsShortcuts.groups.136	新建资源管理器窗口
+WindowsShortcuts.groups.137	自动调整列宽（小键盘）
+WindowsShortcuts.groups.138	展开导航窗格中的文件夹
+WindowsShortcuts.groups.139	新建文件夹
+WindowsShortcuts.groups.140	上一个标签页
+WindowsShortcuts.groups.141	新建标签页
+WindowsShortcuts.groups.142	关闭当前标签页（若为最后一个，则同时关闭窗口）
+WindowsShortcuts.groups.143	下一个标签页
+WindowsShortcuts.groups.144	转到文件列表底部
+WindowsShortcuts.groups.145	转到文件列表顶部
+WindowsShortcuts.groups.146	重命名项目
+WindowsShortcuts.groups.147	激活地址栏以编辑路径
+WindowsShortcuts.groups.148	刷新文件夹
+WindowsShortcuts.groups.149	切换资源管理器窗格
+WindowsShortcuts.groups.150	切换全屏
+WindowsShortcuts.groups.151	折叠文件夹或选择上级
+WindowsShortcuts.groups.152	展开文件夹或选择子项
+WindowsShortcuts.groups.153	扩大文件选择范围
+WindowsShortcuts.groups.154	移动焦点并保留选择
+WindowsShortcuts.groups.155	项目右键菜单
+WindowsShortcuts.groups.156	展开所有子文件夹（小键盘）
+WindowsShortcuts.groups.157	展开文件夹（小键盘）
+WindowsShortcuts.groups.158	折叠文件夹（小键盘）
+WindowsShortcuts.groups.159	虚拟桌面
+WindowsShortcuts.groups.160	新建虚拟桌面
+WindowsShortcuts.groups.161	下一个虚拟桌面
+WindowsShortcuts.groups.162	上一个虚拟桌面
+WindowsShortcuts.groups.163	关闭当前虚拟桌面
+WindowsShortcuts.groups.164	任务栏
+WindowsShortcuts.groups.165	聚焦通知区域的第一个图标
+WindowsShortcuts.groups.166	将焦点移到下一个任务栏应用
+WindowsShortcuts.groups.167	在任务栏导航时将焦点移到上一个应用
+WindowsShortcuts.groups.168	焦点在任务栏项目上时打开任务栏设置
+WindowsShortcuts.groups.169	移动当前焦点所在的任务栏图标
+WindowsShortcuts.groups.170	命令提示符
+WindowsShortcuts.groups.171	复制选中文本，无选区时发送中断请求
+WindowsShortcuts.groups.172	复制控制台选区
+WindowsShortcuts.groups.173	粘贴到控制台
+WindowsShortcuts.groups.174	粘贴到控制台
+WindowsShortcuts.groups.175	进入标记模式
+WindowsShortcuts.groups.176	在标记模式下选择矩形文本块
+WindowsShortcuts.groups.177	移动控制台光标
+WindowsShortcuts.groups.178	控制台上一页
+WindowsShortcuts.groups.179	控制台下一页
+WindowsShortcuts.groups.180	标记模式下移到缓冲区开头
+WindowsShortcuts.groups.181	标记模式下移到缓冲区末尾
+WindowsShortcuts.groups.182	删除至行首，空行时滚动到缓冲区顶部
+WindowsShortcuts.groups.183	删除至行尾，空行时返回提示符
+WindowsShortcuts.groups.184	向上滚动历史输出
+WindowsShortcuts.groups.185	向下滚动历史输出
+WindowsShortcuts.groups.186	插入短破折号“–”（放大镜关闭时）
+WindowsShortcuts.groups.187	插入长破折号“—”
+WindowsShortcuts.groups.188	菜单导航
+WindowsShortcuts.groups.189	关闭子菜单
+WindowsShortcuts.groups.190	打开子菜单
+WindowsShortcuts.groups.191	对话框
+WindowsShortcuts.groups.192	展开当前列表
+WindowsShortcuts.groups.193	切换到对话框中的下一个标签页
+WindowsShortcuts.groups.194	切换到对话框中的上一个标签页
+WindowsShortcuts.groups.195	下一个控件
+WindowsShortcuts.groups.196	上一个控件
+WindowsShortcuts.groups.197	切换当前焦点所在复选框的勾选状态
+WindowsShortcuts.groups.198	文件选择框中的上级文件夹
+WindowsShortcuts.groups.199	切换同组的单选项
+WindowsShortcuts.groups.200	设置
+WindowsShortcuts.groups.201	浏览设置项
+WindowsShortcuts.groups.202	上一个设置页面
+WindowsShortcuts.groups.203	激活设置项
+WindowsShortcuts.groups.204	激活设置项
+WindowsShortcuts.groups.205	上一个设置控件
+WindowsShortcuts.groups.206	下一个设置控件
+WindowsShortcuts.groups.207	Windows 10 旧版功能
+WindowsShortcuts.groups.208	打开 Cortana（旧版 Windows 10）
+WindowsShortcuts.groups.209	超级按钮菜单
+WindowsShortcuts.groups.210	查看任务栏联系人的提醒（旧版人脉功能）
+WindowsShortcuts.groups.211	显示全屏应用中的命令
+WindowsShortcuts.groups.212	移动开始菜单磁贴
+WindowsShortcuts.groups.213	将开始菜单磁贴组合成文件夹
+WindowsCommands.quickAdd	快速添加 Windows 命令
+WindowsCommands.find	搜索名称或命令
+WindowsCommands.groups.0	应用和文件
+WindowsCommands.groups.1	计算器
+WindowsCommands.groups.2	记事本
+WindowsCommands.groups.3	截图工具
+WindowsCommands.groups.4	画图
+WindowsCommands.groups.5	字符映射表
+WindowsCommands.groups.6	文件资源管理器
+WindowsCommands.groups.7	下载文件夹
+WindowsCommands.groups.8	回收站
+WindowsCommands.groups.9	系统工具
+WindowsCommands.groups.10	任务管理器
+WindowsCommands.groups.11	远程桌面连接
+WindowsCommands.groups.12	控制面板
+WindowsCommands.groups.13	事件查看器
+WindowsCommands.groups.14	音量合成器
+WindowsCommands.groups.15	资源监视器
+WindowsCommands.groups.16	系统信息
+WindowsCommands.groups.17	放大镜
+WindowsCommands.groups.18	屏幕键盘
+WindowsCommands.groups.19	Windows 设置
+WindowsCommands.groups.20	显示设置
+WindowsCommands.groups.21	声音设置
+WindowsCommands.groups.22	蓝牙设置
+WindowsCommands.groups.23	网络和 Internet 设置
+WindowsCommands.groups.24	启动应用
+WindowsCommands.groups.25	已安装的应用
+WindowsCommands.groups.26	Windows 更新
+WindowsCommands.groups.27	电源和会话
+WindowsCommands.groups.28	立即重启
+WindowsCommands.groups.29	60 秒后重启
+WindowsCommands.groups.30	立即关机
+WindowsCommands.groups.31	60 秒后关机
+WindowsCommands.groups.32	注销
+WindowsCommands.groups.33	休眠
+WindowsCommands.groups.34	取消计划的关机或重启
+MouseGestures.quickAddShortcut	快速添加 Windows 快捷键
+MouseGestures.clipboardHistory	剪贴板历史记录
+MouseGestures.windowsSettings	Windows 设置
+MouseGestures.runDialog	运行对话框
+MouseGestures.snapLeft	向左贴靠窗口
+MouseGestures.snapRight	向右贴靠窗口
+MouseGestures.paste	粘贴
+MouseGestures.undo	撤销
+MouseGestures.showDesktop	显示或隐藏桌面
+MouseGestures.taskManager	任务管理器
+MouseGestures.taskView	任务视图
+MouseGestures.edgeOrCorner	屏幕边缘或热角
+MouseGestures.middleClick	中键点击
+MouseGestures.cornerDwell	屏幕热角
+MouseGestures.pickScreenPosition	请在屏幕示意图上选择触发位置。
+MouseGestures.keyPress	按键
+MouseGestures.triggerKey	触发按键或组合键
+MouseGestures.needTriggerKey	请先录制触发按键。
+MouseGestures.directions	方向手势
+MouseGestures.freehand	自由绘制
+MouseGestures.samplesLabel	手势样本
+MouseGestures.testGesture	试画
+MouseGestures.testHint	在这里再画一次，测试识别效果
+MouseGestures.drawSample	按住鼠标按钮，一笔画出手势
+MouseGestures.currentGesture	当前手势
+MouseGestures.trialMatch	已匹配当前手势
+MouseGestures.trialOther	匹配到其他手势
+MouseGestures.candidateRanking	候选手势（按相似度排序）
+MouseGestures.ambiguousMatch	两个手势太像，无法区分
+MouseGestures.trialMiss	未能明确识别
+MouseGestures.saveAsSample	保存为样本
+MouseGestures.addSample	添加样本
+MouseGestures.removeSample	删除此样本
+MouseGestures.similarShape	相似手势
+MouseGestures.recordedSamples	已录入的样本
+MouseGestures.validSample	请画长一些再松开鼠标，以便记录样本。
+MouseGestures.scopes	作用于
+MouseGestures.everywhere	全局
+MouseGestures.allApps	所有应用
+MouseGestures.addApp	添加应用
+MouseGestures.addAction	添加动作
+MouseGestures.drawInstead	用鼠标画出手势
+MouseGestures.hideDrawing	收起手绘区域
+MouseGestures.editAction	编辑动作
+MouseGestures.gesture	手势
+MouseGestures.action	动作
+MouseGestures.does	执行
+MouseGestures.commandKind	命令
+MouseGestures.shortcutSequence	快捷键（最多连续输入 3 组）
+MouseGestures.keysKind	快捷键
+MouseGestures.runKind	程序
+MouseGestures.resetEverywhere	恢复默认的全局手势
+MouseGestures.resetApp	恢复此应用的默认手势
+MouseGestures.legend	在圆圈处按住鼠标右键，拖到箭头处松开
+MouseGestures.targetWindow	手势始终作用于按下右键时指针所在的窗口，即使拖到其他窗口也是如此。
+MouseGestures.holdToDrag	要在应用中右键拖动，请按住右键稍等再拖，或先按住 Shift、Ctrl 或 Alt。
+MouseGestures.passedToApp	右键操作已交由应用处理
+MouseGestures.browserPreset	浏览器手势预设
+MouseGestures.explorerPreset	文件资源管理器手势预设
+MouseGestures.startEmpty	不使用预设
+MouseGestures.noGesturesAdded	还没有添加手势。
+MouseGestures.appGesturesOff	此应用已关闭手势，包括全局手势。
+MouseGestures.noOwnGestures	尚未为此应用设置专用手势。全局手势仍然有效。
+MouseGestures.everywhereOff	全局手势已关闭，各应用的专用手势仍可使用。打开“全局”开关即可重新启用全局手势。
+MouseGestures.useEverywhere	使用全局手势
+MouseGestures.back	后退
+MouseGestures.forward	前进
+MouseGestures.closeWebTab	关闭浏览器标签页
+MouseGestures.upOneFolder	转到上一级文件夹
+MouseGestures.pickOne	选择手势
+MouseGestures.orDraw	从上方选择手势，或用鼠标在此画出手势
+MouseGestures.thisApp	此应用
+MouseGestures.findCommand	搜索命令
+MouseGestures.keepGoing	继续绘制…
+MouseGestures.tooShort	手势轨迹太短，请重试。
+MouseGestures.tooMany	手势最多只能有两段
+MouseGestures.notRecognized	未识别出手势。最多可画两段，每段只能向上、下、左或右移动。
+MouseGestures.usedEverywhere	全局动作
+MouseGestures.used	已分配
+MouseGestures.replaceAction	替换动作
+MouseGestures.runCommand	执行 WindowTabs 命令
+MouseGestures.sendKeys	发送快捷键
+MouseGestures.runProgram	运行程序或脚本
+MouseGestures.chooseCommand	选择命令…
+MouseGestures.programTarget	程序、脚本或链接
+MouseGestures.programArgs	参数（可选）
+MouseGestures.runHidden	启动时隐藏窗口
+MouseGestures.runHiddenHelp	运行后台脚本时，开启此选项可隐藏控制台窗口。如果需要查看或操作应用窗口，请保持关闭。
+MouseGestures.chooseApp	选择应用
+MouseGestures.browseFile	浏览文件…
+MouseGestures.noInstalledApps	没有找到应用。请点击“浏览文件…”选择文件。
+MouseGestures.chooseProgram	选择程序
+MouseGestures.executableFiles	程序 (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|所有文件 (*.*)|*.*
+MouseGestures.name	名称（可选）
+MouseGestures.add	添加
+MouseGestures.needGesture	请先在上方选择一个手势。
+MouseGestures.needCommand	选择要执行的命令。
+MouseGestures.needKeys	单击快捷键输入框，然后按下要发送的组合键。
+MouseGestures.needTarget	请输入要运行的程序路径、脚本或命令。
+MouseGestures.edgeTop	屏幕上边缘
+MouseGestures.edgeBottom	屏幕下边缘
+MouseGestures.edgeLeft	屏幕左边缘
+MouseGestures.edgeRight	屏幕右边缘
+MouseGestures.scrollUp	向上滚动
+MouseGestures.scrollDown	向下滚动
+MouseGestures.cornerTopLeft	左上角
+MouseGestures.cornerTopRight	右上角
+MouseGestures.cornerBottomLeft	左下角
+MouseGestures.cornerBottomRight	右下角
+MouseGestures.chooseAction	请选择动作
+MouseGestures.noAction	无
+MouseGestures.deleteBinding	删除绑定
+MouseGestures.removeAction	移除动作
+MouseGestures.customCommandsHeading	自定义程序与命令
+MouseGestures.customCommandsNote	通过快捷键、命令面板或鼠标手势直接启动常用程序、脚本或系统工具。
+MouseGestures.addCustomCommand	添加程序或命令
+MouseGestures.editCustomCommand	编辑程序或命令
+MouseGestures.customCommandsEmpty	还没有自定义程序或命令。
+AppRules.differentPermissions	权限不同
+AppRules.permissionGuide	标有“权限不同”的应用仍可在下方添加到分组。若要合并任务栏图标，请让 WindowTabs 和组内所有应用以相同权限运行。建议优先使用普通权限。
+AppRules.permissionHint	权限不同，仍可分组，但切换窗口可能受限。若要合并任务栏图标，请让 WindowTabs 和组内所有应用以相同权限运行。
+AppRules.addApplication	添加应用
+AppRules.deleteRule	删除
+AppRules.applicationRuleExists	此应用已有分组规则。
+AppRules.groupingRules	跨应用分组
+AppRules.applications	应用
+AppRules.addGroup	添加分组
+AppRules.noGroups	点击“添加分组”，将不同应用的窗口放进同一组。
+AppRules.selectRule	选择要编辑的分组或规则。更改会自动保存。
+AppRules.newRule	新规则
+AppRules.groupRulesHelp	将不同应用的窗口放进同一组。点击组内的应用，可按窗口标题、标签标题、窗口类名或命令行筛选窗口，也可将应用移出分组。若已启用的规则适用于该应用的全部窗口，上方列表中该应用的设置将无法更改。
+AppRules.handMadeHelp	点击“新建分组”或将标签拖到一起即可创建分组。WindowTabs 重启时会先恢复仍开着的窗口所属的手动分组，再应用分组规则和自动分组。“解除分组”会删除该组记录，并将组内仍开着的窗口分开。
+AppRules.application	应用
+AppRules.chooseApplication	添加应用
+AppRules.ungroup	解除分组
+AppRules.removeFromGroup	从分组中移除
+AppRules.multiPickHint	按住 Ctrl 键并点击可选择多个应用
+AppRules.browseApplication	浏览…
+AppRules.findApplication	查找应用
+AppRules.applicationFiles	应用 (*.exe)|*.exe
+AppRules.allWindows	全部窗口
+AppRules.targetGroup	目标分组
+AppRules.chooseGroup	现有分组
+AppRules.enabled	启用
+AppRules.addRule	添加规则
+AppRules.invalidRule	分组规则无效
+AppRules.requiredFields	请选择应用和目标分组。
+AppRules.requiredTitle	请填写要匹配的内容。
+AppRules.windowTitle	窗口标题
+AppRules.windowClass	窗口类名
+AppRules.commandLine	命令行
+AppRules.tabTitle	标签标题
+AppRules.tabTitleHint	按标签上显示的标题匹配。如果重命名过标签，则使用你设置的名称。
+AppRules.windowTitleHint	窗口标题栏中的文字可能会随窗口内容变化。
+AppRules.windowClassHint	窗口类名是应用用来标识窗口类型的名称，重启应用后通常不变。窗口标题经常变化时，适合按类名匹配。
+AppRules.commandLineHint	只匹配启动参数，不包含程序路径。多个应用都通过 pythonw 或 java 等同一程序启动时，可用参数区分它们。
+AppRules.menuHeading	要加入分组的窗口
+AppRules.noArguments	未找到此应用当前已打开窗口的启动参数。
+AppRules.openWindowsNow	点击下方的值即可添加。每行填一个值，匹配任意一行即可。
+AppRules.noOpenWindows	此应用目前没有打开的窗口。
+AppRules.chipTip	可选择全部窗口，或按窗口标题、标签标题、窗口类名或命令行筛选。也可将应用移出分组。
+AppRules.description	选择哪些应用使用标签。勾选“自动分组”后，同一应用的窗口会归入同一组。展开应用可查看它的窗口。
+AppRules.tabs	标签
+AppRules.autoGroup	自动分组
+AppRules.windowsApps	Windows 应用
+AppRules.temporaryGroup	此应用未启用标签。重启 WindowTabs 后，此窗口不会自动回到该分组。
+AppRules.unidentifiedWindow	WindowTabs 无法识别此窗口，重启后无法将它放回原分组。
+AppRules.notKept	其他窗口用过相同的标题。重启 WindowTabs 后，此窗口不会自动回到该分组。
+AppRules.handMadeGroups	手动分组的窗口
+AppRules.scanning	正在扫描…
+Workspaces.workspace	工作区
+Workspaces.group	分组
+Workspaces.expectedNumber	此处应为有效的整数。
+Workspaces.expectedText	此处应为文本。
+Workspaces.invalidDimensions	保存的窗口尺寸无效。
+Workspaces.attachmentFailed	恢复后无法确认窗口是否已归入目标分组。
+Workspaces.independentWindows	独立窗口
+Workspaces.launchMissing	找不到窗口时自动启动对应应用
+Workspaces.launchMissingDescription	手动恢复工作区或分组时，如果找不到某个窗口，WindowTabs 会启动对应的应用并重试。
+Workspaces.includeIndependent	包含独立窗口
+Workspaces.independentDescription	保存未加入分组的窗口位置。
+Workspaces.groupsNow	当前分组
+Workspaces.groupsNowDescription	调整当前桌面上的标签和窗格布局。
+Workspaces.savedWorkspaces	已保存的工作区
+Workspaces.savedDescription	保存分组和窗口位置，方便以后恢复。
+Workspaces.help	使用说明\n1  将窗口分组并调整位置，然后点击“保存工作区”。\n2  选中工作区或其中一个分组，点击“恢复所选”。\n3  双击列表项，或将指针移到该项上并点击编辑按钮，即可修改名称或窗口标题的匹配方式。\n恢复时会先查找已打开的窗口。即使窗口标题变了，WindowTabs 也可以按应用匹配。\n找不到窗口时，默认会尝试启动对应的应用。关闭自动启动后，仍可在恢复结果中手动启动可用的应用。
+Workspaces.saveCurrent	保存工作区
+Workspaces.restoreSelected	恢复所选
+Workspaces.matchMethod	匹配方式
+Workspaces.exactMatch	完全匹配
+Workspaces.startsWith	开头匹配
+Workspaces.endsWith	结尾匹配
+Workspaces.contains	包含
+Workspaces.regularExpression	正则表达式
+Workspaces.restoreTitle	恢复工作区
+Workspaces.restoredState	已恢复
+Workspaces.notFoundState	未找到
+Workspaces.failedState	失败
+Workspaces.notFoundHint	这些窗口可能已关闭，或对应的应用尚未运行。
+Workspaces.noneSaved	尚未保存任何工作区
+Workspaces.invalidSetting	工作区设置无效
+Workspaces.dataWarnings	工作区数据
+Workspaces.titleInvalid	缺少要匹配的内容，或内容超过了 4,096 个字符。
+Workspaces.unknownMatchMethod	未知的标题匹配方式。
+Workspaces.expectedObject	此处应为对象。
+Workspaces.expectedList	：应为列表。
+Workspaces.missingPlacement	缺少窗口位置。
+Workspaces.invalidTabLayout	保存的标签布局无效。此分组将使用当前的默认布局。
+Workspaces.invalidSplit	保存的分屏布局无效。恢复此分组时将跳过分屏布局。
+Workspaces.noValidWindows	此分组中没有有效窗口。
+Workspaces.unsupportedVersion	不支持此版本的工作区格式。已保存的工作区不会被修改。
+Diagnostics.rawReport	查看原始 JSON
+Diagnostics.taskbarSummary	任务栏图标合并
+Diagnostics.noGroups	暂无包含多个窗口的分组
+Diagnostics.combined	已合并
+Diagnostics.singleWindow	单个窗口
+Diagnostics.displays	显示器与缩放
+Diagnostics.primary	主显示器
+Diagnostics.unknown	未知
+Diagnostics.environmentTitle	运行环境
+Diagnostics.recentCrashes	最近的崩溃记录
+Diagnostics.description	报告不包含窗口标题和文件路径。分享前请检查报告内容，尤其是开启了“包含窗口详情”时。
+Diagnostics.copyReport	复制 JSON 报告
+Diagnostics.includeWindowsHelp	包含窗口详情，例如程序名、窗口类名和标签设置。不含窗口标题。
+Diagnostics.refreshReport	刷新报告
+Diagnostics.reportCopied	报告已复制
+Diagnostics.reportRefreshed	报告已刷新
+Diagnostics.reportTitle	故障排查报告
+Diagnostics.projectPage	项目主页
+Diagnostics.reportIssue	报告问题
+Diagnostics.releases	查看发布版本
+Diagnostics.releasesHint	查看发布版本 ↗
+Diagnostics.openCrashLog	崩溃日志
+Diagnostics.resourcesTitle	资源占用
+Diagnostics.resourcesHelp	查看 WindowTabs 当前占用的 CPU 和内存。
+Diagnostics.chartsHelp	开启记录，查看资源占用随时间的变化。
+Diagnostics.charts	详细图表
+Diagnostics.chartsCpuMemory	CPU 和内存
+Diagnostics.chartsSystemObjects	系统对象
+Diagnostics.chartsWindowEvents	窗口事件
+Diagnostics.chartsGroupsTabs	分组和标签
+Diagnostics.pointForMeaning	将鼠标指向某一项即可查看说明。
+Diagnostics.privateMemoryMeaning	WindowTabs 独占的内存，包括已换出到磁盘的部分。
+Diagnostics.dotNetObjectsMeaning	.NET 对象占用的内存。标签预览图单独统计。
+Diagnostics.heapFreeMeaning	.NET 堆中可供新对象使用的空间。
+Diagnostics.tabPicturesMeaning	被遮挡窗口最近一次的截图，用于预览标签内容。
+Diagnostics.compiledCodeMeaning	WindowTabs 运行时，.NET 为当前处理器编译的代码。
+Diagnostics.libraryDataMeaning	已加载的程序库中可写入的数据，包括 Windows 和 .NET 库中的数据。
+Diagnostics.threadStacksMeaning	各线程用于函数调用和存放局部变量的内存。
+Diagnostics.otherMemoryMeaning	未计入以上各项的专用内存，包括本机库占用的内存。
+Diagnostics.cpuMeaning	本次采样期间 WindowTabs 的平均 CPU 使用率，按所有逻辑处理器计算。
+Diagnostics.physicalMemoryMeaning	WindowTabs 当前占用的物理内存。如果系统能区分共享内存，则不计入共享部分。
+Diagnostics.threadsMeaning	每个分组都有独立的线程。WindowTabs 也会用其他线程处理各项任务。
+Diagnostics.handlesMeaning	指向文件、进程、事件等系统对象的已打开句柄。
+Diagnostics.gdiObjectsMeaning	位图、字体、画刷等绘图资源。
+Diagnostics.userObjectsMeaning	窗口、菜单、图标等界面对象。
+Diagnostics.eventHooksMeaning	WindowTabs 用于接收窗口事件的钩子总数，包含全局钩子。
+Diagnostics.desktopHooksMeaning	用于接收桌面上所有应用的窗口切换等事件的钩子。
+Diagnostics.groupsMeaning	所有窗口分组，包括仅有一个窗口的分组。
+Diagnostics.tabsMeaning	所有分组中的窗口总数。
+Diagnostics.dotNetObjects	.NET 对象
+Diagnostics.heapFree	.NET 堆可用空间
+Diagnostics.compiledCode	编译后的代码
+Diagnostics.libraryData	库数据
+Diagnostics.threadStacks	线程栈
+Diagnostics.otherMemory	其他
+Diagnostics.collecting	正在测量…
+Diagnostics.cpu	CPU
+Diagnostics.privateMemory	专用内存
+Diagnostics.physicalMemory	物理内存
+Diagnostics.managedHeap	.NET 堆
+Diagnostics.tabPictures	标签预览图
+Diagnostics.threads	线程
+Diagnostics.handles	句柄
+Diagnostics.gdiObjects	GDI 对象
+Diagnostics.userObjects	USER 对象
+Diagnostics.eventHooks	事件钩子
+Diagnostics.desktopHooks	全局钩子
+Diagnostics.groups	分组
+Diagnostics.tabs	标签
