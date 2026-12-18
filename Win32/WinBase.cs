@@ -69,44 +69,6 @@ namespace Bemo
 	#endregion
 
 	#region Constants
-    public sealed class MemoryProtectionConstants
-    {
-        public const int PAGE_NOACCESS              = 0x01;
-        public const int PAGE_READONLY              = 0x02;
-        public const int PAGE_READWRITE             = 0x04;
-        public const int PAGE_WRITECOPY             = 0x08;
-        public const int PAGE_EXECUTE               = 0x10;
-        public const int PAGE_EXECUTE_READ          = 0x20;
-        public const int PAGE_EXECUTE_READWRITE     = 0x40;
-        public const int PAGE_EXECUTE_WRITECOPY     = 0x80;
-        public const int PAGE_GUARD                 = 0x100;
-        public const int PAGE_NOCACHE               = 0x200;
-        public const int PAGE_WRITECOMBINE          = 0x400;
-    }
-    public sealed class MemoryAllocationFlags
-    {
-        public const int MEM_COMMIT = 0x1000;
-        public const int MEM_RESERVE = 0x2000;
-        public const int MEM_DECOMMIT = 0x4000;
-        public const int MEM_RELEASE = 0x8000;
-        public const int MEM_FREE = 0x10000;
-        public const int MEM_PRIVATE = 0x20000;
-        public const int MEM_MAPPED = 0x40000;
-        public const int MEM_RESET = 0x80000;
-        public const int MEM_TOP_DOWN = 0x100000;
-        public const int MEM_WRITE_WATCH = 0x200000;
-        public const int MEM_PHYSICAL = 0x400000;
-        public const int MEM_LARGE_PAGES = 0x20000000;
-        public const int MEM_4MB_PAGES = unchecked((int)0x80000000);
-    }
-	public sealed class StandardAccessRights
-	{
-		public const int DELETE = 0x00010000;
-		public const int READ_CONTROL = 0x20000;
-		public const int SYNCHRONIZE = 0x100000;
-		public const int WRITE_DAC = 0x00040000;
-		public const int WRITE_OWNER = 0x00080000;
-	}
     public sealed class ProcessAccessRights
     {
 		public const int PROCESS_TERMINATE                  = (0x0001);  

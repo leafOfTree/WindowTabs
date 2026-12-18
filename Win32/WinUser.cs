@@ -45,16 +45,6 @@ namespace Bemo
 		public IntPtr idFrom;
 		public int code;
 	}
-	[StructLayout(LayoutKind.Sequential)]
-	public struct NMREBARCHEVRON
-	{
-		public NMHDR hdr;
-		public int uBand;
-		public int wID;
-		public IntPtr lParam;
-		public RECT rc;
-		public IntPtr lParamNM;
-	}
     /// <summary>
     /// A win32 structure for providing minimize and
     /// maximize information.
@@ -232,28 +222,6 @@ namespace Bemo
 		public RECT rcNormalPosition;
 	}
 	[StructLayout(LayoutKind.Sequential, CharSet=CharSet.Auto)]
-	public struct CBT_CREATEWND
-	{
-		public IntPtr lpcs;
-		public IntPtr hwndInsertAfter;
-	}
-	[StructLayout(LayoutKind.Sequential, CharSet=CharSet.Auto)]
-    public struct CREATESTRUCT
-	{
-		public IntPtr lpCreateParams;
-		public IntPtr hInstance;
-		public IntPtr hMenu;
-		public IntPtr hwndParent;
-		public int cy;
-		public int cx;
-		public int y;
-		public int x;
-		public int style;
-		public IntPtr lpszName;
-		public IntPtr lpszClass;
-		public int dwExStyle;
-	}
-	[StructLayout(LayoutKind.Sequential, CharSet=CharSet.Auto)]
 	public struct WNDCLASS
 	{
 		public int style;
@@ -302,23 +270,6 @@ namespace Bemo
 		public uint cyWindowBorders;
 		public ushort atomWindowType;
 		public ushort wCreatorVersion;
-	}
-	[StructLayout(LayoutKind.Sequential, CharSet=CharSet.Auto)]
-	public struct CWPSTRUCT
-	{
-		public IntPtr lParam;
-		public IntPtr wParam;
-		public int message;
-		public IntPtr hwnd;
-	}
-	[StructLayout(LayoutKind.Sequential, CharSet=CharSet.Auto)]
-	public struct CWPRETSTRUCT
-	{
-		public IntPtr lReturn;
-		public IntPtr lParam;
-		public IntPtr wParam;
-		public int message;
-		public IntPtr hwnd;
 	}
 	[StructLayout(LayoutKind.Sequential, CharSet=CharSet.Auto)]
 	public struct PAINTSTRUCT
@@ -430,12 +381,6 @@ namespace Bemo
         public String lfFaceName;
     }
 	[StructLayout(LayoutKind.Sequential, CharSet = CharSet.Auto)]
-	public struct STYLESTRUCT
-	{
-		public int  styleOld;
-		public int	styleNew;
-	}
-	[StructLayout(LayoutKind.Sequential, CharSet = CharSet.Auto)]
 	public class MENUITEMINFO
 	{
 		#region Construction
@@ -474,14 +419,6 @@ namespace Bemo
 		public ushort key;
 		public ushort cmd;
 	}
-	[StructLayout(LayoutKind.Sequential)]
-	public struct NCCALCSIZE_PARAMS
-	{
-		public RECT rectProposed;
-		public RECT rectBeforeMove;
-		public RECT rectClientBeforeMove;
-		public IntPtr lpPos;
-	}
     [StructLayout(LayoutKind.Sequential)]
     public struct KBDLLHOOKSTRUCT
     {
@@ -498,19 +435,6 @@ namespace Bemo
         public int dwFlags;
         public IntPtr hwndTrack;
         public int dwHoverTime;
-    }
-    [StructLayout(LayoutKind.Sequential)]
-    public struct DRAWITEMSTRUCT 
-    {
-        public int CtlType;
-        public int CtlID;
-        public int itemID;
-        public int itemAction;
-        public int itemState;
-        public IntPtr hwndItem;
-        public IntPtr hDC;
-        public RECT rcItem;
-        public IntPtr itemData;
     }
     [StructLayout(LayoutKind.Sequential)]
     public struct GUITHREADINFO
@@ -610,24 +534,6 @@ namespace Bemo
         public const int AC_SRC_OVER = 0x00;
         public const int AC_SRC_ALPHA = 0x01;
     }
-    public sealed class AnimateWindowFlags
-	{
-		#region Construction
-		private AnimateWindowFlags()
-		{
-		}
-		#endregion
-
-        public const int AW_HOR_POSITIVE = 0x00000001;
-        public const int AW_HOR_NEGATIVE = 0x00000002;
-        public const int AW_VER_POSITIVE = 0x00000004;
-        public const int AW_VER_NEGATIVE = 0x00000008;
-        public const int AW_CENTER = 0x00000010;
-        public const int AW_HIDE = 0x00010000;
-        public const int AW_ACTIVATE = 0x00020000;
-        public const int AW_SLIDE = 0x00040000;
-        public const int AW_BLEND = 0x00080000;
-    }
     public sealed class ClassLongFieldOffset
 	{
 		#region Construction
@@ -682,27 +588,6 @@ namespace Bemo
         public const int GA_ROOT = 2;
         public const int GA_ROOTOWNER = 3;
     }
-    public sealed class GetDCExFlags
-	{
-		#region Construction
-		private GetDCExFlags()
-		{
-		}
-		#endregion
-
-        public const int DCX_WINDOW = 0x00000001;
-        public const int DCX_CACHE = 0x00000002;
-        public const int DCX_NORESETATTRS = 0x00000004;
-        public const int DCX_CLIPCHILDREN = 0x00000008;
-        public const int DCX_CLIPSIBLINGS = 0x00000010;
-        public const int DCX_PARENTCLIP = 0x00000020;
-        public const int DCX_EXCLUDERGN = 0x00000040;
-        public const int DCX_INTERSECTRGN = 0x00000080;
-        public const int DCX_EXCLUDEUPDATE = 0x00000100;
-        public const int DCX_INTERSECTUPDATE = 0x00000080;
-        public const int DCX_LOCKWINDOWUPDATE = 0x00000400;
-        public const int DCX_VALIDATE = 0x00200000;
-    }
     public sealed class GetWindowConstants
 	{
 		#region Construction
@@ -719,14 +604,6 @@ namespace Bemo
         public const int GW_CHILD = 5;
         public const int GW_ENABLEDPOPUP = 6;
         public const int GW_MAX = 6;
-    }
-    public sealed class GuiInfoFlags
-    {
-        public const int GUI_CARETBLINKING   = 0x00000001;
-        public const int GUI_INMOVESIZE      = 0x00000002;
-        public const int GUI_INMENUMODE      = 0x00000004;
-        public const int GUI_SYSTEMMENUMODE  = 0x00000008;
-        public const int GUI_POPUPMENUMODE   = 0x00000010;
     }
     public sealed class HitTestMousePositionCodes
 	{
@@ -778,119 +655,11 @@ namespace Bemo
         public const int ICON_BIG = 1;
         public const int ICON_SMALL2 = 2;
     }
-    public sealed class ImageType
-	{
-		#region Construction
-		private ImageType()
-		{
-		}
-		#endregion
-
-        public const int IMAGE_BITMAP = 0;
-        public const int IMAGE_ICON = 1;
-        public const int IMAGE_CURSOR = 2;
-        public const int IMAGE_ENHMETAFILE = 3;
-    }
     public sealed class LayeredWindowAttributes
     {
         public const int LWA_COLORKEY = 0x00000001;
         public const int LWA_ALPHA = 0x00000002;
     }
-    public sealed class LoadImageFlags
-	{
-		#region Construction
-		private LoadImageFlags()
-		{
-		}
-		#endregion
-
-        public const int LR_DEFAULTCOLOR = 0x0000;
-        public const int LR_MONOCHROME = 0x0001;
-        public const int LR_COLOR = 0x0002;
-        public const int LR_COPYRETURNORG = 0x0004;
-        public const int LR_COPYDELETEORG = 0x0008;
-        public const int LR_LOADFROMFILE = 0x0010;
-        public const int LR_LOADTRANSPARENT = 0x0020;
-        public const int LR_DEFAULTSIZE = 0x0040;
-        public const int LR_VGACOLOR = 0x0080;
-        public const int LR_LOADMAP3DCOLORS = 0x1000;
-        public const int LR_CREATEDIBSECTION = 0x2000;
-        public const int LR_COPYFROMRESOURCE = 0x4000;
-        public const int LR_SHARED = 0x8000;
-    }
-    public sealed class RedrawWindowFlags
-	{
-		#region Construction
-		private RedrawWindowFlags()
-		{
-		}
-		#endregion
-
-        public const int RDW_INVALIDATE = 0x0001;
-        public const int RDW_INTERNALPAINT = 0x0002;
-        public const int RDW_ERASE = 0x0004;
-        public const int RDW_VALIDATE = 0x0008;
-        public const int RDW_NOINTERNALPAINT = 0x0010;
-        public const int RDW_NOERASE = 0x0020;
-        public const int RDW_NOCHILDREN = 0x0040;
-        public const int RDW_ALLCHILDREN = 0x0080;
-        public const int RDW_UPDATENOW = 0x0100;
-        public const int RDW_ERASENOW = 0x0200;
-        public const int RDW_FRAME = 0x0400;
-        public const int RDW_NOFRAME = 0x0800;
-    }
-    public sealed class ScrollBarConstants
-	{
-		#region Construction
-		private ScrollBarConstants()
-		{
-		}
-		#endregion
-
-		public const int SB_HORZ             = 0;
-		public const int SB_VERT             = 1;
-		public const int SB_CTL              = 2;
-		public const int SB_BOTH             = 3;
-	}
-	public sealed class ScrollBarCommands
-	{
-		#region Construction
-		private ScrollBarCommands()
-		{
-		}
-		#endregion
-
-		public const int SB_LINEUP           = 0;
-		public const int SB_LINELEFT         = 0;
-		public const int SB_LINEDOWN         = 1;
-		public const int SB_LINERIGHT        = 1;
-		public const int SB_PAGEUP           = 2;
-		public const int SB_PAGELEFT         = 2;
-		public const int SB_PAGEDOWN         = 3;
-		public const int SB_PAGERIGHT        = 3;
-		public const int SB_THUMBPOSITION    = 4;
-		public const int SB_THUMBTRACK       = 5;
-		public const int SB_TOP              = 6;
-		public const int SB_LEFT             = 6;
-		public const int SB_BOTTOM           = 7;
-		public const int SB_RIGHT            = 7;
-		public const int SB_ENDSCROLL        = 8;
-	}
-	public sealed class ScrollInfoFlags
-	{
-		#region Construction
-		private ScrollInfoFlags()
-		{
-		}
-		#endregion
-
-		public const int SIF_RANGE           = 0x0001;
-		public const int SIF_PAGE            = 0x0002;
-		public const int SIF_POS             = 0x0004;
-		public const int SIF_DISABLENOSCROLL = 0x0008;
-		public const int SIF_TRACKPOS        = 0x0010;
-		public const int SIF_ALL             = (SIF_RANGE | SIF_PAGE | SIF_POS | SIF_TRACKPOS);
-	}
     public sealed class SendMessageTimeoutFlags
 	{
 		#region Construction
@@ -949,13 +718,6 @@ namespace Bemo
         public const int SW_SHOWDEFAULT = 10;
         public const int SW_FORCEMINIMIZE = 11;
         public const int SW_MAX = 11;
-    }
-    public sealed class ShowWindowStatus
-    {
-        public const int SW_PARENTCLOSING = 1;
-        public const int SW_OTHERZOOM = 2;
-        public const int SW_PARENTOPENING = 3;
-        public const int SW_OTHERUNZOOM = 4;
     }
     public sealed class TrackPopupMenuFlags
 	{
@@ -1019,67 +781,6 @@ namespace Bemo
         public const int WS_EX_LAYOUTRTL = 0x00400000; // Right to left mirroring
         public const int WS_EX_COMPOSITED = 0x02000000;
         public const int WS_EX_NOACTIVATE = 0x08000000;
-    }
-    public sealed class WindowHookCbtEvents
-	{
-		#region Construction
-		private WindowHookCbtEvents()
-		{
-		}
-		#endregion
-
-        public const int HCBT_MOVESIZE = 0;
-        public const int HCBT_MINMAX = 1;
-        public const int HCBT_QS = 2;
-        public const int HCBT_CREATEWND = 3;
-        public const int HCBT_DESTROYWND = 4;
-        public const int HCBT_ACTIVATE = 5;
-        public const int HCBT_CLICKSKIPPED = 6;
-        public const int HCBT_KEYSKIPPED = 7;
-        public const int HCBT_SYSCOMMAND = 8;
-        public const int HCBT_SETFOCUS = 9;
-    }
-    public sealed class WindowHookCodes
-	{
-		#region Construction
-		private WindowHookCodes()
-		{
-		}
-		#endregion
-
-        public const int HC_ACTION = 0;
-        public const int HC_GETNEXT = 1;
-        public const int HC_SKIP = 2;
-        public const int HC_NOREMOVE = 3;
-        public const int HC_NOREM = HC_NOREMOVE;
-        public const int HC_SYSMODALON = 4;
-        public const int HC_SYSMODALOFF = 5;
-    }
-    public sealed class WindowsHookShellEvents
-	{
-		#region Construction
-		private WindowsHookShellEvents()
-		{
-		}
-		#endregion
-
-        public const int HSHELL_WINDOWCREATED = 1;
-        public const int HSHELL_WINDOWDESTROYED = 2;
-        public const int HSHELL_ACTIVATESHELLWINDOW = 3;
-        public const int HSHELL_WINDOWACTIVATED = 4;
-        public const int HSHELL_GETMINRECT = 5;
-        public const int HSHELL_REDRAW = 6;
-        public const int HSHELL_TASKMAN = 7;
-        public const int HSHELL_LANGUAGE = 8;
-        public const int HSHELL_SYSMENU = 9;
-        public const int HSHELL_ENDTASK = 10;
-        public const int HSHELL_ACCESSIBILITYSTATE = 11;
-        public const int HSHELL_APPCOMMAND = 12;
-        public const int HSHELL_WINDOWREPLACED = 13;
-        public const int HSHELL_WINDOWREPLACING = 14;
-        public const int HSHELL_HIGHBIT = 0x8000;
-        public const int HSHELL_FLASH = (HSHELL_REDRAW | HSHELL_HIGHBIT);
-        public const int HSHELL_RUDEAPPACTIVATED = (HSHELL_WINDOWACTIVATED | HSHELL_HIGHBIT);
     }
     public sealed class WindowHookTypes
     {
@@ -1423,20 +1124,6 @@ namespace Bemo
 		public const int EM_SETIMESTATUS        = 0x00D8;
 		public const int EM_GETIMESTATUS        = 0x00D9;
 		}
-	public sealed class WindowSizeParameters
-    {
-		#region Construction
-		private WindowSizeParameters()
-		{
-		}
-		#endregion
-
-        public const int SIZE_RESTORED = 0;
-        public const int SIZE_MINIMIZED = 1;
-        public const int SIZE_MAXIMIZED = 2;
-        public const int SIZE_MAXSHOW = 3;
-        public const int SIZE_MAXHIDE = 4;
-    }
     public sealed class WindowsStyles
 	{
 		#region Construction
@@ -1471,19 +1158,6 @@ namespace Bemo
 		public const int WS_POPUPWINDOW      = (WS_POPUP | WS_BORDER | WS_SYSMENU);
 		public const int WS_CHILDWINDOW      = (WS_CHILD);
 	}
-	public sealed class WindowPositionHandles
-	{
-		#region Construction
-		private WindowPositionHandles()
-		{
-		}
-		#endregion
-
-		public readonly static IntPtr HWND_TOP        = new IntPtr(0);
-		public readonly static IntPtr HWND_BOTTOM     = new IntPtr(1);
-		public readonly static IntPtr HWND_TOPMOST    = new IntPtr(-1);
-		public readonly static IntPtr HWND_NOTOPMOST  = new IntPtr(-2);
-	}
 	public sealed class WindowPlacementFlags
 	{
 		#region Construction
@@ -1512,16 +1186,6 @@ namespace Bemo
 		public const int MK_XBUTTON1         = 0x0020;
 		public const int MK_XBUTTON2         = 0x0040;
 	}
-	public sealed class WindowInfoStatus
-	{
-		#region Construction
-		private WindowInfoStatus()
-		{
-		}
-		#endregion
-
-		public const int WS_ACTIVECAPTION	= 0x0001;
-	}
 	public sealed class WindowHandleTypes
 	{
 		#region Construction
@@ -1537,16 +1201,6 @@ namespace Bemo
 		public static readonly IntPtr HWND_TOPMOST    = new IntPtr(-1);
         public static readonly IntPtr HWND_NOTOPMOST = new IntPtr(-2);
 	}
-	public sealed class PrintWindowFlags
-	{
-		#region Construction
-		private PrintWindowFlags()
-		{
-		}
-		#endregion
-
-		public const int PW_CLIENTONLY          = 0x00000001;
-	}
 	public sealed class UpdateLayeredWindowFlags
 	{
 		#region Construction
@@ -1558,72 +1212,6 @@ namespace Bemo
 		public const int ULW_COLORKEY           = 0x00000001;
 		public const int ULW_ALPHA              = 0x00000002;
 		public const int ULW_OPAQUE             = 0x00000004;
-	}
-	public sealed class SizingEdge
-	{
-		#region Construction
-		private SizingEdge()
-		{
-		}
-		#endregion
-
-		public const int WMSZ_LEFT           = 1;
-		public const int WMSZ_RIGHT          = 2;
-		public const int WMSZ_TOP            = 3;
-		public const int WMSZ_TOPLEFT        = 4;
-		public const int WMSZ_TOPRIGHT       = 5;
-		public const int WMSZ_BOTTOM         = 6;
-		public const int WMSZ_BOTTOMLEFT     = 7;
-		public const int WMSZ_BOTTOMRIGHT    = 8;
-	}
-	public sealed class BroadcastSystemMessageRecipient
-	{
-		#region Construction
-		private BroadcastSystemMessageRecipient()
-		{
-		}
-		#endregion
-
-		public const int BSM_ALLCOMPONENTS       = 0x00000000;
-		public const int BSM_VXDS                = 0x00000001;
-		public const int BSM_NETDRIVER           = 0x00000002;
-		public const int BSM_INSTALLABLEDRIVERS  = 0x00000004;
-		public const int BSM_APPLICATIONS        = 0x00000008;
-		public const int BSM_ALLDESKTOPS         = 0x00000010;
-	}
-	public sealed class BroadcastSystemMessageFlags
-	{
-		#region Construction
-		private BroadcastSystemMessageFlags()
-		{
-		}
-		#endregion
-
-		public const int BSF_QUERY               = 0x00000001;
-		public const int BSF_IGNORECURRENTTASK   = 0x00000002;
-		public const int BSF_FLUSHDISK           = 0x00000004;
-		public const int BSF_NOHANG              = 0x00000008;
-		public const int BSF_POSTMESSAGE         = 0x00000010;
-		public const int BSF_FORCEIFHUNG         = 0x00000020;
-		public const int BSF_NOTIMEOUTIFNOTHUNG  = 0x00000040;
-		public const int BSF_ALLOWSFW            = 0x00000080;
-		public const int BSF_SENDNOTIFYMESSAGE   = 0x00000100;
-		public const int BSF_RETURNHDESK         = 0x00000200;
-		public const int BSF_LUID                = 0x00000400;
-		public const int BROADCAST_QUERY_DENY    = 0x424D5144;
-	}
-	public sealed class ScrollWindowFlags
-	{
-		#region Construction
-		private ScrollWindowFlags()
-		{
-		}
-		#endregion
-
-		public const int SW_SCROLLCHILDREN   = 0x0001;
-		public const int SW_INVALIDATE       = 0x0002;
-		public const int SW_ERASE            = 0x0004;
-		public const int SW_SMOOTHSCROLL     = 0x0010;
 	}
 	public sealed class SystemMenuCommandValues
 	{
@@ -1690,129 +1278,6 @@ namespace Bemo
 		public const int MF_RIGHTJUSTIFY     = 0x00004000;
 		public const int MF_MOUSESELECT      = 0x00008000;
 	}
-	public sealed class MenuInfoMask
-	{
-		#region Construction
-		private MenuInfoMask()
-		{
-		}
-		#endregion
-
-		public const int MIM_MAXHEIGHT              = 0x00000001;
-		public const int MIM_BACKGROUND             = 0x00000002;
-		public const int MIM_HELPID                 = 0x00000004;
-		public const int MIM_MENUDATA               = 0x00000008;
-		public const int MIM_STYLE                  = 0x00000010;
-		public const int MIM_APPLYTOSUBMENUS        = unchecked((int)0x80000000);
-	}
-	public sealed class MenuInfoStyle
-	{
-		#region Construction
-		private MenuInfoStyle()
-		{
-		}
-		#endregion
-
-		public const int MNS_NOCHECK        = unchecked((int)0x80000000);
-		public const int MNS_MODELESS		= 0x40000000;
-		public const int MNS_DRAGDROP       = 0x20000000;
-		public const int MNS_AUTODISMISS    = 0x10000000;
-		public const int MNS_NOTIFYBYPOS    = 0x08000000;
-		public const int MNS_CHECKORBMP     = 0x04000000;
-	}
-	public sealed class MenuItemInfoMask
-	{
-		#region Construction
-		private MenuItemInfoMask()
-		{
-
-		}
-		#endregion
-
-		public const int MIIM_STATE       = 0x00000001;
-		public const int MIIM_ID          = 0x00000002;
-		public const int MIIM_SUBMENU     = 0x00000004;
-		public const int MIIM_CHECKMARKS  = 0x00000008;
-		public const int MIIM_TYPE        = 0x00000010;
-		public const int MIIM_DATA        = 0x00000020;
-		public const int MIIM_STRING      = 0x00000040;
-		public const int MIIM_BITMAP      = 0x00000080;
-		public const int MIIM_FTYPE       = 0x00000100;
-	}
-	public sealed class MenuItemType
-	{
-		#region Construction
-		private MenuItemType()
-		{
-
-		}
-		#endregion
-
-		public const int MFT_STRING			= MenuFlags.MF_STRING;
-		public const int MFT_BITMAP			= MenuFlags.MF_BITMAP;
-		public const int MFT_MENUBARBREAK	= MenuFlags.MF_MENUBARBREAK;
-		public const int MFT_MENUBREAK		= MenuFlags.MF_MENUBREAK;
-		public const int MFT_OWNERDRAW		= MenuFlags.MF_OWNERDRAW;
-		public const int MFT_RADIOCHECK     = 0x00000200;
-		public const int MFT_SEPARATOR		= MenuFlags.MF_SEPARATOR;
-		public const int MFT_RIGHTORDER     = 0x00002000;
-		public const int MFT_RIGHTJUSTIFY	= MenuFlags.MF_RIGHTJUSTIFY;
-	}
-	public sealed class MenuItemState
-	{
-		#region Construction
-		private MenuItemState()
-		{
-
-		}
-		#endregion
-
-		public const int MFS_GRAYED         = 0x00000003;
-		public const int MFS_DISABLED       = MFS_GRAYED;
-		public const int MFS_CHECKED		= MenuFlags.MF_CHECKED;
-		public const int MFS_HILITE			= MenuFlags.MF_HILITE;
-		public const int MFS_ENABLED		= MenuFlags.MF_ENABLED;
-		public const int MFS_UNCHECKED		= MenuFlags.MF_UNCHECKED;
-		public const int MFS_UNHILITE		= MenuFlags.MF_UNHILITE;
-		public const int MFS_DEFAULT		= MenuFlags.MF_DEFAULT;
-	}
-	public sealed class MenuItemBitmap
-	{
-		#region Construction
-		private MenuItemBitmap()
-		{
-
-		}
-		#endregion
-
-		public const int HBMMENU_CALLBACK			= -1;
-		public const int HBMMENU_SYSTEM             =  1;
-		public const int HBMMENU_MBAR_RESTORE       =  2;
-		public const int HBMMENU_MBAR_MINIMIZE      =  3;
-		public const int HBMMENU_MBAR_CLOSE         =  5;
-		public const int HBMMENU_MBAR_CLOSE_D       =  6;
-		public const int HBMMENU_MBAR_MINIMIZE_D    =  7;
-		public const int HBMMENU_POPUP_CLOSE        =  8;
-		public const int HBMMENU_POPUP_RESTORE      =  9;
-		public const int HBMMENU_POPUP_MAXIMIZE     = 10;
-		public const int HBMMENU_POPUP_MINIMIZE     = 11;
-	}
-    public sealed class UiStateFlags
-    {
-		#region Construction
-		private UiStateFlags()
-		{
-		}
-		#endregion
-
-        public const int UIS_SET            = 0x1;
-        public const int UIS_CLEAR          = 0x2;
-        public const int UIS_INITIALIZE     = 0x3;
-
-        public const int UISF_HIDEFOCUS      = 0x1 << 16;
-        public const int UISF_HIDEACCEL      = 0x2 << 16;
-        public const int UISF_ACTIVE         = 0x4 << 16;
-    }
     public sealed class MouseActivateReturnCodes
     {
 		#region Construction
@@ -1825,44 +1290,6 @@ namespace Bemo
         public const int MA_ACTIVATEANDEAT   = 2;
         public const int MA_NOACTIVATE       = 3;
         public const int MA_NOACTIVATEANDEAT = 4;
-    }
-    public sealed class MousePositionCodes
-    {
-		#region Construction
-		private MousePositionCodes()
-		{
-		}
-		#endregion
-
-        public const int HTERROR = (-2);
-        public const int HTTRANSPARENT = (-1);
-        public const int HTNOWHERE = 0;
-        public const int HTCLIENT = 1;
-        public const int HTCAPTION = 2;
-        public const int HTSYSMENU = 3;
-        public const int HTGROWBOX = 4;
-        public const int HTSIZE = HTGROWBOX;
-        public const int HTMENU = 5;
-        public const int HTHSCROLL = 6;
-        public const int HTVSCROLL = 7;
-        public const int HTMINBUTTON = 8;
-        public const int HTMAXBUTTON = 9;
-        public const int HTLEFT = 10;
-        public const int HTRIGHT = 11;
-        public const int HTTOP = 12;
-        public const int HTTOPLEFT = 13;
-        public const int HTTOPRIGHT = 14;
-        public const int HTBOTTOM = 15;
-        public const int HTBOTTOMLEFT = 16;
-        public const int HTBOTTOMRIGHT = 17;
-        public const int HTBORDER = 18;
-        public const int HTREDUCE = HTMINBUTTON;
-        public const int HTZOOM = HTMAXBUTTON;
-        public const int HTSIZEFIRST = HTLEFT;
-        public const int HTSIZELAST = HTBOTTOMRIGHT;
-        public const int HTOBJECT = 19;
-        public const int HTCLOSE = 20;
-        public const int HTHELP = 21;
     }
     [Flags]
     public enum SPIF
@@ -2079,51 +1506,6 @@ namespace Bemo
         public const int SPI_GETFONTSMOOTHINGTYPE = 0x200A;
         public const int SPI_SETFONTSMOOTHINGTYPE = 0x200B;
     }
-    public sealed class SystemColorIndex
-	{
-		#region Construction
-		private SystemColorIndex()
-		{
-		}
-		#endregion
-
-        public const int COLOR_SCROLLBAR = 0;
-        public const int COLOR_BACKGROUND = 1;
-        public const int COLOR_ACTIVECAPTION = 2;
-        public const int COLOR_INACTIVECAPTION = 3;
-        public const int COLOR_MENU = 4;
-        public const int COLOR_WINDOW = 5;
-        public const int COLOR_WINDOWFRAME = 6;
-        public const int COLOR_MENUTEXT = 7;
-        public const int COLOR_WINDOWTEXT = 8;
-        public const int COLOR_CAPTIONTEXT = 9;
-        public const int COLOR_ACTIVEBORDER = 10;
-        public const int COLOR_INACTIVEBORDER = 11;
-        public const int COLOR_APPWORKSPACE = 12;
-        public const int COLOR_HIGHLIGHT = 13;
-        public const int COLOR_HIGHLIGHTTEXT = 14;
-        public const int COLOR_BTNFACE = 15;
-        public const int COLOR_BTNSHADOW = 16;
-        public const int COLOR_GRAYTEXT = 17;
-        public const int COLOR_BTNTEXT = 18;
-        public const int COLOR_INACTIVECAPTIONTEXT = 19;
-        public const int COLOR_BTNHIGHLIGHT = 20;
-        public const int COLOR_3DDKSHADOW = 21;
-        public const int COLOR_3DLIGHT = 22;
-        public const int COLOR_INFOTEXT = 23;
-        public const int COLOR_INFOBK = 24;
-        public const int COLOR_HOTLIGHT = 26;
-        public const int COLOR_GRADIENTACTIVECAPTION = 27;
-        public const int COLOR_GRADIENTINACTIVECAPTION = 28;
-        public const int COLOR_MENUHILIGHT = 29;
-        public const int COLOR_MENUBAR = 30;
-        public const int COLOR_DESKTOP = COLOR_BACKGROUND;
-        public const int COLOR_3DFACE = COLOR_BTNFACE;
-        public const int COLOR_3DSHADOW = COLOR_BTNSHADOW;
-        public const int COLOR_3DHIGHLIGHT = COLOR_BTNHIGHLIGHT;
-        public const int COLOR_3DHILIGHT = COLOR_BTNHIGHLIGHT;
-        public const int COLOR_BTNHILIGHT = COLOR_BTNHIGHLIGHT;
-    }
     public class TextFormatFlags
 	{
 		#region Construction
@@ -2156,107 +1538,6 @@ namespace Bemo
         public const int DT_NOFULLWIDTHCHARBREAK = 0x00080000;
         public const int DT_HIDEPREFIX = 0x00100000;
         public const int DT_PREFIXONLY = 0x00200000;
-    }
-	public sealed class ButtonControlMessages
-	{
-		#region Construction
-		private ButtonControlMessages()
-		{
-
-		}
-		#endregion
-
-		public const int BM_GETCHECK        = 0x00F0;
-		public const int BM_SETCHECK        = 0x00F1;
-		public const int BM_GETSTATE        = 0x00F2;
-		public const int BM_SETSTATE        = 0x00F3;
-		public const int BM_SETSTYLE        = 0x00F4;
-		public const int BM_CLICK           = 0x00F5;
-		public const int BM_GETIMAGE        = 0x00F6;
-		public const int BM_SETIMAGE        = 0x00F7;
-		public const int BM_SETDONTCLICK    = 0x00F8;
-	}
-	public sealed class ButtonControlStyles
-	{
-		#region Construction
-		private ButtonControlStyles()
-		{
-
-		}
-		#endregion
-
-		public const int BS_PUSHBUTTON      = 0x00000000;
-		public const int BS_DEFPUSHBUTTON   = 0x00000001;
-		public const int BS_CHECKBOX        = 0x00000002;
-		public const int BS_AUTOCHECKBOX    = 0x00000003;
-		public const int BS_RADIOBUTTON     = 0x00000004;
-		public const int BS_3STATE          = 0x00000005;
-		public const int BS_AUTO3STATE      = 0x00000006;
-		public const int BS_GROUPBOX        = 0x00000007;
-		public const int BS_USERBUTTON      = 0x00000008;
-		public const int BS_AUTORADIOBUTTON = 0x00000009;
-		public const int BS_PUSHBOX         = 0x0000000A;
-		public const int BS_OWNERDRAW       = 0x0000000B;
-		public const int BS_TYPEMASK        = 0x0000000F;
-		public const int BS_LEFTTEXT        = 0x00000020;
-		public const int BS_TEXT            = 0x00000000;
-		public const int BS_ICON            = 0x00000040;
-		public const int BS_BITMAP          = 0x00000080;
-		public const int BS_LEFT            = 0x00000100;
-		public const int BS_RIGHT           = 0x00000200;
-		public const int BS_CENTER          = 0x00000300;
-		public const int BS_TOP             = 0x00000400;
-		public const int BS_BOTTOM          = 0x00000800;
-		public const int BS_VCENTER         = 0x00000C00;
-		public const int BS_PUSHLIKE        = 0x00001000;
-		public const int BS_MULTILINE       = 0x00002000;
-		public const int BS_NOTIFY          = 0x00004000;
-		public const int BS_FLAT            = 0x00008000;
-		public const int BS_RIGHTBUTTON     = BS_LEFTTEXT;
-	}
-	public sealed class ButtonControlStates
-	{
-		#region Construction
-		private ButtonControlStates()
-		{
-
-		}
-		#endregion
-
-		public const int BST_UNCHECKED	   = 0x0000;
-		public const int BST_CHECKED       = 0x0001;
-		public const int BST_INDETERMINATE = 0x0002;
-		public const int BST_PUSHED        = 0x0004;
-		public const int BST_FOCUS         = 0x0008;
-	}
-	public sealed class AcceleratorFlags
-	{
-		#region Construction
-		private AcceleratorFlags()
-		{
-
-		}
-		#endregion
-
-		public const int FVIRTKEY = 1;          /* Assumed to be == TRUE */
-		public const int FNOINVERT = 0x02;
-		public const int FSHIFT = 0x04;
-		public const int FCONTROL = 0x08;
-		public const int FALT = 0x10;
-	}
-    public sealed class MdiTileAndCascadeFlags
-    {
-        #region Construction
-        private MdiTileAndCascadeFlags()
-        {
-
-        }
-        #endregion
-
-        public const int MDITILE_VERTICAL       = 0x0000;
-        public const int MDITILE_HORIZONTAL     = 0x0001;
-        public const int MDITILE_SKIPDISABLED   = 0x0002;
-        public const int MDITILE_ZORDER         = 0x0004;
     }
     public sealed class VirtualKeyCodes
     {
@@ -2309,23 +1590,6 @@ namespace Bemo
         public const int  IDC_HAND           = 32649;
         public const int  IDC_APPSTARTING    = 32650; /*not in win3.1 */
         public const int  IDC_HELP           = 32651;
-    }
-    public sealed class IconIds
-    {
-        public const int IDI_APPLICATION     = 32512;
-        public const int IDI_HAND            = 32513;
-        public const int IDI_QUESTION        = 32514;
-        public const int IDI_EXCLAMATION     = 32515;
-        public const int IDI_ASTERISK        = 32516;
-        public const int IDI_WINLOGO         = 32517;
-        public const int IDI_SHIELD          = 32518;
-        public const int IDI_WARNING        = IDI_EXCLAMATION;
-        public const int IDI_ERROR          = IDI_HAND;
-        public const int IDI_INFORMATION    = IDI_ASTERISK;
-    }
-    public sealed class CreateWindowFlags
-    {
-        public const int CW_USEDEFAULT      = unchecked((int)0x80000000);
     }
     public sealed class TrackMouseEventFlags
     {
@@ -2510,45 +1774,6 @@ namespace Bemo
       int dwmsEventTime
     );
     #endregion
-
-    public class Win32WindowInfo
-    {
-        #region Public
-        public String ClassName
-        {
-            set { className = value; }
-            get
-            {
-                if (String.IsNullOrEmpty(className))
-                {
-                    className = Guid.NewGuid().ToString();
-                }
-                return className;
-            }
-        }
-        public IntPtr Cursor
-        {
-            get
-            {
-                if (cursor == IntPtr.Zero)
-                {
-                    cursor = WinUserApi.LoadCursor(IntPtr.Zero, CursorIds.IDC_ARROW);
-                }
-                return cursor;
-            }
-            set { cursor = value; }
-        }
-        public IntPtr HwndParent;
-        public int Styles;
-        public int StylesEx = 0;
-        public WNDPROC WndProc;
-        #endregion
-
-        #region Private
-        private String className;
-        IntPtr cursor;
-        #endregion
-    }
 
 	public sealed class WinUserApi
 	{

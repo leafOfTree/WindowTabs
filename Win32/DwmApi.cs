@@ -37,13 +37,6 @@ namespace Bemo
         public const int DWMWA_EXCLUDED_FROM_PEEK               = 12;
         public const int DWMWA_LAST                             = 13;
     }
-    public sealed class DWMNCRENDERINGPOLICY
-    {
-        public const int DWMNCRP_USEWINDOWSTYLE = 0;
-        public const int DWMNCRP_DISABLED       = 1;
-        public const int DWMNCRP_ENABLED        = 2;
-        public const int DWMNCRP_LAST           = 3;
-    }
     public sealed class DWM_THUMBNAIL_PROPERTY_FLAGS
     {
         public const int DWM_TNP_RECTDESTINATION = 0x00000001;

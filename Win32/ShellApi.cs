@@ -156,42 +156,6 @@ namespace Bemo
 	#endregion
 
 	#region Constants
-	public sealed class AppBarMessage
-	{
-		public const int ABM_NEW              = 0x00000000;
-		public const int ABM_REMOVE           = 0x00000001;
-		public const int ABM_QUERYPOS         = 0x00000002;
-		public const int ABM_SETPOS           = 0x00000003;
-		public const int ABM_GETSTATE         = 0x00000004;
-		public const int ABM_GETTASKBARPOS    = 0x00000005;
-		public const int ABM_ACTIVATE         = 0x00000006;
-		public const int ABM_GETAUTOHIDEBAR   = 0x00000007;
-		public const int ABM_SETAUTOHIDEBAR   = 0x00000008;
-		public const int ABM_WINDOWPOSCHANGED = 0x0000009;
-		public const int ABM_SETSTATE         = 0x0000000a;
-	}
-
-	public sealed class AppBarNotificationMessages
-	{
-		public const int ABN_STATECHANGE    = 0x0000000;
-		public const int ABN_POSCHANGED     = 0x0000001;
-		public const int ABN_FULLSCREENAPP  = 0x0000002;
-		public const int ABN_WINDOWARRANGE  = 0x0000003;
-	}
-
-	public sealed class AppBarStates
-	{
-		public const int ABS_AUTOHIDE    = 0x0000001;
-		public const int ABS_ALWAYSONTOP = 0x0000002;
-	}
-
-	public sealed class AppBarEdge
-	{
-		public const int ABE_LEFT        = 0;
-		public const int ABE_TOP         = 1;
-		public const int ABE_RIGHT       = 2;
-		public const int ABE_BOTTOM      = 3;
-	}
     public sealed class SHSTOCKICONID
     {
         public const int SIID_DOCNOASSOC = 0;
@@ -288,43 +252,6 @@ namespace Bemo
         public const int SIID_MEDIABDRE = 139;
         public const int SIID_CLUSTEREDDRIVE = 140;
         public const int SIID_MAX_ICONS = 107;
-    }
-    public sealed class NotifyIconFlags
-    {
-        public const int NIN_SELECT          = (0x400);
-        public const int NINF_KEY            = 0x1;
-        public const int NIN_KEYSELECT       = (NIN_SELECT | NINF_KEY);
-        public const int NIN_BALLOONSHOW = (NIN_SELECT + 2);
-        public const int NIN_BALLOONHIDE = (NIN_SELECT + 3);
-        public const int NIN_BALLOONTIMEOUT = (NIN_SELECT + 4);
-        public const int NIN_BALLOONUSERCLICK = (NIN_SELECT + 5);
-        public const int NIN_POPUPOPEN = (NIN_SELECT + 6);
-        public const int NIN_POPUPCLOSE = (NIN_SELECT + 7);
-        public const int NIM_ADD         = 0x00000000;
-        public const int NIM_MODIFY      = 0x00000001;
-        public const int NIM_DELETE      = 0x00000002;
-        public const int NIM_SETFOCUS    = 0x00000003;
-        public const int NIM_SETVERSION  = 0x00000004;
-        public const int NOTIFYICON_VERSION      = 3;
-        public const int NOTIFYICON_VERSION_4    = 4;
-        public const int NIF_MESSAGE     = 0x00000001;
-        public const int NIF_ICON        = 0x00000002;
-        public const int NIF_TIP         = 0x00000004;
-        public const int NIF_STATE       = 0x00000008;
-        public const int NIF_INFO        = 0x00000010;
-        public const int NIF_GUID        = 0x00000020;
-        public const int NIF_REALTIME    = 0x00000040;
-        public const int NIF_SHOWTIP     = 0x00000080;
-        public const int NIS_HIDDEN      = 0x00000001;
-        public const int NIS_SHAREDICON  = 0x00000002;
-        public const int NIIF_NONE       = 0x00000000;
-        public const int NIIF_INFO       = 0x00000001;
-        public const int NIIF_WARNING    = 0x00000002;
-        public const int NIIF_ERROR      = 0x00000003;
-        public const int NIIF_USER       = 0x00000004;
-        public const int NIIF_ICON_MASK  = 0x0000000F;
-        public const int NIIF_NOSOUND    = 0x00000010;
-        public const int NIIF_LARGE_ICON = 0x00000020;
     }
     #endregion
 
