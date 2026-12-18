@@ -130,6 +130,103 @@ let main() =
                 let row = centred.rowTab tab
                 let error = row.left+row.right - max area.Left x - min area.Right (x+w)
                 check (abs error<=1) "The row was not centred on the exposed frame after release"
+            TabReveal.forced <- Some true
+            let step ms =
+                typeof<TabStrip>.GetMethod("stepCentre",BindingFlags.Instance ||| BindingFlags.NonPublic).Invoke(centred,[|box ms|]) |> ignore
+            let clipped = start+w/4
+            place clipped true
+            let held = centred.rowTab tab
+            place clipped false
+            check (centred.rowTab tab=held) "Releasing at the right edge jumped to the new centre"
+            step 45.0
+            let moving = centred.rowTab tab
+            place clipped false
+            check (moving.left<held.left && centred.rowTab tab=moving) "A repeated placement interrupted the slide"
+            step 200.0
+            let settled = centred.rowTab tab
+            check (settled.left<moving.left && abs(settled.left+settled.right-clipped-area.Right)<=1)
+                  "The row did not slide to the centre of the visible part of the window"
+            place start true
+            place start false
+            step 50.0
+            let interrupted = centred.rowTab tab
+            place (start-5) true
+            check ((centred.rowTab tab).left=interrupted.left-5) "Grabbing the window again lost the current centre"
+            place start false
+            step 200.0
+            TabReveal.forced <- Some false
+            let carried = [Tab 602n;Tab 603n;Tab 604n]
+            let extra = carried |> List.map(fun id -> id,centred.tabInfo tab)
+            let front = carried.[1]
+            let preview = centred.rowImageWith(extra,1,front)
+            use pixels = preview.image.bitmap
+            let grip = TitleBarMotion.centre (centred.rowTab tab) |> fun p -> p.add(Pt(24,15))
+            let positions = TitleBarMotion.positions preview front grip Map.empty
+            let initial,partway,final = positions 0.0,positions 0.25,positions 1.0
+            check (initial.[front]=grip && initial.[tab]=TitleBarMotion.centre (centred.rowTab tab))
+                  "The merge did not start at the carried and target tabs"
+            check (final.[tab].x<partway.[tab].x && partway.[tab].x<initial.[tab].x &&
+                   partway.[front].y<grip.y && partway.[front].y>final.[front].y)
+                  "A whole group snapped into the target instead of sliding into the gap"
+            for id in carried do
+                check (partway.[id].sub(partway.[front])=final.[id].sub(final.[front])) "The carried group came apart"
+            let reversed = centred.rowImageWith(extra,0,front)
+            use other = reversed.image.bitmap
+            let reversedStart = TitleBarMotion.positions reversed front grip partway 0.0
+            check (reversedStart.[tab]=partway.[tab] && reversedStart.[front]=partway.[front])
+                  "Changing gaps restarted the merge from the original positions"
+            let image,at = TitleBarMotion.frame preview final
+            use rendered = image.bitmap
+            check (at=preview.origin && rendered.Size=pixels.Size) "The last animation frame shifted the preview"
+            for x in 0..pixels.Width-1 do
+                let y = pixels.Height/2
+                check (rendered.GetPixel(x,y)=pixels.GetPixel(x,y)) "A seam in the merge cut through the final row"
+            // Release before the first preview arrives, then delay the destination paint.
+            let mutable deliver = ignore
+            let mutable restored = None
+            let mutable hidden,covered,closed = false,false,false
+            let target =
+                { new ITitleBarDropTarget with
+                    member _.titleBarDrag(starting,report) =
+                        if starting then
+                            report {strip=centred.hwnd; tabs=centred.rowTabs; dock=centred.dock; pinned=0
+                                    frame=centred.bounds; shown=centred.hwnd; windows=[centred.hwnd]}
+                    member _.rowImage(tabs,index,window,report) =
+                        deliver <- fun () -> report(centred.rowImageWith(tabs,index,Tab window))
+                    member _.tabInfos(_,_,report) = report(extra,None)
+                    member _.shownElsewhere value = hidden <- value
+                    member _.coverRow(value,ready) =
+                        covered <- value
+                        if value then ready() else restored <- Some ready }
+            let drag = TitleBarDrag(603n,[target],0n,Some target,true,"Always",None,fun f -> f())
+            drag.closed.Add(fun () -> closed <- true)
+            try
+                drag.start()
+                let drop = drag.finish(TitleBarMotion.centre (centred.rowTab tab))
+                check drop.IsSome "A fast release missed the visible target"
+                let landed = drag.holdForJoin(centred.hwnd,fst drop.Value)
+                drag.release()
+                deliver()
+                check (hidden && covered && not closed) "The incoming tabs appeared twice during transfer"
+                landed()
+                typeof<TitleBarDrag>.GetMethod("tick",BindingFlags.Instance ||| BindingFlags.NonPublic).Invoke(drag,[||]) |> ignore
+                check (not covered && restored.IsSome && not closed) "The overlay vanished before the merged row painted"
+                restored.Value()
+                check (closed && not hidden) "A completed merge left its preview active"
+            finally drag.cancel()
+            // The target may fail to render after release. Its placeholder must never cover either row.
+            let failedDrag = TitleBarDrag(603n,[target],0n,Some target,true,"Always",None,fun f -> f())
+            closed <- false
+            failedDrag.closed.Add(fun () -> closed <- true)
+            try
+                failedDrag.start()
+                let index,_ = failedDrag.finish(TitleBarMotion.centre (centred.rowTab tab)).Value
+                let _landed = failedDrag.holdForJoin(centred.hwnd,index)
+                failedDrag.release()
+                check (not closed) "The drop did not wait for the pending preview"
+                failedDrag.picture(centred.hwnd,index,{preview with image=Img(Sz(1,1))})
+                check (closed && not covered && not hidden) "A failed preview hid the real tabs"
+            finally failedDrag.cancel()
             let previous = frames centred
             let native = dragOs.windowFromHwnd centred.hwnd
             centred.setMergePreview true
@@ -1314,126 +1411,48 @@ let main() =
                     check (strip.position=Some 0.51) (sprintf "A column let go near the middle was moved: %A" strip.position)
                     strip.setAlignment(TabUp,TabLeft)
                     check (strip.position.IsNone) "An alignment chosen did not put the dragged column back"
-                    // An icons-only column opens to its full width once the pointer rests on it, stays
-                    // open under a menu of the strip, and shuts when the pointer is gone.
+                    // Hover must leave both the icon and its click target in place.
                     do
                         let flags = BindingFlags.Instance ||| BindingFlags.NonPublic ||| BindingFlags.Public
                         let pointAt (point:Point) = typeof<TabStrip>.GetProperty("pointer",flags).SetValue(strip,box(fun () -> point))
-                        let step () = typeof<TabStrip>.GetMethod("stepHoverOpen",flags).Invoke(strip,[||]) |> ignore
-                        let waiting () = (typeof<TabStrip>.GetField("hoverOpenTimer",flags).GetValue(strip) :?> Timer).Enabled
-                        strip.isIconOnly <- true
-                        strip.setPlacement(placement start (Dpi.scaleSize(Sz(48,400))) false)
-                        pointAt (Point(start.x+Dpi.scale 20,start.y+Dpi.scale 20))
-                        send WindowMessages.WM_MOUSEMOVE (Pt(Dpi.scale 20,Dpi.scale 20))
-                        check (waiting() && not strip.isHoverOpen) "An icons-only column opened inside the move that reached it, not on the next turn"
-                        check ((typeof<TabStrip>.GetField("hoverOpenTimer",flags).GetValue(strip) :?> Timer).Interval<=1) "An icons-only column waited before opening"
-                        let titleWaiting () = (typeof<TabStrip>.GetField("titleTimer",flags).GetValue(strip) :?> Timer).Enabled
-                        step()
-                        check strip.isHoverOpen "An icons-only column did not open under the pointer"
-                        check (titleWaiting()) "The tab under the pointer did not start its tip wait again once the column opened"
-                        pointAt (Point(-30000,-30000))
-                        strip.ownMenuOpen <- true
-                        send WindowMessages.WM_MOUSELEAVE Pt.empty
-                        check strip.isHoverOpen "An icons-only column shut under a menu of its own"
-                        strip.ownMenuOpen <- false
-                        step()
-                        check (not strip.isHoverOpen && not (waiting())) "An icons-only column stayed open after the pointer left"
-                        // A menu of another window does not hold it open.
-                        pointAt (Point(start.x+Dpi.scale 20,start.y+Dpi.scale 20))
-                        send WindowMessages.WM_MOUSEMOVE (Pt(Dpi.scale 20,Dpi.scale 20))
-                        step()
-                        pointAt (Point(-30000,-30000))
-                        OpenMenus.change 1
-                        send WindowMessages.WM_MOUSELEAVE Pt.empty
-                        OpenMenus.change -1
-                        check (not strip.isHoverOpen) "A menu of another window kept an icons-only column open"
-                        // Hidden while open under the pointer, it hears no leave; shown again, it is shut.
-                        pointAt (Point(start.x+Dpi.scale 20,start.y+Dpi.scale 20))
-                        send WindowMessages.WM_MOUSEMOVE (Pt(Dpi.scale 20,Dpi.scale 20))
-                        step()
-                        check strip.isHoverOpen "An icons-only column did not open before it was hidden"
-                        strip.visible <- false
-                        strip.visible <- true
-                        check (not strip.isHoverOpen && strip.hoverOpenProgress=0.0 && not (waiting()))
-                              "An icons-only column hidden while open came back open"
-                        // Where Windows animates, the column widens over a moment and keeps its titles
-                        // until it has narrowed again.
-                        let animate () = typeof<TabStrip>.GetMethod("stepHoverOpenAnimation",flags).Invoke(strip,[||]) |> ignore
-                        TabReveal.forced <- Some true
-                        pointAt (Point(start.x+Dpi.scale 20,start.y+Dpi.scale 20))
-                        send WindowMessages.WM_MOUSEMOVE (Pt(Dpi.scale 20,Dpi.scale 20))
-                        step()
-                        check (strip.isHoverOpen && strip.hoverOpenProgress<1.0) "An icons-only column opened at once where Windows animates"
-                        Threading.Thread.Sleep(int TabReveal.duration+50)
-                        animate()
-                        check (strip.hoverOpenProgress=1.0) (sprintf "An opening column did not reach its full width: %f" strip.hoverOpenProgress)
-                        pointAt (Point(-30000,-30000))
-                        send WindowMessages.WM_MOUSELEAVE Pt.empty
-                        check (strip.isHoverOpen && strip.hoverOpenProgress=1.0) "A shutting column dropped its titles before it narrowed"
-                        Threading.Thread.Sleep(int TabReveal.duration+50)
-                        animate()
-                        check (not strip.isHoverOpen && strip.hoverOpenProgress=0.0) "A shut column kept its titles"
-                        TabReveal.forced <- Some false
-                        // The resize edge never opens it, whether the pointer comes to it first or
-                        // moves onto it while the column waits to open.
-                        let over = Point(start.x+Dpi.scale 20,start.y+Dpi.scale 20)
-                        pointAt (Point(start.x+1,start.y+Dpi.scale 20))
-                        send WindowMessages.WM_MOUSEMOVE (Pt(1,Dpi.scale 20))
-                        check (not (waiting()) && not strip.isHoverOpen) "The resize edge of an icons-only column started to open it"
-                        pointAt over
-                        send WindowMessages.WM_MOUSEMOVE (Pt(Dpi.scale 20,Dpi.scale 20))
-                        pointAt (Point(start.x+1,start.y+Dpi.scale 20))
-                        step()
-                        check (not strip.isHoverOpen) "An icons-only column opened under a pointer on its resize edge"
-                        pointAt over
-                        // A press on the edge of an opened column changes nothing; dragging it keeps
-                        // the titles at the width let go.
-                        strip.setPlacement(placement start (Dpi.scaleSize(Sz(48,400))) true)
-                        let edge = Dpi.scale 48-1
-                        send WindowMessages.WM_MOUSEMOVE (Pt(Dpi.scale 20,Dpi.scale 20))
-                        step()
                         let savedWidth = strip.columnWidth
-                        let openWidth = strip.columnOpenWidth
-                        check (openWidth>=250) (sprintf "An icons-only column opened narrower than a sidebar: %d" openWidth)
-                        // Icons stay on the 48px rail's centre across collapsed, intermediate and open widths.
-                        let iconX () =
-                            let loc,tab = strip.tabSprites.head
-                            (tab :> ISprite).children.list |> List.pick(fun (pt,child) -> if child :? IconSprite then Some(loc.x+pt.x) else None)
-                        strip.visible <- false; strip.visible <- true
-                        strip.setPlacement(placement start (Dpi.scaleSize(Sz(48,400))) true)
-                        let closedIconX = iconX()
-                        send WindowMessages.WM_MOUSEMOVE (Pt(Dpi.scale 20,Dpi.scale 20))
-                        step()
-                        strip.setPlacement(placement start (Dpi.scaleSize(Sz(64,400))) true)
-                        let midIconX = iconX()
-                        strip.setPlacement(placement start (Dpi.scaleSize(Sz(openWidth,400))) true)
-                        let openIconX = iconX()
-                        check (closedIconX=midIconX && midIconX=openIconX)
-                              (sprintf "Opening an icons-only column shifted its icons: %d -> %d -> %d" closedIconX midIconX openIconX)
-                        strip.setPlacement(placement start (Dpi.scaleSize(Sz(48,400))) true)
+                        let active = strip.zorder.head
+                        let info = strip.tabInfo active
+                        strip.setTabInfo(active,{info with text="Window title"})
+                        strip.isIconOnly <- true
+                        for dock in [TabDockRight;TabDockLeft] do
+                            strip.dock <- dock
+                            strip.setPlacement(placement start (Dpi.scaleSize(Sz(48,400))) true)
+                            let icon = strip.rowTab active
+                            let over = Pt(icon.x+icon.width/2,icon.y+icon.height/2)
+                            pointAt over.Point
+                            let before = placements.Value
+                            send WindowMessages.WM_MOUSEMOVE (over.sub start)
+                            Threading.Thread.Sleep(30)
+                            Application.DoEvents()
+                            let _,sprite = strip.tabSprites.head
+                            check (sprite.hover.IsSome && sprite.onlyIcon && not sprite.showCloseButton)
+                                  "Hovering the icon rail exposed a close button or a label"
+                            check (placements.Value=before && strip.rowTab active=icon && strip.bounds.width=Dpi.scale 48)
+                                  "Hovering an icon moved or widened the column"
+                            typeof<TabStrip>.GetMethod("showTitle",flags).Invoke(strip,[||]) |> ignore
+                            check (typeof<TabStrip>.GetProperty("titleTipShown",flags).GetValue(strip) :?> bool)
+                                  "The icon rail lost its title tip"
+                            pointAt (Point(-30000,-30000))
+                            send WindowMessages.WM_MOUSELEAVE Pt.empty
+                        strip.setTabInfo(active,info)
+                        let edge = Dpi.scale 48-1
                         let layouts = ref 0
                         use _layouts = strip.layoutChanged.Subscribe(fun _ -> incr layouts)
                         send WindowMessages.WM_LBUTTONDOWN (Pt(edge,Dpi.scale 20))
                         send WindowMessages.WM_LBUTTONUP (Pt(edge,Dpi.scale 20))
-                        check (strip.isHoverOpen && strip.isIconOnly && strip.columnWidth=savedWidth && layouts.Value=0)
-                              "A press without a drag on an opened column's edge changed its layout"
+                        check (strip.isIconOnly && strip.columnWidth=savedWidth && layouts.Value=0)
+                              "A press without a drag on the icon rail changed its layout"
                         send WindowMessages.WM_LBUTTONDOWN (Pt(edge,Dpi.scale 20))
                         send WindowMessages.WM_MOUSEMOVE (Pt(edge+Dpi.scale 32,Dpi.scale 20))
                         send WindowMessages.WM_LBUTTONUP (Pt(edge+Dpi.scale 32,Dpi.scale 20))
-                        check (not strip.isIconOnly && not strip.isHoverOpen && strip.columnWidth=min (snd SettingsCatalog.columnWidthRange) (openWidth+32))
-                              (sprintf "Dragging an opened column's edge did not keep titles at its width: %d" strip.columnWidth)
-                        // Titles shown by a width end an opened column: the next icons-only width
-                        // does not open it with no pointer on it.
-                        strip.columnWidth <- fst SettingsCatalog.columnWidthRange
-                        send WindowMessages.WM_MOUSEMOVE (Pt(Dpi.scale 20,Dpi.scale 20))
-                        step()
-                        check strip.isHoverOpen "A column icons-only by its width did not open under the resting pointer"
-                        strip.columnWidth <- 220
-                        strip.columnWidth <- fst SettingsCatalog.columnWidthRange
-                        check (not strip.isHoverOpen) "A width with titles left the column to open again by itself"
+                        check (not strip.isIconOnly && strip.columnWidth=80) "Dragging the icon rail did not resize from its visible width"
                         strip.columnWidth <- savedWidth
-                        strip.setPlacement(placement start (Dpi.scaleSize(Sz(48,400))) false)
-                        strip.isIconOnly <- false
                     strip.dock <- TabDockTop
                     strip.setPlacement(placement start size false)
                     strip.isIconOnly <- false
