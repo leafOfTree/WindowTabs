@@ -1930,11 +1930,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         | [] | [_] -> List.tryHead panes
         | _ ->
             let order = Win32Helper.GetWindowsInZOrder()
-            let rank (hwnd:IntPtr) =
-                match Array.IndexOf(order,hwnd) with
-                | -1 -> 9999
-                | index -> index
-            Some(List.maxBy rank panes)
+            Some(List.maxBy (WindowOrder.rank order) panes)
 
     /// A tab behind the panes found above any of them, or above the backdrop, goes below the backdrop.
     member private this.tabsBehindBelowPanes(panes:IntPtr list) =

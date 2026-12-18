@@ -1220,8 +1220,18 @@ let main() =
             let entries = TabSearch.tabs (fun _ -> None) untabbed.Handle [[notesWindow.Handle;untabbed.Handle]]
             check (entries |> List.filter(fun entry -> entry.hwnd=untabbed.Handle) |> List.length = 1)
                   "Global search duplicated a grouped window"
-            let repeated = TabSearch.tabs (fun _ -> None) untabbed.Handle
+            let mutable reads = 0
+            let nameOverride hwnd =
+                if hwnd=untabbed.Handle || hwnd=notesWindow.Handle then reads <- reads+1
+                None
+            let repeated = TabSearch.tabs nameOverride untabbed.Handle
                                [[notesWindow.Handle;untabbed.Handle;untabbed.Handle];[notesWindow.Handle;untabbed.Handle]]
+            check (reads=2) "Search loaded a transferring tab's metadata more than once"
+            let order = [|untabbed.Handle;notesWindow.Handle|]
+            let ranks = WindowOrder.ranks order
+            check (ranks.find untabbed.Handle=0 && ranks.find notesWindow.Handle=1 &&
+                   WindowOrder.rank order notesWindow.Handle=1 && WindowOrder.rank order IntPtr.Zero=9999)
+                  "A window snapshot lost the native order or its missing-window fallback"
             for hwnd in [notesWindow.Handle;untabbed.Handle] do
                 check (repeated |> List.filter(fun entry -> entry.hwnd=hwnd) |> List.length = 1)
                       "Native discovery must deduplicate repeated membership before any picker receives candidates"

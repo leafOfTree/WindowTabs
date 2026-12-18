@@ -256,13 +256,14 @@ module TabSearch =
             | Some(Some place,None) -> tr (Strings.TabSearch.desktop place)
             | _ -> tr Strings.TabSearch.otherDesktop
 
-    let entry (nameOverride:IntPtr -> string option) (window:Window) =
-        let text = window.text
+    let private entryFrom (nameOverride:IntPtr -> string option) (window:Window) text className =
         // Store apps all run in ApplicationFrameHost, which tells them apart no better than nothing.
         let program =
-            if window.className="ApplicationFrameWindow" then ""
+            if className="ApplicationFrameWindow" then ""
             else try IO.Path.GetFileNameWithoutExtension(window.pid.exeName) with _ -> ""
         { create window.hwnd (nameOverride window.hwnd |> Option.defaultValue text) text program with desktop=desktopOf window }
+
+    let entry nameOverride (window:Window) = entryFrom nameOverride window window.text window.className
 
     /// Lists groups one after another, the most recently used first, each in its tab order.
     /// zorder gives each window's place in the z-order, 0 at the top.
@@ -285,9 +286,6 @@ module TabSearch =
         let current,others = listed |> List.partition(fun entry -> entry.hwnd=active)
         others @ current
 
-    let private windowEntries nameOverride (os:OS) groups =
-        groups |> List.map(List.map os.windowFromHwnd >> List.filter(fun window -> not (String.IsNullOrEmpty window.text)) >> List.map (entry nameOverride))
-
     let groupTabs nameOverride active members =
         let os = OS()
         let depths = os.windowZorders
@@ -302,17 +300,24 @@ module TabSearch =
     /// Every group's tabs and switchable windows without tabs, each listed once.
     let tabs nameOverride (active:IntPtr) (groups:IntPtr list list) =
         let os = OS()
-        let windows = os.windowsInZorder.list
-        let zorder = windows |> List.mapi(fun index window -> window.hwnd,index) |> Map.ofList
-        let grouped = groups |> List.concat |> Set.ofList
+        let handles = Win32Helper.GetWindowsInZOrder()
+        let zorder = WindowOrder.ranks handles
+        let grouped = Collections.Generic.HashSet<IntPtr>()
+        let read isMember hwnd =
+            let window = os.windowFromHwnd hwnd
+            if not isMember && not window.isAltTabWindow then None else
+            let text = window.text
+            if String.IsNullOrEmpty text || (not isMember && text="Microsoft Text Input Application") then None else
+            let className = window.className
+            if not isMember && className="Windows.UI.Core.CoreWindow" then None
+            else Some(entryFrom nameOverride window text className)
+        // A transfer can list the same tab twice. Read its title and process only once.
+        let members = groups |> List.map (List.choose(fun hwnd -> if grouped.Add hwnd then read true hwnd else None))
         let ungrouped =
-            windows |> List.filter(fun window ->
-                not(grouped.Contains window.hwnd) && not(TaskbarProxies.contains window.hwnd) &&
-                window.isAltTabWindow && not(String.IsNullOrEmpty window.text) &&
-                window.text <> "Microsoft Text Input Application" && window.className <> "Windows.UI.Core.CoreWindow")
-            |> List.map(fun window -> [window.hwnd])
-        windowEntries nameOverride os (groups @ ungrouped)
-        |> arrange (fun hwnd -> zorder.TryFind hwnd |> Option.defaultValue Int32.MaxValue) active
+            [ for hwnd in handles do
+                if not (grouped.Contains hwnd || TaskbarProxies.contains hwnd) then
+                    match read false hwnd with Some row -> yield [row] | None -> () ]
+        arrange (fun hwnd -> zorder.tryFind(hwnd).def(Int32.MaxValue)) active (members @ ungrouped)
 
 /// How a row's shortcut is set from the palette: the one it has now; what holds a key already,
 /// by name, if anything; and setting one, false when another program holds the key.
