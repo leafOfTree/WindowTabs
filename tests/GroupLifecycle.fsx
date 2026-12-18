@@ -201,9 +201,11 @@ let main() =
                         |> Array.find(fun field -> field.FieldType=typeof<Cell<Map2<IntPtr,IDragDropTarget>>>)
             let targets = field.GetValue(Services.dragDrop) :?> Cell<Map2<IntPtr,IDragDropTarget>>
             targets.value.find hwnd
+        let baselineHooks = ResourceCounters.globalHookCount()
         let source = desktopApi.createGroup(false) :?> GroupInfo
         let target = desktopApi.createGroup(false) :?> GroupInfo
         let combined = desktopApi.createGroup(true) :?> GroupInfo
+        check (ResourceCounters.globalHookCount()=baselineHooks+1) "Groups did not share one foreground hook"
         let onGroup (info:GroupInfo) action =
             let mutable result = None
             info.invokeGroup(fun () ->
@@ -644,9 +646,6 @@ let main() =
                 let badgeId = Win32Helper.GetWindowAppId(owner (owner first))
                 not(String.IsNullOrEmpty badgeId) &&
                 permissionHandles |> List.forall(fun hwnd -> Win32Helper.GetWindowAppId(hwnd)=badgeId)
-            let unread() = onGroup permissionProbe (fun group ->
-                group.ts.tabSprites.list |> List.choose(fun (_,sprite) -> if sprite.displayInfo.unread then Some sprite.id else None)
-                |> Set.ofList)
             pumpUntil "Combining the group did not automatically register badges" combinedBadges
             pumpUntil "Badge registration did not release the borrowed APPWINDOW style" (fun () -> not(hasBit second))
             pumpUntil "A duplicate native thumbnail remained before Explorer requested previews" (fun () -> not(hasBit first))
@@ -678,16 +677,13 @@ let main() =
                     snap.prepare(target,target,false))
                 pumpUntil "Snap left a duplicate native thumbnail or lost the overlay registration" (fun () ->
                     not(hasBit target) && Win32Helper.GetWindowAppId(target)=badgeId && combinedBadges())
-            // A title event must reach the dots before the slow taskbar fallback.
-            let title (form:Form) text =
-                form.Text <- text
-                let hwnd = form.Handle
-                onGroup permissionProbe (fun group -> group.main(hwnd,WinEvent.EVENT_OBJECT_NAMECHANGE))
-            title permissionFirst "[3 unread] A"
-            title permissionSecond "(7 unread notifications) B"
-            pumpUntil "Simultaneous unread markers did not reach both tabs" (fun () -> unread()=set [Tab first;Tab second])
-            title permissionSecond "B"
-            pumpUntil "Clearing one notification affected the wrong tab" (fun () -> unread()=Set.singleton(Tab first))
+            // An app's own count remains part of its title and does not take over the tab icon.
+            let title = "[3 unread] A"
+            permissionFirst.Text <- title
+            pumpUntil "The app's unread title did not reach the tab" (fun () ->
+                onGroup permissionProbe (fun group -> (group.ts.tabInfo(Tab first)).text=title))
+            check (combinedBadges()) "A title change detached a native badge source"
+            permissionFirst.Text <- "A"
             // The shell flashes the button and owns its notification overlay.
             onGroup permissionProbe (fun group ->
                 let hwnd = permissionHandles.[1]
@@ -712,11 +708,8 @@ let main() =
             pumpUntil "An uncloaked application did not restore its tab strip" (fun () -> onGroup permissionProbe (fun group -> group.ts.visible))
             Win32Helper.SetWindowAppId(first,"WindowTabs.Tests.Changed")
             onGroup permissionProbe (fun _ -> compatible <- false;permissionPlugin.onZorderChanged())
-            check (hasBit first && isNull(Win32Helper.GetWindowAppId second) && (unread()).IsEmpty)
-                  "Separating buttons did not restore the app style and clear the unread mark"
-            title permissionSecond "[1 unread] B"
-            check ((unread()).IsEmpty) "An inactive badge monitor kept reacting to title events"
-            title permissionSecond "B"
+            check (hasBit first && isNull(Win32Helper.GetWindowAppId second))
+                  "Separating buttons did not restore the app style and clear the borrowed AppID"
             check (Win32Helper.GetWindowAppId(first)="WindowTabs.Tests.Changed") "Separating buttons erased a replacement AppID"
             Win32Helper.ClearWindowAppId first
             check (permissionHandles |> List.forall(fun hwnd -> owner hwnd=IntPtr.Zero)) "Incompatible input queues retained taskbar proxy owners"
@@ -730,25 +723,13 @@ let main() =
             onGroup permissionProbe (fun _ -> compatible <- true;permissionPlugin.onZorderChanged())
             check (permissionHandles |> List.forall TaskbarProxies.ownsWindow) "Compatible input queues did not resume taskbar combining"
             pumpUntil "Recombining the group did not resume badges" combinedBadges
-            pumpUntil "Recombining did not restore existing unread markers" (fun () -> unread()=Set.singleton(Tab first))
-            title permissionFirst "A"
-            pumpUntil "A title clear waited for the periodic fallback" (fun () -> (unread()).IsEmpty)
             // Unowned extra handles must not prevent owned members from keeping their badge group.
             use third = new Form(ShowInTaskbar=false)
-            let invokeBadges (members:Set<IntPtr>) (strip:TabStrip) =
-                let tb = typeof<SuperBarPlugin>.GetField("taskbarButton",Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic).GetValue(permissionPlugin)
-                tb.GetType().GetMethod("startBadges").Invoke(tb,[|box members; box strip|]) |> ignore
-            onGroup permissionProbe (fun group -> invokeBadges (set [first;second;third.Handle]) group.ts)
+            onGroup permissionProbe (fun _ ->
+                let field = typeof<SuperBarPlugin>.GetField("taskbarButton",Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic)
+                let button = field.GetValue(permissionPlugin) :?> TaskBarButton
+                button.startBadges(set [first;second;third.Handle]))
             check (combinedBadges()) "An unowned extra member cleared badges for owned members"
-            // When only one member remains owned, positive button count still marks that tab.
-            onGroup permissionProbe (fun group ->
-                let tab1 = Tab first
-                let asm = typeof<BadgeGuess.State>.Assembly
-                let monitorType = asm.GetType("Bemo.BadgeMonitor",true)
-                let visibleDots = monitorType.GetMethod("VisibleDots",Reflection.BindingFlags.Static ||| Reflection.BindingFlags.NonPublic ||| Reflection.BindingFlags.Public)
-                let dots = visibleDots.Invoke(null,[|box 2; box {BadgeGuess.initial with count=2}; box [tab1]; box Set.empty<Tab>|]) :?> Set<Tab>
-                check (dots=Set.singleton tab1) "Single remaining owned member missed unread badge"
-                invokeBadges (Set.ofList permissionHandles) group.ts)
             onGroup permissionProbe (fun group -> group.alwaysOnTop <- true)
             check (permissionHandles |> List.forall(fun hwnd -> GroupTopmost.marked hwnd && (OS().windowFromHwnd hwnd).isTopMost))
                   "Pinning a combined group missed a member"
@@ -1051,6 +1032,19 @@ let main() =
                 pumpUntil "The attention fixture did not show its first tab" (fun () -> onGroup fixture (fun group -> group.topWindow=first.Handle))
                 let colour() = onGroup fixture (fun group -> group.ts.attentionColor(Tab(second.Handle)))
                 let attention = onGroup fixture (fun group -> group.tabAppearance.tabFlashBgColor)
+                let mutable changes = []
+                onGroup fixture (fun group ->
+                    let watch = group.flash.Subscribe(fun (Tab hwnd,active) ->
+                        if hwnd=second.Handle then changes <- active::changes)
+                    let redraw() = group.shellEvents(second.Handle,ShellEvent.HSHELL_REDRAW)
+                    redraw()
+                    redraw()
+                    group.shellEvents(second.Handle,ShellEvent.HSHELL_FLASH)
+                    redraw()
+                    redraw()
+                    group.invokeAsync(fun () -> watch.Dispose()))
+                let observed = onGroup fixture (fun _ -> List.rev changes)
+                check (observed=[false;true;false]) (sprintf "Redraw batching lost shell event order: %A" observed)
                 onGroup fixture (fun group ->
                     group.flashTab(Tab second.Handle,true)
                     group.quietTemplateStart second.Handle
@@ -2611,6 +2605,7 @@ let main() =
                         for hwnd in group.windows.items.list do group.removeWindow hwnd)
                     (info :> IGroup).destroy()
             pumpUntil "Groups remained registered after teardown" (fun () -> desktop.retainedGroupCount = 0)
+            check (ResourceCounters.globalHookCount()=baselineHooks) "The last group left a global hook installed"
             for form in forms do form.Dispose()
     finally
         Environment.CurrentDirectory <- previousDirectory

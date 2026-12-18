@@ -131,6 +131,15 @@ type WinEvent =
     | EVENT_SYSTEM_MINIMIZESTART = 0x0016
     | EVENT_SYSTEM_MINIMIZEEND = 0x0017
 
+module WinEventRanges =
+    /// SetWinEventHook includes both endpoints. Never bridge a gap and subscribe to extra events.
+    let ofEvents (events:WinEvent list) =
+        let extend ranges event =
+            match ranges with
+            | (first,last)::rest when int event = int last + 1 -> (first,event)::rest
+            | _ -> (event,event)::ranges
+        events |> List.distinct |> List.sort |> List.fold extend [] |> List.rev
+
 type ShellEvent =
     | HSHELL_WINDOWCREATED = 1
     | HSHELL_WINDOWDESTROYED = 2
@@ -150,8 +159,6 @@ type IWindow =
     abstract member hwnd : IntPtr
 
 type OS()= 
-    let Cell = CellScope()
-
     member this.getTaskbar() = if this.isWin7OrHigher then Some(ShellApi.GetTaskbar()) else None
     
     member this.isWin7OrHigher =
@@ -215,7 +222,8 @@ type OS()=
         }
 
 
-    member this.windowFromHwnd = Cell.cacheThis this <| fun(hwnd) -> Window(hwnd, this)
+    /// HWNDs are reused. Keep process information only for the lifetime of a lookup.
+    member this.windowFromHwnd(hwnd) = Window(hwnd, this)
 
     member this.registerShellHooks proc : IDisposable =
         let shellHookMsg = WinUserApi.RegisterWindowMessage("SHELLHOOK")
@@ -349,7 +357,7 @@ type OS()=
 
 and
     Window(hwnd:nativeint, os:OS) =
-    let Cell = CellScope()
+    let mutable cachedPid : Pid option = None
 
     member this.hwnd = hwnd
     
@@ -357,7 +365,13 @@ and
 
     override this.ToString() = this.hwnd.ToString()
 
-    member this.pid = Cell.cacheProp this <| fun() -> Pid(Win32Helper.GetWindowProcessId(hwnd))
+    member this.pid =
+        match cachedPid with
+        | Some value -> value
+        | None ->
+            let value = Pid(Win32Helper.GetWindowProcessId(hwnd))
+            cachedPid <- Some value
+            value
 
     member this.tid = Win32Helper.GetWindowThreadId(hwnd)
 
@@ -716,12 +730,21 @@ and
         if this.isConsoleWindow then ConsoleHost.ProcessId(this.pid.pid),0
         else this.pid.pid, this.tid
 
-    member this.setWinEventHook (event:WinEvent) handler =
-        let winEventProc hWinEventHook event _hwnd idObject idChild dwEventThread dwmsEventTime =
-            if hwnd = _hwnd then
-                handler()
+    member this.setWinEventHooks events handler =
+        let receive _ event target _ _ _ _ =
+            if target=hwnd then handler (enum<WinEvent> event)
         let pid,tid = this.eventSource
-        os.setWinEventHook(event, event, winEventProc, pid, tid)
+        let hooks = new LifetimeScope(ignore)
+        try
+            for first,last in WinEventRanges.ofEvents events do
+                hooks.Own(os.setWinEventHook(first,last,receive,pid,tid)) |> ignore
+            hooks :> IDisposable
+        with _ ->
+            (hooks :> IDisposable).Dispose()
+            reraise()
+
+    member this.setWinEventHook (event:WinEvent) handler =
+        this.setWinEventHooks [event] (fun _ -> handler())
 
     member this.trackMouseLeave() =
         let mutable tme = TRACKMOUSEEVENT()

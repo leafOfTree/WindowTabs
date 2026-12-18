@@ -794,6 +794,12 @@ let main() =
                 check (frames strip=count+1L && strip.isMouseOver.value) "Entering a tab did not render exactly once"
                 let count = frames strip
                 for x in 61..90 do hover x
+                if not TestInit.isCoverage then
+                    use self = Diagnostics.Process.GetCurrentProcess()
+                    let before = self.TotalProcessorTime
+                    let elapsed = Diagnostics.Stopwatch.StartNew()
+                    for i in 1..1000 do hover (61+i%30)
+                    printfn "PERF 1000 caption moves: %.1f ms elapsed, %.1f ms CPU" elapsed.Elapsed.TotalMilliseconds (self.TotalProcessorTime-before).TotalMilliseconds
                 check (frames strip=count) "Moving inside one tab repainted unchanged pixels"
                 // Below full opacity the tabs are see-through, solid again under the pointer, without
                 // painting more as it moves over them.

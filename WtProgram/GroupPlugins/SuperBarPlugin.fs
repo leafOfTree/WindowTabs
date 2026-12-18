@@ -296,6 +296,26 @@ type DwmWindow = {
     activate: unit -> unit
     }   
 
+/// Explorer may keep a stale overlay until the proxy releases its slot. The app supplies
+/// the badge itself, including silent changes that arrive without a shell flash.
+type private NativeBadgeRefresh(settle:unit -> unit, release:unit -> unit) =
+    let timer = new Timer(Interval=520)
+    let pulse = new CoalescedAction(160,fun () -> try release() with _ -> ())
+    do
+        timer.Tick.Add(fun _ ->
+            if timer.Interval=520 then
+                timer.Interval <- 5000
+                settle()
+            pulse.Request())
+        timer.Start()
+
+    member _.Flash() = pulse.Request()
+
+    interface IDisposable with
+        member _.Dispose() =
+            timer.Dispose()
+            (pulse :> IDisposable).Dispose()
+
 [<AllowNullLiteral>]
 type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool, ?reportPreviews:string -> unit) as this =
     let Cell = CellScope()
@@ -314,13 +334,10 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool, ?reportPreviews:st
         let tid = WinUserApi.GetWindowThreadProcessId(hwnd,&pid)
         pid,tid
     let mutable badgeMembers = Set.empty<IntPtr>
-    let mutable badges : BadgeMonitor option = None
-    let stopMonitor() =
+    let mutable badges : NativeBadgeRefresh option = None
+    let stopRefresh() =
         badges |> Option.iter(fun monitor -> (monitor :> IDisposable).Dispose())
         badges <- None
-    let stopRefresh() =
-        badgeMembers <- Set.empty
-        stopMonitor()
     let addTab hwnd =
         StartupTrace.measure "taskbar.proxy.add" (fun () -> taskbar.AddTab(hwnd))
     let registerTab hwndTab =
@@ -625,7 +642,7 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool, ?reportPreviews:st
         match sources.TryGetValue hwnd with
         | true,(owner,originalBit) ->
             sources.Remove hwnd |> ignore
-            if sources.Count=0 then stopMonitor()
+            if sources.Count=0 then stopRefresh()
             if WinUserApi.IsWindow hwnd && identity hwnd=owner then
                 // An application can assign its own AppID while grouped. Restore only
                 // the bit we borrowed and leave any replacement identity alone.
@@ -639,11 +656,12 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool, ?reportPreviews:st
         | _ -> ()
 
     member this.restoreMembers() =
+        badgeMembers <- Set.empty
         stopRefresh()
         for hwnd in List.ofSeq snapOnly.Keys do this.restoreNative hwnd
         for hwnd in List.ofSeq sources.Keys do this.restoreNative hwnd
 
-    member this.startBadges(members:Set<IntPtr>, strip:TabStrip) =
+    member this.startBadges(members:Set<IntPtr>) =
         let owned = members |> Set.filter this.ownsApplication
         let wanted = if owned.Count>=2 then owned else Set.empty
         if badgeMembers<>wanted then this.restoreMembers()
@@ -663,23 +681,21 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool, ?reportPreviews:st
                         if not(TaskbarStyle.setButton hwnd true) then invalidOp "Taskbar registration failed"
                         addTab hwnd
                 if sources.Count>0 then
-                    let windows = [for KeyValue(hwnd,((pid,_),_)) in sources -> hwnd,pid]
                     let settle() =
-                        for hwnd,_ in windows do
+                        for hwnd in List.ofSeq sources.Keys do
                             // DeleteTab would discard future native overlays.
                             if not(snap.settle hwnd) then this.restoreNative hwnd
                     // Releasing the proxy's slot reveals the latest member overlay, including
                     // the previous sender when the most recent one clears its badge.
                     let releaseOverlay() = taskbar.SetOverlayIcon(this.window.hwnd,IntPtr.Zero,"")
-                    badges <- Some(new BadgeMonitor(appId,windows,strip,nativeSource,settle,releaseOverlay))
+                    badges <- Some(new NativeBadgeRefresh(settle,releaseOverlay))
             with _ ->
-                stopMonitor()
+                stopRefresh()
                 for hwnd in List.ofSeq sources.Keys do this.restoreNative hwnd
                 badgeMembers <- wanted
 
-    member _.badgeActivated tab = badges |> Option.iter(fun monitor -> monitor.Activated tab)
-    member _.badgeTitleChanged hwnd = badges |> Option.iter(fun monitor -> monitor.TitleChanged hwnd)
-    member _.badgeFlash hwnd = badges |> Option.iter(fun monitor -> monitor.Flash hwnd)
+    member _.badgeFlash hwnd =
+        if sources.ContainsKey hwnd then badges |> Option.iter(fun refresh -> refresh.Flash())
 
     /// Another group may already have taken over while this group's removal was queued.
     member _.ownsApplication(hwnd:IntPtr) = windows.ContainsKey(WinUserApi.GetWindow(hwnd,GetWindowConstants.GW_OWNER))
@@ -1250,7 +1266,7 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
                     active |> Option.iter button.markActive
 
                 if this.adopt desktop then
-                    button.startBadges(memberSet,this.ts)
+                    button.startBadges(memberSet)
                     this.setCombineState Combined
                     placementRetry.Stop()
                     placementAttempts.Succeeded()
@@ -1266,12 +1282,6 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
                     this.retryPlacement()
 
     member this.onForegroundChanged() =
-        // A taskbar preview, a stale focus event or a minimized follower is not a visit.
-        if not disposed && taskbarButton<>null then
-            match this.foregroundTab with
-            | Some(Tab hwnd as tab) when WinUserApi.GetForegroundWindow()=hwnd && not (WinUserApi.IsIconic hwnd) ->
-                taskbarButton.badgeActivated tab
-            | _ -> ()
         this.updateTaskbar(refreshDesktop=placementDesktop.IsNone)
 
     /// The picture chosen for this group's button, if any: asked of the program once for each
@@ -1440,9 +1450,7 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
                         customIconKnown <- false
                         this.updateTaskbar())))
             this.wtGroup.foregroundChanged.Add this.onForegroundChanged
-            this.wtGroup.tabInfoChanged.Add(fun hwnd ->
-                this.updateTaskbar()
-                if taskbarButton<>null then taskbarButton.badgeTitleChanged hwnd)
+            this.wtGroup.tabInfoChanged.Add(fun _ -> this.updateTaskbar())
             this.wtGroup.added.Add this.onAdded
             // A tab carried in is taken over once it is let go.
             this.wtGroup.dragReleased.Add(fun _ -> this.updateTaskbar())

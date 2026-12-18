@@ -839,11 +839,11 @@ module StandalonePinnedFrames =
         if frames.ContainsKey hwnd then
             let queue = watchFrames()
             let window = os.windowFromHwnd hwnd
-            let changed() = queue.RequestWindow hwnd
-            for event in [WinEvent.EVENT_OBJECT_LOCATIONCHANGE; WinEvent.EVENT_OBJECT_SHOW; WinEvent.EVENT_OBJECT_HIDE
-                          WinEvent.EVENT_OBJECT_DESTROY; WinEvent.EVENT_OBJECT_CLOAKED; WinEvent.EVENT_OBJECT_UNCLOAKED
-                          WinEvent.EVENT_SYSTEM_MINIMIZESTART; WinEvent.EVENT_SYSTEM_MINIMIZEEND] do
-                resources.Own(window.setWinEventHook event changed) |> ignore
+            let events =
+                [WinEvent.EVENT_OBJECT_LOCATIONCHANGE; WinEvent.EVENT_OBJECT_SHOW; WinEvent.EVENT_OBJECT_HIDE
+                 WinEvent.EVENT_OBJECT_DESTROY; WinEvent.EVENT_OBJECT_CLOAKED; WinEvent.EVENT_OBJECT_UNCLOAKED
+                 WinEvent.EVENT_SYSTEM_MINIMIZESTART; WinEvent.EVENT_SYSTEM_MINIMIZEEND]
+            resources.Own(window.setWinEventHooks events (fun _ -> queue.RequestWindow hwnd)) |> ignore
         else stopIfEmpty()
 
     let hide hwnd =
@@ -890,7 +890,7 @@ type TemplateAttention() =
             | true,_ -> pulses.Remove hwnd |> ignore; false
             | _ -> false
 
-type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:TabAppearanceInfo) as this =
+type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:TabAppearanceInfo, ?foregroundEvents:IEvent<IntPtr>) as this =
     let Cell = CellScope(true)
     let inputOwnership = Collections.Generic.Dictionary<IntPtr,bool>()
     let _bb = Blackboard()
@@ -1093,6 +1093,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     let isOpen hwnd = WinUserApi.IsWindow(hwnd) && WinUserApi.IsWindowVisible(hwnd)
     let hookCleanup = Cell.create(Map2<IntPtr, IDisposable>())
     let shellHookWindow = Cell.create(None)
+    let mutable pendingRedraw : IntPtr option = None
     let winEventHandler = Cell.create(None)
     let mutable themeSubscription : IDisposable option = None
     let mutable placementCompletion : IDisposable option = None
@@ -1284,9 +1285,11 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                     this.main(hwnd,if minimized then WinEvent.EVENT_SYSTEM_MINIMIZESTART else WinEvent.EVENT_SYSTEM_MINIMIZEEND)
             this.finishPlacementReconciliation())
 
+        let foreground hwnd = this.main(hwnd, WinEvent.EVENT_SYSTEM_FOREGROUND)
         winEventHandler.set(Some(
-            _os.setSingleWinEvent WinEvent.EVENT_SYSTEM_FOREGROUND <| fun(hwnd) -> 
-                this.main(hwnd, WinEvent.EVENT_SYSTEM_FOREGROUND)))
+            match foregroundEvents with
+            | Some events -> events.Subscribe foreground
+            | None -> _os.setSingleWinEvent WinEvent.EVENT_SYSTEM_FOREGROUND foreground))
             
         shellHookWindow.set(Some(_os.registerShellHooks this.shellEvents))
         
@@ -1527,10 +1530,15 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             zorderCell.value.tail.iter(fun hwnd -> FollowerPlacement.queue.submit(placementOwner,hwnd,FollowerPlacement.hideRequest hwnd))
 
     member private this.inZorder(windows:List2<IntPtr>) =
-        // One desktop snapshot keeps the order consistent and avoids enumerating
-        // every desktop window again for each tab during activation.
-        let order = this.os.windowZorders
-        windows.sortBy(fun hwnd -> order.tryFind(hwnd).def(9999))
+        // Most groups have just one window. Only rank members of this group.
+        match windows.list with
+        | [] | [_] -> windows
+        | _ ->
+            let ranks = Collections.Generic.Dictionary<IntPtr,int>()
+            windows.iter(fun hwnd -> ranks.[hwnd] <- 9999)
+            Win32Helper.GetWindowsInZOrder() |> Array.iteri(fun i hwnd ->
+                if ranks.ContainsKey hwnd then ranks.[hwnd] <- i)
+            windows.sortBy(fun hwnd -> ranks.[hwnd])
 
     member private this.setZorder(newZorder:List2<_>) =
         // In a split the pane in focus leads: its tab shows as the one in front and the strip
@@ -3252,12 +3260,22 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     member this.shellEvents(hwnd, evt) =
         // The shell hook runs on the group STA. A queued callback can run after
         // the launch has finished, so discard startup flashes at receipt too.
-        if evt=ShellEvent.HSHELL_FLASH && this.suppressStartupFlash hwnd then
-            DebugLog.writef "Startup attention suppressed: hwnd=%A" hwnd
-        else this.dispatchShellEvent(hwnd,evt)
+        match evt with
+        | ShellEvent.HSHELL_REDRAW ->
+            // Read the latest icon once per burst. A flash between redraws must still clear.
+            if pendingRedraw<>Some hwnd then
+                pendingRedraw <- Some hwnd
+                this.dispatchShellEvent(hwnd,evt)
+        | ShellEvent.HSHELL_FLASH
+        | ShellEvent.HSHELL_WINDOWACTIVATED
+        | ShellEvent.HSHELL_RUDEAPPACTIVATED ->
+            pendingRedraw <- None
+            if evt=ShellEvent.HSHELL_FLASH && this.suppressStartupFlash hwnd then
+                DebugLog.writef "Startup attention suppressed: hwnd=%A" hwnd
+            else this.dispatchShellEvent(hwnd,evt)
+        | _ -> ()
 
     member private this.dispatchShellEvent(hwnd, evt) = this.invokeAsync <| fun() ->
-        Cell.beginUpdate()
         match evt with
         | ShellEvent.HSHELL_FLASH ->
             // A launch can claim the tab between receipt and dispatch.
@@ -3266,6 +3284,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                 DebugLog.writef "Tab attention shown: hwnd=%A" hwnd
                 this.flashTab(Tab(hwnd), true)
         | ShellEvent.HSHELL_REDRAW ->
+            if pendingRedraw=Some hwnd then pendingRedraw <- None
             if this.windows.contains(hwnd) then
                 this.flashTab(Tab(hwnd), false)
                 iconCache.get(hwnd,force=true) |> ignore
@@ -3276,7 +3295,6 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                 this.saveZorder()
                 this.setTabInfo(hwnd)
         | _ -> ()
-        Cell.endUpdate()
         
 
     /// In a split the moved pane leads and the other follows; a single layout hides the followers.
@@ -3571,11 +3589,8 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             // size stood that much longer before it took the group's. A split places its panes once
             // the tab is in, below.
             if not this.isSplit then this.adjustWindowPlacement(hwnd)
-            let registerEvent evt =
-                let handler = fun() -> this.main(hwnd, evt)
-                window.setWinEventHook evt handler
-            let hooks = 
-                List2([
+            let events =
+                [
                     WinEvent.EVENT_OBJECT_NAMECHANGE
                     WinEvent.EVENT_OBJECT_LOCATIONCHANGE
                     WinEvent.EVENT_SYSTEM_MOVESIZESTART
@@ -3586,13 +3601,9 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                     WinEvent.EVENT_OBJECT_DESTROY
                     WinEvent.EVENT_OBJECT_CLOAKED
                     WinEvent.EVENT_OBJECT_UNCLOAKED
-                ]).map(registerEvent)
-            let dispose = 
-                {
-                    new IDisposable with
-                        member this.Dispose() = hooks.iter(fun h -> h.Dispose())
-                }
-            hookCleanup.map(fun hooks -> hooks.add hwnd dispose)
+                ]
+            let subscription = window.setWinEventHooks events (fun evt -> this.main(hwnd,evt))
+            hookCleanup.map(fun hooks -> hooks.add hwnd subscription)
             StartupTrace.measure "group.add.info" (fun () -> this.setTabInfo hwnd)
             StartupTrace.measure "group.add.strip" (fun () -> this.ts.addTab(Tab(hwnd)))
             // A pinned tab from another group joins the pinned ones; any other joins after them.

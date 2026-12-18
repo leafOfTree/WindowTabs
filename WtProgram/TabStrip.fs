@@ -59,7 +59,6 @@ type TabStrip(monitor:ITabStripMonitor) as this =
     let showInsideCell = Bemo.Cell<bool>(Cell, false, (=))
     /// On screen, the bars the app keeps over its window that the tabs inside it make way for.
     let appBarsCell = Bemo.Cell<Rect list>(Cell, [], (=))
-    let isInAltTabCell = Cell.create(false)
     let numberBadgeKeysCell = Bemo.Cell<string * string>(Cell, (SettingsCatalog.textDefault "numberLeaderKeys",""), (=))
     let numberBadgesCell = Bemo.Cell<bool>(Cell, false, (=))
     /// Seeded by the setting; the group's own choice then goes with its tab layout.
@@ -150,7 +149,6 @@ type TabStrip(monitor:ITabStripMonitor) as this =
     let batchMask = Bemo.Cell<Set<Tab>*bool>(Cell,(Set.empty,false),(=))
     let tabInfoCell = Cell.create(Map2():Map2<Tab,TabInfo>)
     let layeredWindowCell = Cell.create(None)
-    let eventHandlersCell = Cell.create(Set2())
     let tabTint = Cell.create(Map2())
     let colorStyleCell = Cell.create(Services.settings.getValue("tabColorStyle") :?> string)
     let textWeightCell = Cell.create(Services.settings.getValue("tabTextWeight") :?> string)
@@ -159,7 +157,6 @@ type TabStrip(monitor:ITabStripMonitor) as this =
     let closeButtonCell = Cell.create(Services.settings.getValue("tabCloseButton") :?> string)
     let mutable lastAlpha = 255uy
     let opacityCell = Cell.create(Services.settings.getValue("tabOpacity") :?> int)
-    let windowUnread = Cell.create(Set.empty<Tab>)
     let tabBgColor = Cell.create(Map2())
     let mutable shadowWindow : TabShadowWindow option = None
     let mutable shadowRefreshPending = false
@@ -207,12 +204,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
 
     let showInsideExport = Cell.export <| fun() -> showInsideCell.value
 
-    let addEvent(evt,handler) =
-        eventHandlersCell.map(fun s -> s.add(_os.setSingleWinEvent evt handler))
-    do  
-        addEvent(WinEvent.EVENT_SYSTEM_SWITCHSTART, fun(hwnd) -> isInAltTabCell.set(true))
-        addEvent(WinEvent.EVENT_SYSTEM_SWITCHEND, fun(hwnd) -> isInAltTabCell.set(false))
-        
+    do
         layeredWindowCell.value <-
             let style = WindowsStyles.WS_POPUP
             let styleExe =
@@ -304,8 +296,6 @@ type TabStrip(monitor:ITabStripMonitor) as this =
     member _.numberBadgeKeys with get() = numberBadgeKeysCell.value and set value = numberBadgeKeysCell.value <- value
     member _.numberBadges with get() = numberBadgesCell.value and set value = numberBadgesCell.value <- value
 
-    member private this.inAltSwitch = isInAltTabCell.value
-
     member private this.layeredWindow = layeredWindowCell.value.Value
     member private this.os = _os
     member private this.window : Window = this.os.windowFromHwnd(this.hwnd)
@@ -328,7 +318,6 @@ type TabStrip(monitor:ITabStripMonitor) as this =
     /// How a tab is drawn, for its place in `lorder` with `front` the tab shown.
     member private this.displayInfo badges (front:Tab option) (tab:Tab) (ti:TabInfo) =
         {
-            unread = windowUnread.value.Contains tab
             tint = tabTint.value.tryFind(tab)
             colorStyle = colorStyleCell.value
             numberBadge = Map.tryFind tab badges
@@ -409,7 +398,10 @@ type TabStrip(monitor:ITabStripMonitor) as this =
         this.withUpdate(fun () ->
             match mouse with
             | MouseMove(pt) ->
-                let over = this.ts.scrollThumb.IsSome && this.ts.scrollTrack.containsPoint(pt)
+                let over =
+                    if not this.isVertical then false else
+                    let strip = this.ts
+                    strip.scrollTrack.containsPoint(pt) && strip.scrollThumb.IsSome
                 if over<>scrollHover then
                     scrollHover <- over
                     if not over then scrollCollapseAt <- DateTime.UtcNow.AddMilliseconds(600.0)
@@ -965,7 +957,6 @@ type TabStrip(monitor:ITabStripMonitor) as this =
         Cell.beginUpdate()
         lorderCell.map(fun l -> l.where((<>) tab))
         zorderCell.map(fun z -> z.where((<>) tab))
-        windowUnread.map(Set.remove tab)
         marked.map(Set.remove tab)
         tabInfoCell.map(fun m -> m.remove tab)
         tabTint.map(fun m -> m.remove tab)
@@ -1526,9 +1517,6 @@ type TabStrip(monitor:ITabStripMonitor) as this =
             Some { dock=this.dock; width=lone.size.width; height=lone.size.height; alignment=this.getAlignment TabUp
                    seam=min lone.size.width (Dpi.scale 1); tabInColumn=lone.tabLocation tab }
 
-    member _.setWindowUnread value =
-        if windowUnread.value<>value then windowUnread.value <- value
-
     /// The colour set over a tab's own, while it asks for attention.
     member this.attentionColor tab = tabBgColor.value.tryFind(tab)
     member this.setTabBgColor((tab, color)) =
@@ -1700,7 +1688,6 @@ type TabStrip(monitor:ITabStripMonitor) as this =
         for font in [normalFont;renamedFont;boldFont;renamedBoldFont] do font.Dispose()
         shadowWindow |> Option.iter (fun shadow -> (shadow :> IDisposable).Dispose())
         shadowWindow <- None
-        eventHandlersCell.value.items.iter(fun d -> d.Dispose())
         layeredWindowCell.value.iter <| fun w -> (w :?> IDisposable).Dispose()
         this.window.destroy()
             

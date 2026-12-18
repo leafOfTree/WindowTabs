@@ -246,7 +246,6 @@ module IconRim =
         finally bitmap.UnlockBits(data)
 
 type IconSprite = {
-    unreadColor: Color
     glyphColor: Color
     icon: Icon
     size: Sz
@@ -255,6 +254,14 @@ type IconSprite = {
     } with
     /// Room round the icon for its edge; the tab places the image that much further out.
     member this.padding = if this.rim then IconRim.padding (min this.size.width this.size.height) else 0
+    interface ISpriteHitTest with
+        member this.containsPoint pt =
+            let margin = 2*this.padding + TabIconImage.overhang this.icon (min this.size.width this.size.height)
+            if pt.x<0 || pt.y<0 || pt.x>=this.size.width+margin || pt.y>=this.size.height+margin then false
+            else
+                let image = (this :> ISprite).image
+                try image.containsPoint pt
+                finally image.bitmap.Dispose()
     interface ISprite with
         member this.image =
             let pad = this.padding
@@ -276,18 +283,6 @@ type IconSprite = {
                     matrix.Matrix33 <- this.opacity
                     attributes.SetColorMatrix(matrix)
                     g.DrawImage(source,bounds,0,0,source.Width,source.Height,System.Drawing.GraphicsUnit.Pixel,attributes)
-                if not this.unreadColor.IsEmpty then
-                    let side = min this.size.width this.size.height
-                    let d = min side (max (Dpi.scale 3) (min (Dpi.scale 6) (side*3/8)))
-                    let dotX = float32 (pad+this.size.width-d)-0.5f
-                    let dotY = float32 pad+0.5f
-                    let halo = Color.FromArgb(220,if TextContrast.luminance this.unreadColor<0.25 then Color.White else Color.FromArgb(24,24,28))
-                    let ring = max 1.0f (float32 (Dpi.scale 1))
-                    use haloBrush = new SolidBrush(halo)
-                    use brush = new SolidBrush(this.unreadColor)
-                    g.SmoothingMode <- SmoothingMode.AntiAlias
-                    g.FillEllipse(haloBrush,dotX-ring,dotY-ring,float32 d+2.0f*ring,float32 d+2.0f*ring)
-                    g.FillEllipse(brush,dotX,dotY,float32 d,float32 d)
             with | e -> ()
             bitmap
         member this.children = List2()
@@ -491,7 +486,6 @@ type SplitJunctionSprite = {
         member this.children = List2()
 
 type TabDisplayInfo = {
-    unread: bool
     tint: Color option
     activeIndicator: string
     colorStyle: string
@@ -534,14 +528,6 @@ type TabSprite<'id> = {
         {
             glyphColor = if glyph then this.textColor else Color.Empty
             IconSprite.icon = this.displayInfo.icon
-            unreadColor =
-                if not this.displayInfo.unread then Color.Empty
-                elif SystemInformation.HighContrast then SystemColors.Highlight
-                else
-                    let accent = if Theme.darkBar this.fillColor then Color.FromRGB(0x0A84FF) else Color.FromRGB(0x007AFF)
-                    if TextContrast.ratio accent this.fillColor >= 3.0 then accent
-                    elif TextContrast.ratio Color.White this.fillColor >= TextContrast.ratio Color.Black this.fillColor then Color.White
-                    else Color.FromRGB(0x1D1D1F)
             size = this.iconSize
             opacity = if glyph || SystemInformation.HighContrast || this.isTop || this.hover.IsSome || this.captured.IsSome then 1.0f else 0.68f
             rim = not glyph && this.filled && not SystemInformation.HighContrast
@@ -990,6 +976,20 @@ type TabSprite<'id> = {
                     use pen = new Pen(this.appearance.tabBorderColor, 1.0f)
                     g.DrawPath(pen, outline)
         this.drawSeparator(g)
+
+    interface ISpriteHitTest with
+        member this.containsPoint pt =
+            // The centre of the slot is filled even under a raised tab. Preserve pixel
+            // testing at rounded edges and for custom transparent backgrounds.
+            if not (Rect(Pt(),this.size).containsPoint pt) then false
+            else
+                let inset = int (ceil this.endRadius) + 1
+                let background = if this.style<>JoinedTabs && this.isRaised then this.barColor else this.fillColor
+                if background.A=255uy && pt.x>=inset && pt.x<this.size.width-inset && pt.y>0 && pt.y<this.size.height-1 then true
+                else
+                    let image = (this :> ISprite).image
+                    try image.containsPoint pt
+                    finally image.bitmap.Dispose()
 
     interface ISprite with
         member this.image =
@@ -1705,21 +1705,23 @@ type TabStripSprite<'id> when 'id : equality = {
     member private this.bodySpriteAt(position:'id -> Pt -> Pt) =
         {
             new ISprite with
-            member x.image = this.bgImage
-            // The split button and the feet come first so they are drawn over the tabs; of the tabs,
-            // the one being dragged, over its neighbours whatever its place in the order: not chosen
-            // as it is pressed in a group behind, nor while carried into another strip, it went
-            // under the tabs it passed.
-            member x.children =
-                let tabs = this.tabSprites.list |> List.map(fun (pt,tab) -> position tab.id pt,tab) |> List.filter(fun (location,tab) ->
-                    not this.isVertical || (location.y<this.size.height && location.y+tab.size.height>0))
-                let tabs =
-                    match this.slide with
-                    | Some(slid,_) ->
-                        let dragged,others = tabs |> List.partition(fun (_,tab) -> tab.id=slid)
-                        dragged @ others
-                    | None -> tabs
-                List2(this.junction @ this.feet @ (tabs |> List.map(fun (location,tab) -> location,tab :> ISprite)))
+                member x.image = this.bgImage
+                // The split button and the feet come first so they are drawn over the tabs; of the tabs,
+                // the one being dragged, over its neighbours whatever its place in the order: not chosen
+                // as it is pressed in a group behind, nor while carried into another strip, it went
+                // under the tabs it passed.
+                member x.children =
+                    let tabs = this.tabSprites.list |> List.map(fun (pt,tab) -> position tab.id pt,tab) |> List.filter(fun (location,tab) ->
+                        not this.isVertical || (location.y<this.size.height && location.y+tab.size.height>0))
+                    let tabs =
+                        match this.slide with
+                        | Some(slid,_) ->
+                            let dragged,others = tabs |> List.partition(fun (_,tab) -> tab.id=slid)
+                            dragged @ others
+                        | None -> tabs
+                    List2(this.junction @ this.feet @ (tabs |> List.map(fun (location,tab) -> location,tab :> ISprite)))
+            // Only a child can identify a tab. Empty strip space needs no background bitmap.
+            interface ISpriteHitTest with member _.containsPoint _ = false
         }
 
     member private this.bodySprite = this.bodySpriteAt(fun _ pt -> pt)

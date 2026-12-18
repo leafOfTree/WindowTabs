@@ -11,6 +11,9 @@ open Bemo.Json
 
 let check condition message = if not condition then failwith message
 
+[<System.Runtime.InteropServices.DllImport("user32.dll")>]
+extern void NotifyWinEvent(int eventId, nativeint hwnd, int objectId, int childId)
+
 module CloakProbe =
     [<System.Runtime.InteropServices.DllImport("dwmapi.dll")>]
     extern int DwmSetWindowAttribute(nativeint hwnd, int attribute, int& value, int size)
@@ -24,6 +27,10 @@ type SyncCallWindow(onMessage:unit -> unit) =
         if m.Msg = 0x8001 then onMessage() else base.WndProc(&m)
 
 let main() =
+    let lookup = OS()
+    let first = lookup.windowFromHwnd 123n
+    let next = lookup.windowFromHwnd 123n
+    check (first=next && not(obj.ReferenceEquals(first,next))) "Window lookup retained a previous HWND wrapper"
     let history = JObject()
     for n in 1..12 do TabIconChoices.remember (sprintf "C:/icons/%d.png" n) history
     TabIconChoices.remember "c:/ICONS/12.png" history
@@ -1434,6 +1441,28 @@ let main() =
         check (ResourceCounters.hookCount()=hooks+2 && ResourceCounters.globalHookCount()=desktop+1) "Event hooks were not counted"
         everywhere.Dispose(); everywhere.Dispose(); own.Dispose()
         check (ResourceCounters.hookCount()=hooks && ResourceCounters.globalHookCount()=desktop) "Removed event hooks were still counted"
+        let moved,named = WinEvent.EVENT_OBJECT_LOCATIONCHANGE,WinEvent.EVENT_OBJECT_NAMECHANGE
+        let hidden = WinEvent.EVENT_OBJECT_HIDE
+        let events = [named;hidden;moved;named]
+        check (WinEventRanges.ofEvents events=[hidden,hidden; moved,named]) "Hook ranges included gaps or repeated events"
+        use target = new System.Windows.Forms.Form()
+        use other = new System.Windows.Forms.Form()
+        let hwnd,otherHwnd = target.Handle,other.Handle
+        let received = ResizeArray<WinEvent>()
+        use subscription = (os.windowFromHwnd hwnd).setWinEventHooks events received.Add
+        check (ResourceCounters.hookCount()=hooks+2 && ResourceCounters.globalHookCount()=desktop)
+              "Adjacent events did not share a window-scoped hook"
+        NotifyWinEvent(int named,otherHwnd,0,0)
+        NotifyWinEvent(int named,hwnd,-4,0)
+        NotifyWinEvent(int moved,hwnd,0,0)
+        NotifyWinEvent(int named,hwnd,0,0)
+        let wait = Diagnostics.Stopwatch.StartNew()
+        while received.Count<2 && wait.ElapsedMilliseconds<2000L do
+            System.Windows.Forms.Application.DoEvents()
+            Thread.Sleep(5)
+        check (List.ofSeq received=[moved;named]) (sprintf "Merged hook changed event identity, order or scope: %A" received)
+        subscription.Dispose()
+        check (ResourceCounters.hookCount()=hooks) "Merged hooks survived disposal"
     printfn "PASS:startup ownership, singleton, transactional shortcuts, workspace recovery and regex timeout, private diagnostics, single-flight cancellation, DPI geometry and cloaked windows inside an input-synchronous call and the switcher, console windows heard from their conhost."
 
 TestInit.run main
