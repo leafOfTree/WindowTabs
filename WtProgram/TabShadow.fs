@@ -28,8 +28,7 @@ module TabShadow =
     /// taskbar or the desktop, so its shadow runs on to that edge instead of fading into a junction.
     let flushOn (dock:TabDock) (direction:TabDirection) = dock=TabDockBottom && direction=TabUp
 
-    /// Scratch storage belongs to one shadow, not to each frame.
-    type Renderer() =
+    type private Scratch() =
         let mutable horizontal = Array.empty<float>
         let mutable prefix = Array.empty<int>
         let mutable pixels = Array.empty<byte>
@@ -41,7 +40,7 @@ module TabShadow =
             let allSides = defaultArg allSides false
             let flush = defaultArg flush false
             let h = height + padding * (if allSides then 2 else 1)
-            if horizontal.Length < w*h then horizontal <- Array.zeroCreate (max (w*h) (horizontal.Length*2))
+            if horizontal.Length < w*h then horizontal <- Array.zeroCreate (w*h)
             if prefix.Length < width+1 then prefix <- Array.zeroCreate (width+1)
             if pixels.Length < w*4 then pixels <- Array.zeroCreate (w*4)
             if colMinY.Length < w then colMinY <- Array.zeroCreate w
@@ -128,6 +127,19 @@ module TabShadow =
             finally
                 bitmap.UnlockBits(data)
             bitmap
+
+    /// Keep one idle workspace across groups. Concurrent paints never wait for another STA.
+    let mutable private spare : Scratch option = None
+    type Renderer() =
+        member _.Render(width, height, mask:byte[], padding, direction, ?allSides:bool, ?flush:bool) =
+            let workspace =
+                match Threading.Interlocked.Exchange(&spare,None) with
+                | Some cached -> cached
+                | None -> Scratch()
+            try
+                workspace.Render(width,height,mask,padding,direction,?allSides=allSides,?flush=flush)
+            finally
+                Threading.Interlocked.Exchange(&spare,Some workspace) |> ignore
 
     /// Padding exists above and beside the strip, never below it.
     let render width height mask padding = Renderer().Render(width,height,mask,padding,TabUp)

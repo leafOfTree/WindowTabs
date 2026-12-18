@@ -898,26 +898,14 @@ measure cold boot, sign-in restoration, or the packaged Release executable.
 
 ## Grouped notification badges
 
-The group STA handles explicit unread title changes immediately. A flash, a change
-in a window's accessible unread count, or a change in the taskbar button's count
-requests a check. A 160 ms timer batches requests. Repeated writes of the same
-count do not schedule work, and a taskbar event never writes back to the button.
-UI Automation subscriptions are added and removed on a shared MTA thread. At
-most two window accessibility scans run concurrently across groups. Closing a
-monitor cancels queued scans. A native call already running keeps its slot until
-it returns. The five-second budget includes queue time and late results are discarded.
-Direct window markers can add a dot immediately without changing the owner of a
-confirmed taskbar count.
+Windows displays one application overlay at a time on a combined taskbar button.
+Eligible windows temporarily share the proxy's AppID. After 520 ms the group
+restores the borrowed taskbar style while keeping the native overlay registration.
 
-Some apps only change their native overlay. In a two-window experiment Explorer
-kept the old accessible count until the group proxy released its overlay slot.
-After registration settles, the fallback releases the slot and reads the button
-every five seconds. A changed count prompts a scan of any members missing from
-that batch. The same timer checks for a replacement Explorer button and refreshes
-all window markers every 15 seconds even if the count stays the same. Empty
-readings after a positive count get up to three short confirmation reads.
-Only a changed positive count triggers a search for matching notification metadata.
-The usual three-second window expands for a fallback read to cover the interval
-since the last button observation, capped at seven seconds to allow for timer drift.
-Multiple matching senders provide no hint. Separating a group stops both timers
-and invalidates outstanding callbacks.
+Explorer can keep the previous badge until the proxy releases its overlay slot.
+The group calls `SetOverlayIcon` with a null icon after registration, on a new
+flash and every five seconds for silent changes. A 160 ms delay batches requests
+and allows the application to publish its icon. The group stops both timers when
+it loses its registered sources. WindowTabs leaves the count to Windows and
+the application. Tab attention comes from shell flashes. No accessibility tree
+or notification history is queried for badges.

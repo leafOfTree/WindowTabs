@@ -814,16 +814,9 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
             FullScreenWindow.covers window.bounds (Screen.FromHandle(hwnd).Bounds) window.isMaximized
         if fullScreen then subscribedFullScreen.Add hwnd |> ignore
         if appStyle || fullScreen then
-            let registerEvent evt =
-                window.setWinEventHook evt (fun() -> this.receive(WinEvent(hwnd, evt)))
             let events = DiscoveryEvents.forWindow fullScreen
-            let hooks = List2(events).map(registerEvent)
-            let dispose = {
-                new IDisposable with
-                    member this.Dispose() =
-                        hooks.iter(fun h -> h.Dispose())
-                }
-            isSubscribed.Add(hwnd,dispose)
+            let hooks = window.setWinEventHooks events (fun evt -> this.receive(WinEvent(hwnd,evt)))
+            isSubscribed.Add(hwnd,hooks)
 
     member this.ensureWindowIsGrouped(window) =
         if this.isTabbableWindow(window) && not (WorkspaceUngrouped.contains window.hwnd) then

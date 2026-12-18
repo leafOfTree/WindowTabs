@@ -281,7 +281,9 @@ type InputManagerPlugin(msgSet:Set2<Int32>) as this =
     member this.llHook nCode (wParam:IntPtr) lParam =
         let msg = wParam.ToInt32()
         if nCode>=0 && msg=WindowMessages.WM_MOUSEMOVE then pointerChanged()
-        let button = List.contains msg [WindowMessages.WM_LBUTTONDOWN;WindowMessages.WM_RBUTTONDOWN;WindowMessages.WM_MBUTTONDOWN;WindowMessages.WM_XBUTTONDOWN]
+        let button =
+            msg=WindowMessages.WM_LBUTTONDOWN || msg=WindowMessages.WM_RBUTTONDOWN ||
+            msg=WindowMessages.WM_MBUTTONDOWN || msg=WindowMessages.WM_XBUTTONDOWN
         // Moves, and other buttons' releases, are read only while a press is on its way to being a
         // gesture, or one given up still has a release to keep.
         let released = msg=WindowMessages.WM_LBUTTONUP || msg=WindowMessages.WM_MBUTTONUP || msg=WindowMessages.WM_XBUTTONUP

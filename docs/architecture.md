@@ -28,6 +28,13 @@
   Pure palette presets live in `ThemePresets`, not in the view.
 - Destroyed HWND subscriptions are removed before disposing their hooks. Group exit
   removes the group from the main-thread registry and releases drag notifications.
+  For each window, `WinEventRanges` combines consecutive event IDs within a
+  subscription. The ten group events use six hooks. Gaps stay separate so the
+  thread receives only the requested events, with the original HWND and object filters.
+- The desktop shares one foreground WinEvent hook from the first group to the last.
+  Each subscriber only posts the HWND to its group STA. Keep distinct activations in
+  order for close and focus tracking. Shell redraws can share one pending icon read
+  until a flash, activation or another window's redraw intervenes.
 - Suspend/resume operations use `TemporaryState.run`; nested suspensions are counted.
   Native animation overrides also restore state in `finally`.
 

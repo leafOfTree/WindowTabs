@@ -48,7 +48,7 @@ module GroupSnapshot =
             |> List.filter(fun hwnd -> isPending hwnd && not (order.contains((=) hwnd)))
         if extras.IsEmpty then order else List2(order.list @ extras)
 
-type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher, ?taskbarPlugin:unit -> IPlugin) as this =
+type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher, ?taskbarPlugin:unit -> IPlugin, ?foregroundEvents:IEvent<IntPtr>) as this =
     let Cell = CellScope(true, true)
     let windowsCell = Cell.create(List2())
     // Main STA only. An editor exception belongs to this membership, never to the app.
@@ -85,7 +85,7 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
             ])
         let plugins = plugins.choose(id)
 
-        let _group = WindowGroup(enableSuperBar, plugins, initialAppearance)
+        let _group = WindowGroup(enableSuperBar, plugins, initialAppearance, ?foregroundEvents=foregroundEvents)
         _group.exited.Add <| fun _ ->
             System.Threading.Volatile.Write(&_isExited,1)
             Application.ExitThread()
@@ -312,6 +312,8 @@ type Desktop(notify:IDesktopNotification, settings:ISettings, dispatcher:IDispat
     let os = OS()
     let Cell = CellScope()
     let groupCell = Cell.create(Set2<GroupInfo>())
+    let foregroundEvents = Event<IntPtr>()
+    let mutable foregroundHook : IDisposable option = None
     let isDraggingCell = Cell.create(false)
     let invoker = InvokerService.invoker
     let exitedEvent = Event<_>()
@@ -355,12 +357,20 @@ type Desktop(notify:IDesktopNotification, settings:ISettings, dispatcher:IDispat
     member private this.isEmpty = this.groups.all(fun g -> g.isExited)
     member private this.isDragging = isDraggingCell.value
     member private this.createGroupInfo(enableSuperBar) =
-        let group = StartupTrace.measure "group.create" (fun () -> GroupInfo(enableSuperBar, settings, dispatcher,?taskbarPlugin=taskbarPlugin))
+        let group = StartupTrace.measure "group.create" (fun () ->
+            GroupInfo(enableSuperBar, settings, dispatcher,?taskbarPlugin=taskbarPlugin,foregroundEvents=foregroundEvents.Publish))
         groupCell.map(fun g -> g.add(group))
+        // The desktop owns the hook. Subscribers only post to their group STA.
+        if foregroundHook.IsNone then
+            foregroundHook <- Some(os.setSingleWinEvent WinEvent.EVENT_SYSTEM_FOREGROUND (fun hwnd ->
+                if not (ForegroundOverlays.contains hwnd) then foregroundEvents.Trigger hwnd))
         group.invokeGroup <| fun() -> 
             let ig = group.cast<IGroup>()
             group.exited.Add <| fun _ -> dispatcher.Post(fun () ->
                 groupCell.map(fun groups -> groups.remove group)
+                if groupCell.value.count=0 then
+                    foregroundHook |> Option.iter(fun hook -> hook.Dispose())
+                    foregroundHook <- None
                 exitedEvent.Trigger ig)
             group.removed.Add <| fun _ -> dispatcher.Post(fun () -> removedEvent.Trigger ig)
             let changed() = dispatcher.Post(fun () -> changedEvent.Trigger ig)

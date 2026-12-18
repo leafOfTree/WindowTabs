@@ -8,21 +8,16 @@ delay a tick. A tick can also skip work, especially a network request.
 | Work and owner | Interval | Why it runs and what stops it |
 | --- | --- | --- |
 | [Update check](../WtProgram/ManagerViewService/UpdateDialog.fs) · one per tray plugin | First at 30 s, then every 15 min | Checks whether a release lookup is due. Automatic updates default to on. A successful lookup or cached result is good for a day, a failure delays retry by an hour. Turning updates off suppresses automatic requests but the timer still wakes until the tray plugin is disposed. |
-| [Notification badges](../WtProgram/GroupPlugins/BadgeMonitor.fs) · one per eligible combined button | First at 520 ms, then every 5 s for the button and every 15 s for idle members | Some native overlay changes produce no usable event. Release the proxy overlay slot and read the button count. A changed count also triggers member checks. Reconcile subscriptions and scan all members on the first and every third subsequent tick. Membership changes tear down the old monitor. Separating the group, losing eligibility or disposing the button stops it. |
+| [Native notification badges](../WtProgram/GroupPlugins/SuperBarPlugin.fs) · one per eligible combined button | First at 520 ms, then every 5 s | Settle temporary taskbar styles once. Request release of the proxy overlay slot so silent app badge changes reach Explorer. Stops when the last registered source leaves, membership changes or the button is disposed. |
 | [Standalone pinned outlines](../WtProgram/WindowGroup.fs) · one shared fallback | 2 s | Recover missed window events and refresh the theme. Only windows pinned without a tab strip are tracked, even while hidden or minimized. Removing the last one releases the timer and event hooks. |
 | [Screen edges and hot corners](../WtProgram/DesktopPlugins/MouseTriggerInput.fs) · one shared `cornerTimer` | 2 s when idle | Recover missed pointer events and monitor changes. Active only with an edge or corner binding. Stops when both maps are empty (the default) or the handler is disposed. |
 | [Resource history](../WtProgram/Shared/RuntimeDiagnostics.fs) · one per app | Immediately, then every 5 s | Sample resources in memory for charts even with Settings closed. Recording is off by default. Turning it off disposes the timer and clears the history. |
 | [Deferred notices](../WtProgram/Notice.fs) · per notice window | 2 s | A full-screen window can cover the primary monitor while another monitor has focus. Once a notice encounters this, check until the monitor clears or the notice window is disposed. |
 | [Command pipe recovery](../WtProgram/CommandLine.fs) · one listener thread | 500 ms after each listener error | Retry creating or waiting on the pipe until it works or the listener stops. A healthy listener blocks on the connection event and has no periodic wake-up. |
 
-[Badge monitoring starts](../WtProgram/GroupPlugins/SuperBarPlugin.fs) after placement
-when the button owns at least two members and at least one can register without
-overwriting an existing window AppID. File Explorer windows do not register for
-badges, so Explorer-only groups have no badge timer. Three eligible groups schedule
-36 button checks per minute in total, including 12 full refreshes while idle.
-Events can trigger earlier checks.
-See [grouped notification badges](performance.md#grouped-notification-badges)
-for the experiment, batching, notification lookback and scan cancellation.
+[Native badge refresh](performance.md#grouped-notification-badges) starts after placement
+when the combined button owns at least two members and at least one registers
+without overriding an application AppID. Explorer-only groups have no badge timer.
 
 ## Checks that end with an operation
 
@@ -32,7 +27,7 @@ for the experiment, batching, notification lookback and scan cancellation.
 | [Explorer title change](../WtProgram/Shared/WindowIconCache.fs) | Read the icon immediately and once more after 250 ms because Explorer can update it after the title. A new navigation restarts the delay for that window. Removing the entry or closing the group cancels it. |
 | [Standalone outline changes](../WtProgram/WindowGroup.fs) | Coalesce WinEvents for 16 ms. Refresh affected windows on movement, visibility, minimization or destruction. A desktop stacking change refreshes all tracked windows. |
 | [Screen gesture input](../WtProgram/DesktopPlugins/InputManagerPlugin.fs) | Mouse movement, button changes and full-screen pause transitions request a check within one 50 ms tick. Keep that rate for corner dwell and flash feedback, then return to the 2 s fallback. |
-| [Badge event or uncertain read](../WtProgram/GroupPlugins/BadgeMonitor.fs) | Batch events for 160 ms. At 500 ms intervals, confirm a missing positive count up to three times or retry a failed read of a marked window once. |
+| [Overlay release](../WtProgram/GroupPlugins/SuperBarPlugin.fs) | Batch refresh requests and new shell flashes for 160 ms so the app can publish its overlay first. Stops on delivery or when native badge refresh ends. |
 | [Full-screen state change](../WtProgram/Program.fs) | Check immediately on the first event, then every 250 ms for eight ticks. New events renew the budget. |
 | [Window discovery and grouping](../WtProgram/Program.fs) | Queue a refresh after 100 ms while waiting for desktop placement (up to 1 s) or browser drag release. Recheck settling titles every 1 s with a 10 s deadline per window. Automatic merging schedules another 1 s pass after finding a pair. |
 | [Remembered window closes](../WtProgram/RememberedGroups.fs) | [Recheck pending closes](../WtProgram/Program.fs) every 1 s until the 5 s grace expires for each window or shutdown cancels the queue. |
