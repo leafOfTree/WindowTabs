@@ -163,8 +163,9 @@ let main() =
           frame=frame; shown=shown; windows=[shown] }
     let screen = Rect(Pt(0,0),Sz(1920,1080))
     let mutable scans = 0
+    let rows = [target,TitleBarDrop.tabBounds target]
     let aim (hit:TitleBarTarget option) pt tab =
-        TitleBarDrop.aim metrics screen pt tab (TitleBarDrop.onBar metrics target) (fun _ -> scans <- scans+1; hit)
+        TitleBarDrop.aim metrics screen pt tab (Rect(tab,Sz(1,1))) rows (fun _ -> scans <- scans+1; hit)
     let aimAt hit pt = aim hit pt pt
     // The gap follows the window's own tab, carried on it, not the pointer on its title bar.
     check (aim (Some target) (Pt(150,frame.y+20)) (Pt(740,30))=OnBar(strip,2))
@@ -187,6 +188,29 @@ let main() =
         "A window carried to another one's edge was aimed at a split"
     check (aimAt None (Pt(600,frame.y+20))=OffTarget) "Over another window covering the target, the window joined it"
     check (scans=3) "A title bar drag scanned the desktop outside a drop target or skipped the occlusion check inside it"
+    // The selected tab is at the left end of three tabs. Only the other two meet the target.
+    let carried y = Rect(Pt(80,y),Sz(750,1))
+    let near y hit = TitleBarDrop.aim metrics screen (Pt(200,y+45)) (Pt(205,y)) (carried y) rows hit
+    let visible p = if frame.containsPoint p || (target.tabs |> List.exists(fun r -> r.containsPoint p)) then Some target else None
+    check (near 65 visible=OnBar(strip,0)) "The far end of a carried group missed the visible target"
+    check (near 65 (fun _ -> None)=OffTarget) "A whole row merged through an unrelated window"
+    check (TitleBarDrop.aim metrics screen (Pt(650,110)) (Pt(610,70)) (carried 70) rows
+            (fun p -> if frame.containsPoint p then None else visible p)=OffTarget)
+          "A blocked title bar redirected a drop to the strip above it"
+    check (near 98 visible=OffTarget) "A whole row merged beyond the normal reach"
+    check (TitleBarDrop.aim metrics screen (Pt(900,80)) (Pt(610,3)) (carried 3) rows visible=OnBar(strip,1))
+          "A narrow desktop gap above the row prevented a title bar merge"
+    check (TitleBarDrop.aim metrics screen (Pt(3,80)) (Pt(610,3)) (carried 3) rows visible=OffTarget)
+          "A nearby row took a drag away from system snapping"
+    let side = {target with dock=TabDockLeft; frame=Rect(Pt(448,100),Sz(500,500))
+                            tabs=[Rect(Pt(400,300),Sz(48,40));Rect(Pt(400,340),Sz(48,40))]}
+    let column = Rect(Pt(380,150),Sz(1,250))
+    let onSide p = if side.tabs |> List.exists(fun r -> r.containsPoint p) then Some side else None
+    check (TitleBarDrop.aim metrics screen (Pt(500,140)) (Pt(380,160)) column [side,TitleBarDrop.tabBounds side] onSide=OnBar(strip,0))
+          "A carried column could not meet a side strip at its lower end"
+    let scrolled = {side with frame=Rect(Pt(448,340),Sz(500,350))}
+    check (TitleBarDrop.tabBounds scrolled=Some side.tabs.[1] && TitleBarDrop.insertion scrolled (Pt(410,341))=1)
+          "A scrolled-out row extended the drop area or disappeared from the insertion order"
     // Windows 11's snap bar host lies, click-through, over the top of the screen as a window moves.
     use solid = new System.Windows.Forms.Form()
     use clickThrough =

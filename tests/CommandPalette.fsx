@@ -1005,13 +1005,26 @@ let main() =
             note (MouseGestureRules.enabled path<>before) "Use gestures in this app did not change it"
             runDone "mouse-gestures-for-app" active
             note (MouseGestureRules.enabled path=before) "Use gestures in this app run again did not turn it back")
+        let taskbarIconMenu hwnd = onGroupOf hwnd (fun _ ->
+            let decorator = Services.get<TabStripDecorator>()
+            let flags = Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic
+            let items = typeof<TabStripDecorator>.GetMethod("contextMenu",flags).Invoke(decorator,[|box hwnd|]) :?> List2<ContextMenuItem>
+            let label = tr Strings.TabMenu.taskbarIcon
+            items.list |> List.tryPick(function
+                | CmiDeferred(text,_) when text=label -> Some true
+                | CmiRegular item when item.text=label -> Some(not (List.contains MenuFlags.MF_GRAYED item.flags.list))
+                | _ -> None))
+        // The replacement group lists incoming windows before its tab strip has attached them.
+        let combined hwnd = groupOf hwnd |> Option.exists(fun info -> info.isSuperBarEnabled && not info.hasPendingAdds)
         attempt "combine-group-taskbar-icons" (fun () ->
             let combine = (Commands.find "combine-group-taskbar-icons").Value
             let before = combine.state active
+            note (taskbarIconMenu active=None) "Taskbar icon should be hidden when combining is off"
             runDone "combine-group-taskbar-icons" active
             // Shown turned at once, as the palette draws the row again, not after the rebuild.
             note (combine.state active=(before |> Option.map not)) (sprintf "Combine taskbar icons for this group shows %A at once after turning from %A" (combine.state active) before)
-            pumpUntil "Combining the group's taskbar icons" (fun () -> groupOf active |> Option.exists(fun info -> info.isSuperBarEnabled))
+            pumpUntil "Combining the group's taskbar icons" (fun () -> combined active)
+            note (taskbarIconMenu active=Some true) "A combined group should offer the taskbar icon picker"
             note ((Commands.find "change-group-icon").Value.enabled active && (Commands.find "restore-group-icon").Value.enabled active)
                  "The group's taskbar icon commands stay dimmed once its icons are combined"
             let taskbarIcons = choicesOf "change-group-icon" active
@@ -1241,6 +1254,13 @@ let main() =
             pumpUntil "Closing the app's tabs" (fun () -> not (WinUserApi.IsWindow (hwndOf "Close one")))
             pump 200
             note (WinUserApi.IsWindow three) "Closing the app's tabs closed a pinned tab")
+        attempt "single window taskbar icon" (fun () ->
+            runDone "combine-group-taskbar-icons" three
+            pumpUntil "Combining with only the pinned tab left" (fun () -> combined three)
+            note ((Commands.find "combine-group-taskbar-icons").Value.state three=Some true) "Combining should stay checked for a lone window"
+            note (taskbarIconMenu three=Some false) "A lone window should show Taskbar icon disabled"
+            for id in ["change-group-icon";"restore-group-icon"] do
+                note (not ((Commands.find id).Value.enabled three)) (id+" should be disabled for a lone window"))
         attempt "close-all-tabs" (fun () ->
             runDone "close-all-tabs" (hwndOf "All one")
             pumpUntil "Closing all tabs" (fun () -> not (WinUserApi.IsWindow (hwndOf "All one")) && not (WinUserApi.IsWindow (hwndOf "All two"))))

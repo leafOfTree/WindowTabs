@@ -384,12 +384,6 @@ type Desktop(notify:IDesktopNotification, settings:ISettings, dispatcher:IDispat
 
     member private this.createGroup(enableSuperBar) = this.createGroupInfo(enableSuperBar).cast<IGroup>()
 
-    /// Where the window of a dropped tab starts from it: below the row over the window, or above
-    /// the row under it, as the window is high.
-    member private this.windowOffsetFor(below:bool,height:int) =
-        let tabAppearance = Services.program.tabAppearanceInfo.scaled
-        DragOutPlacement.windowOffset tabAppearance.tabIndentNormal tabAppearance.tabHeight tabAppearance.tabHeightOffset below height
-
     member this.findGroupContainingHwnd hwnd : IGroup option =  
         this.cast<IDesktop>().groups.tryFind(fun g -> g.windows.contains((=)hwnd))
 
@@ -527,17 +521,19 @@ type Desktop(notify:IDesktopNotification, settings:ISettings, dispatcher:IDispat
                 | _ -> true
             if sameDesktop then
                 let source = this.groups.tryFind(fun s -> s.hwnd<>group.hwnd && not s.isExited && not s.isRetiring && (s :> IGroup).windows.contains((=) hwnd))
+                let landed =
+                    match titleBarDrag with
+                    | Some drag -> drag.holdForJoin(group.hwnd,index)
+                    | None -> ignore
                 match source with
-                | Some source when (source :> IGroup).windows.count>1 -> this.joinWhole(source,group,hwnd,index)
-                | _ -> this.handToPane(group,hwnd,fun () -> TitleBarJoin.settle group.group [hwnd] hwnd index))
+                | Some source when (source :> IGroup).windows.count>1 -> this.joinWhole(source,group,hwnd,index,landed)
+                | _ -> this.handToPane(group,hwnd,fun () ->
+                    TitleBarJoin.settle group.group [hwnd] hwnd index
+                    landed()))
 
     /// Every window of `source`, read in its tab order on its own thread, joins `group`; once the
     /// last is in, they take gap `index` together, and `hwnd`, the one carried, is shown.
-    member private this.joinWhole(source:GroupInfo,group:GroupInfo,hwnd,index) =
-        let landed =
-            match titleBarDrag with
-            | Some drag -> drag.holdForJoin(group.hwnd,index)
-            | None -> ignore
+    member private this.joinWhole(source:GroupInfo,group:GroupInfo,hwnd,index,landed) =
         source.invokeGroup(fun () ->
             let order = source.group.lorder.list
             dispatcher.Post(fun () ->
@@ -597,12 +593,27 @@ type Desktop(notify:IDesktopNotification, settings:ISettings, dispatcher:IDispat
                     if window.isMaximized then monitor |> Option.map(fun mon -> mon.workRect.size) |> Option.defaultValue window.visibleBounds.size
                     else window.visibleBounds.size
                 monitor |> Option.map(fun mon -> DragOutPlacement.size current mon.workRect) |> Option.defaultValue current
-            // The tab stays under the pointer at the width the window lands at: placed with the
-            // shift of the group's width, a window made smaller came out hundreds of pixels to
-            // one side, at times off the screen. Then all of it in the work area.
-            let visible = DragOutPlacement.landing pt dragInfo size (this.windowOffsetFor(dragInfo.below,size.height)) (monitor |> Option.map(fun mon -> mon.workRect))
-            let workspaceOffset = monitor.map(fun mon -> mon.workRect.location.sub(mon.displayRect.location)).def(Pt())
-            let windowPt = visible.location.sub(borderLeftTop).sub(workspaceOffset)
+            let visible =
+                match monitor with
+                | None -> Rect(pt.sub dragInfo.tabOffset,size)
+                | Some mon ->
+                    let previous = Dpi.value()
+                    let appearance = Services.program.tabAppearanceInfo
+                    let buttonMode = settings.getValue("tabAddButton") :?> string
+                    try
+                        let areas = Mon.all.list |> List.map(fun m -> m.workRect)
+                        let place dpi =
+                            Dpi.set dpi
+                            DragOutPlacement.landing pt dragInfo size appearance.scaled buttonMode mon.workRect areas
+                        let first = place (Dpi.forPoint pt.x pt.y)
+                        match DragOutPlacement.monitorFor first with
+                        | Some owner when owner<>mon ->
+                            let centre = owner.displayRect
+                            let dpi = Dpi.forPoint (centre.left+centre.width/2) (centre.top+centre.height/2)
+                            if dpi=Dpi.value() then first else place dpi
+                        | _ -> first
+                    finally Dpi.set previous
+            let windowPt = visible.location.sub(borderLeftTop).sub(DragOutPlacement.workspaceOffset visible)
             window.setPlacement({
                 window.placement with
                     showCmd = ShowWindowCommands.SW_SHOWNOACTIVATE

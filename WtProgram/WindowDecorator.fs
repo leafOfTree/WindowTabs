@@ -113,14 +113,14 @@ type WindowDecorator = {
     /// Prefer the chosen outside edge; an inset overlay keeps snapped windows reachable.
     /// `position`: where the column was dragged to, as a share of the height left beside it,
     /// in place of the alignment.
-    member this.sidePlacement(dock:TabDock,width:int,?contentHeight:int,?alignment:TabAlignment,?maximized:bool,?position:float) : TabStripPlacment =
-        fst (this.sideFit(dock,width,contentHeight,alignment,maximized,position))
+    member this.sidePlacement(dock:TabDock,width:int,?contentHeight:int,?alignment:TabAlignment,?maximized:bool,?position:float,?dropped:bool) : TabStripPlacment =
+        fst (this.sideFit(dock,width,contentHeight,alignment,maximized,position,defaultArg dropped false))
 
     /// The top of the room the column has along the side, and how far it can move down it.
-    member this.sideSpan(dock:TabDock,width:int,?contentHeight:int,?alignment:TabAlignment,?maximized:bool,?position:float) : int*int =
-        snd (this.sideFit(dock,width,contentHeight,alignment,maximized,position))
+    member this.sideSpan(dock:TabDock,width:int,?contentHeight:int,?alignment:TabAlignment,?maximized:bool,?position:float,?dropped:bool) : int*int =
+        snd (this.sideFit(dock,width,contentHeight,alignment,maximized,position,defaultArg dropped false))
 
-    member private this.sideFit(dock:TabDock,width:int,contentHeight:int option,alignment:TabAlignment option,maximized:bool option,position:float option) =
+    member private this.sideFit(dock:TabDock,width:int,contentHeight:int option,alignment:TabAlignment option,maximized:bool option,position:float option,dropped) =
         let source = this.windowBounds
         let left = dock=TabDockLeft
         let heightIn (area:Rect) = min area.height (max 1 (defaultArg contentHeight area.height))
@@ -146,7 +146,7 @@ type WindowDecorator = {
         let seam = min width (Dpi.scale 1)
         let outsideArea = Rect(Pt((if left then rect.left-width+seam else rect.right-seam),rect.top),Sz(width,rect.height))
         let outside = fit outsideArea
-        let fits = ownerArea.completlyContains outside
+        let fits = dropped || ownerArea.completlyContains outside
         // Maximized HWND bounds include an invisible frame beyond the screen edge.
         let overlap = rect.intersection ownerArea
         let visible = if overlap.size.isEmptyArea then rect else overlap

@@ -89,18 +89,36 @@ let main() =
             // window its row lies: the window starts below a row over it and ends above one under it.
             let overlapping = { row with decoratorHeightOffset=Dpi.scale 2 }
             let hold,grab = Pt(Dpi.scale 700,Dpi.scale 600),Pt(Dpi.scale 12,Dpi.scale 9)
-            let lone : TabInfo = { text=""; iconSmall=SystemIcons.Application; iconBig=SystemIcons.Application; preview=(fun () -> Img(Sz(1,1)))
-                                   cachedPreview=(fun _ -> Img(Sz(1,1))); isRenamed=false; splitOwner=System.IntPtr.Zero; splitTrail=None; isPinned=false }
+            let appearance =
+                { ThemeService.currentAppearance().scaled with
+                    tabHeight=row.decoratorHeight; tabMaxWidth=Dpi.scale 100
+                    tabHeightOffset=overlapping.decoratorHeightOffset; tabIndentNormal=row.decoratorIndentNormal }
             for below in [false;true] do
-                let drag = { sourceInFront=true; tab=Tab IntPtr.Zero; tabOffset=grab; tabSize=Dpi.scaleSize(Sz(100,30)); tabInfo=lone
-                             tabShift=0; tabAlignment=TabLeft; column=None; below=below }
-                let offset = DragOutPlacement.windowOffset overlapping.decoratorIndentNormal overlapping.decoratorHeight overlapping.decoratorHeightOffset below frame.height
-                let landed = { overlapping with windowBounds=DragOutPlacement.landing hold drag frame.size offset None }
+                let layout = {border=None; dock=(if below then TabDockBottom else TabDockTop); columnWidth=220
+                              normalAlignment=TabLeft; insideAlignment=TabLeft; iconOnly=false; position=None
+                              transparentMode=false; keepWindowSizes=false}
+                let drag = { sourceInFront=true; tab=Tab IntPtr.Zero; tabOffset=grab; tabSize=Sz(Dpi.scale 100,row.decoratorHeight-1)
+                             layout=layout }
+                let landed = { overlapping with windowBounds=DragOutPlacement.landing hold drag frame.size appearance "Never" work [work] }
                 let placed = if below then landed.bottomPlacement(Dpi.scale 100) else landed.topPlacement(Dpi.scale 100)
                 // The tab starts one pixel into a top row and on the first row of a bottom one.
                 let tabTop = if below then 0 else 1
                 check (not placed.showInside && placed.bounds.location=hold.sub(grab).sub(Pt(0,tabTop)) && landed.windowBounds.size=frame.size)
                       (sprintf "A window dropped from a %s row did not keep its tab under the pointer: row at %A for the pointer at %A" (if below then "bottom" else "top") placed.bounds hold)
+                let centre = {drag with layout={layout with normalAlignment=TabCenter}; tabOffset=Pt(drag.tabSize.width/2,grab.y)}
+                let neighbour = work.move(-work.width,0)
+                for x in [Dpi.scale 100; work.right-Dpi.scale 100; Dpi.scale 1] do
+                    let edge = Pt(x,hold.y)
+                    let result = DragOutPlacement.landing edge centre frame.size appearance "Hover" work [work;neighbour]
+                    check (abs(result.x+frame.width/2-x)<=1 && result.size=frame.size && not (work.completlyContains result))
+                          (sprintf "A centred tab at %A was moved to fit its whole window: %A" edge result)
+                let above = work.move(0,-work.height)
+                let crossing = Rect(Pt(hold.x,-frame.height/2),frame.size)
+                check (DragOutPlacement.reachable [work;above] crossing=crossing)
+                      "A reachable caption on the adjacent monitor was pulled back"
+                let recovered = DragOutPlacement.reachable [work] crossing
+                check (recovered.top=work.top+Dpi.scale 12-Dpi.scale 32 && recovered.size=frame.size)
+                      "An inaccessible title bar did not move just far enough to grab"
             for dock in [TabDockLeft;TabDockRight] do
                 for inside in [false;true] do
                     let area = Rect(Pt(0,0),Sz(Dpi.scale 1920,Dpi.scale 1080))

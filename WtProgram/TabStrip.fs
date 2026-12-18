@@ -112,6 +112,8 @@ type TabStrip(monitor:ITabStripMonitor) as this =
     let reorderTimer = new Timer(Interval=15)
     let reorderClock = Diagnostics.Stopwatch()
     let mutable reorderOffsets : Map<Tab,Pt> = Map.empty
+    // The outline follows the same frame as the tab bitmap, even if rendering takes a while.
+    let mutable paintedReorder = 0.0
     let reorderPosition remaining tab (point:Pt) =
         match Map.tryFind tab reorderOffsets with
         | Some offset -> point.add(offset.mulf(remaining,remaining))
@@ -124,6 +126,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
     /// The row's left edge while the right button drags it along the strip.
     let rowSlideCell = Bemo.Cell<float option>(Cell, None, (=))
     let mutable ownerFrame : Rect option = None
+    let mutable dropFrame : Rect option = None
     let mutable rowPress : (Pt * float * Tab) option = None
     let mutable rowDragging = false
     /// How far the pointer was from the edge, into the window, when the tabs reached the end of
@@ -350,7 +353,8 @@ type TabStrip(monitor:ITabStripMonitor) as this =
         else Some area
 
     member private this.buttonScreen =
-        this.buttonScreenAt(buttonArea,this.size,this.showInside)
+        if dropFrame.IsSome && buttonArea.Right<this.size.width then None
+        else this.buttonScreenAt(buttonArea,this.size,this.showInside)
 
     member private this.hoverButtonReserve =
         if not this.isVertical && addButtonModeCell.value="Hover" then TabAddButton.hoverReserve this.size this.buttonScreen else 0
@@ -684,7 +688,9 @@ type TabStrip(monitor:ITabStripMonitor) as this =
                 localOutline <-
                     if mergePreview || not this.visible || this.isEmpty || this.batchCovered then Rectangle.Empty
                     elif not this.showInside && reveal<1.0 then Rectangle.Empty
-                    elif reveal>0.0 then this.ts.outlineBounds
+                    elif reveal>0.0 then
+                        let position = if reorderOffsets.IsEmpty then None else Some(reorderPosition paintedReorder)
+                        this.ts.outlineBoundsAt position
                     elif hideCollapsedBarCell.value then Rectangle.Empty
                     else
                         // The collapsed edge is still visible inside the window. Protect just
@@ -752,6 +758,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
             else this.paintNow()
 
     member private this.paintNow() =
+        if not reorderOffsets.IsEmpty then paintedReorder <- reorderRemaining()
         let image,offset =
             if reveal>=1.0 then this.renderAt false,0
             elif reveal<=0.0 then
@@ -822,7 +829,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
                 let image =
                     if collapsed then ts.renderCollapsed
                     elif Map.isEmpty reorderOffsets then ts.render
-                    else ts.renderAt(reorderPosition (reorderRemaining()))
+                    else ts.renderAt(reorderPosition paintedReorder)
                 if dimmedCell.value && not SystemInformation.HighContrast then
                     let keep =
                         if collapsed then None else
@@ -932,6 +939,8 @@ type TabStrip(monitor:ITabStripMonitor) as this =
     member this.dock
         with get() = dockCell.value
         and set(value) =
+            // A new edge can be off screen. Keep the anchor only while restoring the initial dock.
+            if value<>dockCell.value && ownerFrame.IsSome then dropFrame <- None
             this.hideTitle()
             endInward <- None
             try
@@ -1039,6 +1048,12 @@ type TabStrip(monitor:ITabStripMonitor) as this =
     member this.rowTab (tab:Tab) =
         let r = this.ts.tabBounds tab
         Rect(this.location.add(Pt(r.X,r.Y)),Sz(r.Width,r.Height))
+
+    /// Scrolled-out tabs must not extend a title bar drag beyond the visible column.
+    member this.visibleTabBounds =
+        let row = this.ts
+        let viewport = Rect(location,Sz(row.tabAreaWidth,row.tabAreaHeight))
+        this.rowTabs |> List.reduce(fun a b -> a.union b) |> fun r -> r.intersection viewport
 
     /// The row drawn out in full, and where its top left is on screen; the caller disposes it.
     member this.rowImage() = this.renderAt false,this.location.add(this.ts.renderBounds.Location.Pt)
@@ -1396,18 +1411,21 @@ type TabStrip(monitor:ITabStripMonitor) as this =
             
     member this.tabLocation = this.ts.tabLocation
 
-    /// The grabbed point after the row fits the incoming window and the drag slide ends.
-    member this.dropOffset(drag:TabDragInfo, placement:TabStripPlacment) =
+    /// The grabbed tab after the row fits the incoming window and the drag slide ends.
+    member this.dropTabBounds(drag:TabDragInfo, placement:TabStripPlacment) =
         let direction = this.directionFor placement.showInside
-        // Landing fits the new frame into its work area. Do not carry over the old edge clipping.
         let bounds = placement.bounds
+        let area = this.workAreaAt bounds
         let row =
             { this.tsBase direction with
                 size=bounds.size; slide=None; visibleSpan=None
-                buttonScreen=this.buttonScreenAt(this.workAreaAt bounds,bounds.size,placement.showInside)
+                buttonScreen=if area.Right<bounds.width then None else this.buttonScreenAt(area,bounds.size,placement.showInside)
                 centerShift=if placement.showInside && this.dock=TabDockTop then float(this.appearance.tabIndentFlipped-this.appearance.tabIndentNormal)/2.0 else 0.0 }
-        let tab = row.tabBounds drag.tab
-        tab.Location.Pt.add(drag.offsetIn tab.Size.Sz)
+        (row.tabBounds drag.tab).Rect
+
+    member this.dropOffset(drag:TabDragInfo, placement:TabStripPlacment) =
+        let tab = this.dropTabBounds(drag,placement)
+        tab.location.add(drag.offsetIn tab.size)
     
     member _.markTabs tabs = marked.set(Set.ofList tabs)
 
@@ -1425,22 +1443,6 @@ type TabStrip(monitor:ITabStripMonitor) as this =
         offset.location,(fun () -> DragTabs.render (fun tab ->
             let first,last = ends.[tab]
             (strip.renderCarriedTab(tab,first,last)).bitmap) layout)
-
-    /// How a lone tab sits over its window once dropped, in the row drawn outside it.
-    member this.dragAlignment = this.getAlignment (this.directionFor false)
-
-    /// The column that holds the tab alone, as wide as this one.
-    member private this.loneColumn(tab:Tab) =
-        { this.ts with lorder=List2([tab]); zorder=List2([tab]); size=Sz(this.ts.size.width,this.ts.rowStep+Dpi.scale 4)
-                       scrollOffset=0; slide=None; held=None; hover=None; captured=None; showAddButton=false; reserveAddButton=false }
-
-    /// The column the tab lands in beside its window; none for a row of tabs.
-    member this.dragColumn(tab:Tab) : DragColumn option =
-        if not this.isVertical then None
-        else
-            let lone = this.loneColumn tab
-            Some { dock=this.dock; width=lone.size.width; height=lone.size.height; alignment=this.getAlignment TabUp
-                   seam=min lone.size.width (Dpi.scale 1); tabInColumn=lone.tabLocation tab }
 
     /// The colour set over a tab's own, while it asks for attention.
     member this.attentionColor tab = tabBgColor.value.tryFind(tab)
@@ -1515,12 +1517,17 @@ type TabStrip(monitor:ITabStripMonitor) as this =
             visibleSpan <- next
             this.update()
 
+    /// Keep the drop relative to the full frame until a subsequent move or resize.
+    member _.anchorDrop(frame:Rect) = dropFrame <- Some frame
+    member _.isDropFrame(frame:Rect) = dropFrame=Some frame
+
     member this.setPlacement(placement, ?owner:Tab, ?frame:Rect, ?moving:bool) =
         let frameChanged = ownerFrame<>frame
         ownerFrame <- frame
         let previous = location
         let previousSpan = visibleSpan
         let previousReserve = this.hoverButtonReserve
+        if frame<>dropFrame || defaultArg moving false then dropFrame <- None
         let previousRight = windowRight
         // A pixel of lost room on the right must not lay out the entire row again.
         let sameRow = not this.isVertical && placement.bounds.size=this.size && placement.showInside=this.showInside
@@ -1536,7 +1543,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
             let x = placement.bounds.x
             let left,right = max buttonArea.Left (bounds.left-x),min buttonArea.Right (bounds.right-x)
             let span =
-                if this.isVertical || buttonArea.IsEmpty || right<=left || (left=bounds.left-x && right=bounds.right-x) then None
+                if dropFrame.IsSome || this.isVertical || buttonArea.IsEmpty || right<=left || (left=bounds.left-x && right=bounds.right-x) then None
                 else Some(left,right)
             if not centreTimer.Enabled || span<>spanTarget || not sameRow then
                 spanTarget <- span
@@ -1623,6 +1630,31 @@ type TabStrip(monitor:ITabStripMonitor) as this =
         with get() = transparentCell.value
         and set(value) = transparentCell.set(value)
 
+    /// Continue from the painted positions, including a partly opened gap on a quick release.
+    /// The grabbed tab follows the pointer until release, then slides into its final slot.
+    member private this.animateReorder(before:TabStripSprite<Tab>,after:TabStripSprite<Tab>) =
+        let remaining = reorderRemaining()
+        reorderOffsets <-
+            if not (TabReveal.enabled()) then Map.empty else
+            before.lorder.list |> List.choose(fun tab ->
+                if Some tab=Option.map fst after.slide then None
+                else
+                    let from = reorderPosition remaining tab (before.tabLocation tab)
+                    let delta = from.sub(after.tabLocation tab)
+                    if delta=Pt.empty then None else Some(tab,delta))
+            |> Map.ofList
+        reorderClock.Restart()
+        reorderTimer.Enabled <- not reorderOffsets.IsEmpty
+
+    /// Adding the tab can recenter or compress the entire row before the first pointer move.
+    member this.beginSlide(tab,addAndLocate:unit -> (Tab * int) option) =
+        this.withUpdate(fun () ->
+            let before = this.ts
+            let slide = addAndLocate()
+            slideCell.set slide
+            if this.visible && this.tabs.contains tab then this.animateReorder(before,this.ts)
+            this.updateDragScroll())
+
     member this.slide
         with get() : (Tab * int) option = slideCell.value
         and set(value) =
@@ -1630,18 +1662,10 @@ type TabStrip(monitor:ITabStripMonitor) as this =
             | Some(held,_) when this.visible && this.tabs.contains held ->
                 let before = this.ts
                 let after = {before with slide=value}
-                if before.movedTab<>after.movedTab then
-                    let remaining = reorderRemaining()
-                    reorderOffsets <-
-                        before.lorder.list |> List.choose(fun tab ->
-                            if tab=held then None
-                            else
-                                let from = reorderPosition remaining tab (before.tabLocation tab)
-                                let delta = from.sub(after.tabLocation tab)
-                                if delta=Pt.empty then None else Some(tab,delta))
-                        |> Map.ofList
-                    reorderClock.Restart()
-                    if not reorderOffsets.IsEmpty then reorderTimer.Start()
+                if before.movedTab<>after.movedTab then this.animateReorder(before,after)
+            | None when this.visible && (slideCell.value |> Option.exists(fun (tab,_) -> this.tabs.contains tab)) ->
+                let before = this.ts
+                this.animateReorder(before,{before with slide=None})
             | _ ->
                 reorderTimer.Stop()
                 reorderOffsets <- Map.empty

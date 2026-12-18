@@ -23,6 +23,9 @@ type TitleBarAim =
     | OffTarget
     | OnBar of strip:IntPtr * index:int
 
+/// The active tab relative to its frame, and the visible run of tabs relative to that centre.
+type TitleBarGrip = { middle:Pt; fromBottom:bool; span:Rect }
+
 /// The cached preview and its tab rectangles in screen coordinates. No group-owned
 /// icons or drawing callbacks are needed to move the tabs on the desktop thread.
 [<NoEquality; NoComparison>]
@@ -51,7 +54,7 @@ type ITitleBarDropTarget =
     /// thread: the window's own, or with `whole` every tab of the group in its order, as a group
     /// of several joins whole. With where the window's own tab's middle is from the frame's top
     /// left, as the tab rides on the window: the gap is aimed from there, where the tab is seen.
-    abstract member tabInfos : whole:bool * IntPtr * ((Tab * TabInfo) list * (Pt * bool) option -> unit) -> unit
+    abstract member tabInfos : whole:bool * IntPtr * ((Tab * TabInfo) list * TitleBarGrip option -> unit) -> unit
     /// The window's own tabs are shown in another group's row, where a release puts them: its own
     /// row, carried along with it, hides meanwhile, so they show in one place, as a tab drag's do.
     abstract member shownElsewhere : bool -> unit
@@ -78,12 +81,16 @@ module TitleBarDrop =
     let metrics (scale:int -> int) margin =
         { margin=scale (max margin reach); caption=scale caption; band=scale band }
 
-    /// The visible tabs with a small margin, with the
-    /// title bar under it: a user laying one title bar over another has the pointer there.
+    /// Keep scrolled rows in the insertion order but out of the drop area.
     let tabBounds (t:TitleBarTarget) =
         match t.tabs with
         | [] -> None
-        | first::rest -> Some(List.fold (fun (area:Rect) tab -> area.union tab) first rest)
+        | first::rest ->
+            let area = List.fold (fun (area:Rect) tab -> area.union tab) first rest
+            let visible =
+                if isVertical t.dock then area.intersection(Rect(Pt(area.left,t.frame.top),Sz(area.width,t.frame.height)))
+                else area
+            if visible.isEmpty then None else Some visible
 
     let withinBar (m:TitleBarMetrics) (t:TitleBarTarget) bounds (pt:Pt) =
         bounds |> Option.exists(fun (r:Rect) ->
@@ -106,10 +113,31 @@ module TitleBarDrop =
         pt.x<monitor.left+bandWidth || pt.x>=monitor.right-bandWidth ||
         pt.y<monitor.top+bandWidth || pt.y>=monitor.bottom-bandWidth
 
-    /// The carried tab selects the target and insertion gap. The pointer reserves screen edges for snapping.
-    let aim (m:TitleBarMetrics) (monitor:Rect) (pt:Pt) (tab:Pt) nearTarget hitAt =
-        if inBand m.band monitor pt || not (nearTarget tab) then OffTarget
-        else
-            match hitAt tab with
-            | Some t when onBar m t tab -> OnBar(t.strip,insertion t tab)
-            | _ -> OffTarget
+    let private nearest (r:Rect) (p:Pt) =
+        Pt(between (r.left,r.right-1) p.x,between (r.top,r.bottom-1) p.y)
+
+    /// Prefer the active tab. Across a gap, check visibility on the nearest real tab,
+    /// since the space between the two rows often belongs to the desktop.
+    let aim (m:TitleBarMetrics) (monitor:Rect) (pt:Pt) (tab:Pt) (span:Rect) targets hitAt =
+        if inBand m.band monitor pt then OffTarget else
+        let direct =
+            if targets |> Seq.exists(fun (t,bounds) -> withinBar m t bounds tab) then hitAt tab
+            else None
+        match direct with
+        | Some t when onBar m t tab -> OnBar(t.strip,insertion t tab)
+        | _ ->
+            targets |> Seq.choose(fun (t,bounds) ->
+                bounds |> Option.bind(fun r ->
+                    let edge = nearest r tab
+                    let contact = nearest span edge
+                    if abs(contact.x-edge.x)<=m.margin && abs(contact.y-edge.y)<=m.margin then
+                        // A missed hit over the target frame means an occluder, not empty space.
+                        let probe = if t.frame.containsPoint contact then contact else edge
+                        Some(t,probe,contact)
+                    else None))
+            |> Seq.sortBy(fun (_,probe,_) -> probe.distance tab)
+            |> Seq.tryPick(fun (t,probe,contact) ->
+                if probe<>tab && (hitAt probe |> Option.exists(fun visible -> visible.strip=t.strip)) then
+                    Some(OnBar(t.strip,insertion t contact))
+                else None)
+            |> Option.defaultValue OffTarget
