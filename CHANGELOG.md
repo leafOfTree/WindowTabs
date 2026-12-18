@@ -1,5 +1,28 @@
 # Changelog
 
+## v2026.12.18-beta.1 — 2026-12-18 (preview)
+
+Changes since v2026.12.17-beta.1.
+
+### Tabs and groups
+
+- Dragging near screen edges and merging whole groups is smoother. Tabs stay
+  under the pointer on drop and slide into place when the strip recenters.
+- Icon-only sidebars stay narrow on hover. The active tab indicator is now off
+  by default.
+- Group borders stay visible above raised windows and surround all tabs during
+  a drag, without covering tabs inside the window.
+- Launching a template reopens File Explorer folders in the correct group.
+
+### Performance and taskbar previews
+
+- Reduced background CPU use and memory use during dragging and taskbar previews.
+  Live previews still use the full window size.
+- Fixed translucent seams between tabs and windows in taskbar thumbnails.
+  Single windows keep their original taskbar icons.
+- Sped up command, settings and emoji searches and reduced the download size
+  with lossless compression of language and emoji data.
+
 ## v2026.12.17-beta.1 — 2026-12-17 (preview)
 
 Changes since v2026.11.20.
