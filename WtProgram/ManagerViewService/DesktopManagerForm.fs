@@ -257,10 +257,10 @@ type DesktopManagerForm(?views:ISettingsView list, ?viewFactories:(SettingsViewT
         form.Controls.Add(searchResults)
 
         // What has a row here: a setting the palette alone offers is not listed.
-        let entries =
+        let findSettings =
             SettingsCatalog.all
             |> List.filter(fun item -> SettingsCatalog.inSettingsWindow item && pages |> List.exists(fun page -> page.key=item.page))
-            |> List.toArray
+            |> SettingsCatalog.createSearch
         let mutable matches : SettingDefinition array = [||]
         searchResults.Controls.Add(resultsFrame)
         searchResults.Controls.Add(emptyResults)
@@ -333,9 +333,7 @@ type DesktopManagerForm(?views:ISettingsView list, ?viewFactories:(SettingsViewT
             if query = "" then
                 searchResults.Hide()
             else
-                // Caption matches first; a match only in a description comes last. Ties keep page order.
-                matches <- entries |> Array.filter(SettingsCatalog.matches query) |> List.ofArray
-                           |> List.sortByDescending(SettingsCatalog.searchRank query) |> Array.ofList
+                matches <- findSettings query
                 results.BeginUpdate()
                 try
                     results.Items.Clear()
