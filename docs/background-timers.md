@@ -50,8 +50,12 @@ without overriding an application AppID. Explorer-only groups have no badge time
   validate the foreground every 50 ms while the leader is armed (up to 10 s).
 - [Tab strips](../WtProgram/TabStrip.fs) recheck a suspect pointer leave every
   30 ms until capture ends and, for vertical strips, the pointer moves outside.
+  A 15 ms repaint timer slides tabs into place on entry, reordering and release.
+  It stops when the strip hides, the tab leaves or the 180 ms transition ends.
 - [Title bar drags](../WtProgram/TitleBarDrag.fs) check the target every 30 ms
-  from move start until cancellation or release. A whole-group drop keeps the
+  from move start until cancellation or release. A target or gap change animates
+  the incoming tabs and their neighbours every 15 ms for 180 ms, stopping early
+  when the drag leaves the target or is cancelled. A title bar drop keeps the
   preview until the animation ends and the destination paints, up to 500 ms
   after release. A new drag cancels the previous preview.
   [Drag and drop](../WtProgram/DragDropController.fs) checks
