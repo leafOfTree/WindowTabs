@@ -421,11 +421,11 @@ let main() =
         api.setValue("tabAddButton",box "invalid")
         check (api.getValue "tabAddButton"=box "Hover") "Unknown add button visibility did not fall back to hover"
         // Bold tab text and the tabs' opacity are written and read back, the opacity within its range.
-        check (api.getValue "activeTabIndicator"=box "Edge") "Missing default active edge"
+        check (api.getValue "activeTabIndicator"=box "Off") "Active tab indicator should default to Off"
         check (SettingsCatalog.normalizeChoice "activeTabIndicator" "Dot"="Side") "Existing dot settings should switch to the side bar"
         api.setValue("activeTabIndicator",box "Side")
         check (string api.root.["activeTabIndicator"]="Side") "Active indicator was not persisted"
-        api.setValue("activeTabIndicator",box "Edge")
+        api.setValue("activeTabIndicator",box "Off")
         check (api.getValue "tabTextWeight"=box "Active") "Tab text is not bold on the active tab by default"
         api.setValue("tabTextWeight",box "All")
         api.setValue("tabOpacity",box 10)
