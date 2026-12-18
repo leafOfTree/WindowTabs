@@ -1218,7 +1218,7 @@ type TabStripSprite<'id> when 'id : equality = {
     /// separator before it follow that. A tab dragged in from another strip is added last and
     /// slid to the pointer, and kept the rounded end and close-button side of the last tab
     /// wherever it went.
-    member private this.placeOf (tab:'id) = this.adjustedLorder.list |> List.tryFindIndex (fun t -> t = tab)
+    member private this.placeOf (tab:'id) = this.adjustedLorder.tryFindIndex ((=) tab)
 
     member private this.isPlain (tab:'id) =
         let isActive =
@@ -1233,7 +1233,7 @@ type TabStripSprite<'id> when 'id : equality = {
             | _ -> false
         isActive.not && isHovered.not
 
-    member private this.tabSpriteOf (tab:'id) : TabSprite<'id> =
+    member private this.tabSpriteAt (order:List2<'id>) place (tab:'id) : TabSprite<'id> =
         {
             TabSprite.id = tab
             isTop =
@@ -1244,24 +1244,24 @@ type TabStripSprite<'id> when 'id : equality = {
             // A column always raises its tabs as floating ones, as browsers' vertical tabs do: folder
             // tabs have no edge to stand on there, and joined rows read as one block until coloured.
             appearance = if this.isVertical then { this.appearance with tabStyle=FloatingTabs; tabHeight=this.rowHeight } else this.appearance
-            size = this.tabSizeOf tab
+            size = this.tabSizeAt tab place
             onlyIcon = this.isCompact
             dock = this.dock
             direction = this.direction
             showLeftSeparator =
                 // Never before the first tab, never across a gap, and never where either side is
                 // already set apart by its own fill.
-                match this.placeOf tab with
+                match place with
                 | Some(index) when index > 0 ->
-                    not this.isVertical && not this.isSpaced && this.isPlain(tab) && this.isPlain(this.adjustedLorder.at(index - 1))
+                    not this.isVertical && not this.isSpaced && this.isPlain(tab) && this.isPlain(order.at(index - 1))
                 | _ -> false
             // Spaced tabs stand apart, so each is rounded at both ends like the whole strip.
             roundLeft =
-                match this.placeOf tab with
+                match place with
                 | Some(index) -> this.isSpaced || index = 0
                 | None -> false
             roundRight =
-                match this.placeOf tab with
+                match place with
                 | Some(index) when index=this.lorder.length-1 ->
                     this.isVertical || not (this.buttonPlacement |> Option.exists(fun (edge,_) -> edge=DockStyle.Right))
                 | Some _ -> this.isSpaced
@@ -1277,6 +1277,10 @@ type TabStripSprite<'id> when 'id : equality = {
                 | _, Some(slid, _) when slid = tab -> Some TabBackground
                 | _ -> None
         }
+
+    member private this.tabSpriteOf tab =
+        let order = this.adjustedLorder
+        this.tabSpriteAt order (order.tryFindIndex ((=) tab)) tab
 
     member private this.tabSprite (tab:'id) = this.tabSpriteOf tab :> ISprite
 
@@ -1471,29 +1475,32 @@ type TabStripSprite<'id> when 'id : equality = {
     /// A tab's left and right edges in whole pixels. Each is cut down from its fractional
     /// position on its own, so a tab runs exactly to where the next one starts: one width
     /// for every tab left a column uncovered wherever two edges rounded a pixel further apart.
-    member private this.tabSpan tab =
+    member private this.tabSpan tab place =
         match this.slide with
         | Some(slideTab, x) when tab = slideTab->
             let bounds = (0, max 0 (this.tabAreaWidth - int(this.tabLength)))
             let x = between bounds x
             x, x + int(this.tabLength)
         | _ ->
-            let x = this.tabOffset (this.adjustedLorder.findIndex((=)tab)) + this.alignmentOffset
+            let x = this.tabOffset (Option.get place) + this.alignmentOffset
             int(x), int(x + this.tabLength)
 
     member this.tabBounds tab : Rectangle =
-        let location,size = this.tabLocation tab,this.tabSizeOf tab
+        let place = this.placeOf tab
+        let location,size = this.tabLocationAt tab place,this.tabSizeAt tab place
         Rectangle(location.x,location.y,size.width,size.height)
 
-    member this.tabLocation tab =
+    member this.tabLocation tab = this.tabLocationAt tab (this.placeOf tab)
+
+    member private this.tabLocationAt tab place : Pt =
         if this.isVertical then
             let y =
                 match this.slide with
                 | Some(id,y) when id=tab -> between (0,max 0 (this.tabAreaHeight-this.rowHeight)) y
-                | _ -> this.adjustedLorder.findIndex((=)tab)*this.rowStep + Dpi.scale 4 - this.scrollOffset
+                | _ -> Option.get place*this.rowStep + Dpi.scale 4 - this.scrollOffset
             Pt(Dpi.scale 4,y)
         else
-            let x,_ = this.tabSpan tab
+            let x,_ = this.tabSpan tab place
             Pt(x, this.tabTop)
 
     /// In a column, the tab whose row takes a point that no tab covers: the gap between two rows,
@@ -1524,10 +1531,10 @@ type TabStripSprite<'id> when 'id : equality = {
     // the same way, and stop a pixel short of the strip's last row.
     member private this.tabTop = if this.dock=TabDockBottom && this.direction=TabDown then 0 else 1
 
-    member private this.tabSizeOf tab =
+    member private this.tabSizeAt tab place =
         if this.isVertical then Sz(max 1 (this.size.width-Dpi.scale (if this.scrollMaximum>0 then 18 else 8)),this.rowHeight)
         else
-            let left,right = this.tabSpan tab
+            let left,right = this.tabSpan tab place
             Sz(right - left, this.size.height - this.tabTop - (if this.direction = TabUp then 0 else 1))
 
     /// Where a slid tab would go. Pinned tabs stay among the pinned ones, the others after them.
@@ -1559,7 +1566,18 @@ type TabStripSprite<'id> when 'id : equality = {
 
     
     /// Every tab with its location, the top one first.
-    member this.tabSprites = this.zorder.map <| fun (tab:'id) -> this.tabLocation tab, this.tabSpriteOf tab
+    member this.tabSprites =
+        // A slide changes the order on each pointer move. Share it only within this layout.
+        let order = this.adjustedLorder
+        let placeOf =
+            if order.length<=4 then fun tab -> order.tryFindIndex ((=) tab)
+            else
+                let places = Collections.Generic.Dictionary<'id,int>(order.length,HashIdentity.Structural)
+                order.iteri(fun index tab -> places.[tab] <- index)
+                fun tab -> match places.TryGetValue tab with true,index -> Some index | _ -> None
+        this.zorder.map(fun tab ->
+            let place = placeOf tab
+            this.tabLocationAt tab place,this.tabSpriteAt order place tab)
 
     /// Folder style: feet run the active tab into the bar on each side where a tab adjoins it.
     /// Tabs set apart by a gap have no bar between them to run into.
