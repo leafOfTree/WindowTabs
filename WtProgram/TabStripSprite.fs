@@ -501,8 +501,14 @@ type TabDisplayInfo = {
     isPinned: bool
     /// "ActiveAndHover", "Active" or "Never", as the setting says.
     closeButton: string
-    }
-    
+    } with
+
+    /// A column needs each tab's bar shade without constructing a sprite and laying it out.
+    member this.barColor highContrast normal =
+        match Theme.tabTint highContrast this.tint with
+        | Some tint when this.colorStyle="Fill" && this.bgColor.IsNone -> Theme.inactiveTabShade tint
+        | _ -> normal
+
 type TabSprite<'id> = {
     id: 'id
     isTop: bool
@@ -613,9 +619,7 @@ type TabSprite<'id> = {
     /// not raised, so a strip of coloured tabs reads as one coloured bar with the active tab on it
     /// rather than breaking to the plain bar round it.
     member this.barColor =
-        match this.tint with
-        | Some tint when this.displayInfo.colorStyle="Fill" && this.displayInfo.bgColor.IsNone -> Theme.inactiveTabShade tint
-        | _ -> this.appearance.tabNormalBgColor
+        this.displayInfo.barColor SystemInformation.HighContrast this.appearance.tabNormalBgColor
 
     /// The hairline between two plain tabs. On a filled colour it is drawn from the tab's own text
     /// and fill, as the plain bar's follows its text and bar colours: the bar's grey cut a coloured
@@ -1312,18 +1316,31 @@ type TabStripSprite<'id> when 'id : equality = {
             path.Transform(shift)
         path
 
-    /// A column whose tabs are all filled with one colour is that colour's bar, as a row of them
-    /// is: the plain bar's grey round each tab broke it into pieces.
-    member private this.columnColor =
-        match this.lorder.list |> List.map(fun tab -> (this.tabSpriteOf tab).barColor) |> List.distinct with
-        | [one] -> one
-        | _ -> this.appearance.tabNormalBgColor
+    member private this.places (order:List2<'id>) =
+        if order.length<=4 then fun tab -> order.tryFindIndex ((=) tab)
+        else
+            let places = Collections.Generic.Dictionary<'id,int>(order.length,HashIdentity.Structural)
+            order.iteri(fun index tab -> places.[tab] <- index)
+            fun tab -> match places.TryGetValue tab with true,index -> Some index | _ -> None
+
+    member private this.barColor highContrast id =
+        (this.tabs.find id).barColor highContrast this.appearance.tabNormalBgColor
+
+    /// A single fill covers a column of one colour. Only mixed columns need bands.
+    member private this.columnColor highContrast =
+        match this.lorder.list with
+        | [] -> this.appearance.tabNormalBgColor,false
+        | first::rest ->
+            let bar = this.barColor highContrast first
+            if rest |> List.forall(fun id -> this.barColor highContrast id=bar) then bar,false
+            else this.appearance.tabNormalBgColor,true
 
     member private this.bgImage =
-        let bgColor = 
-            if this.isVertical then this.columnColor
-            elif this.transparent then Color.FromArgb(0, 0, 0, 0)
-            else Color.FromArgb(1, 1, 1, 1) 
+        let highContrast = this.isVertical && SystemInformation.HighContrast
+        let bgColor,bands =
+            if this.isVertical then this.columnColor highContrast
+            elif this.transparent then Color.FromArgb(0, 0, 0, 0),false
+            else Color.FromArgb(1, 1, 1, 1),false
         let img = Img(if this.size.isEmptyArea then Sz(1,1) else this.size)
         use gr = img.graphics
         use brush = new SolidBrush(bgColor)
@@ -1337,22 +1354,25 @@ type TabStripSprite<'id> when 'id : equality = {
             // Tabs of different colours: each row's band, half the gap above and below it, in its
             // tab's own bar colour, as a row of tabs fills each tab's slot. Neighbours of one
             // colour join into one block, and the colour changes only where the tabs do.
-            gr.SetClip(outline)
-            gr.IntersectClip(Rectangle(0,0,this.size.width,this.tabAreaHeight))
-            let gap = this.rowStep-this.rowHeight
-            let half = gap/2
-            let ids = this.lorder.list
-            for id in ids do
-                let bar = (this.tabSpriteOf id).barColor
-                if bar<>bgColor then
-                    let location : Pt = this.tabLocation id
-                    // The first and last also take the column's padding before and after them, the
-                    // gap's width, so no plain bar shows at its ends.
-                    let top = location.y-(if id=List.head ids then gap else half)
-                    let bottom = location.y+this.rowHeight+(if id=List.last ids then gap else this.rowStep-this.rowHeight-half)
-                    use band = new SolidBrush(bar)
-                    gr.FillRectangle(band,Rectangle(0,top,this.size.width,bottom-top))
-            gr.ResetClip()
+            if bands then
+                gr.SetClip(outline)
+                gr.IntersectClip(Rectangle(0,0,this.size.width,this.tabAreaHeight))
+                let gap = this.rowStep-this.rowHeight
+                let half = gap/2
+                let ids = this.lorder.list
+                let last = List.last ids
+                let placeOf = this.places this.adjustedLorder
+                for id in ids do
+                    let bar = this.barColor highContrast id
+                    if bar<>bgColor then
+                        let location : Pt = this.tabLocationAt id (placeOf id)
+                        // The first and last also take the column's padding before and after them, the
+                        // gap's width, so no plain bar shows at its ends.
+                        let top = location.y-(if id=List.head ids then gap else half)
+                        let bottom = location.y+this.rowHeight+(if id=last then gap else this.rowStep-this.rowHeight-half)
+                        use band = new SolidBrush(bar)
+                        gr.FillRectangle(band,Rectangle(0,top,this.size.width,bottom-top))
+                gr.ResetClip()
         else gr.FillRectangle(brush, bounds.Rectangle)
         this.scrollThumb |> Option.iter(fun thumb ->
             let t = if System.Windows.Forms.SystemInformation.HighContrast then 1.0f else this.scrollExpansion
@@ -1569,12 +1589,7 @@ type TabStripSprite<'id> when 'id : equality = {
     member this.tabSprites =
         // A slide changes the order on each pointer move. Share it only within this layout.
         let order = this.adjustedLorder
-        let placeOf =
-            if order.length<=4 then fun tab -> order.tryFindIndex ((=) tab)
-            else
-                let places = Collections.Generic.Dictionary<'id,int>(order.length,HashIdentity.Structural)
-                order.iteri(fun index tab -> places.[tab] <- index)
-                fun tab -> match places.TryGetValue tab with true,index -> Some index | _ -> None
+        let placeOf = this.places order
         this.zorder.map(fun tab ->
             let place = placeOf tab
             this.tabLocationAt tab place,this.tabSpriteAt order place tab)
@@ -1692,7 +1707,7 @@ type TabStripSprite<'id> when 'id : equality = {
             let pressed = this.captured=Some(top,TabNew)
             let last = List.last this.lorder.list
             let tab = this.tabSpriteOf last
-            let bar = if this.isVertical then this.columnColor else tab.barColor
+            let bar = if this.isVertical then fst (this.columnColor SystemInformation.HighContrast) else tab.barColor
             let afterTab = not this.isVertical && edge=DockStyle.Right
             let slot =
                 { tab with size=bounds.Size.Sz; isTop=false; roundLeft=false; roundRight=true

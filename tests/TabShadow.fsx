@@ -723,6 +723,11 @@ let main () =
                     let gap = mixed.rowStep-mixed.rowHeight
                     check (at 1=shade.ToArgb()) "The plain bar shows above the first coloured tab"
                     check (at (below 4+gap-1)=(Theme.inactiveTabShade Color.Red).ToArgb()) "The plain bar shows below the last coloured tab"
+                    let moving = { mixed with slide=Some(4,(mixed.tabLocation 2).y) }
+                    use bands = moving.sprite.image.bitmap
+                    let rowColour id = bands.GetPixel(bands.Width/2,(moving.tabLocation id).y+moving.rowHeight/2).ToArgb()
+                    check (rowColour 4=(Theme.inactiveTabShade Color.Red).ToArgb() && rowColour 2=shade.ToArgb())
+                          "A sliding tab left its colour behind or covered a neighbour's band"
                 let inactive = column.tabSprites.list |> List.map snd |> List.find(fun tab -> not tab.isTop)
                 let inactive = {inactive with hover=None;captured=None}
                 if not System.Windows.Forms.SystemInformation.HighContrast then
