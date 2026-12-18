@@ -1127,8 +1127,6 @@ MouseGestures.everywhere	Her yerde
 MouseGestures.allApps	Tüm uygulamalar
 MouseGestures.addApp	Uygulama ekle
 MouseGestures.addAction	Eylem ekle
-MouseGestures.drawInstead	Fareyle çizin
-MouseGestures.hideDrawing	Çizim alanını gizle
 MouseGestures.editAction	Eylemi düzenle
 MouseGestures.gesture	Hareket
 MouseGestures.action	Eylem
@@ -1156,13 +1154,8 @@ MouseGestures.forward	İleri
 MouseGestures.closeWebTab	Tarayıcı sekmesini kapat
 MouseGestures.upOneFolder	Üst klasöre git
 MouseGestures.pickOne	Bir hareket seçin
-MouseGestures.orDraw	Yukarıdan bir hareket seçin veya fareyle buraya çizin
 MouseGestures.thisApp	Bu uygulama
 MouseGestures.findCommand	Komutları ara
-MouseGestures.keepGoing	Çizmeye devam edin…
-MouseGestures.tooShort	Çok kısa, tekrar deneyin
-MouseGestures.tooMany	İkiden fazla çizgi
-MouseGestures.notRecognized	Hareket tanınmadı. Yukarı, aşağı, sola veya sağa en fazla iki çizgi çizin.
 MouseGestures.usedEverywhere	Genel eylem
 MouseGestures.used	Kullanımda
 MouseGestures.replaceAction	Eylemi değiştir
@@ -1207,15 +1200,11 @@ MouseGestures.customCommandsEmpty	Henüz özel program veya komut eklenmedi.
 AppRules.differentPermissions	Farklı izinler
 AppRules.permissionGuide	“Farklı izinler” işaretli uygulamaları da gruplandırabilirsiniz. Görev çubuğu simgelerini birleştirmek için WindowTabs ve gruptaki tüm uygulamaları aynı izinlerle çalıştırın. Mümkünse standart izinleri kullanın.
 AppRules.permissionHint	İzinler farklı. Sekmeler gruplanabilir ancak pencere geçişleri sınırlı olabilir. Görev çubuğu simgelerini birleştirmek için WindowTabs ve gruptaki tüm uygulamaları aynı izinlerle çalıştırın.
-AppRules.addApplication	Uygulama ekle
 AppRules.deleteRule	Sil
-AppRules.applicationRuleExists	Bu uygulama için zaten bir gruplama kuralı var.
 AppRules.groupingRules	Uygulamalar arası gruplar
 AppRules.applications	Uygulamalar
 AppRules.addGroup	Grup ekle
 AppRules.noGroups	Farklı uygulamaların pencerelerini gruplamak için “Grup ekle”yi seçin.
-AppRules.selectRule	Düzenlemek için bir grup veya kural seçin. Değişiklikler otomatik olarak kaydedilir.
-AppRules.newRule	Yeni kural
 AppRules.groupRulesHelp	Farklı uygulamaların pencerelerini gruplandırın. Pencereleri pencere veya sekme başlığına, pencere sınıfına ya da komut satırına göre filtrelemek veya uygulamayı gruptan çıkarmak için gruptaki uygulamaya tıklayın. Etkin bir kural uygulamanın tüm pencerelerini kapsıyorsa yukarıdaki listede o uygulamanın ayarlarını değiştiremezsiniz.
 AppRules.handMadeHelp	“Yeni grup” ile veya sekmeleri bir araya sürükleyerek grup oluşturun. WindowTabs yeniden başlatıldığında önce açık kalan pencerelerin gruplarını geri yükler, ardından kuralları ve otomatik gruplamayı uygular. “Grubu çöz” grup kaydını siler ve açık pencereleri ayırır.
 AppRules.application	Uygulama
@@ -1228,10 +1217,7 @@ AppRules.findApplication	Uygulama bul
 AppRules.applicationFiles	Uygulamalar (*.exe)|*.exe
 AppRules.allWindows	Tüm pencereler
 AppRules.targetGroup	Hedef grup
-AppRules.chooseGroup	Mevcut grup
 AppRules.enabled	Etkin
-AppRules.addRule	Kural ekle
-AppRules.invalidRule	Geçersiz gruplama kuralı
 AppRules.requiredFields	Bir uygulama ve hedef grup seçin.
 AppRules.requiredTitle	Eşleştirilecek metni girin.
 AppRules.windowTitle	Pencere başlığı
@@ -1246,7 +1232,6 @@ AppRules.menuHeading	Dahil edilecek pencereler
 AppRules.noArguments	Bu uygulamanın açık pencereleri için başlangıç bağımsız değişkeni bulunamadı.
 AppRules.openWindowsNow	Eklemek istediğiniz değere tıklayın. Bir satırın eşleşmesi yeterlidir.
 AppRules.noOpenWindows	Uygulamanın şu anda açık penceresi yok.
-AppRules.chipTip	Tüm pencereleri seçin veya pencere başlığına, sekme başlığına, pencere sınıfına ya da komut satırına göre filtreleyin. Uygulamayı gruptan da çıkarabilirsiniz.
 AppRules.description	Hangi uygulamaların sekme kullanacağını seçin. Otomatik gruplandırma, bir uygulamanın pencerelerini tek bir grupta toplar. Pencerelerini görmek için bir uygulamayı genişletin.
 AppRules.tabs	Sekmeler
 AppRules.autoGroup	Otomatik gruplandırma

@@ -1127,8 +1127,6 @@ MouseGestures.everywhere	전체
 MouseGestures.allApps	모든 앱
 MouseGestures.addApp	앱 추가
 MouseGestures.addAction	동작 추가
-MouseGestures.drawInstead	마우스로 그리기
-MouseGestures.hideDrawing	그리기 영역 숨기기
 MouseGestures.editAction	동작 편집
 MouseGestures.gesture	제스처
 MouseGestures.action	동작
@@ -1156,13 +1154,8 @@ MouseGestures.forward	앞으로
 MouseGestures.closeWebTab	브라우저 탭 닫기
 MouseGestures.upOneFolder	상위 폴더로
 MouseGestures.pickOne	제스처 선택
-MouseGestures.orDraw	위에서 제스처를 선택하거나 여기에 마우스로 그리세요
 MouseGestures.thisApp	이 앱
 MouseGestures.findCommand	명령 검색
-MouseGestures.keepGoing	계속 그리세요…
-MouseGestures.tooShort	너무 짧습니다. 다시 그리세요
-MouseGestures.tooMany	두 구간까지만 그릴 수 있습니다
-MouseGestures.notRecognized	제스처를 인식하지 못했습니다. 위, 아래, 왼쪽, 오른쪽 중 원하는 방향으로 최대 두 번 움직이세요.
 MouseGestures.usedEverywhere	공통 동작
 MouseGestures.used	사용 중
 MouseGestures.replaceAction	동작 바꾸기
@@ -1207,15 +1200,11 @@ MouseGestures.customCommandsEmpty	아직 추가한 사용자 지정 프로그램
 AppRules.differentPermissions	권한이 다름
 AppRules.permissionGuide	‘권한이 다름’으로 표시된 앱도 그룹화할 수 있습니다. 작업 표시줄 아이콘을 합치려면 WindowTabs와 그룹의 모든 앱을 같은 권한으로 실행하세요. 가능하면 일반 권한을 사용하세요.
 AppRules.permissionHint	권한이 다릅니다. 그룹화할 수 있지만 창 전환이 제한될 수 있습니다. 작업 표시줄 아이콘을 합치려면 WindowTabs와 그룹의 모든 앱을 같은 권한으로 실행하세요.
-AppRules.addApplication	앱 추가
 AppRules.deleteRule	삭제
-AppRules.applicationRuleExists	이 앱에는 이미 그룹화 규칙이 있습니다.
 AppRules.groupingRules	여러 앱으로 구성된 그룹
 AppRules.applications	앱
 AppRules.addGroup	그룹 추가
 AppRules.noGroups	여러 앱의 창을 묶으려면 ‘그룹 추가’를 선택하세요.
-AppRules.selectRule	편집할 그룹이나 규칙을 선택하세요. 변경 내용은 자동으로 저장됩니다.
-AppRules.newRule	새 규칙
 AppRules.groupRulesHelp	여러 앱의 창을 한 그룹으로 묶습니다. 그룹에서 앱을 클릭하면 창 제목, 탭 제목, 창 클래스 또는 명령줄로 창을 필터링하거나 앱을 그룹에서 뺄 수 있습니다. 사용 중인 규칙이 앱의 모든 창에 적용되면 위 목록에서 해당 앱의 설정을 변경할 수 없습니다.
 AppRules.handMadeHelp	‘새 그룹’을 선택하거나 탭을 끌어 모아 그룹을 만드세요. WindowTabs를 다시 시작하면 열려 있는 창의 그룹을 먼저 복원한 뒤 규칙과 자동 그룹화를 적용합니다. ‘그룹 해제’를 선택하면 그룹 기록이 삭제되고 열려 있는 창이 분리됩니다.
 AppRules.application	앱
@@ -1228,10 +1217,7 @@ AppRules.findApplication	앱 찾기
 AppRules.applicationFiles	앱 (*.exe)|*.exe
 AppRules.allWindows	모든 창
 AppRules.targetGroup	대상 그룹
-AppRules.chooseGroup	기존 그룹
 AppRules.enabled	사용 중
-AppRules.addRule	규칙 추가
-AppRules.invalidRule	잘못된 그룹화 규칙
 AppRules.requiredFields	앱과 대상 그룹을 선택하세요.
 AppRules.requiredTitle	일치시킬 내용을 입력하세요.
 AppRules.windowTitle	창 제목
@@ -1246,7 +1232,6 @@ AppRules.menuHeading	포함할 창
 AppRules.noArguments	현재 열려 있는 이 앱의 창에서 실행 인수를 찾을 수 없습니다.
 AppRules.openWindowsNow	아래 값을 클릭해 추가하세요. 한 줄만 일치해도 됩니다.
 AppRules.noOpenWindows	이 앱에는 현재 열린 창이 없습니다.
-AppRules.chipTip	모든 창을 포함하거나 창 제목, 탭 제목, 창 클래스 또는 명령줄로 필터링하세요. 앱을 그룹에서 뺄 수도 있습니다.
 AppRules.description	탭을 사용할 앱을 선택하세요. 자동 그룹화를 켜면 같은 앱의 창이 한 그룹으로 묶입니다. 앱 행을 펼쳐 열려 있는 창을 확인하세요.
 AppRules.tabs	탭
 AppRules.autoGroup	자동 그룹화

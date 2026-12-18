@@ -168,8 +168,6 @@ module UpdateDialog =
         finally File.Delete(stage)
     }
 
-    let saveDownload r hash destination = saveWithProgress r hash destination (fun _ _ -> ())
-
     let private prepareUpdate r hash errorText report = async {
         let exe = Application.ExecutablePath
         let stage = Path.Combine(Path.GetDirectoryName(exe), ".WindowTabs-"+Guid.NewGuid().ToString("N")+".exe")

@@ -64,11 +64,6 @@ module SettingsBindings =
         follow editor id (fun value -> match value with :? int as v when int editor.Value<>v -> editor.Value <- decimal v | _ -> ())
         editor
 
-    let numberRow table id =
-        let editor = number id
-        SettingsUi.settingRow table id editor
-        editor
-
     let themeTiles() =
         let table = new TableLayoutPanel(ColumnCount=3,RowCount=1,Height=Dpi.scale 92,
                                         MinimumSize=Size(0,Dpi.scale 92),MaximumSize=Size(Dpi.scale 450,Dpi.scale 92),

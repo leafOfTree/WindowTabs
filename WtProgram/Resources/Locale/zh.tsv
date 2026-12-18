@@ -1127,8 +1127,6 @@ MouseGestures.everywhere	全局
 MouseGestures.allApps	所有应用
 MouseGestures.addApp	添加应用
 MouseGestures.addAction	添加动作
-MouseGestures.drawInstead	用鼠标画出手势
-MouseGestures.hideDrawing	收起手绘区域
 MouseGestures.editAction	编辑动作
 MouseGestures.gesture	手势
 MouseGestures.action	动作
@@ -1156,13 +1154,8 @@ MouseGestures.forward	前进
 MouseGestures.closeWebTab	关闭浏览器标签页
 MouseGestures.upOneFolder	转到上一级文件夹
 MouseGestures.pickOne	选择手势
-MouseGestures.orDraw	从上方选择手势，或用鼠标在此画出手势
 MouseGestures.thisApp	此应用
 MouseGestures.findCommand	搜索命令
-MouseGestures.keepGoing	继续绘制…
-MouseGestures.tooShort	手势轨迹太短，请重试。
-MouseGestures.tooMany	手势最多只能有两段
-MouseGestures.notRecognized	未识别出手势。最多可画两段，每段只能向上、下、左或右移动。
 MouseGestures.usedEverywhere	全局动作
 MouseGestures.used	已分配
 MouseGestures.replaceAction	替换动作
@@ -1207,15 +1200,11 @@ MouseGestures.customCommandsEmpty	还没有自定义程序或命令。
 AppRules.differentPermissions	权限不同
 AppRules.permissionGuide	标有“权限不同”的应用仍可在下方添加到分组。若要合并任务栏图标，请让 WindowTabs 和组内所有应用以相同权限运行。建议优先使用普通权限。
 AppRules.permissionHint	权限不同，仍可分组，但切换窗口可能受限。若要合并任务栏图标，请让 WindowTabs 和组内所有应用以相同权限运行。
-AppRules.addApplication	添加应用
 AppRules.deleteRule	删除
-AppRules.applicationRuleExists	此应用已有分组规则。
 AppRules.groupingRules	跨应用分组
 AppRules.applications	应用
 AppRules.addGroup	添加分组
 AppRules.noGroups	点击“添加分组”，将不同应用的窗口放进同一组。
-AppRules.selectRule	选择要编辑的分组或规则。更改会自动保存。
-AppRules.newRule	新规则
 AppRules.groupRulesHelp	将不同应用的窗口放进同一组。点击组内的应用，可按窗口标题、标签标题、窗口类名或命令行筛选窗口，也可将应用移出分组。若已启用的规则适用于该应用的全部窗口，上方列表中该应用的设置将无法更改。
 AppRules.handMadeHelp	点击“新建分组”或将标签拖到一起即可创建分组。WindowTabs 重启时会先恢复仍开着的窗口所属的手动分组，再应用分组规则和自动分组。“解除分组”会删除该组记录，并将组内仍开着的窗口分开。
 AppRules.application	应用
@@ -1228,10 +1217,7 @@ AppRules.findApplication	查找应用
 AppRules.applicationFiles	应用 (*.exe)|*.exe
 AppRules.allWindows	全部窗口
 AppRules.targetGroup	目标分组
-AppRules.chooseGroup	现有分组
 AppRules.enabled	启用
-AppRules.addRule	添加规则
-AppRules.invalidRule	分组规则无效
 AppRules.requiredFields	请选择应用和目标分组。
 AppRules.requiredTitle	请填写要匹配的内容。
 AppRules.windowTitle	窗口标题
@@ -1246,7 +1232,6 @@ AppRules.menuHeading	要加入分组的窗口
 AppRules.noArguments	未找到此应用当前已打开窗口的启动参数。
 AppRules.openWindowsNow	点击下方的值即可添加。每行填一个值，匹配任意一行即可。
 AppRules.noOpenWindows	此应用目前没有打开的窗口。
-AppRules.chipTip	可选择全部窗口，或按窗口标题、标签标题、窗口类名或命令行筛选。也可将应用移出分组。
 AppRules.description	选择哪些应用使用标签。勾选“自动分组”后，同一应用的窗口会归入同一组。展开应用可查看它的窗口。
 AppRules.tabs	标签
 AppRules.autoGroup	自动分组

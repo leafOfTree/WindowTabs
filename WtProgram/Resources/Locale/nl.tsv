@@ -1127,8 +1127,6 @@ MouseGestures.everywhere	Overal
 MouseGestures.allApps	Alle apps
 MouseGestures.addApp	App toevoegen
 MouseGestures.addAction	Actie toevoegen
-MouseGestures.drawInstead	Teken met de muis
-MouseGestures.hideDrawing	Tekenveld verbergen
 MouseGestures.editAction	Actie bewerken
 MouseGestures.gesture	Gebaar
 MouseGestures.action	Actie
@@ -1156,13 +1154,8 @@ MouseGestures.forward	Vooruit
 MouseGestures.closeWebTab	Browsertabblad sluiten
 MouseGestures.upOneFolder	Naar de bovenliggende map gaan
 MouseGestures.pickOne	Kies een gebaar
-MouseGestures.orDraw	Kies hierboven een gebaar of teken er hier een met de muis
 MouseGestures.thisApp	Deze app
 MouseGestures.findCommand	Opdrachten zoeken
-MouseGestures.keepGoing	Teken verder…
-MouseGestures.tooShort	Te kort, probeer het opnieuw
-MouseGestures.tooMany	Meer dan twee bewegingen
-MouseGestures.notRecognized	Gebaar niet herkend. Maak hoogstens twee bewegingen, omhoog, omlaag, naar links of naar rechts.
 MouseGestures.usedEverywhere	Algemene actie
 MouseGestures.used	Gebruikt
 MouseGestures.replaceAction	Actie vervangen
@@ -1207,15 +1200,11 @@ MouseGestures.customCommandsEmpty	Nog geen eigen programma’s of opdrachten toe
 AppRules.differentPermissions	Andere machtigingen
 AppRules.permissionGuide	Apps met de melding ‘Andere machtigingen’ kunnen nog steeds worden gegroepeerd. Voer WindowTabs en alle apps in de groep met dezelfde rechten uit om taakbalkpictogrammen te combineren. Gebruik zo mogelijk standaardrechten.
 AppRules.permissionHint	Andere machtigingen. Groeperen kan, maar wisselen tussen vensters kan beperkt zijn. Voer WindowTabs en alle apps in de groep met dezelfde rechten uit om taakbalkpictogrammen te combineren.
-AppRules.addApplication	App toevoegen
 AppRules.deleteRule	Verwijderen
-AppRules.applicationRuleExists	Voor deze app bestaat al een groeperingsregel.
 AppRules.groupingRules	Groepen met meerdere apps
 AppRules.applications	Apps
 AppRules.addGroup	Groep toevoegen
 AppRules.noGroups	Kies ‘Groep toevoegen’ om vensters van meerdere apps te groeperen.
-AppRules.selectRule	Selecteer een groep of regel om deze te bewerken. Wijzigingen worden automatisch opgeslagen.
-AppRules.newRule	Nieuwe regel
 AppRules.groupRulesHelp	Groepeer vensters van verschillende apps. Klik op een app in de groep om te filteren op venstertitel, tabbladtitel, vensterklasse of opdrachtregel, of om de app uit de groep te halen. Als een actieve regel voor alle vensters van de app geldt, kunt u de instellingen van die app in de lijst hierboven niet wijzigen.
 AppRules.handMadeHelp	Maak een groep met ‘Nieuwe groep’ of door tabbladen bij elkaar te slepen. Bij het opnieuw starten herstelt WindowTabs eerst de groepen van nog open vensters. Daarna worden de regels en automatische groepering toegepast. ‘Groepering opheffen’ verwijdert de groep en maakt de open vensters weer los.
 AppRules.application	App
@@ -1228,10 +1217,7 @@ AppRules.findApplication	App zoeken
 AppRules.applicationFiles	Toepassingen (*.exe)|*.exe
 AppRules.allWindows	Alle vensters
 AppRules.targetGroup	Groep voor de vensters
-AppRules.chooseGroup	Bestaande groep
 AppRules.enabled	Ingeschakeld
-AppRules.addRule	Regel toevoegen
-AppRules.invalidRule	Ongeldige groeperingsregel
 AppRules.requiredFields	Kies een app en de groep waaraan u de vensters wilt toevoegen.
 AppRules.requiredTitle	Voer de tekst in waarop u wilt filteren.
 AppRules.windowTitle	Venstertitel
@@ -1246,7 +1232,6 @@ AppRules.menuHeading	Op te nemen vensters
 AppRules.noArguments	Voor de geopende vensters van deze app zijn geen opstartargumenten gevonden.
 AppRules.openWindowsNow	Klik op een waarde om deze toe te voegen. Eén overeenkomende regel is genoeg.
 AppRules.noOpenWindows	De app heeft momenteel geen open vensters.
-AppRules.chipTip	Voeg alle vensters toe of filter op venstertitel, tabbladtitel, vensterklasse of opdrachtregel. U kunt de app ook uit de groep halen.
 AppRules.description	Kies welke apps tabbladen krijgen. Bij automatisch groeperen komen de vensters van een app in één groep. Vouw een app uit om de bijbehorende vensters te zien.
 AppRules.tabs	Tabbladen
 AppRules.autoGroup	Automatisch groeperen

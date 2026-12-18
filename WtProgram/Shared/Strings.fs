@@ -2656,9 +2656,6 @@ module Strings =
         let allApps = loc "MouseGestures.allApps"
         let addApp = loc "MouseGestures.addApp"
         let addAction = loc "MouseGestures.addAction"
-        /// The link under the tiles that puts out the box to draw a gesture in, and away again.
-        let drawInstead = loc "MouseGestures.drawInstead"
-        let hideDrawing = loc "MouseGestures.hideDrawing"
         /// The dialog's title when a gesture of the list is opened in it, filled in.
         let editAction = loc "MouseGestures.editAction"
         let gesture = loc "MouseGestures.gesture"
@@ -2824,13 +2821,8 @@ module Strings =
                                          uk=sprintf "Область дії · %s" scope;
                                          ja=sprintf "適用範囲 · %s" scope; ar=sprintf "نطاق التطبيق · %s" scope; ko=sprintf "적용 범위 · %s" scope } |> inlineLoc
         let pickOne = loc "MouseGestures.pickOne"
-        let orDraw = loc "MouseGestures.orDraw"
         let thisApp = loc "MouseGestures.thisApp"
         let findCommand = loc "MouseGestures.findCommand"
-        let keepGoing = loc "MouseGestures.keepGoing"
-        let tooShort = loc "MouseGestures.tooShort"
-        let tooMany = loc "MouseGestures.tooMany"
-        let notRecognized = loc "MouseGestures.notRecognized"
         let usedEverywhere = loc "MouseGestures.usedEverywhere"
         let used = loc "MouseGestures.used"
         let replaceAction = loc "MouseGestures.replaceAction"
@@ -2918,9 +2910,7 @@ module Strings =
             loc "AppRules.permissionGuide"
         let permissionHint =
             loc "AppRules.permissionHint"
-        let addApplication =loc "AppRules.addApplication"
         let deleteRule = loc "AppRules.deleteRule"
-        let applicationRuleExists = loc "AppRules.applicationRuleExists"
         /// Several apps sharing one named group, as opposed to each app's windows grouping by themselves.
         let groupingRules = loc "AppRules.groupingRules"
         let applications = loc "AppRules.applications"
@@ -2944,8 +2934,6 @@ module Strings =
                                 th=sprintf "กลุ่ม %d" number;
                                 uk=sprintf "Група %d" number;
                                 ja=sprintf "グループ %d" number; ar=sprintf "المجموعة %d" number; ko=sprintf "그룹 %d" number } |> inlineLoc
-        let selectRule = loc "AppRules.selectRule"
-        let newRule = loc "AppRules.newRule"
         let groupRulesHelp = loc "AppRules.groupRulesHelp"
         /// Manual groups include both dragged tabs and groups created with the picker.
         let handMadeHeading count = { en=sprintf "Groups created manually (%d)" count; zh=sprintf "手动分组（%d）" count; zhHant=sprintf "手動建立的群組（%d）" count;
@@ -2976,10 +2964,7 @@ module Strings =
         let applicationFiles = loc "AppRules.applicationFiles"
         let allWindows = loc "AppRules.allWindows"
         let targetGroup = loc "AppRules.targetGroup"
-        let chooseGroup = loc "AppRules.chooseGroup"
         let enabled = loc "AppRules.enabled"
-        let addRule = loc "AppRules.addRule"
-        let invalidRule = loc "AppRules.invalidRule"
         let requiredFields = loc "AppRules.requiredFields"
         let requiredTitle = loc "AppRules.requiredTitle"
         let invalidPattern details = { en="The pattern cannot be used: " + details; zh="无法使用这个模式：" + details; zhHant="無法使用這個模式：" + details;
@@ -3014,8 +2999,6 @@ module Strings =
         let noArguments = loc "AppRules.noArguments"
         let openWindowsNow = loc "AppRules.openWindowsNow"
         let noOpenWindows = loc "AppRules.noOpenWindows"
-        /// What an app's chip menu is, for assistive technology; nothing is said on hover.
-        let chipTip = loc "AppRules.chipTip"
         /// The chip's menu: a field to match on, which asks for the condition in a dialog.
         let conditionChoice field = { en=field+"…"; zh=field+"…"; zhHant=field+"…";
                                       es=field+"…";

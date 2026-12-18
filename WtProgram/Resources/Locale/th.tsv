@@ -1127,8 +1127,6 @@ MouseGestures.everywhere	ทุกที่
 MouseGestures.allApps	แอปทั้งหมด
 MouseGestures.addApp	เพิ่มแอป
 MouseGestures.addAction	เพิ่มการดำเนินการ
-MouseGestures.drawInstead	วาดด้วยเมาส์
-MouseGestures.hideDrawing	ซ่อนพื้นที่วาด
 MouseGestures.editAction	แก้ไขการดำเนินการ
 MouseGestures.gesture	ท่าทาง
 MouseGestures.action	การดำเนินการ
@@ -1156,13 +1154,8 @@ MouseGestures.forward	ไปข้างหน้า
 MouseGestures.closeWebTab	ปิดแท็บเบราว์เซอร์
 MouseGestures.upOneFolder	ไปยังโฟลเดอร์ระดับบน
 MouseGestures.pickOne	เลือกท่าทาง
-MouseGestures.orDraw	เลือกท่าทางด้านบนหรือใช้เมาส์วาดที่นี่
 MouseGestures.thisApp	แอปนี้
 MouseGestures.findCommand	ค้นหาคำสั่ง
-MouseGestures.keepGoing	ลากต่อ…
-MouseGestures.tooShort	สั้นเกินไป ลองอีกครั้ง
-MouseGestures.tooMany	เกินสองเส้น
-MouseGestures.notRecognized	ไม่รู้จักท่าทาง ลากได้ไม่เกินสองเส้น โดยลากขึ้น ลง ซ้าย หรือขวา
 MouseGestures.usedEverywhere	การดำเนินการส่วนกลาง
 MouseGestures.used	ใช้งานอยู่
 MouseGestures.replaceAction	แทนที่การดำเนินการ
@@ -1207,15 +1200,11 @@ MouseGestures.customCommandsEmpty	ยังไม่มีโปรแกรม�
 AppRules.differentPermissions	สิทธิ์ต่างกัน
 AppRules.permissionGuide	คุณยังจัดกลุ่มแอปที่ระบุว่า “สิทธิ์ต่างกัน” ได้ หากต้องการรวมไอคอนบนแถบงาน ให้เรียกใช้ WindowTabs และทุกแอปในกลุ่มด้วยสิทธิ์ระดับเดียวกัน ใช้สิทธิ์มาตรฐานหากทำได้
 AppRules.permissionHint	สิทธิ์ต่างกัน จัดกลุ่มแท็บได้แต่การสลับหน้าต่างอาจมีข้อจำกัด หากต้องการรวมไอคอนบนแถบงาน ให้เรียกใช้ WindowTabs และทุกแอปในกลุ่มด้วยสิทธิ์ระดับเดียวกัน
-AppRules.addApplication	เพิ่มแอป
 AppRules.deleteRule	ลบ
-AppRules.applicationRuleExists	แอปนี้มีกฎการจัดกลุ่มอยู่แล้ว
 AppRules.groupingRules	กลุ่มที่รวมหลายแอป
 AppRules.applications	แอป
 AppRules.addGroup	เพิ่มกลุ่ม
 AppRules.noGroups	เลือก “เพิ่มกลุ่ม” เพื่อรวมหน้าต่างของหลายแอปไว้ด้วยกัน
-AppRules.selectRule	เลือกกลุ่มหรือกฎที่ต้องการแก้ไข ระบบจะบันทึกการเปลี่ยนแปลงโดยอัตโนมัติ
-AppRules.newRule	กฎใหม่
 AppRules.groupRulesHelp	รวมหน้าต่างของหลายแอปไว้ในกลุ่มเดียวกัน คลิกแอปในกลุ่มเพื่อกรองตามชื่อหน้าต่าง ชื่อแท็บ คลาสหน้าต่าง หรือบรรทัดคำสั่ง หรือนำแอปออกจากกลุ่ม หากกฎที่เปิดใช้อยู่ครอบคลุมทุกหน้าต่างของแอป จะเปลี่ยนการตั้งค่าของแอปนั้นในรายการด้านบนไม่ได้
 AppRules.handMadeHelp	เลือก “กลุ่มใหม่” หรือลากแท็บมารวมกันเพื่อสร้างกลุ่ม เมื่อเริ่มใหม่ WindowTabs จะคืนค่ากลุ่มของหน้าต่างที่ยังเปิดอยู่ก่อนใช้กฎและการจัดกลุ่มอัตโนมัติ “ยกเลิกการจัดกลุ่ม” จะลบข้อมูลกลุ่มและแยกหน้าต่างที่เปิดอยู่ออกจากกัน
 AppRules.application	แอป
@@ -1228,10 +1217,7 @@ AppRules.findApplication	ค้นหาแอป
 AppRules.applicationFiles	แอปพลิเคชัน (*.exe)|*.exe
 AppRules.allWindows	ทุกหน้าต่าง
 AppRules.targetGroup	กลุ่มปลายทาง
-AppRules.chooseGroup	กลุ่มที่มีอยู่
 AppRules.enabled	เปิดใช้งาน
-AppRules.addRule	เพิ่มกฎ
-AppRules.invalidRule	กฎการจัดกลุ่มไม่ถูกต้อง
 AppRules.requiredFields	เลือกแอปและกลุ่มปลายทาง
 AppRules.requiredTitle	ป้อนข้อความที่ต้องการจับคู่
 AppRules.windowTitle	ชื่อหน้าต่าง
@@ -1246,7 +1232,6 @@ AppRules.menuHeading	หน้าต่างที่จะเข้ากล�
 AppRules.noArguments	ไม่พบอาร์กิวเมนต์เริ่มต้นของหน้าต่างที่เปิดอยู่ในแอปนี้
 AppRules.openWindowsNow	คลิกค่าที่ต้องการเพิ่ม ตรงกับบรรทัดใดบรรทัดหนึ่งก็เพียงพอ
 AppRules.noOpenWindows	แอปนี้ไม่มีหน้าต่างเปิดในขณะนี้
-AppRules.chipTip	เลือกทุกหน้าต่างหรือกรองตามชื่อหน้าต่าง ชื่อแท็บ คลาสหน้าต่าง หรือบรรทัดคำสั่ง หรือนำแอปออกจากกลุ่มได้
 AppRules.description	เลือกแอปที่ต้องการให้แสดงแท็บ การจัดกลุ่มอัตโนมัติจะรวมหน้าต่างของแอปเดียวกันไว้ในกลุ่มเดียว ขยายรายการแอปเพื่อดูหน้าต่างของแอปนั้น
 AppRules.tabs	แท็บ
 AppRules.autoGroup	จัดกลุ่มอัตโนมัติ

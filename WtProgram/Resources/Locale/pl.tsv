@@ -1127,8 +1127,6 @@ MouseGestures.everywhere	Wszędzie
 MouseGestures.allApps	Wszystkie aplikacje
 MouseGestures.addApp	Dodaj aplikację
 MouseGestures.addAction	Dodaj akcję
-MouseGestures.drawInstead	Narysuj myszą
-MouseGestures.hideDrawing	Ukryj pole rysowania
 MouseGestures.editAction	Edytuj akcję
 MouseGestures.gesture	Gest
 MouseGestures.action	Akcja
@@ -1156,13 +1154,8 @@ MouseGestures.forward	Dalej
 MouseGestures.closeWebTab	Zamknij kartę przeglądarki
 MouseGestures.upOneFolder	Przejdź do folderu nadrzędnego
 MouseGestures.pickOne	Wybierz gest
-MouseGestures.orDraw	Wybierz gest powyżej lub narysuj go tutaj myszą
 MouseGestures.thisApp	Ta aplikacja
 MouseGestures.findCommand	Szukaj poleceń
-MouseGestures.keepGoing	Rysuj dalej…
-MouseGestures.tooShort	Gest jest za krótki. Spróbuj ponownie.
-MouseGestures.tooMany	Więcej niż dwa ruchy
-MouseGestures.notRecognized	Nie rozpoznano gestu. Wykonaj najwyżej dwa ruchy w górę, w dół, w lewo lub w prawo.
 MouseGestures.usedEverywhere	Akcja globalna
 MouseGestures.used	Używany
 MouseGestures.replaceAction	Zastąp akcję
@@ -1207,15 +1200,11 @@ MouseGestures.customCommandsEmpty	Nie dodano jeszcze własnych programów ani po
 AppRules.differentPermissions	Inne uprawnienia
 AppRules.permissionGuide	Aplikacje oznaczone jako „Inne uprawnienia” nadal można grupować. Aby połączyć ikony na pasku zadań, uruchom WindowTabs i wszystkie aplikacje grupy z tymi samymi uprawnieniami. Jeśli to możliwe, używaj standardowych uprawnień.
 AppRules.permissionHint	Inne uprawnienia. Karty można grupować, ale przełączanie okien może być ograniczone. Aby połączyć ikony na pasku zadań, uruchom WindowTabs i wszystkie aplikacje grupy z tymi samymi uprawnieniami.
-AppRules.addApplication	Dodaj aplikację
 AppRules.deleteRule	Usuń
-AppRules.applicationRuleExists	Ta aplikacja ma już regułę grupowania.
 AppRules.groupingRules	Grupy wielu aplikacji
 AppRules.applications	Aplikacje
 AppRules.addGroup	Dodaj grupę
 AppRules.noGroups	Kliknij „Dodaj grupę”, aby połączyć okna różnych aplikacji.
-AppRules.selectRule	Wybierz grupę lub regułę do edycji. Zmiany zapisują się automatycznie.
-AppRules.newRule	Nowa reguła
 AppRules.groupRulesHelp	Grupuj okna różnych aplikacji. Kliknij aplikację w grupie, aby filtrować okna według tytułu okna lub karty, klasy okna albo wiersza polecenia lub usunąć aplikację z grupy. Jeśli aktywna reguła obejmuje wszystkie okna aplikacji, na liście powyżej nie można zmienić jej ustawień.
 AppRules.handMadeHelp	Utwórz grupę poleceniem „Nowa grupa” lub przeciągnij karty do siebie. Po ponownym uruchomieniu WindowTabs przywraca grupy nadal otwartych okien, po czym stosuje reguły i automatyczne grupowanie. „Rozgrupuj” usuwa grupę i rozdziela jej otwarte okna.
 AppRules.application	Aplikacja
@@ -1228,10 +1217,7 @@ AppRules.findApplication	Znajdź aplikację
 AppRules.applicationFiles	Aplikacje (*.exe)|*.exe
 AppRules.allWindows	Wszystkie okna
 AppRules.targetGroup	Grupa docelowa
-AppRules.chooseGroup	Istniejąca grupa
 AppRules.enabled	Włączone
-AppRules.addRule	Dodaj regułę
-AppRules.invalidRule	Nieprawidłowa reguła grupowania
 AppRules.requiredFields	Wybierz aplikację i grupę docelową.
 AppRules.requiredTitle	Wpisz tekst do dopasowania.
 AppRules.windowTitle	Tytuł okna
@@ -1246,7 +1232,6 @@ AppRules.menuHeading	Które okna uwzględnić
 AppRules.noArguments	Nie znaleziono argumentów uruchomienia dla otwartych okien tej aplikacji.
 AppRules.openWindowsNow	Kliknij wartość, aby ją dodać. Wystarczy zgodność z jednym wierszem.
 AppRules.noOpenWindows	Aplikacja nie ma obecnie otwartych okien.
-AppRules.chipTip	Uwzględnij wszystkie okna lub filtruj według tytułu okna lub karty, klasy okna albo wiersza polecenia. Możesz też usunąć aplikację z grupy.
 AppRules.description	Wybierz, które aplikacje mają używać kart. Automatyczne grupowanie łączy okna jednej aplikacji w jedną grupę. Rozwiń aplikację, aby zobaczyć jej okna.
 AppRules.tabs	Karty
 AppRules.autoGroup	Automatyczne grupowanie

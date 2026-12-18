@@ -1127,8 +1127,6 @@ MouseGestures.everywhere	全域
 MouseGestures.allApps	所有應用程式
 MouseGestures.addApp	新增應用程式
 MouseGestures.addAction	新增動作
-MouseGestures.drawInstead	用滑鼠畫出手勢
-MouseGestures.hideDrawing	收合繪圖區域
 MouseGestures.editAction	編輯動作
 MouseGestures.gesture	手勢
 MouseGestures.action	動作
@@ -1156,13 +1154,8 @@ MouseGestures.forward	前進
 MouseGestures.closeWebTab	關閉瀏覽器分頁
 MouseGestures.upOneFolder	上一層資料夾
 MouseGestures.pickOne	選擇手勢
-MouseGestures.orDraw	從上方選擇手勢，或用滑鼠在這裡畫出手勢
 MouseGestures.thisApp	此應用程式
 MouseGestures.findCommand	搜尋命令
-MouseGestures.keepGoing	繼續繪製…
-MouseGestures.tooShort	手勢軌跡太短，請再試一次。
-MouseGestures.tooMany	手勢最多只能有兩段
-MouseGestures.notRecognized	無法辨識手勢。最多可畫兩段，每段只能向上、下、左或右移動。
 MouseGestures.usedEverywhere	全域動作
 MouseGestures.used	已指派
 MouseGestures.replaceAction	替換動作
@@ -1207,15 +1200,11 @@ MouseGestures.customCommandsEmpty	尚未新增自訂程式或命令。
 AppRules.differentPermissions	權限不同
 AppRules.permissionGuide	標有「權限不同」的應用程式仍可在下方加入群組。若要合併工作列圖示，請讓 WindowTabs 和群組內所有應用程式以相同權限執行。建議優先使用一般權限。
 AppRules.permissionHint	權限不同，仍可分組，但切換視窗可能受限。若要合併工作列圖示，請讓 WindowTabs 和群組內所有應用程式以相同權限執行。
-AppRules.addApplication	新增應用程式
 AppRules.deleteRule	刪除
-AppRules.applicationRuleExists	此應用程式已有分組規則。
 AppRules.groupingRules	跨應用程式群組
 AppRules.applications	應用程式
 AppRules.addGroup	新增群組
 AppRules.noGroups	按一下「新增群組」，將不同應用程式的視窗放在一起。
-AppRules.selectRule	選取要編輯的群組或規則。變更會自動儲存。
-AppRules.newRule	新規則
 AppRules.groupRulesHelp	將不同應用程式的視窗放進同一群組。按一下群組中的應用程式，可依視窗標題、分頁標題、視窗類別或命令列篩選視窗，也可以將應用程式從群組中移除。若已啟用的規則適用於該應用程式的所有視窗，就無法在上方清單中變更其設定。
 AppRules.handMadeHelp	按一下「新增群組」或將分頁拖曳到一起即可建立群組。WindowTabs 重新啟動時，會先還原仍開啟的視窗所屬的手動群組，再套用分組規則和自動分組。「解散群組」會刪除群組記錄，並將仍開啟的視窗分開。
 AppRules.application	應用程式
@@ -1228,10 +1217,7 @@ AppRules.findApplication	尋找應用程式
 AppRules.applicationFiles	應用程式 (*.exe)|*.exe
 AppRules.allWindows	全部視窗
 AppRules.targetGroup	目標群組
-AppRules.chooseGroup	現有群組
 AppRules.enabled	啟用
-AppRules.addRule	新增規則
-AppRules.invalidRule	分組規則無效
 AppRules.requiredFields	請選擇應用程式和目標群組。
 AppRules.requiredTitle	請輸入要比對的內容。
 AppRules.windowTitle	視窗標題
@@ -1246,7 +1232,6 @@ AppRules.menuHeading	要加入群組的視窗
 AppRules.noArguments	找不到此應用程式目前已開啟視窗的啟動引數。
 AppRules.openWindowsNow	按一下下方的值即可加入。每行輸入一個值，符合任一行即可。
 AppRules.noOpenWindows	此應用程式目前沒有開啟的視窗。
-AppRules.chipTip	可選擇所有視窗，或依視窗標題、分頁標題、視窗類別或命令列篩選。也可將應用程式從群組中移除。
 AppRules.description	選擇哪些應用程式要使用分頁。勾選「自動分組」後，同一應用程式的視窗會放入同一群組。展開應用程式即可查看其視窗。
 AppRules.tabs	分頁
 AppRules.autoGroup	自動分組

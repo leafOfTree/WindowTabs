@@ -1127,8 +1127,6 @@ MouseGestures.everywhere	Partout
 MouseGestures.allApps	Toutes les applications
 MouseGestures.addApp	Ajouter une application
 MouseGestures.addAction	Ajouter une action
-MouseGestures.drawInstead	Dessiner un geste avec la souris
-MouseGestures.hideDrawing	Masquer la zone de dessin
 MouseGestures.editAction	Modifier l’action
 MouseGestures.gesture	Geste
 MouseGestures.action	Action
@@ -1156,13 +1154,8 @@ MouseGestures.forward	Suivant
 MouseGestures.closeWebTab	Fermer l’onglet du navigateur
 MouseGestures.upOneFolder	Remonter au dossier parent
 MouseGestures.pickOne	Choisissez un geste
-MouseGestures.orDraw	Choisissez un geste ci-dessus ou tracez-en un ici avec la souris
 MouseGestures.thisApp	Cette application
 MouseGestures.findCommand	Rechercher des commandes
-MouseGestures.keepGoing	Continuez à tracer le geste…
-MouseGestures.tooShort	Geste trop court. Réessayez.
-MouseGestures.tooMany	Plus de deux traits
-MouseGestures.notRecognized	Geste non reconnu. Tracez au plus deux traits, vers le haut, le bas, la gauche ou la droite.
 MouseGestures.usedEverywhere	Action globale
 MouseGestures.used	Attribué
 MouseGestures.replaceAction	Remplacer l’action
@@ -1207,15 +1200,11 @@ MouseGestures.customCommandsEmpty	Vous n’avez pas encore ajouté de programme 
 AppRules.differentPermissions	Droits différents
 AppRules.permissionGuide	Vous pouvez regrouper les applications marquées « Droits différents ». Pour combiner les icônes de la barre des tâches, lancez WindowTabs et les applications du groupe avec les mêmes droits. Privilégiez les droits standard.
 AppRules.permissionHint	Droits différents. Le regroupement reste possible, mais le changement de fenêtre peut être limité. Pour combiner les icônes de la barre des tâches, lancez WindowTabs et les applications du groupe avec les mêmes droits.
-AppRules.addApplication	Ajouter une application
 AppRules.deleteRule	Supprimer
-AppRules.applicationRuleExists	Cette application a déjà une règle de regroupement.
 AppRules.groupingRules	Groupes multi-applications
 AppRules.applications	Applications
 AppRules.addGroup	Ajouter un groupe
 AppRules.noGroups	« Ajouter un groupe » réunit les fenêtres de plusieurs applications.
-AppRules.selectRule	Sélectionnez un groupe ou une règle à modifier. Les changements sont enregistrés automatiquement.
-AppRules.newRule	Nouvelle règle
 AppRules.groupRulesHelp	Regroupez les fenêtres de plusieurs applications. Cliquez sur une application du groupe pour filtrer ses fenêtres par titre de fenêtre ou d’onglet, classe de fenêtre ou ligne de commande, ou pour la retirer du groupe. Si une règle active couvre toutes ses fenêtres, ses paramètres sont en lecture seule dans la liste ci-dessus.
 AppRules.handMadeHelp	Créez un groupe avec « Nouveau groupe » ou en faisant glisser les onglets les uns vers les autres. Au redémarrage, WindowTabs restaure d’abord les groupes des fenêtres encore ouvertes, puis applique les règles et le regroupement automatique. « Dissocier » supprime le groupe et sépare ses fenêtres ouvertes.
 AppRules.application	Application
@@ -1228,10 +1217,7 @@ AppRules.findApplication	Rechercher une application
 AppRules.applicationFiles	Applications (*.exe)|*.exe
 AppRules.allWindows	Toutes les fenêtres
 AppRules.targetGroup	Groupe cible
-AppRules.chooseGroup	Groupe existant
 AppRules.enabled	Activé
-AppRules.addRule	Ajouter une règle
-AppRules.invalidRule	Règle de regroupement non valide
 AppRules.requiredFields	Sélectionnez une application et un groupe cible.
 AppRules.requiredTitle	Saisissez le texte à rechercher.
 AppRules.windowTitle	Titre de la fenêtre
@@ -1246,7 +1232,6 @@ AppRules.menuHeading	Fenêtres à inclure
 AppRules.noArguments	Aucun argument de lancement trouvé pour les fenêtres ouvertes de cette application.
 AppRules.openWindowsNow	Cliquez sur une valeur pour l’ajouter. Il suffit qu’une ligne corresponde.
 AppRules.noOpenWindows	L’application n’a aucune fenêtre ouverte.
-AppRules.chipTip	Incluez toutes les fenêtres ou filtrez-les par titre de fenêtre ou d’onglet, classe de fenêtre ou ligne de commande. Vous pouvez aussi retirer l’application du groupe.
 AppRules.description	Choisissez les applications qui auront des onglets. Le regroupement automatique réunit les fenêtres d’une application dans un même groupe. Développez une application pour voir ses fenêtres.
 AppRules.tabs	Onglets
 AppRules.autoGroup	Regroupement automatique
