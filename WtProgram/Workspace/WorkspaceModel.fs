@@ -763,7 +763,6 @@ type WorkspaceModel() as this =
                     let mutable destination = used |> Seq.tryFind(fun (each,_) -> obj.ReferenceEquals(each,groupInfo)) |> Option.map snd
                     let successful = ResizeArray<WorkspaceWindow * IntPtr>()
                     let monitors = Mon.all.map(fun mon -> mon.displayRect,mon.workRect).list
-                    let placement = WorkspaceData.fitPlacement monitors (groupInfo?placement)
                     resolved.iter(fun (saved,hwnd) ->
                         try
                             let window = os.windowFromHwnd(hwnd)

@@ -15,9 +15,7 @@ type Dynamic(?target:obj) as this =
     // Various flags that specify what members can be called 
     // NOTE: Remove 'BindingFlags.NonPublic' if you want a version
     // that can call only public methods of classes
-    let staticFlags = BindingFlags.NonPublic ||| BindingFlags.Public ||| BindingFlags.Static 
     let instanceFlags = BindingFlags.NonPublic ||| BindingFlags.Public ||| BindingFlags.Instance 
-    let ctorFlags = instanceFlags
     
     member this.target = _target
     member this.targetType = this.target.GetType()
@@ -113,14 +111,10 @@ type Dynamic(?target:obj) as this =
             this.dispatchGet name
 
     member this.dynamicSet name (value:'b) =
-        // The result type is not an F# function, so we're getting a property
-        // When the 'o' object is 'System.Type', we access static properties
-        let typ, flags, instance = 
-          if (typeof<System.Type>).IsAssignableFrom(this.target.GetType()) 
-            then unbox this.target, staticFlags, null
-            else this.target.GetType(), instanceFlags, this.target
-      
-        // Find a property that we can call and get the value
+        let typ, instance =
+            match this.target with
+            | :? Type as typ -> typ, null
+            | obj -> obj.GetType(), obj
         let prop = this.findProperty(name)
         let fi = typ.GetField(name)
         if prop <> null then
@@ -130,7 +124,6 @@ type Dynamic(?target:obj) as this =
             try meth.Invoke(instance, [|value|]).ignore
             with _ -> failwithf "Failed to set value of '%s' property (of type '%s')" name typ.Name
         elif fi <> null then
-            let fi = typ.GetField(name)
             fi.SetValue(instance, value).ignore
         else
             this.setExpandoValue name value

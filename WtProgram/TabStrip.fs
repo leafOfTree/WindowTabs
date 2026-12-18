@@ -21,7 +21,6 @@ type private StripTipTarget = TabTitle of Tab | AddTabHint
 type TabStrip(monitor:ITabStripMonitor) as this =
     let Cell = CellScope(false, true)
     let _os = OS()
-    let taskbar = _os.getTaskbar()
     let outlineChangedEvent = Event<unit>()
     let mutable outline = Rectangle.Empty
     let mutable localOutline = Rectangle.Empty
@@ -30,7 +29,6 @@ type TabStrip(monitor:ITabStripMonitor) as this =
     let contentBoundsCell = Cell.create(Rect())
     let appearanceCell = Cell.create(None)
     let foregroundCell = Cell.create(None:Tab option)
-    let prevForegroundCell = Cell.create(None)
     let sizeCell = Bemo.Cell<Sz>(Cell, Sz.empty, (=))
     let dimmedCell = Bemo.Cell<bool>(Cell, false, (=))
     // Position is presentation state, not an input to pixel rendering.
@@ -1469,9 +1467,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
             
     member this.foreground 
         with get() = foregroundCell.value
-        and set(value) =
-            prevForegroundCell.set(this.foreground)
-            foregroundCell.set(value) 
+        and set(value) = foregroundCell.set(value)
             
     member this.bounds = this.window.bounds
 

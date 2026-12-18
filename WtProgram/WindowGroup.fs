@@ -1103,7 +1103,6 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     /// raised the group over the windows the drag only passed.
     let mutable heldByDrag : IntPtr option = None
     let dragReleasedEvent = Event<IntPtr>()
-    let prevForegroundCell = ref None
     let mutable lastActiveTab : IntPtr option = None
     /// The tab that was in front before `lastActiveTab`, for the command that goes back to it.
     let mutable previousActiveTab : IntPtr option = None
@@ -3636,7 +3635,6 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             if withDelay then System.Threading.Thread.Sleep(250)
             let restart = if this.restoringAfterRestart then GroupRestartState.read hwnd else None
             GroupRestartState.clear hwnd
-            let window = this.os.windowFromHwnd(hwnd)                
             let window = this.os.windowFromHwnd(hwnd)
             if this.windows.isEmpty && not hasSavedTabLayout then
                 match WindowTabLayout.read hwnd with
@@ -3753,7 +3751,6 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             //into another chrome group, need to exit the move/size and restore windows on screen in this case
             if inMoveSize.value then
                 this.onExitMoveSize()
-            let window = this.os.windowFromHwnd(hwnd)
             this.ts.removeTab(Tab(hwnd))
             tabColors <- tabColors.Remove hwnd
             this.setWindows(this.windows.remove hwnd)

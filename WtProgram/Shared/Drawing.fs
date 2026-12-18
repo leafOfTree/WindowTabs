@@ -213,7 +213,6 @@ type Mon(hMonitor:IntPtr)=
 type Img(bitmap:Bitmap) = 
     new(size:Sz) = Img(new Bitmap(size.width, size.height, PixelFormat.Format32bppArgb))
     member this.bitmap = bitmap
-    member this.clone() = Img(bitmap.Clone() :?> Bitmap)
     member this.size = this.bitmap.Size.Sz
     member this.width = this.size.width
     member this.height = this.size.height
@@ -237,7 +236,6 @@ type Img(bitmap:Bitmap) =
             this.clip(Rect(Pt.empty, croppedSize))
         else this
     member this.resize(scaledSize:Sz) = 
-        let scaledRatio = scaledSize.ratio
         let w,h = this.size.resize(scaledSize)
         Img(Win32Helper.ScaleImage(this.bitmap, this.width.float / w, this.height.float / h))
     member this.scale(scaleF) = this.resize(this.size.mulf(scaleF, scaleF))

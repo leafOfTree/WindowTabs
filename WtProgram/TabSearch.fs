@@ -958,8 +958,7 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
                 item,entry)
             |> Array.ofList
         choiceItems.AddRange(Array.map fst rows)
-        let pickIds = lazy (items |> Array.map(fun (row,entry) -> row,entry.hwnd) |> dict)
-    // An icon changed since shows the next time.
+        // An icon changed since shows the next time.
         match options |> List.collect(fun option -> option.windows) with
         | [] -> ()
         | windows -> ImgHelper.refreshWindowIcons windows
