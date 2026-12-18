@@ -126,8 +126,6 @@ type TabStripDecorator(group:WindowGroup) as this =
     /// A window is being carried by its own title bar: hidden tabs come out, as for a tab drag,
     /// so the user sees where it can go.
     let titleBarDragCell = Cell.create(false)
-    /// This group's window is carried by its title bar over another row, which shows its tabs.
-    let mutable shownElsewhere = false
     let dragInfoCell = Cell.create(None)
     /// A tab from another group was dragged in and is still here: dropped, it makes this group one made by hand.
     let mutable joinedByDrag = false
@@ -238,7 +236,11 @@ type TabStripDecorator(group:WindowGroup) as this =
         
         this.ts.dockChanged.Add(fun () -> this.updateTsPlacement())
 
-        group.isMoving.changed.Add(fun () -> dragWorkAreas <- None)
+        group.isMoving.changed.Add(fun () ->
+            // A release can leave the frame at exactly its last drag position.
+            if not group.isMoving.value then
+                dragWorkAreas <- None
+                this.updateTsPlacement())
         group.bounds.changed.Add <| fun() ->
             this.updateTsPlacement()
 
@@ -294,8 +296,8 @@ type TabStripDecorator(group:WindowGroup) as this =
             let placement,span = this.shownPlacement(frame,group.isMaximized.value)
             // A column dragged along the side needs its room to know where it is let go.
             span |> Option.iter(fun span -> this.ts.columnSpan <- span)
-            this.ts.setPlacement(placement, ?owner=(group.zorder.value.tryHead |> Option.map Tab), frame=frame)
-            this.ts.visible <- not shownElsewhere
+            this.ts.setPlacement(placement, ?owner=(group.zorder.value.tryHead |> Option.map Tab), frame=frame, moving=group.isMoving.value)
+            this.ts.visible <- true
         // An empty pane keeps clear of tabs shown inside the title bars, wherever they now are.
         group.refreshSplitChrome()
 
@@ -311,14 +313,14 @@ type TabStripDecorator(group:WindowGroup) as this =
 
     /// Where the strip stands now: a column the pointer opened is wider than the one saved.
     member private this.shownPlacement(frame:Rect,maximized:bool) =
-        this.placementWith(frame,maximized,this.ts.hoverOpenProgress)
+        this.placementWith(frame,maximized,this.ts.hoverOpenProgress,group.isMoving.value && this.ts.isShownInside.value)
 
     /// Where the strip would stand in its saved layout, for a window not yet there.
     member private this.placementFor(frame:Rect,maximized:bool) =
-        this.placementWith(frame,maximized,0.0)
+        this.placementWith(frame,maximized,0.0,false)
 
     /// `opened`: how far a column the pointer opens has widened, 0 to 1.
-    member private this.placementWith(frame:Rect,maximized:bool,opened:float) =
+    member private this.placementWith(frame:Rect,maximized:bool,opened:float,keepInside:bool) =
         let readAreas() = Mon.all.map(fun m -> m.workRect)
         let areas =
             if not group.isMoving.value then readAreas()
@@ -352,8 +354,8 @@ type TabStripDecorator(group:WindowGroup) as this =
             placed,Some span
         else
             let placement =
-                if this.ts.dock = TabDockBottom then decorator.bottomPlacement(this.ts.rowContentWidth)
-                else decorator.topPlacement(this.ts.rowContentWidth)
+                if this.ts.dock = TabDockBottom then decorator.bottomPlacement(this.ts.rowContentWidth,keepInside)
+                else decorator.topPlacement(this.ts.rowContentWidth,keepInside)
             placement,None
 
     member private this.tabLanding(drag:TabDragInfo, pointer:Pt, window:Window) =
@@ -1459,9 +1461,7 @@ type TabStripDecorator(group:WindowGroup) as this =
 
         member this.shownElsewhere(shown) =
             this.invokeAsync <| fun() ->
-                if shown<>shownElsewhere then
-                    shownElsewhere <- shown
-                    if WinUserApi.IsWindow this.ts.hwnd then this.ts.visible <- (not shown) && group.bounds.value.IsSome
+                if WinUserApi.IsWindow this.ts.hwnd then group.setMergePreview shown
 
     interface ILayoutDropTarget with
         member this.probe(data,pt,rest) =

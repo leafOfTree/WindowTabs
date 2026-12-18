@@ -28,9 +28,15 @@
   Pure palette presets live in `ThemePresets`, not in the view.
 - Destroyed HWND subscriptions are removed before disposing their hooks. Group exit
   removes the group from the main-thread registry and releases drag notifications.
-  For each window, `WinEventRanges` combines consecutive event IDs within a
-  subscription. The ten group events use six hooks. Gaps stay separate so the
-  thread receives only the requested events, with the original HWND and object filters.
+  `WinEventRanges` combines only consecutive event IDs. For a known UI thread,
+  the desktop shares one location and name hook across its windows. The other
+  five hooks stay with each member. Console hosts and unknown sources keep
+  all six hooks per member. Floating bar movement uses one hook per process
+  because an owned bar can run on another thread.
+  The desktop routes events by window handle (owner handle for floating bars)
+  and posts to the group STA. Each membership has its own subscription so a
+  transfer can attach the new group before detaching the old one. Disposal
+  stops delivery immediately and releases the last hook on the desktop STA.
 - The desktop shares one foreground WinEvent hook from the first group to the last.
   Each subscriber only posts the HWND to its group STA. Keep distinct activations in
   order for close and focus tracking. Shell redraws can share one pending icon read

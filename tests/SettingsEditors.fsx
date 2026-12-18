@@ -159,8 +159,8 @@ let main() =
     assertTrue (AppIdentity.same installedPaths.[0] installedPaths.[1] && not(AppIdentity.same installedPaths.[0] @"C:\Other.exe"))
                "Application identity still depends on the installation directory"
     let found query = SettingsCatalog.all |> List.filter(SettingsCatalog.matches query) |> List.map(fun item -> item.id)
-    // Ordered as the settings window lists results: caption matches first.
-    let ranked query = found query |> List.sortByDescending(fun id -> SettingsCatalog.searchRank query (SettingsCatalog.find id))
+    let search = SettingsCatalog.createSearch SettingsCatalog.all
+    let ranked query = search query |> Array.map(fun item -> item.id) |> Array.toList
     for query in ["start";"启动";"啟動";"起動";"실행"] do
         assertTrue (found query |> List.contains "new-tab") ("Lost a search term for opening another window: "+query)
     assertTrue (found "start" |> List.contains "settings-reset") "Descriptions are not matched inside words (restart)"
@@ -199,13 +199,23 @@ let main() =
         Localization.setPreference "en"
         assertTrue (List.head (ranked "start") = "launch-at-sign-in") "A caption match is not listed first"
         assertTrue (List.head (ranked "TART") = "launch-at-sign-in") "Substrings ignore case and can start inside words"
+        assertTrue (set (ranked "start windows")=bothTerms) "The index dropped matches across fields"
+        let startup = SettingsCatalog.find "launch-at-sign-in"
+        let mutable reads = 0
+        let keywords = LocalizedText.Dynamic(fun _ -> reads <- reads+1; "cachedkeyword")
+        let probe = SettingsCatalog.createSearch [{startup with text={startup.text with keywords=keywords}}]
+        assertTrue (reads=0) "Creating the settings window loaded the search index"
+        assertTrue ((probe "cachedkey").Length=1 && reads>0) "The first query did not index translated keywords"
+        let firstReads = reads
+        assertTrue ((probe "cachedkeyword").Length=1 && reads=firstReads) "Typing another character reloaded translations"
         let missing = SettingsCatalog.find "workspace-launch-missing"
         let translatedRank = SettingsCatalog.searchRank "start" missing
         Localization.setPreference "de"
         assertTrue (SettingsCatalog.matches "start" missing && SettingsCatalog.searchRank "start" missing > translatedRank)
                    "A translated caption should rank higher when it becomes visible"
+        let german = found "start" |> List.sortByDescending(fun id -> SettingsCatalog.searchRank "start" (SettingsCatalog.find id))
+        assertTrue (ranked "start"=german) "The settings index kept the previous language's caption order"
         Localization.setPreference "en"
-        let startup = SettingsCatalog.find "launch-at-sign-in"
         assertTrue (SettingsCatalog.searchEvidence "start" startup = []) "A match the caption shows is repeated below it"
         assertTrue (SettingsCatalog.searchEvidence "windows auto" startup = ["autostart"]) "A second term's keyword is not shown on its own"
         assertTrue (SettingsCatalog.searchEvidence "runatstartup" startup = ["runAtStartup"]) "A settings-file key match is not shown"

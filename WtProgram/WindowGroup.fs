@@ -890,7 +890,54 @@ type TemplateAttention() =
             | true,_ -> pulses.Remove hwnd |> ignore; false
             | _ -> false
 
-type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:TabAppearanceInfo, ?foregroundEvents:IEvent<IntPtr>) as this =
+type private WindowEventRoutes = Collections.Generic.Dictionary<IntPtr,(obj * (WinEvent -> unit)) list>
+
+/// The desktop owns one location/title hook per UI thread and one floating bar
+/// location hook per process (thread zero). Membership can overlap during a transfer.
+type ThreadWindowEvents(dispatcher:IDispatcher) =
+    let os = OS()
+    let sources = Collections.Generic.Dictionary<int * int, IDisposable * WindowEventRoutes>()
+
+    member _.subscribe(source:int * int, hwnd:IntPtr, post:WinEvent -> unit) =
+        let token = obj()
+        let mutable disposed = 0
+        let deliver evt = if Volatile.Read(&disposed)=0 then post evt
+        let add() =
+            let routes =
+                match sources.TryGetValue source with
+                | true,(_,routes) -> routes
+                | _ ->
+                    let routes = WindowEventRoutes()
+                    let pid,tid = source
+                    // A floating bar can be created on another thread of the same process.
+                    // Match its owner once, before waking any group.
+                    let receive _ event target _ _ _ _ =
+                        let key = if tid=0 then WinUserApi.GetWindow(target,GetWindowConstants.GW_OWNER) else target
+                        match routes.TryGetValue key with
+                        | true,entries ->
+                            for _,send in entries do send (enum<WinEvent> event)
+                        | _ -> ()
+                    let last = if tid=0 then WinEvent.EVENT_OBJECT_LOCATIONCHANGE else WinEvent.EVENT_OBJECT_NAMECHANGE
+                    let hook = os.setWinEventHook(WinEvent.EVENT_OBJECT_LOCATIONCHANGE,last,receive,pid,tid)
+                    sources.Add(source,(hook,routes))
+                    routes
+            let previous = match routes.TryGetValue hwnd with true,entries -> entries | _ -> []
+            routes.[hwnd] <- (token,deliver)::previous
+        if dispatcher.CheckAccess then add() else dispatcher.Send add
+        let remove() =
+            let hook,routes = sources.[source]
+            match routes.[hwnd] |> List.filter(fun (id,_) -> not (obj.ReferenceEquals(id,token))) with
+            | [] -> routes.Remove hwnd |> ignore
+            | remaining -> routes.[hwnd] <- remaining
+            if routes.Count=0 then
+                sources.Remove source |> ignore
+                hook.Dispose()
+        { new IDisposable with
+            member _.Dispose() =
+                if Interlocked.Exchange(&disposed,1)=0 then
+                    if dispatcher.CheckAccess then remove() else dispatcher.Post remove }
+
+type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:TabAppearanceInfo, ?foregroundEvents:IEvent<IntPtr>, ?threadEvents:ThreadWindowEvents) as this =
     let Cell = CellScope(true)
     let inputOwnership = Collections.Generic.Dictionary<IntPtr,bool>()
     let _bb = Blackboard()
@@ -907,6 +954,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     let mutable editingBorder = false
     let mutable savedGroupColor : TabColorChoice option = None
     let mutable groupFrame : GroupFrame option = None
+    let mutable parkedFrame : GroupFrame option = None
     let mutable keepWindowSizesChosen = false
     let mutable token = WindowGroupToken.fresh()
     let addedEvent = Event<_>()
@@ -1247,7 +1295,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     /// Native snap events arrive for every follower. Wait for them to go quiet before fixing
     /// their transient Z-order, so a subsequent arrow-key snap is never interrupted.
     member private this.checkNativeZorder() =
-        nativeZorderVersion <- nativePlacementVersion
+        nativeZorderVersion <- Volatile.Read(&nativePlacementVersion)
         nativeZorderTimer.Stop()
         nativeZorderTimer.Start()
 
@@ -1257,7 +1305,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         captureTimer.Tick.Add(fun _ -> this.captureFront())
         nativeZorderTimer.Tick.Add(fun _ ->
             nativeZorderTimer.Stop()
-            if nativeZorderVersion=nativePlacementVersion && FollowerPlacement.queue.isIdle(placementOwner) && not reconcilePlacementState && groupLayout=GroupLayout.Single then
+            if nativeZorderVersion=Volatile.Read(&nativePlacementVersion) && FollowerPlacement.queue.isIdle(placementOwner) && not reconcilePlacementState && groupLayout=GroupLayout.Single then
                 let focused = this.os.foreground.hwnd
                 if this.windows.contains(focused) && not(isMinimized focused) then
                     let order = zorderCell.value.where((<>) focused).prepend focused
@@ -1773,14 +1821,21 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     /// looked for when the window in front changes; from then on its events say when to look again.
     member private this.watchAppBars(owner:IntPtr) =
         let pid = if owner=IntPtr.Zero then 0 else Win32Helper.GetWindowProcessId(owner)
-        if appBarHooks |> Option.map fst <> Some pid then
+        if appBarHooks |> Option.map fst <> Some pid || (threadEvents.IsSome && appBarsOwner<>owner) then
             this.unwatchAppBars()
             if pid<>0 then
                 let onEvent _ _ (hwnd:IntPtr) _ _ _ _ =
                     if not this.isEmpty && WinUserApi.GetWindow(hwnd,GetWindowConstants.GW_OWNER)=this.topWindow then
                         this.refreshAppBars()
-                appBarHooks <- Some(pid,[ this.os.setWinEventHook(WinEvent.EVENT_OBJECT_SHOW,WinEvent.EVENT_OBJECT_HIDE,onEvent,pid,0)
-                                          this.os.setWinEventHook(WinEvent.EVENT_OBJECT_LOCATIONCHANGE,WinEvent.EVENT_OBJECT_LOCATIONCHANGE,onEvent,pid,0) ])
+                let moves =
+                    match threadEvents with
+                    | Some shared ->
+                        shared.subscribe((pid,0),owner,fun _ ->
+                            this.invokeAsync(fun () ->
+                                if not isDestroyed.value && not this.isEmpty && this.topWindow=owner then
+                                    this.refreshAppBars()))
+                    | None -> this.os.setWinEventHook(WinEvent.EVENT_OBJECT_LOCATIONCHANGE,WinEvent.EVENT_OBJECT_LOCATIONCHANGE,onEvent,pid,0)
+                appBarHooks <- Some(pid,[this.os.setWinEventHook(WinEvent.EVENT_OBJECT_SHOW,WinEvent.EVENT_OBJECT_HIDE,onEvent,pid,0); moves])
         if appBarsOwner<>owner then
             appBarsOwner <- owner
             this.refreshAppBars()
@@ -1986,7 +2041,26 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                 (this.os.windowFromHwnd frame.Handle).insertAfter(strip.prevZorder)
         | _ -> ()
 
+    member private _.releaseParkedFrame() =
+        parkedFrame |> Option.iter(fun frame -> frame.Dispose())
+        parkedFrame <- None
+
+    /// Reuse the joined and body-only outlines while crossing a merge target.
+    member this.setMergePreview shown =
+        if not isDestroyed.value && shown<>this.ts.inMergePreview && (not shown || moveFrameCell.value.IsSome) then
+            if parkedFrame.IsSome || (not topmostChosen && groupFrame.IsSome &&
+                                       not (this.ts.outlineAt Rectangle.Empty).IsEmpty &&
+                                       ((currentBorder()).includeTabs || this.ts.isShownInside.value)) then
+                let active = groupFrame
+                active |> Option.iter(fun frame -> frame.Hide())
+                groupFrame <- parkedFrame
+                parkedFrame <- active
+                groupFrame |> Option.iter(fun frame -> frame.refreshTheme())
+            this.ts.setMergePreview shown
+            this.updateGroupFrame()
+
     member private this.clearGroupFrame() =
+        this.releaseParkedFrame()
         groupFrame |> Option.iter(fun frame -> frame.Dispose())
         groupFrame <- None
 
@@ -3316,6 +3390,8 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         this.updateIsVisible()
 
     member this.onExitMoveSize() =
+        this.setMergePreview false
+        this.releaseParkedFrame()
         // A resize cleared the moving frame already and needs no reveal after release.
         if moveFrameCell.value.IsSome then sinceMove.Restart()
         inMoveSize.set(false)
@@ -3339,12 +3415,14 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     member this.main(hwnd, evt) =
         let location = evt = WinEvent.EVENT_OBJECT_LOCATIONCHANGE
         let post = not location || lock locationGate (fun () ->
-            nativePlacementVersion <- nativePlacementVersion+1
+            Interlocked.Increment(&nativePlacementVersion) |> ignore
             pendingLocations.Add(hwnd))
         if post then
             this.invokeAsync(fun () ->
                 if location then lock locationGate (fun () -> pendingLocations.Remove(hwnd) |> ignore)
-                if not isDestroyed.value && not (this.isRefreshing(hwnd,evt)) then
+                // The window may have joined another group while this notice was queued.
+                let routed = location || evt=WinEvent.EVENT_OBJECT_NAMECHANGE
+                if not isDestroyed.value && (not routed || this.windows.contains hwnd) && not (this.isRefreshing(hwnd,evt)) then
                     this.handleWindowEvent(hwnd,evt)
                     if location then this.checkNativeZorder())
 
@@ -3602,7 +3680,21 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                     WinEvent.EVENT_OBJECT_CLOAKED
                     WinEvent.EVENT_OBJECT_UNCLOAKED
                 ]
-            let subscription = window.setWinEventHooks events (fun evt -> this.main(hwnd,evt))
+            let notify evt = this.main(hwnd,evt)
+            let pid,tid = window.eventSource
+            let subscription =
+                match threadEvents with
+                | Some shared when pid<>0 && tid<>0 ->
+                    let other = events |> List.filter(fun evt -> evt<>WinEvent.EVENT_OBJECT_LOCATIONCHANGE && evt<>WinEvent.EVENT_OBJECT_NAMECHANGE)
+                    let hooks = new LifetimeScope(ignore)
+                    try
+                        hooks.Own(window.setWinEventHooksFrom (pid,tid) other notify) |> ignore
+                        hooks.Own(shared.subscribe((pid,tid),hwnd,notify)) |> ignore
+                        hooks :> IDisposable
+                    with _ ->
+                        (hooks :> IDisposable).Dispose()
+                        reraise()
+                | _ -> window.setWinEventHooksFrom (pid,tid) events notify
             hookCleanup.map(fun hooks -> hooks.add hwnd subscription)
             StartupTrace.measure "group.add.info" (fun () -> this.setTabInfo hwnd)
             StartupTrace.measure "group.add.strip" (fun () -> this.ts.addTab(Tab(hwnd)))

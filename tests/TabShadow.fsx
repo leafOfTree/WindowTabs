@@ -121,7 +121,7 @@ let main () =
     let ts : TabStripSprite<int> = {
         tabs=Map2(List2([1,info "Active tab"; 2,info "Another window"]))
         lorder=List2([1;2]); zorder=List2([1;2]); size=Sz(420,28)
-        slide=None; direction=TabUp; alignment=TabLeft; onlyIcons=false; held=None; position=None; rowSlide=None; showAddButton=false; reserveAddButton=false; buttonScreen=None; windowRight=None; centerShift=0.0; blocked=[]; dock=TabDockTop; scrollOffset=0; scrollExpansion=0.0f
+        slide=None; direction=TabUp; alignment=TabLeft; onlyIcons=false; held=None; position=None; rowSlide=None; showAddButton=false; reserveAddButton=false; buttonScreen=None; windowRight=None; visibleSpan=None; centerShift=0.0; blocked=[]; dock=TabDockTop; scrollOffset=0; scrollExpansion=0.0f
         transparent=true; appearance=appearance; hover=None; captured=None }
     let originalVerticalDpi = Dpi.value()
     try
@@ -856,6 +856,13 @@ let main () =
             all |> List.map(fun (location,_) -> location.x) |> List.min,
             all |> List.map(fun (location,tab) -> location.x+tab.size.width) |> List.max
         let wide count = { strip count with size=Sz(800,28) }
+        for l,r in [0,560;240,800] do
+            let first,last = span { wide 2 with visibleSpan=Some(l,r) }
+            check (abs(first+last-l-r)<=1) "Clipped tabs missed the visible midpoint"
+        let crowded = { wide 6 with visibleSpan=Some(0,480); buttonScreen=Some(Rectangle(0,0,480,28)); showAddButton=true }
+        check (crowded.buttonPlacement |> Option.exists(fun (_,r) -> r.Right<=480)) "The hover button fell off the exposed row"
+        check (span { wide 2 with visibleSpan=Some(0,480);position=Some 0.6 } = span { wide 2 with position=Some 0.6 })
+              "Clipping overrode a manually positioned row"
         let left,right = span { wide 2 with centerShift=40.0 }
         let plainLeft,plainRight = span (wide 2)
         check (left-plainLeft=40 && right-plainRight=40) "Centred tabs in the title bar did not centre on the window"

@@ -1158,6 +1158,8 @@ type TabStripSprite<'id> when 'id : equality = {
     /// strip leaves room for the caption buttons on the right only, so its middle is left of the window's.
     /// Centred tabs keep the same room free on the left.
     centerShift: float
+    /// The part of a clipped window on this monitor, relative to the strip.
+    visibleSpan: (int * int) option
     /// Stretches of the strip, left and right, that the app's own bars cover.
     blocked: (float * float) list
     /// Where the row was dragged to, as a share of the width left beside it, over the alignment.
@@ -1182,7 +1184,15 @@ type TabStripSprite<'id> when 'id : equality = {
         if this.isVertical then 0
         elif this.reserveAddButton then this.addButtonSide
         else TabAddButton.hoverReserve this.size this.buttonScreen
-    member this.tabAreaWidth = this.size.width-this.rowButtonWidth
+    member private this.centredSpan =
+        if this.isVertical || this.position.IsSome || this.alignment<>TabCenter then None
+        else this.visibleSpan
+
+    member this.tabAreaWidth =
+        let available = this.size.width-this.rowButtonWidth
+        match this.centredSpan with
+        | Some(_,right) -> min available (max 0 (right - (if this.reserveAddButton then this.addButtonSide else 0)))
+        | None -> available
     member this.tabAreaHeight =
         if this.reserveAddButton && this.isVertical then this.size.height-min this.rowStep (this.size.height/2)
         else this.size.height
@@ -1374,7 +1384,12 @@ type TabStripSprite<'id> when 'id : equality = {
     /// window's middle even when they fill the row.
     member private this.leftReserveOf alignment =
         match alignment with
-        | TabCenter -> min (2.0 * this.centerShift) (float this.tabAreaWidth)
+        | TabCenter ->
+            let left =
+                match this.centredSpan with
+                | Some(l,_) -> float (max 0 l)
+                | None -> 2.0 * this.centerShift
+            min left (float this.tabAreaWidth)
         | _ -> 0.0
 
     /// A dragged row takes its share of the whole width, so it can reach the left edge.
@@ -1420,11 +1435,19 @@ type TabStripSprite<'id> when 'id : equality = {
     /// first one stays in view.
     member this.offsetOf alignment =
         let reserve = this.leftReserveOf alignment
-        let widthOfEmptySpace = float this.tabAreaWidth - reserve - this.rightOf this.tabLength 0.0
+        let length = this.rightOf this.tabLength 0.0
+        let widthOfEmptySpace = float this.tabAreaWidth - reserve - length
         let offset =
             match alignment with
             | TabLeft -> 0.0
-            | TabCenter -> widthOfEmptySpace / 2.0
+            | TabCenter ->
+                // A hover-only button constrains fit but does not count as a visible tab.
+                let midpoint =
+                    match this.centredSpan with
+                    | Some(left,right) -> float (left+right) / 2.0
+                    | None -> (float this.size.width + reserve) / 2.0
+                let rowWidth = length + (if this.reserveAddButton then float this.addButtonSide else 0.0)
+                min widthOfEmptySpace (midpoint - reserve - rowWidth / 2.0)
             | TabRight -> widthOfEmptySpace - 60.0
         reserve + max 0.0 offset
 

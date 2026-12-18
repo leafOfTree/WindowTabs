@@ -273,33 +273,49 @@ module SettingsCatalog =
         | Toggle(key,_,_) | Choice(key,_,_) | Shortcut(key,_) | Text(key,_) -> key
         | Number _ -> item.id
         | _ -> ""
-    let searchTexts item =
-        ([item.text.caption;item.text.keywords;searchContext item] |> List.collect Localization.all) @ [storageKey item]
-        |> List.filter((<>) "")
     /// Filtering checks every language. Collect highlight ranges only when drawing the result.
-    let private contains (term:string) (text:string) =
-        let text = SearchText.fold text
+    let private containsFolded (term:string) (text:string) =
         let rec find index =
             index <= text.Length-term.Length &&
                 (String.Compare(text,index,term,0,term.Length,StringComparison.CurrentCultureIgnoreCase)=0 || find (index+1))
         term.Length>0 && find 0
-    let private inDescription term item = Localization.all item.text.description |> List.exists (contains term)
-    /// Every term in the caption, keywords, page name or settings-file key, in any language, or
-    /// in the description.
-    let matches (query:string) item =
-        let texts = searchTexts item
-        terms query |> Array.forall(fun term -> texts |> List.exists (contains term) || inDescription term item)
-    /// Rank the displayed caption above translated captions, other indexed texts and finally
-    /// description-only matches.
-    let searchRank (query:string) item =
-        let captions = Localization.all item.text.caption
-        let texts = searchTexts item
-        let all = terms query
-        let shown = tr item.text.caption
-        if all |> Array.forall(fun term -> contains term shown) then 3
-        elif all |> Array.forall(fun term -> captions |> List.exists (contains term)) then 2
-        elif all |> Array.forall(fun term -> texts |> List.exists (contains term)) then 1
-        else 0
+    let private contains term text = containsFolded term (SearchText.fold text)
+
+    /// The weakest term determines the rank. A missing term excludes the setting.
+    let private ranker item =
+        let prepare texts =
+            texts |> List.filter ((<>) "") |> List.map SearchText.fold |> List.distinct |> List.toArray
+        let captions = prepare (Localization.all item.text.caption)
+        let other = prepare (storageKey item :: (Localization.all item.text.keywords @ Localization.all (searchContext item)))
+        let descriptions = prepare (Localization.all item.text.description)
+        fun (words:string[]) ->
+            let shown = SearchText.fold (tr item.text.caption)
+            let rec rank index best =
+                if index=words.Length then best
+                else
+                    let has = containsFolded words.[index]
+                    if has shown then rank (index+1) best
+                    elif Array.exists has captions then rank (index+1) (min best 2)
+                    elif Array.exists has other then rank (index+1) (min best 1)
+                    elif Array.exists has descriptions then rank (index+1) 0
+                    else -1
+            rank 0 3
+
+    let matches query item = ranker item (terms query) >= 0
+    let searchRank query item = max 0 (ranker item (terms query))
+
+    /// Load all languages only on the first search and reuse them for the life of this window.
+    let createSearch entries =
+        let index = lazy (entries |> List.map(fun item -> item,ranker item))
+        fun query ->
+            let words = terms query
+            index.Value
+            |> List.choose(fun (item,rank) ->
+                let score = rank words
+                if score<0 then None else Some(score,item))
+            |> List.sortByDescending fst
+            |> List.map snd
+            |> Array.ofList
     /// A description around its first match of the term, whole when short, ellipses marking cuts.
     let private snippet (term:string) (text:string) =
         match matchRanges term text |> Array.tryHead with
