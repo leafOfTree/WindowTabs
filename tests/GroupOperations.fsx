@@ -111,6 +111,14 @@ let previewed (target:ILayoutDropTarget) (data:obj,pt:Pt) =
     | NearStrip _ -> false
 
 let checkEmojiLanguages() =
+    let row emoji names keywords : EmojiCatalog.Entry =
+        {emoji=emoji; name=names; names=names; keywords=keywords}
+    let examples = [|row "a" "grinning face" ""; row "b" "脸|face|visage" ""
+                     row "c" "smile" "face"; row "d" "face|脸" ""; row "e" "脸|face" ""|]
+    check (EmojiCatalog.find examples 0 " FACE " 0 = [|"b";"d";"e";"a";"c"|])
+          "Whole emoji labels should precede partial matches in catalog order"
+    check (EmojiCatalog.find examples 0 "smile face" 0 = [|"c"|])
+          "Emoji query words can match across names and keywords"
     let bicycle =
         Map.ofList ["en","bicycle";"zh","自行车";"zh-Hant","自行車";"ja","自転車";"ko","자전거";"ar","دراجة"
                     "es","bicicleta";"fr","vélo";"de","Fahrrad";"pt-BR","bicicleta";"it","bicicletta"
