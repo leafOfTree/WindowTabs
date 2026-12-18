@@ -770,8 +770,16 @@ type TabStrip(monitor:ITabStripMonitor) as this =
         if trackingOutline then
             if repaint then
                 localOutline <-
-                    if not this.visible || reveal<1.0 || this.isEmpty || this.batchCovered then Rectangle.Empty
-                    else this.ts.outlineBounds
+                    if not this.visible || this.isEmpty || this.batchCovered then Rectangle.Empty
+                    elif not this.showInside && reveal<1.0 then Rectangle.Empty
+                    elif reveal>0.0 then this.ts.outlineBounds
+                    elif hideCollapsedBarCell.value then Rectangle.Empty
+                    else
+                        // The collapsed edge is still visible inside the window. Protect just
+                        // those pixels, leaving the rest of a thick border in place.
+                        let row = this.ts.outlineBounds
+                        if this.isVertical then Rectangle(renderedShift.x,row.Y,Dpi.scale 4,row.Height)
+                        else Rectangle(row.X,renderedShift.y,row.Width,this.ts.collapsedHeight)
             let next =
                 match ownerFrame with
                 | Some frame when not localOutline.IsEmpty ->

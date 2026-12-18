@@ -616,11 +616,15 @@ module GroupBorder =
             graphics.PixelOffsetMode <- Drawing2D.PixelOffsetMode.Half
             graphics.FillPath(brush,outer)
 
-    let render (size:Size) color width radius =
+    let renderBehindTabs (size:Size) color width radius (inside:Rectangle) =
         let image = new Bitmap(size.Width,size.Height,PixelFormat.Format32bppPArgb)
         use graphics = Graphics.FromImage(image)
+        // The strip owns the layered outline, so Windows stacks it above the tabs.
+        if not inside.IsEmpty then graphics.ExcludeClip(inside)
         paint graphics size color width radius
         image
+
+    let render size color width radius = renderBehindTabs size color width radius Rectangle.Empty
 
     /// Only extend the edge touching the strip. An inside or collapsed strip adds no area.
     let extension (body:Rectangle) (tabs:Rectangle) =
@@ -733,13 +737,14 @@ type GroupFrame() =
         appearance <- (SettingsColors.current()).accent
         highContrast <- SystemInformation.HighContrast
 
-    member this.place(owner:IntPtr,frame:Rectangle,maximized:bool,?border:Color * int * int * byte,?tabs:Rectangle) =
+    member this.place(owner:IntPtr,frame:Rectangle,maximized:bool,?border:Color * int * int * byte,?tabs:Rectangle,?insideTabs:Rectangle) =
         let pinned = border.IsNone
         let ink,width,radius,alpha = defaultArg border (appearance,1,8,255uy)
         let color = if highContrast then SystemColors.Highlight else ink
         let bar = GroupBorder.extension frame (defaultArg tabs Rectangle.Empty)
         let relative = if bar.IsEmpty then Rectangle.Empty else Rectangle(bar.X-frame.X,bar.Y-frame.Y,bar.Width,bar.Height)
-        let state = frame.Size,Dpi.value(),color,maximized,highContrast,width,radius,pinned,alpha,relative
+        let cutout = defaultArg insideTabs Rectangle.Empty
+        let state = frame.Size,Dpi.value(),color,maximized,highContrast,width,radius,pinned,alpha,relative,cutout
         let pad = if pinned then PinnedFrameDrawing.margin maximized highContrast else 0
         let outer = if bar.IsEmpty then Rectangle.Inflate(frame,pad,pad) else Rectangle.Union(frame,bar)
         if min frame.Width frame.Height<=Dpi.scale 4 then this.Hide()
@@ -748,7 +753,7 @@ type GroupFrame() =
                 use image =
                     if pinned then PinnedFrameDrawing.render frame.Size color maximized highContrast
                     elif not bar.IsEmpty then GroupBorder.renderJoined frame bar color width radius
-                    else GroupBorder.render frame.Size color width radius
+                    else GroupBorder.renderBehindTabs frame.Size color width radius cutout
                 Win32Helper.UpdateLayeredWindow(this.Handle,outer.Location,image,alpha)
                 uploads <- uploads+1
                 drawn <- Some state
@@ -1723,11 +1728,13 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         // Windows raises an owned strip with its window; one owned by nothing is watched instead.
         this.watchOrder()
 
-    /// Whether the tabs can be covered with no notice to the group: by a pane while split, or
-    /// by the window itself when the strip is owned by nothing.
+    /// Chromium can raise itself under the strip but over its outline without a focus change.
+    member private _.hasVisibleBorder =
+        not topmostChosen && (groupFrame |> Option.exists(fun frame -> frame.Visible))
+
     member private this.needsOrderWatch =
         not isDestroyed.value && not this.isEmpty &&
-        (this.isSplit || this.os.windowFromHwnd(this.ts.hwnd).parent.hwnd=IntPtr.Zero)
+        (this.isSplit || this.hasVisibleBorder || this.os.windowFromHwnd(this.ts.hwnd).parent.hwnd=IntPtr.Zero)
 
     /// Windows reports every change in the order of top-level windows on the desktop window: an
     /// app raising itself again a moment after it is activated, as Chromium browsers do, or a
@@ -1778,7 +1785,8 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     member private this.onOrderChanged() =
         if this.needsOrderWatch then
             if this.isSplit then splitGuardSoon |> Option.iter(fun soon -> soon.Request())
-            else this.guardUnownedStrip()
+            elif this.os.windowFromHwnd(this.ts.hwnd).parent.hwnd=IntPtr.Zero then this.guardUnownedStrip()
+            else stripLiftSoon |> Option.iter(fun soon -> soon.Request())
 
     /// A strip owned by nothing goes back just above the window, if the window has come over it.
     /// Done in the same step as whatever raised the window, the tabs do not flash.
@@ -1803,7 +1811,9 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         if isVisibleCell.value && not liveResize && not inMoveSize.value && not reconcileMinimizeState then
             if transitionClock.ElapsedMilliseconds-lastStripLift<30L then
                 stripLiftSoon |> Option.iter(fun soon -> soon.Request())
-            else this.liftUnownedStrip this.topWindow
+            elif not this.isEmpty then
+                this.liftUnownedStrip this.topWindow
+                if this.hasVisibleBorder then this.syncGroupFrameOrder()
 
     /// Permission checks stay off the placement hot path and expire with group membership.
     member this.canShareInput hwnd =
@@ -1915,6 +1925,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                         if covered && not this.isEmpty then this.setTsParent(this.topWindow)
                         elif behindAbove && not this.isEmpty then this.keepPanesBelowStrip(this.topWindow))
                 elif dividerCovered then this.updateSplitChrome()
+                if this.hasVisibleBorder then this.syncGroupFrameOrder()
         | _ -> this.watchOrder()
 
     /// What the panes go just below: the divider, which lies over their edges, or else the strip.
@@ -1958,6 +1969,13 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                 let above = strip.prevZorder
                 if above.hwnd=IntPtr.Zero || above.hwnd=outline.hwnd then outline.makeTopMost()
                 else outline.insertAfter(above)
+        | Some frame when frame.Visible && not this.isEmpty && not (isMinimized this.topWindow) ->
+            let strip = this.os.windowFromHwnd(this.ts.hwnd)
+            let app = this.os.windowFromHwnd(this.topWindow)
+            if not (this.isAbove(strip.hwnd,app.hwnd)) then strip.insertAfter(app.prevZorder)
+            if not (this.isAbove(frame.Handle,strip.hwnd)) then
+                lastStripLift <- transitionClock.ElapsedMilliseconds
+                (this.os.windowFromHwnd frame.Handle).insertAfter(strip.prevZorder)
         | _ -> ()
 
     member private this.clearGroupFrame() =
@@ -1974,7 +1992,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             let style = currentBorder()
             let alpha = GroupBorder.alpha style.activeOnly (editingBorder || isForegroundExport.value) style.opacity
             let grouped = borderEnabled() && GroupBorder.visible this.windows.count style.width
-            this.ts.trackOutline (style.includeTabs && grouped && not topmostChosen)
+            this.ts.trackOutline (grouped && not topmostChosen)
             match boundsExport.value with
             | _ when not topmostChosen && not grouped -> this.clearGroupFrame()
             | _ when not topmostChosen && alpha=0uy -> groupFrame |> Option.iter(fun frame -> frame.Hide())
@@ -1998,9 +2016,13 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                     else
                         let radius = GroupBorder.windowRadius this.topWindow bounds.Rectangle isMaximizedExport.value style.radius
                         Some(this.borderInk style.color, style.width, radius, alpha)
-                frame.place(this.ts.hwnd,bounds.Rectangle,isMaximizedExport.value,?border=border,tabs=this.ts.outlineAt bounds.Rectangle)
+                let inside = this.ts.isShownInside.value
+                let tabs = if style.includeTabs && not inside then this.ts.outlineAt bounds.Rectangle else Rectangle.Empty
+                let cutout = if inside then this.ts.outlineAt Rectangle.Empty else Rectangle.Empty
+                frame.place(this.ts.hwnd,bounds.Rectangle,isMaximizedExport.value,?border=border,tabs=tabs,insideTabs=cutout)
                 if not wasVisible then this.syncGroupFrameOrder()
             | _ -> groupFrame |> Option.iter(fun frame -> frame.Hide())
+            this.watchOrder()
 
     member this.alwaysOnTop
         with get() = topmostChosen
