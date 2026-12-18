@@ -629,10 +629,14 @@ let main() =
         let permissionStyles = permissionHandles |> List.map(fun hwnd -> WinUserApi.GetWindowLong(hwnd,WindowLongFieldOffset.GWL_EXSTYLE))
         let permissionProbe = desktopApi.createGroup(false) :?> GroupInfo
         let mutable compatible = true
+        use permissionCleanup = new ManualResetEventSlim(false)
         let permissionPlugin = onGroup permissionProbe (fun group ->
             let plugin = SuperBarPlugin((fun hwnd -> compatible && group.canShareInput hwnd),
                                         desktopOf=(fun _ -> Some desk1),placeDesktop=(fun _ -> true))
             (plugin :> IPlugin).init()
+            // This probe adds its plugin after GroupInfo registered the handler that
+            // sets isExited. Observe the end of the plugin's handler before checking cleanup.
+            group.exited.Add(fun () -> permissionCleanup.Set())
             plugin)
         try
             for hwnd in permissionHandles do (permissionProbe :> IGroup).addWindow(hwnd,false)
@@ -742,7 +746,7 @@ let main() =
                   "Dragging a window out left it pinned after its taskbar owner was released"
         finally
             (permissionProbe :> IGroup).destroy()
-            pumpUntil "Permission probe did not exit" (fun () -> permissionProbe.isExited)
+            pumpUntil "Permission probe did not finish exit handlers" (fun () -> permissionProbe.isExited && permissionCleanup.IsSet)
         check ((TaskbarCombineStates.tryGet (permissionProbe :> IGroup).hwnd).IsNone) "An exited group kept its taskbar state"
         check (permissionHandles |> List.forall(fun hwnd -> isNull(Win32Helper.GetWindowAppId hwnd))) "A separated window kept a badge AppID"
         check (permissionHandles |> List.forall(fun hwnd -> WinUserApi.GetWindow(hwnd,GetWindowConstants.GW_OWNER)=IntPtr.Zero)) "Taskbar isolation probe left an owner after shutdown"
