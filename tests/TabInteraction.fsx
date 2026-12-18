@@ -75,11 +75,12 @@ let main() =
             g.Clear(Color.Red)
             // A row under its window shows the thumbnail above the tab, as its window lands above it.
             for below in [false;true] do
-                let image = DragTabs.withPreview below 6.0f (Sz(240,180)) tab preview
+                let dock = if below then TabDockBottom else TabDockTop
+                let image,at = DragTabs.withPreview dock 6.0f (Sz(240,180)) tab preview
                 try
                     check (image.height>tab.height && image.width>=tab.width) "A single dragged tab has no preview area"
                     let left,tabTop = (image.width-tab.width)/2,(if below then image.height-tab.height else 0)
-                    check (DragTabs.tabAt below tab image=Pt(left,tabTop)) "The dragged tab is not where its row puts it in the picture"
+                    check (at=Pt(left,tabTop)) "The dragged tab is not where its row puts it in the picture"
                     check (image.bitmap.GetPixel(left+5,tabTop+5)=Color.FromArgb(255,255,0,0) && image.bitmap.GetPixel(left-1,tabTop+5).A=0uy && image.bitmap.GetPixel(left+tab.width,tabTop+5).A=0uy) "The dragged tab is not centred over its preview"
                     // The preview's edge beside the tab, then its far edge.
                     let near,far = (if below then tabTop-1 else tab.height),(if below then 0 else image.height-1)
@@ -96,6 +97,22 @@ let main() =
                     for y in seam do
                         check (shadedBitmap.GetPixel(centre+padding,y+padding)=image.bitmap.GetPixel(centre,y)) "The shadow changed the tab and thumbnail junction"
                 finally image.bitmap.Dispose()
+            // PrintWindow can include a native border. Use a known colour right up to the seam.
+            use blue = new Bitmap(800,600)
+            do
+                use fill = Graphics.FromImage blue
+                fill.Clear(Color.Blue)
+            for dock in [TabDockLeft;TabDockRight] do
+                let image,at = DragTabs.withPreview dock 6.0f (Sz(240,180)) tab (Img blue)
+                use pixels = image.bitmap
+                let left = dock=TabDockLeft
+                let edge = if left then tab.width else 240
+                check (image.size=Sz(340,180) && at=Pt((if left then 0 else 240),78))
+                      "The side tab did not keep its grip beside the thumbnail"
+                check (pixels.GetPixel((if left then edge-1 else edge),90).ToArgb()=Color.Red.ToArgb() &&
+                       pixels.GetPixel(at.x+5,at.y-1).A=0uy &&
+                       pixels.GetPixel((if left then edge else edge-1),90).ToArgb()=Color.Blue.ToArgb())
+                      "The side tab and thumbnail were drawn on the wrong sides of the seam"
         finally
             tab.bitmap.Dispose()
     // Frame counts below assume a change paints once; the auto-hide animation is tested on its own.
@@ -115,6 +132,8 @@ let main() =
                                 member _.tabClose _ = ()
                                 member _.tabMoved(_,_) = ()
                                 member _.windowMsg _ = () }
+        let dragLayout = { border=None; dock=TabDockTop; columnWidth=220; normalAlignment=TabLeft; insideAlignment=TabLeft
+                           iconOnly=false; position=None; transparentMode=false; keepWindowSizes=false }
         let dragOs = OS()
         let foregroundBeforeDrag = dragOs.foreground.hwnd
         Dpi.set 120
@@ -144,6 +163,19 @@ let main() =
                 centred.setPlacement({bounds=bounds;showInside=false},frame=frame,moving=moving)
                 centred.visible <- true
             let start = area.Right-w
+            for x in [start+w/4;area.Left-w/4] do
+                let dropped = Rect(Pt(x,area.Top+60+a.tabHeight),Sz(w,400))
+                centred.anchorDrop dropped
+                place x false
+                let tabArea = centred.rowTab tab
+                check (abs(tabArea.left+tabArea.right-2*x-w)<=1) "A desktop drop recentered on the exposed part of the window"
+                place (x+1) false
+                check (not (centred.isDropFrame dropped)) "Moving the window kept the previous drop anchor"
+                centred.anchorDrop dropped
+                place x false
+                centred.dock <- if x>start then TabDockRight else TabDockLeft
+                check (not (centred.isDropFrame dropped)) "Changing to an off-screen edge kept the previous drop anchor"
+                centred.dock <- TabDockTop
             place start false
             let before = frames centred
             for x in start..start+40 do place x true
@@ -223,7 +255,7 @@ let main() =
                             let row = centred.rowImageWith(tabs,index,Tab window)
                             displayed <- row.image.bitmap
                             report row
-                    member _.tabInfos(_,_,report) = report(extra,None)
+                    member _.tabInfos(whole,_,report) = report((if whole then extra else [extra.[1]]),None)
                     member _.shownElsewhere value = hidden <- value
                     member _.coverRow(value,ready) =
                         covered <- value
@@ -268,6 +300,28 @@ let main() =
                 failedDrag.picture(centred.hwnd,index,{preview with image=Img(Sz(1,1))})
                 check (closed && not covered && not hidden) "A failed preview hid the real tabs"
             finally failedDrag.cancel()
+            // A lone window also keeps its animated preview until the destination paints.
+            TabReveal.forced <- Some true
+            restored <- None
+            let single = TitleBarDrag(603n,[target],0n,Some target,false,"Always",None,fun f -> f())
+            try
+                single.start()
+                let index,_ = single.finish(TitleBarMotion.centre (centred.rowTab tab)).Value
+                let landed = single.holdForJoin(centred.hwnd,index)
+                single.release()
+                deliver()
+                landed()
+                typeof<TitleBarDrag>.GetMethod("tick",BindingFlags.Instance ||| BindingFlags.NonPublic).Invoke(single,[||]) |> ignore
+                check (hidden && covered && restored.IsNone) "A single title bar drop skipped its slide"
+                let clock = Diagnostics.Stopwatch.StartNew()
+                while restored.IsNone && clock.ElapsedMilliseconds<1000L do
+                    Application.DoEvents()
+                    Threading.Thread.Sleep 2
+                check (restored.IsSome && not covered) "A single title bar drop never revealed the destination"
+                restored.Value()
+            finally
+                single.cancel()
+                TabReveal.forced <- Some false
             let previous = frames centred
             let native = dragOs.windowFromHwnd centred.hwnd
             centred.setMergePreview true
@@ -280,6 +334,25 @@ let main() =
             centred.setTabInfo(tab,{centred.tabInfo tab with text="Changed during preview"})
             centred.setMergePreview false
             check (frames centred>previous) "The merge preview retained stale title pixels"
+            TabReveal.forced <- Some true
+            centred.trackOutline true
+            centred.beginSlide(front,fun () -> centred.addTab front; Some(front,0))
+            let beforeRelease = centred.rowTab front
+            let moved,index = centred.movedTab.Value
+            centred.moveTab(moved,index)
+            centred.slide <- None
+            let settled = centred.rowTab front
+            let releasing = centred.outlineAt Rectangle.Empty
+            let count = frames centred
+            let clock = Diagnostics.Stopwatch.StartNew()
+            while clock.ElapsedMilliseconds<260L do
+                Application.DoEvents()
+                Threading.Thread.Sleep 2
+            check (beforeRelease<>settled && frames centred>count && centred.rowTab front=settled)
+                  "The released tab did not animate independently of its final slot"
+            check (releasing.Left<(centred.outlineAt Rectangle.Empty).Left)
+                  "The outline jumped to the final slot while the released tab was still sliding"
+            TabReveal.forced <- Some false
         finally centred.destroy()
         // The group can hear about a move before the strip. Neither callback
         // should upload the full bitmap again.
@@ -316,6 +389,20 @@ let main() =
                 let expected = Rectangle.Union(final,GroupBorder.extension final (strip.outlineAt final))
                 check ((dragOs.windowFromHwnd frame.Handle).bounds.Rectangle=expected) "Border lagged behind the last drag step"
                 check (changes=0 && frame.bitmapUploads=1) "Moving a group re-rendered its joined outline"
+                let middle = w/2 - (strip.rowTab strip.lorder.head).width/2
+                let checkOutline() =
+                    let tabs = strip.rowTabs |> List.map(fun r -> r.Rectangle)
+                    let row = tabs |> List.reduce(fun a b -> Rectangle.Union(a,b))
+                    check (strip.outlineAt final=row) "The group border cut through the tabs beyond the dragged tab"
+                for tab in [strip.lorder.head;List.last strip.lorder.list] do
+                    strip.slide <- Some(tab,middle)
+                    checkOutline()
+                    strip.slide <- None
+                let incoming = Tab 405n
+                strip.beginSlide(incoming,fun () -> strip.addTab incoming; Some(incoming,middle))
+                checkOutline()
+                strip.slide <- None
+                strip.removeTab incoming
                 // Maximized tabs sit inside the border, including the collapsed hover target.
                 let inside = Rect(Pt(final.X,final.Y-1),Sz(w,height))
                 strip.setPlacement({bounds=inside;showInside=true},frame=body 120)
@@ -1229,15 +1316,15 @@ let main() =
                     // row outside its window is drawn the other way up from a top one.
                     do
                         let tab = strip.lorder.list.Head
-                        let drag = { sourceInFront=true; tab=tab; tabOffset=Pt(5,5); tabSize=Dpi.scaleSize(Sz(100,28)); tabInfo=strip.tabInfo tab
-                                     tabShift=0; tabAlignment=TabLeft; column=None; below=false }
+                        let drag = { sourceInFront=true; tab=tab; tabOffset=Pt(5,5); tabSize=Dpi.scaleSize(Sz(100,28)); layout=dragLayout }
                         let outside = placement start size false
+                        strip.setPlacement(outside,frame=Rect(start,frameSize))
                         strip.setAlignment(TabDown,TabRight)
                         let above = strip.dropOffset(drag,outside)
-                        check (strip.dragAlignment=TabLeft) "A tab dropped from a top row was not placed by the alignment of the row over the window"
+                        check (strip.getAlignment strip.direction=TabLeft) "A tab dropped from a top row was not placed by the alignment of the row over the window"
                         strip.dock <- TabDockBottom
                         let beneath = strip.dropOffset(drag,outside)
-                        check (strip.dragAlignment=TabRight) "A tab dragged from a bottom row carried the alignment of the row over the window"
+                        check (strip.getAlignment strip.direction=TabRight) "A tab dragged from a bottom row carried the alignment of the row over the window"
                         check (beneath.x>above.x)
                               (sprintf "A tab dropped into a bottom row was placed by the alignment of a top row: %A against %A" above beneath)
                         // A centered bottom-inside row has no caption buttons, so its tabs stay centered
@@ -1250,7 +1337,7 @@ let main() =
                         let bottomRightGap = size.width-(lastLoc.x+lastSprite.size.width)
                         check (abs(bottomLeft-bottomRightGap)<=1)
                               (sprintf "A centered bottom-inside row was shifted off centre: left %d, right %d" bottomLeft bottomRightGap)
-                        let drag0 = { drag with tabOffset=Pt.empty; below=true }
+                        let drag0 = { drag with tabOffset=Pt.empty; layout={dragLayout with dock=TabDockBottom} }
                         let dropCenter = strip.dropOffset(drag0,inside)
                         check (dropCenter.x=bottomLeft)
                               (sprintf "dropOffset for a centered bottom-inside row did not match its tabs: %d vs %d" dropCenter.x bottomLeft)
@@ -1751,22 +1838,40 @@ let main() =
                                 let tabs = strip.lorder.list |> List.take 2
                                 let dragged = List.last tabs
                                 let landing = Sz(400,300)
-                                let column = (strip.dragColumn dragged).Value
                                 let at,draw = strip.dragTabs(tabs,dragged)
                                 use picture = (draw()).bitmap
                                 let first,last = strip.rowTab tabs.Head,strip.rowTab dragged
                                 check (at=Pt(0,first.height) && picture.Width=last.width && picture.Height=first.height+last.height)
                                       "The drag image did not carry both tabs at their actual sizes with the grabbed tab under the pointer"
-                                let drag = { sourceInFront=true; tab=dragged; tabOffset=Pt(12,9); tabSize=Sz(100,30); tabInfo=strip.tabInfo dragged; tabShift=0; tabAlignment=TabLeft; column=Some column; below=false }
+                                let layout = {dragLayout with dock=dock; position=Some 0.75; iconOnly=true}
+                                let drag = { sourceInFront=true; tab=dragged; tabOffset=Pt(12,9); tabSize=last.size; layout=layout }
                                 let pointer = Pt(900,400)
-                                let frame = DragOutPlacement.landing pointer drag landing Pt.empty None
-                                check (frame.location.add(column.tabAt landing).add(drag.tabOffset)=pointer && frame.size=landing)
+                                let appearance = ThemeService.currentAppearance().scaled
+                                let width = Dpi.scale (fst SettingsCatalog.columnWidthRange)
+                                let height = TabMetrics.columnHeight 2 appearance.tabHeight
+                                let work = Rect(Pt(0,0),Sz(1800,1000))
+                                let column (frame:Rect) =
+                                    let decorator = {edge with windowBounds=frame; monitorBounds=List2([work])}
+                                    decorator.sidePlacement(dock,width,contentHeight=height,position=0.75)
+                                let frame = DragOutPlacement.landing pointer drag landing appearance "Always" work [work]
+                                let tabSize = Sz(width-Dpi.scale 8,max (Dpi.scale 32) appearance.tabHeight)
+                                let grip = (column frame).bounds.location.add(Pt(Dpi.scale 4,Dpi.scale 4)).add(drag.offsetIn tabSize)
+                                check (grip=pointer && frame.size=landing)
                                       (sprintf "A window dropped from a %A column did not keep its tab under the pointer: %A" dock frame)
-                                let work = Rect(Pt(0,0),Sz(1000,800))
-                                let fitted = DragOutPlacement.landing (Pt(990,400)) drag landing Pt.empty (Some work)
-                                let columnLeft = fitted.x+(column.columnAt landing).x
-                                check (fitted.x>=work.left && columnLeft>=work.left && columnLeft+column.width<=work.right && fitted.right<=work.right)
-                                      (sprintf "A window dropped from a %A column near the screen's edge left its column off it: %A" dock fitted)
+                                let x = if dock=TabDockLeft then work.right-Dpi.scale 120 else work.left+Dpi.scale 120
+                                let near = Pt(x,400)
+                                let fitted = DragOutPlacement.landing near drag landing appearance "Always" work [work]
+                                let actual = (column fitted).bounds.location.add(Pt(Dpi.scale 4,Dpi.scale 4)).add(drag.offsetIn tabSize)
+                                check (not (work.completlyContains fitted) && fitted.size=landing && actual=near)
+                                      (sprintf "An overhanging %A drop moved the tab from %A to %A" dock near actual)
+                                let edgePoint = Pt((if dock=TabDockLeft then work.right-1 else work.left+1),400)
+                                let limited = DragOutPlacement.landing edgePoint drag landing appearance "Always" work [work]
+                                check ((limited.intersection work).width=Dpi.scale 48 && limited.size=landing)
+                                      "A side drop beyond the last reachable caption did not stop at the minimum"
+                                let next = work.move((if dock=TabDockLeft then work.width else -work.width),0)
+                                let across = DragOutPlacement.landing edgePoint drag landing appearance "Always" work [work;next]
+                                check (across.location=fitted.location.add(edgePoint.sub near))
+                                      "An adjoining monitor did not allow the window to follow its tab across the seam"
                         check (strip.bounds.size=columnSize && shadow.isVisible=not SystemInformation.HighContrast)
                               (sprintf "Expanded vertical column lost its shadow or viewport bounds: dock=%A inside=%b actual=%A expected=%A shadow=%b highContrast=%b" dock inside strip.bounds.size columnSize shadow.isVisible SystemInformation.HighContrast)
                         let last = strip.lorder.list |> List.last

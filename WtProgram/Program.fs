@@ -118,6 +118,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
     /// Subscribed while full screen, with their moves: watched anew once they are windows again.
     let subscribedFullScreen = HashSet<IntPtr>()
     let isDroppedAndAwaitingGrouping = Cell.create(Set2())
+    let droppedTabs = HashSet<IntPtr>()
     let browserDrags = HashSet<IntPtr>()
     let windowColors = WindowTabColors()
     let mutable windowIcons : Map<IntPtr,string> = Map.empty
@@ -1032,6 +1033,10 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                 info :> IGroup
         groupedThisRun.Add hwnd |> ignore
         //need to add this now so we don't end up creating another group for it while waiting for the WgnWindowAdded notification
+        if droppedTabs.Remove hwnd && isDropped then
+            let info = group :?> GroupInfo
+            let frame = window.visibleBounds
+            info.invokeGroup(fun () -> info.group.ts.anchorDrop frame)
         isDroppedAndAwaitingGrouping.map(fun s -> s.remove hwnd)
         let withDelay = not isDropped && target.IsNone && delayTabExeNames.contains(window.pid.exeName)
         group.addWindow(hwnd, withDelay)
@@ -1074,6 +1079,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
         appKeys.Remove hwnd |> ignore
         settling.Remove hwnd |> ignore
         this.noteClosed hwnd
+        droppedTabs.Remove hwnd |> ignore
         isDroppedAndAwaitingGrouping.map(fun s -> s.remove hwnd)
         windowNameOverride <- windowNameOverride.remove hwnd
         windowColors.remove hwnd
@@ -2238,6 +2244,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
 
     interface IDesktopNotification with
         member x.dragDrop(hwnd) =
+            droppedTabs.Add hwnd |> ignore
             isDroppedAndAwaitingGrouping.map <| fun s -> s.add hwnd
 
         member x.dragEnd() = 

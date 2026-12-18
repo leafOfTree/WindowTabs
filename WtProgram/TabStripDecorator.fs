@@ -313,9 +313,9 @@ type TabStripDecorator(group:WindowGroup) as this =
 
     /// Where the strip would stand in its saved layout, for a window not yet there.
     member private this.placementFor(frame:Rect,maximized:bool) =
-        this.placementWith(frame,maximized,false)
+        this.placementWith(frame,maximized,false,dropping=true)
 
-    member private this.placementWith(frame:Rect,maximized:bool,keepInside:bool) =
+    member private this.placementWith(frame:Rect,maximized:bool,keepInside:bool,?dropping:bool) =
         let readAreas() = Mon.all.map(fun m -> m.workRect)
         let areas =
             if not group.isMoving.value then readAreas()
@@ -335,12 +335,13 @@ type TabStripDecorator(group:WindowGroup) as this =
             decoratorIndentNormal = group.tabAppearance.tabIndentNormal
         }
         if this.ts.isVertical then
+            let dropped = defaultArg dropping (this.ts.isDropFrame frame && not group.isMoving.value && not maximized)
             let width = Dpi.scale (if this.ts.isIconOnly then fst SettingsCatalog.columnWidthRange else this.ts.columnWidth)
             let position = match this.ts.columnSlide with Some fraction -> Some fraction | None -> this.ts.position
             let placed = decorator.sidePlacement(this.ts.dock,width,contentHeight=this.ts.columnContentHeight,
-                                                 alignment=this.ts.getAlignment TabUp,maximized=maximized,?position=position)
+                                                 alignment=this.ts.getAlignment TabUp,maximized=maximized,?position=position,dropped=dropped)
             let span = decorator.sideSpan(this.ts.dock,width,contentHeight=this.ts.columnContentHeight,
-                                          alignment=this.ts.getAlignment TabUp,maximized=maximized,?position=position)
+                                          alignment=this.ts.getAlignment TabUp,maximized=maximized,?position=position,dropped=dropped)
             placed,Some span
         else
             let placement =
@@ -355,8 +356,9 @@ type TabStripDecorator(group:WindowGroup) as this =
             let placement,_ = this.placementFor(frame,false)
             let offset = this.ts.dropOffset(drag,placement)
             let x = pointer.x - (placement.bounds.x-frame.x) - offset.x
-            let area = Screen.FromPoint(pointer.Point).WorkingArea
-            Pt(between (area.Left,max area.Left (area.Right-frame.width)) x,frame.y)
+            let placed = DragOutPlacement.reachable (Mon.all.list |> List.map(fun m -> m.workRect)) (Rect(Pt(x,frame.y),frame.size))
+            this.ts.anchorDrop placed
+            placed.location
 
     /// Place the new group using its own final tab order, width and dock.
     member this.landBatch(drag:TabDragInfo, pointer:Pt, ?split:SplitLayout, ?splitFrame:Rect) =
@@ -376,11 +378,13 @@ type TabStripDecorator(group:WindowGroup) as this =
                     | Some _,_ when not group.layoutFrame.isEmpty -> group.layoutFrame.size
                     | _ -> visible.size
                 let size = DragOutPlacement.size rawSize work
-                let align (frame:Rect) =
+                let measure (frame:Rect) =
                     let strip,_ = this.placementFor(frame,false)
-                    let grip = strip.bounds.location.add(this.ts.dropOffset(drag,strip))
-                    DragOutPlacement.fit work (Rect(frame.location.add(pointer.sub(grip)),size))
-                let frame = Rect(pointer,size) |> align |> align
+                    let tab = this.ts.dropTabBounds(drag,strip)
+                    let area = tab.move(strip.bounds.x,strip.bounds.y)
+                    area.location.add(drag.offsetIn area.size),area
+                let frame = DragOutPlacement.place pointer size work (Mon.all.list |> List.map(fun m -> m.workRect)) measure
+                this.ts.anchorDrop frame
                 match splitLayout with
                 | Some layout ->
                     group.landSplit(layout,frame)
@@ -392,7 +396,7 @@ type TabStripDecorator(group:WindowGroup) as this =
                     let border,extra =
                         if window.isMaximized || window.isMinimized then Pt(),Sz()
                         else visible.location.sub(bounds.location),Sz(bounds.width-visible.width,bounds.height-visible.height)
-                    let origin = frame.location.sub(border).sub(work.location.sub(monitor.displayRect.location))
+                    let origin = frame.location.sub(border).sub(DragOutPlacement.workspaceOffset frame)
                     window.setPlacement({ window.placement with showCmd=ShowWindowCommands.SW_SHOWNOACTIVATE
                                                                 rcNormalPosition=Rect(origin,Sz(frame.width+extra.width,frame.height+extra.height)) })
                     // Placement preserves z-order. Raise the landed group even if Windows refuses focus.
@@ -784,7 +788,6 @@ type TabStripDecorator(group:WindowGroup) as this =
                         | _ -> Strings.TabMenu.combineBlockedPlacement
                     CmiNote(tr text))
 
-        // Only a group with combined icons has a taskbar button of its own to change.
         let renameTabItem =
             CmiRegular({
                 text = withShortcut state.renameTabKey Strings.TabMenu.renameTab
@@ -989,6 +992,16 @@ type TabStripDecorator(group:WindowGroup) as this =
                 (fun () -> Services.program.getTabIcon hwnd) (fun path -> group.setTabIcon(hwnd,path))
                 (fun path -> group.run(if switched then SetActiveTabIcon path else SetTabIcon(hwnd,path))) (Some targetTabs)
 
+        let taskbarIconMenu =
+            if not group.isSuperBarEnabled then None
+            // A lone window keeps its own taskbar button even when combining is on.
+            elif group.windows.count<2 then
+                Some(CmiRegular {text=tr Strings.TabMenu.taskbarIcon;image=None;flags=grayed true;click=ignore})
+            else
+                Some(makeIconMenu Strings.TabMenu.taskbarIcon Strings.TabMenu.restoreTaskbarIcon (fun () -> Services.program.groupIcon hwnd)
+                        (fun path -> Services.program.setGroupIcon(hwnd,path))
+                        (fun path -> if group.windows.contains hwnd then Services.program.setGroupIcon(hwnd,path)) None)
+
         List2([
             Some(newTabItem)
             Some(renameTabItem)
@@ -1014,10 +1027,7 @@ type TabStripDecorator(group:WindowGroup) as this =
             Some(sortTabsItem)
             Some(combineIconsInTaskbar)
             combineBlockedItem
-            (if group.isSuperBarEnabled then
-                Some(makeIconMenu Strings.TabMenu.taskbarIcon Strings.TabMenu.restoreTaskbarIcon (fun () -> Services.program.groupIcon hwnd)
-                        (fun path -> Services.program.setGroupIcon(hwnd,path))
-                        (fun path -> if group.windows.contains hwnd then Services.program.setGroupIcon(hwnd,path)) None) else None)
+            taskbarIconMenu
             Some(CmiSeparator)
             Some(closeTabItem)
             Some(closeMenu)
@@ -1159,7 +1169,7 @@ type TabStripDecorator(group:WindowGroup) as this =
                         let grip = pt.sub(this.ts.tabLocation tab)
                         let _,sprite = this.ts.tabSprites.pick(fun (location,sprite) -> if sprite.id=tab then Some(location,sprite) else None)
                         let info = { sourceInFront=group.windows.contains(os.foreground.hwnd); tab=tab; tabOffset=grip; tabSize=sprite.size
-                                     tabInfo=this.ts.tabInfo(tab); tabShift=0; tabAlignment=this.ts.dragAlignment; column=this.ts.dragColumn tab; below=(this.ts.dock=TabDockBottom) }
+                                     layout=group.tabLayout }
                         let batch = {source=this.ts.hwnd; members=members; grabbed=info; split=SplitView.layoutOf layout; frame=Some group.layoutFrame
                                      infos=members |> List.map(fun h -> Tab h,this.ts.tabInfo(Tab h))}
                         let offset,draw = this.ts.dragTabs(List.map Tab members,tab)
@@ -1191,8 +1201,7 @@ type TabStripDecorator(group:WindowGroup) as this =
                         let members = if members.IsEmpty then [hwnd] else members
                         let dragOffset = pt.sub(this.ts.tabLocation tab)
                         let _,sprite = this.ts.tabSprites.pick(fun (location,sprite) -> if sprite.id=tab then Some(location,sprite) else None)
-                        let info = { sourceInFront=inFront; tab=tab; tabOffset=dragOffset; tabSize=sprite.size; tabInfo=this.ts.tabInfo(tab); tabShift=0
-                                     tabAlignment=this.ts.dragAlignment; column=this.ts.dragColumn tab; below=(this.ts.dock=TabDockBottom) }
+                        let info = { sourceInFront=inFront; tab=tab; tabOffset=dragOffset; tabSize=sprite.size; layout=group.tabLayout }
                         let dragInfo = if members.Length>1 then box {split=None; frame=None; source=this.ts.hwnd; members=members; grabbed=info; infos=members |> List.map(fun h -> Tab h,this.ts.tabInfo(Tab h))} else box info
                         let offset,draw = this.ts.dragTabs(List.map Tab members,tab)
                         let clicked() =
@@ -1446,7 +1455,13 @@ type TabStripDecorator(group:WindowGroup) as this =
                         | Some frame,Some _ ->
                             let r = this.ts.rowTab(Tab hwnd)
                             let fromBottom = this.ts.dock=TabDockBottom
-                            Some(Pt(r.left+r.width/2-frame.left,r.top+r.height/2-(if fromBottom then frame.bottom else frame.top)),fromBottom)
+                            let centre = Pt(r.left+r.width/2,r.top+r.height/2)
+                            let visible = this.ts.visibleTabBounds
+                            let span =
+                                if not whole || visible.isEmpty then Rect(Pt.empty,Sz(1,1))
+                                elif this.ts.isVertical then Rect(Pt(0,visible.top-centre.y),Sz(1,visible.height))
+                                else Rect(Pt(visible.left-centre.x,0),Sz(visible.width,1))
+                            Some {middle=centre.sub(if fromBottom then frame.BL else frame.TL); fromBottom=fromBottom; span=span}
                         | _ -> None
                     report(infos,middle)
 
@@ -1503,15 +1518,12 @@ type TabStripDecorator(group:WindowGroup) as this =
             this.invokeSync <| fun() -> 
                 let dragInfo = dragInfo :?> TabDragInfo
                 let (Tab(hwnd)) = dragInfo.tab
-                let result = 
-                    if this.ts.tabs.contains(dragInfo.tab) &&
-                        this.ts.tabs.count = 1 then
-                        dragPtCell.set(pt)
-                        dragInfoCell.set(Some(dragInfo))
-                        false
-                    else 
-                        dragPtCell.set(pt)
-                        dragInfoCell.set(Some(dragInfo))
+                dragPtCell.set(pt)
+                dragInfoCell.set(Some dragInfo)
+                let lone = this.ts.tabs.contains dragInfo.tab && this.ts.tabs.count=1
+                if lone then this.updateTsSlide()
+                else
+                    this.ts.beginSlide(dragInfo.tab,fun () ->
                         this.ts.addTab dragInfo.tab
                         // The destination group owns its cached icons. Drag data
                         // can outlive the source group's membership and cache.
@@ -1519,10 +1531,9 @@ type TabStripDecorator(group:WindowGroup) as this =
                             group.holdForDrag hwnd
                         group.addWindow(hwnd, false)
                         joinedByDrag <- true
-                        true
-                this.updateTsSlide()
+                        this.tabSlide)
                 this.ts.dragScrollPoint <- Some pt
-                result
+                not lone
 
         member this.dragMove(pt) =
             this.invokeSync <| fun() ->

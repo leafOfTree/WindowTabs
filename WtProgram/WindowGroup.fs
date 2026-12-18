@@ -317,31 +317,89 @@ module DragOutPlacement =
     /// The monitor a drop at this point lands on: the one under it, else the nearest.
     let monitorAt (pt:Pt) =
         Mon.fromPoint pt |> Option.orElse(Mon.fromHMonitor(WinUserApi.MonitorFromPoint(pt.POINT,MonitorFlags.MONITOR_DEFAULTTONEAREST)))
-    /// Where a dropped window's frame starts from the top-left of its tab, as the row its group
-    /// draws lies: the window starts below a row over it and ends `height` above one under it. The
-    /// row reaches `overlap` into the window, and its tab starts one pixel into a top row and on
-    /// the first row of a bottom one.
-    let windowOffset (indent:int) (rowHeight:int) (overlap:int) (below:bool) (height:int) =
-        Pt(-indent,if below then overlap-height else rowHeight-(overlap+1))
-    /// The frame moved as little as needed to lie wholly in the work area.
-    let fit (work:Rect) (frame:Rect) =
-        let width,height = min frame.width work.width,min frame.height work.height
-        Rect(Pt(max work.left (min frame.x (work.right-width)),max work.top (min frame.y (work.bottom-height))),Sz(width,height))
-    /// The visible frame a dropped window lands at, so that the tab stays under the pointer:
-    /// `rowOffset` from the tab, for a row of tabs over or under the window; in its column beside
-    /// the window for a column, which stays in the work area with it and so outside the window's edge.
-    let landing (pt:Pt) (drag:TabDragInfo) (size:Sz) (rowOffset:Pt) (work:Rect option) =
-        match drag.column with
-        | Some column ->
-            let window = pt.sub(drag.tabOffset).sub(column.tabAt size)
-            let extra = column.width-column.seam
-            let left = column.dock=TabDockLeft
-            let both = Rect(Pt((if left then window.x-extra else window.x),window.y),Sz(size.width+extra,size.height))
-            let both = work |> Option.map(fun work -> fit work both) |> Option.defaultValue both
-            Rect(Pt((if left then both.x+extra else both.x),both.y),Sz(max 1 (both.width-extra),both.height))
-        | None ->
-            let frame = Rect(pt.sub(drag.tabOffset).sub(Pt(drag.shiftFor size.width,0)).add(rowOffset),size)
-            work |> Option.map(fun work -> fit work frame) |> Option.defaultValue frame
+    /// A window spanning displays can land mostly on the far side of the pointer.
+    let monitorFor (frame:Rect) =
+        let mutable bounds = frame.RECT
+        Mon.fromHMonitor(WinUserApi.MonitorFromRect(&bounds,MonitorFlags.MONITOR_DEFAULTTONEAREST))
+
+    let workspaceOffset frame =
+        monitorFor frame |> Option.map(fun mon -> mon.workRect.location.sub mon.displayRect.location)
+                         |> Option.defaultValue Pt.empty
+
+    /// Keep a usable piece of the caption on any monitor, even when single tabs auto-hide.
+    /// Use the same minimum as IndependentWindowParking when it restores a window.
+    let reachable areas (frame:Rect) =
+        let caption = min frame.height (Dpi.scale 32)
+        let candidate (area:Rect) =
+            let width = min area.width (min frame.width (Dpi.scale 48))
+            let height = min area.height (min caption (Dpi.scale 12))
+            let x = between (area.left+width-frame.width,area.right-width) frame.x
+            let y = between (area.top+height-caption,area.bottom-height) frame.y
+            Rect(Pt(x,y),frame.size)
+        areas |> List.map candidate |> List.minBy(fun r -> frame.location.distance r.location)
+
+    /// Only the grip and a draggable part of the caption need to stay in reach.
+    let place (pt:Pt) (size:Sz) (work:Rect) areas measure =
+        let centre = Pt(work.left+(work.width-size.width)/2,work.top+(work.height-size.height)/2)
+        let align (frame:Rect) =
+            let (grip:Pt),(tab:Rect) = measure frame
+            let dx,dy = min tab.width (Dpi.scale 24),min tab.height (Dpi.scale 12)
+            let delta = pt.sub grip
+            let exposed area =
+                let part = (tab.move(delta.x,delta.y)).intersection area
+                part.width>=dx && part.height>=dy
+            let target =
+                if List.exists exposed areas then frame.move(delta.x,delta.y)
+                else
+                    let x = between (work.left+dx-tab.right,work.right-dx-tab.left) delta.x
+                    let y = between (work.top+dy-tab.bottom,work.bottom-dy-tab.top) delta.y
+                    frame.move(x,y)
+            reachable areas target
+        // Near the top or bottom the first move can flip the strip inside the frame.
+        Rect(centre,size) |> align |> align
+
+    /// Measure the tab after it becomes a singleton, using the same layout as the live strip.
+    /// A tab compressed among neighbours can be much wider after release.
+    let landing (pt:Pt) (drag:TabDragInfo) (size:Sz) (appearance:TabAppearanceInfo) buttonMode (work:Rect) areas =
+        let layout = drag.layout
+        let dock = layout.dock
+        let always = buttonMode="Always"
+        let height = appearance.tabHeight
+        let width = if layout.iconOnly then Dpi.scale 50 else appearance.tabMaxWidth
+        let contentWidth = width + (if always then TabAddButton.width height else 0)
+        let columnWidth = Dpi.scale (if layout.iconOnly then fst SettingsCatalog.columnWidthRange else layout.columnWidth)
+        let measure (frame:Rect) =
+            let decorator =
+                {windowBounds=frame; monitorBounds=List2(areas); decoratorHeight=height
+                 decoratorHeightOffset=appearance.tabHeightOffset; decoratorIndentNormal=appearance.tabIndentNormal
+                 decoratorIndentFlipped=appearance.tabIndentFlipped}
+            let strip =
+                match dock with
+                | TabDockTop -> decorator.topPlacement contentWidth
+                | TabDockBottom -> decorator.bottomPlacement contentWidth
+                | _ ->
+                    let content = TabMetrics.columnHeight (if always then 2 else 1) height
+                    decorator.sidePlacement(dock,columnWidth,contentHeight=content,alignment=layout.normalAlignment,?position=layout.position,dropped=true)
+            let bounds = strip.bounds
+            let insideTop = strip.showInside && dock=TabDockTop
+            let room =
+                if buttonMode="Never" || bounds.right>work.right then None else
+                let right = if insideTop then min work.right bounds.right else work.right
+                Some(Rectangle.FromLTRB(work.left-bounds.x,work.top-bounds.y,right-bounds.x,work.bottom-bounds.y))
+            let tabs = List2([drag.tab])
+            let row : TabStripSprite<Tab> =
+                { tabs=Map2(); lorder=tabs; zorder=tabs; size=bounds.size; dock=dock
+                  appearance={appearance with tabMaxWidth=width}; onlyIcons=layout.iconOnly
+                  direction=(if (dock=TabDockBottom)<>strip.showInside then TabDown else TabUp)
+                  alignment=(if strip.showInside then layout.insideAlignment else layout.normalAlignment)
+                  centerShift=(if insideTop then float(appearance.tabIndentFlipped-appearance.tabIndentNormal)/2.0 else 0.0)
+                  position=layout.position; reserveAddButton=always; showAddButton=false; buttonScreen=room
+                  hover=None; captured=None; slide=None; held=None; visibleSpan=None; blocked=[]; rowSlide=None
+                  windowRight=None; scrollOffset=0; scrollExpansion=0.0f; transparent=false }
+            let tab = row.tabBounds drag.tab
+            let rect = Rect(bounds.location.add(tab.Location.Pt),tab.Size.Sz)
+            rect.location.add(drag.offsetIn rect.size),rect
+        place pt size work areas measure
 
 /// Which group a window was in, kept on the window itself, so a restarted WindowTabs puts
 /// windows back together as they were, however they came to be grouped.

@@ -129,7 +129,7 @@ type TitleBarDrag(hwnd:IntPtr, strips:ITitleBarDropTarget list, ownStrip:IntPtr,
     /// The window's own row is hidden while its tabs show in the row aimed at.
     let mutable ownHidden = false
     /// The middle of the window's own tab from its frame's top left, as its group reports it.
-    let mutable tabMiddle : (Pt * bool) option = None
+    let mutable tabMiddle : TitleBarGrip option = None
     let mutable buttonUpSince : int64 option = None
     /// The tabs the window brings, with what they show: its own, or its whole group's.
     let mutable brought : (Tab * TabInfo) list = []
@@ -160,15 +160,15 @@ type TitleBarDrag(hwnd:IntPtr, strips:ITitleBarDropTarget list, ownStrip:IntPtr,
 
     /// The group whose tabs or window are first under the point, past the window carried and
     /// WindowTabs' own helper windows; None where another window covers the point.
-    let hitAt (pt:Pt) =
+    let hitAt (windows:IntPtr[]) (pt:Pt) =
         let skip = [hwnd;ownStrip] @ (if overlay.IsValueCreated then [overlay.Value.Handle] else [])
-        let windows = Win32Helper.GetWindowsInZOrder()
         let byMember h = targets.Values |> Seq.tryPick(fun (t,_,_) -> if List.contains h t.windows then Some t else None)
         let rec walk i =
             if i>=windows.Length then None
             else
                 let h = windows.[i]
-                if List.contains h skip || not(WinUserApi.IsWindowVisible h) || WinUserApi.IsIconic h || WindowCloaking.IsCloaked h then walk (i+1)
+                if List.contains h skip || (whole && List.exists (fun (tab,_) -> tab=Tab h) brought) ||
+                   not(WinUserApi.IsWindowVisible h) || WinUserApi.IsIconic h || WindowCloaking.IsCloaked h then walk (i+1)
                 elif not((Win32Helper.GetVisibleWindowRectangle h).Rect.containsPoint pt) then walk (i+1)
                 else
                     match targets.TryGetValue h with
@@ -190,16 +190,21 @@ type TitleBarDrag(hwnd:IntPtr, strips:ITitleBarDropTarget list, ownStrip:IntPtr,
     /// whose tab's place is not known.
     let tabAt (pt:Pt) =
         match tabMiddle with
-        | Some(middle,fromBottom) ->
+        | Some grip ->
             let rect = (Win32Helper.GetVisibleWindowRectangle hwnd).Rect
-            Pt(rect.left+middle.x,(if fromBottom then rect.bottom else rect.top)+middle.y)
+            grip.middle.add(if grip.fromBottom then rect.BL else rect.TL)
         | None -> pt
 
     let aimAt (pt:Pt) =
         let tab = tabAt pt
         let metrics = metricsAt tab
-        let nearTarget p = targets.Values |> Seq.exists(fun (t,bounds,_) -> TitleBarDrop.withinBar metrics t bounds p)
-        TitleBarDrop.aim metrics (monitorAt pt) pt tab nearTarget hitAt
+        let span =
+            match tabMiddle with
+            | Some grip -> grip.span.move(tab.x,tab.y)
+            | None -> Rect(tab,Sz(1,1))
+        let rows = targets.Values |> Seq.map(fun (t,bounds,_) -> t,bounds)
+        let windows = lazy(Win32Helper.GetWindowsInZOrder())
+        TitleBarDrop.aim metrics (monitorAt pt) pt tab span rows (fun p -> hitAt windows.Value p)
 
     let mutable self : TitleBarDrag option = None
 
@@ -253,7 +258,7 @@ type TitleBarDrag(hwnd:IntPtr, strips:ITitleBarDropTarget list, ownStrip:IntPtr,
                 let row = pictures.[key]
                 recent.Remove key |> ignore
                 recent.Add key
-                if whole && TabReveal.enabled() then
+                if TabReveal.enabled() then
                     let grip = releasePoint |> Option.defaultWith(fun () -> tabAt Cursor.Position.Pt)
                     let positions = TitleBarMotion.positions row (Tab hwnd) grip painted
                     drawFrame <- fun progress ->
@@ -269,7 +274,7 @@ type TitleBarDrag(hwnd:IntPtr, strips:ITitleBarDropTarget list, ownStrip:IntPtr,
                     drawFrame 0.0
                     animation.Start()
                 else overlay.Value.show(row.image,row.origin)
-                if whole && covered.IsNone then
+                if covered.IsNone then
                     let _,_,target = targets.[strip]
                     covered <- Some strip
                     try target.coverRow(true,ignore) with _ -> ()
@@ -335,7 +340,7 @@ type TitleBarDrag(hwnd:IntPtr, strips:ITitleBarDropTarget list, ownStrip:IntPtr,
         timer.Start()
 
     /// The tabs the window brings arrived from its group.
-    member this.tabs(infos:(Tab * TabInfo) list, middle:(Pt * bool) option) =
+    member this.tabs(infos:(Tab * TabInfo) list, middle:TitleBarGrip option) =
         if not finished then
             brought <- infos
             tabMiddle <- middle
@@ -345,7 +350,7 @@ type TitleBarDrag(hwnd:IntPtr, strips:ITitleBarDropTarget list, ownStrip:IntPtr,
     member this.picture(strip:IntPtr, index:int, picture:TitleBarRow) =
         if finished || pictures.ContainsKey((strip,index)) then picture.image.bitmap.Dispose()
         elif picture.image.width<=1 || picture.image.height<=1 ||
-             (whole && not (List.exists (fun (tab,_) -> tab=Tab hwnd) picture.slots)) then
+             not (List.exists (fun (tab,_) -> tab=Tab hwnd) picture.slots) then
             // A failed render returns a single transparent pixel. Keep both real rows visible.
             picture.image.bitmap.Dispose()
             failed.Add((strip,index)) |> ignore
@@ -386,7 +391,7 @@ type TitleBarDrag(hwnd:IntPtr, strips:ITitleBarDropTarget list, ownStrip:IntPtr,
     /// Let the cached row cover the individual arrivals until the destination
     /// has its final order. A vanished group cannot keep the preview alive.
     member _.holdForJoin(strip,index) =
-        if not finished && whole && asked.Contains((strip,index)) && not (failed.Contains((strip,index))) then
+        if not finished && asked.Contains((strip,index)) && not (failed.Contains((strip,index))) then
             landing <- Some clock.ElapsedMilliseconds
             fun () -> post(fun () -> joined <- true)
         else ignore
@@ -402,7 +407,7 @@ type TitleBarDrag(hwnd:IntPtr, strips:ITitleBarDropTarget list, ownStrip:IntPtr,
             showCue()
             match aim with
             | OnBar(strip,index) ->
-                if whole then askPicture strip index
+                askPicture strip index
                 match targets.TryGetValue strip with
                 | true,(t,_,_) -> Some(index,t)
                 | _ -> None

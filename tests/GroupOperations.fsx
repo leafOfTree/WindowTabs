@@ -1070,7 +1070,7 @@ let main() =
                         let a = paneRect group First
                         let point = Pt(a.x+a.width/2,a.y+a.height/2)
                         let decorator = decoratorOf group
-                        let drag = box {sourceInFront=true; tab=Tab(partner);tabOffset=Pt();tabSize=Sz(100,24);tabInfo=group.ts.tabInfo(Tab(partner));tabShift=0;tabAlignment=TabLeft;column=None;below=false}
+                        let drag = box {sourceInFront=true; tab=Tab(partner);tabOffset=Pt();tabSize=Sz(100,24);layout=group.tabLayout }
                         check (previewed decorator (drag,point)) "The centre of an empty pane rejected a tab"
                         decorator.clearPreview()
                         check (group.splitLayout=Some s) "Cancelling an empty-pane preview changed the layout"
@@ -1307,7 +1307,7 @@ let main() =
                         let decorator = decoratorOf group
                         let before = group.splitLayout.Value
                         let order = group.lorder.list
-                        let drag = box {sourceInFront=true; tab=Tab(partner);tabOffset=Pt();tabSize=Sz(100,24);tabInfo=group.ts.tabInfo(Tab(partner));tabShift=0;tabAlignment=TabLeft;column=None;below=false}
+                        let drag = box {sourceInFront=true; tab=Tab(partner);tabOffset=Pt();tabSize=Sz(100,24);layout=group.tabLayout }
                         let frame = group.layoutFrame
                         let point = Pt(frame.left+2,frame.y+frame.height/2)
                         check (previewed decorator (drag,point)) "Own edge did not accept a split preview"
@@ -1328,7 +1328,7 @@ let main() =
                             | null -> false
                             | value -> (value.GetType().GetProperty("Value").GetValue(value) :?> Form).Visible)
                         onGroup(fun group ->
-                            let drag = box {sourceInFront=true; tab=Tab(partner);tabOffset=Pt();tabSize=Sz(100,24);tabInfo=group.ts.tabInfo(Tab(partner));tabShift=0;tabAlignment=TabLeft;column=None;below=false}
+                            let drag = box {sourceInFront=true; tab=Tab(partner);tabOffset=Pt();tabSize=Sz(100,24);layout=group.tabLayout }
                             let frame = group.layoutFrame
                             check (previewed (decoratorOf group) (drag,Pt(frame.left+2,frame.y+frame.height/2))) "A drop preview did not show")
                         check (previewShown()) "A drop preview was not visible"
@@ -1554,7 +1554,7 @@ let main() =
                             onHelper(fun () -> form.MinimumSize <- Size(0,0))
                             onGroup(fun group -> if group.splitLayout.IsSome then group.execute(EndSplit(Some shown)))
                             waitOperation()
-                    let dragOf (group:WindowGroup) hwnd = box {sourceInFront=true; tab=Tab(hwnd);tabOffset=Pt();tabSize=Sz(100,24);tabInfo=group.ts.tabInfo(Tab(source));tabShift=0;tabAlignment=TabLeft;column=None;below=false}
+                    let dragOf (group:WindowGroup) hwnd = box {sourceInFront=true; tab=Tab(hwnd);tabOffset=Pt();tabSize=Sz(100,24);layout=group.tabLayout }
                     // A tab from another group splits at an edge too, beside the tab shown.
                     let foreign = handles.[2]
                     onHelper(fun () -> forms.[2].Pinned <- false; forms.[2].Show())
@@ -2391,7 +2391,7 @@ let main() =
                 // Bottom-docked tabLayout preserves normal (outside=TabDown) and inside (TabUp) alignments.
                 let wasDock,wasNormal,wasInside =
                     onGroup(fun group -> group.ts.dock,group.ts.getAlignment TabUp,group.ts.getAlignment TabDown)
-                let mutable reported : (Pt * bool) option = None
+                let mutable reported : TitleBarGrip option = None
                 try
                     onGroup(fun group ->
                         group.ts.dock <- TabDockBottom
@@ -2411,7 +2411,7 @@ let main() =
                             reported <- middle
                             Thread.MemoryBarrier()))
                     pumpUntil(fun () -> Thread.MemoryBarrier(); reported.IsSome)
-                    check (reported |> Option.exists snd) "Bottom-docked tabInfos did not anchor relative to bottom edge"
+                    check (reported |> Option.exists(fun grip -> grip.fromBottom)) "Bottom-docked tabInfos did not anchor relative to bottom edge"
                 finally
                     onGroup(fun group ->
                         group.ts.dock <- wasDock
