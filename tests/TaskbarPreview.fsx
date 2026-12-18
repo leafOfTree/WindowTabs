@@ -328,12 +328,6 @@ let main() =
     WinUserApi.DestroyIcon(appHandle) |> ignore
     // A hidden Chromium tab prints blank: its last capture from the front stands in for it,
     // and it is not printed again until it has been in front.
-    let solidImage (size:Sz) (color:Color) =
-        let image = Img(size)
-        do
-            use g = image.graphics
-            g.Clear(color)
-        image
     let drawn (size:Sz) =
         let image = solidImage size Color.White
         do
@@ -462,6 +456,27 @@ let main() =
           "An uncached blank tab was printed repeatedly or lost its refresh"
     check (ResourceCounters.captureByteCount()=picturesBefore) "The resources still counted a forgotten tab's capture"
     (captures :> IDisposable).Dispose()
+    // The worker updates the cache. Only the caller displaying the preview needs a fallback.
+    do
+        use cache = new TabCaptures()
+        let bound = cache.bind hwnd
+        let mutable placeholders = 0
+        let fallback() =
+            Threading.Interlocked.Increment(&placeholders) |> ignore
+            drawn (Sz(64,48))
+        use ready = new Threading.ManualResetEventSlim()
+        let blank = solidImage (Sz(64,48)) Color.Black
+        use initial = (bound (Size(64,48)) false false fallback (fun () -> blank) (Some ready.Set)).bitmap
+        check (ready.Wait(3000) && disposed blank.bitmap && placeholders=1 && cache.needsFrontCapture hwnd)
+              "A blank background capture rendered a second fallback or failed to request a refresh"
+        cache.shown hwnd
+        let front = drawn (Sz(64,48))
+        use refreshed = new Threading.ManualResetEventSlim()
+        cache.refreshFront hwnd (fun () -> front) refreshed.Set
+        check (refreshed.Wait(3000) && disposed front.bitmap && cache.count=1)
+              "A front refresh did not publish its capture and release the source"
+        use saved = (bound (Size(128,96)) true false unexpectedPlaceholder (fun () -> failwith "Unexpected print") None).bitmap
+        check (saved.GetPixel(64,48).ToArgb()=Color.SeaGreen.ToArgb()) "A refreshed preview was unavailable to DWM"
     // While PrintWindow is blocked, both DWM requests return immediately. A late result
     // belongs to the membership that started it, even when the HWND rejoins the same group.
     for closeGroup in [false;true] do

@@ -404,6 +404,10 @@ type private TabCaptureState() =
     member val completed = -PreviewTiming.retryBlankMs with get,set
     member val notify : (unit -> unit) option = None with get,set
 
+type private CaptureResult =
+    | LiveCapture of Img
+    | SavedCapture of byte[] option
+
 type TabCaptures(?now:unit -> int64) =
     let gate = obj()
     let clock = Diagnostics.Stopwatch.StartNew()
@@ -464,8 +468,66 @@ type TabCaptures(?now:unit -> int64) =
     member _.count = lock gate (fun () -> entries.Values |> Seq.filter(fun entry -> entry.saved.IsSome) |> Seq.length)
     member _.keptBytes = lock gate (fun () -> entries.Values |> Seq.sumBy bytes)
 
+    member private _.request hwnd (state:TabCaptureState) minimized inFront (capture:unit -> Img) (notify:(unit -> unit) option) =
+        let start,saved = lock gate (fun () ->
+            let age = now() - state.completed
+            // A covered window may resume drawing without becoming the front tab.
+            let wanted = current hwnd state && not minimized && (inFront || not state.blank || age>=PreviewTiming.retryBlankMs)
+            let fresh = notify.IsSome && PreviewTiming.fresh age state.publishPending
+            if notify.IsSome then state.publishPending <- false
+            if wanted && not fresh && notify.IsSome then state.notify <- notify
+            let start = wanted && not fresh && not state.busy
+            if start then state.busy <- true
+            start,state.saved)
+        let grab() =
+            try
+                let live = capture()
+                try
+                    let saved =
+                        // A covered app may still paint its frame after its content goes
+                        // blank. Prefer the last good image until it comes forward again.
+                        let includeFrame = inFront || saved.IsNone
+                        if TabCaptures.blank live.bitmap includeFrame then None else
+                        let source = live.bitmap
+                        let ratio = min 1.0 (float TabCaptures.maxSide / float (max source.Width source.Height))
+                        use copy = TabCaptures.scaled source (Size(max 1 (int(float source.Width*ratio)),max 1 (int(float source.Height*ratio))))
+                        use stream = new MemoryStream()
+                        copy.Save(stream,ImageFormat.Png)
+                        Some(stream.ToArray())
+                    let fallback = lock gate (fun () ->
+                        if current hwnd state then
+                            match saved with
+                            | Some data ->
+                                let previous = bytes state
+                                state.saved <- Some data
+                                ResourceCounters.capturesChanged (int64 data.Length-previous)
+                                state.blank <- false
+                            | None -> state.blank <- not inFront
+                            state.completed <- now()
+                        state.saved)
+                    // Only a synchronous request takes ownership of the live bitmap.
+                    if saved.IsSome && notify.IsNone then LiveCapture live else
+                        live.bitmap.Dispose()
+                        SavedCapture fallback
+                with _ ->
+                    live.bitmap.Dispose()
+                    reraise()
+            finally
+                let doneNotify = lock gate (fun () ->
+                    state.busy <- false
+                    let callback = if current hwnd state then state.notify else None
+                    state.notify <- None
+                    state.publishPending <- callback.IsSome
+                    callback)
+                doneNotify |> Option.iter(fun ready -> ready())
+        if not start then SavedCapture saved
+        elif notify.IsNone then grab()
+        else
+            ThreadHelper.queueBackground(fun () -> try grab() |> ignore with _ -> ())
+            SavedCapture saved
+
     /// Bind the preview to this membership, even if the same HWND later rejoins the group.
-    member _.bind hwnd =
+    member this.bind hwnd =
         let state = lock gate (fun () ->
             match entries.TryGetValue hwnd with
             | true,state -> state
@@ -474,69 +536,19 @@ type TabCaptures(?now:unit -> int64) =
                 if not disposed then entries.Add(hwnd,state)
                 state)
         fun (size:Size) minimized inFront (placeholder:unit -> Img) (capture:unit -> Img) (notify:(unit -> unit) option) ->
-            let render saved =
-                match saved with
-                | None -> placeholder()
-                | Some (data:byte[]) ->
-                    use stream = new MemoryStream(data)
-                    use image = Image.FromStream(stream)
-                    Img(TabCaptures.scaled image size)
-            let start,saved = lock gate (fun () ->
-                let age = now() - state.completed
-                // A covered window may resume drawing without becoming the front tab.
-                let wanted = current hwnd state && not minimized && (inFront || not state.blank || age>=PreviewTiming.retryBlankMs)
-                let fresh = notify.IsSome && PreviewTiming.fresh age state.publishPending
-                if notify.IsSome then state.publishPending <- false
-                if wanted && not fresh && notify.IsSome then state.notify <- notify
-                let start = wanted && not fresh && not state.busy
-                if start then state.busy <- true
-                start,state.saved)
-            let grab() =
-                try
-                    let live = capture()
-                    try
-                        let saved =
-                            // A covered app may still paint its frame after its content goes
-                            // blank. Prefer the last good image until it comes forward again.
-                            let includeFrame = inFront || saved.IsNone
-                            if TabCaptures.blank live.bitmap includeFrame then None else
-                            let source = live.bitmap
-                            let ratio = min 1.0 (float TabCaptures.maxSide / float (max source.Width source.Height))
-                            use copy = TabCaptures.scaled source (Size(max 1 (int(float source.Width*ratio)),max 1 (int(float source.Height*ratio))))
-                            use stream = new MemoryStream()
-                            copy.Save(stream,ImageFormat.Png)
-                            Some(stream.ToArray())
-                        let fallback = lock gate (fun () ->
-                            if current hwnd state then
-                                match saved with
-                                | Some data ->
-                                    let previous = bytes state
-                                    state.saved <- Some data
-                                    ResourceCounters.capturesChanged (int64 data.Length-previous)
-                                    state.blank <- false
-                                | None -> state.blank <- not inFront
-                                state.completed <- now()
-                            state.saved)
-                        if saved.IsSome then live else
-                            live.bitmap.Dispose()
-                            render fallback
-                    with _ ->
-                        live.bitmap.Dispose()
-                        reraise()
-                finally
-                    let doneNotify = lock gate (fun () ->
-                        state.busy <- false
-                        let callback = if current hwnd state then state.notify else None
-                        state.notify <- None
-                        state.publishPending <- callback.IsSome
-                        callback)
-                    doneNotify |> Option.iter(fun ready -> ready())
-            if not start then render saved
-            elif notify.IsNone then grab()
-            else
-                ThreadHelper.queueBackground(fun () ->
-                    try (grab()).bitmap.Dispose() with _ -> ())
-                render saved
+            match this.request hwnd state minimized inFront capture notify with
+            | LiveCapture live -> live
+            | SavedCapture None -> placeholder()
+            | SavedCapture (Some data) ->
+                use stream = new MemoryStream(data)
+                use image = Image.FromStream(stream)
+                Img(TabCaptures.scaled image size)
+
+    /// A refresh has no bitmap consumer. Only a later DWM request needs the saved PNG decoded.
+    member this.refreshFront hwnd capture ready =
+        let existing = lock gate (fun () ->
+            match entries.TryGetValue hwnd with true,state -> Some state | _ -> None)
+        existing |> Option.iter(fun state -> this.request hwnd state false true capture (Some ready) |> ignore)
 
     member _.needsFrontCapture hwnd = lock gate (fun () ->
         match entries.TryGetValue hwnd with true,state -> state.blank | _ -> false)
@@ -1019,6 +1031,9 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     let splitSettleTimer = new System.Windows.Forms.Timer(Interval=100)
     /// Each tab's last picture that showed it, for when it is behind and its app no longer paints.
     let captures = new TabCaptures()
+    let printWindow hwnd () =
+        try StartupTrace.measure "preview.print" (fun () -> Img(Win32Helper.PrintWindow(hwnd)))
+        with _ -> Img(Sz(1, 1))
     /// The tab in front, readable off the group's thread, as a tab's picture is printed.
     let mutable frontWindow = IntPtr.Zero
     let mutable frontCount = 0
@@ -1696,15 +1711,12 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                     img.bitmap.Dispose()
                     reraise()
             with _ -> Img(Sz(1, 1))
-        let print() =
-            try StartupTrace.measure "preview.print" (fun () -> Img(Win32Helper.PrintWindow(hwnd)))
-            with _ -> Img(Sz(1, 1))
         let layout = findLayout hwnd
         let capture = captures.bind hwnd
         let preview scale notify =
             let minimized = window.isMinimized
             let size = if minimized then this.previewArea.size else window.bounds.size
-            capture (TabCaptures.renderSize size scale).Size minimized (frontWindow=hwnd) (placeholder size scale) print notify
+            capture (TabCaptures.renderSize size scale).Size minimized (frontWindow=hwnd) (placeholder size scale) (printWindow hwnd) notify
         {
             text = this.tabName hwnd
             isRenamed = this.isRenamed hwnd
@@ -3926,10 +3938,9 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             captures.shown front
             if not (this.os.windowFromHwnd(front).isMinimized) then
                 // Explorer may still be showing the placeholder from the covered window.
-                let image = this.ts.tabInfo(Tab front).cachedPreview(1.0,fun () ->
+                captures.refreshFront front (printWindow front) (fun () ->
                     this.invokeAsync(fun () ->
                         if not isDestroyed.value && this.windows.contains front then previewReadyEvent.Trigger front))
-                image.bitmap.Dispose()
 
     member this.destroy() =
         if isDestroyed.value.not then
