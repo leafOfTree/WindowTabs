@@ -46,9 +46,24 @@ module TitleBarMotion =
         try
             use g = result.graphics
             let behind,carried = pieces |> List.partition(fun (tab,_,_) -> row.original.ContainsKey tab)
-            for _,rect,shift in behind @ carried do
-                g.SetClip(Rectangle(rect.X-area.X,rect.Y-area.Y,rect.Width,rect.Height))
-                g.DrawImageUnscaled(image.bitmap,shift.x-area.X,shift.y-area.Y)
+            // Consecutive tabs often travel together. Draw their shared pixels once.
+            let draw pieces =
+                let rec run (rect:Rectangle) (shift:Pt) rest =
+                    match rest with
+                    | (_,(next:Rectangle),offset)::tail when shift=offset &&
+                          (if vertical then rect.Bottom=next.Top else rect.Right=next.Left) ->
+                        run (Rectangle.Union(rect,next)) shift tail
+                    | _ ->
+                        g.SetClip(Rectangle(rect.X-area.X,rect.Y-area.Y,rect.Width,rect.Height))
+                        g.DrawImageUnscaled(image.bitmap,shift.x-area.X,shift.y-area.Y)
+                        match rest with
+                        | (_,next,offset)::tail -> run next offset tail
+                        | [] -> ()
+                match pieces with
+                | (_,rect,shift)::rest -> run rect shift rest
+                | [] -> ()
+            draw behind
+            draw carried
             result,row.origin.add(area.Location.Pt)
         with _ ->
             result.bitmap.Dispose()
@@ -94,6 +109,7 @@ type TitleBarDrag(hwnd:IntPtr, strips:ITitleBarDropTarget list, ownStrip:IntPtr,
     let remember (t:TitleBarTarget) source = targets.[t.strip] <- (t,TitleBarDrop.tabBounds t,source)
     /// Each target's row drawn with the tabs brought in a gap, by group and gap.
     let pictures = Collections.Generic.Dictionary<IntPtr * int,TitleBarRow>()
+    let recent = ResizeArray<IntPtr * int>()
     let asked = Collections.Generic.HashSet<IntPtr * int>()
     let failed = Collections.Generic.HashSet<IntPtr * int>()
     let ownProcess = Diagnostics.Process.GetCurrentProcess().Id
@@ -187,8 +203,20 @@ type TitleBarDrag(hwnd:IntPtr, strips:ITitleBarDropTarget list, ownStrip:IntPtr,
 
     let mutable self : TitleBarDrag option = None
 
-    /// The target draws its row with the tabs brought in the gap, once per group and gap, the
-    /// first time that gap is aimed at: each tab shaped by its place there, as a tab drag shows it.
+    /// Keep four full-size rows across all targets. A late reply must never
+    /// evict the frame still being animated while the next gap is drawn.
+    let cachePicture key picture =
+        if recent.Count=4 then
+            let oldest = if Some recent.[0]=shown then 1 else 0
+            let expired = recent.[oldest]
+            recent.RemoveAt oldest
+            pictures.[expired].image.bitmap.Dispose()
+            pictures.Remove expired |> ignore
+            asked.Remove expired |> ignore
+        pictures.Add(key,picture)
+        recent.Add key
+
+    /// The target draws each gap on demand, including gaps evicted since the last visit.
     let askPicture strip index =
         match targets.TryGetValue strip with
         | true,(_,_,source) when not brought.IsEmpty && asked.Add((strip,index)) ->
@@ -214,6 +242,7 @@ type TitleBarDrag(hwnd:IntPtr, strips:ITitleBarDropTarget list, ownStrip:IntPtr,
             | OnBar(strip,_) -> shown |> Option.filter(fun (current,_) -> current=strip)
         if next<>shown then
             animation.Stop()
+            drawFrame <- ignore
             if Option.map fst next<>Option.map fst shown then
                 uncover ignore
                 painted <- Map.empty
@@ -222,6 +251,8 @@ type TitleBarDrag(hwnd:IntPtr, strips:ITitleBarDropTarget list, ownStrip:IntPtr,
             | None -> if overlay.IsValueCreated then overlay.Value.clear()
             | Some((strip,_) as key) ->
                 let row = pictures.[key]
+                recent.Remove key |> ignore
+                recent.Add key
                 if whole && TabReveal.enabled() then
                     let grip = releasePoint |> Option.defaultWith(fun () -> tabAt Cursor.Position.Pt)
                     let positions = TitleBarMotion.positions row (Tab hwnd) grip painted
@@ -312,7 +343,7 @@ type TitleBarDrag(hwnd:IntPtr, strips:ITitleBarDropTarget list, ownStrip:IntPtr,
     /// A row arrived from its group, drawn with the tabs brought in gap `index`, with the group's
     /// own tabs' places as it stands: the aim follows those from now on.
     member this.picture(strip:IntPtr, index:int, picture:TitleBarRow) =
-        if finished then picture.image.bitmap.Dispose()
+        if finished || pictures.ContainsKey((strip,index)) then picture.image.bitmap.Dispose()
         elif picture.image.width<=1 || picture.image.height<=1 ||
              (whole && not (List.exists (fun (tab,_) -> tab=Tab hwnd) picture.slots)) then
             // A failed render returns a single transparent pixel. Keep both real rows visible.
@@ -321,7 +352,7 @@ type TitleBarDrag(hwnd:IntPtr, strips:ITitleBarDropTarget list, ownStrip:IntPtr,
             if aim=OnBar(strip,index) then
                 if landing.IsSome then this.cancel() else showCue()
         else
-            pictures.[(strip,index)] <- picture
+            cachePicture (strip,index) picture
             match targets.TryGetValue strip with
             | true,(t,_,source) ->
                 let tabs = picture.slots |> List.choose(fun (tab,_) -> picture.original.TryFind tab)
@@ -344,6 +375,7 @@ type TitleBarDrag(hwnd:IntPtr, strips:ITitleBarDropTarget list, ownStrip:IntPtr,
             if overlay.IsValueCreated then overlay.Value.Dispose()
             for row in pictures.Values do row.image.bitmap.Dispose()
             pictures.Clear()
+            recent.Clear()
             brought <- []
             for icon in ownedIcons do icon.Dispose()
             ownedIcons <- [])

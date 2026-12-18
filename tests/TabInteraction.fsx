@@ -26,9 +26,35 @@ module NativeBitmapApi =
     extern int GetObject(IntPtr bitmap,int size,NativeBitmap& info)
 
 let check condition message = if not condition then failwith message
+
+/// The stationary ends are separated by a moving block. Only its first two tabs move together.
+let checkMergePixels vertical =
+    let point x y = if vertical then Pt(y,x) else Pt(x,y)
+    let size w h = if vertical then Sz(h,w) else Sz(w,h)
+    let image = Img(size 20 4)
+    use source = image.bitmap
+    let slots = [for i in 0..4 -> Tab(IntPtr(i+1)),Rect(point (4*i) 0,size 4 4)]
+    for x in 0..19 do
+        let p = point x 1
+        source.SetPixel(p.x,p.y,Color.FromArgb(255,x+1,0,0))
+    let row = {image=image; origin=Pt.empty; slots=slots; vertical=vertical
+               original=Map.ofList [slots.Head;List.last slots]}
+    let points =
+        List.map2 (fun (id,r) offset -> id,(TitleBarMotion.centre r).add(point offset 0))
+                  slots [0;4;4;6;0] |> Map.ofList
+    let frame,at = TitleBarMotion.frame row points
+    use result = frame.bitmap
+    check (at=Pt.empty) "A moving block shifted the row origin"
+    let expected = [1..4] @ [0;0;0;0] @ [5..12] @ [17;18] @ [13..16]
+    expected |> List.iteri(fun x red ->
+        let p = point x 1
+        check (int(result.GetPixel(p.x,p.y).R)=red) "Merge pixels crossed a gap or changed stacking order")
+
 let frameProperty = typeof<TabStrip>.GetProperty("renderCount",BindingFlags.Instance ||| BindingFlags.NonPublic ||| BindingFlags.Public)
 let frames strip = frameProperty.GetValue(strip) :?> int64
 let main() =
+    checkMergePixels false
+    checkMergePixels true
     do
         let tab = Img(Sz(100,24))
         use source = new Form(FormBorderStyle=FormBorderStyle.None,ShowInTaskbar=false,
@@ -183,6 +209,7 @@ let main() =
                 check (rendered.GetPixel(x,y)=pixels.GetPixel(x,y)) "A seam in the merge cut through the final row"
             // Release before the first preview arrives, then delay the destination paint.
             let mutable deliver = ignore
+            let mutable displayed : Bitmap = null
             let mutable restored = None
             let mutable hidden,covered,closed = false,false,false
             let target =
@@ -192,7 +219,10 @@ let main() =
                             report {strip=centred.hwnd; tabs=centred.rowTabs; dock=centred.dock; pinned=0
                                     frame=centred.bounds; shown=centred.hwnd; windows=[centred.hwnd]}
                     member _.rowImage(tabs,index,window,report) =
-                        deliver <- fun () -> report(centred.rowImageWith(tabs,index,Tab window))
+                        deliver <- fun () ->
+                            let row = centred.rowImageWith(tabs,index,Tab window)
+                            displayed <- row.image.bitmap
+                            report row
                     member _.tabInfos(_,_,report) = report(extra,None)
                     member _.shownElsewhere value = hidden <- value
                     member _.coverRow(value,ready) =
@@ -208,11 +238,22 @@ let main() =
                 drag.release()
                 deliver()
                 check (hidden && covered && not closed) "The incoming tabs appeared twice during transfer"
+                // Replies for gaps passed earlier can arrive after the final row.
+                let alive (bitmap:Bitmap) =
+                    try bitmap.Width>0 with :? ArgumentException -> false
+                let late =
+                    [for index in 2..11 do
+                        let row = {preview with image=Img(Sz(8,8))}
+                        drag.picture(centred.hwnd,index,row)
+                        yield row.image.bitmap]
+                check (alive displayed && List.map alive late = List.replicate 7 false @ List.replicate 3 true)
+                      "Late previews evicted the active frame or retained too many old bitmaps"
                 landed()
                 typeof<TitleBarDrag>.GetMethod("tick",BindingFlags.Instance ||| BindingFlags.NonPublic).Invoke(drag,[||]) |> ignore
                 check (not covered && restored.IsSome && not closed) "The overlay vanished before the merged row painted"
                 restored.Value()
                 check (closed && not hidden) "A completed merge left its preview active"
+                check (not (alive displayed) && not (List.exists alive late)) "Closing the drag retained preview pixels"
             finally drag.cancel()
             // The target may fail to render after release. Its placeholder must never cover either row.
             let failedDrag = TitleBarDrag(603n,[target],0n,Some target,true,"Always",None,fun f -> f())
