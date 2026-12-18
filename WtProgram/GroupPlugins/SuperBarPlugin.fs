@@ -29,6 +29,11 @@ module TaskbarPreviewTrace =
 
 /// Preview producers transfer ownership of their bitmap to this request.
 module TaskbarPreview =
+    /// Explorer can leave its native button beside the clickable preview after a launch flash.
+    let needsBadgeSource = function
+        | "CabinetWClass" | "ExploreWClass" -> false
+        | _ -> true
+
     /// Removing a temporary native button can clear Explorer's active indicator
     /// even when the foreground tab has not changed.
     let shouldRefreshActive released memberHwnd foreground owner active =
@@ -303,6 +308,7 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool, ?reportPreviews:st
     let windows = Collections.Generic.Dictionary<IntPtr,IDisposable>()
     let appId = Guid.NewGuid().ToString()
     let sources = Collections.Generic.Dictionary<IntPtr,(int * int) * bool>()
+    let snapOnly = Collections.Generic.Dictionary<IntPtr,(int * int) * bool>()
     let identity hwnd =
         let mutable pid = 0
         let tid = WinUserApi.GetWindowThreadProcessId(hwnd,&pid)
@@ -368,7 +374,11 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool, ?reportPreviews:st
         if TaskbarPreview.shouldRefreshActive previewsReleased hwnd (WinUserApi.GetForegroundWindow()) owner activeTab then
             showActive owner
     let nativeSource hwnd = this.isNative hwnd && this.ownsApplication hwnd
-    let snap = new TaskbarSnap(nativeSource,refreshActive)
+    let snapSource hwnd =
+        match snapOnly.TryGetValue hwnd with
+        | true,(owner,_) -> identity hwnd=owner && this.ownsApplication hwnd
+        | _ -> nativeSource hwnd
+    let snap = new TaskbarSnap(snapSource,refreshActive)
     let mutable livePopup = IntPtr.Zero
     let detectPopup live =
         let tray = WinUserApi.FindWindow("Shell_TrayWnd",(null:string))
@@ -607,6 +617,11 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool, ?reportPreviews:st
         | _ -> false
 
     member this.restoreNative(hwnd:IntPtr) =
+        match snapOnly.TryGetValue hwnd with
+        | true,(owner,originalBit) ->
+            snapOnly.Remove hwnd |> ignore
+            if identity hwnd=owner then snap.restore hwnd originalBit
+        | _ -> ()
         match sources.TryGetValue hwnd with
         | true,(owner,originalBit) ->
             sources.Remove hwnd |> ignore
@@ -625,6 +640,7 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool, ?reportPreviews:st
 
     member this.restoreMembers() =
         stopRefresh()
+        for hwnd in List.ofSeq snapOnly.Keys do this.restoreNative hwnd
         for hwnd in List.ofSeq sources.Keys do this.restoreNative hwnd
 
     member this.startBadges(members:Set<IntPtr>, strip:TabStrip) =
@@ -637,7 +653,10 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool, ?reportPreviews:st
                 // An existing per-window AppID belongs to the application.
                 for hwnd in wanted do
                     let owner = identity hwnd
-                    if fst owner<>0 && isNull(Win32Helper.GetWindowAppId hwnd) then
+                    if fst owner<>0 && not (TaskbarPreview.needsBadgeSource (Win32Helper.GetClassName hwnd)) then
+                        snapOnly.Add(hwnd,(owner,TaskbarStyle.hasButton hwnd))
+                        snap.settle hwnd |> ignore
+                    elif fst owner<>0 && isNull(Win32Helper.GetWindowAppId hwnd) then
                         let originalBit = TaskbarStyle.hasButton hwnd
                         Win32Helper.SetWindowAppId(hwnd,appId)
                         sources.Add(hwnd,(owner,originalBit))

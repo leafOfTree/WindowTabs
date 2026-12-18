@@ -59,7 +59,7 @@ type private LaunchRun =
       mutable progress:string }
 
 type WindowLaunchTracker(?start:GroupTemplateItem -> Process, ?timeout:TimeSpan, ?associated:string -> string,
-                           ?isManual:GroupInfo -> bool) =
+                           ?isManual:GroupInfo -> bool, ?rediscover:IntPtr -> unit) =
     let os = OS()
     let startItem kind package item =
         match start with
@@ -80,10 +80,21 @@ type WindowLaunchTracker(?start:GroupTemplateItem -> Process, ?timeout:TimeSpan,
     let timer = new Timer(Interval=200)
     let claimed = Dictionary<IntPtr,int * LaunchRun>()
     let folders = Dictionary<IntPtr,Threading.Tasks.Task<string option>>()
+    let deferred = HashSet<IntPtr>()
+    let identified = HashSet<IntPtr>()
     let closed run = run.group |> Option.exists(GroupPlacement.live >> not)
     let isExplorer (window:Window) =
         let name = window.className
         name="CabinetWClass" || name="ExploreWClass"
+    let pendingFolder hwnd =
+        active |> Seq.exists(fun run ->
+            not (closed run) &&
+            (run.waiting |> List.exists(fun launch ->
+                launch.folder.IsSome && launch.attaching.IsNone && not (launch.before.Contains hwnd))))
+    let waitForFolder hwnd =
+        match claimed.TryGetValue hwnd with
+        | true,(_,run) -> active.Contains run && run.group.IsNone
+        | _ -> not (identified.Contains hwnd) && pendingFolder hwnd
     let hasExited (child:Process) = try child.HasExited with _ -> false
     let release launch = launch.child |> Option.iter(fun child -> child.Dispose())
     let restoreAttention run =
@@ -167,6 +178,7 @@ type WindowLaunchTracker(?start:GroupTemplateItem -> Process, ?timeout:TimeSpan,
         match folders.TryGetValue hwnd with
         | true,task when task.Status=Threading.Tasks.TaskStatus.RanToCompletion ->
             folders.Remove hwnd |> ignore
+            if task.Result.IsSome then identified.Add hwnd |> ignore
             task.Result
         | true,_ -> None
         | _ ->
@@ -525,9 +537,15 @@ type WindowLaunchTracker(?start:GroupTemplateItem -> Process, ?timeout:TimeSpan,
                     | Template _ -> finishTemplate run
                     | _ -> finish run
                 elif run.elapsed.ElapsedMilliseconds>=1000L then showProgress run
+        // Release unrelated windows after the first known path, or when the launch expires.
+        for hwnd in deferred |> Seq.toArray do
+            if not (waitForFolder hwnd) then
+                deferred.Remove hwnd |> ignore
+                if not (claimed.ContainsKey hwnd) then rediscover |> Option.iter(fun retry -> retry hwnd)
         if active.Count=0 then
             claimed.Clear()
             folders.Clear()
+            identified.Clear()
         if active.Count>0 then timer.Start())
 
     member _.IsBusy = active.Count>0
@@ -536,11 +554,11 @@ type WindowLaunchTracker(?start:GroupTemplateItem -> Process, ?timeout:TimeSpan,
     member _.Owns(window,group:IGroup) =
         destinationFor window |> Option.exists(fun target -> obj.ReferenceEquals(target,group))
     member _.HasPendingFolderFor(window:Window) =
-        active.Count>0 && isExplorer window &&
-        (active |> Seq.exists(fun run ->
-            not (closed run) &&
-            (run.waiting |> List.exists(fun launch ->
-                launch.folder.IsSome && launch.attaching.IsNone && not (launch.before.Contains window.hwnd)))))
+        active.Count>0 && isExplorer window && waitForFolder window.hwnd
+    member this.DeferFolder(window:Window) =
+        if not (this.HasPendingFolderFor window) then false else
+        deferred.Add window.hwnd |> ignore
+        true
     member _.Open(template:GroupTemplate) = beginRun (Template template) None template.items timeout
     member _.NewTab(group:GroupInfo,anchor,path) =
         beginRun (NewTab anchor) (Some group) [WindowLaunch.item path] timeout
@@ -575,3 +593,5 @@ type WindowLaunchTracker(?start:GroupTemplateItem -> Process, ?timeout:TimeSpan,
             active.Clear()
             claimed.Clear()
             folders.Clear()
+            deferred.Clear()
+            identified.Clear()

@@ -90,7 +90,10 @@ let groupingPriority() =
     let unexpected() = failwith "A lower-priority source consumed the window"
     let none() = None
     let choose dropped requested restored rule automatic : Program.GroupingPolicy.Source * int option =
-        Program.GroupingPolicy.choose dropped requested restored rule automatic
+        Program.GroupingPolicy.choose dropped requested (fun () -> false) restored rule automatic
+    let pending = Program.GroupingPolicy.choose false none (fun () -> true) unexpected unexpected unexpected
+    check (pending = (Program.GroupingPolicy.PendingFolder,(None:int option)))
+        "An unresolved Explorer launch reached restoration, rules or automatic grouping"
     check (choose true unexpected unexpected unexpected unexpected = (Program.GroupingPolicy.Dropped,None))
         "An explicit drop lost priority"
     check (choose false (fun () -> Some 10) unexpected unexpected unexpected = (Program.GroupingPolicy.Requested,Some 10))
@@ -1534,6 +1537,21 @@ let main() =
                     check ordered "Manual restore completed before the middle window was inserted in saved order"
                     check (children.Count=3 && templateHandles.Count=3) "Overlapping restores launched the same application twice"
                     printfn "PASS: repeated manual restore launched one process and restored native tab order."
+                    // A shortcut sent to a running instance must leave the existing group intact.
+                    let existing = (groupOf first).Value
+                    let original = existing.windows.list
+                    let pipe = "WindowTabs.Test.Template."+Guid.NewGuid().ToString("N")
+                    use server = new CommandServer(pipe,fun args -> dispatcher.Send(fun () -> program.execute(CommandLine.parse args)))
+                    let sent = Threading.Tasks.Task.Run(fun () ->
+                        CommandPipe.send pipe [|"--command";"new-group-from-template";recipe.name|] 3000)
+                    pumpUntil "Template shortcut did not get a reply" (fun () -> sent.IsCompleted)
+                    check (sent.Result=Some(Result.Ok "")) "Running instance rejected the named template"
+                    pumpUntil "Template shortcut did not finish" (fun () -> templateHandles.Count=5 && not launcher.IsBusy)
+                    let fresh = templateHandles |> Seq.skip 3 |> Set.ofSeq
+                    let opened = (groupOf (Set.minElement fresh)).Value
+                    check (opened.hwnd<>existing.hwnd && Set.ofList opened.windows.list=fresh &&
+                           (groupOf first).Value.hwnd=existing.hwnd && existing.windows.list=original)
+                          "Template shortcut regrouped the existing windows"
                 finally
                     discovery.Stop()
                     for child in children.Values do

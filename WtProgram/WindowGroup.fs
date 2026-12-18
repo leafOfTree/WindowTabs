@@ -3214,16 +3214,23 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     /// Each multi-item template run owns a fresh group. Other tabs stay responsive.
     member this.quietTemplateStart hwnd =
         templateAttention.Start hwnd
+        // Windows may already be flashing the native button before discovery claims the window.
+        Win32Helper.FlashWindow(hwnd,FlashWindowExFlags.FLASHW_STOP,0)
         if this.ts.attentionColor(Tab hwnd).IsSome then this.flashTab(Tab hwnd,false)
     member _.finishTemplateLaunch() =
         templateAttention.Finish transitionClock.ElapsedMilliseconds
         DebugLog.write "Template launch finished"
     member _.isTemplateStarting hwnd = templateAttention.Starting hwnd
         
+    member private this.suppressStartupFlash hwnd =
+        if not (templateAttention.Suppress(hwnd,transitionClock.ElapsedMilliseconds)) then false else
+        if this.windows.contains(hwnd) then Win32Helper.FlashWindow(hwnd,FlashWindowExFlags.FLASHW_STOP,0)
+        true
+
     member this.shellEvents(hwnd, evt) =
         // The shell hook runs on the group STA. A queued callback can run after
         // the launch has finished, so discard startup flashes at receipt too.
-        if evt=ShellEvent.HSHELL_FLASH && templateAttention.Suppress(hwnd,transitionClock.ElapsedMilliseconds) then
+        if evt=ShellEvent.HSHELL_FLASH && this.suppressStartupFlash hwnd then
             DebugLog.writef "Startup attention suppressed: hwnd=%A" hwnd
         else this.dispatchShellEvent(hwnd,evt)
 
@@ -3233,7 +3240,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         | ShellEvent.HSHELL_FLASH ->
             // A launch can claim the tab between receipt and dispatch.
             if this.windows.contains(hwnd) &&
-               this.windows.count > 1 && not (templateAttention.Suppress(hwnd,transitionClock.ElapsedMilliseconds)) then
+               this.windows.count > 1 && not (this.suppressStartupFlash hwnd) then
                 DebugLog.writef "Tab attention shown: hwnd=%A" hwnd
                 this.flashTab(Tab(hwnd), true)
         | ShellEvent.HSHELL_REDRAW ->

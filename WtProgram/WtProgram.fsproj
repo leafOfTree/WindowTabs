@@ -59,7 +59,6 @@
     <Compile Include="Shared\Dpi.fs" />
     <Compile Include="Shared\Win32.fs" />
     <Compile Include="Shared\VirtualDesktop.fs" />
-    <Compile Include="Shared\WindowIconCache.fs" />
     <Compile Include="Shared\WindowPlacementQueue.fs" />
     <Compile Include="Shared\AppearanceModel.fs" />
     <Compile Include="Shared\AppIdentity.fs" />
@@ -92,6 +91,7 @@
     <Compile Include="Shared\SettingsColors.fs" />
     <Compile Include="Shared\Shell.fs" />
     <Compile Include="Shared\TabIcons.fs" />
+    <Compile Include="Shared\WindowIconCache.fs" />
     <Compile Include="Shared\GestureGlyph.fs" />
     <Compile Include="Shared\ThemedMenu.fs" />
     <Compile Include="Shared\AnimationWindow.fs" />

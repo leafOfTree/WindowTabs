@@ -48,6 +48,10 @@ let main() =
     check (sync true) "A new event did not restart recovery"
     refuse <- false
     check (not (sync false) && List.ofSeq previews=strip && status="ok 4/4") "Delayed recovery failed"
+    check (not (TaskbarPreview.needsBadgeSource "CabinetWClass") &&
+           not (TaskbarPreview.needsBadgeSource "ExploreWClass") &&
+           TaskbarPreview.needsBadgeSource "Chrome_WidgetWin_1")
+        "Explorer registered duplicate native previews or other apps lost their notification badges"
     let changes = ResizeArray<IntPtr * bool>()
     let mutable shell = IntPtr(1)
     let visibility = TaskbarVisibility(changes.Add,shellIdentity=(fun () -> shell))
