@@ -74,7 +74,7 @@ the full default suite when evaluating the CI coverage floors.
 
 `GroupOperations` runs all group sizes and checks on every run. Its dispatch
 measurements normally use a warm-up and up to four repeats. Set
-`WINDOWTABS_GROUP_BENCHMARKS=1` for the [full dispatch timing samples](performance.md#click-activation-and-grouped-operations-2026-10-04).
+`WINDOWTABS_GROUP_BENCHMARKS=1` for the [full dispatch timing samples](performance.md#grouped-operations).
 
 GroupLifecycle exercises real, hidden helper HWNDs through the production desktop
 and group STAs: add, duplicate add, queued remove-then-add, reorder, cross-group transfer, removal after
@@ -152,7 +152,7 @@ interactive desktop and is not part of the focus-safe default suite.
 GitHub's separate **Desktop E2E Hosted** workflow runs Full on pull requests
 using an isolated `windows-2022` VM, verifying exit/restart and 1,320 switches
 like the release does; Quick remains a manual choice. See the linked E2E guide
-for run evidence, activation requirements and remaining limitations.
+for diagnostics, activation requirements and remaining limitations.
 
 | Risk | Existing evidence | Next validation |
 | --- | --- | --- |
@@ -175,42 +175,29 @@ Neither percentage proves correctness. Each fixed defect should get a reproducin
 regression assertion. Real desktop E2E should use isolated test accounts/settings
 and deterministic helper windows before adding third-party application scenarios.
 
-## Teardown investigation (2026-09-30)
+## Native test teardown
 
-A native debugger reproduced the uninstrumented SettingsEditors crash on run 10.
-The full dump and Microsoft symbols showed:
+Run each suite through `TestInit.run main`. It enables visual styles, starts a
+WinForms message loop, runs the body once on Idle and propagates failures.
+Calling `DoEvents` alone can leave WinForms' hosted menu hook installed. A
+callback during CLR shutdown caused intermittent crashes in SettingsEditors.
+TestEntry checks the hook before reporting completion and fails if the
+private .NET Framework fields used for that check change.
 
+## Passive desktop sampling
+
+[Measure-P1Scenario.ps1](../tests/Measure-P1Scenario.ps1) samples foreground,
+capture, placement and resource counters without injecting input. Supply the
+actual WindowTabs PID and any application PIDs. The collector writes metadata
+and JSONL samples under ignored `tests/Debug/p1/`. It omits titles and paths.
+For selection problems across permission levels, use the
+[input isolation procedure](input-isolation-probe.md).
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tests/Measure-P1Scenario.ps1 -WindowTabsId 1234 -ApplicationIds 5678 -DurationSeconds 60 -IntervalMs 100 -Label native-alt-tab
+powershell -NoProfile -ExecutionPolicy Bypass -File tests/Measure-P1Scenario.ps1 -WindowTabsId 1234 -DurationSeconds 10800 -IntervalMs 5000 -Label lifecycle-soak -ResourcesOnly
 ```
-clr!WaitForEndOfShutdown -> combase!CoWaitForMultipleHandles
-  -> user32!PeekMessageW -> user32!DispatchHookW
-  -> clr!UMThunkStubRareDisableWorker -> clr!COMPlusThrowBoot (0xc0020001)
-```
 
-SOS identified a rooted
-`ToolStripManager.ModalMenuFilter.HostedWindowsFormsMessageHook` with
-`isHooked = true`. The callback occurred on the main STA, not the SystemEvents
-thread. Popup tests had executed without `Application.Run`; `DoEvents` does not
-make `Application.MessageLoop` true. The hosted menu hook could therefore remain
-active while CLR shutdown was pumping messages.
-
-All eight scripts now call `TestInit.run main`. The helper starts a real WinForms
-message loop, invokes the body once on Idle, exits the loop and propagates failures.
-Visual styles are enabled before the loop starts, matching production startup;
-enabling them inside the test body is too late for WinForms DPI initialization.
-The native DPI transition regression passed three fresh processes after this fix.
-TestEntry checks for an active hosted menu hook before declaring completion. This
-read-only diagnostic uses .NET Framework 4.8 private field names and fails clearly
-if they change; it never clears fields or unhooks through reflection. UI exceptions
-are raised as failures instead of opening modal error dialogs.
-
-The old SettingsEditors execution path was tested with this guard and failed
-deterministically with "WinForms hosted menu hook is still active". The corrected
-SettingsEditors ran 20 fresh processes without retries or crashes. Debugger tools,
-symbols and the full dump remain local ignored diagnostics under `tests/Debug`;
-they are not dependencies of the tests or CI.
-
-The complete post-fix coverage run passed all eight suites on their first attempt:
-52.6% lines (5016/9532) and 45.0% branches (1674/3712), above the 45%/40% CI
-floors. The Release build, isolated assembly smoke and injected paint-failure
-probe also passed. These figures describe that local source snapshot; concurrent
-application changes can alter the coverage denominator.
+Samples are sequential and may miss short events. A null counter means
+unavailable. The CLR heap counter reflects the last collection. Process exit
+or PID reuse fails the run and leaves partial evidence for inspection.

@@ -103,9 +103,9 @@ Search must not instantiate unopened pages. Page selection reuses controls. Them
 
 No setting exposed by the settings UI requires restarting WindowTabs after the live-update fixes below.
 The taskbar default is deliberately scoped to **new groups**, which its description states. Settings a group can override from its tab menu (tab position, auto-hide, taskbar icons) carry an (i) button that says so.
-The preview's default tab position and vertical column width are also scoped to new
-groups and saved in settings. Individual groups retain their menu position and
-resized width when these defaults change.
+Changing tab position or column width updates existing groups, including
+those with a local override for that setting. Changing one preserves the other.
+The global alignment changes only directions without a group override.
 
 | Setting | Effect and limitations | Runtime path |
 | --- | --- | --- |
@@ -115,8 +115,8 @@ resized width when these defaults change.
 | Auto-hide tabs (Never / When maximized / Always) | Updates existing groups immediately; "maximized" means the window is maximized or its tabs sit inside it for lack of room above (`TabStrip.isShownInside`), which covers top snaps and windows moved against the top edge; a mode chosen in a group's tab menu takes priority. Pointer, drag and menu state still control expansion. Replaces the former `autoHide` and `minimalMode` toggles, which are migrated on load (minimal mode → Always) and dropped on save. | `TabStripDecorator.initAutoHide` subscription |
 | Show tabs briefly after switching | Updates existing groups immediately; expands auto-hidden tabs for about a second after a tab switch, in either auto-hide mode. Defaults on, except for legacy minimal mode; an explicitly saved value is preserved. Hidden in the page while auto-hide is Never. | `TabStripDecorator.initAutoHide` subscription |
 | Align tabs | Updates both normal and maximized positions in existing groups. A position explicitly chosen in the tab menu stays overridden for that direction. Previously applied only to new groups. | `TabStripDecorator` → `TabStrip.setDefaultAlignment` |
-| Default tab position (preview); default vertical column width | Saved across restarts and used by new groups. Existing groups retain their layout; their tab menu and exposed column edge provide individual overrides. Width is stored in logical pixels, from 120 to 420. | `SettingsCatalog` → `Settings` → `TabStrip` initialization |
-| Show icons only | Off by default. Updates existing groups immediately and seeds new tab strips; like the tab position, it replaces a group's menu choice when it changes. A group's choice from its tab menu is part of its tab layout, so it is saved on its windows and in workspaces and goes with a window into the next group it starts. A width from the settings or a layout keeps icons only; dragging a vertical column's edge out shows the titles. An icons-only vertical column slides open to a sidebar's width (`max 250 columnWidth`) as soon as the pointer comes onto it, animated as auto-hide is, then the tab under the pointer waits for its tip and preview as usual, in the direction its edge resizes it, so over the window only when it sits inside it (transient, not saved; `TabStrip.stepHoverOpen`); dragging its edge then keeps titles at the width let go, while a press without a drag changes nothing. Layouts saved before this choice existed show titles. | `SettingsCatalog` → `Settings` → `TabStrip` initialization; `GroupTabLayout` |
+| Position tabs and vertical column width | Apply immediately to open groups and seed new ones. The column defaults to 220 logical pixels and accepts 48–420. At 48 it shows icons only. | `SettingsCatalog` → `TabStripDecorator` subscriptions → `TabStrip` |
+| Show icons only | Off by default. Updates existing groups immediately and seeds new tab strips; like the tab position, it replaces a group's menu choice when it changes. A group's choice from its tab menu is part of its tab layout, so it is saved on its windows and in workspaces and goes with a window into the next group it starts. A width from the settings or a layout keeps icons only. Hovering a vertical icon keeps the column narrow and shows the title after a pause. When window previews are enabled, inactive tabs also show a thumbnail. Dragging the column edge out restores titles. Layouts saved before this choice existed show titles. | `SettingsCatalog` → `Settings` → `TabStrip` initialization; `GroupTabLayout` |
 | Window behavior | The tab menu and palette save both switches independently. Keeping each window’s size and position parks inactive windows so their edges cannot stick out behind the active window. With **Keep inactive windows off-screen** enabled, inactive windows stay off-screen even when they share a frame. Older layouts with an automatic second check restore only the first switch. | `WindowGroup`, `WindowTabLayout`, `WorkspaceData` |
 | Combine taskbar icons per group | Global preference applies to new groups. Use an existing group's tab menu to change that group without restarting the app. Taskbar plugin and preview-window lifetime are tied to the group; the existing menu action rebuilds it. Automatically rebuilding every group could discard its local state and interrupt interaction, so this remains explicitly scoped. | `GroupInfo` plugin creation; `Desktop.restartGroup` |
 | Notification badges | Follow the group's actual taskbar combination automatically. Only windows without their own explicit AppID participate. Separating buttons restores the borrowed window style and clears only IDs assigned by WindowTabs. | `SuperBarPlugin` |
@@ -136,6 +136,31 @@ resized width when these defaults change.
 | Workspaces | Two parts: Groups now, with Edit groups… opening the group editor over the desktop as it is; and Saved workspaces, where Save/edit changes stored layouts (Edit, or double-click or Enter on an item) and Restore applies them when invoked. | `WorkspaceModel`, `Program.editGroups` |
 
 New group subscriptions marshal changes onto the group thread and are disposed on group exit.
+
+## Vertical tabs
+
+Choose Left or Right under **Position tabs** for a column. The tab menu
+changes just that group. Its position, width and alignment travel with the
+open windows across group rebuilds and restarts. Workspaces store these
+choices separately. See [remembered layouts](architecture.md#taskbar-recovery-and-remembered-layouts).
+
+`WindowDecorator.sideFit` chooses the monitor with the largest overlap with
+the owner. The column sits outside when it fits on that monitor. Otherwise
+it overlays the visible edge below a 32-pixel caption inset. Maximized windows
+use the work area to exclude invisible borders. The overlay may cover an app
+scrollbar. All sizes here are logical pixels.
+
+Rows are at least 32 pixels high. Alignment runs from top to bottom. An
+overflowing column scrolls to the selected tab. During a drag, holding a tab
+near the top or bottom scrolls one row every 80 ms. Moving away or leaving
+the target stops scrolling. Transfers between rows and columns preserve the
+relative grab point.
+
+Auto-hide reveals the column from its attached edge. Its collapsed strip is
+4 pixels wide and the revealed area allows 16 pixels of pointer tolerance
+beyond the outside edge. Revealing an icon column keeps its narrow width.
+See [TabInteraction and DpiLayout](testing.md#local-commands) for hover,
+resizing, transfer and placement checks.
 
 ## Validation
 

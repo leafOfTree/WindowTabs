@@ -31,13 +31,32 @@ Measured on Windows 11 at 125% with a request/push log:
 | `DwmInvalidateIconicBitmaps` then push | The taskbar then asks again on every hover; the push is ignored |
 | Push again 250 ms after a request, while the preview is open | No layout change while open |
 | Push early, plus re-push a second after each request burst | Fitted slots in three rounds of scripted hovers, but in real use the first preview after a while was still wide; reverted |
-| Native grouping by a shared AppUserModelID (branch `native-taskbar-grouping`) | Native, live, correctly shaped previews. But clicking the button needs a mouse-hook intercept, reordering and icon changes flicker, other apps' window IDs are rewritten, and UWP and administrator windows can't join. See [native-taskbar-grouping.md](native-taskbar-grouping.md) |
+| Native grouping by a shared AppUserModelID (branch `native-taskbar-grouping`) | Native, live, correctly shaped previews. But clicking the button needs a mouse-hook intercept, reordering and icon changes flicker, other apps' window IDs are rewritten, and UWP and administrator windows can't join. See [the prototype findings](#native-grouping-experiment) |
+
+## Native grouping experiment
+
+The Windows 11 prototype at `f596164a` assigned a common AppUserModelID
+to windows in other processes through `SHGetPropertyStoreForWindow`.
+Explorer showed live previews with the correct proportions and Peek.
+Several constraints made this unsuitable for the production grouping path.
+
+- Thumbnail order followed ID assignment. Reordering required reassigning
+  IDs, and Explorer cached the button icon until the ID changed. Both
+  operations could flicker.
+- Clearing the ID returned `0x8007007B`. A normal exit restored the original
+  IDs obtained via the undocumented shell app resolver. A crash left the
+  windows grouped until they closed. Apps that manage their own IDs may
+  overwrite the assignment.
+- Calculator's UWP frame retained its own button. Setting the ID of an
+  elevated window from an ordinary process returned access denied.
+- A click opened the Windows preview list and blocked foreground activation.
+  Intercepting clicks using a mouse hook and UI Automation disabled dragging
+  those buttons along the taskbar.
+
+The experiment covered preview layout and grouping. Snap shortcut behaviour
+was tested separately with the proxy design.
 
 ## Keeping the proxy and native Snap shortcuts (2026-12-15)
-
-The [native grouping prototype](native-taskbar-grouping.md) is a historical
-experiment from `f596164a`. It tested preview layout and grouping. It did not
-establish whether Win+Arrow works in the proxy design.
 
 Keep the group button and its ordered preview windows. Removing their ownership
 chain previously let windows appear on other virtual desktops (`fb9eb2d5`).
