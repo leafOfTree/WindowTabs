@@ -1127,8 +1127,6 @@ MouseGestures.everywhere	En todas partes
 MouseGestures.allApps	Todas las aplicaciones
 MouseGestures.addApp	Añadir aplicación
 MouseGestures.addAction	Añadir acción
-MouseGestures.drawInstead	Dibujar un gesto con el ratón
-MouseGestures.hideDrawing	Ocultar el área de dibujo
 MouseGestures.editAction	Editar acción
 MouseGestures.gesture	Gesto
 MouseGestures.action	Acción
@@ -1156,13 +1154,8 @@ MouseGestures.forward	Adelante
 MouseGestures.closeWebTab	Cerrar pestaña del navegador
 MouseGestures.upOneFolder	Subir a la carpeta superior
 MouseGestures.pickOne	Elige un gesto
-MouseGestures.orDraw	Elige un gesto arriba o dibújalo aquí con el ratón
 MouseGestures.thisApp	Esta aplicación
 MouseGestures.findCommand	Buscar comandos
-MouseGestures.keepGoing	Sigue dibujando…
-MouseGestures.tooShort	Demasiado corto, inténtalo de nuevo
-MouseGestures.tooMany	Más de dos trazos
-MouseGestures.notRecognized	Gesto no reconocido. Dibuja como máximo dos trazos, hacia arriba, abajo, izquierda o derecha.
 MouseGestures.usedEverywhere	Acción global
 MouseGestures.used	Asignado
 MouseGestures.replaceAction	Sustituir acción
@@ -1207,15 +1200,11 @@ MouseGestures.customCommandsEmpty	Aún no se han añadido programas ni comandos 
 AppRules.differentPermissions	Permisos distintos
 AppRules.permissionGuide	Puedes agrupar las aplicaciones marcadas con «Permisos distintos». Para combinar iconos en la barra de tareas, ejecuta WindowTabs y todas las aplicaciones del grupo con los mismos permisos. Usa permisos estándar siempre que sea posible.
 AppRules.permissionHint	Permisos distintos. Puedes agrupar pestañas, pero el cambio de ventana podría estar limitado. Para combinar iconos en la barra de tareas, ejecuta WindowTabs y todas las aplicaciones del grupo con los mismos permisos.
-AppRules.addApplication	Añadir aplicación
 AppRules.deleteRule	Eliminar
-AppRules.applicationRuleExists	Esta aplicación ya tiene una regla de agrupación.
 AppRules.groupingRules	Grupos de varias aplicaciones
 AppRules.applications	Aplicaciones
 AppRules.addGroup	Añadir grupo
 AppRules.noGroups	Pulsa «Añadir grupo» para agrupar ventanas de varias aplicaciones.
-AppRules.selectRule	Selecciona el grupo o la regla que quieras editar. Los cambios se guardan automáticamente.
-AppRules.newRule	Nueva regla
 AppRules.groupRulesHelp	Reúne ventanas de varias aplicaciones. Haz clic en una aplicación del grupo para filtrar sus ventanas por título de ventana o de pestaña, clase de ventana o línea de comandos, o para quitarla del grupo. Si una regla activa abarca todas sus ventanas, no podrás cambiar sus ajustes en la lista superior.
 AppRules.handMadeHelp	Crea un grupo con «Nuevo grupo» o arrastra las pestañas para juntarlas. Al reiniciarse, WindowTabs restaura los grupos de las ventanas que siguen abiertas antes de aplicar las reglas y la agrupación automática. «Desagrupar» borra el grupo y separa sus ventanas abiertas.
 AppRules.application	Aplicación
@@ -1228,10 +1217,7 @@ AppRules.findApplication	Buscar una aplicación
 AppRules.applicationFiles	Aplicaciones (*.exe)|*.exe
 AppRules.allWindows	Todas las ventanas
 AppRules.targetGroup	Grupo de destino
-AppRules.chooseGroup	Grupo existente
 AppRules.enabled	Activado
-AppRules.addRule	Añadir regla
-AppRules.invalidRule	Regla de agrupación no válida
 AppRules.requiredFields	Selecciona una aplicación y un grupo de destino.
 AppRules.requiredTitle	Escribe el texto que debe coincidir.
 AppRules.windowTitle	Título de la ventana
@@ -1246,7 +1232,6 @@ AppRules.menuHeading	Ventanas que se incluirán
 AppRules.noArguments	No se encontraron argumentos de inicio para las ventanas abiertas de esta aplicación.
 AppRules.openWindowsNow	Haz clic en un valor para añadirlo. Basta con que coincida una línea.
 AppRules.noOpenWindows	La aplicación no tiene ninguna ventana abierta.
-AppRules.chipTip	Incluye todas las ventanas o filtra por título de ventana o de pestaña, clase de ventana o línea de comandos. También puedes quitar la aplicación del grupo.
 AppRules.description	Elige qué aplicaciones tendrán pestañas. La agrupación automática reúne las ventanas de una aplicación en un solo grupo. Despliega una aplicación para ver sus ventanas.
 AppRules.tabs	Pestañas
 AppRules.autoGroup	Agrupación automática

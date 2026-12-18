@@ -1127,8 +1127,6 @@ MouseGestures.everywhere	Em todo lugar
 MouseGestures.allApps	Todos os aplicativos
 MouseGestures.addApp	Adicionar aplicativo
 MouseGestures.addAction	Adicionar ação
-MouseGestures.drawInstead	Desenhe com o mouse
-MouseGestures.hideDrawing	Ocultar a área de desenho
 MouseGestures.editAction	Editar ação
 MouseGestures.gesture	Gesto
 MouseGestures.action	Ação
@@ -1156,13 +1154,8 @@ MouseGestures.forward	Avançar
 MouseGestures.closeWebTab	Fechar aba do navegador
 MouseGestures.upOneFolder	Subir uma pasta
 MouseGestures.pickOne	Escolha um gesto
-MouseGestures.orDraw	Escolha um gesto acima ou desenhe um aqui com o mouse
 MouseGestures.thisApp	Este aplicativo
 MouseGestures.findCommand	Pesquisar comandos
-MouseGestures.keepGoing	Continue desenhando…
-MouseGestures.tooShort	Muito curto, tente novamente
-MouseGestures.tooMany	Mais de dois traços
-MouseGestures.notRecognized	Gesto não reconhecido. Faça no máximo dois traços, para cima, para baixo, para a esquerda ou para a direita.
 MouseGestures.usedEverywhere	Ação global
 MouseGestures.used	Atribuído
 MouseGestures.replaceAction	Substituir ação
@@ -1207,15 +1200,11 @@ MouseGestures.customCommandsEmpty	Nenhum programa ou comando personalizado adici
 AppRules.differentPermissions	Permissões diferentes
 AppRules.permissionGuide	Você pode agrupar apps marcados com “Permissões diferentes”. Para combinar ícones na barra de tarefas, execute o WindowTabs e todos os apps do grupo com as mesmas permissões. Prefira permissões padrão.
 AppRules.permissionHint	Permissões diferentes. É possível agrupar abas, mas a troca de janelas pode ser limitada. Para combinar ícones na barra de tarefas, execute o WindowTabs e todos os apps do grupo com as mesmas permissões.
-AppRules.addApplication	Adicionar aplicativo
 AppRules.deleteRule	Excluir
-AppRules.applicationRuleExists	Este aplicativo já tem uma regra de agrupamento.
 AppRules.groupingRules	Grupos com vários aplicativos
 AppRules.applications	Aplicativos
 AppRules.addGroup	Adicionar grupo
 AppRules.noGroups	Clique em “Adicionar grupo” para reunir janelas de vários aplicativos.
-AppRules.selectRule	Selecione um grupo ou uma regra para editar. As alterações são salvas automaticamente.
-AppRules.newRule	Nova regra
 AppRules.groupRulesHelp	Reúna janelas de vários aplicativos. Clique em um aplicativo do grupo para filtrar por título da janela ou da aba, classe da janela ou linha de comando, ou para remover o aplicativo do grupo. Se uma regra ativa abranger todas as janelas do aplicativo, não será possível alterar as configurações dele na lista acima.
 AppRules.handMadeHelp	Use “Novo grupo” ou arraste as abas para reuni-las. Ao reiniciar, o WindowTabs restaura os grupos das janelas ainda abertas antes de aplicar as regras e o agrupamento automático. “Desagrupar” remove o grupo e separa as janelas abertas.
 AppRules.application	Aplicativo
@@ -1228,10 +1217,7 @@ AppRules.findApplication	Procurar um aplicativo
 AppRules.applicationFiles	Aplicativos (*.exe)|*.exe
 AppRules.allWindows	Todas as janelas
 AppRules.targetGroup	Grupo de destino
-AppRules.chooseGroup	Grupo existente
 AppRules.enabled	Ativado
-AppRules.addRule	Adicionar regra
-AppRules.invalidRule	Regra de agrupamento inválida
 AppRules.requiredFields	Selecione um aplicativo e um grupo de destino.
 AppRules.requiredTitle	Digite o texto que deve corresponder.
 AppRules.windowTitle	Título da janela
@@ -1246,7 +1232,6 @@ AppRules.menuHeading	Janelas a incluir
 AppRules.noArguments	Nenhum argumento de inicialização foi encontrado para as janelas abertas deste aplicativo.
 AppRules.openWindowsNow	Clique em um valor para adicioná-lo. Basta que uma das linhas corresponda.
 AppRules.noOpenWindows	O aplicativo não tem nenhuma janela aberta.
-AppRules.chipTip	Inclua todas as janelas ou filtre por título da janela ou da aba, classe da janela ou linha de comando. Você também pode remover o aplicativo do grupo.
 AppRules.description	Escolha quais aplicativos terão abas. O agrupamento automático reúne as janelas de um aplicativo em um só grupo. Expanda um aplicativo para ver suas janelas.
 AppRules.tabs	Abas
 AppRules.autoGroup	Agrupamento automático

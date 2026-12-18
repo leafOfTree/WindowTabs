@@ -44,6 +44,11 @@ type TabStrip(monitor:ITabStripMonitor) as this =
     let mutable renderedShift = Pt.empty
     let mutable buttonArea = Rectangle.Empty
     let mutable visibleSpan : (int * int) option = None
+    let mutable spanFrozen = false
+    let mutable spanTarget : (int * int) option = None
+    let mutable spanStart = 0,0
+    let centreTimer = new Timer(Interval=15)
+    let centreClock = Diagnostics.Stopwatch()
     let mutable mergePreview = false
     let mutable previewDirty = false
     // Re-enter the render listener after a deferred paint so it tracks the new tab data.
@@ -68,19 +73,6 @@ type TabStrip(monitor:ITabStripMonitor) as this =
     let numberBadgesCell = Bemo.Cell<bool>(Cell, false, (=))
     /// Seeded by the setting; the group's own choice then goes with its tab layout.
     let iconOnlyCell = Cell.create(Services.settings.getValue("showIconsOnly").cast<bool>())
-    /// An icons-only column opens to its full width while the pointer rests on it, as a browser's
-    /// collapsed side bar does. Presentation only: the saved layout stays icons only.
-    let hoverOpenCell = Cell.create(false)
-    /// Opens the column on the turn after the pointer comes onto it; once open, waits for a menu
-    /// of the strip to close before it can shut.
-    let hoverOpenTimer = new Timer(Interval=1)
-    /// How far the column has opened, eased from 0 to 1, as it widens and narrows in the time an
-    /// auto-hidden strip takes to expand.
-    let mutable hoverOpenShare = 0.0
-    let mutable hoverOpenFrom = 0.0
-    let hoverOpenClock = Diagnostics.Stopwatch()
-    let hoverOpenAnimation = new Timer(Interval=15)
-    let mutable ownMenuShown = false
     let dockCell = Cell.create(
         match Services.settings.getValue("tabPosition") :?> string with
         | "Left" -> TabDockLeft
@@ -152,6 +144,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
     let pointerOverCell = Bemo.Cell<bool>(Cell, false, (=))
     let marked = Cell.create(Set.empty<Tab>)
     let batchMask = Bemo.Cell<Set<Tab>*bool>(Cell,(Set.empty,false),(=))
+    let rowCovered = Bemo.Cell<bool>(Cell,false,(=))
     let tabInfoCell = Cell.create(Map2():Map2<Tab,TabInfo>)
     let layeredWindowCell = Cell.create(None)
     let tabTint = Cell.create(Map2())
@@ -223,6 +216,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
         showInsideExport.init()
 
         revealTimer.Tick.Add(fun _ -> this.stepReveal())
+        centreTimer.Tick.Add(fun _ -> this.stepCentre(centreClock.Elapsed.TotalMilliseconds))
         reorderTimer.Tick.Add(fun _ ->
             if reorderRemaining()<=0.0 || not this.visible then
                 reorderTimer.Stop()
@@ -256,8 +250,6 @@ type TabStrip(monitor:ITabStripMonitor) as this =
                 this.updateDragScroll()
             | _ -> dragScrollTimer.Stop())
         titleTimer.Tick.Add(fun _ -> titleTimer.Stop(); this.showTitle())
-        hoverOpenTimer.Tick.Add(fun _ -> this.stepHoverOpen())
-        hoverOpenAnimation.Tick.Add(fun _ -> this.stepHoverOpenAnimation())
         scrollAnimation.Tick.Add(fun _ ->
             let active = scrollHover || columnScroll.IsSome || DateTime.UtcNow<scrollCollapseAt
             let value = scrollExpansionCell.value
@@ -302,7 +294,6 @@ type TabStrip(monitor:ITabStripMonitor) as this =
     member _.numberBadgeKeys with get() = numberBadgeKeysCell.value and set value = numberBadgeKeysCell.value <- value
     member _.numberBadges with get() = numberBadgesCell.value and set value = numberBadgesCell.value <- value
 
-    member private this.layeredWindow = layeredWindowCell.value.Value
     member private this.os = _os
     member private this.window : Window = this.os.windowFromHwnd(this.hwnd)
 
@@ -378,7 +369,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
             slide = this.slide
             direction = direction
             alignment = alignment.value.find direction
-            onlyIcons = this.isIconOnly && not this.isHoverOpen
+            onlyIcons = this.isIconOnly
             transparent = this.transparent
             dock = dockCell.value
             reserveAddButton = addButtonModeCell.value="Always"
@@ -428,7 +419,6 @@ type TabStrip(monitor:ITabStripMonitor) as this =
                 hoverCell.set(hit)
                 let tabHit = hit |> Option.filter(fun (_,part) -> not part.isAddButton)
                 this.pointTitle(hit |> Option.map(fun (tab,part) -> if part.isAddButton then AddTabHint else TabTitle tab))
-                this.armHoverOpen(pt)
                 let enableHoverActivate = Services.settings.getValue("enableHoverActivate").cast<bool>()
                 if enableHoverActivate then
                     tabHit.iter <| fun(hitTab, hitPart) -> monitor.tabActivate(hitTab)
@@ -467,94 +457,10 @@ type TabStrip(monitor:ITabStripMonitor) as this =
                 scrollAnimation.Start()
                 tipTarget <- None
                 this.hideTitle()
-                this.closeHoverOpen()
                 pointerOverCell.set(false)
                 capturedCell.set(None)
                 hoverCell.set(None)
                 heldLayoutCell.set(None))
-
-    /// The pointer on an icons-only column opens it straight away, as a browser's collapsed tab
-    /// bar does, see stepHoverOpen. The resize edge never does: the edge would move away from the
-    /// pointer about to take it.
-    member private this.armHoverOpen(pt:Pt) =
-        if hoverOpenCell.value || hoverOpenTimer.Enabled then ()
-        elif this.isVertical && this.isIconOnly && not this.isShrunk && not (this.isColumnResizeEdge pt) then
-            // On the next turn, not inside this move: opening places the strip again.
-            hoverOpenTimer.Interval <- 1
-            hoverOpenTimer.Start()
-
-    /// A menu of the strip takes the pointer from it: look again until the menu closes.
-    member private this.waitForMenu() =
-        hoverOpenTimer.Interval <- 200
-        hoverOpenTimer.Start()
-
-    member private this.closeHoverOpen() =
-        hoverOpenTimer.Stop()
-        if hoverOpenCell.value then
-            if ownMenuShown then this.waitForMenu()
-            else this.setHoverOpen(false)
-
-    member private this.pointerOnEdge =
-        let cursor = pointerSource()
-        this.isColumnResizeEdge(Pt(cursor.X-location.x,cursor.Y-location.y))
-
-    member private this.stepHoverOpen() =
-        hoverOpenTimer.Stop()
-        if hoverOpenCell.value then
-            if ownMenuShown then this.waitForMenu()
-            elif not this.pointerInside then this.closeHoverOpen()
-        elif this.visible && this.isVertical && this.isIconOnly && not this.isShrunk && this.slide.IsNone &&
-             capturedCell.value.IsNone && columnResize.IsNone && columnScroll.IsNone && rowPress.IsNone &&
-             not (OpenMenus.any()) && this.pointerInside && not this.pointerOnEdge then
-            this.setHoverOpen(true)
-            // The tab under the pointer starts its tip and preview wait again, over the opened
-            // column, as if the pointer had just come onto it.
-            tipTarget <- None
-            this.hideTitle()
-            this.refreshHover()
-
-    /// Widens or narrows the column from where it is, or at once where Windows does not animate.
-    member private this.setHoverOpen(value) =
-        this.withUpdate(fun () ->
-            hoverOpenCell.set(value)
-            if this.visible && renderedFrames>0L && TabReveal.enabled() then
-                hoverOpenFrom <- hoverOpenShare
-                hoverOpenClock.Restart()
-                hoverOpenAnimation.Start()
-            else
-                hoverOpenAnimation.Stop()
-                hoverOpenShare <- if value then 1.0 else 0.0
-            dockChangedEvent.Trigger())
-
-    member private this.stepHoverOpenAnimation() =
-        let target = if hoverOpenCell.value then 1.0 else 0.0
-        let span = TabReveal.duration*abs(target-hoverOpenFrom)
-        let t = if span<=0.0 then 1.0 else min 1.0 (hoverOpenClock.Elapsed.TotalMilliseconds/span)
-        hoverOpenShare <- hoverOpenFrom+(target-hoverOpenFrom)*TabReveal.ease t
-        if t>=1.0 then
-            hoverOpenShare <- target
-            hoverOpenAnimation.Stop()
-        this.withUpdate(fun () -> dockChangedEvent.Trigger())
-
-    /// Shuts an opened column at once, for a change of layout that leaves nothing to open.
-    member private this.dropHoverOpen() =
-        hoverOpenTimer.Stop()
-        hoverOpenAnimation.Stop()
-        hoverOpenShare <- 0.0
-        hoverOpenCell.set(false)
-
-    /// Whether a menu opened from this strip is up; menus of other windows do not hold a column open.
-    member this.ownMenuOpen with get() = ownMenuShown and set(value) = ownMenuShown <- value
-
-    /// An icons-only column shows its titles while the pointer keeps it open, and while it shuts.
-    member this.isHoverOpen = (hoverOpenCell.value || hoverOpenShare>0.0) && this.isVertical && this.isIconOnly
-
-    /// How far the column has opened, 0 to 1, for its owner to place it.
-    member this.hoverOpenProgress = if this.isVertical && this.isIconOnly then hoverOpenShare else 0.0
-
-    /// The width it opens to, in logical pixels: a sidebar's width, or wider if the column was
-    /// already given more.
-    member this.columnOpenWidth = max 250 columnWidthValue
 
     member private this.hideTitle() =
         titleTimer.Stop()
@@ -763,7 +669,6 @@ type TabStrip(monitor:ITabStripMonitor) as this =
     member private this.appearance = appearanceCell.value.Value
     member private this.top = zorderCell.value.head
     member private this.isEmpty = this.lorder.isEmpty
-    member private this.contentOffset = this.appearance.tabHeightOffset
     member private this.location = location
     // Used by native performance/regression hosts to verify that unchanged
     // hover and movement do not regenerate pixels; not a user-facing setting.
@@ -893,7 +798,9 @@ type TabStrip(monitor:ITabStripMonitor) as this =
 
     member private this.batchCovered =
         let hidden,covered = batchMask.value
-        covered || (not hidden.IsEmpty && this.lorder.list |> List.forall hidden.Contains)
+        rowCovered.value || covered || (not hidden.IsEmpty && this.lorder.list |> List.forall hidden.Contains)
+
+    member _.coverRow covered = rowCovered.set covered
 
     member _.maskBatch(hidden,covered) = batchMask.set(Set.ofList hidden,covered)
 
@@ -1016,7 +923,6 @@ type TabStrip(monitor:ITabStripMonitor) as this =
         with get() = iconOnlyCell.value || (this.isVertical && columnWidthValue=fst SettingsCatalog.columnWidthRange)
         and set(value) =
             if value<>this.isIconOnly then
-                this.dropHoverOpen()
                 iconOnlyCell.set(value)
                 if this.isVertical && not value && columnWidthValue=fst SettingsCatalog.columnWidthRange then this.columnWidth <- SettingsCatalog.columnWidthDefault
                 else
@@ -1030,7 +936,6 @@ type TabStrip(monitor:ITabStripMonitor) as this =
             endInward <- None
             try
                 this.withUpdate(fun () ->
-                    this.dropHoverOpen()
                     slideCell.set(None)
                     heldLayoutCell.set(None)
                     scrollOffsetCell.set(0)
@@ -1056,8 +961,6 @@ type TabStrip(monitor:ITabStripMonitor) as this =
         if reveal then iconOnlyCell.set(false)
         if next<>columnWidthValue || reveal then
             columnWidthValue <- next
-            // Titles shown, by the edge or a width from a layout, end a column the pointer opened.
-            if not this.isIconOnly then this.dropHoverOpen()
             dockChangedEvent.Trigger()
             layoutChangedEvent.Trigger(true)
 
@@ -1071,12 +974,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
         if not this.isVertical || this.isShrunk then false
         elif this.isColumnResizeEdge(pt) then
             this.hideTitle()
-            // A column the pointer opened resizes from the width it shows; once the edge moves it
-            // keeps that width, with titles.
-            let width =
-                if this.isHoverOpen then this.columnOpenWidth
-                elif this.isIconOnly then fst SettingsCatalog.columnWidthRange
-                else columnWidthValue
+            let width = if this.isIconOnly then fst SettingsCatalog.columnWidthRange else columnWidthValue
             columnResized <- false
             columnResize <- Some(this.toScreen(pt).x,width,(this.dock=TabDockRight) <> this.showInside)
             this.window.setCapture()
@@ -1148,14 +1046,19 @@ type TabStrip(monitor:ITabStripMonitor) as this =
     /// info) put in at `index`, and where its top left is on screen: each tab takes its shape
     /// from its place in that row, and `carried` is in front, as letting it go puts it, held up
     /// as a tab dragged in is. Changes nothing; the caller disposes the image.
-    member this.rowImageWith(extra:(Tab * TabInfo) list, index:int, carried:Tab) : Img * Pt =
+    member this.rowImageWith(extra:(Tab * TabInfo) list, index:int, carried:Tab) =
         let added = extra |> List.map fst
         let own = this.lorder.list |> List.filter(fun tab -> not(List.contains tab added))
         let at = max 0 (min index own.Length)
         let order = List.take at own @ added @ List.skip at own
         let sprite = this.carriedRowSprite(extra,order,carried,false)
-        let image = try sprite.render with _ -> Img(Sz(1,1))
-        image,this.location.add(sprite.renderBounds.Location.Pt)
+        let slots = order |> List.map(fun tab ->
+            let r = sprite.tabBounds tab
+            tab,Rect(this.location.add(r.Location.Pt),r.Size.Sz))
+        let original = List.zip this.lorder.list this.rowTabs |> Map.ofList
+        { image=(try sprite.render with _ -> Img(Sz(1,1)))
+          origin=this.location.add(sprite.renderBounds.Location.Pt)
+          slots=slots; original=original; vertical=sprite.isVertical }
 
     member this.carriedRowSprite(extra:(Tab * TabInfo) list,order:Tab list,carried,highlight) : TabStripSprite<Tab> =
         let badges = this.badges order
@@ -1590,6 +1493,28 @@ type TabStrip(monitor:ITabStripMonitor) as this =
             shortcutTarget <- Some(tab,origin)
             entryClock.Restart()
 
+    /// Interpolate the available space so tab widths, hit tests and the outline follow the row.
+    member private this.fullSpan =
+        let inset =
+            if this.showInside && this.dock=TabDockTop then this.appearance.tabIndentFlipped-this.appearance.tabIndentNormal
+            else 0
+        inset,this.size.width
+
+    member private this.stepCentre(elapsed:float) =
+        let t = min 1.0 (elapsed / 180.0)
+        let next =
+            if t>=1.0 || not this.visible then
+                centreTimer.Stop()
+                spanTarget
+            else
+                let left,right = spanStart
+                let l,r = defaultArg spanTarget this.fullSpan
+                let at a b = a + int(Math.Round(float(b-a)*TabReveal.ease t))
+                Some(at left l,at right r)
+        if visibleSpan<>next then
+            visibleSpan <- next
+            this.update()
+
     member this.setPlacement(placement, ?owner:Tab, ?frame:Rect, ?moving:bool) =
         let frameChanged = ownerFrame<>frame
         ownerFrame <- frame
@@ -1598,20 +1523,33 @@ type TabStrip(monitor:ITabStripMonitor) as this =
         let previousReserve = this.hoverButtonReserve
         let previousRight = windowRight
         // A pixel of lost room on the right must not lay out the entire row again.
-        let freeze = defaultArg moving false && not this.isVertical &&
-                     placement.bounds.size=this.size && placement.showInside=this.showInside
+        let sameRow = not this.isVertical && placement.bounds.size=this.size && placement.showInside=this.showInside
+        let freeze = defaultArg moving false && sameRow
         windowRight <- frame |> Option.map(fun bounds -> bounds.right-placement.bounds.x)
         let oldButton = if this.showsAddButton && not this.isEmpty then this.ts.buttonPlacement else None
         // Work in strip coordinates. An unchanged row needs no monitor lookup while
         // moving. On release, centre on the exposed part of the frame.
-        if not freeze then
+        if freeze then centreTimer.Stop()
+        else
             buttonArea <- this.workAreaAt placement.bounds
             let bounds = defaultArg frame placement.bounds
             let x = placement.bounds.x
             let left,right = max buttonArea.Left (bounds.left-x),min buttonArea.Right (bounds.right-x)
-            visibleSpan <-
+            let span =
                 if this.isVertical || buttonArea.IsEmpty || right<=left || (left=bounds.left-x && right=bounds.right-x) then None
                 else Some(left,right)
+            if not centreTimer.Enabled || span<>spanTarget || not sameRow then
+                spanTarget <- span
+                if (spanFrozen || centreTimer.Enabled) && sameRow && span<>visibleSpan &&
+                   this.visible && not mergePreview && not this.isEmpty && positionCell.value.IsNone &&
+                   alignment.value.find this.direction=TabCenter && TabReveal.enabled() then
+                    spanStart <- defaultArg visibleSpan this.fullSpan
+                    centreClock.Restart()
+                    centreTimer.Start()
+                else
+                    centreTimer.Stop()
+                    visibleSpan <- span
+        spanFrozen <- freeze
         let target = placement.bounds.location
         if destination<>target then
             entryTimer.Stop()
@@ -1677,10 +1615,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
         and set(value) =
             // Windows may hide an owned popup independently of our desired state.
             // Keep the equal-value fast path, but restore externally hidden strips.
-            if not value then
-                this.cancelShortcutMove()
-                // Hidden under the pointer, the column hears no leave: shown again, it was still open.
-                this.dropHoverOpen()
+            if not value then this.cancelShortcutMove()
             if value && visibleCell.value && not mergePreview && not this.window.isVisible then this.update()
             else visibleCell.set(value)
             
@@ -1727,6 +1662,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
 
     member _.destroying = destroyingEvent.Publish
     member this.destroy() = 
+        centreTimer.Dispose()
         reorderTimer.Dispose()
         dragScrollTimer.Dispose()
         entryTimer.Dispose()
@@ -1735,8 +1671,6 @@ type TabStrip(monitor:ITabStripMonitor) as this =
         rowDragTimer.Dispose()
         captureWatch.Dispose()
         titleTimer.Dispose()
-        hoverOpenTimer.Dispose()
-        hoverOpenAnimation.Dispose()
         scrollAnimation.Dispose()
         tipRequest <- tipRequest+1
         tipTarget <- None

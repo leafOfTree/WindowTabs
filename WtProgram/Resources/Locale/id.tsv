@@ -1127,8 +1127,6 @@ MouseGestures.everywhere	Di mana saja
 MouseGestures.allApps	Semua aplikasi
 MouseGestures.addApp	Tambahkan aplikasi
 MouseGestures.addAction	Tambahkan tindakan
-MouseGestures.drawInstead	Gambar gestur dengan mouse
-MouseGestures.hideDrawing	Sembunyikan area gambar
 MouseGestures.editAction	Edit tindakan
 MouseGestures.gesture	Gestur
 MouseGestures.action	Tindakan
@@ -1156,13 +1154,8 @@ MouseGestures.forward	Maju
 MouseGestures.closeWebTab	Tutup tab peramban
 MouseGestures.upOneFolder	Naik satu tingkat folder
 MouseGestures.pickOne	Pilih gestur
-MouseGestures.orDraw	Pilih gestur di atas atau gambar gestur di sini dengan mouse
 MouseGestures.thisApp	Aplikasi ini
 MouseGestures.findCommand	Cari perintah
-MouseGestures.keepGoing	Lanjutkan menggambar…
-MouseGestures.tooShort	Terlalu pendek, coba lagi
-MouseGestures.tooMany	Lebih dari dua goresan
-MouseGestures.notRecognized	Gestur tidak dikenali. Buat paling banyak dua goresan, ke atas, bawah, kiri, atau kanan.
 MouseGestures.usedEverywhere	Tindakan global
 MouseGestures.used	Digunakan
 MouseGestures.replaceAction	Ganti tindakan
@@ -1207,15 +1200,11 @@ MouseGestures.customCommandsEmpty	Belum ada program atau perintah kustom.
 AppRules.differentPermissions	Izin berbeda
 AppRules.permissionGuide	Aplikasi bertanda “Izin berbeda” tetap dapat dikelompokkan. Untuk menggabungkan ikon bilah tugas, jalankan WindowTabs dan semua aplikasi dalam grup dengan izin yang sama. Jika memungkinkan, gunakan izin standar.
 AppRules.permissionHint	Izin berbeda. Tab dapat dikelompokkan, tetapi perpindahan jendela mungkin terbatas. Untuk menggabungkan ikon bilah tugas, jalankan WindowTabs dan semua aplikasi dalam grup dengan izin yang sama.
-AppRules.addApplication	Tambah aplikasi
 AppRules.deleteRule	Hapus
-AppRules.applicationRuleExists	Aplikasi ini sudah memiliki aturan pengelompokan.
 AppRules.groupingRules	Grup lintas aplikasi
 AppRules.applications	Aplikasi
 AppRules.addGroup	Tambah grup
 AppRules.noGroups	Pilih “Tambah grup” untuk menyatukan jendela beberapa aplikasi.
-AppRules.selectRule	Pilih grup atau aturan yang ingin diedit. Perubahan disimpan otomatis.
-AppRules.newRule	Aturan baru
 AppRules.groupRulesHelp	Kelompokkan jendela dari berbagai aplikasi. Klik aplikasi dalam grup untuk memfilter berdasarkan judul jendela, judul tab, kelas jendela, atau baris perintah, atau untuk mengeluarkan aplikasi dari grup. Jika aturan aktif mencakup semua jendela aplikasi, pengaturannya di daftar atas tidak dapat diubah.
 AppRules.handMadeHelp	Buat grup dengan “Grup baru” atau seret tab agar bergabung. Saat dimulai ulang, WindowTabs memulihkan grup untuk jendela yang masih terbuka sebelum menerapkan aturan dan pengelompokan otomatis. “Pisahkan grup” menghapus grup dan memisahkan jendela yang terbuka.
 AppRules.application	Aplikasi
@@ -1228,10 +1217,7 @@ AppRules.findApplication	Cari aplikasi
 AppRules.applicationFiles	Aplikasi (*.exe)|*.exe
 AppRules.allWindows	Semua jendela
 AppRules.targetGroup	Grup tujuan
-AppRules.chooseGroup	Grup yang ada
 AppRules.enabled	Aktif
-AppRules.addRule	Tambah aturan
-AppRules.invalidRule	Aturan pengelompokan tidak valid
 AppRules.requiredFields	Pilih aplikasi dan grup tujuan.
 AppRules.requiredTitle	Masukkan teks yang ingin dicocokkan.
 AppRules.windowTitle	Judul jendela
@@ -1246,7 +1232,6 @@ AppRules.menuHeading	Jendela yang masuk ke grup
 AppRules.noArguments	Tidak ditemukan argumen peluncuran untuk jendela aplikasi ini yang terbuka.
 AppRules.openWindowsNow	Klik nilai untuk menambahkannya. Cukup satu baris yang cocok.
 AppRules.noOpenWindows	Aplikasi ini tidak memiliki jendela yang sedang terbuka.
-AppRules.chipTip	Sertakan semua jendela atau filter berdasarkan judul jendela, judul tab, kelas jendela, atau baris perintah. Anda juga dapat mengeluarkan aplikasi dari grup.
 AppRules.description	Pilih aplikasi yang jendelanya diberi tab. Pengelompokan otomatis menyatukan jendela dari aplikasi yang sama dalam satu grup. Perluas baris aplikasi untuk melihat jendelanya.
 AppRules.tabs	Tab
 AppRules.autoGroup	Pengelompokan otomatis

@@ -187,14 +187,6 @@ module TabOrder =
         match List.tryFindIndex ((=) tab) order with
         | Some index -> List.skip (index+1) order
         | None -> []
-    /// Each program's tabs side by side, in title order; tabs that tie keep their places.
-    let byAppThenTitle (app:'a -> string) (title:'a -> string) (tabs:'a list) =
-        let compare = StringComparer.CurrentCultureIgnoreCase
-        tabs |> List.sortWith(fun a b ->
-            match compare.Compare(app a,app b) with
-            | 0 -> compare.Compare(title a,title b)
-            | order -> order)
-
 /// Native window properties survive WindowTabs restarts and expire with their owning HWND.
 module WindowTabLayout =
     let private key = "WindowTabs.TabLayout.v1"
@@ -3390,7 +3382,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         this.updateIsVisible()
 
     member this.onExitMoveSize() =
-        this.setMergePreview false
+        // The drag restores its row after the receiving group has finished joining.
         this.releaseParkedFrame()
         // A resize cleared the moving frame already and needs no reveal after release.
         if moveFrameCell.value.IsSome then sinceMove.Restart()

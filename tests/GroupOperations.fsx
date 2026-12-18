@@ -126,6 +126,16 @@ let checkEmojiLanguages() =
             check (EmojiCatalog.displayName labels "🚲"=bicycle.[code]) (code+" uses the wrong emoji language")
             check (EmojiCatalog.displayName labels "custom"="custom") "Arbitrary tab text must keep its own tooltip"
             let rows = catalog.available.Value.Result
+            // A row may have no keywords beyond its names. Others match words from both fields.
+            check (EmojiCatalog.find rows 0 "clown face" 0 |> Array.tryHead=Some "🤡")
+                  (code+" lost an emoji with no extra search terms")
+            check (EmojiCatalog.find rows 0 "grin cheerful" 0 |> Array.contains "😀")
+                  (code+" did not combine a partial name with a keyword")
+            if code="en" then
+                for row in rows do
+                    let words = row.keywords.Split([|' '|],StringSplitOptions.RemoveEmptyEntries)
+                    check (Array.distinct words=words && not (words |> Array.exists row.names.Contains))
+                          ("Redundant base emoji keywords for "+row.emoji)
             for name in [bicycle.[code];"bicycle";"自行车"] do
                 check (EmojiCatalog.find rows 0 name 0 |> Array.tryHead=Some "🚲")
                       (sprintf "%s did not prioritize the exact emoji name '%s'" code name)

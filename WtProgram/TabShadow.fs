@@ -144,10 +144,6 @@ module TabShadow =
     /// Padding exists above and beside the strip, never below it.
     let render width height mask padding = Renderer().Render(width,height,mask,padding,TabUp)
 
-    /// Mirroring is done by row addressing, without another mask or bitmap pass.
-    let renderForDirection width height (mask:byte[]) padding direction =
-        Renderer().Render(width,height,mask,padding,direction)
-
     /// Blur the combined preview so the junction inside it stays solid.
     let withDragShadow padding (preview:Img) =
         let bitmap = Renderer().Render(preview.width,preview.height,silhouette preview.bitmap,padding,TabUp,allSides=true)

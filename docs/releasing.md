@@ -45,6 +45,22 @@ attached. Keep the comment blocks intact when editing a draft. The app selects
 the current language, falls back to English and displays the original body for
 older releases. The generated file is temporary and does not need committing.
 
+## Reproduce the release resource compression
+
+Ordinary builds use the .NET SDK to pack the translation tables. The Release
+jobs in the build and tag workflows also recompress them with Zopfli.
+To match those jobs locally, run these commands from the repository root.
+
+```powershell
+python -m pip install --only-binary=:all: -r packaging/requirements.txt
+dotnet build WindowTabs.sln -c Release -p:UseZopfli=true
+```
+
+[The compressor](../packaging/compress_zip.py) checks every decompressed entry
+before writing the archive. The emoji importer runs the same step when the
+catalog changes. Both archives use standard ZIP compression and the app
+continues to read them with .NET Framework.
+
 ## Merge and tag
 
 Wait for **build**, **Desktop E2E Hosted** and every other PR check to pass on
@@ -98,3 +114,28 @@ reviewed draft only after approval. Drafts never appear in the updater.
    and the update with restart on a disposable copy. Confirm the running version
    includes the expected beta suffix. Without a digest the button opens the
    GitHub release page for manual download.
+
+## Website and localized guide
+
+Edit [the homepage](../index.html) and the Markdown under
+[guide-site](../guide-site/). Use the same topic filenames and explicit
+section anchors in every language. The [VitePress configuration](../guide-site/.vitepress/config.mjs)
+defines the navigation. Keep steps usable without playing the recordings.
+Check the English guide at `/guide/`, a translated article such as
+`/guide/zh/`, and the right-to-left layout in Arabic.
+
+After changing listed commands, regenerate the localized command data from
+the Debug build with 32-bit Windows PowerShell on 64-bit Windows.
+
+```powershell
+dotnet build WindowTabs.sln
+& "$env:WINDIR/SysWOW64/WindowsPowerShell/v1.0/powershell.exe" -NoProfile -ExecutionPolicy Bypass -File guide-site/.vitepress/commands/export.ps1
+```
+
+Run `npm ci --prefix guide-site` and `npm run build:homepage --prefix guide-site`
+to build the static site. The [Website workflow](../.github/workflows/website.yml)
+assembles the Pages artifact with `assets/`, `docs/images/` and the public
+root files. [check-site.py](../guide-site/check-site.py) checks language
+coverage, links, media and search entries. Pull requests touching the workflow's
+listed paths run the checks. Deployment runs from `main`. After deployment,
+check the homepage, language switching and stable download on `windowtabs.app`.

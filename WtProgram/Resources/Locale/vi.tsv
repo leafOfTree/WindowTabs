@@ -1127,8 +1127,6 @@ MouseGestures.everywhere	Mọi nơi
 MouseGestures.allApps	Tất cả ứng dụng
 MouseGestures.addApp	Thêm ứng dụng
 MouseGestures.addAction	Thêm thao tác
-MouseGestures.drawInstead	Vẽ bằng chuột
-MouseGestures.hideDrawing	Ẩn khung vẽ
 MouseGestures.editAction	Chỉnh sửa thao tác
 MouseGestures.gesture	Cử chỉ
 MouseGestures.action	Thao tác
@@ -1156,13 +1154,8 @@ MouseGestures.forward	Tiến
 MouseGestures.closeWebTab	Đóng thẻ trình duyệt
 MouseGestures.upOneFolder	Lên thư mục cha
 MouseGestures.pickOne	Chọn cử chỉ
-MouseGestures.orDraw	Chọn một cử chỉ ở trên hoặc dùng chuột vẽ tại đây
 MouseGestures.thisApp	Ứng dụng này
 MouseGestures.findCommand	Tìm kiếm lệnh
-MouseGestures.keepGoing	Tiếp tục vẽ…
-MouseGestures.tooShort	Quá ngắn, hãy thử lại
-MouseGestures.tooMany	Hơn hai nét
-MouseGestures.notRecognized	Không nhận ra cử chỉ. Vẽ tối đa hai nét theo hướng lên, xuống, trái hoặc phải.
 MouseGestures.usedEverywhere	Thao tác chung
 MouseGestures.used	Đang dùng
 MouseGestures.replaceAction	Thay thế hành động
@@ -1207,15 +1200,11 @@ MouseGestures.customCommandsEmpty	Chưa có chương trình hoặc lệnh tùy c
 AppRules.differentPermissions	Khác quyền
 AppRules.permissionGuide	Bạn vẫn có thể nhóm các ứng dụng có nhãn “Khác quyền”. Để gộp biểu tượng trên thanh tác vụ, hãy chạy WindowTabs và mọi ứng dụng trong nhóm với cùng mức quyền. Ưu tiên quyền thông thường nếu có thể.
 AppRules.permissionHint	Khác quyền. Bạn có thể nhóm thẻ nhưng việc chuyển cửa sổ có thể bị hạn chế. Để gộp biểu tượng trên thanh tác vụ, hãy chạy WindowTabs và mọi ứng dụng trong nhóm với cùng mức quyền.
-AppRules.addApplication	Thêm ứng dụng
 AppRules.deleteRule	Xóa
-AppRules.applicationRuleExists	Ứng dụng này đã có quy tắc nhóm.
 AppRules.groupingRules	Nhóm gồm nhiều ứng dụng
 AppRules.applications	Ứng dụng
 AppRules.addGroup	Thêm nhóm
 AppRules.noGroups	Chọn “Thêm nhóm” để nhóm các cửa sổ của nhiều ứng dụng.
-AppRules.selectRule	Chọn nhóm hoặc quy tắc để chỉnh sửa. Các thay đổi được lưu tự động.
-AppRules.newRule	Quy tắc mới
 AppRules.groupRulesHelp	Nhóm các cửa sổ của nhiều ứng dụng. Nhấp vào một ứng dụng trong nhóm để lọc theo tiêu đề cửa sổ, tiêu đề thẻ, lớp cửa sổ hoặc dòng lệnh, hoặc để đưa ứng dụng ra khỏi nhóm. Nếu một quy tắc đang bật áp dụng cho mọi cửa sổ của ứng dụng, bạn không thể thay đổi cài đặt của ứng dụng đó trong danh sách trên.
 AppRules.handMadeHelp	Chọn “Nhóm mới” hoặc kéo các thẻ lại với nhau để tạo nhóm. Khi khởi động lại, WindowTabs khôi phục nhóm cho các cửa sổ vẫn mở rồi mới áp dụng quy tắc và tính năng tự động nhóm. “Tách nhóm” xóa nhóm và tách các cửa sổ đang mở.
 AppRules.application	Ứng dụng
@@ -1228,10 +1217,7 @@ AppRules.findApplication	Tìm ứng dụng
 AppRules.applicationFiles	Ứng dụng (*.exe)|*.exe
 AppRules.allWindows	Tất cả cửa sổ
 AppRules.targetGroup	Nhóm đích
-AppRules.chooseGroup	Nhóm hiện có
 AppRules.enabled	Đã bật
-AppRules.addRule	Thêm quy tắc
-AppRules.invalidRule	Quy tắc nhóm không hợp lệ
 AppRules.requiredFields	Chọn ứng dụng và nhóm đích.
 AppRules.requiredTitle	Nhập nội dung cần so khớp.
 AppRules.windowTitle	Tiêu đề cửa sổ
@@ -1246,7 +1232,6 @@ AppRules.menuHeading	Cửa sổ được thêm vào nhóm
 AppRules.noArguments	Không tìm thấy đối số khởi chạy cho các cửa sổ đang mở của ứng dụng này.
 AppRules.openWindowsNow	Nhấp vào một giá trị để thêm. Chỉ cần khớp một dòng.
 AppRules.noOpenWindows	Ứng dụng hiện không có cửa sổ nào đang mở.
-AppRules.chipTip	Chọn tất cả cửa sổ hoặc lọc theo tiêu đề cửa sổ, tiêu đề thẻ, lớp cửa sổ hoặc dòng lệnh. Bạn cũng có thể đưa ứng dụng ra khỏi nhóm.
 AppRules.description	Chọn ứng dụng sẽ dùng thẻ. Khi bật tính năng tự động nhóm, các cửa sổ của cùng một ứng dụng sẽ được xếp chung vào một nhóm. Mở rộng hàng của ứng dụng để xem các cửa sổ.
 AppRules.tabs	Thẻ
 AppRules.autoGroup	Tự động nhóm

@@ -50,8 +50,10 @@ without overriding an application AppID. Explorer-only groups have no badge time
   validate the foreground every 50 ms while the leader is armed (up to 10 s).
 - [Tab strips](../WtProgram/TabStrip.fs) recheck a suspect pointer leave every
   30 ms until capture ends and, for vertical strips, the pointer moves outside.
-  An expanded column waiting for its menu to close checks every 200 ms.
-- [Title bar drags](../WtProgram/TitleBarDrag.fs) use 30 ms checks.
+- [Title bar drags](../WtProgram/TitleBarDrag.fs) check the target every 30 ms
+  from move start until cancellation or release. A whole-group drop keeps the
+  preview until the animation ends and the destination paints, up to 500 ms
+  after release. A new drag cancels the previous preview.
   [Drag and drop](../WtProgram/DragDropController.fs) checks
   target dwell every 25 ms and lost capture every 500 ms during the drag.
 

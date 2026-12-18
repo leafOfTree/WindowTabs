@@ -1127,8 +1127,6 @@ MouseGestures.everywhere	Überall
 MouseGestures.allApps	Alle Apps
 MouseGestures.addApp	App hinzufügen
 MouseGestures.addAction	Aktion hinzufügen
-MouseGestures.drawInstead	Mit der Maus zeichnen
-MouseGestures.hideDrawing	Zeichenbereich ausblenden
 MouseGestures.editAction	Aktion bearbeiten
 MouseGestures.gesture	Geste
 MouseGestures.action	Aktion
@@ -1156,13 +1154,8 @@ MouseGestures.forward	Vorwärts
 MouseGestures.closeWebTab	Browser-Tab schließen
 MouseGestures.upOneFolder	Zum übergeordneten Ordner wechseln
 MouseGestures.pickOne	Geste auswählen
-MouseGestures.orDraw	Wählen Sie oben eine Geste aus oder zeichnen Sie hier eine mit der Maus
 MouseGestures.thisApp	Diese App
 MouseGestures.findCommand	Befehle durchsuchen
-MouseGestures.keepGoing	Weiterzeichnen…
-MouseGestures.tooShort	Zu kurz, versuchen Sie es erneut
-MouseGestures.tooMany	Mehr als zwei Striche
-MouseGestures.notRecognized	Geste nicht erkannt. Zeichnen Sie höchstens zwei Striche nach oben, unten, links oder rechts.
 MouseGestures.usedEverywhere	Globale Aktion
 MouseGestures.used	Zugewiesen
 MouseGestures.replaceAction	Aktion ersetzen
@@ -1207,15 +1200,11 @@ MouseGestures.customCommandsEmpty	Noch keine eigenen Programme oder Befehle hinz
 AppRules.differentPermissions	Andere Berechtigungen
 AppRules.permissionGuide	Apps mit dem Hinweis „Andere Berechtigungen“ lassen sich weiterhin gruppieren. Zum Kombinieren der Taskleistensymbole müssen WindowTabs und alle Apps der Gruppe mit denselben Rechten laufen. Verwenden Sie möglichst Standardrechte.
 AppRules.permissionHint	Andere Berechtigungen. Gruppieren ist möglich, der Fensterwechsel kann eingeschränkt sein. Zum Kombinieren der Taskleistensymbole müssen WindowTabs und alle Apps der Gruppe mit denselben Rechten laufen.
-AppRules.addApplication	App hinzufügen
 AppRules.deleteRule	Löschen
-AppRules.applicationRuleExists	Für diese App gibt es bereits eine Gruppierungsregel.
 AppRules.groupingRules	App-übergreifende Gruppen
 AppRules.applications	Apps
 AppRules.addGroup	Gruppe hinzufügen
 AppRules.noGroups	Mit „Gruppe hinzufügen“ gruppieren Sie Fenster mehrerer Apps.
-AppRules.selectRule	Wählen Sie eine Gruppe oder Regel zur Bearbeitung aus. Änderungen werden automatisch gespeichert.
-AppRules.newRule	Neue Regel
 AppRules.groupRulesHelp	Fassen Sie Fenster verschiedener Apps zusammen. Klicken Sie auf eine App in der Gruppe, um nach Fenster- oder Tabtitel, Fensterklasse oder Befehlszeile zu filtern oder die App aus der Gruppe zu entfernen. Gilt eine aktive Regel für alle Fenster der App, sind ihre Einstellungen in der Liste oben schreibgeschützt.
 AppRules.handMadeHelp	Erstellen Sie mit „Neue Gruppe“ oder durch Zusammenziehen von Tabs eine Gruppe. Beim Neustart stellt WindowTabs zunächst die Gruppen noch offener Fenster wieder her. Erst dann greifen die Regeln und die automatische Gruppierung. „Gruppierung aufheben“ entfernt die Gruppe und trennt ihre offenen Fenster.
 AppRules.application	App
@@ -1228,10 +1217,7 @@ AppRules.findApplication	App suchen
 AppRules.applicationFiles	Anwendungen (*.exe)|*.exe
 AppRules.allWindows	Alle Fenster
 AppRules.targetGroup	Gruppe für die Fenster
-AppRules.chooseGroup	Vorhandene Gruppe
 AppRules.enabled	Aktiviert
-AppRules.addRule	Regel hinzufügen
-AppRules.invalidRule	Ungültige Gruppierungsregel
 AppRules.requiredFields	Wählen Sie eine App und die Gruppe für ihre Fenster aus.
 AppRules.requiredTitle	Geben Sie den Text für den Abgleich ein.
 AppRules.windowTitle	Fenstertitel
@@ -1246,7 +1232,6 @@ AppRules.menuHeading	Fensterauswahl
 AppRules.noArguments	Für die geöffneten Fenster dieser App wurden keine Startargumente gefunden.
 AppRules.openWindowsNow	Klicken Sie auf einen Wert, um ihn hinzuzufügen. Eine passende Zeile genügt.
 AppRules.noOpenWindows	Die App hat derzeit keine geöffneten Fenster.
-AppRules.chipTip	Wählen Sie alle Fenster aus oder filtern Sie nach Fenster- oder Tabtitel, Fensterklasse oder Befehlszeile. Sie können die App auch aus der Gruppe entfernen.
 AppRules.description	Wählen Sie aus, welche Apps Tabs erhalten. Die automatische Gruppierung fasst die Fenster einer App in einer Gruppe zusammen. Klappen Sie eine App auf, um ihre Fenster zu sehen.
 AppRules.tabs	Tabs
 AppRules.autoGroup	Automatische Gruppierung

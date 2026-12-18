@@ -1127,8 +1127,6 @@ MouseGestures.everywhere	हर जगह
 MouseGestures.allApps	सभी ऐप्स
 MouseGestures.addApp	ऐप जोड़ें
 MouseGestures.addAction	कार्रवाई जोड़ें
-MouseGestures.drawInstead	माउस से बनाएँ
-MouseGestures.hideDrawing	ड्राइंग क्षेत्र छिपाएँ
 MouseGestures.editAction	कार्रवाई संपादित करें
 MouseGestures.gesture	जेस्चर
 MouseGestures.action	कार्रवाई
@@ -1156,13 +1154,8 @@ MouseGestures.forward	आगे जाएँ
 MouseGestures.closeWebTab	ब्राउज़र टैब बंद करें
 MouseGestures.upOneFolder	एक फ़ोल्डर ऊपर जाएँ
 MouseGestures.pickOne	जेस्चर चुनें
-MouseGestures.orDraw	ऊपर कोई जेस्चर चुनें या यहाँ माउस से बनाएँ
 MouseGestures.thisApp	यह ऐप
 MouseGestures.findCommand	कमांड खोजें
-MouseGestures.keepGoing	जेस्चर बनाते रहें…
-MouseGestures.tooShort	बहुत छोटा है, फिर से प्रयास करें
-MouseGestures.tooMany	दो से अधिक रेखाएँ
-MouseGestures.notRecognized	जेस्चर पहचाना नहीं गया। अधिकतम दो रेखाएँ बनाएँ, ऊपर, नीचे, बाएँ या दाएँ।
 MouseGestures.usedEverywhere	ग्लोबल कार्रवाई
 MouseGestures.used	उपयोग में
 MouseGestures.replaceAction	कार्रवाई बदलें
@@ -1207,15 +1200,11 @@ MouseGestures.customCommandsEmpty	अभी तक कोई कस्टम प
 AppRules.differentPermissions	अलग अनुमतियाँ
 AppRules.permissionGuide	“अलग अनुमतियाँ” वाले ऐप भी समूह में जोड़े जा सकते हैं। टास्कबार आइकन मिलाने के लिए WindowTabs और समूह के सभी ऐप एक ही स्तर की अनुमतियों से चलाएँ। जहाँ संभव हो, सामान्य अनुमतियाँ इस्तेमाल करें।
 AppRules.permissionHint	अनुमतियाँ अलग हैं। टैब समूह में जोड़ सकते हैं, लेकिन विंडो बदलने पर पाबंदी हो सकती है। टास्कबार आइकन मिलाने के लिए WindowTabs और समूह के सभी ऐप एक ही स्तर की अनुमतियों से चलाएँ।
-AppRules.addApplication	ऐप जोड़ें
 AppRules.deleteRule	हटाएँ
-AppRules.applicationRuleExists	इस ऐप के लिए समूह बनाने का नियम पहले से मौजूद है।
 AppRules.groupingRules	अलग-अलग ऐप के समूह
 AppRules.applications	ऐप्स
 AppRules.addGroup	समूह जोड़ें
 AppRules.noGroups	अलग-अलग ऐप की विंडो एक साथ रखने के लिए “समूह जोड़ें” चुनें।
-AppRules.selectRule	संपादित करने के लिए कोई समूह या नियम चुनें। बदलाव अपने आप सहेजे जाते हैं।
-AppRules.newRule	नया नियम
 AppRules.groupRulesHelp	अलग-अलग ऐप की विंडो एक समूह में रखें। समूह में किसी ऐप पर क्लिक करके आप विंडो या टैब के शीर्षक, विंडो क्लास या कमांड लाइन के आधार पर विंडो चुन सकते हैं या ऐप को समूह से हटा सकते हैं। अगर कोई सक्रिय नियम ऐप की सभी विंडो पर लागू होता है, तो ऊपर की सूची में उस ऐप की सेटिंग नहीं बदली जा सकती।
 AppRules.handMadeHelp	“नया समूह” चुनें या टैब को खींचकर एक साथ रखें। दोबारा शुरू होने पर WindowTabs पहले उन विंडो के समूह बहाल करता है जो अब भी खुली हैं, फिर नियम और अपने आप समूह बनाने की सेटिंग लागू करता है। “समूह भंग करें” से समूह का रिकॉर्ड मिट जाता है और उसकी खुली विंडो अलग हो जाती हैं।
 AppRules.application	ऐप
@@ -1228,10 +1217,7 @@ AppRules.findApplication	ऐप खोजें
 AppRules.applicationFiles	ऐप (*.exe)|*.exe
 AppRules.allWindows	सभी विंडो
 AppRules.targetGroup	लक्ष्य समूह
-AppRules.chooseGroup	मौजूदा समूह
 AppRules.enabled	सक्रिय
-AppRules.addRule	नियम जोड़ें
-AppRules.invalidRule	समूहीकरण का नियम अमान्य है
 AppRules.requiredFields	ऐप और लक्ष्य समूह चुनें।
 AppRules.requiredTitle	मिलान के लिए टेक्स्ट लिखें।
 AppRules.windowTitle	विंडो का शीर्षक
@@ -1246,7 +1232,6 @@ AppRules.menuHeading	कौन-सी विंडो समूह में श
 AppRules.noArguments	इस ऐप की खुली विंडो के लिए कोई लॉन्च आर्ग्युमेंट नहीं मिला।
 AppRules.openWindowsNow	कोई मान जोड़ने के लिए उस पर क्लिक करें। किसी भी एक पंक्ति से मिलान काफ़ी है।
 AppRules.noOpenWindows	इस ऐप की अभी कोई विंडो खुली नहीं है।
-AppRules.chipTip	सभी विंडो शामिल करें या विंडो या टैब के शीर्षक, विंडो क्लास या कमांड लाइन के आधार पर फ़िल्टर करें। आप ऐप को समूह से भी हटा सकते हैं।
 AppRules.description	चुनें कि किन ऐप की विंडो पर टैब दिखें। अपने आप समूह बनाने का विकल्प चालू करने पर एक ऐप की सभी विंडो एक समूह में आ जाती हैं। ऐप की विंडो देखने के लिए उसकी सूची खोलें।
 AppRules.tabs	टैब
 AppRules.autoGroup	स्वतः समूहीकरण

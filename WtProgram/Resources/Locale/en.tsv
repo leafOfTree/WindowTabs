@@ -1127,8 +1127,6 @@ MouseGestures.everywhere	Everywhere
 MouseGestures.allApps	All apps
 MouseGestures.addApp	Add app
 MouseGestures.addAction	Add action
-MouseGestures.drawInstead	Draw a gesture with the mouse
-MouseGestures.hideDrawing	Hide the drawing box
 MouseGestures.editAction	Edit action
 MouseGestures.gesture	Gesture
 MouseGestures.action	Action
@@ -1156,13 +1154,8 @@ MouseGestures.forward	Forward
 MouseGestures.closeWebTab	Close browser tab
 MouseGestures.upOneFolder	Up one folder
 MouseGestures.pickOne	Choose a gesture
-MouseGestures.orDraw	Choose a gesture above or draw one here with the mouse
 MouseGestures.thisApp	This app
 MouseGestures.findCommand	Search commands
-MouseGestures.keepGoing	Keep drawing…
-MouseGestures.tooShort	Gesture too short. Try again.
-MouseGestures.tooMany	Use at most two segments
-MouseGestures.notRecognized	Gesture not recognized. Draw up to two segments, each going up, down, left or right.
 MouseGestures.usedEverywhere	Global action
 MouseGestures.used	Assigned
 MouseGestures.replaceAction	Replace action
@@ -1207,15 +1200,11 @@ MouseGestures.customCommandsEmpty	No custom programs or commands yet.
 AppRules.differentPermissions	Different permissions
 AppRules.permissionGuide	You can still group apps marked “Different permissions”. To combine taskbar icons, run WindowTabs and all apps in the group at the same permission level. Use standard permissions when possible.
 AppRules.permissionHint	Different permissions. You can group tabs, but switching windows may be limited. To combine taskbar icons, run WindowTabs and all apps in the group at the same permission level.
-AppRules.addApplication	Add application
 AppRules.deleteRule	Delete
-AppRules.applicationRuleExists	This application already has a grouping rule.
 AppRules.groupingRules	Groups across apps
 AppRules.applications	Applications
 AppRules.addGroup	Add group
 AppRules.noGroups	Select “Add group” to group windows from different apps.
-AppRules.selectRule	Select a group or rule to edit here. Changes save automatically.
-AppRules.newRule	New rule
 AppRules.groupRulesHelp	Group windows from different apps. Click an app in the group to filter by window title, tab title, window class or command line, or to remove the app from the group. If an active rule covers all its windows, you can’t change its settings in the list above.
 AppRules.handMadeHelp	Create a group with New group or by dragging tabs together. On restart, WindowTabs restores these groups for still-open windows before applying grouping rules or automatic grouping. Ungroup forgets the group and separates its open windows.
 AppRules.application	Application
@@ -1228,10 +1217,7 @@ AppRules.findApplication	Find an app
 AppRules.applicationFiles	Applications (*.exe)|*.exe
 AppRules.allWindows	All windows
 AppRules.targetGroup	Target group
-AppRules.chooseGroup	Existing group
 AppRules.enabled	Enabled
-AppRules.addRule	Add rule
-AppRules.invalidRule	Invalid grouping rule
 AppRules.requiredFields	Select an app and a target group.
 AppRules.requiredTitle	Enter what to match.
 AppRules.windowTitle	Window title
@@ -1246,7 +1232,6 @@ AppRules.menuHeading	Windows to include
 AppRules.noArguments	No launch arguments were found for this app’s open windows.
 AppRules.openWindowsNow	Click a value to add it. Any line can match.
 AppRules.noOpenWindows	This app has no open windows.
-AppRules.chipTip	Include all windows or filter by window title, tab title, window class or command line. You can also remove the app from the group.
 AppRules.description	Choose which apps get tabs. Auto-group puts the windows of an app into one group. Expand an app to see its windows.
 AppRules.tabs	Tabs
 AppRules.autoGroup	Auto-group

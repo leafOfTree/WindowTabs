@@ -1127,8 +1127,6 @@ MouseGestures.everywhere	Ovunque
 MouseGestures.allApps	Tutte le app
 MouseGestures.addApp	Aggiungi app
 MouseGestures.addAction	Aggiungi azione
-MouseGestures.drawInstead	Disegna un gesto con il mouse
-MouseGestures.hideDrawing	Nascondi l’area di disegno
 MouseGestures.editAction	Modifica azione
 MouseGestures.gesture	Gesto
 MouseGestures.action	Azione
@@ -1156,13 +1154,8 @@ MouseGestures.forward	Avanti
 MouseGestures.closeWebTab	Chiudi scheda del browser
 MouseGestures.upOneFolder	Vai alla cartella superiore
 MouseGestures.pickOne	Scegli un gesto
-MouseGestures.orDraw	Scegli un gesto qui sopra o disegnane uno qui con il mouse
 MouseGestures.thisApp	Questa app
 MouseGestures.findCommand	Cerca comandi
-MouseGestures.keepGoing	Continua a tracciare…
-MouseGestures.tooShort	Troppo corto, riprova
-MouseGestures.tooMany	Più di due segmenti
-MouseGestures.notRecognized	Gesto non riconosciuto. Traccia al massimo due segmenti, in alto, in basso, a sinistra o a destra.
 MouseGestures.usedEverywhere	Azione globale
 MouseGestures.used	Assegnato
 MouseGestures.replaceAction	Sostituisci azione
@@ -1207,15 +1200,11 @@ MouseGestures.customCommandsEmpty	Non hai ancora aggiunto programmi o comandi pe
 AppRules.differentPermissions	Autorizzazioni diverse
 AppRules.permissionGuide	Puoi raggruppare le app contrassegnate con “Autorizzazioni diverse”. Per combinare le icone della barra delle applicazioni, esegui WindowTabs e le app del gruppo con le stesse autorizzazioni. Usa autorizzazioni standard quando possibile.
 AppRules.permissionHint	Autorizzazioni diverse. Puoi raggruppare le schede, ma il passaggio tra finestre potrebbe essere limitato. Per combinare le icone della barra delle applicazioni, esegui WindowTabs e le app del gruppo con le stesse autorizzazioni.
-AppRules.addApplication	Aggiungi app
 AppRules.deleteRule	Elimina
-AppRules.applicationRuleExists	Questa app ha già una regola di raggruppamento.
 AppRules.groupingRules	Gruppi con più app
 AppRules.applications	App
 AppRules.addGroup	Aggiungi gruppo
 AppRules.noGroups	Usa «Aggiungi gruppo» per riunire le finestre di più app.
-AppRules.selectRule	Seleziona un gruppo o una regola da modificare. Le modifiche vengono salvate automaticamente.
-AppRules.newRule	Nuova regola
 AppRules.groupRulesHelp	Riunisci le finestre di più app. Fai clic su un’app del gruppo per filtrare le finestre per titolo della finestra o della scheda, classe della finestra o riga di comando, oppure per rimuovere l’app dal gruppo. Se una regola attiva riguarda tutte le sue finestre, le impostazioni dell’app nell’elenco in alto sono di sola lettura.
 AppRules.handMadeHelp	Crea un gruppo con «Nuovo gruppo» o trascinando le schede una sull’altra. Al riavvio, WindowTabs ripristina i gruppi delle finestre ancora aperte prima di applicare le regole e il raggruppamento automatico. «Separa il gruppo» rimuove il gruppo e separa le finestre aperte.
 AppRules.application	App
@@ -1228,10 +1217,7 @@ AppRules.findApplication	Trova un’app
 AppRules.applicationFiles	Applicazioni (*.exe)|*.exe
 AppRules.allWindows	Tutte le finestre
 AppRules.targetGroup	Gruppo di destinazione
-AppRules.chooseGroup	Gruppo esistente
 AppRules.enabled	Attivato
-AppRules.addRule	Aggiungi regola
-AppRules.invalidRule	Regola di raggruppamento non valida
 AppRules.requiredFields	Seleziona un’app e un gruppo di destinazione.
 AppRules.requiredTitle	Inserisci il testo da cercare.
 AppRules.windowTitle	Titolo della finestra
@@ -1246,7 +1232,6 @@ AppRules.menuHeading	Finestre da includere
 AppRules.noArguments	Nessun argomento di avvio trovato per le finestre aperte di questa app.
 AppRules.openWindowsNow	Fai clic su un valore per aggiungerlo. Basta che una riga corrisponda.
 AppRules.noOpenWindows	L’app non ha finestre aperte al momento.
-AppRules.chipTip	Includi tutte le finestre o filtra per titolo della finestra o della scheda, classe della finestra o riga di comando. Puoi anche rimuovere l’app dal gruppo.
 AppRules.description	Scegli quali app avranno le schede. Il raggruppamento automatico riunisce le finestre di un’app in un unico gruppo. Espandi un’app per vederne le finestre.
 AppRules.tabs	Schede
 AppRules.autoGroup	Raggruppamento automatico

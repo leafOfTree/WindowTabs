@@ -23,6 +23,16 @@ type TitleBarAim =
     | OffTarget
     | OnBar of strip:IntPtr * index:int
 
+/// The cached preview and its tab rectangles in screen coordinates. No group-owned
+/// icons or drawing callbacks are needed to move the tabs on the desktop thread.
+[<NoEquality; NoComparison>]
+type TitleBarRow = {
+    image:Img
+    origin:Pt
+    slots:(Tab * Rect) list
+    original:Map<Tab,Rect>
+    vertical:bool }
+
 /// A group's strip as the target of a window carried by its own title bar.
 type ITitleBarDropTarget =
     /// The drag began (true) or ended: the tabs come out for it, or may hide again. Begun, the
@@ -34,7 +44,9 @@ type ITitleBarDropTarget =
     /// on the group's thread. With the group's own tabs' places as the row stands now, read at
     /// the same moment: read as the drag began, the row may still have been coming out, and the
     /// gap was aimed beside it.
-    abstract member rowImage : brought:(Tab * TabInfo) list * index:int * front:IntPtr * (Img * Pt * Rect list -> unit) -> unit
+    abstract member rowImage : brought:(Tab * TabInfo) list * index:int * front:IntPtr * (TitleBarRow -> unit) -> unit
+    /// Keep the strip hittable beneath the preview. Signal when its own pixels are back.
+    abstract member coverRow : bool * (unit -> unit) -> unit
     /// The tabs a title bar drop would bring, with what they show, handed over on the group's
     /// thread: the window's own, or with `whole` every tab of the group in its order, as a group
     /// of several joins whole. With where the window's own tab's middle is from the frame's top

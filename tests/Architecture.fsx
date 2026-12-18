@@ -45,8 +45,25 @@ let main() =
     use localeStream = typeof<LocalizedText>.Assembly.GetManifestResourceStream("Locale.zip")
     check (not (isNull localeStream)) "Locale.zip embedded resource is missing"
     use localeArchive = new System.IO.Compression.ZipArchive(localeStream, System.IO.Compression.ZipArchiveMode.Read)
+    let readRows name =
+        use reader = new StreamReader(localeArchive.GetEntry(name).Open())
+        [|while not reader.EndOfStream do yield reader.ReadLine()|]
+    let keys = readRows "keys"
+    check (keys.Length>0 && Array.distinct keys=keys) "Expected one shared, unique locale key table"
     for code,_,_ in Localization.languages do
-        check (not (isNull (localeArchive.GetEntry(code + ".tsv")))) (sprintf "Missing %s.tsv in Locale.zip" code)
+        let file = code+".tsv"
+        let source = Path.Combine(__SOURCE_DIRECTORY__,"..","WtProgram","Resources","Locale",file)
+        let original =
+            File.ReadLines(source)
+            |> Seq.filter ((<>) "")
+            |> Seq.map(fun line ->
+                let tab = line.IndexOf('\t')
+                line.Substring(0,tab),line.Substring(tab+1))
+            |> dict
+        let values = readRows file
+        check (values.Length=keys.Length && original.Count=keys.Length) ("Wrong locale row count in "+file)
+        Array.iter2 (fun key value ->
+            check (original.[key]=value) (sprintf "Translation shifted for %s in %s" key file)) keys values
     let inlineSave = LocalizedText.ofRecord { LocalizedRecord.empty with en="Save"; zh="保存"; zhHant="儲存"; ja="保存"; ar="حفظ"; ko="저장"; id="Simpan"; de="Speichern"; es="Guardar"; fr="Enregistrer"; it="Salva"; nl="Opslaan"; pl="Zapisz"; pt="Salvar"; vi="Lưu"; tr="Kaydet"; ru="Сохранить"; uk="Зберегти"; hi="सहेजें"; th="บันทึก" }
     let dynamicSave = LocalizedText.dynamic (fun code -> Strings.Common.save.forLanguage code)
     check (Strings.Common.save = inlineSave && Strings.Common.save = dynamicSave) "LocalizedText equality should compare translations across Key, Inline and Dynamic"

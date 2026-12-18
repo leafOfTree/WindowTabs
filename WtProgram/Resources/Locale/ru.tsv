@@ -1127,8 +1127,6 @@ MouseGestures.everywhere	Везде
 MouseGestures.allApps	Все приложения
 MouseGestures.addApp	Добавить приложение
 MouseGestures.addAction	Добавить действие
-MouseGestures.drawInstead	Нарисовать мышью
-MouseGestures.hideDrawing	Скрыть область рисования
 MouseGestures.editAction	Изменить действие
 MouseGestures.gesture	Жест
 MouseGestures.action	Действие
@@ -1156,13 +1154,8 @@ MouseGestures.forward	Вперёд
 MouseGestures.closeWebTab	Закрыть вкладку браузера
 MouseGestures.upOneFolder	Перейти в родительскую папку
 MouseGestures.pickOne	Выберите жест
-MouseGestures.orDraw	Выберите жест выше или нарисуйте его здесь мышью
 MouseGestures.thisApp	Это приложение
 MouseGestures.findCommand	Поиск команд
-MouseGestures.keepGoing	Продолжайте рисовать…
-MouseGestures.tooShort	Слишком коротко, попробуйте ещё раз
-MouseGestures.tooMany	Больше двух движений
-MouseGestures.notRecognized	Жест не распознан. Сделайте не более двух движений: вверх, вниз, влево или вправо.
 MouseGestures.usedEverywhere	Глобальное действие
 MouseGestures.used	Назначено
 MouseGestures.replaceAction	Заменить действие
@@ -1207,15 +1200,11 @@ MouseGestures.customCommandsEmpty	Пользовательские програ�
 AppRules.differentPermissions	Разные права
 AppRules.permissionGuide	Приложения с пометкой «Разные права» можно объединять в группы. Чтобы объединить значки на панели задач, запустите WindowTabs и все приложения группы с одинаковыми правами. По возможности используйте обычные права.
 AppRules.permissionHint	Разные права. Вкладки можно группировать, но переключение окон может быть ограничено. Чтобы объединить значки на панели задач, запустите WindowTabs и все приложения группы с одинаковыми правами.
-AppRules.addApplication	Добавить приложение
 AppRules.deleteRule	Удалить
-AppRules.applicationRuleExists	Для этого приложения уже есть правило группировки.
 AppRules.groupingRules	Группы из разных приложений
 AppRules.applications	Приложения
 AppRules.addGroup	Добавить группу
 AppRules.noGroups	Нажмите «Добавить группу», чтобы собрать окна разных приложений.
-AppRules.selectRule	Выберите группу или правило для редактирования. Изменения сохраняются автоматически.
-AppRules.newRule	Новое правило
 AppRules.groupRulesHelp	Объединяйте окна разных приложений. Нажмите на приложение в группе, чтобы отобрать окна по заголовку окна или вкладки, классу окна или командной строке либо убрать приложение из группы. Если действующее правило охватывает все окна приложения, изменить его настройки в списке выше нельзя.
 AppRules.handMadeHelp	Создайте группу командой «Новая группа» или перетащите вкладки друг к другу. При перезапуске WindowTabs сначала восстанавливает группы открытых окон, затем применяет правила и автоматическую группировку. Команда «Разгруппировать» удаляет группу и разделяет открытые окна.
 AppRules.application	Приложение
@@ -1228,10 +1217,7 @@ AppRules.findApplication	Найти приложение
 AppRules.applicationFiles	Приложения (*.exe)|*.exe
 AppRules.allWindows	Все окна
 AppRules.targetGroup	Целевая группа
-AppRules.chooseGroup	Существующая группа
 AppRules.enabled	Включено
-AppRules.addRule	Добавить правило
-AppRules.invalidRule	Недопустимое правило группировки
 AppRules.requiredFields	Выберите приложение и целевую группу.
 AppRules.requiredTitle	Введите текст для сопоставления.
 AppRules.windowTitle	Заголовок окна
@@ -1246,7 +1232,6 @@ AppRules.menuHeading	Какие окна включать
 AppRules.noArguments	Для открытых окон этого приложения не найдены аргументы запуска.
 AppRules.openWindowsNow	Нажмите на значение, чтобы добавить его. Достаточно совпадения с одной строкой.
 AppRules.noOpenWindows	У этого приложения сейчас нет открытых окон.
-AppRules.chipTip	Включите все окна или отберите их по заголовку окна или вкладки, классу окна или командной строке. Вы также можете убрать приложение из группы.
 AppRules.description	Выберите приложения, для которых нужны вкладки. Автогруппировка объединяет окна одного приложения в группу. Разверните строку приложения, чтобы увидеть его окна.
 AppRules.tabs	Вкладки
 AppRules.autoGroup	Автогруппировка

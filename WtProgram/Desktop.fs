@@ -341,17 +341,15 @@ type Desktop(notify:IDesktopNotification, settings:ISettings, dispatcher:IDispat
             titleBarDrag |> Option.iter(fun drag -> drag.cancel())
             titleBarDrag <- nativeMove |> Option.bind(fun (_,bounds,maximized) -> this.beginTitleBarDrag(hwnd,bounds,maximized))) |> ignore
         os.setSingleWinEvent WinEvent.EVENT_SYSTEM_MOVESIZEEND (fun hwnd ->
-            let aimed =
-                match titleBarDrag with
-                | Some drag when drag.hwnd=hwnd ->
-                    titleBarDrag <- None
-                    drag.finish(System.Windows.Forms.Cursor.Position.Pt)
-                | _ -> None
-            match nativeMove with
-            | Some(source,initial,maximized) when source=hwnd ->
-                nativeMove <- None
-                this.dropNativeWindow(hwnd,initial,maximized,aimed)
-            | _ -> nativeMove <- None) |> ignore
+            let drag = titleBarDrag |> Option.filter(fun drag -> drag.hwnd=hwnd)
+            try
+                match nativeMove with
+                | Some(source,initial,maximized) when source=hwnd ->
+                    nativeMove <- None
+                    let aimed = drag |> Option.bind(fun drag -> drag.finish(System.Windows.Forms.Cursor.Position.Pt))
+                    this.dropNativeWindow(hwnd,initial,maximized,aimed)
+                | _ -> nativeMove <- None
+            finally drag |> Option.iter(fun drag -> drag.release())) |> ignore
 
     member private this.groups : List2<GroupInfo> = groupCell.value.items
     member _.retainedGroupCount = groupCell.value.count
@@ -482,6 +480,7 @@ type Desktop(notify:IDesktopNotification, settings:ISettings, dispatcher:IDispat
             let strips = all |> List.filter(fun (strip,_) -> strip<>ownStrip) |> List.map snd
             let own = all |> List.tryFind(fun (strip,_) -> strip=ownStrip) |> Option.map snd
             let drag = TitleBarDrag(hwnd,strips,ownStrip,own,whole,mode,(if maximized then None else Some bounds.size),fun f -> dispatcher.Post f)
+            drag.closed.Add(fun () -> titleBarDrag <- None)
             drag.start()
             Some drag
         else None
@@ -535,6 +534,10 @@ type Desktop(notify:IDesktopNotification, settings:ISettings, dispatcher:IDispat
     /// Every window of `source`, read in its tab order on its own thread, joins `group`; once the
     /// last is in, they take gap `index` together, and `hwnd`, the one carried, is shown.
     member private this.joinWhole(source:GroupInfo,group:GroupInfo,hwnd,index) =
+        let landed =
+            match titleBarDrag with
+            | Some drag -> drag.holdForJoin(group.hwnd,index)
+            | None -> ignore
         source.invokeGroup(fun () ->
             let order = source.group.lorder.list
             dispatcher.Post(fun () ->
@@ -546,9 +549,11 @@ type Desktop(notify:IDesktopNotification, settings:ISettings, dispatcher:IDispat
                         group.addAfterDetaching(source,window,afterAdd=(fun added ->
                             if added then joined.Add window |> ignore
                             left.Value <- left.Value-1
-                            if left.Value=0 && joined.Count>0 then
-                                group.group.joinedByHand()
-                                TitleBarJoin.settle group.group (order |> List.filter joined.Contains) hwnd index))))
+                            if left.Value=0 then
+                                if joined.Count>0 then
+                                    group.group.joinedByHand()
+                                    TitleBarJoin.settle group.group (order |> List.filter joined.Contains) hwnd index
+                                landed()))))
 
     /// A window joins the group, leaving the group it was in, and `fill` runs on the group's
     /// thread once it is a member. A window of the group itself only needs the fill.

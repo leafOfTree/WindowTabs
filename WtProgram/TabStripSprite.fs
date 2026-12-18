@@ -792,8 +792,7 @@ type TabSprite<'id> = {
     member private this.iconLocation =
         let side = this.iconSize.width
         let x =
-            // Keep a column's icon on the centre of its 48px icon rail at every width, so sliding an
-            // icons-only column open or shut never shifts its icons.
+            // Keep icons aligned as the user resizes the column.
             if this.inColumn then min ((max 0 (this.size.width - side)) / 2) ((Dpi.scale (fst SettingsCatalog.columnWidthRange) - Dpi.scale 8 - side) / 2)
             elif this.onlyIcon then (this.size.width-side)/2
             else this.edgeWidth
@@ -1755,7 +1754,6 @@ type TabStripSprite<'id> when 'id : equality = {
             member _.image = body.image
             member _.children = List2(this.addButtons @ body.children.list) }
 
-    member this.renderTab tab = this.tabSprite(tab).render
 
     member this.renderCarriedTab(tab,first,last) =
         let sprite = this.tabSpriteOf tab

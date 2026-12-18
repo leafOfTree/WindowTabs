@@ -1127,8 +1127,6 @@ MouseGestures.everywhere	في كل مكان
 MouseGestures.allApps	كل التطبيقات
 MouseGestures.addApp	إضافة تطبيق
 MouseGestures.addAction	إضافة إجراء
-MouseGestures.drawInstead	رسم إيماءة بالفأرة
-MouseGestures.hideDrawing	إخفاء مربع الرسم
 MouseGestures.editAction	تعديل الإجراء
 MouseGestures.gesture	الإيماءة
 MouseGestures.action	الإجراء
@@ -1156,13 +1154,8 @@ MouseGestures.forward	انتقال للأمام
 MouseGestures.closeWebTab	إغلاق علامة تبويب المتصفح
 MouseGestures.upOneFolder	الانتقال إلى المجلد الأصل
 MouseGestures.pickOne	اختر إيماءة
-MouseGestures.orDraw	اختر إيماءة من الأعلى أو ارسمها هنا بالفأرة
 MouseGestures.thisApp	هذا التطبيق
 MouseGestures.findCommand	ابحث في الأوامر
-MouseGestures.keepGoing	تابع الرسم…
-MouseGestures.tooShort	الإيماءة قصيرة جدًا. حاول مرة أخرى.
-MouseGestures.tooMany	أكثر من خطين
-MouseGestures.notRecognized	تعذّر التعرّف على الإيماءة. حرّك الفأرة مرتين على الأكثر إلى أعلى أو أسفل أو يمينًا أو يسارًا.
 MouseGestures.usedEverywhere	الإجراء العام
 MouseGestures.used	مستخدمة
 MouseGestures.replaceAction	استبدال الإجراء
@@ -1207,15 +1200,11 @@ MouseGestures.customCommandsEmpty	لم تُضف أي برامج أو أوامر 
 AppRules.differentPermissions	أذونات مختلفة
 AppRules.permissionGuide	يمكنك تجميع التطبيقات المميزة بعبارة «أذونات مختلفة». لدمج أيقونات شريط المهام، شغّل WindowTabs وجميع تطبيقات المجموعة بالأذونات نفسها. استخدم الأذونات العادية إن أمكن.
 AppRules.permissionHint	الأذونات مختلفة. يمكنك تجميع علامات التبويب، لكن قد يكون التبديل بين النوافذ محدودًا. لدمج أيقونات شريط المهام، شغّل WindowTabs وجميع تطبيقات المجموعة بالأذونات نفسها.
-AppRules.addApplication	إضافة تطبيق
 AppRules.deleteRule	حذف
-AppRules.applicationRuleExists	لدى هذا التطبيق قاعدة تجميع بالفعل.
 AppRules.groupingRules	مجموعات تضم تطبيقات مختلفة
 AppRules.applications	التطبيقات
 AppRules.addGroup	إضافة مجموعة
 AppRules.noGroups	اختر «إضافة مجموعة» لجمع نوافذ تطبيقات مختلفة.
-AppRules.selectRule	حدد مجموعة أو قاعدة لتحريرها هنا. تُحفظ التغييرات تلقائيًا.
-AppRules.newRule	قاعدة جديدة
 AppRules.groupRulesHelp	اجمع نوافذ تطبيقات مختلفة. انقر على تطبيق في المجموعة لتصفية نوافذه حسب عنوان النافذة أو علامة التبويب أو فئة النافذة أو سطر الأوامر، أو لإخراج التطبيق من المجموعة. إذا شملت قاعدة مفعّلة كل نوافذ التطبيق، فلن تتمكن من تغيير إعداداته في القائمة أعلاه.
 AppRules.handMadeHelp	أنشئ مجموعة باستخدام «مجموعة جديدة» أو بسحب علامات التبويب بعضها إلى بعض. عند إعادة التشغيل، يستعيد WindowTabs مجموعات النوافذ التي لا تزال مفتوحة قبل تطبيق القواعد والتجميع التلقائي. يحذف «إلغاء التجميع» سجل المجموعة ويفصل نوافذها المفتوحة.
 AppRules.application	التطبيق
@@ -1228,10 +1217,7 @@ AppRules.findApplication	ابحث عن تطبيق
 AppRules.applicationFiles	التطبيقات (*.exe)|*.exe
 AppRules.allWindows	كل النوافذ
 AppRules.targetGroup	المجموعة المستهدفة
-AppRules.chooseGroup	مجموعة موجودة
 AppRules.enabled	ممكّن
-AppRules.addRule	إضافة قاعدة
-AppRules.invalidRule	قاعدة التجميع غير صالحة
 AppRules.requiredFields	اختر تطبيقًا والمجموعة التي سينضم إليها.
 AppRules.requiredTitle	أدخل ما تريد مطابقته.
 AppRules.windowTitle	عنوان النافذة
@@ -1246,7 +1232,6 @@ AppRules.menuHeading	النوافذ المراد ضمّها
 AppRules.noArguments	لم يُعثر على وسيطات تشغيل للنوافذ المفتوحة لهذا التطبيق.
 AppRules.openWindowsNow	انقر على قيمة لإضافتها. يكفي أن يتطابق سطر واحد.
 AppRules.noOpenWindows	لا توجد نافذة مفتوحة لهذا التطبيق الآن.
-AppRules.chipTip	ضمّ جميع النوافذ أو صفِّها حسب عنوان النافذة أو علامة التبويب أو فئة النافذة أو سطر الأوامر. يمكنك أيضًا إخراج التطبيق من المجموعة.
 AppRules.description	اختر التطبيقات التي تستخدم علامات التبويب. عند تفعيل التجميع التلقائي، توضع نوافذ التطبيق الواحد في مجموعة واحدة. وسّع صف التطبيق لرؤية نوافذه.
 AppRules.tabs	علامات التبويب
 AppRules.autoGroup	التجميع التلقائي

@@ -207,13 +207,11 @@ type TabStripDecorator(group:WindowGroup) as this =
             | MouseUp, MouseRight ->
                 let ptScreen = this.ts.toScreen(pt)
                 group.bb.write("contextMenuVisible", true)
-                this.ts.ownMenuOpen <- true
                 try
                     contextMenu |> Option.iter(fun menu -> menu.Dispose())
                     // Back over the tabs when the menu goes, the pointer has not moved, so the strip
                     // looks again before auto-hide decides; it collapsed under the pointer otherwise.
                     let menuClosed () =
-                        this.ts.ownMenuOpen <- false
                         this.ts.refreshHover()
                         group.bb.write("contextMenuVisible", false)
                     // Choices that keep the menu open refresh their checks immediately.
@@ -223,7 +221,6 @@ type TabStripDecorator(group:WindowGroup) as this =
                     menu.Show(this.ts.hwnd,ptScreen.x,ptScreen.y,os.windowFromHwnd(this.ts.hwnd).bounds.Rectangle)
                 with _ ->
                     contextMenu |> Option.iter(fun menu -> menu.Dispose())
-                    this.ts.ownMenuOpen <- false
                     group.bb.write("contextMenuVisible", false)
                     reraise()
             | MouseDown, _ ->
@@ -311,16 +308,14 @@ type TabStripDecorator(group:WindowGroup) as this =
     member private this.placementAndSpan =
         this.shownPlacement(group.bounds.value.def(Rect()),group.isMaximized.value)
 
-    /// Where the strip stands now: a column the pointer opened is wider than the one saved.
     member private this.shownPlacement(frame:Rect,maximized:bool) =
-        this.placementWith(frame,maximized,this.ts.hoverOpenProgress,group.isMoving.value && this.ts.isShownInside.value)
+        this.placementWith(frame,maximized,group.isMoving.value && this.ts.isShownInside.value)
 
     /// Where the strip would stand in its saved layout, for a window not yet there.
     member private this.placementFor(frame:Rect,maximized:bool) =
-        this.placementWith(frame,maximized,0.0,false)
+        this.placementWith(frame,maximized,false)
 
-    /// `opened`: how far a column the pointer opens has widened, 0 to 1.
-    member private this.placementWith(frame:Rect,maximized:bool,opened:float,keepInside:bool) =
+    member private this.placementWith(frame:Rect,maximized:bool,keepInside:bool) =
         let readAreas() = Mon.all.map(fun m -> m.workRect)
         let areas =
             if not group.isMoving.value then readAreas()
@@ -340,15 +335,10 @@ type TabStripDecorator(group:WindowGroup) as this =
             decoratorIndentNormal = group.tabAppearance.tabIndentNormal
         }
         if this.ts.isVertical then
-            let width = Dpi.scale (if this.ts.isIconOnly then 48 else this.ts.columnWidth)
+            let width = Dpi.scale (if this.ts.isIconOnly then fst SettingsCatalog.columnWidthRange else this.ts.columnWidth)
             let position = match this.ts.columnSlide with Some fraction -> Some fraction | None -> this.ts.position
             let placed = decorator.sidePlacement(this.ts.dock,width,contentHeight=this.ts.columnContentHeight,
                                                  alignment=this.ts.getAlignment TabUp,maximized=maximized,?position=position)
-            let placed =
-                if opened<=0.0 then placed
-                else
-                    let wide = Dpi.scale this.ts.columnOpenWidth
-                    decorator.widenSide(this.ts.dock,placed,width+int(Math.Round(float(wide-width)*opened)))
             let span = decorator.sideSpan(this.ts.dock,width,contentHeight=this.ts.columnContentHeight,
                                           alignment=this.ts.getAlignment TabUp,maximized=maximized,?position=position)
             placed,Some span
@@ -579,9 +569,7 @@ type TabStripDecorator(group:WindowGroup) as this =
         if items.count>0 then
             contextMenu |> Option.iter(fun menu -> menu.Dispose())
             group.bb.write("contextMenuVisible", true)
-            this.ts.ownMenuOpen <- true
             let menuClosed () =
-                this.ts.ownMenuOpen <- false
                 this.ts.refreshHover()
                 group.bb.write("contextMenuVisible", false)
             try
@@ -589,10 +577,9 @@ type TabStripDecorator(group:WindowGroup) as this =
                 contextMenu <- Some menu
                 menu.Show(this.ts.hwnd,ptScreen.x,ptScreen.y,os.windowFromHwnd(this.ts.hwnd).bounds.Rectangle)
             with _ ->
-                // A menu that never showed must not hold an opened column open, or keep auto-hide off.
+                // A menu that never showed must not keep auto-hide off.
                 contextMenu |> Option.iter(fun menu -> menu.Dispose())
                 contextMenu <- None
-                this.ts.ownMenuOpen <- false
                 group.bb.write("contextMenuVisible", false)
                 reraise()
 
@@ -1441,8 +1428,12 @@ type TabStripDecorator(group:WindowGroup) as this =
         member this.rowImage(brought,index,front,report) =
             this.invokeAsync <| fun() ->
                 if WinUserApi.IsWindow this.ts.hwnd then
-                    let img,at = this.ts.rowImageWith(brought,index,Tab front)
-                    report(img,at,this.ts.rowTabs)
+                    report(this.ts.rowImageWith(brought,index,Tab front))
+
+        member this.coverRow(covered,ready) =
+            this.invokeAsync <| fun() ->
+                if WinUserApi.IsWindow this.ts.hwnd then this.ts.coverRow covered
+                ready()
 
         member this.tabInfos(whole,hwnd,report) =
             this.invokeAsync <| fun() ->

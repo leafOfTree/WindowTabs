@@ -781,14 +781,27 @@ Dragging does not create rules.
 
 `SettingsCatalog` shares setting IDs, labels, boolean defaults, numeric
 ranges and choice values between search and editors. Appearance values are normalized
-at load and update boundaries. Every user-visible text is a `LocalizedText` record in
-`Strings` (one field per language, so a missing translation fails to compile) and is
-shown with `tr`; it compiles into the single exe. `Localization.languages` lists the
+at load and update boundaries. Display text comes from `Strings` as `LocalizedText`
+and is shown with `tr`. `Localization.languages` lists the
 supported languages, and the `language` setting overrides the Windows display language.
 Diagnostics report resource counts, scan timing and an allow-list of non-identifying
 settings; paths and titles are excluded. Full settings export is a
 separate user-selected action and reads the current in-memory root, including pending
 debounced edits.
+
+### Translation tables
+
+Edit the keyed TSV files in [Resources/Locale](../WtProgram/Resources/Locale/).
+[PackLocales.fsx](../packaging/PackLocales.fsx) writes one shared key table in
+English source order and one file of escaped values per language in `Locale.zip`.
+It matches keys by name so translators can reorder rows independently.
+Missing entries use English at build time. Empty values remain empty. The
+[release checks](releasing.md) still require complete translations.
+
+`LocaleStore` builds the index under the load lock before publishing any
+language table. The index is then read-only. Opening one language reads only
+the index and that language's values. Multilingual search can load the rest.
+The Architecture suite compares every packed value with its source by key.
 
 ## Lists
 
@@ -798,6 +811,23 @@ sizes everything with `Dpi`, and takes plain `TreeListItem` rows: a tree column 
 chevron and icon, text columns and check-box columns. Items do not own their icons;
 views dispose icons they create (`ImgHelper.disposeItems`). It replaced the vendored
 2009 TreeViewAdv library.
+
+### Emoji search data
+
+The picker reads `catalog.tsv` from `EmojiAnnotations.zip` and at most one
+additional language table. The row index joins each localized label to its
+emoji. Preserve the order in `EmojiCatalog.txt` and regenerate all tables
+together with [the importer](../packaging/import_emoji_annotations.py).
+Install the [packaging requirements](../packaging/requirements.txt) and
+pass the directory containing the two pinned CLDR archives listed in the
+importer's header. Normal builds use the checked-in ZIP.
+
+`EmojiCatalog.find` checks each search word against both names and keywords
+by substring. The base catalog keeps the first copy of each extra keyword
+and omits terms already covered by a name. A row with no extra terms has
+three fields in the source and an empty final field in the ZIP. If matching
+changes, recheck this rule before updating the catalog. Run `GroupOperations`
+for multilingual search and `TabShadow` for rendering.
 
 ## DPI and stress verification
 
@@ -880,14 +910,13 @@ only to direct shortcuts; an app that keeps all its tab keys (`ShortcutRules`) k
 these too. Global numeric shortcuts retain their enabled default.
 Per-app rules also default to enabled; the tab context menu toggles a
 case-insensitive set of disabled application paths. The settings pages do not expose
-these rules. The independent leader (Alt+backtick by default) arms the
+these rules. The independent leader (Alt+F, disabled by default) arms the
 foreground group for ten seconds and posts badge visibility and the selection-key
 order to its STA. Unique letters, digits and unshifted US punctuation are configurable;
 the default is 123456789. Badges replace inactive tab icons at full contrast; the
 active tab keeps its index but has no badge. Selection keys
 and Escape capture matching releases; other keys cancel and pass through. Mouse
-buttons, foreground changes and timeout cancel the leader. Fresh installs enable
-the leader; existing settings without its toggle leave it disabled.
+buttons, foreground changes and timeout cancel the leader.
 
 The palette has 16 colours: seven main colours, eight extra colours, then grey.
 The menu uses this order; stored indices stay unchanged. By-window allocation cycles

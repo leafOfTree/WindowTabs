@@ -182,7 +182,6 @@ module SettingsShortcut =
     let sequenceText (codes:int list) = String.Join(", ",codes |> List.map text)
     let heldPartsWithWin (modifiers:Keys) (win:bool) =
         modifierNames (modifiers.HasFlag(Keys.Control),modifiers.HasFlag(Keys.Alt),modifiers.HasFlag(Keys.Shift),win)
-    let heldParts (modifiers:Keys) = heldPartsWithWin modifiers false
     /// Kept by the palette for setting a shortcut: taken, it could not set one any more. Keys
     /// Windows uses, such as Alt+F4 or Ctrl+Esc, are the user's to take; one Windows will not
     /// give up is refused as in use when it is set.

@@ -419,7 +419,7 @@ The changes below are relative to v2025.06.30.
 
 Exit WindowTabs, replace the old `WindowTabs.exe` with the new one and run it.
 Your settings are kept. See the
-[installation and update guide](README.md#settings-portable-use-and-updates).
+[installation and update guide](README.md#settings-and-updates).
 
 ## v2025.06.30
 
