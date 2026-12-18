@@ -222,6 +222,33 @@ let main() =
     check (centred.Width=250 && centred.Height=135) "Thumbnail does not fill the taskbar's box"
     check (centred.GetPixel(125,67).A=255uy && centred.GetPixel(5,67).A=0uy && centred.GetPixel(244,67).A=0uy) "Tall thumbnail is not centred in the taskbar's box"
 
+    let solidImage size colour =
+        let img = Img(size:Sz)
+        use g = img.graphics
+        g.Clear(colour)
+        img
+    let box = Sz(320,180)
+    let area = Sz(3840,2160)
+    for left in [true;false] do
+        let contentX,stripX = if left then 240,0 else 0,3600
+        let thumbnail =
+            TaskbarPreview.render (Some box) area (Point(contentX,0)) (Point(stripX,0))
+                (fun scale ->
+                    let size = TabCaptures.renderSize (Sz(3600,2160)) scale
+                    check (size=Sz(900,540)) "A thumbnail decoded a full desktop-sized capture"
+                    solidImage size Color.Red)
+                (fun () -> solidImage (Sz(240,2160)) Color.Blue)
+        use bitmap = thumbnail.bitmap
+        check (bitmap.Size=box.Size && bitmap.GetPixel(160,90).R=255uy &&
+               bitmap.GetPixel((if left then 10 else 310),90).B=255uy)
+              "A scaled thumbnail lost its strip or moved the content"
+    let live =
+        TaskbarPreview.render None (Sz(1024,64)) Point.Empty Point.Empty
+            (fun scale -> check (scale=1.0) "Live Peek was downscaled"; solidImage (Sz(1024,64)) Color.Red)
+            (fun () -> Img(Sz(1,1)))
+    use liveBitmap = live.bitmap
+    check (liveBitmap.Width=1024) "Live Peek lost the original window width"
+
     // A group's taskbar icon carries the badge at the bottom right and leaves the rest of the app's icon.
     use solid = new Bitmap(32,32)
     do

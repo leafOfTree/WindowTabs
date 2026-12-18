@@ -1970,7 +1970,7 @@ let main() =
                 let previewActivations = ResizeArray<string>()
                 let tab text : string * TbButtonTab =
                     text, { icon=Drawing.SystemIcons.Application; text=text; activate=(fun () -> previewActivations.Add text); close=ignore
-                            preview=fun thumbnail -> previewRequests.Add(text,thumbnail); Some(Img(Sz(320,200))) }
+                            preview=fun thumbnail -> previewRequests.Add(text,thumbnail.IsSome); Some(Img(Sz(320,200))) }
                 let info texts : TbButton =
                     { icon=Drawing.SystemIcons.Application; otherIcons=[]; text="Order"; bounds=Rect(Pt(-20000,-20000),Sz(320,200))
                       activate=ignore; setMinimized=ignore; close=ignore; tabs=List2(texts |> List.map tab) }

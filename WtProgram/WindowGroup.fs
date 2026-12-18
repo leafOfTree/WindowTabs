@@ -418,6 +418,11 @@ type TabCaptures(?now:unit -> int64) =
 
     static member maxSide = 800
 
+    static member renderSize (size:Sz) scale =
+        if scale=1.0 then size else
+        let side value = max 1 (int (Math.Round(float value*scale)))
+        Sz(side size.width,side size.height)
+
     /// Sample more densely near all four edges, where a sparse window may
     /// have its only controls. Avoid the outermost border and stop on contrast.
     static member private blank (bitmap:Bitmap) includeFrame =
@@ -1667,7 +1672,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         let window = this.os.windowFromHwnd(hwnd)
 
         let small,big = StartupTrace.measure "group.icons" (fun () -> iconCache.get(hwnd))
-        let placeholder (size:Sz) () =
+        let placeholder (size:Sz) scale () =
             try
                 let side = max 32 (min 256 (min size.width size.height / 3))
                 let shellIcon =
@@ -1678,9 +1683,10 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                             if AppIcons.HasOwnIcon(path) then AppIcons.GetFileIcon(path,side) else null
                     with _ -> null
                 use large = if isNull shellIcon then (let _,icon = iconCache.get(hwnd) in icon.ToBitmap()) else shellIcon
-                let img = Img(size)
+                let img = Img(TabCaptures.renderSize size scale)
                 try
                     use g = img.graphics
+                    if scale<>1.0 then g.ScaleTransform(float32 scale,float32 scale)
                     use background = new SolidBrush(if ThemeService.currentIsDark() then Color.FromArgb(56,56,56) else Color.FromArgb(232,232,232))
                     g.FillRectangle(background, Rect(Pt(), size).Rectangle)
                     g.InterpolationMode <- Drawing2D.InterpolationMode.HighQualityBicubic
@@ -1695,10 +1701,10 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             with _ -> Img(Sz(1, 1))
         let layout = findLayout hwnd
         let capture = captures.bind hwnd
-        let preview notify =
+        let preview scale notify =
             let minimized = window.isMinimized
             let size = if minimized then this.previewArea.size else window.bounds.size
-            capture size.Size minimized (frontWindow=hwnd) (placeholder size) print notify
+            capture (TabCaptures.renderSize size scale).Size minimized (frontWindow=hwnd) (placeholder size scale) print notify
         {
             text = this.tabName hwnd
             isRenamed = this.isRenamed hwnd
@@ -1708,8 +1714,8 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             iconSmall = tabIconCache.get(hwnd,Services.program.getTabIcon hwnd,small)
             iconBig = big
             // Called off the group's thread too: the tab in front is read from a field, not a cell.
-            preview = fun() -> preview None
-            cachedPreview = fun ready -> preview (Some ready)
+            preview = fun() -> preview 1.0 None
+            cachedPreview = fun (scale,ready) -> preview scale (Some ready)
         }
     
     member private this.tintTab dark hwnd =
@@ -3913,7 +3919,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             captures.shown front
             if not (this.os.windowFromHwnd(front).isMinimized) then
                 // Explorer may still be showing the placeholder from the covered window.
-                let image = this.ts.tabInfo(Tab front).cachedPreview(fun () ->
+                let image = this.ts.tabInfo(Tab front).cachedPreview(1.0,fun () ->
                     this.invokeAsync(fun () ->
                         if not isDestroyed.value && this.windows.contains front then previewReadyEvent.Trigger front))
                 image.bitmap.Dispose()

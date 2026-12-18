@@ -367,9 +367,9 @@ namespace Bemo
             WinUserApi.GetClassName(hwnd, sb, sb.Capacity);
             return sb.ToString() == className;
         }
-        public static Bitmap ScaleImage(Bitmap bmp, double xScale, double yScale)
+        public static Bitmap ScaleImage(Bitmap bmp, Size original, double xScale, double yScale)
         {
-            Bitmap bmpScaled = new Bitmap((int)((double)bmp.Width / xScale), (int)((double)bmp.Height / yScale), PixelFormat.Format32bppArgb);
+            Bitmap bmpScaled = new Bitmap((int)((double)original.Width / xScale), (int)((double)original.Height / yScale), PixelFormat.Format32bppArgb);
             Graphics graphics = Graphics.FromImage(bmpScaled);
             graphics.SmoothingMode = SmoothingMode.HighQuality;
             graphics.CompositingQuality = CompositingQuality.HighQuality;
