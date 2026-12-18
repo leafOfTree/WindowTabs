@@ -192,6 +192,14 @@ module FollowerPlacement =
                     if current &&& flag<>0L then
                         WinUserApi.SetWindowLong(window.hwnd,index,IntPtr(current &&& ~~~flag)) |> ignore }
 
+    /// DWM can still report a pre-restore frame outside the current window.
+    let frameTarget (bounds:Rect) (frame:Rect) (own:Rect) (seen:Rect) =
+        if seen.isEmpty || not (own.Rectangle.Contains seen.Rectangle) then bounds
+        elif seen=frame then own
+        else
+            let left,top = seen.x-own.x,seen.y-own.y
+            Rect(Pt(frame.x-left,frame.y-top),Sz(frame.width+own.width-seen.width,frame.height+own.height-seen.height))
+
     let private apply hwnd (expected,request) current =
         let valid() = current() && identity hwnd=expected && WinUserApi.IsWindow(hwnd)
         if valid() then
@@ -214,7 +222,7 @@ module FollowerPlacement =
                     if not fixedSize then wp else
                     { wp with showCmd=ShowWindowCommands.SW_SHOWNORMAL
                               rcNormalPosition=Rect(wp.rcNormalPosition.location,actual.rcNormalPosition.size) }
-                let previous = defaultArg below window.prevZorder.hwnd
+                let previous = below |> Option.defaultWith(fun () -> window.prevZorder.hwnd)
                 use occlusion =
                     match actual.showCmd,wp.showCmd with
                     | ShowWindowCommands.SW_SHOWNORMAL,ShowWindowCommands.SW_SHOWMAXIMIZED
@@ -226,26 +234,30 @@ module FollowerPlacement =
                 // 7px at 125%). Matching window bounds left the visible frames a few pixels apart,
                 // so the tabs, which sit on the visible frame, shifted as the tabs were switched.
                 // A restored follower takes the source's visible frame plus its own borders.
-                let target() =
-                    match visible with
-                    | Some frame when wp.showCmd=ShowWindowCommands.SW_SHOWNORMAL ->
-                        let own,seen = window.bounds,window.visibleBounds
-                        if seen.size.isEmptyArea then bounds
-                        else
-                            let left,top = seen.x-own.x,seen.y-own.y
-                            Rect(Pt(frame.x-left,frame.y-top),Sz(frame.width+own.width-seen.width,frame.height+own.height-seen.height))
-                    | _ -> bounds
-                let targetBounds() =
-                    let rect = target()
+                let targetBounds own =
+                    let rect =
+                        match visible with
+                        | Some frame when wp.showCmd=ShowWindowCommands.SW_SHOWNORMAL ->
+                            frameTarget bounds frame own window.visibleBounds
+                        | _ -> bounds
                     if fixedSize then Rect(rect.location,actual.rcNormalPosition.size) else rect
-                let move() = if valid() then positioned <- true;window.move(targetBounds())
+                let move rect = if valid() then positioned <- true;window.move(rect)
                 let place value =
                     if valid() then
                         positioned <- true
                         window.setPlacement(value)
                 // MoveWindow preserves the visible bounds of an Aero snapped window.
                 if wp.showCmd=ShowWindowCommands.SW_SHOWNORMAL && actual.showCmd=ShowWindowCommands.SW_SHOWNORMAL then
-                    if window.bounds<>targetBounds() then move()
+                    let own = window.bounds
+                    let next = targetBounds own
+                    if next<>own then
+                        // Recheck a border-only correction after restore. Never send a
+                        // MoveWindow for a rectangle the app has already reached.
+                        if own=bounds then
+                            let currentBounds = window.bounds
+                            let confirmed = targetBounds currentBounds
+                            if confirmed<>currentBounds && confirmed=next then move confirmed
+                        else move next
                 elif actual.showCmd=ShowWindowCommands.SW_SHOWMINIMIZED then
                     let minimized = {wp with showCmd=ShowWindowCommands.SW_SHOWMINIMIZED}
                     if actual<>minimized then place minimized
@@ -253,7 +265,7 @@ module FollowerPlacement =
                     // Snapping keeps the old restore rectangle in WINDOWPLACEMENT.
                     // Restore without activation, then use the source's actual frame.
                     place {wp with showCmd=ShowWindowCommands.SW_SHOWNOACTIVATE}
-                    move()
+                    move (targetBounds window.bounds)
                 elif actual.showCmd=ShowWindowCommands.SW_SHOWMAXIMIZED && wp.showCmd=ShowWindowCommands.SW_SHOWMAXIMIZED then
                     // Maximized on the monitor its tab is on, a follower is in place; only its restore
                     // frame follows. Its rect, past the screen by its invisible frame, never matched the
@@ -262,9 +274,12 @@ module FollowerPlacement =
                     if window.mon.IsSome && Screen.FromHandle(hwnd).DeviceName=Screen.FromRectangle(bounds.Rectangle).DeviceName then
                         if actual.rcNormalPosition<>wp.rcNormalPosition then place wp
                     // Cross-monitor maximization requires moving before restoring placement.
-                    elif actual<>wp || window.bounds<>targetBounds() then
-                        move()
-                        place wp
+                    else
+                        let own = window.bounds
+                        let next = targetBounds own
+                        if actual<>wp || own<>next then
+                            move next
+                            place wp
                 elif wp.showCmd=ShowWindowCommands.SW_SHOWMAXIMIZED && actual.showCmd=ShowWindowCommands.SW_SHOWNORMAL &&
                      Screen.FromHandle(hwnd).DeviceName=Screen.FromRectangle(bounds.Rectangle).DeviceName then
                     // A window joining a maximized group: given the group's restore frame with the

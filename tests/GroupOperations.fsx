@@ -2013,6 +2013,16 @@ let main() =
                     group.windows.items.sortBy(fun hwnd -> referenceOS.windowFromHwnd(hwnd).zorder) |> ignore)
                 samples (sprintf "%dtabs-order" count) 100 (fun group _ -> invoke "inZorder" group [|box group.windows.items|] |> ignore)
                 let bounds = Rect(Pt(-20000,-20000),Sz(640,480))
+                waitOperation()
+                // These identical helpers have been restored at different times. Wait for
+                // DWM to report matching resize borders before measuring redundant moves.
+                let helpers = handles |> List.take count |> List.map referenceOS.windowFromHwnd
+                let borders (window:Window) =
+                    let own,seen = window.bounds,window.visibleBounds
+                    seen.x-own.x,seen.y-own.y,own.width-seen.width,own.height-seen.height
+                pumpUntil(fun () ->
+                    let (left,_,_,_) as expected = borders helpers.Head
+                    left>0 && helpers |> List.forall(fun w -> not w.isMinimized && borders w=expected))
                 let setBounds (group:WindowGroup) (target:Rect) =
                     let field = typeof<WindowGroup>.GetFields(flags) |> Array.find(fun field -> field.Name="placement")
                     let cell = field.GetValue(group)
@@ -2030,6 +2040,10 @@ let main() =
                     let visible = Win32Helper.GetVisibleWindowRectangle(handles.Head)
                     check (visible.Left>window.Left && visible.Right<window.Right && visible.Top>=window.Top) (sprintf "Visible frame %A keeps the resize borders of %A" visible window)
                     let frame = Rect(bounds.location.add(Pt(8,0)),bounds.size.add(Sz(-16,-8)))
+                    check (FollowerPlacement.frameTarget bounds frame bounds (frame.move(100,0))=bounds)
+                          "A stale pre-restore frame shifted the follower"
+                    check (FollowerPlacement.frameTarget bounds frame bounds bounds=frame)
+                          "A borderless follower did not take the visible frame"
                     onGroup(fun group ->
                         let field = typeof<WindowGroup>.GetFields(flags) |> Array.find(fun field -> field.Name="placement")
                         let cell = field.GetValue(group)
