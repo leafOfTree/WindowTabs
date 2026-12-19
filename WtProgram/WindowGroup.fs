@@ -360,7 +360,7 @@ module DragOutPlacement =
 
     /// Measure the tab after it becomes a singleton, using the same layout as the live strip.
     /// A tab compressed among neighbours can be much wider after release.
-    let landing (pt:Pt) (drag:TabDragInfo) (size:Sz) (appearance:TabAppearanceInfo) buttonMode (work:Rect) areas =
+    let landing unified (pt:Pt) (drag:TabDragInfo) (size:Sz) (appearance:TabAppearanceInfo) buttonMode (work:Rect) areas =
         let layout = drag.layout
         let dock = layout.dock
         let always = buttonMode="Always"
@@ -375,7 +375,7 @@ module DragOutPlacement =
                  decoratorIndentFlipped=appearance.tabIndentFlipped}
             let strip =
                 match dock with
-                | TabDockTop -> decorator.topPlacement contentWidth
+                | TabDockTop -> decorator.topPlacement(contentWidth,unified=unified)
                 | TabDockBottom -> decorator.bottomPlacement contentWidth
                 | _ ->
                     let content = TabMetrics.columnHeight (if always then 2 else 1) height
@@ -1174,6 +1174,12 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     /// The window's size as its move went on, to tell a move from a resize; none until known
     /// for a window that was maximized, which the system restores as the move begins.
     let mutable moveSize : Sz option = None
+    let mutable captionMoving = false
+    let mutable nativeCaption : (IntPtr * Rect * Rect * IDisposable) option = None
+    let stopNativeCaption() =
+        let old = nativeCaption
+        nativeCaption <- None
+        old |> Option.iter(fun (_,_,_,hook) -> hook.Dispose())
     let sinceMove = Stopwatch()
     let foregroundCell = Cell.create(_os.foreground.hwnd)
     /// A tab carried into the strip and not let go yet: its window stays out of sight, last in the
@@ -1433,6 +1439,19 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         exitedEvent.Publish.Add(fun _ -> styleSubscription.Dispose())
         globalBorder <- Services.settings.getValue "groupBorderStyle" :?> GroupBorderStyle
         this.ts.outlineChanged.Add refreshFrame
+        this.ts.captionLayers <- fun () ->
+            not this.isSplit, (groupFrame |> Option.bind(fun frame -> if frame.Visible then Some frame.Handle else None))
+        this.ts.captionMove.Add(fun step ->
+            if not isDestroyed.value then
+                this.withUpdate(fun () ->
+                    match step with
+                    | Some(Tab hwnd,frame) when not this.isSplit && this.isTop(hwnd) && (captionMoving || not inMoveSize.value) ->
+                        if not captionMoving then
+                            captionMoving <- true
+                            this.onEnterMoveSize(hwnd)
+                        moveFrameCell.set(Some frame)
+                    | None when captionMoving -> this.onExitMoveSize()
+                    | _ -> ()))
 
         this.ts.setTabAppearance(this.tabAppearance)
         let borderSubscription = Services.settings.notifyValue "showGroupBorders" (fun value ->
@@ -2173,7 +2192,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                         let radius = GroupBorder.windowRadius this.topWindow bounds.Rectangle isMaximizedExport.value style.radius
                         Some(this.borderInk style.color, style.width, radius, alpha)
                 let inside = this.ts.isShownInside.value
-                let tabs = if style.includeTabs && not inside then this.ts.outlineAt bounds.Rectangle else Rectangle.Empty
+                let tabs = if (style.includeTabs || this.ts.isUnified) && not inside then this.ts.outlineAt bounds.Rectangle else Rectangle.Empty
                 let cutout = if inside then this.ts.outlineAt Rectangle.Empty else Rectangle.Empty
                 frame.place(this.ts.hwnd,bounds.Rectangle,isMaximizedExport.value,?border=border,tabs=tabs,insideTabs=cutout)
                 if not wasVisible then this.syncGroupFrameOrder()
@@ -3446,7 +3465,18 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         
 
     /// In a split the moved pane leads and the other follows; a single layout hides the followers.
+    /// DWM's visible bounds may trail GetWindowRect during a translation. Keep
+    /// the initial resize margins until the window changes size or is released.
+    member private this.nativeCaptionFrame(hwnd:IntPtr) =
+        match nativeCaption with
+        | Some(owner,raw,visible,_) when owner=hwnd && moveFrameCell.value.IsSome && this.isTop(hwnd) ->
+            let current = this.os.windowFromHwnd(hwnd).bounds
+            if current.size<>raw.size then None
+            else Some(Rect(visible.location.add(current.location.sub raw.location),visible.size))
+        | _ -> None
+
     member this.onEnterMoveSize(?source:IntPtr) =
+        stopNativeCaption()
         sinceMove.Reset()
         inMoveSize.set(true)
         match groupLayout with
@@ -3459,11 +3489,21 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             this.hideChildWindows()
             zorderCell.value.tryHead |> Option.iter(fun top ->
                 let window = this.os.windowFromHwnd(top)
-                moveSize <- if window.isMaximized then None else Some window.visibleBounds.size
-                moveFrameCell.set(Some window.visibleBounds))
+                let visible = window.visibleBounds
+                moveSize <- if window.isMaximized then None else Some visible.size
+                moveFrameCell.set(Some visible)
+                if not captionMoving && this.ts.isUnified && moveSize.IsSome then
+                    // Listen on the group's STA during the gesture. The shared desktop
+                    // route still handles normal placement and the final reconciliation.
+                    let raw = window.bounds
+                    let hook = window.setWinEventHook WinEvent.EVENT_OBJECT_LOCATIONCHANGE (fun () ->
+                        this.nativeCaptionFrame(top) |> Option.iter this.ts.followNativeCaption)
+                    nativeCaption <- Some(top,raw,visible,hook))
         this.updateIsVisible()
 
     member this.onExitMoveSize() =
+        stopNativeCaption()
+        captionMoving <- false
         // The drag restores its row after the receiving group has finished joining.
         this.releaseParkedFrame()
         // A resize cleared the moving frame already and needs no reveal after release.
@@ -3626,13 +3666,22 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                         if abs(actual.x-expected.x)>tolerance || abs(actual.y-expected.y)>tolerance || abs(actual.width-expected.width)>snap || abs(actual.height-expected.height)>snap then
                             this.followPane(hwnd,expected,this.layoutFrame,s.tree,s,actual)
                     | _ -> ()
+            // Caption drags already placed the strip with the pointer. Queued locations
+            // can trail it by a frame. Read back the real bounds on release.
+            | _ when captionMoving && this.isTop(hwnd) -> ()
             | _ when this.isTop(hwnd) && inMoveSize.value && moveFrameCell.value.IsSome ->
                 // Its tabs go along with it; the group's frame waits for the move's end. A resize
                 // hides them as before: drawn again at every width, they held up each step.
                 let window = this.os.windowFromHwnd(hwnd)
-                let frame = window.visibleBounds
+                let frame =
+                    match this.nativeCaptionFrame(hwnd) with
+                    | Some frame ->
+                        this.ts.followNativeCaption(frame)
+                        frame
+                    | None -> window.visibleBounds
                 match moveSize with
                 | Some size when size<>frame.size && not window.isMaximized ->
+                    stopNativeCaption()
                     moveFrameCell.set(None)
                     this.updateIsVisible()
                 | _ when not window.isMinimized ->
@@ -4006,6 +4055,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             let hide = Option.ofObj(this.bb.read<string>("autoHideMode",null))
             this.lorder.list |> List.iteri(fun rank hwnd -> GroupRestartState.save hwnd rank (hwnd=active) hide)
             isDestroyed.set(true)
+            stopNativeCaption()
             this.clearGroupFrame()
             this.windows.items.iter IndependentWindowParking.restore
             splitSettleTimer.Dispose()

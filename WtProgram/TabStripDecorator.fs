@@ -132,6 +132,7 @@ type TabStripDecorator(group:WindowGroup) as this =
     let dragPtCell = Cell.create(Pt.empty)
     let dropTarget = Cell.create(None)
     let mouseEvent = Event<_>()
+    let mutable unified = Services.settings.getValue("unifiedTabs") :?> bool
     let _ts = TabStrip(this :> ITabStripMonitor)
     let mutable contextMenu : ThemedContextMenu option = None
     let mutable layoutPreview : LayoutPreview option = None
@@ -253,6 +254,14 @@ type TabStripDecorator(group:WindowGroup) as this =
         let widthSubscription = Services.settings.notifyValue "tabColumnWidth" (fun value ->
             let width = value.cast<int>()
             group.invokeAsync(fun () -> if not disposed then this.ts.columnWidth <- width))
+        let backgroundSubscription = Services.settings.notifyValue "unifiedBackground" (fun value ->
+            group.invokeAsync(fun () -> if not disposed then this.ts.matchCaption <- (value :?> string)="Caption"))
+        this.ts.matchCaption <- (Services.settings.getValue("unifiedBackground") :?> string)="Caption"
+        let unifiedSubscription = Services.settings.notifyValue "unifiedTabs" (fun value ->
+            group.invokeAsync(fun () ->
+                if not disposed then
+                    unified <- unbox value
+                    this.updateTsPlacement()))
         let iconsOnlySubscription = Services.settings.notifyValue "showIconsOnly" (fun value ->
             let iconsOnly = value.cast<bool>()
             group.invokeAsync(fun () -> if not disposed then this.ts.isIconOnly <- iconsOnly))
@@ -267,6 +276,8 @@ type TabStripDecorator(group:WindowGroup) as this =
             alignmentSubscription.Dispose()
             positionSubscription.Dispose()
             widthSubscription.Dispose()
+            backgroundSubscription.Dispose()
+            unifiedSubscription.Dispose()
             iconsOnlySubscription.Dispose()
             geometrySubscription.Dispose()
             Services.dragDrop.unregisterTarget(this.ts.hwnd)
@@ -293,7 +304,14 @@ type TabStripDecorator(group:WindowGroup) as this =
             let placement,span = this.shownPlacement(frame,group.isMaximized.value)
             // A column dragged along the side needs its room to know where it is let go.
             span |> Option.iter(fun span -> this.ts.columnSpan <- span)
-            this.ts.setPlacement(placement, ?owner=(group.zorder.value.tryHead |> Option.map Tab), frame=frame, moving=group.isMoving.value)
+            let joined = unified && this.ts.dock=TabDockTop && not group.isMaximized.value && not placement.showInside
+            let radius =
+                if not joined then None
+                else
+                    group.zorder.value.tryHead
+                    |> Option.map(fun hwnd -> GroupBorder.windowRadius hwnd frame.Rectangle false -1 |> Dpi.scale)
+                    |> Option.defaultValue 0 |> Some
+            this.ts.setPlacement(placement, ?unifiedRadius=radius, ?owner=(group.zorder.value.tryHead |> Option.map Tab), frame=frame, moving=group.isMoving.value)
             this.ts.visible <- true
         // An empty pane keeps clear of tabs shown inside the title bars, wherever they now are.
         group.refreshSplitChrome()
@@ -346,7 +364,7 @@ type TabStripDecorator(group:WindowGroup) as this =
         else
             let placement =
                 if this.ts.dock = TabDockBottom then decorator.bottomPlacement(this.ts.rowContentWidth,keepInside)
-                else decorator.topPlacement(this.ts.rowContentWidth,keepInside)
+                else decorator.topPlacement(this.ts.rowContentWidth,keepInside,unified && not maximized)
             placement,None
 
     member private this.tabLanding(drag:TabDragInfo, pointer:Pt, window:Window) =

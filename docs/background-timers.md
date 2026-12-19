@@ -48,6 +48,9 @@ without overriding an application AppID. Explorer-only groups have no badge time
 - [Settings help](../WtProgram/ManagerViewService/SettingsControls.fs) checks pointer
   and focus every 200 ms while the popup is shown. [Number shortcuts](../WtProgram/DesktopPlugins/InputManagerPlugin.fs)
   validate the foreground every 50 ms while the leader is armed (up to 10 s).
+- [Unified tab bars](../WtProgram/TabStrip.fs) check the pointer every 15 ms
+  during a left press on empty bar space, so crossing the edge of an inactive
+  strip keeps moving the window. Release, capture loss or disposal stops it.
 - [Tab strips](../WtProgram/TabStrip.fs) recheck a suspect pointer leave every
   30 ms until capture ends and, for vertical strips, the pointer moves outside.
   A 15 ms repaint timer slides tabs into place on entry, reordering and release.

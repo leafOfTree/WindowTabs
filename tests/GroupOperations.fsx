@@ -978,6 +978,9 @@ let main() =
                     // the group's frame waits for the move's end. They were hidden for the move.
                     do
                         let event evt = onGroup(fun group -> invoke "handleWindowEvent" group [|box source;box evt|] |> ignore)
+                        api.setValue("unifiedTabs",box true)
+                        pumpUntil(fun () -> onGroup(fun group -> group.ts.isUnified))
+                        let initialStrip = onGroup(fun group -> group.ts.bounds.location)
                         event WinEvent.EVENT_SYSTEM_MOVESIZESTART
                         check (onGroup(fun group -> group.bounds.value.IsSome)) "A window moved by its title bar hid its tabs"
                         check (onGroup(fun group -> group.isMoving.value)) "A window moved by its title bar was not marked moving, so its auto-hidden tabs stayed shrunk"
@@ -1004,6 +1007,8 @@ let main() =
                         let moved = OS().windowFromHwnd(source).visibleBounds
                         event WinEvent.EVENT_OBJECT_LOCATIONCHANGE
                         pumpUntil(fun () -> onGroup(fun group -> group.bounds.value=Some moved))
+                        check (onGroup(fun group -> group.ts.bounds.location=initialStrip.add(Pt(30,20))))
+                            "Unified must follow a native caption translation exactly once"
                         check (previewChanges.Value=0) "Moving the tab strip refreshed the taskbar previews during a title bar drag"
                         check (onGroup(fun group -> group.bounds.value=Some moved && group.placementBounds=before))
                             "The tabs of a window being moved did not follow it, or the group's frame moved before the move ended"
@@ -1017,6 +1022,8 @@ let main() =
                         onGroup(fun group ->
                             check ((frame "parkedFrame" group).IsNone) "A merge preview left its alternate outline behind"
                             group.run UseGlobalBorder)
+                        api.setValue("unifiedTabs",box false)
+                        pumpUntil(fun () -> onGroup(fun group -> not group.ts.isUnified))
                         check (previewChanges.Value>0) "The taskbar missed the settled frame after a title bar drag"
                         check (not(onGroup(fun group -> group.isMoving.value))) "A window let go stayed marked moving"
                         onHelper(fun () -> OS().windowFromHwnd(source).move(Rect(Pt(60,60),Sz(900,600))))

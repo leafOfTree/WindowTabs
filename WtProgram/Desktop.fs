@@ -600,11 +600,12 @@ type Desktop(notify:IDesktopNotification, settings:ISettings, dispatcher:IDispat
                     let previous = Dpi.value()
                     let appearance = Services.program.tabAppearanceInfo
                     let buttonMode = settings.getValue("tabAddButton") :?> string
+                    let unified = settings.getValue("unifiedTabs") :?> bool
                     try
                         let areas = Mon.all.list |> List.map(fun m -> m.workRect)
                         let place dpi =
                             Dpi.set dpi
-                            DragOutPlacement.landing pt dragInfo size appearance.scaled buttonMode mon.workRect areas
+                            DragOutPlacement.landing unified pt dragInfo size appearance.scaled buttonMode mon.workRect areas
                         let first = place (Dpi.forPoint pt.x pt.y)
                         match DragOutPlacement.monitorFor first with
                         | Some owner when owner<>mon ->

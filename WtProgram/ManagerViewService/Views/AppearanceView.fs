@@ -100,6 +100,9 @@ type AppearanceView(?settings:ISettings) =
         preview.TabBounds(ThemeService.currentAppearance().scaled.tabHeight)
     /// What the rest of the preview is drawn from besides its size, so it is redrawn only when one changes.
     let mutable previewFrame = None
+    let mutable unifiedTabs = false
+    let mutable matchCaption = true
+    let mutable unifiedColorRow : SettingsRow option = None
     let mutable showGroupBorders = false
     let mutable borderStyle = GroupBorderStyle.Default
     let mutable borderRow : SettingsRow option = None
@@ -169,6 +172,9 @@ type AppearanceView(?settings:ISettings) =
         try
             editingDark <- ThemeService.currentIsDark()
             preview.Position <- match settings.getValue("tabPosition") :?> string with "Left" -> TabDockLeft | "Right" -> TabDockRight | "Bottom" -> TabDockBottom | _ -> TabDockTop
+            unifiedTabs <- settings.getValue("unifiedTabs") :?> bool
+            matchCaption <- (settings.getValue("unifiedBackground") :?> string)="Caption"
+            unifiedColorRow |> Option.iter(fun row -> row.Collapsed <- not unifiedTabs)
             showGroupBorders <- settings.getValue("showGroupBorders") :?> bool
             borderStyle <- settings.getValue "groupBorderStyle" :?> GroupBorderStyle
             borderRow |> Option.iter(fun row ->
@@ -211,7 +217,7 @@ type AppearanceView(?settings:ISettings) =
             // A reset with nothing to undo would do nothing visible, so it is not offered.
             resetColorsButton.Offered <- PaletteEditing.canReset editingDark settings
             resetLayoutButton.Offered <- not (Theme.isDefaultLayout geometry) || preview.ColumnWidth<>SettingsCatalog.columnWidthDefault
-            let frame = Some(SettingsColors.current(),editingDark,settings.geometry,preview.Position,preview.ColumnWidth,showGroupBorders,borderStyle)
+            let frame = Some(SettingsColors.current(),editingDark,settings.geometry,preview.Position,preview.ColumnWidth,unifiedTabs,matchCaption,showGroupBorders,borderStyle)
             if frame=previewFrame then preview.Invalidate(previewTabs())
             else
                 previewFrame <- frame
@@ -277,6 +283,10 @@ type AppearanceView(?settings:ISettings) =
             e.Graphics.DrawRectangle(border,left,bodyTop,width-1,bodyHeight)
             e.Graphics.DrawLine(border,left,bodyTop+toolbarHeight,left+width-1,bodyTop+toolbarHeight)
             e.Graphics.Restore(state)
+            let unified = unifiedTabs && preview.Position=TabDockTop
+            let appearance =
+                if unified && matchCaption && not SystemInformation.HighContrast then UnifiedBar.matchCaption chromeColor appearance
+                else appearance
             // The font real tabs use, so the preview shrinks its text with short tabs too.
             use font = TabMetrics.font appearance.tabHeight FontStyle.Regular
             use boldFont = TabMetrics.font appearance.tabHeight FontStyle.Bold
@@ -292,7 +302,8 @@ type AppearanceView(?settings:ISettings) =
                 lorder=List2([1;2;3]);zorder=List2([1;2;3]);size=Sz(tabs.Width,tabs.Height)
                 slide=None;direction=(if preview.Position=TabDockTop then TabUp else TabDown);alignment=TabLeft;onlyIcons=((settings.getValue("showIconsOnly") :?> bool) || (vertical && preview.ColumnWidth=fst SettingsCatalog.columnWidthRange));transparent=true;held=None;position=None;rowSlide=None;showAddButton=TabAddButton.visible (settings.getValue("tabAddButton") :?> string) previewHovered; reserveAddButton=preview.ReserveAddButton; buttonScreen=None; windowRight=None; visibleSpan=None; centerShift=0.0;blocked=[]; dock=preview.Position; scrollOffset=0; scrollExpansion=0.0f
                 appearance=appearance;hover=Some(2,TabBackground);captured=None }
-            use bitmap = ts.render.bitmap
+            let image = ts.render
+            use bitmap = (if unified then UnifiedBar.compose appearance ts.renderBounds ts.size.Size image else image).bitmap
             previewButton <-
                 match ts.buttonPlacement with
                 | Some(_,r) -> Rectangle(tabs.X+r.X,tabs.Y+r.Y,r.Width,r.Height)
@@ -305,7 +316,8 @@ type AppearanceView(?settings:ISettings) =
                 let ink = Color.FromArgb(int (GroupBorder.alpha false true borderStyle.opacity),ink)
                 let body = Rectangle(left,bodyTop,width,bodyHeight+1)
                 let bar =
-                    if not borderStyle.includeTabs then Rectangle.Empty
+                    if unified then GroupBorder.extension body tabs
+                    elif not borderStyle.includeTabs then Rectangle.Empty
                     else
                         let r = ts.outlineBounds
                         GroupBorder.extension body (Rectangle(tabs.X+r.X,tabs.Y+r.Y,r.Width,r.Height))
@@ -385,6 +397,12 @@ type AppearanceView(?settings:ISettings) =
         SettingsUi.settingRow showCard "tab-close-button" closeButton
         let addButton = SettingsBindings.choiceRow showCard "tab-add-button"
         addButton.SelectedIndexChanged.Add(fun _ -> refresh())
+        SettingsBindings.toggleRow showCard "unified-tabs"
+        let background = SettingsBindings.choice "unified-background"
+        let backgroundRow = SettingsUi.settingRowControl showCard "unified-background" background
+        backgroundRow.Padding <- Padding(Dpi.scale 24,backgroundRow.Padding.Top,0,backgroundRow.Padding.Bottom)
+        unifiedColorRow <- Some backgroundRow
+        backgroundRow.Collapsed <- not unifiedTabs
         SettingsBindings.toggleRow showCard "group-borders"
         let editBorder = SettingsUi.button (tr Strings.Common.edit)
         let row = SettingsUi.settingRowWith showCard "group-border-style" (borderSummary borderStyle) editBorder
@@ -392,7 +410,7 @@ type AppearanceView(?settings:ISettings) =
         borderRow <- Some row
         row.Collapsed <- not showGroupBorders
         editBorder.Click.Add(fun _ -> BorderEditorPopup.showGlobal settings (panel.RectangleToScreen(panel.ClientRectangle)))
-        let lists = [indicator;textBold;closeButton;addButton;preset]
+        let lists = [indicator;textBold;closeButton;addButton;background;preset]
         let listWidth = lists |> List.map(fun list -> list.Width) |> List.max
         for list in lists do list.Width <- listWidth
         let opacityLow,opacityHigh = SettingsCatalog.opacityRange
@@ -428,7 +446,7 @@ type AppearanceView(?settings:ISettings) =
                     update(fun s -> {s with geometry=write (int editor.Value) s.geometry}))
         ThemeBinding.watch panel refresh
         let subscriptions =
-            ["tabPosition";"tabColumnWidth";"showIconsOnly";"showGroupBorders";"groupBorderStyle"] |> List.map(fun key ->
+            ["tabPosition";"tabColumnWidth";"showIconsOnly";"unifiedTabs";"unifiedBackground";"showGroupBorders";"groupBorderStyle"] |> List.map(fun key ->
                 settings.notifyValue key (fun _ ->
                     if not panel.IsDisposed && panel.IsHandleCreated then
                         try panel.BeginInvoke(Action(fun () -> if not panel.IsDisposed then refresh())) |> ignore

@@ -2018,6 +2018,19 @@ let main() =
                 let image = new Bitmap(preview.Width,preview.Height)
                 preview.DrawToBitmap(image,Rectangle(Point.Empty,image.Size))
                 image
+            let background = appearance.control.Controls.Find("unified-background",true).[0] :?> SettingsCombo
+            let backgroundRow = background.Parent :?> SettingsRow
+            check (backgroundRow.Collapsed && background.SelectedIndex=1) "The caption choice should start hidden with Unified off"
+            api.setValue("unifiedTabs",box true)
+            Application.DoEvents()
+            check (not backgroundRow.Collapsed) "Enabling Unified did not reveal its color choices"
+            background.SelectedIndex <- 0
+            check (api.getValue("unifiedBackground")=box "Theme") "Theme color was not applied"
+            api.setValue("unifiedBackground",box "Caption")
+            Application.DoEvents()
+            check (background.SelectedIndex=1) "The Unified editor missed a color change"
+            api.setValue("unifiedTabs",box false)
+            Application.DoEvents()
             let edit = appearance.control.Controls.Find("group-border-style",true).[0] :?> Button
             let styleRow = edit.Parent :?> SettingsRow
             check styleRow.Collapsed "The global style must be hidden while borders are off"

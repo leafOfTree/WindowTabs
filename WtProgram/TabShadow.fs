@@ -193,6 +193,11 @@ type TabShadowWindow(os:OS, owner:IntPtr) =
         enabled <- false
         window.hide()
 
+    member _.moveTarget(pt:Pt) =
+        if enabled && window.isVisible then
+            Some(helper.hwnd,Pt(pt.x-padding,pt.y-(if direction=TabUp then padding else 0)))
+        else None
+
     member this.move() =
         let parent = os.windowFromHwnd(owner)
         if parent.isVisible && enabled then
