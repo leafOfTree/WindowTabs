@@ -978,8 +978,21 @@ let main() =
                     // the group's frame waits for the move's end. They were hidden for the move.
                     do
                         let event evt = onGroup(fun group -> invoke "handleWindowEvent" group [|box source;box evt|] |> ignore)
+                        let position value dock unified =
+                            api.setValue("tabPosition",box value)
+                            pumpUntil(fun () -> onGroup(fun group -> group.ts.dock=dock && group.ts.isUnified=unified))
+                            onGroup(fun group -> group.ts.bounds)
+                        let edges = ["Left",TabDockLeft; "Right",TabDockRight; "Bottom",TabDockBottom]
+                        let standard = edges |> List.map(fun (value,dock) -> position value dock false)
+                        position "Horizontal" TabDockTop false |> ignore
                         api.setValue("unifiedTabs",box true)
                         pumpUntil(fun () -> onGroup(fun group -> group.ts.isUnified))
+                        let top = onGroup(fun group -> group.ts.bounds)
+                        List.iter2 (fun (value,dock) expected ->
+                            let actual = position value dock false
+                            check (actual=expected) (sprintf "Unified changed the %s strip from %A to %A" value expected actual)
+                            check (position "Horizontal" TabDockTop true=top) (sprintf "Unified did not return after docking %s" value)
+                        ) edges standard
                         let initialStrip = onGroup(fun group -> group.ts.bounds.location)
                         event WinEvent.EVENT_SYSTEM_MOVESIZESTART
                         check (onGroup(fun group -> group.bounds.value.IsSome)) "A window moved by its title bar hid its tabs"

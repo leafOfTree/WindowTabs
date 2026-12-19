@@ -2168,6 +2168,18 @@ let main() =
                     let mid = bounds.Top+bounds.Height/2
                     check (seq {bounds.Left..bounds.Right-1} |> Seq.exists(fun x -> image.GetPixel(x,mid)<>frameFill))
                           "A bottom preview drew no tabs in its row"
+                if dock<>TabDockTop then
+                    use standard = snapshot()
+                    api.setValue("unifiedTabs",box true)
+                    Application.DoEvents()
+                    use unified = snapshot()
+                    check (standard.Size=unified.Size &&
+                           (seq { for y in 0..standard.Height-1 do
+                                      for x in 0..standard.Width-1 do
+                                          yield standard.GetPixel(x,y)=unified.GetPixel(x,y) } |> Seq.forall id))
+                          (sprintf "Unified changed the %s preview" value)
+                    api.setValue("unifiedTabs",box false)
+                    Application.DoEvents()
                 render value
                 let edge = if dock=TabDockBottom then Dpi.scale 14 else preview.Height-Dpi.scale 14
                 let edgeColor() =
