@@ -45,7 +45,9 @@ let mutable preferences = {
     mode=DarkTheme;useCustomColors=true;lightPreset="";darkPreset="";presetEdits=Map.empty }
 let settingValues = Collections.Generic.Dictionary<string,obj>(dict ["tabPosition",box "Horizontal";"tabColumnWidth",box SettingsCatalog.columnWidthDefault;"appTabColors",box(Map.empty<string,string>);"tabColorMode",box "Off";"tabColorStyle",box "Stripe";"numberLeaderKeys",box "123456789";"numberHotKeyModifier",box "Ctrl";"disabledNumberShortcutPaths",box(Set2<string>());"enabledNumberShortcutPaths",box(Set2<string>())])
 do settingValues.["appGroupingRules"] <- box ([] : AppGroupingRule list)
-do settingValues.["tabAddButton"] <- box (SettingsCatalog.choiceDefault "tabAddButton")
+do
+    for key in ["tabAddButton";"tabBarMode";"unifiedBackground"] do
+        settingValues.[key] <- box (SettingsCatalog.choiceDefault key)
 do settingValues.["activeTabIndicator"] <- box "Edge"
 do settingValues.["tabCloseButton"] <- box "ActiveAndHover"
 do settingValues.["groupBorderStyle"] <- box GroupBorderStyle.Default
