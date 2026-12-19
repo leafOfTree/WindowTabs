@@ -1173,7 +1173,7 @@ MouseGestures.noInstalledApps	ไม่พบแอป คลิก “เรี
 MouseGestures.chooseProgram	เลือกโปรแกรม
 MouseGestures.executableFiles	โปรแกรม (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|ไฟล์ทั้งหมด (*.*)|*.*
 MouseGestures.name	ชื่อ (ไม่บังคับ)
-MouseGestures.programDisplayName	ชื่อ (ไม่บังคับ)
+MouseGestures.programDisplayName	ชื่อที่แสดง (ไม่บังคับ)
 MouseGestures.add	เพิ่ม
 MouseGestures.needGesture	เลือกท่าทางด้านบน
 MouseGestures.needCommand	เลือกคำสั่งที่จะเรียกใช้
@@ -1193,11 +1193,11 @@ MouseGestures.chooseAction	เลือกการดำเนินการ
 MouseGestures.noAction	ไม่มี
 MouseGestures.deleteBinding	ลบการกำหนด
 MouseGestures.removeAction	นำการดำเนินการออก
-MouseGestures.customCommandsHeading	โปรแกรมและคำสั่งที่กำหนดเอง
-MouseGestures.customCommandsNote	เปิดแอป เรียกใช้สคริปต์หรือเครื่องมือระบบด้วยแป้นพิมพ์ลัด แผงคำสั่ง หรือท่าทาง
-MouseGestures.addCustomCommand	เพิ่มโปรแกรมหรือคำสั่ง
-MouseGestures.editCustomCommand	แก้ไขโปรแกรมหรือคำสั่ง
-MouseGestures.customCommandsEmpty	ยังไม่มีโปรแกรมหรือคำสั่งที่กำหนดเอง
+MouseGestures.customCommandsHeading	คำสั่งที่กำหนดเอง
+MouseGestures.customCommandsNote	ตั้งค่าปุ่มลัดที่นี่ เลือก “เรียกใช้คำสั่งของ WindowTabs” ใน “ท่าทาง” หรือค้นหาคำสั่งในแผงคำสั่ง
+MouseGestures.addCustomCommand	เพิ่มคำสั่งที่กำหนดเอง
+MouseGestures.editCustomCommand	แก้ไขคำสั่งที่กำหนดเอง
+MouseGestures.customCommandsEmpty	ยังไม่มีคำสั่งที่กำหนดเอง
 AppRules.differentPermissions	สิทธิ์ต่างกัน
 AppRules.permissionGuide	คุณยังจัดกลุ่มแอปที่ระบุว่า “สิทธิ์ต่างกัน” ได้ หากต้องการรวมไอคอนบนแถบงาน ให้เรียกใช้ WindowTabs และทุกแอปในกลุ่มด้วยสิทธิ์ระดับเดียวกัน ใช้สิทธิ์มาตรฐานหากทำได้
 AppRules.permissionHint	สิทธิ์ต่างกัน จัดกลุ่มแท็บได้แต่การสลับหน้าต่างอาจมีข้อจำกัด หากต้องการรวมไอคอนบนแถบงาน ให้เรียกใช้ WindowTabs และทุกแอปในกลุ่มด้วยสิทธิ์ระดับเดียวกัน

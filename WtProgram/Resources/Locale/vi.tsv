@@ -1173,7 +1173,7 @@ MouseGestures.noInstalledApps	Không tìm thấy ứng dụng. Nhấn “Duyệt
 MouseGestures.chooseProgram	Chọn chương trình
 MouseGestures.executableFiles	Chương trình (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|Tất cả tệp (*.*)|*.*
 MouseGestures.name	Tên (tùy chọn)
-MouseGestures.programDisplayName	Tên (tùy chọn)
+MouseGestures.programDisplayName	Tên hiển thị (tùy chọn)
 MouseGestures.add	Thêm
 MouseGestures.needGesture	Chọn một cử chỉ ở trên.
 MouseGestures.needCommand	Chọn lệnh cần chạy.
@@ -1193,11 +1193,11 @@ MouseGestures.chooseAction	Chọn thao tác
 MouseGestures.noAction	Không có
 MouseGestures.deleteBinding	Xóa liên kết
 MouseGestures.removeAction	Gỡ thao tác
-MouseGestures.customCommandsHeading	Chương trình và lệnh tùy chỉnh
-MouseGestures.customCommandsNote	Chạy ứng dụng, tập lệnh hoặc công cụ hệ thống bằng phím tắt, bảng lệnh hoặc cử chỉ.
-MouseGestures.addCustomCommand	Thêm chương trình hoặc lệnh
-MouseGestures.editCustomCommand	Sửa chương trình hoặc lệnh
-MouseGestures.customCommandsEmpty	Chưa có chương trình hoặc lệnh tùy chỉnh nào.
+MouseGestures.customCommandsHeading	Lệnh tùy chỉnh
+MouseGestures.customCommandsNote	Đặt phím tắt tại đây, chọn “Chạy một lệnh WindowTabs” trong “Cử chỉ” hoặc tìm lệnh trong bảng lệnh.
+MouseGestures.addCustomCommand	Thêm lệnh tùy chỉnh
+MouseGestures.editCustomCommand	Sửa lệnh tùy chỉnh
+MouseGestures.customCommandsEmpty	Chưa có lệnh tùy chỉnh nào.
 AppRules.differentPermissions	Khác quyền
 AppRules.permissionGuide	Bạn vẫn có thể nhóm các ứng dụng có nhãn “Khác quyền”. Để gộp biểu tượng trên thanh tác vụ, hãy chạy WindowTabs và mọi ứng dụng trong nhóm với cùng mức quyền. Ưu tiên quyền thông thường nếu có thể.
 AppRules.permissionHint	Khác quyền. Bạn có thể nhóm thẻ nhưng việc chuyển cửa sổ có thể bị hạn chế. Để gộp biểu tượng trên thanh tác vụ, hãy chạy WindowTabs và mọi ứng dụng trong nhóm với cùng mức quyền.

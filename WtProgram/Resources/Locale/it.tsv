@@ -1173,7 +1173,7 @@ MouseGestures.noInstalledApps	Nessuna app trovata. Usa «Sfoglia…» per scegli
 MouseGestures.chooseProgram	Scegli un programma
 MouseGestures.executableFiles	Programmi (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|Tutti i file (*.*)|*.*
 MouseGestures.name	Nome (opzionale)
-MouseGestures.programDisplayName	Nome (opzionale)
+MouseGestures.programDisplayName	Nome visualizzato (opzionale)
 MouseGestures.add	Aggiungi
 MouseGestures.needGesture	Scegli un gesto qui sopra.
 MouseGestures.needCommand	Scegli il comando da eseguire.
@@ -1193,11 +1193,11 @@ MouseGestures.chooseAction	Scegli un’azione
 MouseGestures.noAction	Nessuna
 MouseGestures.deleteBinding	Elimina associazione
 MouseGestures.removeAction	Rimuovi azione
-MouseGestures.customCommandsHeading	Programmi e comandi personalizzati
-MouseGestures.customCommandsNote	Avvia app, script o strumenti di sistema con una scorciatoia da tastiera, la tavolozza dei comandi o un gesto.
-MouseGestures.addCustomCommand	Aggiungi programma o comando
-MouseGestures.editCustomCommand	Modifica programma o comando
-MouseGestures.customCommandsEmpty	Non hai ancora aggiunto programmi o comandi personalizzati.
+MouseGestures.customCommandsHeading	Comandi personalizzati
+MouseGestures.customCommandsNote	Imposta una scorciatoia qui, scegli «Esegui un comando di WindowTabs» in «Gesti» o cerca il comando nella tavolozza dei comandi.
+MouseGestures.addCustomCommand	Aggiungi comando personalizzato
+MouseGestures.editCustomCommand	Modifica comando personalizzato
+MouseGestures.customCommandsEmpty	Non hai ancora aggiunto comandi personalizzati.
 AppRules.differentPermissions	Autorizzazioni diverse
 AppRules.permissionGuide	Puoi raggruppare le app contrassegnate con “Autorizzazioni diverse”. Per combinare le icone della barra delle applicazioni, esegui WindowTabs e le app del gruppo con le stesse autorizzazioni. Usa autorizzazioni standard quando possibile.
 AppRules.permissionHint	Autorizzazioni diverse. Puoi raggruppare le schede, ma il passaggio tra finestre potrebbe essere limitato. Per combinare le icone della barra delle applicazioni, esegui WindowTabs e le app del gruppo con le stesse autorizzazioni.

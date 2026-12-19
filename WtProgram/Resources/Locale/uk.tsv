@@ -1173,7 +1173,7 @@ MouseGestures.noInstalledApps	Програм не знайдено. Натисн
 MouseGestures.chooseProgram	Вибрати програму
 MouseGestures.executableFiles	Програми (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|Усі файли (*.*)|*.*
 MouseGestures.name	Назва (необов’язково)
-MouseGestures.programDisplayName	Назва (необов’язково)
+MouseGestures.programDisplayName	Відображувана назва (необов’язково)
 MouseGestures.add	Додати
 MouseGestures.needGesture	Виберіть жест вище.
 MouseGestures.needCommand	Виберіть команду для виконання.
@@ -1193,11 +1193,11 @@ MouseGestures.chooseAction	Вибрати дію
 MouseGestures.noAction	Немає
 MouseGestures.deleteBinding	Видалити прив’язку
 MouseGestures.removeAction	Вилучити дію
-MouseGestures.customCommandsHeading	Власні програми й команди
-MouseGestures.customCommandsNote	Запускайте програми, сценарії й системні засоби за допомогою сполучення клавіш, палітри команд або жесту миші.
-MouseGestures.addCustomCommand	Додати програму або команду
-MouseGestures.editCustomCommand	Змінити програму або команду
-MouseGestures.customCommandsEmpty	Власні програми й команди ще не додано.
+MouseGestures.customCommandsHeading	Власні команди
+MouseGestures.customCommandsNote	Призначте тут сполучення клавіш, виберіть «Виконати команду WindowTabs» у розділі «Жести» або знайдіть команду на палітрі команд.
+MouseGestures.addCustomCommand	Додати власну команду
+MouseGestures.editCustomCommand	Змінити власну команду
+MouseGestures.customCommandsEmpty	Власних команд ще немає.
 AppRules.differentPermissions	Різні дозволи
 AppRules.permissionGuide	Програми з позначкою «Різні дозволи» можна групувати. Щоб об’єднати піктограми на панелі завдань, запустіть WindowTabs і всі програми групи з однаковими дозволами. За можливості використовуйте звичайні права.
 AppRules.permissionHint	Різні дозволи. Вкладки можна групувати, але перемикання вікон може бути обмежено. Щоб об’єднати піктограми на панелі завдань, запустіть WindowTabs і всі програми групи з однаковими дозволами.
