@@ -151,10 +151,12 @@ let main() =
         let w = min (Dpi.scale 840) (area.Width-8)
         // A posted caption message can succeed without moving the target.
         let commands = ResizeArray<int>()
+        let nativeDrags = ResizeArray<int>()
         use target =
             { new Form() with
                 override this.WndProc(m:byref<Message>) =
                     match m.Msg with
+                    | WindowMessages.WM_NCLBUTTONDOWN -> nativeDrags.Add(int m.WParam)
                     | WindowMessages.WM_SYSCOMMAND -> commands.Add(int m.WParam)
                     | _ -> base.WndProc(&m) }
         let captionStrip = new TabStrip(dragMonitor)
@@ -167,6 +169,12 @@ let main() =
             target.StartPosition <- FormStartPosition.Manual
             target.Bounds <- Rectangle(100,100,500,300)
             target.Show()
+            use captionChild = new Panel()
+            target.Controls.Add(captionChild)
+            check (UnifiedBar.belongsTo target.Handle captionChild.Handle &&
+                   not (UnifiedBar.belongsTo target.Handle captionStrip.hwnd) &&
+                   not (UnifiedBar.belongsTo target.Handle IntPtr.Zero))
+                  "Caption samples must accept child windows but exclude the strip and missing windows"
             let before = target.Bounds
             captionStrip.addTab(Tab target.Handle)
             let row = {bounds=Rect(Pt(-15000,-15000),Sz(1400,a.tabHeight));showInside=false}
@@ -181,6 +189,14 @@ let main() =
             Application.DoEvents()
             check (target.Bounds=before && List.ofSeq commands=[SystemMenuCommandValues.SC_MAXIMIZE])
                   "A double click in the Unified background should maximize without starting a move"
+            let menus = ResizeArray<_>()
+            captionStrip.captionMenu.Add(menus.Add)
+            send WindowMessages.WM_RBUTTONDOWN 2 1100
+            send WindowMessages.WM_RBUTTONUP 0 1100
+            send WindowMessages.WM_RBUTTONDOWN 2 1100
+            send WindowMessages.WM_RBUTTONUP 0 50
+            check (menus.Count=1 && fst menus.[0]=Tab target.Handle && WinUserApi.GetCapture()<>captionStrip.hwnd)
+                  "Only a right click starting and ending on empty space should open the group menu"
             let stripLeft = captionStrip.bounds.x
             send WindowMessages.WM_LBUTTONDOWN 1 1100
             send WindowMessages.WM_MOUSEMOVE 1 1150
@@ -200,6 +216,20 @@ let main() =
             send WindowMessages.WM_MOUSEMOVE 1 1160
             WinUserApi.ReleaseCapture() |> ignore
             check (moves.Count=5 && moves.[4].IsNone) "Losing capture should end a Unified move"
+            target.WindowState <- FormWindowState.Maximized
+            check (WinUserApi.IsZoomed target.Handle) "Expected a maximized caption drag target"
+            captionStrip.setPlacement({row with showInside=true},unifiedRadius=0)
+            send WindowMessages.WM_LBUTTONDOWN 1 1100
+            send WindowMessages.WM_MOUSEMOVE 1 1101
+            send WindowMessages.WM_LBUTTONUP 0 1101
+            Application.DoEvents()
+            check (nativeDrags.Count=0) "Clicking a maximized strip should not start a native drag"
+            send WindowMessages.WM_LBUTTONDOWN 1 1100
+            send WindowMessages.WM_MOUSEMOVE 1 1150
+            Application.DoEvents()
+            check (List.ofSeq nativeDrags=[HitTestMousePositionCodes.HTCAPTION] && moves.Count=5 &&
+                   WinUserApi.GetCapture()<>captionStrip.hwnd)
+                  "Dragging a maximized strip should hand capture to the native caption once"
             target.Hide()
             captionStrip.setPlacement(row)
             send WindowMessages.WM_LBUTTONDBLCLK 1 1101
@@ -1331,12 +1361,13 @@ let main() =
                     // The layout held from the close above, with the tabs at full length, is let go.
                     send WindowMessages.WM_RBUTTONDOWN (at 20)
                     check (not (held())) "A press to drag the row kept the layout held from a close"
+                    let draggedX = rowX() + (at 320).x - (at 20).x
                     send WindowMessages.WM_MOUSEMOVE (at 320)
-                    check (abs(rowX()-Dpi.scale 300)<=1) (sprintf "The row did not follow the right button: at %d" (rowX()))
+                    check (abs(rowX()-draggedX)<=1) (sprintf "The row did not follow the right button: at %d" (rowX()))
                     send WindowMessages.WM_RBUTTONUP (at 320)
                     let placed = strip.position
                     check (menuClicks()=opened+1) "Letting go of a dragged row opened the menu"
-                    check (placed |> Option.exists(fun fraction -> abs(fraction*float(span())-float(Dpi.scale 300))<=1.0) && abs(rowX()-Dpi.scale 300)<=1)
+                    check (placed |> Option.exists(fun fraction -> abs(fraction*float(span())-float draggedX)<=1.0) && abs(rowX()-draggedX)<=1)
                           (sprintf "The row let go at %d was placed at %A of %d" (rowX()) placed (span()))
                     let wider = Dpi.scaleSize(Sz(1600,28))
                     strip.setPlacement(placement start wider false)
@@ -1352,7 +1383,7 @@ let main() =
                     send WindowMessages.WM_RBUTTONUP releasePoint
                     check (abs(rowX()-nearMiddle)<=1) (sprintf "A row let go near the middle was moved: at %d, not %d" (rowX()) nearMiddle)
                     strip.setAlignment(TabUp,TabLeft)
-                    check (strip.position.IsNone && rowX()=0) "An alignment chosen did not put the dragged row back"
+                    check (strip.position.IsNone && rowX()=Dpi.scale 8) "An alignment chosen did not put the dragged row back"
                     // One continuous right-drag can visit all three edges of the owner.
                     let frameSize = Dpi.scaleSize(Sz(800,600))
                     strip.setPlacement(placement start size false,frame=Rect(start,frameSize))

@@ -18,21 +18,37 @@ module UnifiedBar =
         let matches = samples |> List.filter(fun c -> close c.R color.R && close c.G color.G && close c.B color.B)
         if matches.Length*5>=samples.Length*3 then Some color else None
 
+    /// Explorer and other custom captions can be child HWNDs. Owned popups
+    /// and the strip itself have their own root and must not tint the row.
+    let belongsTo hwnd hit =
+        hit<>IntPtr.Zero && (hit=hwnd || WinUserApi.GetAncestor(hit,GetAncestorConstants.GA_ROOT)=hwnd)
+
+    /// Keep a known group color until the new front window has painted.
+    let colorFor (order:List2<Tab>) (colors:Map<Tab,Color>) =
+        order.tryPick(fun tab -> Map.tryFind tab colors)
+
     let sample hwnd (frame:Rect) =
         let margin = min (frame.width/4) (Dpi.scale 155)
         let width = frame.width-2*margin
         if width<Dpi.scale 64 || frame.height<Dpi.scale 32 then None else
-        let x,y = frame.left+margin,frame.top+Dpi.scale 15
-        let points =
-            [for i in 1..15 do
-                let dx = width*i/16
-                if WinUserApi.WindowFromPoint(Pt(x+dx,y).POINT)=hwnd then yield dx]
-        if points.Length<5 then None else
-        try
-            use line = new Bitmap(width,1)
+        let read x y span =
+            let points =
+                [for i in 1..15 do
+                    let dx = span*i/16
+                    if belongsTo hwnd (WinUserApi.WindowFromPoint(Pt(x+dx,y).POINT)) then yield dx]
+            if points.Length<5 then None else
+            use line = new Bitmap(span,1)
             use g = Graphics.FromImage(line)
             g.CopyFromScreen(x,y,0,0,line.Size,CopyPixelOperation.SourceCopy)
             points |> List.map(fun dx -> line.GetPixel(dx,0)) |> dominant
+        try
+            let row dy = read (frame.left+margin) (frame.top+Dpi.scale dy) width
+            // Above the title text, then over the exposed caption buttons when
+            // a maximized strip is covering the middle of the caption.
+            row 15 |> Option.orElseWith(fun () -> row 7)
+                   |> Option.orElseWith(fun () ->
+                       let span = min margin (Dpi.scale 132)
+                       read (frame.right-span) (frame.top+Dpi.scale 9) span)
         with :? System.ComponentModel.Win32Exception -> None
 
     let matchCaption (bar:Color) (appearance:TabAppearanceInfo) =
@@ -1569,7 +1585,15 @@ type TabStripSprite<'id> when 'id : equality = {
         let widthOfEmptySpace = float this.tabAreaWidth - reserve - length
         let offset =
             match alignment with
-            | TabLeft -> 0.0
+            | TabLeft | TabRight ->
+                // A hover button may extend past a packed row. When there is room,
+                // keep it inside the same inset as a permanent button, even before hover.
+                let extra =
+                    if this.buttonScreen.IsSome && not this.isVertical then max 0 (this.addButtonSide - this.rowButtonWidth)
+                    else 0
+                let spare = max 0.0 (widthOfEmptySpace - float extra)
+                let inset = min (float (Dpi.scale 8)) (floor (spare / 2.0))
+                if alignment=TabLeft then inset else spare - inset
             | TabCenter ->
                 // A hover-only button constrains fit but does not count as a visible tab.
                 let midpoint =
@@ -1578,7 +1602,6 @@ type TabStripSprite<'id> when 'id : equality = {
                     | None -> (float this.size.width + reserve) / 2.0
                 let rowWidth = length + (if this.reserveAddButton then float this.addButtonSide else 0.0)
                 min widthOfEmptySpace (midpoint - reserve - rowWidth / 2.0)
-            | TabRight -> widthOfEmptySpace - 60.0
         reserve + max 0.0 offset
 
     /// How far the row can move along the strip: the width left beside it.

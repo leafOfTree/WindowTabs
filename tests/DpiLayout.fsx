@@ -57,6 +57,14 @@ let main() =
             check (indented.topPlacement(frame.width).bounds=indented.bounds) "Corner clearance added to a wider custom margin"
             let inside = { row with windowBounds=frame.move(0,-frame.y) }
             let dark = Color.FromArgb(33,31,32)
+            let first,second = Tab(IntPtr 1),Tab(IntPtr 2)
+            let order = List2([second;first])
+            let cached = Map.ofList [first,dark]
+            check (UnifiedBar.colorFor order cached=Some dark &&
+                   UnifiedBar.colorFor order (Map.add second Color.White cached)=Some Color.White &&
+                   UnifiedBar.colorFor (List2([first;second])) (Map.add second Color.White cached)=Some dark &&
+                   UnifiedBar.colorFor (List2([second])) cached=None)
+                  "Switching tabs must reuse a cached caption without borrowing from a removed tab"
             let samples = [dark;Color.White;dark;Color.FromArgb(34,32,33);Color.Black;dark]
             check (UnifiedBar.dominant samples=Some dark && UnifiedBar.dominant [Color.Red;Color.Black;Color.Blue;Color.White;Color.Green]=None)
                   "Unified caption sampling should ignore text and reject mixed backgrounds"
@@ -152,7 +160,7 @@ let main() =
                 let placed = if below then landed.bottomPlacement(Dpi.scale 100) else landed.topPlacement(Dpi.scale 100)
                 // The tab starts one pixel into a top row and on the first row of a bottom one.
                 let tabTop = if below then 0 else 1
-                check (not placed.showInside && placed.bounds.location=hold.sub(grab).sub(Pt(0,tabTop)) && landed.windowBounds.size=frame.size)
+                check (not placed.showInside && placed.bounds.location.add(Pt(Dpi.scale 8,tabTop))=hold.sub(grab) && landed.windowBounds.size=frame.size)
                       (sprintf "A window dropped from a %s row did not keep its tab under the pointer: row at %A for the pointer at %A" (if below then "bottom" else "top") placed.bounds hold)
                 let centre = {drag with layout={layout with normalAlignment=TabCenter}; tabOffset=Pt(drag.tabSize.width/2,grab.y)}
                 let neighbour = work.move(-work.width,0)

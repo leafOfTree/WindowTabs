@@ -197,6 +197,27 @@ type TabStripDecorator(group:WindowGroup) as this =
         
         this.initAutoHide()
 
+        let showMenu pt (items:unit -> List2<ContextMenuItem>) =
+            let ptScreen = this.ts.toScreen(pt)
+            group.bb.write("contextMenuVisible", true)
+            try
+                contextMenu |> Option.iter(fun menu -> menu.Dispose())
+                // Back over the tabs when the menu goes, the pointer has not moved, so the strip
+                // looks again before auto-hide decides; it collapsed under the pointer otherwise.
+                let menuClosed () =
+                    this.ts.refreshHover()
+                    group.bb.write("contextMenuVisible", false)
+                // Choices that keep the menu open refresh their checks immediately.
+                let menu = new ThemedContextMenu(items(),menuClosed,group.windows.contains,
+                                                 rebuild=(fun _ -> items()))
+                contextMenu <- Some menu
+                menu.Show(this.ts.hwnd,ptScreen.x,ptScreen.y,os.windowFromHwnd(this.ts.hwnd).bounds.Rectangle)
+            with _ ->
+                contextMenu |> Option.iter(fun menu -> menu.Dispose())
+                group.bb.write("contextMenuVisible", false)
+                reraise()
+
+        this.ts.captionMenu.Add(fun (Tab hwnd,pt) -> showMenu pt (fun () -> this.buildMenu(hwnd,true)))
         let capturedHwnd = ref None
 
         this.mouse.Add <| fun(hwnd, btn, action, pt) ->
@@ -207,24 +228,7 @@ type TabStripDecorator(group:WindowGroup) as this =
                     group.isIconOnly <- false
                     this.beginRename(hwnd)
             | MouseUp, MouseRight ->
-                let ptScreen = this.ts.toScreen(pt)
-                group.bb.write("contextMenuVisible", true)
-                try
-                    contextMenu |> Option.iter(fun menu -> menu.Dispose())
-                    // Back over the tabs when the menu goes, the pointer has not moved, so the strip
-                    // looks again before auto-hide decides; it collapsed under the pointer otherwise.
-                    let menuClosed () =
-                        this.ts.refreshHover()
-                        group.bb.write("contextMenuVisible", false)
-                    // Choices that keep the menu open refresh their checks immediately.
-                    let menu = new ThemedContextMenu(this.contextMenu(hwnd),menuClosed,group.windows.contains,
-                                                     rebuild=(fun _ -> this.contextMenu(hwnd)))
-                    contextMenu <- Some menu
-                    menu.Show(this.ts.hwnd,ptScreen.x,ptScreen.y,os.windowFromHwnd(this.ts.hwnd).bounds.Rectangle)
-                with _ ->
-                    contextMenu |> Option.iter(fun menu -> menu.Dispose())
-                    group.bb.write("contextMenuVisible", false)
-                    reraise()
+                showMenu pt (fun () -> this.contextMenu(hwnd))
             | MouseDown, _ ->
                 capturedHwnd := Some(hwnd)
             | MouseUp, MouseMiddle when (Services.settings.getValue("enableMiddleClickClose") :?> bool) ->
@@ -611,7 +615,9 @@ type TabStripDecorator(group:WindowGroup) as this =
                 group.bb.write("contextMenuVisible", false)
                 reraise()
 
-    member private this.contextMenu(hwnd) =
+    member private this.contextMenu(hwnd) = this.buildMenu(hwnd,false)
+
+    member private this.buildMenu(hwnd,background) =
         let checkedFlag(isChecked) = if isChecked then List2([MenuFlags.MF_CHECKED]) else List2()
         let grayed(isGrayed) = if isGrayed then List2([MenuFlags.MF_GRAYED]) else List2()
         // Ticked while on, as the menu's other switches are, under one name: the one the
@@ -1027,42 +1033,43 @@ type TabStripDecorator(group:WindowGroup) as this =
                         (fun path -> if group.windows.contains hwnd then Services.program.setGroupIcon(hwnd,path)) None)
 
         List2([
-            Some(newTabItem)
-            Some(renameTabItem)
-            (if group.isRenamed(hwnd) then Some(restoreTabNameItem) else None)
-            Some(colorMenu)
-            Some(iconMenu)
-            Some(splitMenu)
-            Some(CmiSeparator)
-            Some(positionItem)
-            Some(alignmentItem)
-            Some(autoHideItem)
-            Some(iconOnlyItem)
-            Some(CmiSeparator)
-            Some(moveMenu)
-            Some(CmiRegular {text=tr Strings.GroupTemplates.saveFromGroup;image=None;flags=List2()
-                             click=fun () -> Services.program.saveGroupTemplate hwnd})
-            Some(pinTabItem)
-            Some(CmiRegular({ text=tr Strings.TabMenu.groupTopmost; image=None; flags=checkedFlag group.alwaysOnTop
-                              click=fun () -> group.run ToggleGroupTopmost }))
-            Some(borderMenu)
-            Some(windowBehaviorMenu)
-            Some(CmiSeparator)
-            Some(sortTabsItem)
-            Some(combineIconsInTaskbar)
-            combineBlockedItem
-            taskbarIconMenu
-            Some(CmiSeparator)
-            Some(closeTabItem)
-            Some(closeMenu)
-            // Named after the program itself, since these choices apply to all its windows.
-            Some(CmiSection(pid.appName))
-            Some(enableTabsItem)
-            Some(groupTabsItem)
-            Some(shortcutsItem)
-            Some(numberItem)
-            Some(CmiSeparator)
-            Some(managerItem)
+            yield Some newTabItem
+            if not background then
+                yield Some renameTabItem
+                if group.isRenamed(hwnd) then yield Some restoreTabNameItem
+                yield Some colorMenu
+                yield Some iconMenu
+                yield Some splitMenu
+            yield Some CmiSeparator
+            yield Some positionItem
+            yield Some alignmentItem
+            yield Some autoHideItem
+            yield Some iconOnlyItem
+            yield Some CmiSeparator
+            if not background then yield Some moveMenu
+            yield Some(CmiRegular {text=tr Strings.GroupTemplates.saveFromGroup;image=None;flags=List2()
+                                   click=fun () -> Services.program.saveGroupTemplate hwnd})
+            if not background then yield Some pinTabItem
+            yield Some(CmiRegular({ text=tr Strings.TabMenu.groupTopmost; image=None; flags=checkedFlag group.alwaysOnTop
+                                    click=fun () -> group.run ToggleGroupTopmost }))
+            yield Some borderMenu
+            yield Some windowBehaviorMenu
+            yield Some CmiSeparator
+            yield Some sortTabsItem
+            yield Some combineIconsInTaskbar
+            yield combineBlockedItem
+            yield taskbarIconMenu
+            if not background then
+                yield Some CmiSeparator
+                yield Some closeTabItem
+                yield Some closeMenu
+                yield Some(CmiSection(pid.appName))
+                yield Some enableTabsItem
+                yield Some groupTabsItem
+                yield Some shortcutsItem
+                yield Some numberItem
+            yield Some CmiSeparator
+            yield Some managerItem
         ]).choose(id)
 
     member private this.initAutoHide() =

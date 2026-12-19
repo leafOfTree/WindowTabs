@@ -379,6 +379,18 @@ let main () =
                   "The permanent add button did not use the same short divider as a plain tab"
             use raised = buttonImage {joined with zorder=List2([2;1])}
             check (raised.GetPixel(0,mid)=raised.GetPixel(1,mid)) "A divider remained beside a raised tab"
+            let wideWidth = Dpi.scale 1200
+            for always,hover in [false,false;true,false;false,true] do
+                for extra in [0;Dpi.scale 80] do
+                    let room = if hover then Some(Rectangle(0,0,wideWidth+extra,h)) else None
+                    let left = {full with size=Sz(wideWidth,h); alignment=TabLeft; reserveAddButton=always
+                                          showAddButton=always; buttonScreen=room}
+                    let right = {left with alignment=TabRight}
+                    let shown = {right with showAddButton=always || hover}
+                    let edge = match shown.buttonPlacement with Some(_,r) -> r.Right | None -> (shown.tabBounds 2).Right
+                    check ((left.tabBounds 1).Left=Dpi.scale 8 && wideWidth-edge=Dpi.scale 8 &&
+                           (shown.tabBounds 2)=(right.tabBounds 2) && shown.buttonPlacement.IsSome=(always || hover))
+                          "Aligned rows should keep equal scaled margins without shifting on hover"
             for alignment in [TabLeft;TabCenter;TabRight] do
                 let row = {full with alignment=alignment; reserveAddButton=true}
                 let _,button = row.buttonPlacement.Value
