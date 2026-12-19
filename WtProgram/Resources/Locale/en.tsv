@@ -1193,11 +1193,11 @@ MouseGestures.chooseAction	Choose an action
 MouseGestures.noAction	None
 MouseGestures.deleteBinding	Delete binding
 MouseGestures.removeAction	Remove action
-MouseGestures.customCommandsHeading	Custom programs and commands
+MouseGestures.customCommandsHeading	Custom commands
 MouseGestures.customCommandsNote	Set a shortcut here, choose “Run a WindowTabs command” in “Gestures”, or search for the command in the command palette.
-MouseGestures.addCustomCommand	Add program or command
-MouseGestures.editCustomCommand	Edit program or command
-MouseGestures.customCommandsEmpty	No custom programs or commands yet.
+MouseGestures.addCustomCommand	Add custom command
+MouseGestures.editCustomCommand	Edit custom command
+MouseGestures.customCommandsEmpty	No custom commands yet.
 AppRules.differentPermissions	Different permissions
 AppRules.permissionGuide	You can still group apps marked “Different permissions”. To combine taskbar icons, run WindowTabs and all apps in the group at the same permission level. Use standard permissions when possible.
 AppRules.permissionHint	Different permissions. You can group tabs, but switching windows may be limited. To combine taskbar icons, run WindowTabs and all apps in the group at the same permission level.

@@ -1173,7 +1173,7 @@ MouseGestures.noInstalledApps	アプリが見つかりません。「参照…�
 MouseGestures.chooseProgram	プログラムを選択
 MouseGestures.executableFiles	プログラム (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|すべてのファイル (*.*)|*.*
 MouseGestures.name	名前 (省略可)
-MouseGestures.programDisplayName	名前 (省略可)
+MouseGestures.programDisplayName	表示名 (省略可)
 MouseGestures.add	追加
 MouseGestures.needGesture	上の一覧からジェスチャーを選んでください。
 MouseGestures.needCommand	実行するコマンドを選んでください。
@@ -1193,11 +1193,11 @@ MouseGestures.chooseAction	アクションを選択
 MouseGestures.noAction	なし
 MouseGestures.deleteBinding	割り当てを削除
 MouseGestures.removeAction	アクションを削除
-MouseGestures.customCommandsHeading	カスタムプログラムとコマンド
-MouseGestures.customCommandsNote	ショートカットキー、コマンドパレット、マウスジェスチャーでアプリやスクリプト、システムツールを起動できます。
-MouseGestures.addCustomCommand	プログラムまたはコマンドを追加
-MouseGestures.editCustomCommand	プログラムまたはコマンドを編集
-MouseGestures.customCommandsEmpty	カスタムプログラムやコマンドはまだありません。
+MouseGestures.customCommandsHeading	カスタムコマンド
+MouseGestures.customCommandsNote	ここでショートカットを設定するか、「ジェスチャー」で「WindowTabs のコマンドを実行する」を選ぶか、コマンドパレットでコマンドを検索します。
+MouseGestures.addCustomCommand	カスタムコマンドを追加
+MouseGestures.editCustomCommand	カスタムコマンドを編集
+MouseGestures.customCommandsEmpty	カスタムコマンドはまだありません。
 AppRules.differentPermissions	権限が異なります
 AppRules.permissionGuide	「権限が異なります」と表示されたアプリもグループ化できます。タスクバーのアイコンをまとめるには、WindowTabs とグループ内の全アプリを同じ権限で実行してください。可能な限り標準権限を使用してください。
 AppRules.permissionHint	権限が異なります。グループ化できますが、ウィンドウの切り替えに制限が生じる場合があります。タスクバーのアイコンをまとめるには、WindowTabs とグループ内の全アプリを同じ権限で実行してください。

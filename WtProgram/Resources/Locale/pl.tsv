@@ -1173,7 +1173,7 @@ MouseGestures.noInstalledApps	Nie znaleziono aplikacji. Kliknij „Przeglądaj�
 MouseGestures.chooseProgram	Wybierz program
 MouseGestures.executableFiles	Programy (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|Wszystkie pliki (*.*)|*.*
 MouseGestures.name	Nazwa (opcjonalna)
-MouseGestures.programDisplayName	Nazwa (opcjonalna)
+MouseGestures.programDisplayName	Wyświetlana nazwa (opcjonalnie)
 MouseGestures.add	Dodaj
 MouseGestures.needGesture	Wybierz gest powyżej.
 MouseGestures.needCommand	Wybierz polecenie do uruchomienia.
@@ -1193,11 +1193,11 @@ MouseGestures.chooseAction	Wybierz akcję
 MouseGestures.noAction	Brak
 MouseGestures.deleteBinding	Usuń przypisanie
 MouseGestures.removeAction	Usuń akcję
-MouseGestures.customCommandsHeading	Własne programy i polecenia
-MouseGestures.customCommandsNote	Uruchamiaj aplikacje, skrypty lub narzędzia systemowe za pomocą skrótu klawiaturowego, palety poleceń lub gestu myszy.
-MouseGestures.addCustomCommand	Dodaj program lub polecenie
-MouseGestures.editCustomCommand	Edytuj program lub polecenie
-MouseGestures.customCommandsEmpty	Nie dodano jeszcze własnych programów ani poleceń.
+MouseGestures.customCommandsHeading	Własne polecenia
+MouseGestures.customCommandsNote	Ustaw tutaj skrót, wybierz „Uruchom polecenie WindowTabs” w sekcji „Gesty” lub wyszukaj polecenie na palecie poleceń.
+MouseGestures.addCustomCommand	Dodaj własne polecenie
+MouseGestures.editCustomCommand	Edytuj własne polecenie
+MouseGestures.customCommandsEmpty	Nie dodano jeszcze własnych poleceń.
 AppRules.differentPermissions	Inne uprawnienia
 AppRules.permissionGuide	Aplikacje oznaczone jako „Inne uprawnienia” nadal można grupować. Aby połączyć ikony na pasku zadań, uruchom WindowTabs i wszystkie aplikacje grupy z tymi samymi uprawnieniami. Jeśli to możliwe, używaj standardowych uprawnień.
 AppRules.permissionHint	Inne uprawnienia. Karty można grupować, ale przełączanie okien może być ograniczone. Aby połączyć ikony na pasku zadań, uruchom WindowTabs i wszystkie aplikacje grupy z tymi samymi uprawnieniami.

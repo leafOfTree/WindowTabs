@@ -1173,7 +1173,7 @@ MouseGestures.noInstalledApps	Приложения не найдены. Нажм
 MouseGestures.chooseProgram	Выбрать программу
 MouseGestures.executableFiles	Программы (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|Все файлы (*.*)|*.*
 MouseGestures.name	Название (необязательно)
-MouseGestures.programDisplayName	Название (необязательно)
+MouseGestures.programDisplayName	Отображаемое имя (необязательно)
 MouseGestures.add	Добавить
 MouseGestures.needGesture	Выберите жест выше.
 MouseGestures.needCommand	Выберите команду для выполнения.
@@ -1193,11 +1193,11 @@ MouseGestures.chooseAction	Выбрать действие
 MouseGestures.noAction	Нет
 MouseGestures.deleteBinding	Удалить привязку
 MouseGestures.removeAction	Убрать действие
-MouseGestures.customCommandsHeading	Пользовательские программы и команды
-MouseGestures.customCommandsNote	Запускайте приложения, скрипты и системные средства с помощью сочетания клавиш, палитры команд или жеста мыши.
-MouseGestures.addCustomCommand	Добавить программу или команду
-MouseGestures.editCustomCommand	Изменить программу или команду
-MouseGestures.customCommandsEmpty	Пользовательские программы и команды ещё не добавлены.
+MouseGestures.customCommandsHeading	Пользовательские команды
+MouseGestures.customCommandsNote	Назначьте сочетание клавиш здесь, выберите «Выполнить команду WindowTabs» в разделе «Жесты» или найдите команду в палитре команд.
+MouseGestures.addCustomCommand	Добавить пользовательскую команду
+MouseGestures.editCustomCommand	Изменить пользовательскую команду
+MouseGestures.customCommandsEmpty	Пользовательских команд пока нет.
 AppRules.differentPermissions	Разные права
 AppRules.permissionGuide	Приложения с пометкой «Разные права» можно объединять в группы. Чтобы объединить значки на панели задач, запустите WindowTabs и все приложения группы с одинаковыми правами. По возможности используйте обычные права.
 AppRules.permissionHint	Разные права. Вкладки можно группировать, но переключение окон может быть ограничено. Чтобы объединить значки на панели задач, запустите WindowTabs и все приложения группы с одинаковыми правами.

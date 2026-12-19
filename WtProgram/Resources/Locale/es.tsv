@@ -1173,7 +1173,7 @@ MouseGestures.noInstalledApps	No se encontraron aplicaciones. Usa «Examinar…�
 MouseGestures.chooseProgram	Elegir programa
 MouseGestures.executableFiles	Programas (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|Todos los archivos (*.*)|*.*
 MouseGestures.name	Nombre (opcional)
-MouseGestures.programDisplayName	Nombre (opcional)
+MouseGestures.programDisplayName	Nombre para mostrar (opcional)
 MouseGestures.add	Añadir
 MouseGestures.needGesture	Elige un gesto arriba.
 MouseGestures.needCommand	Elige el comando que deseas ejecutar.
@@ -1193,11 +1193,11 @@ MouseGestures.chooseAction	Elegir una acción
 MouseGestures.noAction	Ninguna
 MouseGestures.deleteBinding	Eliminar asignación
 MouseGestures.removeAction	Quitar acción
-MouseGestures.customCommandsHeading	Programas y comandos personalizados
-MouseGestures.customCommandsNote	Abre aplicaciones, scripts o herramientas del sistema con un atajo de teclado, la paleta de comandos o un gesto.
-MouseGestures.addCustomCommand	Añadir programa o comando
-MouseGestures.editCustomCommand	Editar programa o comando
-MouseGestures.customCommandsEmpty	Aún no se han añadido programas ni comandos personalizados.
+MouseGestures.customCommandsHeading	Comandos personalizados
+MouseGestures.customCommandsNote	Asigna un atajo aquí, elige «Ejecutar un comando de WindowTabs» en «Gestos» o busca el comando en la paleta de comandos.
+MouseGestures.addCustomCommand	Añadir comando personalizado
+MouseGestures.editCustomCommand	Editar comando personalizado
+MouseGestures.customCommandsEmpty	Aún no hay comandos personalizados.
 AppRules.differentPermissions	Permisos distintos
 AppRules.permissionGuide	Puedes agrupar las aplicaciones marcadas con «Permisos distintos». Para combinar iconos en la barra de tareas, ejecuta WindowTabs y todas las aplicaciones del grupo con los mismos permisos. Usa permisos estándar siempre que sea posible.
 AppRules.permissionHint	Permisos distintos. Puedes agrupar pestañas, pero el cambio de ventana podría estar limitado. Para combinar iconos en la barra de tareas, ejecuta WindowTabs y todas las aplicaciones del grupo con los mismos permisos.

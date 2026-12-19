@@ -1173,7 +1173,7 @@ MouseGestures.noInstalledApps	कोई ऐप नहीं मिला। फ�
 MouseGestures.chooseProgram	प्रोग्राम चुनें
 MouseGestures.executableFiles	प्रोग्राम (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|सभी फ़ाइलें (*.*)|*.*
 MouseGestures.name	नाम (वैकल्पिक)
-MouseGestures.programDisplayName	नाम (वैकल्पिक)
+MouseGestures.programDisplayName	दिखाया जाने वाला नाम (वैकल्पिक)
 MouseGestures.add	जोड़ें
 MouseGestures.needGesture	ऊपर से कोई जेस्चर चुनें।
 MouseGestures.needCommand	चलाने के लिए कमांड चुनें।
@@ -1193,11 +1193,11 @@ MouseGestures.chooseAction	कार्रवाई चुनें
 MouseGestures.noAction	कोई नहीं
 MouseGestures.deleteBinding	असाइनमेंट हटाएँ
 MouseGestures.removeAction	कार्रवाई हटाएँ
-MouseGestures.customCommandsHeading	कस्टम प्रोग्राम और कमांड
-MouseGestures.customCommandsNote	कीबोर्ड शॉर्टकट, कमांड पैलेट या जेस्चर से ऐप, स्क्रिप्ट या सिस्टम उपकरण चलाएँ।
-MouseGestures.addCustomCommand	प्रोग्राम या कमांड जोड़ें
-MouseGestures.editCustomCommand	प्रोग्राम या कमांड संपादित करें
-MouseGestures.customCommandsEmpty	अभी तक कोई कस्टम प्रोग्राम या कमांड नहीं है।
+MouseGestures.customCommandsHeading	कस्टम कमांड
+MouseGestures.customCommandsNote	यहाँ शॉर्टकट सेट करें, “जेस्चर” में “WindowTabs कमांड चलाएँ” चुनें या कमांड पैलेट में कमांड खोजें।
+MouseGestures.addCustomCommand	कस्टम कमांड जोड़ें
+MouseGestures.editCustomCommand	कस्टम कमांड संपादित करें
+MouseGestures.customCommandsEmpty	अभी तक कोई कस्टम कमांड नहीं है।
 AppRules.differentPermissions	अलग अनुमतियाँ
 AppRules.permissionGuide	“अलग अनुमतियाँ” वाले ऐप भी समूह में जोड़े जा सकते हैं। टास्कबार आइकन मिलाने के लिए WindowTabs और समूह के सभी ऐप एक ही स्तर की अनुमतियों से चलाएँ। जहाँ संभव हो, सामान्य अनुमतियाँ इस्तेमाल करें।
 AppRules.permissionHint	अनुमतियाँ अलग हैं। टैब समूह में जोड़ सकते हैं, लेकिन विंडो बदलने पर पाबंदी हो सकती है। टास्कबार आइकन मिलाने के लिए WindowTabs और समूह के सभी ऐप एक ही स्तर की अनुमतियों से चलाएँ।

@@ -1173,7 +1173,7 @@ MouseGestures.noInstalledApps	Aucune application trouvée. Cliquez sur « Parco
 MouseGestures.chooseProgram	Choisir un programme
 MouseGestures.executableFiles	Programmes (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|Tous les fichiers (*.*)|*.*
 MouseGestures.name	Nom (facultatif)
-MouseGestures.programDisplayName	Nom (facultatif)
+MouseGestures.programDisplayName	Nom affiché (facultatif)
 MouseGestures.add	Ajouter
 MouseGestures.needGesture	Choisissez un geste ci-dessus.
 MouseGestures.needCommand	Choisissez la commande à exécuter.
@@ -1193,11 +1193,11 @@ MouseGestures.chooseAction	Choisir une action
 MouseGestures.noAction	Aucune
 MouseGestures.deleteBinding	Supprimer l’affectation
 MouseGestures.removeAction	Retirer l’action
-MouseGestures.customCommandsHeading	Programmes et commandes personnalisés
-MouseGestures.customCommandsNote	Lancez des applications, des scripts ou des outils système avec un raccourci clavier, la palette de commandes ou un geste.
-MouseGestures.addCustomCommand	Ajouter un programme ou une commande
-MouseGestures.editCustomCommand	Modifier un programme ou une commande
-MouseGestures.customCommandsEmpty	Vous n’avez pas encore ajouté de programme ni de commande personnalisés.
+MouseGestures.customCommandsHeading	Commandes personnalisées
+MouseGestures.customCommandsNote	Définissez un raccourci ici, choisissez « Exécuter une commande WindowTabs » dans « Gestes » ou recherchez la commande dans la palette de commandes.
+MouseGestures.addCustomCommand	Ajouter une commande personnalisée
+MouseGestures.editCustomCommand	Modifier une commande personnalisée
+MouseGestures.customCommandsEmpty	Aucune commande personnalisée pour le moment.
 AppRules.differentPermissions	Droits différents
 AppRules.permissionGuide	Vous pouvez regrouper les applications marquées « Droits différents ». Pour combiner les icônes de la barre des tâches, lancez WindowTabs et les applications du groupe avec les mêmes droits. Privilégiez les droits standard.
 AppRules.permissionHint	Droits différents. Le regroupement reste possible, mais le changement de fenêtre peut être limité. Pour combiner les icônes de la barre des tâches, lancez WindowTabs et les applications du groupe avec les mêmes droits.

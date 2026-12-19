@@ -1173,7 +1173,7 @@ MouseGestures.noInstalledApps	앱을 찾을 수 없습니다. ‘찾아보기…
 MouseGestures.chooseProgram	프로그램 선택
 MouseGestures.executableFiles	프로그램 (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|모든 파일 (*.*)|*.*
 MouseGestures.name	이름(선택 사항)
-MouseGestures.programDisplayName	이름(선택 사항)
+MouseGestures.programDisplayName	표시 이름(선택 사항)
 MouseGestures.add	추가
 MouseGestures.needGesture	위에서 제스처를 선택하세요.
 MouseGestures.needCommand	실행할 명령을 선택하세요.
@@ -1193,11 +1193,11 @@ MouseGestures.chooseAction	동작 선택
 MouseGestures.noAction	없음
 MouseGestures.deleteBinding	할당 삭제
 MouseGestures.removeAction	동작 제거
-MouseGestures.customCommandsHeading	사용자 지정 프로그램 및 명령
-MouseGestures.customCommandsNote	단축키, 명령 팔레트 또는 마우스 제스처로 앱, 스크립트, 시스템 도구를 실행하세요.
-MouseGestures.addCustomCommand	프로그램 또는 명령 추가
-MouseGestures.editCustomCommand	프로그램 또는 명령 편집
-MouseGestures.customCommandsEmpty	아직 추가한 사용자 지정 프로그램이나 명령이 없습니다.
+MouseGestures.customCommandsHeading	사용자 지정 명령
+MouseGestures.customCommandsNote	여기에서 단축키를 설정하거나 ‘제스처’에서 ‘WindowTabs 명령 실행’을 선택하거나 명령 팔레트에서 명령을 검색하세요.
+MouseGestures.addCustomCommand	사용자 지정 명령 추가
+MouseGestures.editCustomCommand	사용자 지정 명령 편집
+MouseGestures.customCommandsEmpty	아직 추가한 사용자 지정 명령이 없습니다.
 AppRules.differentPermissions	권한이 다름
 AppRules.permissionGuide	‘권한이 다름’으로 표시된 앱도 그룹화할 수 있습니다. 작업 표시줄 아이콘을 합치려면 WindowTabs와 그룹의 모든 앱을 같은 권한으로 실행하세요. 가능하면 일반 권한을 사용하세요.
 AppRules.permissionHint	권한이 다릅니다. 그룹화할 수 있지만 창 전환이 제한될 수 있습니다. 작업 표시줄 아이콘을 합치려면 WindowTabs와 그룹의 모든 앱을 같은 권한으로 실행하세요.

@@ -1193,11 +1193,11 @@ MouseGestures.chooseAction	请选择动作
 MouseGestures.noAction	无
 MouseGestures.deleteBinding	删除绑定
 MouseGestures.removeAction	移除动作
-MouseGestures.customCommandsHeading	自定义程序与命令
+MouseGestures.customCommandsHeading	自定义命令
 MouseGestures.customCommandsNote	在此设置快捷键，在「手势」中选择「执行 WindowTabs 命令」，或在命令面板中搜索此命令。
-MouseGestures.addCustomCommand	添加程序或命令
-MouseGestures.editCustomCommand	编辑程序或命令
-MouseGestures.customCommandsEmpty	还没有自定义程序或命令。
+MouseGestures.addCustomCommand	添加自定义命令
+MouseGestures.editCustomCommand	编辑自定义命令
+MouseGestures.customCommandsEmpty	还没有自定义命令。
 AppRules.differentPermissions	权限不同
 AppRules.permissionGuide	标有“权限不同”的应用仍可在下方添加到分组。若要合并任务栏图标，请让 WindowTabs 和组内所有应用以相同权限运行。建议优先使用普通权限。
 AppRules.permissionHint	权限不同，仍可分组，但切换窗口可能受限。若要合并任务栏图标，请让 WindowTabs 和组内所有应用以相同权限运行。

@@ -1173,7 +1173,7 @@ MouseGestures.noInstalledApps	Tidak ada aplikasi yang ditemukan. Gunakan “Telu
 MouseGestures.chooseProgram	Pilih program
 MouseGestures.executableFiles	Program (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|Semua file (*.*)|*.*
 MouseGestures.name	Nama (opsional)
-MouseGestures.programDisplayName	Nama (opsional)
+MouseGestures.programDisplayName	Nama tampilan (opsional)
 MouseGestures.add	Tambah
 MouseGestures.needGesture	Pilih gestur di atas.
 MouseGestures.needCommand	Pilih perintah yang akan dijalankan.
@@ -1193,11 +1193,11 @@ MouseGestures.chooseAction	Pilih tindakan
 MouseGestures.noAction	Tidak ada
 MouseGestures.deleteBinding	Hapus penetapan
 MouseGestures.removeAction	Hapus tindakan
-MouseGestures.customCommandsHeading	Program dan perintah kustom
-MouseGestures.customCommandsNote	Jalankan aplikasi, skrip, atau alat sistem dengan pintasan keyboard, palet perintah, atau gestur.
-MouseGestures.addCustomCommand	Tambah program atau perintah
-MouseGestures.editCustomCommand	Edit program atau perintah
-MouseGestures.customCommandsEmpty	Belum ada program atau perintah kustom.
+MouseGestures.customCommandsHeading	Perintah kustom
+MouseGestures.customCommandsNote	Atur pintasan di sini, pilih “Jalankan perintah WindowTabs” di “Gestur”, atau cari perintah di palet perintah.
+MouseGestures.addCustomCommand	Tambah perintah kustom
+MouseGestures.editCustomCommand	Edit perintah kustom
+MouseGestures.customCommandsEmpty	Belum ada perintah kustom.
 AppRules.differentPermissions	Izin berbeda
 AppRules.permissionGuide	Aplikasi bertanda “Izin berbeda” tetap dapat dikelompokkan. Untuk menggabungkan ikon bilah tugas, jalankan WindowTabs dan semua aplikasi dalam grup dengan izin yang sama. Jika memungkinkan, gunakan izin standar.
 AppRules.permissionHint	Izin berbeda. Tab dapat dikelompokkan, tetapi perpindahan jendela mungkin terbatas. Untuk menggabungkan ikon bilah tugas, jalankan WindowTabs dan semua aplikasi dalam grup dengan izin yang sama.

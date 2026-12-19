@@ -1173,7 +1173,7 @@ MouseGestures.noInstalledApps	لم يُعثر على تطبيقات. استخد�
 MouseGestures.chooseProgram	اختيار برنامج
 MouseGestures.executableFiles	البرامج (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|كل الملفات (*.*)|*.*
 MouseGestures.name	الاسم (اختياري)
-MouseGestures.programDisplayName	الاسم (اختياري)
+MouseGestures.programDisplayName	اسم العرض (اختياري)
 MouseGestures.add	إضافة
 MouseGestures.needGesture	اختر إيماءة أعلاه.
 MouseGestures.needCommand	اختر الأمر المطلوب تشغيله.
@@ -1193,11 +1193,11 @@ MouseGestures.chooseAction	اختيار إجراء
 MouseGestures.noAction	لا شيء
 MouseGestures.deleteBinding	حذف التعيين
 MouseGestures.removeAction	إزالة الإجراء
-MouseGestures.customCommandsHeading	البرامج والأوامر المخصصة
-MouseGestures.customCommandsNote	شغّل التطبيقات أو النصوص البرمجية أو أدوات النظام باستخدام اختصار لوحة المفاتيح أو لوحة الأوامر أو إيماءة بالفأرة.
-MouseGestures.addCustomCommand	إضافة برنامج أو أمر
-MouseGestures.editCustomCommand	تعديل برنامج أو أمر
-MouseGestures.customCommandsEmpty	لم تُضف أي برامج أو أوامر مخصصة بعد.
+MouseGestures.customCommandsHeading	الأوامر المخصصة
+MouseGestures.customCommandsNote	عيّن اختصارًا هنا، أو اختر «تشغيل أمر WindowTabs» ضمن «الإيماءات»، أو ابحث عن الأمر في لوحة الأوامر.
+MouseGestures.addCustomCommand	إضافة أمر مخصص
+MouseGestures.editCustomCommand	تعديل أمر مخصص
+MouseGestures.customCommandsEmpty	لم تُضف أي أوامر مخصصة بعد.
 AppRules.differentPermissions	أذونات مختلفة
 AppRules.permissionGuide	يمكنك تجميع التطبيقات المميزة بعبارة «أذونات مختلفة». لدمج أيقونات شريط المهام، شغّل WindowTabs وجميع تطبيقات المجموعة بالأذونات نفسها. استخدم الأذونات العادية إن أمكن.
 AppRules.permissionHint	الأذونات مختلفة. يمكنك تجميع علامات التبويب، لكن قد يكون التبديل بين النوافذ محدودًا. لدمج أيقونات شريط المهام، شغّل WindowTabs وجميع تطبيقات المجموعة بالأذونات نفسها.

@@ -1173,7 +1173,7 @@ MouseGestures.noInstalledApps	Keine Apps gefunden. Wählen Sie über „Durchsuc
 MouseGestures.chooseProgram	Programm auswählen
 MouseGestures.executableFiles	Programme (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|Alle Dateien (*.*)|*.*
 MouseGestures.name	Name (optional)
-MouseGestures.programDisplayName	Name (optional)
+MouseGestures.programDisplayName	Anzeigename (optional)
 MouseGestures.add	Hinzufügen
 MouseGestures.needGesture	Wählen Sie oben eine Geste aus.
 MouseGestures.needCommand	Wählen Sie den auszuführenden Befehl aus.
@@ -1193,11 +1193,11 @@ MouseGestures.chooseAction	Aktion auswählen
 MouseGestures.noAction	Keine
 MouseGestures.deleteBinding	Zuordnung löschen
 MouseGestures.removeAction	Aktion entfernen
-MouseGestures.customCommandsHeading	Benutzerdefinierte Programme und Befehle
-MouseGestures.customCommandsNote	Starten Sie Apps, Skripte oder Systemtools per Tastenkombination, Befehlspalette oder Mausgeste.
-MouseGestures.addCustomCommand	Programm oder Befehl hinzufügen
-MouseGestures.editCustomCommand	Programm oder Befehl bearbeiten
-MouseGestures.customCommandsEmpty	Noch keine eigenen Programme oder Befehle hinzugefügt.
+MouseGestures.customCommandsHeading	Benutzerdefinierte Befehle
+MouseGestures.customCommandsNote	Hier ein Tastenkürzel festlegen, unter „Gesten“ die Option „Einen WindowTabs-Befehl ausführen“ wählen oder den Befehl in der Befehlspalette suchen.
+MouseGestures.addCustomCommand	Benutzerdefinierten Befehl hinzufügen
+MouseGestures.editCustomCommand	Benutzerdefinierten Befehl bearbeiten
+MouseGestures.customCommandsEmpty	Noch keine benutzerdefinierten Befehle hinzugefügt.
 AppRules.differentPermissions	Andere Berechtigungen
 AppRules.permissionGuide	Apps mit dem Hinweis „Andere Berechtigungen“ lassen sich weiterhin gruppieren. Zum Kombinieren der Taskleistensymbole müssen WindowTabs und alle Apps der Gruppe mit denselben Rechten laufen. Verwenden Sie möglichst Standardrechte.
 AppRules.permissionHint	Andere Berechtigungen. Gruppieren ist möglich, der Fensterwechsel kann eingeschränkt sein. Zum Kombinieren der Taskleistensymbole müssen WindowTabs und alle Apps der Gruppe mit denselben Rechten laufen.

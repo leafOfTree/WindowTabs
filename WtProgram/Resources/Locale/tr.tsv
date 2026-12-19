@@ -1173,7 +1173,7 @@ MouseGestures.noInstalledApps	Uygulama bulunamadı. Dosya seçmek için “Göz 
 MouseGestures.chooseProgram	Program seç
 MouseGestures.executableFiles	Programlar (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|Tüm dosyalar (*.*)|*.*
 MouseGestures.name	Ad (isteğe bağlı)
-MouseGestures.programDisplayName	Ad (isteğe bağlı)
+MouseGestures.programDisplayName	Görünen ad (isteğe bağlı)
 MouseGestures.add	Ekle
 MouseGestures.needGesture	Yukarıdan bir hareket seçin.
 MouseGestures.needCommand	Çalıştırılacak komutu seçin.
@@ -1193,11 +1193,11 @@ MouseGestures.chooseAction	Eylem seç
 MouseGestures.noAction	Yok
 MouseGestures.deleteBinding	Atamayı sil
 MouseGestures.removeAction	Eylemi kaldır
-MouseGestures.customCommandsHeading	Özel programlar ve komutlar
-MouseGestures.customCommandsNote	Uygulamaları, betikleri veya sistem araçlarını klavye kısayolu, komut paleti ya da fare hareketiyle başlatın.
-MouseGestures.addCustomCommand	Program veya komut ekle
-MouseGestures.editCustomCommand	Programı veya komutu düzenle
-MouseGestures.customCommandsEmpty	Henüz özel program veya komut eklenmedi.
+MouseGestures.customCommandsHeading	Özel komutlar
+MouseGestures.customCommandsNote	Burada bir kısayol atayın, “Hareketler” bölümünde “Bir WindowTabs komutu çalıştır” seçeneğini seçin veya komut paletinde komutu arayın.
+MouseGestures.addCustomCommand	Özel komut ekle
+MouseGestures.editCustomCommand	Özel komutu düzenle
+MouseGestures.customCommandsEmpty	Henüz özel komut eklenmedi.
 AppRules.differentPermissions	Farklı izinler
 AppRules.permissionGuide	“Farklı izinler” işaretli uygulamaları da gruplandırabilirsiniz. Görev çubuğu simgelerini birleştirmek için WindowTabs ve gruptaki tüm uygulamaları aynı izinlerle çalıştırın. Mümkünse standart izinleri kullanın.
 AppRules.permissionHint	İzinler farklı. Sekmeler gruplanabilir ancak pencere geçişleri sınırlı olabilir. Görev çubuğu simgelerini birleştirmek için WindowTabs ve gruptaki tüm uygulamaları aynı izinlerle çalıştırın.

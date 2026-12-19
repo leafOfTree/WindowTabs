@@ -1173,7 +1173,7 @@ MouseGestures.noInstalledApps	Geen apps gevonden. Kies een bestand via ‘Blader
 MouseGestures.chooseProgram	Programma kiezen
 MouseGestures.executableFiles	Programma’s (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|Alle bestanden (*.*)|*.*
 MouseGestures.name	Naam (optioneel)
-MouseGestures.programDisplayName	Naam (optioneel)
+MouseGestures.programDisplayName	Weergavenaam (optioneel)
 MouseGestures.add	Toevoegen
 MouseGestures.needGesture	Kies hierboven een gebaar.
 MouseGestures.needCommand	Kies de opdracht die u wilt uitvoeren.
@@ -1193,11 +1193,11 @@ MouseGestures.chooseAction	Actie kiezen
 MouseGestures.noAction	Geen
 MouseGestures.deleteBinding	Toewijzing verwijderen
 MouseGestures.removeAction	Actie verwijderen
-MouseGestures.customCommandsHeading	Eigen programma’s en opdrachten
-MouseGestures.customCommandsNote	Start apps, scripts of systeemhulpprogramma’s met een sneltoets, het opdrachtenpalet of een muisgebaar.
-MouseGestures.addCustomCommand	Programma of opdracht toevoegen
-MouseGestures.editCustomCommand	Programma of opdracht bewerken
-MouseGestures.customCommandsEmpty	Nog geen eigen programma’s of opdrachten toegevoegd.
+MouseGestures.customCommandsHeading	Eigen opdrachten
+MouseGestures.customCommandsNote	Stel hier een sneltoets in, kies ‘Een WindowTabs-opdracht uitvoeren’ onder ‘Gebaren’ of zoek de opdracht in het opdrachtenpalet.
+MouseGestures.addCustomCommand	Eigen opdracht toevoegen
+MouseGestures.editCustomCommand	Eigen opdracht bewerken
+MouseGestures.customCommandsEmpty	Nog geen eigen opdrachten toegevoegd.
 AppRules.differentPermissions	Andere machtigingen
 AppRules.permissionGuide	Apps met de melding ‘Andere machtigingen’ kunnen nog steeds worden gegroepeerd. Voer WindowTabs en alle apps in de groep met dezelfde rechten uit om taakbalkpictogrammen te combineren. Gebruik zo mogelijk standaardrechten.
 AppRules.permissionHint	Andere machtigingen. Groeperen kan, maar wisselen tussen vensters kan beperkt zijn. Voer WindowTabs en alle apps in de groep met dezelfde rechten uit om taakbalkpictogrammen te combineren.
