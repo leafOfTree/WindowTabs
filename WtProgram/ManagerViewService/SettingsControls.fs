@@ -800,9 +800,12 @@ type SettingsEllipsisLabel() as this =
         this.UseMnemonic <- false
         this.SetStyle(ControlStyles.ResizeRedraw,true)
         this.Disposed.Add(fun _ -> tip.Dispose())
+    member val SingleLine = false with get,set
+    member private this.textFlags =
+        TextFormatFlags.NoPrefix ||| (if this.SingleLine then TextFormatFlags.SingleLine else TextFormatFlags.WordBreak)
     member private this.isTrimmed =
         let size = TextRenderer.MeasureText(this.Text,this.Font,Size(this.ClientSize.Width,Int32.MaxValue),
-                       TextFormatFlags.NoPrefix ||| TextFormatFlags.WordBreak)
+                       this.textFlags)
         size.Width > this.ClientSize.Width || size.Height > this.ClientSize.Height
     override this.OnMouseEnter(e) =
         base.OnMouseEnter(e)
@@ -813,7 +816,7 @@ type SettingsEllipsisLabel() as this =
     override this.OnPaint(e) =
         let ink = if this.Enabled then this.ForeColor else (SettingsColors.current()).disabledText
         TextRenderer.DrawText(e.Graphics,this.Text,this.Font,this.ClientRectangle,ink,
-            TextFormatFlags.NoPrefix ||| TextFormatFlags.WordBreak ||| TextFormatFlags.EndEllipsis)
+            this.textFlags ||| TextFormatFlags.EndEllipsis)
 
 type SettingsToggle() as this =
     inherit CheckBox()

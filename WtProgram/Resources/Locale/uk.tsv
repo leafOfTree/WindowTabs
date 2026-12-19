@@ -1173,6 +1173,7 @@ MouseGestures.noInstalledApps	Програм не знайдено. Натисн
 MouseGestures.chooseProgram	Вибрати програму
 MouseGestures.executableFiles	Програми (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|Усі файли (*.*)|*.*
 MouseGestures.name	Назва (необов’язково)
+MouseGestures.programDisplayName	Назва (необов’язково)
 MouseGestures.add	Додати
 MouseGestures.needGesture	Виберіть жест вище.
 MouseGestures.needCommand	Виберіть команду для виконання.

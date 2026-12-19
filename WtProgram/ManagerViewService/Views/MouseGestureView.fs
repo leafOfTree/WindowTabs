@@ -85,15 +85,20 @@ module GestureUi =
     /// Keep the translated labels, search aliases and saved command IDs in the same order.
     let commandChoice() =
         let commands = Commands.forGestures() |> Commands.inPaletteOrder
-        let captions = Array.ofList (Strings.MouseGestures.chooseCommand :: (commands |> List.map(fun cmd -> cmd.text.caption)))
-        let combo = SettingsUi.choice (captions |> Array.map tr)
-        let aliases = captions |> Array.map Localization.all
+        let entries =
+            [ for cmd in commands -> cmd.id,tr cmd.text.caption,Localization.all cmd.text.caption
+              for custom in Commands.customGestureCommands() ->
+                  let name = CustomCommands.displayName custom.name custom.target
+                  CustomCommands.key custom,name,[name;custom.target] ]
+        let prompt = Strings.MouseGestures.chooseCommand
+        let combo = SettingsUi.choice (Array.ofList (tr prompt :: (entries |> List.map(fun (_,name,_) -> name))))
+        let aliases = Array.ofList (Localization.all prompt :: (entries |> List.map(fun (_,_,names) -> names)))
         combo.SearchAliases <- Array.get aliases
         combo.SearchCue <- Some(tr Strings.MouseGestures.findCommand)
         combo.MaxRows <- Some 10
         combo.PromptFirst <- true
         combo.SelectedIndex <- 0
-        commands,combo
+        (entries |> List.map(fun (id,_,_) -> id)),combo
     let shortcutColumns width (row:TableLayoutPanel) (input:SettingsShortcutInput) =
         row.MinimumSize <- Size(width,0)
         row.MaximumSize <- Size(width,0)
@@ -204,50 +209,10 @@ module GestureUi =
             let exe,arguments,caption,_ = presets.[index]
             editor.SelectPreset(exe,arguments,tr caption))
 
-    let programFields width (targetBox:TextBox) (browse:Control) (nameBox:TextBox) (argsBox:TextBox) (hiddenRow:Control) editor =
-        let target = SettingsUi.programTargetInput (Dpi.scale 180) targetBox
-        let nameInput = new SettingsTextInput(nameBox,Width=Dpi.scale 180)
-        let args = new SettingsTextInput(argsBox,Width=Dpi.scale 140)
-        let stretch = AnchorStyles.Left ||| AnchorStyles.Right
-        let label caption =
-            new Label(Text=tr caption,AutoSize=true,UseMnemonic=false,Tag="muted",Anchor=AnchorStyles.Left,Margin=Padding.Empty)
-        let fields = new TableLayoutPanel(ColumnCount=2,RowCount=5,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,
-                                          MinimumSize=Size(width,0),MaximumSize=Size(width,0),Margin=Padding.Empty)
-        fields.ColumnStyles.Add(ColumnStyle(SizeType.AutoSize)) |> ignore
-        fields.ColumnStyles.Add(ColumnStyle(SizeType.Percent,100.0f)) |> ignore
-        let title = label Strings.MouseGestures.programTarget
-        let header = new TableLayoutPanel(ColumnCount=2,RowCount=1,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Anchor=stretch,Margin=Padding(0,0,0,Dpi.scale 4))
-        header.ColumnStyles.Add(ColumnStyle(SizeType.Percent,100.f)) |> ignore
-        header.ColumnStyles.Add(ColumnStyle(SizeType.AutoSize)) |> ignore
-        let presets = programPresets fields editor
-        presets.Anchor <- AnchorStyles.Right
-        presets.Margin <- Padding.Empty
-        header.Controls.Add(title,0,0)
-        header.Controls.Add(presets,1,0)
-        let path = new TableLayoutPanel(ColumnCount=2,RowCount=1,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Anchor=stretch,Margin=Padding.Empty)
-        path.ColumnStyles.Add(ColumnStyle(SizeType.Percent,100.0f)) |> ignore
-        path.ColumnStyles.Add(ColumnStyle(SizeType.AutoSize)) |> ignore
-        target.Anchor <- stretch
-        target.Margin <- Padding(0,0,Dpi.scale 6,0)
-        browse.MinimumSize <- Size(Dpi.scale 72,target.Height)
-        browse.Margin <- Padding.Empty
-        path.Controls.Add(target,0,0)
-        path.Controls.Add(browse,1,0)
-        fields.Controls.Add(header,0,0)
-        fields.Controls.Add(path,0,1)
-        fields.SetColumnSpan(header,2)
-        fields.SetColumnSpan(path,2)
-        let gap = Dpi.scale 6
-        for row,caption,input in [2,Strings.MouseGestures.name,nameInput;3,Strings.MouseGestures.programArgs,args] do
-            let fieldLabel = label caption
-            fieldLabel.Margin <- Padding(0,gap,Dpi.scale 8,0)
-            input.Anchor <- stretch
-            input.Margin <- Padding(0,gap,0,0)
-            fields.Controls.Add(fieldLabel,0,row)
-            fields.Controls.Add(input,1,row)
-        hiddenRow.Anchor <- AnchorStyles.Right
-        fields.Controls.Add(hiddenRow,1,4)
-        fields
+    let programFields width targetBox browse nameBox argsBox hiddenRow editor =
+        SettingsUi.programFields width targetBox browse nameBox argsBox hiddenRow
+            (Some(fun fields -> programPresets fields editor :> Control))
+
     /// With the system's animations off, the pictures stand still, whole.
     let animate() = SystemInformation.UIEffectsEnabled
     let private names = Collections.Generic.Dictionary<string,string>(StringComparer.OrdinalIgnoreCase)
@@ -1135,7 +1100,7 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
     // Run an external program, script or URI.
     let targetBox = new TextBox(Font=SettingsUi.bodyFont(),AccessibleName=tr Strings.MouseGestures.programTarget)
     let argsBox = new TextBox(Font=SettingsUi.bodyFont(),AccessibleName=tr Strings.MouseGestures.programArgs)
-    let runNameBox = new TextBox(Font=SettingsUi.bodyFont(),AccessibleName=tr Strings.MouseGestures.name)
+    let runNameBox = new TextBox(Font=SettingsUi.bodyFont(),AccessibleName=tr Strings.MouseGestures.programDisplayName)
     let hiddenRow,hiddenToggle = SettingsUi.runHiddenRow()
     let program = SettingsUi.ProgramEditor(targetBox,argsBox,runNameBox)
     let browseBtn = SettingsUi.programPicker isEditing targetBox program
@@ -1152,7 +1117,7 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
         match action with
         | Some(GestureCommand id) ->
             kind.SelectedIndex <- GestureUi.CommandIndex
-            commands |> List.tryFindIndex(fun each -> each.id=id) |> Option.iter(fun index -> command.SelectedIndex <- index+1)
+            commands |> List.tryFindIndex ((=) id) |> Option.iter(fun index -> command.SelectedIndex <- index+1)
         | Some(GestureKeys(codes,name)) ->
             kind.SelectedIndex <- GestureUi.ShortcutIndex
             keys.Sequence <- codes
@@ -1337,7 +1302,7 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
             elif not (isScreen()) && selected.IsNone then fail (if keyMode.Checked then Strings.MouseGestures.needTriggerKey elif free then Strings.MouseGestures.validSample else Strings.MouseGestures.needGesture)
             elif kind.SelectedIndex=GestureUi.CommandIndex then
                 if command.SelectedIndex<=0 then fail Strings.MouseGestures.needCommand
-                else commit (GestureCommand commands.[command.SelectedIndex-1].id)
+                else commit (GestureCommand commands.[command.SelectedIndex-1])
             elif kind.SelectedIndex=GestureUi.ProgramIndex then
                 let target = targetBox.Text.Trim()
                 if String.IsNullOrWhiteSpace target then fail Strings.MouseGestures.needTarget
@@ -1927,6 +1892,7 @@ type MouseGestureEditor() as this =
             let listed = MouseGestures.appFor (table()) path |> Option.map(fun app -> app.path)
             select listed)
         SettingsBindings.follow this "mouseGestures" (fun _ -> relayout())
+        SettingsBindings.follow this "customCommands" (fun _ -> syncScreenRows(); relayout())
         SettingsBindings.follow this "globalGestureOrder" (fun _ -> relayout())
         syncScreenRows()
         SettingsBindings.follow this "mouseTriggers" (fun _ -> syncScreenRows())
@@ -2289,7 +2255,7 @@ type GestureActionDialog(title:string, ?initial:GestureAction) as this =
     let keysRow = new TableLayoutPanel(ColumnCount=2,RowCount=3,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Margin=Padding.Empty)
     let targetBox = new TextBox(Font=SettingsUi.bodyFont(),AccessibleName=tr Strings.MouseGestures.programTarget)
     let argsBox = new TextBox(Font=SettingsUi.bodyFont(),AccessibleName=tr Strings.MouseGestures.programArgs)
-    let runNameBox = new TextBox(Font=SettingsUi.bodyFont(),AccessibleName=tr Strings.MouseGestures.name)
+    let runNameBox = new TextBox(Font=SettingsUi.bodyFont(),AccessibleName=tr Strings.MouseGestures.programDisplayName)
     let hiddenRow,hiddenToggle = SettingsUi.runHiddenRow()
     let program = SettingsUi.ProgramEditor(targetBox,argsBox,runNameBox)
     let browseBtn = SettingsUi.programPicker initial.IsSome targetBox program
@@ -2351,7 +2317,7 @@ type GestureActionDialog(title:string, ?initial:GestureAction) as this =
             let fail (text:LocalizedText) = problem.ForeColor <- (SettingsColors.current()).error; problem.Text <- tr text
             if kind.SelectedIndex=GestureUi.CommandIndex then
                 if command.SelectedIndex<=0 then fail Strings.MouseGestures.needCommand
-                else result <- Some(GestureCommand commands.[command.SelectedIndex-1].id); this.DialogResult <- DialogResult.OK
+                else result <- Some(GestureCommand commands.[command.SelectedIndex-1]); this.DialogResult <- DialogResult.OK
             elif kind.SelectedIndex=GestureUi.ProgramIndex then
                 let target = targetBox.Text.Trim()
                 if String.IsNullOrWhiteSpace target then fail Strings.MouseGestures.needTarget
@@ -2363,7 +2329,7 @@ type GestureActionDialog(title:string, ?initial:GestureAction) as this =
             match action with
             | GestureCommand id ->
                 kind.SelectedIndex <- GestureUi.CommandIndex
-                commands |> List.tryFindIndex(fun each -> each.id=id) |> Option.iter(fun index -> command.SelectedIndex <- index+1)
+                commands |> List.tryFindIndex ((=) id) |> Option.iter(fun index -> command.SelectedIndex <- index+1)
             | GestureKeys(codes,name) ->
                 kind.SelectedIndex <- GestureUi.ShortcutIndex
                 keys.Sequence <- codes

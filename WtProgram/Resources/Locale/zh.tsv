@@ -1173,6 +1173,7 @@ MouseGestures.noInstalledApps	没有找到应用。请点击“浏览文件…�
 MouseGestures.chooseProgram	选择程序
 MouseGestures.executableFiles	程序 (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|所有文件 (*.*)|*.*
 MouseGestures.name	名称（可选）
+MouseGestures.programDisplayName	显示名称（可选）
 MouseGestures.add	添加
 MouseGestures.needGesture	请先在上方选择一个手势。
 MouseGestures.needCommand	选择要执行的命令。
@@ -1193,7 +1194,7 @@ MouseGestures.noAction	无
 MouseGestures.deleteBinding	删除绑定
 MouseGestures.removeAction	移除动作
 MouseGestures.customCommandsHeading	自定义程序与命令
-MouseGestures.customCommandsNote	通过快捷键、命令面板或鼠标手势直接启动常用程序、脚本或系统工具。
+MouseGestures.customCommandsNote	在此设置快捷键，在「手势」中选择「执行 WindowTabs 命令」，或在命令面板中搜索此命令。
 MouseGestures.addCustomCommand	添加程序或命令
 MouseGestures.editCustomCommand	编辑程序或命令
 MouseGestures.customCommandsEmpty	还没有自定义程序或命令。

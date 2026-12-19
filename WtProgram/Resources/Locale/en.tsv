@@ -1173,6 +1173,7 @@ MouseGestures.noInstalledApps	No apps found. Use Browse file… to choose a file
 MouseGestures.chooseProgram	Choose a program
 MouseGestures.executableFiles	Programs (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|All files (*.*)|*.*
 MouseGestures.name	Name (optional)
+MouseGestures.programDisplayName	Display name (optional)
 MouseGestures.add	Add
 MouseGestures.needGesture	Pick a gesture above.
 MouseGestures.needCommand	Choose the command to run.
@@ -1193,7 +1194,7 @@ MouseGestures.noAction	None
 MouseGestures.deleteBinding	Delete binding
 MouseGestures.removeAction	Remove action
 MouseGestures.customCommandsHeading	Custom programs and commands
-MouseGestures.customCommandsNote	Run apps, scripts or tools with a shortcut, a gesture or the command palette.
+MouseGestures.customCommandsNote	Set a shortcut here, choose “Run a WindowTabs command” in “Gestures”, or search for the command in the command palette.
 MouseGestures.addCustomCommand	Add program or command
 MouseGestures.editCustomCommand	Edit program or command
 MouseGestures.customCommandsEmpty	No custom programs or commands yet.

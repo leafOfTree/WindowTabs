@@ -1173,6 +1173,7 @@ MouseGestures.noInstalledApps	アプリが見つかりません。「参照…�
 MouseGestures.chooseProgram	プログラムを選択
 MouseGestures.executableFiles	プログラム (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|すべてのファイル (*.*)|*.*
 MouseGestures.name	名前 (省略可)
+MouseGestures.programDisplayName	名前 (省略可)
 MouseGestures.add	追加
 MouseGestures.needGesture	上の一覧からジェスチャーを選んでください。
 MouseGestures.needCommand	実行するコマンドを選んでください。

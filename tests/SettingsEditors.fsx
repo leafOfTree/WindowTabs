@@ -639,9 +639,24 @@ let main() =
         let rec shortcutBox (parent:Control) =
             parent.Controls |> Seq.cast<Control> |> Seq.tryPick(function :? SettingsShortcutInput as box -> Some box | child -> shortcutBox child)
         let custom = (shortcutBox customCard).Value
+        let customRow = custom.Parent :?> SettingsRow
+        let labels = customRow.GetControlFromPosition(0,0) :?> TableLayoutPanel
+        let heading = labels.GetControlFromPosition(0,0)
+        let actions = heading.Controls.[1]
+        let path = labels.GetControlFromPosition(0,1) :?> SettingsEllipsisLabel
+        assertTrue (actions.Left>=heading.Controls.[0].Right && actions.Controls.Count=2 &&
+                    (actions.Controls |> Seq.cast<Control> |> Seq.forall(fun button -> button :? SettingsIconButton)) &&
+                    path.SingleLine && path.Height=path.Font.Height && customRow.Padding.Left>0 &&
+                    abs(custom.Top+custom.Bottom-labels.Top-labels.Bottom)<=2)
+                   "Custom commands should place actions beside the title and center the shortcut"
+        let taken = tr (Strings.Shortcuts.takenFrom "Another custom command")
+        custom.Notice(taken)
+        let notice = customRow.GetControlFromPosition(0,1)
+        assertTrue (not custom.ShowsMessage && notice.Text.Contains(taken) && notice.Top>=custom.Bottom &&
+                    customRow.GetColumnSpan(notice)=2) "Shortcut transfer notice did not use the full row below the input"
         custom.StartRecording()
         command custom (Keys.Control ||| Keys.B) |> ignore
-        assertTrue (custom.Shortcut=0 && custom.ShowsMessage && custom.Message=Some(tr Strings.Shortcuts.inUse))
+        assertTrue (custom.Shortcut=0 && not custom.ShowsMessage && notice.Text.Contains(tr Strings.Shortcuts.inUse) && custom.Message=Some(tr Strings.Shortcuts.inUse))
                    "The custom command did not show why Windows refused its shortcut"
         // The palette and the window search lead the page on a card of their own, listed once,
         // the palette first.

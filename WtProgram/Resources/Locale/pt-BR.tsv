@@ -1173,6 +1173,7 @@ MouseGestures.noInstalledApps	Nenhum aplicativo encontrado. Use “Procurar arqu
 MouseGestures.chooseProgram	Escolher programa
 MouseGestures.executableFiles	Programas (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|Todos os arquivos (*.*)|*.*
 MouseGestures.name	Nome (opcional)
+MouseGestures.programDisplayName	Nome (opcional)
 MouseGestures.add	Adicionar
 MouseGestures.needGesture	Escolha um gesto acima.
 MouseGestures.needCommand	Escolha o comando a executar.

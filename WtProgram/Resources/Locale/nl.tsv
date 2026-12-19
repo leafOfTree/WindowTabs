@@ -1173,6 +1173,7 @@ MouseGestures.noInstalledApps	Geen apps gevonden. Kies een bestand via ‘Blader
 MouseGestures.chooseProgram	Programma kiezen
 MouseGestures.executableFiles	Programma’s (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|Alle bestanden (*.*)|*.*
 MouseGestures.name	Naam (optioneel)
+MouseGestures.programDisplayName	Naam (optioneel)
 MouseGestures.add	Toevoegen
 MouseGestures.needGesture	Kies hierboven een gebaar.
 MouseGestures.needCommand	Kies de opdracht die u wilt uitvoeren.
