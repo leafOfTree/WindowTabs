@@ -2898,11 +2898,11 @@ module Strings =
         let noAction = loc "MouseGestures.noAction"
         let deleteBinding = loc "MouseGestures.deleteBinding"
         let removeAction = loc "MouseGestures.removeAction"
-        let customCommandsHeading = loc "MouseGestures.customCommandsHeading"
+        let customCommandsHeading = loc "MouseGestures.customCommandsHeading" // TODO(l10n) Use custom command terminology in remaining languages
         let customCommandsNote = loc "MouseGestures.customCommandsNote" // TODO(l10n) Update gesture and palette instructions in remaining languages
-        let addCustomCommand = loc "MouseGestures.addCustomCommand"
-        let editCustomCommand = loc "MouseGestures.editCustomCommand"
-        let customCommandsEmpty = loc "MouseGestures.customCommandsEmpty"
+        let addCustomCommand = loc "MouseGestures.addCustomCommand" // TODO(l10n) Use custom command terminology in remaining languages
+        let editCustomCommand = loc "MouseGestures.editCustomCommand" // TODO(l10n) Use custom command terminology in remaining languages
+        let customCommandsEmpty = loc "MouseGestures.customCommandsEmpty" // TODO(l10n) Use custom command terminology in remaining languages
 
     module AppRules =
         let differentPermissions =
