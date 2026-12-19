@@ -333,12 +333,6 @@ type AppearanceView(?settings:ISettings) =
         let styleCard = new SettingsCard()
         SettingsUi.add table styleCard
         SettingsUi.settingRow styleCard "tabStyle" tabStyle
-        let barMode = SettingsBindings.choiceRow styleCard "tab-bar-mode"
-        let background = SettingsBindings.choice "unified-background"
-        let backgroundRow = SettingsUi.settingRowControl styleCard "unified-background" background
-        backgroundRow.Padding <- Padding(Dpi.scale 24,backgroundRow.Padding.Top,0,backgroundRow.Padding.Bottom)
-        unifiedColorRow <- Some backgroundRow
-        backgroundRow.Collapsed <- not unifiedTabs
         // Which tabs get a color and how it shows, side by side in one row. Search still finds
         // each list by its own setting.
         let colorMode = SettingsBindings.choice "tab-color-mode"
@@ -410,6 +404,12 @@ type AppearanceView(?settings:ISettings) =
         borderRow <- Some row
         row.Collapsed <- not showGroupBorders
         editBorder.Click.Add(fun _ -> BorderEditorPopup.showGlobal settings (panel.RectangleToScreen(panel.ClientRectangle)))
+        let barMode = SettingsBindings.choiceRow showCard "tab-bar-mode"
+        let background = SettingsBindings.choice "unified-background"
+        let backgroundRow = SettingsUi.settingRowControl showCard "unified-background" background
+        backgroundRow.Padding <- Padding(Dpi.scale 24,backgroundRow.Padding.Top,0,backgroundRow.Padding.Bottom)
+        unifiedColorRow <- Some backgroundRow
+        backgroundRow.Collapsed <- not unifiedTabs
         let lists = [tabStyle;barMode;background;indicator;textBold;closeButton;addButton;preset]
         let listWidth = lists |> List.map(fun list -> list.Width) |> List.max
         for list in lists do list.Width <- listWidth

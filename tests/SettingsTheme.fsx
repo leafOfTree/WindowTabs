@@ -2024,9 +2024,8 @@ let main() =
                 preview.DrawToBitmap(image,Rectangle(Point.Empty,image.Size))
                 image
             let mode = appearance.control.Controls.Find("tab-bar-mode",true).[0] :?> SettingsCombo
-            let style = appearance.control.Controls.Find("tabStyle",true).[0]
-            check (mode.SelectedIndex=0 && mode.Parent.Parent=style.Parent.Parent && mode.Parent.Top>style.Parent.Top)
-                  "Tab bar mode should default to Standard below Tab style"
+            check (mode.SelectedIndex=0 && mode.ItemText(1)=tr Strings.Settings.unifiedBar)
+                  "Tab bar mode should default to Standard and offer Full width"
             let background = appearance.control.Controls.Find("unified-background",true).[0] :?> SettingsCombo
             let backgroundRow = background.Parent :?> SettingsRow
             check (backgroundRow.Collapsed && background.SelectedIndex=1) "The caption choice should start hidden with Unified off"
@@ -2050,8 +2049,12 @@ let main() =
             check (not styleRow.Collapsed) "Enabling borders did not reveal the style editor"
             let showCard = styleRow.Parent :?> TableLayoutPanel
             let master = appearance.control.Controls.Find("group-borders",true).[0].Parent
-            check (showCard.GetRow(master)+1=showCard.GetRow(styleRow) && showCard.GetRow(styleRow)=showCard.Controls.Count-1)
-                  "The border rows should finish the Show card"
+            check (mode.Parent.Parent=showCard && backgroundRow.Parent=showCard &&
+                   showCard.GetRow(master)+1=showCard.GetRow(styleRow) &&
+                   showCard.GetRow(styleRow)+1=showCard.GetRow(mode.Parent) &&
+                   showCard.GetRow(mode.Parent)+1=showCard.GetRow(backgroundRow) &&
+                   showCard.GetRow(backgroundRow)=showCard.Controls.Count-1)
+                  "Tab bar mode and Background should follow the border rows just above Tab layout"
             check (controls master |> Seq.exists(fun c -> c :? SettingsHelpButton && c.AccessibleDescription=tr Strings.General.tabMenuHint))
                   "The border toggle is missing the per-group help icon"
             use showImage = new Bitmap(showCard.Width,showCard.Height)
