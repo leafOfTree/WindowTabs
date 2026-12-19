@@ -130,7 +130,9 @@ type HotKeyView() =
             if command.code<>0 then Services.program.saveCustomCommand { command with code=0 } |> ignore
         for shortcut in Services.program.groupShortcuts() do
             Services.program.setGroupShortcut { shortcut with code=0 } |> ignore
-        let commandKeys = Commands.all |> List.choose(fun command -> command.shortcut) |> List.distinct
+        let commandKeys =
+            Commands.all @ Commands.boundChoices Services.program.getHotKey
+            |> List.choose(fun command -> command.shortcut)
         // Clear first so swapped shortcuts (next <-> previous) do not collide with each other.
         for key in commandKeys do Services.program.setHotKey key 0 |> ignore
         for key in Commands.listKeys do Services.settings.setHotKey key (SettingsCatalog.shortcutDefault key)
@@ -272,6 +274,7 @@ type HotKeyView() =
                                || not (List.isEmpty (Services.program.windowShortcuts()))
                                || (Services.program.customCommands() |> List.exists(fun c -> c.code<>0))
                                || not (List.isEmpty (Services.program.groupShortcuts()))
+                               || (Commands.choiceCommands |> List.exists(fun command -> Services.program.getHotKey command.id<>0))
         for _,editor in editors do editor.Changed.Add(fun _ -> updateRestore())
         let pointer = SettingsUi.sectionCard table (tr Strings.Shortcuts.mouse)
         SettingsBindings.toggleRow pointer "activate-on-hover"
