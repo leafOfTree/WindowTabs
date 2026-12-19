@@ -88,12 +88,17 @@ let main() =
             check (api.getValue("tabSearchScope") :?> string="Group") "Invalid search scope was not normalized"
         check (api.getValue("tabPosition") :?> string="Horizontal" && api.getValue("tabColumnWidth") :?> int=220)
               "Legacy settings no longer default to horizontal tabs and logical width"
+        check (api.getValue("tabBarMode")=box "Standard") "Missing tab bar mode should preserve the standard bar"
+        api.setValue("tabBarMode",box "Unified")
         api.setValue("tabPosition",box "Right")
         api.setValue("tabColumnWidth",box 280)
         settings.Flush() |> ignore
         settings.clearCaches()
         check (api.getValue("tabPosition") :?> string="Right" && api.getValue("tabColumnWidth") :?> int=280)
               "Tab position and width did not survive settings reload"
+        check (api.getValue("tabBarMode")=box "Unified") "Tab bar mode did not survive reload"
+        api.setValue("tabBarMode",box "Unknown")
+        check (api.getValue("tabBarMode")=box "Standard") "Invalid bar mode was not normalized"
         api.setValue("tabPosition",box "Unknown")
         api.setValue("tabColumnWidth",box 9999)
         check (api.getValue("tabPosition") :?> string="Horizontal" && api.getValue("tabColumnWidth") :?> int=420)
@@ -2018,6 +2023,22 @@ let main() =
                 let image = new Bitmap(preview.Width,preview.Height)
                 preview.DrawToBitmap(image,Rectangle(Point.Empty,image.Size))
                 image
+            let mode = appearance.control.Controls.Find("tab-bar-mode",true).[0] :?> SettingsCombo
+            check (mode.SelectedIndex=0 && mode.ItemText(1)=tr Strings.Settings.unifiedBar)
+                  "Tab bar mode should default to Standard and offer Full width"
+            let background = appearance.control.Controls.Find("unified-background",true).[0] :?> SettingsCombo
+            let backgroundRow = background.Parent :?> SettingsRow
+            check (backgroundRow.Collapsed && background.SelectedIndex=1) "The caption choice should start hidden with Unified off"
+            mode.SelectedIndex <- 1
+            Application.DoEvents()
+            check (api.getValue("tabBarMode")=box "Unified" && not backgroundRow.Collapsed) "Enabling Unified did not reveal its color choices"
+            background.SelectedIndex <- 0
+            check (api.getValue("unifiedBackground")=box "Theme") "Theme color was not applied"
+            api.setValue("unifiedBackground",box "Caption")
+            Application.DoEvents()
+            check (background.SelectedIndex=1) "The Unified editor missed a color change"
+            api.setValue("tabBarMode",box "Standard")
+            Application.DoEvents()
             let edit = appearance.control.Controls.Find("group-border-style",true).[0] :?> Button
             let styleRow = edit.Parent :?> SettingsRow
             check styleRow.Collapsed "The global style must be hidden while borders are off"
@@ -2028,8 +2049,12 @@ let main() =
             check (not styleRow.Collapsed) "Enabling borders did not reveal the style editor"
             let showCard = styleRow.Parent :?> TableLayoutPanel
             let master = appearance.control.Controls.Find("group-borders",true).[0].Parent
-            check (showCard.GetRow(master)+1=showCard.GetRow(styleRow) && showCard.GetRow(styleRow)=showCard.Controls.Count-1)
-                  "The border rows should finish the Show card"
+            check (mode.Parent.Parent=showCard && backgroundRow.Parent=showCard &&
+                   showCard.GetRow(master)+1=showCard.GetRow(styleRow) &&
+                   showCard.GetRow(styleRow)+1=showCard.GetRow(mode.Parent) &&
+                   showCard.GetRow(mode.Parent)+1=showCard.GetRow(backgroundRow) &&
+                   showCard.GetRow(backgroundRow)=showCard.Controls.Count-1)
+                  "Tab bar mode and Background should follow the border rows just above Tab layout"
             check (controls master |> Seq.exists(fun c -> c :? SettingsHelpButton && c.AccessibleDescription=tr Strings.General.tabMenuHint))
                   "The border toggle is missing the per-group help icon"
             use showImage = new Bitmap(showCard.Width,showCard.Height)
@@ -2155,6 +2180,18 @@ let main() =
                     let mid = bounds.Top+bounds.Height/2
                     check (seq {bounds.Left..bounds.Right-1} |> Seq.exists(fun x -> image.GetPixel(x,mid)<>frameFill))
                           "A bottom preview drew no tabs in its row"
+                if dock<>TabDockTop then
+                    use standard = snapshot()
+                    api.setValue("tabBarMode",box "Unified")
+                    Application.DoEvents()
+                    use unified = snapshot()
+                    check (standard.Size=unified.Size &&
+                           (seq { for y in 0..standard.Height-1 do
+                                      for x in 0..standard.Width-1 do
+                                          yield standard.GetPixel(x,y)=unified.GetPixel(x,y) } |> Seq.forall id))
+                          (sprintf "Unified changed the %s preview" value)
+                    api.setValue("tabBarMode",box "Standard")
+                    Application.DoEvents()
                 render value
                 let edge = if dock=TabDockBottom then Dpi.scale 14 else preview.Height-Dpi.scale 14
                 let edgeColor() =

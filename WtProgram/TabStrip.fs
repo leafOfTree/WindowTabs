@@ -16,6 +16,14 @@ type ITabStripMonitor =
     abstract member tabMoved : Tab * int -> unit
     abstract member windowMsg : Win32Message -> unit
 
+type private CaptionDrag = {
+    pressedTab: Tab
+    start: Pt
+    origin: Pt
+    stripOrigin: Pt
+    frame: Rect
+    mutable last: Pt option }
+
 type private StripTipTarget = TabTitle of Tab | AddTabHint
 
 type TabStrip(monitor:ITabStripMonitor) as this =
@@ -53,6 +61,8 @@ type TabStrip(monitor:ITabStripMonitor) as this =
     let previewRefresh = Cell.create(false)
     let mutable windowRight : int option = None
     let mutable relocating = false
+    let moveFlags = SetWindowPosFlags.SWP_NOSIZE ||| SetWindowPosFlags.SWP_NOZORDER |||
+                    SetWindowPosFlags.SWP_NOACTIVATE ||| SetWindowPosFlags.SWP_NOOWNERZORDER
     /// Set from a dock change until the strip is placed at its new edge, so no frame is drawn in
     /// the new direction at the old place and size. A cell, not a flag: the painting listens
     /// to the cells it reads, and skipping those reads while held back would leave it deaf to them.
@@ -64,6 +74,14 @@ type TabStrip(monitor:ITabStripMonitor) as this =
     let zorderCell = Cell.create(List2())
     let visibleCell = Bemo.Cell<bool>(Cell, false, (=))
     let transparentCell = Cell.create(true)
+    let matchCaptionCell = Bemo.Cell<bool>(Cell,true,(=))
+    let mutable captionPress : CaptionDrag option = None
+    let mutable readCaptionLayers : unit -> bool * IntPtr option = fun () -> true,None
+    let captionMoveEvent = Event<(Tab * Rect) option>()
+    let captionDragTimer = new Timer(Interval=15)
+    let captionTimer = new Timer(Interval=220)
+    let caption = Bemo.Cell<(Tab*Color) option>(Cell,None,(=))
+    let joinRadius = Bemo.Cell<int option>(Cell, None, (=))
     let showInsideCell = Bemo.Cell<bool>(Cell, false, (=))
     /// On screen, the bars the app keeps over its window that the tabs inside it make way for.
     let appBarsCell = Bemo.Cell<Rect list>(Cell, [], (=))
@@ -199,7 +217,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
     let mutable renamedBoldFont = makeFont 0 FontStyle.Bold
 
     let isMouseOverExport = Cell.export <| fun() ->
-        if this.isVertical then pointerOverCell.value else hoverCell.value.IsSome
+        if this.isVertical || (joinRadius.value.IsSome && showInsideCell.value) then pointerOverCell.value else hoverCell.value.IsSome
 
     let showInsideExport = Cell.export <| fun() -> showInsideCell.value
 
@@ -216,6 +234,23 @@ type TabStrip(monitor:ITabStripMonitor) as this =
         isMouseOverExport.init()
         showInsideExport.init()
 
+        captionTimer.Tick.Add(fun _ ->
+            captionTimer.Stop()
+            match zorderCell.value.tryHead with
+            | Some(Tab hwnd as tab) when joinRadius.value.IsSome && matchCaptionCell.value && visibleCell.value && not SystemInformation.HighContrast ->
+                let frame = _os.windowFromHwnd(hwnd).visibleBounds
+                match UnifiedBar.sample hwnd frame with
+                | Some color -> caption.set(Some(tab,color))
+                | None when Option.map fst caption.value<>Some tab -> caption.set(None)
+                | None -> ()
+            | _ -> caption.set(None))
+        Cell.listen <| fun () ->
+            captionTimer.Stop()
+            if joinRadius.value.IsSome && matchCaptionCell.value && visibleCell.value then
+                zorderCell.value |> ignore
+                foregroundCell.value |> ignore
+                appearanceCell.value |> ignore
+                captionTimer.Start()
         revealTimer.Tick.Add(fun _ -> this.stepReveal())
         centreTimer.Tick.Add(fun _ -> this.stepCentre(centreClock.Elapsed.TotalMilliseconds))
         reorderTimer.Tick.Add(fun _ ->
@@ -231,6 +266,12 @@ type TabStrip(monitor:ITabStripMonitor) as this =
             if location<>point then
                 location <- point
                 if this.visible then this.move())
+        // A non-activating strip can miss moves once the pointer leaves its pixels.
+        captionDragTimer.Tick.Add(fun _ ->
+            if Control.MouseButtons &&& MouseButtons.Left = MouseButtons.Left then
+                let cursor = pointerSource()
+                this.moveCaption(Pt(cursor.X,cursor.Y))
+            else this.finishCaption())
         rowDragTimer.Tick.Add(fun _ ->
             match rowPress with
             | None -> rowDragTimer.Stop()
@@ -559,6 +600,81 @@ type TabStrip(monitor:ITabStripMonitor) as this =
 
     member internal _.titleTipShown = titleTip |> Option.exists(fun tip -> tip.Visible)
 
+    member _.captionMove = captionMoveEvent.Publish
+
+    member private _.endCaption() =
+        let moved = captionPress |> Option.exists(fun drag -> drag.last.IsSome)
+        captionPress <- None
+        captionDragTimer.Stop()
+        if moved then captionMoveEvent.Trigger(None)
+
+    member private this.finishCaption() =
+        if captionPress.IsSome then
+            this.endCaption()
+            this.window.releaseCapture()
+            this.refreshHover()
+
+    member _.captionLayers with set value = readCaptionLayers <- value
+
+    /// DeferWindowPos rejects SWP_ASYNCWINDOWPOS. Keep hung apps on the async fallback.
+    member private this.batchCaption(app:(IntPtr * Pt) option, strip:Pt) =
+        let single,border = readCaptionLayers()
+        if not single || relocating || (app |> Option.exists(fun (hwnd,_) -> WinUserApi.IsHungAppWindow(hwnd))) then false else
+        let point = strip.add(this.renderedShift)
+        let shadow = shadowWindow |> Option.bind(fun window -> window.moveTarget(point))
+        let mutable batch = WinUserApi.BeginDeferWindowPos(4)
+        let add handle (at:Pt) =
+            if batch<>IntPtr.Zero then
+                batch <- WinUserApi.DeferWindowPos(batch,handle,IntPtr.Zero,at.x,at.y,0,0,moveFlags)
+        app |> Option.iter(fun (hwnd,next) -> add hwnd next)
+        add this.hwnd point
+        shadow |> Option.iter(fun (handle,at) -> add handle at)
+        border |> Option.iter(fun handle ->
+            let origin = (_os.windowFromHwnd handle).bounds.location
+            add handle (origin.add(strip.sub location)))
+        relocating <- true
+        try
+            if batch=IntPtr.Zero || not (WinUserApi.EndDeferWindowPos(batch)) then false
+            else
+                entryTimer.Stop()
+                destination <- strip
+                location <- strip
+                true
+        finally relocating <- false
+
+    /// Windows already moved the app. Reposition only our layers, once per new frame.
+    member internal this.followNativeCaption(frame:Rect) =
+        match ownerFrame with
+        | Some previous when previous.size=frame.size && previous.location<>frame.location &&
+                             this.isUnified && this.visible && not mergePreview && captionPress.IsNone ->
+            let strip = location.add(frame.location.sub previous.location)
+            if this.batchCaption(None,strip) then ownerFrame <- Some frame
+        | _ -> ()
+
+    member private this.moveCaption(at:Pt) =
+        match captionPress with
+        | None -> ()
+        | Some drag when zorderCell.value.tryHead<>Some drag.pressedTab || not this.visible -> this.finishCaption()
+        | Some drag ->
+            let delta = at.sub drag.start
+            let threshold = SystemInformation.DragSize
+            let next = drag.origin.add delta
+            if drag.last<>Some next &&
+               (drag.last.IsSome || abs delta.x*2>=threshold.Width || abs delta.y*2>=threshold.Height) then
+                let (Tab hwnd) = drag.pressedTab
+                let target = _os.windowFromHwnd(hwnd)
+                if target.isMaximized || target.isMinimized then this.finishCaption()
+                else
+                    // The pointer starts outside the app, where a posted caption press
+                    // may be ignored. Move its window and let the group follow as usual.
+                    if drag.last.IsNone then target.setForeground(false)
+                    drag.last <- Some next
+                    if this.batchCaption(Some(hwnd,next),drag.stripOrigin.add(delta)) ||
+                       WinUserApi.SetWindowPos(hwnd,IntPtr.Zero,next.x,next.y,0,0,moveFlags ||| SetWindowPosFlags.SWP_ASYNCWINDOWPOS) then
+                        let frame = Rect(drag.frame.location.add(delta),drag.frame.size)
+                        captionMoveEvent.Trigger(Some(drag.pressedTab,frame))
+                    else this.finishCaption()
+
     member private this.wndProc(msg:Win32Message) =
         // Where the frame on screen sits in the full strip: collapsed, expanded or part way.
         let mousePt() = msg.lParam.location.add(this.renderedShift)
@@ -566,6 +682,9 @@ type TabStrip(monitor:ITabStripMonitor) as this =
             let flags = int msg.wParam
             (if flags &&& MouseMessageKeyStateMask.MK_CONTROL<>0 then Keys.Control else Keys.None) |||
             (if flags &&& MouseMessageKeyStateMask.MK_SHIFT<>0 then Keys.Shift else Keys.None)
+        let blankCaption pt =
+            this.isUnified && reveal>=1.0 && not mergePreview && not this.batchCovered &&
+            Rect(Pt(),this.size).containsPoint(pt) && (this.hitAt pt).IsNone && zorderCell.value.tryHead.IsSome
         let mouseDown btn =
             let pt = mousePt()
             if btn=MouseRight then this.beginRowDrag(pt)
@@ -611,6 +730,9 @@ type TabStrip(monitor:ITabStripMonitor) as this =
         | WindowMessages.WM_MOUSEMOVE ->
             let pt = mousePt()
             match columnResize,columnScroll with
+            | _ when captionPress.IsSome ->
+                if (int msg.wParam &&& 1)=0 then this.finishCaption()
+                else this.moveCaption(this.toScreen pt)
             | _ when this.moveRowDrag(pt) -> ()
             | Some(start,width,growsRight),_ ->
                 let delta = this.toScreen(pt).x-start
@@ -627,6 +749,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
                 this.processMouse(MouseMove(pt))
             msg.def()
         | 0x0215 -> // Another window took the capture; stop before the next movement.
+            this.endCaption()
             columnResize <- None
             columnScroll <- None
             // A row still held is let go where it is; one just let go has been placed already.
@@ -642,6 +765,24 @@ type TabStrip(monitor:ITabStripMonitor) as this =
         | 0x0020 when rowDragging -> // WM_SETCURSOR: the tabs move along their edge under the pointer.
             Cursor.Current <- this.dragCursor
             1
+        | WindowMessages.WM_LBUTTONDOWN when blankCaption (mousePt()) ->
+            let (Tab hwnd as tab) = this.top
+            let target = _os.windowFromHwnd(hwnd)
+            captionPress <- Some {pressedTab=tab;start=this.toScreen(mousePt());origin=target.bounds.location;stripOrigin=location;frame=target.visibleBounds;last=None}
+            this.window.setCapture()
+            captionDragTimer.Start()
+            0
+        | WindowMessages.WM_LBUTTONUP when captionPress.IsSome ->
+            this.moveCaption(this.toScreen(mousePt()))
+            this.finishCaption()
+            0
+        | WindowMessages.WM_LBUTTONDBLCLK when blankCaption (mousePt()) ->
+            let (Tab hwnd) = this.top
+            let maximized = WinUserApi.IsZoomed(hwnd)
+            if maximized || (WinUserApi.GetWindowLong(hwnd,WindowLongFieldOffset.GWL_STYLE).ToInt64() &&& int64 WindowsStyles.WS_MAXIMIZEBOX)<>0L then
+                let command = if maximized then SystemMenuCommandValues.SC_RESTORE else SystemMenuCommandValues.SC_MAXIMIZE
+                WinUserApi.PostMessage(hwnd,WindowMessages.WM_SYSCOMMAND,IntPtr(command),IntPtr.Zero) |> ignore
+            0
         | WindowMessages.WM_LBUTTONDOWN -> mouseDown MouseLeft
         | WindowMessages.WM_LBUTTONUP -> mouseUp MouseLeft
         | WindowMessages.WM_LBUTTONDBLCLK -> mouseDblClick(MouseLeft)
@@ -649,7 +790,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
         | WindowMessages.WM_RBUTTONUP -> mouseUp MouseRight
         | WindowMessages.WM_MBUTTONDOWN -> mouseDown MouseMiddle
         | WindowMessages.WM_MBUTTONUP -> mouseUp MouseMiddle
-        | WindowMessages.WM_MOUSELEAVE when rowPress.IsSome ->
+        | WindowMessages.WM_MOUSELEAVE when rowPress.IsSome || captionPress.IsSome ->
             // The pointer off the strip while the right button holds the row: the timer keeps
             // the row with the pointer, and ends the press when the button is let go.
             msg.def()
@@ -668,7 +809,17 @@ type TabStrip(monitor:ITabStripMonitor) as this =
         | _ ->
             msg.def()
 
-    member private this.appearance = appearanceCell.value.Value
+    member private _.matchedCaption =
+        if joinRadius.value.IsNone || not matchCaptionCell.value || SystemInformation.HighContrast then None else
+        match caption.value with
+        | Some(tab,color) when zorderCell.value.tryHead=Some tab -> Some color
+        | _ -> None
+
+    member private this.appearance =
+        let baseAppearance = appearanceCell.value.Value
+        match this.matchedCaption with
+        | Some color -> UnifiedBar.matchCaption color baseAppearance
+        | None -> baseAppearance
     member private this.top = zorderCell.value.head
     member private this.isEmpty = this.lorder.isEmpty
     member private this.location = location
@@ -686,6 +837,9 @@ type TabStrip(monitor:ITabStripMonitor) as this =
                 localOutline <-
                     if mergePreview || not this.visible || this.isEmpty || this.batchCovered then Rectangle.Empty
                     elif not this.showInside && reveal<1.0 then Rectangle.Empty
+                    elif joinRadius.value.IsSome && reveal>=1.0 then Rectangle(Point.Empty,this.size.Size)
+                    elif joinRadius.value.IsSome && reveal<=0.0 && not hideCollapsedBarCell.value then
+                        Rectangle(0,0,max 1 (this.size.width-Dpi.scale TabGeometry.captionButtonsReserve),this.ts.collapsedHeight)
                     elif reveal>0.0 then
                         let position = if reorderOffsets.IsEmpty then None else Some(reorderPosition paintedReorder)
                         this.ts.outlineBoundsAt position
@@ -784,7 +938,18 @@ type TabStrip(monitor:ITabStripMonitor) as this =
             renderedFrames <- renderedFrames+1L
             // Zero makes a layered window pass the pointer through. Keep the edge hittable.
             lastAlpha <- if hideCollapsedBarCell.value && reveal<=0.0 then 1uy else this.alpha
-            this.window.update(image, this.location.add(this.renderedShift), lastAlpha)
+            let origin = this.location.add(this.renderedShift)
+            // Only extend the final upload. The shadow, drag image and reveal animation
+            // must still end at the original bottom of the strip.
+            match joinRadius.value with
+            | Some radius when radius>0 && reveal>=1.0 && not this.batchCovered && image.height>=this.size.height ->
+                let row = Rectangle(-renderedShift.x,-renderedShift.y,this.size.width,this.size.height)
+                let style = this.appearance
+                let corners = defaultArg this.matchedCaption style.tabNormalBgColor
+                let joined = UnifiedBar.join corners row radius image.bitmap
+                try this.window.update(joined,origin,lastAlpha)
+                finally joined.bitmap.Dispose()
+            | _ -> this.window.update(image,origin,lastAlpha)
             this.refreshOutline(true)
             shadowWindow |> Option.iter (fun shadow ->
                 if reveal<1.0 || this.isEmpty || this.batchCovered || (this.isVertical && SystemInformation.HighContrast) then shadow.hide()
@@ -828,6 +993,10 @@ type TabStrip(monitor:ITabStripMonitor) as this =
                     if collapsed then ts.renderCollapsed
                     elif Map.isEmpty reorderOffsets then ts.render
                     else ts.renderAt(reorderPosition paintedReorder)
+                let image =
+                    if joinRadius.value.IsSome && this.showInside then UnifiedBar.maximized this.appearance.tabNormalBgColor collapsed image
+                    elif joinRadius.value.IsSome && not collapsed then UnifiedBar.compose this.appearance ts.renderBounds ts.size.Size image
+                    else image
                 if dimmedCell.value && not SystemInformation.HighContrast then
                     let keep =
                         if collapsed then None else
@@ -835,7 +1004,11 @@ type TabStrip(monitor:ITabStripMonitor) as this =
                         ts.zorder.tryHead |> Option.map(fun tab ->
                             let rect = ts.tabBounds tab
                             Rectangle(rect.X-origin.X,rect.Y-origin.Y,rect.Width,rect.Height))
-                    try Img(TabDimming.render this.appearance.tabNormalBgColor keep image.bitmap)
+                    let dim =
+                        match this.matchedCaption with
+                        | Some _ -> TabDimming.renderWithOffset (Theme.blend Theme.dimAmount Color.Black this.appearance.tabNormalBgColor)
+                        | None -> TabDimming.render this.appearance.tabNormalBgColor
+                    try Img(dim keep image.bitmap)
                     finally image.bitmap.Dispose()
                 else image
             with ex ->
@@ -1517,7 +1690,13 @@ type TabStrip(monitor:ITabStripMonitor) as this =
     member _.anchorDrop(frame:Rect) = dropFrame <- Some frame
     member _.isDropFrame(frame:Rect) = dropFrame=Some frame
 
-    member this.setPlacement(placement, ?owner:Tab, ?frame:Rect, ?moving:bool) =
+    member _.matchCaption
+        with get() = matchCaptionCell.value
+        and set value = matchCaptionCell.set(value)
+
+    member _.isUnified = joinRadius.value.IsSome
+
+    member this.setPlacement(placement, ?owner:Tab, ?frame:Rect, ?moving:bool, ?unifiedRadius:int) =
         let frameChanged = ownerFrame<>frame
         ownerFrame <- frame
         let previous = location
@@ -1575,9 +1754,13 @@ type TabStrip(monitor:ITabStripMonitor) as this =
         let previousRender = renderedFrames
         this.withUpdate(fun () ->
             dockPendingCell.set(false)
+            joinRadius.set(unifiedRadius)
             showInsideCell.set(placement.showInside)
             sizeCell.set(placement.bounds.size)
             if heightChanged then this.ensureSelectedVisible())
+        if unifiedRadius.IsSome && matchCaptionCell.value && frameChanged && not (defaultArg moving false) then
+            captionTimer.Stop()
+            captionTimer.Start()
         // A size/direction change already uploaded fresh pixels at the new
         // position. Otherwise keep the existing strip/shadow surfaces; held back, they are old.
         if this.visible && renderedFrames>0L && renderedFrames=previousRender && not dockHoldCell.value then
@@ -1682,6 +1865,8 @@ type TabStrip(monitor:ITabStripMonitor) as this =
 
     member _.destroying = destroyingEvent.Publish
     member this.destroy() = 
+        captionDragTimer.Dispose()
+        captionTimer.Dispose()
         centreTimer.Dispose()
         reorderTimer.Dispose()
         dragScrollTimer.Dispose()

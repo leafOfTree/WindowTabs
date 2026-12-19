@@ -56,6 +56,55 @@ let main() =
             let indented = { row with decoratorIndentNormal=Dpi.scale 18 }
             check (indented.topPlacement(frame.width).bounds=indented.bounds) "Corner clearance added to a wider custom margin"
             let inside = { row with windowBounds=frame.move(0,-frame.y) }
+            let dark = Color.FromArgb(33,31,32)
+            let samples = [dark;Color.White;dark;Color.FromArgb(34,32,33);Color.Black;dark]
+            check (UnifiedBar.dominant samples=Some dark && UnifiedBar.dominant [Color.Red;Color.Black;Color.Blue;Color.White;Color.Green]=None)
+                  "Unified caption sampling should ignore text and reject mixed backgrounds"
+            for color in [dark;Color.White;Color.Gray] do
+                let matched = UnifiedBar.matchCaption color Theme.light
+                let levels = [color;matched.tabNormalBgColor;matched.tabHighlightBgColor;matched.tabActiveBgColor] |> List.map TextContrast.luminance
+                check ((levels=List.sort levels || levels=List.sortDescending levels) && List.distinct levels=levels &&
+                       matched.tabBorderColor<>matched.tabNormalBgColor &&
+                       TextContrast.ratio matched.tabTextColor matched.tabNormalBgColor>=TextContrast.minimum)
+                      "Caption matching lost contrast or active tab emphasis"
+            let unified = row.topPlacement(room+1,unified=true)
+            check (unified.bounds.left=frame.left && unified.bounds.right=frame.right && unified.bounds.bottom=frame.top+1)
+                  "Unified tabs must overlap the translucent top edge by one physical pixel"
+            check (inside.topPlacement(frame.width,unified=true)=inside.topPlacement(frame.width))
+                  "Unified changed an inside row"
+            let permanent = inside.maximizedTopPlacement(false)
+            let expanded = inside.maximizedTopPlacement(true)
+            let reserve = Dpi.scale TabGeometry.captionButtonsReserve
+            check (permanent.showInside && permanent.bounds.location=inside.windowBounds.location &&
+                   permanent.bounds.right=inside.windowBounds.right-reserve)
+                  "A permanent full-width bar must leave the native caption controls uncovered"
+            check (expanded.showInside && expanded.bounds.location=inside.windowBounds.location && expanded.bounds.width=frame.width)
+                  "An auto-hidden full-width bar should expand across the work area"
+            use flat = (UnifiedBar.maximized dark false (Img(expanded.bounds.size))).bitmap
+            check ([0;flat.Width-1] |> List.forall(fun x -> flat.GetPixel(x,0).A=255uy && flat.GetPixel(x,flat.Height-1).A=255uy))
+                  "Maximized bars must have four square corners"
+            use edge = (UnifiedBar.maximized dark true (Img(Sz(frame.width,Dpi.scale 4)))).bitmap
+            check (edge.GetPixel(0,0).A=255uy && edge.GetPixel(frame.width-reserve-1,0).A=255uy &&
+                   edge.GetPixel(frame.width-reserve,0).A=0uy && edge.GetPixel(frame.width-1,0).A=0uy)
+                  "The collapsed bar must reveal on empty space but pass through caption button clicks"
+            let size = unified.bounds.size
+            use bar = (UnifiedBar.compose Theme.light (Rectangle(Point.Empty,size.Size)) size.Size (Img(size))).bitmap
+            check (bar.GetPixel(0,0).A=0uy && bar.GetPixel(0,size.height-1).A=255uy &&
+                   bar.GetPixel(size.width-1,size.height-1).A=255uy)
+                  "Unified tabs need rounded upper corners and a solid lower edge"
+            let rowRect = Rectangle(Point.Empty,size.Size)
+            let join = UnifiedBar.join Theme.light.tabNormalBgColor rowRect corners bar
+            use joined = join.bitmap
+            let seam = frame.top-unified.bounds.top
+            check ([0..size.width-1] |> List.forall(fun x -> joined.GetPixel(x,seam).ToArgb()=Theme.light.tabNormalBgColor.ToArgb()))
+                  "The native stroke must be covered by the bar itself without a contrasting divider"
+            check ([corners..size.width-corners-1] |> List.forall(fun x -> joined.GetPixel(x,seam+1).A=0uy))
+                  "The Unified strip covered the caption below the top stroke"
+            check (joined.GetPixel(0,size.height).ToArgb()=Theme.light.tabNormalBgColor.ToArgb() && joined.GetPixel(size.width-1,size.height).A=255uy &&
+                   joined.GetPixel(size.width/2,size.height+1).A=0uy && joined.GetPixel(corners-1,size.height+corners-1).A=0uy)
+                  "Only the two missing native corners should be filled below the seam"
+            use square = (UnifiedBar.join Theme.light.tabNormalBgColor rowRect 0 bar).bitmap
+            check (square.Height=size.height) "Square frames need no extra fill below the overlap"
             let overlay = inside.topPlacement(frame.width)
             check (overlay.showInside && overlay.bounds=inside.insideBounds) "Corner clearance changed a title-bar overlay"
             // The bottom row mirrors the top one: under the window, clear of its lower corners, or over
@@ -99,7 +148,7 @@ let main() =
                               transparentMode=false; keepWindowSizes=false}
                 let drag = { sourceInFront=true; tab=Tab IntPtr.Zero; tabOffset=grab; tabSize=Sz(Dpi.scale 100,row.decoratorHeight-1)
                              layout=layout }
-                let landed = { overlapping with windowBounds=DragOutPlacement.landing hold drag frame.size appearance "Never" work [work] }
+                let landed = { overlapping with windowBounds=DragOutPlacement.landing false hold drag frame.size appearance "Never" work [work] }
                 let placed = if below then landed.bottomPlacement(Dpi.scale 100) else landed.topPlacement(Dpi.scale 100)
                 // The tab starts one pixel into a top row and on the first row of a bottom one.
                 let tabTop = if below then 0 else 1
@@ -109,7 +158,7 @@ let main() =
                 let neighbour = work.move(-work.width,0)
                 for x in [Dpi.scale 100; work.right-Dpi.scale 100; Dpi.scale 1] do
                     let edge = Pt(x,hold.y)
-                    let result = DragOutPlacement.landing edge centre frame.size appearance "Hover" work [work;neighbour]
+                    let result = DragOutPlacement.landing false edge centre frame.size appearance "Hover" work [work;neighbour]
                     check (abs(result.x+frame.width/2-x)<=1 && result.size=frame.size && not (work.completlyContains result))
                           (sprintf "A centred tab at %A was moved to fit its whole window: %A" edge result)
                 let above = work.move(0,-work.height)

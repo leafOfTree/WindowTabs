@@ -135,7 +135,6 @@ let main() =
         let dragLayout = { border=None; dock=TabDockTop; columnWidth=220; normalAlignment=TabLeft; insideAlignment=TabLeft
                            iconOnly=false; position=None; transparentMode=false; keepWindowSizes=false }
         let dragOs = OS()
-        let foregroundBeforeDrag = dragOs.foreground.hwnd
         Dpi.set 120
         let edge =
             { windowBounds=Rect(Pt(0,30),Sz(800,400)); monitorBounds=List2([Rect(Pt.empty,Sz(800,460))])
@@ -150,6 +149,64 @@ let main() =
         let area = Screen.PrimaryScreen.WorkingArea
         let a = ThemeService.currentAppearance().scaled
         let w = min (Dpi.scale 840) (area.Width-8)
+        // A posted caption message can succeed without moving the target.
+        let commands = ResizeArray<int>()
+        use target =
+            { new Form() with
+                override this.WndProc(m:byref<Message>) =
+                    match m.Msg with
+                    | WindowMessages.WM_SYSCOMMAND -> commands.Add(int m.WParam)
+                    | _ -> base.WndProc(&m) }
+        let captionStrip = new TabStrip(dragMonitor)
+        try
+            let moves = ResizeArray<_>()
+            captionStrip.captionMove.Add(moves.Add)
+            captionStrip.setTabAppearance(a)
+            captionStrip.matchCaption <- false
+            captionStrip.setDefaultAlignment "Left"
+            target.StartPosition <- FormStartPosition.Manual
+            target.Bounds <- Rectangle(100,100,500,300)
+            target.Show()
+            let before = target.Bounds
+            captionStrip.addTab(Tab target.Handle)
+            let row = {bounds=Rect(Pt(-15000,-15000),Sz(1400,a.tabHeight));showInside=false}
+            captionStrip.setPlacement(row,unifiedRadius=0)
+            captionStrip.visible <- true
+            let send msg flags x =
+                WinUserApi.SendMessage(captionStrip.hwnd,msg,IntPtr(int flags),IntPtr(((a.tabHeight/2) <<< 16) ||| x)) |> ignore
+            send WindowMessages.WM_LBUTTONDOWN 1 1100
+            send WindowMessages.WM_MOUSEMOVE 1 1101
+            send WindowMessages.WM_LBUTTONUP 0 1101
+            send WindowMessages.WM_LBUTTONDBLCLK 1 1101
+            Application.DoEvents()
+            check (target.Bounds=before && List.ofSeq commands=[SystemMenuCommandValues.SC_MAXIMIZE])
+                  "A double click in the Unified background should maximize without starting a move"
+            let stripLeft = captionStrip.bounds.x
+            send WindowMessages.WM_LBUTTONDOWN 1 1100
+            send WindowMessages.WM_MOUSEMOVE 1 1150
+            check (moves.Count=1 && (moves.[0] |> Option.exists(fun (tab,frame) ->
+                       tab=Tab target.Handle && frame.location=(dragOs.windowFromHwnd target.Handle).visibleBounds.location)))
+                  "Unified should publish the new visible frame in the same mouse move"
+            check (target.Left=before.Left+50) "The window did not move during a Unified drag"
+            check (captionStrip.bounds.x=stripLeft+50)
+                  (sprintf "Unified should move 50 pixels with the app, moved %d" (captionStrip.bounds.x-stripLeft))
+            // The strip moved 50 pixels under the pointer. Only 25 remain.
+            send WindowMessages.WM_LBUTTONUP 0 1125
+            Application.DoEvents()
+            check (target.Bounds=Rectangle(before.X+75,before.Y,before.Width,before.Height) && WinUserApi.GetCapture()<>captionStrip.hwnd)
+                  "The window did not follow the last pointer position or release capture"
+            check (moves.Count=3 && moves.[2].IsNone) "Unified should finish the move once on release"
+            send WindowMessages.WM_LBUTTONDOWN 1 1100
+            send WindowMessages.WM_MOUSEMOVE 1 1160
+            WinUserApi.ReleaseCapture() |> ignore
+            check (moves.Count=5 && moves.[4].IsNone) "Losing capture should end a Unified move"
+            target.Hide()
+            captionStrip.setPlacement(row)
+            send WindowMessages.WM_LBUTTONDBLCLK 1 1101
+            Application.DoEvents()
+            check (commands.Count=1) "Classic strips must ignore background double clicks"
+        finally captionStrip.destroy()
+        let foregroundBeforeDrag = dragOs.foreground.hwnd
         let centred = new TabStrip(dragMonitor)
         try
             centred.setTabAppearance(a)
@@ -1853,23 +1910,23 @@ let main() =
                                 let column (frame:Rect) =
                                     let decorator = {edge with windowBounds=frame; monitorBounds=List2([work])}
                                     decorator.sidePlacement(dock,width,contentHeight=height,position=0.75)
-                                let frame = DragOutPlacement.landing pointer drag landing appearance "Always" work [work]
+                                let frame = DragOutPlacement.landing false pointer drag landing appearance "Always" work [work]
                                 let tabSize = Sz(width-Dpi.scale 8,max (Dpi.scale 32) appearance.tabHeight)
                                 let grip = (column frame).bounds.location.add(Pt(Dpi.scale 4,Dpi.scale 4)).add(drag.offsetIn tabSize)
                                 check (grip=pointer && frame.size=landing)
                                       (sprintf "A window dropped from a %A column did not keep its tab under the pointer: %A" dock frame)
                                 let x = if dock=TabDockLeft then work.right-Dpi.scale 120 else work.left+Dpi.scale 120
                                 let near = Pt(x,400)
-                                let fitted = DragOutPlacement.landing near drag landing appearance "Always" work [work]
+                                let fitted = DragOutPlacement.landing false near drag landing appearance "Always" work [work]
                                 let actual = (column fitted).bounds.location.add(Pt(Dpi.scale 4,Dpi.scale 4)).add(drag.offsetIn tabSize)
                                 check (not (work.completlyContains fitted) && fitted.size=landing && actual=near)
                                       (sprintf "An overhanging %A drop moved the tab from %A to %A" dock near actual)
                                 let edgePoint = Pt((if dock=TabDockLeft then work.right-1 else work.left+1),400)
-                                let limited = DragOutPlacement.landing edgePoint drag landing appearance "Always" work [work]
+                                let limited = DragOutPlacement.landing false edgePoint drag landing appearance "Always" work [work]
                                 check ((limited.intersection work).width=Dpi.scale 48 && limited.size=landing)
                                       "A side drop beyond the last reachable caption did not stop at the minimum"
                                 let next = work.move((if dock=TabDockLeft then work.width else -work.width),0)
-                                let across = DragOutPlacement.landing edgePoint drag landing appearance "Always" work [work;next]
+                                let across = DragOutPlacement.landing false edgePoint drag landing appearance "Always" work [work;next]
                                 check (across.location=fitted.location.add(edgePoint.sub near))
                                       "An adjoining monitor did not allow the window to follow its tab across the seam"
                         check (strip.bounds.size=columnSize && shadow.isVisible=not SystemInformation.HighContrast)
