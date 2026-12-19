@@ -840,6 +840,7 @@ type SettingsToggle() as this =
             this.Invalidate())
     /// Where the knob is drawn: 0 off, 1 on, between while it slides.
     member _.KnobPosition = position
+    member val KeepColorsWhenDisabled = false with get,set
     override this.OnCheckedChanged(e) =
         base.OnCheckedChanged(e)
         // A switch not on screen yet, or with animations off in Windows, is drawn in place at once.
@@ -856,7 +857,7 @@ type SettingsToggle() as this =
     override this.OnPaint(e) =
         e.Graphics.Clear(this.BackColor)
         let track = RectangleF(float32(Dpi.scale 1),float32((this.Height-Dpi.scale 20)/2),float32(this.Width-Dpi.scale 2),float32(Dpi.scale 20))
-        SettingsShapes.drawSwitch e.Graphics track position hovering this.Enabled (SettingsColors.current())
+        SettingsShapes.drawSwitch e.Graphics track position hovering (this.Enabled || this.KeepColorsWhenDisabled) (SettingsColors.current())
         if this.Focused && this.ShowFocusCues then
             let ring = RectangleF.Inflate(track,float32(Dpi.scale 1),float32(Dpi.scale 3))
             SettingsShapes.drawFocusRing e.Graphics ring (ring.Height/2.0f) (SettingsColors.current())

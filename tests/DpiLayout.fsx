@@ -268,8 +268,15 @@ let main() =
                 let preview = dialog.Controls.Find("prerelease-updates",true).[0] :?> SettingsToggle
                 check (preview.Visible && not preview.Checked) "Prereleases were hidden or enabled by default"
                 let previewLabel = preview.Parent.Controls.[0]
+                let switchPixels() =
+                    use bitmap = new Bitmap(preview.Width,preview.Height)
+                    preview.DrawToBitmap(bitmap,preview.ClientRectangle)
+                    [for y in 0..bitmap.Height-1 do
+                        for x in 0..bitmap.Width-1 -> bitmap.GetPixel(x,y)]
+                let beforeCheck = switchPixels()
                 preview.Enabled <- false
-                check (previewLabel.Enabled && previewLabel.ForeColor=(SettingsColors.current()).muted)
+                check (switchPixels() = beforeCheck) "Checking for updates changed the pre-release switch colours"
+                check (previewLabel.Enabled && previewLabel.ForeColor=(SettingsColors.current()).text)
                       "Checking for updates lost the themed pre-release label"
                 typeof<Control>.GetMethod("OnClick",Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic)
                     .Invoke(previewLabel,[|box EventArgs.Empty|]) |> ignore

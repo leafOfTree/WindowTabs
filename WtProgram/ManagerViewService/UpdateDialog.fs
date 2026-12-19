@@ -400,6 +400,60 @@ module UpdateDialog =
             scrollTo (max 0 (point.Y+SmoothScroller.wheelStep e.Delta notes.Height)))
         frame,sync
 
+    type private Indicator = Checking | Latest | Failed | Hidden
+
+    let private statusIndicator (host:Panel) =
+        let size = Dpi.scale 64
+        let icon = new PictureBox(Size=Size(size,size),Visible=false,TabStop=false)
+        host.Controls.Add(icon)
+        let center() = icon.Location <- Point((host.Width-size)/2,(host.Height-size)/2)
+        host.Resize.Add(fun _ -> center())
+        center()
+        let mutable state = Hidden
+        let clock = Diagnostics.Stopwatch()
+        let timer = new Timer(Interval=16)
+        icon.Disposed.Add(fun _ -> timer.Dispose())
+        timer.Tick.Add(fun _ ->
+            if state=Latest && clock.ElapsedMilliseconds>=240L then timer.Stop()
+            icon.Invalidate())
+        icon.Paint.Add(fun e ->
+            let p = SettingsColors.current()
+            let g = e.Graphics
+            g.SmoothingMode <- Drawing2D.SmoothingMode.AntiAlias
+            let scale = float32 size / 64.f
+            g.ScaleTransform(scale,scale)
+            let ms = float32 clock.ElapsedMilliseconds
+            let color = match state with Latest -> p.success | Failed -> p.warning | _ -> p.accent
+            use pen = new Pen(color,4.f,StartCap=Drawing2D.LineCap.Round,EndCap=Drawing2D.LineCap.Round,LineJoin=Drawing2D.LineJoin.Round)
+            match state with
+            | Checking ->
+                use track = new Pen(Color.FromArgb(40,color),4.f)
+                g.DrawEllipse(track,4,4,56,56)
+                let sweep = 145.f - 90.f * cos (ms * 0.005f)
+                g.DrawArc(pen,4.f,4.f,56.f,56.f,ms*0.4f-sweep/2.f,sweep)
+            | Latest ->
+                g.DrawEllipse(pen,4,4,56,56)
+                let t = if timer.Enabled then min 1.f (ms/240.f) else 1.f
+                let fraction = 1.f - (1.f-t)*(1.f-t)
+                if fraction>0.f then
+                    g.DrawLine(pen,18.f,32.f,18.f+10.f*min 1.f (fraction*3.f),32.f+10.f*min 1.f (fraction*3.f))
+                if fraction>1.f/3.f then
+                    let length = (fraction*3.f-1.f)*9.f
+                    g.DrawLine(pen,28.f,42.f,28.f+length,42.f-length)
+            | Failed ->
+                g.DrawEllipse(pen,4,4,56,56)
+                g.DrawLine(pen,32,18,32,35)
+                use dot = new SolidBrush(color)
+                g.FillEllipse(dot,29,42,6,6)
+            | Hidden -> ())
+        fun next ->
+            if next<>state then
+                state <- next
+                clock.Restart()
+                timer.Enabled <- SystemInformation.UIEffectsEnabled && (next=Checking || next=Latest)
+                icon.Visible <- next<>Hidden
+                icon.Invalidate()
+
     let show (owner:Form) =
         let px = Dpi.scale
         use icon = Services.openIcon(ThemeService.appIconName)
@@ -504,8 +558,10 @@ module UpdateDialog =
                 action()
                 notes.Select(start,length)
                 WinUserApi.SendMessage(notes.Handle,0x04DE,0,&scroll) |> ignore)
-        readingArea.Margin <- Padding(0,px 20,0,px 16)
-        table.Controls.Add(readingArea,0,1)
+        let content = new Panel(Dock=DockStyle.Fill,Margin=Padding(0,px 20,0,px 16))
+        table.Controls.Add(content,0,1)
+        content.Controls.Add(readingArea)
+        let showIndicator = statusIndicator content
         readingArea.Padding <- Padding(px 12)
         let download = SettingsUi.button (tr Strings.Updates.download)
         download.Kind <- SettingsButtonKind.Primary
@@ -518,11 +574,7 @@ module UpdateDialog =
         let previewRow = new FlowLayoutPanel(AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,
                                              Anchor=AnchorStyles.Left,Margin=Padding.Empty,WrapContents=false)
         let previewCaption,previewToggle = updateToggle "prerelease-updates"
-        // A disabled WinForms label uses system colours even on a dark surface.
-        let stylePreviewCaption() =
-            let palette = SettingsColors.current()
-            previewCaption.ForeColor <- if previewToggle.Enabled then palette.text else palette.muted
-        previewToggle.EnabledChanged.Add(fun _ -> stylePreviewCaption())
+        previewToggle.KeepColorsWhenDisabled <- true
         previewRow.Controls.AddRange([|previewCaption;previewToggle|])
         footer.ColumnStyles.Add(ColumnStyle(SizeType.AutoSize)) |> ignore
         footer.Controls.Add(previewRow,0,0)
@@ -701,7 +753,10 @@ module UpdateDialog =
                     drawNotes()
                     notes.ScrollToCaret())
             arrangeTools()
-            readingArea.Visible <- not busy && not (String.IsNullOrWhiteSpace notes.Text)
+            let showNotes = not busy && not (String.IsNullOrWhiteSpace notes.Text)
+            readingArea.Visible <- showNotes
+            showIndicator (if busy then Checking elif showNotes then Hidden elif failed then Failed
+                           elif next.IsNone && release.IsSome then Latest else Hidden)
             syncScroll()
             reminders.Visible <- not busy && next.IsSome && not installing
             previewRow.Visible <- not installing
@@ -790,7 +845,7 @@ module UpdateDialog =
         render()
         ThemeBinding.watch dialog (fun () ->
             SettingsUi.apply dialog
-            stylePreviewCaption()
+            previewCaption.ForeColor <- (SettingsColors.current()).text
             let palette = SettingsColors.current()
             transfer.ForeColor <- palette.accentText
             releases.LinkColor <- palette.accentText
