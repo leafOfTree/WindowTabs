@@ -217,7 +217,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
     let mutable renamedBoldFont = makeFont 0 FontStyle.Bold
 
     let isMouseOverExport = Cell.export <| fun() ->
-        if this.isVertical then pointerOverCell.value else hoverCell.value.IsSome
+        if this.isVertical || (joinRadius.value.IsSome && showInsideCell.value) then pointerOverCell.value else hoverCell.value.IsSome
 
     let showInsideExport = Cell.export <| fun() -> showInsideCell.value
 
@@ -837,7 +837,9 @@ type TabStrip(monitor:ITabStripMonitor) as this =
                 localOutline <-
                     if mergePreview || not this.visible || this.isEmpty || this.batchCovered then Rectangle.Empty
                     elif not this.showInside && reveal<1.0 then Rectangle.Empty
-                    elif joinRadius.value.IsSome then Rectangle(Point.Empty,this.size.Size)
+                    elif joinRadius.value.IsSome && reveal>=1.0 then Rectangle(Point.Empty,this.size.Size)
+                    elif joinRadius.value.IsSome && reveal<=0.0 && not hideCollapsedBarCell.value then
+                        Rectangle(0,0,max 1 (this.size.width-Dpi.scale TabGeometry.captionButtonsReserve),this.ts.collapsedHeight)
                     elif reveal>0.0 then
                         let position = if reorderOffsets.IsEmpty then None else Some(reorderPosition paintedReorder)
                         this.ts.outlineBoundsAt position
@@ -992,7 +994,8 @@ type TabStrip(monitor:ITabStripMonitor) as this =
                     elif Map.isEmpty reorderOffsets then ts.render
                     else ts.renderAt(reorderPosition paintedReorder)
                 let image =
-                    if joinRadius.value.IsSome && not collapsed then UnifiedBar.compose this.appearance ts.renderBounds ts.size.Size image
+                    if joinRadius.value.IsSome && this.showInside then UnifiedBar.maximized this.appearance.tabNormalBgColor collapsed image
+                    elif joinRadius.value.IsSome && not collapsed then UnifiedBar.compose this.appearance ts.renderBounds ts.size.Size image
                     else image
                 if dimmedCell.value && not SystemInformation.HighContrast then
                     let keep =

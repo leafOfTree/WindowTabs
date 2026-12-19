@@ -72,6 +72,21 @@ let main() =
                   "Unified tabs must overlap the translucent top edge by one physical pixel"
             check (inside.topPlacement(frame.width,unified=true)=inside.topPlacement(frame.width))
                   "Unified changed an inside row"
+            let permanent = inside.maximizedTopPlacement(false)
+            let expanded = inside.maximizedTopPlacement(true)
+            let reserve = Dpi.scale TabGeometry.captionButtonsReserve
+            check (permanent.showInside && permanent.bounds.location=inside.windowBounds.location &&
+                   permanent.bounds.right=inside.windowBounds.right-reserve)
+                  "A permanent full-width bar must leave the native caption controls uncovered"
+            check (expanded.showInside && expanded.bounds.location=inside.windowBounds.location && expanded.bounds.width=frame.width)
+                  "An auto-hidden full-width bar should expand across the work area"
+            use flat = (UnifiedBar.maximized dark false (Img(expanded.bounds.size))).bitmap
+            check ([0;flat.Width-1] |> List.forall(fun x -> flat.GetPixel(x,0).A=255uy && flat.GetPixel(x,flat.Height-1).A=255uy))
+                  "Maximized bars must have four square corners"
+            use edge = (UnifiedBar.maximized dark true (Img(Sz(frame.width,Dpi.scale 4)))).bitmap
+            check (edge.GetPixel(0,0).A=255uy && edge.GetPixel(frame.width-reserve-1,0).A=255uy &&
+                   edge.GetPixel(frame.width-reserve,0).A=0uy && edge.GetPixel(frame.width-1,0).A=0uy)
+                  "The collapsed bar must reveal on empty space but pass through caption button clicks"
             let size = unified.bounds.size
             use bar = (UnifiedBar.compose Theme.light (Rectangle(Point.Empty,size.Size)) size.Size (Img(size))).bitmap
             check (bar.GetPixel(0,0).A=0uy && bar.GetPixel(0,size.height-1).A=255uy &&

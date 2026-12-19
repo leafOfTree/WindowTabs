@@ -1175,6 +1175,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     /// for a window that was maximized, which the system restores as the move begins.
     let mutable moveSize : Sz option = None
     let mutable captionMoving = false
+    let mutable fullWidthTop = false
     let mutable nativeCaption : (IntPtr * Rect * Rect * IDisposable) option = None
     let stopNativeCaption() =
         let old = nativeCaption
@@ -1529,7 +1530,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             this.setTsParent(if this.isEmpty.not then zorderCell.value.head else IntPtr.Zero)
 
         Cell.listen <| fun() ->
-            this.ts.visible <- isVisibleCell.value
+            this.updateStripVisibility()
 
         this.ts.layoutChanged.Add(this.saveTabLayout)
         Services.registerLocal(this)
@@ -1622,10 +1623,21 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             (inMoveSize.value.not || moveFrameCell.value.IsSome)
         this.updateSplitChrome()
 
+    /// Check the real HWND even when a browser enters full screen without
+    /// changing its maximized state or the group's work-area placement.
+    member this.updateStripVisibility(?fullWidth:bool) =
+        fullWidthTop <- defaultArg fullWidth fullWidthTop
+        let visible = isVisibleCell.value
+        let fullScreen =
+            visible && fullWidthTop && not this.isSplit && not inMoveSize.value && not this.isEmpty &&
+            (let window = this.os.windowFromHwnd(this.topWindow)
+             FullScreenWindow.covers window.bounds (Screen.FromHandle(window.hwnd).Bounds) window.isMaximized)
+        this.ts.visible <- visible && not fullScreen
+
     /// A snap or maximize can hide the owned strip after its desired visibility stayed true.
     /// Ask the strip to reconcile its native HWND and put it back over the selected window.
     member private this.restoreTabStrip() =
-        this.ts.visible <- isVisibleCell.value
+        this.updateStripVisibility()
         if isVisibleCell.value && not this.isEmpty then this.setTsParent(this.topWindow)
 
     member private this.updatePlacements() = this.applyLayout()

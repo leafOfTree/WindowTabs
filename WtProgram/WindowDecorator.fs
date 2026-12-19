@@ -56,6 +56,13 @@ type WindowDecorator = {
                 else this.outsideBounds
             { showInside=false; bounds=bounds }
 
+    /// Auto-hidden rows can expand across the caption. A permanent row must
+    /// leave the native minimize, restore and close buttons reachable.
+    member this.maximizedTopPlacement(autoHide:bool) : TabStripPlacment =
+        let reserve = if autoHide then 0 else Dpi.scale TabGeometry.captionButtonsReserve
+        let width = max 1 (this.windowBounds.width-reserve)
+        { showInside=true; bounds=Rect(this.windowBounds.location,Sz(width,this.decoratorHeight)) }
+
     member private this.outsideBoundsBottom =
         let rect = this.windowBounds
         let indent = this.decoratorIndentNormal

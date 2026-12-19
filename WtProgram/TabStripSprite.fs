@@ -73,6 +73,20 @@ module UnifiedBar =
             result.bitmap.Dispose()
             reraise()
 
+    /// Keep the collapsed hover target clear of the native caption buttons.
+    let maximized (color:Color) collapsed (image:Img) =
+        use source = image.bitmap
+        let result = Img(image.size)
+        // The default antialiased fill leaves the first pixel partially transparent.
+        use g = Graphics.FromImage(result.bitmap)
+        let reserve = if collapsed then Dpi.scale TabGeometry.captionButtonsReserve else 0
+        let width = max 1 (source.Width-reserve)
+        g.SetClip(Rectangle(0,0,width,source.Height))
+        use fill = new SolidBrush(color)
+        g.FillRectangle(fill,0,0,width,source.Height)
+        g.DrawImageUnscaled(source,0,0)
+        result
+
     /// Keep the tabs and the add button at their existing hit-test coordinates.
     let compose (appearance:TabAppearanceInfo) (bounds:Rectangle) (size:Size) (image:Img) =
         use source = image.bitmap

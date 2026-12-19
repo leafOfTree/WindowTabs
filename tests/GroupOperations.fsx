@@ -993,6 +993,36 @@ let main() =
                             check (actual=expected) (sprintf "Unified changed the %s strip from %A to %A" value expected actual)
                             check (position "Horizontal" TabDockTop true=top) (sprintf "Unified did not return after docking %s" value)
                         ) edges standard
+                        let work = Mon.fromHwnd(source).Value.workRect
+                        let show command =
+                            onHelper(fun () -> OS().windowFromHwnd(source).showWindow(command))
+                            event WinEvent.EVENT_OBJECT_LOCATIONCHANGE
+                            waitOperation()
+                        show ShowWindowCommands.SW_SHOWMAXIMIZED
+                        pumpUntil(fun () -> onGroup(fun group -> group.isMaximized.value && group.ts.isShownInside.value))
+                        check (onGroup(fun group -> group.ts.isUnified && group.ts.bounds.left=work.left &&
+                                                       group.ts.bounds.right=work.right-Dpi.scale TabGeometry.captionButtonsReserve))
+                              "Maximized tabs must leave the native caption buttons clear"
+                        api.setValue("autoHideMode",box "Maximized")
+                        pumpUntil(fun () -> onGroup(fun group -> group.ts.isShrunk && group.ts.bounds.width=work.width))
+                        onGroup(fun group ->
+                            let point = IntPtr((1 <<< 16) ||| (work.width/2))
+                            WinUserApi.SendMessage(group.ts.hwnd,WindowMessages.WM_MOUSEMOVE,IntPtr.Zero,point) |> ignore)
+                        pumpUntil(fun () -> onGroup(fun group -> not group.ts.isShrunk && group.ts.bounds.height>=group.tabAppearance.tabHeight))
+                        check (onGroup(fun group -> group.ts.bounds.width=work.width)) "Hover did not reveal the full maximized row"
+                        api.setValue("autoHideMode",box "Never")
+                        pumpUntil(fun () -> onGroup(fun group -> group.ts.bounds.width<work.width))
+                        show ShowWindowCommands.SW_SHOWNOACTIVATE
+                        pumpUntil(fun () -> onGroup(fun group -> not group.isMaximized.value))
+                        let restore = OS().windowFromHwnd(source).bounds
+                        let moveTo bounds =
+                            onHelper(fun () -> OS().windowFromHwnd(source).move(bounds))
+                            event WinEvent.EVENT_OBJECT_LOCATIONCHANGE
+                            waitOperation()
+                        moveTo (Screen.FromHandle(source).Bounds.Rect)
+                        pumpUntil(fun () -> onGroup(fun group -> not group.ts.visible && not (WinUserApi.IsWindowVisible group.ts.hwnd)))
+                        moveTo restore
+                        pumpUntil(fun () -> onGroup(fun group -> group.ts.visible && group.ts.isUnified && not group.ts.isShownInside.value))
                         let initialStrip = onGroup(fun group -> group.ts.bounds.location)
                         event WinEvent.EVENT_SYSTEM_MOVESIZESTART
                         check (onGroup(fun group -> group.bounds.value.IsSome)) "A window moved by its title bar hid its tabs"
