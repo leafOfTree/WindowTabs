@@ -508,9 +508,9 @@ Settings.tabCloseButton.keywords	关闭按钮 叉 隐藏
 Settings.closeOnActiveAndHover	当前标签和鼠标指向的标签
 Settings.closeOnActive	仅当前标签
 Settings.boldAllTabs	所有标签
-Settings.tabNormalBgColor.caption	未选中的标签
-Settings.tabActiveBgColor.caption	选中的标签
-Settings.tabHighlightBgColor.caption	鼠标指向的标签
+Settings.tabNormalBgColor.caption	非活动标签
+Settings.tabActiveBgColor.caption	活动标签
+Settings.tabHighlightBgColor.caption	悬停标签
 Settings.tabFlashBgColor.caption	有提醒的标签
 Settings.tabFlashBgColor.description	窗口需要你注意时（例如任务栏按钮闪烁时），对应的标签会显示此颜色。
 Settings.tabFlashBgColor.keywords	标签 闪烁 提醒 警示 注意 危险 颜色
