@@ -689,7 +689,6 @@ module Strings =
             caption=Localization.literal "Tab bar mode"
             description=Localization.literal "Full width extends the top tab bar to both window edges."
             keywords=Localization.literal "full width joined header title bar" }
-        let tabBarModeHint = Localization.literal "In Full width mode, drag empty space on the bar to move the window. Double-click to maximize or restore." // TODO(l10n)
         let showGroupBorders = {
             caption=loc "Settings.showGroupBorders.caption"
             description=loc "Settings.showGroupBorders.description"

@@ -197,7 +197,6 @@ module SettingsCatalog =
     /// Shown from an (i) button beside the caption.
     let help id =
         if id="tabHeight" then Some Strings.Settings.tabHeightHint
-        elif id="tab-bar-mode" then Some Strings.Settings.tabBarModeHint
         elif id="tabColumnWidth" then Some Strings.Settings.tabColumnWidthHint
         elif List.contains id ["tab-position";"icons-only";"group-borders";"auto-hide-tabs";"tab-alignment";"combine-taskbar-icons"] then Some Strings.General.tabMenuHint
         // A tab's own color, picked from its menu, comes before the automatic one.
