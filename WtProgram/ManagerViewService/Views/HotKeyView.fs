@@ -8,16 +8,12 @@ type CustomCommandDialog(?editing:CustomCommand) as this =
     inherit Form()
     let mutable result : CustomCommand option = None
     let layout = new TableLayoutPanel(ColumnCount=1,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Padding=Padding(Dpi.scale 20,Dpi.scale 14,Dpi.scale 20,Dpi.scale 16))
-    let label text = new Label(Text=text,AutoSize=true,UseMnemonic=false,Tag="muted",Margin=Padding(0,Dpi.scale 8,0,Dpi.scale 4))
-    let width = Dpi.scale 420
+    let width = Dpi.scale 560
     let targetBox = new TextBox(Font=SettingsUi.bodyFont(),AccessibleName=tr Strings.MouseGestures.programTarget)
-    let targetInput = SettingsUi.programTargetInput (width-Dpi.scale 92) targetBox
     let argsBox = new TextBox(Font=SettingsUi.bodyFont(),AccessibleName=tr Strings.MouseGestures.programArgs)
-    let argsInput = new SettingsTextInput(argsBox,Width=width)
-    let nameBox = new TextBox(Font=SettingsUi.bodyFont(),AccessibleName=tr Strings.MouseGestures.name)
+    let nameBox = new TextBox(Font=SettingsUi.bodyFont(),AccessibleName=tr Strings.MouseGestures.programDisplayName)
     let program = SettingsUi.ProgramEditor(targetBox,argsBox,nameBox)
     let browse = SettingsUi.programPicker editing.IsSome targetBox program
-    let nameInput = new SettingsTextInput(nameBox,Width=width)
     let hiddenRow,hiddenToggle = SettingsUi.runHiddenRow()
     let problem = new Label(AutoSize=false,UseMnemonic=false,Margin=Padding(0,Dpi.scale 8,0,0))
     let save = SettingsUi.button (tr (if editing.IsSome then Strings.Common.save else Strings.MouseGestures.add))
@@ -33,24 +29,11 @@ type CustomCommandDialog(?editing:CustomCommand) as this =
         this.StartPosition <- FormStartPosition.CenterParent
         this.AutoSize <- true
         this.AutoSizeMode <- AutoSizeMode.GrowAndShrink
-        let targetRow = new TableLayoutPanel(ColumnCount=2,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Margin=Padding.Empty)
-        targetRow.ColumnStyles.Add(ColumnStyle(SizeType.Percent,100.0f)) |> ignore
-        targetRow.ColumnStyles.Add(ColumnStyle(SizeType.AutoSize)) |> ignore
-        targetRow.MinimumSize <- Size(width,0)
-        targetRow.MaximumSize <- Size(width,0)
-        targetInput.Anchor <- AnchorStyles.Left ||| AnchorStyles.Right
-        targetInput.Margin <- Padding(0,0,Dpi.scale 8,0)
-        browse.Margin <- Padding.Empty
-        browse.MinimumSize <- Size(Dpi.scale 84,targetInput.Height)
-        targetRow.Controls.Add(targetInput,0,0)
-        targetRow.Controls.Add(browse,1,0)
+        let fields = SettingsUi.programFields width targetBox browse nameBox argsBox hiddenRow None
+        layout.Controls.Add(fields)
         problem.Size <- Size(width,TextRenderer.MeasureText("X",this.Font).Height+Dpi.scale 4)
         problem.AutoEllipsis <- true
-        for control in [label (tr Strings.MouseGestures.programTarget) :> Control; targetRow :> Control
-                        label (tr Strings.MouseGestures.programArgs) :> Control; argsInput :> Control
-                        label (tr Strings.MouseGestures.name) :> Control; nameInput :> Control
-                        hiddenRow :> Control; problem :> Control] do
-            layout.Controls.Add(control)
+        layout.Controls.Add(problem)
         let buttons = new FlowLayoutPanel(FlowDirection=FlowDirection.RightToLeft,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Dock=DockStyle.Fill,Margin=Padding(0,Dpi.scale 12,0,0))
         cancel.Margin <- Padding(0,0,Dpi.scale 8,0)
         save.Margin <- Padding.Empty
@@ -105,7 +88,10 @@ type HotKeyView() =
                 note.ForeColor <-
                     if not editor.MessageIsError then p.muted
                     else p.error
-                if not (row.Controls.Contains note) then row.Controls.Add(note,1,1)
+                note.MaximumSize <- Size(max editor.Width row.DisplayRectangle.Width,0)
+                if not (row.Controls.Contains note) then
+                    row.Controls.Add(note,0,1)
+                    row.SetColumnSpan(note,2)
                 note.Visible <- true
             | _ -> note.Visible <- false)
         editor.Disposed.Add(fun _ -> note.Dispose())
@@ -294,7 +280,8 @@ type HotKeyView() =
         SettingsBindings.toggleRow pointer "ctrl-scroll"
         SettingsBindings.toggleRow pointer "middle-click-close"
         // Custom programs & commands that launch from a shortcut, the palette or a gesture.
-        let addCustom = SettingsUi.button ("+ "+tr Strings.MouseGestures.addCustomCommand)
+        let addCustom = SettingsUi.button ("+ "+tr Strings.MouseGestures.add)
+        addCustom.AccessibleName <- tr Strings.MouseGestures.addCustomCommand
         addCustom.Name <- "add-custom-command"
         SettingsUi.sectionHeading table (tr Strings.MouseGestures.customCommandsHeading) [addCustom]
         let customCard = new SettingsCard(Name="custom-commands")
@@ -328,6 +315,7 @@ type HotKeyView() =
                     let ownKey = CustomCommands.key command
                     let editor = new SettingsShortcutInput(Font=SettingsUi.bodyFont(),Shortcut=command.code)
                     shown.[ownKey] <- editor
+                    noteBelow editor
                     editor.Changed.Add(fun _ ->
                         let latest = Services.program.customCommands() |> List.tryFind(fun c -> c.id=command.id) |> Option.defaultValue command
                         let previous = latest.code
@@ -349,25 +337,24 @@ type HotKeyView() =
                         | None when not (saveCustomInline { latest with code=code }) ->
                             editor.Reject(previous,tr Strings.Shortcuts.inUse)
                         | None -> updateRestore())
-                    let editBtn = SettingsUi.button (tr Strings.Common.edit)
-                    editBtn.Kind <- SettingsButtonKind.Subtle
-                    editBtn.Margin <- Padding(Dpi.scale 6,0,0,0)
+                    let actionButton glyph caption =
+                        let icon = CustomIcon(fun g bounds color -> SettingsTreeList.drawGlyph(g,glyph,bounds,color))
+                        new SettingsIconButton(icon,tr caption,Size=Size(Dpi.scale 26,Dpi.scale 26),Margin=Padding.Empty)
+                    let editBtn = actionButton EditGlyph Strings.Common.edit
                     editBtn.Click.Add(fun _ ->
                         let latest = Services.program.customCommands() |> List.tryFind(fun c -> c.id=command.id) |> Option.defaultValue command
                         use dialog = new CustomCommandDialog(latest)
                         if dialog.ShowDialog(panel.FindForm())=DialogResult.OK then
                             dialog.Result |> Option.iter saveFromDialog)
-                    let delBtn = SettingsUi.button (tr Strings.AppRules.deleteRule)
-                    delBtn.Kind <- SettingsButtonKind.Danger
+                    let delBtn = actionButton DeleteGlyph Strings.AppRules.deleteRule
                     delBtn.Margin <- Padding(Dpi.scale 6,0,0,0)
                     delBtn.Click.Add(fun _ -> Services.program.deleteCustomCommand command.id)
-                    let controls = new FlowLayoutPanel(AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,WrapContents=false,Margin=Padding.Empty)
-                    editor.Margin <- Padding.Empty
-                    controls.Controls.Add(editor)
-                    controls.Controls.Add(editBtn)
-                    controls.Controls.Add(delBtn)
+                    let actions = new FlowLayoutPanel(AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,WrapContents=false,
+                                                      Anchor=AnchorStyles.Left,Margin=Padding(Dpi.scale 8,0,0,0))
+                    actions.Controls.Add(editBtn)
+                    actions.Controls.Add(delBtn)
                     let desc = if String.IsNullOrWhiteSpace command.args then command.target else command.target+" "+command.args
-                    let row = SettingsUi.rowControl customCard (CustomCommands.displayName command.name command.target) desc controls
+                    let row = SettingsUi.programRow customCard command.target actions (CustomCommands.displayName command.name command.target) desc editor
                     customRows.Add(row :> Control)
             customCard.ResumeLayout(true)
             SettingsUi.apply customCard

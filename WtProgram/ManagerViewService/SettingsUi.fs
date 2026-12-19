@@ -329,30 +329,52 @@ module SettingsUi =
         more.Margin <- Padding(Dpi.scale 6,0,0,0)
         more.Size <- Size(Dpi.scale 34,choose.PreferredSize.Height)
         split.Controls.AddRange [|choose :> Control;more|]
-        let mutable previous : SettingsCombo option = None
-        choose.Click.Add(fun _ ->
-            previous |> Option.iter(fun combo -> combo.Dispose())
-            let apps = Shell.installedApplications()
-            if apps.Length=0 then
-                MessageBox.Show(split.FindForm(),tr Strings.MouseGestures.noInstalledApps,choose.Text,
-                                MessageBoxButtons.OK,MessageBoxIcon.Information) |> ignore
-            else
+        let mutable menu : SettingsCombo option = None
+        let mutable loading = false
+        let mutable requested = false
+        let show (list:SettingsCombo) =
+            list.DropDownAnchor <- Some(split.RectangleToScreen(split.ClientRectangle))
+            list.OpenDropDown()
+        let loaded (apps:(string*string) array) =
+            loading <- false
+            if apps.Length>0 then
                 let list = choice (apps |> Array.map fst)
-                previous <- Some list
+                menu <- Some list
                 list.Visible <- false
                 choose.Controls.Add(list)
                 list.AccessibleName <- choose.Text
                 list.SearchCue <- Some(tr Strings.AppRules.findApplication)
-                // Ask the Shell only for rows actually painted, and reuse their bitmaps while searching.
                 let drawIcon = programIconRenderer list
                 list.ItemGlyph <- Some(fun index g bounds _ -> drawIcon g bounds (snd apps.[index]))
                 list.MaxRows <- Some 12
-                list.DropDownAnchor <- Some(split.RectangleToScreen(split.ClientRectangle))
                 list.MatchDropDownWidth <- Some split.Parent
                 list.Chosen.Add(fun index ->
                     let caption,path = apps.[index]
                     editor.SelectApp(path,caption))
-                list.OpenDropDown())
+            if requested && split.Visible then
+                match menu with
+                | Some list -> show list
+                | None ->
+                    MessageBox.Show(split.FindForm(),tr Strings.MouseGestures.noInstalledApps,choose.Text,
+                                    MessageBoxButtons.OK,MessageBoxIcon.Information) |> ignore
+            requested <- false
+        // Enumerate AppsFolder on its own STA. Only names and targets cross to the dialog.
+        let preload() =
+            if not loading && menu.IsNone && split.IsHandleCreated then
+                loading <- true
+                let ui = Threading.SynchronizationContext.Current
+                let worker = Threading.Thread(Threading.ThreadStart(fun () ->
+                    let apps = try Shell.installedApplications() with _ -> [||]
+                    ui.Post((fun _ -> if not split.IsDisposed then loaded apps),null)))
+                worker.IsBackground <- true
+                worker.SetApartmentState(Threading.ApartmentState.STA)
+                worker.Start()
+        split.VisibleChanged.Add(fun _ -> if split.Visible then preload() else requested <- false)
+        split.HandleCreated.Add(fun _ -> if split.Visible then preload())
+        choose.Click.Add(fun _ ->
+            match menu with
+            | Some list -> show list
+            | None -> requested <- true; preload())
         more.Chosen.Add(fun _ ->
             more.SelectedIndex <- -1
             use picker = programFileDialog (if editing then Some target.Text else None)
@@ -391,8 +413,13 @@ module SettingsUi =
         label.MaximumSize <- Size(Dpi.scale 550,0)
         add table label
 
-    let private rowWithHelp (table:TableLayoutPanel) caption description (help:string option) (editor:Control) =
+    let private rowWithHelp program (table:TableLayoutPanel) caption description (help:string option) (editor:Control) =
         let row = new SettingsRow(AutoSize=true,ColumnCount=2,Padding=Padding(0,Dpi.scale 8,0,Dpi.scale 8),Margin=Padding.Empty)
+        program |> Option.iter(fun (target,_) ->
+            let size = Dpi.scale 24
+            let draw = programIconRenderer row
+            row.Padding <- Padding(size+Dpi.scale 10,Dpi.scale 5,0,Dpi.scale 5)
+            row.Paint.Add(fun e -> draw e.Graphics (Rectangle(0,(row.Height-size)/2,size,size)) target))
         row.MinimumSize <- Size(0,Dpi.scale (if String.IsNullOrWhiteSpace(description) then 44 else 56))
         row.ColumnStyles.Add(ColumnStyle(SizeType.Percent,100.0f)) |> ignore
         row.ColumnStyles.Add(ColumnStyle(SizeType.AutoSize)) |> ignore
@@ -406,6 +433,7 @@ module SettingsUi =
         let detail = new SettingsEllipsisLabel(Text=description,AutoSize=false,Font=descriptionFont(),Height=descriptionFont().Height,
                                MinimumSize=Size(0,descriptionFont().Height),Dock=DockStyle.Fill,Tag="muted",
                                Margin=Padding(0,Dpi.scale 4,0,0))
+        detail.SingleLine <- program.IsSome
         labels.RowCount <- if String.IsNullOrWhiteSpace(description) then 1 else 2
         labels.RowStyles.Add(RowStyle(SizeType.AutoSize)) |> ignore
         if labels.RowCount=2 then
@@ -417,7 +445,7 @@ module SettingsUi =
             // window that has already been laid out.
             // Every layout of the row asks again, mostly at the same width.
             let mutable measured = struct(0,(null:Font),0)
-            labels.Layout.Add(fun _ ->
+            if not detail.SingleLine then labels.Layout.Add(fun _ ->
                 let width = max 40 (labels.ClientSize.Width-Dpi.scale 8)
                 let font = descriptionFont()
                 let textHeight =
@@ -434,7 +462,11 @@ module SettingsUi =
         let helpButton = help |> Option.map(fun text ->
             new SettingsHelpButton(text,Anchor=AnchorStyles.Left,Margin=Padding(Dpi.scale 4,0,0,0),Font=rowFont(),
                                    AccessibleName=caption))
-        match helpButton with
+        let accessory =
+            match program with
+            | Some(_,actions) -> Some (actions:Control)
+            | None -> helpButton |> Option.map(fun button -> button :> Control)
+        match accessory with
         | None -> labels.Controls.Add(name,0,0)
         | Some button ->
             let heading = new FlowLayoutPanel(AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,
@@ -446,7 +478,7 @@ module SettingsUi =
             labels.Controls.Add(heading,0,0)
         labels.SizeChanged.Add(fun _ ->
             let width=max 40 (labels.ClientSize.Width-Dpi.scale 8)
-            let noticeWidth = helpButton |> Option.map(fun button -> button.Width+button.Margin.Horizontal) |> Option.defaultValue 0
+            let noticeWidth = accessory |> Option.map(fun button -> button.Width+button.Margin.Horizontal) |> Option.defaultValue 0
             name.MaximumSize <- Size(max 40 (width-noticeWidth),0)
             detail.MaximumSize <- Size(width,0))
         editor.Anchor <- AnchorStyles.Right
@@ -470,7 +502,8 @@ module SettingsUi =
         labels.ResumeLayout(true)
         row
 
-    let rowControl table caption description editor = rowWithHelp table caption description None editor
+    let programRow table target actions caption description editor = rowWithHelp (Some(target,actions)) table caption description None editor
+    let rowControl table caption description editor = rowWithHelp None table caption description None editor
     let row table caption description editor = rowControl table caption description editor |> ignore
 
     /// A catalog setting's row with a description and (i) text of its own, such as a file path.
@@ -478,7 +511,7 @@ module SettingsUi =
         let definition = SettingsCatalog.find id
         editor.Name <- id
         editor.AccessibleDescription <- String.concat " " (description :: Option.toList help)
-        rowWithHelp table (tr definition.text.caption) description help editor
+        rowWithHelp None table (tr definition.text.caption) description help editor
 
     let settingRowWith table id description editor =
         settingRowWithHelp table id description (SettingsCatalog.help id |> Option.map tr) editor
@@ -538,3 +571,51 @@ module SettingsUi =
         let card = new SettingsCard()
         add table card
         card :> TableLayoutPanel
+
+    let programFields width (targetBox:TextBox) (browse:Control) (nameBox:TextBox) (argsBox:TextBox) (hiddenRow:Control) makePresets =
+        let target = programTargetInput (Dpi.scale 180) targetBox
+        let nameInput = new SettingsTextInput(nameBox,Width=Dpi.scale 180)
+        let args = new SettingsTextInput(argsBox,Width=Dpi.scale 140)
+        let stretch = AnchorStyles.Left ||| AnchorStyles.Right
+        let label caption =
+            new Label(Text=tr caption,AutoSize=true,UseMnemonic=false,Tag="muted",Anchor=AnchorStyles.Left,Margin=Padding.Empty)
+        let fields = new TableLayoutPanel(ColumnCount=2,RowCount=5,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,
+                                          MinimumSize=Size(width,0),MaximumSize=Size(width,0),Margin=Padding.Empty)
+        fields.ColumnStyles.Add(ColumnStyle(SizeType.AutoSize)) |> ignore
+        fields.ColumnStyles.Add(ColumnStyle(SizeType.Percent,100.0f)) |> ignore
+        let title = label Strings.MouseGestures.programTarget
+        let header = new TableLayoutPanel(ColumnCount=2,RowCount=1,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Anchor=stretch,Margin=Padding(0,0,0,Dpi.scale 4))
+        header.ColumnStyles.Add(ColumnStyle(SizeType.Percent,100.f)) |> ignore
+        header.ColumnStyles.Add(ColumnStyle(SizeType.AutoSize)) |> ignore
+        header.Controls.Add(title,0,0)
+        match makePresets with
+        | Some create ->
+            let presets : Control = create fields
+            presets.Anchor <- AnchorStyles.Right
+            presets.Margin <- Padding.Empty
+            header.Controls.Add(presets,1,0)
+        | None -> ()
+        let path = new TableLayoutPanel(ColumnCount=2,RowCount=1,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Anchor=stretch,Margin=Padding.Empty)
+        path.ColumnStyles.Add(ColumnStyle(SizeType.Percent,100.0f)) |> ignore
+        path.ColumnStyles.Add(ColumnStyle(SizeType.AutoSize)) |> ignore
+        target.Anchor <- stretch
+        target.Margin <- Padding(0,0,Dpi.scale 6,0)
+        browse.MinimumSize <- Size(Dpi.scale 72,target.Height)
+        browse.Margin <- Padding.Empty
+        path.Controls.Add(target,0,0)
+        path.Controls.Add(browse,1,0)
+        fields.Controls.Add(header,0,0)
+        fields.Controls.Add(path,0,1)
+        fields.SetColumnSpan(header,2)
+        fields.SetColumnSpan(path,2)
+        let gap = Dpi.scale 6
+        for row,caption,input in [2,Strings.MouseGestures.programArgs,args;3,Strings.MouseGestures.programDisplayName,nameInput] do
+            let fieldLabel = label caption
+            fieldLabel.Margin <- Padding(0,gap,Dpi.scale 8,0)
+            input.Anchor <- stretch
+            input.Margin <- Padding(0,gap,0,0)
+            fields.Controls.Add(fieldLabel,0,row)
+            fields.Controls.Add(input,1,row)
+        hiddenRow.Anchor <- AnchorStyles.Right
+        fields.Controls.Add(hiddenRow,1,4)
+        fields

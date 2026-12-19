@@ -93,18 +93,18 @@ module GestureActionRunner =
     let private sendKeys fromAutoHotkey codes =
         let inputs = isolatedChordInputs Win32Helper.IsKeyPressed fromAutoHotkey codes
         if inputs.Length>0 then send inputs
-    let private execute sendShortcut action target =
-        match action with
+    let private execute sendShortcut runProgram action target =
+        match Commands.resolveGestureAction action with
         | GestureCommand id ->
             Commands.find id |> Option.iter(fun command ->
                 if command.enabled target then command.run target |> ignore)
         | GestureKeys(codes,_) -> sendShortcut codes
-        | GestureRun(program,args,hidden,name,_) -> Commands.runProgram name program args hidden
+        | GestureRun(program,args,hidden,name,_) -> runProgram name program args hidden
 
     let runScreen action expected =
         // System-wide commands can also run on a desktop with no foreground window.
         if GestureTargets.foreground()=expected then
-            execute (sendKeys false) action expected
+            execute (sendKeys false) Commands.runProgram action expected
 
     let runDrawn action target =
         if WinUserApi.IsWindow target then
@@ -112,14 +112,11 @@ module GestureActionRunner =
                 if GestureTargets.foreground()<>target then
                     WinUserApi.SetForegroundWindow(target) |> ignore
                 if GestureTargets.foreground()=target then sendKeys false codes
-            execute sendToTarget action target
+            execute sendToTarget Commands.runProgram action target
 
     let runMapped fromAutoHotkey action expected =
         if expected<>IntPtr.Zero && GestureTargets.foreground()=expected then
-            match action with
-            | GestureRun(program,args,hidden,name,_) ->
-                Commands.runProgramFromShortcut expected name program args hidden
-            | _ -> execute (sendKeys fromAutoHotkey) action expected
+            execute (sendKeys fromAutoHotkey) (Commands.runProgramFromShortcut expected) action expected
 
 /// Holding the right button and drawing a stroke. The low-level mouse hook hands each event here
 /// first, on the main thread, and nothing slow happens in it: what a gesture does runs after.
@@ -402,7 +399,7 @@ type MouseGestureInput(pathFor:IntPtr -> string) =
             let path = pathFor hwnd
             if String.IsNullOrEmpty path then None else MouseGestures.resolve table path id)
         |> Option.filter(fun binding ->
-            match binding.action with
+            match Commands.resolveGestureAction binding.action with
             | GestureCommand id -> Commands.find id |> Option.exists(fun command -> command.enabled hwnd)
             | _ -> true)
     /// A window in front for the first time: an app with a preset joins the list, while gestures are on.

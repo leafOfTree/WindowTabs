@@ -942,9 +942,23 @@ module Commands =
             Notice.error (CustomCommands.displayName name target) (message |> Option.defaultWith(fun () -> tr Strings.MouseGestures.needTarget))
     let runProgram = runProgramWith CustomCommands.tryExecute
     let runProgramFromShortcut origin = runProgramWith (CustomCommands.tryExecuteFromShortcut origin)
+    let customGestureCommands() =
+        match Services.tryGet<IProgram>() with
+        | Some program -> program.customCommands()
+        | None -> []
+
+    /// Keep only the ID in settings so edits also reach existing bindings.
+    let resolveGestureAction = function
+        | GestureCommand id as action when id.StartsWith("custom:",StringComparison.Ordinal) ->
+            customGestureCommands() |> List.tryFind(fun c -> CustomCommands.key c=id)
+            |> Option.map(fun c -> GestureRun(c.target,c.args,c.hidden,c.name,c.autofill))
+            |> Option.defaultValue action
+        | action -> action
+
     /// What a gesture action does, in words: the command's name, the keys', or the program's.
     let gestureActionText (action:GestureAction) =
-        match action with
+        match resolveGestureAction action with
+        | GestureCommand id when id.StartsWith("custom:",StringComparison.Ordinal) -> tr Strings.MouseGestures.chooseCommand
         | GestureCommand id -> find id |> Option.map(fun command -> tr command.text.caption) |> Option.defaultValue id
         | GestureKeys(codes,name) -> MouseGesturePresets.keysName codes name
         | GestureRun(target,_,_,name,_) -> CustomCommands.displayName name target
@@ -965,8 +979,8 @@ module Commands =
         triggerText.Value <- gestureActionText
         triggerTargets.Value <- fun () ->
             [ for command in forGestures() -> tr command.text.caption,GestureCommand command.id
-              for custom in (match Services.tryGet<IProgram>() with Some program -> program.customCommands() | None -> []) ->
-                  CustomCommands.displayName custom.name custom.target,GestureRun(custom.target,custom.args,custom.hidden,custom.name,custom.autofill) ]
+              for custom in customGestureCommands() ->
+                  CustomCommands.displayName custom.name custom.target,GestureCommand(CustomCommands.key custom) ]
     /// What a command is called for the window in front: pinning says which way it goes.
     let textFor (command:Command) (hwnd:IntPtr) =
         if command.id="pin-tab" && PinnedTabs.contains hwnd then Strings.Commands.unpinTab

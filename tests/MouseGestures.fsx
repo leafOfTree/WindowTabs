@@ -2216,7 +2216,7 @@ let main() =
             let field caption = fields |> List.find(fun c -> c :? TextBox && c.AccessibleName=tr caption)
             let bounds (control:Control) = control.RectangleToScreen(control.ClientRectangle)
             let target = bounds (field Strings.MouseGestures.programTarget).Parent
-            let programName = bounds (field Strings.MouseGestures.name).Parent
+            let programName = bounds (field Strings.MouseGestures.programDisplayName).Parent
             let args = bounds (field Strings.MouseGestures.programArgs).Parent
             let picker = fields |> List.find(fun c -> c.Name="program-picker")
             let browse = bounds picker
@@ -2227,12 +2227,15 @@ let main() =
             let installed = Shell.installedApplications()
             if installed.Length>0 then
                 choose.PerformClick()
+                let wait = Diagnostics.Stopwatch.StartNew()
+                while choose.Controls.Count=0 && wait.ElapsedMilliseconds<5000L do pump 10
+                check (choose.Controls.Count=1) "The app picker did not finish loading"
                 let menu = choose.Controls.[0] :?> SettingsCombo
                 check (menu.SearchCue=Some(tr Strings.AppRules.findApplication)) "The installed app menu did not offer search"
                 let caption = menu.ItemText(0)
                 menu.Choose(0)
                 let launchTarget = (field Strings.MouseGestures.programTarget).Text
-                check ((field Strings.MouseGestures.name).Text=caption && Array.contains (caption,launchTarget) installed)
+                check ((field Strings.MouseGestures.programDisplayName).Text=caption && Array.contains (caption,launchTarget) installed)
                       "Selecting an installed app did not fill its target and display name"
                 let targetField = field Strings.MouseGestures.programTarget
                 let friendly = targetField.Parent.Controls.["program-app-name"]
@@ -2264,9 +2267,9 @@ let main() =
                         check (not friendly.Visible && targetField.Text=path) "The raw target was unavailable for editing")
             let toggle = fields |> List.find(fun c -> c :? SettingsToggle && c.AccessibleName=tr Strings.MouseGestures.runHidden)
             let help = fields |> List.find(fun c -> c :? SettingsHelpButton && c.Parent=toggle.Parent)
-            check (target.Right<=browse.Left && target.Bottom<=programName.Top && programName.Bottom<=args.Top &&
+            check (target.Right<=browse.Left && target.Bottom<=args.Top && args.Bottom<=programName.Top &&
                    programName.Left=args.Left && programName.Right=args.Right && args.Right=browse.Right &&
-                   args.Bottom<=(bounds toggle).Top && (bounds help).Right=args.Right)
+                   programName.Bottom<=(bounds toggle).Top && (bounds help).Right=args.Right)
                   "Program fields did not align in separate rows above the Run hidden switch"
             check (help.AccessibleDescription=tr Strings.MouseGestures.runHiddenHelp && toggle.AccessibleDescription=help.AccessibleDescription)
                   "Run hidden did not explain the startup window beside the switch"
@@ -2296,13 +2299,13 @@ let main() =
                 programPicker.SelectedIndex <- i+1
                 let _,_,caption = entries.[i]
                 check ((field Strings.MouseGestures.programTarget).Text=target && (field Strings.MouseGestures.programArgs).Text=args &&
-                       (field Strings.MouseGestures.name).Text=tr caption && programPicker.SelectedIndex=0)
+                       (field Strings.MouseGestures.programDisplayName).Text=tr caption && programPicker.SelectedIndex=0)
                       "Choosing another command did not replace its program, arguments and name"
             selectProgram "shutdown.exe" "/r /t 0"
             selectProgram "shutdown.exe" "/r /t 60"
             let arguments = field Strings.MouseGestures.programArgs
             let programTarget = field Strings.MouseGestures.programTarget
-            (field Strings.MouseGestures.name).Text <- "My action"
+            (field Strings.MouseGestures.programDisplayName).Text <- "My action"
             programTarget.Text <- @"C:\Apps\AutoHotkey Dash.lnk"
             check (arguments.Text="") "Changing apps kept the restart preset's arguments"
             selectProgram "shutdown.exe" "/r /t 60"
@@ -2314,7 +2317,7 @@ let main() =
             selectProgram "notepad.exe" ""
             selectProgram "mstsc.exe" ""
             selectProgram "ms-settings:startupapps" ""
-            let displayName = field Strings.MouseGestures.name
+            let displayName = field Strings.MouseGestures.programDisplayName
             programTarget.Text <- @"C:\Apps\Vivaldi.lnk"
             check (displayName.Text="Vivaldi") "Changing the target kept a preset's generated name"
             programTarget.Text <- @"C:\Apps\GitHub Copilot.lnk"

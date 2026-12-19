@@ -1173,6 +1173,7 @@ MouseGestures.noInstalledApps	Không tìm thấy ứng dụng. Nhấn “Duyệt
 MouseGestures.chooseProgram	Chọn chương trình
 MouseGestures.executableFiles	Chương trình (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|Tất cả tệp (*.*)|*.*
 MouseGestures.name	Tên (tùy chọn)
+MouseGestures.programDisplayName	Tên (tùy chọn)
 MouseGestures.add	Thêm
 MouseGestures.needGesture	Chọn một cử chỉ ở trên.
 MouseGestures.needCommand	Chọn lệnh cần chạy.

@@ -1173,6 +1173,7 @@ MouseGestures.noInstalledApps	ไม่พบแอป คลิก “เรี
 MouseGestures.chooseProgram	เลือกโปรแกรม
 MouseGestures.executableFiles	โปรแกรม (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|ไฟล์ทั้งหมด (*.*)|*.*
 MouseGestures.name	ชื่อ (ไม่บังคับ)
+MouseGestures.programDisplayName	ชื่อ (ไม่บังคับ)
 MouseGestures.add	เพิ่ม
 MouseGestures.needGesture	เลือกท่าทางด้านบน
 MouseGestures.needCommand	เลือกคำสั่งที่จะเรียกใช้

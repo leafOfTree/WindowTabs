@@ -1832,6 +1832,18 @@ let main() =
         do
             let sharedKey = SettingsShortcut.encode (Keys.Control ||| Keys.Alt ||| Keys.F9)
             Services.program.saveCustomCommand { id="ocr"; name="Umi-OCR"; target="Umi-OCR.exe"; args="--screenshot"; hidden=true; code=sharedKey; autofill=None } |> ignore
+            let original = Services.program.customCommands() |> List.head
+            let ids,picker = GestureUi.commandChoice()
+            use customPicker = picker
+            let index = ids |> List.findIndex ((=) (CustomCommands.key original))
+            note (picker.ItemText(index+1)=original.name) "Gesture picker omitted the custom command name"
+            let linked = GestureCommand ids.[index] |> MouseGestures.writeAction |> MouseGestures.readAction |> Option.get
+            Services.program.saveCustomCommand { original with name="Edited"; target="other.exe"; args="new"; hidden=false } |> ignore
+            note (Commands.gestureActionText linked="Edited" && Commands.resolveGestureAction linked=GestureRun("other.exe","new",false,"Edited",None))
+                 "Gesture did not follow the edited custom command"
+            Services.program.deleteCustomCommand original.id
+            note (Commands.resolveGestureAction linked=linked) "Deleted command kept its launch details"
+            Services.program.saveCustomCommand original |> ignore
             match Commands.anyHolderOf "newTab" sharedKey with
             | Some holder ->
                 note (holder.name="Umi-OCR" && holder.key="custom:ocr") (sprintf "Custom holder mismatch: %s (%s)" holder.name holder.key)

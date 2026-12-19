@@ -1173,6 +1173,7 @@ MouseGestures.noInstalledApps	Tidak ada aplikasi yang ditemukan. Gunakan “Telu
 MouseGestures.chooseProgram	Pilih program
 MouseGestures.executableFiles	Program (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|Semua file (*.*)|*.*
 MouseGestures.name	Nama (opsional)
+MouseGestures.programDisplayName	Nama (opsional)
 MouseGestures.add	Tambah
 MouseGestures.needGesture	Pilih gestur di atas.
 MouseGestures.needCommand	Pilih perintah yang akan dijalankan.
