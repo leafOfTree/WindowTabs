@@ -985,7 +985,7 @@ let main() =
                         let edges = ["Left",TabDockLeft; "Right",TabDockRight; "Bottom",TabDockBottom]
                         let standard = edges |> List.map(fun (value,dock) -> position value dock false)
                         position "Horizontal" TabDockTop false |> ignore
-                        api.setValue("unifiedTabs",box true)
+                        api.setValue("tabBarMode",box "Unified")
                         pumpUntil(fun () -> onGroup(fun group -> group.ts.isUnified))
                         let top = onGroup(fun group -> group.ts.bounds)
                         List.iter2 (fun (value,dock) expected ->
@@ -1035,7 +1035,7 @@ let main() =
                         onGroup(fun group ->
                             check ((frame "parkedFrame" group).IsNone) "A merge preview left its alternate outline behind"
                             group.run UseGlobalBorder)
-                        api.setValue("unifiedTabs",box false)
+                        api.setValue("tabBarMode",box "Standard")
                         pumpUntil(fun () -> onGroup(fun group -> not group.ts.isUnified))
                         check (previewChanges.Value>0) "The taskbar missed the settled frame after a title bar drag"
                         check (not(onGroup(fun group -> group.isMoving.value))) "A window let go stayed marked moving"

@@ -132,7 +132,7 @@ type TabStripDecorator(group:WindowGroup) as this =
     let dragPtCell = Cell.create(Pt.empty)
     let dropTarget = Cell.create(None)
     let mouseEvent = Event<_>()
-    let mutable unified = Services.settings.getValue("unifiedTabs") :?> bool
+    let mutable unified = Services.settings.getValue("tabBarMode")=box "Unified"
     let _ts = TabStrip(this :> ITabStripMonitor)
     let mutable contextMenu : ThemedContextMenu option = None
     let mutable layoutPreview : LayoutPreview option = None
@@ -257,10 +257,10 @@ type TabStripDecorator(group:WindowGroup) as this =
         let backgroundSubscription = Services.settings.notifyValue "unifiedBackground" (fun value ->
             group.invokeAsync(fun () -> if not disposed then this.ts.matchCaption <- (value :?> string)="Caption"))
         this.ts.matchCaption <- (Services.settings.getValue("unifiedBackground") :?> string)="Caption"
-        let unifiedSubscription = Services.settings.notifyValue "unifiedTabs" (fun value ->
+        let unifiedSubscription = Services.settings.notifyValue "tabBarMode" (fun value ->
             group.invokeAsync(fun () ->
                 if not disposed then
-                    unified <- unbox value
+                    unified <- (value=box "Unified")
                     this.updateTsPlacement()))
         let iconsOnlySubscription = Services.settings.notifyValue "showIconsOnly" (fun value ->
             let iconsOnly = value.cast<bool>()

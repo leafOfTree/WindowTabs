@@ -88,12 +88,17 @@ let main() =
             check (api.getValue("tabSearchScope") :?> string="Group") "Invalid search scope was not normalized"
         check (api.getValue("tabPosition") :?> string="Horizontal" && api.getValue("tabColumnWidth") :?> int=220)
               "Legacy settings no longer default to horizontal tabs and logical width"
+        check (api.getValue("tabBarMode")=box "Standard") "Missing tab bar mode should preserve the standard bar"
+        api.setValue("tabBarMode",box "Unified")
         api.setValue("tabPosition",box "Right")
         api.setValue("tabColumnWidth",box 280)
         settings.Flush() |> ignore
         settings.clearCaches()
         check (api.getValue("tabPosition") :?> string="Right" && api.getValue("tabColumnWidth") :?> int=280)
               "Tab position and width did not survive settings reload"
+        check (api.getValue("tabBarMode")=box "Unified") "Tab bar mode did not survive reload"
+        api.setValue("tabBarMode",box "Unknown")
+        check (api.getValue("tabBarMode")=box "Standard") "Invalid bar mode was not normalized"
         api.setValue("tabPosition",box "Unknown")
         api.setValue("tabColumnWidth",box 9999)
         check (api.getValue("tabPosition") :?> string="Horizontal" && api.getValue("tabColumnWidth") :?> int=420)
@@ -2018,18 +2023,22 @@ let main() =
                 let image = new Bitmap(preview.Width,preview.Height)
                 preview.DrawToBitmap(image,Rectangle(Point.Empty,image.Size))
                 image
+            let mode = appearance.control.Controls.Find("tab-bar-mode",true).[0] :?> SettingsCombo
+            let style = appearance.control.Controls.Find("tabStyle",true).[0]
+            check (mode.SelectedIndex=0 && mode.Parent.Parent=style.Parent.Parent && mode.Parent.Top>style.Parent.Top)
+                  "Tab bar mode should default to Standard below Tab style"
             let background = appearance.control.Controls.Find("unified-background",true).[0] :?> SettingsCombo
             let backgroundRow = background.Parent :?> SettingsRow
             check (backgroundRow.Collapsed && background.SelectedIndex=1) "The caption choice should start hidden with Unified off"
-            api.setValue("unifiedTabs",box true)
+            mode.SelectedIndex <- 1
             Application.DoEvents()
-            check (not backgroundRow.Collapsed) "Enabling Unified did not reveal its color choices"
+            check (api.getValue("tabBarMode")=box "Unified" && not backgroundRow.Collapsed) "Enabling Unified did not reveal its color choices"
             background.SelectedIndex <- 0
             check (api.getValue("unifiedBackground")=box "Theme") "Theme color was not applied"
             api.setValue("unifiedBackground",box "Caption")
             Application.DoEvents()
             check (background.SelectedIndex=1) "The Unified editor missed a color change"
-            api.setValue("unifiedTabs",box false)
+            api.setValue("tabBarMode",box "Standard")
             Application.DoEvents()
             let edit = appearance.control.Controls.Find("group-border-style",true).[0] :?> Button
             let styleRow = edit.Parent :?> SettingsRow
@@ -2170,7 +2179,7 @@ let main() =
                           "A bottom preview drew no tabs in its row"
                 if dock<>TabDockTop then
                     use standard = snapshot()
-                    api.setValue("unifiedTabs",box true)
+                    api.setValue("tabBarMode",box "Unified")
                     Application.DoEvents()
                     use unified = snapshot()
                     check (standard.Size=unified.Size &&
@@ -2178,7 +2187,7 @@ let main() =
                                       for x in 0..standard.Width-1 do
                                           yield standard.GetPixel(x,y)=unified.GetPixel(x,y) } |> Seq.forall id))
                           (sprintf "Unified changed the %s preview" value)
-                    api.setValue("unifiedTabs",box false)
+                    api.setValue("tabBarMode",box "Standard")
                     Application.DoEvents()
                 render value
                 let edge = if dock=TabDockBottom then Dpi.scale 14 else preview.Height-Dpi.scale 14

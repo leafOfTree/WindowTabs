@@ -172,7 +172,7 @@ type AppearanceView(?settings:ISettings) =
         try
             editingDark <- ThemeService.currentIsDark()
             preview.Position <- match settings.getValue("tabPosition") :?> string with "Left" -> TabDockLeft | "Right" -> TabDockRight | "Bottom" -> TabDockBottom | _ -> TabDockTop
-            unifiedTabs <- settings.getValue("unifiedTabs") :?> bool
+            unifiedTabs <- (settings.getValue("tabBarMode")=box "Unified")
             matchCaption <- (settings.getValue("unifiedBackground") :?> string)="Caption"
             unifiedColorRow |> Option.iter(fun row -> row.Collapsed <- not unifiedTabs)
             showGroupBorders <- settings.getValue("showGroupBorders") :?> bool
@@ -333,6 +333,12 @@ type AppearanceView(?settings:ISettings) =
         let styleCard = new SettingsCard()
         SettingsUi.add table styleCard
         SettingsUi.settingRow styleCard "tabStyle" tabStyle
+        let barMode = SettingsBindings.choiceRow styleCard "tab-bar-mode"
+        let background = SettingsBindings.choice "unified-background"
+        let backgroundRow = SettingsUi.settingRowControl styleCard "unified-background" background
+        backgroundRow.Padding <- Padding(Dpi.scale 24,backgroundRow.Padding.Top,0,backgroundRow.Padding.Bottom)
+        unifiedColorRow <- Some backgroundRow
+        backgroundRow.Collapsed <- not unifiedTabs
         // Which tabs get a color and how it shows, side by side in one row. Search still finds
         // each list by its own setting.
         let colorMode = SettingsBindings.choice "tab-color-mode"
@@ -397,12 +403,6 @@ type AppearanceView(?settings:ISettings) =
         SettingsUi.settingRow showCard "tab-close-button" closeButton
         let addButton = SettingsBindings.choiceRow showCard "tab-add-button"
         addButton.SelectedIndexChanged.Add(fun _ -> refresh())
-        SettingsBindings.toggleRow showCard "unified-tabs"
-        let background = SettingsBindings.choice "unified-background"
-        let backgroundRow = SettingsUi.settingRowControl showCard "unified-background" background
-        backgroundRow.Padding <- Padding(Dpi.scale 24,backgroundRow.Padding.Top,0,backgroundRow.Padding.Bottom)
-        unifiedColorRow <- Some backgroundRow
-        backgroundRow.Collapsed <- not unifiedTabs
         SettingsBindings.toggleRow showCard "group-borders"
         let editBorder = SettingsUi.button (tr Strings.Common.edit)
         let row = SettingsUi.settingRowWith showCard "group-border-style" (borderSummary borderStyle) editBorder
@@ -410,7 +410,7 @@ type AppearanceView(?settings:ISettings) =
         borderRow <- Some row
         row.Collapsed <- not showGroupBorders
         editBorder.Click.Add(fun _ -> BorderEditorPopup.showGlobal settings (panel.RectangleToScreen(panel.ClientRectangle)))
-        let lists = [indicator;textBold;closeButton;addButton;background;preset]
+        let lists = [tabStyle;barMode;background;indicator;textBold;closeButton;addButton;preset]
         let listWidth = lists |> List.map(fun list -> list.Width) |> List.max
         for list in lists do list.Width <- listWidth
         let opacityLow,opacityHigh = SettingsCatalog.opacityRange
@@ -446,7 +446,7 @@ type AppearanceView(?settings:ISettings) =
                     update(fun s -> {s with geometry=write (int editor.Value) s.geometry}))
         ThemeBinding.watch panel refresh
         let subscriptions =
-            ["tabPosition";"tabColumnWidth";"showIconsOnly";"unifiedTabs";"unifiedBackground";"showGroupBorders";"groupBorderStyle"] |> List.map(fun key ->
+            ["tabPosition";"tabColumnWidth";"showIconsOnly";"tabBarMode";"unifiedBackground";"showGroupBorders";"groupBorderStyle"] |> List.map(fun key ->
                 settings.notifyValue key (fun _ ->
                     if not panel.IsDisposed && panel.IsHandleCreated then
                         try panel.BeginInvoke(Action(fun () -> if not panel.IsDisposed then refresh())) |> ignore

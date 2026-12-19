@@ -600,7 +600,7 @@ type Desktop(notify:IDesktopNotification, settings:ISettings, dispatcher:IDispat
                     let previous = Dpi.value()
                     let appearance = Services.program.tabAppearanceInfo
                     let buttonMode = settings.getValue("tabAddButton") :?> string
-                    let unified = settings.getValue("unifiedTabs") :?> bool
+                    let unified = settings.getValue("tabBarMode")=box "Unified"
                     try
                         let areas = Mon.all.list |> List.map(fun m -> m.workRect)
                         let place dpi =

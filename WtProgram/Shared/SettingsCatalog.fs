@@ -127,8 +127,8 @@ module SettingsCatalog =
         { id="icons-only"; page=AppearanceSettings; text=Strings.Settings.iconsOnly; binding=Toggle("showIconsOnly",false,false) }
         { id="tab-add-button"; page=AppearanceSettings; text=Strings.Settings.tabAddButton; binding=Choice("tabAddButton",["Never";"Hover";"Always"],"Hover") }
         { id="tab-close-button"; page=AppearanceSettings; text=Strings.Settings.tabCloseButton; binding=Choice("tabCloseButton",["Never";"Active";"ActiveAndHover"],"ActiveAndHover") }
+        { id="tab-bar-mode"; page=AppearanceSettings; text=Strings.Settings.tabBarMode; binding=Choice("tabBarMode",["Standard";"Unified"],"Standard") }
         { id="unified-background"; page=AppearanceSettings; text=Strings.Settings.unifiedBackground; binding=Choice("unifiedBackground",["Theme";"Caption"],"Caption") }
-        { id="unified-tabs"; page=AppearanceSettings; text=Strings.Settings.unifiedTabs; binding=Toggle("unifiedTabs",false,false) }
         { id="group-borders"; page=AppearanceSettings; text=Strings.Settings.showGroupBorders; binding=Toggle("showGroupBorders",false,false) }
         { id="group-border-style"; page=AppearanceSettings; text=Strings.Settings.groupBorderStyle; binding=Navigation }
         { id="border-includes-tabs"; page=AppearanceSettings; text=Strings.Settings.borderIncludesTabs; binding=Toggle("borderIncludesTabs",false,false) }
@@ -190,12 +190,14 @@ module SettingsCatalog =
         | "active-tab-indicator" -> Strings.Settings.indicatorStyles
         | "tab-text-bold" -> [Strings.Common.never;Strings.Settings.closeOnActive;Strings.Settings.boldAllTabs]
         | "tab-add-button" -> [Strings.Common.never;Strings.Settings.addButtonHover;Strings.Common.always]
+        | "tab-bar-mode" -> [Strings.Settings.standardBar;Strings.Settings.unifiedBar]
         | "unified-background" -> [Strings.Settings.unifiedTheme;Strings.Settings.unifiedCaption]
         | "tab-close-button" -> [Strings.Common.never;Strings.Settings.closeOnActive;Strings.Settings.closeOnActiveAndHover]
         | other -> invalidArg "id" (sprintf "No labels for the choice %s" other)
     /// Shown from an (i) button beside the caption.
     let help id =
         if id="tabHeight" then Some Strings.Settings.tabHeightHint
+        elif id="tab-bar-mode" then Some Strings.Settings.tabBarModeHint
         elif id="tabColumnWidth" then Some Strings.Settings.tabColumnWidthHint
         elif List.contains id ["tab-position";"icons-only";"group-borders";"auto-hide-tabs";"tab-alignment";"combine-taskbar-icons"] then Some Strings.General.tabMenuHint
         // A tab's own color, picked from its menu, comes before the automatic one.
@@ -207,6 +209,7 @@ module SettingsCatalog =
     /// A setting shown only while the one it depends on makes it meaningful.
     let parent id =
         match id with
+        | "unified-background" -> Some "tab-bar-mode"
         | "number-leader" | "leader-keys" -> Some "enable-number-leader"
         | "auto-hide-style" | "show-tabs-on-switch" -> Some "auto-hide-tabs"
         | "group-windows-in-the-switcher" -> Some "use-windowtabs-for-alt-tab"
