@@ -331,6 +331,15 @@ Settings.borderIncludesTabs.keywords	englober cadre onglets
 Settings.activeGroupBorderOnly.caption	Afficher uniquement la bordure du groupe actif
 Settings.activeGroupBorderOnly.description	Masquer les bordures des groupes inactifs au lieu de les atténuer.
 Settings.activeGroupBorderOnly.keywords	focus inactif contour
+Settings.unifiedTheme	Thème de WindowTabs
+Settings.unifiedCaption	Couleur de la barre de titre
+Settings.unifiedBackground.caption	Couleur de fond
+Settings.unifiedBackground.keywords	onglets thème barre de titre fond couleur
+Settings.standardBar	Standard
+Settings.unifiedBar	Pleine largeur
+Settings.tabBarMode.caption	Mode de la barre d’onglets
+Settings.tabBarMode.description	En mode « Pleine largeur », la barre d’onglets du haut s’étend jusqu’aux deux bords de la fenêtre.
+Settings.tabBarMode.keywords	pleine largeur standard haut barre de titre bords
 Settings.showGroupBorders.caption	Afficher les bordures de groupe
 Settings.showGroupBorders.description	Encadrer les groupes d’au moins deux fenêtres.
 Settings.showGroupBorders.keywords	contour cadre épaisseur arrondi
@@ -505,13 +514,13 @@ Settings.addButtonHover	Au survol
 Settings.tabCloseButton.caption	Afficher les boutons de fermeture
 Settings.tabCloseButton.description	Détermine quels onglets affichent le × permettant de fermer leur fenêtre.
 Settings.tabCloseButton.keywords	bouton fermer x masquer
-Settings.closeOnActiveAndHover	Sur l’onglet actif ou survolé
+Settings.closeOnActiveAndHover	Onglet actif et onglet survolé
 Settings.closeOnActive	Onglet actif uniquement
 Settings.boldAllTabs	Tous les onglets
 Settings.tabNormalBgColor.caption	Onglet inactif
 Settings.tabActiveBgColor.caption	Onglet actif
 Settings.tabHighlightBgColor.caption	Onglet survolé
-Settings.tabFlashBgColor.caption	Onglet demandant votre attention
+Settings.tabFlashBgColor.caption	Onglet avec une alerte
 Settings.tabFlashBgColor.description	L’onglet prend cette couleur lorsque sa fenêtre demande votre attention, par exemple quand son bouton clignote dans la barre des tâches.
 Settings.tabFlashBgColor.keywords	onglet clignoter attention alerte danger notification couleur
 Settings.tabStyle.caption	Style des onglets

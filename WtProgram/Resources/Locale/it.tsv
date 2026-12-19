@@ -331,6 +331,15 @@ Settings.borderIncludesTabs.keywords	includi cornice schede
 Settings.activeGroupBorderOnly.caption	Mostra solo il bordo del gruppo attivo
 Settings.activeGroupBorderOnly.description	Nascondi i bordi dei gruppi inattivi anziché attenuarli.
 Settings.activeGroupBorderOnly.keywords	focus inattivo contorno
+Settings.unifiedTheme	Tema di WindowTabs
+Settings.unifiedCaption	Colore della barra del titolo
+Settings.unifiedBackground.caption	Colore di sfondo
+Settings.unifiedBackground.keywords	schede tema barra del titolo sfondo colore
+Settings.standardBar	Standard
+Settings.unifiedBar	Larghezza intera
+Settings.tabBarMode.caption	Modalità della barra delle schede
+Settings.tabBarMode.description	Con «Larghezza intera», la barra delle schede in alto si estende da un bordo all’altro della finestra.
+Settings.tabBarMode.keywords	larghezza intera standard alto barra del titolo bordi
 Settings.showGroupBorders.caption	Mostra i bordi dei gruppi
 Settings.showGroupBorders.description	Contorna i gruppi di almeno due finestre.
 Settings.showGroupBorders.keywords	contorno cornice spessore angoli
@@ -505,13 +514,13 @@ Settings.addButtonHover	Al passaggio del puntatore
 Settings.tabCloseButton.caption	Mostra i pulsanti di chiusura
 Settings.tabCloseButton.description	Indica su quali schede mostrare il pulsante × per chiudere la finestra.
 Settings.tabCloseButton.keywords	pulsante chiudi x nascondi
-Settings.closeOnActiveAndHover	Sulla scheda attiva o sotto il puntatore
+Settings.closeOnActiveAndHover	Scheda attiva e scheda sotto il puntatore
 Settings.closeOnActive	Solo la scheda attiva
 Settings.boldAllTabs	Tutte le schede
 Settings.tabNormalBgColor.caption	Scheda inattiva
 Settings.tabActiveBgColor.caption	Scheda attiva
 Settings.tabHighlightBgColor.caption	Scheda sotto il puntatore
-Settings.tabFlashBgColor.caption	Scheda che richiede attenzione
+Settings.tabFlashBgColor.caption	Scheda con un avviso
 Settings.tabFlashBgColor.description	La scheda assume questo colore quando la finestra richiede la tua attenzione, ad esempio quando il suo pulsante lampeggia sulla barra delle applicazioni.
 Settings.tabFlashBgColor.keywords	scheda lampeggio attenzione avviso pericolo notifica colore
 Settings.tabStyle.caption	Stile delle schede

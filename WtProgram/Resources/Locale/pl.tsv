@@ -331,6 +331,15 @@ Settings.borderIncludesTabs.keywords	obejmij ramka pasek kart
 Settings.activeGroupBorderOnly.caption	Pokazuj obramowanie tylko aktywnej grupy
 Settings.activeGroupBorderOnly.description	Ukrywaj obramowania nieaktywnych grup zamiast je przyciemniać.
 Settings.activeGroupBorderOnly.keywords	fokus nieaktywny kontur
+Settings.unifiedTheme	Motyw WindowTabs
+Settings.unifiedCaption	Kolor paska tytułu
+Settings.unifiedBackground.caption	Kolor tła
+Settings.unifiedBackground.keywords	pasek kart motyw pasek tytułu tło kolor
+Settings.standardBar	Standardowy
+Settings.unifiedBar	Pełna szerokość
+Settings.tabBarMode.caption	Tryb paska kart
+Settings.tabBarMode.description	W trybie „Pełna szerokość” górny pasek kart sięga obu krawędzi okna.
+Settings.tabBarMode.keywords	pełna szerokość standardowy góra pasek tytułu krawędzie
 Settings.showGroupBorders.caption	Pokazuj obramowania grup
 Settings.showGroupBorders.description	Otocz ramką grupy z co najmniej dwoma oknami.
 Settings.showGroupBorders.keywords	kontur ramka grubość zaokrąglenie
@@ -511,7 +520,7 @@ Settings.boldAllTabs	Wszystkie karty
 Settings.tabNormalBgColor.caption	Nieaktywna karta
 Settings.tabActiveBgColor.caption	Aktywna karta
 Settings.tabHighlightBgColor.caption	Karta pod wskaźnikiem
-Settings.tabFlashBgColor.caption	Karta wymagająca uwagi
+Settings.tabFlashBgColor.caption	Karta z powiadomieniem
 Settings.tabFlashBgColor.description	Karta przybiera ten kolor, gdy okno wymaga uwagi, na przykład gdy jego przycisk miga na pasku zadań.
 Settings.tabFlashBgColor.keywords	karta miganie uwaga alert niebezpieczeństwo powiadomienie kolor
 Settings.tabStyle.caption	Styl kart

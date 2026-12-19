@@ -331,6 +331,15 @@ Settings.borderIncludesTabs.keywords	envolver moldura abas
 Settings.activeGroupBorderOnly.caption	Mostrar apenas a borda do grupo ativo
 Settings.activeGroupBorderOnly.description	Oculte as bordas dos grupos inativos em vez de esmaecê-las.
 Settings.activeGroupBorderOnly.keywords	foco inativo contorno
+Settings.unifiedTheme	Tema do WindowTabs
+Settings.unifiedCaption	Cor da barra de título
+Settings.unifiedBackground.caption	Cor de fundo
+Settings.unifiedBackground.keywords	abas tema barra de título fundo cor
+Settings.standardBar	Padrão
+Settings.unifiedBar	Largura total
+Settings.tabBarMode.caption	Modo da barra de abas
+Settings.tabBarMode.description	No modo “Largura total”, a barra de abas superior se estende até as duas bordas da janela.
+Settings.tabBarMode.keywords	largura total padrão superior barra de título bordas
 Settings.showGroupBorders.caption	Mostrar bordas de grupo
 Settings.showGroupBorders.description	Contorne grupos de duas ou mais janelas.
 Settings.showGroupBorders.keywords	contorno moldura espessura cantos
@@ -505,13 +514,13 @@ Settings.addButtonHover	Ao passar o ponteiro
 Settings.tabCloseButton.caption	Mostrar botões de fechar
 Settings.tabCloseButton.description	Define em quais abas o × para fechar a janela é exibido.
 Settings.tabCloseButton.keywords	botão fechar x ocultar
-Settings.closeOnActiveAndHover	Na aba ativa ou sob o ponteiro
+Settings.closeOnActiveAndHover	Aba ativa e aba sob o ponteiro
 Settings.closeOnActive	Somente a aba ativa
 Settings.boldAllTabs	Todas as abas
 Settings.tabNormalBgColor.caption	Aba inativa
 Settings.tabActiveBgColor.caption	Aba ativa
 Settings.tabHighlightBgColor.caption	Aba sob o ponteiro
-Settings.tabFlashBgColor.caption	Aba que solicita atenção
+Settings.tabFlashBgColor.caption	Aba com um alerta
 Settings.tabFlashBgColor.description	A aba usa esta cor quando a janela pede sua atenção, por exemplo, quando o botão dela pisca na barra de tarefas.
 Settings.tabFlashBgColor.keywords	aba piscar atenção alerta perigo notificação cor
 Settings.tabStyle.caption	Estilo das abas

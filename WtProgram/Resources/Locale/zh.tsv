@@ -93,7 +93,7 @@ TabMenu.borderThickness	粗细
 TabMenu.borderCornerRadius	圆角半径
 TabMenu.borderBehavior	行为
 TabMenu.borderTabs	包含标签栏
-TabMenu.borderActiveOnly	未激活时隐藏边框，而非调暗
+TabMenu.borderActiveOnly	隐藏非活动分组的边框
 TabMenu.borderOpacityUnit	不透明度（%）
 TabMenu.borderInvalid	请输入 #RRGGBB
 TabMenu.borderHex	自定义 HEX 颜色
@@ -317,7 +317,7 @@ Settings.autoHideStyle.keywords	自动隐藏标签 悬停
 Settings.hideSingleTab.caption	单窗口隐藏方式
 Settings.hideSingleTab.description	默认沿用自动隐藏设置。
 Settings.hideSingleTab.keywords	单窗口 单个标签 跟随自动隐藏
-Settings.autoHide.caption	自动隐藏标签
+Settings.autoHide.caption	自动隐藏标签栏
 Settings.autoHide.description	选择何时隐藏标签栏。
 Settings.autoHide.keywords	收起
 Settings.titleBarDrop.caption	拖动标题栏为窗口分组
@@ -329,20 +329,29 @@ Settings.borderIncludesTabs.caption	分组边框包含标签栏
 Settings.borderIncludesTabs.description	让边框沿窗口外可见的标签栏延伸。
 Settings.borderIncludesTabs.keywords	包围 包含 标签栏 轮廓
 Settings.activeGroupBorderOnly.caption	仅显示活动分组的边框
-Settings.activeGroupBorderOnly.description	未激活的分组隐藏边框，而非调暗。
+Settings.activeGroupBorderOnly.description	隐藏非活动分组的边框。
 Settings.activeGroupBorderOnly.keywords	焦点 非活动 未激活 轮廓
+Settings.unifiedTheme	WindowTabs 主题
+Settings.unifiedCaption	跟随标题栏颜色
+Settings.unifiedBackground.caption	背景色
+Settings.unifiedBackground.keywords	全宽 标签栏 主题 标题栏 背景 颜色
+Settings.standardBar	标准
+Settings.unifiedBar	全宽
+Settings.tabBarMode.caption	标签栏模式
+Settings.tabBarMode.description	全宽模式下，顶部标签栏将延伸至窗口两侧。
+Settings.tabBarMode.keywords	全宽 标准 贴合 顶部 标题栏
 Settings.showGroupBorders.caption	显示分组边框
-Settings.showGroupBorders.description	为包含两个或更多窗口的分组显示边框。
+Settings.showGroupBorders.description	为包含多个窗口的分组显示边框。
 Settings.showGroupBorders.keywords	轮廓 描边 粗细 宽度 圆角
 Settings.iconsOnly.description	标签只显示图标，不显示标题。
 Settings.iconsOnly.keywords	紧凑 标题
-Settings.showTabsOnSwitch.caption	切换后短暂显示标签
-Settings.showTabsOnSwitch.description	标签栏会显示约一秒，方便确认当前选中了哪个标签。
+Settings.showTabsOnSwitch.caption	切换后短暂显示标签栏
+Settings.showTabsOnSwitch.description	切换后显示标签栏约一秒。
 Settings.showTabsOnSwitch.keywords	短暂显示
 Settings.tabPosition.caption	标签栏位置
 Settings.tabPosition.keywords	移动 垂直 横向 侧栏 顶部 底部 左 右
 Settings.tabColumnWidthHint	适用于左侧或右侧的标签栏。拖动标签栏边缘可单独调整当前分组的标签栏宽度，最窄时只显示图标。
-Settings.tabColumnWidth.caption	垂直标签宽度
+Settings.tabColumnWidth.caption	侧边标签栏宽度
 Settings.tabColumnWidth.keywords	垂直 侧栏 宽度 大小
 Settings.tabAlignment.caption	标签对齐方式
 Settings.tabAlignment.description	也可以在任一标签上按住鼠标右键，沿窗口边缘拖动整条标签栏。
@@ -362,9 +371,9 @@ Settings.groupWindowsInSwitcher.caption	在 Alt+Tab 中按分组显示
 Settings.groupWindowsInSwitcher.description	每个分组只显示一项，图标与任务栏按钮相同。
 Settings.groupWindowsInSwitcher.keywords	切换器
 Settings.nextTab.caption	切换到下一个标签
-Settings.nextTab.description	显示当前组中下一个标签的窗口。
+Settings.nextTab.description	切换到当前标签组中的下一个标签。
 Settings.previousTab.caption	切换到上一个标签
-Settings.previousTab.description	显示当前组中上一个标签的窗口。
+Settings.previousTab.description	切换到当前标签组中的上一个标签。
 Settings.lastUsedTab.caption	切换到上次使用的标签
 Settings.lastUsedTab.description	在当前标签和上次使用的标签之间切换。
 Settings.lastUsedTab.keywords	热键 最近 返回 来回
@@ -372,7 +381,7 @@ Settings.searchTabs.caption	切换窗口
 Settings.searchTabs.description	按标题或应用名查找并切换窗口。
 Settings.searchTabs.keywords	查找
 Settings.switchGroups.caption	切换分组
-Settings.switchGroups.description	按分组名、标题或应用名查找并切换分组。
+Settings.switchGroups.description	按组名、窗口标题或应用名查找并切换窗口组。
 Settings.switchGroups.keywords	查找 分组 组 标签
 Settings.listNext.caption	在列表中下移
 Settings.listNext.description	像 ↓ 键一样选中下一项，仅在命令面板和窗口搜索中生效。
@@ -471,10 +480,10 @@ Settings.numberShortcutOff	关闭
 Settings.numberShortcutCtrl	Ctrl
 Settings.numberShortcutAlt	Alt
 Settings.activateOnHover.caption	鼠标悬停时切换标签
-Settings.activateOnHover.description	鼠标停在标签上即可，无需点击。
+Settings.activateOnHover.description	悬停即可切换，无需点击。
 Settings.activateOnHover.keywords	悬停
 Settings.tabHoverPreview.caption	鼠标悬停时预览窗口
-Settings.tabHoverPreview.description	将鼠标指针停在未选中的标签上，即可预览窗口并查看完整标题。
+Settings.tabHoverPreview.description	悬停在非活动标签上，预览窗口并查看完整标题。
 Settings.tabHoverPreview.keywords	缩略图 截图 预览 悬停
 Settings.shiftScroll.caption	用 Shift + 滚轮切换标签
 Settings.shiftScroll.description	在组内窗口的任意位置按住 Shift 滚动即可切换标签。在标签栏上直接滚动即可。
@@ -487,10 +496,10 @@ Settings.middleClickClose.description	在标签上按下鼠标滚轮即可关闭
 Settings.middleClickClose.keywords	中键 滚轮
 Settings.tabTextColor.caption	文字
 Settings.tabOpacity.caption	标签不透明度（%）
-Settings.tabOpacity.description	低于 100% 时，标签呈半透明。将鼠标指针移到标签上时，标签会变为不透明。
+Settings.tabOpacity.description	不透明度低于 100% 时，悬停在标签上可使其完全不透明。
 Settings.tabOpacity.keywords	透明度 透明 半透明
-Settings.activeTabIndicator.caption	当前标签指示器
-Settings.activeTabIndicator.description	选择当前标签的高亮方式。
+Settings.activeTabIndicator.caption	活动标签指示器
+Settings.activeTabIndicator.description	选择活动标签的高亮方式。
 Settings.activeTabIndicator.keywords	当前标签 高亮
 Settings.indicatorStyles.0	长条
 Settings.indicatorStyles.1	短条
@@ -498,20 +507,20 @@ Settings.indicatorStyles.2	侧边条
 Settings.indicatorStyles.3	描边
 Settings.indicatorStyles.4	关闭
 Settings.tabTextBold.caption	标签文字加粗
-Settings.tabTextBold.description	选择哪些标签的标题以粗体显示。
+Settings.tabTextBold.description	选择要加粗显示的标签标题。
 Settings.tabAddButton.caption	显示“新建标签”按钮
 Settings.tabAddButton.keywords	加号 添加已有窗口 悬停 隐藏
 Settings.addButtonHover	悬停时
 Settings.tabCloseButton.caption	显示关闭按钮
-Settings.tabCloseButton.description	选择哪些标签显示用于关闭窗口的 × 按钮。
+Settings.tabCloseButton.description	选择在哪些标签上显示关闭按钮。
 Settings.tabCloseButton.keywords	关闭按钮 叉 隐藏
-Settings.closeOnActiveAndHover	当前标签和鼠标指向的标签
-Settings.closeOnActive	仅当前标签
+Settings.closeOnActiveAndHover	活动标签和悬停标签
+Settings.closeOnActive	仅活动标签
 Settings.boldAllTabs	所有标签
 Settings.tabNormalBgColor.caption	非活动标签
 Settings.tabActiveBgColor.caption	活动标签
 Settings.tabHighlightBgColor.caption	悬停标签
-Settings.tabFlashBgColor.caption	有提醒的标签
+Settings.tabFlashBgColor.caption	提醒标签
 Settings.tabFlashBgColor.description	窗口需要你注意时（例如任务栏按钮闪烁时），对应的标签会显示此颜色。
 Settings.tabFlashBgColor.keywords	标签 闪烁 提醒 警示 注意 危险 颜色
 Settings.tabStyle.caption	标签样式
@@ -522,7 +531,7 @@ Settings.tabHeight.caption	标签高度
 Settings.tabMaxWidth.caption	标签最大宽度
 Settings.tabOverlap.caption	标签间距
 Settings.tabOverlap.keywords	间隙
-Settings.tabIndent.caption	两侧边距
+Settings.tabIndent.caption	左右边距
 Settings.tabIndent.description	与窗口两侧的距离。
 Settings.tabIndent.keywords	缩进 边距
 Settings.appRules.description	分别设置哪些应用使用标签、哪些应用自动分组。
@@ -593,7 +602,7 @@ Appearance.textAfter	调整后
 Appearance.colorsByCoding	选择“按窗口”或“按应用”并使用“填充”样式时，标签颜色会自动设置。
 Appearance.textAdjusted	为方便阅读，部分标签的文字颜色已自动调整。
 Appearance.resetColors	重置配色
-Appearance.swapActiveInactive	互换选中和未选中标签的颜色
+Appearance.swapActiveInactive	交换活动标签与非活动标签的颜色
 Appearance.tabLayout	标签布局
 Appearance.resetTabLayout	重置标签布局
 Appearance.presets.0	默认
@@ -665,8 +674,8 @@ Commands.tabColor.caption	标签颜色…
 Commands.tabColor.description	为当前标签选择颜色，或清除已设置的颜色。
 Commands.tabColor.keywords	颜色 着色
 Commands.colorWords	颜色 着色
-Commands.swapTabColors.caption	互换选中和未选中标签的颜色
-Commands.swapTabColors.description	互换选中和未选中标签的背景色。
+Commands.swapTabColors.caption	交换活动标签与非活动标签的颜色
+Commands.swapTabColors.description	交换活动标签与非活动标签的背景色。
 Commands.resetTabColors.caption	重置标签配色
 Commands.resetTabColors.description	将标签颜色恢复为所选预设的配色。
 Commands.customTabColor.caption	自定义标签颜色…
@@ -708,7 +717,7 @@ Commands.groupApp.caption	合并此应用的窗口
 Commands.groupApp.description	将此应用的其他窗口并入当前分组，包括单独的窗口和其他分组中的窗口。
 Commands.groupApp.keywords	合并 归组 汇总 加入 窗口
 Commands.newGroupDescription	选择已打开的窗口，组成一个新的标签组。
-Commands.addExisting.description	选择一个或多个已打开的窗口，加入当前分组。
+Commands.addExisting.description	选择一个或多个已打开的窗口，加入当前标签组。
 Commands.addExisting.keywords	合并窗口 加入分组
 Commands.moveTabToGroup.caption	将标签移到其他分组…
 Commands.moveTabToGroup.description	为当前标签选择目标分组。可以按分组名称或组内任一标签的标题搜索。
@@ -1251,7 +1260,7 @@ Workspaces.independentWindows	独立窗口
 Workspaces.launchMissing	找不到窗口时自动启动对应应用
 Workspaces.launchMissingDescription	手动恢复工作区或分组时，如果找不到某个窗口，WindowTabs 会启动对应的应用并重试。
 Workspaces.includeIndependent	包含独立窗口
-Workspaces.independentDescription	保存未加入分组的窗口位置。
+Workspaces.independentDescription	保存未加入标签组的窗口位置。
 Workspaces.groupsNow	当前分组
 Workspaces.groupsNowDescription	调整当前桌面上的标签和窗格布局。
 Workspaces.savedWorkspaces	已保存的工作区
@@ -1329,7 +1338,7 @@ Diagnostics.gdiObjectsMeaning	位图、字体、画刷等绘图资源。
 Diagnostics.userObjectsMeaning	窗口、菜单、图标等界面对象。
 Diagnostics.eventHooksMeaning	WindowTabs 用于接收窗口事件的钩子总数，包含全局钩子。
 Diagnostics.desktopHooksMeaning	用于接收桌面上所有应用的窗口切换等事件的钩子。
-Diagnostics.groupsMeaning	所有窗口分组，包括仅有一个窗口的分组。
+Diagnostics.groupsMeaning	所有窗口组，包括只含一个窗口的组。
 Diagnostics.tabsMeaning	所有分组中的窗口总数。
 Diagnostics.dotNetObjects	.NET 对象
 Diagnostics.heapFree	.NET 堆可用空间

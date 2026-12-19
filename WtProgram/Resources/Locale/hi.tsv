@@ -331,6 +331,15 @@ Settings.borderIncludesTabs.keywords	घेरा सीमा टैब बा�
 Settings.activeGroupBorderOnly.caption	केवल सक्रिय समूह का बॉर्डर दिखाएँ
 Settings.activeGroupBorderOnly.description	निष्क्रिय समूहों के बॉर्डर को फीका करने के बजाय छिपाएँ।
 Settings.activeGroupBorderOnly.keywords	फ़ोकस निष्क्रिय रूपरेखा
+Settings.unifiedTheme	WindowTabs की थीम
+Settings.unifiedCaption	शीर्षक बार जैसा रंग
+Settings.unifiedBackground.caption	पृष्ठभूमि का रंग
+Settings.unifiedBackground.keywords	टैब बार थीम शीर्षक बार पृष्ठभूमि रंग
+Settings.standardBar	मानक
+Settings.unifiedBar	पूरी चौड़ाई
+Settings.tabBarMode.caption	टैब बार का मोड
+Settings.tabBarMode.description	पूरी चौड़ाई मोड में ऊपर का टैब बार विंडो के दोनों किनारों तक फैलता है।
+Settings.tabBarMode.keywords	पूरी चौड़ाई मानक ऊपर शीर्षक बार किनारे
 Settings.showGroupBorders.caption	समूह बॉर्डर दिखाएँ
 Settings.showGroupBorders.description	दो या अधिक विंडो वाले समूहों के चारों ओर बॉर्डर दिखाएँ।
 Settings.showGroupBorders.keywords	रूपरेखा सीमा मोटाई गोलाई
@@ -505,13 +514,13 @@ Settings.addButtonHover	पॉइंटर रखने पर
 Settings.tabCloseButton.caption	बंद करने के बटन दिखाएँ
 Settings.tabCloseButton.description	चुनें कि किन टैब पर विंडो बंद करने वाला × बटन दिखे।
 Settings.tabCloseButton.keywords	बंद बटन x छिपाएँ
-Settings.closeOnActiveAndHover	सक्रिय टैब पर या पॉइंटर रखने पर
+Settings.closeOnActiveAndHover	सक्रिय टैब और पॉइंटर के नीचे का टैब
 Settings.closeOnActive	केवल सक्रिय टैब
 Settings.boldAllTabs	सभी टैब
 Settings.tabNormalBgColor.caption	निष्क्रिय टैब
 Settings.tabActiveBgColor.caption	सक्रिय टैब
 Settings.tabHighlightBgColor.caption	पॉइंटर के नीचे का टैब
-Settings.tabFlashBgColor.caption	ध्यान खींचने वाला टैब
+Settings.tabFlashBgColor.caption	सूचना वाला टैब
 Settings.tabFlashBgColor.description	जब कोई विंडो आपका ध्यान खींचती है, जैसे कि टास्कबार पर उसका बटन चमकता है, तो टैब इस रंग में दिखता है।
 Settings.tabFlashBgColor.keywords	टैब फ्लैश ध्यान चेतावनी अलर्ट सूचना रंग
 Settings.tabStyle.caption	टैब की शैली

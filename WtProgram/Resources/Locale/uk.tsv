@@ -331,6 +331,15 @@ Settings.borderIncludesTabs.keywords	обвести контур вкладки
 Settings.activeGroupBorderOnly.caption	Показувати рамку лише активної групи
 Settings.activeGroupBorderOnly.description	Приховувати рамки неактивних груп, а не затемнювати їх.
 Settings.activeGroupBorderOnly.keywords	фокус неактивний контур
+Settings.unifiedTheme	Тема WindowTabs
+Settings.unifiedCaption	Колір рядка заголовка
+Settings.unifiedBackground.caption	Колір тла
+Settings.unifiedBackground.keywords	вкладки тема заголовок вікна тло колір
+Settings.standardBar	Стандартний
+Settings.unifiedBar	На всю ширину
+Settings.tabBarMode.caption	Режим панелі вкладок
+Settings.tabBarMode.description	У режимі «На всю ширину» верхня панель вкладок займає всю ширину вікна.
+Settings.tabBarMode.keywords	на всю ширину стандартний вгорі заголовок краї вікна
 Settings.showGroupBorders.caption	Показувати рамки груп
 Settings.showGroupBorders.description	Обводити рамкою групи з двох і більше вікон.
 Settings.showGroupBorders.keywords	контур межа товщина заокруглення
@@ -511,7 +520,7 @@ Settings.boldAllTabs	Усі вкладки
 Settings.tabNormalBgColor.caption	Неактивна вкладка
 Settings.tabActiveBgColor.caption	Активна вкладка
 Settings.tabHighlightBgColor.caption	Вкладка під вказівником
-Settings.tabFlashBgColor.caption	Вкладка, що потребує уваги
+Settings.tabFlashBgColor.caption	Вкладка зі сповіщенням
 Settings.tabFlashBgColor.description	Вкладка набуває цього кольору, коли вікно потребує уваги, наприклад коли його кнопка блимає на панелі завдань.
 Settings.tabFlashBgColor.keywords	вкладка блимання увага попередження небезпека сповіщення колір
 Settings.tabStyle.caption	Стиль вкладок

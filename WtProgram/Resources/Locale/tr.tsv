@@ -331,6 +331,15 @@ Settings.borderIncludesTabs.keywords	çevrele çerçeve sekme
 Settings.activeGroupBorderOnly.caption	Yalnızca etkin grubun kenarlığını göster
 Settings.activeGroupBorderOnly.description	Etkin olmayan grupların kenarlıklarını soluklaştırmak yerine gizleyin.
 Settings.activeGroupBorderOnly.keywords	odak etkin olmayan çerçeve
+Settings.unifiedTheme	WindowTabs teması
+Settings.unifiedCaption	Başlık çubuğunun rengi
+Settings.unifiedBackground.caption	Arka plan rengi
+Settings.unifiedBackground.keywords	sekme çubuğu tema başlık çubuğu arka plan renk
+Settings.standardBar	Standart
+Settings.unifiedBar	Tam genişlik
+Settings.tabBarMode.caption	Sekme çubuğu modu
+Settings.tabBarMode.description	Tam genişlik modunda üstteki sekme çubuğu pencerenin iki kenarına kadar uzanır.
+Settings.tabBarMode.keywords	tam genişlik standart üst başlık çubuğu kenarlar
 Settings.showGroupBorders.caption	Grup kenarlıklarını göster
 Settings.showGroupBorders.description	İki veya daha fazla pencere içeren grupları çevreleyin.
 Settings.showGroupBorders.keywords	çerçeve sınır kalınlık yuvarlama
@@ -511,7 +520,7 @@ Settings.boldAllTabs	Tüm sekmeler
 Settings.tabNormalBgColor.caption	Etkin olmayan sekme
 Settings.tabActiveBgColor.caption	Etkin sekme
 Settings.tabHighlightBgColor.caption	İşaretçinin altındaki sekme
-Settings.tabFlashBgColor.caption	Dikkat isteyen sekme
+Settings.tabFlashBgColor.caption	Bildirim olan sekme
 Settings.tabFlashBgColor.description	Pencere dikkat gerektirdiğinde, örneğin görev çubuğundaki düğmesi yanıp söndüğünde, sekme bu renkte görünür.
 Settings.tabFlashBgColor.keywords	sekme yanıp sönme dikkat uyarı tehlike bildirim renk
 Settings.tabStyle.caption	Sekme stili
