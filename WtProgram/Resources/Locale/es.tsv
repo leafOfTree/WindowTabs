@@ -331,6 +331,15 @@ Settings.borderIncludesTabs.keywords	rodear marco pestañas
 Settings.activeGroupBorderOnly.caption	Mostrar solo el borde del grupo activo
 Settings.activeGroupBorderOnly.description	Oculta los bordes de los grupos inactivos en vez de atenuarlos.
 Settings.activeGroupBorderOnly.keywords	foco inactivo contorno
+Settings.unifiedTheme	Tema de WindowTabs
+Settings.unifiedCaption	Color de la barra de título
+Settings.unifiedBackground.caption	Color de fondo
+Settings.unifiedBackground.keywords	pestañas tema barra de título fondo color
+Settings.standardBar	Estándar
+Settings.unifiedBar	Ancho completo
+Settings.tabBarMode.caption	Modo de la barra de pestañas
+Settings.tabBarMode.description	Con «Ancho completo», la barra de pestañas superior se extiende hasta ambos bordes de la ventana.
+Settings.tabBarMode.keywords	ancho completo estándar superior barra de título bordes
 Settings.showGroupBorders.caption	Mostrar bordes de grupo
 Settings.showGroupBorders.description	Rodea los grupos de dos o más ventanas.
 Settings.showGroupBorders.keywords	contorno marco grosor redondeo
@@ -505,13 +514,13 @@ Settings.addButtonHover	Al pasar el puntero
 Settings.tabCloseButton.caption	Mostrar botones de cierre
 Settings.tabCloseButton.description	Indica en qué pestañas se muestra el botón × para cerrar su ventana.
 Settings.tabCloseButton.keywords	botón cerrar x ocultar
-Settings.closeOnActiveAndHover	En la pestaña activa o bajo el puntero
+Settings.closeOnActiveAndHover	Pestaña activa y pestaña bajo el puntero
 Settings.closeOnActive	Solo la pestaña activa
 Settings.boldAllTabs	Todas las pestañas
 Settings.tabNormalBgColor.caption	Pestaña inactiva
 Settings.tabActiveBgColor.caption	Pestaña activa
 Settings.tabHighlightBgColor.caption	Pestaña bajo el puntero
-Settings.tabFlashBgColor.caption	Pestaña que requiere atención
+Settings.tabFlashBgColor.caption	Pestaña con una alerta
 Settings.tabFlashBgColor.description	Este color aparece cuando la ventana requiere tu atención, por ejemplo, cuando parpadea su botón en la barra de tareas.
 Settings.tabFlashBgColor.keywords	pestaña parpadeo atención alerta peligro notificación color
 Settings.tabStyle.caption	Estilo de pestaña

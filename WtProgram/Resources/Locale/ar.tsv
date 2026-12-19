@@ -331,6 +331,15 @@ Settings.borderIncludesTabs.keywords	إحاطة حدود شريط تبويب
 Settings.activeGroupBorderOnly.caption	إظهار إطار المجموعة النشطة فقط
 Settings.activeGroupBorderOnly.description	إخفاء إطارات المجموعات غير النشطة بدلًا من تعتيمها.
 Settings.activeGroupBorderOnly.keywords	تركيز غير نشط حدود
+Settings.unifiedTheme	سمة WindowTabs
+Settings.unifiedCaption	مطابقة لون شريط العنوان
+Settings.unifiedBackground.caption	لون الخلفية
+Settings.unifiedBackground.keywords	علامات التبويب سمة شريط العنوان خلفية لون
+Settings.standardBar	قياسي
+Settings.unifiedBar	العرض الكامل
+Settings.tabBarMode.caption	وضع شريط علامات التبويب
+Settings.tabBarMode.description	في وضع العرض الكامل، يمتد شريط علامات التبويب العلوي من حافة النافذة إلى الأخرى.
+Settings.tabBarMode.keywords	العرض الكامل قياسي أعلى شريط العنوان
 Settings.showGroupBorders.caption	إظهار إطارات المجموعات
 Settings.showGroupBorders.description	ضع إطارًا حول المجموعات التي تضم نافذتين أو أكثر.
 Settings.showGroupBorders.keywords	حدود إطار سماكة استدارة
@@ -505,13 +514,13 @@ Settings.addButtonHover	عند وضع المؤشر
 Settings.tabCloseButton.caption	إظهار أزرار الإغلاق
 Settings.tabCloseButton.description	اختر علامات التبويب التي يظهر عليها زر × لإغلاق النافذة.
 Settings.tabCloseButton.keywords	زر الإغلاق إخفاء
-Settings.closeOnActiveAndHover	علامة التبويب النشطة والتي يشير إليها المؤشر
+Settings.closeOnActiveAndHover	علامة التبويب النشطة والتي تحت المؤشر
 Settings.closeOnActive	علامة التبويب النشطة فقط
 Settings.boldAllTabs	كل علامات التبويب
 Settings.tabNormalBgColor.caption	علامة تبويب غير نشطة
 Settings.tabActiveBgColor.caption	علامة تبويب نشطة
-Settings.tabHighlightBgColor.caption	علامة التبويب التي يشير إليها المؤشر
-Settings.tabFlashBgColor.caption	علامة تبويب تطلب الانتباه
+Settings.tabHighlightBgColor.caption	علامة تبويب تحت المؤشر
+Settings.tabFlashBgColor.caption	علامة تبويب بها تنبيه
 Settings.tabFlashBgColor.description	تظهر علامة التبويب بهذا اللون عندما تتطلب نافذتها انتباهك، مثلما يحدث عند وميض زرها في شريط المهام.
 Settings.tabFlashBgColor.keywords	علامة تبويب وميض انتباه تنبيه خطر لون
 Settings.tabStyle.caption	نمط علامة التبويب

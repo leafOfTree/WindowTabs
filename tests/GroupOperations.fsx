@@ -978,6 +978,52 @@ let main() =
                     // the group's frame waits for the move's end. They were hidden for the move.
                     do
                         let event evt = onGroup(fun group -> invoke "handleWindowEvent" group [|box source;box evt|] |> ignore)
+                        let position value dock unified =
+                            api.setValue("tabPosition",box value)
+                            pumpUntil(fun () -> onGroup(fun group -> group.ts.dock=dock && group.ts.isUnified=unified))
+                            onGroup(fun group -> group.ts.bounds)
+                        let edges = ["Left",TabDockLeft; "Right",TabDockRight; "Bottom",TabDockBottom]
+                        let standard = edges |> List.map(fun (value,dock) -> position value dock false)
+                        position "Horizontal" TabDockTop false |> ignore
+                        api.setValue("tabBarMode",box "Unified")
+                        pumpUntil(fun () -> onGroup(fun group -> group.ts.isUnified))
+                        let top = onGroup(fun group -> group.ts.bounds)
+                        List.iter2 (fun (value,dock) expected ->
+                            let actual = position value dock false
+                            check (actual=expected) (sprintf "Unified changed the %s strip from %A to %A" value expected actual)
+                            check (position "Horizontal" TabDockTop true=top) (sprintf "Unified did not return after docking %s" value)
+                        ) edges standard
+                        let work = Mon.fromHwnd(source).Value.workRect
+                        let show command =
+                            onHelper(fun () -> OS().windowFromHwnd(source).showWindow(command))
+                            event WinEvent.EVENT_OBJECT_LOCATIONCHANGE
+                            waitOperation()
+                        show ShowWindowCommands.SW_SHOWMAXIMIZED
+                        pumpUntil(fun () -> onGroup(fun group -> group.isMaximized.value && group.ts.isShownInside.value))
+                        check (onGroup(fun group -> group.ts.isUnified && group.ts.bounds.left=work.left &&
+                                                       group.ts.bounds.right=work.right-Dpi.scale TabGeometry.captionButtonsReserve))
+                              "Maximized tabs must leave the native caption buttons clear"
+                        api.setValue("autoHideMode",box "Maximized")
+                        pumpUntil(fun () -> onGroup(fun group -> group.ts.isShrunk && group.ts.bounds.width=work.width))
+                        onGroup(fun group ->
+                            let point = IntPtr((1 <<< 16) ||| (work.width/2))
+                            WinUserApi.SendMessage(group.ts.hwnd,WindowMessages.WM_MOUSEMOVE,IntPtr.Zero,point) |> ignore)
+                        pumpUntil(fun () -> onGroup(fun group -> not group.ts.isShrunk && group.ts.bounds.height>=group.tabAppearance.tabHeight))
+                        check (onGroup(fun group -> group.ts.bounds.width=work.width)) "Hover did not reveal the full maximized row"
+                        api.setValue("autoHideMode",box "Never")
+                        pumpUntil(fun () -> onGroup(fun group -> group.ts.bounds.width<work.width))
+                        show ShowWindowCommands.SW_SHOWNOACTIVATE
+                        pumpUntil(fun () -> onGroup(fun group -> not group.isMaximized.value))
+                        let restore = OS().windowFromHwnd(source).bounds
+                        let moveTo bounds =
+                            onHelper(fun () -> OS().windowFromHwnd(source).move(bounds))
+                            event WinEvent.EVENT_OBJECT_LOCATIONCHANGE
+                            waitOperation()
+                        moveTo (Screen.FromHandle(source).Bounds.Rect)
+                        pumpUntil(fun () -> onGroup(fun group -> not group.ts.visible && not (WinUserApi.IsWindowVisible group.ts.hwnd)))
+                        moveTo restore
+                        pumpUntil(fun () -> onGroup(fun group -> group.ts.visible && group.ts.isUnified && not group.ts.isShownInside.value))
+                        let initialStrip = onGroup(fun group -> group.ts.bounds.location)
                         event WinEvent.EVENT_SYSTEM_MOVESIZESTART
                         check (onGroup(fun group -> group.bounds.value.IsSome)) "A window moved by its title bar hid its tabs"
                         check (onGroup(fun group -> group.isMoving.value)) "A window moved by its title bar was not marked moving, so its auto-hidden tabs stayed shrunk"
@@ -1004,6 +1050,8 @@ let main() =
                         let moved = OS().windowFromHwnd(source).visibleBounds
                         event WinEvent.EVENT_OBJECT_LOCATIONCHANGE
                         pumpUntil(fun () -> onGroup(fun group -> group.bounds.value=Some moved))
+                        check (onGroup(fun group -> group.ts.bounds.location=initialStrip.add(Pt(30,20))))
+                            "Unified must follow a native caption translation exactly once"
                         check (previewChanges.Value=0) "Moving the tab strip refreshed the taskbar previews during a title bar drag"
                         check (onGroup(fun group -> group.bounds.value=Some moved && group.placementBounds=before))
                             "The tabs of a window being moved did not follow it, or the group's frame moved before the move ended"
@@ -1017,6 +1065,8 @@ let main() =
                         onGroup(fun group ->
                             check ((frame "parkedFrame" group).IsNone) "A merge preview left its alternate outline behind"
                             group.run UseGlobalBorder)
+                        api.setValue("tabBarMode",box "Standard")
+                        pumpUntil(fun () -> onGroup(fun group -> not group.ts.isUnified))
                         check (previewChanges.Value>0) "The taskbar missed the settled frame after a title bar drag"
                         check (not(onGroup(fun group -> group.isMoving.value))) "A window let go stayed marked moving"
                         onHelper(fun () -> OS().windowFromHwnd(source).move(Rect(Pt(60,60),Sz(900,600))))

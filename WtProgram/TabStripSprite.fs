@@ -5,6 +5,128 @@ open System.Drawing.Drawing2D
 open System.Drawing.Imaging
 open System.Windows.Forms
 
+module UnifiedBar =
+    /// A few text or icon pixels should not tint the strip. Allow small differences
+    /// across translucent captions, but reject a noisy or mostly obscured row.
+    let dominant (samples:Color list) =
+        let median channel =
+            let values = samples |> List.map channel |> List.sort
+            int values.[values.Length/2]
+        if samples.Length<5 then None else
+        let color = Color.FromArgb(median (fun c -> c.R),median (fun c -> c.G),median (fun c -> c.B))
+        let close (a:byte) (b:byte) = abs(int a-int b)<=12
+        let matches = samples |> List.filter(fun c -> close c.R color.R && close c.G color.G && close c.B color.B)
+        if matches.Length*5>=samples.Length*3 then Some color else None
+
+    /// Explorer and other custom captions can be child HWNDs. Owned popups
+    /// and the strip itself have their own root and must not tint the row.
+    let belongsTo hwnd hit =
+        hit<>IntPtr.Zero && (hit=hwnd || WinUserApi.GetAncestor(hit,GetAncestorConstants.GA_ROOT)=hwnd)
+
+    /// Keep a known group color until the new front window has painted.
+    let colorFor (order:List2<Tab>) (colors:Map<Tab,Color>) =
+        order.tryPick(fun tab -> Map.tryFind tab colors)
+
+    let sample hwnd (frame:Rect) =
+        let margin = min (frame.width/4) (Dpi.scale 155)
+        let width = frame.width-2*margin
+        if width<Dpi.scale 64 || frame.height<Dpi.scale 32 then None else
+        let read x y span =
+            let points =
+                [for i in 1..15 do
+                    let dx = span*i/16
+                    if belongsTo hwnd (WinUserApi.WindowFromPoint(Pt(x+dx,y).POINT)) then yield dx]
+            if points.Length<5 then None else
+            use line = new Bitmap(span,1)
+            use g = Graphics.FromImage(line)
+            g.CopyFromScreen(x,y,0,0,line.Size,CopyPixelOperation.SourceCopy)
+            points |> List.map(fun dx -> line.GetPixel(dx,0)) |> dominant
+        try
+            let row dy = read (frame.left+margin) (frame.top+Dpi.scale dy) width
+            // Above the title text, then over the exposed caption buttons when
+            // a maximized strip is covering the middle of the caption.
+            row 15 |> Option.orElseWith(fun () -> row 7)
+                   |> Option.orElseWith(fun () ->
+                       let span = min margin (Dpi.scale 132)
+                       read (frame.right-span) (frame.top+Dpi.scale 9) span)
+        with :? System.ComponentModel.Win32Exception -> None
+
+    let matchCaption (bar:Color) (appearance:TabAppearanceInfo) =
+        let dark = Theme.darkBar bar
+        let ink = if dark then Color.White else Color.Black
+        let shade amount = Theme.blend amount ink bar
+        // Separate the tab row from the caption even when both show the same icon.
+        let row = shade (if dark then 0.06 else 0.045)
+        { appearance with
+            tabNormalBgColor=row
+            tabActiveBgColor=shade (if dark then 0.23 else 0.17)
+            tabHighlightBgColor=shade (if dark then 0.13 else 0.10)
+            tabBorderColor=shade (if dark then 0.16 else 0.15)
+            tabTextColor=TextContrast.readable (if dark then Theme.dark.tabTextColor else Theme.light.tabTextColor) row }
+
+    /// Below the overlap, fill just the missing corners and leave the caption clear.
+    let join (color:Color) (row:Rectangle) radius (source:Bitmap) =
+        let r = min (row.Width/2) (max 0 radius)
+        let result = Img(Sz(source.Width,max source.Height (row.Bottom+r)))
+        try
+            use g = result.graphics
+            g.DrawImageUnscaled(source,0,0)
+            use fill = new SolidBrush(color)
+            g.PixelOffsetMode <- PixelOffsetMode.Half
+            if r>0 then
+                for side in [0;1] do
+                    let state = g.Save()
+                    g.TranslateTransform(float32 (if side=0 then row.Left else row.Right),float32 row.Bottom)
+                    if side=1 then g.ScaleTransform(-1.f,1.f)
+                    use corner = new GraphicsPath()
+                    corner.AddLine(0,0,r,0)
+                    corner.AddArc(0,0,2*r,2*r,270.f,-90.f)
+                    corner.CloseFigure()
+                    g.FillPath(fill,corner)
+                    g.Restore(state)
+            result
+        with _ ->
+            result.bitmap.Dispose()
+            reraise()
+
+    /// Keep the collapsed hover target clear of the native caption buttons.
+    let maximized (color:Color) collapsed (image:Img) =
+        use source = image.bitmap
+        let result = Img(image.size)
+        // The default antialiased fill leaves the first pixel partially transparent.
+        use g = Graphics.FromImage(result.bitmap)
+        let reserve = if collapsed then Dpi.scale TabGeometry.captionButtonsReserve else 0
+        let width = max 1 (source.Width-reserve)
+        g.SetClip(Rectangle(0,0,width,source.Height))
+        use fill = new SolidBrush(color)
+        g.FillRectangle(fill,0,0,width,source.Height)
+        g.DrawImageUnscaled(source,0,0)
+        result
+
+    /// Keep the tabs and the add button at their existing hit-test coordinates.
+    let compose (appearance:TabAppearanceInfo) (bounds:Rectangle) (size:Size) (image:Img) =
+        use source = image.bitmap
+        let result = Img(image.size)
+        use g = result.graphics
+        let x,y = -bounds.X,-bounds.Y
+        let w,h = size.Width,size.Height
+        let d = max 1 (min (Dpi.scale 16) (min w h))
+        use shape = new GraphicsPath()
+        shape.AddArc(x,y,d,d,180.f,90.f)
+        shape.AddArc(x+w-d,y,d,d,270.f,90.f)
+        shape.AddLine(x+w,y+h,x,y+h)
+        shape.CloseFigure()
+        g.SmoothingMode <- SmoothingMode.AntiAlias
+        g.PixelOffsetMode <- PixelOffsetMode.Half
+        use fill = new SolidBrush(appearance.tabNormalBgColor)
+        g.FillPath(fill,shape)
+        use corners = new Region(Rectangle(x,y,w,h))
+        corners.Exclude(shape)
+        g.SetClip(corners,CombineMode.Exclude)
+        g.PixelOffsetMode <- PixelOffsetMode.Default
+        g.DrawImageUnscaled(source,0,0)
+        result
+
 module private TabTitle =
     // Cache pixels only. A redraw must not create a DirectWrite target for each
     // symbol, and group threads must never share a live bitmap.
@@ -97,11 +219,10 @@ module TabDimming =
     /// Blend the finished surface so icons and glyphs soften equally; preserve edge alpha. The
     /// kept area, the group's front tab, is softened half as much: it still stands out from the
     /// rest without looking like the front tab of the active group.
-    let render bar (keep:Rectangle option) (source:Bitmap) =
+    let renderWithOffset (offset:Color) (keep:Rectangle option) (source:Bitmap) =
         let output = new Bitmap(source.Width,source.Height,PixelFormat.Format32bppArgb)
         try
             use graphics = Graphics.FromImage(output)
-            let offset = Theme.dimColor bar Color.Black
             let draw (area:Rectangle) strength =
                 use attributes = new ImageAttributes()
                 let amount = 1.0-(1.0-Theme.dimAmount)*strength
@@ -119,6 +240,8 @@ module TabDimming =
             keep |> Option.iter(fun area -> draw area 0.5)
             output
         with _ -> output.Dispose(); reraise()
+
+    let render bar = renderWithOffset (Theme.dimColor bar Color.Black)
 
 /// Auto-hidden tabs expand from their collapsed bar and collapse back to it over a few frames.
 module TabReveal =
@@ -1462,7 +1585,15 @@ type TabStripSprite<'id> when 'id : equality = {
         let widthOfEmptySpace = float this.tabAreaWidth - reserve - length
         let offset =
             match alignment with
-            | TabLeft -> 0.0
+            | TabLeft | TabRight ->
+                // A hover button may extend past a packed row. When there is room,
+                // keep it inside the same inset as a permanent button, even before hover.
+                let extra =
+                    if this.buttonScreen.IsSome && not this.isVertical then max 0 (this.addButtonSide - this.rowButtonWidth)
+                    else 0
+                let spare = max 0.0 (widthOfEmptySpace - float extra)
+                let inset = min (float (Dpi.scale 8)) (floor (spare / 2.0))
+                if alignment=TabLeft then inset else spare - inset
             | TabCenter ->
                 // A hover-only button constrains fit but does not count as a visible tab.
                 let midpoint =
@@ -1471,7 +1602,6 @@ type TabStripSprite<'id> when 'id : equality = {
                     | None -> (float this.size.width + reserve) / 2.0
                 let rowWidth = length + (if this.reserveAddButton then float this.addButtonSide else 0.0)
                 min widthOfEmptySpace (midpoint - reserve - rowWidth / 2.0)
-            | TabRight -> widthOfEmptySpace - 60.0
         reserve + max 0.0 offset
 
     /// How far the row can move along the strip: the width left beside it.

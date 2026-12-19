@@ -1005,6 +1005,17 @@ let main() =
             note (MouseGestureRules.enabled path<>before) "Use gestures in this app did not change it"
             runDone "mouse-gestures-for-app" active
             note (MouseGestureRules.enabled path=before) "Use gestures in this app run again did not turn it back")
+        attempt "full-width-background-menu" (fun () ->
+            onGroupOf active (fun _ ->
+                let decorator = Services.get<TabStripDecorator>()
+                let flags = Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic
+                let items = typeof<TabStripDecorator>.GetMethod("buildMenu",flags).Invoke(decorator,[|box active;box true|]) :?> List2<ContextMenuItem>
+                let labels = items.list |> List.choose(function CmiRegular item -> Some(item.text.Split('\t').[0]) | _ -> None)
+                check (List.contains (tr Strings.TabMenu.groupTopmost) labels &&
+                       not (List.contains (tr Strings.TabMenu.renameTab) labels) &&
+                       not (List.contains (tr Strings.Settings.closeTab.caption) labels) &&
+                       not (items.list |> List.exists(function CmiSection _ -> true | _ -> false)))
+                      "The strip background should offer group actions without tab or app commands"))
         let taskbarIconMenu hwnd = onGroupOf hwnd (fun _ ->
             let decorator = Services.get<TabStripDecorator>()
             let flags = Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic

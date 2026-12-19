@@ -331,6 +331,15 @@ Settings.borderIncludesTabs.keywords	umrahmen Kontur Tableiste
 Settings.activeGroupBorderOnly.caption	Nur den Rahmen der aktiven Gruppe anzeigen
 Settings.activeGroupBorderOnly.description	Inaktive Gruppenrahmen ausblenden statt abdunkeln.
 Settings.activeGroupBorderOnly.keywords	Fokus inaktiv Kontur
+Settings.unifiedTheme	WindowTabs-Design
+Settings.unifiedCaption	Farbe der Titelleiste
+Settings.unifiedBackground.caption	Hintergrundfarbe
+Settings.unifiedBackground.keywords	Tableiste Design Titelleiste Hintergrund Farbe
+Settings.standardBar	Standard
+Settings.unifiedBar	Volle Breite
+Settings.tabBarMode.caption	Modus der Tableiste
+Settings.tabBarMode.description	Mit „Volle Breite“ reicht die obere Tableiste bis an beide Fensterränder.
+Settings.tabBarMode.keywords	volle Breite Standard oben Titelleiste Fensterrand
 Settings.showGroupBorders.caption	Gruppenrahmen anzeigen
 Settings.showGroupBorders.description	Gruppen mit mindestens zwei Fenstern umrahmen.
 Settings.showGroupBorders.keywords	Kontur Rahmen Stärke Rundung
@@ -511,7 +520,7 @@ Settings.boldAllTabs	Alle Tabs
 Settings.tabNormalBgColor.caption	Inaktiver Tab
 Settings.tabActiveBgColor.caption	Aktiver Tab
 Settings.tabHighlightBgColor.caption	Tab unter dem Mauszeiger
-Settings.tabFlashBgColor.caption	Tab, der Aufmerksamkeit erfordert
+Settings.tabFlashBgColor.caption	Tab mit Benachrichtigung
 Settings.tabFlashBgColor.description	Der Tab nimmt diese Farbe an, wenn das Fenster Ihre Aufmerksamkeit erfordert, etwa wenn seine Schaltfläche in der Taskleiste blinkt.
 Settings.tabFlashBgColor.keywords	Tab blinken Aufmerksamkeit Warnung Gefahr Benachrichtigung Farbe
 Settings.tabStyle.caption	Tabstil

@@ -331,6 +331,15 @@ Settings.borderIncludesTabs.keywords	lingkupi tepi bilah tab
 Settings.activeGroupBorderOnly.caption	Hanya tampilkan bingkai grup aktif
 Settings.activeGroupBorderOnly.description	Sembunyikan bingkai grup yang tidak aktif alih-alih meredupkannya.
 Settings.activeGroupBorderOnly.keywords	fokus nonaktif tepi
+Settings.unifiedTheme	Tema WindowTabs
+Settings.unifiedCaption	Warna bilah judul
+Settings.unifiedBackground.caption	Warna latar
+Settings.unifiedBackground.keywords	bilah tab tema bilah judul latar warna
+Settings.standardBar	Standar
+Settings.unifiedBar	Lebar penuh
+Settings.tabBarMode.caption	Mode bilah tab
+Settings.tabBarMode.description	Dalam mode Lebar penuh, bilah tab di atas membentang dari tepi kiri hingga tepi kanan jendela.
+Settings.tabBarMode.keywords	lebar penuh standar atas bilah judul tepi
 Settings.showGroupBorders.caption	Tampilkan bingkai grup
 Settings.showGroupBorders.description	Beri bingkai pada grup berisi dua jendela atau lebih.
 Settings.showGroupBorders.keywords	garis tepi ketebalan sudut
@@ -505,13 +514,13 @@ Settings.addButtonHover	Saat penunjuk diarahkan
 Settings.tabCloseButton.caption	Tampilkan tombol tutup
 Settings.tabCloseButton.description	Menentukan tab mana yang menampilkan × untuk menutup jendelanya.
 Settings.tabCloseButton.keywords	tombol tutup x sembunyikan
-Settings.closeOnActiveAndHover	Pada tab aktif atau saat ditunjuk
+Settings.closeOnActiveAndHover	Tab aktif dan tab di bawah penunjuk
 Settings.closeOnActive	Hanya tab aktif
 Settings.boldAllTabs	Semua tab
 Settings.tabNormalBgColor.caption	Tab tidak aktif
 Settings.tabActiveBgColor.caption	Tab aktif
 Settings.tabHighlightBgColor.caption	Tab di bawah penunjuk
-Settings.tabFlashBgColor.caption	Tab yang meminta perhatian
+Settings.tabFlashBgColor.caption	Tab dengan notifikasi
 Settings.tabFlashBgColor.description	Tab menggunakan warna ini saat jendelanya memerlukan perhatian, misalnya saat tombolnya berkedip di bilah tugas.
 Settings.tabFlashBgColor.keywords	tab kedip perhatian peringatan bahaya notifikasi warna
 Settings.tabStyle.caption	Gaya tab

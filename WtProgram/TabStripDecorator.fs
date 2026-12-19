@@ -132,6 +132,8 @@ type TabStripDecorator(group:WindowGroup) as this =
     let dragPtCell = Cell.create(Pt.empty)
     let dropTarget = Cell.create(None)
     let mouseEvent = Event<_>()
+    let mutable hideWhenMaximized = false
+    let mutable unified = Services.settings.getValue("tabBarMode")=box "Unified"
     let _ts = TabStrip(this :> ITabStripMonitor)
     let mutable contextMenu : ThemedContextMenu option = None
     let mutable layoutPreview : LayoutPreview option = None
@@ -195,6 +197,27 @@ type TabStripDecorator(group:WindowGroup) as this =
         
         this.initAutoHide()
 
+        let showMenu pt (items:unit -> List2<ContextMenuItem>) =
+            let ptScreen = this.ts.toScreen(pt)
+            group.bb.write("contextMenuVisible", true)
+            try
+                contextMenu |> Option.iter(fun menu -> menu.Dispose())
+                // Back over the tabs when the menu goes, the pointer has not moved, so the strip
+                // looks again before auto-hide decides; it collapsed under the pointer otherwise.
+                let menuClosed () =
+                    this.ts.refreshHover()
+                    group.bb.write("contextMenuVisible", false)
+                // Choices that keep the menu open refresh their checks immediately.
+                let menu = new ThemedContextMenu(items(),menuClosed,group.windows.contains,
+                                                 rebuild=(fun _ -> items()))
+                contextMenu <- Some menu
+                menu.Show(this.ts.hwnd,ptScreen.x,ptScreen.y,os.windowFromHwnd(this.ts.hwnd).bounds.Rectangle)
+            with _ ->
+                contextMenu |> Option.iter(fun menu -> menu.Dispose())
+                group.bb.write("contextMenuVisible", false)
+                reraise()
+
+        this.ts.captionMenu.Add(fun (Tab hwnd,pt) -> showMenu pt (fun () -> this.buildMenu(hwnd,true)))
         let capturedHwnd = ref None
 
         this.mouse.Add <| fun(hwnd, btn, action, pt) ->
@@ -205,24 +228,7 @@ type TabStripDecorator(group:WindowGroup) as this =
                     group.isIconOnly <- false
                     this.beginRename(hwnd)
             | MouseUp, MouseRight ->
-                let ptScreen = this.ts.toScreen(pt)
-                group.bb.write("contextMenuVisible", true)
-                try
-                    contextMenu |> Option.iter(fun menu -> menu.Dispose())
-                    // Back over the tabs when the menu goes, the pointer has not moved, so the strip
-                    // looks again before auto-hide decides; it collapsed under the pointer otherwise.
-                    let menuClosed () =
-                        this.ts.refreshHover()
-                        group.bb.write("contextMenuVisible", false)
-                    // Choices that keep the menu open refresh their checks immediately.
-                    let menu = new ThemedContextMenu(this.contextMenu(hwnd),menuClosed,group.windows.contains,
-                                                     rebuild=(fun _ -> this.contextMenu(hwnd)))
-                    contextMenu <- Some menu
-                    menu.Show(this.ts.hwnd,ptScreen.x,ptScreen.y,os.windowFromHwnd(this.ts.hwnd).bounds.Rectangle)
-                with _ ->
-                    contextMenu |> Option.iter(fun menu -> menu.Dispose())
-                    group.bb.write("contextMenuVisible", false)
-                    reraise()
+                showMenu pt (fun () -> this.contextMenu(hwnd))
             | MouseDown, _ ->
                 capturedHwnd := Some(hwnd)
             | MouseUp, MouseMiddle when (Services.settings.getValue("enableMiddleClickClose") :?> bool) ->
@@ -238,6 +244,8 @@ type TabStripDecorator(group:WindowGroup) as this =
             if not group.isMoving.value then
                 dragWorkAreas <- None
                 this.updateTsPlacement())
+        group.isMaximized.changed.Add(fun () ->
+            if unified && this.ts.dock=TabDockTop then this.updateTsPlacement())
         group.bounds.changed.Add <| fun() ->
             this.updateTsPlacement()
 
@@ -253,6 +261,14 @@ type TabStripDecorator(group:WindowGroup) as this =
         let widthSubscription = Services.settings.notifyValue "tabColumnWidth" (fun value ->
             let width = value.cast<int>()
             group.invokeAsync(fun () -> if not disposed then this.ts.columnWidth <- width))
+        let backgroundSubscription = Services.settings.notifyValue "unifiedBackground" (fun value ->
+            group.invokeAsync(fun () -> if not disposed then this.ts.matchCaption <- (value :?> string)="Caption"))
+        this.ts.matchCaption <- (Services.settings.getValue("unifiedBackground") :?> string)="Caption"
+        let unifiedSubscription = Services.settings.notifyValue "tabBarMode" (fun value ->
+            group.invokeAsync(fun () ->
+                if not disposed then
+                    unified <- (value=box "Unified")
+                    this.updateTsPlacement()))
         let iconsOnlySubscription = Services.settings.notifyValue "showIconsOnly" (fun value ->
             let iconsOnly = value.cast<bool>()
             group.invokeAsync(fun () -> if not disposed then this.ts.isIconOnly <- iconsOnly))
@@ -267,6 +283,8 @@ type TabStripDecorator(group:WindowGroup) as this =
             alignmentSubscription.Dispose()
             positionSubscription.Dispose()
             widthSubscription.Dispose()
+            backgroundSubscription.Dispose()
+            unifiedSubscription.Dispose()
             iconsOnlySubscription.Dispose()
             geometrySubscription.Dispose()
             Services.dragDrop.unregisterTarget(this.ts.hwnd)
@@ -293,8 +311,17 @@ type TabStripDecorator(group:WindowGroup) as this =
             let placement,span = this.shownPlacement(frame,group.isMaximized.value)
             // A column dragged along the side needs its room to know where it is let go.
             span |> Option.iter(fun span -> this.ts.columnSpan <- span)
-            this.ts.setPlacement(placement, ?owner=(group.zorder.value.tryHead |> Option.map Tab), frame=frame, moving=group.isMoving.value)
-            this.ts.visible <- true
+            let fullWidth = unified && this.ts.dock=TabDockTop
+            let radius =
+                if not fullWidth then None
+                elif group.isMaximized.value then Some 0
+                elif placement.showInside then None
+                else
+                    group.zorder.value.tryHead
+                    |> Option.map(fun hwnd -> GroupBorder.windowRadius hwnd frame.Rectangle false -1 |> Dpi.scale)
+                    |> Option.defaultValue 0 |> Some
+            this.ts.setPlacement(placement, ?unifiedRadius=radius, ?owner=(group.zorder.value.tryHead |> Option.map Tab), frame=frame, moving=group.isMoving.value)
+            group.updateStripVisibility(fullWidth)
         // An empty pane keeps clear of tabs shown inside the title bars, wherever they now are.
         group.refreshSplitChrome()
 
@@ -346,7 +373,8 @@ type TabStripDecorator(group:WindowGroup) as this =
         else
             let placement =
                 if this.ts.dock = TabDockBottom then decorator.bottomPlacement(this.ts.rowContentWidth,keepInside)
-                else decorator.topPlacement(this.ts.rowContentWidth,keepInside)
+                elif unified && maximized then decorator.maximizedTopPlacement(hideWhenMaximized)
+                else decorator.topPlacement(this.ts.rowContentWidth,keepInside,unified)
             placement,None
 
     member private this.tabLanding(drag:TabDragInfo, pointer:Pt, window:Window) =
@@ -587,7 +615,9 @@ type TabStripDecorator(group:WindowGroup) as this =
                 group.bb.write("contextMenuVisible", false)
                 reraise()
 
-    member private this.contextMenu(hwnd) =
+    member private this.contextMenu(hwnd) = this.buildMenu(hwnd,false)
+
+    member private this.buildMenu(hwnd,background) =
         let checkedFlag(isChecked) = if isChecked then List2([MenuFlags.MF_CHECKED]) else List2()
         let grayed(isGrayed) = if isGrayed then List2([MenuFlags.MF_GRAYED]) else List2()
         // Ticked while on, as the menu's other switches are, under one name: the one the
@@ -1003,42 +1033,43 @@ type TabStripDecorator(group:WindowGroup) as this =
                         (fun path -> if group.windows.contains hwnd then Services.program.setGroupIcon(hwnd,path)) None)
 
         List2([
-            Some(newTabItem)
-            Some(renameTabItem)
-            (if group.isRenamed(hwnd) then Some(restoreTabNameItem) else None)
-            Some(colorMenu)
-            Some(iconMenu)
-            Some(splitMenu)
-            Some(CmiSeparator)
-            Some(positionItem)
-            Some(alignmentItem)
-            Some(autoHideItem)
-            Some(iconOnlyItem)
-            Some(CmiSeparator)
-            Some(moveMenu)
-            Some(CmiRegular {text=tr Strings.GroupTemplates.saveFromGroup;image=None;flags=List2()
-                             click=fun () -> Services.program.saveGroupTemplate hwnd})
-            Some(pinTabItem)
-            Some(CmiRegular({ text=tr Strings.TabMenu.groupTopmost; image=None; flags=checkedFlag group.alwaysOnTop
-                              click=fun () -> group.run ToggleGroupTopmost }))
-            Some(borderMenu)
-            Some(windowBehaviorMenu)
-            Some(CmiSeparator)
-            Some(sortTabsItem)
-            Some(combineIconsInTaskbar)
-            combineBlockedItem
-            taskbarIconMenu
-            Some(CmiSeparator)
-            Some(closeTabItem)
-            Some(closeMenu)
-            // Named after the program itself, since these choices apply to all its windows.
-            Some(CmiSection(pid.appName))
-            Some(enableTabsItem)
-            Some(groupTabsItem)
-            Some(shortcutsItem)
-            Some(numberItem)
-            Some(CmiSeparator)
-            Some(managerItem)
+            yield Some newTabItem
+            if not background then
+                yield Some renameTabItem
+                if group.isRenamed(hwnd) then yield Some restoreTabNameItem
+                yield Some colorMenu
+                yield Some iconMenu
+                yield Some splitMenu
+            yield Some CmiSeparator
+            yield Some positionItem
+            yield Some alignmentItem
+            yield Some autoHideItem
+            yield Some iconOnlyItem
+            yield Some CmiSeparator
+            if not background then yield Some moveMenu
+            yield Some(CmiRegular {text=tr Strings.GroupTemplates.saveFromGroup;image=None;flags=List2()
+                                   click=fun () -> Services.program.saveGroupTemplate hwnd})
+            if not background then yield Some pinTabItem
+            yield Some(CmiRegular({ text=tr Strings.TabMenu.groupTopmost; image=None; flags=checkedFlag group.alwaysOnTop
+                                    click=fun () -> group.run ToggleGroupTopmost }))
+            yield Some borderMenu
+            yield Some windowBehaviorMenu
+            yield Some CmiSeparator
+            yield Some sortTabsItem
+            yield Some combineIconsInTaskbar
+            yield combineBlockedItem
+            yield taskbarIconMenu
+            if not background then
+                yield Some CmiSeparator
+                yield Some closeTabItem
+                yield Some closeMenu
+                yield Some(CmiSection(pid.appName))
+                yield Some enableTabsItem
+                yield Some groupTabsItem
+                yield Some shortcutsItem
+                yield Some numberItem
+            yield Some CmiSeparator
+            yield Some managerItem
         ]).choose(id)
 
     member private this.initAutoHide() =
@@ -1077,6 +1108,11 @@ type TabStripDecorator(group:WindowGroup) as this =
             cell
         let singleMode = watchChoice "singleTabMode"
         let hideStyle = watchChoice "autoHideStyle"
+        Cell.listen(fun () ->
+            let hide = autoHideCell.value<>"Never" || (singleMode.value<>"Follow" && windowCount.value<=1)
+            if hide<>hideWhenMaximized then
+                hideWhenMaximized <- hide
+                if unified && group.isMaximized.value && this.ts.dock=TabDockTop then this.updateTsPlacement())
         let titleBarHover = propCell("titleBarHover",false)
         let showOnSwitchCell = Cell.create(Services.settings.getValue("showTabsOnSwitch").cast<bool>())
         let showOnSwitchSubscription = Services.settings.notifyValue "showTabsOnSwitch" (fun value ->

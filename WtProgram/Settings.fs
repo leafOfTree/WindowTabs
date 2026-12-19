@@ -215,6 +215,10 @@ type Settings(isStandAlone, ?saveDelay:int) as this =
                             {style with visibility=None
                                         includeTabs=behavior "includeTabs" "borderIncludesTabs" style.includeTabs
                                         activeOnly=behavior "activeOnly" "activeGroupBorderOnly" style.activeOnly}
+                        unifiedBackground = settingsJson.getString("unifiedBackground").def(SettingsCatalog.choiceDefault "unifiedBackground") |> SettingsCatalog.normalizeChoice "unifiedBackground"
+                        tabBarMode =
+                            settingsJson.getString("tabBarMode").def(if settingsJson.getBool("unifiedTabs").def(false) then "Unified" else SettingsCatalog.choiceDefault "tabBarMode")
+                            |> SettingsCatalog.normalizeChoice "tabBarMode"
                         showGroupBorders = settingsJson.getBool("showGroupBorders").def(SettingsCatalog.toggleDefault "showGroupBorders" hasExistingSettings)
                         enableTabbingByDefault = settingsJson.getBool("enableTabbingByDefault").def(SettingsCatalog.toggleDefault "enableTabbingByDefault" hasExistingSettings)
                         combineIconsInTaskbar = settingsJson.getBool("combineIconsInTaskbar").def(SettingsCatalog.toggleDefault "combineIconsInTaskbar" hasExistingSettings)
@@ -351,6 +355,8 @@ type Settings(isStandAlone, ?saveDelay:int) as this =
             settingsJson.setBool("hideInactiveTabs", settings.hideInactiveTabs)
             settingsJson.setBool("showIconsOnly", settings.showIconsOnly)
             settingsJson.["groupBorderStyle"] <- BorderSettings.write settings.groupBorderStyle
+            settingsJson.setString("unifiedBackground", settings.unifiedBackground)
+            settingsJson.setString("tabBarMode", settings.tabBarMode)
             settingsJson.setBool("showGroupBorders", settings.showGroupBorders)
             settingsJson.Remove("borderIncludesTabs") |> ignore
             settingsJson.Remove("activeGroupBorderOnly") |> ignore
@@ -471,7 +477,7 @@ type Settings(isStandAlone, ?saveDelay:int) as this =
             let api = x :> ISettings
             let value = if key="tabSearchScope" then box(SettingsCatalog.normalizeTabSearchScope (unbox value)) else value
             let value = if key="numberLeaderKeys" then box(NumberLeaderKeys.normalize (unbox value)) else value
-            let value = if key="alignment" || key="language" || key="autoHideMode" || key="autoHideStyle" || key="singleTabMode" || key="titleBarDrop" || key="switcherStyle" || key="numberHotKeyModifier" || key="tabColorStyle" || key="tabColorMode" || key="tabPosition" || key="sessionRestore" || key="tabAddButton" || key="activeTabIndicator" || key="tabCloseButton" || key="tabTextWeight" then box(SettingsCatalog.normalizeChoice key (unbox value)) else value
+            let value = if key="alignment" || key="language" || key="autoHideMode" || key="autoHideStyle" || key="singleTabMode" || key="titleBarDrop" || key="switcherStyle" || key="numberHotKeyModifier" || key="tabColorStyle" || key="tabColorMode" || key="tabPosition" || key="sessionRestore" || key="tabAddButton" || key="activeTabIndicator" || key="tabCloseButton" || key="tabTextWeight" || key="tabBarMode" || key="unifiedBackground" then box(SettingsCatalog.normalizeChoice key (unbox value)) else value
             let value = if key="tabColumnWidth" then box(between SettingsCatalog.columnWidthRange (unbox<int> value)) else value
             let value = if key="tabOpacity" then box(between SettingsCatalog.opacityRange (unbox<int> value)) else value
             let value = if key="freehandSimilarity" then box(between SettingsCatalog.freehandSimilarityRange (unbox<int> value)) else value

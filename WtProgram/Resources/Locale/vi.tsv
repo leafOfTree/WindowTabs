@@ -94,13 +94,13 @@ TabMenu.borderCornerRadius	Bán kính góc
 TabMenu.borderBehavior	Hành vi
 TabMenu.borderTabs	Bao gồm thanh thẻ
 TabMenu.borderActiveOnly	Ẩn viền nhóm không hoạt động thay vì làm mờ
-TabMenu.borderOpacityUnit	Độ đục (%)
+TabMenu.borderOpacityUnit	Độ mờ đục (%)
 TabMenu.borderInvalid	Nhập #RRGGBB
 TabMenu.borderHex	Màu HEX tùy chỉnh
 TabMenu.borderMatch	Khớp với góc cửa sổ
 TabMenu.borderCornerHint	Tự động điều chỉnh độ bo góc của viền cho khớp với cửa sổ. Cửa sổ phóng to luôn có góc vuông.
 TabMenu.borderAutoRadius	Bo góc tự động
-TabMenu.borderOpacity	Độ đục của viền nhóm
+TabMenu.borderOpacity	Độ mờ đục của viền nhóm
 TabMenu.showGroupBorder	Hiện viền cho nhóm này
 TabMenu.groupBorder	Viền nhóm
 TabMenu.borderWidth	Độ dày viền nhóm
@@ -331,6 +331,15 @@ Settings.borderIncludesTabs.keywords	bao quanh khung thanh thẻ
 Settings.activeGroupBorderOnly.caption	Chỉ hiện viền nhóm đang hoạt động
 Settings.activeGroupBorderOnly.description	Ẩn viền các nhóm không hoạt động thay vì làm mờ.
 Settings.activeGroupBorderOnly.keywords	tiêu điểm không hoạt động khung
+Settings.unifiedTheme	Chủ đề WindowTabs
+Settings.unifiedCaption	Theo màu thanh tiêu đề
+Settings.unifiedBackground.caption	Màu nền
+Settings.unifiedBackground.keywords	thanh thẻ chủ đề thanh tiêu đề nền màu
+Settings.standardBar	Tiêu chuẩn
+Settings.unifiedBar	Toàn chiều rộng
+Settings.tabBarMode.caption	Chế độ thanh thẻ
+Settings.tabBarMode.description	Ở chế độ Toàn chiều rộng, thanh thẻ phía trên trải dài đến cả hai mép cửa sổ.
+Settings.tabBarMode.keywords	toàn chiều rộng tiêu chuẩn phía trên thanh tiêu đề mép
 Settings.showGroupBorders.caption	Hiện viền nhóm
 Settings.showGroupBorders.description	Vẽ viền quanh nhóm có từ hai cửa sổ trở lên.
 Settings.showGroupBorders.keywords	đường viền khung độ dày bo góc
@@ -474,7 +483,7 @@ Settings.activateOnHover.caption	Chuyển thẻ khi di chuột qua
 Settings.activateOnHover.description	Đặt con trỏ lên thẻ thay vì nhấp chuột.
 Settings.activateOnHover.keywords	di chuột con trỏ
 Settings.tabHoverPreview.caption	Xem trước cửa sổ khi di chuột qua thẻ
-Settings.tabHoverPreview.description	Di chuột lên thẻ không được chọn để xem trước cửa sổ và đọc toàn bộ tiêu đề.
+Settings.tabHoverPreview.description	Di chuột lên thẻ không hoạt động để xem trước cửa sổ và đọc toàn bộ tiêu đề.
 Settings.tabHoverPreview.keywords	hình thu nhỏ ảnh chụp màn hình xem trước di chuột
 Settings.shiftScroll.caption	Chuyển thẻ bằng Shift và con lăn chuột
 Settings.shiftScroll.description	Hoạt động ở mọi vị trí trên cửa sổ đã nhóm. Trên thanh thẻ, không cần giữ Shift.
@@ -487,9 +496,9 @@ Settings.middleClickClose.description	Nhấn con lăn chuột trên thẻ để 
 Settings.middleClickClose.keywords	con lăn chuột giữa nhấp
 Settings.tabTextColor.caption	Văn bản
 Settings.tabOpacity.caption	Độ mờ đục của thẻ (%)
-Settings.tabOpacity.description	Khi giá trị dưới 100%, các thẻ sẽ trong mờ. Di chuột lên thẻ để hiển thị thẻ ở độ đục 100%.
+Settings.tabOpacity.description	Nếu độ mờ đục dưới 100%, các thẻ sẽ hiện rõ hoàn toàn khi bạn di chuột lên thanh thẻ.
 Settings.tabOpacity.keywords	độ trong suốt trong suốt trong mờ alpha
-Settings.activeTabIndicator.caption	Chỉ báo thẻ hiện hoạt
+Settings.activeTabIndicator.caption	Chỉ báo thẻ đang hoạt động
 Settings.activeTabIndicator.description	Chọn cách làm nổi bật thẻ hiện hoạt.
 Settings.activeTabIndicator.keywords	thẻ đã chọn tô sáng
 Settings.indicatorStyles.0	Thanh dài
@@ -505,13 +514,13 @@ Settings.addButtonHover	Khi di chuột qua
 Settings.tabCloseButton.caption	Hiện nút đóng
 Settings.tabCloseButton.description	Chọn những thẻ nào hiển thị nút × để đóng cửa sổ của chúng.
 Settings.tabCloseButton.keywords	nút đóng x ẩn
-Settings.closeOnActiveAndHover	Trên thẻ hiện tại hoặc khi di chuột qua
+Settings.closeOnActiveAndHover	Thẻ đang hoạt động và thẻ dưới con trỏ
 Settings.closeOnActive	Chỉ thẻ đang hoạt động
 Settings.boldAllTabs	Tất cả thẻ
 Settings.tabNormalBgColor.caption	Thẻ không hoạt động
 Settings.tabActiveBgColor.caption	Thẻ đang hoạt động
 Settings.tabHighlightBgColor.caption	Thẻ dưới con trỏ
-Settings.tabFlashBgColor.caption	Thẻ cần chú ý
+Settings.tabFlashBgColor.caption	Thẻ có thông báo
 Settings.tabFlashBgColor.description	Thẻ hiển thị màu này khi cửa sổ cần bạn chú ý, chẳng hạn khi nút của cửa sổ nhấp nháy trên thanh tác vụ.
 Settings.tabFlashBgColor.keywords	thẻ nhấp nháy chú ý cảnh báo nguy hiểm thông báo màu sắc
 Settings.tabStyle.caption	Kiểu thẻ
@@ -634,7 +643,7 @@ Commands.borderActiveOnly.keywords	tiêu điểm không hoạt động khung
 Commands.borderTabs.caption	Bao gồm thanh thẻ trong viền nhóm này
 Commands.borderTabs.description	Vẽ viền quanh cả thanh thẻ đang hiển thị của nhóm này.
 Commands.borderTabs.keywords	bao quanh khung thanh thẻ
-Commands.borderOpacity.description	Đặt độ đục của viền nhóm này. Viền nhóm không hoạt động sẽ mờ đi.
+Commands.borderOpacity.description	Đặt độ mờ đục của viền nhóm này. Viền sẽ mờ đi khi nhóm không hoạt động.
 Commands.borderOpacity.keywords	độ trong suốt khung
 Commands.borderColor.description	Chọn màu viền hoặc dùng màu thẻ đã lưu cho nhóm này.
 Commands.borderColor.keywords	khung đường viền màu nhấn

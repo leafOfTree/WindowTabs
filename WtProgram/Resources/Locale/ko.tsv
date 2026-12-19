@@ -331,6 +331,15 @@ Settings.borderIncludesTabs.keywords	감싸기 윤곽선 탭 표시줄
 Settings.activeGroupBorderOnly.caption	활성 그룹의 테두리만 표시
 Settings.activeGroupBorderOnly.description	비활성 그룹의 테두리를 흐리게 하는 대신 숨깁니다.
 Settings.activeGroupBorderOnly.keywords	포커스 비활성 윤곽선
+Settings.unifiedTheme	WindowTabs 테마
+Settings.unifiedCaption	제목 표시줄 색상 사용
+Settings.unifiedBackground.caption	배경색
+Settings.unifiedBackground.keywords	전체 너비 탭 표시줄 테마 제목 표시줄 배경 색상
+Settings.standardBar	표준
+Settings.unifiedBar	전체 너비
+Settings.tabBarMode.caption	탭 표시줄 모드
+Settings.tabBarMode.description	전체 너비 모드에서는 위쪽 탭 표시줄이 창의 양쪽 가장자리까지 확장됩니다.
+Settings.tabBarMode.keywords	전체 너비 표준 상단 제목 표시줄
 Settings.showGroupBorders.caption	그룹 테두리 표시
 Settings.showGroupBorders.description	창이 두 개 이상인 그룹에 테두리를 표시합니다.
 Settings.showGroupBorders.keywords	윤곽선 두께 모서리
@@ -474,7 +483,7 @@ Settings.activateOnHover.caption	마우스를 올리면 탭 전환
 Settings.activateOnHover.description	클릭하지 않고 탭에 포인터를 올려 두기만 하면 됩니다.
 Settings.activateOnHover.keywords	마우스 오버 호버
 Settings.tabHoverPreview.caption	탭에 마우스를 올리면 창 미리 보기
-Settings.tabHoverPreview.description	선택하지 않은 탭에 포인터를 올리면 창 미리 보기와 전체 제목이 표시됩니다.
+Settings.tabHoverPreview.description	비활성 탭에 마우스를 올리면 창 미리 보기와 전체 제목이 표시됩니다.
 Settings.tabHoverPreview.keywords	미리 보기 축소판 스크린샷
 Settings.shiftScroll.caption	Shift + 스크롤로 탭 전환
 Settings.shiftScroll.description	그룹화된 창 위 어디서나 작동합니다. 탭 표시줄 위에서는 Shift가 필요 없습니다.
@@ -511,7 +520,7 @@ Settings.boldAllTabs	모든 탭
 Settings.tabNormalBgColor.caption	비활성 탭
 Settings.tabActiveBgColor.caption	활성 탭
 Settings.tabHighlightBgColor.caption	마우스를 올린 탭
-Settings.tabFlashBgColor.caption	주의가 필요한 탭
+Settings.tabFlashBgColor.caption	알림이 있는 탭
 Settings.tabFlashBgColor.description	작업 표시줄 단추가 깜박일 때처럼 창에 주의가 필요하면 탭이 이 색으로 표시됩니다.
 Settings.tabFlashBgColor.keywords	깜빡임 주의 알림 경고 색
 Settings.tabStyle.caption	탭 스타일

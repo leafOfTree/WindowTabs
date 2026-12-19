@@ -331,6 +331,15 @@ Settings.borderIncludesTabs.keywords	обводка контур вкладки
 Settings.activeGroupBorderOnly.caption	Показывать рамку только активной группы
 Settings.activeGroupBorderOnly.description	Скрывать рамки неактивных групп, а не затемнять их.
 Settings.activeGroupBorderOnly.keywords	фокус неактивный контур
+Settings.unifiedTheme	Тема WindowTabs
+Settings.unifiedCaption	Цвет строки заголовка
+Settings.unifiedBackground.caption	Цвет фона
+Settings.unifiedBackground.keywords	вкладки тема заголовок окна фон цвет
+Settings.standardBar	Стандартный
+Settings.unifiedBar	Во всю ширину
+Settings.tabBarMode.caption	Режим панели вкладок
+Settings.tabBarMode.description	В режиме «Во всю ширину» верхняя панель вкладок занимает всю ширину окна.
+Settings.tabBarMode.keywords	во всю ширину стандартный сверху заголовок края окна
 Settings.showGroupBorders.caption	Показывать рамки групп
 Settings.showGroupBorders.description	Обводить рамкой группы из двух и более окон.
 Settings.showGroupBorders.keywords	контур граница толщина скругление
@@ -511,7 +520,7 @@ Settings.boldAllTabs	Все вкладки
 Settings.tabNormalBgColor.caption	Неактивная вкладка
 Settings.tabActiveBgColor.caption	Активная вкладка
 Settings.tabHighlightBgColor.caption	Вкладка под указателем
-Settings.tabFlashBgColor.caption	Вкладка, требующая внимания
+Settings.tabFlashBgColor.caption	Вкладка с уведомлением
 Settings.tabFlashBgColor.description	Вкладка принимает этот цвет, когда окно требует внимания, например когда его кнопка мигает на панели задач.
 Settings.tabFlashBgColor.keywords	вкладка мигание внимание предупреждение опасность уведомление цвет
 Settings.tabStyle.caption	Стиль вкладок

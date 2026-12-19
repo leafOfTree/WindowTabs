@@ -317,7 +317,7 @@ Settings.autoHideStyle.keywords	自動隱藏分頁 懸停
 Settings.hideSingleTab.caption	單一視窗隱藏方式
 Settings.hideSingleTab.description	預設沿用自動隱藏設定。
 Settings.hideSingleTab.keywords	單一視窗 單一分頁 跟隨自動隱藏
-Settings.autoHide.caption	自動隱藏分頁
+Settings.autoHide.caption	自動隱藏分頁列
 Settings.autoHide.description	選擇何時隱藏分頁列。
 Settings.autoHide.keywords	收起
 Settings.titleBarDrop.caption	拖曳標題列將視窗分組
@@ -331,12 +331,21 @@ Settings.borderIncludesTabs.keywords	包圍 外框 分頁列
 Settings.activeGroupBorderOnly.caption	只顯示作用中群組的邊框
 Settings.activeGroupBorderOnly.description	隱藏非作用中群組的邊框，而非調暗。
 Settings.activeGroupBorderOnly.keywords	焦點 非作用中 外框
+Settings.unifiedTheme	WindowTabs 主題
+Settings.unifiedCaption	跟隨標題列色彩
+Settings.unifiedBackground.caption	背景色
+Settings.unifiedBackground.keywords	全寬 分頁列 主題 標題列 背景 色彩
+Settings.standardBar	標準
+Settings.unifiedBar	全寬
+Settings.tabBarMode.caption	分頁列模式
+Settings.tabBarMode.description	全寬模式會將頂部分頁列延伸至視窗兩側。
+Settings.tabBarMode.keywords	全寬 標準 貼齊 頂部 標題列
 Settings.showGroupBorders.caption	顯示群組邊框
 Settings.showGroupBorders.description	為含有兩個以上視窗的群組顯示邊框。
 Settings.showGroupBorders.keywords	輪廓 外框 粗細 圓角
 Settings.iconsOnly.description	分頁只顯示圖示，不顯示標題。
 Settings.iconsOnly.keywords	緊湊 標題
-Settings.showTabsOnSwitch.caption	切換後短暫顯示分頁
+Settings.showTabsOnSwitch.caption	切換後短暫顯示分頁列
 Settings.showTabsOnSwitch.description	分頁列會顯示約一秒，方便您確認目前選取的分頁。
 Settings.showTabsOnSwitch.keywords	短暫顯示
 Settings.tabPosition.caption	分頁列位置
@@ -474,7 +483,7 @@ Settings.activateOnHover.caption	滑鼠指向分頁時切換到該分頁
 Settings.activateOnHover.description	滑鼠停在分頁上即可，無需點選。
 Settings.activateOnHover.keywords	滑鼠指向 游標停留
 Settings.tabHoverPreview.caption	滑鼠指向分頁時預覽視窗
-Settings.tabHoverPreview.description	將滑鼠指標停在未選取的分頁上，即可預覽視窗並查看完整標題。
+Settings.tabHoverPreview.description	將滑鼠指標移到非作用中分頁上，即可預覽視窗並查看完整標題。
 Settings.tabHoverPreview.keywords	縮圖 截圖 預覽 懸停
 Settings.shiftScroll.caption	按住 Shift 並捲動滾輪以切換分頁
 Settings.shiftScroll.description	在群組內視窗的任一位置按住 Shift 並捲動滾輪即可切換分頁。在分頁列上則不必按 Shift。
@@ -487,7 +496,7 @@ Settings.middleClickClose.description	在分頁上按下滑鼠滾輪即可關閉
 Settings.middleClickClose.keywords	中鍵 滾輪
 Settings.tabTextColor.caption	文字
 Settings.tabOpacity.caption	分頁不透明度（%）
-Settings.tabOpacity.description	低於 100% 時，分頁會呈現半透明。將滑鼠指標移到分頁上時，分頁會變為不透明。
+Settings.tabOpacity.description	不透明度低於 100% 時，滑鼠指向的分頁會變為完全不透明。
 Settings.tabOpacity.keywords	透明度 透明 半透明
 Settings.activeTabIndicator.caption	作用中分頁指示器
 Settings.activeTabIndicator.description	選擇如何突顯作用中分頁。
@@ -505,8 +514,8 @@ Settings.addButtonHover	滑鼠指向時
 Settings.tabCloseButton.caption	顯示關閉按鈕
 Settings.tabCloseButton.description	選擇要在哪些分頁上顯示關閉視窗的 × 按鈕。
 Settings.tabCloseButton.keywords	關閉按鈕 叉 隱藏
-Settings.closeOnActiveAndHover	目前的分頁及滑鼠指向的分頁
-Settings.closeOnActive	僅目前分頁
+Settings.closeOnActiveAndHover	作用中分頁和滑鼠指向的分頁
+Settings.closeOnActive	僅作用中分頁
 Settings.boldAllTabs	所有分頁
 Settings.tabNormalBgColor.caption	非作用中分頁
 Settings.tabActiveBgColor.caption	作用中分頁

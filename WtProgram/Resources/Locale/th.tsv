@@ -331,6 +331,15 @@ Settings.borderIncludesTabs.keywords	ล้อม กรอบ แถบแท�
 Settings.activeGroupBorderOnly.caption	แสดงเฉพาะเส้นขอบกลุ่มที่ใช้งานอยู่
 Settings.activeGroupBorderOnly.description	ซ่อนเส้นขอบกลุ่มที่ไม่ได้ใช้งานแทนการหรี่สี
 Settings.activeGroupBorderOnly.keywords	โฟกัส ไม่ใช้งาน กรอบ
+Settings.unifiedTheme	ธีม WindowTabs
+Settings.unifiedCaption	ใช้สีเดียวกับแถบชื่อเรื่อง
+Settings.unifiedBackground.caption	สีพื้นหลัง
+Settings.unifiedBackground.keywords	แถบแท็บ ธีม แถบชื่อเรื่อง พื้นหลัง สี
+Settings.standardBar	มาตรฐาน
+Settings.unifiedBar	เต็มความกว้าง
+Settings.tabBarMode.caption	โหมดแถบแท็บ
+Settings.tabBarMode.description	ในโหมดเต็มความกว้าง แถบแท็บด้านบนจะขยายไปจนถึงขอบหน้าต่างทั้งสองด้าน
+Settings.tabBarMode.keywords	เต็มความกว้าง มาตรฐาน ด้านบน แถบชื่อเรื่อง ขอบ
 Settings.showGroupBorders.caption	แสดงเส้นขอบกลุ่ม
 Settings.showGroupBorders.description	ล้อมกลุ่มที่มีหน้าต่างตั้งแต่สองบานขึ้นไปด้วยเส้นขอบ
 Settings.showGroupBorders.keywords	กรอบ เส้นขอบ ความหนา มุมโค้ง
@@ -474,7 +483,7 @@ Settings.activateOnHover.caption	สลับแท็บเมื่อวา�
 Settings.activateOnHover.description	วางตัวชี้เมาส์ค้างไว้บนแท็บแทนการคลิก
 Settings.activateOnHover.keywords	วางตัวชี้เมาส์ ชี้เมาส์
 Settings.tabHoverPreview.caption	แสดงตัวอย่างหน้าต่างเมื่อวางตัวชี้เมาส์เหนือแท็บ
-Settings.tabHoverPreview.description	วางตัวชี้เมาส์ค้างไว้บนแท็บที่ไม่ได้เลือกเพื่อดูตัวอย่างหน้าต่างและชื่อเต็ม
+Settings.tabHoverPreview.description	วางตัวชี้เมาส์บนแท็บที่ไม่ได้ใช้งานเพื่อดูตัวอย่างหน้าต่างและชื่อเต็ม
 Settings.tabHoverPreview.keywords	ภาพขนาดย่อ ภาพหน้าจอ ตัวอย่าง วางเมาส์
 Settings.shiftScroll.caption	สลับแท็บโดยกด Shift แล้วหมุนล้อเมาส์
 Settings.shiftScroll.description	ใช้งานได้ทุกตำแหน่งเหนือหน้าต่างที่จัดกลุ่มไว้ หากอยู่เหนือแถบแท็บไม่จำเป็นต้องกด Shift
@@ -505,13 +514,13 @@ Settings.addButtonHover	เมื่อวางตัวชี้เมาส�
 Settings.tabCloseButton.caption	แสดงปุ่มปิด
 Settings.tabCloseButton.description	กำหนดว่าจะแสดงปุ่ม × สำหรับปิดหน้าต่างบนแท็บใด
 Settings.tabCloseButton.keywords	ปุ่มปิด กากบาท x ซ่อน
-Settings.closeOnActiveAndHover	บนแท็บที่ใช้งานหรือเมื่อวางตัวชี้เมาส์
+Settings.closeOnActiveAndHover	แท็บที่ใช้งานและแท็บใต้ตัวชี้เมาส์
 Settings.closeOnActive	เฉพาะแท็บที่ใช้งาน
 Settings.boldAllTabs	แท็บทั้งหมด
 Settings.tabNormalBgColor.caption	แท็บที่ไม่ได้ใช้งาน
 Settings.tabActiveBgColor.caption	แท็บที่ใช้งาน
-Settings.tabHighlightBgColor.caption	แท็บที่ตัวชี้เมาส์วางอยู่
-Settings.tabFlashBgColor.caption	แท็บที่ต้องการความสนใจ
+Settings.tabHighlightBgColor.caption	แท็บใต้ตัวชี้เมาส์
+Settings.tabFlashBgColor.caption	แท็บที่มีการแจ้งเตือน
 Settings.tabFlashBgColor.description	แท็บจะแสดงสีนี้เมื่อหน้าต่างแจ้งให้คุณทราบว่ามีสิ่งที่ต้องดู เช่น เมื่อปุ่มบนแถบงานกะพริบ
 Settings.tabFlashBgColor.keywords	แท็บ กะพริบ ความสนใจ แจ้งเตือน อันตราย สี
 Settings.tabStyle.caption	รูปแบบแท็บ

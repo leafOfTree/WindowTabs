@@ -323,14 +323,23 @@ Settings.autoHide.keywords	samenvouwen inklappen verbergen collapse
 Settings.titleBarDrop.caption	Vensters groeperen door titelbalken te slepen
 Settings.titleBarDrop.description	Sleep het venster aan de titelbalk. Laat los zodra het tabblad dicht bij dat van een ander venster staat.
 Settings.titleBarDrop.keywords	slepen neerzetten venster samenvoegen
-Settings.groupBorderStyle.description	Pas de standaardrand aan en kies of de tabbalk binnen de rand valt.
+Settings.groupBorderStyle.description	Pas de standaardrand aan en kies of de tabbladbalk binnen de rand valt.
 Settings.groupBorderStyle.keywords	omtrek kader HEX afronding dekking dikte kleur straal tabbalk actief inactief gedrag
 Settings.borderIncludesTabs.caption	Tabbalk binnen de groepsrand plaatsen
-Settings.borderIncludesTabs.description	Trek de rand om de zichtbare tabbalk buiten het venster.
+Settings.borderIncludesTabs.description	Trek de rand om de zichtbare tabbladbalk buiten het venster.
 Settings.borderIncludesTabs.keywords	omsluiten kader tabbalk
 Settings.activeGroupBorderOnly.caption	Alleen de rand van de actieve groep tonen
 Settings.activeGroupBorderOnly.description	Verberg inactieve groepsranden in plaats van ze te dimmen.
 Settings.activeGroupBorderOnly.keywords	focus inactief omtrek
+Settings.unifiedTheme	WindowTabs-thema
+Settings.unifiedCaption	Kleur van de titelbalk
+Settings.unifiedBackground.caption	Achtergrondkleur
+Settings.unifiedBackground.keywords	tabbladbalk thema titelbalk achtergrond kleur
+Settings.standardBar	Standaard
+Settings.unifiedBar	Volledige breedte
+Settings.tabBarMode.caption	Modus van de tabbladbalk
+Settings.tabBarMode.description	Bij ‘Volledige breedte’ loopt de bovenste tabbladbalk van de ene vensterrand tot de andere.
+Settings.tabBarMode.keywords	volledige breedte standaard boven titelbalk vensterrand
 Settings.showGroupBorders.caption	Groepsranden tonen
 Settings.showGroupBorders.description	Toon een rand om groepen van twee of meer vensters.
 Settings.showGroupBorders.keywords	omtrek kader dikte afronding
@@ -503,7 +512,7 @@ Settings.tabAddButton.caption	Knop voor een nieuw tabblad tonen
 Settings.tabAddButton.keywords	plus toevoegen bestaand venster aanwijzen tonen verbergen
 Settings.addButtonHover	Bij aanwijzen
 Settings.tabCloseButton.caption	Sluitknoppen tonen
-Settings.tabCloseButton.description	Bepaalt op welke tabbladen de × wordt weergegeven waarmee het venster wordt gesloten.
+Settings.tabCloseButton.description	Kies op welke tabbladen de sluitknop (×) verschijnt.
 Settings.tabCloseButton.keywords	sluitknop sluiten x verbergen
 Settings.closeOnActiveAndHover	Op het actieve tabblad en bij aanwijzen
 Settings.closeOnActive	Alleen actief tabblad
@@ -511,7 +520,7 @@ Settings.boldAllTabs	Alle tabbladen
 Settings.tabNormalBgColor.caption	Inactief tabblad
 Settings.tabActiveBgColor.caption	Actief tabblad
 Settings.tabHighlightBgColor.caption	Tabblad onder de aanwijzer
-Settings.tabFlashBgColor.caption	Tabblad dat om aandacht vraagt
+Settings.tabFlashBgColor.caption	Tabblad met een melding
 Settings.tabFlashBgColor.description	Het tabblad krijgt deze kleur als het venster om aandacht vraagt, bijvoorbeeld wanneer de knop op de taakbalk knippert.
 Settings.tabFlashBgColor.keywords	tabblad knipperen aandacht waarschuwing gevaar melding kleur
 Settings.tabStyle.caption	Tabbladstijl
@@ -632,7 +641,7 @@ Commands.borderActiveOnly.caption	Rand alleen tonen als deze groep actief is
 Commands.borderActiveOnly.description	Verberg deze groepsrand als een ander venster actief is.
 Commands.borderActiveOnly.keywords	focus inactief omtrek
 Commands.borderTabs.caption	Tabbalk binnen de rand van deze groep plaatsen
-Commands.borderTabs.description	Trek de rand om de zichtbare tabbalk van deze groep.
+Commands.borderTabs.description	Trek de rand om de zichtbare tabbladbalk van deze groep.
 Commands.borderTabs.keywords	omsluiten kader tabbalk
 Commands.borderOpacity.description	Stel de dekking van deze groepsrand in. Inactieve randen worden gedimd.
 Commands.borderOpacity.keywords	transparantie omtrek

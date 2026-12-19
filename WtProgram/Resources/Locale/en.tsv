@@ -331,13 +331,22 @@ Settings.borderIncludesTabs.keywords	wrap frame strip
 Settings.activeGroupBorderOnly.caption	Only show the active group’s border
 Settings.activeGroupBorderOnly.description	Hide inactive group borders instead of dimming them.
 Settings.activeGroupBorderOnly.keywords	focus inactive outline
+Settings.unifiedTheme	WindowTabs theme
+Settings.unifiedCaption	Match title bar color
+Settings.unifiedBackground.caption	Background color
+Settings.unifiedBackground.keywords	unified tab bar theme title bar background color
+Settings.standardBar	Standard
+Settings.unifiedBar	Full width
+Settings.tabBarMode.caption	Tab bar mode
+Settings.tabBarMode.description	Full width makes the top tab bar span the entire window.
+Settings.tabBarMode.keywords	full width joined header title bar
 Settings.showGroupBorders.caption	Show group borders
 Settings.showGroupBorders.description	Outline groups of two or more windows.
 Settings.showGroupBorders.keywords	outline frame thickness rounding
 Settings.iconsOnly.description	Tabs show their icons without titles.
 Settings.iconsOnly.keywords	compact titles
 Settings.showTabsOnSwitch.caption	Show tabs briefly after switching
-Settings.showTabsOnSwitch.description	Shows the tab bar for about a second.
+Settings.showTabsOnSwitch.description	The tab bar stays visible for about a second.
 Settings.showTabsOnSwitch.keywords	peek
 Settings.tabPosition.caption	Position tabs
 Settings.tabPosition.keywords	move vertical horizontal sidebar top bottom left right
@@ -511,8 +520,8 @@ Settings.boldAllTabs	All tabs
 Settings.tabNormalBgColor.caption	Inactive tab
 Settings.tabActiveBgColor.caption	Active tab
 Settings.tabHighlightBgColor.caption	Hovered tab
-Settings.tabFlashBgColor.caption	Tab asking for attention
-Settings.tabFlashBgColor.description	This color appears when the window requests attention, such as when its taskbar button flashes.
+Settings.tabFlashBgColor.caption	Tab with an alert
+Settings.tabFlashBgColor.description	Tabs use this color when a window needs your attention, for example when its taskbar button flashes.
 Settings.tabFlashBgColor.keywords	tab flash attention alert danger notify blink color colour
 Settings.tabStyle.caption	Tab style
 Settings.tabStyle.description	Choose a tab shape. Side tabs always use Floating.

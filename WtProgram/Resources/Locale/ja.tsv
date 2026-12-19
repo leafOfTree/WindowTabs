@@ -317,7 +317,7 @@ Settings.autoHideStyle.keywords	タブ 自動非表示 マウスオーバー ポ
 Settings.hideSingleTab.caption	ウィンドウが1つのときの非表示方法
 Settings.hideSingleTab.description	既定では自動非表示の設定に従います。
 Settings.hideSingleTab.keywords	単一タブ 自動的に隠す
-Settings.autoHide.caption	タブを自動的に隠す
+Settings.autoHide.caption	タブバーを自動的に隠す
 Settings.autoHide.description	タブバーを隠すタイミングを選択します。
 Settings.autoHide.keywords	折りたたみ
 Settings.titleBarDrop.caption	タイトルバーをドラッグしてグループ化
@@ -331,18 +331,27 @@ Settings.borderIncludesTabs.keywords	囲む 枠線 タブバー
 Settings.activeGroupBorderOnly.caption	アクティブなグループの枠のみ表示
 Settings.activeGroupBorderOnly.description	非アクティブな枠を薄くせずに隠します。
 Settings.activeGroupBorderOnly.keywords	フォーカス 非アクティブ 枠線
+Settings.unifiedTheme	WindowTabs のテーマ
+Settings.unifiedCaption	タイトルバーの色に合わせる
+Settings.unifiedBackground.caption	背景色
+Settings.unifiedBackground.keywords	タブバー テーマ タイトルバー 背景 色
+Settings.standardBar	標準
+Settings.unifiedBar	全幅
+Settings.tabBarMode.caption	タブバーのモード
+Settings.tabBarMode.description	全幅にすると、上部のタブバーがウィンドウの左右両端まで広がります。
+Settings.tabBarMode.keywords	全幅 標準 幅いっぱい 上部 タイトルバー
 Settings.showGroupBorders.caption	グループ枠を表示
 Settings.showGroupBorders.description	ウィンドウが 2 つ以上あるグループを枠で囲みます。
 Settings.showGroupBorders.keywords	枠線 太さ 輪郭 角丸
 Settings.iconsOnly.description	タブにタイトルを出さず、アイコンだけを表示します。
 Settings.iconsOnly.keywords	コンパクト タイトル
-Settings.showTabsOnSwitch.caption	切り替え後にタブを一時的に表示
+Settings.showTabsOnSwitch.caption	切り替え後にタブバーを一時的に表示
 Settings.showTabsOnSwitch.description	タブバーを約 1 秒間表示し、どのタブが選択されているか確認できるようにします。
 Settings.showTabsOnSwitch.keywords	一時表示
 Settings.tabPosition.caption	タブバーの位置
 Settings.tabPosition.keywords	移動 縦 横 サイドバー 上 下 左 右
 Settings.tabColumnWidthHint	左右に配置したタブバーの端をドラッグすると、グループごとに幅を変更できます。最小幅ではアイコンのみが表示されます。
-Settings.tabColumnWidth.caption	縦タブ幅
+Settings.tabColumnWidth.caption	縦型タブバーの幅
 Settings.tabColumnWidth.keywords	縦 サイドバー 幅 サイズ
 Settings.tabAlignment.caption	タブの配置
 Settings.tabAlignment.description	タブ上でマウスの右ボタンを押したまま、ウィンドウの端に沿ってタブバーをドラッグすることもできます。
@@ -474,13 +483,13 @@ Settings.activateOnHover.caption	ポインターを合わせるとタブを切�
 Settings.activateOnHover.description	クリックしなくても、タブにポインターを置くだけで済みます。
 Settings.activateOnHover.keywords	マウスオーバー
 Settings.tabHoverPreview.caption	タブにポインターを合わせるとウィンドウをプレビュー
-Settings.tabHoverPreview.description	選択中以外のタブにポインターを合わせると、ウィンドウのプレビューとタイトル全体が表示されます。
+Settings.tabHoverPreview.description	非アクティブなタブにポインターを合わせると、ウィンドウのプレビューとタイトル全体が表示されます。
 Settings.tabHoverPreview.keywords	サムネイル スクリーンショット プレビュー
 Settings.shiftScroll.caption	Shift + スクロールでタブを切り替え
 Settings.shiftScroll.description	グループ化されたウィンドウ上ならどこでも使えます。タブバー上では Shift は不要です。
 Settings.shiftScroll.keywords	ホイール
 Settings.ctrlScroll.caption	Ctrl + スクロールでタブを移動
-Settings.ctrlScroll.description	Ctrl キーを押しながらタブバー上でスクロールすると、選択中のタブの位置を変更できます。
+Settings.ctrlScroll.description	タブバー上で Ctrl キーを押しながらスクロールすると、アクティブなタブの位置を変更できます。
 Settings.ctrlScroll.keywords	ホイール 並べ替え
 Settings.middleClickClose.caption	中クリックでタブを閉じる
 Settings.middleClickClose.description	タブ上でホイールを押すと、そのウィンドウを閉じます。
@@ -489,9 +498,9 @@ Settings.tabTextColor.caption	文字
 Settings.tabOpacity.caption	タブの不透明度 (%)
 Settings.tabOpacity.description	100% 未満にするとタブが半透明になり、ポインターを合わせると不透明になります。
 Settings.tabOpacity.keywords	透明度 透明 半透明
-Settings.activeTabIndicator.caption	アクティブなタブの印
+Settings.activeTabIndicator.caption	アクティブなタブの目印
 Settings.activeTabIndicator.description	アクティブなタブの強調方法を選択します。
-Settings.activeTabIndicator.keywords	選択中のタブ 強調 ハイライト
+Settings.activeTabIndicator.keywords	アクティブなタブ 選択中のタブ 強調 ハイライト
 Settings.indicatorStyles.0	長いバー
 Settings.indicatorStyles.1	短いバー
 Settings.indicatorStyles.2	側面のバー
@@ -505,7 +514,7 @@ Settings.addButtonHover	ホバー時
 Settings.tabCloseButton.caption	閉じるボタンを表示
 Settings.tabCloseButton.description	ウィンドウを閉じる × ボタンを表示するタブを選びます。
 Settings.tabCloseButton.keywords	閉じるボタン × 非表示
-Settings.closeOnActiveAndHover	選択中のタブとポインターを合わせたタブ
+Settings.closeOnActiveAndHover	アクティブなタブとホバー中のタブ
 Settings.closeOnActive	アクティブなタブのみ
 Settings.boldAllTabs	すべてのタブ
 Settings.tabNormalBgColor.caption	非アクティブなタブ
