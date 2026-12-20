@@ -194,6 +194,8 @@ document.addEventListener('play', event => {
 }, true);
 
 const tourCover = document.querySelector('.tour-cover');
+const tourPoster = tourCover.parentElement;
+const tourPlay = tourPoster.querySelector('.tour-play');
 const englishTour = tourCover.href;
 // All language editions share the same timeline and audio.
 const tourVideo = document.createElement('video');
@@ -234,7 +236,7 @@ function loadTour(url, position, play) {
     if (url !== englishTour) {
       loadTour(englishTour, position, play);
     } else {
-      tourPlayer.replaceWith(tourCover);
+      tourPlayer.replaceWith(tourPoster);
     }
   };
   if (tourVideo.src !== url || tourVideo.error) tourVideo.src = url;
@@ -258,16 +260,16 @@ function syncTourLanguage() {
 syncTourLanguage();
 window.addEventListener('load', scheduleTour, {once: true});
 document.addEventListener('site-languagechange', syncTourLanguage);
-tourCover.addEventListener('keydown', event => {
-  if (event.key !== ' ' || event.defaultPrevented || event.isComposing ||
-      event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+// Keep the MP4 link available, with a single keyboard stop for playback.
+tourCover.tabIndex = -1;
+tourPlay.disabled = false;
+tourPoster.addEventListener('click', event => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+    if (tourPlay.contains(event.target)) window.open(tourCover.href, '_blank', 'noopener');
+    return;
+  }
   event.preventDefault();
-  if (!event.repeat) tourCover.click();
-});
-tourCover.addEventListener('click', event => {
-  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-  event.preventDefault();
-  tourCover.replaceWith(tourPlayer);
+  tourPoster.replaceWith(tourPlayer);
   loadTour(tourCover.href, 0, true);
   tourVideo.focus({preventScroll: true});
 });

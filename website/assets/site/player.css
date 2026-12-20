@@ -29,14 +29,16 @@
 #wt-claude .hero-copy .small{margin-top:8px}
 #wt-claude .tour{width:100%;margin:0;min-width:0;border-radius:16px}
 #wt-claude .tour .media-player{border-radius:inherit}
-#wt-claude .tour-cover,#wt-claude .tour video{background:#040919;box-shadow:0 12px 50px #04091920}
+#wt-claude .tour-poster,#wt-claude .tour video{background:#040919;box-shadow:0 12px 50px #04091920}
 #wt-claude .tour video,#wt-claude .tour img{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:inherit}
-#wt-claude .tour-cover{display:grid;place-items:center;border-radius:inherit;text-decoration:none}
-#wt-claude .tour-cover img,#wt-claude .tour-cover span{grid-area:1/1}
-#wt-claude .tour-cover span{position:relative;display:flex;align-items:center;gap:12px;color:white;background:#0e1932e8;border:1px solid #ffffff70;padding:14px 24px;border-radius:40px;font:600 16px system-ui;box-shadow:0 6px 30px #03091799}
-#wt-claude .tour-cover small{color:#c7d6e2}
-#wt-claude .tour-cover:is(:hover,:focus-visible) span{background:#213259}
-@media(max-width:500px){#wt-claude .tour-cover span{font-size:14px;padding:11px 15px;gap:8px}}
+#wt-claude .tour-poster{display:grid;place-items:center;border-radius:inherit}
+#wt-claude .tour-cover{width:100%;border-radius:inherit}
+#wt-claude .tour-play:disabled{pointer-events:none}
+#wt-claude .tour-cover,#wt-claude .tour-play{grid-area:1/1}
+#wt-claude .tour-play{position:relative;cursor:pointer;display:flex;align-items:center;gap:12px;color:white;background:#0e1932e8;border:1px solid #ffffff70;padding:14px 24px;border-radius:40px;font:600 16px system-ui;box-shadow:0 6px 30px #03091799}
+#wt-claude .tour-play small{color:#c7d6e2}
+#wt-claude .tour-poster:is(:hover,:focus-within) .tour-play{background:#213259}
+@media(max-width:500px){#wt-claude .tour-play{font-size:14px;padding:11px 15px;gap:8px}}
 @media(max-width:760px){#wt-claude .hero{padding-top:28px;gap:14px}#wt-claude .hero-copy h1{font-size:28px;margin-bottom:26px}}
 
 @media(min-width:761px){#wt-claude>.inside:first-child{min-height:100svh}}
