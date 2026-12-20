@@ -21,6 +21,7 @@ function createPlayer(video, number, withAudio = false) {
   const fullscreen = controls.querySelector('.media-fullscreen');
   const label = key => translate(key).replace('{n}', number);
   seek.after(time);
+  addSeekPreview(seek, controls);
   if (withAudio) addVolumeControls(video, fullscreen);
 
   function updateLabels() {
@@ -69,6 +70,36 @@ function createPlayer(video, number, withAudio = false) {
   });
   update();
   return player;
+}
+
+function addSeekPreview(seek, controls) {
+  const preview = document.createElement('span');
+  preview.className = 'media-preview';
+  preview.setAttribute('aria-hidden', 'true');
+  preview.hidden = true;
+  controls.append(preview);
+
+  function show(event) {
+    if (seek.disabled) return;
+    const rect = seek.getBoundingClientRect();
+    // The range thumb stops half a thumb-width inside each end.
+    const radius = parseFloat(getComputedStyle(seek).getPropertyValue('--thumb-size')) / 2;
+    const travel = rect.width - 2 * radius;
+    if (travel <= 0) return;
+    const x = Math.max(0, Math.min(travel, event.clientX - rect.left - radius));
+    preview.textContent = clock(x / travel * Number(seek.max));
+    preview.style.left = (rect.left - controls.getBoundingClientRect().left + radius + x) + 'px';
+    preview.hidden = false;
+  }
+  const hide = () => { preview.hidden = true; };
+  for (const type of ['pointerenter', 'pointermove', 'pointerdown']) seek.addEventListener(type, show);
+  seek.addEventListener('pointerleave', hide);
+  seek.addEventListener('pointercancel', hide);
+  seek.addEventListener('pointerup', event => {
+    if (event.pointerType !== 'mouse' || !seek.matches(':hover')) hide();
+  });
+  document.addEventListener('fullscreenchange', hide);
+  document.addEventListener('site-languagechange', hide);
 }
 
 function addVolumeControls(video, fullscreen) {
