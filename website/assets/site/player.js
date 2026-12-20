@@ -258,15 +258,9 @@ function syncTourLanguage() {
 syncTourLanguage();
 window.addEventListener('load', scheduleTour, {once: true});
 document.addEventListener('site-languagechange', syncTourLanguage);
-document.addEventListener('keydown', event => {
+tourCover.addEventListener('keydown', event => {
   if (event.key !== ' ' || event.defaultPrevented || event.isComposing ||
-      event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !tourCover.isConnected) return;
-  // Allow Space on arrival without stealing focus or page scrolling further down.
-  if (event.target !== tourCover) {
-    if (event.target !== document.body || window.scrollY > 0) return;
-    const cover = tourCover.getBoundingClientRect();
-    if (!cover.height || cover.top + cover.height / 2 > window.innerHeight) return;
-  }
+      event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
   if (!event.repeat) tourCover.click();
 });

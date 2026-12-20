@@ -279,7 +279,7 @@ root.querySelectorAll('[data-workflow]').forEach(button=>button.addEventListener
  root.querySelectorAll('[data-workflow-copy]').forEach(item=>item.classList.toggle('is-current',item.dataset.workflowCopy===key));
 }));
 
-document.querySelectorAll('[data-core], .copy-trigger').forEach(button=>button.addEventListener('click',()=>{const key=button.dataset.core || button.dataset.select;document.querySelectorAll('[data-core]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.core===key)));document.querySelectorAll('[data-core-panel]').forEach(p=>p.hidden=p.dataset.corePanel!==key);document.querySelectorAll('[data-core-copy]').forEach(a=>a.classList.toggle('is-current',a.dataset.coreCopy===key));}));</script><script src="assets/site/preferences.js?v=9"></script><script src="assets/site/player.js?v=16"></script><script>
+document.querySelectorAll('[data-core], .copy-trigger').forEach(button=>button.addEventListener('click',()=>{const key=button.dataset.core || button.dataset.select;document.querySelectorAll('[data-core]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.core===key)));document.querySelectorAll('[data-core-panel]').forEach(p=>p.hidden=p.dataset.corePanel!==key);document.querySelectorAll('[data-core-copy]').forEach(a=>a.classList.toggle('is-current',a.dataset.coreCopy===key));}));</script><script src="assets/site/preferences.js?v=9"></script><script src="assets/site/player.js?v=17"></script><script>
 document.querySelectorAll('[data-download-exe]').forEach(link => {
   const wrap = document.createElement('span');
   wrap.className = 'download-anchor';
