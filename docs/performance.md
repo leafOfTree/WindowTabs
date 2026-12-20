@@ -293,6 +293,43 @@ pages built and General visible. Most of the elapsed time fell between
 the form's `DpiChanged` and `Rescaled` handlers. These synthetic messages
 measure responsiveness during scaling, without measuring keyboard hook latency.
 
+## Main thread responsiveness and resident resources, 2026-12-20
+
+A temporary 64-bit Release host ran on a hidden desktop twice per taskbar
+mode. It started with 20 fixture windows, combined three into a group, then
+opened 12 more individually. It supplied the shell creation notification for
+each new window and simulated reordering through the strip's drag target.
+A worker sent a synchronous `WM_NULL` to a hidden main-thread form 4 ms after
+each reply. These are pooled message waits during each phase, including the
+time between actions. They do not measure input-to-paint latency.
+
+| Phase | Actions | Message samples | p95 (ms) | Max (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| Switch tabs | 144 | 1038 | 3.1 | 7.8 |
+| Switch between groups | 96 | 682 | 2.0 | 11.0 |
+| Open a window | 48 | 900 | 1.5 | 6.2 |
+| Drag within one strip | 32 | 855 | 2.1 | 12.1 |
+| Release the tab | 32 | 390 | 17.4 | 31.8 |
+
+All 144 tab selections and 32 reorders took effect. No scans ran during
+movement. Before the change, each release triggered one synchronous full
+scan of 32 windows in 30 groups, with a median of 21.2 ms and a maximum
+of 31.3 ms.
+
+Repeating this fixture with the in-strip release path gave 32 successful
+reorders and zero scans on release. Across 372 release-phase messages the
+p95 was 9.3 ms and the maximum was 15.4 ms. The fixture calls the strip and
+desktop callbacks directly. GroupOperations separately checks that the
+controller distinguishes an uninterrupted drag from a tab that leaves
+and returns.
+
+When switching between three separate groups about every 105 ms, the target
+ranked first among their windows at the next check in 79 of 96 cases. Spacing
+requests about 300 ms apart gave 48 of 48 at both 105 ms and 300 ms. During
+that follow-up Windows rejected all foreground activation attempts on the
+hidden desktop, including retries. Stacking order alone cannot confirm focus
+or predict the time to switch on the interactive desktop.
+
 ## Idle memory: 2026-11-09
 
 Reported against 2026.11.5: about 200 MB working set and 155 MB private bytes at idle,

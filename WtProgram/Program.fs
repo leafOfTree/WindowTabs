@@ -183,7 +183,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
     // Native events can pump during startup, before the filter is registered in run.
     // The initial full refresh processes those windows once the services are ready.
     let refreshQueue = lifetime.Own(new WindowRefreshQueue(30, this.updateChangedWindows, this.updateAppWindows,
-                                            isReady=(fun () -> Services.has<IFilterService>() && Services.has<IProgram>())))
+                                            isReady=(fun () -> Services.has<IFilterService>() && Services.has<IProgram>() && not Services.desktop.isDragging)))
     /// When each new auto-grouped window was first seen before Windows placed it on a desktop.
     let awaitingDesktop = Dictionary<IntPtr,DateTime>()
     /// Windows this run has grouped. Only the first grouping of a window restores its saved
@@ -242,7 +242,10 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                                                         rediscover=refreshQueue.RequestWindow))
     let groupTemplates = lifetime.Own(new GroupTemplateLauncher(launches))
     /// Automatic groups of one app that have come to share a desktop are looked for at most once a second.
-    let mergeSoon = lifetime.Own(new CoalescedAction(1000, fun () -> this.mergeAutoGroups()))
+    let mutable mergeAfterDrag = false
+    let mergeSoon = lifetime.Own(new CoalescedAction(1000, fun () ->
+        if Services.desktop.isDragging then mergeAfterDrag <- true
+        else this.mergeAutoGroups()))
     let mutable recordingShortcut = false
     /// The shell sees a window go full screen a moment after it does, so an event is followed by
     /// a few checks over the next two seconds rather than one; nothing runs between events.
@@ -772,7 +775,8 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
             Some(target,found |> Option.map(fun group -> group :> IGroup))
 
     member this.updateAppWindows() = RuntimeMetrics.measure(fun () ->
-        if this.desktop.isDragging.not then
+        if this.desktop.isDragging then refreshQueue.RequestAll()
+        else
             if inShutdown.value.not then
                 let windows = StartupTrace.measure "scan.enumerate" (fun () -> os.windowsInZorder)
                 windows.iter <| fun window ->
@@ -787,7 +791,9 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
         this.exitIfNeeded() )
 
     member this.updateChangedWindows(handles:IntPtr array) = RuntimeMetrics.measure(fun () ->
-        if not this.desktop.isDragging && not inShutdown.value then
+        if this.desktop.isDragging then
+            for hwnd in handles do refreshQueue.RequestWindow hwnd
+        elif not inShutdown.value then
             for hwnd in handles do
                 let window = os.windowFromHwnd(hwnd)
                 let exists = window.isWindow
@@ -885,7 +891,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                     (appOf group).IsSome -> Some group
                 | _ -> None)
         let shared = auto |> List.countBy appOf |> List.exists(fun (_,count) -> count>1)
-        if not this.desktop.isDragging && shared then
+        if shared then
             // A group is where its front tab is, as Windows reports it now: a desktop remembered or
             // guessed from the one in view merged groups from different desktops.
             let zorders = os.windowZorders
@@ -2251,8 +2257,16 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
             droppedTabs.Add hwnd |> ignore
             isDroppedAndAwaitingGrouping.map <| fun s -> s.add hwnd
 
-        member x.dragEnd() = 
-            this.updateAppWindows()
+        member x.dragEnd(stayedInStrip) =
+            if mergeAfterDrag then
+                mergeAfterDrag <- false
+                mergeSoon.Request()
+            if stayedInStrip then
+                // Only windows reported during the drag need discovery. Silent closes can still leave hooks.
+                this.forgetClosedWindows()
+                refreshQueue.Resume()
+                this.exitIfNeeded()
+            else this.refresh()
             
 
     member this.initializePlugins(plugins:List2<IPlugin>) =

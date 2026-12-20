@@ -76,11 +76,15 @@ type WindowRefreshQueue(interval:int, reconcile:IntPtr array -> unit, reconcileA
     let mutable full = false
     let ready = defaultArg isReady (fun () -> true)
     let queue = new CoalescedAction(interval,fun () ->
-        let all = full
-        let changed = dirty |> Seq.toArray
-        full <- false
-        dirty.Clear()
-        if all then reconcileAll() else reconcile changed)
+        // A drag may have begun after the timer was armed. Leave the work for Resume.
+        if ready() then
+            let all = full
+            let changed = dirty |> Seq.toArray
+            full <- false
+            dirty.Clear()
+            if all then reconcileAll() else reconcile changed)
+    member _.Resume() =
+        if (full || dirty.Count>0) && ready() then queue.Request()
     member _.RequestWindow hwnd =
         if hwnd<>IntPtr.Zero then dirty.Add(hwnd) |> ignore
         if ready() then queue.Request()

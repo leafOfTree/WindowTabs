@@ -280,6 +280,22 @@ let main() =
     pumpUntil "Initial refresh lost windows deferred during startup" (fun () -> startupScans=1)
     check (startupWindows.Length=0) "Startup performed a redundant dirty-window refresh"
 
+    startupQueue.RequestWindow(46n)
+    ready <- false
+    pump 80
+    startupQueue.RequestWindow(47n)
+    startupQueue.RequestWindow(46n)
+    check (startupWindows.Length=0) "A timer armed before dragging consumed window changes during the drag"
+    ready <- true
+    startupQueue.Resume()
+    pumpUntil "Deferred window changes were lost" (fun () -> startupWindows.Length>0)
+    check (Array.sort startupWindows=[|46n;47n|] && startupScans=1) "Deferred windows were not reconciled once each"
+    ready <- false
+    startupQueue.RequestAll()
+    ready <- true
+    startupQueue.Resume()
+    pumpUntil "A full refresh requested during dragging was lost" (fun () -> startupScans=2)
+
     let originalDirectory = Environment.CurrentDirectory
     // Settings from an older version, in WindowTabsSettings.txt, are read until the .json file
     // exists; the old file is left exactly as it was.
@@ -399,7 +415,7 @@ let main() =
             member _.shortcutHolder _ = None})
         let desktop = Desktop({new IDesktopNotification with
                                 member _.dragDrop _ = ()
-                                member _.dragEnd() = ()},api,dispatcher)
+                                member _.dragEnd _ = ()},api,dispatcher)
         let apiDesktop = desktop :> IDesktop
         // Exercise updates on a group that already exists, across the real dispatcher.
         api.setValue("enableCtrlNumberHotKey",box false)

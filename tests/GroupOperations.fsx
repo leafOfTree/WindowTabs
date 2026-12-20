@@ -593,7 +593,7 @@ let main() =
             {new IDragDropParent with
                 member _.dragBegin() = events.Add("parent begin")
                 member _.dragDrop((_,data)) = events.Add("parent drop "+string data)
-                member _.dragEnd() = events.Add("parent end")}
+                member _.dragEnd stayedInStrip = events.Add(if stayedInStrip then "reordered" else "parent end")}
         let stripAt x = new Form(ShowInTaskbar=false,TopMost=true,StartPosition=FormStartPosition.Manual,
                                  FormBorderStyle=FormBorderStyle.None,Location=Point(x,600),Size=Size(300,30))
         use source = stripAt 120
@@ -628,6 +628,18 @@ let main() =
         release capture (Pt(202,616))
         // The click is told as one: the tab is chosen then, not as it is pressed.
         check (List.ofSeq events=["clicked"] && ended()) (sprintf "A click on a tab began a drag, or was not told as a click: %A" (List.ofSeq events))
+        let capture = startDrag "reorder"
+        move capture (Pt(230,615))
+        move capture (Pt(260,615))
+        release capture (Pt(260,615))
+        check (events.Contains "reordered" && ended()) "Reordering in the source strip asked for a full scan"
+        let capture = startDrag "return"
+        move capture (Pt(230,615))
+        move capture (Pt(750,615))
+        move capture (Pt(230,615))
+        release capture (Pt(230,615))
+        check (events.Contains "other enter" && events.Contains "other exit" && events.Contains "parent end" && ended())
+              "A tab that left and returned to its strip skipped membership checks"
         // Moved past the threshold, the tab is dragged in its strip, joins the other strip and lands there.
         let capture = startDrag "join"
         move capture (Pt(230,615))
@@ -872,7 +884,7 @@ let main() =
             member _.getIsTabbingEnabledForProcess _ = false})
         let desktop = Desktop({new IDesktopNotification with
                                 member _.dragDrop _ = ()
-                                member _.dragEnd() = ()},api,InvokerService.invoker :> IDispatcher)
+                                member _.dragEnd _ = ()},api,InvokerService.invoker :> IDispatcher)
         let info = (desktop :> IDesktop).createGroup(false) :?> GroupInfo
         let onGroup action =
             let mutable result = None

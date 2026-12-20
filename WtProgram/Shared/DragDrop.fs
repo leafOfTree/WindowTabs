@@ -4,7 +4,7 @@ open System
 type IDragDropParent =
     abstract member dragBegin : unit -> unit
     abstract member dragDrop : (Pt * obj) -> unit
-    abstract member dragEnd : unit -> unit
+    abstract member dragEnd : stayedInStrip:bool -> unit
 
 type IDragDropNotification =
     abstract member dragBegin : unit -> unit

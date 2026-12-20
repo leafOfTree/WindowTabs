@@ -192,7 +192,7 @@ let main() =
             member _.shortcutHolder _ = None})
         let desktop = Desktop({new IDesktopNotification with
                                 member _.dragDrop _ = ()
-                                member _.dragEnd() = ()}, api, InvokerService.invoker :> IDispatcher,
+                                member _.dragEnd _ = ()}, api, InvokerService.invoker :> IDispatcher,
                               taskbarPlugin=(fun () -> SuperBarPlugin((fun hwnd -> Services.get<WindowGroup>().canShareInput hwnd),
                                   desktopOf=(fun _ -> Some desk1),placeDesktop=(fun _ -> true)) :> IPlugin))
         let desktopApi = desktop :> IDesktop
@@ -2210,7 +2210,7 @@ let main() =
                             targets=Map2(); layoutTargets=Map2(); notifications=Set2()
                             initialHwnd=g.ts.hwnd; initialPt=Pt.empty; imageOffset=Pt.empty
                             image=(fun () -> Img(Sz(1,1))); data=box batch; buttonDown=(fun () -> true)
-                            clicked=ignore; onCancel=ignore; onBegin=ignore; onDrop=ignore; onEnd=(fun () -> ended <- true) }
+                            clicked=ignore; onCancel=ignore; onBegin=ignore; onDrop=ignore; onEnd=(fun _ -> ended <- true) }
                         let floating = AnimationWindow(OS())
                         try
                             action.start()

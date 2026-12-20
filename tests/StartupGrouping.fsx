@@ -227,7 +227,16 @@ let main() =
                 program.updateChangedWindows [|snd second|]
                 check (program.watchedWindowCount=before+1) "Another app's second window was not watched"
                 close second
-                program.refresh()
+                let beforeDrop,_,_ = RuntimeMetrics.snapshot()
+                (program :> IDesktopNotification).dragEnd(true)
+                let afterDrop,_,_ = RuntimeMetrics.snapshot()
+                check (beforeDrop=afterDrop && program.watchedWindowCount=before)
+                      "An in-strip drag rescanned the desktop or kept a closed window's hooks"
+                let third = otherAppWindow ()
+                program.updateChangedWindows [|snd third|]
+                check (program.watchedWindowCount=before+1) "Another app's third window was not watched"
+                close third
+                (program :> IDesktopNotification).dragEnd(false)
                 pumpUntil "A window that closed kept its event hooks after a full scan" (fun () -> program.watchedWindowCount=before)
             finally
                 for other in others do
