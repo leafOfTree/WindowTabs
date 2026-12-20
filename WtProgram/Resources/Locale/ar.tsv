@@ -722,6 +722,7 @@ Commands.addExisting.keywords	دمج نافذة
 Commands.moveTabToGroup.caption	نقل علامة التبويب إلى مجموعة…
 Commands.moveTabToGroup.description	اختر المجموعة التي تريد نقل علامة التبويب النشطة إليها. يمكنك البحث باسم المجموعة أو بعنوان أي علامة تبويب فيها.
 Commands.moveTabToGroup.keywords	انضمام
+Commands.restoreAllGroupDefaults	استعادة الكل
 Commands.groupNote	ينطبق التغيير على هذه المجموعة فقط. لتغيير القيمة الافتراضية للمجموعات الجديدة، افتح الإعدادات.
 Commands.iconsOnly.description	يخفي عناوين علامات التبويب في هذه المجموعة. نفّذ الأمر مرة أخرى لإظهارها.
 Commands.iconsOnly.keywords	عناوين مضغوط

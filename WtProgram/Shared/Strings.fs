@@ -304,6 +304,14 @@ module Strings =
             loc "TabMenu.globalBorder"
         let useGlobalBorder =
             loc "TabMenu.useGlobalBorder"
+        let withValue (caption:LocalizedText) (value:LocalizedText) =
+            LocalizedText.dynamic (fun code ->
+                let label = caption.forLanguage code
+                let name = value.forLanguage code
+                match code with
+                | "zh" | "zh-Hant" | "ja" -> sprintf "%s（%s）" label name
+                | _ -> sprintf "%s (%s)" label name)
+        let useGlobalValue = withValue useGlobalBorder
         let borderPreview =
             loc "TabMenu.borderPreview"
         let borderThickness =
@@ -1488,6 +1496,9 @@ module Strings =
         let inactiveOffScreen = { caption=TabMenu.transparentMode; description=TabMenu.transparentModeNote; keywords=TabMenu.windowBehavior }
         let groupTabPosition = { caption=forThisGroup Settings.tabPosition.caption "…"; description=groupNote; keywords=loc "Commands.groupTabPosition.keywords" }
         let groupTabAlignment = { caption=forThisGroup Settings.tabAlignment.caption "…"; description=groupNote; keywords=loc "Commands.groupTabAlignment.keywords" }
+        let groupColumnWidth = { Settings.tabColumnWidth with caption=forThisGroup Settings.tabColumnWidth.caption "…" }
+        let restoreAllGroupDefaults = loc "Commands.restoreAllGroupDefaults"
+        let groupDefaults = { caption=forThisGroup TabMenu.useGlobalBorder "…"; description=groupNote; keywords=TabMenu.useGlobalBorder }
         let groupAutoHide = { caption=forThisGroup Settings.autoHide.caption "…"; description=groupNote; keywords=loc "Commands.groupAutoHide.keywords" }
         let combineGroupIcons = { caption=forThisGroup TabMenu.combineTaskbarIcons ""; description=groupNote; keywords=loc "Commands.combineGroupIcons.keywords" }
         let tabsForApp = { caption=loc "Commands.tabsForApp.caption"

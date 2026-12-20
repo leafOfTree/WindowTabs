@@ -722,6 +722,7 @@ Commands.addExisting.keywords	birleştir ekle pencere
 Commands.moveTabToGroup.caption	Sekmeyi gruba taşı…
 Commands.moveTabToGroup.description	Etkin sekmenin taşınacağı grubu seçin. Grup adına veya gruptaki herhangi bir sekmenin başlığına göre arama yapabilirsiniz.
 Commands.moveTabToGroup.keywords	ekle birleştir
+Commands.restoreAllGroupDefaults	Tümünü sıfırla
 Commands.groupNote	Değişiklik yalnızca bu grup için geçerlidir. Yeni grupların varsayılan değerini değiştirmek için Ayarlar’ı açın.
 Commands.iconsOnly.description	Bu gruptaki sekme başlıklarını gizler. Başlıkları göstermek için komutu yeniden çalıştırın.
 Commands.iconsOnly.keywords	başlıklar sıkışık

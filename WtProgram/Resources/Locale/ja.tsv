@@ -722,6 +722,7 @@ Commands.addExisting.keywords	ウィンドウを結合
 Commands.moveTabToGroup.caption	タブをグループへ移動…
 Commands.moveTabToGroup.description	現在のタブの移動先を選びます。グループ名やグループ内の任意のタブのタイトルで検索できます。
 Commands.moveTabToGroup.keywords	参加 結合
+Commands.restoreAllGroupDefaults	すべてリセット
 Commands.groupNote	変更はこのグループにのみ適用されます。新しいグループの既定値は「設定」で変更できます。
 Commands.iconsOnly.description	このグループのタブのタイトルを非表示にします。もう一度実行すると再表示します。
 Commands.iconsOnly.keywords	タイトル コンパクト

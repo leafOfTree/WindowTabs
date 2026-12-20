@@ -304,15 +304,17 @@ client areas, rather than their outer bounds. Windows can trim a proxy at the
 work-area edge; even a one-pixel excess makes DWM reject the live preview.
 Failed bitmap submissions emit a diagnostic trace with the HRESULT and sizes.
 
-Explicit tab position, width and alignment choices, and the place a row of tabs was
-dragged to (a share of the width beside it, in 254 steps), are also stored immediately in
-a versioned native property on each managed application HWND. It packs bounded
-logical values, not a memory pointer. Group discovery reads it before attaching the
-first window; an explicit workspace/rebuild layout takes precedence. The property
-survives WindowTabs termination and expires when the application HWND is destroyed.
-Unmodified groups start with global defaults. Changing the global tab position or
-column width posts the new value to every existing group's STA and updates its
-remembered window layout; individual menu choices can override it again.
+Each managed application HWND stores tab position, logical column width, alignment,
+icons-only mode and the dragged row position (a fraction in 254 steps). Separate
+flags record which settings follow global changes, even when an explicit choice
+matches the current default. Older saved layouts retain their explicit values.
+Group discovery reads the first window's properties unless a workspace or group
+rebuild supplied a layout. These properties survive a WindowTabs restart and
+expire when the application destroys its window.
+
+On shutdown, WindowTabs records the group's topmost and auto-hide choices on
+its windows before releasing any topmost state it applied. A restored group
+reapplies the topmost choice as windows join.
 Maximized side columns attach to the monitor work-area edge, without the top
 strip's one-pixel placement offset, so the visible side edge does not leave a seam.
 Outside side columns overlap the visible window frame by one logical pixel to
@@ -571,9 +573,10 @@ after the app name.
 Workspace schema 3 stores placement points and rectangles as separate objects
 and an optional per-group tab layout (position, logical width, both alignments and,
 for a row dragged to a place of its own, `rowPosition`).
-Groups with an explicit taskbar choice also store `combineIconsInTaskbar`.
-Absent fields, including those in older snapshots, follow the current global
-setting. Workspace and session restores apply the choice when creating the group.
+Groups with explicit taskbar and auto-hide choices store `combineIconsInTaskbar`
+and `autoHideMode` respectively. Missing choices inherit the global settings.
+Pinned groups store `alwaysOnTop`. Workspace and session restores apply these
+choices when creating the group.
 Saving collects layouts asynchronously on their group STAs and publishes the
 workspace once all snapshots complete. Restore queues the saved layout before
 adding windows. Schemas 1 and 2 still load; absent or damaged layouts use current

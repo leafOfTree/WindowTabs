@@ -722,6 +722,7 @@ Commands.addExisting.keywords	मिलाएँ जोड़ें विंड
 Commands.moveTabToGroup.caption	टैब को समूह में ले जाएँ…
 Commands.moveTabToGroup.description	सक्रिय टैब को जिस समूह में ले जाना है, उसे चुनें। आप समूह के नाम या उसके किसी भी टैब के शीर्षक से खोज सकते हैं।
 Commands.moveTabToGroup.keywords	जोड़ें मिलाएँ
+Commands.restoreAllGroupDefaults	सभी रीसेट करें
 Commands.groupNote	यह बदलाव केवल इस समूह पर लागू होता है। नए समूहों के लिए सेटिंग का डिफ़ॉल्ट मान लागू होता है।
 Commands.iconsOnly.description	इस समूह के टैब के शीर्षक छिपाएँ। उन्हें फिर से दिखाने के लिए कमांड दोबारा चलाएँ।
 Commands.iconsOnly.keywords	शीर्षक संक्षिप्त

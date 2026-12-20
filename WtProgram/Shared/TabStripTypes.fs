@@ -103,6 +103,10 @@ type GroupBorderStyle = {
 type GroupTabLayout = {
     border: GroupBorderStyle option
     dock: TabDock
+    inheritWidth: bool
+    inheritIcons: bool
+    inheritDock: bool
+    inheritAlignment: bool
     columnWidth: int
     normalAlignment: TabAlignment
     insideAlignment: TabAlignment

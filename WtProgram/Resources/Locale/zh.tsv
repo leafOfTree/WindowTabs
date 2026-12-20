@@ -722,6 +722,7 @@ Commands.addExisting.keywords	合并窗口 加入分组
 Commands.moveTabToGroup.caption	将标签移到其他分组…
 Commands.moveTabToGroup.description	为当前标签选择目标分组。可以按分组名称或组内任一标签的标题搜索。
 Commands.moveTabToGroup.keywords	加入 合并
+Commands.restoreAllGroupDefaults	全部恢复
 Commands.groupNote	更改仅对当前分组生效。要调整新分组的默认值，请打开“设置”。
 Commands.iconsOnly.description	隐藏当前分组的标签标题，只显示图标。再次执行可恢复标题。
 Commands.iconsOnly.keywords	标题 紧凑

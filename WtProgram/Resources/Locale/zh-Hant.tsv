@@ -722,6 +722,7 @@ Commands.addExisting.keywords	合併視窗 加入群組
 Commands.moveTabToGroup.caption	將分頁移至群組…
 Commands.moveTabToGroup.description	選擇目前分頁要移入的群組。可以依群組名稱或群組內任一分頁的標題搜尋。
 Commands.moveTabToGroup.keywords	加入 合併
+Commands.restoreAllGroupDefaults	全部還原
 Commands.groupNote	變更只會套用到目前群組。若要調整新群組的預設值，請開啟「設定」。
 Commands.iconsOnly.description	隱藏目前群組的分頁標題，只顯示圖示。再次執行即可顯示標題。
 Commands.iconsOnly.keywords	標題 精簡

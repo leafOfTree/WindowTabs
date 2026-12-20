@@ -722,6 +722,7 @@ Commands.addExisting.keywords	gộp thêm cửa sổ
 Commands.moveTabToGroup.caption	Chuyển thẻ sang nhóm…
 Commands.moveTabToGroup.description	Chọn nhóm đích cho thẻ hiện tại. Bạn có thể tìm theo tên nhóm hoặc tiêu đề của bất kỳ thẻ nào trong nhóm.
 Commands.moveTabToGroup.keywords	gộp chuyển
+Commands.restoreAllGroupDefaults	Đặt lại tất cả
 Commands.groupNote	Chỉ áp dụng cho nhóm này. Giá trị mặc định trong Cài đặt áp dụng cho các nhóm mới.
 Commands.iconsOnly.description	Ẩn tiêu đề các thẻ trong nhóm này. Chạy lại lệnh để hiện tiêu đề.
 Commands.iconsOnly.keywords	tiêu đề thu gọn

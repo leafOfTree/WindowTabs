@@ -722,6 +722,7 @@ Commands.addExisting.keywords	zusammenführen verbinden Fenster
 Commands.moveTabToGroup.caption	Tab in eine Gruppe verschieben…
 Commands.moveTabToGroup.description	Wählen Sie die Gruppe aus, in die Sie den aktiven Tab verschieben möchten. Suchen Sie nach dem Gruppennamen oder dem Titel eines Tabs.
 Commands.moveTabToGroup.keywords	hinzufügen zusammenführen
+Commands.restoreAllGroupDefaults	Alle zurücksetzen
 Commands.groupNote	Diese Änderung gilt nur für die aktuelle Gruppe. Die Vorgabe für neue Gruppen können Sie in den Einstellungen ändern.
 Commands.iconsOnly.description	Blendet die Tabtitel in dieser Gruppe aus. Führen Sie den Befehl erneut aus, um sie wieder einzublenden.
 Commands.iconsOnly.keywords	Titel kompakt

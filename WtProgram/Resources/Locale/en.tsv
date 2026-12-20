@@ -722,6 +722,7 @@ Commands.addExisting.keywords	merge join window
 Commands.moveTabToGroup.caption	Move tab to group…
 Commands.moveTabToGroup.description	Choose a group to move the active tab to. Search by group name or any tab title.
 Commands.moveTabToGroup.keywords	join
+Commands.restoreAllGroupDefaults	Reset all
 Commands.groupNote	Change only this group. To change the default for new groups, use Settings.
 Commands.iconsOnly.description	Hide tab titles in this group. Run again to show them.
 Commands.iconsOnly.keywords	titles compact

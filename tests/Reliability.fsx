@@ -721,7 +721,7 @@ let main() =
     savedGroup.taskbarChoice <- None
     for dock in [TabDockTop;TabDockLeft;TabDockRight] do
         // A row's dragged place goes with the layout; a column has none.
-        let layout = {border=Some {visibility=Some true;width=12;radius=34;includeTabs=true;activeOnly=true;color=Theme.parseTabColor "#0033CC";opacity=63};dock=dock;columnWidth=284;normalAlignment=TabRight;insideAlignment=TabLeft;transparentMode=(dock<>TabDockLeft);keepWindowSizes=(dock<>TabDockTop);iconOnly=(dock=TabDockLeft);position=(if dock=TabDockTop then Some 0.25 else None)}
+        let layout = {border=Some {visibility=Some true;width=12;radius=34;includeTabs=true;activeOnly=true;color=Theme.parseTabColor "#0033CC";opacity=63};dock=dock;columnWidth=284;inheritWidth=false;inheritIcons=false;inheritDock=false;inheritAlignment=false;normalAlignment=TabRight;insideAlignment=TabLeft;transparentMode=(dock<>TabDockLeft);keepWindowSizes=(dock<>TabDockTop);iconOnly=(dock=TabDockLeft);position=(if dock=TabDockTop then Some 0.25 else None)}
         savedGroup.tabLayout <- Some layout
         let restored = WorkspaceGroup.deserialize(savedGroup.serialize())
         check (restored.tabLayout=Some layout) "Workspace lost tab position, logical width, alignment or the row's dragged place"

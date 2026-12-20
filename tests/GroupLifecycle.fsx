@@ -258,6 +258,11 @@ let main() =
             pumpUntil "Showing titles did not reach every group" (fun () -> not(iconOnly source) && not(iconOnly iconDefaults))
             onGroup iconDefaults (fun group -> group.ts.isIconOnly <- true)
             check (iconOnly iconDefaults) "Group could not hide titles over the setting"
+            api.setValue("showIconsOnly",box true)
+            api.setValue("showIconsOnly",box false)
+            check (iconOnly iconDefaults) "Changing the default replaced the icons choice"
+            onGroup iconDefaults (fun group -> group.run UseGlobalIcons)
+            check (not(iconOnly iconDefaults)) "Reset did not show titles again"
             let titleDefaults = desktopApi.createGroup(false) :?> GroupInfo
             try
                 check (not(iconOnly titleDefaults)) "New group ignored the restored title setting"
@@ -1288,7 +1293,7 @@ let main() =
         onGroup defaults (fun group ->
             let original = group.tabLayout
             check (not original.iconOnly) "A titled group's layout claimed icons only"
-            group.applyTabLayout {original with dock=TabDockLeft; columnWidth=300; iconOnly=true}
+            group.applyTabLayout {original with inheritWidth=false;inheritIcons=false;inheritDock=false;dock=TabDockLeft; columnWidth=300; iconOnly=true}
             check (group.isIconOnly && group.tabLayout.iconOnly) "Restoring a vertical icons-only layout showed titles"
             group.ts.columnWidth <- 320
             check group.isIconOnly "Changing column width programmatically discarded icons-only mode"
@@ -1432,14 +1437,18 @@ let main() =
             pumpUntil "Regrouping did not restore its window" (fun () -> nativeOrder source=handles)
             check (onGroup source (fun group -> group.ts.isShrunk)) "A background z-order change opened auto-hidden tabs"
             api.setValue("autoHideMode",box "Never")
-            let localLayout = {border=None;dock=TabDockRight;columnWidth=264;normalAlignment=TabRight;insideAlignment=TabCenter;transparentMode=false;keepWindowSizes=false;iconOnly=false;position=None}
+            let localLayout = {border=None;dock=TabDockRight;columnWidth=264;inheritWidth=false;inheritIcons=false;inheritDock=false;inheritAlignment=false;normalAlignment=TabRight;insideAlignment=TabCenter;transparentMode=false;keepWindowSizes=false;iconOnly=false;position=None}
             onGroup source (fun group -> group.applyTabLayout localLayout)
             api.setValue("tabPosition",box "Left")
-            pumpUntil "Global position did not replace the group's menu choice" (fun () ->
-                onGroup source (fun group -> group.tabLayout)={localLayout with dock=TabDockLeft})
+            check (onGroup source (fun group -> group.tabLayout)=localLayout) "Global position replaced the group choice"
+            onGroup source (fun group -> group.run UseGlobalDock)
+            pumpUntil "Resetting position did not keep both alignment choices" (fun () ->
+                onGroup source (fun group -> group.tabLayout)={localLayout with inheritDock=true;dock=TabDockLeft})
             api.setValue("tabColumnWidth",box 320)
-            let updatedLayout = {localLayout with dock=TabDockLeft;columnWidth=320}
-            pumpUntil "Global width did not replace the group's resized width" (fun () ->
+            check (onGroup source (fun group -> group.ts.columnWidth)=264) "Global width replaced a resized group"
+            onGroup source (fun group -> group.run UseGlobalWidth)
+            let updatedLayout = {localLayout with inheritWidth=true;inheritDock=true;dock=TabDockLeft;columnWidth=320}
+            pumpUntil "Reset did not restore the latest global width" (fun () ->
                 onGroup source (fun group -> group.tabLayout)=updatedLayout)
             check (handles |> List.forall(fun hwnd -> WindowTabLayout.read hwnd=Some updatedLayout))
                   "Live global settings left stale remembered window layouts"
@@ -1739,7 +1748,7 @@ let main() =
             (remembered :> IGroup).addWindow(a,false)
             pumpUntil "Remembered group did not acquire its window" (fun () -> nativeOrder remembered=[a])
             // Icons only too, so a window leaving its group takes that choice to the next one.
-            let rememberedLayout = {border=None;dock=TabDockRight;columnWidth=308;normalAlignment=TabRight;insideAlignment=TabLeft;transparentMode=false;keepWindowSizes=false;iconOnly=true;position=None}
+            let rememberedLayout = {border=None;dock=TabDockRight;columnWidth=308;inheritWidth=false;inheritIcons=false;inheritDock=false;inheritAlignment=false;normalAlignment=TabRight;insideAlignment=TabLeft;transparentMode=false;keepWindowSizes=false;iconOnly=true;position=None}
             onGroup remembered (fun group -> group.applyTabLayout rememberedLayout)
             check (WindowTabLayout.read a=Some rememberedLayout) "Menu layout was not saved immediately on its window"
             onGroup remembered (fun group -> group.removeWindow a)
@@ -1752,6 +1761,18 @@ let main() =
             pumpUntil "Restarted group did not acquire its window" (fun () -> nativeOrder reopened=[a])
             check (onGroup reopened (fun group -> group.tabLayout)=rememberedLayout)
                   "Restarted group replaced menu choices with global defaults"
+            onGroup reopened (fun group -> group.run UseGlobalAlignment)
+            let reset = onGroup reopened (fun group -> group.tabLayout)
+            check (reset.inheritAlignment && not reset.inheritDock && reset.dock=TabDockRight && WindowTabLayout.read a=Some reset)
+                  "Resetting alignment lost the saved dock or left a stale alignment"
+            let previousAlignment = api.getValue "alignment"
+            api.setValue("alignment",box "Right")
+            api.setValue("tabPosition",box "Bottom")
+            onGroup reopened (fun group -> group.applyTabLayout reset)
+            pumpUntil "Restoring a mixed layout did not resolve the latest global alignment" (fun () ->
+                onGroup reopened (fun group -> group.tabLayout)={reset with normalAlignment=TabRight;insideAlignment=TabRight})
+            api.setValue("alignment",previousAlignment)
+            api.setValue("tabPosition",box "Left")
             let explicitLayout = {rememberedLayout with dock=TabDockLeft;columnWidth=264}
             onGroup reopened (fun group -> group.applyTabLayout explicitLayout)
             check (WindowTabLayout.read a=Some explicitLayout) "Updated menu choice left stale window metadata"
@@ -1797,12 +1818,14 @@ let main() =
             let left = desktopApi.createGroup(false) :?> GroupInfo
             let right = desktopApi.createGroup(false) :?> GroupInfo
             left.isTaskbarChosen <- true
-            let leftLayout = {border=None;dock=TabDockLeft;columnWidth=284;normalAlignment=TabRight;insideAlignment=TabCenter;transparentMode=false;keepWindowSizes=false;iconOnly=true;position=None}
-            let rightLayout = {border=Some {visibility=Some false;width=6;radius= -1;includeTabs=true;activeOnly=true;opacity=75;color=Some(PaletteColor 4)};dock=TabDockRight;columnWidth=316;normalAlignment=TabLeft;insideAlignment=TabRight;transparentMode=false;keepWindowSizes=false;iconOnly=false;position=None}
+            let leftLayout = {border=None;dock=TabDockLeft;columnWidth=284;inheritWidth=false;inheritIcons=false;inheritDock=false;inheritAlignment=false;normalAlignment=TabRight;insideAlignment=TabCenter;transparentMode=false;keepWindowSizes=false;iconOnly=true;position=None}
+            let rightLayout = {border=Some {visibility=Some false;width=6;radius= -1;includeTabs=true;activeOnly=true;opacity=75;color=Some(PaletteColor 4)};dock=TabDockRight;columnWidth=316;inheritWidth=false;inheritIcons=false;inheritDock=false;inheritAlignment=false;normalAlignment=TabLeft;insideAlignment=TabRight;transparentMode=false;keepWindowSizes=false;iconOnly=false;position=None}
             for info,hwnd,layout in [left,a,leftLayout;right,b,rightLayout] do
                 onGroup info (fun group -> group.applyTabLayout layout)
                 (info :> IGroup).addWindow(hwnd,false)
             pumpUntil "Workspace groups did not acquire windows" (fun () -> nativeOrder left=[a] && nativeOrder right=[b])
+            let behavior = {topmost=true;autoHide=Some "Maximized"}
+            onGroup left (fun group -> group.applyBehavior behavior)
             workspaceWindows <- List2([a;b;unrelated.Handle])
             check (api.getValue "workspaceIncludeIndependent" :?> bool) "Workspace saves should include ungrouped windows by default"
             api.setValue("workspaceIncludeIndependent",box false)
@@ -1851,6 +1874,8 @@ let main() =
             check verified.IsNone "A queued transfer was reported as a completed restoration"
             pumpUntil "Single-group restore did not confirm its window" (fun () -> verified.IsSome)
             check (verified.Value.restored=1 && nativeOrder (snd single.groups.Head :?> GroupInfo)=[a]) "Confirmed restore lacked its native tab"
+            check (selectedGroup.behavior=behavior && onGroup (snd single.groups.Head :?> GroupInfo) (fun g -> g.behavior)=behavior)
+                  "Workspace did not restore topmost and auto-hide together"
             let wrongGroup = {single with placed=single.placed |> List.map(fun (saved,hwnd,_) -> saved,hwnd,Some right)}
             verified <- None
             wrongGroup.confirm(fun result -> verified <- Some result)
@@ -2122,12 +2147,12 @@ let main() =
             (following :> IGroup).addWindow(a,false)
             (chosen :> IGroup).addWindow(b,false)
             pumpUntil "Groups did not acquire their windows" (fun () -> nativeOrder following = [a] && nativeOrder chosen = [b])
-            let choices = { alwaysOnTop=true; border=Some {visibility=Some true;width=17; radius=45;includeTabs=true;activeOnly=true; color=Some(PaletteColor 2); opacity=73}; transparentMode=true;keepWindowSizes=true; iconOnly=true; dock=TabDockLeft; columnWidth=280; alignments=[TabUp,TabRight]; autoHideMode=Some "Always" }
+            let choices = { alwaysOnTop=true; border=Some {visibility=Some true;width=17; radius=45;includeTabs=true;activeOnly=true; color=Some(PaletteColor 2); opacity=73}; transparentMode=true;keepWindowSizes=true; iconOnly=Some true; dock=Some TabDockLeft; columnWidth=Some 280; alignments=[TabUp,TabRight]; autoHideMode=Some "Always" }
             let savedChoices = onGroup following (fun group -> group.applyMenuChoices choices; group.menuChoices)
             chosen.group.isManual <- true
             pumpUntil "The existing window did not retain its manual group marker for restart"
                 (fun () -> WindowGroupToken.madeByHand b)
-            desktopApi.restartGroup(chosen.hwnd, true)
+            desktopApi.restartGroup(chosen.hwnd, Some true)
             pumpUntil "Tab menu did not combine its group's taskbar icons" (fun () -> (soleGroup b true).IsSome)
             let chosenNow = (soleGroup b true).Value
             check chosenNow.group.isManual "A taskbar rebuild lost manual group protection"
@@ -2146,7 +2171,9 @@ let main() =
             api.setValue("combineIconsInTaskbar", box false)
             pumpUntil "Group stayed retiring after the setting was turned back" (fun () -> not separate.isRetiring)
             check (soleGroup a false = Some separate) "Setting turned back still rebuilt the group"
-            for info in [separate;chosenNow] do
+            desktopApi.restartGroup(chosenNow.hwnd,None)
+            pumpUntil "Reset did not restore global taskbar combining" (fun () -> soleGroup b false |> Option.exists(fun info -> not info.isTaskbarChosen))
+            for info in [separate;(soleGroup b false).Value] do
                 onGroup info (fun group -> for hwnd in group.windows.items.list do group.removeWindow hwnd)
             // Exercise production drag targets on their owning STAs without taking over the mouse.
             for sourceDock,targetDock in [TabDockTop,TabDockLeft;TabDockTop,TabDockTop;TabDockLeft,TabDockTop;
@@ -2587,7 +2614,7 @@ let main() =
                     (fun () -> (grip()).distance low<=2.0 && landedBelow.y<low.y)
                 // Compare against the real strip after a drop, including a manually moved icon column.
                 for dock in [TabDockLeft;TabDockRight] do
-                    onGroup alone (fun group -> group.applyTabLayout {layout with dock=dock; iconOnly=true; position=Some 0.75})
+                    onGroup alone (fun group -> group.applyTabLayout {layout with inheritDock=false;inheritIcons=false;dock=dock; iconOnly=true; position=Some 0.75})
                     let x = if dock=TabDockLeft then work.Width/4 else 3*work.Width/4
                     let pointer = Pt(work.X+x,work.Y+work.Height/2)
                     let side = dropAt pointer modestGroup

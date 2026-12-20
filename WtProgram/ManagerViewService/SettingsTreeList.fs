@@ -1191,7 +1191,14 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
                             Rectangle(bounds.Right+trailing-width,bounds.Y,width,bounds.Height)
                         else bounds
                     let color = if isSelected then text else p.muted
-                    SettingsTreeList.drawMarked(g,item.value column,item.highlights column,bounds,flags,font,color,p)
+                    if columns.[column].RightAligned && item.value column="✓" then
+                        // Keep the palette tick legible even with a thin fallback font.
+                        let x,y = float32 bounds.Left + float32 bounds.Width / 2.0f, float32 top + float32 rowHeight / 2.0f
+                        let scale = float32 (Dpi.currentFactor())
+                        use pen = new Pen(color,1.8f*scale,StartCap=LineCap.Round,EndCap=LineCap.Round,LineJoin=LineJoin.Round)
+                        g.DrawLines(pen,[|PointF(x-4.0f*scale,y); PointF(x-1.0f*scale,y+3.5f*scale); PointF(x+4.5f*scale,y-4.0f*scale)|])
+                    else
+                        SettingsTreeList.drawMarked(g,item.value column,item.highlights column,bounds,flags,font,color,p)
                     // The colour's dot before its code, with a faint rim, as the settings pages' colour box draws it.
                     if column=columns.Length-1 && item.ValueSwatch.IsSome then
                         let side = Dpi.scale 16

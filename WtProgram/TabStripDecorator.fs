@@ -133,6 +133,7 @@ type TabStripDecorator(group:WindowGroup) as this =
     let dropTarget = Cell.create(None)
     let mouseEvent = Event<_>()
     let mutable hideWhenMaximized = false
+    let mutable autoHideDefault = Services.settings.getValue("autoHideMode").cast<string>()
     let mutable unified = Services.settings.getValue("tabBarMode")=box "Unified"
     let _ts = TabStrip(this :> ITabStripMonitor)
     let mutable contextMenu : ThemedContextMenu option = None
@@ -175,7 +176,7 @@ type TabStripDecorator(group:WindowGroup) as this =
             match command with
             | RenameTab hwnd when group.windows.contains hwnd ->
                 // The name is edited on the tab, which a hidden strip has not drawn.
-                group.isIconOnly <- false
+                if group.isIconOnly then group.isIconOnly <- false
                 try this.beginRename(hwnd) with _ -> ()
             | CloseOtherTabs hwnd -> this.onCloseOtherWindows hwnd
             | CloseTabsAfter hwnd -> this.onCloseWindowsAfter hwnd
@@ -225,7 +226,7 @@ type TabStripDecorator(group:WindowGroup) as this =
             | MouseDblClick, MouseLeft ->
                 let keys = Control.ModifierKeys
                 if selection.canDoubleClickRename(keys.HasFlag Keys.Shift,keys.HasFlag Keys.Control) then
-                    group.isIconOnly <- false
+                    if group.isIconOnly then group.isIconOnly <- false
                     this.beginRename(hwnd)
             | MouseUp, MouseRight ->
                 showMenu pt (fun () -> this.contextMenu(hwnd))
@@ -256,11 +257,10 @@ type TabStripDecorator(group:WindowGroup) as this =
             group.invokeAsync(fun () -> if not disposed then this.ts.setDefaultAlignment(alignment)))
 
         let positionSubscription = Services.settings.notifyValue "tabPosition" (fun value ->
-            let dock = match value.cast<string>() with "Left" -> TabDockLeft | "Right" -> TabDockRight | "Bottom" -> TabDockBottom | _ -> TabDockTop
-            group.invokeAsync(fun () -> if not disposed then this.ts.dock <- dock))
+            group.invokeAsync(fun () -> if not disposed then this.ts.setDefaultDock(value.cast<string>())))
         let widthSubscription = Services.settings.notifyValue "tabColumnWidth" (fun value ->
             let width = value.cast<int>()
-            group.invokeAsync(fun () -> if not disposed then this.ts.columnWidth <- width))
+            group.invokeAsync(fun () -> if not disposed then this.ts.setDefaultWidth width))
         let backgroundSubscription = Services.settings.notifyValue "unifiedBackground" (fun value ->
             group.invokeAsync(fun () -> if not disposed then this.ts.matchCaption <- (value :?> string)="Caption"))
         this.ts.matchCaption <- (Services.settings.getValue("unifiedBackground") :?> string)="Caption"
@@ -271,7 +271,7 @@ type TabStripDecorator(group:WindowGroup) as this =
                     this.updateTsPlacement()))
         let iconsOnlySubscription = Services.settings.notifyValue "showIconsOnly" (fun value ->
             let iconsOnly = value.cast<bool>()
-            group.invokeAsync(fun () -> if not disposed then this.ts.isIconOnly <- iconsOnly))
+            group.invokeAsync(fun () -> if not disposed then this.ts.setDefaultIcons iconsOnly))
         // The app's next groups start where its tabs were dragged to.
         this.ts.rowDragged.Add(fun (Tab hwnd,fraction) ->
             group.appPathOf hwnd |> Option.iter(fun path -> AppTabPositions.remember path fraction))
@@ -661,20 +661,26 @@ type TabStripDecorator(group:WindowGroup) as this =
             CmiRegular({text=tr Strings.TabMenu.borderEdit; image=None; flags=List2()
                         click=fun () -> BorderEditor.show group (Win32Helper.GetVisibleWindowRectangle hwnd)})
 
+        let followGlobal choices value inherited command =
+            let label =
+                choices |> List.tryPick(fun (text,key) -> if key=value then Some(Strings.TabMenu.useGlobalValue text) else None)
+                |> Option.defaultValue Strings.TabMenu.useGlobalBorder
+            CmiRegular({text=tr label; image=None; flags=checkedFlag inherited
+                        click=fun () -> group.run command})
+
         let positionItem =
+            let choices = List.zip (SettingsCatalog.choiceLabels "tab-position") [TabDockTop;TabDockBottom;TabDockLeft;TabDockRight]
             let item (text,dock) = CmiRegular({
-                text=tr text; image=None; flags=checkedFlag(this.ts.dock=dock)
+                text=tr text; image=None; flags=checkedFlag(this.ts.dockChoice=Some dock)
                 click=fun () -> this.ts.dock <- dock })
             // Under a line, as the alignments' is: how to drag, dimmed as a line that is not a choice.
             let hint = CmiRegular({ text=tr Strings.TabMenu.dragToChangePosition; image=None; flags=grayed true; click=ignore })
             CmiPopUp({ text=tr Strings.Settings.tabPosition.caption; image=None
                        items=List2([
-                           item (Strings.TabMenu.top,TabDockTop)
-                           item (Strings.TabMenu.bottom,TabDockBottom)
-                           item (Strings.Common.left,TabDockLeft)
-                           item (Strings.Common.right,TabDockRight)
-                           CmiSeparator
-                           hint
+                           yield! List.map item choices
+                           yield CmiSeparator
+                           yield followGlobal choices this.ts.globalDock this.ts.dockChoice.IsNone UseGlobalDock
+                           yield hint
                        ]) })
 
         let alignmentItem =
@@ -685,17 +691,13 @@ type TabStripDecorator(group:WindowGroup) as this =
             let setAlignment newAlignment = fun() -> group.chooseAlignment(newAlignment, hwnd)
 
             let alignmentMenuItem(text,alignment) = CmiRegular({
-                text = text
+                text = tr text
                 image = None
-                flags = checkedFlag(not placed && currentAlignment = alignment)
+                flags = checkedFlag(not placed && not this.ts.inheritsAlignment && currentAlignment = alignment)
                 click = setAlignment alignment
             })
-            let alignments =
-                List2([
-                    (tr (if this.ts.isVertical then Strings.Common.top else Strings.Common.left), TabLeft)
-                    (tr Strings.Common.center, TabCenter)
-                    (tr (if this.ts.isVertical then Strings.Common.bottom else Strings.Common.right),TabRight)
-                ]).map(alignmentMenuItem)
+            let choices = List.zip (SettingsCatalog.alignmentLabels this.ts.isVertical) [TabLeft;TabCenter;TabRight]
+            let reset = followGlobal choices this.ts.globalAlignment (not placed && this.ts.inheritsAlignment) UseGlobalAlignment
             CmiPopUp({
                 text = tr Strings.Settings.tabAlignment.caption
                 image = None
@@ -707,25 +709,23 @@ type TabStripDecorator(group:WindowGroup) as this =
                         image = None
                         flags = if placed then checkedFlag true else grayed true
                         click = ignore })
-                    List2(alignments.list @ [CmiSeparator; dragged])
+                    List2(List.map alignmentMenuItem choices @ [CmiSeparator; reset; dragged])
             })
 
         let autoHideItem =
-            let currentMode = group.bb.read("autoHideMode", Services.settings.getValue("autoHideMode").cast<string>())
+            let currentMode = group.behavior.autoHide
+            let choices = List.zip (SettingsCatalog.choiceLabels "auto-hide-tabs") ["Never";"Maximized";"Always"]
+            let reset = followGlobal choices autoHideDefault currentMode.IsNone UseGlobalAutoHide
             let autoHideMenuItem(text,mode:string) = CmiRegular({
-                text = text
+                text = tr text
                 image = None
-                flags = checkedFlag(currentMode = mode)
+                flags = checkedFlag(currentMode = Some mode)
                 click = fun() -> group.bb.write("autoHideMode", mode)
             })
             CmiPopUp({
                 text = tr Strings.Settings.autoHide.caption
                 image = None
-                items = List2([
-                    (tr Strings.Common.never, "Never")
-                    (tr Strings.Common.whenMaximized, "Maximized")
-                    (tr Strings.Common.always, "Always")
-                ]).map(autoHideMenuItem)
+                items = List2(List.map autoHideMenuItem choices @ [CmiSeparator; reset])
             })
 
         // Read on each opening so changes made in the command palette appear immediately.
@@ -803,7 +803,7 @@ type TabStripDecorator(group:WindowGroup) as this =
             CmiRegular({
                 text = tr Strings.TabMenu.combineTaskbarIcons
                 image = None
-                click = fun() -> Services.desktop.restartGroup(group.hwnd, group.isSuperBarEnabled.not)
+                click = fun() -> Services.desktop.restartGroup(group.hwnd, Some group.isSuperBarEnabled.not)
                 flags = checkedFlag(group.isSuperBarEnabled)
             })
         // A tick alone read as combined while each window kept its own button (#84).
@@ -1085,7 +1085,6 @@ type TabStripDecorator(group:WindowGroup) as this =
             cell
 
         // "Never", "Maximized" or "Always"; a choice made in this group's tab menu beats the global default.
-        let mutable autoHideDefault = Services.settings.getValue("autoHideMode").cast<string>()
         let autoHideCell = Cell.create(group.bb.read("autoHideMode", autoHideDefault))
         let updateAutoHide() = autoHideCell.value <- group.bb.read("autoHideMode", autoHideDefault)
         group.bb.subscribe "autoHideMode" updateAutoHide

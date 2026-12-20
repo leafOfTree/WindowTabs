@@ -722,6 +722,7 @@ Commands.addExisting.keywords	combinar unir ventana
 Commands.moveTabToGroup.caption	Mover la pestaña a un grupo…
 Commands.moveTabToGroup.description	Elige el grupo al que quieres mover la pestaña activa. Puedes buscarlo por su nombre o por el título de cualquiera de sus pestañas.
 Commands.moveTabToGroup.keywords	unir combinar grupo
+Commands.restoreAllGroupDefaults	Restablecer todo
 Commands.groupNote	Solo se aplica a este grupo. El valor predeterminado en Configuración se aplica a los grupos nuevos.
 Commands.iconsOnly.description	Oculta los títulos de las pestañas de este grupo. Repite el comando para volver a mostrarlos.
 Commands.iconsOnly.keywords	títulos compacto

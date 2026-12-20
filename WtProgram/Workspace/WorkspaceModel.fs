@@ -131,6 +131,7 @@ and
     let removedEvent = Event<_>()
     member val independent = false with get,set
     member val tabLayout : GroupTabLayout option = None with get,set
+    member val behavior : GroupBehavior = {topmost=false;autoHide=None} with get,set
     member val taskbarChoice : bool option = None with get,set
     member val split : SavedSplit option = None with get,set
 
@@ -169,6 +170,8 @@ and
         groupObj.setObject("placement", placementObj)
         groupObj.setObjectArray("windows", windowObjects)
         this.tabLayout |> Option.iter(fun layout -> groupObj.["tabLayout"] <- WorkspaceData.writeTabLayout layout)
+        if this.behavior.topmost then groupObj.setBool("alwaysOnTop",true)
+        this.behavior.autoHide |> Option.iter(fun mode -> groupObj.setString("autoHideMode",mode))
         this.taskbarChoice |> Option.iter(fun enabled -> groupObj.setBool("combineIconsInTaskbar",enabled))
         this.split |> Option.iter(fun split -> groupObj.["split"] <- WorkspaceData.writeSplit split)
         groupObj
@@ -178,6 +181,13 @@ and
             name = obj.getString("name").Value,
             placement = WorkspaceData.placement (obj.getObject("placement").Value))
         group.independent <- obj.["independent"] <> null && obj.["independent"].Type=JTokenType.Boolean && obj.getBool("independent")=Some true
+        let hide =
+            match obj.["autoHideMode"] with
+            | value when value<>null && value.Type=JTokenType.String ->
+                obj.getString("autoHideMode") |> Option.filter(fun mode -> List.contains mode ["Never";"Maximized";"Always"])
+            | _ -> None
+        let pinned = obj.["alwaysOnTop"]
+        group.behavior <- {topmost=pinned<>null && pinned.Type=JTokenType.Boolean && obj.getBool("alwaysOnTop")=Some true;autoHide=hide}
         match obj.["combineIconsInTaskbar"] with
         | value when value<>null && value.Type=JTokenType.Boolean -> group.taskbarChoice <- obj.getBool("combineIconsInTaskbar")
         | _ -> ()
@@ -588,7 +598,7 @@ type WorkspaceModel() as this =
     /// session can be written at exit without waiting on the groups. The split names its windows
     /// by handle: by their places in the list read then, it named the wrong windows once a tab
     /// had closed or moved since.
-    let layouts = Dictionary<int,GroupTabLayout option * (bool * Rect * (IntPtr * SavedPane) list) option>()
+    let layouts = Dictionary<int,GroupTabLayout option * GroupBehavior * (bool * Rect * (IntPtr * SavedPane) list) option>()
     /// A shortcut saves through a model of its own, so an open Settings page reads the list again.
     static let savedEvt = Event<WorkspaceModel>()
     // Settings and shortcut commands create separate models on the same main STA.
@@ -701,7 +711,8 @@ type WorkspaceModel() as this =
         elif fromCache then
             groups.iter(fun (info,saved,toSaved) ->
                 match layouts.TryGetValue info.group.groupToken with
-                | true,(layout,split) ->
+                | true,(layout,behavior,split) ->
+                    saved.behavior <- behavior
                     saved.tabLayout <- layout
                     saved.split <- split |> Option.bind toSaved
                 | _ -> ()
@@ -711,10 +722,11 @@ type WorkspaceModel() as this =
             // Group STAs read their own layout; saving never blocks them from reading settings.
             groups.iter(fun (info,saved,toSaved) ->
                 info.captureLayout(fun captured ->
-                    captured |> Option.iter(fun (layout,_,split) ->
+                    captured |> Option.iter(fun (layout,behavior,_,split) ->
+                        saved.behavior <- behavior
                         saved.tabLayout <- Some layout
                         saved.split <- split |> Option.bind toSaved
-                        layouts.[info.group.groupToken] <- (saved.tabLayout,split))
+                        layouts.[info.group.groupToken] <- (saved.tabLayout,behavior,split))
                     remaining <- remaining-1
                     if remaining=0 then
                         groups.iter(fun (_,group,_) -> ws.addGroup(group))
@@ -779,8 +791,9 @@ type WorkspaceModel() as this =
                                     let next = Services.desktop.createGroup(combined) :?> GroupInfo
                                     next.isTaskbarChosen <- savedGroup.taskbarChoice.IsSome
                                     if not (defaultArg session false) then next.group.isManual <- true
-                                    savedGroup.tabLayout |> Option.iter(fun layout ->
-                                        next.invokeGroup(fun () -> next.group.applyTabLayout(layout)))
+                                    next.invokeGroup(fun () ->
+                                        savedGroup.tabLayout |> Option.iter next.group.applyTabLayout
+                                        next.group.applyBehavior savedGroup.behavior)
                                     destination <- Some next
                                     used.Add(groupInfo,next)
                                 match destination,owners.tryFind hwnd with

@@ -152,7 +152,7 @@ let main() =
                     tabHeightOffset=overlapping.decoratorHeightOffset; tabIndentNormal=row.decoratorIndentNormal }
             for below in [false;true] do
                 let layout = {border=None; dock=(if below then TabDockBottom else TabDockTop); columnWidth=220
-                              normalAlignment=TabLeft; insideAlignment=TabLeft; iconOnly=false; position=None
+                              inheritWidth=false;inheritIcons=false;inheritDock=false;inheritAlignment=false;normalAlignment=TabLeft; insideAlignment=TabLeft; iconOnly=false; position=None
                               transparentMode=false; keepWindowSizes=false}
                 let drag = { sourceInFront=true; tab=Tab IntPtr.Zero; tabOffset=grab; tabSize=Sz(Dpi.scale 100,row.decoratorHeight-1)
                              layout=layout }

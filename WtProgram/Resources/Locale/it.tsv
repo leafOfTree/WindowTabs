@@ -722,6 +722,7 @@ Commands.addExisting.keywords	unire aggiungere finestra
 Commands.moveTabToGroup.caption	Sposta la scheda in un gruppo…
 Commands.moveTabToGroup.description	Scegli il gruppo in cui spostare la scheda attiva. Puoi cercarlo per nome o per titolo di una delle sue schede.
 Commands.moveTabToGroup.keywords	unire aggiungere
+Commands.restoreAllGroupDefaults	Ripristina tutto
 Commands.groupNote	La modifica vale solo per questo gruppo. Per cambiare il valore predefinito per i nuovi gruppi, apri le impostazioni.
 Commands.iconsOnly.description	Nasconde i titoli delle schede di questo gruppo. Esegui di nuovo il comando per mostrarli.
 Commands.iconsOnly.keywords	titoli compatto

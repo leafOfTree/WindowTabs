@@ -722,6 +722,7 @@ Commands.addExisting.keywords	samenvoegen toevoegen venster
 Commands.moveTabToGroup.caption	Tabblad naar groep verplaatsen…
 Commands.moveTabToGroup.description	Kies de groep waarnaar u het actieve tabblad wilt verplaatsen. Zoek op de groepsnaam of op de titel van een van de tabbladen in de groep.
 Commands.moveTabToGroup.keywords	toevoegen samenvoegen
+Commands.restoreAllGroupDefaults	Alles herstellen
 Commands.groupNote	De wijziging geldt alleen voor deze groep. U kunt de standaardwaarde voor nieuwe groepen wijzigen in de instellingen.
 Commands.iconsOnly.description	Verbergt de titels van de tabbladen in deze groep. Voer de opdracht opnieuw uit om ze weer te tonen.
 Commands.iconsOnly.keywords	titels compact

@@ -1042,6 +1042,7 @@ let main() =
         keptGroup.invokeGroup(fun () ->
             keptGroup.group.run(SetTabOrder [keptB.Handle;keptA.Handle])
             keptGroup.group.run(SetAutoHide "Always")
+            keptGroup.group.alwaysOnTop <- true
             keptGroup.group.tabActivate(Tab keptB.Handle,false)
             dispatcher.Post(fun () -> prepared <- true))
         pumpUntil "Restart state was not prepared" (fun () -> prepared)
@@ -1053,6 +1054,7 @@ let main() =
             (keptGroup :> IGroup).destroy()
             pumpUntil "The old group did not exit" (fun () ->
                 keptGroup.isExited && not (Services.desktop.groups.contains(fun group -> obj.ReferenceEquals(group,keptGroup))))
+            check (not (GroupTopmost.marked keptA.Handle)) "Shutdown left a topmost marker on the application"
             for hwnd in [keptA.Handle;keptB.Handle] do seen.Remove hwnd |> ignore
         finally
             programApi.resumeTabMonitoring()
@@ -1063,10 +1065,11 @@ let main() =
         let rebuilt = (groupOf keptA.Handle).Value :?> GroupInfo
         let mutable restoredState = None
         rebuilt.invokeGroup(fun () ->
-            let state = rebuilt.group.lorder.list,rebuilt.group.topWindow,rebuilt.group.menuChoices.autoHideMode
+            let state = rebuilt.group.lorder.list,rebuilt.group.topWindow,rebuilt.group.menuChoices.autoHideMode,rebuilt.group.alwaysOnTop
+            rebuilt.group.alwaysOnTop <- false
             dispatcher.Post(fun () -> restoredState <- Some state))
         pumpUntil "The restarted group did not report its state" (fun () -> restoredState.IsSome)
-        check (restoredState.Value=([keptB.Handle;keptA.Handle],keptB.Handle,Some "Always"))
+        check (restoredState.Value=([keptB.Handle;keptA.Handle],keptB.Handle,Some "Always",true))
               (sprintf "Restart lost tab order, selection or auto-hide: %A" restoredState)
         check (rebuilt.isTaskbarChosen && rebuilt.isSuperBarEnabled=beforeMode) "Restart lost the explicit taskbar combining choice"
         apartGroup.group.isManual <- true

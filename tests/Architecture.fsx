@@ -450,7 +450,7 @@ let main() =
         check (onGroup(fun group -> group.ts.position).IsNone) "An alignment chosen did not put the dragged row back"
         do
             use carrier = new Form(ShowInTaskbar=false)
-            let layout = {border=Some {visibility=Some true;width=12;radius=34;includeTabs=true;activeOnly=true;color=Theme.parseTabColor "#0033CC";opacity=63};dock=TabDockTop;columnWidth=220;normalAlignment=TabLeft;insideAlignment=TabCenter;transparentMode=true;keepWindowSizes=true;iconOnly=false;position=Some 0.37}
+            let layout = {border=Some {visibility=Some true;width=12;radius=34;includeTabs=true;activeOnly=true;color=Theme.parseTabColor "#0033CC";opacity=63};dock=TabDockTop;columnWidth=220;inheritWidth=false;inheritIcons=false;inheritDock=false;inheritAlignment=false;normalAlignment=TabLeft;insideAlignment=TabCenter;transparentMode=true;keepWindowSizes=true;iconOnly=false;position=Some 0.37}
             WindowTabLayout.save carrier.Handle layout
             let read = WindowTabLayout.read carrier.Handle
             check (read |> Option.exists(fun kept -> {kept with position=None}={layout with position=None} && kept.position |> Option.exists(fun fraction -> abs(fraction-0.37)<0.003)))
@@ -462,6 +462,11 @@ let main() =
             WinUserApi.SetProp(carrier.Handle,key,IntPtr(old)) |> ignore
             check (WindowTabLayout.read carrier.Handle=Some {layout with position=None; transparentMode=false})
                   "The old automatic off-screen check became a separate preference after restart"
+            for dock,align in [true,false;false,true;true,true;false,false] do
+                let mixed = {layout with position=None;inheritDock=dock;inheritAlignment=align;inheritWidth=align;inheritIcons=dock}
+                WindowTabLayout.save carrier.Handle mixed
+                check (WindowTabLayout.read carrier.Handle=Some mixed) "Lost independent layout inheritance on restart"
+                check (WorkspaceData.tabLayout (WorkspaceData.writeTabLayout mixed)=mixed) "Workspace lost layout inheritance"
         let editor = @"C:\Apps\Editor\editor.exe"
         AppTabPositions.remember editor 0.4
         check (AppTabPositions.tryFind @"D:\Other\EDITOR.EXE"=Some 0.4) "An app's dragged place was not found by its program's name"
@@ -476,7 +481,7 @@ let main() =
         (live :> IGroup).run(SetTabDock TabDockTop)
         check (onGroup(fun group -> group.ts.dock)=TabDockTop) "A group command did not move the tabs back to the top"
         check (Commands.find "rename-tab" |> Option.exists(fun command -> command.category=TabCommands && command.shortcut=Some "rename-tab")) "The tab menu's rename must be a command"
-        check (Commands.find "group-tab-position" |> Option.exists(fun command -> match command.run IntPtr.Zero with Choose options -> options.Length=4 | _ -> false)) "Tab position must offer its four places"
+        check (Commands.find "group-tab-position" |> Option.exists(fun command -> match command.run IntPtr.Zero with Choose options -> options.Length=5 | _ -> false)) "Tab position must offer four places and the global setting"
         // One name for each of an app's options, in the tab menu, the palette and the settings.
         for (menu:LocalizedText),(others:LocalizedText list) in
                 [ Strings.TabMenu.enableTabs,[Strings.Commands.tabsForApp.caption;Strings.Settings.enableTabsByDefault.caption]

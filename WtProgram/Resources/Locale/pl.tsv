@@ -722,6 +722,7 @@ Commands.addExisting.keywords	połącz dodaj okno
 Commands.moveTabToGroup.caption	Przenieś kartę do grupy…
 Commands.moveTabToGroup.description	Wybierz grupę, do której chcesz przenieść aktywną kartę. Możesz ją znaleźć po nazwie grupy lub tytule dowolnej karty w grupie.
 Commands.moveTabToGroup.keywords	dołącz połącz
+Commands.restoreAllGroupDefaults	Resetuj wszystko
 Commands.groupNote	Zmiana dotyczy tylko tej grupy. Aby zmienić wartość domyślną dla nowych grup, otwórz ustawienia.
 Commands.iconsOnly.description	Ukrywa tytuły kart w tej grupie. Powtórz polecenie, aby je wyświetlić.
 Commands.iconsOnly.keywords	tytuły kompaktowe

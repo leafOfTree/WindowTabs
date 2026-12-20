@@ -722,6 +722,7 @@ Commands.addExisting.keywords	mesclar unir janela
 Commands.moveTabToGroup.caption	Mover aba para um grupo…
 Commands.moveTabToGroup.description	Escolha o grupo para o qual deseja mover a aba ativa. Pesquise pelo nome do grupo ou pelo título de qualquer uma das abas dele.
 Commands.moveTabToGroup.keywords	unir combinar
+Commands.restoreAllGroupDefaults	Redefinir tudo
 Commands.groupNote	A alteração vale apenas para este grupo. Para mudar o padrão dos novos grupos, abra as configurações.
 Commands.iconsOnly.description	Oculta os títulos das abas deste grupo. Execute o comando novamente para exibi-los.
 Commands.iconsOnly.keywords	títulos compacto

@@ -495,8 +495,12 @@ let main() =
             note (not (onGroupOf active (fun group -> group.isIconOnly))) "Show icons only run again did not bring them back")
         attempt "group-tab-position" (fun () ->
             let options = choicesOf "group-tab-position" active
-            note (options.Length=4) "Position tabs for this group… does not offer top, bottom, left and right"
-            if options.Length=4 then
+            note (options.Length=5) "Position tabs for this group… does not offer top, bottom, left and right"
+            if options.Length=5 then
+                if options.[4].detail="✓" then
+                    options.[1].preview.Value()
+                    options.[1].undo.Value()
+                    note (onGroupOf active (fun group -> group.ts.dockChoice.IsNone)) "Preview pinned the inherited position"
                 let bottom = (Commands.byShortcut options.[1].shortcutKey.Value).Value
                 note (bottom.scope=TabbedWindow && not (bottom.enabled IntPtr.Zero)) "A group choice took keys outside tabbed windows"
                 bottom.run active |> ignore
@@ -510,35 +514,89 @@ let main() =
                 bottom.run other |> ignore
                 note (onGroupOf other (fun group -> group.ts.dock)=TabDockTop) "A group shortcut lost its previous value"
                 note (onGroupOf active (fun group -> group.ts.dock)=TabDockLeft) "Position tabs for this group… left did not move the tabs"
+                options.[4].run() |> ignore
+                note (onGroupOf active (fun group -> group.ts.dockChoice.IsNone)) "Position reset left an override"
                 options.[0].run() |> ignore
                 note (onGroupOf active (fun group -> group.ts.dock)=TabDockTop) "Position tabs for this group… top did not bring them back")
         attempt "group-tab-alignment" (fun () ->
             let options = choicesOf "group-tab-alignment" active
-            note (options.Length=3) "Align tabs for this group… does not offer three places"
-            if options.Length=3 then
+            note (options.Length=4) "Align tabs for this group… does not offer three places"
+            if options.Length=4 then
                 options.[0].run() |> ignore
                 note (onGroupOf active (fun group -> group.ts.getAlignment TabUp)=TabLeft) "Align tabs for this group… did not align the tabs"
+                options.[3].run() |> ignore
+                note (onGroupOf active (fun group -> group.ts.inheritsAlignment && group.ts.dockChoice=Some TabDockTop)) "Alignment reset changed position"
+                options.[0].run() |> ignore
                 let pos = choicesOf "group-tab-position" active
-                if pos.Length=4 then
+                if pos.Length=5 then
                     pos.[2].run() |> ignore
                     let alignmentCmd = (Commands.find "group-tab-alignment").Value
                     pumpUntil "Vertical alignment label did not update after docking left" (fun () -> alignmentCmd.current active=tr Strings.Common.top)
                     let verticalLabels = choicesOf "group-tab-alignment" active |> List.map(fun item -> item.label)
-                    note (verticalLabels=[tr Strings.Common.top;tr Strings.Common.center;tr Strings.Common.bottom])
+                    note (verticalLabels=[tr Strings.Common.top;tr Strings.Common.center;tr Strings.Common.bottom;tr (Strings.TabMenu.useGlobalValue Strings.Common.center)])
                          (sprintf "Vertical group alignment offered %A instead of Top/Center/Bottom" verticalLabels)
                     pos.[0].run() |> ignore
                     pumpUntil "Horizontal alignment label did not restore after docking top" (fun () -> alignmentCmd.current active=tr Strings.Common.left))
         attempt "group-auto-hide" (fun () ->
             let options = choicesOf "group-auto-hide" active
-            note (options.Length=3) "Auto-hide tabs for this group… does not offer its three modes"
-            if options.Length=3 then
+            note (options.Length=4) "Auto-hide needs three modes and a reset"
+            if options.Length=4 then
                 let always = (Commands.byShortcut options.[2].shortcutKey.Value).Value
                 always.run active |> ignore
                 always.run active |> ignore
                 note (onGroupOf active (fun group -> group.menuChoices.autoHideMode.IsNone)) "Auto-hide failed to return to following the global setting"
                 options.[2].run() |> ignore
                 note (onGroupOf active (fun group -> group.bb.read("autoHideMode",""))="Always") "Auto-hide tabs for this group… did not set the group's mode"
+                options.[3].run() |> ignore
+                note (onGroupOf active (fun group -> group.behavior.autoHide.IsNone)) "Auto-hide reset left an override"
                 options.[0].run() |> ignore)
+        attempt "group-defaults" (fun () ->
+            let resets = choicesOf "group-defaults" active
+            let labels = [Strings.Settings.tabPosition.caption; Strings.Settings.tabAlignment.caption; Strings.Settings.autoHide.caption
+                          Strings.TabMenu.showIconsOnly; Strings.Settings.tabColumnWidth.caption; Strings.TabMenu.combineTaskbarIcons
+                          Strings.TabMenu.groupBorder; Strings.Commands.restoreAllGroupDefaults]
+            let toggle key = if api.getValue key :?> bool then Strings.TabSearch.on else Strings.TabSearch.off
+            let values = [Strings.TabMenu.top;Strings.Common.center;Strings.Common.never;toggle "showIconsOnly"
+                          Strings.TabMenu.borderPixels (api.getValue "tabColumnWidth" :?> int);toggle "combineIconsInTaskbar";toggle "showGroupBorders"]
+            let expected = List.map2 Strings.TabMenu.withValue (List.take 7 labels) values @ [List.last labels]
+            note (List.map (fun (item:CommandChoice) -> item.label) resets=List.map tr expected) "Group reset choices lost their global values"
+            api.setValue("autoHideMode",box "Maximized")
+            let changed = choicesOf "group-defaults" active
+            note (changed.[2].label=tr (Strings.TabMenu.withValue Strings.Settings.autoHide.caption Strings.Common.whenMaximized)) "Group override hid the new global value"
+            api.setValue("autoHideMode",box "Never")
+            note (not (Commands.find "group-border-inherit").Value.listed && resets.[6].shortcutKey=Some "group-border-inherit") "Duplicate border reset or lost shortcut"
+            let keys = resets |> List.choose(fun item -> item.shortcutKey)
+            note (List.distinct keys |> List.length = 8) "Group reset shortcuts share a binding"
+            let shortcuts = keys |> List.map(fun key -> (Commands.byShortcut key).Value)
+            note (shortcuts |> List.forall(fun cmd -> cmd.scope=TabbedWindow && not (cmd.enabled IntPtr.Zero))) "Group reset shortcuts escaped tabbed windows"
+            match run "group-column-width" active with
+            | Ask q ->
+                note (q.accept "315"=None && onGroupOf active (fun g -> g.ts.widthChoice=Some 315)) "Group width not applied"
+                resets.[3].run() |> ignore
+                note (onGroupOf active (fun g -> g.ts.widthChoice=Some 315 && g.ts.iconChoice.IsNone)) "Resetting icons changed width"
+                shortcuts.[4].run active |> ignore
+                note (onGroupOf active (fun g -> g.ts.widthChoice.IsNone)) "Group width reset lost inheritance"
+                let other = hwndOf "Delta"
+                let before = onGroupOf other (fun g -> g.menuChoices)
+                let info = (groupOf active).Value
+                info.isTaskbarChosen <- true
+                onGroupOf active (fun g ->
+                    g.run(SetTabDock TabDockRight)
+                    g.run(SetTabAlignment TabRight)
+                    g.run(SetAutoHide "Always")
+                    g.run(SetGroupColumnWidth 310)
+                    g.run ToggleIconsOnly
+                    g.run(SetGroupBorderWidth 5))
+                shortcuts.[7].run active |> ignore
+                pumpUntil "Reset all left a group override" (fun () ->
+                    groupOf active |> Option.exists(fun current ->
+                        not current.isTaskbarChosen && onGroup current (fun g ->
+                            let s = g.menuChoices
+                            s.dock.IsNone && s.alignments.IsEmpty && g.ts.position.IsNone && s.autoHideMode.IsNone &&
+                            s.columnWidth.IsNone && s.iconOnly.IsNone && s.border.IsNone)))
+                note (onGroupOf other (fun g -> g.menuChoices)=before) "Reset all affected a different group"
+                onGroupOf active (fun g -> g.run(SetTabDock TabDockTop); g.run(SetTabAlignment TabLeft); g.run(SetAutoHide "Never"))
+            | _ -> note false "Missing group width editor")
         attempt "group border editor" (fun () ->
             let initial = {visibility=None;width=3;radius=8;includeTabs=false;activeOnly=false;color=Some(PaletteColor 6);opacity=100}
             let mutable shape = initial
@@ -850,7 +908,7 @@ let main() =
             api.setValue("showGroupBorders",box true)
             pumpUntil "The group received the global change" (fun () -> onGroupOf active (fun group -> group.groupBordersEnabled))
             note (not (borderVisible())) "The global switch replaced an explicit opt-out"
-            runDone "group-border-inherit" active
+            (choicesOf "group-defaults" active).[6].run() |> ignore
             pumpUntil "An ordinary group has a click-through border without being pinned" borderVisible
             // A link can bring Chrome over the outline while its strip stays in front.
             // Recreate that order without changing focus, placement or the selected tab.
@@ -2036,7 +2094,17 @@ let main() =
                  "Moving a shortcut between choices left the old binding"
             trial.Back()
             Services.program.setHotKey (ChoiceShortcut.key "tabStyle" "joined") 0 |> ignore
-            api.setValue("tabStyle",before))
+            api.setValue("tabStyle",before)
+            trial.Query <- tr Strings.Commands.groupDefaults.caption
+            trial.Accept()
+            let resets = choicesOf "group-defaults" active
+            for index,item in List.indexed resets do
+                trial.ChooseRow(nativeint (index+1))
+                note trial.ShortcutOffered (sprintf "Alt+Enter missing on %s" item.label)
+                record chord
+                note (Services.program.getHotKey item.shortcutKey.Value=code) (sprintf "Wrong shortcut target for %s" item.label)
+            trial.Back()
+            Services.program.setHotKey resets.[7].shortcutKey.Value 0 |> ignore)
         // Moving through a setting's values shows each; Esc puts back the one it had.
         let style() = api.getValue "tabStyle" :?> string
         let before = style()

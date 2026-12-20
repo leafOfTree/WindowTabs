@@ -2409,6 +2409,18 @@ let main() =
                             | _ -> None)
                         |> List.choose(function CmiRegular item -> Some item | _ -> None)
                     finally for image in images do image.bitmap.Dispose())
+                let checkGlobal caption expected =
+                    let label = tr (Strings.TabMenu.useGlobalValue expected)
+                    check (popupItems caption handles.Head |> List.exists(fun item -> item.text=label))
+                          (sprintf "Missing global value %s in %s" label (tr caption))
+                checkGlobal Strings.Settings.tabPosition.caption Strings.TabMenu.top
+                checkGlobal Strings.Settings.tabAlignment.caption Strings.Common.center
+                checkGlobal Strings.Settings.autoHide.caption Strings.Common.never
+                onGroup(fun group -> group.run(SetAutoHide "Always"))
+                api.setValue("autoHideMode",box "Maximized")
+                checkGlobal Strings.Settings.autoHide.caption Strings.Common.whenMaximized
+                api.setValue("autoHideMode",box "Never")
+                onGroup(fun group -> group.run UseGlobalAutoHide)
                 let closeItems hwnd = popupItems Strings.TabMenu.close hwnd
                 let closeTexts hwnd = closeItems hwnd |> List.map(fun item -> item.text)
                 let closeAllOf hwnd = Localization.tr (Strings.TabMenu.closeAllOf (OS().windowFromHwnd(hwnd).pid.exeName))
