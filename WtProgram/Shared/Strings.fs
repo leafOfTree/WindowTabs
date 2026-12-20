@@ -3086,6 +3086,9 @@ module Strings =
         let temporaryGroup = loc "AppRules.temporaryGroup"
         let unidentifiedWindow = loc "AppRules.unidentifiedWindow"
         let notKept = loc "AppRules.notKept"
+        let saveRule = loc "AppRules.saveRule"
+        let moveRules = loc "AppRules.moveRules"
+        let previousTitle = loc "AppRules.previousTitle"
         /// Shown over the icon of a group made by dragging tabs together.
         let handMadeGroups = loc "AppRules.handMadeGroups"
         let scanning = loc "AppRules.scanning"

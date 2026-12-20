@@ -1250,6 +1250,9 @@ AppRules.windowsApps	Ứng dụng Windows
 AppRules.temporaryGroup	Ứng dụng này chưa bật thẻ. Cửa sổ này sẽ không trở lại nhóm khi bạn khởi động lại WindowTabs.
 AppRules.unidentifiedWindow	WindowTabs không nhận diện được cửa sổ này nên không thể đưa cửa sổ trở lại nhóm sau khi khởi động lại.
 AppRules.notKept	Một cửa sổ khác từng có cùng tiêu đề. Cửa sổ này sẽ không trở lại nhóm khi bạn khởi động lại WindowTabs.
+AppRules.saveRule	Lưu thành quy tắc nhóm nhiều ứng dụng
+AppRules.moveRules	Chuyển quy tắc cho mọi cửa sổ của các ứng dụng này sang nhóm mới? Các quy tắc có điều kiện sẽ được giữ nguyên.
+AppRules.previousTitle	Tiêu đề này hiện là duy nhất nhưng trước đây đã trùng lặp. Tiêu đề này sẽ không được dùng để khôi phục nhóm.
 AppRules.handMadeGroups	Cửa sổ được nhóm thủ công
 AppRules.scanning	Đang quét…
 Workspaces.workspace	Không gian làm việc

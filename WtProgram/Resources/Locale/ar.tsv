@@ -1250,6 +1250,9 @@ AppRules.windowsApps	تطبيقات Windows
 AppRules.temporaryGroup	علامات التبويب معطّلة لهذا التطبيق. لن تعود هذه النافذة إلى المجموعة عند إعادة تشغيل WindowTabs.
 AppRules.unidentifiedWindow	يتعذّر على WindowTabs التعرّف على هذه النافذة، لذلك لن يعيدها إلى المجموعة عند إعادة تشغيله.
 AppRules.notKept	سبق أن استخدمت نافذة أخرى العنوان نفسه. لن تعود هذه النافذة إلى المجموعة عند إعادة تشغيل WindowTabs.
+AppRules.saveRule	حفظ كقاعدة تجميع بين التطبيقات
+AppRules.moveRules	هل تريد نقل القواعد الحالية لكل نوافذ هذه التطبيقات إلى المجموعة الجديدة؟ ستبقى القواعد المشروطة في مكانها.
+AppRules.previousTitle	هذا العنوان فريد الآن لكنه كان مشتركًا من قبل. لن يُستخدم لاستعادة المجموعة.
 AppRules.handMadeGroups	نوافذ مجمّعة يدويًا
 AppRules.scanning	جارٍ الفحص…
 Workspaces.workspace	مساحة العمل

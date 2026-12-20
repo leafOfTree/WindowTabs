@@ -110,6 +110,7 @@ type TreeListItem(text:string) =
     /// Each chip is a menu: it carries an arrow after its text, and a press anywhere on it
     /// raises ChipInvoked.
     member val ChipMenu = false with get,set
+    member val ActivateChips = false with get,set
     /// Said on hover over a chip that is a menu.
     member val ChipTip = "" with get,set
     /// Chips two lines tall, each chip's note under its text in small type rather than on hover.
@@ -740,7 +741,9 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
                 this.Capture <- true
             else chipInvoked.Trigger((item,chip))
         | _,_ when e.Button=MouseButtons.Left && (this.chipAt e.Location).IsSome ->
-            this.SelectedItem <- fst (this.chipAt e.Location).Value
+            let item,index = (this.chipAt e.Location).Value
+            this.SelectedItem <- item
+            if item.ActivateChips && not item.Chips.[index].Faded then chipInvoked.Trigger(item,index)
         | _,Some(item,action) when e.Button=MouseButtons.Left ->
             this.SelectedItem <- item
             actionInvoked.Trigger((item,action))
@@ -827,13 +830,17 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
         if not same then
             hoveredChip <- chip
             this.Invalidate()
-        let menu = this.chipMenuAt e.Location
-        let sameMenu = match menu,hoveredChipMenu with
+        let hit = this.chipAt e.Location
+        let menu = hit |> Option.filter(fun (item,_) -> item.ChipMenu)
+        let clickable = hit |> Option.filter(fun (item,i) -> item.ActivateChips && not item.Chips.[i].Faded)
+        this.Cursor <- if clickable.IsSome then Cursors.Hand else Cursors.Default
+        let pointed = menu |> Option.orElse clickable
+        let sameMenu = match pointed,hoveredChipMenu with
                        | Some(a,i),Some(b,j) -> Object.ReferenceEquals(a,b) && i=j
                        | None,None -> true
                        | _ -> false
         if not sameMenu then
-            hoveredChipMenu <- menu
+            hoveredChipMenu <- pointed
             this.Invalidate()
         let add = this.chipAddAt e.Location |> Option.toObj
         if not (Object.ReferenceEquals(add,hoveredChipAdd)) then

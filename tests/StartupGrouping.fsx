@@ -23,6 +23,79 @@ let pumpUntil description predicate =
         satisfied <- predicate()
     check satisfied description
 
+let cached moduleName name =
+    let kind = typeof<WindowGroup>.Assembly.GetType("Bemo."+moduleName)
+    kind.GetProperty(name,Reflection.BindingFlags.Static ||| Reflection.BindingFlags.NonPublic ||| Reflection.BindingFlags.Public).GetValue(null)
+
+/// The restored strip has apps A, B, A. Open more B windows and then detach both.
+let checkAutoJoin (program:Program.Program) (handles:ResizeArray<IntPtr>) (children:Collections.Generic.Dictionary<int,Diagnostics.Process>)
+                  (path:string) (mixed:IGroup) =
+    let api = program :> IProgram
+    api.setAutoGroupingEnabled path true
+    let before = mixed.windows.list
+    // The hidden test desktop has no Explorer. Give only these HWNDs a confirmed desktop.
+    let desktops = cached "VirtualDesktop" "lastDesktop" :?> Collections.Concurrent.ConcurrentDictionary<IntPtr,Guid>
+    let desktop = VirtualDesktop.groupingDesktopId before.[1] |> Option.defaultWith Guid.NewGuid
+    for hwnd in before do desktops.[hwnd] <- desktop
+    let openWindow() =
+        let child = Diagnostics.Process.Start(Diagnostics.ProcessStartInfo(path,UseShellExecute=false,CreateNoWindow=true))
+        children.Add(child.Id,child)
+        let mutable hwnd = IntPtr.Zero
+        pumpUntil "Auto-group child did not open" (fun () ->
+            OS().windowsInZorder.list |> List.tryFind(fun window ->
+                window.pid.pid=child.Id && window.text="WindowTabs template child middle")
+            |> Option.iter(fun window -> hwnd <- window.hwnd)
+            hwnd<>IntPtr.Zero)
+        desktops.[hwnd] <- desktop
+        hwnd
+    let join hwnd =
+        handles.Add hwnd
+        let window = OS().windowFromHwnd hwnd
+        program.ensureWindowIsSubscribed window
+        program.addWindowToGroup window
+    let first,second = openWindow(),openWindow()
+    join first
+    join second
+    pumpUntil "Successive arrivals did not follow the matching tab in strip order" (fun () ->
+        mixed.windows.list=[before.[0];before.[1];first;second;before.[2]])
+    program.rememberGroups()
+    let members = api.handMadeGroups() |> List.collect(fun (_,_,members) -> members)
+    for hwnd in [first;second] do
+        check (members |> List.exists(fun (app,_,window,status) ->
+            window=hwnd && app=path && status=GroupRestoreStatus.SharedTitle))
+            "A shared title replaced a live executable path with its uppercase matching key"
+    let owner hwnd = Services.desktop.groups.list |> List.tryFind(fun group -> group.windows.contains((=) hwnd))
+    let detach hwnd =
+        api.detachTab hwnd
+        pumpUntil "A detached window did not stay separate" (fun () ->
+            owner hwnd |> Option.exists(fun group -> group.hwnd<>mixed.hwnd && group.windows.list=[hwnd] && (group :?> GroupInfo).group.isManual))
+    detach second
+    detach first
+    program.refresh()
+    let next = openWindow()
+    // Deliver the foreground events in the opposite order to the actual stacking order.
+    let ranks = OS().windowZorders
+    let front,recent = if ranks.find first < ranks.find second then first,second else second,first
+    let activate hwnd = program.receive(Program.ProgramInput.WinEvent(hwnd,WinEvent.EVENT_SYSTEM_FOREGROUND))
+    activate front
+    activate recent
+    let single = (owner recent).Value
+    handles.Add next
+    program.updateChangedWindows [|next|]
+    pumpUntil "The most recently activated detached window did not start the automatic group" (fun () ->
+        single.windows.list=[recent;next] && not (single :?> GroupInfo).group.isManual &&
+        WindowGroupToken.read next=Some (single :?> GroupInfo).group.groupToken && not (WindowGroupToken.madeByHand recent))
+    let later = openWindow()
+    activate front
+    join later
+    pumpUntil "A later activation displaced the existing automatic group" (fun () ->
+        single.windows.list=[recent;next;later] && WindowGroupToken.read later=Some (single :?> GroupInfo).group.groupToken)
+    check ((owner front).Value.windows.list=[front] && ((owner front).Value :?> GroupInfo).group.isManual)
+          "The other detached tab lost its independence"
+    check (mixed.windows.list=before && (mixed :?> GroupInfo).group.isManual)
+          "Starting a new automatic group changed the original manual group"
+    printfn "PASS: automatic arrivals followed the matching app, then the most recently used detached tab started its own group."
+
 let rememberedGroupUpdates() =
     let m title = { app="APP.EXE"; title=title }
     let now = DateTime.UtcNow
@@ -227,9 +300,6 @@ let main() =
                 MagicPreviewCache.save hwnd (MagicPreviewCache.identity hwnd) picture
                 ImgHelper.knownWindowIcon (OS().windowFromHwnd hwnd) |> Option.iter(fun image -> image.Dispose())
                 // Reading through the normal preview API would prune the cache and hide a leak.
-                let cached moduleName name =
-                    let kind = typeof<WindowGroup>.Assembly.GetType("Bemo."+moduleName)
-                    kind.GetProperty(name,Reflection.BindingFlags.Static ||| Reflection.BindingFlags.NonPublic ||| Reflection.BindingFlags.Public).GetValue(null)
                 let hasPreview() =
                     cached "MagicPreviewCache" "entries" :?> (IntPtr * (int*int) * DateTime * Drawing.Bitmap) list
                     |> List.exists(fun (h,_,_,_) -> h=hwnd)
@@ -1153,6 +1223,12 @@ let main() =
             let lastOpen = shown |> List.tryFindIndexBack(fun (_,_,hwnd,_) -> hwnd<>IntPtr.Zero)
             check (match firstClosed,lastOpen with Some closed,Some opened -> opened<closed | _ -> true)
                   (sprintf "The group's closed windows are not after its open ones: %A" shown)
+        twin.Text <- "Different title"
+        program.rememberGroups()
+        check (programApi.handMadeGroups() |> List.exists(fun (id,_,members) ->
+            id=5151 && members |> List.exists(fun (_,_,hwnd,status) ->
+                hwnd=reopenedB.Handle && status=GroupRestoreStatus.PreviouslyShared)))
+            "A historical title collision still appeared as a current duplicate"
         // Reusing a remembered strip without moving any tabs must still leave the manual list.
         do
             let owner = (groupOf reopenedA.Handle).Value :?> GroupInfo
@@ -1591,6 +1667,8 @@ let main() =
                     check (opened.hwnd<>existing.hwnd && Set.ofList opened.windows.list=fresh &&
                            (groupOf first).Value.hwnd=existing.hwnd && existing.windows.list=original)
                           "Template shortcut regrouped the existing windows"
+                    discovery.Stop()
+                    checkAutoJoin program templateHandles children middle existing
                 finally
                     discovery.Stop()
                     for child in children.Values do

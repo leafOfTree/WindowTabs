@@ -1250,6 +1250,9 @@ AppRules.windowsApps	Aplicativos do Windows
 AppRules.temporaryGroup	As abas estão desativadas para este aplicativo. Esta janela não voltará ao grupo quando o WindowTabs for reiniciado.
 AppRules.unidentifiedWindow	O WindowTabs não consegue identificar esta janela. Por isso, ela não voltará ao grupo quando o WindowTabs for reiniciado.
 AppRules.notKept	Outra janela já usou o mesmo título. Esta janela não voltará ao grupo quando o WindowTabs for reiniciado.
+AppRules.saveRule	Salvar como regra de agrupamento entre aplicativos
+AppRules.moveRules	Mover as regras existentes para todas as janelas desses aplicativos para o novo grupo? As regras condicionais serão mantidas.
+AppRules.previousTitle	Agora o título é único, mas antes era compartilhado. Ele não será usado para restaurar o grupo.
 AppRules.handMadeGroups	Janelas agrupadas manualmente
 AppRules.scanning	Escaneando…
 Workspaces.workspace	Espaço de trabalho

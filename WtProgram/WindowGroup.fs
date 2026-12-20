@@ -3809,7 +3809,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             if this.windows.contains(hwnd) then this.updateIsVisible()
         | _ -> ()
       
-    member this.addWindow(hwnd, withDelay) = this.withUpdate <| fun() ->
+    member this.addWindow(hwnd, withDelay, ?afterApp:string) = this.withUpdate <| fun() ->
        if not isDestroyed.value && this.windows.contains(hwnd).not then
             if withDelay then System.Threading.Thread.Sleep(250)
             let restart = if this.restoringAfterRestart then GroupRestartState.read hwnd else None
@@ -3870,6 +3870,13 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             StartupTrace.measure "group.add.strip" (fun () -> this.ts.addTab(Tab(hwnd)))
             // A pinned tab from another group joins the pinned ones; any other joins after them.
             this.keepPinnedFirst()
+            // Read the strip here so two arrivals queued together follow each other. Keep a split intact.
+            afterApp |> Option.iter(fun path ->
+                this.lorder.list
+                |> List.tryFindBack(fun other -> other<>hwnd && (this.appPathOf other |> Option.exists(AppIdentity.same path)))
+                |> Option.iter(fun sibling ->
+                    let anchor = findLayout sibling |> SplitView.paneOrder |> List.tryLast |> Option.defaultValue sibling
+                    this.run(PlaceTabAfter(hwnd,anchor))))
             StartupTrace.measure "group.add.colors" this.refreshTabColors
             // Only a window that opens in the foreground has an opener. Windows found at
             // startup or dropped in the background then close like any other tab.

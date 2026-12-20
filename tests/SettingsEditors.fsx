@@ -557,6 +557,7 @@ let main() =
     let windowKeys : WindowShortcut list ref = ref []
     let groupKeys : GroupShortcut list ref = ref []
     let ungrouped = Collections.Generic.List<int>()
+    let activatedWindows = Collections.Generic.List<IntPtr>()
     let regrouped = Collections.Generic.List<string>()
     Services.register<IProgram>({new IProgram with
         member _.version = "test"
@@ -593,7 +594,7 @@ let main() =
         member self.tabMenuState path = TabMenuState.read self Services.filter path
         member _.getHotKey key = match hotKeys.TryGetValue key with | true,value -> value | _ -> 0
         member _.newTab _ = ()
-        member _.activateWindow _ = ()
+        member _.activateWindow hwnd = activatedWindows.Add hwnd
         member _.suspendTabMonitoring() = ()
         member _.resumeTabMonitoring() = ()
         member _.llMouse = mouse.Publish
@@ -1927,7 +1928,7 @@ otepad.exe"]},
         assertTrue (handMadeRow.Text="" && handMadeRow.Checks |> Array.forall Option.isNone
                     && handMadeRow.Chips |> List.map(fun chip -> chip.Text)=["Notes - Notepad";"Downloads"]
                     && handMadeRow.Chips |> List.forall(fun chip -> not chip.Removable && not(isNull chip.Icon))
-                    && handMadeRow.Actions=Some [NoGlyph;UngroupGlyph])
+                    && handMadeRow.Actions=Some [SaveTemplateGlyph;UngroupGlyph])
                    "A group made by dragging tabs is missing, editable, without icons, or cannot be taken apart"
         assertTrue (isGrey handMadeRow.Chips.Head.Icon) "A closed window's chip icon is not grey"
         // As the group is: a closed window greyed all over; an open one it cannot take back after
@@ -1985,6 +1986,13 @@ otepad.exe"]},
         tipAt 1 |> ignore
         handMadeRow.Chips <- kept
         draggedTree.Rebuild()
+        let clickWindow x =
+            let mouse = MouseEventArgs(MouseButtons.Left,1,x,rowY,0)
+            typeof<SettingsTreeList>.GetMethod("OnMouseDown",BindingFlags.Instance ||| BindingFlags.NonPublic ||| BindingFlags.Public).Invoke(draggedTree,[|box mouse|]) |> ignore
+        activatedWindows.Clear()
+        clickWindow (draggedTree.Width/5)
+        clickWindow (draggedTree.Width/2)
+        assertTrue (List.ofSeq activatedWindows=[openWindow.Handle]) "Only the open chip should activate its window"
         // Chips that do not fit wrap onto more lines and the row grows; none are hidden behind a count.
         let oneLine = draggedTree.ContentHeight
         let shown = handMadeRow.Chips
@@ -2025,6 +2033,28 @@ otepad.exe"]},
         tree.SelectedItem <- tree.Roots.[0]
         key tree Keys.Delete
         assertTrue (saved().IsEmpty && targets().Length=1) "Deleting a group left its application mappings behind"
+        let windows = Environment.GetFolderPath Environment.SpecialFolder.Windows
+        let files = [Path.Combine(windows,"notepad.exe");Path.Combine(windows,"explorer.exe")]
+        menu.UpdateApplications files
+        groupView.Reload()
+        let saveManual() = clickActionIn draggedTree draggedTree.Roots.[0] 0
+        assertTrue (saveManual()=tr Strings.AppRules.saveRule && targets().Length=2 &&
+                    (saved() |> List.map(fun rule -> rule.processPath))=files)
+                   "Saving a manual group lost the executable path of an open or closed app"
+        let legacy = saved() |> List.map(fun rule -> {rule with processPath=AppIdentity.key rule.processPath})
+        settingValues.["appGroupingRules"] <- box legacy
+        groupView.Reload()
+        let chips = tree.Roots.[1].Chips
+        assertTrue (chips |> List.map(fun chip -> chip.Text)=["notepad.exe";"explorer.exe"] && saved()=legacy)
+                   "Opening a name-only rule lost the executable casing or wrote settings"
+        use expected = ApplicationNames.icon files.Head None :?> Bitmap
+        let actual = chips.Head.Icon :?> Bitmap
+        assertTrue (actual.Size=expected.Size &&
+                    seq { for x in 0..actual.Width-1 do for y in 0..actual.Height-1 -> x,y }
+                    |> Seq.forall(fun (x,y) -> actual.GetPixel(x,y)=expected.GetPixel(x,y)))
+                   "A name-only rule did not recover its application icon"
+        saveManual() |> ignore
+        assertTrue (targets().Length=2 && saved().Length=2 && ungrouped.Count=0) "Saving again duplicated or removed a group"
         // Taking a group made by hand apart forgets it, through the program, and drops its row.
         let handMadeRow = draggedTree.Roots |> Seq.find(fun row -> row.Glyph=TabsGlyph)
         // The button said what it does while the pointer was on it.

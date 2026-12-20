@@ -124,8 +124,20 @@ Each lookup runs only when needed because matching a launch consumes a request.
 A saved placement or rule can win even if its group still needs to be created.
 
 A deliberate drop marks the destination as manual, including a same-app drop.
-Manual and remembered groups are protected from automatic additions, rule
-edits, delayed title matching, desktop reconciliation and automatic merging.
+For a newly opened window with auto-group enabled, the app's own automatic
+group on that desktop takes priority. If there is none, the most recently
+activated detached tab of that app starts an automatic group in place when
+the new window joins. Windows with no activation history this run use their
+stacking order as a fallback.
+A remembered group with only one window still open keeps its manual identity.
+With no detached candidate, a new window can follow the app into its only
+matching manual group. If several manual groups match, the new window starts a
+separate group. A new arrival in a mixed group follows the last tab of its
+app in strip order, keeping pinned tabs first and split panes together.
+
+Startup scans and regrouping existing windows skip these manual destinations.
+Manual and remembered groups are protected from rule edits, delayed title
+matching, desktop reconciliation and automatic merging.
 Explicitly enabling auto-group reclaims unremembered singletons once, so a
 later detach still holds. A cross-app rule can reclaim such a singleton on
 rule edits or restart. Restart checks the whole strip's token count before

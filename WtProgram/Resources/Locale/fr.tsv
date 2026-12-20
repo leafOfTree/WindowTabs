@@ -1250,6 +1250,9 @@ AppRules.windowsApps	Applications Windows
 AppRules.temporaryGroup	Les onglets sont désactivés pour cette application. Cette fenêtre ne rejoindra pas le groupe au redémarrage de WindowTabs.
 AppRules.unidentifiedWindow	WindowTabs ne peut pas identifier cette fenêtre. Elle ne rejoindra donc pas le groupe au redémarrage de WindowTabs.
 AppRules.notKept	Une autre fenêtre a déjà porté ce titre. Cette fenêtre ne rejoindra pas le groupe au redémarrage de WindowTabs.
+AppRules.saveRule	Enregistrer comme règle de regroupement entre applications
+AppRules.moveRules	Déplacer vers le nouveau groupe les règles visant toutes les fenêtres de ces applications ? Les règles conditionnelles resteront en place.
+AppRules.previousTitle	Ce titre est unique à présent, mais était partagé auparavant. Il ne servira pas à restaurer le groupe.
 AppRules.handMadeGroups	Fenêtres regroupées manuellement
 AppRules.scanning	Analyse en cours…
 Workspaces.workspace	Espace de travail

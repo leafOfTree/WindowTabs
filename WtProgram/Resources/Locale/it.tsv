@@ -1250,6 +1250,9 @@ AppRules.windowsApps	App di Windows
 AppRules.temporaryGroup	Le schede sono disattivate per questa app. Al riavvio di WindowTabs, questa finestra non tornerà nel gruppo.
 AppRules.unidentifiedWindow	WindowTabs non riesce a identificare questa finestra e quindi non potrà reinserirla nel gruppo al riavvio.
 AppRules.notKept	Un’altra finestra ha già avuto lo stesso titolo. Questa finestra non tornerà nel gruppo al riavvio di WindowTabs.
+AppRules.saveRule	Salva come regola di raggruppamento tra app
+AppRules.moveRules	Spostare nel nuovo gruppo le regole per tutte le finestre di queste app? Le regole condizionali resteranno invariate.
+AppRules.previousTitle	Questo titolo ora è unico, ma prima era condiviso. Non verrà usato per ripristinare il gruppo.
 AppRules.handMadeGroups	Finestre raggruppate manualmente
 AppRules.scanning	Scansione in corso…
 Workspaces.workspace	Area di lavoro

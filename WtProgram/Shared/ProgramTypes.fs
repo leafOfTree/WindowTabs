@@ -193,7 +193,7 @@ type AutoGroupingState =
 type TabMenuState = { newTabKey:int; splitNextKey:int; renameTabKey:int; closeTabKey:int; tabsEnabled:bool; autoGroup:AutoGroupingState }
 
 [<RequireQualifiedAccess>]
-type GroupRestoreStatus = Remembered | SharedTitle | Temporary | Unidentified
+type GroupRestoreStatus = Remembered | SharedTitle | PreviouslyShared | Temporary | Unidentified
 
 type IProgram =
     abstract member version : string
