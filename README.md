@@ -1,9 +1,15 @@
 # <sup><img src="docs/images/logo.svg" width="48" height="48" alt="" align="middle"></sup> WindowTabs
 
-Browser-style tabs for your desktop windows. Group windows from any apps and switch
+WindowTabs brings browser-style tabs for your desktop windows. Group windows from any apps and switch
 between them with a click or a shortcut.
 
 Website: [windowtabs.app](https://windowtabs.app/)
+
+
+
+https://github.com/user-attachments/assets/ec33470b-64fd-4d85-8a40-b44d3b5a27b4
+
+
 
 **Beta preview · v2026.12.18-beta.1** — Try smoother group dragging, faster search
 and lower memory use. See the [preview notes](CHANGELOG.md#v20261218-beta1--2026-12-18-preview).
