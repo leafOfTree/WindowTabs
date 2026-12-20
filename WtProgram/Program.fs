@@ -1092,6 +1092,9 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
         windowNameOverride <- windowNameOverride.remove hwnd
         windowColors.remove hwnd
         windowIcons <- windowIcons.Remove hwnd
+        ImgHelper.forgetWindowIcon hwnd
+        MagicPreviewCache.forget hwnd
+        OffScreenHiding.forget hwnd
         Commands.forgetChoiceHistory hwnd
         VirtualDesktop.forget hwnd
         awaitingDesktop.Remove hwnd |> ignore

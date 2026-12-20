@@ -220,9 +220,26 @@ let main() =
                 let first = otherAppWindow ()
                 program.updateChangedWindows [|snd first|]
                 check (program.watchedWindowCount=before+1) "Another app's window was not watched"
+                let hwnd = snd first
+                let parked = Pt(15000,15000)
+                OffScreenHiding.mark hwnd parked
+                use picture = new Drawing.Bitmap(24,24)
+                MagicPreviewCache.save hwnd (MagicPreviewCache.identity hwnd) picture
+                ImgHelper.knownWindowIcon (OS().windowFromHwnd hwnd) |> Option.iter(fun image -> image.Dispose())
+                // Reading through the normal preview API would prune the cache and hide a leak.
+                let cached moduleName name =
+                    let kind = typeof<WindowGroup>.Assembly.GetType("Bemo."+moduleName)
+                    kind.GetProperty(name,Reflection.BindingFlags.Static ||| Reflection.BindingFlags.NonPublic ||| Reflection.BindingFlags.Public).GetValue(null)
+                let hasPreview() =
+                    cached "MagicPreviewCache" "entries" :?> (IntPtr * (int*int) * DateTime * Drawing.Bitmap) list
+                    |> List.exists(fun (h,_,_,_) -> h=hwnd)
+                let icons = cached "ImgHelper" "known" :?> Collections.IDictionary
+                check (icons.Contains hwnd && hasPreview()) "The window's caches were not populated"
                 close first
                 program.updateChangedWindows [|snd first|]
                 check (program.watchedWindowCount=before) "A window that closed kept its event hooks after its last event"
+                check (not(icons.Contains hwnd || hasPreview() || OffScreenHiding.isHidden hwnd parked))
+                      "A closed window kept its search icon, switcher preview or off-screen position"
                 let second = otherAppWindow ()
                 program.updateChangedWindows [|snd second|]
                 check (program.watchedWindowCount=before+1) "Another app's second window was not watched"

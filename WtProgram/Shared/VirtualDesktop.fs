@@ -154,6 +154,7 @@ module VirtualDesktop =
         with _ -> None,None
 
     let forget (hwnd:IntPtr) =
+        WindowCloaking.Forget hwnd
         merging.Forget hwnd
         grouping.Forget hwnd
         lastDesktop.TryRemove(hwnd) |> ignore

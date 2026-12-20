@@ -1122,6 +1122,14 @@ let main() =
                     Application.DoEvents()
                     Thread.Sleep(10)
                 check ((states |> Seq.filter((=) FormWindowState.Minimized) |> Seq.length)=refreshes) "A tab was refreshed again as it came in front"
+                let removed = behind.Handle
+                onGroup fixture (fun group ->
+                    let refreshing =
+                        typeof<WindowGroup>.GetField("refreshing",Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic).GetValue(group)
+                        :?> Collections.Generic.Dictionary<IntPtr,int64>
+                    refreshing.[removed] <- Int64.MaxValue
+                    group.removeWindow removed
+                    check (not(refreshing.ContainsKey removed)) "A removed window retained its DPI refresh deadline")
             finally
                 (fixture :> IGroup).destroy()
                 pumpUntil "Refresh fixture did not exit" (fun () -> fixture.isExited)

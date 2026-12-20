@@ -13,6 +13,19 @@ open Bemo.Win32.Forms
 
 let cacheChecks() =
     let check condition message = if not condition then failwith message
+    // Simulate shell lookups that all missed the initial cache check and finished together.
+    do
+        let publish = typeof<AppIcons>.GetMethod("CachePackagedIcon",Reflection.BindingFlags.Static ||| Reflection.BindingFlags.NonPublic)
+        use bitmap = SystemIcons.Information.ToBitmap()
+        let finish() = publish.Invoke(null,[|box "WindowIcon fixture|32";box bitmap|]) :?> Icon
+        let winner = finish()
+        let _,before,_,_ = RuntimeDiagnostics.resourceCounts()
+        for _ in 1..100 do
+            check (obj.ReferenceEquals(winner,finish())) "Concurrent package icon loads replaced the shared icon"
+        let _,after,_,_ = RuntimeDiagnostics.resourceCounts()
+        check (after<=before+2) "Duplicate package icon loads leaked native icon handles"
+        use pixels = winner.ToBitmap()
+        check (pixels.Width>0) "The shared package icon depended on a temporary handle"
     let callbacks = ConcurrentQueue<unit -> unit>()
     let dispatcher = {new IDispatcher with
         member _.CheckAccess = true

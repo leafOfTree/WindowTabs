@@ -31,6 +31,22 @@ module ImgHelper =
     /// search up as it opened.
     let private known = Collections.Generic.Dictionary<IntPtr,int * Image option>()
     let private copy (image:Image option) = image |> Option.map(fun image -> new Bitmap(image) :> Image)
+    let private removeIcon hwnd =
+        match known.TryGetValue hwnd with
+        | true,(_,image) ->
+            known.Remove hwnd |> ignore
+            image |> Option.iter(fun icon -> icon.Dispose())
+        | _ -> ()
+    let forgetWindowIcon hwnd = lock known (fun () -> removeIcon hwnd)
+    /// The icon read can finish after the window closed or its handle changed owners.
+    let private storeIcon hwnd pid (image:Image option) =
+        if pid<>0 && Win32Helper.GetWindowProcessId(hwnd)=pid then
+            removeIcon hwnd
+            known.[hwnd] <- pid,image
+            image
+        else
+            image |> Option.iter(fun icon -> icon.Dispose())
+            None
     /// A copy of the window's icon, the list owning it: as last read, else read now.
     let knownWindowIcon (window:Window) : Image option =
         let pid = Win32Helper.GetWindowProcessId(window.hwnd)
@@ -41,12 +57,7 @@ module ImgHelper =
         | Some image -> image
         | None ->
             let image = try windowIcon window with _ -> None
-            lock known (fun () ->
-                match known.TryGetValue window.hwnd with
-                | true,(_,previous) -> previous |> Option.iter(fun image -> image.Dispose())
-                | _ -> ()
-                known.[window.hwnd] <- (pid,image)
-                copy image)
+            lock known (fun () -> storeIcon window.hwnd pid image |> copy)
     /// Reads the windows' icons again off this thread, for the next time they are shown, and
     /// lets go of those of windows gone. Store apps' icons come from the shell, read where shown.
     let refreshWindowIcons (hwnds:IntPtr list) =
@@ -57,17 +68,11 @@ module ImgHelper =
                     if window.className<>"ApplicationFrameWindow" then
                         let pid = Win32Helper.GetWindowProcessId(hwnd)
                         let image = windowIcon window
-                        lock known (fun () ->
-                            match known.TryGetValue hwnd with
-                            | true,(_,previous) -> previous |> Option.iter(fun image -> image.Dispose())
-                            | _ -> ()
-                            known.[hwnd] <- (pid,image))
+                        lock known (fun () -> storeIcon hwnd pid image |> ignore)
                 with _ -> ()
             lock known (fun () ->
                 for hwnd in List.ofSeq known.Keys do
-                    if not (WinUserApi.IsWindow hwnd) then
-                        snd known.[hwnd] |> Option.iter(fun image -> image.Dispose())
-                        known.Remove hwnd |> ignore)) |> ignore
+                    if not (WinUserApi.IsWindow hwnd) then removeIcon hwnd)) |> ignore
     /// List items own their icons; release them when a list is replaced or discarded.
     let rec disposeItems (items:seq<TreeListItem>) =
         for item in items do

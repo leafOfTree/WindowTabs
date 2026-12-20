@@ -330,6 +330,58 @@ that follow-up Windows rejected all foreground activation attempts on the
 hidden desktop, including retries. Stacking order alone cannot confirm focus
 or predict the time to switch on the interactive desktop.
 
+On the regular desktop the Release process managed 56 windows in 30 groups.
+Sampling once per second for 90 seconds after startup showed average CPU
+use of 0.086% across 28 logical processors. Over the final 45 seconds it used
+0.015% (0.42% of one logical processor), with 96.5 MiB private bytes, a
+230.5 MiB working set and 1247–1248 handles. The working set includes shared
+pages. This short observation cannot establish long-term memory trends.
+
+### Memory by group count
+
+A separate Release host on a hidden desktop used one external WinForms
+process for all test windows. Each size started in a fresh host. The 30-window
+host then moved all windows into one existing group. Each row shows medians
+in MiB from four runs, two per taskbar mode. The host waited 2.5 seconds
+after placement and collected garbage before taking each reading. Only the
+test host ran a forced collection. No preview images were cached.
+
+| Windows | Groups | Private bytes | Private working set | Live managed | Committed .NET heap | Thread stacks |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 1 | 40.4 | 23.1 | 4.2 | 7.6 | 0.6 |
+| 10 | 10 | 49.7 | 31.4 | 5.1 | 10.7 | 2.0 |
+| 30 | 30 | 67.5 | 45.6 | 6.9 | 18.2 | 3.2 |
+| 30 | 1 | 60.5 | 39.8 | 4.5 | 17.1 | 1.6 |
+
+Adding 29 windows with their own groups cost about 27 MiB of private
+memory. With the same 30 windows, combining the groups released a median
+of 6.5 MiB of private memory and 29 threads across paired observations.
+The managed heap kept much of its committed space. Live objects are part
+of that heap. Per-window hooks and cached data also remain after grouping.
+
+### Closing windows after a group transfer
+
+A hidden-desktop Release probe moved 30 external WinForms windows from
+30 groups to one group, then closed 29 windows and finally the last one.
+It populated the search icon cache and marked a temporary off-screen position
+for each window. It also saved a synthetic 600 × 400, four-byte-per-pixel
+image per window in the Magic switcher cache, independently of the tab
+preview cache. The probe inspected cache contents without reopening search
+or the switcher. Both taskbar modes gave the same counts.
+
+| Open windows | Watched windows | WinEvent hooks | Search icons | Off-screen positions | Magic previews |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 30 in separate groups, before populating caches | 30 | 246 | 0 | 0 | 0 |
+| 30 in one group | 30 | 217 | 30 | 30 | 30 |
+| 1 | 1 | 14 | 1 | 1 | 1 |
+| 0 | 0 | 3 | 0 | 0 | 0 |
+
+Previously all three caches retained 30 entries after closing the windows.
+The Magic bitmaps alone accounted for 27.5 MiB of pixel data until the next
+cache trim. This measures the test images, not a typical working set saving.
+Window hooks already returned to the host's three global hooks. Search and
+switcher consumers keep independent copies of images they are displaying.
+
 ## Idle memory: 2026-11-09
 
 Reported against 2026.11.5: about 200 MB working set and 155 MB private bytes at idle,

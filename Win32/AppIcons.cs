@@ -304,18 +304,24 @@ namespace Bemo
                 Icon cached;
                 if (packagedIcons.TryGetValue(key, out cached)) return cached;
             }
-            Icon icon = null;
             using (Bitmap bitmap = GetAppIcon(appId, size))
-                if (bitmap != null)
-                    using (var sized = bitmap.Width == size ? null : new Bitmap(bitmap, new Size(size, size)))
-                        icon = Icon.FromHandle((sized ?? bitmap).GetHicon());
-            if (icon == null) return null;
+            {
+                if (bitmap == null) return null;
+                using (var sized = bitmap.Width == size ? null : new Bitmap(bitmap, new Size(size, size)))
+                    return CachePackagedIcon(key, sized ?? bitmap);
+            }
+        }
+
+        // Several groups can finish the shell lookup together. Only the winner creates an HICON.
+        private static Icon CachePackagedIcon(string key, Bitmap bitmap)
+        {
             lock (packagedIcons)
             {
                 Icon cached;
                 if (packagedIcons.TryGetValue(key, out cached)) return cached;
-                packagedIcons[key] = icon;
-                return icon;
+                var handle = bitmap.GetHicon();
+                try { return packagedIcons[key] = (Icon)Icon.FromHandle(handle).Clone(); }
+                finally { WinUserApi.DestroyIcon(handle); }
             }
         }
 

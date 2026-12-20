@@ -34,8 +34,11 @@ namespace Bemo
         private static readonly Guid AppOnAllDesktops = new Guid("BB64D5B7-4DE3-4AB2-A87C-DB7601AEA7DC");
         private static readonly Guid WindowOnAllDesktops = new Guid("C2DDEA68-66F2-4CF9-8264-1BFD00FBBBAC");
 
-        /// <summary>The last answer for each window asked about, for when asking is not possible.</summary>
-        private static readonly ConcurrentDictionary<IntPtr, bool> lastAnswer = new ConcurrentDictionary<IntPtr, bool>();
+        // A delayed shell reply belongs to this entry, even if its HWND has since been reused.
+        private sealed class DesktopAnswer { public volatile bool OnCurrent; }
+        private static readonly ConcurrentDictionary<IntPtr, DesktopAnswer> lastAnswer = new ConcurrentDictionary<IntPtr, DesktopAnswer>();
+
+        public static void Forget(IntPtr hwnd) => lastAnswer.TryRemove(hwnd, out _);
 
         private static int OnCurrentDesktop(IntPtr hwnd, out int onCurrent)
         {
@@ -198,6 +201,7 @@ namespace Bemo
         public static bool IsHiddenOnCurrentDesktop(IntPtr hwnd)
         {
             if (!IsCloaked(hwnd) && !IsEmptyAppFrame(hwnd)) return false;
+            var answer = lastAnswer.GetOrAdd(hwnd, _ => new DesktopAnswer());
             try
             {
                 int onCurrent;
@@ -212,15 +216,14 @@ namespace Bemo
                         try
                         {
                             int on;
-                            if (OnCurrentDesktop(hwnd, out on) == 0) lastAnswer[hwnd] = on != 0;
+                            if (OnCurrentDesktop(hwnd, out on) == 0) answer.OnCurrent = on != 0;
                         }
                         catch (COMException) { }
                         catch (InvalidCastException) { }
                     });
-                    bool known;
-                    return lastAnswer.TryGetValue(hwnd, out known) && known;
+                    return answer.OnCurrent;
                 }
-                if (hr == 0) lastAnswer[hwnd] = onCurrent != 0;
+                if (hr == 0) answer.OnCurrent = onCurrent != 0;
                 return hr == 0 && onCurrent != 0;
             }
             catch (COMException) { return false; }
