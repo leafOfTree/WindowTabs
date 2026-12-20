@@ -21,13 +21,14 @@ type GroupTemplateLauncher(launches:WindowLaunchTracker) =
                 use owner = new Form(ShowInTaskbar=false)
                 use editor = new GroupTemplateEditor(template)
                 openEditor <- Some(template.id,editor)
-                editor.Shown.Add(fun _ -> DebugLog.writef "Group template editor shown: hwnd=%A bounds=%A" editor.Handle editor.Bounds)
+                if DebugLog.enabled then
+                    editor.Shown.Add(fun _ -> DebugLog.writef "Group template editor shown: hwnd=%A bounds=%A" editor.Handle editor.Bounds)
                 try editor.ShowDialog(owner) |> ignore
                 finally
                     match openEditor with
                     | Some(_,current) when obj.ReferenceEquals(current,editor) -> openEditor <- None
                     | _ -> ()
-                DebugLog.writef "Group template editor closed: saved=%b" editor.Saved.IsSome
+                if DebugLog.enabled then DebugLog.writef "Group template editor closed: saved=%b" editor.Saved.IsSome
 
     member this.Save(hwnd:IntPtr) =
         match Services.desktop.groups.list |> List.tryFind(fun group -> group.windows.contains((=) hwnd)) with
@@ -35,7 +36,7 @@ type GroupTemplateLauncher(launches:WindowLaunchTracker) =
         | Some group -> this.Capture(group.windows.list |> List.map(fun h -> h,false),false)
 
     member this.Capture(tabs:(IntPtr * bool) list,confirm) =
-        DebugLog.writef "Group template capture requested: tabs=%d waiting=%d" tabs.Length captureTimers.Count
+        if DebugLog.enabled then DebugLog.writef "Group template capture requested: tabs=%d waiting=%d" tabs.Length captureTimers.Count
         let failed() = Notice.error (tr Strings.GroupTemplates.title) (tr Strings.GroupTemplates.captureFailed)
         if tabs.IsEmpty then failed()
         elif captureTimers.Count>0 then Notice.show (tr Strings.GroupTemplates.title) (tr Strings.GroupTemplates.saving)
@@ -54,7 +55,7 @@ type GroupTemplateLauncher(launches:WindowLaunchTracker) =
             let complete() =
                 let captured = items |> List.map(fun (task,title) ->
                     (if task.Status=Threading.Tasks.TaskStatus.RanToCompletion then task.Result else None),title)
-                DebugLog.writef "Group template capture completed: items=%d" captured.Length
+                if DebugLog.enabled then DebugLog.writef "Group template capture completed: items=%d" captured.Length
                 if not confirm then GroupTemplates.saveLive captured
                 elif captured |> List.exists (fst >> Option.isNone) then failed()
                 else

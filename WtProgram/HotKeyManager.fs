@@ -19,7 +19,7 @@ type HotKeyBindings(register:int * int * int -> bool, unregister:int -> unit) =
         if register(id,modifiers,key) then lost.Remove name |> ignore
         else
             lost.Add name |> ignore
-            DebugLog.writef "Shortcut %s held by another program" name
+            if DebugLog.enabled then DebugLog.writef "Shortcut %s held by another program" name
     member _.Register name (modifiers,key) handler =
         let old = match bindings.TryGetValue(name) with true,value -> Some value | _ -> None
         match old with
@@ -59,14 +59,15 @@ type HotKeyBindings(register:int * int * int -> bool, unregister:int -> unit) =
                 true
             else false
     member _.Invoke id =
-        let name = bindings |> Seq.tryFind(fun pair -> let registered,_,_,_ = pair.Value in registered=id) |> Option.map(fun pair -> pair.Key)
-        DebugLog.writef "Shortcut %A pressed, keys let go %b, full-screen pause %b" name suspended (FullScreenPause.isPaused())
+        if DebugLog.enabled then
+            let name = bindings |> Seq.tryFind(fun pair -> let registered,_,_,_ = pair.Value in registered=id) |> Option.map(fun pair -> pair.Key)
+            DebugLog.writef "Shortcut %A pressed, keys let go %b, full-screen pause %b" name suspended (FullScreenPause.isPaused())
         if not suspended then
             bindings.Values |> Seq.tryFind(fun (registered,_,_,_) -> registered=id)
             |> Option.iter(fun (_,_,_,handler) -> handler())
     /// Lets every key go while a shortcut is being recorded, keeping what each is bound to.
     member _.Suspend() =
-        DebugLog.writef "Shortcuts let go: %d keys, already %b" bindings.Count suspended
+        if DebugLog.enabled then DebugLog.writef "Shortcuts let go: %d keys, already %b" bindings.Count suspended
         if not suspended then
             let held = [for KeyValue(name,(id,_,_,_)) in bindings do if registered name then yield id]
             suspended <- true
@@ -75,7 +76,7 @@ type HotKeyBindings(register:int * int * int -> bool, unregister:int -> unit) =
     /// another program took meanwhile is kept for `Retry`.
     member _.Resume() =
         if suspended then
-            DebugLog.writef "Shortcuts taken back after being let go"
+            if DebugLog.enabled then DebugLog.writef "Shortcuts taken back after being let go"
             suspended <- false
             for KeyValue(name,(id,modifiers,key,_)) in List.ofSeq bindings do
                 if holds name then
@@ -84,26 +85,30 @@ type HotKeyBindings(register:int * int * int -> bool, unregister:int -> unit) =
                 else
                     released.Add name |> ignore
                     lost.Remove name |> ignore
-            if lost.Count>0 then DebugLog.writef "Shortcuts held by another program: %A" (List.ofSeq lost)
+            if DebugLog.enabled && lost.Count>0 then DebugLog.writef "Shortcuts held by another program: %A" (List.ofSeq lost)
     /// Holds the keys `wanted` says to and lets the rest go, as the window in front changes: a tab
     /// command's key is the app's while a window with no tabs is in front.
     member _.Hold(wanted:string -> bool) =
         holds <- wanted
         if not suspended then
-            let taken,letGo = ResizeArray<string>(),ResizeArray<string>()
+            let mutable changed = false
+            let mutable taken = []
+            let mutable letGo = []
             for KeyValue(name,(id,modifiers,key,_)) in List.ofSeq bindings do
                 if holds name then
                     if released.Remove name then
                         take name (id,modifiers,key)
-                        taken.Add name
+                        changed <- true
+                        if DebugLog.enabled then taken <- name::taken
                 elif not (released.Contains name) then
                     if not (lost.Contains name) then unregister id
                     lost.Remove name |> ignore
                     released.Add name |> ignore
-                    letGo.Add name
-            if taken.Count>0 || letGo.Count>0 then
-                DebugLog.writef "Shortcuts for the window in front: taken %A, let go %A" (List.ofSeq taken) (List.ofSeq letGo)
-            taken.Count>0 || letGo.Count>0
+                    changed <- true
+                    if DebugLog.enabled then letGo <- name::letGo
+            if DebugLog.enabled && changed then
+                DebugLog.writef "Shortcuts for the window in front: taken %A, let go %A" (List.rev taken) (List.rev letGo)
+            changed
         else false
     /// Tries again for the keys another program held when they were taken back, as it may have
     /// let them go since.
@@ -114,7 +119,7 @@ type HotKeyBindings(register:int * int * int -> bool, unregister:int -> unit) =
                 | true,(id,modifiers,key,_) when holds name ->
                     if register(id,modifiers,key) then
                         lost.Remove name |> ignore
-                        DebugLog.writef "Shortcut %s taken back after another program let it go" name
+                        if DebugLog.enabled then DebugLog.writef "Shortcut %s taken back after another program let it go" name
                 | true,_ ->
                     lost.Remove name |> ignore
                     released.Add name |> ignore

@@ -3428,7 +3428,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         if this.ts.attentionColor(Tab hwnd).IsSome then this.flashTab(Tab hwnd,false)
     member _.finishTemplateLaunch() =
         templateAttention.Finish transitionClock.ElapsedMilliseconds
-        DebugLog.write "Template launch finished"
+        if DebugLog.enabled then DebugLog.write "Template launch finished"
     member _.isTemplateStarting hwnd = templateAttention.Starting hwnd
         
     member private this.suppressStartupFlash hwnd =
@@ -3450,7 +3450,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         | ShellEvent.HSHELL_RUDEAPPACTIVATED ->
             pendingRedraw <- None
             if evt=ShellEvent.HSHELL_FLASH && this.suppressStartupFlash hwnd then
-                DebugLog.writef "Startup attention suppressed: hwnd=%A" hwnd
+                if DebugLog.enabled then DebugLog.writef "Startup attention suppressed: hwnd=%A" hwnd
             else this.dispatchShellEvent(hwnd,evt)
         | _ -> ()
 
@@ -3460,7 +3460,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             // A launch can claim the tab between receipt and dispatch.
             if this.windows.contains(hwnd) &&
                this.windows.count > 1 && not (this.suppressStartupFlash hwnd) then
-                DebugLog.writef "Tab attention shown: hwnd=%A" hwnd
+                if DebugLog.enabled then DebugLog.writef "Tab attention shown: hwnd=%A" hwnd
                 this.flashTab(Tab(hwnd), true)
         | ShellEvent.HSHELL_REDRAW ->
             if pendingRedraw=Some hwnd then pendingRedraw <- None
@@ -4214,7 +4214,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     /// the close, not a tab the user was looking at, and it faded out over the successor for an
     /// eighth of a second, a second wrong tab after the first.
     member private this.activateSuccessor(hwnd, force) =
-        DebugLog.writef "Closed tab followed by %A (force %b), %A in front" hwnd force this.os.foreground.hwnd
+        if DebugLog.enabled then DebugLog.writef "Closed tab followed by %A (force %b), %A in front" hwnd force this.os.foreground.hwnd
         this.activate(hwnd,force,false)
 
     member this.tabActivate(Tab(hwnd), force) = this.activate(hwnd,force,true)

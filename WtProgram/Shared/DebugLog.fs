@@ -7,6 +7,13 @@ open System.Text
 /// at sign-in: written beside the exe by Debug builds only, the newest last, the oldest
 /// dropped past a size limit. Release builds write nothing.
 module DebugLog =
+    /// Guard calls at the source so Release also skips formatting and argument evaluation.
+    [<Literal>]
+#if DEBUG
+    let enabled = true
+#else
+    let enabled = false
+#endif
     let fileName = "WindowTabsDebug.log"
     let private maxBytes = 1024L*1024L
     let private gate = obj()

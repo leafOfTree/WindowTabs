@@ -98,14 +98,14 @@ type NoticeWindow() =
         if not wired then
             wired <- true
             hide.Tick.Add(fun _ ->
-                DebugLog.writef "Notice time up: %s" title
+                if DebugLog.enabled then DebugLog.writef "Notice time up: %s" title
                 hide.Stop()
                 this.leave())
             animation.Tick.Add(fun _ -> this.step())
             uncovered.Tick.Add(fun _ ->
                 if not (NoticeWindow.monitorCovered()) then
                     uncovered.Stop()
-                    DebugLog.writef "Main monitor clear of full screen; waiting %A" this.waitingTitles
+                    if DebugLog.enabled then DebugLog.writef "Main monitor clear of full screen; waiting %A" this.waitingTitles
                     if not (FullScreenPause.isPaused()) && not (NoticeWindow.isLocked()) then this.quietEnded())
         base.OnHandleCreated(e)
     /// How long a kind of notice stays on its own, in milliseconds; None until replaced or closed.
@@ -128,7 +128,7 @@ type NoticeWindow() =
         (replacement |> Option.exists(fun (_,_,noticeKind,_) -> NoticeWindow.important noticeKind))
     member private this.enqueue((_,_,noticeKind,_) as notice) =
         waiting <- (waiting |> List.filter(fun (_,_,each,_) -> NoticeWindow.important each)) @ [notice]
-        DebugLog.writef "Notice waits: %A" this.waitingTitles
+        if DebugLog.enabled then DebugLog.writef "Notice waits: %A" this.waitingTitles
     /// The next waiting notice, once the one on screen has gone.
     member private this.next() =
         match waiting with
@@ -142,7 +142,7 @@ type NoticeWindow() =
     member private this.waitsForMonitor() =
         let covered = NoticeWindow.monitorCovered()
         if covered && not uncovered.Enabled then
-            DebugLog.writef "Notices wait for a full-screen window on the main monitor"
+            if DebugLog.enabled then DebugLog.writef "Notices wait for a full-screen window on the main monitor"
             uncovered.Start()
         covered
     /// Whether it is counting down to going; not while under the pointer.
@@ -160,7 +160,7 @@ type NoticeWindow() =
         this.Location <- Point(target.Left+int(float this.slide*(1.0-shown)),target.Top)
         if t>=1.0 then
             animation.Stop()
-            DebugLog.writef "Notice %s: %s, at %A, visible %b, opacity %.2f, covered by %A" (if leaving then "slid out" else "slid in") title this.Bounds this.Visible this.Opacity (this.coveredBy())
+            if DebugLog.enabled then DebugLog.writef "Notice %s: %s, at %A, visible %b, opacity %.2f, covered by %A" (if leaving then "slid out" else "slid in") title this.Bounds this.Visible this.Opacity (this.coveredBy())
             if leaving then
                 leaving <- false
                 this.Hide()
@@ -170,7 +170,7 @@ type NoticeWindow() =
                     this.present(heading,message,noticeKind,lines)
                 | None -> this.next()
     member private this.leave() =
-        DebugLog.writef "Notice leaves: %s, visible %b" title this.Visible
+        if DebugLog.enabled then DebugLog.writef "Notice leaves: %s, visible %b" title this.Visible
         replacement <- None
         hide.Stop()
         if not this.Visible then ()
@@ -188,7 +188,7 @@ type NoticeWindow() =
         | Some milliseconds when not hovered ->
             hide.Interval <- milliseconds
             hide.Start()
-        | stays -> DebugLog.writef "Notice not counting down: %s, stays %A, under the pointer %b" title stays hovered
+        | stays -> if DebugLog.enabled then DebugLog.writef "Notice not counting down: %s, stays %A, under the pointer %b" title stays hovered
     /// Concurrent launches can have identical captions. Retire only this progress instance.
     member this.dismissProgress(message:string) =
         let matches value noticeKind = noticeKind=Progress && obj.ReferenceEquals(value,message)
@@ -372,8 +372,9 @@ type NoticeWindow() =
         this.listen()
         let locked = NoticeWindow.isLocked()
         let paused = FullScreenPause.isPaused()
-        DebugLog.writef "Notice asked: %A %s: %s%s; showing %s, visible %b, leaving %b, animating %b, waiting %b, locked %b, full screen %b"
-            noticeKind heading message (String.concat "" (lines |> List.map(fun line -> " | "+line.text))) title this.Visible leaving animation.Enabled replacement.IsSome locked paused
+        if DebugLog.enabled then
+            DebugLog.writef "Notice asked: %A %s: %s%s; showing %s, visible %b, leaving %b, animating %b, waiting %b, locked %b, full screen %b"
+                noticeKind heading message (String.concat "" (lines |> List.map(fun line -> " | "+line.text))) title this.Visible leaving animation.Enabled replacement.IsSome locked paused
         // Nobody sees the screen while it is locked, a full-screen app is not covered, and a
         // warning or an error is not put away unread: the notice waits its turn.
         if locked || paused || this.importantShown || this.waitsForMonitor() then this.enqueue(heading,message,noticeKind,lines)
@@ -409,12 +410,12 @@ type NoticeWindow() =
     /// A lock stops the count, so a notice shown just before it is not gone unseen; the unlock
     /// shows what was asked for meanwhile, or counts the notice on screen from the start again.
     member this.sessionSwitched(locked:bool) =
-        DebugLog.writef "Session %s; notice %s, visible %b, waiting %A" (if locked then "locked" else "unlocked") title this.Visible this.waitingTitles
+        if DebugLog.enabled then DebugLog.writef "Session %s; notice %s, visible %b, waiting %A" (if locked then "locked" else "unlocked") title this.Visible this.waitingTitles
         if locked then hide.Stop()
         elif not (FullScreenPause.isPaused()) then this.quietEnded()
     /// The end of a full-screen pause shows what was asked for meanwhile, unless locked.
     member this.fullScreenPaused(paused:bool) =
-        DebugLog.writef "Full screen %s; notice %s, visible %b, waiting %A" (if paused then "began" else "ended") title this.Visible this.waitingTitles
+        if DebugLog.enabled then DebugLog.writef "Full screen %s; notice %s, visible %b, waiting %A" (if paused then "began" else "ended") title this.Visible this.waitingTitles
         if not paused && not (NoticeWindow.isLocked()) then this.quietEnded()
     /// Once nothing keeps notices back: the next waiting one, or the one on screen counted again.
     member private this.quietEnded() =
@@ -455,13 +456,14 @@ type NoticeWindow() =
             else this.Size <- target.Size
             this.reshape()
             if not this.Visible then this.Show()
-        let before = this.coveredBy()
+        let before = if DebugLog.enabled then this.coveredBy() else []
         this.raise()
         this.Invalidate()
         this.Update()
         this.countDown()
-        DebugLog.writef "Notice presented: %s, entering %b, animates %b, target %A in %A, visible %b, covered by %A before raising, %A after"
-            heading entering this.animates target area this.Visible before (this.coveredBy())
+        if DebugLog.enabled then
+            DebugLog.writef "Notice presented: %s, entering %b, animates %b, target %A in %A, visible %b, covered by %A before raising, %A after"
+                heading entering this.animates target area this.Visible before (this.coveredBy())
     override this.OnMouseEnter(e) =
         base.OnMouseEnter(e)
         if not leaving then

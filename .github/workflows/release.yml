@@ -74,48 +74,7 @@ jobs:
           if-no-files-found: ignore
 
   regressions:
-    name: regressions (${{ matrix.group }})
-    runs-on: windows-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - group: architecture
-            suites: 'Architecture,WindowIcon'
-          - group: operations
-            suites: 'GroupOperations,SettingsEditors,MouseGestures'
-          - group: ui
-            suites: 'Reliability,DpiLayout,SettingsTheme,TabShadow,GroupLifecycle,PopupRendering,TabInteraction,TaskbarPreview,PrintWindowProbe'
-
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-dotnet@v5
-        with:
-          dotnet-version: '10.0.x'
-
-      - name: Cache NuGet packages
-        uses: actions/cache@v5
-        with:
-          path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.fsproj', '**/*.csproj', 'dotnet-tools.json') }}
-          restore-keys: nuget-${{ runner.os }}-
-
-      # Each group owns a separate runner; native suites stay serial within it.
-      - name: Run regression tests serially
-        shell: powershell
-        env:
-          REGRESSION_SUITES: ${{ matrix.suites }}
-        run: ./tests/Run-Tests.ps1 -Suites ($env:REGRESSION_SUITES -split ',')
-
-      - name: Upload regression diagnostics
-        if: always()
-        uses: actions/upload-artifact@v6
-        with:
-          name: regression-diagnostics-${{ matrix.group }}
-          path: |
-            tests/Debug/*.log
-            tests/Debug/test-results.jsonl
-          if-no-files-found: ignore
+    uses: ./.github/workflows/regressions.yml
 
   # Real input against the very file the draft will carry.
   desktop-e2e:

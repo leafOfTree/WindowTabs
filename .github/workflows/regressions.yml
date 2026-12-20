@@ -1,0 +1,55 @@
+name: regressions
+
+on:
+  workflow_call:
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.groups.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: groups
+        shell: pwsh
+        run: |
+          $matrix = ./tests/Run-Tests.ps1 -ListGroups
+          "matrix=$matrix" >> $env:GITHUB_OUTPUT
+
+  regressions:
+    needs: plan
+    name: ${{ matrix.group }}
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v5
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.fsproj', '**/*.csproj', 'dotnet-tools.json') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      # Native suites share one desktop and stay serial within this runner.
+      - name: Run regression tests serially
+        shell: powershell
+        env:
+          REGRESSION_SUITES: ${{ matrix.suites }}
+        run: ./tests/Run-Tests.ps1 -Suites ($env:REGRESSION_SUITES -split ',')
+
+      - name: Upload regression diagnostics
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: regression-diagnostics-${{ matrix.group }}
+          path: |
+            tests/Debug/*.log
+            tests/Debug/test-results.jsonl
+          if-no-files-found: ignore

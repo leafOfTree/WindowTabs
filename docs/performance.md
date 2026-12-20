@@ -32,8 +32,44 @@ anchor for a visible window without a direct ID. Preserve owner and cached
 assignments and exclude cloaked windows from this fallback. See
 [virtual desktops](architecture.md#virtual-desktops) for the full rules.
 
-Compare startup readiness against the [2026-11-22 baseline](performance/startup/2026-11-22-baseline.md)
-and its raw reports. Keep hidden-desktop and visible-desktop runs separate.
+The [2026-11-22 baseline](performance/startup/2026-11-22-baseline.md) used an x86
+fixture host. Compare runs with the same process bitness, workload and desktop.
+
+## 64-bit baseline, 2026-12-19
+
+Local measurements from the working tree based on `9b60734c`, with .NET Framework
+4.8 and optimized builds with separate dependencies. Startup used the named rule
+on a hidden desktop with 20 windows in 20 groups. Times are medians in ms.
+
+| Taskbar icons | Runs | Interactive | Ready |
+| --- | ---: | ---: | ---: |
+| Separate, profiling off | 5 | 777.55 | 3026.41 |
+| Combined, profiling off | 5 | 766.42 | 3154.76 |
+| Separate, profiling on (includes first run) | 5 | 492.56 | 2235.00 |
+| Combined, profiling on (existing profile) | 5 | 500.08 | 2316.15 |
+
+A separate comparison used identical copies of the startup host with profiling
+switched on for one copy. Both taskbar modes ran twice per block, with two
+profiled blocks between two control blocks. Across both modes the eight control
+runs took 786 ms to respond and 3144 ms to become ready. After the first run
+created the profile, the seven remaining profiled runs took 525 ms and 2352 ms.
+The median longest gap between main-thread timer callbacks rose from 262 ms to
+406 ms. Measurement starts at the first response, which came earlier with a
+profile. These figures describe the fixture, without sign-in or instance replacement.
+
+The desktop app starts CLR profile optimization after taking the instance lock.
+It keeps `startup.jitprofile` beside the settings file. Short-lived command-line
+clients skip profiling. The profile can be regenerated and is optional on a
+read-only drive. The performance host keeps its profile in its own output directory.
+
+Sprite rendering used 300 samples per case with `-VerifyOwnership`. Two runs
+matched on all 36 pixel hashes. These are the second run's median / p95 in ms.
+
+| DPI | 1 tab | 10 tabs | 30 tabs |
+| ---: | ---: | ---: | ---: |
+| 96 | 0.404 / 0.759 | 3.177 / 5.381 | 6.939 / 10.799 |
+| 144 | 0.527 / 1.063 | 4.692 / 7.826 | 9.540 / 13.440 |
+| 192 | 1.026 / 1.765 | 7.489 / 10.646 | 11.738 / 20.922 |
 
 ## Run and compare
 

@@ -79,8 +79,8 @@ module WindowLaunch =
 
     let handoffPeriod = TimeSpan.FromSeconds 3.0
 
-    let matchesHandoff wasOpen childAlive elapsed target (actualPath:string) (title:string) =
-        not wasOpen && elapsed <= handoffPeriod &&
+    let matchesHandoff (period:TimeSpan) wasOpen childAlive elapsed target (actualPath:string) (title:string) =
+        not wasOpen && elapsed <= period &&
         target |> Option.exists(fun (app,document:string option) ->
             String.Equals(app,actualPath,StringComparison.OrdinalIgnoreCase) &&
             (document.IsNone || not childAlive) &&

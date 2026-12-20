@@ -6,9 +6,25 @@ param([ValidateRange(1, 3600)][int]$TimeoutSeconds = 120, [switch]$Coverage,
       [switch]$NoRetry,
       # Run the suites on the current desktop instead of a hidden one, to watch them.
       [switch]$VisibleDesktop,
+      [switch]$ListGroups,
       [ValidateSet('Reliability', 'Architecture', 'SplitView', 'GroupEditor', 'StartupGrouping', 'DpiLayout', 'SettingsTheme', 'SettingsEditors', 'TabShadow', 'WindowIcon', 'GroupLifecycle', 'GroupOperations', 'CommandPalette', 'PopupRendering', 'TabInteraction', 'TaskbarPreview', 'PrintWindowProbe', 'MouseGestures', 'SplitViewDesktop', 'GroupEditorDesktop')]
       [string[]]$Suites = @('Reliability', 'Architecture', 'SplitView', 'GroupEditor', 'StartupGrouping', 'DpiLayout', 'SettingsTheme', 'SettingsEditors', 'TabShadow', 'WindowIcon', 'GroupLifecycle', 'GroupOperations', 'CommandPalette', 'PopupRendering', 'TabInteraction', 'TaskbarPreview', 'PrintWindowProbe', 'MouseGestures'))
 $ErrorActionPreference = 'Stop'
+if ($ListGroups) {
+    if ($PSBoundParameters.ContainsKey('Suites')) { throw '-ListGroups checks the default suites.' }
+    # Keep the two users of PrintWindowHelper together. Both workflows run this matrix.
+    $groups = @(
+        @{ group='startup'; suites='StartupGrouping,GroupEditor,TabShadow,SplitView' }
+        @{ group='ui'; suites='GroupLifecycle,TabInteraction,TaskbarPreview,WindowIcon,DpiLayout' }
+        @{ group='operations'; suites='GroupOperations,PrintWindowProbe,SettingsTheme,PopupRendering' }
+        @{ group='architecture'; suites='Architecture,CommandPalette,MouseGestures,SettingsEditors,Reliability' }
+    )
+    $assigned = $groups | ForEach-Object { $_.suites -split ',' }
+    $difference = Compare-Object $Suites $assigned
+    if ($difference) { throw "CI must run every default suite exactly once. Check: $($difference.InputObject -join ', ')" }
+    @{ include=$groups } | ConvertTo-Json -Depth 3 -Compress
+    return
+}
 $repo = Split-Path $PSScriptRoot -Parent
 if (-not (Get-Command dotnet -ErrorAction SilentlyContinue)) { throw 'The .NET SDK (dotnet) is required.' }
 if (-not $Coverage -and ($MinimumLineCoverage -gt 0 -or $MinimumBranchCoverage -gt 0)) { throw 'Coverage thresholds require -Coverage.' }

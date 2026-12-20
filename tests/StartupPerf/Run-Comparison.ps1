@@ -47,7 +47,7 @@ try {
                     if ($result.PSObject.Properties.Name -contains 'interactiveMs' -and ($result.interactiveMs -le 0 -or ($result.completed -and $result.readyMs -lt $result.interactiveMs))) { throw 'Invalid startup timing order.' }
                     if ($result.completed -eq $false) { throw 'Startup did not become ready before the deadline.' }
                     if ($result.windows -ne 20) { throw 'Probe did not discover all fixture windows.' }
-                    [pscustomobject]@{Build=(Split-Path $directory -Leaf);RuleMode=$RuleMode;Combine=$combine;Run=$iteration;ReadyMs=$result.readyMs;
+                    [pscustomobject]@{Build=(Split-Path $directory -Leaf);RuleMode=$RuleMode;ProcessBits=$result.processBits;Combine=$combine;Run=$iteration;ReadyMs=$result.readyMs;
                         InteractiveMs=$result.interactiveMs;MaxMainGapMs=$result.maxMainGapMs;ConstructorMs=$result.constructorMs;MaxScanMs=$result.maxScanMs;Groups=$result.groups;Scans=$result.scans;
                         TaskbarStormMs=$result.taskbarStormMs;TaskbarStormWindows=$result.taskbarStormWindows;VisibilityCalls=$result.visibilityCalls} |
                         ConvertTo-Json -Compress

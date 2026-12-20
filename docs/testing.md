@@ -6,9 +6,10 @@ Use Windows with .NET SDK 10 and .NET Framework 4.8. Native UI tests run
 serially and require a desktop session. They run on a hidden desktop of their own,
 because WinForms keeps dropdowns and tooltips on a screen even when the suite places
 their owner off-screen; `-VisibleDesktop` runs them on the current desktop instead.
-The test hosts load a separate build from `tests/Debug`. Leave the desktop copy of
-WindowTabs running. Launch a new copy only when asked to try it, since launching
-from any checkout replaces the current instance.
+The test hosts load a separate build from `tests/Debug`. Like the app, the
+regression, performance and smoke hosts run as AnyCPU (64-bit on 64-bit Windows).
+Leave the desktop copy of WindowTabs running. Launch a new copy only when asked
+to try it, since launching from any checkout replaces the current instance.
 
 Different checkouts can build test binaries at the same time. Each checkout
 locks its own output from build through reporting so a second run there waits
@@ -101,13 +102,19 @@ dragging, shortcuts or user settings. Those need a separate end-to-end harness.
 
 ## CI execution time
 
-CI runs Release build/smoke checks and three groups of Debug regression tests in
+CI runs Release build/smoke checks and four groups of Debug regression tests in
 parallel on separate runners. The final build check requires Release and every
 regression group to succeed. A failing group does not cancel the other groups.
-Each group uploads its own diagnostics. The [build workflow](../.github/workflows/build.yml)
-distributes all 18 default suites across the three runners according to measured
-compilation and execution time. `GroupOperations` and `PrintWindowProbe` share
+Each group uploads its own diagnostics. The [shared workflow](../.github/workflows/regressions.yml)
+uses `tests/Run-Tests.ps1 -ListGroups` to distribute all 18 default suites across
+four runners. The script checks for missing, duplicate and extra suites before
+the jobs start. `GroupOperations` and `PrintWindowProbe` share
 one runner so it builds their helper executable only once.
+
+`StartupGrouping` exercises the chooser with the production 3 s handoff period.
+Shorter fixtures use an 800 ms handoff period and a 500 ms workspace settling
+period. The 200 ms polling interval and the final membership check stay the same.
+
 Each job caches downloaded NuGet packages; each regression group restores the shared test-host
 dependencies once, and the Release job reuses its exe when compiling the desktop driver.
 Interactive desktop E2E still builds its own isolated Release copy. Native suites
@@ -117,7 +124,7 @@ coverage instrumentation. The Monthly coverage workflow measures the full suite
 on the default branch at 08:00 China Standard Time on the first day of each month,
 enforces 50% line/branch coverage floors, and retains its reports for 90 days.
 It can also be triggered manually. The [release workflow](../.github/workflows/release.yml)
-defines its own three regression groups without coverage instrumentation.
+uses the same regression workflow as PR builds without coverage instrumentation.
 Its Full desktop E2E starts after the Release
 build and smoke checks, in parallel with any remaining regression groups. Creating
 the release draft requires the build, every regression group and Full E2E to pass.

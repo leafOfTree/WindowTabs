@@ -20,7 +20,9 @@ type GestureStroke(start:PointF, scale:float32) =
         let dx,dy = target.X-lastVertex.X,target.Y-lastVertex.Y
         let distance = length dx dy
         if distance>0.0f then
-            let at offset = PointF(lastVertex.X+dx*(offset/distance),lastVertex.Y+dy*(offset/distance))
+            // An axis-aligned stroke has an exact unit direction even on a long mouse step.
+            let ux,uy = dx/distance,dy/distance
+            let at offset = PointF(lastVertex.X+ux*offset,lastVertex.Y+uy*offset)
             let count = int(distance/spacing)
             let mutable previous = lastVertex
             for i in 1..count do
