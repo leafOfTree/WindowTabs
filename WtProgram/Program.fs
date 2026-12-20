@@ -778,7 +778,8 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                 windows.iter <| fun window ->
                     StartupTrace.measure "scan.subscribe" (fun () -> this.ensureWindowIsSubscribed(window))
                     if this.isTabMonitoringSuspended.not then
-                        StartupTrace.measure "scan.group" (fun () -> this.ensureWindowIsGrouped(window))
+                        StartupTrace.measure "scan.group" (fun () ->
+                            if this.isTabbableWindow window then this.groupTabbableWindow window)
             this.destroyEmptyGroups()
             this.removeUntabableWindows()
             this.forgetClosedWindows()
@@ -792,7 +793,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                 let exists = window.isWindow
                 if exists then this.ensureWindowIsSubscribed(window)
                 if exists && this.isTabbableWindow(window) then
-                    if not this.isTabMonitoringSuspended then this.ensureWindowIsGrouped(window)
+                    if not this.isTabMonitoringSuspended then this.groupTabbableWindow window
                 else
                     this.desktop.groups.iter(fun group ->
                         if group.windows.contains((=)hwnd) && (not exists || not (this.keepExcludedOrFullScreen group window)) then
@@ -820,8 +821,8 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
             let hooks = window.setWinEventHooks events (fun evt -> this.receive(WinEvent(hwnd,evt)))
             isSubscribed.Add(hwnd,hooks)
 
-    member this.ensureWindowIsGrouped(window) =
-        if this.isTabbableWindow(window) && not (WorkspaceUngrouped.contains window.hwnd) then
+    member private this.groupTabbableWindow(window:Window) =
+        if not (WorkspaceUngrouped.contains window.hwnd) then
             match this.desktop.groups.tryFind(fun group -> group.windows.contains((=)window.hwnd)) with
             | None when browserDrags.Contains window.hwnd ||
                         (initialDiscoveryComplete && not (groupedThisRun.Contains window.hwnd) && BrowserTabDrag.matches window) ->
@@ -2344,7 +2345,10 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
             if first && startupInputReady then
                 first <- false
                 StartupTrace.metric "startup.interactiveMs" (elapsedAtStart+now)
-            elif not first then longest <- max longest (now-previous)
+            elif not first then
+                let gap = now-previous
+                longest <- max longest gap
+                if gap>100.0 then StartupTrace.metric "startup.mainGapMs" gap
             previous <- now
             if elapsedAtStart+now>14000.0 then finish false
             elif startupInputReady && initialDiscoveryComplete && not checking && not stopped then

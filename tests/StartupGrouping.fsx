@@ -265,10 +265,12 @@ let main() =
         let filter = FilterService() :> IFilterService
         let templateHandles = ResizeArray<IntPtr>()
         let excluded = Collections.Generic.HashSet<IntPtr>()
+        let mutable observeFilter : IntPtr -> unit = ignore
         let fixtureFilter = {new IFilterService with
             member _.isAppWindow hwnd = templateHandles.Contains hwnd || List.contains hwnd handles || List.contains hwnd restoredHandles || List.contains hwnd (reopenedHandles @ twinHandles.Value)
             member _.isAppWindowStyle hwnd = templateHandles.Contains hwnd || List.contains hwnd handles || List.contains hwnd restoredHandles || List.contains hwnd (reopenedHandles @ twinHandles.Value)
             member _.isTabbableWindow hwnd =
+                observeFilter hwnd
                 not (excluded.Contains hwnd) &&
                 (templateHandles.Contains hwnd || discovering && List.contains hwnd handles || restoring && List.contains hwnd restoredHandles ||
                  restoring && List.contains hwnd (reopenedHandles @ twinHandles.Value)) &&
@@ -300,7 +302,11 @@ let main() =
             probe.Show()
             let hwnd = probe.Handle
             twinHandles.Value <- [hwnd]
+            let mutable filterCalls = 0
+            observeFilter <- fun current -> if current=hwnd then filterCalls <- filterCalls+1
             program.updateChangedWindows([|hwnd|])
+            observeFilter <- ignore
+            check (filterCalls=1) "A changed window was filtered more than once before grouping"
             pumpUntil "The tabbable workspace probe was not grouped" (fun () -> (groupOf hwnd).IsSome)
             let ws = Workspace(name="Ungrouped probe")
             let saved = WorkspaceGroup(name="Probe",independent=true,placement=OS().windowFromHwnd(hwnd).placement)

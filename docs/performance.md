@@ -18,7 +18,11 @@ VSCode session. Remove the marker to disable it. Tracing records only phase name
 elapsed start times, durations and managed thread IDs for the first 15 seconds,
 including group icon/owner work, taskbar registration/updates and preview printing.
 It writes on a background timer which stops after 16 seconds. Concurrent or nested
-durations must not be added together as elapsed startup time.
+durations must not be added together as elapsed startup time. In particular,
+`filter.path` runs inside `filter.window` after inexpensive window checks.
+Each `startup.mainGapMs` over 100 ms records the timestamp of the returning
+timer tick and the interval since the preceding tick. Subtract the interval to
+find overlapping work. A timer gap alone cannot establish input latency.
 
 A real startup trace recorded 7,035 ms in `scan.group` during a 7,263 ms
 initial scan, before the first group was created. Check the desktop lookup
@@ -268,6 +272,26 @@ Settings mode uses isolated settings and off-screen controls. It times
 opening General, building Appearance and Shortcuts, revisiting a built page,
 and synthetic DPI changes between 120 and 96 DPI. Inspect the saved PNGs
 if the pixel comparison fails.
+
+On 2026-12-20 the 64-bit off-screen host measured the following times at
+120 DPI, with 20 warmups and 100 samples per scenario. The three pages were
+General, Appearance and Shortcuts.
+
+| Operation | Median (ms) | p95 (ms) |
+| --- | ---: | ---: |
+| Open General | 108.5 | 164.5 |
+| First visit to Appearance | 296.8 | 425.8 |
+| First visit to Shortcuts | 187.0 | 259.4 |
+| Switch between built pages | 2.1 | 4.3 |
+| Rescale once after visiting all three pages | 607.4 | 979.0 |
+| Rescale repeatedly without revisiting hidden pages | 885.9 | 1078.0 |
+
+A separate probe timed synchronous `WM_NULL` replies on the same UI thread
+during a single simulated move from 120 to 96 DPI. After one warmup, the
+median of six waits was 243 ms with General alone and 626 ms with all three
+pages built and General visible. Most of the elapsed time fell between
+the form's `DpiChanged` and `Rescaled` handlers. These synthetic messages
+measure responsiveness during scaling, without measuring keyboard hook latency.
 
 ## Idle memory: 2026-11-09
 
