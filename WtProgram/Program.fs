@@ -183,7 +183,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
     // Native events can pump during startup, before the filter is registered in run.
     // The initial full refresh processes those windows once the services are ready.
     let refreshQueue = lifetime.Own(new WindowRefreshQueue(30, this.updateChangedWindows, this.updateAppWindows,
-                                            isReady=(fun () -> Services.has<IFilterService>() && Services.has<IProgram>())))
+                                            isReady=(fun () -> Services.has<IFilterService>() && Services.has<IProgram>() && not Services.desktop.isDragging)))
     /// When each new auto-grouped window was first seen before Windows placed it on a desktop.
     let awaitingDesktop = Dictionary<IntPtr,DateTime>()
     /// Windows this run has grouped. Only the first grouping of a window restores its saved
@@ -242,7 +242,10 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                                                         rediscover=refreshQueue.RequestWindow))
     let groupTemplates = lifetime.Own(new GroupTemplateLauncher(launches))
     /// Automatic groups of one app that have come to share a desktop are looked for at most once a second.
-    let mergeSoon = lifetime.Own(new CoalescedAction(1000, fun () -> this.mergeAutoGroups()))
+    let mutable mergeAfterDrag = false
+    let mergeSoon = lifetime.Own(new CoalescedAction(1000, fun () ->
+        if Services.desktop.isDragging then mergeAfterDrag <- true
+        else this.mergeAutoGroups()))
     let mutable recordingShortcut = false
     /// The shell sees a window go full screen a moment after it does, so an event is followed by
     /// a few checks over the next two seconds rather than one; nothing runs between events.
@@ -772,13 +775,15 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
             Some(target,found |> Option.map(fun group -> group :> IGroup))
 
     member this.updateAppWindows() = RuntimeMetrics.measure(fun () ->
-        if this.desktop.isDragging.not then
+        if this.desktop.isDragging then refreshQueue.RequestAll()
+        else
             if inShutdown.value.not then
                 let windows = StartupTrace.measure "scan.enumerate" (fun () -> os.windowsInZorder)
                 windows.iter <| fun window ->
                     StartupTrace.measure "scan.subscribe" (fun () -> this.ensureWindowIsSubscribed(window))
                     if this.isTabMonitoringSuspended.not then
-                        StartupTrace.measure "scan.group" (fun () -> this.ensureWindowIsGrouped(window))
+                        StartupTrace.measure "scan.group" (fun () ->
+                            if this.isTabbableWindow window then this.groupTabbableWindow window)
             this.destroyEmptyGroups()
             this.removeUntabableWindows()
             this.forgetClosedWindows()
@@ -786,13 +791,15 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
         this.exitIfNeeded() )
 
     member this.updateChangedWindows(handles:IntPtr array) = RuntimeMetrics.measure(fun () ->
-        if not this.desktop.isDragging && not inShutdown.value then
+        if this.desktop.isDragging then
+            for hwnd in handles do refreshQueue.RequestWindow hwnd
+        elif not inShutdown.value then
             for hwnd in handles do
                 let window = os.windowFromHwnd(hwnd)
                 let exists = window.isWindow
                 if exists then this.ensureWindowIsSubscribed(window)
                 if exists && this.isTabbableWindow(window) then
-                    if not this.isTabMonitoringSuspended then this.ensureWindowIsGrouped(window)
+                    if not this.isTabMonitoringSuspended then this.groupTabbableWindow window
                 else
                     this.desktop.groups.iter(fun group ->
                         if group.windows.contains((=)hwnd) && (not exists || not (this.keepExcludedOrFullScreen group window)) then
@@ -820,8 +827,8 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
             let hooks = window.setWinEventHooks events (fun evt -> this.receive(WinEvent(hwnd,evt)))
             isSubscribed.Add(hwnd,hooks)
 
-    member this.ensureWindowIsGrouped(window) =
-        if this.isTabbableWindow(window) && not (WorkspaceUngrouped.contains window.hwnd) then
+    member private this.groupTabbableWindow(window:Window) =
+        if not (WorkspaceUngrouped.contains window.hwnd) then
             match this.desktop.groups.tryFind(fun group -> group.windows.contains((=)window.hwnd)) with
             | None when browserDrags.Contains window.hwnd ||
                         (initialDiscoveryComplete && not (groupedThisRun.Contains window.hwnd) && BrowserTabDrag.matches window) ->
@@ -884,7 +891,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                     (appOf group).IsSome -> Some group
                 | _ -> None)
         let shared = auto |> List.countBy appOf |> List.exists(fun (_,count) -> count>1)
-        if not this.desktop.isDragging && shared then
+        if shared then
             // A group is where its front tab is, as Windows reports it now: a desktop remembered or
             // guessed from the one in view merged groups from different desktops.
             let zorders = os.windowZorders
@@ -1085,6 +1092,9 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
         windowNameOverride <- windowNameOverride.remove hwnd
         windowColors.remove hwnd
         windowIcons <- windowIcons.Remove hwnd
+        ImgHelper.forgetWindowIcon hwnd
+        MagicPreviewCache.forget hwnd
+        OffScreenHiding.forget hwnd
         Commands.forgetChoiceHistory hwnd
         VirtualDesktop.forget hwnd
         awaitingDesktop.Remove hwnd |> ignore
@@ -2250,8 +2260,16 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
             droppedTabs.Add hwnd |> ignore
             isDroppedAndAwaitingGrouping.map <| fun s -> s.add hwnd
 
-        member x.dragEnd() = 
-            this.updateAppWindows()
+        member x.dragEnd(stayedInStrip) =
+            if mergeAfterDrag then
+                mergeAfterDrag <- false
+                mergeSoon.Request()
+            if stayedInStrip then
+                // Only windows reported during the drag need discovery. Silent closes can still leave hooks.
+                this.forgetClosedWindows()
+                refreshQueue.Resume()
+                this.exitIfNeeded()
+            else this.refresh()
             
 
     member this.initializePlugins(plugins:List2<IPlugin>) =
@@ -2344,7 +2362,10 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
             if first && startupInputReady then
                 first <- false
                 StartupTrace.metric "startup.interactiveMs" (elapsedAtStart+now)
-            elif not first then longest <- max longest (now-previous)
+            elif not first then
+                let gap = now-previous
+                longest <- max longest gap
+                if gap>100.0 then StartupTrace.metric "startup.mainGapMs" gap
             previous <- now
             if elapsedAtStart+now>14000.0 then finish false
             elif startupInputReady && initialDiscoveryComplete && not checking && not stopped then

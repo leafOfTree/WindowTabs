@@ -183,7 +183,7 @@ let main() =
         let noTaskbar() = {new IPlugin with member _.init() = ()}
         let desktop = Desktop({new IDesktopNotification with
                                 member _.dragDrop _ = ()
-                                member _.dragEnd() = ()},api,InvokerService.invoker :> IDispatcher,taskbarPlugin=noTaskbar)
+                                member _.dragEnd _ = ()},api,InvokerService.invoker :> IDispatcher,taskbarPlugin=noTaskbar)
         let groups() = Services.desktop.groups.list |> List.choose(function :? GroupInfo as info -> Some info | _ -> None)
         let groupOf hwnd = groups() |> List.tryFind(fun info -> (info :> IGroup).windows.contains((=)hwnd))
         let onGroup (info:GroupInfo) action =

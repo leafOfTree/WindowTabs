@@ -220,14 +220,40 @@ let main() =
                 let first = otherAppWindow ()
                 program.updateChangedWindows [|snd first|]
                 check (program.watchedWindowCount=before+1) "Another app's window was not watched"
+                let hwnd = snd first
+                let parked = Pt(15000,15000)
+                OffScreenHiding.mark hwnd parked
+                use picture = new Drawing.Bitmap(24,24)
+                MagicPreviewCache.save hwnd (MagicPreviewCache.identity hwnd) picture
+                ImgHelper.knownWindowIcon (OS().windowFromHwnd hwnd) |> Option.iter(fun image -> image.Dispose())
+                // Reading through the normal preview API would prune the cache and hide a leak.
+                let cached moduleName name =
+                    let kind = typeof<WindowGroup>.Assembly.GetType("Bemo."+moduleName)
+                    kind.GetProperty(name,Reflection.BindingFlags.Static ||| Reflection.BindingFlags.NonPublic ||| Reflection.BindingFlags.Public).GetValue(null)
+                let hasPreview() =
+                    cached "MagicPreviewCache" "entries" :?> (IntPtr * (int*int) * DateTime * Drawing.Bitmap) list
+                    |> List.exists(fun (h,_,_,_) -> h=hwnd)
+                let icons = cached "ImgHelper" "known" :?> Collections.IDictionary
+                check (icons.Contains hwnd && hasPreview()) "The window's caches were not populated"
                 close first
                 program.updateChangedWindows [|snd first|]
                 check (program.watchedWindowCount=before) "A window that closed kept its event hooks after its last event"
+                check (not(icons.Contains hwnd || hasPreview() || OffScreenHiding.isHidden hwnd parked))
+                      "A closed window kept its search icon, switcher preview or off-screen position"
                 let second = otherAppWindow ()
                 program.updateChangedWindows [|snd second|]
                 check (program.watchedWindowCount=before+1) "Another app's second window was not watched"
                 close second
-                program.refresh()
+                let beforeDrop,_,_ = RuntimeMetrics.snapshot()
+                (program :> IDesktopNotification).dragEnd(true)
+                let afterDrop,_,_ = RuntimeMetrics.snapshot()
+                check (beforeDrop=afterDrop && program.watchedWindowCount=before)
+                      "An in-strip drag rescanned the desktop or kept a closed window's hooks"
+                let third = otherAppWindow ()
+                program.updateChangedWindows [|snd third|]
+                check (program.watchedWindowCount=before+1) "Another app's third window was not watched"
+                close third
+                (program :> IDesktopNotification).dragEnd(false)
                 pumpUntil "A window that closed kept its event hooks after a full scan" (fun () -> program.watchedWindowCount=before)
             finally
                 for other in others do
@@ -265,10 +291,12 @@ let main() =
         let filter = FilterService() :> IFilterService
         let templateHandles = ResizeArray<IntPtr>()
         let excluded = Collections.Generic.HashSet<IntPtr>()
+        let mutable observeFilter : IntPtr -> unit = ignore
         let fixtureFilter = {new IFilterService with
             member _.isAppWindow hwnd = templateHandles.Contains hwnd || List.contains hwnd handles || List.contains hwnd restoredHandles || List.contains hwnd (reopenedHandles @ twinHandles.Value)
             member _.isAppWindowStyle hwnd = templateHandles.Contains hwnd || List.contains hwnd handles || List.contains hwnd restoredHandles || List.contains hwnd (reopenedHandles @ twinHandles.Value)
             member _.isTabbableWindow hwnd =
+                observeFilter hwnd
                 not (excluded.Contains hwnd) &&
                 (templateHandles.Contains hwnd || discovering && List.contains hwnd handles || restoring && List.contains hwnd restoredHandles ||
                  restoring && List.contains hwnd (reopenedHandles @ twinHandles.Value)) &&
@@ -300,7 +328,11 @@ let main() =
             probe.Show()
             let hwnd = probe.Handle
             twinHandles.Value <- [hwnd]
+            let mutable filterCalls = 0
+            observeFilter <- fun current -> if current=hwnd then filterCalls <- filterCalls+1
             program.updateChangedWindows([|hwnd|])
+            observeFilter <- ignore
+            check (filterCalls=1) "A changed window was filtered more than once before grouping"
             pumpUntil "The tabbable workspace probe was not grouped" (fun () -> (groupOf hwnd).IsSome)
             let ws = Workspace(name="Ungrouped probe")
             let saved = WorkspaceGroup(name="Probe",independent=true,placement=OS().windowFromHwnd(hwnd).placement)

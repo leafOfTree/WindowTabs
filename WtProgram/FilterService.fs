@@ -42,7 +42,7 @@ type FilterService() as this =
             fun() -> window.isWindow
             fun() -> window.isVisible
             fun() -> not window.isTopMost || GroupTopmost.marked window.hwnd
-            fun() -> window.pid.canQueryProcess
+            fun() -> StartupTrace.measure "filter.path" (fun () -> window.pid.canQueryProcess)
             fun() -> this.isValidOwner(window)
             //Win32 Dialogue class
             fun() -> window.className <> "#32770"
@@ -109,8 +109,8 @@ type FilterService() as this =
         Services.program.refresh().ignore
 
     member this.isTabbableWindow(window:Window) = 
-        let path = StartupTrace.measure "filter.path" (fun () -> window.pid.processPath)
         if StartupTrace.measure "filter.window" (fun () -> this.isAppWindow(window)) then
+            let path = window.pid.processPath
             this.rememberApplications [path]
             this.getIsTabbingEnabledForProcess(path)
         else false

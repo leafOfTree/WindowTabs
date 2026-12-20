@@ -668,6 +668,10 @@ module MagicPreviewCache =
         let mutable pid = 0
         let thread = WinUserApi.GetWindowThreadProcessId(hwnd,&pid)
         pid,thread
+    let private remove hwnd =
+        entries <- entries |> List.filter(fun (window,_,_,image) ->
+            if window=hwnd then image.Dispose(); false else true)
+    let forget hwnd = lock gate (fun () -> remove hwnd)
     let private trim() =
         let mutable bytes = 0L
         entries <- entries |> List.filter(fun (hwnd,key,time,image) ->
@@ -687,7 +691,7 @@ module MagicPreviewCache =
     let save hwnd key (image:Bitmap) =
         lock gate (fun () ->
             if WinUserApi.IsWindow hwnd && identity hwnd=key then
-                entries <- entries |> List.filter(fun (window,_,_,old) -> if window=hwnd then old.Dispose(); false else true)
+                remove hwnd
                 let copy = image.Clone(Rectangle(Point.Empty,image.Size),Imaging.PixelFormat.Format32bppPArgb)
                 entries <- (hwnd,key,DateTime.UtcNow,copy)::entries
             trim())

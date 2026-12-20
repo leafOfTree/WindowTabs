@@ -137,6 +137,13 @@ tabs and workspace restoration, can still change membership. Ungroup removes
 the manual record and detaches each open member into a separate group. Existing
 rules still apply to future windows.
 
+The main STA checks each changed window's eligibility once before choosing a
+group. During a tab drag the queue retains changed handles and full refresh
+requests. A drop in the original uninterrupted strip capture resumes that
+queue and releases hooks for silent closes. Once a tab leaves the strip,
+even if it comes back, membership may have changed. Those drops, batch
+moves and cancellations run a full scan that supersedes pending changes.
+
 ## Virtual desktops
 
 Discovery's grouping decisions use `VirtualDesktop.groupingDesktopId` and

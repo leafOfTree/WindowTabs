@@ -293,7 +293,7 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
         
 type IDesktopNotification =
     abstract member dragDrop : IntPtr -> unit
-    abstract member dragEnd : unit -> unit
+    abstract member dragEnd : stayedInStrip:bool -> unit
 
 /// The end of a title bar drop, on the group's thread once the window is a member.
 module TitleBarJoin =
@@ -625,6 +625,6 @@ type Desktop(notify:IDesktopNotification, settings:ISettings, dispatcher:IDispat
             window.raise()
             notify.dragDrop(hwnd)
             
-        member x.dragEnd() = invoker.asyncInvoke <| fun() ->
+        member x.dragEnd(stayedInStrip) = invoker.asyncInvoke <| fun() ->
             isDraggingCell.set(false)
-            notify.dragEnd()
+            notify.dragEnd(stayedInStrip)

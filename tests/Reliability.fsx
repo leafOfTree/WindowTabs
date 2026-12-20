@@ -1264,6 +1264,9 @@ let main() =
                 Thread.Sleep(5)
         finally probe.DestroyHandle()
         check (insideCall.Value = Some true) (sprintf "A cloaked window counted as shown inside an input-synchronous call: %A" insideCall.Value)
+        VirtualDesktop.forget target
+        let answers = typeof<WindowCloaking>.GetField("lastAnswer",Reflection.BindingFlags.Static ||| Reflection.BindingFlags.NonPublic).GetValue(null) :?> Collections.IDictionary
+        check (not(answers.Contains target)) "A forgotten window retained its virtual desktop visibility"
     // Simulate a target that stays minimized after the direct restore request.
     do
         let mutable commands = 0

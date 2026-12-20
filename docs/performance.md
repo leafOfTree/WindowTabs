@@ -18,7 +18,11 @@ VSCode session. Remove the marker to disable it. Tracing records only phase name
 elapsed start times, durations and managed thread IDs for the first 15 seconds,
 including group icon/owner work, taskbar registration/updates and preview printing.
 It writes on a background timer which stops after 16 seconds. Concurrent or nested
-durations must not be added together as elapsed startup time.
+durations must not be added together as elapsed startup time. In particular,
+`filter.path` runs inside `filter.window` after inexpensive window checks.
+Each `startup.mainGapMs` over 100 ms records the timestamp of the returning
+timer tick and the interval since the preceding tick. Subtract the interval to
+find overlapping work. A timer gap alone cannot establish input latency.
 
 A real startup trace recorded 7,035 ms in `scan.group` during a 7,263 ms
 initial scan, before the first group was created. Check the desktop lookup
@@ -268,6 +272,115 @@ Settings mode uses isolated settings and off-screen controls. It times
 opening General, building Appearance and Shortcuts, revisiting a built page,
 and synthetic DPI changes between 120 and 96 DPI. Inspect the saved PNGs
 if the pixel comparison fails.
+
+On 2026-12-20 the 64-bit off-screen host measured the following times at
+120 DPI, with 20 warmups and 100 samples per scenario. The three pages were
+General, Appearance and Shortcuts.
+
+| Operation | Median (ms) | p95 (ms) |
+| --- | ---: | ---: |
+| Open General | 108.5 | 164.5 |
+| First visit to Appearance | 296.8 | 425.8 |
+| First visit to Shortcuts | 187.0 | 259.4 |
+| Switch between built pages | 2.1 | 4.3 |
+| Rescale once after visiting all three pages | 607.4 | 979.0 |
+| Rescale repeatedly without revisiting hidden pages | 885.9 | 1078.0 |
+
+A separate probe timed synchronous `WM_NULL` replies on the same UI thread
+during a single simulated move from 120 to 96 DPI. After one warmup, the
+median of six waits was 243 ms with General alone and 626 ms with all three
+pages built and General visible. Most of the elapsed time fell between
+the form's `DpiChanged` and `Rescaled` handlers. These synthetic messages
+measure responsiveness during scaling, without measuring keyboard hook latency.
+
+## Main thread responsiveness and resident resources, 2026-12-20
+
+A temporary 64-bit Release host ran on a hidden desktop twice per taskbar
+mode. It started with 20 fixture windows, combined three into a group, then
+opened 12 more individually. It supplied the shell creation notification for
+each new window and simulated reordering through the strip's drag target.
+A worker sent a synchronous `WM_NULL` to a hidden main-thread form 4 ms after
+each reply. These are pooled message waits during each phase, including the
+time between actions. They do not measure input-to-paint latency.
+
+| Phase | Actions | Message samples | p95 (ms) | Max (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| Switch tabs | 144 | 1038 | 3.1 | 7.8 |
+| Switch between groups | 96 | 682 | 2.0 | 11.0 |
+| Open a window | 48 | 900 | 1.5 | 6.2 |
+| Drag within one strip | 32 | 855 | 2.1 | 12.1 |
+| Release the tab | 32 | 390 | 17.4 | 31.8 |
+
+All 144 tab selections and 32 reorders took effect. No scans ran during
+movement. Before the change, each release triggered one synchronous full
+scan of 32 windows in 30 groups, with a median of 21.2 ms and a maximum
+of 31.3 ms.
+
+Repeating this fixture with the in-strip release path gave 32 successful
+reorders and zero scans on release. Across 372 release-phase messages the
+p95 was 9.3 ms and the maximum was 15.4 ms. The fixture calls the strip and
+desktop callbacks directly. GroupOperations separately checks that the
+controller distinguishes an uninterrupted drag from a tab that leaves
+and returns.
+
+When switching between three separate groups about every 105 ms, the target
+ranked first among their windows at the next check in 79 of 96 cases. Spacing
+requests about 300 ms apart gave 48 of 48 at both 105 ms and 300 ms. During
+that follow-up Windows rejected all foreground activation attempts on the
+hidden desktop, including retries. Stacking order alone cannot confirm focus
+or predict the time to switch on the interactive desktop.
+
+On the regular desktop the Release process managed 56 windows in 30 groups.
+Sampling once per second for 90 seconds after startup showed average CPU
+use of 0.086% across 28 logical processors. Over the final 45 seconds it used
+0.015% (0.42% of one logical processor), with 96.5 MiB private bytes, a
+230.5 MiB working set and 1247–1248 handles. The working set includes shared
+pages. This short observation cannot establish long-term memory trends.
+
+### Memory by group count
+
+A separate Release host on a hidden desktop used one external WinForms
+process for all test windows. Each size started in a fresh host. The 30-window
+host then moved all windows into one existing group. Each row shows medians
+in MiB from four runs, two per taskbar mode. The host waited 2.5 seconds
+after placement and collected garbage before taking each reading. Only the
+test host ran a forced collection. No preview images were cached.
+
+| Windows | Groups | Private bytes | Private working set | Live managed | Committed .NET heap | Thread stacks |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 1 | 40.4 | 23.1 | 4.2 | 7.6 | 0.6 |
+| 10 | 10 | 49.7 | 31.4 | 5.1 | 10.7 | 2.0 |
+| 30 | 30 | 67.5 | 45.6 | 6.9 | 18.2 | 3.2 |
+| 30 | 1 | 60.5 | 39.8 | 4.5 | 17.1 | 1.6 |
+
+Adding 29 windows with their own groups cost about 27 MiB of private
+memory. With the same 30 windows, combining the groups released a median
+of 6.5 MiB of private memory and 29 threads across paired observations.
+The managed heap kept much of its committed space. Live objects are part
+of that heap. Per-window hooks and cached data also remain after grouping.
+
+### Closing windows after a group transfer
+
+A hidden-desktop Release probe moved 30 external WinForms windows from
+30 groups to one group, then closed 29 windows and finally the last one.
+It populated the search icon cache and marked a temporary off-screen position
+for each window. It also saved a synthetic 600 × 400, four-byte-per-pixel
+image per window in the Magic switcher cache, independently of the tab
+preview cache. The probe inspected cache contents without reopening search
+or the switcher. Both taskbar modes gave the same counts.
+
+| Open windows | Watched windows | WinEvent hooks | Search icons | Off-screen positions | Magic previews |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 30 in separate groups, before populating caches | 30 | 246 | 0 | 0 | 0 |
+| 30 in one group | 30 | 217 | 30 | 30 | 30 |
+| 1 | 1 | 14 | 1 | 1 | 1 |
+| 0 | 0 | 3 | 0 | 0 | 0 |
+
+Previously all three caches retained 30 entries after closing the windows.
+The Magic bitmaps alone accounted for 27.5 MiB of pixel data until the next
+cache trim. This measures the test images, not a typical working set saving.
+Window hooks already returned to the host's three global hooks. Search and
+switcher consumers keep independent copies of images they are displaying.
 
 ## Idle memory: 2026-11-09
 

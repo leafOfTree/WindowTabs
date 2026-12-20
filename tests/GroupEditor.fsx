@@ -1754,7 +1754,7 @@ let main() =
             member _.shortcutHolder _ = None})
         let desktop = Desktop({new IDesktopNotification with
                                 member _.dragDrop _ = ()
-                                member _.dragEnd() = ()}, api, InvokerService.invoker :> IDispatcher)
+                                member _.dragEnd _ = ()}, api, InvokerService.invoker :> IDispatcher)
         let desktopApi = desktop :> IDesktop
         desktopRef.Value <- Some desktopApi
         let onGroup (info:GroupInfo) action =

@@ -192,7 +192,7 @@ let main() =
             member _.shortcutHolder _ = None})
         let desktop = Desktop({new IDesktopNotification with
                                 member _.dragDrop _ = ()
-                                member _.dragEnd() = ()}, api, InvokerService.invoker :> IDispatcher,
+                                member _.dragEnd _ = ()}, api, InvokerService.invoker :> IDispatcher,
                               taskbarPlugin=(fun () -> SuperBarPlugin((fun hwnd -> Services.get<WindowGroup>().canShareInput hwnd),
                                   desktopOf=(fun _ -> Some desk1),placeDesktop=(fun _ -> true)) :> IPlugin))
         let desktopApi = desktop :> IDesktop
@@ -1122,6 +1122,14 @@ let main() =
                     Application.DoEvents()
                     Thread.Sleep(10)
                 check ((states |> Seq.filter((=) FormWindowState.Minimized) |> Seq.length)=refreshes) "A tab was refreshed again as it came in front"
+                let removed = behind.Handle
+                onGroup fixture (fun group ->
+                    let refreshing =
+                        typeof<WindowGroup>.GetField("refreshing",Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic).GetValue(group)
+                        :?> Collections.Generic.Dictionary<IntPtr,int64>
+                    refreshing.[removed] <- Int64.MaxValue
+                    group.removeWindow removed
+                    check (not(refreshing.ContainsKey removed)) "A removed window retained its DPI refresh deadline")
             finally
                 (fixture :> IGroup).destroy()
                 pumpUntil "Refresh fixture did not exit" (fun () -> fixture.isExited)
@@ -2210,7 +2218,7 @@ let main() =
                             targets=Map2(); layoutTargets=Map2(); notifications=Set2()
                             initialHwnd=g.ts.hwnd; initialPt=Pt.empty; imageOffset=Pt.empty
                             image=(fun () -> Img(Sz(1,1))); data=box batch; buttonDown=(fun () -> true)
-                            clicked=ignore; onCancel=ignore; onBegin=ignore; onDrop=ignore; onEnd=(fun () -> ended <- true) }
+                            clicked=ignore; onCancel=ignore; onBegin=ignore; onDrop=ignore; onEnd=(fun _ -> ended <- true) }
                         let floating = AnimationWindow(OS())
                         try
                             action.start()

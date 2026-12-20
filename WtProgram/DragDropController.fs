@@ -178,6 +178,7 @@ type BatchDragState(batch:BatchDrag, source:IBatchSlot, aim, floating:AnimationW
 
 type DragCapturedStateInfo = {
     target : IDragDropTarget
+    initial : bool
     targetHwnd : IntPtr
     targetWindow : Window
     targets : Map2<IntPtr, IDragDropTarget>
@@ -185,6 +186,7 @@ type DragCapturedStateInfo = {
     }
 
 type DragCapturedState(info:DragCapturedStateInfo) =
+    member _.initial = info.initial
     member _.target = info.target
     member _.targetHwnd = info.targetHwnd
     interface IDragState with
@@ -409,7 +411,7 @@ type DragActionInfo = {
     clicked : unit -> unit
     onBegin : unit -> unit
     onDrop : Pt -> unit
-    onEnd : unit -> unit
+    onEnd : bool -> unit
     /// Whether the button that began the drag is still down.
     buttonDown : unit -> bool
     }
@@ -443,10 +445,10 @@ type DragAction(info:DragActionInfo) =
         carriedImage |> Option.iter(fun image -> image.bitmap.Dispose())
         carriedImage <- None
 
-    member private this.notifyEnd() =
+    member private this.notifyEnd(stayedInStrip) =
         info.targets.values.iter <| fun target -> target.dragEnd()
         info.notifications.items.iter <| fun n -> n.dragEnd()
-        info.onEnd()
+        info.onEnd stayedInStrip
 
     /// A cancelled tab goes back to its strip; with that strip gone, it lands where the pointer is.
     member private this.restoreSource(pt) =
@@ -476,25 +478,26 @@ type DragAction(info:DragActionInfo) =
                         finally this.release()
                     where |> Option.iter(fun pt ->
                         Services.get<IBatchMove>().drop(unbox<BatchDrag> info.data,destination,pt))
-                finally this.notifyEnd()
-            | :? DragCapturedState,Some _ ->
+                finally this.notifyEnd(stayedInStrip=false)
+            | :? DragCapturedState as captured,Some _ ->
                 this.release()
-                this.notifyEnd()
+                // Even a return to the source can have changed membership on the way.
+                this.notifyEnd(captured.initial)
             | :? DragCapturedState as captured,None ->
                 // Taken into another strip already: leave it again before going home.
                 if captured.targetHwnd<>info.initialHwnd then captured.target.dragExit()
                 this.release()
                 this.restoreSource(ptScreenCell.value)
-                this.notifyEnd()
+                this.notifyEnd(stayedInStrip=false)
             | :? DragFloatingState as floating,Some pt ->
                 let committed = floating.commit(pt)
                 this.release()
                 if not committed then info.onDrop(pt)
-                this.notifyEnd()
+                this.notifyEnd(stayedInStrip=false)
             | :? DragFloatingState,None ->
                 this.release()
                 this.restoreSource(ptScreenCell.value)
-                this.notifyEnd()
+                this.notifyEnd(stayedInStrip=false)
             | _ -> this.release()
 
     member this.captureEnded(ptScreen) = this.finish(Some ptScreen)
@@ -533,6 +536,7 @@ type DragAction(info:DragActionInfo) =
         if target.dragEnter info.data ptTarget then
             this.setNextState <| DragCapturedState({
                 target = target
+                initial = isInitial
                 targetHwnd = targetHwnd
                 targetWindow = targetWindow
                 targets = info.targets
@@ -673,8 +677,8 @@ type DragDropController(parent:IDragDropParent, ?buttonDown:unit -> bool) =
                         parent.dragBegin()
                     onDrop = fun pt ->
                         parent.dragDrop(pt, data)
-                    onEnd = fun() ->
-                        parent.dragEnd()
+                    onEnd = fun stayedInStrip ->
+                        parent.dragEnd(stayedInStrip)
                         withLock(fun () ->
                             dragActionCell.set(None)
                             dragInvoker <- None)

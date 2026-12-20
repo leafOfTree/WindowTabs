@@ -54,11 +54,12 @@ module ResourceCounters =
 module OffScreenHiding =
     let private locations = Collections.Concurrent.ConcurrentDictionary<IntPtr, Pt>()
     let mark hwnd (pt:Pt) = locations.[hwnd] <- pt
+    let forget hwnd = locations.TryRemove(hwnd) |> ignore
     let isHidden hwnd (location:Pt) =
         match locations.TryGetValue(hwnd) with
         | true, saved when saved = location -> true
         | true, _ ->
-            locations.TryRemove(hwnd) |> ignore
+            forget hwnd
             false
         | _ -> false
 

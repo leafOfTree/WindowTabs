@@ -3109,6 +3109,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     /// Losing a pane window: its neighbour takes its room, and the last other pane fills the frame.
     member private this.onRemoved(hwnd) =
         staleFrames.Remove(hwnd) |> ignore
+        refreshing.Remove(hwnd) |> ignore
         match groupLayout with
         | Split s when SplitView.contains hwnd s ->
             splitRestore <- None
