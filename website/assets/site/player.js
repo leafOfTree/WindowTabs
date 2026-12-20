@@ -53,7 +53,10 @@ function createPlayer(video, number, withAudio = false) {
   toggle.addEventListener('click', togglePlayback);
   video.addEventListener('click', togglePlayback);
   video.addEventListener('keydown', event => {
-    if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); togglePlayback(); }
+    if (event.key === ' ' || event.key === 'Enter') {
+      event.preventDefault();
+      if (!event.repeat) togglePlayback();
+    }
   });
   seek.addEventListener('input', () => { video.currentTime = Number(seek.value); updateProgress(); });
   ['play', 'pause', 'ended', 'emptied'].forEach(event => video.addEventListener(event, update));
@@ -255,6 +258,18 @@ function syncTourLanguage() {
 syncTourLanguage();
 window.addEventListener('load', scheduleTour, {once: true});
 document.addEventListener('site-languagechange', syncTourLanguage);
+document.addEventListener('keydown', event => {
+  if (event.key !== ' ' || event.defaultPrevented || event.isComposing ||
+      event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !tourCover.isConnected) return;
+  // Allow Space on arrival without stealing focus or page scrolling further down.
+  if (event.target !== tourCover) {
+    if (event.target !== document.body || window.scrollY > 0) return;
+    const cover = tourCover.getBoundingClientRect();
+    if (!cover.height || cover.top + cover.height / 2 > window.innerHeight) return;
+  }
+  event.preventDefault();
+  if (!event.repeat) tourCover.click();
+});
 tourCover.addEventListener('click', event => {
   if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   event.preventDefault();

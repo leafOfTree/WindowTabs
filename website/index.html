@@ -243,9 +243,9 @@ html{scroll-behavior:smooth;background:#141414}body{margin:0}button,a{-webkit-ta
 
 <section class="hero"><div class="hero-copy"><h1>Browser-style tabs for your desktop windows</h1><div class="hero-actions"><a class="primary" data-download-exe href="https://github.com/leafOfTree/WindowTabs/releases/latest/download/WindowTabs.exe" rel="noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" class="link-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m-4-4 4 4 4-4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Download</a></div></div>
 <figure class="tour">
-<a class="tour-cover" href="https://media.windowtabs.app/demo/v2/en.mp4">
+<a class="tour-cover" role="button" aria-label="Watch the demo" aria-describedby="tour-duration" href="https://media.windowtabs.app/demo/v2/en.mp4">
 <img src="assets/media/windowtabs-demo-poster.jpg" width="1920" height="1080" fetchpriority="high" alt="">
-<span><svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2L18 10 4 18Z" fill="currentColor"/></svg>Watch the demo <small dir="ltr">2:37</small></span>
+<span><svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2L18 10 4 18Z" fill="currentColor"/></svg>Watch the demo <small id="tour-duration" dir="ltr">2:37</small></span>
 </a>
 </figure></section>
 
@@ -279,7 +279,7 @@ root.querySelectorAll('[data-workflow]').forEach(button=>button.addEventListener
  root.querySelectorAll('[data-workflow-copy]').forEach(item=>item.classList.toggle('is-current',item.dataset.workflowCopy===key));
 }));
 
-document.querySelectorAll('[data-core], .copy-trigger').forEach(button=>button.addEventListener('click',()=>{const key=button.dataset.core || button.dataset.select;document.querySelectorAll('[data-core]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.core===key)));document.querySelectorAll('[data-core-panel]').forEach(p=>p.hidden=p.dataset.corePanel!==key);document.querySelectorAll('[data-core-copy]').forEach(a=>a.classList.toggle('is-current',a.dataset.coreCopy===key));}));</script><script src="assets/site/preferences.js?v=9"></script><script src="assets/site/player.js?v=15"></script><script>
+document.querySelectorAll('[data-core], .copy-trigger').forEach(button=>button.addEventListener('click',()=>{const key=button.dataset.core || button.dataset.select;document.querySelectorAll('[data-core]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.core===key)));document.querySelectorAll('[data-core-panel]').forEach(p=>p.hidden=p.dataset.corePanel!==key);document.querySelectorAll('[data-core-copy]').forEach(a=>a.classList.toggle('is-current',a.dataset.coreCopy===key));}));</script><script src="assets/site/preferences.js?v=9"></script><script src="assets/site/player.js?v=16"></script><script>
 document.querySelectorAll('[data-download-exe]').forEach(link => {
   const wrap = document.createElement('span');
   wrap.className = 'download-anchor';
