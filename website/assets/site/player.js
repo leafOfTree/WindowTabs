@@ -170,7 +170,31 @@ tourVideo.poster = tourCover.querySelector('img').src;
 
 const tourPlayer = createPlayer(tourVideo, 1, true);
 
+// Let the paused player read through the opening seconds without requesting
+// preload="auto", which can download the entire demo on a fast connection.
+function primeTour() {
+  if (!tourCover.isConnected || tourVideo.src === tourCover.href || document.hidden ||
+      navigator.connection?.saveData ||
+      matchMedia('(prefers-reduced-data: reduce)').matches) return;
+  tourVideo.onloadedmetadata = () => {
+    tourVideo.onseeked = () => {
+      tourVideo.onseeked = null;
+      tourVideo.currentTime = 0;
+    };
+    // Seek while the poster is still visible, then rewind for the first click.
+    tourVideo.currentTime = 3;
+  };
+  tourVideo.src = tourCover.href;
+}
+
+function scheduleTour() {
+  if (document.readyState !== 'complete' || !tourCover.isConnected) return;
+  if ('requestIdleCallback' in window) window.requestIdleCallback(primeTour, {timeout: 1500});
+  else setTimeout(primeTour, 0);
+}
+
 function loadTour(url, position, play) {
+  tourVideo.onloadedmetadata = tourVideo.onseeked = null;
   const speed = tourVideo.playbackRate;
   tourVideo.onerror = () => {
     if (url !== englishTour) {
@@ -179,9 +203,9 @@ function loadTour(url, position, play) {
       tourPlayer.replaceWith(tourCover);
     }
   };
-  tourVideo.src = url;
+  if (tourVideo.src !== url || tourVideo.error) tourVideo.src = url;
   tourVideo.playbackRate = speed;
-  if (position) tourVideo.currentTime = position;
+  if (position || tourVideo.currentTime) tourVideo.currentTime = position;
   if (play) tourVideo.play().catch(() => { /* Keep the play button available. */ });
 }
 
@@ -192,10 +216,13 @@ function syncTourLanguage() {
   tourCover.href = url;
   if (tourVideo.isConnected && tourVideo.src !== url) {
     loadTour(url, tourVideo.currentTime, !tourVideo.paused);
+  } else if (tourCover.isConnected) {
+    scheduleTour();
   }
 }
 
 syncTourLanguage();
+window.addEventListener('load', scheduleTour, {once: true});
 document.addEventListener('site-languagechange', syncTourLanguage);
 tourCover.addEventListener('click', event => {
   if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
