@@ -14,11 +14,7 @@ module CommandPalette =
     let holderOf key code = Commands.anyHolderOf key code
     /// Setting a command's shortcut from its row, as the Shortcuts page does.
     let assignment (command:Command) =
-        command.shortcut |> Option.map(fun key ->
-            { current=Services.program.getHotKey key
-              usedBy=holderOf key
-              set=fun code -> Services.program.setHotKey key code
-              inList=false })
+        command.shortcut |> Option.map ShortcutAssignment.forKey
     /// A key of the lists, kept in the settings as the box reads it.
     let private listKey key = Services.settings.hotKey key |> Option.defaultValue (SettingsCatalog.shortcutDefault key)
     let private shortcutText (command:Command) =
@@ -183,7 +179,7 @@ module CommandPalette =
                   | _,"settings-location" -> guarded SettingsFile.showInFolder; Done
                   | _,"settings-backup" ->
                       Choose [ for caption,action in [Strings.General.export,SettingsFile.export;Strings.General.import,SettingsFile.import] ->
-                                 { label=tr caption; detail=""; swatch=None; templateTargets=[]; windows=[]; run=(fun () -> guarded (fun () -> action null); Done); preview=None; undo=None; concealed=true } ]
+                                 { label=tr caption; detail=""; swatch=None; shortcutKey=None; templateTargets=[]; windows=[]; run=(fun () -> guarded (fun () -> action null); Done); preview=None; undo=None; concealed=true } ]
                   | _,"settings-reset" -> guarded (fun () -> SettingsFile.reset null); Done
                   | _ -> fresh (SettingRows.run item))
           // A key set here is shown from then on: the row's right end, kept, is worked out again.
@@ -215,6 +211,7 @@ module CommandPalette =
                          inList=true }
               | AChoice _ | ASetting _ | ANumberKeys _ -> None)
           dimmed=(fun chosen -> match action chosen with ACommand command -> not (command.enabled active) | ASetting item -> not (SettingRows.available item) | _ -> false)
+          invalidateShortcuts=asides.Clear
           assignOnEnter=(fun chosen -> match action chosen with ASetting { binding=Shortcut _ } -> true | _ -> false)
           aside=(fun _ chosen ->
               match action chosen,asides.TryGetValue chosen.hwnd with

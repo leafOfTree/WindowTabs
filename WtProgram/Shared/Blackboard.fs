@@ -28,6 +28,7 @@ type Blackboard()=
             let item = BlackboardItem(key)
             itemsRef := itemsRef.Value.add key item
             item
+    member this.clear key = this.item(key).value <- None
     member this.write(key, value) = this.item(key).value <- Some(box(value))
     member this.read(key, def:'a) = unbox<'a>(this.item(key).value.def(def))
     member this.disposableSubscribe key fNotify = this.item(key).subscribe(fNotify)

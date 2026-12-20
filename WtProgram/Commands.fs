@@ -28,6 +28,8 @@ and QuestionKind =
 /// and what choosing it does. A value that can be tried also says how to show it as the choice
 /// moves onto it, and how to put back what there was if none is chosen.
 and CommandChoice = { label:string; detail:string; swatch:Drawing.Color option
+                      /// Only fixed values have their own key. A row number is local to this list.
+                      shortcutKey:string option
                       /// Windows whose icons go before the name, side by side, as in the window search.
                       windows:IntPtr list
                       templateTargets:GroupTemplateItem list
@@ -76,6 +78,24 @@ type Command = {
     choiceLabels:LocalizedText list
     run:IntPtr -> CommandOutcome }
 
+/// Use the stored value so a different language or list order keeps the same binding.
+module ChoiceShortcut =
+    let key parent value = "choice:"+parent+":"+value
+
+/// One return value per setting and owner. Only the shortcut that set the
+/// current value can undo it. Selecting a different value starts a new pair.
+type private ChoiceHistory<'a>() =
+    let mutable previous : (string * 'a) option = None
+    member _.Toggle(key,selected,current,apply,restore) =
+        match selected,previous with
+        | true,Some(last,value) when last=key ->
+            previous <- None
+            restore value
+        | true,_ -> ()
+        | false,_ ->
+            previous <- Some(key,current)
+            apply()
+
 /// What a setting's row in the palette does, which its own shortcut does too: its values listed
 /// to pick from, a value typed, a colour picked, or its page opened.
 module SettingRows =
@@ -91,6 +111,7 @@ module SettingRows =
         choiceOptions item values |> List.tryFind(fun (value,_) -> value=current) |> Option.map snd |> Option.defaultValue ""
     /// Switching tabs by number as the Shortcuts page offers it: off, or Ctrl or Alt with 1–9,
     /// each with what choosing it sets.
+    let numberKeyValues = ["off";"ctrl";"alt"]
     let numberKeyOptions() =
         let turn on (modifier:string option) = fun () ->
             modifier |> Option.iter(fun key -> Services.settings.setValue("numberHotKeyModifier",box key))
@@ -126,14 +147,14 @@ module SettingRows =
         let s = Services.settings.appearance
         let now = PaletteEditing.selection dark s
         let undo = Some(fun () -> Services.settings.updateAppearance(fun _ -> s))
-        let entry label chosen (color:Drawing.Color) change =
+        let entry key label chosen (color:Drawing.Color) change =
             let apply () = Services.settings.updateAppearance change
-            { label=label; detail=(if chosen then "✓" else ""); swatch=Some(ThemePresets.previewColor dark color); templateTargets=[]; windows=[]
+            { label=label; shortcutKey=Some(ChoiceShortcut.key presetId key); detail=(if chosen then "✓" else ""); swatch=Some(ThemePresets.previewColor dark color); templateTargets=[]; windows=[]
               run=(fun () -> apply(); Done); preview=Some apply; undo=undo; concealed=true }
         [ for index in 0..ThemePresets.names.Length-1 do
-            yield entry (PaletteEditing.presetLabel dark s index) (now=Some index) (PaletteEditing.presetPalette dark s index).tabNormalBgColor
+            yield entry ThemePresets.keys.[index] (PaletteEditing.presetLabel dark s index) (now=Some index) (PaletteEditing.presetPalette dark s index).tabNormalBgColor
                   (PaletteEditing.choosePreset dark index)
-          yield entry (tr Strings.Appearance.custom) now.IsNone (PaletteEditing.customForProfile dark s).tabNormalBgColor
+          yield entry ThemePresets.customKey (tr Strings.Appearance.custom) now.IsNone (PaletteEditing.customForProfile dark s).tabNormalBgColor
                       (PaletteEditing.chooseCustom dark) ]
     /// A size typed in the box: a whole number in the setting's range.
     let askNumber (item:SettingDefinition) =
@@ -198,13 +219,13 @@ module SettingRows =
             let now = numberKeysNow()
             let options = numberKeyOptions()
             Choose [ for index,(label,apply) in List.indexed options ->
-                       { label=tr label; detail=(if index=now then "✓" else ""); swatch=None; templateTargets=[]; windows=[]
+                       { label=tr label; shortcutKey=Some(ChoiceShortcut.key item.id numberKeyValues.[index]); detail=(if index=now then "✓" else ""); swatch=None; templateTargets=[]; windows=[]
                          run=(fun () -> apply(); Done); preview=Some apply; undo=Some(snd options.[now]); concealed=true } ]
         // Its values to pick from, the one it has now ticked.
         | Choice(key,values,_) ->
             let current = Services.settings.getValue key :?> string
             Choose [ for value,label in choiceOptions item values ->
-                       { label=label; detail=(if value=current then "✓" else ""); swatch=None; templateTargets=[]; windows=[]
+                       { label=label; shortcutKey=Some(ChoiceShortcut.key item.id value); detail=(if value=current then "✓" else ""); swatch=None; templateTargets=[]; windows=[]
                          run=(fun () -> Services.settings.setValue(key,box value); Done)
                          // Shown as the choice moves, but for the language, which builds the app's text again.
                          preview=(if key="language" then None else Some(fun () -> Services.settings.setValue(key,box value)))
@@ -248,7 +269,8 @@ module Commands =
     /// A command that leaves a choice: what it offers for the window, each doing its part.
     let private choosing id text category enabled (options:IntPtr -> CommandChoice list) =
         { id=id; text=text; category=category; scope=categoryScope category; shortcut=Some id; listed=true; enabled=enabled; current=(fun _ -> ""); state=(fun _ -> None); chooses=true; choiceLabels=[]; run=fun hwnd -> Choose(options hwnd) }
-    let private choice label detail action = { label=label; detail=detail; swatch=None; templateTargets=[]; windows=[]; run=(fun () -> action(); Done); preview=None; undo=None; concealed=true }
+    let private choice label detail action = { label=label; shortcutKey=None; detail=detail; swatch=None; templateTargets=[]; windows=[]; run=(fun () -> action(); Done); preview=None; undo=None; concealed=true }
+    let private keyed key (item:CommandChoice) = { item with shortcutKey=Some key }
     let private templateChoice template action =
         let names,targets = GroupTemplates.summary template
         { choice template.name names action with templateTargets=targets }
@@ -277,12 +299,16 @@ module Commands =
             let text = { Strings.Settings.hotCorners with caption=name }
             let slot = HotCorner corner
             yield MouseTriggers.slotId slot,text,slot ]
-    let private triggerOptions title (read:MouseTriggerTable -> GestureAction option) write =
+    let private triggerOptions id title (read:MouseTriggerTable -> GestureAction option) write =
         let now = read (triggersNow())
         let save next = Services.settings.setValue("mouseTriggers",box (write (triggersNow()) next))
-        choice (tr Strings.MouseGestures.noAction) (if now.IsNone then "✓" else "") (fun () -> save None)
+        keyed (ChoiceShortcut.key id "none") (choice (tr Strings.MouseGestures.noAction) (if now.IsNone then "✓" else "") (fun () -> save None))
         :: [ for label,action in triggerTargets.Value() do
-                 yield choice label (if now=Some action then "✓" else "") (fun () -> save (Some action))
+                 let item = choice label (if now=Some action then "✓" else "") (fun () -> save (Some action))
+                 match action with
+                 | GestureCommand target when not (target.StartsWith("custom:",StringComparison.Ordinal)) ->
+                     yield keyed (ChoiceShortcut.key id target) item
+                 | _ -> yield item
              yield choice (tr Strings.Common.edit) "" (fun () ->
                  Services.managerView.editGestureAction title (read (triggersNow())) save) ]
     /// The group's side, alignment and auto-hide mode as last read, and reading them again once a
@@ -301,7 +327,7 @@ module Commands =
           with state=fun hwnd -> if hasGroup hwnd then Some(shownChoices hwnd |> Option.exists selected) else None }
     /// A group setting's choices, the one it has now ticked as a setting's are, and its name now.
     /// `now`: the group's own value, or none when no option is its value.
-    let private groupChoice (options:(LocalizedText * 'value) list) (now:GroupChoicesShown -> 'value option) (set:'value -> GroupCommand) =
+    let private groupChoice key (options:(LocalizedText * 'value) list) (now:GroupChoicesShown -> 'value option) (set:'value -> GroupCommand) =
         let current hwnd =
             shownChoices hwnd |> Option.bind now |> Option.bind(fun current -> options |> List.tryFind(fun (_,value) -> value=current))
             |> Option.map(fun (text,_) -> tr text) |> Option.defaultValue ""
@@ -312,15 +338,18 @@ module Commands =
             let before = shownChoices hwnd |> Option.bind now
             [ for text,value in options ->
                 { choice (tr text) (if tr text=ticked then "✓" else "") (apply value)
-                    with preview=before |> Option.map(fun _ -> apply value); undo=before |> Option.map apply } ]
+                    with shortcutKey=Some(key value); preview=before |> Option.map(fun _ -> apply value); undo=before |> Option.map apply } ]
         current,options
     let private positions = [Strings.TabMenu.top,TabDockTop; Strings.TabMenu.bottom,TabDockBottom; Strings.Common.left,TabDockLeft; Strings.Common.right,TabDockRight]
     let private horizontalAlignments = [Strings.Common.left,TabLeft; Strings.Common.center,TabCenter; Strings.Common.right,TabRight]
     let private verticalAlignments = [Strings.Common.top,TabLeft; Strings.Common.center,TabCenter; Strings.Common.bottom,TabRight]
     let private autoHides = [Strings.Common.never,"Never"; Strings.Common.whenMaximized,"Maximized"; Strings.Common.always,"Always"]
-    let private positionChoice = groupChoice positions (fun shown -> Some shown.dock) SetTabDock
-    let private borderChoice choices field command =
-        let current,options = groupChoice choices (fun shown -> Some(field shown.border)) command
+    let private groupKey id value = ChoiceShortcut.key id (string value)
+    let private borderColorKey value =
+        ChoiceShortcut.key "group-border-color" (value |> Option.map Theme.formatTabColor |> Option.defaultValue "auto")
+    let private positionChoice = groupChoice (groupKey "group-tab-position") positions (fun shown -> Some shown.dock) SetTabDock
+    let private borderChoice key choices field command =
+        let current,options = groupChoice key choices (fun shown -> Some(field shown.border)) command
         let items hwnd =
             let items = options hwnd
             if shownChoices hwnd |> Option.exists(fun s -> s.followsGlobalBorder) then
@@ -328,10 +357,10 @@ module Commands =
                 items |> List.map(fun item -> {item with undo=Some restore})
             else items
         current,items
-    let private borderWidthChoice = borderChoice GroupBorder.widths (fun style -> style.width) SetGroupBorderWidth
-    let private borderRadiusChoice = borderChoice GroupBorder.radii (fun style -> style.radius) SetGroupBorderRadius
-    let private borderOpacityChoice = borderChoice GroupBorder.opacities (fun style -> style.opacity) SetGroupBorderOpacity
-    let private borderColorChoice = borderChoice GroupBorder.colors (fun style -> style.color) SetGroupBorderColor
+    let private borderWidthChoice = borderChoice (groupKey "group-border-width") GroupBorder.widths (fun style -> style.width) SetGroupBorderWidth
+    let private borderRadiusChoice = borderChoice (groupKey "group-border-radius") GroupBorder.radii (fun style -> style.radius) SetGroupBorderRadius
+    let private borderOpacityChoice = borderChoice (groupKey "group-border-opacity") GroupBorder.opacities (fun style -> style.opacity) SetGroupBorderOpacity
+    let private borderColorChoice = borderChoice borderColorKey GroupBorder.colors (fun style -> style.color) SetGroupBorderColor
     let private borderColorNow hwnd =
         match shownChoices hwnd |> Option.bind(fun s -> s.border.color) with
         | Some(CustomColor _ as c) -> Theme.formatTabColor c
@@ -355,6 +384,7 @@ module Commands =
                                   None } }]
     /// A row dragged to a place of its own is on no alignment.
     let private alignmentChoice =
+        let key = groupKey "group-tab-alignment"
         let optionsFor hwnd =
             let vertical = shownChoices hwnd |> Option.exists(fun shown -> shown.dock=TabDockLeft || shown.dock=TabDockRight)
             if vertical then verticalAlignments else horizontalAlignments
@@ -368,11 +398,11 @@ module Commands =
             let before = shownChoices hwnd |> Option.bind(fun shown -> if shown.placed then None else Some shown.alignment)
             [ for text,value in optionsFor hwnd ->
                 { choice (tr text) (if tr text=ticked then "✓" else "") (apply value)
-                    with preview=before |> Option.map(fun _ -> apply value); undo=before |> Option.map apply } ]
+                    with shortcutKey=Some(key value); preview=before |> Option.map(fun _ -> apply value); undo=before |> Option.map apply } ]
         current,options
     /// A group following the setting shows the setting's mode.
     let private autoHideChoice =
-        groupChoice autoHides (fun shown -> Some(shown.autoHide |> Option.defaultWith(fun () -> Services.settings.getValue "autoHideMode" :?> string))) SetAutoHide
+        groupChoice (groupKey "group-auto-hide") autoHides (fun shown -> Some(shown.autoHide |> Option.defaultWith(fun () -> Services.settings.getValue "autoHideMode" :?> string))) SetAutoHide
     /// A colour of the tab palette, as it shows on the bars of the current look.
     let private tabColour index =
         Theme.tabColor (Theme.darkBar (ThemeService.currentAppearance().tabNormalBgColor)) (PaletteColor index)
@@ -576,8 +606,10 @@ module Commands =
               let current = Services.settings.getValue key :?> bool
               Services.settings.setValue(key,box (not current)))
           with listed=false }
-    let private iconChoices hwnd title restore current apply applyEmoji tabs =
-        let pick (path,label) = choice label (if current=Some path then tr Strings.TabMenu.currentIcon else "") (fun () -> apply (Some path))
+    let private iconChoices id restoreKey hwnd title restore current apply applyEmoji tabs =
+        let pick (path:string,label) =
+            let item = choice label (if current=Some path then tr Strings.TabMenu.currentIcon else "") (fun () -> apply (Some path))
+            if path.StartsWith("builtin:",StringComparison.Ordinal) then keyed (ChoiceShortcut.key id path) item else item
         let section label entries = { choice (tr label) "" ignore with concealed=false; run=fun () -> Choose(List.map pick entries) }
         [ section Strings.TabMenu.systemTabIcons (TabIconChoices.windows |> List.map(fun (path,label) -> path,tr label))
           let applications = TabIconChoices.applications()
@@ -589,7 +621,7 @@ module Commands =
           choice (tr Strings.TabMenu.chooseTabIconFile) "" (fun () ->
               TabIconPicker.chooseFor title {new System.Windows.Forms.IWin32Window with member _.Handle=hwnd}
                   apply)
-          choice (tr restore) "" (fun () -> apply None) ]
+          keyed restoreKey (choice (tr restore) "" (fun () -> apply None)) ]
 
     let all : Command list = [
         fromCatalog "next-tab" TabCommands hasOtherTabs (onGroup(fun g -> g.switchWindow(true,false)))
@@ -648,21 +680,21 @@ module Commands =
                 colorFollowers None
             [ for index in Theme.tabColorOrder do
                 yield { choice (tr Strings.Settings.tabColorNames.[index]) (if current=Some(PaletteColor index) then "✓" else "") (choose (PaletteColor index))
-                        with swatch=Some(tabColour index); preview=Some(tryOn (Some(PaletteColor index))); undo=undo }
+                        with shortcutKey=Some(groupKey "tab-color" index); swatch=Some(tabColour index); preview=Some(tryOn (Some(PaletteColor index))); undo=undo }
               yield choice (tr Strings.Settings.customTabColor) "" (fun () -> customTabColor hwnd)
               // Off with nothing to remember, as the tab menu greys it.
               if canRememberTabColor hwnd then
-                  yield choice (tr Strings.Settings.rememberTabColor) (if remembered then "✓" else "") (fun () -> rememberTabColor hwnd)
+                  yield keyed "remember-tab-color" (choice (tr Strings.Settings.rememberTabColor) (if remembered then "✓" else "") (fun () -> rememberTabColor hwnd))
               if canRememberGroupColor hwnd then
-                  yield choice (tr Strings.Settings.rememberGroupColor) (if (Services.program.getGroupColor hwnd).IsSome then "✓" else "") (fun () -> rememberGroupColor hwnd)
-              yield choice (tr Strings.Settings.clearTabColor) "" (fun () -> clearTabColor hwnd) ])
+                  yield keyed "remember-group-color" (choice (tr Strings.Settings.rememberGroupColor) (if (Services.program.getGroupColor hwnd).IsSome then "✓" else "") (fun () -> rememberGroupColor hwnd))
+              yield keyed "clear-tab-color" (choice (tr Strings.Settings.clearTabColor) "" (fun () -> clearTabColor hwnd)) ])
         choosing "tab-icon" Strings.Commands.tabIcon TabCommands hasGroup (fun hwnd ->
             let target = groupOf hwnd
             let tabs =
                 match target with
                 | Some (:? GroupInfo as info) -> Some info.group.zorder
                 | _ -> None
-            iconChoices hwnd Strings.TabMenu.tabIcon Strings.TabMenu.restoreTabIcon (Services.program.getTabIcon hwnd)
+            iconChoices "tab-icon" "restore-tab-icon" hwnd Strings.TabMenu.tabIcon Strings.TabMenu.restoreTabIcon (Services.program.getTabIcon hwnd)
                 (fun path -> onTab (fun g hwnd -> g.run(SetTabIcon(hwnd,path))) hwnd)
                 (fun path -> target |> Option.iter(fun group -> group.run(SetActiveTabIcon path))) tabs)
         plain "change-tab-icon" Strings.Commands.changeTabIcon TabCommands hasGroup (onTab(fun group hwnd ->
@@ -837,7 +869,7 @@ module Commands =
           with state=fun hwnd -> groupOf hwnd |> Option.map combinesIcons }
         choosing "change-group-icon" Strings.Commands.changeGroupIcon GroupCommands canChangeGroupIcon (fun hwnd ->
             let apply path = Services.program.setGroupIcon(hwnd,path)
-            iconChoices hwnd Strings.TabMenu.taskbarIcon Strings.TabMenu.restoreTaskbarIcon (Services.program.groupIcon hwnd)
+            iconChoices "change-group-icon" "restore-group-icon" hwnd Strings.TabMenu.taskbarIcon Strings.TabMenu.restoreTaskbarIcon (Services.program.groupIcon hwnd)
                 apply apply None)
         plain "restore-group-icon" Strings.Commands.restoreGroupIcon GroupCommands canChangeGroupIcon (fun hwnd -> Services.program.setGroupIcon(hwnd,None))
         // The app's own switches: each shows whether it is on for the app in front, with or
@@ -925,7 +957,7 @@ module Commands =
         for id,text,slot in screenTriggerSettings do
             let read table = MouseTriggers.action table slot
             let write table next = MouseTriggers.setAction table slot next
-            { choosing id text SettingsCommands always (fun _ -> triggerOptions (tr text.caption) read write)
+            { choosing id text SettingsCommands always (fun _ -> triggerOptions id (tr text.caption) read write)
                 with current=fun _ -> match read (triggersNow()) with Some action -> triggerText.Value action | None -> tr Strings.MouseGestures.noAction }
         plain "open-system-screenshot" Strings.Commands.systemScreenshot AppCommands always (fun _ ->
             try Diagnostics.Process.Start(Diagnostics.ProcessStartInfo("ms-screenclip:",UseShellExecute=true)) |> ignore
@@ -981,6 +1013,149 @@ module Commands =
             [ for command in forGestures() -> tr command.text.caption,GestureCommand command.id
               for custom in customGestureCommands() ->
                   CustomCommands.displayName custom.name custom.target,GestureCommand(CustomCommands.key custom) ]
+    /// These follow the window across groups, but must not follow a reused HWND.
+    let private tabIcons = Collections.Generic.Dictionary<IntPtr,ChoiceHistory<string option>>()
+    let private tabColors = Collections.Generic.Dictionary<IntPtr,ChoiceHistory<TabColorChoice option * TabColorChoice option * TabColorChoice option * IntPtr>>()
+    let forgetChoiceHistory hwnd =
+        tabIcons.Remove hwnd |> ignore
+        tabColors.Remove hwnd |> ignore
+    let private historyFor (table:Collections.Generic.Dictionary<IntPtr,ChoiceHistory<'a>>) hwnd =
+        match table.TryGetValue hwnd with
+        | true,history -> history
+        | _ ->
+            let history = ChoiceHistory<'a>()
+            table.[hwnd] <- history
+            history
+    let private toggleTabColor hwnd color =
+        onGroup (fun group ->
+            let path = processPath hwnd
+            let original = Services.program.getTabColorOverride hwnd
+            let remembered = AppTabColors.colorOf path
+            let kept = Services.program.getGroupColor hwnd
+            let restore (before,appColor,groupColor,owner) =
+                if remembered=Some color && Option.isSome appColor then AppTabColors.save path appColor
+                if kept=Some color && Option.isSome groupColor && owner=group.hwnd then
+                    Services.program.setGroupColor(hwnd,groupColor)
+                group.run(SetTabColor(hwnd,before))
+            (historyFor tabColors hwnd).Toggle(Theme.formatTabColor color,(original=Some color),
+                (original,remembered,kept,group.hwnd),(fun () -> setTabColor hwnd color),restore)) hwnd
+
+    /// A shortcut acts on the foreground window and the current appearance, never on
+    /// the preview or window captured when the shortcut was recorded.
+    let choiceCommands =
+        let parents = all |> List.map(fun command -> command.id,command) |> Map.ofList
+        let direct parentId key label run =
+            let parent = parents.[parentId]
+            { parent with id=key; shortcut=Some key; listed=false; chooses=false; choiceLabels=[]
+                          text={ parent.text with caption=both parent.text.caption label }
+                          current=(fun _ -> ""); run=run }
+        let setting (item:SettingDefinition) options =
+            let parent = SettingRows.commandId item
+            // Only the previous value's key survives the press. Rebuild its action
+            // so restoring a preset keeps subsequent edits and the current theme.
+            let light,dark = ChoiceHistory<string>(),ChoiceHistory<string>()
+            [ for stored,label in options do
+                let key = ChoiceShortcut.key item.id stored
+                yield direct parent key label (finished (fun hwnd ->
+                    match parents.[parent].run hwnd with
+                    | Choose choices ->
+                        let apply next =
+                            choices |> List.tryFind(fun option -> option.shortcutKey=Some next)
+                            |> Option.iter(fun option -> option.run() |> ignore)
+                        let current = choices |> List.tryPick(fun option -> if option.detail="✓" then option.shortcutKey else None)
+                        match current,choices with
+                        | Some selected,[a;b] when selected=key ->
+                            (if a.shortcutKey=Some key then b else a).run() |> ignore
+                        | Some selected,_ ->
+                            let history = if item.id=SettingRows.presetId && ThemeService.currentIsDark() then dark else light
+                            history.Toggle(key,(selected=key),selected,(fun () -> apply key),apply)
+                        | _ -> apply key
+                    | _ -> ())) ]
+        // Read and change on the group STA in one turn, even before opening the
+        // palette for the first time or on two quick consecutive presses.
+        let group id key options toggle =
+            let histories = Runtime.CompilerServices.ConditionalWeakTable<WindowGroup,ChoiceHistory<'a>>()
+            [ for label,value in options do
+                let name = key value
+                yield direct id name label (finished (onGroup (fun group ->
+                    match group with
+                    | :? GroupInfo as info ->
+                        info.invokeGroup(fun () ->
+                            let g = info.group
+                            if not g.windows.items.isEmpty then
+                                let history = histories.GetValue(g,fun _ -> ChoiceHistory())
+                                toggle g history name value)
+                        readAgain group
+                    | _ -> ()))) ]
+        let border id key options field command =
+            group id key options (fun g history name value ->
+                let before = g.borderStyle
+                let set v = g.run(command v)
+                let restore (style,inherited) =
+                    set (field style)
+                    // Only relinquish the override if no other field was edited.
+                    if inherited && g.borderStyle=style then g.run UseGlobalBorder
+                history.Toggle(name,(field before=value),(before,g.borderOverrideStyle.IsNone),(fun () -> set value),restore))
+        let groupIcons = Runtime.CompilerServices.ConditionalWeakTable<IGroup,ChoiceHistory<string option>>()
+        [ for item in SettingsCatalog.all |> List.filter SettingRows.takesKey do
+              let options =
+                  match item.binding with
+                  | Choice(_,values,_) -> List.zip values (SettingsCatalog.choiceLabels item.id)
+                  | _ when item.id="switch-tabs-by-number" ->
+                      List.zip SettingRows.numberKeyValues (SettingRows.numberKeyOptions() |> List.map fst)
+                  | _ when item.id=SettingRows.presetId ->
+                      List.ofArray (Array.zip ThemePresets.keys ThemePresets.names) @ [ThemePresets.customKey,Strings.Appearance.custom]
+                  | _ -> []
+              if not options.IsEmpty then yield! setting item options
+          yield! group "group-tab-position" (groupKey "group-tab-position") positions (fun g history key dock ->
+              let set value = g.run(SetTabDock value)
+              history.Toggle(key,(g.ts.dock=dock),g.ts.dock,(fun () -> set dock),set))
+          yield! group "group-tab-alignment" (groupKey "group-tab-alignment") horizontalAlignments (fun g history key alignment ->
+              let ts = g.ts
+              let current = ts.getAlignment(if ts.isVertical then TabUp else ts.direction)
+              let saved = g.appPathOf g.topWindow |> Option.bind(fun path -> AppTabPositions.tryFind path |> Option.map(fun pos -> path,pos))
+              let restore (choices,position,app) =
+                  ts.restoreAlignment(choices,position)
+                  app |> Option.iter(fun (path,pos) -> if (AppTabPositions.tryFind path).IsNone then AppTabPositions.remember path pos)
+              history.Toggle(key,(ts.position.IsNone && current=alignment),(ts.alignmentChoices,ts.position,saved),
+                             (fun () -> g.run(SetTabAlignment alignment)),restore))
+          yield! group "group-auto-hide" (groupKey "group-auto-hide") autoHides (fun g history key mode ->
+              let current = g.menuChoices.autoHideMode
+              let restore = function Some value -> g.run(SetAutoHide value) | None -> g.bb.clear "autoHideMode"
+              history.Toggle(key,(current=Some mode),current,(fun () -> g.run(SetAutoHide mode)),restore))
+          yield! border "group-border-width" (groupKey "group-border-width") GroupBorder.widths (fun b -> b.width) SetGroupBorderWidth
+          yield! border "group-border-radius" (groupKey "group-border-radius") GroupBorder.radii (fun b -> b.radius) SetGroupBorderRadius
+          yield! border "group-border-opacity" (groupKey "group-border-opacity") GroupBorder.opacities (fun b -> b.opacity) SetGroupBorderOpacity
+          yield! border "group-border-color" borderColorKey GroupBorder.colors (fun b -> b.color) SetGroupBorderColor
+          for index in Theme.tabColorOrder do
+              yield direct "tab-color" (groupKey "tab-color" index) Strings.Settings.tabColorNames.[index]
+                        (finished (fun hwnd -> toggleTabColor hwnd (PaletteColor index)))
+          for path,label in TabIconChoices.windows do
+              yield direct "tab-icon" (ChoiceShortcut.key "tab-icon" path) label (finished (onTab (fun g hwnd ->
+                  let current = Services.program.getTabIcon hwnd
+                  let set value = g.run(SetTabIcon(hwnd,value))
+                  (historyFor tabIcons hwnd).Toggle(path,(current=Some path),current,(fun () -> set (Some path)),set))))
+              yield direct "change-group-icon" (ChoiceShortcut.key "change-group-icon" path) label (finished (fun hwnd ->
+                  onGroup (fun g ->
+                      let current = Services.program.groupIcon hwnd
+                      let set value = Services.program.setGroupIcon(hwnd,value)
+                      (groupIcons.GetValue(g,fun _ -> ChoiceHistory())).Toggle(path,(current=Some path),current,(fun () -> set (Some path)),set)) hwnd))
+          for id,_,slot in screenTriggerSettings do
+              let history = ChoiceHistory<GestureAction option>()
+              let bind target label action =
+                  direct id (ChoiceShortcut.key id target) label (finished (fun _ ->
+                      let table = triggersNow()
+                      let current = MouseTriggers.action table slot
+                      let set next = Services.settings.setValue("mouseTriggers",box (MouseTriggers.setAction table slot next))
+                      history.Toggle(target,(current=action),current,(fun () -> set action),set)))
+              yield bind "none" Strings.MouseGestures.noAction None
+              for command in forGestures() do
+                  yield bind command.id command.text.caption (Some(GestureCommand command.id)) ]
+    let shortcutCommands = all @ choiceCommands
+    /// Most values have no binding. Avoid registering or writing thousands of empty shortcuts.
+    let boundChoices getHotKey = choiceCommands |> List.filter(fun command -> getHotKey command.id<>0)
+    let private byKey = shortcutCommands |> List.choose(fun command -> command.shortcut |> Option.map(fun key -> key,command)) |> Map.ofList
+
     /// What a command is called for the window in front: pinning says which way it goes.
     let textFor (command:Command) (hwnd:IntPtr) =
         if command.id="pin-tab" && PinnedTabs.contains hwnd then Strings.Commands.unpinTab
@@ -989,7 +1164,7 @@ module Commands =
             { command.text with caption=Strings.TabMenu.closeBelow }
         else command.text
     /// The command a shortcut key belongs to.
-    let byShortcut key = all |> List.tryFind(fun command -> command.shortcut=Some key)
+    let byShortcut key = Map.tryFind key byKey
     let categoryOf key = byShortcut key |> Option.map(fun command -> command.category)
     /// Where a key is held, by its registration's name: a window shortcut's, which brings a window
     /// from anywhere, everywhere.
@@ -1013,7 +1188,7 @@ module Commands =
     /// The command, other than the one on `key`, whose shortcut is `code`.
     let holder (getHotKey:string -> int) key code =
         if code=0 then None
-        else all |> List.tryFind(fun other -> match other.shortcut with Some k -> k<>key && getHotKey k=code | None -> false)
+        else shortcutCommands |> List.tryFind(fun other -> match other.shortcut with Some k -> k<>key && getHotKey k=code | None -> false)
     /// Keys the palette and the window search take inside them, set as shortcuts are but never
     /// registered for the whole desktop.
     let listKeys = ["listNext";"listPrevious"]

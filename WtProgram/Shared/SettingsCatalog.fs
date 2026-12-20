@@ -238,11 +238,10 @@ module SettingsCatalog =
         fresh
     let toggleDefault key existing =
         all |> List.pick(fun item -> match item.binding with Toggle(k,fresh,old) when k=key -> Some(if existing then old else fresh) | _ -> None)
-    /// Ctrl+Alt+Right / Ctrl+Alt+Left, in hotkey-control encoding; none for a command the
-    /// catalog does not list, which ships unbound.
-    let shortcutDefault key =
-        all |> List.tryPick(fun item -> match item.binding with Shortcut(k,code) when k=key -> Some code | _ -> None)
-        |> Option.defaultValue 0
+    /// Option shortcuts are unbound by default. Lookups span every fixed choice.
+    let private shortcutDefaults =
+        all |> List.choose(fun item -> match item.binding with Shortcut(key,code) -> Some(key,code) | _ -> None) |> Map.ofList
+    let shortcutDefault key = Map.tryFind key shortcutDefaults |> Option.defaultValue 0
     let textDefault key =
         all |> List.pick(fun item -> match item.binding with Text(k,value) when k=key -> Some value | _ -> None)
     let choiceDefault key =

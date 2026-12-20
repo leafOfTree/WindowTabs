@@ -1572,6 +1572,13 @@ type TabStrip(monitor:ITabStripMonitor) as this =
                 true
             | None -> dragged
 
+    /// A shortcut can temporarily replace both a dragged position and inherited alignments.
+    member this.restoreAlignment(choices,position) =
+        alignmentOverrides <- Set.empty
+        this.setDefaultAlignment(Services.settings.getValue "alignment" :?> string)
+        List.iter this.setAlignment choices
+        this.position <- position
+
     member this.setDefaultAlignment(value:string) =
         let next = alignmentMap.TryFind(value) |> Option.defaultValue TabCenter
         alignment.map(fun current ->

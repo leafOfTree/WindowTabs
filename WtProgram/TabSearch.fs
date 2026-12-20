@@ -325,6 +325,13 @@ module TabSearch =
 /// of the lists, used only in these boxes, which Tab may be.
 type ShortcutAssignment = { current:int; usedBy:int -> ShortcutHolder option; set:int -> bool; inList:bool }
 
+module ShortcutAssignment =
+    let forKey key =
+        { current=Services.program.getHotKey key
+          usedBy=Commands.anyHolderOf key
+          set=Services.program.setHotKey key
+          inList=false }
+
 /// A page of the palette beside the windows: what it lists, with a glyph for its rows, and what
 /// choosing a row does. Its entries carry a number of their own in place of a window handle.
 type PalettePage = {
@@ -344,6 +351,7 @@ type PalettePage = {
     choose:TabSearchEntry -> CommandOutcome
     /// For a row that can be given a shortcut with Alt+Enter.
     shortcut:TabSearchEntry -> ShortcutAssignment option
+    invalidateShortcuts:unit -> unit
     /// A row listed in the muted colour that does nothing now, such as a tab command with no
     /// tab in front: there to be found, and to be given a key.
     dimmed:TabSearchEntry -> bool
@@ -522,16 +530,19 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
         Rectangle(left,0,width,scopeHeight),keyCap (left+width+Dpi.scale 8) "Esc"
     /// The chosen row, once the list below is made.
     let mutable chosenRow : unit -> obj = fun () -> null
-    /// Whether Alt+Enter gives the chosen row a shortcut, said at the line's right end only then:
-    /// said for any row of the page, it promised a key to a setting that takes none.
+    /// Choice row numbers start at one again. Never pass them to the underlying page.
+    let shortcutFor entry =
+        match asking,choices,page() with
+        | Some _,_,_ -> None
+        | _,(_,_,choice,_)::_,_ ->
+            (choice entry).shortcutKey |> Option.map ShortcutAssignment.forKey
+        | _,[],Some page -> page.shortcut entry
+        | _,[],None -> windowShortcut entry
     let canAssign() =
-        choices.IsEmpty &&
-        (let chosen = chosenRow()
-         scoped() |> Array.exists(fun (row,entry) ->
-             obj.ReferenceEquals(row,chosen) &&
-             (match page() with
-              | Some page -> (page.shortcut entry).IsSome
-              | None -> (windowShortcut entry).IsSome)))
+        let chosen = chosenRow()
+        scoped() |> Array.exists(fun (row,entry) -> obj.ReferenceEquals(row,chosen) && (shortcutFor entry).IsSome)
+    let choiceKeyText (option:CommandChoice) =
+        option.shortcutKey |> Option.map(fun key -> SettingsShortcut.text (Services.program.getHotKey key)) |> Option.defaultValue ""
     /// The shortcut editor over the chosen row while one is being set, with its row.
     let mutable assigning : (TreeListItem * SettingsShortcutInput) option = None
     let mutable hovered : PaletteScope option = None
@@ -817,7 +828,15 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
         // In their groups while nothing is typed; then the best matches first, those that can do
         // nothing for the window in front after the rest, unless named just as typed.
         let shown =
-            let ranked = TabSearch.ranked input.Text (List.ofArray (scoped()))
+            let rows = List.ofArray (scoped())
+            let searchable =
+                match choices with
+                | (_,_,choice,_)::_ when TabSearch.looksLikeKey input.Text ->
+                    rows |> List.map(fun (row,entry) ->
+                        let key = choiceKeyText (choice entry)
+                        row,{ entry with keys=if key="" then [] else [key.ToLowerInvariant()] })
+                | _ -> rows
+            let ranked = TabSearch.ranked input.Text searchable
             if String.IsNullOrWhiteSpace input.Text then Array.ofList ranked
             else
                 let typed = input.Text.Trim()
@@ -844,7 +863,7 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
                 | "",detail -> { detail=detail; switch=None; swatch=None; shortcut=""; dropdown=false; small=false }
                 | key,"" -> { detail=""; switch=None; swatch=None; shortcut=key; dropdown=false; small=false }
                 | key,detail -> { detail=detail; switch=None; swatch=None; shortcut=key; dropdown=false; small=false }
-            | _ -> { detail=TabSearch.source entry; switch=None; swatch=None; shortcut=""; dropdown=false; small=false }
+            | (_,_,choice,_)::_,_ -> { detail=TabSearch.source entry; switch=None; swatch=None; shortcut=choiceKeyText (choice entry); dropdown=false; small=false }
         let text (aside:PaletteAside) = aside.detail
         let asides = shown |> Array.map(fun (_,entry) ->
             let value = aside entry
@@ -998,7 +1017,8 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
         match options |> List.collect(fun option -> option.windows) with
         | [] -> ()
         | windows -> ImgHelper.refreshWindowIcons windows
-        let chosen (entry:TabSearchEntry) = options.[int entry.hwnd-1]
+        let indexed = Array.ofList options
+        let chosen (entry:TabSearchEntry) = indexed.[int entry.hwnd-1]
         rows,chosen
     let push (caption:string) (options:CommandChoice list) =
         endAssign()
@@ -1239,10 +1259,8 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
             let target = list.SelectedItem
             if not (isNull target) then
                 scoped() |> Array.tryFind(fun (row,_) -> obj.ReferenceEquals(row,target))
-                |> Option.bind(fun (_,entry) ->
-                    let assignment = match page() with Some page -> page.shortcut entry | None -> windowShortcut entry
-                    assignment |> Option.map(fun assignment -> entry,assignment))
-                |> Option.iter(fun (entry,assignment) ->
+                |> Option.bind(snd >> shortcutFor)
+                |> Option.iter(fun assignment ->
                     // A size under the rows' text, as the shortcuts beside the names are.
                     let editor = new SettingsShortcutInput(Font=SettingsUi.font (UiFace.small (SettingsUi.defaultFamily())) 9.0f FontStyle.Regular,Shortcut=assignment.current,ForeColor=palette.text,InList=assignment.inList)
                     // On the chosen row: round its corners the row's highlight shows, not the
@@ -1312,6 +1330,7 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
                             if assignment.set code then
                                 // The rows show where the key now is at once, and the box goes; only
                                 // the note stays, long enough to read where the key came from.
+                                for page in pages do page.invalidateShortcuts()
                                 reapply()
                                 target.Suffix <- SettingsShortcut.text code
                                 editor.Notice(tr (Strings.Shortcuts.takenFrom holder.name))
@@ -1323,7 +1342,10 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
                         | None when not (assignment.set code) -> refuse previous (tr Strings.Shortcuts.inUse)
                         // Seen taken in its box a moment, then beside the name, where a row's
                         // shortcut is shown; the page lists it afresh from now on.
-                        | None -> leaveSoon (Some(SettingsShortcut.text code)))
+                        | None ->
+                            if not choices.IsEmpty then
+                                for page in pages do page.invalidateShortcuts()
+                            leaveSoon (Some(SettingsShortcut.text code)))
                     // The key it had already: nothing to change, so the box goes as after a key taken.
                     editor.Unchanged.Add(fun _ -> leaveSoon None)
                     // Esc while recording stops it in the box's own key handling; the key's release

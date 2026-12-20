@@ -888,6 +888,8 @@ let main() =
         search.Shortcut <- 1568
         // A key given in the palette to a command the page does not list goes back to none as well.
         hotKeys.["rename-tab"] <- SettingsShortcut.encode (Keys.Control ||| Keys.Alt ||| Keys.F7)
+        let dark = ChoiceShortcut.key "theme" "dark"
+        hotKeys.[dark] <- SettingsShortcut.encode (Keys.Control ||| Keys.Alt ||| Keys.F6)
         // So does a key given to a window in the window search, or to a group in Switch groups.
         windowKeys.Value <- [{ path= @"C:\Apps\Notes.exe"; title="Notes"; code=SettingsShortcut.encode (Keys.Control ||| Keys.Alt ||| Keys.F8) }]
         groupKeys.Value <- [{ ruleGroupId=""; groupToken=42; paths=[@"C:\Apps\Notes.exe"]; titles=["Notes"]; label="Notes"; code=SettingsShortcut.encode (Keys.Control ||| Keys.Alt ||| Keys.F9) }]
@@ -896,6 +898,7 @@ let main() =
         assertTrue windowKeys.Value.IsEmpty "Restore default shortcuts left a key given to a window"
         assertTrue groupKeys.Value.IsEmpty "Restore default shortcuts left a key given to a group"
         assertTrue (hotKeys.["nextTab"]=3623 && hotKeys.["prevTab"]=3621 && next.Shortcut=3623 && previous.Shortcut=3621) "Restore default shortcuts"
+        assertTrue (hotKeys.[dark]=0) "Restore default shortcuts left a key on a fixed option"
         assertTrue (hotKeys.["rename-tab"]=0) "Restore default shortcuts left a key given in the palette"
         assertTrue (hotKeys.["searchTabs"]=1620 && search.Shortcut=1620) "Restore default must set tab search to Ctrl+Alt+T"
         let switchGroups = view.control.Controls.Find("switch-groups",true).[0] :?> SettingsShortcutInput

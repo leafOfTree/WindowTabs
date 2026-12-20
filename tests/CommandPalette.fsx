@@ -333,7 +333,14 @@ let main() =
                 note (List.contains (tr label) labels) (sprintf "Tab color… has no %s" (tr label))
             options.Head.run() |> ignore
             settle active
-            note (tabColors.ContainsKey active) "A colour picked in Tab color… was not set on the tab")
+            note (tabColors.ContainsKey active) "A colour picked in Tab color… was not set on the tab"
+            let next = (Commands.byShortcut options.[1].shortcutKey.Value).Value
+            next.run active |> ignore
+            settle active
+            note (tabColors.[active]=PaletteColor Theme.tabColorOrder.[1]) "A colour key did not set the colour"
+            next.run active |> ignore
+            settle active
+            note (tabColors.[active]=PaletteColor Theme.tabColorOrder.Head) "A repeated colour key did not restore the previous colour")
         attempt "remember-tab-color" (fun () ->
             note ((Commands.find "remember-tab-color").Value.enabled active) "Remember tab color is dimmed on a coloured tab"
             runDone "remember-tab-color" active
@@ -364,13 +371,18 @@ let main() =
             note (options |> List.exists(fun item -> item.label=tr Strings.TabMenu.restoreTabIcon)) "The icon picker omitted restore"
             match options.Head.run() with
             | Choose icons ->
-                icons.Head.run() |> ignore
+                let shortcut = (Commands.byShortcut icons.Head.shortcutKey.Value).Value
+                note (shortcut.scope=TabbedWindow) "System icon shortcut was global"
+                shortcut.run active |> ignore
                 settle active
                 note (tabIcons.[active]="builtin:application") "Choosing a built-in icon did not update the tab"
                 let selected = choicesOf "tab-icon" active
                 match selected.Head.run() with
                 | Choose icons -> note (icons.Head.detail=tr Strings.TabMenu.currentIcon) "The selected icon did not use a text status"
                 | _ -> failwith "Missing icon choices"
+                shortcut.run active |> ignore
+                settle active
+                note (not (tabIcons.ContainsKey active)) "A repeated icon shortcut did not restore the original icon"
                 options |> List.find(fun item -> item.label=tr Strings.TabMenu.restoreTabIcon) |> fun item -> item.run() |> ignore
                 settle active
             | _ -> failwith "Built-in icons did not open a choice list")
@@ -452,7 +464,7 @@ let main() =
             iconsSet.Value <- true)
         pumpUntil "Other programs' icons on the helper windows" (fun () -> iconsSet.Value)
         let mixed = { label=otherApps |> List.map fst |> String.concat " · "; detail=tr (Strings.TabSearch.windows 3); swatch=None
-                      templateTargets=[]; windows=otherApps |> List.map(fst >> hwndOf); run=(fun () -> Done); preview=None; undo=None; concealed=false }
+                      shortcutKey=None; templateTargets=[]; windows=otherApps |> List.map(fst >> hwndOf); run=(fun () -> Done); preview=None; undo=None; concealed=false }
         let themeBefore = api.getValue "tabThemeMode"
         for mode in ["light";"dark"] do
             api.setValue("tabThemeMode",box mode)
@@ -485,9 +497,18 @@ let main() =
             let options = choicesOf "group-tab-position" active
             note (options.Length=4) "Position tabs for this group… does not offer top, bottom, left and right"
             if options.Length=4 then
-                options.[1].run() |> ignore
+                let bottom = (Commands.byShortcut options.[1].shortcutKey.Value).Value
+                note (bottom.scope=TabbedWindow && not (bottom.enabled IntPtr.Zero)) "A group choice took keys outside tabbed windows"
+                bottom.run active |> ignore
                 note (onGroupOf active (fun group -> group.ts.dock)=TabDockBottom) "Position tabs for this group… bottom did not move the tabs"
+                let other = hwndOf "Delta"
                 options.[2].run() |> ignore
+                bottom.run other |> ignore
+                bottom.run active |> ignore
+                bottom.run active |> ignore
+                note (onGroupOf other (fun group -> group.ts.dock)=TabDockBottom) "A group shortcut affected another group"
+                bottom.run other |> ignore
+                note (onGroupOf other (fun group -> group.ts.dock)=TabDockTop) "A group shortcut lost its previous value"
                 note (onGroupOf active (fun group -> group.ts.dock)=TabDockLeft) "Position tabs for this group… left did not move the tabs"
                 options.[0].run() |> ignore
                 note (onGroupOf active (fun group -> group.ts.dock)=TabDockTop) "Position tabs for this group… top did not bring them back")
@@ -511,6 +532,10 @@ let main() =
             let options = choicesOf "group-auto-hide" active
             note (options.Length=3) "Auto-hide tabs for this group… does not offer its three modes"
             if options.Length=3 then
+                let always = (Commands.byShortcut options.[2].shortcutKey.Value).Value
+                always.run active |> ignore
+                always.run active |> ignore
+                note (onGroupOf active (fun group -> group.menuChoices.autoHideMode.IsNone)) "Auto-hide failed to return to following the global setting"
                 options.[2].run() |> ignore
                 note (onGroupOf active (fun group -> group.bb.read("autoHideMode",""))="Always") "Auto-hide tabs for this group… did not set the group's mode"
                 options.[0].run() |> ignore)
@@ -805,6 +830,11 @@ let main() =
                   curved.GetPixel(10,50).A=255uy && curved.GetPixel(80,50).A=0uy &&
                   tiny.GetPixel(5,3).A=0uy) "A thick border must preserve both the selected corners and a clear center"
             let widthOptions = choicesOf "group-border-width" active
+            let widthKey = (Commands.byShortcut widthOptions.[7].shortcutKey.Value).Value
+            widthKey.run active |> ignore
+            note (onGroupOf active (fun g -> g.borderStyle.width=7)) "Border shortcut did not set the width"
+            widthKey.run active |> ignore
+            note (onGroupOf active (fun g -> g.borderOverrideStyle.IsNone)) "Border shortcut lost global inheritance"
             widthOptions.[7].preview.Value()
             pumpUntil "Preview overrides global width" (fun () -> onGroupOf active (fun g -> g.borderStyle.width=7))
             widthOptions.[7].undo.Value()
@@ -1364,7 +1394,7 @@ let main() =
             for command in Commands.all |> List.filter(fun c -> c.id.StartsWith "edge-" || c.id.StartsWith "corner-") do
                 match command.run IntPtr.Zero with
                 | Choose(none::target::_) ->
-                    target.run() |> ignore
+                    (Commands.byShortcut target.shortcutKey.Value).Value.run IntPtr.Zero |> ignore
                     note (command.current IntPtr.Zero=target.label) (sprintf "%s did not take %s" command.id target.label)
                     for next in [GestureKeys([0x1153],"Clip");GestureRun("demo.exe","--clip",true,"Clip tool",None)] do
                         let previous = command.current IntPtr.Zero
@@ -1510,11 +1540,25 @@ let main() =
                         note (options.Length=values.Length) (sprintf "%s lists %d values for %d" item.id options.Length values.Length)
                         note (options |> List.filter(fun option -> option.detail="✓") |> List.length=1) (sprintf "%s does not tick the one value it has" item.id)
                         let before = api.getValue key :?> string
+                        for value,option in List.zip values options do
+                            note (option.shortcutKey=Some(ChoiceShortcut.key item.id value) && (option.shortcutKey |> Option.bind Commands.byShortcut).IsSome)
+                                 (sprintf "%s has no shortcut for %s" item.id value)
                         // Language and theme change the whole app; the others are tried in turn.
                         let tried = if key="language" || key="tabThemeMode" then [] else List.zip values options
                         for value,option in tried do
-                            option.run() |> ignore
+                            let previous = values |> List.find((<>) value)
+                            api.setValue(key,box previous)
+                            let press() = (Commands.byShortcut option.shortcutKey.Value).Value.run IntPtr.Zero |> ignore
+                            press()
                             note ((api.getValue key :?> string)=value) (sprintf "%s did not take %s" item.id value)
+                            press()
+                            note ((api.getValue key :?> string)=previous) (sprintf "%s did not return from %s to %s" item.id value previous)
+                            option.run() |> ignore
+                            option.run() |> ignore
+                            note ((api.getValue key :?> string)=value) (sprintf "Picking %s twice toggled it" item.id)
+                            if values.Length=2 then
+                                press()
+                                note ((api.getValue key :?> string)=previous) (sprintf "%s did not toggle an already selected value" item.id)
                         api.setValue(key,box before)
                     | Number(low,high),Ask question ->
                         note (question.live && question.kind=NumberQuestion(low,high)) (sprintf "%s does not ask for a number in its range" item.id)
@@ -1954,6 +1998,45 @@ let main() =
                 pumpUntil "The app's other tab back on the app's colour" (fun () -> settle follower; (Services.program.getTabColorOverride follower).IsNone))
             api.setValue("appTabColors",appColorsBefore)
         else issues.Add "No tab of the app without a colour of its own to try the remembered colour on"
+        // The second choice used to edit the second command, even on a filtered list.
+        attempt "shortcuts on individual values" (fun () ->
+            let previous = Services.program.getHotKey "prevTab"
+            let parent = Services.program.getHotKey "setting-tab-style"
+            let before = api.getValue "tabStyle"
+            let key = ChoiceShortcut.key "tabStyle" "folder"
+            let chord = Keys.Control ||| Keys.Shift ||| Keys.A
+            let code = SettingsShortcut.encode chord
+            let record chord =
+                trial.Press(Keys.Alt ||| Keys.Enter)
+                let editor = trial.ShortcutEditor.Value
+                let processKey = editor.GetType().GetMethod("ProcessCmdKey",Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic ||| Reflection.BindingFlags.Public,null,[|typeof<Message>.MakeByRefType();typeof<Keys>|],null)
+                processKey.Invoke(editor,[|box (Message());box chord|]) |> ignore
+                pumpUntil "The option's shortcut editor closing" (fun () -> trial.ShortcutEditor.IsNone)
+            api.setValue("tabStyle",box "joined")
+            trial.Query <- tr Strings.Settings.tabStyle.caption
+            trial.Accept()
+            trial.Query <- tr Strings.Appearance.tabStyles.[1]
+            note (trial.ShortcutOffered && trial.Selected.Value.hwnd=2n) "No shortcut offered for the filtered second option"
+            record chord
+            trial.Back()
+            note (Services.program.getHotKey key=code && Services.program.getHotKey "prevTab"=previous && Services.program.getHotKey "setting-tab-style"=parent)
+                 "Recording a choice shortcut changed a command or its parent"
+            note (api.getValue "tabStyle" :?> string="joined") "Recording committed a preview"
+            let command = (Commands.byShortcut key).Value
+            command.run IntPtr.Zero |> ignore
+            note (api.getValue "tabStyle" :?> string="folder") "Running the option shortcut did not apply it"
+            trial.Accept()
+            note (trial.RowNotes.[1]=(SettingsShortcut.text code,"✓")) "The shortcut and check mark did not survive reopening"
+            trial.Query <- SettingsShortcut.text code
+            note (trial.Results.Length=1 && trial.Selected.Value.hwnd=2n) "Searching a recorded key did not find the option"
+            trial.Query <- ""
+            trial.ChooseRow 1n
+            record chord
+            note (fst trial.RowNotes.[1]="" && fst trial.RowNotes.[0]=SettingsShortcut.text code && Services.program.getHotKey key=0)
+                 "Moving a shortcut between choices left the old binding"
+            trial.Back()
+            Services.program.setHotKey (ChoiceShortcut.key "tabStyle" "joined") 0 |> ignore
+            api.setValue("tabStyle",before))
         // Moving through a setting's values shows each; Esc puts back the one it had.
         let style() = api.getValue "tabStyle" :?> string
         let before = style()

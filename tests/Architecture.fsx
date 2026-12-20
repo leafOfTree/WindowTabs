@@ -697,6 +697,8 @@ let main() =
         let attention = SettingsCatalog.find "tabFlashBgColor"
         check (["danger";"attention";"flash"] |> List.forall(fun term -> SettingsCatalog.matches term attention)) "The color of a tab asking for attention is not found by what it is for"
         // Every action is a command: the hotkeys, the palette and the command line share the list.
+        let shortcuts = Commands.shortcutCommands |> List.choose(fun command -> command.shortcut)
+        check (List.distinct shortcuts |> List.length = shortcuts.Length) "A choice shares a shortcut key with another action"
         let commands = Commands.all
         check (commands |> List.map(fun command -> command.id) |> List.distinct |> List.length = commands.Length) "Command ids must be unique"
         check (commands |> List.forall(fun command -> command.id<>"" && command.id=command.id.ToLowerInvariant() && not (command.id.Contains " "))) "Command ids must be kebab-case"
@@ -1441,7 +1443,7 @@ let main() =
     check (switched=expected && switching.IsClosed) "Switch windows confused same-title targets"
     // The palette: pages beside the windows, > for the commands, and a command's choices in place.
     let mutable ran = []
-    let option name = { label=name; detail=""; swatch=None; templateTargets=[]; windows=[]; run=(fun () -> ran <- name::ran; Done); preview=None; undo=None; concealed=true }
+    let option name = { label=name; detail=""; swatch=None; shortcutKey=None; templateTargets=[]; windows=[]; run=(fun () -> ran <- name::ran; Done); preview=None; undo=None; concealed=true }
     let commandsPage =
         { scope=ActionScope; caption="Actions"; prompt="cmd"; noMatches="none"; noEntries="empty"; glyph=NoGlyph; icons=(fun _ -> [])
           entries=[ { TabSearch.create (IntPtr 1) "Close tab" "Close tab" "Ctrl+Alt+W" with recency=0 }
@@ -1449,7 +1451,7 @@ let main() =
           choose=(fun entry -> if entry.hwnd=IntPtr 1 then (ran <- "close"::ran; Done) else Choose [option "Work";option "Home"])
           shortcut=(fun _ -> None)
           dimmed=(fun _ -> false)
-          assignOnEnter=(fun _ -> false)
+          invalidateShortcuts=ignore; assignOnEnter=(fun _ -> false)
           aside=(fun _ entry -> { detail=entry.program; switch=None; swatch=None; shortcut=""; dropdown=false; small=false })
           concealed=fun _ -> true
           hideOnChoose=false }
@@ -1816,6 +1818,10 @@ let main() =
         onKeyUp.Invoke(control,[|box (KeyEventArgs keys)|]) |> ignore
     release again Keys.Escape
     check recorder.ShortcutEditor.IsNone "Esc did not leave the shortcut box"
+    recorder.ShowChoices("Workspaces",[option "Home";option "Work"])
+    recorder.Press(Keys.Alt ||| Keys.Enter)
+    check (not recorder.ShortcutOffered && recorder.ShortcutEditor.IsNone) "A dynamic choice edited the underlying command"
+    recorder.Back()
     recorder.Close()
     pump 100
     let unlisted = TabSearchForm([mail;notes],[],pages=[bindable],scope=ActionScope)
@@ -1971,7 +1977,7 @@ let main() =
                   pickedGroup <- entry.hwnd
                   Done)
               shortcut=(fun entry -> if entry.hwnd=IntPtr 200 then Some { current=assignedGroupCode; usedBy=(fun _ -> None); set=(fun code -> assignedGroupCode <- code; true); inList=false } else None)
-              dimmed=(fun _ -> false); assignOnEnter=(fun _ -> false)
+              dimmed=(fun _ -> false); invalidateShortcuts=ignore; assignOnEnter=(fun _ -> false)
               aside=(fun _ entry -> { detail=entry.program; switch=None; swatch=None; shortcut=(if entry.hwnd=IntPtr 200 then SettingsShortcut.text assignedGroupCode else ""); dropdown=false; small=false })
               concealed=(fun _ -> false)
               hideOnChoose=true }

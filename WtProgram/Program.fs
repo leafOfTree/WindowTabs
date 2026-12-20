@@ -1084,6 +1084,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
         windowNameOverride <- windowNameOverride.remove hwnd
         windowColors.remove hwnd
         windowIcons <- windowIcons.Remove hwnd
+        Commands.forgetChoiceHistory hwnd
         VirtualDesktop.forget hwnd
         awaitingDesktop.Remove hwnd |> ignore
 
@@ -1547,7 +1548,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                           Done)
                       shortcut=(if saving then fun _ -> None else groupShortcut)
                       dimmed=(fun _ -> false)
-                      assignOnEnter=(fun _ -> false)
+                      invalidateShortcuts=ignore; assignOnEnter=(fun _ -> false)
                       aside=(fun _ entry ->
                           let shortcut = Map.tryFind entry.hwnd byId |> Option.map (fst >> shortcutText) |> Option.defaultValue ""
                           { detail=TabSearch.source entry; switch=None; swatch=None; shortcut=shortcut; dropdown=false; small=false })
@@ -1683,9 +1684,10 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
     /// A shortcut another program already holds stays unregistered, without a message at every
     /// start; choosing it again in Settings says it is in use.
     member this.registerHotKeys() =
-        for command in Commands.all do
+        let program = this.cast<IProgram>()
+        for command in Commands.all @ Commands.boundChoices program.getHotKey do
             command.shortcut |> Option.iter(fun key ->
-                let shortcut = if key="numberLeader" && not settingsManager.settings.enableNumberLeader then 0 else this.cast<IProgram>().getHotKey(key)
+                let shortcut = if key="numberLeader" && not settingsManager.settings.enableNumberLeader then 0 else program.getHotKey key
                 let shortcut = HotKeyShortcut(HotKeyControlCode=int16(shortcut))
                 hotKeyManager.register key (shortcut.RegisterHotKeyModifierFlags, shortcut.RegisterHotKeyVirtualKeyCode) (this.runCommand command) |> ignore)
         for shortcut in this.windowShortcuts() do this.registerWindowShortcut shortcut |> ignore
