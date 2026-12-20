@@ -52,6 +52,9 @@ The wrapper builds optimized production code with separate dependencies and the 
 runs both taskbar modes serially, and writes raw runs plus median/maximum summaries
 to `tests/Debug/startup-current/results.json`. This is not the statically linked release EXE.
 It uses fixture settings and does not alter the user's application settings.
+The probe keeps its own `startup.jitprofile` in its output directory. Use a fresh
+label to include profile creation in the first run. Compare subsequent runs
+separately and check `ProcessBits` before comparing different host revisions.
 
 - `InteractiveMs`: process creation to the first main-thread timer callback after
   production initialization. This is a message-loop responsiveness proxy, not injected input.

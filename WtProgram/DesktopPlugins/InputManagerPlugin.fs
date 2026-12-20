@@ -190,6 +190,9 @@ module TitleBarHover =
                 changed hwnd
 
 type InputManagerPlugin(msgSet:Set2<Int32>) as this =
+    // Most moves never need the full structure. Injected events can supply their own timestamps.
+    let mouseFlags = int (Marshal.OffsetOf<MSLLHOOKSTRUCT>("flags"))
+    let mouseTime = int (Marshal.OffsetOf<MSLLHOOKSTRUCT>("time"))
     let hookProcDelegate = HOOKPROC(this.llHook)
     let mutable kbHook = null
     let OS = OS()
@@ -278,7 +281,9 @@ type InputManagerPlugin(msgSet:Set2<Int32>) as this =
                     info.group.bb.write("numberBadges",true))
                 timer.Start())
 
-    member this.llHook nCode (wParam:IntPtr) lParam =
+    member this.llHook nCode (wParam:IntPtr) (lParam:IntPtr) =
+        if nCode>=0 && Marshal.ReadInt32(lParam,mouseFlags) &&& LlKeyboardHookFlags.LLMHF_INJECTED = 0 then
+            RuntimeMetrics.mouseDelay.record (Marshal.ReadInt32(lParam,mouseTime)) Environment.TickCount
         let msg = wParam.ToInt32()
         if nCode>=0 && msg=WindowMessages.WM_MOUSEMOVE then pointerChanged()
         let button =
@@ -363,6 +368,8 @@ type InputManagerPlugin(msgSet:Set2<Int32>) as this =
              | Some taken -> taken
              | None -> (resolve data).IsSome)
         kbHook <- OS.registerKeyboardLLHook <| fun(key, data) ->
+            if data.flags &&& LlKeyboardHookFlags.LLKHF_INJECTED = 0 then
+                RuntimeMetrics.keyboardDelay.record data.time Environment.TickCount
             let msg = int key
             let down = msg=WindowMessages.WM_KEYDOWN || msg=WindowMessages.WM_SYSKEYDOWN
             let up = msg=WindowMessages.WM_KEYUP || msg=WindowMessages.WM_SYSKEYUP
@@ -440,7 +447,7 @@ type InputManagerPlugin(msgSet:Set2<Int32>) as this =
                     groupInfo.invokeGroup <| fun() ->
                         try groupInfo.group.activateIndex(index,true)
                         finally keys.activation.completed())
-            if outcome.swallow then DebugLog.writef "Key %d handled by the keyboard hook" data.vkCode
+            if DebugLog.enabled && outcome.swallow then DebugLog.writef "Key %d handled by the keyboard hook" data.vkCode
             if outcome.swallow then Some 1 else None
 
     interface IStartupInputPlugin

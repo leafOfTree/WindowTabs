@@ -10,7 +10,7 @@ open System.Collections.Generic
 type private WorkspaceBatch =
     { session:bool
       failures:ResizeArray<string * string>
-      mutable changed:int64
+      mutable changed:TimeSpan
       onePerItem:bool
       complete:(int * IntPtr) list -> (string * string) list -> unit }
 
@@ -59,7 +59,10 @@ type private LaunchRun =
       mutable progress:string }
 
 type WindowLaunchTracker(?start:GroupTemplateItem -> Process, ?timeout:TimeSpan, ?associated:string -> string,
-                           ?isManual:GroupInfo -> bool, ?rediscover:IntPtr -> unit) =
+                           ?isManual:GroupInfo -> bool, ?rediscover:IntPtr -> unit,
+                           ?handoffPeriod:TimeSpan, ?settlePeriod:TimeSpan) =
+    let handoffPeriod = defaultArg handoffPeriod WindowLaunch.handoffPeriod
+    let settlePeriod = defaultArg settlePeriod (TimeSpan.FromMilliseconds 1500.)
     let os = OS()
     let startItem kind package item =
         match start with
@@ -160,9 +163,9 @@ type WindowLaunchTracker(?start:GroupTemplateItem -> Process, ?timeout:TimeSpan,
                                     let w = os.windowFromHwnd hwnd
                                     w.pid.pid=id || (w.className="ApplicationFrameWindow" && AppIcons.GetHostedProcessId hwnd=id)
                                 with _ -> false)))
-                if not emptyFrames.IsEmpty then
+                if DebugLog.enabled && not emptyFrames.IsEmpty then
                     DebugLog.writef "Packaged activation: index=%d fresh=%b emptyFrames=%A" index freshProcess emptyFrames
-                DebugLog.writef "Window launch started: index=%d process=%b folder=%b packaged=%b" index child.IsSome folder.IsSome (not (isNull package))
+                if DebugLog.enabled then DebugLog.writef "Window launch started: index=%d process=%b folder=%b packaged=%b" index child.IsSome folder.IsSome (not (isNull package))
                 // The latest launch has the most restrictive snapshot. Match it first
                 // so a shared process's newer window cannot consume the older slot.
                 run.waiting <-
@@ -192,7 +195,7 @@ type WindowLaunchTracker(?start:GroupTemplateItem -> Process, ?timeout:TimeSpan,
 
     let matchesHandoff run launch childAlive pid (path:Lazy<string>) (title:Lazy<string>) =
         let elapsed = run.elapsed.Elapsed
-        if elapsed > WindowLaunch.handoffPeriod then
+        if elapsed > handoffPeriod then
             run.residents.Matches(launch.handoff,pid,path)
         else
             // Only --group accepts bare executable names.
@@ -200,7 +203,7 @@ type WindowLaunchTracker(?start:GroupTemplateItem -> Process, ?timeout:TimeSpan,
                 match run.kind,launch.handoff with
                 | CommandLineGroup,Some(app,None) when Path.GetFileName(app)=app -> Path.GetFileName path.Value
                 | _ -> path.Value
-            WindowLaunch.matchesHandoff false childAlive elapsed launch.handoff actual title.Value
+            WindowLaunch.matchesHandoff handoffPeriod false childAlive elapsed launch.handoff actual title.Value
 
     // Prefer a direct child over a handoff from another outstanding launch.
     let claim consoles tabbable (window:Window) =
@@ -249,7 +252,7 @@ type WindowLaunchTracker(?start:GroupTemplateItem -> Process, ?timeout:TimeSpan,
             claimed.[window.hwnd] <- window.pid.pid,run
             launch.attaching <- Some window.hwnd
             run.placed <- (launch.index,window.hwnd)::run.placed
-            batch.changed <- run.elapsed.ElapsedMilliseconds
+            batch.changed <- run.elapsed.Elapsed
             None
         | Some(run,launch) ->
             let destination =
@@ -273,8 +276,9 @@ type WindowLaunchTracker(?start:GroupTemplateItem -> Process, ?timeout:TimeSpan,
             match run.kind,launch.handoff with
             | Template _,Some(_,None) -> run.residents.Remember(launch.handoff,window.pid.pid,path.Value)
             | _ -> ()
-            DebugLog.writef "Window launch matched: index=%d hwnd=%A handoff=%b reusedEmptyFrame=%b"
-                launch.index window.hwnd direct.IsNone (launch.emptyFrames.Contains window.hwnd)
+            if DebugLog.enabled then
+                DebugLog.writef "Window launch matched: index=%d hwnd=%A handoff=%b reusedEmptyFrame=%b"
+                    launch.index window.hwnd direct.IsNone (launch.emptyFrames.Contains window.hwnd)
             Some(destination :> IGroup)
 
     // Discovery can see the same HWND again after a startup style/visibility change.
@@ -321,7 +325,7 @@ type WindowLaunchTracker(?start:GroupTemplateItem -> Process, ?timeout:TimeSpan,
     let reusedWindow run launch =
         match run.kind,launch.handoff,launch.item.appId with
         | Template _,Some(app,doc),"" when not launch.checkedHandoff &&
-                                          run.elapsed.Elapsed>=WindowLaunch.handoffPeriod ->
+                                          run.elapsed.Elapsed>=handoffPeriod ->
             let ready =
                 match doc,launch.child with
                 | None,Some child -> hasExited child
@@ -339,7 +343,7 @@ type WindowLaunchTracker(?start:GroupTemplateItem -> Process, ?timeout:TimeSpan,
     let expiredDocumentHandoff run launch =
         match run.kind,launch.handoff with
         | Template _,Some(_,Some _) ->
-            run.elapsed.Elapsed>WindowLaunch.handoffPeriod && launch.matchedAt=TimeSpan.Zero &&
+            run.elapsed.Elapsed>handoffPeriod && launch.matchedAt=TimeSpan.Zero &&
             (launch.child |> Option.forall hasExited)
         | _ -> false
 
@@ -376,11 +380,11 @@ type WindowLaunchTracker(?start:GroupTemplateItem -> Process, ?timeout:TimeSpan,
             | NewTab _ -> fail (Strings.GroupTemplates.newTabTimeout seconds)
             | _ -> fail (Strings.GroupTemplates.noWindow seconds)
         | None when reusedWindow run launch ->
-            DebugLog.writef "Launch ended without a new window: index=%d existing=true elapsed=%dms" launch.index run.elapsed.ElapsedMilliseconds
+            if DebugLog.enabled then DebugLog.writef "Launch ended without a new window: index=%d existing=true elapsed=%dms" launch.index run.elapsed.ElapsedMilliseconds
             fail Strings.GroupTemplates.alreadyOpen
         | None when expiredDocumentHandoff run launch ->
-            DebugLog.writef "Document launch ended without a new window: index=%d elapsed=%dms" launch.index run.elapsed.ElapsedMilliseconds
-            fail (Strings.GroupTemplates.noWindow (int (Math.Ceiling WindowLaunch.handoffPeriod.TotalSeconds)))
+            if DebugLog.enabled then DebugLog.writef "Document launch ended without a new window: index=%d elapsed=%dms" launch.index run.elapsed.ElapsedMilliseconds
+            fail (Strings.GroupTemplates.noWindow (int (Math.Ceiling handoffPeriod.TotalSeconds)))
         | None -> Waiting
         | Some hwnd when launch.attached && (run.group.Value :> IGroup).windows.contains((=) hwnd) -> Joined hwnd
         | Some _ when attachingFor>run.timeout -> fail Strings.GroupTemplates.attachFailed
@@ -390,7 +394,7 @@ type WindowLaunchTracker(?start:GroupTemplateItem -> Process, ?timeout:TimeSpan,
                 launch.attached <- false
                 if not (protectedWindow hwnd) &&
                    Services.filter.isTabbableWindow hwnd && (destinationFor (os.windowFromHwnd hwnd)).IsSome then
-                    DebugLog.writef "Retrying displaced window: index=%d hwnd=%A" launch.index hwnd
+                    if DebugLog.enabled then DebugLog.writef "Retrying displaced window: index=%d hwnd=%A" launch.index hwnd
                     GroupPlacement.attach target hwnd
             elif not launch.checking then
                 let destination = run.group.Value
@@ -523,13 +527,13 @@ type WindowLaunchTracker(?start:GroupTemplateItem -> Process, ?timeout:TimeSpan,
                     match claim consoles (Services.filter.isTabbableWindow hwnd) (os.windowFromHwnd hwnd) with
                     | Some destination -> GroupPlacement.attach destination hwnd
                     | None -> ()
-                with ex -> DebugLog.writef "Launch window probe failed: hwnd=%A error=%s" hwnd ex.Message
+                with ex -> if DebugLog.enabled then DebugLog.writef "Launch window probe failed: hwnd=%A error=%s" hwnd ex.Message
         for run in runs do
             match run.kind with
             | WorkspaceBatch batch ->
                 let settled = run.waiting |> List.forall(fun launch -> launch.attaching.IsSome)
                 if run.waiting.IsEmpty || run.elapsed.Elapsed>=run.timeout ||
-                   (settled && run.elapsed.ElapsedMilliseconds-batch.changed>=1500L) then finish run
+                   (settled && run.elapsed.Elapsed-batch.changed>=settlePeriod) then finish run
             | _ ->
                 run.waiting <- run.waiting |> List.filter (advance run)
                 if run.waiting.IsEmpty then
@@ -569,7 +573,7 @@ type WindowLaunchTracker(?start:GroupTemplateItem -> Process, ?timeout:TimeSpan,
         this.LaunchMissingItems(List.map WindowLaunch.item paths,session,complete)
 
     member _.LaunchMissingItems(items,session,complete) =
-        let batch = { session=session; failures=ResizeArray(); changed=0L; onePerItem=false
+        let batch = { session=session; failures=ResizeArray(); changed=TimeSpan.Zero; onePerItem=false
                       complete=fun matches errors -> complete (matches |> List.map snd |> Set.ofList) errors }
         match items with
         | [] -> complete Set.empty []
@@ -577,7 +581,7 @@ type WindowLaunchTracker(?start:GroupTemplateItem -> Process, ?timeout:TimeSpan,
 
     /// Wait for the requested windows before applying the editor's final order and splits.
     member _.LaunchEditorTabs(items,complete) =
-        let batch = { session=false; failures=ResizeArray(); changed=0L; onePerItem=true; complete=complete }
+        let batch = { session=false; failures=ResizeArray(); changed=TimeSpan.Zero; onePerItem=true; complete=complete }
         if List.isEmpty items then complete [] []
         else beginRun (WorkspaceBatch batch) None items timeout
 

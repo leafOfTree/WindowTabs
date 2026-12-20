@@ -56,6 +56,7 @@ let main args =
         for form in forms do form.Dispose()
         0
     else
+        StartupProfile.start AppDomain.CurrentDomain.BaseDirectory
         let watch = Stopwatch.StartNew()
         use own = Process.GetCurrentProcess()
         let launchOffsetMs = (DateTime.Now-own.StartTime).TotalMilliseconds
@@ -132,7 +133,7 @@ let main args =
             if (groupsReady && System.Threading.Volatile.Read(&stormDone)) || watch.ElapsedMilliseconds>20000L then
                 timer.Stop()
                 let scans,last,maximum = RuntimeMetrics.snapshot()
-                let result = JObject(JProperty("readyMs",restoredMs),JProperty("interactiveMs",interactiveMs),
+                let result = JObject(JProperty("processBits",IntPtr.Size*8),JProperty("readyMs",restoredMs),JProperty("interactiveMs",interactiveMs),
                                      JProperty("maxMainGapMs",maxMainGapMs),JProperty("completed",groupsReady),
                                      JProperty("constructorMs",constructorMs),JProperty("windows",windows),
                                      JProperty("groups",Services.desktop.groups.count),JProperty("scans",scans),

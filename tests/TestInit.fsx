@@ -6,6 +6,10 @@ open System
 open System.Runtime.ExceptionServices
 open System.Windows.Forms
 
+if Environment.Is64BitOperatingSystem && not Environment.Is64BitProcess then
+    failwith "The regression host must run 64-bit on 64-bit Windows, like WindowTabs."
+printfn "TEST_PROCESS_BITS=%d" (IntPtr.Size*8)
+
 // Before any control, as in Bootstrap.main: test hosts have no .config file either.
 Bemo.Dpi.enableWinFormsRescaling()
 // Surface paint/event exceptions as test failures rather than modal dialogs.

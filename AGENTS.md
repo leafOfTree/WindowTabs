@@ -26,13 +26,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "& ./tests/Run-Tests.ps1 
 - If a running Release `WindowTabs.exe` locks the output, build into a separate
   directory with `-p:OutDir=<absolute-path>/` to keep it running. A Debug build
   moves the running exe and `Win32.dll` aside (`*.running-*`, deleted by a later build).
-- New suites must be added to the `$Suites` default in `tests/Run-Tests.ps1`, start
+- New suites must be added to the `$Suites` default and CI groups in `tests/Run-Tests.ps1`, start
   with `TestInit.run main`, and reference the app as `#r "Debug/WindowTabs.exe"`. A suite
   that moves the real pointer, such as `SplitViewDesktop`, goes in the `ValidateSet` only
   and runs on request with `-VisibleDesktop` (see [docs/testing.md](docs/testing.md)).
 - Desktop E2E (`tests/Run-DesktopE2E.ps1`) drives real input and takes over the
   desktop; only run it when asked. See [docs/desktop-e2e.md](docs/desktop-e2e.md).
-- CI (`.github/workflows/build.yml`) runs Release checks and three regression
+- CI (`.github/workflows/build.yml`) runs Release checks and four regression
   groups in parallel on separate runners; suites stay serial within each runner.
   Monthly coverage (`.github/workflows/coverage.yml`) enforces
   coverage floors (50% lines / 50% branches); release CI runs without coverage.

@@ -4,6 +4,16 @@ open System.Diagnostics
 open System.Runtime.InteropServices
 open Bemo.Json
 
+/// Let the CLR prepare frequently used methods on subsequent launches.
+/// A read-only portable installation must still start normally.
+module StartupProfile =
+    let start (directory:string) =
+        try
+            IO.Directory.CreateDirectory(directory) |> ignore
+            Runtime.ProfileOptimization.SetProfileRoot(directory)
+            Runtime.ProfileOptimization.StartProfile("startup.jitprofile")
+        with _ -> ()
+
 /// Opt-in startup timings contain only phase names and durations, never window contents.
 module StartupTrace =
     /// A local marker also works for restarts from an existing debugger session.
@@ -53,6 +63,27 @@ module RuntimeMetrics =
             lastMilliseconds <- watch.Elapsed.TotalMilliseconds
             maximumMilliseconds <- max maximumMilliseconds lastMilliseconds)
     let snapshot() = lock gate (fun () -> scans,lastMilliseconds,maximumMilliseconds)
+
+    /// The main STA handles both input callbacks and the diagnostic report. Keep
+    /// only aggregate delays, without allocating or taking a lock in the hooks.
+    type InputDelay() =
+        let mutable maximum = 0
+        let mutable over100 = 0L
+        let mutable over300 = 0L
+        let mutable over1000 = 0L
+        member _.record (sent:int) (now:int) =
+            // Both ticks wrap at 32 bits. Ignore timestamps ahead of our clock.
+            let delay = now - sent
+            if delay > maximum then maximum <- delay
+            if delay > 100 then over100 <- over100+1L
+            if delay > 300 then over300 <- over300+1L
+            if delay > 1000 then over1000 <- over1000+1L
+        member _.summary() =
+            JObject(JProperty("maxMs",maximum),JProperty("over100ms",over100),
+                    JProperty("over300ms",over300),JProperty("over1000ms",over1000))
+
+    let mouseDelay = InputDelay()
+    let keyboardDelay = InputDelay()
 
 /// What the Support page charts, in its order.
 type ResourceMetric =
@@ -472,5 +503,7 @@ module RuntimeDiagnostics =
         // How they moved over the day kept: a leak climbs, a busy moment peaks and falls back.
         // Empty unless the charts are switched on.
         result.["resourceHistory"] <- ResourceMonitor.summary()
+        result.["inputDelay"] <- JObject(JProperty("mouse",RuntimeMetrics.mouseDelay.summary()),
+                                        JProperty("keyboard",RuntimeMetrics.keyboardDelay.summary()))
         result.["scans"] <- JObject(JProperty("count",scans),JProperty("lastMs",Math.Round(last,1)),JProperty("maxMs",Math.Round(maximum,1)))
         result

@@ -342,7 +342,7 @@ when the form is disposed without first being shown.
 
 Run `powershell -NoProfile -ExecutionPolicy Bypass -File tests/Run-Tests.ps1` from
 the checkout. It uses the .NET SDK to perform a full Debug build (including resources),
-then compiles eight STA test executables through `tests/TestHost.fsproj` and runs them
+then compiles the selected STA test executables through `tests/TestHost.fsproj` and runs them
 serially with per-process timeouts. Logs and render snapshots are under
 `tests/Debug`; CI uploads them and also builds Release.
 Coverage, targeted repetition and Release smoke commands are in [testing.md](testing.md).
@@ -414,6 +414,13 @@ waits do not hold up desktop input through low-level hooks. This does not move
 subsequent input hooks or window reconciliation off the main STA.
 Initialization calls the owner-thread refresh directly; posting through the public
 service adapter would return before discovery and install hooks too early.
+
+The troubleshooting report's `inputDelay` section measures the age of mouse and
+keyboard events at the main input plugin's low-level callbacks. For each, it
+records the maximum and cumulative counts over 100, 300 and 1000 ms since
+startup. It excludes injected events and keeps no keys, positions or timestamps.
+Earlier hooks and scheduling can also contribute. Events intercepted upstream or
+missed entirely cannot be measured here. Idle time requires no polling.
 
 The entry point installs exception reporting and acquires the single-instance mutex
 before constructing services. `LifetimeScope` owns resources immediately and releases

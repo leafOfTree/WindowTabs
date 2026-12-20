@@ -63,6 +63,8 @@ let smoothTrail() =
     check (List.isEmpty (segments 1.0f jitter)) "Small stationary movements left ink outside the anchor"
     let straight = segments 1.0f [0,0;110,0]
     check (straight=segments 1.0f [for x in 0..110 -> x,0]) "The straight stroke changed with mouse sampling frequency"
+    check (segments 1.0f [0,0;0,-110]=segments 1.0f [for y in 0..110 -> 0,-y])
+          "An upward stroke changed with mouse sampling frequency"
     check (fst straight.Head=PointF.Empty && snd (List.last straight)=PointF(110.0f,0.0f)) "The line missed a stroke endpoint"
     check (straight |> List.pairwise |> List.forall(fun ((_,tip),(next,_)) -> tip=next)) "The line has gaps between segments"
     let wobble = [yield 0,0

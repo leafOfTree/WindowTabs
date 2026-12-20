@@ -11,7 +11,6 @@
          do not inherit the runner's CREATE_NO_WINDOW flag. -->
     <OutputType Condition="'$(TestName)' == 'StartupGrouping'">WinExe</OutputType>
     <TargetFramework>net48</TargetFramework>
-    <PlatformTarget>x86</PlatformTarget>
     <AssemblyName>$(TestName)</AssemblyName>
     <OutDir>$(MSBuildThisFileDirectory)Debug\</OutDir>
     <IntermediateOutputPath>obj\$(TestName)\</IntermediateOutputPath>

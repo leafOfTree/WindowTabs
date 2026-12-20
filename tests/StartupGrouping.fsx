@@ -428,7 +428,8 @@ let main() =
                 if item.arguments<>"silent" then makeForm (Path.GetFileName(item.target)+" - Template "+item.arguments) |> ignore
                 if item.arguments="handoff" || item.arguments="silent" || item.target=Path.GetFileName path then null
                 else Diagnostics.Process.GetCurrentProcess()
-            use launcher = new WindowLaunchTracker(start=start,timeout=TimeSpan.FromSeconds 2.0,associated=(fun _ -> path))
+            let settle = TimeSpan.FromMilliseconds 500.
+            use launcher = new WindowLaunchTracker(start=start,settlePeriod=settle,timeout=TimeSpan.FromSeconds 2.0,associated=(fun _ -> path))
             let item value = {WindowLaunch.item path with arguments=value}
             let template = {id="runtime-template";name="Runtime template";items=[item "first";item "second";item "last"]}
             try
@@ -625,7 +626,7 @@ let main() =
                     starts <- starts+1
                     if starts=1 then fresh <- (makeForm "Background editor tab").Handle
                     Diagnostics.Process.GetCurrentProcess()
-                use editorLaunch = new WindowLaunchTracker(start=startEditor,timeout=TimeSpan.FromSeconds 4.)
+                use editorLaunch = new WindowLaunchTracker(start=startEditor,settlePeriod=settle,timeout=TimeSpan.FromSeconds 4.)
                 let row = GroupDraft.ofGroup commandGroup.hwnd [a;tab;b] Set.empty GroupLayout.Single
                 let original = DesktopDraft.ofDesktop [row] []
                 let pending = Map.ofList [-10001n,a;-10000n,b]
@@ -671,7 +672,7 @@ let main() =
                 let chooserHandle = chooser.Handle
                 let elapsed = Diagnostics.Stopwatch.StartNew()
                 pumpUntil "Chooser was not confirmed" (fun () ->
-                    elapsed.ElapsedMilliseconds>3200L && notices.Contains(Progress,progress 1 3 2))
+                    elapsed.Elapsed>WindowLaunch.handoffPeriod + TimeSpan.FromMilliseconds 200. && notices.Contains(Progress,progress 1 3 2))
                 let transient = (groupOf chooserHandle).Value :?> GroupInfo
                 check (starting transient chooserHandle) "A slow template resumed attention before completion"
                 templateHandles.Remove chooserHandle |> ignore
@@ -691,11 +692,14 @@ let main() =
                 // A still-running launcher must retain its chance to supply a later window.
                 notices.Clear()
                 let quickExit = {single with items=[item "--template-exit"]}
-                use early = new WindowLaunchTracker()
+                // Keep the chooser on the production deadline. Allow four tracker ticks here.
+                let handoff = TimeSpan.FromMilliseconds 800.
+                let pastHandoff = handoff + TimeSpan.FromMilliseconds 400.
+                use early = new WindowLaunchTracker(handoffPeriod=handoff)
                 let elapsed = Diagnostics.Stopwatch.StartNew()
                 early.Open quickExit
                 pumpUntil "An exited launcher waited for the full timeout" (fun () -> not early.IsBusy)
-                check (elapsed.Elapsed>=WindowLaunch.handoffPeriod && elapsed.ElapsedMilliseconds<9000L &&
+                check (elapsed.Elapsed>=handoff && elapsed.ElapsedMilliseconds<9000L &&
                        fst (Seq.last notices)=Warning &&
                        (snd (Seq.last notices)).Contains(tr (Strings.GroupTemplates.grouped 0 1)) &&
                        not ((snd (Seq.last notices)).Contains("1 · ")) &&
@@ -711,10 +715,10 @@ let main() =
                        (notices |> Seq.filter(fun (kind,_) -> kind<>Progress) |> Seq.length)=1)
                     "A real failure and a skipped app should share one ordered warning"
                 notices.Clear()
-                use delayed = new WindowLaunchTracker(start=(fun _ -> Diagnostics.Process.GetCurrentProcess()))
+                use delayed = new WindowLaunchTracker(handoffPeriod=handoff,start=(fun _ -> Diagnostics.Process.GetCurrentProcess()))
                 elapsed.Restart()
                 delayed.Open single
-                pumpUntil "Slow launch fixture did not pass the handoff period" (fun () -> elapsed.ElapsedMilliseconds>=3400L)
+                pumpUntil "Slow launch fixture did not pass the handoff period" (fun () -> elapsed.Elapsed>=pastHandoff)
                 check delayed.IsBusy "An existing app window cut off a live launcher"
                 let late = makeForm "Delayed application window"
                 pumpUntil "The live launcher lost its late window" (fun () -> not delayed.IsBusy)
@@ -724,9 +728,9 @@ let main() =
                 // deadline before discovery gets its first look at the earlier window.
                 notices.Clear()
                 let offset = forms.Count
-                use batch = new WindowLaunchTracker(start=(fun entry ->
+                use batch = new WindowLaunchTracker(handoffPeriod=handoff,start=(fun entry ->
                     if entry.arguments="slow" then
-                        Threading.Thread.Sleep(WindowLaunch.handoffPeriod + TimeSpan.FromMilliseconds 100.)
+                        Threading.Thread.Sleep(handoff + TimeSpan.FromMilliseconds 100.)
                     makeForm entry.arguments |> ignore
                     null))
                 batch.Open {template with items=[item "early";item "slow"]}
@@ -765,20 +769,20 @@ let main() =
                       "HasPendingFolderFor matched a non-Explorer window"
                 (folderLaunch :> IDisposable).Dispose()
                 notices.Clear()
-                use packagedExit = new WindowLaunchTracker()
+                use packagedExit = new WindowLaunchTracker(handoffPeriod=handoff)
                 elapsed.Restart()
                 packagedExit.Open {single with items=[{item "--template-exit" with appId="Example_8wekyb3d8bbwe!App"}]}
-                pumpUntil "Packaged exit fixture did not pass the handoff period" (fun () -> elapsed.ElapsedMilliseconds>=3400L)
+                pumpUntil "Packaged exit fixture did not pass the handoff period" (fun () -> elapsed.Elapsed>=pastHandoff)
                 check (packagedExit.IsBusy && not (notices |> Seq.exists(fun (_,message) -> message.Contains(tr Strings.GroupTemplates.alreadyOpen))))
                       "Packaged alias launch failed at handoffPeriod as alreadyOpen"
                 (packagedExit :> IDisposable).Dispose()
                 notices.Clear()
-                use docExisting = new WindowLaunchTracker(start=(fun _ -> null),associated=(fun _ -> path))
+                use docExisting = new WindowLaunchTracker(handoffPeriod=handoff,start=(fun _ -> null),associated=(fun _ -> path))
                 let docItem = WindowLaunch.item (Path.Combine(Path.GetTempPath(),"template-doc-handoff.txt"))
                 elapsed.Restart()
                 docExisting.Open {single with items=[docItem]}
                 pumpUntil "Document handoff with existing app did not finish promptly" (fun () -> not docExisting.IsBusy)
-                check (elapsed.Elapsed>=WindowLaunch.handoffPeriod && elapsed.ElapsedMilliseconds<9000L &&
+                check (elapsed.Elapsed>=handoff && elapsed.ElapsedMilliseconds<9000L &&
                        (snd (Seq.last notices)).Contains(tr Strings.GroupTemplates.alreadyOpen))
                       "Document handoff with an existing app window did not report alreadyOpen promptly"
             finally

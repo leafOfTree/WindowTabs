@@ -506,8 +506,9 @@ type WorkspaceRestoreResult = {
                         | true,members -> GroupPlacement.live info && members.Contains hwnd && (info :> IGroup).windows.contains((=) hwnd)
                         | _ -> false
                 let placed,failed = result.placed |> List.partition confirmed
-                DebugLog.writef "Workspace confirmation: elapsed=%dms groups=%d settled=%d timedOut=%b restored=%d failed=%d"
-                    elapsed groups.Length settled.Count timedOut placed.Length failed.Length
+                if DebugLog.enabled then
+                    DebugLog.writef "Workspace confirmation: elapsed=%dms groups=%d settled=%d timedOut=%b restored=%d failed=%d"
+                        elapsed groups.Length settled.Count timedOut placed.Length failed.Length
                 let windows = placed |> List.map(fun (saved,_,_) -> WorkspaceRestore.describe saved)
                 let errors = failed |> List.map(fun (saved,_,_) -> fst (WorkspaceRestore.describe saved),tr Strings.Workspaces.attachmentFailed)
                 complete {result with restored=placed.Length;placed=placed;windows=windows;failed=result.failed@errors}
@@ -957,8 +958,9 @@ type WorkspaceModel() as this =
         | None -> ()
         | Some ws ->
             let tried (stage:string) (result:WorkspaceRestoreResult) =
-                DebugLog.writef "Session %s: %d restored, not found %A, failed %A, to start %A" stage result.restored
-                    (result.pending |> List.map(fun (_,window) -> window.name+" · "+window.title)) result.failed result.launchable
+                if DebugLog.enabled then
+                    DebugLog.writef "Session %s: %d restored, not found %A, failed %A, to start %A" stage result.restored
+                        (result.pending |> List.map(fun (_,window) -> window.name+" · "+window.title)) result.failed result.launchable
             let first = this.restoreWorkspace(ws,session=true)
             tried "first try" first
             if launch && not first.launchable.IsEmpty then

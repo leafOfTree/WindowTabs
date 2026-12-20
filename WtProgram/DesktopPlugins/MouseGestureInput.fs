@@ -248,7 +248,7 @@ type MouseGestureInput(pathFor:IntPtr -> string) =
     let run gesture (hwnd:IntPtr) path =
         match MouseGestures.resolve table path gesture with
         | Some binding ->
-            DebugLog.writef "Mouse gesture %s: %s" gesture (Commands.gestureAction binding)
+            if DebugLog.enabled then DebugLog.writef "Mouse gesture %s: %s" gesture (Commands.gestureAction binding)
             GestureActionRunner.runDrawn binding.action hwnd
         | _ -> ()
     do

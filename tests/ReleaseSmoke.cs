@@ -20,6 +20,8 @@ internal static class ReleaseSmoke
     {
         try
         {
+            if (Environment.Is64BitOperatingSystem && !Environment.Is64BitProcess)
+                throw new Exception("Release smoke must run 64-bit on 64-bit Windows");
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
             var assembly = Assembly.LoadFrom(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "WindowTabs.exe"));
             Console.WriteLine("Release smoke: assembly loaded");

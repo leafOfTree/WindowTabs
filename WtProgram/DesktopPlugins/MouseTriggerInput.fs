@@ -169,7 +169,7 @@ type MouseTriggerInput(?pointerSource:unit -> Point, ?runScreen:GestureAction ->
                 | Some corner ->
                     MouseTriggers.cornerAction table corner |> Option.iter(fun action ->
                         target |> Option.iter (flash now)
-                        DebugLog.writef "Hot corner %A: %s" corner (Commands.gestureActionText action)
+                        if DebugLog.enabled then DebugLog.writef "Hot corner %A: %s" corner (Commands.gestureActionText action)
                         runScreen action (GestureTargets.foreground()))
                 | None -> ()
             if cornerTimer.Enabled then

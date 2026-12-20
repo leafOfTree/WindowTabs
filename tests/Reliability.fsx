@@ -566,13 +566,18 @@ let main() =
           "Folder canonicalization failed on forward slashes or drive roots"
     check (not(WindowLaunch.matches false (Some 10) 10 (Some @"C:\Project") (Some @"C:\Other"))) "Explorer matched by process instead of folder"
     let browser = WindowLaunch.handoffTarget (fun _ -> null) @"C:\Apps\brave.exe"
-    let handoff old seconds app = WindowLaunch.matchesHandoff old false (TimeSpan.FromSeconds seconds) browser app ""
+    let handoff old seconds app = WindowLaunch.matchesHandoff WindowLaunch.handoffPeriod old false (TimeSpan.FromSeconds seconds) browser app ""
     check (handoff false 1.0 @"c:\apps\Brave.exe") "A resident application's new window was not matched"
     check (not(handoff true 1.0 @"C:\Apps\brave.exe")) "Handoff stole a pre-existing window"
     check (not(handoff false 1.0 @"C:\Other\brave.exe")) "Handoff matched only an executable name"
     check (not(handoff false 4.0 @"C:\Apps\brave.exe")) "Handoff took a later manual window"
+    let short = TimeSpan.FromMilliseconds 500.
+    let within = WindowLaunch.matchesHandoff short false false
+    check (within short browser @"C:\Apps\brave.exe" "" &&
+           not (within (short + TimeSpan.FromTicks 1L) browser @"C:\Apps\brave.exe" ""))
+          "Handoff did not respect the configured deadline"
     let residentApp = WindowLaunch.handoffTarget (fun _ -> null) @"C:\Apps\CustomEditor.EXE"
-    let resident old seconds app = WindowLaunch.matchesHandoff old true (TimeSpan.FromSeconds seconds) residentApp app ""
+    let resident old seconds app = WindowLaunch.matchesHandoff WindowLaunch.handoffPeriod old true (TimeSpan.FromSeconds seconds) residentApp app ""
     check (resident false 1.0 @"c:\apps\customeditor.exe") "A live launcher prevented matching a resident application's window"
     check (not(resident true 1.0 @"C:\Apps\CustomEditor.exe") && not(resident false 1.0 @"C:\Other\CustomEditor.exe") &&
            not(resident false 4.0 @"C:\Apps\CustomEditor.exe")) "A resident app matched an old, unrelated or late window"
@@ -591,7 +596,7 @@ let main() =
     check (not (residents.Matches(residentApp,10,lazy editor))) "A reused process ID matched a previous launch"
     started <- None
     check (not (residents.Matches(residentApp,10,lazy editor))) "An unverified process matched a previous launch"
-    let accepts = WindowLaunch.matchesHandoff false false TimeSpan.Zero document
+    let accepts = WindowLaunch.matchesHandoff WindowLaunch.handoffPeriod false false TimeSpan.Zero document
     check (accepts @"C:\Apps\editor.exe" "My Notes.txt - Editor" &&
            accepts @"C:\Apps\editor.exe" "My Notes - Word" &&
            accepts @"C:\Apps\editor.exe" "*My Notes - Notepad" &&
@@ -889,7 +894,16 @@ let main() =
     with :? Text.RegularExpressions.RegexMatchTimeoutException -> timedOut <- true
     check (timedOut && watch.ElapsedMilliseconds<2000L) "Workspace regular expression did not time out"
 
+    let delay = RuntimeMetrics.InputDelay()
+    for ms in [-1;100;101;300;301;1000;1001] do
+        delay.record Int32.MaxValue (Int32.MaxValue + ms)
+    let totals = delay.summary()
+    check (totals.["maxMs"].Value<int>()=1001 && totals.["over100ms"].Value<int>()=5 &&
+           totals.["over300ms"].Value<int>()=3 && totals.["over1000ms"].Value<int>()=1)
+          "Input delay thresholds or tick wraparound changed"
     let report = RuntimeDiagnostics.report (JObject.Parse("""{"licenseKey":"SECRET","workspaces":[{"title":"SECRET"}],"path":"SECRET","runAtStartup":true,"alignment":"SECRET"}""")) 0 0
+    check (["mouse";"keyboard"] |> List.forall(fun key -> not(isNull report.["inputDelay"].[key].["maxMs"])))
+          "Troubleshooting report omitted input delays"
     check (not(report.ToString().Contains("SECRET"))) "Diagnostic report leaked private data"
     // Tab text stays readable on every tab colour: kept where it reads well, otherwise taken
     // darker or lighter just enough, keeping some of its own colour.
@@ -932,7 +946,7 @@ let main() =
         check (current.["tabThemeMode"].ToString()="dark") "Reset changed the settings it read"
     check (report.["settings"].["workspaceCount"].Value<int>()=1) "Diagnostic summary missing workspace count"
     // Most telling first; crashes (none here) would sit before the developer figures at the end.
-    let order = ["version";"os";"dotNet";"settings";"otherTools";"environment";"monitors";"groups";"groupedWindows";"uptimeMinutes";"resources";"resourceHistory";"scans"]
+    let order = ["version";"os";"dotNet";"settings";"otherTools";"environment";"monitors";"groups";"groupedWindows";"uptimeMinutes";"resources";"resourceHistory";"inputDelay";"scans"]
     let keys = report.Properties() |> Seq.map(fun property -> property.Name) |> Seq.toList
     check (keys=order) (sprintf "Diagnostic report fields are missing or out of order: %A" keys)
     check (["eventHooks";"desktopHooks";"tabPicturesKB"] |> List.forall(fun key -> not(isNull report.["resources"].[key])))

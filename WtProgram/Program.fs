@@ -393,9 +393,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                     match Commands.byShortcut name with
                     | Some command when command.scope=CommandScope.TabbedWindow -> command.enabled foreground && not keepsKeys.Value
                     | _ -> true)
-            // Only when a key was taken or let go: formatted on every foreground change, the line
-            // cost each one even in a Release build, which writes nothing.
-            if changed then
+            if DebugLog.enabled && changed then
                 DebugLog.writef "Shortcuts follow %A (%s), keeps keys %b" foreground (IO.Path.GetFileName path) keepsKeys.Value
             hotKeyManager.resume()
 
@@ -427,9 +425,10 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
     /// Checks now and a few times over the next two seconds; a burst of events only renews them.
     member private this.checkFullScreenSoon (cause:string) =
         if fullScreenChecksLeft=0 then
-            let foreground = WinUserApi.GetForegroundWindow()
-            DebugLog.writef "Full-screen check on %s: foreground %A covers its monitor %b, shell state %d"
-                cause foreground (FullScreenApps.CoversMonitor foreground) (FullScreenApps.State())
+            if DebugLog.enabled then
+                let foreground = WinUserApi.GetForegroundWindow()
+                DebugLog.writef "Full-screen check on %s: foreground %A covers its monitor %b, shell state %d"
+                    cause foreground (FullScreenApps.CoversMonitor foreground) (FullScreenApps.State())
             this.checkFullScreen()
         fullScreenChecksLeft <- 8
         fullScreenFollowUp.Start()
@@ -453,10 +452,11 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
     /// its own notifications then, unless the setting is off. The shell's word, or a window of
     /// another app in front that covers its whole monitor: the shell was seen not to say so.
     member private this.checkFullScreen() =
-        let state = if this.pausesInFullScreen then FullScreenApps.State() else 0
-        if state<>fullScreenStateSeen then
-            fullScreenStateSeen <- state
-            DebugLog.writef "Shell notification state %d, foreground %A" state (WinUserApi.GetForegroundWindow())
+        if DebugLog.enabled then
+            let state = if this.pausesInFullScreen then FullScreenApps.State() else 0
+            if state<>fullScreenStateSeen then
+                fullScreenStateSeen <- state
+                DebugLog.writef "Shell notification state %d, foreground %A" state (WinUserApi.GetForegroundWindow())
         let foreground = WinUserApi.GetForegroundWindow()
         let mutable pid = 0
         WinUserApi.GetWindowThreadProcessId(foreground,&pid) |> ignore
@@ -468,7 +468,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
         let paused = fullScreen && (FullScreenPause.isPaused() || fullScreenBefore)
         fullScreenBefore <- fullScreen
         if paused<>FullScreenPause.isPaused() then
-            DebugLog.writef "Full-screen pause %s, foreground %A" (if paused then "begins" else "ends") (WinUserApi.GetForegroundWindow())
+            if DebugLog.enabled then DebugLog.writef "Full-screen pause %s, foreground %A" (if paused then "begins" else "ends") (WinUserApi.GetForegroundWindow())
             FullScreenPause.set paused
             this.holdHotKeys()
 
@@ -484,8 +484,9 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
     member private this.restoreSessionAtStart() =
         let mode = this.sessionMode
         let explicitLayout = startupRequest |> Option.exists CommandLine.replacesSession
-        DebugLog.writef "Started, pid %d; session restore: mode %s, group tokens seen %b, explicit layout %b"
-            (Diagnostics.Process.GetCurrentProcess().Id) mode tokensSeen explicitLayout
+        if DebugLog.enabled then
+            DebugLog.writef "Started, pid %d; session restore: mode %s, group tokens seen %b, explicit layout %b"
+                (Diagnostics.Process.GetCurrentProcess().Id) mode tokensSeen explicitLayout
         if mode="Off" || tokensSeen || explicitLayout then sessionReady <- true
         else
             let timer = new System.Windows.Forms.Timer(Interval=4000)
@@ -495,7 +496,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                 if not inShutdown.value then
                     match sessions.loadSession() with
                     | None ->
-                        DebugLog.write "Session restore: no session saved"
+                        if DebugLog.enabled then DebugLog.write "Session restore: no session saved"
                         sessionReady <- true
                     | Some _ ->
                         // Said on screen first, so a user leaves the windows alone while they move.
@@ -511,12 +512,12 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                                     fun result ->
                                         sessionReady <- true
                                         sessionSoon.Request()
-                                        DebugLog.writef "Session restored: %d windows, %d not found, %d failed" result.restored result.pending.Length result.failed.Length
+                                        if DebugLog.enabled then DebugLog.writef "Session restored: %d windows, %d not found, %d failed" result.restored result.pending.Length result.failed.Length
                                         try this.noticeRestored title result
-                                        with error -> DebugLog.writef "Session restore notice failed: %O" error
+                                        with error -> if DebugLog.enabled then DebugLog.writef "Session restore notice failed: %O" error
                                         Diagnostics.Trace.TraceInformation("Session restored: {0} windows, {1} not found, {2} failed",result.restored,result.pending.Length,result.failed.Length))
                             with error ->
-                                DebugLog.writef "Session restore failed: %O" error
+                                if DebugLog.enabled then DebugLog.writef "Session restore failed: %O" error
                                 sessionReady <- true
                                 Notice.error title (tr (Strings.Notices.restoreFailed error.Message))
                                 Diagnostics.Trace.TraceWarning("Session restore failed: {0}",error.Message))
@@ -1992,7 +1993,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
             this.refresh()
 
         member x.shutdown() =
-            DebugLog.writef "Shutting down, pid %d" (Diagnostics.Process.GetCurrentProcess().Id)
+            if DebugLog.enabled then DebugLog.writef "Shutting down, pid %d" (Diagnostics.Process.GetCurrentProcess().Id)
             sessionSoon.Cancel()
             // From the layouts last read: the groups are about to go and cannot be asked.
             if this.sessionMode<>"Off" && sessionReady && not sessionEnding then
@@ -2447,6 +2448,9 @@ module Bootstrap =
                 Alert.showSystem AlertKind.Info "WindowTabs" (tr Strings.Messages.alreadyRunning)
                 0
             else
+                // Only the instance that runs the desktop should train the profile.
+                let settingsPath,_ = SettingsPaths.resolve Diagnostics.Debugger.IsAttached
+                StartupProfile.start (Path.GetDirectoryName settingsPath)
                 Application.EnableVisualStyles()
                 // As under a debugger: WinForms then refuses a control touched from a thread not its
                 // own, so a run outside the debugger can find what the debugger would stop at.

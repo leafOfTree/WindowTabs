@@ -9,7 +9,7 @@ Copy-Item -LiteralPath $source -Destination $stage
 # Framework compiler gives us a standalone STA host without NuGet dependencies.
 $compiler = Join-Path $env:WINDIR 'Microsoft.NET/Framework/v4.0.30319/csc.exe'
 $hostExe = Join-Path $stage 'ReleaseSmoke.exe'
-& $compiler /nologo /target:exe /platform:x86 "/out:$hostExe" /r:System.Drawing.dll /r:System.Windows.Forms.dll "/win32manifest:$repo/WtProgram/app.manifest" (Join-Path $PSScriptRoot 'ReleaseSmoke.cs')
+& $compiler /nologo /target:exe /platform:anycpu "/out:$hostExe" /r:System.Drawing.dll /r:System.Windows.Forms.dll "/win32manifest:$repo/WtProgram/app.manifest" (Join-Path $PSScriptRoot 'ReleaseSmoke.cs')
 if ($LASTEXITCODE -ne 0) { throw 'Release smoke compilation failed.' }
 $stdout = Join-Path $PSScriptRoot 'Debug/ReleaseSmoke.stdout.log'
 $stderr = Join-Path $PSScriptRoot 'Debug/ReleaseSmoke.stderr.log'
