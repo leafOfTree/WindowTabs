@@ -36,6 +36,7 @@ type TreeListColumn(header:string, width:int, kind:TreeListColumnKind) =
     member val Width = width with get,set
     member _.Kind = kind
     member val RightAligned = false with get,set
+    member val RightPadding = 8 with get,set
     /// Shown on hover over the column's boxes, for a column without a heading.
     member val Tip = "" with get,set
     /// An action column that takes no room of its own: its buttons, shown only on the row under
@@ -1175,7 +1176,8 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
                         elif item.Dropdown then arrowWidth+Dpi.scale 4
                         else 0
                     let half = Dpi.scale (this.CellGap/2)
-                    let bounds = Rectangle(cell.X+half,top,max 1 (cell.Width-2*half-reserve),rowHeight)
+                    let right = cell.Right - (if columns.[column].RightAligned then Dpi.scale columns.[column].RightPadding else half)
+                    let bounds = Rectangle(cell.X+half,top,max 1 (right-cell.X-half-reserve),rowHeight)
                     let font =
                         if column=columns.Length-1 && item.SmallValue then SettingsUi.font (SettingsUi.smallTextFamily this.Font.FontFamily.Name) (this.Font.SizeInPoints*0.86f) FontStyle.Regular
                         else this.Font
@@ -1193,9 +1195,10 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
                     let color = if isSelected then text else p.muted
                     if columns.[column].RightAligned && item.value column="✓" then
                         // Keep the palette tick legible even with a thin fallback font.
-                        let x,y = float32 bounds.Left + float32 bounds.Width / 2.0f, float32 top + float32 rowHeight / 2.0f
                         let scale = float32 (Dpi.currentFactor())
-                        use pen = new Pen(color,1.8f*scale,StartCap=LineCap.Round,EndCap=LineCap.Round,LineJoin=LineJoin.Round)
+                        let x,y = float32 right - 5.5f*scale, float32 top + float32 rowHeight / 2.0f
+                        let ink = if SystemInformation.HighContrast || item.Dimmed then text else p.accentText
+                        use pen = new Pen(ink,1.8f*scale,StartCap=LineCap.Round,EndCap=LineCap.Round,LineJoin=LineJoin.Round)
                         g.DrawLines(pen,[|PointF(x-4.0f*scale,y); PointF(x-1.0f*scale,y+3.5f*scale); PointF(x+4.5f*scale,y-4.0f*scale)|])
                     else
                         SettingsTreeList.drawMarked(g,item.value column,item.highlights column,bounds,flags,font,color,p)
@@ -1208,10 +1211,10 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
                         use rim = new Pen(Color.FromArgb(65,p.text))
                         g.DrawEllipse(rim,dot)
                     if reserve>0 && item.Switch.IsSome then
-                        SettingsTreeList.drawSwitch(g,Rectangle(cell.Right-Dpi.scale 8-switchWidth,top+(rowHeight-switchHeight)/2,switchWidth,switchHeight),item.Switch.Value,p)
+                        SettingsTreeList.drawSwitch(g,Rectangle(right-switchWidth,top+(rowHeight-switchHeight)/2,switchWidth,switchHeight),item.Switch.Value,p)
                     elif reserve>0 then
                         // A chevron as the settings pages' drop-downs draw theirs.
-                        let cx,cy = float32(cell.Right-Dpi.scale 8-arrowWidth/2),float32(top+rowHeight/2)
+                        let cx,cy = float32(right-arrowWidth/2),float32(top+rowHeight/2)
                         let s = float32(Dpi.scale 4)
                         let color = if isSelected && SystemInformation.HighContrast then SystemColors.HighlightText else p.muted
                         let em = float32(Dpi.scale 12)
