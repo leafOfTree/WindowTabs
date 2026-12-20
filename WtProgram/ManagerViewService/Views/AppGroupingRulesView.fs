@@ -503,7 +503,9 @@ type RuleConditionDialog(title:string, field:string, hint:string, examplesNote:s
         patternBox.Lines |> Array.toList |> List.map(fun line -> line.Trim()) |> List.filter ((<>) "") |> List.distinct
 
 /// A named group, or a group made by dragging tabs.
-type private GroupApplicationNode = GroupNode of string | HandMadeNode of int
+type private GroupApplicationNode =
+    | GroupNode of string
+    | HandMadeNode of id:int * color:string * paths:string list * windows:IntPtr list
 
 type AppGroupingRulesView() as this =
     inherit Panel()
@@ -572,6 +574,23 @@ type AppGroupingRulesView() as this =
                         if not(isNull chip.Icon) then chip.Icon.Dispose()
                 list.Roots.Clear()
             chipRules.Clear()
+            let handMade = Services.program.handMadeGroups()
+            // Older rules may contain only the upper-case matching key. Recover the file name
+            // and icon without changing any settings just by opening this page.
+            let knownPaths = lazy (
+                let paths key =
+                    match Services.settings.getValue key with
+                    | :? Set2<string> as paths -> paths.items.list
+                    | _ -> []
+                (handMade |> List.collect(fun (_,_,members) -> members |> List.map(fun (app,_,_,_) -> app)))
+                @ (rules |> List.map(fun rule -> rule.processPath)) @ paths "autoGroupingPaths" @ paths "includedPaths"
+                |> List.filter Path.IsPathRooted)
+            let resolvePath (app:string) =
+                if Path.IsPathRooted app then app else
+                fst (addMenu.Running app)
+                |> Option.orElseWith(fun () -> knownPaths.Value |> List.tryFind(AppIdentity.same app))
+                |> Option.defaultValue app
+            rules <- rules |> List.map(fun rule -> {rule with processPath=resolvePath rule.processPath})
             // One row a group, in order and with no name, its apps in chips that are menus; the
             // Enabled box covers them all. A chip for some of an app's windows says which under
             // the app's name; hovering reveals the complete condition.
@@ -600,7 +619,6 @@ type AppGroupingRulesView() as this =
             // Groups made by dragging tabs, kept after a restart closes their windows: shown in their
             // own panel, not edited here, and taken apart in one go. A row is only its apps, which a
             // name of its own (they cannot be renamed) would leave less room for.
-            let handMade = Services.program.handMadeGroups()
             draggedCaption.Text <- tr (Strings.AppRules.handMadeHeading handMade.Length)
             draggedChevron.AccessibleName <- draggedCaption.Text
             draggedHeader.Visible <- not handMade.IsEmpty
@@ -608,8 +626,11 @@ type AppGroupingRulesView() as this =
             handMade |> List.iter(fun (id,color,members) ->
                 // A group given a colour shows it as a dot in place of its mark, as a group across apps does.
                 let swatch = Theme.parseTabColor color |> Option.map(Theme.tabColor false)
-                let row = TreeListItem("",Tag=HandMadeNode id,Glyph=(if swatch.IsSome then NoGlyph else TabsGlyph),Swatch=swatch,IconTip=tr Strings.AppRules.handMadeGroups,
-                                       Checks=[|None;None|],Actions=Some [NoGlyph;UngroupGlyph],AlwaysShowActions=true,ChipColumns=3)
+                let paths = members |> List.map(fun (app,_,_,_) -> resolvePath app) |> List.filter(fun app -> AppIdentity.key app<>"") |> List.distinctBy AppIdentity.key
+                let windows = members |> List.map(fun (_,_,hwnd,_) -> hwnd)
+                let node = HandMadeNode(id,color,paths,windows)
+                let row = TreeListItem("",Tag=node,Glyph=(if swatch.IsSome then NoGlyph else TabsGlyph),Swatch=swatch,IconTip=tr Strings.AppRules.handMadeGroups,
+                                       Checks=[|None;None|],Actions=Some [(if paths.IsEmpty then NoGlyph else SaveTemplateGlyph);UngroupGlyph],AlwaysShowActions=true,ChipColumns=3,ActivateChips=true)
                 row.Chips <- members |> List.map(fun (app,title,hwnd,status) ->
                     // An open window's own icon; a closed one's app icon in grey, as another of its
                     // windows shows it, else from where the app last ran or the settings know it to
@@ -619,13 +640,9 @@ type AppGroupingRulesView() as this =
                         if hwnd<>IntPtr.Zero then try ImgHelper.windowIcon (OS().windowFromHwnd hwnd) with _ -> None
                         else
                             let known() =
-                                let automatic =
-                                    match Services.settings.getValue("autoGroupingPaths") with
-                                    | :? Set2<string> as paths -> paths.items.list
-                                    | _ -> []
-                                (if IO.Path.IsPathRooted app then [app] else [])
-                                @ (rules |> List.map(fun rule -> rule.processPath)) @ automatic
+                                (if Path.IsPathRooted app then app::knownPaths.Value else knownPaths.Value)
                                 |> List.filter(fun path -> AppIdentity.key path=key)
+                                |> List.distinct
                                 |> List.tryPick(fun path -> ApplicationNames.appIcon path None)
                             let found =
                                 try
@@ -641,6 +658,7 @@ type AppGroupingRulesView() as this =
                         match status with
                         | GroupRestoreStatus.Temporary -> tr Strings.AppRules.temporaryGroup
                         | GroupRestoreStatus.SharedTitle -> tr Strings.AppRules.notKept
+                        | GroupRestoreStatus.PreviouslyShared -> tr Strings.AppRules.previousTitle
                         | GroupRestoreStatus.Unidentified -> tr Strings.AppRules.unidentifiedWindow
                         | GroupRestoreStatus.Remembered -> ""
                     { Faded=(hwnd=IntPtr.Zero); Note=note
@@ -767,16 +785,41 @@ type AppGroupingRulesView() as this =
         draggedCaption.MouseLeave.Add(fun _ -> draggedCaption.ForeColor <- (SettingsColors.current()).text)
         let toggleDragged () = this.DraggedOpen <- not draggedOpen
         for control in [draggedHeader :> Control;draggedCaption;draggedChevron] do control.Click.Add(fun _ -> toggleDragged())
-        dragged.RowActions <- [NoGlyph;UngroupGlyph]
+        dragged.RowActions <- [SaveTemplateGlyph;UngroupGlyph]
         dragged.ExpandOnDoubleClick <- false
         dragged.SoftHighlight <- true
         dragged.ShowHeader <- false
         // Its rows never open: no room kept for a chevron, so the marks line up with App rules' chevrons.
         dragged.ShowExpanders <- false
-        dragged.GlyphTips <- Map.ofList [UngroupGlyph,tr Strings.AppRules.ungroup]
+        dragged.GlyphTips <- Map.ofList [UngroupGlyph,tr Strings.AppRules.ungroup; SaveTemplateGlyph,tr Strings.AppRules.saveRule]
+        dragged.ChipInvoked.Add(fun (item,index) ->
+            match item.Tag :?> GroupApplicationNode with
+            | HandMadeNode(id,_,_,windows) ->
+                let hwnd = windows.[index]
+                if WinUserApi.IsWindow hwnd &&
+                   (Services.program.handMadeGroups() |> List.exists(fun (token,_,members) ->
+                       token=id && members |> List.exists(fun (_,_,current,_) -> current=hwnd))) then
+                    Services.program.activateWindow hwnd
+            | _ -> ())
         dragged.ActionInvoked.Add(fun (item,action) ->
             match item.Tag :?> GroupApplicationNode,action with
-            | HandMadeNode id,1 ->
+            | HandMadeNode(_,color,paths,_),0 when not paths.IsEmpty ->
+                let existing = rules |> List.filter(fun rule ->
+                    not (AppGroupingRules.isConditioned rule) && paths |> List.exists(AppIdentity.same rule.processPath))
+                match existing |> List.map(fun rule -> rule.groupId) |> List.distinct with
+                | [id] when existing.Length=paths.Length && existing |> List.forall(fun rule -> rule.enabled) ->
+                    reload (Some(GroupNode id))
+                    tree.EnsureVisible(tree.SelectedItem)
+                | _ ->
+                    let proceed = existing.IsEmpty ||
+                                  (SettingsAlert.confirm AlertKind.Warning (tr Strings.AppRules.saveRule)
+                                      (tr Strings.AppRules.moveRules) (tr Strings.Common.save) "" []).IsSome
+                    if proceed then
+                        let group : AppGroupingTarget = {id=Guid.NewGuid().ToString("N");name="";color=color}
+                        groups <- groups @ [group]
+                        addToGroup(group.id,paths)
+                        tree.EnsureVisible(tree.SelectedItem)
+            | HandMadeNode(id,_,_,_),1 ->
                 Services.program.ungroupHandMade id
                 reload None
             | _ -> ())

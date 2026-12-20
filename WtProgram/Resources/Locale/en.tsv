@@ -1250,6 +1250,9 @@ AppRules.windowsApps	Windows apps
 AppRules.temporaryGroup	Tabs are off for this app. This window won’t rejoin the group when WindowTabs restarts.
 AppRules.unidentifiedWindow	WindowTabs can’t identify this window, so it won’t rejoin the group after a restart.
 AppRules.notKept	Another window has used the same title. This window won’t rejoin the group when WindowTabs restarts.
+AppRules.saveRule	Save as a cross-app grouping rule
+AppRules.moveRules	Move existing rules for all windows of these apps to the new group? Rules with conditions will stay in place.
+AppRules.previousTitle	This title is unique now but was shared before. WindowTabs won’t use it to restore the group.
 AppRules.handMadeGroups	Manually grouped windows
 AppRules.scanning	Scanning…
 Workspaces.workspace	Workspace

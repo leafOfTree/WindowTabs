@@ -5,18 +5,24 @@ open System.Threading
 open System.Windows.Forms
 
 module AutoGroup =
-    /// An automatic window can only join another automatic group on the same desktop.
-    let pick (windowsOf:'g -> List2<IntPtr>) (isHandMade:'g -> bool) (processPath:IntPtr -> string) (desktopOf:IntPtr -> Guid option) (groups:List2<'g>) (hwnd:IntPtr) =
+    type Kind = Automatic | Detached | Manual
+
+    /// Detached tabs arrive in most recently used order. Only a new window can join one.
+    let pick allowManual (windowsOf:'g -> List2<IntPtr>) kindOf (processPath:IntPtr -> string) (desktopOf:IntPtr -> Guid option) (groups:List2<'g>) (hwnd:IntPtr) =
         let path = processPath hwnd
         let desktop = desktopOf hwnd
         let sameDesktop other =
             match desktop, desktopOf other with
             | Some a, Some b -> a = b
             | _ -> false
-        let holds g =
-            let windows = windowsOf g
-            windows.any(fun w -> AppIdentity.same (processPath w) path) && windows.any sameDesktop
-        groups.tryFind(fun g -> not (isHandMade g) && holds g)
+        let matching kind =
+            groups.list |> Seq.filter(fun g ->
+                kindOf g=kind && (windowsOf g).any(fun w -> AppIdentity.same (processPath w) path && sameDesktop w))
+        match matching Automatic |> Seq.tryHead with
+        | None when allowManual ->
+            matching Detached |> Seq.tryHead
+            |> Option.orElseWith(fun () -> matching Manual |> Seq.tryExactlyOne)
+        | target -> target
 
     /// Two automatic groups of one program that have come to share a virtual desktop, as (the one
     /// kept, the one that joins it): the smaller joins the larger. A group whose program or desktop
@@ -220,7 +226,7 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
     member _.isTemporaryTab hwnd = temporaryTabs.Contains hwnd
     member _.allowTemporaryTab hwnd = temporaryTabs.Add hwnd |> ignore
     member _.clearTemporaryTab hwnd = temporaryTabs.Remove hwnd |> ignore
-    member private this.addWindow(hwnd, withDelay) =  
+    member this.addWindow(hwnd, withDelay, ?afterApp:string) =
         WorkspaceUngrouped.clear hwnd
         //add it to collection up front, can't wait for async notification of add through added event
         // A duplicate request produces no added event on the group thread, so it
@@ -233,7 +239,7 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
         // have updated this snapshot yet, and remove-then-add must reattach it.
         VirtualDesktop.groupingDesktopId hwnd |> ignore
         this.invokeGroup <| fun() ->
-            try StartupTrace.measure "group.add" (fun () -> this.group.addWindow(hwnd, withDelay))
+            try StartupTrace.measure "group.add" (fun () -> this.group.addWindow(hwnd, withDelay, ?afterApp=afterApp))
             finally desktopDispatcher.Post(fun () -> finishPendingAdd hwnd token false)
     member private this.removeWindow hwnd =
         pendingAdds.Remove hwnd |> ignore
@@ -244,7 +250,7 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
     /// Stage main-thread membership, then attach only after the source STA has finished cleanup.
     /// `afterAdd` runs on the group's thread once the window is a member, or with false once
     /// it is known it will not be: gone meanwhile, or taken back.
-    member this.addAfterDetaching(source:GroupInfo, hwnd:IntPtr, ?afterAdd:bool -> unit, ?draggedOut:bool) =
+    member this.addAfterDetaching(source:GroupInfo, hwnd:IntPtr, ?afterAdd:bool -> unit, ?draggedOut:bool, ?afterApp:string) =
         if source.isTemporaryTab hwnd && not (defaultArg draggedOut false) then this.allowTemporaryTab hwnd
         WorkspaceUngrouped.clear hwnd
         if not(windowsCell.value.contains((=)hwnd)) then windowsCell.map(fun windows -> windows.append hwnd)
@@ -264,7 +270,7 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
                     this.invokeGroup(fun () ->
                         let added = not this.isExited && WinUserApi.IsWindow hwnd
                         try
-                            if added then this.group.addWindow(hwnd,false)
+                            if added then this.group.addWindow(hwnd,false,?afterApp=afterApp)
                         finally
                             desktopDispatcher.Post(fun () -> finishPendingAdd hwnd addToken (not added))
                         afterAdd |> Option.iter(fun action -> action added))

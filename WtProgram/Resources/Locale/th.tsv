@@ -1250,6 +1250,9 @@ AppRules.windowsApps	แอป Windows
 AppRules.temporaryGroup	แอปนี้ไม่ได้เปิดใช้แท็บ เมื่อเริ่ม WindowTabs ใหม่ หน้าต่างนี้จะไม่กลับเข้ากลุ่ม
 AppRules.unidentifiedWindow	WindowTabs ระบุหน้าต่างนี้ไม่ได้ จึงไม่สามารถนำหน้าต่างกลับเข้ากลุ่มเมื่อเริ่มโปรแกรมใหม่
 AppRules.notKept	หน้าต่างอื่นเคยใช้ชื่อเดียวกัน เมื่อเริ่ม WindowTabs ใหม่ หน้าต่างนี้จะไม่กลับเข้ากลุ่ม
+AppRules.saveRule	บันทึกเป็นกฎจัดกลุ่มข้ามแอป
+AppRules.moveRules	ย้ายกฎที่ใช้กับทุกหน้าต่างของแอปเหล่านี้ไปยังกลุ่มใหม่ไหม กฎที่มีเงื่อนไขจะอยู่ที่เดิม
+AppRules.previousTitle	ตอนนี้ชื่อไม่ซ้ำแล้ว แต่เคยมีหลายหน้าต่างใช้ชื่อนี้ จึงจะไม่ใช้ชื่อนี้ในการคืนค่ากลุ่ม
 AppRules.handMadeGroups	หน้าต่างที่จัดกลุ่มด้วยตนเอง
 AppRules.scanning	กำลังสแกน…
 Workspaces.workspace	พื้นที่ทำงาน

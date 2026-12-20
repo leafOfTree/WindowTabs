@@ -1250,6 +1250,9 @@ AppRules.windowsApps	Windows ऐप
 AppRules.temporaryGroup	इस ऐप के लिए टैब बंद हैं। WindowTabs दोबारा शुरू होने पर यह विंडो समूह में वापस नहीं आएगी।
 AppRules.unidentifiedWindow	WindowTabs इस विंडो को पहचान नहीं पा रहा है। इसलिए दोबारा शुरू होने पर वह इसे समूह में वापस नहीं जोड़ पाएगा।
 AppRules.notKept	एक और विंडो का शीर्षक भी यही था। WindowTabs दोबारा शुरू होने पर यह विंडो समूह में वापस नहीं आएगी।
+AppRules.saveRule	अलग-अलग ऐप के समूहीकरण का नियम बनाकर सहेजें
+AppRules.moveRules	इन ऐप की सभी विंडो के मौजूदा नियम नए समूह में ले जाएँ? शर्त वाले नियम वहीं रहेंगे।
+AppRules.previousTitle	यह शीर्षक अब अलग है लेकिन पहले कई विंडो का था। समूह बहाल करने के लिए इसका उपयोग नहीं होगा।
 AppRules.handMadeGroups	हाथ से समूह में जोड़ी गई विंडो
 AppRules.scanning	स्कैन किया जा रहा है…
 Workspaces.workspace	कार्यस्थान

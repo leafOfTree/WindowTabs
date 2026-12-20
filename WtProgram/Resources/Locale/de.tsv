@@ -1250,6 +1250,9 @@ AppRules.windowsApps	Windows-Apps
 AppRules.temporaryGroup	Für diese Anwendung sind Tabs deaktiviert. Nach einem Neustart von WindowTabs kehrt dieses Fenster nicht in die Gruppe zurück.
 AppRules.unidentifiedWindow	WindowTabs kann dieses Fenster nicht erkennen und es deshalb nach einem Neustart nicht wieder der Gruppe zuordnen.
 AppRules.notKept	Ein anderes Fenster hatte denselben Titel. Nach dem Neustart von WindowTabs kehrt dieses Fenster nicht in die Gruppe zurück.
+AppRules.saveRule	Als appübergreifende Gruppenregel speichern
+AppRules.moveRules	Bestehende Regeln für alle Fenster dieser Apps in die neue Gruppe verschieben? Bedingte Regeln bleiben erhalten.
+AppRules.previousTitle	Dieser Titel ist jetzt eindeutig, war es aber früher nicht. Er wird nicht zum Wiederherstellen der Gruppe verwendet.
 AppRules.handMadeGroups	Manuell gruppierte Fenster
 AppRules.scanning	Wird gescannt…
 Workspaces.workspace	Arbeitsbereich

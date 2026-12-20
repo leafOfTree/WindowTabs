@@ -1250,6 +1250,9 @@ AppRules.windowsApps	Windows 應用程式
 AppRules.temporaryGroup	此應用程式未啟用分頁。重新啟動 WindowTabs 後，此視窗不會自動回到這個群組。
 AppRules.unidentifiedWindow	WindowTabs 無法辨識此視窗，因此重新啟動後無法將它放回原來的群組。
 AppRules.notKept	其他視窗曾使用相同的標題。重新啟動 WindowTabs 後，此視窗不會自動回到這個群組。
+AppRules.saveRule	儲存為跨應用程式群組規則
+AppRules.moveRules	要將這些應用程式現有的所有視窗規則移至新群組嗎？條件規則會保留。
+AppRules.previousTitle	此標題目前唯一，但曾由多個視窗同時使用。重新啟動後不會依此標題還原群組。
 AppRules.handMadeGroups	手動分組的視窗
 AppRules.scanning	正在掃描…
 Workspaces.workspace	工作區

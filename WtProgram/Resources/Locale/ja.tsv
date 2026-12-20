@@ -1250,6 +1250,9 @@ AppRules.windowsApps	Windows アプリ
 AppRules.temporaryGroup	このアプリではタブが無効です。WindowTabs を再起動すると、このウィンドウはグループに戻りません。
 AppRules.unidentifiedWindow	WindowTabs がこのウィンドウを識別できないため、再起動後に元のグループに戻せません。
 AppRules.notKept	ほかのウィンドウで同じタイトルが使われていたため、WindowTabs を再起動してもこのウィンドウはグループに戻りません。
+AppRules.saveRule	アプリ間のグループ化ルールとして保存
+AppRules.moveRules	これらのアプリの全ウィンドウに適用される既存のルールを新しいグループに移しますか？条件付きルールは変更されません。
+AppRules.previousTitle	現在は一意ですが、以前は同じタイトルのウィンドウがありました。このタイトルはグループの復元には使われません。
 AppRules.handMadeGroups	手動でまとめたウィンドウ
 AppRules.scanning	スキャン中…
 Workspaces.workspace	ワークスペース

@@ -1250,6 +1250,9 @@ AppRules.windowsApps	Aplicaciones de Windows
 AppRules.temporaryGroup	Las pestañas están desactivadas para esta aplicación. Esta ventana no volverá al grupo al reiniciar WindowTabs.
 AppRules.unidentifiedWindow	WindowTabs no puede identificar esta ventana, por lo que no volverá al grupo tras reiniciar WindowTabs.
 AppRules.notKept	Otra ventana ha usado el mismo título. Esta ventana no volverá al grupo al reiniciar WindowTabs.
+AppRules.saveRule	Guardar como regla de agrupación entre aplicaciones
+AppRules.moveRules	¿Mover al nuevo grupo las reglas para todas las ventanas de estas aplicaciones? Se conservarán las reglas con condiciones.
+AppRules.previousTitle	El título ahora es único, pero antes se repetía. No se usará para restaurar el grupo.
 AppRules.handMadeGroups	Ventanas agrupadas manualmente
 AppRules.scanning	Escaneando…
 Workspaces.workspace	Espacio de trabajo

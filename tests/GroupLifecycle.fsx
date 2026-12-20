@@ -95,19 +95,38 @@ let main() =
     let deskOf (hwnd:IntPtr) =
         match hwnd.ToInt32() with 1 | 2 | 3 -> Some desk1 | 4 -> Some desk2 | _ -> None
     let chromeGroup, explorerGroup = List2([IntPtr(2)]), List2([IntPtr(1)])
-    let pickFrom groups (hwnd:int) =AutoGroup.pick id (fun _ -> false) pathOf deskOf (List2(groups)) (IntPtr(hwnd))
+    let pickFrom groups (hwnd:int) = AutoGroup.pick true id (fun _ -> AutoGroup.Automatic) pathOf deskOf (List2(groups)) (IntPtr(hwnd))
     let picked expected result = match result with Some g -> obj.ReferenceEquals(g, expected) | None -> false
-    // A manual group is never a fallback destination for automatic placement.
     let handMade = List2([IntPtr(1);IntPtr(2)])
-    let handPick groups (hwnd:int) =AutoGroup.pick id (fun g -> obj.ReferenceEquals(g,handMade)) pathOf deskOf (List2(groups)) (IntPtr(hwnd))
-    check (picked explorerGroup (handPick [handMade; explorerGroup] 3))
+    let otherManual = List2([IntPtr(6)])
+    let detached,another = List2([7n]),List2([8n])
+    let kind group =
+        if obj.ReferenceEquals(group,explorerGroup) then AutoGroup.Automatic
+        elif obj.ReferenceEquals(group,detached) || obj.ReferenceEquals(group,another) then AutoGroup.Detached
+        else AutoGroup.Manual
+    let handPick fresh groups (hwnd:int) =
+        AutoGroup.pick fresh id kind pathOf
+            (fun w -> if List.contains w [6n;7n;8n] then Some desk1 else deskOf w) (List2(groups)) (IntPtr(hwnd))
+    check (picked explorerGroup (handPick true [handMade; explorerGroup] 3))
           "Auto-grouping put a new window into a group made by hand ahead of its app's own group"
-    check ((handPick [handMade] 3).IsNone && handPick [handMade] 4 = None)
-          "Auto-grouping added a new window to a manual group"
+    check (picked handMade (handPick true [handMade] 3)) "A new window missed its only manual group"
+    check (handPick true [handMade; otherManual] 3 = None) "A new window chose between two manual groups"
+    check (picked detached (handPick true [handMade;detached] 3))
+          "The detached tab did not start its own automatic group ahead of the original mixed group"
+    check (picked explorerGroup (handPick true [detached;handMade;explorerGroup] 3))
+          "A detached tab took a new window away from an existing automatic group"
+    check (picked detached (handPick true [handMade;detached;another] 3) &&
+           picked another (handPick true [another;handMade;detached] 3))
+          "The most recently used detached tab did not start the automatic group"
+    check (handPick false [detached] 3=None && handPick true [detached] 4=None)
+          "An existing window or one on another desktop reclaimed a detached tab"
+    check (handPick false [handMade] 3 = None) "Regrouping moved an existing window into a manual group"
+    check (handPick true [handMade] 4 = None && handPick true [handMade] 5 = None)
+          "A new window followed a manual group without a shared desktop"
     check (pickFrom [chromeGroup; explorerGroup] 4 = None) "Auto-grouping joined a window to a group on another virtual desktop"
     check (picked explorerGroup (pickFrom [chromeGroup; explorerGroup] 3)) "Auto-grouping missed a group on the same virtual desktop"
     let installedPath hwnd = if hwnd=IntPtr(1) then @"C:\Windows\explorer.exe" else @"D:\Updated\EXPLORER.exe"
-    check (picked explorerGroup (AutoGroup.pick id (fun _ -> false) installedPath deskOf (List2([explorerGroup])) (IntPtr(3))))
+    check (picked explorerGroup (AutoGroup.pick true id (fun _ -> AutoGroup.Automatic) installedPath deskOf (List2([explorerGroup])) (IntPtr(3))))
           "Same-name executables in different directories did not share an automatic group"
     check (pickFrom [chromeGroup; explorerGroup] 5=None) "An unresolved new window joined another desktop's taskbar group"
     let unknownGroup = List2([IntPtr(5)])

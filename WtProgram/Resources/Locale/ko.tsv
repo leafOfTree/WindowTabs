@@ -1250,6 +1250,9 @@ AppRules.windowsApps	Windows 앱
 AppRules.temporaryGroup	이 앱에서는 탭이 꺼져 있습니다. WindowTabs를 다시 시작하면 이 창은 그룹으로 돌아오지 않습니다.
 AppRules.unidentifiedWindow	WindowTabs에서 이 창을 식별할 수 없어 다시 시작해도 원래 그룹으로 되돌릴 수 없습니다.
 AppRules.notKept	다른 창에서 같은 제목을 사용한 적이 있어 WindowTabs를 다시 시작해도 이 창은 그룹으로 돌아오지 않습니다.
+AppRules.saveRule	앱 간 그룹화 규칙으로 저장
+AppRules.moveRules	이 앱의 모든 창에 적용되는 기존 규칙을 새 그룹으로 옮길까요? 조건부 규칙은 유지됩니다.
+AppRules.previousTitle	현재는 고유하지만 이전에 중복된 제목입니다. 그룹 복원에 사용되지 않습니다.
 AppRules.handMadeGroups	수동으로 그룹화한 창
 AppRules.scanning	스캔 중…
 Workspaces.workspace	작업 공간

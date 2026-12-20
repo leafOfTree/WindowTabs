@@ -1250,6 +1250,9 @@ AppRules.windowsApps	Aplikasi Windows
 AppRules.temporaryGroup	Tab dinonaktifkan untuk aplikasi ini. Jendela ini tidak akan kembali ke grup saat WindowTabs dimulai ulang.
 AppRules.unidentifiedWindow	WindowTabs tidak dapat mengenali jendela ini sehingga jendela tidak akan kembali ke grup saat WindowTabs dimulai ulang.
 AppRules.notKept	Jendela lain pernah menggunakan judul yang sama. Jendela ini tidak akan kembali ke grup saat WindowTabs dimulai ulang.
+AppRules.saveRule	Simpan sebagai aturan pengelompokan lintas aplikasi
+AppRules.moveRules	Pindahkan aturan untuk semua jendela aplikasi ini ke grup baru? Aturan bersyarat akan tetap di tempatnya.
+AppRules.previousTitle	Judul ini sekarang unik, tetapi sebelumnya dipakai bersama. Judul ini tidak akan digunakan untuk memulihkan grup.
 AppRules.handMadeGroups	Jendela yang dikelompokkan secara manual
 AppRules.scanning	Memindai…
 Workspaces.workspace	Ruang kerja

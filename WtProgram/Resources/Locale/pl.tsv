@@ -1250,6 +1250,9 @@ AppRules.windowsApps	Aplikacje Windows
 AppRules.temporaryGroup	Karty są wyłączone dla tej aplikacji. Po ponownym uruchomieniu WindowTabs to okno nie wróci do grupy.
 AppRules.unidentifiedWindow	WindowTabs nie rozpoznaje tego okna, więc po ponownym uruchomieniu nie doda go z powrotem do grupy.
 AppRules.notKept	Inne okno miało taki sam tytuł. Po ponownym uruchomieniu WindowTabs to okno nie wróci do grupy.
+AppRules.saveRule	Zapisz jako regułę grupowania różnych aplikacji
+AppRules.moveRules	Przenieść reguły dla wszystkich okien tych aplikacji do nowej grupy? Reguły warunkowe pozostaną bez zmian.
+AppRules.previousTitle	Ten tytuł jest teraz unikatowy, ale wcześniej się powtarzał. Nie posłuży do przywracania grupy.
 AppRules.handMadeGroups	Ręcznie zgrupowane okna
 AppRules.scanning	Skanowanie…
 Workspaces.workspace	Obszar roboczy

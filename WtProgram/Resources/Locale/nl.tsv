@@ -1250,6 +1250,9 @@ AppRules.windowsApps	Windows-apps
 AppRules.temporaryGroup	Tabbladen zijn uitgeschakeld voor deze app. Dit venster keert niet terug in de groep als u WindowTabs opnieuw start.
 AppRules.unidentifiedWindow	WindowTabs herkent dit venster niet en kan het na een herstart daarom niet terugplaatsen in de groep.
 AppRules.notKept	Een ander venster had dezelfde titel. Dit venster keert niet terug in de groep als u WindowTabs opnieuw start.
+AppRules.saveRule	Opslaan als groepsregel voor meerdere apps
+AppRules.moveRules	Bestaande regels voor alle vensters van deze apps naar de nieuwe groep verplaatsen? Voorwaardelijke regels blijven staan.
+AppRules.previousTitle	Deze titel is nu uniek, maar was eerder gedeeld. De titel wordt niet gebruikt om de groep te herstellen.
 AppRules.handMadeGroups	Handmatig gegroepeerde vensters
 AppRules.scanning	Scannen…
 Workspaces.workspace	Werkruimte

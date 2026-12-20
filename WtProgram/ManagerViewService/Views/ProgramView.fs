@@ -66,9 +66,6 @@ type ProgramView() as this=
             showColors items
             list.Roots.AddRange(items)
             list.Rebuild()
-            panel.Description <-
-                if items |> List.exists(fun item -> item.WarningTip<>"") then tr Strings.AppRules.permissionGuide
-                else ""
             panel.Status <- ""),
         ImgHelper.disposeItems,
         (fun error -> panel.Status <- tr (Strings.AppRules.scanFailed error.Message)))

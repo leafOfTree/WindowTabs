@@ -1250,6 +1250,9 @@ AppRules.windowsApps	Windows uygulamaları
 AppRules.temporaryGroup	Bu uygulama için sekmeler kapalı. WindowTabs yeniden başlatıldığında bu pencere gruba geri dönmez.
 AppRules.unidentifiedWindow	WindowTabs bu pencereyi tanıyamadığı için yeniden başlatıldığında pencereyi gruba geri ekleyemez.
 AppRules.notKept	Başka bir pencere de aynı başlığı kullandı. WindowTabs yeniden başlatıldığında bu pencere gruba geri dönmez.
+AppRules.saveRule	Uygulamalar arası gruplama kuralı olarak kaydet
+AppRules.moveRules	Bu uygulamaların tüm pencereleri için mevcut kurallar yeni gruba taşınsın mı? Koşullu kurallar korunur.
+AppRules.previousTitle	Bu başlık şimdi benzersiz ancak daha önce ortaktı. Grubu geri yüklemek için kullanılmaz.
 AppRules.handMadeGroups	Elle gruplandırılmış pencereler
 AppRules.scanning	Taranıyor…
 Workspaces.workspace	Çalışma alanı

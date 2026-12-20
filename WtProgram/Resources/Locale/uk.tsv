@@ -1250,6 +1250,9 @@ AppRules.windowsApps	Програми Windows
 AppRules.temporaryGroup	Для цієї програми вкладки вимкнено. Після перезапуску WindowTabs це вікно не повернеться до групи.
 AppRules.unidentifiedWindow	WindowTabs не може розпізнати це вікно, тому після перезапуску воно не повернеться до групи.
 AppRules.notKept	Інше вікно мало такий самий заголовок. Після перезапуску WindowTabs це вікно не повернеться до групи.
+AppRules.saveRule	Зберегти як правило групування різних програм
+AppRules.moveRules	Перенести правила для всіх вікон цих програм до нової групи? Умовні правила залишаться на місці.
+AppRules.previousTitle	Зараз заголовок унікальний, але раніше повторювався. Він не використовуватиметься для відновлення групи.
 AppRules.handMadeGroups	Вікна, згруповані вручну
 AppRules.scanning	Сканування…
 Workspaces.workspace	Робочий простір

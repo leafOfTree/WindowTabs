@@ -1250,6 +1250,9 @@ AppRules.windowsApps	Windows 应用
 AppRules.temporaryGroup	此应用未启用标签。重启 WindowTabs 后，此窗口不会自动回到该分组。
 AppRules.unidentifiedWindow	WindowTabs 无法识别此窗口，重启后无法将它放回原分组。
 AppRules.notKept	其他窗口用过相同的标题。重启 WindowTabs 后，此窗口不会自动回到该分组。
+AppRules.saveRule	保存为跨应用分组规则
+AppRules.moveRules	部分应用已有分组规则。要把这些应用的全部窗口规则移到新分组吗？按条件匹配的规则会保留。
+AppRules.previousTitle	此标题目前唯一，但过去曾被多个窗口同时使用。重启后不会按此标题恢复分组。
 AppRules.handMadeGroups	手动分组的窗口
 AppRules.scanning	正在扫描…
 Workspaces.workspace	工作区
