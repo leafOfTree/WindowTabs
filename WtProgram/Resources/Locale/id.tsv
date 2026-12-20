@@ -722,6 +722,7 @@ Commands.addExisting.keywords	gabung tambah jendela
 Commands.moveTabToGroup.caption	Pindahkan tab ke grup…
 Commands.moveTabToGroup.description	Pilih grup tujuan untuk tab aktif. Cari berdasarkan nama grup atau judul salah satu tab di dalamnya.
 Commands.moveTabToGroup.keywords	gabung pindah
+Commands.restoreAllGroupDefaults	Atur ulang semua
 Commands.groupNote	Hanya berlaku untuk grup ini. Nilai bawaan di Pengaturan berlaku untuk grup baru.
 Commands.iconsOnly.description	Menyembunyikan judul tab dalam grup ini. Jalankan kembali perintah ini untuk menampilkannya lagi.
 Commands.iconsOnly.keywords	judul ringkas

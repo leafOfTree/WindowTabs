@@ -361,6 +361,13 @@ type GroupCommand =
     | ToggleKeepWindowSizes
     | ToggleInactiveOffScreen
     | SetTabDock of TabDock
+    | UseGlobalAutoHide
+    | UseGlobalIcons
+    | UseGlobalWidth
+    | UseGlobalTaskbar
+    | SetGroupColumnWidth of int
+    | UseGlobalDock
+    | UseGlobalAlignment
     | SetTabAlignment of Bemo.TabAlignment
     /// "Never", "Maximized" or "Always", for this group.
     | SetAutoHide of string
@@ -390,7 +397,7 @@ type IDesktop =
     abstract member isDragging : bool
     abstract member isEmpty : bool
     abstract member createGroup: bool -> IGroup
-    abstract member restartGroup: IntPtr * bool -> unit
+    abstract member restartGroup: IntPtr * bool option -> unit
     abstract member groups : List2<IGroup>
     abstract member groupExited: IEvent<IGroup>
     abstract member groupRemoved: IEvent<IGroup>

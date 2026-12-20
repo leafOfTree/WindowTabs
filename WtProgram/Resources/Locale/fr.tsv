@@ -722,6 +722,7 @@ Commands.addExisting.keywords	fusionner joindre fenêtre
 Commands.moveTabToGroup.caption	Déplacer l’onglet vers un groupe…
 Commands.moveTabToGroup.description	Choisissez le groupe de destination de l’onglet actif. Recherchez-le par son nom ou par le titre de l’un de ses onglets.
 Commands.moveTabToGroup.keywords	joindre fusionner
+Commands.restoreAllGroupDefaults	Tout réinitialiser
 Commands.groupNote	Cette modification ne s’applique qu’à ce groupe. Pour modifier la valeur par défaut des nouveaux groupes, ouvrez les paramètres.
 Commands.iconsOnly.description	Masque les titres des onglets de ce groupe. Relancez la commande pour les réafficher.
 Commands.iconsOnly.keywords	titres compact

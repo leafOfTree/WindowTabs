@@ -722,6 +722,7 @@ Commands.addExisting.keywords	창 합치기 그룹 추가
 Commands.moveTabToGroup.caption	탭을 그룹으로 이동…
 Commands.moveTabToGroup.description	현재 탭을 옮길 그룹을 선택합니다. 그룹 이름이나 그룹에 있는 탭의 제목으로 검색할 수 있습니다.
 Commands.moveTabToGroup.keywords	합치기 추가
+Commands.restoreAllGroupDefaults	모두 재설정
 Commands.groupNote	이 그룹에만 적용되며, 설정 창의 값은 새 그룹에 적용됩니다.
 Commands.iconsOnly.description	이 그룹의 탭 제목을 숨깁니다. 명령을 다시 실행하면 제목이 표시됩니다.
 Commands.iconsOnly.keywords	제목 간단히

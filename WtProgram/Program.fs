@@ -1340,7 +1340,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                 for info in groups do
                     info.captureLayout(fun result ->
                         (match result with
-                         | Some(_,order,split) ->
+                         | Some(_,_,order,split) ->
                              orders.[info.hwnd] <- order
                              (match split with
                               | Some(_,frame,panes) -> captured.[info.hwnd] <- (SplitPersistence.rebuildAll panes,frame)

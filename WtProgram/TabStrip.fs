@@ -94,13 +94,17 @@ type TabStrip(monitor:ITabStripMonitor) as this =
     let numberBadgeKeysCell = Bemo.Cell<string * string>(Cell, (SettingsCatalog.textDefault "numberLeaderKeys",""), (=))
     let numberBadgesCell = Bemo.Cell<bool>(Cell, false, (=))
     /// Seeded by the setting; the group's own choice then goes with its tab layout.
-    let iconOnlyCell = Cell.create(Services.settings.getValue("showIconsOnly").cast<bool>())
-    let dockCell = Cell.create(
-        match Services.settings.getValue("tabPosition") :?> string with
+    let mutable defaultIcons = Services.settings.getValue("showIconsOnly").cast<bool>()
+    let mutable iconsChosen = false
+    let iconOnlyCell = Cell.create(defaultIcons)
+    let parseDock = function
         | "Left" -> TabDockLeft
         | "Right" -> TabDockRight
         | "Bottom" -> TabDockBottom
-        | _ -> TabDockTop)
+        | _ -> TabDockTop
+    let mutable defaultDock = parseDock (Services.settings.getValue("tabPosition") :?> string)
+    let dockCell = Cell.create(defaultDock)
+    let mutable dockChosen = false
     let scrollOffsetCell = Cell.create(0)
     let scrollExpansionCell = Cell.create(0.0f)
     let mutable scrollHover = false
@@ -108,7 +112,9 @@ type TabStrip(monitor:ITabStripMonitor) as this =
     let scrollAnimation = new Timer(Interval=15)
     let dockChangedEvent = Event<unit>()
     let layoutChangedEvent = Event<bool>()
-    let mutable columnWidthValue = Services.settings.getValue("tabColumnWidth") :?> int
+    let mutable defaultWidth = Services.settings.getValue("tabColumnWidth") :?> int
+    let mutable widthChosen = false
+    let mutable columnWidthValue = defaultWidth
     let mutable columnResize : (int*int*bool) option = None
     /// A press on the column edge changes nothing until the edge first moves.
     let mutable columnResized = false
@@ -121,11 +127,8 @@ type TabStrip(monitor:ITabStripMonitor) as this =
             "Center", TabCenter
             "Right", TabRight
         ]
-    let alignmentDefault = 
-        let alignmentDefault = Services.settings.getValue("alignment").cast<string>()
-        match alignmentMap.TryFind alignmentDefault with
-        | Some align -> align
-        | None -> TabCenter
+    let mutable defaultAlignment = Services.settings.getValue("alignment").cast<string>()
+    let alignmentDefault = alignmentMap.TryFind defaultAlignment |> Option.defaultValue TabCenter
     let alignment = Cell.create(Map2(List2([(TabUp,alignmentDefault);(TabDown,alignmentDefault)])))
     let mutable alignmentOverrides = Set.empty
     let capturedCell = Bemo.Cell<Option<Tab*TabPart>>(Cell, None, (=))
@@ -756,7 +759,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
                 let next = between SettingsCatalog.columnWidthRange (width+(if growsRight then logical else -logical))
                 if next<>width then columnResized <- true
                 // Pulling the edge out of an icons-only column shows the titles.
-                if columnResized then this.setColumnWidth(next,next<>width)
+                if columnResized then this.setColumnWidth(next,next<>width,true)
             | _,Some(start,offset) ->
                 let travel = this.ts.scrollTrack.height-(this.ts.scrollThumb |> Option.map(fun thumb -> thumb.height) |> Option.defaultValue 0)
                 if travel>0 then this.scrollColumnTo(offset+(pt.y-start)*this.ts.scrollMaximum/travel)
@@ -1123,52 +1126,83 @@ type TabStrip(monitor:ITabStripMonitor) as this =
 
     member this.tabSprites = this.ts.tabSprites
             
-    member this.isIconOnly 
+    member this.iconChoice = if iconsChosen then Some iconOnlyCell.value else None
+    member this.iconSetting = iconOnlyCell.value
+    member this.restoreIcons choice =
+        let value = defaultArg choice defaultIcons
+        if iconsChosen<>choice.IsSome || iconOnlyCell.value<>value then
+            iconsChosen <- choice.IsSome
+            iconOnlyCell.set(value)
+            dockChangedEvent.Trigger()
+            layoutChangedEvent.Trigger(iconsChosen)
+
+    member this.setDefaultIcons value =
+        defaultIcons <- value
+        if not iconsChosen then this.restoreIcons None
+
+    member this.isIconOnly
         with get() = iconOnlyCell.value || (this.isVertical && columnWidthValue=fst SettingsCatalog.columnWidthRange)
         and set(value) =
-            if value<>this.isIconOnly then
-                iconOnlyCell.set(value)
-                if this.isVertical && not value && columnWidthValue=fst SettingsCatalog.columnWidthRange then this.columnWidth <- SettingsCatalog.columnWidthDefault
-                else
-                    dockChangedEvent.Trigger()
-                    layoutChangedEvent.Trigger(true)
+            this.restoreIcons(Some value)
+            if this.isVertical && not value && columnWidthValue=fst SettingsCatalog.columnWidthRange then
+                this.columnWidth <- SettingsCatalog.columnWidthDefault
 
     member this.dock
         with get() = dockCell.value
-        and set(value) =
-            // A new edge can be off screen. Keep the anchor only while restoring the initial dock.
-            if value<>dockCell.value && ownerFrame.IsSome then dropFrame <- None
-            this.hideTitle()
-            endInward <- None
-            try
-                this.withUpdate(fun () ->
-                    slideCell.set(None)
-                    heldLayoutCell.set(None)
-                    scrollOffsetCell.set(0)
-                    dockPendingCell.set(value<>dockCell.value)
-                    dockCell.set(value)
-                    this.ensureSelectedVisible())
-                dockChangedEvent.Trigger()
-                layoutChangedEvent.Trigger(true)
-            finally
-                // Placed by now; if nothing placed it, draw as it stands.
-                this.withUpdate(fun () -> dockPendingCell.set(false))
+        and set(value) = this.applyDock(value,true)
+
+    member internal this.globalDock = defaultDock
+    member internal this.globalAlignment = alignmentMap.TryFind defaultAlignment |> Option.defaultValue TabCenter
+    member this.dockChoice = if dockChosen then Some dockCell.value else None
+    member this.restoreDock choice = this.applyDock(defaultArg choice defaultDock,choice.IsSome)
+    member this.setDefaultDock value =
+        defaultDock <- parseDock value
+        if not dockChosen then this.restoreDock None
+
+    member private this.applyDock(value,chosen) =
+        dockChosen <- chosen
+        // A new edge can be off screen. Keep the anchor only while restoring the initial dock.
+        if value<>dockCell.value && ownerFrame.IsSome then dropFrame <- None
+        this.hideTitle()
+        endInward <- None
+        try
+            this.withUpdate(fun () ->
+                slideCell.set(None)
+                heldLayoutCell.set(None)
+                scrollOffsetCell.set(0)
+                dockPendingCell.set(value<>dockCell.value)
+                dockCell.set(value)
+                this.ensureSelectedVisible())
+            dockChangedEvent.Trigger()
+            layoutChangedEvent.Trigger(chosen)
+        finally
+            // Placed by now; if nothing placed it, draw as it stands.
+            this.withUpdate(fun () -> dockPendingCell.set(false))
 
     member this.layoutChanged = layoutChangedEvent.Publish
     member this.dockChanged = dockChangedEvent.Publish
     member this.columnWidth
         with get() = columnWidthValue
-        and set(value) = this.setColumnWidth(value,false)
+        and set(value) = this.setColumnWidth(value,false,true)
+
+    member this.widthChoice = if widthChosen then Some columnWidthValue else None
+    member this.restoreWidth choice = this.setColumnWidth(defaultArg choice defaultWidth,false,choice.IsSome)
+    member this.setDefaultWidth value =
+        defaultWidth <- value
+        if not widthChosen then this.restoreWidth None
 
     /// Only the column edge reveals titles: a width from a layout or the settings keeps icons only.
-    member private this.setColumnWidth(value,revealTitles) =
+    member private this.setColumnWidth(value,revealTitles,chosen) =
         let next = between SettingsCatalog.columnWidthRange value
         let reveal = revealTitles && iconOnlyCell.value
-        if reveal then iconOnlyCell.set(false)
-        if next<>columnWidthValue || reveal then
+        if reveal then
+            iconsChosen <- true
+            iconOnlyCell.set(false)
+        if next<>columnWidthValue || reveal || widthChosen<>chosen then
+            widthChosen <- chosen
             columnWidthValue <- next
             dockChangedEvent.Trigger()
-            layoutChangedEvent.Trigger(true)
+            layoutChangedEvent.Trigger(chosen)
 
     member private this.isColumnResizeEdge(pt:Pt) =
         if not this.isVertical || this.isShrunk || not (Rect(Pt(),this.size).containsPoint pt) then false
@@ -1361,6 +1395,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
     member this.getAlignment direction = alignment.value.find(direction)
 
     /// The alignments chosen for this strip alone, which the default no longer changes.
+    member this.inheritsAlignment = alignmentOverrides.IsEmpty
     member this.alignmentChoices = alignmentOverrides |> Set.toList |> List.map(fun direction -> direction, alignment.value.find direction)
 
     /// An alignment chosen puts a dragged row back on it.
@@ -1575,11 +1610,12 @@ type TabStrip(monitor:ITabStripMonitor) as this =
     /// A shortcut can temporarily replace both a dragged position and inherited alignments.
     member this.restoreAlignment(choices,position) =
         alignmentOverrides <- Set.empty
-        this.setDefaultAlignment(Services.settings.getValue "alignment" :?> string)
+        this.setDefaultAlignment defaultAlignment
         List.iter this.setAlignment choices
         this.position <- position
 
     member this.setDefaultAlignment(value:string) =
+        defaultAlignment <- value
         let next = alignmentMap.TryFind(value) |> Option.defaultValue TabCenter
         alignment.map(fun current ->
             [TabUp;TabDown] |> List.fold (fun result direction ->

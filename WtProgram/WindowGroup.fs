@@ -190,6 +190,7 @@ module TabOrder =
 /// Native window properties survive WindowTabs restarts and expire with their owning HWND.
 module WindowTabLayout =
     let private key = "WindowTabs.TabLayout.v1"
+    let private defaultsKey = "WindowTabs.ColumnDefaults.v1"
     // Two positive 32-bit properties keep the shape and the RGB or palette choice
     // across restarts without changing the existing layout marker.
     let private borderKey = "WindowTabs.Border.v1"
@@ -226,12 +227,17 @@ module WindowTabLayout =
         | None ->
             WinUserApi.RemoveProp(hwnd,borderKey) |> ignore
             WinUserApi.RemoveProp(hwnd,colorKey) |> ignore
+        let defaults = (if layout.inheritWidth then 1 else 0) ||| (if layout.inheritIcons then 2 else 0)
+        if defaults=0 then WinUserApi.RemoveProp(hwnd,defaultsKey) |> ignore
+        else WinUserApi.SetProp(hwnd,defaultsKey,IntPtr(defaults)) |> ignore
         let dock = match layout.dock with TabDockTop -> 0 | TabDockBottom -> 1 | TabDockLeft -> 2 | TabDockRight -> 3
         let alignment = function TabLeft -> 0 | TabCenter -> 1 | TabRight -> 2
         let width = between SettingsCatalog.columnWidthRange layout.columnWidth
         // A dragged row's place in 254 steps above the alignments; 0 for none, as before it was kept.
         let placed = match layout.position with Some fraction -> 1+int(Math.Round(254.0*max 0.0 (min 1.0 fraction))) | None -> 0
         let marker,_,_ = markers |> Array.find(fun (_,hide,keep) -> hide=layout.transparentMode && keep=layout.keepWindowSizes)
+        // Old markers have both low bits set and represent explicit saved values.
+        let marker = marker - (if layout.inheritDock then 1 else 0) - (if layout.inheritAlignment then 2 else 0)
         let value = (marker <<< 24) ||| width ||| (dock <<< 9) ||| (alignment layout.normalAlignment <<< 11) ||| (alignment layout.insideAlignment <<< 13) ||| (if layout.iconOnly then 1 <<< 15 else 0) ||| (placed <<< 16)
         WinUserApi.SetProp(hwnd,key,IntPtr(value)) |> ignore
 
@@ -242,11 +248,14 @@ module WindowTabLayout =
         let placed = int((value >>> 16) &&& 255L)
         // The old combined option added the second check automatically.
         let marker = match int (value >>> 24) with 0x5f -> 0x77 | tag -> tag
-        match markers |> Array.tryFind(fun (tag,_,_) -> marker=tag) with
+        match markers |> Array.tryFind(fun (tag,_,_) -> (marker ||| 3)=tag) with
         | Some(_,hide,keep) when width>=fst SettingsCatalog.columnWidthRange && width<=snd SettingsCatalog.columnWidthRange && normal<=2 && inside<=2 ->
             let alignment = function 0 -> TabLeft | 1 -> TabCenter | _ -> TabRight
             let dock = match int((value >>> 9) &&& 3L) with 0 -> TabDockTop | 1 -> TabDockBottom | 2 -> TabDockLeft | _ -> TabDockRight
-            Some {border=readBorder hwnd;dock=dock;columnWidth=width;normalAlignment=alignment normal;insideAlignment=alignment inside;iconOnly=value &&& 32768L <> 0L
+            let defaults = WinUserApi.GetProp(hwnd,defaultsKey).ToInt32()
+            Some {inheritWidth=defaults &&& 1<>0; inheritIcons=defaults &&& 2<>0
+                  border=readBorder hwnd;dock=dock;columnWidth=width;normalAlignment=alignment normal;insideAlignment=alignment inside;iconOnly=value &&& 32768L <> 0L
+                  inheritDock=marker &&& 1=0; inheritAlignment=marker &&& 2=0
                   transparentMode=hide; keepWindowSizes=keep
                   position=(if placed=0 then None else Some(float(placed-1)/254.0))}
         | _ -> None
@@ -365,9 +374,10 @@ module DragOutPlacement =
         let dock = layout.dock
         let always = buttonMode="Always"
         let height = appearance.tabHeight
-        let width = if layout.iconOnly then Dpi.scale 50 else appearance.tabMaxWidth
+        let onlyIcons = layout.iconOnly || ((dock=TabDockLeft || dock=TabDockRight) && layout.columnWidth=fst SettingsCatalog.columnWidthRange)
+        let width = if onlyIcons then Dpi.scale 50 else appearance.tabMaxWidth
         let contentWidth = width + (if always then TabAddButton.width height else 0)
-        let columnWidth = Dpi.scale (if layout.iconOnly then fst SettingsCatalog.columnWidthRange else layout.columnWidth)
+        let columnWidth = Dpi.scale (if onlyIcons then fst SettingsCatalog.columnWidthRange else layout.columnWidth)
         let measure (frame:Rect) =
             let decorator =
                 {windowBounds=frame; monitorBounds=List2(areas); decoratorHeight=height
@@ -389,7 +399,7 @@ module DragOutPlacement =
             let tabs = List2([drag.tab])
             let row : TabStripSprite<Tab> =
                 { tabs=Map2(); lorder=tabs; zorder=tabs; size=bounds.size; dock=dock
-                  appearance={appearance with tabMaxWidth=width}; onlyIcons=layout.iconOnly
+                  appearance={appearance with tabMaxWidth=width}; onlyIcons=onlyIcons
                   direction=(if (dock=TabDockBottom)<>strip.showInside then TabDown else TabUp)
                   alignment=(if strip.showInside then layout.insideAlignment else layout.normalAlignment)
                   centerShift=(if insideTop then float(appearance.tabIndentFlipped-appearance.tabIndentNormal)/2.0 else 0.0)
@@ -412,11 +422,13 @@ module GroupRestartState =
         if rank<=0 then None else
         let hide = match number hwnd "Hide" with 1 -> Some "Never" | 2 -> Some "Maximized" | 3 -> Some "Always" | _ -> None
         Some(rank-1,number hwnd "Active"=1,hide)
-    let save hwnd rank active hide =
+    let topmost hwnd = number hwnd "Topmost"=1
+    let save hwnd rank active hide topmost =
+        put hwnd "Topmost" (if topmost then 1 else 0)
         put hwnd "Order" (rank+1)
         put hwnd "Active" (if active then 1 else 0)
         put hwnd "Hide" (match hide with Some "Never" -> 1 | Some "Maximized" -> 2 | Some "Always" -> 3 | _ -> 0)
-    let clear hwnd = for key in ["Order";"Active";"Hide"] do WinUserApi.RemoveProp(hwnd,prefix+key) |> ignore
+    let clear hwnd = for key in ["Order";"Active";"Hide";"Topmost"] do WinUserApi.RemoveProp(hwnd,prefix+key) |> ignore
     let taskbar hwnd = match number hwnd "Taskbar" with 1 -> Some false | 2 -> Some true | _ -> None
     let saveTaskbar hwnd choice = put hwnd "Taskbar" (match choice with Some false -> 1 | Some true -> 2 | None -> 0)
 
@@ -921,15 +933,16 @@ module StandalonePinnedFrames =
         for hwnd in frames.Keys |> Seq.toArray do remove hwnd
         stopIfEmpty()
 
-/// What a group's tab menu chose for that group alone, carried over when the group is rebuilt.
+type GroupBehavior = { topmost:bool; autoHide:string option }
+
 type GroupMenuChoices = {
     alwaysOnTop: bool
     border: GroupBorderStyle option
-    iconOnly: bool
+    iconOnly: bool option
     transparentMode: bool
     keepWindowSizes: bool
-    dock: TabDock
-    columnWidth: int
+    dock: TabDock option
+    columnWidth: int option
     alignments: (TabDirection * Bemo.TabAlignment) list
     autoHideMode: string option }
 
@@ -1274,6 +1287,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         zorderCell.value.any((=) foregroundCell.value)
 
     member this.isSuperBarEnabled = enableSuperBar
+    member val isTaskbarChosen = false with get,set
     /// A tab was dragged into it, or it was made by dragging a tab out: only such groups are
     /// remembered after their windows close, as rules and auto grouping remake the others.
     member val restoringAfterRestart = false with get,set
@@ -2106,8 +2120,10 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     member this.tabLayout : GroupTabLayout = {
         border=borderOverride
         dock=this.ts.dock; columnWidth=this.ts.columnWidth
+        inheritWidth=this.ts.widthChoice.IsNone; inheritIcons=this.ts.iconChoice.IsNone
+        inheritDock=this.ts.dockChoice.IsNone; inheritAlignment=this.ts.inheritsAlignment
         normalAlignment=this.ts.getAlignment (this.ts.directionFor false); insideAlignment=this.ts.getAlignment (this.ts.directionFor true)
-        iconOnly=this.isIconOnly; position=this.ts.position; transparentMode=transparentModeChosen; keepWindowSizes=keepWindowSizesChosen }
+        iconOnly=this.ts.iconSetting; position=this.ts.position; transparentMode=transparentModeChosen; keepWindowSizes=keepWindowSizesChosen }
 
     member private this.saveTabLayout chosen =
         if chosen then hasSavedTabLayout <- true
@@ -2257,12 +2273,15 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     member this.applyTabLayout(layout:GroupTabLayout) =
         this.setBorder layout.border
         this.setWindowModes(layout.transparentMode,layout.keepWindowSizes)
-        this.ts.dock <- layout.dock
-        this.ts.columnWidth <- layout.columnWidth
-        this.ts.setAlignment(this.ts.directionFor false,layout.normalAlignment)
-        this.ts.setAlignment(this.ts.directionFor true,layout.insideAlignment)
-        this.ts.position <- layout.position
-        this.isIconOnly <- layout.iconOnly
+        this.ts.restoreDock (if layout.inheritDock then None else Some layout.dock)
+        this.ts.restoreWidth (if layout.inheritWidth then None else Some layout.columnWidth)
+        let choices =
+            if layout.inheritAlignment then [] else
+            [this.ts.directionFor false,layout.normalAlignment; this.ts.directionFor true,layout.insideAlignment]
+        this.ts.restoreAlignment(choices,layout.position)
+        this.ts.restoreIcons (if layout.inheritIcons then None else Some layout.iconOnly)
+        // Even a fully inherited workspace layout supersedes the first window's old choices.
+        this.saveTabLayout true
 
     /// The program a window belongs to, for what is remembered by app.
     member this.appPathOf(hwnd:IntPtr) =
@@ -2277,14 +2296,22 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         for direction in [TabUp;TabDown] do this.ts.setAlignment(direction,alignment)
         this.appPathOf hwnd |> Option.iter AppTabPositions.forget
 
+    member this.behavior = {topmost=topmostChosen; autoHide=Option.ofObj(this.bb.read<string>("autoHideMode",null))}
+
+    member this.applyBehavior (behavior:GroupBehavior) =
+        this.alwaysOnTop <- behavior.topmost
+        match behavior.autoHide with
+        | Some mode -> this.bb.write("autoHideMode",mode)
+        | None -> this.bb.clear "autoHideMode"
+
     member this.menuChoices = {
         alwaysOnTop = topmostChosen
         border = borderOverride
         transparentMode = transparentModeChosen
         keepWindowSizes = keepWindowSizesChosen
-        iconOnly = this.isIconOnly
-        dock = this.ts.dock
-        columnWidth = this.ts.columnWidth
+        iconOnly = this.ts.iconChoice
+        dock = this.ts.dockChoice
+        columnWidth = this.ts.widthChoice
         alignments = this.ts.alignmentChoices
         autoHideMode = Option.ofObj(this.bb.read<string>("autoHideMode", null)) }
 
@@ -2293,9 +2320,9 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         this.alwaysOnTop <- choices.alwaysOnTop
         this.updateGroupFrame()
         this.setWindowModes(choices.transparentMode,choices.keepWindowSizes)
-        this.ts.dock <- choices.dock
-        this.ts.columnWidth <- choices.columnWidth
-        this.isIconOnly <- choices.iconOnly
+        this.ts.restoreDock choices.dock
+        this.ts.restoreWidth choices.columnWidth
+        this.ts.restoreIcons choices.iconOnly
         choices.alignments |> List.iter this.ts.setAlignment
         choices.autoHideMode |> Option.iter(fun mode -> this.bb.write("autoHideMode", mode))
 
@@ -3089,6 +3116,13 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             | ToggleIconsOnly -> this.isIconOnly <- not this.isIconOnly
             | ToggleKeepWindowSizes -> if this.canChangeWindowBehavior then this.keepWindowSizes <- not this.keepWindowSizes
             | ToggleInactiveOffScreen -> if this.canChangeWindowBehavior then this.transparentMode <- not this.transparentMode
+            | UseGlobalIcons -> this.ts.restoreIcons None
+            | UseGlobalWidth -> this.ts.restoreWidth None
+            | UseGlobalAutoHide -> this.bb.clear "autoHideMode"
+            | UseGlobalTaskbar -> Services.desktop.restartGroup(this.hwnd,None)
+            | SetGroupColumnWidth width -> this.ts.columnWidth <- width
+            | UseGlobalDock -> this.ts.restoreDock None
+            | UseGlobalAlignment -> this.ts.restoreAlignment([],None)
             | SetTabDock dock -> this.ts.dock <- dock
             // The tabs' direction in view, as the tab menu's alignment items set.
             | SetTabAlignment alignment -> this.chooseAlignment(alignment,zorderCell.value.tryHead |> Option.defaultValue IntPtr.Zero)
@@ -3779,6 +3813,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
        if not isDestroyed.value && this.windows.contains(hwnd).not then
             if withDelay then System.Threading.Thread.Sleep(250)
             let restart = if this.restoringAfterRestart then GroupRestartState.read hwnd else None
+            if this.windows.isEmpty && restart.IsSome && GroupRestartState.topmost hwnd then topmostChosen <- true
             GroupRestartState.clear hwnd
             let window = this.os.windowFromHwnd(hwnd)
             if this.windows.isEmpty && not hasSavedTabLayout then
@@ -4066,7 +4101,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         if isDestroyed.value.not then
             let active = if this.isEmpty then IntPtr.Zero else this.topWindow
             let hide = Option.ofObj(this.bb.read<string>("autoHideMode",null))
-            this.lorder.list |> List.iteri(fun rank hwnd -> GroupRestartState.save hwnd rank (hwnd=active) hide)
+            this.lorder.list |> List.iteri(fun rank hwnd -> GroupRestartState.save hwnd rank (hwnd=active) hide topmostChosen)
             isDestroyed.set(true)
             stopNativeCaption()
             this.clearGroupFrame()

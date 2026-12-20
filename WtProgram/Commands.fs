@@ -316,6 +316,50 @@ module Commands =
     let private shownChoices hwnd =
         groupOf hwnd |> Option.bind(fun group -> match group with :? GroupInfo as info -> info.shownChoices | _ -> None)
     let private readAgain (group:IGroup) = match group with :? GroupInfo as info -> info.readShownChoices ignore | _ -> ()
+    let private groupDefaults =
+        let key = ChoiceShortcut.key "group-defaults"
+        let individual =
+            [ key "position", Strings.Settings.tabPosition.caption, UseGlobalDock, (fun (s:GroupChoicesShown) -> s.inheritDock)
+              key "alignment", Strings.Settings.tabAlignment.caption, UseGlobalAlignment, (fun s -> s.inheritAlignment)
+              key "auto-hide", Strings.Settings.autoHide.caption, UseGlobalAutoHide, (fun s -> s.autoHide.IsNone)
+              key "icons", Strings.TabMenu.showIconsOnly, UseGlobalIcons, (fun s -> s.inheritIcons)
+              key "width", Strings.Settings.tabColumnWidth.caption, UseGlobalWidth, (fun s -> s.inheritWidth)
+              key "taskbar", Strings.TabMenu.combineTaskbarIcons, UseGlobalTaskbar, (fun s -> s.inheritTaskbar)
+              "group-border-inherit", Strings.TabMenu.groupBorder, UseGlobalBorder, (fun s -> s.followsGlobalBorder) ]
+        // Changing the taskbar can rebuild the group, so apply it last.
+        let all = individual |> List.map (fun (_,_,command,_) -> command) |> List.sortBy (function UseGlobalTaskbar -> 1 | _ -> 0)
+        [ for id,label,command,inherits in individual do yield id,label,[command],inherits
+          yield key "all",Strings.Commands.restoreAllGroupDefaults,all,(fun _ -> false) ]
+    let private applyGroupDefaults commands = onGroup (fun g -> List.iter g.run commands; readAgain g)
+    let private globalLabel shown label command =
+        let setting id =
+            match (SettingsCatalog.find id).binding with
+            | Choice(key,values,_) ->
+                let current = Services.settings.getValue key :?> string
+                let labels =
+                    if id="tab-alignment" then
+                        let vertical = shown |> Option.exists(fun (s:GroupChoicesShown) -> s.dock=TabDockLeft || s.dock=TabDockRight)
+                        SettingsCatalog.alignmentLabels vertical
+                    else SettingsCatalog.choiceLabels id
+                List.zip values labels |> List.tryPick(fun (value,text) -> if value=current then Some text else None)
+            | _ -> None
+        let toggle key = Some(if Services.settings.getValue key :?> bool then Strings.TabSearch.on else Strings.TabSearch.off)
+        let value =
+            match command with
+            | UseGlobalDock -> setting "tab-position"
+            | UseGlobalAlignment -> setting "tab-alignment"
+            | UseGlobalAutoHide -> setting "auto-hide-tabs"
+            | UseGlobalIcons -> toggle "showIconsOnly"
+            | UseGlobalWidth -> Some(Strings.TabMenu.borderPixels (Services.settings.getValue "tabColumnWidth" :?> int))
+            | UseGlobalTaskbar -> toggle "combineIconsInTaskbar"
+            | UseGlobalBorder -> toggle "showGroupBorders"
+            | _ -> None
+        value |> Option.map (Strings.TabMenu.withValue label) |> Option.defaultValue label |> tr
+    let private resetGroupChoices hwnd =
+        let shown = shownChoices hwnd
+        [ for id,label,commands,inherits in groupDefaults ->
+            let text = match commands with [command] -> globalLabel shown label command | _ -> tr label
+            keyed id (choice text (if Option.exists inherits shown then "✓" else "") (fun () -> applyGroupDefaults commands hwnd)) ]
     let private windowBehavior id text command (selected:GroupChoicesShown -> bool) =
         let enabled hwnd = groupOf hwnd |> Option.exists(function :? GroupInfo as info -> info.group.canChangeWindowBehavior | _ -> false)
         { plain id text GroupCommands enabled (onGroup(fun g ->
@@ -347,7 +391,18 @@ module Commands =
     let private groupKey id value = ChoiceShortcut.key id (string value)
     let private borderColorKey value =
         ChoiceShortcut.key "group-border-color" (value |> Option.map Theme.formatTabColor |> Option.defaultValue "auto")
-    let private positionChoice = groupChoice (groupKey "group-tab-position") positions (fun shown -> Some shown.dock) SetTabDock
+    let private withGlobalChoice inherits command (current,options) =
+        let items hwnd =
+            let shown = shownChoices hwnd
+            let inherited = shown |> Option.exists inherits
+            let reset() = onGroup (fun g -> g.run command; readAgain g) hwnd
+            let items = options hwnd |> List.map(fun item ->
+                if inherited then {item with undo=Some reset; detail=""} else item)
+            items @ [choice (globalLabel shown Strings.TabMenu.useGlobalBorder command) (if inherited then "✓" else "") reset]
+        current,items
+    let private positionChoice =
+        groupChoice (groupKey "group-tab-position") positions (fun shown -> Some shown.dock) SetTabDock
+        |> withGlobalChoice (fun shown -> shown.inheritDock) UseGlobalDock
     let private borderChoice key choices field command =
         let current,options = groupChoice key choices (fun shown -> Some(field shown.border)) command
         let items hwnd =
@@ -399,10 +454,11 @@ module Commands =
             [ for text,value in optionsFor hwnd ->
                 { choice (tr text) (if tr text=ticked then "✓" else "") (apply value)
                     with shortcutKey=Some(key value); preview=before |> Option.map(fun _ -> apply value); undo=before |> Option.map apply } ]
-        current,options
+        withGlobalChoice (fun shown -> shown.inheritAlignment) UseGlobalAlignment (current,options)
     /// A group following the setting shows the setting's mode.
     let private autoHideChoice =
         groupChoice (groupKey "group-auto-hide") autoHides (fun shown -> Some(shown.autoHide |> Option.defaultWith(fun () -> Services.settings.getValue "autoHideMode" :?> string))) SetAutoHide
+        |> withGlobalChoice (fun shown -> shown.autoHide.IsNone) UseGlobalAutoHide
     /// A colour of the tab palette, as it shows on the bars of the current look.
     let private tabColour index =
         Theme.tabColor (Theme.darkBar (ThemeService.currentAppearance().tabNormalBgColor)) (PaletteColor index)
@@ -792,8 +848,22 @@ module Commands =
                     else
                         match shownChoices hwnd,WindowTabLayout.read hwnd with
                         | Some shown,_ -> Some shown.iconOnly
-                        | None,Some layout -> Some layout.iconOnly
-                        | None,None -> Some(Services.settings.getValue("showIconsOnly") :?> bool) }
+                        | None,Some layout when not layout.inheritIcons -> Some layout.iconOnly
+                        | None,_ -> Some(Services.settings.getValue("showIconsOnly") :?> bool) }
+        { choosing "group-defaults" Strings.Commands.groupDefaults GroupCommands hasGroup resetGroupChoices with
+            choiceLabels=List.map (fun (_,label,_,_) -> label) groupDefaults }
+        { plain "group-column-width" Strings.Commands.groupColumnWidth GroupCommands hasGroup ignore with
+            run=fun hwnd ->
+                let low,high = SettingsCatalog.columnWidthRange
+                let width = shownChoices hwnd |> Option.map(fun s -> s.columnWidth) |> Option.defaultWith(fun () -> Services.settings.getValue "tabColumnWidth" :?> int)
+                Ask { kind=NumberQuestion(low,high); live=false; prompt=tr Strings.Commands.groupColumnWidth.caption
+                      value=string width; hint=tr (Strings.TabSearch.numberPrompt low high)
+                      accept=fun typed ->
+                          match Int32.TryParse typed with
+                          | true,value when value>=low && value<=high ->
+                              onGroup (fun g -> g.run(SetGroupColumnWidth value); readAgain g) hwnd
+                              None
+                          | _ -> Some(tr (Strings.TabSearch.numberRefused low high)) } }
         { plain "group-border-visible" Strings.Commands.groupBorderVisible GroupCommands hasGroup (onGroup(fun g ->
               g.run ToggleGroupBorder
               readAgain g))
@@ -807,8 +877,9 @@ module Commands =
               g.run ToggleBorderTabs
               readAgain g))
             with state=fun hwnd -> shownChoices hwnd |> Option.map(fun shown -> shown.border.includeTabs) }
-        plain "group-border-inherit" Strings.Commands.useGlobalBorder GroupCommands hasGroup
-            (onGroup(fun g -> g.run UseGlobalBorder; readAgain g))
+        // Preserve existing shortcuts and gestures without a second palette entry.
+        { plain "group-border-inherit" Strings.Commands.useGlobalBorder GroupCommands hasGroup
+              (onGroup(fun g -> g.run UseGlobalBorder; readAgain g)) with listed=false }
         { choosing "group-border-width" Strings.Commands.borderWidth GroupCommands hasGroup (snd borderWidthChoice)
             with current=fst borderWidthChoice; choiceLabels=List.map fst GroupBorder.widths }
         { choosing "group-border-radius" Strings.Commands.borderRadius GroupCommands hasGroup (snd borderRadiusChoice)
@@ -817,7 +888,7 @@ module Commands =
             with current=fst borderOpacityChoice; choiceLabels=List.map fst GroupBorder.opacities }
         { choosing "group-border-color" Strings.Commands.borderColor GroupCommands hasGroup borderColors
             with current=borderColorNow; choiceLabels=Strings.TabMenu.borderHex :: List.map fst GroupBorder.colors }
-        { choosing "group-tab-position" Strings.Commands.groupTabPosition GroupCommands hasGroup (snd positionChoice) with current=fst positionChoice; choiceLabels=List.map fst positions }
+        { choosing "group-tab-position" Strings.Commands.groupTabPosition GroupCommands hasGroup (snd positionChoice) with current=fst positionChoice; choiceLabels=Strings.TabMenu.useGlobalBorder :: List.map fst positions }
         { plain "group-always-on-top" Strings.Commands.groupTopmost GroupCommands WinUserApi.IsWindow (fun hwnd ->
               match groupOf hwnd with
               | Some g -> g.run ToggleGroupTopmost; readAgain g
@@ -856,15 +927,15 @@ module Commands =
             (fun shown -> shown.keepWindowSizes)
         windowBehavior "group-inactive-off-screen" Strings.Commands.inactiveOffScreen ToggleInactiveOffScreen
             (fun shown -> shown.transparentMode)
-        { choosing "group-tab-alignment" Strings.Commands.groupTabAlignment GroupCommands hasGroup (snd alignmentChoice) with current=fst alignmentChoice; choiceLabels=SettingsCatalog.alignmentLabels false @ SettingsCatalog.alignmentLabels true }
-        { choosing "group-auto-hide" Strings.Commands.groupAutoHide GroupCommands hasGroup (snd autoHideChoice) with current=fst autoHideChoice; choiceLabels=List.map fst autoHides }
+        { choosing "group-tab-alignment" Strings.Commands.groupTabAlignment GroupCommands hasGroup (snd alignmentChoice) with current=fst alignmentChoice; choiceLabels=Strings.TabMenu.useGlobalBorder :: SettingsCatalog.alignmentLabels false @ SettingsCatalog.alignmentLabels true }
+        { choosing "group-auto-hide" Strings.Commands.groupAutoHide GroupCommands hasGroup (snd autoHideChoice) with current=fst autoHideChoice; choiceLabels=Strings.TabMenu.useGlobalBorder :: List.map fst autoHides }
         { plain "combine-group-taskbar-icons" Strings.Commands.combineGroupIcons GroupCommands hasGroup (onGroup(fun g ->
               match g with
               // From the group's thread, as its tab menu does: a group just rebuilt has no strip yet.
               // The palette shows the row again at once, before the rebuilt group is there.
               | :? GroupInfo as info ->
                   info.combiningTurnedTo <- Some(not info.isSuperBarEnabled)
-                  info.invokeGroup(fun () -> Services.desktop.restartGroup(info.group.hwnd,not info.isSuperBarEnabled))
+                  info.invokeGroup(fun () -> Services.desktop.restartGroup(info.group.hwnd,Some(not info.isSuperBarEnabled)))
               | _ -> ()))
           with state=fun hwnd -> groupOf hwnd |> Option.map combinesIcons }
         choosing "change-group-icon" Strings.Commands.changeGroupIcon GroupCommands canChangeGroupIcon (fun hwnd ->
@@ -1107,9 +1178,13 @@ module Commands =
                       List.ofArray (Array.zip ThemePresets.keys ThemePresets.names) @ [ThemePresets.customKey,Strings.Appearance.custom]
                   | _ -> []
               if not options.IsEmpty then yield! setting item options
+          for id,label,commands,_ in groupDefaults do
+              // The original border shortcut is already registered as a hidden command.
+              if id<>"group-border-inherit" then
+                  yield direct "group-defaults" id label (finished (applyGroupDefaults commands))
           yield! group "group-tab-position" (groupKey "group-tab-position") positions (fun g history key dock ->
               let set value = g.run(SetTabDock value)
-              history.Toggle(key,(g.ts.dock=dock),g.ts.dock,(fun () -> set dock),set))
+              history.Toggle(key,(g.ts.dock=dock),g.ts.dockChoice,(fun () -> set dock),g.ts.restoreDock))
           yield! group "group-tab-alignment" (groupKey "group-tab-alignment") horizontalAlignments (fun g history key alignment ->
               let ts = g.ts
               let current = ts.getAlignment(if ts.isVertical then TabUp else ts.direction)

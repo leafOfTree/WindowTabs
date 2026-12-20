@@ -722,6 +722,7 @@ Commands.addExisting.keywords	об’єднати додати вікно
 Commands.moveTabToGroup.caption	Перемістити вкладку до групи…
 Commands.moveTabToGroup.description	Виберіть групу, до якої слід перемістити активну вкладку. Знайти її можна за назвою групи або заголовком будь-якої вкладки в ній.
 Commands.moveTabToGroup.keywords	додати об’єднати
+Commands.restoreAllGroupDefaults	Скинути все
 Commands.groupNote	Зміна стосується лише цієї групи. Щоб змінити типове значення для нових груп, відкрийте налаштування.
 Commands.iconsOnly.description	Приховує заголовки вкладок у цій групі. Повторіть команду, щоб знову їх показати.
 Commands.iconsOnly.keywords	заголовки компактний

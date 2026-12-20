@@ -691,7 +691,8 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
     let setFooterNote note =
         footerNote <- note
         footer.Invalidate()
-    let programColumn = TreeListColumn("",160,(if pickMany.IsSome then SelectionMarkColumn else TextColumn),RightAligned=true)
+    // Match the name's 10 px inset plus the leading padding added by DrawText.
+    let programColumn = TreeListColumn("",160,(if pickMany.IsSome then SelectionMarkColumn else TextColumn),RightAligned=true,RightPadding=12)
     /// Each right-end text's width, measured once: the rows are measured again at every keystroke.
     let asideWidths = Collections.Generic.Dictionary<string,int>()
     let columns = [TreeListColumn("",0,TextColumn);programColumn]
@@ -895,7 +896,7 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
         list.CellGap <- if templates then 8 else 16
         columns.Head.Width <- if templates then 166 else 0
         programColumn.RightAligned <- not templates
-        programColumn.Width <- if templates then 0 else max 48 (min 300 (int(Math.Ceiling(float programWidth/Dpi.currentFactor()))+16))
+        programColumn.Width <- if templates then 0 else max 48 (min 300 (int(Math.Ceiling(float programWidth/Dpi.currentFactor()))+list.CellGap/2+programColumn.RightPadding))
         shown |> Array.iteri(fun index (item,entry) ->
             let aside = asides.[index]
             item.Values.[1] <- text aside

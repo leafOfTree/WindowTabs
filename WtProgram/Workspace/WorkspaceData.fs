@@ -42,7 +42,8 @@ module WorkspaceData =
             | "Left" -> TabDockLeft | "Right" -> TabDockRight
             | _ -> invalidArg "position" (tr Strings.Workspaces.invalidTabLayout)
         let keep = flag "keepWindowSizes" || flag "independentWindows"
-        { dock=dock; border=BorderSettings.read obj.["border"]
+        { dock=dock; inheritWidth=flag "inheritWidth"; inheritIcons=flag "inheritIcons"
+          inheritDock=flag "inheritDock"; inheritAlignment=flag "inheritAlignment"; border=BorderSettings.read obj.["border"]
           columnWidth=number obj "columnWidth" SettingsCatalog.columnWidthDefault |> between SettingsCatalog.columnWidthRange
           normalAlignment=alignment "normalAlignment"; insideAlignment=alignment "insideAlignment"
           // Workspaces saved before the choice was kept show their titles.
@@ -61,7 +62,9 @@ module WorkspaceData =
         let position = match layout.dock with TabDockTop -> "Horizontal" | TabDockBottom -> "Bottom" | TabDockLeft -> "Left" | TabDockRight -> "Right"
         let alignment = function TabLeft -> "Left" | TabCenter -> "Center" | TabRight -> "Right"
         let written =
-            JObject(JProperty("position",position),JProperty("columnWidth",between SettingsCatalog.columnWidthRange layout.columnWidth),
+            JObject(JProperty("inheritDock",layout.inheritDock),JProperty("inheritAlignment",layout.inheritAlignment),
+                    JProperty("inheritWidth",layout.inheritWidth),JProperty("inheritIcons",layout.inheritIcons),
+                    JProperty("position",position),JProperty("columnWidth",between SettingsCatalog.columnWidthRange layout.columnWidth),
                     JProperty("normalAlignment",alignment layout.normalAlignment),JProperty("insideAlignment",alignment layout.insideAlignment),
                     JProperty("iconsOnly",layout.iconOnly))
         layout.border |> Option.iter(fun style -> written.["border"] <- BorderSettings.write style)

@@ -32,6 +32,8 @@ module AutoGroup =
 /// side and alignment, and its own auto-hide mode, None while it follows the setting.
 /// `placed`: the tabs were dragged to a place of their own, so no alignment is theirs.
 type GroupChoicesShown = {
+    inheritDock:bool; inheritAlignment:bool
+    inheritWidth:bool; inheritIcons:bool; inheritTaskbar:bool; columnWidth:int
     dock:TabDock; alignment:Bemo.TabAlignment; placed:bool; autoHide:string option; iconOnly:bool
     alwaysOnTop:bool; keepWindowSizes:bool; transparentMode:bool
     border:GroupBorderStyle; followsGlobalBorder:bool }
@@ -155,6 +157,10 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
                 try
                     let ts : TabStrip = _group.ts
                     Some { dock=ts.dock
+                           inheritTaskbar=not _group.isTaskbarChosen
+                           inheritWidth=ts.widthChoice.IsNone; inheritIcons=ts.iconChoice.IsNone; columnWidth=ts.columnWidth
+                           inheritDock=ts.dockChoice.IsNone
+                           inheritAlignment=ts.inheritsAlignment && ts.position.IsNone
                            alignment=ts.getAlignment(if ts.isVertical then TabUp else ts.direction)
                            placed=ts.position.IsSome
                            autoHide=Option.ofObj(_group.bb.read<string>("autoHideMode",null))
@@ -172,7 +178,7 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
                 read()))
     /// The group's tab layout, its tabs in the strip's order and its split, read on the group's
     /// thread. Complete on the main STA, including when the group exits before its queued read.
-    member this.captureLayout(callback:(GroupTabLayout * IntPtr list * (bool * Rect * (IntPtr * SavedPane) list) option) option -> unit) =
+    member this.captureLayout(callback:(GroupTabLayout * GroupBehavior * IntPtr list * (bool * Rect * (IntPtr * SavedPane) list) option) option -> unit) =
         let mutable completed = false
         let mutable subscription : IDisposable option = None
         let complete result =
@@ -183,18 +189,18 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
         subscription <- Some(_group.exited.Subscribe(fun () -> desktopDispatcher.Post(fun () -> complete None)))
         if this.isExited then complete None
         else this.invokeGroup(fun () ->
-            let layout = _group.tabLayout,_group.lorder.list,_group.savedSplit
+            let layout = _group.tabLayout,_group.behavior,_group.lorder.list,_group.savedSplit
             desktopDispatcher.Post(fun () -> complete (Some layout)))
 
     member this.captureTabLayout(callback:GroupTabLayout option -> unit) =
-        this.captureLayout(fun captured -> callback (captured |> Option.map(fun (layout,_,_) -> layout)))
+        this.captureLayout(fun captured -> callback (captured |> Option.map(fun (layout,_,_,_) -> layout)))
 
     member this.isSuperBarEnabled = enableSuperBar
     /// What the palette turned combining to, while the group is rebuilt that way on its own
     /// thread: the group it replaces still says otherwise until then. Main thread only.
     member val combiningTurnedTo : bool option = None with get,set
     /// The group's tab menu chose whether to combine its taskbar icons, so the setting leaves it alone. Main thread only.
-    member val isTaskbarChosen = false with get, set
+    member this.isTaskbarChosen with get() = _group.isTaskbarChosen and set value = _group.isTaskbarChosen <- value
     member this.taskbarChoice = if this.isTaskbarChosen then Some enableSuperBar else None
     /// Its windows are moving to a group that replaces it. Main thread only.
     member val isRetiring = false with get, set
@@ -399,7 +405,10 @@ type Desktop(notify:IDesktopNotification, settings:ISettings, dispatcher:IDispat
             dispatcher.Post <| fun() ->
                 let group = old.cast<IGroup>()
                 let enableSuperBar = wanted()
-                if old.isExited || group.windows.isEmpty || enableSuperBar = old.isSuperBarEnabled then old.isRetiring <- false
+                if old.isExited || group.windows.isEmpty then old.isRetiring <- false
+                elif enableSuperBar = old.isSuperBarEnabled then
+                    old.isTaskbarChosen <- isTaskbarChosen
+                    old.isRetiring <- false
                 else
                     TemporaryState.run Services.program.suspendTabMonitoring Services.program.resumeTabMonitoring (fun () ->
                         let newGroup = this.createGroupInfo(enableSuperBar)
@@ -420,9 +429,12 @@ type Desktop(notify:IDesktopNotification, settings:ISettings, dispatcher:IDispat
                         group.windows.iter <| fun hwnd ->
                             newGroup.addAfterDetaching(old,hwnd,afterAdd=attached))
 
-    member this.restartGroup(groupHwnd, enableSuperBar) =
-        this.groups.tryFind(fun g -> g.hwnd = groupHwnd && not g.isRetiring && g.isSuperBarEnabled <> enableSuperBar)
-        |> Option.iter(fun g -> this.rebuildGroup(g, (fun () -> enableSuperBar), true))
+    member this.restartGroup(groupHwnd, choice:bool option) =
+        let wanted() = choice |> Option.defaultWith(fun () -> settings.getValue("combineIconsInTaskbar").cast<bool>())
+        this.groups.tryFind(fun g -> g.hwnd = groupHwnd && not g.isRetiring)
+        |> Option.iter(fun g ->
+            if g.isSuperBarEnabled = wanted() then g.isTaskbarChosen <- choice.IsSome
+            else this.rebuildGroup(g,wanted,choice.IsSome))
 
     /// Groups follow the setting unless their tab menu chose for them.
     member private this.combineTaskbarIcons(enabled) =

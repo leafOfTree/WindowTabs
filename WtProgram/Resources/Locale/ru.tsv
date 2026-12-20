@@ -722,6 +722,7 @@ Commands.addExisting.keywords	объединить добавить окно
 Commands.moveTabToGroup.caption	Переместить вкладку в группу…
 Commands.moveTabToGroup.description	Выберите группу для активной вкладки. Найти её можно по названию группы или заголовку любой из её вкладок.
 Commands.moveTabToGroup.keywords	добавить объединить
+Commands.restoreAllGroupDefaults	Сбросить всё
 Commands.groupNote	Изменение касается только этой группы. Чтобы изменить значение по умолчанию для новых групп, откройте настройки.
 Commands.iconsOnly.description	Скрывает заголовки вкладок в этой группе. Повторите команду, чтобы снова их показать.
 Commands.iconsOnly.keywords	заголовки компактный

@@ -132,7 +132,7 @@ let main() =
                                 member _.tabClose _ = ()
                                 member _.tabMoved(_,_) = ()
                                 member _.windowMsg _ = () }
-        let dragLayout = { border=None; dock=TabDockTop; columnWidth=220; normalAlignment=TabLeft; insideAlignment=TabLeft
+        let dragLayout = { border=None; dock=TabDockTop; columnWidth=220; inheritWidth=false;inheritIcons=false;inheritDock=false;inheritAlignment=false;normalAlignment=TabLeft; insideAlignment=TabLeft
                            iconOnly=false; position=None; transparentMode=false; keepWindowSizes=false }
         let dragOs = OS()
         Dpi.set 120
