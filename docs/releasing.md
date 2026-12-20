@@ -117,9 +117,9 @@ reviewed draft only after approval. Drafts never appear in the updater.
 
 ## Website and localized guide
 
-Edit [the homepage](../index.html) and the Markdown under
-[guide-site](../guide-site/). Use the same topic filenames and explicit
-section anchors in every language. The [VitePress configuration](../guide-site/.vitepress/config.mjs)
+Edit [the homepage](../website/index.html) and the Markdown under
+[website/guide](../website/guide/). Use the same topic filenames and explicit
+section anchors in every language. The [VitePress configuration](../website/guide/.vitepress/config.mjs)
 defines the navigation. Keep steps usable without playing the recordings.
 Check the English guide at `/guide/`, a translated article such as
 `/guide/zh/`, and the right-to-left layout in Arabic.
@@ -129,13 +129,13 @@ the Debug build with 32-bit Windows PowerShell on 64-bit Windows.
 
 ```powershell
 dotnet build WindowTabs.sln
-& "$env:WINDIR/SysWOW64/WindowsPowerShell/v1.0/powershell.exe" -NoProfile -ExecutionPolicy Bypass -File guide-site/.vitepress/commands/export.ps1
+& "$env:WINDIR/SysWOW64/WindowsPowerShell/v1.0/powershell.exe" -NoProfile -ExecutionPolicy Bypass -File website/guide/.vitepress/commands/export.ps1
 ```
 
-Run `npm ci --prefix guide-site` and `npm run build:homepage --prefix guide-site`
-to build the static site. The [Website workflow](../.github/workflows/website.yml)
-assembles the Pages artifact with `assets/`, `docs/images/` and the public
-root files. [check-site.py](../guide-site/check-site.py) checks language
+Run `npm ci --prefix website/guide` and `npm run build:homepage --prefix website/guide`
+to build the homepage and guide in `_site/`. The [Website workflow](../.github/workflows/website.yml)
+assembles the Pages artifact with `website/assets/`, `docs/images/` and the public
+files from `website/`. [check-site.py](../website/guide/check-site.py) checks language
 coverage, links, media and search entries. Pull requests touching the workflow's
 listed paths run the checks. Deployment runs from `main`. After deployment,
 check the homepage, language switching and stable download on `windowtabs.app`.

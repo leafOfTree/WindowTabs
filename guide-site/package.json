@@ -1,1 +1,0 @@
-{"name":"windowtabs-guide","private":true,"type":"module","scripts":{"dev":"vitepress dev","build":"vitepress build","preview":"vitepress preview","build:homepage":"vitepress build --outDir ../guide && node homepage.mjs"},"devDependencies":{"sirv":"^3.0.2","vitepress":"1.6.4"},"overrides":{"vite":"^6.4.6"}}

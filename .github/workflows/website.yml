@@ -5,15 +5,9 @@ on:
   pull_request:
     paths: &website-files
       - '.github/workflows/website.yml'
-      - 'guide-site/**'
+      - 'website/**'
       - 'WtProgram/Shared/Localization.fs'
-      - 'assets/**'
       - 'docs/images/**'
-      - 'index.html'
-      - 'privacy.html'
-      - 'CNAME'
-      - 'robots.txt'
-      - 'sitemap.xml'
   push:
     branches: [main]
     paths: *website-files
@@ -30,16 +24,16 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: guide-site/package-lock.json
-      - run: npm ci --prefix guide-site
-      - run: npm run build:homepage --prefix guide-site
+          cache-dependency-path: website/guide/package-lock.json
+      - run: npm ci --prefix website/guide
+      - run: npm run build:homepage --prefix website/guide
       - name: Assemble public files
         run: |
           mkdir -p _site/docs
-          cp -R privacy.html CNAME robots.txt sitemap.xml assets guide _site/
+          cp -R website/{privacy.html,CNAME,robots.txt,sitemap.xml,assets} _site/
           cp -R docs/images _site/docs/
       - name: Check the published site
-        run: python3 guide-site/check-site.py _site
+        run: python3 website/guide/check-site.py _site
       - uses: actions/upload-pages-artifact@v4
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:

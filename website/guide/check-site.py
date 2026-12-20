@@ -114,7 +114,7 @@ def check_languages(root, pages, errors):
     articles = {p.with_suffix(".html").name for p in source.glob("*.md")}
     commands = json.loads((source / ".vitepress/commands/en.json").read_text(encoding="utf-8"))
     homepage = pages[root / "index.html"]
-    registry = (source.parent / "WtProgram/Shared/Localization.fs").read_text(encoding="utf-8")
+    registry = (source.parents[1] / "WtProgram/Shared/Localization.fs").read_text(encoding="utf-8")
     table = registry.split("let languages =", 1)[1].split("|]", 1)[0]
     app_languages = set(re.findall(r'"([\w-]+)"\s*,\s*"[^"]+"\s*,\s*"[^"]+"', table))
     if homepage.choices.keys() != app_languages:

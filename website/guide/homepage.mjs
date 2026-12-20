@@ -24,6 +24,7 @@ export function homepage() {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  mkdirSync(new URL('_site/', root), { recursive: true })
-  writeFileSync(new URL('_site/index.html', root), homepage())
+  const output = new URL('../_site/', root)
+  mkdirSync(output, { recursive: true })
+  writeFileSync(new URL('index.html', output), homepage())
 }

@@ -1,6 +1,6 @@
 # Group editor
 
-[Edit groups](../guide-site/edit.md) lets the user rearrange windows on the
+[Edit groups](../website/guide/edit.md) lets the user rearrange windows on the
 current desktop and review the result before saving. The editor works on a
 snapshot. Applications can still open or close windows while the editor is
 open, so Save has to reconcile the draft with live membership.

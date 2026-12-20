@@ -1,6 +1,6 @@
 # Run with 32-bit Windows PowerShell after building WindowTabs.sln (Debug).
 $ErrorActionPreference = 'Stop'
-$exe = Resolve-Path "$PSScriptRoot/../../../WtProgram/bin/Debug/WindowTabs.exe"
+$exe = Resolve-Path "$PSScriptRoot/../../../../WtProgram/bin/Debug/WindowTabs.exe"
 $assembly = [Reflection.Assembly]::LoadFrom($exe)
 $registry = $assembly.GetType('Bemo.Commands').GetProperty('all').GetValue($null)
 foreach ($lang in 'en','zh','zh-Hant','ja','ko','ar','es','fr','de','pt-BR','it','nl','pl','id','tr','vi','ru','uk','hi','th') {
