@@ -1320,7 +1320,7 @@ Diagnostics.releasesHint	रिलीज़ देखें ↗
 Diagnostics.openCrashLog	क्रैश लॉग
 Diagnostics.resourcesTitle	संसाधन
 Diagnostics.resourcesHelp	देखें कि WindowTabs कितना CPU और कितनी मेमोरी इस्तेमाल कर रहा है।
-Diagnostics.chartsHelp	समय के साथ संसाधनों के उपयोग में बदलाव देखने के लिए रिकॉर्डिंग चालू करें।
+Diagnostics.chartsHelp	समय के साथ उपयोग में बदलाव देखने के लिए रिकॉर्डिंग चालू करें। रिकॉर्डिंग बंद करने पर पिछला रिकॉर्ड मिट जाता है।
 Diagnostics.charts	उपयोग के रुझान
 Diagnostics.advanced	उन्नत निदान
 Diagnostics.minutePeak	प्रति मिनट उच्चतम मान
@@ -1330,16 +1330,16 @@ Diagnostics.chartsSystemObjects	सिस्टम ऑब्जेक्ट
 Diagnostics.chartsWindowEvents	विंडो इवेंट
 Diagnostics.chartsGroupsTabs	समूह और टैब
 Diagnostics.pointForMeaning	मेमोरी का बँटवारा अनुमानित है। विवरण के लिए किसी आइटम पर पॉइंटर रखें।
-Diagnostics.privateMemoryMeaning	सिर्फ़ WindowTabs के लिए आवंटित मेमोरी। इसमें डिस्क पर भेजे गए पेज भी शामिल हैं।
-Diagnostics.dotNetObjectsMeaning	.NET ऑब्जेक्ट की मेमोरी। टैब के पूर्वावलोकन की मेमोरी अलग से गिनी जाती है।
-Diagnostics.heapFreeMeaning	नए ऑब्जेक्ट के लिए .NET हीप में आरक्षित जगह।
-Diagnostics.tabPicturesMeaning	टैब के पूर्वावलोकन में दिखाई जाने वाली हर छिपी विंडो का सबसे हाल का स्क्रीनशॉट।
+Diagnostics.privateMemoryMeaning	सिर्फ़ WindowTabs को आवंटित मेमोरी। इसका कुछ हिस्सा RAM से बाहर हो सकता है। इसे RAM के उपयोग में न जोड़ें।
+Diagnostics.dotNetObjectsMeaning	विंडो और समूह जैसे प्रोग्राम के डेटा के लिए इस्तेमाल होने वाली मेमोरी। इसमें टैब के पूर्वावलोकन शामिल नहीं हैं।
+Diagnostics.heapFreeMeaning	वह जगह जिसे ऐप दोबारा इस्तेमाल कर सकता है। यह अब भी मेमोरी के मौजूदा उपयोग में गिनी जाती है।
+Diagnostics.tabPicturesMeaning	टैब के पूर्वावलोकन के लिए सहेजी गई विंडो की छवियों में इस्तेमाल होने वाली मेमोरी का अनुमान।
 Diagnostics.compiledCodeMeaning	WindowTabs चलते समय .NET इस प्रोसेसर के लिए जो कोड कंपाइल करता है।
 Diagnostics.libraryDataMeaning	WindowTabs ने Windows और .NET की जो लाइब्रेरी लोड की हैं, उनका लिखने योग्य डेटा।
 Diagnostics.threadStacksMeaning	हर थ्रेड फ़ंक्शन कॉल और स्थानीय वेरिएबल के लिए जितनी मेमोरी इस्तेमाल करता है।
 Diagnostics.otherMemoryMeaning	वह मेमोरी जिसे ऊपर दी गई श्रेणियों में नहीं रखा जा सका।
 Diagnostics.cpuMeaning	माप के दौरान WindowTabs ने कुल CPU क्षमता का औसतन कितना प्रतिशत इस्तेमाल किया।
-Diagnostics.physicalMemoryMeaning	WindowTabs की मौजूदा RAM खपत। जहाँ संभव हो, साझा मेमोरी को इसमें नहीं गिना जाता।
+Diagnostics.physicalMemoryMeaning	WindowTabs में इस्तेमाल हो रही RAM। पट्टी में इसके बँटवारे का अनुमान दिखता है।
 Diagnostics.threadsMeaning	हर समूह का अपना थ्रेड होता है। बाकी कामों के लिए WindowTabs दूसरे थ्रेड इस्तेमाल करता है।
 Diagnostics.handlesMeaning	फ़ाइलों, प्रोसेस और इवेंट जैसे सिस्टम ऑब्जेक्ट के खुले हुए हैंडल।
 Diagnostics.gdiObjectsMeaning	बिटमैप, फ़ॉन्ट और ब्रश जैसे ग्राफ़िक्स संसाधन।
@@ -1348,15 +1348,15 @@ Diagnostics.eventHooksMeaning	विंडो इवेंट पाने क�
 Diagnostics.desktopHooksMeaning	डेस्कटॉप के सभी ऐप से विंडो बदलने जैसे इवेंट पाने वाले हुक।
 Diagnostics.groupsMeaning	सभी विंडो समूह। इनमें एक विंडो वाले समूह भी शामिल हैं।
 Diagnostics.tabsMeaning	सभी समूहों में विंडो की कुल संख्या।
-Diagnostics.dotNetObjects	.NET ऑब्जेक्ट
-Diagnostics.heapFree	हीप में खाली जगह
-Diagnostics.compiledCode	कंपाइल किया गया कोड
+Diagnostics.dotNetObjects	प्रोग्राम का डेटा
+Diagnostics.heapFree	दोबारा इस्तेमाल की जा सकने वाली जगह
+Diagnostics.compiledCode	प्रोग्राम का कोड
 Diagnostics.libraryData	लाइब्रेरी डेटा
-Diagnostics.threadStacks	थ्रेड स्टैक
+Diagnostics.threadStacks	थ्रेड का कार्यक्षेत्र
 Diagnostics.otherMemory	अन्य
 Diagnostics.collecting	माप जारी है…
-Diagnostics.cpu	CPU
-Diagnostics.privateMemory	निजी मेमोरी
+Diagnostics.cpu	CPU का उपयोग
+Diagnostics.privateMemory	आवंटित मेमोरी
 Diagnostics.physicalMemory	मेमोरी
 Diagnostics.managedHeap	.NET हीप
 Diagnostics.tabPictures	टैब पूर्वावलोकन

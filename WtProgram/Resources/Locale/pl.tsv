@@ -1320,7 +1320,7 @@ Diagnostics.releasesHint	Zobacz wydania ↗
 Diagnostics.openCrashLog	Dziennik awarii
 Diagnostics.resourcesTitle	Zasoby
 Diagnostics.resourcesHelp	Sprawdź użycie procesora i pamięci przez WindowTabs.
-Diagnostics.chartsHelp	Włącz rejestrowanie, aby śledzić zmiany użycia zasobów w czasie.
+Diagnostics.chartsHelp	Włącz rejestrowanie, aby obserwować zmiany zużycia zasobów. Wyłączenie rejestrowania usuwa historię.
 Diagnostics.charts	Trendy zużycia
 Diagnostics.advanced	Diagnostyka zaawansowana
 Diagnostics.minutePeak	Maksimum na minutę
@@ -1330,16 +1330,16 @@ Diagnostics.chartsSystemObjects	Obiekty systemowe
 Diagnostics.chartsWindowEvents	Zdarzenia okien
 Diagnostics.chartsGroupsTabs	Grupy i karty
 Diagnostics.pointForMeaning	Podział pamięci jest szacunkowy. Wskaż element, aby poznać szczegóły.
-Diagnostics.privateMemoryMeaning	Pamięć przydzielona wyłącznie WindowTabs, w tym strony przeniesione na dysk.
-Diagnostics.dotNetObjectsMeaning	Pamięć zajmowana przez obiekty .NET, bez podglądów kart.
-Diagnostics.heapFreeMeaning	Miejsce na nowe obiekty zarezerwowane na stercie .NET.
-Diagnostics.tabPicturesMeaning	Najnowszy zrzut każdego zasłoniętego okna używany w podglądzie karty.
+Diagnostics.privateMemoryMeaning	Pamięć tylko dla WindowTabs. Część może być poza RAM. Nie dodawaj jej do zużycia RAM.
+Diagnostics.dotNetObjectsMeaning	Pamięć na dane programu, takie jak okna i grupy, bez podglądów kart.
+Diagnostics.heapFreeMeaning	Miejsce, które aplikacja może wykorzystać ponownie. Nadal wlicza się do bieżącego zużycia pamięci.
+Diagnostics.tabPicturesMeaning	Szacowana ilość pamięci zajmowanej przez obrazy okien zapisane na potrzeby podglądu kart.
 Diagnostics.compiledCodeMeaning	Kod kompilowany przez .NET dla tego procesora podczas działania WindowTabs.
 Diagnostics.libraryDataMeaning	Zapisywalne dane bibliotek Windows i .NET załadowanych przez WindowTabs.
 Diagnostics.threadStacksMeaning	Pamięć używana przez każdy wątek do wywołań funkcji i przechowywania zmiennych lokalnych.
 Diagnostics.otherMemoryMeaning	Pamięć, której nie udało się przypisać do powyższych kategorii.
 Diagnostics.cpuMeaning	Średni procent łącznej mocy procesorów wykorzystywany przez WindowTabs w okresie pomiaru.
-Diagnostics.physicalMemoryMeaning	Pamięć RAM używana przez WindowTabs, w miarę możliwości bez pamięci współdzielonej.
+Diagnostics.physicalMemoryMeaning	Pamięć RAM używana teraz przez WindowTabs. Pasek pokazuje jej szacunkowy podział.
 Diagnostics.threadsMeaning	Każda grupa ma własny wątek. Do pozostałych zadań WindowTabs używa dodatkowych wątków.
 Diagnostics.handlesMeaning	Otwarte uchwyty do obiektów systemowych, takich jak pliki, procesy i zdarzenia.
 Diagnostics.gdiObjectsMeaning	Zasoby graficzne, takie jak mapy bitowe, czcionki i pędzle.
@@ -1348,15 +1348,15 @@ Diagnostics.eventHooksMeaning	Łączna liczba hooków, które odbierają zdarzen
 Diagnostics.desktopHooksMeaning	Hooki śledzące m.in. zmiany aktywnego okna we wszystkich aplikacjach na pulpicie.
 Diagnostics.groupsMeaning	Grupy okien z paskiem kart, w tym grupy z jednym oknem.
 Diagnostics.tabsMeaning	Łączna liczba okien we wszystkich grupach.
-Diagnostics.dotNetObjects	Obiekty .NET
-Diagnostics.heapFree	Wolne miejsce na stercie
-Diagnostics.compiledCode	Skompilowany kod
+Diagnostics.dotNetObjects	Dane programu
+Diagnostics.heapFree	Miejsce do ponownego użycia
+Diagnostics.compiledCode	Kod programu
 Diagnostics.libraryData	Dane bibliotek
-Diagnostics.threadStacks	Stosy wątków
+Diagnostics.threadStacks	Obszar roboczy wątków
 Diagnostics.otherMemory	Inne
 Diagnostics.collecting	Trwa pomiar…
-Diagnostics.cpu	CPU
-Diagnostics.privateMemory	Pamięć prywatna
+Diagnostics.cpu	Użycie procesora
+Diagnostics.privateMemory	Przydzielona pamięć
 Diagnostics.physicalMemory	Pamięć
 Diagnostics.managedHeap	Sterta .NET
 Diagnostics.tabPictures	Podglądy kart

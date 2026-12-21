@@ -1320,7 +1320,7 @@ Diagnostics.releasesHint	リリース一覧 ↗
 Diagnostics.openCrashLog	クラッシュログ
 Diagnostics.resourcesTitle	リソース
 Diagnostics.resourcesHelp	WindowTabs の CPU 使用率とメモリ使用量を確認できます。
-Diagnostics.chartsHelp	記録をオンにすると、使用量の推移を確認できます。
+Diagnostics.chartsHelp	記録をオンにすると使用量の推移を確認できます。オフにすると履歴が消去されます。
 Diagnostics.charts	使用状況の推移
 Diagnostics.advanced	高度な診断
 Diagnostics.minutePeak	1 分ごとの最大値
@@ -1330,16 +1330,16 @@ Diagnostics.chartsSystemObjects	システム オブジェクト
 Diagnostics.chartsWindowEvents	ウィンドウ イベント
 Diagnostics.chartsGroupsTabs	グループとタブ
 Diagnostics.pointForMeaning	メモリの内訳は推定値です。項目にポインターを合わせると説明が表示されます。
-Diagnostics.privateMemoryMeaning	WindowTabs 専用のメモリ。ディスクに退避した分も含みます。
-Diagnostics.dotNetObjectsMeaning	.NET オブジェクトが使うメモリ。タブのプレビュー画像は別に集計します。
-Diagnostics.heapFreeMeaning	.NET ヒープ内で新しいオブジェクトに使える領域です。
-Diagnostics.tabPicturesMeaning	背面のウィンドウごとに保存する最新の画像です。タブのプレビューに使います。
+Diagnostics.privateMemoryMeaning	WindowTabs 専用のメモリです。RAM 上にない分もあるため、RAM 使用量に加算しないでください。
+Diagnostics.dotNetObjectsMeaning	ウィンドウやグループなどのデータに使うメモリです。タブのプレビューは含みません。
+Diagnostics.heapFreeMeaning	アプリが再利用できる領域です。現在のメモリ使用量に含まれます。
+Diagnostics.tabPicturesMeaning	タブのプレビュー用に保存したウィンドウ画像が使うメモリの推定値です。
 Diagnostics.compiledCodeMeaning	WindowTabs の実行中に .NET がこのプロセッサ向けにコンパイルしたコードです。
 Diagnostics.libraryDataMeaning	WindowTabs が読み込んだ Windows と .NET のライブラリ内の書き込み可能なデータです。
 Diagnostics.threadStacksMeaning	各スレッドが関数の呼び出しやローカル変数の保存に使うメモリです。
 Diagnostics.otherMemoryMeaning	上記の項目に分類できなかったメモリです。
 Diagnostics.cpuMeaning	測定期間中に WindowTabs が使用した CPU の割合です。全論理プロセッサの平均を示します。
-Diagnostics.physicalMemoryMeaning	現在 WindowTabs が使っている物理メモリです。共有分を区別できる場合は除きます。
+Diagnostics.physicalMemoryMeaning	WindowTabs が現在使っている RAM の量です。棒グラフは用途別の推定値を示します。
 Diagnostics.threadsMeaning	グループごとに専用のスレッドがあり、ほかの処理にも別のスレッドを使います。
 Diagnostics.handlesMeaning	ファイル、プロセス、イベントなどのシステム オブジェクトに対して開いているハンドルです。
 Diagnostics.gdiObjectsMeaning	ビットマップ、フォント、ブラシなどの描画リソースです。
@@ -1348,15 +1348,15 @@ Diagnostics.eventHooksMeaning	ウィンドウ イベントを受け取るフッ�
 Diagnostics.desktopHooksMeaning	デスクトップ上のすべてのアプリから、ウィンドウの切り替えなどのイベントを受け取るフックです。
 Diagnostics.groupsMeaning	ウィンドウが 1 つだけのグループを含む、すべてのグループの数です。
 Diagnostics.tabsMeaning	すべてのグループに含まれるウィンドウの合計数です。
-Diagnostics.dotNetObjects	.NET オブジェクト
-Diagnostics.heapFree	.NET ヒープの空き
-Diagnostics.compiledCode	コンパイル済みコード
+Diagnostics.dotNetObjects	プログラムのデータ
+Diagnostics.heapFree	再利用できる領域
+Diagnostics.compiledCode	プログラムのコード
 Diagnostics.libraryData	ライブラリのデータ
-Diagnostics.threadStacks	スレッドのスタック
+Diagnostics.threadStacks	スレッドの作業領域
 Diagnostics.otherMemory	その他
 Diagnostics.collecting	測定中…
-Diagnostics.cpu	CPU
-Diagnostics.privateMemory	プライベート メモリ
+Diagnostics.cpu	CPU 使用率
+Diagnostics.privateMemory	割り当て済みメモリ
 Diagnostics.physicalMemory	メモリ
 Diagnostics.managedHeap	.NET ヒープ
 Diagnostics.tabPictures	タブのプレビュー画像

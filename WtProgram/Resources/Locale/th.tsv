@@ -1320,7 +1320,7 @@ Diagnostics.releasesHint	ดูรุ่นที่เผยแพร่ ↗
 Diagnostics.openCrashLog	บันทึกข้อขัดข้อง
 Diagnostics.resourcesTitle	ทรัพยากร
 Diagnostics.resourcesHelp	ดูว่า WindowTabs ใช้ CPU และหน่วยความจำเท่าใด
-Diagnostics.chartsHelp	เปิดการบันทึกเพื่อดูว่าการใช้ทรัพยากรเปลี่ยนแปลงไปอย่างไร
+Diagnostics.chartsHelp	เปิดการบันทึกเพื่อดูแนวโน้มการใช้งาน เมื่อปิดการบันทึก ประวัติจะถูกล้าง
 Diagnostics.charts	แนวโน้มการใช้งาน
 Diagnostics.advanced	การวินิจฉัยขั้นสูง
 Diagnostics.minutePeak	ค่าสูงสุดต่อนาที
@@ -1330,16 +1330,16 @@ Diagnostics.chartsSystemObjects	ออบเจ็กต์ระบบ
 Diagnostics.chartsWindowEvents	เหตุการณ์ของหน้าต่าง
 Diagnostics.chartsGroupsTabs	กลุ่มและแท็บ
 Diagnostics.pointForMeaning	สัดส่วนหน่วยความจำเป็นค่าประมาณ ชี้ที่รายการเพื่อดูรายละเอียด
-Diagnostics.privateMemoryMeaning	หน่วยความจำที่จัดสรรให้ WindowTabs โดยเฉพาะ รวมถึงส่วนที่ย้ายไปไว้บนดิสก์
-Diagnostics.dotNetObjectsMeaning	หน่วยความจำที่ออบเจ็กต์ .NET ใช้ ไม่รวมภาพตัวอย่างแท็บ
-Diagnostics.heapFreeMeaning	พื้นที่ในฮีป .NET ที่สำรองไว้สำหรับออบเจ็กต์ใหม่
-Diagnostics.tabPicturesMeaning	ภาพล่าสุดของแต่ละหน้าต่างที่ถูกบัง ใช้แสดงตัวอย่างแท็บ
+Diagnostics.privateMemoryMeaning	หน่วยความจำเฉพาะของ WindowTabs บางส่วนอาจอยู่นอก RAM จึงไม่ควรบวกกับปริมาณ RAM ที่ใช้
+Diagnostics.dotNetObjectsMeaning	หน่วยความจำสำหรับข้อมูลโปรแกรม เช่น หน้าต่างและกลุ่ม โดยไม่รวมภาพตัวอย่างแท็บ
+Diagnostics.heapFreeMeaning	พื้นที่ที่แอปนำกลับมาใช้ได้อีก โดยยังนับรวมอยู่ในปริมาณหน่วยความจำที่ใช้อยู่
+Diagnostics.tabPicturesMeaning	ค่าประมาณของหน่วยความจำที่ใช้เก็บภาพหน้าต่างสำหรับแสดงตัวอย่างแท็บ
 Diagnostics.compiledCodeMeaning	โค้ดที่ .NET คอมไพล์สำหรับตัวประมวลผลนี้ขณะ WindowTabs ทำงาน
 Diagnostics.libraryDataMeaning	ข้อมูลที่เขียนได้ของไลบรารี Windows และ .NET ที่ WindowTabs โหลดไว้
 Diagnostics.threadStacksMeaning	หน่วยความจำที่แต่ละเธรดใช้เรียกฟังก์ชันและเก็บตัวแปรภายใน
 Diagnostics.otherMemoryMeaning	หน่วยความจำที่ไม่สามารถจัดอยู่ในหมวดหมู่ข้างต้นได้
 Diagnostics.cpuMeaning	เปอร์เซ็นต์เฉลี่ยของกำลังประมวลผลทั้งหมดที่ WindowTabs ใช้ในช่วงเก็บตัวอย่าง
-Diagnostics.physicalMemoryMeaning	RAM ที่ WindowTabs ใช้อยู่ โดยไม่นับหน่วยความจำที่ใช้ร่วมกันหากแยกได้
+Diagnostics.physicalMemoryMeaning	RAM ที่ WindowTabs ใช้อยู่ในขณะนี้ แถบแสดงสัดส่วนการใช้งานโดยประมาณ
 Diagnostics.threadsMeaning	แต่ละกลุ่มมีเธรดของตัวเอง และ WindowTabs ใช้เธรดเพิ่มเติมสำหรับงานอื่น
 Diagnostics.handlesMeaning	แฮนเดิลที่เปิดอยู่สำหรับออบเจ็กต์ระบบ เช่น ไฟล์ โปรเซส และเหตุการณ์
 Diagnostics.gdiObjectsMeaning	ทรัพยากรที่ใช้วาดภาพ เช่น บิตแมป แบบอักษร และแปรง
@@ -1348,15 +1348,15 @@ Diagnostics.eventHooksMeaning	จำนวนฮุกทั้งหมดท�
 Diagnostics.desktopHooksMeaning	ฮุกที่รับเหตุการณ์ เช่น การสลับหน้าต่าง จากทุกแอปบนเดสก์ท็อป
 Diagnostics.groupsMeaning	กลุ่มหน้าต่างที่มีแถบแท็บ นับรวมกลุ่มที่มีเพียงหน้าต่างเดียว
 Diagnostics.tabsMeaning	จำนวนหน้าต่างรวมของทุกกลุ่ม
-Diagnostics.dotNetObjects	ออบเจ็กต์ .NET
-Diagnostics.heapFree	พื้นที่ว่างในฮีป .NET
-Diagnostics.compiledCode	โค้ดที่คอมไพล์แล้ว
+Diagnostics.dotNetObjects	ข้อมูลโปรแกรม
+Diagnostics.heapFree	พื้นที่ที่ใช้ซ้ำได้
+Diagnostics.compiledCode	โค้ดโปรแกรม
 Diagnostics.libraryData	ข้อมูลไลบรารี
-Diagnostics.threadStacks	สแตกของเธรด
+Diagnostics.threadStacks	พื้นที่ทำงานของเธรด
 Diagnostics.otherMemory	อื่น ๆ
 Diagnostics.collecting	กำลังวัดค่า…
-Diagnostics.cpu	CPU
-Diagnostics.privateMemory	หน่วยความจำส่วนตัว
+Diagnostics.cpu	การใช้ CPU
+Diagnostics.privateMemory	หน่วยความจำที่จัดสรร
 Diagnostics.physicalMemory	หน่วยความจำ
 Diagnostics.managedHeap	ฮีป .NET
 Diagnostics.tabPictures	ภาพตัวอย่างแท็บ

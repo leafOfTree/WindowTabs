@@ -1320,7 +1320,7 @@ Diagnostics.releasesHint	查看發行版本 ↗
 Diagnostics.openCrashLog	當機記錄
 Diagnostics.resourcesTitle	資源佔用
 Diagnostics.resourcesHelp	檢視 WindowTabs 目前佔用的 CPU 和記憶體。
-Diagnostics.chartsHelp	開啟記錄，檢視資源佔用隨時間的變化。
+Diagnostics.chartsHelp	開啟記錄即可查看使用趨勢。關閉記錄會清除歷程。
 Diagnostics.charts	使用趨勢
 Diagnostics.advanced	進階診斷
 Diagnostics.minutePeak	每分鐘最高值
@@ -1330,16 +1330,16 @@ Diagnostics.chartsSystemObjects	系統物件
 Diagnostics.chartsWindowEvents	視窗事件
 Diagnostics.chartsGroupsTabs	群組與分頁
 Diagnostics.pointForMeaning	各類記憶體用量為估計值。將滑鼠移到項目上即可查看說明。
-Diagnostics.privateMemoryMeaning	WindowTabs 專用的記憶體，包含已移至磁碟分頁檔的部分。
-Diagnostics.dotNetObjectsMeaning	.NET 物件佔用的記憶體。分頁預覽圖另計。
-Diagnostics.heapFreeMeaning	.NET 堆積中可供新物件使用的空間。
-Diagnostics.tabPicturesMeaning	遭遮住的視窗最近一次的螢幕擷取畫面，用於預覽分頁。
+Diagnostics.privateMemoryMeaning	專為 WindowTabs 配置的記憶體。部分可能不在實體記憶體中，請勿與目前的 RAM 用量相加。
+Diagnostics.dotNetObjectsMeaning	儲存視窗、群組等程式資料所需的記憶體，不含分頁預覽圖。
+Diagnostics.heapFreeMeaning	程式可重複使用的空間，仍計入目前的記憶體用量。
+Diagnostics.tabPicturesMeaning	為了預覽分頁而保留的視窗影像所佔的估計記憶體。
 Diagnostics.compiledCodeMeaning	WindowTabs 執行時，.NET 為目前的處理器編譯的程式碼。
 Diagnostics.libraryDataMeaning	已載入的程式庫中可寫入的資料，包含 Windows 和 .NET 程式庫的資料。
 Diagnostics.threadStacksMeaning	各執行緒用於呼叫函式及儲存區域變數的記憶體。
 Diagnostics.otherMemoryMeaning	無法歸入上述類別的記憶體。
 Diagnostics.cpuMeaning	本次取樣期間 WindowTabs 的平均 CPU 使用率，依所有邏輯處理器計算。
-Diagnostics.physicalMemoryMeaning	WindowTabs 目前佔用的實體記憶體。若系統能區分共用記憶體，則不計入共用部分。
+Diagnostics.physicalMemoryMeaning	WindowTabs 目前使用的 RAM。長條圖顯示各用途的估計用量。
 Diagnostics.threadsMeaning	每個群組都有獨立的執行緒。WindowTabs 也會使用其他執行緒來處理其他工作。
 Diagnostics.handlesMeaning	檔案、處理程序、事件等系統物件目前開啟的控制代碼。
 Diagnostics.gdiObjectsMeaning	點陣圖、字型、筆刷等繪圖資源。
@@ -1348,15 +1348,15 @@ Diagnostics.eventHooksMeaning	WindowTabs 用來接收視窗事件的掛鉤總數
 Diagnostics.desktopHooksMeaning	用來接收桌面上所有應用程式的視窗切換等事件的掛鉤。
 Diagnostics.groupsMeaning	所有視窗群組，包含只有一個視窗的群組。
 Diagnostics.tabsMeaning	所有群組中的視窗總數。
-Diagnostics.dotNetObjects	.NET 物件
-Diagnostics.heapFree	.NET 堆積可用空間
-Diagnostics.compiledCode	編譯後的程式碼
+Diagnostics.dotNetObjects	程式資料
+Diagnostics.heapFree	可重複使用的空間
+Diagnostics.compiledCode	程式碼
 Diagnostics.libraryData	程式庫資料
-Diagnostics.threadStacks	執行緒堆疊
+Diagnostics.threadStacks	執行緒工作空間
 Diagnostics.otherMemory	其他
 Diagnostics.collecting	正在測量…
-Diagnostics.cpu	CPU
-Diagnostics.privateMemory	專用記憶體
+Diagnostics.cpu	CPU 使用率
+Diagnostics.privateMemory	已配置的記憶體
 Diagnostics.physicalMemory	記憶體
 Diagnostics.managedHeap	.NET 堆積
 Diagnostics.tabPictures	分頁預覽圖

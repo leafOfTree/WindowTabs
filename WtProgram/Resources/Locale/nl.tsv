@@ -1320,7 +1320,7 @@ Diagnostics.releasesHint	Versies bekijken ↗
 Diagnostics.openCrashLog	Crashlogboek
 Diagnostics.resourcesTitle	Systeembronnen
 Diagnostics.resourcesHelp	Bekijk het CPU- en geheugengebruik van WindowTabs.
-Diagnostics.chartsHelp	Schakel de registratie in om te zien hoe het gebruik in de loop van de tijd verandert.
+Diagnostics.chartsHelp	Schakel de registratie in om trends te bekijken. Als u de registratie uitschakelt, wordt de geschiedenis gewist.
 Diagnostics.charts	Gebruikstrends
 Diagnostics.advanced	Geavanceerde diagnostiek
 Diagnostics.minutePeak	Piek per minuut
@@ -1330,16 +1330,16 @@ Diagnostics.chartsSystemObjects	Systeemobjecten
 Diagnostics.chartsWindowEvents	Venstergebeurtenissen
 Diagnostics.chartsGroupsTabs	Groepen en tabbladen
 Diagnostics.pointForMeaning	De verdeling is geschat. Wijs een item aan voor meer informatie.
-Diagnostics.privateMemoryMeaning	Geheugen dat alleen WindowTabs gebruikt, inclusief pagina’s in het wisselbestand.
-Diagnostics.dotNetObjectsMeaning	Geheugen voor .NET-objecten, exclusief de voorbeelden van tabbladen.
-Diagnostics.heapFreeMeaning	Ruimte in de .NET-heap voor nieuwe objecten.
-Diagnostics.tabPicturesMeaning	De laatste opname van elk bedekt venster voor het tabbladvoorbeeld.
+Diagnostics.privateMemoryMeaning	Geheugen voor WindowTabs, mogelijk deels buiten het RAM. Tel dit niet op bij het RAM-gebruik.
+Diagnostics.dotNetObjectsMeaning	Geheugen voor programmagegevens zoals vensters en groepen, zonder de tabvoorbeelden.
+Diagnostics.heapFreeMeaning	Ruimte die de app kan hergebruiken. Deze telt nog mee voor het huidige geheugengebruik.
+Diagnostics.tabPicturesMeaning	Geschat geheugengebruik van de vensterafbeeldingen die voor tabvoorbeelden zijn bewaard.
 Diagnostics.compiledCodeMeaning	Code die .NET voor deze processor compileert terwijl WindowTabs actief is.
 Diagnostics.libraryDataMeaning	Beschrijfbare gegevens van de Windows- en .NET-bibliotheken die WindowTabs laadde.
 Diagnostics.threadStacksMeaning	Geheugen dat elke thread gebruikt voor functieaanroepen en lokale variabelen.
 Diagnostics.otherMemoryMeaning	Geheugen dat niet kon worden ingedeeld in de bovenstaande categorieën.
 Diagnostics.cpuMeaning	Gemiddeld percentage van de totale CPU-capaciteit dat WindowTabs tijdens de meting gebruikt.
-Diagnostics.physicalMemoryMeaning	RAM dat WindowTabs nu gebruikt, zo mogelijk zonder gedeeld geheugen.
+Diagnostics.physicalMemoryMeaning	RAM dat WindowTabs nu gebruikt. De balk toont de geschatte verdeling.
 Diagnostics.threadsMeaning	Elke groep heeft een eigen thread. WindowTabs gebruikt extra threads voor andere taken.
 Diagnostics.handlesMeaning	Open handles naar systeemobjecten zoals bestanden, processen en gebeurtenissen.
 Diagnostics.gdiObjectsMeaning	Grafische middelen zoals bitmaps, lettertypen en penselen.
@@ -1348,15 +1348,15 @@ Diagnostics.eventHooksMeaning	Totaal aantal hooks voor venstergebeurtenissen, in
 Diagnostics.desktopHooksMeaning	Hooks die in alle apps op het bureaublad onder meer vensterwisselingen registreren.
 Diagnostics.groupsMeaning	Groepen vensters met een tabbladbalk, ook met slechts één venster.
 Diagnostics.tabsMeaning	Totaal aantal vensters in alle groepen.
-Diagnostics.dotNetObjects	.NET-objecten
-Diagnostics.heapFree	Vrije heapruimte
-Diagnostics.compiledCode	Gecompileerde code
+Diagnostics.dotNetObjects	Programmagegevens
+Diagnostics.heapFree	Herbruikbare ruimte
+Diagnostics.compiledCode	Programmacode
 Diagnostics.libraryData	Bibliotheekgegevens
-Diagnostics.threadStacks	Threadstacks
+Diagnostics.threadStacks	Werkruimte voor threads
 Diagnostics.otherMemory	Overig
 Diagnostics.collecting	Bezig met meten…
-Diagnostics.cpu	CPU
-Diagnostics.privateMemory	Privégeheugen
+Diagnostics.cpu	CPU-gebruik
+Diagnostics.privateMemory	Toegewezen geheugen
 Diagnostics.physicalMemory	Geheugen
 Diagnostics.managedHeap	.NET-heap
 Diagnostics.tabPictures	Tabbladvoorbeelden

@@ -1320,7 +1320,7 @@ Diagnostics.releasesHint	Переглянути випуски ↗
 Diagnostics.openCrashLog	Журнал збоїв
 Diagnostics.resourcesTitle	Ресурси
 Diagnostics.resourcesHelp	Дізнайтеся, як сильно WindowTabs завантажує процесор і скільки пам’яті займає.
-Diagnostics.chartsHelp	Увімкніть запис, щоб бачити, як навантаження змінюється з часом.
+Diagnostics.chartsHelp	Увімкніть запис, щоб бачити динаміку використання ресурсів. Вимкнення запису очищає історію.
 Diagnostics.charts	Динаміка використання
 Diagnostics.advanced	Розширена діагностика
 Diagnostics.minutePeak	Максимум за хвилину
@@ -1330,16 +1330,16 @@ Diagnostics.chartsSystemObjects	Системні об’єкти
 Diagnostics.chartsWindowEvents	Події вікон
 Diagnostics.chartsGroupsTabs	Групи й вкладки
 Diagnostics.pointForMeaning	Розподіл пам’яті приблизний. Наведіть вказівник на пункт, щоб побачити подробиці.
-Diagnostics.privateMemoryMeaning	Пам’ять, виділена лише для WindowTabs, зокрема сторінки у файлі підкачки.
-Diagnostics.dotNetObjectsMeaning	Пам’ять, яку займають об’єкти .NET, без урахування знімків вкладок.
-Diagnostics.heapFreeMeaning	Місце в купі .NET, зарезервоване для нових об’єктів.
-Diagnostics.tabPicturesMeaning	Останні знімки перекритих вікон для попереднього перегляду вкладок.
+Diagnostics.privateMemoryMeaning	Пам’ять WindowTabs може частково бути поза ОЗП. Не додавайте її до обсягу зайнятої ОЗП.
+Diagnostics.dotNetObjectsMeaning	Пам’ять для даних програми, зокрема про вікна та групи, без ескізів вкладок.
+Diagnostics.heapFreeMeaning	Програма може використати цю пам’ять знову. Вона ще враховується як зайнята.
+Diagnostics.tabPicturesMeaning	Орієнтовний обсяг пам’яті, який займають знімки вікон для попереднього перегляду вкладок.
 Diagnostics.compiledCodeMeaning	Код, який .NET компілює для цього процесора під час роботи WindowTabs.
 Diagnostics.libraryDataMeaning	Змінювані дані бібліотек Windows і .NET, які завантажила програма WindowTabs.
 Diagnostics.threadStacksMeaning	Пам’ять кожного потоку для викликів функцій і зберігання локальних змінних.
 Diagnostics.otherMemoryMeaning	Пам’ять, яку не вдалося віднести до наведених категорій.
 Diagnostics.cpuMeaning	Середнє навантаження від WindowTabs на всі логічні процесори за час вимірювання.
-Diagnostics.physicalMemoryMeaning	Обсяг оперативної пам’яті WindowTabs, по змозі без урахування спільної пам’яті.
+Diagnostics.physicalMemoryMeaning	Оперативна пам’ять, яку зараз використовує WindowTabs. Смуга показує її орієнтовний розподіл.
 Diagnostics.threadsMeaning	Кожна група має власний потік. Для інших завдань WindowTabs використовує додаткові потоки.
 Diagnostics.handlesMeaning	Відкриті дескриптори системних об’єктів, наприклад файлів, процесів і подій.
 Diagnostics.gdiObjectsMeaning	Графічні ресурси, зокрема растрові зображення, шрифти та пензлі.
@@ -1348,15 +1348,15 @@ Diagnostics.eventHooksMeaning	Загальна кількість перехоп
 Diagnostics.desktopHooksMeaning	Перехоплювачі подій усіх програм на робочому столі, зокрема зміни активного вікна.
 Diagnostics.groupsMeaning	Групи вікон із панеллю вкладок, включно з групами з одного вікна.
 Diagnostics.tabsMeaning	Загальна кількість вікон у всіх групах.
-Diagnostics.dotNetObjects	Об’єкти .NET
-Diagnostics.heapFree	Вільно в купі .NET
-Diagnostics.compiledCode	Скомпільований код
+Diagnostics.dotNetObjects	Дані програми
+Diagnostics.heapFree	Для повторного використання
+Diagnostics.compiledCode	Код програми
 Diagnostics.libraryData	Дані бібліотек
-Diagnostics.threadStacks	Стеки потоків
+Diagnostics.threadStacks	Робоча область потоків
 Diagnostics.otherMemory	Інше
 Diagnostics.collecting	Вимірювання…
-Diagnostics.cpu	CPU
-Diagnostics.privateMemory	Приватна пам’ять
+Diagnostics.cpu	Завантаження ЦП
+Diagnostics.privateMemory	Виділена пам’ять
 Diagnostics.physicalMemory	Пам’ять
 Diagnostics.managedHeap	Купа .NET
 Diagnostics.tabPictures	Знімки вкладок
