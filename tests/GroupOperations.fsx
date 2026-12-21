@@ -902,13 +902,20 @@ let main() =
         let flags = BindingFlags.Instance ||| BindingFlags.NonPublic
         let invoke name (group:WindowGroup) arguments =
             typeof<WindowGroup>.GetMethod(name,flags).Invoke(group,arguments)
-        let transitionTimer (group:WindowGroup) =
-            let field = typeof<WindowGroup>.GetFields(flags) |> Array.find(fun field -> field.Name="minimizeStateTimer")
-            field.GetValue(group) :?> System.Windows.Forms.Timer
+        let groupTimer name (group:WindowGroup) =
+            typeof<WindowGroup>.GetField(name,flags).GetValue(group) :?> System.Windows.Forms.Timer
+        let transitionTimer = groupTimer "minimizeStateTimer"
         // Restore reconciliation can change z-order after the native workers finish.
         // Finish it before injecting placements that deliberately differ from the top window.
         let isOperationIdle (group:WindowGroup) = group.isPlacementIdle && not((transitionTimer group).Enabled)
         let waitOperation() = pumpUntil(fun () -> onGroup isOperationIdle)
+        // Only the no-op placement probe counts every native positioning message,
+        // including a delayed change to z-order from an earlier operation.
+        let restoreChecks (group:WindowGroup) =
+            typeof<WindowGroup>.GetField("restoreOrderTimers",flags).GetValue(group) :?> ResizeArray<System.Windows.Forms.Timer>
+        let orderSettled group =
+            isOperationIdle group && (restoreChecks group).Count=0 && not((groupTimer "nativeZorderTimer" group).Enabled)
+        let waitForOrder() = pumpUntil(fun () -> onGroup orderSettled)
         let animationPreference = Win32Helper.GetMinMaxAnimation()
         let referenceOS = OS()
         onGroup(fun group ->
@@ -2120,6 +2127,13 @@ let main() =
                         check (group.placementBounds=bounds) "Grouped windows were not restored to the full window rect")
                 onGroup(fun group -> setBounds group bounds; invoke "updatePlacements" group [||] |> ignore)
                 samples (sprintf "%dtabs-repeat-placement" count) 20 (fun group _ -> invoke "updatePlacements" group [||] |> ignore)
+                if count=2 then
+                    waitForOrder()
+                    onGroup(fun group ->
+                        for _ in 1..2 do invoke "checkRestoredOrder" group [|box group.zorder.value|] |> ignore
+                        check ((restoreChecks group).Count=2 && not(orderSettled group))
+                              "Overlapping restore checks were treated as settled")
+                waitForOrder()
                 check (onGroup(fun group -> group.zorder.value.list.Tail |> List.forall(fun hwnd -> OS().windowFromHwnd(hwnd).bounds=bounds))) (sprintf "Tabs did not take the group bounds, so every placement moves them again: %A" (onHelper(fun () -> forms |> List.take count |> List.map(fun form -> form.MinimumSize))))
                 let changes = forms |> List.sumBy(fun form -> form.Changes)
                 onGroup(fun group -> invoke "updatePlacements" group [||] |> ignore)

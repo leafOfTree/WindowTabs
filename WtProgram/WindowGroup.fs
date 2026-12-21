@@ -1249,6 +1249,8 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     let pendingMinimizeStates = Collections.Generic.Dictionary<IntPtr,bool * int64>()
     let requestedMinimizeStates = Collections.Generic.Dictionary<IntPtr,bool>()
     let minimizeStateTimer = new System.Windows.Forms.Timer(Interval=16)
+    // Several restores can finish before the first delayed order check runs.
+    let restoreOrderTimers = ResizeArray<System.Windows.Forms.Timer>()
     let mutable reconcileMinimizeState = false
     let mutable reconcilePlacementState = false
     /// The tab the group was last minimized from, which comes back first.
@@ -1379,8 +1381,10 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         timer.Tick.Add(fun _ ->
             timer.Stop()
             timer.Dispose()
-            this.restoreOrderIfIdle(order))
+            try this.restoreOrderIfIdle(order)
+            finally restoreOrderTimers.Remove(timer) |> ignore)
         timer.Start()
+        restoreOrderTimers.Add(timer)
 
     /// Native snap events arrive for every follower. Wait for them to go quiet before fixing
     /// their transient Z-order, so a subsequent arrow-key snap is never interrupted.
@@ -4148,6 +4152,8 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             this.windows.items.iter(fun hwnd -> FollowerPlacement.queue.release(placementOwner,hwnd))
             lock locationGate (fun () -> pendingLocations.Clear())
             minimizeStateTimer.Dispose()
+            for timer in restoreOrderTimers do timer.Dispose()
+            restoreOrderTimers.Clear()
             pendingMinimizeStates.Clear()
             requestedMinimizeStates.Clear()
             hookCleanup.value.values.iter(fun hook -> hook.Dispose())
