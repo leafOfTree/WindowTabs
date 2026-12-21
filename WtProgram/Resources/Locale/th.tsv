@@ -1321,12 +1321,15 @@ Diagnostics.openCrashLog	บันทึกข้อขัดข้อง
 Diagnostics.resourcesTitle	ทรัพยากร
 Diagnostics.resourcesHelp	ดูว่า WindowTabs ใช้ CPU และหน่วยความจำเท่าใด
 Diagnostics.chartsHelp	เปิดการบันทึกเพื่อดูว่าการใช้ทรัพยากรเปลี่ยนแปลงไปอย่างไร
-Diagnostics.charts	แผนภูมิ
-Diagnostics.chartsCpuMemory	CPU และหน่วยความจำ
+Diagnostics.charts	แนวโน้มการใช้งาน
+Diagnostics.advanced	การวินิจฉัยขั้นสูง
+Diagnostics.minutePeak	ค่าสูงสุดต่อนาที
+Diagnostics.average	เฉลี่ย
+Diagnostics.chartsMemory	รายละเอียดหน่วยความจำ
 Diagnostics.chartsSystemObjects	ออบเจ็กต์ระบบ
 Diagnostics.chartsWindowEvents	เหตุการณ์ของหน้าต่าง
 Diagnostics.chartsGroupsTabs	กลุ่มและแท็บ
-Diagnostics.pointForMeaning	เลื่อนตัวชี้ไปที่รายการเพื่อดูคำอธิบาย
+Diagnostics.pointForMeaning	สัดส่วนหน่วยความจำเป็นค่าประมาณ ชี้ที่รายการเพื่อดูรายละเอียด
 Diagnostics.privateMemoryMeaning	หน่วยความจำที่จัดสรรให้ WindowTabs โดยเฉพาะ รวมถึงส่วนที่ย้ายไปไว้บนดิสก์
 Diagnostics.dotNetObjectsMeaning	หน่วยความจำที่ออบเจ็กต์ .NET ใช้ ไม่รวมภาพตัวอย่างแท็บ
 Diagnostics.heapFreeMeaning	พื้นที่ในฮีป .NET ที่สำรองไว้สำหรับออบเจ็กต์ใหม่
@@ -1334,7 +1337,7 @@ Diagnostics.tabPicturesMeaning	ภาพล่าสุดของแต่ล�
 Diagnostics.compiledCodeMeaning	โค้ดที่ .NET คอมไพล์สำหรับตัวประมวลผลนี้ขณะ WindowTabs ทำงาน
 Diagnostics.libraryDataMeaning	ข้อมูลที่เขียนได้ของไลบรารี Windows และ .NET ที่ WindowTabs โหลดไว้
 Diagnostics.threadStacksMeaning	หน่วยความจำที่แต่ละเธรดใช้เรียกฟังก์ชันและเก็บตัวแปรภายใน
-Diagnostics.otherMemoryMeaning	หน่วยความจำส่วนตัวที่ไม่ได้รวมไว้ข้างต้น รวมถึงส่วนที่ไลบรารีเนทีฟใช้
+Diagnostics.otherMemoryMeaning	หน่วยความจำที่ไม่สามารถจัดอยู่ในหมวดหมู่ข้างต้นได้
 Diagnostics.cpuMeaning	เปอร์เซ็นต์เฉลี่ยของกำลังประมวลผลทั้งหมดที่ WindowTabs ใช้ในช่วงเก็บตัวอย่าง
 Diagnostics.physicalMemoryMeaning	RAM ที่ WindowTabs ใช้อยู่ โดยไม่นับหน่วยความจำที่ใช้ร่วมกันหากแยกได้
 Diagnostics.threadsMeaning	แต่ละกลุ่มมีเธรดของตัวเอง และ WindowTabs ใช้เธรดเพิ่มเติมสำหรับงานอื่น
@@ -1354,7 +1357,7 @@ Diagnostics.otherMemory	อื่น ๆ
 Diagnostics.collecting	กำลังวัดค่า…
 Diagnostics.cpu	CPU
 Diagnostics.privateMemory	หน่วยความจำส่วนตัว
-Diagnostics.physicalMemory	หน่วยความจำกายภาพ
+Diagnostics.physicalMemory	หน่วยความจำ
 Diagnostics.managedHeap	ฮีป .NET
 Diagnostics.tabPictures	ภาพตัวอย่างแท็บ
 Diagnostics.threads	เธรด

@@ -1321,12 +1321,15 @@ Diagnostics.openCrashLog	क्रैश लॉग
 Diagnostics.resourcesTitle	संसाधन
 Diagnostics.resourcesHelp	देखें कि WindowTabs कितना CPU और कितनी मेमोरी इस्तेमाल कर रहा है।
 Diagnostics.chartsHelp	समय के साथ संसाधनों के उपयोग में बदलाव देखने के लिए रिकॉर्डिंग चालू करें।
-Diagnostics.charts	चार्ट
-Diagnostics.chartsCpuMemory	CPU और मेमोरी
+Diagnostics.charts	उपयोग के रुझान
+Diagnostics.advanced	उन्नत निदान
+Diagnostics.minutePeak	प्रति मिनट उच्चतम मान
+Diagnostics.average	औसत
+Diagnostics.chartsMemory	मेमोरी का विवरण
 Diagnostics.chartsSystemObjects	सिस्टम ऑब्जेक्ट
 Diagnostics.chartsWindowEvents	विंडो इवेंट
 Diagnostics.chartsGroupsTabs	समूह और टैब
-Diagnostics.pointForMeaning	विवरण देखने के लिए किसी आइटम पर पॉइंटर रखें।
+Diagnostics.pointForMeaning	मेमोरी का बँटवारा अनुमानित है। विवरण के लिए किसी आइटम पर पॉइंटर रखें।
 Diagnostics.privateMemoryMeaning	सिर्फ़ WindowTabs के लिए आवंटित मेमोरी। इसमें डिस्क पर भेजे गए पेज भी शामिल हैं।
 Diagnostics.dotNetObjectsMeaning	.NET ऑब्जेक्ट की मेमोरी। टैब के पूर्वावलोकन की मेमोरी अलग से गिनी जाती है।
 Diagnostics.heapFreeMeaning	नए ऑब्जेक्ट के लिए .NET हीप में आरक्षित जगह।
@@ -1334,7 +1337,7 @@ Diagnostics.tabPicturesMeaning	टैब के पूर्वावलोक�
 Diagnostics.compiledCodeMeaning	WindowTabs चलते समय .NET इस प्रोसेसर के लिए जो कोड कंपाइल करता है।
 Diagnostics.libraryDataMeaning	WindowTabs ने Windows और .NET की जो लाइब्रेरी लोड की हैं, उनका लिखने योग्य डेटा।
 Diagnostics.threadStacksMeaning	हर थ्रेड फ़ंक्शन कॉल और स्थानीय वेरिएबल के लिए जितनी मेमोरी इस्तेमाल करता है।
-Diagnostics.otherMemoryMeaning	बाकी निजी मेमोरी। इसमें नेटिव लाइब्रेरी की मेमोरी भी शामिल है।
+Diagnostics.otherMemoryMeaning	वह मेमोरी जिसे ऊपर दी गई श्रेणियों में नहीं रखा जा सका।
 Diagnostics.cpuMeaning	माप के दौरान WindowTabs ने कुल CPU क्षमता का औसतन कितना प्रतिशत इस्तेमाल किया।
 Diagnostics.physicalMemoryMeaning	WindowTabs की मौजूदा RAM खपत। जहाँ संभव हो, साझा मेमोरी को इसमें नहीं गिना जाता।
 Diagnostics.threadsMeaning	हर समूह का अपना थ्रेड होता है। बाकी कामों के लिए WindowTabs दूसरे थ्रेड इस्तेमाल करता है।
@@ -1354,7 +1357,7 @@ Diagnostics.otherMemory	अन्य
 Diagnostics.collecting	माप जारी है…
 Diagnostics.cpu	CPU
 Diagnostics.privateMemory	निजी मेमोरी
-Diagnostics.physicalMemory	भौतिक मेमोरी
+Diagnostics.physicalMemory	मेमोरी
 Diagnostics.managedHeap	.NET हीप
 Diagnostics.tabPictures	टैब पूर्वावलोकन
 Diagnostics.threads	थ्रेड

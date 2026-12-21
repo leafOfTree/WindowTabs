@@ -1321,12 +1321,15 @@ Diagnostics.openCrashLog	Crashlogboek
 Diagnostics.resourcesTitle	Systeembronnen
 Diagnostics.resourcesHelp	Bekijk het CPU- en geheugengebruik van WindowTabs.
 Diagnostics.chartsHelp	Schakel de registratie in om te zien hoe het gebruik in de loop van de tijd verandert.
-Diagnostics.charts	Grafieken
-Diagnostics.chartsCpuMemory	CPU en geheugen
+Diagnostics.charts	Gebruikstrends
+Diagnostics.advanced	Geavanceerde diagnostiek
+Diagnostics.minutePeak	Piek per minuut
+Diagnostics.average	Gemiddeld
+Diagnostics.chartsMemory	Geheugendetails
 Diagnostics.chartsSystemObjects	Systeemobjecten
 Diagnostics.chartsWindowEvents	Venstergebeurtenissen
 Diagnostics.chartsGroupsTabs	Groepen en tabbladen
-Diagnostics.pointForMeaning	Wijs een item aan om de beschrijving te zien.
+Diagnostics.pointForMeaning	De verdeling is geschat. Wijs een item aan voor meer informatie.
 Diagnostics.privateMemoryMeaning	Geheugen dat alleen WindowTabs gebruikt, inclusief pagina’s in het wisselbestand.
 Diagnostics.dotNetObjectsMeaning	Geheugen voor .NET-objecten, exclusief de voorbeelden van tabbladen.
 Diagnostics.heapFreeMeaning	Ruimte in de .NET-heap voor nieuwe objecten.
@@ -1334,7 +1337,7 @@ Diagnostics.tabPicturesMeaning	De laatste opname van elk bedekt venster voor het
 Diagnostics.compiledCodeMeaning	Code die .NET voor deze processor compileert terwijl WindowTabs actief is.
 Diagnostics.libraryDataMeaning	Beschrijfbare gegevens van de Windows- en .NET-bibliotheken die WindowTabs laadde.
 Diagnostics.threadStacksMeaning	Geheugen dat elke thread gebruikt voor functieaanroepen en lokale variabelen.
-Diagnostics.otherMemoryMeaning	Overig privégeheugen, onder meer voor systeemeigen bibliotheken.
+Diagnostics.otherMemoryMeaning	Geheugen dat niet kon worden ingedeeld in de bovenstaande categorieën.
 Diagnostics.cpuMeaning	Gemiddeld percentage van de totale CPU-capaciteit dat WindowTabs tijdens de meting gebruikt.
 Diagnostics.physicalMemoryMeaning	RAM dat WindowTabs nu gebruikt, zo mogelijk zonder gedeeld geheugen.
 Diagnostics.threadsMeaning	Elke groep heeft een eigen thread. WindowTabs gebruikt extra threads voor andere taken.
@@ -1354,7 +1357,7 @@ Diagnostics.otherMemory	Overig
 Diagnostics.collecting	Bezig met meten…
 Diagnostics.cpu	CPU
 Diagnostics.privateMemory	Privégeheugen
-Diagnostics.physicalMemory	Fysiek geheugen
+Diagnostics.physicalMemory	Geheugen
 Diagnostics.managedHeap	.NET-heap
 Diagnostics.tabPictures	Tabbladvoorbeelden
 Diagnostics.threads	Threads

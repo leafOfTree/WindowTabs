@@ -1321,12 +1321,15 @@ Diagnostics.openCrashLog	Dziennik awarii
 Diagnostics.resourcesTitle	Zasoby
 Diagnostics.resourcesHelp	Sprawdź użycie procesora i pamięci przez WindowTabs.
 Diagnostics.chartsHelp	Włącz rejestrowanie, aby śledzić zmiany użycia zasobów w czasie.
-Diagnostics.charts	Wykresy
-Diagnostics.chartsCpuMemory	Procesor i pamięć
+Diagnostics.charts	Trendy zużycia
+Diagnostics.advanced	Diagnostyka zaawansowana
+Diagnostics.minutePeak	Maksimum na minutę
+Diagnostics.average	Średnia
+Diagnostics.chartsMemory	Szczegóły pamięci
 Diagnostics.chartsSystemObjects	Obiekty systemowe
 Diagnostics.chartsWindowEvents	Zdarzenia okien
 Diagnostics.chartsGroupsTabs	Grupy i karty
-Diagnostics.pointForMeaning	Wskaż element, aby zobaczyć jego opis.
+Diagnostics.pointForMeaning	Podział pamięci jest szacunkowy. Wskaż element, aby poznać szczegóły.
 Diagnostics.privateMemoryMeaning	Pamięć przydzielona wyłącznie WindowTabs, w tym strony przeniesione na dysk.
 Diagnostics.dotNetObjectsMeaning	Pamięć zajmowana przez obiekty .NET, bez podglądów kart.
 Diagnostics.heapFreeMeaning	Miejsce na nowe obiekty zarezerwowane na stercie .NET.
@@ -1334,7 +1337,7 @@ Diagnostics.tabPicturesMeaning	Najnowszy zrzut każdego zasłoniętego okna uży
 Diagnostics.compiledCodeMeaning	Kod kompilowany przez .NET dla tego procesora podczas działania WindowTabs.
 Diagnostics.libraryDataMeaning	Zapisywalne dane bibliotek Windows i .NET załadowanych przez WindowTabs.
 Diagnostics.threadStacksMeaning	Pamięć używana przez każdy wątek do wywołań funkcji i przechowywania zmiennych lokalnych.
-Diagnostics.otherMemoryMeaning	Pozostała pamięć prywatna, w tym pamięć używana przez biblioteki natywne.
+Diagnostics.otherMemoryMeaning	Pamięć, której nie udało się przypisać do powyższych kategorii.
 Diagnostics.cpuMeaning	Średni procent łącznej mocy procesorów wykorzystywany przez WindowTabs w okresie pomiaru.
 Diagnostics.physicalMemoryMeaning	Pamięć RAM używana przez WindowTabs, w miarę możliwości bez pamięci współdzielonej.
 Diagnostics.threadsMeaning	Każda grupa ma własny wątek. Do pozostałych zadań WindowTabs używa dodatkowych wątków.
@@ -1354,7 +1357,7 @@ Diagnostics.otherMemory	Inne
 Diagnostics.collecting	Trwa pomiar…
 Diagnostics.cpu	CPU
 Diagnostics.privateMemory	Pamięć prywatna
-Diagnostics.physicalMemory	Pamięć fizyczna
+Diagnostics.physicalMemory	Pamięć
 Diagnostics.managedHeap	Sterta .NET
 Diagnostics.tabPictures	Podglądy kart
 Diagnostics.threads	Wątki

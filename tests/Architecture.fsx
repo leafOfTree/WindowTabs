@@ -1101,21 +1101,23 @@ let main() =
 
         // A hidden, off-screen HWND with the maximized style exercises the actual
         // collapse timer without maximizing a window on the user's desktop.
-        let testWindow = onGroup(fun group ->
+        // Read each Form.Handle on its owner thread. Other threads only need the HWND.
+        let testHwnd,disposeTestWindow = onGroup(fun group ->
             let form = new Form(ShowInTaskbar=false,StartPosition=FormStartPosition.Manual,
                                 Location=Drawing.Point(-20000,-20000),Text="Settings live test")
-            let style = WinUserApi.GetWindowLong(form.Handle,WindowLongFieldOffset.GWL_STYLE)
-            WinUserApi.SetWindowLong(form.Handle,WindowLongFieldOffset.GWL_STYLE,
+            let hwnd = form.Handle
+            let style = WinUserApi.GetWindowLong(hwnd,WindowLongFieldOffset.GWL_STYLE)
+            WinUserApi.SetWindowLong(hwnd,WindowLongFieldOffset.GWL_STYLE,
                 IntPtr(style.ToInt64() ||| int64 WindowsStyles.WS_MAXIMIZE)) |> ignore
-            check (WinUserApi.IsZoomed(form.Handle)) "Test HWND is not maximized"
-            group.addWindow(form.Handle,false)
-            form)
+            check (WinUserApi.IsZoomed(hwnd)) "Test HWND is not maximized"
+            group.addWindow(hwnd,false)
+            hwnd,form.Dispose)
         try
             // Alone in its group, the window has no next tab: Next tab is dimmed, and its key is the
             // app's, as on a window with no tabs; Close tab still has a tab to close.
-            pumpUntil "The test window did not join its group" (fun () -> (Commands.find "close-tab").Value.enabled testWindow.Handle)
-            check (not ((Commands.find "next-tab").Value.enabled testWindow.Handle)) "Next tab is offered, and its key held, on a tab alone in its group"
-            check (not ((Commands.find "number-leader").Value.enabled testWindow.Handle)) "The number leader is offered on a tab alone in its group"
+            pumpUntil "The test window did not join its group" (fun () -> (Commands.find "close-tab").Value.enabled testHwnd)
+            check (not ((Commands.find "next-tab").Value.enabled testHwnd)) "Next tab is offered, and its key held, on a tab alone in its group"
+            check (not ((Commands.find "number-leader").Value.enabled testHwnd)) "The number leader is offered on a tab alone in its group"
             check (not(onGroup(fun group -> group.ts.isShrunk))) "Disabled auto-hide collapsed tabs"
             api.setValue("autoHideMode",box "Maximized")
             pumpUntil "Auto-hide did not enable on an existing maximized group" (fun () -> onGroup(fun group -> group.ts.isShrunk))
@@ -1132,7 +1134,7 @@ let main() =
             pumpUntil "Group menu Always did not collapse tabs" (fun () -> onGroup(fun group -> group.ts.isShrunk))
             api.setValue("autoHideMode",box "Never")
         finally
-            onGroup(fun group -> group.removeWindow(testWindow.Handle); testWindow.Dispose())
+            onGroup(fun group -> group.removeWindow(testHwnd); disposeTestWindow())
             (live :> IGroup).destroy()
             pumpUntil "Live settings group did not exit" (fun () -> desktop.retainedGroupCount=0)
         // A new group of an app starts where its tabs were dragged to, by its program's name.
@@ -1147,12 +1149,13 @@ let main() =
                 match result.Value with Choice1Of2 value -> value | Choice2Of2 error -> raise error
             let probe = new Form(ShowInTaskbar=false,StartPosition=FormStartPosition.Manual,Location=Drawing.Point(-20000,-20000),Text="Dragged place probe")
             probe.Show()
+            let probeHwnd = probe.Handle
             try
-                onPlaced(fun group -> group.addWindow(probe.Handle,false))
+                onPlaced(fun group -> group.addWindow(probeHwnd,false))
                 check (onPlaced(fun group -> group.ts.position)=Some 0.4) "A new group of the app did not start where its tabs were dragged to"
             finally
                 AppTabPositions.forget host
-                onPlaced(fun group -> group.removeWindow(probe.Handle))
+                onPlaced(fun group -> group.removeWindow(probeHwnd))
                 probe.Dispose()
                 (placedGroup :> IGroup).destroy()
         // A tab whose window is hidden or closed stops counting at once, before discovery takes it
@@ -1168,15 +1171,16 @@ let main() =
             form.Show()
             form
         let first,second = shown "Open tab",shown "Closing tab"
+        let firstHwnd,secondHwnd = first.Handle,second.Handle
         try
-            onSpare(fun group -> group.addWindow(first.Handle,false); group.addWindow(second.Handle,false))
-            pumpUntil "The spare group's tabs did not join it" (fun () -> (Commands.find "next-tab").Value.enabled first.Handle)
+            onSpare(fun group -> group.addWindow(firstHwnd,false); group.addWindow(secondHwnd,false))
+            pumpUntil "The spare group's tabs did not join it" (fun () -> (Commands.find "next-tab").Value.enabled firstHwnd)
             second.Hide()
-            check (not ((Commands.find "next-tab").Value.enabled first.Handle)) "Next tab still counted a tab whose window is hidden"
+            check (not ((Commands.find "next-tab").Value.enabled firstHwnd)) "Next tab still counted a tab whose window is hidden"
             second.Show()
-            check ((Commands.find "next-tab").Value.enabled first.Handle) "Next tab did not count a tab shown again"
+            check ((Commands.find "next-tab").Value.enabled firstHwnd) "Next tab did not count a tab shown again"
         finally
-            onSpare(fun group -> group.removeWindow(first.Handle); group.removeWindow(second.Handle))
+            onSpare(fun group -> group.removeWindow(firstHwnd); group.removeWindow(secondHwnd))
             first.Dispose()
             second.Dispose()
             (spare :> IGroup).destroy()

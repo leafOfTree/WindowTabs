@@ -428,10 +428,19 @@ memory and is discarded when recording stops. The most recent hour retains
 each sample. The 24-hour view stores minute averages for CPU and peaks for
 the other readings.
 
-Compare private bytes with the private working set (the pages resident in
-RAM) and live managed objects. The address-space scan also accounts for free
-heap space, compiled code, writable image data and thread stacks. Growth
-in retained allocator space alone does not demonstrate a leak.
+The overview shows the private working set, falling back to the working set
+when Windows cannot report the private portion separately. Its bar estimates
+how that RAM is used. Only while the overview is open, `QueryWorkingSetEx`
+checks private resident pages in recognized managed heap segments, compiled
+code, writable image data and thread stacks. It queries page metadata without
+reading the contents. The split within the resident heap estimates the shares
+of managed objects, saved previews and reusable space. Unclassified pages
+remain in Other. Closing or minimizing Settings stops this work.
+
+Advanced diagnostics shows private committed bytes alongside managed memory.
+Compare their trends with the overview's memory trend. Growth in retained
+allocator space alone does not demonstrate a leak. Background history counts
+threads by their stack guards but skips the per-page checks.
 
 Watch `ResourceCounters` for saved tab pictures and event hooks, especially
 hooks listening across the whole desktop. The troubleshooting report includes

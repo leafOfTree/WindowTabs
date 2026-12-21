@@ -1321,12 +1321,15 @@ Diagnostics.openCrashLog	سجل الأعطال
 Diagnostics.resourcesTitle	الموارد
 Diagnostics.resourcesHelp	اطّلع على استخدام WindowTabs الحالي للمعالج والذاكرة.
 Diagnostics.chartsHelp	فعّل التسجيل لمتابعة تغيّر الاستخدام بمرور الوقت.
-Diagnostics.charts	المخططات
-Diagnostics.chartsCpuMemory	المعالج والذاكرة
+Diagnostics.charts	اتجاهات الاستخدام
+Diagnostics.advanced	تشخيص متقدم
+Diagnostics.minutePeak	أعلى قيمة لكل دقيقة
+Diagnostics.average	المتوسط
+Diagnostics.chartsMemory	تفاصيل الذاكرة
 Diagnostics.chartsSystemObjects	كائنات النظام
 Diagnostics.chartsWindowEvents	أحداث النوافذ
 Diagnostics.chartsGroupsTabs	المجموعات وعلامات التبويب
-Diagnostics.pointForMeaning	حرّك المؤشر فوق أي عنصر لعرض وصفه.
+Diagnostics.pointForMeaning	توزيع الذاكرة تقديري. حرّك المؤشر فوق أي عنصر لعرض التفاصيل.
 Diagnostics.privateMemoryMeaning	الذاكرة المخصّصة حصريًا لبرنامج WindowTabs، بما فيها الصفحات المنقولة إلى القرص.
 Diagnostics.dotNetObjectsMeaning	الذاكرة التي تشغلها كائنات ‎.NET، باستثناء صور معاينة علامات التبويب.
 Diagnostics.heapFreeMeaning	المساحة المتاحة للكائنات الجديدة في كومة ‎.NET.
@@ -1334,7 +1337,7 @@ Diagnostics.tabPicturesMeaning	أحدث لقطة لكل نافذة تحجبها 
 Diagnostics.compiledCodeMeaning	الشيفرة التي يترجمها ‎.NET لهذا المعالج أثناء تشغيل WindowTabs.
 Diagnostics.libraryDataMeaning	البيانات القابلة للكتابة في مكتبات Windows و‎.NET التي حمّلها WindowTabs.
 Diagnostics.threadStacksMeaning	الذاكرة التي تستخدمها كل سلسلة تنفيذ لاستدعاء الدوال وتخزين المتغيّرات المحلية.
-Diagnostics.otherMemoryMeaning	الذاكرة الخاصة غير المحسوبة أعلاه، بما فيها الذاكرة التي تستخدمها المكتبات الأصلية.
+Diagnostics.otherMemoryMeaning	ذاكرة تعذّر تصنيفها ضمن الفئات المذكورة أعلاه.
 Diagnostics.cpuMeaning	متوسط النسبة التي استخدمها WindowTabs من إجمالي قدرة المعالجات خلال فترة القياس.
 Diagnostics.physicalMemoryMeaning	ذاكرة الوصول العشوائي التي يستخدمها WindowTabs حاليًا، باستثناء الذاكرة المشتركة متى أمكن.
 Diagnostics.threadsMeaning	لكل مجموعة سلسلة تنفيذ خاصة بها، ويستخدم WindowTabs سلاسل إضافية للمهام الأخرى.
@@ -1354,7 +1357,7 @@ Diagnostics.otherMemory	أخرى
 Diagnostics.collecting	جارٍ القياس…
 Diagnostics.cpu	المعالج
 Diagnostics.privateMemory	الذاكرة الخاصة
-Diagnostics.physicalMemory	الذاكرة الفعلية
+Diagnostics.physicalMemory	الذاكرة
 Diagnostics.managedHeap	كومة .NET
 Diagnostics.tabPictures	معاينات علامات التبويب
 Diagnostics.threads	سلاسل التنفيذ

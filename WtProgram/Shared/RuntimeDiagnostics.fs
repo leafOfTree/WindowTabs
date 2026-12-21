@@ -90,12 +90,6 @@ type ResourceMetric =
     | Cpu | PrivateMemory | PhysicalMemory | ManagedHeap | TabPictures | Threads | Handles
     | GdiObjects | UserObjects | EventHooks | DesktopHooks | Groups | Tabs
 
-/// What private memory holds besides the native heaps, in megabytes: the .NET heap as committed,
-/// live objects and room for new ones, compiled code, the loaded libraries' writable data and
-/// the threads' stacks.
-type MemoryParts = { heapMB: float32; codeMB: float32; libraryDataMB: float32; stacksMB: float32 }
-    with static member none = { heapMB=0.0f; codeMB=0.0f; libraryDataMB=0.0f; stacksMB=0.0f }
-
 /// One reading of the process. Physical memory is the private working set, Task Manager's Memory
 /// column, or the whole working set where Windows does not tell that. CPU is a share of all processors since the reading before, as
 /// Task Manager shows it; memory in megabytes, tab pictures in kilobytes.
@@ -103,8 +97,7 @@ type ResourceSample = {
     time: DateTime
     cpu: float32; privateMB: float32; physicalMB: float32; managedMB: float32; picturesKB: float32
     threads: float32; handles: float32; gdi: float32; user: float32
-    hooks: float32; desktopHooks: float32; groups: float32; tabs: float32
-    memory: MemoryParts }
+    hooks: float32; desktopHooks: float32; groups: float32; tabs: float32 }
     with
     member s.value metric =
         match metric with
@@ -131,9 +124,7 @@ type ResourceHistory(recentCapacity:int, minuteCapacity:int) =
           privateMB=peak(fun s -> s.privateMB); physicalMB=peak(fun s -> s.physicalMB); managedMB=peak(fun s -> s.managedMB)
           picturesKB=peak(fun s -> s.picturesKB); threads=peak(fun s -> s.threads); handles=peak(fun s -> s.handles)
           gdi=peak(fun s -> s.gdi); user=peak(fun s -> s.user); hooks=peak(fun s -> s.hooks)
-          desktopHooks=peak(fun s -> s.desktopHooks); groups=peak(fun s -> s.groups); tabs=peak(fun s -> s.tabs)
-          // Shown only as they are now.
-          memory=samples.[samples.Count-1].memory }
+          desktopHooks=peak(fun s -> s.desktopHooks); groups=peak(fun s -> s.groups); tabs=peak(fun s -> s.tabs) }
     member _.add(sample:ResourceSample) =
         lock gate (fun () ->
             recentQueue.Enqueue(sample)
@@ -172,35 +163,40 @@ module ResourceMonitor =
             if elapsed<=0.0 then 0.0f
             else float32(max 0.0 (min 100.0 (float(ticks-before)/elapsed/float Environment.ProcessorCount*100.0)))
     let private historyClock = CpuClock()
-    /// Objects pinned for a moment say where the .NET heap segments are (Gen2 and ephemeral).
-    let private heapProbe = Array.zeroCreate<byte> 16
-    let private memoryMap() =
-        let ephemeralProbe = Array.zeroCreate<byte> 16
-        let pinnedStatic = GCHandle.Alloc(heapProbe,GCHandleType.Pinned)
-        let pinnedEphemeral = GCHandle.Alloc(ephemeralProbe,GCHandleType.Pinned)
-        try ProcessMemoryMap.Read(pinnedStatic.AddrOfPinnedObject(), pinnedEphemeral.AddrOfPinnedObject())
-        finally
-            pinnedEphemeral.Free()
-            pinnedStatic.Free()
-    /// A reading, about a millisecond: each figure asked about this process alone, and threads
-    /// counted by their stacks in the same scan that splits the memory.
-    let readWith (clock:CpuClock) (groups:int, tabs:int) =
+    let private mb (bytes:int64) = float32(float bytes/1048576.0)
+    let private sample (clock:CpuClock) (groups:int, tabs:int) (threads:int) =
         let now = DateTime.UtcNow
         let figures = ProcessFigures.Read()
-        let parts = try Some(memoryMap()) with _ -> None
-        let mb (bytes:int64) = float32(float bytes/1048576.0)
         let self = GetCurrentProcess()
         { time=now; cpu=clock.share now figures.CpuTicks figures.StartTimeUtc
           privateMB=mb figures.PrivateBytes; physicalMB=mb (if figures.PrivateWorkingSet>0L then figures.PrivateWorkingSet else figures.WorkingSet); managedMB=mb (GC.GetTotalMemory(false))
           picturesKB=float32(float (ResourceCounters.captureByteCount())/1024.0)
-          threads=(match parts with Some parts -> float32 parts.Threads | None -> 0.0f); handles=float32 figures.Handles
+          threads=float32 threads; handles=float32 figures.Handles
           gdi=float32(GetGuiResources(self,0u)); user=float32(GetGuiResources(self,1u))
           hooks=float32(ResourceCounters.hookCount()); desktopHooks=float32(ResourceCounters.globalHookCount())
-          groups=float32 groups; tabs=float32 tabs
-          memory=(match parts with
-                  | Some parts -> { heapMB=mb parts.DotNetHeap; codeMB=mb parts.CompiledCode; libraryDataMB=mb parts.LibraryData; stacksMB=mb parts.ThreadStacks }
-                  | None -> MemoryParts.none) }
-    /// A reading for the history.
+          groups=float32 groups; tabs=float32 tabs }
+
+    /// The overview's seven slices, in MB. A page can contain several kinds of managed data,
+    /// so estimate their shares within the resident heap only. Previews are part of its objects.
+    let memoryDistribution (s:ResourceSample) (parts:ProcessMemoryParts) =
+        let heap,code,library,stacks = mb parts.DotNetHeap,mb parts.CompiledCode,mb parts.LibraryData,mb parts.ThreadStacks
+        let capacity = max (mb parts.HeapCommitted) s.managedMB
+        let fraction = if capacity>0.0f then heap/capacity else 0.0f
+        let objects = min heap (s.managedMB*fraction)
+        let pictures = min objects (s.picturesKB/1024.0f*fraction)
+        // Windows can trim the working set between the page scan and the process reading.
+        let measured = heap+code+library+stacks
+        let scale = if measured>s.physicalMB then s.physicalMB/measured else 1.0f
+        [(objects-pictures)*scale; (heap-objects)*scale; pictures*scale; code*scale; library*scale; stacks*scale
+         max 0.0f (s.physicalMB-measured)]
+
+    /// Only the visible overview owns a page buffer. History never collects or retains the slices.
+    let readOverview (map:ProcessMemoryMap) clock counts =
+        let parts = try map.Read() with _ -> ProcessMemoryParts(Threads=ProcessMemoryMap.CountThreads())
+        let reading = sample clock counts parts.Threads
+        reading,memoryDistribution reading parts
+
+    let readWith clock counts = sample clock counts (ProcessMemoryMap.CountThreads())
     let read counts = readWith historyClock counts
     let private recordingGate = obj()
     /// The timer of the history being recorded, if one is.

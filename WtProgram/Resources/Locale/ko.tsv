@@ -1321,12 +1321,15 @@ Diagnostics.openCrashLog	비정상 종료 로그
 Diagnostics.resourcesTitle	리소스
 Diagnostics.resourcesHelp	WindowTabs의 CPU 및 메모리 사용량을 확인합니다.
 Diagnostics.chartsHelp	기록을 켜면 시간에 따른 사용량 변화를 볼 수 있습니다.
-Diagnostics.charts	차트
-Diagnostics.chartsCpuMemory	CPU 및 메모리
+Diagnostics.charts	사용량 추이
+Diagnostics.advanced	고급 진단
+Diagnostics.minutePeak	분당 최댓값
+Diagnostics.average	평균
+Diagnostics.chartsMemory	메모리 세부 정보
 Diagnostics.chartsSystemObjects	시스템 개체
 Diagnostics.chartsWindowEvents	창 이벤트
 Diagnostics.chartsGroupsTabs	그룹 및 탭
-Diagnostics.pointForMeaning	항목을 가리키면 설명이 표시됩니다.
+Diagnostics.pointForMeaning	메모리 사용 내역은 추정치입니다. 항목을 가리키면 설명이 표시됩니다.
 Diagnostics.privateMemoryMeaning	디스크로 옮긴 페이지를 포함해 WindowTabs에만 할당된 메모리입니다.
 Diagnostics.dotNetObjectsMeaning	.NET 개체가 사용하는 메모리입니다. 탭 미리 보기 이미지는 별도로 계산합니다.
 Diagnostics.heapFreeMeaning	.NET 힙에서 새 개체에 사용할 수 있는 공간입니다.
@@ -1334,7 +1337,7 @@ Diagnostics.tabPicturesMeaning	가려진 창마다 마지막으로 캡처한 이
 Diagnostics.compiledCodeMeaning	WindowTabs 실행 중에 .NET이 이 프로세서용으로 컴파일한 코드입니다.
 Diagnostics.libraryDataMeaning	WindowTabs가 불러온 Windows 및 .NET 라이브러리에서 쓰기 가능한 데이터입니다.
 Diagnostics.threadStacksMeaning	각 스레드가 함수 호출과 지역 변수 저장에 사용하는 메모리입니다.
-Diagnostics.otherMemoryMeaning	위 항목에 포함되지 않은 전용 메모리입니다. 네이티브 라이브러리 사용량도 포함합니다.
+Diagnostics.otherMemoryMeaning	위 항목으로 분류할 수 없는 메모리입니다.
 Diagnostics.cpuMeaning	측정 기간에 WindowTabs가 사용한 CPU의 비율을 전체 논리 프로세서에 걸쳐 평균한 값입니다.
 Diagnostics.physicalMemoryMeaning	현재 WindowTabs가 사용하는 실제 메모리입니다. 공유 메모리를 구분할 수 있으면 제외합니다.
 Diagnostics.threadsMeaning	각 그룹에 전용 스레드가 하나씩 있으며 WindowTabs는 다른 작업에도 별도 스레드를 사용합니다.
@@ -1354,7 +1357,7 @@ Diagnostics.otherMemory	기타
 Diagnostics.collecting	측정 중…
 Diagnostics.cpu	CPU
 Diagnostics.privateMemory	전용 메모리
-Diagnostics.physicalMemory	실제 메모리
+Diagnostics.physicalMemory	메모리
 Diagnostics.managedHeap	.NET 힙
 Diagnostics.tabPictures	탭 미리 보기 이미지
 Diagnostics.threads	스레드

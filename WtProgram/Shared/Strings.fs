@@ -3305,8 +3305,12 @@ module Strings =
                                           th=sprintf "ตั้งแต่ %s" time;
                                           uk=sprintf "З %s" time;
                                           ja=sprintf "%s から" time; ar=sprintf "منذ %s" time; ko=sprintf "%s부터" time } |> inlineLoc
+        // TODO(l10n): Refresh resource labels and descriptions outside English and Simplified Chinese.
+        let advanced = loc "Diagnostics.advanced"
+        let minutePeak = loc "Diagnostics.minutePeak"
+        let average = loc "Diagnostics.average"
         let charts = loc "Diagnostics.charts"
-        let chartsCpuMemory = loc "Diagnostics.chartsCpuMemory"
+        let chartsMemory = loc "Diagnostics.chartsMemory"
         let chartsSystemObjects = loc "Diagnostics.chartsSystemObjects"
         let chartsWindowEvents = loc "Diagnostics.chartsWindowEvents"
         let chartsGroupsTabs = loc "Diagnostics.chartsGroupsTabs"

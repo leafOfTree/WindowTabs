@@ -1394,8 +1394,7 @@ let main() =
         let start = DateTime(2026,11,9,10,0,0,DateTimeKind.Utc)
         let reading seconds cpu memory =
             { time=start.AddSeconds(float seconds); cpu=cpu; privateMB=memory; physicalMB=memory; managedMB=1.0f; picturesKB=0.0f
-              threads=1.0f; handles=1.0f; gdi=1.0f; user=1.0f; hooks=1.0f; desktopHooks=0.0f; groups=1.0f; tabs=1.0f
-              memory=MemoryParts.none }
+              threads=1.0f; handles=1.0f; gdi=1.0f; user=1.0f; hooks=1.0f; desktopHooks=0.0f; groups=1.0f; tabs=1.0f }
         check (history.latest.IsNone && history.minutes.Length=0) "An empty resource history had readings"
         for seconds,cpu,memory in [0,1.0f,10.0f;20,3.0f,30.0f;40,2.0f,20.0f] do history.add(reading seconds cpu memory)
         let minute = history.minutes
@@ -1416,15 +1415,28 @@ let main() =
             ResourceMonitor.record false (fun () -> 0,0)
             check (not (ResourceMonitor.isRecording()) && ResourceMonitor.history.latest.IsNone && ResourceMonitor.history.minutes.Length=0)
                   "Switching the charts off kept recording or kept the history"
-        // A reading finds each part of this process's memory, and together they are no more than
-        // its private bytes, the native heaps being the rest.
-        let reading = ResourceMonitor.read(1,1)
-        let parts = reading.memory
-        check (parts.heapMB>0.0f && parts.codeMB>0.0f && parts.libraryDataMB>0.0f && parts.stacksMB>0.0f)
-              (sprintf "A resource reading missed part of the memory: %A" parts)
-        check (parts.heapMB>=reading.managedMB*0.9f) (sprintf "The .NET heap read %.1f MB for %.1f MB of objects" parts.heapMB reading.managedMB)
-        check (parts.heapMB+parts.codeMB+parts.libraryDataMB+parts.stacksMB<=reading.privateMB*1.05f)
-              (sprintf "The memory's parts, %A, came to more than its %.1f MB" parts reading.privateMB)
+        // Only half the heap is resident. Pictures are already in managedMB, and the
+        // much larger private commitment must never enter the bar.
+        let checkSlices total sizes =
+            check (List.length sizes=7 && List.forall (fun n -> n>=0.0f) sizes && abs(List.sum sizes-total)<0.001f)
+                  (sprintf "Memory parts %A do not account for %.1f MB of RAM" sizes total)
+        do
+            let mb n = n*1048576L
+            let parts = ProcessMemoryParts(DotNetHeap=mb 10L,HeapCommitted=mb 20L,CompiledCode=mb 2L,LibraryData=mb 3L,ThreadStacks=mb 1L)
+            let sample = { reading 0 0.0f 100.0f with physicalMB=24.0f; managedMB=16.0f; picturesKB=4096.0f }
+            let slices = ResourceMonitor.memoryDistribution sample parts
+            check (slices=[6.0f;2.0f;2.0f;2.0f;3.0f;1.0f;8.0f]) (sprintf "Incorrect resident breakdown: %A" slices)
+            for total in [0.0f;5.0f;24.0f] do
+                let trimmed = { sample with physicalMB=total; picturesKB=65536.0f }
+                checkSlices total (ResourceMonitor.memoryDistribution trimmed parts)
+                checkSlices total (ResourceMonitor.memoryDistribution trimmed (ProcessMemoryParts()))
+        let map = ProcessMemoryMap()
+        let reading,slices = ResourceMonitor.readOverview map (ResourceMonitor.CpuClock()) (1,1)
+        checkSlices reading.physicalMB slices
+        check (slices.[0]>0.0f && slices.[3]>0.0f && slices.[4]>0.0f && slices.[5]>0.0f)
+              (sprintf "A live reading missed a resident memory category: %A" slices)
+        let historyReading = ResourceMonitor.read(1,1)
+        check (abs(historyReading.threads-reading.threads)<=2.0f) "History lost the thread count without the live memory map"
         // Asked of Windows about this process alone, the figures are Process's own: threads by
         // their stacks, give or take one starting or ending meanwhile.
         do
