@@ -35,7 +35,7 @@ without overriding an application AppID. Explorer-only groups have no badge time
 | [Restored window order](../WtProgram/WindowGroup.fs) | After a group finishes minimizing or restoring, check once after 250 ms for a window that Windows raised late. Each outstanding check belongs to the group and is cancelled when it closes. Skip the correction if the group has split, changed its selected tab or started another placement that is still settling. |
 | [Group border order](../WtProgram/WindowGroup.fs) | While a group border is visible, window order changes trigger a check for apps that cover it after activation. The strip and split guards combine events within 30 ms. Unowned strips also check immediately. Hiding the border ends its watch. Closing the group disposes the guards. |
 | [Combined taskbar buttons](../WtProgram/GroupPlugins/SuperBarPlugin.fs) | Retry failed placement after 1 s and 2 s. Repeat preview ordering once after 500 ms for new registrations, a recreated button or a burst of group z-order changes. Retry failed syncs twice at 500 ms intervals, stopping on success, popup release or disposal. When previews are released for a thumbnail popup, check every 400 ms until the popup closes to restore ownership. During exit, check restoration every 50 ms until confirmed or 3 s elapse. |
-| [Window launches](../WtProgram/Workspace/WindowLaunchTracker.fs) | One 200 ms timer while launches are active. Path-only handoff lasts 3 s from the end of batch dispatch. New Explorer windows wait for folder identification before automatic grouping. The same tick releases unmatched windows when their path is known or the launch ends. Templates and new tabs allow 20 s for a match and again for attachment, command-line groups allow 60 s. After other edits save, each group editor placeholder independently waits for one new window, settling for 1.5 s with a 20 s total limit. Workspace launches collect matching windows until stable for 1.5 s or 20 s total. |
+| [Window launches](../WtProgram/Workspace/WindowLaunchTracker.fs) | One 200 ms timer while launches are active. Path-only handoff lasts 3 s from the end of batch dispatch. A new tab can match a preloaded Explorer window once it becomes visible. Requests for a specific folder wait for identification before automatic grouping. The same tick releases unmatched windows when their path is known or the launch ends. Templates and new tabs allow 20 s for a match and again for attachment, command-line groups allow 60 s. After other edits save, each group editor placeholder independently waits for one new window, settling for 1.5 s with a 20 s total limit. Workspace launches collect matching windows until stable for 1.5 s or 20 s total. |
 | [Shortcut launch](../WtProgram/Shared/CustomCommands.fs) | Every 100 ms until foreground handling finishes, the child exits, another launch supersedes it or 5 s elapse. |
 | [Settings write failure](../WtProgram/SettingsFileStore.fs) | Retry transient errors after 200 ms, up to three attempts including the first write. Disposal uses a separate bounded synchronous retry. |
 | [Startup tracing](performance.md#startup-stalls) | Opt-in only. [Readiness](../WtProgram/Program.fs) ticks every 20 ms until ready or the 14 s startup deadline. The [trace writer](../WtProgram/Shared/RuntimeDiagnostics.fs) flushes every 1 s and disposes itself after 16 s. |
@@ -57,6 +57,15 @@ without overriding an application AppID. Explorer-only groups have no badge time
   30 ms until capture ends and, for vertical strips, the pointer moves outside.
   A 15 ms repaint timer slides tabs into place on entry, reordering and release.
   It stops when the strip hides, the tab leaves or the 180 ms transition ends.
+  The same timer animates stack toggles in rows and columns for up to 150 ms. A second
+  click reverses the motion. A changed layout, hiding or disposal ends it early.
+- [Edit groups](../WtProgram/GroupEditor.fs) reuses its 15 ms tab slide timer
+  for inline stack transitions when Windows animations are enabled. Each click
+  moves the tabs and live thumbnails for up to 150 ms. A second click starts
+  from the displayed positions. Settling, dragging, relayout or closing stops it.
+- [Stack dropdowns](../WtProgram/Shared/ThemedMenu.fs) fade in every 15 ms
+  for 120 ms from opening. Closing or disposing the menu stops the fade.
+  Both stack effects respect the Windows animation preference.
 - [Title bar drags](../WtProgram/TitleBarDrag.fs) check the target every 30 ms
   from move start until cancellation or release. A target or gap change animates
   the incoming tabs and their neighbours every 15 ms for 180 ms, stopping early

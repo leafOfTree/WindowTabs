@@ -711,10 +711,87 @@ let main() =
                 let byHand = makeForm "Manually opened"
                 check ((launcher.TryGroup(OS().windowFromHwnd byHand.Handle)).IsNone)
                     "Command-line launch claimed an extra window"
+                let checkStack change expected =
+                    let mutable result = None
+                    commandGroup.invokeGroup(fun () ->
+                        let strip = commandGroup.group.ts
+                        change strip
+                        let members = strip.stackMembers(Tab a)
+                        dispatcher.Post(fun () -> result <- Some members))
+                    pumpUntil "The new tab's stack was unavailable" (fun () -> result.IsSome)
+                    check (result.Value=List.map Tab expected) "Explicit New tab missed its anchor's manual stack"
+                checkStack (fun (strip:TabStrip) -> strip.editStack(StackSelected [Tab a;Tab b]) |> ignore) [a;b]
                 launcher.NewTab(commandGroup,a,path)
                 let tab = forms.[forms.Count-1].Handle
                 pumpUntil "New tab did not join beside its anchor" (fun () ->
                     not launcher.IsBusy && (commandGroup :> IGroup).windows.list=[a;tab;b])
+                checkStack ignore [a;tab;b]
+                // Explorer can show a pre-created, invisible folder HWND in its resident process.
+                // No new process or HWND appears between New tab and discovery.
+                do
+                    let instance = WinBaseApi.GetModuleHandle(IntPtr.Zero)
+                    let proc = WNDPROC(fun hwnd msg wp lp -> WinUserApi.DefWindowProc(hwnd,msg,wp,lp))
+                    let mutable wc = WNDCLASS()
+                    wc.lpfnWndProc <- proc
+                    wc.hInstance <- instance
+                    wc.lpszClassName <- "CabinetWClass"
+                    check (WinUserApi.RegisterClass(ref wc)) "Could not register the Explorer fixture"
+                    let created = ResizeArray<IntPtr>()
+                    let folder visible =
+                        let hwnd = WinUserApi.CreateWindowEx(0,wc.lpszClassName,"Home",WindowsStyles.WS_OVERLAPPEDWINDOW,
+                                                             60,60,640,420,IntPtr.Zero,IntPtr.Zero,instance,IntPtr.Zero)
+                        check (hwnd<>IntPtr.Zero) "Could not create a folder window"
+                        created.Add hwnd
+                        let window = OS().windowFromHwnd hwnd
+                        if visible then window.showWindow(ShowWindowCommands.SW_SHOWNOACTIVATE)
+                        window
+                    try
+                        let anchor,existing,warm,owned = folder true,folder true,folder false,folder false
+                        use unrelated = new Form(ShowInTaskbar=false)
+                        let hidden = OS().windowFromHwnd unrelated.Handle
+                        WindowGroupToken.save owned.hwnd 12345
+                        templateHandles.Add anchor.hwnd
+                        GroupPlacement.attach (commandGroup :> IGroup) anchor.hwnd
+                        pumpUntil "The Explorer anchor was not attached" (fun () -> List.contains anchor.hwnd (nativeWindows commandGroup))
+                        let join (strip:TabStrip) = strip.editStack(AddToStack([Tab anchor.hwnd],Tab a)) |> ignore
+                        checkStack join [a;tab;b;anchor.hwnd]
+                        let before = errors.Count
+                        use resident = new WindowLaunchTracker(start=(fun _ -> null),timeout=TimeSpan.FromSeconds 2.)
+                        resident.NewTab(commandGroup,anchor.hwnd,path)
+                        check ((resident.TryGroup existing).IsNone && (resident.TryGroup warm).IsNone)
+                            "An old or still hidden folder satisfied New tab"
+                        unrelated.Show()
+                        check ((resident.TryGroup hidden).IsNone) "An unrelated hidden window satisfied New tab"
+                        owned.showWindow(ShowWindowCommands.SW_SHOWNOACTIVATE)
+                        check ((resident.TryGroup owned).IsNone) "A hidden folder already owned by a group was taken"
+                        warm.showWindow(ShowWindowCommands.SW_SHOWNOACTIVATE)
+                        let destination = resident.TryGroup warm
+                        check (destination |> Option.exists(fun group -> group.hwnd=commandGroup.hwnd))
+                            "A preloaded Explorer window became visible but New tab did not recognise it"
+                        templateHandles.Add warm.hwnd
+                        GroupPlacement.attach destination.Value warm.hwnd
+                        pumpUntil "A preloaded Explorer window did not settle" (fun () -> not resident.IsBusy)
+                        check (errors.Count=before) "New tab timed out after its preloaded window had joined"
+                        checkStack ignore [a;tab;b;anchor.hwnd;warm.hwnd]
+                        let editorFolder = folder false
+                        let explorer = WindowLaunch.item (Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows),"explorer.exe"))
+                        let mutable result = None
+                        use editor = new WindowLaunchTracker(start=(fun _ -> Diagnostics.Process.GetCurrentProcess()),
+                                                             settlePeriod=TimeSpan.Zero,timeout=TimeSpan.FromSeconds 2.)
+                        editor.LaunchEditorTabs([explorer],fun tabs failures -> result <- Some(tabs,failures))
+                        editorFolder.showWindow(ShowWindowCommands.SW_SHOWNOACTIVATE)
+                        editor.TryGroup editorFolder |> ignore
+                        pumpUntil "The editor did not finish opening its folder" (fun () -> not editor.IsBusy)
+                        check (result=Some([0,editorFolder.hwnd],[])) "The editor missed a preloaded folder"
+                    finally
+                        for hwnd in created do
+                            templateHandles.Remove hwnd |> ignore
+                            WinUserApi.DestroyWindow hwnd |> ignore
+                        WinUserApi.UnregisterClass(wc.lpszClassName,instance) |> ignore
+                        GC.KeepAlive(proc)
+                        program.refresh()
+                    pumpUntil "The Explorer fixture remained on the strip" (fun () ->
+                        (commandGroup :> IGroup).windows.list=[a;tab;b])
                 use silentTab = new WindowLaunchTracker(start=(fun _ -> null),timeout=TimeSpan.FromSeconds 1.)
                 silentTab.NewTab(commandGroup,a,Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows),"explorer.exe"))
                 pumpUntil "New tab never timed out" (fun () -> not silentTab.IsBusy)

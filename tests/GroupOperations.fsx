@@ -825,9 +825,9 @@ let main() =
                 Threading.Interlocked.Increment(&nameReads.contents) |> ignore
                 match names.TryGetValue(hwnd) with | true,name -> Some name | _ -> None
             member _.getTabIcon _ = pickerIcon
-            member _.setTabIcon(hwnd,_) = iconTarget <- hwnd
+            member _.setTabIcons(windows,_) = iconTarget <- List.exactlyOne windows
             member _.getTabColorOverride _ = None
-            member _.setTabColorOverride _ = ()
+            member _.setTabColorOverrides _ = ()
             member _.getTabColor(_,_) = None
             member _.getTabColors(hwnds,_) = hwnds |> List.map(fun _ -> None)
             member _.getGroupColor _ = groupColor.Value
@@ -956,10 +956,22 @@ let main() =
                 if count=5 then
                     let order = onGroup(fun group -> group.lorder.list)
                     let added = List.last order
-                    (info :> IGroup).run(PlaceTabAfter(added,order.Head))
+                    onGroup(fun group ->
+                        let anchor = Tab order.Head
+                        check (group.ts.editStack(StackSelected [anchor;Tab order.[2]])) "The new-tab fixture could not stack its anchors"
+                        group.ts.setStackStyle(anchor,StackAccordion)
+                        group.ts.toggleStack anchor
+                        group.run(PlaceTabAfter(order.[1],order.Head))
+                        check (group.ts.stackMembers anchor=[anchor;Tab order.[2]]) "Passive placement joined a manual stack")
+                    (info :> IGroup).run(PlaceNewTabAfter(added,order.Head))
                     let placed = onGroup(fun group -> group.lorder.list)
                     check (placed=order.Head::added::(order.Tail |> List.filter((<>)added)))
                           (sprintf "New tab did not land after its tab: %A from %A" placed order)
+                    onGroup(fun group ->
+                        check (group.ts.stackMembers(Tab added)=[Tab order.Head;Tab added;Tab order.[2]] &&
+                               group.ts.stackStyle(Tab added)=Some StackAccordion && group.ts.visibleTabs.Length=5)
+                              "New tab did not inherit the anchor's open stack and local style"
+                        group.ts.editStack(Unstack(Tab added)) |> ignore)
                     (info :> IGroup).run(PlaceTabAfter(added,order.[order.Length-2]))
                     check (onGroup(fun group -> group.lorder.list)=order) "A tab placed after the last one did not go back to the end"
                     // A window let go on the tabs by its own title bar takes the gap aimed at; a gap

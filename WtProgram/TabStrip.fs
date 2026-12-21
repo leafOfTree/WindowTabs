@@ -26,7 +26,7 @@ type private CaptionDrag = {
 
 type private StripTipTarget = TabTitle of Tab | AddTabHint
 
-type TabStrip(monitor:ITabStripMonitor) as this =
+type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
     let Cell = CellScope(false, true)
     let _os = OS()
     let outlineChangedEvent = Event<unit>()
@@ -77,6 +77,11 @@ type TabStrip(monitor:ITabStripMonitor) as this =
     let matchCaptionCell = Bemo.Cell<bool>(Cell,true,(=))
     let mutable captionPress : CaptionDrag option = None
     let mutable readCaptionLayers : unit -> bool * IntPtr option = fun () -> true,None
+    let stackMenuEvent = Event<Tab * Pt>()
+    let openStackMenuCell = Bemo.Cell<Tab option>(Cell, None, (=))
+    let stackPressEvent = Event<Tab * Pt * (unit -> unit)>()
+    // A tight row may shrink the capsule during expansion. Keep a stationary click on it.
+    let mutable stackHotSpot : (Pt * Tab) option = None
     let captionMenuEvent = Event<Tab * Pt>()
     let mutable captionRightDown = false
     let captionMoveEvent = Event<(Tab * Rect) option>()
@@ -133,10 +138,13 @@ type TabStrip(monitor:ITabStripMonitor) as this =
     let mutable alignmentOverrides = Set.empty
     let capturedCell = Bemo.Cell<Option<Tab*TabPart>>(Cell, None, (=))
     let hoverCell = Bemo.Cell<Option<Tab*TabPart>>(Cell, None, (=))
-    let slideCell = Cell.create(None)
+    let mutable locatingSlide : Tab option = None
+    let slideCell = Cell.create(None:(Tab * int) option)
     let reorderTimer = new Timer(Interval=15)
     let reorderClock = Diagnostics.Stopwatch()
     let mutable reorderOffsets : Map<Tab,Pt> = Map.empty
+    let mutable stackMotion : StackMotion option = None
+    let mutable stackProgress = 0.0
     // The outline follows the same frame as the tab bitmap, even if rendering takes a while.
     let mutable paintedReorder = 0.0
     let reorderPosition remaining tab (point:Pt) =
@@ -163,6 +171,8 @@ type TabStrip(monitor:ITabStripMonitor) as this =
     let rowDraggedEvent = Event<Tab * float>()
     /// A column's room along the side, from its owner: the top and how far it can move down.
     let mutable columnRoom = 0,0
+    let mutable columnAnchor : StackColumn option = None
+    let mutable keepColumnScroll = false
     /// Where the column is held while dragged, as a share of its room; its owner places it there.
     let mutable columnHeld : float option = None
     /// Follows the pointer while the right button holds the row. A strip behind the foreground
@@ -170,6 +180,8 @@ type TabStrip(monitor:ITabStripMonitor) as this =
     /// the capture, so a quick drag off the tabs would stop short and miss the release.
     let rowDragTimer = new Timer(Interval=15)
     let pointerOverCell = Bemo.Cell<bool>(Cell, false, (=))
+    // A group command can change the visible members without opening the tab menu.
+    let selection = TabSelection(explicitMarks=true)
     let marked = Cell.create(Set.empty<Tab>)
     let batchMask = Bemo.Cell<Set<Tab>*bool>(Cell,(Set.empty,false),(=))
     let rowCovered = Bemo.Cell<bool>(Cell,false,(=))
@@ -180,6 +192,15 @@ type TabStrip(monitor:ITabStripMonitor) as this =
     let textWeightCell = Cell.create(Services.settings.getValue("tabTextWeight") :?> string)
     let addButtonModeCell = Bemo.Cell<string>(Cell, Services.settings.getValue("tabAddButton") :?> string, (=))
     let activeIndicatorCell = Cell.create(Services.settings.getValue("activeTabIndicator") :?> string)
+    let stackModeCell = Cell.create(Services.settings.getValue("tabStacking") :?> string)
+    let stackState = Cell.create(StackState.empty)
+    let stackChoiceChangedEvent = Event<Tab * StackChoice option * StackStyle>()
+    let showingDropSlots = Cell.create(false)
+    let appKeys = System.Collections.Generic.Dictionary<Tab,string>()
+    let mutable stackCache = None
+    let mutable hiddenCount = 0
+    let keyOf = defaultArg appKey (fun (Tab hwnd) ->
+        try AppIdentity.key (_os.windowFromHwnd(hwnd).pid.processPath) with _ -> "")
     let closeButtonCell = Cell.create(Services.settings.getValue("tabCloseButton") :?> string)
     let mutable lastAlpha = 255uy
     let opacityCell = Cell.create(Services.settings.getValue("tabOpacity") :?> int)
@@ -260,13 +281,9 @@ type TabStrip(monitor:ITabStripMonitor) as this =
                 foregroundCell.value |> ignore
                 appearanceCell.value |> ignore
                 scheduleCaption 50
-        revealTimer.Tick.Add(fun _ -> this.stepReveal())
+        revealTimer.Tick.Add(fun _ -> this.stepReveal(revealClock.Elapsed.TotalMilliseconds))
         centreTimer.Tick.Add(fun _ -> this.stepCentre(centreClock.Elapsed.TotalMilliseconds))
-        reorderTimer.Tick.Add(fun _ ->
-            if reorderRemaining()<=0.0 || not this.visible then
-                reorderTimer.Stop()
-                reorderOffsets <- Map.empty
-            if this.visible then this.paint())
+        reorderTimer.Tick.Add(fun _ -> this.stepReorder(reorderClock.Elapsed.TotalMilliseconds))
         entryTimer.Tick.Add(fun _ ->
             let t = min 1.0 (entryClock.Elapsed.TotalMilliseconds / 100.0)
             let remaining = 1.0 - TabReveal.ease t
@@ -314,6 +331,19 @@ type TabStrip(monitor:ITabStripMonitor) as this =
             elif WinUserApi.GetCapture()=IntPtr.Zero then
                 captureWatch.Stop()
                 this.refreshHover())
+
+        // A column is sized to its visible rows. Folding can change this without adding a window.
+        Cell.listen <| fun() ->
+            if stackState.value.automatic stackModeCell.value || not stackState.value.choices.IsEmpty || hiddenCount<>0 then
+                let count = this.stackLayout.hidden.Count
+                if count<>hiddenCount then
+                    hiddenCount <- count
+                    this.hideTitle()
+                    heldLayoutCell.set(None)
+                    try
+                        dockChangedEvent.Trigger()
+                        this.ensureSelectedVisible()
+                    finally keepColumnScroll <- false
 
         Cell.listen <| fun() ->
             previewRefresh.value |> ignore
@@ -365,11 +395,17 @@ type TabStrip(monitor:ITabStripMonitor) as this =
 
     /// How a tab is drawn, for its place in `lorder` with `front` the tab shown.
     member private this.displayInfo badges (front:Tab option) (tab:Tab) (ti:TabInfo) =
+        let tint = tabTint.value.tryFind tab
+        let selected = marked.value.Contains tab
+        let attention = tabBgColor.value.tryFind tab
         {
-            tint = tabTint.value.tryFind(tab)
+            tint = tint
+            selected = selected
             colorStyle = colorStyleCell.value
+            stack = None
+            pinnedStack = false
             numberBadge = Map.tryFind tab badges
-            bgColor = if marked.value.Contains tab then Some (SettingsColors.current().accent) else tabBgColor.value.tryFind(tab)
+            bgColor = if selected then Some (SettingsColors.current().accent) else attention
             TabDisplayInfo.text = ti.text
             splitOwner = ti.splitOwner
             splitTrail = ti.splitTrail
@@ -407,15 +443,328 @@ type TabStrip(monitor:ITabStripMonitor) as this =
     member private this.hoverButtonReserve =
         if not this.isVertical && addButtonModeCell.value="Hover" then TabAddButton.hoverReserve this.size this.buttonScreen else 0
 
-    member private this.tsBase direction =
-        let zorder = zorderCell.value
+    /// Pinned tabs stay outside automatic stacks. An explicit selection can still include one.
+    member private _.appOf tab =
+        if tabInfoCell.value.tryFind tab |> Option.exists(fun info -> info.isPinned) then "" else
+        match appKeys.TryGetValue tab with
+        | true,key -> key
+        | _ ->
+            let key = keyOf tab
+            appKeys.[tab] <- key
+            key
+
+    member private _.canStackTab tab =
+        match tabInfoCell.value.tryFind tab with
+        | Some ti -> ti.splitTrail.IsNone
+        | None -> true
+
+    member private this.stackLayoutFor (front:List2<Tab>) : StackLayout =
+        let order = lorderCell.value
+        let mode,state = stackModeCell.value,stackState.value
+        // Number hints and title-bar drops address individual windows. Tab drags keep the row.
+        if (not (state.automatic mode) && state.choices.IsEmpty) || order.count<2 || showingDropSlots.value || numberBadgesCell.value then
+            stackCache <- None
+            TabStacks.plain order front
+        else
+            // Read every input on cache hits too, to keep the render listener subscribed.
+            // A single incoming window needs its own slot until it is let go.
+            let sliding = locatingSlide |> Option.orElse (slideCell.value |> Option.map fst)
+            let key = order,front,tabInfoCell.value,mode,state,sliding
+            match stackCache with
+            | Some(previous,layout) when previous=key -> layout
+            | _ ->
+                let eligible tab = Some tab<>sliding && this.canStackTab tab
+                let layout = TabStacks.layout mode state eligible this.appOf order front
+                stackCache <- Some(key,layout)
+                layout
+
+    member private this.stackLayout = this.stackLayoutFor zorderCell.value
+    member this.hasStacks = not this.stackLayout.marks.IsEmpty
+    member this.visibleTabs = this.stackLayout.order.list
+    member this.stackGroups = this.stackLayout.groups |> List.map snd
+
+    /// Drag routing reports one rectangle per window, in the underlying tab order.
+    member _.showDropSlots value = showingDropSlots.set(value)
+
+    member this.stackMode
+        with get() = stackModeCell.value
+        and set value =
+            if value<>stackModeCell.value then
+                this.withUpdate(fun () ->
+                    stackModeCell.set(value)
+                    stackState.map(fun state ->
+                        let keep key =
+                            state.style key=StackAccordion &&
+                            match key with ManualStack _ -> true | AppStack _ -> state.automatic value
+                        {state with expanded=state.expanded |> Set.filter keep})
+                    heldLayoutCell.set(None)
+                    this.ensureSelectedVisible())
+
+    member this.stackMembers tab =
+        this.stackLayout.group tab |> Option.map snd |> Option.defaultValue [tab]
+
+    /// A folded tab, an open stack's handle or a selection carries each stack once.
+    member this.dragMembers (tabs:Tab list) =
+        let view = this.stackLayout
+        if view.groups.IsEmpty then tabs,[] else
+        let selected = Set.ofList tabs
+        let included = List.exists selected.Contains
+        let carried = view.blocks |> List.filter included |> List.concat
+        carried,view.draggedStacks stackState.value (fun _ members -> included members)
+
+    /// Title-bar drops temporarily show every window. Capture the underlying
+    /// stacks even while the strip is showing those drop slots or number hints.
+    member private this.transferLayout =
+        TabStacks.layout stackModeCell.value stackState.value this.canStackTab this.appOf lorderCell.value zorderCell.value
+
+    member internal this.automaticStacks =
+        this.transferLayout.draggedStacks stackState.value (fun key _ ->
+            match key with AppStack _ -> true | ManualStack _ -> false)
+
+    member this.stackMoveOrder(tab,places) =
+        TabStacks.moveOrder this.stackLayout this.tabInfo this.lorder.list tab places
+
+    /// Use the original slots, not the animated neighbours, to decide when to swap.
+    /// Members can be interleaved with unrelated windows in the underlying order.
+    member this.stackReorder(tab,start:Pt) =
+        let view = this.stackLayout
+        match view.marks.TryFind tab,view.group tab with
+        | Some mark,Some(_,members) when mark.inAccordion ->
+            let bounds = (this.rowTab members.Head).union(this.rowTab (List.last members))
+            let pinned = (this.tabInfo tab).isPinned
+            let members = members |> List.filter(fun t -> (this.tabInfo t).isPinned=pinned)
+            let slots = Set.ofList members
+            let row = this.ts
+            let vertical = row.isVertical
+            let axis (p:Pt) = if vertical then p.y else p.x
+            let span t =
+                let r = row.tabBounds t
+                if vertical then r.Top,r.Bottom else r.Left,r.Right
+            let left,right = span tab
+            let others = members |> List.filter ((<>) tab)
+            let thresholds = others |> List.map(fun t ->
+                let a,b = span t
+                let middle = (a+b)/2
+                if a<left then middle-left+1 else middle-right)
+            let order = this.lorder.list
+            let orderAt pt =
+                let delta = axis pt - axis start
+                let index = thresholds |> List.takeWhile(fun edge -> delta>=edge) |> List.length
+                let moved = List.insertAt index tab others
+                TabStacks.reorderMembers members moved order
+            let along,across = Dpi.scale 8,Dpi.scale 24
+            let area = if vertical then bounds.inflate(across,along) else bounds.inflate(along,across)
+            Some {stackBounds=area;slots=slots;orderAt=orderAt}
+        | _ -> None
+
+    /// Freeze the other open stacks' screen slots on the group thread. A growing
+    /// destination must not change the insertion point under a stationary cursor.
+    member this.stackJoinAt tab =
+        let view = this.stackLayout
+        let targets = view.groups |> List.choose(fun (_,members) ->
+            if not (List.contains tab members) &&
+               (view.marks.TryFind members.Head |> Option.exists(fun mark -> mark.isExpandedHead))
+            then Some members else None)
+        match targets,view.group tab with
+        | [],_ | _,None -> fun _ -> None
+        | _,Some(_,source) ->
+            let (Tab moving) = tab
+            let row = this.ts
+            let vertical = row.isVertical
+            let axis (pt:Pt) = if vertical then pt.y else pt.x
+            let size (r:Rect) = if vertical then r.height else r.width
+            let origin = this.location
+            let viewport = Rect(origin,Sz(row.tabAreaWidth,row.tabAreaHeight))
+            let slot t =
+                let r = row.tabBounds t
+                Rect(origin.add r.Location.Pt,r.Size.Sz)
+            let pin h = (this.tabInfo (Tab h)).isPinned
+            let order = this.lorder.list |> List.map(fun (Tab h) -> h)
+            let pinned,others = TabStacks.withoutMember tab source order |> List.partition pin
+            let rest = pinned @ others
+            let movingPinned = pin moving
+            let indices = rest |> List.mapi(fun i h -> h,i) |> Map.ofList
+            let runs = targets |> List.map(fun members ->
+                let slots = members |> List.map(fun (Tab h as t) ->
+                    let r = slot t
+                    r,axis r.location+size r/2,indices.[h])
+                let first,_,_ = slots.Head
+                let last,_,lastIndex = List.last slots
+                // Keep the outer ends available for extracting beside the stack.
+                let gap = min (Dpi.scale 10) (min (size first) (size last)/6)
+                let dx,dy = if vertical then 0,gap else gap,0
+                let area = (first.union last).inflate(-dx,-dy).intersection viewport
+                members.Head,area,slots,lastIndex)
+            fun pt ->
+                runs |> List.tryPick(fun (anchor,area,slots,lastIndex) ->
+                    if not (area.containsPoint pt) then None else
+                    let index = slots |> List.tryPick(fun (_,middle,i) -> if axis pt<middle then Some i else None)
+                                      |> Option.defaultValue (lastIndex+1)
+                    if (movingPinned && index>pinned.Length) || (not movingPinned && index<pinned.Length) then None
+                    else Some(anchor,List.insertAt index moving rest))
+
+    member this.toggleStack tab =
+        let view = this.stackLayout
+        match view.group tab with
+        | Some(key,first::_) when not (stackState.value.dropdown stackModeCell.value key) ->
+            this.withUpdate(fun () ->
+                let opening = not (stackState.value.expanded.Contains key)
+                let start =
+                    match stackMotion with
+                    | Some current when current.key=key && current.dock=this.dock ->
+                        // Folding can already have clamped the destination's scroll range to zero.
+                        match current.transition with
+                        | ColumnTransition(_,_,scroll) -> scrollOffsetCell.set(scroll)
+                        | _ -> ()
+                        stackProgress
+                    | _ -> if opening then 0.0 else 1.0
+                let before =
+                    if this.visible && reveal>=1.0 && TabReveal.enabled() then Some this.ts else None
+                // Activation may scroll to a window. Opening a stack must keep the clicked head in place.
+                keepColumnScroll <- this.isVertical
+                stackState.map(fun state ->
+                    let opened = state.expanded
+                    {state with expanded=if opening then opened.Add key else opened.Remove key})
+                stackMotion <- before |> Option.bind(fun oldRow ->
+                    TabStacks.motion key first start opening (view,oldRow) (this.stackLayout,this.ts))
+                stackProgress <- start
+                reorderOffsets <- Map.empty
+                reorderClock.Restart()
+                reorderTimer.Enabled <- stackMotion.IsSome)
+        | _ -> ()
+
+    member internal _.stackChoiceChanged = stackChoiceChangedEvent.Publish
+
+    member private this.savedStack (state:StackState) tab =
+        let style =
+            if state.styles.IsEmpty then FollowStackSetting else
+            TabStacks.keyOf state true this.appOf tab |> Option.map state.style |> Option.defaultValue FollowStackSetting
+        state.choices.TryFind tab,style
+
+    member internal this.restoreStack(tab,choice,style) =
+        stackState.map(fun state ->
+            let state = {state with choices=Map.change tab (fun _ -> choice) state.choices}
+            if style=FollowStackSetting then state else
+            match TabStacks.keyOf state true this.appOf tab with
+            | Some key -> {state with styles=state.styles.Add(key,style)}
+            | None -> state)
+
+    member private this.applyStackState state =
+        let old = stackState.value
+        stackState.set state
+        for tab in lorderCell.value.list do
+            let choice,style = this.savedStack state tab
+            if this.savedStack old tab<>(choice,style) then stackChoiceChangedEvent.Trigger(tab,choice,style)
+
+    /// Rebuild carried stacks only after the destination has accepted their live windows.
+    member this.acceptStacks (stacks:DraggedStack list) =
+        let present = this.tabs
+        let live = stacks |> List.choose(fun stack ->
+            let tabs = stack.tabs |> List.filter(fun tab -> present.contains tab && this.canStackTab tab)
+            if tabs.Length<2 then None else Some {stack with tabs=tabs})
+        if not live.IsEmpty then
+            this.withUpdate(fun () ->
+                this.applyStackState (TabStacks.carry stackState.value live this.transferLayout.automaticKey)
+                heldLayoutCell.set(None)
+                this.ensureSelectedVisible())
+
+    member this.stackStyle tab =
+        this.stackLayout.group tab |> Option.map(fun (key,_) -> stackState.value.style key)
+
+    member this.stackStyles =
+        this.stackLayout.groups |> List.collect(fun (key,members) ->
+            let style = stackState.value.style key
+            members |> List.map(fun (Tab hwnd) -> hwnd,style)) |> Map.ofList
+
+    /// Hotkeys and the command line need the current stack even if the palette
+    /// has never opened. Number hints and drag slots are temporary views.
+    member internal this.watchStackCommands publish =
+        let mutable previous = Map.empty,false
+        Cell.listen(fun () ->
+            let state = stackState.value
+            if not numberBadgesCell.value && not showingDropSlots.value && slideCell.value.IsNone then
+                let next =
+                    if not (state.automatic stackModeCell.value) && state.choices.IsEmpty then Map.empty,false
+                    else
+                        let styles = this.stackStyles
+                        styles,not styles.IsEmpty && this.stackLayout.order.count=1
+                if next<>previous then
+                    previous <- next
+                    publish next)
+
+    member _.stackByApp = stackState.value.automatic stackModeCell.value
+    member _.stackByAppChoice = stackState.value.byApp
+
+    member private this.changeStacking state =
+        if state<>stackState.value then
+            this.withUpdate(fun () ->
+                this.applyStackState state
+                selection.clear()
+                marked.set Set.empty
+                heldLayoutCell.set None
+                this.ensureSelectedVisible())
+
+    member this.toggleStackByApp() = this.changeStacking (stackState.value.toggleByApp stackModeCell.value)
+    member this.restoreStackByApp choice = this.changeStacking (stackState.value.withByApp stackModeCell.value choice)
+
+    member internal _.stackSnapshot = stackState.value
+    member internal this.applyStackEdits(before,after) =
+        let live = lorderCell.value.list |> List.map(fun (Tab h) -> h)
+        let next = (TabStacks.patch before after stackState.value).restrict live
+        this.changeStacking next
+
+    member this.setStackStyle(tab,style) =
+        match this.stackLayout.group tab with
+        | Some(key,_) when stackState.value.style key<>style ->
+            this.withUpdate(fun () ->
+                this.applyStackState (TabStacks.withStyle stackModeCell.value stackState.value key style)
+                heldLayoutCell.set(None)
+                this.ensureSelectedVisible())
+        | _ -> ()
+
+    member private this.withStackChoices(choices,carry) =
+        TabStacks.withChoices stackModeCell.value stackState.value this.canStackTab this.appOf lorderCell.value choices carry
+
+    member private this.stackPlan operation =
+        TabStacks.plan stackState.value this.stackLayout stackModeCell.value lorderCell.value.list this.canStackTab operation
+
+    member this.canEditStack operation = (this.stackPlan operation).IsSome
+
+    member private this.changedStack operation =
+        this.stackPlan operation |> Option.map(fun change ->
+            this.withStackChoices(change(),TabStacks.carryFrom this.stackLayout operation))
+
+    /// A manual stack's last member may rejoin an automatic stack. Use the
+    /// same membership for hit testing and the uncovered source as for release.
+    member internal this.remainingStackLayout(tab,order) =
+        let state = this.changedStack (RemoveFromStack [tab]) |> Option.defaultValue stackState.value
+        TabStacks.layout stackModeCell.value state this.canStackTab this.appOf order (zorderCell.value.where ((<>) tab))
+
+    member this.editStack operation =
+        match this.changedStack operation with
+        | None -> false
+        | Some state ->
+            this.changeStacking state
+            true
+
+    member private this.stripFor direction (view:StackLayout) =
+        let zorder = view.front
         let badges = this.badges lorderCell.value.list
+        // The dropdown is transient. Only its owner turns the arrow, without changing layout.
+        let mark tab =
+            match view.marks.TryFind tab with
+            | Some(DropdownHead(n,_)) when openStackMenuCell.value=Some tab -> Some(DropdownHead(n,true))
+            | other -> other
+        let pinned =
+            view.groups |> List.collect(fun (_,members) ->
+                if (this.tabInfo members.Head).isPinned then members else []) |> Set.ofList
         {
-            tabs = Map2(this.tabs.items.map <| fun tab ->
-                tab,this.displayInfo badges zorder.tryHead tab (this.tabInfo tab))
+            tabs = Map2(view.order.map(fun tab ->
+                let info = this.displayInfo badges zorder.tryHead tab (this.tabInfo tab)
+                tab,(if view.marks.IsEmpty then info else {info with stack=mark tab;pinnedStack=pinned.Contains tab})))
             hover = hoverCell.value
             captured = capturedCell.value
-            lorder = lorderCell.value
+            lorder = view.order
             zorder = zorder
             size = this.size
             slide = this.slide
@@ -432,6 +781,8 @@ type TabStrip(monitor:ITabStripMonitor) as this =
             scrollOffset = scrollOffsetCell.value
             scrollExpansion = scrollExpansionCell.value
             held = heldLayoutCell.value
+            expandedRow = None
+            columnReveal = None
             position = positionCell.value
             rowSlide = rowSlideCell.value
             centerShift =
@@ -447,19 +798,51 @@ type TabStrip(monitor:ITabStripMonitor) as this =
             appearance =
                 if this.isIconOnly then { this.appearance with tabMaxWidth = this.iconTabWidth }
                 else this.appearance
-        }
+        } |> fun row ->
+            if view.marks.IsEmpty || stackState.value.expanded.IsEmpty then row else row.anchorStacks()
+    member private this.tsBase direction = this.stripFor direction this.stackLayout
     member private this.ts : TabStripSprite<Tab> = this.tsBase this.direction
+
+    /// Mouse input follows the last painted frame. Commands and taskbar previews see the final layout.
+    member private this.paintedStrip =
+        match stackMotion with
+        | Some motion when reveal>=1.0 && motion.dock=this.dock &&
+                           (if this.isVertical then this.size.width=motion.size.width else this.size=motion.size) &&
+                           this.direction=motion.direction && motion.target.sameRow this.stackLayout ->
+            let strip = this.stripFor this.direction motion.opened
+            let frame = motion.frame stackProgress strip columnAnchor
+            let shift = this.columnShift frame
+            if shift=0 then frame else
+            {frame with buttonScreen=frame.buttonScreen |> Option.map(fun r -> Rectangle(r.X,r.Y-shift,r.Width,r.Height))}
+        | Some _ ->
+            stackMotion <- None
+            reorderTimer.Stop()
+            this.ts
+        | None -> this.ts
         
+    /// The layered window follows the revealed height, while the owner keeps its final layout.
+    member private this.columnShift (frame:TabStripSprite<Tab>) =
+        match columnAnchor,frame.columnReveal with
+        | Some room,Some _ -> (room.bounds frame.size.height).y-(room.bounds this.size.height).y
+        | _ -> 0
+
+    member private this.frameOffset (frame:TabStripSprite<Tab>) =
+        frame.renderBounds.Location.Pt.add(Pt(0,this.columnShift frame))
+
+    member private _.overStackButton =
+        hoverCell.value |> Option.exists(fun (_,part) -> part=TabStack)
+
     member private this.processMouse(mouse,?trackLeave:bool) =
         // Hover/capture changes share one render. Equal hover values leave the
         // render listener untouched, while pointer/click callbacks still run.
         this.withUpdate(fun () ->
             match mouse with
             | MouseMove(pt) ->
+                if stackHotSpot |> Option.exists(fun (at,_) -> pt<>at) then stackHotSpot <- None
                 let over =
                     if not this.isVertical then false else
-                    let strip = this.ts
-                    strip.scrollTrack.containsPoint(pt) && strip.scrollThumb.IsSome
+                    let strip = this.paintedStrip
+                    strip.scrollTrack.containsPoint(Pt(pt.x,pt.y-this.columnShift strip)) && strip.scrollThumb.IsSome
                 if over<>scrollHover then
                     scrollHover <- over
                     if not over then scrollCollapseAt <- DateTime.UtcNow.AddMilliseconds(600.0)
@@ -469,11 +852,20 @@ type TabStrip(monitor:ITabStripMonitor) as this =
                     this.window.trackMouseLeave()
                 let hit = if over then None else this.hitAt pt
                 hoverCell.set(hit)
+                Cursor.Current <-
+                    if this.isColumnResizeEdge(pt) then Cursors.SizeWE
+                    elif this.overStackButton then Cursors.Hand
+                    else Cursors.Default
                 let tabHit = hit |> Option.filter(fun (_,part) -> not part.isAddButton)
-                this.pointTitle(hit |> Option.map(fun (tab,part) -> if part.isAddButton then AddTabHint else TabTitle tab))
+                this.pointTitle(hit |> Option.bind(fun (tab,part) ->
+                    if part=TabStack then None
+                    elif part.isAddButton then Some AddTabHint
+                    else Some(TabTitle tab)))
                 let enableHoverActivate = Services.settings.getValue("enableHoverActivate").cast<bool>()
-                if enableHoverActivate then
-                    tabHit.iter <| fun(hitTab, hitPart) -> monitor.tabActivate(hitTab)
+                if enableHoverActivate && stackMotion.IsNone then
+                    tabHit.iter <| fun(hitTab, hitPart) ->
+                        if hitPart<>TabStack && not (hitPart=TabClose && this.hasStacks) then
+                            monitor.tabActivate(hitTab)
             | MouseClick(pt, btn, action, keys) ->
                 pointerOverCell.set(true)
                 this.hideTitle()
@@ -482,8 +874,8 @@ type TabStrip(monitor:ITabStripMonitor) as this =
                     // Windows sends DBLCLK in place of the second down, even if Ctrl was
                     // first held after the plain click that activated the tab.
                     let action =
-                        if action=MouseDblClick && btn=MouseLeft && keys<>Keys.None &&
-                           not hitPart.isAddButton && hitPart<>TabClose && hitPart<>TabSplit then MouseDown
+                        if action=MouseDblClick && btn=MouseLeft && (hitPart=TabStack ||
+                           (keys<>Keys.None && not hitPart.isAddButton && hitPart<>TabClose && hitPart<>TabSplit)) then MouseDown
                         else action
                     match action with
                     | MouseDown ->
@@ -499,11 +891,30 @@ type TabStrip(monitor:ITabStripMonitor) as this =
                             monitor.tabClose(hitTab)
                     | MouseDblClick -> ()
                     let addPress = captured |> Option.exists(fun (_,part) -> part.isAddButton)
-                    if action<>MouseUp || captured=Some(hitTab,hitPart) || (not addPress && not hitPart.isAddButton) then
+                    let stackRelease = action=MouseUp && (captured |> Option.exists(fun (_,part) -> part=TabStack))
+                    if btn=MouseLeft && (hitPart=TabStack || stackRelease) then
+                        if action=MouseDown && hitPart=TabStack then
+                            // Drag capture takes button-up. Return it to the button only for a click.
+                            stackPressEvent.Trigger(hitTab,pt,fun () ->
+                                if capturedCell.value=Some(hitTab,TabStack) then
+                                    this.processMouse(MouseClick(pt,MouseLeft,MouseUp,keys)))
+                        elif action=MouseUp && hitPart=TabStack && captured=Some(hitTab,TabStack) then
+                            match this.stackLayout.marks.TryFind hitTab with
+                            | Some(DropdownHead _) -> stackMenuEvent.Trigger(hitTab,pt)
+                            | _ ->
+                                this.toggleStack hitTab
+                                stackHotSpot <-
+                                    match this.stackLayout.group hitTab with
+                                    | Some(_,first::_) -> Some(pt,first)
+                                    | _ -> None
+                    elif action<>MouseUp || captured=Some(hitTab,hitPart) || (not addPress && not hitPart.isAddButton) then
                         monitor.tabClick(btn,hitTab,hitPart,action,pt,keys)
                 if action=MouseUp then capturedCell.set(None)
-                if pointerOverCell.value then hoverCell.set(this.hitAt pt)
+                if pointerOverCell.value then
+                    hoverCell.set(this.hitAt pt)
+                    if this.overStackButton then Cursor.Current <- Cursors.Hand
             | MouseLeave ->
+                stackHotSpot <- None
                 scrollHover <- false
                 scrollCollapseAt <- DateTime.UtcNow.AddMilliseconds(600.0)
                 scrollAnimation.Start()
@@ -609,6 +1020,11 @@ type TabStrip(monitor:ITabStripMonitor) as this =
 
     member internal _.titleTipShown = titleTip |> Option.exists(fun tip -> tip.Visible)
 
+    member _.stackMenu = stackMenuEvent.Publish
+    member internal _.openStackMenu
+        with get() = openStackMenuCell.value
+        and set value = openStackMenuCell.set(value)
+    member internal _.stackPress = stackPressEvent.Publish
     member _.captionMenu = captionMenuEvent.Publish
     member _.captionMove = captionMoveEvent.Publish
 
@@ -763,9 +1179,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
             | _,Some(start,offset) ->
                 let travel = this.ts.scrollTrack.height-(this.ts.scrollThumb |> Option.map(fun thumb -> thumb.height) |> Option.defaultValue 0)
                 if travel>0 then this.scrollColumnTo(offset+(pt.y-start)*this.ts.scrollMaximum/travel)
-            | _ ->
-                Cursor.Current <- if this.isColumnResizeEdge(pt) then Cursors.SizeWE else Cursors.Default
-                this.processMouse(MouseMove(pt))
+            | _ -> this.processMouse(MouseMove(pt))
             msg.def()
         | 0x0215 -> // Another window took the capture; stop before the next movement.
             captionRightDown <- false
@@ -782,8 +1196,12 @@ type TabStrip(monitor:ITabStripMonitor) as this =
                     columnHeld <- None
                     dockChangedEvent.Trigger()
             msg.def()
-        | 0x0020 when rowDragging -> // WM_SETCURSOR: the tabs move along their edge under the pointer.
+        | WindowMessages.WM_SETCURSOR when rowDragging ->
             Cursor.Current <- this.dragCursor
+            1
+        // Windows asks again on button-down, even if there was no mouse move.
+        | WindowMessages.WM_SETCURSOR when this.overStackButton ->
+            Cursor.Current <- Cursors.Hand
             1
         | WindowMessages.WM_LBUTTONDOWN when blankCaption (mousePt()) ->
             let (Tab hwnd as tab) = this.top
@@ -870,7 +1288,9 @@ type TabStrip(monitor:ITabStripMonitor) as this =
                         Rectangle(0,0,max 1 (this.size.width-Dpi.scale TabGeometry.captionButtonsReserve),this.ts.collapsedHeight)
                     elif reveal>0.0 then
                         let position = if reorderOffsets.IsEmpty then None else Some(reorderPosition paintedReorder)
-                        this.ts.outlineBoundsAt position
+                        let frame = this.paintedStrip
+                        let outline = frame.outlineBoundsAt position
+                        Rectangle(outline.X,outline.Y+this.columnShift frame,outline.Width,outline.Height)
                     elif hideCollapsedBarCell.value then Rectangle.Empty
                     else
                         // The collapsed edge is still visible inside the window. Protect just
@@ -920,9 +1340,19 @@ type TabStrip(monitor:ITabStripMonitor) as this =
             this.window.hide()
             this.refreshOutline(true)
 
-    member private this.stepReveal() =
+    member private this.stepReorder(elapsed:float) =
+        match stackMotion with
+        | Some motion ->
+            stackProgress <- motion.progress elapsed
+            if stackProgress=motion.finish || not this.visible then stackMotion <- None
+        | None ->
+            if reorderRemaining()<=0.0 || not this.visible then reorderOffsets <- Map.empty
+        if stackMotion.IsNone && reorderOffsets.IsEmpty then reorderTimer.Stop()
+        if this.visible then this.paint()
+
+    member private this.stepReveal(elapsed:float) =
         let span = TabReveal.duration*abs(revealTarget-revealFrom)
-        let t = if span<=0.0 then 1.0 else min 1.0 (revealClock.Elapsed.TotalMilliseconds/span)
+        let t = if span<=0.0 then 1.0 else min 1.0 (elapsed/span)
         reveal <- revealFrom+(revealTarget-revealFrom)*TabReveal.ease t
         if t>=1.0 then
             reveal <- revealTarget
@@ -961,7 +1391,8 @@ type TabStrip(monitor:ITabStripMonitor) as this =
                 else TabReveal.frame full.bitmap collapsed.bitmap reveal this.direction
         try
             renderedShift <-
-                if this.showsAddButton then this.ts.renderBounds.Location.Pt
+                if this.isVertical && stackMotion.IsSome then this.frameOffset this.paintedStrip
+                elif this.showsAddButton then this.ts.renderBounds.Location.Pt
                 elif this.isVertical then Pt(offset,0) else Pt(0,offset)
             renderedFrames <- renderedFrames+1L
             // Zero makes a layered window pass the pointer through. Keep the edge hittable.
@@ -1000,7 +1431,13 @@ type TabStrip(monitor:ITabStripMonitor) as this =
 
     member _.coverRow covered = rowCovered.set covered
 
-    member _.maskBatch(hidden,covered) = batchMask.set(Set.ofList hidden,covered)
+    member this.maskBatch(hidden,covered) =
+        this.withUpdate(fun () ->
+            if not (List.isEmpty hidden) then
+                // Once a drag starts the capture window takes the release, even on cancellation.
+                capturedCell.set(None)
+                stackHotSpot <- None
+            batchMask.set(Set.ofList hidden,covered))
 
     member private this.renderAt collapsed : Img =
         if this.batchCovered then
@@ -1012,11 +1449,15 @@ type TabStrip(monitor:ITabStripMonitor) as this =
         else
             try
                 let hidden,_ = batchMask.value
-                let ts = this.ts
+                let ts = this.paintedStrip
                 let ts =
                     if hidden.IsEmpty then ts else
                     let keep tab = not(hidden.Contains tab)
-                    {ts with lorder=ts.lorder.where keep; zorder=ts.zorder.where keep; slide=None; held=None}
+                    if hidden.Count=1 && this.hasStacks then
+                        let view = this.remainingStackLayout(Set.minElement hidden,this.lorder.where keep)
+                        this.stripFor this.direction view
+                    else
+                        {ts with lorder=ts.lorder.where keep; zorder=ts.zorder.where keep; slide=None; held=None; expandedRow=None; columnReveal=None}.anchorStacks()
                 let image =
                     if collapsed then ts.renderCollapsed
                     elif Map.isEmpty reorderOffsets then ts.render
@@ -1043,7 +1484,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
                 Img(Sz(1,1))
 
 
-    member private this.withUpdate f =
+    member internal this.withUpdate f =
         Cell.beginUpdate()
         try f()
         finally Cell.endUpdate()
@@ -1079,7 +1520,11 @@ type TabStrip(monitor:ITabStripMonitor) as this =
         slide.iter <| fun slide ->
             this.slide <- Some(slide)
         Cell.endUpdate()
-        if this.tabs.count<>previousCount then dockChangedEvent.Trigger()
+        if this.tabs.count<>previousCount then
+            // A new automatic member also carries its stack's override through a restart.
+            let choice,style = this.savedStack stackState.value tab
+            if style<>FollowStackSetting then stackChoiceChangedEvent.Trigger(tab,choice,style)
+            dockChangedEvent.Trigger()
     
     member this.addTab tab = this.addTabSlide tab None
 
@@ -1087,6 +1532,9 @@ type TabStrip(monitor:ITabStripMonitor) as this =
         Cell.beginUpdate()
         lorderCell.map(fun l -> l.where((<>) tab))
         zorderCell.map(fun z -> z.where((<>) tab))
+        appKeys.Remove tab |> ignore
+        if stackState.value.choices.ContainsKey tab || not stackState.value.expanded.IsEmpty || not stackState.value.styles.IsEmpty then
+            this.applyStackState (this.withStackChoices(stackState.value.choices.Remove tab |> StackState.trim,None))
         marked.map(Set.remove tab)
         tabInfoCell.map(fun m -> m.remove tab)
         tabTint.map(fun m -> m.remove tab)
@@ -1102,7 +1550,14 @@ type TabStrip(monitor:ITabStripMonitor) as this =
         with get() : List2<_> = lorderCell.value
 
 
-    member this.movedTab = this.ts.movedTab
+    member this.movedTab =
+        this.ts.movedTab |> Option.map(fun (tab,index) ->
+            let view = this.stackLayout
+            if view.groups.IsEmpty then tab,index else
+            let at = view.dropIndex this.lorder tab index
+            // A mixed stack's unpinned windows still follow all pinned ones in the full order.
+            let pinned = this.lorder.list |> List.takeWhile(fun t -> (this.tabInfo t).isPinned) |> List.length
+            tab,if (this.tabInfo tab).isPinned then min (max 0 (pinned-1)) at else max pinned at)
 
     member this.moveTab(tab, index) =
         this.withUpdate(fun () ->
@@ -1219,23 +1674,31 @@ type TabStrip(monitor:ITabStripMonitor) as this =
             columnResize <- Some(this.toScreen(pt).x,width,(this.dock=TabDockRight) <> this.showInside)
             this.window.setCapture()
             true
-        elif this.ts.scrollThumb.IsSome && this.ts.scrollTrack.containsPoint(pt) then
-            this.hideTitle()
-            scrollHover <- true
-            scrollAnimation.Start()
-            let thumb = this.ts.scrollThumb.Value
-            if thumb.containsPoint(pt) then
-                columnScroll <- Some(pt.y,scrollOffsetCell.value)
-                this.window.setCapture()
-            else this.scrollColumnTo(scrollOffsetCell.value+(if pt.y<thumb.y then -this.size.height else this.size.height))
-            true
-        else false
+        else
+            let frame = this.paintedStrip
+            let point = Pt(pt.x,pt.y-this.columnShift frame)
+            match frame.scrollThumb with
+            | Some thumb when frame.scrollTrack.containsPoint(point) ->
+                this.hideTitle()
+                scrollHover <- true
+                scrollAnimation.Start()
+                if thumb.containsPoint(point) then
+                    columnScroll <- Some(pt.y,frame.scrollOffset)
+                    this.window.setCapture()
+                else this.scrollColumnTo(frame.scrollOffset+(if point.y<thumb.y then -frame.size.height else frame.size.height))
+                true
+            | _ -> false
 
     member this.scrollColumnTo(value) =
         if this.isVertical then
             this.hideTitle()
             this.withUpdate(fun () ->
-                scrollOffsetCell.set(between (0,this.ts.scrollMaximum) value)
+                let offset = between (0,this.ts.scrollMaximum) value
+                match stackMotion with
+                | Some ({transition=ColumnTransition(first,count,_)} as motion) ->
+                    stackMotion <- Some {motion with transition=ColumnTransition(first,count,offset)}
+                | _ -> ()
+                scrollOffsetCell.set(offset)
                 hoverCell.set(None))
 
     member private this.dragScrollDirection(pt:Pt) =
@@ -1258,14 +1721,21 @@ type TabStrip(monitor:ITabStripMonitor) as this =
 
     member this.isVertical = this.dock=TabDockLeft || this.dock=TabDockRight
     member private this.iconTabWidth = Dpi.scale 50
+    /// Reserve the same window-corner inset before and after an accordion opens.
     member this.rowContentWidth =
-        let count = this.lorder.count
+        let dropdowns =
+            this.stackLayout.marks |> Map.fold(fun hidden _ mark ->
+                match mark with DropdownHead(count,_) -> hidden+count-1 | _ -> hidden) 0
+        let count = lorderCell.value.count - dropdowns
         let width = if this.isIconOnly then this.iconTabWidth else this.appearance.tabMaxWidth
         count*width - max 0 (count-1)*this.appearance.tabOverlap +
             (if this.addButtonMode="Always" then TabAddButton.width this.appearance.tabHeight else 0)
     member this.columnContentHeight =
-        let rows = this.lorder.count + (if this.addButtonMode="Always" then 1 else 0)
+        let rows = this.stackLayout.order.count + (if this.addButtonMode="Always" then 1 else 0)
         TabMetrics.columnHeight rows this.appearance.tabHeight
+    member internal this.foldedColumnHeight =
+        let extra = this.stackLayout.marks |> Map.fold(fun n _ mark -> if mark=ExpandedMember then n+1 else n) 0
+        this.columnContentHeight - extra*TabMetrics.rowStep this.appearance.tabHeight
     member private _.renderedShift = renderedShift
     member _.toScreen(pt:Pt) : Pt = location.add pt
 
@@ -1273,21 +1743,23 @@ type TabStrip(monitor:ITabStripMonitor) as this =
     /// window carried over the row by its own title bar, which the row may still be coming out for.
     member this.rowTabs =
         let row = this.ts
+        let view = this.stackLayout
         this.lorder.list |> List.map(fun tab ->
-            let r = row.tabBounds tab
+            let r = row.tabBounds (view.slot tab)
             Rect(this.location.add(Pt(r.X,r.Y)),Sz(r.Width,r.Height)))
-    member this.rowTab (tab:Tab) =
-        let r = this.ts.tabBounds tab
+    member this.rowTab (tab:Tab) : Rect =
+        let view = this.stackLayout
+        let r = this.ts.tabBounds (view.slot tab)
         Rect(this.location.add(Pt(r.X,r.Y)),Sz(r.Width,r.Height))
 
     /// Scrolled-out tabs must not extend a title bar drag beyond the visible column.
-    member this.visibleTabBounds =
+    member this.visibleTabBounds : Rect =
         let row = this.ts
         let viewport = Rect(location,Sz(row.tabAreaWidth,row.tabAreaHeight))
         this.rowTabs |> List.reduce(fun a b -> a.union b) |> fun r -> r.intersection viewport
 
     /// The row drawn out in full, and where its top left is on screen; the caller disposes it.
-    member this.rowImage() = this.renderAt false,this.location.add(this.ts.renderBounds.Location.Pt)
+    member this.rowImage() = this.renderAt false,this.location.add(this.frameOffset this.paintedStrip)
     /// The row drawn out in full as it would stand with `extra` (tabs of other groups, with their
     /// info) put in at `index`, and where its top left is on screen: each tab takes its shape
     /// from its place in that row, and `carried` is in front, as letting it go puts it, held up
@@ -1306,33 +1778,51 @@ type TabStrip(monitor:ITabStripMonitor) as this =
           origin=this.location.add(sprite.renderBounds.Location.Pt)
           slots=slots; original=original; vertical=sprite.isVertical }
 
-    member this.carriedRowSprite(extra:(Tab * TabInfo) list,order:Tab list,carried,highlight) : TabStripSprite<Tab> =
+    member this.carriedRowSprite(extra:(Tab * TabInfo) list,order:Tab list,carried,highlight,?stacks:DraggedStack list,?change:StackOperation) : TabStripSprite<Tab> =
         let badges = this.badges order
         let incoming = Map.ofList extra
+        let stacks = defaultArg stacks []
+        let added = extra |> List.map fst
+        let front =
+            if highlight then
+                carried :: (stacks |> List.map(fun stack -> stack.representative)) @ added @ zorderCell.value.list
+            else carried :: zorderCell.value.list @ added
+        let order,front = List2(order),List2(List.distinct front)
+        let view =
+            if not highlight || (stacks.IsEmpty && not this.hasStacks) then TabStacks.plain order front
+            else
+                // Carried stacks keep their own shape even beside another stack of the same app.
+                let state =
+                    change |> Option.bind this.changedStack
+                    |> Option.defaultWith(fun () -> TabStacks.carry stackState.value stacks (fun _ -> None))
+                let app tab = if incoming.ContainsKey tab && not (tabInfoCell.value.contains tab) then "" else this.appOf tab
+                TabStacks.layout stackModeCell.value state this.canStackTab app order front
         let info tab =
             let ti = match incoming.TryFind tab with Some value -> value | None -> this.tabInfo tab
             let display = this.displayInfo badges (Some carried) tab ti
-            if highlight && incoming.ContainsKey tab then {display with bgColor=Some(SettingsColors.current().accent)}
+            let display = {display with stack=view.marks.TryFind tab}
+            if highlight && incoming.ContainsKey tab && display.bgColor.IsNone &&
+               (Theme.tabTint SystemInformation.HighContrast display.tint).IsNone then
+                {display with bgColor=Some(SettingsColors.current().accent)}
             else display
-        let added = extra |> List.map fst
-        let sprite =
-            { this.tsBase this.direction with
-                tabs = Map2(List2(order |> List.map(fun tab -> tab,info tab)))
-                lorder = List2(order)
-                zorder = List2(carried :: (zorderCell.value.list @ added |> List.distinct |> List.filter((<>) carried)))
-                hover = None; captured = Some(carried,TabBackground); slide = None; held = None; showAddButton=false }
-        if highlight then
-            {sprite with zorder=List2(carried :: (added |> List.filter ((<>) carried)) @ (sprite.zorder.list |> List.filter(fun tab -> not(incoming.ContainsKey tab))))}
-        else sprite
+        { this.tsBase this.direction with
+            tabs = Map2(view.order.map(fun tab -> tab,info tab))
+            lorder = view.order
+            zorder = view.front
+            hover = None; captured = Some(carried,TabBackground); slide = None; held = None; expandedRow = None; showAddButton=false }.anchorStacks()
 
     /// Switching into an overflowing column keeps the selected window's row reachable.
     member private this.ensureSelectedVisible() =
-        if this.isVertical && not this.isEmpty then
-            let index = lorderCell.value.findIndex((=)zorderCell.value.head)
+        if this.isVertical && zorderCell.value.tryHead.IsSome then
+            let index = this.stackLayout.order.findIndex((=)zorderCell.value.head)
             let top = index*this.ts.rowStep+Dpi.scale 4
             let bottom = top+this.ts.rowHeight
             let maximum = this.ts.scrollMaximum
-            let desired = if top<scrollOffsetCell.value then top elif bottom>scrollOffsetCell.value+this.ts.tabAreaHeight then bottom-this.ts.tabAreaHeight else scrollOffsetCell.value
+            let desired =
+                if keepColumnScroll then scrollOffsetCell.value
+                elif top<scrollOffsetCell.value then top
+                elif bottom>scrollOffsetCell.value+this.ts.tabAreaHeight then bottom-this.ts.tabAreaHeight
+                else scrollOffsetCell.value
             let next = between (0,maximum) desired
             if next<>scrollOffsetCell.value then this.hideTitle()
             scrollOffsetCell.set(next)
@@ -1649,7 +2139,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
 
     member internal this.hasTabInfo(tab) = tabInfoCell.value.contains(tab)
             
-    member this.tabLocation = this.ts.tabLocation
+    member this.tabLocation tab = this.ts.tabLocation (this.stackLayout.slot tab)
 
     /// The grabbed tab after the row fits the incoming window and the drag slide ends.
     member this.dropTabBounds(drag:TabDragInfo, placement:TabStripPlacment) =
@@ -1658,19 +2148,28 @@ type TabStrip(monitor:ITabStripMonitor) as this =
         let area = this.workAreaAt bounds
         let row =
             { this.tsBase direction with
-                size=bounds.size; slide=None; visibleSpan=None
+                size=bounds.size; slide=None; visibleSpan=None; expandedRow=None
                 buttonScreen=if area.Right<bounds.width then None else this.buttonScreenAt(area,bounds.size,placement.showInside)
                 centerShift=if placement.showInside && this.dock=TabDockTop then float(this.appearance.tabIndentFlipped-this.appearance.tabIndentNormal)/2.0 else 0.0 }
-        (row.tabBounds drag.tab).Rect
+        let view = this.stackLayout
+        ((row.anchorStacks()).tabBounds (view.slot drag.tab)).Rect
 
     member this.dropOffset(drag:TabDragInfo, placement:TabStripPlacment) =
         let tab = this.dropTabBounds(drag,placement)
         tab.location.add(drag.offsetIn tab.size)
     
+    member internal _.tabSelection = selection
     member _.markTabs tabs = marked.set(Set.ofList tabs)
 
-    member this.dragTabs(tabs,grabbed) =
+    member this.dragTabs(tabs,grabbed,?separate:bool) =
         let strip = this.ts
+        let view = this.stackLayout
+        // A folded slot supplies the size, but the image must belong to the row being dragged.
+        let memberInfo =
+            if defaultArg separate false then Some(this.displayInfo Map.empty (Some grabbed) grabbed (this.tabInfo grabbed))
+            else None
+        let tabs = tabs |> List.map view.slot |> List.distinct
+        let grabbed = view.slot grabbed
         let area = Screen.FromPoint(this.location.Point).WorkingArea
         let layout = tabs |> List.map(fun tab -> tab,(strip.tabBounds tab).Size.Sz)
                           |> DragTabs.layout this.isVertical (if this.isVertical then area.Height else area.Width)
@@ -1682,7 +2181,7 @@ type TabStrip(monitor:ITabStripMonitor) as this =
             |> Map.ofList
         offset.location,(fun () -> DragTabs.render (fun tab ->
             let first,last = ends.[tab]
-            (strip.renderCarriedTab(tab,first,last)).bitmap) layout)
+            (strip.renderCarriedTab(tab,first,last,?memberInfo=memberInfo)).bitmap) layout)
 
     /// The colour set over a tab's own, while it asks for attention.
     member this.attentionColor tab = tabBgColor.value.tryFind(tab)
@@ -1765,7 +2264,9 @@ type TabStrip(monitor:ITabStripMonitor) as this =
 
     member _.isUnified = joinRadius.value.IsSome
 
-    member this.setPlacement(placement, ?owner:Tab, ?frame:Rect, ?moving:bool, ?unifiedRadius:int) =
+    member this.setPlacement(placement, ?owner:Tab, ?frame:Rect, ?moving:bool, ?unifiedRadius:int, ?column:StackColumn) =
+        columnAnchor <- column
+        column |> Option.iter(fun room -> columnRoom <- room.top,room.spare)
         let frameChanged = ownerFrame<>frame
         ownerFrame <- frame
         let previous = location
@@ -1880,11 +2381,12 @@ type TabStrip(monitor:ITabStripMonitor) as this =
     /// Continue from the painted positions, including a partly opened gap on a quick release.
     /// The grabbed tab follows the pointer until release, then slides into its final slot.
     member private this.animateReorder(before:TabStripSprite<Tab>,after:TabStripSprite<Tab>) =
+        stackMotion <- None
         let remaining = reorderRemaining()
         reorderOffsets <-
             if not (TabReveal.enabled()) then Map.empty else
             before.lorder.list |> List.choose(fun tab ->
-                if Some tab=Option.map fst after.slide then None
+                if Some tab=Option.map fst after.slide || not(after.tabs.contains tab) then None
                 else
                     let from = reorderPosition remaining tab (before.tabLocation tab)
                     let delta = from.sub(after.tabLocation tab)
@@ -1897,7 +2399,9 @@ type TabStrip(monitor:ITabStripMonitor) as this =
     member this.beginSlide(tab,addAndLocate:unit -> (Tab * int) option) =
         this.withUpdate(fun () ->
             let before = this.ts
-            let slide = addAndLocate()
+            // The incoming tab needs a slot even before its first slide coordinate is known.
+            locatingSlide <- Some tab
+            let slide = try addAndLocate() finally locatingSlide <- None
             slideCell.set slide
             if this.visible && this.tabs.contains tab then this.animateReorder(before,this.ts)
             this.updateDragScroll())
@@ -1908,28 +2412,26 @@ type TabStrip(monitor:ITabStripMonitor) as this =
             match value with
             | Some(held,_) when this.visible && this.tabs.contains held ->
                 let before = this.ts
-                let after = {before with slide=value}
-                if before.movedTab<>after.movedTab then this.animateReorder(before,after)
+                let after = {before with slide=value;expandedRow=None}.anchorStacks()
+                if before.tabs.contains held && before.movedTab<>after.movedTab then this.animateReorder(before,after)
             | None when this.visible && (slideCell.value |> Option.exists(fun (tab,_) -> this.tabs.contains tab)) ->
                 let before = this.ts
-                this.animateReorder(before,{before with slide=None})
+                this.animateReorder(before,{before with slide=None;expandedRow=None}.anchorStacks())
             | _ ->
+                stackMotion <- None
                 reorderTimer.Stop()
                 reorderOffsets <- Map.empty
             slideCell.set(value)
             this.updateDragScroll()
 
     member this.renderTs(top) =
-        let ts = this.ts
-        let ts = 
-            { ts with
-                showAddButton = false
-                zorder =    
-                    match top with
-                    | Some(top) -> ts.zorder.moveToEnd((=)top)
-                    | None -> ts.zorder
-            }
-        ts.render
+        // A taskbar preview can ask for a window currently hidden behind another stack member.
+        let view =
+            match top with
+            | Some tab -> this.stackLayoutFor (zorderCell.value.moveToEnd((=)tab))
+            | None -> this.stackLayout
+        let strip = this.stripFor this.direction view
+        {strip with showAddButton=false}.render
 
     member _.destroying = destroyingEvent.Publish
     member this.destroy() = 
@@ -1960,8 +2462,20 @@ type TabStrip(monitor:ITabStripMonitor) as this =
         if this.isVertical && this.isShrunk && Rect(Pt(),this.size).containsPoint(pt) then
             zorderCell.value.tryHead.map(fun tab -> tab,TabBackground)
         else
-            match this.ts.tryHit(pt) with
-            | None when this.isVertical -> this.ts.rowAt(pt) |> Option.map(fun tab -> tab,TabBackground)
+            let frame = this.paintedStrip
+            let point = Pt(pt.x,pt.y-this.columnShift frame)
+            match frame.tryHit(point) with
+            // Ignore a moving close button even if it happens to cross the pointer.
+            | Some(_,TabClose) when stackMotion.IsSome -> None
+            | Some(tab,TabStack) when stackMotion.IsSome -> Some(this.stackLayout.slot tab,TabStack)
+            | Some(tab,(TabIcon | TabBackground)) when stackHotSpot=Some(pt,tab) &&
+                                                        (this.stackLayout.marks.TryFind tab |> Option.exists(fun mark -> mark.isExpandedHead)) ->
+                Some(tab,TabStack)
+            | Some(tab,_) when stackMotion.IsSome && this.stackLayout.hidden.ContainsKey tab -> None
+            | None when this.isVertical ->
+                frame.rowAt(point)
+                |> Option.filter(fun tab -> not (this.stackLayout.hidden.ContainsKey tab))
+                |> Option.map(fun tab -> tab,TabBackground)
             | hit -> hit
 
     member this.tryHit(pt:Pt) : Option<_> =

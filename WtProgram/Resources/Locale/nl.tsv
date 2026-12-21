@@ -217,6 +217,18 @@ TabMenu.renameTab	Naam wijzigen
 TabMenu.restoreTabName	Naam herstellen
 TabMenu.pinTab	Vastmaken
 TabMenu.unpinTab	Losmaken
+TabMenu.stack	Stapel
+TabMenu.stackDisplay	Stapelweergave
+TabMenu.selectedTabs	Geselecteerde tabbladen ({0})
+TabMenu.moveSelected	Geselecteerde tabbladen naar groep verplaatsen…
+TabMenu.stackByApp	Per app stapelen
+TabMenu.stackSelected	Geselecteerde tabbladen stapelen
+TabMenu.addToStack	Tabblad aan stapel toevoegen
+TabMenu.removeFromStack	Tabblad uit stapel verwijderen
+TabMenu.addSelectedToStack	Geselecteerde tabbladen aan stapel toevoegen
+TabMenu.removeSelectedFromStack	Geselecteerde tabbladen uit stapel verwijderen
+TabMenu.mergeStacks	Samenvoegen met andere stapel
+TabMenu.unstack	Deze stapel opheffen
 TabMenu.sortTabs	Sorteren op app en titel
 TabMenu.combineTaskbarIcons	Pictogrammen op de taakbalk groeperen
 TabMenu.combineBlockedPermissions	Pictogrammen niet gegroepeerd. Controleer of WindowTabs en alle apps in de groep met dezelfde rechten worden uitgevoerd.
@@ -337,6 +349,10 @@ Settings.unifiedBackground.caption	Achtergrondkleur
 Settings.unifiedBackground.keywords	tabbladbalk thema titelbalk achtergrond kleur
 Settings.standardBar	Standaard
 Settings.unifiedBar	Volledige breedte
+Settings.tabStacking	Tabbladen per app stapelen
+Settings.tabStacking.description	Klik in een groep op het getal om de tabbladen van dezelfde app te zien.
+Settings.stackDropdown	Keuzelijst
+Settings.stackAccordion	Accordeon
 Settings.tabBarMode.caption	Modus van de tabbladbalk
 Settings.tabBarMode.description	Bij ‘Volledige breedte’ loopt de bovenste tabbladbalk van de ene vensterrand tot de andere.
 Settings.tabBarMode.keywords	volledige breedte standaard boven titelbalk vensterrand
@@ -589,6 +605,7 @@ Appearance.dark	Donker
 Appearance.explorerPreview	Themavoorbeeld van Verkenner
 Appearance.tabColors	Tabbladkleuren
 Appearance.show	Weergeven
+Appearance.tabBar	Tabbladbalk
 Appearance.colorPreset	Kleurvoorinstelling
 Appearance.custom	Aangepast
 Appearance.switcherMagic	Magische kaarten
@@ -724,6 +741,7 @@ Commands.moveTabToGroup.description	Kies de groep waarnaar u het actieve tabblad
 Commands.moveTabToGroup.keywords	toevoegen samenvoegen
 Commands.restoreAllGroupDefaults	Alles herstellen
 Commands.groupNote	De wijziging geldt alleen voor deze groep. U kunt de standaardwaarde voor nieuwe groepen wijzigen in de instellingen.
+Commands.stackDisplay.description	Kies hoe deze stapel opent zonder de andere stapels te wijzigen.
 Commands.iconsOnly.description	Verbergt de titels van de tabbladen in deze groep. Voer de opdracht opnieuw uit om ze weer te tonen.
 Commands.iconsOnly.keywords	titels compact
 Commands.groupTopmost.caption	Venster of groep altijd op de voorgrond houden
@@ -790,6 +808,9 @@ GroupEditor.noNewWindow	De app heeft geen nieuw venster geopend. Mogelijk onders
 GroupEditor.temporaryTab	Tijdelijk tabblad. De appregels blijven ongewijzigd.
 GroupEditor.undo	Ongedaan maken (Ctrl+Z)
 GroupEditor.redo	Opnieuw (Ctrl+Y)
+GroupEditor.moveLeft	Naar links verplaatsen (Alt+←)
+GroupEditor.moveRight	Naar rechts verplaatsen (Alt+→)
+GroupEditor.multiSelect	Meerdere selecteren
 GroupEditor.groupByApp	Groeperen op app
 GroupEditor.previews	Voorbeelden tonen
 GroupEditor.previewSetting.caption	Venstervoorbeelden in de groepseditor

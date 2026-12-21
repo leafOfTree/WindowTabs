@@ -333,7 +333,7 @@ module SettingsUi =
         let mutable loading = false
         let mutable requested = false
         let show (list:SettingsCombo) =
-            list.DropDownAnchor <- Some(split.RectangleToScreen(split.ClientRectangle))
+            list.DropDownAnchor <- Some(choose.RectangleToScreen(choose.ClientRectangle))
             list.OpenDropDown()
         let loaded (apps:(string*string) array) =
             loading <- false
@@ -374,7 +374,7 @@ module SettingsUi =
         choose.Click.Add(fun _ ->
             match menu with
             | Some list -> show list
-            | None -> requested <- true; preload())
+            | None -> requested <- not requested; preload())
         more.Chosen.Add(fun _ ->
             more.SelectedIndex <- -1
             use picker = programFileDialog (if editing then Some target.Text else None)

@@ -217,6 +217,18 @@ TabMenu.renameTab	重新命名
 TabMenu.restoreTabName	還原名稱
 TabMenu.pinTab	釘選
 TabMenu.unpinTab	取消釘選
+TabMenu.stack	堆疊
+TabMenu.stackDisplay	堆疊顯示方式
+TabMenu.selectedTabs	已選取 {0} 個分頁
+TabMenu.moveSelected	將所選分頁移至其他群組…
+TabMenu.stackByApp	依應用程式堆疊
+TabMenu.stackSelected	堆疊選取的分頁
+TabMenu.addToStack	將分頁加入堆疊
+TabMenu.removeFromStack	從堆疊移除分頁
+TabMenu.addSelectedToStack	將選取的分頁加入堆疊
+TabMenu.removeSelectedFromStack	從堆疊移除選取的分頁
+TabMenu.mergeStacks	合併到其他堆疊
+TabMenu.unstack	解散目前堆疊
 TabMenu.sortTabs	依應用程式及視窗標題排序
 TabMenu.combineTaskbarIcons	合併工作列圖示
 TabMenu.combineBlockedPermissions	圖示未合併。請確認 WindowTabs 與群組內所有應用程式的執行權限是否相同。
@@ -337,6 +349,10 @@ Settings.unifiedBackground.caption	背景色
 Settings.unifiedBackground.keywords	全寬 分頁列 主題 標題列 背景 色彩
 Settings.standardBar	標準
 Settings.unifiedBar	全寬
+Settings.tabStacking	依應用程式堆疊分頁
+Settings.tabStacking.description	群組內同一應用程式的分頁會疊在一起，按一下數字即可檢視。
+Settings.stackDropdown	下拉式清單
+Settings.stackAccordion	水平展開
 Settings.tabBarMode.caption	分頁列模式
 Settings.tabBarMode.description	全寬模式會將頂部分頁列延伸至視窗兩側。
 Settings.tabBarMode.keywords	全寬 標準 貼齊 頂部 標題列
@@ -589,6 +605,7 @@ Appearance.dark	深色
 Appearance.explorerPreview	檔案總管主題預覽
 Appearance.tabColors	分頁配色
 Appearance.show	顯示
+Appearance.tabBar	分頁列
 Appearance.colorPreset	配色預設
 Appearance.custom	自訂
 Appearance.switcherMagic	Magic 卡牌
@@ -724,6 +741,7 @@ Commands.moveTabToGroup.description	選擇目前分頁要移入的群組。可�
 Commands.moveTabToGroup.keywords	加入 合併
 Commands.restoreAllGroupDefaults	全部還原
 Commands.groupNote	變更只會套用到目前群組。若要調整新群組的預設值，請開啟「設定」。
+Commands.stackDisplay.description	只變更目前堆疊的展開方式，其他堆疊維持不變。
 Commands.iconsOnly.description	隱藏目前群組的分頁標題，只顯示圖示。再次執行即可顯示標題。
 Commands.iconsOnly.keywords	標題 精簡
 Commands.groupTopmost.caption	將視窗或群組保持在最上層
@@ -790,6 +808,9 @@ GroupEditor.noNewWindow	應用程式未開啟新視窗，可能只支援單一�
 GroupEditor.temporaryTab	暫時分頁。應用程式規則維持不變。
 GroupEditor.undo	復原 (Ctrl+Z)
 GroupEditor.redo	取消復原 (Ctrl+Y)
+GroupEditor.moveLeft	向左移動 (Alt+←)
+GroupEditor.moveRight	向右移動 (Alt+→)
+GroupEditor.multiSelect	多選
 GroupEditor.groupByApp	依應用程式分組
 GroupEditor.previews	顯示預覽
 GroupEditor.previewSetting.caption	群組編輯器中的視窗預覽

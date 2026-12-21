@@ -18,6 +18,11 @@ type SettingDefinition = {
     binding:SettingBinding }
 
 module SettingsCatalog =
+    let stackStyles =
+        [ Strings.Settings.stackDropdown,StackDropdown
+          Strings.Settings.stackAccordion,StackAccordion
+          Strings.TabMenu.useGlobalSettings,FollowStackSetting ]
+
     let tabSearchScopeDefault = "Group"
     let tabSearchScopeValues = ["Group";"All"]
     let normalizeTabSearchScope value =
@@ -127,6 +132,7 @@ module SettingsCatalog =
         { id="icons-only"; page=AppearanceSettings; text=Strings.Settings.iconsOnly; binding=Toggle("showIconsOnly",false,false) }
         { id="tab-add-button"; page=AppearanceSettings; text=Strings.Settings.tabAddButton; binding=Choice("tabAddButton",["Never";"Hover";"Always"],"Hover") }
         { id="tab-close-button"; page=AppearanceSettings; text=Strings.Settings.tabCloseButton; binding=Choice("tabCloseButton",["Never";"Active";"ActiveAndHover"],"ActiveAndHover") }
+        { id="tab-stacking"; page=AppearanceSettings; text=Strings.Settings.tabStacking; binding=Choice("tabStacking",["Off";"Dropdown";"Accordion"],"Off") }
         { id="tab-bar-mode"; page=AppearanceSettings; text=Strings.Settings.tabBarMode; binding=Choice("tabBarMode",["Standard";"Unified"],"Standard") }
         { id="unified-background"; page=AppearanceSettings; text=Strings.Settings.unifiedBackground; binding=Choice("unifiedBackground",["Theme";"Caption"],"Caption") }
         { id="group-borders"; page=AppearanceSettings; text=Strings.Settings.showGroupBorders; binding=Toggle("showGroupBorders",false,false) }
@@ -190,6 +196,7 @@ module SettingsCatalog =
         | "active-tab-indicator" -> Strings.Settings.indicatorStyles
         | "tab-text-bold" -> [Strings.Common.never;Strings.Settings.closeOnActive;Strings.Settings.boldAllTabs]
         | "tab-add-button" -> [Strings.Common.never;Strings.Settings.addButtonHover;Strings.Common.always]
+        | "tab-stacking" -> [Strings.Settings.colorsOff;Strings.Settings.stackDropdown;Strings.Settings.stackAccordion]
         | "tab-bar-mode" -> [Strings.Settings.standardBar;Strings.Settings.unifiedBar]
         | "unified-background" -> [Strings.Settings.unifiedTheme;Strings.Settings.unifiedCaption]
         | "tab-close-button" -> [Strings.Common.never;Strings.Settings.closeOnActive;Strings.Settings.closeOnActiveAndHover]

@@ -304,6 +304,14 @@ module TabMetrics =
     let rowStep height = max (Dpi.scale 32) height + Dpi.scale 4
     let columnHeight count height = count * rowStep height + Dpi.scale 4
 
+    /// Inside the title bar the attached edge flips with the rest of the strip.
+    let straightEdgeAtStart dock direction =
+        match dock with
+        | TabDockLeft | TabDockRight -> (dock=TabDockLeft) <> (direction=TabUp)
+        | TabDockTop | TabDockBottom -> direction=TabDown
+
+    let stripeThickness depth = min depth (Dpi.scale 2)
+
     let sideHoverTolerance = 16
     /// Icon side for a tab this many pixels high: 16 logical px, or less to keep a tenth of the
     /// height clear above and below it.
@@ -312,6 +320,9 @@ module TabMetrics =
     let scale (height:int) = float (iconSide height) / float (Dpi.scale 16)
     /// A logical length (padding, gap, button) shrunk with the icon.
     let scaled (height:int) (logical:int) = max 1 (int(Math.Round(float(Dpi.scale logical) * scale height)))
+    let stackArrowWidth height = scaled height 19
+    let stackCountWidth height digits = scaled height 16 + (digits-1)*scaled height 7
+    let stackIconGap height = scaled height 2
     /// The menu font, made smaller only when its line would not fit the tab. 0 means any height.
     /// GDI already sizes points at the system DPI, so only another monitor's scale is applied.
     /// Windows 11's default menu face, Segoe UI, gives way to Segoe UI Variable, as in its own tabs.
@@ -423,6 +434,22 @@ type NumberBadgeSprite = { label:string; size:Sz; background:Color; foreground:C
         use bitmap = ((badge :> ISprite).image).bitmap
         let overlap = side/3
         g.DrawImageUnscaled(bitmap,max 0 (slot.Left-overlap),max 0 (slot.Top-overlap))
+    /// Centre the ink itself, including when the count shares a capsule with a chevron.
+    static member drawLabel (g:Graphics) (slot:Rectangle) (label:string) color =
+        use font = TabMetrics.font (slot.Height-1) FontStyle.Bold
+        use brush = new SolidBrush(color)
+        use format = StringFormat.GenericTypographic
+        use glyphs = new GraphicsPath()
+        glyphs.AddString(label,font.FontFamily,int font.Style,font.SizeInPoints*g.DpiY/72.0f,PointF.Empty,format)
+        let ink = glyphs.GetBounds()
+        // A two-digit count can share an icon-only tab just 28 logical pixels wide.
+        let fit = min 1.f (max 1.f (float32 slot.Width-2.f) / max 1.f ink.Width)
+        let saved = g.Save()
+        g.TranslateTransform(float32 slot.X+(float32 slot.Width-1.f)/2.f,float32 slot.Y+(float32 slot.Height-1.f)/2.f)
+        g.ScaleTransform(fit,fit)
+        g.TranslateTransform(-ink.X-ink.Width/2.f,-ink.Y-ink.Height/2.f)
+        g.FillPath(brush,glyphs)
+        g.Restore(saved)
     interface ISpriteHitTest with member _.containsPoint _ = false
     interface ISprite with
         member this.image =
@@ -443,14 +470,7 @@ type NumberBadgeSprite = { label:string; size:Sz; background:Color; foreground:C
             g.TranslateTransform(-0.5f,-0.5f)
             g.FillPath(bg,shape)
             g.ResetTransform()
-            use font = TabMetrics.font (this.size.height-1) FontStyle.Bold
-            use brush = new SolidBrush(TextContrast.readable this.foreground this.background)
-            use format = StringFormat.GenericTypographic
-            use glyphs = new GraphicsPath()
-            glyphs.AddString(this.label,font.FontFamily,int font.Style,font.SizeInPoints*g.DpiY/72.0f,PointF.Empty,format)
-            let ink = glyphs.GetBounds()
-            g.TranslateTransform((w-1.0f-ink.Width)/2.0f-ink.X,(h-1.0f-ink.Height)/2.0f-ink.Y)
-            g.FillPath(brush,glyphs)
+            NumberBadgeSprite.drawLabel g (Rectangle(Point.Empty,this.size.Size)) this.label (TextContrast.readable this.foreground this.background)
             img
         member _.children = List2()
 
@@ -608,7 +628,105 @@ type SplitJunctionSprite = {
             bitmap
         member this.children = List2()
 
+type StackMark =
+    | DropdownHead of count:int * isOpen:bool
+    | AccordionHead of count:int * isOpen:bool
+    | ExpandedMember
+    member this.isExpandedHead = match this with AccordionHead(_,true) -> true | _ -> false
+    member this.inAccordion = this=ExpandedMember || this.isExpandedHead
+
+type private StackButton = {
+    buttonBounds: Rect
+    count: string
+    badge: Sz
+    angle: int
+    opened: bool
+    iconBounds: Rect
+}
+
+/// The editor and live strip use the same count, padding and chevron.
+module internal StackCapsule =
+    let draw (g:Graphics) (size:Sz) (badge:Sz) (count:string) (angle:int) opened surface hover =
+        let saved = g.Save()
+        let arrowWidth = size.width-badge.width
+        let height = badge.height
+        let top = (size.height-height)/2
+        let accent = Theme.stackAccent surface
+        let highContrast = SystemInformation.HighContrast
+        // Pull the two glyphs together without shrinking the button's hit area.
+        let inset = min (arrowWidth/5) (height/5)
+        let box = RectangleF(float32 inset-0.5f,float32 top-0.5f,float32(size.width-2*inset),float32 height)
+        let foreground =
+            if opened then
+                // Keep the outline inside the folded silhouette and let the tab colour show through.
+                let ink = TextContrast.readable (if highContrast then SystemColors.WindowText else accent) surface
+                let edge = if hover || highContrast then ink else Color.FromArgb(190,ink)
+                use pen = new Pen(edge,float32(Dpi.scale 1))
+                let path = RectangleF.Inflate(box,-pen.Width/2.f,-pen.Width/2.f)
+                use shape = DrawingPaths.rounded path (path.Height/2.f)
+                g.DrawPath(pen,shape)
+                ink
+            else
+                let bg = if hover || highContrast then accent else Theme.blend 0.86 accent surface
+                use shape = DrawingPaths.rounded box (box.Height/2.f)
+                use fill = new SolidBrush(bg)
+                g.FillPath(fill,shape)
+                if highContrast then SystemColors.HighlightText
+                elif Theme.darkBar accent then Color.White else Color.Black
+        let offset = min (arrowWidth/4) (height/4)
+        // With no room for a chevron the count spans the entire button. drawLabel
+        // already leaves one physical pixel on each side of the ink.
+        let pad = if arrowWidth=0 then min (badge.width/2) (Dpi.scale 2-1) else 0
+        let label = Rectangle(arrowWidth-offset+pad,top,badge.width-2*pad,height)
+        NumberBadgeSprite.drawLabel g label count foreground
+        if arrowWidth>0 then
+            let cx,cy = float32 (arrowWidth+offset)/2.f,float32 top+float32 height/2.f
+            let r = float32 (min arrowWidth height)/5.f
+            use pen = new Pen(foreground,max 1.f (r*0.42f),StartCap=LineCap.Round,EndCap=LineCap.Round,LineJoin=LineJoin.Round)
+            g.TranslateTransform(cx-0.5f,cy-0.5f)
+            g.RotateTransform(float32 angle)
+            g.DrawLines(pen,[|PointF(-r,-r/2.f);PointF(0.f,r/2.f);PointF(r,-r/2.f)|])
+        g.Restore(saved)
+
+type private StackButtonSprite(button:StackButton,surface:Color,hover:bool) =
+    let size = button.buttonBounds.size
+    interface ISpriteHitTest with
+        member _.containsPoint pt = Rect(Pt.empty,size).containsPoint pt
+    interface ISprite with
+        member _.image =
+            let image = Img(size)
+            use g = image.graphics
+            g.SmoothingMode <- SmoothingMode.AntiAlias
+            StackCapsule.draw g size button.badge button.count button.angle button.opened surface hover
+            image
+        member _.children = List2()
+
+/// A tick over the upper corner keeps the app icon and any lower-right badge visible.
+type private SelectionTick(size:int,surface:Color) =
+    interface ISpriteHitTest with member _.containsPoint _ = false
+    interface ISprite with
+        member _.image =
+            let image = Img(Sz(size,size))
+            use g = image.graphics
+            g.SmoothingMode <- SmoothingMode.AntiAlias
+            let accent = TextContrast.readable (SettingsColors.current().accent) surface
+            let d = float32 size
+            use edge = new SolidBrush(surface)
+            use fill = new SolidBrush(accent)
+            g.FillEllipse(edge,-0.5f,-0.5f,d,d)
+            let inset = max 1.f (d/14.f)
+            g.FillEllipse(fill,inset-0.5f,inset-0.5f,d-2.f*inset,d-2.f*inset)
+            use pen = new Pen(TextContrast.readable surface accent,max 1.f (d/8.f),StartCap=LineCap.Round,EndCap=LineCap.Round,LineJoin=LineJoin.Round)
+            g.TranslateTransform(-0.5f,-0.5f)
+            g.DrawLines(pen,[|PointF(d*0.28f,d*0.5f);PointF(d*0.44f,d*0.66f);PointF(d*0.73f,d*0.35f)|])
+            image
+        member _.children = List2()
+
 type TabDisplayInfo = {
+    selected: bool
+    stack: StackMark option
+    /// The block stays at the front even when an unpinned member represents it.
+    pinnedStack: bool
     tint: Color option
     activeIndicator: string
     colorStyle: string
@@ -910,20 +1028,64 @@ type TabSprite<'id> = {
         if not outline then path.CloseFigure()
         path
 
-    member private this.fillPath = this.shapePath false
+    member internal this.fillPath = this.shapePath false
+
+    /// Keep separate hit targets even when the whole strip only has room for icons.
+    member private this.stackButton =
+        let head =
+            match this.displayInfo.stack with
+            | Some(AccordionHead(n,opened)) when not this.inColumn -> Some(n,opened,if opened then 90 else -90)
+            | Some(AccordionHead(n,opened) | DropdownHead(n,opened)) -> Some(n,opened,if opened then 180 else 0)
+            | _ -> None
+        match head with
+        | None -> None
+        | Some(n,opened,angle) ->
+            let h = this.appearance.tabHeight
+            let scaled = TabMetrics.scaled h
+            let icon = TabMetrics.iconSide h
+            let side = min this.contentHeight (scaled 16)
+            let count = string n
+            let badge = TabMetrics.stackCountWidth h count.Length
+            let arrow = TabMetrics.stackArrowWidth h
+            let gap = TabMetrics.stackIconGap h
+            let rect x width height = Rect(Pt(x,this.contentTop+(this.contentHeight-height)/2),Sz(width,height))
+            let bounds,glyph =
+                if this.onlyIcon then
+                    let available = max 2 (this.size.width-3*gap)
+                    let compact = (available+1)/2 + (if badge>side+gap then available/10 else 0)
+                    let button = min (badge+arrow) (max (available-icon) (min badge compact))
+                    let glyph = max 1 (min icon (available-button))
+                    let left = max 0 ((this.size.width-button-gap-glyph)/2)
+                    rect left button (min this.contentHeight (scaled 22)),rect (left+button+gap) glyph glyph
+                else
+                    // The leading control and the usual trailing Close have the icon and title between them.
+                    let room = this.size.width-2*this.edgeWidth-gap-icon-scaled 5
+                    let reserve = if this.displayInfo.isPinned then this.closeButtonSize.width else scaled 8
+                    let width = min (badge+arrow) (max 1 (room-reserve))
+                    rect this.edgeWidth width (min this.contentHeight (scaled 22)),rect (this.edgeWidth+width+gap) icon icon
+            // Trim the number's padding before dropping the arrow on the narrowest tabs.
+            let available = bounds.width-scaled 10
+            let labelWidth = if available<badge-scaled 5 then bounds.width else min available badge
+            Some { buttonBounds=bounds; count=count; angle=angle; opened=opened; badge=Sz(labelWidth,side); iconBounds=glyph }
 
     member private this.iconSize =
-        let side = TabMetrics.iconSide this.appearance.tabHeight
-        Sz(side,side)
+        match this.stackButton with
+        | Some button -> button.iconBounds.size
+        | None ->
+            let side = TabMetrics.iconSide this.appearance.tabHeight
+            Sz(side,side)
 
     member private this.iconLocation =
-        let side = this.iconSize.width
-        let x =
-            // Keep icons aligned as the user resizes the column.
-            if this.inColumn then min ((max 0 (this.size.width - side)) / 2) ((Dpi.scale (fst SettingsCatalog.columnWidthRange) - Dpi.scale 8 - side) / 2)
-            elif this.onlyIcon then (this.size.width-side)/2
-            else this.edgeWidth
-        Pt(x,this.contentTop+(this.contentHeight-side)/2)
+        match this.stackButton with
+        | Some button -> button.iconBounds.location
+        | None ->
+            let side = this.iconSize.width
+            let x =
+                // Keep icons aligned as the user resizes the column.
+                if this.inColumn then min ((max 0 (this.size.width - side)) / 2) ((Dpi.scale (fst SettingsCatalog.columnWidthRange) - Dpi.scale 8 - side) / 2)
+                elif this.onlyIcon then (this.size.width-side)/2
+                else this.edgeWidth
+            Pt(x,this.contentTop+(this.contentHeight-side)/2)
 
     /// Float beside the icon, aligned to its vertical centre.
     member private this.hintSprite =
@@ -940,14 +1102,20 @@ type TabSprite<'id> = {
             let x = max 0 (this.iconLocation.x - width - Dpi.scale 1)
             let point = Pt(x,this.iconLocation.y+(this.iconSize.height-side)/2)
             Some(point,NumberBadgeSprite.create label (Sz(width,side)) this.fillColor :> ISprite)
+        | None when this.displayInfo.selected ->
+            // A stack's count and arrow have their own leading space.
+            let start = this.stackButton |> Option.map(fun button -> button.buttonBounds.right) |> Option.defaultValue 0
+            let side = min (max 1 (this.size.width-start)) (min this.contentHeight (TabMetrics.scaled this.appearance.tabHeight 12))
+            let x = min (this.size.width-side) (max start (this.iconLocation.x-side/2))
+            let y = max this.contentTop (this.iconLocation.y-side/3)
+            Some(Pt(x,y),SelectionTick(side,this.fillColor) :> ISprite)
         | _ -> None
 
     // Beside a centred icon there is room only for a smaller button.
     member private this.closeButtonSize =
-        if this.onlyIcon then
-            let side = max 1 (this.iconSize.width * 5 / 8)
-            Sz(side, side)
-        else this.iconSize
+        let icon = TabMetrics.iconSide this.appearance.tabHeight
+        let side = if this.onlyIcon then max 1 (icon * 5 / 8) else icon
+        Sz(side,side)
 
     member private this.closeButtonLocation =
         let inset = if this.onlyIcon then TabMetrics.scaled this.appearance.tabHeight 4 else this.edgeWidth
@@ -955,37 +1123,39 @@ type TabSprite<'id> = {
         let y = this.contentTop + (this.contentHeight - this.closeButtonSize.height) / 2
         Pt(x, y)
 
-    /// With icons only the button must clear the icon; tabs too narrow for that close by
-    /// middle-click or the tab menu.
+    /// A tight stack keeps the disclosure button. Middle-click and the tab menu still close.
     member private this.closeButtonFits =
-        this.onlyIcon.not ||
-        this.closeButtonLocation.x >= this.iconLocation.x + this.iconSize.width + TabMetrics.scaled this.appearance.tabHeight 2
+        let scaled = TabMetrics.scaled this.appearance.tabHeight
+        match this.stackButton with
+        | Some button ->
+            let space = if this.onlyIcon then scaled 8 else scaled 17
+            this.closeButtonLocation.x >= button.iconBounds.right + space
+        | None -> not this.onlyIcon || this.closeButtonLocation.x >= this.iconLocation.x + this.iconSize.width + scaled 2
 
     member this.textLocation =
         let x = this.iconLocation.x + this.iconSize.width + TabMetrics.scaled this.appearance.tabHeight 5
         Pt(x, this.contentTop)
 
-    // Browser behaviour: the close button only appears on the active tab and on
-    // whichever tab the pointer is over. The space it occupies is reserved
-    // either way - see textSize - so a label never reflows as the pointer moves
-    // across the strip. With icons only it shows on the pointed-at tab alone, so
-    // the strip stays a row of icons.
+    // Ordinary tabs reserve Close's space so titles stay still on hover. With icons only
+    // it shows on the pointed-at tab alone, so the strip stays a row of icons.
     /// A pinned tab has a pin there instead: it closes from its menu, by middle-click or from
     /// its own window.
     /// Shown on the active tab only, a click on another tab cannot land on its close button.
     member this.showCloseButton =
         let pointed = this.hover.IsSome || this.captured.IsSome
         if this.displayInfo.isPinned || this.displayInfo.closeButton="Never" then false
-        elif this.displayInfo.closeButton="Active" then this.isTop && not this.onlyIcon
-        elif this.onlyIcon then pointed && this.closeButtonFits
-        else this.isTop || pointed
+        elif this.displayInfo.closeButton="Active" then this.isTop && not this.onlyIcon && this.closeButtonFits
+        else (pointed || (this.isTop && not this.onlyIcon)) && this.closeButtonFits
 
     /// With no close button ever, the title takes its room; a pinned tab keeps it for the pin.
     member private this.closeButtonRoom =
         if this.displayInfo.closeButton="Never" && not this.displayInfo.isPinned then 0 else this.closeButtonSize.width
 
     member this.textSize =
-        let width = this.size.width - this.textLocation.x - this.edgeWidth - this.closeButtonRoom
+        let reserve =
+            if this.displayInfo.stack.IsSome && not this.displayInfo.isPinned && not this.showCloseButton then 0
+            else this.closeButtonRoom
+        let width = this.size.width-this.edgeWidth-reserve-this.textLocation.x
         Sz(max 1 width, this.contentHeight)
 
     /// Whether the title shows only in part: cut by the ellipsis, or not drawn beside the icon.
@@ -1006,9 +1176,16 @@ type TabSprite<'id> = {
             g.DrawLine(pen,0.0f,inset,0.0f,float32 this.size.height-inset)
 
     /// Both bars and the open side of the outline follow the straight edge.
-    member private this.straightEdgeAtStart =
-        if this.inColumn then (this.dock=TabDockLeft) <> (this.direction=TabUp)
-        else this.direction=TabDown
+    member private this.straightEdgeAtStart = TabMetrics.straightEdgeAtStart this.dock this.direction
+
+    member private this.indicatorColor =
+        let color = if SystemInformation.HighContrast then SystemColors.Highlight else ThemeService.accent (Theme.darkBar this.fillColor)
+        TextContrast.readable color this.fillColor
+
+    /// A full-width active indicator owns the attached edge. Its colour stripe stays opposite.
+    member this.stackLineColor =
+        if this.isTop && this.displayInfo.activeIndicator="Edge" then Some this.indicatorColor
+        else this.stripeColor
 
     member private this.drawIndicator(g:Graphics) =
         let style = this.displayInfo.activeIndicator
@@ -1026,8 +1203,7 @@ type TabSprite<'id> = {
             let x,y,w,h = if this.inColumn then top,left,bottom-top,right-left else left,top,right-left,bottom-top
             let rectangle along across length depth =
                 if this.inColumn then Rectangle(across,along,depth,length) else Rectangle(along,across,length,depth)
-            let color = if SystemInformation.HighContrast then SystemColors.Highlight else ThemeService.accent (Theme.darkBar this.fillColor)
-            let accent = TextContrast.readable color this.fillColor
+            let accent = this.indicatorColor
             use brush = new SolidBrush(accent)
             let thickness = max 1 (min (Dpi.scale 2) (min w h))
             let edge gap = if this.straightEdgeAtStart then y+gap else y+h-thickness-gap
@@ -1123,8 +1299,10 @@ type TabSprite<'id> = {
             use g = img.graphics
             this.drawSurface(g)
             let indicator = if this.isTop then this.displayInfo.activeIndicator else "Off"
+            // Paint the attached edge once for the whole stack, including its active indicator.
+            let stacked = not this.inColumn && (this.displayInfo.stack |> Option.exists(fun mark -> mark.inAccordion))
             match this.stripeColor with
-            | Some color ->
+            | Some color when not stacked || indicator="Edge" ->
                 let state = g.Save()
                 use path = this.fillPath
                 g.SetClip(path)
@@ -1147,7 +1325,8 @@ type TabSprite<'id> = {
                     mark.CloseFigure()
                     g.FillPath(stripe,mark)
                 | TabDockTop | TabDockBottom ->
-                    let thickness = min this.size.height (Dpi.scale 3)
+                    let thickness = TabMetrics.stripeThickness this.size.height
+                    g.SmoothingMode <- SmoothingMode.None
                     let atBottom =
                         match indicator with
                         | "Off" | "Side" | "Outline" -> this.direction=TabUp
@@ -1156,14 +1335,19 @@ type TabSprite<'id> = {
                     g.FillRectangle(stripe,0,y,this.size.width,thickness)
                 g.Restore(state)
             | _ -> ()
-            this.drawIndicator(g)
+            if not (stacked && indicator="Edge") then this.drawIndicator(g)
             if this.onlyIcon.not then
                 use brush = this.tabTextBrush
                 let bounds = Rect(this.textLocation,this.textSize).Rectangle
                 TabTitle.layout g this.displayInfo.text this.displayInfo.textFont bounds (Some brush) |> ignore
             img
-        member this.children = 
+        member this.children =
+            // A member just entering the row can be narrower than its icon for a few frames.
+            if this.onlyIcon && this.size.width<TabMetrics.iconSide this.appearance.tabHeight &&
+               this.displayInfo.stack=Some ExpandedMember then List2() else
             List2([
+                this.stackButton |> Option.map(fun button ->
+                    button.buttonBounds.location,StackButtonSprite(button,this.fillColor,this.hover=Some TabStack) :> ISprite)
                 this.hintSprite
                 (let icon = this.iconSprite
                  let pad = (icon :?> IconSprite).padding
@@ -1264,6 +1448,29 @@ type AddButtonSprite = {
             g.FillRectangle(ink,x+arm,y,stroke,side)
             image
 
+/// The collapsed row supplies the anchor and the range for dragging it along the window.
+type ExpandedRow = {
+    spans: (int * int) array
+    foldedLayout: float * float
+    foldedSpan: float
+    /// Destination and original width of a tab sliding past unequal stack slots.
+    dragSlot: (int * int) option
+}
+
+/// Only the extra rows below the head are revealed. The following rows move as one.
+type ColumnReveal = {
+    first: int
+    count: int
+    pixels: int
+} with
+    member this.hidden step = this.count*step-this.pixels
+    member this.offset step index =
+        let start = this.first*step
+        let y = index*step
+        if index>=this.first+this.count then y-this.hidden step
+        else min y (start+this.pixels)
+    member this.extent step index = this.offset step (index+1) - this.offset step index
+
 type TabStripSprite<'id> when 'id : equality = {
     tabs: Map2<'id, TabDisplayInfo>
     appearance: TabAppearanceInfo
@@ -1280,6 +1487,8 @@ type TabStripSprite<'id> when 'id : equality = {
     /// Tab length and left offset kept from before a tab was closed with the pointer,
     /// so the next tab's close button lands under it, as in a browser.
     held: (float * float) option
+    expandedRow: ExpandedRow option
+    columnReveal: ColumnReveal option
     /// How far right of the strip's middle the window's middle lies. Inside the title bar the
     /// strip leaves room for the caption buttons on the right only, so its middle is left of the window's.
     /// Centred tabs keep the same room free on the left.
@@ -1322,7 +1531,11 @@ type TabStripSprite<'id> when 'id : equality = {
     member this.tabAreaHeight =
         if this.reserveAddButton && this.isVertical then this.size.height-min this.rowStep (this.size.height/2)
         else this.size.height
-    member this.columnContentHeight = TabMetrics.columnHeight this.lorder.count this.appearance.tabHeight
+    member this.columnContentHeight =
+        let full = TabMetrics.columnHeight this.lorder.count this.appearance.tabHeight
+        match this.columnReveal with Some frame -> full-frame.hidden this.rowStep | None -> full
+    member private this.columnExtent index =
+        match this.columnReveal with Some frame -> frame.extent this.rowStep index | None -> this.rowStep
     member this.scrollMaximum = max 0 (this.columnContentHeight-this.tabAreaHeight)
     member this.scrollTrack = Rect(Pt(this.size.width-Dpi.scale 14,Dpi.scale 4),Sz(Dpi.scale 14,max 1 (this.tabAreaHeight-Dpi.scale 8)))
     member this.scrollThumb =
@@ -1361,6 +1574,7 @@ type TabStripSprite<'id> when 'id : equality = {
         isActive.not && isHovered.not
 
     member private this.tabSpriteAt (order:List2<'id>) place (tab:'id) : TabSprite<'id> =
+        let size = this.tabSizeAt tab place
         {
             TabSprite.id = tab
             isTop =
@@ -1371,8 +1585,8 @@ type TabStripSprite<'id> when 'id : equality = {
             // A column always raises its tabs as floating ones, as browsers' vertical tabs do: folder
             // tabs have no edge to stand on there, and joined rows read as one block until coloured.
             appearance = if this.isVertical then { this.appearance with tabStyle=FloatingTabs; tabHeight=this.rowHeight } else this.appearance
-            size = this.tabSizeAt tab place
-            onlyIcon = this.isCompact
+            size = size
+            onlyIcon = if this.expandedRow.IsSome then this.onlyIcons || float size.width<this.compactLen else this.isCompact
             dock = this.dock
             direction = this.direction
             showLeftSeparator =
@@ -1488,11 +1702,12 @@ type TabStripSprite<'id> when 'id : equality = {
                 for id in ids do
                     let bar = this.barColor highContrast id
                     if bar<>bgColor then
-                        let location : Pt = this.tabLocationAt id (placeOf id)
+                        let index = placeOf id
+                        let location : Pt = this.tabLocationAt id index
                         // The first and last also take the column's padding before and after them, the
                         // gap's width, so no plain bar shows at its ends.
                         let top = location.y-(if id=List.head ids then gap else half)
-                        let bottom = location.y+this.rowHeight+(if id=last then gap else this.rowStep-this.rowHeight-half)
+                        let bottom = location.y+this.columnExtent (Option.get index)-(if id=last then 0 else half)
                         use band = new SolidBrush(bar)
                         gr.FillRectangle(band,Rectangle(0,top,this.size.width,bottom-top))
                 gr.ResetClip()
@@ -1547,7 +1762,9 @@ type TabStripSprite<'id> when 'id : equality = {
 
     /// The pinned tabs at the front of the strip.
     member private this.leadingPinned =
-        this.lorder.list |> List.takeWhile(fun tab -> (this.tabs.find tab).isPinned) |> List.length
+        this.lorder.list |> List.takeWhile(fun tab ->
+            let info = this.tabs.find tab
+            info.isPinned || info.pinnedStack) |> List.length
 
     member private this.fittedLength =
         let tsWidth = float this.tabAreaWidth - this.leftReserve
@@ -1605,7 +1822,10 @@ type TabStripSprite<'id> when 'id : equality = {
         reserve + max 0.0 offset
 
     /// How far the row can move along the strip: the width left beside it.
-    member this.rowSpan = max 0.0 (float this.tabAreaWidth - this.rightOf this.tabLength 0.0)
+    member this.rowSpan =
+        match this.expandedRow with
+        | Some row -> row.foldedSpan
+        | None -> max 0.0 (float this.tabAreaWidth - this.rightOf this.tabLength 0.0)
 
     member private this.alignmentOffset =
         match this.rowSlide, this.heldLayout with
@@ -1620,17 +1840,117 @@ type TabStripSprite<'id> when 'id : equality = {
             else StripRoom.place this.blocked (float this.size.width) (this.rightOf this.tabLength 0.0 + float this.rowButtonWidth) wanted
 
     /// The current tab length and left offset, for holding while tabs are closed.
-    member this.layout = this.tabLength,this.alignmentOffset
+    member this.layout =
+        match this.expandedRow with
+        | Some row -> row.foldedLayout
+        | None -> this.tabLength,this.alignmentOffset
             
+    /// Lay out folded slots first. Opening a stack spends free space on its right, then
+    /// shares the remaining width with later tabs. Earlier slots keep their screen positions.
+    member private this.anchoredRow() =
+        if this.isVertical || this.slide.IsSome || this.lorder.isEmpty then this else
+        let sizes = ResizeArray<int>()
+        let slots = this.lorder.where(fun tab ->
+            match (this.tabs.find tab).stack with
+            | Some ExpandedMember when sizes.Count>0 ->
+                sizes.[sizes.Count-1] <- sizes.[sizes.Count-1]+1
+                false
+            | _ -> sizes.Add 1; true)
+        if sizes.Count=this.count then this else
+        let folded = {this with lorder=slots; expandedRow=None}
+        let length,origin = folded.layout
+        let gap = -this.tabOverlap
+        let minimum = this.tabMinLen+gap
+        let right =
+            this.blocked |> List.fold(fun edge (left,_) ->
+                if left>=origin then min edge (left-float this.rowButtonWidth) else edge) (float this.tabAreaWidth)
+        let limit = right+gap
+        let left = min origin (limit-float this.count*minimum)
+        // Fall back to the ordinary fit if the row cannot stay in this clear part of the title bar.
+        if left<0.0 || left<this.leftReserve || this.blocked |> List.exists(fun (a,b) -> a<right && b>left) then this else
+        let spans = Array.zeroCreate this.count
+        let mutable index = 0
+        let mutable start = left
+        let mutable step = length+gap
+        for slot in 0..sizes.Count-1 do
+            let members = sizes.[slot]
+            for i in 0..members-1 do
+                let room = limit-start
+                let fit =
+                    if members=1 then step else
+                    let count = float (sizes.Count-slot+members-1-i)
+                    // Reserve the same capsule as the folded slot before sharing title space.
+                    let spare = max 0.0 (room-count*(this.compactLen+gap))
+                    let h = this.appearance.tabHeight
+                    let extra =
+                        if i<>0 || this.onlyIcons then 0.0
+                        else
+                            let badge = TabMetrics.stackCountWidth h (string members).Length
+                            min spare (float(badge + TabMetrics.stackArrowWidth h + TabMetrics.stackIconGap h))
+                    (room-extra)/count+extra
+                // Leave at least an icon for each later window, including other open stacks.
+                let reserve = float(this.count-index-1)*minimum
+                step <- max minimum (min step (min fit (room-reserve)))
+                // Match tabSpan's multiplication and rounding until the first compressed
+                // slot. Repeatedly adding fractional widths can shift the arrow one pixel.
+                if step=length+gap then
+                    spans.[index] <- int start,int (start+length)
+                    start <- left+float(index+1)*step
+                else
+                    let finish = start+step
+                    spans.[index] <- int start,int finish-int gap
+                    start <- finish
+                index <- index+1
+        {this with expandedRow=Some {spans=spans;foldedLayout=(length,left);foldedSpan=folded.rowSpan;dragSlot=None}}
+
+    member private this.limitSlot tab index =
+        let pinned = this.leadingPinned
+        if this.count=0 then 0
+        elif this.indexOf tab |> Option.exists(fun at -> at<pinned) then max 0 (min (pinned-1) index)
+        else max (min pinned (this.count-1)) (min (this.count-1) index)
+
+    /// Cross the middle of a whole stack with the leading edge of the held tab. Always
+    /// measure against the resting row, so the neighbour sliding away cannot undo the move.
+    member private this.stackSlot tab x (span:int -> int * int) =
+        let order = List.toArray this.lorder.list
+        let held = Array.findIndex ((=) tab) order
+        let left,right = span held
+        let width = right-left
+        let mutable index,i = 0,0
+        while i<order.Length do
+            let first = i
+            i <- i+1
+            while i<order.Length && (this.tabs.find order.[i]).stack=Some ExpandedMember do
+                i <- i+1
+            if first<>held then
+                let middle = (fst (span first)+snd (span (i-1)))/2
+                let edge = if first<held then x else x+width
+                if edge>middle || (edge=middle && first>held) then index <- index+i-first
+        this.limitSlot tab index,width
+
+    member this.anchorStacks() =
+        match this.slide with
+        | Some(tab,x) when not this.isVertical && this.tabs.contains tab ->
+            let resting = {this with slide=None;expandedRow=None}.anchoredRow()
+            match resting.expandedRow with
+            | None -> this
+            | Some layout ->
+                let index,width = this.stackSlot tab x (fun i -> layout.spans.[i])
+                let next = {resting with lorder=this.lorder.move((=) tab,index);expandedRow=None}.anchoredRow()
+                {this with expandedRow=next.expandedRow |> Option.map(fun row -> {row with dragSlot=Some(index,width)})}
+        | _ -> this.anchoredRow()
+
     /// A tab's left and right edges in whole pixels. Each is cut down from its fractional
     /// position on its own, so a tab runs exactly to where the next one starts: one width
     /// for every tab left a column uncovered wherever two edges rounded a pixel further apart.
     member private this.tabSpan tab place =
         match this.slide with
         | Some(slideTab, x) when tab = slideTab->
-            let bounds = (0, max 0 (this.tabAreaWidth - int(this.tabLength)))
+            let width = this.expandedRow |> Option.bind(fun row -> row.dragSlot) |> Option.map snd |> Option.defaultValue (int this.tabLength)
+            let bounds = (0, max 0 (this.tabAreaWidth - width))
             let x = between bounds x
-            x, x + int(this.tabLength)
+            x, x + width
+        | _ when this.expandedRow.IsSome -> this.expandedRow.Value.spans.[Option.get place]
         | _ ->
             let x = this.tabOffset (Option.get place) + this.alignmentOffset
             int(x), int(x + this.tabLength)
@@ -1647,7 +1967,10 @@ type TabStripSprite<'id> when 'id : equality = {
             let y =
                 match this.slide with
                 | Some(id,y) when id=tab -> between (0,max 0 (this.tabAreaHeight-this.rowHeight)) y
-                | _ -> Option.get place*this.rowStep + Dpi.scale 4 - this.scrollOffset
+                | _ ->
+                    let index = Option.get place
+                    let top = match this.columnReveal with Some frame -> frame.offset this.rowStep index | None -> index*this.rowStep
+                    top + Dpi.scale 4 - this.scrollOffset
             Pt(Dpi.scale 4,y)
         else
             let x,_ = this.tabSpan tab place
@@ -1666,6 +1989,10 @@ type TabStripSprite<'id> when 'id : equality = {
             let count = order.length
             let gap = this.rowStep-this.rowHeight
             let y = pt.y+this.scrollOffset-Dpi.scale 4
+            let y =
+                match this.columnReveal with
+                | Some frame when y+gap/2>=frame.first*this.rowStep+frame.pixels -> y+frame.hidden this.rowStep
+                | _ -> y
             let row = int(floor(float(y+gap/2)/float this.rowStep))
             let row =
                 if row<0 && y>= -gap then 0
@@ -1682,7 +2009,12 @@ type TabStripSprite<'id> when 'id : equality = {
     member private this.tabTop = if this.dock=TabDockBottom && this.direction=TabDown then 0 else 1
 
     member private this.tabSizeAt tab place =
-        if this.isVertical then Sz(max 1 (this.size.width-Dpi.scale (if this.scrollMaximum>0 then 18 else 8)),this.rowHeight)
+        if this.isVertical then
+            let height =
+                match this.columnReveal,place with
+                | Some frame,Some index -> min this.rowHeight (frame.extent this.rowStep index)
+                | _ -> this.rowHeight
+            Sz(max 1 (this.size.width-Dpi.scale (if this.scrollMaximum>0 then 18 else 8)),height)
         else
             let left,right = this.tabSpan tab place
             Sz(right - left, this.size.height - this.tabTop - (if this.direction = TabUp then 0 else 1))
@@ -1691,21 +2023,24 @@ type TabStripSprite<'id> when 'id : equality = {
     member this.movedTab =
         match this.slide with
         | Some(tab, x) ->
-            let pinned = this.leadingPinned
-            let isPinned = match this.indexOf tab with Some(index) -> index < pinned | None -> false
-            let index = 
-                if this.count = 0 then 0
-                else
-                    if this.isVertical then (x + this.scrollOffset + this.rowHeight/2 - Dpi.scale 4)/this.rowStep
-                    else
-                        let x = float(x)
-                        let x = x - this.alignmentOffset
-                        let mid = x + this.tabLength / 2.0
-                        int((mid - this.tabOverlap / 2.0) / (this.tabLength - this.tabOverlap))
             let index =
-                if this.count = 0 then 0
-                elif isPinned then max 0 (min (pinned - 1) index)
-                else max (min pinned (this.count - 1)) (min (this.count - 1) index)
+                match this.expandedRow |> Option.bind(fun row -> row.dragSlot) with
+                | Some(index,_) -> index
+                | None when this.count=0 -> 0
+                | None when this.tabs.contains tab && this.lorder.any(fun t -> (this.tabs.find t).stack |> Option.exists(fun m -> m.isExpandedHead)) ->
+                    let span i =
+                        if this.isVertical then
+                            let y = i*this.rowStep + Dpi.scale 4 - this.scrollOffset
+                            y,y+this.rowHeight
+                        else
+                            let left = this.tabOffset i + this.alignmentOffset
+                            int left,int (left+this.tabLength)
+                    fst (this.stackSlot tab x span)
+                | None when this.isVertical ->
+                    this.limitSlot tab ((x + this.scrollOffset + this.rowHeight/2 - Dpi.scale 4)/this.rowStep)
+                | None ->
+                    let mid = float x - this.alignmentOffset + this.tabLength / 2.0
+                    this.limitSlot tab (int ((mid - this.tabOverlap / 2.0) / (this.tabLength - this.tabOverlap)))
             Some(tab, index)
         | None -> None
 
@@ -1783,7 +2118,10 @@ type TabStripSprite<'id> when 'id : equality = {
         if not this.showAddButton || this.slide.IsSome || this.lorder.isEmpty || this.addButtonSide<2 then None else
         let side = this.addButtonSide
         let last = this.tabBounds (List.last this.lorder.list)
-        let right,bottom = min this.tabAreaWidth last.Right,min this.tabAreaHeight last.Bottom
+        let bottom =
+            if this.columnReveal.IsSome then this.columnContentHeight-Dpi.scale 4-this.scrollOffset
+            else last.Bottom
+        let right,bottom = min this.tabAreaWidth last.Right,min this.tabAreaHeight bottom
         let fitsScreen (r:Rectangle) = this.buttonScreen |> Option.forall(fun area -> area.Contains r)
         let candidates =
             if this.isVertical && this.reserveAddButton then
@@ -1898,6 +2236,20 @@ type TabStripSprite<'id> when 'id : equality = {
             [bounds.Location.Pt,({drawSurface=drawSurface; size=slot.size; background=slot.fillColor; foreground=ink} :> ISprite)]
         | _ -> []
 
+    /// Crop the one row at the reveal edge without shrinking its text, icon or hit targets.
+    member private this.rowSprite (tab:TabSprite<'id>) =
+        if this.columnReveal.IsNone || tab.size.height=this.rowHeight then tab :> ISprite else
+        let full = {tab with size=Sz(tab.size.width,this.rowHeight)} :> ISprite
+        { new ISprite with
+            member _.image =
+                use source = full.render.bitmap
+                let clipped = Img(tab.size)
+                use g = clipped.graphics
+                g.DrawImageUnscaled(source,0,0)
+                clipped
+            member _.children = List2()
+          interface ISpriteHitTest with member _.containsPoint _ = false }
+
     member private this.bodySpriteAt(position:'id -> Pt -> Pt) =
         {
             new ISprite with
@@ -1908,14 +2260,14 @@ type TabStripSprite<'id> when 'id : equality = {
                 // under the tabs it passed.
                 member x.children =
                     let tabs = this.tabSprites.list |> List.map(fun (pt,tab) -> position tab.id pt,tab) |> List.filter(fun (location,tab) ->
-                        not this.isVertical || (location.y<this.size.height && location.y+tab.size.height>0))
+                        not this.isVertical || (tab.size.height>0 && location.y<this.size.height && location.y+tab.size.height>0))
                     let tabs =
                         match this.slide with
                         | Some(slid,_) ->
                             let dragged,others = tabs |> List.partition(fun (_,tab) -> tab.id=slid)
                             dragged @ others
                         | None -> tabs
-                    List2(this.junction @ this.feet @ (tabs |> List.map(fun (location,tab) -> location,tab :> ISprite)))
+                    List2(this.junction @ this.feet @ (tabs |> List.map(fun (location,tab) -> location,this.rowSprite tab)))
             // Only a child can identify a tab. Empty strip space needs no background bitmap.
             interface ISpriteHitTest with member _.containsPoint _ = false
         }
@@ -1929,13 +2281,91 @@ type TabStripSprite<'id> when 'id : equality = {
             member _.children = List2(this.addButtons @ body.children.list) }
 
 
-    member this.renderCarriedTab(tab,first,last) =
+    member this.renderCarriedTab(tab,first,last,?memberInfo:TabDisplayInfo) =
         let sprite = this.tabSpriteOf tab
+        let sprite = {sprite with displayInfo=defaultArg memberInfo sprite.displayInfo}
         ({sprite with roundLeft=first || this.isSpaced; roundRight=last || this.isSpaced} :> ISprite).render
 
-    member this.renderAt(position) =
+    /// Only the two ends of a horizontal stack have an inset. The line bridges member seams.
+    member private this.drawStackLines (image:Img) (position:'id -> Pt -> Pt) =
+        let mark tab = (this.tabs.find tab).stack
+        if this.lorder.any(fun tab -> mark tab |> Option.exists(fun m -> m.inAccordion)) then
+            let start = TabMetrics.straightEdgeAtStart this.dock this.direction
+            use g = image.graphics
+            g.SmoothingMode <- SmoothingMode.None
+            g.SetClip(Rectangle(0,0,this.tabAreaWidth,this.tabAreaHeight))
+            use brush = new SolidBrush(Theme.stackAccent this.appearance.tabNormalBgColor)
+            let stripes = ResizeArray<Rectangle * Color>()
+            let mutable bounds = Rectangle.Empty
+            let finish() =
+                if not bounds.IsEmpty then
+                    let thickness = TabMetrics.stripeThickness (if this.isVertical then bounds.Width else bounds.Height)
+                    if this.isVertical then
+                        let x = if start then bounds.Left else bounds.Right-thickness
+                        g.FillRectangle(brush,x,bounds.Top,thickness,bounds.Height)
+                    else
+                        let y = if start then bounds.Top else bounds.Bottom-thickness
+                        let inset = min (Dpi.scale 3) ((bounds.Width-1)/2)
+                        let left,right = bounds.Left+inset,bounds.Right-inset
+                        g.FillRectangle(brush,left,y,right-left,thickness)
+                        // Keep each member's colour on the same pixels, bridging only the gaps.
+                        for r,color in stripes do
+                            let a,b = max left r.Left,min right r.Right
+                            if a<b then
+                                use tint = new SolidBrush(color)
+                                g.FillRectangle(tint,a,y,b-a,thickness)
+                        stripes.Clear()
+                    bounds <- Rectangle.Empty
+            let order = this.adjustedLorder
+            order.iteri(fun index tab ->
+                match mark tab with
+                | Some m when m.inAccordion ->
+                    if m.isExpandedHead then finish()
+                    let pt = position tab (this.tabLocationAt tab (Some index))
+                    let r = Rectangle(pt.Point,(this.tabSizeAt tab (Some index)).Size)
+                    let info = this.tabs.find tab
+                    if not this.isVertical && (info.tint.IsSome || info.activeIndicator="Edge") then
+                        (this.tabSpriteAt order (Some index) tab).stackLineColor |> Option.iter(fun color -> stripes.Add(r,color))
+                    if r.Height>0 then bounds <- if bounds.IsEmpty then r else Rectangle.Union(bounds,r)
+                | _ -> finish())
+            finish()
+
+    /// Keep the handle in its slot and paint the bar behind any gaps during a member drag.
+    member private this.sortingStack (body:ISprite) =
+        let buttons = ResizeArray<Pt * ISprite>()
+        let gaps = ResizeArray<Pt * TabSprite<'id>>()
+        let tabs = body.children.map(fun (at,sprite) ->
+            match sprite with
+            | :? TabSprite<'id> as tab when tab.displayInfo.stack.IsSome ->
+                let origin = this.tabLocation tab.id
+                if origin=at then at,sprite else
+                if not this.isVertical then gaps.Add(origin,tab)
+                if not (tab.displayInfo.stack |> Option.exists(fun m -> m.isExpandedHead)) then at,sprite else
+                let handle,content = sprite.children.list |> List.partition(fun (_,child) -> child :? StackButtonSprite)
+                for pt,child in handle do buttons.Add(origin.add pt,child)
+                at,{new ISprite with member _.image = sprite.image
+                                     member _.children = List2(content)}
+            | _ -> at,sprite)
+        {new ISprite with
+            member _.children = List2(List.ofSeq buttons @ tabs.list)
+            member _.image =
+                let image = body.image
+                if gaps.Count>0 then
+                    use g = image.graphics
+                    use fill = new SolidBrush(this.appearance.tabNormalBgColor)
+                    for pt,tab in gaps do
+                        use path = tab.fillPath
+                        g.TranslateTransform(float32 pt.x,float32 pt.y)
+                        g.FillPath(fill,path)
+                        g.ResetTransform()
+                image }
+
+    member this.renderAt(position,?sortingStack:bool) =
         let clip = if this.reserveAddButton || this.rowButtonWidth>0 then Some(Rectangle(0,0,this.tabAreaWidth,this.tabAreaHeight)) else None
-        let image = (this.bodySpriteAt position).renderWithin(clip)
+        let sorting = defaultArg sortingStack false
+        let body = this.bodySpriteAt position
+        let image = (if sorting then this.sortingStack body else body).renderWithin(clip)
+        this.drawStackLines image (if sorting then (fun _ pt -> pt) else position)
         if this.isVertical then
             use graphics = image.graphics
             use outline = this.columnOutline(this.columnFrame)
@@ -2057,6 +2487,7 @@ type TabStripSprite<'id> when 'id : equality = {
                 match path.head with
                 | :? TabSprite<'id> -> TabBackground
                 | :? IconSprite -> TabIcon
+                | :? StackButtonSprite -> TabStack
                 | :? CloseButtonSprite -> TabClose
                 | _ -> TabBackground
             return tab,part

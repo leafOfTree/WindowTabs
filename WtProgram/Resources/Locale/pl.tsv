@@ -217,6 +217,18 @@ TabMenu.renameTab	Zmień nazwę
 TabMenu.restoreTabName	Przywróć nazwę
 TabMenu.pinTab	Przypnij
 TabMenu.unpinTab	Odepnij
+TabMenu.stack	Stos
+TabMenu.stackDisplay	Widok stosu
+TabMenu.selectedTabs	Wybrane karty ({0})
+TabMenu.moveSelected	Przenieś wybrane karty do grupy…
+TabMenu.stackByApp	Ułóż w stos według aplikacji
+TabMenu.stackSelected	Ułóż zaznaczone karty w stos
+TabMenu.addToStack	Dodaj kartę do stosu
+TabMenu.removeFromStack	Usuń kartę ze stosu
+TabMenu.addSelectedToStack	Dodaj zaznaczone karty do stosu
+TabMenu.removeSelectedFromStack	Usuń zaznaczone karty ze stosu
+TabMenu.mergeStacks	Scal z innym stosem
+TabMenu.unstack	Rozdziel ten stos
 TabMenu.sortTabs	Sortuj według aplikacji i tytułu
 TabMenu.combineTaskbarIcons	Grupuj ikony na pasku zadań
 TabMenu.combineBlockedPermissions	Ikony nie zostały zgrupowane. Sprawdź, czy WindowTabs i wszystkie aplikacje w grupie działają z takimi samymi uprawnieniami.
@@ -337,6 +349,10 @@ Settings.unifiedBackground.caption	Kolor tła
 Settings.unifiedBackground.keywords	pasek kart motyw pasek tytułu tło kolor
 Settings.standardBar	Standardowy
 Settings.unifiedBar	Pełna szerokość
+Settings.tabStacking	Układaj karty w stosy według aplikacji
+Settings.tabStacking.description	W każdej grupie kliknij liczbę, aby zobaczyć karty tej samej aplikacji.
+Settings.stackDropdown	Lista rozwijana
+Settings.stackAccordion	Akordeon
 Settings.tabBarMode.caption	Tryb paska kart
 Settings.tabBarMode.description	W trybie „Pełna szerokość” górny pasek kart sięga obu krawędzi okna.
 Settings.tabBarMode.keywords	pełna szerokość standardowy góra pasek tytułu krawędzie
@@ -589,6 +605,7 @@ Appearance.dark	Ciemny
 Appearance.explorerPreview	Podgląd motywu Eksploratora plików
 Appearance.tabColors	Kolory kart
 Appearance.show	Pokaż
+Appearance.tabBar	Pasek kart
 Appearance.colorPreset	Zestaw kolorów
 Appearance.custom	Niestandardowy
 Appearance.switcherMagic	Magiczne karty
@@ -724,6 +741,7 @@ Commands.moveTabToGroup.description	Wybierz grupę, do której chcesz przenieś�
 Commands.moveTabToGroup.keywords	dołącz połącz
 Commands.restoreAllGroupDefaults	Resetuj wszystko
 Commands.groupNote	Zmiana dotyczy tylko tej grupy. Aby zmienić wartość domyślną dla nowych grup, otwórz ustawienia.
+Commands.stackDisplay.description	Wybierz sposób otwierania tylko tego stosu.
 Commands.iconsOnly.description	Ukrywa tytuły kart w tej grupie. Powtórz polecenie, aby je wyświetlić.
 Commands.iconsOnly.keywords	tytuły kompaktowe
 Commands.groupTopmost.caption	Zawsze wyświetlaj okno lub grupę na wierzchu
@@ -790,6 +808,9 @@ GroupEditor.noNewWindow	Aplikacja nie otworzyła nowego okna. Być może obsług
 GroupEditor.temporaryTab	Karta tymczasowa. Reguły aplikacji pozostają bez zmian.
 GroupEditor.undo	Cofnij (Ctrl+Z)
 GroupEditor.redo	Ponów (Ctrl+Y)
+GroupEditor.moveLeft	Przenieś w lewo (Alt+←)
+GroupEditor.moveRight	Przenieś w prawo (Alt+→)
+GroupEditor.multiSelect	Wybór wielu elementów
 GroupEditor.groupByApp	Grupuj według aplikacji
 GroupEditor.previews	Pokaż podglądy
 GroupEditor.previewSetting.caption	Podgląd okien w edytorze grup

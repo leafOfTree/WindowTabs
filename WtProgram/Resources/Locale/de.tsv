@@ -217,6 +217,18 @@ TabMenu.renameTab	Umbenennen
 TabMenu.restoreTabName	Namen zurücksetzen
 TabMenu.pinTab	Anheften
 TabMenu.unpinTab	Lösen
+TabMenu.stack	Stapel
+TabMenu.stackDisplay	Stapelansicht
+TabMenu.selectedTabs	Ausgewählte Tabs ({0})
+TabMenu.moveSelected	Ausgewählte Tabs in Gruppe verschieben…
+TabMenu.stackByApp	Nach App stapeln
+TabMenu.stackSelected	Ausgewählte Tabs stapeln
+TabMenu.addToStack	Tab zu Stapel hinzufügen
+TabMenu.removeFromStack	Tab aus Stapel entfernen
+TabMenu.addSelectedToStack	Ausgewählte Tabs zu Stapel hinzufügen
+TabMenu.removeSelectedFromStack	Ausgewählte Tabs aus Stapel entfernen
+TabMenu.mergeStacks	Mit anderem Stapel zusammenführen
+TabMenu.unstack	Diesen Stapel auflösen
 TabMenu.sortTabs	Nach App und Titel sortieren
 TabMenu.combineTaskbarIcons	Symbole in der Taskleiste gruppieren
 TabMenu.combineBlockedPermissions	Symbole nicht gruppiert. Prüfen Sie, ob WindowTabs und alle Apps der Gruppe mit denselben Berechtigungen ausgeführt werden.
@@ -337,6 +349,10 @@ Settings.unifiedBackground.caption	Hintergrundfarbe
 Settings.unifiedBackground.keywords	Tableiste Design Titelleiste Hintergrund Farbe
 Settings.standardBar	Standard
 Settings.unifiedBar	Volle Breite
+Settings.tabStacking	Tabs nach App stapeln
+Settings.tabStacking.description	Klicken Sie in einer Gruppe auf die Zahl, um die Tabs derselben App zu sehen.
+Settings.stackDropdown	Dropdownliste
+Settings.stackAccordion	Akkordeon
 Settings.tabBarMode.caption	Modus der Tableiste
 Settings.tabBarMode.description	Mit „Volle Breite“ reicht die obere Tableiste bis an beide Fensterränder.
 Settings.tabBarMode.keywords	volle Breite Standard oben Titelleiste Fensterrand
@@ -589,6 +605,7 @@ Appearance.dark	Dunkel
 Appearance.explorerPreview	Designvorschau für den Datei-Explorer
 Appearance.tabColors	Tabfarben
 Appearance.show	Anzeigen
+Appearance.tabBar	Tableiste
 Appearance.colorPreset	Farbvorlage
 Appearance.custom	Benutzerdefiniert
 Appearance.switcherMagic	Magische Karten
@@ -724,6 +741,7 @@ Commands.moveTabToGroup.description	Wählen Sie die Gruppe aus, in die Sie den a
 Commands.moveTabToGroup.keywords	hinzufügen zusammenführen
 Commands.restoreAllGroupDefaults	Alle zurücksetzen
 Commands.groupNote	Diese Änderung gilt nur für die aktuelle Gruppe. Die Vorgabe für neue Gruppen können Sie in den Einstellungen ändern.
+Commands.stackDisplay.description	Wählen Sie die Ansicht für diesen Stapel. Andere Stapel bleiben unverändert.
 Commands.iconsOnly.description	Blendet die Tabtitel in dieser Gruppe aus. Führen Sie den Befehl erneut aus, um sie wieder einzublenden.
 Commands.iconsOnly.keywords	Titel kompakt
 Commands.groupTopmost.caption	Fenster oder Gruppe immer im Vordergrund halten
@@ -790,6 +808,9 @@ GroupEditor.noNewWindow	Die App hat kein neues Fenster geöffnet. Möglicherweis
 GroupEditor.temporaryTab	Temporärer Tab. Die Anwendungsregeln bleiben unverändert.
 GroupEditor.undo	Rückgängig (Ctrl+Z)
 GroupEditor.redo	Wiederholen (Ctrl+Y)
+GroupEditor.moveLeft	Nach links verschieben (Alt+←)
+GroupEditor.moveRight	Nach rechts verschieben (Alt+→)
+GroupEditor.multiSelect	Mehrfachauswahl
 GroupEditor.groupByApp	Nach App gruppieren
 GroupEditor.previews	Vorschauen anzeigen
 GroupEditor.previewSetting.caption	Fenstervorschauen im Gruppeneditor

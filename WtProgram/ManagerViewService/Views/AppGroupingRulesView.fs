@@ -232,10 +232,14 @@ type GroupingApplicationMenu(?allowFilesAndFolders:bool, ?pickMany:string list -
     /// Opens as `Open` does, once the running apps are looked for again: one started after the
     /// page opened was missing. A slow look opens with what is known.
     member this.OpenFresh(anchor:Rectangle, excluded:string list) =
-        pending <- Some(anchor,excluded)
         pendingTimer.Stop()
-        pendingTimer.Start()
-        this.Scan()
+        // A second press can arrive before the scan has opened the list.
+        match pending with
+        | Some(box,_) when box=anchor -> pending <- None
+        | _ ->
+            pending <- Some(anchor,excluded)
+            pendingTimer.Start()
+            this.Scan()
     /// Opens below a box on screen, leaving out the apps the group has already.
     member this.Open(anchor:Rectangle, excluded:string list) =
         retire()

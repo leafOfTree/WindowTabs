@@ -217,6 +217,18 @@ TabMenu.renameTab	Rinomina
 TabMenu.restoreTabName	Ripristina nome
 TabMenu.pinTab	Fissa
 TabMenu.unpinTab	Sblocca
+TabMenu.stack	Pila
+TabMenu.stackDisplay	Vista della pila
+TabMenu.selectedTabs	Schede selezionate ({0})
+TabMenu.moveSelected	Sposta le schede selezionate in un gruppo…
+TabMenu.stackByApp	Impila per app
+TabMenu.stackSelected	Impila le schede selezionate
+TabMenu.addToStack	Aggiungi scheda a una pila
+TabMenu.removeFromStack	Rimuovi scheda dalla pila
+TabMenu.addSelectedToStack	Aggiungi le schede selezionate a una pila
+TabMenu.removeSelectedFromStack	Rimuovi le schede selezionate dalla pila
+TabMenu.mergeStacks	Unisci a un’altra pila
+TabMenu.unstack	Separa le schede di questa pila
 TabMenu.sortTabs	Ordina per app e titolo
 TabMenu.combineTaskbarIcons	Raggruppa le icone sulla barra delle applicazioni
 TabMenu.combineBlockedPermissions	Icone non raggruppate. Verifica che WindowTabs e tutte le app del gruppo siano in esecuzione con gli stessi privilegi.
@@ -337,6 +349,10 @@ Settings.unifiedBackground.caption	Colore di sfondo
 Settings.unifiedBackground.keywords	schede tema barra del titolo sfondo colore
 Settings.standardBar	Standard
 Settings.unifiedBar	Larghezza intera
+Settings.tabStacking	Impila schede per app
+Settings.tabStacking.description	In ogni gruppo, fai clic sul numero per vedere le schede della stessa app.
+Settings.stackDropdown	Elenco a discesa
+Settings.stackAccordion	Fisarmonica
 Settings.tabBarMode.caption	Modalità della barra delle schede
 Settings.tabBarMode.description	Con «Larghezza intera», la barra delle schede in alto si estende da un bordo all’altro della finestra.
 Settings.tabBarMode.keywords	larghezza intera standard alto barra del titolo bordi
@@ -589,6 +605,7 @@ Appearance.dark	Scuro
 Appearance.explorerPreview	Anteprima del tema di Esplora file
 Appearance.tabColors	Colori delle schede
 Appearance.show	Mostra
+Appearance.tabBar	Barra delle schede
 Appearance.colorPreset	Combinazione di colori
 Appearance.custom	Personalizzata
 Appearance.switcherMagic	Carte magiche
@@ -724,6 +741,7 @@ Commands.moveTabToGroup.description	Scegli il gruppo in cui spostare la scheda a
 Commands.moveTabToGroup.keywords	unire aggiungere
 Commands.restoreAllGroupDefaults	Ripristina tutto
 Commands.groupNote	La modifica vale solo per questo gruppo. Per cambiare il valore predefinito per i nuovi gruppi, apri le impostazioni.
+Commands.stackDisplay.description	Scegli come aprire questa pila senza modificare le altre.
 Commands.iconsOnly.description	Nasconde i titoli delle schede di questo gruppo. Esegui di nuovo il comando per mostrarli.
 Commands.iconsOnly.keywords	titoli compatto
 Commands.groupTopmost.caption	Mantieni la finestra o il gruppo in primo piano
@@ -790,6 +808,9 @@ GroupEditor.noNewWindow	L’app non ha aperto una nuova finestra. Potrebbe suppo
 GroupEditor.temporaryTab	Scheda temporanea. Le regole dell’app restano invariate.
 GroupEditor.undo	Annulla (Ctrl+Z)
 GroupEditor.redo	Ripristina (Ctrl+Y)
+GroupEditor.moveLeft	Sposta a sinistra (Alt+←)
+GroupEditor.moveRight	Sposta a destra (Alt+→)
+GroupEditor.multiSelect	Selezione multipla
 GroupEditor.groupByApp	Raggruppa per app
 GroupEditor.previews	Mostra anteprime
 GroupEditor.previewSetting.caption	Anteprime delle finestre nell’editor dei gruppi

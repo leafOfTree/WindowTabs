@@ -44,6 +44,7 @@ type SettingsRec = {
     hideInactiveTabs: bool
     /// Tabs without titles, in every group until a group's tab menu chooses otherwise.
     showIconsOnly: bool
+    tabStacking: string
     tabBarMode: string
     unifiedBackground: string
     showGroupBorders: bool
@@ -207,9 +208,9 @@ type IProgram =
     abstract member setWindowNameOverride : (IntPtr * Option<string>) -> unit
     abstract member getWindowNameOverride : IntPtr -> Option<string>
     abstract member getTabIcon : IntPtr -> string option
-    abstract member setTabIcon : IntPtr * string option -> unit
+    abstract member setTabIcons : IntPtr list * string option -> unit
     abstract member getTabColorOverride : IntPtr -> TabColorChoice option
-    abstract member setTabColorOverride : (IntPtr * TabColorChoice option) -> unit
+    abstract member setTabColorOverrides : (IntPtr * TabColorChoice option) list -> unit
     abstract member getTabColor : IntPtr * IntPtr list -> TabColorChoice option
     /// Every tab's colour in one call, for a group whose tabs changed.
     abstract member getTabColors : IntPtr list * IntPtr list -> TabColorChoice option list
@@ -266,7 +267,7 @@ type IProgram =
     /// Brings back the workspace of that name. Posted to the UI thread.
     abstract member restoreWorkspaceNamed : string -> unit
     /// Takes a tab out of its group into a group of its own, as dragging it out does.
-    abstract member moveTabTargets : IntPtr -> (string * IntPtr list * (unit -> unit)) list
+    abstract member moveTabTargets : IntPtr list -> (string * IntPtr list * (unit -> unit)) list
     abstract member detachTab : IntPtr -> unit
     /// The group editor over the group of the window; open already, it closes.
     abstract member editGroups : IntPtr -> unit
@@ -340,6 +341,7 @@ type GroupCommand =
     | MoveTab of IntPtr * int
     /// The first window's tab right after the second's, kept behind the pinned tabs.
     | PlaceTabAfter of IntPtr * IntPtr
+    | PlaceNewTabAfter of IntPtr * IntPtr
     /// The strip's order: the windows named, in that order, then any not named in the order
     /// they had; the pinned ones kept first either way.
     | SetTabOrder of IntPtr list
@@ -347,6 +349,9 @@ type GroupCommand =
     | SetTabIcon of IntPtr * string option
     | SetTabColor of IntPtr * TabColorChoice option
     | SetTabPinned of IntPtr * bool
+    | SetStackStyle of IntPtr * StackStyle
+    | ToggleStackByApp
+    | UseGlobalStacking
     | ToggleIconsOnly
     | ToggleGroupTopmost
     | SetGroupBorderWidth of int

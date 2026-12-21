@@ -379,6 +379,7 @@ type EmptySplitPane(actions:EmptyPaneActions) =
                 else entries |> List.map(fun (hwnd,title,_) -> CmiRegular({text=title;image=None;flags=List2();click=fun () -> choose hwnd}))
             let created = new ThemedContextMenu(List2(items),ignore)
             menu <- Some created
+            created.ToggleOn(this.Handle,fun point -> this.pickBox.Contains(point.Point))
             created.Show(this.Handle,anchor.X,anchor.Bottom+Dpi.scale 4)
     override this.OnPaint(e) =
         base.OnPaint(e)

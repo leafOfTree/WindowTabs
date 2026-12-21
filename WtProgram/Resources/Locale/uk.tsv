@@ -217,6 +217,18 @@ TabMenu.renameTab	Перейменувати
 TabMenu.restoreTabName	Скинути назву
 TabMenu.pinTab	Закріпити
 TabMenu.unpinTab	Відкріпити
+TabMenu.stack	Стос
+TabMenu.stackDisplay	Вигляд стосу
+TabMenu.selectedTabs	Вибрані вкладки ({0})
+TabMenu.moveSelected	Перемістити вибрані вкладки до групи…
+TabMenu.stackByApp	Зібрати в стоси за програмами
+TabMenu.stackSelected	Зібрати вибрані вкладки в стос
+TabMenu.addToStack	Додати вкладку до стосу
+TabMenu.removeFromStack	Вилучити вкладку зі стосу
+TabMenu.addSelectedToStack	Додати вибрані вкладки до стосу
+TabMenu.removeSelectedFromStack	Вилучити вибрані вкладки зі стосу
+TabMenu.mergeStacks	Об’єднати з іншим стосом
+TabMenu.unstack	Розділити цей стос
 TabMenu.sortTabs	Сортувати за програмою й заголовком
 TabMenu.combineTaskbarIcons	Об’єднувати піктограми на панелі завдань
 TabMenu.combineBlockedPermissions	Піктограми не об’єднано. Перевірте, чи з однаковими правами запущено WindowTabs і всі програми групи.
@@ -337,6 +349,10 @@ Settings.unifiedBackground.caption	Колір тла
 Settings.unifiedBackground.keywords	вкладки тема заголовок вікна тло колір
 Settings.standardBar	Стандартний
 Settings.unifiedBar	На всю ширину
+Settings.tabStacking	Збирати вкладки в стоси за програмами
+Settings.tabStacking.description	Натисніть число в групі, щоб побачити вкладки однієї програми.
+Settings.stackDropdown	Розкривний список
+Settings.stackAccordion	Акордеон
 Settings.tabBarMode.caption	Режим панелі вкладок
 Settings.tabBarMode.description	У режимі «На всю ширину» верхня панель вкладок займає всю ширину вікна.
 Settings.tabBarMode.keywords	на всю ширину стандартний вгорі заголовок краї вікна
@@ -589,6 +605,7 @@ Appearance.dark	Темна
 Appearance.explorerPreview	Попередній перегляд теми Провідника
 Appearance.tabColors	Кольори вкладок
 Appearance.show	Показати
+Appearance.tabBar	Панель вкладок
 Appearance.colorPreset	Набір кольорів
 Appearance.custom	Власний
 Appearance.switcherMagic	Магічні картки
@@ -724,6 +741,7 @@ Commands.moveTabToGroup.description	Виберіть групу, до якої �
 Commands.moveTabToGroup.keywords	додати об’єднати
 Commands.restoreAllGroupDefaults	Скинути все
 Commands.groupNote	Зміна стосується лише цієї групи. Щоб змінити типове значення для нових груп, відкрийте налаштування.
+Commands.stackDisplay.description	Виберіть спосіб розгортання лише цього стосу.
 Commands.iconsOnly.description	Приховує заголовки вкладок у цій групі. Повторіть команду, щоб знову їх показати.
 Commands.iconsOnly.keywords	заголовки компактний
 Commands.groupTopmost.caption	Тримати вікно або групу поверх інших вікон
@@ -790,6 +808,9 @@ GroupEditor.noNewWindow	Програма не відкрила нове вікн
 GroupEditor.temporaryTab	Тимчасова вкладка. Правила програми не зміняться.
 GroupEditor.undo	Скасувати (Ctrl+Z)
 GroupEditor.redo	Повторити (Ctrl+Y)
+GroupEditor.moveLeft	Перемістити ліворуч (Alt+←)
+GroupEditor.moveRight	Перемістити праворуч (Alt+→)
+GroupEditor.multiSelect	Вибрати кілька
 GroupEditor.groupByApp	Групувати за програмою
 GroupEditor.previews	Показувати ескізи
 GroupEditor.previewSetting.caption	Попередній перегляд вікон у редакторі груп

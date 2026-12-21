@@ -26,6 +26,389 @@ let pumpUntil description predicate =
         satisfied <- predicate()
     check satisfied description
 
+/// The full order can alternate between two apps even though the strip has just two stops.
+let checkInlineStacks() =
+    let browser = [for i in 1..6 -> IntPtr i]
+    let editor = [for i in 7..10 -> IntPtr i]
+    let b,n = List.head browser,List.head editor
+    let interleaved = [browser.[0];browser.[1];n] @ List.skip 2 browser @ editor.Tail
+    let app h = if List.contains h browser then "brave.exe" else "Neovim.exe"
+    let titles = ["Issues · WindowTabs";"New Tab - Brave";"Pull requests";"leafOfTree/WindowTabs";"Releases · WindowTabs";"New Tab - Brave";
+                  "CLAUDE.md";"A11-Audio-Seconds.csv";"WindowTabs$";"WindowTabs$"]
+    use web = SystemIcons.Information.ToBitmap()
+    use file = SystemIcons.Application.ToBitmap()
+    let windows = List.zip (browser@editor) titles |> List.map(fun (hwnd,title) ->
+        {hwnd=hwnd;name=title;minimized=true;icon=Some((if List.contains hwnd browser then web else file) :> Image)})
+    let row = GroupDraft.ofGroup (IntPtr 100) interleaved Set.empty Single
+    let original = DesktopDraft.ofDesktop [row] []
+    let make (draft:DesktopDraft) mode =
+        let rows = [{group=row.group;frame=Rect(Pt(),Sz(1280,800));active=n}]
+        let form = GroupEditorForm(draft,rows,windows,None,previews=false,stackMode=mode,appKey=app,stackFront=[n;browser.[1];b])
+        form.Resize(Size(Dpi.scale 720,Dpi.scale 800))
+        form
+    let form = make original "Accordion"
+    let first() = form.Layout.rows.Head
+    let blocks() = (first()).blocks |> List.map(fun b -> b.members)
+    let blockOf h = (first()).blocks |> List.find(fun block -> List.contains h block.members)
+    let visible() = (first()).tabs |> List.map fst
+    let opened() = (first()).blocks |> List.filter(fun b -> b.opened) |> List.map(fun b -> b.members)
+    let point (r:Rectangle) = Point(r.X+r.Width/2,r.Y+r.Height/2)
+    let endPoint (r:Rectangle) = Point(r.Right-Dpi.scale 8,(point r).Y)
+    let header h = point (blockOf h).capsule
+    let rect h = (first()).tabs |> List.find(fst >> (=) h) |> snd
+    let memberAt h = point (rect h)
+    let outside (block:GroupEditorBlock) =
+        let r = snd (List.last block.items)
+        Point(r.Right+Dpi.scale 5,(point r).Y)
+    let click p = form.MouseDown p; form.MouseUp p
+    let drop start finish =
+        let prior = form.Draft
+        form.MouseDown start
+        form.MouseMove finish
+        check (form.Draft=prior) "The inline drop moved its target before release"
+        form.MouseUp finish
+    let undo() = form.Press(Keys.Control ||| Keys.Z)
+    let redo() = form.Press(Keys.Control ||| Keys.Y)
+    let move key = form.Press(Keys.Alt ||| key)
+    check (blocks()=[browser;editor] && visible()=[browser.[1];n] && (opened()).IsEmpty)
+        "The folded row ignored the most recent window or repeated a stack"
+    click (header b)
+    check (visible()=browser@[n] && opened()=[browser] && form.Expanded=None && form.Draft=original && DesktopPlan.isEmpty form.Plan)
+        "Opening a stack edited the group or hid a neighbouring stack"
+    click (header n)
+    check (opened()=[browser;editor] && visible()=browser@editor && form.Draft=original)
+        "Opening the second stack closed the first or duplicated its members"
+    let rows = (first()).tabs |> List.map(fun (_,r) -> r.Y) |> List.distinct
+    check (rows.Length>=2 && (first()).band.Bottom=(snd (List.last (first()).tabs)).Bottom+Dpi.scale GroupEditorMetrics.rowPadding &&
+           (first()).tabs |> List.forall(fun (_,r) -> r.Height=Dpi.scale GroupEditorMetrics.tabHeight && r.Right<=(first()).toggle.Left))
+        "Inline stacks retained a second panel, an extra preview or an oversized tab"
+    let lines = (blockOf b).items |> List.countBy(fun (_,r) -> r.Y) |> List.map snd
+    check (lines=[3;3]) (sprintf "Wrapped a six-window stack into uneven lines: %A" lines)
+    use picture = form.Render()
+    picture.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug","group-editor-inline.png"))
+
+    // Test both directions including the two ends, the seam between members and wrapped lines.
+    let insert source target index =
+        let r = rect (if index=List.length target then List.last target else List.item index target)
+        let destination = Point((if index=List.length target then r.Right-2 else r.Left+2),(point r).Y)
+        form.MouseDown (memberAt source)
+        form.MouseMove destination
+        check (form.Drag |> Option.exists(fun drag ->
+            match drag.aim with
+            | Some(StackSlot(0,AmongMembers(anchor,slot),line)) -> anchor=List.head target && slot=index && line.Width=0 && line.Y=r.Y
+            | _ -> false)) (sprintf "No insertion mark for %A at %d" source index)
+        check (form.Draft=original) "Hovering over a member committed the transfer"
+        form.MouseUp destination
+        let next = List.insertAt index source target
+        let rest = (if target=browser then editor else browser) |> List.filter((<>) source)
+        let expected = if target=browser then [next;rest] else [rest;next]
+        check (blocks()=expected && opened()=expected && visible()=List.concat expected && form.Plan.groups.Head.tabs=List.concat expected)
+            (sprintf "Moving %A to position %d closed a stack or changed member order: %A" source index (blocks()))
+        undo()
+        check (form.Draft=original && opened()=[browser;editor]) "Undo did not restore both open stacks"
+        redo()
+        check (opened()=expected) "Redo lost the target slot or the independent expansion state"
+        undo()
+    for i in 0..editor.Length do insert b editor i
+    for i in 0..browser.Length do insert n browser i
+    let lastAbove,firstBelow = rect browser.[2],rect browser.[3]
+    for nearLine in [Point(lastAbove.Right-2,lastAbove.Bottom);Point(firstBelow.Left+2,firstBelow.Top-1)] do
+        drop (memberAt n) nearLine
+        check (opened()=[List.insertAt 3 n browser;editor.Tail]) "The gap inside a wrapped stack detached a member"
+        undo()
+    click (header n)
+    check (opened()=[browser] && visible()=browser@[n] && form.Draft=original) "Closing the second stack changed the first"
+    click (header b)
+    check ((opened()).IsEmpty && visible()=[browser.[1];n] && form.Draft=original) "Second click did not restore the folded representatives"
+    click (header b)
+    move Keys.Right
+    check (blocks()=[editor;browser] && form.Plan.groups.Head.tabs=editor@browser && opened()=[browser]) "The arrow moved a single window instead of the whole stack"
+    undo()
+    check (form.Draft=original && opened()=[browser]) "Undo flattened an interleaved draft"
+    drop (header b) (endPoint (blockOf n).bounds)
+    check (blocks()=[editor;browser] && form.Plan.groups.Head.tabs=editor@browser) "Capsule drag did not move the complete stack"
+    undo()
+    drop (memberAt b) (memberAt browser.[1])
+    let swapped = [browser.[1];b] @ List.skip 2 browser
+    check (blocks()=[swapped;editor] && form.Draft.groups.Head.tabs=[browser.[1];b]@List.skip 2 interleaved &&
+           form.Plan.groups.Head.stackChange.IsNone) "Member drag moved the other stack or changed membership"
+    click (memberAt b)
+    move Keys.Left
+    check (form.Draft=original && DesktopPlan.isEmpty form.Plan) "Moving a member back left hidden order changes"
+    move Keys.Left
+    check (form.Draft=original) "A step past the edge unexpectedly detached a member"
+    drop (memberAt b) (outside (blockOf b))
+    check (blocks()=[browser.Tail;[b];editor] && form.Draft.groups.Head.stackState.choices.[Tab b]=SeparateTab &&
+           opened()=[browser.Tail]) "Detaching an automatic member rejoined it or moved the whole stack"
+    let detached = form.Draft
+    undo()
+    redo()
+    check (form.Draft=detached) "Redo lost a detached member"
+    drop (memberAt b) (memberAt browser.[2])
+    check (blocks()=[browser.[1]::b::List.skip 2 browser;editor]) "Dropping onto a member did not insert at its slot"
+    undo()
+    undo()
+    drop (memberAt b) (point (blockOf n).bounds)
+    check (blocks()=[browser.Tail;editor@[b]] && opened()=[browser.Tail;editor@[b]]) "Dropping on a collapsed stack lost either stack"
+    undo()
+    form.MouseDown (memberAt b)
+    form.MouseMove (header n)
+    form.Press Keys.Escape
+    check (form.Draft=original && form.Drag.IsNone) "Cancelling an inline drag left an edit"
+    form.SetPreviews true
+    check (opened()=[browser] && (first()).tabs |> List.forall(fun (_,r) -> r.Height>Dpi.scale 96)) "Previews lost the open stack"
+    drop (memberAt b) (outside (blockOf b))
+    check (blocks()=[browser.Tail;[b];editor]) "Turning previews on scrolled the drop target out from under the pointer"
+    undo()
+    form.SetPreviews false
+    toggleRow form 0
+    check (form.Expanded=Some 0 && opened()=[browser] && (first()).picture.Top>(snd (List.last (first()).tabs)).Bottom)
+        "The split panel overwrote the stack editor"
+    toggleRow form 0
+    check (form.Draft=original && opened()=[browser]) "Closing the split panel closed the stack"
+    form.Close()
+
+    let pair = {row with tabs=[b;n;browser.[1]]; stackState={StackState.empty with choices=Map.ofList [Tab b,InStack 1;Tab browser.[1],InStack 1]}}
+    let manual = make (DesktopDraft.ofDesktop [pair] []) "Off"
+    let take (f:GroupEditorForm) p q = f.MouseDown p; f.MouseMove q; f.MouseUp q
+    let top = point manual.Layout.rows.Head.blocks.Head.bounds
+    manual.MouseDown top
+    manual.MouseUp top
+    let stack = manual.Layout.rows.Head.blocks.Head
+    take manual (point stack.bounds) (outside stack)
+    check (manual.Layout.rows.Head.blocks.IsEmpty &&
+           manual.Draft.groups.Head.stackState.choices.IsEmpty && manual.Draft.groups.Head.tabs=[browser.[1];b;n])
+        "A two-member stack left a phantom header or lost its last tab"
+    manual.Close()
+
+    // Both the current split and a parked split are one step each, even going left.
+    let panes first second =
+        {tree={axis=Stacked;ratio=0.5;first=Leaf(Occupied first);second=Leaf(Occupied second)};focused=[Second]}
+    let current,parked = panes n editor.[1],panes editor.[2] editor.[3]
+    let members = [b;browser.[1]]
+    let splitRow = {pair with tabs=editor@members;panes=Some(Branch current.tree);focused=current.focused;others=[parked]}
+    let beside = make (DesktopDraft.ofDesktop [splitRow] []) "Off"
+    try
+        let stack = beside.Layout.rows.Head.blocks |> List.find(fun block -> block.members=members)
+        let handle = point stack.capsule
+        beside.MouseDown handle
+        beside.MouseUp handle
+        let middle = List.take 2 editor @ members @ List.skip 2 editor
+        for key,expected in [Keys.Left,middle;Keys.Left,members@editor;Keys.Right,middle;Keys.Right,editor@members] do
+            beside.Press(Keys.Alt ||| key)
+            check (beside.Draft.groups.Head={splitRow with tabs=expected})
+                (sprintf "Moving a stack %A across a split expected %A, got %A" key expected beside.Draft.groups.Head)
+        check (DesktopPlan.isEmpty beside.Plan) "Moving a stack back past two splits left a pending edit"
+    finally beside.Close()
+
+    let a = {row with tabs=List.take 2 browser; stackState={StackState.empty with styles=Map.ofList [AppStack "BRAVE.EXE",StackDropdown]}}
+    let c = {row with group=Some(IntPtr 101);tabs=List.skip 2 browser}
+    let between = make (DesktopDraft.ofDesktop [a;c] []) "Accordion"
+    let from = point between.Layout.rows.Head.blocks.Head.bounds
+    between.MouseDown from
+    between.MouseUp from
+    let firstTab = between.Layout.rows.Head.blocks.Head.bounds
+    let destination = between.Layout.rows.[1].blocks.Head.bounds
+    take between (point firstTab) (Point(destination.Right-2,(point destination).Y))
+    check (between.Draft.groups.[1].stackState.choices.[Tab b]=SeparateTab &&
+           (between.Layout.rows.[1].blocks |> List.map(fun block -> block.members))=[c.tabs;[b]])
+        "A member dropped beside another stack silently joined it"
+    between.Press(Keys.Control ||| Keys.Z)
+    let target = between.Layout.rows.[1].blocks.Head.bounds
+    take between (point between.Layout.rows.Head.blocks.Head.capsule) (Point(target.Right-2,(point target).Y))
+    let combined = between.Draft.groups.Head
+    let firstChoice = combined.stackState.choices.[Tab b]
+    check (between.Draft.groups.Length=1 && (between.Layout.rows.Head.blocks |> List.map(fun h -> h.members))=[c.tabs;a.tabs] &&
+           (match firstChoice with InStack id -> combined.stackState.style (ManualStack id)=StackDropdown | _ -> false))
+        "Transferring a whole stack merged same-app stacks or lost its display mode"
+    between.Close()
+
+    // A pair should stay the height of a normal row, including when open.
+    let terminals = {row with tabs=[b;browser.[1]]}
+    let term = make (DesktopDraft.ofDesktop [terminals] []) "Dropdown"
+    let pairHeight = term.Layout.rows.Head.band.Height
+    check (term.Layout.rows.Head.blocks.Head.angle=0) "A dropdown stack did not start with a down arrow"
+    // The gap between the chevron and number shows the tab surface only when open.
+    let solid() =
+        use image = term.Render()
+        let r = term.Layout.rows.Head.blocks.Head.capsule
+        let y = (point r).Y
+        image.GetPixel(r.X+Dpi.scale 17,y)<>image.GetPixel(r.Right+Dpi.scale 1,y)
+    check (solid()) "The folded editor stack did not have a filled capsule"
+    let badge = point term.Layout.rows.Head.blocks.Head.capsule
+    term.MouseDown badge
+    term.MouseUp badge
+    let two = term.Layout.rows.Head
+    check (not(solid())) "The open editor stack hid the tab surface inside its outline"
+    check (two.band.Height=pairHeight && two.tabs.Length=2 && two.blocks.Head.segments.Length=1 &&
+           two.blocks.Head.dropdown && two.blocks.Head.angle=180 && DesktopPlan.isEmpty term.Plan)
+        "Opening a pair of windows grew a separate panel or lost the dropdown chevron"
+    term.Close()
+
+    // The other stack must clear the first line before newly revealed tabs can occupy it.
+    let styles = Map.ofList [AppStack "NEOVIM.EXE",StackDropdown]
+    let flow = make (DesktopDraft.ofDesktop [{row with stackState={StackState.empty with styles=styles}}] []) "Accordion"
+    flow.Resize(Size(Dpi.scale 1000,Dpi.scale 600))
+    let toggleFlow i =
+        let at = point flow.Layout.rows.Head.blocks.[i].capsule
+        flow.MouseDown at
+        flow.MouseUp at
+    let folded = flow.Layout
+    toggleFlow 1
+    let singleLine = flow.Layout
+    toggleFlow 0
+    let wrapped = flow.Layout
+    let across (l:GroupEditorLayout) = l.rows.Head.blocks.Head.bounds.Top=l.rows.Head.blocks.[1].bounds.Top
+    check (across singleLine && not(across wrapped)) "The animation fixture did not cross a line break"
+    for start,finish in [folded,singleLine;singleLine,wrapped;wrapped,singleLine;singleLine,folded] do
+        let motion = GroupEditorStackMotion(start,finish,0,0)
+        for frame in 1..19 do
+            check (motion.Advance(TabReveal.duration*float frame/20.0)) "The transition ended early"
+            let blocks = motion.Frame.rows.Head.blocks
+            let first,second = blocks.Head,blocks.[1]
+            let overlaps = first.segments |> List.exists(fun r -> second.segments |> List.exists r.IntersectsWith)
+            check (abs first.angle=90 && (second.angle=0 || second.angle=180))
+                "A moving chevron briefly indicated the other desktop style"
+            check (not overlaps && first.capsule.Left=start.rows.Head.blocks.Head.capsule.Left &&
+                   first.members=browser && second.members=editor)
+                (sprintf "A moving stack covered its neighbour or shifted the first capsule at frame %d" frame)
+        check (not(motion.Advance TabReveal.duration) && motion.Frame=finish) "A stack stopped short of its final layout"
+    flow.Close()
+
+    // Each manual stack keeps its own display mode and its desktop expansion state.
+    let manualGroup =
+        let slots = [b;n;browser.[1];editor.[1];browser.[2]]
+        let choices = slots |> List.map(fun h -> Tab h,InStack(if List.contains h browser then 7 else 9)) |> Map.ofList
+        let state = {StackState.empty with choices=choices;expanded=Set.singleton(ManualStack 7)
+                                           styles=Map.ofList [ManualStack 9,StackDropdown]}
+        {row with tabs=slots; stackState=state}
+    let staged = DesktopDraft.ofDesktop [manualGroup] []
+    let mixed = make staged "Off"
+    mixed.Resize(Size(Dpi.scale 800,Dpi.scale 500))
+    let visibleRow() = mixed.Layout.rows.Head
+    let toggle i =
+        let at = point (visibleRow()).blocks.[i].capsule
+        mixed.MouseDown at
+        mixed.MouseUp at
+    toggle 0
+    toggle 1
+    let left,right = (visibleRow()).blocks.Head,(visibleRow()).blocks.[1]
+    check (left.bounds.Top=right.bounds.Top && left.segments.Length=1 && right.segments.Length=1 &&
+           right.bounds.Left-left.segments.Head.Right>=Dpi.scale GroupEditorMetrics.tabGap)
+        "The first stack took the entire line or ran into its neighbour"
+    let source = point (visibleRow()).blocks.Head.bounds
+    let target = (visibleRow()).blocks.[1].bounds
+    take mixed source (endPoint target)
+    let after = mixed.Draft.groups.Head
+    check ((visibleRow()).blocks |> List.forall(fun stack -> stack.opened) &&
+           after.tabs=[browser.[1];browser.[2];n;b;editor.[1]] && after.stackState.choices.[Tab b]=InStack 9 &&
+           after.stackState.styles=manualGroup.stackState.styles && after.stackState.expanded=manualGroup.stackState.expanded)
+        "An exact manual-stack insertion lost a display choice, member position or expansion"
+    let mutable saved = None
+    mixed.Saved.Add(fun edits -> saved <- Some edits)
+    mixed.Save()
+    let plan,_ = saved.Value.Resolve Map.empty
+    check (plan.groups.Head.reorder && plan.groups.Head.tabs=after.tabs && snd plan.groups.Head.stackChange.Value=after.stackState)
+        "Saving a cross-stack insert changed the staged order or copied the editor's disclosure state"
+
+    // Exercise the actual toolbar and the independent capsule hit area in multi-select mode.
+    let native = GroupEditorForm(original,[{group=row.group;frame=Rect(Pt(),Sz(1280,800));active=n}],windows,None,
+                                 previews=false,stackMode="Accordion",appKey=app,stackFront=[n;browser.[1];b])
+    let effects = TabReveal.forced
+    try
+        TabReveal.forced <- Some true
+        native.Show()
+        let host = Control.FromHandle(native.Handle)
+        host.ClientSize <- Size(Dpi.scale 720,Dpi.scale 568)
+        let controls = host.Controls |> Seq.cast<Control> |> Seq.collect(fun c -> c.Controls |> Seq.cast<Control>)
+        let button name = controls |> Seq.find(fun c -> c.AccessibleName=tr name) :?> Button
+        let left,right = button Strings.GroupEditor.moveLeft,button Strings.GroupEditor.moveRight
+        let stack,multi = button Strings.TabMenu.stack,button Strings.GroupEditor.multiSelect
+        let top() = native.Layout.rows.Head
+        let click p = native.MouseDown p; native.MouseUp p
+        let clicked i = click (point (top()).blocks.[i].capsule)
+        let pick h = click (point (snd ((top()).tabs |> List.find(fst >> (=) h))))
+        let settled() = pumpUntil "The stack transition never settled" (fun () -> not native.Morphing)
+        let folded = (top()).tabs
+        check ((top()).blocks.Head.angle= -90) "An accordion stack did not start with a right arrow"
+        clicked 0
+        check (native.Morphing && (top()).blocks.Head.angle=90 && native.Draft=original)
+            "The accordion did not start animating or edited the draft"
+        Thread.Sleep(30)
+        Application.DoEvents()
+        clicked 0
+        settled()
+        check ((top()).tabs=folded && not native.MenuOpen && DesktopPlan.isEmpty native.Plan)
+            "A second click failed to restore the folded positions or opened a menu"
+        let neighbour = point (top()).blocks.[1].capsule
+        clicked 0
+        click neighbour
+        check ((top()).blocks |> List.forall(fun b -> b.opened))
+            "A click on the moving second capsule went to a newly revealed member instead"
+        settled()
+        native.Press Keys.Escape
+        settled()
+        check ((top()).blocks.Head.opened && not (top()).blocks.[1].opened && native.Draft=original)
+            "Closing the latest stack disturbed the previous one"
+        clicked 0
+        settled()
+        TabReveal.forced <- Some false
+        clicked 1
+        check (not native.Morphing && (top()).blocks.[1].opened) "A stack ignored reduced motion"
+        let moving,source = (top()).blocks.[1].items.[1]
+        TabReveal.forced <- Some true
+        clicked 0
+        native.MouseDown(point source)
+        let target = snd (top()).blocks.Head.items.[1]
+        native.MouseMove(Point(target.Left+2,(point target).Y))
+        check (not native.Morphing && native.Drag |> Option.exists(fun d ->
+            d.hwnd=moving && d.stack.IsNone &&
+            match d.aim with Some(StackSlot(0,AmongMembers(anchor,1),_)) -> anchor=b | _ -> false))
+            "Starting a drag during expansion picked the wrong member or missed its destination"
+        native.Press Keys.Escape
+        check (native.Draft=original && native.Drag.IsNone) "Cancelling a drag during expansion edited the draft"
+        TabReveal.forced <- Some false
+        clicked 0
+        clicked 1
+        TabReveal.forced <- Some true
+        clicked 0
+        settled()
+        check (not left.Enabled && right.Enabled && stack.Enabled) "Toolbar did not recognize the first stack"
+        host.Refresh()
+        use rendered = new Bitmap(host.Width,host.Height)
+        host.DrawToBitmap(rendered,Rectangle(Point.Empty,rendered.Size))
+        rendered.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug","group-editor-inline-window.png"))
+        right.PerformClick()
+        check (left.Enabled && not right.Enabled && (top()).blocks.Head.members=editor) "The move button lost the selection or moved individual members"
+        left.PerformClick()
+        check ((top()).blocks.Head.members=browser) "Moving a stack back did not restore the first visible position"
+        multi.PerformClick()
+        pick b
+        let bounds = (top()).blocks.[1].bounds
+        click (Point(bounds.Left+Dpi.scale 32,(point bounds).Y))
+        pick n
+        check (native.MarkedTabs=[b;n] && stack.Enabled && not left.Enabled && not right.Enabled)
+            "Switching stacks during multi-select discarded the first member"
+        stack.PerformClick()
+        check native.MenuOpen "The toolbar did not open a stack menu for a mixed selection"
+        native.DismissMenu()
+        native.ButtonDown(MouseButtons.Right,point (top()).blocks.[1].capsule)
+        check native.MenuOpen "The stack header had no context menu"
+        let menu = OS().windowsInZorder.list |> List.pick(fun window ->
+            match Control.FromHandle(window.hwnd) with
+            | :? ThemedContextMenu as m when m.Visible -> Some m
+            | _ -> None)
+        let offers label = menu.Items |> Seq.cast<ToolStripItem> |> Seq.exists(fun item -> item.Text=tr label)
+        check (offers Strings.TabMenu.mergeStacks && offers Strings.TabMenu.unstack &&
+               not (offers Strings.TabMenu.addToStack || offers Strings.TabMenu.removeFromStack || offers Strings.TabMenu.removeSelectedFromStack))
+            "The stack capsule offered a single-tab edit or hid the whole-stack actions"
+        native.DismissMenu()
+        host.ClientSize <- Size(Dpi.scale 486,Dpi.scale 480)
+        check ((top()).blocks |> List.forall(fun b -> b.bounds.Right<=(top()).toggle.X)) "Narrow stack headers covered the split control"
+    finally
+        TabReveal.forced <- effects
+        native.Close()
+
 /// The group editor's model, its plan and the apply pipeline: the pure parts on handles that
 /// stand for windows, then the pipeline on real hidden windows through the production desktop.
 let main() =
@@ -201,6 +584,20 @@ let main() =
           "Only an unmodified double-click on a single tab should rename it"
     let block = DesktopDraft.moveBlock [a;b;c;e] 1 0 desk
     check (block.groups.Length=1 && block.groups.Head.tabs=[a;b;c;e;d] && block.loose=[f]) "A batch lost its destination when its source row emptied"
+    let stackRow (id:int) tabs style =
+        let stacks = {StackState.empty with choices=tabs |> List.map(fun h -> Tab h,InStack 12) |> Map.ofList
+                                            styles=Map.ofList [ManualStack 12,style]}
+        {GroupDraft.ofGroup (IntPtr id) tabs Set.empty GroupLayout.Single with stackState=stacks}
+    let separateRows = DesktopDraft.ofDesktop [stackRow 1 [a;b] StackDropdown;stackRow 2 [c;d] StackAccordion] []
+    let merged = DesktopDraft.moveBlock [a;b] 1 2 separateRows
+    let mergedStacks = merged.groups.Head.stackState
+    let stackKey h = match mergedStacks.choices.[Tab h] with InStack id -> ManualStack id | _ -> failwith "Missing stack"
+    check (merged.groups.Length=1 && stackKey a=stackKey b && stackKey c=stackKey d && stackKey a<>stackKey c &&
+           mergedStacks.style (stackKey a)=StackDropdown && mergedStacks.style (stackKey c)=StackAccordion)
+          "A group merge joined two unrelated stacks that had the same local id or changed their styles"
+    let singleMove = DesktopDraft.moveToGroup a 1 None separateRows
+    check (singleMove.groups.Head.stackState=StackState.empty && not (singleMove.groups.[1].stackState.choices.ContainsKey(Tab a)))
+          "Moving one member in the editor left a one-tab stack or carried its old membership"
     let pinnedDesk = DesktopDraft.ofDesktop [{g1 with pinned=Set.singleton a};g2] []
     let movedPins = DesktopDraft.moveBlock [a;c] 1 1 pinnedDesk
     check (movedPins.groups.[1].tabs=[a;d;c] && movedPins.groups.[1].pinned=Set.singleton a)
@@ -279,7 +676,7 @@ let main() =
             Application.DoEvents()
             let host = Control.FromHandle(organizer.Handle)
             let children = host.Controls |> Seq.cast<Control> |> Seq.collect(fun c -> c.Controls |> Seq.cast<Control>)
-            let button = children |> Seq.pick(function :? SettingsActionButton as b -> Some b | _ -> None)
+            let button = children |> Seq.pick(function :? SettingsActionButton as b when b.Text=tr Strings.GroupEditor.groupByApp -> Some b | _ -> None)
             let label = children |> Seq.find(fun c -> c.Text=tr Strings.GroupEditor.previews)
             check (button.Visible && button.Text=tr Strings.GroupEditor.groupByApp && button.Left>=0 && button.Right<label.Left)
                   "Group by app was not visible beside Show previews"
@@ -289,6 +686,11 @@ let main() =
             let historyButton name = children |> Seq.find(fun c -> c.AccessibleName=tr name) :?> Button
             let undo = historyButton Strings.GroupEditor.undo
             let redo = historyButton Strings.GroupEditor.redo
+            let left,right = historyButton Strings.GroupEditor.moveLeft,historyButton Strings.GroupEditor.moveRight
+            let stack,multi = historyButton Strings.TabMenu.stack,historyButton Strings.GroupEditor.multiSelect
+            check (not left.Enabled && not right.Enabled && not stack.Enabled && multi.Enabled &&
+                   ([redo;left;right;stack;multi;button] |> List.filter(fun b -> b.Visible) |> List.pairwise |> List.forall(fun (a,b) -> a.Right<=b.Left)))
+                  "Stack actions had no selection or overlapped an existing toolbar control"
             check (not undo.Enabled && not redo.Enabled && redo.Right<button.Left) "The history buttons started active or overlapped Group by app"
             button.PerformClick()
             check (organizer.Draft=organized && not organizer.IsClosed && organizer.Plan=DesktopPlan.make desk organized)
@@ -505,6 +907,33 @@ let main() =
                 nativeEditor.SetPreviews false
                 check (nativeEditor.PreviewCount=0) "Repeated toggles retained live thumbnails"
                 nativeEditor.SetPreviews true
+            use secondSource = new Form(Text="Second preview",Size=Size(640,480))
+            secondSource.Show()
+            let handles = [sourceHandle;secondSource.Handle]
+            let stackRow = GroupDraft.ofGroup (IntPtr 92) handles Set.empty Single
+            let cards = handles |> List.map(fun h -> {hwnd=h;name="Stack preview";icon=None;minimized=false})
+            let stacked = GroupEditorForm(DesktopDraft.ofDesktop [stackRow] [],[],cards,None,previews=true,
+                                          appKey=(fun _ -> "fixture.exe"),stackMode="Dropdown")
+            try
+                stacked.Show()
+                let header = stacked.Layout.rows.Head.blocks.Head.bounds
+                let p = Point(header.X+Dpi.scale 30,header.Y+Dpi.scale 12)
+                check (stacked.PreviewCount=1) "The folded header lost the representative's live preview"
+                stacked.MouseDown p
+                stacked.MouseUp p
+                check (stacked.Morphing=TabReveal.enabled() && not stacked.MenuOpen && stacked.Layout.rows.Head.blocks.Head.angle=180)
+                    "The editor did not expand a dropdown stack inline with an up arrow"
+                pumpUntil "Previews did not settle after opening a stack" (fun () -> not stacked.Morphing)
+                check (stacked.PreviewCount=2) "An expanded stack duplicated or lost its first window preview"
+                stacked.MouseDown p
+                stacked.MouseUp p
+                check (stacked.Morphing=TabReveal.enabled() && stacked.Layout.rows.Head.blocks.Head.angle=0)
+                    "Folding a dropdown stack lost its animation or down arrow"
+                pumpUntil "Previews did not settle after closing a stack" (fun () -> not stacked.Morphing)
+                check (stacked.PreviewCount=1) "Folding a stack retained hidden previews"
+                stacked.SetPreviews false
+                check (stacked.PreviewCount=0) "The stack preview survived turning previews off"
+            finally stacked.Close()
             previewSource.Close()
             nativeEditor.ScrollTo 0
             check (nativeEditor.PreviewCount=0) "A destroyed source retained its thumbnail"
@@ -861,6 +1290,91 @@ let main() =
             check (image.Height=l.height) "The overview picture is not its own height"
             let centre (r:Rectangle) = Point(r.X+r.Width/2,r.Y+r.Height/2)
             let tabIn (row:GroupEditorRowLayout) hwnd = row.tabs |> List.find(fun (each,_) -> each=hwnd) |> snd
+            checkInlineStacks()
+            do
+                let row = GroupDraft.ofGroup (IntPtr 1) [a;b;c;d;e] Set.empty Single
+                let original = DesktopDraft.ofDesktop [row] [f]
+                let create mode = GroupEditorForm(original,[],shown,None,previews=false,stackMode=mode,appKey=(fun h -> if h=b || h=d then "viewer.exe" else ""))
+                let draft = create "Off"
+                let mutable saved = None
+                draft.Saved.Add(fun edits -> saved <- Some edits)
+                let mark hwnd =
+                    let p = centre (tabIn draft.Layout.rows.Head hwnd)
+                    draft.MouseDown(p,Keys.Control)
+                    draft.MouseUp p
+                let action caption items = items |> List.pick(function CmiRegular r when r.text=tr caption -> Some r.click | _ -> None)
+                let images = ResizeArray<Img>()
+                let submenu caption items = items |> List.pick(function CmiDeferred(label,load) when label=tr caption -> Some(load images) | _ -> None)
+                let stack (form:GroupEditorForm) hwnd = form.TabMenu hwnd |> submenu Strings.TabMenu.stack
+                let byApp form hwnd = stack form hwnd |> List.pick(function
+                    | CmiRegular r when r.text=tr Strings.TabMenu.stackByApp -> Some r
+                    | _ -> None)
+                let ticked form hwnd = (byApp form hwnd).flags.list |> List.contains MenuFlags.MF_CHECKED
+                let state() = draft.Draft.groups.Head.stackState
+                let width() = (tabIn draft.Layout.rows.Head a).Width
+                let plainWidth = width()
+                mark a
+                mark c
+                action Strings.TabMenu.stackSelected (stack draft a) ()
+                let choice = (state()).choices.[Tab a]
+                let opened = draft.Layout.rows.Head.blocks.Head
+                check ((state()).choices.[Tab c]=choice && draft.MarkedTabs.IsEmpty && saved.IsNone &&
+                       opened.opened && opened.members=[a;c] && List.map fst opened.items=[a;c])
+                    "Stack selected did not reveal both members or took effect outside the editor"
+                draft.Press(Keys.Control ||| Keys.Z)
+                check (draft.Draft=original && width()=plainWidth && draft.Layout.rows.Head.blocks.IsEmpty) "Undo did not clear the staged stack"
+                draft.Press(Keys.Control ||| Keys.Y)
+                action Strings.Settings.stackDropdown (stack draft a) ()
+                let manual = draft.Draft
+                check (not (ticked draft a)) "The editor treated a manual stack as the group setting"
+                (byApp draft e).click()
+                check (ticked draft a && (state()).byApp=Some true && (state()).choices=manual.groups.Head.stackState.choices &&
+                       (draft.Layout.rows.Head.blocks |> List.map(fun x -> x.members))=[[a;c];[b;d];[e]] && saved.IsNone)
+                      "The editor missed a different app, replaced a manual stack or applied the switch before Save"
+                (byApp draft b).click()
+                check (draft.Draft=manual && not (ticked draft c)) "Switching off failed to restore the manual stacks"
+                draft.Press(Keys.Control ||| Keys.Z)
+                check (ticked draft e && (state()).byApp=Some true) "Undo did not restore the group's stacking override"
+                let targets = stack draft a |> submenu Strings.TabMenu.addToStack
+                check (match targets with [CmiRegular r] -> r.text.StartsWith("2 · ") | _ -> false)
+                    "The destination number disagreed with the other stack's position"
+                let add = stack draft e |> submenu Strings.TabMenu.addToStack |> List.pick(function CmiRegular r -> Some r.click | _ -> None)
+                add()
+                check ((state()).choices.[Tab e]=choice) "Add to stack changed the wrong stack"
+                action Strings.TabMenu.removeFromStack (stack draft e) ()
+                check ((state()).choices.TryFind(Tab e)=Some SeparateTab && (state()).choices.[Tab c]=choice) "Remove dissolved the other members or forgot a manual exclusion"
+                action Strings.TabMenu.newTab (draft.TabMenu a) ()
+                let pending = draft.Draft.groups.Head.tabs.[1]
+                check ((state()).choices.[Tab pending]=choice && draft.Draft.groups.Head.tabs=[a;pending;b;c;d;e]) "A draft new tab missed its source stack"
+                pumpUntil "The stack badges did not settle" (fun () -> draft.Sliding.IsEmpty)
+                use picture = draft.Render()
+                picture.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug","group-editor-stacks.png"))
+                draft.Save()
+                let edits = saved.Value
+                let arriving = IntPtr 9123
+                let opened = Map.ofList [pending,arriving]
+                let step = (fst (edits.Resolve opened)).groups.Head
+                let _,applied = step.stackChange.Value
+                check (applied.choices.[Tab arriving]=choice && not (applied.choices.ContainsKey(Tab pending)) &&
+                       applied.styles |> Map.exists(fun _ style -> style=StackDropdown)) "Save lost the stack style or retained a temporary id"
+                let _,late = edits.Arrival(opened,arriving).Value
+                check ((snd late.stackChange.Value).choices.[Tab arriving]=choice) "Late arrival lost its draft stack"
+                let failed = (fst (edits.Resolve Map.empty)).groups.Head
+                check (not failed.reorder && (snd failed.stackChange.Value).byApp=Some true &&
+                       (snd failed.stackChange.Value).choices=(state()).choices.Remove(Tab pending)) "Failed launch lost a stack-only edit"
+                let auto = create "Accordion"
+                auto.Saved.Add(fun _ -> failwith "Cancel applied stack edits")
+                check (ticked auto a) "The editor ignored the global stack setting"
+                (byApp auto a).click()
+                check (auto.Draft.groups.Head.stackState.byApp=Some false && auto.Layout.rows.Head.blocks.IsEmpty &&
+                       not (ticked auto b) && not auto.Plan.groups.Head.reorder) "The editor did not opt out of automatic stacks"
+                (byApp auto b).click()
+                check (auto.Draft=original && DesktopPlan.isEmpty auto.Plan) "Returning to the global stack choice produced a draft change"
+                action Strings.TabMenu.unstack (stack auto b) ()
+                check (auto.Draft.groups.Head.stackState.choices=Map.ofList [Tab b,SeparateTab;Tab d,SeparateTab])
+                    "Unstack in the editor did not exclude automatic members"
+                auto.Close()
+                for image in images do image.bitmap.Dispose()
             do
                 let source = DesktopDraft.ofDesktop [g1;g2;GroupDraft.ofGroup (IntPtr 3) [e;f] Set.empty Single] []
                 let nearby = GroupEditorForm(source,[],shown,None,previews=false)
@@ -1704,9 +2218,9 @@ let main() =
             member _.setWindowNameOverride _ = ()
             member _.getWindowNameOverride _ = None
             member _.getTabIcon _ = None
-            member _.setTabIcon(_,_) = ()
+            member _.setTabIcons(_,_) = ()
             member _.getTabColorOverride _ = None
-            member _.setTabColorOverride _ = ()
+            member _.setTabColorOverrides _ = ()
             member _.getTabColor(_,_) = None
             member _.getTabColors(hwnds,_) = hwnds |> List.map(fun _ -> None)
             member _.getGroupColor _ = None
@@ -1825,10 +2339,48 @@ let main() =
                 GroupEditorApply.run plan (fun result -> doneApplying.Value <- Some result)
                 pumpUntil "The split plan did not finish" (fun () -> doneApplying.Value.IsSome)
                 doneApplying.Value.Value
+            let initial = GroupDraft.ofGroup made.Head.hwnd [loose;w3] Set.empty Single
+            let automatic = {initial with stackState={StackState.empty with byApp=Some true}}
+            applyPlan (DesktopPlan.make (rows initial) (rows automatic)) |> ignore
+            check (onGroup made.Head (fun g -> g.ts.stackByApp && g.ts.stackGroups=[[Tab loose;Tab w3]]) &&
+                   onGroup groupB (fun g -> g.ts.stackByAppChoice.IsNone))
+                  "A stacking-only edit missed the live group or affected its neighbour"
+            applyPlan (DesktopPlan.make (rows automatic) (rows initial)) |> ignore
+            check (onGroup made.Head (fun g -> g.ts.stackByAppChoice.IsNone && not g.ts.hasStacks))
+                  "Saving an inherited stacking setting left an automatic stack"
+            let state = {StackState.empty with choices=Map.ofList [Tab loose,InStack 344;Tab w3,InStack 344]
+                                               styles=Map.ofList [ManualStack 344,StackDropdown]}
+            let stacked = {initial with stackState=state}
+            let plan = DesktopPlan.make (rows initial) (rows stacked)
+            check (not plan.groups.Head.reorder && plan.groups.Head.stackChange.IsSome) "Stack-only edits reordered live windows"
+            applyPlan plan |> ignore
+            check (onGroup made.Head (fun g -> g.ts.stackGroups=[[Tab loose;Tab w3]] && g.ts.stackStyle(Tab loose)=Some StackDropdown))
+                "A stack-only save missed the live strip or its local style"
+            let inlineEditor = GroupEditorForm(rows stacked,[],[],None,previews=false)
+            let centre (r:Rectangle) = Point(r.X+r.Width/2,r.Y+r.Height/2)
+            let head = centre inlineEditor.Layout.rows.Head.blocks.Head.bounds
+            inlineEditor.MouseDown head
+            inlineEditor.MouseUp head
+            let members = inlineEditor.Layout.rows.Head.blocks.Head.items
+            let second = centre (snd members.[1])
+            inlineEditor.MouseDown (centre (snd members.[0]))
+            inlineEditor.MouseMove second
+            inlineEditor.MouseUp second
+            check (order made.Head=[loose;w3]) "Dragging in the editor changed live windows before Save"
+            let mutable submitted = None
+            inlineEditor.Saved.Add(fun edit -> submitted <- Some edit)
+            inlineEditor.Save()
+            let saved,_ = submitted.Value.Resolve Map.empty
+            applyPlan saved |> ignore
+            check (order made.Head=[w3;loose] && onGroup made.Head (fun g ->
+                g.ts.stackGroups=[[Tab w3;Tab loose]] && g.ts.stackStyle(Tab loose)=Some StackDropdown))
+                "Saving member order failed to update the live stack or changed its display style"
+            applyPlan (DesktopPlan.make (rows {stacked with tabs=[w3;loose]}) (rows initial)) |> ignore
+            check (onGroup made.Head (fun g -> g.ts.stackGroups.IsEmpty)) "Unstack in the editor left a live stack behind"
             // Only one window of a dragged pair arrives. It joins as a tab, leaving the destination intact.
             let missing = IntPtr 0x5555
             let partial = {group=Some groupA.hwnd; tabs=[w1;w4;w2;missing]; joining=[w2;missing]; appArrivals=Set.empty
-                           reorder=true; layout=Some(Split(pair w2 missing)); parkedLayouts=None}
+                           reorder=true; layout=Some(Split(pair w2 missing)); parkedLayouts=None; stackChange=None}
             let landed = applyPlan {detached=[];releaseManual=Map.empty;groups=[partial];closing=[]}
             check (landed.skipped=[missing] && order groupA=[w1;w4;w2] &&
                    onGroup groupA (fun g -> g.layouts |> List.map SplitView.paneOrder)=[[w1;w4]])
@@ -1853,7 +2405,7 @@ let main() =
                   "Group by app promoted an automatic destination or cleared an existing manual group"
             // A window gone before Save is skipped, and no group is made for it alone.
             let skipped = ref None
-            GroupEditorApply.run {detached=[];releaseManual=Map.empty;groups=[{group=None;tabs=[IntPtr 0x5555];joining=[IntPtr 0x5555];appArrivals=Set.empty;reorder=false;layout=None;parkedLayouts=None}];closing=[IntPtr 0x5556]} (fun result -> skipped.Value <- Some result)
+            GroupEditorApply.run {detached=[];releaseManual=Map.empty;groups=[{group=None;tabs=[IntPtr 0x5555];joining=[IntPtr 0x5555];appArrivals=Set.empty;stackChange=None;reorder=false;layout=None;parkedLayouts=None}];closing=[IntPtr 0x5556]} (fun result -> skipped.Value <- Some result)
             pumpUntil "The plan for a window that is gone did not finish" (fun () -> skipped.Value.IsSome)
             let gone = skipped.Value.Value
             check (gone.made=0 && gone.skipped=[IntPtr 0x5555] && gone.moved=0 && gone.closed=0) (sprintf "A window gone was not skipped, or one gone from the bin counted as closed: %A" gone)

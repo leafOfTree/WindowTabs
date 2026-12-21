@@ -1272,9 +1272,15 @@ type SettingsChoicePopup() as this =
             e.Graphics.DrawPath(pen,shape)
 
 module SettingsPopupLifetime =
-    let isOwnerClick (owner:Control) (e:ToolStripDropDownClosedEventArgs) =
-        e.CloseReason=ToolStripDropDownCloseReason.AppClicked &&
-        not owner.IsDisposed && owner.RectangleToScreen(owner.ClientRectangle).Contains(Cursor.Position)
+    /// A hidden combo can open from a drawn button, such as the + on a particular rule.
+    let toggleOn (owner:Control) (anchor:Rectangle option) popup =
+        PopupToggle.bind popup (fun hwnd point ->
+            if owner.IsDisposed then false else
+            match anchor with
+            | None -> owner.IsHandleCreated && hwnd=owner.Handle && owner.ClientRectangle.Contains(point.Point)
+            | Some box ->
+                let target = Control.FromHandle(hwnd)
+                not (isNull target) && target.FindForm()=owner.FindForm() && box.Contains(target.PointToScreen(point.Point)))
 
     /// Transient menus retire on the next UI turn, after ToolStrip completes closing.
     /// Persistent pickers remain owned by their editor and are reused.
@@ -1326,7 +1332,6 @@ type SettingsCombo(items:string[]) as this =
     let mutable selected = -1
     let mutable hovering = false
     let mutable popup : SettingsChoicePopup option = None
-    let mutable suppressNextClick = false
     let mutable itemColors : Color array = [||]
     let mutable itemImages : Image array = [||]
     /// When set, the closed control shows a globe and this short label instead of the full choice.
@@ -1458,6 +1463,7 @@ type SettingsCombo(items:string[]) as this =
             let window = new SettingsChoicePopup(BackColor=p.hover,ForeColor=p.text,Font=this.Font,
                                                 AccessibleName=this.AccessibleName)
             SettingsPopupLifetime.own this window true
+            SettingsPopupLifetime.toggleOn this this.DropDownAnchor window
             let list = new SettingsChoiceList(Dock=DockStyle.Fill,BorderStyle=BorderStyle.None,IntegralHeight=false,
                                    DrawMode=DrawMode.OwnerDrawFixed,ItemHeight=Dpi.scale 34,
                                    BackColor=p.hover,ForeColor=p.text,Font=this.Font,
@@ -1787,8 +1793,6 @@ type SettingsCombo(items:string[]) as this =
             popup <- Some window
             this.Invalidate()
             window.Closed.Add(fun e ->
-                if SettingsPopupLifetime.isOwnerClick this e then
-                    suppressNextClick <- true
                 popup <- None
                 if not this.IsDisposed then this.Invalidate()
                 if e.CloseReason=ToolStripDropDownCloseReason.AppClicked || e.CloseReason=ToolStripDropDownCloseReason.AppFocusChange then
@@ -1796,29 +1800,19 @@ type SettingsCombo(items:string[]) as this =
             Some window
         else None
     member this.OpenDropDown() =
-        match this.CreateDropDown() with
-        | Some window ->
-            window.Show(window.Location)
-            // The search box has the keys where there is one, else the list; a heading has none.
-            let hosted = window.Items |> Seq.cast<ToolStripItem> |> Seq.choose(function :? ToolStripControlHost as host -> Some host.Control | _ -> None) |> List.ofSeq
-            match hosted |> List.tryPick(function :? SettingsSearchBox as field -> Some(field.Controls.[0]) | _ -> None) with
-            | Some input -> input.Focus() |> ignore
-            | None -> hosted |> List.tryPick(function :? SettingsListFrame as frame -> Some frame.List | _ -> None) |> Option.iter(fun list -> list.Focus() |> ignore)
-        | None -> ()
-    override this.OnMouseDown(e) =
         match popup with
-        | Some window when e.Button=MouseButtons.Left && window.Visible ->
-            suppressNextClick <- true
-            window.Close()
-        | _ -> ()
-        base.OnMouseDown(e)
+        | Some window when window.Visible -> window.Close()
+        | _ ->
+            this.CreateDropDown() |> Option.iter(fun window ->
+                window.Show(window.Location)
+                // The search box has the keys where there is one, else the list; a heading has none.
+                let hosted = window.Items |> Seq.cast<ToolStripItem> |> Seq.choose(function :? ToolStripControlHost as host -> Some host.Control | _ -> None) |> List.ofSeq
+                match hosted |> List.tryPick(function :? SettingsSearchBox as field -> Some(field.Controls.[0]) | _ -> None) with
+                | Some input -> input.Focus() |> ignore
+                | None -> hosted |> List.tryPick(function :? SettingsListFrame as frame -> Some frame.List | _ -> None) |> Option.iter(fun list -> list.Focus() |> ignore))
     override this.OnClick(e) =
         base.OnClick(e)
-        if suppressNextClick then suppressNextClick <- false
-        else
-            match popup with
-            | Some window when window.Visible -> window.Close()
-            | _ -> this.OpenDropDown()
+        this.OpenDropDown()
     override this.OnKeyDown(e) =
         if e.KeyCode=Keys.F4 || (e.Alt && e.KeyCode=Keys.Down) then
             this.OpenDropDown()

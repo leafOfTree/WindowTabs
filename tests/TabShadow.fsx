@@ -1,6 +1,7 @@
 // Run through tests/Run-Tests.ps1 -Suites TabShadow (STA + Application.Run).
 // Creates temporary test HWNDs outside the desktop; does not alter running groups.
 #r "System.Drawing"
+#r "System.Windows.Forms"
 #r "Debug/Win32.dll"
 #r "Debug/WindowTabs.exe"
 
@@ -116,17 +117,317 @@ let main () =
         tabActiveBgColor=Color.White; tabHighlightBgColor=Color.FromArgb(228,228,228)
         tabBorderColor=Color.FromArgb(168,168,168) }
     let info text : TabDisplayInfo = {
-        tint=None; colorStyle="Stripe"; numberBadge=None; bgColor=None; text=text; icon=SystemIcons.Application
+        tint=None; colorStyle="Stripe"; selected=false; stack=None; pinnedStack=false; numberBadge=None; bgColor=None; text=text; icon=SystemIcons.Application
         textFont=SystemFonts.MenuFont; textBrush=Brushes.Black; splitOwner=System.IntPtr.Zero; splitTrail=None; isPinned=false; activeIndicator="Off"; closeButton="ActiveAndHover" }
     let ts : TabStripSprite<int> = {
         tabs=Map2(List2([1,info "Active tab"; 2,info "Another window"]))
         lorder=List2([1;2]); zorder=List2([1;2]); size=Sz(420,28)
-        slide=None; direction=TabUp; alignment=TabLeft; onlyIcons=false; held=None; position=None; rowSlide=None; showAddButton=false; reserveAddButton=false; buttonScreen=None; windowRight=None; visibleSpan=None; centerShift=0.0; blocked=[]; dock=TabDockTop; scrollOffset=0; scrollExpansion=0.0f
+        slide=None; direction=TabUp; alignment=TabLeft; onlyIcons=false; held=None; expandedRow=None; columnReveal=None; position=None; rowSlide=None; showAddButton=false; reserveAddButton=false; buttonScreen=None; windowRight=None; visibleSpan=None; centerShift=0.0; blocked=[]; dock=TabDockTop; scrollOffset=0; scrollExpansion=0.0f
         transparent=true; appearance=appearance; hover=None; captured=None }
     let originalVerticalDpi = Dpi.value()
     try
         for dpi in [96;120;144;192] do
             Dpi.set dpi
+            // Icon-only rows and scrolled sidebars must leave both the icon and the count clickable.
+            for dock,width in [TabDockTop,28;TabDockTop,50;TabDockLeft,48;TabDockRight,48;TabDockBottom,90;TabDockTop,210;TabDockRight,190] do
+                let vertical = dock=TabDockLeft || dock=TabDockRight
+                for mark in [DropdownHead(2,false);AccordionHead(12,false);AccordionHead(12,true);DropdownHead(2,true)] do
+                    let row =
+                        { ts with dock=dock; appearance=Theme.dark.scaled; onlyIcons=width<90; hover=Some(1,TabBackground)
+                                  size=Dpi.scaleSize(if vertical then Sz(width,43) else Sz(width*2,28))
+                                  tabs=Map2(List2([1,{info "Top" with stack=Some mark};2,info "Next"])) }
+                    let pt,tab = row.tabSprites.head
+                    let children = (tab :> ISprite).children.list
+                    let icon,side = children |> List.pick(fun (p,s) ->
+                        match s with :? IconSprite as i -> Some(p.x+i.padding,i.size.width) | _ -> None)
+                    let close = children |> List.tryPick(fun (p,s) ->
+                        match s with :? CloseButtonSprite as c -> Some(p.x,c.size.width) | _ -> None)
+                    let button,action = children.Head
+                    use bitmap = action.image.bitmap
+                    let fits =
+                        match close with
+                        | Some(x,w) -> x>=icon+side+Dpi.scale 8 && x+w<=tab.size.width
+                        | None -> width<190
+                    check (fits && button.x>=0 && button.x+bitmap.Width<=icon && icon+side<=tab.size.width && bitmap.Width>=Dpi.scale 9)
+                        (sprintf "Stack targets overlap at %d DPI on %A (%d): %A" dpi dock width mark)
+                    check (row.tryHit(pt.add(button).add(Pt(bitmap.Width/2,bitmap.Height/2)))=Some(1,TabStack))
+                        "The stack control cannot be pressed"
+                    let selected = {tab with displayInfo={tab.displayInfo with selected=true}}
+                    let tick,_ = (selected :> ISprite).children.list.[1]
+                    check (tick.x>=button.x+bitmap.Width) "A selection mark overlapped the stack count or arrow"
+                    if not tab.onlyIcon then
+                        let pinned = {tab with displayInfo={tab.displayInfo with isPinned=true}}
+                        let parts = (pinned :> ISprite).children.list
+                        let pin,_ = List.last parts
+                        let at,glyph = parts |> List.pick(fun (at,s) ->
+                            match s with :? IconSprite as i -> Some(at.x+i.padding,i.size.width) | _ -> None)
+                        check (at+glyph<=pin.x) "A stack count pushed the app icon under its pin"
+                    if width=28 && mark=AccordionHead(12,true) then
+                        let edge = Dpi.scale 1
+                        let y = bitmap.Height/2
+                        for x in [edge;bitmap.Width-1-edge] do
+                            check (bitmap.GetPixel(x,y).A<64uy)
+                                (sprintf "The two-digit count touched its outline at %d DPI" dpi)
+                    if width=50 && mark=AccordionHead(12,false) then
+                        let opened = {tab with displayInfo={tab.displayInfo with stack=Some(AccordionHead(12,true))}}
+                        let pos,handle = (opened :> ISprite).children.head
+                        use flipped = handle.image.bitmap
+                        check (pos=button && flipped.Size=bitmap.Size &&
+                               seq {for x in 0..bitmap.Width-1 do
+                                        for y in 0..bitmap.Height-1 -> bitmap.GetPixel(x,y)<>flipped.GetPixel(x,y)}
+                               |> Seq.exists id) "A two-digit icon-only stack lost the chevron on expansion"
+                    let over = {row with hover=Some(1,TabStack)}
+                    check (over.tryHit(pt.add(button).add(Pt(bitmap.Width/2,bitmap.Height/2)))=Some(1,TabStack) &&
+                           over.tryHit(pt.add(Pt(icon+side/2,tab.size.height/2)))=Some(1,TabIcon))
+                        "Hovering changed a stack target or covered its icon"
+                    if width>=190 then
+                        let _,hotTab = over.tabSprites.head
+                        let _,hotAction = (hotTab :> ISprite).children.head
+                        use hot = hotAction.image.bitmap
+                        let left,right = bitmap.Width/4,bitmap.Width*3/4
+                        let y = bitmap.Height/2
+                        let opened = match mark with AccordionHead(_,value) | DropdownHead(_,value) -> value | _ -> false
+                        let edge = (bitmap.Height-Dpi.scale 16)/2
+                        for x in left..right do
+                            check (row.tryHit(pt.add(button).add(Pt(x,y)))=Some(1,TabStack))
+                                  (sprintf "Gap in the stack hit area at %d DPI on %A: %A" dpi dock mark)
+                            for image in [bitmap;hot] do
+                                if opened then
+                                    check (image.GetPixel(x,edge).A>0uy && image.GetPixel(x,edge+Dpi.scale 2).A=0uy)
+                                        (sprintf "An open stack lost its outline or filled on hover at %d DPI on %A: %A" dpi dock mark)
+                                else
+                                    check (image.GetPixel(x,y).A=255uy) "A folded capsule lost its fill"
+                        if not System.Windows.Forms.SystemInformation.HighContrast then
+                            let sample = if opened then edge else y-Dpi.scale 5
+                            for x in [left;right] do
+                                check (bitmap.GetPixel(x,sample)<>hot.GetPixel(x,sample))
+                                      "Hover did not highlight the whole stack capsule"
+            // The glyphs change ink when the fill disappears, but their positions stay fixed.
+            for count in [4;12] do
+                let render mark =
+                    let row = {ts with size=Dpi.scaleSize(Sz(420,28)); appearance=Theme.dark.scaled
+                                       tabs=Map2(List2([1,{info "First" with stack=Some mark};2,info "Next"]))}
+                    let _,tab = row.tabSprites.head
+                    let pos,action = (tab :> ISprite).children.head
+                    let bitmap = action.image.bitmap
+                    (pos,bitmap.Size,tab.textLocation),bitmap
+                let first,folded = render (AccordionHead(count,false))
+                use closed = folded
+                let same mark =
+                    let geometry,image = render mark
+                    check (geometry=first) (sprintf "Stack capsule moved at %d DPI: %A" dpi mark)
+                    image
+                use expanded = same (AccordionHead(count,true))
+                use down = same (DropdownHead(count,false))
+                use up = same (DropdownHead(count,true))
+                use different = same (DropdownHead(count+1,true))
+                use otherClosed = same (AccordionHead(count+1,false))
+                let changes (a:Bitmap) (b:Bitmap) =
+                    [for x in 0..a.Width-1 do
+                        if Seq.exists (fun y -> a.GetPixel(x,y)<>b.GetPixel(x,y)) (seq {0..a.Height-1}) then yield x]
+                let digit,foldedDigit = changes up different,changes closed otherClosed
+                check (not digit.IsEmpty && not foldedDigit.IsEmpty &&
+                       abs(digit.Head-foldedDigit.Head)<=1 && abs(List.last digit-List.last foldedDigit)<=1)
+                      (sprintf "The count vanished or moved when the stack opened at %d DPI" dpi)
+                for arrow in [changes closed down;changes expanded up] do
+                    check (not arrow.IsEmpty && List.last arrow<List.head digit &&
+                           List.head digit-List.last arrow<=Dpi.scale 8)
+                          (sprintf "The chevron vanished or drifted away from the count at %d DPI" dpi)
+                if dpi=144 && count=4 then
+                    let w,h = closed.Width+Dpi.scale 8,closed.Height+Dpi.scale 6
+                    use sample = new Bitmap(4*w,h)
+                    use g = Graphics.FromImage(sample)
+                    g.Clear(Theme.dark.tabActiveBgColor)
+                    [closed;expanded;down;up] |> List.iteri(fun i image ->
+                        g.DrawImageUnscaled(image,i*w+(w-image.Width)/2,(h-image.Height)/2))
+                    sample.Save(IO.Path.Combine(__SOURCE_DIRECTORY__,"Debug","stack-capsules.png"),ImageFormat.Png)
+            // The attached edge reverses when the row moves inside the window.
+            for dock,direction in List.allPairs [TabDockTop;TabDockBottom;TabDockLeft;TabDockRight] [TabUp;TabDown] do
+                let vertical = dock=TabDockLeft || dock=TabDockRight
+                let row =
+                    { ts with dock=dock; direction=direction
+                              size=Dpi.scaleSize(if vertical then Sz(200,140) else Sz(480,28))
+                              appearance={Theme.dark.scaled with tabStyle=FloatingTabs}
+                              lorder=List2([1;2;3]); zorder=List2([1;2;3])
+                              tabs=Map2(List2([1,{info "First" with stack=Some(AccordionHead(2,true))}
+                                               2,{info "Second" with stack=Some ExpandedMember}
+                                               3,info "Next app"])) }
+                let a,b = row.tabBounds 1,row.tabBounds 2
+                let start,finish,depth =
+                    if vertical then a.Top,b.Bottom,a.Width else a.Left,b.Right,a.Height
+                let atStart = if vertical then (dock=TabDockLeft) <> (direction=TabUp) else direction=TabDown
+                let edge = if atStart then 0 else depth-1
+                let changed (plain:Bitmap) (painted:Bitmap) along across =
+                    let x,y = if vertical then a.Left+across,along else along,a.Top+across
+                    plain.GetPixel(x,y)<>painted.GetPixel(x,y)
+                use plain = row.sprite.render.bitmap
+                use painted = row.render.bitmap
+                let differs = changed plain painted
+                let middle = (start+finish)/2
+                let inset = if vertical then 0 else Dpi.scale 3
+                let onLine p = start+inset<=p && p<finish-inset
+                check ([start..finish-1] |> List.forall(fun p -> differs p edge=onLine p))
+                      (sprintf "A stack line missed the window edge or broke at a seam on %A %A at %d DPI" dock direction dpi)
+                check (not (differs middle (depth-1-edge) || differs start (depth/2) || differs (finish-1) (depth/2) ||
+                            differs finish edge))
+                      (sprintf "Stack frame survived or the line reached the next app on %A %A at %d DPI" dock direction dpi)
+                let normal = {row with tabs=Map2(List2([1,info "First";2,info "Second";3,info "Next app"]))}
+                use ordinary = normal.render.bitmap
+                let x,y = b.Left+Dpi.scale 4,b.Top+b.Height/2
+                check (painted.GetPixel(x,y)=ordinary.GetPixel(x,y)) "An expanded member has an extra background"
+                let second (strip:TabStripSprite<int>) = strip.tabSprites.list |> List.find (fun (_,tab) -> tab.id=2) |> snd
+                let last,hover = second row,second {row with hover=Some(2,TabBackground)}
+                check (not last.showCloseButton && hover.showCloseButton && last.textSize.width>hover.textSize.width &&
+                       last.textLocation=(second normal).textLocation && last.textLocation=hover.textLocation)
+                      "An expanded title lost space to a hidden Close or moved on hover"
+                let inactive = {row with zorder=List2([3;1;2])}
+                use inactiveBase = inactive.sprite.render.bitmap
+                use inactiveLine = inactive.render.bitmap
+                check ([start..finish-1] |> List.forall(fun p -> changed inactiveBase inactiveLine p edge=onLine p))
+                      "Switching to another app erased an explicitly opened stack's line"
+                let shift = if vertical then Pt(0,a.Height/3) else Pt(a.Width/3,0)
+                let moved tab (pt:Pt) = if tab=1 then pt.add shift else pt
+                use moving = inactive.renderAt(moved,sortingStack=true).bitmap
+                check ([start+inset..finish-inset-1] |> List.forall(fun p -> not (changed inactiveLine moving p edge)))
+                      "Sorting a stack member shortened its line"
+                if not vertical then
+                    let y = a.Top+a.Height/2
+                    let button = [a.Left..a.Left+shift.x-1] |> List.filter(fun x -> inactive.tryHit(Pt(x,y))=Some(1,TabStack))
+                    check (not button.IsEmpty && button |> List.forall(fun x ->
+                        moving.GetPixel(x,y).A=255uy && [y-3..y+3] |> List.forall(fun py -> moving.GetPixel(x,py)=inactiveLine.GetPixel(x,py))))
+                          "The leading handle moved or left a hole while sorting a tab"
+                    if not System.Windows.Forms.SystemInformation.HighContrast then
+                        for style in [JoinedTabs;FloatingTabs;FolderTabs] do
+                            for stack in [None;Some(AccordionHead(2,false));Some(AccordionHead(2,true))] do
+                                let second = if stack=Some(AccordionHead(2,true)) then Some ExpandedMember else None
+                                let colored mark color = {info "Tab" with stack=mark; tint=Some color; colorStyle="Stripe";activeIndicator="Side"}
+                                let strip = {row with appearance={row.appearance with tabStyle=style}
+                                                      tabs=Map2(List2([1,colored stack Color.Red;2,colored second Color.Green;3,info "Next"]))}
+                                use image = strip.render.bitmap
+                                if second.IsSome then
+                                    use baseRow = strip.sprite.render.bitmap
+                                    let first,last = strip.tabBounds 1,strip.tabBounds 2
+                                    let y = if atStart then first.Top else first.Bottom-1
+                                    for x in first.Left..last.Right-1 do
+                                        let painted = image.GetPixel(x,y)<>baseRow.GetPixel(x,y)
+                                        check (painted=(x>=first.Left+inset && x<last.Right-inset))
+                                              (sprintf "Coloured stack end gap or inner seam at %A %A, %d DPI, x=%d" style direction dpi x)
+                                for at,tab in strip.tabSprites.list |> List.filter(fun (_,tab) -> tab.id<>3) do
+                                    let line = tab.stripeColor.Value
+                                    let x = at.x+tab.size.width/2
+                                    let expected = min tab.size.height (Dpi.scale 2)
+                                    for i in 0..expected+1 do
+                                        let y = at.y+(if atStart then i else tab.size.height-i-1)
+                                        check ((image.GetPixel(x,y).ToArgb()=line.ToArgb())=(i<expected))
+                                              (sprintf "Stripe thickness or tint changed at %A, %A, %A, %A, %d DPI, pixel %d" dock direction style stack dpi i)
+                        let indicator first =
+                            let active = {info "Marked" with stack=first;activeIndicator="Edge";tint=Some Color.Red}
+                            let next = {info "Next" with stack=first |> Option.map(fun _ -> ExpandedMember)}
+                            {row with appearance={row.appearance with tabStyle=JoinedTabs}
+                                      tabs=Map2(List2([1,active;2,next;3,info "Other"]))}
+                        let expanded = indicator (Some(AccordionHead(2,true)))
+                        use marked = expanded.render.bitmap
+                        use solo = (indicator None).render.bitmap
+                        let rect = expanded.tabBounds 1
+                        let x = rect.Left+rect.Width/2
+                        use indicatorBase = {expanded with tabs=row.tabs}.sprite.render.bitmap
+                        for i in 0..Dpi.scale 2-1 do
+                            let attach = if atStart then rect.Top+i else rect.Bottom-1-i
+                            for at in rect.Left..rect.Left+inset-1 do
+                                check (marked.GetPixel(at,attach)=indicatorBase.GetPixel(at,attach))
+                                      "The active indicator filled the stack's leading gap"
+                            for y in [rect.Top+i;rect.Bottom-1-i] do
+                                check (marked.GetPixel(x,y)=solo.GetPixel(x,y))
+                                      "An expanded stack covered the active edge indicator or its opposite colour stripe"
+                    let memberOf first = {info "Member" with stack=Some(if first then AccordionHead(2,true) else ExpandedMember)}
+                    let across =
+                        { row with size=Dpi.scaleSize(Sz(800,28)); lorder=List2([1;2;3;4;5]); zorder=List2([3;1;2;4;5])
+                                   tabs=Map2(List2([1,memberOf true;2,memberOf false;3,info "Gap";4,memberOf true;5,memberOf false])) }
+                    let y = (across.tabBounds 1).Top+edge
+                    let changes (line:TabStripSprite<int>) =
+                        use before = line.sprite.render.bitmap
+                        use after = line.render.bitmap
+                        [for x in 0..after.Width-1 -> before.GetPixel(x,y)<>after.GetPixel(x,y)] |> List.toArray
+                    let bands = changes across
+                    let gap = across.tabBounds 3
+                    check (bands.[gap.Left-inset-1] && bands.[gap.Right+inset] &&
+                           not (Array.exists id bands.[gap.Left-inset..gap.Right+inset-1]))
+                          "The stack line ran through an unrelated window"
+                    let together = {across with lorder=List2([1;2;4;5;3])}
+                    let bands = changes together
+                    let seam = (together.tabBounds 4).Left
+                    check (bands.[seam-inset-1] && bands.[seam+inset] &&
+                           not (Array.exists id bands.[seam-inset..seam+inset-1]))
+                          "Two adjacent expanded stacks shared a single line"
+                let folded = {row with tabs=Map2(List2([1,{info "First" with stack=Some(DropdownHead(2,false))}
+                                                        2,info "Other";3,info "Next app"]))}
+                use foldedPlain = folded.sprite.render.bitmap
+                use foldedPainted = folded.render.bitmap
+                let extra = changed foldedPlain foldedPainted
+                let mid = (start+middle)/2
+                check (not (extra mid 0 || extra mid (depth-1) || extra start (depth/2))) "A folded stack has a frame"
+            // The folded row is the reference even for a placed row or a narrow title bar.
+            for width in [403;617;815;1250] do
+                for align,position,inside in [TabLeft,None,false;TabCenter,None,false;TabRight,None,false
+                                              TabCenter,None,true;TabCenter,Some 0.78,true] do
+                    for spacing in [0;3] do
+                        let appearance = {Theme.dark.scaled with tabOverlap= -(Dpi.scale spacing)}
+                        let expanded =
+                            {ts with appearance=appearance;size=Dpi.scaleSize(Sz(width,28));alignment=align;position=position
+                                     direction=(if inside then TabDown else TabUp)
+                                     centerShift=(if inside then float (Dpi.scale 72) else 0.0)
+                                     showAddButton=true;reserveAddButton=true
+                                     lorder=List2([1;2;3;4;5]); zorder=List2([3;1;2;4;5])
+                                     tabs=Map2(List2([1,info "Left";2,info "Before"
+                                                      3,{info "First" with stack=Some(AccordionHead(2,true))}
+                                                      4,{info "Second" with stack=Some ExpandedMember}
+                                                      5,info "Next"]))}
+                        let folded = {expanded with lorder=List2([1;2;3;5]);zorder=List2([3;1;2;5])}
+                        let opened = expanded.anchorStacks()
+                        let same = [1;2] |> List.forall(fun tab -> opened.tabBounds tab=folded.tabBounds tab)
+                        check (same && (opened.tabBounds 3).Left=(folded.tabBounds 3).Left && opened.rowSpan=folded.rowSpan)
+                              (sprintf "Expanding moved the left anchor at %d DPI, width %d, %A, %A, inside=%b, gap=%d" dpi width align position inside spacing)
+                        let button = opened.buttonPlacement |> Option.map snd
+                        check ((opened.tabBounds 5).Right<=opened.tabAreaWidth &&
+                               button |> Option.exists(fun r -> r.Left=(opened.tabBounds 5).Right && r.Right<=opened.size.width))
+                              "An anchored expansion clipped the last tab or the add button"
+                        for tab in [1;2;3;4;5] do
+                            let b = opened.tabBounds tab
+                            let hit = opened.tryHit(Pt(b.Left+b.Width/2,b.Top+b.Height/2))
+                            check (hit |> Option.exists(fun (id,_) -> id=tab)) "Expanded hit testing missed the painted tab"
+            // Six additions of 579/9 can truncate to 385. The ordinary slot starts at 386.
+            let ids = [1..10]
+            let dense =
+                {ts with appearance={Theme.dark.scaled with tabOverlap=0}; size=Dpi.scaleSize(Sz(579,28));alignment=TabCenter
+                         lorder=List2(ids);zorder=List2(ids)
+                         tabs=Map2(List2(ids |> List.map(fun id ->
+                            let mark = if id=7 || id=8 then Some(if id=7 then AccordionHead(2,true) else ExpandedMember) else None
+                            id,{info "Dense" with stack=mark})))}
+            let baseIds = List2(List.except [8] ids)
+            let folded = {dense with lorder=baseIds; zorder=baseIds}
+            let opened = dense.anchorStacks()
+            check ((opened.tabBounds 7).Left=(folded.tabBounds 7).Left &&
+                   [1..6] |> List.forall(fun id -> opened.tabBounds id=folded.tabBounds id))
+                  "An accordion accumulated rounding errors before the clicked tab"
+            // Reserve the app's bar and keep the stack control in its old slot even at odd widths.
+            for width in [597;751;907;1371;1491] do
+                let info = info "Window"
+                let ids = [1..8]
+                let offset = Dpi.scale (width-35)
+                let row =
+                    {ts with appearance=Theme.dark.scaled; size=Dpi.scaleSize(Sz(width,28));alignment=TabCenter
+                             lorder=List2(ids);zorder=List2(ids);blocked=[float offset,float(Dpi.scale width)]
+                             tabs=Map2(List2(ids |> List.map(fun id ->
+                                let mark = if id=5 || id=6 then Some(if id=5 then AccordionHead(2,true) else ExpandedMember) else None
+                                id,{info with stack=mark})))}
+                let baseRow = {row with lorder=List2(List.except [6] ids)}
+                let opened = row.anchorStacks()
+                check ([1..4] |> List.forall(fun tab -> opened.tabBounds tab=baseRow.tabBounds tab))
+                      (sprintf "Opening after four tabs moved an earlier slot at %d DPI, width %d" dpi width)
+                check ((opened.tabBounds 5).Left=(baseRow.tabBounds 5).Left)
+                      "A fractional tab width moved the arrow by a pixel"
+                if (baseRow.tabBounds 8).Right<=offset then
+                    check ((opened.tabBounds 8).Right<=offset) "An expansion covered a neighbouring app bar"
             // A full row borrows any space on its right. A screen or caption boundary
             // takes the missing width from the resting layout, before hover.
             let full = {ts with size=Dpi.scaleSize(Sz(300,28)); appearance=Theme.dark.scaled; showAddButton=true}
@@ -777,7 +1078,7 @@ let main () =
     for h in [12;18;26] do
         use font = TabMetrics.font h FontStyle.Regular
         check (font.Height <= max h (SystemFonts.MenuFont.Height)) (sprintf "Text line does not fit a %dpx tab" h)
-        let info text : TabDisplayInfo = { tint=None; colorStyle="Stripe"; numberBadge=None; bgColor=None; text=text; icon=SystemIcons.Application; textFont=font; textBrush=Brushes.Black; splitOwner=System.IntPtr.Zero; splitTrail=None; isPinned=false; activeIndicator="Off"; closeButton="ActiveAndHover" }
+        let info text : TabDisplayInfo = { tint=None; colorStyle="Stripe"; selected=false; stack=None; pinnedStack=false; numberBadge=None; bgColor=None; text=text; icon=SystemIcons.Application; textFont=font; textBrush=Brushes.Black; splitOwner=System.IntPtr.Zero; splitTrail=None; isPinned=false; activeIndicator="Off"; closeButton="ActiveAndHover" }
         let strip = { ts with appearance={ appearance with tabHeight=h }; size=Sz(420,h+1)
                               tabs=Map2(List2([1,info "Active tab"; 2,info "Another window"])) }
         for _,tab in strip.sprite.children.list do
@@ -789,7 +1090,7 @@ let main () =
     // edge; a stripe leaves the bar as it was, so its icons need none.
     do
         let rims style =
-            let info : TabDisplayInfo = { tint=Some Color.Red; colorStyle=style; numberBadge=None; bgColor=None; text="Tab"; icon=SystemIcons.Application; textFont=SystemFonts.MenuFont; textBrush=Brushes.White; splitOwner=System.IntPtr.Zero; splitTrail=None; isPinned=false; activeIndicator="Off"; closeButton="ActiveAndHover" }
+            let info : TabDisplayInfo = { tint=Some Color.Red; colorStyle=style; selected=false; stack=None; pinnedStack=false; numberBadge=None; bgColor=None; text="Tab"; icon=SystemIcons.Application; textFont=SystemFonts.MenuFont; textBrush=Brushes.White; splitOwner=System.IntPtr.Zero; splitTrail=None; isPinned=false; activeIndicator="Off"; closeButton="ActiveAndHover" }
             let strip = { ts with size=Sz(420,28); tabs=Map2(List2([1,info; 2,info])) }
             strip.sprite.children.list |> List.collect(fun (_,tab) ->
                 tab.children.list |> List.choose(fun (_,child) -> match child with :? IconSprite as icon -> Some icon.rim | _ -> None))

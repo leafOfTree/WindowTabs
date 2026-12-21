@@ -217,6 +217,18 @@ TabMenu.renameTab	नाम बदलें
 TabMenu.restoreTabName	नाम रीसेट करें
 TabMenu.pinTab	पिन करें
 TabMenu.unpinTab	अनपिन करें
+TabMenu.stack	स्टैक
+TabMenu.stackDisplay	स्टैक का रूप
+TabMenu.selectedTabs	चुने गए टैब ({0})
+TabMenu.moveSelected	चुने गए टैब समूह में ले जाएँ…
+TabMenu.stackByApp	ऐप के अनुसार स्टैक करें
+TabMenu.stackSelected	चुने हुए टैब स्टैक करें
+TabMenu.addToStack	टैब को स्टैक में जोड़ें
+TabMenu.removeFromStack	टैब को स्टैक से हटाएँ
+TabMenu.addSelectedToStack	चुने हुए टैब स्टैक में जोड़ें
+TabMenu.removeSelectedFromStack	चुने हुए टैब स्टैक से हटाएँ
+TabMenu.mergeStacks	दूसरे स्टैक में मिलाएँ
+TabMenu.unstack	यह स्टैक अलग करें
 TabMenu.sortTabs	ऐप और शीर्षक के अनुसार क्रमबद्ध करें
 TabMenu.combineTaskbarIcons	टास्कबार के आइकन मिलाएँ
 TabMenu.combineBlockedPermissions	आइकन नहीं मिलाए गए। जाँचें कि WindowTabs और समूह के सभी ऐप एक जैसी अनुमतियों के साथ चल रहे हैं या नहीं।
@@ -337,6 +349,10 @@ Settings.unifiedBackground.caption	पृष्ठभूमि का रंग
 Settings.unifiedBackground.keywords	टैब बार थीम शीर्षक बार पृष्ठभूमि रंग
 Settings.standardBar	मानक
 Settings.unifiedBar	पूरी चौड़ाई
+Settings.tabStacking	ऐप के अनुसार टैब स्टैक करें
+Settings.tabStacking.description	हर समूह में एक ही ऐप के टैब देखने के लिए संख्या पर क्लिक करें।
+Settings.stackDropdown	ड्रॉपडाउन सूची
+Settings.stackAccordion	अकॉर्डियन
 Settings.tabBarMode.caption	टैब बार का मोड
 Settings.tabBarMode.description	पूरी चौड़ाई मोड में ऊपर का टैब बार विंडो के दोनों किनारों तक फैलता है।
 Settings.tabBarMode.keywords	पूरी चौड़ाई मानक ऊपर शीर्षक बार किनारे
@@ -589,6 +605,7 @@ Appearance.dark	गहरा
 Appearance.explorerPreview	फ़ाइल एक्सप्लोरर थीम पूर्वावलोकन
 Appearance.tabColors	टैब के रंग
 Appearance.show	दिखाएँ
+Appearance.tabBar	टैब बार
 Appearance.colorPreset	रंग प्रीसेट
 Appearance.custom	कस्टम
 Appearance.switcherMagic	मैजिक कार्ड
@@ -724,6 +741,7 @@ Commands.moveTabToGroup.description	सक्रिय टैब को जि�
 Commands.moveTabToGroup.keywords	जोड़ें मिलाएँ
 Commands.restoreAllGroupDefaults	सभी रीसेट करें
 Commands.groupNote	यह बदलाव केवल इस समूह पर लागू होता है। नए समूहों के लिए सेटिंग का डिफ़ॉल्ट मान लागू होता है।
+Commands.stackDisplay.description	चुनें कि सिर्फ़ यह स्टैक कैसे खुलेगा।
 Commands.iconsOnly.description	इस समूह के टैब के शीर्षक छिपाएँ। उन्हें फिर से दिखाने के लिए कमांड दोबारा चलाएँ।
 Commands.iconsOnly.keywords	शीर्षक संक्षिप्त
 Commands.groupTopmost.caption	विंडो या समूह को हमेशा सबसे ऊपर रखें
@@ -790,6 +808,9 @@ GroupEditor.noNewWindow	ऐप ने नई विंडो नहीं खो
 GroupEditor.temporaryTab	यह टैब अस्थायी है। ऐप के नियम नहीं बदलेंगे।
 GroupEditor.undo	पूर्ववत करें (Ctrl+Z)
 GroupEditor.redo	फिर से करें (Ctrl+Y)
+GroupEditor.moveLeft	बाईं ओर ले जाएँ (Alt+←)
+GroupEditor.moveRight	दाईं ओर ले जाएँ (Alt+→)
+GroupEditor.multiSelect	एक से अधिक चुनें
 GroupEditor.groupByApp	ऐप के अनुसार समूह बनाएँ
 GroupEditor.previews	पूर्वावलोकन दिखाएँ
 GroupEditor.previewSetting.caption	समूह संपादक में विंडो का पूर्वावलोकन

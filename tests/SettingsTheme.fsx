@@ -89,6 +89,8 @@ let main() =
         check (api.getValue("tabPosition") :?> string="Horizontal" && api.getValue("tabColumnWidth") :?> int=220)
               "Legacy settings no longer default to horizontal tabs and logical width"
         check (api.getValue("tabBarMode")=box "Standard") "Missing tab bar mode should preserve the standard bar"
+        check (api.getValue("tabStacking")=box "Off") "Stacking should be opt-in"
+        api.setValue("tabStacking",box "Accordion")
         api.setValue("tabBarMode",box "Unified")
         api.setValue("tabPosition",box "Right")
         api.setValue("tabColumnWidth",box 280)
@@ -97,6 +99,9 @@ let main() =
         check (api.getValue("tabPosition") :?> string="Right" && api.getValue("tabColumnWidth") :?> int=280)
               "Tab position and width did not survive settings reload"
         check (api.getValue("tabBarMode")=box "Unified") "Tab bar mode did not survive reload"
+        check (api.getValue("tabStacking")=box "Accordion") "Stacking did not survive reload"
+        api.setValue("tabStacking",box "Unknown")
+        check (api.getValue("tabStacking")=box "Off") "Invalid stacking did not reset"
         api.setValue("tabBarMode",box "Unknown")
         check (api.getValue("tabBarMode")=box "Standard") "Invalid bar mode was not normalized"
         api.setValue("tabPosition",box "Unknown")
@@ -126,12 +131,12 @@ let main() =
             let palette = Theme.tabPalette dark
             let count = 6
             let info index : TabDisplayInfo =
-                { tint=Some palette.[Theme.tabAllocationOrder.[index]]; colorStyle="Fill"; numberBadge=None; bgColor=None
+                { tint=Some palette.[Theme.tabAllocationOrder.[index]]; colorStyle="Fill"; selected=false; stack=None; pinnedStack=false; numberBadge=None; bgColor=None
                   text="Tab"; icon=SystemIcons.Application; textFont=font; textBrush=SystemBrushes.MenuText; splitOwner=System.IntPtr.Zero; splitTrail=None; isPinned=false; activeIndicator="Off"; closeButton="ActiveAndHover" }
             let ids = [0..count-1]
             let strip : TabStripSprite<int> = {
                 tabs=Map2(List2(ids |> List.map(fun i -> i,info i))); lorder=List2(ids); zorder=List2(ids); size=Sz(900,27)
-                slide=None; direction=TabUp; alignment=TabLeft; onlyIcons=false; transparent=true; held=None; position=None; rowSlide=None; showAddButton=false; reserveAddButton=false; buttonScreen=None; windowRight=None; visibleSpan=None; centerShift=0.0; blocked=[]; dock=TabDockTop; scrollOffset=0; scrollExpansion=0.0f
+                slide=None; direction=TabUp; alignment=TabLeft; onlyIcons=false; transparent=true; held=None; expandedRow=None; columnReveal=None; position=None; rowSlide=None; showAddButton=false; reserveAddButton=false; buttonScreen=None; windowRight=None; visibleSpan=None; centerShift=0.0; blocked=[]; dock=TabDockTop; scrollOffset=0; scrollExpansion=0.0f
                 appearance=appearance; hover=None; captured=None }
             let fills = strip.tabSprites.list |> List.filter(fun (_,sprite) -> not sprite.isTop) |> List.map(fun (_,sprite) -> sprite.fillColor)
             let spread (colors:Color list) =
@@ -2064,6 +2069,17 @@ let main() =
                 let image = new Bitmap(preview.Width,preview.Height)
                 preview.DrawToBitmap(image,Rectangle(Point.Empty,image.Size))
                 image
+            let stacking = appearance.control.Controls.Find("tab-stacking",true).[0] :?> SettingsCombo
+            use original = snapshot()
+            for index,value in [1,"Dropdown";2,"Accordion";0,"Off"] do
+                stacking.SelectedIndex <- index
+                check (api.getValue("tabStacking")=box value) "Stacking choice did not reach the global setting"
+                use image = snapshot()
+                let changed =
+                    seq { for y in 0..image.Height-1 do
+                            for x in 0..image.Width-1 -> image.GetPixel(x,y)<>original.GetPixel(x,y) }
+                    |> Seq.exists id
+                check (changed=(index<>0)) ("Appearance preview did not reflect "+value)
             let mode = appearance.control.Controls.Find("tab-bar-mode",true).[0] :?> SettingsCombo
             check (mode.SelectedIndex=0 && mode.ItemText(1)=tr Strings.Settings.unifiedBar)
                   "Tab bar mode should default to Standard and offer Full width"
@@ -2090,12 +2106,20 @@ let main() =
             check (not styleRow.Collapsed) "Enabling borders did not reveal the style editor"
             let showCard = styleRow.Parent :?> TableLayoutPanel
             let master = appearance.control.Controls.Find("group-borders",true).[0].Parent
-            check (mode.Parent.Parent=showCard && backgroundRow.Parent=showCard &&
-                   showCard.GetRow(master)+1=showCard.GetRow(styleRow) &&
-                   showCard.GetRow(styleRow)+1=showCard.GetRow(mode.Parent) &&
-                   showCard.GetRow(mode.Parent)+1=showCard.GetRow(backgroundRow) &&
-                   showCard.GetRow(backgroundRow)=showCard.Controls.Count-1)
-                  "Tab bar mode and Background should follow the border rows just above Tab layout"
+            check (showCard.GetRow(master)+1=showCard.GetRow(styleRow) && showCard.GetRow(styleRow)=showCard.Controls.Count-1)
+                  "The border editor should end the Show card"
+            let barCard = mode.Parent.Parent :?> TableLayoutPanel
+            let table = barCard.Parent :?> TableLayoutPanel
+            let heading = table.GetControlFromPosition(0,table.GetRow(barCard)-1)
+            check (barCard<>showCard && table.GetRow(showCard)+2=table.GetRow(barCard) &&
+                   (controls heading |> Seq.exists(fun c -> c.Text=tr Strings.Appearance.tabBar)) &&
+                   backgroundRow.Parent=barCard && stacking.Parent.Parent=barCard &&
+                   barCard.GetRow(mode.Parent)=0 && barCard.GetRow(backgroundRow)=1 &&
+                   barCard.GetRow(stacking.Parent)=2 && barCard.Controls.Count=3)
+                  "Tab bar mode and stacking should share a section, with Background tucked under Full width"
+            use barImage = new Bitmap(barCard.Width,barCard.Height)
+            barCard.DrawToBitmap(barImage,Rectangle(Point.Empty,barImage.Size))
+            barImage.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug","tab-bar-card.png"),ImageFormat.Png)
             check (controls master |> Seq.exists(fun c -> c :? SettingsHelpButton && c.AccessibleDescription=tr Strings.General.tabMenuHint))
                   "The border toggle is missing the per-group help icon"
             use showImage = new Bitmap(showCard.Width,showCard.Height)

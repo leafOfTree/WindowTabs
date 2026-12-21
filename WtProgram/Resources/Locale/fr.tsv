@@ -217,6 +217,18 @@ TabMenu.renameTab	Renommer
 TabMenu.restoreTabName	Rétablir le nom
 TabMenu.pinTab	Épingler
 TabMenu.unpinTab	Désépingler
+TabMenu.stack	Pile
+TabMenu.stackDisplay	Affichage de la pile
+TabMenu.selectedTabs	Onglets sélectionnés ({0})
+TabMenu.moveSelected	Déplacer les onglets sélectionnés vers un groupe…
+TabMenu.stackByApp	Empiler par application
+TabMenu.stackSelected	Empiler les onglets sélectionnés
+TabMenu.addToStack	Ajouter l’onglet à une pile
+TabMenu.removeFromStack	Retirer l’onglet de la pile
+TabMenu.addSelectedToStack	Ajouter les onglets sélectionnés à une pile
+TabMenu.removeSelectedFromStack	Retirer les onglets sélectionnés de la pile
+TabMenu.mergeStacks	Fusionner avec une autre pile
+TabMenu.unstack	Dissocier cette pile
 TabMenu.sortTabs	Trier par application et par titre
 TabMenu.combineTaskbarIcons	Regrouper les icônes dans la barre des tâches
 TabMenu.combineBlockedPermissions	Icônes non regroupées. Vérifiez que WindowTabs et toutes les applications du groupe s’exécutent avec les mêmes droits.
@@ -337,6 +349,10 @@ Settings.unifiedBackground.caption	Couleur de fond
 Settings.unifiedBackground.keywords	onglets thème barre de titre fond couleur
 Settings.standardBar	Standard
 Settings.unifiedBar	Pleine largeur
+Settings.tabStacking	Empiler les onglets par application
+Settings.tabStacking.description	Dans chaque groupe, cliquez sur le nombre pour voir les onglets d’une même application.
+Settings.stackDropdown	Liste déroulante
+Settings.stackAccordion	Accordéon
 Settings.tabBarMode.caption	Mode de la barre d’onglets
 Settings.tabBarMode.description	En mode « Pleine largeur », la barre d’onglets du haut s’étend jusqu’aux deux bords de la fenêtre.
 Settings.tabBarMode.keywords	pleine largeur standard haut barre de titre bords
@@ -589,6 +605,7 @@ Appearance.dark	Sombre
 Appearance.explorerPreview	Aperçu du thème de l’Explorateur de fichiers
 Appearance.tabColors	Couleurs des onglets
 Appearance.show	Afficher
+Appearance.tabBar	Barre d’onglets
 Appearance.colorPreset	Préréglage de couleurs
 Appearance.custom	Personnalisé
 Appearance.switcherMagic	Cartes magiques
@@ -724,6 +741,7 @@ Commands.moveTabToGroup.description	Choisissez le groupe de destination de l’o
 Commands.moveTabToGroup.keywords	joindre fusionner
 Commands.restoreAllGroupDefaults	Tout réinitialiser
 Commands.groupNote	Cette modification ne s’applique qu’à ce groupe. Pour modifier la valeur par défaut des nouveaux groupes, ouvrez les paramètres.
+Commands.stackDisplay.description	Choisissez comment ouvrir cette pile sans modifier les autres.
 Commands.iconsOnly.description	Masque les titres des onglets de ce groupe. Relancez la commande pour les réafficher.
 Commands.iconsOnly.keywords	titres compact
 Commands.groupTopmost.caption	Garder la fenêtre ou le groupe au premier plan
@@ -790,6 +808,9 @@ GroupEditor.noNewWindow	L’application n’a pas ouvert de nouvelle fenêtre. E
 GroupEditor.temporaryTab	Onglet temporaire. Les règles de l’application restent inchangées.
 GroupEditor.undo	Annuler (Ctrl+Z)
 GroupEditor.redo	Rétablir (Ctrl+Y)
+GroupEditor.moveLeft	Déplacer à gauche (Alt+←)
+GroupEditor.moveRight	Déplacer à droite (Alt+→)
+GroupEditor.multiSelect	Sélection multiple
 GroupEditor.groupByApp	Grouper par application
 GroupEditor.previews	Afficher les aperçus
 GroupEditor.previewSetting.caption	Aperçus des fenêtres dans l’éditeur de groupes

@@ -217,6 +217,18 @@ TabMenu.renameTab	Cambiar nombre
 TabMenu.restoreTabName	Restablecer nombre
 TabMenu.pinTab	Fijar
 TabMenu.unpinTab	Desfijar
+TabMenu.stack	Pila
+TabMenu.stackDisplay	Vista de la pila
+TabMenu.selectedTabs	Pestañas seleccionadas ({0})
+TabMenu.moveSelected	Mover las pestañas seleccionadas a un grupo…
+TabMenu.stackByApp	Apilar por aplicación
+TabMenu.stackSelected	Apilar las pestañas seleccionadas
+TabMenu.addToStack	Añadir pestaña a una pila
+TabMenu.removeFromStack	Quitar pestaña de la pila
+TabMenu.addSelectedToStack	Añadir pestañas seleccionadas a una pila
+TabMenu.removeSelectedFromStack	Quitar pestañas seleccionadas de la pila
+TabMenu.mergeStacks	Combinar con otra pila
+TabMenu.unstack	Deshacer esta pila
 TabMenu.sortTabs	Ordenar por aplicación y título
 TabMenu.combineTaskbarIcons	Combinar los iconos de la barra de tareas
 TabMenu.combineBlockedPermissions	No se han combinado los iconos. Comprueba que WindowTabs y todas las aplicaciones del grupo se ejecuten con los mismos permisos.
@@ -337,6 +349,10 @@ Settings.unifiedBackground.caption	Color de fondo
 Settings.unifiedBackground.keywords	pestañas tema barra de título fondo color
 Settings.standardBar	Estándar
 Settings.unifiedBar	Ancho completo
+Settings.tabStacking	Apilar pestañas por aplicación
+Settings.tabStacking.description	En cada grupo, haz clic en el número para ver las pestañas de la misma aplicación.
+Settings.stackDropdown	Lista desplegable
+Settings.stackAccordion	Acordeón
 Settings.tabBarMode.caption	Modo de la barra de pestañas
 Settings.tabBarMode.description	Con «Ancho completo», la barra de pestañas superior se extiende hasta ambos bordes de la ventana.
 Settings.tabBarMode.keywords	ancho completo estándar superior barra de título bordes
@@ -589,6 +605,7 @@ Appearance.dark	Oscuro
 Appearance.explorerPreview	Vista previa del tema del Explorador de archivos
 Appearance.tabColors	Colores de las pestañas
 Appearance.show	Mostrar
+Appearance.tabBar	Barra de pestañas
 Appearance.colorPreset	Preajuste de colores
 Appearance.custom	Personalizado
 Appearance.switcherMagic	Cartas mágicas
@@ -724,6 +741,7 @@ Commands.moveTabToGroup.description	Elige el grupo al que quieres mover la pesta
 Commands.moveTabToGroup.keywords	unir combinar grupo
 Commands.restoreAllGroupDefaults	Restablecer todo
 Commands.groupNote	Solo se aplica a este grupo. El valor predeterminado en Configuración se aplica a los grupos nuevos.
+Commands.stackDisplay.description	Elige cómo se abre esta pila sin cambiar las demás.
 Commands.iconsOnly.description	Oculta los títulos de las pestañas de este grupo. Repite el comando para volver a mostrarlos.
 Commands.iconsOnly.keywords	títulos compacto
 Commands.groupTopmost.caption	Mantener la ventana o el grupo siempre visible
@@ -790,6 +808,9 @@ GroupEditor.noNewWindow	La aplicación no abrió una ventana nueva. Es posible q
 GroupEditor.temporaryTab	Pestaña temporal. Las reglas de la aplicación no cambian.
 GroupEditor.undo	Deshacer (Ctrl+Z)
 GroupEditor.redo	Rehacer (Ctrl+Y)
+GroupEditor.moveLeft	Mover a la izquierda (Alt+←)
+GroupEditor.moveRight	Mover a la derecha (Alt+→)
+GroupEditor.multiSelect	Selección múltiple
 GroupEditor.groupByApp	Agrupar por aplicación
 GroupEditor.previews	Mostrar vistas previas
 GroupEditor.previewSetting.caption	Vistas previas de ventanas al editar grupos

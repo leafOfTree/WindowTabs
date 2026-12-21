@@ -217,6 +217,18 @@ TabMenu.renameTab	이름 바꾸기
 TabMenu.restoreTabName	이름 초기화
 TabMenu.pinTab	고정
 TabMenu.unpinTab	고정 해제
+TabMenu.stack	탭 스택
+TabMenu.stackDisplay	스택 표시 방식
+TabMenu.selectedTabs	선택한 탭 {0}개
+TabMenu.moveSelected	선택한 탭을 그룹으로 이동…
+TabMenu.stackByApp	앱별로 쌓기
+TabMenu.stackSelected	선택한 탭 쌓기
+TabMenu.addToStack	탭을 스택에 추가
+TabMenu.removeFromStack	스택에서 탭 빼기
+TabMenu.addSelectedToStack	선택한 탭을 스택에 추가
+TabMenu.removeSelectedFromStack	스택에서 선택한 탭 빼기
+TabMenu.mergeStacks	다른 스택과 병합
+TabMenu.unstack	이 스택 해제
 TabMenu.sortTabs	앱 및 제목순 정렬
 TabMenu.combineTaskbarIcons	작업 표시줄 아이콘 합치기
 TabMenu.combineBlockedPermissions	아이콘을 합칠 수 없습니다. WindowTabs와 그룹 내 모든 앱이 동일한 권한으로 실행되는지 확인하세요.
@@ -337,6 +349,10 @@ Settings.unifiedBackground.caption	배경색
 Settings.unifiedBackground.keywords	전체 너비 탭 표시줄 테마 제목 표시줄 배경 색상
 Settings.standardBar	표준
 Settings.unifiedBar	전체 너비
+Settings.tabStacking	앱별 탭 쌓기
+Settings.tabStacking.description	각 그룹에서 숫자를 클릭하면 같은 앱의 탭이 표시됩니다.
+Settings.stackDropdown	드롭다운 목록
+Settings.stackAccordion	아코디언
 Settings.tabBarMode.caption	탭 표시줄 모드
 Settings.tabBarMode.description	전체 너비 모드에서는 위쪽 탭 표시줄이 창의 양쪽 가장자리까지 확장됩니다.
 Settings.tabBarMode.keywords	전체 너비 표준 상단 제목 표시줄
@@ -589,6 +605,7 @@ Appearance.dark	어둡게
 Appearance.explorerPreview	파일 탐색기 테마 미리 보기
 Appearance.tabColors	탭 색
 Appearance.show	표시
+Appearance.tabBar	탭 표시줄
 Appearance.colorPreset	색 프리셋
 Appearance.custom	사용자 지정
 Appearance.switcherMagic	Magic 카드
@@ -724,6 +741,7 @@ Commands.moveTabToGroup.description	현재 탭을 옮길 그룹을 선택합니�
 Commands.moveTabToGroup.keywords	합치기 추가
 Commands.restoreAllGroupDefaults	모두 재설정
 Commands.groupNote	이 그룹에만 적용되며, 설정 창의 값은 새 그룹에 적용됩니다.
+Commands.stackDisplay.description	이 스택을 여는 방식만 변경합니다.
 Commands.iconsOnly.description	이 그룹의 탭 제목을 숨깁니다. 명령을 다시 실행하면 제목이 표시됩니다.
 Commands.iconsOnly.keywords	제목 간단히
 Commands.groupTopmost.caption	창 또는 그룹을 항상 위에 고정
@@ -790,6 +808,9 @@ GroupEditor.noNewWindow	앱에서 새 창이 열리지 않았습니다. 한 번�
 GroupEditor.temporaryTab	임시 탭입니다. 앱 규칙은 바뀌지 않습니다.
 GroupEditor.undo	실행 취소 (Ctrl+Z)
 GroupEditor.redo	다시 실행 (Ctrl+Y)
+GroupEditor.moveLeft	왼쪽으로 이동 (Alt+←)
+GroupEditor.moveRight	오른쪽으로 이동 (Alt+→)
+GroupEditor.multiSelect	다중 선택
 GroupEditor.groupByApp	앱별로 그룹화
 GroupEditor.previews	미리 보기 표시
 GroupEditor.previewSetting.caption	그룹 편집기의 창 미리 보기

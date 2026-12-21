@@ -92,15 +92,17 @@ let main() =
                 | None -> names.TryRemove(hwnd) |> ignore
             member _.getWindowNameOverride hwnd = match names.TryGetValue hwnd with | true,name -> Some name | _ -> None
             member _.getTabIcon hwnd = match tabIcons.TryGetValue hwnd with | true,path -> Some path | _ -> None
-            member _.setTabIcon(hwnd,path) =
-                match path with
-                | Some path -> tabIcons.[hwnd] <- path
-                | None -> tabIcons.TryRemove(hwnd) |> ignore
+            member _.setTabIcons(windows,path) =
+                for hwnd in windows do
+                    match path with
+                    | Some path -> tabIcons.[hwnd] <- path
+                    | None -> tabIcons.TryRemove(hwnd) |> ignore
             member _.getTabColorOverride hwnd = match tabColors.TryGetValue hwnd with | true,color -> Some color | _ -> None
-            member _.setTabColorOverride((hwnd,color)) =
-                match color with
-                | Some color -> tabColors.[hwnd] <- color
-                | None -> tabColors.TryRemove(hwnd) |> ignore
+            member _.setTabColorOverrides changes =
+                for hwnd,color in changes do
+                    match color with
+                    | Some color -> tabColors.[hwnd] <- color
+                    | None -> tabColors.TryRemove(hwnd) |> ignore
             member _.getTabColor(hwnd,_) = match tabColors.TryGetValue hwnd with | true,color -> Some color | _ -> None
             member this.getTabColors(hwnds,peers) = hwnds |> List.map(fun hwnd -> this.getTabColor(hwnd,peers))
             member _.getGroupColor _ = groupColor.Value
@@ -272,6 +274,8 @@ let main() =
             elif command.id.StartsWith "switch-to-tab-" then
                 let position = int (command.id.Substring("switch-to-tab-".Length))
                 note (withTab=(position<=(lorderOf active).Length)) (sprintf "%s availability ignored the group size" command.id)
+            elif command.id="stack-display" then
+                note (not withTab) "Stack display was offered on a single tab outside a stack"
             elif needsSplit.Contains command.id then
                 note (not withTab) (sprintf "%s is offered before starting split view" command.id)
             elif command.id="move-window-next-monitor" && Screen.AllScreens.Length<=1 then
@@ -426,6 +430,78 @@ let main() =
                  "Ungroup this group did not take every other tab out"
             note (not (called (sprintf "detachTab %d" active))) "Ungroup this group took out the tab in front too"
             note ((Commands.find "ungroup-tabs").Value.enabled (hwndOf "Delta")) "Ungroup this group is dimmed in a group of two")
+        attempt "group-stack-by-app" (fun () ->
+            let command = (Commands.find "group-stack-by-app").Value
+            let read() =
+                let mutable doneReading = false
+                groupA.readShownChoices(fun () -> doneReading <- true)
+                pumpUntil "Reading group stacking" (fun () -> doneReading)
+            read()
+            let order = lorderOf active
+            note (command.state active=Some false && command.state IntPtr.Zero=None) "Stack by app ignored the global default or lacked a target"
+            for enabled in [true;false] do
+                runDone command.id active
+                note (command.state active=Some enabled) "The palette did not immediately reflect the group stacking switch"
+                read()
+                note (command.state active=Some enabled && onGroup groupA (fun g ->
+                    g.ts.stackByApp=enabled && g.ts.hasStacks=enabled && g.lorder.list=order))
+                    "The group stacking switch disagreed with the palette or reordered windows"
+                for id in ["next-tab";"previous-tab";"move-tab-left";"move-tab-right";"close-other-tabs";"close-tabs-after"] do
+                    note ((Commands.find id).Value.enabled active <> enabled)
+                         (sprintf "%s did not follow the visible tabs when the group became one stack or separated" id)
+                note ((Commands.find "number-leader").Value.enabled active)
+                     "Folding the only stack disabled direct access to its windows"
+                if enabled then
+                    let showNumbers (g:WindowGroup) value = g.ts.numberBadges <- value
+                    let showDropSlots (g:WindowGroup) value = g.ts.showDropSlots value
+                    for temporary in [showNumbers;showDropSlots] do
+                        try
+                            onGroup groupA (fun g -> temporary g true)
+                            settle active
+                            note ((Commands.find "stack-display").Value.enabled active && not ((Commands.find "next-tab").Value.enabled active))
+                                 "Number hints or drag slots changed the shortcuts for a folded stack"
+                        finally onGroup groupA (fun g -> temporary g false)
+                    for opened in [true;false] do
+                        onGroup groupA (fun g -> g.ts.toggleStack(Tab active))
+                        settle active
+                        note ((Commands.find "next-tab").Value.enabled active=opened)
+                             "Expanding or folding the only stack left the switch shortcut in the wrong state"
+                note (not (onGroup groupB (fun g -> g.ts.stackByApp)) && (api.getValue "tabStacking" :?> string)="Off")
+                    "The palette changed another group or the global stack mode")
+        attempt "stack-display" (fun () ->
+            let other = hwndOf "Bravo"
+            let read() =
+                let mutable doneReading = false
+                groupA.readShownChoices(fun () -> doneReading <- true)
+                pumpUntil "Stack display choices" (fun () -> doneReading)
+            let display = (Commands.find "stack-display").Value
+            let edit operation = onGroup groupA (fun group -> group.ts.editStack operation)
+            // A hotkey or CLI command can run before the palette has ever read this group.
+            groupA.shownChoices <- None
+            note (edit (StackSelected [Tab active;Tab other])) "The palette fixture could not create a manual stack"
+            try
+                settle active
+                note (display.enabled active && display.current other=tr Strings.TabMenu.useGlobalSettings)
+                     "Stack display required opening the palette first"
+                read()
+                note (display.enabled active && not(display.enabled (hwndOf "Charlie"))) "Stack display was offered to the wrong tabs"
+                let options = choicesOf "stack-display" active
+                note (options |> List.map(fun item -> item.label,item.detail) =
+                        [tr Strings.Settings.stackDropdown,""; tr Strings.Settings.stackAccordion,""; tr Strings.TabMenu.useGlobalSettings,"✓"])
+                     "Stack display should end with the checked global default after the two local choices"
+                let row = (CommandPalette.actionsPage active).entries |> List.find(fun entry -> entry.title=tr Strings.TabMenu.stackDisplay)
+                for label in display.choiceLabels do
+                    note (TabSearch.matches (tr label) row) "The palette did not find a local stack style"
+                for label,style in [Strings.Settings.stackDropdown,StackDropdown;Strings.Settings.stackAccordion,StackAccordion;Strings.TabMenu.useGlobalSettings,FollowStackSetting] do
+                    let item = options |> List.find(fun item -> item.label=tr label)
+                    item.run() |> ignore
+                    settle active
+                    note (display.current other=tr label && onGroup groupA (fun g -> g.ts.stackStyle(Tab active)=Some style && g.ts.stackMode="Off"))
+                         "A palette style failed to update the stack or changed the global mode"
+            finally
+                edit (Unstack(Tab active)) |> ignore
+                settle active
+            note (not (display.enabled active) && display.current other="") "A dismantled stack kept its command until the next palette read")
         attempt "move-tab-to-group" (fun () ->
             note (not (Strings.Commands.moveTabToGroup.description.en.Contains "first tab"))
                  "Move tab to group still describes only the first tab"
@@ -451,6 +527,16 @@ let main() =
                                          ((groupA :> IGroup).windows.list) ((groupB :> IGroup).windows.list))
                 note groupB.group.isManual "Moving a tab by command did not protect its destination"
             | None -> issues.Add(sprintf "Move tab to group… did not offer the other group, only %A" (options |> List.map(fun option -> option.label))))
+        attempt "Move selected tabs" (fun () ->
+            let batch = [hwndOf "Echo";hwndOf "Bravo"]
+            let move (label:string) source target =
+                let option = Commands.moveTabChoices batch |> List.find(fun choice -> choice.label.Contains label)
+                option.run() |> ignore
+                let order info = onGroup info (fun g -> g.lorder.list |> List.filter(fun hwnd -> List.contains hwnd batch))
+                pumpUntil "Moving both selected tabs in order" (fun () -> (order source).IsEmpty && order target=batch)
+            move "Alpha" groupB groupA
+            note (onGroup groupB (fun g -> g.lorder.list=[hwndOf "Delta"])) "Batch move included an unselected window"
+            move "Delta" groupA groupB)
         // The groups to move a tab to, each with its apps' icons, in a light and a dark theme,
         // pictures kept with the logs. The helper windows are one app, so a row for a group of
         // three apps stands beside them, with three of them given other programs' icons.
@@ -554,11 +640,11 @@ let main() =
             let resets = choicesOf "group-defaults" active
             let labels = [Strings.Settings.tabPosition.caption; Strings.Settings.tabAlignment.caption; Strings.Settings.autoHide.caption
                           Strings.TabMenu.showIconsOnly; Strings.Settings.tabColumnWidth.caption; Strings.TabMenu.combineTaskbarIcons
-                          Strings.TabMenu.groupBorder; Strings.Commands.restoreAllGroupDefaults]
+                          Strings.TabMenu.groupBorder; Strings.TabMenu.stackByApp; Strings.Commands.restoreAllGroupDefaults]
             let toggle key = if api.getValue key :?> bool then Strings.TabSearch.on else Strings.TabSearch.off
             let values = [Strings.TabMenu.top;Strings.Common.center;Strings.Common.never;toggle "showIconsOnly"
-                          Strings.TabMenu.borderPixels (api.getValue "tabColumnWidth" :?> int);toggle "combineIconsInTaskbar";toggle "showGroupBorders"]
-            let expected = List.map2 Strings.TabMenu.withValue (List.take 7 labels) values @ [List.last labels]
+                          Strings.TabMenu.borderPixels (api.getValue "tabColumnWidth" :?> int);toggle "combineIconsInTaskbar";toggle "showGroupBorders";Strings.Settings.colorsOff]
+            let expected = List.map2 Strings.TabMenu.withValue (List.take values.Length labels) values @ [List.last labels]
             note (List.map (fun (item:CommandChoice) -> item.label) resets=List.map tr expected) "Group reset choices lost their global values"
             api.setValue("autoHideMode",box "Maximized")
             let changed = choicesOf "group-defaults" active
@@ -566,7 +652,7 @@ let main() =
             api.setValue("autoHideMode",box "Never")
             note (not (Commands.find "group-border-inherit").Value.listed && resets.[6].shortcutKey=Some "group-border-inherit") "Duplicate border reset or lost shortcut"
             let keys = resets |> List.choose(fun item -> item.shortcutKey)
-            note (List.distinct keys |> List.length = 8) "Group reset shortcuts share a binding"
+            note (List.distinct keys |> List.length = labels.Length) "Group reset shortcuts share a binding"
             let shortcuts = keys |> List.map(fun key -> (Commands.byShortcut key).Value)
             note (shortcuts |> List.forall(fun cmd -> cmd.scope=TabbedWindow && not (cmd.enabled IntPtr.Zero))) "Group reset shortcuts escaped tabbed windows"
             match run "group-column-width" active with
@@ -586,14 +672,15 @@ let main() =
                     g.run(SetAutoHide "Always")
                     g.run(SetGroupColumnWidth 310)
                     g.run ToggleIconsOnly
+                    g.run ToggleStackByApp
                     g.run(SetGroupBorderWidth 5))
-                shortcuts.[7].run active |> ignore
+                (List.last shortcuts).run active |> ignore
                 pumpUntil "Reset all left a group override" (fun () ->
                     groupOf active |> Option.exists(fun current ->
                         not current.isTaskbarChosen && onGroup current (fun g ->
                             let s = g.menuChoices
                             s.dock.IsNone && s.alignments.IsEmpty && g.ts.position.IsNone && s.autoHideMode.IsNone &&
-                            s.columnWidth.IsNone && s.iconOnly.IsNone && s.border.IsNone)))
+                            s.columnWidth.IsNone && s.iconOnly.IsNone && s.stackByApp.IsNone && s.border.IsNone)))
                 note (onGroupOf other (fun g -> g.menuChoices)=before) "Reset all affected a different group"
                 onGroupOf active (fun g -> g.run(SetTabDock TabDockTop); g.run(SetTabAlignment TabLeft); g.run(SetAutoHide "Never"))
             | _ -> note false "Missing group width editor")
@@ -2104,7 +2191,7 @@ let main() =
                 record chord
                 note (Services.program.getHotKey item.shortcutKey.Value=code) (sprintf "Wrong shortcut target for %s" item.label)
             trial.Back()
-            Services.program.setHotKey resets.[7].shortcutKey.Value 0 |> ignore)
+            Services.program.setHotKey (List.last resets).shortcutKey.Value 0 |> ignore)
         // Moving through a setting's values shows each; Esc puts back the one it had.
         let style() = api.getValue "tabStyle" :?> string
         let before = style()

@@ -1345,6 +1345,8 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                 let captured = Dictionary<IntPtr,GroupLayout list * Rect>()
                 // The tabs as the strip orders them: the group's windows alone are in no order of its own.
                 let orders = Dictionary<IntPtr,IntPtr list>()
+                let stacks = Dictionary<IntPtr,StackState>()
+                let stackFront = ResizeArray<IntPtr>()
                 let remaining = ref groups.Length
                 let finish() =
                     if groupEditorCell.value.IsNone then
@@ -1362,8 +1364,9 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                                     | _ -> [],os.windowFromHwnd(active).visibleBounds
                                 let layout = List.tryHead layouts |> Option.defaultValue GroupLayout.Single
                                 let row = GroupDraft.ofGroup info.hwnd members (members |> List.filter PinnedTabs.contains |> set) layout
+                                let state = match stacks.TryGetValue info.hwnd with true,s -> s | _ -> StackState.empty
                                 {GroupEditorRow.group=Some info.hwnd; frame=frame; active=active},
-                                GroupDraft.normalize {row with others=layouts |> List.skip (min 1 layouts.Length) |> List.choose SplitView.layoutOf})
+                                GroupDraft.normalize {row with stackState=state; others=layouts |> List.skip (min 1 layouts.Length) |> List.choose SplitView.layoutOf})
                             |> List.sortWith(byName (fun (_,g:GroupDraft) -> nameOf (List.head g.tabs)))
                         let loose = loose |> List.sortWith(byName nameOf)
                         let drafts = rows |> List.map snd
@@ -1376,7 +1379,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                         let front = if hwnd=IntPtr.Zero then None else Some(os.windowFromHwnd(hwnd).visibleBounds)
                         let temporary = windows |> List.choose(fun w ->
                             if Services.filter.getIsTabbingEnabledForProcess(this.appKey w.hwnd) then None else Some w.hwnd) |> set
-                        let editor = GroupEditorForm(draft,rows |> List.map fst,windows,None,?front=front,appKey=this.appKey,originalTitle=(title >> WindowTitle.tabName),temporary=temporary,previews=(Services.settings.getValue "groupEditorPreviews" :?> bool))
+                        let editor = GroupEditorForm(draft,rows |> List.map fst,windows,None,?front=front,appKey=this.appKey,stackMode=settingsManager.settings.tabStacking,stackFront=List.ofSeq stackFront,originalTitle=(title >> WindowTitle.tabName),temporary=temporary,previews=(Services.settings.getValue "groupEditorPreviews" :?> bool))
                         editor.PreviewChanged.Add(fun value -> Services.settings.setValue("groupEditorPreviews",box value))
                         let previewSubscription = Services.settings.notifyValue "groupEditorPreviews" (fun value -> editor.SetPreviews(unbox value))
                         editor.Ended.Add(fun () -> previewSubscription.Dispose())
@@ -1392,10 +1395,12 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                                 with _ -> None)
                             ui.asyncInvoke(fun () -> editor.SetLoadedIcons icons)) |> ignore
                 for info in groups do
-                    info.captureLayout(fun result ->
+                    info.captureEditorLayout(fun result ->
                         (match result with
-                         | Some(_,_,order,split) ->
+                         | Some(order,split,state,front) ->
                              orders.[info.hwnd] <- order
+                             stacks.[info.hwnd] <- state
+                             stackFront.AddRange front
                              (match split with
                               | Some(_,frame,panes) -> captured.[info.hwnd] <- (SplitPersistence.rebuildAll panes,frame)
                               | None -> ())
@@ -2091,8 +2096,9 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
             windowNameOverride.tryFind(hwnd).bind(id)
 
         member _.getTabIcon hwnd = windowIcons.TryFind hwnd
-        member _.setTabIcon(hwnd,path) =
-            windowIcons <- match path with Some path -> windowIcons.Add(hwnd,path) | None -> windowIcons.Remove hwnd
+        member _.setTabIcons(windows,path) =
+            for hwnd in windows do
+                windowIcons <- windowIcons.Change(hwnd,fun _ -> path)
             saveWindowCustomizations()
             path |> Option.iter(fun path ->
                 let root = settingsManager.settingsJson
@@ -2100,8 +2106,8 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                 settingsManager.settingsJson <- root)
 
         member _.getTabColorOverride hwnd = windowColors.getOverride hwnd
-        member _.setTabColorOverride((hwnd,color)) =
-            windowColors.setOverride hwnd color
+        member _.setTabColorOverrides changes =
+            for hwnd,color in changes do windowColors.setOverride hwnd color
             saveWindowCustomizations()
 
         member x.getTabColor(hwnd,peers) =
@@ -2298,11 +2304,9 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
 
         // As a tab dragged out onto the desktop: marked as dropped, it starts a group by hand when
         // the next scan finds it on its own.
-        member _.moveTabTargets hwnd =
-            match (Commands.find "move-tab-to-group").Value.run hwnd with
-            | Choose choices ->
-                choices |> List.map(fun choice -> choice.label,choice.windows,(fun () -> choice.run() |> ignore))
-            | _ -> []
+        member _.moveTabTargets windows =
+            Commands.moveTabChoices windows
+            |> List.map(fun choice -> choice.label,choice.windows,(fun () -> choice.run() |> ignore))
         member x.detachTab hwnd =
             this.desktop.groups.tryFind(fun group -> group.windows.contains((=)hwnd)) |> Option.iter(fun group ->
                 if (group :?> GroupInfo).isTemporaryTab hwnd then
@@ -2339,8 +2343,8 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                     if not members.IsEmpty then
                         let strip,order = match target with Some(h,order) -> Some h,order | None -> None,members
                         let deferSplit = strip.IsNone && batch.split.IsSome
-                        let step = {group=strip; tabs=order; appArrivals=Set.empty; joining=(if strip=Some batch.source then [] else members); reorder=true; parkedLayouts=None; layout=(if strip=Some batch.source || deferSplit then None else batch.split |> Option.map Split)}
-                        GroupEditorApply.drop step (fun outcome ->
+                        let step = {group=strip; tabs=order; appArrivals=Set.empty; stackChange=None; joining=(if strip=Some batch.source then [] else members); reorder=true; parkedLayouts=None; layout=(if strip=Some batch.source || deferSplit then None else batch.split |> Option.map Split)}
+                        GroupEditorApply.drop step batch.stacks batch.memberDrag.IsSome (fun outcome ->
                             let (Tab grabbed) = batch.grabbed.tab
                             if strip.IsNone && not(List.contains grabbed outcome.skipped) then
                                 this.desktop.groups.tryFind(fun g -> g.windows.contains((=) grabbed))

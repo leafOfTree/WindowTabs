@@ -103,9 +103,9 @@ type DispatchedProgram(inner:IProgram, dispatcher:IDispatcher) =
         // Reads an immutable snapshot; called by tab strips on every title change.
         member _.getWindowNameOverride hwnd = inner.getWindowNameOverride hwnd
         member _.getTabIcon hwnd = inner.getTabIcon hwnd
-        member _.setTabIcon(hwnd,path) = dispatcher.Send(fun () -> inner.setTabIcon(hwnd,path))
+        member _.setTabIcons(windows,path) = dispatcher.Send(fun () -> inner.setTabIcons(windows,path))
         member _.getTabColorOverride hwnd = inner.getTabColorOverride hwnd
-        member _.setTabColorOverride value = dispatcher.Send(fun () -> inner.setTabColorOverride value)
+        member _.setTabColorOverrides values = dispatcher.Send(fun () -> inner.setTabColorOverrides values)
         member _.getTabColor(hwnd,peers) = dispatcher.Send(fun () -> inner.getTabColor(hwnd,peers))
         member _.getTabColors(hwnds,peers) = dispatcher.Send(fun () -> inner.getTabColors(hwnds,peers))
         member _.getGroupColor hwnd = dispatcher.Send(fun () -> inner.getGroupColor hwnd)
@@ -137,8 +137,8 @@ type DispatchedProgram(inner:IProgram, dispatcher:IDispatcher) =
         member _.saveWorkspace() = dispatcher.Post(fun () -> inner.saveWorkspace())
         member _.restoreWorkspace() = dispatcher.Post(fun () -> inner.restoreWorkspace())
         member _.restoreWorkspaceNamed name = dispatcher.Post(fun () -> inner.restoreWorkspaceNamed name)
-        member _.moveTabTargets hwnd = dispatcher.Send(fun () ->
-            inner.moveTabTargets hwnd |> List.map(fun (name,apps,move) -> name,apps,(fun () -> dispatcher.Post(move))))
+        member _.moveTabTargets windows = dispatcher.Send(fun () ->
+            inner.moveTabTargets windows |> List.map(fun (name,apps,move) -> name,apps,(fun () -> dispatcher.Post(move))))
         member _.detachTab hwnd = dispatcher.Post(fun () -> inner.detachTab hwnd)
         member _.editGroups hwnd = dispatcher.Post(fun () -> inner.editGroups hwnd)
         member _.windowShortcuts() = dispatcher.Send(fun () -> inner.windowShortcuts())

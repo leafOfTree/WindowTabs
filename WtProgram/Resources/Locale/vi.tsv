@@ -217,6 +217,18 @@ TabMenu.renameTab	Đổi tên
 TabMenu.restoreTabName	Đặt lại tên
 TabMenu.pinTab	Ghim
 TabMenu.unpinTab	Bỏ ghim
+TabMenu.stack	Chồng thẻ
+TabMenu.stackDisplay	Cách hiển thị chồng thẻ
+TabMenu.selectedTabs	Các thẻ đã chọn ({0})
+TabMenu.moveSelected	Chuyển các thẻ đã chọn sang nhóm…
+TabMenu.stackByApp	Xếp chồng theo ứng dụng
+TabMenu.stackSelected	Xếp chồng các thẻ đã chọn
+TabMenu.addToStack	Thêm thẻ vào chồng thẻ
+TabMenu.removeFromStack	Lấy thẻ ra khỏi chồng thẻ
+TabMenu.addSelectedToStack	Thêm các thẻ đã chọn vào chồng thẻ
+TabMenu.removeSelectedFromStack	Lấy các thẻ đã chọn ra khỏi chồng thẻ
+TabMenu.mergeStacks	Gộp vào chồng thẻ khác
+TabMenu.unstack	Tách chồng thẻ này
 TabMenu.sortTabs	Sắp xếp theo ứng dụng và tiêu đề
 TabMenu.combineTaskbarIcons	Gộp biểu tượng trên thanh tác vụ
 TabMenu.combineBlockedPermissions	Không thể gộp biểu tượng. Hãy kiểm tra xem WindowTabs và tất cả ứng dụng trong nhóm có chạy với cùng cấp quyền hay không.
@@ -337,6 +349,10 @@ Settings.unifiedBackground.caption	Màu nền
 Settings.unifiedBackground.keywords	thanh thẻ chủ đề thanh tiêu đề nền màu
 Settings.standardBar	Tiêu chuẩn
 Settings.unifiedBar	Toàn chiều rộng
+Settings.tabStacking	Xếp chồng thẻ theo ứng dụng
+Settings.tabStacking.description	Trong mỗi nhóm, nhấp vào con số để xem các thẻ của cùng một ứng dụng.
+Settings.stackDropdown	Danh sách thả xuống
+Settings.stackAccordion	Đàn xếp
 Settings.tabBarMode.caption	Chế độ thanh thẻ
 Settings.tabBarMode.description	Ở chế độ Toàn chiều rộng, thanh thẻ phía trên trải dài đến cả hai mép cửa sổ.
 Settings.tabBarMode.keywords	toàn chiều rộng tiêu chuẩn phía trên thanh tiêu đề mép
@@ -589,6 +605,7 @@ Appearance.dark	Tối
 Appearance.explorerPreview	Xem trước chủ đề File Explorer
 Appearance.tabColors	Màu các thẻ
 Appearance.show	Hiển thị
+Appearance.tabBar	Thanh thẻ
 Appearance.colorPreset	Bộ màu định sẵn
 Appearance.custom	Tùy chỉnh
 Appearance.switcherMagic	Thẻ Magic
@@ -724,6 +741,7 @@ Commands.moveTabToGroup.description	Chọn nhóm đích cho thẻ hiện tại. 
 Commands.moveTabToGroup.keywords	gộp chuyển
 Commands.restoreAllGroupDefaults	Đặt lại tất cả
 Commands.groupNote	Chỉ áp dụng cho nhóm này. Giá trị mặc định trong Cài đặt áp dụng cho các nhóm mới.
+Commands.stackDisplay.description	Chọn cách mở chồng thẻ này mà không thay đổi các chồng khác.
 Commands.iconsOnly.description	Ẩn tiêu đề các thẻ trong nhóm này. Chạy lại lệnh để hiện tiêu đề.
 Commands.iconsOnly.keywords	tiêu đề thu gọn
 Commands.groupTopmost.caption	Luôn hiển thị cửa sổ hoặc nhóm trên cùng
@@ -790,6 +808,9 @@ GroupEditor.noNewWindow	Ứng dụng không mở cửa sổ mới. Có thể ứ
 GroupEditor.temporaryTab	Thẻ tạm thời. Quy tắc ứng dụng không thay đổi.
 GroupEditor.undo	Hoàn tác (Ctrl+Z)
 GroupEditor.redo	Làm lại (Ctrl+Y)
+GroupEditor.moveLeft	Di chuyển sang trái (Alt+←)
+GroupEditor.moveRight	Di chuyển sang phải (Alt+→)
+GroupEditor.multiSelect	Chọn nhiều
 GroupEditor.groupByApp	Nhóm theo ứng dụng
 GroupEditor.previews	Hiện bản xem trước
 GroupEditor.previewSetting.caption	Xem trước cửa sổ trong trình chỉnh sửa nhóm

@@ -47,6 +47,10 @@ module Theme =
     /// custom palette can put a dark bar in the light theme. 0.179 is where black and white
     /// text are equally readable.
     let darkBar (bar:Color) = TextContrast.luminance bar < 0.179
+    let stackAccent surface =
+        if SystemInformation.HighContrast then SystemColors.Highlight
+        elif darkBar surface then Color.FromArgb(181,164,241)
+        else Color.FromArgb(101,77,169)
     /// "palette:N" for a palette colour, "#RRGGBB" for a custom one.
     let parseTabColor (value:string) =
         let invariant = Globalization.CultureInfo.InvariantCulture

@@ -217,6 +217,18 @@ TabMenu.renameTab	إعادة تسمية
 TabMenu.restoreTabName	إعادة تعيين الاسم
 TabMenu.pinTab	تثبيت
 TabMenu.unpinTab	إلغاء تثبيت علامة التبويب
+TabMenu.stack	تكديس
+TabMenu.stackDisplay	عرض المكدس
+TabMenu.selectedTabs	علامات التبويب المحددة ({0})
+TabMenu.moveSelected	نقل علامات التبويب المحددة إلى مجموعة…
+TabMenu.stackByApp	تكديس حسب التطبيق
+TabMenu.stackSelected	تكديس علامات التبويب المحددة
+TabMenu.addToStack	إضافة علامة التبويب إلى مكدس
+TabMenu.removeFromStack	إزالة علامة التبويب من المكدس
+TabMenu.addSelectedToStack	إضافة علامات التبويب المحددة إلى مكدس
+TabMenu.removeSelectedFromStack	إزالة علامات التبويب المحددة من المكدس
+TabMenu.mergeStacks	دمج في مكدس آخر
+TabMenu.unstack	فك هذا المكدس
 TabMenu.sortTabs	ترتيب حسب التطبيق والعنوان
 TabMenu.combineTaskbarIcons	دمج أيقونات شريط المهام
 TabMenu.combineBlockedPermissions	لم تُدمج الأيقونات. تحقق من أن WindowTabs وجميع تطبيقات المجموعة تعمل بالصلاحيات نفسها.
@@ -337,6 +349,10 @@ Settings.unifiedBackground.caption	لون الخلفية
 Settings.unifiedBackground.keywords	علامات التبويب سمة شريط العنوان خلفية لون
 Settings.standardBar	قياسي
 Settings.unifiedBar	العرض الكامل
+Settings.tabStacking	تكديس علامات التبويب حسب التطبيق
+Settings.tabStacking.description	في كل مجموعة، انقر على الرقم لرؤية علامات تبويب التطبيق نفسه.
+Settings.stackDropdown	قائمة منسدلة
+Settings.stackAccordion	أكورديون
 Settings.tabBarMode.caption	وضع شريط علامات التبويب
 Settings.tabBarMode.description	في وضع العرض الكامل، يمتد شريط علامات التبويب العلوي من حافة النافذة إلى الأخرى.
 Settings.tabBarMode.keywords	العرض الكامل قياسي أعلى شريط العنوان
@@ -589,6 +605,7 @@ Appearance.dark	داكن
 Appearance.explorerPreview	معاينة سمة مستكشف الملفات
 Appearance.tabColors	ألوان علامات التبويب
 Appearance.show	عرض
+Appearance.tabBar	شريط علامات التبويب
 Appearance.colorPreset	مجموعة ألوان جاهزة
 Appearance.custom	مخصص
 Appearance.switcherMagic	بطاقات Magic
@@ -724,6 +741,7 @@ Commands.moveTabToGroup.description	اختر المجموعة التي تريد 
 Commands.moveTabToGroup.keywords	انضمام
 Commands.restoreAllGroupDefaults	استعادة الكل
 Commands.groupNote	ينطبق التغيير على هذه المجموعة فقط. لتغيير القيمة الافتراضية للمجموعات الجديدة، افتح الإعدادات.
+Commands.stackDisplay.description	اختر طريقة فتح هذا المكدس دون تغيير المكدسات الأخرى.
 Commands.iconsOnly.description	يخفي عناوين علامات التبويب في هذه المجموعة. نفّذ الأمر مرة أخرى لإظهارها.
 Commands.iconsOnly.keywords	عناوين مضغوط
 Commands.groupTopmost.caption	إبقاء النافذة أو المجموعة في المقدمة
@@ -790,6 +808,9 @@ GroupEditor.noNewWindow	لم يفتح التطبيق نافذة جديدة. قد
 GroupEditor.temporaryTab	علامة تبويب مؤقتة. لن تتغيّر قواعد التطبيقات.
 GroupEditor.undo	تراجع (Ctrl+Z)
 GroupEditor.redo	إعادة (Ctrl+Y)
+GroupEditor.moveLeft	نقل إلى اليسار (Alt+←)
+GroupEditor.moveRight	نقل إلى اليمين (Alt+→)
+GroupEditor.multiSelect	تحديد متعدد
 GroupEditor.groupByApp	تجميع حسب التطبيق
 GroupEditor.previews	عرض المعاينات
 GroupEditor.previewSetting.caption	معاينات النوافذ في محرر المجموعات

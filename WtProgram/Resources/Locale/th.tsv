@@ -217,6 +217,18 @@ TabMenu.renameTab	เปลี่ยนชื่อ
 TabMenu.restoreTabName	รีเซ็ตชื่อ
 TabMenu.pinTab	ปักหมุด
 TabMenu.unpinTab	เลิกปักหมุด
+TabMenu.stack	กองแท็บ
+TabMenu.stackDisplay	รูปแบบการแสดงกองแท็บ
+TabMenu.selectedTabs	เลือกไว้ {0} แท็บ
+TabMenu.moveSelected	ย้ายแท็บที่เลือกไปยังกลุ่ม…
+TabMenu.stackByApp	ซ้อนตามแอป
+TabMenu.stackSelected	ซ้อนแท็บที่เลือก
+TabMenu.addToStack	เพิ่มแท็บลงในกองแท็บ
+TabMenu.removeFromStack	นำแท็บออกจากกองแท็บ
+TabMenu.addSelectedToStack	เพิ่มแท็บที่เลือกลงในกองแท็บ
+TabMenu.removeSelectedFromStack	นำแท็บที่เลือกออกจากกองแท็บ
+TabMenu.mergeStacks	รวมกับกองแท็บอื่น
+TabMenu.unstack	แยกกองแท็บนี้
 TabMenu.sortTabs	เรียงตามแอปและชื่อหน้าต่าง
 TabMenu.combineTaskbarIcons	รวมไอคอนบนแถบงาน
 TabMenu.combineBlockedPermissions	ไม่ได้รวมไอคอน โปรดตรวจสอบว่า WindowTabs และแอปทั้งหมดในกลุ่มทำงานด้วยสิทธิ์ระดับเดียวกันหรือไม่
@@ -337,6 +349,10 @@ Settings.unifiedBackground.caption	สีพื้นหลัง
 Settings.unifiedBackground.keywords	แถบแท็บ ธีม แถบชื่อเรื่อง พื้นหลัง สี
 Settings.standardBar	มาตรฐาน
 Settings.unifiedBar	เต็มความกว้าง
+Settings.tabStacking	ซ้อนแท็บตามแอป
+Settings.tabStacking.description	คลิกตัวเลขในแต่ละกลุ่มเพื่อดูแท็บจากแอปเดียวกัน
+Settings.stackDropdown	รายการดรอปดาวน์
+Settings.stackAccordion	แอคคอร์เดียน
 Settings.tabBarMode.caption	โหมดแถบแท็บ
 Settings.tabBarMode.description	ในโหมดเต็มความกว้าง แถบแท็บด้านบนจะขยายไปจนถึงขอบหน้าต่างทั้งสองด้าน
 Settings.tabBarMode.keywords	เต็มความกว้าง มาตรฐาน ด้านบน แถบชื่อเรื่อง ขอบ
@@ -589,6 +605,7 @@ Appearance.dark	มืด
 Appearance.explorerPreview	ตัวอย่างธีม File Explorer
 Appearance.tabColors	สีของแท็บ
 Appearance.show	แสดง
+Appearance.tabBar	แถบแท็บ
 Appearance.colorPreset	ชุดสีสำเร็จรูป
 Appearance.custom	กำหนดเอง
 Appearance.switcherMagic	การ์ด Magic
@@ -724,6 +741,7 @@ Commands.moveTabToGroup.description	เลือกกลุ่มที่จ�
 Commands.moveTabToGroup.keywords	รวม ย้าย
 Commands.restoreAllGroupDefaults	รีเซ็ตทั้งหมด
 Commands.groupNote	ใช้เฉพาะกับกลุ่มนี้ ค่าเริ่มต้นในการตั้งค่าจะใช้กับกลุ่มใหม่
+Commands.stackDisplay.description	เลือกวิธีเปิดกองแท็บนี้โดยไม่เปลี่ยนกองอื่น
 Commands.iconsOnly.description	ซ่อนชื่อแท็บในกลุ่มนี้ เรียกใช้คำสั่งอีกครั้งเพื่อแสดงชื่อแท็บ
 Commands.iconsOnly.keywords	ชื่อแท็บ กะทัดรัด
 Commands.groupTopmost.caption	ให้หน้าต่างหรือกลุ่มอยู่ด้านบนเสมอ
@@ -790,6 +808,9 @@ GroupEditor.noNewWindow	แอปไม่ได้เปิดหน้าต�
 GroupEditor.temporaryTab	แท็บชั่วคราว กฎของแอปจะไม่เปลี่ยนแปลง
 GroupEditor.undo	เลิกทำ (Ctrl+Z)
 GroupEditor.redo	ทำซ้ำ (Ctrl+Y)
+GroupEditor.moveLeft	ย้ายไปทางซ้าย (Alt+←)
+GroupEditor.moveRight	ย้ายไปทางขวา (Alt+→)
+GroupEditor.multiSelect	เลือกหลายรายการ
 GroupEditor.groupByApp	จัดกลุ่มตามแอป
 GroupEditor.previews	แสดงตัวอย่าง
 GroupEditor.previewSetting.caption	ตัวอย่างหน้าต่างในตัวแก้ไขกลุ่ม

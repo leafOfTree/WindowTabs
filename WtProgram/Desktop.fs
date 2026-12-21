@@ -42,7 +42,8 @@ type GroupChoicesShown = {
     inheritWidth:bool; inheritIcons:bool; inheritTaskbar:bool; columnWidth:int
     dock:TabDock; alignment:Bemo.TabAlignment; placed:bool; autoHide:string option; iconOnly:bool
     alwaysOnTop:bool; keepWindowSizes:bool; transparentMode:bool
-    border:GroupBorderStyle; followsGlobalBorder:bool }
+    border:GroupBorderStyle; followsGlobalBorder:bool
+    stackByApp:bool option }
 
 module SwitchActivation =
     let shouldRetry previous target current = current=previous && current<>target
@@ -83,6 +84,8 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
         | _ -> ()
     let mutable _isExited = 0
     let shownChoicesChangedEvent = Event<unit>()
+    let mutable stackStyles = Map.empty<IntPtr,StackStyle>
+    let mutable onlyFoldedStack = false
     let initialAppearance = ThemeService.currentAppearance()
     let (_group, invoker) = ThreadHelper.startOnThreadAndWait <| fun() ->
         let plugins = List2<_>([
@@ -155,6 +158,12 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
     /// The group's choices as last read, for the palette to show beside its commands. Main thread only.
     member val shownChoices : GroupChoicesShown option = None with get,set
     member _.shownChoicesChanged = shownChoicesChangedEvent.Publish
+    member internal _.stackStyle hwnd = stackStyles.TryFind hwnd
+    member internal _.hasOnlyFoldedStack = onlyFoldedStack
+    member internal _.setStackCommands(styles,folded) =
+        stackStyles <- styles
+        onlyFoldedStack <- folded
+        shownChoicesChangedEvent.Trigger()
     /// Reads them on the group's thread, after anything queued there, then calls `read` back on
     /// the main thread. Never waited for: a group's thread may be waiting on the main one.
     member this.readShownChoices(read:unit -> unit) =
@@ -171,6 +180,7 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
                            placed=ts.position.IsSome
                            autoHide=Option.ofObj(_group.bb.read<string>("autoHideMode",null))
                            iconOnly=ts.isIconOnly
+                           stackByApp=ts.stackByAppChoice
                            alwaysOnTop=_group.alwaysOnTop
                            border=_group.borderStyle
                            followsGlobalBorder=_group.borderOverrideStyle.IsNone
@@ -182,9 +192,9 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
                     this.shownChoices <- shown
                     shownChoicesChangedEvent.Trigger()
                 read()))
-    /// The group's tab layout, its tabs in the strip's order and its split, read on the group's
-    /// thread. Complete on the main STA, including when the group exits before its queued read.
-    member this.captureLayout(callback:(GroupTabLayout * GroupBehavior * IntPtr list * (bool * Rect * (IntPtr * SavedPane) list) option) option -> unit) =
+    /// Read a consistent snapshot on the group's thread. Complete on the main STA even if
+    /// the group exits before the queued read.
+    member private this.captureSnapshot(read:unit -> 'T,callback:'T option -> unit) =
         let mutable completed = false
         let mutable subscription : IDisposable option = None
         let complete result =
@@ -195,8 +205,14 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
         subscription <- Some(_group.exited.Subscribe(fun () -> desktopDispatcher.Post(fun () -> complete None)))
         if this.isExited then complete None
         else this.invokeGroup(fun () ->
-            let layout = _group.tabLayout,_group.behavior,_group.lorder.list,_group.savedSplit
+            let layout = read()
             desktopDispatcher.Post(fun () -> complete (Some layout)))
+
+    member this.captureLayout(callback) =
+        this.captureSnapshot((fun () -> _group.tabLayout,_group.behavior,_group.lorder.list,_group.savedSplit),callback)
+
+    member internal this.captureEditorLayout(callback) =
+        this.captureSnapshot((fun () -> _group.lorder.list,_group.savedSplit,_group.ts.stackSnapshot,_group.zorder.value.list),callback)
 
     member this.captureTabLayout(callback:GroupTabLayout option -> unit) =
         this.captureLayout(fun captured -> callback (captured |> Option.map(fun (layout,_,_,_) -> layout)))
@@ -392,6 +408,11 @@ type Desktop(notify:IDesktopNotification, settings:ISettings, dispatcher:IDispat
             group.group.closing.Add(fun _ -> changed())
             group.group.madeByHand.Add changed
             TabStripDecorator(group.group).ignore
+            group.group.ts.watchStackCommands(fun snapshot ->
+                dispatcher.Post(fun () ->
+                    if not group.isExited then
+                        group.setStackCommands snapshot
+                        changedEvent.Trigger ig))
         group
 
     member private this.createGroup(enableSuperBar) = this.createGroupInfo(enableSuperBar).cast<IGroup>()
@@ -406,6 +427,7 @@ type Desktop(notify:IDesktopNotification, settings:ISettings, dispatcher:IDispat
         old.isRetiring <- true
         old.invokeGroup <| fun() ->
             let choices = old.group.menuChoices
+            let stacks = old.group.ts.stackSnapshot
             let layouts = old.group.layouts
             let frame = old.group.layoutFrame
             dispatcher.Post <| fun() ->
@@ -431,7 +453,11 @@ type Desktop(notify:IDesktopNotification, settings:ISettings, dispatcher:IDispat
                         let attached _ =
                             remaining.Value <- remaining.Value-1
                             if remaining.Value=0 then
-                                newGroup.group.restoreLayouts(layouts,frame)
+                                // Removing the penultimate member clears the last one's window property.
+                                // Recover the original choices once all surviving windows are attached.
+                                newGroup.group.ts.withUpdate(fun () ->
+                                    newGroup.group.restoreLayouts(layouts,frame)
+                                    newGroup.group.ts.applyStackEdits(StackState.empty,stacks))
                         group.windows.iter <| fun hwnd ->
                             newGroup.addAfterDetaching(old,hwnd,afterAdd=attached))
 
@@ -554,6 +580,8 @@ type Desktop(notify:IDesktopNotification, settings:ISettings, dispatcher:IDispat
     member private this.joinWhole(source:GroupInfo,group:GroupInfo,hwnd,index,landed) =
         source.invokeGroup(fun () ->
             let order = source.group.lorder.list
+            let stacks = source.group.ts.stackSnapshot
+            let automatic = source.group.ts.automaticStacks
             dispatcher.Post(fun () ->
                 if not group.isExited && not group.isRetiring && not source.isRetiring then
                     // Counted on the group's thread, where each `afterAdd` runs.
@@ -566,7 +594,13 @@ type Desktop(notify:IDesktopNotification, settings:ISettings, dispatcher:IDispat
                             if left.Value=0 then
                                 if joined.Count>0 then
                                     group.group.joinedByHand()
-                                    TitleBarJoin.settle group.group (order |> List.filter joined.Contains) hwnd index
+                                    let moved = order |> List.filter joined.Contains
+                                    let strip = group.group.ts
+                                    strip.withUpdate(fun () ->
+                                        TitleBarJoin.settle group.group moved hwnd index
+                                        let before = strip.stackSnapshot
+                                        strip.applyStackEdits(before,before.import moved stacks)
+                                        strip.acceptStacks automatic)
                                 landed()))))
 
     /// A window joins the group, leaving the group it was in, and `fill` runs on the group's

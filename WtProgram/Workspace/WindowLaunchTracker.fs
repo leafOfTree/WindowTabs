@@ -25,6 +25,7 @@ type private PendingLaunch =
       item:GroupTemplateItem
       child:Process option
       before:Set<IntPtr>
+      preloadedFolders:Map<IntPtr,int>
       emptyFrames:Set<IntPtr>
       freshProcess:bool
       folder:string option
@@ -72,6 +73,7 @@ type WindowLaunchTracker(?start:GroupTemplateItem -> Process, ?timeout:TimeSpan,
             let info =
                 match kind with
                 | WorkspaceBatch batch when not batch.session -> WindowLaunch.startInfo item
+                | NewTab _ when AppIdentity.same item.target "explorer.exe" -> WindowLaunch.startInfo item
                 | Template _ -> WindowLaunch.startInfo item
                 | _ -> WindowLaunch.shellInfo item.target
             Process.Start info
@@ -89,6 +91,20 @@ type WindowLaunchTracker(?start:GroupTemplateItem -> Process, ?timeout:TimeSpan,
     let isExplorer (window:Window) =
         let name = window.className
         name="CabinetWClass" || name="ExploreWClass"
+    /// Explorer can prepare its next folder window before New tab is pressed.
+    /// Keep visible, minimized and already grouped windows out of the candidate set.
+    let preloadedFolders kind target (windows:Window list) =
+        let newFolder =
+            match kind with
+            | NewTab anchor -> isExplorer (os.windowFromHwnd anchor)
+            | WorkspaceBatch batch -> batch.onePerItem && AppIdentity.same target "explorer.exe"
+            | _ -> false
+        if not newFolder then Map.empty else
+        windows |> List.choose(fun w ->
+            if w.isVisible || not (isExplorer w) || w.isMinimized || WindowCloaking.IsCloaked w.hwnd ||
+               (WindowGroupToken.read w.hwnd).IsSome ||
+               Services.desktop.groups.list |> List.exists(fun group -> group.windows.contains((=) w.hwnd)) then None
+            else Some(w.hwnd,w.pid.pid)) |> Map.ofList
     let pendingFolder hwnd =
         active |> Seq.exists(fun run ->
             not (closed run) &&
@@ -145,7 +161,9 @@ type WindowLaunchTracker(?start:GroupTemplateItem -> Process, ?timeout:TimeSpan,
                     invalidOp (tr Strings.GroupTemplates.hostOnly)
                 let folder = if isNull package && WindowLaunch.isFolder item.target then Some item.target else None
                 let handoff = if folder.IsSome || WindowsAppsIcon.matches item.target then None else WindowLaunch.handoffTarget associated item.target
-                let before = os.windowsInZorder.list |> List.map(fun window -> window.hwnd) |> Set.ofList
+                let windows = os.windowsInZorder.list
+                let before = windows |> List.map(fun window -> window.hwnd) |> Set.ofList
+                let preloaded = preloadedFolders run.kind item.target windows
                 let emptyFrames = if item.appId="" then Set.empty else WindowLaunch.emptyFrames()
                 let started = DateTime.UtcNow
                 let child = startItem run.kind package item |> Option.ofObj
@@ -169,7 +187,7 @@ type WindowLaunchTracker(?start:GroupTemplateItem -> Process, ?timeout:TimeSpan,
                 // The latest launch has the most restrictive snapshot. Match it first
                 // so a shared process's newer window cannot consume the older slot.
                 run.waiting <-
-                    { index=index; item=item; child=child; before=before; emptyFrames=emptyFrames; freshProcess=freshProcess
+                    { index=index; item=item; child=child; before=before; preloadedFolders=preloaded; emptyFrames=emptyFrames; freshProcess=freshProcess
                       folder=folder; handoff=handoff
                       checkedHandoff=false; matchedAt=TimeSpan.Zero
                       attaching=None; checking=false; attached=false } :: run.waiting
@@ -223,7 +241,13 @@ type WindowLaunchTracker(?start:GroupTemplateItem -> Process, ?timeout:TimeSpan,
                 let batchRun = match run.kind with WorkspaceBatch _ -> true | _ -> false
                 if closed run || (not batchRun && not tabbable) then None else
                 run.waiting |> List.tryPick(fun launch ->
-                    let wasOpen = launch.before.Contains window.hwnd
+                    // Only the same hidden Explorer frame becoming visible may pass the
+                    // snapshot check. The process and handoff checks still apply below.
+                    let activated =
+                        match launch.preloadedFolders.TryFind window.hwnd with
+                        | Some pid -> window.isVisible && window.pid.pid=pid && isExplorer window && not (WindowCloaking.IsCloaked window.hwnd)
+                        | None -> false
+                    let wasOpen = launch.before.Contains window.hwnd && not activated
                     let wasEmpty = wasOpen && launch.emptyFrames.Contains window.hwnd
                     if (launch.attaching.IsSome && not collecting) || (wasOpen && not (wasEmpty && launch.freshProcess)) then None else
                     let pid = launch.child |> Option.bind(fun child -> try if child.HasExited then None else Some child.Id with _ -> None)
@@ -277,8 +301,8 @@ type WindowLaunchTracker(?start:GroupTemplateItem -> Process, ?timeout:TimeSpan,
             | Template _,Some(_,None) -> run.residents.Remember(launch.handoff,window.pid.pid,path.Value)
             | _ -> ()
             if DebugLog.enabled then
-                DebugLog.writef "Window launch matched: index=%d hwnd=%A handoff=%b reusedEmptyFrame=%b"
-                    launch.index window.hwnd direct.IsNone (launch.emptyFrames.Contains window.hwnd)
+                DebugLog.writef "Window launch matched: index=%d hwnd=%A handoff=%b reusedEmptyFrame=%b preloadedFolder=%b"
+                    launch.index window.hwnd direct.IsNone (launch.emptyFrames.Contains window.hwnd) (launch.preloadedFolders.ContainsKey window.hwnd)
             Some(destination :> IGroup)
 
     // Discovery can see the same HWND again after a startup style/visibility change.
@@ -428,7 +452,7 @@ type WindowLaunchTracker(?start:GroupTemplateItem -> Process, ?timeout:TimeSpan,
             run.group |> Option.iter(fun destination ->
                 let command =
                     match run.kind with
-                    | NewTab anchor -> PlaceTabAfter(snd run.placed.Head,anchor)
+                    | NewTab anchor -> PlaceNewTabAfter(snd run.placed.Head,anchor)
                     | _ -> SetTabOrder(run.placed |> List.sortBy fst |> List.map snd)
                 try (destination :> IGroup).run command
                 with ex ->

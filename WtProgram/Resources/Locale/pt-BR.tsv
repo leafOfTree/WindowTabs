@@ -217,6 +217,18 @@ TabMenu.renameTab	Renomear
 TabMenu.restoreTabName	Redefinir nome
 TabMenu.pinTab	Fixar
 TabMenu.unpinTab	Desafixar
+TabMenu.stack	Pilha
+TabMenu.stackDisplay	Exibição da pilha
+TabMenu.selectedTabs	Abas selecionadas ({0})
+TabMenu.moveSelected	Mover abas selecionadas para um grupo…
+TabMenu.stackByApp	Empilhar por aplicativo
+TabMenu.stackSelected	Empilhar abas selecionadas
+TabMenu.addToStack	Adicionar aba à pilha
+TabMenu.removeFromStack	Remover aba da pilha
+TabMenu.addSelectedToStack	Adicionar abas selecionadas à pilha
+TabMenu.removeSelectedFromStack	Remover abas selecionadas da pilha
+TabMenu.mergeStacks	Mesclar com outra pilha
+TabMenu.unstack	Desfazer esta pilha
 TabMenu.sortTabs	Ordenar por aplicativo e título
 TabMenu.combineTaskbarIcons	Combinar ícones na barra de tarefas
 TabMenu.combineBlockedPermissions	Ícones não combinados. Verifique se o WindowTabs e todos os aplicativos do grupo estão sendo executados com as mesmas permissões.
@@ -337,6 +349,10 @@ Settings.unifiedBackground.caption	Cor de fundo
 Settings.unifiedBackground.keywords	abas tema barra de título fundo cor
 Settings.standardBar	Padrão
 Settings.unifiedBar	Largura total
+Settings.tabStacking	Empilhar abas por aplicativo
+Settings.tabStacking.description	Em cada grupo, clique no número para ver as abas do mesmo aplicativo.
+Settings.stackDropdown	Lista suspensa
+Settings.stackAccordion	Acordeão
 Settings.tabBarMode.caption	Modo da barra de abas
 Settings.tabBarMode.description	No modo “Largura total”, a barra de abas superior se estende até as duas bordas da janela.
 Settings.tabBarMode.keywords	largura total padrão superior barra de título bordas
@@ -589,6 +605,7 @@ Appearance.dark	Escuro
 Appearance.explorerPreview	Pré-visualização do tema do Explorador de Arquivos
 Appearance.tabColors	Cores das abas
 Appearance.show	Mostrar
+Appearance.tabBar	Barra de abas
 Appearance.colorPreset	Predefinição de cores
 Appearance.custom	Personalizada
 Appearance.switcherMagic	Cartões mágicos
@@ -724,6 +741,7 @@ Commands.moveTabToGroup.description	Escolha o grupo para o qual deseja mover a a
 Commands.moveTabToGroup.keywords	unir combinar
 Commands.restoreAllGroupDefaults	Redefinir tudo
 Commands.groupNote	A alteração vale apenas para este grupo. Para mudar o padrão dos novos grupos, abra as configurações.
+Commands.stackDisplay.description	Escolha como abrir esta pilha sem alterar as outras.
 Commands.iconsOnly.description	Oculta os títulos das abas deste grupo. Execute o comando novamente para exibi-los.
 Commands.iconsOnly.keywords	títulos compacto
 Commands.groupTopmost.caption	Manter a janela ou o grupo sempre visível
@@ -790,6 +808,9 @@ GroupEditor.noNewWindow	O aplicativo não abriu uma nova janela. Talvez ele só 
 GroupEditor.temporaryTab	Aba temporária. As regras do aplicativo não mudam.
 GroupEditor.undo	Desfazer (Ctrl+Z)
 GroupEditor.redo	Refazer (Ctrl+Y)
+GroupEditor.moveLeft	Mover para a esquerda (Alt+←)
+GroupEditor.moveRight	Mover para a direita (Alt+→)
+GroupEditor.multiSelect	Seleção múltipla
 GroupEditor.groupByApp	Agrupar por aplicativo
 GroupEditor.previews	Mostrar visualizações
 GroupEditor.previewSetting.caption	Prévias das janelas no editor de grupos

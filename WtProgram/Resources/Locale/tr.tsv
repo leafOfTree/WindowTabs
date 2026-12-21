@@ -217,6 +217,18 @@ TabMenu.renameTab	Yeniden adlandır
 TabMenu.restoreTabName	Adı sıfırla
 TabMenu.pinTab	Sabitle
 TabMenu.unpinTab	Sabitlemeyi kaldır
+TabMenu.stack	Yığın
+TabMenu.stackDisplay	Yığın görünümü
+TabMenu.selectedTabs	Seçili sekmeler ({0})
+TabMenu.moveSelected	Seçili sekmeleri gruba taşı…
+TabMenu.stackByApp	Uygulamaya göre yığınla
+TabMenu.stackSelected	Seçili sekmeleri yığınla
+TabMenu.addToStack	Sekmeyi yığına ekle
+TabMenu.removeFromStack	Sekmeyi yığından çıkar
+TabMenu.addSelectedToStack	Seçili sekmeleri yığına ekle
+TabMenu.removeSelectedFromStack	Seçili sekmeleri yığından çıkar
+TabMenu.mergeStacks	Başka bir yığınla birleştir
+TabMenu.unstack	Bu yığını dağıt
 TabMenu.sortTabs	Uygulamaya ve başlığa göre sırala
 TabMenu.combineTaskbarIcons	Görev çubuğu simgelerini birleştir
 TabMenu.combineBlockedPermissions	Simgeler birleştirilmedi. WindowTabs ve gruptaki tüm uygulamaların aynı yetkilerle çalıştığını kontrol edin.
@@ -337,6 +349,10 @@ Settings.unifiedBackground.caption	Arka plan rengi
 Settings.unifiedBackground.keywords	sekme çubuğu tema başlık çubuğu arka plan renk
 Settings.standardBar	Standart
 Settings.unifiedBar	Tam genişlik
+Settings.tabStacking	Sekmeleri uygulamaya göre yığınla
+Settings.tabStacking.description	Her grupta aynı uygulamanın sekmelerini görmek için sayıya tıklayın.
+Settings.stackDropdown	Açılır liste
+Settings.stackAccordion	Akordeon
 Settings.tabBarMode.caption	Sekme çubuğu modu
 Settings.tabBarMode.description	Tam genişlik modunda üstteki sekme çubuğu pencerenin iki kenarına kadar uzanır.
 Settings.tabBarMode.keywords	tam genişlik standart üst başlık çubuğu kenarlar
@@ -589,6 +605,7 @@ Appearance.dark	Koyu
 Appearance.explorerPreview	Dosya Gezgini tema önizlemesi
 Appearance.tabColors	Sekme renkleri
 Appearance.show	Göster
+Appearance.tabBar	Sekme çubuğu
 Appearance.colorPreset	Renk önayarı
 Appearance.custom	Özel
 Appearance.switcherMagic	Sihirli kartlar
@@ -724,6 +741,7 @@ Commands.moveTabToGroup.description	Etkin sekmenin taşınacağı grubu seçin. 
 Commands.moveTabToGroup.keywords	ekle birleştir
 Commands.restoreAllGroupDefaults	Tümünü sıfırla
 Commands.groupNote	Değişiklik yalnızca bu grup için geçerlidir. Yeni grupların varsayılan değerini değiştirmek için Ayarlar’ı açın.
+Commands.stackDisplay.description	Diğer yığınları değiştirmeden bu yığının nasıl açılacağını seçin.
 Commands.iconsOnly.description	Bu gruptaki sekme başlıklarını gizler. Başlıkları göstermek için komutu yeniden çalıştırın.
 Commands.iconsOnly.keywords	başlıklar sıkışık
 Commands.groupTopmost.caption	Pencereyi veya grubu her zaman üstte tut
@@ -790,6 +808,9 @@ GroupEditor.noNewWindow	Uygulama yeni bir pencere açmadı. Yalnızca tek bir pe
 GroupEditor.temporaryTab	Geçici sekme. Uygulama kuralları değişmez.
 GroupEditor.undo	Geri al (Ctrl+Z)
 GroupEditor.redo	Yinele (Ctrl+Y)
+GroupEditor.moveLeft	Sola taşı (Alt+←)
+GroupEditor.moveRight	Sağa taşı (Alt+→)
+GroupEditor.multiSelect	Çoklu seçim
 GroupEditor.groupByApp	Uygulamaya göre grupla
 GroupEditor.previews	Önizlemeleri göster
 GroupEditor.previewSetting.caption	Grup düzenleyicisinde pencere önizlemeleri

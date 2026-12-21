@@ -217,6 +217,18 @@ TabMenu.renameTab	Ubah nama
 TabMenu.restoreTabName	Atur ulang nama
 TabMenu.pinTab	Sematkan
 TabMenu.unpinTab	Lepas sematan
+TabMenu.stack	Tumpukan
+TabMenu.stackDisplay	Tampilan tumpukan
+TabMenu.selectedTabs	Tab terpilih ({0})
+TabMenu.moveSelected	Pindahkan tab terpilih ke grup…
+TabMenu.stackByApp	Tumpuk menurut aplikasi
+TabMenu.stackSelected	Tumpuk tab yang dipilih
+TabMenu.addToStack	Tambahkan tab ke tumpukan
+TabMenu.removeFromStack	Keluarkan tab dari tumpukan
+TabMenu.addSelectedToStack	Tambahkan tab yang dipilih ke tumpukan
+TabMenu.removeSelectedFromStack	Keluarkan tab yang dipilih dari tumpukan
+TabMenu.mergeStacks	Gabungkan dengan tumpukan lain
+TabMenu.unstack	Pisahkan tumpukan ini
 TabMenu.sortTabs	Urutkan menurut aplikasi dan judul
 TabMenu.combineTaskbarIcons	Gabungkan ikon di bilah tugas
 TabMenu.combineBlockedPermissions	Ikon tidak digabungkan. Pastikan WindowTabs dan semua aplikasi dalam grup berjalan dengan hak akses yang sama.
@@ -337,6 +349,10 @@ Settings.unifiedBackground.caption	Warna latar
 Settings.unifiedBackground.keywords	bilah tab tema bilah judul latar warna
 Settings.standardBar	Standar
 Settings.unifiedBar	Lebar penuh
+Settings.tabStacking	Tumpuk tab menurut aplikasi
+Settings.tabStacking.description	Di setiap grup, klik angka untuk melihat tab dari aplikasi yang sama.
+Settings.stackDropdown	Daftar tarik-turun
+Settings.stackAccordion	Akordeon
 Settings.tabBarMode.caption	Mode bilah tab
 Settings.tabBarMode.description	Dalam mode Lebar penuh, bilah tab di atas membentang dari tepi kiri hingga tepi kanan jendela.
 Settings.tabBarMode.keywords	lebar penuh standar atas bilah judul tepi
@@ -589,6 +605,7 @@ Appearance.dark	Gelap
 Appearance.explorerPreview	Pratinjau tema File Explorer
 Appearance.tabColors	Warna tab
 Appearance.show	Tampilkan
+Appearance.tabBar	Bilah tab
 Appearance.colorPreset	Prasetel warna
 Appearance.custom	Kustom
 Appearance.switcherMagic	Kartu ajaib
@@ -724,6 +741,7 @@ Commands.moveTabToGroup.description	Pilih grup tujuan untuk tab aktif. Cari berd
 Commands.moveTabToGroup.keywords	gabung pindah
 Commands.restoreAllGroupDefaults	Atur ulang semua
 Commands.groupNote	Hanya berlaku untuk grup ini. Nilai bawaan di Pengaturan berlaku untuk grup baru.
+Commands.stackDisplay.description	Pilih cara membuka tumpukan ini tanpa mengubah tumpukan lain.
 Commands.iconsOnly.description	Menyembunyikan judul tab dalam grup ini. Jalankan kembali perintah ini untuk menampilkannya lagi.
 Commands.iconsOnly.keywords	judul ringkas
 Commands.groupTopmost.caption	Tampilkan jendela atau grup selalu di atas
@@ -790,6 +808,9 @@ GroupEditor.noNewWindow	Aplikasi tidak membuka jendela baru. Aplikasi ini mungki
 GroupEditor.temporaryTab	Tab sementara. Aturan aplikasi tidak berubah.
 GroupEditor.undo	Urungkan (Ctrl+Z)
 GroupEditor.redo	Ulangi (Ctrl+Y)
+GroupEditor.moveLeft	Pindahkan ke kiri (Alt+←)
+GroupEditor.moveRight	Pindahkan ke kanan (Alt+→)
+GroupEditor.multiSelect	Pilih beberapa
 GroupEditor.groupByApp	Kelompokkan menurut aplikasi
 GroupEditor.previews	Tampilkan pratinjau
 GroupEditor.previewSetting.caption	Pratinjau jendela di editor grup

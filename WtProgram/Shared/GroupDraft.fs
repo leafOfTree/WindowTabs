@@ -55,7 +55,108 @@ type TabSelection(?explicitMarks:bool) =
                 else Set.union marked block
     member _.single hwnd = anchor <- Some hwnd; anchorBlock <- Set.empty; marked <- if explicitMarks then Set.empty else Set.singleton hwnd
 
-type BatchDrag = { split:SplitLayout option; frame:Rect option; source:IntPtr; members:IntPtr list; grabbed:TabDragInfo; infos:(Tab * TabInfo) list }
+/// Menus and drag previews refer to stack members by window, independent of their positions.
+type StackOperation =
+    | StackSelected of Tab list
+    | AddToStack of tabs:Tab list * target:Tab
+    | RemoveFromStack of Tab list
+    | Unstack of Tab
+
+type StackKey = AppStack of string | ManualStack of int
+type StackChoice = SeparateTab | InStack of int
+
+/// The strip and the editor share the same immutable choices. A folded stack's
+/// representative depends on activation and is never part of a draft.
+type StackState = {
+    byApp: bool option
+    choices: Map<Tab,StackChoice>
+    expanded: Set<StackKey>
+    styles: Map<StackKey,StackStyle>
+} with
+    static member empty = { byApp=None; choices=Map.empty; expanded=Set.empty; styles=Map.empty }
+    member this.automatic mode = defaultArg this.byApp (mode<>"Off")
+    member this.withByApp mode choice =
+        let next = {this with byApp=choice}
+        if next.automatic mode then next
+        else {next with expanded=next.expanded |> Set.filter(function ManualStack _ -> true | AppStack _ -> false)}
+    /// Switching back to the global value restores inheritance.
+    static member toggledByApp mode choice =
+        let inherited = mode<>"Off"
+        if defaultArg choice inherited=inherited then Some(not inherited) else None
+    member this.toggleByApp mode = this.withByApp mode (StackState.toggledByApp mode this.byApp)
+    member this.style key = this.styles.TryFind key |> Option.defaultValue FollowStackSetting
+    member this.dropdown mode key =
+        match this.style key with
+        | StackDropdown -> true
+        | StackAccordion -> false
+        | FollowStackSetting -> mode="Dropdown"
+
+    static member trim (choices:Map<Tab,StackChoice>) =
+        let sizes = choices |> Map.toList |> List.countBy snd |> Map.ofList
+        choices |> Map.filter(fun _ choice -> choice=SeparateTab || sizes.[choice]>1)
+
+    member this.freshId() =
+        let rec choose() =
+            let id = Guid.NewGuid().GetHashCode() &&& 0x3FFFFFFF
+            if id=0 || this.choices |> Map.exists(fun _ value -> value=InStack id) then choose() else id
+        choose()
+
+    member this.restrict (tabs:IntPtr list) =
+        if this.choices.IsEmpty then this else
+        let present = set tabs
+        let choices = this.choices |> Map.filter(fun (Tab h) _ -> present.Contains h) |> StackState.trim
+        let keep = function
+            | AppStack _ -> true
+            | ManualStack id -> choices |> Map.exists(fun _ choice -> choice=InStack id)
+        {this with choices=choices; expanded=Set.filter keep this.expanded; styles=Map.filter(fun key _ -> keep key) this.styles}
+
+    /// Manual ids are local to a group. Two halves of a split stack may have the same
+    /// id when the user later moves both groups into one row.
+    member this.import (members:IntPtr list) (source:StackState) =
+        let part = source.restrict members
+        let blocks = part.choices |> Map.toList |> List.groupBy snd
+        (this,blocks) ||> List.fold(fun state (choice,entries) ->
+            let add value = (state.choices,entries) ||> List.fold(fun map (tab,_) -> map.Add(tab,value))
+            match choice with
+            | SeparateTab -> {state with choices=add choice}
+            | InStack id ->
+                let next = if state.choices |> Map.exists(fun _ value -> value=choice) then state.freshId() else id
+                let before,after = ManualStack id,ManualStack next
+                {state with
+                    choices=add (InStack next)
+                    expanded=if part.expanded.Contains before then state.expanded.Add after else state.expanded
+                    styles=Map.change after (fun _ -> part.styles.TryFind before) state.styles})
+
+/// A stack travels without its group-local id. Its visible member need not be its first.
+type DraggedStack = {
+    tabs:Tab list
+    representative:Tab
+    automatic:bool
+    stackStyle:StackStyle
+    isExpanded:bool }
+
+/// The stack's original bounds stay put when a member leaves or returns during a drag.
+type StackReorder = {
+    stackBounds:Rect
+    slots:Set<Tab>
+    orderAt:Pt -> IntPtr list }
+
+/// A dropdown hands over an already moving tab. Only an expanded stack has sorting slots.
+type StackMemberDrag = {
+    sourceBounds:Rect
+    reorder:StackReorder option
+    joinAt:Pt -> (Tab * IntPtr list) option }
+
+type BatchDrag = {
+    split:SplitLayout option
+    frame:Rect option
+    source:IntPtr
+    members:IntPtr list
+    grabbed:TabDragInfo
+    infos:(Tab * TabInfo) list
+    stacks:DraggedStack list
+    memberDrag:StackMemberDrag option }
+    with member this.reorder = this.memberDrag |> Option.bind(fun memberDrag -> memberDrag.reorder)
 type BatchHitFrame = {
     order:IntPtr list
     motion:Pt
@@ -67,16 +168,24 @@ type BatchRowPreview = {
     screenBounds:Map<Tab,Pt> -> Map<Tab,Rect>
     draw:Map<Tab,Pt> -> Img }
 type IBatchSlot =
-    abstract endBatch : unit -> unit
+    abstract endBatch : localOrder:IntPtr list option * change:StackOperation option -> unit
     abstract mask : hidden:Tab list * covered:bool -> unit
     abstract slot : Pt * IntPtr list * BatchHitFrame option -> (IntPtr * IntPtr list) option
-    abstract picture : BatchDrag * IntPtr list -> BatchRowPreview
+    abstract picture : BatchDrag * IntPtr list * change:StackOperation option -> BatchRowPreview
 type IBatchMove =
     abstract drop : BatchDrag * (IntPtr * IntPtr list) option * Pt -> unit
 
 /// The strip's order the group editor asks for: the windows named, in that order, then the rest
 /// as they were; the pinned ones first either way.
 module StripOrder =
+    /// A relative move stops at the ends of the pinned or unpinned section.
+    let moveIndex isPinned order item places =
+        order |> List.tryFindIndex ((=) item) |> Option.bind(fun index ->
+            let pinned = order |> List.filter isPinned |> List.length
+            let low,high = if isPinned item then 0,pinned-1 else pinned,order.Length-1
+            let target = max low (min high (index+places))
+            if target=index then None else Some target)
+
     let arrange (isPinned:IntPtr -> bool) (current:IntPtr list) (wanted:IntPtr list) =
         let named = wanted |> List.distinct |> List.filter(fun hwnd -> List.contains hwnd current)
         let rest = current |> List.filter(fun hwnd -> not(List.contains hwnd named))
@@ -94,6 +203,7 @@ type GroupDraft = {
     group: IntPtr option
     tabs: IntPtr list
     pinned: Set<IntPtr>
+    stackState: StackState
     /// Tabs placed by the last Group by app, including ones moved here earlier in the edit.
     appArrivals: Set<IntPtr>
     others: SplitLayout list
@@ -165,7 +275,7 @@ module GroupDraft =
             | _ -> []
         let available hwnd = List.contains hwnd tabs && not (panes |> Option.exists(fun node -> (SplitTree.pathOf hwnd node).IsSome))
         let others = draft.others |> List.choose(fun s -> SplitView.prune available (Parked s) |> SplitView.layoutOf)
-        {draft with tabs=tabs; panes=panes; focused=focused; others=others}
+        {draft with tabs=tabs; panes=panes; focused=focused; others=others; stackState=draft.stackState.restrict tabs}
 
     /// A group as it stands: its strip's handle, its windows in strip order, the pinned ones
     /// and its layout, parked or not.
@@ -174,10 +284,10 @@ module GroupDraft =
             match layout with
             | Single -> None,[]
             | Split s | Parked s -> Some(Branch s.tree),s.focused
-        normalize {group=Some group; tabs=tabs; pinned=pinned; appArrivals=Set.empty; panes=panes; focused=focused; others=[]}
+        normalize {group=Some group; tabs=tabs; pinned=pinned; appArrivals=Set.empty; panes=panes; focused=focused; others=[]; stackState=StackState.empty}
 
     /// A group of one window, made in the editor.
-    let fresh hwnd = {group=None; tabs=[hwnd]; pinned=Set.empty; appArrivals=Set.empty; panes=None; focused=[]; others=[]}
+    let fresh hwnd = {group=None; tabs=[hwnd]; pinned=Set.empty; appArrivals=Set.empty; panes=None; focused=[]; others=[]; stackState=StackState.empty}
 
     /// The panes stand in the order of their tabs: the cells, first to last, take the pane
     /// windows as the strip lists them; the focus stays with its window.
@@ -408,6 +518,8 @@ module DesktopDraft =
     let private pinsOf members draft =
         let chosen = set members
         draft.groups |> List.map(fun row -> row.pinned) |> Set.unionMany |> Set.intersect chosen
+    let private carryStacks members draft (target:StackState) =
+        (target,draft.groups) ||> List.fold(fun state row -> state.import members row.stackState)
     /// The window joins the row as a tab at the index, or at the end; within its own row it moves.
     let moveToGroup hwnd target (index:int option) draft =
         if target<0 || target>=draft.groups.Length then draft
@@ -428,7 +540,8 @@ module DesktopDraft =
         let arrivals = members |> List.filter(fun h -> not(List.contains h g.tabs))
         let lifted = List.fold(fun d h -> lift h d) draft arrivals
         let pinned = Set.union g.pinned (pinsOf arrivals draft)
-        lifted |> updateGroup target (fun row -> GroupDraft.tabsInPaneOrder (GroupDraft.normalize {row with tabs=order; pinned=pinned})) |> prune
+        let stacks = carryStacks arrivals draft g.stackState
+        lifted |> updateGroup target (fun row -> GroupDraft.tabsInPaneOrder (GroupDraft.normalize {row with tabs=order; pinned=pinned; stackState=stacks})) |> prune
 
     /// The window leaves its group and stands on its own.
     let moveToLoose hwnd draft =
@@ -457,7 +570,8 @@ module DesktopDraft =
             let after =
                 draft.groups |> List.tryFindIndexBack(fun row -> List.exists chosen.Contains row.tabs)
                 |> Option.map ((+) 1) |> Option.defaultValue draft.groups.Length
-            let row = GroupDraft.normalize {GroupDraft.fresh first with tabs=members; pinned=pinsOf members draft}
+            let row = GroupDraft.normalize {GroupDraft.fresh first with tabs=members; pinned=pinsOf members draft
+                                                                        stackState=carryStacks members draft StackState.empty}
             let rest = List.fold (fun state hwnd -> lift hwnd state) draft members
             prune {rest with groups=List.insertAt after row rest.groups}
 
@@ -497,6 +611,7 @@ module DesktopDraft =
                 GroupDraft.normalize
                     {target with tabs=rows |> List.collect(fun row -> row.tabs)
                                  pinned=rows |> List.map(fun row -> row.pinned) |> Set.unionMany
+                                 stackState=(target.stackState,incoming) ||> List.fold(fun state row -> state.import row.tabs row.stackState)
                                  appArrivals=Set.union target.appArrivals arrivals
                                  others=target.others@extra})
         {draft with groups=groups; manual=manual; loose=draft.loose |> List.filter(fun h -> not(joined.Contains h))}
@@ -513,6 +628,7 @@ type GroupPlan = {
     /// Of them, the ones not in the group now.
     joining: IntPtr list
     appArrivals: Set<IntPtr>
+    stackChange: (StackState * StackState) option
     /// Whether the order needs setting once they are all in.
     reorder: bool
     /// The layout to put in place, None when it is as it was.
@@ -546,8 +662,11 @@ module DesktopPlan =
                 let others = GroupDraft.savedOthers g
                 let layout = GroupDraft.toLayout g
                 let changed = layout<>old || others<>oldOthers
-                if joining.IsEmpty && not reorder && not changed then None
+                let oldStacks = previous |> Option.map(fun row -> row.stackState) |> Option.defaultValue StackState.empty
+                let stackChange = if oldStacks=g.stackState then None else Some(oldStacks,g.stackState)
+                if joining.IsEmpty && not reorder && not changed && stackChange.IsNone then None
                 else Some {group=g.group; tabs=g.tabs; joining=joining; appArrivals=Set.intersect g.appArrivals (set joining); reorder=reorder
+                           stackChange=stackChange
                            layout=(if changed then Some layout else None)
                            parkedLayouts=(if changed then Some others else None)})
         // A deliberate addition after organizing makes its destination manual again.

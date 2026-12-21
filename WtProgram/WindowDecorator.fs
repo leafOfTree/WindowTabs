@@ -130,6 +130,17 @@ type WindowDecorator = {
     member this.sideSpan(dock:TabDock,width:int,?contentHeight:int,?alignment:TabAlignment,?maximized:bool,?position:float,?dropped:bool) : int*int =
         snd (this.sideFit(dock,width,contentHeight,alignment,maximized,position,defaultArg dropped false))
 
+    member this.sideColumn(dock,width,height,foldedHeight,alignment,maximized,position,dropped) =
+        let folded,(top,spare) = this.sideFit(dock,width,Some foldedHeight,Some alignment,Some maximized,position,dropped)
+        // A partly off-screen window can still have a fully visible folded column.
+        let first,last =
+            match this.ownerArea with
+            | Some work when not dropped && not folded.showInside ->
+                max top work.top,min (top+spare+folded.bounds.height) work.bottom
+            | _ -> top,top+spare+folded.bounds.height
+        let column = {folded=folded.bounds;top=first;spare=max 0 (last-first-folded.bounds.height)}
+        {folded with bounds=column.bounds height},column
+
     member private this.sideFit(dock:TabDock,width:int,contentHeight:int option,alignment:TabAlignment option,maximized:bool option,position:float option,dropped) =
         let source = this.windowBounds
         let left = dock=TabDockLeft

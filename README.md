@@ -46,8 +46,14 @@ It runs in the system tray.
 - Hover over the tab bar to reveal **+** and click it to open another window of the current app. Under **Settings → Appearance → Show new tab button** you can choose **Never**, **On hover** (default), or **Always**.
 - Right-click **+** to find an existing window by title or app name and add it to the group.
 - You can also drag a tab onto another tab bar to group windows, or drag it away to ungroup.
-- **Work with several tabs:** Ctrl-click to select tabs or Shift-click to select a range. Drag any selected tab to move the selection together.
+- **Work with several tabs.** Ctrl-click to select tabs or Shift-click to select a range.
+  Drag any selected tab to move the selection together. Right-click a selected tab to change
+  colours and icons, pin or unpin, stack, move or close the selection. Selected tabs share
+  one highlight and show a tick. Clear the selection to see their own colours again.
 - **Group an app automatically:** right-click its tab → **Auto-group windows**.
+- **Stack tabs within a group.** Check **Stack → Stack by app** in the tab menu, or select
+  tabs from different apps and choose **Stack → Stack selected tabs**.
+  [See how stacks work](#tab-stacks).
 - **Put the tabs where you like:** hold the right mouse button on a tab and drag the tabs
   along the window's edge, across the top or down the side. New windows of that app start
   there; **Align tabs** in the tab menu puts them back.
@@ -87,6 +93,43 @@ By default, grouped windows move and resize together. To keep their individual s
 and positions, right-click a tab → **Window behavior** → **Keep each window’s size and position**.
 Tabs hide on maximized windows; point at the tab edge to show them, or set **Auto-hide tabs**
 to **Never**.
+
+## Tab stacks
+
+A stack puts several tabs behind a single count button. Click the number to open
+the stack and again to fold it. Switching windows leaves stacks as you set them.
+[See the illustrated guide](https://windowtabs.app/guide/tabs.html#stacks).
+
+**Stack by app** affects one group. Each app with at least two eligible windows gets a
+stack, and new windows join automatically. Uncheck the option to separate automatic
+stacks. Manual stacks and tabs you removed from a stack keep their places.
+To set the default for all groups, choose **Settings → Appearance → Tab bar → Stack tabs by app**.
+It starts off. Matching the default makes a group follow future changes again.
+Pinned tabs can join a stack manually. Split panes stay separate.
+
+- **Choose how a stack opens.** Right-click a member and choose **Stack → Dropdown list**,
+  **Accordion** or **Use global settings**. An accordion opens to the right on a horizontal
+  bar and down on a side bar. Manual stacks use Accordion when automatic stacking is off.
+  Both modes follow the Windows animation preference. Membership and display choices
+  stay with open windows when WindowTabs restarts.
+- **Add or remove tabs.** **New tab** opens beside its source in the same stack.
+  **Add tab to stack** lists available stacks. **Remove tab from stack** takes a tab out.
+  Both actions work on a selection. **Dissolve this stack** separates all its members
+  and leaves their windows open.
+- **Scroll or move.** The wheel and **Next tab** and **Previous tab** follow the visible
+  tabs. A folded stack counts as one. Open an accordion to step through its members.
+  **Ctrl + scroll** and the move commands move the whole folded stack or just the
+  active member within an open accordion.
+- **Drag.** Drag the number or a folded stack to move the whole stack. Drag a member
+  out of an accordion or dropdown to place it separately on the bar, in another group
+  or on the desktop. To move between two open accordions, drop on the left or right
+  half of a member to insert before or after it. On a side bar, use the top or bottom
+  half. Press Esc to cancel.
+- **Edit groups.** Click a number to show members inline. An underline connects each
+  open stack. Drag between members to insert, onto a folded stack to append, or into
+  a gap between stacks to take a tab out. To combine stacks, right-click the number
+  and choose **Merge into another stack**. Choose **Save** to apply the changes.
+  Opening a stack in the editor leaves its desktop view unchanged.
 
 ## Shortcuts
 

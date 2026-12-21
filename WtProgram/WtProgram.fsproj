@@ -106,6 +106,7 @@
     <Compile Include="TabTitleTip.fs" />
     <Compile Include="GestureHint.fs" />
     <Compile Include="GestureTrail.fs" />
+    <Compile Include="TabStacks.fs" />
     <Compile Include="TabStrip.fs" />
     <Compile Include="AppearanceJson.fs" />
     <Compile Include="SettingsFileStore.fs" />
@@ -173,6 +174,7 @@
     <Compile Include="CommandPalette.fs" />
     <Compile Include="SplitPanePicker.fs" />
     <Compile Include="GroupEditorPreview.fs" />
+    <Compile Include="GroupEditorStacks.fs" />
     <Compile Include="GroupEditor.fs" />
     <Compile Include="WindowCustomizations.fs" />
     <Compile Include="Program.fs" />

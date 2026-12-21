@@ -217,6 +217,18 @@ TabMenu.renameTab	名前を変更
 TabMenu.restoreTabName	名前をリセット
 TabMenu.pinTab	固定
 TabMenu.unpinTab	固定を解除
+TabMenu.stack	タブをまとめる
+TabMenu.stackDisplay	スタックの表示方法
+TabMenu.selectedTabs	{0} 個のタブを選択中
+TabMenu.moveSelected	選択したタブをグループに移動…
+TabMenu.stackByApp	アプリごとにまとめる
+TabMenu.stackSelected	選択したタブをまとめる
+TabMenu.addToStack	タブをスタックに追加
+TabMenu.removeFromStack	タブをスタックから外す
+TabMenu.addSelectedToStack	選択したタブをスタックに追加
+TabMenu.removeSelectedFromStack	選択したタブをスタックから外す
+TabMenu.mergeStacks	別のスタックに統合
+TabMenu.unstack	このスタックを解除
 TabMenu.sortTabs	アプリとタイトル順に並べ替え
 TabMenu.combineTaskbarIcons	タスクバーアイコンをまとめる
 TabMenu.combineBlockedPermissions	アイコンをまとめられません。WindowTabs とグループ内のすべてのアプリが同じ権限で実行されているか確認してください。
@@ -337,6 +349,10 @@ Settings.unifiedBackground.caption	背景色
 Settings.unifiedBackground.keywords	タブバー テーマ タイトルバー 背景 色
 Settings.standardBar	標準
 Settings.unifiedBar	全幅
+Settings.tabStacking	アプリごとにタブをまとめる
+Settings.tabStacking.description	各グループで数字をクリックすると、同じアプリのタブが表示されます。
+Settings.stackDropdown	ドロップダウンリスト
+Settings.stackAccordion	アコーディオン
 Settings.tabBarMode.caption	タブバーのモード
 Settings.tabBarMode.description	全幅にすると、上部のタブバーがウィンドウの左右両端まで広がります。
 Settings.tabBarMode.keywords	全幅 標準 幅いっぱい 上部 タイトルバー
@@ -589,6 +605,7 @@ Appearance.dark	ダーク
 Appearance.explorerPreview	エクスプローラーのテーマのプレビュー
 Appearance.tabColors	タブの色
 Appearance.show	表示
+Appearance.tabBar	タブバー
 Appearance.colorPreset	配色プリセット
 Appearance.custom	カスタム
 Appearance.switcherMagic	Magic カード
@@ -724,6 +741,7 @@ Commands.moveTabToGroup.description	現在のタブの移動先を選びます�
 Commands.moveTabToGroup.keywords	参加 結合
 Commands.restoreAllGroupDefaults	すべてリセット
 Commands.groupNote	変更はこのグループにのみ適用されます。新しいグループの既定値は「設定」で変更できます。
+Commands.stackDisplay.description	このスタックだけの開き方を選びます。
 Commands.iconsOnly.description	このグループのタブのタイトルを非表示にします。もう一度実行すると再表示します。
 Commands.iconsOnly.keywords	タイトル コンパクト
 Commands.groupTopmost.caption	ウィンドウまたはグループを最前面に固定
@@ -790,6 +808,9 @@ GroupEditor.noNewWindow	アプリが新しいウィンドウを開きません�
 GroupEditor.temporaryTab	一時的なタブです。アプリのルールは変わりません。
 GroupEditor.undo	元に戻す (Ctrl+Z)
 GroupEditor.redo	やり直す (Ctrl+Y)
+GroupEditor.moveLeft	左に移動 (Alt+←)
+GroupEditor.moveRight	右に移動 (Alt+→)
+GroupEditor.multiSelect	複数選択
 GroupEditor.groupByApp	アプリごとにグループ化
 GroupEditor.previews	プレビューを表示
 GroupEditor.previewSetting.caption	グループ編集時のウィンドウプレビュー
