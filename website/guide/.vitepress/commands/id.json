@@ -140,6 +140,13 @@
         "keywords":  "tab"
     },
     {
+        "id":  "stack-display",
+        "category":  "TabCommands",
+        "name":  "Tampilan tumpukan",
+        "description":  "Pilih cara membuka tumpukan ini tanpa mengubah tumpukan lain.",
+        "keywords":  "Tumpukan"
+    },
+    {
         "id":  "pin-tab",
         "category":  "TabCommands",
         "name":  "Sematkan tab",
@@ -313,6 +320,76 @@
         "name":  "Tampilkan ikon saja (grup ini)",
         "description":  "Menyembunyikan judul tab dalam grup ini. Jalankan kembali perintah ini untuk menampilkannya lagi.",
         "keywords":  "judul ringkas"
+    },
+    {
+        "id":  "group-stack-by-app",
+        "category":  "GroupCommands",
+        "name":  "Tumpuk menurut aplikasi",
+        "description":  "Hanya berlaku untuk grup ini. Nilai bawaan di Pengaturan berlaku untuk grup baru.",
+        "keywords":  "Tumpuk tab menurut aplikasi"
+    },
+    {
+        "id":  "group-defaults",
+        "category":  "GroupCommands",
+        "name":  "Gunakan pengaturan global (grup ini)…",
+        "description":  "Hanya berlaku untuk grup ini. Nilai bawaan di Pengaturan berlaku untuk grup baru.",
+        "keywords":  "Gunakan pengaturan global"
+    },
+    {
+        "id":  "group-column-width",
+        "category":  "GroupCommands",
+        "name":  "Lebar tab vertikal (grup ini)…",
+        "description":  "",
+        "keywords":  "vertikal bilah samping sidebar lebar ukuran"
+    },
+    {
+        "id":  "group-border-visible",
+        "category":  "GroupCommands",
+        "name":  "Tampilkan bingkai grup ini",
+        "description":  "Atur bingkai grup ini terlepas dari pengaturan global.",
+        "keywords":  "garis tepi ketebalan sudut"
+    },
+    {
+        "id":  "group-border-active-only",
+        "category":  "GroupCommands",
+        "name":  "Tampilkan bingkai hanya saat grup ini aktif",
+        "description":  "Sembunyikan bingkai grup ini saat jendela lain aktif.",
+        "keywords":  "fokus nonaktif tepi"
+    },
+    {
+        "id":  "group-border-tabs",
+        "category":  "GroupCommands",
+        "name":  "Sertakan tab dalam bingkai grup ini",
+        "description":  "Lingkupi bilah tab yang terlihat di grup ini.",
+        "keywords":  "lingkupi tepi bilah tab"
+    },
+    {
+        "id":  "group-border-width",
+        "category":  "GroupCommands",
+        "name":  "Ketebalan bingkai grup",
+        "description":  "Tampilkan bingkai jika grup berisi minimal dua jendela. Grup yang disematkan memiliki bingkai sendiri.",
+        "keywords":  "garis tepi ketebalan sudut"
+    },
+    {
+        "id":  "group-border-radius",
+        "category":  "GroupCommands",
+        "name":  "Radius sudut bingkai grup",
+        "description":  "Bulatkan sudut bingkai grup ini atau buat siku-siku.",
+        "keywords":  "lengkung tepi bentuk sudut"
+    },
+    {
+        "id":  "group-border-opacity",
+        "category":  "GroupCommands",
+        "name":  "Opasitas bingkai grup",
+        "description":  "Atur opasitas bingkai grup ini. Bingkai yang tidak aktif akan diredupkan.",
+        "keywords":  "transparansi tepi"
+    },
+    {
+        "id":  "group-border-color",
+        "category":  "GroupCommands",
+        "name":  "Warna bingkai grup",
+        "description":  "Pilih warna bingkai atau gunakan warna tab yang disimpan untuk grup ini.",
+        "keywords":  "garis tepi aksen"
     },
     {
         "id":  "group-tab-position",

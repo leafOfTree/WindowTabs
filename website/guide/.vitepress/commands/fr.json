@@ -140,6 +140,13 @@
         "keywords":  "onglet"
     },
     {
+        "id":  "stack-display",
+        "category":  "TabCommands",
+        "name":  "Affichage de la pile",
+        "description":  "Choisissez comment ouvrir cette pile sans modifier les autres.",
+        "keywords":  "Pile"
+    },
+    {
         "id":  "pin-tab",
         "category":  "TabCommands",
         "name":  "Épingler l’onglet",
@@ -313,6 +320,76 @@
         "name":  "Afficher uniquement les icônes (ce groupe)",
         "description":  "Masque les titres des onglets de ce groupe. Relancez la commande pour les réafficher.",
         "keywords":  "titres compact"
+    },
+    {
+        "id":  "group-stack-by-app",
+        "category":  "GroupCommands",
+        "name":  "Empiler par application",
+        "description":  "Cette modification ne s’applique qu’à ce groupe. Pour modifier la valeur par défaut des nouveaux groupes, ouvrez les paramètres.",
+        "keywords":  "Empiler les onglets par application"
+    },
+    {
+        "id":  "group-defaults",
+        "category":  "GroupCommands",
+        "name":  "Utiliser les paramètres globaux (ce groupe)…",
+        "description":  "Cette modification ne s’applique qu’à ce groupe. Pour modifier la valeur par défaut des nouveaux groupes, ouvrez les paramètres.",
+        "keywords":  "Utiliser les paramètres globaux"
+    },
+    {
+        "id":  "group-column-width",
+        "category":  "GroupCommands",
+        "name":  "Largeur des onglets verticaux (ce groupe)…",
+        "description":  "",
+        "keywords":  "vertical barre latérale largeur taille"
+    },
+    {
+        "id":  "group-border-visible",
+        "category":  "GroupCommands",
+        "name":  "Afficher la bordure de ce groupe",
+        "description":  "Activer ou désactiver cette bordure indépendamment du réglage global.",
+        "keywords":  "contour cadre épaisseur arrondi"
+    },
+    {
+        "id":  "group-border-active-only",
+        "category":  "GroupCommands",
+        "name":  "Afficher la bordure uniquement quand ce groupe est actif",
+        "description":  "Masquer la bordure de ce groupe quand une autre fenêtre est active.",
+        "keywords":  "focus inactif contour"
+    },
+    {
+        "id":  "group-border-tabs",
+        "category":  "GroupCommands",
+        "name":  "Inclure les onglets dans la bordure de ce groupe",
+        "description":  "Entourer la barre d’onglets visible de ce groupe.",
+        "keywords":  "englober cadre onglets"
+    },
+    {
+        "id":  "group-border-width",
+        "category":  "GroupCommands",
+        "name":  "Épaisseur de la bordure du groupe",
+        "description":  "Encadrer ce groupe à partir de deux fenêtres. Les groupes épinglés gardent leur propre contour.",
+        "keywords":  "contour cadre épaisseur arrondi"
+    },
+    {
+        "id":  "group-border-radius",
+        "category":  "GroupCommands",
+        "name":  "Rayon des angles de la bordure du groupe",
+        "description":  "Arrondir les angles de cette bordure ou les laisser droits.",
+        "keywords":  "courbe cadre forme arrondi"
+    },
+    {
+        "id":  "group-border-opacity",
+        "category":  "GroupCommands",
+        "name":  "Opacité de la bordure du groupe",
+        "description":  "Régler l’opacité de cette bordure. Les bordures inactives sont atténuées.",
+        "keywords":  "transparence contour"
+    },
+    {
+        "id":  "group-border-color",
+        "category":  "GroupCommands",
+        "name":  "Couleur de la bordure du groupe",
+        "description":  "Choisir une couleur de bordure ou reprendre la couleur d’onglet enregistrée pour ce groupe.",
+        "keywords":  "cadre contour accent"
     },
     {
         "id":  "group-tab-position",

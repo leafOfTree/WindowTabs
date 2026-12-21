@@ -22,6 +22,8 @@ Haz clic derecho en una pestaña y selecciona **Mostrar solo iconos**. Vuelve a 
 
 Elige el estilo en **Configuración → Apariencia**.
 
+El apilado automático está desactivado de forma predeterminada. En la configuración, usa **Apariencia → Barra de pestañas → Apilar pestañas por aplicación** para elegir cómo [apilar las pestañas](./tabs.md#stacks).
+
 Haz clic derecho en una pestaña y elige un color en **Color de la pestaña**. Para volver a usarlo, activa **Recordar el color de la pestaña para esta aplicación**. La opción **Recordar el color de la pestaña para este grupo** está disponible para los grupos creados a mano o mediante una regla que agrupa ventanas de distintas aplicaciones.
 
 <GuideDiagram kind="colors" caption="Un mismo color puede rellenar la pestaña o aparecer como una franja." />

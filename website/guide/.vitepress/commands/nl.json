@@ -140,6 +140,13 @@
         "keywords":  "tabblad"
     },
     {
+        "id":  "stack-display",
+        "category":  "TabCommands",
+        "name":  "Stapelweergave",
+        "description":  "Kies hoe deze stapel opent zonder de andere stapels te wijzigen.",
+        "keywords":  "Stapel"
+    },
+    {
         "id":  "pin-tab",
         "category":  "TabCommands",
         "name":  "Tabblad vastmaken",
@@ -313,6 +320,76 @@
         "name":  "Alleen pictogrammen tonen (deze groep)",
         "description":  "Verbergt de titels van de tabbladen in deze groep. Voer de opdracht opnieuw uit om ze weer te tonen.",
         "keywords":  "titels compact"
+    },
+    {
+        "id":  "group-stack-by-app",
+        "category":  "GroupCommands",
+        "name":  "Per app stapelen",
+        "description":  "De wijziging geldt alleen voor deze groep. U kunt de standaardwaarde voor nieuwe groepen wijzigen in de instellingen.",
+        "keywords":  "Tabbladen per app stapelen"
+    },
+    {
+        "id":  "group-defaults",
+        "category":  "GroupCommands",
+        "name":  "Algemene instellingen gebruiken (deze groep)…",
+        "description":  "De wijziging geldt alleen voor deze groep. U kunt de standaardwaarde voor nieuwe groepen wijzigen in de instellingen.",
+        "keywords":  "Algemene instellingen gebruiken"
+    },
+    {
+        "id":  "group-column-width",
+        "category":  "GroupCommands",
+        "name":  "Breedte van verticale tabbladen (deze groep)…",
+        "description":  "",
+        "keywords":  "verticaal zijbalk breedte grootte"
+    },
+    {
+        "id":  "group-border-visible",
+        "category":  "GroupCommands",
+        "name":  "Rand van deze groep tonen",
+        "description":  "Schakel de rand van deze groep los van de algemene instelling in of uit.",
+        "keywords":  "omtrek kader dikte afronding"
+    },
+    {
+        "id":  "group-border-active-only",
+        "category":  "GroupCommands",
+        "name":  "Rand alleen tonen als deze groep actief is",
+        "description":  "Verberg deze groepsrand als een ander venster actief is.",
+        "keywords":  "focus inactief omtrek"
+    },
+    {
+        "id":  "group-border-tabs",
+        "category":  "GroupCommands",
+        "name":  "Tabbalk binnen de rand van deze groep plaatsen",
+        "description":  "Trek de rand om de zichtbare tabbladbalk van deze groep.",
+        "keywords":  "omsluiten kader tabbalk"
+    },
+    {
+        "id":  "group-border-width",
+        "category":  "GroupCommands",
+        "name":  "Dikte van de groepsrand",
+        "description":  "Toon de rand vanaf twee vensters. Vastgezette groepen houden hun eigen rand.",
+        "keywords":  "omtrek kader dikte afronding"
+    },
+    {
+        "id":  "group-border-radius",
+        "category":  "GroupCommands",
+        "name":  "Hoekstraal van de groepsrand",
+        "description":  "Maak de hoeken van deze groepsrand rond of recht.",
+        "keywords":  "boog kader vorm afronding"
+    },
+    {
+        "id":  "group-border-opacity",
+        "category":  "GroupCommands",
+        "name":  "Dekking van de groepsrand",
+        "description":  "Stel de dekking van deze groepsrand in. Inactieve randen worden gedimd.",
+        "keywords":  "transparantie omtrek"
+    },
+    {
+        "id":  "group-border-color",
+        "category":  "GroupCommands",
+        "name":  "Kleur van de groepsrand",
+        "description":  "Kies een randkleur of gebruik de opgeslagen tabkleur van deze groep.",
+        "keywords":  "kader omtrek accent"
     },
     {
         "id":  "group-tab-position",

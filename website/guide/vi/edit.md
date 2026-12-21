@@ -16,6 +16,10 @@ Ngay cả khi đã tắt thẻ cho một ứng dụng, bạn vẫn có thể t�
 
 <GuideDiagram kind="merge-rows" caption="Giữ phần trống bên phải A và B, kéo đến hàng có C và D rồi thả. Cả A và B sẽ nhập vào nhóm đó." />
 
+## Sắp xếp chồng thẻ {#stacks}
+
+Nhấp vào số để xem các thẻ ngay trong hàng, kể cả khi dùng danh sách thả xuống. Mở hai chồng thẻ và kéo một thẻ đến vị trí mong muốn trong chồng kia. Để chuyển tất cả, nhấp chuột phải vào số rồi chọn **Gộp vào chồng thẻ khác**. Nhấp **Lưu** để áp dụng thay đổi. Mở chồng thẻ tại đây không làm thay đổi trạng thái của nó trên màn hình nền.
+
 ## Tách cửa sổ, tách nhóm hoặc đóng cửa sổ
 
 - Để tách riêng một cửa sổ, hãy nhấp chuột phải vào thẻ của cửa sổ đó và chọn **Nhóm mới**. Với thẻ tạm thời, chọn **Tách nhóm** để đưa cửa sổ trở lại mục **Chưa nhóm**.

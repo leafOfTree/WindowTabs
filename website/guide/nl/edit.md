@@ -16,6 +16,10 @@ Ook als tabbladen voor een app uitstaan, kun je een venster van die app tijdelij
 
 <GuideDiagram kind="merge-rows" caption="Sleep het lege gedeelte rechts van A en B naar de rij van C en D. De vier tabbladen vormen nu één groep." />
 
+## Stapels ordenen {#stacks}
+
+Klik op het getal om de tabbladen in de rij te zien, ook als u een keuzelijst gebruikt. Open twee stapels en sleep een tabblad naar de gewenste plek in de andere stapel. Klik met rechts op het getal en kies **Samenvoegen met andere stapel** om alle tabbladen te verplaatsen. Klik op **Opslaan** om de wijzigingen toe te passen. Hier uitklappen verandert de weergave op het bureaublad niet.
+
 ## Vensters losmaken of sluiten
 
 - Om één venster los te maken, klik je met de rechtermuisknop op het tabblad en kies je **Nieuwe groep**. Kies bij een tijdelijk tabblad **Groepering opheffen** om het venster terug te zetten bij **Niet gegroepeerd**.

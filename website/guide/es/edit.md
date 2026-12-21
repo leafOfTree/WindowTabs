@@ -16,6 +16,10 @@ Aunque las pestañas estén desactivadas para una aplicación, puedes añadir un
 
 <GuideDiagram kind="merge-rows" caption="Arrastra el espacio vacío a la derecha de A y B hasta la fila de C y D. Al soltar, las cuatro pestañas quedan juntas." />
 
+## Organizar las pilas {#stacks}
+
+Haz clic en el número para ver las pestañas en la fila, incluso si usas una lista desplegable. Abre dos pilas y arrastra una pestaña al lugar que quieras de la otra. Para moverlas todas, haz clic derecho en el número y elige **Combinar con otra pila**. Pulsa **Guardar** para aplicar los cambios. Abrir una pila aquí no cambia su estado en el escritorio.
+
 ## Separar, desagrupar o cerrar
 
 - Para separar una sola ventana, haz clic con el botón derecho en su pestaña y elige **Nuevo grupo**. Si es una pestaña temporal, elige **Desagrupar** para devolver la ventana a **Sin agrupar**.

@@ -22,6 +22,8 @@ Klik met de rechtermuisknop op een tabblad en vink **Alleen pictogrammen tonen**
 
 Kies een stijl onder **Instellingen → Vormgeving**.
 
+Automatisch stapelen staat standaard uit. Kies in de instellingen onder **Vormgeving → Tabbladbalk → Tabbladen per app stapelen** hoe u [tabbladen wilt stapelen](./tabs.md#stacks).
+
 Klik met de rechtermuisknop op een tabblad en kies een kleur onder **Tabbladkleur**. Schakel **Tabbladkleur voor deze app onthouden** in om de kleur opnieuw te gebruiken. De optie **Tabbladkleur voor deze groep onthouden** is beschikbaar voor groepen die je zelf hebt gemaakt of die zijn gemaakt met een regel voor meerdere apps.
 
 <GuideDiagram kind="colors" caption="Afhankelijk van de stijl vult de kleur het tabblad of verschijnt er een gekleurde streep." />

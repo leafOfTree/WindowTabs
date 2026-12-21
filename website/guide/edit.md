@@ -16,6 +16,10 @@ If tabs are off for an app, you can still add a window from that app temporarily
 
 <GuideDiagram kind="merge-rows" caption="Press and hold the blank space to the right of A and B. Drag to the highlighted row containing C and D, then release. Both A and B join that group." />
 
+## Organize stacks {#stacks}
+
+Click the number to show the tabs in the row, even for a dropdown. Open two stacks, then drag a tab to the exact position you want in the other stack. To move them all, right-click the number and choose **Merge into another stack**. Choose **Save** to apply your changes. Expanding a stack here leaves its desktop view unchanged.
+
 ## Separate, ungroup or close?
 
 - To separate one window, right-click its tab and choose **New group**. For a temporary tab, choose **Ungroup** to return the window to **Not grouped**.

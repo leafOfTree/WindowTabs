@@ -16,6 +16,18 @@ Arrastra una pestaña por la barra para cambiarla de sitio. Para mover varias, m
 
 <GuideDiagram kind="reorder" caption="Arrastra C y suéltala antes de B. El nuevo orden es A, C, B." />
 
+## Apilar pestañas dentro de un grupo {#stacks}
+
+Haz clic derecho en una pestaña y marca **Pila → Apilar por aplicación** para apilar las ventanas de cada aplicación en este grupo. Desmarca la opción para desactivar el apilado automático. Para combinar aplicaciones, selecciona al menos dos pestañas con `Ctrl`, haz clic derecho en una de ellas y elige **Pila → Apilar las pestañas seleccionadas**.
+
+Haz clic en el número para abrir o cerrar la pila. En el menú **Pila**, elige **Lista desplegable** o **Acordeón** para esta pila. El acordeón se abre hacia la derecha o, en una barra lateral, hacia abajo. Con `+` se abre una pestaña en la misma pila.
+
+<GuideDiagram kind="stack" caption="El número sigue siendo 3 y la flecha cambia de sentido. Al abrir la pila, una línea une las pestañas A, B y C." />
+
+Al girar la rueda, una pila cerrada cuenta como una pestaña. Despliégala en la barra para recorrer sus pestañas en orden. Con `Ctrl + rueda` se mueve toda la pila cerrada o solo la pestaña activa dentro de la pila abierta.
+
+Arrastra el número para mover toda la pila. Para sacar una pestaña, arrástrala fuera o elige **Quitar pestaña de la pila**. **Deshacer esta pila** separa todas las pestañas de esa pila y mantiene las ventanas abiertas.
+
 ## Fija una pestaña {#pin}
 
 Haz clic derecho en la pestaña y elige **Fijar pestaña**. Quedará al principio del grupo y seguirá abierta cuando cierres varias pestañas a la vez.

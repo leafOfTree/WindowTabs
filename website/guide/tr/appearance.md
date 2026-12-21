@@ -22,6 +22,8 @@ Sekmenin menüsünde **Yalnızca simgeleri göster** seçeneğini işaretleyin. 
 
 **Ayarlar → Görünüm** bölümünde bir sekme stili seçin.
 
+Otomatik yığınlama varsayılan olarak kapalıdır. Ayarlarda **Görünüm → Sekme çubuğu → Sekmeleri uygulamaya göre yığınla** bölümünden [sekme yığınlama](./tabs.md#stacks) biçimini seçin.
+
 Sekmeye sağ tıklayıp **Sekme rengi** menüsünden bir renk seçin. Aynı rengi tekrar kullanmak için **Bu uygulama için sekme rengini hatırla** seçeneğini işaretleyin. **Bu grup için sekme rengini hatırla** seçeneğini elle oluşturduğunuz gruplarda veya farklı uygulamaların pencerelerini birleştiren bir kuralla oluşturulan gruplarda kullanabilirsiniz.
 
 <GuideDiagram kind="colors" caption="Seçilen stile göre renk sekmenin tamamını doldurur veya bir şerit olarak görünür." />

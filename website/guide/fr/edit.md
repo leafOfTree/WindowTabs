@@ -16,6 +16,10 @@ Même si les onglets sont désactivés pour une application, vous pouvez ajouter
 
 <GuideDiagram kind="merge-rows" caption="Faites glisser l’espace vide à droite de A et B sur la ligne de C et D pour réunir les quatre onglets." />
 
+## Organiser les piles {#stacks}
+
+Cliquez sur le nombre pour afficher les onglets sur la ligne, même si vous utilisez une liste déroulante. Ouvrez deux piles et glissez un onglet à l’emplacement voulu dans l’autre. Pour les déplacer tous, faites un clic droit sur le nombre et choisissez **Fusionner avec une autre pile**. Cliquez sur **Enregistrer** pour appliquer les modifications. Ouvrir une pile ici ne la déploie pas sur le bureau.
+
 ## Séparer ou fermer des fenêtres
 
 - Pour séparer une seule fenêtre, faites un clic droit sur son onglet et choisissez **Nouveau groupe**. S’il s’agit d’un onglet temporaire, choisissez **Dissocier** pour remettre la fenêtre dans la zone **Hors groupe**.

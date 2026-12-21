@@ -16,6 +16,10 @@ Mesmo que as abas estejam desativadas para um aplicativo, você pode adicionar u
 
 <GuideDiagram kind="merge-rows" caption="Arraste o espaço vazio à direita de A e B para a linha de C e D. As quatro abas passam a formar um grupo." />
 
+## Organizar as pilhas {#stacks}
+
+Clique no número para ver as abas na linha, mesmo que use uma lista suspensa. Abra duas pilhas e arraste uma aba para a posição desejada na outra. Para mover todas, clique com o botão direito no número e escolha **Mesclar com outra pilha**. Clique em **Salvar** para aplicar as alterações. Abrir uma pilha aqui não altera o estado dela na área de trabalho.
+
 ## Separe ou feche janelas
 
 - Para separar uma única janela, clique com o botão direito na aba dela e escolha **Novo grupo**. Se a aba for temporária, escolha **Desagrupar** para colocar a janela de volta em **Sem grupo**.

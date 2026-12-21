@@ -16,6 +16,18 @@ Seret tab di sepanjang bilah. Untuk memindahkan beberapa tab sekaligus, tahan `C
 
 <GuideDiagram kind="reorder" caption="Lepaskan C sebelum B. Urutannya berubah menjadi A, C, B." />
 
+## Menumpuk tab dalam grup {#stacks}
+
+Klik kanan tab lalu centang **Tumpukan → Tumpuk menurut aplikasi** untuk menumpuk jendela dari aplikasi yang sama dalam grup ini. Hapus centang untuk menonaktifkan penumpukan otomatis. Untuk menggabungkan aplikasi berbeda, tahan `Ctrl` dan pilih setidaknya dua tab, lalu klik kanan salah satunya dan pilih **Tumpukan → Tumpuk tab yang dipilih**.
+
+Klik angka untuk membuka atau menutup tumpukan. Di menu **Tumpukan**, pilih **Daftar tarik-turun** atau **Akordeon** untuk tumpukan ini. Akordeon terbuka ke kanan, atau ke bawah jika bilah berada di samping. Tombol `+` membuka tab baru di tumpukan yang sama.
+
+<GuideDiagram kind="stack" caption="Angka tetap 3 dan panah berubah arah. Saat tumpukan terbuka, sebuah garis menghubungkan tab A, B, dan C." />
+
+Saat Anda menggulir roda mouse, tumpukan tertutup dihitung sebagai satu tab. Buka tumpukan di bilah untuk berpindah tab secara berurutan. Gunakan `Ctrl + roda mouse` untuk memindahkan seluruh tumpukan tertutup atau hanya tab aktif di dalam tumpukan terbuka.
+
+Seret angka untuk memindahkan seluruh tumpukan. Untuk memisahkan satu tab, seret keluar atau pilih **Keluarkan tab dari tumpukan**. Perintah **Pisahkan tumpukan ini** memisahkan semua tab di tumpukan itu tanpa menutup jendelanya.
+
 ## Sematkan tab {#pin}
 
 Klik kanan tab dan pilih **Sematkan tab**. Tab tersebut berada di awal grup dan tetap terbuka saat Anda menutup beberapa tab sekaligus.

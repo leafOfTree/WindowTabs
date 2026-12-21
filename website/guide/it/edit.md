@@ -16,6 +16,10 @@ Anche se le schede sono disattivate per un’app, puoi aggiungere temporaneament
 
 <GuideDiagram kind="merge-rows" caption="Trascina lo spazio libero a destra di A e B sulla riga di C e D per riunire le quattro schede." />
 
+## Organizzare le pile {#stacks}
+
+Fai clic sul numero per vedere le schede nella riga, anche se usi un elenco a discesa. Apri due pile e trascina una scheda nel punto desiderato dell’altra. Per spostarle tutte, fai clic con il pulsante destro sul numero e scegli **Unisci a un’altra pila**. Fai clic su **Salva** per applicare le modifiche. Aprire una pila qui non ne cambia lo stato sul desktop.
+
 ## Separa o chiudi le finestre
 
 - Per separare una sola finestra, fai clic con il tasto destro sulla sua scheda e scegli **Nuovo gruppo**. Per una scheda temporanea, scegli **Separa il gruppo** per riportare la finestra nella sezione **Non raggruppate**.

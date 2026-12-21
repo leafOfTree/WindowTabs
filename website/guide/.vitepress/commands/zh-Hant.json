@@ -140,6 +140,13 @@
         "keywords":  "分頁"
     },
     {
+        "id":  "stack-display",
+        "category":  "TabCommands",
+        "name":  "堆疊顯示方式",
+        "description":  "只變更目前堆疊的展開方式，其他堆疊維持不變。",
+        "keywords":  "堆疊"
+    },
+    {
         "id":  "pin-tab",
         "category":  "TabCommands",
         "name":  "釘選分頁",
@@ -315,6 +322,76 @@
         "keywords":  "標題 精簡"
     },
     {
+        "id":  "group-stack-by-app",
+        "category":  "GroupCommands",
+        "name":  "依應用程式堆疊",
+        "description":  "變更只會套用到目前群組。若要調整新群組的預設值，請開啟「設定」。",
+        "keywords":  "依應用程式堆疊分頁"
+    },
+    {
+        "id":  "group-defaults",
+        "category":  "GroupCommands",
+        "name":  "使用全域設定（此群組）…",
+        "description":  "變更只會套用到目前群組。若要調整新群組的預設值，請開啟「設定」。",
+        "keywords":  "使用全域設定"
+    },
+    {
+        "id":  "group-column-width",
+        "category":  "GroupCommands",
+        "name":  "垂直分頁列寬度（此群組）…",
+        "description":  "",
+        "keywords":  "垂直 側欄 寬度 大小"
+    },
+    {
+        "id":  "group-border-visible",
+        "category":  "GroupCommands",
+        "name":  "顯示此群組的邊框",
+        "description":  "單獨控制此群組的邊框，不受全域開關影響。",
+        "keywords":  "輪廓 外框 粗細 圓角"
+    },
+    {
+        "id":  "group-border-active-only",
+        "category":  "GroupCommands",
+        "name":  "僅在此群組為作用中時顯示邊框",
+        "description":  "其他視窗成為作用中視窗時隱藏此群組的邊框。",
+        "keywords":  "焦點 非作用中 外框"
+    },
+    {
+        "id":  "group-border-tabs",
+        "category":  "GroupCommands",
+        "name":  "此群組的邊框包含分頁列",
+        "description":  "讓此群組的邊框沿著可見的分頁列延伸。",
+        "keywords":  "包圍 外框 分頁列"
+    },
+    {
+        "id":  "group-border-width",
+        "category":  "GroupCommands",
+        "name":  "群組邊框粗細",
+        "description":  "群組至少有兩個視窗時顯示邊框。置頂時使用專屬邊框。",
+        "keywords":  "輪廓 外框 粗細 圓角"
+    },
+    {
+        "id":  "group-border-radius",
+        "category":  "GroupCommands",
+        "name":  "群組邊框圓角半徑",
+        "description":  "將此群組的邊框設為圓角或直角。",
+        "keywords":  "弧度 外框 形狀 圓角"
+    },
+    {
+        "id":  "group-border-opacity",
+        "category":  "GroupCommands",
+        "name":  "群組邊框不透明度",
+        "description":  "設定此群組邊框的不透明度。群組非作用中時邊框會變暗。",
+        "keywords":  "透明度 外框"
+    },
+    {
+        "id":  "group-border-color",
+        "category":  "GroupCommands",
+        "name":  "群組邊框色彩",
+        "description":  "選擇邊框色彩，或沿用此群組已儲存的分頁色彩。",
+        "keywords":  "輪廓 外框 輔色"
+    },
+    {
         "id":  "group-tab-position",
         "category":  "GroupCommands",
         "name":  "分頁列位置（此群組）…",
@@ -394,7 +471,7 @@
     {
         "id":  "group-auto-hide",
         "category":  "GroupCommands",
-        "name":  "自動隱藏分頁（此群組）…",
+        "name":  "自動隱藏分頁列（此群組）…",
         "description":  "變更只會套用到目前群組。若要調整新群組的預設值，請開啟「設定」。",
         "keywords":  "收合 隱藏"
     },

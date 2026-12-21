@@ -22,6 +22,8 @@ Nel menu di una scheda seleziona **Mostra solo le icone**. Deseleziona la voce p
 
 Scegli lo stile in **Impostazioni → Aspetto**.
 
+Per impostazione predefinita le schede non vengono impilate automaticamente. Nelle impostazioni, usa **Aspetto → Barra delle schede → Impila schede per app** per scegliere come [impilare le schede](./tabs.md#stacks).
+
 Fai clic con il tasto destro su una scheda e scegli un colore in **Colore della scheda**. Per riutilizzarlo, seleziona **Memorizza il colore della scheda per questa app**. L’opzione **Memorizza il colore della scheda per questo gruppo** è disponibile per i gruppi creati a mano o con una regola che riunisce finestre di app diverse.
 
 <GuideDiagram kind="colors" caption="A seconda dello stile, il colore riempie la scheda oppure compare come una striscia." />

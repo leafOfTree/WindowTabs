@@ -22,6 +22,8 @@ No menu de uma aba, marque **Mostrar apenas ícones**. Desmarque a opção para 
 
 Escolha o estilo em **Configurações → Aparência**.
 
+O empilhamento automático vem desativado. Nas configurações, use **Aparência → Barra de abas → Empilhar abas por aplicativo** para escolher como [empilhar abas](./tabs.md#stacks).
+
 Clique com o botão direito em uma aba e escolha uma cor em **Cor da aba**. Para reutilizá-la, marque **Lembrar a cor da aba para este aplicativo**. A opção **Lembrar a cor da aba para este grupo** está disponível para grupos criados manualmente ou por uma regra que reúne janelas de aplicativos diferentes.
 
 <GuideDiagram kind="colors" caption="A cor pode preencher a aba ou aparecer em uma faixa, dependendo do estilo." />

@@ -140,6 +140,13 @@
         "keywords":  "karta"
     },
     {
+        "id":  "stack-display",
+        "category":  "TabCommands",
+        "name":  "Widok stosu",
+        "description":  "Wybierz sposób otwierania tylko tego stosu.",
+        "keywords":  "Stos"
+    },
+    {
         "id":  "pin-tab",
         "category":  "TabCommands",
         "name":  "Przypnij kartę",
@@ -313,6 +320,76 @@
         "name":  "Pokazuj tylko ikony (ta grupa)",
         "description":  "Ukrywa tytuły kart w tej grupie. Powtórz polecenie, aby je wyświetlić.",
         "keywords":  "tytuły kompaktowe"
+    },
+    {
+        "id":  "group-stack-by-app",
+        "category":  "GroupCommands",
+        "name":  "Ułóż w stos według aplikacji",
+        "description":  "Zmiana dotyczy tylko tej grupy. Aby zmienić wartość domyślną dla nowych grup, otwórz ustawienia.",
+        "keywords":  "Układaj karty w stosy według aplikacji"
+    },
+    {
+        "id":  "group-defaults",
+        "category":  "GroupCommands",
+        "name":  "Użyj ustawień globalnych (ta grupa)…",
+        "description":  "Zmiana dotyczy tylko tej grupy. Aby zmienić wartość domyślną dla nowych grup, otwórz ustawienia.",
+        "keywords":  "Użyj ustawień globalnych"
+    },
+    {
+        "id":  "group-column-width",
+        "category":  "GroupCommands",
+        "name":  "Szerokość kart pionowych (ta grupa)…",
+        "description":  "",
+        "keywords":  "pionowy pasek boczny szerokość rozmiar"
+    },
+    {
+        "id":  "group-border-visible",
+        "category":  "GroupCommands",
+        "name":  "Pokazuj obramowanie tej grupy",
+        "description":  "Ustaw ramkę tej grupy niezależnie od ustawienia globalnego.",
+        "keywords":  "kontur ramka grubość zaokrąglenie"
+    },
+    {
+        "id":  "group-border-active-only",
+        "category":  "GroupCommands",
+        "name":  "Pokazuj ramkę tylko wtedy, gdy ta grupa jest aktywna",
+        "description":  "Ukryj ramkę tej grupy, gdy aktywne jest inne okno.",
+        "keywords":  "fokus nieaktywny kontur"
+    },
+    {
+        "id":  "group-border-tabs",
+        "category":  "GroupCommands",
+        "name":  "Uwzględnij karty w obramowaniu tej grupy",
+        "description":  "Obejmij ramką widoczny pasek kart tej grupy.",
+        "keywords":  "obejmij ramka pasek kart"
+    },
+    {
+        "id":  "group-border-width",
+        "category":  "GroupCommands",
+        "name":  "Grubość obramowania grupy",
+        "description":  "Pokazuj ramkę od dwóch okien. Przypięte grupy zachowują własną ramkę.",
+        "keywords":  "kontur ramka grubość zaokrąglenie"
+    },
+    {
+        "id":  "group-border-radius",
+        "category":  "GroupCommands",
+        "name":  "Promień narożników obramowania grupy",
+        "description":  "Zaokrąglij narożniki ramki tej grupy lub pozostaw kąty proste.",
+        "keywords":  "łuk ramka kształt zaokrąglenie"
+    },
+    {
+        "id":  "group-border-opacity",
+        "category":  "GroupCommands",
+        "name":  "Krycie obramowania grupy",
+        "description":  "Ustaw krycie ramki tej grupy. Nieaktywne ramki są przyciemniane.",
+        "keywords":  "przezroczystość kontur"
+    },
+    {
+        "id":  "group-border-color",
+        "category":  "GroupCommands",
+        "name":  "Kolor obramowania grupy",
+        "description":  "Wybierz kolor ramki lub użyj zapisanego koloru kart tej grupy.",
+        "keywords":  "ramka kontur akcent"
     },
     {
         "id":  "group-tab-position",

@@ -140,6 +140,13 @@
         "keywords":  "Tab"
     },
     {
+        "id":  "stack-display",
+        "category":  "TabCommands",
+        "name":  "Stapelansicht",
+        "description":  "Wählen Sie die Ansicht für diesen Stapel. Andere Stapel bleiben unverändert.",
+        "keywords":  "Stapel"
+    },
+    {
         "id":  "pin-tab",
         "category":  "TabCommands",
         "name":  "Tab anheften",
@@ -313,6 +320,76 @@
         "name":  "Nur Symbole anzeigen (diese Gruppe)",
         "description":  "Blendet die Tabtitel in dieser Gruppe aus. Führen Sie den Befehl erneut aus, um sie wieder einzublenden.",
         "keywords":  "Titel kompakt"
+    },
+    {
+        "id":  "group-stack-by-app",
+        "category":  "GroupCommands",
+        "name":  "Nach App stapeln",
+        "description":  "Diese Änderung gilt nur für die aktuelle Gruppe. Die Vorgabe für neue Gruppen können Sie in den Einstellungen ändern.",
+        "keywords":  "Tabs nach App stapeln"
+    },
+    {
+        "id":  "group-defaults",
+        "category":  "GroupCommands",
+        "name":  "Globale Einstellungen verwenden (diese Gruppe)…",
+        "description":  "Diese Änderung gilt nur für die aktuelle Gruppe. Die Vorgabe für neue Gruppen können Sie in den Einstellungen ändern.",
+        "keywords":  "Globale Einstellungen verwenden"
+    },
+    {
+        "id":  "group-column-width",
+        "category":  "GroupCommands",
+        "name":  "Breite vertikaler Tabs (diese Gruppe)…",
+        "description":  "",
+        "keywords":  "vertikal Seitenleiste Sidebar Breite Größe"
+    },
+    {
+        "id":  "group-border-visible",
+        "category":  "GroupCommands",
+        "name":  "Rahmen für diese Gruppe anzeigen",
+        "description":  "Rahmen dieser Gruppe unabhängig von der globalen Einstellung umschalten.",
+        "keywords":  "Kontur Rahmen Stärke Rundung"
+    },
+    {
+        "id":  "group-border-active-only",
+        "category":  "GroupCommands",
+        "name":  "Rahmen nur anzeigen, wenn diese Gruppe aktiv ist",
+        "description":  "Den Rahmen ausblenden, wenn ein anderes Fenster aktiv ist.",
+        "keywords":  "Fokus inaktiv Kontur"
+    },
+    {
+        "id":  "group-border-tabs",
+        "category":  "GroupCommands",
+        "name":  "Tableiste dieser Gruppe mit umrahmen",
+        "description":  "Den Rahmen um die sichtbare Tableiste dieser Gruppe erweitern.",
+        "keywords":  "umrahmen Kontur Tableiste"
+    },
+    {
+        "id":  "group-border-width",
+        "category":  "GroupCommands",
+        "name":  "Stärke des Gruppenrahmens",
+        "description":  "Diese Gruppe ab zwei Fenstern umrahmen. Fixierte Gruppen behalten ihren eigenen Rahmen.",
+        "keywords":  "Kontur Rahmen Stärke Rundung"
+    },
+    {
+        "id":  "group-border-radius",
+        "category":  "GroupCommands",
+        "name":  "Eckenradius des Gruppenrahmens",
+        "description":  "Die Ecken des Gruppenrahmens abrunden oder eckig lassen.",
+        "keywords":  "Kurve Rahmen Form Rundung"
+    },
+    {
+        "id":  "group-border-opacity",
+        "category":  "GroupCommands",
+        "name":  "Deckkraft des Gruppenrahmens",
+        "description":  "Deckkraft des Rahmens festlegen. Inaktive Rahmen werden abgedunkelt.",
+        "keywords":  "Transparenz Kontur"
+    },
+    {
+        "id":  "group-border-color",
+        "category":  "GroupCommands",
+        "name":  "Farbe des Gruppenrahmens",
+        "description":  "Eine Rahmenfarbe wählen oder die gespeicherte Tabfarbe dieser Gruppe verwenden.",
+        "keywords":  "Rahmen Kontur Akzent"
     },
     {
         "id":  "group-tab-position",

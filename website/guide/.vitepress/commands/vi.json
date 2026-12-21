@@ -140,6 +140,13 @@
         "keywords":  "thẻ"
     },
     {
+        "id":  "stack-display",
+        "category":  "TabCommands",
+        "name":  "Cách hiển thị chồng thẻ",
+        "description":  "Chọn cách mở chồng thẻ này mà không thay đổi các chồng khác.",
+        "keywords":  "Chồng thẻ"
+    },
+    {
         "id":  "pin-tab",
         "category":  "TabCommands",
         "name":  "Ghim thẻ",
@@ -313,6 +320,76 @@
         "name":  "Chỉ hiện biểu tượng (nhóm này)",
         "description":  "Ẩn tiêu đề các thẻ trong nhóm này. Chạy lại lệnh để hiện tiêu đề.",
         "keywords":  "tiêu đề thu gọn"
+    },
+    {
+        "id":  "group-stack-by-app",
+        "category":  "GroupCommands",
+        "name":  "Xếp chồng theo ứng dụng",
+        "description":  "Chỉ áp dụng cho nhóm này. Giá trị mặc định trong Cài đặt áp dụng cho các nhóm mới.",
+        "keywords":  "Xếp chồng thẻ theo ứng dụng"
+    },
+    {
+        "id":  "group-defaults",
+        "category":  "GroupCommands",
+        "name":  "Dùng cài đặt chung (nhóm này)…",
+        "description":  "Chỉ áp dụng cho nhóm này. Giá trị mặc định trong Cài đặt áp dụng cho các nhóm mới.",
+        "keywords":  "Dùng cài đặt chung"
+    },
+    {
+        "id":  "group-column-width",
+        "category":  "GroupCommands",
+        "name":  "Chiều rộng thẻ dọc (nhóm này)…",
+        "description":  "",
+        "keywords":  "dọc thanh bên chiều rộng kích thước"
+    },
+    {
+        "id":  "group-border-visible",
+        "category":  "GroupCommands",
+        "name":  "Hiện viền cho nhóm này",
+        "description":  "Bật hoặc tắt viền nhóm này độc lập với cài đặt chung.",
+        "keywords":  "đường viền khung độ dày bo góc"
+    },
+    {
+        "id":  "group-border-active-only",
+        "category":  "GroupCommands",
+        "name":  "Chỉ hiện viền khi nhóm này hoạt động",
+        "description":  "Ẩn viền nhóm này khi cửa sổ khác hoạt động.",
+        "keywords":  "tiêu điểm không hoạt động khung"
+    },
+    {
+        "id":  "group-border-tabs",
+        "category":  "GroupCommands",
+        "name":  "Bao gồm thanh thẻ trong viền nhóm này",
+        "description":  "Vẽ viền quanh cả thanh thẻ đang hiển thị của nhóm này.",
+        "keywords":  "bao quanh khung thanh thẻ"
+    },
+    {
+        "id":  "group-border-width",
+        "category":  "GroupCommands",
+        "name":  "Độ dày viền nhóm",
+        "description":  "Hiện viền khi nhóm có ít nhất hai cửa sổ. Nhóm đã ghim có viền riêng.",
+        "keywords":  "đường viền khung độ dày bo góc"
+    },
+    {
+        "id":  "group-border-radius",
+        "category":  "GroupCommands",
+        "name":  "Bán kính góc viền nhóm",
+        "description":  "Bo tròn hoặc giữ góc vuông cho viền nhóm này.",
+        "keywords":  "cong khung hình dạng bo góc"
+    },
+    {
+        "id":  "group-border-opacity",
+        "category":  "GroupCommands",
+        "name":  "Độ mờ đục của viền nhóm",
+        "description":  "Đặt độ mờ đục của viền nhóm này. Viền sẽ mờ đi khi nhóm không hoạt động.",
+        "keywords":  "độ trong suốt khung"
+    },
+    {
+        "id":  "group-border-color",
+        "category":  "GroupCommands",
+        "name":  "Màu viền nhóm",
+        "description":  "Chọn màu viền hoặc dùng màu thẻ đã lưu cho nhóm này.",
+        "keywords":  "khung đường viền màu nhấn"
     },
     {
         "id":  "group-tab-position",

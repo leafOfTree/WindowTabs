@@ -22,6 +22,8 @@ Right-click a tab in the group and select **Show icons only**. Select it again t
 
 Choose a tab style in **Settings → Appearance**.
 
+Automatic stacking is off by default. In Settings, use **Appearance → Tab bar → Stack tabs by app** to choose how to [stack tabs within a group](./tabs.md#stacks).
+
 Right-click a tab and choose a color under **Tab color**. To reuse it, select **Remember color for this app**. The **Remember color for this group** option is available for groups you create manually or with a cross-app rule.
 
 <GuideDiagram kind="colors" caption="The same two tab colors shown as fills and as stripes." />

@@ -16,6 +16,18 @@ Sleep een tabblad naar een andere plek op de balk. Wil je er meerdere verplaatse
 
 <GuideDiagram kind="reorder" caption="Laat C vóór B los. De nieuwe volgorde is A, C, B." />
 
+## Tabbladen binnen een groep stapelen {#stacks}
+
+Klik met rechts op een tabblad en vink **Stapel → Per app stapelen** aan om vensters van dezelfde app in deze groep te stapelen. Haal het vinkje weg om automatisch stapelen uit te zetten. Selecteer voor een combinatie van apps met `Ctrl` minstens twee tabbladen, klik met rechts op een ervan en kies **Stapel → Geselecteerde tabbladen stapelen**.
+
+Klik op het getal om de stapel te openen of te sluiten. Kies in het menu **Stapel** voor deze stapel **Keuzelijst** of **Accordeon**. De accordeon opent naar rechts of op een zijbalk naar beneden. Met `+` opent u een nieuw tabblad in dezelfde stapel.
+
+<GuideDiagram kind="stack" caption="Het getal blijft 3 en de pijl verandert van richting. Een lijn verbindt A, B en C wanneer de stapel open is." />
+
+Met het muiswiel telt een ingeklapte stapel als één tabblad. Klap de stapel op de balk uit om de tabbladen op volgorde te doorlopen. Met `Ctrl + muiswiel` verplaatst u de hele ingeklapte stapel of alleen het actieve tabblad binnen de uitgeklapte stapel.
+
+Sleep het getal om de hele stapel te verplaatsen. Sleep een tabblad eruit of kies **Tabblad uit stapel verwijderen** om het los te maken. Met **Deze stapel opheffen** maakt u alle tabbladen van die stapel los. De vensters blijven open.
+
 ## Een tabblad vastmaken {#pin}
 
 Klik met de rechtermuisknop op het tabblad en kies **Tabblad vastmaken**. Het staat nu vooraan in de groep en blijft open als je meerdere tabbladen tegelijk sluit.
