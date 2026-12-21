@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WindowTabs Theme Styles Preview</title>
+<style>
+  :root {
+    --bg: #f5f5f7;
+    --card: #ffffff;
+    --border: #d8dbe2;
+    --text: #1c1f26;
+    --muted: #5a6270;
+    --control-bg: #eef0f4;
+    --primary: #0067c0;
+    --primary-text: #ffffff;
+    --badge-palette-bg: #e7edf6;
+    --badge-palette-text: #274469;
+    --badge-render-bg: #fff4df;
+    --badge-render-border: #d99a2b;
+    --badge-render-text: #7a4e00;
+    --badge-phase3-bg: #f1eafd;
+    --badge-phase3-border: #8b5cf6;
+    --badge-phase3-text: #512ca8;
+  }
+  :root[data-theme="dark"] {
+    --bg: #16181d;
+    --card: #1f2229;
+    --border: #303540;
+    --text: #edf0f5;
+    --muted: #a2aab8;
+    --control-bg: #272b34;
+    --primary: #4ea1ff;
+    --primary-text: #0b1929;
+    --badge-palette-bg: #273244;
+    --badge-palette-text: #c2d9f8;
+    --badge-render-bg: #362c1a;
+    --badge-render-border: #c59132;
+    --badge-render-text: #f3c874;
+    --badge-phase3-bg: #2c2340;
+    --badge-phase3-border: #a78bfa;
+    --badge-phase3-text: #d7c8ff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #16181d;
+      --card: #1f2229;
+      --border: #303540;
+      --text: #edf0f5;
+      --muted: #a2aab8;
+      --control-bg: #272b34;
+      --primary: #4ea1ff;
+      --primary-text: #0b1929;
+      --badge-palette-bg: #273244;
+      --badge-palette-text: #c2d9f8;
+      --badge-render-bg: #362c1a;
+      --badge-render-border: #c59132;
+      --badge-render-text: #f3c874;
+      --badge-phase3-bg: #2c2340;
+      --badge-phase3-border: #a78bfa;
+      --badge-phase3-text: #d7c8ff;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .page {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 20px 18px 36px;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  h1 {
+    margin: 0 0 4px;
+    font-size: 20px;
+    font-weight: 600;
+  }
+  .subtitle {
+    margin: 0;
+    font-size: 12px;
+    color: var(--muted);
+    max-width: 780px;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 20px;
+    padding: 12px 0;
+    margin-bottom: 20px;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .control-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .control-label {
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .seg {
+    display: inline-flex;
+    flex-wrap: wrap;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--card);
+  }
+  .seg button {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: 12px;
+    padding: 5px 10px;
+    cursor: pointer;
+    border-right: 1px solid var(--border);
+  }
+  .seg button:last-child { border-right: 0; }
+  .seg button:hover { background: var(--control-bg); }
+  .seg button.on {
+    background: var(--primary);
+    color: var(--primary-text);
+    font-weight: 600;
+  }
+  .toggle-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 5px 10px;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .toggle-btn:hover { background: var(--control-bg); }
+
+  section { margin-bottom: 26px; }
+  section h2 {
+    margin: 0 0 2px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  section h2 .count {
+    font-weight: 400;
+    color: var(--muted);
+  }
+  .section-desc {
+    margin: 0 0 12px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 14px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .meta {
+    padding: 10px 12px 11px;
+    font-size: 12px;
+  }
+  .meta-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .mode-pill {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 400;
+    margin-left: 4px;
+  }
+  .note {
+    margin-top: 3px;
+    color: var(--muted);
+    font-size: 11.5px;
+  }
+  .badge {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .badge-palette {
+    background: var(--badge-palette-bg);
+    color: var(--badge-palette-text);
+  }
+  .badge-render {
+    background: var(--badge-render-bg);
+    color: var(--badge-render-text);
+    border: 1px solid var(--badge-render-border);
+  }
+  .badge-phase3 {
+    background: var(--badge-phase3-bg);
+    color: var(--badge-phase3-text);
+    border: 1px solid var(--badge-phase3-border);
+  }
+
+  /* Mock desktop wallpaper & window frame */
+  .wall {
+    background:
+      radial-gradient(circle at 15% 20%, #7aa7ff 0, transparent 45%),
+      radial-gradient(circle at 85% 30%, #f7a8d8 0, transparent 45%),
+      radial-gradient(circle at 50% 100%, #8be0c9 0, transparent 50%),
+      #5b6fb3;
+    padding: 16px 12px 14px;
+  }
+  .strip {
+    display: flex;
+    align-items: flex-end;
+    padding-left: 10px;
+  }
+  .tab {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    height: 27px;
+    padding: 0 9px;
+    width: 100px;
+    flex: 1 1 0;
+    min-width: 0;
+    font-size: 11.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    cursor: default;
+    background: var(--normal);
+    color: var(--inactive);
+    transition: background 0.12s, color 0.12s;
+  }
+  .tab:hover {
+    background: var(--hover);
+    color: var(--text);
+  }
+  .tab.active {
+    background: var(--active);
+    color: var(--atext);
+  }
+  .tab .ic {
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+    flex: none;
+    background: var(--icon);
+  }
+  .tab .t {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex: 1;
+  }
+  .tab .x {
+    opacity: 0.72;
+    font-size: 10px;
+    flex: none;
+  }
+
+  /* Tab shapes (orthogonal to theme) */
+  .joined .tab { border-right: 1px solid var(--sep); }
+  .joined .tab:first-child { border-top-left-radius: 7px; }
+  .joined .tab:last-child { border-top-right-radius: 7px; border-right: none; }
+  .folder .strip { gap: 2px; }
+  .folder .tab { border-radius: 8px 8px 0 0; }
+  .floating .strip { gap: 5px; padding-bottom: 5px; }
+  .floating .tab {
+    border-radius: 999px;
+    height: 25px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+  }
+
+  /* Theme effects */
+  .fx-vivid .tab { box-shadow: inset 0 -2px 0 var(--accent); }
+  .fx-vivid .tab.active { box-shadow: none; font-weight: 600; }
+
+  .fx-underline .tab,
+  .fx-underline .tab.active { background: var(--normal); }
+  .fx-underline .tab:hover { background: var(--hover); }
+  .fx-underline .tab.active { color: var(--atext); font-weight: 600; }
+  .fx-underline .tab.active::after {
+    content: "";
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    bottom: 0;
+    height: 2.5px;
+    border-radius: 2px 2px 0 0;
+    background: var(--accent);
+  }
+
+  .fx-outline .tab {
+    background: var(--normal);
+    box-shadow: inset 0 0 0 1px var(--sep);
+  }
+  .fx-outline .tab.active {
+    background: var(--active);
+    box-shadow: inset 0 0 0 2px var(--accent);
+    color: var(--atext);
+    font-weight: 600;
+  }
+
+  .fx-gradient .tab.active {
+    background: linear-gradient(120deg, var(--g1), var(--g2));
+  }
+
+  .fx-hc .tab {
+    box-shadow: inset 0 0 0 1px #ffffff;
+  }
+  .fx-hc .tab.active {
+    box-shadow: inset 0 0 0 2px #ffd400;
+    font-weight: 700;
+  }
+
+  .fx-retro,
+  .fx-retro .tab {
+    font-family: "Cascadia Mono", "Consolas", ui-monospace, monospace;
+  }
+  .fx-retro .tab {
+    box-shadow: inset 0 0 0 1px #1f6b33;
+  }
+  .fx-retro .tab.active {
+    box-shadow: inset 0 0 0 1px #33ff66;
+    text-shadow: 0 0 6px rgba(51, 255, 102, 0.55);
+  }
+
+  .fx-glass .tab {
+    background: rgba(255, 255, 255, 0.28);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #1d2433;
+  }
+  .fx-glass .tab:hover { background: rgba(255, 255, 255, 0.45); }
+  .fx-glass .tab.active { background: rgba(255, 255, 255, 0.78); color: #111111; }
+  .fx-glass .win {
+    background: rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  .win {
+    background: var(--active);
+    color: var(--text);
+    border-radius: 0 8px 8px 8px;
+    overflow: hidden;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.26);
+  }
+  .floating .win { border-radius: 8px; }
+  .fx-gradient .win { background: var(--normal); }
+  .win-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 10px;
+    height: 26px;
+    font-size: 11px;
+    color: var(--atext);
+    border-bottom: 1px solid rgba(128, 128, 128, 0.14);
+  }
+  .win-body {
+    padding: 8px 10px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .line {
+    height: 6px;
+    border-radius: 4px;
+    background: var(--inactive);
+    opacity: 0.28;
+  }
+  .w75 { width: 75%; }
+  .w50 { width: 50%; }
+  .w65 { width: 65%; }
+  .cap { letter-spacing: 5px; opacity: 0.65; font-size: 10px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div>
+      <h1>WindowTabs Theme Styles Preview</h1>
+      <p class="subtitle">
+        Visual reference for all 18 new Phase 1 themes (plus light/dark variants) and the optional Phase 3 frosted glass concept.
+        The 10 existing Classic presets are omitted. Hover an inactive tab to preview its hover state.
+        Badges mark <span class="badge badge-palette">Palette only</span>,
+        <span class="badge badge-render">Rendering primitive</span>, and
+        <span class="badge badge-phase3">Phase 3 (Optional)</span>.
+      </p>
+    </div>
+    <button id="pageThemeBtn" class="toggle-btn" type="button">Page: Auto</button>
+  </header>
+
+  <div class="toolbar">
+    <div class="control-group">
+      <span class="control-label">Tab shape</span>
+      <div id="shapes" class="seg"></div>
+    </div>
+    <div class="control-group">
+      <span class="control-label">Category</span>
+      <div id="groups" class="seg"></div>
+    </div>
+  </div>
+
+  <div id="sections"></div>
+</div>
+
+<script>
+(function () {
+  function def(o) {
+    return Object.assign({
+      fx: "solid",
+      kind: "palette",
+      mode: "Dark",
+      icon: "#e8b04b",
+      sep: "rgba(0,0,0,0.18)"
+    }, o);
+  }
+
+  var groups = [
+    {
+      id: "editor",
+      name: "Editor classics",
+      desc: "Widely recognized palettes that match VS Code, terminals, and editors. Implemented as pure colour data (plus optional per-state text colours).",
+      themes: [
+        def({ name: "Nord", mode: "Dark", note: "id: nord", active: "#3B4252", normal: "#2E3440", hover: "#434C5E", sep: "#262B35", text: "#ECEFF4", atext: "#ECEFF4", inactive: "#B8C2D3", accent: "#88C0D0", icon: "#88C0D0" }),
+        def({ name: "Dracula", mode: "Dark", note: "id: dracula", active: "#44475A", normal: "#282A36", hover: "#363949", sep: "#1E1F29", text: "#F8F8F2", atext: "#F8F8F2", inactive: "#A9ABC0", accent: "#BD93F9", icon: "#FF79C6" }),
+        def({ name: "Solarized", mode: "Light", note: "id: solarized (light variant)", active: "#FDF6E3", normal: "#EEE8D5", hover: "#F5EFDC", sep: "#DDD6C1", text: "#586E75", atext: "#073642", inactive: "#839496", accent: "#268BD2", icon: "#B58900" }),
+        def({ name: "Solarized", mode: "Dark", note: "id: solarized (dark variant)", active: "#073642", normal: "#002B36", hover: "#0A404E", sep: "#00212B", text: "#93A1A1", atext: "#EEE8D5", inactive: "#839496", accent: "#268BD2", icon: "#B58900" }),
+        def({ name: "Gruvbox", mode: "Dark", note: "id: gruvbox", active: "#3C3836", normal: "#282828", hover: "#504945", sep: "#1D2021", text: "#EBDBB2", atext: "#FBF1C7", inactive: "#BDAE93", accent: "#FE8019", icon: "#FABD2F" }),
+        def({ name: "Catppuccin Latte", mode: "Light", note: "id: catppuccin (light variant)", active: "#EFF1F5", normal: "#DCE0E8", hover: "#E6E9EF", sep: "#CCD0DA", text: "#4C4F69", atext: "#4C4F69", inactive: "#6C6F85", accent: "#8839EF", icon: "#FE640B" }),
+        def({ name: "Catppuccin Mocha", mode: "Dark", note: "id: catppuccin (dark variant)", active: "#313244", normal: "#181825", hover: "#252536", sep: "#11111B", text: "#CDD6F4", atext: "#CDD6F4", inactive: "#A6ADC8", accent: "#CBA6F7", icon: "#F5C2E7" }),
+        def({ name: "Tokyo Night", mode: "Dark", note: "id: tokyo-night", active: "#24283B", normal: "#16161E", hover: "#1F2335", sep: "#101014", text: "#C0CAF5", atext: "#C0CAF5", inactive: "#7F89B5", accent: "#7AA2F7", icon: "#BB9AF7" }),
+        def({ name: "One Dark", mode: "Dark", note: "id: one-dark", active: "#282C34", normal: "#21252B", hover: "#2C313A", sep: "#181A1F", text: "#ABB2BF", atext: "#D7DAE0", inactive: "#8B92A0", accent: "#61AFEF", icon: "#E5C07B" }),
+        def({ name: "GitHub", mode: "Light", note: "id: github (light variant)", active: "#FFFFFF", normal: "#F6F8FA", hover: "#EEF1F4", sep: "#D0D7DE", text: "#57606A", atext: "#1F2328", inactive: "#6E7781", accent: "#0969DA", icon: "#0969DA" }),
+        def({ name: "GitHub", mode: "Dark", note: "id: github (dark variant)", active: "#0D1117", normal: "#161B22", hover: "#21262D", sep: "#30363D", text: "#C9D1D9", atext: "#F0F6FC", inactive: "#8B949E", accent: "#58A6FF", icon: "#58A6FF" })
+      ]
+    },
+    {
+      id: "vivid",
+      name: "Vivid",
+      desc: "High-saturation active tab with a matching 2 px accent edge on inactive tabs (inactiveEdgeAccent: true). Makes the active group easy to spot across multiple monitors.",
+      themes: [
+        def({ name: "Vivid Green", fx: "vivid", kind: "render", note: "id: vivid-green · inactiveEdgeAccent", active: "#80C241", normal: "#1E2A18", hover: "#2B3B22", sep: "#121A0E", text: "#E6F4D8", atext: "#0F1A08", inactive: "#A9C98C", accent: "#80C241", icon: "#FFFFFF" }),
+        def({ name: "Vivid Orange", fx: "vivid", kind: "render", note: "id: vivid-orange · inactiveEdgeAccent", active: "#F39700", normal: "#2B2016", hover: "#3C2D1E", sep: "#1C150E", text: "#FCE7C8", atext: "#1E1300", inactive: "#D6B38A", accent: "#F39700", icon: "#FFFFFF" }),
+        def({ name: "Vivid Sky", fx: "vivid", kind: "render", note: "id: vivid-sky · inactiveEdgeAccent", active: "#00B2E5", normal: "#13232B", hover: "#1C323D", sep: "#0C171C", text: "#D4F2FC", atext: "#001B24", inactive: "#8DBCCC", accent: "#00B2E5", icon: "#FFFFFF" }),
+        def({ name: "Vivid Red", fx: "vivid", kind: "render", note: "id: vivid-red · inactiveEdgeAccent", active: "#E60012", normal: "#2B1416", hover: "#3D1D20", sep: "#1C0D0E", text: "#FBD6D9", atext: "#FFFFFF", inactive: "#CF9097", accent: "#E60012", icon: "#FFFFFF" })
+      ]
+    },
+    {
+      id: "styled",
+      name: "Styled primitives",
+      desc: "Themes built from the Phase 1 lightweight rendering primitives: indicator override, stroke outline, linear gradient fill, and monospace font.",
+      themes: [
+        def({ name: "Underline", mode: "Light", fx: "underline", kind: "render", note: "id: underline · indicator: Edge · @systemAccentFill", active: "#F3F3F3", normal: "#F3F3F3", hover: "#E8E8E8", sep: "#DDDDDD", text: "#444444", atext: "#111111", inactive: "#666666", accent: "#0078D4", icon: "#0078D4" }),
+        def({ name: "Underline", mode: "Dark", fx: "underline", kind: "render", note: "id: underline · indicator: Edge · @systemAccentFill", active: "#181818", normal: "#181818", hover: "#262626", sep: "#111111", text: "#CCCCCC", atext: "#FFFFFF", inactive: "#9A9A9A", accent: "#60CDFF", icon: "#60CDFF" }),
+        def({ name: "Minimal Outline", mode: "Light", fx: "outline", kind: "render", note: "id: minimal-outline · stroke 2 px / 1 px", active: "#FFFFFF", normal: "#FAFAFA", hover: "#F0F0F0", sep: "#CFCFD6", text: "#555555", atext: "#7C3AED", inactive: "#777777", accent: "#7C3AED", icon: "#7C3AED" }),
+        def({ name: "Minimal Outline", mode: "Dark", fx: "outline", kind: "render", note: "id: minimal-outline · stroke 2 px / 1 px", active: "#1E1E24", normal: "#18181D", hover: "#25252E", sep: "#383846", text: "#C8C8D4", atext: "#A78BFA", inactive: "#8E8E9E", accent: "#A78BFA", icon: "#A78BFA" }),
+        def({ name: "Sunset Gradient", mode: "Dark", fx: "gradient", kind: "render", note: "id: sunset-gradient · #FF7E5F → #B54BD8 (120°)", active: "#FF7E5F", normal: "#1E1A24", hover: "#2C2635", sep: "#151219", text: "#E9DFF0", atext: "#FFFFFF", inactive: "#B3A6C0", accent: "#FF7E5F", icon: "#FFFFFF", g1: "#FF7E5F", g2: "#B54BD8" }),
+        def({ name: "Aurora Gradient", mode: "Dark", fx: "gradient", kind: "render", note: "id: aurora-gradient · #16B89A → #5B6CF0 (120°)", active: "#16B89A", normal: "#141B24", hover: "#1F2A38", sep: "#0D1218", text: "#D9EAF5", atext: "#FFFFFF", inactive: "#93A9BB", accent: "#2BD2A6", icon: "#FFFFFF", g1: "#16B89A", g2: "#5B6CF0" }),
+        def({ name: "High Contrast Mono", mode: "Dark", fx: "hc", kind: "render", note: "id: high-contrast-mono · #FFD400 / #FFFFFF stroke", active: "#000000", normal: "#000000", hover: "#1A1A1A", sep: "#FFFFFF", text: "#FFFFFF", atext: "#FFFFFF", inactive: "#FFFFFF", accent: "#FFD400", icon: "#FFD400" }),
+        def({ name: "Retro Terminal", mode: "Dark", fx: "retro", kind: "render", note: "id: retro-terminal · stroke + MonospaceFont", active: "#04140A", normal: "#000000", hover: "#062010", sep: "#1F6B33", text: "#33FF66", atext: "#6DFF94", inactive: "#1FBF4C", accent: "#33FF66", icon: "#33FF66" })
+      ]
+    },
+    {
+      id: "phase3",
+      name: "Phase 3 (Optional)",
+      desc: "Reserved in TabFillStyle for a future wallpaper-blur backend. Not part of Phase 1 rendering.",
+      themes: [
+        def({ name: "Frosted Glass", mode: "Light", fx: "glass", kind: "phase3", note: "fill: \"glass\" · downgrades to solid in Phase 1", active: "#FFFFFF", normal: "#FFFFFF", hover: "#FFFFFF", sep: "rgba(255,255,255,0.45)", text: "#1D2433", atext: "#111111", inactive: "#2E374A", accent: "#0067C0", icon: "#0067C0" })
+      ]
+    }
+  ];
+
+  var shapes = [
+    ["joined", "Joined"],
+    ["folder", "Folder"],
+    ["floating", "Floating"]
+  ];
+  var titles = ["README.md - VS Code", "Downloads - Explorer", "WindowTabs - GitHub"];
+  var state = { shape: "folder", group: "all", pageTheme: "auto" };
+
+  function makeButton(label, on, onClick) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = label;
+    if (on) b.className = "on";
+    b.addEventListener("click", onClick);
+    return b;
+  }
+
+  function badgeHtml(kind) {
+    if (kind === "phase3") return '<span class="badge badge-phase3">Phase 3 (Optional)</span>';
+    if (kind === "render") return '<span class="badge badge-render">Rendering primitive</span>';
+    return '<span class="badge badge-palette">Palette only</span>';
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function cardHtml(t) {
+    var keys = ["active", "normal", "hover", "sep", "text", "atext", "inactive", "accent", "icon", "g1", "g2"];
+    var styleVars = keys.filter(function (k) { return t[k]; }).map(function (k) {
+      return "--" + k + ":" + t[k];
+    }).join(";");
+    var tabsHtml = titles.map(function (title, i) {
+      return '<div class="tab' + (i === 0 ? " active" : "") + '">' +
+        '<span class="ic"></span>' +
+        '<span class="t">' + escapeHtml(title) + '</span>' +
+        (i === 0 ? '<span class="x">&times;</span>' : '') +
+        '</div>';
+    }).join("");
+    return '<article class="card">' +
+      '<div class="wall ' + state.shape + ' fx-' + t.fx + '" style="' + styleVars + '">' +
+        '<div class="strip">' + tabsHtml + '</div>' +
+        '<div class="win">' +
+          '<div class="win-bar"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + escapeHtml(titles[0]) + '</span><span class="cap">&#8212; &#9633; &times;</span></div>' +
+          '<div class="win-body"><div class="line w75"></div><div class="line w50"></div><div class="line w65"></div></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="meta">' +
+        '<div class="meta-top">' +
+          '<span class="card-title">' + escapeHtml(t.name) + '<span class="mode-pill">' + escapeHtml(t.mode) + '</span></span>' +
+          badgeHtml(t.kind) +
+        '</div>' +
+        (t.note ? '<div class="note">' + escapeHtml(t.note) + '</div>' : '') +
+      '</div>' +
+    '</article>';
+  }
+
+  function render() {
+    var shapesEl = document.getElementById("shapes");
+    shapesEl.innerHTML = "";
+    shapes.forEach(function (pair) {
+      shapesEl.appendChild(makeButton(pair[1], state.shape === pair[0], function () {
+        state.shape = pair[0];
+        render();
+      }));
+    });
+
+    var groupsEl = document.getElementById("groups");
+    groupsEl.innerHTML = "";
+    groupsEl.appendChild(makeButton("All", state.group === "all", function () {
+      state.group = "all";
+      render();
+    }));
+    groups.forEach(function (g) {
+      groupsEl.appendChild(makeButton(g.name, state.group === g.id, function () {
+        state.group = g.id;
+        render();
+      }));
+    });
+
+    var sectionsEl = document.getElementById("sections");
+    sectionsEl.innerHTML = groups.filter(function (g) {
+      return state.group === "all" || state.group === g.id;
+    }).map(function (g) {
+      return '<section>' +
+        '<h2>' + escapeHtml(g.name) + ' <span class="count">&middot; ' + g.themes.length + '</span></h2>' +
+        '<p class="section-desc">' + escapeHtml(g.desc) + '</p>' +
+        '<div class="grid">' + g.themes.map(cardHtml).join("") + '</div>' +
+      '</section>';
+    }).join("");
+
+    var themeBtn = document.getElementById("pageThemeBtn");
+    var labelMap = { auto: "Page: Auto", light: "Page: Light", dark: "Page: Dark" };
+    themeBtn.textContent = labelMap[state.pageTheme];
+  }
+
+  document.getElementById("pageThemeBtn").addEventListener("click", function () {
+    var next = { auto: "light", light: "dark", dark: "auto" }[state.pageTheme];
+    state.pageTheme = next;
+    if (next === "auto") document.documentElement.removeAttribute("data-theme");
+    else document.documentElement.setAttribute("data-theme", next);
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
