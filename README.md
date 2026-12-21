@@ -6,7 +6,11 @@ between them with a click or a shortcut.
 Website: [windowtabs.app](https://windowtabs.app/)
 
 
-https://github.com/user-attachments/assets/6dc72967-e547-4a96-a69b-52208fdfd6c3
+
+
+https://github.com/user-attachments/assets/a5e18feb-970a-4a38-8da4-8819cbb34ac6
+
+
 
 
 **Beta preview · v2026.12.18-beta.1** — Try smoother group dragging, faster search
