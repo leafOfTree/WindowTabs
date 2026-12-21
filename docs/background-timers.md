@@ -11,7 +11,7 @@ delay a tick. A tick can also skip work, especially a network request.
 | [Native notification badges](../WtProgram/GroupPlugins/SuperBarPlugin.fs) · one per eligible combined button | First at 520 ms, then every 5 s | Settle temporary taskbar styles once. Request release of the proxy overlay slot so silent app badge changes reach Explorer. Stops when the last registered source leaves, membership changes or the button is disposed. |
 | [Standalone pinned outlines](../WtProgram/WindowGroup.fs) · one shared fallback | 2 s | Recover missed window events and refresh the theme. Only windows pinned without a tab strip are tracked, even while hidden or minimized. Removing the last one releases the timer and event hooks. |
 | [Screen edges and hot corners](../WtProgram/DesktopPlugins/MouseTriggerInput.fs) · one shared `cornerTimer` | 2 s when idle | Recover missed pointer events and monitor changes. Active only with an edge or corner binding. Stops when both maps are empty (the default) or the handler is disposed. |
-| [Resource history](../WtProgram/Shared/RuntimeDiagnostics.fs) · one per app | Immediately, then every 5 s | Sample resources in memory for charts even with Settings closed. Recording is off by default. Turning it off disposes the timer and clears the history. |
+| [Resource history](../WtProgram/Shared/RuntimeDiagnostics.fs) · one per app | Immediately, then every 5 s | Record counters for trends, even with Settings closed. This skips the live memory breakdown. Recording is off by default. Turning it off disposes the timer and clears the history. |
 | [Deferred notices](../WtProgram/Notice.fs) · per notice window | 2 s | A full-screen window can cover the primary monitor while another monitor has focus. Once a notice encounters this, check until the monitor clears or the notice window is disposed. |
 | [Command pipe recovery](../WtProgram/CommandLine.fs) · one listener thread | 500 ms after each listener error | Retry creating or waiting on the pipe until it works or the listener stops. A healthy listener blocks on the connection event and has no periodic wake-up. |
 
@@ -43,8 +43,10 @@ without overriding an application AppID. Explorer-only groups have no badge time
 ## Visible UI and input
 
 - [Diagnostics](../WtProgram/ManagerViewService/Views/DiagnosticsView.fs) reads live
-  resources once per second while the overview is visible. The chart has its own
-  1 s check for new history while visible. Hiding each control stops its timer.
+  resources and estimates the memory breakdown when the overview appears and once per
+  second while shown. Visible trends and advanced diagnostics share that update.
+  Folding the section, leaving the page, or minimizing or closing Settings stops the
+  timer and releases the overview's page buffer. An outstanding read can finish.
 - [Settings help](../WtProgram/ManagerViewService/SettingsControls.fs) checks pointer
   and focus every 200 ms while the popup is shown. [Number shortcuts](../WtProgram/DesktopPlugins/InputManagerPlugin.fs)
   validate the foreground every 50 ms while the leader is armed (up to 10 s).

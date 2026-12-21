@@ -1319,24 +1319,27 @@ Diagnostics.releases	查看发布版本
 Diagnostics.releasesHint	查看发布版本 ↗
 Diagnostics.openCrashLog	崩溃日志
 Diagnostics.resourcesTitle	资源占用
-Diagnostics.resourcesHelp	查看 WindowTabs 当前占用的 CPU 和内存。
-Diagnostics.chartsHelp	开启记录，查看资源占用随时间的变化。
-Diagnostics.charts	详细图表
-Diagnostics.chartsCpuMemory	CPU 和内存
-Diagnostics.chartsSystemObjects	系统对象
-Diagnostics.chartsWindowEvents	窗口事件
+Diagnostics.resourcesHelp	查看 WindowTabs 的 CPU 使用率、内存占用和内存分布。
+Diagnostics.chartsHelp	开启记录后可查看变化趋势。关闭记录会清空历史数据。
+Diagnostics.charts	占用趋势
+Diagnostics.advanced	高级诊断
+Diagnostics.minutePeak	每分钟最高值
+Diagnostics.average	平均
+Diagnostics.chartsMemory	内存详情
+Diagnostics.chartsSystemObjects	系统资源
+Diagnostics.chartsWindowEvents	事件监听
 Diagnostics.chartsGroupsTabs	分组和标签
-Diagnostics.pointForMeaning	将鼠标指向某一项即可查看说明。
-Diagnostics.privateMemoryMeaning	WindowTabs 独占的内存，包括已换出到磁盘的部分。
-Diagnostics.dotNetObjectsMeaning	.NET 对象占用的内存。标签预览图单独统计。
-Diagnostics.heapFreeMeaning	.NET 堆中可供新对象使用的空间。
-Diagnostics.tabPicturesMeaning	被遮挡窗口最近一次的截图，用于预览标签内容。
-Diagnostics.compiledCodeMeaning	WindowTabs 运行时，.NET 为当前处理器编译的代码。
-Diagnostics.libraryDataMeaning	已加载的程序库中可写入的数据，包括 Windows 和 .NET 库中的数据。
-Diagnostics.threadStacksMeaning	各线程用于函数调用和存放局部变量的内存。
-Diagnostics.otherMemoryMeaning	未计入以上各项的专用内存，包括本机库占用的内存。
-Diagnostics.cpuMeaning	本次采样期间 WindowTabs 的平均 CPU 使用率，按所有逻辑处理器计算。
-Diagnostics.physicalMemoryMeaning	WindowTabs 当前占用的物理内存。如果系统能区分共享内存，则不计入共享部分。
+Diagnostics.pointForMeaning	内存分类为估算值。将鼠标指向某一项即可查看说明。
+Diagnostics.privateMemoryMeaning	Windows 为 WindowTabs 单独分配的内存，部分可能暂时不在内存条中。无需与当前内存占用相加。
+Diagnostics.dotNetObjectsMeaning	存放窗口、分组等程序数据所用的内存，已扣除标签预览图的估算用量。
+Diagnostics.heapFreeMeaning	程序可以再次利用的空闲空间，仍计入当前内存占用。
+Diagnostics.tabPicturesMeaning	保留的窗口截图在内存中占用的估算空间，用于显示标签预览。
+Diagnostics.compiledCodeMeaning	程序运行时生成的可执行代码所占的内存。
+Diagnostics.libraryDataMeaning	Windows 和其他程序库在运行时保存数据所用的内存。
+Diagnostics.threadStacksMeaning	程序同时处理各项任务时，用来暂存数据和记录执行进度的空间。
+Diagnostics.otherMemoryMeaning	暂时无法归入以上类别的内存。
+Diagnostics.cpuMeaning	最近一次测量期间，WindowTabs 平均使用了多少 CPU。
+Diagnostics.physicalMemoryMeaning	WindowTabs 当前占用的物理内存。下方彩条显示各类用途的估算占比。
 Diagnostics.threadsMeaning	每个分组都有独立的线程。WindowTabs 也会用其他线程处理各项任务。
 Diagnostics.handlesMeaning	指向文件、进程、事件等系统对象的已打开句柄。
 Diagnostics.gdiObjectsMeaning	位图、字体、画刷等绘图资源。
@@ -1345,23 +1348,23 @@ Diagnostics.eventHooksMeaning	WindowTabs 用于接收窗口事件的钩子总数
 Diagnostics.desktopHooksMeaning	用于接收桌面上所有应用的窗口切换等事件的钩子。
 Diagnostics.groupsMeaning	所有窗口组，包括只含一个窗口的组。
 Diagnostics.tabsMeaning	所有分组中的窗口总数。
-Diagnostics.dotNetObjects	.NET 对象
-Diagnostics.heapFree	.NET 堆可用空间
-Diagnostics.compiledCode	编译后的代码
-Diagnostics.libraryData	库数据
-Diagnostics.threadStacks	线程栈
+Diagnostics.dotNetObjects	程序数据
+Diagnostics.heapFree	可复用空间
+Diagnostics.compiledCode	程序代码
+Diagnostics.libraryData	程序库数据
+Diagnostics.threadStacks	线程运行空间
 Diagnostics.otherMemory	其他
 Diagnostics.collecting	正在测量…
-Diagnostics.cpu	CPU
-Diagnostics.privateMemory	专用内存
-Diagnostics.physicalMemory	物理内存
+Diagnostics.cpu	CPU 使用率
+Diagnostics.privateMemory	已分配内存
+Diagnostics.physicalMemory	内存
 Diagnostics.managedHeap	.NET 堆
 Diagnostics.tabPictures	标签预览图
 Diagnostics.threads	线程
 Diagnostics.handles	句柄
-Diagnostics.gdiObjects	GDI 对象
-Diagnostics.userObjects	USER 对象
-Diagnostics.eventHooks	事件钩子
-Diagnostics.desktopHooks	全局钩子
+Diagnostics.gdiObjects	绘图资源
+Diagnostics.userObjects	界面资源
+Diagnostics.eventHooks	事件监听
+Diagnostics.desktopHooks	全局监听
 Diagnostics.groups	分组
 Diagnostics.tabs	标签

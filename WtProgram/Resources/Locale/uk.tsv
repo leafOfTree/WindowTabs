@@ -1321,12 +1321,15 @@ Diagnostics.openCrashLog	Журнал збоїв
 Diagnostics.resourcesTitle	Ресурси
 Diagnostics.resourcesHelp	Дізнайтеся, як сильно WindowTabs завантажує процесор і скільки пам’яті займає.
 Diagnostics.chartsHelp	Увімкніть запис, щоб бачити, як навантаження змінюється з часом.
-Diagnostics.charts	Графіки
-Diagnostics.chartsCpuMemory	Процесор і пам’ять
+Diagnostics.charts	Динаміка використання
+Diagnostics.advanced	Розширена діагностика
+Diagnostics.minutePeak	Максимум за хвилину
+Diagnostics.average	Середнє
+Diagnostics.chartsMemory	Відомості про пам’ять
 Diagnostics.chartsSystemObjects	Системні об’єкти
 Diagnostics.chartsWindowEvents	Події вікон
 Diagnostics.chartsGroupsTabs	Групи й вкладки
-Diagnostics.pointForMeaning	Наведіть вказівник на елемент, щоб побачити його опис.
+Diagnostics.pointForMeaning	Розподіл пам’яті приблизний. Наведіть вказівник на пункт, щоб побачити подробиці.
 Diagnostics.privateMemoryMeaning	Пам’ять, виділена лише для WindowTabs, зокрема сторінки у файлі підкачки.
 Diagnostics.dotNetObjectsMeaning	Пам’ять, яку займають об’єкти .NET, без урахування знімків вкладок.
 Diagnostics.heapFreeMeaning	Місце в купі .NET, зарезервоване для нових об’єктів.
@@ -1334,7 +1337,7 @@ Diagnostics.tabPicturesMeaning	Останні знімки перекритих 
 Diagnostics.compiledCodeMeaning	Код, який .NET компілює для цього процесора під час роботи WindowTabs.
 Diagnostics.libraryDataMeaning	Змінювані дані бібліотек Windows і .NET, які завантажила програма WindowTabs.
 Diagnostics.threadStacksMeaning	Пам’ять кожного потоку для викликів функцій і зберігання локальних змінних.
-Diagnostics.otherMemoryMeaning	Решта приватної пам’яті, зокрема та, яку використовують нативні бібліотеки.
+Diagnostics.otherMemoryMeaning	Пам’ять, яку не вдалося віднести до наведених категорій.
 Diagnostics.cpuMeaning	Середнє навантаження від WindowTabs на всі логічні процесори за час вимірювання.
 Diagnostics.physicalMemoryMeaning	Обсяг оперативної пам’яті WindowTabs, по змозі без урахування спільної пам’яті.
 Diagnostics.threadsMeaning	Кожна група має власний потік. Для інших завдань WindowTabs використовує додаткові потоки.
@@ -1354,7 +1357,7 @@ Diagnostics.otherMemory	Інше
 Diagnostics.collecting	Вимірювання…
 Diagnostics.cpu	CPU
 Diagnostics.privateMemory	Приватна пам’ять
-Diagnostics.physicalMemory	Фізична пам’ять
+Diagnostics.physicalMemory	Пам’ять
 Diagnostics.managedHeap	Купа .NET
 Diagnostics.tabPictures	Знімки вкладок
 Diagnostics.threads	Потоки

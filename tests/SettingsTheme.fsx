@@ -598,6 +598,15 @@ let main() =
             disposableSupport.control.Dispose()
             let sharedFont = SettingsUi.font "Consolas" 10.5f FontStyle.Regular
             check (sharedFont.GetHeight()>0.0f) "Closing diagnostics disposed its shared font"
+        // Rounding each third independently would lose a tenth of a MB and a percentage point.
+        do
+            let thirds = ResourceFormat.slices 1.0f [1.0f/3.0f;1.0f/3.0f;1.0f/3.0f;0.0f]
+            check (thirds |> List.map(fun slice -> slice.amount) |> List.sort = ["0.0 MB";"0.3 MB";"0.3 MB";"0.4 MB"])
+                  "Rounded memory amounts do not add up to the total"
+            check (thirds |> List.map(fun slice -> slice.percent) |> List.sort = ["0%";"33%";"33%";"34%"])
+                  "Rounded memory shares do not add up to 100%"
+            check (ResourceFormat.slices 0.0f [0.0f;0.0f] |> List.forall(fun slice -> slice.percent="0%" && slice.amount="0.0 MB"))
+                  "An empty memory reading has nonzero shares"
         // An hour of readings for the resource charts, memory climbing slowly.
         do
             let now = DateTime.UtcNow
@@ -606,8 +615,7 @@ let main() =
                 ResourceMonitor.history.add
                     { time=now.AddSeconds(float(i-359)*10.0); cpu=(if i%40=0 then 3.0f else 0.2f)
                       privateMB=70.0f+f*0.05f; physicalMB=110.0f+f*0.05f; managedMB=18.0f+float32(i%30)*0.3f; picturesKB=600.0f+f
-                      threads=27.0f; handles=800.0f; gdi=120.0f; user=340.0f; hooks=160.0f; desktopHooks=8.0f; groups=6.0f; tabs=14.0f
-                      memory={ heapMB=30.0f; codeMB=3.0f; libraryDataMB=17.0f; stacksMB=4.0f } }
+                      threads=27.0f; handles=800.0f; gdi=120.0f; user=340.0f; hooks=160.0f; desktopHooks=8.0f; groups=6.0f; tabs=14.0f }
         let support = DiagnosticsView() :> ISettingsView
         let beforeOpen = File.ReadAllText(settings.path)
         let frame = DesktopManagerForm(views=[
@@ -663,9 +671,11 @@ let main() =
                     // groups and tabs are this desktop's none, not the history's 6 and 14.
                     let showsLive (overview:ResourceOverview) =
                         let text = overview.AccessibleDescription
-                        overview.Visible && overview.Height>=Dpi.scale 200 &&
-                        text.StartsWith(tr Strings.Diagnostics.privateMemory) &&
-                        text.EndsWith(sprintf "%s 0; %s 0" (tr Strings.Diagnostics.groups) (tr Strings.Diagnostics.tabs))
+                        overview.Visible && overview.Monitoring && overview.Height>=Dpi.scale 200 &&
+                        text.StartsWith(tr Strings.Diagnostics.physicalMemory) && not (text.Contains(tr Strings.Diagnostics.handles)) &&
+                        not (text.Contains(tr Strings.Diagnostics.privateMemory)) &&
+                        text.Contains(tr Strings.Diagnostics.dotNetObjects) && text.Contains(tr Strings.Diagnostics.otherMemory) &&
+                        text.Contains(sprintf "%s 0; %s 0" (tr Strings.Diagnostics.groups) (tr Strings.Diagnostics.tabs))
                     let waited = Diagnostics.Stopwatch.StartNew()
                     while not (overview |> Option.exists showsLive) && waited.ElapsedMilliseconds<5000L do
                         Application.DoEvents()
@@ -673,12 +683,20 @@ let main() =
                     check (overview |> Option.exists showsLive)
                           (sprintf "The Support page's overview does not show a reading of its own: %A" (overview |> Option.map(fun overview -> overview.AccessibleDescription)))
                     check (not (ResourceMonitor.isRecording())) "Resources were recorded in the background before the charts were switched on"
-                    let charts = controls form |> Seq.pick(function :? ResourceCharts as charts -> Some charts | _ -> None)
+                    let chartFor metric = controls form |> Seq.pick(function :? ResourceCharts as charts when List.contains metric charts.Order -> Some charts | _ -> None)
+                    let charts,details = chartFor Cpu,chartFor Handles
                     let report = controls form |> Seq.pick(function :? SettingsTextView as view -> Some view | _ -> None)
                     let page = controls form |> Seq.pick(function :? SettingsListPage as page when page.Visible -> Some page | _ -> None)
                     // The charts stay off, and the report folded, until asked for.
                     check (not charts.Visible && not report.Visible && not page.ListShown) "The charts or the report were open before they were asked for"
                     let folder caption = controls form |> Seq.pick(function :? SettingsExpanderButton as button when button.AccessibleName=tr caption -> Some button | _ -> None)
+                    let advanced = folder Strings.Diagnostics.advanced
+                    check (not advanced.Open && not details.Visible) "Advanced diagnostics should start folded"
+                    advanced.PerformClick()
+                    Application.DoEvents()
+                    check (details.Visible && details.AccessibleDescription.Contains(tr Strings.Diagnostics.handles) && not (ResourceMonitor.isRecording())) "Advanced readings require recording"
+                    check (details.AccessibleDescription.Contains(tr Strings.Diagnostics.privateMemory)) "Allocated memory missing from live advanced diagnostics"
+                    advanced.PerformClick()
                     // Their switch is the setting, so the palette turns them on too.
                     let recording = controls form |> Seq.pick(function :? SettingsToggle as toggle when toggle.Name="record-resources" -> Some toggle | _ -> None)
                     // It stands in the charts' heading, there while they are folded too.
@@ -703,14 +721,23 @@ let main() =
                     let leftIn (control:Control) = page.PointToClient(control.PointToScreen(Point.Empty)).X
                     check (leftIn charts>=leftIn overview.Value+Dpi.scale 12 && leftIn expander.Parent>=leftIn (folder Strings.Diagnostics.resourcesTitle).Parent+Dpi.scale 12)
                           (sprintf "The charts are not inset under the resources: charts at %d, overview at %d" (leftIn charts) (leftIn overview.Value))
-                    check (charts.Visible && charts.Height>=Dpi.scale 96 && charts.Width>Dpi.scale 180 && charts.AccessibleDescription.Contains(latestPrivate))
+                    check (charts.Visible && charts.Height>=Dpi.scale 96 && charts.Width>Dpi.scale 180 && charts.AccessibleDescription.Contains(tr Strings.Diagnostics.physicalMemory) && not (charts.AccessibleDescription.Contains(latestPrivate)))
                           "Switching the charts on did not show a chart for each, with the values now"
                     // Each chart's range is short, its unit given once, and none where it did not move.
                     for metric,low,high,expected in [PrivateMemory,70.0f,88.0f,"70.0–88.0 MB";Cpu,0.2f,3.0f,"0.2–3.0%"
                                                      TabPictures,600.0f,959.0f,"600–959 KB";Handles,800.0f,812.0f,"800–812";Handles,800.0f,800.0f,""] do
                         check (ResourceFormat.range metric low high=expected) (sprintf "The %A range read %s" metric (ResourceFormat.range metric low high))
-                    // In the report's order, by what they tell.
-                    check (charts.Order=ResourceSample.metrics) (sprintf "The charts are in the order %A" charts.Order)
+                    check (charts.ChartBounds.Length=4 && charts.Order=[Cpu;PhysicalMemory;TabPictures;Groups;Tabs]) "Expected four trends with groups and tabs together"
+                    // A nearly equal group and tab count used to draw the lower line outside the tile.
+                    for low,high in [12.0f,13.0f;0.0f,0.0f;4.0f,4.0f;0.0f,35.0f] do
+                        let bottom,top = ResourceFormat.chartScale Groups low high
+                        check (bottom>=0.0f && bottom<=low && high<=top && bottom<top)
+                              (sprintf "Chart bounds %.2f–%.2f miss groups or tabs at %.0f–%.0f" bottom top low high)
+                    advanced.PerformClick()
+                    Application.DoEvents()
+                    check (details.Visible && details.ChartBounds.Length=8 && details.AccessibleDescription.Contains(latestPrivate)) "Missing advanced history"
+                    check (List.sort (charts.Order @ details.Order)=List.sort ResourceSample.metrics) "Missing or duplicate metrics"
+                    advanced.PerformClick()
                     // They cover all that was recorded, here an hour less a reading, with no range to
                     // choose: the first reading at the left end of each line, the latest at its right.
                     let recorded = ResourceMonitor.history.recent
@@ -772,9 +799,9 @@ let main() =
                     check (reportCard.Location=inContent && obj.ReferenceEquals(reportCard.Parent.Parent,page) && reportCard.Parent.Top = -page.ScrollOffset)
                           "Scrolling moved the page's parts one by one"
                     page.ScrollTo(0)
-                    // The pointer over private memory's total shades it with room on every side.
+                    // The pointer over the memory bar shades it with room on every side.
                     let pointAt (x:int) (y:int) = WinUserApi.SendMessage(overview.Value.Handle,0x0200,0,(y <<< 16) ||| x) |> ignore
-                    pointAt (Dpi.scale 30) (Dpi.scale 20)
+                    pointAt (overview.Value.Width-Dpi.scale 30) (Dpi.scale 20)
                     for name,part in ["overview",(overview.Value :> Control);"charts",(charts :> Control);"charts-section",charts.Parent.Parent] do
                         use picture = new Bitmap(part.Width,part.Height)
                         part.DrawToBitmap(picture,Rectangle(Point.Empty,picture.Size))
@@ -783,10 +810,12 @@ let main() =
                     let resources = folder Strings.Diagnostics.resourcesTitle
                     resources.PerformClick()
                     Application.DoEvents()
-                    check (not overview.Value.Visible && not charts.Visible) "Folding the resources left their overview or charts shown"
+                    check (not overview.Value.Visible && not overview.Value.Monitoring && not charts.Visible && recording.Checked)
+                          (sprintf "Folded resources: visible %b, timer %b, charts %b, recording %b"
+                               overview.Value.Visible overview.Value.Monitoring charts.Visible recording.Checked)
                     resources.PerformClick()
                     Application.DoEvents()
-                    check (overview.Value.Visible && charts.Visible) "Opening the resources again did not bring back their charts"
+                    check (overview.Value.Visible && overview.Value.Monitoring && charts.Visible) "Opening the resources again did not resume monitoring"
                     // Folded, the charts go and keep recording; switched off, they stay away when opened.
                     expander.PerformClick()
                     Application.DoEvents()
@@ -799,6 +828,18 @@ let main() =
                     (folder Strings.Diagnostics.reportTitle).PerformClick()
                     Application.DoEvents()
                     check (not expander.Open && not report.Visible && page.ScrollOffset<=page.ScrollMaximum) "Folding the charts or the report left them shown"
+                    WinUserApi.ShowWindow(form.Handle,ShowWindowCommands.SW_SHOWMINNOACTIVE) |> ignore
+                    Application.DoEvents()
+                    check (not overview.Value.Monitoring) "Minimizing settings left the live memory scan running"
+                    WinUserApi.ShowWindow(form.Handle,ShowWindowCommands.SW_SHOWNOACTIVATE) |> ignore
+                    Application.DoEvents()
+                    check overview.Value.Monitoring "Restoring settings did not resume live readings"
+                    (controls form |> Seq.find(fun c -> c :? Button && c.Text=tr Strings.Pages.general) :?> Button).PerformClick()
+                    Application.DoEvents()
+                    check (not overview.Value.Monitoring) "Leaving Support kept the live memory scan running"
+                    (controls form |> Seq.find(fun c -> c :? Button && c.Text=tr Strings.Pages.diagnostics) :?> Button).PerformClick()
+                    Application.DoEvents()
+                    check overview.Value.Monitoring "Returning to Support did not resume live readings"
         let variable = FontFamily.Families |> Array.exists(fun family -> family.Name="Segoe UI Variable Text")
         // A language change rebuilds the page and must pick the face for its new text.
         let preference = api.getValue("language") :?> string

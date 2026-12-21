@@ -1321,12 +1321,15 @@ Diagnostics.openCrashLog	Log aplikasi yang berhenti tak terduga
 Diagnostics.resourcesTitle	Sumber daya
 Diagnostics.resourcesHelp	Lihat penggunaan CPU dan memori oleh WindowTabs.
 Diagnostics.chartsHelp	Aktifkan perekaman untuk melihat perubahan penggunaan sumber daya.
-Diagnostics.charts	Grafik
-Diagnostics.chartsCpuMemory	CPU dan memori
+Diagnostics.charts	Tren penggunaan
+Diagnostics.advanced	Diagnostik lanjutan
+Diagnostics.minutePeak	Puncak per menit
+Diagnostics.average	Rata-rata
+Diagnostics.chartsMemory	Detail memori
 Diagnostics.chartsSystemObjects	Objek sistem
 Diagnostics.chartsWindowEvents	Peristiwa jendela
 Diagnostics.chartsGroupsTabs	Grup dan tab
-Diagnostics.pointForMeaning	Arahkan penunjuk ke item untuk melihat keterangannya.
+Diagnostics.pointForMeaning	Pembagian memori adalah perkiraan. Arahkan penunjuk ke item untuk melihat detail.
 Diagnostics.privateMemoryMeaning	Memori khusus WindowTabs, termasuk halaman memori yang dipindahkan ke disk.
 Diagnostics.dotNetObjectsMeaning	Memori yang digunakan objek .NET, tidak termasuk pratinjau tab.
 Diagnostics.heapFreeMeaning	Ruang di heap .NET yang dicadangkan untuk objek baru.
@@ -1334,7 +1337,7 @@ Diagnostics.tabPicturesMeaning	Tangkapan layar terbaru tiap jendela yang terhala
 Diagnostics.compiledCodeMeaning	Kode yang dikompilasi .NET untuk prosesor ini saat WindowTabs berjalan.
 Diagnostics.libraryDataMeaning	Data yang dapat diubah dalam pustaka Windows dan .NET yang dimuat oleh WindowTabs.
 Diagnostics.threadStacksMeaning	Memori yang digunakan tiap thread untuk pemanggilan fungsi dan variabel lokal.
-Diagnostics.otherMemoryMeaning	Memori privat yang belum dihitung di atas, termasuk memori pustaka native.
+Diagnostics.otherMemoryMeaning	Memori yang tidak dapat dimasukkan ke kategori di atas.
 Diagnostics.cpuMeaning	Rata-rata persentase kapasitas total CPU yang digunakan WindowTabs selama pengukuran.
 Diagnostics.physicalMemoryMeaning	RAM yang digunakan WindowTabs saat ini, di luar memori bersama jika dapat dibedakan.
 Diagnostics.threadsMeaning	Setiap grup memiliki thread sendiri. WindowTabs memakai thread lain untuk tugas lainnya.
@@ -1354,7 +1357,7 @@ Diagnostics.otherMemory	Lainnya
 Diagnostics.collecting	Mengukur…
 Diagnostics.cpu	CPU
 Diagnostics.privateMemory	Memori privat
-Diagnostics.physicalMemory	Memori fisik
+Diagnostics.physicalMemory	Memori
 Diagnostics.managedHeap	Heap .NET
 Diagnostics.tabPictures	Pratinjau tab
 Diagnostics.threads	Thread

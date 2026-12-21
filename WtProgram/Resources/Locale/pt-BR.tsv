@@ -1321,12 +1321,15 @@ Diagnostics.openCrashLog	Registro de falhas
 Diagnostics.resourcesTitle	Recursos
 Diagnostics.resourcesHelp	Veja o uso de CPU e memória do WindowTabs.
 Diagnostics.chartsHelp	Ative o registro para acompanhar o uso de recursos ao longo do tempo.
-Diagnostics.charts	Gráficos
-Diagnostics.chartsCpuMemory	CPU e memória
+Diagnostics.charts	Tendências de uso
+Diagnostics.advanced	Diagnóstico avançado
+Diagnostics.minutePeak	Pico por minuto
+Diagnostics.average	Média
+Diagnostics.chartsMemory	Detalhes da memória
 Diagnostics.chartsSystemObjects	Objetos do sistema
 Diagnostics.chartsWindowEvents	Eventos de janela
 Diagnostics.chartsGroupsTabs	Grupos e abas
-Diagnostics.pointForMeaning	Passe o mouse sobre um item para ver sua descrição.
+Diagnostics.pointForMeaning	A divisão é estimada. Passe o mouse sobre um item para ver os detalhes.
 Diagnostics.privateMemoryMeaning	Memória exclusiva do WindowTabs, incluindo as páginas transferidas para o disco.
 Diagnostics.dotNetObjectsMeaning	Memória usada pelos objetos .NET, sem contar as prévias das abas.
 Diagnostics.heapFreeMeaning	Espaço reservado no heap do .NET para novos objetos.
@@ -1334,7 +1337,7 @@ Diagnostics.tabPicturesMeaning	Captura mais recente de cada janela encoberta, us
 Diagnostics.compiledCodeMeaning	Código que o .NET compila para este processador durante a execução do WindowTabs.
 Diagnostics.libraryDataMeaning	Dados graváveis das bibliotecas do Windows e do .NET carregadas pelo WindowTabs.
 Diagnostics.threadStacksMeaning	Memória que cada thread usa para chamadas de funções e variáveis locais.
-Diagnostics.otherMemoryMeaning	Memória privada não contabilizada acima, incluindo a das bibliotecas nativas.
+Diagnostics.otherMemoryMeaning	Memória que não foi possível atribuir às categorias acima.
 Diagnostics.cpuMeaning	Porcentagem média da capacidade total da CPU usada pelo WindowTabs no período de medição.
 Diagnostics.physicalMemoryMeaning	RAM em uso pelo WindowTabs, sem a memória compartilhada quando é possível separá-la.
 Diagnostics.threadsMeaning	Cada grupo tem uma thread própria. O WindowTabs usa outras threads para as demais tarefas.
@@ -1354,7 +1357,7 @@ Diagnostics.otherMemory	Outros
 Diagnostics.collecting	Medindo…
 Diagnostics.cpu	CPU
 Diagnostics.privateMemory	Memória privada
-Diagnostics.physicalMemory	Memória física
+Diagnostics.physicalMemory	Memória
 Diagnostics.managedHeap	Heap .NET
 Diagnostics.tabPictures	Prévias das abas
 Diagnostics.threads	Threads

@@ -1321,12 +1321,15 @@ Diagnostics.openCrashLog	Çökme günlüğü
 Diagnostics.resourcesTitle	Kaynaklar
 Diagnostics.resourcesHelp	WindowTabs uygulamasının işlemci ve bellek kullanımını görün.
 Diagnostics.chartsHelp	Kullanımın zamanla nasıl değiştiğini görmek için kaydı açın.
-Diagnostics.charts	Grafikler
-Diagnostics.chartsCpuMemory	İşlemci ve bellek
+Diagnostics.charts	Kullanım eğilimleri
+Diagnostics.advanced	Gelişmiş tanılama
+Diagnostics.minutePeak	Dakikalık en yüksek değer
+Diagnostics.average	Ortalama
+Diagnostics.chartsMemory	Bellek ayrıntıları
 Diagnostics.chartsSystemObjects	Sistem nesneleri
 Diagnostics.chartsWindowEvents	Pencere olayları
 Diagnostics.chartsGroupsTabs	Gruplar ve sekmeler
-Diagnostics.pointForMeaning	Açıklamasını görmek için işaretçiyi öğenin üzerine getirin.
+Diagnostics.pointForMeaning	Bellek dağılımı tahminidir. Ayrıntılar için öğenin üzerine gelin.
 Diagnostics.privateMemoryMeaning	Diske aktarılan sayfalar da dahil olmak üzere WindowTabs’e ayrılan özel bellek.
 Diagnostics.dotNetObjectsMeaning	Sekme önizlemeleri dışında .NET nesnelerinin kullandığı bellek.
 Diagnostics.heapFreeMeaning	.NET yığınında yeni nesneler için ayrılan alan.
@@ -1334,7 +1337,7 @@ Diagnostics.tabPicturesMeaning	Sekme önizlemelerinde kullanılan, arkada kalan 
 Diagnostics.compiledCodeMeaning	WindowTabs çalışırken .NET’in bu işlemci için derlediği kod.
 Diagnostics.libraryDataMeaning	WindowTabs’in yüklediği Windows ve .NET kitaplıklarındaki yazılabilir veriler.
 Diagnostics.threadStacksMeaning	Her iş parçacığının işlev çağrıları ve yerel değişkenler için kullandığı bellek.
-Diagnostics.otherMemoryMeaning	Yukarıdaki kalemlere dahil olmayan özel bellek. Yerel kitaplıkların belleğini de içerir.
+Diagnostics.otherMemoryMeaning	Yukarıdaki kategorilere atanamayan bellek.
 Diagnostics.cpuMeaning	Ölçüm süresince WindowTabs’in kullandığı toplam işlemci kapasitesinin ortalama yüzdesi.
 Diagnostics.physicalMemoryMeaning	WindowTabs’in şu anda kullandığı RAM. Ayrı ölçülebiliyorsa paylaşılan bellek hariç tutulur.
 Diagnostics.threadsMeaning	Her grubun kendi iş parçacığı vardır. WindowTabs diğer işler için ek iş parçacıkları kullanır.
@@ -1354,7 +1357,7 @@ Diagnostics.otherMemory	Diğer
 Diagnostics.collecting	Ölçülüyor…
 Diagnostics.cpu	CPU
 Diagnostics.privateMemory	Özel bellek
-Diagnostics.physicalMemory	Fiziksel bellek
+Diagnostics.physicalMemory	Bellek
 Diagnostics.managedHeap	.NET yığını
 Diagnostics.tabPictures	Sekme önizlemeleri
 Diagnostics.threads	İş parçacıkları

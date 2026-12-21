@@ -76,10 +76,21 @@ module SettingsFile =
         | _ -> ()
 
 module ResourceFormat =
+    let private tenths (mb:float32) = int (Math.Round(float mb*10.0,MidpointRounding.AwayFromZero))
+    let private memoryText n = sprintf "%.1f MB" (float n/10.0)
+    /// Keep small fluctuations legible without pushing the lower series below the baseline.
+    let chartScale metric low high =
+        if metric=Cpu then 0.0f,max 1.0f (high*1.15f)
+        else
+            let span = max (max 1.0f (high*0.1f)) ((high-low)*1.2f)
+            let bottom = max 0.0f ((low+high-span)*0.5f)
+            bottom,bottom+span
+
     let value metric (value:float32) =
         match metric with
         | Cpu -> sprintf "%.1f%%" value
-        | PrivateMemory | PhysicalMemory | ManagedHeap -> sprintf "%.1f MB" value
+        | PhysicalMemory -> memoryText (tenths value)
+        | PrivateMemory | ManagedHeap -> sprintf "%.1f MB" value
         | TabPictures -> if value>=1024.0f then sprintf "%.1f MB" (value/1024.0f) else sprintf "%.0f KB" value
         | _ -> sprintf "%.0f" value
     /// From lowest to highest with the unit once, "70.0–88.0 MB"; "" where it did not move.
@@ -94,26 +105,40 @@ module ResourceFormat =
         let low,high = number low,number high
         if low=high then "" else sprintf "%s–%s%s" low high unit
 
-/// The Support page's resources at a glance, as they are now: private memory as a bar of what it
-/// holds with a line for each part, then each other figure on its own line. What an item is shows
-/// at the foot while it is pointed at.
+    type Slice = { mb:float32; amount:string; percent:string }
+    /// Give the last tenths and percentage points to the largest remainders. The labels
+    /// then add up to the displayed total while the bar keeps its original proportions.
+    let slices total (sizes:float32 list) =
+        let values = sizes |> List.map float |> List.toArray
+        let sum = Array.sum values
+        let split units =
+            if sum=0.0 then Array.zeroCreate values.Length else
+            let exact = values |> Array.map(fun n -> n/sum*float units)
+            let rounded = Array.map int exact
+            let order = [|0..values.Length-1|] |> Array.sortByDescending(fun i -> exact.[i]-float rounded.[i])
+            let remaining = units-Array.sum rounded
+            for index in 0..remaining-1 do
+                let i = order.[index]
+                rounded.[i] <- rounded.[i]+1
+            rounded
+        let amounts = split (tenths total)
+        let percentages = split 100
+        sizes |> List.mapi(fun i mb ->
+            { mb=mb; amount=memoryText amounts.[i]; percent=sprintf "%d%%" percentages.[i] })
+
+/// One memory figure, with its estimated distribution shown beside the other live readings.
 type ResourceOverview() as this =
     inherit Control()
     /// Its own readings, taken only while it can be seen: nothing is read for it in the background.
     let timer = new Timer(Interval=ResourceMonitor.liveIntervalMs)
     let clock = ResourceMonitor.CpuClock()
-    let mutable latest : ResourceSample option = None
+    let mutable latest : (ResourceSample * ResourceFormat.Slice list) option = None
+    let mutable active : ProcessMemoryMap option = None
+    let mutable visibilityWatches : IDisposable list = []
     let mutable reading = false
-    let current() = latest
+    let updated = Event<ResourceSample>()
     let figures =
         [Cpu,Strings.Diagnostics.cpu,Strings.Diagnostics.cpuMeaning
-         PhysicalMemory,Strings.Diagnostics.physicalMemory,Strings.Diagnostics.physicalMemoryMeaning
-         Handles,Strings.Diagnostics.handles,Strings.Diagnostics.handlesMeaning
-         GdiObjects,Strings.Diagnostics.gdiObjects,Strings.Diagnostics.gdiObjectsMeaning
-         UserObjects,Strings.Diagnostics.userObjects,Strings.Diagnostics.userObjectsMeaning
-         Threads,Strings.Diagnostics.threads,Strings.Diagnostics.threadsMeaning
-         EventHooks,Strings.Diagnostics.eventHooks,Strings.Diagnostics.eventHooksMeaning
-         DesktopHooks,Strings.Diagnostics.desktopHooks,Strings.Diagnostics.desktopHooksMeaning
          Groups,Strings.Diagnostics.groups,Strings.Diagnostics.groupsMeaning
          Tabs,Strings.Diagnostics.tabs,Strings.Diagnostics.tabsMeaning]
     let memoryLabels =
@@ -167,42 +192,36 @@ type ResourceOverview() as this =
             let mix (a:byte) (b:byte) = (int a*3+int b*2)/5
             let faded = Color.FromArgb(mix p.accent.R p.surface.R,mix p.accent.G p.surface.G,mix p.accent.B p.surface.B)
             [p.accent;faded;pick 0xD9622B 0xF0955F;pick 0x1E9E8F 0x3FBFAE;pick 0xC29A1F 0xE0BE4A;pick 0xC2577E 0xDB7A9E;pick 0xA0A0A0 0x8A8A8A]
-    /// Private memory's parts in megabytes, in the bar's order. Tab pictures are kept on the .NET
-    /// heap, so they come out of its objects; what no part accounts for is the native heaps.
-    let parts (s:ResourceSample) =
-        let pictures = s.picturesKB/1024.0f
-        let objects = max 0.0f (s.managedMB-pictures)
-        let heap = max s.memory.heapMB s.managedMB
-        let free = max 0.0f (heap-s.managedMB)
-        let measured = heap+s.memory.codeMB+s.memory.libraryDataMB+s.memory.stacksMB
-        let sizes = [objects;free;pictures;s.memory.codeMB;s.memory.libraryDataMB;s.memory.stacksMB;max 0.0f (s.privateMB-measured)]
+    let parts (sizes:ResourceFormat.Slice list) =
         List.map2 (fun (caption,meaning) size -> caption,meaning,size) memoryLabels sizes
     /// Where each item was drawn last, with what it is, for the pointer.
     let mutable regions : (Rectangle * LocalizedText) list = []
     let mutable hovered : int option = None
     let describe() =
         this.AccessibleDescription <-
-            match current() with
+            match latest with
             | None -> tr Strings.Diagnostics.collecting
-            | Some s ->
-                let memory = parts s |> List.map(fun (caption,_,mb) -> sprintf "%s %.1f MB" (tr caption) mb)
+            | Some(s,sizes) ->
+                let memory = parts sizes |> List.map(fun (caption,_,slice) -> sprintf "%s %s (%s)" (tr caption) slice.amount slice.percent)
                 let others = figures |> List.map(fun (metric,caption,_) -> tr caption + " " + ResourceFormat.value metric (s.value metric))
-                [tr Strings.Diagnostics.privateMemory + " " + ResourceFormat.value PrivateMemory s.privateMB] @ memory @ others
+                [tr Strings.Diagnostics.physicalMemory + " " + ResourceFormat.value PhysicalMemory s.physicalMB] @ others @ memory
                 |> String.concat "; "
     do
         this.SetStyle(ControlStyles.AllPaintingInWmPaint ||| ControlStyles.OptimizedDoubleBuffer ||| ControlStyles.UserPaint ||| ControlStyles.ResizeRedraw,true)
         this.AccessibleRole <- AccessibleRole.Grouping
         this.AccessibleName <- tr Strings.Diagnostics.resourcesTitle
         this.Margin <- Padding(0,Dpi.scale 8,0,Dpi.scale 4)
-        timer.Tick.Add(fun _ -> if this.Visible then this.Read())
+        timer.Tick.Add(fun _ -> if this.Visible then this.Read() else this.StopReading())
         describe()
+    member _.Updated = updated.Publish
     member this.Redraw() =
         describe()
         this.Invalidate()
     /// A reading, shown once taken. Groups and tabs are counted here, on the thread that owns
     /// them; the rest is read on the pool, as the history's readings are. One at a time.
-    member this.Read() =
-        if not reading && this.IsHandleCreated then
+    member private this.Read() =
+        match active with
+        | Some map when not reading ->
             reading <- true
             let counted =
                 try
@@ -210,27 +229,47 @@ type ResourceOverview() as this =
                     groups.count,groups.collect(fun group -> group.windows).count
                 with _ -> 0,0
             Threading.ThreadPool.QueueUserWorkItem(fun _ ->
-                let sample = try Some(ResourceMonitor.readWith clock counted) with _ -> None
+                let sample = try Some(ResourceMonitor.readOverview map clock counted) with _ -> None
                 try
                     this.BeginInvoke(Action(fun () ->
                         reading <- false
-                        if sample.IsSome then
-                            latest <- sample
-                            this.Redraw())) |> ignore
+                        match active,sample with
+                        | Some current,Some(s,sizes) when obj.ReferenceEquals(current,map) ->
+                            latest <- Some(s,ResourceFormat.slices s.physicalMB sizes)
+                            this.Redraw()
+                            updated.Trigger s
+                        | _ -> ())) |> ignore
                 // Closed meanwhile.
                 with _ -> reading <- false) |> ignore
-    /// Read only while it can be seen: shown, its page open, its section unfolded.
-    override this.OnVisibleChanged(e) =
-        base.OnVisibleChanged(e)
-        if this.Visible && this.IsHandleCreated then
-            this.Read()
-            timer.Start()
-        else timer.Stop()
+        | _ -> ()
+    member private _.StopReading() =
+        timer.Stop()
+        active <- None
+    member _.Monitoring = timer.Enabled
     override this.OnHandleCreated(e) =
         base.OnHandleCreated(e)
-        if this.Visible then
-            this.Read()
-            timer.Start()
+        // WinForms does not raise VisibleChanged on children when an ancestor is hidden.
+        // A minimized form still reports Visible, so watch its size as well.
+        let form = this.FindForm()
+        let refresh() =
+            if not this.Visible || (not (isNull form) && form.WindowState=FormWindowState.Minimized) then
+                this.StopReading()
+            elif active.IsNone && not this.Disposing then
+                active <- Some(ProcessMemoryMap())
+                this.Read()
+                timer.Start()
+        let rec watch (control:Control) =
+            if not (isNull control) then
+                visibilityWatches <- control.VisibleChanged.Subscribe(fun _ -> refresh()) :: visibilityWatches
+                watch control.Parent
+        watch this
+        if not (isNull form) then visibilityWatches <- form.Resize.Subscribe(fun _ -> refresh()) :: visibilityWatches
+        refresh()
+    override this.OnHandleDestroyed(e) =
+        for subscription in visibilityWatches do subscription.Dispose()
+        visibilityWatches <- []
+        this.StopReading()
+        base.OnHandleDestroyed(e)
     override this.OnSizeChanged(e) =
         base.OnSizeChanged(e)
         let height = heightFor this.ClientSize.Width
@@ -281,56 +320,61 @@ type ResourceOverview() as this =
                 use shape = SettingsShapes.rounded (RectangleF.op_Implicit shaded) (float32(Dpi.scale 4))
                 g.FillPath(shade,shape)
             found.Add(Rectangle(shaded.X+inset,shaded.Y+inset,shaded.Width,shaded.Height),meaning)
-        match current() with
+        match latest with
         | None -> text (tr Strings.Diagnostics.collecting) rowFont p.description (Rectangle(0,0,width,Dpi.scale rowHeight)) false
-        | Some s ->
-            // Private memory: its total, the bar of its parts and a line for each.
+        | Some(s,sizes) ->
+            let mx = if two then width-memoryWidth else 0
+            let my = if two then 0 else Dpi.scale(figures.Length*rowHeight+16)
             // To a little below the bar, so its shading has room under the bar too.
-            let header = Rectangle(0,0,memoryWidth,Dpi.scale(headerHeight+barHeight+4))
-            item header Strings.Diagnostics.privateMemoryMeaning
-            text (tr Strings.Diagnostics.privateMemory) captionFont p.description (Rectangle(0,0,memoryWidth,captionFont.Height)) false
-            text (ResourceFormat.value PrivateMemory s.privateMB) totalFont p.text (Rectangle(0,captionFont.Height+Dpi.scale 2,memoryWidth,totalFont.Height)) false
-            let barTop = float32(Dpi.scale headerHeight)
-            let bar = RectangleF(0.0f,barTop,float32 memoryWidth,float32(Dpi.scale barHeight))
-            let memory = parts s
+            let header = Rectangle(mx,my,memoryWidth,Dpi.scale(headerHeight+barHeight+4))
+            item header Strings.Diagnostics.physicalMemoryMeaning
+            text (tr Strings.Diagnostics.physicalMemory) captionFont p.description (Rectangle(mx,my,memoryWidth,captionFont.Height)) false
+            text (ResourceFormat.value PhysicalMemory s.physicalMB) totalFont p.text (Rectangle(mx,my+captionFont.Height+Dpi.scale 2,memoryWidth,totalFont.Height)) false
+            let barTop = float32(my+Dpi.scale headerHeight)
+            let bar = RectangleF(float32 mx,barTop,float32 memoryWidth,float32(Dpi.scale barHeight))
+            let memory = parts sizes
             let palette = colors p
-            let total = max 0.001f (memory |> List.sumBy(fun (_,_,mb) -> mb))
+            let total = max 0.001f s.physicalMB
             do
                 // Rounded at both ends, the parts cut out of it with a hairline of the page between.
                 use outline = SettingsShapes.rounded bar (bar.Height/2.0f)
-                let clip = g.Clip
+                use clip = g.Clip
                 g.SetClip(outline)
-                let mutable x = 0.0f
-                List.zip memory palette |> List.iter(fun ((_,_,mb),color) ->
-                    let w = bar.Width*mb/total
+                let mutable x = bar.Left
+                List.zip memory palette |> List.iter(fun ((_,_,slice),color) ->
+                    let w = bar.Width*slice.mb/total
                     if w>0.5f then
                         use brush = new SolidBrush(color)
-                        let last = x+w>=bar.Width-0.5f
+                        let last = x+w>=bar.Right-0.5f
                         g.FillRectangle(brush,x,bar.Y,max 1.0f (w-(if last then 0.0f else 2.0f)),bar.Height)
                     x <- x+w)
                 g.Clip <- clip
             let swatch = float32(Dpi.scale 10)
             let labelLeft,percentWidth,valueWidth = Dpi.scale labelLeft,Dpi.scale percentWidth,Dpi.scale valueWidth
-            List.zip memory palette |> List.iteri(fun index ((caption,meaning,mb),color) ->
-                let top = Dpi.scale(headerHeight+barHeight+10)+index*Dpi.scale rowHeight
-                let row = Rectangle(0,top,memoryWidth,Dpi.scale rowHeight)
+            List.zip memory palette |> List.iteri(fun index ((caption,meaning,slice),color) ->
+                let top = my+Dpi.scale(headerHeight+barHeight+10)+index*Dpi.scale rowHeight
+                let row = Rectangle(mx,top,memoryWidth,Dpi.scale rowHeight)
                 item row meaning
                 use brush = new SolidBrush(color)
-                use chip = SettingsShapes.rounded (RectangleF(0.0f,float32 top+(float32 row.Height-swatch)/2.0f,swatch,swatch)) (float32(Dpi.scale 2))
+                use chip = SettingsShapes.rounded (RectangleF(float32 mx,float32 top+(float32 row.Height-swatch)/2.0f,swatch,swatch)) (float32(Dpi.scale 2))
                 g.FillPath(brush,chip)
-                text (tr caption) rowFont p.text (Rectangle(labelLeft,top,memoryWidth-labelLeft-percentWidth-valueWidth,row.Height)) false
-                text (sprintf "%.1f MB" mb) rowFont p.description (Rectangle(memoryWidth-percentWidth-valueWidth,top,valueWidth,row.Height)) true
-                text (sprintf "%.0f%%" (mb/total*100.0f)) rowFont p.text (Rectangle(memoryWidth-percentWidth,top,percentWidth,row.Height)) true)
-            // The other figures: beside the memory where the page is wide enough, else below it.
-            let left,top0 = if two then memoryWidth+Dpi.scale columnGap,0 else 0,Dpi.scale(memoryHeight+16)
-            let figuresWidth = width-left
+                text (tr caption) rowFont p.text (Rectangle(mx+labelLeft,top,memoryWidth-labelLeft-percentWidth-valueWidth,row.Height)) false
+                text slice.amount rowFont p.description (Rectangle(mx+memoryWidth-percentWidth-valueWidth,top,valueWidth,row.Height)) true
+                text slice.percent rowFont p.text (Rectangle(mx+memoryWidth-percentWidth,top,percentWidth,row.Height)) true)
+            let figuresWidth = if two then mx-Dpi.scale columnGap else width
             use separator = new Pen(p.border)
-            if not two then g.DrawLine(separator,0,top0-Dpi.scale 8,width,top0-Dpi.scale 8)
+            if not two then g.DrawLine(separator,0,my-Dpi.scale 8,width,my-Dpi.scale 8)
             figures |> List.iteri(fun index (metric,caption,meaning) ->
-                let row = Rectangle(left,top0+index*Dpi.scale rowHeight,figuresWidth,Dpi.scale rowHeight)
+                let h = if two then Dpi.scale memoryHeight / figures.Length else Dpi.scale rowHeight
+                let row = Rectangle(0,index*h,figuresWidth,h)
                 item row meaning
-                text (tr caption) rowFont p.text (Rectangle(row.X,row.Y,row.Width-Dpi.scale 100,row.Height)) false
-                text (ResourceFormat.value metric (s.value metric)) rowFont p.text (Rectangle(row.Right-Dpi.scale 100,row.Y,Dpi.scale 100,row.Height)) true)
+                let value = ResourceFormat.value metric (s.value metric)
+                if two then
+                    text (tr caption) captionFont p.description (Rectangle(0,row.Y,row.Width,captionFont.Height)) false
+                    text value totalFont p.text (Rectangle(0,row.Y+captionFont.Height+Dpi.scale 2,row.Width,totalFont.Height)) false
+                else
+                    text (tr caption) rowFont p.text (Rectangle(0,row.Y,row.Width-Dpi.scale 100,row.Height)) false
+                    text value rowFont p.text (Rectangle(row.Right-Dpi.scale 100,row.Y,Dpi.scale 100,row.Height)) true)
             // At the foot, what the item pointed at is, or how to find out.
             let foot = Rectangle(0,height-Dpi.scale(footHeight width),width,Dpi.scale(footHeight width))
             g.DrawLine(separator,0,foot.Top-Dpi.scale 6,width,foot.Top-Dpi.scale 6)
@@ -342,29 +386,30 @@ type ResourceOverview() as this =
 
 /// The Support page's resources: a tile for each, with its value now, its lowest and highest over
 /// the range shown and a line across that range. Pointing at a line shows that moment instead.
-type ResourceCharts() as this =
+type ResourceCharts(advanced:bool) as this =
     inherit Control()
-    /// By what they tell, most telling first, each group from a row of its own under its name:
-    /// what a report is about, then what WindowTabs holds of Windows', then what it listens to,
-    /// then how many groups and tabs all that is for.
     let groups =
-        [Strings.Diagnostics.chartsCpuMemory,
-            [Cpu,Strings.Diagnostics.cpu; PrivateMemory,Strings.Diagnostics.privateMemory; PhysicalMemory,Strings.Diagnostics.physicalMemory
-             ManagedHeap,Strings.Diagnostics.managedHeap; TabPictures,Strings.Diagnostics.tabPictures]
-         Strings.Diagnostics.chartsSystemObjects,
-            [Handles,Strings.Diagnostics.handles; GdiObjects,Strings.Diagnostics.gdiObjects
-             UserObjects,Strings.Diagnostics.userObjects; Threads,Strings.Diagnostics.threads]
-         Strings.Diagnostics.chartsWindowEvents,
-            [EventHooks,Strings.Diagnostics.eventHooks; DesktopHooks,Strings.Diagnostics.desktopHooks]
-         Strings.Diagnostics.chartsGroupsTabs,
-            [Groups,Strings.Diagnostics.groups; Tabs,Strings.Diagnostics.tabs]]
+        if advanced then
+            [Some Strings.Diagnostics.chartsMemory,
+                [PrivateMemory,Strings.Diagnostics.privateMemory; ManagedHeap,Strings.Diagnostics.managedHeap]
+             Some Strings.Diagnostics.chartsSystemObjects,
+                [Handles,Strings.Diagnostics.handles; GdiObjects,Strings.Diagnostics.gdiObjects
+                 UserObjects,Strings.Diagnostics.userObjects; Threads,Strings.Diagnostics.threads]
+             Some Strings.Diagnostics.chartsWindowEvents,
+                [EventHooks,Strings.Diagnostics.eventHooks; DesktopHooks,Strings.Diagnostics.desktopHooks]]
+        else
+            [None,[Cpu,Strings.Diagnostics.cpu; PhysicalMemory,Strings.Diagnostics.physicalMemory
+                   TabPictures,Strings.Diagnostics.tabPictures; Groups,Strings.Diagnostics.chartsGroupsTabs]]
     let tiles = groups |> List.collect snd
+    let metrics =
+        if advanced then tiles
+        else (tiles |> List.take 3) @ [Groups,Strings.Diagnostics.groups; Tabs,Strings.Diagnostics.tabs]
+    let mutable live : ResourceSample option = None
+    let mutable recording = false
+    let latest() = if recording then ResourceMonitor.history.latest else live
     let mutable ranged : string -> unit = ignore
     let mutable pointer : Point option = None
     let mutable picked : DateTime option = None
-    /// Looks for a new reading each second, so the first shows as soon as the charts are switched
-    /// on; redrawn only when there is one.
-    let timer = new Timer(Interval=1000)
     let mutable drawn : DateTime option = None
     /// A line is not stretched over less: the first readings come in from the right.
     let leastSpan = TimeSpan.FromMinutes(5.0)
@@ -381,10 +426,13 @@ type ResourceCharts() as this =
         samples,byMinute,first,(if now-first>leastSpan then now-first else leastSpan)
     let format = ResourceFormat.value
     // Sizes in logical pixels, scaled where they are used.
-    let tileWidth,tileHeight,gap,headingHeight = 180,96,16,28
-    let columns width = max 1 ((width+Dpi.scale gap)/(Dpi.scale tileWidth+Dpi.scale gap))
+    let tileWidth,gap,headingHeight = 220,16,28
+    let columns width =
+        let count = max 1 ((width+Dpi.scale gap)/(Dpi.scale tileWidth+Dpi.scale gap))
+        if count=3 then 2 else min 4 count
     /// Where each group's name and each tile go at a width, and the height they take.
     let layout width =
+        let tileHeight = if not recording then 56 elif advanced then 96 else 122
         let count = columns width
         let tile = (width-(count-1)*Dpi.scale gap)/count
         let headings = ResizeArray<LocalizedText * Rectangle>()
@@ -392,8 +440,9 @@ type ResourceCharts() as this =
         let mutable y = 0
         groups |> List.iteri(fun index (title,items) ->
             if index>0 then y <- y+Dpi.scale gap
-            headings.Add(title,Rectangle(0,y,width,Dpi.scale headingHeight))
-            y <- y+Dpi.scale headingHeight
+            title |> Option.iter(fun name ->
+                headings.Add(name,Rectangle(0,y,width,Dpi.scale headingHeight))
+                y <- y+Dpi.scale headingHeight)
             items |> List.iteri(fun i (metric,caption) ->
                 placed.Add(metric,caption,Rectangle((i%count)*(tile+Dpi.scale gap),y+(i/count)*(Dpi.scale tileHeight+Dpi.scale gap),tile,Dpi.scale tileHeight)))
             let rows = (items.Length+count-1)/count
@@ -405,48 +454,54 @@ type ResourceCharts() as this =
     /// A screen reader reads the values now, as the tiles show them; the heading says since when,
     /// as they always run to now.
     let describe() =
-        let samples,_,first,_ = recorded()
-        ranged (if samples.Length>0 then tr (Strings.Diagnostics.chartsSince (first.ToLocalTime().ToString("HH:mm"))) else "")
+        if recording && not advanced then
+            let samples,_,first,_ = recorded()
+            ranged (if samples.Length>0 then tr (Strings.Diagnostics.chartsSince (first.ToLocalTime().ToString("HH:mm"))) else "")
         this.AccessibleDescription <-
-            match ResourceMonitor.history.latest with
+            match latest() with
             | None -> tr Strings.Diagnostics.collecting
-            | Some latest -> tiles |> List.map(fun (metric,caption) -> tr caption + " " + format metric (latest.value metric)) |> String.concat "; "
+            | Some latest -> metrics |> List.map(fun (metric,caption) -> tr caption + " " + format metric (latest.value metric)) |> String.concat "; "
     do
         this.SetStyle(ControlStyles.AllPaintingInWmPaint ||| ControlStyles.OptimizedDoubleBuffer ||| ControlStyles.UserPaint ||| ControlStyles.ResizeRedraw,true)
         this.AccessibleRole <- AccessibleRole.Chart
-        this.AccessibleName <- tr Strings.Diagnostics.resourcesTitle
+        this.AccessibleName <- tr (if advanced then Strings.Diagnostics.advanced else Strings.Diagnostics.charts)
         this.Margin <- Padding(0,Dpi.scale 8,0,Dpi.scale 8)
-        timer.Tick.Add(fun _ ->
-            if this.Visible then
-                let newest = ResourceMonitor.history.latest |> Option.map(fun s -> s.time)
-                if newest<>drawn then
-                    drawn <- newest
-                    this.Invalidate()
-                    describe())
         describe()
+
+    member _.Recording
+        with set value =
+            if recording<>value then
+                recording <- value
+                this.Height <- heightFor this.ClientSize.Width
+                describe()
+                this.Invalidate()
+
+    /// Both sections follow the overview's live readings, even with history disabled.
+    member _.UpdateSample sample =
+        live <- Some sample
+        if this.Visible then
+            let newest = latest() |> Option.map(fun s -> s.time)
+            if newest<>drawn then
+                drawn <- newest
+                describe()
+                this.Invalidate()
 
     /// Told since when the charts run, as each reading comes; "" while there is none.
     member _.Ranged with set value = ranged <- value; describe()
     /// How long a time the charts cover.
     member _.Span = let _,_,_,span = recorded() in span
     /// The charts in their order, for a test.
-    member _.Order = tiles |> List.map fst
+    member _.Order = metrics |> List.map fst
     /// When the reading the pointer picked was taken, as last drawn; None where it is over none.
     member _.Picked = picked
     /// Where each chart's line is drawn, in their order, for a test.
     member this.ChartBounds = let _,placed,_ = layout this.ClientSize.Width in placed |> List.map(fun (_,_,tile) -> chartBounds tile)
 
-    /// Watched only while they can be seen.
     override this.OnVisibleChanged(e) =
         base.OnVisibleChanged(e)
-        if this.Visible && this.IsHandleCreated then
+        if this.Visible then
             describe()
             this.Invalidate()
-            timer.Start()
-        else timer.Stop()
-    override this.OnHandleCreated(e) =
-        base.OnHandleCreated(e)
-        if this.Visible then timer.Start()
     override this.OnSizeChanged(e) =
         base.OnSizeChanged(e)
         let height = heightFor this.ClientSize.Width
@@ -460,10 +515,6 @@ type ResourceCharts() as this =
         base.OnMouseLeave(e)
         pointer <- None
         this.Invalidate()
-    override this.Dispose(disposing) =
-        if disposing then timer.Dispose()
-        base.Dispose(disposing)
-
     override this.OnPaint(e) =
         let g = e.Graphics
         let p = SettingsColors.current()
@@ -474,8 +525,8 @@ type ResourceCharts() as this =
         let valueFont = SettingsUi.emphasizedFont 14.0f
         let headingFont = SettingsUi.subsectionFont()
         let flags = TextFormatFlags.NoPrefix ||| TextFormatFlags.SingleLine ||| TextFormatFlags.EndEllipsis
-        let all,byMinute,_,span = recorded()
-        let now = match ResourceMonitor.history.latest with Some latest -> latest.time | None -> DateTime.UtcNow
+        let all,byMinute,_,span = if recording then recorded() else [||],false,DateTime.UtcNow,leastSpan
+        let now = match latest() with Some latest -> latest.time | None -> DateTime.UtcNow
         let start = now-span
         let shown = all |> Array.filter(fun s -> s.time>=start)
         let headings,placed,_ = layout this.ClientSize.Width
@@ -485,6 +536,7 @@ type ResourceCharts() as this =
         for metric,caption,tile in placed do
             let chart = chartBounds tile
             let values = shown |> Array.map(fun s -> s.value metric)
+            let combined = metric=Groups
             let xOf (time:DateTime) = float32 chart.Left + float32((time-start).TotalMilliseconds/span.TotalMilliseconds)*float32 chart.Width
             // The reading under the pointer: only where there is one, not the nearest from
             // anywhere, so left of the first reading, or across a gap, nothing is picked.
@@ -496,57 +548,67 @@ type ResourceCharts() as this =
                 | _ -> None
             hovered |> Option.iter(fun s -> picked <- Some s.time)
             let captionHeight = captionFont.Height
-            let rangeText,valueText =
-                match hovered,ResourceMonitor.history.latest with
-                | Some s,_ -> s.time.ToLocalTime().ToString(if byMinute then "HH:mm" else "HH:mm:ss"),format metric (s.value metric)
-                | None,Some latest when values.Length>0 ->
-                    // The range only where the figure moved, as shown.
-                    ResourceFormat.range metric (Array.min values) (Array.max values),format metric (latest.value metric)
-                | _ -> "",tr Strings.Diagnostics.collecting
+            let reading = Option.orElseWith latest hovered
+            let valueText =
+                match reading with
+                | Some s when combined -> sprintf "━ %s %s   ┄ %s %s" (tr Strings.Diagnostics.groups) (format Groups s.groups) (tr Strings.Diagnostics.tabs) (format Tabs s.tabs)
+                | Some s -> format metric (s.value metric)
+                | None -> tr Strings.Diagnostics.collecting
+            let rangeText =
+                match hovered with
+                | Some s -> s.time.ToLocalTime().ToString(if byMinute then "HH:mm" else "HH:mm:ss")
+                | None when values.Length>0 && not combined -> ResourceFormat.range metric (Array.min values) (Array.max values)
+                | _ -> ""
             let measure text = TextRenderer.MeasureText(g,text,captionFont,Size(Int32.MaxValue,Int32.MaxValue),flags).Width
             // The name comes first: where both do not fit, the range is left out.
             let rangeText = if measure (tr caption)+Dpi.scale 8+measure rangeText>tile.Width then "" else rangeText
             let rangeWidth = measure rangeText
             TextRenderer.DrawText(g,tr caption,captionFont,Rectangle(tile.X,tile.Y,tile.Width-rangeWidth-Dpi.scale 8,captionHeight),p.description,flags)
             TextRenderer.DrawText(g,rangeText,captionFont,Rectangle(tile.Right-rangeWidth,tile.Y,rangeWidth,captionHeight),p.description,flags)
-            TextRenderer.DrawText(g,valueText,valueFont,Rectangle(tile.X,tile.Y+captionHeight+Dpi.scale 2,tile.Width,valueFont.Height),p.text,flags)
-            use baseline = new Pen(p.border)
-            g.DrawLine(baseline,chart.Left,chart.Bottom,chart.Right,chart.Bottom)
+            TextRenderer.DrawText(g,valueText,(if combined then SettingsUi.rowFont() else valueFont),Rectangle(tile.X,tile.Y+captionHeight+Dpi.scale 2,tile.Width,valueFont.Height),p.text,flags)
+            if recording then
+                use baseline = new Pen(p.border)
+                g.DrawLine(baseline,chart.Left,chart.Bottom,chart.Right,chart.Bottom)
             if values.Length>0 then
-                let low,high = Array.min values,Array.max values
-                // CPU from zero; the rest around their own values, so a slow climb shows, with
-                // a least height so steady figures lie flat instead of magnifying noise.
-                let bottom,top =
-                    if metric=Cpu then 0.0f,max 1.0f (high*1.15f)
-                    else
-                        let least = max 1.0f (high*0.1f)
-                        if high-low>=least then max 0.0f (low-(high-low)*0.1f),high+(high-low)*0.1f
-                        else let bottom = max 0.0f (high-least*0.6f) in bottom,bottom+least
+                let secondary = if combined then shown |> Array.map(fun s -> s.tabs) else [||]
+                let both = if combined then Array.append values secondary else values
+                let low,high = Array.min both,Array.max both
+                if not advanced then
+                    let detail =
+                        if byMinute && metric<>Cpu then tr Strings.Diagnostics.minutePeak
+                        elif combined then ""
+                        else tr Strings.Diagnostics.average + " " + format metric (Array.average values)
+                    TextRenderer.DrawText(g,detail,captionFont,Rectangle(tile.X,chart.Top-captionHeight-Dpi.scale 5,tile.Width,captionHeight),p.description,flags)
+                let bottom,top = ResourceFormat.chartScale metric low high
                 let yOf (value:float32) = float32 chart.Bottom - (value-bottom)/(top-bottom)*float32 chart.Height
-                let points = shown |> Array.map(fun s -> PointF(xOf s.time,yOf(s.value metric)))
-                let line = if highContrast then SystemColors.Highlight else p.accent
-                if points.Length=1 then
-                    use brush = new SolidBrush(line)
-                    let r = float32(Dpi.scale 2)
-                    g.FillEllipse(brush,points.[0].X-r,points.[0].Y-r,2.0f*r,2.0f*r)
-                else
-                    if not highContrast then
-                        use area = new Drawing2D.GraphicsPath()
-                        area.AddLines(points)
-                        area.AddLine(points.[points.Length-1],PointF(points.[points.Length-1].X,float32 chart.Bottom))
-                        area.AddLine(PointF(points.[points.Length-1].X,float32 chart.Bottom),PointF(points.[0].X,float32 chart.Bottom))
-                        area.CloseFigure()
-                        use fill = new SolidBrush(Color.FromArgb(40,line))
-                        g.FillPath(fill,area)
-                    use pen = new Pen(line,float32(Dpi.scale 2)*0.75f)
-                    g.DrawLines(pen,points)
-                hovered |> Option.iter(fun s ->
-                    use marker = new Pen(p.muted)
-                    let x = xOf s.time
-                    g.DrawLine(marker,x,float32 chart.Top,x,float32 chart.Bottom)
-                    use dot = new SolidBrush(line)
-                    let r = float32(Dpi.scale 3)
-                    g.FillEllipse(dot,x-r,yOf(s.value metric)-r,2.0f*r,2.0f*r))
+                let draw series data =
+                    let points = Array.map2 (fun (s:ResourceSample) value -> PointF(xOf s.time,yOf value)) shown data
+                    let line = if series=Tabs then p.text elif highContrast then SystemColors.Highlight else p.accent
+                    if points.Length=1 then
+                        use brush = new SolidBrush(line)
+                        let r = float32(Dpi.scale 2)
+                        g.FillEllipse(brush,points.[0].X-r,points.[0].Y-r,2.0f*r,2.0f*r)
+                    else
+                        if not highContrast && series<>Tabs then
+                            use area = new Drawing2D.GraphicsPath()
+                            area.AddLines(points)
+                            area.AddLine(points.[points.Length-1],PointF(points.[points.Length-1].X,float32 chart.Bottom))
+                            area.AddLine(PointF(points.[points.Length-1].X,float32 chart.Bottom),PointF(points.[0].X,float32 chart.Bottom))
+                            area.CloseFigure()
+                            use fill = new SolidBrush(Color.FromArgb(40,line))
+                            g.FillPath(fill,area)
+                        use pen = new Pen(line,float32(Dpi.scale 2)*0.75f)
+                        if series=Tabs then pen.DashStyle <- Drawing2D.DashStyle.Dash
+                        g.DrawLines(pen,points)
+                    hovered |> Option.iter(fun s ->
+                        use marker = new Pen(p.muted)
+                        let x = xOf s.time
+                        g.DrawLine(marker,x,float32 chart.Top,x,float32 chart.Bottom)
+                        use dot = new SolidBrush(line)
+                        let r = float32(Dpi.scale 3)
+                        g.FillEllipse(dot,x-r,yOf(s.value series)-r,2.0f*r,2.0f*r))
+                draw metric values
+                if combined then draw Tabs secondary
 
 type DiagnosticsView() =
     let view = new SettingsTextView()
@@ -724,14 +786,21 @@ type DiagnosticsView() =
         let chartsOpen = ref false
         /// The charts' own parts, which show only while both sections are open.
         let showChartParts : (unit -> unit) ref = ref ignore
+        let detailsOpen = ref false
+        let detailsCard = new SettingsCard()
         let showResources = folding (tr Strings.Diagnostics.resourcesTitle) (SettingsUi.sectionFont()) 24 (Some Strings.Diagnostics.resourcesHelp) None (fun opened ->
             resourcesOpen.Value <- opened
             for part in resourceParts do part.Visible <- opened
+            detailsCard.Visible <- opened && detailsOpen.Value
             showChartParts.Value())
         let overview = new SettingsCard()
         SettingsUi.add table overview
-        SettingsUi.add overview (new ResourceOverview())
-        let charts = new ResourceCharts()
+        let live = new ResourceOverview()
+        SettingsUi.add overview live
+        let charts = new ResourceCharts(false)
+        let details = new ResourceCharts(true)
+        live.Updated.Add charts.UpdateSample
+        live.Updated.Add details.UpdateSample
         // Since when the charts run: all that was recorded, a day at most, to now.
         let range = new Label(AutoSize=true,Tag="muted",UseMnemonic=false)
         charts.Ranged <- fun text -> if range.Text<>text then range.Text <- text
@@ -753,6 +822,8 @@ type DiagnosticsView() =
         let showCharts() =
             chartsNote.Visible <- resourcesOpen.Value && chartsOpen.Value && recording.Checked
             chartsCard.Visible <- resourcesOpen.Value && chartsOpen.Value && recording.Checked
+            charts.Recording <- recording.Checked
+            details.Recording <- recording.Checked
             range.Visible <- recording.Checked
         showChartParts.Value <- showCharts
         let foldCharts = folding (tr Strings.Diagnostics.charts) (SettingsUi.subsectionFont()) 12 (Some Strings.Diagnostics.chartsHelp) (Some(recording :> Control)) (fun opened ->
@@ -767,7 +838,16 @@ type DiagnosticsView() =
             part.Margin <- Padding(Dpi.scale 20,part.Margin.Top,part.Margin.Right,part.Margin.Bottom)
         // Switched on, they open; switched off, only their note is left.
         recording.CheckedChanged.Add(fun _ -> foldCharts (chartsOpen.Value || recording.Checked))
-        resourceParts.AddRange([overview;chartsHeading])
+        let foldDetails = folding (tr Strings.Diagnostics.advanced) (SettingsUi.subsectionFont()) 12 None None (fun opened ->
+            detailsOpen.Value <- opened
+            detailsCard.Visible <- resourcesOpen.Value && opened)
+        let detailsHeading = table.Controls.[table.Controls.Count-1]
+        SettingsUi.add table detailsCard
+        SettingsUi.add detailsCard details
+        for part in [detailsHeading;detailsCard :> Control] do
+            part.Margin <- Padding(Dpi.scale 20,part.Margin.Top,part.Margin.Right,part.Margin.Bottom)
+        resourceParts.AddRange([overview;chartsHeading;detailsHeading])
+        foldDetails false
         // Open at first where they are on.
         foldCharts recording.Checked
         showResources true

@@ -1321,12 +1321,15 @@ Diagnostics.openCrashLog	Nhật ký sự cố
 Diagnostics.resourcesTitle	Tài nguyên
 Diagnostics.resourcesHelp	Xem mức sử dụng CPU và bộ nhớ của WindowTabs.
 Diagnostics.chartsHelp	Bật tính năng ghi dữ liệu để theo dõi mức sử dụng tài nguyên theo thời gian.
-Diagnostics.charts	Biểu đồ
-Diagnostics.chartsCpuMemory	CPU và bộ nhớ
+Diagnostics.charts	Xu hướng sử dụng
+Diagnostics.advanced	Chẩn đoán nâng cao
+Diagnostics.minutePeak	Đỉnh mỗi phút
+Diagnostics.average	Trung bình
+Diagnostics.chartsMemory	Chi tiết bộ nhớ
 Diagnostics.chartsSystemObjects	Đối tượng hệ thống
 Diagnostics.chartsWindowEvents	Sự kiện cửa sổ
 Diagnostics.chartsGroupsTabs	Nhóm và thẻ
-Diagnostics.pointForMeaning	Di chuột lên một mục để xem giải thích.
+Diagnostics.pointForMeaning	Phân bổ bộ nhớ là ước tính. Di chuột lên một mục để xem chi tiết.
 Diagnostics.privateMemoryMeaning	Bộ nhớ dành riêng cho WindowTabs, kể cả các trang đã chuyển sang ổ đĩa.
 Diagnostics.dotNetObjectsMeaning	Bộ nhớ các đối tượng .NET sử dụng, không tính ảnh xem trước thẻ.
 Diagnostics.heapFreeMeaning	Dung lượng dành cho đối tượng mới trong heap .NET.
@@ -1334,7 +1337,7 @@ Diagnostics.tabPicturesMeaning	Ảnh chụp gần nhất của từng cửa sổ
 Diagnostics.compiledCodeMeaning	Mã mà .NET biên dịch cho bộ xử lý này khi WindowTabs chạy.
 Diagnostics.libraryDataMeaning	Dữ liệu có thể ghi trong các thư viện Windows và .NET mà WindowTabs đã tải.
 Diagnostics.threadStacksMeaning	Bộ nhớ mỗi luồng dùng để gọi hàm và lưu các biến cục bộ.
-Diagnostics.otherMemoryMeaning	Phần bộ nhớ riêng còn lại, gồm cả bộ nhớ các thư viện gốc sử dụng.
+Diagnostics.otherMemoryMeaning	Bộ nhớ không thể xếp vào các mục trên.
 Diagnostics.cpuMeaning	Tỷ lệ sử dụng CPU trung bình của WindowTabs trên tất cả các bộ xử lý trong kỳ lấy mẫu.
 Diagnostics.physicalMemoryMeaning	RAM WindowTabs đang dùng, không tính bộ nhớ dùng chung nếu hệ thống phân biệt được.
 Diagnostics.threadsMeaning	Mỗi nhóm có một luồng riêng. WindowTabs còn dùng các luồng khác cho những tác vụ khác.
@@ -1354,7 +1357,7 @@ Diagnostics.otherMemory	Khác
 Diagnostics.collecting	Đang đo…
 Diagnostics.cpu	CPU
 Diagnostics.privateMemory	Bộ nhớ riêng
-Diagnostics.physicalMemory	Bộ nhớ vật lý
+Diagnostics.physicalMemory	Bộ nhớ
 Diagnostics.managedHeap	Heap .NET
 Diagnostics.tabPictures	Ảnh xem trước thẻ
 Diagnostics.threads	Luồng

@@ -1320,23 +1320,26 @@ Diagnostics.releasesHint	View releases ↗
 Diagnostics.openCrashLog	Crash log
 Diagnostics.resourcesTitle	Resources
 Diagnostics.resourcesHelp	See how much CPU and memory WindowTabs is using.
-Diagnostics.chartsHelp	Turn on recording to see how usage changes over time.
-Diagnostics.charts	Charts
-Diagnostics.chartsCpuMemory	CPU and memory
+Diagnostics.chartsHelp	Turn on recording to see trends. Turning it off clears the history.
+Diagnostics.charts	Usage trends
+Diagnostics.advanced	Advanced diagnostics
+Diagnostics.minutePeak	Peak per minute
+Diagnostics.average	Average
+Diagnostics.chartsMemory	Memory details
 Diagnostics.chartsSystemObjects	System objects
 Diagnostics.chartsWindowEvents	Window events
 Diagnostics.chartsGroupsTabs	Groups and tabs
-Diagnostics.pointForMeaning	Hover over an item to see its description.
-Diagnostics.privateMemoryMeaning	Memory allocated exclusively to WindowTabs, including any data paged out to disk.
-Diagnostics.dotNetObjectsMeaning	Memory used by .NET objects, excluding tab previews.
-Diagnostics.heapFreeMeaning	Space available for new objects on the .NET heap.
-Diagnostics.tabPicturesMeaning	The most recent snapshot of each covered window, used for tab previews.
+Diagnostics.pointForMeaning	Memory breakdown is estimated. Hover over an item for details.
+Diagnostics.privateMemoryMeaning	Memory allocated exclusively to WindowTabs. Some may be outside RAM. Do not add this to RAM usage.
+Diagnostics.dotNetObjectsMeaning	Memory for program data such as windows and groups, excluding tab previews.
+Diagnostics.heapFreeMeaning	Space the app can reuse. It still counts toward current memory usage.
+Diagnostics.tabPicturesMeaning	Estimated memory used by saved window images for tab previews.
 Diagnostics.compiledCodeMeaning	Code that .NET compiles for this processor while WindowTabs runs.
 Diagnostics.libraryDataMeaning	Writable data in the libraries loaded by WindowTabs, including Windows and .NET libraries.
 Diagnostics.threadStacksMeaning	Memory each thread uses for function calls and local variables.
-Diagnostics.otherMemoryMeaning	Private memory not counted above, including memory used by native libraries.
+Diagnostics.otherMemoryMeaning	Memory that could not be assigned to a category.
 Diagnostics.cpuMeaning	Average share of total CPU capacity used by WindowTabs over the sampling interval.
-Diagnostics.physicalMemoryMeaning	RAM currently used by WindowTabs. Shared memory is excluded when Windows reports it separately.
+Diagnostics.physicalMemoryMeaning	RAM currently used by WindowTabs. The bar estimates how this memory is used.
 Diagnostics.threadsMeaning	Each group has its own thread. WindowTabs also uses threads for other tasks.
 Diagnostics.handlesMeaning	Open handles to system objects such as files, processes and events.
 Diagnostics.gdiObjectsMeaning	Drawing resources such as bitmaps, fonts and brushes.
@@ -1345,16 +1348,16 @@ Diagnostics.eventHooksMeaning	Total hooks WindowTabs uses to receive window even
 Diagnostics.desktopHooksMeaning	Hooks that receive events such as window switches from all apps on the desktop.
 Diagnostics.groupsMeaning	All window groups, including those with only one window.
 Diagnostics.tabsMeaning	Total number of windows across all groups.
-Diagnostics.dotNetObjects	.NET objects
-Diagnostics.heapFree	Free .NET heap space
-Diagnostics.compiledCode	Compiled code
+Diagnostics.dotNetObjects	Program data
+Diagnostics.heapFree	Reusable space
+Diagnostics.compiledCode	Program code
 Diagnostics.libraryData	Library data
-Diagnostics.threadStacks	Thread stacks
+Diagnostics.threadStacks	Thread workspace
 Diagnostics.otherMemory	Other
 Diagnostics.collecting	Measuring…
-Diagnostics.cpu	CPU
-Diagnostics.privateMemory	Private memory
-Diagnostics.physicalMemory	Physical memory
+Diagnostics.cpu	CPU usage
+Diagnostics.privateMemory	Allocated memory
+Diagnostics.physicalMemory	Memory
 Diagnostics.managedHeap	.NET heap
 Diagnostics.tabPictures	Tab previews
 Diagnostics.threads	Threads

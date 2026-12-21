@@ -1321,12 +1321,15 @@ Diagnostics.openCrashLog	クラッシュログ
 Diagnostics.resourcesTitle	リソース
 Diagnostics.resourcesHelp	WindowTabs の CPU 使用率とメモリ使用量を確認できます。
 Diagnostics.chartsHelp	記録をオンにすると、使用量の推移を確認できます。
-Diagnostics.charts	詳細グラフ
-Diagnostics.chartsCpuMemory	CPU とメモリ
+Diagnostics.charts	使用状況の推移
+Diagnostics.advanced	高度な診断
+Diagnostics.minutePeak	1 分ごとの最大値
+Diagnostics.average	平均
+Diagnostics.chartsMemory	メモリの詳細
 Diagnostics.chartsSystemObjects	システム オブジェクト
 Diagnostics.chartsWindowEvents	ウィンドウ イベント
 Diagnostics.chartsGroupsTabs	グループとタブ
-Diagnostics.pointForMeaning	項目にポインターを合わせると、説明が表示されます。
+Diagnostics.pointForMeaning	メモリの内訳は推定値です。項目にポインターを合わせると説明が表示されます。
 Diagnostics.privateMemoryMeaning	WindowTabs 専用のメモリ。ディスクに退避した分も含みます。
 Diagnostics.dotNetObjectsMeaning	.NET オブジェクトが使うメモリ。タブのプレビュー画像は別に集計します。
 Diagnostics.heapFreeMeaning	.NET ヒープ内で新しいオブジェクトに使える領域です。
@@ -1334,7 +1337,7 @@ Diagnostics.tabPicturesMeaning	背面のウィンドウごとに保存する最�
 Diagnostics.compiledCodeMeaning	WindowTabs の実行中に .NET がこのプロセッサ向けにコンパイルしたコードです。
 Diagnostics.libraryDataMeaning	WindowTabs が読み込んだ Windows と .NET のライブラリ内の書き込み可能なデータです。
 Diagnostics.threadStacksMeaning	各スレッドが関数の呼び出しやローカル変数の保存に使うメモリです。
-Diagnostics.otherMemoryMeaning	上記に含まれないプライベート メモリです。ネイティブ ライブラリの使用分などが該当します。
+Diagnostics.otherMemoryMeaning	上記の項目に分類できなかったメモリです。
 Diagnostics.cpuMeaning	測定期間中に WindowTabs が使用した CPU の割合です。全論理プロセッサの平均を示します。
 Diagnostics.physicalMemoryMeaning	現在 WindowTabs が使っている物理メモリです。共有分を区別できる場合は除きます。
 Diagnostics.threadsMeaning	グループごとに専用のスレッドがあり、ほかの処理にも別のスレッドを使います。
@@ -1354,7 +1357,7 @@ Diagnostics.otherMemory	その他
 Diagnostics.collecting	測定中…
 Diagnostics.cpu	CPU
 Diagnostics.privateMemory	プライベート メモリ
-Diagnostics.physicalMemory	物理メモリ
+Diagnostics.physicalMemory	メモリ
 Diagnostics.managedHeap	.NET ヒープ
 Diagnostics.tabPictures	タブのプレビュー画像
 Diagnostics.threads	スレッド
