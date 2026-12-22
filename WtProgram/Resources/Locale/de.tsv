@@ -1231,7 +1231,7 @@ MouseGestures.editCustomCommand	Benutzerdefinierten Befehl bearbeiten
 MouseGestures.customCommandsEmpty	Noch keine benutzerdefinierten Befehle hinzugefügt.
 AppRules.differentPermissions	Andere Berechtigungen
 AppRules.permissionGuide	Apps mit dem Hinweis „Andere Berechtigungen“ lassen sich weiterhin gruppieren. Zum Kombinieren der Taskleistensymbole müssen WindowTabs und alle Apps der Gruppe mit denselben Rechten laufen. Verwenden Sie möglichst Standardrechte.
-AppRules.permissionHint	Sie können die App weiterhin gruppieren. Nach einem Klick auf den Tab kann das Fenster im Hintergrund oder minimiert bleiben. Zum Kombinieren der Taskleistensymbole müssen WindowTabs und alle Apps der Gruppe mit denselben Rechten laufen.
+AppRules.permissionHint	Apps mit unterschiedlichen Rechten lassen sich gruppieren, aber manche Tastenkürzel funktionieren eventuell nicht. Zum Kombinieren der Taskleistensymbole müssen WindowTabs und alle Apps der Gruppe mit denselben Rechten laufen.
 AppRules.deleteRule	Löschen
 AppRules.groupingRules	App-übergreifende Gruppen
 AppRules.applications	Apps

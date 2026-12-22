@@ -1231,7 +1231,7 @@ MouseGestures.editCustomCommand	カスタムコマンドを編集
 MouseGestures.customCommandsEmpty	カスタムコマンドはまだありません。
 AppRules.differentPermissions	権限が異なります
 AppRules.permissionGuide	「権限が異なります」と表示されたアプリもグループ化できます。タスクバーのアイコンをまとめるには、WindowTabs とグループ内の全アプリを同じ権限で実行してください。可能な限り標準権限を使用してください。
-AppRules.permissionHint	権限が異なってもグループ化できます。タブをクリックしても、ウィンドウが手前に表示されなかったり、最小化されたままになったりすることがあります。タスクバーのアイコンをまとめるには、WindowTabs とグループ内の全アプリを同じ権限で実行してください。
+AppRules.permissionHint	権限が異なってもグループ化できますが、一部のショートカットキーが使えない場合があります。タスクバーのアイコンをまとめるには、WindowTabs とグループ内の全アプリを同じ権限で実行してください。
 AppRules.deleteRule	削除
 AppRules.groupingRules	複数のアプリをまとめる
 AppRules.applications	アプリ

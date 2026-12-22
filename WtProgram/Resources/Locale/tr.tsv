@@ -1231,7 +1231,7 @@ MouseGestures.editCustomCommand	Özel komutu düzenle
 MouseGestures.customCommandsEmpty	Henüz özel komut eklenmedi.
 AppRules.differentPermissions	Farklı izinler
 AppRules.permissionGuide	“Farklı izinler” işaretli uygulamaları da gruplandırabilirsiniz. Görev çubuğu simgelerini birleştirmek için WindowTabs ve gruptaki tüm uygulamaları aynı izinlerle çalıştırın. Mümkünse standart izinleri kullanın.
-AppRules.permissionHint	Bu uygulamayı gruba ekleyebilirsiniz. Sekmesine tıkladığınızda pencere arka planda veya simge durumunda kalabilir. Görev çubuğu simgelerini birleştirmek için WindowTabs ve gruptaki tüm uygulamaları aynı izinlerle çalıştırın.
+AppRules.permissionHint	İzinleri farklı uygulamaları gruplayabilirsiniz ancak bazı klavye kısayolları çalışmayabilir. Görev çubuğu simgelerini birleştirmek için WindowTabs ve gruptaki tüm uygulamaları aynı izinlerle çalıştırın.
 AppRules.deleteRule	Sil
 AppRules.groupingRules	Uygulamalar arası gruplar
 AppRules.applications	Uygulamalar

@@ -1231,7 +1231,7 @@ MouseGestures.editCustomCommand	Edit perintah kustom
 MouseGestures.customCommandsEmpty	Belum ada perintah kustom.
 AppRules.differentPermissions	Izin berbeda
 AppRules.permissionGuide	Aplikasi bertanda “Izin berbeda” tetap dapat dikelompokkan. Untuk menggabungkan ikon bilah tugas, jalankan WindowTabs dan semua aplikasi dalam grup dengan izin yang sama. Jika memungkinkan, gunakan izin standar.
-AppRules.permissionHint	Aplikasi ini tetap dapat dikelompokkan. Saat Anda mengeklik tabnya, jendela mungkin tetap di latar belakang atau tetap diminimalkan. Untuk menggabungkan ikon bilah tugas, jalankan WindowTabs dan semua aplikasi dalam grup dengan izin yang sama.
+AppRules.permissionHint	Aplikasi dengan izin berbeda dapat dikelompokkan, tetapi beberapa pintasan keyboard mungkin tidak berfungsi. Untuk menggabungkan ikon bilah tugas, jalankan WindowTabs dan semua aplikasi dalam grup dengan izin yang sama.
 AppRules.deleteRule	Hapus
 AppRules.groupingRules	Grup lintas aplikasi
 AppRules.applications	Aplikasi

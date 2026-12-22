@@ -1231,7 +1231,7 @@ MouseGestures.editCustomCommand	Sửa lệnh tùy chỉnh
 MouseGestures.customCommandsEmpty	Chưa có lệnh tùy chỉnh nào.
 AppRules.differentPermissions	Khác quyền
 AppRules.permissionGuide	Bạn vẫn có thể nhóm các ứng dụng có nhãn “Khác quyền”. Để gộp biểu tượng trên thanh tác vụ, hãy chạy WindowTabs và mọi ứng dụng trong nhóm với cùng mức quyền. Ưu tiên quyền thông thường nếu có thể.
-AppRules.permissionHint	Bạn vẫn có thể thêm ứng dụng này vào nhóm. Khi bạn nhấp vào thẻ, cửa sổ có thể vẫn ở phía sau hoặc vẫn bị thu nhỏ. Để gộp biểu tượng trên thanh tác vụ, hãy chạy WindowTabs và mọi ứng dụng trong nhóm với cùng mức quyền.
+AppRules.permissionHint	Bạn vẫn có thể nhóm các ứng dụng có quyền khác nhau, nhưng một số phím tắt có thể không hoạt động. Để gộp biểu tượng trên thanh tác vụ, hãy chạy WindowTabs và mọi ứng dụng trong nhóm với cùng mức quyền.
 AppRules.deleteRule	Xóa
 AppRules.groupingRules	Nhóm gồm nhiều ứng dụng
 AppRules.applications	Ứng dụng

@@ -1231,7 +1231,7 @@ MouseGestures.editCustomCommand	कस्टम कमांड संपाद�
 MouseGestures.customCommandsEmpty	अभी तक कोई कस्टम कमांड नहीं है।
 AppRules.differentPermissions	अलग अनुमतियाँ
 AppRules.permissionGuide	“अलग अनुमतियाँ” वाले ऐप भी समूह में जोड़े जा सकते हैं। टास्कबार आइकन मिलाने के लिए WindowTabs और समूह के सभी ऐप एक ही स्तर की अनुमतियों से चलाएँ। जहाँ संभव हो, सामान्य अनुमतियाँ इस्तेमाल करें।
-AppRules.permissionHint	इस ऐप को समूह में जोड़ सकते हैं। टैब पर क्लिक करने पर भी विंडो पीछे या छोटी की हुई अवस्था में रह सकती है। टास्कबार आइकन मिलाने के लिए WindowTabs और समूह के सभी ऐप एक ही स्तर की अनुमतियों से चलाएँ।
+AppRules.permissionHint	अलग-अलग अनुमतियों वाले ऐप एक समूह में रख सकते हैं, लेकिन कुछ कीबोर्ड शॉर्टकट काम नहीं कर सकते हैं। टास्कबार आइकन मिलाने के लिए WindowTabs और समूह के सभी ऐप एक ही स्तर की अनुमतियों से चलाएँ।
 AppRules.deleteRule	हटाएँ
 AppRules.groupingRules	अलग-अलग ऐप के समूह
 AppRules.applications	ऐप्स

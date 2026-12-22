@@ -1231,7 +1231,7 @@ MouseGestures.editCustomCommand	编辑自定义命令
 MouseGestures.customCommandsEmpty	还没有自定义命令。
 AppRules.differentPermissions	权限不同
 AppRules.permissionGuide	标有“权限不同”的应用仍可在下方添加到分组。若要合并任务栏图标，请让 WindowTabs 和组内所有应用以相同权限运行。建议优先使用普通权限。
-AppRules.permissionHint	权限不同仍可分组，但点击标签后窗口可能仍在后台。 合并任务栏图标需统一运行权限。
+AppRules.permissionHint	权限不同仍可分组，但部分快捷键可能失效。 合并任务栏图标需统一运行权限。
 AppRules.deleteRule	删除
 AppRules.groupingRules	跨应用分组
 AppRules.applications	应用
