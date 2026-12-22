@@ -350,7 +350,7 @@ Settings.unifiedBackground.keywords	abas tema barra de título fundo cor
 Settings.standardBar	Padrão
 Settings.unifiedBar	Largura total
 Settings.tabStacking	Empilhar abas por aplicativo
-Settings.tabStacking.description	Em cada grupo, clique no número para ver as abas do mesmo aplicativo.
+Settings.tabStacking.description	Clique no botão com o número e a seta à esquerda da aba para ver as abas desse aplicativo no grupo.
 Settings.stackDropdown	Lista suspensa
 Settings.stackAccordion	Acordeão
 Settings.tabBarMode.caption	Modo da barra de abas
@@ -1231,7 +1231,7 @@ MouseGestures.editCustomCommand	Editar comando personalizado
 MouseGestures.customCommandsEmpty	Nenhum comando personalizado adicionado ainda.
 AppRules.differentPermissions	Permissões diferentes
 AppRules.permissionGuide	Você pode agrupar apps marcados com “Permissões diferentes”. Para combinar ícones na barra de tarefas, execute o WindowTabs e todos os apps do grupo com as mesmas permissões. Prefira permissões padrão.
-AppRules.permissionHint	Permissões diferentes. É possível agrupar abas, mas a troca de janelas pode ser limitada. Para combinar ícones na barra de tarefas, execute o WindowTabs e todos os apps do grupo com as mesmas permissões.
+AppRules.permissionHint	Você pode agrupar este aplicativo. Ao clicar na aba, a janela pode continuar em segundo plano ou minimizada. Para combinar ícones na barra de tarefas, execute o WindowTabs e todos os apps do grupo com as mesmas permissões.
 AppRules.deleteRule	Excluir
 AppRules.groupingRules	Grupos com vários aplicativos
 AppRules.applications	Aplicativos

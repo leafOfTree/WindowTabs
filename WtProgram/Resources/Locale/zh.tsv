@@ -350,7 +350,7 @@ Settings.unifiedBackground.keywords	全宽 标签栏 主题 标题栏 背景 颜
 Settings.standardBar	标准
 Settings.unifiedBar	全宽
 Settings.tabStacking	按应用堆叠标签
-Settings.tabStacking.description	组内同一应用的标签会叠在一起，点击数字即可查看。
+Settings.tabStacking.description	点击标签左侧带数字和箭头的按钮，展开或收起组内同一应用的标签。
 Settings.stackDropdown	下拉列表
 Settings.stackAccordion	横向展开
 Settings.tabBarMode.caption	标签栏模式
@@ -1231,7 +1231,7 @@ MouseGestures.editCustomCommand	编辑自定义命令
 MouseGestures.customCommandsEmpty	还没有自定义命令。
 AppRules.differentPermissions	权限不同
 AppRules.permissionGuide	标有“权限不同”的应用仍可在下方添加到分组。若要合并任务栏图标，请让 WindowTabs 和组内所有应用以相同权限运行。建议优先使用普通权限。
-AppRules.permissionHint	权限不同，仍可分组，但切换窗口可能受限。若要合并任务栏图标，请让 WindowTabs 和组内所有应用以相同权限运行。
+AppRules.permissionHint	权限不同也能分组。点击标签后，窗口可能仍在后台或保持最小化。 WindowTabs 和组内应用权限一致时，才能合并任务栏图标。
 AppRules.deleteRule	删除
 AppRules.groupingRules	跨应用分组
 AppRules.applications	应用

@@ -18,7 +18,7 @@ If tabs are off for an app, you can still add a window from that app temporarily
 
 ## Organize stacks {#stacks}
 
-Click the number to show the tabs in the row, even for a dropdown. Open two stacks, then drag a tab to the exact position you want in the other stack. To move them all, right-click the number and choose **Merge into another stack**. Choose **Save** to apply your changes. Expanding a stack here leaves its desktop view unchanged.
+Click the stack button (the count and arrow on the left of the tab) to show the tabs inline, even for a dropdown. Open two stacks, then drag a tab to the exact position you want in the other stack. To move them all, right-click the stack button and choose **Merge into another stack**. Choose **Save** to apply your changes. Expanding a stack here leaves its desktop view unchanged.
 
 ## Separate, ungroup or close?
 

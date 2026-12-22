@@ -350,7 +350,7 @@ Settings.unifiedBackground.keywords	pasek kart motyw pasek tytułu tło kolor
 Settings.standardBar	Standardowy
 Settings.unifiedBar	Pełna szerokość
 Settings.tabStacking	Układaj karty w stosy według aplikacji
-Settings.tabStacking.description	W każdej grupie kliknij liczbę, aby zobaczyć karty tej samej aplikacji.
+Settings.tabStacking.description	Kliknij przycisk z liczbą i strzałką po lewej stronie karty, aby zobaczyć w grupie karty tej samej aplikacji.
 Settings.stackDropdown	Lista rozwijana
 Settings.stackAccordion	Akordeon
 Settings.tabBarMode.caption	Tryb paska kart
@@ -1231,7 +1231,7 @@ MouseGestures.editCustomCommand	Edytuj własne polecenie
 MouseGestures.customCommandsEmpty	Nie dodano jeszcze własnych poleceń.
 AppRules.differentPermissions	Inne uprawnienia
 AppRules.permissionGuide	Aplikacje oznaczone jako „Inne uprawnienia” nadal można grupować. Aby połączyć ikony na pasku zadań, uruchom WindowTabs i wszystkie aplikacje grupy z tymi samymi uprawnieniami. Jeśli to możliwe, używaj standardowych uprawnień.
-AppRules.permissionHint	Inne uprawnienia. Karty można grupować, ale przełączanie okien może być ograniczone. Aby połączyć ikony na pasku zadań, uruchom WindowTabs i wszystkie aplikacje grupy z tymi samymi uprawnieniami.
+AppRules.permissionHint	Tę aplikację można dodać do grupy. Po kliknięciu karty okno może pozostać w tle lub zminimalizowane. Aby połączyć ikony na pasku zadań, uruchom WindowTabs i wszystkie aplikacje w grupie z tymi samymi uprawnieniami.
 AppRules.deleteRule	Usuń
 AppRules.groupingRules	Grupy wielu aplikacji
 AppRules.applications	Aplikacje

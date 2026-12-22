@@ -20,13 +20,13 @@ Arraste uma aba ao longo da barra. Para mover várias, segure `Ctrl` e clique em
 
 Clique com o botão direito em uma aba e marque **Pilha → Empilhar por aplicativo** para empilhar as janelas do mesmo aplicativo neste grupo. Desmarque a opção para desativar o empilhamento automático. Para combinar aplicativos, selecione pelo menos duas abas com `Ctrl`, clique com o botão direito em uma delas e escolha **Pilha → Empilhar abas selecionadas**.
 
-Clique no número para abrir ou fechar a pilha. No menu **Pilha**, escolha **Lista suspensa** ou **Acordeão** para esta pilha. O acordeão se abre para a direita ou, em uma barra lateral, para baixo. O botão `+` abre uma nova aba na mesma pilha.
+Clique no botão com o número e a seta à esquerda da aba para abrir ou fechar a pilha. No menu **Pilha**, escolha **Lista suspensa** ou **Acordeão** para esta pilha. O acordeão se abre para a direita ou, em uma barra lateral, para baixo. O botão `+` abre uma nova aba na mesma pilha.
 
 <GuideDiagram kind="stack" caption="O número continua sendo 3 e a seta muda de direção. Uma linha une as abas A, B e C quando a pilha está aberta." />
 
 Ao girar a roda do mouse, uma pilha fechada conta como uma aba. Abra a pilha na barra para percorrer as abas em ordem. Use `Ctrl + roda do mouse` para mover a pilha fechada inteira ou apenas a aba ativa dentro da pilha aberta.
 
-Arraste o número para mover a pilha inteira. Para retirar uma aba, arraste-a para fora ou escolha **Remover aba da pilha**. A opção **Desfazer esta pilha** separa todas as abas da pilha e mantém as janelas abertas.
+Arraste o botão da pilha para mover a pilha inteira. Para retirar uma aba, arraste-a para fora ou escolha **Remover aba da pilha**. A opção **Desfazer esta pilha** separa todas as abas da pilha e mantém as janelas abertas.
 
 ## Fixe uma aba {#pin}
 

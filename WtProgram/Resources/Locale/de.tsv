@@ -350,7 +350,7 @@ Settings.unifiedBackground.keywords	Tableiste Design Titelleiste Hintergrund Far
 Settings.standardBar	Standard
 Settings.unifiedBar	Volle Breite
 Settings.tabStacking	Tabs nach App stapeln
-Settings.tabStacking.description	Klicken Sie in einer Gruppe auf die Zahl, um die Tabs derselben App zu sehen.
+Settings.tabStacking.description	Die Schaltfläche mit Zahl und Pfeil links im Tab zeigt die Tabs derselben App in dieser Gruppe an.
 Settings.stackDropdown	Dropdownliste
 Settings.stackAccordion	Akkordeon
 Settings.tabBarMode.caption	Modus der Tableiste
@@ -1231,7 +1231,7 @@ MouseGestures.editCustomCommand	Benutzerdefinierten Befehl bearbeiten
 MouseGestures.customCommandsEmpty	Noch keine benutzerdefinierten Befehle hinzugefügt.
 AppRules.differentPermissions	Andere Berechtigungen
 AppRules.permissionGuide	Apps mit dem Hinweis „Andere Berechtigungen“ lassen sich weiterhin gruppieren. Zum Kombinieren der Taskleistensymbole müssen WindowTabs und alle Apps der Gruppe mit denselben Rechten laufen. Verwenden Sie möglichst Standardrechte.
-AppRules.permissionHint	Andere Berechtigungen. Gruppieren ist möglich, der Fensterwechsel kann eingeschränkt sein. Zum Kombinieren der Taskleistensymbole müssen WindowTabs und alle Apps der Gruppe mit denselben Rechten laufen.
+AppRules.permissionHint	Sie können die App weiterhin gruppieren. Nach einem Klick auf den Tab kann das Fenster im Hintergrund oder minimiert bleiben. Zum Kombinieren der Taskleistensymbole müssen WindowTabs und alle Apps der Gruppe mit denselben Rechten laufen.
 AppRules.deleteRule	Löschen
 AppRules.groupingRules	App-übergreifende Gruppen
 AppRules.applications	Apps

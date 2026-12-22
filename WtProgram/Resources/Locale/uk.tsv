@@ -350,7 +350,7 @@ Settings.unifiedBackground.keywords	вкладки тема заголовок �
 Settings.standardBar	Стандартний
 Settings.unifiedBar	На всю ширину
 Settings.tabStacking	Збирати вкладки в стоси за програмами
-Settings.tabStacking.description	Натисніть число в групі, щоб побачити вкладки однієї програми.
+Settings.tabStacking.description	Натисніть кнопку з числом і стрілкою ліворуч на вкладці, щоб побачити вкладки цієї програми в групі.
 Settings.stackDropdown	Розкривний список
 Settings.stackAccordion	Акордеон
 Settings.tabBarMode.caption	Режим панелі вкладок
@@ -1231,7 +1231,7 @@ MouseGestures.editCustomCommand	Змінити власну команду
 MouseGestures.customCommandsEmpty	Власних команд ще немає.
 AppRules.differentPermissions	Різні дозволи
 AppRules.permissionGuide	Програми з позначкою «Різні дозволи» можна групувати. Щоб об’єднати піктограми на панелі завдань, запустіть WindowTabs і всі програми групи з однаковими дозволами. За можливості використовуйте звичайні права.
-AppRules.permissionHint	Різні дозволи. Вкладки можна групувати, але перемикання вікон може бути обмежено. Щоб об’єднати піктограми на панелі завдань, запустіть WindowTabs і всі програми групи з однаковими дозволами.
+AppRules.permissionHint	Програму можна додати до групи. Після натискання вкладки вікно може залишитися у фоновому режимі або згорнутим. Щоб об’єднати піктограми на панелі завдань, запустіть WindowTabs і всі програми групи з однаковими дозволами.
 AppRules.deleteRule	Видалити
 AppRules.groupingRules	Групи з різних програм
 AppRules.applications	Програми

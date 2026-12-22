@@ -350,7 +350,7 @@ Settings.unifiedBackground.keywords	onglets thème barre de titre fond couleur
 Settings.standardBar	Standard
 Settings.unifiedBar	Pleine largeur
 Settings.tabStacking	Empiler les onglets par application
-Settings.tabStacking.description	Dans chaque groupe, cliquez sur le nombre pour voir les onglets d’une même application.
+Settings.tabStacking.description	Cliquez sur le bouton avec le nombre et la flèche à gauche de l’onglet pour voir les onglets de cette application dans le groupe.
 Settings.stackDropdown	Liste déroulante
 Settings.stackAccordion	Accordéon
 Settings.tabBarMode.caption	Mode de la barre d’onglets
@@ -1231,7 +1231,7 @@ MouseGestures.editCustomCommand	Modifier une commande personnalisée
 MouseGestures.customCommandsEmpty	Aucune commande personnalisée pour le moment.
 AppRules.differentPermissions	Droits différents
 AppRules.permissionGuide	Vous pouvez regrouper les applications marquées « Droits différents ». Pour combiner les icônes de la barre des tâches, lancez WindowTabs et les applications du groupe avec les mêmes droits. Privilégiez les droits standard.
-AppRules.permissionHint	Droits différents. Le regroupement reste possible, mais le changement de fenêtre peut être limité. Pour combiner les icônes de la barre des tâches, lancez WindowTabs et les applications du groupe avec les mêmes droits.
+AppRules.permissionHint	Vous pouvez regrouper cette application. Quand vous cliquez sur son onglet, la fenêtre peut rester en arrière-plan ou réduite. Pour combiner les icônes de la barre des tâches, lancez WindowTabs et toutes les applications du groupe avec les mêmes droits.
 AppRules.deleteRule	Supprimer
 AppRules.groupingRules	Groupes multi-applications
 AppRules.applications	Applications

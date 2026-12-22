@@ -350,7 +350,7 @@ Settings.unifiedBackground.keywords	вкладки тема заголовок �
 Settings.standardBar	Стандартный
 Settings.unifiedBar	Во всю ширину
 Settings.tabStacking	Собирать вкладки в стопки по приложениям
-Settings.tabStacking.description	Нажмите на число в группе, чтобы увидеть вкладки одного приложения.
+Settings.tabStacking.description	Нажмите кнопку с числом и стрелкой слева на вкладке, чтобы увидеть вкладки этого приложения в группе.
 Settings.stackDropdown	Выпадающий список
 Settings.stackAccordion	Аккордеон
 Settings.tabBarMode.caption	Режим панели вкладок
@@ -1231,7 +1231,7 @@ MouseGestures.editCustomCommand	Изменить пользовательску�
 MouseGestures.customCommandsEmpty	Пользовательских команд пока нет.
 AppRules.differentPermissions	Разные права
 AppRules.permissionGuide	Приложения с пометкой «Разные права» можно объединять в группы. Чтобы объединить значки на панели задач, запустите WindowTabs и все приложения группы с одинаковыми правами. По возможности используйте обычные права.
-AppRules.permissionHint	Разные права. Вкладки можно группировать, но переключение окон может быть ограничено. Чтобы объединить значки на панели задач, запустите WindowTabs и все приложения группы с одинаковыми правами.
+AppRules.permissionHint	Приложение можно добавить в группу. При нажатии на вкладку окно может остаться на заднем плане или не развернуться после сворачивания. Чтобы объединить значки на панели задач, запустите WindowTabs и все приложения группы с одинаковыми правами.
 AppRules.deleteRule	Удалить
 AppRules.groupingRules	Группы из разных приложений
 AppRules.applications	Приложения

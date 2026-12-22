@@ -20,13 +20,13 @@ Przeciągnij kartę wzdłuż paska. Aby przenieść kilka kart naraz, przytrzyma
 
 Kliknij kartę prawym przyciskiem myszy i zaznacz **Stos → Ułóż w stos według aplikacji**, aby połączyć w stos okna tej samej aplikacji w tej grupie. Usuń zaznaczenie, aby wyłączyć automatyczne układanie. Aby połączyć różne aplikacje, przytrzymaj `Ctrl`, zaznacz co najmniej dwie karty, kliknij jedną z nich prawym przyciskiem i wybierz **Stos → Ułóż zaznaczone karty w stos**.
 
-Kliknij liczbę, aby rozwinąć lub zwinąć stos. W menu **Stos** wybierz dla niego **Lista rozwijana** lub **Akordeon**. Akordeon rozwija się w prawo, a na pasku bocznym w dół. Przycisk `+` otwiera nową kartę w tym samym stosie.
+Kliknij przycisk z liczbą i strzałką po lewej stronie karty, aby rozwinąć lub zwinąć stos. W menu **Stos** wybierz dla niego **Lista rozwijana** lub **Akordeon**. Akordeon rozwija się w prawo, a na pasku bocznym w dół. Przycisk `+` otwiera nową kartę w tym samym stosie.
 
 <GuideDiagram kind="stack" caption="Liczba 3 pozostaje widoczna, a strzałka zmienia kierunek. Po rozwinięciu stosu linia łączy karty A, B i C." />
 
 Podczas przewijania kółkiem myszy zwinięty stos liczy się jako jedna karta. Rozwiń go na pasku, aby kolejno przechodzić między kartami. Za pomocą `Ctrl + kółko myszy` przesuniesz cały zwinięty stos lub tylko aktywną kartę w rozwiniętym stosie.
 
-Przeciągnij liczbę, aby przenieść cały stos. Aby wyjąć jedną kartę, przeciągnij ją poza stos lub wybierz **Usuń kartę ze stosu**. Polecenie **Rozdziel ten stos** rozdziela wszystkie karty tego stosu i pozostawia okna otwarte.
+Przeciągnij przycisk stosu, aby przenieść cały stos. Aby wyjąć jedną kartę, przeciągnij ją poza stos lub wybierz **Usuń kartę ze stosu**. Polecenie **Rozdziel ten stos** rozdziela wszystkie karty tego stosu i pozostawia okna otwarte.
 
 ## Przypnij kartę {#pin}
 

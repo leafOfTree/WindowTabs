@@ -350,7 +350,7 @@ Settings.unifiedBackground.keywords	tabbladbalk thema titelbalk achtergrond kleu
 Settings.standardBar	Standaard
 Settings.unifiedBar	Volledige breedte
 Settings.tabStacking	Tabbladen per app stapelen
-Settings.tabStacking.description	Klik in een groep op het getal om de tabbladen van dezelfde app te zien.
+Settings.tabStacking.description	Klik links op het tabblad op de knop met het getal en de pijl om de tabbladen van deze app in de groep te zien.
 Settings.stackDropdown	Keuzelijst
 Settings.stackAccordion	Accordeon
 Settings.tabBarMode.caption	Modus van de tabbladbalk
@@ -1231,7 +1231,7 @@ MouseGestures.editCustomCommand	Eigen opdracht bewerken
 MouseGestures.customCommandsEmpty	Nog geen eigen opdrachten toegevoegd.
 AppRules.differentPermissions	Andere machtigingen
 AppRules.permissionGuide	Apps met de melding ‘Andere machtigingen’ kunnen nog steeds worden gegroepeerd. Voer WindowTabs en alle apps in de groep met dezelfde rechten uit om taakbalkpictogrammen te combineren. Gebruik zo mogelijk standaardrechten.
-AppRules.permissionHint	Andere machtigingen. Groeperen kan, maar wisselen tussen vensters kan beperkt zijn. Voer WindowTabs en alle apps in de groep met dezelfde rechten uit om taakbalkpictogrammen te combineren.
+AppRules.permissionHint	Je kunt deze app groeperen. Als je op het tabblad klikt, kan het venster op de achtergrond of geminimaliseerd blijven. Voer WindowTabs en alle apps in de groep met dezelfde rechten uit om taakbalkpictogrammen te combineren.
 AppRules.deleteRule	Verwijderen
 AppRules.groupingRules	Groepen met meerdere apps
 AppRules.applications	Apps

@@ -350,7 +350,7 @@ Settings.unifiedBackground.keywords	schede tema barra del titolo sfondo colore
 Settings.standardBar	Standard
 Settings.unifiedBar	Larghezza intera
 Settings.tabStacking	Impila schede per app
-Settings.tabStacking.description	In ogni gruppo, fai clic sul numero per vedere le schede della stessa app.
+Settings.tabStacking.description	Fai clic sul pulsante con il numero e la freccia a sinistra della scheda per vedere le schede della stessa app nel gruppo.
 Settings.stackDropdown	Elenco a discesa
 Settings.stackAccordion	Fisarmonica
 Settings.tabBarMode.caption	Modalità della barra delle schede
@@ -1231,7 +1231,7 @@ MouseGestures.editCustomCommand	Modifica comando personalizzato
 MouseGestures.customCommandsEmpty	Non hai ancora aggiunto comandi personalizzati.
 AppRules.differentPermissions	Autorizzazioni diverse
 AppRules.permissionGuide	Puoi raggruppare le app contrassegnate con “Autorizzazioni diverse”. Per combinare le icone della barra delle applicazioni, esegui WindowTabs e le app del gruppo con le stesse autorizzazioni. Usa autorizzazioni standard quando possibile.
-AppRules.permissionHint	Autorizzazioni diverse. Puoi raggruppare le schede, ma il passaggio tra finestre potrebbe essere limitato. Per combinare le icone della barra delle applicazioni, esegui WindowTabs e le app del gruppo con le stesse autorizzazioni.
+AppRules.permissionHint	Puoi raggruppare questa app. Quando fai clic sulla sua scheda, la finestra potrebbe restare in secondo piano o ridotta a icona. Per combinare le icone della barra delle applicazioni, esegui WindowTabs e tutte le app del gruppo con le stesse autorizzazioni.
 AppRules.deleteRule	Elimina
 AppRules.groupingRules	Gruppi con più app
 AppRules.applications	App

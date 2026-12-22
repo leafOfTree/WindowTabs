@@ -350,7 +350,7 @@ Settings.unifiedBackground.keywords	टैब बार थीम शीर्�
 Settings.standardBar	मानक
 Settings.unifiedBar	पूरी चौड़ाई
 Settings.tabStacking	ऐप के अनुसार टैब स्टैक करें
-Settings.tabStacking.description	हर समूह में एक ही ऐप के टैब देखने के लिए संख्या पर क्लिक करें।
+Settings.tabStacking.description	समूह में इसी ऐप के टैब देखने के लिए टैब की बाईं ओर संख्या और तीर वाले बटन पर क्लिक करें।
 Settings.stackDropdown	ड्रॉपडाउन सूची
 Settings.stackAccordion	अकॉर्डियन
 Settings.tabBarMode.caption	टैब बार का मोड
@@ -1231,7 +1231,7 @@ MouseGestures.editCustomCommand	कस्टम कमांड संपाद�
 MouseGestures.customCommandsEmpty	अभी तक कोई कस्टम कमांड नहीं है।
 AppRules.differentPermissions	अलग अनुमतियाँ
 AppRules.permissionGuide	“अलग अनुमतियाँ” वाले ऐप भी समूह में जोड़े जा सकते हैं। टास्कबार आइकन मिलाने के लिए WindowTabs और समूह के सभी ऐप एक ही स्तर की अनुमतियों से चलाएँ। जहाँ संभव हो, सामान्य अनुमतियाँ इस्तेमाल करें।
-AppRules.permissionHint	अनुमतियाँ अलग हैं। टैब समूह में जोड़ सकते हैं, लेकिन विंडो बदलने पर पाबंदी हो सकती है। टास्कबार आइकन मिलाने के लिए WindowTabs और समूह के सभी ऐप एक ही स्तर की अनुमतियों से चलाएँ।
+AppRules.permissionHint	इस ऐप को समूह में जोड़ सकते हैं। टैब पर क्लिक करने पर भी विंडो पीछे या छोटी की हुई अवस्था में रह सकती है। टास्कबार आइकन मिलाने के लिए WindowTabs और समूह के सभी ऐप एक ही स्तर की अनुमतियों से चलाएँ।
 AppRules.deleteRule	हटाएँ
 AppRules.groupingRules	अलग-अलग ऐप के समूह
 AppRules.applications	ऐप्स

@@ -18,7 +18,7 @@ Mesmo que as abas estejam desativadas para um aplicativo, você pode adicionar u
 
 ## Organizar as pilhas {#stacks}
 
-Clique no número para ver as abas na linha, mesmo que use uma lista suspensa. Abra duas pilhas e arraste uma aba para a posição desejada na outra. Para mover todas, clique com o botão direito no número e escolha **Mesclar com outra pilha**. Clique em **Salvar** para aplicar as alterações. Abrir uma pilha aqui não altera o estado dela na área de trabalho.
+Clique no botão com o número e a seta à esquerda da aba para ver as abas na linha, mesmo que use uma lista suspensa. Abra duas pilhas e arraste uma aba para a posição desejada na outra. Para mover todas, clique com o botão direito no botão da pilha e escolha **Mesclar com outra pilha**. Clique em **Salvar** para aplicar as alterações. Abrir uma pilha aqui não altera o estado dela na área de trabalho.
 
 ## Separe ou feche janelas
 

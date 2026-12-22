@@ -8,7 +8,7 @@
   "Bring related windows together": "関連するウィンドウをまとめる",
   "Drag windows from different apps into one tab group. Move and resize them together, or pull a tab out to separate it.": "別々のアプリのウィンドウをドラッグして、1 つのタブグループにまとめられます。まとめて移動やサイズ変更ができ、タブを外にドラッグすればウィンドウを切り離せます。",
   "Switch with familiar tabs": "使い慣れたタブで切り替える",
-  "Click to switch windows, drag to reorder, or pin a tab up front. Stack related tabs and click the number to see them.": "クリックでウィンドウを切り替え、ドラッグで並べ替えます。よく使うタブは先頭に固定できます。関連するタブをまとめたら、数字をクリックして中身を確認できます。",
+  "Click to switch windows, drag to reorder, or pin a tab up front. Stack related tabs and click the button with the count and arrow to see them.": "クリックでウィンドウを切り替え、ドラッグで並べ替えます。よく使うタブは先頭に固定できます。関連するタブをまとめたら、数字と矢印のボタンをクリックして中身を確認できます。",
   "Work side by side": "ウィンドウを並べて作業",
   "Show related windows side by side or stacked. Drag the divider to adjust the space for each window.": "関連するウィンドウを左右または上下に並べ、仕切りをドラッグして表示領域を調整できます。",
   "Drag windows together": "ドラッグでウィンドウをまとめる",

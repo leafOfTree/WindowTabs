@@ -18,7 +18,7 @@ Anche se le schede sono disattivate per un’app, puoi aggiungere temporaneament
 
 ## Organizzare le pile {#stacks}
 
-Fai clic sul numero per vedere le schede nella riga, anche se usi un elenco a discesa. Apri due pile e trascina una scheda nel punto desiderato dell’altra. Per spostarle tutte, fai clic con il pulsante destro sul numero e scegli **Unisci a un’altra pila**. Fai clic su **Salva** per applicare le modifiche. Aprire una pila qui non ne cambia lo stato sul desktop.
+Fai clic sul pulsante con il numero e la freccia a sinistra della scheda per vedere le schede nella riga, anche se usi un elenco a discesa. Apri due pile e trascina una scheda nel punto desiderato dell’altra. Per spostarle tutte, fai clic con il pulsante destro sul pulsante della pila e scegli **Unisci a un’altra pila**. Fai clic su **Salva** per applicare le modifiche. Aprire una pila qui non ne cambia lo stato sul desktop.
 
 ## Separa o chiudi le finestre
 

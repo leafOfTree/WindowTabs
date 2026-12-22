@@ -350,7 +350,7 @@ Settings.unifiedBackground.keywords	unified tab bar theme title bar background c
 Settings.standardBar	Standard
 Settings.unifiedBar	Full width
 Settings.tabStacking	Stack tabs by app
-Settings.tabStacking.description	Click the number to see tabs from the same app in this group.
+Settings.tabStacking.description	Click the button with the count and arrow to see this app’s tabs in the group.
 Settings.stackDropdown	Dropdown list
 Settings.stackAccordion	Accordion
 Settings.tabBarMode.caption	Tab bar mode
@@ -1231,7 +1231,7 @@ MouseGestures.editCustomCommand	Edit custom command
 MouseGestures.customCommandsEmpty	No custom commands yet.
 AppRules.differentPermissions	Different permissions
 AppRules.permissionGuide	You can still group apps marked “Different permissions”. To combine taskbar icons, run WindowTabs and all apps in the group at the same permission level. Use standard permissions when possible.
-AppRules.permissionHint	Different permissions. You can group tabs, but switching windows may be limited. To combine taskbar icons, run WindowTabs and all apps in the group at the same permission level.
+AppRules.permissionHint	Apps with different permissions can still be grouped. When you click a tab, its window may stay minimized or in the background. To combine taskbar icons, run WindowTabs and all apps in the group with the same permissions.
 AppRules.deleteRule	Delete
 AppRules.groupingRules	Groups across apps
 AppRules.applications	Applications

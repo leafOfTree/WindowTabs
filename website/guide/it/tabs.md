@@ -20,13 +20,13 @@ Trascina una scheda lungo la barra. Per spostarne più di una, fai clic su ciasc
 
 Fai clic con il pulsante destro su una scheda e seleziona **Pila → Impila per app** per impilare le finestre della stessa app in questo gruppo. Deseleziona l’opzione per disattivare la funzione automatica. Per combinare app diverse, seleziona almeno due schede con `Ctrl`, fai clic con il pulsante destro su una di esse e scegli **Pila → Impila le schede selezionate**.
 
-Fai clic sul numero per aprire o chiudere la pila. Nel menu **Pila** scegli **Elenco a discesa** o **Fisarmonica** per questa pila. La fisarmonica si apre verso destra o, nelle barre laterali, verso il basso. Con `+` apri una nuova scheda nella stessa pila.
+Fai clic sul pulsante con il numero e la freccia a sinistra della scheda per aprire o chiudere la pila. Nel menu **Pila** scegli **Elenco a discesa** o **Fisarmonica** per questa pila. La fisarmonica si apre verso destra o, nelle barre laterali, verso il basso. Con `+` apri una nuova scheda nella stessa pila.
 
 <GuideDiagram kind="stack" caption="Il numero resta 3 e la freccia cambia direzione. Quando la pila è aperta, una linea unisce A, B e C." />
 
 Quando usi la rotellina, una pila chiusa conta come una sola scheda. Aprila sulla barra per scorrere le schede in ordine. Con `Ctrl + rotellina` sposti tutta la pila chiusa o solo la scheda attiva all’interno della pila aperta.
 
-Trascina il numero per spostare l’intera pila. Per estrarre una scheda, trascinala fuori o scegli **Rimuovi scheda dalla pila**. **Separa le schede di questa pila** separa tutte le schede della pila e lascia aperte le finestre.
+Trascina il pulsante della pila per spostare l’intera pila. Per estrarre una scheda, trascinala fuori o scegli **Rimuovi scheda dalla pila**. **Separa le schede di questa pila** separa tutte le schede della pila e lascia aperte le finestre.
 
 ## Fissa una scheda {#pin}
 

@@ -18,7 +18,7 @@ Aunque las pestañas estén desactivadas para una aplicación, puedes añadir un
 
 ## Organizar las pilas {#stacks}
 
-Haz clic en el número para ver las pestañas en la fila, incluso si usas una lista desplegable. Abre dos pilas y arrastra una pestaña al lugar que quieras de la otra. Para moverlas todas, haz clic derecho en el número y elige **Combinar con otra pila**. Pulsa **Guardar** para aplicar los cambios. Abrir una pila aquí no cambia su estado en el escritorio.
+Haz clic en el botón con el número y la flecha a la izquierda de la pestaña para ver las pestañas en la fila, incluso si usas una lista desplegable. Abre dos pilas y arrastra una pestaña al lugar que quieras de la otra. Para moverlas todas, haz clic derecho en el botón de la pila y elige **Combinar con otra pila**. Pulsa **Guardar** para aplicar los cambios. Abrir una pila aquí no cambia su estado en el escritorio.
 
 ## Separar, desagrupar o cerrar
 

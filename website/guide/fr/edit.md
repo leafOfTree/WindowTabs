@@ -18,7 +18,7 @@ Même si les onglets sont désactivés pour une application, vous pouvez ajouter
 
 ## Organiser les piles {#stacks}
 
-Cliquez sur le nombre pour afficher les onglets sur la ligne, même si vous utilisez une liste déroulante. Ouvrez deux piles et glissez un onglet à l’emplacement voulu dans l’autre. Pour les déplacer tous, faites un clic droit sur le nombre et choisissez **Fusionner avec une autre pile**. Cliquez sur **Enregistrer** pour appliquer les modifications. Ouvrir une pile ici ne la déploie pas sur le bureau.
+Cliquez sur le bouton avec le nombre et la flèche à gauche de l’onglet pour afficher les onglets sur la ligne, même si vous utilisez une liste déroulante. Ouvrez deux piles et glissez un onglet à l’emplacement voulu dans l’autre. Pour les déplacer tous, faites un clic droit sur le bouton de la pile et choisissez **Fusionner avec une autre pile**. Cliquez sur **Enregistrer** pour appliquer les modifications. Ouvrir une pile ici ne la déploie pas sur le bureau.
 
 ## Séparer ou fermer des fenêtres
 

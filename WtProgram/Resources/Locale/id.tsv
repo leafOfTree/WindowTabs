@@ -350,7 +350,7 @@ Settings.unifiedBackground.keywords	bilah tab tema bilah judul latar warna
 Settings.standardBar	Standar
 Settings.unifiedBar	Lebar penuh
 Settings.tabStacking	Tumpuk tab menurut aplikasi
-Settings.tabStacking.description	Di setiap grup, klik angka untuk melihat tab dari aplikasi yang sama.
+Settings.tabStacking.description	Klik tombol berisi angka dan panah di sisi kiri tab untuk melihat tab aplikasi yang sama dalam grup.
 Settings.stackDropdown	Daftar tarik-turun
 Settings.stackAccordion	Akordeon
 Settings.tabBarMode.caption	Mode bilah tab
@@ -1231,7 +1231,7 @@ MouseGestures.editCustomCommand	Edit perintah kustom
 MouseGestures.customCommandsEmpty	Belum ada perintah kustom.
 AppRules.differentPermissions	Izin berbeda
 AppRules.permissionGuide	Aplikasi bertanda “Izin berbeda” tetap dapat dikelompokkan. Untuk menggabungkan ikon bilah tugas, jalankan WindowTabs dan semua aplikasi dalam grup dengan izin yang sama. Jika memungkinkan, gunakan izin standar.
-AppRules.permissionHint	Izin berbeda. Tab dapat dikelompokkan, tetapi perpindahan jendela mungkin terbatas. Untuk menggabungkan ikon bilah tugas, jalankan WindowTabs dan semua aplikasi dalam grup dengan izin yang sama.
+AppRules.permissionHint	Aplikasi ini tetap dapat dikelompokkan. Saat Anda mengeklik tabnya, jendela mungkin tetap di latar belakang atau tetap diminimalkan. Untuk menggabungkan ikon bilah tugas, jalankan WindowTabs dan semua aplikasi dalam grup dengan izin yang sama.
 AppRules.deleteRule	Hapus
 AppRules.groupingRules	Grup lintas aplikasi
 AppRules.applications	Aplikasi

@@ -18,7 +18,7 @@ Auch wenn Tabs für eine App ausgeschaltet sind, kannst du ein Fenster vorüberg
 
 ## Stapel ordnen {#stacks}
 
-Klicken Sie auf die Zahl, um die Tabs in der Zeile anzuzeigen. Das gilt auch für Dropdownlisten. Öffnen Sie zwei Stapel und ziehen Sie einen Tab an die gewünschte Stelle im anderen Stapel. Um alle Tabs zu verschieben, klicken Sie mit der rechten Maustaste auf die Zahl und wählen **Mit anderem Stapel zusammenführen**. Übernehmen Sie die Änderungen mit **Speichern**. Auf dem Desktop bleibt der Stapel wie zuvor geöffnet oder geschlossen.
+Klicken Sie auf die Schaltfläche mit Zahl und Pfeil links im Tab, um die Tabs in der Zeile anzuzeigen. Das gilt auch für Dropdownlisten. Öffnen Sie zwei Stapel und ziehen Sie einen Tab an die gewünschte Stelle im anderen Stapel. Um alle Tabs zu verschieben, klicken Sie mit der rechten Maustaste auf die Schaltfläche und wählen **Mit anderem Stapel zusammenführen**. Übernehmen Sie die Änderungen mit **Speichern**. Auf dem Desktop bleibt der Stapel wie zuvor geöffnet oder geschlossen.
 
 ## Trennen, auflösen oder schließen
 

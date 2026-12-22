@@ -18,7 +18,7 @@ Jika tab dinonaktifkan untuk suatu aplikasi, Anda tetap bisa menambahkan jendela
 
 ## Menata tumpukan {#stacks}
 
-Klik angka untuk menampilkan tab di baris yang sama, termasuk saat Anda menggunakan daftar tarik-turun. Buka dua tumpukan dan seret tab ke posisi yang diinginkan di tumpukan lain. Untuk memindahkan semuanya, klik kanan angka lalu pilih **Gabungkan dengan tumpukan lain**. Klik **Simpan** untuk menerapkan perubahan. Membuka tumpukan di sini tidak mengubah tampilannya di desktop.
+Klik tombol berisi angka dan panah di sisi kiri tab untuk menampilkan tab di baris yang sama, termasuk saat Anda menggunakan daftar tarik-turun. Buka dua tumpukan dan seret tab ke posisi yang diinginkan di tumpukan lain. Untuk memindahkan semuanya, klik kanan tombol tumpukan lalu pilih **Gabungkan dengan tumpukan lain**. Klik **Simpan** untuk menerapkan perubahan. Membuka tumpukan di sini tidak mengubah tampilannya di desktop.
 
 ## Memisahkan atau menutup jendela
 

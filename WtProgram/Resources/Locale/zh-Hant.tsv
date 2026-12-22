@@ -350,7 +350,7 @@ Settings.unifiedBackground.keywords	全寬 分頁列 主題 標題列 背景 色
 Settings.standardBar	標準
 Settings.unifiedBar	全寬
 Settings.tabStacking	依應用程式堆疊分頁
-Settings.tabStacking.description	群組內同一應用程式的分頁會疊在一起，按一下數字即可檢視。
+Settings.tabStacking.description	點選分頁左側有數字和箭頭的按鈕，可查看群組內同一應用程式的分頁。
 Settings.stackDropdown	下拉式清單
 Settings.stackAccordion	水平展開
 Settings.tabBarMode.caption	分頁列模式
@@ -1231,7 +1231,7 @@ MouseGestures.editCustomCommand	編輯自訂命令
 MouseGestures.customCommandsEmpty	尚未新增自訂命令。
 AppRules.differentPermissions	權限不同
 AppRules.permissionGuide	標有「權限不同」的應用程式仍可在下方加入群組。若要合併工作列圖示，請讓 WindowTabs 和群組內所有應用程式以相同權限執行。建議優先使用一般權限。
-AppRules.permissionHint	權限不同，仍可分組，但切換視窗可能受限。若要合併工作列圖示，請讓 WindowTabs 和群組內所有應用程式以相同權限執行。
+AppRules.permissionHint	權限不同仍可分組。點選分頁後，視窗可能留在背景或維持最小化。 WindowTabs 與群組內的程式權限相同，才能合併工作列圖示。
 AppRules.deleteRule	刪除
 AppRules.groupingRules	跨應用程式群組
 AppRules.applications	應用程式

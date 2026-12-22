@@ -20,13 +20,13 @@ Faites glisser un onglet le long de la barre. Pour en déplacer plusieurs, maint
 
 Faites un clic droit sur un onglet et cochez **Pile → Empiler par application** pour réunir les fenêtres d’une même application dans ce groupe. Décochez cette option pour arrêter l’empilement automatique. Pour réunir plusieurs applications, sélectionnez au moins deux onglets avec `Ctrl`, faites un clic droit sur l’un d’eux et choisissez **Pile → Empiler les onglets sélectionnés**.
 
-Cliquez sur le nombre pour ouvrir ou refermer la pile. Dans le menu **Pile**, choisissez **Liste déroulante** ou **Accordéon** pour cette pile. L’accordéon se déploie vers la droite, ou vers le bas sur une barre latérale. Le bouton `+` ouvre un nouvel onglet dans la même pile.
+Cliquez sur le bouton avec le nombre et la flèche à gauche de l’onglet pour ouvrir ou refermer la pile. Dans le menu **Pile**, choisissez **Liste déroulante** ou **Accordéon** pour cette pile. L’accordéon se déploie vers la droite, ou vers le bas sur une barre latérale. Le bouton `+` ouvre un nouvel onglet dans la même pile.
 
 <GuideDiagram kind="stack" caption="Le nombre reste à 3 et la flèche change de sens. Un trait relie les onglets A, B et C une fois la pile ouverte." />
 
 La molette traite une pile fermée comme un seul onglet. Déployez-la sur la barre pour parcourir ses onglets dans l’ordre. Avec `Ctrl + molette`, déplacez toute la pile fermée ou seulement l’onglet actif au sein de la pile ouverte.
 
-Faites glisser le nombre pour déplacer toute la pile. Pour sortir un onglet, faites-le glisser hors de la pile ou choisissez **Retirer l’onglet de la pile**. **Dissocier cette pile** sépare tous les onglets de cette pile sans fermer les fenêtres.
+Faites glisser le bouton de la pile pour déplacer toute la pile. Pour sortir un onglet, faites-le glisser hors de la pile ou choisissez **Retirer l’onglet de la pile**. **Dissocier cette pile** sépare tous les onglets de cette pile sans fermer les fenêtres.
 
 ## Épingler un onglet {#pin}
 

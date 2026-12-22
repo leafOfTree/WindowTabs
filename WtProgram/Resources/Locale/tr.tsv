@@ -350,7 +350,7 @@ Settings.unifiedBackground.keywords	sekme çubuğu tema başlık çubuğu arka p
 Settings.standardBar	Standart
 Settings.unifiedBar	Tam genişlik
 Settings.tabStacking	Sekmeleri uygulamaya göre yığınla
-Settings.tabStacking.description	Her grupta aynı uygulamanın sekmelerini görmek için sayıya tıklayın.
+Settings.tabStacking.description	Gruptaki aynı uygulamaya ait sekmeleri görmek için sekmenin solundaki sayı ve ok bulunan düğmeye tıklayın.
 Settings.stackDropdown	Açılır liste
 Settings.stackAccordion	Akordeon
 Settings.tabBarMode.caption	Sekme çubuğu modu
@@ -1231,7 +1231,7 @@ MouseGestures.editCustomCommand	Özel komutu düzenle
 MouseGestures.customCommandsEmpty	Henüz özel komut eklenmedi.
 AppRules.differentPermissions	Farklı izinler
 AppRules.permissionGuide	“Farklı izinler” işaretli uygulamaları da gruplandırabilirsiniz. Görev çubuğu simgelerini birleştirmek için WindowTabs ve gruptaki tüm uygulamaları aynı izinlerle çalıştırın. Mümkünse standart izinleri kullanın.
-AppRules.permissionHint	İzinler farklı. Sekmeler gruplanabilir ancak pencere geçişleri sınırlı olabilir. Görev çubuğu simgelerini birleştirmek için WindowTabs ve gruptaki tüm uygulamaları aynı izinlerle çalıştırın.
+AppRules.permissionHint	Bu uygulamayı gruba ekleyebilirsiniz. Sekmesine tıkladığınızda pencere arka planda veya simge durumunda kalabilir. Görev çubuğu simgelerini birleştirmek için WindowTabs ve gruptaki tüm uygulamaları aynı izinlerle çalıştırın.
 AppRules.deleteRule	Sil
 AppRules.groupingRules	Uygulamalar arası gruplar
 AppRules.applications	Uygulamalar

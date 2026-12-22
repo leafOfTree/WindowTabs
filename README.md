@@ -96,8 +96,9 @@ to **Never**.
 
 ## Tab stacks
 
-A stack puts several tabs behind a single count button. Click the number to open
-the stack and again to fold it. Switching windows leaves stacks as you set them.
+The stack button on the left of a tab shows the tab count and an arrow.
+Click anywhere on the button to open the stack, then click again to fold it.
+Switching windows leaves stacks as you set them.
 [See the illustrated guide](https://windowtabs.app/guide/tabs.html#stacks).
 
 **Stack by app** affects one group. Each app with at least two eligible windows gets a
@@ -120,14 +121,14 @@ Pinned tabs can join a stack manually. Split panes stay separate.
   tabs. A folded stack counts as one. Open an accordion to step through its members.
   **Ctrl + scroll** and the move commands move the whole folded stack or just the
   active member within an open accordion.
-- **Drag.** Drag the number or a folded stack to move the whole stack. Drag a member
+- **Drag.** Drag the stack button or a folded stack to move the whole stack. Drag a member
   out of an accordion or dropdown to place it separately on the bar, in another group
   or on the desktop. To move between two open accordions, drop on the left or right
   half of a member to insert before or after it. On a side bar, use the top or bottom
   half. Press Esc to cancel.
-- **Edit groups.** Click a number to show members inline. An underline connects each
+- **Edit groups.** Click the stack button to show members inline. An underline connects each
   open stack. Drag between members to insert, onto a folded stack to append, or into
-  a gap between stacks to take a tab out. To combine stacks, right-click the number
+  a gap between stacks to take a tab out. To combine stacks, right-click the stack button
   and choose **Merge into another stack**. Choose **Save** to apply the changes.
   Opening a stack in the editor leaves its desktop view unchanged.
 

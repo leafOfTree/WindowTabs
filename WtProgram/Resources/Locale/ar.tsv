@@ -350,7 +350,7 @@ Settings.unifiedBackground.keywords	علامات التبويب سمة شريط 
 Settings.standardBar	قياسي
 Settings.unifiedBar	العرض الكامل
 Settings.tabStacking	تكديس علامات التبويب حسب التطبيق
-Settings.tabStacking.description	في كل مجموعة، انقر على الرقم لرؤية علامات تبويب التطبيق نفسه.
+Settings.tabStacking.description	انقر على الزر الذي يحمل رقمًا وسهمًا على يسار علامة التبويب لعرض علامات تبويب التطبيق نفسه في المجموعة.
 Settings.stackDropdown	قائمة منسدلة
 Settings.stackAccordion	أكورديون
 Settings.tabBarMode.caption	وضع شريط علامات التبويب
@@ -1231,7 +1231,7 @@ MouseGestures.editCustomCommand	تعديل أمر مخصص
 MouseGestures.customCommandsEmpty	لم تُضف أي أوامر مخصصة بعد.
 AppRules.differentPermissions	أذونات مختلفة
 AppRules.permissionGuide	يمكنك تجميع التطبيقات المميزة بعبارة «أذونات مختلفة». لدمج أيقونات شريط المهام، شغّل WindowTabs وجميع تطبيقات المجموعة بالأذونات نفسها. استخدم الأذونات العادية إن أمكن.
-AppRules.permissionHint	الأذونات مختلفة. يمكنك تجميع علامات التبويب، لكن قد يكون التبديل بين النوافذ محدودًا. لدمج أيقونات شريط المهام، شغّل WindowTabs وجميع تطبيقات المجموعة بالأذونات نفسها.
+AppRules.permissionHint	يمكنك إضافة هذا التطبيق إلى المجموعة. عند النقر على علامة التبويب، قد تظل النافذة في الخلفية أو تبقى مصغّرة. لدمج أيقونات شريط المهام، شغّل WindowTabs وجميع تطبيقات المجموعة بالأذونات نفسها.
 AppRules.deleteRule	حذف
 AppRules.groupingRules	مجموعات تضم تطبيقات مختلفة
 AppRules.applications	التطبيقات

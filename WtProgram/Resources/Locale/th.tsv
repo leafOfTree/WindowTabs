@@ -350,7 +350,7 @@ Settings.unifiedBackground.keywords	แถบแท็บ ธีม แถบช
 Settings.standardBar	มาตรฐาน
 Settings.unifiedBar	เต็มความกว้าง
 Settings.tabStacking	ซ้อนแท็บตามแอป
-Settings.tabStacking.description	คลิกตัวเลขในแต่ละกลุ่มเพื่อดูแท็บจากแอปเดียวกัน
+Settings.tabStacking.description	คลิกปุ่มที่มีตัวเลขและลูกศรทางซ้ายของแท็บเพื่อดูแท็บจากแอปเดียวกันในกลุ่ม
 Settings.stackDropdown	รายการดรอปดาวน์
 Settings.stackAccordion	แอคคอร์เดียน
 Settings.tabBarMode.caption	โหมดแถบแท็บ
@@ -1231,7 +1231,7 @@ MouseGestures.editCustomCommand	แก้ไขคำสั่งที่กำ
 MouseGestures.customCommandsEmpty	ยังไม่มีคำสั่งที่กำหนดเอง
 AppRules.differentPermissions	สิทธิ์ต่างกัน
 AppRules.permissionGuide	คุณยังจัดกลุ่มแอปที่ระบุว่า “สิทธิ์ต่างกัน” ได้ หากต้องการรวมไอคอนบนแถบงาน ให้เรียกใช้ WindowTabs และทุกแอปในกลุ่มด้วยสิทธิ์ระดับเดียวกัน ใช้สิทธิ์มาตรฐานหากทำได้
-AppRules.permissionHint	สิทธิ์ต่างกัน จัดกลุ่มแท็บได้แต่การสลับหน้าต่างอาจมีข้อจำกัด หากต้องการรวมไอคอนบนแถบงาน ให้เรียกใช้ WindowTabs และทุกแอปในกลุ่มด้วยสิทธิ์ระดับเดียวกัน
+AppRules.permissionHint	คุณยังจัดกลุ่มแอปนี้ได้ เมื่อคลิกแท็บ หน้าต่างอาจยังอยู่ด้านหลังหรือยังคงย่ออยู่ หากต้องการรวมไอคอนบนแถบงาน ให้เรียกใช้ WindowTabs และทุกแอปในกลุ่มด้วยสิทธิ์ระดับเดียวกัน
 AppRules.deleteRule	ลบ
 AppRules.groupingRules	กลุ่มที่รวมหลายแอป
 AppRules.applications	แอป

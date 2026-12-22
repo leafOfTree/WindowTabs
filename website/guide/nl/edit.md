@@ -18,7 +18,7 @@ Ook als tabbladen voor een app uitstaan, kun je een venster van die app tijdelij
 
 ## Stapels ordenen {#stacks}
 
-Klik op het getal om de tabbladen in de rij te zien, ook als u een keuzelijst gebruikt. Open twee stapels en sleep een tabblad naar de gewenste plek in de andere stapel. Klik met rechts op het getal en kies **Samenvoegen met andere stapel** om alle tabbladen te verplaatsen. Klik op **Opslaan** om de wijzigingen toe te passen. Hier uitklappen verandert de weergave op het bureaublad niet.
+Klik op de knop met het getal en de pijl links op het tabblad om de tabbladen in de rij te zien, ook als u een keuzelijst gebruikt. Open twee stapels en sleep een tabblad naar de gewenste plek in de andere stapel. Klik met rechts op de stapelknop en kies **Samenvoegen met andere stapel** om alle tabbladen te verplaatsen. Klik op **Opslaan** om de wijzigingen toe te passen. Hier uitklappen verandert de weergave op het bureaublad niet.
 
 ## Vensters losmaken of sluiten
 
