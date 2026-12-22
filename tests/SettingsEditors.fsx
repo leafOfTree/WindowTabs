@@ -830,11 +830,21 @@ let main() =
             |> List.map(fun key -> Keys.Control ||| Keys.Alt ||| Keys.Shift ||| key)
             |> List.find reserve
         try
+            let wasDown = KeyGestureRouting.wasDown
+            try
+                KeyGestureRouting.wasDown <- fun key _ -> key=int (blockedKeys &&& Keys.KeyCode)
+                assertTrue (not (capture.Handle(WindowMessages.WM_SYSKEYDOWN,blockedKeys)))
+                           "The conflict hook took a key pressed before recording"
+            finally KeyGestureRouting.wasDown <- wasDown
+            assertTrue (not (capture.Handle(WindowMessages.WM_SYSKEYDOWN,blockedKeys)) &&
+                        not (capture.Handle(WindowMessages.WM_SYSKEYUP,blockedKeys)))
+                       "The conflict hook stole a passed key's repeat or release"
             assertTrue (capture.Handle(WindowMessages.WM_SYSKEYDOWN,blockedKeys)) "A competing registered hotkey escaped the recorder"
             Application.DoEvents()
             assertTrue (next.IsRecording && next.Shortcut=3623 && next.LastPressed=SettingsShortcut.encode blockedKeys
                         && next.Message=Some(tr Strings.Shortcuts.inUseByAnotherApp)) "An occupied hotkey did not explain the refusal while preserving the old key"
-            assertTrue (capture.Handle(WindowMessages.WM_SYSKEYUP,blockedKeys)) "The blocked hotkey's release escaped"
+            assertTrue (not (capture.Handle(WindowMessages.WM_SYSKEYUP,blockedKeys,flags=LlKeyboardHookFlags.LLKHF_INJECTED)) &&
+                        capture.Handle(WindowMessages.WM_SYSKEYUP,blockedKeys)) "A simulated release ended a physical conflict"
         finally WinUserApi.UnregisterHotKey(competitor.Handle,73) |> ignore
         assertTrue (not (capture.Handle(WindowMessages.WM_SYSKEYDOWN,blockedKeys))) "A free key was swallowed by the conflict hook"
         assertTrue (reserve blockedKeys) "The conflict probe leaked its temporary registration"

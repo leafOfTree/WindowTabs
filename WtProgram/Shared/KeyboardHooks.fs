@@ -6,6 +6,11 @@ open System.Windows.Forms
 
 type KeyboardHookCallback = IntPtr * KBDLLHOOKSTRUCT -> int option
 
+module KeyboardTiming =
+    // SendInput callers can supply their own timestamps.
+    let delayed time (data:KBDLLHOOKSTRUCT) =
+        data.flags &&& LlKeyboardHookFlags.LLKHF_INJECTED=0 && data.time<>0 && time-data.time>=1000
+
 [<ReferenceEquality>]
 type private KeyboardRegistration = {
     callback: KeyboardHookCallback
@@ -32,25 +37,28 @@ type KeyboardHookChain(install:KeyboardHookCallback -> IDisposable option, sched
         install (fun input ->
             if disposed || not slot.active || not (obj.ReferenceEquals(generation,version)) then None
             else
+                let message,data = input
                 let started = now()
                 seen slot started
                 inside <- inside+1
                 try
-                    let result = slot.callback input
-                    // A consumed key never reaches the older hooks.
+                    // A timed-out press may already have reached Windows. Do not
+                    // enqueue an action that would run before the recovery timer.
+                    // Releases still have to clear any outstanding captures.
+                    let down = int message=WindowMessages.WM_KEYDOWN || int message=WindowMessages.WM_SYSKEYDOWN
+                    let result =
+                        if down && KeyboardTiming.delayed started data then None
+                        else slot.callback input
+                    // Older hooks cannot see this event. Account for it without
+                    // cancelling a check for an earlier event they actually missed.
                     if result.IsSome then
                         let older = if slot.active then slots.IndexOf(slot) else slots.Count
-                        for i in 0..older-1 do seen slots.[i] started
+                        for i in 0..older-1 do slots.[i].seen <- started
                     result
                 finally
                     inside <- inside-1
-                    // A stalled message pump can use up the timeout before entry.
-                    // SendInput callers can supply their own event timestamps.
-                    let _,data = input
                     let finished = now()
-                    let delayed = data.flags &&& LlKeyboardHookFlags.LLKHF_INJECTED=0 &&
-                                  data.time<>0 && finished-data.time>=1000
-                    if slot.active && (delayed || finished-started>=1000) then
+                    if slot.active && (KeyboardTiming.delayed finished data || finished-started>=1000) then
                         slot.missing <- true
                         deferred <- true
                     if inside=0 && deferred && not disposed then

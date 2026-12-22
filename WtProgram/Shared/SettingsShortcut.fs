@@ -71,6 +71,7 @@ module ShortcutRecording =
 type KeyGestureCapture() =
     let held = Collections.Generic.Dictionary<int,bool>()
     member _.reset() = held.Clear()
+    member _.hasTaken = held.ContainsValue true
     member _.previous vk = match held.TryGetValue vk with true,taken -> Some taken | _ -> None
     member _.take(vk,down,up,firstPress:unit -> bool) =
         match held.TryGetValue vk with
@@ -87,11 +88,15 @@ type KeyGestureCapture() =
 type KeyGestureSources() =
     let physical,simulated = KeyGestureCapture(),KeyGestureCapture()
     member _.capture flags = if flags &&& LlKeyboardHookFlags.LLKHF_INJECTED=0 then physical else simulated
+    member _.hasTaken = physical.hasTaken || simulated.hasTaken
     member _.reset() = physical.reset(); simulated.reset()
 
 /// An earlier task-switcher hook can defer its Alt chords to a configured key gesture.
 module KeyGestureRouting =
     let restoreModifierMarker = 0x575452
+    // An intentional Alt+Tab must finish even though the switcher ignores
+    // the temporary Alt releases used to isolate other shortcuts.
+    let switchAltMarker = 0x575441
     // AutoHotkey v2's KEY_IGNORE passes the event on without firing another hook hotkey.
     // Its ordinary Send events use a different marker and remain eligible triggers.
     let private ahkIgnore = 0xFFC3D44Fu
@@ -103,16 +108,26 @@ module KeyGestureRouting =
         data.flags &&& LlKeyboardHookFlags.LLKHF_INJECTED<>0 && marker>=levelZero-100UL && marker<=levelZero
     let isRemappedKey (data:KBDLLHOOKSTRUCT) =
         data.flags &&& LlKeyboardHookFlags.LLKHF_INJECTED<>0 && data.dwExtraInfo.ToUInt64()=uint64 ahkIgnore
+    let isShortcutInput (data:KBDLLHOOKSTRUCT) =
+        data.dwExtraInfo=unativeint AltMenuMask.marker ||
+        data.dwExtraInfo=unativeint switchAltMarker ||
+        data.dwExtraInfo=unativeint restoreModifierMarker || isRemappedKey data
     let accepts (data:KBDLLHOOKSTRUCT) =
-        not (isRemappedKey data) && data.dwExtraInfo<>unativeint AltMenuMask.marker && data.dwExtraInfo<>unativeint restoreModifierMarker &&
-        data.flags &&& LlKeyboardHookFlags.LLKHF_LOWER_IL_INJECTED=0
+        not (isShortcutInput data) && data.flags &&& LlKeyboardHookFlags.LLKHF_LOWER_IL_INJECTED=0
     let mutable claims : (KBDLLHOOKSTRUCT -> bool) = fun _ -> false
+    /// A popup hook may have been installed partway through a press.
+    let mutable wasDown : (int -> int -> bool) = fun _ _ -> false
 
 /// A release may be queued ahead of the gesture's SendInput batch. Only our own temporary
 /// releases are invisible here. Even a remapper that bypasses bindings can release Ctrl.
 type MappedModifiers() =
-    let held = Collections.Generic.HashSet<int>()
+    let held = Collections.Generic.Dictionary<int,bool>()
     member _.reset() = held.Clear()
+    /// After reinstallation keep only physical presses already observed on this
+    /// desktop and still down outside the hook. Never infer a new press.
+    member _.recover (isPressed:int -> bool) =
+        for KeyValue(vk,physical) in Seq.toArray held do
+            if not physical || not (isPressed vk) then held.Remove vk |> ignore
     member _.suppressRestore(data:KBDLLHOOKSTRUCT,up) =
         // A remapper can use VK_CONTROL where the physical key used VK_LCONTROL.
         let extended = data.flags &&& LlKeyboardHookFlags.LLKHF_EXTENDED<>0
@@ -126,10 +141,11 @@ type MappedModifiers() =
         if injected && data.dwExtraInfo=unativeint KeyGestureRouting.restoreModifierMarker then
             // Only a live hook that still sees this side held may cancel the
             // paired release. Physical releases always take the branch below.
-            if up then held.Contains vk else not (held.Contains vk)
+            if up then held.ContainsKey vk else not (held.ContainsKey vk)
         else
-            if not injected || data.dwExtraInfo<>unativeint AltMenuMask.marker then
-                if up then held.Remove vk |> ignore else held.Add vk |> ignore
+            if not injected || (data.dwExtraInfo<>unativeint AltMenuMask.marker &&
+                                data.dwExtraInfo<>unativeint KeyGestureRouting.switchAltMarker) then
+                if up then held.Remove vk |> ignore else held.[vk] <- not injected
             false
 
 /// Shortcuts use the hotkey control's encoding: virtual key in the low byte,
@@ -228,7 +244,7 @@ module SettingsShortcut =
 /// them, so recording can explain the refusal without activating the other application.
 type ShortcutConflictCapture(owner:Control, refused:Keys -> unit) as this =
     let mutable active = true
-    let captured = Collections.Generic.HashSet<int>()
+    let captured = KeyGestureSources()
     let hook =
         OS().registerKeyboardLLHook((fun (message,data) ->
             let ctrl,alt,shift,win = SettingsShortcut.hookModifiers data
@@ -236,25 +252,25 @@ type ShortcutConflictCapture(owner:Control, refused:Keys -> unit) as this =
                        ||| (if ctrl then Keys.Control else Keys.None)
                        ||| (if shift then Keys.Shift else Keys.None)
                        ||| (if alt then Keys.Alt else Keys.None)
-            if win then None
-            elif this.Handle(message.ToInt32(),keys) then Some 1 else None), onReset=captured.Clear)
+            if this.Handle(message.ToInt32(),keys,flags=data.flags,win=win) then Some 1 else None), onReset=captured.reset)
 
     /// The same event path is exercised with a real competing registration on the test desktop.
-    member _.Handle(message:int, keys:Keys) =
+    member _.Handle(message:int, keys:Keys, ?flags, ?win) =
         let key = int (keys &&& Keys.KeyCode)
-        if not active || owner.IsDisposed || not owner.Focused then false
-        elif message=WindowMessages.WM_KEYUP || message=WindowMessages.WM_SYSKEYUP then captured.Remove key
-        elif message<>WindowMessages.WM_KEYDOWN && message<>WindowMessages.WM_SYSKEYDOWN then false
-        elif captured.Contains key then true
-        elif not (SettingsShortcut.isAcceptable keys) then false
-        elif SettingsShortcut.registeredElsewhere owner.Handle (SettingsShortcut.encode keys) then
-            captured.Add key |> ignore
-            owner.BeginInvoke(Action(fun () -> if active && not owner.IsDisposed && owner.Focused then refused keys)) |> ignore
-            true
-        else false
+        let flags = defaultArg flags 0
+        let down = message=WindowMessages.WM_KEYDOWN || message=WindowMessages.WM_SYSKEYDOWN
+        let up = message=WindowMessages.WM_KEYUP || message=WindowMessages.WM_SYSKEYUP
+        let probe() =
+            if defaultArg win false || owner.IsDisposed || not owner.Focused ||
+               KeyGestureRouting.wasDown key flags || not (SettingsShortcut.isAcceptable keys) then false
+            elif SettingsShortcut.registeredElsewhere owner.Handle (SettingsShortcut.encode keys) then
+                owner.BeginInvoke(Action(fun () -> if active && not owner.IsDisposed && owner.Focused then refused keys)) |> ignore
+                true
+            else false
+        active && (captured.capture flags).take(key,down,up,probe)
 
     interface IDisposable with
         member _.Dispose() =
             active <- false
-            captured.Clear()
+            captured.reset()
             hook.Dispose()

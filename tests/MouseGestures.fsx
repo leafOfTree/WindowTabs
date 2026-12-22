@@ -329,6 +329,25 @@ let table() =
     check ((edgeTab |> Array.map(fun input -> int input.mkhi.ki.wVk,input.mkhi.ki.dwFlags)) =
               [|int Keys.LControlKey,2;int Keys.Tab,0;int Keys.Tab,2;int Keys.LControlKey,0;int Keys.LControlKey,2|])
           "An edge shortcut sent Ctrl+Tab or left the held Ctrl released"
+    let switchReleases fromRemapper chord =
+        GestureActionRunner.isolatedChordInputs ((=) (int Keys.LMenu)) fromRemapper [SettingsShortcut.encode chord]
+        |> Array.filter(fun input ->
+            let key = input.mkhi.ki
+            let up = key.dwFlags &&& SendInputConstants.KEYEVENTF_KEYUP<>0
+            let message = if up then WindowMessages.WM_KEYUP else WindowMessages.WM_KEYDOWN
+            let data = KBDLLHOOKSTRUCT(vkCode=int key.wVk,flags=injected,dwExtraInfo=unativeint(key.dwExtraInfo.ToInt64()))
+            SwitchAlt.released message data)
+        |> Array.map(fun input -> int input.mkhi.ki.wVk)
+    for fromRemapper in [false;true] do
+        for chord in [Keys.F8; Keys.Control ||| Keys.C; Keys.Alt ||| Keys.D] do
+            check (Array.isEmpty (switchReleases fromRemapper chord))
+                  "A temporary Alt release or the following shortcut committed the switcher"
+        check (switchReleases fromRemapper (Keys.Alt ||| Keys.Tab)=[|int Keys.Menu|])
+              "An intentional Alt+Tab did not finish exactly once"
+    for flags,marker in [0,AltMenuMask.marker;injected,0;injected,int 0xFFC3D44Fu] do
+        let mutable released = event flags marker
+        released.vkCode <- int Keys.RMenu
+        check (SwitchAlt.released WindowMessages.WM_SYSKEYUP released) "The switcher missed a real or remapped Alt release"
     // Interrupt Ctrl+Shift+Right, Ctrl+C at every boundary. Even cleanup can be a short write.
     let select = SettingsShortcut.encode (Keys.Control ||| Keys.Shift ||| Keys.Right)
     let copy = SettingsShortcut.encode (Keys.Control ||| Keys.C)
@@ -404,6 +423,13 @@ let table() =
     let restore key = modifier key injected KeyGestureRouting.restoreModifierMarker false
     let release key = modifier key injected KeyGestureRouting.restoreModifierMarker true
     let left,right = Keys.LControlKey,Keys.RControlKey
+    press left |> ignore
+    modifier right injected 0 false |> ignore
+    modifiers.recover (fun _ -> true)
+    check (not (restore left) && release left && restore right && restore Keys.LMenu)
+          "Hook recovery forgot a held physical Ctrl or invented an unobserved or simulated press"
+    modifiers.recover (fun _ -> false)
+    check (restore left && not (release left)) "A release missed during hook recovery pressed Ctrl again"
     check (not (KeyGestureRouting.accepts(event injected KeyGestureRouting.restoreModifierMarker)))
           "Restoring a modifier could run another mapping"
     for flags,marker in [0,0;injected,0;injected,int 0xFFC3D44Fu;injected ||| LlKeyboardHookFlags.LLKHF_LOWER_IL_INJECTED,0] do

@@ -1342,10 +1342,21 @@ let main() =
                 let cancelHints = TaskSwitchAction(List2([TaskWindowItem(1n,None)]),"Icons",view=view,activate=activated.Add)
                 let down,up = Bemo.WindowMessages.WM_KEYDOWN,Bemo.WindowMessages.WM_KEYUP
                 let alt,injected = LlKeyboardHookFlags.LLKHF_ALTDOWN,LlKeyboardHookFlags.LLKHF_INJECTED
-                let hints = SwitchShortcutKeys(cancelHints,fun () -> "123")
+                use shortcutQueue = new SwitchInputQueue()
+                let mutable hintReads = 0
+                let hints = SwitchShortcutKeys(cancelHints,(fun () -> hintReads <- hintReads+1; "123"),shortcutQueue)
                 let ctrl = int Keys.LControlKey
+                let wasDown = KeyGestureRouting.wasDown
+                try
+                    KeyGestureRouting.wasDown <- fun vk _ -> vk=int Keys.F
+                    check (hints.Handle(down,int Keys.F,alt)=None && hints.Handle(up,int Keys.F,0)=None)
+                          "The popup took over an F pressed before its hook was installed"
+                finally KeyGestureRouting.wasDown <- wasDown
                 check (hints.Handle(down,ctrl,0)=None && hints.Handle(WindowMessages.WM_SYSKEYDOWN,int Keys.F,alt)=Some 1)
                       "The switcher took Ctrl or did not show hints"
+                check (hintReads=0) "The keyboard callback loaded or drew hints"
+                Application.DoEvents()
+                check (hintReads=1) "The queued hint action was lost"
                 // Windows may already have seen the first press. Taking a repeat would also
                 // take the release, even if the switcher closed before it arrived.
                 for modifier in [Keys.LControlKey;Keys.RControlKey;Keys.ControlKey;Keys.LShiftKey;Keys.RShiftKey;Keys.ShiftKey
@@ -1362,14 +1373,60 @@ let main() =
                 check (not hints.Finished && hints.Handle(up,ctrl,0)=None && hints.Handle(up,int Keys.F,injected)=None &&
                        hints.Handle(WindowMessages.WM_SYSKEYUP,int Keys.F,0)=Some 1 && hints.Finished)
                       "After closing, the switcher must pass Ctrl up and wait only for the original F release"
-                let browse = TaskSwitchAction(List2([TaskWindowItem(1n,None);TaskWindowItem(2n,None)]),"List",view=view,activate=activated.Add,search=(fun () -> fun _ -> [{window=TaskWindowItem(3n,None);title="Matched";highlights=[]}]))
+                let pair = List2([TaskWindowItem(1n,None);TaskWindowItem(2n,None)])
+                let pick = TaskSwitchAction(pair,"List",view=view,activate=activated.Add)
+                let rapid = SwitchShortcutKeys(pick,(fun () -> "123"),shortcutQueue)
+                shortcutQueue.PostSwitch ignore
+                check (rapid.Handle(down,int Keys.F,alt)=Some 1 && rapid.Handle(up,int Keys.F,alt)=Some 1)
+                      "F leaked before the queued hints were drawn"
+                shortcutQueue.ReleaseAlt pick.releaseAlt
+                check (rapid.Handle(down,int Keys.D1,0)=Some 1 && rapid.Handle(up,int Keys.D1,0)=Some 1 &&
+                       Seq.toList activated=[2n]) "A rapid hint leaked or activated a window inside the hook"
+                Application.DoEvents()
+                check (rapid.Finished && Seq.toList activated=[2n;1n]) "Releasing Alt between F and the hint broke input order"
+                activated.RemoveAt(activated.Count-1)
+                let lookups = ResizeArray<nativeint>()
+                let groups = TaskSwitchAction(pair,"List",view=view,activate=activated.Add,origin=1n,groupMembers=set [1n;2n],
+                                  groupWindows=(fun hwnd -> lookups.Add hwnd; pair.list))
+                let scopeKeys = SwitchShortcutKeys(groups,(fun () -> "123"),shortcutQueue)
+                for vk in [Keys.G;Keys.G;Keys.T;Keys.T] do
+                    check (scopeKeys.Handle(down,int vk,alt)=Some 1 && scopeKeys.Handle(up,int vk,0)=Some 1)
+                          "The switcher passed a group shortcut"
+                check (lookups.Count=0) "A group was queried inside the hook"
+                Application.DoEvents()
+                check (Seq.toList lookups=[1n;2n] && not shownGroupScope) "Queued G and T used the wrong group or order"
+                scopeKeys.Handle(down,int Keys.G,alt) |> ignore
+                groups.switchEnd(true)
+                Application.DoEvents()
+                check (lookups.Count=2 && scopeKeys.Handle(up,int Keys.G,0)=Some 1 && scopeKeys.Finished)
+                      "A closed popup ran queued work or leaked its final release"
+                // Only one of the two anchors belongs to a group. Either key must
+                // still leave that group before the queued entry has been drawn.
+                for origin,target,enter,leave in [1n,2n,Keys.G,Keys.T;2n,1n,Keys.T,Keys.G] do
+                    let items = List2([TaskWindowItem(origin,None);TaskWindowItem(target,None)])
+                    let mixed = TaskSwitchAction(items,"List",view=view,activate=ignore,origin=origin,groupMembers=set [1n;3n],
+                                  groupWindows=(fun hwnd -> if hwnd=1n then [TaskWindowItem(1n,None);TaskWindowItem(3n,None)] else []))
+                    let bindings = SwitchShortcutKeys(mixed,(fun () -> "123"),shortcutQueue)
+                    let tap key =
+                        let press = bindings.Handle(down,int key,alt)
+                        let release = bindings.Handle(up,int key,0)
+                        check (press=release) "Mixed group navigation split a press and its release"
+                        press.IsSome
+                    check (not (tap leave) && tap enter && tap leave) "A quick G/T pair used stale group membership"
+                    Application.DoEvents()
+                    check (not shownGroupScope && mixed.selectedHwnd=target) "A quick G/T pair stayed in group scope"
+                    mixed.switchEnd(true)
+                let browse = TaskSwitchAction(pair,"List",view=view,activate=activated.Add,search=(fun () -> fun _ -> [{window=TaskWindowItem(3n,None);title="Matched";highlights=[]}]))
                 let rowsBeforeSearch = replacedSearchRows
-                let chord = SwitchShortcutKeys(browse,fun () -> "123")
+                let chord = SwitchShortcutKeys(browse,(fun () -> "123"),shortcutQueue)
                 let key message vk altDown = chord.Handle(message,int vk,if altDown then alt else 0)
                 check ((key down Keys.Q false).IsNone && (key down Keys.Space true).IsNone) "Search intercepted an unrelated key"
+                check ((key down Keys.Q true).IsNone && (key up Keys.Q false).IsNone)
+                      "Holding Q then adding Alt stole the repeat or release"
                 check (key down Keys.Q true=Some 1 && key down Keys.Q true=Some 1 && key up Keys.Q false=Some 1)
                       "A competing hotkey could receive the mapped Q press, repeat or release"
-                check ((key down Keys.Q false).IsNone) "Typing Q after the shortcut remained intercepted"
+                check ((key down Keys.Q false).IsNone && (key up Keys.Q false).IsNone) "Typing Q after the shortcut remained intercepted"
+                Application.DoEvents()
                 check (replacedSearchRows=rowsBeforeSearch && browse.selectedHwnd=2n) "Entering search rebuilt the stack or reset its selection"
                 filterRows ""
                 check (browse.selectedHwnd=2n) "Empty search moved the selection to the first card"
@@ -1379,11 +1436,13 @@ let main() =
                 check (browse.selectedHwnd=3n) "Inline search did not select the matching group member"
                 check (key down Keys.Q true=Some 1 && key down Keys.Q true=Some 1 && key up Keys.Q false=Some 1)
                     "Returning from search leaked the Q chord"
+                Application.DoEvents()
                 browse.releaseAlt()
                 check (browse.browsingWithoutAlt && browse.selectedHwnd=2n && Seq.toList activated=[2n])
                     "The second Alt+Q did not return to the original selection"
                 key down Keys.Q true |> ignore
                 key up Keys.Q false |> ignore
+                Application.DoEvents()
                 filterRows "match"
                 browse.switchEnd(false)
                 check (Seq.toList activated=[2n;3n]) "Enter activated a stale browsing selection"
@@ -1917,6 +1976,28 @@ let main() =
                               "Replacing switcher rows left stale hints or omitted group members"
                     switcher.hide()
                 use queuedInput = new SwitchInputQueue()
+                let tab = int Keys.Tab
+                let alt,simulated = LlKeyboardHookFlags.LLKHF_ALTDOWN,LlKeyboardHookFlags.LLKHF_INJECTED
+                let take message flags eligible =
+                    queuedInput.TakeNavigation(message,KBDLLHOOKSTRUCT(vkCode=tab,flags=flags),eligible)
+                let wasDown,claims = KeyGestureRouting.wasDown,KeyGestureRouting.claims
+                try
+                    for inputFirst in [false;true] do
+                        // At startup the input manager can have already passed this very press.
+                        KeyGestureRouting.wasDown <- fun _ _ -> inputFirst
+                        KeyGestureRouting.claims <- fun _ -> false
+                        check (take WindowMessages.WM_SYSKEYDOWN alt true && take WindowMessages.WM_SYSKEYDOWN alt true &&
+                               not (take WindowMessages.WM_KEYUP simulated false) && take WindowMessages.WM_KEYUP 0 false)
+                              "Alt+Tab or its repeat and release depended on hook installation order"
+                        check (not (take WindowMessages.WM_KEYDOWN 0 false || take WindowMessages.WM_SYSKEYDOWN alt true ||
+                                    take WindowMessages.WM_SYSKEYUP 0 false))
+                              "Tab held before Alt was taken over by the permanent switcher hook"
+                        KeyGestureRouting.claims <- fun _ -> true
+                        check (not (take WindowMessages.WM_SYSKEYDOWN alt true || take WindowMessages.WM_SYSKEYUP 0 false))
+                              "The switcher intercepted a mapped Alt+Tab"
+                finally
+                    KeyGestureRouting.wasDown <- wasDown
+                    KeyGestureRouting.claims <- claims
                 let orderedInput = ResizeArray<int>()
                 let release() = orderedInput.Add 0
                 for _ in 1..100 do queuedInput.ReleaseAlt release

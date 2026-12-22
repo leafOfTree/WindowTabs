@@ -71,6 +71,7 @@ module GestureActionRunner =
             input
         let chordKey = key (IntPtr AltMenuMask.marker)
         let restore = key (IntPtr KeyGestureRouting.restoreModifierMarker)
+        let switchAlt = key (IntPtr KeyGestureRouting.switchAltMarker)
         let destinationKey = if fromAutoHotkey then key KeyGestureRouting.remappedKeyMarker else chordKey
         let press code =
             let flags = (code >>> 8) &&& 0xFF
@@ -83,7 +84,10 @@ module GestureActionRunner =
                 for modifier,ext in modifiers do yield chordKey modifier false ext
                 yield destinationKey vk false (flags &&& 8<>0)
                 yield destinationKey vk true (flags &&& 8<>0)
-                for modifier,ext in List.rev modifiers do yield chordKey modifier true ext |]
+                for modifier,ext in List.rev modifiers do
+                    if modifier=VirtualKeyCodes.VK_MENU && vk=VirtualKeyCodes.VK_TAB then
+                        yield switchAlt modifier true ext
+                    else yield chordKey modifier true ext |]
         [| for vk,extended in held do yield chordKey vk true extended
            for code in codes do yield! press code
            // Windows can silently remove a slow hook. Pair each restore in the batch

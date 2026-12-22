@@ -11,16 +11,13 @@ type HotKeyBindings(register:int * int * int -> bool, unregister:int -> unit) =
     let mutable holds : string -> bool = fun _ -> true
     /// Keys let go by `holds`, the app in front having them.
     let released = HashSet<string>()
-    /// Keys another program took while they were let go, as a full-screen game may: tried again
-    /// later rather than lost until restart.
+    /// Saved shortcuts another program held at startup or took during a suspension.
     let lost = HashSet<string>()
     let registered name = not suspended && not (lost.Contains name) && not (released.Contains name)
     let take name (id,modifiers,key) =
         if register(id,modifiers,key) then lost.Remove name |> ignore
-        else
-            lost.Add name |> ignore
-            if DebugLog.enabled then DebugLog.writef "Shortcut %s held by another program" name
-    member _.Register name (modifiers,key) handler =
+        elif lost.Add name && DebugLog.enabled then DebugLog.writef "Shortcut %s held by another program" name
+    member private _.Bind saved name (modifiers,key) handler =
         let old = match bindings.TryGetValue(name) with true,value -> Some value | _ -> None
         match old with
         | Some(id,m,k,_) when m=modifiers && k=key ->
@@ -57,14 +54,24 @@ type HotKeyBindings(register:int * int * int -> bool, unregister:int -> unit) =
                     unregister id
                     released.Add name |> ignore
                 true
-            else false
+            else
+                // Only a previously saved binding is entitled to retry. A rejected
+                // edit must never start running after the other program exits.
+                if saved && old.IsNone then
+                    bindings.[name] <- (id,modifiers,key,handler)
+                    lost.Add name |> ignore
+                false
+    member this.Register name chord handler = this.Bind false name chord handler
+    member this.Restore name chord handler = this.Bind true name chord handler
     member _.Invoke id =
+        let binding = bindings |> Seq.tryFind(fun pair -> let current,_,_,_ = pair.Value in current=id)
         if DebugLog.enabled then
-            let name = bindings |> Seq.tryFind(fun pair -> let registered,_,_,_ = pair.Value in registered=id) |> Option.map(fun pair -> pair.Key)
+            let name = binding |> Option.map(fun pair -> pair.Key)
             DebugLog.writef "Shortcut %A pressed, keys let go %b, full-screen pause %b" name suspended (FullScreenPause.isPaused())
-        if not suspended then
-            bindings.Values |> Seq.tryFind(fun (registered,_,_,_) -> registered=id)
-            |> Option.iter(fun (_,_,_,handler) -> handler())
+        // WM_HOTKEY may have been queued before focus changed or a key was lost.
+        match binding with
+        | Some(KeyValue(name,(_,_,_,handler))) when registered name -> handler()
+        | _ -> ()
     /// Lets every key go while a shortcut is being recorded, keeping what each is bound to.
     member _.Suspend() =
         if DebugLog.enabled then DebugLog.writef "Shortcuts let go: %d keys, already %b" bindings.Count suspended
@@ -96,10 +103,11 @@ type HotKeyBindings(register:int * int * int -> bool, unregister:int -> unit) =
             let mutable letGo = []
             for KeyValue(name,(id,modifiers,key,_)) in List.ofSeq bindings do
                 if holds name then
-                    if released.Remove name then
+                    if released.Remove name || lost.Contains name then
                         take name (id,modifiers,key)
-                        changed <- true
-                        if DebugLog.enabled then taken <- name::taken
+                        if registered name then
+                            changed <- true
+                            if DebugLog.enabled then taken <- name::taken
                 elif not (released.Contains name) then
                     if not (lost.Contains name) then unregister id
                     lost.Remove name |> ignore
@@ -112,18 +120,8 @@ type HotKeyBindings(register:int * int * int -> bool, unregister:int -> unit) =
         else false
     /// Tries again for the keys another program held when they were taken back, as it may have
     /// let them go since.
-    member _.Retry() =
-        if not suspended && lost.Count>0 then
-            for name in List.ofSeq lost do
-                match bindings.TryGetValue(name) with
-                | true,(id,modifiers,key,_) when holds name ->
-                    if register(id,modifiers,key) then
-                        lost.Remove name |> ignore
-                        if DebugLog.enabled then DebugLog.writef "Shortcut %s taken back after another program let it go" name
-                | true,_ ->
-                    lost.Remove name |> ignore
-                    released.Add name |> ignore
-                | _ -> lost.Remove name |> ignore
+    member this.Retry() =
+        if lost.Count>0 then this.Hold(holds) |> ignore
     member _.IsSuspended = suspended
     member _.Unregister name =
         match bindings.TryGetValue(name) with
@@ -149,11 +147,11 @@ type HotKeyManager() =
                                       (fun id -> window.unregisterHotKey(id) |> ignore))
     do dispatch <- bindings.Invoke
     member _.register name chord handler = bindings.Register name chord handler
+    member _.restore name chord handler = bindings.Restore name chord handler
     member _.unregister name = bindings.Unregister name
     member _.suspend() = bindings.Suspend()
     member _.resume() = bindings.Resume()
     member _.hold wanted = bindings.Hold wanted
-    member _.retry() = bindings.Retry()
     interface IDisposable with
         member _.Dispose() =
             (bindings :> IDisposable).Dispose()

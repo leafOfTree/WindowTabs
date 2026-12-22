@@ -71,6 +71,13 @@ let keyboardRecovery() =
     advance 500
     key 1 |> ignore
     chain.Activity(time)
+    // The switcher takes Tab during the grace period. That explains this
+    // event only, not the missing input-manager callback for the prior key.
+    take <- true
+    advance 10
+    key 1 |> ignore
+    take <- false
+    advance 40
     check (chain.Check()=Some true && Seq.toList removed=[0;1] && Seq.toList resets=[0;1])
           "One missing hook did not recover the chain"
     calls.Clear()
@@ -113,12 +120,17 @@ let keyboardRecovery() =
     check (chain.Check()=Some true && chain.Count=1 && Seq.last removed=12)
           "Closing a switcher during recovery leaked its temporary keyboard hook"
     advance 2500
-    let delayed flags =
+    let delayed (msg:int) flags =
         let data = KBDLLHOOKSTRUCT(flags=flags,time=time-1100)
-        callbacks.[11](nativeint WindowMessages.WM_KEYDOWN,data) |> ignore
-    delayed LlKeyboardHookFlags.LLKHF_INJECTED
-    check (chain.Check().IsNone) "An injected timestamp made a healthy hook look late"
-    delayed 0
+        callbacks.[11](nativeint msg,data) |> ignore
+    calls.Clear()
+    delayed WindowMessages.WM_KEYDOWN LlKeyboardHookFlags.LLKHF_INJECTED
+    check (chain.Check().IsNone && calls.Count=1) "An injected timestamp made a healthy hook look late"
+    delayed WindowMessages.WM_SYSKEYDOWN 0
+    delayed WindowMessages.WM_KEYDOWN 0
+    check (calls.Count=1) "A timed-out physical press ran a stale action before recovery"
+    delayed WindowMessages.WM_SYSKEYUP LlKeyboardHookFlags.LLKHF_UP
+    check (calls.Count=2) "An old release could not clear its capture"
     check (chain.Check()=Some true) "A slow message pump escaped detection when the callback itself was fast"
 
     let attempts = ResizeArray<int>()
@@ -511,6 +523,43 @@ let main() =
     let operations = ResizeArray<string>()
     let mutable allow = true
     let mutable invoked = 0
+    do
+        let mutable busy = true
+        let mutable id = 0
+        let mutable tries = 0
+        let mutable actions = 0
+        let active = Collections.Generic.HashSet<int>()
+        let install (next,_,_) =
+            tries <- tries+1
+            id <- next
+            not busy && active.Add next
+        use saved = new HotKeyBindings(install,fun key -> active.Remove key |> ignore)
+        let fire() = actions <- actions+1
+        check (not (saved.Restore "saved" (2,80) fire)) "Startup conflict reported success"
+        let original = id
+        check (not (saved.Register "rejected" (2,65) fire)) "Rejected shortcut was accepted"
+        saved.Invoke original
+        check (actions=0) "An unregistered startup shortcut ran"
+        busy <- false
+        saved.Hold(fun _ -> true) |> ignore
+        saved.Invoke original
+        check (actions=1 && tries=3 && active.Count=1) "Retry lost a saved shortcut or revived a rejected edit"
+        saved.Hold(fun _ -> false) |> ignore
+        saved.Invoke original
+        check (actions=1 && active.Count=0) "An old WM_HOTKEY ran in an app keeping its keys"
+        saved.Hold(fun _ -> true) |> ignore
+        saved.Suspend()
+        busy <- true
+        saved.Resume()
+        saved.Invoke original
+        check (actions=1 && active.Count=0) "A shortcut lost during recording ran"
+        busy <- false
+        saved.Hold(fun _ -> true) |> ignore
+        saved.Invoke original
+        check (actions=2 && active.Count=1) "A foreground change did not recover a key after recording"
+        let before = tries
+        saved.Hold(fun _ -> true) |> ignore
+        check (tries=before) "A healthy shortcut was registered again"
     use keys = new HotKeyBindings((fun (id,_,_) -> operations.Add("register"); allow && registered.Add(id)),
                                   (fun id -> operations.Add("release"); registered.Remove(id) |> ignore))
     check (keys.Register "action" (2,65) (fun () -> invoked <- invoked+1)) "Initial hotkey failed"

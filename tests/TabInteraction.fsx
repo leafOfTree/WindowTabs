@@ -870,6 +870,8 @@ let main() =
                 let escape = EmptyPaneEscape()
                 let press msg modified = escape.handle(msg,int Keys.Escape,modified,OpenMenus.dismissLatest)
                 check (not (press WindowMessages.WM_KEYDOWN true)) "The menu took a modified Escape"
+                check (not (press WindowMessages.WM_KEYDOWN false) && not (press WindowMessages.WM_KEYUP false) && menu.Visible)
+                      "Releasing a modifier let the menu steal a held Escape"
                 check (press WindowMessages.WM_KEYDOWN false) "The foreground app received the menu's Escape"
                 Application.DoEvents()
                 check (not menu.Visible && selected=1 && not (OpenMenus.any())) "Escape left the menu open or ran its command"

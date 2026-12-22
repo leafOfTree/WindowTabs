@@ -31,20 +31,21 @@ type NumberLeaderState() =
             | None when List.contains key [0x14;0x10;0x11;0x12;0xA0;0xA1;0xA2;0xA3;0xA4;0xA5] -> false,None
             | None -> armed <- None; false,None
 
-/// Keep releases paired with swallowed presses even if focus or modifiers change.
+/// Remember passed presses too. A repeat with new modifiers cannot take over
+/// a number or leader key whose first press already went to the application.
 type NumericShortcutCapture() =
-    let pressed = Collections.Generic.HashSet<int>()
-    member _.reset() = pressed.Clear()
-    member _.held key = pressed.Contains key
-    member _.handle(msg, key, target:int option) =
-        if msg=WindowMessages.WM_KEYUP || msg=WindowMessages.WM_SYSKEYUP then
-            pressed.Remove(key), None
-        elif msg=WindowMessages.WM_KEYDOWN || msg=WindowMessages.WM_SYSKEYDOWN then
-            if target.IsSome then
-                pressed.Add(key) |> ignore
-                true, target
-            else pressed.Contains(key), None
-        else false, None
+    let sources = KeyGestureSources()
+    member _.reset() = sources.reset()
+    member _.previous(key,flags) = (sources.capture flags).previous key
+    member _.remember(key,flags,taken) =
+        (sources.capture flags).take(key,true,false,fun () -> taken) |> ignore
+    member _.handle(msg,key,target:int option,?flags) =
+        let down = msg=WindowMessages.WM_KEYDOWN || msg=WindowMessages.WM_SYSKEYDOWN
+        let up = msg=WindowMessages.WM_KEYUP || msg=WindowMessages.WM_SYSKEYUP
+        let capture = sources.capture (defaultArg flags 0)
+        let mutable activate = None
+        let taken = capture.take(key,down,up,fun () -> activate <- target; target.IsSome)
+        taken,activate
 
 /// Number shortcuts typed faster than the group activates their tabs: until the last one is done,
 /// the tab it asked for counts as current, not the foreground an earlier one has just reached.
@@ -63,22 +64,14 @@ type PendingActivation() =
 
 /// Keep a dismissal's repeats and release from reaching the window beneath it.
 type EmptyPaneEscape() =
-    let mutable taken = false
-    member _.reset() = taken <- false
-    /// `close` says whether there was anything to dismiss.
-    member _.handle(msg:int, key:int, modified:bool, close:unit -> bool) =
+    let sources = KeyGestureSources()
+    member _.reset() = sources.reset()
+    member _.handle(msg:int,key:int,modified:bool,close:unit -> bool,?flags) =
         if key<>0x1B then false
-        elif msg=WindowMessages.WM_KEYDOWN || msg=WindowMessages.WM_SYSKEYDOWN then
-            // A held key repeats its press: the first one closed the pane, the rest are taken too.
-            if taken then true
-            else
-                taken <- not modified && close()
-                taken
-        elif msg=WindowMessages.WM_KEYUP || msg=WindowMessages.WM_SYSKEYUP then
-            let wasTaken = taken
-            taken <- false
-            wasTaken
-        else false
+        else
+            let down = msg=WindowMessages.WM_KEYDOWN || msg=WindowMessages.WM_SYSKEYDOWN
+            let up = msg=WindowMessages.WM_KEYUP || msg=WindowMessages.WM_SYSKEYUP
+            (sources.capture (defaultArg flags 0)).take(key,down,up,fun () -> not modified && close())
 
 /// One key as the keyboard hook sees it, with what it needs of the desktop at that moment.
 type ShortcutKey = {
@@ -108,27 +101,31 @@ type ShortcutOutcome = { swallow: bool; activate: (int * IntPtr) option; maskAlt
 /// The keyboard hook's decisions, apart from the hook, the desktop and the groups' threads.
 /// `cancelDrag` and `closeEmptyPane` say whether there was a drag or a pane to end.
 type ShortcutKeys(cancelDrag:unit -> bool, closeEmptyPane:unit -> bool) =
-    let numericCapture = NumericShortcutCapture()
+    let capture = NumericShortcutCapture()
     let leaderState = NumberLeaderState()
-    let leaderCapture = NumericShortcutCapture()
-    let emptyPaneEscape = EmptyPaneEscape()
     let pending = PendingActivation()
     let pass = { swallow=false; activate=None; maskAlt=false; leaderEnded=false }
     member _.leader = leaderState
     member _.activation = pending
     member _.reset() =
         leaderState.cancel()
-        numericCapture.reset()
-        leaderCapture.reset()
-        emptyPaneEscape.reset()
-    member _.handle(key:ShortcutKey) =
+        capture.reset()
+    member _.previous(vk,flags) = capture.previous(vk,flags)
+    member _.release(msg,vk,flags) = capture.handle(msg,vk,None,flags=flags) |> fst
+    member _.remember(vk,flags,taken) = capture.remember(vk,flags,taken)
+    member this.handleFrom(key:ShortcutKey,flags) =
         let leader,activation = leaderState,pending
         let down = key.msg=WindowMessages.WM_KEYDOWN || key.msg=WindowMessages.WM_SYSKEYDOWN
+        let previous = this.previous(key.vk,flags)
+        if not down then { pass with swallow=this.release(key.msg,key.vk,flags) }
+        elif previous.IsSome then { pass with swallow=previous.Value }
         // Escape during a tab drag cancels it and goes no further.
-        if down && key.vk=VirtualKeyCodes.VK_ESCAPE && cancelDrag() then { pass with swallow=true }
+        elif key.vk=VirtualKeyCodes.VK_ESCAPE && cancelDrag() then { pass with swallow=true }
         // Escape beside an empty pane closes it.
         elif key.vk=VirtualKeyCodes.VK_ESCAPE &&
-             emptyPaneEscape.handle(key.msg,key.vk,key.alt || key.control || key.shift || key.win,closeEmptyPane) then { pass with swallow=true }
+             not (key.alt || key.control || key.shift || key.win) && closeEmptyPane() then
+            capture.remember(key.vk,flags,true)
+            { pass with swallow=true }
         else
         let wasArmed = leader.active
         if wasArmed then
@@ -138,23 +135,24 @@ type ShortcutKeys(cancelDrag:unit -> bool, closeEmptyPane:unit -> bool) =
         let chordMatches = key.vk=(code &&& 0xFF) && key.control=((code &&& 0x200)<>0) && key.alt=((code &&& 0x400)<>0) && key.shift=((code &&& 0x100)<>0)
         let count = key.tabs |> Option.map List.length |> Option.defaultValue 0
         let leaderConsumed,leaderTarget =
-            if down && not chordMatches && not (leaderCapture.held key.vk) then leader.key key.foreground key.now key.vk count key.leaderKeys
+            if not chordMatches then leader.key key.foreground key.now key.vk count key.leaderKeys
             else false,None
-        let capturedLeader,_ = leaderCapture.handle(key.msg,key.vk,if leaderConsumed then Some 0 else None)
         let target =
-            if wasArmed || capturedLeader || key.shift || key.win || (key.leaderEnabled && chordMatches) then None
+            if wasArmed || key.shift || key.win || (key.leaderEnabled && chordMatches) then None
             else key.tabs |> Option.bind(fun tabs ->
                 NumericShortcutTarget.index key.msg key.vk key.control key.alt key.numberModifier
                 |> Option.filter(NumericShortcutTarget.available tabs (activation.current(key.foreground,key.now))))
         let target = target |> Option.filter(fun _ -> key.numberShortcutsEnabled)
-        let consumed,activate = numericCapture.handle(key.msg,key.vk,target)
-        let activate = if leaderConsumed then leaderTarget else activate
+        let consumed = leaderConsumed || target.IsSome
+        capture.remember(key.vk,flags,consumed)
+        let activate = if leaderConsumed then leaderTarget else target
         let activate = activate |> Option.bind(fun index -> key.tabs |> Option.map(fun tabs -> index,tabs.[index]))
         activate |> Option.iter(fun (_,hwnd) -> activation.request(hwnd,key.now))
-        { swallow=consumed || capturedLeader
+        { swallow=consumed
           activate=activate
           maskAlt=(activate.IsSome || leaderConsumed) && key.alt
           leaderEnded=wasArmed && not leader.active }
+    member this.handle(key:ShortcutKey) = this.handleFrom(key,0)
 
 module BrowserTabDrag =
     let mutable private press : (IntPtr * POINT) option = None
@@ -203,7 +201,6 @@ type InputManagerPlugin(msgSet:Set2<Int32>) as this =
     let hookProcDelegate = HOOKPROC(this.llHook)
     let mutable kbHook = null
     let OS = OS()
-    let keySources = KeyGestureSources()
     let mappedModifiers = MappedModifiers()
     let keys = ShortcutKeys((fun () -> Services.dragDrop.cancelDrag()),(fun () -> this.closeEmptyPane()))
     let menuEscape = EmptyPaneEscape()
@@ -362,12 +359,15 @@ type InputManagerPlugin(msgSet:Set2<Int32>) as this =
         let reset() =
             generation <- generation+1
             rawKeys.reset()
-            keySources.reset()
-            mappedModifiers.reset()
             menuEscape.reset()
             keys.reset()
             this.cancelLeader()
-        owned.Own(OS.setSingleWinEvent WinEvent.EVENT_SYSTEM_DESKTOPSWITCH (fun _ -> reset())) |> ignore
+        let recover() =
+            mappedModifiers.recover Win32Helper.IsKeyPressed
+            reset()
+        owned.Own(OS.setSingleWinEvent WinEvent.EVENT_SYSTEM_DESKTOPSWITCH (fun _ ->
+            mappedModifiers.reset()
+            reset())) |> ignore
         let resolve (data:KBDLLHOOKSTRUCT) =
             let vk = data.vkCode
             match gestures with
@@ -378,9 +378,11 @@ type InputManagerPlugin(msgSet:Set2<Int32>) as this =
                 let hwnd = GestureTargets.foreground()
                 input.keyBinding code hwnd |> Option.map(fun binding -> binding.action,hwnd,(win || alt))
             | _ -> None
+        KeyGestureRouting.wasDown <- fun vk flags ->
+            (keys.previous(vk,flags)).IsSome || rawKeys.contains(vk,flags &&& LlKeyboardHookFlags.LLKHF_INJECTED<>0)
         KeyGestureRouting.claims <- fun data ->
             KeyGestureRouting.accepts data &&
-            (match (keySources.capture data.flags).previous data.vkCode with
+            (match keys.previous(data.vkCode,data.flags) with
              | Some taken -> taken
              | None -> (resolve data).IsSome)
         let handleKey (key:IntPtr, data:KBDLLHOOKSTRUCT) =
@@ -409,29 +411,35 @@ type InputManagerPlugin(msgSet:Set2<Int32>) as this =
                     (InvokerService.invoker :> IDispatcher).Post(fun () ->
                         if version=generation then GestureActionRunner.runMapped fromAutoHotkey action hwnd)
                     true
-            let canMap = KeyGestureRouting.accepts data
-            let keyGestures = keySources.capture data.flags
+            let previous = keys.previous(data.vkCode,data.flags)
             if modifier && mappedModifiers.suppressRestore(data,up) then
                 if down then RuntimeMetrics.skippedModifierRestore()
                 Some 1
-            elif data.dwExtraInfo=unativeint KeyGestureRouting.restoreModifierMarker ||
-                 data.dwExtraInfo=unativeint AltMenuMask.marker || KeyGestureRouting.isRemappedKey data then None
+            elif KeyGestureRouting.isShortcutInput data then None
             elif data.vkCode=VirtualKeyCodes.VK_ESCAPE &&
                  (let ctrl,alt,shift,win = SettingsShortcut.hookModifiers data
-                  menuEscape.handle(msg,data.vkCode,ctrl || alt || shift || win,OpenMenus.dismissLatest)) then Some 1
-            elif canMap && keyGestures.previous data.vkCode=Some true then
-                keyGestures.take(data.vkCode,down,up,remap) |> ignore
+                  menuEscape.handle(msg,data.vkCode,ctrl || alt || shift || win,OpenMenus.dismissLatest,flags=data.flags)) then Some 1
+            // End an existing press before checking who may start a new one.
+            // Recording or a full-screen pause can start between down and up.
+            elif up then
+                let taken = keys.release(msg,data.vkCode,data.flags)
+                let recorded = rawKeys.take(data.vkCode,false,true,capture,injected=injected)
+                if taken || recorded then Some 1 else None
+            elif previous.IsSome then if previous.Value then Some 1 else None
+            elif rawKeys.take(data.vkCode,down,up,capture,injected=injected) then Some 1
+            elif modifier then
+                if leader.active && (data.vkCode=0x5B || data.vkCode=0x5C) then this.cancelLeader()
+                None
+            elif KeyGestureRouting.accepts data && remap() then
+                keys.remember(data.vkCode,data.flags,true)
                 Some 1
-            elif rawKeys.take(data.vkCode,down,up,capture,injected=injected) then
-                if canMap && up then keyGestures.take(data.vkCode,false,true,remap) |> ignore
-                Some 1
-            // The leader can react to a press, but never needs an app lookup on modifier release.
-            elif modifier && (up || not leader.active) then None
-            elif canMap && not modifier && keyGestures.take(data.vkCode,down,up,remap) then Some 1
-            // A box recording keeps the rest from the app's own key handling.
-            elif ShortcutRecording.isActive() then None
-            // A full-screen game keeps its keys, Ctrl+1 to 9 among them.
-            elif FullScreenPause.isPaused() then None
+            // Ordinary typing needs no process path, settings lookup or group query.
+            elif ShortcutRecording.isActive() || FullScreenPause.isPaused() ||
+                 (not leader.active && data.vkCode<>VirtualKeyCodes.VK_ESCAPE &&
+                  (data.vkCode<0x31 || data.vkCode>0x39) &&
+                  (data.vkCode<VirtualKeyCodes.VK_LEFT || data.vkCode>VirtualKeyCodes.VK_DOWN)) then
+                keys.remember(data.vkCode,data.flags,false)
+                None
             else
             // The group runs asynchronously; Ctrl may be released before it handles
             // this key. Preserve the modifier state belonging to this input event.
@@ -444,23 +452,24 @@ type InputManagerPlugin(msgSet:Set2<Int32>) as this =
             let foreground = this.foregroundGroup
             let path = pathFor foregroundHwnd
             let previousPrefix = leader.hintPrefix
-            let outcome =
-                keys.handle { msg=int key
-                              vk=data.vkCode
-                              alt=alt
-                              control=control
-                              shift=Win32Helper.IsKeyPressed(VirtualKeyCodes.VK_SHIFT)
-                              win=win
-                              now=DateTime.UtcNow
-                              foreground=foregroundHwnd
-                              tabs=foreground |> Option.map(fun group -> group.windows.list)
-                              numberModifier=Services.settings.getValue("numberHotKeyModifier").cast<string>()
-                              // Off for the app by either rule: its own number keys, or all its tab keys.
-                              numberShortcutsEnabled=NumberShortcutRules.enabled path && ShortcutRules.enabled path
-                              leaderEnabled=leaderEnabled
-                              leaderCode=leaderCode
-                              leaderKeys=leaderKeys
-                              leaderInSameGroup=this.leaderInSameGroup }
+            let shortcut =
+                { msg=int key
+                  vk=data.vkCode
+                  alt=alt
+                  control=control
+                  shift=Win32Helper.IsKeyPressed(VirtualKeyCodes.VK_SHIFT)
+                  win=win
+                  now=DateTime.UtcNow
+                  foreground=foregroundHwnd
+                  tabs=foreground |> Option.map(fun group -> group.windows.list)
+                  numberModifier=Services.settings.getValue("numberHotKeyModifier").cast<string>()
+                  // Off for the app by either rule: its own number keys, or all its tab keys.
+                  numberShortcutsEnabled=NumberShortcutRules.enabled path && ShortcutRules.enabled path
+                  leaderEnabled=leaderEnabled
+                  leaderCode=leaderCode
+                  leaderKeys=leaderKeys
+                  leaderInSameGroup=this.leaderInSameGroup }
+            let outcome = keys.handleFrom(shortcut,data.flags)
             if outcome.leaderEnded then this.cancelLeader()
             elif leader.active && previousPrefix<>leader.hintPrefix then
                 let hints = leaderKeys,leader.hintPrefix
@@ -474,7 +483,7 @@ type InputManagerPlugin(msgSet:Set2<Int32>) as this =
                         finally keys.activation.completed())
             if DebugLog.enabled && outcome.swallow then DebugLog.writef "Key %d handled by the keyboard hook" data.vkCode
             if outcome.swallow then Some 1 else None
-        kbHook <- OS.registerKeyboardLLHook(handleKey,onReset=reset)
+        kbHook <- OS.registerKeyboardLLHook(handleKey,onReset=recover)
 
     interface IStartupInputPlugin
 
@@ -509,6 +518,7 @@ type InputManagerPlugin(msgSet:Set2<Int32>) as this =
             hoverEnabled <- false
             titleHover.move IntPtr.Zero
             KeyGestureRouting.claims <- fun _ -> false
+            KeyGestureRouting.wasDown <- fun _ _ -> false
             (owned :> IDisposable).Dispose()
             if mouseHook<>IntPtr.Zero then WinUserApi.UnhookWindowsHookEx(mouseHook) |> ignore
             if not (isNull kbHook) then kbHook.Dispose()

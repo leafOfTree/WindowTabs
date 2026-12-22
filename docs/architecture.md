@@ -254,8 +254,11 @@ second candidate for forward switching or the last for Alt+Shift+Tab. It is not
 processed again after showing, so the first paint already contains that choice.
 Subsequent chords advance the existing selection in either direction. The hook
 queues one Alt release per run of Tab presses, even when the popup has yet to
-open. Hint selection leaves modifiers and CapsLock alone. Taking a repeated
-press would also take the release of a key Windows already considers down.
+open. The popup hook queues hint drawing, group lookup, navigation, search and
+activation on that same UI queue. It uses group membership from opening the
+popup and tracks pending mode changes so a hint typed immediately after F
+stays in order. Closing the popup invalidates pending actions. Hint selection
+leaves modifiers and CapsLock alone.
 
 ## Taskbar recovery and remembered layouts
 
@@ -446,17 +449,21 @@ Windows can silently remove a slow low-level keyboard hook. The main STA shares
 one message-only window across its keyboard hooks. It uses the posting time of
 keyboard `WM_INPUT` notifications to check for missing callbacks, without reading
 the raw input packets or sending probe keys. When a hook consumes a key, the
-older hooks are expected to miss it. A late callback cancels a pending recovery.
-A callback taking a second also requests a check. For physical input this
-includes time spent waiting for the message loop. If another component owns
+older hooks are expected to miss that event. Only an actual callback can clear
+an earlier suspicion about a hook. A callback taking a second also requests a
+check. For physical input this includes time spent waiting for the message
+loop. Physical presses already a second late pass through without starting
+actions. Releases still clear captures. If another component owns
 the process's raw keyboard registration, it keeps it and the fallback checks for
 delays in the message loop. See [background timers](background-timers.md).
 
 Recovery runs outside the callback. New registrations are installed in the
 original order and become active together. A failed attempt releases only the
-replacements. On success, old callbacks pass through, pending key captures and
-modifier state are cleared, and an interrupted switcher closes without
-activating a window. Input missed during the gap is never replayed.
+replacements. On success, old callbacks pass through, pending key captures are
+cleared, and an interrupted switcher closes without activating a window.
+Only previously observed physical modifiers that Windows still reports down
+on the same side remain eligible for restoration. Input missed during the gap
+is never replayed.
 Registered hotkeys use their own `WM_HOTKEY` route and keep their registrations.
 
 The troubleshooting report's `inputDelay` section measures the age of mouse and
@@ -479,10 +486,12 @@ before constructing services. `LifetimeScope` owns resources immediately and rel
 them in reverse order, continuing when one cleanup fails. OLE drop targets revoke
 registration before the native HWND is destroyed and balance `OleInitialize`.
 Hotkeys reserve a new native registration before releasing the old one. A conflict
-preserves the working shortcut and does not persist the rejected value. While any shortcut box
-records (`ShortcutRecording`), every hotkey is released, as Windows would otherwise hand a
-registered key to the program before the box saw it and run its command; they are registered
-again as the last recording ends, before the recorded key is taken.
+preserves the working shortcut and does not persist the rejected value.
+While any shortcut box records (`ShortcutRecording`), every hotkey is released
+so Windows can send the key to the box. Registration resumes when the last
+recording ends. Saved shortcuts blocked at startup or on resumption are
+retried when the foreground or command scope changes. Dispatch ignores
+messages for keys currently released, suspended or unavailable.
 While a shortcut box has focus and records, a temporary keyboard hook detects chords
 already registered elsewhere before Windows dispatches them. A brief registration probe
 distinguishes a conflict from an ordinary key; only conflicts are swallowed and reported
@@ -1059,8 +1068,10 @@ small detour of a turn; a path with less than 70% left is a scribble and not rea
 pressed while the stroke is drawn gives it up: that button's press and release and the right
 button's release are kept from the app, and nothing runs. What it does runs posted after the hook
 returns. Presses and keys sent again carry their own `dwExtraInfo` marks so
-the hooks let them by. A shortcut temporarily releases held modifiers. Each
-restore includes a matching release in the same input batch. For a side still
+the hooks let them by. A shortcut temporarily releases held modifiers. The
+switcher ignores those releases and the intervening keys when waiting for Alt
+to be released. An intentional Alt+Tab marks its final Alt release separately.
+Each restore includes a matching release in the same input batch. For a side still
 held, the input hook allows the marked press and suppresses its marked release.
 For a side already released, it blocks the press. External releases count even
 if their source bypasses shortcut bindings. Switching input desktops clears
@@ -1080,6 +1091,13 @@ still with the system's animations off. Its dialog (`MouseGestureDialog`) offers
 to pick from, keyboard and screen reader included, and a box to draw one in with either button.
 
 ## Number shortcuts and tab colours
+
+The first press determines whether repeats and the matching release go to
+the foreground application. The input manager tracks physical and simulated
+keys separately across mappings, number shortcuts and the leader. A popup
+or recorder opened during a press respects that decision. Releases clear
+the capture even during recording or full-screen pause. Ordinary typing
+outside leader mode skips tab and application lookups for number shortcuts.
 
 Direct number shortcuts retain Ctrl as their installation/reset default. They pass
 through when the target is absent or already foreground. Alt selections inject a
