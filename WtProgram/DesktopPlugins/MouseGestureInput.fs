@@ -54,7 +54,7 @@ module GestureTargets =
 /// Shared execution of a GestureAction (WindowTabs command, SendKeys sequence, or external program),
 /// used by right-click mouse gestures, screen edge scroll, and hot corners.
 module GestureActionRunner =
-    let private send (inputs:INPUT[]) = WinUserApi.SendInput(inputs.Length,inputs,Marshal.SizeOf(typeof<INPUT>)) |> ignore
+    let private send (inputs:INPUT[]) = int (WinUserApi.SendInput(inputs.Length,inputs,Marshal.SizeOf(typeof<INPUT>)))
     /// Keys in the hotkey control's encoding, each pressed and let go with its modifiers, one
     /// after another.
     let chordInputs fromAutoHotkey (held:(int * bool) list) (codes:int list) =
@@ -70,6 +70,8 @@ module GestureActionRunner =
             input.mkhi <- union
             input
         let chordKey = key (IntPtr AltMenuMask.marker)
+        let restore = key (IntPtr KeyGestureRouting.restoreModifierMarker)
+        let switchAlt = key (IntPtr KeyGestureRouting.switchAltMarker)
         let destinationKey = if fromAutoHotkey then key KeyGestureRouting.remappedKeyMarker else chordKey
         let press code =
             let flags = (code >>> 8) &&& 0xFF
@@ -82,17 +84,47 @@ module GestureActionRunner =
                 for modifier,ext in modifiers do yield chordKey modifier false ext
                 yield destinationKey vk false (flags &&& 8<>0)
                 yield destinationKey vk true (flags &&& 8<>0)
-                for modifier,ext in List.rev modifiers do yield chordKey modifier true ext |]
+                for modifier,ext in List.rev modifiers do
+                    if modifier=VirtualKeyCodes.VK_MENU && vk=VirtualKeyCodes.VK_TAB then
+                        yield switchAlt modifier true ext
+                    else yield chordKey modifier true ext |]
         [| for vk,extended in held do yield chordKey vk true extended
            for code in codes do yield! press code
-           for vk,extended in List.rev held do yield key (IntPtr KeyGestureRouting.restoreModifierMarker) vk false extended
-           if held |> List.exists(fun (vk,_) -> List.contains vk [0x5B;0x5C;0xA4;0xA5]) then yield! AltMenuMask.inputs() |]
+           // Windows can silently remove a slow hook. Pair each restore in the batch
+           // itself so losing the hook even halfway through cannot leave a key down.
+           for vk,extended in List.rev held do yield restore vk false extended
+           if held |> List.exists(fun (vk,_) -> List.contains vk [0x5B;0x5C;0xA4;0xA5]) then yield! AltMenuMask.inputs()
+           for vk,extended in held do yield restore vk true extended |]
     let isolatedChordInputs isPressed fromAutoHotkey codes =
         let modifiers = [0xA0,false;0xA1,false;0xA2,false;0xA3,true;0xA4,false;0xA5,true;0x5B,true;0x5C,true]
         chordInputs fromAutoHotkey (modifiers |> List.filter(fun (vk,_) -> isPressed vk)) codes
+
+    /// A short SendInput can stop after Ctrl down, even during a restore.
+    /// Keep the original release markers and never replay a press.
+    let sendChordInputs sendBatch (inputs:INPUT[]) =
+        let sent = if inputs.Length=0 then 0 else sendBatch inputs
+        if sent>0 && sent<inputs.Length then
+            RuntimeMetrics.partialShortcutSend()
+            let pending = Collections.Generic.HashSet<int16>()
+            let up (key:KEYBDINPUT) = key.dwFlags &&& SendInputConstants.KEYEVENTF_KEYUP<>0
+            for i in 0..sent-1 do
+                let key = inputs.[i].mkhi.ki
+                if up key then pending.Remove key.wVk |> ignore
+                else pending.Add key.wVk |> ignore
+            let releases =
+                [| for i in sent..inputs.Length-1 do
+                    let key = inputs.[i].mkhi.ki
+                    if up key && pending.Remove key.wVk then yield inputs.[i] |]
+            let rec finish retry (remaining:INPUT[]) =
+                if remaining.Length>0 then
+                    let count = sendBatch remaining
+                    if count>0 && count<remaining.Length then finish retry remaining.[count..]
+                    elif count=0 && retry then finish false remaining
+                    elif count=0 then RuntimeMetrics.failedShortcutRelease()
+            finish true releases
+
     let private sendKeys fromAutoHotkey codes =
-        let inputs = isolatedChordInputs Win32Helper.IsKeyPressed fromAutoHotkey codes
-        if inputs.Length>0 then send inputs
+        isolatedChordInputs Win32Helper.IsKeyPressed fromAutoHotkey codes |> sendChordInputs send
     let private execute sendShortcut runProgram action target =
         match Commands.resolveGestureAction action with
         | GestureCommand id ->

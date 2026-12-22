@@ -252,7 +252,13 @@ inside the low-level keyboard hook. Empty UWP frames are also excluded.
 The opening Alt+Tab chord selects its target before the switcher is shown: the
 second candidate for forward switching or the last for Alt+Shift+Tab. It is not
 processed again after showing, so the first paint already contains that choice.
-Subsequent chords advance the existing selection in either direction.
+Subsequent chords advance the existing selection in either direction. The hook
+queues one Alt release per run of Tab presses, even when the popup has yet to
+open. The popup hook queues hint drawing, group lookup, navigation, search and
+activation on that same UI queue. It uses group membership from opening the
+popup and tracks pending mode changes so a hint typed immediately after F
+stays in order. Closing the popup invalidates pending actions. Hint selection
+leaves modifiers and CapsLock alone.
 
 ## Taskbar recovery and remembered layouts
 
@@ -439,22 +445,53 @@ subsequent input hooks or window reconciliation off the main STA.
 Initialization calls the owner-thread refresh directly; posting through the public
 service adapter would return before discovery and install hooks too early.
 
+Windows can silently remove a slow low-level keyboard hook. The main STA shares
+one message-only window across its keyboard hooks. It uses the posting time of
+keyboard `WM_INPUT` notifications to check for missing callbacks, without reading
+the raw input packets or sending probe keys. When a hook consumes a key, the
+older hooks are expected to miss that event. Only an actual callback can clear
+an earlier suspicion about a hook. A callback taking a second also requests a
+check. For physical input this includes time spent waiting for the message
+loop. Physical presses already a second late pass through without starting
+actions. Releases still clear captures. If another component owns
+the process's raw keyboard registration, it keeps it and the fallback checks for
+delays in the message loop. See [background timers](background-timers.md).
+
+Recovery runs outside the callback. New registrations are installed in the
+original order and become active together. A failed attempt releases only the
+replacements. On success, old callbacks pass through, pending key captures are
+cleared, and an interrupted switcher closes without activating a window.
+Only previously observed physical modifiers that Windows still reports down
+on the same side remain eligible for restoration. Input missed during the gap
+is never replayed.
+Registered hotkeys use their own `WM_HOTKEY` route and keep their registrations.
+
 The troubleshooting report's `inputDelay` section measures the age of mouse and
-keyboard events at the main input plugin's low-level callbacks. For each, it
-records the maximum and cumulative counts over 100, 300 and 1000 ms since
-startup. It excludes injected events and keeps no keys, positions or timestamps.
+keyboard events at the main input plugin's low-level callbacks. Modifier key
+releases also have a separate `modifierRelease` breakdown. Each records the
+maximum and cumulative counts over 100, 300 and 1000 ms since startup. The delay
+measurements exclude injected events. Counters track stale modifier presses
+blocked during gesture cleanup (`skippedModifierRestores`), shortcut batches
+Windows accepted only in part (`partialShortcutSends`) and batches with releases
+still refused after a retry (`failedShortcutReleases`). Successful hook renewals
+and failed attempts have separate counts (`keyboardHookRecoveries` and
+`keyboardHookRecoveryFailures`). These count actions, since Windows does not
+report whether a hook actually timed out. The report keeps no keys, positions
+or input timestamps.
 Earlier hooks and scheduling can also contribute. Events intercepted upstream or
-missed entirely cannot be measured here. Idle time requires no polling.
+missed entirely cannot be measured here. Measuring delays requires no polling.
 
 The entry point installs exception reporting and acquires the single-instance mutex
 before constructing services. `LifetimeScope` owns resources immediately and releases
 them in reverse order, continuing when one cleanup fails. OLE drop targets revoke
 registration before the native HWND is destroyed and balance `OleInitialize`.
 Hotkeys reserve a new native registration before releasing the old one. A conflict
-preserves the working shortcut and does not persist the rejected value. While any shortcut box
-records (`ShortcutRecording`), every hotkey is released, as Windows would otherwise hand a
-registered key to the program before the box saw it and run its command; they are registered
-again as the last recording ends, before the recorded key is taken.
+preserves the working shortcut and does not persist the rejected value.
+While any shortcut box records (`ShortcutRecording`), every hotkey is released
+so Windows can send the key to the box. Registration resumes when the last
+recording ends. Saved shortcuts blocked at startup or on resumption are
+retried when the foreground or command scope changes. Dispatch ignores
+messages for keys currently released, suspended or unavailable.
 While a shortcut box has focus and records, a temporary keyboard hook detects chords
 already registered elsewhere before Windows dispatches them. A brief registration probe
 distinguishes a conflict from an ordinary key; only conflicts are swallowed and reported
@@ -1031,8 +1068,19 @@ small detour of a turn; a path with less than 70% left is a scribble and not rea
 pressed while the stroke is drawn gives it up: that button's press and release and the right
 button's release are kept from the app, and nothing runs. What it does runs posted after the hook
 returns. Presses and keys sent again carry their own `dwExtraInfo` marks so
-the hooks let them by. Windows run as administrator do not see a gesture from a WindowTabs that is
-not, nor get its keys: Windows keeps input from crossing that boundary.
+the hooks let them by. A shortcut temporarily releases held modifiers. The
+switcher ignores those releases and the intervening keys when waiting for Alt
+to be released. An intentional Alt+Tab marks its final Alt release separately.
+Each restore includes a matching release in the same input batch. For a side still
+held, the input hook allows the marked press and suppresses its marked release.
+For a side already released, it blocks the press. External releases count even
+if their source bypasses shortcut bindings. Switching input desktops clears
+that state. If Windows removes the hook after a timeout, the matching release
+still reaches Windows even if the restore press already went through.
+After a partial send, cleanup sends only the missing releases with their original
+markers. It retries a refused release batch once without waiting or polling.
+Windows keeps input from crossing the integrity boundary, so an unelevated
+WindowTabs cannot send gestures or keys to an application run as administrator.
 
 `GestureHint` is the note by the pointer while drawing, updated from a 16 ms timer, never from the
 hook. `GestureGlyph` draws a gesture as a dashed line from the circle where the button goes down
@@ -1043,6 +1091,13 @@ still with the system's animations off. Its dialog (`MouseGestureDialog`) offers
 to pick from, keyboard and screen reader included, and a box to draw one in with either button.
 
 ## Number shortcuts and tab colours
+
+The first press determines whether repeats and the matching release go to
+the foreground application. The input manager tracks physical and simulated
+keys separately across mappings, number shortcuts and the leader. A popup
+or recorder opened during a press respects that decision. Releases clear
+the capture even during recording or full-screen pause. Ordinary typing
+outside leader mode skips tab and application lookups for number shortcuts.
 
 Direct number shortcuts retain Ctrl as their installation/reset default. They pass
 through when the target is absent or already foreground. Alt selections inject a

@@ -224,6 +224,49 @@ let recognizer() =
     check (MouseGestures.read 2.0 (stroke [0,0;40,0] 0)=NoGesture) "Strokes were not measured in logical pixels"
     check (MouseGestures.all.Length=16 && MouseGestures.all |> List.forall(fun gesture -> gesture.Length<=2)) "The gestures to pick from are not the 16 of one or two strokes"
 
+/// A timed-out hook stops receiving events, including the release that invalidates
+/// a snapshot taken just before SendInput. Replay the batch without real input.
+let modifierRestoration() =
+    let left,right = int Keys.LControlKey,int Keys.RControlKey
+    let keys = [left;right;int Keys.RShiftKey;int Keys.LMenu;int Keys.RWin]
+    let batch = GestureActionRunner.isolatedChordInputs (fun vk -> List.contains vk keys) false [int Keys.F5]
+    let replay released hookEnd cut =
+        let hook = MappedModifiers()
+        let pressed = Collections.Generic.HashSet<int>()
+        let deliver index vk flags marker up =
+            let mutable data = KBDLLHOOKSTRUCT()
+            data.vkCode <- vk
+            data.flags <- flags
+            data.dwExtraInfo <- marker
+            let blocked = index<hookEnd && hook.suppressRestore(data,up)
+            if not blocked then
+                if up then pressed.Remove vk |> ignore else pressed.Add vk |> ignore
+        for vk in keys do deliver -2 vk 0 0un false
+        for vk in released do deliver -1 vk 0 0un true
+        let mutable count = 0
+        let mutable first = true
+        let send (events:INPUT[]) =
+            let accepted = if first then cut else events.Length
+            first <- false
+            for i in 0..accepted-1 do
+                let key = events.[i].mkhi.ki
+                let up = key.dwFlags &&& SendInputConstants.KEYEVENTF_KEYUP<>0
+                let extended = key.dwFlags &&& SendInputConstants.KEYEVENTF_EXTENDEDKEY<>0
+                let flags = LlKeyboardHookFlags.LLKHF_INJECTED ||| (if extended then LlKeyboardHookFlags.LLKHF_EXTENDED else 0)
+                deliver count (int key.wVk) flags (unativeint (key.dwExtraInfo.ToInt64())) up
+                count <- count+1
+            accepted
+        GestureActionRunner.sendChordInputs send batch
+        Set.ofSeq pressed
+    // Lose the hook before the physical release or anywhere in the injected sequence.
+    for hookEnd in -1..batch.Length do
+        for cut in 0..batch.Length do
+            check ((replay keys hookEnd cut).IsEmpty)
+                  (sprintf "A modifier stuck with the hook gone at %d and a send of %d events" hookEnd cut)
+    for released in [[];[left];[right];[left;right];keys] do
+        check (replay released batch.Length batch.Length = Set.difference (Set.ofList keys) (Set.ofList released))
+              "A live hook lost a held modifier or restored one already released"
+
 let table() =
     let chrome = @"C:\Program Files\Google\Chrome\Application\chrome.exe"
     let editor = @"C:\Tools\editor.exe"
@@ -277,14 +320,77 @@ let table() =
           "A physical A used by a remapper interfered with its simulated Ctrl+A"
     let remap = GestureActionRunner.chordInputs false [int Keys.RControlKey,true] [int Keys.A]
     let keyEvents = remap |> Array.map(fun input -> int input.mkhi.ki.wVk,input.mkhi.ki.dwFlags)
-    check (keyEvents=[|int Keys.RControlKey,3;int Keys.A,0;int Keys.A,2;int Keys.RControlKey,1|] &&
+    let restoreMarker = KeyGestureRouting.restoreModifierMarker
+    check (keyEvents=[|int Keys.RControlKey,3;int Keys.A,0;int Keys.A,2;int Keys.RControlKey,1;int Keys.RControlKey,3|] &&
            (remap |> Array.map(fun input -> input.mkhi.ki.dwExtraInfo.ToInt32())) =
-               [|AltMenuMask.marker;AltMenuMask.marker;AltMenuMask.marker;KeyGestureRouting.restoreModifierMarker|])
+               [|AltMenuMask.marker;AltMenuMask.marker;AltMenuMask.marker;restoreMarker;restoreMarker|])
           "Ctrl leaked into the destination, was not restored, or a mapped key could trigger itself"
     let edgeTab = GestureActionRunner.isolatedChordInputs ((=) (int Keys.LControlKey)) false [int Keys.Tab]
     check ((edgeTab |> Array.map(fun input -> int input.mkhi.ki.wVk,input.mkhi.ki.dwFlags)) =
-              [|int Keys.LControlKey,2;int Keys.Tab,0;int Keys.Tab,2;int Keys.LControlKey,0|])
+              [|int Keys.LControlKey,2;int Keys.Tab,0;int Keys.Tab,2;int Keys.LControlKey,0;int Keys.LControlKey,2|])
           "An edge shortcut sent Ctrl+Tab or left the held Ctrl released"
+    let switchReleases fromRemapper chord =
+        GestureActionRunner.isolatedChordInputs ((=) (int Keys.LMenu)) fromRemapper [SettingsShortcut.encode chord]
+        |> Array.filter(fun input ->
+            let key = input.mkhi.ki
+            let up = key.dwFlags &&& SendInputConstants.KEYEVENTF_KEYUP<>0
+            let message = if up then WindowMessages.WM_KEYUP else WindowMessages.WM_KEYDOWN
+            let data = KBDLLHOOKSTRUCT(vkCode=int key.wVk,flags=injected,dwExtraInfo=unativeint(key.dwExtraInfo.ToInt64()))
+            SwitchAlt.released message data)
+        |> Array.map(fun input -> int input.mkhi.ki.wVk)
+    for fromRemapper in [false;true] do
+        for chord in [Keys.F8; Keys.Control ||| Keys.C; Keys.Alt ||| Keys.D] do
+            check (Array.isEmpty (switchReleases fromRemapper chord))
+                  "A temporary Alt release or the following shortcut committed the switcher"
+        check (switchReleases fromRemapper (Keys.Alt ||| Keys.Tab)=[|int Keys.Menu|])
+              "An intentional Alt+Tab did not finish exactly once"
+    for flags,marker in [0,AltMenuMask.marker;injected,0;injected,int 0xFFC3D44Fu] do
+        let mutable released = event flags marker
+        released.vkCode <- int Keys.RMenu
+        check (SwitchAlt.released WindowMessages.WM_SYSKEYUP released) "The switcher missed a real or remapped Alt release"
+    // Interrupt Ctrl+Shift+Right, Ctrl+C at every boundary. Even cleanup can be a short write.
+    let select = SettingsShortcut.encode (Keys.Control ||| Keys.Shift ||| Keys.Right)
+    let copy = SettingsShortcut.encode (Keys.Control ||| Keys.C)
+    let sequence = GestureActionRunner.chordInputs true [int Keys.RControlKey,true] [select;copy]
+    let keyInfo (input:INPUT) = input.mkhi.ki
+    let isUp (key:KEYBDINPUT) = key.dwFlags &&& SendInputConstants.KEYEVENTF_KEYUP<>0
+    for cut in 0..sequence.Length do
+        let mutable calls = 0
+        let cleanup = ResizeArray<KEYBDINPUT>()
+        let send (batch:INPUT[]) =
+            calls <- calls+1
+            if calls=1 then cut
+            else
+                check (Array.forall (keyInfo >> isUp) batch) "A partial send replayed part of the shortcut"
+                cleanup.Add(keyInfo batch.[0])
+                1
+        GestureActionRunner.sendChordInputs send sequence
+        let expected =
+            match cut with
+            | 2 -> [6]
+            | 3 | 5 -> [5;6]
+            | 4 -> [4;5;6]
+            | 6 -> [6]
+            | 8 | 10 -> [10]
+            | 9 -> [9;10]
+            | 12 -> [12]
+            | _ -> []
+        check (Seq.toList cleanup=List.map (fun i -> keyInfo sequence.[i]) expected)
+              (sprintf "Wrong releases after sending %d gesture events" cut)
+    // A transient refusal of cleanup gets one retry. Permanent refusal must not
+    // spin on the input thread or replay the shortcut.
+    let failures() = (RuntimeMetrics.inputSummary()).["failedShortcutReleases"].Value<int>()
+    let before = failures()
+    for blocked in [false;true] do
+        let mutable calls = 0
+        let send (events:INPUT[]) =
+            calls <- calls+1
+            if calls=1 then events.Length-1
+            else
+                check (events=[|Array.last remap|] && calls<=3) "A retry sent more than the missing release"
+                if calls=2 || blocked then 0 else 1
+        GestureActionRunner.sendChordInputs send remap
+        check (calls=3 && failures()=before+(if blocked then 1 else 0)) "Release retry or failure count changed"
     let winS = SettingsShortcut.encodeVk (int Keys.S) false false false true
     let destination flags extra =
         let fromAutoHotkey = KeyGestureRouting.hasAutoHotkeySendMarker (event flags extra)
@@ -309,14 +415,40 @@ let table() =
         other.dwExtraInfo <- UIntPtr(0x100000000UL + uint64 levelZero)
         check (not (KeyGestureRouting.hasAutoHotkeySendMarker other)) "A partial 64-bit marker matched AutoHotkey"
     let modifiers = MappedModifiers()
-    let ctrl = int Keys.LControlKey
-    for _ in 1..3 do
-        modifiers.observe(ctrl,false)
-        check (modifiers.shouldRestore ctrl) "A Ctrl that remained held would not be restored"
-        modifiers.observe(ctrl,true)
-        check (not (modifiers.shouldRestore ctrl) && modifiers.shouldRestore (int Keys.RControlKey) &&
-               not (KeyGestureRouting.accepts(event injected KeyGestureRouting.restoreModifierMarker)))
-              "A queued restore pressed a released Ctrl again or ran another key mapping"
+    let modifier key flags marker up =
+        let mutable data = event flags marker
+        data.vkCode <- int key
+        modifiers.suppressRestore(data,up)
+    let press key = modifier key 0 0 false
+    let restore key = modifier key injected KeyGestureRouting.restoreModifierMarker false
+    let release key = modifier key injected KeyGestureRouting.restoreModifierMarker true
+    let left,right = Keys.LControlKey,Keys.RControlKey
+    press left |> ignore
+    modifier right injected 0 false |> ignore
+    modifiers.recover (fun _ -> true)
+    check (not (restore left) && release left && restore right && restore Keys.LMenu)
+          "Hook recovery forgot a held physical Ctrl or invented an unobserved or simulated press"
+    modifiers.recover (fun _ -> false)
+    check (restore left && not (release left)) "A release missed during hook recovery pressed Ctrl again"
+    check (not (KeyGestureRouting.accepts(event injected KeyGestureRouting.restoreModifierMarker)))
+          "Restoring a modifier could run another mapping"
+    for flags,marker in [0,0;injected,0;injected,int 0xFFC3D44Fu;injected ||| LlKeyboardHookFlags.LLKHF_LOWER_IL_INJECTED,0] do
+        check (not (press left || press right)) "A Ctrl press was swallowed"
+        // The remapper's release can be ahead of our own Ctrl up / shortcut / restore.
+        check (not (modifier left flags marker true)) "The original Ctrl release was swallowed"
+        for key in [left;right] do
+            check (not (modifier key injected AltMenuMask.marker true)) "The gesture could not isolate its shortcut"
+        check (restore left && not (restore right)) "A released Ctrl was pressed again or the other held Ctrl was lost"
+        check (not (release left) && release right && not (modifier right 0 restoreMarker true))
+              "The restore took a genuine release or let go of the held Ctrl"
+        check (restore right) "A physical release carrying the same extra info was ignored"
+        press right |> ignore
+        modifiers.reset()
+        check (restore right) "A delayed restore crossed an input desktop switch"
+    for key,other,flags in [left,right,0;right,left,LlKeyboardHookFlags.LLKHF_EXTENDED] do
+        check (not (press key || press other || modifier Keys.ControlKey (injected ||| flags) 0 true))
+              "A generic Ctrl release was swallowed"
+        check (restore key && not (restore other)) "A generic Ctrl release cancelled the wrong side"
     // A right press is held back only where a gesture does something: with gestures for one app
     // alone, another app's right-drag reaches it.
     let one = { start with everywhere=[] }
@@ -885,6 +1017,7 @@ let main() =
     gestureTranslations()
     freehandRecognition()
     recognizer()
+    modifierRestoration()
     table()
     triggersAndKeys()
     let isolated = Path.Combine(__SOURCE_DIRECTORY__,"Debug","gesture-test-"+Guid.NewGuid().ToString("N"))

@@ -252,34 +252,8 @@ type OS()=
         window.registerShellHookWindow()
         iWindow :?> IDisposable
 
-    member this.registerKeyboardLLHook(callback) =
-        let proc nCode (wParam:IntPtr) lParam = 
-            let hookStruct = unbox<KBDLLHOOKSTRUCT>(Marshal.PtrToStructure(lParam, typeof<KBDLLHOOKSTRUCT>))
-            match callback(wParam, hookStruct) with
-            | Some(rv) -> rv
-            | None -> WinUserApi.CallNextHookEx(IntPtr.Zero, nCode, wParam, lParam)
-        let del = HOOKPROC(proc)
-        let handle = GCHandle.Alloc(del)
-        let hookId = WinUserApi.SetWindowsHookEx(
-            WindowHookTypes.WH_KEYBOARD_LL, 
-            del, 
-            WinBaseApi.GetModuleHandle(IntPtr.Zero),
-            0)
-        let mutable disposed = 0
-        let dispose() =
-            // Both plugin shutdown and the scope can release the same hook.
-            if Threading.Interlocked.Exchange(&disposed,1)=0 then
-                WinUserApi.UnhookWindowsHookEx(hookId).ignore
-                handle.Free()
-        { 
-            new Object() with
-                override this.Finalize() = 
-                    dispose()
-            interface IDisposable with
-                member this.Dispose() =
-                    GC.SuppressFinalize(this)
-                    dispose()
-        }
+    member _.registerKeyboardLLHook(callback, ?onReset) =
+        KeyboardHooks.register callback (defaultArg onReset ignore)
 
     // Caller owns the returned region and should dispose it. The accumulator and
     // the per-monitor regions are dead once union has produced the next one.

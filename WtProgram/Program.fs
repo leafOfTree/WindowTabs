@@ -448,9 +448,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
             if fullScreenForeground.IsNone then
                 fullScreenForeground <- Some(os.setSingleWinEvent WinEvent.EVENT_SYSTEM_FOREGROUND (fun _ ->
                     this.watchForegroundSize()
-                    this.checkFullScreenSoon "foreground"
-                    // A game that took a key while it was in front may have let it go on leaving.
-                    hotKeyManager.retry()))
+                    this.checkFullScreenSoon "foreground"))
             this.watchForegroundSize()
         else
             fullScreenForeground |> Option.iter(fun hook -> hook.Dispose())
@@ -1757,25 +1755,27 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
         this.restoreWith (fun workspaces -> workspaces.workspaces.tryFind(fun ws -> ws.name=name))
                          (fun workspaces -> workspaces.restoreNamed name)
 
-    /// A shortcut another program already holds stays unregistered, without a message at every
-    /// start; choosing it again in Settings says it is in use.
+    /// Saved shortcuts blocked at startup are retried by the usual foreground handler.
     member this.registerHotKeys() =
         let program = this.cast<IProgram>()
         for command in Commands.all @ Commands.boundChoices program.getHotKey do
             command.shortcut |> Option.iter(fun key ->
                 let shortcut = if key="numberLeader" && not settingsManager.settings.enableNumberLeader then 0 else program.getHotKey key
                 let shortcut = HotKeyShortcut(HotKeyControlCode=int16(shortcut))
-                hotKeyManager.register key (shortcut.RegisterHotKeyModifierFlags, shortcut.RegisterHotKeyVirtualKeyCode) (this.runCommand command) |> ignore)
-        for shortcut in this.windowShortcuts() do this.registerWindowShortcut shortcut |> ignore
-        for shortcut in this.groupShortcuts() do this.registerGroupShortcut shortcut |> ignore
-        for command in this.customCommands() do this.registerCustomCommand command |> ignore
+                hotKeyManager.restore key (shortcut.RegisterHotKeyModifierFlags, shortcut.RegisterHotKeyVirtualKeyCode) (this.runCommand command) |> ignore)
+        for shortcut in this.windowShortcuts() do this.registerWindowShortcut(shortcut,saved=true) |> ignore
+        for shortcut in this.groupShortcuts() do this.registerGroupShortcut(shortcut,saved=true) |> ignore
+        for command in this.customCommands() do this.registerCustomCommand(command,saved=true) |> ignore
+
+    member private _.bindShortcut saved =
+        if defaultArg saved false then hotKeyManager.restore else hotKeyManager.register
 
     member private this.customCommands() : CustomCommand list = CustomCommands.read (Services.settings.root.["customCommands"])
 
     member private this.runCustomCommand(command:CustomCommand) =
         Commands.runProgramFromShortcut (GestureTargets.foreground()) command.name command.target command.args command.hidden
 
-    member private this.registerCustomCommand(command:CustomCommand) =
+    member private this.registerCustomCommand(command:CustomCommand, ?saved) =
         let key = CustomCommands.key command
         if command.code=0 then
             hotKeyManager.unregister key
@@ -1783,7 +1783,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
         else
             let chord = HotKeyShortcut(HotKeyControlCode=int16 command.code)
             // Looked up when pressed: a key kept from an earlier registration runs what is saved now.
-            hotKeyManager.register key (chord.RegisterHotKeyModifierFlags,chord.RegisterHotKeyVirtualKeyCode) (fun () ->
+            this.bindShortcut saved key (chord.RegisterHotKeyModifierFlags,chord.RegisterHotKeyVirtualKeyCode) (fun () ->
                 this.customCommands() |> List.tryFind(fun other -> other.id=command.id) |> Option.iter this.runCustomCommand)
 
     member private this.saveCustomCommand(command:CustomCommand) =
@@ -1806,8 +1806,8 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
             write()
             true
         else
-            previous |> Option.iter(fun old -> this.registerCustomCommand old |> ignore)
-            for other in displaced do this.registerCustomCommand other |> ignore
+            previous |> Option.iter(fun old -> this.registerCustomCommand(old,saved=true) |> ignore)
+            for other in displaced do this.registerCustomCommand(other,saved=true) |> ignore
             false
 
     /// The program of the user's holding `code`, giving up only that key.
@@ -1828,9 +1828,9 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
 
     member private this.windowShortcuts() : WindowShortcut list = WindowShortcuts.read (Services.settings.root.["windowShortcuts"])
 
-    member private this.registerWindowShortcut(shortcut:WindowShortcut) =
+    member private this.registerWindowShortcut(shortcut:WindowShortcut, ?saved) =
         let chord = HotKeyShortcut(HotKeyControlCode=int16 shortcut.code)
-        hotKeyManager.register (WindowShortcuts.key shortcut) (chord.RegisterHotKeyModifierFlags,chord.RegisterHotKeyVirtualKeyCode) (fun () -> this.switchToWindow shortcut)
+        this.bindShortcut saved (WindowShortcuts.key shortcut) (chord.RegisterHotKeyModifierFlags,chord.RegisterHotKeyVirtualKeyCode) (fun () -> this.switchToWindow shortcut)
 
     member private this.boundWindow(shortcut:WindowShortcut) =
         match boundWindows.TryGetValue shortcut.code with
@@ -1847,7 +1847,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
         let kept,taken = if registered then added,removed else removed,added
         if not registered then
             for shortcut,_ in added do hotKeyManager.unregister (WindowShortcuts.key shortcut)
-            for shortcut,_ in removed do this.registerWindowShortcut shortcut |> ignore
+            for shortcut,_ in removed do this.registerWindowShortcut(shortcut,saved=true) |> ignore
         for shortcut,hwnd in kept do
             if shortcut.code<>0 then hwnd |> Option.iter(fun hwnd -> boundWindows.[shortcut.code] <- hwnd)
         let root = Services.settings.root
@@ -1880,9 +1880,9 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
 
     member private this.groupShortcuts() : GroupShortcut list = GroupShortcuts.read (Services.settings.root.["groupShortcuts"])
 
-    member private this.registerGroupShortcut(shortcut:GroupShortcut) =
+    member private this.registerGroupShortcut(shortcut:GroupShortcut, ?saved) =
         let chord = HotKeyShortcut(HotKeyControlCode=int16 shortcut.code)
-        hotKeyManager.register (GroupShortcuts.key shortcut) (chord.RegisterHotKeyModifierFlags,chord.RegisterHotKeyVirtualKeyCode) (fun () -> this.switchToGroup shortcut)
+        this.bindShortcut saved (GroupShortcuts.key shortcut) (chord.RegisterHotKeyModifierFlags,chord.RegisterHotKeyVirtualKeyCode) (fun () -> this.switchToGroup shortcut)
 
     member private this.boundGroup(shortcut:GroupShortcut) =
         match boundGroups.TryGetValue shortcut.code with
@@ -1897,7 +1897,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
         let kept,taken = if registered then added,removed else removed,added
         if not registered then
             for shortcut,_ in added do hotKeyManager.unregister (GroupShortcuts.key shortcut)
-            for shortcut,_ in removed do this.registerGroupShortcut shortcut |> ignore
+            for shortcut,_ in removed do this.registerGroupShortcut(shortcut,saved=true) |> ignore
         for shortcut,token in kept do
             if shortcut.code<>0 then token |> Option.iter(fun token -> boundGroups.[shortcut.code] <- token)
         let root = Services.settings.root
