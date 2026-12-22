@@ -357,12 +357,6 @@ This program will not transfer any information to other networked systems
 unless specifically requested by the user or the person installing or
 operating it.
 
-In **Choose website icon**, pasting a web address starts a lookup immediately.
-For a typed address, press Enter or select **Get icon**. The HTTPS request
-includes the path and query, so avoid pasting private links. WindowTabs may
-also fetch icons linked by the page. Pasting an image or Base64 image data
-works locally. Confirmed icons and their display names are stored locally.
-
 ## Credits and license
 
 Created by Maurice Flanagan in 2009 ([mauricef/WindowTabs](https://github.com/mauricef/WindowTabs)),
