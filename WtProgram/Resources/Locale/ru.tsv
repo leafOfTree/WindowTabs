@@ -122,6 +122,27 @@ TabMenu.iconPrinter	Принтер
 TabMenu.iconRecycle	Корзина
 TabMenu.setTabIcon	Задать значок вкладки
 TabMenu.setTaskbarIcon	Задать значок на панели задач
+TabMenu.customMain	Свой значок как основной
+TabMenu.originalMain	Исходный значок как основной
+TabMenu.customOnly	Только свой значок
+TabMenu.websiteIcons	Выбрать значок сайта…
+TabMenu.imageAddress	Изображение
+TabMenu.imageExample	Адрес сайта или изображения
+TabMenu.wholeImage	Всё фото
+TabMenu.cropImage	Обрезка
+TabMenu.cropHint	Перетащите рамку для перемещения или угол для изменения размера.
+TabMenu.imageHint	Введите адрес сайта для загрузки значка или ссылку на изображение. Можно также вставить изображение с помощью Ctrl+V.
+TabMenu.svgUnsupported	Не удалось загрузить SVG. Поддерживаются только простые статичные фигуры. Попробуйте PNG или ICO.
+TabMenu.webpUnsupported	WebP не поддерживается. Укажите ссылку на изображение PNG, JPEG, GIF, BMP или ICO.
+TabMenu.imageUnavailable	Не удалось загрузить изображение. Нужна прямая ссылка на файл до 4 МБ и до 4096 пикселей по каждой стороне.
+TabMenu.getWebsiteIcon	Получить значок
+TabMenu.fetchingIcon	Загрузка значка…
+TabMenu.invalidWebsite	Введите адрес HTTPS. HTTP, localhost и адреса обратной петли не поддерживаются.
+TabMenu.websiteAuto	По цвету фона
+TabMenu.websiteLight	Светлый фон
+TabMenu.websiteDark	Тёмный фон
+TabMenu.websiteUnavailable	Не удалось получить значок. Возможно, адрес неверен, сайт недоступен или на нём нет подходящего значка.
+TabMenu.iconSaveFailed	Не удалось сохранить значок.
 TabMenu.chooseEmoji	Выбрать эмодзи или текст…
 TabMenu.searchEmoji	Поиск эмодзи
 TabMenu.emojiLoading	Загрузка эмодзи…
@@ -160,7 +181,9 @@ TabMenu.iconCoffee	Перерыв
 TabMenu.currentIcon	Текущий значок
 TabMenu.tabIcon	Значок вкладки
 TabMenu.systemTabIcons	Значки Windows
-TabMenu.appTabIcons	Открытые приложения
+TabMenu.appTabIcons	Значки приложений
+TabMenu.pastedImage	Вставленное изображение
+TabMenu.customImage	Своё изображение
 TabMenu.recentTabIcons	Недавние пользовательские значки
 TabMenu.iconApplication	Приложение
 TabMenu.iconInformation	Информация

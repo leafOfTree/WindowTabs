@@ -123,6 +123,8 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
     let droppedTabs = HashSet<IntPtr>()
     let browserDrags = HashSet<IntPtr>()
     let windowColors = WindowTabColors()
+    let mutable iconLayouts : Map<IntPtr,TabIconLayout> = Map.empty
+    let iconLayout hwnd = iconLayouts.TryFind hwnd |> Option.defaultValue TabIconLayout.CustomMain
     let mutable windowIcons : Map<IntPtr,string> = Map.empty
     // An immutable map swapped whole on the main thread, so tab strips on group threads
     // read renames without waiting for it: tab text is rebuilt on every title change.
@@ -130,7 +132,8 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
     let restoredCustomizations,pendingCustomizationCleanup =
         WindowCustomizations.restore WindowCustomizations.identity settingsManager.settingsJson
     do
-        for hwnd,name,color,icon in restoredCustomizations do
+        for hwnd,name,color,icon,layout in restoredCustomizations do
+            if layout<>TabIconLayout.CustomMain then iconLayouts <- iconLayouts.Add(hwnd,layout)
             icon |> Option.iter(fun path -> windowIcons <- windowIcons.Add(hwnd,path))
             windowNameOverride <- windowNameOverride.add hwnd name
             windowColors.setOverride hwnd color
@@ -139,7 +142,9 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
             let name = windowNameOverride.tryFind(window.hwnd).bind(id)
             let color = windowColors.getOverride window.hwnd
             let icon = windowIcons.TryFind window.hwnd
-            if name.IsNone && color.IsNone && icon.IsNone then None else Some(window.hwnd,name,color,icon)) |> Array.toList
+            let layout = iconLayout window.hwnd
+            if name.IsNone && color.IsNone && icon.IsNone && layout=TabIconLayout.CustomMain then None
+            else Some(window.hwnd,name,color,icon,layout)) |> Array.toList
         let root = settingsManager.settingsJson
         root.["windowCustomizations"] <- WindowCustomizations.write WindowCustomizations.identity entries
         settingsManager.settingsJson <- root
@@ -1145,6 +1150,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
         isDroppedAndAwaitingGrouping.map(fun s -> s.remove hwnd)
         windowNameOverride <- windowNameOverride.remove hwnd
         windowColors.remove hwnd
+        iconLayouts <- iconLayouts.Remove hwnd
         windowIcons <- windowIcons.Remove hwnd
         ImgHelper.forgetWindowIcon hwnd
         MagicPreviewCache.forget hwnd
@@ -2095,6 +2101,11 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
         member x.getWindowNameOverride(hwnd) =
             windowNameOverride.tryFind(hwnd).bind(id)
 
+        member _.getTabIconLayout hwnd = iconLayout hwnd
+        member _.setTabIconLayouts(windows,layout) =
+            for hwnd in windows do
+                iconLayouts <- if layout=TabIconLayout.CustomMain then iconLayouts.Remove hwnd else iconLayouts.Add(hwnd,layout)
+            saveWindowCustomizations()
         member _.getTabIcon hwnd = windowIcons.TryFind hwnd
         member _.setTabIcons(windows,path) =
             for hwnd in windows do
@@ -2356,6 +2367,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
         Services.register(DispatchedFilterService(FilterService(), dispatcher) :> IFilterService)
         Services.register(DispatchedManagerView(ManagerViewService(), dispatcher) :> IManagerView)
         // Not dispatched: it builds its drop-down on the group thread that opens it.
+        Services.register(WebsiteIconPicker() :> IWebsiteIconPicker)
         Services.register(EmojiPicker() :> IEmojiPicker)
         Services.register(SplitPanePicker() :> ISplitPanePicker)
         Services.register(SplitPanePicker() :> IWindowClosePicker)

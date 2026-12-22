@@ -1856,7 +1856,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             splitOwner = layout |> SplitView.paneOrder |> List.tryHead |> Option.defaultValue IntPtr.Zero
             splitTrail = SplitView.trail hwnd layout
             isPinned = PinnedTabs.contains hwnd
-            iconSmall = tabIconCache.get(hwnd,Services.program.getTabIcon hwnd,small)
+            iconSmall = tabIconCache.get(hwnd,Services.program.getTabIcon hwnd,small,Services.program.getTabIconLayout hwnd)
             iconBig = big
             // Called off the group's thread too: the tab in front is read from a field, not a cell.
             preview = fun() -> preview 1.0 None
@@ -3105,6 +3105,11 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             match command with
             | ActivateTabAt index -> this.activateIndex(index,true)
             | ResetTabName hwnd -> if this.windows.contains hwnd then this.setTabName(hwnd,None)
+            | SetTabIconLayouts(windows,layout) ->
+                let current = windows |> List.filter this.windows.contains
+                if not current.IsEmpty then
+                    Services.program.setTabIconLayouts(current,layout)
+                    current |> List.iter this.setTabInfo
             | SetActiveTabIcon path -> if not this.isEmpty then this.setTabIcon(this.topWindow,path)
             | SetTabIcon(hwnd,path) -> if this.windows.contains hwnd then this.setTabIcon(hwnd,path)
             | SetTabColor(hwnd,color) -> if this.windows.contains hwnd then this.setTabColor(hwnd,color)

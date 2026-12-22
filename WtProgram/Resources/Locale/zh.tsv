@@ -122,6 +122,27 @@ TabMenu.iconPrinter	打印机
 TabMenu.iconRecycle	回收站
 TabMenu.setTabIcon	设置标签图标
 TabMenu.setTaskbarIcon	设置任务栏图标
+TabMenu.customMain	自定义图标为主
+TabMenu.originalMain	原图标为主
+TabMenu.customOnly	只显示自定义图标
+TabMenu.websiteIcons	选择网站图标…
+TabMenu.imageAddress	图片
+TabMenu.imageExample	输入网址或图片地址
+TabMenu.wholeImage	完整图片
+TabMenu.cropImage	裁剪
+TabMenu.cropHint	拖动选框移动，拖动四角调整大小。
+TabMenu.imageHint	输入网址获取网站图标，或输入图片地址使用原图。也可以按 Ctrl+V 粘贴图片。
+TabMenu.svgUnsupported	无法加载此 SVG。仅支持基础静态图形，请尝试 PNG 或 ICO。
+TabMenu.webpUnsupported	暂不支持 WebP。请改用 PNG、JPEG、GIF、BMP 或 ICO 图片链接。
+TabMenu.imageUnavailable	无法读取图片。请检查图片、Base64 或直链。文件不超过 4 MB，宽高均不超过 4096 像素。
+TabMenu.getWebsiteIcon	获取图标
+TabMenu.fetchingIcon	正在获取图标…
+TabMenu.invalidWebsite	请输入有效的 HTTPS 地址。不支持 HTTP、localhost 或本机回环地址。
+TabMenu.websiteAuto	跟随背景色
+TabMenu.websiteLight	浅色背景
+TabMenu.websiteDark	深色背景
+TabMenu.websiteUnavailable	未能获取图标。可能是网址有误、网站暂时无法访问，或网站未提供可用图标。
+TabMenu.iconSaveFailed	无法保存图标。
 TabMenu.chooseEmoji	选择表情或文字…
 TabMenu.searchEmoji	搜索表情
 TabMenu.emojiLoading	正在加载表情…
@@ -160,7 +181,9 @@ TabMenu.iconCoffee	休息
 TabMenu.currentIcon	当前图标
 TabMenu.tabIcon	标签图标
 TabMenu.systemTabIcons	Windows 常用图标
-TabMenu.appTabIcons	已打开的应用
+TabMenu.appTabIcons	应用程序图标
+TabMenu.pastedImage	粘贴的图片
+TabMenu.customImage	自定义图片
 TabMenu.recentTabIcons	最近使用的自定义图标
 TabMenu.iconApplication	应用
 TabMenu.iconInformation	信息

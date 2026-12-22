@@ -162,6 +162,11 @@ right-drag asks, and **Ctrl + Z** in Explorer undoes it.
 
 - **Appearance:** light, dark or follow Windows; horizontal or vertical tabs;
   Joined, Folder or Floating styles; per-tab, per-app or per-group colors.
+- **Custom icons** — Right-click a tab and open **Tab icon** to choose an app,
+  file, emoji or character. Under **Choose website icon**, paste a site or image
+  URL, or paste an image directly. Drag the square to crop it or turn off
+  **Crop** to keep the entire picture. Choose which icon gets the corner badge
+  or show the custom icon alone. The same image sources work for group taskbar icons.
 - **Pinned tabs:** right-click a tab → **Pin tab** to keep it at the front of its group, out of
   reach of **Close others**, **Close tabs to the right** and **Close all**, across restarts.
 - **App rules:** choose which running apps get tabs and which group automatically.

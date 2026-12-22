@@ -27,7 +27,13 @@ module WindowCustomizations =
             let name = item.["name"] |> Option.ofObj |> Option.map(fun value -> value.Value<string>()) |> Option.filter(String.IsNullOrEmpty >> not)
             let color = item.["color"] |> Option.ofObj |> Option.bind(fun value -> Theme.parseTabColor(value.Value<string>()))
             let icon = item.["icon"] |> Option.ofObj |> Option.map(fun value -> value.Value<string>()) |> Option.filter(String.IsNullOrWhiteSpace >> not)
-            if name.IsNone && color.IsNone && icon.IsNone then None else Some(hwnd,name,color,icon)
+            let layout =
+                match item.["iconLayout"] |> Option.ofObj |> Option.map string with
+                | Some "originalMain" -> TabIconLayout.OriginalMain
+                | Some "customOnly" -> TabIconLayout.CustomOnly
+                | _ -> TabIconLayout.CustomMain
+            if name.IsNone && color.IsNone && icon.IsNone && layout=TabIconLayout.CustomMain then None
+            else Some(hwnd,name,color,icon,layout)
         with _ -> None
 
     let read identify (root:JObject) =
@@ -57,12 +63,16 @@ module WindowCustomizations =
         root.["windowCustomizations"] <- JArray(kept)
         true
 
-    let write identify (entries:(IntPtr * string option * TabColorChoice option * string option) list) =
-        JArray(entries |> List.choose(fun (hwnd,name,color,icon) ->
-            if name.IsNone && color.IsNone && icon.IsNone then None else
+    let write identify (entries:(IntPtr * string option * TabColorChoice option * string option * TabIconLayout) list) =
+        JArray(entries |> List.choose(fun (hwnd,name,color,icon,layout) ->
+            if name.IsNone && color.IsNone && icon.IsNone && layout=TabIconLayout.CustomMain then None else
             identify hwnd |> Option.map(fun (pid,started,stamp) ->
                 let entry = JObject(JProperty("hwnd",hwnd.ToInt64()),JProperty("pid",pid),JProperty("started",started),JProperty("stamp",stamp))
                 name |> Option.iter(fun value -> entry.Add("name",JValue(value)))
                 color |> Option.iter(fun value -> entry.Add("color",JValue(Theme.formatTabColor value)))
                 icon |> Option.iter(fun value -> entry.Add("icon",JValue(value)))
+                match layout with
+                | TabIconLayout.OriginalMain -> entry.Add("iconLayout",JValue("originalMain"))
+                | TabIconLayout.CustomOnly -> entry.Add("iconLayout",JValue("customOnly"))
+                | TabIconLayout.CustomMain -> ()
                 entry)))

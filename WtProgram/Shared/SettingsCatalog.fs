@@ -170,6 +170,11 @@ module SettingsCatalog =
     /// The tab alignment's names: along the top, or down a side.
     /// Left and right stand the tabs in a column; the other places keep them in a row.
     let tabPositionIsColumn (value:string) = value="Left" || value="Right"
+    let tabIconLayouts =
+        [ TabIconLayout.CustomMain,Strings.TabMenu.customMain
+          TabIconLayout.OriginalMain,Strings.TabMenu.originalMain
+          TabIconLayout.CustomOnly,Strings.TabMenu.customOnly ]
+
     let alignmentLabels vertical =
         if vertical then [Strings.Common.top;Strings.Common.center;Strings.Common.bottom]
         else [Strings.Common.left;Strings.Common.center;Strings.Common.right]

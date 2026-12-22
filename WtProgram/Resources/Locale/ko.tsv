@@ -122,6 +122,27 @@ TabMenu.iconPrinter	프린터
 TabMenu.iconRecycle	휴지통
 TabMenu.setTabIcon	탭 아이콘 설정
 TabMenu.setTaskbarIcon	작업 표시줄 아이콘 설정
+TabMenu.customMain	사용자 지정 아이콘을 기본으로
+TabMenu.originalMain	원본 아이콘을 기본으로
+TabMenu.customOnly	사용자 지정 아이콘만
+TabMenu.websiteIcons	웹사이트 아이콘 선택…
+TabMenu.imageAddress	이미지
+TabMenu.imageExample	웹사이트 또는 이미지 URL 입력
+TabMenu.wholeImage	전체 이미지
+TabMenu.cropImage	자르기
+TabMenu.cropHint	영역을 끌어 이동하고 모서리를 끌어 크기를 조절하세요.
+TabMenu.imageHint	웹사이트 URL로 아이콘을 가져오거나 이미지 URL로 해당 이미지를 사용하세요. Ctrl+V로 이미지를 붙여넣을 수도 있습니다.
+TabMenu.svgUnsupported	이 SVG를 불러올 수 없습니다. 기본 정적 도형만 지원합니다. PNG 또는 ICO를 사용해 보세요.
+TabMenu.webpUnsupported	WebP는 지원하지 않습니다. PNG, JPEG, GIF, BMP 또는 ICO 이미지 링크를 사용하세요.
+TabMenu.imageUnavailable	이미지를 불러올 수 없습니다. 4MB 이하, 각 변이 4096픽셀 이하인 이미지의 직접 링크를 사용하세요.
+TabMenu.getWebsiteIcon	아이콘 가져오기
+TabMenu.fetchingIcon	아이콘을 가져오는 중…
+TabMenu.invalidWebsite	유효한 HTTPS 주소를 입력하세요. HTTP, localhost 및 루프백 주소는 지원하지 않습니다.
+TabMenu.websiteAuto	배경색에 맞추기
+TabMenu.websiteLight	밝은 배경
+TabMenu.websiteDark	어두운 배경
+TabMenu.websiteUnavailable	아이콘을 가져올 수 없습니다. 주소가 잘못되었거나, 사이트에 연결할 수 없거나, 사이트에서 사용 가능한 아이콘을 제공하지 않을 수 있습니다.
+TabMenu.iconSaveFailed	아이콘을 저장할 수 없습니다.
 TabMenu.chooseEmoji	이모지 또는 텍스트 선택…
 TabMenu.searchEmoji	이모지 검색
 TabMenu.emojiLoading	이모지 불러오는 중…
@@ -160,7 +181,9 @@ TabMenu.iconCoffee	휴식
 TabMenu.currentIcon	현재 아이콘
 TabMenu.tabIcon	탭 아이콘
 TabMenu.systemTabIcons	Windows 아이콘
-TabMenu.appTabIcons	열린 앱
+TabMenu.appTabIcons	앱 아이콘
+TabMenu.pastedImage	붙여넣은 이미지
+TabMenu.customImage	사용자 지정 이미지
 TabMenu.recentTabIcons	최근 사용자 지정 아이콘
 TabMenu.iconApplication	앱
 TabMenu.iconInformation	정보

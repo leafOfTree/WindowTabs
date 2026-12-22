@@ -134,7 +134,9 @@ module MenuItemFlags =
     /// Chosen, the item runs at once and the themed menu stays open, its items built again, so
     /// a colour can be picked and then remembered without opening the menu twice.
     let staysOpen = 0x20000000
-    let native (flags:List2<int>) = flags.where(fun flag -> flag<>staysOpen)
+    /// A preview beside the label, leaving the usual check column free.
+    let inlineImage = 0x10000000
+    let native (flags:List2<int>) = flags.where(fun flag -> flag<>staysOpen && flag<>inlineImage)
 
 /// Owns native menus and their copied bitmaps; source images remain the caller's.
 type NativeContextMenu(items:List2<ContextMenuItem>) =

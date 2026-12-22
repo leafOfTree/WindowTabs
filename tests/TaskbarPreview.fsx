@@ -289,6 +289,18 @@ let main() =
             check (not changed.IsEmpty) "Taskbar icon has no visible group badge"
             check (changed |> List.forall(fun (x,y) -> x>side/2 && y>side/2)) "Group badge covers the main app's centre"
     finally pixels.Dispose()
+    // Explorer receives a native icon, so a website mark must already contrast with its surface.
+    if not System.Windows.Forms.SystemInformation.HighContrast then
+        use mark = new Bitmap(32,32)
+        using (Graphics.FromImage mark) (fun g -> g.FillRectangle(Brushes.Black,4,4,24,24))
+        use logo = GroupIconFile.websitePicture mark
+        for background in [Color.FromArgb(56,56,56);Color.FromArgb(232,232,232)] do
+            use prepared = GroupIconFile.forSurface background logo
+            use icon = new TaskbarBadgedIcon(prepared)
+            use shown = icon.icon.ToBitmap()
+            let sample = shown.GetPixel(shown.Width/3,shown.Height/3)
+            check (sample.A=255uy && TextContrast.ratio sample background>=TextContrast.minimum && shown.GetPixel(0,0).A=0uy)
+                  "A website icon on the taskbar lost contrast or transparency"
     let handle = badged.icon.Handle
     (badged :> IDisposable).Dispose()
     check (not(WinUserApi.DestroyIcon(handle))) "Badged taskbar icon kept its native handle"

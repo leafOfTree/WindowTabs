@@ -122,6 +122,27 @@ TabMenu.iconPrinter	Принтер
 TabMenu.iconRecycle	Кошик
 TabMenu.setTabIcon	Задати піктограму вкладки
 TabMenu.setTaskbarIcon	Задати піктограму панелі завдань
+TabMenu.customMain	Власна піктограма як основна
+TabMenu.originalMain	Початкова піктограма як основна
+TabMenu.customOnly	Лише власна піктограма
+TabMenu.websiteIcons	Вибрати піктограму сайту…
+TabMenu.imageAddress	Зображення
+TabMenu.imageExample	Адреса сайту чи зображення
+TabMenu.wholeImage	Усе фото
+TabMenu.cropImage	Обрізка
+TabMenu.cropHint	Перетягніть рамку для переміщення або кут для зміни розміру.
+TabMenu.imageHint	Введіть адресу сайту, щоб отримати його піктограму, або посилання на зображення. Також можна вставити зображення за допомогою Ctrl+V.
+TabMenu.svgUnsupported	Не вдалося завантажити SVG. Підтримуються лише прості статичні фігури. Спробуйте PNG або ICO.
+TabMenu.webpUnsupported	WebP не підтримується. Укажіть посилання на зображення PNG, JPEG, GIF, BMP або ICO.
+TabMenu.imageUnavailable	Не вдалося завантажити зображення. Потрібне пряме посилання на файл до 4 МБ і до 4096 пікселів на кожну сторону.
+TabMenu.getWebsiteIcon	Отримати піктограму
+TabMenu.fetchingIcon	Отримання піктограми…
+TabMenu.invalidWebsite	Введіть адресу HTTPS. HTTP, localhost і адреси зворотної петлі не підтримуються.
+TabMenu.websiteAuto	За кольором тла
+TabMenu.websiteLight	Світле тло
+TabMenu.websiteDark	Темне тло
+TabMenu.websiteUnavailable	Не вдалося отримати піктограму. Можливо, адреса хибна, сайт недоступний або на ньому немає відповідної піктограми.
+TabMenu.iconSaveFailed	Не вдалося зберегти піктограму.
 TabMenu.chooseEmoji	Вибрати емодзі або текст…
 TabMenu.searchEmoji	Пошук емодзі
 TabMenu.emojiLoading	Завантаження емодзі…
@@ -160,7 +181,9 @@ TabMenu.iconCoffee	Перерва
 TabMenu.currentIcon	Поточна піктограма
 TabMenu.tabIcon	Піктограма вкладки
 TabMenu.systemTabIcons	Піктограми Windows
-TabMenu.appTabIcons	Відкриті програми
+TabMenu.appTabIcons	Піктограми програм
+TabMenu.pastedImage	Вставлене зображення
+TabMenu.customImage	Власне зображення
 TabMenu.recentTabIcons	Нещодавні власні піктограми
 TabMenu.iconApplication	Програма
 TabMenu.iconInformation	Інформація

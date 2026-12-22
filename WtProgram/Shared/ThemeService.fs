@@ -7,15 +7,16 @@ module ThemeService =
     let private changedEvent = Event<unit>()
     let changed = changedEvent.Publish
     let notifyChanged() = changedEvent.Trigger()
-    let systemIsDark() =
+    let private darkPreference name =
         try
             use key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize")
             if isNull key then false
             else
-                match key.GetValue("AppsUseLightTheme") with
+                match key.GetValue(name) with
                 | :? int as value -> value = 0
                 | _ -> false
         with _ -> false
+    let systemIsDark() = darkPreference "AppsUseLightTheme"
 
     /// The logo's dark outline keeps its light front tab clear on light and dark taskbars alike.
     let appIconName = "Bemo.ico"
@@ -24,9 +25,12 @@ module ThemeService =
 
     // Read the registry on system notifications, never from a control's paint callback.
     let mutable private systemDark = if systemIsDark() then 1 else 0
+    let mutable private taskbarDark = if darkPreference "SystemUsesLightTheme" then 1 else 0
+    let taskbarIsDark() = System.Threading.Volatile.Read(&taskbarDark)=1
     let private cachedSystemDark() = System.Threading.Volatile.Read(&systemDark)=1
     let private refreshSystemTheme() =
         System.Threading.Volatile.Write(&systemDark,if systemIsDark() then 1 else 0)
+        System.Threading.Volatile.Write(&taskbarDark,if darkPreference "SystemUsesLightTheme" then 1 else 0)
         SystemAccent.refresh()
     let accent dark = SystemAccent.fill dark
     let accentText dark = SystemAccent.text dark

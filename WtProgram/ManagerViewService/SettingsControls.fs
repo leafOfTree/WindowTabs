@@ -818,6 +818,45 @@ type SettingsEllipsisLabel() as this =
         TextRenderer.DrawText(e.Graphics,this.Text,this.Font,this.ClientRectangle,ink,
             this.textFlags ||| TextFormatFlags.EndEllipsis)
 
+type SettingsRadio() as this =
+    inherit RadioButton()
+    let mutable hot = false
+    let textOffset() = Dpi.scale 22
+    do this.SetStyle(ControlStyles.UserPaint ||| ControlStyles.OptimizedDoubleBuffer ||| ControlStyles.ResizeRedraw,true)
+    override this.OnMouseEnter(e) = base.OnMouseEnter(e); hot <- true; this.Invalidate()
+    override this.OnMouseLeave(e) = base.OnMouseLeave(e); hot <- false; this.Invalidate()
+    override this.GetPreferredSize(_) =
+        let label = TextRenderer.MeasureText(this.Text,this.Font,Size.Empty,TextFormatFlags.SingleLine ||| TextFormatFlags.NoPrefix)
+        Size(textOffset()+label.Width,max (Dpi.scale 22) (label.Height+Dpi.scale 2))
+    override this.OnPaint(e) =
+        let p = SettingsColors.current()
+        let g = e.Graphics
+        g.Clear(this.BackColor)
+        g.SmoothingMode <- Drawing2D.SmoothingMode.AntiAlias
+        let hovered = hot && this.Enabled
+        let contrast = hovered && SystemInformation.HighContrast
+        if hovered then
+            use shape = SettingsShapes.rounded (SettingsShapes.outlineRect this.Width this.Height) (SettingsShapes.controlRadius())
+            use fill = new SolidBrush(if contrast then SystemColors.Highlight else p.hover)
+            g.FillPath(fill,shape)
+        let size = Dpi.scale 15
+        let disk = RectangleF(1.0f,float32 (this.Height-size)/2.0f,float32 size,float32 size)
+        let color =
+            if contrast then SystemColors.HighlightText
+            elif not this.Enabled then p.disabledText
+            elif this.Checked || hovered then p.accent
+            else p.muted
+        use rim = new Pen(color,float32(Dpi.scaleF 1.25))
+        g.DrawEllipse(rim,disk)
+        if this.Checked then
+            let inset = disk.Width/4.0f
+            use fill = new SolidBrush(color)
+            g.FillEllipse(fill,RectangleF.Inflate(disk,-inset,-inset))
+        let label = Rectangle(textOffset(),0,max 0 (this.Width-textOffset()),this.Height)
+        let ink = if contrast then SystemColors.HighlightText elif this.Enabled then p.text else p.disabledText
+        TextRenderer.DrawText(g,this.Text,this.Font,label,ink,TextFormatFlags.NoPrefix ||| TextFormatFlags.VerticalCenter ||| TextFormatFlags.SingleLine ||| TextFormatFlags.EndEllipsis)
+        if this.Focused && this.ShowFocusCues then ControlPaint.DrawFocusRectangle(g,label,ink,this.BackColor)
+
 type SettingsToggle() as this =
     inherit CheckBox()
     let mutable hovering = false

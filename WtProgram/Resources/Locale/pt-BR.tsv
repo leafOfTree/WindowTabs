@@ -122,6 +122,27 @@ TabMenu.iconPrinter	Impressora
 TabMenu.iconRecycle	Lixeira
 TabMenu.setTabIcon	Definir ícone da aba
 TabMenu.setTaskbarIcon	Definir ícone da barra de tarefas
+TabMenu.customMain	Personalizado como principal
+TabMenu.originalMain	Original como principal
+TabMenu.customOnly	Apenas ícone personalizado
+TabMenu.websiteIcons	Escolher ícone de site…
+TabMenu.imageAddress	Imagem
+TabMenu.imageExample	URL do site ou da imagem
+TabMenu.wholeImage	Imagem inteira
+TabMenu.cropImage	Recortar
+TabMenu.cropHint	Arraste para mover. Arraste um canto para redimensionar.
+TabMenu.imageHint	Digite a URL do site para obter o ícone ou a URL de uma imagem para usá-la. Também é possível colar uma imagem com Ctrl+V.
+TabMenu.svgUnsupported	Não foi possível carregar o SVG. Apenas formas estáticas simples são aceitas. Tente PNG ou ICO.
+TabMenu.webpUnsupported	WebP não é compatível. Use um link para uma imagem PNG, JPEG, GIF, BMP ou ICO.
+TabMenu.imageUnavailable	Não foi possível carregar a imagem. Use um link direto para uma imagem de até 4 MB e 4096 pixels por lado.
+TabMenu.getWebsiteIcon	Obter ícone
+TabMenu.fetchingIcon	Obtendo ícone…
+TabMenu.invalidWebsite	Insira um endereço HTTPS válido. HTTP, localhost e endereços de loopback não são aceitos.
+TabMenu.websiteAuto	Conforme o fundo
+TabMenu.websiteLight	Fundo claro
+TabMenu.websiteDark	Fundo escuro
+TabMenu.websiteUnavailable	Não foi possível obter o ícone. O endereço pode estar errado, o site pode estar fora do ar ou não oferecer um ícone compatível.
+TabMenu.iconSaveFailed	Não foi possível salvar o ícone.
 TabMenu.chooseEmoji	Escolher emoji ou texto…
 TabMenu.searchEmoji	Pesquisar emojis
 TabMenu.emojiLoading	Carregando emojis…
@@ -160,7 +181,9 @@ TabMenu.iconCoffee	Pausa
 TabMenu.currentIcon	Ícone atual
 TabMenu.tabIcon	Ícone da aba
 TabMenu.systemTabIcons	Ícones do Windows
-TabMenu.appTabIcons	Aplicativos abertos
+TabMenu.appTabIcons	Ícones de aplicativos
+TabMenu.pastedImage	Imagem colada
+TabMenu.customImage	Imagem personalizada
 TabMenu.recentTabIcons	Ícones personalizados recentes
 TabMenu.iconApplication	Aplicativo
 TabMenu.iconInformation	Informação

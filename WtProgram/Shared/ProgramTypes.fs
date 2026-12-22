@@ -196,6 +196,9 @@ type TabMenuState = { newTabKey:int; splitNextKey:int; renameTabKey:int; closeTa
 [<RequireQualifiedAccess>]
 type GroupRestoreStatus = Remembered | SharedTitle | PreviouslyShared | Temporary | Unidentified
 
+[<RequireQualifiedAccess>]
+type TabIconLayout = CustomMain | OriginalMain | CustomOnly
+
 type IProgram =
     abstract member version : string
     abstract member isFirstRun : bool
@@ -207,6 +210,8 @@ type IProgram =
     abstract member shutdown : unit -> unit
     abstract member setWindowNameOverride : (IntPtr * Option<string>) -> unit
     abstract member getWindowNameOverride : IntPtr -> Option<string>
+    abstract member getTabIconLayout : IntPtr -> TabIconLayout
+    abstract member setTabIconLayouts : IntPtr list * TabIconLayout -> unit
     abstract member getTabIcon : IntPtr -> string option
     abstract member setTabIcons : IntPtr list * string option -> unit
     abstract member getTabColorOverride : IntPtr -> TabColorChoice option
@@ -345,6 +350,7 @@ type GroupCommand =
     /// The strip's order: the windows named, in that order, then any not named in the order
     /// they had; the pinned ones kept first either way.
     | SetTabOrder of IntPtr list
+    | SetTabIconLayouts of IntPtr list * TabIconLayout
     | SetActiveTabIcon of string option
     | SetTabIcon of IntPtr * string option
     | SetTabColor of IntPtr * TabColorChoice option

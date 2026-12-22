@@ -1075,14 +1075,36 @@ type TabStripDecorator(group:WindowGroup) as this =
                 flags = List2()
             })
 
+        // Borrow both icons from the strip. Before a first choice, a star stands in for the custom icon.
+        let layoutItems (sources:ResizeArray<Img>) =
+            let current = common (Services.program.getTabIconLayout >> Some)
+            let displayed = (this.ts.tabInfo(Tab hwnd)).iconSmall
+            let source = TabIconImage.original displayed
+            use sample = if source.IsSome then null else GroupIconFile.load "builtin:star" |> Option.toObj
+            let palette = SettingsColors.current()
+            let custom = if source.IsSome then TabIconImage.onBackground displayed palette.surface elif isNull sample then SystemIcons.Information else sample
+            let original = defaultArg source displayed
+            let ink = GroupIconFile.glyphColor custom palette.surface palette.text
+            let side = Dpi.scale 16
+            let height = side + TabIconImage.projection side
+            [ for layout,label in SettingsCatalog.tabIconLayouts do
+                let image = Img(Sz(height,height))
+                sources.Add image
+                use g = image.graphics
+                let inset = if layout=TabIconLayout.CustomOnly then (height-side)/2 else 0
+                TabIconImage.drawLayout g custom original layout (Rectangle(0,inset,side,side)) ink
+                Some(CmiRegular {text=tr label;image=Some image;flags=(checkedFlag (current=Some layout)).append(MenuItemFlags.inlineImage)
+                                 click=fun () -> group.run(SetTabIconLayouts(selected,layout))}) ]
+
         let makeIconMenu title restore getCurrentIcon apply applyEmoji tabs =
             let staysOpen = List2([MenuItemFlags.staysOpen])
-            CmiDeferred(tr title,fun _ ->
+            CmiDeferred(tr title,fun sources ->
                 let currentIcon = getCurrentIcon()
                 let iconItem (sources:ResizeArray<Img>) (path,label) =
-                    let image = GroupIconFile.load path |> Option.map(fun icon ->
+                    let background = (SettingsColors.current()).surface
+                    let image = GroupIconFile.loadOn background path |> Option.map(fun icon ->
                         use icon = icon
-                        let image = Img(GroupIconFile.menuBitmapOn (Dpi.scale 16) icon path (SettingsColors.current().surface))
+                        let image = Img(GroupIconFile.menuBitmapOn (Dpi.scale 16) icon path background)
                         sources.Add(image)
                         image)
                     let flags = if currentIcon=Some path then staysOpen.append(MenuFlags.MF_DEFAULT) else staysOpen
@@ -1096,13 +1118,19 @@ type TabStripDecorator(group:WindowGroup) as this =
                 [
                     iconSection Strings.TabMenu.systemTabIcons (fun () -> TabIconChoices.windows |> List.map(fun (path,label) -> path,tr label))
                     iconSection Strings.TabMenu.appTabIcons TabIconChoices.applications
-                    iconSection Strings.TabMenu.recentTabIcons (fun () -> TabIconChoices.recent Services.settings.root |> List.filter IO.File.Exists |> List.map(fun path -> path,IO.Path.GetFileName path))
+                    iconSection Strings.TabMenu.recentTabIcons (fun () -> GroupIconFile.recentItems Services.settings.root)
                     Some CmiSeparator
+                    Some(CmiRegular {text=tr Strings.TabMenu.websiteIcons;image=None;flags=List2();click=fun () ->
+                        TabIconPicker.chooseWebsite (fun path -> if group.windows.contains hwnd then apply path)})
                     Some(CmiRegular {text=tr Strings.TabMenu.chooseEmoji;image=None;flags=List2();click=fun () ->
                         TabIconPicker.chooseEmoji {new IWin32Window with member _.Handle=group.hwnd}
                             applyEmoji tabs})
                     Some(CmiRegular({text=tr Strings.TabMenu.chooseTabIconFile;image=None;flags=staysOpen;click=fun() ->
                         TabIconPicker.chooseFor title {new IWin32Window with member _.Handle=group.hwnd} apply}))
+                    if Option.isSome tabs then
+                        Some CmiSeparator
+                        yield! layoutItems sources
+                        Some CmiSeparator
                     Some(CmiRegular({text=tr restore;image=None;flags=staysOpen;click=fun() -> apply None}))
                     ] |> List.choose id)
 

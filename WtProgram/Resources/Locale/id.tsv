@@ -122,6 +122,27 @@ TabMenu.iconPrinter	Printer
 TabMenu.iconRecycle	Keranjang Sampah
 TabMenu.setTabIcon	Atur ikon tab
 TabMenu.setTaskbarIcon	Atur ikon bilah tugas
+TabMenu.customMain	Ikon khusus sebagai utama
+TabMenu.originalMain	Ikon asli sebagai utama
+TabMenu.customOnly	Hanya ikon khusus
+TabMenu.websiteIcons	Pilih ikon situs web…
+TabMenu.imageAddress	Gambar
+TabMenu.imageExample	Masukkan URL situs atau gambar
+TabMenu.wholeImage	Gambar utuh
+TabMenu.cropImage	Pangkas
+TabMenu.cropHint	Seret untuk memindahkan. Seret sudut untuk mengubah ukuran.
+TabMenu.imageHint	Masukkan URL situs untuk mengambil ikonnya atau URL gambar untuk memakai gambar itu. Anda juga bisa menempel gambar dengan Ctrl+V.
+TabMenu.svgUnsupported	SVG tidak dapat dimuat. Hanya bentuk statis sederhana yang didukung. Coba PNG atau ICO.
+TabMenu.webpUnsupported	WebP tidak didukung. Gunakan tautan gambar PNG, JPEG, GIF, BMP, atau ICO.
+TabMenu.imageUnavailable	Gambar gagal dimuat. Gunakan tautan langsung ke gambar hingga 4 MB dan 4096 piksel per sisi.
+TabMenu.getWebsiteIcon	Ambil ikon
+TabMenu.fetchingIcon	Mengambil ikon…
+TabMenu.invalidWebsite	Masukkan alamat HTTPS yang valid. HTTP, localhost, dan alamat loopback tidak didukung.
+TabMenu.websiteAuto	Sesuaikan dengan latar
+TabMenu.websiteLight	Latar terang
+TabMenu.websiteDark	Latar gelap
+TabMenu.websiteUnavailable	Ikon tidak ditemukan. Alamat mungkin salah, situs tidak dapat diakses, atau situs tidak menyediakan ikon yang sesuai.
+TabMenu.iconSaveFailed	Ikon tidak dapat disimpan.
 TabMenu.chooseEmoji	Pilih emoji atau teks…
 TabMenu.searchEmoji	Cari emoji
 TabMenu.emojiLoading	Memuat emoji…
@@ -160,7 +181,9 @@ TabMenu.iconCoffee	Istirahat
 TabMenu.currentIcon	Ikon saat ini
 TabMenu.tabIcon	Ikon tab
 TabMenu.systemTabIcons	Ikon Windows
-TabMenu.appTabIcons	Aplikasi yang terbuka
+TabMenu.appTabIcons	Ikon aplikasi
+TabMenu.pastedImage	Gambar yang ditempel
+TabMenu.customImage	Gambar khusus
 TabMenu.recentTabIcons	Ikon kustom terbaru
 TabMenu.iconApplication	Aplikasi
 TabMenu.iconInformation	Informasi

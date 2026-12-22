@@ -583,13 +583,66 @@ let main () =
                     |> List.filter(fun p -> p.A>128uy)
                 check (not brightest.IsEmpty && brightest |> List.forall(fun p -> p.R>200uy && p.G>200uy && p.B>200uy))
                       "RenderGrid with white ink did not render light pixels for dark mode"
-            for background in [Color.Black;Color.White] do
-                let tab = {active with displayInfo={active.displayInfo with icon=glyph; bgColor=Some background}}
+            let iconPixels icon background =
+                let tab = {active with displayInfo={active.displayInfo with icon=icon; bgColor=Some background}}
                 let sprite = (tab :> ISprite).children.list |> List.pick(fun (_,child) ->
                     match child with :? IconSprite as icon -> Some icon | _ -> None)
-                use pixels = (sprite :> ISprite).image.bitmap
+                (sprite :> ISprite).image.bitmap
+            for background in [Color.Black;Color.White] do
+                use pixels = iconPixels glyph background
                 let ink = [for y in 0..pixels.Height-1 do for x in 0..pixels.Width-1 do yield pixels.GetPixel(x,y)] |> List.maxBy(fun pixel -> pixel.A)
                 check (ink.A>0uy && TextContrast.ratio ink background>=4.5) "Text icon disappeared on a custom tab background"
+            do
+                let mark (color:Color) =
+                    use image = new Bitmap(32,32)
+                    use brush = new SolidBrush(color)
+                    using (Graphics.FromImage image) (fun g -> g.FillRectangle(brush,5,5,22,22))
+                    image.SetPixel(4,4,Color.FromArgb(15,70,0,0))
+                    GroupIconFile.websitePicture image
+                use black = mark (Color.FromArgb(23,21,21))
+                use white = mark Color.White
+                use green = mark Color.LimeGreen
+                use tile = new Bitmap(32,32)
+                using (Graphics.FromImage tile) (fun g -> g.Clear Color.Black)
+                use solid = GroupIconFile.websitePicture tile
+                using (Graphics.FromImage tile) (fun g -> g.FillRectangle(Brushes.White,0,0,16,16))
+                for y in 24..31 do for x in 0..31 do tile.SetPixel(x,y,Color.Transparent)
+                use shaded = GroupIconFile.websitePicture tile
+                check (GroupIconFile.isGlyph black && GroupIconFile.isGlyph white &&
+                       not (List.exists GroupIconFile.isGlyph [green;solid;shaded])) "Website contrast should only change transparent single-ink logos"
+                for background in [Color.FromArgb(40,40,43);Color.White;Color.FromArgb(114,114,114)] do
+                    for icon in [black;white] do
+                        use pixels = iconPixels icon background
+                        use menu = GroupIconFile.menuBitmapOn (Dpi.scale 16) icon "logo.png" background
+                        for bitmap in [pixels;menu] do
+                            let center = bitmap.GetPixel(bitmap.Width/2,bitmap.Height/2)
+                            check (center.A>240uy && bitmap.GetPixel(0,0).A<16uy &&
+                                   (System.Windows.Forms.SystemInformation.HighContrast || TextContrast.ratio center background>=TextContrast.minimum))
+                                  "A website logo lost contrast or transparency"
+                use red = mark Color.Red
+                use blue = mark Color.Blue
+                let prepared,alternate = GroupIconFile.prepareVariants (mark (Color.FromArgb(23,21,21))) None
+                TabIconImage.attach prepared blue TabIconLayout.CustomMain alternate
+                try
+                    for background,expected in [Color.White,Color.Black;Color.Black,Color.White;Color.White,Color.Black] do
+                        let selected = TabIconImage.onBackground prepared background
+                        check (obj.ReferenceEquals(selected,if background=Color.Black then alternate.Value else prepared) &&
+                               (GroupIconFile.glyphColor selected background Color.Red).IsEmpty)
+                              "The cached website icon was replaced or recoloured during painting"
+                        use pixels = iconPixels prepared background
+                        check (pixels.GetPixel(pixels.Width/2,pixels.Height/2).ToArgb()=expected.ToArgb() &&
+                               pixels.GetPixel(0,0).A=0uy && pixels.GetPixel(pixels.Width*4/5,pixels.Height*4/5).B>220uy)
+                              "Cached website ink lost the silhouette or badge"
+                finally TabIconImage.dispose prepared
+                let unchanged,other = GroupIconFile.prepareVariants green None
+                check (obj.ReferenceEquals(unchanged,green) && other.IsNone) "A coloured website image acquired generated variants"
+                TabIconImage.attach red blue TabIconLayout.CustomMain (Some green)
+                for background,isDark in [Color.Black,true; Color.White,false] do
+                    use pixels = iconPixels red background
+                    let middle = pixels.GetPixel(pixels.Width/2,pixels.Height/2)
+                    let badge = pixels.GetPixel(pixels.Width*4/5,pixels.Height*4/5)
+                    check ((if isDark then middle.G>150uy else middle.R>220uy) && badge.B>220uy)
+                          "Changing the tab fill did not switch the website icon while preserving its app badge"
             let floatingIcon indicator =
                 let tab = {active with appearance={active.appearance with tabStyle=FloatingTabs}
                                        displayInfo={active.displayInfo with activeIndicator=indicator}}

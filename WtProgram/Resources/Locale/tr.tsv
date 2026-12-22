@@ -122,6 +122,27 @@ TabMenu.iconPrinter	Yazıcı
 TabMenu.iconRecycle	Geri Dönüşüm Kutusu
 TabMenu.setTabIcon	Sekme simgesini ayarla
 TabMenu.setTaskbarIcon	Görev çubuğu simgesini ayarla
+TabMenu.customMain	Ana simge özel simge olsun
+TabMenu.originalMain	Ana simge özgün simge olsun
+TabMenu.customOnly	Yalnızca özel simge
+TabMenu.websiteIcons	Web sitesi simgesi seç…
+TabMenu.imageAddress	Görsel
+TabMenu.imageExample	Site veya görsel URL’si girin
+TabMenu.wholeImage	Tüm görsel
+TabMenu.cropImage	Kırp
+TabMenu.cropHint	Taşımak için çerçeveyi, boyut için köşeyi sürükleyin.
+TabMenu.imageHint	Simgeyi almak için site URL’sini veya görseli kullanmak için görsel URL’sini girin. Ctrl+V ile görsel de yapıştırabilirsiniz.
+TabMenu.svgUnsupported	SVG yüklenemedi. Yalnızca basit statik şekiller desteklenir. PNG veya ICO deneyin.
+TabMenu.webpUnsupported	WebP desteklenmiyor. PNG, JPEG, GIF, BMP veya ICO bağlantısı kullanın.
+TabMenu.imageUnavailable	Görsel yüklenemedi. En fazla 4 MB ve her kenarı en fazla 4096 piksel olan bir görselin doğrudan bağlantısını kullanın.
+TabMenu.getWebsiteIcon	Simgeyi al
+TabMenu.fetchingIcon	Simge alınıyor…
+TabMenu.invalidWebsite	Geçerli bir HTTPS adresi girin. HTTP, localhost ve geri döngü adresleri desteklenmez.
+TabMenu.websiteAuto	Arka plana göre
+TabMenu.websiteLight	Açık arka plan
+TabMenu.websiteDark	Koyu arka plan
+TabMenu.websiteUnavailable	Simge alınamadı. Adres yanlış olabilir, siteye erişilemiyor olabilir veya site uygun bir simge sunmuyor olabilir.
+TabMenu.iconSaveFailed	Simge kaydedilemedi.
 TabMenu.chooseEmoji	Emoji veya metin seç…
 TabMenu.searchEmoji	Emoji ara
 TabMenu.emojiLoading	Emojiler yükleniyor…
@@ -160,7 +181,9 @@ TabMenu.iconCoffee	Mola
 TabMenu.currentIcon	Geçerli simge
 TabMenu.tabIcon	Sekme simgesi
 TabMenu.systemTabIcons	Windows simgeleri
-TabMenu.appTabIcons	Açık uygulamalar
+TabMenu.appTabIcons	Uygulama simgeleri
+TabMenu.pastedImage	Yapıştırılan görsel
+TabMenu.customImage	Özel görsel
 TabMenu.recentTabIcons	Son kullanılan özel simgeler
 TabMenu.iconApplication	Uygulama
 TabMenu.iconInformation	Bilgi

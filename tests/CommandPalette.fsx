@@ -69,6 +69,7 @@ let main() =
         let called (text:string) = calls |> Seq.contains text
         let names = ConcurrentDictionary<IntPtr,string>()
         let tabColors = ConcurrentDictionary<IntPtr,TabColorChoice>()
+        let layouts = System.Collections.Concurrent.ConcurrentDictionary<IntPtr,TabIconLayout>()
         let tabIcons = ConcurrentDictionary<IntPtr,string>()
         /// The colour the program keeps for the group, as a group made by hand would.
         let groupColor = ref (None : TabColorChoice option)
@@ -91,6 +92,8 @@ let main() =
                 | Some name -> names.[hwnd] <- name
                 | None -> names.TryRemove(hwnd) |> ignore
             member _.getWindowNameOverride hwnd = match names.TryGetValue hwnd with | true,name -> Some name | _ -> None
+            member _.getTabIconLayout hwnd = layouts.GetOrAdd(hwnd,TabIconLayout.CustomMain)
+            member _.setTabIconLayouts(windows,layout) = for hwnd in windows do layouts.[hwnd] <- layout
             member _.getTabIcon hwnd = match tabIcons.TryGetValue hwnd with | true,path -> Some path | _ -> None
             member _.setTabIcons(windows,path) =
                 for hwnd in windows do
@@ -373,6 +376,10 @@ let main() =
             let options = choicesOf "tab-icon" active
             note ((options |> List.find(fun item -> item.label=tr Strings.TabMenu.restoreTabIcon)).detail="") "Restore icon was shown as a checked state instead of an action"
             note (options |> List.exists(fun item -> item.label=tr Strings.TabMenu.restoreTabIcon)) "The icon picker omitted restore"
+            let layout text = choicesOf "tab-icon" active |> List.find(fun item -> item.label=tr text)
+            (layout Strings.TabMenu.customOnly).run() |> ignore
+            settle active
+            note ((layout Strings.TabMenu.customOnly).detail="✓" && (layout Strings.TabMenu.customMain).detail="") "Tab icon layout did not update"
             match options.Head.run() with
             | Choose icons ->
                 let shortcut = (Commands.byShortcut icons.Head.shortcutKey.Value).Value
@@ -1219,6 +1226,7 @@ let main() =
             note ((Commands.find "change-group-icon").Value.enabled active && (Commands.find "restore-group-icon").Value.enabled active)
                  "The group's taskbar icon commands stay dimmed once its icons are combined"
             let taskbarIcons = choicesOf "change-group-icon" active
+            note (taskbarIcons |> List.exists(fun item -> item.label=tr Strings.TabMenu.websiteIcons)) "Missing website icon picker"
             note (taskbarIcons |> List.exists(fun item -> item.label=tr Strings.TabMenu.chooseEmoji)) "Missing direct emoji picker"
             note (taskbarIcons |> List.exists(fun item -> item.label=tr Strings.TabMenu.restoreTaskbarIcon && item.detail="")) "Taskbar picker omitted its restore action"
             match taskbarIcons.Head.run() with

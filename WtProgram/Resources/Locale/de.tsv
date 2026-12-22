@@ -122,6 +122,27 @@ TabMenu.iconPrinter	Drucker
 TabMenu.iconRecycle	Papierkorb
 TabMenu.setTabIcon	Tabsymbol festlegen
 TabMenu.setTaskbarIcon	Taskleistensymbol festlegen
+TabMenu.customMain	Eigenes Symbol als Hauptsymbol
+TabMenu.originalMain	Original als Hauptsymbol
+TabMenu.customOnly	Nur eigenes Symbol
+TabMenu.websiteIcons	Website-Symbol auswählen…
+TabMenu.imageAddress	Bild
+TabMenu.imageExample	Website- oder Bild-URL eingeben
+TabMenu.wholeImage	Ganzes Bild
+TabMenu.cropImage	Zuschnitt
+TabMenu.cropHint	Rahmen verschieben oder Größe an den Ecken ändern.
+TabMenu.imageHint	Geben Sie die Website-URL für das Symbol oder die Bild-URL für das Bild ein. Mit Strg+V können Sie ein Bild einfügen.
+TabMenu.svgUnsupported	SVG konnte nicht geladen werden. Nur einfache statische Formen werden unterstützt. Versuchen Sie PNG oder ICO.
+TabMenu.webpUnsupported	WebP wird nicht unterstützt. Verwenden Sie einen Link zu PNG, JPEG, GIF, BMP oder ICO.
+TabMenu.imageUnavailable	Bild konnte nicht geladen werden. Direkten Bildlink verwenden, maximal 4 MB und 4096 Pixel pro Seite.
+TabMenu.getWebsiteIcon	Symbol abrufen
+TabMenu.fetchingIcon	Symbol wird abgerufen…
+TabMenu.invalidWebsite	Gültige HTTPS-Adresse eingeben. HTTP, localhost und Loopback-Adressen werden nicht unterstützt.
+TabMenu.websiteAuto	An Hintergrund anpassen
+TabMenu.websiteLight	Heller Hintergrund
+TabMenu.websiteDark	Dunkler Hintergrund
+TabMenu.websiteUnavailable	Kein Symbol gefunden. Die Adresse könnte falsch sein, die Website ist nicht erreichbar oder bietet kein passendes Symbol an.
+TabMenu.iconSaveFailed	Das Symbol konnte nicht gespeichert werden.
 TabMenu.chooseEmoji	Emoji oder Text auswählen…
 TabMenu.searchEmoji	Emojis suchen
 TabMenu.emojiLoading	Emojis werden geladen…
@@ -160,7 +181,9 @@ TabMenu.iconCoffee	Pause
 TabMenu.currentIcon	Aktuelles Symbol
 TabMenu.tabIcon	Tabsymbol
 TabMenu.systemTabIcons	Windows-Symbole
-TabMenu.appTabIcons	Geöffnete Anwendungen
+TabMenu.appTabIcons	Anwendungssymbole
+TabMenu.pastedImage	Eingefügtes Bild
+TabMenu.customImage	Eigenes Bild
 TabMenu.recentTabIcons	Zuletzt verwendete eigene Symbole
 TabMenu.iconApplication	App
 TabMenu.iconInformation	Information

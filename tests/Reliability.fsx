@@ -37,6 +37,12 @@ let main() =
     TabIconChoices.remember "builtin:warning" history
     let recent = TabIconChoices.recent history
     check (recent.Length=10 && recent.Head="c:/ICONS/12.png") "Recent icons were not bounded and deduplicated"
+    let glyph value = EmojiChoice.prefix+value
+    for value in ["👩‍💻";"A";"a";"文";"👩‍💻"] do TabIconChoices.remember (glyph value) history
+    TabIconChoices.remember "builtin:warning" history
+    let expected = ["👩‍💻";"文";"a";"A"] |> List.map(fun text -> glyph text,text)
+    check ((TabIconChoices.recent history).Length=10 && GroupIconFile.recentItems history=expected)
+          "Recent glyphs should preserve case and joined emoji, move repeats first and exclude Windows icons"
     for path,_,_ in TabIconChoices.builtins do
         match GroupIconFile.load path with
         | Some icon -> icon.Dispose()
@@ -82,20 +88,20 @@ let main() =
     | None -> failwith "Windows apps icon did not load"
     let customWindow = IntPtr 123
     let identity hwnd = if hwnd=customWindow then Some(42,100L,17L) else None
-    let custom = customWindow,Some "game",Some(PaletteColor 2),Some "custom.png"
+    let custom = customWindow,Some "game",Some(PaletteColor 2),Some "custom.png",TabIconLayout.OriginalMain
     let root = JObject(JProperty("windowCustomizations",WindowCustomizations.write identity [custom]))
     check (WindowCustomizations.read identity root=[custom]) "Window name and colour did not survive serialization"
     check ((WindowCustomizations.read (fun _ -> Some(42,101L,17L)) root).IsEmpty) "A reused process inherited a window's custom name or colour"
     check ((WindowCustomizations.read (fun _ -> None) root).IsEmpty) "A closed window's customizations were restored"
     check ((WindowCustomizations.read (fun _ -> Some(42,100L,18L)) root).IsEmpty) "A reused HWND inherited another window's customizations"
-    let cleared = JObject(JProperty("windowCustomizations",WindowCustomizations.write identity [customWindow,None,None,None]))
+    let cleared = JObject(JProperty("windowCustomizations",WindowCustomizations.write identity [customWindow,None,None,None,TabIconLayout.CustomMain]))
     check ((WindowCustomizations.read identity cleared).IsEmpty) "Resetting a name and colour left saved overrides"
 
-    let iconOnly = customWindow,None,None,Some "custom.png"
+    let iconOnly = customWindow,None,None,Some "custom.png",TabIconLayout.CustomOnly
     let iconRoot = JObject(JProperty("windowCustomizations",WindowCustomizations.write identity [iconOnly]))
     check (WindowCustomizations.read identity iconRoot=[iconOnly]) "An icon-only customization was lost"
     let legacy = JObject(JProperty("windowCustomizations",JArray(JObject(JProperty("hwnd",123),JProperty("pid",42),JProperty("started",100L),JProperty("stamp",17L),JProperty("name","legacy")))))
-    check (WindowCustomizations.read identity legacy=[customWindow,Some "legacy",None,None]) "Old customizations without an icon stopped loading"
+    check (WindowCustomizations.read identity legacy=[customWindow,Some "legacy",None,None,TabIconLayout.CustomMain]) "Old customizations without an icon stopped loading"
     let picture = IO.Path.Combine(IO.Path.GetTempPath(),Guid.NewGuid().ToString()+".png")
     try
         use bitmap = new Drawing.Bitmap(64,64)
@@ -118,6 +124,11 @@ let main() =
         check (composed.GetPixel(8,8).R>240uy && composed.GetPixel(56,56).B>240uy) "Custom tab icon lost its original bottom-right badge"
         check (composed.GetPixel(24,24).R>240uy && composed.GetPixel(45,45).R>240uy && composed.GetPixel(46,46).B>240uy && composed.GetPixel(60,8).R>240uy && composed.GetPixel(76,76).B>240uy) "The app badge did not project beyond the custom picture at the bottom right"
         check (obj.ReferenceEquals(custom,cache.get(customWindow,Some picture,original))) "An unchanged tab icon was recreated"
+        use reversed = render (cache.get(customWindow,Some picture,original,TabIconLayout.OriginalMain))
+        check (reversed.GetPixel(8,8).B>240uy && reversed.GetPixel(76,76).R>240uy) "The custom badge did not swap places with the original icon"
+        let plain = cache.get(customWindow,Some picture,original,TabIconLayout.CustomOnly)
+        use alone = render plain
+        check (alone.GetPixel(56,56).R>240uy && alone.GetPixel(76,76).A=0uy && TabIconImage.overhang plain 16=0) "A hidden badge still took space"
         check (obj.ReferenceEquals(original,cache.get(customWindow,None,original))) "Restoring a tab icon did not return its original"
         check (obj.ReferenceEquals(original,cache.get(customWindow,Some(picture+".missing"),original))) "A missing custom icon did not fall back to the original"
         let coffee = cache.get(customWindow,Some (EmojiChoice.prefix+"☕"),original)
@@ -147,7 +158,7 @@ let main() =
     check (not(WindowCustomizations.cleanup mixed pending.Value)) "Startup cleanup overwrote a newer reset"
     // Compare the old restore-only scan with restore plus cleanup planning; JSON parsing and disk IO are outside this measurement.
     for count in [100;1000] do
-        let data = [1..count] |> List.map(fun n -> IntPtr n,Some "game",Some(PaletteColor 2),None)
+        let data = [1..count] |> List.map(fun n -> IntPtr n,Some "game",Some(PaletteColor 2),None,TabIconLayout.CustomMain)
         let all _ = Some(42,100L,17L)
         let sample = JObject(JProperty("windowCustomizations",WindowCustomizations.write all data))
         for stale in [false;true] do

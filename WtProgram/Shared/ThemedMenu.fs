@@ -184,6 +184,7 @@ type ThemeMenuRenderer(p:SettingsPalette) =
     /// Marks a note's item, drawn inset under the item it is about.
     static member noteTag = box "note"
     static member noteInset = Dpi.scale 14
+    static member inlineWidth (image:Image) = image.Width + Dpi.scale 6
     /// The ink of a chosen item's tick: the accent, or the text's where the item cannot be taken.
     member private _.tickInk (item:ToolStripItem) =
         if not item.Enabled || SystemInformation.HighContrast then textColor item else p.accentText
@@ -198,7 +199,16 @@ type ThemeMenuRenderer(p:SettingsPalette) =
         if label then
             let r = e.TextRectangle
             let inset = Dpi.scale 10 - (if isNote then ThemeMenuRenderer.noteInset else 0)
-            e.TextRectangle <- Rectangle(r.X-inset,r.Y,r.Width+inset,r.Height)
+            let offset =
+                match e.Item.Tag with
+                | :? Image as image ->
+                    // Match the leading padding of the text drawn by TextRenderer.
+                    let x = r.X-inset+e.Item.Font.Height/6
+                    e.Graphics.DrawImageUnscaled(image,x,(e.Item.Height-image.Height)/2)
+                    ThemeMenuRenderer.inlineWidth image
+                | _ -> 0
+            // The item already reserves the preview width in its right padding.
+            e.TextRectangle <- Rectangle(r.X-inset+offset,r.Y,r.Width+inset,r.Height)
         base.OnRenderItemText(e)
     /// A submenu's arrow as a chevron in the tick's stroke, as Windows 11 draws it, in place of
     /// the renderer's small filled triangle.
@@ -509,12 +519,17 @@ type ThemedContextMenu(items:List2<ContextMenuItem>,closed:unit -> unit,?ownsFor
                     // Drawn at its own size in the gutter, not scaled to it: a tab colour swatch
                     // fills the gutter's width and carries its own mark; a square image is marked here.
                     let wide = source.bitmap.Width>source.bitmap.Height
-                    let copy = if stackWidth.IsNone && entry.Checked && not wide then MenuImages.checkedCopy source.bitmap else new Bitmap(source.bitmap)
+                    let beside = List.contains MenuItemFlags.inlineImage flags
+                    let copy = if stackWidth.IsNone && entry.Checked && not wide && not beside then MenuImages.checkedCopy source.bitmap else new Bitmap(source.bitmap)
                     images.Add(copy)
-                    entry.ImageScaling <- ToolStripItemImageScaling.None
-                    entry.Image <- copy
+                    if beside then
+                        entry.Tag <- copy
+                        entry.Padding <- Padding(0,0,ThemeMenuRenderer.inlineWidth copy,0)
+                    else
+                        entry.ImageScaling <- ToolStripItemImageScaling.None
+                        entry.Image <- copy
                     // A tick in a swatch is small: the chosen colour's name is bold as well.
-                    if entry.Checked && wide then entry.Font <- boldFont)
+                    if entry.Checked && (wide || beside) then entry.Font <- boldFont)
                 let stays = flags |> List.contains MenuItemFlags.staysOpen
                 click |> Option.iter(fun run ->
                     if stays then

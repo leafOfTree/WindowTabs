@@ -157,6 +157,7 @@ let main() =
         let autoGroupingOn = ref false
         let mutable workspaceWindows = List2<IntPtr>()
         let mutable overrides : Map<IntPtr,TabColorChoice> = Map.empty
+        let mutable iconLayouts : Map<IntPtr,TabIconLayout> = Map.empty
         let mutable icons : Map<IntPtr,string> = Map.empty
         let mutable moveSelection = []
         let mutable colourSaves,iconSaves = 0,0
@@ -169,6 +170,9 @@ let main() =
             member _.shutdown() = ()
             member _.setWindowNameOverride _ = ()
             member _.getWindowNameOverride _ = None
+            member _.getTabIconLayout hwnd = defaultArg (iconLayouts.TryFind hwnd) TabIconLayout.CustomMain
+            member _.setTabIconLayouts(windows,value) =
+                for hwnd in windows do iconLayouts <- iconLayouts.Add(hwnd,value)
             member _.getTabIcon hwnd = icons.TryFind hwnd
             member _.setTabIcons(windows,value) =
                 iconSaves <- iconSaves+1
@@ -518,6 +522,13 @@ let main() =
                     choices.ShowDropDown()
                     choices.DropDownItems.[0].PerformClick())
                 check (icons.Count=2 && icons.[a]=icons.[b] && iconSaves=beforeIcons+1) "An icon missed a selected tab or saved more than once"
+                withMenu b (fun menu ->
+                    let icon = find Strings.TabMenu.tabIcon menu.Items
+                    icon.ShowDropDown()
+                    (find Strings.TabMenu.customOnly icon.DropDownItems).PerformClick())
+                // Layout actions run after the menu has closed.
+                pumpUntilShowing "The icon layout did not follow the selected tabs" (fun () -> sprintf "%A" iconLayouts)
+                    (fun () -> iconLayouts=Map.ofList [a,TabIconLayout.CustomOnly;b,TabIconLayout.CustomOnly])
                 withMenu b (fun menu ->
                     let icon = find Strings.TabMenu.tabIcon menu.Items
                     icon.ShowDropDown()

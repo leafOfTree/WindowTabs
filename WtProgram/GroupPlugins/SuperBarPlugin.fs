@@ -213,6 +213,10 @@ module TaskbarProxies =
 module GroupIconImage =
     /// The most apps one icon shows.
     let maxApps = 4
+    let taskbarSurface() =
+        if SystemInformation.HighContrast then SystemColors.Window
+        elif ThemeService.taskbarIsDark() then Color.FromArgb(56,56,56)
+        else Color.FromArgb(232,232,232)
     let compose (size:int) (app:Bitmap) (others:Bitmap list) =
         let canvas = new Bitmap(size,size,PixelFormat.Format32bppArgb)
         use g = Graphics.FromImage(canvas)
@@ -256,8 +260,7 @@ module GroupIconImage =
             // own, so an icon drawn on nothing, as some apps' are, neither shows the one behind
             // through it nor fades into the taskbar.
             // The taskbar's own shade, which follows the system's theme, not the tabs' setting.
-            let plate = if ThemeService.systemIsDark() then Color.FromArgb(56,56,56) else Color.FromArgb(232,232,232)
-            use plateBrush = new SolidBrush(plate)
+            use plateBrush = new SolidBrush(taskbarSurface())
             rest |> List.indexed |> List.rev |> List.iter(fun (index,icon) ->
                 let box = Rectangle(left+index*step,top,side,side)
                 let radius = max 2 (side/6)
@@ -1015,6 +1018,14 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
     /// windows or the chosen pictures change.
     let mutable customIcon : (string * Icon) option = None
     let mutable customIconKnown = false
+    let mutable iconSurface = Color.Empty
+    let loadCustomIcon path =
+        customIcon |> Option.iter(fun (_,icon) -> icon.Dispose())
+        iconSurface <- Color.Empty
+        let surface() =
+            iconSurface <- GroupIconImage.taskbarSurface()
+            iconSurface
+        customIcon <- path |> Option.bind(fun path -> GroupIconFile.loadPicture surface path |> Option.map(fun icon -> path,icon))
     let mutable iconSubscription : IDisposable option = None
     /// The preview last shown as active, None while the group is not in front.
     let mutable activePreview : IntPtr option = None
@@ -1323,9 +1334,7 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
             let path = try Services.program.groupIcon member' with _ -> None
             match path,customIcon with
             | Some path,Some(file,_) when file=path -> ()
-            | _ ->
-                customIcon |> Option.iter(fun (_,icon) -> icon.Dispose())
-                customIcon <- path |> Option.bind(fun path -> GroupIconFile.load path |> Option.map(fun icon -> path,icon))
+            | _ -> loadCustomIcon path
         customIcon |> Option.map snd
 
     member this.onAdded(hwnd) =
@@ -1465,8 +1474,7 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
             if taskbarButton <> null then
                 (taskbarButton :> IDisposable).Dispose()
                 taskbarButton <- null
-            customIcon |> Option.iter(fun (_,icon) -> icon.Dispose())
-            customIcon <- None
+            loadCustomIcon None
 
     interface IPlugin with
         member x.init() =
@@ -1480,6 +1488,12 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
                     if not disposed then
                         customIconKnown <- false
                         this.updateTaskbar())))
+            let theme = ThemeService.changed.Subscribe(fun () ->
+                group.invokeAsync(fun () ->
+                    if not disposed && not iconSurface.IsEmpty && iconSurface<>GroupIconImage.taskbarSurface() then
+                        loadCustomIcon (customIcon |> Option.map fst)
+                        this.updateTaskbar()))
+            group.exited.Add(fun _ -> theme.Dispose())
             this.wtGroup.foregroundChanged.Add this.onForegroundChanged
             this.wtGroup.tabInfoChanged.Add(fun _ -> this.updateTaskbar())
             this.wtGroup.added.Add this.onAdded

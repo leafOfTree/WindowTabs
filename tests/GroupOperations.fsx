@@ -159,6 +159,348 @@ let checkEmojiLanguages() =
                 check (labels.["🍎"]="लाल सेब") "An emoji tooltip should not list search synonyms"
     finally Localization.setPreference "system"
 
+let checkWebsitePicker (host:Form) =
+    let site = Uri("https://example.com/")
+    let pageUrl = Uri(site,"secret?key=42")
+    check (WebsiteIcons.imageAddress " example.com/secret?key=42#private "=Some pageUrl) "Full URL lost its path or query"
+    let find read url =
+        WebsiteIcons.find (fun address limit -> async {
+            let! response = read address limit
+            return response |> Option.map(fun (location,data) -> location,"",data) }) url
+    for invalid in ["";"not a site";"file:///C:/logo.png";"ftp://example.com";"https://user:pass@example.com/"] do
+        check ((WebsiteIcons.imageAddress invalid).IsNone) "Website picker accepted credentials or a non-web address"
+    check (WebsiteIcons.allowed site (Uri("https://www.example.com/icon.png")) &&
+           not(WebsiteIcons.allowed site (Uri("https://example.com.other.invalid/"))) &&
+           not(WebsiteIcons.allowed site (Uri("http://example.com/"))) &&
+           not(WebsiteIcons.allowed site (Uri("https://example.com:8443/")))) "Unsafe site icon redirect"
+    for input in ["http://example.com";"http://example.com/logo.png";"localhost";"https://localhost./"
+                  "https://test.localhost";"127.0.0.2";"127.1";"2130706433";"0.0.0.0";"https://[::1]/"
+                  "https://[::ffff:127.0.0.1]/image.png";"https://[::]/"] do
+        check ((WebsiteIcons.imageAddress input).IsNone) ("Unsafe website address: "+input)
+    let ip (value:string) = System.Net.IPAddress.Parse value
+    for address in ["10.1.2.3";"192.168.1.1";"172.16.1.2";"198.18.0.1";"fd00::1"] do
+        let remote = WebsiteIcons.endpoint (Uri(site,"a.png?q=42")) [|ip address|]
+        check (remote.IsSome && remote.Value.PathAndQuery="/a.png?q=42" && ip remote.Value.IdnHost=ip address)
+              "HTTPS intranet address or image query lost"
+    for address in ["127.0.0.1";"127.1.2.3";"::1";"::ffff:127.0.0.1"] do
+        check ((WebsiteIcons.endpoint site [|ip "10.0.0.1";ip address|]).IsNone) "Mixed DNS answers allowed loopback"
+    let png color =
+        use image = new Bitmap(16,16)
+        use g = Graphics.FromImage image
+        g.Clear color
+        use stream = new MemoryStream()
+        image.Save(stream,Imaging.ImageFormat.Png)
+        stream.ToArray()
+    let red,blue = png Color.Red,png Color.Blue
+    let svg body = Text.Encoding.UTF8.GetBytes ($"""<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">{body}</svg>""")
+    let mark = svg """<title>Test</title><path d="M2 2H14V14H2Z" fill="#858585"/><path d="M6 6H14V14H6Z" fill="#F5F5F5"/>"""
+    let svgSite = Uri("https://windowtabs.app/")
+    let svgUrl = Uri(svgSite,"assets/site/logo.svg")
+    let siteIcon bytes =
+        let read (url:Uri) _ = async {
+            if url=svgSite then return Some(url,Text.Encoding.UTF8.GetBytes """<link rel="icon" href="assets/site/logo.svg">""")
+            elif url=svgUrl then return Some(url,bytes)
+            else return Some(url,red) }
+        (find read svgSite |> Async.RunSynchronously).Value
+    let rendered = siteIcon mark
+    use svgStream = new MemoryStream(rendered.light)
+    use logo = new Bitmap(svgStream)
+    check (logo.Width=256 && logo.GetPixel(0,0).A=0uy && logo.GetPixel(64,64).R=133uy && logo.GetPixel(160,160).R=245uy)
+          "SVG website icon lost its viewBox, transparent background or path colors"
+    let encoded = WebsiteIcons.fromBase64 ("data:image/svg+xml;base64,"+Convert.ToBase64String mark)
+    check (encoded.IsSome && encoded.Value.direct && encoded.Value.light=rendered.light) "Base64 SVG was not rasterized"
+    for bad in [svg "<script/>";svg """<image href="https://example.com/file"/>""";svg "";svg "<g>"
+                Text.Encoding.UTF8.GetBytes """<!DOCTYPE svg><svg xmlns="http://www.w3.org/2000/svg"><rect width="5" height="5"/></svg>"""] do
+        check ((WebsiteIcons.normalize bad).IsNone && (siteIcon bad).light=(WebsiteIcons.normalize red).Value)
+              "Invalid or unsupported SVG blocked the fallback icon"
+    let directUrl = Uri("https://avatars.example.com/u/123?v=4&size=64")
+    let imageRequests = ResizeArray<Uri>()
+    let readImage (url:Uri) limit = async {
+        imageRequests.Add url
+        check (limit=4*1024*1024+1) "Unbounded image download"
+        return Some(url,blue) }
+    let imageResult = find readImage directUrl |> Async.RunSynchronously
+    check (imageResult.Value.direct && List.ofSeq imageRequests=[directUrl]) "Extensionless image fetched twice or treated as a page"
+    for width,height in [800,400;400,800] do
+        use original = new Bitmap(width,height)
+        use graphics = Graphics.FromImage(original)
+        graphics.Clear(Color.Red)
+        use stream = new MemoryStream((WebsiteIcons.fromBitmap original).Value.light)
+        use scaled = new Bitmap(stream)
+        use icon = GroupIconFile.picture scaled
+        use square = icon.ToBitmap()
+        let center = square.Width/2
+        let top = square.GetPixel(center,center/4).A
+        let left = square.GetPixel(center/4,center).A
+        check (scaled.Width*height=scaled.Height*width && square.GetPixel(center,center).R=255uy &&
+               (if width>height then top=0uy && left=255uy else left=0uy && top=255uy))
+              "Non-square image was stretched or cropped"
+    let html = """<!-- <link rel=icon href=/comment.png> -->
+        <script>var sample = '<link rel=icon href=/script.png>';</script>
+        <link rel="icon" href="https://other.invalid/tracker.png">
+        <link rel=apple-touch-icon href=/apple.png>
+        <LINK HREF='assets/mark.png?a=1&amp;b=2' REL='shortcut ICON'>"""
+    let requests = ResizeArray<Uri>()
+    let read (url:Uri) _ = async {
+        requests.Add url
+        if url=site then return Some(Uri(site,"start/"),Text.Encoding.UTF8.GetBytes html)
+        elif url.AbsolutePath="/favicon.ico" then return Some(url,Text.Encoding.UTF8.GetBytes "not a picture")
+        else return Some(url,red) }
+    let found = find read site |> Async.RunSynchronously
+    check (found.IsSome && found.Value.dark.IsNone && List.ofSeq requests=[site;Uri(site,"start/assets/mark.png?a=1&b=2")])
+          "Website icon fallback ignored relative links, declared a wrong origin or downloaded extra resources"
+    let lookup address markup =
+        requests.Clear()
+        let read (url:Uri) _ = async {
+            requests.Add url
+            if url=address then return Some(url,Text.Encoding.UTF8.GetBytes(markup:string))
+            elif url.AbsolutePath.Contains("dark") then return Some(url,blue)
+            else return Some(url,red) }
+        (find read address |> Async.RunSynchronously).Value
+    let disguised = lookup (Uri(site,"folder/image.png?x=1")) """<html><link rel="icon" href="page.ico"></html>"""
+    check (not disguised.direct && requests.[1]=Uri(site,"folder/page.ico")) "Image suffix overrode page content"
+    let variants = lookup site """<link rel="icon" href="/fallback.png">
+        <link rel="icon" href="/16.png"><link rel="icon" href="/32.png"><link rel="icon" href="/64.png">
+        <link rel="icon" media="(prefers-color-scheme: dark)" href="/dark.png">
+        <link rel="icon" media="screen and (prefers-color-scheme:light)" href="/light.png">"""
+    check (variants.dark.IsSome && List.ofSeq requests=[site;Uri(site,"light.png");Uri(site,"dark.png")])
+          "The site’s light and dark icons should take precedence over its default"
+    let shared = lookup site """<link rel="icon" href="/same.png">
+        <link rel="icon" media="(prefers-color-scheme: dark)" href="/same.png">"""
+    check (shared.dark.IsNone && List.ofSeq requests=[site;Uri(site,"same.png")])
+          "A shared image was requested twice or offered as two distinct versions"
+    let github = lookup (Uri("https://github.com/")) "<html></html>"
+    check (github=variants && List.ofSeq requests=[Uri("https://github.com/");Uri("https://github.githubassets.com/favicons/favicon.png");Uri("https://github.githubassets.com/favicons/favicon-dark.png")])
+          "GitHub's theme-specific assets should be fetched without running page scripts"
+    let similar = Uri("https://github.com.example.org/")
+    let fallback = lookup similar """<link rel="icon" media="(prefers-color-scheme: dark)" href="https://github.githubassets.com/favicons/favicon-dark.png">"""
+    check (fallback.dark.IsNone && List.ofSeq requests=[similar;Uri(similar,"favicon.ico")])
+          "Another site reached the GitHub asset host or missed its own default icon"
+
+    let folder = Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString("N"))
+    let calls = Collections.Concurrent.ConcurrentQueue<Uri*CancellationToken>()
+    let fetch (url:Uri) token = async {
+        calls.Enqueue(url,token)
+        if url.Host="old.example" then
+            do! Async.Sleep 350
+            return Some {variants with light=blue;dark=None}
+        elif url.Host="missing.example" then return None
+        elif url.Host="pair.example" then return Some variants
+        elif url=directUrl then return! find readImage url
+        else return found }
+    let mutable clip = DataObject()
+    let picker = WebsiteIconPicker(fetch,folder,clipboard=(fun () -> clip :> System.Windows.Forms.IDataObject)) :> IWebsiteIconPicker
+    use timer = new System.Windows.Forms.Timer(Interval=40)
+    let timeout = Stopwatch.StartNew()
+    let mutable step = 0
+    let mutable ready = 0L
+    let mutable problem = None
+    let snapshot (form:Form) name =
+        use image = new Bitmap(form.Width,form.Height)
+        form.DrawToBitmap(image,Rectangle(Point.Empty,form.Size))
+        image.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug","website-"+name+".png"),Imaging.ImageFormat.Png)
+    timer.Tick.Add(fun _ ->
+        for form in Application.OpenForms |> Seq.cast<Form> |> Seq.toArray do
+            if form.Text=(tr Strings.TabMenu.websiteIcons).TrimEnd('…') then
+                let fail message = problem <- Some message; form.Close()
+                try
+                    let address = form.Controls.Find("website-address",true).[0] :?> TextBox
+                    let get = form.Controls.Find("get-website-icon",true).[0] :?> Button
+                    let status = form.Controls.Find("website-status",true).[0]
+                    let pasteText (text:string) =
+                        clip <- DataObject()
+                        clip.SetText(text)
+                        address.Paste()
+                    if timeout.ElapsedMilliseconds>6000L then fail (sprintf "Website picker timed out at step %d" step)
+                    else
+                        match step with
+                        | 0 ->
+                            let globe = form.Controls.Find("website-preview",true).[0]
+                            let mutable invalidations = 0
+                            globe.Invalidated.Add(fun _ -> invalidations <- invalidations+1)
+                            for c in "example.com" do address.AppendText(string c)
+                            check (invalidations=0 && get.Enabled) "Typing repainted the unchanged website icon placeholder"
+                            address.Text <- "file:///C:/logo.png"
+                            get.PerformClick()
+                            check (status.Text=tr Strings.TabMenu.invalidWebsite && calls.IsEmpty) "Invalid address contacted a site"
+                            check calls.IsEmpty "Typing a website address sent a request"
+                            for blocked in ["http://example.com";"https://127.0.0.1/logo.png"] do
+                                pasteText blocked
+                                check (calls.IsEmpty && status.Text=tr Strings.TabMenu.invalidWebsite) "Blocked paste started a request"
+                            pasteText "old.example"
+                            step <- 1
+                        | 1 when calls.Count=1 ->
+                            pasteText "https://missing.example/"
+                            check ((snd (calls.ToArray().[0])).IsCancellationRequested) "Pasting a new address did not cancel the old request"
+                            step <- 2
+                        | 2 when status.Text=tr Strings.TabMenu.websiteUnavailable ->
+                            snapshot form "error"
+                            pasteText " example.com/secret?key=42#private "
+                            step <- 3
+                        | 3 when status.Text="example.com" ->
+                            ready <- timeout.ElapsedMilliseconds
+                            step <- 4
+                        | 4 when timeout.ElapsedMilliseconds-ready>400L ->
+                            timer.Stop()
+                            check (not (form.Controls.Find("website-auto",true).[0].Visible)) "A single icon offered duplicate theme choices"
+                            check (calls.Count=3 && fst (calls.ToArray().[2])=pageUrl && status.Text="example.com")
+                                  "An outdated request replaced the preview or the page URL was truncated"
+                            check (not(Directory.Exists folder)) "Previewing a website icon saved it without confirmation"
+                            check (address.Text.Contains("secret?key=42")) "The picker discarded the full URL"
+                            form.AcceptButton.PerformClick()
+                        | 5 ->
+                            address.Text <- "pair.example"
+                            get.PerformClick()
+                            step <- 6
+                        | 6 when status.Text="pair.example" ->
+                            timer.Stop()
+                            let radio name = form.Controls.Find(name,true).[0] :?> RadioButton
+                            check ((radio "website-auto").Visible && (radio "website-auto").Checked) "Both icons should be available with automatic switching selected"
+                            snapshot form "choices"
+                            (radio "website-dark").PerformClick()
+                            check ((radio "website-dark").Checked && not (radio "website-auto").Checked) "Manual selection did not replace automatic switching"
+                            form.AcceptButton.PerformClick()
+                        | 7 ->
+                            check (form.Controls.Find("image-mode",true).Length=0 && form.Controls.Find("website-mode",true).Length=0)
+                                  "Website and image addresses should share one input"
+                            pasteText (directUrl.AbsoluteUri+"#fragment")
+                            step <- 8
+                        | 8 when status.Text=directUrl.Host ->
+                            timer.Stop()
+                            check (calls.Count=5 && fst (calls.ToArray().[4])=directUrl && imageRequests.Count=2)
+                                  "The direct request lost its path or used the website lookup"
+                            snapshot form "direct"
+                            form.AcceptButton.PerformClick()
+                        | 9 ->
+                            timer.Stop()
+                            let paste (format:string) (value:obj) =
+                                clip <- DataObject()
+                                clip.SetData(format,false,value)
+                                address.Paste()
+                            let valid() =
+                                check (address.Text="" && status.Text=tr Strings.TabMenu.imageAddress && form.AcceptButton<>get && calls.Count=5)
+                                      "Clipboard image did not preview locally"
+                            use stream = new MemoryStream(red)
+                            paste DataFormats.Bitmap (new Bitmap(stream))
+                            valid()
+                            address.Text <- "other.example"
+                            check (status.Text=tr Strings.TabMenu.imageHint && form.AcceptButton=get && get.Enabled)
+                                  "Editing a link left the previous picture active"
+                            paste DataFormats.UnicodeText "data:image/png;base64,invalid!"
+                            check (status.Text=tr Strings.TabMenu.imageUnavailable && form.AcceptButton=get) "Invalid Base64 kept a stale image"
+                            paste DataFormats.UnicodeText (Convert.ToBase64String red)
+                            valid()
+                            paste DataFormats.UnicodeText "data:image/svg+xml;base64,PHN2Zy8+"
+                            check (status.Text=tr Strings.TabMenu.svgUnsupported) "Encoded SVG missed the format hint"
+                            paste "PNG" stream
+                            valid()
+                            paste DataFormats.UnicodeText ("data:image/png;base64,"+String(' ',9000)+Convert.ToBase64String blue)
+                            valid()
+                            snapshot form "paste"
+                            form.AcceptButton.PerformClick()
+                        | 10 ->
+                            timer.Stop()
+                            use wide = new Bitmap(800,400)
+                            use g = Graphics.FromImage(wide)
+                            g.Clear Color.SteelBlue
+                            g.FillRectangle(Brushes.Orange,400,0,400,400)
+                            g.FillEllipse(Brushes.White,545,145,110,110)
+                            use png = new MemoryStream()
+                            wide.Save(png,Imaging.ImageFormat.Png)
+                            clip <- DataObject()
+                            clip.SetData("PNG",false,png)
+                            address.Paste()
+                            let crop = form.Controls.Find("website-crop",true).[0] :?> WebsiteCrop
+                            check (crop.Visible && crop.Selection=Rectangle(200,0,400,400)) "Expected centered original-resolution crop"
+                            let mouse name x y =
+                                let methodInfo = typeof<WebsiteCrop>.GetMethod(name,[|typeof<MouseEventArgs>|])
+                                methodInfo.Invoke(crop,[|box (MouseEventArgs(MouseButtons.Left,1,x,y,0))|]) |> ignore
+                            use painted = new Bitmap(crop.Width,crop.Height)
+                            let checkPreview expected =
+                                crop.DrawToBitmap(painted,crop.ClientRectangle)
+                                let color = painted.GetPixel(crop.Width-Dpi.scale 68,Dpi.scale 52)
+                                check (color.ToArgb()=expected) "Scaled crop preview did not follow the source selection"
+                            let width = crop.Width-Dpi.scale 168
+                            let x,y = Dpi.scale 8+width/2,crop.Height/2
+                            mouse "OnMouseDown" x y
+                            mouse "OnMouseMove" (x+width) y
+                            mouse "OnMouseUp" (x+width) y
+                            check (crop.Selection=Rectangle(400,0,400,400)) "Dragging did not clamp to the right edge"
+                            checkPreview (Color.White.ToArgb())
+                            let r,t = Dpi.scale 8+width,y-width/4
+                            mouse "OnMouseDown" r t
+                            mouse "OnMouseMove" (r-width/8) (t+width/8)
+                            mouse "OnMouseUp" (r-width/8) (t+width/8)
+                            let box = crop.Selection
+                            check (box.Width=box.Height && abs(box.Width-300)<5 && box.X=400 && box.Bottom=400) "Corner drag lost the opposite corner"
+                            let toggle = form.Controls.Find("website-crop-toggle",true).[0] :?> SettingsToggle
+                            check (toggle.Checked && toggle.Visible) "Inline cropping should default to on"
+                            toggle.Checked <- false
+                            snapshot form "full"
+                            toggle.Checked <- true
+                            check (crop.Selection=box) "Full-image toggle lost the selection"
+                            checkPreview (Color.Orange.ToArgb())
+                            snapshot form "crop"
+                            form.AcceptButton.PerformClick()
+                        | _ -> ()
+                with ex -> fail ex.Message)
+    let choose() =
+        let mutable result = None
+        picker.Choose(fun path -> result <- Some path)
+        let window = Application.OpenForms |> Seq.cast<Form> |> Seq.find(fun f -> f.Text=(tr Strings.TabMenu.websiteIcons).TrimEnd('…'))
+        check (host.Enabled && not window.Modal && window.ShowInTaskbar && window.MinimizeBox && window.TopMost)
+              "The topmost picker must leave the browser usable and support minimizing"
+        host.Activate()
+        Application.DoEvents()
+        check window.Visible "Switching windows dismissed the website picker"
+        window.Activate()
+        timer.Start()
+        pumpUntil(fun () -> window.IsDisposed)
+        result
+    try
+        let path = choose()
+        check (problem.IsNone && path.IsSome) (defaultArg problem "Website icon was not saved")
+        check (Directory.GetFiles(folder).Length=1 && Path.GetFileNameWithoutExtension(path.Value).Length=64)
+              "Saving a website icon should leave just its content-addressed PNG"
+        check (GroupIconFile.recentName folder path.Value="example.com") "Recent website icon should show only the domain"
+        check (GroupIconFile.recentName folder "Sample.exe"="Sample") "Application icon kept the executable extension"
+        use saved = new Bitmap(path.Value)
+        check (saved.GetPixel(2,2).ToArgb()=Color.Red.ToArgb()) "Website picker saved the wrong preview"
+        step <- 5
+        timeout.Restart()
+        let chosen = choose()
+        check (problem.IsNone && chosen.IsSome && chosen.Value.EndsWith(".fixed.png")) (defaultArg problem "The fixed choice was not saved")
+        check (GroupIconFile.recentName folder chosen.Value="pair.example") "Manual website icon lost its domain"
+        use manual = new Bitmap(chosen.Value)
+        check (manual.GetPixel(2,2).ToArgb()=Color.Blue.ToArgb() && Directory.GetFiles(folder).Length=2) "Manual choice saved the other version"
+        let automatic = (WebsiteIcons.save folder WebsiteIcons.Automatic variants).Value
+        use normal = new Bitmap(automatic)
+        use alternate = new Bitmap(GroupIconFile.darkPath automatic)
+        check (normal.GetPixel(2,2).ToArgb()=Color.Red.ToArgb() && alternate.GetPixel(2,2).ToArgb()=Color.Blue.ToArgb() &&
+               Directory.GetFiles(folder).Length=4) "Automatic mode should save both images without changing the single icon"
+        step <- 7
+        timeout.Restart()
+        let directPath = choose()
+        check (problem.IsNone && directPath=chosen && Directory.GetFiles(folder).Length=4)
+              (defaultArg problem "The direct picture did not reuse the same fixed image")
+        check (GroupIconFile.recentName folder directPath.Value=directUrl.Host) "Image name included the path or query"
+        step <- 9
+        timeout.Restart()
+        let pasted = choose()
+        check (problem.IsNone && pasted=chosen) (defaultArg problem "Pasting lost the original image colors")
+        check (GroupIconFile.recentName folder pasted.Value=tr Strings.TabMenu.customImage) "Base64 source name was not updated"
+        GroupIconFile.recordName pasted.Value "clipboard"
+        check (GroupIconFile.recentName folder pasted.Value=tr Strings.TabMenu.pastedImage) "Clipboard label was not localized"
+        step <- 10
+        timeout.Restart()
+        let cropped = choose()
+        check (problem.IsNone && cropped.IsSome) (defaultArg problem "Crop was not saved")
+        use final = new Bitmap(cropped.Value)
+        check (final.Size=Size(256,256) && final.GetPixel(20,20).R>240uy && final.GetPixel(170,85).B>240uy)
+              "Saved image did not match the selected source pixels"
+    finally
+        if Directory.Exists folder then Directory.Delete(folder,true)
+
 let checkEmojiPicker setPickerIcon =
     let area = Rectangle(-1280,100,1280,900)
     let pickerSize = Size(360,340)
@@ -204,6 +546,7 @@ let checkEmojiPicker setPickerIcon =
     use host = new Form(ShowInTaskbar=false)
     host.Controls.Add input
     host.Show()
+    checkWebsitePicker host
     input.Clear()
     input.BackColor <- Color.FromArgb(37,37,37)
     input.Focus() |> ignore
@@ -804,6 +1147,7 @@ let main() =
         api.setValue("autoHideMode",box "Never")
         let mouse = Event<int * IntPtr>()
         let newTabRequests = Collections.Concurrent.ConcurrentQueue<IntPtr>()
+        let layouts = System.Collections.Concurrent.ConcurrentDictionary<IntPtr,TabIconLayout>()
         let mutable pickerIcon = None
         let mutable iconTarget = IntPtr.Zero
         let mutable renameKey = 0
@@ -824,6 +1168,8 @@ let main() =
             member _.getWindowNameOverride hwnd =
                 Threading.Interlocked.Increment(&nameReads.contents) |> ignore
                 match names.TryGetValue(hwnd) with | true,name -> Some name | _ -> None
+            member _.getTabIconLayout hwnd = layouts.GetOrAdd(hwnd,TabIconLayout.CustomMain)
+            member _.setTabIconLayouts(windows,layout) = for hwnd in windows do layouts.[hwnd] <- layout
             member _.getTabIcon _ = pickerIcon
             member _.setTabIcons(windows,_) = iconTarget <- List.exactlyOne windows
             member _.getTabColorOverride _ = None
@@ -2421,8 +2767,17 @@ let main() =
                                 let count = images.Count
                                 let children = load images
                                 if name=Strings.TabMenu.tabIcon then
-                                    check (images.Count=count) "Opening icon categories decoded previews before a category was chosen"
-                                    for text,keepOpen in [Strings.TabMenu.chooseEmoji,false;Strings.TabMenu.chooseTabIconFile,true] do
+                                    let previews = children |> List.choose(function
+                                        | CmiRegular item when SettingsCatalog.tabIconLayouts |> List.exists(fun (_,label) -> item.text=tr label) -> Some item
+                                        | _ -> None)
+                                    check (images.Count=count+3 && previews.Length=3) "Only the three layout previews should load on opening the icon menu"
+                                    check (previews |> List.forall(fun item ->
+                                        List.contains MenuItemFlags.inlineImage item.flags.list &&
+                                        Option.exists (fun (image:Img) -> image.width=image.height) item.image))
+                                          "Layout previews should start at the label column"
+                                    check (previews |> List.filter(fun item -> List.contains MenuFlags.MF_CHECKED item.flags.list) |> List.length = 1)
+                                          "The icon menu needs a separate tick beside one preview"
+                                    for text,keepOpen in [Strings.TabMenu.websiteIcons,false;Strings.TabMenu.chooseEmoji,false;Strings.TabMenu.chooseTabIconFile,true] do
                                         check (children |> List.exists(function
                                             | CmiRegular item when item.text=tr text -> (List.contains MenuItemFlags.staysOpen item.flags.list)=keepOpen
                                             | _ -> false)) (sprintf "Unexpected menu lifetime for %s" (tr text))
@@ -2466,6 +2821,13 @@ let main() =
                 do
                     let activeTab = onGroup(fun group -> group.topWindow)
                     let inactiveTab = onGroup(fun group -> group.windows.items.list |> List.find((<>) activeTab))
+                    let layoutItem hwnd text =
+                        popupItems Strings.TabMenu.tabIcon hwnd |> List.find(fun item -> item.text=Localization.tr text)
+                    let isChecked hwnd text = (layoutItem hwnd text).flags.list |> List.contains MenuFlags.MF_CHECKED
+                    let reverse = layoutItem inactiveTab Strings.TabMenu.originalMain
+                    onGroup(fun _ -> reverse.click())
+                    check (isChecked inactiveTab Strings.TabMenu.originalMain && not(isChecked inactiveTab Strings.TabMenu.customMain)
+                           && isChecked activeTab Strings.TabMenu.customMain) "Icon layout checks did not follow the right-clicked tab"
                     let prevPicker = Services.tryGet<IEmojiPicker>()
                     let mutable captured = None
                     Services.register<IEmojiPicker>({ new IEmojiPicker with

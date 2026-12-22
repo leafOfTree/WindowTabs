@@ -208,7 +208,7 @@ module TaskWindowIcons =
         | None -> large window size
         | Some(GroupOfApps others) -> apps others
         | Some(GroupPicture path) ->
-            match GroupIconFile.load path with
+            match GroupIconFile.loadPicture (fun () -> (SettingsColors.current()).surface) path with
             | Some icon ->
                 use icon = icon
                 use picture = icon.ToBitmap()

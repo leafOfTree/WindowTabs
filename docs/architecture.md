@@ -1095,14 +1095,58 @@ includes visible submenus and their rounded regions.
 
 Custom tab icons use the same window lifetime validation and persistence as names
 and colours. The main STA publishes immutable path snapshots; each group owns its
-custom icons and disposes them when replaced, removed, or shut down. The custom
-picture keeps its full size; the renderer adds the original app icon as a bottom-right
-badge with its own overflow space. File loading is shared
-with taskbar icons; missing files fall back to the original. The tab menu and command
+custom icons and disposes them when replaced, removed, or shut down. By default the custom
+picture keeps its full size and the original app icon appears as a bottom-right
+badge with its own overflow space. Each tab can swap the two icons or hide the
+badge and reclaim its space. The layout follows the window independently of the
+picture. The menu previews borrow the strip's icons and use a sample star until
+a custom icon is set. File loading is shared with taskbar icons. Missing files
+fall back to the original. The tab menu and command
 palette share the picker and group command, including restoring the original icon.
 The taskbar icon picker uses the same categories and file validation. Stable `builtin:`
 IDs select Windows stock icons or coloured system-font symbols; file paths select
-custom images. `recentTabIcons` retains ten case-insensitively unique file paths,
-shared between tab and taskbar choices. Restoring an icon is an action; the selected
+custom images. `recentTabIcons` keeps the last ten distinct icons shared between
+tabs and taskbar groups. File paths ignore case, emoji and text match exactly,
+and built-in Windows icons are excluded. Restoring an icon is an action; the selected
 choice is labelled Current without covering its preview. Common menu symbols use
 contrast-adjusted colours, or the system menu foreground in high contrast.
+
+Pasting a complete web address or domain starts an icon lookup immediately.
+Typing an address requires Enter or the fetch button. Only confirmation applies the icon.
+The initial GET retains the path and query but omits the fragment. The response
+is decoded as an image or inspected for HTML without another page request.
+Relative icon URLs resolve against the final page URL. The picker checks icon
+links, including `prefers-color-scheme` variants, with `/favicon.ico` as a
+fallback. Only HTTPS is accepted. Redirects and page icons stay on the same
+site and port, allowing a `www` alias. Each request pins a resolved address
+while retaining the original HTTPS host for TLS. Loopback and unspecified
+addresses are rejected, including mixed DNS answers. Private LANs remain
+supported. For GitHub the picker knows the two official
+PNG paths on `github.githubassets.com`. Requests omit cookies and default
+credentials. A direct image starts with the largest centered square selected in the inline
+preview. Dragging or resizing edits source-pixel coordinates. Full image mode
+fits the entire image with transparent padding. Only the confirmed result is
+saved, at up to 256 pixels per side. Website favicons bypass the editor.
+Direct images are limited to 4 MiB
+and 4096 pixels per side. An explicit paste also accepts clipboard
+PNG or bitmap data, raw Base64 and Base64 image data URLs. Local images use the
+same preview and fixed-color storage without contacting a server. Clipboard
+images are read only on paste. Editing the address or closing the
+dialog cancels the lookup.
+The picker does not read browser data. The Names subfolder stores a display
+label per confirmed icon: the website host, the final image filename, or a
+clipboard/Base64 marker. No full URL or query is retained.
+
+Static SVG icons up to 256 KiB are parsed with DTDs disabled. Only simple
+geometry is passed to Direct2D on a transparent WIC target. Unsupported
+documents and unavailable device contexts allow website discovery to continue
+with the next candidate. Only the resulting PNG is cached.
+
+Only a confirmed choice is saved in `%LOCALAPPDATA%\WindowTabs\WebsiteIcons`.
+The content hash identifies one PNG or a pair with a `.dark.png` companion.
+The group owns both icons and chooses between them using the tab's actual
+fill. The taskbar follows the Windows system colour mode and the switcher
+uses its own surface colour. For a single transparent neutral mark, the tab
+cache builds black and white variants once on load and releases both when
+the icon is replaced or the tab closes. A manual choice or direct image is
+saved as `.fixed.png` and preserves its colours.

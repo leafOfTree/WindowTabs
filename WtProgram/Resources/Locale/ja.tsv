@@ -122,6 +122,27 @@ TabMenu.iconPrinter	プリンター
 TabMenu.iconRecycle	ごみ箱
 TabMenu.setTabIcon	タブアイコンを設定
 TabMenu.setTaskbarIcon	タスクバーのアイコンを設定
+TabMenu.customMain	カスタムアイコンをメインにする
+TabMenu.originalMain	元のアイコンをメインにする
+TabMenu.customOnly	カスタムアイコンのみ
+TabMenu.websiteIcons	ウェブサイトのアイコンを選択…
+TabMenu.imageAddress	画像
+TabMenu.imageExample	サイトまたは画像の URL を入力
+TabMenu.wholeImage	画像全体
+TabMenu.cropImage	切り抜き
+TabMenu.cropHint	枠をドラッグして移動し、角をドラッグしてサイズを変更します。
+TabMenu.imageHint	サイトの URL からアイコンを取得するか、画像の URL を指定してその画像を使います。Ctrl+V で画像を貼り付けることもできます。
+TabMenu.svgUnsupported	この SVG を読み込めません。基本的な静止図形のみ対応しています。PNG または ICO をお試しください。
+TabMenu.webpUnsupported	WebP はサポートされていません。PNG、JPEG、GIF、BMP、ICO の画像リンクを使用してください。
+TabMenu.imageUnavailable	画像を取得できません。4 MB 以下で各辺が 4096 ピクセル以下の画像への直接リンクを指定してください。
+TabMenu.getWebsiteIcon	アイコンを取得
+TabMenu.fetchingIcon	アイコンを取得中…
+TabMenu.invalidWebsite	有効な HTTPS アドレスを入力してください。HTTP、localhost、ループバックアドレスは使えません。
+TabMenu.websiteAuto	背景色に合わせる
+TabMenu.websiteLight	明るい背景
+TabMenu.websiteDark	暗い背景
+TabMenu.websiteUnavailable	アイコンを取得できません。アドレスが間違っているか、サイトに接続できないか、利用可能なアイコンがない可能性があります。
+TabMenu.iconSaveFailed	アイコンを保存できませんでした。
 TabMenu.chooseEmoji	絵文字またはテキストを選択…
 TabMenu.searchEmoji	絵文字を検索
 TabMenu.emojiLoading	絵文字を読み込んでいます…
@@ -160,7 +181,9 @@ TabMenu.iconCoffee	休憩
 TabMenu.currentIcon	現在のアイコン
 TabMenu.tabIcon	タブアイコン
 TabMenu.systemTabIcons	Windows アイコン
-TabMenu.appTabIcons	開いているアプリ
+TabMenu.appTabIcons	アプリのアイコン
+TabMenu.pastedImage	貼り付けた画像
+TabMenu.customImage	カスタム画像
 TabMenu.recentTabIcons	最近のカスタムアイコン
 TabMenu.iconApplication	アプリ
 TabMenu.iconInformation	情報

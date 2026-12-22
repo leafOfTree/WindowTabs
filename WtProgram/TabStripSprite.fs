@@ -771,10 +771,12 @@ type TabSprite<'id> = {
     } with
 
     member private this.iconSprite =
-        let glyph = GroupIconFile.isGlyph this.displayInfo.icon
+        let background = this.fillColor
+        let icon = TabIconImage.onBackground this.displayInfo.icon background
+        let glyph = GroupIconFile.isGlyph icon
         {
-            glyphColor = if glyph then this.textColor else Color.Empty
-            IconSprite.icon = this.displayInfo.icon
+            glyphColor = if glyph then GroupIconFile.glyphColor icon background this.textColor else Color.Empty
+            IconSprite.icon = icon
             size = this.iconSize
             opacity = if glyph || SystemInformation.HighContrast || this.isTop || this.hover.IsSome || this.captured.IsSome then 1.0f else 0.68f
             rim = not glyph && this.filled && not SystemInformation.HighContrast

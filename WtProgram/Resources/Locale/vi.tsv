@@ -122,6 +122,27 @@ TabMenu.iconPrinter	Máy in
 TabMenu.iconRecycle	Thùng rác
 TabMenu.setTabIcon	Đặt biểu tượng thẻ
 TabMenu.setTaskbarIcon	Đặt biểu tượng thanh tác vụ
+TabMenu.customMain	Dùng biểu tượng tùy chỉnh làm chính
+TabMenu.originalMain	Dùng biểu tượng gốc làm chính
+TabMenu.customOnly	Chỉ biểu tượng tùy chỉnh
+TabMenu.websiteIcons	Chọn biểu tượng trang web…
+TabMenu.imageAddress	Ảnh
+TabMenu.imageExample	Nhập URL trang web hoặc ảnh
+TabMenu.wholeImage	Toàn ảnh
+TabMenu.cropImage	Cắt
+TabMenu.cropHint	Kéo để di chuyển. Kéo góc để đổi kích thước.
+TabMenu.imageHint	Nhập URL trang web để lấy biểu tượng hoặc URL ảnh để dùng ảnh đó. Bạn cũng có thể nhấn Ctrl+V để dán ảnh.
+TabMenu.svgUnsupported	Không tải được SVG này. Chỉ hỗ trợ hình tĩnh cơ bản. Hãy thử PNG hoặc ICO.
+TabMenu.webpUnsupported	Không hỗ trợ WebP. Hãy dùng liên kết ảnh PNG, JPEG, GIF, BMP hoặc ICO.
+TabMenu.imageUnavailable	Không thể tải ảnh. Hãy dùng liên kết trực tiếp đến ảnh tối đa 4 MB và 4096 pixel mỗi chiều.
+TabMenu.getWebsiteIcon	Lấy biểu tượng
+TabMenu.fetchingIcon	Đang lấy biểu tượng…
+TabMenu.invalidWebsite	Nhập địa chỉ HTTPS hợp lệ. Không hỗ trợ HTTP, localhost hoặc địa chỉ loopback.
+TabMenu.websiteAuto	Theo màu nền
+TabMenu.websiteLight	Nền sáng
+TabMenu.websiteDark	Nền tối
+TabMenu.websiteUnavailable	Không lấy được biểu tượng. Có thể địa chỉ sai, trang web không truy cập được hoặc không cung cấp biểu tượng phù hợp.
+TabMenu.iconSaveFailed	Không lưu được biểu tượng.
 TabMenu.chooseEmoji	Chọn emoji hoặc văn bản…
 TabMenu.searchEmoji	Tìm emoji
 TabMenu.emojiLoading	Đang tải emoji…
@@ -160,7 +181,9 @@ TabMenu.iconCoffee	Nghỉ giải lao
 TabMenu.currentIcon	Biểu tượng hiện tại
 TabMenu.tabIcon	Biểu tượng thẻ
 TabMenu.systemTabIcons	Biểu tượng Windows
-TabMenu.appTabIcons	Ứng dụng đang mở
+TabMenu.appTabIcons	Biểu tượng ứng dụng
+TabMenu.pastedImage	Ảnh đã dán
+TabMenu.customImage	Ảnh tùy chỉnh
 TabMenu.recentTabIcons	Biểu tượng tùy chỉnh gần đây
 TabMenu.iconApplication	Ứng dụng
 TabMenu.iconInformation	Thông tin

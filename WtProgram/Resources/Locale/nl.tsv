@@ -122,6 +122,27 @@ TabMenu.iconPrinter	Printer
 TabMenu.iconRecycle	Prullenbak
 TabMenu.setTabIcon	Tabbladpictogram instellen
 TabMenu.setTaskbarIcon	Taakbalkpictogram instellen
+TabMenu.customMain	Eigen pictogram als hoofdpictogram
+TabMenu.originalMain	Origineel als hoofdpictogram
+TabMenu.customOnly	Alleen eigen pictogram
+TabMenu.websiteIcons	Websitepictogram kiezen…
+TabMenu.imageAddress	Afbeelding
+TabMenu.imageExample	Website- of afbeeldings-URL
+TabMenu.wholeImage	Hele afbeelding
+TabMenu.cropImage	Bijsnijden
+TabMenu.cropHint	Sleep om te verplaatsen. Sleep een hoek om te schalen.
+TabMenu.imageHint	Vul een website-URL in voor het pictogram of een afbeeldings-URL voor de afbeelding. U kunt ook een afbeelding plakken met Ctrl+V.
+TabMenu.svgUnsupported	SVG laden mislukt. Alleen eenvoudige statische vormen worden ondersteund. Probeer PNG of ICO.
+TabMenu.webpUnsupported	WebP wordt niet ondersteund. Gebruik een link naar een PNG-, JPEG-, GIF-, BMP- of ICO-bestand.
+TabMenu.imageUnavailable	Laden mislukt. Gebruik een directe link naar een afbeelding van maximaal 4 MB en 4096 pixels per zijde.
+TabMenu.getWebsiteIcon	Pictogram ophalen
+TabMenu.fetchingIcon	Pictogram ophalen…
+TabMenu.invalidWebsite	Voer een geldig HTTPS-adres in. HTTP, localhost en loopbackadressen worden niet ondersteund.
+TabMenu.websiteAuto	Volg de achtergrond
+TabMenu.websiteLight	Lichte achtergrond
+TabMenu.websiteDark	Donkere achtergrond
+TabMenu.websiteUnavailable	Geen pictogram gevonden. Het adres is mogelijk onjuist, de website is onbereikbaar of biedt geen bruikbaar pictogram aan.
+TabMenu.iconSaveFailed	Kan het pictogram niet opslaan.
 TabMenu.chooseEmoji	Emoji of tekst kiezen…
 TabMenu.searchEmoji	Emoji’s zoeken
 TabMenu.emojiLoading	Emoji’s laden…
@@ -160,7 +181,9 @@ TabMenu.iconCoffee	Pauze
 TabMenu.currentIcon	Huidig pictogram
 TabMenu.tabIcon	Tabbladpictogram
 TabMenu.systemTabIcons	Windows-pictogrammen
-TabMenu.appTabIcons	Geopende toepassingen
+TabMenu.appTabIcons	Toepassingspictogrammen
+TabMenu.pastedImage	Geplakte afbeelding
+TabMenu.customImage	Eigen afbeelding
 TabMenu.recentTabIcons	Recent gebruikte eigen pictogrammen
 TabMenu.iconApplication	App
 TabMenu.iconInformation	Informatie
