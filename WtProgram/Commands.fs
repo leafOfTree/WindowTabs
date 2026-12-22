@@ -625,9 +625,7 @@ module Commands =
             let ordered = front :: List.filter ((<>) front) windows
             let titles = ordered |> List.map tabName |> List.filter(fun text -> not (String.IsNullOrWhiteSpace text))
             let label = Option.toList name @ titles |> String.concat " · "
-            // One window of each app; windows whose app is unknown each stand for themselves.
-            let apps = MenuImages.groupApps ordered
-            group,{ choice label (tr (Strings.TabSearch.windows windows.Length)) ignore with windows=apps })
+            group,{ choice label (tr (Strings.TabSearch.windows windows.Length)) ignore with windows=ordered })
     /// A menu keeps its selection and destination even if the active tab changes while it is up.
     let moveTabChoices windows =
         match List.tryHead windows |> Option.bind groupOf with

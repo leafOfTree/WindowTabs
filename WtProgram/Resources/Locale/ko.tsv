@@ -244,7 +244,8 @@ TabMenu.stack	탭 스택
 TabMenu.stackDisplay	스택 표시 방식
 TabMenu.selectedTabs	선택한 탭 {0}개
 TabMenu.moveSelected	선택한 탭을 그룹으로 이동…
-TabMenu.stackByApp	앱별로 쌓기
+TabMenu.stackByApp	앱별로 쌓기 (전체 그룹)
+TabMenu.stackThisApp	앱별로 쌓기 (현재 앱)
 TabMenu.stackSelected	선택한 탭 쌓기
 TabMenu.addToStack	탭을 스택에 추가
 TabMenu.removeFromStack	스택에서 탭 빼기

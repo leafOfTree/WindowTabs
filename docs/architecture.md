@@ -584,6 +584,9 @@ Number hints and title-bar drops temporarily expose every member.
 
 The group switch `StackState.byApp` overrides automatic stacking for the whole group.
 `None` follows the global mode. Switching back to the global value restores inheritance.
+The current-app switch marks matching windows with `AppTab` when the group switch
+is off. New matching windows join while a marked member remains. Toggling the group
+clears local app markers and preserves manual stacks and individual exclusions.
 The global mode still determines how stacks open, with an accordion as the fallback
 when the global mode is off. The tab menu, group editor and palette share this choice.
 `GroupRestartState` restores it on the first returning window and `GroupMenuChoices`

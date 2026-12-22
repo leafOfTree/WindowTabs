@@ -244,7 +244,8 @@ TabMenu.stack	Pile
 TabMenu.stackDisplay	Affichage de la pile
 TabMenu.selectedTabs	Onglets sélectionnés ({0})
 TabMenu.moveSelected	Déplacer les onglets sélectionnés vers un groupe…
-TabMenu.stackByApp	Empiler par application
+TabMenu.stackByApp	Empiler par application (tout le groupe)
+TabMenu.stackThisApp	Empiler par application (application actuelle)
 TabMenu.stackSelected	Empiler les onglets sélectionnés
 TabMenu.addToStack	Ajouter l’onglet à une pile
 TabMenu.removeFromStack	Retirer l’onglet de la pile

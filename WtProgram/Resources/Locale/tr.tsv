@@ -244,7 +244,8 @@ TabMenu.stack	Yığın
 TabMenu.stackDisplay	Yığın görünümü
 TabMenu.selectedTabs	Seçili sekmeler ({0})
 TabMenu.moveSelected	Seçili sekmeleri gruba taşı…
-TabMenu.stackByApp	Uygulamaya göre yığınla
+TabMenu.stackByApp	Uygulamaya göre yığınla (tüm grup)
+TabMenu.stackThisApp	Uygulamaya göre yığınla (geçerli uygulama)
 TabMenu.stackSelected	Seçili sekmeleri yığınla
 TabMenu.addToStack	Sekmeyi yığına ekle
 TabMenu.removeFromStack	Sekmeyi yığından çıkar

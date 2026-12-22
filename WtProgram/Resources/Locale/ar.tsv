@@ -244,7 +244,8 @@ TabMenu.stack	تكديس
 TabMenu.stackDisplay	عرض المكدس
 TabMenu.selectedTabs	علامات التبويب المحددة ({0})
 TabMenu.moveSelected	نقل علامات التبويب المحددة إلى مجموعة…
-TabMenu.stackByApp	تكديس حسب التطبيق
+TabMenu.stackByApp	تكديس حسب التطبيق (المجموعة بأكملها)
+TabMenu.stackThisApp	تكديس حسب التطبيق (التطبيق الحالي)
 TabMenu.stackSelected	تكديس علامات التبويب المحددة
 TabMenu.addToStack	إضافة علامة التبويب إلى مكدس
 TabMenu.removeFromStack	إزالة علامة التبويب من المكدس

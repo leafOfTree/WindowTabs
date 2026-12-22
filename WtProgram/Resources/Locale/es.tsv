@@ -244,7 +244,8 @@ TabMenu.stack	Pila
 TabMenu.stackDisplay	Vista de la pila
 TabMenu.selectedTabs	Pestañas seleccionadas ({0})
 TabMenu.moveSelected	Mover las pestañas seleccionadas a un grupo…
-TabMenu.stackByApp	Apilar por aplicación
+TabMenu.stackByApp	Apilar por aplicación (todo el grupo)
+TabMenu.stackThisApp	Apilar por aplicación (aplicación actual)
 TabMenu.stackSelected	Apilar las pestañas seleccionadas
 TabMenu.addToStack	Añadir pestaña a una pila
 TabMenu.removeFromStack	Quitar pestaña de la pila

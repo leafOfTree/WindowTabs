@@ -542,6 +542,7 @@ module Strings =
         let selectedTabs = loc "TabMenu.selectedTabs"
         let moveSelected = loc "TabMenu.moveSelected"
         let stackByApp = loc "TabMenu.stackByApp"
+        let stackThisApp = loc "TabMenu.stackThisApp"
         let stackSelected = loc "TabMenu.stackSelected"
         let addToStack = loc "TabMenu.addToStack"
         let removeFromStack = loc "TabMenu.removeFromStack"

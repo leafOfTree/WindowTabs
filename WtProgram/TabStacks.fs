@@ -136,11 +136,20 @@ module internal TabStacks =
         | Some(InStack id) -> Some(ManualStack id)
         | Some SeparateTab | Some DissolvedTab -> None
         | None when not automatic -> None
-        | None -> match app tab with "" -> None | path -> Some(AppStack path)
+        | Some AppTab | None -> match app tab with "" -> None | path -> Some(AppStack path)
 
     let layout mode (state:StackState) eligible app (order:List2<Tab>) (front:List2<Tab>) =
         let automatic = state.automatic mode
-        let key tab = if eligible tab then keyOf state automatic app tab else None
+        // A newly opened window follows an existing local app stack.
+        let localApps =
+            if automatic || state.choices.IsEmpty then Set.empty else
+            order.list |> List.choose(fun tab ->
+                if state.choices.TryFind tab=Some AppTab && eligible tab then
+                    match app tab with "" -> None | path -> Some path
+                else None) |> Set.ofList
+        let key tab =
+            if not (eligible tab) then None else
+            keyOf state (automatic || (not localApps.IsEmpty && localApps.Contains(app tab))) app tab
         let groups = order.list |> List.groupBy(fun tab ->
             match key tab with Some id -> Choice1Of2 id | None -> Choice2Of2 tab)
         if groups.Length=order.count then plain order front else
@@ -230,7 +239,7 @@ module internal TabStacks =
             {state with choices=choices;styles=styles;expanded=expanded})
 
     /// Both menu availability and the deferred click use the current membership and eligibility.
-    let plan (state:StackState) (layout:StackLayout) mode (order:Tab list) eligible operation =
+    let plan (state:StackState) (layout:StackLayout) mode (order:Tab list) eligible app operation =
         let valid tab = List.contains tab order && eligible tab
         let change tabs choice =
             Some(fun () ->
@@ -238,7 +247,10 @@ module internal TabStacks =
                 let choices = (state.choices,tabs) ||> List.fold(fun map tab -> Map.change tab (fun _ -> value) map)
                 StackState.trim choices)
         let create tabs = change tabs (fun () -> Some(InStack(state.freshId())))
-        let separate tabs = change tabs (fun () -> if state.automatic mode then Some SeparateTab else None)
+        let separate tabs =
+            let fromApp = tabs |> List.exists(fun t ->
+                match layout.group t with Some(AppStack _,_) -> true | _ -> false)
+            change tabs (fun () -> if state.automatic mode || fromApp then Some SeparateTab else None)
         match operation with
         | StackSelected tabs ->
             let tabs = List.distinct tabs
@@ -253,8 +265,22 @@ module internal TabStacks =
         | RemoveFromStack tabs when not tabs.IsEmpty && List.forall valid tabs ->
             let members = tabs |> List.filter(fun tab -> (layout.group tab).IsSome)
             if members.IsEmpty then None else separate members
-        | Unstack tab ->
+        | StackApp tab when valid tab && (layout.group tab).IsNone && app tab<>"" ->
+            let key = app tab
+            let members =
+                order |> List.filter(fun t ->
+                    eligible t && app t=key &&
+                    match state.choices.TryFind t with
+                    | Some(InStack _) -> false
+                    | Some SeparateTab -> t=tab
+                    | _ -> true)
+            if members.Length<2 || not (List.contains tab members) then None
+            elif state.automatic mode then change members (fun () -> None)
+            else change members (fun () -> Some AppTab)
+        | UnstackApp tab | Unstack tab ->
             layout.group tab |> Option.bind(fun (_,members) ->
+                let key = app tab
+                if operation=UnstackApp tab && (key="" || List.exists(fun t -> app t<>key) members) then None else
                 change members (fun () -> if state.automatic mode then Some DissolvedTab else None))
         | _ -> None
 
@@ -312,7 +338,11 @@ module internal StackMenu =
         setStyle: StackStyle -> unit
     }
 
-    let itemsFor whole (source:Source) tab (targets:Tab list) =
+    let private build live whole (source:Source) tab (targets:Tab list) =
+        // Only the live strip can refresh settings in place. Membership commands close normally.
+        let setting checkedNow =
+            let flags = if checkedNow then List2([MenuFlags.MF_CHECKED]) else List2()
+            if live then flags.append(MenuItemFlags.staysOpen) else flags
         let disabled text = CmiRegular {text=text;image=None;flags=List2([MenuFlags.MF_GRAYED]);click=ignore}
         let item text image operation =
             if not (source.canEdit operation) then disabled text else
@@ -321,9 +351,9 @@ module internal StackMenu =
                 click=fun () -> source.edit operation
             }
         let destinations() =
-            source.groups() |> List.indexed |> List.choose(fun (index,members) ->
+            source.groups() |> List.choose(fun members ->
                 let operation = AddToStack(targets,members.Head)
-                if source.canEdit operation then Some(index,members,operation) else None)
+                if source.canEdit operation then Some(members,operation) else None)
         let multiple = targets.Length>1
         let addLabel =
             if whole then tr Strings.TabMenu.mergeStacks
@@ -340,22 +370,25 @@ module internal StackMenu =
                 match destinations() with
                 | [] -> [disabled addLabel]
                 | stacks ->
-                    stacks |> List.map(fun (index,members,operation) ->
+                    stacks |> List.map(fun (members,operation) ->
                         let entries = members |> List.truncate 2
                         let names = entries |> List.map title |> List.filter (String.IsNullOrEmpty >> not) |> String.concat " · "
-                        let label = sprintf "%d · %s (%d)" (index+1) names members.Length
-                        let icons = ResizeArray<Image>()
-                        try
-                            for entry in entries do source.icon entry |> Option.iter icons.Add
-                            item label (MenuImages.groupStrip images (List.ofSeq icons)) operation
-                        finally
-                            for icon in icons do icon.Dispose()))
+                        let strip = members |> Seq.choose source.icon |> MenuImages.groupStrip images
+                        item names strip operation))
         let members = source.groups() |> List.tryFind(List.contains tab) |> Option.defaultValue [tab]
         let sameStack = targets |> List.forall(fun t -> List.contains t members)
         [ yield CmiRegular {
               text=tr Strings.TabMenu.stackByApp; image=None
-              flags=if source.byApp then List2([MenuFlags.MF_CHECKED]) else List2()
+              flags=setting source.byApp
               click=source.toggleByApp }
+          let checkedApp = source.canEdit (UnstackApp tab)
+          let label = tr Strings.TabMenu.stackThisApp
+          let appOperation = if checkedApp then UnstackApp tab else StackApp tab
+          if checkedApp || source.canEdit appOperation then
+              yield CmiRegular {
+                  text=label; image=None; flags=setting checkedApp
+                  click=fun () -> source.edit appOperation }
+          else yield disabled label
           if not whole then yield item (tr Strings.TabMenu.stackSelected) None (StackSelected targets)
           yield CmiSeparator
           yield add
@@ -374,12 +407,9 @@ module internal StackMenu =
                   if style=FollowStackSetting then yield CmiSeparator
                   yield CmiRegular {
                       text=tr label; image=None
-                      flags=if style=selected then List2([MenuFlags.MF_CHECKED]) else List2()
+                      flags=setting (style=selected)
                       click=fun () -> source.setStyle style }
           | _ -> () ]
 
-    /// Only the live strip rebuilds its submenu after each choice.
-    let items source tab targets =
-        itemsFor false source tab targets |> List.map(function
-            | CmiRegular entry -> CmiRegular {entry with flags=entry.flags.append(MenuItemFlags.staysOpen)}
-            | item -> item)
+    let itemsFor whole source tab targets = build false whole source tab targets
+    let items source tab targets = build true false source tab targets

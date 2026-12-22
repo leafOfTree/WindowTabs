@@ -244,7 +244,8 @@ TabMenu.stack	Stapel
 TabMenu.stackDisplay	Stapelansicht
 TabMenu.selectedTabs	Ausgewählte Tabs ({0})
 TabMenu.moveSelected	Ausgewählte Tabs in Gruppe verschieben…
-TabMenu.stackByApp	Nach App stapeln
+TabMenu.stackByApp	Nach App stapeln (gesamte Gruppe)
+TabMenu.stackThisApp	Nach App stapeln (aktuelle App)
 TabMenu.stackSelected	Ausgewählte Tabs stapeln
 TabMenu.addToStack	Tab zu Stapel hinzufügen
 TabMenu.removeFromStack	Tab aus Stapel entfernen

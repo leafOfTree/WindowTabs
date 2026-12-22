@@ -244,7 +244,8 @@ TabMenu.stack	กองแท็บ
 TabMenu.stackDisplay	รูปแบบการแสดงกองแท็บ
 TabMenu.selectedTabs	เลือกไว้ {0} แท็บ
 TabMenu.moveSelected	ย้ายแท็บที่เลือกไปยังกลุ่ม…
-TabMenu.stackByApp	ซ้อนตามแอป
+TabMenu.stackByApp	ซ้อนตามแอป (ทั้งกลุ่ม)
+TabMenu.stackThisApp	ซ้อนตามแอป (แอปปัจจุบัน)
 TabMenu.stackSelected	ซ้อนแท็บที่เลือก
 TabMenu.addToStack	เพิ่มแท็บลงในกองแท็บ
 TabMenu.removeFromStack	นำแท็บออกจากกองแท็บ

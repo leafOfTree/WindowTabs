@@ -244,7 +244,8 @@ TabMenu.stack	タブをまとめる
 TabMenu.stackDisplay	スタックの表示方法
 TabMenu.selectedTabs	{0} 個のタブを選択中
 TabMenu.moveSelected	選択したタブをグループに移動…
-TabMenu.stackByApp	アプリごとにまとめる
+TabMenu.stackByApp	アプリごとにまとめる（グループ全体）
+TabMenu.stackThisApp	アプリごとにまとめる（現在のアプリ）
 TabMenu.stackSelected	選択したタブをまとめる
 TabMenu.addToStack	タブをスタックに追加
 TabMenu.removeFromStack	タブをスタックから外す

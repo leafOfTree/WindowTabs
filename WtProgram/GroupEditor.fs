@@ -2508,8 +2508,10 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
             let name = nameOf (List.head g.tabs)
             if name.Length>GroupEditorMetrics.menuNameLength then name.Substring(0,GroupEditorMetrics.menuNameLength-1).TrimEnd()+"…" else name
         if g.tabs.Length=1 then first else sprintf "%s (%s)" first (tr (Strings.GroupEditor.windows g.tabs.Length))
+    let destinationIcon h =
+        ThemedContextMenu.destinationIcon (source h) (fun () -> iconOf h |> Option.map(fun image -> new Bitmap(image) :> Image))
     let destinationItem (g:GroupDraft) click =
-        let image = g.tabs |> List.map source |> MenuImages.groupApps |> List.choose iconOf |> MenuImages.groupStrip menuImages
+        let image = g.tabs |> Seq.choose destinationIcon |> MenuImages.groupStrip menuImages
         CmiRegular { text=rowName g; image=image; flags=List2(); click=click }
     do
         form.Controls.Add nameBox
@@ -2587,7 +2589,7 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
             canEdit=stacks.canEdit
             edit=(fun op -> apply (fun g -> (stacksOf g).edit op))
             name=(fun (Tab h) -> nameOf h)
-            icon=(fun (Tab h) -> iconOf h |> Option.map(fun image -> new Bitmap(image) :> Image))
+            icon=(fun (Tab h) -> destinationIcon h)
             style=stacks.style (Tab hwnd)
             setStyle=(fun style -> apply (fun g -> (stacksOf g).setStyle (Tab hwnd) style)) }
         StackMenu.itemsFor whole source (Tab hwnd) (List.map Tab targets)

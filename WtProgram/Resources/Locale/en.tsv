@@ -244,7 +244,8 @@ TabMenu.stack	Stack
 TabMenu.stackDisplay	Stack display
 TabMenu.selectedTabs	{0} tabs selected
 TabMenu.moveSelected	Move selected tabs to group…
-TabMenu.stackByApp	Stack by app
+TabMenu.stackByApp	Stack by app (entire group)
+TabMenu.stackThisApp	Stack by app (current app)
 TabMenu.stackSelected	Stack selected tabs
 TabMenu.addToStack	Add tab to stack
 TabMenu.removeFromStack	Remove tab from stack

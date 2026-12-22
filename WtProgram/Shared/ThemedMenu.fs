@@ -742,6 +742,16 @@ type ThemedContextMenu(items:List2<ContextMenuItem>,closed:unit -> unit,?ownsFor
         with _ ->
             image.Dispose()
             reraise()
+    /// Render the tab override with its original badge before comparing destination icons.
+    static member destinationIcon hwnd (fallback:unit -> Image option) =
+        match Services.tryGet<IProgram>() |> Option.bind(fun program -> program.getTabIcon hwnd) with
+        | None -> fallback()
+        | Some path ->
+            try
+                use original = OS().windowFromHwnd(hwnd).copyIcon IconTypeCodes.ICON_SMALL
+                use cache = new TabIconCache()
+                Some(ThemedContextMenu.stackIcon (cache.get(hwnd,Some path,original)) :> Image)
+            with _ -> fallback()
     /// A sidebar can open its list on either side. Keep the wider list off the tabs.
     static member stackRoom (area:Rectangle) dock (strip:Rectangle) =
         match dock with

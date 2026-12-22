@@ -22,7 +22,7 @@ To select a range, click the first tab, then hold `Shift` and click the last. Dr
 
 ## Stack tabs within a group {#stacks}
 
-Right-click a tab and check **Stack → Stack by app** to stack windows from the same app in this group. Uncheck it to undo automatic stacking. To mix apps, hold `Ctrl`, select two or more tabs, then right-click one and choose **Stack → Stack selected tabs**.
+Right-click a tab and open **Stack**. Choose **Stack by app (current app)** for just that app or **Stack by app (entire group)** for all apps in the group. Turning off the group option separates app stacks and keeps manually selected stacks together. To mix apps, hold `Ctrl`, select two or more tabs, then right-click one and choose **Stack → Stack selected tabs**.
 
 The stack button on the left of the tab shows a count and an arrow. Click anywhere on the button to open or close the stack. In the **Stack** menu, choose **Dropdown list** or **Accordion** for this stack. An accordion opens to the right, or down on a side bar. The `+` button opens a new tab in the same stack.
 

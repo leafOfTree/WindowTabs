@@ -244,7 +244,8 @@ TabMenu.stack	Стопка
 TabMenu.stackDisplay	Вид стопки
 TabMenu.selectedTabs	Выбрано вкладок ({0})
 TabMenu.moveSelected	Переместить выбранные вкладки в группу…
-TabMenu.stackByApp	Собрать в стопки по приложениям
+TabMenu.stackByApp	Собрать в стопки по приложениям (вся группа)
+TabMenu.stackThisApp	Собрать в стопки по приложениям (текущее приложение)
 TabMenu.stackSelected	Сложить выбранные вкладки в стопку
 TabMenu.addToStack	Добавить вкладку в стопку
 TabMenu.removeFromStack	Убрать вкладку из стопки

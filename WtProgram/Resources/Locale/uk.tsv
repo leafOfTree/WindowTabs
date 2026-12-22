@@ -244,7 +244,8 @@ TabMenu.stack	Стос
 TabMenu.stackDisplay	Вигляд стосу
 TabMenu.selectedTabs	Вибрані вкладки ({0})
 TabMenu.moveSelected	Перемістити вибрані вкладки до групи…
-TabMenu.stackByApp	Зібрати в стоси за програмами
+TabMenu.stackByApp	Зібрати в стоси за програмами (уся група)
+TabMenu.stackThisApp	Зібрати в стоси за програмами (поточна програма)
 TabMenu.stackSelected	Зібрати вибрані вкладки в стос
 TabMenu.addToStack	Додати вкладку до стосу
 TabMenu.removeFromStack	Вилучити вкладку зі стосу
