@@ -109,12 +109,11 @@ type private SettingsHelpPopup(message:string,font:Font,?preview:Control) as thi
     inherit Form()
     /// Snug round the text, so a one-word tip looks as settled as a paragraph.
     let padX,padY = Dpi.scale 12,Dpi.scale 8
-    // As wide as a short message needs, wrapping only past 470px.
-    let width =
-        let oneLine = TextRenderer.MeasureText(message,font,Size(Int32.MaxValue,Int32.MaxValue),TextFormatFlags.NoPrefix).Width
-        min (Dpi.scale 470) (oneLine+2*padX)
-    let wrapped = String.Join("\n",SettingsTextWrap.lines message font (width-2*padX))
+    // A break between sentences can make both lines much shorter than the limit.
+    let maxWidth = Dpi.scale 470
+    let wrapped = String.Join("\n",SettingsTextWrap.lines message font (maxWidth-2*padX))
     let textSize = TextRenderer.MeasureText(wrapped,font,Size(Int32.MaxValue,Int32.MaxValue),TextFormatFlags.NoPrefix)
+    let width = min maxWidth (textSize.Width+2*padX)
     let arrow() = Dpi.scale 7
     let radius() = float32(Dpi.scale 8)
     /// Where the arrow meets the target, across the popup, and whether the popup sits below the
