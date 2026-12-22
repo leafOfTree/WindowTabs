@@ -271,6 +271,18 @@ let main() =
         assertTrue (SettingsTextWrap.lines "Short text" (SettingsUi.bodyFont()) width = ["Short text"]) "Text that fits is wrapped"
         let sentence = SettingsTextWrap.lines "Words wrap at spaces when the line runs out of room" (SettingsUi.bodyFont()) 150
         assertTrue (sentence.Length>1 && sentence |> List.forall(fun line -> not (line.StartsWith(" ") || line.EndsWith(" ")))) "A sentence is not wrapped at spaces"
+        // The App rules hint used to leave only its final full stop on the second line.
+        let hint = Strings.Settings.enableTabsByDefault.description.zh
+        let split = hint.IndexOf('。')+1
+        let wrapBeforeLast (text:string) =
+            let limit = measure (text.Substring(0,text.Length-1))
+            let wrapped = SettingsTextWrap.lines text (SettingsUi.bodyFont()) limit
+            assertTrue (String.concat "" wrapped=text && wrapped |> List.forall(fun line -> measure line<=limit))
+                       (sprintf "Wrapping lost text or exceeded the width: %A" wrapped)
+            wrapped
+        let last = hint.Substring(split)
+        assertTrue (wrapBeforeLast hint = [hint.Substring(0,split);last]) "The App rules hint did not wrap between its two sentences"
+        assertTrue (wrapBeforeLast last |> List.forall(fun line -> not (line.StartsWith("。")))) "A full stop started a line in a long sentence"
     let number = new SettingsNumberInput(Minimum= -10M,Maximum=100M,Value=10M)
     let numberText = number.Controls |> Seq.cast<Control> |> Seq.pick(function :? TextBox as t -> Some t | _ -> None)
     numberText.Text <- "500"

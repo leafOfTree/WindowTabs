@@ -41,8 +41,13 @@ module SettingsColors =
               warning=Color.FromRGB(0x9D5D00); error=Color.FromRGB(0xC42B1C); onStatus=Color.White }
 
 module SettingsTextWrap =
-    /// The text as lines no wider than width: broken at spaces, after a path separator inside a
-    /// long word such as a file path (WordBreak would clip one), else between characters.
+    /// Keep closing marks with the preceding character, even in a sentence wider than the popup.
+    let private afterPunctuation (text:string) index =
+        let mutable stop = index
+        while stop<text.Length && "。！？，、；：）】》」』”’".IndexOf(text.[stop])>=0 do stop <- stop+1
+        stop
+
+    /// Prefer spaces, path separators and sentence breaks in text without spaces.
     let lines (text:string) (font:Font) (width:int) =
         let measure (part:string) = TextRenderer.MeasureText(part,font,Size(Int32.MaxValue,Int32.MaxValue),TextFormatFlags.NoPrefix).Width
         let fits (part:string) = measure (part.TrimEnd()) <= width
@@ -51,15 +56,21 @@ module SettingsTextWrap =
             let result = ResizeArray<string>()
             let mutable start = 0
             for index in 0..paragraph.Length-1 do
-                if paragraph.[index]=' ' || paragraph.[index]='\\' || paragraph.[index]='/' then
-                    result.Add(paragraph.Substring(start,index+1-start))
-                    start <- index+1
+                if index>=start && " \\/。！？".IndexOf(paragraph.[index])>=0 then
+                    let stop = afterPunctuation paragraph (index+1)
+                    result.Add(paragraph.Substring(start,stop-start))
+                    start <- stop
             if start<paragraph.Length then result.Add(paragraph.Substring(start))
             List.ofSeq result
         let rec characters (line:string) (piece:string) (lines:string list) =
             if piece="" then line,lines
-            elif fits (line+piece.Substring(0,1)) || line="" then characters (line+piece.Substring(0,1)) (piece.Substring(1)) lines
-            else characters "" piece (line.TrimEnd()::lines)
+            else
+                let first = Globalization.StringInfo.GetNextTextElement(piece)
+                let stop = afterPunctuation piece first.Length
+                let next = line+piece.Substring(0,stop)
+                if fits next then characters next (piece.Substring(stop)) lines
+                elif line="" then characters first (piece.Substring(first.Length)) lines
+                else characters "" piece (line.TrimEnd()::lines)
         text.Replace("\r\n","\n").Split('\n')
         |> Array.collect(fun paragraph ->
             let line,lines =
