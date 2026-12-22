@@ -688,6 +688,7 @@ type TabStripDecorator(group:WindowGroup) as this =
     member private this.stackItems(hwnd,windows) =
         let tab = Tab hwnd
         let source:StackMenu.Source = {
+            mode=this.ts.stackMode
             byApp=this.ts.stackByApp
             toggleByApp=(fun () -> if group.windows.contains hwnd then this.ts.toggleStackByApp())
             groups=(fun () -> this.ts.stackGroups)

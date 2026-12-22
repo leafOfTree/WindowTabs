@@ -40,7 +40,7 @@ type internal EditorStacks(row:GroupDraft, mode:string, appKey:IntPtr -> string,
     let plan = TabStacks.plan state view mode order.list eligible
     let windows = List.map(fun (Tab h) -> h)
     let orderedBlocks = view.blocks |> List.map windows
-    member _.byApp = state.automatic mode
+    member _.byApp = state.byAppChecked mode
     member _.toggleByApp() = {row with stackState=state.toggleByApp mode}
     member _.blocks = orderedBlocks
     member _.representative members = List.minBy rank members

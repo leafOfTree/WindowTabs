@@ -43,7 +43,8 @@ type GroupChoicesShown = {
     dock:TabDock; alignment:Bemo.TabAlignment; placed:bool; autoHide:string option; iconOnly:bool
     alwaysOnTop:bool; keepWindowSizes:bool; transparentMode:bool
     border:GroupBorderStyle; followsGlobalBorder:bool
-    stackByApp:bool option }
+    stackByApp:bool option
+    hasDissolvedTabs:bool }
 
 module SwitchActivation =
     let shouldRetry previous target current = current=previous && current<>target
@@ -181,6 +182,7 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
                            autoHide=Option.ofObj(_group.bb.read<string>("autoHideMode",null))
                            iconOnly=ts.isIconOnly
                            stackByApp=ts.stackByAppChoice
+                           hasDissolvedTabs=ts.stackSnapshot.hasDissolvedTabs
                            alwaysOnTop=_group.alwaysOnTop
                            border=_group.borderStyle
                            followsGlobalBorder=_group.borderOverrideStyle.IsNone

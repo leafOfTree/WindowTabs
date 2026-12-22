@@ -439,6 +439,11 @@ let main() =
             read()
             let order = lorderOf active
             note (command.state active=Some false && command.state IntPtr.Zero=None) "Stack by app ignored the global default or lacked a target"
+            try
+                api.setValue("tabStacking",box "Dropdown")
+                note (command.state active=Some true) "An inherited stack switch kept the old global value until the palette reopened"
+            finally api.setValue("tabStacking",box "Off")
+            settle active
             for enabled in [true;false] do
                 runDone command.id active
                 note (command.state active=Some enabled) "The palette did not immediately reflect the group stacking switch"

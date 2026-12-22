@@ -2576,6 +2576,7 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
                 reveal hwnd
                 stackFocus <- (stacksOf current.groups.[i]).group hwnd |> Option.map List.head)
         let source:StackMenu.Source = {
+            mode=stackMode
             byApp=stacks.byApp
             toggleByApp=(fun () ->
                 slid (fun () ->

@@ -656,13 +656,15 @@ module Commands =
             match g with
             | :? GroupInfo as info ->
                 info.shownChoices <- info.shownChoices |> Option.map(fun s ->
-                    {s with stackByApp=StackState.toggledByApp (mode()) s.stackByApp})
+                    {s with stackByApp=StackState.nextByApp (mode()) s.stackByApp s.hasDissolvedTabs
+                            hasDissolvedTabs=false})
             | _ -> ()
             readAgain g
         { plain "group-stack-by-app" Strings.Commands.stackByApp GroupCommands hasGroup (onGroup toggle) with
             state=fun hwnd ->
                 if not (hasGroup hwnd) then None else
-                shownChoices hwnd |> Option.bind(fun s -> s.stackByApp)
+                shownChoices hwnd |> Option.map(fun s ->
+                    not s.hasDissolvedTabs && Option.defaultWith (fun () -> mode()<>"Off") s.stackByApp)
                 |> Option.defaultWith(fun () -> mode()<>"Off") |> Some }
 
     let private stackStyle hwnd =

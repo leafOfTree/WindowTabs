@@ -1825,10 +1825,10 @@ let main() =
                 stacked.removeTab a
                 check (stacked.stackMembers c=[c] && stacked.stackGroups=[[b;d]]) "Removing the penultimate member left a ghost stack"
                 edit (Unstack b)
+                check (not stacked.stackByApp && not stacked.hasStacks) "Dissolve left the group switch checked"
                 stacked.toggleStackByApp()
-                stacked.toggleStackByApp()
-                check (stacked.stackByApp && not stacked.hasStacks && stacked.rowTab b<>stacked.rowTab d)
-                      "Changing the group switch undid a deliberate Unstack"
+                check (stacked.stackByApp && stacked.stackGroups=[[b;d]] && stacked.rowTab b=stacked.rowTab d)
+                      "Rechecking Stack by app did not regroup dissolved members"
             finally stacked.destroy()
             let strip = new TabStrip(monitor)
             try

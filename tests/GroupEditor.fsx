@@ -1371,7 +1371,7 @@ let main() =
                 (byApp auto b).click()
                 check (auto.Draft=original && DesktopPlan.isEmpty auto.Plan) "Returning to the global stack choice produced a draft change"
                 action Strings.TabMenu.unstack (stack auto b) ()
-                check (auto.Draft.groups.Head.stackState.choices=Map.ofList [Tab b,SeparateTab;Tab d,SeparateTab])
+                check (auto.Draft.groups.Head.stackState.choices=Map.ofList [Tab b,DissolvedTab;Tab d,DissolvedTab])
                     "Unstack in the editor did not exclude automatic members"
                 auto.Close()
                 for image in images do image.bitmap.Dispose()

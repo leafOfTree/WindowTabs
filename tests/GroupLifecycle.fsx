@@ -397,7 +397,18 @@ let main() =
                     let byApp = item Strings.TabMenu.stackByApp
                     check (byApp.Enabled && not byApp.Checked) "Stack by app did not start at the global Off setting"
                     saveMenu "single" (byApp.Owner :?> ToolStripDropDown)
-                    byApp.PerformClick())
+                    let popup = byApp.Owner
+                    byApp.PerformClick()
+                    check (popup.Visible && (item Strings.TabMenu.stackByApp).Checked && (item Strings.TabMenu.unstack).Enabled)
+                          "Stack by app closed the submenu or failed to refresh its actions"
+                    (item Strings.TabMenu.unstack).PerformClick()
+                    check (popup.Visible && not (item Strings.TabMenu.unstack).Enabled)
+                          "Dissolving the only stack left stale menu actions"
+                    check (popup.Visible && not (item Strings.TabMenu.stackByApp).Checked)
+                          "Dissolve left Stack by app checked"
+                    (item Strings.TabMenu.stackByApp).PerformClick()
+                    check (popup.Visible && (item Strings.TabMenu.unstack).Enabled)
+                          "Rechecking Stack by app did not restore the only stack")
                 pumpUntil "Stack by app did not run from the real menu" (fun () -> count()=1)
                 do
                     use arrival = new Form(Text="Same app, added later",ShowInTaskbar=false,Size=first.Size)
@@ -414,7 +425,7 @@ let main() =
                 stackMenu a (fun item ->
                     let byApp = item Strings.TabMenu.stackByApp
                     check (byApp.Enabled && byApp.Checked) "A folded stack disabled the group switch or lost its tick"
-                    let inheritStyle = item Strings.TabMenu.useGlobalSettings
+                    let inheritStyle = item (Strings.TabMenu.useGlobalValue Strings.Settings.stackAccordion)
                     let items = inheritStyle.Owner.Items
                     let at label = items.IndexOf(item label)
                     check (at Strings.TabMenu.removeFromStack=at Strings.TabMenu.addToStack+1)
@@ -453,7 +464,7 @@ let main() =
                     byApp.PerformClick())
                 pumpUntil "Re-enabling app stacking lost the stack's local style" (fun () ->
                     run (fun g -> g.ts.stackStyle(Tab a)=Some StackAccordion))
-                stackMenu a (fun item -> (item Strings.TabMenu.useGlobalSettings).PerformClick())
+                stackMenu a (fun item -> (item (Strings.TabMenu.useGlobalValue Strings.Settings.stackAccordion)).PerformClick())
                 pumpUntil "The stack kept its explicit accordion" (fun () ->
                     run (fun g -> g.ts.stackStyle(Tab a)=Some FollowStackSetting))
                 stackMenu a (fun item -> (item Strings.TabMenu.stackByApp).PerformClick())

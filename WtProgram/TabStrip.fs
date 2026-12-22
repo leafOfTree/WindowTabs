@@ -692,7 +692,7 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
                     previous <- next
                     publish next)
 
-    member _.stackByApp = stackState.value.automatic stackModeCell.value
+    member _.stackByApp = stackState.value.byAppChecked stackModeCell.value
     member _.stackByAppChoice = stackState.value.byApp
 
     member private this.changeStacking state =

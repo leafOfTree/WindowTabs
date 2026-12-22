@@ -134,7 +134,7 @@ module internal TabStacks =
     let keyOf (state:StackState) automatic app tab =
         match state.choices.TryFind tab with
         | Some(InStack id) -> Some(ManualStack id)
-        | Some SeparateTab -> None
+        | Some SeparateTab | Some DissolvedTab -> None
         | None when not automatic -> None
         | None -> match app tab with "" -> None | path -> Some(AppStack path)
 
@@ -253,7 +253,9 @@ module internal TabStacks =
         | RemoveFromStack tabs when not tabs.IsEmpty && List.forall valid tabs ->
             let members = tabs |> List.filter(fun tab -> (layout.group tab).IsSome)
             if members.IsEmpty then None else separate members
-        | Unstack tab -> layout.group tab |> Option.bind(snd >> separate)
+        | Unstack tab ->
+            layout.group tab |> Option.bind(fun (_,members) ->
+                change members (fun () -> if state.automatic mode then Some DissolvedTab else None))
         | _ -> None
 
     let withStyle mode (state:StackState) key style =
@@ -297,6 +299,7 @@ module internal TabStacks =
 /// The strip and the editor offer the same operations against live or staged tab state.
 module internal StackMenu =
     type Source = {
+        mode: string
         byApp: bool
         toggleByApp: unit -> unit
         groups: unit -> Tab list list
@@ -365,6 +368,9 @@ module internal StackMenu =
           | Some selected when sameStack ->
               yield CmiSection(tr Strings.TabMenu.stackDisplay)
               for label,style in SettingsCatalog.stackStyles do
+                  let label =
+                      if style<>FollowStackSetting then label else
+                      Strings.TabMenu.useGlobalValue (if source.mode="Dropdown" then Strings.Settings.stackDropdown else Strings.Settings.stackAccordion)
                   if style=FollowStackSetting then yield CmiSeparator
                   yield CmiRegular {
                       text=tr label; image=None
@@ -372,4 +378,8 @@ module internal StackMenu =
                       click=fun () -> source.setStyle style }
           | _ -> () ]
 
-    let items source tab targets = itemsFor false source tab targets
+    /// Only the live strip rebuilds its submenu after each choice.
+    let items source tab targets =
+        itemsFor false source tab targets |> List.map(function
+            | CmiRegular entry -> CmiRegular {entry with flags=entry.flags.append(MenuItemFlags.staysOpen)}
+            | item -> item)

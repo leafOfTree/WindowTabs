@@ -103,7 +103,8 @@ Switching windows leaves stacks as you set them.
 
 **Stack by app** affects one group. Each app with at least two eligible windows gets a
 stack, and new windows join automatically. Uncheck the option to separate automatic
-stacks. Manual stacks and tabs you removed from a stack keep their places.
+stacks. Dissolving one stack clears the check mark without affecting other stacks.
+Check it again to regroup dissolved tabs. Individually removed tabs stay separate.
 To set the default for all groups, choose **Settings → Appearance → Tab bar → Stack tabs by app**.
 It starts off. Matching the default makes a group follow future changes again.
 Pinned tabs can join a stack manually. Split panes stay separate.
