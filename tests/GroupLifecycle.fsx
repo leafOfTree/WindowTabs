@@ -398,7 +398,13 @@ let main() =
                     check (byApp.Enabled && not byApp.Checked) "Stack by app did not start at the global Off setting"
                     saveMenu "single" (byApp.Owner :?> ToolStripDropDown)
                     let popup = byApp.Owner
-                    byApp.PerformClick()
+                    let local () = item Strings.TabMenu.stackThisApp
+                    (local()).PerformClick()
+                    check (popup.Visible && (local()).Checked && not (item Strings.TabMenu.stackByApp).Checked)
+                          "Local stacking changed the group switch or closed the menu"
+                    (local()).PerformClick()
+                    check (popup.Visible && not (local()).Checked) "Local toggle failed to clear"
+                    (item Strings.TabMenu.stackByApp).PerformClick()
                     check (popup.Visible && (item Strings.TabMenu.stackByApp).Checked && (item Strings.TabMenu.unstack).Enabled)
                           "Stack by app closed the submenu or failed to refresh its actions"
                     (item Strings.TabMenu.unstack).PerformClick()

@@ -221,7 +221,8 @@ TabMenu.stack	堆叠
 TabMenu.stackDisplay	堆叠显示方式
 TabMenu.selectedTabs	已选择 {0} 个标签
 TabMenu.moveSelected	移动所选标签到其他分组…
-TabMenu.stackByApp	按应用堆叠
+TabMenu.stackByApp	按应用堆叠（整个分组）
+TabMenu.stackThisApp	按应用堆叠（当前应用）
 TabMenu.stackSelected	堆叠选中的标签
 TabMenu.addToStack	将标签添加到堆叠
 TabMenu.removeFromStack	从堆叠移除标签

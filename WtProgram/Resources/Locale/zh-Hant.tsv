@@ -221,7 +221,8 @@ TabMenu.stack	堆疊
 TabMenu.stackDisplay	堆疊顯示方式
 TabMenu.selectedTabs	已選取 {0} 個分頁
 TabMenu.moveSelected	將所選分頁移至其他群組…
-TabMenu.stackByApp	依應用程式堆疊
+TabMenu.stackByApp	依應用程式堆疊（整個群組）
+TabMenu.stackThisApp	依應用程式堆疊（目前應用程式）
 TabMenu.stackSelected	堆疊選取的分頁
 TabMenu.addToStack	將分頁加入堆疊
 TabMenu.removeFromStack	從堆疊移除分頁

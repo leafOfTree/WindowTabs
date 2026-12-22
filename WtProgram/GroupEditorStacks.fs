@@ -37,7 +37,7 @@ type internal EditorStacks(row:GroupDraft, mode:string, appKey:IntPtr -> string,
     let state = row.stackState
     let front = List2(order.list |> List.sortBy (fun (Tab h) -> rank h))
     let view = TabStacks.layout mode state eligible app order front
-    let plan = TabStacks.plan state view mode order.list eligible
+    let plan = TabStacks.plan state view mode order.list eligible app
     let windows = List.map(fun (Tab h) -> h)
     let orderedBlocks = view.blocks |> List.map windows
     member _.byApp = state.byAppChecked mode

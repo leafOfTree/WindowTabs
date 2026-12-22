@@ -221,7 +221,8 @@ TabMenu.stack	Pilha
 TabMenu.stackDisplay	Exibição da pilha
 TabMenu.selectedTabs	Abas selecionadas ({0})
 TabMenu.moveSelected	Mover abas selecionadas para um grupo…
-TabMenu.stackByApp	Empilhar por aplicativo
+TabMenu.stackByApp	Empilhar por aplicativo (grupo inteiro)
+TabMenu.stackThisApp	Empilhar por aplicativo (aplicativo atual)
 TabMenu.stackSelected	Empilhar abas selecionadas
 TabMenu.addToStack	Adicionar aba à pilha
 TabMenu.removeFromStack	Remover aba da pilha

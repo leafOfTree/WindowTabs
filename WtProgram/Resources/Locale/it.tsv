@@ -221,7 +221,8 @@ TabMenu.stack	Pila
 TabMenu.stackDisplay	Vista della pila
 TabMenu.selectedTabs	Schede selezionate ({0})
 TabMenu.moveSelected	Sposta le schede selezionate in un gruppo…
-TabMenu.stackByApp	Impila per app
+TabMenu.stackByApp	Impila per app (intero gruppo)
+TabMenu.stackThisApp	Impila per app (app corrente)
 TabMenu.stackSelected	Impila le schede selezionate
 TabMenu.addToStack	Aggiungi scheda a una pila
 TabMenu.removeFromStack	Rimuovi scheda dalla pila

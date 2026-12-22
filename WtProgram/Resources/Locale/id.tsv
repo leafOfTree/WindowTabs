@@ -221,7 +221,8 @@ TabMenu.stack	Tumpukan
 TabMenu.stackDisplay	Tampilan tumpukan
 TabMenu.selectedTabs	Tab terpilih ({0})
 TabMenu.moveSelected	Pindahkan tab terpilih ke grup…
-TabMenu.stackByApp	Tumpuk menurut aplikasi
+TabMenu.stackByApp	Tumpuk menurut aplikasi (seluruh grup)
+TabMenu.stackThisApp	Tumpuk menurut aplikasi (aplikasi saat ini)
 TabMenu.stackSelected	Tumpuk tab yang dipilih
 TabMenu.addToStack	Tambahkan tab ke tumpukan
 TabMenu.removeFromStack	Keluarkan tab dari tumpukan

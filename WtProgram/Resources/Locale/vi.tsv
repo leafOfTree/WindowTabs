@@ -221,7 +221,8 @@ TabMenu.stack	Chồng thẻ
 TabMenu.stackDisplay	Cách hiển thị chồng thẻ
 TabMenu.selectedTabs	Các thẻ đã chọn ({0})
 TabMenu.moveSelected	Chuyển các thẻ đã chọn sang nhóm…
-TabMenu.stackByApp	Xếp chồng theo ứng dụng
+TabMenu.stackByApp	Xếp chồng theo ứng dụng (cả nhóm)
+TabMenu.stackThisApp	Xếp chồng theo ứng dụng (ứng dụng hiện tại)
 TabMenu.stackSelected	Xếp chồng các thẻ đã chọn
 TabMenu.addToStack	Thêm thẻ vào chồng thẻ
 TabMenu.removeFromStack	Lấy thẻ ra khỏi chồng thẻ

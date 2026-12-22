@@ -221,7 +221,8 @@ TabMenu.stack	Stos
 TabMenu.stackDisplay	Widok stosu
 TabMenu.selectedTabs	Wybrane karty ({0})
 TabMenu.moveSelected	Przenieś wybrane karty do grupy…
-TabMenu.stackByApp	Ułóż w stos według aplikacji
+TabMenu.stackByApp	Ułóż w stos według aplikacji (cała grupa)
+TabMenu.stackThisApp	Ułóż w stos według aplikacji (bieżąca aplikacja)
 TabMenu.stackSelected	Ułóż zaznaczone karty w stos
 TabMenu.addToStack	Dodaj kartę do stosu
 TabMenu.removeFromStack	Usuń kartę ze stosu

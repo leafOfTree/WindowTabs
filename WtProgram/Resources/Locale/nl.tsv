@@ -221,7 +221,8 @@ TabMenu.stack	Stapel
 TabMenu.stackDisplay	Stapelweergave
 TabMenu.selectedTabs	Geselecteerde tabbladen ({0})
 TabMenu.moveSelected	Geselecteerde tabbladen naar groep verplaatsen…
-TabMenu.stackByApp	Per app stapelen
+TabMenu.stackByApp	Per app stapelen (hele groep)
+TabMenu.stackThisApp	Per app stapelen (huidige app)
 TabMenu.stackSelected	Geselecteerde tabbladen stapelen
 TabMenu.addToStack	Tabblad aan stapel toevoegen
 TabMenu.removeFromStack	Tabblad uit stapel verwijderen

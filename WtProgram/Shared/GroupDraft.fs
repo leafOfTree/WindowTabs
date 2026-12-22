@@ -60,10 +60,12 @@ type StackOperation =
     | StackSelected of Tab list
     | AddToStack of tabs:Tab list * target:Tab
     | RemoveFromStack of Tab list
+    | StackApp of Tab
+    | UnstackApp of Tab
     | Unstack of Tab
 
 type StackKey = AppStack of string | ManualStack of int
-type StackChoice = SeparateTab | DissolvedTab | InStack of int
+type StackChoice = AppTab | SeparateTab | DissolvedTab | InStack of int
 
 /// The strip and the editor share the same immutable choices. A folded stack's
 /// representative depends on activation and is never part of a draft.
@@ -91,8 +93,10 @@ type StackState = {
         else StackState.toggledByApp mode choice
     member this.toggleByApp mode =
         let next = this.withByApp mode (StackState.nextByApp mode this.byApp this.hasDissolvedTabs)
-        if next.automatic mode then {next with choices=next.choices |> Map.filter(fun _ choice -> choice<>DissolvedTab)}
-        else next
+        // A group toggle takes over local app choices while keeping hand-picked stacks.
+        let automatic = next.automatic mode
+        let keep _ choice = choice<>AppTab && not (automatic && choice=DissolvedTab)
+        {next with choices=next.choices |> Map.filter keep}
     member this.style key = this.styles.TryFind key |> Option.defaultValue FollowStackSetting
     member this.dropdown mode key =
         match this.style key with
@@ -102,7 +106,7 @@ type StackState = {
 
     static member trim (choices:Map<Tab,StackChoice>) =
         let sizes = choices |> Map.toList |> List.countBy snd |> Map.ofList
-        choices |> Map.filter(fun _ choice -> choice=SeparateTab || choice=DissolvedTab || sizes.[choice]>1)
+        choices |> Map.filter(fun _ choice -> choice=AppTab || choice=SeparateTab || choice=DissolvedTab || sizes.[choice]>1)
 
     member this.freshId() =
         let rec choose() =
@@ -127,7 +131,7 @@ type StackState = {
         (this,blocks) ||> List.fold(fun state (choice,entries) ->
             let add value = (state.choices,entries) ||> List.fold(fun map (tab,_) -> map.Add(tab,value))
             match choice with
-            | SeparateTab | DissolvedTab -> {state with choices=add choice}
+            | AppTab | SeparateTab | DissolvedTab -> {state with choices=add choice}
             | InStack id ->
                 let next = if state.choices |> Map.exists(fun _ value -> value=choice) then state.freshId() else id
                 let before,after = ManualStack id,ManualStack next

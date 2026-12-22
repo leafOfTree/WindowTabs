@@ -221,7 +221,8 @@ TabMenu.stack	स्टैक
 TabMenu.stackDisplay	स्टैक का रूप
 TabMenu.selectedTabs	चुने गए टैब ({0})
 TabMenu.moveSelected	चुने गए टैब समूह में ले जाएँ…
-TabMenu.stackByApp	ऐप के अनुसार स्टैक करें
+TabMenu.stackByApp	ऐप के अनुसार स्टैक करें (पूरा समूह)
+TabMenu.stackThisApp	ऐप के अनुसार स्टैक करें (वर्तमान ऐप)
 TabMenu.stackSelected	चुने हुए टैब स्टैक करें
 TabMenu.addToStack	टैब को स्टैक में जोड़ें
 TabMenu.removeFromStack	टैब को स्टैक से हटाएँ

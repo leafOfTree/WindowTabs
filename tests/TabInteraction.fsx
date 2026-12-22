@@ -1693,11 +1693,31 @@ let main() =
                 reject (StackSelected [a])
                 reject (StackSelected [b;b])
                 reject (AddToStack([a],d))
+                edit (StackApp a)
+                check (stacked.stackGroups=[[a;c]] && not stacked.stackByApp) "Local stacking affected another app"
+                edit (UnstackApp c)
+                check (stacked.stackGroups=[]) "Local stack survived its toggle"
+                edit (StackApp a)
+                edit (StackSelected [b;e])
+                reject (UnstackApp b)
+                stacked.toggleStackByApp()
+                check (stacked.stackByApp && stacked.rowTab a=stacked.rowTab c) "Group did not adopt the local app stack"
+                stacked.toggleStackByApp()
+                check (stacked.stackGroups=[[e;b]]) "Group off kept a local app stack or lost a manual stack"
+                edit (Unstack b)
+                reject (StackApp e)
                 check (not stacked.stackByApp && stacked.stackByAppChoice.IsNone) "A fresh group ignored global Off"
                 stacked.toggleStackByApp()
                 check (stacked.stackByApp && stacked.stackMode="Off" && stacked.stackGroups=[[a;c];[b;d]] &&
                        count()=4 && stacked.lorder.list=order)
                       "The group switch missed another app, changed the global mode or reordered windows"
+                edit (UnstackApp a)
+                check (stacked.stackGroups=[[b;d]]) "Local dissolve affected another app"
+                edit (UnstackApp b)
+                edit (StackApp c)
+                check (stacked.stackGroups=[[a;c]] && not stacked.stackByApp) "Restoring one app restored another"
+                edit (StackApp d)
+                check (stacked.stackByApp && stacked.stackGroups=[[a;c];[b;d]]) "Local restore lost automatic grouping"
                 stacked.setStackStyle(a,StackDropdown)
                 stacked.toggleStack b
                 stacked.toggleStackByApp()

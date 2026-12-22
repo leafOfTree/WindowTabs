@@ -726,7 +726,7 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
         TabStacks.withChoices stackModeCell.value stackState.value this.canStackTab this.appOf lorderCell.value choices carry
 
     member private this.stackPlan operation =
-        TabStacks.plan stackState.value this.stackLayout stackModeCell.value lorderCell.value.list this.canStackTab operation
+        TabStacks.plan stackState.value this.stackLayout stackModeCell.value lorderCell.value.list this.canStackTab this.appOf operation
 
     member this.canEditStack operation = (this.stackPlan operation).IsSome
 

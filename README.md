@@ -51,7 +51,7 @@ It runs in the system tray.
   colours and icons, pin or unpin, stack, move or close the selection. Selected tabs share
   one highlight and show a tick. Clear the selection to see their own colours again.
 - **Group an app automatically:** right-click its tab → **Auto-group windows**.
-- **Stack tabs within a group.** Check **Stack → Stack by app** in the tab menu, or select
+- **Stack tabs within a group.** Check **Stack → Stack by app (entire group)** in the tab menu, or select
   tabs from different apps and choose **Stack → Stack selected tabs**.
   [See how stacks work](#tab-stacks).
 - **Put the tabs where you like:** hold the right mouse button on a tab and drag the tabs
@@ -101,7 +101,8 @@ Click anywhere on the button to open the stack, then click again to fold it.
 Switching windows leaves stacks as you set them.
 [See the illustrated guide](https://windowtabs.app/guide/tabs.html#stacks).
 
-**Stack by app** affects one group. Each app with at least two eligible windows gets a
+**Stack by app (current app)** affects only the clicked tab’s app in this group.
+**Stack by app (entire group)** applies to all apps in the group. Each app with at least two eligible windows gets a
 stack, and new windows join automatically. Uncheck the option to separate automatic
 stacks. Dissolving one stack clears the check mark without affecting other stacks.
 Check it again to regroup dissolved tabs. Individually removed tabs stay separate.

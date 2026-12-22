@@ -439,6 +439,7 @@ module private WindowTabStack =
         | _ -> FollowStackSetting
     let read hwnd =
         match WinUserApi.GetProp(hwnd,key).ToInt64() with
+        | -2L -> Some AppTab
         | -1L -> Some DissolvedTab
         | 1L -> Some SeparateTab
         | n when n>1L && n<=int64 Int32.MaxValue -> Some(InStack(int n - 1))
@@ -450,6 +451,7 @@ module private WindowTabStack =
         | StackAccordion -> WinUserApi.SetProp(hwnd,styleKey,IntPtr(2)) |> ignore
         match choice with
         | Some(InStack id) -> WinUserApi.SetProp(hwnd,key,IntPtr(id+1)) |> ignore
+        | Some AppTab -> WinUserApi.SetProp(hwnd,key,IntPtr(-2)) |> ignore
         | Some DissolvedTab -> WinUserApi.SetProp(hwnd,key,IntPtr(-1)) |> ignore
         | Some SeparateTab -> WinUserApi.SetProp(hwnd,key,IntPtr(1)) |> ignore
         | None -> WinUserApi.RemoveProp(hwnd,key) |> ignore
