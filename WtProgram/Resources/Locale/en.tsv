@@ -122,6 +122,27 @@ TabMenu.iconPrinter	Printer
 TabMenu.iconRecycle	Recycle Bin
 TabMenu.setTabIcon	Set tab icon
 TabMenu.setTaskbarIcon	Set taskbar icon
+TabMenu.customMain	Custom icon as main
+TabMenu.originalMain	Original icon as main
+TabMenu.customOnly	Custom icon only
+TabMenu.websiteIcons	Choose website icon…
+TabMenu.imageAddress	Image
+TabMenu.imageExample	Enter a website or image URL
+TabMenu.wholeImage	Full image
+TabMenu.cropImage	Crop
+TabMenu.cropHint	Drag to move. Drag a corner to resize.
+TabMenu.imageHint	Enter a website URL to get its icon or an image URL to use the image. You can also press Ctrl+V to paste an image.
+TabMenu.svgUnsupported	Couldn’t load this SVG. Only basic static shapes are supported. Try PNG or ICO.
+TabMenu.webpUnsupported	WebP isn’t supported. Use a PNG, JPEG, GIF, BMP or ICO link.
+TabMenu.imageUnavailable	Couldn’t read the image. Check the image, Base64 or link. Files up to 4 MB and 4096 pixels per side.
+TabMenu.getWebsiteIcon	Get icon
+TabMenu.fetchingIcon	Getting icon…
+TabMenu.invalidWebsite	Enter a valid HTTPS address. HTTP, localhost and loopback addresses are not supported.
+TabMenu.websiteAuto	Follow background
+TabMenu.websiteLight	Light background
+TabMenu.websiteDark	Dark background
+TabMenu.websiteUnavailable	Couldn’t get an icon. The address may be wrong, the site may be offline, or it may not offer a usable icon.
+TabMenu.iconSaveFailed	Couldn’t save the icon.
 TabMenu.chooseEmoji	Choose emoji or text…
 TabMenu.searchEmoji	Search emoji
 TabMenu.emojiLoading	Loading emoji…
@@ -160,7 +181,9 @@ TabMenu.iconCoffee	Break
 TabMenu.currentIcon	Current
 TabMenu.tabIcon	Tab icon
 TabMenu.systemTabIcons	Windows icons
-TabMenu.appTabIcons	Open applications
+TabMenu.appTabIcons	Application icons
+TabMenu.pastedImage	Pasted image
+TabMenu.customImage	Custom image
 TabMenu.recentTabIcons	Recent custom icons
 TabMenu.iconApplication	Application
 TabMenu.iconInformation	Information

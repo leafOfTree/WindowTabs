@@ -122,6 +122,27 @@ TabMenu.iconPrinter	เครื่องพิมพ์
 TabMenu.iconRecycle	ถังรีไซเคิล
 TabMenu.setTabIcon	ตั้งค่าไอคอนแท็บ
 TabMenu.setTaskbarIcon	ตั้งค่าไอคอนแถบงาน
+TabMenu.customMain	ใช้ไอคอนกำหนดเองเป็นหลัก
+TabMenu.originalMain	ใช้ไอคอนเดิมเป็นหลัก
+TabMenu.customOnly	เฉพาะไอคอนกำหนดเอง
+TabMenu.websiteIcons	เลือกไอคอนเว็บไซต์…
+TabMenu.imageAddress	รูปภาพ
+TabMenu.imageExample	ป้อน URL ของเว็บไซต์หรือรูปภาพ
+TabMenu.wholeImage	ภาพเต็ม
+TabMenu.cropImage	ครอบตัด
+TabMenu.cropHint	ลากเพื่อย้าย ลากมุมเพื่อปรับขนาด
+TabMenu.imageHint	ป้อน URL เว็บไซต์เพื่อรับไอคอน หรือ URL รูปภาพเพื่อใช้รูปนั้น คุณยังวางรูปภาพด้วย Ctrl+V ได้ด้วย
+TabMenu.svgUnsupported	โหลด SVG ไม่ได้ รองรับเฉพาะรูปทรงพื้นฐานแบบนิ่ง ลองใช้ PNG หรือ ICO
+TabMenu.webpUnsupported	ไม่รองรับ WebP โปรดใช้ลิงก์รูปภาพ PNG, JPEG, GIF, BMP หรือ ICO
+TabMenu.imageUnavailable	โหลดรูปภาพไม่ได้ ใช้ลิงก์ตรงไปยังรูปภาพขนาดไม่เกิน 4 MB และด้านละไม่เกิน 4096 พิกเซล
+TabMenu.getWebsiteIcon	รับไอคอน
+TabMenu.fetchingIcon	กำลังรับไอคอน…
+TabMenu.invalidWebsite	ป้อนที่อยู่ HTTPS ที่ถูกต้อง ไม่รองรับ HTTP, localhost และที่อยู่ลูปแบ็ก
+TabMenu.websiteAuto	ตามสีพื้นหลัง
+TabMenu.websiteLight	พื้นหลังสว่าง
+TabMenu.websiteDark	พื้นหลังมืด
+TabMenu.websiteUnavailable	รับไอคอนไม่ได้ ที่อยู่อาจไม่ถูกต้อง เว็บไซต์อาจไม่พร้อมใช้งาน หรือไม่มีไอคอนที่ใช้ได้
+TabMenu.iconSaveFailed	ไม่สามารถบันทึกไอคอนได้
 TabMenu.chooseEmoji	เลือกอีโมจิหรือข้อความ…
 TabMenu.searchEmoji	ค้นหาอีโมจิ
 TabMenu.emojiLoading	กำลังโหลดอีโมจิ…
@@ -160,7 +181,9 @@ TabMenu.iconCoffee	พัก
 TabMenu.currentIcon	ไอคอนปัจจุบัน
 TabMenu.tabIcon	ไอคอนแท็บ
 TabMenu.systemTabIcons	ไอคอนของ Windows
-TabMenu.appTabIcons	แอปที่เปิดอยู่
+TabMenu.appTabIcons	ไอคอนแอปพลิเคชัน
+TabMenu.pastedImage	รูปภาพที่วาง
+TabMenu.customImage	รูปภาพที่กำหนดเอง
 TabMenu.recentTabIcons	ไอคอนกำหนดเองที่ใช้ล่าสุด
 TabMenu.iconApplication	แอป
 TabMenu.iconInformation	ข้อมูล

@@ -727,18 +727,27 @@ module Commands =
     let private iconChoices id restoreKey hwnd title restore current apply applyEmoji tabs =
         let pick (path:string,label) =
             let item = choice label (if current=Some path then tr Strings.TabMenu.currentIcon else "") (fun () -> apply (Some path))
-            if path.StartsWith("builtin:",StringComparison.Ordinal) then keyed (ChoiceShortcut.key id path) item else item
+            if path.StartsWith("builtin:",StringComparison.Ordinal) && not(TabIconChoices.isEmoji path) then
+                keyed (ChoiceShortcut.key id path) item
+            else item
         let section label entries = { choice (tr label) "" ignore with concealed=false; run=fun () -> Choose(List.map pick entries) }
         [ section Strings.TabMenu.systemTabIcons (TabIconChoices.windows |> List.map(fun (path,label) -> path,tr label))
           let applications = TabIconChoices.applications()
           if not applications.IsEmpty then section Strings.TabMenu.appTabIcons applications
-          let recent = TabIconChoices.recent Services.settings.root |> List.filter IO.File.Exists |> List.map(fun path -> path,IO.Path.GetFileName path)
+          let recent = GroupIconFile.recentItems Services.settings.root
           if not recent.IsEmpty then section Strings.TabMenu.recentTabIcons recent
+          choice (tr Strings.TabMenu.websiteIcons) "" (fun () ->
+              TabIconPicker.chooseWebsite apply)
           choice (tr Strings.TabMenu.chooseEmoji) "" (fun () ->
               TabIconPicker.chooseEmoji {new System.Windows.Forms.IWin32Window with member _.Handle=hwnd} applyEmoji tabs)
           choice (tr Strings.TabMenu.chooseTabIconFile) "" (fun () ->
               TabIconPicker.chooseFor title {new System.Windows.Forms.IWin32Window with member _.Handle=hwnd}
                   apply)
+          if id="tab-icon" then
+              let current = Services.program.getTabIconLayout hwnd
+              for layout,label in SettingsCatalog.tabIconLayouts do
+                  choice (tr label) (if current=layout then "✓" else "") (fun () ->
+                      onTab (fun g hwnd -> g.run(SetTabIconLayouts([hwnd],layout))) hwnd)
           keyed restoreKey (choice (tr restore) "" (fun () -> apply None)) ]
 
     let all : Command list = [
@@ -807,7 +816,7 @@ module Commands =
               if canRememberGroupColor hwnd then
                   yield keyed "remember-group-color" (choice (tr Strings.Settings.rememberGroupColor) (if (Services.program.getGroupColor hwnd).IsSome then "✓" else "") (fun () -> rememberGroupColor hwnd))
               yield keyed "clear-tab-color" (choice (tr Strings.Settings.clearTabColor) "" (fun () -> clearTabColor hwnd)) ])
-        choosing "tab-icon" Strings.Commands.tabIcon TabCommands hasGroup (fun hwnd ->
+        { choosing "tab-icon" Strings.Commands.tabIcon TabCommands hasGroup (fun hwnd ->
             let target = groupOf hwnd
             let tabs =
                 match target with
@@ -815,7 +824,8 @@ module Commands =
                 | _ -> None
             iconChoices "tab-icon" "restore-tab-icon" hwnd Strings.TabMenu.tabIcon Strings.TabMenu.restoreTabIcon (Services.program.getTabIcon hwnd)
                 (fun path -> onTab (fun g hwnd -> g.run(SetTabIcon(hwnd,path))) hwnd)
-                (fun path -> target |> Option.iter(fun group -> group.run(SetActiveTabIcon path))) tabs)
+                (fun path -> target |> Option.iter(fun group -> group.run(SetActiveTabIcon path))) tabs) with
+            choiceLabels=List.map snd SettingsCatalog.tabIconLayouts }
         plain "change-tab-icon" Strings.Commands.changeTabIcon TabCommands hasGroup (onTab(fun group hwnd ->
             TabIconPicker.choose {new System.Windows.Forms.IWin32Window with member _.Handle=hwnd}
                 (fun path -> group.run(SetTabIcon(hwnd,path)))))

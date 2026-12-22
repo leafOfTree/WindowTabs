@@ -669,6 +669,30 @@ let main() =
                    swatch.GetPixel(0,0).A=0uy && swatch.GetPixel(0,swatch.Height-1).A=0uy)
                   "A tab colour swatch is not a rounded swatch in that colour"
             let command flags image text = CmiRegular({text=text;image=image;flags=List2(flags);click=fun () -> selected <- selected+1})
+            do
+                let side = Dpi.scale 19
+                use preview = new Bitmap(side,side)
+                using (Graphics.FromImage preview) (fun g -> g.Clear Color.Magenta)
+                let layout = command [MenuItemFlags.inlineImage; MenuFlags.MF_CHECKED] (Some(Img preview)) "Custom icon as main"
+                use icons = new ThemedContextMenu(List2([command [] None "Windows icons"; layout]),ignore)
+                icons.Show(Point(40,40))
+                Application.DoEvents()
+                use rendered = new Bitmap(icons.Width,icons.Height)
+                icons.DrawToBitmap(rendered,Rectangle(Point.Empty,icons.Size))
+                rendered.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug",sprintf "menu-icon-%s.png" name),Imaging.ImageFormat.Png)
+                let row = icons.Items.[1] :?> ToolStripMenuItem
+                let firstInk (item:ToolStripItem) =
+                    let y = item.Bounds.Top+item.Height/2
+                    let surface = rendered.GetPixel(icons.Width-6,y)
+                    [3..icons.Width-4] |> List.find(fun x ->
+                        [y-side/2..y+side/2-1] |> List.exists(fun y -> rendered.GetPixel(x,y)<>surface))
+                let left = firstInk icons.Items.[0]
+                let ink = firstInk row
+                let middle = row.Bounds.Top+row.Height/2
+                let imageLeft = [0..icons.Width-1] |> List.find(fun x -> rendered.GetPixel(x,middle).ToArgb()=Color.Magenta.ToArgb())
+                check (row.Checked && ink<imageLeft && abs(left-imageLeft)<=Dpi.scale 3)
+                      (sprintf "Layout image at %d should align with text at %d and leave the check at %d" imageLeft left ink)
+                icons.Close()
             let mutable loads = 0
             use deferred = new ThemedContextMenu(List2([CmiDeferred("Move",fun _ ->
                 loads <- loads+1

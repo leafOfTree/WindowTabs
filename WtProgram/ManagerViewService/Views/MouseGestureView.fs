@@ -319,46 +319,6 @@ type GestureDialogForm() =
             true
         else base.ProcessDialogKey(key)
 
-/// A native radio button for keyboard and accessibility, painted with the gesture palette.
-type private GestureModeRadio() as this =
-    inherit RadioButton()
-    let mutable hot = false
-    let textOffset() = Dpi.scale 22
-    do this.SetStyle(ControlStyles.UserPaint ||| ControlStyles.OptimizedDoubleBuffer ||| ControlStyles.ResizeRedraw,true)
-    override this.OnMouseEnter(e) = base.OnMouseEnter(e); hot <- true; this.Invalidate()
-    override this.OnMouseLeave(e) = base.OnMouseLeave(e); hot <- false; this.Invalidate()
-    override this.GetPreferredSize(_) =
-        let label = TextRenderer.MeasureText(this.Text,this.Font,Size.Empty,TextFormatFlags.SingleLine ||| TextFormatFlags.NoPrefix)
-        Size(textOffset()+label.Width,max (Dpi.scale 22) (label.Height+Dpi.scale 2))
-    override this.OnPaint(e) =
-        let p = SettingsColors.current()
-        let g = e.Graphics
-        g.Clear(this.BackColor)
-        g.SmoothingMode <- SmoothingMode.AntiAlias
-        let hovered = hot && this.Enabled
-        let contrast = hovered && SystemInformation.HighContrast
-        if hovered then
-            use shape = SettingsShapes.rounded (SettingsShapes.outlineRect this.Width this.Height) (SettingsShapes.controlRadius())
-            use fill = new SolidBrush(if contrast then SystemColors.Highlight else p.hover)
-            g.FillPath(fill,shape)
-        let size = Dpi.scale 15
-        let disk = RectangleF(1.0f,float32 (this.Height-size)/2.0f,float32 size,float32 size)
-        let color =
-            if contrast then SystemColors.HighlightText
-            elif not this.Enabled then p.disabledText
-            elif this.Checked || hovered then p.accent
-            else p.muted
-        use rim = new Pen(color,float32(Dpi.scaleF 1.25))
-        g.DrawEllipse(rim,disk)
-        if this.Checked then
-            let inset = disk.Width/4.0f
-            use fill = new SolidBrush(color)
-            g.FillEllipse(fill,RectangleF.Inflate(disk,-inset,-inset))
-        let label = Rectangle(textOffset(),0,max 0 (this.Width-textOffset()),this.Height)
-        let ink = if contrast then SystemColors.HighlightText elif this.Enabled then p.text else p.disabledText
-        GestureUi.text g this.Text this.Font label ink
-        if this.Focused && this.ShowFocusCues then ControlPaint.DrawFocusRectangle(g,label,ink,this.BackColor)
-
 module private ScreenGestureSettings =
     let table() = Services.settings.getValue("mouseTriggers") :?> MouseTriggerTable
     let save slot action = Services.settings.setValue("mouseTriggers",box (MouseTriggers.setAction (table()) slot action))
@@ -369,7 +329,7 @@ type private ScreenGesturePicker(width:int, initial:ScreenGestureSlot option) as
     let changed = Event<unit>()
     let group() = new FlowLayoutPanel(AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,WrapContents=false,Margin=Padding(0,0,0,Dpi.scale 4))
     let radio key caption =
-        new GestureModeRadio(Name=key,Text=tr caption,AutoSize=true,UseMnemonic=false,Margin=Padding(0,0,Dpi.scale 12,0))
+        new SettingsRadio(Name=key,Text=tr caption,AutoSize=true,UseMnemonic=false,Margin=Padding(0,0,Dpi.scale 12,0))
     let edge = radio "screen-edge" Strings.Settings.screenEdge.caption
     let corner = radio "screen-hot-corner" Strings.MouseGestures.cornerDwell
     let up = radio "screen-scroll-up" Strings.MouseGestures.scrollUp
@@ -1068,15 +1028,15 @@ type MouseGestureDialog(scope:string option, table:MouseGestureTable, ?editing:G
     let grid = new GestureGrid(scope,table,Name="gesture-grid",Margin=Padding(0,Dpi.scale 4,0,0))
     let modes = new FlowLayoutPanel(AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,WrapContents=false,
                                     Margin=Padding(0,Dpi.scale 6,0,Dpi.scale 4),AccessibleRole=AccessibleRole.Grouping,AccessibleName=tr Strings.MouseGestures.pickOne)
-    let directionMode = new GestureModeRadio(Text=tr Strings.MouseGestures.directions,Name="gesture-mode-directions",AutoSize=true,UseMnemonic=false,
+    let directionMode = new SettingsRadio(Text=tr Strings.MouseGestures.directions,Name="gesture-mode-directions",AutoSize=true,UseMnemonic=false,
                                         Margin=Padding(0,0,Dpi.scale 18,0))
-    let freehandMode = new GestureModeRadio(Text=tr Strings.MouseGestures.freehand,Name="gesture-mode-freehand",AutoSize=true,UseMnemonic=false,Margin=Padding.Empty)
-    let keyMode = new GestureModeRadio(Text=tr Strings.MouseGestures.keyPress,Name="gesture-mode-key",AutoSize=true,UseMnemonic=false,Margin=Padding(Dpi.scale 18,0,0,0))
+    let freehandMode = new SettingsRadio(Text=tr Strings.MouseGestures.freehand,Name="gesture-mode-freehand",AutoSize=true,UseMnemonic=false,Margin=Padding.Empty)
+    let keyMode = new SettingsRadio(Text=tr Strings.MouseGestures.keyPress,Name="gesture-mode-key",AutoSize=true,UseMnemonic=false,Margin=Padding(Dpi.scale 18,0,0,0))
     let triggerLabel = label (tr Strings.MouseGestures.triggerKey) true
     let trigger = new SettingsShortcutInput(Font=SettingsUi.bodyFont(),Name="gesture-trigger-key",AnyKey=true,CaptureTab=true,AccessibleName=triggerLabel.Text,Margin=Padding.Empty)
     let triggerFields = new TableLayoutPanel(ColumnCount=2,RowCount=2,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Margin=Padding.Empty)
     let editingKey = editing |> Option.bind(fun b -> MouseGestures.tryKey b.gesture)
-    let screenMode = new GestureModeRadio(Text=tr Strings.MouseGestures.edgeOrCorner,Name="gesture-mode-screen",AutoSize=true,
+    let screenMode = new SettingsRadio(Text=tr Strings.MouseGestures.edgeOrCorner,Name="gesture-mode-screen",AutoSize=true,
                                           UseMnemonic=false,Margin=keyMode.Margin,Enabled=scope.IsNone)
     let isScreen() = screenMode.Checked
     let screen = new ScreenGesturePicker(grid.Width,screenSlot)

@@ -122,6 +122,27 @@ TabMenu.iconPrinter	Impresora
 TabMenu.iconRecycle	Papelera de reciclaje
 TabMenu.setTabIcon	Establecer icono de pestaña
 TabMenu.setTaskbarIcon	Establecer icono de la barra de tareas
+TabMenu.customMain	Personalizado como principal
+TabMenu.originalMain	Original como principal
+TabMenu.customOnly	Solo el personalizado
+TabMenu.websiteIcons	Elegir icono de sitio web…
+TabMenu.imageAddress	Imagen
+TabMenu.imageExample	URL del sitio o de la imagen
+TabMenu.wholeImage	Imagen entera
+TabMenu.cropImage	Recortar
+TabMenu.cropHint	Arrastra el marco para moverlo y las esquinas para ajustar el tamaño.
+TabMenu.imageHint	Introduce la URL del sitio para obtener su icono o la de una imagen para usarla. También puedes pegar una imagen con Ctrl+V.
+TabMenu.svgUnsupported	No se pudo cargar el SVG. Solo se admiten formas estáticas básicas. Prueba PNG o ICO.
+TabMenu.webpUnsupported	WebP no es compatible. Usa un enlace a una imagen PNG, JPEG, GIF, BMP o ICO.
+TabMenu.imageUnavailable	No se pudo cargar la imagen. Usa un enlace directo a una imagen de hasta 4 MB y 4096 píxeles por lado.
+TabMenu.getWebsiteIcon	Obtener icono
+TabMenu.fetchingIcon	Obteniendo icono…
+TabMenu.invalidWebsite	Introduce una dirección HTTPS válida. No se admiten HTTP, localhost ni direcciones de bucle invertido.
+TabMenu.websiteAuto	Según el fondo
+TabMenu.websiteLight	Fondo claro
+TabMenu.websiteDark	Fondo oscuro
+TabMenu.websiteUnavailable	No se pudo obtener el icono. Puede que la dirección sea incorrecta, que el sitio no esté disponible o que no ofrezca un icono compatible.
+TabMenu.iconSaveFailed	No se pudo guardar el icono.
 TabMenu.chooseEmoji	Elegir emoji o texto…
 TabMenu.searchEmoji	Buscar emojis
 TabMenu.emojiLoading	Cargando emojis…
@@ -160,7 +181,9 @@ TabMenu.iconCoffee	Descanso
 TabMenu.currentIcon	Icono actual
 TabMenu.tabIcon	Icono de la pestaña
 TabMenu.systemTabIcons	Iconos de Windows
-TabMenu.appTabIcons	Aplicaciones abiertas
+TabMenu.appTabIcons	Iconos de aplicaciones
+TabMenu.pastedImage	Imagen pegada
+TabMenu.customImage	Imagen personalizada
 TabMenu.recentTabIcons	Iconos personalizados recientes
 TabMenu.iconApplication	Aplicación
 TabMenu.iconInformation	Información

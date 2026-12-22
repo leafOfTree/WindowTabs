@@ -63,15 +63,21 @@ module TabIconChoices =
         "builtin:game",Strings.TabMenu.iconGame,0xE7FC,Color.ForestGreen
         "builtin:globe",Strings.TabMenu.iconGlobe,0xE909,Color.Teal
         "builtin:coffee",Strings.TabMenu.iconCoffee,0xEC32,Color.Chocolate ]
+    let emojiPrefix = "builtin:emoji:"
+    let isEmoji (path:string) = path.StartsWith(emojiPrefix,StringComparison.Ordinal)
+    let private eligible (path:string) =
+        not(String.IsNullOrWhiteSpace path) && (isEmoji path || not(path.StartsWith("builtin:",StringComparison.Ordinal)))
+    // Glyphs such as A and a are distinct, unlike Windows file paths.
+    let private recentKey (path:string) = if isEmoji path then path else path.ToUpperInvariant()
     let recent (root:Bemo.Json.JObject) =
         match root.["recentTabIcons"] with
         | :? Bemo.Json.JArray as items ->
             items |> Seq.choose(fun item -> if item.Type=Bemo.Json.JTokenType.String then Some(item.Value<string>()) else None)
-            |> Seq.filter(fun path -> not(String.IsNullOrWhiteSpace path)) |> Seq.distinctBy(fun path -> path.ToUpperInvariant()) |> Seq.truncate 10 |> Seq.toList
+            |> Seq.filter eligible |> Seq.distinctBy recentKey |> Seq.truncate 10 |> Seq.toList
         | _ -> []
     let remember (path:string) root =
-        if not(path.StartsWith("builtin:",StringComparison.Ordinal)) then
-            let paths = path :: (recent root |> List.filter(fun saved -> not(String.Equals(saved,path,StringComparison.OrdinalIgnoreCase)))) |> List.truncate 10
+        if eligible path then
+            let paths = path :: recent root |> List.distinctBy recentKey |> List.truncate 10
             root.["recentTabIcons"] <- Bemo.Json.JArray(paths |> List.map(fun value -> Bemo.Json.JValue(value) :> Bemo.Json.JToken))
     let applications() =
         let seen = Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase)
@@ -131,7 +137,7 @@ module CommonIconDrawing =
     let draw g color key = drawAt g color key 128
 
 module EmojiChoice =
-    let prefix = "builtin:emoji:"
+    let prefix = TabIconChoices.emojiPrefix
     let favorites =
         [| "😀 😎 🥳 🤔 😂 🥰 🤩 😴 😇 🤖"
            "❤️ ⭐ ✨ 🔥 🎉 👍 👏 🙌 💪 👀"
@@ -175,9 +181,90 @@ module EmojiChoice =
     let valid text = first text = Some text
 
 module GroupIconFile =
-    // Only single-ink glyphs follow the title colour. Keep colour emoji and application artwork intact.
-    let private glyphs = Runtime.CompilerServices.ConditionalWeakTable<Icon,obj>()
+    let websiteFolder = IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"WindowTabs","WebsiteIcons")
+    let private labelPath (path:string) =
+        IO.Path.Combine(IO.Path.GetDirectoryName(path),"Names",IO.Path.GetFileName(path)+".txt")
+
+    /// Keep the most recently confirmed source for identical cached pixels.
+    let recordName path name =
+        try
+            let file = labelPath path
+            IO.Directory.CreateDirectory(IO.Path.GetDirectoryName file) |> ignore
+            IO.File.WriteAllText(file,name)
+        with :? IO.IOException | :? UnauthorizedAccessException -> ()
+
+    let recentName folder (path:string) =
+        let file = IO.Path.GetFileName path
+        if path.EndsWith(".exe",StringComparison.OrdinalIgnoreCase) then IO.Path.GetFileNameWithoutExtension file
+        elif not(String.Equals(IO.Path.GetDirectoryName path,folder,StringComparison.OrdinalIgnoreCase)) then file
+        else
+            try
+                let label = labelPath path
+                if not(IO.File.Exists label) then file else
+                match IO.File.ReadAllText label with
+                | "clipboard" -> tr Strings.TabMenu.pastedImage
+                | "base64" -> tr Strings.TabMenu.customImage
+                | name when name.StartsWith("name:",StringComparison.Ordinal) -> name.Substring(5)
+                | _ -> file
+            with :? IO.IOException | :? UnauthorizedAccessException -> file
+
+    let recentItems root =
+        TabIconChoices.recent root |> List.choose(fun path ->
+            if TabIconChoices.isEmoji path then
+                let glyph = path.Substring(EmojiChoice.prefix.Length)
+                if EmojiChoice.valid glyph then Some(path,glyph) else None
+            elif IO.File.Exists path then Some(path,recentName websiteFolder path)
+            else None)
+
+    let darkPath (path:string) = IO.Path.ChangeExtension(path,"dark.png")
+    let private adaptiveWebsite (path:string) =
+        path.StartsWith(websiteFolder,StringComparison.OrdinalIgnoreCase) &&
+        path.EndsWith(".png",StringComparison.OrdinalIgnoreCase) && not (path.EndsWith(".fixed.png",StringComparison.OrdinalIgnoreCase)) &&
+        String.Equals(IO.Path.GetDirectoryName(path),websiteFolder,StringComparison.OrdinalIgnoreCase)
+    type private Ink = Title | Website of Color | Prepared
+    let private glyphs = Runtime.CompilerServices.ConditionalWeakTable<Icon,Ink>()
     let isGlyph icon = glyphs.TryGetValue(icon) |> fst
+
+    /// Ignore the faint antialiased fringe. A solid tile, shaded drawing or coloured logo keeps its pixels.
+    let private websiteInk (image:Bitmap) =
+        let step = max 1 (max image.Width image.Height / 64)
+        let mutable light,dark,clear,count = 0,255,0,0
+        let mutable solid = Color.Empty
+        for y in 0..step..image.Height-1 do
+            for x in 0..step..image.Width-1 do
+                let p = image.GetPixel(x,y)
+                count <- count+1
+                if p.A<8uy then clear <- clear+1
+                elif p.A>=48uy then
+                    dark <- min dark (int (min p.R (min p.G p.B)))
+                    light <- max light (int (max p.R (max p.G p.B)))
+                    if p.A>solid.A then solid <- p
+        if solid.A>=128uy && clear*20>=count && light-dark<=16 then Some solid else None
+
+    /// A tab can have its own fill, independent of both the app and Windows themes.
+    let glyphColor icon background text =
+        match glyphs.TryGetValue icon with
+        | true,Prepared -> Color.Empty
+        | true,Website original when not SystemInformation.HighContrast ->
+            if TextContrast.ratio original background>=TextContrast.minimum then Color.Empty
+            elif Theme.darkBar background then Color.White else Color.Black
+        | true,_ -> text
+        | _ -> Color.Empty
+
+    let drawIcon (graphics:Graphics) (icon:Icon) (bounds:Rectangle) (color:Color) =
+        if color.IsEmpty then graphics.DrawIcon(icon,bounds)
+        else
+            use source = icon.ToBitmap()
+            use attributes = new ImageAttributes()
+            let matrix = ColorMatrix()
+            matrix.Matrix00 <- 0.f
+            matrix.Matrix11 <- 0.f
+            matrix.Matrix22 <- 0.f
+            matrix.Matrix40 <- float32 color.R/255.f
+            matrix.Matrix41 <- float32 color.G/255.f
+            matrix.Matrix42 <- float32 color.B/255.f
+            attributes.SetColorMatrix(matrix)
+            graphics.DrawImage(source,bounds,0,0,source.Width,source.Height,GraphicsUnit.Pixel,attributes)
 
     /// Menu images arrive at different native sizes; normalize before WinForms measures rows.
     let menuBitmap side (icon:Icon) =
@@ -213,6 +300,15 @@ module GroupIconFile =
                 CommonIconDrawing.drawAt graphics foreground path side
                 bitmap
             with _ -> bitmap.Dispose(); reraise()
+        | None when isGlyph icon ->
+            let bitmap = new Bitmap(side,side,PixelFormat.Format32bppArgb)
+            try
+                use graphics = Graphics.FromImage bitmap
+                let text = if SystemInformation.HighContrast then SystemColors.MenuText elif Theme.darkBar background then Color.White else Color.Black
+                let ink = glyphColor icon background text
+                drawIcon graphics icon (Rectangle(0,0,side,side)) ink
+                bitmap
+            with _ -> bitmap.Dispose(); reraise()
         | None -> menuBitmap side icon
 
     let private pictures = set [".png";".jpg";".jpeg";".bmp";".gif"]
@@ -220,6 +316,24 @@ module GroupIconFile =
     let fromBitmap (bitmap:Bitmap) =
         let handle = bitmap.GetHicon()
         try (Icon.FromHandle(handle).Clone() :?> Icon) finally WinUserApi.DestroyIcon(handle) |> ignore
+
+    let picture (source:Bitmap) =
+        let side = 128
+        use square = new Bitmap(side,side,PixelFormat.Format32bppArgb)
+        do
+            use g = Graphics.FromImage(square)
+            g.InterpolationMode <- Drawing2D.InterpolationMode.HighQualityBicubic
+            let scale = float side/float (max source.Width source.Height)
+            let width,height = max 1 (int(float source.Width*scale)),max 1 (int(float source.Height*scale))
+            g.DrawImage(source,Rectangle((side-width)/2,(side-height)/2,width,height))
+        fromBitmap square
+
+    let websitePicture (source:Bitmap) =
+        let ink = websiteInk source
+        let icon = picture source
+        ink |> Option.iter(fun color -> glyphs.Add(icon,Website color))
+        icon
+
     /// An .ico, a picture (square and whole, centred), or a program's or library's icon; None when
     /// the file is gone or unreadable.
     let load (path:string) : Icon option =
@@ -258,7 +372,7 @@ module GroupIconFile =
                 use g = Graphics.FromImage square
                 g.DrawImage(bitmap,Rectangle((side-ink.Width)/2,(side-ink.Height)/2,ink.Width,ink.Height),ink,GraphicsUnit.Pixel)
                 let icon = fromBitmap square
-                if singleInk then glyphs.Add(icon,obj())
+                if singleInk then glyphs.Add(icon,Title)
                 Some icon
             elif WindowsAppsIcon.matches path then
                 use bitmap = WindowsAppsIcon.image 64
@@ -269,15 +383,9 @@ module GroupIconFile =
                 | ".ico" -> Some(new Icon(path,Size(64,64)))
                 | extension when pictures.Contains extension ->
                     use source = new Bitmap(path)
-                    let side = 128
-                    use square = new Bitmap(side,side,PixelFormat.Format32bppArgb)
-                    do
-                        use g = Graphics.FromImage(square)
-                        g.InterpolationMode <- Drawing2D.InterpolationMode.HighQualityBicubic
-                        let scale = float side/float (max source.Width source.Height)
-                        let width,height = max 1 (int(float source.Width*scale)),max 1 (int(float source.Height*scale))
-                        g.DrawImage(source,Rectangle((side-width)/2,(side-height)/2,width,height))
-                    Some(fromBitmap square)
+                    if adaptiveWebsite path then
+                        Some(websitePicture source)
+                    else Some(picture source)
                 | _ ->
                     match AppIcons.GetFileIcon(path,64) with
                     | null -> Icon.ExtractAssociatedIcon(path) |> Option.ofObj
@@ -286,64 +394,127 @@ module GroupIconFile =
                         Some(fromBitmap shell)
         with _ -> None
 
+    let loadDark path = if adaptiveWebsite path then load (darkPath path) else None
+
+    let loadOn background path =
+        if Theme.darkBar background then loadDark path |> Option.orElseWith(fun () -> load path)
+        else load path
+
+    let private tinted (icon:Icon) ink =
+        use bitmap = new Bitmap(icon.Width,icon.Height,PixelFormat.Format32bppArgb)
+        using (Graphics.FromImage bitmap) (fun graphics ->
+            drawIcon graphics icon (Rectangle(0,0,bitmap.Width,bitmap.Height)) ink)
+        fromBitmap bitmap
+
+    /// Consume the loaded icon. Only a single neutral website mark needs generated variants.
+    let prepareVariants icon dark =
+        match dark,glyphs.TryGetValue icon with
+        | None,(true,Website _) ->
+            use source = icon
+            let prepare color =
+                let result = tinted source color
+                glyphs.Add(result,Prepared)
+                result
+            let light = prepare Color.Black
+            try light,Some(prepare Color.White)
+            with _ -> light.Dispose(); reraise()
+        | _ -> icon,dark
+
+    /// The shell and switcher need the final pixels in the icon itself.
+    let forSurface background (icon:Icon) =
+        let ink = glyphColor icon background SystemColors.WindowText
+        if ink.IsEmpty then icon.Clone() :?> Icon else tinted icon ink
+
+    let loadPicture background path =
+        if not (adaptiveWebsite path) then load path else
+        let surface = background()
+        loadOn surface path |> Option.map(fun icon ->
+            use icon = icon
+            forSurface surface icon)
+
 /// Weak keys let group-owned custom icons carry their borrowed app badge without extending either lifetime.
 module TabIconImage =
-    let private badges = Runtime.CompilerServices.ConditionalWeakTable<Icon,Icon>()
-    let attach icon original = badges.Add(icon,original)
-    let overhang icon side = if badges.TryGetValue(icon) |> fst then max 1 (side*3/13) else 0
-    let drawWithColor (graphics:Graphics) (icon:Icon) (bounds:Rectangle) (color:Color) =
-        if color.IsEmpty then graphics.DrawIcon(icon,bounds)
-        else
-            use source = icon.ToBitmap()
-            use attributes = new ImageAttributes()
-            let matrix = ColorMatrix()
-            matrix.Matrix00 <- 0.f
-            matrix.Matrix11 <- 0.f
-            matrix.Matrix22 <- 0.f
-            matrix.Matrix40 <- float32 color.R/255.f
-            matrix.Matrix41 <- float32 color.G/255.f
-            matrix.Matrix42 <- float32 color.B/255.f
-            attributes.SetColorMatrix(matrix)
-            graphics.DrawImage(source,bounds,0,0,source.Width,source.Height,GraphicsUnit.Pixel,attributes)
-        match badges.TryGetValue icon with
-        | true,original ->
-            let side = max 1 (bounds.Width/2)
-            let extra = overhang icon bounds.Width
-            graphics.DrawIcon(original,Rectangle(bounds.Right+extra-side,bounds.Bottom+extra-side,side,side))
+    let private layouts = Runtime.CompilerServices.ConditionalWeakTable<Icon,Icon * TabIconLayout * Icon option>()
+    let attach icon original layout dark =
+        layouts.Add(icon,(original,layout,dark))
+        dark |> Option.iter(fun other -> layouts.Add(other,(original,layout,None)))
+    let onBackground icon background =
+        match layouts.TryGetValue icon with
+        | true,(_,_,Some dark) when Theme.darkBar background -> dark
+        | _ -> icon
+    let dispose icon =
+        match layouts.TryGetValue icon with
+        | true,(_,_,Some dark) -> dark.Dispose()
         | _ -> ()
+        icon.Dispose()
+    let original icon =
+        match layouts.TryGetValue icon with
+        | true,(source,_,_) -> Some source
+        | _ -> None
+    let projection side = max 1 (side*3/13)
+    let overhang icon side =
+        match layouts.TryGetValue icon with
+        | true,(_,layout,_) when layout<>TabIconLayout.CustomOnly -> projection side
+        | _ -> 0
+    let private drawIcon = GroupIconFile.drawIcon
+    let drawLayout graphics icon original layout (bounds:Rectangle) color =
+        if layout=TabIconLayout.CustomOnly then drawIcon graphics icon bounds color else
+        let side = max 1 (bounds.Width/2)
+        let extra = projection bounds.Width
+        let badge = Rectangle(bounds.Right+extra-side,bounds.Bottom+extra-side,side,side)
+        if layout=TabIconLayout.OriginalMain then
+            drawIcon graphics original bounds Color.Empty
+            drawIcon graphics icon badge color
+        else
+            drawIcon graphics icon bounds color
+            drawIcon graphics original badge Color.Empty
+
+    let drawWithColor graphics icon bounds color =
+        match layouts.TryGetValue icon with
+        | true,(source,layout,_) -> drawLayout graphics icon source layout bounds color
+        | _ -> drawIcon graphics icon bounds color
 
     let draw graphics icon bounds = drawWithColor graphics icon bounds Color.Empty
 
 /// Each group owns its custom icons; the original cache keeps ownership of app icons.
 type TabIconCache() =
-    let icons = Collections.Generic.Dictionary<IntPtr,string * Icon * Icon option>()
+    let icons = Collections.Generic.Dictionary<IntPtr,string * TabIconLayout * Icon * Icon option>()
     member _.remove hwnd =
         match icons.TryGetValue hwnd with
-        | true,(_,_,icon) -> icons.Remove hwnd |> ignore; icon |> Option.iter(fun owned -> owned.Dispose())
+        | true,(_,_,_,icon) -> icons.Remove hwnd |> ignore; icon |> Option.iter TabIconImage.dispose
         | _ -> ()
-    member this.get(hwnd,path:string option,original:Icon) =
+    member this.get(hwnd,path:string option,original:Icon,?layout:TabIconLayout) =
+        let layout = defaultArg layout TabIconLayout.CustomMain
         match path with
         | None -> this.remove hwnd; original
         | Some path ->
             match icons.TryGetValue hwnd with
-            | true,(saved,source,icon) when saved=path && obj.ReferenceEquals(source,original) -> icon |> Option.defaultValue original
+            | true,(saved,mode,source,icon) when saved=path && mode=layout && obj.ReferenceEquals(source,original) -> icon |> Option.defaultValue original
             | _ ->
                 this.remove hwnd
                 match GroupIconFile.load path with
-                | None -> icons.[hwnd] <- path,original,None; original
+                | None -> icons.[hwnd] <- path,layout,original,None; original
                 | Some icon ->
-                    TabIconImage.attach icon original
-                    icons.[hwnd] <- path,original,Some icon
+                    let icon,dark = GroupIconFile.prepareVariants icon (GroupIconFile.loadDark path)
+                    TabIconImage.attach icon original layout dark
+                    icons.[hwnd] <- path,layout,original,Some icon
                     icon
     interface IDisposable with
         member _.Dispose() =
-            for _,_,icon in icons.Values do icon |> Option.iter(fun owned -> owned.Dispose())
+            for _,_,_,icon in icons.Values do icon |> Option.iter TabIconImage.dispose
             icons.Clear()
 
 type IEmojiPicker =
     abstract Choose: IWin32Window * (string -> unit) * ICellOutput<List2<IntPtr>> option -> unit
 
+type IWebsiteIconPicker =
+    abstract Choose: (string -> unit) -> unit
+
 module TabIconPicker =
+    let chooseWebsite apply =
+        Services.tryGet<IWebsiteIconPicker>()
+        |> Option.iter(fun picker -> picker.Choose(Some >> apply))
+
     let chooseEmoji owner apply tabs =
         Services.tryGet<IEmojiPicker>() |> Option.iter(fun picker ->
             picker.Choose(owner,(fun emoji -> apply (Some (EmojiChoice.prefix+emoji))),tabs))

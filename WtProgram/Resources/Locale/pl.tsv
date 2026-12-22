@@ -122,6 +122,27 @@ TabMenu.iconPrinter	Drukarka
 TabMenu.iconRecycle	Kosz
 TabMenu.setTabIcon	Ustaw ikonę karty
 TabMenu.setTaskbarIcon	Ustaw ikonę paska zadań
+TabMenu.customMain	Własna ikona jako główna
+TabMenu.originalMain	Oryginalna ikona jako główna
+TabMenu.customOnly	Tylko własna ikona
+TabMenu.websiteIcons	Wybierz ikonę witryny…
+TabMenu.imageAddress	Obraz
+TabMenu.imageExample	Adres strony lub obrazu
+TabMenu.wholeImage	Cały obraz
+TabMenu.cropImage	Przytnij
+TabMenu.cropHint	Przeciągnij ramkę, aby ją przesunąć, lub róg, aby zmienić rozmiar.
+TabMenu.imageHint	Podaj adres strony, aby pobrać jej ikonę, lub adres obrazu, aby go użyć. Możesz też wkleić obraz za pomocą Ctrl+V.
+TabMenu.svgUnsupported	Nie udało się wczytać SVG. Obsługiwane są tylko proste statyczne kształty. Spróbuj PNG lub ICO.
+TabMenu.webpUnsupported	Format WebP nie jest obsługiwany. Użyj linku do obrazu PNG, JPEG, GIF, BMP lub ICO.
+TabMenu.imageUnavailable	Nie udało się wczytać obrazu. Użyj bezpośredniego linku do obrazu do 4 MB i 4096 pikseli na bok.
+TabMenu.getWebsiteIcon	Pobierz ikonę
+TabMenu.fetchingIcon	Pobieranie ikony…
+TabMenu.invalidWebsite	Podaj prawidłowy adres HTTPS. HTTP, localhost i adresy pętli zwrotnej nie są obsługiwane.
+TabMenu.websiteAuto	Dostosuj do tła
+TabMenu.websiteLight	Jasne tło
+TabMenu.websiteDark	Ciemne tło
+TabMenu.websiteUnavailable	Nie udało się pobrać ikony. Adres może być błędny, witryna niedostępna lub może nie oferować obsługiwanej ikony.
+TabMenu.iconSaveFailed	Nie udało się zapisać ikony.
 TabMenu.chooseEmoji	Wybierz emoji lub tekst…
 TabMenu.searchEmoji	Szukaj emoji
 TabMenu.emojiLoading	Wczytywanie emoji…
@@ -160,7 +181,9 @@ TabMenu.iconCoffee	Przerwa
 TabMenu.currentIcon	Bieżąca ikona
 TabMenu.tabIcon	Ikona karty
 TabMenu.systemTabIcons	Ikony systemu Windows
-TabMenu.appTabIcons	Otwarte aplikacje
+TabMenu.appTabIcons	Ikony aplikacji
+TabMenu.pastedImage	Wklejony obraz
+TabMenu.customImage	Własny obraz
 TabMenu.recentTabIcons	Ostatnio używane ikony niestandardowe
 TabMenu.iconApplication	Aplikacja
 TabMenu.iconInformation	Informacja

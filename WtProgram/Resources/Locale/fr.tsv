@@ -122,6 +122,27 @@ TabMenu.iconPrinter	Imprimante
 TabMenu.iconRecycle	Corbeille
 TabMenu.setTabIcon	Définir l’icône de l’onglet
 TabMenu.setTaskbarIcon	Définir l’icône de la barre des tâches
+TabMenu.customMain	Icône personnalisée comme icône principale
+TabMenu.originalMain	Icône d’origine comme icône principale
+TabMenu.customOnly	Icône personnalisée seule
+TabMenu.websiteIcons	Choisir une icône de site web…
+TabMenu.imageAddress	Image
+TabMenu.imageExample	URL du site ou de l’image
+TabMenu.wholeImage	Image entière
+TabMenu.cropImage	Recadrer
+TabMenu.cropHint	Déplacez le cadre. Tirez un coin pour ajuster la taille.
+TabMenu.imageHint	Saisissez l’URL du site pour obtenir son icône ou celle d’une image pour l’utiliser. Ctrl+V permet aussi de coller une image.
+TabMenu.svgUnsupported	Impossible de charger ce SVG. Seules les formes statiques simples sont prises en charge. Essayez PNG ou ICO.
+TabMenu.webpUnsupported	Le format WebP n’est pas pris en charge. Utilisez un lien vers une image PNG, JPEG, GIF, BMP ou ICO.
+TabMenu.imageUnavailable	Image introuvable. Utilisez un lien direct vers une image de 4 Mo et 4096 pixels par côté maximum.
+TabMenu.getWebsiteIcon	Obtenir l’icône
+TabMenu.fetchingIcon	Récupération de l’icône…
+TabMenu.invalidWebsite	Saisissez une adresse HTTPS valide. HTTP, localhost et les adresses de bouclage ne sont pas acceptés.
+TabMenu.websiteAuto	Selon le fond
+TabMenu.websiteLight	Fond clair
+TabMenu.websiteDark	Fond sombre
+TabMenu.websiteUnavailable	Icône introuvable. L’adresse est peut-être incorrecte, le site est indisponible ou il ne propose pas d’icône compatible.
+TabMenu.iconSaveFailed	Impossible d’enregistrer l’icône.
 TabMenu.chooseEmoji	Choisir un émoji ou du texte…
 TabMenu.searchEmoji	Rechercher des émojis
 TabMenu.emojiLoading	Chargement des émojis…
@@ -160,7 +181,9 @@ TabMenu.iconCoffee	Pause
 TabMenu.currentIcon	Icône actuelle
 TabMenu.tabIcon	Icône de l’onglet
 TabMenu.systemTabIcons	Icônes Windows
-TabMenu.appTabIcons	Applications ouvertes
+TabMenu.appTabIcons	Icônes des applications
+TabMenu.pastedImage	Image collée
+TabMenu.customImage	Image personnalisée
 TabMenu.recentTabIcons	Icônes personnalisées récentes
 TabMenu.iconApplication	Application
 TabMenu.iconInformation	Information

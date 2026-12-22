@@ -122,6 +122,27 @@ TabMenu.iconPrinter	طابعة
 TabMenu.iconRecycle	سلة المحذوفات
 TabMenu.setTabIcon	تعيين أيقونة علامة التبويب
 TabMenu.setTaskbarIcon	تعيين أيقونة شريط المهام
+TabMenu.customMain	الأيقونة المخصصة رئيسية
+TabMenu.originalMain	الأيقونة الأصلية رئيسية
+TabMenu.customOnly	المخصص فقط
+TabMenu.websiteIcons	اختيار أيقونة موقع…
+TabMenu.imageAddress	صورة
+TabMenu.imageExample	أدخل رابط الموقع أو الصورة
+TabMenu.wholeImage	الصورة كاملة
+TabMenu.cropImage	اقتصاص
+TabMenu.cropHint	اسحب الإطار لتحريكه أو الزاوية لتغيير الحجم.
+TabMenu.imageHint	أدخل رابط الموقع لجلب أيقونته أو رابط الصورة لاستخدامها. يمكنك أيضًا لصق صورة باستخدام Ctrl+V.
+TabMenu.svgUnsupported	تعذر تحميل SVG. ندعم الأشكال الثابتة البسيطة فقط. جرّب PNG أو ICO.
+TabMenu.webpUnsupported	صيغة WebP غير مدعومة. استخدم رابط صورة PNG أو JPEG أو GIF أو BMP أو ICO.
+TabMenu.imageUnavailable	تعذّر تحميل الصورة. استخدم رابطًا مباشرًا لصورة لا تتجاوز 4 ميغابايت و4096 بكسل لكل جانب.
+TabMenu.getWebsiteIcon	جلب الأيقونة
+TabMenu.fetchingIcon	جارٍ جلب الأيقونة…
+TabMenu.invalidWebsite	أدخل عنوان HTTPS صالحًا. لا يُسمح باستخدام HTTP أو localhost أو عناوين الاسترجاع.
+TabMenu.websiteAuto	حسب لون الخلفية
+TabMenu.websiteLight	خلفية فاتحة
+TabMenu.websiteDark	خلفية داكنة
+TabMenu.websiteUnavailable	تعذّر جلب الأيقونة. قد يكون العنوان غير صحيح أو الموقع غير متاح أو لا يوفر أيقونة مناسبة.
+TabMenu.iconSaveFailed	تعذّر حفظ الأيقونة.
 TabMenu.chooseEmoji	اختيار رمز تعبيري أو نص…
 TabMenu.searchEmoji	البحث عن رموز تعبيرية
 TabMenu.emojiLoading	جارٍ تحميل الرموز التعبيرية…
@@ -160,7 +181,9 @@ TabMenu.iconCoffee	استراحة
 TabMenu.currentIcon	الأيقونة الحالية
 TabMenu.tabIcon	أيقونة علامة التبويب
 TabMenu.systemTabIcons	أيقونات Windows
-TabMenu.appTabIcons	التطبيقات المفتوحة
+TabMenu.appTabIcons	أيقونات التطبيقات
+TabMenu.pastedImage	صورة ملصقة
+TabMenu.customImage	صورة مخصصة
 TabMenu.recentTabIcons	الأيقونات المخصصة الأخيرة
 TabMenu.iconApplication	تطبيق
 TabMenu.iconInformation	معلومات

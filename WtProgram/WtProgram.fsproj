@@ -143,6 +143,9 @@
     <Compile Include="ManagerViewService\SettingsUi.fs" />
     <Compile Include="ManagerViewService\BorderEditorWindow.fs" />
     <Compile Include="ManagerViewService\EmojiCatalog.fs" />
+    <Compile Include="ManagerViewService\WebsiteIcons.fs" />
+    <Compile Include="ManagerViewService\WebsiteCrop.fs" />
+    <Compile Include="ManagerViewService\WebsiteIconPicker.fs" />
     <Compile Include="ManagerViewService\EmojiPicker.fs" />
     <Compile Include="ManagerViewService\SettingsAlert.fs" />
     <Compile Include="ManagerViewService\ColorPickerWindow.fs" />

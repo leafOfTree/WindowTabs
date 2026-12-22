@@ -38,6 +38,8 @@ let run measure iterations (pixels:Bitmap -> string) (results:JArray) (images:JA
             member _.shutdown() = ()
             member _.setWindowNameOverride _ = ()
             member _.getWindowNameOverride _ = None
+            member _.getTabIconLayout _ = TabIconLayout.CustomMain
+            member _.setTabIconLayouts(_,_) = ()
             member _.getTabIcon _ = None
             member _.setTabIcons(_,_) = ()
             member _.getTabColorOverride _ = None
