@@ -59,6 +59,8 @@ type WebsiteCrop() as this =
         this.AccessibleName <- tr Strings.TabMenu.cropHint
         this.Controls.AddRange [|title;toggle|]
         title.Click.Add(fun _ -> toggle.Checked <- not toggle.Checked)
+        // Keep the focus ring for keyboard navigation only.
+        toggle.MouseClick.Add(fun _ -> this.Focus() |> ignore)
         toggle.CheckedChanged.Add(fun _ ->
             drag <- None
             this.Capture <- false
@@ -67,10 +69,8 @@ type WebsiteCrop() as this =
     override this.OnLayout(e) =
         base.OnLayout(e)
         if not(obj.ReferenceEquals(toggle,null)) && not(obj.ReferenceEquals(title,null)) then
-            let left = columnLeft() + (px 136-title.Width-px 8-toggle.Width)/2
-            let center = this.Height-px 17
-            title.Location <- Point(left,center-title.Height/2)
-            toggle.Location <- Point(title.Right+px 8,center-toggle.Height/2)
+            toggle.Location <- Point(this.Width-toggle.Width,this.Height-toggle.Height)
+            title.Location <- Point(toggle.Left-px 8-title.Width,toggle.Top+(toggle.Height-title.Height)/2)
     member _.Selection = square
     member _.SetImage(art:WebsiteIcons.Artwork option) =
         clear()
@@ -204,8 +204,7 @@ type WebsiteCrop() as this =
                     let handle = Rectangle(pt.X-r,pt.Y-r,2*r,2*r)
                     g.FillEllipse(fill,handle)
                     g.DrawEllipse(rim,handle)
-            let right = columnLeft()+px 68
-            let tile = Rectangle(right-px 40,px 12,px 80,px 80)
+            let tile = Rectangle(this.Width-px 80,0,px 80,px 80)
             frame tile
             let icon = Rectangle.Inflate(tile,-px 12,-px 12)
             if not toggle.Checked then
@@ -219,7 +218,7 @@ type WebsiteCrop() as this =
                     g.DrawImage(small,icon,float32 square.X*scale,float32 square.Y*scale,side,side,GraphicsUnit.Pixel,edges)
             let label = Rectangle(columnLeft(),tile.Bottom+px 4,px 136,toggle.Top-tile.Bottom-px 8)
             let caption = if not toggle.Checked then tr Strings.TabMenu.wholeImage else tr Strings.TabMenu.cropHint
-            TextRenderer.DrawText(g,caption,SettingsUi.descriptionFont(),label,p.muted,TextFormatFlags.HorizontalCenter ||| TextFormatFlags.VerticalCenter ||| TextFormatFlags.WordBreak ||| TextFormatFlags.NoPrefix)
+            TextRenderer.DrawText(g,caption,SettingsUi.descriptionFont(),label,p.muted,TextFormatFlags.Right ||| TextFormatFlags.VerticalCenter ||| TextFormatFlags.WordBreak ||| TextFormatFlags.NoPrefix)
         | _ -> ()
     override this.Dispose(disposing) =
         if disposing then clear()
