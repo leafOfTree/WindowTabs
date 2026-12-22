@@ -10,6 +10,7 @@ type WebsiteCrop() as this =
     inherit Control()
     let px = Dpi.scale
     let mutable source:(MemoryStream*Bitmap) option = None
+    let mutable preview:Bitmap option = None
     let mutable square = Rectangle.Empty
     let mutable drag:(Point*Rectangle*int*int) option = None
     let caption = tr Strings.TabMenu.cropImage
@@ -48,6 +49,8 @@ type WebsiteCrop() as this =
     let clear() =
         drag <- None
         if this.IsHandleCreated then this.Capture <- false
+        preview |> Option.iter(fun bitmap -> bitmap.Dispose())
+        preview <- None
         source |> Option.iter(fun (stream,image) -> image.Dispose(); stream.Dispose())
         source <- None
     do
@@ -78,9 +81,17 @@ type WebsiteCrop() as this =
             try
                 let image = new Bitmap(stream)
                 source <- Some(stream,image)
+                // Scale large images once. Selection coordinates and export always use the original.
+                if max image.Width image.Height>512 then
+                    let size = (fit image (Rectangle(0,0,512,512))).Size
+                    let small = new Bitmap(size.Width,size.Height,Imaging.PixelFormat.Format32bppPArgb)
+                    preview <- Some small
+                    use g = Graphics.FromImage small
+                    g.InterpolationMode <- Drawing2D.InterpolationMode.HighQualityBicubic
+                    g.DrawImage(image,Rectangle(Point.Empty,size))
                 let side = min image.Width image.Height
                 update image ((image.Width-side)/2) ((image.Height-side)/2) side
-            with _ -> stream.Dispose(); reraise()
+            with _ -> clear(); stream.Dispose(); reraise()
         | _ -> ()
         this.Visible <- source.IsSome
     member _.Selected(art:WebsiteIcons.Artwork) =
@@ -173,7 +184,8 @@ type WebsiteCrop() as this =
             g.InterpolationMode <- Drawing2D.InterpolationMode.HighQualityBicubic
             use edges = new Imaging.ImageAttributes()
             edges.SetWrapMode(Drawing2D.WrapMode.TileFlipXY)
-            g.DrawImage(image,view,0,0,image.Width,image.Height,GraphicsUnit.Pixel,edges)
+            let small = defaultArg preview image
+            g.DrawImage(small,view,0,0,small.Width,small.Height,GraphicsUnit.Pixel,edges)
             if toggle.Checked then
                 use shade = new SolidBrush(Color.FromArgb(138,Color.Black))
                 let state = g.Save()
@@ -196,8 +208,15 @@ type WebsiteCrop() as this =
             let tile = Rectangle(right-px 40,px 12,px 80,px 80)
             frame tile
             let icon = Rectangle.Inflate(tile,-px 12,-px 12)
-            if not toggle.Checked then g.DrawImage(image,fit image icon,0,0,image.Width,image.Height,GraphicsUnit.Pixel,edges)
-            else g.DrawImage(image,icon,square.X,square.Y,square.Width,square.Height,GraphicsUnit.Pixel,edges)
+            if not toggle.Checked then
+                g.DrawImage(small,fit image icon,0,0,small.Width,small.Height,GraphicsUnit.Pixel,edges)
+            else
+                let scale = float32 (max small.Width small.Height) / float32 (max image.Width image.Height)
+                let side = float32 square.Width * scale
+                if side < float32 icon.Width then
+                    g.DrawImage(image,icon,square.X,square.Y,square.Width,square.Height,GraphicsUnit.Pixel,edges)
+                else
+                    g.DrawImage(small,icon,float32 square.X*scale,float32 square.Y*scale,side,side,GraphicsUnit.Pixel,edges)
             let label = Rectangle(columnLeft(),tile.Bottom+px 4,px 136,toggle.Top-tile.Bottom-px 8)
             let caption = if not toggle.Checked then tr Strings.TabMenu.wholeImage else tr Strings.TabMenu.cropHint
             TextRenderer.DrawText(g,caption,SettingsUi.descriptionFont(),label,p.muted,TextFormatFlags.HorizontalCenter ||| TextFormatFlags.VerticalCenter ||| TextFormatFlags.WordBreak ||| TextFormatFlags.NoPrefix)

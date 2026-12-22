@@ -415,12 +415,18 @@ let checkWebsitePicker (host:Form) =
                             let mouse name x y =
                                 let methodInfo = typeof<WebsiteCrop>.GetMethod(name,[|typeof<MouseEventArgs>|])
                                 methodInfo.Invoke(crop,[|box (MouseEventArgs(MouseButtons.Left,1,x,y,0))|]) |> ignore
+                            use painted = new Bitmap(crop.Width,crop.Height)
+                            let checkPreview expected =
+                                crop.DrawToBitmap(painted,crop.ClientRectangle)
+                                let color = painted.GetPixel(crop.Width-Dpi.scale 68,Dpi.scale 52)
+                                check (color.ToArgb()=expected) "Scaled crop preview did not follow the source selection"
                             let width = crop.Width-Dpi.scale 168
                             let x,y = Dpi.scale 8+width/2,crop.Height/2
                             mouse "OnMouseDown" x y
                             mouse "OnMouseMove" (x+width) y
                             mouse "OnMouseUp" (x+width) y
                             check (crop.Selection=Rectangle(400,0,400,400)) "Dragging did not clamp to the right edge"
+                            checkPreview (Color.White.ToArgb())
                             let r,t = Dpi.scale 8+width,y-width/4
                             mouse "OnMouseDown" r t
                             mouse "OnMouseMove" (r-width/8) (t+width/8)
@@ -433,6 +439,7 @@ let checkWebsitePicker (host:Form) =
                             snapshot form "full"
                             toggle.Checked <- true
                             check (crop.Selection=box) "Full-image toggle lost the selection"
+                            checkPreview (Color.Orange.ToArgb())
                             snapshot form "crop"
                             form.AcceptButton.PerformClick()
                         | _ -> ()
